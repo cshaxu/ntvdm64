@@ -27,14 +27,15 @@ only while presenting for active users. Input uses worker-base readiness.
 A frame-relative mouse batch needs one viewport read. Keys need none.
 
 console_state.c owns Console operations. presentation.c manages snapshot,
-input, sampling and drain. Native v36 BEGIN declares the buffer dimensions.
+input, sampling and drain. Native v37 BEGIN declares the buffer dimensions.
 Unicode tiles cover the first page and size changes, then only changed rows.
 END carries revision, viewport, attributes, cursor, palette and pointer.
 native_text.c packs OEM
 glyphs only for the embedded VM with a handed-off font.
-native_publication.c advances the committed page only after a successful
-publication. A sampled page may be superseded before publication. Compare
-row changes with the committed page. A final flush retains the route when
+native_publication.c compares rows against the last successful END.
+Only changed rows update the private cache under the publication lock.
+A failed transaction invalidates its dimensions for a full resend.
+A sampled page may be superseded before publication. A final flush retains the route when
 the service requests it. Release returns pending keys and closes I/O.
 
 ## Verification

@@ -138,7 +138,7 @@ static void test_projection_failure_pipe(BOOL batch)
         uint32_t palette[16]={0};
         ++q.sequence;q.operation=CONSOLE_IO_PUBLICATION_END;
         q.state=(console_io_state){.mode=1,.attribute=7,.cursor_size=25,.right=79,.bottom=24,
-            .clip_left=-1,.clip_top=-1};q.bytes=sizeof palette;q.data=(BYTE *)palette;
+            .pointer_x=-1,.pointer_y=-1};q.bytes=sizeof palette;q.data=(BYTE *)palette;
         InterlockedExchange(&fail_capture,1);peer_request(&q);
     }else{
         console_video_description d={.kind=CONSOLE_VIDEO_TEXT_FRAME,.width=80,.height=25,

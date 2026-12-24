@@ -628,7 +628,7 @@ void test_vm_io_result(const console_io_request *request, DWORD transport, DWORD
     trace(0x600u + operation, GetCurrentProcessId(), transport ? transport : reply);
     if (request && (transport || reply)) {
         trace(0x700u + operation, request->state.width, request->state.height);
-        trace(0x800u + operation, request->state.count, request->state.has_clip);
+        trace(0x800u + operation, request->state.count, request->state.input);
         trace(0x900u + operation, request->state.mode, request->bytes);
     }
 }

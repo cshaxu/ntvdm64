@@ -1100,7 +1100,10 @@ one NTVWM/real Console across DOS intervals. NTCON owns visible presentation,
 display and direct I/O routing only. NTVWM owns its ordinary hidden Console,
 native input/state/member operations, text-frame production and Console closure.
 Screen/cursor transfer must reach the real Console, not just a parser cache.
-The v36 frontend protocol returns the screen, cursor and embedded-surface
+Product protocol 79 separates peers before the first v37 I/O transfer.
+The 96-byte request and 104-byte reply headers use signed 16-bit pointer
+coordinates. Operation 7 is retired. Guest scrolling stays in the guest.
+The v37 frontend protocol returns the screen, cursor and embedded-surface
 mode on both snapshot boundaries. The receiver compares them before
 applying the snapshot. The reader releases its lock on END or disconnect.
 Native publication begins with the native buffer extent, transfers

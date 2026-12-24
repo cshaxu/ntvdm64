@@ -3,10 +3,10 @@
 static BOOL wire_shape(const console_io_request *q){
     const console_io_state *a=&q->state;
     DWORD op=q->operation,n=q->bytes;
-    if(!op || op>CONSOLE_IO_WINDOW_MODAL || n>CONSOLE_IO_MAX_DATA_BYTES || (n && !q->data) ||
-       a->input>1 || a->cursor_visible>1 || a->has_clip>1 || a->attribute>USHRT_MAX || a->character>UCHAR_MAX)return FALSE;
+    if(!op || op==7 || op>CONSOLE_IO_WINDOW_MODAL || n>CONSOLE_IO_MAX_DATA_BYTES || (n && !q->data) ||
+       a->input>1 || a->cursor_visible>1 || a->attribute>USHRT_MAX || a->character>UCHAR_MAX)return FALSE;
     if((op!=CONSOLE_IO_WINDOW_QUERY && op<=CONSOLE_IO_SET_TITLE_A) || op==CONSOLE_IO_PUBLICATION_END){
-        const int values[]={a->left,a->top,a->right,a->bottom,a->clip_left,a->clip_top,a->clip_right,a->clip_bottom,
+        const int values[]={a->left,a->top,a->right,a->bottom,
                             a->width,a->height,a->x,a->y};
         for(unsigned i=0;i<ARRAYSIZE(values);++i)if((SHORT)values[i]!=values[i])return FALSE;
     }
@@ -44,9 +44,9 @@ static DWORD stage_native_text(frontend_session *s,const console_io_request *q){
     const console_io_state *a=&q->state;
     SMALL_RECT view={a->left,a->top,a->right,a->bottom};
     COORD extent=grid_extent(view);
-    BOOL pointer=a->clip_left!=-1 || a->clip_top!=-1;
+    BOOL pointer=a->pointer_x!=-1 || a->pointer_y!=-1;
     if(a->mode<=s->video.serial || !a->cursor_size || a->cursor_size>100 ||
-       (pointer && (a->clip_left<0 || a->clip_top<0 || a->clip_left>=extent.X || a->clip_top>=extent.Y)))return ERROR_INVALID_DATA;
+       (pointer && (a->pointer_x<0 || a->pointer_y<0 || a->pointer_x>=extent.X || a->pointer_y>=extent.Y)))return ERROR_INVALID_DATA;
     if(view.Left<0 || view.Top<0 || extent.X<1 || extent.X>160 || extent.Y<1 || extent.Y>96 ||
        view.Right>g->pending.Right || view.Bottom>g->pending.Bottom)return ERROR_INVALID_PARAMETER;
     console_native_palette palette;
@@ -59,7 +59,7 @@ static DWORD stage_native_text(frontend_session *s,const console_io_request *q){
        !SetConsoleCursorPosition(g->candidate,(COORD){a->x,a->y}) || !SetConsoleCursorInfo(g->candidate,&cursor))return GetLastError();
     if(changed && g->revision)++g->revision;
     memcpy(g->config.palette,palette.rgb,sizeof palette);
-    g->pointer=pointer ? 1+a->clip_left+a->clip_top*extent.X : 0;
+    g->pointer=pointer ? 1+a->pointer_x+a->pointer_y*extent.X : 0;
     g->pending=view;
     return frontend_video_text(&s->video,a->mode);
 }

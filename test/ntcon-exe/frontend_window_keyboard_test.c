@@ -242,7 +242,7 @@ static void transitions(void)
     open_input(&s);
     INPUT_RECORD out[16];
     HKL layout=GetKeyboardLayout(0);
-    message m={.window=TRUE,.layout=layout,.event={.type=KVM_EVENT_KEY,.origin.identity=37}};
+    message m={.layout=layout,.event={.type=KVM_EVENT_KEY,.origin={37,KVM_INPUT_WINDOW}}};
     lib_key_event *key=&m.event.data.key;
     s.window=TRUE;s.source[1]=37;
     *key=(lib_key_event){.scan_code=0x1e,.key='A',.pressed=1};

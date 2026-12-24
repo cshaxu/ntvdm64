@@ -150,6 +150,7 @@ const shared = new Map([
     ['x64/guest-tree-copy', ['../build-tools/guest-tree-copy.exe']],
     ['x64/logon-environment', ['logon-environment.exe']],
     ['x64/audio-output-observer', ['audio-output-observer.exe']],
+    ['x86/guest-video-int10', ['guest-probes/video-int10/VIDTST.COM']],
     ['x86/guest-api', ['guest-probes/api/CTLPROBE.EXE']],
     ['x86/win16-shell-probes', ['MEDPROBE.EXE', 'SBAUDIO.COM', 'CLIPREJ-49153.EXE',
         'CLIPREJ-49154.EXE', 'CLIPREJ-49153-ole.EXE', 'CLIPREJ-49154-ole.EXE'].map(name => 'guest-probes/shell/' + name)]

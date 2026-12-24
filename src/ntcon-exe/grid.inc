@@ -260,11 +260,6 @@ static DWORD grid_op(frontend_session *s,const console_io_request *q,console_io_
     case CONSOLE_IO_CURSOR_POSITION:ok=SetConsoleCursorPosition(h,pos);break;
     case CONSOLE_IO_FILL_ATTRIBUTE:ok=FillConsoleOutputAttribute(h,(WORD)a->attribute,a->count,pos,&count);break;
     case CONSOLE_IO_FILL_CHARACTER:ok=FillConsoleOutputCharacterA(h,(CHAR)a->character,a->count,pos,&count);break;
-    case CONSOLE_IO_SCROLL:{
-        SMALL_RECT clip={a->clip_left,a->clip_top,a->clip_right,a->clip_bottom};
-        CHAR_INFO fill={.Char.AsciiChar=(CHAR)a->character,.Attributes=(WORD)a->attribute};
-        ok=ScrollConsoleScreenBufferA(h,&box,a->has_clip?&clip:NULL,pos,&fill);break;
-    }
     case CONSOLE_IO_READ_CELLS_W:case CONSOLE_IO_READ_CELLS_A:
     case CONSOLE_IO_WRITE_CELLS_W:case CONSOLE_IO_WRITE_CELLS_A:{
         CHAR_INFO *cells=(void *)(q->bytes?q->data:r->data);

@@ -62,8 +62,7 @@ function verifyIdle(prefix, screen, elapsed, window, witness) {
     const header = fs.readFileSync(path.join(repo, 'src/compat/include/console_io.h'), 'utf8');
     const version = /^#define CONSOLE_IO_VERSION (\d+)u\s*$/m.exec(header);
     assert(version, 'Missing Console I/O wire version');
-    const operations = header.split('enum console_io_operation')[1].split('}')[0].match(/CONSOLE_IO_[A-Z_]+/g);
-    const video = operations.indexOf('CONSOLE_IO_VIDEO_BEGIN') + 1;
+    const video = Number(/\bCONSOLE_IO_VIDEO_BEGIN=(\d+)/.exec(header)?.[1]);
     assert(video > 0, 'Missing VIDEO_BEGIN ordinal');
     const requests = [];
     for (const file of artifactFiles(prefix, '.log')) {
@@ -85,7 +84,7 @@ function verifyIdle(prefix, screen, elapsed, window, witness) {
     const previous = new Map();
     let redundant = 0;
     let changed = 0;
-    const mutations = [1, 4, 5, 6, 7, 8, 14, 15, 16, 17, 46];
+    const mutations = [1, 4, 5, 6, 8, 14, 15, 16, 17, 46];
     for (const frame of frames) {
         const { pid, generation, sequence } = frame;
         const key = pid + ':' + generation;

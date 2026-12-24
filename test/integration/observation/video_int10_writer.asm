@@ -8,6 +8,18 @@ bits 16
 org 100h
 
 start:
+    mov ax, 3
+    int 10h
+    mov di, 24
+    call text_probe
+    mov ax, 1112h                ; 8x8 ROM font, 80x50
+    xor bx, bx
+    int 10h
+    mov di, 49
+    call text_probe
+    mov ax, 3
+    int 10h
+
     ; Put a visible, attributed cell run in a known text-mode rectangle.
     mov ah, 02h
     xor bh, bh
@@ -59,7 +71,7 @@ start:
     mov ax, 4c00h
     int 21h
 
-completion db 'S23_INT10_WRITER_OK$'
+completion db 13,10,'S23_INT10_WRITER_OK$'
 video_marker db 'S23I'
 video_marker_end:
 
@@ -77,3 +89,78 @@ visible_delay:
     loop .outer
     pop cx
     ret
+
+; The cooked DOS path expands HT, BIOS teletype writes glyph 09h.
+; Use actual page cells and cursor, not the completion marker, as the oracle.
+text_probe:
+    mov bp, di
+    xor ax, ax
+    mov es, ax
+    cmp word [es:44ah], 80
+    jne failed
+    mov ax, di
+    cmp [es:484h], al
+    jne failed
+    mov dh, al
+    sub dh, 2
+    xor dl, dl
+    xor bh, bh
+    mov ah, 2
+    int 10h
+    cld
+    mov si, cooked
+.dos:
+    lodsb
+    mov dl, al
+    mov ah, 2
+    int 21h
+    cmp si, raw
+    jb .dos
+    ; A TAB at column 79 wrapped and scrolled. Start BIOS on the freed row.
+    mov ax, 0b800h
+    mov es, ax
+    imul di, di, 160
+    cmp byte [es:di-480+16], 'A'
+    jne failed
+    cmp byte [es:di-320+16], 'B'
+    jne failed
+    cmp byte [es:di-160+156], 'C'
+    jne failed
+    cmp byte [es:di-160+158], ' '
+    jne failed
+.bios:
+    lodsb
+    mov ah, 0eh
+    xor bx, bx
+    int 10h
+    cmp si, raw_end
+    jb .bios
+    cmp byte [es:di-160], 9
+    jne failed
+    cmp byte [es:di-160+14], 9
+    jne failed
+    cmp byte [es:di-160+158], 9
+    jne failed
+    cmp byte [es:di], ' '
+    jne failed
+    mov ah, 3
+    xor bh, bh
+    int 10h
+    mov ax, bp
+    cmp dh, al
+    jne failed
+    test dl, dl
+    jnz failed
+    ret
+failed:
+    mov ax, bp
+    mov ah, 4ch
+    int 21h
+
+cooked db 13,9,'A',13,10,'1234567',9,'B',13,10
+    times 79 db 'C'
+    db 9
+raw db 9,'123456',9
+    times 71 db '.'
+    db 9
+raw_end:

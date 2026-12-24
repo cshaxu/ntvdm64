@@ -19,8 +19,8 @@ struct ntvwm_presentation {
     BOOL has_handoff_font,cells_only,title_valid;
     console_text_style handoff_font;
     NativeSample *sample;
-    CHAR_INFO *committed;
-    COORD size;
+    CHAR_INFO *rows;
+    COORD committed_size;
     char title[CONSOLE_IO_TITLE_BYTES];
 };
 DWORD ntvwm_presentation_exchange(ntvwm_presentation *,console_io_request *,console_io_reply *);

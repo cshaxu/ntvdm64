@@ -7,7 +7,7 @@ The KVM owner drains callbacks without letting input sources wait on a
 snapshot or an acknowledgement. Ctrl+Alt+I selects the interface,
 Ctrl+Alt+F toggles fullscreen and Ctrl+Alt+M releases the pointer.
 
-- channel.inc checks the v36 transaction and reply boundaries. Both ends
+- channel.inc rejects retired opcode 7 and checks v37 transactions. Both ends
   of a snapshot return geometry and cursor state under the reader lock.
 - On DOS startup the presentation-only reply selects the BIOS character
   path before NTIO chooses its INT 10h handler. Window selection remains

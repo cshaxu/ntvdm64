@@ -8,7 +8,7 @@
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T514 S8 Ordinary Mode, P27 |
+| Identifier Mode | M0 T514 S8 Ordinary Mode, P28–P31 |
 | Candidate Proposal | [Shared Lib/KVM and NTCON](../proposals/proposal-shared-lib-kvm-001.md) |
 | Admission And Approval | Owner directed this task ahead of queued work and authorized S1–S8. |
 | Objective | Verify the reconstructed frontend, remove duplicate paths and deliver the unified package. |
@@ -27,7 +27,9 @@
 
 ## S8 Delivery Record
 
-[P27](../etc/evidence/t514-s1.md#s8-p27-kvm-reuse-audit) audited route selection, lease lifetime, delivery and screen ownership against P26. The release remains t514p26a.
+[P28–P31](../etc/evidence/t514-s1.md#s8-p31-delivery) delivered v37 and RPC 79. t514p31f from-B Large passed 47/47 plus eight frontend cases. Both sites verified.
+
+[P27](../etc/evidence/t514-s1.md#s8-p27-kvm-reuse-audit) audited route selection, lease lifetime, delivery and screen ownership against P26. P27 retained t514p26a.
 
 [P26](../etc/evidence/t514-s1.md#s8-p26-frozen-refresh) imported SoftPC f83883e2 unchanged. t514p26a from-A Large passed 47/47 with both sites verified.
 

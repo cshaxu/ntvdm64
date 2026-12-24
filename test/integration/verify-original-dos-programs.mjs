@@ -49,8 +49,9 @@ async function verifyXpTools(root, binary) {
     writeJson(path.join(out, 'xp-tools.json'), results);
 }
 
-if (Case === 'xp-tools') {
-    const build = await buildFixture(['x86', 'guest-forcedos'], { stdout: path.join(out, 'build.log') });
+const video = Case === 'tsr' && Program === 'KB16';
+if (Case === 'xp-tools' || video) {
+    const build = await buildFixture(['x86', video ? 'guest-video-int10' : 'guest-forcedos'], { stdout: path.join(out, 'build.log') });
     assert.equal(build.exit, 0, 'Authored DOS fixture build failed');
 }
 
@@ -82,6 +83,19 @@ await withPhysicalRuntimeStage(PackageRoot, observer, async (root, binary) => {
     }
     const env = await logonEnvironmentVariables(EnvironmentProbe, path.join(out, 'environment-process.json'));
     Object.assign(env, { MVDM_OBSERVER_PRIVATE_DESKTOP: '1', MVDM_OBSERVER_OWN_JOB: '1' });
+    if (video) {
+        const probe = path.join(root, 'VIDTST.COM');
+        fs.copyFileSync(path.join(repo, 'build/.ninja/fixtures-x86/guest-probes/video-int10/VIDTST.COM'),
+            probe, fs.constants.COPYFILE_EXCL);
+        const log = path.join(out, 'video.txt');
+        const result = await runOwned(observer, [args[0], root, log, '--wait', probe, '--observation-timeout-ms', '30000'],
+            { env, timeout: 40000, stdout: log + '.stdout', stderr: log + '.stderr' });
+        const lines = fs.readFileSync(log, 'utf8').split(/\r?\n/);
+        assert(result.exit === 0 && lines.includes('result=exited') && lines.includes('exit=0x00000000'),
+            'DOS/BIOS text probe failed: ' + lines.find(line => line.startsWith('exit=')));
+        assert.match(fs.readFileSync(log + '.console.txt', 'utf8'), /S23_INT10_WRITER_OK/);
+        console.log('PASS 80x25 and 80x50 DOS and BIOS TAB, CR/LF, wrap and scroll');
+    }
     await runOwned(observer, args, { env, timeout: qbasic ? 40000 : 30000,
         stdout: path.join(out, 'observer.stdout.txt'), stderr: path.join(out, 'observer.stderr.txt') });
     const observation = fs.readFileSync(report, 'utf8').split(/\r?\n/);

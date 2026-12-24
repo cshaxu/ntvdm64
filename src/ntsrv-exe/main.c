@@ -47,7 +47,7 @@ static DWORD serve(void)
 
 int main(int argc,char **argv)
 {
-    RPC_IF_HANDLE api=Server_vdm_service_v78_0_s_ifspec;
+    RPC_IF_HANDLE api=Server_vdm_service_v79_0_s_ifspec;
     if(argc!=2 || !broker_parse_startup_id(argv[1]))return ERROR_INVALID_PARAMETER;
     if(!broker_rpc_capture_scope(&rpc_scope))return GetLastError();
     DWORD error=RpcServerUseProtseqEpW((RPC_WSTR)L"ncalrpc",RPC_C_PROTSEQ_MAX_REQS_DEFAULT,

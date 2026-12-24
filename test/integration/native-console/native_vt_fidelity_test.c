@@ -96,7 +96,7 @@ static void inspect(frontend_session *frontend,HANDLE source,HANDLE visible,
     console_io_request write={.operation=CONSOLE_IO_WRITE_CELLS_W,.bytes=sizeof(cells),.data=(BYTE *)cells,
         .state={.width=80,.height=25,.right=79,.bottom=24}};
     console_io_request end={.operation=CONSOLE_IO_PUBLICATION_END,.bytes=sizeof(console_native_palette),
-        .data=(BYTE *)description.palette,.state={.mode=id+1,.clip_left=-1,.clip_top=-1,
+        .data=(BYTE *)description.palette,.state={.mode=id+1,.pointer_x=-1,.pointer_y=-1,
             .right=79,.bottom=24,.attribute=info.wAttributes,.cursor_size=capture.cursor.dwSize,
             .x=info.dwCursorPosition.X,.y=info.dwCursorPosition.Y}};
     console_io_request barrier={.operation=CONSOLE_IO_PRESENT_BARRIER,.state.mode=id+1};

@@ -9,7 +9,6 @@
 
 typedef struct {
     kvm_input_event event;
-    BOOL window;
     HKL layout;
     DWORD controls;
 } message;
@@ -72,7 +71,7 @@ static lib_bool receive(void *cookie,const kvm_input_event *e)
     BOOL ok=s->used<MAXDWORD && !input_grow((void **)&s->queue,&s->allocated,s->used+1,sizeof(message));
     if(ok){
         BOOL key=window && e->type==KVM_EVENT_KEY;
-        s->queue[s->used++]=(message){*e,window,key?GetKeyboardLayout(0):NULL,
+        s->queue[s->used++]=(message){*e,key?GetKeyboardLayout(0):NULL,
             window && (key || e->type==KVM_EVENT_MOUSE)?input_native_controls():0};
     }
     ReleaseSRWLockExclusive(&s->inbox);
@@ -162,7 +161,8 @@ static DWORD metadata_op(frontend_session *s,const console_io_request *q,console
 
 static DWORD repaint(frontend_session *s)
 {
-    BOOL window=s->graphics || *kvm_session_get_selection(s->kvm)==KVM_SESSION_WINDOW;
+    BOOL window=kvm_session_route_for(*kvm_session_get_selection(s->kvm),
+        KVM_SESSION_ACTIVE,!!s->sequence,!!s->graphics).window_enabled;
     if(window!=s->window){
         DWORD error=input_reset(s);
         if(error)return error;
@@ -202,9 +202,10 @@ static DWORD repaint(frontend_session *s)
 static DWORD handle(frontend_session *s,message *m)
 {
     kvm_input_event *event=&m->event;
-    if((lib_u64)s->source[m->window]!=event->origin.identity)return 0;
+    BOOL window=event->origin.source==KVM_INPUT_WINDOW;
+    if((lib_u64)s->source[window]!=event->origin.identity)return 0;
     /* Console keys accepted before the hotkey cutover still belong to the FIFO. */
-    if(m->window!=s->window && (m->window || event->type!=KVM_EVENT_KEY))return 0;
+    if(window!=s->window && (window || event->type!=KVM_EVENT_KEY))return 0;
     kvm_window_viewport viewport;
     lib_bool handled;
     switch(event->type){
@@ -220,7 +221,7 @@ static DWORD handle(frontend_session *s,message *m)
     case KVM_EVENT_HOTKEY:
         if(kvm_session_handle_hotkey(s->kvm,event,&handled))return ERROR_IO_DEVICE;
         return repaint(s);
-    default:return input_event(s,event,m->window,m->layout,m->controls);
+    default:return input_event(s,event,window,m->layout,m->controls);
     }
 }
 

@@ -3,7 +3,7 @@
 #include <stdint.h>
 #include "console_mouse.h"
 #include "console_video.h"
-#define CONSOLE_IO_VERSION 36u
+#define CONSOLE_IO_VERSION 37u
 /* SNAPSHOT_BEGIN and END return screen and cursor together. Mode selects
  * the embedded OEM surface. Compare both states before applying cells. */
 #define CONSOLE_IO_MAX_DATA_BYTES 1048576u
@@ -16,7 +16,7 @@ typedef struct { uint16_t character, attribute; } console_io_cell;
 /* Native PUBLICATION_BEGIN declares mode=1 and full buffer width/height.
  * PUBLICATION_END commits wide tiles, mode=revision, attribute, absolute
  * viewport and cursor (x,y,size,visible), viewport-relative pointer in
- * clip_left/top (-1,-1 hidden), and RGB palette. Embedded BEGIN/END stay empty. */
+ * pointer_x/y (-1,-1 hidden), and RGB palette. Embedded BEGIN/END stay empty. */
 typedef struct { uint32_t rgb[16]; } console_native_palette;
 typedef struct {
     uint16_t type, reserved;
@@ -30,13 +30,13 @@ typedef struct {
 } console_io_input;
 enum {
     CONSOLE_IO_WRITE=1, CONSOLE_IO_SCREEN_INFO, CONSOLE_IO_CURSOR_POSITION, CONSOLE_IO_CURSOR_INFO,
-    CONSOLE_IO_FILL_CHARACTER, CONSOLE_IO_FILL_ATTRIBUTE, CONSOLE_IO_SCROLL, CONSOLE_IO_ATTRIBUTE,
+    CONSOLE_IO_FILL_CHARACTER, CONSOLE_IO_FILL_ATTRIBUTE, CONSOLE_IO_ATTRIBUTE=8,
     CONSOLE_IO_GET_MODE, CONSOLE_IO_SET_MODE, CONSOLE_IO_BARRIER, CONSOLE_IO_READ_CELLS_A,
     CONSOLE_IO_READ_CELLS_W, CONSOLE_IO_WRITE_CELLS_A, CONSOLE_IO_WRITE_CELLS_W, CONSOLE_IO_BUFFER_SIZE,
     CONSOLE_IO_WINDOW_RECT, CONSOLE_IO_READ_INPUT, CONSOLE_IO_PEEK_INPUT, CONSOLE_IO_GET_CURSOR_INFO,
     CONSOLE_IO_PREPEND_KEYS, CONSOLE_IO_CODE_PAGE, CONSOLE_IO_WINDOW_QUERY, CONSOLE_IO_GET_TITLE_A,
     CONSOLE_IO_SET_TITLE_A,
-    CONSOLE_IO_CURRENT_FONT=30, CONSOLE_IO_FONT_SIZE, CONSOLE_IO_VIDEO_BEGIN,
+    CONSOLE_IO_CURRENT_FONT=30, CONSOLE_IO_FONT_SIZE, CONSOLE_IO_VIDEO_BEGIN=32,
     CONSOLE_IO_VIDEO_DATA, CONSOLE_IO_VIDEO_TEXT,
     CONSOLE_IO_KEYBOARD_LAYOUT=37, CONSOLE_IO_READ_TEXT_CONFIGURATION=39, CONSOLE_IO_SNAPSHOT_BEGIN,
     CONSOLE_IO_SNAPSHOT_END, CONSOLE_IO_PUBLISH_TITLE_A, CONSOLE_IO_PUBLICATION_BEGIN,
@@ -47,8 +47,8 @@ enum { CONSOLE_WINDOW_ICONIC=1, CONSOLE_WINDOW_CLIENT_RECT, CONSOLE_WINDOW_CLIEN
     CONSOLE_WINDOW_TEXT_FRAME_REQUIRED, CONSOLE_WINDOW_PRESENTATION_ONLY };
 typedef struct {
     int32_t x, y, width, height, left, top, right, bottom, max_width, max_height;
-    int32_t clip_left, clip_top, clip_right, clip_bottom;
-    uint32_t attribute, character, count, mode, cursor_size, cursor_visible, input, has_clip;
+    int16_t pointer_x, pointer_y;
+    uint32_t attribute, character, count, mode, cursor_size, cursor_visible, input;
 } console_io_state;
 typedef struct {
     uint32_t version, generation, sequence, operation, bytes;
@@ -64,6 +64,6 @@ typedef struct {
 } console_io_reply;
 #define CONSOLE_IO_REQUEST_HEADER_BYTES ((uint32_t)offsetof(console_io_request,data))
 #define CONSOLE_IO_REPLY_HEADER_BYTES ((uint32_t)offsetof(console_io_reply,data))
-typedef char verify_wire_v36[CONSOLE_IO_REQUEST_HEADER_BYTES==112 && CONSOLE_IO_REPLY_HEADER_BYTES==120 &&
+typedef char verify_wire_v37[CONSOLE_IO_REQUEST_HEADER_BYTES==96 && CONSOLE_IO_REPLY_HEADER_BYTES==104 &&
     sizeof(console_native_palette)==64 &&
     sizeof(console_io_input)==28 && offsetof(console_io_input,receipt_low)==20 && sizeof(console_frame_mouse_input)==16 && CONSOLE_IO_WINDOW_MODAL==49 ? 1:-1];

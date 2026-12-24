@@ -185,7 +185,7 @@ static int fifo_test(void)
     CHECK(receive(&s,&e) && s.used==1025);
     for(unsigned i=0;i<s.used;++i){
         CHECK(s.queue[i].event.origin.identity==77 && s.queue[i].event.data.key.scan_code==i);
-        CHECK(s.queue[i].window && s.queue[i].layout==GetKeyboardLayout(0));
+        CHECK(s.queue[i].event.origin.source==KVM_INPUT_WINDOW && s.queue[i].layout==GetKeyboardLayout(0));
     }
     free(s.queue);CloseHandle(s.wake);return 0;
 }

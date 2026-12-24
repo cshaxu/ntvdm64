@@ -33,11 +33,9 @@ static DWORD input_space(frontend_session *s,DWORD n,BOOL front,input_item **out
 
 static uint64_t input_tag(const console_io_input *w)
 {
-    uint64_t id;
-    memcpy(&id,(const BYTE *)w+offsetof(console_io_input,receipt_low),sizeof id);
-    return id;
+    return ((uint64_t)w->receipt_high<<32)|w->receipt_low;
 }
-static void input_mark(console_io_input *w,uint64_t id){memcpy((BYTE *)w+offsetof(console_io_input,receipt_low),&id,sizeof id);}
+static void input_mark(console_io_input *w,uint64_t id){w->receipt_low=(DWORD)id;w->receipt_high=(DWORD)(id>>32);}
 
 static unsigned input_slot(const console_io_input *w)
 {
@@ -103,21 +101,21 @@ static void input_compact(frontend_input *a,const BYTE *live,DWORD bytes,BOOL up
 {
     for(input_log **link=&a->log;*link;){
         input_log *l=*link;
-        console_io_input *settled[768]={0};
-        for(DWORD i=0;i<l->used;i++){
-            console_io_input *p=&l->keys[i];
+        BYTE settled[768]={0};
+        for(DWORD i=l->used;i;){
+            console_io_input *p=&l->keys[--i];
             if(!p->type)continue;
-            if(input_tag(p)){
+            uint64_t id=input_tag(p);
+            if(id){
                 if(!update)continue;
                 DWORD j=0;
-                uint64_t id=input_tag(p);
                 while(j<bytes && memcmp(&id,live+j,sizeof id))j+=sizeof id;
                 if(j<bytes)continue;
                 input_mark(p,0);
             }
             unsigned slot=input_slot(p);
-            if(settled[slot])settled[slot]->type=0;
-            settled[slot]=p;
+            if(settled[slot])p->type=0;
+            settled[slot]=1;
         }
         DWORD n=0;
         BOOL keep=l->source==a->source;
@@ -157,7 +155,7 @@ static DWORD input_prepend(frontend_session *s,const console_io_request *q,conso
             input_item *tail=first;
             while(tail!=end && tail->source!=source)tail++;
             DWORD j=0;
-            while(j<a->count && a->fifo[a->start+j].source!=source)j++;
+            while(tail==end && j<a->count && a->fifo[a->start+j].source!=source)j++;
             if(tail==end && j==a->count)*--first=(input_item){.source=source};
         }
         *--first=(input_item){w,source};
@@ -255,12 +253,11 @@ static DWORD input_pointer(frontend_session *s,const kvm_input_event *e,BOOL win
         DWORD err=input_space(s,move+!!h+!!v,FALSE,&dst);
         if(err)return err;
         for(unsigned i=0;i<ARRAYSIZE(sides);i++)if(a->physical[sides[i].slot]==2)flags&=~sides[i].mask;
-        console_frame_mouse_input frames[]={
-            {x,y,a->width,a->height,(WORD)(flags&511),(BYTE)buttons,twice && buttons?CONSOLE_MOUSE_DOUBLE:CONSOLE_MOUSE_MOVE},
-            {h,0,a->width,a->height,(WORD)(flags&511),(BYTE)buttons,CONSOLE_MOUSE_WHEEL},
-            {0,v,a->width,a->height,(WORD)(flags&511),(BYTE)buttons,CONSOLE_MOUSE_WHEEL}};
-        for(int i=!move;i<3;i++)if(!i || frames[i].dx || frames[i].dy)
-            *dst++=(input_item){.wire={.type=CONSOLE_INPUT_FRAME_MOUSE,.event.frame=frames[i]},.source=a->source};
+        POINT delta[]={{x,y},{h,0},{0,v}};
+        BYTE action=twice && buttons?CONSOLE_MOUSE_DOUBLE:CONSOLE_MOUSE_MOVE;
+        for(unsigned i=!move;i<ARRAYSIZE(delta);i++)if(!i || delta[i].x || delta[i].y)
+            *dst++=(input_item){.source=a->source,.wire={.type=CONSOLE_INPUT_FRAME_MOUSE,.event.frame={
+                delta[i].x,delta[i].y,a->width,a->height,(WORD)(flags&511),(BYTE)buttons,i?CONSOLE_MOUSE_WHEEL:action}}};
     }else{
         COORD cell=a->point;
         if(e->data.mouse.cell_valid){

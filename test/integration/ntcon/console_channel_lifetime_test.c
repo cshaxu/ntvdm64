@@ -998,8 +998,13 @@ static void run_case(unsigned mode,unsigned round)
                 do {
                     peer_request(&request);
                     peer_io(FALSE,&reply,CONSOLE_IO_REPLY_HEADER_BYTES);
-                    CHECK(reply.result && reply.state.count<=2 && reply.bytes==reply.state.count*sizeof(*received));
+                    CHECK(reply.result && reply.state.count<=ARRAYSIZE(received) && reply.bytes==reply.state.count*sizeof(*received));
                     if(reply.bytes)peer_io(FALSE,received,reply.bytes);
+                    if(reply.state.count>2 && private_report)for(unsigned i=0;i<reply.state.count;i++)
+                        fprintf(private_report,"CAI round=%u event=%u type=%u key=%u down=%u action=%u\n",
+                            round,i,received[i].type,received[i].event.key.virtual_key,
+                            received[i].event.key.key_down,received[i].event.frame.action);
+                    CHECK(reply.state.count<=2);
                     ++request.sequence;
                     if(reply.state.count==2)break;
                     Sleep(10);
@@ -1321,7 +1326,7 @@ static void test_transactions(void)
             CHECK(s->grid.page==page && !memcmp(&s->grid.view,&view,sizeof view));
             CHECK(fixture_drain(s)==ERROR_BUSY);
             console_io_state end={.mode=++serial,.x=7,.y=rows+1,.cursor_size=25,.cursor_visible=1,
-                .clip_left=-1,.clip_top=-1,.right=79,.top=2,.bottom=rows+1,.attribute=7};
+                .pointer_x=-1,.pointer_y=-1,.right=79,.top=2,.bottom=rows+1,.attribute=7};
             if(pass==1){
                 end.right=80;
                 CHECK(op(s,CONSOLE_IO_PUBLICATION_END,end,palette,sizeof palette)==ERROR_INVALID_PARAMETER);

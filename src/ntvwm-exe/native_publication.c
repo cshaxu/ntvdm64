@@ -42,15 +42,21 @@ static DWORD grid(ntvwm_presentation *p,const NativeSample *v,console_io_state *
         cp=a.state.count;
         e=emit_op(p,CONSOLE_IO_PREPARE_TEXT_REGION,(console_io_state){.width=w,.height=h},NULL,0);
     }
-    BOOL diff=!local && p->committed && p->size.X==b->dwSize.X && p->size.Y==b->dwSize.Y;
+    /* Under the publication lock the cache becomes scratch until END succeeds. */
+    BOOL diff=!local && p->rows && !memcmp(&p->committed_size,&b->dwSize,sizeof(COORD));
+    if(!local && !diff){
+        if(p->rows)HeapFree(GetProcessHeap(),0,p->rows);
+        p->rows=HeapAlloc(GetProcessHeap(),0,(SIZE_T)w*h*sizeof(CHAR_INFO));
+    }
     console_io_cell encoded[160];
     DWORD capacity=local?ARRAYSIZE(encoded):CONSOLE_IO_TILE_BYTES/sizeof(CHAR_INFO);
     for(DWORD y=0,rows;!e && y<h;y+=rows){
         const CHAR_INFO *row=(const CHAR_INFO *)(v+1)+(local?(y+r.Top)*b->dwSize.X+r.Left:y*w);
         rows=1;
-        if(diff && !memcmp(row,p->committed+y*w,w*sizeof(*row)))continue;
+        if(diff && !memcmp(row,p->rows+y*w,w*sizeof(*row)))continue;
         while(!local && rows+y<h && (rows+1)*w<=capacity &&
-            (!diff || memcmp(row+rows*w,p->committed+(y+rows)*w,w*sizeof(*row))))++rows;
+            (!diff || memcmp(row+rows*w,p->rows+(y+rows)*w,w*sizeof(*row))))++rows;
+        if(!local && p->rows)memcpy(p->rows+y*w,row,rows*w*sizeof(*row));
         for(DWORD x=0,len;!e && x<w;x+=len){
             len=min(capacity,w-x);
             console_io_state tile={.left=x,.right=x+len-1,.top=y,.bottom=y+rows-1,.width=len,.height=rows};
@@ -70,7 +76,7 @@ static DWORD grid(ntvwm_presentation *p,const NativeSample *v,console_io_state *
         if(p->channel.video_serial==MAXDWORD)return ERROR_ARITHMETIC_OVERFLOW;
         s.mode=p->channel.video_serial+1;
         s.left=r.Left;s.top=r.Top;s.right=r.Right;s.bottom=r.Bottom;
-        s.clip_left=v->pointer.X;s.clip_top=v->pointer.Y;
+        s.pointer_x=v->pointer.X;s.pointer_y=v->pointer.Y;
         *commit=s;
         ntvwm_palette(palette->rgb,b->ColorTable);
         return 0;
@@ -102,14 +108,7 @@ DWORD ntvwm_commit_page(ntvwm_presentation *p,const NativeSample *v,const consol
         if(e)emit_op(p,CONSOLE_IO_PUBLICATION_ABORT,empty,NULL,0);
         else e=emit_op(p,CONSOLE_IO_PUBLICATION_END,commit,commit.mode?&palette:NULL,commit.mode?sizeof(palette):0);
         if(!e && commit.mode)p->channel.video_serial=commit.mode;
-    }
-    if(!e && !p->cells_only){
-        SIZE_T n=(SIZE_T)size.X*size.Y*sizeof(CHAR_INFO);
-        if(!p->committed || memcmp(&size,&p->size,sizeof(size))){
-            if(p->committed)HeapFree(GetProcessHeap(),0,p->committed);
-            p->committed=HeapAlloc(GetProcessHeap(),0,n);p->size=size;
-        }
-        if(p->committed)memcpy(p->committed,v+1,n);
+        p->committed_size=e || !commit.mode?(COORD){0}:size; /* Abort or failed END forces the next full page. */
     }
     LeaveCriticalSection(&p->lock);
     return e;

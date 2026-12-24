@@ -159,7 +159,7 @@ static DWORD WINAPI peer(void *context)
                     if(!state->physical){
                         const console_io_state *s=&request.state;
                         if(request.bytes!=sizeof(state->palette) || s->mode<=state->revision ||
-                           s->clip_left!=-1 || s->clip_top!=-1 || s->cursor_size<1 || s->cursor_size>100 ||
+                           s->pointer_x!=-1 || s->pointer_y!=-1 || s->cursor_size<1 || s->cursor_size>100 ||
                            s->x<0 || s->y<0 || s->x>=state->region_width || s->y>=state->region_height ||
                            s->left<0 || s->top<0 || s->left>s->right || s->top>s->bottom ||
                            s->right>=state->region_width || s->bottom>=state->region_height)
@@ -194,7 +194,7 @@ static DWORD WINAPI peer(void *context)
                 ++state->titles;
                 }
             } else if(request.operation==CONSOLE_IO_SCREEN_INFO || request.operation==CONSOLE_IO_GET_CURSOR_INFO) {
-                return ERROR_INVALID_FUNCTION; /* No separate metadata reads in v36. */
+                return ERROR_INVALID_FUNCTION; /* No separate metadata reads in v37. */
             } else if(request.operation==CONSOLE_IO_CURSOR_POSITION) {
                 if(!state->physical)return ERROR_INVALID_FUNCTION;
                 state->screen.x=request.state.x;state->screen.y=request.state.y;
@@ -701,7 +701,7 @@ done:
             CHECK(style->fonts[0][0][0]==0x5a);
         }
     } else if(mode>=17 && mode!=20 && mode!=21)CHECK(state.calls==1);
-    /* v36 carries screen and cursor in BEGIN/END. Malformed geometry or
+    /* v37 carries screen and cursor in BEGIN/END. Malformed geometry or
      * cursor stops at BEGIN, while late failures still read cells, title and style. */
     else if(mode==10 || mode==14 || mode==15)CHECK(state.calls==5u);
     else CHECK(mode==11 || mode>=13 ? state.calls>=6u :

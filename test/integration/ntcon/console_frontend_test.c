@@ -58,8 +58,8 @@ int main(void)
         return run_on_private_desktop();
     CHECK(GetConsoleMode(GetStdHandle(STD_INPUT_HANDLE),&mode));
     CHECK(!frontend_session_create(&owner) && !fixture_attach(owner));
-    CHECK(sizeof(console_io_state)==88 && CONSOLE_IO_REQUEST_HEADER_BYTES==112 &&
-        CONSOLE_IO_REPLY_HEADER_BYTES==120);
+    CHECK(sizeof(console_io_state)==72 && CONSOLE_IO_REQUEST_HEADER_BYTES==96 &&
+        CONSOLE_IO_REPLY_HEADER_BYTES==104);
     operation(CONSOLE_IO_SCREEN_INFO);
     packet.bytes=1;
     CHECK(submit(owner)==ERROR_INVALID_DATA);
@@ -118,9 +118,13 @@ int main(void)
     operation(CONSOLE_IO_FILL_ATTRIBUTE);
     packet.state.x=2;packet.state.y=1;packet.state.attribute=0x2e;packet.state.count=3;
     CHECK(!submit(owner) && reply.result && reply.state.count==3);
-    operation(CONSOLE_IO_SCROLL);
-    packet.state.top=packet.state.bottom=1;packet.state.right=4;
-    packet.state.y=2;packet.state.character=' ';packet.state.attribute=7;
+    operation(CONSOLE_IO_READ_CELLS_A);
+    packet.state=(console_io_state){.width=3,.height=1,.left=2,.right=4,.top=1,.bottom=1};
+    CHECK(!submit(owner) && reply.result && reply.bytes==3*sizeof(CHAR_INFO));
+    packet.operation=CONSOLE_IO_WRITE_CELLS_A;
+    packet.state.top=packet.state.bottom=2;
+    packet.bytes=reply.bytes;
+    memcpy(packet.data,reply.data,reply.bytes);
     CHECK(!submit(owner) && reply.result);
     position.X=2;position.Y=2;
     CHECK(ReadConsoleOutputCharacterA(owner->grid.page,cells,3,position,&count) && count==3 && !memcmp(cells,"###",3));
@@ -176,7 +180,7 @@ int main(void)
     {
         static const struct {DWORD op,bytes;console_io_state state;} invalid[]={
             {CONSOLE_IO_GET_TITLE_A,0,{.count=CONSOLE_IO_TILE_BYTES+1}},
-            {29,0,{.has_clip=2}},
+            {7,0}, /* retired scroll request */
             {27,1},
             {CONSOLE_IO_READ_INPUT,1,{.mode=CONSOLE_IO_INPUT_RETURNABLE}},
             {CONSOLE_IO_READ_INPUT,(CONSOLE_IO_INPUT_LIVE_CAPACITY+1)*sizeof(uint64_t),

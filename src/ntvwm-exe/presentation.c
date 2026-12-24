@@ -23,7 +23,7 @@ void ntvwm_presentation_close(ntvwm_presentation *p)
     worker_base_publication_destroy(p->publisher);
     ntcon_worker_client_dispose(&p->channel);
     if(p->sample)HeapFree(GetProcessHeap(),0,p->sample);
-    if(p->committed)HeapFree(GetProcessHeap(),0,p->committed);
+    if(p->rows)HeapFree(GetProcessHeap(),0,p->rows);
     DeleteCriticalSection(&p->lock);
     HeapFree(GetProcessHeap(),0,p);
 }
@@ -219,7 +219,7 @@ DWORD ntvwm_presentation_begin(ntvwm_presentation *p,HANDLE output)
         if(!e && memcmp(&snap.screen,&a.state,sizeof a.state))e=ERROR_RETRY;
         if(!e)e=apply_snapshot(p,output,&snap);
         if(snap.cells)HeapFree(GetProcessHeap(),0,snap.cells);
-        p->size=(COORD){0};
+        p->committed_size=(COORD){0};
     }
     if(!e)e=fetch(p,CONSOLE_IO_SET_MODE,(console_io_state){.input=1,
         .mode=ENABLE_WINDOW_INPUT|ENABLE_MOUSE_INPUT|ENABLE_EXTENDED_FLAGS},&a);

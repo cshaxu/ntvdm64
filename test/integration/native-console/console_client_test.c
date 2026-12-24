@@ -823,14 +823,13 @@ int main(int argc,char **argv)
     }
     CHECK(FillConsoleOutputCharacterA(remote,'#',3,p,&count) && count==3);
     CHECK(FillConsoleOutputAttribute(remote,0x2e,3,p,&count) && count==3);
-    p.Y=2;
     {
-        console_io_request q={0};
-        q.operation=CONSOLE_IO_SCROLL;
-        q.state.left=2;q.state.right=4;q.state.top=q.state.bottom=1;
-        q.state.x=p.X;q.state.y=p.Y;
-        q.state.character=' ';q.state.attribute=7;
-        CHECK(exchange_state(q).result);
+        CHAR_INFO row[3];
+        SMALL_RECT area={2,1,4,1};
+        COORD size={3,1},origin={0,0};
+        CHECK(ReadConsoleOutputA(remote,row,size,origin,&area));
+        area.Top=area.Bottom=p.Y=2;
+        CHECK(WriteConsoleOutputA(remote,row,size,origin,&area));
     }
     CHECK(ReadConsoleOutputCharacterA(frontend.output,cells,3,p,&count) && !memcmp(cells,"###",3));
     CHECK(ReadConsoleOutputAttribute(frontend.output,attributes,3,p,&count) &&

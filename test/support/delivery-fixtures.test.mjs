@@ -6,6 +6,7 @@ import {fixtureReceipt, verifyFixtureReceipt} from './fixture-process.mjs';
 const plan = (...gates) => fixturePlan((...names) => names.some(name => gates.includes(name)), false);
 
 test('delivery fixture graphs contain only outstanding consumers and share overlapping targets', () => {
+    assert.deepEqual(plan('keyb-tsr-exit'), {x86: ['guest-video-int10'], x64: ['observation-tools', 'logon-environment']});
     assert.deepEqual(plan(), {x86: [], x64: ['observation-tools']});
     assert.deepEqual(plan('win95-midi').x64, ['observation-tools', 'audio-output-observer']);
     assert.deepEqual(plan('wow-ole-descriptors', 'guest-audio', 'win95-desktop-audio', 'ntvdmd-live'),

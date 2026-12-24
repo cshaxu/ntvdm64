@@ -272,7 +272,7 @@ routing; run16 keeps launcher duties. NTSRV implements authenticated
 backend registration/client transport and NTMON consumes that management view.
 No original DOS/WOW record or generic compatibility root is introduced.
 
-NTVWM checks matching v36 snapshot headers before applying a handoff.
+NTVWM checks matching v37 snapshot headers before applying a handoff.
 NTVWM commits W tiles once per native publication. END binds the serial,
 palette and transient pointer to the logical page. Only the embedded VM
 uses its OEM handoff. NTCON preserves current-state snapshots, including

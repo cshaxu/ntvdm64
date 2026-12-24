@@ -41,6 +41,7 @@ export function dispatch(planned, retained) {
 // Only fixed delivery inputs. Parameterized graphs retain their own builds.
 export function fixturePlan(wants, guestCommand) {
     const x86 = [], x64 = ['observation-tools'];
+    if (wants('keyb-tsr-exit')) x86.push('guest-video-int10');
     if (guestCommand) x86.push('guest-command');
     if (wants('guest-audio', 'wow-ole-descriptors')) x86.push('win16-shell-probes');
     if (wants('wow-guest-controls')) x86.push('guest-api');

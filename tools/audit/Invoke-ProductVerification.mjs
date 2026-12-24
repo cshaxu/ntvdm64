@@ -580,7 +580,7 @@ async function runControlGates(gate, runtime, binary, controlled) {
     await gate('keyb-tsr-exit', () => node(integration + 'verify-original-dos-programs.mjs', [
         ...sourceArgs, '--case', 'tsr', '--program', 'KB16', '--environment-probe', path.join(build, '.ninja/fixtures-x64/logon-environment.exe'),
         '--log-root', report('keyb-tsr')
-    ], { env }));
+    ], { env: { ...env, NTVDM_TEST_FIXTURES: runner?.fixtures } }));
     await gate('nested-window-handoff', async () => {
         await node(integration + 'verify-frontend-transport-contracts.mjs', [
             ...observerArgs, '--worker-neutral-input', '--only', 'frontend-window-controller-test',
