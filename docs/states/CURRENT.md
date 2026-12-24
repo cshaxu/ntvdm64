@@ -27,6 +27,8 @@
 
 ## S9 Verification
 
+[Evidence](../etc/evidence/t515-s9.md)
+
 t515s9c from-B Large 52/52. Production +12. Mirrors unchanged.
 
 ## S8 Closure Record
