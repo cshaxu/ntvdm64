@@ -8,6 +8,7 @@
 [T515 S7 paired cells and input ownership](evidence/t515-s7.md).
 [T515 S8 WOW EDIT storage and notification reentry](evidence/t515-s8.md).
 [T515 S9 WOW window lifetime and messages](evidence/t515-s9.md).
+[T515 S10 shadow registry, paths and local NetAPI](evidence/t515-s10.md).
 [T514 S1 input contract](evidence/t514-s1.md).
 [T513 host closure records](evidence/t513-host-closures.md).
 [T513 S41](evidence/t513-s41.md).
