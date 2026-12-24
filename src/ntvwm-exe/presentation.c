@@ -246,7 +246,7 @@ static DWORD return_keys(ntvwm_presentation *p,HANDLE input)
         DWORD take=min(count,CONSOLE_IO_INPUT_CAPACITY);
         console_io_reply a;
         count-=take;
-        e=ntcon_worker_prepend_keys_tagged(&p->channel,records+count,NULL,take,&a);
+        e=ntcon_worker_prepend_keys(&p->channel,records+count,take,&a);
         if(!e && (!a.result || a.state.count!=take))e=a.error?a.error:ERROR_WRITE_FAULT;
     }
     HeapFree(GetProcessHeap(),0,records);

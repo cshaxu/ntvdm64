@@ -1,7 +1,5 @@
 #include "compat/include/mvdm_keyboard_history.h"
 #include "compat/include/mvdm_softpc_mouse_bridge.h"
-BOOL ntvdm_console_read_input_tagged(HANDLE,PINPUT_RECORD,uint64_t *,DWORD,LPDWORD,BOOL,const uint64_t *,DWORD);
-BOOL ntvdm_console_prepend_keys_tagged(HANDLE,PINPUT_RECORD,const uint64_t *,DWORD,LPDWORD);
 
 static INPUT_RECORD stroke(WORD key,WORD scan,DWORD control,BOOL down){
     return (INPUT_RECORD){.EventType=KEY_EVENT,.Event.KeyEvent={down,1,key,scan,{0},control}};
@@ -49,20 +47,12 @@ BOOL ntvdm_console_read_pc_input(HANDLE handle,PINPUT_RECORD dst,DWORD limit,PDW
     DWORD space=mvdm_softpc_mouse_capacity(mvdm_softpc_mouse_current()),received;
     if(!space)return TRUE;
     INPUT_RECORD events[5];
-    uint64_t live[MVDM_KEY_HISTORY_CAPACITY],receipt[5],origin[NTVDM_PC_INPUT_RECORDS]={0};
-    unsigned n=mvdm_keyboard_history_live(&nt_keyboard_history,live),keys=0;
-    if(!ntvdm_console_read_input_tagged(handle,events,receipt,min(5,space),&received,FALSE,live,n))return FALSE;
+    unsigned keys=0;
+    if(!ntvdm_console_read_input(handle,events,min(5,space),&received))return FALSE;
     for(DWORD i=0;i<received;i++){
         if(events[i].EventType!=KEY_EVENT){dst[(*count)++]=events[i];continue;}
         DWORD span=nt_rdp_normalize_key(&events[i].Event.KeyEvent,dst+*count);
-        if(span==1)origin[keys]=receipt[i];
         keys+=span;*count+=span;
     }
-    return mvdm_keyboard_history_record_batch(&nt_keyboard_history,origin,keys);
-}
-BOOL WINAPI WriteConsoleInputVDMW(HANDLE handle,PINPUT_RECORD records,DWORD count,LPDWORD done){
-    uint64_t ids[MVDM_KEY_HISTORY_CAPACITY],any=0;
-    if(!done || count>ARRAYSIZE(ids)){SetLastError(ERROR_INVALID_PARAMETER);return FALSE;}
-    for(DWORD age=1;age<=count;age++)any|=(ids[count-age]=mvdm_keyboard_history_receipt(&nt_keyboard_history,age));
-    return ntvdm_console_prepend_keys_tagged(handle,records,any?ids:NULL,count,done);
+    return mvdm_keyboard_history_record_batch(&nt_keyboard_history,keys);
 }

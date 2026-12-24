@@ -17,10 +17,7 @@ static BOOL wire_shape(const console_io_request *q){
     }
     switch(op){
 
-    case CONSOLE_IO_READ_INPUT:case CONSOLE_IO_PEEK_INPUT:
-        if(a->count>CONSOLE_IO_INPUT_CAPACITY || a->mode>CONSOLE_IO_INPUT_RETURNABLE)return FALSE;
-        return !n || (op==CONSOLE_IO_READ_INPUT && a->mode && !(n%sizeof(uint64_t)) &&
-                      n/sizeof(uint64_t)<=CONSOLE_IO_INPUT_LIVE_CAPACITY);
+    case CONSOLE_IO_READ_INPUT:return !n && !a->mode && a->count<=CONSOLE_IO_INPUT_CAPACITY;
     case CONSOLE_IO_PREPEND_KEYS:return n && a->count<=CONSOLE_IO_INPUT_CAPACITY && n==sizeof(console_io_input)*a->count;
     case CONSOLE_IO_VIDEO_BEGIN:return n==sizeof(console_video_description);
     case CONSOLE_IO_VIDEO_DATA:return n>0;
@@ -110,7 +107,7 @@ static DWORD apply(frontend_session *s,const console_io_request *q,console_io_re
         error=frontend_video_text(v,serial);
         if(error)return error;
         break;
-    case CONSOLE_IO_PREPEND_KEYS:case CONSOLE_IO_READ_INPUT:case CONSOLE_IO_PEEK_INPUT:return input_op(s,q,r);
+    case CONSOLE_IO_PREPEND_KEYS:case CONSOLE_IO_READ_INPUT:return input_op(s,q,r);
     case CONSOLE_IO_GET_TITLE_A:case CONSOLE_IO_SET_TITLE_A:case CONSOLE_IO_PUBLISH_TITLE_A:case CONSOLE_IO_GET_HANDOFF_TITLE_A:
     case CONSOLE_IO_WINDOW_MODAL:case CONSOLE_IO_KEYBOARD_LAYOUT:case CONSOLE_IO_WINDOW_QUERY:return metadata_op(s,q,r);
     default:return grid_op(s,q,r);

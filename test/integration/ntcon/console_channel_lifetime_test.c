@@ -1,5 +1,7 @@
 #include <stdio.h>
 #include <windows.h>
+#include <imm.h>
+#pragma comment(lib,"imm32.lib")
 #include "session_test.h"
 
 
@@ -43,47 +45,10 @@ static frontend_session *open_test_channel(frontend_session_service *scope,HANDL
     return scope->base.io;
 }
 
-/* The real pipe owner is never suspended. These source-ordering cases
- * retain each simulated reader's consumed log across an A/B/A switch.
- * All reads, boundaries and synthesis run in the product input code. */
-typedef struct {input_log *log;} reader;
-static void bind_reader(reader *owner,BOOL active)
-{
-    frontend_session *s=test_frontend;
-    if(active)CHECK(!fixture_attach(s));
-    EnterCriticalSection(&s->lock);
-    if(active){
-        CHECK(!s->input.log);
-        s->input.log=owner->log;owner->log=NULL;
-        for(input_log *l=s->input.log;l;l=l->next)
-            if(l->source!=s->input.source){
-                input_item *end;
-                CHECK(!input_space(s,1,FALSE,&end));
-                *end=(input_item){.source=l->source};
-            }
-    }else{
-        owner->log=s->input.log;s->input.log=NULL;
-        ntcon_finish(s);
-    }
-    LeaveCriticalSection(&s->lock);
-}
-static void forget_reader(reader *owner)
-{
-    frontend_session dummy={0};
-    dummy.input.log=owner->log;
-    input_dispose(&dummy);owner->log=NULL;
-}
-static uint64_t live_ids[2];
-static DWORD read_owned(frontend_session *s,BOOL peek,BOOL returnable,INPUT_RECORD *out,
-    uint64_t *ids,DWORD n,DWORD *count)
+static DWORD read_owned(frontend_session *s,INPUT_RECORD *out,DWORD n,DWORD *count)
 {
     console_io_input batch[CONSOLE_IO_INPUT_CAPACITY];
-    console_io_request q={.operation=peek?CONSOLE_IO_PEEK_INPUT:CONSOLE_IO_READ_INPUT,
-        .state={.count=n,.mode=returnable}};
-    if(!peek && returnable && live_ids[0]){
-        q.data=(BYTE *)live_ids;
-        q.bytes=live_ids[1]?sizeof live_ids:sizeof *live_ids;
-    }
+    console_io_request q={.operation=CONSOLE_IO_READ_INPUT,.state.count=n};
     console_io_reply r={.data=(BYTE *)batch};
     DWORD error=fixture_send(s,&q,&r);
     if(error)return error;
@@ -91,18 +56,16 @@ static DWORD read_owned(frontend_session *s,BOOL peek,BOOL returnable,INPUT_RECO
     *count=r.state.count;
     for(DWORD i=0;i<*count;i++){
         CHECK(ntcon_worker_decode_input(batch+i,out+i));
-        if(ids)ids[i]=input_tag(&batch[i]);
     }
     return 0;
 }
-static DWORD prepend(frontend_session *s,const INPUT_RECORD *records,const uint64_t *ids,DWORD count)
+static DWORD prepend(frontend_session *s,const INPUT_RECORD *records,DWORD count)
 {
     console_io_input data[CONSOLE_IO_INPUT_CAPACITY];
     CHECK(count<=ARRAYSIZE(data));
     for(DWORD i=0;i<count;++i){
         CHECK(records[i].EventType==KEY_EVENT);
         data[i]=console_encode_key(&records[i].Event.KeyEvent);
-        if(ids)input_mark(data+i,ids[i]);
     }
     console_io_request q={.operation=CONSOLE_IO_PREPEND_KEYS,.data=(BYTE *)data,
         .bytes=count*sizeof(*data),.state.count=count};
@@ -143,20 +106,20 @@ static INPUT_RECORD console_key(WORD vk,WORD scan,BOOL down,DWORD control)
 
 static void test_console_source_owner_handoff(void)
 {
-    reader owner_a={0},owner_b={0};HANDLE input,output;DWORD written,count,i,down=0,up=0;
-    BOOL compact=GetEnvironmentVariableW(L"MVDM_TEST_SOURCE_LIVE_HISTORY",NULL,0)!=0;
-    BOOL repeat=compact || GetEnvironmentVariableW(L"MVDM_TEST_SOURCE_REPEAT_RETURN",NULL,0)!=0;
+    HANDLE input,output;DWORD written,count,i,down=0,up=0;
+    BOOL single=GetEnvironmentVariableW(L"MVDM_TEST_SOURCE_SINGLE_READ",NULL,0)!=0;
+    BOOL repeat=single || GetEnvironmentVariableW(L"MVDM_TEST_SOURCE_REPEAT_RETURN",NULL,0)!=0;
     BOOL late_unread=GetEnvironmentVariableW(L"MVDM_TEST_SOURCE_LATE_UNREAD",NULL,0)!=0;
     BOOL late_neutral=GetEnvironmentVariableW(L"MVDM_TEST_SOURCE_LATE_NEUTRAL",NULL,0)!=0;
     BOOL no_return=GetEnvironmentVariableW(L"MVDM_TEST_SOURCE_NO_RETURN",NULL,0)!=0;
     BOOL late=late_unread || late_neutral || GetEnvironmentVariableW(L"MVDM_TEST_SOURCE_LATE_RETURN",NULL,0)!=0;
     BOOL returned=repeat || late || GetEnvironmentVariableW(L"MVDM_TEST_SOURCE_RETURNED",NULL,0)!=0;
-    INPUT_RECORD key=console_key(VK_CONTROL,0x1d,TRUE,LEFT_CTRL_PRESSED),records[16];uint64_t receipts[16],receipt=0;frontend_video video={0};
+    INPUT_RECORD key=console_key(VK_CONTROL,0x1d,TRUE,LEFT_CTRL_PRESSED),records[16];frontend_video video={0};
     console_video_description description={4,2,4,8,8,{0}};
     BYTE pixels[8]={0};HWND window=NULL;ULONGLONG deadline;
     CHECK(!frontend_session_console(test_frontend,&input,&output));
-    bind_reader(&owner_a,TRUE);
-    /* Commit Ctrl with an ordinary chord before transferring its receipt.
+    CHECK(!fixture_attach(test_frontend));
+    /* Commit Ctrl with an ordinary chord before transferring input.
      * A lone Ctrl is still a possible host shortcut. */
     INPUT_RECORD sent[]={key,console_key('A',0x1e,TRUE,LEFT_CTRL_PRESSED),
         console_key('A',0x1e,FALSE,LEFT_CTRL_PRESSED),key};
@@ -165,18 +128,16 @@ static void test_console_source_owner_handoff(void)
     deadline=GetTickCount64()+5000;
     do {
         EnterCriticalSection(&test_frontend->lock);
-        CHECK(!read_owned(test_frontend,FALSE,!no_return,records,receipts,late_unread ? 1 : 16,&count));
+        CHECK(!read_owned(test_frontend,records,(single || late_unread || no_return) ? 1 : 16,&count));
         LeaveCriticalSection(&test_frontend->lock);
         for(i=0;i<count;++i)if(records[i].EventType==KEY_EVENT && records[i].Event.KeyEvent.bKeyDown) {
-            if(records[i].Event.KeyEvent.wVirtualScanCode==0x1d){++down;receipt=receipts[i];}
+            if(records[i].Event.KeyEvent.wVirtualScanCode==0x1d)++down;
         }
         if(down<(repeat ? 2u : 1u))Sleep(10);
     } while(down<(repeat ? 2u : 1u) && GetTickCount64()<deadline);
     CHECK(down==(repeat ? 2u : 1u));
     if(late) {
-        live_ids[0]=receipt;
-        /* The source boundary has already been consumed before the worker
-         * discovers that its earlier make remained in its device queue. */
+        /* Return after the source change, with the reset either queued or consumed. */
         CHECK(!frontend_video_begin(&video,1,&description));
         CHECK(!frontend_video_data(&video,1,0,pixels,sizeof(pixels)));
         CHECK(!send_video(&video));
@@ -184,21 +145,10 @@ static void test_console_source_owner_handoff(void)
         while(!(window=FindWindowW(L"LibKvmWindow",NULL)) && GetTickCount64()<deadline)Sleep(10);
         CHECK(window);
         if(late_unread) {
-            /* Observe the boundary without consuming either older typeahead
-             * or the releases that follow it. */
-            deadline=GetTickCount64()+5000;
-            do {
-                EnterCriticalSection(&test_frontend->lock);
-                CHECK(!read_owned(test_frontend,TRUE,TRUE,records,NULL,16,&count));
-                LeaveCriticalSection(&test_frontend->lock);up=0;
-                for(i=0;i<count;++i)if(records[i].EventType==KEY_EVENT &&
-                    records[i].Event.KeyEvent.wVirtualScanCode==0x1d && !records[i].Event.KeyEvent.bKeyDown)++up;
-                if(!up)Sleep(10);
-            }while(!up && GetTickCount64()<deadline);
-            CHECK(up==1);up=0;
+            CHECK(WaitForSingleObject(frontend_session_ready(test_frontend),5000)==WAIT_OBJECT_0);
         } else {
             EnterCriticalSection(&test_frontend->lock);
-            CHECK(!read_owned(test_frontend,FALSE,TRUE,records,NULL,16,&count));
+            CHECK(!read_owned(test_frontend,records,16,&count));
             LeaveCriticalSection(&test_frontend->lock);
             for(i=0;i<count;++i)if(records[i].EventType==KEY_EVENT &&
                 records[i].Event.KeyEvent.wVirtualScanCode==0x1d && !records[i].Event.KeyEvent.bKeyDown)++up;
@@ -209,16 +159,15 @@ static void test_console_source_owner_handoff(void)
         /* The worker did not consume this input: return it before relinquishing
          * ownership, exactly as ReturnUnusedKeyEvents uses the prepend path. */
         EnterCriticalSection(&test_frontend->lock);
-        if(compact)input_compact(&test_frontend->input,(const BYTE *)&receipt,1*sizeof(uint64_t),TRUE);
         if(late_neutral) {
-            INPUT_RECORD returned_records[2]={key,{0}};uint64_t ids[2]={receipt,0};
+            INPUT_RECORD returned_records[2]={key,{0}};
             returned_records[1]=console_key(VK_PACKET,0,TRUE,0);
-            CHECK(receipt && !prepend(test_frontend,returned_records,ids,2));
-        } else CHECK(receipt && !prepend(test_frontend,&key,&receipt,1));
+            CHECK(!prepend(test_frontend,returned_records,2));
+        } else CHECK(!prepend(test_frontend,&key,1));
         LeaveCriticalSection(&test_frontend->lock);
     }
-    bind_reader(&owner_a,FALSE);
-    bind_reader(&owner_b,TRUE);
+    ntcon_finish(test_frontend);
+    CHECK(!fixture_attach(test_frontend));
     if(!late) {
         CHECK(!frontend_video_begin(&video,1,&description));
         CHECK(!frontend_video_data(&video,1,0,pixels,sizeof(pixels)));
@@ -228,7 +177,7 @@ static void test_console_source_owner_handoff(void)
     while(!(window=FindWindowW(L"LibKvmWindow",NULL)) && GetTickCount64()<deadline)Sleep(10);
     CHECK(window);
     EnterCriticalSection(&test_frontend->lock);
-    CHECK(!read_owned(test_frontend,FALSE,TRUE,records,NULL,16,&count));
+    CHECK(!read_owned(test_frontend,records,16,&count));
     LeaveCriticalSection(&test_frontend->lock);
     if(late_neutral) {
         BOOL found=FALSE;
@@ -249,27 +198,27 @@ static void test_console_source_owner_handoff(void)
         if(up)fprintf(private_report ? private_report : stderr,"source owner: B received %lu releases for A's key\n",up);
         CHECK(down==0 && up==0);
     }
-    bind_reader(&owner_b,FALSE);
-    bind_reader(&owner_a,TRUE);
+    ntcon_finish(test_frontend);
+    CHECK(!fixture_attach(test_frontend));
     EnterCriticalSection(&test_frontend->lock);
-    CHECK(!read_owned(test_frontend,FALSE,TRUE,records,NULL,16,&count));
+    CHECK(!read_owned(test_frontend,records,16,&count));
     LeaveCriticalSection(&test_frontend->lock);
     for(i=0;i<count;++i)if(records[i].EventType==KEY_EVENT && !records[i].Event.KeyEvent.bKeyDown &&
         records[i].Event.KeyEvent.wVirtualScanCode==0x1d)++up;
-    CHECK(up==(repeat ? 2u : 1u)); /* A still owns the first repeated make. */
-    bind_reader(&owner_a,FALSE);
-    forget_reader(&owner_a);forget_reader(&owner_b);frontend_video_dispose(&video);CloseHandle(input);CloseHandle(output);
+    CHECK(up==(returned ? 1u : 0u)); /* A fresh binding cannot recover a retired reader state. */
+    ntcon_finish(test_frontend);
+    frontend_video_dispose(&video);CloseHandle(input);CloseHandle(output);
 }
 static void test_window_source_owner_handoff(void)
 {
-    reader owner_a={0},owner_b={0};DWORD count,i,down=0,up=0;
+    DWORD count,i,down=0,up=0;
     INPUT_RECORD records[16];frontend_video video={0},replacement={0},text={0};
     frontend_base_cancel cancel={0};
     console_video_description description={4,2,4,8,8,{0}};
     BYTE pixels[8]={0};HWND window=NULL;ULONGLONG deadline;
     GUITHREADINFO gui={sizeof(gui)};DWORD window_thread;DWORD_PTR ignored;
     BOOL button=FALSE;
-    bind_reader(&owner_a,TRUE);
+    CHECK(!fixture_attach(test_frontend));
     CHECK(!frontend_video_begin(&video,1,&description));
     CHECK(!frontend_video_data(&video,1,0,pixels,sizeof(pixels)));
     CHECK(!send_video(&video));
@@ -285,7 +234,7 @@ static void test_window_source_owner_handoff(void)
     deadline=GetTickCount64()+5000;
     do {
         EnterCriticalSection(&test_frontend->lock);
-        CHECK(!read_owned(test_frontend,FALSE,TRUE,records,NULL,16,&count));
+        CHECK(!read_owned(test_frontend,records,16,&count));
         LeaveCriticalSection(&test_frontend->lock);
         for(i=0;i<count;++i) {
             if(records[i].EventType==KEY_EVENT && records[i].Event.KeyEvent.wVirtualScanCode==0x1e) {
@@ -300,12 +249,12 @@ static void test_window_source_owner_handoff(void)
     }while((!down || !button) && GetTickCount64()<deadline);
     if(up)fprintf(private_report ? private_report : stderr,"window owner: release preceded handoff: %lu\n",up);
     CHECK(down==1 && up==0 && button);
-    bind_reader(&owner_a,FALSE);
+    ntcon_finish(test_frontend);
     CHECK(IsWindow(window));
     CHECK(GetGUIThreadInfo(window_thread,&gui) && gui.hwndCapture==window);
     CHECK(!test_frontend->input.attached);
     frontend_video_dispose(&video);
-    bind_reader(&owner_b,TRUE);
+    CHECK(!fixture_attach(test_frontend));
     CHECK(IsWindow(window));
     CHECK(SendMessageTimeoutW(window,WM_RBUTTONDOWN,MK_RBUTTON,0x00100010,
         SMTO_ABORTIFHUNG,3000,&ignored));
@@ -333,7 +282,7 @@ static void test_window_source_owner_handoff(void)
     deadline=GetTickCount64()+5000;button=FALSE;
     do {
         EnterCriticalSection(&test_frontend->lock);
-        CHECK(!read_owned(test_frontend,FALSE,TRUE,records,NULL,16,&count));
+        CHECK(!read_owned(test_frontend,records,16,&count));
         LeaveCriticalSection(&test_frontend->lock);
         for(i=0;i<count;++i) {
             if(records[i].EventType==KEY_EVENT)
@@ -354,8 +303,8 @@ static void test_window_source_owner_handoff(void)
     CHECK(button);
     /* Same-owner rebinding retains capture as well. A modal hold during the
      * handoff still releases it and must never recapture automatically. */
-    bind_reader(&owner_b,FALSE);
-    bind_reader(&owner_b,TRUE);
+    ntcon_finish(test_frontend);
+    CHECK(!fixture_attach(test_frontend));
     CHECK(GetGUIThreadInfo(window_thread,&gui) && gui.hwndCapture==window);
     CHECK(!change_modal(TRUE));
     CHECK(GetGUIThreadInfo(window_thread,&gui) && !gui.hwndCapture);
@@ -368,19 +317,19 @@ static void test_window_source_owner_handoff(void)
     while(IsWindow(window) && GetTickCount64()<deadline)Sleep(10);
     CHECK(!IsWindow(window));
     EnterCriticalSection(&test_frontend->lock);
-    CHECK(!read_owned(test_frontend,FALSE,TRUE,records,NULL,16,&count));
+    CHECK(!read_owned(test_frontend,records,16,&count));
     LeaveCriticalSection(&test_frontend->lock);
     for(i=0;i<count;++i)if(records[i].EventType==KEY_EVENT &&
         records[i].Event.KeyEvent.wVirtualScanCode==0x1e && !records[i].Event.KeyEvent.bKeyDown)++up;
     CHECK(up==0);
-    bind_reader(&owner_b,FALSE);
-    bind_reader(&owner_a,TRUE);
+    ntcon_finish(test_frontend);
+    CHECK(!fixture_attach(test_frontend));
     EnterCriticalSection(&test_frontend->lock);
-    CHECK(!read_owned(test_frontend,FALSE,TRUE,records,NULL,16,&count));
+    CHECK(!read_owned(test_frontend,records,16,&count));
     LeaveCriticalSection(&test_frontend->lock);
     for(i=0;i<count;++i)if(records[i].EventType==KEY_EVENT &&
         records[i].Event.KeyEvent.wVirtualScanCode==0x1e && !records[i].Event.KeyEvent.bKeyDown)++up;
-    CHECK(up==1);
+    CHECK(up==0); /* The physical release was suppressed during handoff. */
     CHECK(!frontend_video_begin(&video,1,&description));
     CHECK(!frontend_video_data(&video,1,0,pixels,sizeof(pixels)));
     CHECK(!send_video(&video));
@@ -389,25 +338,24 @@ static void test_window_source_owner_handoff(void)
     CHECK(window);
     /* An abandoned producer releases its channel, then management parks the
      * borrowed Console because there is no authorized successor. */
-    bind_reader(&owner_a,FALSE);forget_reader(&owner_a);forget_reader(&owner_b);
+    ntcon_finish(test_frontend);
     CHECK(IsWindow(window));
     CHECK(!frontend_session_park(test_frontend));
     CHECK(!IsWindow(window));
     frontend_video_dispose(&video);
     frontend_video_dispose(&replacement);
 }
-/* Exercise replay after retaining non-contiguous receipts. Intermediate
- * unretained transitions still determine each key's final state. */
-static void test_input_history_compaction(void)
+/* A worker can return a subset of its original input in delivery order. */
+static void test_noncontiguous_return(void)
 {
-    reader owner_a={0},owner_b={0};HANDLE input,output;DWORD written,count,total=0,i,a_up=0,b_up=0;
-    INPUT_RECORD sent[8],got[16],returned[2];uint64_t ids[16],live[3],back[2];
+    HANDLE input,output;DWORD written,count,total=0,i,a_up=0,b_up=0;
+    INPUT_RECORD sent[8],got[16],returned[2];
     frontend_video video={0};console_video_description description={4,2,4,8,8,{0}};
     BYTE pixels[8]={0};HWND window=NULL;ULONGLONG deadline;
     const WORD vk[8]={'A','B','A','A','B','A','B','A'};
     const BOOL down[8]={TRUE,TRUE,FALSE,TRUE,FALSE,FALSE,TRUE,TRUE};
     CHECK(!frontend_session_console(test_frontend,&input,&output));
-    bind_reader(&owner_a,TRUE);
+    CHECK(!fixture_attach(test_frontend));
     ZeroMemory(sent,sizeof(sent));
     for(i=0;i<8;++i) {
         sent[i].EventType=KEY_EVENT;sent[i].Event.KeyEvent.bKeyDown=down[i];
@@ -418,21 +366,18 @@ static void test_input_history_compaction(void)
     deadline=GetTickCount64()+5000;
     do {
         EnterCriticalSection(&test_frontend->lock);
-        CHECK(!read_owned(test_frontend,FALSE,TRUE,got+total,ids+total,8-total,&count));
+        CHECK(!read_owned(test_frontend,got+total,8-total,&count));
         LeaveCriticalSection(&test_frontend->lock);total+=count;
         if(total<8)Sleep(10);
     }while(total<8 && GetTickCount64()<deadline);
     CHECK(total==8);
-    for(i=0;i<8;++i)CHECK(ids[i] && got[i].Event.KeyEvent.wVirtualKeyCode==vk[i] &&
+    for(i=0;i<8;++i)CHECK(got[i].Event.KeyEvent.wVirtualKeyCode==vk[i] &&
         got[i].Event.KeyEvent.bKeyDown==down[i]);
-    live[0]=ids[5];live[1]=ids[0];live[2]=ids[3]; /* deliberately unsorted */
-    returned[0]=got[0];returned[1]=got[5];back[0]=ids[0];back[1]=ids[5];
+    returned[0]=got[0];returned[1]=got[5];
     EnterCriticalSection(&test_frontend->lock);
-    input_compact(&test_frontend->input,(const BYTE *)live,3*sizeof(uint64_t),TRUE);
-    CHECK(!prepend(test_frontend,returned,back,2));
+    CHECK(!prepend(test_frontend,returned,2));
     LeaveCriticalSection(&test_frontend->lock);
-    bind_reader(&owner_a,FALSE);
-    bind_reader(&owner_b,TRUE);
+    /* Reset while A still holds the last A and B presses. */
     CHECK(!frontend_video_begin(&video,1,&description));
     CHECK(!frontend_video_data(&video,1,0,pixels,sizeof(pixels)));
     CHECK(!send_video(&video));
@@ -440,44 +385,39 @@ static void test_input_history_compaction(void)
     while(!(window=FindWindowW(L"LibKvmWindow",NULL)) && GetTickCount64()<deadline)Sleep(10);
     CHECK(window);
     EnterCriticalSection(&test_frontend->lock);
-    CHECK(!read_owned(test_frontend,FALSE,TRUE,got,NULL,16,&count));
+    CHECK(!read_owned(test_frontend,got,16,&count));
     LeaveCriticalSection(&test_frontend->lock);
-    CHECK(count>=2 && got[0].Event.KeyEvent.bKeyDown && !got[1].Event.KeyEvent.bKeyDown);
-    bind_reader(&owner_b,FALSE);
-    bind_reader(&owner_a,TRUE);
-    EnterCriticalSection(&test_frontend->lock);
-    CHECK(!read_owned(test_frontend,FALSE,TRUE,got,NULL,16,&count));
-    LeaveCriticalSection(&test_frontend->lock);
-    for(i=0;i<count;++i)if(got[i].EventType==KEY_EVENT && !got[i].Event.KeyEvent.bKeyDown) {
+    CHECK(count>=3 && !memcmp(got,returned,sizeof returned));
+    for(i=2;i<count;++i)if(got[i].EventType==KEY_EVENT && !got[i].Event.KeyEvent.bKeyDown) {
         if(got[i].Event.KeyEvent.wVirtualKeyCode=='A')++a_up;
         if(got[i].Event.KeyEvent.wVirtualKeyCode=='B')++b_up;
     }
-    CHECK(a_up==1 && b_up==1);
-    bind_reader(&owner_a,FALSE);
-    forget_reader(&owner_a);forget_reader(&owner_b);frontend_video_dispose(&video);CloseHandle(input);CloseHandle(output);
-    puts("PASS retained non-contiguous receipts preserve intermediate key transitions");
+    CHECK(a_up==0 && b_up==1); /* Returned break settles A; B still needs a break. */
+    ntcon_finish(test_frontend);
+    frontend_video_dispose(&video);CloseHandle(input);CloseHandle(output);
+    puts("PASS non-contiguous return preserves order and settles outstanding keys");
 }
 static void test_input_mixed_source_return(void)
 {
-    reader owner_a={0},owner_b={0};HANDLE input,output;DWORD written,count,i,found;
-    INPUT_RECORD got[16],returned[2];uint64_t ids[16],back[2]={0};
+    HANDLE input,output;DWORD written,count,i,found;
+    INPUT_RECORD got[16],returned[2];BOOL back[2]={0};
     frontend_video video={0},text={0};console_video_description description={4,2,4,8,8,{0}};
     BYTE pixels[8]={0};HWND window=NULL;ULONGLONG deadline;BOOL saw_ctrl_up=FALSE,saw_a_up=FALSE;
     CHECK(!frontend_session_console(test_frontend,&input,&output));
-    bind_reader(&owner_a,TRUE);
+    CHECK(!fixture_attach(test_frontend));
     INPUT_RECORD chord[]={console_key(VK_CONTROL,0x1d,TRUE,LEFT_CTRL_PRESSED),
         console_key('B',0x30,TRUE,LEFT_CTRL_PRESSED),console_key('B',0x30,FALSE,LEFT_CTRL_PRESSED)};
     CHECK(WriteConsoleInputW(input,chord,3,&written) && written==3);
     deadline=GetTickCount64()+5000;
     do {
         EnterCriticalSection(&test_frontend->lock);
-        CHECK(!read_owned(test_frontend,FALSE,TRUE,got,ids,16,&count));
+        CHECK(!read_owned(test_frontend,got,16,&count));
         LeaveCriticalSection(&test_frontend->lock);
         for(i=0;i<count;++i)if(got[i].EventType==KEY_EVENT && got[i].Event.KeyEvent.bKeyDown &&
-            got[i].Event.KeyEvent.wVirtualScanCode==0x1d){returned[0]=got[i];back[0]=ids[i];}
+            got[i].Event.KeyEvent.wVirtualScanCode==0x1d){returned[0]=got[i];back[0]=TRUE;}
         if(!back[0])Sleep(10);
     }while(!back[0] && GetTickCount64()<deadline);
-    CHECK(back[0]);live_ids[0]=back[0];
+    CHECK(back[0]);
     CHECK(!frontend_video_begin(&video,1,&description));
     CHECK(!frontend_video_data(&video,1,0,pixels,sizeof(pixels)));
     CHECK(!send_video(&video));
@@ -487,12 +427,12 @@ static void test_input_mixed_source_return(void)
     deadline=GetTickCount64()+5000;
     do {
         EnterCriticalSection(&test_frontend->lock);
-        CHECK(!read_owned(test_frontend,FALSE,TRUE,got,ids,16,&count));
+        CHECK(!read_owned(test_frontend,got,16,&count));
         LeaveCriticalSection(&test_frontend->lock);
         for(i=0;i<count;++i)if(got[i].EventType==KEY_EVENT) {
             if(got[i].Event.KeyEvent.wVirtualScanCode==0x1d && !got[i].Event.KeyEvent.bKeyDown)saw_ctrl_up=TRUE;
             if(got[i].Event.KeyEvent.wVirtualScanCode==0x1e && got[i].Event.KeyEvent.bKeyDown)
-                {returned[1]=got[i];live_ids[1]=back[1]=ids[i];}
+                {returned[1]=got[i];back[1]=TRUE;}
         }
         if(!back[1] || !saw_ctrl_up)Sleep(10);
     }while((!back[1] || !saw_ctrl_up) && GetTickCount64()<deadline);
@@ -506,7 +446,7 @@ static void test_input_mixed_source_return(void)
     deadline=GetTickCount64()+5000;
     do {
         EnterCriticalSection(&test_frontend->lock);
-        CHECK(!read_owned(test_frontend,FALSE,TRUE,got,ids,16,&count));
+        CHECK(!read_owned(test_frontend,got,16,&count));
         LeaveCriticalSection(&test_frontend->lock);
         for(i=0;i<count;++i)if(got[i].EventType==KEY_EVENT &&
             got[i].Event.KeyEvent.wVirtualScanCode==0x1e && !got[i].Event.KeyEvent.bKeyDown)saw_a_up=TRUE;
@@ -514,32 +454,32 @@ static void test_input_mixed_source_return(void)
     }while(!saw_a_up && GetTickCount64()<deadline);
     CHECK(saw_a_up);
     EnterCriticalSection(&test_frontend->lock);
-    CHECK(!prepend(test_frontend,returned,back,2));
+    CHECK(!prepend(test_frontend,returned,2));
     LeaveCriticalSection(&test_frontend->lock);
-    bind_reader(&owner_a,FALSE);
-    bind_reader(&owner_b,TRUE);
+    ntcon_finish(test_frontend);
+    CHECK(!fixture_attach(test_frontend));
     EnterCriticalSection(&test_frontend->lock);
-    CHECK(!read_owned(test_frontend,FALSE,TRUE,got,NULL,16,&count));
+    CHECK(!read_owned(test_frontend,got,16,&count));
     LeaveCriticalSection(&test_frontend->lock);
     found=0;
     for(i=0;i<count;++i)if(got[i].EventType==KEY_EVENT) {
         WORD scan=got[i].Event.KeyEvent.wVirtualScanCode;
-        if((scan==0x1d || scan==0x1e) && found<4) {
-            CHECK(scan==(found<2 ? 0x1d : 0x1e));
-            CHECK(!!got[i].Event.KeyEvent.bKeyDown==!(found%2));++found;
+        if(scan==0x1d || scan==0x1e) {
+            CHECK(found<4 && scan==(found%2 ? 0x1e : 0x1d));
+            CHECK(!!got[i].Event.KeyEvent.bKeyDown==(found<2));++found;
         }
     }
     CHECK(found==4);
-    bind_reader(&owner_b,FALSE);
-    forget_reader(&owner_a);forget_reader(&owner_b);frontend_video_dispose(&video);CloseHandle(input);CloseHandle(output);
-    puts("PASS late return of two retired input sources preserves ordered boundaries");
+    ntcon_finish(test_frontend);
+    frontend_video_dispose(&video);CloseHandle(input);CloseHandle(output);
+    puts("PASS returned Ctrl and A precede their releases after both sources retire");
 }
-static void test_input_receipt_identity(void)
+static void test_identical_keys(void)
 {
-    reader owner={0};HANDLE input,output;DWORD written,count,i,keys;ULONGLONG deadline;
-    INPUT_RECORD key[2]={0},peeked[16],read[16];uint64_t peek_ids[16],read_ids[16];
+    HANDLE input,output;DWORD written,count,total=0;ULONGLONG deadline;
+    INPUT_RECORD key[2]={0},returned[16],read[16];
     CHECK(!frontend_session_console(test_frontend,&input,&output));
-    bind_reader(&owner,TRUE);
+    CHECK(!fixture_attach(test_frontend));
     key[0].EventType=KEY_EVENT;key[0].Event.KeyEvent.bKeyDown=TRUE;
     key[0].Event.KeyEvent.wRepeatCount=1;key[0].Event.KeyEvent.wVirtualKeyCode='A';
     key[0].Event.KeyEvent.wVirtualScanCode=0x1e;key[1]=key[0];
@@ -547,53 +487,35 @@ static void test_input_receipt_identity(void)
     deadline=GetTickCount64()+5000;
     do {
         EnterCriticalSection(&test_frontend->lock);
-        CHECK(!read_owned(test_frontend,TRUE,TRUE,peeked,peek_ids,16,&count));
+        CHECK(!read_owned(test_frontend,read+total,2-total,&count));
         LeaveCriticalSection(&test_frontend->lock);
-        keys=0;for(i=0;i<count;++i)if(peeked[i].EventType==KEY_EVENT)++keys;
-        if(keys<2)Sleep(10);
-    }while(keys<2 && GetTickCount64()<deadline);
-    CHECK(keys==2 && count==2 && peek_ids[0] && peek_ids[1] && peek_ids[0]!=peek_ids[1]);
-    CHECK(!memcmp(&peeked[0],&peeked[1],sizeof(INPUT_RECORD)));
+        total+=count;
+        if(total<2)Sleep(10);
+    }while(total<2 && GetTickCount64()<deadline);
+    CHECK(total==2 && !memcmp(read,read+1,sizeof(INPUT_RECORD)));
     EnterCriticalSection(&test_frontend->lock);
-    CHECK(!read_owned(test_frontend,FALSE,TRUE,read,read_ids,16,&count));
+    CHECK(!prepend(test_frontend,&read[1],1));
+    CHECK(!read_owned(test_frontend,returned,16,&count));
+    CHECK(count==1 && !memcmp(returned,&read[1],sizeof(INPUT_RECORD)));
     LeaveCriticalSection(&test_frontend->lock);
-    CHECK(count==2 && read_ids[0]==peek_ids[0] && read_ids[1]==peek_ids[1]);
-    CHECK(!memcmp(read,peeked,2*sizeof(INPUT_RECORD)));
-    {
-        uint64_t duplicate[2]={read_ids[0],read_ids[0]},unknown=UINT64_MAX;
-        EnterCriticalSection(&test_frontend->lock);
-        CHECK(prepend(test_frontend,read,duplicate,2)==ERROR_INVALID_DATA);
-        CHECK(prepend(test_frontend,read,&unknown,1)==ERROR_NOT_FOUND);
-        CHECK(!read_owned(test_frontend,TRUE,TRUE,peeked,peek_ids,16,&count) && !count);
-        LeaveCriticalSection(&test_frontend->lock);
-    }
-    /* Returning only the second identical make must preserve the first one. */
-    EnterCriticalSection(&test_frontend->lock);
-    CHECK(!prepend(test_frontend,&read[1],&read_ids[1],1));
-    CHECK(!read_owned(test_frontend,TRUE,TRUE,peeked,peek_ids,16,&count));
-    CHECK(count==1 && peek_ids[0]==read_ids[1] && !memcmp(&peeked[0],&read[1],sizeof(INPUT_RECORD)));
-    CHECK(!read_owned(test_frontend,FALSE,TRUE,peeked,peek_ids,16,&count));
-    CHECK(count==1 && peek_ids[0]==read_ids[1]);
-    LeaveCriticalSection(&test_frontend->lock);
-    /* An input record with no representable physical key identity must not
-     * claim a receipt that the return ledger can never resolve. */
+    /* A nonstandard scan code must survive the same round trip. */
     key[0].Event.KeyEvent.wVirtualKeyCode='Q';key[0].Event.KeyEvent.wVirtualScanCode=0xe100;
     CHECK(WriteConsoleInputW(input,key,1,&written) && written==1);
     deadline=GetTickCount64()+5000;
     do {
         EnterCriticalSection(&test_frontend->lock);
-        CHECK(!read_owned(test_frontend,FALSE,TRUE,read,read_ids,16,&count));
+        CHECK(!read_owned(test_frontend,read,16,&count));
         LeaveCriticalSection(&test_frontend->lock);
         if(!count)Sleep(10);
     }while(!count && GetTickCount64()<deadline);
-    CHECK(count==1 && !read_ids[0] && read[0].Event.KeyEvent.wVirtualScanCode==0xe100);
+    CHECK(count==1 && read[0].Event.KeyEvent.wVirtualScanCode==0xe100);
     EnterCriticalSection(&test_frontend->lock);
-    CHECK(!prepend(test_frontend,read,read_ids,1));
-    CHECK(!read_owned(test_frontend,FALSE,TRUE,peeked,peek_ids,16,&count));
-    CHECK(count==1 && !peek_ids[0] && !memcmp(&peeked[0],&read[0],sizeof(INPUT_RECORD)));
+    CHECK(!prepend(test_frontend,read,1));
+    CHECK(!read_owned(test_frontend,returned,16,&count));
+    CHECK(count==1 && !memcmp(returned,read,sizeof(INPUT_RECORD)));
     LeaveCriticalSection(&test_frontend->lock);
-    bind_reader(&owner,FALSE);
-    forget_reader(&owner);CloseHandle(input);CloseHandle(output);
+    ntcon_finish(test_frontend);
+    CloseHandle(input);CloseHandle(output);
 }
 static HANDLE attached_ready;
 DWORD OpenNtBaseClientAttachFrontendRequest(const common_frontend_key *key,DWORD request,HANDLE pipe,
@@ -637,20 +559,18 @@ static void verify_dos_input_queue(frontend_session *channel)
     }
     EnterCriticalSection(&test_frontend->lock);
     CHECK(WaitForSingleObject(ready,0)==WAIT_TIMEOUT);
-    CHECK(!prepend(test_frontend,second,NULL,130));
-    CHECK(!prepend(test_frontend,first,NULL,130));
+    CHECK(!prepend(test_frontend,second,130));
+    CHECK(!prepend(test_frontend,first,130));
     CHECK(WaitForSingleObject(ready,0)==WAIT_OBJECT_0);
-    CHECK(!read_owned(test_frontend,TRUE,TRUE,received,NULL,260,&count) && count==260);
-    CHECK(!memcmp(received,first,sizeof(first)) && !memcmp(received+130,second,sizeof(second)));
-    CHECK(!read_owned(test_frontend,FALSE,TRUE,received,NULL,17,&count) && count==17);
+    CHECK(!read_owned(test_frontend,received,17,&count) && count==17);
     CHECK(!memcmp(received,first,17*sizeof(*first)));
     CHECK(WaitForSingleObject(ready,0)==WAIT_OBJECT_0);
-    input_item *space;CHECK(input_space(test_frontend,MAXDWORD,TRUE,&space)==ERROR_ARITHMETIC_OVERFLOW);
-    CHECK(!read_owned(test_frontend,FALSE,TRUE,received,NULL,260,&count) && count==243);
+    console_io_input *space;CHECK(input_space(test_frontend,MAXDWORD,TRUE,&space)==ERROR_ARITHMETIC_OVERFLOW);
+    CHECK(!read_owned(test_frontend,received,260,&count) && count==243);
     CHECK(!memcmp(received,first+17,113*sizeof(*first)) && !memcmp(received+113,second,sizeof(second)));
     CHECK(WaitForSingleObject(ready,0)==WAIT_TIMEOUT);
     CHECK(FlushConsoleInputBuffer(channel->input_handle));
-    CHECK(!prepend(test_frontend,first,NULL,3));
+    CHECK(!prepend(test_frontend,first,3));
     LeaveCriticalSection(&test_frontend->lock);
     /* Both backend channels consume the same frontend-owned unsent queue.
      * Handoff must not inject these records into the visible Console. */
@@ -659,14 +579,14 @@ static void verify_dos_input_queue(frontend_session *channel)
     CHECK(GetNumberOfConsoleInputEvents(channel->input_handle,&pending) && pending==0);
     CHECK(!fixture_attach(channel));
     EnterCriticalSection(&test_frontend->lock);
-    CHECK(!read_owned(test_frontend,FALSE,TRUE,received,NULL,3,&count) && count==3);
+    CHECK(!read_owned(test_frontend,received,3,&count) && count==3);
     CHECK(!memcmp(received,first,3*sizeof(*first)));
     LeaveCriticalSection(&test_frontend->lock);
     ntcon_finish(channel);
     CHECK(!fixture_attach(channel));
     EnterCriticalSection(&test_frontend->lock);
     CHECK(FlushConsoleInputBuffer(channel->input_handle));
-    do { CHECK(!read_owned(test_frontend,FALSE,TRUE,received,NULL,260,&count)); } while(count);
+    do { CHECK(!read_owned(test_frontend,received,260,&count)); } while(count);
     LeaveCriticalSection(&test_frontend->lock);
     /* Keep OS control-dispatch thread initialization outside the separate
      * steady-state channel handle-count experiment. The --input-output
@@ -676,7 +596,7 @@ static void verify_dos_input_queue(frontend_session *channel)
         CHECK(GenerateConsoleCtrlEvent(i ? CTRL_BREAK_EVENT : CTRL_C_EVENT,0));
         CHECK(WaitForSingleObject(ready,5000)==WAIT_OBJECT_0);
         EnterCriticalSection(&test_frontend->lock);
-        CHECK(!read_owned(test_frontend,FALSE,TRUE,received,NULL,260,&count) && count==4);
+        CHECK(!read_owned(test_frontend,received,260,&count) && count==4);
         CHECK(received[0].EventType==KEY_EVENT && received[1].EventType==KEY_EVENT);
         CHECK(received[0].Event.KeyEvent.bKeyDown && received[1].Event.KeyEvent.bKeyDown);
         CHECK(!received[2].Event.KeyEvent.bKeyDown && !received[3].Event.KeyEvent.bKeyDown);
@@ -693,7 +613,7 @@ static void verify_dos_input_queue(frontend_session *channel)
     if(input_output_only)
         fprintf(private_report ? private_report : stdout,
             "PASS real Console Ctrl+C/Break reaches the active copied input queue as complete key gestures\n");
-    puts("PASS DOS input growth, atomic prepend/order, peek, partial drain/readiness, overflow preservation and shared native-channel handoff");
+    puts("PASS DOS input growth, atomic prepend/order, partial drain/readiness, overflow preservation and shared native-channel handoff");
 }
 static void run_case(unsigned mode,unsigned round)
 {
@@ -736,7 +656,7 @@ static void run_case(unsigned mode,unsigned round)
         INPUT_RECORD stale[64];DWORD count;
         EnterCriticalSection(&test_frontend->lock);
         CHECK(FlushConsoleInputBuffer(channel->input_handle));
-        do { CHECK(!read_owned(test_frontend,FALSE,TRUE,stale,NULL,64,&count)); } while(count);
+        do { CHECK(!read_owned(test_frontend,stale,64,&count)); } while(count);
         LeaveCriticalSection(&test_frontend->lock);
     }
     request.version=CONSOLE_IO_VERSION;request.generation=fixture_frontend.generation;
@@ -758,12 +678,15 @@ static void run_case(unsigned mode,unsigned round)
             deadline=GetTickCount64()+5000;
             do {
                 EnterCriticalSection(&test_frontend->lock);
-                CHECK(!read_owned(test_frontend,source_unread,TRUE,received,NULL,16,&count));
+                if(source_unread) {
+                    count=test_frontend->input.count;
+                } else CHECK(!read_owned(test_frontend,received,16,&count));
                 LeaveCriticalSection(&test_frontend->lock);
-                for(i=0;i<count;++i)if(received[i].EventType==KEY_EVENT && received[i].Event.KeyEvent.bKeyDown)++downs;
+                if(source_unread && count>=4)break;
+                if(!source_unread)for(i=0;i<count;++i)if(received[i].EventType==KEY_EVENT && received[i].Event.KeyEvent.bKeyDown)++downs;
                 if(downs<3)Sleep(10);
             } while(downs<3 && GetTickCount64()<deadline);
-            CHECK(downs==3);
+            CHECK(source_unread ? count>=4 : downs==3);
         }
         description.palette[1]=0xffffff;
         request.sequence=2;request.operation=CONSOLE_IO_VIDEO_BEGIN;
@@ -794,7 +717,7 @@ static void run_case(unsigned mode,unsigned round)
         if(source_handoff) {
             INPUT_RECORD received[16];DWORD count,i,ctrl=0,alt=0,downs=0;
             EnterCriticalSection(&test_frontend->lock);
-            CHECK(!read_owned(test_frontend,FALSE,TRUE,received,NULL,16,&count));
+            CHECK(!read_owned(test_frontend,received,16,&count));
             LeaveCriticalSection(&test_frontend->lock);
             for(i=0;i<count;++i)if(received[i].EventType==KEY_EVENT) {
                 if(received[i].Event.KeyEvent.bKeyDown) {++downs;CHECK(!ctrl && !alt);}
@@ -819,7 +742,7 @@ static void run_case(unsigned mode,unsigned round)
         if(!round) {
             INPUT_RECORD physical={0},records[64];DWORD count,written,i,keys=0;
             EnterCriticalSection(&test_frontend->lock);
-            do { CHECK(!read_owned(test_frontend,FALSE,TRUE,records,NULL,64,&count)); } while(count);
+            do { CHECK(!read_owned(test_frontend,records,64,&count)); } while(count);
             LeaveCriticalSection(&test_frontend->lock);
             physical.EventType=KEY_EVENT;physical.Event.KeyEvent.bKeyDown=TRUE;
             physical.Event.KeyEvent.wRepeatCount=1;physical.Event.KeyEvent.wVirtualKeyCode='Z';
@@ -829,7 +752,7 @@ static void run_case(unsigned mode,unsigned round)
             deadline=GetTickCount64()+5000;
             while(keys<2 && GetTickCount64()<deadline) {
                 EnterCriticalSection(&test_frontend->lock);
-                CHECK(!read_owned(test_frontend,FALSE,TRUE,records,NULL,64,&count));
+                CHECK(!read_owned(test_frontend,records,64,&count));
                 LeaveCriticalSection(&test_frontend->lock);
                 for(i=0;i<count;++i)if(records[i].EventType==KEY_EVENT) {
                     CHECK(records[i].Event.KeyEvent.wVirtualKeyCode=='A');
@@ -853,7 +776,7 @@ static void run_case(unsigned mode,unsigned round)
         if(!round) {
             INPUT_RECORD records[64];DWORD count,i,keys=0;
             EnterCriticalSection(&test_frontend->lock);
-            CHECK(!read_owned(test_frontend,FALSE,TRUE,records,NULL,64,&count));
+            CHECK(!read_owned(test_frontend,records,64,&count));
             LeaveCriticalSection(&test_frontend->lock);
             for(i=0;i<count;++i)if(records[i].EventType==KEY_EVENT) {
                 CHECK(records[i].Event.KeyEvent.wVirtualKeyCode=='B');
@@ -922,46 +845,35 @@ static void run_case(unsigned mode,unsigned round)
             CHECK(WaitForSingleObject(frontend_session_ready(test_frontend),5000)==WAIT_OBJECT_0);
             ZeroMemory(&request.state,sizeof(request.state));
             request.sequence=3;request.operation=CONSOLE_IO_READ_INPUT;request.state.count=1;
-            request.state.mode=CONSOLE_IO_INPUT_RETURNABLE;
             peer_io(TRUE,&request,CONSOLE_IO_REQUEST_HEADER_BYTES);
             peer_io(FALSE,&reply,CONSOLE_IO_REPLY_HEADER_BYTES);
             CHECK(reply.result && reply.sequence==3 && reply.state.count==1 &&
                 reply.bytes==sizeof(console_io_input));
             peer_io(FALSE,&received,reply.bytes);
-            CHECK(received.type==KEY_EVENT && received.event.key.virtual_key=='V' && received.event.key.character==L'v' &&
-                (received.receipt_low || received.receipt_high));
+            CHECK(received.type==KEY_EVENT && received.event.key.virtual_key=='V' && received.event.key.character==L'v');
             if(!round) {
                 console_io_input original=received;
-                uint64_t live=(uint64_t)received.receipt_low|((uint64_t)received.receipt_high<<32);
                 request.sequence=4;request.operation=CONSOLE_IO_READ_INPUT;
-                request.state.count=1;request.bytes=sizeof(live);request.data=(BYTE *)&live;
                 peer_request(&request);peer_io(FALSE,&reply,CONSOLE_IO_REPLY_HEADER_BYTES);
                 CHECK(reply.result && !reply.state.count && !reply.bytes);
-                /* An empty non-consuming probe cannot retire the live key. */
-                request.sequence=5;request.operation=CONSOLE_IO_PEEK_INPUT;
-                request.state.mode=0;request.bytes=0;
-                peer_request(&request);peer_io(FALSE,&reply,CONSOLE_IO_REPLY_HEADER_BYTES);
-                CHECK(reply.result && reply.sequence==5 && !reply.state.count && !reply.bytes);
-                request.state.mode=CONSOLE_IO_INPUT_RETURNABLE;
-                request.sequence=6;request.operation=CONSOLE_IO_PREPEND_KEYS;
+                request.sequence=5;request.operation=CONSOLE_IO_PREPEND_KEYS;
                 request.state.count=1;request.bytes=sizeof(received);request.data=(BYTE *)&received;
                 peer_request(&request);peer_io(FALSE,&reply,CONSOLE_IO_REPLY_HEADER_BYTES);
                 CHECK(reply.result && reply.state.count==1);
-                request.sequence=7;request.operation=CONSOLE_IO_READ_INPUT;
-                request.state.count=1;request.state.mode=CONSOLE_IO_INPUT_RETURNABLE;
+                request.sequence=6;request.operation=CONSOLE_IO_READ_INPUT;
                 request.bytes=0;peer_request(&request);
                 peer_io(FALSE,&reply,CONSOLE_IO_REPLY_HEADER_BYTES);
                 CHECK(reply.result && reply.state.count==1 && reply.bytes==sizeof(received));
                 peer_io(FALSE,&received,reply.bytes);
                 CHECK(!memcmp(&received,&original,sizeof(received)));
-                puts("PASS authenticated wire return preserves the exact key receipt");
+                puts("PASS authenticated wire return preserves the exact key");
             }
             struct {console_native_frame frame; CHAR_INFO cells[80*25];} output={
                 .frame={.state={.width=80,.height=25,.right=79,.bottom=24,.cursor_size=25,.cursor_visible=1,
                     .pointer_x=-1,.pointer_y=-1,.attribute=7},.rows={(1u<<25)-1}}};
             output.cells[0].Char.UnicodeChar='K';output.cells[1].Char.UnicodeChar='!';
             console_video_description d={.kind=CONSOLE_VIDEO_NATIVE,.width=80,.height=25,.stride=320,.depth=32,.bytes=sizeof output};
-            request.sequence=round ? 4 : 8;request.operation=CONSOLE_IO_VIDEO_BEGIN;
+            request.sequence=round ? 4 : 7;request.operation=CONSOLE_IO_VIDEO_BEGIN;
             request.state=(console_io_state){.mode=1};request.data=(BYTE *)&d;request.bytes=sizeof d;
             peer_request(&request);peer_io(FALSE,&reply,CONSOLE_IO_REPLY_HEADER_BYTES);
             CHECK(reply.result && reply.sequence==request.sequence && !reply.bytes);
@@ -975,7 +887,7 @@ static void run_case(unsigned mode,unsigned round)
         /* Real channel callback reads frontend policy under the I/O lock.
          * CAI switches the current text frame immediately. */
         unsigned selection;
-        request.sequence=2;request.operation=CONSOLE_IO_PEEK_INPUT;
+        request.sequence=2;request.operation=CONSOLE_IO_READ_INPUT;
         for(selection=0;selection<3;++selection) {
             BOOL wanted=selection==1;
             ULONGLONG deadline=GetTickCount64()+5000;
@@ -997,36 +909,29 @@ static void run_case(unsigned mode,unsigned round)
                 CHECK(WaitForSingleObject(frontend_session_ready(test_frontend),50)==WAIT_TIMEOUT);
                 CHECK(WriteConsoleInputW(channel->input_handle,keys+2,6,&written) && written==6);
                 CHECK(WaitForSingleObject(frontend_session_ready(test_frontend),5000)==WAIT_OBJECT_0);
-                request.operation=CONSOLE_IO_PEEK_INPUT;request.state.mode=0;request.state.count=4;
+                DWORD total=0;
+                request.state.mode=0;request.state.count=4;
                 do {
                     peer_request(&request);
                     peer_io(FALSE,&reply,CONSOLE_IO_REPLY_HEADER_BYTES);
-                    CHECK(reply.result && reply.state.count<=ARRAYSIZE(received) && reply.bytes==reply.state.count*sizeof(*received));
-                    if(reply.bytes)peer_io(FALSE,received,reply.bytes);
-                    if(reply.state.count>2 && private_report)for(unsigned i=0;i<reply.state.count;i++)
-                        fprintf(private_report,"CAI round=%u event=%u type=%u key=%u down=%u action=%u\n",
-                            round,i,received[i].type,received[i].event.key.virtual_key,
-                            received[i].event.key.key_down,received[i].event.frame.action);
-                    CHECK(reply.state.count<=2);
+                    CHECK(reply.result && reply.state.count<=request.state.count && reply.bytes==reply.state.count*sizeof(*received));
+                    if(reply.bytes)peer_io(FALSE,received+total,reply.bytes);
+                    total+=reply.state.count;
+                    CHECK(total<=2);
+                    request.state.count=ARRAYSIZE(received)-total;
                     ++request.sequence;
-                    if(reply.state.count==2)break;
+                    if(total==2)break;
                     Sleep(10);
                 }while(GetTickCount64()<deadline);
-                CHECK(reply.state.count==2);
+                CHECK(total==2);
                 unsigned enter=received[0].type==CONSOLE_INPUT_FRAME_MOUSE?0:1;
                 CHECK(received[enter].type==CONSOLE_INPUT_FRAME_MOUSE &&
                       received[enter].event.frame.action==CONSOLE_MOUSE_ENTER &&
                       received[enter].event.frame.width && received[enter].event.frame.height);
                 CHECK(received[!enter].type==KEY_EVENT && received[!enter].event.key.virtual_key=='X' &&
                       received[!enter].event.key.character=='x');
-                request.operation=CONSOLE_IO_READ_INPUT;
-                peer_request(&request);
-                peer_io(FALSE,&reply,CONSOLE_IO_REPLY_HEADER_BYTES);
-                CHECK(reply.result && reply.state.count==2 && reply.bytes==2*sizeof(*received));
-                peer_io(FALSE,received+2,reply.bytes);++request.sequence;
-                CHECK(!memcmp(received,received+2,reply.bytes));
                 CHECK(reply.state.input==1);
-                request.operation=CONSOLE_IO_PEEK_INPUT;request.state.count=0;
+                request.state.count=0;
             } else if(selection==2){HWND w=FindWindowW(L"LibKvmWindow",NULL);CHECK(w && PostMessageW(w,WM_CLOSE,0,0));}
             do {
                 peer_io(TRUE,&request,(DWORD)offsetof(console_io_request,data));
@@ -1418,6 +1323,7 @@ int main(int argc,char **argv)
     if(argc==3 && !strcmp(argv[1],"--private-desktop-full"))return run_private_desktop(argv[2],"--private-full");
     if(argc==3 && !strcmp(argv[1],"--cursor-projection"))return run_private_desktop(argv[2],"--cursor-child");
     BOOL cursor_only=argc==3 && !strcmp(argv[1],"--cursor-child");
+    if(argc==3 && !strcmp(argv[1],"--private-full"))CHECK(ImmDisableIME((DWORD)-1));
     if(cursor_only || (argc==3 && !strcmp(argv[1],"--private-full"))) {
         CHECK(!fopen_s(&private_report,argv[2],"w") && private_report);
         setvbuf(private_report,NULL,_IONBF,0);
@@ -1452,15 +1358,15 @@ int main(int argc,char **argv)
         test_console_source_owner_handoff();
     if(GetEnvironmentVariableW(L"MVDM_TEST_SOURCE_WINDOW_OWNER",NULL,0))
         test_window_source_owner_handoff();
-    if(GetEnvironmentVariableW(L"MVDM_TEST_INPUT_RECEIPT",NULL,0))
-        test_input_receipt_identity();
-    if(GetEnvironmentVariableW(L"MVDM_TEST_INPUT_COMPACTION",NULL,0))
-        test_input_history_compaction();
+    if(GetEnvironmentVariableW(L"MVDM_TEST_IDENTICAL_KEYS",NULL,0))
+        test_identical_keys();
+    if(GetEnvironmentVariableW(L"MVDM_TEST_RETURN_SUBSET",NULL,0))
+        test_noncontiguous_return();
     if(GetEnvironmentVariableW(L"MVDM_TEST_INPUT_MIXED_SOURCES",NULL,0))
         test_input_mixed_source_return();
     BOOL source_only=FALSE;
-    const WCHAR *flags[]={L"MVDM_TEST_SOURCE_OWNER",L"MVDM_TEST_SOURCE_WINDOW_OWNER",L"MVDM_TEST_INPUT_RECEIPT",
-        L"MVDM_TEST_INPUT_COMPACTION",L"MVDM_TEST_INPUT_MIXED_SOURCES"};
+    const WCHAR *flags[]={L"MVDM_TEST_SOURCE_OWNER",L"MVDM_TEST_SOURCE_WINDOW_OWNER",L"MVDM_TEST_IDENTICAL_KEYS",
+        L"MVDM_TEST_RETURN_SUBSET",L"MVDM_TEST_INPUT_MIXED_SOURCES"};
     for(unsigned i=0;i<ARRAYSIZE(flags);i++)if(GetEnvironmentVariableW(flags[i],NULL,0))source_only=TRUE;
     if(GetEnvironmentVariableW(L"MVDM_TEST_SOURCE_HANDOFF",NULL,0)){
         CHECK(!fixture_attach(test_frontend));

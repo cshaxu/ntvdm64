@@ -8,7 +8,7 @@
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T514 S8 Ordinary Mode, P37–P45 |
+| Identifier Mode | M0 T514 S8 Ordinary Mode, P46–P49 |
 | Candidate Proposal | [Shared Lib/KVM and NTCON](../proposals/proposal-shared-lib-kvm-001.md) |
 | Admission And Approval | Owner directed this task ahead of queued work and authorized S1–S8. |
 | Objective | Verify the reconstructed frontend, remove duplicate paths and deliver the unified package. |
@@ -26,6 +26,11 @@
 | Similar-Issue Sweep | Native and embedded consumers, hotkeys, acknowledgements, guest fonts and worker changes. |
 
 ## S8 Delivery Record
+
+[P46-P49](../etc/evidence/t514-s1.md#s8-p46-p49-input-ownership) delivered
+protocol 81 and v39 with consuming reads and ordered key returns. t514p49c
+from-B Large passed 47/47 and 707 selected unit runs. Both sites verified.
+NTCON 1412 lines, production -143, tests -201. S8 remains open.
 
 [P37–P45](../etc/evidence/t514-s1.md#s8-p37-p45-frame-and-snapshot-split) delivered protocol 80 and v38 without NTCON private Console buffers. t514p45a from-B Large passed 47/47 with both sites verified. NTCON measures 1522 lines, above the 1000-line challenge.
 

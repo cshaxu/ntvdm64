@@ -272,7 +272,7 @@ routing; run16 keeps launcher duties. NTSRV implements authenticated
 backend registration/client transport and NTMON consumes that management view.
 No original DOS/WOW record or generic compatibility root is introduced.
 
-NTVWM checks matching v38 snapshot headers before applying a handoff.
+NTVWM checks matching v39 snapshot headers before applying a handoff.
 Capture the viewport for normal frames. Compare changed rows against the
 last acknowledged publication. Only release transfers the entire buffer.
 NTCON stages handoff tiles until END and keeps guest font banks across

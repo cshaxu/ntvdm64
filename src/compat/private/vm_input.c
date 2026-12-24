@@ -19,27 +19,28 @@ static DWORD enqueue(Queue *q,const Record *data,uint32_t n,BOOL front){
 }
 DWORD mvdm_vm_input_operation(Queue *q,const console_io_request *req,console_io_reply *out){
     uint32_t n=req->state.count;
-    if(!n || n>ARRAYSIZE(q->keys) || req->state.mode>CONSOLE_IO_INPUT_RETURNABLE)return ERROR_INVALID_PARAMETER;
+    if(!n || n>ARRAYSIZE(q->keys) || req->state.mode)return ERROR_INVALID_PARAMETER;
     DWORD status=0;
     if(req->operation==CONSOLE_IO_PREPEND_KEYS){
         const Record *data=(const Record *)req->data;
         if(!data || req->bytes!=sizeof(Record)*n)return ERROR_INVALID_PARAMETER;
         for(const Record *p=data;p<data+n;++p){
-            if(p->receipt_low || p->receipt_high || p->reserved)return ERROR_INVALID_DATA;
+            if(p->reserved)return ERROR_INVALID_DATA;
             if(p->type==KEY_EVENT){
                 if(p->event.key.key_down>1 || !p->event.key.repeat)return ERROR_INVALID_DATA;
             }else if(p->type!=MOUSE_EVENT || p->event.mouse.x<0 || p->event.mouse.y<0)return ERROR_INVALID_DATA;
         }
         status=enqueue(q,data,n,TRUE);
     }else{
-        BOOL consume=req->operation==CONSOLE_IO_READ_INPUT;
+        if(req->bytes)return ERROR_INVALID_PARAMETER;
         AcquireSRWLockExclusive(&q->lock);
         n=min(q->count,n);
-        if(consume && q->count==n && !ResetEvent(q->ready))status=GetLastError();
+        if(q->count==n && !ResetEvent(q->ready))status=GetLastError();
         else if(n){
             out->bytes=n*sizeof(Record);
             memcpy(out->data,q->keys,out->bytes);
-            if(consume){q->count-=n;memmove(q->keys,q->keys+n,q->count*sizeof(Record));}
+            q->count-=n;
+            memmove(q->keys,q->keys+n,q->count*sizeof(Record));
         }
         ReleaseSRWLockExclusive(&q->lock);
     }

@@ -206,10 +206,7 @@ int main(int argc,char **argv)
     CHECK(WaitForSingleObject(a->input_ready,0)==WAIT_OBJECT_0);
     console_io_input event;
     console_io_reply route={.data=(BYTE *)&event};
-    console_io_request read={.operation=CONSOLE_IO_PEEK_INPUT,.state.count=1};
-    CHECK(!fixture_send(a,&read,&route) && route.state.input && !route.state.count);
-    CHECK(WaitForSingleObject(a->input_ready,0)==WAIT_OBJECT_0);
-    read.operation=CONSOLE_IO_READ_INPUT;
+    console_io_request read={.operation=CONSOLE_IO_READ_INPUT,.state.count=1};
     CHECK(!fixture_send(a,&read,&route) && route.state.input && !route.state.count);
     CHECK(WaitForSingleObject(a->input_ready,0)==WAIT_TIMEOUT);
     CHECK(!fixture_attach(a));

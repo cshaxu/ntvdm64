@@ -87,7 +87,7 @@ DWORD mvdm_vm_io_dispatch(Session *s,const HANDLE *cancel,const console_io_reque
         }
         return mvdm_vm_application_dispatch(s->job,s->screen,cancel,req,out);
     case CONSOLE_IO_WINDOW_MODAL:status=s->modal?s->modal(s->target,mode,n):ERROR_NOT_SUPPORTED;break;
-    case CONSOLE_IO_READ_INPUT:case CONSOLE_IO_PEEK_INPUT:case CONSOLE_IO_PREPEND_KEYS:
+    case CONSOLE_IO_READ_INPUT:case CONSOLE_IO_PREPEND_KEYS:
         status=mvdm_vm_input_operation(&s->queue,req,out);out->state.input=1;break;
     case CONSOLE_IO_GET_MODE:out->state.mode=input?s->flags:0;break;
     case CONSOLE_IO_SET_MODE:

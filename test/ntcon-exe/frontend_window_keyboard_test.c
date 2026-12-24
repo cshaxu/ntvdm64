@@ -286,14 +286,14 @@ static void transitions(void)
     assert(!input_reset(&s) && !keys(&s,out));
     puts("PASS input reset: source isolation, rejected sink, idempotence and live-source reuse");
     KEY_EVENT_RECORD record={TRUE,3,VK_RCONTROL,0,{0},RIGHT_CTRL_PRESSED};
-    assert(!input_keys(&s,&record,1,TRUE) && !input_keys(&s,&record,1,TRUE));
+    assert(!input_keys(&s,&record,1) && !input_keys(&s,&record,1));
     record.wVirtualKeyCode=VK_PACKET; record.uChar.UnicodeChar='a';
-    assert(!input_keys(&s,&record,1,TRUE));
+    assert(!input_keys(&s,&record,1));
     assert(keys(&s,out)==3 && !input_reset(&s) && keys(&s,out)==1);
     assert(!out->Event.KeyEvent.bKeyDown && out->Event.KeyEvent.wRepeatCount==1 &&
         out->Event.KeyEvent.wVirtualKeyCode==VK_RCONTROL && !(out->Event.KeyEvent.dwControlKeyState&ENHANCED_KEY));
     record=(KEY_EVENT_RECORD){TRUE,1,VK_CONTROL,0xe01d,{0},RIGHT_CTRL_PRESSED};
-    assert(!input_keys(&s,&record,1,TRUE) && keys(&s,out)==1);
+    assert(!input_keys(&s,&record,1) && keys(&s,out)==1);
     assert(!input_reset(&s) && keys(&s,out)==1 && (out->Event.KeyEvent.dwControlKeyState&ENHANCED_KEY));
     const struct {WORD scan,vk;lib_key code;DWORD controls;BOOL extended;} cases[]={
         {0x1e,'A','A',SHIFT_PRESSED|CAPSLOCK_ON,FALSE},

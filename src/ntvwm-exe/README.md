@@ -27,7 +27,7 @@ only while presenting for active users. Input uses worker-base readiness.
 A frame-relative mouse batch needs one viewport read. Keys need none.
 
 console_state.c reads the active viewport and checks geometry on every tile.
-presentation.c manages snapshot, input, sampling and drain. Native v38
+presentation.c manages snapshot, input, sampling and drain. Native v39
 VIDEO frames carry a visible Unicode row bitmap, changed rows, palette,
 viewport, pointer and cursor. native_publication.c compares rows with the
 last acknowledged viewport because the publisher may supersede a sample.

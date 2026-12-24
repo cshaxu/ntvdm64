@@ -88,7 +88,7 @@ static void transfer(HANDLE pipe,BOOL write,void *data,DWORD size)
 static void request(fixture *f,DWORD mode,DWORD sequence,BOOL fragmented)
 {
     console_io_request q={CONSOLE_IO_VERSION,7,1,CONSOLE_IO_BARRIER};console_io_reply r={0};
-    q.operation=mode==7 ? CONSOLE_IO_PEEK_INPUT : mode==8 ? CONSOLE_IO_READ_INPUT : CONSOLE_IO_BARRIER;
+    q.operation=mode==8 ? CONSOLE_IO_READ_INPUT : CONSOLE_IO_BARRIER;
     q.state.mode=mode;q.sequence=sequence;
     q.bytes=fragmented ? 4 : 0;
     if(fragmented){

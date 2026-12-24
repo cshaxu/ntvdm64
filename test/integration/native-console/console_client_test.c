@@ -41,8 +41,6 @@ static COORD native_font_size(HANDLE h,DWORD index) { return GetConsoleFontSize(
 #include "conroute.h"
 #include "compat/include/console_win32.h"
 BOOL ntvdm_console_set_active(BOOL);
-BOOL ntvdm_console_read_input_tagged(HANDLE,PINPUT_RECORD,uint64_t *,DWORD,LPDWORD,BOOL,const uint64_t *,DWORD);
-BOOL ntvdm_console_prepend_keys_tagged(HANDLE,PINPUT_RECORD,const uint64_t *,DWORD,LPDWORD);
 #include "compat/include/console_input.h"
 #include <stddef.h>
 #include <stdio.h>
@@ -446,7 +444,7 @@ int main(int argc,char **argv)
         sequence=peer_sequence;
         {
             INPUT_RECORD observed;
-            CHECK(!ntvdm_console_read_input_tagged(alias,&observed,NULL,1,&count,TRUE,NULL,0));
+            CHECK(!ntvdm_console_read_input(alias,&observed,1,&count));
         }
         CHECK(!GetConsoleMode(unrelated,&mode) && peer_sequence==sequence);
         CHECK(compat_host_context_unbind(&owner.host_context)); bound=NULL;
@@ -636,10 +634,8 @@ int main(int argc,char **argv)
         CHECK(!WriteConsoleA(frontend.input,"!",1,&count,NULL) && GetLastError()==expected_error);
         CHECK(!native_cursor(frontend.input,&actual));expected_error=GetLastError();
         CHECK(!GetConsoleCursorInfo(frontend.input,&actual) && GetLastError()==expected_error);
-        CHECK(!native_peek(local,&record,&count));expected_error=GetLastError();
-        CHECK(!ntvdm_console_read_input_tagged(local,&record,NULL,1,&count,TRUE,NULL,0) && GetLastError()==expected_error);
         CHECK(!native_read_input(local,&record,&count));expected_error=GetLastError();
-        CHECK(!ntvdm_console_read_input_tagged(local,&record,NULL,1,&count,FALSE,NULL,0) && GetLastError()==expected_error);
+        CHECK(!ntvdm_console_read_input(local,&record,1,&count) && GetLastError()==expected_error);
     }
     {
         HANDLE null_output=CreateFileW(L"NUL",GENERIC_READ|GENERIC_WRITE,
@@ -669,19 +665,17 @@ int main(int argc,char **argv)
         injected[3]=injected[1];injected[3].Event.MouseEvent.dwButtonState=0;
         injected[3].Event.MouseEvent.dwEventFlags=0;
         CHECK(WriteConsoleInputW(frontend.input,injected,4,&count) && count==4);
-        CHECK(ntvdm_console_read_input_tagged(keys,received,NULL,4,&count,TRUE,NULL,0) && count==4);
+        CHECK(ntvdm_console_read_input(keys,received,4,&count) && count==4);
         CHECK(!memcmp(injected,received,sizeof(injected)));
-        CHECK(ntvdm_console_read_input_tagged(keys,received,NULL,4,&count,FALSE,NULL,0) && count==4);
-        CHECK(!memcmp(injected,received,sizeof(injected)));
-        CHECK(ntvdm_console_read_input_tagged(keys,received,NULL,4,&count,TRUE,NULL,0) && count==0);
+        CHECK(ntvdm_console_read_input(keys,received,4,&count) && count==0);
         {
             INPUT_RECORD returned[2],native_record;
             returned[0]=injected[0];returned[0].Event.KeyEvent.uChar.UnicodeChar=L'X';
             returned[1]=injected[2];returned[1].Event.KeyEvent.uChar.UnicodeChar=L'X';
             CHECK(WriteConsoleInputW(frontend.input,injected,4,&count) && count==4);
-            CHECK(ntvdm_console_prepend_keys_tagged(keys,returned,NULL,2,&count) && count==2);
+            CHECK(WriteConsoleInputVDMW(keys,returned,2,&count) && count==2);
             returned[0].Event.KeyEvent.uChar.UnicodeChar=L'Y';
-            CHECK(ntvdm_console_prepend_keys_tagged(keys,returned,NULL,1,&count) && count==1);
+            CHECK(WriteConsoleInputVDMW(keys,returned,1,&count) && count==1);
             CHECK(native_read_input(frontend.input,&native_record,&count) && count==1 &&
                 !memcmp(&native_record,&returned[0],sizeof(native_record)));
             returned[0].Event.KeyEvent.uChar.UnicodeChar=L'X';
@@ -694,12 +688,12 @@ int main(int argc,char **argv)
                     !memcmp(&native_record,&injected[i],sizeof(native_record)));
             }
             count=0;
-            CHECK(!ntvdm_console_prepend_keys_tagged(keys,&injected[1],NULL,1,&count) &&
+            CHECK(!WriteConsoleInputVDMW(keys,&injected[1],1,&count) &&
                 GetLastError()==ERROR_INVALID_DATA && count==0);
-            CHECK(!ntvdm_console_prepend_keys_tagged(keys,returned,NULL,CONSOLE_IO_INPUT_CAPACITY+1,&count) &&
+            CHECK(!WriteConsoleInputVDMW(keys,returned,CONSOLE_IO_INPUT_CAPACITY+1,&count) &&
                 GetLastError()==ERROR_INVALID_PARAMETER && count==0);
             CHECK(native_peek(frontend.input,&native_record,&count) && count==0);
-            CHECK(!ntvdm_console_prepend_keys_tagged(keys,NULL,NULL,0,&count) && GetLastError()==ERROR_INVALID_PARAMETER && count==0);
+            CHECK(!WriteConsoleInputVDMW(keys,NULL,0,&count) && GetLastError()==ERROR_INVALID_PARAMETER && count==0);
         }
     }
     CHECK(SetConsoleCursorPosition(remote,p));
@@ -731,17 +725,18 @@ int main(int argc,char **argv)
         injected[6].EventType=FOCUS_EVENT;
         injected[6].Event.FocusEvent.bSetFocus=TRUE;
         CHECK(WriteConsoleInputW(frontend.input,injected,7,&count) && count==7);
-        CHECK(!ntvdm_console_read_input_tagged(keys,received,NULL,7,&count,TRUE,NULL,0) && GetLastError()==ERROR_INVALID_PARAMETER);
+        CHECK(!ntvdm_console_read_input(keys,received,7,&count) && GetLastError()==ERROR_INVALID_PARAMETER);
         console_io_input wire[7];console_io_state state;
-        console_io_request peek={.operation=CONSOLE_IO_PEEK_INPUT,.state={.count=7}};
-        CHECK(!endpoint_call(owner.host_context.console_endpoint,&peek,&state,wire,sizeof(wire)) && state.count==7);
+        console_io_request read={.operation=CONSOLE_IO_READ_INPUT,.state={.count=7}};
+        CHECK(!endpoint_call(owner.host_context.console_endpoint,&read,&state,wire,sizeof(wire)) && state.count==7);
         for(i=0;i<7;i++)CHECK(ntcon_worker_decode_input(wire+i,received+i));
         CHECK(!memcmp(injected,received,sizeof(injected)));
+        CHECK(WriteConsoleInputW(frontend.input,injected,7,&count) && count==7);
         for (i=0;i<7;++i) {
-            CHECK(ntvdm_console_read_input_tagged(keys,received,NULL,1,&count,FALSE,NULL,0) && count==1);
+            CHECK(ntvdm_console_read_input(keys,received,1,&count) && count==1);
             CHECK(!memcmp(&injected[i],received,sizeof(INPUT_RECORD)));
         }
-        CHECK(ntvdm_console_read_input_tagged(keys,received,NULL,5,&count,TRUE,NULL,0) && count==0);
+        CHECK(ntvdm_console_read_input(keys,received,5,&count) && count==0);
         CHECK(peer_sequence==before_sequence+9);
     }
     DWORD local_sequence=peer_sequence;
@@ -929,7 +924,7 @@ int main(int argc,char **argv)
         CHECK(!ep->window && FlushConsoleInputBuffer(frontend.input));
         for(i=0;i<2;i++){
             text_required=!i;
-            CHECK(ntvdm_console_read_input_tagged(keys,&input,NULL,1,&count,TRUE,NULL,0));
+            CHECK(ntvdm_console_read_input(keys,&input,1,&count));
             CHECK(!count && ep->window==text_required);
         }
         CHECK(!ntvdm_console_text_palette(copied) && GetLastError()==ERROR_NO_DATA);
@@ -1044,7 +1039,7 @@ disconnected:
     }
     {
         INPUT_RECORD record;
-        CHECK(!ntvdm_console_read_input_tagged(keys,&record,NULL,1,&count,FALSE,NULL,0) && GetLastError()==pipe_error);
+        CHECK(!ntvdm_console_read_input(keys,&record,1,&count) && GetLastError()==pipe_error);
         CHECK(!GetConsoleScreenBufferInfo(remote,&info) && GetLastError()==pipe_error);
         CHECK(!SetConsoleMode(keys,ENABLE_MOUSE_INPUT) && GetLastError()==pipe_error);
     }

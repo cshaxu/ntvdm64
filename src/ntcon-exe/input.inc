@@ -12,17 +12,17 @@ static DWORD input_grow(void **buffer,DWORD *capacity,DWORD need,size_t stride)
 }
 
 /* The session lock keeps the reservation private until the producer returns. */
-static DWORD input_space(frontend_session *s,DWORD n,BOOL front,input_item **out)
+static DWORD input_space(frontend_session *s,DWORD n,BOOL front,console_io_input **out)
 {
     frontend_input *a=&s->input;
     if(a->count>MAXDWORD-n)return ERROR_ARITHMETIC_OVERFLOW;
-    DWORD total=a->count+n,err=input_grow((void **)&a->fifo,&a->capacity,total,sizeof(input_item));
+    DWORD total=a->count+n,err=input_grow((void **)&a->fifo,&a->capacity,total,sizeof(console_io_input));
     if(err)return err;
     if(!SetEvent(s->input_ready))return GetLastError();
     DWORD prefix=front?n:0;
     if(a->start<prefix || a->start-prefix>a->capacity-total){
         DWORD pos=(a->capacity-total)/2+prefix;
-        memmove(a->fifo+pos,a->fifo+a->start,a->count*sizeof(input_item));
+        memmove(a->fifo+pos,a->fifo+a->start,a->count*sizeof(console_io_input));
         a->start=pos;
     }
     a->start-=prefix;
@@ -30,12 +30,6 @@ static DWORD input_space(frontend_session *s,DWORD n,BOOL front,input_item **out
     a->count=total;
     return 0;
 }
-
-static uint64_t input_tag(const console_io_input *w)
-{
-    return ((uint64_t)w->receipt_high<<32)|w->receipt_low;
-}
-static void input_mark(console_io_input *w,uint64_t id){w->receipt_low=(DWORD)id;w->receipt_high=(DWORD)(id>>32);}
 
 static unsigned input_slot(const console_io_input *w)
 {
@@ -45,18 +39,12 @@ static unsigned input_slot(const console_io_input *w)
     return LOBYTE(code)+((code>255 || (w->event.key.control&ENHANCED_KEY))?256:0);
 }
 
-static DWORD input_keys(frontend_session *s,const KEY_EVENT_RECORD *keys,DWORD n,BOOL track)
+static DWORD input_keys(frontend_session *s,const KEY_EVENT_RECORD *keys,DWORD n)
 {
-    frontend_input *a=&s->input;
-    if(UINT64_MAX-a->serial<n)return ERROR_ARITHMETIC_OVERFLOW;
-    input_item *dst;
+    console_io_input *dst;
     DWORD err=input_space(s,n,FALSE,&dst);
-    if(err)return err;
-    for(DWORD i=0;i<n;i++){
-        dst[i]=(input_item){console_encode_key(&keys[i]),a->source};
-        if(track && input_slot(&dst[i].wire))input_mark(&dst[i].wire,++a->serial);
-    }
-    return 0;
+    if(!err)for(DWORD i=0;i<n;i++)dst[i]=console_encode_key(&keys[i]);
+    return err;
 }
 
 static const struct {unsigned slot,vk,mask;} sides[]={
@@ -66,154 +54,69 @@ static const struct {unsigned slot,vk,mask;} sides[]={
 };
 enum { lock_bits=CAPSLOCK_ON|SCROLLLOCK_ON|NUMLOCK_ON };
 
-/* A source marker stays queued until every delivered make has a break. */
-static BOOL input_break(input_log *l,console_io_input *out)
+/* A queued reset follows earlier typeahead, even across a short read. */
+static BOOL input_break(frontend_input *a,console_io_input *out)
 {
-    console_io_input *held[768]={0};
-    for(DWORD i=0;i<l->used;i++){
-        console_io_input *p=&l->keys[i];
-        held[input_slot(p)]=p->event.key.key_down?p:NULL;
-    }
+    if(!a->pressed)return FALSE;
+    console_io_input *held=a->held;
     unsigned slot=1;
-    while(slot<ARRAYSIZE(held) && !held[slot])slot++;
-    if(slot==ARRAYSIZE(held))return FALSE;
-    *out=*held[slot];held[slot]=NULL;
-    DWORD flags=l->keys[l->used-1].event.key.control&lock_bits;
-    flags|=slot>=256 && slot<512?ENHANCED_KEY:out->event.key.control&ENHANCED_KEY;
+    while(!held[slot].type)slot++;
+    *out=held[slot];held[slot].type=0;a->pressed--;
+    DWORD flags=a->locks|(slot>=256 && slot<512?ENHANCED_KEY:out->event.key.control&ENHANCED_KEY);
     for(unsigned i=0;i<ARRAYSIZE(sides);i++)
-        if(held[sides[i].slot] || held[512+sides[i].vk])flags|=sides[i].mask;
-    if(held[512+VK_SHIFT])flags|=SHIFT_PRESSED;
-    if(held[512+VK_MENU])flags|=held[512+VK_MENU]->event.key.control&(LEFT_ALT_PRESSED|RIGHT_ALT_PRESSED);
-    if(held[512+VK_CONTROL])flags|=held[512+VK_CONTROL]->event.key.control&(LEFT_CTRL_PRESSED|RIGHT_CTRL_PRESSED);
+        if(held[sides[i].slot].type || held[512+sides[i].vk].type)flags|=sides[i].mask;
+    if(held[512+VK_SHIFT].type)flags|=SHIFT_PRESSED;
+    if(held[512+VK_MENU].type)flags|=held[512+VK_MENU].event.key.control&(LEFT_ALT_PRESSED|RIGHT_ALT_PRESSED);
+    if(held[512+VK_CONTROL].type)flags|=held[512+VK_CONTROL].event.key.control&(LEFT_CTRL_PRESSED|RIGHT_CTRL_PRESSED);
     out->event.key.key_down=0;out->event.key.repeat=1;out->event.key.control=flags;
     return TRUE;
 }
 
-/* Keep live IDs in delivery order plus the last settled transition per key. */
-static void input_compact(frontend_input *a,const BYTE *live,DWORD bytes,BOOL update)
+static void input_track(frontend_input *a,console_io_input w)
 {
-    for(input_log **link=&a->log;*link;){
-        input_log *l=*link;
-        BYTE settled[768]={0};
-        DWORD first=l->used;
-        BOOL keep=l->source==a->source;
-        for(DWORD i=l->used;i;){
-            console_io_input w=l->keys[--i];
-            if(!w.type)continue;
-            uint64_t id=input_tag(&w);
-            if(id && update){
-                DWORD j=0;
-                while(j<bytes && memcmp(&id,live+j,sizeof id))j+=sizeof id;
-                if(j==bytes)input_mark(&w,0);
-            }
-            if(!input_tag(&w)){
-                unsigned slot=input_slot(&w);
-                if(settled[slot])continue;
-                settled[slot]=1;
-            }
-            if(w.event.key.key_down || input_tag(&w))keep=TRUE;
-            l->keys[--first]=w;
-        }
-        if(!keep){*link=l->next;free(l);continue;}
-        l->used-=first;
-        if(first)memmove(l->keys,l->keys+first,l->used*sizeof *l->keys);
-        link=&l->next;
-    }
-}
-
-static DWORD input_prepend(frontend_session *s,const console_io_request *q,console_io_reply *r)
-{
-    frontend_input *a=&s->input;
-    input_item items[2*CONSOLE_IO_INPUT_CAPACITY],*end=items+ARRAYSIZE(items),*first=end,*dst;
-    console_io_input *undo[CONSOLE_IO_INPUT_CAPACITY];
-    DWORD used=0;
-    for(DWORD i=q->state.count;i;){
-        console_io_input w;
-        memcpy(&w,q->data+(--i)*sizeof w,sizeof w);
-        if(w.type!=KEY_EVENT || w.reserved || w.event.key.key_down>1)return ERROR_INVALID_DATA;
-        uint64_t id=input_tag(&w),source=a->source;
-        if(id){
-            console_io_input *p=NULL;
-            for(input_log *l=a->log;l && !p;l=l->next)
-                for(DWORD j=0;j<l->used;j++)if(input_tag(&l->keys[j])==id){source=l->source;p=&l->keys[j];break;}
-            if(!p)return ERROR_NOT_FOUND;
-            if(!input_slot(&w) || p->event.key.virtual_key!=w.event.key.virtual_key ||
-                p->event.key.key_down!=w.event.key.key_down)return ERROR_INVALID_DATA;
-            for(DWORD j=0;j<used;j++)if(undo[j]==p)return ERROR_INVALID_DATA;
-            undo[used++]=p;
-        }
-        if(source!=a->source){
-            input_item *tail=first;
-            while(tail!=end && tail->source!=source)tail++;
-            DWORD j=0;
-            while(tail==end && j<a->count && a->fifo[a->start+j].source!=source)j++;
-            if(tail==end && j==a->count)*--first=(input_item){.source=source};
-        }
-        *--first=(input_item){w,source};
-    }
-    DWORD err=input_space(s,(DWORD)(end-first),TRUE,&dst);
-    if(err)return err;
-    memcpy(dst,first,(end-first)*sizeof *dst);
-    while(used)undo[--used]->type=0;
-    input_compact(a,NULL,0,FALSE);
-    r->state.count=q->state.count;
-    return 0;
+    unsigned slot=input_slot(&w);
+    if(!slot)return;
+    a->reset=FALSE;
+    a->locks=w.event.key.control&lock_bits;
+    console_io_input *key=a->held+slot;
+    if(w.event.key.key_down){
+        if(!key->type)a->pressed++;
+        *key=w;
+    }else if(key->type){key->type=0;a->pressed--;}
 }
 
 static DWORD input_op(frontend_session *s,const console_io_request *q,console_io_reply *r)
 {
-    if(q->operation==CONSOLE_IO_PREPEND_KEYS)return input_prepend(s,q,r);
-    r->state.input=s->window;
     frontend_input *a=&s->input;
-    BOOL peek=q->operation==CONSOLE_IO_PEEK_INPUT;
-    if(peek){
-        DWORD n=min(a->count,q->state.count),i=0;
-        for(;i<n && a->fifo[a->start+i].wire.type;i++)
-            memcpy(r->data+i*sizeof(console_io_input),&a->fifo[a->start+i].wire,sizeof(console_io_input));
-        if(i==n){r->state.count=n;r->bytes=n*sizeof(console_io_input);return 0;}
-        /* Only a source boundary can synthesize keys during a peek. */
-        for(input_log *l=a->log;l;l=l->next)l->saved=l->used;
+    if(q->operation==CONSOLE_IO_PREPEND_KEYS){
+        DWORD n=q->state.count;
+        const console_io_input *keys=(const console_io_input *)q->data;
+        for(DWORD i=0;i<n;i++)
+            if(keys[i].type!=KEY_EVENT || keys[i].reserved || keys[i].event.key.key_down>1)return ERROR_INVALID_DATA;
+        /* Keys returned after a reset have no future physical key-up. */
+        console_io_input *dst;
+        DWORD err=input_space(s,n+a->reset,TRUE,&dst);
+        if(err)return err;
+        memcpy(dst,keys,n*sizeof *dst);
+        if(a->reset)dst[n]=(console_io_input){0};
+        r->state.count=n;
+        return 0;
     }
-    else if(q->state.mode)input_compact(a,q->data,q->bytes,TRUE);
-    DWORD taken=0,n=0,err=0;
-    uint64_t serial=a->serial;
-    while(taken<a->count && n<q->state.count){
-        input_item *item=&a->fifo[a->start+taken];
-        console_io_input w=item->wire;
-        if(!w.type || input_tag(&w)){
-            input_log **link=&a->log;
-            while(*link && (*link)->source!=item->source)link=&(*link)->next;
-            input_log *l=*link;
-            if(!w.type){
-                if(!l || !input_break(l,&w)){taken++;continue;}
-                if(serial==UINT64_MAX){err=ERROR_ARITHMETIC_OVERFLOW;break;}
-                input_mark(&w,serial+1);
-            }
-            if(!l || l->used==l->allocated){
-                DWORD capacity=l?2*l->allocated:32;
-                BOOL fresh=!l;
-                l=realloc(l,sizeof *l+capacity*sizeof w);
-                if(!l){err=ERROR_NOT_ENOUGH_MEMORY;break;}
-                if(fresh)*l=(input_log){.source=item->source};
-                l->allocated=capacity;
-                *link=l;
-            }
-            l->keys[l->used++]=w;
-            if(!q->state.mode)input_mark(&l->keys[l->used-1],0);
+    r->state.input=s->window;
+    DWORD n=0;
+    while(a->count && n<q->state.count){
+        console_io_input w=a->fifo[a->start];
+        if(w.type){
+            if(w.type==KEY_EVENT)input_track(a,w);
+            a->start++;a->count--;
+        }else if(!input_break(a,&w)){
+            a->reset=TRUE;a->start++;a->count--;continue;
         }
-        if(item->wire.type)taken++;
-        else serial++;
-        memcpy(r->data+n*sizeof w,&w,sizeof w);
-        n++;
+        memcpy(r->data+n++*sizeof w,&w,sizeof w);
     }
-    if(peek){for(input_log *l=a->log;l;l=l->next)l->used=l->saved;}
-    else{
-        a->serial=serial;a->start+=taken;a->count-=taken;
-        if(!a->count && !ResetEvent(s->input_ready))return GetLastError();
-    }
-    if(peek || !q->state.mode)input_compact(a,NULL,0,FALSE);
+    if(!a->count && !ResetEvent(s->input_ready))return GetLastError();
     r->bytes=n*sizeof(console_io_input);r->state.count=n;
-    return n?0:err;
+    return 0;
 }
 
 static DWORD input_frame(frontend_session *s,BOOL window)
@@ -225,12 +128,11 @@ static DWORD input_frame(frontend_session *s,BOOL window)
     a->height=(WORD)(f->graphics?f->graphics->height:f->text->text_rows*f->text->font_height);
     BOOL enter=window && a->attached && a->width && a->height;
     if(enter==a->inside)return 0;
-    input_item *dst;
+    console_io_input *dst;
     DWORD err=input_space(s,1,FALSE,&dst);
     if(!err){
-        *dst=(input_item){.wire={.type=CONSOLE_INPUT_FRAME_MOUSE,.event.frame={
-            .width=enter?a->width:0,.height=enter?a->height:0,.action=enter?CONSOLE_MOUSE_ENTER:CONSOLE_MOUSE_LEAVE}},
-            .source=a->source};
+        *dst=(console_io_input){.type=CONSOLE_INPUT_FRAME_MOUSE,.event.frame={
+            .width=enter?a->width:0,.height=enter?a->height:0,.action=enter?CONSOLE_MOUSE_ENTER:CONSOLE_MOUSE_LEAVE}};
         a->inside=enter;
     }
     return err;
@@ -243,7 +145,7 @@ static DWORD input_pointer(frontend_session *s,const kvm_input_event *e,BOOL win
     if(!a->attached){a->buttons=a->blocked=raw;return 0;}
     LONG h=e->data.mouse.wheel_x,v=e->data.mouse.wheel_y;
     BOOL twice=e->data.mouse.double_click;
-    input_item *dst;
+    console_io_input *dst;
     if(window){
         if(!a->inside)return 0;
         LONG x=e->data.mouse.delta_x,y=e->data.mouse.delta_y;
@@ -254,8 +156,8 @@ static DWORD input_pointer(frontend_session *s,const kvm_input_event *e,BOOL win
         POINT delta[]={{x,y},{h,0},{0,v}};
         BYTE action=twice && buttons?CONSOLE_MOUSE_DOUBLE:CONSOLE_MOUSE_MOVE;
         for(unsigned i=!move;i<ARRAYSIZE(delta);i++)if(!i || delta[i].x || delta[i].y)
-            *dst++=(input_item){.source=a->source,.wire={.type=CONSOLE_INPUT_FRAME_MOUSE,.event.frame={
-                delta[i].x,delta[i].y,a->width,a->height,(WORD)(flags&511),(BYTE)buttons,i?CONSOLE_MOUSE_WHEEL:action}}};
+            *dst++=(console_io_input){.type=CONSOLE_INPUT_FRAME_MOUSE,.event.frame={
+                delta[i].x,delta[i].y,a->width,a->height,(WORD)(flags&511),(BYTE)buttons,i?CONSOLE_MOUSE_WHEEL:action}};
     }else{
         COORD cell=a->point;
         if(e->data.mouse.cell_valid){
@@ -267,8 +169,8 @@ static DWORD input_pointer(frontend_session *s,const kvm_input_event *e,BOOL win
         DWORD err=input_space(s,1,FALSE,&dst);
         if(err)return err;
         flags=h?MOUSE_HWHEELED:v?MOUSE_WHEELED:twice?DOUBLE_CLICK:buttons==last?MOUSE_MOVED:0;
-        *dst=(input_item){.wire={.type=MOUSE_EVENT,.event.mouse={
-            cell.X,cell.Y,buttons|((DWORD)(h?h:v)<<16),a->controls,flags}},.source=a->source};
+        *dst=(console_io_input){.type=MOUSE_EVENT,.event.mouse={
+            cell.X,cell.Y,buttons|((DWORD)(h?h:v)<<16),a->controls,flags}};
         a->point=cell;a->point_valid=TRUE;
     }
     a->blocked&=raw;a->buttons=raw;
@@ -289,12 +191,11 @@ static DWORD input_reset(frontend_session *s)
     DWORD err=input_flush_layout(a);
     if(!err && a->buttons)err=input_pointer(s,&(kvm_input_event){0},a->inside,0);
     if(err)return err;
-    if(a->log || a->count){
-        input_item *dst;
+    if(a->pressed || a->count){
+        console_io_input *dst;
         if((err=input_space(s,1,FALSE,&dst)))return err;
-        *dst=(input_item){.source=a->source};
+        *dst=(console_io_input){0};
     }
-    a->source++;
     a->point_valid=a->blocked=a->buttons=a->controls=0;
     ZeroMemory(a->physical,sizeof a->physical);
     return 0;
@@ -304,13 +205,13 @@ static DWORD input_event(frontend_session *s,const kvm_input_event *e,BOOL windo
 {
     frontend_input *a=&s->input;
     if(e->type==KVM_EVENT_MOUSE)return input_pointer(s,e,window,flags);
-    if(e->type==KVM_EVENT_INPUT_RESET || e->type==KVM_EVENT_SOURCE_RETIRED)return input_reset(s);
+    if(e->type==KVM_EVENT_INPUT_RESET)return input_reset(s);
     if(e->type!=KVM_EVENT_KEY)return 0;
     const lib_key_event *k=&e->data.key;
     if(!window){
         KEY_EVENT_RECORD key={k->pressed,k->repeat_count,k->virtual_key,k->source_scan_code,{k->utf16},k->control_state};
         a->controls=LOBYTE(k->control_state);
-        return input_keys(s,&key,1,TRUE);
+        return input_keys(s,&key,1);
     }
     /* Text typeahead belongs to the session across a reader change.
        A replacement graphics owner must establish its own input first. */
@@ -365,7 +266,7 @@ static DWORD input_event(frontend_session *s,const kvm_input_event *e,BOOL windo
     }
     for(int i=0;i<n;i++)batch[i]=(KEY_EVENT_RECORD){!scan || k->pressed,repeat,
         i==n-1?vk:VK_PACKET,i==n-1?scan:0,{text[i]},state};
-    return input_keys(s,batch,n,TRUE);
+    return input_keys(s,batch,n);
 }
 
 static DWORD input_control(frontend_session *s,BOOL brk)
@@ -375,7 +276,7 @@ static DWORD input_control(frontend_session *s,BOOL brk)
         {TRUE,1,brk?VK_CANCEL:'C',brk?70:46,{3},LEFT_CTRL_PRESSED}};
     keys[2]=keys[1];keys[2].bKeyDown=FALSE;keys[2].uChar.UnicodeChar=0;
     keys[3]=(KEY_EVENT_RECORD){FALSE,1,VK_CONTROL,29};
-    return input_keys(s,keys,4,FALSE);
+    return input_keys(s,keys,4);
 }
 
 static DWORD input_begin(frontend_session *s)
@@ -388,13 +289,13 @@ static DWORD input_begin(frontend_session *s)
 static void input_finish(frontend_session *s)
 {
     frontend_input *a=&s->input;
-    while(a->log){input_log *l=a->log;a->log=l->next;free(l);}
+    ZeroMemory(a->held,sizeof a->held);a->pressed=0;a->reset=FALSE;
     a->attached=a->inside=FALSE;a->blocked=a->buttons;
     for(unsigned i=0;i<ARRAYSIZE(a->physical);i++)if(a->physical[i])a->physical[i]=2;
     DWORD end=a->start+a->count;
     a->count=0;
     for(DWORD i=a->start;i<end;i++)
-        if(a->fifo[i].wire.type<=KEY_EVENT)a->fifo[a->count++]=a->fifo[i];
+        if(a->fifo[i].type<=KEY_EVENT)a->fifo[a->count++]=a->fifo[i];
     a->start=0;
     if(!a->count && s->input_ready)ResetEvent(s->input_ready);
 }

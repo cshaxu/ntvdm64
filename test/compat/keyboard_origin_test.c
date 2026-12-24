@@ -8,10 +8,10 @@ int main(void)
 {
     mvdm_keyboard_history state={0};unsigned index;
     CHECK(!nt_keyboard_history.issued && !nt_keyboard_history.active && !nt_keyboard_history.dispatched);
-    CHECK(mvdm_keyboard_history_record_batch(&nt_keyboard_history,(const uint64_t[]){42},1) && nt_keyboard_history.issued==1);
+    CHECK(mvdm_keyboard_history_record_batch(&nt_keyboard_history,1) && nt_keyboard_history.issued==1);
     CHECK(!state.issued);
     CHECK(!mvdm_keyboard_history_begin(&state));
-    for(index=0;index<3;++index)CHECK(mvdm_keyboard_history_record_batch(&state,(const uint64_t[]){0},1));
+    for(index=0;index<3;++index)CHECK(mvdm_keyboard_history_record_batch(&state,1));
     CHECK(mvdm_keyboard_history_begin(&state) && state.active==1);
     CHECK(!mvdm_keyboard_history_begin(&state) && state.active==1);
     state.device[511]=state.active;
@@ -55,7 +55,7 @@ int main(void)
     CHECK(mvdm_keyboard_history_pending(&state,512,0,512,0,0,0)==UINT32_MAX);
     CHECK(mvdm_keyboard_history_pending(&state,0,0,512,17,0,0)==UINT32_MAX);
     puts("PASS actual pending-slot selector, wrapped ring, held/prefix/output gates and reset-before-return");
-    for(index=3;index<203;++index)CHECK(mvdm_keyboard_history_record_batch(&state,(const uint64_t[]){0},1));
+    for(index=3;index<203;++index)CHECK(mvdm_keyboard_history_record_batch(&state,1));
     mvdm_keyboard_history_select_begin(&state);
     mvdm_keyboard_history_select(&state,3);
     mvdm_keyboard_history_select(&state,103);
@@ -64,56 +64,29 @@ int main(void)
     CHECK(state.count==2);
     CHECK(mvdm_keyboard_history_age(&state,1)==1 && mvdm_keyboard_history_age(&state,2)==100);
     puts("PASS history wrap expires old origins instead of aliasing overwritten records");
-    memset(&state,0,sizeof(state));
-    for(index=0;index<203;++index)
-        CHECK(mvdm_keyboard_history_record_batch(&state,(const uint64_t[]){(uint64_t)index+1000},1));
-    mvdm_keyboard_history_select_begin(&state);
-    mvdm_keyboard_history_select(&state,3); /* expired, even if slot reused */
-    mvdm_keyboard_history_select(&state,104);
-    mvdm_keyboard_history_select(&state,203);
-    CHECK(state.count==2);
-    CHECK(mvdm_keyboard_history_receipt(&state,1)==1202);
-    CHECK(mvdm_keyboard_history_receipt(&state,2)==1103);
     {
-        uint64_t live[MVDM_KEY_HISTORY_CAPACITY];
-        CHECK(mvdm_keyboard_history_live(&state,live)==100);
-        CHECK(live[0]==1103 && live[99]==1202);
-    }
-    CHECK(!mvdm_keyboard_history_receipt(&state,3));
-    mvdm_keyboard_history_clear_ring(&state);
-    CHECK(mvdm_keyboard_history_receipt(&state,1)==1202 &&
-        mvdm_keyboard_history_receipt(&state,2)==1103);
-    CHECK(mvdm_keyboard_history_record_batch(&state,(const uint64_t[]){0},1));
-    mvdm_keyboard_history_select_begin(&state);mvdm_keyboard_history_select(&state,204);
-    CHECK(!mvdm_keyboard_history_receipt(&state,1)); /* ordinary synthetic input */
-    puts("PASS distinct receipts survive selection and device reset; wrap rejects overwritten origins");
-    {
-        const uint64_t batch[]={101,0,103};
         memset(&state,0,sizeof(state));
-        CHECK(mvdm_keyboard_history_record_batch(&state,batch,3) && state.issued==3);
+        CHECK(mvdm_keyboard_history_record_batch(&state,3) && state.issued==3);
         mvdm_keyboard_history_select_begin(&state);
         mvdm_keyboard_history_select(&state,1);mvdm_keyboard_history_select(&state,2);
         mvdm_keyboard_history_select(&state,3);
-        CHECK(mvdm_keyboard_history_receipt(&state,1)==103 &&
-            mvdm_keyboard_history_receipt(&state,2)==0 &&
-            mvdm_keyboard_history_receipt(&state,3)==101);
-        CHECK(mvdm_keyboard_history_record_batch(&state,NULL,0));
-        CHECK(!mvdm_keyboard_history_record_batch(&state,NULL,1));
-        for(index=1;index<42;++index)CHECK(mvdm_keyboard_history_record_batch(&state,batch,3));
+        for(index=1;index<=3;index++)CHECK(mvdm_keyboard_history_age(&state,index)==index);
+        CHECK(mvdm_keyboard_history_record_batch(&state,0));
+        for(index=1;index<42;++index)CHECK(mvdm_keyboard_history_record_batch(&state,3));
         CHECK(state.issued==126);
         mvdm_keyboard_history_select_begin(&state);
         for(index=1;index<=126;++index)mvdm_keyboard_history_select(&state,index);
         CHECK(state.count==100);
         for(index=1;index<=100;++index)
-            CHECK(mvdm_keyboard_history_receipt(&state,index)==batch[(126-index)%3]);
+            CHECK(mvdm_keyboard_history_age(&state,index)==index);
         state.issued=UINT64_MAX-1;
         mvdm_keyboard_history before=state;
-        CHECK(!mvdm_keyboard_history_record_batch(&state,batch,2));
+        CHECK(!mvdm_keyboard_history_record_batch(&state,2));
         CHECK(!memcmp(&state,&before,sizeof(state)));
     }
-    puts("PASS normalized receipt batches, ring wrap and overflow refusal");
+    puts("PASS normalized key batches, ring wrap and overflow refusal");
     memset(&state,0,sizeof(state));state.issued=UINT64_MAX;
-    CHECK(!mvdm_keyboard_history_record_batch(&state,(const uint64_t[]){0},1) && state.issued==UINT64_MAX);
+    CHECK(!mvdm_keyboard_history_record_batch(&state,1) && state.issued==UINT64_MAX);
     mvdm_keyboard_history_select(&state,UINT64_MAX);
     CHECK(mvdm_keyboard_history_age(&state,1)==1);
     memset(&state,0,sizeof(state));

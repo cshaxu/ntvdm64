@@ -30,13 +30,13 @@ struct frontend_session {
     kvm_publisher publisher;
     const kvm_window_frame *frame; /* Latest publisher view, replaced under lock. */
     BOOL dirty, frozen, caption_changed;
-    volatile LONG window, fault, awaiting, ack_status;
+    volatile LONG window, fault, awaiting, ack_status, controls;
     volatile LONG64 source[2];
     SRWLOCK inbox, calls;
     message *queue;
     DWORD used, allocated;
 
-    HANDLE thread, stop, wake, ack, control[2], invoke, done;
+    HANDLE thread, stop, wake, ack, invoke, done;
     enum operation action;
     const frontend_base_cancel *cancel;
     DWORD result;
@@ -66,8 +66,9 @@ static lib_bool receive(void *cookie,const kvm_input_event *e)
         InterlockedExchange(&s->ack_status,e->data.ack.status?ERROR_IO_DEVICE:0);
         return !!SetEvent(s->ack);
     }
-    if(!window && s->window)return LIB_TRUE;
+    if(e->type==KVM_EVENT_SOURCE_RETIRED || (!window && s->window))return LIB_TRUE;
     AcquireSRWLockExclusive(&s->inbox);
+    BOOL wake=!s->used;
     BOOL ok=s->used<MAXDWORD && !input_grow((void **)&s->queue,&s->allocated,s->used+1,sizeof(message));
     if(ok){
         BOOL key=window && e->type==KVM_EVENT_KEY;
@@ -75,9 +76,7 @@ static lib_bool receive(void *cookie,const kvm_input_event *e)
             window && (key || e->type==KVM_EVENT_MOUSE)?input_native_controls():0};
     }
     ReleaseSRWLockExclusive(&s->inbox);
-    if(ok && SetEvent(s->wake))return LIB_TRUE;
-    failed(cookie,id,LIB_STATUS_IO_ERROR);
-    return LIB_FALSE;
+    return ok && (!wake || SetEvent(s->wake));
 }
 
 static DWORD publish(frontend_session *s)
@@ -206,12 +205,10 @@ static DWORD handle(frontend_session *s,message *m)
     if((lib_u64)s->source[window]!=event->origin.identity)return 0;
     /* Console keys accepted before the hotkey cutover still belong to the FIFO. */
     if(window!=s->window && (window || event->type!=KVM_EVENT_KEY))return 0;
-    kvm_window_viewport viewport;
     lib_bool handled;
     switch(event->type){
-    case KVM_EVENT_SOURCE_RETIRED:return 0;
     case KVM_EVENT_WINDOW_VIEWPORT_CHANGED:
-        kvm_session_take_viewport(s->kvm,event->origin.identity,&viewport);
+        kvm_session_take_viewport(s->kvm,event->origin.identity,&(kvm_window_viewport){0});
         return 0;
     case KVM_EVENT_WINDOW_CLOSE:
         if(*kvm_session_get_selection(s->kvm)!=KVM_SESSION_WINDOW)return 0;
@@ -241,7 +238,6 @@ static DWORD detach(frontend_session *s)
     if(!error)error=status?ERROR_IO_DEVICE:grid_restore(s,s->original);
     grid_dispose(s);
     frontend_video_dispose(&s->video);
-    s->grid=(frontend_grid){0};
     s->frame=NULL;
     s->dirty=FALSE;
     return error;
@@ -294,7 +290,7 @@ static DWORD command(frontend_session *s)
 static DWORD WINAPI run_controller(void *context)
 {
     frontend_session *s=context;
-    HANDLE events[]={s->stop,s->invoke,s->wake,s->control[0],s->control[1]};
+    HANDLE events[]={s->stop,s->invoke,s->wake};
     message *spare=NULL;
     DWORD room=0,error=0;
     while(!error){
@@ -305,18 +301,21 @@ static DWORD WINAPI run_controller(void *context)
         if(signal==1){
             s->result=command(s);
             SetEvent(s->done);
-        }else if(signal==2){
+        }else{
             AcquireSRWLockExclusive(&s->inbox);
             DWORD count=s->used,available=s->allocated;
             message *batch=s->queue;
             s->queue=spare;s->allocated=room;s->used=0;
             ReleaseSRWLockExclusive(&s->inbox);
             spare=batch;room=available;
+            LONG controls=InterlockedExchange(&s->controls,0);
             if(s->broker){
                 for(DWORD i=0;i<count && !error;i++)error=handle(s,batch+i);
                 if(!error)error=repaint(s);
+                if(!error && (controls&1))error=input_control(s,FALSE);
+                if(!error && (controls&2))error=input_control(s,TRUE);
             }
-        }else if(s->broker)error=input_control(s,signal==4);
+        }
         LeaveCriticalSection(&s->lock);
     }
     free(spare);
@@ -348,7 +347,8 @@ static BOOL WINAPI on_signal(DWORD code)
 {
     if(code>CTRL_BREAK_EVENT)return FALSE;
     AcquireSRWLockShared(&handler_lock);
-    BOOL ok=current_session && SetEvent(current_session->control[code]);
+    if(current_session)InterlockedOr(&current_session->controls,1L<<code);
+    BOOL ok=current_session && SetEvent(current_session->wake);
     ReleaseSRWLockShared(&handler_lock);
     return ok;
 }
@@ -371,8 +371,7 @@ DWORD frontend_session_destroy(frontend_session *s)
     input_dispose(s);
     frontend_video_dispose(&s->video);
     grid_dispose(s);
-    HANDLE owned[]={s->stop,s->input_ready,s->invoke,s->wake,s->done,s->ack,s->control[0],
-                    s->control[1],s->thread,s->input_handle,s->original};
+    HANDLE owned[]={s->stop,s->input_ready,s->invoke,s->wake,s->done,s->ack,s->thread,s->input_handle,s->original};
     for(unsigned i=0;i<ARRAYSIZE(owned);i++)
         if(owned[i] && owned[i]!=INVALID_HANDLE_VALUE)CloseHandle(owned[i]);
     DeleteCriticalSection(&s->lock);
@@ -383,7 +382,7 @@ DWORD frontend_session_destroy(frontend_session *s)
 
 static DWORD start_controller(frontend_session *s)
 {
-    HANDLE *signals[]={&s->stop,&s->input_ready,&s->invoke,&s->wake,&s->done,&s->ack,&s->control[0],&s->control[1]};
+    HANDLE *signals[]={&s->stop,&s->input_ready,&s->invoke,&s->wake,&s->done,&s->ack};
     for(unsigned i=0;i<ARRAYSIZE(signals);i++){
         *signals[i]=CreateEventW(NULL,i<2,FALSE,NULL);
         if(!*signals[i])return GetLastError();

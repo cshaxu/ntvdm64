@@ -320,20 +320,15 @@ static void provider_tests(mvdm_vm_continuation *continuation)
     CHECK(!mvdm_vm_input_keys(mvdm_vm_io_input(a), &key, 1));
     CHECK(WaitForSingleObject(mvdm_vm_io_ready(a), 0) == WAIT_OBJECT_0);
     CHECK(input_matches(b, FALSE));
-    q.operation = CONSOLE_IO_PEEK_INPUT; q.state.count = 1;
-    CHECK(!mvdm_vm_io_dispatch(a, cancel, &q, &r));
-    CHECK(r.result && r.bytes == sizeof(console_io_input));
-    CHECK(((console_io_input *)data)->event.key.character == 'a');
-    CHECK(input_matches(a, TRUE));
-    q.operation = CONSOLE_IO_READ_INPUT; q.state.mode = CONSOLE_IO_INPUT_RETURNABLE + 1;
+    q.operation = CONSOLE_IO_READ_INPUT; q.state.count = 1; q.state.mode = 1;
     CHECK(!mvdm_vm_io_dispatch(a, cancel, &q, &r));
     CHECK(!r.result && r.error == ERROR_INVALID_PARAMETER);
     CHECK(input_matches(a, TRUE));
-    q.state.mode = CONSOLE_IO_INPUT_RETURNABLE;
+    q.state.mode = 0;
     CHECK(!mvdm_vm_io_dispatch(a, cancel, &q, &r));
     CHECK(r.result && r.state.count == 1 && !r.error);
-    CHECK(!((console_io_input *)data)->receipt_low && !((console_io_input *)data)->receipt_high);
-    q.state.mode = 0;
+    CHECK(r.bytes == sizeof(console_io_input));
+    CHECK(((console_io_input *)data)->event.key.character == 'a');
     CHECK(WaitForSingleObject(mvdm_vm_io_ready(a), 0) == WAIT_TIMEOUT);
     for (i = 0; i < CONSOLE_IO_INPUT_CAPACITY; ++i) CHECK(!mvdm_vm_input_keys(mvdm_vm_io_input(a), &key, 1));
     CHECK(mvdm_vm_input_keys(mvdm_vm_io_input(a), &key, 1) == ERROR_NOT_ENOUGH_MEMORY);
@@ -351,10 +346,10 @@ static void provider_tests(mvdm_vm_continuation *continuation)
         CHECK(!mvdm_vm_input_keys(mvdm_vm_io_input(a), &key, 1));
         q.operation = CONSOLE_IO_PREPEND_KEYS; q.state.count = 2;
         q.data = (BYTE *)returned; q.bytes = sizeof(returned);
-        returned[1].receipt_low = 1;
+        returned[1].reserved = 1;
         CHECK(!mvdm_vm_io_dispatch(a, cancel, &q, &r));
         CHECK(!r.result && r.error == ERROR_INVALID_DATA);
-        returned[1].receipt_low = 0;
+        returned[1].reserved = 0;
         CHECK(!mvdm_vm_io_dispatch(a, cancel, &q, &r));
         CHECK(r.result && r.state.count == 2);
         q.operation = CONSOLE_IO_READ_INPUT; q.state.count = 3; q.data = NULL; q.bytes = 0;
@@ -420,10 +415,6 @@ static void provider_tests(mvdm_vm_continuation *continuation)
     CHECK(!mvdm_vm_io_dispatch(b, cancel, &q, &r));
     CHECK(!r.result && r.error == ERROR_INVALID_HANDLE && !r.bytes);
     CHECK(input_matches(b, TRUE));
-    q.operation = CONSOLE_IO_PEEK_INPUT;
-    CHECK(!mvdm_vm_io_dispatch(b, cancel, &q, &r));
-    CHECK(r.result && r.state.count == 1 &&
-        ((console_io_input *)data)->event.key.character == 'a');
     vm_io_reset_failure = NULL;
     {
         console_io_input returned;

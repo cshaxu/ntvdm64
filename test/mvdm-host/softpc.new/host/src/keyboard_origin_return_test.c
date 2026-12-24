@@ -109,11 +109,10 @@ static void fresh(void)
     Reset6805and8042();InitKeyHistory();resets=queue_resets=0;sent=write_calls=0;fail_write=FALSE;
     memset(captured,0,sizeof(captured));first_returned_key.wVirtualScanCode=0;
 }
-/* Model the normalized receipt committed immediately before the XP ring update. */
+/* Commit the normalized key immediately before the XP ring update. */
 static void record_key(INPUT_RECORD *event)
 {
-    uint64_t receipt=0;
-    CHECK(mvdm_keyboard_history_record_batch(&nt_keyboard_history,&receipt,1));
+    CHECK(mvdm_keyboard_history_record_batch(&nt_keyboard_history,1));
     update_key_history(event,1);
 }
 static uint64_t raw(WORD vk,BOOL down)
@@ -176,23 +175,20 @@ static void direct_return_cases(void)
     }
 }
 
-static void receipt_retirement(void)
+static void single_pending_key(void)
 {
     INPUT_RECORD event = {0};
-    uint64_t receipt = 91, live[MAX_KEY_EVENTS];
     fresh();
     event.EventType = KEY_EVENT;
     event.Event.KeyEvent.wVirtualKeyCode = 'R';
-    CHECK(mvdm_keyboard_history_record_batch(&nt_keyboard_history, &receipt, 1));
+    CHECK(mvdm_keyboard_history_record_batch(&nt_keyboard_history,1));
     update_key_history(&event, 1);
     CHECK(mvdm_keyboard_history_begin(&nt_keyboard_history));
     slot(nt_keyboard_history.active);
     mvdm_keyboard_history_end(&nt_keyboard_history);
-    CHECK(mvdm_keyboard_history_live(&nt_keyboard_history, live) == 1 && live[0] == receipt);
     ReturnUnusedKeyEvents(CalcNumberOfUnusedKeyEvents());
     CHECK(sent == 1 && captured[0].Event.KeyEvent.wVirtualKeyCode == 'R');
-    CHECK(!mvdm_keyboard_history_live(&nt_keyboard_history, live));
-    puts("PASS returned receipt retired before next input batch");
+    puts("PASS single pending key returns to the Console");
 }
 
 static void selected_batches(void)
@@ -224,7 +220,7 @@ int main(void)
 {
     uint64_t make,release;unsigned i;
     input_wait();
-    receipt_retirement();
+    single_pending_key();
     direct_return_cases();
     selected_batches();
     fresh();make=raw('M',TRUE);raw('E',FALSE);slot(make);returned(1,'M',TRUE);

@@ -157,11 +157,10 @@ int main(void)
             {CONSOLE_IO_GET_TITLE_A,0,{.count=CONSOLE_IO_TILE_BYTES+1}},
             {7,0}, /* retired scroll request */
             {27,1},
-            {CONSOLE_IO_READ_INPUT,1,{.mode=CONSOLE_IO_INPUT_RETURNABLE}},
-            {CONSOLE_IO_READ_INPUT,(CONSOLE_IO_INPUT_LIVE_CAPACITY+1)*sizeof(uint64_t),
-                {.mode=CONSOLE_IO_INPUT_RETURNABLE}},
+            {CONSOLE_IO_READ_INPUT,1},
+            {CONSOLE_IO_READ_INPUT,0,{.mode=1}},
+            {CONSOLE_IO_READ_INPUT,0,{.count=CONSOLE_IO_INPUT_CAPACITY+1}},
             {CONSOLE_IO_READ_INPUT,sizeof(uint64_t)},
-            {CONSOLE_IO_PEEK_INPUT,sizeof(uint64_t)},
             {30,0,{.mode=2}},
             {31,1},
             {35,1},
@@ -216,13 +215,11 @@ int main(void)
         key.EventType=KEY_EVENT;key.Event.KeyEvent.bKeyDown=TRUE;
         key.Event.KeyEvent.wRepeatCount=1;key.Event.KeyEvent.wVirtualKeyCode='K';
         EnterCriticalSection(&owner->lock);
-        owner->input.serial=UINT64_C(0x123456789abcdeef);
-        CHECK(!input_keys(owner,&key.Event.KeyEvent,1,TRUE));
+        CHECK(!input_keys(owner,&key.Event.KeyEvent,1));
         operation(CONSOLE_IO_READ_INPUT);packet.state.count=1;
-        packet.state.mode=CONSOLE_IO_INPUT_RETURNABLE;
         CHECK(!submit(owner) && reply.result && reply.state.count==1);
         memcpy(&wire,reply.data,sizeof(wire));
-        CHECK(wire.receipt_low==0x9abcdef0u && wire.receipt_high==0x12345678u);
+        CHECK(wire.type==KEY_EVENT && wire.event.key.virtual_key=='K');
 
         console_io_input batch[]={wire,{.type=KEY_EVENT,.event.key={.key_down=1,.control=MAXDWORD,
             .repeat=65535,.virtual_key=65535,.scan=65535,.character=65535}}};
@@ -235,20 +232,16 @@ int main(void)
             if(j<2)CHECK(!owner->input.count && !reply.result && reply.error==ERROR_INVALID_DATA && !reply.state.count);
             else CHECK(owner->input.count==2 && reply.result && reply.state.count==2);
         }
-        operation(CONSOLE_IO_PEEK_INPUT);packet.state.count=2;
+        operation(CONSOLE_IO_READ_INPUT);packet.state.count=2;
         CHECK(!submit(owner) && reply.result && reply.state.count==2);
         CHECK(!memcmp(reply.data,batch,sizeof(batch)));
-        operation(CONSOLE_IO_READ_INPUT);packet.state.count=2;
-        CHECK(!submit(owner) && reply.result && !memcmp(reply.data,batch,sizeof(batch)));
         LeaveCriticalSection(&owner->lock);
         CHECK(WriteConsoleInputW(owner->input_handle,&key,1,&count) && count==1);
         CHECK(WaitForSingleObject(owner->input_ready,5000)==WAIT_OBJECT_0);
-        operation(CONSOLE_IO_PEEK_INPUT);packet.state.count=1;
+        operation(CONSOLE_IO_READ_INPUT);packet.state.count=1;
         CHECK(!submit(owner) && reply.result && reply.state.count==1);
         memcpy(&wire,reply.data,sizeof(wire));
         CHECK(wire.type==KEY_EVENT && wire.event.key.virtual_key=='K');
-        operation(CONSOLE_IO_READ_INPUT);packet.state.count=1;
-        CHECK(!submit(owner) && reply.result && !memcmp(&wire,reply.data,sizeof(wire)));
     }
     {
         console_frame_mouse_input mouse={INT32_MIN,INT32_MAX,640,400,

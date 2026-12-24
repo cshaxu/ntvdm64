@@ -40,7 +40,7 @@ static DWORD WINAPI read_loop(void *context) {
         }
         if((error=transfer(s,FALSE,q.data,q.bytes)))break;
         if((error=s->ops->dispatch(s->io,&s->cancel,&q,&r,&result)))break;
-        if(q.operation==CONSOLE_IO_READ_INPUT || q.operation==CONSOLE_IO_PEEK_INPUT){
+        if(q.operation==CONSOLE_IO_READ_INPUT){
             if(!ResetEvent(s->ready)){error=GetLastError();break;}
             s->pending=(!s->ops->active || s->ops->active(s->io)) && WaitForSingleObject(s->input_ready,0)==WAIT_OBJECT_0;
             if(s->pending && !SetEvent(s->ready)){error=GetLastError();break;}

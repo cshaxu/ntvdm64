@@ -66,7 +66,7 @@ across mutation or passed to another thread.
 
 The delivered frontend extraction places reusable channel and service mechanics
 in `frontend-base`. NTCON supplies its native Console/Window and
-operation-dispatch adapter; it retains screen transactions, input receipts and
+operation-dispatch adapter; it retains screen transactions, ordered key returns and
 restoration. NTSRV remains association, handoff and retirement authority.
 Each base instance owns at most one active worker channel. Pipe primitives
 live in lib-win32. Common never depends on executable-private code or worker-base.
@@ -1100,7 +1100,11 @@ one NTVWM/real Console across DOS intervals. NTCON owns visible presentation,
 display and direct I/O routing only. NTVWM owns its ordinary hidden Console,
 native input/state/member operations, text-frame production and Console closure.
 Screen/cursor transfer must reach the real Console, not just a parser cache.
-Product protocol 80 separates peers before the first v38 I/O transfer.
+Product protocol 81 separates peers before the first v39 I/O transfer.
+A read consumes queued events. Each record is 20 bytes. Workers return unused
+keys in order at the head of the queue. XP device and BIOS selection stays
+local to NTVDM. NTCON releases held keys at ordered source boundaries and
+forgets the retiring reader's state on disconnect. There is no per-key wire ID.
 The 96-byte request and 104-byte reply headers use signed 16-bit pointer
 coordinates. Acquire compares snapshot geometry and cursor at both ends.
 The reader releases its lock on END or disconnect. Native frames carry

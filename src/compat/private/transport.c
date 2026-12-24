@@ -59,13 +59,12 @@ DWORD ntcon_worker_video(Channel *ch,const console_video_description *d,const vo
         wait=q.state.count+q.bytes==d->bytes;
     }
 }
-DWORD ntcon_worker_prepend_keys_tagged(Channel *ch,const INPUT_RECORD *events,const uint64_t *ids,DWORD count,console_io_reply *r){
+DWORD ntcon_worker_prepend_keys(Channel *ch,const INPUT_RECORD *events,DWORD count,console_io_reply *r){
     console_io_input batch[CONSOLE_IO_INPUT_CAPACITY];
     if(!count || !events || count>ARRAYSIZE(batch))return ERROR_INVALID_PARAMETER;
     for(DWORD i=0;i<count;i++){
         if(events[i].EventType!=KEY_EVENT)return ERROR_INVALID_DATA;
         batch[i]=console_encode_key(&events[i].Event.KeyEvent);
-        if(ids)memcpy(&batch[i].receipt_low,ids+i,sizeof *ids);
     }
     console_io_request q={.operation=CONSOLE_IO_PREPEND_KEYS,.bytes=count*sizeof(*batch),.state={.count=count},.data=(BYTE *)batch};
     return ntcon_worker_exchange(ch,&q,r);

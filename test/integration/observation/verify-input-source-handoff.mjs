@@ -14,8 +14,8 @@ const cases = {
     owner, returned: [...owner, 'SOURCE_RETURNED'], repeat: [...owner, 'SOURCE_REPEAT_RETURN'],
     late: [...owner, 'SOURCE_LATE_RETURN'], late_unread: [...owner, 'SOURCE_LATE_UNREAD'],
     late_neutral: [...owner, 'SOURCE_LATE_NEUTRAL'], window_owner: ['SOURCE_WINDOW_OWNER'],
-    no_return: [...owner, 'SOURCE_NO_RETURN'], live_repeat: [...owner, 'SOURCE_LIVE_HISTORY'],
-    receipt: ['INPUT_RECEIPT'], compact: ['INPUT_COMPACTION'], mixed: ['INPUT_MIXED_SOURCES']
+    no_return: [...owner, 'SOURCE_NO_RETURN'], single_repeat: [...owner, 'SOURCE_SINGLE_READ'],
+    identical: ['IDENTICAL_KEYS'], subset: ['RETURN_SUBSET'], mixed: ['INPUT_MIXED_SOURCES']
 };
 const key = flag => 'MVDM_TEST_' + flag;
 const keys = new Set(Object.values(cases).flat().map(key));

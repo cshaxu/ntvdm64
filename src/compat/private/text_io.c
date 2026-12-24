@@ -16,7 +16,7 @@ DWORD endpoint_call(Console *ep,console_io_request *request,console_io_state *st
         if(!reply.result){
             if(state && op>=CONSOLE_IO_READ_CELLS_A && op<=CONSOLE_IO_WRITE_CELLS_W)*state=reply.state;
             status=reply.error?reply.error:ERROR_GEN_FAILURE;
-        }else if(reply.bytes>limit || ((op==CONSOLE_IO_READ_INPUT || op==CONSOLE_IO_PEEK_INPUT) &&
+        }else if(reply.bytes>limit || (op==CONSOLE_IO_READ_INPUT &&
                  (reply.state.count>request->state.count || reply.bytes!=(uint64_t)reply.state.count*sizeof(console_io_input)))){
             status=ERROR_INVALID_DATA;
         }else{

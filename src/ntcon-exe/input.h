@@ -4,19 +4,12 @@
 #include "kvm/types/event_interface.h"
 #include "compat/include/console_services.h"
 
-typedef struct { console_io_input wire; uint64_t source; } input_item;
-typedef struct input_log {
-    struct input_log *next;
-    uint64_t source;
-    DWORD used,allocated,saved;
-    console_io_input keys[];
-} input_log;
-
 typedef struct {
-    input_log *log;
-    input_item *fifo;
+    console_io_input *fifo;
     DWORD start,count,capacity;
-    uint64_t serial,source;
+    console_io_input held[768]; /* scan, extended scan, or scanless virtual key */
+    DWORD pressed,locks;
+    BOOL reset;
     BOOL attached,inside,point_valid;
     COORD point;
     DWORD controls,blocked,buttons;

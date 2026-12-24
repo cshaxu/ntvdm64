@@ -12,42 +12,16 @@ typedef BOOL (WINAPI *xp_register_console_vdm)(DWORD, HANDLE, HANDLE, HANDLE,
 _Static_assert(_Generic(&RegisterConsoleVDM, xp_register_console_vdm: 1, default: 0),
     "XP RegisterConsoleVDM signature");
 static INPUT_RECORD queue[1024];
-static DWORD queued, position, reads, peeks;static BOOL use_receipts;
-static uint64_t returned_receipts[100];static DWORD returned_count;static BOOL returned_tagged;
-static uint64_t sent_live[100];static DWORD sent_live_count;
+static DWORD queued, position, reads;
 static DWORD mouse_capacity=256;
-static BOOL WINAPI batch_read(HANDLE h,PINPUT_RECORD out,DWORD capacity,LPDWORD count)
+static BOOL batch_read(HANDLE h,PINPUT_RECORD out,DWORD capacity,LPDWORD count)
 {
     DWORD take=min(capacity,queued-position);
     (void)h; ++reads;
     memcpy(out,queue+position,take*sizeof(*out));position+=take;*count=take;
     return TRUE;
 }
-static BOOL WINAPI batch_peek(HANDLE h,PINPUT_RECORD out,DWORD capacity,LPDWORD count)
-{
-    DWORD take=min(capacity,queued-position);
-    (void)h; ++peeks;
-    memcpy(out,queue+position,take*sizeof(*out));*count=take;
-    return TRUE;
-}
-static BOOL batch_read_tagged(HANDLE h,PINPUT_RECORD out,uint64_t *receipts,DWORD capacity,LPDWORD count,BOOL peek,
-    const uint64_t *live,DWORD live_count)
-{
-    DWORD first=position,i;
-    if(live_count>100)return FALSE;
-    sent_live_count=live_count;if(live_count)memcpy(sent_live,live,live_count*sizeof(*live));
-    BOOL ok=peek ? batch_peek(h,out,capacity,count) : batch_read(h,out,capacity,count);
-    if(ok && receipts)for(i=0;i<*count;++i)receipts[i]=use_receipts ? 1000u+first+i : 0;
-    return ok;
-}
-static BOOL batch_prepend_tagged(HANDLE h,PINPUT_RECORD records,const uint64_t *receipts,DWORD count,LPDWORD written)
-{
-    (void)h;(void)records;if(count>100)return FALSE;
-    if(receipts)memcpy(returned_receipts,receipts,count*sizeof(*receipts));
-    returned_count=count;returned_tagged=receipts!=NULL;*written=count;return TRUE;
-}
-#define ntvdm_console_read_input_tagged batch_read_tagged
-#define ntvdm_console_prepend_keys_tagged batch_prepend_tagged
+#define ntvdm_console_read_input batch_read
 #define mvdm_softpc_mouse_capacity batch_mouse_capacity
 #include "../../../src/compat/private/pc_input.c"
 DWORD batch_mouse_capacity(mvdm_mouse_bridge *state)
@@ -109,7 +83,7 @@ static int verify_registration(void)
 }
 static void reset(DWORD count)
 {
-    ZeroMemory(queue,sizeof(queue));queued=count;position=reads=peeks=0;
+    ZeroMemory(queue,sizeof(queue));queued=count;position=reads=0;
 }
 int main(void)
 {
@@ -120,7 +94,7 @@ int main(void)
     for(i=0;i<5;++i)queue[i].EventType=MOUSE_EVENT;
     mouse_capacity=0;
     CHECK(ntvdm_console_read_pc_input(input,out,NTVDM_PC_INPUT_RECORDS,&got,CONSOLE_READ_NOWAIT));
-    CHECK(!got && !position && !reads && !peeks);
+    CHECK(!got && !position && !reads);
     mouse_capacity=2;
     CHECK(ntvdm_console_read_pc_input(input,out,NTVDM_PC_INPUT_RECORDS,&got,CONSOLE_READ_NOWAIT));
     CHECK(got==2 && position==2 && reads==1);
@@ -143,10 +117,10 @@ int main(void)
         CHECK(out[NTVDM_PC_INPUT_RECORDS].EventType==0x5555);
         total+=got;
     }
-    CHECK(batches==200 && reads==200 && !peeks);
+    CHECK(batches==200 && reads==200);
     printf("BATCH-MOUSE 1000 records / 200 reads; order, buttons, bounds PASS\n");
     CHECK(ntvdm_console_read_pc_input(input,out,NTVDM_PC_INPUT_RECORDS,&got,CONSOLE_READ_NOWAIT) && got==0);
-    CHECK(!peeks && reads==201);
+    CHECK(reads==201);
     reset(1000);
     for(i=0;i<queued;++i) {
         console_mouse_input mouse={0};
@@ -165,7 +139,7 @@ int main(void)
         for(i=0;i<got;++i)CHECK(!memcmp(&out[i],&queue[total+i],sizeof(out[i])));
         total+=got;
     }
-    CHECK(batches==200 && reads==200 && !peeks);
+    CHECK(batches==200 && reads==200);
     printf("BATCH-RELATIVE 1000 records / 200 reads; signed motion, buttons, enter/leave PASS\n");
     reset(5);
     for(i=0;i<5;++i) {
@@ -201,8 +175,6 @@ int main(void)
     queue[1]=queue[0];queue[1].Event.KeyEvent.bKeyDown=FALSE;queue[1].Event.KeyEvent.dwControlKeyState=0;
     for(i=2;i<5;++i) {queue[i].EventType=MOUSE_EVENT;queue[i].Event.MouseEvent.dwMousePosition.X=(SHORT)i;}
     ZeroMemory(out,sizeof(out));
-    CHECK(ntvdm_console_read_input_tagged(input,out,NULL,1,&got,TRUE,NULL,0) && got==1 && position==0);
-    CHECK(!memcmp(&out[0],&queue[0],sizeof(out[0])));
     CHECK(ntvdm_console_read_pc_input(input,out,NTVDM_PC_INPUT_RECORDS,&got,CONSOLE_READ_NOWAIT) && got==5 && reads==1);
     for(i=0;i<got;++i) CHECK(!memcmp(&out[i],&queue[i],sizeof(out[i])));
     reset(4);
@@ -215,8 +187,6 @@ int main(void)
             (i>=2u ? LEFT_CTRL_PRESSED : 0u);
     }
     ZeroMemory(out,sizeof(out));
-    CHECK(ntvdm_console_read_input_tagged(input,out,NULL,1,&got,TRUE,NULL,0) && got==1 && position==0);
-    CHECK(!memcmp(&out[0],&queue[0],sizeof(out[0])));
     CHECK(ntvdm_console_read_pc_input(input,out,NTVDM_PC_INPUT_RECORDS,&got,CONSOLE_READ_NOWAIT) && got==4 && reads==1);
     for(i=0;i<got;++i) CHECK(!memcmp(&out[i],&queue[i],sizeof(out[i])));
     reset(4);
@@ -236,7 +206,7 @@ int main(void)
         const WCHAR chars[]=L":;!?_+Aa";
         CHECK(us && ActivateKeyboardLayout(us,0));
         memset(&nt_keyboard_history,0,sizeof(nt_keyboard_history));
-        reset(5);use_receipts=TRUE;
+        reset(5);
         memset(out,0x55,sizeof(out));
         for(i=0;i<5;++i) {
             queue[i].EventType=KEY_EVENT;
@@ -244,8 +214,8 @@ int main(void)
         }
         CHECK(ntvdm_console_read_pc_input(input,out,NTVDM_PC_INPUT_RECORDS,&got,CONSOLE_READ_NOWAIT));
         CHECK(got==20 && nt_keyboard_history.issued==got && out[got].EventType==0x5555);
-        for(i=0;i<got;++i)CHECK(out[i].EventType==KEY_EVENT && !nt_keyboard_history.receipts[i]);
-        memset(&nt_keyboard_history,0,sizeof(nt_keyboard_history));use_receipts=FALSE;
+        for(i=0;i<got;++i)CHECK(out[i].EventType==KEY_EVENT);
+        memset(&nt_keyboard_history,0,sizeof(nt_keyboard_history));
         for(i=0;chars[i];++i) {
             SHORT mapping=VkKeyScanExW(chars[i],us);
             DWORD j,character_down=0;
@@ -278,7 +248,7 @@ int main(void)
     }
     printf("BATCH-SCANLESS-TEXT punctuation/case/modifiers/key-up PASS\n");
     printf("BATCH-KEY expansion/mixed-order/capacity/Alt-Enter PASS\n");
-    memset(&nt_keyboard_history,0,sizeof(nt_keyboard_history));reset(2);use_receipts=TRUE;
+    memset(&nt_keyboard_history,0,sizeof(nt_keyboard_history));reset(2);
     queue[0].EventType=KEY_EVENT;queue[0].Event.KeyEvent.bKeyDown=TRUE;
     queue[0].Event.KeyEvent.wRepeatCount=1;queue[0].Event.KeyEvent.wVirtualKeyCode='A';
     queue[0].Event.KeyEvent.wVirtualScanCode=0x1e;queue[1]=queue[0];
@@ -290,26 +260,11 @@ int main(void)
     mvdm_keyboard_history_end(&nt_keyboard_history);
     mvdm_keyboard_history_select_begin(&nt_keyboard_history);
     mvdm_keyboard_history_select(&nt_keyboard_history,1);mvdm_keyboard_history_select(&nt_keyboard_history,2);
-    CHECK(mvdm_keyboard_history_receipt(&nt_keyboard_history,1)==1001 &&
-        mvdm_keyboard_history_receipt(&nt_keyboard_history,2)==1000);
-    CHECK(WriteConsoleInputVDMW(input,out,2,&got) && got==2 && returned_tagged &&
-        returned_count==2 && returned_receipts[0]==1000 && returned_receipts[1]==1001);
-    /* A shortened original return contains the newest selected entries,
-     * still ordered oldest-first in the emitted subset. */
-    CHECK(mvdm_keyboard_history_record_batch(&nt_keyboard_history,(const uint64_t[]){1002},1));
-    mvdm_keyboard_history_select_begin(&nt_keyboard_history);
-    mvdm_keyboard_history_select(&nt_keyboard_history,1);mvdm_keyboard_history_select(&nt_keyboard_history,2);
-    mvdm_keyboard_history_select(&nt_keyboard_history,3);
-    CHECK(WriteConsoleInputVDMW(input,out,2,&got) && got==2 && returned_tagged &&
-        returned_receipts[0]==1001 && returned_receipts[1]==1002);
-    memset(&nt_keyboard_history,0,sizeof(nt_keyboard_history));returned_tagged=TRUE;
-    CHECK(WriteConsoleInputVDMW(input,out,2,&got) && got==2 && !returned_tagged);
-    CHECK(mvdm_keyboard_history_record_batch(&nt_keyboard_history,(const uint64_t[]){3001},1));
-    CHECK(mvdm_keyboard_history_record_batch(&nt_keyboard_history,(const uint64_t[]){0},1));
-    CHECK(mvdm_keyboard_history_record_batch(&nt_keyboard_history,(const uint64_t[]){3003},1));
-    reset(1);queue[0].EventType=MOUSE_EVENT;use_receipts=FALSE;
+    CHECK(mvdm_keyboard_history_age(&nt_keyboard_history,1)==1 &&
+        mvdm_keyboard_history_age(&nt_keyboard_history,2)==2);
+    reset(1);queue[0].EventType=MOUSE_EVENT;
     CHECK(ntvdm_console_read_pc_input(input,out,NTVDM_PC_INPUT_RECORDS,&got,CONSOLE_READ_NOWAIT));
-    CHECK(got==1 && sent_live_count==2 && sent_live[0]==3001 && sent_live[1]==3003);
-    printf("BATCH-RECEIPT identical keys remain distinct through normalization and original history PASS\n");
+    CHECK(got==1 && nt_keyboard_history.issued==2);
+    printf("BATCH-KEY identical keys remain distinct through normalization and original history PASS\n");
     return verify_registration();
 }

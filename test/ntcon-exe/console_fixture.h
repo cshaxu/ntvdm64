@@ -25,7 +25,8 @@ static DWORD client_input(frontend_console *c,const console_io_request *q,consol
             if(wire[i].type!=KEY_EVENT || !ntcon_worker_decode_input(wire+i,records+i))return ERROR_INVALID_DATA;
         if(!put(c->input,records,q->state.count,&n))return GetLastError();
     }else{
-        if(!(q->operation==CONSOLE_IO_PEEK_INPUT?PeekConsoleInputW:ReadConsoleInputW)(c->input,records,q->state.count,&n))return GetLastError();
+        if(!GetNumberOfConsoleInputEvents(c->input,&n))return GetLastError();
+        if(n && !ReadConsoleInputW(c->input,records,min(n,q->state.count),&n))return GetLastError();
         console_io_input *wire=(void *)r->data;
         r->bytes=n*sizeof(*wire);
         memset(wire,0,r->bytes);
@@ -45,7 +46,7 @@ static DWORD client_apply(frontend_console *c,const console_io_request *q,consol
     }
     s->window=text_required;
     switch(q->operation) {
-    case CONSOLE_IO_READ_INPUT:case CONSOLE_IO_PEEK_INPUT:case CONSOLE_IO_PREPEND_KEYS:return client_input(c,q,r);
+    case CONSOLE_IO_READ_INPUT:case CONSOLE_IO_PREPEND_KEYS:return client_input(c,q,r);
     case CONSOLE_IO_WINDOW_QUERY:s->window=text_required;return metadata_op(s,q,r);
     case CONSOLE_IO_PRESENT_BARRIER:return 0;
     case CONSOLE_IO_SET_TITLE_A:case CONSOLE_IO_GET_TITLE_A:case CONSOLE_IO_KEYBOARD_LAYOUT:
