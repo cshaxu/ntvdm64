@@ -84,7 +84,7 @@ static DWORD capture_video(frontend_video *video,kvm_window_frame_storage *frame
     s.grid.page=private_page();
     DWORD error=grid_stage(&s,&video->description,video->pixels);
     if(error)fprintf(stderr,"grid_stage failed %lu\n",error);
-    grid_swap(&s);
+    if(!error && s.grid.candidate)error=ERROR_INVALID_STATE;
     if(!error && (grid_capture(&s,frame,&produced) || !produced))error=ERROR_INVALID_DATA;
     grid_dispose(&s);
     return error;

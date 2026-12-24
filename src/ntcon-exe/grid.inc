@@ -9,14 +9,14 @@ static void grid_dispose(frontend_session *s)
 {
     close_page(&s->grid.spare);
     close_page(&s->grid.candidate);
-    close_page(&s->grid.page);
+    if(s->grid.page!=s->original)close_page(&s->grid.page);
 }
 static void grid_swap(frontend_session *s)
 {
     frontend_grid *g=&s->grid;
     if(!g->candidate)return;
     close_page(&g->spare);
-    g->spare=g->page;
+    if(g->page!=s->original)g->spare=g->page;
     g->page=g->candidate;
     g->candidate=NULL;
     g->view=g->pending;
@@ -91,11 +91,15 @@ static DWORD grid_init(frontend_session *s,HANDLE root)
         COLORREF color=info.ColorTable[i];
         g->config.palette[i]=RGB(GetBValue(color),GetGValue(color),GetRValue(color));
     }
-    return grid_page(root,NULL,(COORD){0},&g->page);
+    /* Borrow read-only until PREPARE or the first native transaction.
+       A DOS viewport import need not clone the entire scrollback. */
+    g->page=root;
+    return 0;
 }
 static DWORD grid_restore(frontend_session *s,HANDLE root)
 {
     frontend_grid *g=&s->grid;
+    if(g->page==root)return 0;
     CONSOLE_SCREEN_BUFFER_INFO src,dst;
     if(!GetConsoleScreenBufferInfo(root,&dst) || !GetConsoleScreenBufferInfo(g->page,&src))return GetLastError();
     SMALL_RECT to=dst.srWindow,from=g->view;
@@ -135,9 +139,39 @@ static DWORD grid_begin(frontend_grid *g,COORD n,BOOL full)
     if(error)close_page(&g->candidate);
     return error;
 }
+/* Only Console reads, edits and ownership boundaries need a Unicode page.
+   Normal KVM captures use the committed glyphs directly. */
+static DWORD grid_materialize(frontend_session *s)
+{
+    frontend_grid *g=&s->grid;
+    if(!g->deferred)return 0;
+    const console_video_description *d=&s->video.description;
+    const console_text_style *style=(const void *)s->video.pixels;
+    COORD n=grid_extent(g->view);
+    DWORD error=grid_begin(g,n,TRUE);
+    if(error)return error;
+    CHAR_INFO cells[160*96];
+    unsigned step=d->stride/d->width;
+    const BYTE *p=s->video.pixels+sizeof *style;
+    for(int i=0;i<n.X*n.Y;i++,p+=step){
+        cells[i].Char.UnicodeChar=g->map.primary[*p];
+        cells[i].Attributes=p[1]|(step==3 && p[2]?COMMON_LVB_UNDERSCORE:0);
+    }
+    error=grid_cells(g->candidate,g->pending,cells,n,TRUE);
+    COORD pos={(SHORT)style->cursor_column,(SHORT)style->cursor_row};
+    BOOL inside=(DWORD)style->cursor_column<d->width && (DWORD)style->cursor_row<d->height;
+    CONSOLE_CURSOR_INFO cursor={max(1,min(100,style->cursor_height*100/(int)style->font_height)),
+        style->cursor_visible && inside};
+    if(!error && (!SetConsoleCursorInfo(g->candidate,&cursor) ||
+       (inside && !SetConsoleCursorPosition(g->candidate,pos))))error=GetLastError();
+    if(error){close_page(&g->candidate);return error;}
+    grid_swap(s);
+    g->deferred=FALSE;
+    return 0;
+}
 static DWORD grid_stage(frontend_session *s,const console_video_description *d,const BYTE *data)
 {
-    if(d->kind==CONSOLE_VIDEO_DIB)return 0;
+    if(d->kind==CONSOLE_VIDEO_DIB)return grid_materialize(s);
     frontend_grid *g=&s->grid;
     const console_text_style *style=(const void *)data;
     console_text_configuration next={.style={.font_height=style->font_height,.attribute_font_select=style->attribute_font_select}};
@@ -155,26 +189,10 @@ static DWORD grid_stage(frontend_session *s,const console_video_description *d,c
                 if(!MultiByteToWideChar(cp,0,&byte,1,&map.primary[i],1))return GetLastError();
             }
             memcpy(map.secondary,map.primary,sizeof map.primary);
+            g->code_page=cp;g->map=map;
         }
-        const WCHAR *alphabet=cp==g->code_page?g->map.primary:map.primary;
-        COORD n={(SHORT)d->width,(SHORT)d->height};
-        DWORD error=grid_begin(g,n,TRUE);
-        if(error)return error;
-        CHAR_INFO cells[160*96];
-        unsigned step=d->stride/d->width;
-        const BYTE *p=data+sizeof *style;
-        for(int i=0;i<n.X*n.Y;i++,p+=step){
-            cells[i].Char.UnicodeChar=alphabet[*p];
-            cells[i].Attributes=p[1]|(step==3 && p[2]?COMMON_LVB_UNDERSCORE:0);
-        }
-        error=grid_cells(g->candidate,g->pending,cells,n,TRUE);
-        COORD pos={(SHORT)style->cursor_column,(SHORT)style->cursor_row};
-        CONSOLE_CURSOR_INFO cursor={max(1,min(100,style->cursor_height*100/(int)style->font_height)),
-            style->cursor_visible && (DWORD)style->cursor_column<d->width && (DWORD)style->cursor_row<d->height};
-        if(!error && (!SetConsoleCursorInfo(g->candidate,&cursor) ||
-           (cursor.bVisible && !SetConsoleCursorPosition(g->candidate,pos))))error=GetLastError();
-        if(error){close_page(&g->candidate);return error;}
-        if(cp!=g->code_page){g->code_page=cp;g->map=map;}
+        g->view=grid_rect((COORD){(SHORT)d->width,(SHORT)d->height});
+        g->deferred=TRUE;
     }
     if(update){g->config=next;++g->revision;}
     return 0;
@@ -186,6 +204,11 @@ static DWORD grid_op(frontend_session *s,const console_io_request *q,console_io_
     frontend_grid *g=&s->grid;
     const console_io_state *a=&q->state;
     console_io_state *out=&r->state;
+    if(g->deferred && q->operation!=CONSOLE_IO_CODE_PAGE && q->operation!=CONSOLE_IO_GET_MODE &&
+       q->operation!=CONSOLE_IO_CURRENT_FONT && q->operation!=CONSOLE_IO_FONT_SIZE){
+        DWORD error=grid_materialize(s);
+        if(error)return error;
+    }
     HANDLE h=g->candidate?g->candidate:g->page;
     COORD pos={a->x,a->y},n={a->width,a->height};
     SMALL_RECT box={a->left,a->top,a->right,a->bottom},v=g->view;
@@ -199,10 +222,6 @@ static DWORD grid_op(frontend_session *s,const console_io_request *q,console_io_
     case CONSOLE_IO_GET_MODE:
         if(!a->input && !GetConsoleMode(h,&count))return GetLastError();
         out->mode=a->input?g->input_mode:count;return 0;
-    case CONSOLE_IO_SET_MODE:
-        if(a->input){g->input_mode=a->mode;return 0;}
-        close_page(&g->spare);
-        return SetConsoleMode(h,a->mode)?0:GetLastError();
     case CONSOLE_IO_CODE_PAGE:
         out->count=a->input?GetConsoleCP():GetConsoleOutputCP();return out->count?0:GetLastError();
     case CONSOLE_IO_CURRENT_FONT:
@@ -220,6 +239,21 @@ static DWORD grid_op(frontend_session *s,const console_io_request *q,console_io_
         out->width=b.dwSize.X;out->height=b.dwSize.Y;out->attribute=b.wAttributes;
         out->x=b.dwCursorPosition.X;out->y=b.dwCursorPosition.Y;out->max_width=160;out->max_height=96;
         out->left=v.Left;out->top=v.Top;out->right=v.Right;out->bottom=v.Bottom;return 0;
+    case CONSOLE_IO_SET_MODE:
+        if(a->input){g->input_mode=a->mode;return 0;}
+        break;
+    }
+    DWORD op=q->operation;
+    if(h==s->original && op!=CONSOLE_IO_PREPARE_TEXT_REGION &&
+       op!=CONSOLE_IO_READ_CELLS_A && op!=CONSOLE_IO_READ_CELLS_W){
+        DWORD error=grid_page(h,NULL,(COORD){0},&g->page);
+        if(error)return error;
+        h=g->page;
+    }
+    switch(op){
+    case CONSOLE_IO_SET_MODE:
+        close_page(&g->spare);
+        return SetConsoleMode(h,a->mode)?0:GetLastError();
     case CONSOLE_IO_WRITE:ok=WriteConsoleA(h,q->data,q->bytes,&count,NULL);break;
     case CONSOLE_IO_ATTRIBUTE:ok=SetConsoleTextAttribute(h,(WORD)a->attribute);break;
     case CONSOLE_IO_CURSOR_INFO:ok=SetConsoleCursorInfo(h,&cursor);break;

@@ -25,7 +25,7 @@ function(shared_frontend_link image)
     frontend-window-keyboard-test.exe frontend-window-mouse-test.exe
     console-frontend-test.exe console-video-test.exe console-pointer-contract-test.exe
     frontend-text-handoff-test.exe console-channel-lifetime-test.exe
-    console-frame-failure-test.exe console-client-test.exe)
+    console-frame-failure-test.exe frontend-frame-codepage-test.exe console-client-test.exe)
   if(image IN_LIST consumers)
     foreach(target kvm-session kvm-window kvm-console kvm-base console-broker console window base)
       list(APPEND inputs "$<TARGET_FILE:${target}>")

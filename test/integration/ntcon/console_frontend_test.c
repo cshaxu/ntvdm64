@@ -66,6 +66,7 @@ int main(void)
     packet.bytes=0;
     CHECK(!submit(owner) && reply.result);
     CHECK(reply.state.width>=8 && reply.state.height>=4);
+    CHECK(owner->grid.page==owner->original);
     operation(CONSOLE_IO_WINDOW_MODAL);
     packet.state.count=1;
     packet.state.mode=2;
@@ -89,6 +90,7 @@ int main(void)
     operation(CONSOLE_IO_SET_MODE);
     packet.state.mode=ENABLE_PROCESSED_OUTPUT|ENABLE_WRAP_AT_EOL_OUTPUT;
     CHECK(!submit(owner) && reply.result);
+    CHECK(owner->grid.page!=owner->original && !owner->grid.spare);
     operation(CONSOLE_IO_GET_MODE);
     CHECK(!submit(owner) && reply.result);
     CHECK(reply.state.mode==(ENABLE_PROCESSED_OUTPUT|ENABLE_WRAP_AT_EOL_OUTPUT));

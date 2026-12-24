@@ -30,6 +30,9 @@ static void returned_dos_tests(BOOL cooked)
     HKL layout=LoadKeyboardLayoutW(L"00000409",0);
     assert(layout);
     for(unsigned i=0;i<ARRAYSIZE(scans);i++){
+        /* A complete keystroke arrives between two text readers. */
+        if(i==1)input_finish(&s);
+        if(i==2)assert(!input_begin(&s));
         e.data.key.scan_code=scans[i];e.data.key.pressed=1;
         assert(!input_event(&s,&e,TRUE,layout,0));
         e.data.key.pressed=0;

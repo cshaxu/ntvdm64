@@ -79,7 +79,10 @@ int wmain(int argc,WCHAR **argv)
         queries=conversions=0;
         CHECK(grid_stage(&frontend,&video.description,payload)==0);
         CHECK(queries==1 && conversions==(pass==2?0:256));
-        CHECK((incoming=frontend.grid.candidate)!=NULL);frontend.grid.candidate=NULL;
+        CHECK(!frontend.grid.candidate && frontend.grid.deferred);
+        frontend.video=video;
+        CHECK(!grid_materialize(&frontend));
+        CHECK((incoming=frontend.grid.page)!=NULL);
         if(!incoming)break;
         rect=(SMALL_RECT){0,0,79,27};
         CHECK(ReadConsoleOutputW(incoming,cells,size,origin,&rect));
@@ -92,7 +95,7 @@ int wmain(int argc,WCHAR **argv)
             info.dwCursorPosition.X==7 && info.dwCursorPosition.Y==27);
         CHECK(GetConsoleCursorInfo(incoming,&cursor));
         CHECK(cursor.bVisible && cursor.dwSize==25);
-        CloseHandle(incoming);incoming=NULL;
+        incoming=NULL;
     }
     /* Complete tall frames survive a smaller physical viewport. Repeated
      * imports clone a tall source too; shrinking must keep the viewport legal.
@@ -106,7 +109,10 @@ int wmain(int argc,WCHAR **argv)
             payload[sizeof(*style)+index*2+1]=0x2f;
         }
         CHECK(grid_stage(&frontend,&video.description,payload)==0);
-        CHECK((incoming=frontend.grid.candidate)!=NULL);frontend.grid.candidate=NULL;if(!incoming)break;
+        CHECK(!frontend.grid.candidate && frontend.grid.deferred);
+        frontend.video=video;
+        CHECK(!grid_materialize(&frontend));
+        CHECK((incoming=frontend.grid.page)!=NULL);if(!incoming)break;
         CHECK(GetConsoleScreenBufferInfo(incoming,&info));
         CHECK(info.dwSize.X==80 && info.dwSize.Y==(SHORT)rows);
         CHECK(info.srWindow.Right-info.srWindow.Left+1<=info.dwMaximumWindowSize.X &&
@@ -118,9 +124,9 @@ int wmain(int argc,WCHAR **argv)
             CHECK(cells[index].Char.UnicodeChar==(WCHAR)('A'+index/80%26));
             CHECK(cells[index].Attributes==0x2f);
         }
-        CloseHandle(frontend.grid.page);frontend.grid.page=incoming;incoming=NULL;
+        incoming=NULL;
     }
-    /* Conversion failure must release its candidate, not replace the source. */
+    /* Conversion failure must leave the committed source intact. */
     CHECK(GetProcessHandleCount(GetCurrentProcess(),&handles_before));
     CHECK(SetConsoleOutputCP(437));fail_conversion=TRUE;queries=conversions=0;
     CHECK(grid_stage(&frontend,&video.description,payload)==ERROR_NO_UNICODE_TRANSLATION);
@@ -132,7 +138,7 @@ int wmain(int argc,WCHAR **argv)
     /* Reacquisition clones storage. Constrain the newly created clone too:
      * a new Console buffer inherits the active buffer's viewport, not its
      * source's viewport. Verify no enlargement of that actual input. */
-    CloseHandle(frontend.grid.page);
+    grid_dispose(&frontend);
     frontend.grid.page=CreateConsoleScreenBuffer(GENERIC_READ|GENERIC_WRITE,
         FILE_SHARE_READ|FILE_SHARE_WRITE,NULL,CONSOLE_TEXTMODE_BUFFER,NULL);
     frontend.original=CreateConsoleScreenBuffer(GENERIC_READ|GENERIC_WRITE,
@@ -171,10 +177,8 @@ int wmain(int argc,WCHAR **argv)
     }
 done:
     if(frontend.original && frontend.original!=INVALID_HANDLE_VALUE)CloseHandle(frontend.original);
-    if(incoming)CloseHandle(incoming);
     if(payload)HeapFree(GetProcessHeap(),0,payload);
-    if(frontend.grid.page && frontend.grid.page!=INVALID_HANDLE_VALUE)
-        CloseHandle(frontend.grid.page);
+    grid_dispose(&frontend);
     if(saved)CHECK(SetConsoleOutputCP(saved));
     if(allocated)FreeConsole();
     fprintf(report,"FRAME-CODEPAGE checks=%u failures=%u production-import=yes repeated-frame=yes\n",checks,failures);

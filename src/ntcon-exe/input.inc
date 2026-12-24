@@ -317,15 +317,18 @@ static DWORD input_event(frontend_session *s,const kvm_input_event *e,BOOL windo
         a->controls=LOBYTE(k->control_state);
         return input_keys(s,&key,1,TRUE);
     }
+    /* Text typeahead belongs to the session across a reader change.
+       A replacement graphics owner must establish its own input first. */
+    BOOL blocked=!a->attached && s->graphics;
     WORD scan=k->scan_code;
     BOOL ext=!!(k->flags&LIB_KEY_FLAG_EXTENDED);
     if(scan && scan<=255){
         BYTE *held=&a->physical[scan+ext*256];
-        BOOL suppress=!a->attached || *held==2;
+        BOOL suppress=blocked || *held==2;
         *held=k->pressed?(suppress?2:1):0;
         if(suppress)return 0;
     }
-    if(!a->attached)return 0;
+    if(blocked)return 0;
     if(!layout || scan>255)return ERROR_INVALID_DATA;
     if(layout!=a->layout){
         DWORD err=input_flush_layout(a);

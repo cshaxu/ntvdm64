@@ -81,7 +81,9 @@ static DWORD apply(frontend_session *s,const console_io_request *q,console_io_re
         r->state.mode=g->revision;r->state.count=sizeof g->config;
         r->bytes=min(CONSOLE_IO_TILE_BYTES,r->state.count-at);
         memcpy(r->data,(BYTE *)&g->config+at,r->bytes);return 0;
-    case CONSOLE_IO_PUBLICATION_BEGIN:return grid_begin(g,(COORD){q->state.width,q->state.height},FALSE);
+    case CONSOLE_IO_PUBLICATION_BEGIN:
+        error=grid_materialize(s);
+        return error?error:grid_begin(g,(COORD){q->state.width,q->state.height},FALSE);
     case CONSOLE_IO_PUBLICATION_ABORT:close_page(&g->candidate);return 0;
     case CONSOLE_IO_PUBLICATION_END:
         error=stage_native_text(s,q);
@@ -96,8 +98,10 @@ static DWORD apply(frontend_session *s,const console_io_request *q,console_io_re
         error=grid_stage(s,&v->pending_description,v->pending);
         if(error){frontend_video_abort_pending(v);return error;}
         frontend_video_commit_pending(v);
-        g->pointer=0;grid_swap(s);break;
+        g->pointer=0;break;
     case CONSOLE_IO_VIDEO_TEXT:
+        error=grid_materialize(s);
+        if(error)return error;
         error=frontend_video_text(v,serial);
         if(error)return error;
         break;
@@ -130,7 +134,8 @@ static DWORD ntcon_dispatch(void *context,const frontend_base_cancel *cancel,con
     if(!aborted){
         if(!drain)r->error=apply(s,q,r,result);
         else if(s->grid.candidate)r->error=ERROR_BUSY;
-        else r->error=op==CONSOLE_IO_PRESENT_BARRIER && s->video.published_serial!=q->state.mode ? ERROR_NOT_FOUND : 0;
+        else if(op==CONSOLE_IO_PRESENT_BARRIER && s->video.published_serial!=q->state.mode)r->error=ERROR_NOT_FOUND;
+        else r->error=grid_materialize(s);
     }
     if(!s->snapshot)LeaveCriticalSection(&s->lock);
     if(aborted)return ERROR_OPERATION_ABORTED;
@@ -148,6 +153,12 @@ static void ntcon_finish(void *context){
     frontend_session *s=context;
     if(!s->snapshot)EnterCriticalSection(&s->lock);
     s->snapshot=s->bound=FALSE;
+    DWORD error=grid_materialize(s);
+    if(error){
+        s->grid.deferred=FALSE;
+        InterlockedExchange(&s->fault,error);
+        SetEvent(s->stop);
+    }
     frontend_video_dispose(&s->video);
     close_page(&s->grid.candidate);close_page(&s->grid.spare);
     s->holds=s->grid.pointer=0;

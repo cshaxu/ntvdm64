@@ -9,9 +9,14 @@ Ctrl+Alt+F toggles fullscreen and Ctrl+Alt+M releases the pointer.
 
 - channel.inc checks the v36 transaction and reply boundaries. Both ends
   of a snapshot return geometry and cursor state under the reader lock.
-- grid.inc uses private Win32 buffers for terminal semantics. Native deltas
-  repair the last changed rows before switching pages. VGA validation and
-  page writes precede commit. Public KVM slots carry the rendered view.
+- On DOS startup the presentation-only reply selects the BIOS character
+  path before NTIO chooses its INT 10h handler. Window selection remains
+  independent. Console still accepts synchronous XP windowed updates.
+- grid.inc borrows the original page read-only. DOS preparation copies
+  the requested viewport. Direct mutations use private storage. Native deltas
+  repair the last changed rows before switching pages. Validated VGA frames
+  go directly to KVM. Console access and handoff convert the last frame
+  to a Unicode page, replacing the old page only after every write succeeds.
 - input.inc preserves raw Console keys, converts Window events and tracks
   returnable transitions until the current reader retires. Undelivered
   keys survive a handoff within a lease.

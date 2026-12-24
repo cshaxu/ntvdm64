@@ -1246,24 +1246,45 @@ static void test_standalone(unsigned step)
     s->grid.revision=MAXDWORD;
     CHECK(fixture_publish(s,next++,&d,style)==ERROR_ARITHMETIC_OVERFLOW);
     s->grid.revision=revision;
-#ifdef NTCON_FRAME_FAILURE_TEST
-    close_page(&s->grid.spare); /* Exercise allocation failure after scratch retirement. */
-    fail_create=TRUE;
-    CHECK(fixture_publish(s,next++,&d,style)==ERROR_NOT_ENOUGH_MEMORY && !fail_create);
-    fail_write=TRUE;
-    CHECK(fixture_publish(s,next++,&d,style)==ERROR_WRITE_FAULT && !fail_write);
-#endif
     CHECK(!s->video.pending && s->video.published_serial==1 && s->grid.page==page);
     CHECK(s->video.serial==next-1 && s->grid.config.palette[1]==0);
     CHECK(fixture_publish(s,next-1,&d,style)==ERROR_INVALID_DATA);
     CONSOLE_SCREEN_BUFFER_INFO b;
     CHECK(GetConsoleScreenBufferInfo(page,&b) && b.dwCursorPosition.X==3 && b.dwCursorPosition.Y==24);
     cell_is(page,0,0,L'K',attr);
+    text[0]='M';
+    CHECK(!fixture_publish(s,next++,&d,style));
+    CHECK(s->grid.deferred && s->grid.page==page && !s->grid.candidate);
+    text[0]='N';
     CHECK(!fixture_publish(s,next,&d,style));
+    CHECK(s->grid.deferred && s->grid.page==page && !s->grid.candidate);
+    cell_is(page,0,0,L'K',attr);
+#ifdef NTCON_FRAME_FAILURE_TEST
+    /* Only the readback boundary needs a host page. A failed handoff
+       cannot change the old page or lose the published frame. */
+    close_page(&s->grid.spare);
+    fail_create=TRUE;
+    CHECK(fixture_drain(s)==ERROR_NOT_ENOUGH_MEMORY && !fail_create);
+    fail_write=TRUE;
+    CHECK(op(s,CONSOLE_IO_SCREEN_INFO,(console_io_state){0},NULL,0)==ERROR_WRITE_FAULT && !fail_write);
+    CHECK(s->grid.deferred && s->grid.page==page && !s->grid.candidate);
+    cell_is(page,0,0,L'K',attr);
+#endif
     CHECK(!fixture_drain(s) && s->video.published_serial==next && s->grid.revision==revision+1);
     cell_is(s->grid.page,0,0,L'N',attr);
     CHECK(GetConsoleScreenBufferInfo(s->grid.page,&b) && b.dwCursorPosition.X==7 && b.dwCursorPosition.Y==24);
-    ntcon_finish(s);free(style);
+    text[0]='R';
+    CHECK(!fixture_publish(s,++next,&d,style));
+    CHECK(!op(s,CONSOLE_IO_SCREEN_INFO,(console_io_state){0},NULL,0));
+    cell_is(s->grid.page,0,0,L'R',attr);
+    text[0]='F';style->cursor_visible=0;style->cursor_column=12;
+    CHECK(!fixture_publish(s,++next,&d,style));
+    ntcon_finish(s);
+    cell_is(s->grid.page,0,0,L'F',attr);
+    CONSOLE_CURSOR_INFO cursor;
+    CHECK(GetConsoleCursorInfo(s->grid.page,&cursor) && !cursor.bVisible);
+    CHECK(GetConsoleScreenBufferInfo(s->grid.page,&b) && b.dwCursorPosition.X==12);
+    free(style);
 }
 static void test_transactions(void)
 {

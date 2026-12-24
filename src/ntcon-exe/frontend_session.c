@@ -106,7 +106,7 @@ static DWORD window_info(frontend_session *s,const console_io_state *in,console_
     POINT point={in->x,in->y};
     RECT area;
     switch(in->mode){
-    case CONSOLE_WINDOW_PRESENTATION_ONLY:return 0;
+    case CONSOLE_WINDOW_PRESENTATION_ONLY:out->left=TRUE;return 0;
     case CONSOLE_WINDOW_TEXT_FRAME_REQUIRED:out->left=s->window;return 0;
     case CONSOLE_WINDOW_ICONIC:out->left=IsIconic(hwnd);return 0;
     case CONSOLE_WINDOW_CLIENT_TO_SCREEN:
@@ -228,6 +228,7 @@ static DWORD handle(frontend_session *s,message *m)
 static DWORD detach(frontend_session *s)
 {
     if(!s->broker)return 0;
+    DWORD error=s->fault?s->fault:grid_materialize(s);
     input_finish(s);
     s->bound=FALSE;
     lib_status status=console_broker_destroy(s->broker);
@@ -237,7 +238,7 @@ static DWORD detach(frontend_session *s)
     s->source[0].id=s->source[1].id=0;
     s->awaiting=0;
     InterlockedExchange(&s->window,0);
-    DWORD error=status?ERROR_IO_DEVICE:grid_restore(s,s->original);
+    if(!error)error=status?ERROR_IO_DEVICE:grid_restore(s,s->original);
     grid_dispose(s);
     s->grid=(frontend_grid){0};
     s->sequence=s->graphics=s->dirty=0;

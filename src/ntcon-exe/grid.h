@@ -4,9 +4,10 @@
 #include "compat/include/console_video_buffer.h"
 #include "kvm/base/publisher_interface.h"
 
-/* Only page and view are published. The other page is either spare or in flight. */
+/* A compact VGA frame supersedes page until a Win32 consumer needs cells. */
 typedef struct {
     HANDLE page, spare, candidate;
+    BOOL deferred;
     SMALL_RECT view, pending;
     SHORT first, last;
     DWORD input_mode, revision;
