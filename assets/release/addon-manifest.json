@@ -216,12 +216,12 @@
   "file" : "W9XFAT.SYS",
   "id" : "w9xfat-sys",
   "source" : "src/addon/win9x-drv/w9xfat/sys/w9xfat.asm",
-  "sourceSha256" : "CAFC853F0B69A9EC1471A18FC6953748948D3DA1F78F66AD21E48BE433B624F7",
+  "sourceSha256" : "7E47824161A9DBB2AEDA5CDDCE83089C31B5810C85CF1C5DE143005C9C8382A6",
   "sources" :
   [
     {
       "path" : "src/addon/win9x-drv/w9xfat/sys/w9xfat.asm",
-      "sha256" : "cafc853f0b69a9ec1471a18fc6953748948d3da1f78f66ad21e48be433b624f7"
+      "sha256" : "7e47824161a9dbb2aeda5cddce83089c31b5810c85cf1c5de143005c9c8382a6"
     },
     {
       "path" : "tools/build/addon/CMakeLists.txt",
@@ -236,7 +236,7 @@
     }
   ]
 ,
-"sha256":"4C17572F4D4F389C00ED0E0DABE56255296F8E9F09A007A771DC958E949DE0D4"}
+"sha256":"2DF134675123B4D00D81A0DFE98FA5168816521B991E0802FB3B79D5FDED84F8"}
 ,
 {
   "acceptance" : "candidate",

@@ -35,29 +35,14 @@ static DWORD create_target(ntvwm_next_command *c,HANDLE receipt,HANDLE *target)
     return status;
 }
 
-/* Never hold a route lock while waiting. Serialize checkpoint through
- * completion even for a rejected launch that already acquired the route. */
-static DWORD finish_text(ntvwm_executions *g,DWORD id,HANDLE target,DWORD rpc)
+static DWORD wait_target(ntvwm_executions *g,HANDLE target,DWORD *code)
 {
-    DWORD code=0,flags=0;
-    if(target && !rpc){
-        HANDLE waits[]={target,g->stop};
-        DWORD signaled=WaitForMultipleObjects(2,waits,FALSE,INFINITE);
-        if(signaled!=WAIT_OBJECT_0)rpc=signaled==WAIT_FAILED ? GetLastError() : ERROR_PROCESS_ABORTED;
-        else if(!GetExitCodeProcess(target,&code))rpc=GetLastError();
-    }
-    AcquireSRWLockExclusive(&g->completion);
-    DWORD io=end_io(g->carrier,id);
-    if(!target){
-        DWORD cleanup=ntvwm_complete_next_command(id,0);
-        if(!rpc)rpc=cleanup;
-    }else if(!rpc){
-        if(ntvwm_console_quiescent(GetProcessId(target)))flags=NATIVE_COMPLETION_CONSOLE_EMPTY;
-        rpc=OpenNtBaseClientCompleteNativeRequest(id,code,io,flags);
-    }
-    ReleaseSRWLockExclusive(&g->completion);
-    return rpc;
+    HANDLE waits[]={target,g->stop};
+    DWORD signaled=WaitForMultipleObjects(2,waits,FALSE,INFINITE);
+    if(signaled!=WAIT_OBJECT_0)return signaled==WAIT_FAILED ? GetLastError() : ERROR_PROCESS_ABORTED;
+    return GetExitCodeProcess(target,code) ? 0 : GetLastError();
 }
+
 static DWORD execute(ntvwm_next_command *c,ntvwm_executions *g,DWORD status)
 {
     DWORD id=c->request;
@@ -74,14 +59,25 @@ static DWORD execute(ntvwm_next_command *c,ntvwm_executions *g,DWORD status)
         if(!status)status=create_target(c,receipt,&target);
         if(acquired)release_launch(g->carrier);
     }
-    DWORD rpc=OpenNtBaseClientNativeStartupResult(c->caller_generation,id,status,target,target ? receipt : NULL);
+    DWORD caller=c->caller_generation,rpc=0,code=0;
     ntvwm_dispose_next_command(c);
+    if(target)rpc=OpenNtBaseClientNativeStartupResult(caller,id,status,target,receipt);
     if(receipt)CloseHandle(receipt);
-    if(acquired)rpc=finish_text(g,id,target,rpc);
-    else if(!target){
+    if(acquired && target && !rpc)rpc=wait_target(g,target,&code);
+
+    /* Rejected launches have no receipt. Drain any acquired route before
+     * waking the caller and serialize the checkpoint through completion. */
+    if(acquired)AcquireSRWLockExclusive(&g->completion);
+    DWORD io=acquired ? end_io(g->carrier,id) : 0;
+    if(!target){
+        rpc=OpenNtBaseClientNativeStartupResult(caller,id,status,NULL,NULL);
         DWORD cleanup=ntvwm_complete_next_command(id,0);
-        if(!rpc)rpc=cleanup;
+        if(!rpc)rpc=cleanup ? cleanup : io;
+    }else if(acquired && !rpc){
+        DWORD flags=ntvwm_console_quiescent(GetProcessId(target)) ? NATIVE_COMPLETION_CONSOLE_EMPTY : 0;
+        rpc=OpenNtBaseClientCompleteNativeRequest(id,code,io,flags);
     }
+    if(acquired)ReleaseSRWLockExclusive(&g->completion);
     if(target)CloseHandle(target);
     return rpc;
 }

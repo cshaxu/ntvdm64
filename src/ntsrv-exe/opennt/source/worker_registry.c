@@ -91,7 +91,7 @@ static DWORD observe_worker(Peer *p,Watch *w)
     if(!p->worker_io_release)return GetLastError();
     for(LIST_ENTRY *l=s->frontend_routes.Flink;l!=&s->frontend_routes;l=l->Flink){
         OPENNT_FRONTEND_ROUTE *r=CONTAINING_RECORD(l,OPENNT_FRONTEND_ROUTE,link);
-        if(s->compare_handles(r->worker,w->process.ProcessHandle)){
+        if(r->worker && s->compare_handles(r->worker,w->process.ProcessHandle)){
             DWORD error=r->root?service_bind_frontend_watch(w,r->root):service_request_close(w,TRUE);
             if(error)return error;
             break;

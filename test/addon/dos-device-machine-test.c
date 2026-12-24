@@ -7,12 +7,12 @@ enum {
     STACK_SEGMENT = 0x5000, STOP = 0x10006, SFT = 0x40000, SFT_COUNT = 8,
     CON = SFT + 0x200, LIST = 0x41000, NUL_DEVICE = LIST + 0x22, PRIOR = 0x42000
 };
-enum fixture { DEVICE_NORMAL, DEVICE_DUPLICATE, DEVICE_WRONG_STRIDE };
+enum fixture { DEVICE_NORMAL, DEVICE_DUPLICATE, DEVICE_WRONG_STRIDE, DEVICE_NO_BACKEND };
 typedef struct {
     int fatcmp95, vector_sets, sft_calls;
     enum fixture fixture;
     uint16_t vector_mask, int21_entry;
-    int vdd_calls;
+    int vdd_calls, geometry_calls;
 } device_services;
 
 static void service_interrupt(uc_engine *cpu, uint32_t vector, void *context)
@@ -20,6 +20,21 @@ static void service_interrupt(uc_engine *cpu, uint32_t vector, void *context)
     device_services *services = context;
     uint16_t ax = (uint16_t)machine_reg(cpu, UC_X86_REG_AX);
     uint32_t flags = machine_reg(cpu, UC_X86_REG_EFLAGS);
+    if (vector == 0x13) {
+        CHECK(services->fatcmp95 && (services->vector_mask & 1));
+        CHECK(ax == 0x0800 && machine_reg(cpu, UC_X86_REG_DX) == 0x80);
+        ++services->geometry_calls;
+        if (services->fixture == DEVICE_NO_BACKEND) {
+            machine_set(cpu, UC_X86_REG_AX, 0xaa00);
+            machine_set(cpu, UC_X86_REG_EFLAGS, flags | 1u);
+        } else {
+            machine_set(cpu, UC_X86_REG_AX, 0);
+            machine_set(cpu, UC_X86_REG_CX, 0xff7f);
+            machine_set(cpu, UC_X86_REG_DX, 0x0f08);
+            machine_set(cpu, UC_X86_REG_EFLAGS, flags & ~1u);
+        }
+        return;
+    }
     if (vector == 0x2f && services->fatcmp95 && ax == 0xd7a1) {
         machine_set(cpu, UC_X86_REG_AX, services->fixture == DEVICE_DUPLICATE ? 0x4d13 : 0);
         return;
@@ -69,7 +84,7 @@ static void register_vdd(uc_engine *cpu, uint64_t address, uint32_t size, void *
     CHECK(address >= DRIVER && address < DRIVER + 65532);
     UC(uc_mem_read(cpu, address, bop, sizeof(bop)));
     if (memcmp(bop, register_opcode, sizeof(bop))) return;
-    CHECK(services->fatcmp95 && services->fixture == DEVICE_NORMAL);
+    CHECK(services->fatcmp95 && (services->fixture == DEVICE_NORMAL || services->fixture == DEVICE_NO_BACKEND));
     {
         char name[13];
         uint32_t segment = machine_reg(cpu, UC_X86_REG_ES) << 4;
@@ -81,7 +96,9 @@ static void register_vdd(uc_engine *cpu, uint64_t address, uint32_t size, void *
         CHECK(!memcmp(name, "FatDispatch", 12));
     }
     ++services->vdd_calls;
-    machine_set(cpu, UC_X86_REG_EFLAGS, machine_reg(cpu, UC_X86_REG_EFLAGS) | 1u);
+    machine_set(cpu, UC_X86_REG_AX, 1);
+    machine_set(cpu, UC_X86_REG_EFLAGS, (machine_reg(cpu, UC_X86_REG_EFLAGS) & ~1u) |
+        (services->fixture == DEVICE_NO_BACKEND ? 1u : 0u));
     machine_set(cpu, UC_X86_REG_IP, (uint16_t)(address + sizeof(bop)));
 }
 
@@ -197,6 +214,7 @@ static void check_device(machine_bytes image, int fatcmp95, uint8_t command, enu
     UC(uc_mem_write(cpu, PRIOR + 10, "SFTCON$ ", 8));
     services.fatcmp95 = fatcmp95;
     services.fixture = fixture;
+    machine_put_word(cpu, 0x475, 0xa503); /* Existing count and adjacent BDA byte. */
     UC(uc_hook_add(cpu, &int_hook, UC_HOOK_INTR, (void *)(uintptr_t)service_interrupt, &services, 1, 0));
     if (fatcmp95)
         UC(uc_hook_add(cpu, &bop_hook, UC_HOOK_CODE, (void *)(uintptr_t)register_vdd,
@@ -210,6 +228,8 @@ static void check_device(machine_bytes image, int fatcmp95, uint8_t command, enu
     machine_set(cpu, UC_X86_REG_EFLAGS, 0x647);
     driver_call(cpu, interrupt);
     CHECK(machine_word(cpu, REQUEST + 3) == status);
+    CHECK(services.geometry_calls == (fatcmp95 && status == 0x0100));
+    CHECK(machine_word(cpu, 0x475) == (fatcmp95 && !command && fixture == DEVICE_NORMAL ? 0xa508 : 0xa503));
     CHECK(machine_reg(cpu, UC_X86_REG_EAX) == 0x12345678);
     CHECK(machine_reg(cpu, UC_X86_REG_DS) == 0x4321 && machine_reg(cpu, UC_X86_REG_ES) == 0x1234);
     CHECK(machine_reg(cpu, UC_X86_REG_EFLAGS) == 0x647);
@@ -220,7 +240,7 @@ static void check_device(machine_bytes image, int fatcmp95, uint8_t command, enu
         CHECK(!services.vector_sets && !services.vdd_calls && !services.sft_calls);
     } else {
         CHECK(machine_word(cpu, REQUEST + 16) == DRIVER_SEGMENT);
-        if (fixture != DEVICE_NORMAL) {
+        if (status != 0x0100) {
             CHECK(!machine_word(cpu, REQUEST + 14));
             CHECK(!services.vector_sets && !services.vdd_calls);
             CHECK(services.sft_calls == (fixture == DEVICE_WRONG_STRIDE ? 2 : 0));
@@ -240,6 +260,7 @@ void run_dos_device(machine_bytes payload, int fatcmp95)
     check_device(payload, fatcmp95, 1, DEVICE_NORMAL, 0x8103);
     check_device(payload, fatcmp95, 0, DEVICE_DUPLICATE, 0x810c);
     if (!fatcmp95) check_device(payload, 0, 0, DEVICE_WRONG_STRIDE, 0x810c);
+    else check_device(payload, 1, 0, DEVICE_NO_BACKEND, 0x0100);
     check_device(payload, fatcmp95, 0, DEVICE_NORMAL, 0x0100);
     printf("PASS %s DOS request, duplicate refusal and initialization\n", fatcmp95 ? "W9XFAT" : "SFTCON");
 }

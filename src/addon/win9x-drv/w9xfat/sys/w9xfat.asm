@@ -252,6 +252,15 @@ install:
     mov dx,int2f_handler
     mov ax,252fh
     int 21h
+    ; WIN.COM resets each BIOS disk using the BDA count. Its LOOP wraps at zero.
+    mov ax,0800h
+    mov dx,0080h
+    int 13h
+    jc .done
+    push word 40h
+    pop es
+    mov [es:75h],dl
+.done:
     clc
     ret
 .failed:

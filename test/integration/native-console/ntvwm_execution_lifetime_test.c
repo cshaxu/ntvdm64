@@ -7,13 +7,14 @@ static FILE *log_file;
 static volatile LONG checks,failures,completed_resume_count,completed_direct_count,completed_cleanup_count;
 static unsigned serial;
 static DWORD completion_error,observed_broker_fault;
-static volatile LONG checkpoint;
+static volatile LONG checkpoint,drains;
 static BOOL reject_target,gui_launch;
 static HANDLE rejected_target;
 static DWORD completed_exit,completed_io_error,completed_io_flags;
 typedef struct startup_observation {
     HANDLE ready,target,receipt;
     DWORD request,status;
+    LONG drains;
 } startup_observation;
 static startup_observation observations[1024];
 #define CHECK(x) do {InterlockedIncrement(&checks);if(!(x)){InterlockedIncrement(&failures);fprintf(log_file,"FAIL %d %s\n",__LINE__,#x);}} while(0)
@@ -65,6 +66,7 @@ DWORD OpenNtBaseClientNativeStartupResult(DWORD generation,DWORD request,DWORD s
                 SYNCHRONIZE,FALSE,0))return GetLastError();
     }
     if(status)fprintf(log_file,"startup generation=%lu status=%lu\n",generation,status);
+    result->drains=InterlockedCompareExchange(&drains,0,0);
     result->status=status;
     return SetEvent(result->ready) ? ERROR_SUCCESS : GetLastError();
 }
@@ -175,6 +177,7 @@ DWORD end_io(Carrier *c,DWORD request)
         CHECK(InterlockedCompareExchange(&checkpoint,(LONG)request,0)==0);
         SwitchToThread();
     }else CHECK(!gui_launch && request && c->released==1);
+    InterlockedIncrement(&drains);
     return c->end_error;
 }
 static void adjacent_completions(void)
@@ -295,6 +298,7 @@ static void concurrent_io_cancellation(void)
 }
 static void no_launch_failure(BOOL preflight)
 {
+    LONG before=drains;
     ntvwm_executions group,*owner=&group;HANDLE marker,input=NULL,output=NULL;
     Carrier state={0};
     WCHAR name[128],argument[180];VDM_NATIVE payload={0};unsigned id=0;
@@ -311,6 +315,9 @@ static void no_launch_failure(BOOL preflight)
         if(id) {
             startup_observation *result=collect(id);
             CHECK(result && result->status==(preflight ? ERROR_BUSY : ERROR_ACCESS_DENIED) && !result->target && !result->receipt);
+            /* A rejected launcher has no completion receipt to wait on. */
+            CHECK(result && result->drains==before+!preflight);
+            CHECK(!ntvwm_executions_wait_idle(owner) && drains==before+!preflight);
         }
     }
     ntvwm_executions_close(owner);CHECK(WaitForSingleObject(marker,1500)==WAIT_TIMEOUT);

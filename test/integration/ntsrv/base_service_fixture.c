@@ -397,7 +397,7 @@ int fixture_shared_worker_residency(void)
 int fixture_route_cancellation(void)
 {
     DWORD kind,phase;
-    for(kind=0;kind<2;++kind)for(phase=0;phase<2;++phase) {
+    for(kind=0;kind<2;++kind)for(phase=0;phase<3;++phase) {
         OPENNT_BASE_SERVICE *service=OpenNtBaseServiceStart();
         OPENNT_BASE_CONNECTION *root=NULL;
         OPENNT_FRONTEND_ROUTE *route;
@@ -410,13 +410,21 @@ int fixture_route_cancellation(void)
         route=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,sizeof(*route));
         CANCEL_CHECK(route);
         route->root=&root->frontend;route->native_worker=kind!=0;
-        route->io_worker_closed=route->io_frontend_closed=phase!=0;
+        route->io_worker_closed=route->io_frontend_closed=phase==1;
         CANCEL_CHECK(DuplicateHandle(GetCurrentProcess(),GetCurrentProcess(),GetCurrentProcess(),
             &route->worker,SYNCHRONIZE|PROCESS_QUERY_LIMITED_INFORMATION,FALSE,0));
         route->ready=CreateEventW(NULL,TRUE,FALSE,NULL);CANCEL_CHECK(route->ready);
         InsertTailList(&service->frontend_routes,&route->link);
         EnterCriticalSection(&service->lock);
+        if(phase==2){
+            /* The frontend also vanishes before it can acknowledge detach. */
+            root->frontend.io_route=route;
+            route->io_releasing=TRUE;
+            service_depart_worker(route);
+            CANCEL_CHECK(root->frontend.io_route==route);
+        }
         service_clear_frontend(root);
+        CANCEL_CHECK(!root->frontend.io_route);
         if(phase)CANCEL_CHECK(IsListEmpty(&service->frontend_routes));
         else {
             CANCEL_CHECK(!IsListEmpty(&service->frontend_routes));
@@ -650,9 +658,31 @@ int fixture_io_authority(void)
     IO_CHECK(routes[0]->root==&root->frontend);
     {
         DWORD pending=MAXDWORD,tasks=MAXDWORD;
-        /* The second fixture route has no real pipe provider. Remove only
-         * its unfulfilled grant to inspect the retained idle association. */
-        routes[1]->io_requested=FALSE;
+        /* The second grant has been delivered. Worker death during the
+         * ordered release cannot acknowledge the still-open frontend reader. */
+        routes[1]->delivered=TRUE;
+        EnterCriticalSection(&service->lock);
+        index=service_authorize_worker_io(workers[0],children[0].dwProcessId);
+        LeaveCriticalSection(&service->lock);
+        IO_CHECK(!index && routes[1]->io_release_ordered);
+        IO_CHECK(!OpenNtBaseServiceWorkerIoTransition(workers[1],children[1].dwProcessId,
+            generations[1],WORKER_IO_RELEASE_BEGIN));
+        IO_CHECK(TerminateProcess(children[1].hProcess,ERROR_PROCESS_ABORTED));
+        IO_CHECK(WaitForSingleObject(children[1].hProcess,5000)==WAIT_OBJECT_0);
+        IO_CHECK(!OpenNtBaseServiceReconcileFrontends(service));
+        IO_CHECK(root->frontend.io_route==routes[1]);
+        IO_CHECK(!OpenNtBaseServiceDisconnect(workers[1]));
+        workers[1]=NULL;
+        IO_CHECK(!OpenNtBaseServiceFrontendRequestInstance(root,GetCurrentProcessId(),
+            root_generation,&root->frontend.key,&request,&endpoint));
+        IO_CHECK(!request && !endpoint && root->frontend.io_route==routes[1]);
+        IO_CHECK(!OpenNtBaseServiceFrontendIoDisconnectedInstance(root,GetCurrentProcessId(),
+            root_generation,&root->frontend.key));
+        IO_CHECK(!root->frontend.io_route);
+        IO_CHECK(!OpenNtBaseServiceWorkerIoTransition(workers[0],children[0].dwProcessId,
+            generations[0],WORKER_IO_ACQUIRE));
+        IO_CHECK(root->frontend.io_route==routes[0]);
+        routes[0]->delivered=TRUE;
         IO_CHECK(!OpenNtBaseServiceFrontendUsage(root,GetCurrentProcessId(),root_generation,&pending,&tasks));
         IO_CHECK(!pending && !tasks);
     }
@@ -964,8 +994,12 @@ int fixture_frontend_instances(void)
         INSTANCE_CHECK(!OpenNtBaseServiceWorkerIoTransition(connections[i+1],children[i+1].dwProcessId,
             generations[i+1],WORKER_IO_ACQUIRE));
     }
+    /* First route represents a nested DOS launch from connections[3]. */
+    routes[0]->native_worker=connections[1]->native_worker=FALSE;
+    connections[1]->process.fVDM=TRUE;
+    routes[0]->request=generations[3];
     INSTANCE_CHECK(!OpenNtBaseServiceFrontendRequestInstance(connections[0],children[0].dwProcessId,
-        generations[0],&keys[0],&request,&worker) && request==generations[1] && GetProcessId(worker)==children[1].dwProcessId);
+        generations[0],&keys[0],&request,&worker) && request==generations[3] && GetProcessId(worker)==children[1].dwProcessId);
     CloseHandle(worker);worker=NULL;
     INSTANCE_CHECK(CreatePipe(&read,&write,NULL,0));ready=CreateEventW(NULL,TRUE,FALSE,NULL);INSTANCE_CHECK(ready);
     INSTANCE_CHECK(OpenNtBaseServiceAttachFrontendRequestInstance(connections[0],children[0].dwProcessId,
@@ -981,6 +1015,21 @@ int fixture_frontend_instances(void)
     INSTANCE_CHECK(roots[0]->io_route==routes[0] && roots[1]->io_route==routes[1]);
     INSTANCE_CHECK(!OpenNtBaseServiceWorkerIoTransition(connections[1],children[1].dwProcessId,generations[1],WORKER_IO_RELEASED));
     INSTANCE_CHECK(!roots[0]->io_route && roots[1]->io_route==routes[1]);
+    /* Restore the outer DOS shell. The completed launcher disconnects
+     * between reacquisition and delivery of the new pipe. */
+    INSTANCE_CHECK(!OpenNtBaseServiceWorkerIoTransition(connections[1],children[1].dwProcessId,generations[1],WORKER_IO_ACQUIRE));
+    INSTANCE_CHECK(!OpenNtBaseServiceDisconnect(connections[3]));connections[3]=NULL;
+    INSTANCE_CHECK(OpenNtBaseServiceTakeFrontend(connections[1],children[1].dwProcessId,generations[1],
+        &pipe,&frontend,&action,&received_ready)==ERROR_NOT_READY);
+    INSTANCE_CHECK(!OpenNtBaseServiceFrontendRequestInstance(connections[0],children[0].dwProcessId,
+        generations[0],&keys[0],&request,&worker) && request && GetProcessId(worker)==children[1].dwProcessId);
+    CloseHandle(worker);worker=NULL;
+    INSTANCE_CHECK(!OpenNtBaseServiceAttachFrontendRequestInstance(connections[0],children[0].dwProcessId,
+        generations[0],&keys[0],request,read,ready));
+    INSTANCE_CHECK(!OpenNtBaseServiceTakeFrontend(connections[1],children[1].dwProcessId,generations[1],
+        &pipe,&frontend,&action,&received_ready) && action==keys[0].generation);
+    connections[1]->process.fVDM=FALSE;
+    connections[1]->native_worker=TRUE;
     INSTANCE_CHECK(!OpenNtBaseServiceCloseFrontendInstance(connections[0],children[0].dwProcessId,generations[0],&keys[0]));
     INSTANCE_CHECK(WaitForSingleObject(watches[1].console_close,0)==WAIT_OBJECT_0 &&
         WaitForSingleObject(watches[0].console_close,0)==WAIT_TIMEOUT && WaitForSingleObject(watches[2].console_close,0)==WAIT_TIMEOUT);

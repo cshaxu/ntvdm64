@@ -475,6 +475,18 @@ async function runIndependentControlGates(gate) {
             ['--suite', 'wow-bitmap', '--only', 'binding-run', '--output-root', report('wow-bitmap')],
             { stdout: report('wow-bitmap.txt'), timeout: 420000 }));
     }
+    await gate('native-worker', () => node(integration + 'verify-component-fixtures.mjs', [
+        ...observerArgs, '--suite', 'native-worker', '--release-root', sourceRuntime, '--output-root', report('native-worker')
+    ], { stdout: report('native-worker.txt'), timeout: 300000 }));
+    await gate('nested-recovery', async () => {
+        await node(integration + 'verify-dos-native-loss.mjs', [
+            ...sourceArgs, '--output-root', report('nested-recovery')
+        ], { stdout: report('nested-recovery.txt'), timeout: 300000 });
+        await node(integration + 'verify-broker-io-handoff.mjs', [
+            ...observerArgs, '--runtime-root', sourceRuntime, '--report-prefix', report('native-chain'),
+            '--case', 'native-native-dos', '--native-machine', 'AMD64'
+        ]);
+    });
     await gate('native-monitor', () => node(integration + 'verify-native-monitor.mjs', [
         ...sourceArgs, '--log-prefix', 'ntmon', '--log-root', report('native-monitor'), '--mode', 'console',
         '--expected-kind', native.has('ntmon.exe') ? 'WIN64' : 'WIN32'

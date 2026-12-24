@@ -2,34 +2,38 @@
 
 ## Current Work
 
-**Active: M0 T515 S5** — Console attribution and worker lifetime.
+**Active: M0 T515 S6** — Nested launches and Win95 exit.
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T515 S5 Ordinary Mode, P1-P6 |
+| Identifier Mode | M0 T515 S6 Ordinary Mode, P1-P6 |
 | Candidate Proposal | [Functional recovery](../proposals/proposal-rebuild-functional-recovery-001.md) |
-| Admission And Approval | Owner closed S4 and approved S5 through push. |
-| Objective | P1 audit P1-01/02. P2 permanent tests. P3-P4 resolve ambiguity and retirement. P5 verify isolation. P6 deliver. |
-| Non-goals | No speculative state or new mirror dependencies. |
-| Reference Baseline | 6f3f70a876, 0.0.492. |
-| Files And ABI Surface | NTSRV lifecycle and worker registry, common call paths and fixtures. |
+| Admission And Approval | Owner closed S5 and approved S6 through push. |
+| Objective | P1 trace P1-03/04. P2 failing tests. P3 Win95 exit. P4 nested ownership. P5 retest. P6 deliver. |
+| Non-goals | No speculative state or timeout changes. |
+| Reference Baseline | 2189392d1a, 0.0.493. |
+| Files And ABI Surface | Worker, service and launch paths, guest and host fixtures. |
 | Applicable Rules | Eight quality principles and directed layers. |
 | Verification | Paired witnesses and layered Large. |
-| Expected Markers | Unique Console or ERROR_RETRY. Single watch retirement. |
+| Expected Markers | Correct completion, input restored, real exit. |
 | Asset Needs | Owned test roots only. |
 | Reporting Requirements | Report production, test and mirror changes. |
-| Stop Conditions | Unresolved ownership or release failure. |
+| Stop Conditions | Unresolved attribution or release failure. |
 | Exit Criteria | Regression proof, dual publication, Large and remote verification. |
-| Original Owner Request | Tests before fixes, aim for zero mirror delta. |
-| Similar-Issue Sweep | Both orders, live handles, service and worker exit. |
+| Original Owner Request | Tests first, aim for zero mirror delta. |
+| Similar-Issue Sweep | Nested failure, teardown, simultaneous loss. |
 
-## S5 Verification
+## S6 Verification
 
-[P1-P6 evidence](../etc/evidence/t515-s5.md). Paired red/green. 0.0.493
-from-D Large 46/46, 115 unit runs, dual publish. Win95 timeout for S6.
-Awaiting owner closure.
+t515s6b from-C2 Large 48/48. Production +17, mirrors unchanged.
+Win95 reset storm fixed. Historic pre-reset timeout remains open.
+
+## S5 Closure Record
+
+Owner closed S5 at 2189392d1a. [Evidence](../etc/evidence/t515-s5.md)
+includes the Win95 timeout for S6 and 46/46 final gates.
 
 ## S4 Closure Record
 

@@ -252,6 +252,7 @@ void service_clear_pending_win32record(OPENNT_BASE_CONNECTION *connection);
 void service_clear_win32records(OPENNT_BASE_CONNECTION *connection);
 BOOL service_prune_gui_records(OPENNT_BASE_SERVICE *service);
 void service_delete_frontend(OPENNT_FRONTEND_ROUTE *route);
+void service_depart_worker(OPENNT_FRONTEND_ROUTE *route);
 void service_clear_frontend_channel(OPENNT_BASE_CONNECTION *connection);
 void service_clear_frontend(OPENNT_BASE_CONNECTION *connection);
 void service_prune_cancelled_frontends(OPENNT_BASE_SERVICE *service);

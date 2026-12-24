@@ -466,6 +466,6 @@ void service_detach_host(Peer *c){
     service_release_frontend_instances(c);
     win32_process_unwatch(c->frontend_exit_watch);
     service_release_console_identities(c);
-    ROUTES(r)if(s->compare_handles(c->process.ProcessHandle,r->worker))service_delete_frontend(r);
+    ROUTES(r)if(r->worker && s->compare_handles(c->process.ProcessHandle,r->worker))service_depart_worker(r);
     service_signal_frontend_states(s);
 }

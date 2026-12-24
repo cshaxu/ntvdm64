@@ -7,7 +7,7 @@ import { packageBinaryRoot, requirePrivateDesktop, withReadOnlyRuntime } from '.
 const { RuntimeRoot, Observer, ReportPrefix, Case = 'nested-window', NativeMachine = 'I386',
     WindowOwnedConsole = '0', GuestPath } = fixtureOptions(['RuntimeRoot', 'Observer', 'ReportPrefix'],
     ['Case', 'NativeMachine', 'WindowOwnedConsole', 'GuestPath']);
-assert(['native', 'nested-console', 'nested-window'].includes(Case), 'Unknown broker handoff case');
+assert(['native', 'native-native-dos', 'nested-console', 'nested-window'].includes(Case), 'Unknown broker handoff case');
 assert(['I386', 'AMD64'].includes(NativeMachine), 'Unknown CMD machine');
 assert(/^[01]$/.test(WindowOwnedConsole), 'Expected --window-owned-console 0 or 1');
 const window = Case === 'nested-window';
@@ -50,8 +50,9 @@ await withReadOnlyRuntime(runtime, observer, async (stage, binary) => {
         env.MVDM_OBSERVER_CAF_OUTER_COMMAND = '"' + launcher + '"';
     } else env.MVDM_OBSERVER_PRIVATE_DESKTOP = '1';
     if (window) env.MVDM_OBSERVER_WINDOW_INPUT = '1';
+    const child = '.\\run16.exe --id=4294967295 .\\COMMAND.COM';
     const input = Case === 'native' ? 'exit /b 23\r' : [
-        '.\\run16.exe --id=4294967295 .\\COMMAND.COM', 'ver', 'mem', 'exit', 'echo S6-PARENT-RETURN', 'exit /b 23', ''
+        Case === 'native-native-dos' ? '.\\run16.exe cmd /d /c .\\run16.exe COMMAND.COM' : child, 'ver', 'mem', 'exit', 'echo S6-PARENT-RETURN', 'exit /b 23', ''
     ].join('\r');
     const args = [launcher, binary, report, cmd, '/d', '--observe-console-input-text', input,
         '--observe-console-line-delay-ms', '1800', '--observation-timeout-ms', '40000'];

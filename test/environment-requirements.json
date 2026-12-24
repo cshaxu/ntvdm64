@@ -4,7 +4,7 @@
     "shared": ["unit-tests", "console-input-batch", "ntvdm-export-ordinals"],
     "Product": ["guest-media", "wow-frontiers", "Console-17", "Window-17"],
     "Control": [
-      "rpc", "native-monitor", "ntvdmd-live", "dos-install-drivers", "dos-redirector-netapi",
+      "rpc", "native-worker", "nested-recovery", "native-monitor", "ntvdmd-live", "dos-install-drivers", "dos-redirector-netapi",
       "dos-vdd-devices", "native-gui", "version-negatives", "strict-dir", "modern-edit-return",
       "cooked-return", "rapid-relaunch", "interactive-relaunch", "session-isolation",
       "retirement-wiring", "keyb-tsr-exit", "nested-window-handoff", "dos4gw-nesticle"
@@ -58,6 +58,8 @@
     "dos-vdd-devices": ["private-desktop"],
     "patch-relocation": [],
     "mixed-batch-hooks": ["private-desktop"],
+    "native-worker": ["private-desktop"],
+    "nested-recovery": ["private-desktop"],
     "native-gui": ["private-desktop"],
     "version-negatives": [],
     "strict-dir": ["private-desktop"],

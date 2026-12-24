@@ -58,7 +58,19 @@ neither a shutdown nor a hang.
 The known Win95 return-code-one boundary is not described as normal exit zero.
 
 Tests use isolated packages and owned installation copies; shared installed
-systems are not modified. Published FATCMP95 files are the only addon inputs.
+systems are not modified. The gate uses published W9XFAT files. A targeted test may select a
+candidate SYS with --fat-driver. The guest input helper stages it only in
+the owned mapped install and the runner checks the copied hash.
+The BIOS fixed-disk count must agree with the virtual disk inventory.
+The successful WIN.COM path performs two bounded reset passes.
+
+For a prolonged exit, run observe-win95-exit.mjs in this directory with
+--package-root, --map (matching ntvdm.exe.map) and --output-root under build.
+It uses the same private-drive test and 90-second deadline. It pins only the
+worker in that run's stage. After 40 seconds it samples guest execution,
+including one quiesced guest RAM snapshot on sample 12. These local diagnostic
+files must stay under build and must not be committed or published.
+
 Unsupported FAT allocation, directory mutation, EDD and BIOS boot remain
 explicit limitations. Passing these cases is not a fresh Win95 Setup test,
 native IOS disk-path verification or proof of arbitrary 26-letter installation.

@@ -25,7 +25,8 @@ const pass = Gate => ({ Gate, Status: 'passed', Passed: true });
 
 test('delivery default, subsets and explicit alternatives share one gate vocabulary', () => {
     const all = plan().planned;
-    assert.equal(all.size, 47);
+    assert.equal(all.size, 49);
+    for (const name of ['native-worker', 'nested-recovery']) assert(plan(undefined, 'Control').planned.has(name));
     for (const v of ['95', '98', 'me']) assert(all.has('win' + v + '-startup-audio'));
     assert(all.has('win95-desktop-audio') && !all.has('win95-audio'));
     assert.deepEqual([...plan('console-17,Win95-Audio').planned], ['Console-17', 'win95-audio', 'unit-tests']);

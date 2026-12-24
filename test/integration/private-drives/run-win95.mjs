@@ -7,8 +7,22 @@ import { packageBinaryRoot, saveRuntimeManifest, withPhysicalRuntimeStage } from
 import { guestWindowsPath, mappedInstall, defaultGuestInstallRoots, freshGuestProbePath, prepareGuestProbeCopy, removeGuestProbeCopy } from '../prepare-guest-probe-copy.mjs';
 import { runGuestCommand, runPreparedWindowsDesktop } from '../run-prepared-windows-desktop.mjs';
 
-const { PackageRoot, InstallSource = defaultGuestInstallRoots['95'], OutputRoot, Observer, W9xfat = '0', NoMapping = '0' } =
-    fixtureOptions(['PackageRoot'], ['InstallSource', 'OutputRoot', 'Observer', 'W9xfat', 'NoMapping']);
+function checkWin95Resets(log, normalExit) {
+    // WIN.COM walks the BIOS fixed disks twice. AL is unspecified on AH=00h.
+    const disks = new Set();
+    let resets = 0;
+    for (const [, bios, op, status] of log.matchAll(/bios=(\w+) dx=\w+ kind=0013 ax=(\w\w)\w\w .* status=(\d+)/g)) {
+        if (status === '0') disks.add(bios);
+        if (op === '00') ++resets;
+    }
+    assert(disks.has('80') && disks.has('81'), 'Missing BIOS C/D requests');
+    assert(resets <= 2 * disks.size, `WIN.COM issued ${resets} resets for ${disks.size} BIOS disks`);
+    if (normalExit) assert.equal(resets, 2 * disks.size, 'Incomplete BIOS disk reset passes');
+    return { biosDisks: disks.size, resets };
+}
+
+const { PackageRoot, InstallSource = defaultGuestInstallRoots['95'], OutputRoot, Observer, FatDriver, W9xfat = '0', NoMapping = '0' } =
+    fixtureOptions(['PackageRoot'], ['InstallSource', 'OutputRoot', 'Observer', 'FatDriver', 'W9xfat', 'NoMapping']);
 assert(/^[01]$/.test(W9xfat) && /^[01]$/.test(NoMapping) && !(W9xfat === '1' && NoMapping === '1'),
     'FATCMP95 requires directory mappings');
 const w9xfat = W9xfat === '1';
@@ -45,6 +59,16 @@ try {
     await runGuestCommand('select-guest-launch', [destination, copy.Task, '95', '0', '0', 'select'], out, 'select-launch.log');
 
     const mappedRoot = mappedInstall.test(destination);
+    if (FatDriver) {
+        assert(w9xfat && mappedRoot, 'Candidate driver requires a private Win95 boot disk');
+        await runGuestCommand('prepare-test-inputs', ['-GuestPatch', destination, copy.Task,
+            fs.realpathSync(FatDriver), 'W9XFAT.SYS'], out, 'fat-driver.log');
+    }
+    if (w9xfat && mappedRoot) {
+        const driver = hashFile(path.join(destination, 'PATCH/W9XFAT.SYS'));
+        assert.equal(driver, hashFile(FatDriver ?? path.join(release, 'W9XFAT.SYS')));
+        writeJson(path.join(out, 'fat-driver.json'), { sha256: driver });
+    }
     assert(!mappedRoot || !noMapping, 'A C:\\WINDOWS installation requires C: mapping; use a native installation for --no-mapping');
     const c = mappedRoot ? path.dirname(destination) : path.join(destination, 'drivec');
     if (!mappedRoot) fs.mkdirSync(c);
@@ -98,6 +122,7 @@ try {
         : fs.readFileSync(witness, 'ascii') === 'WIN31-MAP-OK\r\n');
     assert(!fs.readdirSync(out).some(name => /\.boot$/i.test(name)), 'Unexpected persistent boot state');
     writeJson(path.join(out, 'result.json'), {
+        ...(w9xfat && checkWin95Resets(fs.readFileSync(path.join(out, 'w9xfat.log'), 'ascii'), matrix.normalExit)),
         passed: mapped, noMapping, guestFile, normalExit: matrix.normalExit, knownExitOne: matrix.knownExitOne, matrixExit: 0
     });
     assert(mapped, 'Win95 mapping assertions failed: ' + out);

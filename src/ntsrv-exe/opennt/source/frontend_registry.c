@@ -170,7 +170,7 @@ DWORD service_refresh_instance_work(Frontend *f){
 DWORD service_refresh_frontend_work(Peer *c){return service_refresh_instance_work(&c->frontend);}
 static Route *route_for(Peer *c){
     Service *s=c->service;
-    ROUTES(r)if(s->compare_handles(r->worker,c->process.ProcessHandle))return r;
+    ROUTES(r)if(r->worker && s->compare_handles(r->worker,c->process.ProcessHandle))return r;
     return NULL;
 }
 void service_clear_frontend_channel(Peer *c){
@@ -190,12 +190,17 @@ static void release_route(Route *r){
 void service_delete_frontend(Route *r){
     release_route(r);RemoveEntryList(&r->link);win32_handle_discard(&r->worker);HeapFree(GetProcessHeap(),0,r);
 }
+void service_depart_worker(Route *r){
+    /* Worker loss cannot acknowledge the frontend's outstanding detach. */
+    if(r->io_releasing && !r->io_frontend_closed)win32_handle_discard(&r->worker);
+    else service_delete_frontend(r);
+}
 void service_prune_cancelled_frontends(Service *s){
-    ROUTES(r)if(!alive(r->worker))service_delete_frontend(r);
+    ROUTES(r)if(r->worker && !alive(r->worker))service_depart_worker(r);
     wake(s);
 }
 static void cancel(Route *r){
-    if(r->io_worker_closed && r->io_frontend_closed)service_delete_frontend(r);
+    if(!r->worker || (r->io_worker_closed && r->io_frontend_closed))service_delete_frontend(r);
     else {release_route(r);r->root=NULL;}
 }
 void service_clear_frontend(Peer *c){
@@ -223,7 +228,7 @@ DWORD OpenNtBaseServiceRequestFrontend(ARGS,HANDLE cap){
     if((w && (w->native_gui_launcher || w->wow)) || (!w && !c->reservation)){win32_handle_discard(&h);DONE(ERROR_ACCESS_DENIED);}
     BOOL native=(w?w->kind:c->reservation_kind)==OPENNT_BASE_WORKER_NATIVE;
     Route *r=NULL;
-    ROUTES(old)if(s->compare_handles(old->worker,h))r=old;
+    ROUTES(old)if(old->worker && s->compare_handles(old->worker,h))r=old;
     if(r){
         win32_handle_discard(&h);
         if(r->root!=f)DONE(ERROR_ACCESS_DENIED);
@@ -329,7 +334,11 @@ DWORD OpenNtBaseServiceWorkerIoTransition(ARGS,DWORD action){
             }
             if(action!=WORKER_IO_RELEASED || !r->io_releasing)DONE(ERROR_INVALID_STATE);
             r->io_worker_closed=TRUE;
-            if(r->io_frontend_closed){release_route(r);DONE(0);}
+            if(r->io_frontend_closed){
+                /* DOS resumes on its own. The completed launcher cannot cancel that next attachment. */
+                if(!r->native_worker)r->request=gen;
+                release_route(r);DONE(0);
+            }
         }
         SleepConditionVariableCS(&s->frontend_changed,&s->lock,INFINITE);
         if(!OpenNtBaseServicePeer(c,pid,gen))DONE(ERROR_ACCESS_DENIED);
@@ -338,16 +347,18 @@ DWORD OpenNtBaseServiceWorkerIoTransition(ARGS,DWORD action){
 DWORD OpenNtBaseServiceFrontendIoDisconnectedInstance(ARGS,const common_frontend_key *key){
     INSTANCE;
     Route *r=f->io_route;
-    if(r && r->io_releasing){r->io_frontend_closed=TRUE;wake(s);}
+    if(r && r->io_releasing){
+        if(!alive(r->worker))service_delete_frontend(r);
+        else {r->io_frontend_closed=TRUE;wake(s);}
+    }
     DONE(service_refresh_instance_work(f));
 }
 DWORD OpenNtBaseServiceFrontendRequestInstance(ARGS,const common_frontend_key *key,DWORD *request,HANDLE *worker){
     *request=0;*worker=NULL;
     INSTANCE;
     Route *r=f->io_route;
-    if(!r || !alive(r->worker))DONE(ERROR_NOT_FOUND);
-    if(r->io_releasing)DONE(0);
-    if(r->pipe || r->delivered)DONE(ERROR_NOT_FOUND);
+    if(r && r->io_releasing)DONE(0);
+    if(!r || !alive(r->worker) || r->pipe || r->delivered)DONE(ERROR_NOT_FOUND);
     DWORD e=copy(r->worker,worker,RIGHTS);
     if(!e)*request=r->request;
     DONE(e);
