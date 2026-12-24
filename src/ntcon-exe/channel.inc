@@ -52,13 +52,13 @@ static DWORD stage_native_text(frontend_session *s,const console_io_request *q){
     console_native_palette palette;
     memcpy(&palette,q->data,sizeof palette);
     for(unsigned i=0;i<ARRAYSIZE(palette.rgb);++i)if(palette.rgb[i]>>24)return ERROR_INVALID_DATA;
-    BOOL changed=memcmp(g->config.palette,palette.rgb,sizeof palette)!=0;
-    if(changed && g->revision==MAXDWORD)return ERROR_ARITHMETIC_OVERFLOW;
+    BOOL changed=memcmp(s->video.configuration.palette,palette.rgb,sizeof palette)!=0;
+    if(changed && s->video.configuration_serial==MAXDWORD)return ERROR_ARITHMETIC_OVERFLOW;
     CONSOLE_CURSOR_INFO cursor={a->cursor_size,a->cursor_visible};
     if(!SetConsoleTextAttribute(g->candidate,(WORD)a->attribute) ||
        !SetConsoleCursorPosition(g->candidate,(COORD){a->x,a->y}) || !SetConsoleCursorInfo(g->candidate,&cursor))return GetLastError();
-    if(changed && g->revision)++g->revision;
-    memcpy(g->config.palette,palette.rgb,sizeof palette);
+    if(changed && s->video.configuration_serial)++s->video.configuration_serial;
+    memcpy(s->video.configuration.palette,palette.rgb,sizeof palette);
     g->pointer=pointer ? 1+a->pointer_x+a->pointer_y*extent.X : 0;
     g->pending=view;
     return frontend_video_text(&s->video,a->mode);
@@ -74,13 +74,7 @@ static DWORD apply(frontend_session *s,const console_io_request *q,console_io_re
         error=grid_op(s,q,r,&changed);
         s->snapshot=!error && q->operation==CONSOLE_IO_SNAPSHOT_BEGIN;
         return error;
-    case CONSOLE_IO_READ_TEXT_CONFIGURATION:
-        if(!g->revision)return ERROR_NOT_FOUND;
-        if(at>=sizeof g->config || (at && !serial))return ERROR_INVALID_PARAMETER;
-        if(serial && serial!=g->revision)return ERROR_RETRY;
-        r->state.mode=g->revision;r->state.count=sizeof g->config;
-        r->bytes=min(CONSOLE_IO_TILE_BYTES,r->state.count-at);
-        memcpy(r->data,(BYTE *)&g->config+at,r->bytes);return 0;
+    case CONSOLE_IO_READ_TEXT_CONFIGURATION:return frontend_video_read_config(v,&q->state,r);
     case CONSOLE_IO_PUBLICATION_BEGIN:
         error=grid_materialize(s);
         return error?error:grid_begin(g,(COORD){q->state.width,q->state.height},FALSE);
@@ -97,7 +91,8 @@ static DWORD apply(frontend_session *s,const console_io_request *q,console_io_re
         if(error || !v->pending_validated)return error;
         error=grid_stage(s,&v->pending_description,v->pending);
         if(error){frontend_video_abort_pending(v);return error;}
-        frontend_video_commit_pending(v);
+        error=frontend_video_commit_pending(v);
+        if(error)return error;
         g->pointer=0;break;
     case CONSOLE_IO_VIDEO_TEXT:
         error=grid_materialize(s);
@@ -159,7 +154,7 @@ static void ntcon_finish(void *context){
         InterlockedExchange(&s->fault,error);
         SetEvent(s->stop);
     }
-    frontend_video_dispose(&s->video);
+    frontend_video_reset(&s->video);
     close_page(&s->grid.candidate);close_page(&s->grid.spare);
     s->holds=s->grid.pointer=0;
     input_finish(s);

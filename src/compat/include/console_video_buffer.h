@@ -1,6 +1,6 @@
 #pragma once
 #include <windows.h>
-#include "console_video.h"
+#include "console_io.h"
 typedef struct {
     console_video_description pending_description, description;
     BYTE *pending, *pixels;
@@ -14,4 +14,6 @@ DWORD frontend_video_stage_data(frontend_video *,uint32_t,uint32_t,const void *,
 DWORD frontend_video_commit_pending(frontend_video *);
 void frontend_video_abort_pending(frontend_video *);
 DWORD frontend_video_text(frontend_video *,uint32_t);
+void frontend_video_reset(frontend_video *);
+DWORD frontend_video_read_config(const frontend_video *,const console_io_state *,console_io_reply *);
 void frontend_video_dispose(frontend_video *);

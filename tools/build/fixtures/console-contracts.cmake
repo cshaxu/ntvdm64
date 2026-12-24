@@ -1,5 +1,5 @@
 # Current console publication and controlled-input contracts.
-fixture(console-resize-contract LINK src/compat/private/display.c
+fixture(console-resize-contract LINK
   test/integration/native-console/console_resize_contract.c)
 set_property(TARGET console-resize-contract_objects PROPERTY FIXTURE_LIBRARIES user32.lib)
 fixture(console-snapshot-test LINK test/support/console_snapshot_test.c)

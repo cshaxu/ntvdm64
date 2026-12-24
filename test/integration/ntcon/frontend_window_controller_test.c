@@ -320,7 +320,7 @@ int main(int argc,char **argv)
     for(unsigned i=0;i<300 && IsWindow(wa);i++)Sleep(10);
     CHECK(!fixture_drain(a) && !IsWindow(wa) && !a->window);
     CHECK(!graphics(a,TRUE));
-    wa=lookup("Frontend controller A");CHECK(wa && a->graphics);
+    wa=lookup("Frontend controller A");CHECK(wa && a->frame && a->frame->graphics);
     CHECK(close_request(wa) && !fixture_drain(a) && IsWindowVisible(wa));
     CHECK(*kvm_session_get_selection(a->kvm)==KVM_SESSION_CONSOLE);
     CHECK(!graphics(a,FALSE) && !a->window && !IsWindow(wa));

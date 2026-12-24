@@ -94,6 +94,9 @@ BOOL WINAPI InvalidateConsoleDIBits(HANDLE output,PSMALL_RECT area){
     SMALL_RECT r=*area;
     if(r.Left<0 || r.Top<0 || r.Left>r.Right || r.Top>r.Bottom ||
        (unsigned)r.Right>=ctx->columns || (unsigned)r.Bottom>=ctx->rows)return result(ERROR_INVALID_PARAMETER);
+    /* nt_text already updated the shared plane. Publish it once at the VGA
+       update boundary. Only a native Console needs the rectangle here. */
+    if(ctx->console_endpoint)return TRUE;
     unsigned width=r.Right+1-r.Left,height=r.Bottom+1-r.Top;
     CHAR_INFO *text=calloc(width*height,sizeof *text);
     if(!text)return result(ERROR_OUTOFMEMORY);

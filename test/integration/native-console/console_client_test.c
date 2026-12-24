@@ -648,6 +648,19 @@ int main(int argc,char **argv)
     HANDLE remote=MvdmCreateFileW(L"CONOUT$",GENERIC_WRITE,FILE_SHARE_WRITE,NULL,OPEN_EXISTING,0,NULL);
     HANDLE keys=MvdmCreateFileA("CONIN$",GENERIC_READ,FILE_SHARE_READ,NULL,OPEN_EXISTING,0,NULL);
     CHECK(ntvdm_console_handle_kind(remote)==2 && ntvdm_console_handle_kind(keys)==1);
+    {
+        BYTE *plane;
+        SMALL_RECT rect={0,0,0,0};
+        DWORD sequence=peer_sequence;
+        HANDLE saved=GetStdHandle(STD_OUTPUT_HANDLE);
+        CHECK(compat_host_text_acquire_writable(&owner.host_context,80,50,4,&plane));
+        plane[0]='V';plane[1]=7;
+        CHECK(SetStdHandle(STD_OUTPUT_HANDLE,remote));
+        BOOL accepted=InvalidateConsoleDIBits(remote,&rect);
+        CHECK(SetStdHandle(STD_OUTPUT_HANDLE,saved));
+        CHECK(accepted && peer_sequence==sequence);
+        compat_host_text_clear(&owner.host_context);
+    }
     stable_wait=GetConsoleInputWaitHandle();
     {
         CONSOLE_FONT_INFO expected,font;

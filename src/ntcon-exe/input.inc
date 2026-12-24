@@ -89,44 +89,35 @@ static BOOL input_break(input_log *l,console_io_input *out)
     return TRUE;
 }
 
-static void input_free(input_log **link)
-{
-    input_log *l=*link;
-    *link=l->next;
-    free(l->keys);free(l);
-}
-
 /* Keep live IDs in delivery order plus the last settled transition per key. */
 static void input_compact(frontend_input *a,const BYTE *live,DWORD bytes,BOOL update)
 {
     for(input_log **link=&a->log;*link;){
         input_log *l=*link;
         BYTE settled[768]={0};
+        DWORD first=l->used;
+        BOOL keep=l->source==a->source;
         for(DWORD i=l->used;i;){
-            console_io_input *p=&l->keys[--i];
-            if(!p->type)continue;
-            uint64_t id=input_tag(p);
-            if(id){
-                if(!update)continue;
+            console_io_input w=l->keys[--i];
+            if(!w.type)continue;
+            uint64_t id=input_tag(&w);
+            if(id && update){
                 DWORD j=0;
                 while(j<bytes && memcmp(&id,live+j,sizeof id))j+=sizeof id;
-                if(j<bytes)continue;
-                input_mark(p,0);
+                if(j==bytes)input_mark(&w,0);
             }
-            unsigned slot=input_slot(p);
-            if(settled[slot])p->type=0;
-            settled[slot]=1;
+            if(!input_tag(&w)){
+                unsigned slot=input_slot(&w);
+                if(settled[slot])continue;
+                settled[slot]=1;
+            }
+            if(w.event.key.key_down || input_tag(&w))keep=TRUE;
+            l->keys[--first]=w;
         }
-        DWORD n=0;
-        BOOL keep=l->source==a->source;
-        for(DWORD i=0;i<l->used;i++)if(l->keys[i].type){
-            console_io_input w=l->keys[i];
-            if(input_tag(&w) || w.event.key.key_down)keep=TRUE;
-            l->keys[n++]=w;
-        }
-        l->used=n;
-        if(keep)link=&l->next;
-        else input_free(link);
+        if(!keep){*link=l->next;free(l);continue;}
+        l->used-=first;
+        if(first)memmove(l->keys,l->keys+first,l->used*sizeof *l->keys);
+        link=&l->next;
     }
 }
 
@@ -196,13 +187,16 @@ static DWORD input_op(frontend_session *s,const console_io_request *q,console_io
                 if(!l || !input_break(l,&w)){taken++;continue;}
                 if(serial==UINT64_MAX){err=ERROR_ARITHMETIC_OVERFLOW;break;}
                 input_mark(&w,serial+1);
-            }else if(!l){
-                *link=l=calloc(1,sizeof *l);
-                if(!l){err=ERROR_NOT_ENOUGH_MEMORY;break;}
-                l->source=item->source;
             }
-            err=input_grow((void **)&l->keys,&l->allocated,l->used+1,sizeof w);
-            if(err)break;
+            if(!l || l->used==l->allocated){
+                DWORD capacity=l?2*l->allocated:32;
+                BOOL fresh=!l;
+                l=realloc(l,sizeof *l+capacity*sizeof w);
+                if(!l){err=ERROR_NOT_ENOUGH_MEMORY;break;}
+                if(fresh)*l=(input_log){.source=item->source};
+                l->allocated=capacity;
+                *link=l;
+            }
             l->keys[l->used++]=w;
             if(!q->state.mode)input_mark(&l->keys[l->used-1],0);
         }
@@ -221,17 +215,20 @@ static DWORD input_op(frontend_session *s,const console_io_request *q,console_io
     return n?0:err;
 }
 
-static DWORD input_geometry(frontend_session *s,WORD width,WORD height,BOOL window)
+static DWORD input_frame(frontend_session *s,BOOL window)
 {
     frontend_input *a=&s->input;
-    a->width=width;a->height=height;
-    BOOL enter=window && a->attached && width && height;
+    const kvm_window_frame *f=s->frame;
+    if(!f)return 0;
+    a->width=(WORD)(f->graphics?f->graphics->width:8*f->text->text_columns);
+    a->height=(WORD)(f->graphics?f->graphics->height:f->text->text_rows*f->text->font_height);
+    BOOL enter=window && a->attached && a->width && a->height;
     if(enter==a->inside)return 0;
     input_item *dst;
     DWORD err=input_space(s,1,FALSE,&dst);
     if(!err){
         *dst=(input_item){.wire={.type=CONSOLE_INPUT_FRAME_MOUSE,.event.frame={
-            .width=enter?width:0,.height=enter?height:0,.action=enter?CONSOLE_MOUSE_ENTER:CONSOLE_MOUSE_LEAVE}},
+            .width=enter?a->width:0,.height=enter?a->height:0,.action=enter?CONSOLE_MOUSE_ENTER:CONSOLE_MOUSE_LEAVE}},
             .source=a->source};
         a->inside=enter;
     }
@@ -316,7 +313,7 @@ static DWORD input_event(frontend_session *s,const kvm_input_event *e,BOOL windo
     }
     /* Text typeahead belongs to the session across a reader change.
        A replacement graphics owner must establish its own input first. */
-    BOOL blocked=!a->attached && s->graphics;
+    BOOL blocked=!a->attached && s->frame && s->frame->graphics;
     WORD scan=k->scan_code;
     BOOL ext=!!(k->flags&LIB_KEY_FLAG_EXTENDED);
     if(scan && scan<=255){
@@ -343,11 +340,9 @@ static DWORD input_event(frontend_session *s,const kvm_input_event *e,BOOL windo
         if(c>0xffff){text[0]=(WCHAR)(0xd7c0+(c>>10));text[1]=(WCHAR)(0xdc00+(c&1023));n=2;}
         else text[0]=(WCHAR)c;
     }else{
-        static const struct {lib_key code;WORD value;} special[]={
-            {LIB_KEY_ALT,VK_MENU},{LIB_KEY_SHIFT,VK_SHIFT},{LIB_KEY_CONTROL,VK_CONTROL},
-            {LIB_KEY_BREAK,VK_CANCEL},{LIB_KEY_PRINT_SCREEN,VK_SNAPSHOT},{LIB_KEY_PAUSE,VK_PAUSE}};
-        vk=(WORD)MapVirtualKeyExW(scan|(ext?0xe000:0),MAPVK_VSC_TO_VK_EX,layout);
-        for(unsigned i=0;i<ARRAYSIZE(special);i++)if(k->key==special[i].code)vk=special[i].value;
+        /* KVM preserves the original VK, including NumLock-dependent keypad identity. */
+        vk=k->virtual_key;
+        if(vk>=VK_LSHIFT && vk<=VK_RMENU)vk=(WORD)(VK_SHIFT+(vk-VK_LSHIFT)/2);
         if(!vk || vk>255)return ERROR_INVALID_DATA;
         repeat=max(1,k->repeat_count);
         state=(flags&lock_bits)|(ext?ENHANCED_KEY:0);
@@ -385,14 +380,14 @@ static DWORD input_control(frontend_session *s,BOOL brk)
 static DWORD input_begin(frontend_session *s)
 {
     s->input.attached=TRUE;
-    DWORD err=input_geometry(s,(WORD)s->width,(WORD)s->height,s->window);
+    DWORD err=input_frame(s,s->window);
     s->input.attached=!err;
     return err;
 }
 static void input_finish(frontend_session *s)
 {
     frontend_input *a=&s->input;
-    while(a->log)input_free(&a->log);
+    while(a->log){input_log *l=a->log;a->log=l->next;free(l);}
     a->attached=a->inside=FALSE;a->blocked=a->buttons;
     for(unsigned i=0;i<ARRAYSIZE(a->physical);i++)if(a->physical[i])a->physical[i]=2;
     DWORD end=a->start+a->count;

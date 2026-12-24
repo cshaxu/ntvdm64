@@ -28,8 +28,8 @@ struct frontend_session {
     kvm_session *kvm;
     console_broker *broker;
     kvm_publisher publisher;
-    lib_u32 sequence, width, height;
-    BOOL graphics, dirty, frozen, caption_changed;
+    const kvm_window_frame *frame; /* Latest publisher view, replaced under lock. */
+    BOOL dirty, frozen, caption_changed;
     volatile LONG window, fault, awaiting, ack_status;
     volatile LONG64 source[2];
     SRWLOCK inbox, calls;
@@ -86,10 +86,7 @@ static DWORD publish(frontend_session *s)
     kvm_frame_output sink=kvm_publisher_output(&s->publisher);
     if(sink.capture(sink.context,1,grid_capture,s,&f))return ERROR_INVALID_DATA;
     if(!f)return 0;
-    s->sequence=f->sequence;
-    s->graphics=f->graphics!=NULL;
-    s->width=f->graphics?f->graphics->width:8*f->text->text_columns;
-    s->height=f->graphics?f->graphics->height:f->text->text_rows*f->text->font_height;
+    s->frame=f;
     if(s->bound && !s->input.attached){
         DWORD error=input_begin(s);
         if(error)return error;
@@ -100,12 +97,11 @@ static DWORD publish(frontend_session *s)
 
 static DWORD window_info(frontend_session *s,const console_io_state *in,console_io_state *out)
 {
+    if(in->mode==CONSOLE_WINDOW_TEXT_FRAME_REQUIRED){out->left=s->window;return 0;}
     HWND hwnd=GetConsoleWindow();
     POINT point={in->x,in->y};
     RECT area;
     switch(in->mode){
-    case CONSOLE_WINDOW_PRESENTATION_ONLY:out->left=TRUE;return 0;
-    case CONSOLE_WINDOW_TEXT_FRAME_REQUIRED:out->left=s->window;return 0;
     case CONSOLE_WINDOW_ICONIC:out->left=IsIconic(hwnd);return 0;
     case CONSOLE_WINDOW_CLIENT_TO_SCREEN:
         if(!hwnd || !ClientToScreen(hwnd,&point))return ERROR_INVALID_WINDOW_HANDLE;
@@ -156,47 +152,49 @@ static DWORD metadata_op(frontend_session *s,const console_io_request *q,console
     }
     default:return ERROR_INVALID_FUNCTION;
     }
-    return SetEvent(s->wake)?0:GetLastError();
+    return !s->window || SetEvent(s->wake)?0:GetLastError();
 }
 
 static DWORD repaint(frontend_session *s)
 {
+    const kvm_window_frame *f=s->frame;
     BOOL window=kvm_session_route_for(*kvm_session_get_selection(s->kvm),
-        KVM_SESSION_ACTIVE,!!s->sequence,!!s->graphics).window_enabled;
-    if(window!=s->window){
+        KVM_SESSION_ACTIVE,f!=NULL,f && f->graphics).window_enabled;
+    BOOL switching=window!=s->window;
+    if(switching){
         DWORD error=input_reset(s);
         if(error)return error;
-        if(window){
-            if(kvm_session_create_window(s->kvm,"",s->holds!=0))return ERROR_IO_DEVICE;
-            s->caption_changed=TRUE;
-        }else{
+        s->dirty=TRUE;
+        if(!window){
             if(kvm_session_destroy_window(s->kvm))return ERROR_IO_DEVICE;
             s->source[1]=0;
             InterlockedCompareExchange(&s->awaiting,0,2);
         }
-        InterlockedExchange(&s->window,window);
-        s->dirty=TRUE;
     }
-    if(window && s->caption_changed){
+    if(window && (switching || s->caption_changed)){
         WCHAR wide[CONSOLE_IO_TITLE_BYTES];
         char utf8[3*CONSOLE_IO_TITLE_BYTES];
         if(!MultiByteToWideChar(CP_ACP,0,s->caption,-1,wide,ARRAYSIZE(wide)) ||
            !WideCharToMultiByte(CP_UTF8,0,wide,-1,utf8,sizeof utf8,NULL,NULL))return GetLastError();
-        size_t end=min(strlen(utf8),127);
+        size_t end=min(strlen(utf8),KVM_WINDOW_TITLE_CAPACITY-1);
         while((utf8[end]&0xc0)==0x80)--end;
         utf8[end]=0;
-        if(kvm_session_set_title(s->kvm,utf8))return ERROR_IO_DEVICE;
+        if(switching){
+            s->frozen=!!s->holds;
+            if(kvm_session_create_window(s->kvm,utf8,s->frozen))return ERROR_IO_DEVICE;
+        }else if(kvm_session_set_title(s->kvm,utf8))return ERROR_IO_DEVICE;
         s->caption_changed=FALSE;
     }
-    if(s->frozen!=!!s->holds){
+    if(switching)InterlockedExchange(&s->window,window);
+    if(window && s->frozen!=!!s->holds){
         s->frozen=!!s->holds;
         if(kvm_session_set_frozen(s->kvm,!!s->frozen))return ERROR_IO_DEVICE;
     }
-    if(!s->dirty || !s->sequence)return 0;
-    DWORD error=input_geometry(s,(WORD)s->width,(WORD)s->height,window);
+    if(!f || !s->dirty)return 0;
+    DWORD error=input_frame(s,window);
     if(error)return error;
     s->dirty=FALSE;
-    return kvm_session_publish_frame(s->kvm,(kvm_frame_publication){s->sequence,!!s->graphics,!window})?ERROR_IO_DEVICE:0;
+    return kvm_session_publish_frame(s->kvm,(kvm_frame_publication){f->sequence,f->graphics!=NULL,!window})?ERROR_IO_DEVICE:0;
 }
 
 static DWORD handle(frontend_session *s,message *m)
@@ -240,8 +238,10 @@ static DWORD detach(frontend_session *s)
     InterlockedExchange(&s->window,0);
     if(!error)error=status?ERROR_IO_DEVICE:grid_restore(s,s->original);
     grid_dispose(s);
+    frontend_video_dispose(&s->video);
     s->grid=(frontend_grid){0};
-    s->sequence=s->graphics=s->dirty=0;
+    s->frame=NULL;
+    s->dirty=FALSE;
     return error;
 }
 
@@ -256,13 +256,12 @@ static DWORD attach(frontend_session *s)
         if(kvm_session_create_console(s->kvm) ||
            console_broker_create(kvm_session_console(s->kvm),LIB_CONSOLE_RAW_EVENTS,&s->broker))return ERROR_IO_DEVICE;
         s->inherited=FALSE;
-        s->caption_changed=TRUE;
         GetConsoleTitleA(s->caption,sizeof s->caption);
         s->caption[sizeof s->caption-1]=0;
         DWORD error=publish(s);
         if(error)return error;
     }
-    DWORD error=s->graphics?0:input_begin(s);
+    DWORD error=s->frame && s->frame->graphics?0:input_begin(s);
     s->bound=!error;
     return error;
 }
@@ -274,7 +273,7 @@ static DWORD command(frontend_session *s)
     if(s->returned)return ERROR_INVALID_STATE;
     if(s->action==Attach)return attach(s);
     DWORD error=repaint(s);
-    if(error || !s->sequence)return error;
+    if(error || !s->frame)return error;
 
     /* A cancelled caller can leave a reply in flight. Consume it before reusing the event. */
     const frontend_base_cancel *c=s->cancel;

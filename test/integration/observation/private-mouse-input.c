@@ -46,6 +46,7 @@ LRESULT CALLBACK MouseInputHook(int code, WPARAM removed, LPARAM value)
                 if (message->message == WM_APP + 0x5f2) {
                     event.type = KVM_EVENT_KEY;
                     event.data.key.scan_code = LOWORD(message->lParam);
+                    event.data.key.virtual_key = (lib_u16)MapVirtualKeyW(event.data.key.scan_code, MAPVK_VSC_TO_VK);
                     event.data.key.key = (lib_key)message->wParam;
                     event.data.key.repeat_count = 1;
                     event.data.key.flags = 0;

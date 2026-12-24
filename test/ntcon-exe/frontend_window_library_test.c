@@ -52,7 +52,8 @@ static int check_ack(void)
 {
     const DWORD expected[]={0,ERROR_IO_DEVICE,ERROR_OPERATION_ABORTED,ERROR_OPERATION_ABORTED,ERROR_IO_DEVICE};
     for(scenario=0;scenario<ARRAYSIZE(expected);++scenario) {
-        frontend_session s={.action=Drain,.window=TRUE,.graphics=TRUE,.sequence=1};
+        const kvm_window_frame frame={.sequence=1,.graphics=&(kvm_window_graphics_frame){0}};
+        frontend_session s={.action=Drain,.window=TRUE,.frame=&frame};
         s.kvm=(void *)&s;
         s.source[1]=1;
         s.stop=CreateEventW(NULL,TRUE,FALSE,NULL);
@@ -99,7 +100,7 @@ static int native_grid(kvm_window_frame_storage *frame)
     CONSOLE_CURSOR_INFO cursor={25,TRUE};
     g->page=private_page();
     CHECK(g->page!=INVALID_HANDLE_VALUE && SetConsoleScreenBufferSize(g->page,(COORD){5001,300}));
-    g->config.palette[7]=0x0a141e;g->config.palette[15]=0x28323c;
+    s.video.configuration.palette[7]=0x0a141e;s.video.configuration.palette[15]=0x28323c;
     g->view=(SMALL_RECT){4993,299,5000,299};
     for(int i=0;i<8;++i)cells[i]=(CHAR_INFO){.Char.UnicodeChar=' ',.Attributes=7};
     cells[0].Char.UnicodeChar='A';

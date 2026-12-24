@@ -1244,15 +1244,15 @@ static void test_standalone(unsigned step)
         CHECK(fixture_publish(s,next++,&d,style)==ERROR_INVALID_DATA);
         text[2]=CONSOLE_TEXT_UNDERLINE;
     }
-    DWORD revision=s->grid.revision;
+    DWORD revision=s->video.configuration_serial;
     CHECK(revision);
     d.palette[1]=0x00ad34;
     text[0]='N';style->cursor_column=7;
-    s->grid.revision=MAXDWORD;
+    s->video.configuration_serial=MAXDWORD;
     CHECK(fixture_publish(s,next++,&d,style)==ERROR_ARITHMETIC_OVERFLOW);
-    s->grid.revision=revision;
+    s->video.configuration_serial=revision;
     CHECK(!s->video.pending && s->video.published_serial==1 && s->grid.page==page);
-    CHECK(s->video.serial==next-1 && s->grid.config.palette[1]==0);
+    CHECK(s->video.serial==next-1 && s->video.configuration.palette[1]==0);
     CHECK(fixture_publish(s,next-1,&d,style)==ERROR_INVALID_DATA);
     CONSOLE_SCREEN_BUFFER_INFO b;
     CHECK(GetConsoleScreenBufferInfo(page,&b) && b.dwCursorPosition.X==3 && b.dwCursorPosition.Y==24);
@@ -1275,7 +1275,7 @@ static void test_standalone(unsigned step)
     CHECK(s->grid.deferred && s->grid.page==page && !s->grid.candidate);
     cell_is(page,0,0,L'K',attr);
 #endif
-    CHECK(!fixture_drain(s) && s->video.published_serial==next && s->grid.revision==revision+1);
+    CHECK(!fixture_drain(s) && s->video.published_serial==next && s->video.configuration_serial==revision+1);
     cell_is(s->grid.page,0,0,L'N',attr);
     CHECK(GetConsoleScreenBufferInfo(s->grid.page,&b) && b.dwCursorPosition.X==7 && b.dwCursorPosition.Y==24);
     text[0]='R';
@@ -1342,11 +1342,11 @@ static void test_transactions(void)
                 continue;
             }
             if(pass==2){
-                DWORD revision=s->grid.revision;
-                s->grid.revision=MAXDWORD;
+                DWORD revision=s->video.configuration_serial;
+                s->video.configuration_serial=MAXDWORD;
                 palette[1]++;
                 CHECK(op(s,CONSOLE_IO_PUBLICATION_END,end,palette,sizeof palette)==ERROR_ARITHMETIC_OVERFLOW);
-                s->grid.revision=revision;
+                s->video.configuration_serial=revision;
             }
             CHECK(!op(s,CONSOLE_IO_PUBLICATION_ABORT,empty,NULL,0));
             CHECK(!s->grid.candidate && s->grid.page==page);

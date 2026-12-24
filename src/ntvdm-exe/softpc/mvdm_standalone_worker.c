@@ -12,7 +12,6 @@
 #include "common/base_srv/base_rpc_client.h"
 #include "compat/include/guest_location.h"
 #include "compat/include/guest_fs.h"
-#include "compat/include/console_io.h"
 #include "compat/include/thread_lifecycle.h"
 #include "compat/include/monitor_context.h"
 #include "compat/include/mvdm_softpc_ccpu_wait.h"
@@ -49,13 +48,8 @@ static void shell(void){if(!mvdm_vm_command_enter(FALSE))cmdExecComspec32();}
 static DWORD begin_character_io(session *owner)
 {
     DWORD rc=ntvdm_console_client_begin(owner);
-    if(rc)return rc;
-    LONG mode[4]={0};
-    int ok=ntvdm_console_window_query(CONSOLE_WINDOW_PRESENTATION_ONLY,mode);
-    if(!ok)return GetLastError();
-    if(ok<0)return ERROR_INVALID_STATE;
-    if(*mode)StreamIoSwitchOn=FALSE;
-    return 0;
+    if(!rc)StreamIoSwitchOn=FALSE;
+    return rc;
 }
 
 static DWORD connect_drives(void)

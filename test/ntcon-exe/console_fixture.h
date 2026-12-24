@@ -56,13 +56,15 @@ static DWORD client_apply(frontend_console *c,const console_io_request *q,consol
         if(!dos_active)abort();
         ++prepare_calls;
         if(prepare_error)return prepare_error;
-        COORD n={(SHORT)q->state.width,(SHORT)q->state.height};
-        if(!opennt_console_resize_grid(c->output,n,TRUE))return GetLastError();
-        s->grid.view=grid_rect(n);
-        return 0;
+        break;
     }
-    default:return grid_op(s,q,r,&(BOOL){0});
     }
+    DWORD error=grid_op(s,q,r,&(BOOL){0});
+    if(!error && c->output!=s->grid.page){
+        if(!SetConsoleActiveScreenBuffer(s->grid.page))return GetLastError();
+        c->output=s->grid.page;
+    }
+    return error;
 }
 static DWORD frontend_console_dispatch(frontend_console *c,const console_io_request *q,console_io_reply *r)
 {

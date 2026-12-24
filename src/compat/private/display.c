@@ -1,5 +1,4 @@
 #include "compat/include/console_video_buffer.h"
-#include "compat/include/console_grid.h"
 #include <stdlib.h>
 typedef frontend_video Video;
 typedef console_video_description Format;
@@ -9,13 +8,26 @@ void frontend_video_abort_pending(Video *v){
     v->pending_validated=FALSE;v->received=v->pending_serial=0;
     v->pending_description=(Format){0};
 }
+/* The text configuration belongs to the Console lease across worker changes. */
+void frontend_video_reset(Video *v){
+    free(v->pixels);free(v->pending);
+    ZeroMemory(v,offsetof(Video,configuration));
+}
 void frontend_video_dispose(Video *v){
-    if(v){free(v->pixels);free(v->pending);ZeroMemory(v,sizeof *v);}
+    if(v){frontend_video_reset(v);v->configuration_serial=0;v->configuration=(console_text_configuration){0};}
+}
+DWORD frontend_video_read_config(const Video *v,const console_io_state *a,console_io_reply *r){
+    if(!v->configuration_serial)return ERROR_NOT_FOUND;
+    if(!r->data || a->count>=sizeof v->configuration || (!a->mode && a->count))return ERROR_INVALID_PARAMETER;
+    if(a->mode && a->mode!=v->configuration_serial)return ERROR_RETRY;
+    r->state.count=sizeof v->configuration;r->state.mode=v->configuration_serial;
+    r->bytes=min(CONSOLE_IO_TILE_BYTES,r->state.count-a->count);
+    memcpy(r->data,(const BYTE *)&v->configuration+a->count,r->bytes);return 0;
 }
 DWORD frontend_video_text(Video *v,uint32_t id){
     if(!v)return ERROR_INVALID_PARAMETER;
     if(id<=v->serial)return ERROR_INVALID_DATA;
-    frontend_video_dispose(v);
+    frontend_video_reset(v);
     v->published_serial=v->serial=id;
     return 0;
 }
@@ -65,65 +77,14 @@ DWORD frontend_video_stage_data(Video *v,uint32_t id,uint32_t at,const void *src
 DWORD frontend_video_commit_pending(Video *v){
     if(!v || !v->pending_validated)return ERROR_INVALID_STATE;
     if(v->pending_description.kind==CONSOLE_VIDEO_TEXT_CONFIGURATION){
+        if(v->configuration_serial==MAXDWORD){frontend_video_abort_pending(v);return ERROR_ARITHMETIC_OVERFLOW;}
         memcpy(&v->configuration.style,v->pending,sizeof(console_text_style));
         memcpy(v->configuration.palette,v->pending_description.palette,sizeof v->configuration.palette);
-        v->configuration_serial=v->pending_serial;
+        v->configuration_serial=max(v->pending_serial,v->configuration_serial+1);
     }else{
         free(v->pixels);v->pixels=v->pending;v->pending=NULL;
         v->published_serial=v->pending_serial;v->description=v->pending_description;
     }
     frontend_video_abort_pending(v);
     return 0;
-}
-
-/* A viewport change can crop storage under ConPTY. Preserve only the
- * intersection surviving every step, with the cursor row kept in view. */
-BOOL opennt_console_resize_grid(HANDLE h,COORD size,BOOL fit){
-    if(size.X<=0 || size.Y<=0){SetLastError(ERROR_INVALID_PARAMETER);return FALSE;}
-    CONSOLE_SCREEN_BUFFER_INFO b;
-    if(!GetConsoleScreenBufferInfo(h,&b))return FALSE;
-    COORD old=b.dwSize,keep=old,cursor=b.dwCursorPosition;
-    SMALL_RECT view=b.srWindow;
-    size_t count=(size_t)old.X*old.Y;
-    CHAR_INFO *snapshot=malloc(count*sizeof *snapshot);
-    if(!snapshot){SetLastError(ERROR_NOT_ENOUGH_MEMORY);return FALSE;}
-    DWORD error=0;
-    SHORT skip=0;
-    BOOL changed=FALSE;
-    for(SHORT y=0;y<old.Y && !error;y++){
-        SMALL_RECT row={0,y,old.X-1,y};
-        if(!ReadConsoleOutputW(h,snapshot+y*old.X,(COORD){old.X,1},(COORD){0},&row))error=GetLastError();
-    }
-    int start=fit || view.Right>=size.X || view.Bottom>=size.Y ? 0:1;
-    for(int i=start;!error && i<=(fit?2:1);i++){
-        COORD bound=fit?b.dwMaximumWindowSize:(COORD){view.Right-view.Left+1,view.Bottom-view.Top+1};
-        SMALL_RECT box={0,0,min(size.X,min(bound.X,b.dwSize.X))-1,min(size.Y,min(bound.Y,b.dwSize.Y))-1};
-        if(i==2 && (b.dwSize.X!=size.X || b.dwSize.Y!=size.Y)){error=ERROR_RETRY;break;}
-        if(!(i==1?SetConsoleScreenBufferSize(h,size):SetConsoleWindowInfo(h,TRUE,&box)) ||
-           !GetConsoleScreenBufferInfo(h,&b)){error=GetLastError();break;}
-        changed=TRUE;
-        SHORT lost=max(0,cursor.Y-b.dwSize.Y+1);
-        cursor.Y-=lost;skip+=lost;
-        if(cursor.X>=b.dwSize.X)cursor.X=0;
-        keep.X=min(keep.X,b.dwSize.X);
-        keep.Y=max(0,min(keep.Y-lost,b.dwSize.Y));
-    }
-    if(changed){
-        CHAR_INFO *line=malloc(b.dwSize.X*sizeof *line);
-        if(!line){free(snapshot);SetLastError(error?error:ERROR_NOT_ENOUGH_MEMORY);return FALSE;}
-        for(SHORT y=0;y<b.dwSize.Y;y++){
-            SMALL_RECT row={0,y,b.dwSize.X-1,y};
-            int n=y<keep.Y?keep.X:0;
-            if(n)memcpy(line,snapshot+(skip+y)*old.X,n*sizeof *line);
-            WORD attr=n?line[n-1].Attributes:b.wAttributes;
-            for(int x=n;x<b.dwSize.X;x++)line[x]=(CHAR_INFO){.Char.UnicodeChar=L' ',.Attributes=attr};
-            if(!WriteConsoleOutputW(h,line,(COORD){b.dwSize.X,1},(COORD){0},&row)){
-                if(!error)error=GetLastError();
-                break;
-            }
-        }
-        free(line);
-        if(!SetConsoleCursorPosition(h,cursor) && !error)error=GetLastError();
-    }
-    free(snapshot);SetLastError(error);return !error;
 }

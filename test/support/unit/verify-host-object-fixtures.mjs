@@ -150,8 +150,8 @@ Object.assign(profiles, {
             'PASS stream exit enables windowed updates before route selection',
             /failed line \d+: enables == 1 && enabled_windowed && !ConsoleNoUpdates/],
         ['startup', 'ntvdm-exe', 'test/ntvdm-exe/softpc/presentation_startup.c.in',
-            'src/ntvdm-exe/softpc/mvdm_standalone_worker.c', 'PASS native Window, frame-only VM, disabled option and startup errors',
-            /failed line \d+: StreamIoSwitchOn/]
+            'src/ntvdm-exe/softpc/mvdm_standalone_worker.c', 'PASS BIOS text on attach and unchanged state on startup failure',
+            /failed line \d+: !StreamIoSwitchOn/]
     ].map(([kind, unitComponent, source, owner, pass, control]) => ['presentation-contract-' + kind, {
         unitComponent, after: [owner].flat(), cases: [
             one('presentation-' + kind + '-fixed', [pass], { source }),

@@ -9,18 +9,20 @@ Ctrl+Alt+F toggles fullscreen and Ctrl+Alt+M releases the pointer.
 
 - channel.inc rejects retired opcode 7 and checks v37 transactions. Both ends
   of a snapshot return geometry and cursor state under the reader lock.
-- On DOS startup the presentation-only reply selects the BIOS character
-  path before NTIO chooses its INT 10h handler. Window selection remains
-  independent. Console still accepts synchronous XP windowed updates.
-- grid.inc borrows the original page read-only. DOS preparation copies
-  the requested viewport. Direct mutations use private storage. Native deltas
-  repair the last changed rows before switching pages. Validated VGA frames
+- NTVDM selects BIOS character output when character I/O starts. VGA
+  invalidations update the worker plane. The update boundary sends the
+  frame once. Cursor-only changes and XP Console operations remain valid.
+- grid.inc borrows the original page read-only. page.inc imports the
+  viewport directly into the target geometry. Direct mutations use private
+  storage. One video configuration survives successive worker connections.
+  Native deltas repair the last changed rows before switching pages. Validated VGA frames
   go directly to KVM. Console access and handoff convert the last frame
   to a Unicode page, replacing the old page only after every write succeeds.
-- input.inc preserves raw Console keys, converts Window events and tracks
+- input.inc preserves raw Console keys, uses KVM virtual keys and tracks
   returnable transitions until the current reader retires. Undelivered
   keys survive a handoff within a lease.
-- frontend_session.c serializes display changes, acknowledgement waits
+- frontend_session.c borrows the latest KVM frame under the session lock.
+  It serializes display changes, acknowledgement waits
   and physical Console ownership. Park restores the borrowed cooked page
   and releases private pages. A subsequent attach samples the caller anew.
   Final return prevents a new lease.

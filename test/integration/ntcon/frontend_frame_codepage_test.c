@@ -162,7 +162,7 @@ int wmain(int argc,WCHAR **argv)
         CHECK(WriteConsoleOutputW(frontend.grid.page,cells,(COORD){80,22},origin,&rect));
         constrain_clone=TRUE;
         for(pass=0;pass<2;++pass) {
-            CHECK(!grid_page(frontend.grid.page,&frontend.grid.view,(COORD){0},&frontend.grid.candidate));
+            CHECK(!grid_page(frontend.grid.page,&frontend.grid.view,(COORD){0},FALSE,&frontend.grid.candidate));
             frontend.grid.pending=frontend.grid.view;grid_swap(&frontend);
             CHECK(GetConsoleScreenBufferInfo(frontend.grid.page,&info));
             CHECK(info.dwSize.X==80 && info.dwSize.Y==22 &&

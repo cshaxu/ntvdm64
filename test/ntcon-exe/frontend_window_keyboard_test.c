@@ -2,6 +2,16 @@
 #include "lib/base/input_adapter_interface.h"
 #include "kvm/base/hotkey_interface.h"
 
+static lib_key_event transition(WORD scan, WORD vk, BOOL extended)
+{
+    base_keyboard_decoder decoder={0};
+    base_keyboard_record native={BASE_KEYBOARD_TRANSITION,scan,vk,0,
+        extended?LIB_KEY_FLAG_EXTENDED:0,0,TRUE,1};
+    lib_key_event event;
+    assert(base_keyboard_decode(&decoder,&native,&event)==BASE_KEYBOARD_EMITTED);
+    return event;
+}
+
 static DWORD keys(frontend_session *s,INPUT_RECORD *out)
 {
     console_io_input items[16];
@@ -26,6 +36,7 @@ static void returned_dos_tests(BOOL cooked)
     kvm_input_event e={.type=KVM_EVENT_KEY,.origin.identity=51};
     INPUT_RECORD records[16];
     const WORD scans[]={0x1e,0x30,0x1c};
+    const WORD vks[]={'A','B',VK_RETURN};
     const WCHAR characters[]={L'a',L'b',L'\r'};
     HKL layout=LoadKeyboardLayoutW(L"00000409",0);
     assert(layout);
@@ -33,7 +44,7 @@ static void returned_dos_tests(BOOL cooked)
         /* A complete keystroke arrives between two text readers. */
         if(i==1)input_finish(&s);
         if(i==2)assert(!input_begin(&s));
-        e.data.key.scan_code=scans[i];e.data.key.pressed=1;
+        e.data.key=transition(scans[i],vks[i],FALSE);
         assert(!input_event(&s,&e,TRUE,layout,0));
         e.data.key.pressed=0;
         assert(!input_event(&s,&e,TRUE,layout,0));
@@ -68,15 +79,14 @@ static void native_tests(BOOL cooked)
     kvm_input_event event={0};INPUT_RECORD records[16],line[4];
     DWORD count;HKL layout=LoadKeyboardLayoutW(L"00000409",0);
     assert(layout);
-    event.type=KVM_EVENT_KEY;event.origin.identity=1;event.data.key.key='A';
-    event.data.key.scan_code=0x1e;event.data.key.pressed=TRUE;
+    event.type=KVM_EVENT_KEY;event.origin.identity=1;event.data.key=transition(0x1e,'A',FALSE);
     translate(&state,&event,0,layout,records,&count);
     assert(count==1 && records[0].Event.KeyEvent.uChar.UnicodeChar==L'a');line[0]=records[0];
     assert(event.data.key.scan_code==0x1e && !event.data.key.utf16);
-    event.data.key.key='B';event.data.key.scan_code=0x30;
+    event.data.key=transition(0x30,'B',FALSE);
     translate(&state,&event,SHIFT_PRESSED,layout,records,&count);
     assert(count==1 && records[0].Event.KeyEvent.uChar.UnicodeChar==L'B');line[1]=records[0];
-    event.data.key.key=LIB_KEY_ENTER;event.data.key.scan_code=0x1c;
+    event.data.key=transition(0x1c,VK_RETURN,FALSE);
     translate(&state,&event,0,layout,records,&count);
     assert(count==1 && records[0].Event.KeyEvent.uChar.UnicodeChar==L'\r');line[2]=records[0];
     event.data.key.pressed=FALSE;
@@ -89,23 +99,22 @@ static void native_tests(BOOL cooked)
     {
         HKL international=LoadKeyboardLayoutW(L"00020409",0);
         assert(international);
-        event.type=KVM_EVENT_KEY;event.data.key.pressed=TRUE;
-        event.data.key.key='\'';event.data.key.scan_code=0x28;
+        event.data.key=transition(0x28,VK_OEM_7,FALSE);
         translate(&state,&event,0,international,records,&count);
         assert(count==1 && !records[0].Event.KeyEvent.uChar.UnicodeChar);
-        event.data.key.key='E';event.data.key.scan_code=0x12;
+        event.data.key=transition(0x12,'E',FALSE);
         translate(&state,&event,0,international,records,&count);
         assert(count==1 && records[0].Event.KeyEvent.uChar.UnicodeChar==0xe9);
-        event.data.key.key='\'';event.data.key.scan_code=0x28;
+        event.data.key=transition(0x28,VK_OEM_7,FALSE);
         translate(&state,&event,0,international,records,&count);
         assert(!input_flush_layout(&state.input));
-        event.data.key.key='E';event.data.key.scan_code=0x12;
+        event.data.key=transition(0x12,'E',FALSE);
         translate(&state,&event,0,international,records,&count);
         assert(count==1 && records[0].Event.KeyEvent.uChar.UnicodeChar==L'e');
         assert(!input_flush_layout(&state.input));
-        event.data.key.key='\'';event.data.key.scan_code=0x28;
+        event.data.key=transition(0x28,VK_OEM_7,FALSE);
         translate(&state,&event,0,international,records,&count);
-        event.data.key.key='B';event.data.key.scan_code=0x30;
+        event.data.key=transition(0x30,'B',FALSE);
         translate(&state,&event,0,international,records,&count);
         assert(count==2 && records[0].Event.KeyEvent.uChar.UnicodeChar==L'\'' &&
             records[0].Event.KeyEvent.wVirtualScanCode==0 &&
@@ -245,7 +254,7 @@ static void transitions(void)
     message m={.layout=layout,.event={.type=KVM_EVENT_KEY,.origin={37,KVM_INPUT_WINDOW}}};
     lib_key_event *key=&m.event.data.key;
     s.window=TRUE;s.source[1]=37;
-    *key=(lib_key_event){.scan_code=0x1e,.key='A',.pressed=1};
+    *key=transition(0x1e,'A',FALSE);
     HANDLE ready=s.input_ready;s.input_ready=NULL;
     assert(handle(&s,&m)==ERROR_INVALID_HANDLE && !s.input.count);
     s.input_ready=ready;
@@ -261,13 +270,14 @@ static void transitions(void)
     assert(!handle(&s,&m) && !keys(&s,out));
     puts("PASS failed sink does not commit press/release; reset sends one matching break");
     m.event.type=KVM_EVENT_KEY;
-    *key=(lib_key_event){.scan_code=0x1d,.key=LIB_KEY_CONTROL,.flags=LIB_KEY_FLAG_EXTENDED,.pressed=1,
-        .modifiers=LIB_KEY_MODIFIER_CONTROL};
+    *key=transition(0x1d,VK_RCONTROL,TRUE);
+    key->modifiers=LIB_KEY_MODIFIER_CONTROL;
     m.controls=RIGHT_CTRL_PRESSED|NUMLOCK_ON;
     assert(!handle(&s,&m) && !handle(&s,&m));
     assert(keys(&s,out)==2 && out->Event.KeyEvent.wVirtualKeyCode==VK_CONTROL);
     assert(out->Event.KeyEvent.dwControlKeyState==(ENHANCED_KEY|m.controls));
-    *key=(lib_key_event){.scan_code=0x1e,.key='A',.pressed=1,.modifiers=LIB_KEY_MODIFIER_CONTROL};
+    *key=transition(0x1e,'A',FALSE);
+    key->modifiers=LIB_KEY_MODIFIER_CONTROL;
     assert(!handle(&s,&m) && keys(&s,out)==1);
     assert(!input_reset(&s) && keys(&s,out)==2);
     assert(!out->Event.KeyEvent.bKeyDown && out->Event.KeyEvent.wVirtualScanCode==0x1e);
@@ -290,11 +300,14 @@ static void transitions(void)
         {0x38,VK_MENU,LIB_KEY_ALT,RIGHT_ALT_PRESSED|LEFT_CTRL_PRESSED,TRUE},
         {0x46,VK_CANCEL,LIB_KEY_BREAK,LEFT_CTRL_PRESSED,TRUE},
         {0x45,VK_PAUSE,LIB_KEY_PAUSE,0,FALSE},
-        {0x2a,VK_SHIFT,LIB_KEY_SHIFT,SHIFT_PRESSED,FALSE}
+        {0x2a,VK_SHIFT,LIB_KEY_SHIFT,SHIFT_PRESSED,FALSE},
+        {0x4f,VK_NUMPAD1,LIB_KEY_KEYPAD_1,NUMLOCK_ON,FALSE},
+        {0x4f,VK_END,LIB_KEY_END,0,FALSE},
+        {0x4f,VK_END,LIB_KEY_END,0,TRUE}
     };
     for(unsigned i=0;i<ARRAYSIZE(cases);i++){
-        *key=(lib_key_event){.scan_code=cases[i].scan,.key=cases[i].code,.pressed=1,
-            .flags=cases[i].extended?LIB_KEY_FLAG_EXTENDED:0};
+        *key=transition(cases[i].scan,cases[i].vk,cases[i].extended);
+        assert(key->key==cases[i].code);
         DWORD n;
         translate(&s,&m.event,cases[i].controls,layout,out,&n);
         assert(n==1 && out->Event.KeyEvent.bKeyDown && out->Event.KeyEvent.wVirtualKeyCode==cases[i].vk);

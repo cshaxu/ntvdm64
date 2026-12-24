@@ -273,13 +273,14 @@ int main(void)
         puts("PASS common frame mouse wire: signed motion, geometry, modifiers, button/action validation");
     }
     {
-        DWORD sequence=owner->sequence;
+        CHECK(owner->frame);
+        DWORD sequence=owner->frame->sequence;
         operation(CONSOLE_IO_SCREEN_INFO);
-        CHECK(!submit(owner) && reply.result && owner->sequence==sequence);
+        CHECK(!submit(owner) && reply.result && owner->frame->sequence==sequence);
         operation(CONSOLE_IO_CURSOR_POSITION);packet.state.x=-1;
-        CHECK(!submit(owner) && !reply.result && owner->sequence==sequence);
+        CHECK(!submit(owner) && !reply.result && owner->frame->sequence==sequence);
         packet.state.x=3;
-        CHECK(!submit(owner) && reply.result && owner->sequence!=sequence);
+        CHECK(!submit(owner) && reply.result && owner->frame->sequence!=sequence);
         CHECK(!fixture_drain(owner));
     }
     {
@@ -296,7 +297,7 @@ int main(void)
             CHECK(FillConsoleOutputCharacterW(owner->grid.page,(WCHAR)('A'+row%26),120,
                 (COORD){0,(SHORT)row},&count) && count==120);
         CHECK(SetConsoleCursorPosition(owner->grid.page,cursor_at));
-        CHECK(!test_prepare_vga(owner->grid.page,&logical));
+        CHECK(!test_prepare_vga(&owner->grid.page,&logical));
         CHECK(GetConsoleScreenBufferInfo(owner->grid.page,&actual));
         CHECK(actual.dwSize.X==80 && actual.dwSize.Y==43 && logical.Right==79 && logical.Bottom==42);
         /* The retained cell-grid primitive wraps an out-of-range X to zero;
@@ -307,7 +308,7 @@ int main(void)
 
         for(index=0;index<ARRAYSIZE(heights);++index) {
             logical=(SMALL_RECT){0,0,79,heights[index]-1};
-            CHECK(!test_prepare_vga(owner->grid.page,&logical));
+            CHECK(!test_prepare_vga(&owner->grid.page,&logical));
             owner->grid.view=logical;
             operation(CONSOLE_IO_SCREEN_INFO);
             CHECK(!submit(owner) && reply.result);
@@ -316,33 +317,33 @@ int main(void)
         }
         for(index=0;index<ARRAYSIZE(input_heights);++index) {
             logical=(SMALL_RECT){0,0,79,input_heights[index]-1};
-            CHECK(!test_prepare_vga(owner->grid.page,&logical));
+            CHECK(!test_prepare_vga(&owner->grid.page,&logical));
             CHECK(logical.Right==79 && logical.Bottom==output_heights[index]-1);
         }
         logical=(SMALL_RECT){0,0,119,39};saved=logical;
-        CHECK(test_prepare_vga(INVALID_HANDLE_VALUE,&logical)==ERROR_INVALID_HANDLE);
+        CHECK(test_prepare_vga(&(HANDLE){INVALID_HANDLE_VALUE},&logical)==ERROR_INVALID_HANDLE);
         CHECK(!memcmp(&logical,&saved,sizeof(saved)));
-        CHECK(!test_prepare_vga(owner->grid.page,&logical));
+        CHECK(!test_prepare_vga(&owner->grid.page,&logical));
         CHECK(logical.Right==79 && logical.Bottom==42);
         CHECK(ntvdm_console_return_height(40)==43);
         /* The underlying storage operation must not round to VGA modes or
          * force 80 columns. Only the worker's compatibility selector does. */
-        CHECK(!fixture_fit(owner->grid.page,&logical,(COORD){100,35}));
+        CHECK(!fixture_fit(&owner->grid.page,&logical,(COORD){100,35}));
         CHECK(GetConsoleScreenBufferInfo(owner->grid.page,&actual));
         CHECK(actual.dwSize.X==100 && actual.dwSize.Y==35 &&
             logical.Right==99 && logical.Bottom==34);
-        CHECK(!fixture_fit(owner->grid.page,&logical,(COORD){80,30}));
+        CHECK(!fixture_fit(&owner->grid.page,&logical,(COORD){80,30}));
         CHECK(GetConsoleScreenBufferInfo(owner->grid.page,&actual));
         CHECK(actual.dwSize.X==80 && actual.dwSize.Y==30 &&
             logical.Right==79 && logical.Bottom==29);
         owner->grid.view=saved=logical;
-        CHECK(fixture_fit(owner->grid.page,&logical,(COORD){0,25})==ERROR_INVALID_PARAMETER);
-        CHECK(fixture_fit(owner->grid.page,&logical,(COORD){80,0})==ERROR_INVALID_PARAMETER);
-        CHECK(fixture_fit(owner->grid.page,&logical,(COORD){-1,25})==ERROR_INVALID_PARAMETER);
+        CHECK(fixture_fit(&owner->grid.page,&logical,(COORD){0,25})==ERROR_INVALID_PARAMETER);
+        CHECK(fixture_fit(&owner->grid.page,&logical,(COORD){80,0})==ERROR_INVALID_PARAMETER);
+        CHECK(fixture_fit(&owner->grid.page,&logical,(COORD){-1,25})==ERROR_INVALID_PARAMETER);
         CHECK(!memcmp(&logical,&saved,sizeof(saved)));
         CHECK(GetConsoleScreenBufferInfo(owner->grid.page,&actual) &&
             actual.dwSize.X==80 && actual.dwSize.Y==30);
-        CHECK(fixture_fit(INVALID_HANDLE_VALUE,&logical,(COORD){80,28})==ERROR_INVALID_HANDLE);
+        CHECK(fixture_fit(&(HANDLE){INVALID_HANDLE_VALUE},&logical,(COORD){80,28})==ERROR_INVALID_HANDLE);
         CHECK(!memcmp(&logical,&saved,sizeof(saved)));
         puts("PASS explicit text storage geometry: exact 100x35/80x30, invalid dimensions/handle preserve acknowledgement, no VGA selection");
 

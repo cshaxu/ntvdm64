@@ -1,5 +1,5 @@
 #pragma once
-#include "compat/include/console_grid.h"
+#include <windows.h>
 #include "compat/include/console_io.h"
 #include "compat/include/console_video_buffer.h"
 #include "kvm/base/publisher_interface.h"
@@ -10,9 +10,8 @@ typedef struct {
     BOOL deferred;
     SMALL_RECT view, pending;
     SHORT first, last;
-    DWORD input_mode, revision;
+    DWORD input_mode;
     int pointer;
     UINT code_page;
     kvm_console_character_map map;
-    console_text_configuration config;
 } frontend_grid;

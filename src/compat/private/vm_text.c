@@ -183,7 +183,7 @@ static DWORD dispatch(Screen *s,const console_io_request *q,console_io_reply *r,
     case CONSOLE_IO_PUBLICATION_ABORT:ntvdm_vm_text_finish(s,ERROR_OPERATION_ABORTED);return 0;
     case CONSOLE_IO_CODE_PAGE:r->state.count=p->codepage;return 0;
     case CONSOLE_IO_WINDOW_QUERY:
-        if(m!=CONSOLE_WINDOW_TEXT_FRAME_REQUIRED && m!=CONSOLE_WINDOW_PRESENTATION_ONLY)return ERROR_NOT_SUPPORTED;
+        if(m!=CONSOLE_WINDOW_TEXT_FRAME_REQUIRED)return ERROR_NOT_SUPPORTED;
         r->state.left=1;return 0;
     case CONSOLE_IO_SNAPSHOT_BEGIN:case CONSOLE_IO_SNAPSHOT_END:case CONSOLE_IO_SCREEN_INFO:
         r->state=(console_io_state){.x=p->x,.y=p->y,.width=w,.height=h,.attribute=s->attr,
@@ -201,13 +201,7 @@ static DWORD dispatch(Screen *s,const console_io_request *q,console_io_reply *r,
         return 0;
     }
     case CONSOLE_IO_READ_CELLS_A:case CONSOLE_IO_READ_CELLS_W:return tile(p,q,r,FALSE);
-    case CONSOLE_IO_READ_TEXT_CONFIGURATION:
-        if(!f->configuration_serial)return ERROR_NOT_FOUND;
-        if(!r->data || a->count>=sizeof f->configuration || (!m && a->count))return ERROR_INVALID_PARAMETER;
-        if(m && m!=f->configuration_serial)return ERROR_RETRY;
-        r->state.count=sizeof f->configuration;r->state.mode=f->configuration_serial;
-        r->bytes=min(CONSOLE_IO_TILE_BYTES,r->state.count-a->count);
-        memcpy(r->data,(BYTE *)&f->configuration+a->count,r->bytes);return 0;
+    case CONSOLE_IO_READ_TEXT_CONFIGURATION:return frontend_video_read_config(f,a,r);
     case CONSOLE_IO_BUFFER_SIZE:
         if(a->width<1 || a->height<1)return ERROR_INVALID_PARAMETER;
         return w==(unsigned)a->width && h==(unsigned)a->height?0:ERROR_NOT_SUPPORTED;

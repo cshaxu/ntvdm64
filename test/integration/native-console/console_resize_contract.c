@@ -1,7 +1,18 @@
 /* Native regression for the NT4 row-preserving resize binding. */
 #include <windows.h>
 #include <stdio.h>
-#include "compat/include/console_grid.h"
+#include "ntcon-exe/page.inc"
+static DWORD resize(HANDLE *page,COORD size,BOOL viewport)
+{
+    CONSOLE_SCREEN_BUFFER_INFO b;
+    if(!GetConsoleScreenBufferInfo(*page,&b))return GetLastError();
+    SMALL_RECT from=viewport?b.srWindow:grid_rect(b.dwSize);
+    HANDLE next;
+    DWORD error=grid_page(*page,&from,size,FALSE,&next);
+    if(error)return error;
+    CloseHandle(*page);*page=next;
+    return 0;
+}
 #define CHECK(x) do { if (!(x)) { fprintf(stderr,"FAIL line=%d error=%lu\n",__LINE__,GetLastError()); return 1; } } while (0)
 int main(int argc, char **argv)
 {
@@ -37,7 +48,8 @@ int main(int argc, char **argv)
         CHECK(info.dwSize.X==80 && info.dwSize.Y==25);
         CHECK(info.dwCursorPosition.X==70 && info.dwCursorPosition.Y==20);
         size.X=40; size.Y=12;
-        CHECK(opennt_console_resize_grid(output,size,pass));
+        if(pass)CHECK(SetConsoleWindowInfo(output,TRUE,&rect));
+        CHECK(!resize(&output,size,pass));
         CHECK(GetConsoleScreenBufferInfo(output,&info));
         CHECK(info.dwCursorPosition.X==0 && info.dwCursorPosition.Y==11);
         rect.Left=rect.Top=0;rect.Right=39;rect.Bottom=11;
@@ -45,7 +57,7 @@ int main(int argc, char **argv)
         for(y=0;y<12;++y)for(x=0;x<40;++x)
             CHECK(readback[y*40+x].Char.UnicodeChar==(WCHAR)(L'A'+y+9));
         size.X=80;size.Y=25;
-        CHECK(opennt_console_resize_grid(output,size,FALSE));
+        CHECK(!resize(&output,size,FALSE));
         rect.Right=79;rect.Bottom=24;
         CHECK(ReadConsoleOutputW(output,readback,size,zero,&rect));
         for(y=0;y<25;++y)for(x=0;x<80;++x) {
@@ -56,10 +68,10 @@ int main(int argc, char **argv)
     readonly=CreateFileW(L"CONOUT$",GENERIC_READ,FILE_SHARE_READ|FILE_SHARE_WRITE,
         NULL,OPEN_EXISTING,0,NULL);
     CHECK(readonly!=INVALID_HANDLE_VALUE);
-    CHECK(!opennt_console_resize_grid(readonly,size,FALSE));
+    CHECK(grid_cells(readonly,(SMALL_RECT){0},cells,(COORD){1,1},TRUE)!=0);
     CloseHandle(readonly);
-    CHECK(!opennt_console_resize_grid(INVALID_HANDLE_VALUE,size,FALSE));
-    size.X=0; CHECK(!opennt_console_resize_grid(output,size,FALSE));
+    CHECK(resize(&(HANDLE){INVALID_HANDLE_VALUE},size,FALSE)==ERROR_INVALID_HANDLE);
+    size.X=0; CHECK(resize(&output,size,FALSE)==ERROR_INVALID_PARAMETER);
     rect.Left=10;rect.Right=5;
     CHECK(!SetConsoleWindowInfo(output,TRUE,&rect));
     CloseHandle(output);FreeConsole();
