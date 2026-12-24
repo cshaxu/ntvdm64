@@ -12,10 +12,7 @@ static DWORD grid_init(frontend_session *s,HANDLE root)
     g->view=b.srWindow;
     g->state=(console_io_state){.width=b.dwSize.X,.height=b.dwSize.Y,.x=b.dwCursorPosition.X,.y=b.dwCursorPosition.Y,
         .attribute=b.wAttributes,.cursor_size=c.dwSize,.cursor_visible=!!c.bVisible};
-    for(int i=0;i<16;i++){
-        COLORREF color=b.ColorTable[i];
-        s->video.configuration.palette[i]=RGB(GetBValue(color),GetGValue(color),GetRValue(color));
-    }
+    console_encode_palette(s->video.configuration.palette,b.ColorTable);
     return 0;
 }
 static DWORD grid_materialize(frontend_session *s)
@@ -123,7 +120,7 @@ static DWORD grid_stage(frontend_session *s,const console_video_description *d,B
     if(!cp)return GetLastError();
     if(cp!=g->code_page){
         kvm_types_console_character_map map={0};
-        for(int i=0;i<256;i++){
+        for(unsigned i=0;i<KVM_TYPES_WINDOW_FONT_GLYPHS;i++){
             char byte=(char)i;
             if(!MultiByteToWideChar(cp,0,&byte,1,&map.primary[i],1))return GetLastError();
         }
@@ -208,12 +205,11 @@ static lib_status grid_native(frontend_session *s,kvm_types_text_frame *t,COORD 
             continue;
         }
         if((flags&(COMMON_LVB_LEADING_BYTE|COMMON_LVB_TRAILING_BYTE)) || ch-0xd800u<0x800u)ch=0xfffd;
-        if(t->font && ch!=0xfffd){
-            const WCHAR *map=g->map.primary;
-            const WCHAR *found=ch<256 && map[ch]==ch?map+ch:wmemchr(map,(WCHAR)ch,256);
-            if(found)ch=KVM_TYPES_TEXT_GLYPH_BASE+(unsigned)(found-map)+(alternate && (flags&8)?256:0);
-        }
-        t->cells[i]=kvm_base_text_character(ch,color,KVM_TYPES_TEXT_NARROW);
+        const WCHAR *map=g->map.primary,*found=NULL;
+        if(t->font && ch!=0xfffd)
+            found=ch<KVM_TYPES_WINDOW_FONT_GLYPHS && map[ch]==ch?map+ch:wmemchr(map,(WCHAR)ch,KVM_TYPES_WINDOW_FONT_GLYPHS);
+        t->cells[i]=found?kvm_base_text_glyph((unsigned)(found-map)+(alternate && (flags&8)?KVM_TYPES_WINDOW_FONT_GLYPHS:0),color):
+            kvm_base_text_character(ch,color,KVM_TYPES_TEXT_NARROW);
     }
     return LIB_STATUS_OK;
 }
@@ -258,7 +254,7 @@ static lib_status grid_capture(void *context,kvm_types_window_frame_storage *slo
             unsigned step=d->stride/d->width;
             p+=sizeof *style;
             for(int i=0;i<n.X*n.Y;i++,p+=step){
-                unsigned glyph=*p+(font->attribute_font_select && (p[1]&8)?256:0);
+                unsigned glyph=*p+(font->attribute_font_select && (p[1]&8)?KVM_TYPES_WINDOW_FONT_GLYPHS:0);
                 t->cells[i]=kvm_base_text_glyph(glyph,p[1]|(step==3 && p[2]?256:0));
             }
         }else if((status=grid_native(s,t,n,font->attribute_font_select))!=LIB_STATUS_OK)return status;

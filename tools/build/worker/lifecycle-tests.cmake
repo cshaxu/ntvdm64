@@ -58,6 +58,7 @@ set(lifecycle_worker_inputs
   monitor-bindings.lib
   kernel-vdm-printer.lib
   debugger-bindings.lib
+  obj/compat/package_load.obj shared/lib/base.lib
   session.lib
   mvdm-softpc-effective-address.lib
   obj/compat/ccpu_host.obj

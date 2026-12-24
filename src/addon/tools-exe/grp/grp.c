@@ -19,31 +19,8 @@ static void write_u16(BYTE *bytes, DWORD offset, WORD value)
     bytes[offset + 1] = (BYTE)(value >> 8);
 }
 
-static BOOL read_file(const wchar_t *path, BYTE **out, DWORD *length)
-{
-    HANDLE file;
-    DWORD read = 0;
-    LARGE_INTEGER size;
-
-    *out = NULL;
-    file = CreateFileW(path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING,
-                       FILE_ATTRIBUTE_NORMAL, NULL);
-    if (file == INVALID_HANDLE_VALUE) return FALSE;
-    if (!GetFileSizeEx(file, &size) || size.QuadPart < 0x22 || size.QuadPart > 0xffffu) {
-        CloseHandle(file);
-        return FALSE;
-    }
-    *length = (DWORD)size.QuadPart;
-    if (!(*out = HeapAlloc(GetProcessHeap(), 0, *length)) ||
-        !ReadFile(file, *out, *length, &read, NULL) || read != *length) {
-        CloseHandle(file);
-        if (*out) HeapFree(GetProcessHeap(), 0, *out);
-        *out = NULL;
-        return FALSE;
-    }
-    CloseHandle(file);
-    return TRUE;
-}
+#define FILE_HELPERS_MAX_BYTES 65535u
+#include "../../common/file-helpers.h"
 
 static BOOL write_atomic(const wchar_t *path, const BYTE *bytes, DWORD length)
 {
@@ -129,7 +106,7 @@ static BOOL item_field(const wchar_t *file, unsigned index, const wchar_t *field
 {
     BYTE *input=NULL,*output=NULL; DWORD length,count,tag,at,offset=0,oldsize=0,i,cursor;
     WORD item; char *encoded=NULL; int bytes; BOOL used=FALSE,ok=FALSE,directory;
-    if (!read_file(file,&input,&length) || !group_valid(input,length,&count) || !index || index>count) goto done;
+    if (!read_all(file,&input,&length) || !group_valid(input,length,&count) || !index || index>count) goto done;
     item=read_u16(input,0x22+(index-1)*2); tag=read_u16(input,6);
     if (!item) {
         if (_wcsicmp(field,L"name") && _wcsicmp(field,L"program") &&
@@ -179,7 +156,7 @@ static BOOL item_field(const wchar_t *file, unsigned index, const wchar_t *field
     write_u16(output,4,(WORD)(0-cursor));ok=write_atomic(file,output,length);
 done:
     if(encoded)HeapFree(GetProcessHeap(),0,encoded);if(output)HeapFree(GetProcessHeap(),0,output);
-    if(input)HeapFree(GetProcessHeap(),0,input);return ok;
+    lib_release(input);return ok;
 }
 static BOOL show(const wchar_t *path)
 {
@@ -187,7 +164,7 @@ static BOOL show(const wchar_t *path)
     DWORD length, item_count, i;
     BOOL ok = FALSE;
 
-    if (!read_file(path, &input, &length) || !group_valid(input, length, &item_count)) goto done;
+    if (!read_all(path, &input, &length) || !group_valid(input, length, &item_count)) goto done;
     for (i = 0; i < item_count; ++i) {
         WORD item = read_u16(input, 0x22 + i * 2u);
         WORD executable;
@@ -199,7 +176,7 @@ static BOOL show(const wchar_t *path)
     }
     ok = TRUE;
 done:
-    if (input) HeapFree(GetProcessHeap(), 0, input);
+    lib_release(input);
     return ok;
 }
 
@@ -209,9 +186,9 @@ int wmain(int argc, wchar_t **argv)
     _setmode(_fileno(stdout),_O_U8TEXT);
 
     if (argc==3 && !_wcsicmp(argv[1],L"count")) {
-        BYTE *input=NULL; DWORD length,count=0; BOOL valid=read_file(argv[2],&input,&length) && group_valid(input,length,&count);
+        BYTE *input=NULL; DWORD length,count=0; BOOL valid=read_all(argv[2],&input,&length) && group_valid(input,length,&count);
         if(valid)wprintf(L"%lu\n",(unsigned long)count);
-        if(input)HeapFree(GetProcessHeap(),0,input);return valid?0:1;
+        lib_release(input);return valid?0:1;
     }
     if (argc>=5 && (!_wcsicmp(argv[1],L"get") || !_wcsicmp(argv[1],L"set"))) {
         BOOL set=!_wcsicmp(argv[1],L"set"); int base=set?6:5; UINT cp=GetACP(); wchar_t *end;

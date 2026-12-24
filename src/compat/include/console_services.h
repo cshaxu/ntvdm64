@@ -5,6 +5,10 @@ C_ASSERT(sizeof(INPUT_RECORD)==20 && sizeof(KEY_EVENT_RECORD)==16 && sizeof(MOUS
     offsetof(INPUT_RECORD,Event.KeyEvent.dwControlKeyState)==offsetof(console_io_input,event.key.control) &&
     offsetof(INPUT_RECORD,Event.MouseEvent.dwControlKeyState)==offsetof(console_io_input,event.mouse.control) &&
     offsetof(INPUT_RECORD,Event)==offsetof(console_io_input,event));
+static inline void console_encode_palette(uint32_t *rgb,const COLORREF *c)
+{
+    for(int i=0;i<16;i++)rgb[i]=RGB(GetBValue(c[i]),GetGValue(c[i]),GetRValue(c[i]));
+}
 static inline console_io_input console_encode_key(const KEY_EVENT_RECORD *src) {
     console_io_input input={.type=KEY_EVENT};
     memcpy(&input.event,src,sizeof *src);

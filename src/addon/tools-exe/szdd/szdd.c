@@ -17,33 +17,8 @@ static int fail(const wchar_t *message)
     return 1;
 }
 
-static BOOL read_input(const wchar_t *path, BYTE **bytes, DWORD *length)
-{
-    HANDLE file = INVALID_HANDLE_VALUE;
-    LARGE_INTEGER size;
-    DWORD read = 0;
-    BYTE *buffer = NULL;
-    BOOL ok = FALSE;
-
-    *bytes = NULL;
-    *length = 0;
-    file = CreateFileW(path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING,
-                       FILE_ATTRIBUTE_NORMAL, NULL);
-    if (file == INVALID_HANDLE_VALUE || !GetFileSizeEx(file, &size) ||
-        size.QuadPart < 0 || size.QuadPart > 0x7fffffffu) goto done;
-    buffer = HeapAlloc(GetProcessHeap(), 0, (SIZE_T)size.QuadPart);
-    if (size.QuadPart && buffer == NULL) goto done;
-    if (size.QuadPart && (!ReadFile(file, buffer, (DWORD)size.QuadPart, &read, NULL) ||
-                          read != (DWORD)size.QuadPart)) goto done;
-    *bytes = buffer;
-    *length = (DWORD)size.QuadPart;
-    buffer = NULL;
-    ok = TRUE;
-done:
-    if (buffer) HeapFree(GetProcessHeap(), 0, buffer);
-    if (file != INVALID_HANDLE_VALUE) CloseHandle(file);
-    return ok;
-}
+#define FILE_HELPERS_MAX_BYTES 0x7fffffffu
+#include "../../common/file-helpers.h"
 
 static BOOL write_exact(HANDLE file, const void *bytes, DWORD length)
 {
@@ -72,7 +47,7 @@ int wmain(int argc, wchar_t **argv)
         fwprintf(stderr, L"Usage: SZDD.EXE input.exe output.ex_\n");
         return 64;
     }
-    if (!read_input(argv[1], &input, &input_length)) return fail(L"read input");
+    if (!read_all(argv[1], &input, &input_length)) return fail(L"read input");
     output = CreateFileW(argv[2], GENERIC_WRITE, 0, NULL, CREATE_NEW,
                          FILE_ATTRIBUTE_NORMAL, NULL);
     if (output == INVALID_HANDLE_VALUE) goto done;
@@ -102,7 +77,7 @@ done:
         DeleteFileW(argv[2]);
         SetLastError(error);
     }
-    if (input) HeapFree(GetProcessHeap(), 0, input);
+    lib_release(input);
     if (result) return fail(L"write output");
     return 0;
 }

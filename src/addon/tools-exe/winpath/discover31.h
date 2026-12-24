@@ -12,30 +12,7 @@ static BOOL ordinary_file(const wchar_t *path)
            !(attributes & (FILE_ATTRIBUTE_DIRECTORY | FILE_ATTRIBUTE_REPARSE_POINT));
 }
 
-static BOOL read_text(const wchar_t *path, char **out)
-{
-    HANDLE file;
-    DWORD length, read = 0;
-    LARGE_INTEGER size;
-
-    *out = NULL;
-    file = CreateFileW(path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING,
-                       FILE_ATTRIBUTE_NORMAL, NULL);
-    if (file == INVALID_HANDLE_VALUE) return FALSE;
-    if (!GetFileSizeEx(file, &size) || size.QuadPart < 0 || size.QuadPart > 1024u * 1024u) {
-        CloseHandle(file); return FALSE;
-    }
-    length = (DWORD)size.QuadPart;
-    if (!(*out = HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, (SIZE_T)length + 1)) ||
-        !ReadFile(file, *out, length, &read, NULL) || read != length) {
-        CloseHandle(file);
-        if (*out) HeapFree(GetProcessHeap(), 0, *out);
-        *out = NULL;
-        return FALSE;
-    }
-    CloseHandle(file);
-    return TRUE;
-}
+#include "../../common/file-helpers.h"
 
 static BOOL existing_relative_path(const wchar_t *root, const char *suffix, UINT codepage)
 {
@@ -60,11 +37,19 @@ static BOOL existing_relative_path(const wchar_t *root, const char *suffix, UINT
 static BOOL discover_old_root(const wchar_t *root, char old_root[MAX_PATH], UINT codepage)
 {
     wchar_t program_manager[MAX_PATH];
-    char *contents = NULL, *line;
+    char *contents, *line;
+    storage_path name;
+    void *bytes;
+    lib_size size;
     BOOL found = FALSE;
 
     if (!join_path(program_manager, MAX_PATH, root, L"PROGMAN.INI") ||
-        !ordinary_file(program_manager) || !read_text(program_manager, &contents)) return FALSE;
+        !ordinary_file(program_manager) || !storage_name(program_manager, name) ||
+        lib_storage_file_read_owned(name, 1024u * 1024u, &bytes, &size)) return FALSE;
+    /* A legacy INI can have a padded tail after the first NUL. */
+    contents = lib_reallocate(bytes, size + 1);
+    if (!contents) { lib_release(bytes); return FALSE; }
+    contents[size] = 0;
     for (line = contents; line && *line;) {
         char *line_end = strpbrk(line, "\r\n");
         char *equals, *slash = NULL, *scan;
@@ -88,7 +73,7 @@ static BOOL discover_old_root(const wchar_t *root, char old_root[MAX_PATH], UINT
                     !MultiByteToWideChar(codepage, MB_ERR_INVALID_CHARS, equals + 1, -1, b, MAX_PATH) ||
                     CompareStringOrdinal(a, -1, b, -1, TRUE) != CSTR_EQUAL) {
                     *slash = '\\'; if (line_end) *line_end = saved;
-                    HeapFree(GetProcessHeap(), 0, contents); return FALSE;
+                    lib_release(contents); return FALSE;
                 }
             }
             *slash = '\\';
@@ -98,7 +83,7 @@ static BOOL discover_old_root(const wchar_t *root, char old_root[MAX_PATH], UINT
         line = line_end + 1;
         if (saved == '\r' && *line == '\n') ++line;
     }
-    HeapFree(GetProcessHeap(), 0, contents);
+    lib_release(contents);
     return found;
 }
 

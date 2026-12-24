@@ -1,4 +1,5 @@
 #include "native_console_text_frame.h"
+#include "compat/include/console_services.h"
 static LONG limit(LONGLONG value,LONG extent){return (LONG)max(0,min(value,extent-1));}
 DWORD ntvwm_mouse_geometry(ntvwm_mouse *m,SMALL_RECT r,DWORD height)
 {
@@ -75,7 +76,7 @@ DWORD ntvwm_text_frame_pack(const CONSOLE_SCREEN_BUFFER_INFOEX *s,const CONSOLE_
     for(int y=r.Top;y<=r.Bottom && bpp==2;y++)
         for(int x=r.Left;x<=r.Right;x++)if(page[y*s->dwSize.X+x].Attributes&COMMON_LVB_UNDERSCORE){bpp=3;break;}
     *d=(console_video_description){.width=w,.height=h,.stride=w*bpp,.bytes=sizeof(*font)+w*h*bpp,.kind=CONSOLE_VIDEO_TEXT_FRAME};
-    ntvwm_palette(d->palette,s->ColorTable);
+    console_encode_palette(d->palette,s->ColorTable);
     *out=HeapAlloc(GetProcessHeap(),0,d->bytes);
     if(!*out)return ERROR_NOT_ENOUGH_MEMORY;
     console_text_style *f=(console_text_style *)*out;

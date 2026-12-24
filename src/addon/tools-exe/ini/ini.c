@@ -7,6 +7,8 @@
 #include <wchar.h>
 #include <fcntl.h>
 #include <io.h>
+#include "../../common/file-helpers.h"
+
 
 typedef struct { size_t begin,end,key,key_end,value,value_end,marker; unsigned section,occurrence; } Entry;
 typedef struct { size_t name,end,insert; } Section;
@@ -107,7 +109,7 @@ static int print_value(size_t a,size_t b,int escape)
 }
 int wmain(int argc,wchar_t **argv)
 {
-    HANDLE file=INVALID_HANDLE_VALUE;LARGE_INTEGER file_size;DWORD got,size;int result=2,reading,get,list,base,i,operation=0,created=0;
+    HANDLE file=INVALID_HANDLE_VALUE;int result=2,reading,get,list,base,i,operation=0,created=0;
     unsigned occurrence=0,section=0,matches=0,j;Entry *selected=NULL;char *value=NULL,*key=NULL;
     size_t start=0,finish=0;const wchar_t *source,*output=NULL,*section_name=NULL,*key_name=NULL;
     codepage=GetACP();
@@ -141,13 +143,9 @@ int wmain(int argc,wchar_t **argv)
         else goto done;
         if(base!=((operation<=2)?7:6)|| (operation==2&&occurrence))goto done;
     }
-    file=CreateFileW(source,GENERIC_READ,FILE_SHARE_READ,NULL,OPEN_EXISTING,FILE_ATTRIBUTE_NORMAL,NULL);
-    if(file==INVALID_HANDLE_VALUE){result=1;goto done;}
-    if(!GetFileSizeEx(file,&file_size)){result=1;goto done;}
-    if(file_size.QuadPart<0||file_size.QuadPart>16777216)goto done;size=(DWORD)file_size.QuadPart;
-    text=malloc((size_t)size+1);if(!text){result=1;goto done;}
-    if(!ReadFile(file,text,size,&got,NULL)||got!=size){result=1;goto done;}CloseHandle(file);file=INVALID_HANDLE_VALUE;
-    text[size]=0;length=size;if(memchr(text,0,length)||!parse())goto done;
+    lib_status status=read_text(source,FILE_HELPERS_MAX_BYTES,&text);
+    if(status){if(status!=LIB_STATUS_LIMIT_EXCEEDED&&status!=LIB_STATUS_INVALID_ARGUMENT)result=1;goto done;}
+    length=strlen(text);if(!parse())goto done;
     if(list){
         _setmode(_fileno(stdout),_O_BINARY);
         for(j=0;j<entry_count;j++){Entry *e=&entries[j];Section *s=&sections[e->section];
@@ -184,7 +182,7 @@ int wmain(int argc,wchar_t **argv)
     if(!emit(file,text+finish,length-finish)||!FlushFileBuffers(file))goto done;result=0;
 done:
     if(file!=INVALID_HANDLE_VALUE){CloseHandle(file);if(created&&result)DeleteFileW(output);}
-    free(value);free(key);free(text);free(entries);free(sections);
+    free(value);free(key);lib_release(text);free(entries);free(sections);
     if(result)fprintf(stderr,"INI: %s (exit %d)\n",result==2?"invalid or ambiguous input/arguments":"I/O failure",result);
     return result;
 }

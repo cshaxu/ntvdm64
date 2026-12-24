@@ -2,7 +2,8 @@
  * are sibling executables; no shell, PATH search or host-registry import. */
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
-#include <bcrypt.h>
+#include "lib/base/process_interface.h"
+#include "../../common/sha256.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -30,14 +31,11 @@ static BOOL rewrite_group(const wchar_t *);
 static BOOL path(wchar_t *out,const wchar_t *a,const wchar_t *b){return *a?join_path(out,MAX_PATH,a,b):wcscpy_s(out,MAX_PATH,b)==0;}
 static BOOL digest(const wchar_t *name,BYTE hash[32])
 {
-    HANDLE f=INVALID_HANDLE_VALUE;BCRYPT_ALG_HANDLE alg=NULL;BCRYPT_HASH_HANDLE h=NULL;
-    BYTE buffer[65536];DWORD n;BOOL ok=FALSE;
-    f=CreateFileW(name,GENERIC_READ,FILE_SHARE_READ,NULL,OPEN_EXISTING,FILE_FLAG_OPEN_REPARSE_POINT,NULL);
-    if(f==INVALID_HANDLE_VALUE)goto done;
-    if(BCryptOpenAlgorithmProvider(&alg,BCRYPT_SHA256_ALGORITHM,NULL,0)<0 || BCryptCreateHash(alg,&h,NULL,0,NULL,0,0)<0)goto done;
-    for(;;){if(!ReadFile(f,buffer,sizeof(buffer),&n,NULL))goto done;if(!n)break;if(BCryptHashData(h,buffer,n,0)<0)goto done;}
-    ok=BCryptFinishHash(h,hash,32,0)>=0;
-done:if(h)BCryptDestroyHash(h);if(alg)BCryptCloseAlgorithmProvider(alg,0);if(f!=INVALID_HANDLE_VALUE)CloseHandle(f);return ok;
+    HANDLE file=CreateFileW(name,GENERIC_READ,FILE_SHARE_READ,NULL,OPEN_EXISTING,FILE_FLAG_OPEN_REPARSE_POINT,NULL);
+    if(file==INVALID_HANDLE_VALUE)return FALSE;
+    BOOL ok=sha256_file(file,hash);
+    CloseHandle(file);
+    return ok;
 }
 static BOOL journal(BOOL write)
 {
@@ -121,9 +119,10 @@ static BOOL apply(void)
 }
 int wmain(int argc,wchar_t **argv)
 {
-    wchar_t *last;DWORD n,attributes;BOOL ok;int i;
+    char directory[3*MAX_PATH];DWORD n,attributes;BOOL ok;int i;
     cp=GetACP();
-    n=GetModuleFileNameW(NULL,siblings,MAX_PATH);if(!n||n>=MAX_PATH||!(last=wcsrchr(siblings,L'\\')))return 2;*last=0;
+    if(lib_base_process_executable_directory(directory,sizeof directory) ||
+       !MultiByteToWideChar(CP_UTF8,MB_ERR_INVALID_CHARS,directory,-1,siblings,MAX_PATH))return 2;
 
     if((argc==4||argc==6) && !wcscmp(argv[1],L"discover") && (!wcscmp(argv[2],L"30") || !wcscmp(argv[2],L"31") || !wcscmp(argv[2],L"32") || !wcscmp(argv[2],L"95"))){
         char old[MAX_PATH];wchar_t installed[MAX_PATH];DWORD length=GetFullPathNameW(argv[3],MAX_PATH,installed,NULL);

@@ -141,7 +141,10 @@ list(APPEND wow_register_imports
   /alternatename:_UnloadNetworkFonts@4=_UnloadNetworkFonts)
 target_link_options(wow32 PRIVATE ${wow_register_imports} "/map:${CMAKE_BINARY_DIR}/wow32.dll.map" "/def:${CMAKE_BINARY_DIR}/wow32-x86.def")
 set_property(TARGET wow32 APPEND PROPERTY LINK_DEPENDS "${CMAKE_BINARY_DIR}/wow32-x86.def")
+# Use the worker's C11 adapter and Lib objects, without compiling them a second time under /Gz.
+get_filename_component(worker_root "${NTVDM_PARENT_IMPORT_LIBRARY}" DIRECTORY)
 target_link_libraries(wow32 PRIVATE ${imports} "${NTVDM_PARENT_IMPORT_LIBRARY}"
+  "${worker_root}/obj/compat/package_load.obj" "${worker_root}/shared/lib/base.lib"
   ntdll userenv kernel32 user32 gdi32 imm32 advapi32 shell32 comdlg32 ole32 uuid version winmm wsock32 comctl32 oldnames legacy_stdio_definitions)
 if(NOT NTVDM_VSDEVCMD)
   set(NTVDM_VSDEVCMD "C:/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/Common7/Tools/VsDevCmd.bat")

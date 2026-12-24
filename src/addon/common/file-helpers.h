@@ -1,14 +1,36 @@
+#pragma once
+#include "lib/storage/file_interface.h"
+#include "lib/types/memory_interface.h"
+
 #ifndef FILE_HELPERS_MAX_BYTES
 #define FILE_HELPERS_MAX_BYTES 16777216u
 #endif
-static BOOL read_all(const wchar_t *path, BYTE **output, DWORD *length)
+
+/* The utilities receive UTF-16 argv. Storage takes UTF-8 paths and raw bytes. */
+typedef char storage_path[3 * 32768];
+static inline BOOL storage_name(const wchar_t *path, storage_path name)
 {
-    HANDLE file; LARGE_INTEGER size; DWORD read = 0; *output = NULL;
-    file = CreateFileW(path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, 0, NULL);
-    if (file == INVALID_HANDLE_VALUE) return FALSE;
-    if (!GetFileSizeEx(file, &size) || size.QuadPart < 0 || size.QuadPart > FILE_HELPERS_MAX_BYTES) { CloseHandle(file); return FALSE; }
-    *length = (DWORD)size.QuadPart;
-    if (!(*output = (BYTE *)HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, (SIZE_T)*length + 1)) ||
-        !ReadFile(file, *output, *length, &read, NULL) || read != *length) { if (*output) HeapFree(GetProcessHeap(), 0, *output); *output = NULL; CloseHandle(file); return FALSE; }
-    CloseHandle(file); return TRUE;
+    return WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS, path, -1, name, sizeof(storage_path), NULL, NULL) != 0;
+}
+
+static inline lib_status read_text(const wchar_t *path, DWORD maximum, char **out)
+{
+    storage_path name;
+    *out = NULL;
+    if (!storage_name(path, name))
+        return LIB_STATUS_IO_ERROR;
+    return lib_storage_file_read_text(name, maximum, out);
+}
+
+static inline BOOL read_all(const wchar_t *path, BYTE **output, DWORD *length)
+{
+    storage_path name;
+    void *bytes;
+    lib_size count;
+    *output = NULL;
+    if (!storage_name(path, name) ||
+        lib_storage_file_read_owned(name, FILE_HELPERS_MAX_BYTES, &bytes, &count)) return FALSE;
+    *output = bytes;
+    *length = (DWORD)count;
+    return TRUE;
 }

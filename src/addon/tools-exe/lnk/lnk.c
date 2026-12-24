@@ -13,6 +13,9 @@
 #include <fcntl.h>
 
 #define LIMIT (1024u*1024u)
+#define FILE_HELPERS_MAX_BYTES LIMIT
+#include "../../common/file-helpers.h"
+
 static const BYTE clsid[16]={1,0x14,2,0,0,0,0,0,0xc0,0,0,0,0,0,0,0x46};
 typedef struct { BYTE header[76]; wchar_t *target,*s[5]; DWORD extra; BOOL writable,target_changed; BYTE *prefix; DWORD prefix_length; } LINK;
 typedef struct { BYTE bytes[LIMIT]; DWORD used; } OUTPUT;
@@ -35,9 +38,8 @@ static wchar_t *decode(const BYTE *b,DWORD n,BOOL unicode,UINT cp){
 static wchar_t *cstring(const BYTE *b,DWORD n,DWORD at,UINT cp){DWORD end=at;if(at>=n)return NULL;while(end<n&&b[end])end++;return end<n?decode(b+at,end-at,FALSE,cp):NULL;}
 static wchar_t *wstring(const BYTE *b,DWORD n,DWORD at,UINT cp){DWORD end=at;if(at>=n)return NULL;while(end+1<n&&u16(b+end))end+=2;return end+1<n?decode(b+at,end-at,TRUE,cp):NULL;}
 static BOOL load(const wchar_t *path,LINK *v,UINT cp){
- HANDLE f;BYTE *b=NULL;DWORD n,got,at=76,flags,i;BOOL ok=FALSE;LARGE_INTEGER file_size;
- f=CreateFileW(path,GENERIC_READ,FILE_SHARE_READ,NULL,OPEN_EXISTING,0,NULL);if(f==INVALID_HANDLE_VALUE)return FALSE;
- if(!GetFileSizeEx(f,&file_size)||file_size.QuadPart<76||file_size.QuadPart>LIMIT)goto done;n=(DWORD)file_size.QuadPart;b=alloc(n);if(!b||!ReadFile(f,b,n,&got,NULL)||got!=n)goto done;
+ BYTE *b=NULL;DWORD n,at=76,flags,i;BOOL ok=FALSE;
+ if(!read_all(path,&b,&n)||n<76)goto done;
  if(u32(b)!=76||memcmp(b+4,clsid,16))goto done;memcpy(v->header,b,76);flags=u32(b+20);v->writable=!(flags&~0xffu);
  if(flags&1){DWORD end,j;WORD size;if(!take(&at,n,2))goto done;end=at+u16(b+at-2);if(end>n)goto done;j=at;
   for(;;){if(j+2>end)goto done;size=u16(b+j);if(!size){if(j+2!=end)goto done;break;}if(size<2||size>end-j)goto done;j+=size;}at=end;}
@@ -60,7 +62,7 @@ static BOOL load(const wchar_t *path,LINK *v,UINT cp){
  for(i=0;i<5;i++)if(flags&(4u<<i)){DWORD count,start;if(!take(&at,n,2))goto done;count=u16(b+at-2);if(flags&128)count*=2;start=at;if(!take(&at,n,count))goto done;v->s[i]=decode(b+start,count,!!(flags&128),cp);if(!v->s[i])goto done;}
  v->extra=n-at;if(v->extra){DWORD j=at;BOOL terminal=FALSE;while(j<n){DWORD size;if(n-j<4)goto done;size=u32(b+j);if(!size){if(j+4!=n)goto done;terminal=TRUE;break;}if(size<8||size>n-j)goto done;j+=size;}if(!terminal)goto done;if(v->extra!=4)v->writable=FALSE;}
  ok=TRUE;
-done:release(b);CloseHandle(f);return ok;
+done:lib_release(b);return ok;
 }
 static BOOL append(OUTPUT *o,const void *p,DWORD n){if(n>LIMIT-o->used)return FALSE;memcpy(o->bytes+o->used,p,n);o->used+=n;return TRUE;}
 static char *encode(const wchar_t *s,UINT cp,DWORD *count){

@@ -4,7 +4,7 @@
  */
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
-#include <bcrypt.h>
+#include "lib/base/sha256_interface.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <wchar.h>
@@ -107,7 +107,7 @@ static int flags_command(int argc, wchar_t **argv)
     result = 0;
 done:
     catalog_drop(&c);
-    if (data) HeapFree(GetProcessHeap(), 0, data);
+    lib_release(data);
     if (result) fwprintf(stderr, L"REG: flags rejected; input preserved\n");
     return result;
 }

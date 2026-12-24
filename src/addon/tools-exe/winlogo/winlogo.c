@@ -174,6 +174,6 @@ done:
     if (file != INVALID_HANDLE_VALUE) CloseHandle(file);
     if (selected) HeapFree(GetProcessHeap(), 0, selected);
     if (scratch) HeapFree(GetProcessHeap(), 0, scratch);
-    if (input) HeapFree(GetProcessHeap(), 0, input);
+    lib_release(input);
     return result;
 }

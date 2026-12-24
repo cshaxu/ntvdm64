@@ -53,8 +53,6 @@ static BOOL batch_parse(RegBatch *batch, const Catalog *c, BYTE *bytes, DWORD si
     DWORD *table = NULL, cap = 1, mask, i, line_number = 0;
     char *line = (char *)bytes, *end = (char *)bytes + size;
     BOOL ok = FALSE;
-    if (memchr(bytes, 0, size)) return FALSE;
-    bytes[size] = 0;
     while (cap < c->row_count * 2 + 1) cap *= 2;
     mask = cap - 1; table = calloc(cap, sizeof(*table));
     batch->by_row = calloc(c->row_count ? c->row_count : 1, sizeof(*batch->by_row));
@@ -356,21 +354,21 @@ static BOOL batch_shcc(const Catalog *c, const RegBatch *batch, Buffer *out)
 
 static int batch_command(int argc, wchar_t **argv)
 {
-    BYTE *data = NULL, *script = NULL, digest[32]; DWORD size, script_size;
+    BYTE *data = NULL, digest[32]; char *script = NULL; DWORD size;
     Catalog c = {0}, checked = {0}; RegBatch batch = {0}; Buffer out = {0};
     int result = 1;
     if (argc != 5) return 64;
     if (!read_all(argv[2], &data, &size) || !catalog_read(&c, data, size) ||
-        !read_all(argv[4], &script, &script_size) || !image_hash(data, size, digest) ||
-        !batch_parse(&batch, &c, script, script_size, digest)) goto done;
+        read_text(argv[4], FILE_HELPERS_MAX_BYTES, &script) || !image_hash(data, size, digest) ||
+        !batch_parse(&batch, &c, (BYTE *)script, (DWORD)strlen(script), digest)) goto done;
     if (!(c.shcc ? batch_shcc(&c, &batch, &out) : batch_creg(&c, &batch, &out)) ||
         !catalog_read(&checked, out.p, out.n)) goto done;
     if (!write_new(argv[3], out.p, out.n)) goto done;
     printf("UPDATED\t%lu\n", (unsigned long)batch.count); result = 0;
 done:
     drop(&out); batch_drop(&batch); catalog_drop(&checked); catalog_drop(&c);
-    if (script) HeapFree(GetProcessHeap(), 0, script);
-    if (data) HeapFree(GetProcessHeap(), 0, data);
+    lib_release(script);
+    lib_release(data);
     if (result) fwprintf(stderr, L"REG: batch rejected; input preserved\n");
     return result;
 }

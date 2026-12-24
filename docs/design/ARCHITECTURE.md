@@ -1376,6 +1376,16 @@ The [production component dependency layers](../rules/ARCHITECTURE.md#production
 define the permitted directions between source owners. The examples below
 also describe how the resulting products communicate at runtime.
 
+Use shared Lib for matching file, path, text and digest contracts. The
+NTVDM and WOW32 loaders share one compiled adapter for adjacent package
+DLLs. It keeps the product allowlist, version check and UTF-16 load.
+WINPATH takes the executable directory once for its sibling tools and
+working directory. Offline tools share bounded Storage reads. Keep the
+format-specific size limit, byte encoding, create-new and replacement
+policy with the owner. A guest drive-relative name, a remote service
+installation and a user-selected working directory each require their
+own resolution context.
+
 Run16 selects the target and launch policy. The launcher client in
 common/base_srv owns frontend attachment, native and VDM submission,
 startup and completion receipts and Console restoration. Wire declarations

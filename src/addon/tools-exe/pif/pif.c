@@ -32,31 +32,20 @@ static void usage(void)
                      L"\n");
 }
 
+#define FILE_HELPERS_MAX_BYTES 65535u
+#include "../../common/file-helpers.h"
+
 static BOOL read_file(const wchar_t *path, PIF_VIEW *view)
 {
-    HANDLE file = INVALID_HANDLE_VALUE;
-    LARGE_INTEGER length;
-    DWORD read = 0;
     ZeroMemory(view, sizeof(*view));
-    file = CreateFileW(path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
-    if (file == INVALID_HANDLE_VALUE || !GetFileSizeEx(file, &length) ||
-        length.QuadPart < (LONGLONG)sizeof(STDPIF) || length.QuadPart > 65535) goto failed;
-    view->size = (DWORD)length.QuadPart;
-    view->bytes = HeapAlloc(GetProcessHeap(), 0, view->size);
-    if (!view->bytes || !ReadFile(file, view->bytes, view->size, &read, NULL) || read != view->size) goto failed;
-    CloseHandle(file);
+    if (!read_all(path, &view->bytes, &view->size) || view->size < sizeof(STDPIF)) return FALSE;
     view->standard = (STDPIF *)view->bytes;
     return TRUE;
-failed:
-    if (file != INVALID_HANDLE_VALUE) CloseHandle(file);
-    HeapFree(GetProcessHeap(), 0, view->bytes);
-    ZeroMemory(view, sizeof(*view));
-    return FALSE;
 }
 
 static void dispose(PIF_VIEW *view)
 {
-    HeapFree(GetProcessHeap(), 0, view->bytes);
+    lib_release(view->bytes);
     ZeroMemory(view, sizeof(*view));
 }
 

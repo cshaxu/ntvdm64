@@ -155,6 +155,10 @@ function(worker_link output before after)
   if(link_NO_LINK_INPUTS)
     set(inputs)
   endif()
+  if("debugger-bindings.lib" IN_LIST link_INPUTS OR "obj/host/nt_vdd.obj" IN_LIST link_INPUTS)
+    list(APPEND inputs obj/compat/package_load.obj "$<TARGET_FILE:base>")
+    list(APPEND dependencies "${CMAKE_BINARY_DIR}/obj/compat/package_load.obj" base)
+  endif()
   shared_frontend_link("${output}")
   add_custom_command(OUTPUT "${CMAKE_BINARY_DIR}/${output}"
     COMMAND "${CMAKE_LINKER}" ${prefix} ${inputs} ${suffix}

@@ -44,7 +44,7 @@ static DWORD visible_frame(ntvwm_presentation *p,const NativeSample *v,console_i
     console_native_frame *f=(void *)(p->visible+w*h);
     *f=(console_native_frame){.state=state};
     console_video_description d={.kind=CONSOLE_VIDEO_NATIVE,.depth=32,.width=w,.height=h,.stride=stride,.bytes=sizeof *f};
-    ntvwm_palette(d.palette,v->info.ColorTable);
+    console_encode_palette(d.palette,v->info.ColorTable);
     for(DWORD y=0;y<h;y++){
         if(!full && !memcmp(cells+y*w,p->visible+y*w,stride))continue;
         f->rows[y/32]|=1u<<(y%32);
@@ -64,7 +64,7 @@ static DWORD snapshot(ntvwm_presentation *p,const NativeSample *v,console_io_sta
     DWORD stride=state.width*sizeof(CHAR_INFO);
     console_video_description d={.kind=CONSOLE_VIDEO_SNAPSHOT,.depth=32,.width=state.width,
         .height=state.height,.stride=stride,.bytes=stride*state.height};
-    ntvwm_palette(d.palette,v->info.ColorTable);
+    console_encode_palette(d.palette,v->info.ColorTable);
     return ntcon_worker_video(&p->channel,&d,v+1,&state);
 }
 static DWORD embedded(ntvwm_presentation *p,const NativeSample *v,console_io_state s)

@@ -2,16 +2,10 @@
  * data, embedded NULs and all legacy codepages round-trip without escaping. */
 static BOOL image_hash(const BYTE *data, DWORD size, BYTE digest[32])
 {
-    BCRYPT_ALG_HANDLE alg = NULL; BCRYPT_HASH_HANDLE hash = NULL; BOOL ok = FALSE;
-    if (BCryptOpenAlgorithmProvider(&alg, BCRYPT_SHA256_ALGORITHM, NULL, 0) < 0 ||
-        BCryptCreateHash(alg, &hash, NULL, 0, NULL, 0, 0) < 0 ||
-        BCryptHashData(hash, (PUCHAR)data, size, 0) < 0 ||
-        BCryptFinishHash(hash, digest, 32, 0) < 0) goto done;
-    ok = TRUE;
-done:
-    if (hash) BCryptDestroyHash(hash);
-    if (alg) BCryptCloseAlgorithmProvider(alg, 0);
-    return ok;
+    lib_base_sha256 *hash;
+    if (lib_base_sha256_create(&hash)) return FALSE;
+    BOOL ok = lib_base_sha256_update(hash, data, size) == LIB_STATUS_OK;
+    return lib_base_sha256_finish(hash, ok ? digest : NULL) == LIB_STATUS_OK && ok;
 }
 
 static void hexout(const BYTE *p, DWORD n)
@@ -50,7 +44,7 @@ static int list_command(int argc, wchar_t **argv)
     else printf("NEXT\t%lu\n", (unsigned long)end);
     if (!ferror(stdout)) result = 0;
 done:
-    catalog_drop(&c); if (data) HeapFree(GetProcessHeap(), 0, data);
+    catalog_drop(&c); lib_release(data);
     if (result) fwprintf(stderr, L"REG: cannot enumerate input\n");
     return result;
 }

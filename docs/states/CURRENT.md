@@ -8,10 +8,10 @@
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T514 S8 Ordinary Mode, P59–P65 |
+| Identifier Mode | M0 T514 S8 Ordinary Mode, P66–P68 |
 | Candidate Proposal | [Shared Lib/KVM and NTCON](../proposals/proposal-shared-lib-kvm-001.md) |
 | Admission And Approval | Owner directed this task ahead of queued work and authorized S1–S8. |
-| Objective | Simplify NTCON input, display scheduling and worker handoff with the four trees frozen at b87e8198. |
+| Objective | Import the four trees at 2aba1cd4 and remove project overlap including path and file processing. |
 | Non-goals | No emulator import, local upstream patches, mirror changes or product ownership in B/C1. |
 | Reference Baseline | S2 package t514s2e, SoftPC b1e72c7ba0983c043c4b86f0879a1c40751d3522. |
 | Files And ABI Surface | Shared Lib/KVM, NTCON, worker and frontend I/O, build, tests and governance. |
@@ -26,6 +26,10 @@
 | Similar-Issue Sweep | Native and embedded consumers, hotkeys, acknowledgements, guest fonts and worker changes. |
 
 ## S8 Delivery Record
+
+[P66–P68](../etc/evidence/t514-s1.md#s8-p66-p68-shared-lib-adoption)
+Large t514p68a passed 47/47 after scoped retry. Both destinations verified.
+Local production -69, frozen Lib +131, combined production +62.
 
 [P59–P65](../etc/evidence/t514-s1.md#s8-p59-p65-input-and-native-handoff) passed Large t514p65d, 47/47, with both destinations verified.
 Protocol 83 and I/O v41. Against P58, production shrank by 56 lines,

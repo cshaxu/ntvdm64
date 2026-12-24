@@ -8,7 +8,7 @@ foreach(binding IN ITEMS
     guest_threads hard_error host_context input_transport keyboard
     launch_check launch_dispatch launch_worker launcher lease
     media monitor mouse mouse_binding
-    pc_input pcm publication redirector_async
+    package_load pc_input pcm publication redirector_async
     roots server_config server_resources server_vdm termination
     text_io transport user_session vga vga_text
     vm_bridge vm_continuation vm_ingress vm_input vm_io
