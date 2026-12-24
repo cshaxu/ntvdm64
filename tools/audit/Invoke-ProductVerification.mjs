@@ -542,6 +542,34 @@ async function runGuestControls(gate) {
         ]);
     });
     if (Suite === 'Full') {
+        await gate('wow-window-lifetime', async () => {
+            await node(integration + 'observation/verify-wow-task-lifecycle.mjs', [
+                '--case', 'task-order', '--build-root', report('wow-task-order')
+            ], { timeout: 900000 });
+            await node(integration + 'verify-win16-shell-hook-probe.mjs', [
+                ...sourceArgs, '--case', 'hook', '--build-root', report('wow-cbt')
+            ]);
+            await node(integration + 'verify-wow-mine-gameplay.mjs', [
+                ...sourceArgs, '--retiring-sibling', '--compiler-driver', path.join(repo, 'tools/build/msvc.cmd'),
+                '--build-root', report('wow-retiring-sibling')
+            ]);
+        });
+        await gate('wow-messages', () => node(integration + 'verify-wow-external-native.mjs', [
+            '--package-root', sourceRuntime, '--manifest-path', path.join(sourceRuntime, 'product-system32-manifest.json'),
+            '--build-root', report('wow-messages')
+        ], { timeout: 3600000 }));
+        await gate('wow-dde', async () => {
+            for (const loss of [false, true]) await node(integration + 'verify-win16-message-probe.mjs', [
+                ...sourceArgs, '--thread-client-view', '--structured-payloads', '--classic-dde',
+                ...(loss ? ['--classic-dde-task-loss'] : []), '--build-root', report(loss ? 'wow-dde-loss' : 'wow-dde')
+            ]);
+            for (const name of ['init', 'register']) await node(integration + 'verify-win16-ddeml-probe.mjs', [
+                ...sourceArgs, '--ddeml-image', path.join(Win31InstallRoot, 'SYSTEM/DDEML.DLL'),
+                '--expected-ddeml-sha256', '6D86DE3A979AB3F4EEAC37EBFD8F43B33F7DC80E50EDE7112903E41DA77FC95B',
+                '--case', name, '--window-word-control', name === 'register' ? '1' : '0',
+                '--build-root', report('wow-ddeml-' + name)
+            ]);
+        });
         await gate('wow-ole-descriptors', () => node(integration + 'verify-win16-shell-hook-probe.mjs', [
             ...sourceArgs, '--case', 'ole-descriptors', '--build-root', report('wow-ole-descriptors'),
             '--provider-build-root', path.join(build, '.ninja/msvc-x86-release/wow32')

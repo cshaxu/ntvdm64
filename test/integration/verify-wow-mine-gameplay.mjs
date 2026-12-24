@@ -263,7 +263,7 @@ await withPhysicalRuntimeStage(PackageRoot, observer, async (runtime, binary) =>
             receipt('observer.pid', pid);
             if (StartupOnly) receipt('startup-result.txt', 'PASS launcher returned successfully before gameplay or close input');
             const probeArgs = [String(worker), desktop, out('mine'), '0'];
-            if (siblings) probeArgs.push(path.join(binary, 'run16.exe'), path.join(runtime, 'tests', name + '.EXE'));
+            if (siblings) probeArgs.push(path.join(binary, 'run16.exe'), path.join(runtime, 'tests', name + '.EXE'), String(process.pid));
             if (ShellExceptionSibling && response === 'ignore') probeArgs.push('exception-ignore');
             else if (ExceptionSibling || ShellExceptionSibling) probeArgs.push('exception');
             if (StartupFailureSibling) probeArgs.push(out('startup-identity.txt'));
@@ -275,6 +275,9 @@ await withPhysicalRuntimeStage(PackageRoot, observer, async (runtime, binary) =>
                 const report = path.join(runtime, 'tests', file);
                 if (selected && fs.existsSync(report)) fs.copyFileSync(report, out(dest));
             }
+            if (RetiringSibling && gameplay.exit === 17)
+                await runOwned(path.join(cache, 'wow-thread-snapshot.exe'), [String(worker)],
+                    { stdout: out('worker-threads.txt'), timeout: 10000 });
             assert.equal(gameplay.exit, 0, 'Actual flag/reset/open/close gameplay probe failed');
             await session.launcherExited();
             verifySibling(worker, runtime);

@@ -123,6 +123,7 @@ function verifyWitnesses(has) {
     assert(has(/^WOW_TYPED_CLASS_EXTRA_AND_PREDECESSOR errors=0$/));
     assert(has(/^WOW_TYPED_PROCEDURE_CALLERS errors=0 actual_wu32=4 guest_ffff=1 setters=4 getters=4$/));
     for (const marker of ['WOW_PAGE_DOMAIN_LIFECYCLE_OK', 'WOW_NATIVE_CLASS_OK',
+        'WOW_CLASS_DISPATCH_OK', 'WOW_HWND_REUSE_OK',
         'WOW_NATIVE_DIALOG_OK', 'WOW_NATIVE_GRAPH_OK', 'WOW_CALLBACK_BORROWS_OK']) {
         assert(has(new RegExp('^' + marker + '$')), 'Missing ' + marker);
     }

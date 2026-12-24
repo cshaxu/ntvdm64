@@ -109,7 +109,8 @@ async function run() {
             '^case='+locality+' bits='+bits+' status=1 error=0 result=447A007C destroyed=1\\r?$','m'));
     }
     if(buildOnly) return;
-    const pkg=await packageForRun(), observer=cache('x64','console-startup-observer.exe');
+    await command('observer','tools/build-fixtures.cmd',['x64','observation-tools'],1200);
+    const pkg=await packageForRun(), observer=path.join(repo,'build/.ninja/fixtures-x64/console-startup-observer.exe');
     const base=[path.join(repo,'test/integration/verify-win16-message-probe.mjs'),'--package-root',pkg,'--observer',observer,
         '--structured-payloads','--thread-client-view'];
     async function group(name,host,extra=[],expect=0) {

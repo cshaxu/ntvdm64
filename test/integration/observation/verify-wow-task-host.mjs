@@ -7,6 +7,7 @@ export function taskImage(kind) {
 
 export function verifyTaskWitnesses(kind, has) {
     if (taskKinds.has(kind)) {
+        assert(has(/^WOW_TASK_PAIR sent_only=1 quit=39 survivor=7$/), 'Missing task pair and quit ordering');
         assert(has(/^WOW_HOST_TASK checks=[1-9]\d+ reports=2 task=7 version=778$/), 'Missing host task run');
         return;
     }

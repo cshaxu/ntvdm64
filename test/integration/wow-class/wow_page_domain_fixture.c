@@ -106,6 +106,92 @@ static LRESULT CALLBACK standard_proc(HWND w,UINT m,WPARAM p,LPARAM l)
 {
     return DefWindowProcA(w,m,p,l);
 }
+/* Use the existing class instance to select a test callback instead of
+   entering a 16-bit binary. The new window goes through USER32 and the
+   real WOW class creation procedure without the fixture's CBT hook. */
+static unsigned phase;
+static HWND refused;
+static DWORD WINAPI lifetime(HWND w,UINT m,UINT p,LONG l,DWORD code,PVOID words)
+{
+    switch(m){
+    case WM_NCCREATE:
+        CHECK(phase==0&&wow_user_window_public_handle((HWND)(ULONG)LOWORD(w))==w);
+        CHECK(words&&wow_user_borrow_window(w)==words);
+        if(!((CREATESTRUCTA*)l)->lpCreateParams){
+            refused=w;
+            return FALSE;
+        }
+        phase=1;
+        break;
+    case WM_CREATE:
+        CHECK(phase==1&&((CREATESTRUCTA*)l)->lpCreateParams==&phase);
+        phase=2;
+        break;
+    case WM_APP+8:
+        CHECK(phase==2&&words&&wow_user_borrow_window(w)==words);
+        CHECK(DestroyWindow(w)&&phase==4);
+        CHECK(!wow_user_borrow_window(w)&&GetLastError()==ERROR_INVALID_WINDOW_HANDLE);
+        return 37;
+    case WM_DESTROY:
+        CHECK(phase==2);
+        phase=3;
+        break;
+    case WM_NCDESTROY:
+        if(w==refused)break;
+        CHECK(phase==3);
+        phase=4;
+        break;
+    }
+    return DefWindowProcA(w,m,p,l);
+}
+
+BOOL __cdecl verify_class_dispatch(HWND first,const WNDCLASSA *wc)
+{
+    BOOL guest;
+    wow_window_dispatch_target target={0xd00800ab,lifetime,TRUE};
+    WNDPROC entry=wow_window_entry_for_guest(&target);
+    CHECK(entry&&wow_user_set_procedure(first,TRUE,(DWORD)entry,FALSE,&guest)==(DWORD)wc->lpfnWndProc&&guest);
+    CHECK(!CreateWindowA(wc->lpszClassName,"",WS_POPUP,0,0,20,20,NULL,NULL,wc->hInstance,NULL));
+    CHECK(refused&&!IsWindow(refused)&&!DOMAIN(window_handle)(LOWORD(refused)));
+    HWND w=CreateWindowA(wc->lpszClassName,"",WS_POPUP,0,0,20,20,NULL,NULL,wc->hInstance,&phase);
+    CHECK(w&&phase==2&&GetWindowLongA(w,GWL_WNDPROC)==(LONG)entry);
+    CHECK(wow_user_set_procedure(w,FALSE,(DWORD)standard_proc,FALSE,&guest)==target.procedure&&guest);
+    CHECK(!SendMessageA(w,WM_APP+8,0,0)&&IsWindow(w));
+    CHECK(wow_user_set_procedure(w,FALSE,(DWORD)entry,FALSE,&guest)==(DWORD)standard_proc&&!guest);
+    CHECK(SendMessageA(w,WM_APP+8,0,0)==37&&!IsWindow(w));
+    CHECK(!DOMAIN(window_handle)(LOWORD(w))&&!wow_user_borrow_window(first));
+    CHECK(wow_user_set_procedure(first,TRUE,(DWORD)wc->lpfnWndProc,TRUE,&guest)==target.procedure&&guest);
+    fprintf(stderr,"WOW_CLASS_DISPATCH_OK\n");
+    return TRUE;
+}
+
+static BOOL verify_reuse(HWND owner)
+{
+    /* Exercise a real USER32 generation change. No particular slot or
+       allocation order is assumed. Leave retired handles in the domain. */
+    static HWND retired[MAXWORD+1];
+    for(unsigned i=0;i<=MAXWORD;++i){
+        HWND w=CreateWindowA("STATIC","",WS_CHILD,0,0,8,8,owner,NULL,GetModuleHandle(NULL),NULL);
+        CHECK(w);
+        WORD id=LOWORD(w);
+        HWND previous=retired[id];
+        if(previous&&previous!=w){
+            CHECK(!IsWindow(previous)&&fixture_page_is_observed((ULONG)previous));
+            CHECK(!DOMAIN(window_handle)(id));
+            HWND alias=wow_user_window_public_guest_handle(w);
+            CHECK((ULONG)alias==id&&!DOMAIN(refresh_window)((ULONG)previous));
+            CHECK(wow_user_window_public_handle(alias)==w);
+            CHECK(DestroyWindow(w)&&!wow_user_window_public_handle(alias));
+            fprintf(stderr,"WOW_REUSED_SLOT old=%p new=%p\n",previous,w);
+            fprintf(stderr,"WOW_HWND_REUSE_OK\n");
+            return TRUE;
+        }
+        retired[id]=w;
+        CHECK(DOMAIN(refresh_window)((ULONG)w)&&DestroyWindow(w));
+    }
+    return FALSE;
+}
+
 static BOOL verify_classes(HWND owner)
 {
     WNDCLASSA wc={0},native={0},copy={0};
@@ -241,7 +327,7 @@ static BOOL verify_borrows(HWND *shutdown)
     HWND hwnd=CreateWindowA("STATIC","Owner",WS_POPUP,0,0,90,90,NULL,NULL,GetModuleHandle(NULL),NULL);
     ULONG h=(ULONG)hwnd;
     CHECK(hwnd&&DOMAIN(client_desktop_ready)());
-    CHECK(verify_dispatch(hwnd));
+    CHECK(verify_dispatch(hwnd)&&verify_reuse(hwnd));
     CHECK(verify_classes(hwnd)&&verify_dialogs(hwnd)&&verify_graph(hwnd));
     CHECK(DOMAIN(refresh_window)(h)&&fixture_page_is_observed(h));
     CHECK(DOMAIN(window_handle)(LOWORD(h))==h);

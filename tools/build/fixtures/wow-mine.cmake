@@ -1,9 +1,10 @@
 if(NOT NTVDM_ARCH STREQUAL "x86")
   return()
 endif()
+fixture(wow-thread-snapshot CL test/integration/observation/worker_thread_snapshot.c)
+set_property(TARGET wow-thread-snapshot_objects PROPERTY FIXTURE_LIBRARIES dbghelp.lib advapi32.lib)
 fixture(wow-mine-host CL test/integration/observation/wow_mine_gameplay_probe.c)
-set_property(TARGET wow-mine-host_objects PROPERTY COMPILE_OPTIONS
-  /nologo /O2 /W4 /WX /D_CRT_SECURE_NO_WARNINGS)
+target_compile_options(wow-mine-host_objects PRIVATE /O2 /WX /D_CRT_SECURE_NO_WARNINGS)
 set_property(TARGET wow-mine-host_objects PROPERTY FIXTURE_LIBRARIES user32.lib gdi32.lib dwmapi.lib)
 set(root "${CMAKE_BINARY_DIR}/guest-probes/mine")
 file(MAKE_DIRECTORY "${root}")
@@ -54,7 +55,7 @@ function(generic_host directory define exported)
     WORKING_DIRECTORY "${directory}" VERBATIM)
 endfunction()
 generic_host("${root}" TEST_GUEST_EXCEPTION "RunGenericProbe=_RunGenericProbe@12")
-add_custom_target(wow-mine-probes DEPENDS wow-mine-host ${outputs}
+add_custom_target(wow-mine-probes DEPENDS wow-thread-snapshot wow-mine-host ${outputs}
   "${root}/GENHOST.DLL" "${root}/GENHOST.lib")
 foreach(kind IN ITEMS normal mismatch)
   set(define TEST_GENERIC_NORMAL)

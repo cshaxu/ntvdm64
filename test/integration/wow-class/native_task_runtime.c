@@ -7,6 +7,7 @@
 #include "wow_startup_report.h"
 #include "wow_runtime_entries.inc"
 #include "messages.h"
+#include "destroy.h"
 #undef GetWindowThreadProcessId /* Probe a real, full HWND from CreateWindowW. */
 
 static DWORD version, last_task, reports, bound;
@@ -67,6 +68,10 @@ static LRESULT CALLBACK receive(HWND w,UINT m,WPARAM wp,LPARAM lp)
         SetLastError(0x1234);
         return 117;
     }
+    if(m==WM_DESTROY){
+        wow_user_runtime_thread *t=wow_user_runtime_current();
+        REQUIRE(t&&!t->exclusive_held&&t->call);
+    }
     if(m==WM_APP+2){DestroyWindow(w);return 116;}
     return DefWindowProcW(w,m,wp,lp);
 }
@@ -93,6 +98,13 @@ static void callouts(wow_user_runtime_thread *t)
         if(held)REQUIRE(wow_user_runtime_leave(t));
     }
     cross_task(t,w);
+    for(int via_close=0;via_close<=1;via_close++){
+        HWND other=CreateWindowW(cls.lpszClassName,NULL,0,0,0,0,0,HWND_MESSAGE,NULL,cls.hInstance,NULL);
+        REQUIRE(other&&wow_user_enter_task(t));
+        if(via_close)REQUIRE(!DefWindowProc(other,WM_CLOSE,0,0));
+        else REQUIRE(DestroyWindow(other));
+        REQUIRE(!IsWindow(other)&&t->exclusive_held&&!t->call&&wow_user_runtime_leave(t));
+    }
     REQUIRE(send_msg(w,WM_APP+2,0,0)==116&&!IsWindow(w));
     REQUIRE(!send_msg(w,WM_APP+1,0,0)&&GetLastError()==ERROR_INVALID_WINDOW_HANDLE);
     REQUIRE(UnregisterClassW(cls.lpszClassName,cls.hInstance));
@@ -128,6 +140,7 @@ static LRESULT CALLBACK peer_proc(HWND w,UINT m,WPARAM wp,LPARAM lp)
         return 115;
     }
     if(m==WM_APP+3)ExitThread(0);
+    if(m==WM_APP+4){SetEvent(p->done);return 121;}
     wow_user_runtime_thread *t=wow_user_runtime_current();
     REQUIRE(t&&t->runtime==p->runtime&&!t->exclusive_held);
     REQUIRE(!wow_user_native_call_end(p->foreign));
@@ -154,17 +167,64 @@ static DWORD WINAPI pump(void *arg)
     return 0;
 }
 
+/* A second registered task receives a send with a posted message and quit
+ * already waiting. Sent-only dispatch must leave both in order for get_msg. */
+static DWORD WINAPI sibling(void *arg)
+{
+    Peer *p=arg;
+    wow_user_runtime_thread slot;
+    REQUIRE(wow_user_runtime_bind(&slot,p->runtime,NULL,NULL));
+    REQUIRE(init(0x300,0,0,NULL,NULL,8,0,MAXDWORD,0,0,0,0));
+    REQUIRE(active()->head==slot.thread&&slot.thread->task==8&&version==0x300);
+    REQUIRE(slot.thread->next&&slot.thread->next->task==7);
+    REQUIRE(wow_user_runtime_leave(&slot));
+    p->id=GetCurrentThreadId();
+    p->window=CreateWindowW(L"WowPeer16",NULL,0,0,0,0,0,HWND_MESSAGE,NULL,GetModuleHandleW(NULL),p);
+    REQUIRE(p->window);
+    REQUIRE(PostThreadMessageW(p->id,WM_APP+57,123,0));
+    REQUIRE(PostThreadMessageW(p->id,WM_QUIT,39,0));
+    SetEvent(p->ready);
+    MSG msg;
+    REQUIRE(MsgWaitForMultipleObjectsEx(0,NULL,5000,QS_SENDMESSAGE,MWMO_INPUTAVAILABLE)==WAIT_OBJECT_0);
+    REQUIRE(!PeekMessageW(&msg,NULL,0,0,PM_NOREMOVE|PM_QS_SENDMESSAGE));
+    REQUIRE(WaitForSingleObject(p->done,0)==WAIT_OBJECT_0);
+    REQUIRE(get_msg(&msg,(HWND)-1,0,0)>0&&msg.message==WM_APP+57&&msg.wParam==123);
+    REQUIRE(get_msg(&msg,(HWND)-1,0,0)==0&&msg.message==WM_QUIT&&msg.wParam==39);
+    REQUIRE(DestroyWindow(p->window));
+    REQUIRE(leave(&slot)&&!wow_user_runtime_current());
+    return 0;
+}
+
+static void task_pair(wow_user_runtime_thread *t,HWND caller)
+{
+    Peer p={t->runtime};
+    p.ready=CreateEventW(NULL,FALSE,FALSE,NULL);
+    p.done=CreateEventW(NULL,FALSE,FALSE,NULL);
+    REQUIRE(p.ready&&p.done);
+    HANDLE h=CreateThread(NULL,0,sibling,&p,0,NULL);
+    REQUIRE(h&&WaitForSingleObject(p.ready,5000)==WAIT_OBJECT_0);
+    REQUIRE(PostThreadMessageW(GetCurrentThreadId(),WM_APP+57,87,0));
+    REQUIRE(send_msg(p.window,WM_APP+4,0,0)==121);
+    REQUIRE(WaitForSingleObject(h,5000)==WAIT_OBJECT_0&&!IsWindow(p.window));
+    REQUIRE(wow_user_enter_task(t)&&version==0x30a);
+    REQUIRE(active()->head==t->thread&&!t->thread->next);
+    MSG msg;
+    REQUIRE(PeekMessageW(&msg,NULL,WM_APP+57,WM_APP+57,PM_REMOVE)&&msg.wParam==87);
+    REQUIRE(send_msg(caller,WM_APP+1,0,0)==117);
+    REQUIRE(wow_user_runtime_leave(t));
+    CloseHandle(h);CloseHandle(p.ready);CloseHandle(p.done);
+    puts("WOW_TASK_PAIR sent_only=1 quit=39 survivor=7");
+}
+
 static LRESULT timeout_send(HWND w)
 {
     DWORD_PTR value;
-    LRESULT result;
-    NATIVE(SendMessageTimeoutW(w,WM_APP+2,0,0,SMTO_ABORTIFHUNG,200,&value));
+    WOW_NATIVE_RETURN(SendMessageTimeoutW(w,WM_APP+2,0,0,SMTO_ABORTIFHUNG,200,&value),return 0,__FUNCTION__)
 }
 
 static int throwing(void)
 {
-    int result;
-    NATIVE((RaiseException(0xe00000ab,0,0,NULL),1));
+    WOW_NATIVE_RETURN((RaiseException(0xe00000ab,0,0,NULL),1),return 0,__FUNCTION__)
 }
 
 static void cross_task(wow_user_runtime_thread *t,HWND caller)
@@ -172,6 +232,7 @@ static void cross_task(wow_user_runtime_thread *t,HWND caller)
     WNDCLASSW wc={0};
     wc.lpfnWndProc=peer_proc;wc.hInstance=GetModuleHandleW(NULL);wc.lpszClassName=L"WowPeer16";
     REQUIRE(RegisterClassW(&wc));
+    task_pair(t,caller);
     for(int held=0;held<=1;held++){
         Peer p={t->runtime};
         p.ready=CreateEventW(NULL,FALSE,FALSE,NULL);

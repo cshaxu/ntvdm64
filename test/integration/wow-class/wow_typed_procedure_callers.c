@@ -171,6 +171,7 @@ static LRESULT CALLBACK cbt(int code,WPARAM wp,LPARAM lp)
         SetWindowLongA((HWND)wp,GWL_WNDPROC,(LONG)callback);
     return CallNextHookEx(NULL,code,wp,lp);
 }
+extern BOOL __cdecl verify_class_dispatch(HWND,const WNDCLASSA *);
 int __cdecl wow_typed_run(void)
 {
     unsigned errors=wow_thunk_scope_test();
@@ -192,6 +193,7 @@ int __cdecl wow_typed_run(void)
         CHECK(wow_user_set_procedure(w,FALSE,0xd0000004,TRUE,&guest)==(DWORD)callback&&!guest);
         CHECK(wow_user_get_procedure(w,TRUE,&guest)==0xd0000004&&guest);
         errors+=wow_typed_procedure_callers(w,sibling);
+        CHECK(verify_class_dispatch(w,&wc));
         CHECK(wow_user_set_procedure(w,FALSE,(DWORD)callback,FALSE,&guest)==0xd0000004&&guest);
     }
     CHECK(DestroyWindow(w)&&DestroyWindow(sibling));

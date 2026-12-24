@@ -2,34 +2,36 @@
 
 ## Current Work
 
-**Active: M0 T515 S8** — WOW EDIT storage.
+**Active: M0 T515 S9** — WOW window and message lifetime.
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T515 S8 Ordinary Mode, P1-P6 |
+| Identifier Mode | M0 T515 S9 Ordinary Mode, P1-P6 |
 | Candidate Proposal | [Functional recovery](../proposals/proposal-rebuild-functional-recovery-001.md) |
-| Admission And Approval | Owner closed S7 and approved S8 through push. |
-| Objective | P1 contract. P2 tests. P3 handles. P4 notifications. P5 retest. P6 Large. |
+| Admission And Approval | Owner closed S8 and approved S9. |
+| Objective | P1 trace. P2 tests. P3 windows. P4 tasks. P5 messages. P6 Large. |
 | Non-goals | No USER layout restoration. |
-| Reference Baseline | 3fa04a9c3a, 0.0.495. |
-| Files And ABI Surface | WOW EDIT storage and tests, P2-01. |
+| Reference Baseline | 7d7fab3e92, 0.0.496. |
+| Files And ABI Surface | WOW lifetime and messages, P2-02/03. |
 | Applicable Rules | Eight principles and directed layers. |
 | Verification | Paired witnesses and layered Large. |
-| Expected Markers | Correct text, length, undo and callbacks. |
+| Expected Markers | Ordered dispatch and independent retirement. |
 | Asset Needs | Owned test roots. |
 | Reporting Requirements | Production, tests and mirror delta. |
 | Stop Conditions | Unproven fix or failed gate. |
 | Exit Criteria | Regression proof, publication and remote verification. |
 | Original Owner Request | Tests first, aim for zero mirror delta. |
-| Similar-Issue Sweep | Replacement, empty growth, shrink and destruction. |
+| Similar-Issue Sweep | Reentry, reuse, DDE and task exit. |
 
-## S8 Verification
+## S9 Verification
 
-[Evidence](../etc/evidence/t515-s8.md)
+t515s9c from-B Large 52/52. Production +12. Mirrors unchanged.
 
-t515s8a from-B Large 49/49. Production +12. Mirrors unchanged.
+## S8 Closure Record
+
+[S8 closed](../etc/evidence/t515-s8.md) at 7d7fab3e92, Large 49/49.
 
 ## S7 Closure Record
 
@@ -51,13 +53,11 @@ records t515s4a from-B Large 47/47 and 707 selected unit runs.
 
 ## S3 Closure Record
 
-Owner closed S3 at 766f62ca96. [BIOS evidence](../etc/evidence/t515-s3.md)
-records both Win3.1 VMs and t515s3b Large 47/47.
+[S3 closed](../etc/evidence/t515-s3.md) at 766f62ca96.
 
 ## S2 Closure Record
 
-Owner closed S2 at 14bf8425d3. [Search and retirement](../etc/evidence/t515-s2.md)
-passed 14/14 per architecture and t515s2a Large 47/47.
+[S2 closed](../etc/evidence/t515-s2.md) at 14bf8425d3.
 
 ## S1 Closure Record
 

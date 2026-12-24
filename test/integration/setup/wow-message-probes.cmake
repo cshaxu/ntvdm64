@@ -100,14 +100,6 @@ target_compile_options(wow_cross_worker_probe PRIVATE /O2 /W4 /WX)
 target_link_libraries(wow_cross_worker_probe PRIVATE user32)
 set_target_properties(wow_cross_worker_probe PROPERTIES
   OUTPUT_NAME MSGXHOST RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/message-probes")
-add_executable(wow_message_observer EXCLUDE_FROM_ALL
-  "${CMAKE_SOURCE_DIR}/test/integration/observation/console_startup_observer.c")
-target_include_directories(wow_message_observer PRIVATE "${CMAKE_SOURCE_DIR}/src" "${CMAKE_SOURCE_DIR}/src/ntcon-exe")
-target_compile_definitions(wow_message_observer PRIVATE _CRT_SECURE_NO_WARNINGS)
-target_compile_options(wow_message_observer PRIVATE /O2 /std:c11 /W4 /WX /wd4201)
-target_link_libraries(wow_message_observer PRIVATE types user32 dbghelp)
-set_target_properties(wow_message_observer PROPERTIES
-  OUTPUT_NAME console-startup-observer RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/message-probes")
 
 # Whole native peer groups used by the external-message integration runner.
 if(NTVDM_ARCHITECTURE STREQUAL "x86")
@@ -118,7 +110,7 @@ if(NTVDM_ARCHITECTURE STREQUAL "x86")
   add_custom_target(wow-message-pending DEPENDS wow_pending_native_control
     wow_message_pending_host wow_message_nonblock_host wow_message_host_structured)
 else()
-  add_custom_target(wow-message-external DEPENDS wow_message_external_peer wow_message_observer)
-  add_custom_target(wow-message-cross DEPENDS wow_cross_worker_probe wow_message_observer)
-  add_custom_target(wow-message-pending DEPENDS wow_pending_native_control wow_message_observer)
+  add_custom_target(wow-message-external DEPENDS wow_message_external_peer)
+  add_custom_target(wow-message-cross DEPENDS wow_cross_worker_probe)
+  add_custom_target(wow-message-pending DEPENDS wow_pending_native_control)
 endif()

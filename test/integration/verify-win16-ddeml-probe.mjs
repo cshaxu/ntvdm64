@@ -113,10 +113,14 @@ try {
                 if (fs.existsSync(input)) fs.copyFileSync(input, file(witness));
             }
         }
-        if (words && fs.existsSync(file('DPRE.BIN'))) {
+        if (words) {
             const pre = fs.readFileSync(file('DPRE.BIN'));
             assert.equal(pre.length, 300, 'Invalid pre-registration receipt');
-            writeJson(file('window-word.json'), { window: pre.readUInt16LE(32), windowWord: pre.readUInt16LE(34), instance: pre.readUInt32LE(10) });
+            assert.equal(pre.toString('ascii', 0, 4), 'DDR1', 'Invalid pre-registration signature');
+            const row = { window: pre.readUInt16LE(32), windowWord: pre.readUInt16LE(34), instance: pre.readUInt32LE(10) };
+            writeJson(file('window-word.json'), row);
+            assert(row.window && row.windowWord && row.windowWord === (row.instance & 0xffff),
+                'DMGClass window word must contain the low word of the live DDEML instance');
         }
         const observed = fs.readFileSync(file('observer.txt'), 'utf8');
         assert.match(observed, /^result=exited\r?$/m, 'Guest/launcher did not exit');

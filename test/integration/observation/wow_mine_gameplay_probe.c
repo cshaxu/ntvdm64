@@ -152,14 +152,14 @@ static BOOL stress_gameplay(HANDLE process)
 /* Launch a second ordinary Win16 task on the same unswitched desktop.
  * The script separately proves its worker/task identity from runtime traces;
  * launcher success alone is not proof of shared-worker retirement. */
-static BOOL retire_sibling(const char *desktop, const char *launcher, const char *guest)
+static BOOL retire_sibling(const char *desktop, const char *launcher, const char *guest, const char *instance)
 {
     STARTUPINFOA si = {0}; PROCESS_INFORMATION pi = {0};
     char command[2048], directory[MAX_PATH]; char *slash;
     DWORD status = STILL_ACTIVE, wait;
     HANDLE startup_thread = NULL;
     DWORD startup_tid = 0, startup_status = STILL_ACTIVE;
-    if (sprintf_s(command, sizeof(command), "\"%s\" --wait \"%s\"", launcher, guest)<0 ||
+    if (sprintf_s(command, sizeof(command), "\"%s\" --id=%s --wait \"%s\"", launcher, instance, guest)<0 ||
         strcpy_s(directory, sizeof(directory), guest)) return FALSE;
     slash=strrchr(directory, '\\'); if(!slash)return FALSE; *slash=0;
     si.cb=sizeof(si); si.lpDesktop=(LPSTR)desktop;
@@ -219,15 +219,15 @@ int main(int argc,char **argv)
 {
     HANDLE process; HDESK desk; ULONGLONG deadline, started; DWORD before, counter; DWORD_PTR reply;
     BOOL inherited_desktop;
-    if((argc!=4 && argc!=5 && argc!=6 && argc!=7 && argc!=8) ||
+    if(argc<4 || argc==7 || argc>9 ||
         (strcmp(argv[2],"-") && strncmp(argv[2],"NTVDMConsoleTest-",17)))return 2;
     inherited_desktop=!strcmp(argv[2],"-");
     if(argc==6 && (inherited_desktop || strcmp(argv[5],"--ready-only")))return 2;
-    if(inherited_desktop && argc>=7)return 2;
-    if(argc==8){
-        if(!strcmp(argv[7],"exception"))exception_sibling=TRUE;
-        else if(!strcmp(argv[7],"exception-ignore"))exception_sibling=ignore_exception=TRUE;
-        else startup_identity_path=argv[7];
+    if(argc>=8 && (inherited_desktop || !strtoul(argv[7],NULL,10)))return 2;
+    if(argc==9){
+        if(!strcmp(argv[8],"exception"))exception_sibling=TRUE;
+        else if(!strcmp(argv[8],"exception-ignore"))exception_sibling=ignore_exception=TRUE;
+        else startup_identity_path=argv[8];
     }
     if(argc>=5 && strcmp(argv[4],"0") && strcmp(argv[4],"1"))return 2;
     owner_pid=strtoul(argv[1],NULL,10);
@@ -269,7 +269,7 @@ int main(int argc,char **argv)
         CloseHandle(process);CloseDesktop(desk);return 0;
     }
     if(argc>=7) {
-        if(!retire_sibling(argv[2],argv[5],argv[6]) ||
+        if(!retire_sibling(argv[2],argv[5],argv[6],argv[7]) ||
            WaitForSingleObject(process,0)!=WAIT_TIMEOUT ||
            !SendMessageTimeoutW(mine,WM_NULL,0,0,SMTO_ABORTIFHUNG,2000,&reply))return 17;
         if(!wait_board(process,&before,&counter))return 18;

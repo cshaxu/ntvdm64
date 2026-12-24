@@ -7,6 +7,10 @@ static LRESULT WINAPI send_msg(HWND w,UINT msg,WPARAM wp,LPARAM lp)
 {WOW_NATIVE_RETURN(SendMessageA(w,msg,wp,lp),return 0,__FUNCTION__)}
 static BOOL WINAPI wait_msg(void)
 {WOW_NATIVE_RETURN(WaitMessage(),return 0,__FUNCTION__)}
+static LRESULT WINAPI default_msg(HWND w,UINT msg,WPARAM wp,LPARAM lp)
+{WOW_NATIVE_RETURN(DefWindowProcA(w,msg,wp,lp),return 0,__FUNCTION__)}
+#undef DefWindowProc
+#define DefWindowProc default_msg
 #undef GetMessage
 #undef SendMessage
 #define GetMessage get_msg
