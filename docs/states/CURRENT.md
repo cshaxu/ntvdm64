@@ -2,124 +2,13 @@
 
 ## Current Work
 
-**Active: M0 T514 S8** — Shared Lib/KVM migration and NTCON reconstruction.
+**No active M/T/S packet.** T514 S8 is closed. [T514 closed](../history/m0-t514-closure.md).
 
-## Active Packet
+## T514 Closure Record
 
-| Field | Record |
-| --- | --- |
-| Identifier Mode | M0 T514 S8 Ordinary Mode, P69–P75 |
-| Candidate Proposal | [Shared Lib/KVM and NTCON](../proposals/proposal-shared-lib-kvm-001.md) |
-| Admission And Approval | Owner directed this task ahead of queued work and authorized S1–S8. |
-| Objective | Consolidate generic Win32 mechanisms and shared product rules without reverse dependencies. |
-| Non-goals | No emulator import, local upstream patches, mirror changes or product ownership in B/C1. |
-| Reference Baseline | S2 package t514s2e, SoftPC b1e72c7ba0983c043c4b86f0879a1c40751d3522. |
-| Files And ABI Surface | Shared Lib/KVM, NTCON, worker and frontend I/O, build, tests and governance. |
-| Applicable Rules | Eight quality principles, zero upstream drift, independent builds, scoped delivery. |
-| Verification | Physical viewport, cursor and repaint witness, service and channel lifetimes, host contracts. |
-| Expected Markers | Reproducible inputs and explicit owners for each service, witness and transition. |
-| Asset Needs | Frozen Git objects for import only, released images and isolated guest copies. |
-| Reporting Requirements | [S1 audit](../proposals/proposal-shared-lib-kvm-001.md#s1-baseline), separate shared and local costs and measured performance. |
-| Stop Conditions | Unresolved shared defects, coverage loss, disk floor or ownership conflicts. |
-| Exit Criteria | One physical KVM implementation with equivalent display, hotkeys and root restore. |
-| Original Owner Request | Replace lib-nxvm, rebuild NTCON from empty, unify text production and deliver through standard scripts. |
-| Similar-Issue Sweep | Native and embedded consumers, hotkeys, acknowledgements, guest fonts and worker changes. |
-
-## S8 Delivery Record
-
-[P69–P75](../etc/evidence/t514-s1.md#s8-p69-p75-shared-services-and-binding-ownership)
-Large t514p75a passed 47/47. Both destinations verified. Production -7,
-integration -49 and build +17. No mirror or frozen import change.
-
-[P66–P68](../etc/evidence/t514-s1.md#s8-p66-p68-shared-lib-adoption)
-Large t514p68a passed 47/47 after scoped retry. Both destinations verified.
-Local production -69, frozen Lib +131, combined production +62.
-
-[P59–P65](../etc/evidence/t514-s1.md#s8-p59-p65-input-and-native-handoff) passed Large t514p65d, 47/47, with both destinations verified.
-Protocol 83 and I/O v41. Against P58, production shrank by 56 lines,
-including NTCON 1368 to 1325. The 1000-line target remains unmet.
-No C1/C2 changes.
-
-[P56](../etc/evidence/t514-s1.md#s8-p56-ntcon-and-kvm-overlap) informs
-[P57](../etc/evidence/t514-s1.md#s8-p57-shared-refresh). The O volume recovered above
-275 GiB. [P58](../etc/evidence/t514-s1.md#s8-p58-interface-cutover) follows
-Session surface ownership under the approved interface input semantics.
-
-[P50-P55](../etc/evidence/t514-s1.md#s8-p50-p55-kvm-authority-and-handoff)
-delivered protocol 82 and v40. KVM owns leaf delivery and freeze state.
-DOS acquires one page per handoff. t514p55b from-B Large passed 47/47
-and 707 selected unit runs. Both sites verified. NTCON 1369, production
--61, tests +18. The 1000-line challenge remains open.
-
-[P46-P49](../etc/evidence/t514-s1.md#s8-p46-p49-input-ownership) delivered
-protocol 81 and v39 with consuming reads and ordered key returns. t514p49c
-from-B Large passed 47/47 and 707 selected unit runs. Both sites verified.
-NTCON 1412 lines, production -143, tests -201. S8 remains open.
-
-[P37–P45](../etc/evidence/t514-s1.md#s8-p37-p45-frame-and-snapshot-split) delivered protocol 80 and v38 without NTCON private Console buffers. t514p45a from-B Large passed 47/47 with both sites verified. NTCON measures 1522 lines, above the 1000-line challenge.
-
-[P32–P36](../etc/evidence/t514-s1.md#s8-p36-delivery) unified KVM frame ownership and Console handoff. t514p36a from-B Large passed 47/47. Both sites verified. NTCON remains above the 1000-line target.
-
-[P28–P31](../etc/evidence/t514-s1.md#s8-p31-delivery) delivered v37 and RPC 79. t514p31f from-B Large passed 47/47 plus eight frontend cases. Both sites verified.
-
-[P27](../etc/evidence/t514-s1.md#s8-p27-kvm-reuse-audit) audited route selection, lease lifetime, delivery and screen ownership against P26. P27 retained t514p26a.
-
-[P26](../etc/evidence/t514-s1.md#s8-p26-frozen-refresh) imported SoftPC f83883e2 unchanged. t514p26a from-A Large passed 47/47 with both sites verified.
-
-[P20–P25](../etc/evidence/t514-s1.md#s8-p20p25-vga-output-and-console-handoff)
-selected BIOS text at startup and deferred VGA copies. t514p25b Large
-passed 47/47 at both destinations. NTCON retains private pages for XP
-Console access and native transactions. No hidden DOS Console.
-
-[P19](../etc/evidence/t514-s1.md#s8-p19-shared-component-refresh-and-frame-only-audit) imported SoftPC 347f13be unchanged. t514s8p19c from-A Large passed 47/47, both sites verified.
-
-[P11–P18 reconstruction](../etc/evidence/t514-s1.md#s8-p11p18-ntcon-reconstruction) reached 1550 NTCON lines, production -136. Supplementary checks rejected t514s8p18a before commit. After verified rollback and correction, all eight selected transport cases passed and t514s8p18b passed 47/47 from-B Large with both destinations verified.
-
-Owner approved an empty-directory NTCON reconstruction at bf291f3bda.
-P11–P12 freeze v35 behavior and the 1684-line baseline. P13–P16 rebuild
-the entry, KVM owner, input, grid and pipe transactions and examine
-handoff costs. P17 reconciles size, performance and eight quality checks.
-P18 verifies the final layered Large package and publishes both targets.
-Keep source trees frozen, preserve C1/C2 and count all affected components.
-
-P3 refreshed all four trees at SoftPC f24801f84d6bd267dc2217c992a90682b9de4a90. [Import evidence](../etc/evidence/t514-s1.md#s8-p3-frozen-import) records 47/47 from-A Large and dual publication for t514s8p3a. Owner approved P4–P10 against 6817bdeb63. [P4–P10 evidence](../etc/evidence/t514-s1.md#s8-p4p10-compact-publication) records v35 compact publication, private page reuse and VGA copy removal. t514s8p10a from-B Large passed 47/47 after a scoped retry for stage cleanup and four pending gates. Both destinations matched. Net production -62 lines, NTCON 1684 against the 1000-line challenge.
-
-[Previous combined verification](../etc/evidence/t514-s1.md) passed 47/47 in
-t514s8e, from-B Large with both destinations verified. The 1688-line
-frontend exceeds the challenge. Retain the recorded performance and
-interactive Terminal qualifications for owner review.
-
-## S7 Closure Record
-
-[Scoped ACK and lease](../etc/evidence/t514-s1.md) integrated for combined S8 verification.
-
-## S6 Closure Record
-
-[Native W transactions](../etc/evidence/t514-s1.md) integrated for combined S8 verification.
-
-## S5 Closure Record
-
-[Logical grid capture](../etc/evidence/t514-s1.md) integrated for combined S8 verification.
-
-## S4 Closure Record
-
-[Broker input](../etc/evidence/t514-s1.md) integrated for combined S8 verification.
-
-## S3 Closure Record
-
-[KVM frontend](../etc/evidence/t514-s1.md) integrated for combined S8 verification.
-
-## S2 Closure Record
-
-[Exact import and build](../etc/evidence/t514-s1.md) verified at the
-approved pin. Large from-A t514s2e passed 47/47 with both destinations
-verified. S3 P1 isolated a viewport mismatch before production cutover.
-
-## S1 Closure Record
-
-Owner accepted the [keyboard fidelity resolution](../etc/evidence/t514-s1.md)
-and authorized the new frozen revision. Host ownership changes isolate
-input. Worker handoff within Raw Console keeps the same reader.
+[Owner closed S8 and T514](../history/m0-t514-closure.md) at 1d6c7b30c8.
+Large t514p75a passed 47/47. Both destinations verified. NTCON 1321 lines.
+Retain the size, coverage and cleanup qualifications.
 
 ## T513 Closure Record
 
@@ -302,8 +191,8 @@ baseline remains qualified by the [37-gate receipt](../etc/evidence/t492-s13-fin
 
 ## Current Technical Baseline
 
-APP_VERSION 0.0.484, protocol 78, CCPU and 13 host images including NTVDMD.DLL,
-VCDEX.DLL and VJOY.DLL. Current host inputs match [T513 S40](../etc/evidence/t513-s40.md). T508 used
+APP_VERSION 0.0.489, protocol 83, CCPU and 13 host images including NTVDMD.DLL,
+VCDEX.DLL and VJOY.DLL. Current host inputs match [T514 S8](../history/m0-t514-closure.md). T508 used
 8CB26AFE-8D53-428E-B499-81FA387E1B0E ([T508 closure](../history/m0-t508-closure.md)).
 Previous T507 package was
 E2EEFB09-95F8-4982-8A37-F03968ABC19A ([T507 closure](../history/m0-t507-closure.md)).
