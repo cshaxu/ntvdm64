@@ -69,7 +69,7 @@ else()
   fixture(window-surface-snapshot CL test/integration/observation/window_surface_snapshot.c)
   foreach(name IN ITEMS private-mouse-probe console-live-snapshot window-surface-snapshot)
     set_property(TARGET ${name}_objects PROPERTY COMPILE_OPTIONS /nologo /std:c11)
-    target_link_libraries(${name}_objects PRIVATE types)
+    target_link_libraries(${name}_objects PRIVATE lib-types)
     set_property(TARGET ${name}_objects PROPERTY FIXTURE_LIBRARIES user32.lib)
   endforeach()
   add_library(private-mouse-hook-object OBJECT EXCLUDE_FROM_ALL
@@ -77,7 +77,7 @@ else()
   target_compile_options(private-mouse-hook-object PRIVATE /nologo /std:c11)
   target_include_directories(private-mouse-hook-object PRIVATE "${NTVDM_REPO}/src"
     "${NTVDM_REPO}/src/ntcon-exe")
-  target_link_libraries(private-mouse-hook-object PRIVATE types)
+  target_link_libraries(private-mouse-hook-object PRIVATE lib-types)
   file(MAKE_DIRECTORY "${CMAKE_BINARY_DIR}/mouse-tools")
   add_custom_command(OUTPUT "${CMAKE_BINARY_DIR}/mouse-tools/mouse-hook.dll"
     COMMAND "${CMAKE_LINKER}" /nologo /DLL /EXPORT:MouseInputHook

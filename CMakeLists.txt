@@ -27,7 +27,7 @@ add_subdirectory(test/lib-win32 shared-tests EXCLUDE_FROM_ALL)
 include(tools/build/SharedKvm.cmake)
 add_subdirectory(test/lib lib-tests EXCLUDE_FROM_ALL)
 # Keep rpcndr.h's "small" macro out of the upstream directory fixture.
-foreach(directory IN ITEMS process_directory linux-process_directory win32-process_directory)
+foreach(directory IN ITEMS process-directory linux-process-directory win32-process-directory)
   target_compile_definitions(lib-test-base-${directory} PRIVATE WIN32_LEAN_AND_MEAN)
 endforeach()
 add_subdirectory(test/kvm kvm-tests EXCLUDE_FROM_ALL)

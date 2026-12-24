@@ -8,7 +8,7 @@ target_compile_options(console-api-input PRIVATE /nologo /std:c11)
 target_compile_definitions(console-api-input PRIVATE WIN31_CONSOLE_API_TRACE)
 target_include_directories(console-api-input PRIVATE "${NTVDM_REPO}/src"
   "${NTVDM_REPO}/src/ntcon-exe")
-target_link_libraries(console-api-input PRIVATE types)
+target_link_libraries(console-api-input PRIVATE lib-types)
 set(outputs)
 foreach(kind IN ITEMS normal fault)
   set(target console-api-${kind})

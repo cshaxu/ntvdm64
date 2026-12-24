@@ -2,14 +2,37 @@
 
 ## Current Work
 
-**No active M/T/S packet.** T515 S12 is closed.
-T515 remains open. No successor admitted.
+**Active: M0 T515 S13** — SoftPC frozen import.
+
+## Active Packet
+
+| Field | Record |
+| --- | --- |
+| Identifier Mode | M0 T515 S13 Ordinary Mode, P1-P3 |
+| Candidate Proposal | [Recovery](../proposals/proposal-rebuild-functional-recovery-001.md), owner extension. |
+| Admission And Approval | Owner approved S13. |
+| Objective | P1 pin. P2 consumers. P3 Large. |
+| Non-goals | No upstream edits. |
+| Reference Baseline | 0424ea38ee, SoftPC 6bfbb8dd. |
+| Files And ABI Surface | Lib/KVM production and tests, local build. |
+| Applicable Rules | Frozen imports. |
+| Verification | Exact blobs and Large. |
+| Expected Markers | 312 matching files. |
+| Asset Needs | Published package. |
+| Reporting Requirements | Import and integration deltas. |
+| Stop Conditions | Hash mismatch or failed gate. |
+| Exit Criteria | Verified publication and push. |
+| Original Owner Request | Import all four trees verbatim. |
+| Similar-Issue Sweep | Link and test names. |
+
+## S13 Verification
+
+t515s13a Large 52/52. Dual publication.
 
 ## S12 Closure Record
 
 [Final acceptance](../etc/evidence/t515-s12.md) at 585d77773f.
 t515s12a all Large 52/52, 1027 unit runs, dual publication 0.0.515.
-Historical limits remain recorded in the acceptance matrix.
 
 ## S11 Closure Record
 
