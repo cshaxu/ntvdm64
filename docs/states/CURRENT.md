@@ -2,7 +2,34 @@
 
 ## Current Work
 
-**No active M/T/S packet.** T514 S8 is closed. [T514 closed](../history/m0-t514-closure.md).
+**Active: M0 T515 S1** — Post-rebuild functional recovery and regression coverage.
+
+## Active Packet
+
+| Field | Record |
+| --- | --- |
+| Identifier Mode | M0 T515 S1 Ordinary Mode, P1 contract inventory |
+| Candidate Proposal | [Functional recovery](../proposals/proposal-rebuild-functional-recovery-001.md) |
+| Admission And Approval | Owner approved T515 research after T514 closure. Present the plan before implementation. |
+| Objective | Reconcile T510 and T513 behavior against the T514 release and current production paths. |
+| Non-goals | No product edits, guest changes, new mirror differences or size target in S1. |
+| Reference Baseline | 1d6c7b30c8, t514p75a, version 0.0.489. Compare pre-promotion, pre-rebuild and S40/S41 controls. |
+| Files And ABI Surface | Read production callers, guest contracts, protocol, historical tests and current gates. |
+| Applicable Rules | Eight quality principles, original-first analysis, directed layers and permanent tests. |
+| Verification | For each lead identify producer, consumer, current replacement and discriminating witness. |
+| Expected Markers | Separate observed failures from source candidates and superseded mechanisms. |
+| Asset Needs | Local Git history and existing evidence only. |
+| Reporting Requirements | Prioritized recovery plan and missing assertions with owners and acceptance criteria. |
+| Stop Conditions | Stop before implementation for owner review. |
+| Exit Criteria | Reviewed inventory, retired-test gaps and proposed S sequence. |
+| Original Owner Request | Parallel in-depth investigation followed by a detailed recovery proposal. |
+| Similar-Issue Sweep | Ordinary and embedded paths, both frontends, multiple tasks and failure exits. |
+
+## S1 research
+
+[Admission findings](../proposals/proposal-rebuild-functional-recovery-001.md#s1-findings-at-admission)
+cover 13 P0, seven P1 and five P2 leads. Prioritize the VM retirement
+interleaving witness before the first production repair. Await plan review.
 
 ## T514 Closure Record
 
