@@ -27,6 +27,8 @@
 
 ## S11 Verification
 
+[Evidence](../etc/evidence/t515-s11.md)
+
 t515s11a all Large 52/52. No product or mirror delta.
 
 ## S10 Closure Record
