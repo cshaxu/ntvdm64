@@ -27,6 +27,8 @@
 
 ## S12 Verification
 
+[Evidence](../etc/evidence/t515-s12.md)
+
 t515s12a Large 52/52, dual publication, 0.0.515. T515 awaits disposition.
 
 ## S11 Closure Record
