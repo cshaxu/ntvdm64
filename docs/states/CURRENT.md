@@ -27,6 +27,8 @@
 
 ## S6 Verification
 
+[Evidence](../etc/evidence/t515-s6.md)
+
 t515s6b from-C2 Large 48/48. Production +17, mirrors unchanged.
 Win95 reset storm fixed. Historic pre-reset timeout remains open.
 
