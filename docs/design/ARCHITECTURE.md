@@ -1100,23 +1100,27 @@ one NTVWM/real Console across DOS intervals. NTCON owns visible presentation,
 display and direct I/O routing only. NTVWM owns its ordinary hidden Console,
 native input/state/member operations, text-frame production and Console closure.
 Screen/cursor transfer must reach the real Console, not just a parser cache.
-Product protocol 81 separates peers before the first v39 I/O transfer.
+Product protocol 82 separates peers before the first v40 I/O transfer.
 A read consumes queued events. Each record is 20 bytes. Workers return unused
 keys in order at the head of the queue. XP device and BIOS selection stays
 local to NTVDM. NTCON releases held keys at ordered source boundaries and
 forgets the retiring reader's state on disconnect. There is no per-key wire ID.
 The 96-byte request and 104-byte reply headers use signed 16-bit pointer
-coordinates. Acquire compares snapshot geometry and cursor at both ends.
+coordinates. Native acquire compares snapshot geometry and cursor at both ends.
 The reader releases its lock on END or disconnect. Native frames carry
 only visible Unicode row changes, palette, cursor and transient pointer.
 Only release sends the full buffer as an ordered, all-or-nothing handoff.
-NTCON retains no private Console buffers. DOS receives a cropped snapshot
-with the actual code pages and uses its VGA plane. Route changes wake
+NTCON retains no private Console buffers. DOS receives one cropped OEM
+page, cursor, modes, code pages, font height, layout result and borrowed
+Console HWND at acquisition. NTVDM reads live geometry through USER32,
+uses its VGA plane and never acquires the KVM Window handle. Route changes wake
 the existing input reader even when no key is queued. VGA text carries
 guest glyphs, fonts and cursor spans.
 The embedded VM retains its OEM handoff contract. NTCON captures the committed
 frame into one shared KVM publisher. A guest font is reused only for
-exact single-cell matches. KVM owns rendering, input sources and hotkeys.
+exact single-cell matches. KVM owns rendering, input sources, hotkeys,
+per-leaf frame delivery and the live frozen state. NTCON conveys modal
+requests and waits for presentation at the worker barrier.
 The Broker leases a separate Raw buffer anchored at its origin. Switching
 workers retains this lease. Park or return restores the caller's cooked view.
 Ctrl+Alt+I selects the interface, Ctrl+Alt+F toggles Window fullscreen and

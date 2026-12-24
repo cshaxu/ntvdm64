@@ -4,11 +4,12 @@
 #include "kvm/types/event_interface.h"
 #include "compat/include/console_services.h"
 
+typedef struct { WORD vk,scan,character,control; } input_press;
 typedef struct {
     console_io_input *fifo;
     DWORD start,count,capacity;
-    console_io_input held[768]; /* scan, extended scan, or scanless virtual key */
-    DWORD pressed,locks;
+    input_press held[768]; /* scan, extended scan, or scanless virtual key */
+    WORD pressed,next,locks;
     BOOL reset;
     BOOL attached,inside,point_valid;
     COORD point;

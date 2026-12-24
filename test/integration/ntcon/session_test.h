@@ -44,9 +44,13 @@ static inline DWORD fixture_prepare(frontend_session *s,COORD n)
 {
     if(n.X<=0 || n.Y<=0)return ERROR_INVALID_DATA;
     DWORD e=grid_materialize(s);
-    if(!e)e=snapshot_fit(s->original,&s->grid.cells,&s->grid.state,s->grid.view,n);
-    if(!e)s->grid.view=grid_rect(n);
-    return e;
+    if(e)return e;
+    CHAR_INFO *cells=malloc((size_t)n.X*n.Y*sizeof *cells);
+    if(!cells)return ERROR_OUTOFMEMORY;
+    e=snapshot_fit(s->original,s->grid.cells,&s->grid.state,s->grid.view,n,cells);
+    if(e){free(cells);return e;}
+    free(s->grid.cells);s->grid.cells=cells;s->grid.view=grid_rect(n);
+    return 0;
 }
 static inline DWORD fixture_config(frontend_session *s,DWORD offset,DWORD id,console_io_reply *r)
 {

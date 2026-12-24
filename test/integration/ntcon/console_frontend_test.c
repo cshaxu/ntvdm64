@@ -181,14 +181,13 @@ int main(void)
             CHECK(submit(owner)==ERROR_INVALID_DATA);
         }
     }
-    operation(CONSOLE_IO_SNAPSHOT_BEGIN);packet.state.width=80;
+    operation(CONSOLE_IO_DOS_SNAPSHOT);
     CHECK(!submit(owner) && reply.result && reply.state.mode==GetConsoleOutputCP() &&
-          reply.state.count==GetConsoleCP() && mode==reply.state.input);
-    operation(CONSOLE_IO_READ_CELLS_A);
-    packet.state=(console_io_state){.width=3,.height=1,.left=2,.right=4,.top=1,.bottom=1};
-    CHECK(!submit(owner) && reply.result && reply.bytes==3*sizeof(CHAR_INFO));
-    for(int i=0;i<3;i++)CHECK(((CHAR_INFO *)reply.data)[i].Char.AsciiChar=='#' && ((CHAR_INFO *)reply.data)[i].Attributes==0x2e);
-    operation(CONSOLE_IO_SNAPSHOT_END);CHECK(!submit(owner) && reply.result);
+          reply.state.count==GetConsoleCP() && mode==reply.state.input && !owner->snapshot);
+    CHECK(reply.state.width==80 && reply.state.height>=2 && reply.state.height<=50 &&
+          reply.bytes==DOS_SNAPSHOT_BYTES(reply.state.height));
+    const console_dos_snapshot *dos=(const void *)reply.data;
+    for(int i=82;i<85;i++)CHECK(dos->cells[i].character=='#' && dos->cells[i].attribute==0x2e);
     /* Complete handoff keeps the original UTF-16/LVB words, including offscreen cells. */
     CHAR_INFO raw[3]={{{0x4e2d},COMMON_LVB_LEADING_BYTE|7},{{0x4e2d},COMMON_LVB_TRAILING_BYTE|7},{{'Z'},COMMON_LVB_REVERSE_VIDEO|4}};
     operation(CONSOLE_IO_PUBLICATION_BEGIN);packet.state=(console_io_state){.mode=1,.width=3,.height=1};

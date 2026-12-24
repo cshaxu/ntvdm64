@@ -417,14 +417,18 @@ int main(void)
     CHECK(!fill_transaction());
     CHECK(ntvdm_vm_text_create(&frame, sizeof(frame) - 1, &text) == ERROR_INVALID_DATA);
     CHECK(!text);
-    CHECK(!ntvdm_vm_text_create(&frame, sizeof(frame), &text));
-    request.operation = CONSOLE_IO_SNAPSHOT_BEGIN;
-    request.state.width = 80;
-    CHECK(!ntvdm_vm_text_dispatch(text, &request, &reply));
+    struct { ntvdm_vm_text_header h; uint8_t cells[160]; } wide={{80,1,0,0,0x0607,3,0,437,16},{'A',7}};
+    CHECK(!ntvdm_vm_text_create(&wide,sizeof wide,&text));
+    request.operation = CONSOLE_IO_DOS_SNAPSHOT;
+    console_dos_snapshot dos;
+    reply.data=(uint8_t *)&dos;
+    CHECK(!ntvdm_vm_text_dispatch(text,&request,&reply) && reply.bytes==DOS_SNAPSHOT_BYTES(1));
     CHECK(reply.state.mode==437 && reply.state.count==437 && reply.state.pointer_x==1 && reply.state.pointer_y==16);
-    request.operation = CONSOLE_IO_SNAPSHOT_END;
-    CHECK(!ntvdm_vm_text_dispatch(text, &request, &reply));
-    CHECK(reply.state.mode==437 && reply.state.count==437);
+    CHECK(dos.cells[0].character=='A' && dos.cells[0].attribute==7 && !dos.hwnd && dos.layout_error==ERROR_NOT_SUPPORTED);
+    ntvdm_vm_text_destroy(text);
+    CHECK(!ntvdm_vm_text_create(&frame, sizeof(frame), &text));
+    CHECK(ntvdm_vm_text_dispatch(text,&request,&reply)==ERROR_INVALID_DATA); /* Not VGA width. */
+    request.state.width=80;
     request.operation = CONSOLE_IO_BARRIER;
     request.state.x=1;request.state.cursor_size=25;
     CHECK(!mvdm_vm_text_apply(text,&request,&reply));
@@ -561,12 +565,8 @@ int main(void)
     request.state.width = 1; request.state.height = 1;
     request.operation = CONSOLE_IO_CODE_PAGE;
     CHECK(!ntvdm_vm_text_dispatch(text, &request, &reply) && reply.state.count == 437);
-    request.operation = CONSOLE_IO_WINDOW_QUERY;
-    request.state.mode = 5; /* Retired presentation-only query. */
-    CHECK(ntvdm_vm_text_dispatch(text, &request, &reply) == ERROR_NOT_SUPPORTED);
-    request.state.mode = CONSOLE_WINDOW_TEXT_FRAME_REQUIRED;
-    CHECK(!ntvdm_vm_text_dispatch(text, &request, &reply) && reply.state.left);
-    request.state.mode = 0;
+    request.operation = 22; /* Retired window queries. */
+    CHECK(ntvdm_vm_text_dispatch(text, &request, &reply) == ERROR_INVALID_STATE);
     request.operation = CONSOLE_IO_PUBLICATION_BEGIN;
     CHECK(!ntvdm_vm_text_dispatch(text, &request, &reply));
     request.operation = CONSOLE_IO_BARRIER;

@@ -155,30 +155,18 @@ static DWORD grid_op(frontend_session *s,const console_io_request *q,console_io_
         if(a->cursor_size && a->cursor_size<=100){b->cursor_size=a->cursor_size;b->cursor_visible=a->cursor_visible;}
         return 0;
     }
-    if(op==CONSOLE_IO_SNAPSHOT_BEGIN || op==CONSOLE_IO_SNAPSHOT_END){
-        if(op==CONSOLE_IO_SNAPSHOT_BEGIN){
-            if((error=grid_materialize(s)))return error;
-            g->dos=a->width==80;
-            if(g->dos){
-                COORD n={80,ntvdm_console_return_height(grid_extent(g->view).Y)};
-                if((error=snapshot_fit(s->original,&g->cells,b,g->view,n)))return error;
-                g->view=grid_rect(n);
-            }
-        }
+    if(op==CONSOLE_IO_DOS_SNAPSHOT || op==CONSOLE_IO_SNAPSHOT_BEGIN || op==CONSOLE_IO_SNAPSHOT_END){
+        if(op==CONSOLE_IO_SNAPSHOT_END){
+            if(!s->snapshot)return ERROR_INVALID_STATE;
+        }else if((error=grid_materialize(s)))return error;
+        if(op==CONSOLE_IO_DOS_SNAPSHOT)return dos_snapshot(s,r);
+        s->snapshot=op==CONSOLE_IO_SNAPSHOT_BEGIN;
         console_io_state *out=&r->state;
         *out=*b;out->mode=0;out->max_width=160;out->max_height=96;
         out->left=g->view.Left;out->top=g->view.Top;out->right=g->view.Right;out->bottom=g->view.Bottom;
-        if(g->dos){
-            DWORD output;
-            CONSOLE_FONT_INFO f;
-            if(!GetConsoleMode(s->original,&output))return GetLastError();
-            out->input=g->input_mode;out->character=output;out->count=GetConsoleCP();out->mode=GetConsoleOutputCP();
-            out->pointer_x=!!s->window;
-            out->pointer_y=GetCurrentConsoleFont(s->original,TRUE,&f)?GetConsoleFontSize(s->original,f.nFont).Y:16;
-        }
         return 0;
     }
-    if(op!=CONSOLE_IO_READ_CELLS_W && op!=CONSOLE_IO_READ_CELLS_A)return ERROR_INVALID_FUNCTION;
+    if(op!=CONSOLE_IO_READ_CELLS_W)return ERROR_INVALID_FUNCTION;
     SMALL_RECT from={a->left,a->top,a->right,a->bottom};
     COORD n=grid_extent(from);
     if(!s->snapshot || n.X!=a->width || n.Y!=a->height || from.Left<0 || from.Top<0 ||
@@ -186,14 +174,6 @@ static DWORD grid_op(frontend_session *s,const console_io_request *q,console_io_
     CHAR_INFO *dest=(void *)r->data;
     error=snapshot_copy(s->original,g->cells,b->width,from,dest,n,0,FALSE);
     if(error)return error;
-    if(op==CONSOLE_IO_READ_CELLS_A){
-        UINT cp=GetConsoleOutputCP();
-        for(int i=0;i<n.X*n.Y;i++){
-            char bytes[4];
-            int len=WideCharToMultiByte(cp,0,&dest[i].Char.UnicodeChar,1,bytes,sizeof bytes,NULL,NULL);
-            dest[i].Char.UnicodeChar=len==1?(BYTE)bytes[0]:'?';
-        }
-    }
     r->state=*a;r->bytes=n.X*n.Y*sizeof *dest;return 0;
 }
 static lib_status grid_native(frontend_session *s,kvm_text_frame *t,COORD n,BOOL alternate)

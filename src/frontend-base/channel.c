@@ -32,7 +32,7 @@ static DWORD WINAPI read_loop(void *context) {
         if(q.version!=CONSOLE_IO_VERSION){error=ERROR_REVISION_MISMATCH;break;}
         if(!q.generation || q.generation!=s->key->generation){error=ERROR_ACCESS_DENIED;break;}
         if(q.reserved || q.bytes>CONSOLE_IO_MAX_DATA_BYTES || !q.sequence || q.sequence!=next ||
-           q.operation<CONSOLE_IO_SCREEN_INFO || q.operation==38 || q.operation>CONSOLE_IO_WINDOW_MODAL){error=ERROR_INVALID_DATA;break;}
+           q.operation<CONSOLE_IO_SCREEN_INFO || q.operation==38 || q.operation>CONSOLE_IO_DOS_SNAPSHOT){error=ERROR_INVALID_DATA;break;}
         if(q.bytes>capacity){
             free(q.data);
             capacity=q.bytes;

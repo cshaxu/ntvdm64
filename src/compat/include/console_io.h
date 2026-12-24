@@ -3,10 +3,7 @@
 #include <stdint.h>
 #include "console_mouse.h"
 #include "console_video.h"
-#define CONSOLE_IO_VERSION 39u
-/* SNAPSHOT_BEGIN/END freeze screen and cursor. A width of 80 requests DOS
- * geometry, input/output modes in input/character, code pages in count/mode,
- * route and font height in pointer_x/y. Native mode 1 selects embedded OEM. */
+#define CONSOLE_IO_VERSION 40u
 #define CONSOLE_IO_MAX_DATA_BYTES 1048576u
 #define CONSOLE_IO_TILE_BYTES 16384u
 #define CONSOLE_IO_TITLE_BYTES 128u
@@ -32,17 +29,23 @@ enum {
     CONSOLE_IO_GET_MODE, CONSOLE_IO_SET_MODE, CONSOLE_IO_BARRIER, CONSOLE_IO_READ_CELLS_A,
     CONSOLE_IO_READ_CELLS_W, CONSOLE_IO_WRITE_CELLS_A, CONSOLE_IO_WRITE_CELLS_W, CONSOLE_IO_BUFFER_SIZE,
     CONSOLE_IO_WINDOW_RECT, CONSOLE_IO_READ_INPUT, CONSOLE_IO_GET_CURSOR_INFO,
-    CONSOLE_IO_PREPEND_KEYS, CONSOLE_IO_CODE_PAGE, CONSOLE_IO_WINDOW_QUERY, CONSOLE_IO_GET_TITLE_A,
+    CONSOLE_IO_PREPEND_KEYS, CONSOLE_IO_CODE_PAGE, CONSOLE_IO_GET_TITLE_A=23,
     CONSOLE_IO_SET_TITLE_A,
     CONSOLE_IO_VIDEO_BEGIN=32,
     CONSOLE_IO_VIDEO_DATA, CONSOLE_IO_VIDEO_TEXT,
-    CONSOLE_IO_KEYBOARD_LAYOUT=37, CONSOLE_IO_READ_TEXT_CONFIGURATION=39, CONSOLE_IO_SNAPSHOT_BEGIN,
+    CONSOLE_IO_READ_TEXT_CONFIGURATION=39, CONSOLE_IO_SNAPSHOT_BEGIN,
     CONSOLE_IO_SNAPSHOT_END, CONSOLE_IO_PUBLISH_TITLE_A, CONSOLE_IO_PUBLICATION_BEGIN,
     CONSOLE_IO_PUBLICATION_END, CONSOLE_IO_PUBLICATION_ABORT, CONSOLE_IO_PREPARE_TEXT_REGION,
-    CONSOLE_IO_GET_HANDOFF_TITLE_A, CONSOLE_IO_PRESENT_BARRIER, CONSOLE_IO_WINDOW_MODAL
+    CONSOLE_IO_GET_HANDOFF_TITLE_A, CONSOLE_IO_PRESENT_BARRIER, CONSOLE_IO_WINDOW_MODAL, CONSOLE_IO_DOS_SNAPSHOT
 };
-enum { CONSOLE_WINDOW_ICONIC=1, CONSOLE_WINDOW_CLIENT_RECT, CONSOLE_WINDOW_CLIENT_TO_SCREEN,
-    CONSOLE_WINDOW_TEXT_FRAME_REQUIRED };
+/* DOS imports one OEM page. The borrowed HWND identifies the host console,
+ * never the KVM window. Native SNAPSHOT_BEGIN/END still protect wide tiles. */
+typedef struct {
+    uint32_t hwnd,layout_error;
+    char layout[9],reserved[3];
+    console_io_cell cells[80*50];
+} console_dos_snapshot;
+#define DOS_SNAPSHOT_BYTES(rows) (offsetof(console_dos_snapshot,cells)+80*(rows)*sizeof(console_io_cell))
 typedef struct {
     int32_t x, y, width, height, left, top, right, bottom, max_width, max_height;
     int16_t pointer_x, pointer_y;
@@ -64,6 +67,6 @@ typedef struct {
 } console_io_reply;
 #define CONSOLE_IO_REQUEST_HEADER_BYTES ((uint32_t)offsetof(console_io_request,data))
 #define CONSOLE_IO_REPLY_HEADER_BYTES ((uint32_t)offsetof(console_io_reply,data))
-typedef char verify_wire_v39[CONSOLE_IO_REQUEST_HEADER_BYTES==96 && CONSOLE_IO_REPLY_HEADER_BYTES==104 &&
+typedef char verify_wire_v40[CONSOLE_IO_REQUEST_HEADER_BYTES==96 && CONSOLE_IO_REPLY_HEADER_BYTES==104 &&
     sizeof(console_native_palette)==64 &&
-    sizeof(console_io_input)==20 && sizeof(console_frame_mouse_input)==16 && CONSOLE_IO_WINDOW_MODAL==49 ? 1:-1];
+    sizeof(console_io_input)==20 && sizeof(console_frame_mouse_input)==16 && sizeof(console_dos_snapshot)<=CONSOLE_IO_TILE_BYTES && CONSOLE_IO_DOS_SNAPSHOT==50 ? 1:-1];

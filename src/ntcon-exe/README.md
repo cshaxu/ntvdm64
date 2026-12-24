@@ -7,8 +7,9 @@ The KVM owner drains callbacks without letting input sources wait on a
 snapshot or an acknowledgement. Ctrl+Alt+I selects the interface,
 Ctrl+Alt+F toggles fullscreen and Ctrl+Alt+M releases the pointer.
 
-- channel.inc accepts v39 frames and handoff transactions. Both ends
-  of a snapshot return geometry and cursor state under the reader lock.
+- channel.inc accepts v40 frames and handoff transactions. DOS acquires
+  a single bounded OEM snapshot. Native workers read wide tiles between
+  matching geometry and cursor headers under the reader lock.
 - NTVDM selects BIOS character output when character I/O starts. VGA
   invalidations update the worker plane. The update boundary sends the
   frame once. Cursor-only changes and XP Console operations remain valid.
@@ -21,7 +22,8 @@ Ctrl+Alt+F toggles fullscreen and Ctrl+Alt+M releases the pointer.
   only currently pressed keys for the active reader. Undelivered
   keys survive a handoff within a lease.
 - frontend_session.c borrows the latest KVM frame under the session lock.
-  It serializes display changes, acknowledgement waits
+  KVM owns frame delivery per leaf and Window freeze state. NTCON
+  serializes display changes, acknowledgement waits
   and physical Console ownership. Park restores the borrowed cooked page
   and releases snapshots. A subsequent attach samples the caller anew.
   Final return prevents a new lease.

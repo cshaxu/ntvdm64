@@ -47,14 +47,13 @@ static DWORD client_apply(frontend_console *c,const console_io_request *q,consol
     s->window=text_required;
     switch(q->operation) {
     case CONSOLE_IO_READ_INPUT:case CONSOLE_IO_PREPEND_KEYS:return client_input(c,q,r);
-    case CONSOLE_IO_WINDOW_QUERY:s->window=text_required;return metadata_op(s,q,r);
     case CONSOLE_IO_PRESENT_BARRIER:return 0;
-    case CONSOLE_IO_SET_TITLE_A:case CONSOLE_IO_GET_TITLE_A:case CONSOLE_IO_KEYBOARD_LAYOUT:
+    case CONSOLE_IO_SET_TITLE_A:case CONSOLE_IO_GET_TITLE_A:
         return metadata_op(s,q,r);
     case CONSOLE_IO_VIDEO_BEGIN:return frontend_video_begin(&c->video,q->state.mode,(const void *)q->data);
     case CONSOLE_IO_VIDEO_TEXT:return frontend_video_text(&c->video,q->state.mode);
     case CONSOLE_IO_VIDEO_DATA:return frontend_video_data(&c->video,q->state.mode,q->state.count,q->data,q->bytes);
-    case CONSOLE_IO_SNAPSHOT_BEGIN: {
+    case CONSOLE_IO_DOS_SNAPSHOT: {
         if(!dos_active)abort();
         ++prepare_calls;
         if(prepare_error)return prepare_error;

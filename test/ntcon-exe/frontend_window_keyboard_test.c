@@ -295,6 +295,13 @@ static void transitions(void)
     record=(KEY_EVENT_RECORD){TRUE,1,VK_CONTROL,0xe01d,{0},RIGHT_CTRL_PRESSED};
     assert(!input_keys(&s,&record,1) && keys(&s,out)==1);
     assert(!input_reset(&s) && keys(&s,out)==1 && (out->Event.KeyEvent.dwControlKeyState&ENHANCED_KEY));
+    /* A short read must keep the reset live through the scanless-key range. */
+    KEY_EVENT_RECORD pair[]={record,{TRUE,2,'X',0,{L'x'},0}};
+    console_io_input first;
+    assert(!input_keys(&s,pair,2) && keys(&s,out)==2 && !input_reset(&s));
+    assert(receive_records(&s,&first,1)==1 && first.event.key.scan==0xe01d && !first.event.key.key_down);
+    assert(WaitForSingleObject(ready,0)==WAIT_OBJECT_0 && keys(&s,out)==1);
+    assert(!out->Event.KeyEvent.bKeyDown && out->Event.KeyEvent.uChar.UnicodeChar==L'x');
     const struct {WORD scan,vk;lib_key code;DWORD controls;BOOL extended;} cases[]={
         {0x1e,'A','A',SHIFT_PRESSED|CAPSLOCK_ON,FALSE},
         {0x38,VK_MENU,LIB_KEY_ALT,RIGHT_ALT_PRESSED|LEFT_CTRL_PRESSED,TRUE},

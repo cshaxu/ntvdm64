@@ -29,18 +29,15 @@ static DWORD snapshot_copy(HANDLE root,const CHAR_INFO *source,int stride,SMALL_
     }
     return 0;
 }
-static DWORD snapshot_fit(HANDLE root,CHAR_INFO **cells,console_io_state *b,SMALL_RECT from,COORD n)
+static DWORD snapshot_fit(HANDLE root,const CHAR_INFO *cells,console_io_state *b,SMALL_RECT from,COORD n,CHAR_INFO *dest)
 {
     if(n.X<=0 || n.Y<=0)return ERROR_INVALID_PARAMETER;
     int x=b->x-from.Left,y=b->y-from.Top;
     if(x<0 || y<0 || x>from.Right-from.Left || y>from.Bottom-from.Top)x=y=0;
     if(x>=n.X)x=0;
     if(y>=n.Y){from.Top+=y-n.Y+1;y=n.Y-1;}
-    CHAR_INFO *next=malloc((size_t)n.X*n.Y*sizeof *next);
-    if(!next)return ERROR_OUTOFMEMORY;
-    DWORD error=snapshot_copy(root,*cells,b->width,from,next,n,(WORD)b->attribute,TRUE);
-    if(error){free(next);return error;}
-    free(*cells);*cells=next;
+    DWORD error=snapshot_copy(root,cells,b->width,from,dest,n,(WORD)b->attribute,TRUE);
+    if(error)return error;
     b->width=n.X;b->height=n.Y;b->x=x;b->y=y;
     b->left=b->top=0;b->right=n.X-1;b->bottom=n.Y-1;
     return 0;

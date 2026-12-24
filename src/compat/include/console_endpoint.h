@@ -13,7 +13,7 @@ typedef struct compat_console_endpoint {
     struct compat_console_activation *activation;
     PALETTEENTRY palette[16]; BOOL has_palette;
     /* XP imports up to 80x50 once on entry/resume. Never updated by VGA writes. */
-    CHAR_INFO inherited[80*50];
+    console_dos_snapshot inherited;
     console_io_state dos;
     SHORT inherited_rows,first_row;
     volatile LONG window;

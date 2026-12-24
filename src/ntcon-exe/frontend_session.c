@@ -13,7 +13,7 @@ typedef struct {
     DWORD controls;
 } message;
 
-enum operation { Attach, Drain, Release, ReturnConsole };
+enum operation { Idle, Attach, Drain, Release, ReturnConsole };
 
 struct frontend_session {
     CRITICAL_SECTION lock; /* One pipe reader, including multi-request snapshots. */
@@ -29,21 +29,52 @@ struct frontend_session {
     console_broker *broker;
     kvm_publisher publisher;
     const kvm_window_frame *frame; /* Latest publisher view, replaced under lock. */
-    BOOL dirty, frozen, caption_changed;
+    BOOL modal_changed, caption_changed;
     volatile LONG window, fault, awaiting, ack_status, controls;
     volatile LONG64 source[2];
     SRWLOCK inbox, calls;
     message *queue;
     DWORD used, allocated;
 
-    HANDLE thread, stop, wake, ack, invoke, done;
-    enum operation action;
+    HANDLE thread, stop, wake, ack, done;
+    volatile LONG action;
     const frontend_base_cancel *cancel;
     DWORD result;
 };
 
 #include "input.inc"
+static DWORD dos_snapshot(frontend_session *,console_io_reply *);
 #include "grid.inc"
+
+static DWORD dos_snapshot(frontend_session *s,console_io_reply *r)
+{
+    console_dos_snapshot *page=(void *)r->data;
+    console_io_state *b=&r->state;
+    frontend_grid *g=&s->grid;
+    COORD n={80,ntvdm_console_return_height(grid_extent(g->view).Y)};
+    *b=g->state;
+    DWORD error=snapshot_fit(s->original,g->cells,b,g->view,n,(CHAR_INFO *)page->cells);
+    if(error)return error;
+    DWORD output;
+    CONSOLE_FONT_INFO f;
+    if(!GetConsoleMode(s->original,&output))return GetLastError();
+    b->max_width=160;b->max_height=96;b->input=g->input_mode;b->character=output;
+    b->count=GetConsoleCP();b->mode=GetConsoleOutputCP();b->pointer_x=!!s->window;
+    b->pointer_y=GetCurrentConsoleFont(s->original,TRUE,&f)?GetConsoleFontSize(s->original,f.nFont).Y:16;
+    for(int i=0;i<n.X*n.Y;i++){
+        char bytes[4];
+        int len=WideCharToMultiByte(b->mode,0,&page->cells[i].character,1,bytes,sizeof bytes,NULL,NULL);
+        page->cells[i].character=len==1?(BYTE)bytes[0]:'?';
+    }
+    memset(page,0,offsetof(console_dos_snapshot,cells));
+    page->hwnd=HandleToULong(GetConsoleWindow());
+    typedef BOOL (WINAPI *layout_fn)(LPSTR);
+    layout_fn query=(layout_fn)GetProcAddress(GetModuleHandleW(L"kernel32"),"GetConsoleKeyboardLayoutNameA");
+    if(!query)page->layout_error=ERROR_CALL_NOT_IMPLEMENTED;
+    else if(!query(page->layout))page->layout_error=GetLastError();
+    r->bytes=(DWORD)DOS_SNAPSHOT_BYTES(n.Y);
+    return 0;
+}
 
 /* A leaf can call back while the owner is joining it or awaiting its ACK.
    It never acquires the screen lock or waits for the controller. */
@@ -90,26 +121,7 @@ static DWORD publish(frontend_session *s)
         DWORD error=input_begin(s);
         if(error)return error;
     }
-    s->dirty=TRUE;
     return SetEvent(s->wake)?0:GetLastError();
-}
-
-static DWORD window_info(const console_io_state *in,console_io_state *out)
-{
-    HWND hwnd=GetConsoleWindow();
-    POINT point={in->x,in->y};
-    RECT area;
-    switch(in->mode){
-    case CONSOLE_WINDOW_ICONIC:out->left=IsIconic(hwnd);return 0;
-    case CONSOLE_WINDOW_CLIENT_TO_SCREEN:
-        if(!hwnd || !ClientToScreen(hwnd,&point))return ERROR_INVALID_WINDOW_HANDLE;
-        out->left=point.x;out->top=point.y;return 0;
-    case CONSOLE_WINDOW_CLIENT_RECT:
-        if(!hwnd || !GetClientRect(hwnd,&area))return ERROR_INVALID_WINDOW_HANDLE;
-        out->left=area.left;out->top=area.top;out->right=area.right;out->bottom=area.bottom;
-        return 0;
-    default:return ERROR_CALL_NOT_IMPLEMENTED;
-    }
 }
 
 static DWORD metadata_op(frontend_session *s,const console_io_request *q,console_io_reply *r)
@@ -118,9 +130,9 @@ static DWORD metadata_op(frontend_session *s,const console_io_request *q,console
     DWORD n=q->state.count;
     SetLastError(0);
     switch(q->operation){
-    case CONSOLE_IO_WINDOW_QUERY:return window_info(&q->state,&r->state);
     case CONSOLE_IO_WINDOW_MODAL:
         if(!n || n>(q->state.mode?MAXDWORD-s->holds:s->holds))return ERROR_INVALID_PARAMETER;
+        s->modal_changed=TRUE;
         s->holds=q->state.mode?s->holds+n:s->holds-n;
         break;
     case CONSOLE_IO_PUBLISH_TITLE_A:case CONSOLE_IO_SET_TITLE_A:{
@@ -141,13 +153,6 @@ static DWORD metadata_op(frontend_session *s,const console_io_request *q,console
         r->state.count=GetConsoleTitleA(text,n);
         if(n && (!text[0] || r->state.count))r->bytes=min(n,1+r->state.count);
         return r->state.count?0:GetLastError();
-    case CONSOLE_IO_KEYBOARD_LAYOUT:{
-        typedef BOOL (WINAPI *layout_fn)(LPSTR);
-        layout_fn query=(layout_fn)GetProcAddress(GetModuleHandleW(L"kernel32"),"GetConsoleKeyboardLayoutNameA");
-        if(!query)return ERROR_CALL_NOT_IMPLEMENTED;
-        if(!query(text))return GetLastError();
-        r->bytes=KL_NAMELENGTH;return 0;
-    }
     default:return ERROR_INVALID_FUNCTION;
     }
     return !s->window || SetEvent(s->wake)?0:GetLastError();
@@ -162,7 +167,6 @@ static DWORD repaint(frontend_session *s)
     if(switching){
         DWORD error=input_reset(s);
         if(error)return error;
-        s->dirty=TRUE;
         if(!window){
             if(kvm_session_destroy_window(s->kvm))return ERROR_IO_DEVICE;
             s->source[1]=0;
@@ -178,8 +182,7 @@ static DWORD repaint(frontend_session *s)
         while((utf8[end]&0xc0)==0x80)--end;
         utf8[end]=0;
         if(switching){
-            s->frozen=!!s->holds;
-            if(kvm_session_create_window(s->kvm,utf8,s->frozen))return ERROR_IO_DEVICE;
+            if(kvm_session_create_window(s->kvm,utf8,!!s->holds))return ERROR_IO_DEVICE;
         }else if(kvm_session_set_title(s->kvm,utf8))return ERROR_IO_DEVICE;
         s->caption_changed=FALSE;
     }
@@ -187,14 +190,11 @@ static DWORD repaint(frontend_session *s)
         InterlockedExchange(&s->window,window);
         if(!SetEvent(s->input_ready))return GetLastError();
     }
-    if(window && s->frozen!=!!s->holds){
-        s->frozen=!!s->holds;
-        if(kvm_session_set_frozen(s->kvm,!!s->frozen))return ERROR_IO_DEVICE;
-    }
-    if(!f || !s->dirty)return 0;
+    if(window && !switching && s->modal_changed && kvm_session_set_frozen(s->kvm,!!s->holds))return ERROR_IO_DEVICE;
+    s->modal_changed=FALSE;
+    if(!f)return 0;
     DWORD error=input_frame(s,window);
     if(error)return error;
-    s->dirty=FALSE;
     return kvm_session_publish_frame(s->kvm,(kvm_frame_publication){f->sequence,f->graphics!=NULL,!window})?ERROR_IO_DEVICE:0;
 }
 
@@ -239,7 +239,6 @@ static DWORD detach(frontend_session *s)
     grid_dispose(s);
     frontend_video_dispose(&s->video);
     s->frame=NULL;
-    s->dirty=FALSE;
     return error;
 }
 
@@ -262,12 +261,12 @@ static DWORD attach(frontend_session *s)
     return error;
 }
 
-static DWORD command(frontend_session *s)
+static DWORD command(frontend_session *s,enum operation action)
 {
-    if(s->action==ReturnConsole)s->returned=TRUE;
-    if(s->action==Release || s->action==ReturnConsole)return detach(s);
+    if(action==ReturnConsole)s->returned=TRUE;
+    if(action==Release || action==ReturnConsole)return detach(s);
     if(s->returned)return ERROR_INVALID_STATE;
-    if(s->action==Attach)return attach(s);
+    if(action==Attach)return attach(s);
     DWORD error=repaint(s);
     if(error || !s->frame)return error;
 
@@ -290,7 +289,7 @@ static DWORD command(frontend_session *s)
 static DWORD WINAPI run_controller(void *context)
 {
     frontend_session *s=context;
-    HANDLE events[]={s->stop,s->invoke,s->wake};
+    HANDLE events[]={s->stop,s->wake};
     message *spare=NULL;
     DWORD room=0,error=0;
     while(!error){
@@ -298,23 +297,23 @@ static DWORD WINAPI run_controller(void *context)
         if(signal==WAIT_FAILED){error=GetLastError();break;}
         if(!signal)break;
         EnterCriticalSection(&s->lock);
-        if(signal==1){
-            s->result=command(s);
+        enum operation action=InterlockedExchange(&s->action,Idle);
+        if(action){
+            s->result=command(s,action);
             SetEvent(s->done);
-        }else{
-            AcquireSRWLockExclusive(&s->inbox);
-            DWORD count=s->used,available=s->allocated;
-            message *batch=s->queue;
-            s->queue=spare;s->allocated=room;s->used=0;
-            ReleaseSRWLockExclusive(&s->inbox);
-            spare=batch;room=available;
-            LONG controls=InterlockedExchange(&s->controls,0);
-            if(s->broker){
-                for(DWORD i=0;i<count && !error;i++)error=handle(s,batch+i);
-                if(!error)error=repaint(s);
-                if(!error && (controls&1))error=input_control(s,FALSE);
-                if(!error && (controls&2))error=input_control(s,TRUE);
-            }
+        }
+        AcquireSRWLockExclusive(&s->inbox);
+        DWORD count=s->used,available=s->allocated;
+        message *batch=s->queue;
+        s->queue=spare;s->allocated=room;s->used=0;
+        ReleaseSRWLockExclusive(&s->inbox);
+        spare=batch;room=available;
+        LONG controls=InterlockedExchange(&s->controls,0);
+        if(s->broker){
+            for(DWORD i=0;i<count && !error;i++)error=handle(s,batch+i);
+            if(!error && action!=Drain)error=repaint(s);
+            if(!error && (controls&1))error=input_control(s,FALSE);
+            if(!error && (controls&2))error=input_control(s,TRUE);
         }
         LeaveCriticalSection(&s->lock);
     }
@@ -330,16 +329,17 @@ static DWORD request(frontend_session *s,enum operation op,const frontend_base_c
 {
     HANDLE waits[]={s->done,s->thread};
     AcquireSRWLockExclusive(&s->calls);
-    s->action=op;s->cancel=cancel;
-    SetEvent(s->invoke);
+    /* A lease return may race a reader barrier. Only one caller lends its cancel handles. */
+    s->cancel=cancel;
+    InterlockedExchange(&s->action,op);
+    SetEvent(s->wake);
     DWORD result=WaitForMultipleObjects(2,waits,FALSE,INFINITE)?ERROR_OPERATION_ABORTED:s->result;
     s->cancel=NULL;
     ReleaseSRWLockExclusive(&s->calls);
     return result;
 }
 HANDLE frontend_session_ready(frontend_session *s){return s->input_ready;}
-DWORD frontend_session_park(frontend_session *s){return request(s,Release,NULL);}
-DWORD frontend_session_return_console(frontend_session *s){return request(s,ReturnConsole,NULL);}
+DWORD frontend_session_retire(frontend_session *s,BOOL park){return request(s,park?Release:ReturnConsole,NULL);}
 
 static SRWLOCK handler_lock;
 static frontend_session *current_session;
@@ -369,9 +369,7 @@ DWORD frontend_session_destroy(frontend_session *s)
     }else kvm_session_destroy(s->kvm);
     kvm_publisher_dispose(&s->publisher);
     input_dispose(s);
-    frontend_video_dispose(&s->video);
-    grid_dispose(s);
-    HANDLE owned[]={s->stop,s->input_ready,s->invoke,s->wake,s->done,s->ack,s->thread,s->input_handle,s->original};
+    HANDLE owned[]={s->stop,s->input_ready,s->wake,s->done,s->ack,s->thread,s->input_handle,s->original};
     for(unsigned i=0;i<ARRAYSIZE(owned);i++)
         if(owned[i] && owned[i]!=INVALID_HANDLE_VALUE)CloseHandle(owned[i]);
     DeleteCriticalSection(&s->lock);
@@ -382,7 +380,7 @@ DWORD frontend_session_destroy(frontend_session *s)
 
 static DWORD start_controller(frontend_session *s)
 {
-    HANDLE *signals[]={&s->stop,&s->input_ready,&s->invoke,&s->wake,&s->done,&s->ack};
+    HANDLE *signals[]={&s->stop,&s->input_ready,&s->wake,&s->done,&s->ack};
     for(unsigned i=0;i<ARRAYSIZE(signals);i++){
         *signals[i]=CreateEventW(NULL,i<2,FALSE,NULL);
         if(!*signals[i])return GetLastError();

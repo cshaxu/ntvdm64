@@ -33,5 +33,3 @@ void ntcon_worker_client_dispose(ntcon_worker_client *);
 DWORD ntcon_worker_exchange(ntcon_worker_client *,console_io_request *,console_io_reply *);
 DWORD ntcon_worker_video(ntcon_worker_client *,const console_video_description *,const void *);
 DWORD ntcon_worker_prepend_keys(ntcon_worker_client *,const INPUT_RECORD *,DWORD,console_io_reply *);
-
-int ntvdm_console_window_query(DWORD,LONG[4]);

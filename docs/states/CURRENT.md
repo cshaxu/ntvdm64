@@ -8,7 +8,7 @@
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T514 S8 Ordinary Mode, P46–P49 |
+| Identifier Mode | M0 T514 S8 Ordinary Mode, P50–P55 |
 | Candidate Proposal | [Shared Lib/KVM and NTCON](../proposals/proposal-shared-lib-kvm-001.md) |
 | Admission And Approval | Owner directed this task ahead of queued work and authorized S1–S8. |
 | Objective | Verify the reconstructed frontend, remove duplicate paths and deliver the unified package. |
@@ -26,6 +26,12 @@
 | Similar-Issue Sweep | Native and embedded consumers, hotkeys, acknowledgements, guest fonts and worker changes. |
 
 ## S8 Delivery Record
+
+[P50-P55](../etc/evidence/t514-s1.md#s8-p50-p55-kvm-authority-and-handoff)
+delivered protocol 82 and v40. KVM owns leaf delivery and freeze state.
+DOS acquires one page per handoff. t514p55b from-B Large passed 47/47
+and 707 selected unit runs. Both sites verified. NTCON 1369, production
+-61, tests +18. The 1000-line challenge remains open.
 
 [P46-P49](../etc/evidence/t514-s1.md#s8-p46-p49-input-ownership) delivered
 protocol 81 and v39 with consuming reads and ordered key returns. t514p49c

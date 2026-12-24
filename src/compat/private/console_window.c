@@ -12,18 +12,12 @@ INT_PTR MvdmDosFaultDialog(INT_PTR stop,HINSTANCE module,LPCSTR resource,HWND ow
 }
 BOOL WINAPI VDMConsoleOperation(DWORD code,PVOID data)
 {
-    LONG result[4]={0};
     if(!data || code<VDM_IS_ICONIC || code>VDM_CLIENT_TO_SCREEN){
         SetLastError(ERROR_CALL_NOT_IMPLEMENTED);
         return FALSE;
     }
-    if(code==VDM_CLIENT_TO_SCREEN)memcpy(result,data,sizeof(POINT));
-    int rc=ntvdm_console_window_query(CONSOLE_WINDOW_ICONIC+code-VDM_IS_ICONIC,result);
-    if(rc>=0){
-        if(rc)memcpy(data,result,code==VDM_CLIENT_RECT?sizeof(RECT):code==VDM_IS_ICONIC?sizeof(BOOL):sizeof(POINT));
-        return rc;
-    }
-    HWND window=GetConsoleWindow();
+    compat_console_endpoint *ep=compat_console_current();
+    HWND window=ep?(HWND)ULongToHandle(ep->inherited.hwnd):GetConsoleWindow();
     if(!window){SetLastError(ERROR_INVALID_WINDOW_HANDLE);return FALSE;}
     if(code==VDM_CLIENT_TO_SCREEN)return ClientToScreen(window,data);
     if(code==VDM_CLIENT_RECT)return GetClientRect(window,data);

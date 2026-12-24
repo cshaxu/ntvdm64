@@ -138,7 +138,7 @@ static DWORD WINAPI peer(void *context)
         }
         if((state->mode>=9 && state->mode<=16) || state->mode==20 || state->mode==21 ||
             (state->mode==6 && sequence>6)) {
-            if(request.operation==CONSOLE_IO_WINDOW_QUERY)return ERROR_INVALID_DATA;
+            if(request.operation==CONSOLE_IO_DOS_SNAPSHOT)return ERROR_INVALID_DATA;
             if(request.operation==CONSOLE_IO_PUBLICATION_BEGIN) {
                 if(state->publication_begins!=state->publication_ends+state->publication_aborts)error=ERROR_BUSY;
                 else {
@@ -288,8 +288,8 @@ static DWORD WINAPI peer(void *context)
             reply.result=error==0;reply.error=error;
         }
         if(state->mode==17 || state->mode==18) {
-            reply.bytes=KL_NAMELENGTH;
-            memcpy(reply.data,"00000409",KL_NAMELENGTH);
+            reply.bytes=sizeof("handoff");
+            memcpy(reply.data,"handoff",sizeof("handoff"));
         }
         if(state->mode==1)++reply.generation;
         if(state->mode==2)++reply.version;
@@ -341,10 +341,10 @@ static void run_case(unsigned mode)
     if(!endpoint)goto done;
     DWORD rejected_count=0;
     if(mode==17) {
-        request.operation=CONSOLE_IO_KEYBOARD_LAYOUT;
+        request.operation=CONSOLE_IO_GET_HANDOFF_TITLE_A;request.state.count=CONSOLE_IO_TITLE_BYTES;
         error=ntvwm_presentation_exchange(endpoint,&request,&reply);
         CHECK(!error);
-        if(!error)CHECK(reply.bytes==KL_NAMELENGTH && !memcmp(reply.data,"00000409",KL_NAMELENGTH));
+        if(!error)CHECK(reply.bytes==sizeof("handoff") && !memcmp(reply.data,"handoff",sizeof("handoff")));
         goto done;
     }
     if(mode==18) {

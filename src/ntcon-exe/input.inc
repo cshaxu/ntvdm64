@@ -31,14 +31,6 @@ static DWORD input_space(frontend_session *s,DWORD n,BOOL front,console_io_input
     return 0;
 }
 
-static unsigned input_slot(const console_io_input *w)
-{
-    WORD code=w->event.key.scan,v=w->event.key.virtual_key;
-    if(!code)return v && v<256 && v!=VK_PACKET?512+v:0;
-    if(!LOBYTE(code) || (code>255 && HIBYTE(code)!=0xe0))return 0;
-    return LOBYTE(code)+((code>255 || (w->event.key.control&ENHANCED_KEY))?256:0);
-}
-
 static DWORD input_keys(frontend_session *s,const KEY_EVENT_RECORD *keys,DWORD n)
 {
     console_io_input *dst;
@@ -54,35 +46,36 @@ static const struct {unsigned slot,vk,mask;} sides[]={
 };
 enum { lock_bits=CAPSLOCK_ON|SCROLLLOCK_ON|NUMLOCK_ON };
 
-/* A queued reset follows earlier typeahead, even across a short read. */
-static BOOL input_break(frontend_input *a,console_io_input *out)
-{
-    if(!a->pressed)return FALSE;
-    console_io_input *held=a->held;
-    unsigned slot=1;
-    while(!held[slot].type)slot++;
-    *out=held[slot];held[slot].type=0;a->pressed--;
-    DWORD flags=a->locks|(slot>=256 && slot<512?ENHANCED_KEY:out->event.key.control&ENHANCED_KEY);
-    for(unsigned i=0;i<ARRAYSIZE(sides);i++)
-        if(held[sides[i].slot].type || held[512+sides[i].vk].type)flags|=sides[i].mask;
-    if(held[512+VK_SHIFT].type)flags|=SHIFT_PRESSED;
-    if(held[512+VK_MENU].type)flags|=held[512+VK_MENU].event.key.control&(LEFT_ALT_PRESSED|RIGHT_ALT_PRESSED);
-    if(held[512+VK_CONTROL].type)flags|=held[512+VK_CONTROL].event.key.control&(LEFT_CTRL_PRESSED|RIGHT_CTRL_PRESSED);
-    out->event.key.key_down=0;out->event.key.repeat=1;out->event.key.control=flags;
-    return TRUE;
-}
-
+/* Track what the reader has received, independently of the live KVM keys. */
 static void input_track(frontend_input *a,console_io_input w)
 {
-    unsigned slot=input_slot(&w);
-    if(!slot)return;
-    a->reset=FALSE;
-    a->locks=w.event.key.control&lock_bits;
-    console_io_input *key=a->held+slot;
-    if(w.event.key.key_down){
-        if(!key->type)a->pressed++;
-        *key=w;
-    }else if(key->type){key->type=0;a->pressed--;}
+    WORD scan=w.event.key.scan,vk=w.event.key.virtual_key;
+    DWORD state=w.event.key.control;
+    if(!scan && (!vk || vk>=256 || vk==VK_PACKET))return;
+    if(scan && (!LOBYTE(scan) || (scan>255 && HIBYTE(scan)!=0xe0)))return;
+    if(scan>255)state|=ENHANCED_KEY;
+    unsigned slot=scan?LOBYTE(scan)+(state&ENHANCED_KEY):512+vk;
+    input_press *key=&a->held[slot];
+    a->reset=FALSE;a->next=0;
+    a->locks=state&lock_bits;
+    if(key->vk || key->scan)a->pressed--;
+    *key=w.event.key.key_down?(input_press){vk,scan,w.event.key.character,(WORD)state}:(input_press){0};
+    if(w.event.key.key_down)a->pressed++;
+}
+
+/* A queued reset follows typeahead. Resume the scan after a short read. */
+static console_io_input input_break(frontend_input *a)
+{
+    input_press *held=a->held;
+    while(!held[a->next].vk && !held[a->next].scan)a->next++;
+    input_press key=held[a->next];held[a->next++]=(input_press){0};a->pressed--;
+    DWORD flags=a->locks|(key.control&ENHANCED_KEY);
+    for(unsigned i=0;i<ARRAYSIZE(sides);i++)
+        if(held[sides[i].slot].scan || held[512+sides[i].vk].vk)flags|=sides[i].mask;
+    if(held[512+VK_SHIFT].vk)flags|=SHIFT_PRESSED;
+    flags|=held[512+VK_MENU].control&(LEFT_ALT_PRESSED|RIGHT_ALT_PRESSED);
+    flags|=held[512+VK_CONTROL].control&(LEFT_CTRL_PRESSED|RIGHT_CTRL_PRESSED);
+    return (console_io_input){.type=KEY_EVENT,.event.key={0,1,key.vk,key.scan,key.character,flags}};
 }
 
 static DWORD input_op(frontend_session *s,const console_io_request *q,console_io_reply *r)
@@ -106,11 +99,11 @@ static DWORD input_op(frontend_session *s,const console_io_request *q,console_io
     DWORD n=0;
     while(a->count && n<q->state.count){
         console_io_input w=a->fifo[a->start];
-        if(w.type){
-            if(w.type==KEY_EVENT)input_track(a,w);
+        if(!w.type && a->pressed)w=input_break(a);
+        else{
             a->start++;a->count--;
-        }else if(!input_break(a,&w)){
-            a->reset=TRUE;a->start++;a->count--;continue;
+            if(!w.type){a->reset=TRUE;continue;}
+            if(w.type==KEY_EVENT)input_track(a,w);
         }
         memcpy(r->data+n++*sizeof w,&w,sizeof w);
     }
@@ -220,9 +213,8 @@ static DWORD input_event(frontend_session *s,const kvm_input_event *e,BOOL windo
     BOOL ext=!!(k->flags&LIB_KEY_FLAG_EXTENDED);
     if(scan && scan<=255){
         BYTE *held=&a->physical[scan+ext*256];
-        BOOL suppress=blocked || *held==2;
-        *held=k->pressed?(suppress?2:1):0;
-        if(suppress)return 0;
+        blocked|=*held==2;
+        *held=k->pressed?(blocked?2:1):0;
     }
     if(blocked)return 0;
     if(!layout || scan>255)return ERROR_INVALID_DATA;
@@ -231,7 +223,6 @@ static DWORD input_event(frontend_session *s,const kvm_input_event *e,BOOL windo
         if(err)return err;
         a->layout=layout;
     }
-    KEY_EVENT_RECORD batch[16];
     WCHAR text[16]={0};
     int n=1;
     WORD vk=VK_PACKET,repeat=1;
@@ -248,25 +239,28 @@ static DWORD input_event(frontend_session *s,const kvm_input_event *e,BOOL windo
         if(!vk || vk>255)return ERROR_INVALID_DATA;
         repeat=max(1,k->repeat_count);
         state=(flags&lock_bits)|(ext?ENHANCED_KEY:0);
-        BYTE map[256]={0};
-        if(k->modifiers&LIB_KEY_MODIFIER_SHIFT){state|=SHIFT_PRESSED;map[VK_SHIFT]=128;}
+        if(k->modifiers&LIB_KEY_MODIFIER_SHIFT)state|=SHIFT_PRESSED;
         for(unsigned i=0;i<4;i+=2){
             if(!(k->modifiers&(i?LIB_KEY_MODIFIER_ALT:LIB_KEY_MODIFIER_CONTROL)))continue;
             DWORD pair=sides[i].mask|sides[i+1].mask;
             for(unsigned j=i;j<=i+1;j++)if(a->physical[sides[j].slot]==1)state|=sides[j].mask;
             if(!(state&pair))state|=(flags&pair)?flags&pair:sides[i].mask;
-            map[i?VK_MENU:VK_CONTROL]=128;
         }
         if(k->pressed){
-            for(unsigned i=0;i<4;i++)if(state&sides[i].mask)map[sides[i].vk]=128;
+            BYTE map[256]={0};
+            if(state&SHIFT_PRESSED)map[VK_SHIFT]=128;
+            for(unsigned i=0;i<4;i++)if(state&sides[i].mask)map[sides[i].vk]=map[i<2?VK_CONTROL:VK_MENU]=128;
             map[VK_CAPITAL]=!!(state&CAPSLOCK_ON);map[vk]=128;
             n=ToUnicodeEx(vk,scan,map,text,ARRAYSIZE(text),0,layout);
             if(n<1){text[0]=0;n=1;}
         }
     }
-    for(int i=0;i<n;i++)batch[i]=(KEY_EVENT_RECORD){!scan || k->pressed,repeat,
-        i==n-1?vk:VK_PACKET,i==n-1?scan:0,{text[i]},state};
-    return input_keys(s,batch,n);
+    console_io_input *dst;
+    DWORD err=input_space(s,n,FALSE,&dst);
+    if(err)return err;
+    for(int i=0;i<n;i++)dst[i]=(console_io_input){.type=KEY_EVENT,.event.key={
+        !scan || k->pressed,repeat,i==n-1?vk:VK_PACKET,i==n-1?scan:0,text[i],state}};
+    return 0;
 }
 
 static DWORD input_control(frontend_session *s,BOOL brk)
@@ -289,7 +283,7 @@ static DWORD input_begin(frontend_session *s)
 static void input_finish(frontend_session *s)
 {
     frontend_input *a=&s->input;
-    ZeroMemory(a->held,sizeof a->held);a->pressed=0;a->reset=FALSE;
+    ZeroMemory(a->held,sizeof a->held);a->pressed=a->next=0;a->reset=FALSE;
     a->attached=a->inside=FALSE;a->blocked=a->buttons;
     for(unsigned i=0;i<ARRAYSIZE(a->physical);i++)if(a->physical[i])a->physical[i]=2;
     DWORD end=a->start+a->count;
@@ -299,4 +293,4 @@ static void input_finish(frontend_session *s)
     a->start=0;
     if(!a->count && s->input_ready)ResetEvent(s->input_ready);
 }
-static void input_dispose(frontend_session *s){input_finish(s);free(s->input.fifo);}
+static void input_dispose(frontend_session *s){free(s->input.fifo);}

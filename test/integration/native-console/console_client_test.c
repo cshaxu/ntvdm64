@@ -389,9 +389,9 @@ int main(int argc,char **argv)
             CHECK(!ntvdm_console_publish_video(&description,NULL,0) &&
                 GetLastError()==ERROR_INVALID_PARAMETER);
             {
-                LONG values[4]={0};
-                CHECK(!ntvdm_console_window_query(CONSOLE_WINDOW_ICONIC,values) &&
-                    GetLastError()==ERROR_NOT_READY);
+                DWORD before=peer_sequence;
+                BOOL iconic;
+                CHECK(VDMConsoleOperation(VDM_IS_ICONIC,&iconic) && peer_sequence==before);
             }
             CHECK(frontend.video.serial==serial && !dos_active);
         }
@@ -482,7 +482,7 @@ int main(int argc,char **argv)
         CHECK(query!=NULL);
         memset(layout,0x55,sizeof(layout));
         SetLastError(0);result=query(expected);error=GetLastError();
-        CHECK(GetConsoleKeyboardLayoutNameA(layout)==result && peer_sequence==sequence+1);
+        CHECK(GetConsoleKeyboardLayoutNameA(layout)==result && peer_sequence==sequence);
         if (result) CHECK(!memcmp(layout,expected,KL_NAMELENGTH));
         else CHECK(GetLastError()==error && layout[0]==0x55);
         CHECK(layout[KL_NAMELENGTH]==0x55);
@@ -536,13 +536,13 @@ int main(int argc,char **argv)
         DWORD sequence=peer_sequence;
         DWORD attempts;
         CHECK(window && GetClientRect(window,&client_rect));
-        CHECK(ntvdm_console_window_query(CONSOLE_WINDOW_ICONIC,values)==1 &&
+        CHECK(VDMConsoleOperation(VDM_IS_ICONIC,values)==1 &&
             values[0]==IsIconic(window));
         /* A new conhost can resize asynchronously. Compare only a query
          * bracketed by an unchanged native rectangle, never stale startup data. */
         for (attempts=0;attempts<10;++attempts) {
             CHECK(GetClientRect(window,&client_rect));
-            CHECK(ntvdm_console_window_query(CONSOLE_WINDOW_CLIENT_RECT,values)==1);
+            CHECK(VDMConsoleOperation(VDM_CLIENT_RECT,values)==1);
             CHECK(GetClientRect(window,&after));
             if (memcmp(&client_rect,&after,sizeof(client_rect))) continue;
             if (values[0]!=client_rect.left || values[1]!=client_rect.top ||
@@ -557,15 +557,15 @@ int main(int argc,char **argv)
         CHECK(attempts<10);
         CHECK(ClientToScreen(window,&expected));
         values[0]=point.x;values[1]=point.y;
-        CHECK(ntvdm_console_window_query(CONSOLE_WINDOW_CLIENT_TO_SCREEN,values)==1 &&
+        CHECK(VDMConsoleOperation(VDM_CLIENT_TO_SCREEN,values)==1 &&
             values[0]==expected.x && values[1]==expected.y);
-        CHECK(peer_sequence==sequence+3+attempts);
-        CHECK(ntvdm_console_window_query(0xffffffffu,values)==0 &&
+        CHECK(peer_sequence==sequence);
+        CHECK(VDMConsoleOperation(0xffffffffu,values)==0 &&
             GetLastError()==ERROR_CALL_NOT_IMPLEMENTED);
-        CHECK(ntvdm_console_window_query(CONSOLE_WINDOW_ICONIC,values)==1);
+        CHECK(VDMConsoleOperation(VDM_IS_ICONIC,values)==1);
         CHECK(compat_host_context_unbind(&owner.host_context)); bound=NULL;
-        CHECK(ntvdm_console_window_query(CONSOLE_WINDOW_ICONIC,values)==-1);
-        CHECK(peer_sequence==sequence+5+attempts);
+        CHECK(VDMConsoleOperation(VDM_IS_ICONIC,values) && values[0]==IsIconic(window));
+        CHECK(peer_sequence==sequence);
         CHECK(compat_host_context_bind(&owner.host_context)); bound=&owner;
     }
     {
@@ -578,10 +578,10 @@ int main(int argc,char **argv)
         CHECK(GetConsoleCP()==437 && GetConsoleOutputCP()==850 && peer_sequence==sequence);
         CHECK(compat_host_context_bind(&owner.host_context)); bound=&owner;
         CHECK(ntvdm_console_set_active(FALSE) && ntvdm_console_set_active(TRUE));
-        CHECK(GetConsoleCP()==437 && GetConsoleOutputCP()==850 && peer_sequence==3);
+        CHECK(GetConsoleCP()==437 && GetConsoleOutputCP()==850 && peer_sequence==1);
         CHECK(SetConsoleCP(input_cp) && SetConsoleOutputCP(output_cp));
         CHECK(ntvdm_console_set_active(FALSE) && ntvdm_console_set_active(TRUE));
-        CHECK(GetConsoleCP()==input_cp && GetConsoleOutputCP()==output_cp && peer_sequence==3);
+        CHECK(GetConsoleCP()==input_cp && GetConsoleOutputCP()==output_cp && peer_sequence==1);
     }
     HANDLE remote=MvdmCreateFileW(L"CONOUT$",GENERIC_WRITE,FILE_SHARE_WRITE,NULL,OPEN_EXISTING,0,NULL);
     HANDLE keys=MvdmCreateFileA("CONIN$",GENERIC_READ,FILE_SHARE_READ,NULL,OPEN_EXISTING,0,NULL);

@@ -31,19 +31,23 @@ int main(void)
     console_io_request request={0};
     BYTE reply_data[CONSOLE_IO_TILE_BYTES];
     console_io_reply reply={.data=reply_data};
-    /* v32 host pointer and display mode commands are unassigned in v33. */
-    const DWORD retired[]={26,27,28,29,35,36};
+    const DWORD retired[]={22,26,27,28,29,35,36,37};
     for(unsigned i=0;i<ARRAYSIZE(retired);i++){
         request.operation=retired[i];
         DWORD e=dispatch_layout(&owner,&request,&reply);
         CHECK(e==ERROR_INVALID_DATA || (!e && !reply.result && reply.error==ERROR_INVALID_FUNCTION));
     }
-    request.operation=CONSOLE_IO_KEYBOARD_LAYOUT;
-    CHECK(!dispatch_layout(&owner,&request,&reply) && reply.result &&
-        reply.bytes==KL_NAMELENGTH && !memcmp(reply.data,"00000409",KL_NAMELENGTH) && layout_calls==1);
+    FreeConsole();CHECK(AllocConsole());ShowWindow(GetConsoleWindow(),SW_HIDE);
+    CHECK(!frontend_session_console(&owner,&owner.input_handle,&owner.original));
+    CHECK(!grid_init(&owner,owner.original));
+    request.operation=CONSOLE_IO_DOS_SNAPSHOT;
+    const console_dos_snapshot *snapshot=(const void *)reply_data;
+    CHECK(!dispatch_layout(&owner,&request,&reply) && reply.result && !snapshot->layout_error &&
+        !memcmp(snapshot->layout,"00000409",KL_NAMELENGTH) && layout_calls==1);
     layout_error=ERROR_INVALID_HANDLE;
-    CHECK(!dispatch_layout(&owner,&request,&reply) && !reply.result &&
-        reply.error==layout_error && !reply.bytes && layout_calls==2);
+    CHECK(!dispatch_layout(&owner,&request,&reply) && reply.result &&
+        snapshot->layout_error==layout_error && reply.bytes>offsetof(console_dos_snapshot,cells) && layout_calls==2);
+    CloseHandle(owner.original);CloseHandle(owner.input_handle);FreeConsole();
     DeleteCriticalSection(&owner.lock);
     puts("PASS: retired opcodes rejected and production keyboard layout errors propagated");
     return 0;

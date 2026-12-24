@@ -1,5 +1,6 @@
 #include "ntvwm-exe/native_console_publication.h"
 #include "compat/include/native_console_diagnostics.h"
+#include "console_state.h"
 #include <stdio.h>
 void ntvwm_trace_error(const char *stage,DWORD op,DWORD error)
 {
@@ -73,22 +74,20 @@ static DWORD grid(ntvwm_presentation *p,const NativeSample *v,console_io_state *
         e=emit_op(p,CONSOLE_IO_PREPARE_TEXT_REGION,(console_io_state){.width=w,.height=h},NULL,0);
     }
     console_io_cell encoded[160];
-    DWORD capacity=local?ARRAYSIZE(encoded):CONSOLE_IO_TILE_BYTES/sizeof(CHAR_INFO);
-    for(DWORD y=0,rows;!e && y<h;y+=rows){
-        const CHAR_INFO *row=(const CHAR_INFO *)(v+1)+(local?(y+r.Top)*b->dwSize.X+r.Left:y*w);
-        rows=1;
-        if(!local && w<=capacity)rows=min(h-y,capacity/w);
-        for(DWORD x=0,len;!e && x<w;x+=len){
-            len=min(capacity,w-x);
-            console_io_state tile={.left=x,.right=x+len-1,.top=y,.bottom=y+rows-1,.width=len,.height=rows};
-            if(local)for(DWORD i=0;i<len;++i){
-                char bytes[4];
-                int n=WideCharToMultiByte(cp,0,&row[x+i].Char.UnicodeChar,1,bytes,sizeof(bytes),NULL,NULL);
-                encoded[i]=(console_io_cell){n==1?(BYTE)bytes[0]:'?',row[x+i].Attributes};
-            }
-            e=emit_op(p,local?CONSOLE_IO_WRITE_CELLS_A:CONSOLE_IO_WRITE_CELLS_W,tile,
-                local?(const void *)encoded:(const void *)(row+x),len*rows*sizeof(*row));
+    DWORD capacity=local?min(w,ARRAYSIZE(encoded)):CONSOLE_IO_TILE_BYTES/sizeof(CHAR_INFO);
+    for(DWORD at=0,n;!e && at<w*h;at+=n){
+        SMALL_RECT box;
+        COORD span=ntvwm_cell_tile(w,at,min(w*h-at,capacity),&box);
+        n=span.X*span.Y;
+        console_io_state tile={.left=box.Left,.right=box.Right,.top=box.Top,.bottom=box.Bottom,.width=span.X,.height=span.Y};
+        const CHAR_INFO *src=(const CHAR_INFO *)(v+1)+(local?(r.Top+box.Top)*b->dwSize.X+r.Left+box.Left:at);
+        if(local)for(DWORD i=0;i<n;i++){
+            char bytes[4];
+            int len=WideCharToMultiByte(cp,0,&src[i].Char.UnicodeChar,1,bytes,sizeof(bytes),NULL,NULL);
+            encoded[i]=(console_io_cell){len==1?(BYTE)bytes[0]:'?',src[i].Attributes};
         }
+        e=emit_op(p,local?CONSOLE_IO_WRITE_CELLS_A:CONSOLE_IO_WRITE_CELLS_W,tile,
+            local?(const void *)encoded:(const void *)src,n*sizeof(*src));
     }
     if(e)return e;
     if(!local){

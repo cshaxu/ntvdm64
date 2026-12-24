@@ -11,7 +11,7 @@ typedef struct {
     SMALL_RECT view;
     COORD extent;
     DWORD received,input_mode;
-    BOOL deferred,dos;
+    BOOL deferred;
     UINT code_page;
     kvm_console_character_map map;
 } frontend_grid;

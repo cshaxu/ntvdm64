@@ -29,9 +29,11 @@ static lib_u32 *text_pixels(const kvm_window_frame_storage *frame,lib_u32 *width
 
 enum { EARLY, REJECT, FAIL_WINDOW, CANCEL, BAD_REPLY };
 static unsigned scenario,requests;
+static frontend_session *owner;
 static lib_status submit(kvm_session *kvm,kvm_session_selection target)
 {
-    frontend_session *s=(void *)kvm;
+    frontend_session *s=owner;
+    if(kvm!=s->kvm)abort();
     kvm_input_event event={.type=KVM_EVENT_ACK,.origin={1,KVM_INPUT_CONSOLE}};
     ++requests;
     if(target!=KVM_SESSION_WINDOW)abort();
@@ -53,20 +55,26 @@ static int check_ack(void)
     const DWORD expected[]={0,ERROR_IO_DEVICE,ERROR_OPERATION_ABORTED,ERROR_OPERATION_ABORTED,ERROR_IO_DEVICE};
     for(scenario=0;scenario<ARRAYSIZE(expected);++scenario) {
         const kvm_window_frame frame={.sequence=1,.graphics=&(kvm_window_graphics_frame){0}};
-        frontend_session s={.action=Drain,.window=TRUE,.frame=&frame};
-        s.kvm=(void *)&s;
+        frontend_session s={.window=TRUE,.frame=&frame};
+        owner=&s;
+        CHECK(!kvm_session_create(&(kvm_session_options){.display=KVM_SESSION_WINDOW},&s.kvm));
+        CHECK(!kvm_publisher_initialize(&s.publisher));
+        CHECK(!kvm_session_bind_publisher(s.kvm,&s.publisher));
         s.source[1]=1;
         s.stop=CreateEventW(NULL,TRUE,FALSE,NULL);
         s.ack=CreateEventW(NULL,FALSE,FALSE,NULL);
         CHECK(s.stop && s.ack);
         requests=0;
-        CHECK(command(&s)==expected[scenario] && requests==1);
+        CHECK(command(&s,Drain)==expected[scenario] && requests==1);
         if(scenario==EARLY || scenario==REJECT || scenario==BAD_REPLY){
             kvm_input_event event={.type=KVM_EVENT_ACK,.origin={1,KVM_INPUT_WINDOW}};
             CHECK(receive(&s,&event) && WaitForSingleObject(s.ack,0)==WAIT_TIMEOUT);
-            CHECK(command(&s)==expected[scenario] && requests==2);
+            CHECK(command(&s,Drain)==expected[scenario] && requests==2);
         }
         CloseHandle(s.ack);CloseHandle(s.stop);
+        CHECK(!kvm_session_destroy(s.kvm));
+        kvm_publisher_dispose(&s.publisher);
+        owner=NULL;
     }
     puts("PASS NTCON ACK identity, cancellation, failure and late reply");
     return 0;

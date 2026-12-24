@@ -36,7 +36,7 @@ static DWORD completion_calls,completion_error;
 static HANDLE diagnostic_target;
 static HANDLE failed_broker;
 static DWORD submit_error,submit_calls;
-static volatile LONG usage_pending,drain_calls,park_calls,broker_shutdown;
+static volatile LONG usage_pending,park_calls,broker_shutdown;
 static HANDLE usage_seen,park_seen;
 static BOOL fault_mode;
 static HANDLE fault_seen,quiesced_seen,restore_seen;
@@ -74,12 +74,12 @@ DWORD OpenNtBaseClientWaitFrontendConsoleRestored(void)
 struct frontend_session { DWORD unused; };
 DWORD frontend_session_create(frontend_session **out)
 { *out=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,sizeof(**out));return *out ? 0 : ERROR_NOT_ENOUGH_MEMORY; }
-DWORD frontend_session_return_console(frontend_session *value)
-{ (void)value;CHECK(fault_mode);++restore_calls;CHECK(SetEvent(restore_seen));return restore_error; }
-DWORD frontend_session_park(frontend_session *value)
-{ (void)value;CHECK(retirement_mode);InterlockedIncrement(&park_calls);CHECK(SetEvent(park_seen));return 0; }
-DWORD frontend_session_drain(frontend_session *value)
-{ (void)value;CHECK(retirement_mode);InterlockedIncrement(&drain_calls);return 0; }
+DWORD frontend_session_retire(frontend_session *value,BOOL park)
+{
+    CHECK(value);
+    if(park){CHECK(retirement_mode);InterlockedIncrement(&park_calls);CHECK(SetEvent(park_seen));return 0;}
+    CHECK(fault_mode);++restore_calls;CHECK(SetEvent(restore_seen));return restore_error;
+}
 DWORD OpenNtBaseClientBrokerProcess(HANDLE *server)
 {
     if(native_mode && diagnostic_target){
@@ -222,16 +222,16 @@ static void service_controls_retirement(void)
     CHECK(SetEvent(retirement_state));
     CHECK(WaitForSingleObject(usage_seen,5000)==WAIT_OBJECT_0);
     CHECK(WaitForSingleObject(service.base.thread,0)==WAIT_TIMEOUT);
-    CHECK(!drain_calls);
+    CHECK(!restore_calls && !park_calls);
     InterlockedExchange(&usage_pending,0);CHECK(SetEvent(retirement_state));
     CHECK(WaitForSingleObject(park_seen,5000)==WAIT_OBJECT_0);
     CHECK(WaitForSingleObject(service.base.thread,0)==WAIT_TIMEOUT);
-    CHECK(park_calls==1 && !drain_calls);
+    CHECK(park_calls==1 && !restore_calls);
     /* A stale pending admission must never veto the broker's close order. */
     InterlockedExchange(&usage_pending,1);InterlockedExchange(&broker_shutdown,1);
     CHECK(SetEvent(retirement_state));
     CHECK(WaitForSingleObject(service.base.thread,5000)==WAIT_OBJECT_0);
-    CHECK(!drain_calls);
+    CHECK(!restore_calls && park_calls==1);
     frontend_service_close(&service);
     retirement_mode=FALSE;CloseHandle(retirement_state);retirement_state=NULL;
     CloseHandle(usage_seen);CloseHandle(park_seen);CloseHandle(creator);

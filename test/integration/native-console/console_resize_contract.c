@@ -8,14 +8,15 @@ static DWORD resize(HANDLE *page,COORD size,BOOL viewport)
     if(!GetConsoleScreenBufferInfo(*page,&b))return GetLastError();
     SMALL_RECT from=viewport?b.srWindow:grid_rect(b.dwSize);
     console_io_state state={.x=b.dwCursorPosition.X,.y=b.dwCursorPosition.Y,.attribute=b.wAttributes};
-    CHAR_INFO *cells=NULL;
-    DWORD error=snapshot_fit(*page,&cells,&state,from,size);
+    CHAR_INFO cells[80*25];
+    if(size.X>80 || size.Y>25)return ERROR_INVALID_PARAMETER;
+    DWORD error=snapshot_fit(*page,NULL,&state,from,size,cells);
     if(error)return error;
     SMALL_RECT tiny={0,0,0,0};
     if(!SetConsoleWindowInfo(*page,TRUE,&tiny) || !SetConsoleScreenBufferSize(*page,size) ||
        !SetConsoleCursorPosition(*page,(COORD){state.x,state.y}))error=GetLastError();
     else error=grid_cells(*page,grid_rect(size),cells,size,TRUE);
-    free(cells);return error;
+    return error;
 }
 #define CHECK(x) do { if (!(x)) { fprintf(stderr,"FAIL line=%d error=%lu\n",__LINE__,GetLastError()); return 1; } } while (0)
 int main(int argc, char **argv)

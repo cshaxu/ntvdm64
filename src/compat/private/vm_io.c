@@ -71,21 +71,20 @@ DWORD mvdm_vm_io_dispatch(Session *s,const HANDLE *cancel,const console_io_reque
     BOOL input=req->state.input;
     *out=(console_io_reply){.data=out->data};
     switch(req->operation){
-    case CONSOLE_IO_SNAPSHOT_BEGIN:
-        if(req->state.width==80){
-            /* A nested DOS worker needs the guest to accept the VGA geometry before import. */
-            console_io_request prepare={.operation=CONSOLE_IO_SCREEN_INFO};
-            status=ntvdm_vm_text_dispatch(s->screen,&prepare,out);
-            if(status)break;
-            prepare.operation=CONSOLE_IO_PREPARE_TEXT_REGION;
-            prepare.state.width=80;
-            prepare.state.height=ntvdm_console_return_height((SHORT)out->state.height);
-            if(out->state.width!=80 || out->state.height!=prepare.state.height){
-                status=mvdm_vm_application_dispatch(s->job,s->screen,cancel,&prepare,out);
-                if(status || !out->result)return status;
-            }
+    case CONSOLE_IO_DOS_SNAPSHOT:{
+        /* A nested DOS worker needs the guest to accept the VGA geometry before import. */
+        console_io_request prepare={.operation=CONSOLE_IO_SCREEN_INFO};
+        status=ntvdm_vm_text_dispatch(s->screen,&prepare,out);
+        if(status)break;
+        prepare.operation=CONSOLE_IO_PREPARE_TEXT_REGION;
+        prepare.state.width=80;
+        prepare.state.height=ntvdm_console_return_height((SHORT)out->state.height);
+        if(out->state.width!=80 || out->state.height!=prepare.state.height){
+            status=mvdm_vm_application_dispatch(s->job,s->screen,cancel,&prepare,out);
+            if(status || !out->result)return status;
         }
         return mvdm_vm_application_dispatch(s->job,s->screen,cancel,req,out);
+    }
     case CONSOLE_IO_WINDOW_MODAL:status=s->modal?s->modal(s->target,mode,n):ERROR_NOT_SUPPORTED;break;
     case CONSOLE_IO_READ_INPUT:case CONSOLE_IO_PREPEND_KEYS:
         status=mvdm_vm_input_operation(&s->queue,req,out);out->state.input=1;break;

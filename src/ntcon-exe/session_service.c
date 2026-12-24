@@ -16,7 +16,7 @@ DWORD frontend_prepare_requests(void *context){
 DWORD frontend_retire_console(void *context,DWORD action){
     frontend_session_service *owner=context;
     BOOL park=action==OPENNT_FRONTEND_RETIRE_PARK;
-    DWORD status=park ? frontend_session_park(owner->presentation) : frontend_session_return_console(owner->presentation);
+    DWORD status=frontend_session_retire(owner->presentation,park);
     if(status)return status;
     return OpenNtBaseClientFrontendNotice(owner->base.key,park ? FE_NOTICE_READY : FE_NOTICE_QUIESCED);
 }

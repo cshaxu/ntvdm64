@@ -25,7 +25,7 @@ BOOL WINAPI MvdmReadConsoleOutputA(HANDLE h,CHAR_INFO *buf,COORD size,COORD pos,
         CHAR_INFO *row=buf+(y-r->Top+pos.Y)*size.X+pos.X+(b.Left-r->Left);
         int src=ep->first_row+y;
         for(int x=b.Left;x<=b.Right;x++)*row++=src<ep->inherited_rows && x<80 ?
-            ep->inherited[src*80+x]:(CHAR_INFO){.Char.AsciiChar=' ',.Attributes=(WORD)s->attribute};
+            ((CHAR_INFO *)ep->inherited.cells)[src*80+x]:(CHAR_INFO){.Char.AsciiChar=' ',.Attributes=(WORD)s->attribute};
     }
     *r=b;
     return TRUE;

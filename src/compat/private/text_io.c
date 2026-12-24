@@ -62,28 +62,18 @@ static DWORD activate_channel(Binding *b){
         if(status)return status;
     }
     Console *ep=b->endpoint;
-    console_io_request req={.operation=CONSOLE_IO_SNAPSHOT_BEGIN,.state={.width=80}};
-    console_io_state start,end;
-    DWORD status=endpoint_call(ep,&req,&start,NULL,0);
+    console_io_request req={.operation=CONSOLE_IO_DOS_SNAPSHOT};
+    console_io_reply reply;
+    DWORD status=ntcon_worker_exchange(client,&req,&reply);
+    if(!status && !reply.result)status=reply.error?reply.error:ERROR_GEN_FAILURE;
     if(!status){
-        if(start.width!=80 || start.height<1 || start.height>50)status=ERROR_INVALID_DATA;
+        int h=reply.state.height;
+        if(reply.state.width!=80 || h<1 || h>50 || reply.bytes!=DOS_SNAPSHOT_BYTES(h))status=ERROR_INVALID_DATA;
         else{
-            console_io_request read={.operation=CONSOLE_IO_READ_CELLS_A,
-                .state={.width=80,.height=start.height,.right=79,.bottom=start.height-1}};
-            console_io_reply reply;
-            status=ntcon_worker_exchange(client,&read,&reply);
-            if(!status && !reply.result)status=reply.error?reply.error:ERROR_GEN_FAILURE;
-            if(!status && reply.bytes!=80*start.height*sizeof(CHAR_INFO))status=ERROR_INVALID_DATA;
-            if(!status)memcpy(ep->inherited,reply.data,reply.bytes);
-        }
-        req.operation=CONSOLE_IO_SNAPSHOT_END;
-        DWORD close=endpoint_call(ep,&req,&end,NULL,0);
-        if(!status)status=close;
-        if(!status && memcmp(&start,&end,sizeof start))status=ERROR_RETRY;
-        if(!status){
-            ep->dos=start;
-            ep->first_row=0;ep->inherited_rows=(SHORT)start.height;
-            InterlockedExchange(&ep->window,start.pointer_x);
+            memcpy(&ep->inherited,reply.data,reply.bytes);
+            ep->dos=reply.state;
+            ep->first_row=0;ep->inherited_rows=(SHORT)h;
+            InterlockedExchange(&ep->window,ep->dos.pointer_x);
         }
     }
     if(!status)return b->invoke(b->context,CONSOLE_ACTIVATION_BIND_INPUT);
@@ -101,15 +91,6 @@ BOOL ntvdm_console_set_active(BOOL enabled){
     Console *ep=compat_console_current();
     return outcome(ep && ep->activation?compat_console_activate(ep->activation,enabled):0);
 }
-int ntvdm_console_window_query(DWORD op,LONG data[4]){
-    Console *ep=compat_console_current();
-    if(!ep)return -1;
-    console_io_request req={.operation=CONSOLE_IO_WINDOW_QUERY,.state={.x=data[0],.y=data[1],.mode=op}};
-    console_io_state answer;
-    if(!outcome(endpoint_call(ep,&req,&answer,NULL,0)))return 0;
-    data[0]=answer.left;data[1]=answer.top;data[2]=answer.right;data[3]=answer.bottom;
-    return 1;
-}
 DWORD compat_console_window_modal(Console *ep,BOOL enter,DWORD id){
     console_io_request req={.operation=CONSOLE_IO_WINDOW_MODAL,.state={.count=id,.mode=enter}};
     return endpoint_call(ep,&req,NULL,NULL,0);
@@ -119,8 +100,11 @@ HANDLE WINAPI GetConsoleInputWaitHandle(void){
     return mouse?mouse->input_ready:GetStdHandle(STD_INPUT_HANDLE);
 }
 BOOL WINAPI GetConsoleKeyboardLayoutNameA(LPSTR dest){
-    console_io_request req={.operation=CONSOLE_IO_KEYBOARD_LAYOUT};
-    return outcome(dest?endpoint_call(compat_console_current(),&req,NULL,dest,KL_NAMELENGTH):ERROR_INVALID_PARAMETER);
+    Console *ep=compat_console_current();
+    if(!dest || !ep)return outcome(!dest?ERROR_INVALID_PARAMETER:ERROR_INVALID_STATE);
+    if(ep->inherited.layout_error)return outcome(ep->inherited.layout_error);
+    memcpy(dest,ep->inherited.layout,KL_NAMELENGTH);
+    return TRUE;
 }
 DWORD WINAPI MvdmGetConsoleTitleA(LPSTR dest,DWORD limit){
     if(limit && !dest)return outcome(ERROR_INVALID_PARAMETER);

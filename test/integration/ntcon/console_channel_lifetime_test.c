@@ -340,7 +340,7 @@ static void test_window_source_owner_handoff(void)
      * borrowed Console because there is no authorized successor. */
     ntcon_finish(test_frontend);
     CHECK(IsWindow(window));
-    CHECK(!frontend_session_park(test_frontend));
+    CHECK(!frontend_session_retire(test_frontend,TRUE));
     CHECK(!IsWindow(window));
     frontend_video_dispose(&video);
     frontend_video_dispose(&replacement);
@@ -1101,11 +1101,11 @@ static int management_return(void)
     while(!(window=FindWindowW(L"LibKvmWindow",NULL)) && GetTickCount64()<deadline)Sleep(10);
     CHECK(window);
     CHECK(SetConsoleMode(input,before^ENABLE_ECHO_INPUT));
-    CHECK(!frontend_session_return_console(frontend));
+    CHECK(!frontend_session_retire(frontend,FALSE));
     CHECK(!IsWindow(window));
     CHECK(GetConsoleMode(input,&after) && after==before);
     CHECK(fixture_attach(frontend)==ERROR_INVALID_STATE);
-    CHECK(!frontend_session_return_console(frontend));
+    CHECK(!frontend_session_retire(frontend,FALSE));
     CHECK(!IsWindow(window));
     CHECK(!frontend_session_destroy(frontend));
     frontend_video_dispose(&video);CloseHandle(input);CloseHandle(output);
@@ -1290,7 +1290,7 @@ static void test_transactions(void)
         CloseHandle(in);CloseHandle(out);
     }
     ntcon_finish(s);
-    CHECK(!frontend_session_park(s) && !frontend_session_park(s));
+    CHECK(!frontend_session_retire(s,TRUE) && !frontend_session_retire(s,TRUE));
     fprintf(private_report?private_report:stdout,"PASS standalone and native transactions, cursor projection, abort, title, geometry and serial checks\n");
 }
 

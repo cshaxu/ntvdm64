@@ -185,16 +185,21 @@ static DWORD dispatch(Screen *s,const console_io_request *q,console_io_reply *r,
     case CONSOLE_IO_PUBLICATION_BEGIN:return ntvdm_vm_text_begin(s,FALSE);
     case CONSOLE_IO_PUBLICATION_ABORT:ntvdm_vm_text_finish(s,ERROR_OPERATION_ABORTED);return 0;
     case CONSOLE_IO_CODE_PAGE:r->state.count=p->codepage;return 0;
-    case CONSOLE_IO_WINDOW_QUERY:
-        if(m!=CONSOLE_WINDOW_TEXT_FRAME_REQUIRED)return ERROR_NOT_SUPPORTED;
-        r->state.left=1;return 0;
+    case CONSOLE_IO_DOS_SNAPSHOT:
     case CONSOLE_IO_SNAPSHOT_BEGIN:case CONSOLE_IO_SNAPSHOT_END:case CONSOLE_IO_SCREEN_INFO:
         r->state=(console_io_state){.x=p->x,.y=p->y,.width=w,.height=h,.attribute=s->attr,
             .max_width=w,.max_height=h,.bottom=h-1,.right=w-1};
         if(q->operation==CONSOLE_IO_SCREEN_INFO)return 0;
-        if(q->operation==CONSOLE_IO_SNAPSHOT_BEGIN && (s->snapshot || s->saved))return ERROR_BUSY;
+        if(q->operation!=CONSOLE_IO_SNAPSHOT_END && (s->snapshot || s->saved))return ERROR_BUSY;
         s->snapshot=q->operation==CONSOLE_IO_SNAPSHOT_BEGIN;
-        if(a->width==80){
+        if(q->operation==CONSOLE_IO_DOS_SNAPSHOT){
+            console_dos_snapshot *page=(void *)r->data;
+            if(!page || w!=80 || h>50)return ERROR_INVALID_DATA;
+            memset(page,0,offsetof(console_dos_snapshot,cells));
+            page->layout_error=ERROR_NOT_SUPPORTED;
+            const Cell *src=row(p,0);
+            for(unsigned i=0;i<w*h;i++)page->cells[i]=(console_io_cell){src[i].ch,src[i].attr};
+            r->bytes=(DWORD)DOS_SNAPSHOT_BYTES(h);
             r->state.mode=r->state.count=p->codepage;
             r->state.pointer_x=1;r->state.pointer_y=(SHORT)p->font_height;
         }else r->state.mode=1;
