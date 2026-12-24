@@ -6,6 +6,7 @@
 [T515 S5 Console attribution and worker lifetime](evidence/t515-s5.md).
 [T515 S6 nested ownership and Win95 exit](evidence/t515-s6.md).
 [T515 S7 paired cells and input ownership](evidence/t515-s7.md).
+[T515 S8 WOW EDIT storage and notification reentry](evidence/t515-s8.md).
 [T514 S1 input contract](evidence/t514-s1.md).
 [T513 host closure records](evidence/t513-host-closures.md).
 [T513 S41](evidence/t513-s41.md).
