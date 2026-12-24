@@ -645,7 +645,7 @@ static int frontend_console_identity(void)
     CHECK(!OpenNtBaseServiceConnect(service,self,&root,&root_generation));
     CHECK(GetModuleFileNameA(NULL,image,MAX_PATH));
     sprintf_s(command,sizeof(command),"\"%s\" --reservation-child",image);
-    CHECK(CreateProcessA(NULL,command,NULL,NULL,FALSE,CREATE_SUSPENDED|CREATE_NO_WINDOW,
+    CHECK(CreateProcessA(NULL,command,NULL,NULL,FALSE,CREATE_NO_WINDOW,
         NULL,NULL,&startup,&child));
     CHECK(!OpenNtBaseServiceConnect(service,child.hProcess,&launcher,&launcher_generation));
     CHECK(OpenNtBaseServiceReportConsoleMembers(launcher,child.dwProcessId,launcher_generation,
@@ -661,6 +661,45 @@ static int frontend_console_identity(void)
         1,&missing)!=ERROR_SUCCESS);
     CHECK(OpenNtBaseServiceReportConsoleMembers(root,member,root_generation+1,
         1,&member)==ERROR_ACCESS_DENIED);
+    /* A new root can see a live DOS worker and a second worker whose
+     * retained execution sample names that same process object. */
+    PROCESS_INFORMATION peer={0};
+    OPENNT_BASE_CONNECTION *other=NULL;
+    DWORD generation,members[]={member,child.dwProcessId};
+    sprintf_s(command,sizeof(command),"\"%s\" --reservation-child",image);
+    CHECK(CreateProcessA(NULL,command,NULL,NULL,FALSE,CREATE_NO_WINDOW,NULL,NULL,&startup,&peer));
+    CHECK(!OpenNtBaseServiceConnect(service,peer.hProcess,&other,&generation));
+    EnterCriticalSection(&service->lock);
+    launcher->registered_worker=other->registered_worker=TRUE;
+    CHECK(!service_allocate_console(service,&launcher->console));
+    CHECK(!service_allocate_console(service,&other->console));
+    OPENNT_BASE_CONNECTION sample={0};
+    sample.console_member_processes=&child.hProcess;
+    sample.console_member_count=1;
+    CHECK(!service_copy_execution_console_members(other,&sample));
+    HANDLE original=root->console;
+    for(unsigned order=0;order<2;order++){
+        CHECK(OpenNtBaseServiceReportConsoleMembers(root,member,root_generation,2,members)==ERROR_RETRY);
+        CHECK(root->console==original && !root->console_member_count && !root->console_member_processes);
+        if(!order){
+            RemoveEntryList(&other->service_link);
+            InsertHeadList(&service->connections,&other->service_link);
+        }
+    }
+    other->console=launcher->console;
+    CHECK(!OpenNtBaseServiceReportConsoleMembers(root,member,root_generation,2,members));
+    CHECK(root->console==launcher->console);
+    other->registered_worker=FALSE;
+    root->console=NULL;
+    CHECK(!service_bind_existing_console(root) && root->console==launcher->console);
+    service_release_console_identities(root);
+    root->console=original;
+    launcher->registered_worker=FALSE;
+    launcher->console=NULL;
+    LeaveCriticalSection(&service->lock);
+    CHECK(!OpenNtBaseServiceDisconnect(other));
+    CHECK(TerminateProcess(peer.hProcess,0));
+    CloseHandle(peer.hThread);CloseHandle(peer.hProcess);
     CHECK(!OpenNtBaseServiceReportConsoleMembers(root,member,root_generation,1,&member));
     CHECK(OpenNtBaseServiceReportConsoleMembers(root,member,root_generation,
         1,&member)==ERROR_ALREADY_EXISTS);

@@ -54,8 +54,9 @@ void CALLBACK service_worker_terminated(void *context,BOOLEAN timed)
     Watch *w=context;
     Service *s=w->service;
     DWORD gen=w->process.SequenceNumber;
-    UnregisterWaitEx(w->wait,NULL);
     EnterCriticalSection(&s->lock);
+    /* Registration publishes the wait under this lock. Never join our own callback. */
+    UnregisterWaitEx(w->wait,NULL);
     uint64_t root=w->frontend_association?w->frontend_association->identity:0;
     RemoveEntryList(&w->link);
     Peer *peer=service_connection_by_generation(s,gen);

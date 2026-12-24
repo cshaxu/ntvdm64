@@ -2,33 +2,40 @@
 
 ## Current Work
 
-**Active: M0 T515 S4** — VM input, notification and continuation retirement.
+**Active: M0 T515 S5** — Console attribution and worker lifetime.
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T515 S4 Ordinary Mode, P1-P6 |
+| Identifier Mode | M0 T515 S5 Ordinary Mode, P1-P6 |
 | Candidate Proposal | [Functional recovery](../proposals/proposal-rebuild-functional-recovery-001.md) |
-| Admission And Approval | Owner closed S3 and approved S4 through push. |
-| Objective | P1 audit P0-13. P2 permanent regressions. P3-P4 fix proven retirement defects. P5 verify independence. P6 deliver. |
-| Non-goals | No speculative suppression of fatal errors or new mirror dependencies. |
-| Reference Baseline | 766f62ca96, 0.0.491. Keep S2 interleaving test. |
-| Files And ABI Surface | VM input, IRQ, continuations, embedded frontend and executor. |
+| Admission And Approval | Owner closed S4 and approved S5 through push. |
+| Objective | P1 audit P1-01/02. P2 permanent tests. P3-P4 resolve ambiguity and retirement. P5 verify isolation. P6 deliver. |
+| Non-goals | No speculative state or new mirror dependencies. |
+| Reference Baseline | 6f3f70a876, 0.0.492. |
+| Files And ABI Surface | NTSRV lifecycle and worker registry, common call paths and fixtures. |
 | Applicable Rules | Eight quality principles and directed layers. |
 | Verification | Paired witnesses and layered Large. |
-| Expected Markers | Cancellation, single input return and independent VM progress. |
+| Expected Markers | Unique Console or ERROR_RETRY. Single watch retirement. |
 | Asset Needs | Owned test roots only. |
 | Reporting Requirements | Report production, test and mirror changes. |
 | Stop Conditions | Unresolved ownership or release failure. |
 | Exit Criteria | Regression proof, dual publication, Large and remote verification. |
-| Original Owner Request | Permanent tests before production fixes, aim for zero mirror delta. |
-| Similar-Issue Sweep | Stale generations, in-flight callbacks and service loss. |
+| Original Owner Request | Tests before fixes, aim for zero mirror delta. |
+| Similar-Issue Sweep | Both orders, live handles, service and worker exit. |
 
-## S4 Verification
+## S5 Verification
 
-[Retirement evidence](../etc/evidence/t515-s4.md). P1-P6 complete at
-7ae317e386 pending closure. t515s4a from-B Large 47/47, 707 unit runs.
+P1-P6 implementation and checks complete. Both regressions failed before
+the fixes and passed afterwards. Release 0.0.493, protocol 83, t515s5a
+from-D Large 46/46, 115 selected unit runs. Both destinations verified.
+Production +8, tests +67, C1 and C2 unchanged. Awaiting owner closure.
+
+## S4 Closure Record
+
+Owner closed S4 at 6f3f70a876. [Retirement evidence](../etc/evidence/t515-s4.md)
+records t515s4a from-B Large 47/47 and 707 selected unit runs.
 
 ## S3 Closure Record
 

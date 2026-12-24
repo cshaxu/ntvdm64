@@ -45,7 +45,12 @@ static BOOL overlap(Peer *c,Peer *p){
 }
 DWORD service_bind_existing_console(Peer *c){
     Peer *p;
-    SERVICE_EACH_CONNECTION(p,c->service)if(p!=c && overlap(c,p)){c->console=p->console;return 0;}
+    HANDLE selected=NULL;
+    SERVICE_EACH_CONNECTION(p,c->service)if(p!=c && p->console && overlap(c,p)){
+        if(selected && selected!=p->console)return ERROR_RETRY;
+        selected=p->console;
+    }
+    if(selected)c->console=selected;
     return c->console?0:service_allocate_console(c->service,&c->console);
 }
 DWORD OpenNtBaseServiceReportConsoleMembers(ARGS,DWORD n,const DWORD *members){
@@ -68,7 +73,9 @@ DWORD OpenNtBaseServiceReportConsoleMembers(ARGS,DWORD n,const DWORD *members){
     qsort(a,n,sizeof(*a),member_order);
     for(DWORD k=1;k<n;k++)if(!member_order(&a[k-1],&a[k])){close_array(&a,&i);DONE(ERROR_INVALID_DATA);}
     c->console_member_processes=a;c->console_member_count=n;
-    DONE(service_bind_existing_console(c));
+    e=service_bind_existing_console(c);
+    if(e)close_array(&c->console_member_processes,&c->console_member_count);
+    DONE(e);
 }
 
 DWORD broker_frontend_admit(ARGS,HANDLE process,HANDLE cap,HANDLE restored,HANDLE result){
