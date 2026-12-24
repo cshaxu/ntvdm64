@@ -5,6 +5,7 @@ static common_frontend_key rejected_frontend;
 static const common_frontend_key forged_frontend={0x7fffffff,0x7fffffff};
 /* Exercise typed BaseClient operations through the standalone BaseSrv. */
 #include <windows.h>
+#include "compat/include/process_path.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <wchar.h>
@@ -344,11 +345,9 @@ static int ntvwm_reuse_child(char **argv)
     REQUIRE(WaitForSingleObject(worker,0)==WAIT_TIMEOUT);
     CloseHandle(target);CloseHandle(receipt);CloseHandle(worker);
     {
-        WCHAR launcher[MAX_PATH],line[MAX_PATH*2+80],value[32],*slash;
+        WCHAR launcher[MAX_PATH],line[MAX_PATH*2+80],value[32];
         STARTUPINFOW startup={sizeof(startup)};PROCESS_INFORMATION process={0};DWORD wait;
-        REQUIRE(GetModuleFileNameW(NULL,launcher,MAX_PATH));
-        slash=wcsrchr(launcher,L'\\');REQUIRE(slash);
-        REQUIRE(!wcscpy_s(slash+1,MAX_PATH-(size_t)(slash+1-launcher),L"run16.exe"));
+        REQUIRE(!compat_image_path("run16.exe",launcher));
         swprintf_s(value,32,L"%lx",(ULONG)(ULONG_PTR)frontend);
         REQUIRE(SetEnvironmentVariableW(L"NTVDM_FRONTEND_CAPABILITY",value));
         swprintf_s(value,32,L"%lx",(ULONG)(ULONG_PTR)execution);
@@ -407,7 +406,7 @@ static int ntvwm_public_startup(void)
     HANDLE frontend=NULL,execution=NULL,inherited[2]={0},worker=NULL,shutdown=NULL;
     PROCESS_INFORMATION children[2]={{0}};
     STARTUPINFOW startup={sizeof(startup)};
-    WCHAR image[MAX_PATH],native[MAX_PATH],line[MAX_PATH*2+80],value[32],*slash;
+    WCHAR image[MAX_PATH],native[MAX_PATH],line[MAX_PATH*2+80],value[32];
     DWORD index,wait,code;
     REQUIRE(!OpenNtBaseClientConnectCurrent());
     {
@@ -419,9 +418,7 @@ static int ntvwm_public_startup(void)
     REQUIRE(!OpenNtBaseClientAcquireConsoleContext(frontend,&execution));
     REQUIRE(DuplicateHandle(GetCurrentProcess(),frontend,GetCurrentProcess(),&inherited[0],SYNCHRONIZE,TRUE,0));
     REQUIRE(DuplicateHandle(GetCurrentProcess(),execution,GetCurrentProcess(),&inherited[1],SYNCHRONIZE,TRUE,0));
-    REQUIRE(GetModuleFileNameW(NULL,image,MAX_PATH));
-    slash=wcsrchr(image,L'\\');REQUIRE(slash);
-    REQUIRE(!wcscpy_s(slash+1,MAX_PATH-(size_t)(slash+1-image),L"run16.exe"));
+    REQUIRE(!compat_image_path("run16.exe",image));
     REQUIRE(GetSystemDirectoryW(native,MAX_PATH) && !wcscat_s(native,MAX_PATH,L"\\cmd.exe"));
     swprintf_s(value,32,L"%lx",(ULONG)(ULONG_PTR)inherited[0]);
     REQUIRE(SetEnvironmentVariableW(L"NTVDM_FRONTEND_CAPABILITY",value));
@@ -503,13 +500,11 @@ static int prove_stream_receipt_rundown(void)
 static int ntvwm_execution_rpc(void)
 {
     WCHAR image[MAX_PATH],command[MAX_PATH+64],directory[MAX_PATH],native[MAX_PATH];
-    WCHAR *slash,*environment;
+    WCHAR *environment;
     HANDLE worker=NULL;DWORD error=0,code=0,index;
     HANDLE capability=NULL;
     REQUIRE(!OpenNtBaseClientConnectCurrent());
-    REQUIRE(GetModuleFileNameW(NULL,image,MAX_PATH));
-    slash=wcsrchr(image,L'\\');REQUIRE(slash);
-    REQUIRE(!wcscpy_s(slash+1,MAX_PATH-(size_t)(slash+1-image),L"ntvwm.exe"));
+    REQUIRE(!compat_image_path("ntvwm.exe",image));
     REQUIRE(swprintf_s(command,ARRAYSIZE(command),L"\"%ls\"",image)>0);
     {
         HANDLE root=NULL,restored=NULL;
@@ -560,9 +555,7 @@ static int ntvwm_execution_rpc(void)
         CloseHandle(output);CloseHandle(target);CloseHandle(receipt);
         if(!index) {
             WCHAR missing[MAX_PATH];HANDLE failed=NULL,failed_receipt=NULL;
-            REQUIRE(!wcscpy_s(missing,MAX_PATH,image));
-            slash=wcsrchr(missing,L'\\');REQUIRE(slash);
-            REQUIRE(!wcscpy_s(slash+1,MAX_PATH-(size_t)(slash+1-missing),L"ntvwm-missing-target.exe"));
+            REQUIRE(!compat_image_path("ntvwm-missing-target.exe",missing));
             REQUIRE(GetFileAttributesW(missing)==INVALID_FILE_ATTRIBUTES && GetLastError()==ERROR_FILE_NOT_FOUND);
             start.application=missing;start.console_mask=7;
             start.standard[0]=start.standard[1]=start.standard[2]=NULL;

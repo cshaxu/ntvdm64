@@ -4,7 +4,8 @@
 #include <windows.h>
 #include <stdio.h>
 #include <string.h>
-#include "../../common/file-helpers.h"
+#include "compat/include/storage.h"
+#include "lib-win32/file/output.h"
 
 enum { MAX_BITMAP = 1048576, PIXEL_END = 1078 + 320 * 400 };
 typedef struct { const BYTE *data; size_t bits, at; } bits;
@@ -124,17 +125,16 @@ static unsigned unpack_cm(const BYTE *p, unsigned left, BYTE *out)
 int wmain(int argc, wchar_t **argv)
 {
     BYTE *input = NULL, *scratch = NULL, *selected = NULL;
-    DWORD size, at, length = 0, written;
+    DWORD size, at, length = 0;
     unsigned matches = 0;
-    HANDLE file = INVALID_HANDLE_VALUE;
     int result = 1;
     if (argc == 3 && !wcscmp(argv[1], L"--bitmap")) {
-        if (!read_all(argv[2], &input, &size)) goto done;
+        if (!win32_read_all(argv[2], 16777216u, &input, &size)) goto done;
         result = complete_bitmap(input, size) ? 0 : 2;
         goto done;
     }
     if (argc != 3) { fwprintf(stderr, L"Usage: winlogo WINBOOT.SYS NEW-LOGO.SYS or winlogo --bitmap FILE\n"); return 64; }
-    if (!read_all(argv[1], &input, &size)) { fputs("Cannot read input (maximum 16 MiB).\n", stderr); goto done; }
+    if (!win32_read_all(argv[1], 16777216u, &input, &size)) { fputs("Cannot read input (maximum 16 MiB).\n", stderr); goto done; }
     scratch = HeapAlloc(GetProcessHeap(), 0, MAX_BITMAP);
     selected = HeapAlloc(GetProcessHeap(), 0, MAX_BITMAP);
     if (!scratch || !selected) goto done;
@@ -161,17 +161,12 @@ int wmain(int argc, wchar_t **argv)
     }
     if (!matches) { result = 2; goto done; }
     if (matches != 1) { fputs("Expected exactly one complete DS-compressed 320x400x8 bitmap.\n", stderr); goto done; }
-    file = CreateFileW(argv[2], GENERIC_WRITE, 0, NULL, CREATE_NEW, FILE_ATTRIBUTE_NORMAL, NULL);
-    if (file == INVALID_HANDLE_VALUE) { fputs("Cannot create new output; existing files are preserved.\n", stderr); goto done; }
-    if (!WriteFile(file, selected, length, &written, NULL) || written != length) {
-        CloseHandle(file); file = INVALID_HANDLE_VALUE; DeleteFileW(argv[2]); goto done;
+    if (!win32_write_exclusive(argv[2], selected, length, CREATE_NEW, FALSE)) {
+        fputs("Cannot create new output; existing files are preserved.\n", stderr); goto done;
     }
-    if (!CloseHandle(file)) { file = INVALID_HANDLE_VALUE; DeleteFileW(argv[2]); goto done; }
-    file = INVALID_HANDLE_VALUE;
     printf("Extracted %lu bytes; 320x400, 8-bit BMP.\n", length);
     result = 0;
 done:
-    if (file != INVALID_HANDLE_VALUE) CloseHandle(file);
     if (selected) HeapFree(GetProcessHeap(), 0, selected);
     if (scratch) HeapFree(GetProcessHeap(), 0, scratch);
     lib_release(input);

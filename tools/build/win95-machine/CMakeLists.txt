@@ -30,6 +30,8 @@ endif()
 get_filename_component(repo "${CMAKE_CURRENT_LIST_DIR}/../../.." ABSOLUTE)
 set(addons "${repo}/src/addon/win9x-drv")
 set(CMAKE_MSVC_RUNTIME_LIBRARY MultiThreadedDLL)
+include(../VerifySharedImport.cmake)
+add_subdirectory("${repo}/src/lib" shared/lib EXCLUDE_FROM_ALL)
 add_executable(win95-machine-tests
   "${repo}/test/integration/support/win95-machine/machine.c"
   "${repo}/test/addon/mouse-drv/mouse-machine-test.c"
@@ -49,7 +51,7 @@ add_executable(win95-machine-tests
   "${repo}/test/addon/win9x-drv/w9xtimer/386/timer-machine-test.c")
 target_include_directories(win95-machine-tests PRIVATE "${repo}/test/integration/support/win95-machine" "${sdk}/unicorn/include")
 target_compile_options(win95-machine-tests PRIVATE /W4 /WX /std:c11)
-target_link_libraries(win95-machine-tests PRIVATE "${sdk}/unicorn/lib/unicorn.lib")
+target_link_libraries(win95-machine-tests PRIVATE storage "${sdk}/unicorn/lib/unicorn.lib")
 
 find_program(nasm NAMES nasm REQUIRED)
 set(core_dir "${addons}/w9xcore/386")

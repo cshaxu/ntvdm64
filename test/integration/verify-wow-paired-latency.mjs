@@ -30,7 +30,7 @@ const comparisons = ['ntvdm.exe', 'WOW32.DLL'];
 try {
     const images = JSON.parse(fs.readFileSync(manifest, 'utf8').replace(/^\uFEFF/, '')).map(row => row.Name);
     recordInputs(at('inputs.csv'), [fileURLToPath(import.meta.url), observer, compiler, latency, ems, prepare,
-        path.join(source, 'wow_mine_latency_probe.c'), path.join(source, 'wow_mine_gameplay_probe.c'),
+        path.join(source, 'wow_mine_latency_probe.c'), path.join(source, 'wow_mine_gameplay_probe.c'), path.join(source, 'wow_gameplay_capture.h'),
         path.join(repo, 'assets/winnt.zip'), manifest,
         ...[baseline, candidate].flatMap(dir => comparisons.flatMap(image =>
             [path.join(dir, image), path.join(dir, image + '.map')]))]);

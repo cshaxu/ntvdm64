@@ -53,11 +53,11 @@ static void release_connection(void)
 {
     if(client.connection)RpcSmDestroyClientContext(&client.connection);
     if(client.binding)RpcBindingFree(&client.binding);
-    common_rpc_discard(&client.process);
-    common_rpc_discard(&server);
-    common_rpc_discard(&shutdown_event);
-    common_rpc_discard(&console_close);
-    common_rpc_discard(&wow_close);
+    win32_handle_discard(&client.process);
+    win32_handle_discard(&server);
+    win32_handle_discard(&shutdown_event);
+    win32_handle_discard(&console_close);
+    win32_handle_discard(&wow_close);
     ZeroMemory(&client,sizeof(client));
 }
 void OpenNtBaseClientDisconnectCurrent(void)

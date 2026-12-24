@@ -26,3 +26,16 @@ ULONGLONG win32_process_observation_created(HANDLE process)
     if(!GetProcessTimes(process,&start,&end,&kernel,&user))return 0;
     return ((ULONGLONG)start.dwHighDateTime<<32)|start.dwLowDateTime;
 }
+static void CALLBACK signal_exit(void *event,BOOLEAN timed)
+{
+    (void)timed;
+    SetEvent(event);
+}
+BOOL win32_process_watch(HANDLE process,HANDLE event,HANDLE *wait)
+{
+    return RegisterWaitForSingleObject(wait,process,signal_exit,event,INFINITE,WT_EXECUTEONLYONCE);
+}
+void win32_process_unwatch(HANDLE wait)
+{
+    if(wait)UnregisterWaitEx(wait,INVALID_HANDLE_VALUE);
+}

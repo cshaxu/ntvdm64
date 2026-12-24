@@ -10,8 +10,9 @@
 #include <wchar.h>
 #include <string.h>
 #include <ctype.h>
-#define FILE_HELPERS_MAX_BYTES 268435456u
-#include "../../common/file-helpers.h"
+#define REG_MAX_BYTES 268435456u
+#include "compat/include/storage.h"
+#include "lib-win32/file/output.h"
 
 static UINT registry_codepage;
 typedef struct { BYTE *p; DWORD n, capacity; } Buffer;
@@ -22,11 +23,11 @@ static void p32(BYTE *p, DWORD n) { unsigned i; for (i = 0; i < 4; ++i) { p[i] =
 static BOOL append(Buffer *b, const void *p, DWORD n)
 {
     BYTE *q; DWORD size;
-    if (n > FILE_HELPERS_MAX_BYTES - b->n) return FALSE;
+    if (n > REG_MAX_BYTES - b->n) return FALSE;
     if (b->n + n > b->capacity) {
         size = b->capacity ? b->capacity : 65536;
         while (size < b->n + n) {
-            if (size >= FILE_HELPERS_MAX_BYTES / 2) { size = FILE_HELPERS_MAX_BYTES; break; }
+            if (size >= REG_MAX_BYTES / 2) { size = REG_MAX_BYTES; break; }
             size *= 2;
         }
         q = HeapAlloc(GetProcessHeap(), 0, size);
@@ -59,18 +60,6 @@ static void checksum(BYTE *p, DWORD n, DWORD flags, DWORD field)
     p32(p + field, 0 - sum);
 }
 
-static BOOL write_new(const wchar_t *path, const BYTE *data, DWORD size)
-{
-    DWORD written;
-    BOOL ok;
-    HANDLE file = CreateFileW(path, GENERIC_WRITE, 0, NULL, CREATE_NEW, FILE_ATTRIBUTE_NORMAL, NULL);
-    if (file == INVALID_HANDLE_VALUE) return FALSE;
-    ok = WriteFile(file, data, size, &written, NULL) && written == size && FlushFileBuffers(file);
-    if (!CloseHandle(file)) ok = FALSE;
-    if (!ok) DeleteFileW(path);
-    return ok;
-}
-
 #include "catalog.h"
 #include "list.h"
 #include "batch.h"
@@ -95,13 +84,13 @@ static int flags_command(int argc, wchar_t **argv)
         if (mask & 4) return 64;  /* Never change the header checksum mode. */
     } else if (argc != 3) return 64;
 
-    if (!read_all(argv[2], &data, &size) || !catalog_read(&c, data, size) || c.shcc) goto done;
+    if (!win32_read_all(argv[2], REG_MAX_BYTES, &data, &size) || !catalog_read(&c, data, size) || c.shcc) goto done;
     flags = u16(data + 18);
     if (argc == 6) {
         flags = (WORD)(set ? flags | mask : flags & ~mask);
         p16(data + 18, flags);
         checksum(data, 32, 18, 12);
-        if (!check(data, 32, 18) || !write_new(argv[3], data, size)) goto done;
+        if (!check(data, 32, 18) || !win32_write_exclusive(argv[3], data, size, CREATE_NEW, TRUE)) goto done;
     }
     printf("CREG flags: 0x%04X\n", (unsigned)flags);
     result = 0;

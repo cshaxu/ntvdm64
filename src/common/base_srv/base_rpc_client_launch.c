@@ -185,7 +185,7 @@ static LONG get(BASE_GET_NEXT_VDM_COMMAND_MSG *q,ULONGLONG *direct)
     OpenNtBaseReleaseGetCommand(&out);
     if(error){
         for(unsigned i=0;i<3;i++)base_release(error,&pipes[i],&files[i],NULL);
-        common_rpc_discard(&wait);
+        win32_handle_discard(&wait);
         return status_of(error);
     }
     *q=msg.u.GetNextVDMCommand;

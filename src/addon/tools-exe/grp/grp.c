@@ -19,25 +19,15 @@ static void write_u16(BYTE *bytes, DWORD offset, WORD value)
     bytes[offset + 1] = (BYTE)(value >> 8);
 }
 
-#define FILE_HELPERS_MAX_BYTES 65535u
-#include "../../common/file-helpers.h"
+#include "compat/include/storage.h"
+#include "lib-win32/file/output.h"
 
 static BOOL write_atomic(const wchar_t *path, const BYTE *bytes, DWORD length)
 {
     wchar_t temporary[MAX_PATH];
-    HANDLE file;
-    DWORD written = 0;
-    BOOL ok;
-
     if (swprintf_s(temporary, MAX_PATH, L"%ls.grp-tmp", path) < 0) return FALSE;
-    file = CreateFileW(temporary, GENERIC_WRITE, 0, NULL, CREATE_NEW,
-                       FILE_ATTRIBUTE_NORMAL, NULL);
-    if (file == INVALID_HANDLE_VALUE) return FALSE;
-    ok = file != INVALID_HANDLE_VALUE &&
-         WriteFile(file, bytes, length, &written, NULL) && written == length;
-    if (file != INVALID_HANDLE_VALUE) CloseHandle(file);
-    if (!ok || !MoveFileExW(temporary, path,
-                            MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH)) {
+    if (!win32_write_exclusive(temporary, bytes, length, CREATE_NEW, FALSE)) return FALSE;
+    if (!MoveFileExW(temporary, path, MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH)) {
         DeleteFileW(temporary);
         return FALSE;
     }
@@ -106,7 +96,7 @@ static BOOL item_field(const wchar_t *file, unsigned index, const wchar_t *field
 {
     BYTE *input=NULL,*output=NULL; DWORD length,count,tag,at,offset=0,oldsize=0,i,cursor;
     WORD item; char *encoded=NULL; int bytes; BOOL used=FALSE,ok=FALSE,directory;
-    if (!read_all(file,&input,&length) || !group_valid(input,length,&count) || !index || index>count) goto done;
+    if (!win32_read_all(file, 65535u, &input,&length) || !group_valid(input,length,&count) || !index || index>count) goto done;
     item=read_u16(input,0x22+(index-1)*2); tag=read_u16(input,6);
     if (!item) {
         if (_wcsicmp(field,L"name") && _wcsicmp(field,L"program") &&
@@ -164,7 +154,7 @@ static BOOL show(const wchar_t *path)
     DWORD length, item_count, i;
     BOOL ok = FALSE;
 
-    if (!read_all(path, &input, &length) || !group_valid(input, length, &item_count)) goto done;
+    if (!win32_read_all(path, 65535u, &input, &length) || !group_valid(input, length, &item_count)) goto done;
     for (i = 0; i < item_count; ++i) {
         WORD item = read_u16(input, 0x22 + i * 2u);
         WORD executable;
@@ -186,7 +176,7 @@ int wmain(int argc, wchar_t **argv)
     _setmode(_fileno(stdout),_O_U8TEXT);
 
     if (argc==3 && !_wcsicmp(argv[1],L"count")) {
-        BYTE *input=NULL; DWORD length,count=0; BOOL valid=read_all(argv[2],&input,&length) && group_valid(input,length,&count);
+        BYTE *input=NULL; DWORD length,count=0; BOOL valid=win32_read_all(argv[2], 65535u, &input,&length) && group_valid(input,length,&count);
         if(valid)wprintf(L"%lu\n",(unsigned long)count);
         lib_release(input);return valid?0:1;
     }

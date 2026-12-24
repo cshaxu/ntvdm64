@@ -32,13 +32,13 @@ static void usage(void)
                      L"\n");
 }
 
-#define FILE_HELPERS_MAX_BYTES 65535u
-#include "../../common/file-helpers.h"
+#include "compat/include/storage.h"
+#include "lib-win32/file/output.h"
 
 static BOOL read_file(const wchar_t *path, PIF_VIEW *view)
 {
     ZeroMemory(view, sizeof(*view));
-    if (!read_all(path, &view->bytes, &view->size) || view->size < sizeof(STDPIF)) return FALSE;
+    if (!win32_read_all(path, 65535u, &view->bytes, &view->size) || view->size < sizeof(STDPIF)) return FALSE;
     view->standard = (STDPIF *)view->bytes;
     return TRUE;
 }
@@ -105,18 +105,6 @@ static void checksum(PIF_VIEW *view)
     DWORD i;
     for (i = 2; i < sizeof(STDPIF); ++i) sum = (BYTE)(sum + view->bytes[i]);
     view->standard->id = sum;
-}
-
-static BOOL write_file(const wchar_t *path, const void *bytes, DWORD size)
-{
-    HANDLE file;
-    DWORD written = 0;
-    file = CreateFileW(path, GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
-    if (file == INVALID_HANDLE_VALUE) return FALSE;
-    if (!WriteFile(file, bytes, size, &written, NULL) || written != size) {
-        CloseHandle(file); DeleteFileW(path); return FALSE;
-    }
-    return CloseHandle(file);
 }
 
 static const wchar_t *option(int argc, wchar_t **argv, const wchar_t *name)
@@ -262,7 +250,7 @@ static BOOL create(const wchar_t *path, int argc, wchar_t **argv)
     view.w386->PfFPriority = 100; view.w386->PfBPriority = 50; view.w386->PfMaxXmsK = 1024;
     if (!set_values(&view, argc, argv)) return FALSE;
     checksum(&view);
-    return write_file(path, bytes, sizeof(bytes));
+    return win32_write_exclusive(path, bytes, sizeof(bytes), CREATE_ALWAYS, FALSE);
 }
 
 static void print_oem(const wchar_t *key, const char *value, size_t capacity)
@@ -349,7 +337,7 @@ int wmain(int argc, wchar_t **argv)
     }
     if (_wcsicmp(argv[1], L"show") == 0) { inspect(&view); dispose(&view); return 0; }
     if (_wcsicmp(argv[1], L"update") == 0) {
-        ok = argc > 3 && set_values(&view, argc - 3, argv + 3) && write_file(argv[2], view.bytes, view.size);
+        ok = argc > 3 && set_values(&view, argc - 3, argv + 3) && win32_write_exclusive(argv[2], view.bytes, view.size, CREATE_ALWAYS, FALSE);
         dispose(&view); if (!ok) fwprintf(stderr, L"PIF.EXE: could not edit %ls\n", argv[2]);
         return ok ? 0 : 1;
     }

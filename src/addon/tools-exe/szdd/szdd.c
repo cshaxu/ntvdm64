@@ -17,8 +17,7 @@ static int fail(const wchar_t *message)
     return 1;
 }
 
-#define FILE_HELPERS_MAX_BYTES 0x7fffffffu
-#include "../../common/file-helpers.h"
+#include "compat/include/storage.h"
 
 static BOOL write_exact(HANDLE file, const void *bytes, DWORD length)
 {
@@ -47,7 +46,7 @@ int wmain(int argc, wchar_t **argv)
         fwprintf(stderr, L"Usage: SZDD.EXE input.exe output.ex_\n");
         return 64;
     }
-    if (!read_all(argv[1], &input, &input_length)) return fail(L"read input");
+    if (!win32_read_all(argv[1], 0x7fffffffu, &input, &input_length)) return fail(L"read input");
     output = CreateFileW(argv[2], GENERIC_WRITE, 0, NULL, CREATE_NEW,
                          FILE_ATTRIBUTE_NORMAL, NULL);
     if (output == INVALID_HANDLE_VALUE) goto done;

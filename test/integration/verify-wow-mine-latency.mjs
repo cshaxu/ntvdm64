@@ -33,7 +33,7 @@ const binary = path.join(pkg, 'system32');
 assert(!installed || pkg.toLowerCase() === 'o:\\winnt', 'Installed scope mismatch');
 const fixture = name => path.join(repo, 'test/integration/observation', name);
 const inputs = [fileURLToPath(import.meta.url), observer, fs.realpathSync(CompilerDriver),
-    fixture('wow_mine_latency_probe.c'), fixture('wow_mine_gameplay_probe.c'), fixture('wow_native_pc_sample.c'),
+    fixture('wow_mine_latency_probe.c'), fixture('wow_mine_gameplay_probe.c'), fixture('wow_gameplay_capture.h'), fixture('wow_native_pc_sample.c'),
     fixture('logon_environment.c'), path.join(repo, 'tools/build/fixtures/wow-latency.cmake')];
 
 try {

@@ -17,7 +17,7 @@ typedef struct {
 static void discard(Service *s,Fact *f)
 {
     RemoveEntryList(&f->link);
-    if(f->wait)UnregisterWaitEx(f->wait,INVALID_HANDLE_VALUE);
+    win32_process_unwatch(f->wait);
     if(f->process)CloseHandle(f->process);
     free(f);
     s->observation_count--;
@@ -33,18 +33,12 @@ void service_observation_prune(Service *s)
         if(f->process && WaitForSingleObject(f->process,0)==WAIT_OBJECT_0)discard(s,f);
     }
 }
-static void CALLBACK observed_exit(PVOID event,BOOLEAN timed)
-{
-    (void)timed;
-    SetEvent(event);
-}
 static Fact *insert_fact(Service *s,DWORD g,uint64_t direct,HANDLE process)
 {
     Watch *w=service_find_worker_watch(s,g);
     Fact *f=s->observation_count<SERVICE_OBSERVATION_MAX ? calloc(1,sizeof(*f)) : NULL;
     if(!f || (process && (!win32_process_observation_retain(process,&f->process) ||
-        !RegisterWaitForSingleObject(&f->wait,f->process,observed_exit,s->frontend_lifetime_changed,
-            INFINITE,WT_EXECUTEONLYONCE)))){
+        !win32_process_watch(f->process,s->frontend_lifetime_changed,&f->wait)))){
         if(w)w->coverage|=TASK_TRACE_TRUNCATED;
         if(f && f->process)CloseHandle(f->process);
         free(f);

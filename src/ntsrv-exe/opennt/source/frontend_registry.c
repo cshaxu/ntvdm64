@@ -93,13 +93,13 @@ DWORD OpenNtBaseServiceRegisterEmbeddedFrontend(ARGS,const common_frontend_locat
     if(e){
         if(f->registered)RemoveEntryList(&f->instance_link);
         service_release_frontend_association(f->association);
-        drop(notify);drop(&f->state_changed);drop(&f->capability);HeapFree(GetProcessHeap(),0,f);
+        win32_handle_discard(notify);win32_handle_discard(&f->state_changed);win32_handle_discard(&f->capability);HeapFree(GetProcessHeap(),0,f);
     }else *key=f->key;
     DONE(e);
 }
 
 void service_delete_console_context(Context *ctx){
-    RemoveEntryList(&ctx->link);drop(&ctx->capability);HeapFree(GetProcessHeap(),0,ctx);
+    RemoveEntryList(&ctx->link);win32_handle_discard(&ctx->capability);HeapFree(GetProcessHeap(),0,ctx);
 }
 DWORD service_acquire_console_context(Frontend *f,HANDLE console,DWORD origin,HANDLE *cap){
     Service *s=f->owner->service;
@@ -174,7 +174,7 @@ static Route *route_for(Peer *c){
     return NULL;
 }
 void service_clear_frontend_channel(Peer *c){
-    drop(&c->channel_frontend);drop(&c->frontend_execution);
+    win32_handle_discard(&c->channel_frontend);win32_handle_discard(&c->frontend_execution);
     c->channel_worker_generation=0;c->frontend_channel_root=0;
 }
 static void release_route(Route *r){
@@ -184,11 +184,11 @@ static void release_route(Route *r){
         service_refresh_instance_work(f);
         SetEvent(f->state_changed);wake(f->owner->service);
     }
-    drop(&r->pipe);drop(&r->ready);
+    win32_handle_discard(&r->pipe);win32_handle_discard(&r->ready);
     r->delivered=r->io_requested=r->io_release_ordered=r->io_releasing=FALSE;
 }
 void service_delete_frontend(Route *r){
-    release_route(r);RemoveEntryList(&r->link);drop(&r->worker);HeapFree(GetProcessHeap(),0,r);
+    release_route(r);RemoveEntryList(&r->link);win32_handle_discard(&r->worker);HeapFree(GetProcessHeap(),0,r);
 }
 void service_prune_cancelled_frontends(Service *s){
     ROUTES(r)if(!alive(r->worker))service_delete_frontend(r);
@@ -220,19 +220,19 @@ DWORD OpenNtBaseServiceRequestFrontend(ARGS,HANDLE cap){
     if(e)DONE(e);
     Watch *w=NULL;
     WATCHES(p)if(s->compare_handles(p->process.ProcessHandle,h))w=p;
-    if((w && (w->native_gui_launcher || w->wow)) || (!w && !c->reservation)){drop(&h);DONE(ERROR_ACCESS_DENIED);}
+    if((w && (w->native_gui_launcher || w->wow)) || (!w && !c->reservation)){win32_handle_discard(&h);DONE(ERROR_ACCESS_DENIED);}
     BOOL native=(w?w->kind:c->reservation_kind)==OPENNT_BASE_WORKER_NATIVE;
     Route *r=NULL;
     ROUTES(old)if(s->compare_handles(old->worker,h))r=old;
     if(r){
-        drop(&h);
+        win32_handle_discard(&h);
         if(r->root!=f)DONE(ERROR_ACCESS_DENIED);
         if(!native && r->request==gen && (r->pipe || r->delivered))DONE(ERROR_ALREADY_EXISTS);
     }else{
         r=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,sizeof(*r));
-        if(!r){drop(&h);DONE(ERROR_NOT_ENOUGH_MEMORY);}
+        if(!r){win32_handle_discard(&h);DONE(ERROR_NOT_ENOUGH_MEMORY);}
         if(w)e=service_bind_frontend_watch(w,f);
-        if(e){drop(&h);HeapFree(GetProcessHeap(),0,r);DONE(e);}
+        if(e){win32_handle_discard(&h);HeapFree(GetProcessHeap(),0,r);DONE(e);}
         r->worker=h;r->root=f;r->native_worker=native;
         InsertTailList(&s->frontend_routes,&r->link);
     }
@@ -362,7 +362,7 @@ DWORD OpenNtBaseServiceAttachFrontendRequestInstance(ARGS,const common_frontend_
         info.EventType!=NotificationEvent)DONE(ERROR_INVALID_PARAMETER);
     DWORD e=copy(pipe,&r->pipe,0);
     if(!e)e=copy(ready,&r->ready,SYNCHRONIZE);
-    if(e)drop(&r->pipe);
+    if(e)win32_handle_discard(&r->pipe);
     wake(s);DONE(e?e:service_refresh_instance_work(f));
 }
 DWORD OpenNtBaseServiceAttachFrontend(ARGS,HANDLE pipe,HANDLE ready){

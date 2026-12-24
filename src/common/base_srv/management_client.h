@@ -20,5 +20,5 @@ static __inline DWORD common_management_open(common_rpc_management *c)
 static __inline void common_management_close(common_rpc_management *c)
 {
     if(c->binding)RpcBindingFree(&c->binding);
-    common_rpc_discard(&c->process);
+    win32_handle_discard(&c->process);
 }

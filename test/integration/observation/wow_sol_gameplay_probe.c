@@ -8,6 +8,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "wow_gameplay_capture.h"
 #include "wow_sol_geometry.h"
 static DWORD owner_pid;
 static HWND game;
@@ -106,28 +107,6 @@ static BOOL wait_deal_ready(HANDLE process)
         Sleep(30);
     }while(GetTickCount64()<deadline);
     return FALSE;
-}
-static BOOL capture(HWND w, const char *prefix, const char *phase)
-{
-    RECT r; HDC src, dc; HBITMAP bitmap; HGDIOBJ old;
-    BITMAPINFO info={0}; BITMAPFILEHEADER header={0}; void *pixels=NULL;
-    DWORD bytes; char path[MAX_PATH]; FILE *out; BOOL ok=FALSE;
-    if (!GetClientRect(w,&r) || r.right<=0 || r.bottom<=0 || r.right>2048 || r.bottom>2048) return FALSE;
-    bytes=(DWORD)(r.right*r.bottom*4); info.bmiHeader.biSize=sizeof(BITMAPINFOHEADER);
-    info.bmiHeader.biWidth=r.right; info.bmiHeader.biHeight=-r.bottom;
-    info.bmiHeader.biPlanes=1; info.bmiHeader.biBitCount=32;
-    src=GetDC(w); if(!src)return FALSE; dc=CreateCompatibleDC(src);
-    bitmap=CreateDIBSection(src,&info,DIB_RGB_COLORS,&pixels,NULL,0);
-    if(!dc || !bitmap)goto done;
-    old=SelectObject(dc,bitmap); ok=BitBlt(dc,0,0,r.right,r.bottom,src,0,0,SRCCOPY);
-    GdiFlush(); SelectObject(dc,old); if(!ok)goto done;
-    if(sprintf_s(path,sizeof(path),"%s-%s.bmp",prefix,phase)<0 || fopen_s(&out,path,"wb")){ok=FALSE;goto done;}
-    header.bfType=0x4d42;header.bfOffBits=sizeof(header)+sizeof(info.bmiHeader);header.bfSize=header.bfOffBits+bytes;
-    ok=fwrite(&header,sizeof(header),1,out)==1 && fwrite(&info.bmiHeader,sizeof(info.bmiHeader),1,out)==1 && fwrite(pixels,bytes,1,out)==1;
-    fclose(out);
-done:
-    if(bitmap)DeleteObject(bitmap);if(dc)DeleteDC(dc);ReleaseDC(w,src);
-    printf("capture=%s ok=%d\n",phase,ok); return ok;
 }
 
 static BOOL wait_pixels(HANDLE process, int x, int y, int w, int h,

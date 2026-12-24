@@ -34,7 +34,7 @@ try {
     const sources = [fileURLToPath(import.meta.url), observer, compiler, measurement, prepare,
         path.join(repo, 'assets/winnt.zip'), manifest,
         ...['wow_observer_cost.h', 'wow_observer_cost_fixture.c', 'wow_mine_native_cost_control.c',
-            'wow_mine_latency_probe.c', 'wow_mine_gameplay_probe.c'].map(fixture)];
+            'wow_mine_latency_probe.c', 'wow_mine_gameplay_probe.c', 'wow_gameplay_capture.h'].map(fixture)];
     for (const [name, dir] of [['ntvdm.exe', WorkerBuildRoot], ['wow32.dll', ProviderBuildRoot]]) {
         const image = path.join(dir, name);
         const published = images.find(row => row.Name.toLowerCase() === name);

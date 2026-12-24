@@ -31,9 +31,7 @@ static DWORD guest_environment(HANDLE server,BOOL wow,ANSI_STRING *a,UNICODE_STR
     if(block){
         for(PCWSTR p=env,next=env;p<end;p=next){
             next=p+wcslen(p)+1;
-            if(!_wcsnicmp(p,L"WIN16DIR=",9) || !_wcsnicmp(p,L"NTVDM_FRONTEND_CAPABILITY=",26) ||
-               !_wcsnicmp(p,L"NTVDM_EXECUTION_CONSOLE=",24) ||
-               !_wcsnicmp(p,CONSOLE_COMMAND_STREAMS_WENTRY,ARRAYSIZE(CONSOLE_COMMAND_STREAMS_WENTRY)-1))continue;
+            if(!_wcsnicmp(p,L"WIN16DIR=",9) || command_binding_entry(p))continue;
             wmemcpy(out,p,(size_t)(next-p));
             out+=next-p;
         }

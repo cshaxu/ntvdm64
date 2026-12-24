@@ -1,19 +1,12 @@
 #include "machine.h"
-#include <wchar.h>
+#include "compat/include/storage.h"
 
 machine_bytes machine_read(const wchar_t *path)
 {
-    FILE *file;
-    long size;
     machine_bytes blob;
-    CHECK(!_wfopen_s(&file, path, L"rb"));
-    CHECK(!fseek(file, 0, SEEK_END));
-    size = ftell(file);
-    CHECK(size > 0 && size <= 32 * 1024 * 1024 && !fseek(file, 0, SEEK_SET));
-    blob.size = (size_t)size;
-    blob.data = malloc(blob.size);
-    CHECK(blob.data && fread(blob.data, 1, blob.size, file) == blob.size);
-    fclose(file);
+    DWORD size;
+    CHECK(win32_read_all(path, 32 * 1024 * 1024, &blob.data, &size) && size);
+    blob.size = size;
     return blob;
 }
 
@@ -105,7 +98,7 @@ int wmain(int argc, wchar_t **argv)
         machine_bytes ntio = machine_read(argv[4]);
         original = machine_read(argv[3]);
         run_compat(payload, original, ntio);
-        free(ntio.data);
+        lib_release(ntio.data);
     } else if (argc == 4) {
         original = machine_read(argv[3]);
         if (!wcscmp(argv[1], L"rmm")) run_rmm(payload, original);
@@ -126,7 +119,7 @@ int wmain(int argc, wchar_t **argv)
     else if (!wcscmp(argv[1], L"core-unit")) run_pdb_unit(payload, 1);
     else if (!wcscmp(argv[1], L"krnl-unit")) run_krnl_unit(payload);
     else run_ios(payload);
-    free(original.data);
-    free(payload.data);
+    lib_release(original.data);
+    lib_release(payload.data);
     return 0;
 }

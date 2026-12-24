@@ -1,6 +1,7 @@
 #pragma once
 #include <service_internal.h>
 #include <stdlib.h>
+#include "lib-win32/handle/duplicate.h"
 #include "common/base_srv/scope.h"
 typedef OPENNT_FRONTEND_ASSOCIATION Link;
 typedef OPENNT_FRONTEND_ROUTE Route;
@@ -16,7 +17,6 @@ typedef OPENNT_BASE_CONSOLE_CONTEXT Context;
 #define DONE(x) do { DWORD result_=(x); LeaveCriticalSection(&s->lock); return result_; }while(0)
 #define INSTANCE LOCK; Frontend *f=service_find_frontend(c,key); if(!f) DONE(ERROR_ACCESS_DENIED)
 #define RIGHTS (SYNCHRONIZE|PROCESS_QUERY_LIMITED_INFORMATION)
-static void drop(HANDLE *h){if(*h)CloseHandle(*h);*h=NULL;}
 static BOOL alive(HANDLE h){return h && WaitForSingleObject(h,0)==WAIT_TIMEOUT;}
 static DWORD copy(HANDLE h,HANDLE *out,DWORD rights){
     return DuplicateHandle(GetCurrentProcess(),h,GetCurrentProcess(),out,rights,FALSE,rights?0:DUPLICATE_SAME_ACCESS)?0:GetLastError();

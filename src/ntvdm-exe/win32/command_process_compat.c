@@ -60,10 +60,8 @@ static size_t entry_size(const BYTE *s,BOOL wide)
 /* Filter stale launcher entries without changing any guest or parent strings. */
 static DWORD child_block(const compat_command_child_request *r,HANDLE caps[2],DWORD mask,void **out)
 {
-    static const char *keys[]={"NTVDM_FRONTEND_CAPABILITY=","NTVDM_EXECUTION_CONSOLE=",
+    static const char *keys[]={COMMAND_FRONTEND "=",COMMAND_EXECUTION "=",
         CONSOLE_COMMAND_STREAMS_ENTRY,CONSOLE_COMMAND_CWD "="};
-    static const WCHAR *wkeys[]={L"NTVDM_FRONTEND_CAPABILITY=",L"NTVDM_EXECUTION_CONSOLE=",
-        CONSOLE_COMMAND_STREAMS_WENTRY,CONSOLE_COMMAND_CWD_W L"="};
     BOOL wide=(r->flags&CREATE_UNICODE_ENVIRONMENT)!=0;
     size_t unit=wide ? sizeof(WCHAR) : 1;
     if(r->guest_directory && (wide || !r->directory))return ERROR_INVALID_PARAMETER;
@@ -79,12 +77,16 @@ static DWORD child_block(const compat_command_child_request *r,HANDLE caps[2],DW
     BYTE *dst=*out=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,size+extra+(count+2)*unit);
     if(dst){
         for(const BYTE *p=env;p<env+size;){
-            unsigned i=0;
-            for(;i<ARRAYSIZE(keys);++i)
-                if(!(wide ? _wcsnicmp((const WCHAR *)p,wkeys[i],strlen(keys[i])) :
-                    _strnicmp((const char *)p,keys[i],strlen(keys[i]))))break;
+            BOOL skip;
+            if(wide)skip=command_binding_entry((PCWSTR)p) ||
+                !_wcsnicmp((PCWSTR)p,CONSOLE_COMMAND_CWD_W L"=",sizeof(CONSOLE_COMMAND_CWD));
+            else {
+                unsigned i=0;
+                while(i<ARRAYSIZE(keys) && _strnicmp((PCSTR)p,keys[i],strlen(keys[i])))++i;
+                skip=i<ARRAYSIZE(keys);
+            }
             size_t n=entry_size(p,wide);
-            if(i==ARRAYSIZE(keys)){memcpy(dst,p,n);dst+=n;}
+            if(!skip){memcpy(dst,p,n);dst+=n;}
             p+=n;
         }
         for(int i=0;i<=count;i++,dst+=unit)*dst=(BYTE)fields[i];

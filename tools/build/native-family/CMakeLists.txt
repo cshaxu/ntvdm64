@@ -112,7 +112,7 @@ function(family_image output flags)
     list(APPEND dependencies "${CMAKE_BINARY_DIR}/version.res")
   endif()
   separate_arguments(options NATIVE_COMMAND "${flags}")
-  if(NTVDM_COMPONENT STREQUAL "frontend")
+  if(COMMAND shared_frontend_link)
     shared_frontend_link("${output}")
   endif()
   add_custom_command(OUTPUT "${CMAKE_BINARY_DIR}/${output}"

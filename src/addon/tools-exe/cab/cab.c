@@ -12,6 +12,9 @@
 #include <stdlib.h>
 #include <string.h>
 #include <errno.h>
+#include "compat/include/storage.h"
+
+#define CAB_MAX_BYTES (128u * 1024u * 1024u)
 
 #define MAX_CABS 128
 #define PACK_CABS 64
@@ -73,53 +76,49 @@ static BOOL inventory(SET *s, const char *first, FILE *scan) {
     char name[256],path[MAX_PATH],next[256],discard[256];
     strcpy_s(name,sizeof(name),first);
     while (*name) {
-        FILE *f=NULL; BYTE *b; long bytes; size_t at; unsigned i,flags,count;
+        BYTE *b; DWORD bytes; size_t at; unsigned i,flags,count;
         CAB *cab;
         if(s->cabinet_count==MAX_CABS || !leaf(name) || !join(path,s->input,name))return FALSE;
-        if(fopen_s(&f,path,"rb"))return FALSE;
-        fseek(f,0,SEEK_END);bytes=ftell(f);rewind(f);
-        if(bytes<36 || bytes>128*1024*1024){fclose(f);return FALSE;}
-        b=malloc((size_t)bytes);
-        if(!b){fclose(f);return FALSE;}
-        if(fread(b,1,(size_t)bytes,f)!=(size_t)bytes){free(b);fclose(f);return FALSE;}fclose(f);
+        if(!win32_read_all_a(path,CAB_MAX_BYTES,&b,&bytes))return FALSE;
+        if(bytes<36){lib_release(b);return FALSE;}
         if(memcmp(b,"MSCF",4)) {
             BOOL catalog=scan && catalog_data(b,(DWORD)bytes);
-            free(b);return catalog;
+            lib_release(b);return catalog;
         }
-        if(u32(b+8)!=(unsigned)bytes){free(b);return FALSE;}
+        if(u32(b+8)!=(unsigned)bytes){lib_release(b);return FALSE;}
         flags=u16(b+30);count=u16(b+28);at=36;next[0]=0;
         if(flags&4) {
-            if(!scan || bytes<40 || (at=40+u16(b+36))>(size_t)bytes){free(b);return FALSE;}
+            if(!scan || bytes<40 || (at=40+u16(b+36))>(size_t)bytes){lib_release(b);return FALSE;}
         }
         cab=&s->cabinets[s->cabinet_count];
         strcpy_s(cab->name,sizeof(cab->name),name);cab->id=u16(b+32);cab->index=u16(b+34);cab->bytes=(unsigned)bytes;
         cab->flags=flags;cab->folders=u16(b+26);
-        if(s->cabinet_count && (cab->id!=s->cabinets[0].id || cab->index!=s->cabinets[0].index+s->cabinet_count)){free(b);return FALSE;}
-        if(flags&1)for(i=0;i<2;i++)if(!string_at(b,bytes,&at,discard,sizeof(discard))){free(b);return FALSE;}
+        if(s->cabinet_count && (cab->id!=s->cabinets[0].id || cab->index!=s->cabinets[0].index+s->cabinet_count)){lib_release(b);return FALSE;}
+        if(flags&1)for(i=0;i<2;i++)if(!string_at(b,bytes,&at,discard,sizeof(discard))){lib_release(b);return FALSE;}
         if(flags&2) {
-            if(!string_at(b,bytes,&at,next,sizeof(next)) || !string_at(b,bytes,&at,discard,sizeof(discard))){free(b);return FALSE;}
+            if(!string_at(b,bytes,&at,next,sizeof(next)) || !string_at(b,bytes,&at,discard,sizeof(discard))){lib_release(b);return FALSE;}
         }
-        if(scan && fprintf(scan,"cabinet\t%s\t%u\t%u\t%s\n",name,cab->id,cab->index,next)<0){free(b);return FALSE;}
+        if(scan && fprintf(scan,"cabinet\t%s\t%u\t%u\t%s\n",name,cab->id,cab->index,next)<0){lib_release(b);return FALSE;}
         sprintf_s(cab->disk,sizeof(cab->disk),"Disk %u",cab->index+1);
         at=u32(b+16);
         for(i=0;i<count;i++) {
             unsigned size,folder;USHORT date,time,attributes;char file[256];MEMBER *m;
-            if(at+16>(size_t)bytes){free(b);return FALSE;}
+            if(at+16>(size_t)bytes){lib_release(b);return FALSE;}
             size=u32(b+at);folder=u16(b+at+8);date=(USHORT)u16(b+at+10);
             time=(USHORT)u16(b+at+12);attributes=(USHORT)u16(b+at+14);at+=16;
-            if(!string_at(b,bytes,&at,file,sizeof(file)) || (!scan && !leaf(file))){free(b);return FALSE;}
+            if(!string_at(b,bytes,&at,file,sizeof(file)) || (!scan && !leaf(file))){lib_release(b);return FALSE;}
             if(folder==0xfffd || folder==0xffff)continue; /* Started in an earlier cabinet. */
             if(scan) {
-                if(strpbrk(file,"\t\r\n") || fprintf(scan,"member\t%s\t%s\t%u\n",name,file,size)<0){free(b);return FALSE;}
+                if(strpbrk(file,"\t\r\n") || fprintf(scan,"member\t%s\t%s\t%u\n",name,file,size)<0){lib_release(b);return FALSE;}
                 continue;
             }
-            if(s->member_count==MAX_FILES || member(s,file)){free(b);return FALSE;}
+            if(s->member_count==MAX_FILES || member(s,file)){lib_release(b);return FALSE;}
             m=&s->members[s->member_count++];strcpy_s(m->name,sizeof(m->name),file);
             m->size=size;m->cabinet=s->cabinet_count;m->date=date;m->time=time;m->attributes=attributes;
         }
-        if(scan){free(b);return TRUE;}
+        if(scan){lib_release(b);return TRUE;}
         fprintf(stderr,"INPUT %s index=%u files=%u\n",cab->name,cab->index,count);
-        s->cabinet_count++;strcpy_s(name,sizeof(name),next);free(b);
+        s->cabinet_count++;strcpy_s(name,sizeof(name),next);lib_release(b);
     }
     return s->cabinet_count != 0;
 }
@@ -229,26 +228,23 @@ typedef struct { unsigned at, length, folder; MEMBER *member; } FILE_ROW;
 static void put16(BYTE *p,unsigned n) { p[0]=(BYTE)n;p[1]=(BYTE)(n>>8); }
 static void put32(BYTE *p,unsigned n) { put16(p,n);put16(p+2,n>>16); }
 static BYTE *read_blob(const char *path,unsigned *size) {
-    FILE *f=NULL;__int64 n;BYTE *b;
-    if(fopen_s(&f,path,"rb"))return NULL;
-    n=_filelengthi64(_fileno(f));
-    if(n<0 || n>128*1024*1024){fclose(f);return NULL;}
-    b=malloc((size_t)n+1);
-    if(!b){fclose(f);return NULL;}
-    if(fread(b,1,(size_t)n,f)!=(size_t)n){free(b);fclose(f);return NULL;}
-    fclose(f);*size=(unsigned)n;return b;
+    DWORD count;
+    BYTE *b;
+    if(!win32_read_all_a(path,CAB_MAX_BYTES,&b,&count))return NULL;
+    *size=count;
+    return b;
 }
 static BOOL same_file(const char *a,const char *b,BOOL *same) {
     unsigned na,nb;BYTE *ba=read_blob(a,&na),*bb=read_blob(b,&nb);
     BOOL ok=ba && bb;
-    *same=ok && na==nb && !memcmp(ba,bb,na);free(ba);free(bb);return ok;
+    *same=ok && na==nb && !memcmp(ba,bb,na);lib_release(ba);lib_release(bb);return ok;
 }
 static BOOL local_cabinet(SET *s,unsigned ci,SET *patch) {
     BYTE *b=NULL,*p=NULL,*out=NULL;FILE_ROW *rows=NULL;
     unsigned bytes,pbytes,flags,folders,count,folder_at,files_at,files_end;size_t at;
     unsigned i,j,insert,removed=0,removed_bytes=0,added_bytes=0,data_at,pos,pdata=0,psize=0;
     unsigned inserted=patch->member_count?1:0,files_new,cabinet_new;BOOL ok=FALSE;
-    char path[MAX_PATH],name[256],discard[256];FILE *f=NULL;
+    char path[MAX_PATH],name[256],discard[256];
     if(!join(path,s->input,s->cabinets[ci].name) || !(b=read_blob(path,&bytes)))goto done;
     if(bytes<36 || memcmp(b,"MSCF",4) || u32(b+8)!=bytes)goto done;
     flags=u16(b+30);folders=u16(b+26);count=u16(b+28);at=36;
@@ -331,11 +327,9 @@ static BOOL local_cabinet(SET *s,unsigned ci,SET *patch) {
     if(pos!=files_new)goto done;
     memcpy(out+files_new,b+files_end,bytes-files_end);
     if(inserted)memcpy(out+data_at,p+pdata,psize);
-    if(!join(path,s->output,s->cabinets[ci].name) || fopen_s(&f,path,"wb"))goto done;
-    ok=fwrite(out,1,cabinet_new,f)==cabinet_new;
-    if(fclose(f))ok=FALSE;f=NULL;
+    ok=join(path,s->output,s->cabinets[ci].name) && win32_write_all_a(path,out,cabinet_new);
 done:
-    if(f)fclose(f);free(rows);free(out);free(p);free(b);return ok;
+    free(rows);free(out);lib_release(p);lib_release(b);return ok;
 }
 static BOOL local_boundary(const CAB *cab) {
     return (cab->flags&3)!=3 || cab->folders>1;

@@ -9,9 +9,9 @@ void OpenNtBaseClientForgetWowTask(ULONG task);
 static __inline DWORD base_release(DWORD error,HANDLE *a,HANDLE *b,HANDLE *c)
 {
     if(error) {
-        common_rpc_discard(a);
-        common_rpc_discard(b);
-        common_rpc_discard(c);
+        win32_handle_discard(a);
+        win32_handle_discard(b);
+        win32_handle_discard(c);
     }
     return error;
 }

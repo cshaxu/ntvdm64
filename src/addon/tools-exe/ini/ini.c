@@ -7,7 +7,7 @@
 #include <wchar.h>
 #include <fcntl.h>
 #include <io.h>
-#include "../../common/file-helpers.h"
+#include "compat/include/storage.h"
 
 
 typedef struct { size_t begin,end,key,key_end,value,value_end,marker; unsigned section,occurrence; } Entry;
@@ -143,7 +143,7 @@ int wmain(int argc,wchar_t **argv)
         else goto done;
         if(base!=((operation<=2)?7:6)|| (operation==2&&occurrence))goto done;
     }
-    lib_status status=read_text(source,FILE_HELPERS_MAX_BYTES,&text);
+    lib_status status=win32_read_text(source,16777216u,&text);
     if(status){if(status!=LIB_STATUS_LIMIT_EXCEEDED&&status!=LIB_STATUS_INVALID_ARGUMENT)result=1;goto done;}
     length=strlen(text);if(!parse())goto done;
     if(list){

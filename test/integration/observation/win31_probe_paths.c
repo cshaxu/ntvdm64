@@ -1,27 +1,14 @@
 /* Bind fixed output paths in independently authored Win31 test witnesses. */
-#define _CRT_SECURE_NO_WARNINGS
+#include "compat/include/storage.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-typedef struct image { unsigned char *bytes; size_t size; } image;
+typedef struct image { BYTE *bytes; DWORD size; } image;
 
-static int load(const char *path, image *value)
+static BOOL load(const char *path, image *value)
 {
-    FILE *file = fopen(path, "rb");
-    long size;
-    if (!file) return 0;
-    if (fseek(file, 0, SEEK_END) || (size = ftell(file)) <= 0 ||
-        size > 16 * 1024 * 1024 || fseek(file, 0, SEEK_SET)) {
-        fclose(file); return 0;
-    }
-    value->size = (size_t)size;
-    value->bytes = (unsigned char *)malloc(value->size);
-    if (!value->bytes) { fclose(file); return 0; }
-    if (fread(value->bytes, 1, value->size, file) != value->size) {
-        fclose(file); return 0;
-    }
-    return fclose(file) == 0;
+    return win32_read_all_a(path, 16 * 1024 * 1024, &value->bytes, &value->size) && value->size;
 }
 
 static int bind_bytes(image *value, const char *marker, const void *bytes,
@@ -100,14 +87,9 @@ static int bind_path(image *value, const char *marker, const char *directory,
     int written = snprintf(path, sizeof(path), "%s\\%s", directory, name);
     return written >= 0 && written < (int)sizeof(path) && bind_field(value, marker, path);
 }
-static int save(const char *path, const image *value)
+static BOOL save(const char *path, const image *value)
 {
-    FILE *file = fopen(path, "wb");
-    int ok;
-    if (!file) return 0;
-    ok = fwrite(value->bytes, 1, value->size, file) == value->size;
-    if (fclose(file)) ok = 0;
-    return ok;
+    return win32_write_all_a(path, value->bytes, value->size);
 }
 
 int main(int argc, char **argv)
@@ -140,7 +122,7 @@ int main(int argc, char **argv)
         !bind_path(&dos, "@W31_DOS_PATH@", argv[3], "W31DOS.BIN")) goto done;
     if (save(argv[1], &windows) && save(argv[2], &dos)) result = 0;
 done:
-    free(windows.bytes); free(dos.bytes);
+    lib_release(windows.bytes); lib_release(dos.bytes);
     if (result) fputs("Win31 authored witness path binding failed\n", stderr);
     return result;
 }

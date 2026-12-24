@@ -1386,6 +1386,14 @@ policy with the owner. A guest drive-relative name, a remote service
 installation and a user-selected working directory each require their
 own resolution context.
 
+Keep product-independent Windows primitives in lib-win32. The caller
+selects exclusive output creation and durability policy. The primitive
+checks the write and owns failure cleanup. The compatibility boundary
+converts native names for shared Lib without coupling the two A libraries.
+Common owns the command binding names and stale-entry filter. NTSRV
+chooses which process to watch and what an exit means. The Windows wait
+registration and quiescent removal belong to lib-win32.
+
 Run16 selects the target and launch policy. The launcher client in
 common/base_srv owns frontend attachment, native and VDM submission,
 startup and completion receipts and Console restoration. Wire declarations

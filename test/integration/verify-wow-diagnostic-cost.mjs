@@ -38,7 +38,7 @@ const inputs = [fileURLToPath(import.meta.url), observer, compiler, latency,
     path.join(repo, 'tools/build', profile.build, kind + '-cost.cmake'), path.join(worker, 'ntvdm.exe'),
     path.join(worker, 'ntvdm.exe.map'), path.join(worker, 'ntvdm.lib'), path.join(provider, 'wow32.dll'),
     path.join(provider, 'wow32.dll.map'),
-    ...['wow_mine_latency_probe.c', 'wow_mine_gameplay_probe.c', ...profile.nativeInputs].map(obs)];
+    ...['wow_mine_latency_probe.c', 'wow_mine_gameplay_probe.c', 'wow_gameplay_capture.h', ...profile.nativeInputs].map(obs)];
 
 try {
     if (images.toLowerCase() !== release.toLowerCase()) {

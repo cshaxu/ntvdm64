@@ -1,4 +1,5 @@
 #include "worker_spawn.h"
+#include "lib-win32/process-observation/observation.h"
 #include "common/base_srv/scope.h"
 #include "lib-win32/process-launch/child.h"
 
@@ -8,15 +9,14 @@ DWORD broker_worker_start(OPENNT_BASE_CONNECTION *owner,DWORD pid,DWORD generati
 {
     PROCESS_INFORMATION child={0};
     STARTUPINFOW defaults={sizeof(defaults)};
-    HANDLE self=GetCurrentProcess(),result=NULL;
+    HANDLE result=NULL;
     *worker=NULL;
     DWORD error=broker_package_check_image(image);
     if(error)return error;
     if(!CreateProcessW(image,command,NULL,NULL,!!(flags&EXTENDED_STARTUPINFO_PRESENT),
         flags|CREATE_SUSPENDED,environment,NULL,startup ? (STARTUPINFOW *)startup : &defaults,&child))
         return GetLastError();
-    if(!DuplicateHandle(self,child.hProcess,self,&result,
-        SYNCHRONIZE|PROCESS_QUERY_LIMITED_INFORMATION,FALSE,0))error=GetLastError();
+    if(!win32_process_observation_retain(child.hProcess,&result))error=GetLastError();
     if(!error && reservation)
         error=OpenNtBaseServicePrepareWorker(owner,pid,generation,reservation,child.hProcess);
     if(!error && admit)error=admit(context,child.hProcess);

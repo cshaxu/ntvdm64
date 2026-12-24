@@ -402,7 +402,7 @@ worker_link("nthook-gui-test.exe" "/nologo /subsystem:windows /entry:wmainCRTSta
 worker_unit("obj/tests/run16_image_classification.obj" "${NTVDM_REPO}/test/integration/native-launcher/run16_image_classification_test.c" "${profile_49}")
 worker_link("run16-image-classification-test.exe" "/nologo /subsystem:console /entry:wmainCRTStartup /opt:ref /out:$out /map:$out.map" "rpcrt4.lib ntdll.lib kernel32.lib shell32.lib user32.lib gdi32.lib advapi32.lib legacy_stdio_definitions.lib"
   INPUTS "obj/tests/run16_image_classification.obj" "obj/run16/admission.obj" "obj/common/native_image.obj" "lib-pipe.lib" "lib-process-observation.lib" "lib-file.lib")
-worker_unit("obj/tests/native_gui_startup_probe.obj" "${NTVDM_REPO}/test/integration/observation/native_gui_startup_probe.c" "${profile_49}")
+worker_unit("obj/tests/native_gui_startup_probe.obj" "${NTVDM_REPO}/test/integration/observation/native_gui_startup_probe.c" "${profile_49} /std:c11")
 worker_link("native-gui-startup-probe.exe" "/nologo /subsystem:windows /entry:wWinMainCRTStartup /opt:ref /out:$out" "kernel32.lib user32.lib"
   INPUTS "obj/tests/native_gui_startup_probe.obj")
 
@@ -505,7 +505,7 @@ worker_link("native-capture-test.exe" "/nologo /subsystem:console /out:$out" "rp
   INPUTS "obj/tests/native_capture.obj" "obj/tests/capture_launcher.obj" "obj/tests/capture_check.obj"
     "obj/compat/launch_dispatch.obj" "common-base-srv-bindings.lib"
     "common-base-srv-transport.lib" "common-codec.lib")
-worker_unit("obj/tests/monitor_session.obj" "${NTVDM_REPO}/test/integration/ntmon/monitor_session_test.c" "${profile_49}")
+worker_unit("obj/tests/monitor_session.obj" "${NTVDM_REPO}/test/integration/ntmon/monitor_session_test.c" "${profile_49} /std:c11")
 worker_link("monitor-session-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib user32.lib gdi32.lib"
   INPUTS "obj/tests/monitor_session.obj")
 worker_unit("obj/tests/session_lifecycle.obj" "${NTVDM_REPO}/test/ntvdm-exe/session/session_lifecycle_test.c" "${profile_49}")
@@ -515,7 +515,7 @@ worker_unit("obj/tests/wow_shared_clock.obj" "${NTVDM_REPO}/test/compat/wow_shar
 worker_link("wow-shared-clock-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib user32.lib gdi32.lib"
   INPUTS "obj/tests/wow_shared_clock.obj")
 worker_group("wow-compat-worker-contracts" "wow-shared-clock-test.exe" "base-dispatch-test.exe")
-worker_unit("obj/tests/monitor_rpc_test.obj" "${NTVDM_REPO}/test/integration/monitor_rpc_test.c" "${profile_49}" "obj/basesrv/service.h")
+worker_unit("obj/tests/monitor_rpc_test.obj" "${NTVDM_REPO}/test/integration/monitor_rpc_test.c" "${profile_49} /std:c11" "obj/basesrv/service.h")
 worker_link("monitor-rpc-test.exe" "/nologo /subsystem:console /opt:ref /out:$out /map:$out.map" "rpcrt4.lib kernel32.lib advapi32.lib legacy_stdio_definitions.lib"
   INPUTS "obj/tests/monitor_rpc_test.obj" "obj/monitor/stub.obj" "broker-transport.lib" "common-base-srv-transport.lib" "common-rpc.lib" "lib-rpc.lib" "lib-process-launch.lib" "lib-handle.lib")
 worker_unit("obj/tests/worker_identity_version.obj" "${NTVDM_REPO}/test/integration/worker_identity_version_test.c" "${profile_49}" "obj/basesrv/service.h")

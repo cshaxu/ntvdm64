@@ -3,6 +3,7 @@
  * DTASKMGR, then terminates only that fixture-owned server. */
 #include "common/base_srv/scope.h"
 #include <windows.h>
+#include "compat/include/process_path.h"
 #include <rpc.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -107,7 +108,7 @@ static int inner_launcher(HANDLE frontend,HANDLE execution,DWORD flags,DWORD exp
     STARTUPINFOW startup={sizeof(startup)};
     PROCESS_INFORMATION child={0};
     HANDLE inherited_frontend=NULL,inherited_execution=NULL;
-    WCHAR executable[MAX_PATH],cmd[MAX_PATH],command[1024],text[32],*slash;
+    WCHAR executable[MAX_PATH],cmd[MAX_PATH],command[1024],text[32];
     DWORD result,wait;
     CHECK(DuplicateHandle(GetCurrentProcess(),frontend,GetCurrentProcess(),
         &inherited_frontend,SYNCHRONIZE,TRUE,0));
@@ -117,9 +118,7 @@ static int inner_launcher(HANDLE frontend,HANDLE execution,DWORD flags,DWORD exp
     CHECK(SetEnvironmentVariableW(L"NTVDM_FRONTEND_CAPABILITY",text));
     swprintf_s(text,32,L"%llx",(unsigned long long)(ULONG_PTR)inherited_execution);
     CHECK(SetEnvironmentVariableW(L"NTVDM_EXECUTION_CONSOLE",text));
-    CHECK(GetModuleFileNameW(NULL,executable,MAX_PATH));
-    slash=wcsrchr(executable,L'\\');CHECK(slash);
-    CHECK(!wcscpy_s(slash+1,MAX_PATH-(size_t)(slash+1-executable),L"run16.exe"));
+    CHECK(!compat_image_path("run16.exe",executable));
     CHECK(GetEnvironmentVariableW(L"COMSPEC",cmd,MAX_PATH));
     CHECK(swprintf_s(command,1024,L"\"%ls\" --id=%lu \"%ls\" /d /c exit /b 37",executable,broker_run16_id,cmd)>0);
     CHECK(CreateProcessW(executable,command,NULL,NULL,TRUE,flags,NULL,NULL,&startup,&child));
@@ -278,7 +277,7 @@ int main(int argc,char **argv)
     common_rpc_management management;
     PROCESS_INFORMATION broker={0};
     STARTUPINFOW startup={sizeof(startup)};
-    WCHAR path[MAX_PATH],*slash;
+    WCHAR path[MAX_PATH];
     HANDLE self;
     DWORD error=RPC_S_SERVER_UNAVAILABLE,attempt;
     ULONG count=0;
@@ -299,8 +298,7 @@ int main(int argc,char **argv)
     if (argc!=1 && !empty && !existing) { fputs("usage: monitor-rpc-test [--empty|--existing|--tree-json|--terminate [pid]|--close-node category pid|--close-wow-task|--close-wow-task-index index]\n",stderr); return 2; }
     CHECK(broker_rpc_capture_scope(&scope));
     if (!existing) {
-        CHECK(GetModuleFileNameW(NULL,path,MAX_PATH));
-        slash=wcsrchr(path,L'\\'); CHECK(slash!=NULL); lstrcpyW(slash+1,L"ntsrv.exe");
+        CHECK(!compat_image_path("ntsrv.exe",path));
         WCHAR command[40];
         swprintf_s(command,ARRAYSIZE(command),L"ntsrv.exe --id=%lu",broker_run16_id);
         CHECK(CreateProcessW(path,command,NULL,NULL,FALSE,CREATE_NO_WINDOW,NULL,NULL,&startup,&broker));

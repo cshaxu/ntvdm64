@@ -38,8 +38,8 @@ DWORD launcher_attach(LaunchScope *s,BOOL seeded,HANDLE frontend,HANDLE executio
     DWORD e=0,generation;
     HANDLE root=NULL,restore=NULL;
     if(!seeded){
-        e=locator("NTVDM_FRONTEND_CAPABILITY",&frontend);
-        if(!e)e=locator("NTVDM_EXECUTION_CONSOLE",&execution);
+        e=locator(COMMAND_FRONTEND,&frontend);
+        if(!e)e=locator(COMMAND_EXECUTION,&execution);
         if(e)return e;
     }
     if(frontend){

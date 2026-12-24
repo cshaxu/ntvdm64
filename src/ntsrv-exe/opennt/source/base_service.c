@@ -1,4 +1,5 @@
 #include <service_internal.h>
+#include "lib-win32/process-observation/observation.h"
 
 /* The typed service entries run one provider transaction at a time.
    The provider consumes a thread-local CSR view only during the call. */
@@ -205,13 +206,8 @@ void release_vdm(Peer *p)
 {
     service_abandon_launch(p);
     if(p->wow_start_event)CloseHandle(p->wow_start_event);
-    if(p->vdm_exit_watch)UnregisterWaitEx(p->vdm_exit_watch,INVALID_HANDLE_VALUE);
+    win32_process_unwatch(p->vdm_exit_watch);
     if(p->vdm_exit_process)CloseHandle(p->vdm_exit_process);
-}
-static void CALLBACK notify_process_exit(void *event,BOOLEAN timed)
-{
-    (void)timed;
-    SetEvent(event);
 }
 static DWORD exclusive_parent(Peer *p,HANDLE process,HANDLE *parent,uint32_t *receipt)
 {
@@ -224,10 +220,8 @@ static DWORD exclusive_parent(Peer *p,HANDLE process,HANDLE *parent,uint32_t *re
     if(status)return dos_status(status);
     DWORD error=parent_result(p,ULongToHandle(*receipt),parent,receipt);
     if(error)return error;
-    HANDLE here=GetCurrentProcess();
-    if(!DuplicateHandle(here,process,here,&p->vdm_exit_process,SYNCHRONIZE|PROCESS_QUERY_LIMITED_INFORMATION,FALSE,0)
-        || !RegisterWaitForSingleObject(&p->vdm_exit_watch,p->vdm_exit_process,notify_process_exit,
-            *parent,INFINITE,WT_EXECUTEONLYONCE))return GetLastError();
+    if(!win32_process_observation_retain(process,&p->vdm_exit_process)
+        || !win32_process_watch(p->vdm_exit_process,*parent,&p->vdm_exit_watch))return GetLastError();
     p->parent_is_worker_exit=TRUE;
     return 0;
 }

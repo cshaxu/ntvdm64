@@ -12,7 +12,8 @@ static BOOL ordinary_file(const wchar_t *path)
            !(attributes & (FILE_ATTRIBUTE_DIRECTORY | FILE_ATTRIBUTE_REPARSE_POINT));
 }
 
-#include "../../common/file-helpers.h"
+#include "compat/include/storage.h"
+#include "lib-win32/file/output.h"
 
 static BOOL existing_relative_path(const wchar_t *root, const char *suffix, UINT codepage)
 {
@@ -38,14 +39,13 @@ static BOOL discover_old_root(const wchar_t *root, char old_root[MAX_PATH], UINT
 {
     wchar_t program_manager[MAX_PATH];
     char *contents, *line;
-    storage_path name;
-    void *bytes;
-    lib_size size;
+    BYTE *bytes;
+    DWORD size;
     BOOL found = FALSE;
 
     if (!join_path(program_manager, MAX_PATH, root, L"PROGMAN.INI") ||
-        !ordinary_file(program_manager) || !storage_name(program_manager, name) ||
-        lib_storage_file_read_owned(name, 1024u * 1024u, &bytes, &size)) return FALSE;
+        !ordinary_file(program_manager) ||
+        !win32_read_all(program_manager, 1024u * 1024u, &bytes, &size)) return FALSE;
     /* A legacy INI can have a padded tail after the first NUL. */
     contents = lib_reallocate(bytes, size + 1);
     if (!contents) { lib_release(bytes); return FALSE; }

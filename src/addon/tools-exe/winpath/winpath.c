@@ -2,7 +2,7 @@
  * are sibling executables; no shell, PATH search or host-registry import. */
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
-#include "lib/base/process_interface.h"
+#include "compat/include/process_path.h"
 #include "../../common/sha256.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -119,10 +119,9 @@ static BOOL apply(void)
 }
 int wmain(int argc,wchar_t **argv)
 {
-    char directory[3*MAX_PATH];DWORD n,attributes;BOOL ok;int i;
+    DWORD n,attributes;BOOL ok;int i;
     cp=GetACP();
-    if(lib_base_process_executable_directory(directory,sizeof directory) ||
-       !MultiByteToWideChar(CP_UTF8,MB_ERR_INVALID_CHARS,directory,-1,siblings,MAX_PATH))return 2;
+    if(compat_image_path(NULL,siblings))return 2;
 
     if((argc==4||argc==6) && !wcscmp(argv[1],L"discover") && (!wcscmp(argv[2],L"30") || !wcscmp(argv[2],L"31") || !wcscmp(argv[2],L"32") || !wcscmp(argv[2],L"95"))){
         char old[MAX_PATH];wchar_t installed[MAX_PATH];DWORD length=GetFullPathNameW(argv[3],MAX_PATH,installed,NULL);

@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "compat/include/process_path.h"
 #include <tlhelp32.h>
 #include <string.h>
 #include <stdio.h>
@@ -105,15 +106,13 @@ cleanup:
 
 static int run_survival_control(PCWSTR option)
 {
-    WCHAR image[MAX_PATH],launcher[MAX_PATH],*leaf;
+    WCHAR image[MAX_PATH],launcher[MAX_PATH];
     BOOL full=!wcscmp(option,L"--survival-full"),management=!wcscmp(option,L"--survival-management");
     const char *marker;
     HANDLE output;
     DWORD written,bytes;
-    if(!GetModuleFileNameW(NULL,image,ARRAYSIZE(image)) || wcscpy_s(launcher,ARRAYSIZE(launcher),image))return 106;
-    leaf=wcsrchr(launcher,L'\\');
-    if(!leaf || wcscpy_s(leaf+1,ARRAYSIZE(launcher)-(leaf+1-launcher),L"run16.exe") ||
-       !observe_gui_survival(image,launcher,full,management))return 107;
+    if(!GetModuleFileNameW(NULL,image,ARRAYSIZE(image)))return 106;
+    if(compat_image_path("run16.exe",launcher) || !observe_gui_survival(image,launcher,full,management))return 107;
     marker=management?"PASS GUI-ONLY-MANAGEMENT-CLOSE\r\n":full?
         "PASS GUI-SURVIVAL-EXIT-37\r\nPASS GUI-RESIDENCY-True\r\n":
         "PASS GUI-SURVIVAL-EXIT-37\r\nPASS GUI-RESIDENCY-False\r\n";
@@ -136,12 +135,11 @@ static int run_probe(PWSTR command)
         CloseHandle(file);return ok ? 37 : 102;
     }
     if(command && !lstrcmpW(command,L"--spawn-text")) {
-        WCHAR image[MAX_PATH],line[MAX_PATH+100],*slash;
+        WCHAR image[MAX_PATH],line[MAX_PATH+100];
         STARTUPINFOW startup={sizeof(startup)};PROCESS_INFORMATION process={0};
         DWORD code=0;BOOL completed;
-        if(!GetModuleFileNameW(NULL,image,ARRAYSIZE(image)))return 96;
-        slash=wcsrchr(image,L'\\');if(!slash)return 97;*slash=0;
-        if(swprintf_s(line,ARRAYSIZE(line),L"\"%ls\\run16.exe\" cmd /d /c exit /b 29",image)<0)return 98;
+        if(compat_image_path("run16.exe",image))return 96;
+        if(swprintf_s(line,ARRAYSIZE(line),L"\"%ls\" cmd /d /c exit /b 29",image)<0)return 98;
         if(!CreateProcessW(NULL,line,NULL,NULL,FALSE,0,NULL,NULL,&startup,&process))return 99;
         CloseHandle(process.hThread);
         completed=WaitForSingleObject(process.hProcess,10000)==WAIT_OBJECT_0 &&

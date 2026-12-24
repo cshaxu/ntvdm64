@@ -131,7 +131,7 @@ DWORD OpenNtBaseServiceStartNativeWorker(Peer *c,DWORD pid,DWORD g,DWORD type,HA
 }
 static void release(Record *r)
 {
-    if(r->gui_wait)UnregisterWaitEx(r->gui_wait,INVALID_HANDLE_VALUE);
+    win32_process_unwatch(r->gui_wait);
     if(r->gui_process)CloseHandle(r->gui_process);
     if(r->receipt)CloseHandle(r->receipt);
     HeapFree(GetProcessHeap(),0,r);
@@ -181,11 +181,6 @@ void service_clear_win32records(Peer *w)
     Peer *c;
     SERVICE_EACH_CONNECTION(c,w->service)
         if(c->native_start_worker==w->process.SequenceNumber)report(c,ERROR_PROCESS_ABORTED);
-}
-static VOID CALLBACK gui_exit(PVOID event,BOOLEAN timeout)
-{
-    (void)timeout;
-    SetEvent(event);
 }
 BOOL service_prune_gui_records(Service *s)
 {
@@ -389,8 +384,7 @@ DWORD OpenNtBaseServiceBindNativeTarget(Peer *w,DWORD pid,DWORD g,DWORD request,
     r->worker_generation=g;
     win32_native_process_path(target,r->image,ARRAYSIZE(r->image));
     if(r->gui){
-        if(!RegisterWaitForSingleObject(&r->gui_wait,r->gui_process,gui_exit,s->frontend_lifetime_changed,
-            INFINITE,WT_EXECUTEONLYONCE))return done(s,GetLastError());
+        if(!win32_process_watch(r->gui_process,s->frontend_lifetime_changed,&r->gui_wait))return done(s,GetLastError());
     }
     service_observation_bind(s,g,request,target);
     return done(s,0);

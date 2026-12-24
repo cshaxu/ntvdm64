@@ -1,3 +1,4 @@
+include(../SharedKvm.cmake)
 # Explicit source and link composition; no reference graph is consumed.
 set(native_flags "${family_flags} /I \"${NTVDM_REPO}/src\" /I obj/basesrv")
 include(base-srv.cmake)
@@ -6,7 +7,7 @@ family_unit("obj/monitor/trace_view.obj" "${NTVDM_REPO}/src/ntmon-exe/trace_view
 family_unit("obj/monitor/stub.obj" "obj/basesrv/service_c.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
 family_image("ntmon.exe" "/nologo /machine:x64 /subsystem:console /opt:ref"
   "obj/monitor/main.obj" "obj/monitor/trace_view.obj" "obj/monitor/stub.obj" "common-base-srv-transport.lib" "common-rpc.lib" "lib-rpc.lib" "rpcrt4.lib" "ntdll.lib" "kernel32.lib" "shell32.lib" "user32.lib" "gdi32.lib" "advapi32.lib" "legacy_stdio_definitions.lib")
-family_unit("obj/tests/monitor_rpc_test.obj" "${NTVDM_REPO}/test/integration/monitor_rpc_test.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
+family_unit("obj/tests/monitor_rpc_test.obj" "${NTVDM_REPO}/test/integration/monitor_rpc_test.c" "${native_flags} /std:c11 /we4013 /O2" "obj/basesrv/service.h")
 family_unit("obj/broker-transport/rpc_security.obj" "${NTVDM_REPO}/src/ntsrv-exe/transport/rpc_security.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
 family_archive("broker-transport.lib"
   "obj/broker-transport/rpc_security.obj")
@@ -19,7 +20,7 @@ family_image("monitor-layout-test.exe" "/nologo /machine:x64 /subsystem:console 
   "obj/tests/monitor_layout.obj" "obj/monitor/trace_view.obj" "obj/monitor/stub.obj"
   "obj/common/rpc_memory_crt.obj" "obj/lib-win32/rpc/local_binding.obj"
   "rpcrt4.lib" "ntdll.lib" "kernel32.lib" "shell32.lib" "user32.lib" "gdi32.lib" "advapi32.lib" "legacy_stdio_definitions.lib")
-family_unit("obj/tests/monitor_session.obj" "${NTVDM_REPO}/test/integration/ntmon/monitor_session_test.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
+family_unit("obj/tests/monitor_session.obj" "${NTVDM_REPO}/test/integration/ntmon/monitor_session_test.c" "${native_flags} /std:c11 /we4013 /O2" "obj/basesrv/service.h")
 family_image("monitor-session-test.exe" "/nologo /machine:x64 /subsystem:console /opt:ref"
   "obj/tests/monitor_session.obj" "rpcrt4.lib" "ntdll.lib" "kernel32.lib" "shell32.lib" "user32.lib" "gdi32.lib" "advapi32.lib" "legacy_stdio_definitions.lib")
 family_unit("obj/tests/common_management.obj" "${NTVDM_REPO}/test/common/rpc/management_test.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")

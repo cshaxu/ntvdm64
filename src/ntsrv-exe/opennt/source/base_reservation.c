@@ -1,4 +1,5 @@
 #include <base_reservation.h>
+#include "lib-win32/process-observation/observation.h"
 #include <stdlib.h>
 
 typedef OPENNT_BASE_RESERVATIONS Pool;
@@ -82,8 +83,7 @@ static DWORD duplicate_process(HANDLE process,HANDLE *out)
 {
     if(!process)return ERROR_NOT_READY;
     if(WaitForSingleObject(process,0)!=WAIT_TIMEOUT)return ERROR_PROCESS_ABORTED;
-    return DuplicateHandle(GetCurrentProcess(),process,GetCurrentProcess(),out,
-        SYNCHRONIZE|PROCESS_QUERY_LIMITED_INFORMATION,FALSE,0)?0:GetLastError();
+    return win32_process_observation_retain(process,out)?0:GetLastError();
 }
 static DWORD owner(Ticket *t,DWORD pid,DWORD gen)
 {

@@ -3,16 +3,14 @@
 static BOOL replace_text_file(const wchar_t *input,const wchar_t *output,
                               const wchar_t *from,const wchar_t *to,BOOL literal)
 {
-    HANDLE g=INVALID_HANDLE_VALUE;BYTE *bytes=NULL,*changed=NULL;
-    DWORD n,written,changes,size;char old[1024],fresh[1024];BOOL ok=FALSE;
+    BYTE *bytes=NULL,*changed=NULL;
+    DWORD n,changes,size;char old[1024],fresh[1024];BOOL ok=FALSE;
     if(!path_encode(cp,from,old,sizeof(old))||!path_encode(cp,to,fresh,sizeof(fresh)))return FALSE;
-    if(!read_all(input,&bytes,&n))goto done;
+    if(!win32_read_all(input, 16777216u, &bytes,&n))goto done;
     if(literal && n>=4 && (!memcmp(bytes,"CREG",4)||!memcmp(bytes,"SHCC",4)||!memcmp(bytes,"regf",4)))goto done;
     if(!path_replace(bytes,n,old,fresh,cp,literal,&changed,&size,&changes))goto done;
-    g=CreateFileW(output,GENERIC_WRITE,0,NULL,CREATE_NEW,FILE_ATTRIBUTE_NORMAL,NULL);if(g==INVALID_HANDLE_VALUE)goto done;
-    ok=WriteFile(g,changed,size,&written,NULL)&&written==size&&FlushFileBuffers(g);
+    ok=win32_write_exclusive(output,changed,size,CREATE_NEW,TRUE);
 done:
-    if(g!=INVALID_HANDLE_VALUE){CloseHandle(g);if(!ok)DeleteFileW(output);}
     lib_release(bytes);if(changed)HeapFree(GetProcessHeap(),0,changed);return ok;
 }
 static BOOL unescape_ini(char *s)

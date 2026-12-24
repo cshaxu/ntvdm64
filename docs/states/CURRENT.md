@@ -8,10 +8,10 @@
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T514 S8 Ordinary Mode, P66–P68 |
+| Identifier Mode | M0 T514 S8 Ordinary Mode, P69–P75 |
 | Candidate Proposal | [Shared Lib/KVM and NTCON](../proposals/proposal-shared-lib-kvm-001.md) |
 | Admission And Approval | Owner directed this task ahead of queued work and authorized S1–S8. |
-| Objective | Import the four trees at 2aba1cd4 and remove project overlap including path and file processing. |
+| Objective | Consolidate generic Win32 mechanisms and shared product rules without reverse dependencies. |
 | Non-goals | No emulator import, local upstream patches, mirror changes or product ownership in B/C1. |
 | Reference Baseline | S2 package t514s2e, SoftPC b1e72c7ba0983c043c4b86f0879a1c40751d3522. |
 | Files And ABI Surface | Shared Lib/KVM, NTCON, worker and frontend I/O, build, tests and governance. |
@@ -26,6 +26,10 @@
 | Similar-Issue Sweep | Native and embedded consumers, hotkeys, acknowledgements, guest fonts and worker changes. |
 
 ## S8 Delivery Record
+
+[P69–P75](../etc/evidence/t514-s1.md#s8-p69-p75-shared-services-and-binding-ownership)
+Large t514p75a passed 47/47. Both destinations verified. Production -7,
+integration -49 and build +17. No mirror or frozen import change.
 
 [P66–P68](../etc/evidence/t514-s1.md#s8-p66-p68-shared-lib-adoption)
 Large t514p68a passed 47/47 after scoped retry. Both destinations verified.

@@ -9,8 +9,7 @@
 
 static PWSTR child_environment(VDM_TEXT block,HANDLE *caps)
 {
-    static const PCWSTR keys[]={L"NTVDM_FRONTEND_CAPABILITY=",
-        L"NTVDM_EXECUTION_CONSOLE=",CONSOLE_COMMAND_STREAMS_WENTRY};
+    static const PCWSTR keys[]={L"" COMMAND_FRONTEND L"=",L"" COMMAND_EXECUTION L"="};
     /* Each replacement fits its key, two hex digits per byte and a NUL. */
     size_t room=block.size;
     if(caps[0])room+=wcslen(keys[0])+wcslen(keys[1])+4*sizeof(HANDLE)+2;
@@ -19,9 +18,7 @@ static PWSTR child_environment(VDM_TEXT block,HANDLE *caps)
     PWSTR dst=env;
     for(PCWSTR p=block.data;*p;) {
         size_t len=wcslen(p)+1;
-        unsigned k=0;
-        while(k<ARRAYSIZE(keys) && _wcsnicmp(p,keys[k],wcslen(keys[k])))++k;
-        if(k==ARRAYSIZE(keys)) {
+        if(!command_binding_entry(p)) {
             wmemcpy(dst,p,len);
             dst+=len;
         }
