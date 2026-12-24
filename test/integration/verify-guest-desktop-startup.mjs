@@ -6,6 +6,7 @@ import { buildFixture, fixtureOptions, repo, runOwned } from '../support/fixture
 import { packageBinaryRoot } from './observation/runtime-package.mjs';
 import { freshGuestProbePath, prepareGuestProbeCopy, removeGuestProbeCopy } from './prepare-guest-probe-copy.mjs';
 import { runGuestCommand, runPreparedWindowsDesktop } from './run-prepared-windows-desktop.mjs';
+import { runWin31Identity } from './ntvdm64-386/verify-win31-identity.mjs';
 
 export async function prepareDosFullscreenRoundtrip({ cache, out, task = out, destination, packageRoot, dosProbe = 'ROUNDKEY.COM' }) {
     const patch = path.join(destination, 'PATCH');
@@ -124,6 +125,14 @@ export async function verifyGuestDesktopStartup(options) {
         } finally {
             removeGuestProbeCopy(destination, out, InstallSource);
         }
+    }
+    if (Case === 'win31-enhanced' && DosFullscreenRoundtrip === '1') {
+        const build = await buildFixture(['x86', 'drive-ordered-command'], { stdout: path.join(out, 'order-build.log') });
+        assert.equal(build.exit, 0, 'Native resize witness did not build');
+        await runWin31Identity({ PackageRoot: packageRoot, InstallSource: source, Observer: observer,
+            OutputRoot: path.join(out, 'bios-grid'), DriverImage: path.join(release, 'mltitask.386'),
+            InstanceDriver: path.join(release, 'insignia.386'), ExplicitVmd: true, ProductionNative: true,
+            OrderedCommandImage: path.join(repo, 'build/private-drives/ORDER.exe'), VisibleResizeRoundTrip: true });
     }
 }
 

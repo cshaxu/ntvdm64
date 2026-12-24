@@ -82,7 +82,7 @@ static DWORD embedded(ntvwm_presentation *p,const NativeSample *v,console_io_sta
         for(DWORD i=0;i<w;i++){
             char bytes[4];
             int len=WideCharToMultiByte(a.state.count,0,&src[i].Char.UnicodeChar,1,bytes,sizeof bytes,NULL,NULL);
-            row[i]=(console_io_cell){len==1?(BYTE)bytes[0]:'?',src[i].Attributes};
+            row[i]=(console_io_cell){len==1?(BYTE)bytes[0]:'?',(BYTE)src[i].Attributes};
         }
         console_io_state tile={.right=w-1,.top=y,.bottom=y,.width=w,.height=1};
         e=emit_op(p,CONSOLE_IO_WRITE_CELLS_A,tile,row,w*sizeof *row);
@@ -91,6 +91,7 @@ static DWORD embedded(ntvwm_presentation *p,const NativeSample *v,console_io_sta
     s.x-=r.Left;s.y-=r.Top;
     BOOL inside=(DWORD)s.x<w && (DWORD)s.y<h;
     if(!inside)s.cursor_visible=FALSE;
+    s.attribute=(BYTE)s.attribute;
     e=emit_op(p,CONSOLE_IO_ATTRIBUTE,s,NULL,0);
     if(!e && inside)e=emit_op(p,CONSOLE_IO_CURSOR_POSITION,s,NULL,0);
     return e?e:emit_op(p,CONSOLE_IO_CURSOR_INFO,s,NULL,0);

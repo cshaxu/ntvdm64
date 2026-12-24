@@ -26,7 +26,7 @@ function verifyBlockedKeyboard(traceFile, consume) {
 export function verifyWin31Identity({
     InstallRoot, OutputRoot, Retirement, RetireCommand, InitializationFailure, Reuse, ReuseMapRoot,
     Continuation, RealCommand, DirectImageOnly, ProductionComspec, ProductionNative, GuestCodepage, GuestGridControl, GuestGridSwitch,
-    Keyboard, BlockedKeyboard, ConsumeKeyboard, VideoApplication, NestedCommand, NestedMapRoot, NestedMapMissing,
+    Keyboard, BlockedKeyboard, ConsumeKeyboard, VideoApplication, NestedCommand, NestedMapRoot, NestedMapMissing, VisibleResizeRoundTrip,
     ReentrantCommand, NestedRedirect, DirectoryRoot, DirectoryPair, UnreadInputMode, GuestResumeOrder, NativeHostDirectoryRoot
 }) {
     const install = fs.realpathSync(InstallRoot);
@@ -98,10 +98,11 @@ export function verifyWin31Identity({
     }
 
     const bytes = (DirectoryPair ? 137 : Continuation ? 76 : 72) + (GuestCodepage ? 8 : 0) + (GuestGridControl ? 16 : 0) +
-        (GuestGridSwitch ? 2 : 0) + (UnreadInputMode ? 8 : 0) + (VideoApplication ? 10 : 0) + (Keyboard ? 2 : 0);
+        (GuestGridSwitch ? 2 : 0) + (UnreadInputMode ? 8 : 0) + (VideoApplication ? 10 : 0) + (Keyboard ? 2 : 0) +
+        (VisibleResizeRoundTrip ? 24 : 0);
     const rows = roles.map(name => {
         const data = guestFile(name + '.BIN');
-        const row = readIdentityReceipt(data, name, bytes, DirectoryPair);
+        const row = readIdentityReceipt(data, name, bytes, DirectoryPair || (VisibleResizeRoundTrip && ProductionNative));
         if (DirectoryPair) {
             const end = data.indexOf(0, 72);
             assert(end > 72, 'Missing DOS directory for VM ' + name);
@@ -119,6 +120,14 @@ export function verifyWin31Identity({
             if (UnreadInputMode) console.log(name + ' unread stage/index/actual/expected=' + words(4).join(','));
             row.continuationCount = u16(72);
             row.continuationErrors = u16(74);
+            if (VisibleResizeRoundTrip) {
+                row.grids = [76, 84, 92].map(i => ({ columns: data[i], page: data[i+1], cursor: u16(i+2),
+                    rows: data[i+4]+1, height: u16(i+6) }));
+                console.log(name, row.grids, row.continuationCount, row.continuationErrors);
+                assert.deepEqual(row.grids.map(g => [g.columns, g.rows, g.height, g.page]),
+                    [[80, 25, 16, 0], [80, 50, 8, 0], [80, 25, 16, 0]], 'Guest BIOS round trip ' + name);
+                assert.deepEqual(row.grids.slice(1).map(g => g.cursor), [0x1901, 0x0c01], 'Guest cursor ' + name);
+            }
             if (GuestGridControl) {
                 console.log(name + ' grid stage=' + u16(76) + ' return=' + data.readUInt32LE(78).toString(16) +
                     ' row=' + u16(82) + ' height=' + u16(84));

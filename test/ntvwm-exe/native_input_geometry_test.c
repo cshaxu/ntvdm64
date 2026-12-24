@@ -10,7 +10,7 @@ typedef struct ntvwm_presentation {
     struct {DWORD failure;} channel;
     CRITICAL_SECTION lock;
     ntvwm_mouse mouse;
-    BOOL has_handoff_font;
+    int handoff_rows;
     console_text_style handoff_font;
 } ntvwm_presentation;
 static console_io_input events[3];
@@ -61,9 +61,11 @@ int main(void)
     CHECK(!error && accepted==3 && writes==1);
     CHECK(!captures && !viewport_reads && !opens && !closes && !client.channel.failure);
     events[1].type=MOUSE_EVENT;
+    client.handoff_rows=50;client.handoff_font.font_height=8;
     events[2]=(console_io_input){.type=CONSOLE_INPUT_FRAME_MOUSE,.event.frame={.width=80,.height=25,.action=CONSOLE_MOUSE_ENTER}};
     error=ntvwm_presentation_input(&client,(HANDLE)19,&accepted);
     CHECK(!error && accepted==3 && writes==2);
+    CHECK(client.mouse.font_height==16);
     CHECK(!captures && viewport_reads==1 && opens==1 && closes==1);
     read_error=ERROR_INVALID_HANDLE;
     CHECK(ntvwm_presentation_input(&client,(HANDLE)19,&accepted)==read_error && !accepted);

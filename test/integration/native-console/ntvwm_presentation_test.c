@@ -318,8 +318,8 @@ static void run_case(unsigned mode)
     ntvwm_presentation *endpoint=NULL;peer_state state={0};DWORD error,exit_code=0;
     console_io_request request={0};console_io_reply reply;
     UINT codepage=mode==24 ? 936 : mode==23 ? 850 : 437;
-    BOOL physical=mode>=22;
-    if(physical)mode=mode==25?13:11;
+    BOOL physical=mode>=22,resize_font=mode==26;
+    if(physical)mode=mode>=25?13:11;
     swprintf_s(name,120,L"\\\\.\\pipe\\ntvwm-presentation-test-%lu-%u",GetCurrentProcessId(),mode);
     pipe=CreateNamedPipeW(name,PIPE_ACCESS_DUPLEX|FILE_FLAG_FIRST_PIPE_INSTANCE,
         PIPE_TYPE_BYTE|PIPE_READMODE_BYTE|PIPE_WAIT|PIPE_REJECT_REMOTE_CLIENTS,1,65536,65536,0,NULL);
@@ -478,6 +478,13 @@ static void run_case(unsigned mode)
                         CHECK(WriteConsoleInputW(input,keys,ARRAYSIZE(keys),&written) && written==ARRAYSIZE(keys));
                     }
                     CHECK(SetConsoleActiveScreenBuffer(buffer));
+                    if(resize_font) {
+                        SMALL_RECT taller={0,0,19,15};
+                        CHECK(!ntvwm_presentation_flush(endpoint));
+                        CHECK(state.video.published_serial==1 && state.region_height==8);
+                        CHECK(SetConsoleScreenBufferSize(buffer,(COORD){20,16}));
+                        CHECK(SetConsoleWindowInfo(buffer,TRUE,&taller));
+                    }
                     if(physical && mode==11) {
                         unsigned packs=pack_count;
                         SMALL_RECT viewport={0,8,19,15};
@@ -751,6 +758,7 @@ done:
         state.hidden=='H' && !state.cell_writes && state.publication_begins==1 && state.publication_ends==1);
     if(mode==13 && !physical)CHECK(state.revision==1 && state.barrier==1 && !state.video.pixels && state.video.description.palette[1]==0x123456);
     if(mode==13 && physical) {
+        if(resize_font)CHECK(state.region_height==16 && state.publication_ends==2 && !state.barrier);
         CHECK(state.video.published_serial==1 && state.video.pixels);
         if(state.video.pixels) {
             const console_text_style *style=(const console_text_style *)state.video.pixels;
@@ -857,7 +865,7 @@ int wmain(int argc,WCHAR **argv)
          * Verify exact injected-input order before changing Console geometry;
          * do not weaken the queue-count assertions or wait out the event. */
         run_case(7);run_case(8);run_case(19);
-        for(mode=0;mode<=25;++mode)
+        for(mode=0;mode<=26;++mode)
             if(mode!=7 && mode!=8 && mode!=16 && mode!=19)run_case(mode);
     }
     fprintf(log_file,"NTVWM-PRESENTATION checks=%u failures=%u named-pipe=yes production-activation=no\n",checks,failures);

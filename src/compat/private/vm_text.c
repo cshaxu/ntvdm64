@@ -1,5 +1,6 @@
 #include "compat/include/mvdm_vm_text.h"
 #include "compat/include/console_video_buffer.h"
+#include "compat/include/console_geometry.h"
 #include <stdlib.h>
 typedef ntvdm_vm_text_header Page;
 typedef ntvdm_vm_text Screen;
@@ -17,6 +18,7 @@ DWORD ntvdm_vm_text_create(const void *data,uint32_t size,Screen **out){
     const Page *p=data;
     CPINFO info;
     if(!p || size<sizeof(Page) || !dimensions(p->columns,p->rows) || size!=bytes(p) ||
+       (p->mode>3 && p->mode!=7) || p->page>7 || p->shape>0xffff ||
        p->x>=p->columns || p->y>=p->rows || p->font_height-1>=32 ||
        p->codepage<=CP_THREAD_ACP || !GetCPInfo(p->codepage,&info))return ERROR_INVALID_DATA;
     if(info.MaxCharSize>2)return ERROR_NOT_SUPPORTED;
@@ -72,6 +74,7 @@ DWORD ntvdm_vm_text_finish(Screen *s,DWORD failure){
     if(failure){
         free(s->page);s->page=s->saved;s->attr=s->previous;
     }else{
+        if(!s->video && f->configuration.style.font_height!=s->page->font_height)f->configuration_serial=0;
         free(s->saved);
         if(s->video){
             f->published_serial=f->pending_serial;
@@ -100,6 +103,7 @@ static DWORD reshape(Screen *s,unsigned w,unsigned h){
     Page *next=malloc(sizeof(Page)+sizeof(Cell)*w*h);
     if(!next)return ERROR_NOT_ENOUGH_MEMORY;
     *next=*p;next->columns=w;next->rows=h;
+    if(w==p->columns)next->font_height=console_row_font_height(p->rows,p->font_height,h);
     next->x=min(w-1,p->x);next->y=min(h-1,p->y);
     for(unsigned y=0;y<h;y++){
         unsigned copy=y<p->rows?min(w,p->columns):0;
@@ -130,6 +134,7 @@ static DWORD tile(Page *p,const console_io_request *q,console_io_reply *r,BOOL w
                 for(unsigned b=0;b<len;b++){
                     unsigned mark=len==2?(b?COMMON_LVB_TRAILING_BYTE:COMMON_LVB_LEADING_BYTE):0;
                     console_io_cell c=wire[i+b];
+                    if(wide ? c.attribute>0x3ff : c.character>255 || c.attribute>255)return ERROR_NOT_SUPPORTED;
                     if(wide && ((c.attribute&0x300u)!=mark || c.character!=wire[i].character))return ERROR_NO_UNICODE_TRANSLATION;
                     temp[j*w+i+b]=(Cell){(BYTE)pair[b],(BYTE)c.attribute};
                 }
@@ -163,11 +168,19 @@ static DWORD upload(Screen *s,const console_io_request *q){
     if((unsigned)style->cursor_column<p->columns && (unsigned)style->cursor_row<p->rows){
         p->x=style->cursor_column;p->y=style->cursor_row;
     }
+    /* Match MLTITASK video_style. The BIOS rejects unsupported cursor spans. */
+    p->shape=style->cursor_visible && style->cursor_height?
+        ((unsigned)style->cursor_start<<8)|(unsigned)(style->cursor_start+style->cursor_height-1):0x2000;
     p->font_height=style->font_height;
     Cell *dest=row(p,0);
     const BYTE *src=f->pending+sizeof *style;
     for(unsigned i=0;i<p->columns*p->rows;i++,src+=d->stride/d->width)dest[i]=(Cell){src[0],src[1]};
     return 0;
+}
+static unsigned cursor_size(const Page *p){
+    unsigned first=(p->shape>>8)&31,last=p->shape&31,height=p->font_height;
+    unsigned lines=last>=first?last-first+1:height-min(first,height)+last+1;
+    return max(1u,min(100u,lines*100/height));
 }
 static DWORD dispatch(Screen *s,const console_io_request *q,console_io_reply *r,BOOL automatic){
     if(!s || !q || !r)return ERROR_INVALID_PARAMETER;
@@ -183,15 +196,19 @@ static DWORD dispatch(Screen *s,const console_io_request *q,console_io_reply *r,
         break;
     case CONSOLE_IO_PRESENT_BARRIER:return s->saved?ERROR_BUSY:m && m==f->published_serial?0:ERROR_NOT_FOUND;
     case CONSOLE_IO_PUBLICATION_BEGIN:return ntvdm_vm_text_begin(s,FALSE);
-    case CONSOLE_IO_PUBLICATION_ABORT:ntvdm_vm_text_finish(s,ERROR_OPERATION_ABORTED);return 0;
+    case CONSOLE_IO_PUBLICATION_ABORT:
+        if(!s->saved)return ERROR_INVALID_STATE;
+        ntvdm_vm_text_finish(s,ERROR_OPERATION_ABORTED);return 0;
     case CONSOLE_IO_CODE_PAGE:r->state.count=p->codepage;return 0;
     case CONSOLE_IO_DOS_SNAPSHOT:
     case CONSOLE_IO_SNAPSHOT_BEGIN:case CONSOLE_IO_SNAPSHOT_END:case CONSOLE_IO_SCREEN_INFO:
         r->state=(console_io_state){.x=p->x,.y=p->y,.width=w,.height=h,.attribute=s->attr,
             .max_width=w,.max_height=h,.bottom=h-1,.right=w-1};
         if(q->operation==CONSOLE_IO_SCREEN_INFO)return 0;
-        if(q->operation!=CONSOLE_IO_SNAPSHOT_END && (s->snapshot || s->saved))return ERROR_BUSY;
+        if(q->operation==CONSOLE_IO_SNAPSHOT_END){if(!s->snapshot)return ERROR_INVALID_STATE;}
+        else if(s->snapshot || s->saved)return ERROR_BUSY;
         s->snapshot=q->operation==CONSOLE_IO_SNAPSHOT_BEGIN;
+        r->state.pointer_y=(SHORT)p->font_height;
         if(q->operation==CONSOLE_IO_DOS_SNAPSHOT){
             console_dos_snapshot *page=(void *)r->data;
             if(!page || w!=80 || h>50)return ERROR_INVALID_DATA;
@@ -201,14 +218,12 @@ static DWORD dispatch(Screen *s,const console_io_request *q,console_io_reply *r,
             for(unsigned i=0;i<w*h;i++)page->cells[i]=(console_io_cell){src[i].ch,src[i].attr};
             r->bytes=(DWORD)DOS_SNAPSHOT_BYTES(h);
             r->state.mode=r->state.count=p->codepage;
-            r->state.pointer_x=1;r->state.pointer_y=(SHORT)p->font_height;
+            r->state.pointer_x=1;
         }else r->state.mode=1;
         /* fall through */
     case CONSOLE_IO_GET_CURSOR_INFO:{
-        unsigned first=(p->shape>>8)&31,last=p->shape&31,height=p->font_height;
-        unsigned lines=last>=first?last-first+1:height-min(first,height)+last+1;
         r->state.cursor_visible=!(p->shape&0x2000);
-        r->state.cursor_size=max(1u,min(100u,lines*100/height));
+        r->state.cursor_size=cursor_size(p);
         return 0;
     }
     case CONSOLE_IO_READ_CELLS_A:case CONSOLE_IO_READ_CELLS_W:return tile(p,q,r,FALSE);
@@ -250,9 +265,14 @@ static DWORD dispatch(Screen *s,const console_io_request *q,console_io_reply *r,
         if(x<w && y<h){p->x=x;p->y=y;}
         /* fall through */
     case CONSOLE_IO_CURSOR_INFO:
-        if(a->cursor_size-1>=100)return ERROR_INVALID_PARAMETER;
-        p->shape=(a->cursor_visible?0:0x2000)|(p->font_height-1)|
-            ((p->font_height-MulDiv(p->font_height,a->cursor_size,100))<<8);return 0;
+        if(a->cursor_size-1>=100 || a->cursor_visible>1)return ERROR_INVALID_PARAMETER;
+        /* A percentage cannot describe a split BIOS cursor. Keep its scanlines on round trip. */
+        if(a->cursor_size!=cursor_size(p)){
+            unsigned lines=(p->font_height*a->cursor_size+99)/100;
+            p->shape=((p->font_height-lines)<<8)|(p->font_height-1);
+        }
+        p->shape=(p->shape&~0x2000u)|(a->cursor_visible?0:0x2000);
+        return 0;
     case CONSOLE_IO_ATTRIBUTE:
         if(a->attribute>255)return ERROR_NOT_SUPPORTED;
         s->attr=a->attribute;return 0;

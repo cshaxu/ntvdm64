@@ -17,6 +17,7 @@ struct ntvwm_presentation {
     worker_base_publication *publisher;
     ntvwm_mouse mouse;
     BOOL has_handoff_font,cells_only,title_valid;
+    int handoff_rows;
     console_text_style handoff_font;
     NativeSample *sample;
     CHAR_INFO *visible;

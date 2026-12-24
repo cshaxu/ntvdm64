@@ -4,6 +4,33 @@
 %ifdef UNREAD_INPUT
 %define CUSTOM_COMMAND 1
 %endif
+%ifdef DIRECTORY_PAIR
+%define RETAIL_PAIR 1
+%endif
+%ifdef VISIBLE_RESIZE_ROUNDTRIP
+%ifdef PRODUCTION_NATIVE_ONLY
+%define RETAIL_PAIR 1
+%endif
+; BIOS observations from this VM, before the witness moves the cursor.
+%macro read_grid 1
+pushad
+push es
+mov ah, 0x0f
+int 0x10
+mov [grids+%1*8], ah
+mov [grids+%1*8+1], bh
+mov ah, 3
+int 0x10
+mov [grids+%1*8+2], dx
+mov ax, 0x1130
+xor bx, bx
+int 0x10
+mov [grids+%1*8+4], dl
+mov [grids+%1*8+6], cx
+pop es
+popad
+%endmacro
+%endif
 ; Independently authored DOS witness; API results are written after an interval
 ; so the host can prove two actual VMs were simultaneously executing.
 bits 16
@@ -330,6 +357,11 @@ db 0xc4,0xc4,0x54,%1
 pushf
 pop word [callback_flags]
 cld
+%ifdef VISIBLE_RESIZE_ROUNDTRIP
+%if %1 != 10
+read_grid (%2+1)                ; capture rejected commands too
+%endif
+%endif
 %ifdef GUEST_GRID_CONTROL
 mov [grid_return], eax
 mov word [grid_stage], 1
@@ -500,30 +532,15 @@ jne %%error
 %endif
 %ifdef RESIZED_COMMAND
 %if %1 != 10
-; The native buffer is80x50, with viewport rows25..49. Verify the
-; actual applied guest-visible cell, not only native API success.
+; Verify the applied guest-visible cell, not only native API success.
 %ifdef VISIBLE_RESIZED_COMMAND
+%ifndef VISIBLE_RESIZE_ROUNDTRIP
 push es                         ; BIOS1130 returns ES:BP, not only dimensions
 mov ax, 0x1130
 xor bx, bx
 int 0x10
 pop es
-%ifdef VISIBLE_RESIZE_ROUNDTRIP
-%if %2 == 1
-cmp dl, 24
-%else
 cmp dl, 49
-%endif
-%else
-cmp dl, 49
-%endif
-jne %%error
-%ifdef VISIBLE_RESIZE_ROUNDTRIP
-%if %2 == 1
-cmp cx, 16
-%else
-cmp cx, 8
-%endif
 jne %%error
 %endif
 %endif
@@ -720,6 +737,9 @@ inc word [continuation_errors]
 %%done:
 %endmacro
 %ifndef PRODUCTION_COMSPEC_ONLY
+%ifdef VISIBLE_RESIZE_ROUNDTRIP
+read_grid 0
+%endif
 continuation_case 8
 %ifdef GUEST_RESUME_ORDER
 ; Publish only after the macro checks the returned CPU frame and exit code.
@@ -918,7 +938,7 @@ jne .pair_error
 mov ebx, [peer_identity]
 mov edx, [peer_identity+4]
 mov esi, [peer_identity+8]
-%ifdef DIRECTORY_PAIR
+%ifdef RETAIL_PAIR
 mov ax, 3                          ; retail semaphore signal to VM A
 %else
 mov ax, 8                          ; host queue + physical IRQ wakes VM A
@@ -970,6 +990,8 @@ cmp ax, 1
 je .timing                        ; AX=6 is diagnostic-only
 .relative_error:
 inc word [pair_errors]
+jmp .timing
+%elifdef RETAIL_PAIR
 jmp .timing
 %endif
 mov ax,6
@@ -1084,6 +1106,9 @@ actual_owner: db 0
 %ifdef CONTINUATION
 continuation_count: dw 0
 continuation_errors: dw 0
+%endif
+%ifdef VISIBLE_RESIZE_ROUNDTRIP
+grids: times 3*8 db 0
 %endif
 %ifdef VIDEO_APPLICATION
 video_failure: dw 0

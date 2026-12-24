@@ -2,19 +2,19 @@
 
 ## Current Work
 
-**Active: M0 T515 S2** — VM retirement and guest application selection.
+**Active: M0 T515 S3** — VM text transactions, geometry and BIOS cursor fidelity.
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T515 S2 Ordinary Mode, P1-P5 |
+| Identifier Mode | M0 T515 S3 Ordinary Mode, P1-P6 |
 | Candidate Proposal | [Functional recovery](../proposals/proposal-rebuild-functional-recovery-001.md) |
-| Admission And Approval | Owner closed S1 and authorized S2 tests, repairs, Large and publication. |
-| Objective | P1-P2 prove and repair VM retirement ordering. P3-P4 witness and repair guest search. P5 deliver. |
-| Non-goals | No host PATH fallback, replacement VM scheduler or unrelated mirror edits. |
-| Reference Baseline | 1d6c7b30c8, t514p75a, version 0.0.489. Compare pre-promotion, pre-rebuild and S40/S41 controls. |
-| Files And ABI Surface | compat VM bridge, guest filesystem and permanent test fixtures. No wire change. |
+| Admission And Approval | Owner closed S2 and authorized S3 tests, repairs, Large and publication. |
+| Objective | P1-P2 reproduce P0-06 to 12. P3-P4 restore cursor and geometry and check transaction limits. P5 real guest. P6 deliver. |
+| Non-goals | No new display path or unnecessary mirror changes. |
+| Reference Baseline | 14bf8425d3, t515s2a, version 0.0.490. Compare pre-promotion and S41 controls. |
+| Files And ABI Surface | VM text, embedded presentation, guest-facing BIOS and permanent test fixtures. |
 | Applicable Rules | Eight quality principles, original-first analysis, directed layers and permanent tests. |
 | Verification | Run the new tests on original and corrected implementations. Complete from-B Large. |
 | Expected Markers | Separate observed failures from source candidates and superseded mechanisms. |
@@ -22,10 +22,20 @@
 | Reporting Requirements | Report actual production, test and mirror deltas, witnesses and delivery results. |
 | Stop Conditions | Stop on unresolved ownership or publication failure. |
 | Exit Criteria | Permanent regressions, coherent package, dual verification, commit and push. |
-| Original Owner Request | Prioritize VM retirement, then guest search, preserving mirror baselines. |
+| Original Owner Request | Verify both directions of 80x25 and 80x50 on a real guest, preserving mirror baselines. |
 | Similar-Issue Sweep | Ordinary and embedded paths, both frontends, multiple tasks and failure exits. |
 
-## S2 verification
+## S3 Verification
+
+From-B t515s3a Large passed 47/47 with 707 selected unit runs. The
+independent enhanced Win3.1 test reproduced stale 25-row geometry in
+both VMs on 0.0.490. Both passed 25/16, 50/8 and 25/16 on 0.0.491.
+The standalone enhanced desktop gate is targeted only. Attach the same
+BIOS check to the combined desktop gate for automatic Large coverage.
+
+## S2 Closure Record
+
+Owner closed S2 after t515s2a Large 47/47 and verified push 14bf8425d3.
 
 [Paired evidence](../etc/evidence/t515-s2.md). Original x86 and x64 CTest runs failed all three changed tests. The
 retirement witness returned ERROR_NOT_FOUND (1168). Restoring the outer

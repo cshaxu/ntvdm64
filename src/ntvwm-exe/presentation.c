@@ -1,6 +1,13 @@
 #include "native_console_publication.h"
 #include "console_state.h"
 
+/* A different row count selects a BIOS font. Do not overwrite it with
+   glyphs from the previous mode, or fence an earlier VIDEO publication. */
+static BOOL use_font(const ntvwm_presentation *p,const NativeSample *s)
+{
+    SMALL_RECT view=s->info.srWindow;
+    return p->has_handoff_font && p->handoff_rows==view.Bottom-view.Top+1;
+}
 static DWORD publish(void *context,const void *data,SIZE_T bytes)
 {
     ntvwm_presentation *p=context;
@@ -10,7 +17,7 @@ static DWORD publish(void *context,const void *data,SIZE_T bytes)
     DWORD e=0;
     /* An embedded VM with a guest font consumes OEM glyphs. An ordinary
        frontend projects the committed Unicode grid and owns its font. */
-    if(p->cells_only && p->has_handoff_font)e=ntvwm_text_frame_pack(&s->info,&s->cursor,(const CHAR_INFO *)(s+1),
+    if(p->cells_only && use_font(p,s))e=ntvwm_text_frame_pack(&s->info,&s->cursor,(const CHAR_INFO *)(s+1),
         (DWORD)((bytes-sizeof(*s))/sizeof(CHAR_INFO)),&p->handoff_font,&d,&pixels);
     if(pixels)ntvwm_mouse_compose(s->pointer,&d,pixels);
     if(!e)e=ntvwm_commit_page(p,s,&d,pixels);
@@ -59,7 +66,8 @@ DWORD ntvwm_presentation_input(ntvwm_presentation *p,HANDLE input,DWORD *accepte
             HANDLE h=CreateFileW(L"CONOUT$",GENERIC_READ,FILE_SHARE_READ|FILE_SHARE_WRITE,NULL,OPEN_EXISTING,0,NULL);
             if(h==INVALID_HANDLE_VALUE){e=GetLastError();break;}
             if(!GetConsoleScreenBufferInfo(h,&info))e=GetLastError();
-            else e=ntvwm_mouse_geometry(&p->mouse,info.srWindow,p->has_handoff_font?p->handoff_font.font_height:16);
+            else e=ntvwm_mouse_geometry(&p->mouse,info.srWindow,
+                ntvwm_row_height(info.srWindow,p->handoff_rows,p->handoff_font.font_height));
             CloseHandle(h);
             if(e)break;
             geometry=TRUE;
@@ -91,7 +99,7 @@ static DWORD capture(ntvwm_presentation *p,BOOL snapshot)
     if(c.viewport)total=(DWORD)(r.Right-r.Left+1)*(r.Bottom-r.Top+1);
     SIZE_T bytes=sizeof(NativeSample)+total*sizeof(CHAR_INFO);
     ntvwm_mouse mouse=p->mouse;
-    if(!e)e=ntvwm_mouse_geometry(&mouse,c.info.srWindow,p->handoff_font.font_height);
+    if(!e)e=ntvwm_mouse_geometry(&mouse,r,ntvwm_row_height(r,p->handoff_rows,p->handoff_font.font_height));
     s.pointer=ntvwm_pointer_cell(&mouse);
     SetLastError(0);
     s.titled=GetConsoleTitleA(s.title,sizeof(s.title)) || !GetLastError();
@@ -202,9 +210,11 @@ static DWORD apply_snapshot(ntvwm_presentation *p,HANDLE output,const Snapshot *
     if(!e && !SetConsoleTitleA(snap->title))e=GetLastError();
     if(e)return e;
     p->has_handoff_font=height!=0;
+    p->handoff_rows=p->cells_only?s.height:0;
     p->handoff_font=snap->config.style;
+    if(!height && p->cells_only && s.pointer_y>0 && s.pointer_y<=32)p->handoff_font.font_height=s.pointer_y;
     p->mouse.visible=FALSE;p->mouse.buttons=0;
-    return ntvwm_mouse_geometry(&p->mouse,b.srWindow,height?height:16);
+    return ntvwm_mouse_geometry(&p->mouse,b.srWindow,p->handoff_font.font_height?p->handoff_font.font_height:16);
 }
 DWORD ntvwm_presentation_begin(ntvwm_presentation *p,HANDLE output)
 {
@@ -268,7 +278,7 @@ static DWORD finish(ntvwm_presentation *p,BOOL release)
     }
     if(!e && release)e=return_keys(p,input);
     if(!e){
-        BOOL frame=release && (!p->cells_only || p->has_handoff_font);
+        BOOL frame=release && (!p->cells_only || use_font(p,p->sample));
         console_io_reply reply;
         e=fetch(p,frame?CONSOLE_IO_PRESENT_BARRIER:CONSOLE_IO_BARRIER,
             (console_io_state){.mode=frame?p->channel.video_serial:0},&reply);

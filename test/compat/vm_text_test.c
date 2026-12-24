@@ -397,6 +397,184 @@ static int multibyte_pages(void)
     return 0;
 }
 
+static int cursor_sizes(void)
+{
+    const unsigned heights[] = {8, 14, 16, 32};
+    struct { ntvdm_vm_text_header h; BYTE cells[4]; } seed = {{2,1,0,0,0,3,0,437,0}};
+    ntvdm_vm_text *text;
+    ntvdm_vm_text_publication view;
+    console_io_reply r = {0};
+    for (unsigned i = 0; i < ARRAYSIZE(heights); ++i) {
+        unsigned h = seed.h.font_height = heights[i];
+        CHECK(!ntvdm_vm_text_create(&seed, sizeof seed, &text));
+        CHECK(!ntvdm_vm_text_begin(text, FALSE));
+        for (unsigned size = 1; size <= 100; ++size) for (unsigned visible = 0; visible <= 1; ++visible) {
+            unsigned lines = (h * size + 99) / 100;
+            console_io_request q = {.operation=CONSOLE_IO_CURSOR_INFO};
+            q.state.cursor_size = size;
+            q.state.cursor_visible = visible;
+            CHECK(!ntvdm_vm_text_dispatch(text, &q, &r));
+            CHECK(!ntvdm_vm_text_candidate(text, &view));
+            const ntvdm_vm_text_header *page = view.text;
+            CHECK(page->shape == ((visible ? 0 : 0x2000) | ((h-lines)<<8) | (h-1)));
+            q.operation = CONSOLE_IO_GET_CURSOR_INFO;
+            CHECK(!ntvdm_vm_text_dispatch(text, &q, &r));
+            CHECK(r.state.cursor_size == lines*100/h && r.state.cursor_visible == visible);
+        }
+        ntvdm_vm_text_destroy(text);
+    }
+    return 0;
+}
+
+static int split_cursor(void)
+{
+    struct { ntvdm_vm_text_header h; BYTE cells[4]; } seed = {{2,1,0,0,0x2e01,3,0,437,16}};
+    ntvdm_vm_text *text;
+    ntvdm_vm_text_publication view;
+    console_io_reply r = {0};
+    CHECK(!ntvdm_vm_text_create(&seed, sizeof seed, &text));
+    for (unsigned i = 0; i < 3; ++i) {
+        console_io_request q = {.operation=CONSOLE_IO_CURSOR_INFO};
+        q.state.cursor_size = i == 2 ? 50 : 25;
+        q.state.cursor_visible = i != 0;
+        CHECK(!ntvdm_vm_text_begin(text, FALSE));
+        CHECK(!ntvdm_vm_text_dispatch(text, &q, &r));
+        CHECK(!ntvdm_vm_text_finish(text, 0));
+        CHECK(!ntvdm_vm_text_begin(text, FALSE));
+        CHECK(!ntvdm_vm_text_candidate(text, &view));
+        CHECK(((const ntvdm_vm_text_header *)view.text)->shape == (i == 0 ? 0x2e01u : i == 1 ? 0x0e01u : 0x080fu));
+        q.state.cursor_size = 100;
+        CHECK(!ntvdm_vm_text_dispatch(text, &q, &r));
+        CHECK(ntvdm_vm_text_finish(text, ERROR_WRITE_FAULT) == ERROR_WRITE_FAULT);
+        q.operation = CONSOLE_IO_GET_CURSOR_INFO;
+        CHECK(!ntvdm_vm_text_dispatch(text, &q, &r));
+        CHECK(r.state.cursor_size == (i == 2 ? 50u : 25u) && r.state.cursor_visible == (unsigned)(i != 0));
+    }
+    ntvdm_vm_text_destroy(text);
+    return 0;
+}
+
+static int bios_rows(BOOL video)
+{
+    struct { ntvdm_vm_text_header h; BYTE cells[80*25*2]; } seed = {{80,25,3,24,0x0607,3,0,437,16},{'A',7}};
+    struct { console_text_style style; BYTE cells[80*50*2]; } frame = {0};
+    ntvdm_vm_text *text;
+    ntvdm_vm_text_publication view;
+    console_io_reply r = {0};
+    console_dos_snapshot snap;
+    r.data = (BYTE *)&snap;
+    CHECK(!ntvdm_vm_text_create(&seed, sizeof seed, &text));
+    for (unsigned i = 0; i < 4; ++i) {
+        unsigned rows = i == 1 ? 25 : 50, height = 400 / rows;
+        console_io_request q = {.operation=CONSOLE_IO_PREPARE_TEXT_REGION};
+        q.state.width = 80; q.state.height = rows;
+        CHECK(!ntvdm_vm_text_begin(text, FALSE));
+        if (video) {
+            console_video_description d = {.width=80,.height=rows,.stride=160,
+                .bytes=sizeof(frame.style)+160*rows,.kind=CONSOLE_VIDEO_TEXT_FRAME};
+            frame.style = (console_text_style){.font_height=height,.cursor_column=i==3 ? -1 : 5,
+                .cursor_row=rows-1,.cursor_start=5,.cursor_height=2,.cursor_visible=i!=1,.cursor_height1=i==2};
+            frame.cells[0] = 'B'; frame.cells[1] = 0x1e;
+            q.operation = CONSOLE_IO_VIDEO_BEGIN; q.state.mode = i+1;
+            q.data = (BYTE *)&d; q.bytes = sizeof d;
+            CHECK(!ntvdm_vm_text_dispatch(text, &q, &r));
+            q.operation = CONSOLE_IO_VIDEO_DATA; q.data = (BYTE *)&frame; q.bytes = d.bytes;
+        }
+        CHECK(!ntvdm_vm_text_dispatch(text, &q, &r));
+        CHECK(!ntvdm_vm_text_candidate(text, &view));
+        const ntvdm_vm_text_header *page = view.text;
+        CHECK(page->rows == rows && page->font_height == height && page->page == 0 && page->mode == 3);
+        if (video && i < 2) CHECK(page->shape == (i ? 0x2000u : 0x0506u));
+        /* MLTITASK rejects visible split VIDEO and out-of-frame coordinates. */
+        DWORD status = i < 2 ? 0 : ERROR_NOT_SUPPORTED;
+        CHECK(ntvdm_vm_text_finish(text, status) == status);
+        q.operation = CONSOLE_IO_DOS_SNAPSHOT;
+        CHECK(!ntvdm_vm_text_dispatch(text, &q, &r));
+        CHECK(r.state.height == (i ? 25 : 50) && r.state.pointer_y == (i ? 16 : 8));
+        CHECK(snap.cells[0].character == (video ? 'B' : 'A') && snap.cells[0].attribute == (video ? 0x1e : 7));
+        CHECK(r.state.x == (video ? 5 : 3) && r.state.y == (video && !i ? 49 : 24));
+        CHECK(r.state.cursor_visible == (unsigned)(!video || !i));
+        q.operation = CONSOLE_IO_SNAPSHOT_BEGIN;
+        CHECK(!ntvdm_vm_text_dispatch(text, &q, &r) && r.state.pointer_y == (i ? 16 : 8));
+        q.operation = CONSOLE_IO_SNAPSHOT_END;
+        CHECK(!ntvdm_vm_text_dispatch(text, &q, &r) && r.state.pointer_y == (i ? 16 : 8));
+        if (!video && i) break;
+    }
+    if (video) {
+        BYTE tile[CONSOLE_IO_TILE_BYTES];
+        r.data = tile;
+        console_io_request q = {.operation=CONSOLE_IO_READ_TEXT_CONFIGURATION};
+        CHECK(!ntvdm_vm_text_dispatch(text, &q, &r));
+        CHECK(((const console_text_style *)tile)->font_height == 16);
+        CHECK(!ntvdm_vm_text_begin(text, FALSE));
+        q.operation = CONSOLE_IO_PREPARE_TEXT_REGION;
+        q.state.width = 80; q.state.height = 50;
+        CHECK(!ntvdm_vm_text_dispatch(text, &q, &r));
+        CHECK(!ntvdm_vm_text_finish(text, 0));
+        q.operation = CONSOLE_IO_READ_TEXT_CONFIGURATION;
+        CHECK(ntvdm_vm_text_dispatch(text, &q, &r) == ERROR_NOT_FOUND);
+    }
+    ntvdm_vm_text_destroy(text);
+    return 0;
+}
+
+static int boundaries(void)
+{
+    static struct { ntvdm_vm_text_header h; BYTE cells[161*97*2]; } seed = {{160,96,0,0,0x0607,3,7,437,16}};
+    ntvdm_vm_text *s=NULL;
+    console_io_request q = {0};
+    console_io_reply r = {0};
+    int bad = 0;
+    for (unsigned i=0;i<6;i++) {
+        ntvdm_vm_text_header h=seed.h;
+        switch (i) {
+        case 0: h.columns++; break;
+        case 1: h.rows++; break;
+        case 2: h.mode=4; break;
+        case 3: h.page=8; break;
+        case 4: h.shape=65536; break;
+        case 5: h.mode=7; break;
+        }
+        seed.h=h;
+        DWORD e=ntvdm_vm_text_create(&seed,sizeof h+2*h.columns*h.rows,&s);
+        if (i==5) { CHECK(!e); break; }
+        if (e!=ERROR_INVALID_DATA) { fprintf(stderr,"descriptor %u accepted\n",i); bad++; }
+        ntvdm_vm_text_destroy(s);
+        seed.h=(ntvdm_vm_text_header){160,96,0,0,0x0607,3,7,437,16};
+    }
+    q.operation=CONSOLE_IO_SNAPSHOT_END;
+    if (ntvdm_vm_text_dispatch(s,&q,&r)!=ERROR_INVALID_STATE) { fprintf(stderr,"unpaired snapshot end\n"); bad++; }
+    q.operation=CONSOLE_IO_SNAPSHOT_BEGIN;
+    CHECK(!ntvdm_vm_text_dispatch(s,&q,&r));
+    q.operation=CONSOLE_IO_SNAPSHOT_END;
+    CHECK(!ntvdm_vm_text_dispatch(s,&q,&r));
+    bad+=ntvdm_vm_text_dispatch(s,&q,&r)!=ERROR_INVALID_STATE;
+    q.operation=CONSOLE_IO_PUBLICATION_ABORT;
+    bad+=ntvdm_vm_text_dispatch(s,&q,&r)!=ERROR_INVALID_STATE;
+    CHECK(!ntvdm_vm_text_begin(s,FALSE));
+    q.operation=CONSOLE_IO_CURSOR_INFO;
+    q.state.cursor_size=25; q.state.cursor_visible=2;
+    bad+=ntvdm_vm_text_dispatch(s,&q,&r)!=ERROR_INVALID_PARAMETER;
+    console_io_cell cells[]={{'A',7},{256,7}};
+    q.state=(console_io_state){.width=2,.height=1,.right=1};
+    q.data=(BYTE *)cells; q.bytes=sizeof cells;
+    q.operation=CONSOLE_IO_WRITE_CELLS_A;
+    bad+=ntvdm_vm_text_dispatch(s,&q,&r)!=ERROR_NOT_SUPPORTED;
+    cells[1]=(console_io_cell){'B',0x4000};
+    bad+=ntvdm_vm_text_dispatch(s,&q,&r)!=ERROR_NOT_SUPPORTED;
+    q.operation=CONSOLE_IO_WRITE_CELLS_W;
+    bad+=ntvdm_vm_text_dispatch(s,&q,&r)!=ERROR_NOT_SUPPORTED;
+    ntvdm_vm_text_publication v;
+    CHECK(!ntvdm_vm_text_candidate(s,&v));
+    bad+=memcmp(v.text,&seed,v.text_bytes)!=0;
+    q.operation=CONSOLE_IO_PUBLICATION_ABORT;
+    CHECK(!ntvdm_vm_text_dispatch(s,&q,&r));
+    bad+=ntvdm_vm_text_dispatch(s,&q,&r)!=ERROR_INVALID_STATE;
+    ntvdm_vm_text_destroy(s);
+    CHECK(!bad);
+    return 0;
+}
+
 int main(void)
 {
     struct { ntvdm_vm_text_header h; uint8_t cells[8]; } frame = {
@@ -410,6 +588,7 @@ int main(void)
     ntvdm_vm_text_publication candidate;
     void *application;
     uint32_t application_bytes;
+    CHECK(!(boundaries() | cursor_sizes() | split_cursor() | bios_rows(FALSE) | bios_rows(TRUE)));
     CHECK(!codepage_isolation());
     CHECK(!multibyte_pages());
     CHECK(!region_transaction());
