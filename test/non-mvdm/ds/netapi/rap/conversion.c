@@ -76,9 +76,12 @@ static void use_roundtrip(WORD level)
 {
     /* The fixture selects CP932 in the same conversion object as enumeration. */
     static const char remote[] = "\\\\srv\\\x92\x86";
-    BYTE storage[64], *wire = storage + 1;
+    BYTE storage[160], *wire = storage + 1;
     WORD fixed = level ? 26 : 14, needed = (WORD)(fixed + sizeof(remote));
-    for (WORD capacity = needed - 1; capacity <= needed; ++capacity) {
+    WORD limits[] = {fixed - 1, fixed, needed + 100, needed + 101, needed - 1, needed};
+    for (unsigned i = 0; i < ARRAYSIZE(limits); ++i) {
+        WORD capacity = limits[i];
+        WORD gap = !level && capacity > needed + 100 ? capacity - needed : 0;
         XS_PARAMETER_HEADER h = {0};
         XS_NET_USE_GET_INFO p = {0};
         p.UseName = "X:";
@@ -88,17 +91,25 @@ static void use_roundtrip(WORD level)
         calls = frees = 0;
         memset(storage, 0xa5, sizeof(storage));
         CHECK(!XsNetUseGetInfo(&h, &p, level ? REM16_use_info_1 : REM16_use_info_0, NULL));
-        CHECK(calls == 1 && frees == 1 && !h.Converter);
-        CHECK(h.Status == (capacity < needed ? ERROR_MORE_DATA : 0));
-        CHECK(p.TotalAvail == needed && p.BufLen == capacity);
+        CHECK(calls == 1 && frees == 1 && h.Converter == gap);
         CHECK(storage[0] == 0xa5 && wire[capacity] == 0xa5);
+        CHECK(p.TotalAvail == needed);
+        if (capacity < fixed) {
+            CHECK(h.Status == NERR_BufTooSmall && !p.BufLen && wire[0] == 0xa5);
+            continue;
+        }
+        CHECK(h.Status == (capacity < needed ? ERROR_MORE_DATA : 0));
+        CHECK(p.BufLen == capacity - gap);
         CHECK(!memcmp(wire, "X:", 3) && wire[8] == 0);
         if (level) {
             CHECK(!offset(wire + 14) && offset(wire + 18) == 0xffff0002);
             CHECK(offset(wire + 22) == 0x00070003);
         }
         if (capacity < needed) CHECK(!offset(wire + 10));
-        else CHECK(offset(wire + 10) == fixed && !memcmp(wire + fixed, remote, sizeof(remote)));
+        else {
+            DWORD start = capacity - sizeof(remote);
+            CHECK(offset(wire + 10) == start && !memcmp(wire + start - gap, remote, sizeof(remote)));
+        }
     }
     if (level) {
         fields = 4;

@@ -12,11 +12,21 @@ static SERVER_INFO_101 info1[]={
     {500,L"GAMMA",6,2,SV_TYPE_SERVER,L"NEXT"}
 };
 static USE_INFO_1 useInfo={L"M:",L"\\\\HOST\\\x4e2d",L"K",1,2,3,4};
+static USE_INFO_1 mixed[]={
+    {L"012345678",L"\\\\a\\b"},
+    {L"N:",L"\\\\host\\nested\\path"},
+    {L"M:",L"\\\\HOST\\\x8868"}
+};
 NET_API_STATUS WINAPI fixture_use_enum(LPCWSTR server,DWORD level,LPBYTE *out,DWORD bytes,
     LPDWORD read,LPDWORD total,LPDWORD resume)
 {
     ++calls;
     if(server || level!=1 || !bytes || resume)++failures;
+    if(mode==7){
+        *out=(LPBYTE)mixed;
+        *read=*total=ARRAYSIZE(mixed);
+        return NERR_Success;
+    }
     *out=(LPBYTE)&useInfo;
     *read=1;*total=mode?2:1;
     return mode?ERROR_MORE_DATA:NERR_Success;
@@ -27,13 +37,13 @@ NET_API_STATUS WINAPI fixture_server_enum(LPCWSTR server,DWORD level,LPBYTE *out
     if(!bytes || type!=SV_TYPE_ALL || (expect_domain ? (!domain || wcscmp(domain,L"DOMAIN")) : domain!=NULL))++failures;
     ++calls;if(server || resume || (level!=100 && level!=101))++failures;
     *out=level==100?(LPBYTE)&info0:(LPBYTE)&info1;
-    *read=mode==4?0:mode==6?2:1;*total=mode==3?3:*read;
+    *read=mode==4?0:(mode==6||mode==7)?2:1;*total=mode==3?3:*read;
     if(mode==5)RaiseException(EXCEPTION_ACCESS_VIOLATION,0,0,NULL);
     return mode==1?ERROR_ACCESS_DENIED:mode==3?ERROR_MORE_DATA:0;
 }
 NET_API_STATUS WINAPI fixture_net_free(LPVOID p)
 {
-    if(p!=&info0 && p!=&info1 && p!=&useInfo)++failures;
+    if(p!=&info0 && p!=&info1 && p!=&useInfo && p!=mixed)++failures;
     ++frees;return 0;
 }
 static void check(int good,const char *name)
@@ -63,6 +73,12 @@ static void run(unsigned m,WORD level,WORD capacity,BOOL private_transport,BOOL 
         if(m==1)check(h.Status==ERROR_ACCESS_DENIED && !p.BufLen && buffer[1]==0xa5,"native error with allocated buffer cleaned");
         else if(m==5)check(h.Status==ERROR_NOACCESS && !p.BufLen && buffer[1]==0xa5,"XP exception converted and allocated buffer cleaned");
         else if(capacity==1)check(h.Status==ERROR_MORE_DATA && !p.EntriesRead,"short buffer returns zero entries");
+        else if(m==7) {
+            check(!h.Status&&p.EntriesRead==1&&p.TotalAvail==1&&p.BufLen==31&&!h.Converter,
+                  "oversized server name does not consume a row");
+            check(!memcmp(buffer+1,"GAMMA",6)&&SmbGetUlong(buffer+23)==26&&!memcmp(buffer+27,"NEXT",5),
+                  "second server survives a rejected first row");
+        }
         else if(m==6) {
             /* Two 26-byte rows plus eight and five trailing bytes. */
             check(p.EntriesRead==2 && p.TotalAvail==2,"two fixed server rows");
@@ -114,8 +130,25 @@ static void use_enum(int gap,BOOL partial)
         check(SmbGetUlong((LPDWORD)(data+14))==capacity-bytes-2 &&
               !memcmp(data+26+(gap>100?0:gap),"K",2),"use final string offset");
 }
+static void filtered_uses(WORD capacity)
+{
+    BYTE buffer[202],*data=buffer+1;
+    XS_PARAMETER_HEADER h={0};
+    XS_NET_USE_ENUM q={0};
+    static const char remote[]="\\\\HOST\\\x95\x5c"; /* CP932 trail byte is not a separator. */
+    memset(buffer,0xa5,sizeof(buffer));
+    mode=7;calls=frees=0;
+    q.Level=1;q.Buffer=data;q.BufLen=capacity;
+    check(!XsNetUseEnum(&h,&q,REM16_use_info_1,NULL)&&!h.Status,"mixed use conversion completed");
+    check(calls==1&&frees==1&&buffer[0]==0xa5&&data[capacity]==0xa5,"mixed use bounds and lifetime");
+    check(q.EntriesRead==1&&q.TotalAvail==1&&!memcmp(data,"M:",3),"invalid uses do not consume rows");
+    check(!h.Converter&&q.BufLen==capacity&&!SmbGetUlong(data+14),"absent last field prevents packing");
+    check(SmbGetUlong(data+10)==capacity-sizeof(remote)&&
+          !memcmp(data+capacity-sizeof(remote),remote,sizeof(remote)),"invalid uses do not consume strings");
+}
 int main(void)
 {
+    filtered_uses(36);filtered_uses(200);
     use_enum(0,FALSE);use_enum(-1,FALSE);use_enum(128,FALSE);use_enum(0,TRUE);
     use_enum(100,FALSE);use_enum(101,FALSE);
     run(6,1,64,FALSE,FALSE);run(6,1,65,FALSE,FALSE);
@@ -124,6 +157,8 @@ int main(void)
         run(0,2,1024,FALSE,with_domain);run(0,0,1,FALSE,with_domain);run(3,0,1024,FALSE,with_domain);
         run(5,0,1024,FALSE,with_domain);run(4,0,1024,FALSE,with_domain);run(0,0,1024,TRUE,with_domain);
     }
+    info1[0].sv101_name=L"ABCDEFGHIJKLMNOP";
+    run(7,1,31,FALSE,FALSE);
     printf("SERVER_ENUM checks=%u failures=%u\n",checks,failures);
     return failures?1:0;
 }

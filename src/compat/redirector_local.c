@@ -87,7 +87,6 @@ RAP(XsNetUseAdd)
 }
 static BOOL use_row(Output *out,BYTE *row,const USE_INFO_1 *src,BOOL details)
 {
-    if(!encode(src->ui1_local?src->ui1_local:L"",row,9))return FALSE;
     BOOL ok=push(out,row+10,src->ui1_remote);
     if(!details)return ok;
     SmbPutUshort(row+18,src->ui1_status);
@@ -95,6 +94,15 @@ static BOOL use_row(Output *out,BYTE *row,const USE_INFO_1 *src,BOOL details)
     SmbPutUshort(row+22,src->ui1_refcount);
     SmbPutUshort(row+24,src->ui1_usecount);
     return push(out,row+14,src->ui1_password) && ok;
+}
+/* Keep wire offsets relative to the original buffer. The guest subtracts
+   Converter only when the final variable field was present. */
+static WORD compact(Output *out,DWORD space)
+{
+    DWORD gap=out->tail-out->fixed;
+    if(gap<=100)return 0;
+    memmove(out->rows+out->fixed,out->rows+out->tail,space-out->tail);
+    return (WORD)gap;
 }
 RAP(XsNetUseGetInfo)
 {
@@ -113,16 +121,30 @@ RAP(XsNetUseGetInfo)
         if(o.fixed>o.tail)rc=NERR_BufTooSmall;
         else{
             ZeroMemory(o.rows,o.fixed);
-            if(!use_row(&o,o.rows,info,q->Level))rc=ERROR_MORE_DATA;
+            if(!encode(info->ui1_local?info->ui1_local:L"",o.rows,9) ||
+               !use_row(&o,o.rows,info,q->Level))rc=ERROR_MORE_DATA;
+            else if(SmbGetUlong(o.rows+(q->Level?14:10))){
+                h->Converter=compact(&o,q->BufLen);
+                q->BufLen-=h->Converter;
+            }
             return reply(h,rc,buf);
         }
     }
     q->BufLen=0;
     return reply(h,rc,buf);
 }
+/* Parse separators before OEM conversion. A CP932 trail byte may be 0x5c. */
+static BOOL share_name(PCWSTR name)
+{
+    if(!name)return TRUE;
+    if(name[0]!=L'\\' || name[1]!=L'\\')return FALSE;
+    PCWSTR slash=wcschr(name+2,L'\\');
+    if(!slash || slash==name+2 || !slash[1] || wcschr(slash+1,L'\\'))return FALSE;
+    return WideCharToMultiByte(CP_OEMCP,0,name+2,(int)(slash-name-2),NULL,0,NULL,NULL)<=MAX_PATH &&
+           encode(slash+1,NULL,0)<=MAX_PATH+1;
+}
 static void server_row(Output *o,BYTE *dst,SERVER_INFO_101 *item,BOOL details,DWORD *status)
 {
-    if(!encode(item->sv101_name,dst,16))*status=NERR_InternalError;
     if(!details)return;
     dst[16]=(BYTE)item->sv101_version_major;
     dst[17]=(BYTE)item->sv101_version_minor;
@@ -148,24 +170,31 @@ static NTSTATUS rows(XS_PARAMETER_HEADER *h,XS_NET_USE_ENUM *q,XS_NET_SERVER_ENU
     DWORD width=level?26:servers?16:14;
     size_t step=servers?(level?sizeof(SERVER_INFO_101):sizeof(SERVER_INFO_100)):
         (level?sizeof(USE_INFO_1):sizeof(USE_INFO_0));
-    q->TotalAvail=narrow(total);
-    q->EntriesRead=(WORD)min(count,space/width);
-    if(total>q->EntriesRead)rc=ERROR_MORE_DATA;
-    Output out={q->Buffer,width*q->EntriesRead,space};
-    if(out.fixed)ZeroMemory(out.rows,out.fixed);
-    for(unsigned i=0;i<q->EntriesRead;i++){
-        BYTE *dst=out.rows+i*width,*item=buf+i*step;
-        if(servers)server_row(&out,dst,(SERVER_INFO_101 *)item,level,&rc);
-        else use_row(&out,dst,(USE_INFO_1 *)item,level);
+    Output out={q->Buffer,0,space};
+    DWORD last=0;
+    for(unsigned i=0;i<count && out.fixed+width<=out.tail;i++){
+        BYTE row[26]={0},*item=buf+i*step;
+        SERVER_INFO_101 *server=(SERVER_INFO_101 *)item;
+        USE_INFO_1 *use=(USE_INFO_1 *)item;
+        PCWSTR name=servers?server->sv101_name:use->ui1_local;
+        if(!encode(name?name:L"",row,servers?16:9) || (!servers&&!share_name(use->ui1_remote))){
+            if(total)--total;
+            continue;
+        }
+        BYTE *dst=out.rows+out.fixed;
+        out.fixed+=width;
+        if(servers)server_row(&out,row,server,level,&rc);
+        else use_row(&out,row,use,level);
+        memcpy(dst,row,width);
+        ++q->EntriesRead;
+        if(!servers || level)last=SmbGetUlong(row+(servers?22:level?14:10));
     }
+    q->TotalAvail=narrow(total);
+    if(total>q->EntriesRead)rc=ERROR_MORE_DATA;
     h->Converter=0;
     q->BufLen=(WORD)out.fixed;
     if(out.fixed && out.tail<space){
-        DWORD gap=out.tail-out.fixed;
-        if(!rc && gap>100){
-            h->Converter=(WORD)gap;
-            memmove(out.rows+out.fixed,out.rows+out.tail,space-out.tail);
-        }
+        if(!rc && last)h->Converter=compact(&out,space);
         q->BufLen=(WORD)(space-h->Converter);
     }
     return reply(h,rc,buf);

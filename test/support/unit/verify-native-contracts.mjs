@@ -292,8 +292,11 @@ const profiles = {
     },
     'wow-registry-provider': {
         component: 'compat', testKind: 'unit', architectures: ['x86', 'x64'], inOutput: true, timeout: 40000,
-        cases: [{ image: 'wow-registry-provider', outputs: ['fixture.reg'], marker: /PROVIDER concurrent_reads=2000 writes=32 native_and_wow=1 exception_unlock=1 absent_null=1/ }],
-        frozenInputs: ['src/compat/private/wow_registry.c', 'test/compat/wow_registry_provider_fixture.c']
+        environment: out => ({ ...process.env, T461_REGISTRY_FIXTURE_ROOT: out }),
+        cases: [{ image: 'wow-registry-provider', outputs: ['fixture.reg'], marker: /PROVIDER concurrent_reads=2000 writes=32 native_and_wow=1 exception_unlock=1 absent_null=1/ },
+            { image: 'wow-registry-overlay', marker: /T461_S3_REGISTRY_PERSISTENCE_OK/ }],
+        frozenInputs: ['src/compat/private/wow_registry.c', 'test/compat/wow_registry_provider_fixture.c',
+            'test/integration/t461_registry_overlay_fixture.c']
     },
     'wow-registration-trace': {
         component: 'compat', testKind: 'unit', cache: 'msvc-x86-release/wow32', inOutput: true,

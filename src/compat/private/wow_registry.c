@@ -302,7 +302,9 @@ static LONG populate(View *v) {
         "SYSTEM\\CurrentControlSet\\Control\\Keyboard Layout\\DosKeybIDs",
         "SYSTEM\\CurrentControlSet\\Control\\VirtualDeviceDrivers"
     };
-    if (v->root == HKEY_CLASSES_ROOT) return project(v,NULL,FALSE);
+    static const char fax[] = "Software\\Microsoft\\Windows NT\\CurrentVersion\\WOW\\WowFax";
+    if (v->root == HKEY_CLASSES_ROOT || (!_strnicmp(v->path,fax,sizeof fax-1) &&
+        (!v->path[sizeof fax-1] || v->path[sizeof fax-1] == '\\'))) return project(v,NULL,FALSE);
     for (size_t i = 0; i < ARRAYSIZE(machine); ++i)
         if (!_stricmp(machine[i],v->path)) return project(v,NULL,FALSE);
     if (!_stricmp(v->path,serial_path)) {

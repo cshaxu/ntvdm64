@@ -123,7 +123,11 @@ static BOOL shared_map_contexts(compat_guest_drives *owner)
     CHECK(!wcscmp(guest,L"C:\\probe.txt"));
     CHECK(compat_fs_SetCurrentDirectoryW(L"C:\\sub"));
     CHECK(compat_fs_SetCurrentDirectoryW(L"D:\\"));
-    CHECK(!compat_fs_SetCurrentDirectoryW(L"C:\\missing"));
+    CHECK(guest_path_pair(L"C:\\missing",guest,host));
+    CHECK(!SetCurrentDirectoryW(host));
+    DWORD expected=GetLastError();
+    SetLastError(ERROR_SUCCESS);
+    CHECK(!compat_fs_SetCurrentDirectoryW(L"C:\\missing") && GetLastError()==expected);
     CHECK(compat_fs_GetCurrentDirectoryW(MAX_PATH,guest) && !wcscmp(guest,L"D:\\"));
     CHECK(guest_path_pair(L"C:probe.txt",guest,host));
     CHECK(!wcscmp(guest,L"C:\\sub\\probe.txt"));
@@ -444,19 +448,23 @@ done:
 static compat_drive_environment *current;
 static compat_drive_environment *select_drive(void) { return current; }
 
-static BOOL drive_environment_contract(void)
+static BOOL drive_environment_contract(compat_guest_drives *map,PCWSTR root)
 {
     compat_drive_environment pair[2] = {0};
+    WCHAR logical[MAX_PATH],physical[MAX_PATH],expected[MAX_PATH];
     char path[32], saved[32768], after[32768];
     DWORD prior = GetEnvironmentVariableA("=O:", saved, sizeof(saved));
     BOOL ok = FALSE;
     unsigned vm, drive;
+    compat_guest_fs_bind(map);
     compat_guest_fs_drive_provider(select_drive);
     current = &pair[0];
     CHECK(guest_env_set("=O:", "O:\\VA"));
     CHECK(guest_env_set("=P:", "P:\\ONE"));
     current = &pair[1];
     CHECK(guest_env_set("=o:", "O:\\VB"));
+    CHECK(guest_directory_pair(14,logical,physical) && !wcscmp(logical,L"O:\\VB"));
+    CHECK(swprintf_s(expected,MAX_PATH,L"%ls\\VB",root)>0 && !wcscmp(physical,expected));
     CHECK(guest_env_get("=O:", NULL, 0) == 6);
     CHECK(guest_env_get("=O:", path, 5) == 6);
     CHECK(guest_env_get("=O:", path, 6) == 5 && !strcmp(path,"O:\\VB"));
@@ -464,11 +472,14 @@ static BOOL drive_environment_contract(void)
     CHECK(!guest_env_get("=O:", path, sizeof(path)) && GetLastError() == ERROR_ENVVAR_NOT_FOUND);
     current = &pair[0];
     CHECK(guest_env_get("=O:", path, sizeof(path)) == 5 && !strcmp(path,"O:\\VA"));
+    CHECK(guest_directory_pair(14,logical,physical) && !wcscmp(logical,L"O:\\VA"));
+    CHECK(swprintf_s(expected,MAX_PATH,L"%ls\\VA",root)>0 && !wcscmp(physical,expected));
     CHECK(guest_env_get("=P:", path, sizeof(path)) == 6 && !strcmp(path,"P:\\ONE"));
     CHECK(GetEnvironmentVariableA("=O:", after, sizeof(after)) == prior && (!prior || !strcmp(saved,after)));
     ok = TRUE;
 done:
     compat_guest_fs_drive_provider(NULL);
+    compat_guest_fs_bind(NULL);
     current = NULL;
     for(vm=0;vm<2;vm++)for(drive=0;drive<26;drive++)
         if(pair[vm].value[drive])HeapFree(GetProcessHeap(),0,pair[vm].value[drive]);
@@ -484,7 +495,9 @@ int wmain(int argc, WCHAR **argv)
     CHECK(swprintf_s(ini, ARRAYSIZE(ini), L"%ls\\ntvdm64.ini", argv[1]) > 0);
     CHECK(swprintf_s(sub, ARRAYSIZE(sub), L"%ls\\sub", argv[1]) > 0);
     CHECK(CreateDirectoryW(sub, NULL));
-    length = swprintf_s(config, ARRAYSIZE(config), L"\xfeff[Drives]\r\nC=%ls\r\nD=%ls\r\n", argv[1], argv[1]);
+    CHECK(swprintf_s(sub, ARRAYSIZE(sub), L"%ls\\\u6d4b\u8bd5", argv[1]) > 0);
+    CHECK(CreateDirectoryW(sub,NULL));
+    length = swprintf_s(config, ARRAYSIZE(config), L"\xfeff[Drives]\r\nC=%ls\r\nD=%ls\r\nO=%ls\r\n", argv[1], argv[1], sub);
     CHECK(length > 0 && write_file(ini, config, (DWORD)length * sizeof(WCHAR)));
     CHECK(!compat_guest_drives_open(ini, &drives) && drives);
     if (!wcscmp(argv[2], L"paths")) {
@@ -497,7 +510,7 @@ int wmain(int argc, WCHAR **argv)
         CHECK(ansi_fs_contract(drives));
         CHECK(bound_fs_contract(drives));
     } else if (!wcscmp(argv[2], L"provider")) {
-        CHECK(drive_environment_contract());
+        CHECK(drive_environment_contract(drives,sub));
         CHECK(selection_contract(drives));
         CHECK(open_provider_contract(drives));
         CHECK(alias_disk_policy(drives));

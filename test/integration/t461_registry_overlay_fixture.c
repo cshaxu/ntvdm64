@@ -213,6 +213,8 @@ int main(int argc, char **argv)
     HANDLE file; char path[MAX_PATH], executable[MAX_PATH], command_line[MAX_PATH+32];
     PROCESS_INFORMATION first,second; STARTUPINFOA startup;
     static const char baseline[]="Windows Registry Editor Version 5.00\r\n\r\n"
+        "[HKEY_CLASSES_ROOT\\S2\\Base]\r\n\"Old\"=\"old\"\r\n\"Old\"=-\r\n"
+        "[HKEY_CLASSES_ROOT\\S2\\Hidden]\r\n"
         "[HKEY_CLASSES_ROOT\\Baseline]\r\n@=\"baseline\"\r\n\"Old\"=\"old\"";
 
     if (argc==3 && !strcmp(argv[1],"writer")) {
@@ -273,6 +275,9 @@ int main(int argc, char **argv)
     data_size=sizeof(value);
     if (require(ntvdm_shadow_reg_query_value_ex(root,"Named",NULL,&type,(BYTE *)value,&data_size),ERROR_SUCCESS,"query named") ||
         type!=REG_SZ || data_size!=6 || strcmp(value,"named")) return 83;
+    if(ntvdm_shadow_reg_open_key(root,"Base",&leaf) ||
+       ntvdm_shadow_reg_query_value_ex(leaf,"Old",NULL,NULL,NULL,NULL)!=ERROR_FILE_NOT_FOUND ||
+       ntvdm_shadow_reg_close_key(leaf) || ntvdm_shadow_reg_delete_key(root,"Hidden"))return 123;
     if (require(ntvdm_shadow_reg_create_key(root,"Child",&child),ERROR_SUCCESS,"create child")) return 9;
     if (require(ntvdm_shadow_reg_delete_key(root,"Child"),ERROR_SUCCESS,"delete leaf")) return 10;
     if (require(ntvdm_shadow_reg_open_key(root,"Child",&leaf),ERROR_FILE_NOT_FOUND,"deleted leaf absent")) return 11;
@@ -281,7 +286,8 @@ int main(int argc, char **argv)
     if (require(ntvdm_shadow_reg_delete_key(root,"Nested"),ERROR_ACCESS_DENIED,"nonleaf delete")) return 14;
     if (require(ntvdm_shadow_reg_close_key(leaf),ERROR_SUCCESS,"close leaf") || require(ntvdm_shadow_reg_close_key(child),ERROR_SUCCESS,"close nested")) return 15;
     count=0; while (ntvdm_shadow_reg_enum_key(root,count,name,sizeof(name))==ERROR_SUCCESS) ++count;
-    if (!count) return 16;
+    if (count!=2 || ntvdm_shadow_reg_enum_key(root,0,name,sizeof(name)) || strcmp(name,"Base") ||
+        ntvdm_shadow_reg_enum_key(root,1,name,sizeof(name)) || strcmp(name,"Nested")) return 16;
     stale=root;
     if (require(ntvdm_shadow_reg_close_key(root),ERROR_SUCCESS,"close root")) return 17;
     size=sizeof(value);
@@ -295,6 +301,7 @@ int main(int argc, char **argv)
     if (require(ntvdm_shadow_reg_query_value_ex(root,"Old",NULL,&type,(BYTE *)value,&data_size),ERROR_SUCCESS,"restart override") || strcmp(value,"new")) return 21;
     if (require(ntvdm_shadow_reg_open_key(HKEY_CLASSES_ROOT,"S2",&child),ERROR_SUCCESS,"restart created")) return 22;
     if (require(ntvdm_shadow_reg_open_key(child,"Child",&leaf),ERROR_FILE_NOT_FOUND,"restart tombstone")) return 23;
+    if(ntvdm_shadow_reg_open_key(child,"Hidden",&leaf)!=ERROR_FILE_NOT_FOUND)return 124;
     if (require(ntvdm_shadow_reg_close_key(child),ERROR_SUCCESS,"restart close created") ||
         require(ntvdm_shadow_reg_close_key(root),ERROR_SUCCESS,"restart close baseline")) return 24;
 
@@ -333,7 +340,11 @@ int main(int argc, char **argv)
     if (require(ntvdm_shadow_reg_query_value_ex(root,"Old",NULL,&type,(BYTE *)value,&data_size),ERROR_SUCCESS,"rollback query") || strcmp(value,"new")) return 28;
     ntvdm_shadow_reg_close_key(root); CloseHandle(file);
     ntvdm_shadow_registry_shutdown();
-    DeleteFileA(path);
+    if(!ntvdm_shadow_registry_initialize() || ntvdm_shadow_reg_open_key(HKEY_CLASSES_ROOT,"Baseline",&root))return 125;
+    data_size=sizeof(value);
+    if(ntvdm_shadow_reg_query_value_ex(root,"Old",NULL,NULL,(BYTE *)value,&data_size) || strcmp(value,"new"))return 126;
+    ntvdm_shadow_registry_shutdown();
+    if(!DeleteFileA(path))return 127;
     puts("T461_S3_REGISTRY_PERSISTENCE_OK");
     return 0;
 }

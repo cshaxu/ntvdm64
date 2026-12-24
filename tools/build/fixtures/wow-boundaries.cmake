@@ -8,6 +8,9 @@ set_property(TARGET wow-gdi-alias-scale_objects PROPERTY FIXTURE_LIBRARIES gdi32
 fixture(wow-registry-provider CL test/compat/wow_registry_provider_fixture.c)
 set_property(TARGET wow-registry-provider_objects PROPERTY COMPILE_OPTIONS /nologo /TC /O2 /W4)
 set_property(TARGET wow-registry-provider_objects PROPERTY FIXTURE_LIBRARIES advapi32.lib ntdll.lib user32.lib)
+fixture(wow-registry-overlay CL test/integration/t461_registry_overlay_fixture.c)
+set_property(TARGET wow-registry-overlay_objects PROPERTY FIXTURE_LIBRARIES advapi32.lib ntdll.lib user32.lib)
+add_dependencies(wow-registry-provider wow-registry-overlay)
 if(NTVDM_ARCH STREQUAL "x86")
   fixture(wow-hard-error-decoder CL src/ntvdm-exe/win32/wow_hard_error_decoder.c
     test/ntvdm-exe/win32/wow_hard_error_decoder_fixture.c

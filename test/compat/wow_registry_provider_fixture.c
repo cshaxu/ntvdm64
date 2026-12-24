@@ -49,9 +49,33 @@ static DWORD WINAPI writer(void *argument)
     }
     return 0;
 }
+/* Same binding, two queries and ANSI MULTI_SZ as GetSupportedFaxDrivers. */
+#define WOW_PATH "Software\\Microsoft\\Windows NT\\CurrentVersion\\WOW\\"
+#define FAX_PATH WOW_PATH "WowFax\\SupportedFaxDrivers"
+static LONG fax_reader(void)
+{
+    HKEY key;
+    BYTE data[5];
+    DWORD size=0,type;
+    LONG e=wow_registry_open_key_ex(HKEY_LOCAL_MACHINE,FAX_PATH,0,KEY_READ,&key);
+    if(e)return e;
+    if(wow_registry_query_value_ex(key,"DriverNames",NULL,&type,NULL,&size) ||
+       type!=REG_MULTI_SZ || size!=sizeof(data) ||
+       wow_registry_query_value_ex(key,"DriverNames",NULL,&type,data,&size) ||
+       type!=REG_MULTI_SZ || size!=sizeof(data) || memcmp(data,"A\0B\0",sizeof(data)) ||
+       wow_registry_close_key(key))return ERROR_INVALID_DATA;
+    if(wow_registry_open_key_ex(HKEY_LOCAL_MACHINE,FAX_PATH,0,KEY_WRITE,&key)!=ERROR_ACCESS_DENIED ||
+       wow_registry_open_key(HKEY_LOCAL_MACHINE,WOW_PATH "WowFaxOther",&key)!=ERROR_FILE_NOT_FOUND)
+        return ERROR_INVALID_ACCESS;
+    return 0;
+}
+
 int main(int argc,char **argv)
 {
-    static const char contents[]="Windows Registry Editor Version 5.00\r\n[HKEY_CLASSES_ROOT\\Concurrent]\r\n\"V\"=\"A\"\r\n";
+    static const char contents[]="Windows Registry Editor Version 5.00\r\n"
+        "[HKEY_LOCAL_MACHINE\\" FAX_PATH "]\r\n\"DriverNames\"=hex(7):41,00,42,00,00\r\n"
+        "[HKEY_LOCAL_MACHINE\\" WOW_PATH "WowFaxOther]\r\n"
+        "[HKEY_CLASSES_ROOT\\Concurrent]\r\n\"V\"=\"A\"\r\n";
     HANDLE file, threads[5]; DWORD written, code; unsigned i;
     LARGE_INTEGER frequency, begin, end;
     BOOL caught=FALSE;
@@ -68,6 +92,8 @@ int main(int argc,char **argv)
         if(ntvdm_shadow_reg_open_key_ex(HKEY_CLASSES_ROOT,"Absent",0,KEY_QUERY_VALUE,&missing)
                 !=ERROR_FILE_NOT_FOUND || missing!=NULL)return 18;
     }
+    LONG error=fax_reader();
+    if(error){fprintf(stderr,"WOW fax reader error=%ld\n",error);return 21;}
     if(!single_value(2) || !*lookup(token) || wow_registry_close_key(native_key)!=ERROR_INVALID_HANDLE)return 19;
     start_event=CreateEventW(NULL,TRUE,FALSE,NULL); if(!start_event)return 9;
     for(i=0;i<4;++i) { threads[i]=CreateThread(NULL,0,reader,(void *)(ULONG_PTR)(i%2),0,NULL); if(!threads[i])return 10; }

@@ -2,34 +2,36 @@
 
 ## Current Work
 
-**Active: M0 T515 S9** — WOW window and message lifetime.
+**Active: M0 T515 S10** — Shadow registry, filesystems and NetAPI.
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T515 S9 Ordinary Mode, P1-P6 |
+| Identifier Mode | M0 T515 S10 Ordinary Mode, P1-P6 |
 | Candidate Proposal | [Functional recovery](../proposals/proposal-rebuild-functional-recovery-001.md) |
-| Admission And Approval | Owner closed S8 and approved S9. |
-| Objective | P1 trace. P2 tests. P3 windows. P4 tasks. P5 messages. P6 Large. |
-| Non-goals | No USER layout restoration. |
-| Reference Baseline | 7d7fab3e92, 0.0.496. |
-| Files And ABI Surface | WOW lifetime and messages, P2-02/03. |
+| Admission And Approval | Owner closed S9 and approved S10. |
+| Objective | P1 trace. P2 tests. P3 registry. P4 paths. P5 NetAPI. P6 Large. |
+| Non-goals | No remote RAP implementation or host registry writes. |
+| Reference Baseline | 8d18160676, 0.0.515. |
+| Files And ABI Surface | P2-04/05. No ABI change planned. |
 | Applicable Rules | Eight principles and directed layers. |
 | Verification | Paired witnesses and layered Large. |
-| Expected Markers | Ordered dispatch and independent retirement. |
+| Expected Markers | Isolated state and exact errors. |
 | Asset Needs | Owned test roots. |
 | Reporting Requirements | Production, tests and mirror delta. |
 | Stop Conditions | Unproven fix or failed gate. |
 | Exit Criteria | Regression proof, publication and remote verification. |
 | Original Owner Request | Tests first, aim for zero mirror delta. |
-| Similar-Issue Sweep | Reentry, reuse, DDE and task exit. |
+| Similar-Issue Sweep | Shadow rollback, per-VM directories and packed results. |
 
-## S9 Verification
+## S10 Verification
 
-[Evidence](../etc/evidence/t515-s9.md)
+t515s10a from-B Large 52/52. Production +31. Mirrors unchanged.
 
-t515s9d 0.0.515 from-B Large 52/52. Production +12. Mirrors unchanged.
+## S9 Closure Record
+
+[S9 closed](../etc/evidence/t515-s9.md) at 8d18160676, Large 52/52.
 
 ## S8 Closure Record
 
@@ -41,8 +43,7 @@ t515s9d 0.0.515 from-B Large 52/52. Production +12. Mirrors unchanged.
 
 ## S6 Closure Record
 
-Owner closed S6 at 18f25c3ac1. [Evidence](../etc/evidence/t515-s6.md)
-covers 48/48 gates and the reset fix. Historical pre-reset stall unattributed.
+[S6 closed](../etc/evidence/t515-s6.md) at 18f25c3ac1. Pre-reset stall unattributed.
 
 ## S5 Closure Record
 
