@@ -52,7 +52,7 @@ static BOOL publish(kvm_session *session, kvm_frame_output output, sample page)
 {
     const kvm_window_frame *frame;
     return !output.capture(output.context, 1, fill, &page, &frame) && frame &&
-        !kvm_session_publish_frame(session, frame->sequence, LIB_FALSE, LIB_TRUE) &&
+        !kvm_session_publish_frame(session, (kvm_frame_publication){frame->sequence, LIB_FALSE, LIB_TRUE}) &&
         !kvm_session_request_ack(session, KVM_SESSION_CONSOLE) &&
         WaitForSingleObject(done, 10000) == WAIT_OBJECT_0 && !fault;
 }
@@ -69,7 +69,7 @@ int wmain(int argc, wchar_t **argv)
     console_broker *broker = NULL;
     kvm_session *session = NULL;
     kvm_publisher publisher;
-    kvm_session_options options = { .console = { .input_sink = input, .failure_sink = failure } };
+    kvm_session_options options = { .delivery = { .input_sink = input, .failure_sink = failure } };
     HANDLE raw = INVALID_HANDLE_VALUE;
     BOOL ready = FALSE;
     CHECK(GetUserObjectInformationA(GetThreadDesktop(GetCurrentThreadId()), UOI_NAME, desktop, sizeof(desktop), NULL));

@@ -1,4 +1,9 @@
+#include "lib/types/memory_interface.h"
+static lib_bool fail_frame_allocation;
+#define lib_allocate_zero(count, bytes) \
+    (fail_frame_allocation ? LIB_NULL : lib_allocate_zero(count, bytes))
 #include "../fixtures/window_frame_interface.h"
+#undef lib_allocate_zero
 static kvm_frame_exchange *frames;
 #include "lib/types/test_interface.h"
 #include "kvm/window/window.h"
@@ -24,6 +29,11 @@ static void damage(void)
     lib_test_assert(kvm_window_frame_prepare_graphics(&frame, 4u, 4u, 4u) == LIB_STATUS_OK);
     frame.data.graphics->width = frame.data.graphics->stride = 4u;
     frame.data.graphics->height = 4u;
+    fail_frame_allocation = LIB_TRUE;
+    lib_test_assert(test_window_frame(&window, frames, &frame.frame) == LIB_STATUS_NO_MEMORY);
+    fail_frame_allocation = LIB_FALSE;
+    lib_test_assert(kvm_frame_exchange_take(frames, LIB_NULL) == LIB_NULL);
+    lib_test_assert(base_sync_event_wait(window.base.mailboxes.wake, 0u) == BASE_SYNC_WAIT_TIMED_OUT);
     lib_test_assert(test_window_frame(&window, frames, &frame.frame) == LIB_STATUS_OK);
     received = kvm_component_mailboxes_take_frame(&window.base.mailboxes, LIB_NULL);
     lib_test_assert(received != LIB_NULL);

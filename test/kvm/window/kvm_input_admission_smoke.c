@@ -15,8 +15,9 @@ static lib_bool reject_reset;
 static lib_bool sink(void *opaque, const kvm_input_event *event)
 {
     (void)opaque;
+    lib_test_assert(event->origin.source == KVM_INPUT_WINDOW);
     if (event->type == KVM_EVENT_INPUT_RESET) {
-        lib_test_assert(event->source_identity == window.base.source_identity);
+        lib_test_assert(event->origin.identity == window.base.origin.identity);
         ++resets;
         return !reject_reset;
     }
@@ -34,12 +35,14 @@ static void dispose(kvm_component *component)
 { kvm_component_mailboxes_destroy(&component->mailboxes); }
 static void initialize(void)
 {
-    kvm_component_options options = { 0 };
-    options.input_sink = sink; options.failure_sink = failure;
+    kvm_component_options options = {0};
+    kvm_component_delivery callbacks = { 0 };
+    callbacks.input_sink = sink; callbacks.failure_sink = failure;
     lib_test_assert(kvm_hotkey_registry_register(&options.hotkeys,
         &(kvm_hotkey_registration){ 'P',
             LIB_KEY_MODIFIER_CONTROL | LIB_KEY_MODIFIER_ALT, "toggle", LIB_FALSE }) == LIB_STATUS_OK);
-    lib_test_assert(kvm_component_initialize(&window.base, &options, join, dispose) == LIB_STATUS_OK);
+    lib_test_assert(kvm_component_initialize(&window.base, &options, &callbacks,
+        KVM_INPUT_WINDOW, join, dispose) == LIB_STATUS_OK);
     lib_test_assert(kvm_component_mailboxes_select_notify(&window.base.mailboxes,
         LIB_NULL, LIB_NULL) == LIB_STATUS_OK);
     lib_memory_set(&context, 0, sizeof(context));

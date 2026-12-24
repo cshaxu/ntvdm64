@@ -23,7 +23,7 @@ static void returned_dos_tests(BOOL cooked)
 {
     frontend_session s={0};
     open_input(&s);
-    kvm_input_event e={.type=KVM_EVENT_KEY,.source_identity=51};
+    kvm_input_event e={.type=KVM_EVENT_KEY,.origin.identity=51};
     INPUT_RECORD records[16];
     const WORD scans[]={0x1e,0x30,0x1c};
     const WCHAR characters[]={L'a',L'b',L'\r'};
@@ -68,7 +68,7 @@ static void native_tests(BOOL cooked)
     kvm_input_event event={0};INPUT_RECORD records[16],line[4];
     DWORD count;HKL layout=LoadKeyboardLayoutW(L"00000409",0);
     assert(layout);
-    event.type=KVM_EVENT_KEY;event.source_identity=1;event.data.key.key='A';
+    event.type=KVM_EVENT_KEY;event.origin.identity=1;event.data.key.key='A';
     event.data.key.scan_code=0x1e;event.data.key.pressed=TRUE;
     translate(&state,&event,0,layout,records,&count);
     assert(count==1 && records[0].Event.KeyEvent.uChar.UnicodeChar==L'a');line[0]=records[0];
@@ -242,18 +242,18 @@ static void transitions(void)
     open_input(&s);
     INPUT_RECORD out[16];
     HKL layout=GetKeyboardLayout(0);
-    message m={.window=TRUE,.layout=layout,.event={.type=KVM_EVENT_KEY,.source_identity=37}};
+    message m={.window=TRUE,.layout=layout,.event={.type=KVM_EVENT_KEY,.origin.identity=37}};
     lib_key_event *key=&m.event.data.key;
-    s.window=TRUE;s.source[1].id=37;
+    s.window=TRUE;s.source[1]=37;
     *key=(lib_key_event){.scan_code=0x1e,.key='A',.pressed=1};
     HANDLE ready=s.input_ready;s.input_ready=NULL;
     assert(handle(&s,&m)==ERROR_INVALID_HANDLE && !s.input.count);
     s.input_ready=ready;
     assert(!handle(&s,&m) && keys(&s,out)==1 && out->Event.KeyEvent.bKeyDown);
     m.event.type=KVM_EVENT_INPUT_RESET;
-    m.event.source_identity=38;
+    m.event.origin.identity=38;
     assert(!handle(&s,&m) && !s.input.count);
-    m.event.source_identity=37;
+    m.event.origin.identity=37;
     s.input_ready=NULL;
     assert(handle(&s,&m)==ERROR_INVALID_HANDLE && !s.input.count);
     s.input_ready=ready;
@@ -311,9 +311,9 @@ static void transitions(void)
     key->scalar=0x1f600;
     assert(!handle(&s,&m) && keys(&s,out)==2 && out[0].Event.KeyEvent.uChar.UnicodeChar==0xd83d &&
         out[1].Event.KeyEvent.uChar.UnicodeChar==0xde00);
-    m.event.source_identity=38;
+    m.event.origin.identity=38;
     assert(!handle(&s,&m) && !s.input.count);
-    m.event.source_identity=37;key->scalar=0xd800;
+    m.event.origin.identity=37;key->scalar=0xd800;
     assert(handle(&s,&m)==ERROR_NO_UNICODE_TRANSLATION && !s.input.count);
     puts("PASS unified text dispatch: surrogate pair, stale source and invalid scalar rejection");
     close_input(&s);

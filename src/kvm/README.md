@@ -89,9 +89,13 @@ Broker replacement holds its transaction lock through old output-sink cleanup;
 the backend output lock is released first so in-flight writes can complete.
 
 Each component receives a process-wide monotonic, never-reused
-`source_identity`. Every `kvm_input_event` carries this identity, which remains
+`origin.identity`. Every `kvm_input_event` carries the leaf kind in `origin.source`
+and this identity through a shared delivery contract. The identity remains
 unambiguous when component storage is reused. `KVM_EVENT_SOURCE_RETIRED`
 ends the source lifetime and lets the application clear its pressed keys.
+Products injecting keys directly use zero origin (synthetic, identity zero).
+Frame publication takes a kvm_frame_publication value. Pass the actual frame
+kind and raw Console grant. A displayed Window can also show text.
 
 Default mailbox waits reuse a Base auto-reset
 Event per mailbox; no separate KVM condition implementation remains.

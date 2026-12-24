@@ -21,7 +21,7 @@ int main(void)
     assert(!input_geometry(&s,640,400,TRUE) && s.input.inside);
     assert(next(&s).action==CONSOLE_MOUSE_ENTER);
     assert(!input_geometry(&s,640,400,TRUE) && !s.input.count);
-    kvm_input_event e={.type=KVM_EVENT_MOUSE,.source_identity=17};
+    kvm_input_event e={.type=KVM_EVENT_MOUSE,.origin.identity=17};
     e.data.mouse.relative=TRUE;
     e.data.mouse.delta_x=INT_MIN;
     e.data.mouse.delta_y=INT_MAX;

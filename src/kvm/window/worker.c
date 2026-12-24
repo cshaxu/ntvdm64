@@ -15,8 +15,8 @@ static lib_bool kvm_window_deliver_normalized(void *opaque,
     if (context->mode.frozen != LIB_FALSE &&
         (event->type == KVM_EVENT_KEY ||
          event->type == KVM_EVENT_MOUSE)) return LIB_TRUE;
-    return context->component->base.input_sink(
-        context->component->base.input_context, event);
+    return context->component->base.delivery.input_sink(
+        context->component->base.delivery.input_context, event);
 }
 
 lib_bool kvm_window_emit_normalized(void *opaque, const kvm_input_event *event)

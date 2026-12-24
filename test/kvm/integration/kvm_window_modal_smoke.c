@@ -16,7 +16,7 @@ static lib_bool input(void *p, const kvm_input_event *e)
     if (e->type == KVM_EVENT_WINDOW_VIEWPORT_CHANGED) ++viewport_count;
     if (e->type == KVM_EVENT_ACK) {
         reports = viewport_count;
-        viewport_source = e->source_identity;
+        viewport_source = e->origin.identity;
         return base_sync_event_signal(acknowledged) == LIB_STATUS_OK;
     }
     if (e->type == KVM_EVENT_SOURCE_RETIRED) {
@@ -34,14 +34,14 @@ static void sync_window(kvm_window *window)
 
 static void check_viewport(void)
 {
-    kvm_window_options options = { .component = {.input_sink=input, .failure_sink=failed},
-        .content_policy=KVM_WINDOW_CONTENT_ADAPTIVE };
+    kvm_component_delivery callbacks = {.input_sink=input, .failure_sink=failed};
+    kvm_window_options options = { .content_policy=KVM_WINDOW_CONTENT_ADAPTIVE };
     kvm_window *window = LIB_NULL;
     kvm_frame_exchange *frames = LIB_NULL;
     kvm_window_frame_storage frame = {0};
     lib_window_rect outer, client, restored;
     kvm_window_viewport view;
-    lib_test_assert(kvm_window_create(&options, "adaptive", LIB_TRUE, &window) == LIB_STATUS_OK);
+    lib_test_assert(kvm_window_create(&options, &callbacks, "adaptive", LIB_TRUE, &window) == LIB_STATUS_OK);
     lib_test_window_locate();
     lib_test_assert(kvm_frame_exchange_create(sizeof(frame), kvm_window_frame_retire,
         &frames) == LIB_STATUS_OK);
@@ -103,13 +103,14 @@ static void check_viewport(void)
 static void check_frame_scale(void)
 {
     kvm_window *window=LIB_NULL;
-    kvm_window_options options={.component={.input_sink=input,.failure_sink=failed}};
+    kvm_component_delivery callbacks = {.input_sink=input,.failure_sink=failed};
+    kvm_window_options options = {0};
     kvm_frame_exchange *frames=LIB_NULL;
     kvm_window_frame_storage frame={0};
     lib_window_rect client;
     lib_u32 width=lib_test_window_screen(LIB_TRUE)+200u;
     lib_u32 height=lib_test_window_screen(LIB_FALSE)+200u;
-    lib_test_assert(kvm_window_create(&options, "oversized-scale", LIB_FALSE, &window)==LIB_STATUS_OK);
+    lib_test_assert(kvm_window_create(&options, &callbacks, "oversized-scale", LIB_FALSE, &window)==LIB_STATUS_OK);
     lib_test_window_locate();
     lib_test_window_observe();
     lib_test_assert(kvm_frame_exchange_create(sizeof(frame), kvm_window_frame_retire,
@@ -157,9 +158,10 @@ int main(void)
     for (lib_u32 i = 0; i < 3u; ++i) {
         kvm_window *w = LIB_NULL;
         kvm_window_options o = { 0 };
+        kvm_component_delivery callbacks = {0};
         retire_count = 0;
-        o.component.input_sink = input; o.component.failure_sink = failed;
-        lib_test_assert(kvm_window_create(&o, "modal-before", LIB_FALSE, &w) == LIB_STATUS_OK);
+        callbacks.input_sink = input; callbacks.failure_sink = failed;
+        lib_test_assert(kvm_window_create(&o, &callbacks, "modal-before", LIB_FALSE, &w) == LIB_STATUS_OK);
         lib_test_window_enter_modal(i);
         /* The host may leave a synthetic move/size/menu loop immediately when
          * no physical input follows.  Entering the loop is the contract; a

@@ -76,8 +76,8 @@ void test_window_text_raster(void)
 static lib_bool input(void *context, const kvm_input_event *event)
 {
     (void)context;
+    lib_test_assert(event->origin.source == KVM_INPUT_WINDOW && event->origin.identity != 0u);
     if (event->type == KVM_EVENT_INPUT_RESET) {
-        lib_test_assert(event->source_identity != 0u);
         ++input_resets;
         return LIB_TRUE;
     }
@@ -131,6 +131,7 @@ void test_delayed_destroy(void)
 {
     delayed_destroy_context context = { 0 };
     kvm_window_options options = { 0 };
+    kvm_component_delivery callbacks = {0};
     base_sync_task *thread;
     scenario = 24;
     lib_test_retirement_setup(scenario, input_scenario);
@@ -138,9 +139,9 @@ void test_delayed_destroy(void)
     lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_MANUAL_RESET, &context.done) == LIB_STATUS_OK);
     retired = failures = ordinary = closes = 0;
     input_resets = 0u;
-    options.component.input_sink = input;
-    options.component.failure_sink = failed;
-    lib_test_assert(kvm_window_create(&options, "delayed retirement proof", LIB_FALSE, &context.window) == LIB_STATUS_OK);
+    callbacks.input_sink = input;
+    callbacks.failure_sink = failed;
+    lib_test_assert(kvm_window_create(&options, &callbacks, "delayed retirement proof", LIB_FALSE, &context.window) == LIB_STATUS_OK);
     lib_test_assert(lib_test_retirement_ready() == 1u);
     lib_test_assert(base_sync_task_create(delayed_destroy, &context, &thread) == LIB_STATUS_OK);
     lib_test_assert(base_sync_event_wait(context.entered, LIB_UINT32_MAX) == BASE_SYNC_WAIT_SIGNALED);
@@ -160,25 +161,26 @@ kvm_window *test_window_start(lib_i32 fault, kvm_frame_exchange *exchange)
     scenario = fault;
     frames = exchange;
     kvm_window_options options = { 0 };
+    kvm_component_delivery callbacks = {0};
     kvm_window *window = LIB_NULL;
     lib_test_retirement_setup(fault, input_scenario);
     retired = failures = ordinary = closes = 0;
     input_resets = 0u;
-    options.component.input_sink = input;
-    options.component.failure_sink = failed;
+    callbacks.input_sink = input;
+    callbacks.failure_sink = failed;
     const lib_bool frozen = scenario == 8 || scenario == 16;
     options.keep_mouse_capture_on_unfocus = scenario == 0;
     lib_test_assert(kvm_hotkey_registry_register(&options.component.hotkeys,
         &(kvm_hotkey_registration){ 'P',
             LIB_KEY_MODIFIER_CONTROL | LIB_KEY_MODIFIER_ALT, "toggle", LIB_FALSE }) == LIB_STATUS_OK);
     if (scenario==13 || scenario==15 || scenario==19 || scenario>=22) {
-        lib_test_assert(kvm_window_create(&options, "retirement proof", frozen, &window)==
+        lib_test_assert(kvm_window_create(&options, &callbacks, "retirement proof", frozen, &window)==
             (scenario==23 ? LIB_STATUS_INVALID_STATE : LIB_STATUS_IO_ERROR) && !window);
         lib_test_assert(retired==(scenario==19));
         lib_test_retirement_dispose();
         return LIB_NULL;
     }
-    lib_test_assert(kvm_window_create(&options, "retirement proof", frozen, &window) == LIB_STATUS_OK);
+    lib_test_assert(kvm_window_create(&options, &callbacks, "retirement proof", frozen, &window) == LIB_STATUS_OK);
     lib_test_assert(lib_test_retirement_ready() == (frozen ? 0u : 1u));
     lib_test_assert(window->keep_mouse_capture_on_unfocus == options.keep_mouse_capture_on_unfocus);
     return window;

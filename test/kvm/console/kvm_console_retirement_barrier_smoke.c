@@ -110,7 +110,8 @@ static void retirement_destroy(void *opaque, const base_sync_task *task)
 static void check_retirement(lib_i32 fault)
 {
     retirement_probe probe = { 0 };
-    kvm_console_options options = { 0 };
+    kvm_console_options options = {0};
+    kvm_component_delivery callbacks = { 0 };
     kvm_console *console = LIB_NULL;
     delivery_context delivery = { 0 };
     destroy_context destroy = { 0 };
@@ -125,11 +126,11 @@ static void check_retirement(lib_i32 fault)
     lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_MANUAL_RESET, &probe.destroyed) == LIB_STATUS_OK);
     lib_test_assert(probe.input_entered && probe.release_input && probe.input_done &&
         probe.retired && probe.destroyed);
-    options.input_sink = retirement_input;
-    options.input_context = &probe;
-    options.failure_sink = retirement_failure;
-    options.failure_context = &probe;
-    lib_test_assert(kvm_console_create(&options, &console) == LIB_STATUS_OK);
+    callbacks.input_sink = retirement_input;
+    callbacks.input_context = &probe;
+    callbacks.failure_sink = retirement_failure;
+    callbacks.failure_context = &probe;
+    lib_test_assert(kvm_console_create(&options, &callbacks, &console) == LIB_STATUS_OK);
     delivery.console = lib_console_retain(kvm_console_get_console(console));
     lib_console_set_generation(delivery.console, 1u);
     lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_MANUAL_RESET, &delivery.done) == LIB_STATUS_OK);
@@ -184,15 +185,16 @@ static lib_status failing_frame(void *context,
 static void check_io_failure(lib_i32 reader, lib_status output_status)
 {
     retirement_probe probe = { 0 };
-    kvm_console_options options = { 0 };
+    kvm_console_options options = {0};
+    kvm_component_delivery callbacks = { 0 };
     kvm_console *console;
     static kvm_text_frame frame;
     lib_atomic_i32_store_explicit(&fail_wake, 0, LIB_MEMORY_ORDER_RELEASE);
     lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_MANUAL_RESET, &probe.retired) == LIB_STATUS_OK);
     lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_MANUAL_RESET, &write_called) == LIB_STATUS_OK);
-    options.input_sink = retirement_input; options.input_context = &probe;
-    options.failure_sink = retirement_failure; options.failure_context = &probe;
-    lib_test_assert(kvm_console_create(&options, &console) == LIB_STATUS_OK);
+    callbacks.input_sink = retirement_input; callbacks.input_context = &probe;
+    callbacks.failure_sink = retirement_failure; callbacks.failure_context = &probe;
+    lib_test_assert(kvm_console_create(&options, &callbacks, &console) == LIB_STATUS_OK);
     lib_console *logical = kvm_console_get_console(console);
     lib_console_set_generation(logical, 1u);
     if (reader) {
@@ -255,15 +257,16 @@ static void idle_frame(void)
 static void check_activation_frame(void)
 {
     retirement_probe probe={0};
-    kvm_console_options options={0};
+    kvm_console_options options = {0};
+    kvm_component_delivery callbacks = {0};
     lib_console_event activated={0};
     kvm_console *c;
     lib_atomic_i32_store_explicit(&fail_wake, 0, LIB_MEMORY_ORDER_RELEASE);
     lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_AUTO_RESET, &frame_idle) == LIB_STATUS_OK);
     lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_MANUAL_RESET, &probe.retired) == LIB_STATUS_OK);
-    options.input_sink=retirement_input; options.input_context=&probe;
-    options.failure_sink=retirement_failure; options.failure_context=&probe;
-    lib_test_assert(kvm_console_create(&options, &c)==0); idle_frame();
+    callbacks.input_sink=retirement_input; callbacks.input_context=&probe;
+    callbacks.failure_sink=retirement_failure; callbacks.failure_context=&probe;
+    lib_test_assert(kvm_console_create(&options, &callbacks, &c)==0); idle_frame();
     lib_console *logical=kvm_console_get_console(c);
     lib_console_set_generation(logical,1);
     const lib_console_output_binding output = { LIB_NULL, activation_frame, LIB_NULL, 1u };
@@ -355,6 +358,7 @@ static void reset_failure(void *opaque, lib_u64 id, lib_status status)
 static base_sync_event *acked;
 static lib_bool ack_input(void *opaque, const kvm_input_event *event)
 {
+    lib_test_assert(event->origin.source == KVM_INPUT_CONSOLE && event->origin.identity != 0u);
     reset_input(opaque, event);
     if (event->type == KVM_EVENT_ACK)
         lib_test_assert(base_sync_event_signal(acked) == LIB_STATUS_OK);
@@ -364,12 +368,13 @@ static lib_bool ack_input(void *opaque, const kvm_input_event *event)
 static void check_ack(void)
 {
     kvm_console *console;
-    kvm_console_options options = { .input_sink = ack_input, .failure_sink = reset_failure };
+    kvm_console_options options = {0};
+    kvm_component_delivery callbacks = { .input_sink = ack_input, .failure_sink = reset_failure };
     kvm_frame_exchange *exchange;
     kvm_text_frame frame = { 0 };
     lib_test_assert(kvm_frame_exchange_create(sizeof(frame), kvm_console_frame_retire,
         &exchange) == LIB_STATUS_OK);
-    lib_test_assert(kvm_console_create(&options, &console) == LIB_STATUS_OK);
+    lib_test_assert(kvm_console_create(&options, &callbacks, &console) == LIB_STATUS_OK);
     lib_test_assert(kvm_console_frame_prepare(&frame, 80u, 25u, 80u, LIB_TRUE) == LIB_STATUS_OK);
     lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_AUTO_RESET, &acked) == LIB_STATUS_OK);
     lib_test_assert(acked && kvm_console_request_ack(console) == LIB_STATUS_OK);
@@ -383,7 +388,7 @@ static void check_ack(void)
     lib_test_assert(reset_event_count == 4 && reset_events[3].type == KVM_EVENT_SOURCE_RETIRED);
     for (lib_u32 i = 0; i < 3; ++i) {
         lib_test_assert(reset_events[i].type == KVM_EVENT_ACK);
-        lib_test_assert(reset_events[i].source_identity == reset_events[3].source_identity);
+        lib_test_assert(reset_events[i].origin.identity == reset_events[3].origin.identity);
         if (i) lib_test_assert(reset_events[i].data.ack.status == LIB_STATUS_INVALID_STATE);
     }
     base_sync_event_destroy(acked);
@@ -398,16 +403,31 @@ static void deliver_and_count(lib_console *console, const lib_console_event *eve
     lib_test_assert(reset_event_count == count);
 }
 
+static void check_mouse(lib_console *logical, lib_console_event *event, lib_u32 count,
+    lib_i32 dx, lib_i32 dy)
+{
+    event->kind = LIB_CONSOLE_EVENT_RAW_MOUSE;
+    deliver_and_count(logical, event, count);
+    const kvm_input_event *input = &reset_events[count - 1u];
+    const lib_console_raw_mouse *raw = &event->value.raw_mouse;
+    lib_test_assert(input->type == KVM_EVENT_MOUSE && input->data.mouse.relative && input->data.mouse.cell_valid);
+    lib_test_assert(input->data.mouse.absolute_x == raw->column && input->data.mouse.absolute_y == raw->row);
+    lib_test_assert(input->data.mouse.delta_x == dx && input->data.mouse.delta_y == dy);
+    lib_test_assert(input->data.mouse.wheel_x == raw->wheel_x && input->data.mouse.wheel_y == raw->wheel_y);
+    lib_test_assert(input->data.mouse.buttons == raw->buttons && input->data.mouse.double_click == raw->double_click);
+}
+
 static void check_input_reset(void)
 {
     kvm_console *c;
-    kvm_console_options options = { .input_sink=reset_input, .failure_sink=reset_failure };
+    kvm_console_options options = {0};
+    kvm_component_delivery callbacks = { .input_sink=reset_input, .failure_sink=reset_failure };
     lib_console_event e = { .kind=LIB_CONSOLE_EVENT_RAW_KEY, .binding_generation=1 };
     static kvm_text_frame frame;
     lib_test_assert(kvm_console_frame_prepare(&frame, 80u, 25u, 80u, LIB_TRUE) == LIB_STATUS_OK);
     lib_test_assert(kvm_hotkey_registry_register(&options.hotkeys,
         &(kvm_hotkey_registration){ 'P', 3, "CAP", LIB_FALSE }) == LIB_STATUS_OK);
-    lib_test_assert(kvm_console_create(&options, &c)==0);
+    lib_test_assert(kvm_console_create(&options, &callbacks, &c)==0);
     lib_console *logical=kvm_console_get_console(c);
     lib_console_set_generation(logical,1);
     e.value.raw_key=(lib_key_record){ .virtual_key=0x11, .scan_code=0x1d,
@@ -419,12 +439,8 @@ static void check_input_reset(void)
     lib_test_assert(reset_events[0].type==KVM_EVENT_KEY && reset_events[0].data.key.key==LIB_KEY_CONTROL);
     lib_test_assert(reset_events[1].type==KVM_EVENT_KEY && reset_events[1].data.key.utf16==0xd83d &&
         !reset_events[1].data.key.scalar);
-    e.kind=LIB_CONSOLE_EVENT_RAW_MOUSE;
     e.value.raw_mouse=(lib_console_raw_mouse){ .buttons=LIB_MOUSE_BUTTON_MIDDLE, .double_click=LIB_TRUE };
-    deliver_and_count(logical, &e, 3u);
-    lib_test_assert(reset_events[2].data.mouse.cell_valid && reset_events[2].data.mouse.relative &&
-        reset_events[2].data.mouse.absolute_x==0 && reset_events[2].data.mouse.absolute_y==0 &&
-        reset_events[2].data.mouse.buttons==LIB_MOUSE_BUTTON_MIDDLE && reset_events[2].data.mouse.double_click);
+    check_mouse(logical, &e, 3u, 0, 0);
     lib_test_assert(test_console_frame(c, frames,&frame)==0); /* No output sink: pending. */
     lib_console_set_generation(logical,2);
     e.kind=LIB_CONSOLE_EVENT_INPUT_RESET;
@@ -450,23 +466,14 @@ static void check_input_reset(void)
     e.value.raw_key=(lib_key_record){ .virtual_key='A', .scan_code=0x1e, .pressed=LIB_TRUE };
     deliver_and_count(logical, &e, 7u);
     lib_test_assert(reset_events[6].type==KVM_EVENT_KEY && reset_events[6].data.key.key=='A');
-    e.kind=LIB_CONSOLE_EVENT_RAW_MOUSE;
     e.value.raw_mouse=(lib_console_raw_mouse){ .column=61, .row=21 };
-    deliver_and_count(logical, &e, 8u);
-    lib_test_assert(!reset_events[7].data.mouse.double_click && reset_events[7].data.mouse.delta_x==0 && reset_events[7].data.mouse.delta_y==0);
+    check_mouse(logical, &e, 8u, 0, 0);
     ++e.value.raw_mouse.column; ++e.value.raw_mouse.row;
     e.value.raw_mouse.buttons=LIB_MOUSE_BUTTON_LEFT|LIB_MOUSE_BUTTON_RIGHT;
     e.value.raw_mouse.wheel_x=-30;
     e.value.raw_mouse.wheel_y=60;
-    deliver_and_count(logical, &e, 9u);
-    lib_test_assert(reset_events[8].data.mouse.delta_x==8 && reset_events[8].data.mouse.delta_y==16);
-    lib_test_assert(reset_events[8].data.mouse.cell_valid && reset_events[8].data.mouse.absolute_x==62 &&
-        reset_events[8].data.mouse.absolute_y==22 && reset_events[8].data.mouse.wheel_x==-30 &&
-        reset_events[8].data.mouse.wheel_y==60);
-    lib_test_assert(reset_events[7].data.mouse.buttons==0 && reset_events[8].data.mouse.buttons==
-        (LIB_MOUSE_BUTTON_LEFT|LIB_MOUSE_BUTTON_RIGHT));
-    lib_test_assert(reset_events[8].data.mouse.relative && reset_events[8].source_identity==
-        reset_events[7].source_identity);
+    check_mouse(logical, &e, 9u, 8, 16);
+    lib_test_assert(reset_events[8].origin.identity == reset_events[7].origin.identity);
     e.kind=LIB_CONSOLE_EVENT_RAW_KEY;
     e.value.raw_key=(lib_key_record){ .virtual_key='P', .scan_code=0x19,
         .pressed=LIB_TRUE, .control_state=LIB_KEY_STATE_LEFT_CONTROL|LIB_KEY_STATE_LEFT_ALT };
@@ -487,13 +494,14 @@ static void invalid_control_failure(void *opaque, lib_u64 identity, lib_status s
 static void check_invalid_control(void)
 {
     retirement_probe probe = { 0 };
-    kvm_console_options options = { .input_sink=retirement_input,
+    kvm_console_options options = {0};
+    kvm_component_delivery callbacks = { .input_sink=retirement_input,
         .input_context=&probe, .failure_sink=invalid_control_failure,
         .failure_context=&probe };
     kvm_component_control control = { .kind=LIB_UINT32_MAX };
     kvm_console *console;
     lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_MANUAL_RESET, &probe.retired) == LIB_STATUS_OK);
-    lib_test_assert(probe.retired && kvm_console_create(&options, &console) == LIB_STATUS_OK);
+    lib_test_assert(probe.retired && kvm_console_create(&options, &callbacks, &console) == LIB_STATUS_OK);
     lib_test_assert(kvm_component_enqueue_control(&console->base, &control) == LIB_STATUS_OK);
     lib_test_assert(base_sync_event_wait(probe.retired, 5000u) == BASE_SYNC_WAIT_SIGNALED);
     lib_test_assert(kvm_component_enqueue_control(&console->base, &control) == LIB_STATUS_INVALID_STATE);

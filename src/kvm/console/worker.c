@@ -183,10 +183,8 @@ lib_status kvm_console_worker_start(kvm_console *console)
     /* Install before launch so even immediate worker failure detaches last. */
     lib_console_set_event_sink(console->logical_console, kvm_console_receive_event, console);
     status = base_sync_task_create(kvm_console_run, console, &console->worker);
-    if (status != LIB_STATUS_OK) {
+    if (status != LIB_STATUS_OK)
         lib_console_set_event_sink(console->logical_console, LIB_NULL, LIB_NULL);
-        if (status == LIB_STATUS_IO_ERROR) return LIB_STATUS_NO_MEMORY;
-    }
     return status;
 }
 

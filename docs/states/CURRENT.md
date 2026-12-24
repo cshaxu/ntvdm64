@@ -8,7 +8,7 @@
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T514 S8 Ordinary Mode, P25 |
+| Identifier Mode | M0 T514 S8 Ordinary Mode, P26 |
 | Candidate Proposal | [Shared Lib/KVM and NTCON](../proposals/proposal-shared-lib-kvm-001.md) |
 | Admission And Approval | Owner directed this task ahead of queued work and authorized S1–S8. |
 | Objective | Verify the reconstructed frontend, remove duplicate paths and deliver the unified package. |
@@ -26,6 +26,8 @@
 | Similar-Issue Sweep | Native and embedded consumers, hotkeys, acknowledgements, guest fonts and worker changes. |
 
 ## S8 Delivery Record
+
+[P26](../etc/evidence/t514-s1.md#s8-p26-frozen-refresh) imported SoftPC f83883e2 unchanged. t514p26a from-A Large passed 47/47 with both sites verified.
 
 [P20–P25](../etc/evidence/t514-s1.md#s8-p20p25-vga-output-and-console-handoff)
 selected BIOS text at startup and deferred VGA copies. t514p25b Large

@@ -14,7 +14,6 @@ typedef struct {
     DWORD controls;
 } message;
 
-struct source { frontend_session *session; BOOL window; volatile LONG64 id; };
 enum operation { Attach, Drain, Release, ReturnConsole };
 
 struct frontend_session {
@@ -33,7 +32,7 @@ struct frontend_session {
     lib_u32 sequence, width, height;
     BOOL graphics, dirty, frozen, caption_changed;
     volatile LONG window, fault, awaiting, ack_status;
-    struct source source[2];
+    volatile LONG64 source[2];
     SRWLOCK inbox, calls;
     message *queue;
     DWORD used, allocated;
@@ -51,7 +50,7 @@ struct frontend_session {
    It never acquires the screen lock or waits for the controller. */
 static void failed(void *cookie,lib_u64 id,lib_status cause)
 {
-    frontend_session *s=((struct source *)cookie)->session;
+    frontend_session *s=cookie;
     (void)id;(void)cause;
     InterlockedExchange(&s->fault,ERROR_IO_DEVICE);
     SetEvent(s->stop);
@@ -59,22 +58,22 @@ static void failed(void *cookie,lib_u64 id,lib_status cause)
 
 static lib_bool receive(void *cookie,const kvm_input_event *e)
 {
-    struct source *leaf=cookie;
-    frontend_session *s=leaf->session;
-    LONG64 id=InterlockedCompareExchange64(&leaf->id,e->source_identity,0);
-    if(!e->source_identity || (id && (lib_u64)id!=e->source_identity))return LIB_TRUE;
+    frontend_session *s=cookie;
+    BOOL window=e->origin.source==KVM_INPUT_WINDOW;
+    LONG64 id=InterlockedCompareExchange64(&s->source[window],e->origin.identity,0);
+    if(!e->origin.identity || (id && (lib_u64)id!=e->origin.identity))return LIB_TRUE;
     if(e->type==KVM_EVENT_ACK){
-        if(s->awaiting!=1+leaf->window)return LIB_TRUE;
+        if(s->awaiting!=1+window)return LIB_TRUE;
         InterlockedExchange(&s->ack_status,e->data.ack.status?ERROR_IO_DEVICE:0);
         return !!SetEvent(s->ack);
     }
-    if(!leaf->window && s->window)return LIB_TRUE;
+    if(!window && s->window)return LIB_TRUE;
     AcquireSRWLockExclusive(&s->inbox);
     BOOL ok=s->used<MAXDWORD && !input_grow((void **)&s->queue,&s->allocated,s->used+1,sizeof(message));
     if(ok){
-        BOOL key=leaf->window && e->type==KVM_EVENT_KEY;
-        s->queue[s->used++]=(message){*e,leaf->window,key?GetKeyboardLayout(0):NULL,
-            leaf->window && (key || e->type==KVM_EVENT_MOUSE)?input_native_controls():0};
+        BOOL key=window && e->type==KVM_EVENT_KEY;
+        s->queue[s->used++]=(message){*e,window,key?GetKeyboardLayout(0):NULL,
+            window && (key || e->type==KVM_EVENT_MOUSE)?input_native_controls():0};
     }
     ReleaseSRWLockExclusive(&s->inbox);
     if(ok && SetEvent(s->wake))return LIB_TRUE;
@@ -172,7 +171,7 @@ static DWORD repaint(frontend_session *s)
             s->caption_changed=TRUE;
         }else{
             if(kvm_session_destroy_window(s->kvm))return ERROR_IO_DEVICE;
-            s->source[1].id=0;
+            s->source[1]=0;
             InterlockedCompareExchange(&s->awaiting,0,2);
         }
         InterlockedExchange(&s->window,window);
@@ -197,13 +196,13 @@ static DWORD repaint(frontend_session *s)
     DWORD error=input_geometry(s,(WORD)s->width,(WORD)s->height,window);
     if(error)return error;
     s->dirty=FALSE;
-    return kvm_session_publish_frame(s->kvm,s->sequence,!!window,!window)?ERROR_IO_DEVICE:0;
+    return kvm_session_publish_frame(s->kvm,(kvm_frame_publication){s->sequence,!!s->graphics,!window})?ERROR_IO_DEVICE:0;
 }
 
 static DWORD handle(frontend_session *s,message *m)
 {
     kvm_input_event *event=&m->event;
-    if((lib_u64)s->source[m->window].id!=event->source_identity)return 0;
+    if((lib_u64)s->source[m->window]!=event->origin.identity)return 0;
     /* Console keys accepted before the hotkey cutover still belong to the FIFO. */
     if(m->window!=s->window && (m->window || event->type!=KVM_EVENT_KEY))return 0;
     kvm_window_viewport viewport;
@@ -211,7 +210,7 @@ static DWORD handle(frontend_session *s,message *m)
     switch(event->type){
     case KVM_EVENT_SOURCE_RETIRED:return 0;
     case KVM_EVENT_WINDOW_VIEWPORT_CHANGED:
-        kvm_session_take_viewport(s->kvm,event->source_identity,&viewport);
+        kvm_session_take_viewport(s->kvm,event->origin.identity,&viewport);
         return 0;
     case KVM_EVENT_WINDOW_CLOSE:
         if(*kvm_session_get_selection(s->kvm)!=KVM_SESSION_WINDOW)return 0;
@@ -235,7 +234,7 @@ static DWORD detach(frontend_session *s)
     s->broker=NULL;
     if(kvm_session_destroy_window(s->kvm))status=LIB_STATUS_IO_ERROR;
     if(kvm_session_destroy_console(s->kvm))status=LIB_STATUS_IO_ERROR;
-    s->source[0].id=s->source[1].id=0;
+    s->source[0]=s->source[1]=0;
     s->awaiting=0;
     InterlockedExchange(&s->window,0);
     if(!error)error=status?ERROR_IO_DEVICE:grid_restore(s,s->original);
@@ -394,12 +393,11 @@ static DWORD start_controller(frontend_session *s)
     s->original=CreateFileW(L"CONOUT$",rights,share,NULL,OPEN_EXISTING,0,NULL);
     DWORD error=grid_init(s,s->original);
     if(error)return error;
-    s->source[0].session=s;
-    s->source[1]=(struct source){s,TRUE};
     const lib_u8 chord=LIB_KEY_MODIFIER_CONTROL|LIB_KEY_MODIFIER_ALT;
     kvm_session_options config={
-        .console={receive,s->source,failed,s->source,{{{'I',chord,KVM_TOGGLE_INTERFACE,LIB_TRUE}},1}},
-        .window.component={receive,s->source+1,failed,s->source+1,{{
+        .delivery={receive,s,failed,s},
+        .console={{{{'I',chord,KVM_TOGGLE_INTERFACE,LIB_TRUE}},1}},
+        .window.component={{{
             {'I',chord,KVM_TOGGLE_INTERFACE,LIB_TRUE},{'F',chord,KVM_TOGGLE_FULLSCREEN,LIB_TRUE},
             {'M',chord,KVM_RELEASE_MOUSE,LIB_FALSE}},3}}
     };

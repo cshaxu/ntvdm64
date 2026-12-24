@@ -32,19 +32,19 @@ static unsigned scenario,requests;
 static lib_status submit(kvm_session *kvm,kvm_session_selection target)
 {
     frontend_session *s=(void *)kvm;
-    kvm_input_event event={.type=KVM_EVENT_ACK,.source_identity=1};
+    kvm_input_event event={.type=KVM_EVENT_ACK,.origin={1,KVM_INPUT_CONSOLE}};
     ++requests;
     if(target!=KVM_SESSION_WINDOW)abort();
     if(scenario==REJECT)return LIB_STATUS_NO_MEMORY;
-    if(scenario==FAIL_WINDOW)failed(s->source+1,1,LIB_STATUS_UNSUPPORTED);
+    if(scenario==FAIL_WINDOW)failed(s,1,LIB_STATUS_UNSUPPORTED);
     else if(scenario==CANCEL)SetEvent(s->stop);
     else {
-        if(!receive(s->source,&event) || s->awaiting!=2)abort();
-        event.source_identity=2;
-        if(!receive(s->source+1,&event) || s->awaiting!=2)abort();
-        event.source_identity=1;
+        if(!receive(s,&event) || s->awaiting!=2)abort();
+        event.origin=(kvm_input_origin){2,KVM_INPUT_WINDOW};
+        if(!receive(s,&event) || s->awaiting!=2)abort();
+        event.origin.identity=1;
         if(scenario==BAD_REPLY)event.data.ack.status=LIB_STATUS_IO_ERROR;
-        if(!receive(s->source+1,&event))abort();
+        if(!receive(s,&event))abort();
     }
     return LIB_STATUS_OK;
 }
@@ -54,16 +54,15 @@ static int check_ack(void)
     for(scenario=0;scenario<ARRAYSIZE(expected);++scenario) {
         frontend_session s={.action=Drain,.window=TRUE,.graphics=TRUE,.sequence=1};
         s.kvm=(void *)&s;
-        s.source[0].session=s.source[1].session=&s;
-        s.source[1].id=1;s.source[1].window=TRUE;
+        s.source[1]=1;
         s.stop=CreateEventW(NULL,TRUE,FALSE,NULL);
         s.ack=CreateEventW(NULL,FALSE,FALSE,NULL);
         CHECK(s.stop && s.ack);
         requests=0;
         CHECK(command(&s)==expected[scenario] && requests==1);
         if(scenario==EARLY || scenario==REJECT || scenario==BAD_REPLY){
-            kvm_input_event event={.type=KVM_EVENT_ACK,.source_identity=1};
-            CHECK(receive(s.source+1,&event) && WaitForSingleObject(s.ack,0)==WAIT_TIMEOUT);
+            kvm_input_event event={.type=KVM_EVENT_ACK,.origin={1,KVM_INPUT_WINDOW}};
+            CHECK(receive(&s,&event) && WaitForSingleObject(s.ack,0)==WAIT_TIMEOUT);
             CHECK(command(&s)==expected[scenario] && requests==2);
         }
         CloseHandle(s.ack);CloseHandle(s.stop);

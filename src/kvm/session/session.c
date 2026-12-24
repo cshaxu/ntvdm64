@@ -25,7 +25,8 @@ lib_status kvm_session_create(const kvm_session_options *options, kvm_session **
 lib_status kvm_session_create_window(kvm_session *kvm, const char *title, lib_bool frozen)
 {
     if (kvm->window != LIB_NULL) return LIB_STATUS_OK;
-    lib_status status = kvm_window_create(&kvm->options.window, title, frozen, &kvm->window);
+    lib_status status = kvm_window_create(&kvm->options.window, &kvm->options.delivery,
+        title, frozen, &kvm->window);
     if (status != LIB_STATUS_OK) return status;
     return kvm->options.full_screen ? kvm_window_set_fullscreen(kvm->window, LIB_TRUE) : LIB_STATUS_OK;
 }
@@ -33,7 +34,7 @@ lib_status kvm_session_create_window(kvm_session *kvm, const char *title, lib_bo
 lib_status kvm_session_create_console(kvm_session *kvm)
 {
     if (kvm->console != LIB_NULL) return LIB_STATUS_OK;
-    return kvm_console_create(&kvm->options.console, &kvm->console);
+    return kvm_console_create(&kvm->options.console, &kvm->options.delivery, &kvm->console);
 }
 
 const kvm_session_selection *kvm_session_get_selection(const kvm_session *kvm)
@@ -52,7 +53,7 @@ lib_status kvm_session_handle_hotkey(kvm_session *kvm,
             KVM_SESSION_WINDOW : KVM_SESSION_CONSOLE;
         break;
     case KVM_ACTION_FULLSCREEN:
-        if (kvm->window && event->source_identity == kvm_window_source_identity(kvm->window)) {
+        if (kvm->window && event->origin.identity == kvm_window_source_identity(kvm->window)) {
             lib_bool requested = !kvm->options.full_screen;
             lib_status status = kvm_window_set_fullscreen(kvm->window, requested);
             if (status == LIB_STATUS_OK) kvm->options.full_screen = requested;
@@ -121,20 +122,25 @@ lib_status kvm_session_bind_publisher(kvm_session *kvm, kvm_publisher *publisher
     return LIB_STATUS_OK;
 }
 
-lib_status kvm_session_publish_frame(kvm_session *kvm, lib_u32 sequence,
-    lib_bool window, lib_bool console)
+lib_status kvm_session_publish_frame(kvm_session *kvm, kvm_frame_publication frame)
 {
     lib_status status;
     if (!kvm->publisher) return LIB_STATUS_INVALID_ARGUMENT;
-    if (console && kvm->console && kvm->console_delivered_frame_sequence != sequence) {
-        status = kvm_console_publish_frame(kvm->console, kvm->publisher->console_frames);
-        if (status != LIB_STATUS_OK) return status;
-        kvm->console_delivered_frame_sequence = sequence;
+    kvm_session_route route = kvm_session_route_for(kvm->options.display,
+        KVM_SESSION_ACTIVE, LIB_TRUE, frame.graphics);
+    if (frame.console_current && kvm->console) {
+        lib_u32 sequence = kvm_publisher_console_sequence(kvm->publisher);
+        if (sequence && kvm->console_delivered_frame_sequence != sequence) {
+            status = kvm_console_publish_frame(kvm->console, kvm->publisher->console_frames);
+            if (status != LIB_STATUS_OK) return status;
+            kvm->console_delivered_frame_sequence = sequence;
+        }
     }
-    if (window && kvm->window && kvm->window_delivered_frame_sequence != sequence) {
+    if (route.window_enabled && kvm->window &&
+        kvm->window_delivered_frame_sequence != frame.sequence) {
         status = kvm_window_publish_frame(kvm->window, kvm->publisher->frames);
         if (status != LIB_STATUS_OK) return status;
-        kvm->window_delivered_frame_sequence = sequence;
+        kvm->window_delivered_frame_sequence = frame.sequence;
     }
     return LIB_STATUS_OK;
 }

@@ -13,11 +13,19 @@ lib_test_window_host host = { .client={0,0,640,480}, .origin={100,200}, .arrange
     .release_ok=1,.clip_ok=1,.resize_ok=1,.title_ok=1,.client_ok=1,.timer_ok=1,.raw_read_ok=1 };
 
 static lib_win32_dword LIB_WIN32_WINAPI idle_worker(void *opaque);
+static lib_u32 event_number;
+static lib_win32_handle create_start_event(lib_win32_security_attributes *security,
+    lib_win32_bool manual, lib_win32_bool initial, const char *name)
+{
+    if (lifetime_fault == 6u + event_number++) return LIB_NULL;
+    return lib_win32_create_event_a(security, manual, initial, name);
+}
 static lib_win32_handle LIB_WIN32_WINAPI create_idle_thread(lib_win32_security_attributes *security,
     lib_size stack, lib_win32_thread_start_routine entry, void *opaque, lib_win32_dword flags,
     lib_win32_dword *identity)
 {
     (void)entry;
+    if (lifetime_fault == 8u) return LIB_NULL;
     return lib_win32_create_thread(security, stack, idle_worker, opaque, flags, identity);
 }
 static lib_win32_dword LIB_WIN32_WINAPI startup_wait(lib_win32_dword count,
@@ -46,6 +54,8 @@ static lib_win32_bool LIB_WIN32_WINAPI close_worker_handle(lib_win32_handle hand
     lib_test_assert(lib_win32_close_handle(handle));
     return lifetime_fault == 5u ? LIB_WIN32_FALSE : LIB_WIN32_TRUE;
 }
+#undef lib_win32_create_event_a
+#define lib_win32_create_event_a create_start_event
 #undef lib_win32_create_thread
 #define lib_win32_create_thread create_idle_thread
 #undef lib_win32_wait_for_multiple_objects
@@ -404,7 +414,10 @@ static lib_win32_bool LIB_WIN32_WINAPI capture_title(lib_win32_hwnd w,lib_win32_
 #include "lib/window/win32/mouse.c"
 #include "lib/window/win32/geometry.c"
 #include "lib/window/win32/presentation.c"
+#define lib_allocate_zero(count, bytes) \
+    (lifetime_fault == 9u ? LIB_NULL : lib_allocate_zero(count, bytes))
 #include "lib/window/win32/component.c"
+#undef lib_allocate_zero
 
 static void notify_loss(void) { win32_window_proc((lib_win32_hwnd)1,LIB_WIN32_WM_CAPTURECHANGED,0,0); }
 
@@ -524,6 +537,7 @@ static void title_notification(void)
 }
 void lib_test_probe_lifetime(lib_u32 fault)
 {
+    event_number = 0u;
     lifetime_fault = fault;
     if (fault && fault < 5u) lib_test_assert(lib_test_at_exit(unexpected_cleanup) == 0);
 }

@@ -175,17 +175,16 @@ static int fifo_test(void)
     /* Window events belong to a live session now. Exercise producer growth
        without a consumer, preserving every accepted key beyond the old cap. */
     frontend_session s={0};
-    struct source from={&s,TRUE};
-    kvm_input_event e={.type=KVM_EVENT_KEY,.source_identity=77};
+    kvm_input_event e={.type=KVM_EVENT_KEY,.origin={77,KVM_INPUT_WINDOW}};
     s.wake=CreateEventW(NULL,FALSE,FALSE,NULL);CHECK(s.wake);
     for(unsigned i=0;i<1025;++i){
         e.data.key.scan_code=(lib_u16)i;
-        CHECK(receive(&from,&e));
+        CHECK(receive(&s,&e));
     }
-    e.source_identity=78;
-    CHECK(receive(&from,&e) && s.used==1025);
+    e.origin.identity=78;
+    CHECK(receive(&s,&e) && s.used==1025);
     for(unsigned i=0;i<s.used;++i){
-        CHECK(s.queue[i].event.source_identity==77 && s.queue[i].event.data.key.scan_code==i);
+        CHECK(s.queue[i].event.origin.identity==77 && s.queue[i].event.data.key.scan_code==i);
         CHECK(s.queue[i].window && s.queue[i].layout==GetKeyboardLayout(0));
     }
     free(s.queue);CloseHandle(s.wake);return 0;
@@ -267,13 +266,13 @@ int main(int argc,char **argv)
     DWORD_PTR result;
     CHECK(SendMessageTimeoutW(wa,WM_KEYDOWN,'A',1|(0x1eL<<16),SMTO_ABORTIFHUNG,3000,&result));
     CHECK(!keyboard(a,records,1));
-    LONG64 identity=a->source[1].id;
+    LONG64 identity=a->source[1];
     CHECK(SendMessageTimeoutW(wa,WM_KILLFOCUS,0,0,SMTO_ABORTIFHUNG,3000,&result));
     CHECK(SendMessageTimeoutW(wa,WM_ACTIVATEAPP,FALSE,0,SMTO_ABORTIFHUNG,3000,&result));
     CHECK(!keyboard(a,records+1,1));
     CHECK(records[0].Event.KeyEvent.bKeyDown && !records[1].Event.KeyEvent.bKeyDown &&
         records[0].Event.KeyEvent.wVirtualScanCode==0x1e && records[1].Event.KeyEvent.wVirtualScanCode==0x1e);
-    CHECK(identity && a->source[1].id==identity && IsWindow(wa));
+    CHECK(identity && a->source[1]==identity && IsWindow(wa));
     CHECK(text_key(wa,'A',0x1e) && text_key(wa,'B',0x30) && text_key(wa,VK_RETURN,0x1c));
     CHECK(!keyboard(a,records,6));
 
@@ -293,7 +292,7 @@ int main(int argc,char **argv)
     DWORD pid;CHECK(wb && IsWindowVisible(wb) && GetWindowThreadProcessId(wb,&pid) && pid==pi.dwProcessId);
     CHECK(close_request(wa));
     for(unsigned i=0;i<300 && IsWindow(wa);i++)Sleep(10);
-    CHECK(!fixture_drain(a) && !IsWindow(wa) && !a->window && !a->source[1].id);
+    CHECK(!fixture_drain(a) && !IsWindow(wa) && !a->window && !a->source[1]);
     CHECK(IsWindowVisible(wb));
     CHECK(!enter_window(a));wa=lookup("Frontend controller A");CHECK(wa);
     CHECK(chord_request(wa,VK_RETURN));
@@ -327,9 +326,9 @@ int main(int argc,char **argv)
     CHECK(!graphics(a,FALSE) && !a->window && !IsWindow(wa));
     CHECK(!enter_window(a));
     wa=lookup("Frontend controller A");CHECK(wa);
-    identity=a->source[1].id;
+    identity=a->source[1];
     CHECK(!graphics(a,TRUE) && !graphics(a,FALSE));
-    CHECK(wa==lookup("Frontend controller A") && a->source[1].id==identity);
+    CHECK(wa==lookup("Frontend controller A") && a->source[1]==identity);
     {
         char ansi[KVM_WINDOW_TITLE_CAPACITY];WCHAR expected[KVM_WINDOW_TITLE_CAPACITY],actual[KVM_WINDOW_TITLE_CAPACITY];
         unsigned attempt;DWORD error;

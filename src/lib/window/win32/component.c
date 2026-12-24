@@ -465,12 +465,12 @@ lib_status lib_window_start(const lib_window_callbacks *callbacks, void *context
     state->context.context = context;
     state->ready = lib_win32_create_event_a(LIB_NULL, LIB_WIN32_TRUE, LIB_WIN32_FALSE, LIB_NULL);
     if (state->ready == LIB_NULL) {
-        lib_release(state); return LIB_STATUS_NO_MEMORY;
+        lib_release(state); return LIB_STATUS_IO_ERROR;
     }
     state->stop = lib_win32_create_event_a(LIB_NULL, LIB_WIN32_TRUE, LIB_WIN32_FALSE, LIB_NULL);
     if (state->stop == LIB_NULL) {
         lib_win32_close_handle(state->ready);
-        lib_release(state); return LIB_STATUS_NO_MEMORY;
+        lib_release(state); return LIB_STATUS_IO_ERROR;
     }
     *out_window = &state->context;
     state->worker = lib_win32_create_thread(LIB_NULL, 0u, win32_window_worker, state, 0u, LIB_NULL);
@@ -478,7 +478,7 @@ lib_status lib_window_start(const lib_window_callbacks *callbacks, void *context
         *out_window = LIB_NULL;
         lib_win32_close_handle(state->ready);
         lib_win32_close_handle(state->stop);
-        lib_release(state); return LIB_STATUS_NO_MEMORY;
+        lib_release(state); return LIB_STATUS_IO_ERROR;
     }
     completion[0] = state->ready;
     completion[1] = state->worker;

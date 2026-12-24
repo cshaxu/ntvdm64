@@ -75,20 +75,21 @@ lib_window_metrics lib_window_get_metrics(const lib_window *window);
 void lib_window_measure(lib_window *window);
 lib_bool lib_window_get_snap(lib_window *window, lib_window_snap *out_snap);
 void lib_window_restore(lib_window *window);
-lib_bool lib_window_bounds(lib_window *window, lib_window_rect *client,
-    lib_i32 *border_width, lib_i32 *border_height);
+lib_bool lib_window_bounds(lib_window *window, lib_window_rect *out_client,
+    lib_i32 *out_border_width, lib_i32 *out_border_height);
 lib_bool lib_window_work_area(lib_window *window, lib_window_rect *out_work);
 lib_status lib_window_place(lib_window *window, lib_i32 width,
     lib_i32 height, const lib_window_rect *origin);
 lib_bool lib_window_border(lib_window *window, lib_i32 width, lib_i32 height,
     lib_i32 *out_width, lib_i32 *out_height);
 void lib_window_begin_sizing(lib_window *window, const lib_window_rect *display);
-lib_bool lib_window_origin(const lib_window *window, lib_window_rect *display);
+/* On success, writes only left and top in client coordinates. */
+lib_bool lib_window_origin(const lib_window *window, lib_window_rect *out_origin);
 lib_bool lib_window_damage(lib_window *window, const lib_window_rect *rect);
 lib_bool lib_window_surface(lib_window *window, lib_u32 width, lib_u32 height,
-    lib_bool *resized);
+    lib_bool *out_resized);
 lib_u32 *lib_window_pixels(lib_window *window, lib_u32 width, lib_u32 height,
-    lib_bool **valid);
+    lib_bool **out_valid);
 #define LIB_WINDOW_MASK_WIDTH 512u
 /* Clipped black ink on white, one fixed-width strip per raster request. */
 const lib_u32 *lib_window_raster(lib_window *window,

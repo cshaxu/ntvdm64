@@ -304,7 +304,7 @@ typedef struct ack_probe {
 static void title_notification(void *state)
 {
     kvm_window_state *c = state;
-    const ack_probe *ack = c->component->base.input_context;
+    const ack_probe *ack = c->component->base.delivery.input_context;
     lib_test_assert(lib_test_probe_consuming() && c->mode.frozen);
     lib_test_assert(kvm_window_request_ack(c->component)==LIB_STATUS_OK);
     lib_test_assert(!ack->count);
@@ -317,14 +317,14 @@ static lib_bool input(void *p,const kvm_input_event *e)
 {
     if (e->type == KVM_EVENT_WINDOW_VIEWPORT_CHANGED) {
         const kvm_window_state *c = ((ack_probe *)p)->window;
-        lib_test_assert(e->source_identity == c->component->base.source_identity);
+        lib_test_assert(e->origin.identity == c->component->base.origin.identity);
         lib_test_assert(!c->mode.frozen && kvm_window_adaptive(c->component, c->mode) && c->component->viewport_pending);
         return !reject_input;
     }
     if (e->type == KVM_EVENT_ACK) {
         ack_probe *ack = p;
         const kvm_window_state *c = ack->window;
-        lib_test_assert(e->source_identity == c->component->base.source_identity);
+        lib_test_assert(e->origin.identity == c->component->base.origin.identity);
         ++ack->count;
         ack->frozen = c->mode.frozen;
         ack->captured = lib_test_probe_captured();
@@ -352,9 +352,11 @@ static void check_unknown_control(void)
 {
     static kvm_window window;
     static kvm_window_state c;
-    kvm_component_options options={.input_sink=input,.failure_sink=invalid_control_failure};
+    kvm_component_options options = {0};
+    kvm_component_delivery callbacks = {.input_sink=input,.failure_sink=invalid_control_failure};
     kvm_component_control command={.kind=LIB_UINT32_MAX};
-    lib_test_assert(kvm_component_initialize(&window.base, &options, join, dispose)==0);
+    lib_test_assert(kvm_component_initialize(&window.base, &options, &callbacks,
+        KVM_INPUT_WINDOW, join, dispose)==0);
     lib_test_assert(kvm_component_mailboxes_select_notify(&window.base.mailboxes,LIB_NULL,LIB_NULL)==0);
     attach(&c);
     c.component=&window;
@@ -366,7 +368,7 @@ static void check_unknown_control(void)
 }
 static void check_freeze_ack(kvm_window_state *c)
 {
-    ack_probe *ack = c->component->base.input_context;
+    ack_probe *ack = c->component->base.delivery.input_context;
     host.focus_requests=host.foreground_requests=0;
     lib_test_assert(kvm_window_set_frozen(c->component, LIB_FALSE)==LIB_STATUS_OK);
     lib_test_assert(kvm_window_consume_mailboxes(c));
@@ -405,11 +407,13 @@ static void check_freeze_ack(kvm_window_state *c)
 static void init_window_probe(kvm_window *window, kvm_window_state *c,
     ack_probe *ack, kvm_mailbox_notify_fn notify)
 {
-    kvm_component_options options={.input_sink=input,.input_context=ack,.failure_sink=failure};
+    kvm_component_options options = {0};
+    kvm_component_delivery callbacks = {.input_sink=input,.input_context=ack,.failure_sink=failure};
     *ack=(ack_probe){.window=c};
     if (!c->window) attach(c);
     c->component=window;
-    lib_test_assert(kvm_component_initialize(&window->base,&options,join,dispose)==LIB_STATUS_OK);
+    lib_test_assert(kvm_component_initialize(&window->base, &options, &callbacks,
+        KVM_INPUT_WINDOW, join,dispose)==LIB_STATUS_OK);
     lib_test_assert(kvm_component_mailboxes_select_notify(&window->base.mailboxes,
         notify,c)==LIB_STATUS_OK);
 }
@@ -956,8 +960,10 @@ static void check_raw_motion(kvm_window *window, kvm_window_state *c, ack_probe 
     host.release_ok = host.clip_ok = 1;
     host.client = (lib_window_rect){0,0,640,480};
     host.origin = (lib_test_point){-900,80};
-    kvm_component_options options = {.input_sink=input,.input_context=ack,.failure_sink=failure};
-    lib_test_assert(kvm_component_initialize(&window->base, &options, join, dispose)==0);
+    kvm_component_options options = {0};
+    kvm_component_delivery callbacks = {.input_sink=input,.input_context=ack,.failure_sink=failure};
+    lib_test_assert(kvm_component_initialize(&window->base, &options, &callbacks,
+        KVM_INPUT_WINDOW, join, dispose)==0);
     window->content_policy = KVM_WINDOW_CONTENT_SCALE;
     *c = (kvm_window_state){.component = window};
     attach(c);
@@ -994,20 +1000,30 @@ static void check_raw_motion(kvm_window *window, kvm_window_state *c, ack_probe 
 
 int main(int argc, char **argv)
 {
-    kvm_window_options lifetime_options = {
-        .component = { .input_sink = input, .failure_sink = failure } };
+    kvm_component_delivery callbacks = { .input_sink = input, .failure_sink = failure };
+    kvm_window_options lifetime_options = {0};
     kvm_window *instance = LIB_NULL;
     if (argc == 2) {
         lib_test_probe_lifetime((lib_u32)(argv[1][0] - '0'));
-        (void)kvm_window_create(&lifetime_options, "", LIB_FALSE, &instance);
+        (void)kvm_window_create(&lifetime_options, &callbacks, "", LIB_FALSE, &instance);
         (void)kvm_window_destroy(instance);
         return 90;
     }
-    lib_test_assert(kvm_window_create(&lifetime_options, "", LIB_FALSE, &instance) == LIB_STATUS_IO_ERROR);
+    lib_test_assert(kvm_window_create(&lifetime_options, &callbacks, "", LIB_FALSE, &instance) == LIB_STATUS_IO_ERROR);
     lib_test_assert(instance == LIB_NULL && host.closed_handles == 3u);
     lib_test_probe_lifetime(5);
-    lib_test_assert(kvm_window_create(&lifetime_options, "", LIB_FALSE, &instance) == LIB_STATUS_OK);
+    lib_test_assert(kvm_window_create(&lifetime_options, &callbacks, "", LIB_FALSE, &instance) == LIB_STATUS_OK);
     lib_test_assert(kvm_window_destroy(instance) == LIB_STATUS_IO_ERROR && host.closed_handles == 6u);
+    /* Ready, stop and thread failures close only the preceding handles. */
+    for (lib_u32 fault = 6u; fault <= 8u; ++fault) {
+        lib_u32 closed = host.closed_handles;
+        lib_test_probe_lifetime(fault);
+        lib_test_assert(kvm_window_create(&lifetime_options, &callbacks, "", LIB_FALSE, &instance) == LIB_STATUS_IO_ERROR);
+        lib_test_assert(!instance && host.closed_handles == closed + fault - 6u);
+    }
+    lib_test_probe_lifetime(9u);
+    lib_test_assert(kvm_window_create(&lifetime_options, &callbacks, "", LIB_FALSE, &instance) == LIB_STATUS_NO_MEMORY);
+    lib_test_assert(!instance && host.closed_handles == 9u);
     lib_test_probe_lifetime(0);
     check_sizing_policy();
     lib_test_assert(kvm_frame_exchange_create(sizeof(kvm_window_frame_storage),

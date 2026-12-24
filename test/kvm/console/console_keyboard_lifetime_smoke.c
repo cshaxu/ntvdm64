@@ -18,9 +18,11 @@ static void console_record(kvm_console *console, lib_u16 key, lib_u16 scan,
         .utf16 = unit, .pressed = down, .repeat_count = repeat });
 }
 
-static void initialize(kvm_console *console, const kvm_component_options *options)
+static void initialize(kvm_console *console, const kvm_component_options *options,
+    const kvm_component_delivery *callbacks)
 {
-    lib_test_assert(kvm_component_initialize(&console->base, options, no_join, no_dispose) == LIB_STATUS_OK);
+    lib_test_assert(kvm_component_initialize(&console->base, options, callbacks,
+        KVM_INPUT_CONSOLE, no_join, no_dispose) == LIB_STATUS_OK);
     lib_test_assert(kvm_component_mailboxes_select_notify(&console->base.mailboxes,
         LIB_NULL, LIB_NULL) == LIB_STATUS_OK);
 }
@@ -30,9 +32,10 @@ static void adapter_lifetime(void)
     const lib_u16 scan = 0x1e;
     kvm_console console = {0};
     capture c = {0};
-    kvm_component_options options = { .input_sink = capture_event, .input_context = &c,
+    kvm_component_options options = {0};
+    kvm_component_delivery callbacks = { .input_sink = capture_event, .input_context = &c,
         .failure_sink = no_failure };
-    initialize(&console, &options);
+    initialize(&console, &options, &callbacks);
     /* KVM retains orphan edges. Guest delivery owns balancing across resets. */
     console_record(&console, 'A', scan, 'a', LIB_FALSE, 0);
     console_record(&console, 'A', scan, 'a', LIB_TRUE, 0);
@@ -104,9 +107,10 @@ static void record_fidelity(void)
         .control_state = LIB_KEY_STATE_EXTENDED | LIB_KEY_STATE_RIGHT_CONTROL, .pressed = LIB_TRUE };
     kvm_console console = {0};
     capture c = {0};
-    kvm_component_options options = { .input_sink = collect, .input_context = &c,
+    kvm_component_options options = {0};
+    kvm_component_delivery callbacks = { .input_sink = collect, .input_context = &c,
         .failure_sink = no_failure };
-    initialize(&console, &options);
+    initialize(&console, &options, &callbacks);
     send_record(&console, ctrl);
     send_record(&console, (lib_key_record){ .virtual_key = 0x10, .scan_code = 0x2a,
         .control_state = LIB_KEY_STATE_SHIFT | LIB_KEY_STATE_RIGHT_CONTROL, .pressed = LIB_TRUE });
@@ -126,7 +130,7 @@ static void record_fidelity(void)
     console = (kvm_console){0};
     options.hotkeys = (kvm_hotkey_registry){ .count = 1,
         .entries = {{'X', LIB_KEY_MODIFIER_CONTROL, "test", LIB_TRUE}} };
-    initialize(&console, &options);
+    initialize(&console, &options, &callbacks);
     c.count = 0;
     const lib_key_record records[] = {
         {0, 'A', 0x1e, 'a', 5, LIB_FALSE}, /* Orphan break */

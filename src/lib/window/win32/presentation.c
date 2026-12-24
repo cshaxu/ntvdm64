@@ -99,26 +99,26 @@ const lib_u32 *lib_window_raster(lib_window *context,
 }
 
 lib_bool lib_window_surface(lib_window *context, lib_u32 width, lib_u32 height,
-    lib_bool *resized)
+    lib_bool *out_resized)
 {
-    *resized = width != context->surface.width || height != context->surface.height;
+    *out_resized = width != context->surface.width || height != context->surface.height;
     return win32_window_ensure_surface(context->window, &context->surface, width, height);
 }
 
 lib_u32 *lib_window_pixels(lib_window *context, lib_u32 width, lib_u32 height,
-    lib_bool **valid)
+    lib_bool **out_valid)
 {
     lib_win32_surface *surface = &context->surface;
-    *valid = &surface->valid;
+    *out_valid = &surface->valid;
     return surface->width == width && surface->height == height ? surface->pixels : LIB_NULL;
 }
 
-lib_bool lib_window_origin(const lib_window *context, lib_window_rect *display)
+lib_bool lib_window_origin(const lib_window *context, lib_window_rect *out_origin)
 {
     lib_win32_point client = {0};
     if (!lib_win32_client_to_screen(context->window, &client)) return LIB_FALSE;
-    display->left = context->sizing_origin.x - client.x;
-    display->top = context->sizing_origin.y - client.y;
+    out_origin->left = context->sizing_origin.x - client.x;
+    out_origin->top = context->sizing_origin.y - client.y;
     return LIB_TRUE;
 }
 

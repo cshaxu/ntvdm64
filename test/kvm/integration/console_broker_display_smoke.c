@@ -23,13 +23,14 @@ int main(void)
     kvm_console *console;
     kvm_frame_exchange *frames;
     lib_u32 records = 0;
-    kvm_console_options options = {
+    kvm_console_options options = {0};
+    kvm_component_delivery callbacks = {
         .input_sink = restore_input, .input_context = &records, .failure_sink = restore_failure
     };
     test_display_setup();
     lib_test_assert(lib_console_create(&cooked) == LIB_STATUS_OK);
     console_broker *broker = test_display_monitor(cooked);
-    lib_test_assert(kvm_console_create(&options, &console) == LIB_STATUS_OK);
+    lib_test_assert(kvm_console_create(&options, &callbacks, &console) == LIB_STATUS_OK);
     lib_test_assert(kvm_frame_exchange_create(sizeof(kvm_text_frame),
         kvm_console_frame_retire, &frames) == LIB_STATUS_OK);
     kvm_text_frame *frame = kvm_frame_exchange_writer(frames);

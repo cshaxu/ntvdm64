@@ -37,7 +37,7 @@ LRESULT CALLBACK MouseInputHook(int code, WPARAM removed, LPARAM value)
             if (state && state->window == leaf && state->component) {
                 kvm_component *component = &state->component->base;
                 kvm_input_event event = {0};
-                event.source_identity = component->source_identity;
+                event.origin = component->origin;
                 event.type = KVM_EVENT_MOUSE;
                 event.data.mouse.relative = LIB_TRUE;
                 event.data.mouse.delta_x = (SHORT)LOWORD(message->lParam);
@@ -54,15 +54,15 @@ LRESULT CALLBACK MouseInputHook(int code, WPARAM removed, LPARAM value)
                 } else
                 if (message->wParam == 0x80000000u)
                     event.type = KVM_EVENT_SOURCE_RETIRED;
-                if (component->input_sink &&
-                    component->input_sink(component->input_context, &event)) {
+                if (component->delivery.input_sink &&
+                    component->delivery.input_sink(component->delivery.input_context, &event)) {
                     WCHAR name[96];HANDLE delivered;
                     if (message->message == WM_APP + 0x5f3) {
                         /* Both transitions in one UI dispatch: no pacing that
                          * could hide a worker callback ordering failure. */
                         event.data.mouse.buttons = 0;
                         event.data.mouse.delta_x = event.data.mouse.delta_y = 0;
-                        if (!component->input_sink(component->input_context, &event)) {
+                        if (!component->delivery.input_sink(component->delivery.input_context, &event)) {
                             message->message = WM_NULL;
                             return CallNextHookEx(NULL, code, removed, value);
                         }

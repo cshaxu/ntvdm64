@@ -13,9 +13,11 @@ static void adapter_lifetime(lib_u32 scan)
     lib_memory_set(&window, 0, sizeof(window));
     lib_memory_set(&context, 0, sizeof(context));
     capture w = {0};
-    kvm_component_options options = { .input_sink = capture_event, .failure_sink = no_failure };
-    options.input_context = &w;
-    lib_test_assert(kvm_component_initialize(&window.base, &options, no_join, no_dispose) == LIB_STATUS_OK);
+    kvm_component_options options = {0};
+    kvm_component_delivery callbacks = { .input_sink = capture_event, .failure_sink = no_failure };
+    callbacks.input_context = &w;
+    lib_test_assert(kvm_component_initialize(&window.base, &options, &callbacks,
+        KVM_INPUT_WINDOW, no_join, no_dispose) == LIB_STATUS_OK);
     lib_test_assert(kvm_component_mailboxes_select_notify(&window.base.mailboxes,
         LIB_NULL, LIB_NULL) == LIB_STATUS_OK);
     context.component = &window;
@@ -127,9 +129,11 @@ static void repeat_delivery_failure(void)
     lib_memory_set(&window, 0, sizeof(window));
     lib_memory_set(&context, 0, sizeof(context));
     capture c = { .reject_at = 3 };
-    kvm_component_options options = { .input_sink = capture_event,
+    kvm_component_options options = {0};
+    kvm_component_delivery callbacks = { .input_sink = capture_event,
         .input_context = &c, .failure_sink = no_failure };
-    lib_test_assert(kvm_component_initialize(&window.base, &options, no_join, no_dispose) == LIB_STATUS_OK);
+    lib_test_assert(kvm_component_initialize(&window.base, &options, &callbacks,
+        KVM_INPUT_WINDOW, no_join, no_dispose) == LIB_STATUS_OK);
     lib_test_assert(kvm_component_mailboxes_select_notify(&window.base.mailboxes,
         LIB_NULL, LIB_NULL) == LIB_STATUS_OK);
     context.component = &window;

@@ -2,8 +2,8 @@
 #include "lib/window/win32/geometry.h"
 #include "lib/window/win32/context.h"
 
-lib_bool lib_window_bounds(lib_window *context, lib_window_rect *bounds,
-    lib_i32 *width, lib_i32 *height)
+lib_bool lib_window_bounds(lib_window *context, lib_window_rect *out_client,
+    lib_i32 *out_border_width, lib_i32 *out_border_height)
 {
     lib_win32_hwnd window = context->window;
     lib_win32_rect outer, client;
@@ -11,10 +11,10 @@ lib_bool lib_window_bounds(lib_window *context, lib_window_rect *bounds,
     if (window == LIB_NULL ||
         !lib_win32_get_window_rect(window, &outer) || !lib_win32_get_client_rect(window, &client))
         return LIB_FALSE;
-    if (bounds) *bounds = lib_win32_rect_value(&client);
-    *width = (outer.right - outer.left) - (client.right - client.left);
-    *height = (outer.bottom - outer.top) - (client.bottom - client.top);
-    return *width >= 0 && *height >= 0;
+    if (out_client) *out_client = lib_win32_rect_value(&client);
+    *out_border_width = (outer.right - outer.left) - (client.right - client.left);
+    *out_border_height = (outer.bottom - outer.top) - (client.bottom - client.top);
+    return *out_border_width >= 0 && *out_border_height >= 0;
 }
 
 lib_window_snap lib_win32_snap_state(lib_win32_hwnd window)
@@ -38,11 +38,11 @@ lib_window_metrics lib_window_get_metrics(const lib_window *context)
         context->surface.width, context->surface.height, context->geometry.sizing };
 }
 
-lib_bool lib_window_get_snap(lib_window *context, lib_window_snap *snap)
+lib_bool lib_window_get_snap(lib_window *context, lib_window_snap *out_snap)
 {
     lib_win32_hwnd window = context->window;
     if (lib_win32_is_iconic(window)) return LIB_FALSE;
-    *snap = lib_win32_snap_state(window);
+    *out_snap = lib_win32_snap_state(window);
     return LIB_TRUE;
 }
 
@@ -53,13 +53,13 @@ void lib_window_restore(lib_window *context)
         lib_win32_show_window(window, LIB_WIN32_SW_RESTORE);
 }
 
-lib_bool lib_window_work_area(lib_window *context, lib_window_rect *work)
+lib_bool lib_window_work_area(lib_window *context, lib_window_rect *out_work)
 {
     lib_win32_hwnd window = context->window;
     lib_win32_monitorinfo info = { .cbSize = sizeof(info) };
     lib_win32_hmonitor monitor = lib_win32_monitor_from_window(window, LIB_WIN32_MONITOR_DEFAULTTONEAREST);
     if (!monitor || !lib_win32_get_monitor_info_a(monitor, &info)) return LIB_FALSE;
-    *work = lib_win32_rect_value(&info.rcWork);
+    *out_work = lib_win32_rect_value(&info.rcWork);
     return LIB_TRUE;
 }
 
@@ -74,15 +74,15 @@ lib_status lib_window_place(lib_window *context, lib_i32 width,
 }
 
 lib_bool lib_window_border(lib_window *context, lib_i32 width, lib_i32 height,
-    lib_i32 *dw, lib_i32 *dh)
+    lib_i32 *out_width, lib_i32 *out_height)
 {
     lib_win32_hwnd window = context->window;
     lib_win32_rect outer = {0, 0, width, height};
     lib_win32_dword style = (lib_win32_dword)lib_win32_get_window_long_ptr_a(window, LIB_WIN32_GWL_STYLE);
     lib_win32_dword extended = (lib_win32_dword)lib_win32_get_window_long_ptr_a(window, LIB_WIN32_GWL_EXSTYLE);
     if (!lib_win32_adjust_window_rect_ex(&outer, style, LIB_WIN32_FALSE, extended)) return LIB_FALSE;
-    *dw = outer.right - outer.left - width;
-    *dh = outer.bottom - outer.top - height;
+    *out_width = outer.right - outer.left - width;
+    *out_height = outer.bottom - outer.top - height;
     return LIB_TRUE;
 }
 

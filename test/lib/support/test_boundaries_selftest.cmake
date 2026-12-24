@@ -95,6 +95,11 @@ if(DEFINED owner_root)
         check_owner(base/${host}/sync_smoke.c ../sync_contract_interface.h "")
         check_owner(base/${host}/probe.c ../sync_contract_interface.h "Foreign test fixture")
         check_owner(base/${host}/probe.c lib/base/${host}/sync.c "")
+        check_owner(base/${host}/probe.c lib/base/sync_interface.h "" "mybase_sync_event_wait(LIB_NULL, 0)")
+        foreach(decoy IN ITEMS "myLIB_NULL" "LIB_NULL2" "LIB_NULL_extra")
+            check_owner(audio/pcm/${host}/probe.c lib/audio/pcm/stream_interface.h ""
+                "lib_audio_pcm_stream_destroy(${decoy}) == LIB_STATUS_INVALID_ARGUMENT")
+        endforeach()
         check_owner(base/${host}/probe.c lib/base/sync_interface.h "Public argument" "base_sync_event_wait(LIB_NULL, 0)")
         check_owner(audio/pcm/${host}/probe.c lib/audio/pcm/stream_interface.h "Public argument"
             "lib_audio_pcm_stream_destroy(LIB_NULL) == LIB_STATUS_INVALID_ARGUMENT")
