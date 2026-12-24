@@ -1100,19 +1100,18 @@ one NTVWM/real Console across DOS intervals. NTCON owns visible presentation,
 display and direct I/O routing only. NTVWM owns its ordinary hidden Console,
 native input/state/member operations, text-frame production and Console closure.
 Screen/cursor transfer must reach the real Console, not just a parser cache.
-Product protocol 79 separates peers before the first v37 I/O transfer.
+Product protocol 80 separates peers before the first v38 I/O transfer.
 The 96-byte request and 104-byte reply headers use signed 16-bit pointer
-coordinates. Operation 7 is retired. Guest scrolling stays in the guest.
-The v37 frontend protocol returns the screen, cursor and embedded-surface
-mode on both snapshot boundaries. The receiver compares them before
-applying the snapshot. The reader releases its lock on END or disconnect.
-Native publication begins with the native buffer extent, transfers
-changed Unicode rows and commits viewport, cursor, attribute, serial,
-palette and transient pointer together. NTCON alternates inactive pages
-and reconciles only the last damaged row span before a delta. A rejected
-transaction discards the scratch page. The committed page survives EOF. VGA text carries guest glyphs, fonts and cursor spans.
+coordinates. Acquire compares snapshot geometry and cursor at both ends.
+The reader releases its lock on END or disconnect. Native frames carry
+only visible Unicode row changes, palette, cursor and transient pointer.
+Only release sends the full buffer as an ordered, all-or-nothing handoff.
+NTCON retains no private Console buffers. DOS receives a cropped snapshot
+with the actual code pages and uses its VGA plane. Route changes wake
+the existing input reader even when no key is queued. VGA text carries
+guest glyphs, fonts and cursor spans.
 The embedded VM retains its OEM handoff contract. NTCON captures the committed
-logical view into one shared KVM publisher. A guest font is reused only for
+frame into one shared KVM publisher. A guest font is reused only for
 exact single-cell matches. KVM owns rendering, input sources and hotkeys.
 The Broker leases a separate Raw buffer anchored at its origin. Switching
 workers retains this lease. Park or return restores the caller's cooked view.

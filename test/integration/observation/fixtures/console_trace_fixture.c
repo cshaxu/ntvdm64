@@ -2,7 +2,7 @@
 #include <stdio.h>
 #include <string.h>
 static volatile LONG calls;
-__declspec(noinline) BOOL WINAPI MvdmWriteConsoleA(HANDLE output,const VOID *data,DWORD length,LPDWORD written,LPVOID reserved)
+__declspec(noinline) BOOL WINAPI FixtureWriteConsoleA(HANDLE output,const VOID *data,DWORD length,LPDWORD written,LPVOID reserved)
 {
     (void)output;(void)data;(void)reserved;
     InterlockedIncrement(&calls);
@@ -13,7 +13,7 @@ int main(void)
 {
     DWORD written=0;const char text[]="C-TRACE-WITNESS";
     SetLastError(1234);
-    if(!MvdmWriteConsoleA(NULL,text,sizeof(text)-1,&written,NULL) || calls!=1 ||
+    if(!FixtureWriteConsoleA(NULL,text,sizeof(text)-1,&written,NULL) || calls!=1 ||
        written!=sizeof(text)-1 || GetLastError()!=4321)return 1;
     puts("CONSOLE_TRACE_ORIGINAL_PASS");return 0;
 }

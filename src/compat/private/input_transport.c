@@ -14,7 +14,8 @@ BOOL ntvdm_console_read_input_tagged(HANDLE source,PINPUT_RECORD records,uint64_
         .state={.mode=receipts?CONSOLE_IO_INPUT_RETURNABLE:0,.count=limit},.data=(BYTE *)live};
     console_io_state state={0};
     DWORD status=endpoint_call(ep,&request,&state,batch,limit*sizeof(*batch));
-    if(!status && state.count>limit)status=ERROR_INVALID_DATA;
+    if(!status && (state.count>limit || state.input>1))status=ERROR_INVALID_DATA;
+    if(!status)InterlockedExchange(&ep->window,state.input);
     for(unsigned i=0;i<state.count && !status;i++){
         if(!ntcon_worker_decode_input(&batch[i],&records[i]))status=ERROR_INVALID_DATA;
         if(receipts)memcpy(receipts+i,&batch[i].receipt_low,sizeof *receipts);

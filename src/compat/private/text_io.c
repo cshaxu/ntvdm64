@@ -1,5 +1,4 @@
 #include "compat/include/console_activation.h"
-#include "compat/include/console_geometry.h"
 #include "compat/include/console_title.h"
 #include "compat/include/console_file.h"
 #undef GetConsoleTitleA
@@ -35,7 +34,9 @@ static DWORD pause_channel(Binding *b,BOOL rollback){
         DWORD status=b->invoke(b->context,CONSOLE_ACTIVATION_CHECK_PAUSE);
         if(status || !(rollback || b->release_pending))return status;
         if(b->release_pending){
-            console_io_request barrier={.operation=CONSOLE_IO_BARRIER};
+            console_io_state *dos=&b->endpoint->dos;
+            console_io_request barrier={.operation=CONSOLE_IO_BARRIER,.state={.width=dos->width,.height=dos->height,
+                .x=dos->x,.y=dos->y,.cursor_size=dos->cursor_size,.cursor_visible=dos->cursor_visible}};
             status=endpoint_call(b->endpoint,&barrier,NULL,NULL,0);
             if(status)return status;
             b->released_peer=client->peer;b->released_pipe=client->pipe;
@@ -60,16 +61,29 @@ static DWORD activate_channel(Binding *b){
         client->failure_event=b->failure_event;
         if(status)return status;
     }
-    console_io_request req={.operation=CONSOLE_IO_SCREEN_INFO};
-    console_io_state geometry;
-    DWORD status=endpoint_call(b->endpoint,&req,&geometry,NULL,0);
+    Console *ep=b->endpoint;
+    console_io_request req={.operation=CONSOLE_IO_SNAPSHOT_BEGIN,.state={.width=80}};
+    console_io_state start,end;
+    DWORD status=endpoint_call(ep,&req,&start,NULL,0);
     if(!status){
-        int64_t rows=1+(int64_t)geometry.bottom-geometry.top;
-        if(rows<1 || rows>SHRT_MAX)status=ERROR_INVALID_DATA;
+        if(start.width!=80 || start.height<1 || start.height>50)status=ERROR_INVALID_DATA;
         else{
-            req.operation=CONSOLE_IO_PREPARE_TEXT_REGION;
-            req.state=(console_io_state){.width=80,.height=ntvdm_console_return_height((SHORT)rows)};
-            status=endpoint_call(b->endpoint,&req,NULL,NULL,0);
+            console_io_request read={.operation=CONSOLE_IO_READ_CELLS_A,
+                .state={.width=80,.height=start.height,.right=79,.bottom=start.height-1}};
+            console_io_reply reply;
+            status=ntcon_worker_exchange(client,&read,&reply);
+            if(!status && !reply.result)status=reply.error?reply.error:ERROR_GEN_FAILURE;
+            if(!status && reply.bytes!=80*start.height*sizeof(CHAR_INFO))status=ERROR_INVALID_DATA;
+            if(!status)memcpy(ep->inherited,reply.data,reply.bytes);
+        }
+        req.operation=CONSOLE_IO_SNAPSHOT_END;
+        DWORD close=endpoint_call(ep,&req,&end,NULL,0);
+        if(!status)status=close;
+        if(!status && memcmp(&start,&end,sizeof start))status=ERROR_RETRY;
+        if(!status){
+            ep->dos=start;
+            ep->first_row=0;ep->inherited_rows=(SHORT)start.height;
+            InterlockedExchange(&ep->window,start.pointer_x);
         }
     }
     if(!status)return b->invoke(b->context,CONSOLE_ACTIVATION_BIND_INPUT);

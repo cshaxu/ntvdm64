@@ -15,6 +15,7 @@ DWORD ntvwm_input_write(HANDLE,const INPUT_RECORD *,DWORD,DWORD *);
 #define NTVWM_TRANSFER_CELLS 4096u
 typedef struct ntvwm_capture {
     HANDLE buffer;
+    BOOL viewport;
     CONSOLE_SCREEN_BUFFER_INFOEX info;
     CONSOLE_CURSOR_INFO cursor;
 } ntvwm_capture;

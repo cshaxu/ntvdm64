@@ -6,10 +6,9 @@
 static BOOL reject(DWORD status){SetLastError(status);return FALSE;}
 BOOL NtvdmConsoleTextRequested(BOOL *requested){
     if(!requested)return reject(ERROR_INVALID_PARAMETER);
-    LONG info[4]={0};
-    int status=ntvdm_console_window_query(CONSOLE_WINDOW_TEXT_FRAME_REQUIRED,info);
-    *requested=status>0 && info[0]!=0;
-    return status || GetLastError()==ERROR_NOT_READY;
+    compat_console_endpoint *ep=compat_console_current();
+    *requested=ep && ep->window;
+    return !ep || !ep->channel.failure || reject(ep->channel.failure);
 }
 static BOOL load_colors(HPALETTE fallback,BOOL style_only,console_video_description *d){
     PALETTEENTRY colors[16];

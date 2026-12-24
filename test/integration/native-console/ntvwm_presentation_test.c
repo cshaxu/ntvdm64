@@ -41,7 +41,8 @@ typedef struct peer_state {
     console_native_palette palette;
     unsigned snapshot_begins,snapshot_ends;
     unsigned publication_begins,publication_ends,publication_aborts;
-    unsigned titles,cell_writes,rows_written;
+    unsigned titles,cell_writes,rows_written,frames,changes;
+    WORD hidden;
     BOOL region_prepared;
     int32_t region_width,region_height;
     console_io_state screen;
@@ -96,7 +97,7 @@ static DWORD WINAPI peer(void *context)
         if(request.operation==CONSOLE_IO_WRITE_CELLS_W || request.operation==CONSOLE_IO_WRITE_CELLS_A)++state->cell_writes;
         /* The sender must never acquire the frontend implicitly. */
         if(request.operation==38)return ERROR_INVALID_FUNCTION; /* Retired activation. */
-        if(state->mode==0 || (state->mode==6 && sequence<=5)) {
+        if(state->mode==0 || (state->mode==6 && sequence<=6)) {
             if(sequence==1 && request.operation==CONSOLE_IO_READ_INPUT)error=ERROR_NOT_READY;
             else if(request.operation==CONSOLE_IO_VIDEO_BEGIN) {
                 console_video_description description;
@@ -136,7 +137,7 @@ static DWORD WINAPI peer(void *context)
             memcpy(reply.data,events,sizeof(events));
         }
         if((state->mode>=9 && state->mode<=16) || state->mode==20 || state->mode==21 ||
-            (state->mode==6 && sequence>5)) {
+            (state->mode==6 && sequence>6)) {
             if(request.operation==CONSOLE_IO_WINDOW_QUERY)return ERROR_INVALID_DATA;
             if(request.operation==CONSOLE_IO_PUBLICATION_BEGIN) {
                 if(state->publication_begins!=state->publication_ends+state->publication_aborts)error=ERROR_BUSY;
@@ -232,6 +233,8 @@ static DWORD WINAPI peer(void *context)
                 if(request.state.left<=4 && request.state.right>=4 && request.state.top<=2 && request.state.bottom>=2){
                     DWORD index=(2-request.state.top)*request.state.width+4-request.state.left;
                     state->edited=((console_io_cell *)request.data)[index].character;
+                    if(state->mode==11 && !state->physical && request.state.bottom>=10)
+                        state->hidden=((console_io_cell *)request.data)[10*request.state.width].character;
                 }
             } else if(request.operation==CONSOLE_IO_READ_CELLS_W) {
                 DWORD i;
@@ -256,14 +259,30 @@ static DWORD WINAPI peer(void *context)
                 if(!state->barrier || state->barrier!=(state->physical?state->video.published_serial:state->revision))
                     return ERROR_INVALID_DATA;
             } else if(request.operation==CONSOLE_IO_VIDEO_BEGIN) {
-                if(!state->physical)return ERROR_INVALID_FUNCTION;
                 console_video_description description;
                 if(request.bytes!=sizeof(description))return ERROR_INVALID_DATA;
                 memcpy(&description,request.data,sizeof(description));
+                if(!state->physical && description.kind!=CONSOLE_VIDEO_NATIVE)return ERROR_INVALID_DATA;
                 error=frontend_video_begin(&state->video,request.state.mode,&description);
-            } else if(request.operation==CONSOLE_IO_VIDEO_DATA)
+            } else if(request.operation==CONSOLE_IO_VIDEO_DATA){
                 error=frontend_video_data(&state->video,request.state.mode,request.state.count,request.data,request.bytes);
-            else if(request.operation!=CONSOLE_IO_BARRIER && request.operation!=CONSOLE_IO_PRESENT_BARRIER && request.operation!=CONSOLE_IO_SET_MODE &&
+                if(!error && video_final && !state->physical){
+                    const console_native_frame *f=(void *)state->video.pixels;
+                    const console_video_description *d=&state->video.description;
+                    const CHAR_INFO *row=(const void *)(f+1);
+                    if(d->width!=f->state.right-f->state.left+1 || d->height!=f->state.bottom-f->state.top+1 ||
+                       d->stride!=4*d->width || d->depth!=32 || f->state.mode)return ERROR_INVALID_DATA;
+                    for(unsigned y=0;y<d->height;++y)if(f->rows[y/32] & (1u<<(y%32))){
+                        if(!y)state->first_glyph=row->Char.UnicodeChar;
+                        ++state->rows_written;row+=d->width;
+                    }
+                    if((const BYTE *)row!=state->video.pixels+d->bytes)return ERROR_INVALID_DATA;
+                    state->changes+=d->bytes>sizeof *f;
+                    ++state->frames;state->screen=f->state;
+                    state->revision=state->video.published_serial;
+                }
+            }
+            else if(request.operation!=CONSOLE_IO_BARRIER && request.operation!=CONSOLE_IO_PRESENT_BARRIER && !(state->physical && request.operation==CONSOLE_IO_SET_MODE) &&
                 !(state->physical && request.operation==CONSOLE_IO_ATTRIBUTE))
                 return ERROR_INVALID_FUNCTION;
             reply.result=error==0;reply.error=error;
@@ -284,7 +303,7 @@ static DWORD WINAPI peer(void *context)
         }
         if(!transfer(state->pipe,TRUE,&reply,CONSOLE_IO_REPLY_HEADER_BYTES))break;
         if(reply.bytes && !transfer(state->pipe,TRUE,reply.data,reply.bytes))break;
-        if(request.operation==CONSOLE_IO_PUBLICATION_END && !error)
+        if((request.operation==CONSOLE_IO_PUBLICATION_END || video_final) && !error)
             ReleaseSemaphore(state->publication_ack,1,NULL);
     }
     if(request.data)HeapFree(GetProcessHeap(),0,request.data);
@@ -487,23 +506,28 @@ static void run_case(unsigned mode)
                     if(mode==11 && !physical) {
                         unsigned writes;
                         /* Real begin enables the production publisher. Wait
-                         * for this transaction's END, not an old screen. */
+                         * for this frame's ACK, not an old screen. */
+                        CHECK(SetConsoleScreenBufferSize(buffer,(COORD){20,16}));
                         CHECK(!ntvwm_presentation_capture(endpoint));
                         CHECK(WaitForSingleObject(state.publication_ack,5000)==WAIT_OBJECT_0);
+                        CHECK(!state.publication_begins && !state.cell_writes && state.frames==1);
                         CHECK(state.rows_written==8 && state.screen.attribute==after.wAttributes);
-                        writes=state.cell_writes;
+                        writes=state.changes;
                         CHECK(WriteConsoleOutputCharacterW(buffer,L"\x2603",1,origin,&count) && count==1);
                         CHECK(!ntvwm_presentation_capture(endpoint));
                         CHECK(WaitForSingleObject(state.publication_ack,5000)==WAIT_OBJECT_0);
-                        CHECK(state.cell_writes>writes);
+                        CHECK(state.changes>writes);
                         CHECK(state.first_glyph==0x2603);
                         /* Distinct Unicode survives without a parallel OEM frame. */
-                        writes=state.cell_writes;
+                        writes=state.changes;
                         CHECK(WriteConsoleOutputCharacterW(buffer,L"\x2604",1,origin,&count) && count==1);
                         CHECK(!ntvwm_presentation_capture(endpoint));
                         CHECK(WaitForSingleObject(state.publication_ack,5000)==WAIT_OBJECT_0);
-                        CHECK(state.cell_writes>writes);
+                        CHECK(state.changes>writes);
                         CHECK(state.first_glyph==0x2604);
+                        CHECK(!ntvwm_presentation_capture(endpoint));
+                        CHECK(WaitForSingleObject(state.publication_ack,80)==WAIT_TIMEOUT);
+                        CHECK(WriteConsoleOutputCharacterW(buffer,L"H",1,(COORD){0,10},&count) && count==1);
                         CHECK(!ntvwm_presentation_capture(endpoint));
                         CHECK(WaitForSingleObject(state.publication_ack,80)==WAIT_TIMEOUT);
                         CHECK(SetConsoleTitleW(L"Changed capture title"));
@@ -558,6 +582,9 @@ static void run_case(unsigned mode)
             /* The complete 80x25 text frame is below the variable-record
              * 1 MiB limit: one begin plus one complete data record. */
             CHECK(state.calls==calls+2);
+            CHECK(state.video.published_serial==2 && state.video.description.kind==CONSOLE_VIDEO_TEXT_FRAME);
+            CHECK(state.video.pixels && state.video.pixels[sizeof(console_text_style)]=='A' &&
+                ((console_text_style *)state.video.pixels)->fonts[0][0][0]==0x5a);
         }
         description.kind=CONSOLE_VIDEO_DIB;
         CHECK(ntvwm_presentation_text(endpoint,&description,payload,description.bytes)==ERROR_INVALID_PARAMETER);
@@ -598,8 +625,8 @@ static void run_case(unsigned mode)
                 CHECK(ntvwm_presentation_capture(endpoint)==0);
                 {
                     unsigned calls=state.calls;
-                    unsigned publications=state.publication_begins;
-                    unsigned writes=state.cell_writes;
+                    unsigned publications=state.frames;
+                    unsigned writes=state.changes;
                     CHECK(writes==1 && state.rows_written==(unsigned)size.Y);
                     /* Count actual pack calls independently of pipe traffic. */
                     unsigned packs=pack_count;
@@ -612,41 +639,42 @@ static void run_case(unsigned mode)
                         (end.QuadPart-start.QuadPart)*1000000/frequency.QuadPart);
                     CHECK(pack_count==packs);
                     CHECK(state.calls==calls);
-                    CHECK(state.publication_begins==publications);
+                    CHECK(state.frames==publications);
                     CHECK(SetConsoleCursorPosition(buffer,(COORD){4,2}));
                     CHECK(!ntvwm_presentation_capture(endpoint));
                     CHECK(pack_count==packs);
-                    CHECK(state.publication_begins==publications+1);
+                    CHECK(state.frames==publications+1);
                     CHECK(state.calls==calls+2 && state.screen.x==4 && state.screen.cursor_size==25);
-                    CHECK(state.cell_writes==writes);
+                    CHECK(state.changes==writes);
                     calls=state.calls;
                     CHECK(!ntvwm_presentation_capture(endpoint));
                     CHECK(state.calls==calls);
                     CHECK(SetConsoleCursorPosition(buffer,position));
                     CHECK(!ntvwm_presentation_capture(endpoint));
-                    CHECK(state.cell_writes==writes);
+                    CHECK(state.changes==writes);
                     CHECK(WriteConsoleOutputCharacterW(buffer,L"Q",1,origin,&written) && written==1);
                     CHECK(WriteConsoleOutputCharacterW(buffer,L"P",1,(COORD){0,1},&written) && written==1);
                     CHECK(!ntvwm_presentation_capture(endpoint));
                     CHECK(state.first_glyph=='Q');
-                    CHECK(state.cell_writes==writes+1 && state.rows_written==(unsigned)size.Y+2);
-                    writes=state.cell_writes;
+                    CHECK(state.changes==writes+1 && state.rows_written==(unsigned)size.Y+2);
+                    writes=state.changes;
                     calls=state.calls;
                     CHECK(!ntvwm_presentation_capture(endpoint));
                     CHECK(state.calls==calls);
-                    CHECK(state.cell_writes==writes);
+                    CHECK(state.changes==writes);
                     CHECK(WriteConsoleOutputCharacterW(buffer,L"Z",1,origin,&written) && written==1);
                     CHECK(WriteConsoleOutputCharacterW(buffer,L"T",1,(COORD){0,2},&written) && written==1);
                     CHECK(!ntvwm_presentation_capture(endpoint));
-                    CHECK(state.cell_writes==writes+2 && state.rows_written==(unsigned)size.Y+4);
+                    CHECK(state.changes==writes+1 && state.rows_written==(unsigned)size.Y+4);
+                    CHECK(((console_native_frame *)state.video.pixels)->rows[0]==5);
                 }
                 {
-                    unsigned calls=state.calls,publications=state.publication_begins;
+                    unsigned calls=state.calls,publications=state.frames;
                     CHECK(state.revision==7 && state.first_glyph=='Z');
                     capture_attempts=0;capture_retries=8;
                     CHECK(ntvwm_presentation_flush(endpoint)==ERROR_RETRY);
                     CHECK(capture_attempts==8 && !capture_retries);
-                    CHECK(state.calls==calls && state.publication_begins==publications);
+                    CHECK(state.calls==calls && state.frames==publications);
                     capture_attempts=0;capture_error=ERROR_ACCESS_DENIED;
                     CHECK(ntvwm_presentation_flush(endpoint)==ERROR_ACCESS_DENIED);
                     CHECK(capture_attempts==1 && state.calls==calls);
@@ -654,8 +682,8 @@ static void run_case(unsigned mode)
                     CHECK(WriteConsoleOutputCharacterW(buffer,L"R",1,origin,&written) && written==1);
                     CHECK(!ntvwm_presentation_flush(endpoint));
                     CHECK(capture_attempts==8 && !capture_retries);
-                    CHECK(state.publication_begins==publications+1);
-                    CHECK(state.publication_ends==state.publication_begins);
+                    CHECK(state.frames==publications+1);
+                    CHECK(!state.publication_ends && !state.cell_writes);
                     CHECK(state.first_glyph=='R');
                 }
                 CHECK(SetConsoleActiveScreenBuffer(original));
@@ -692,20 +720,20 @@ done:
         if(mode==6)CHECK(state.screen.width<=80 && state.screen.height<=25 &&
             state.screen.right<state.screen.width && state.screen.bottom<state.screen.height);
         if(mode==6)CHECK(state.titles==1);
-        CHECK(state.video.published_serial==(mode==6 ? 2u : 1u) && state.video.description.kind==CONSOLE_VIDEO_TEXT_FRAME);
-        CHECK(state.video.pixels && state.video.pixels[sizeof(console_text_style)]=='A');
+        if(mode==0)CHECK(state.video.published_serial==1u && state.video.description.kind==CONSOLE_VIDEO_TEXT_FRAME);
+        if(mode==0)CHECK(state.video.pixels && state.video.pixels[sizeof(console_text_style)]=='A');
         if(mode==6 && state.video.pixels) {
-            const console_text_style *style=(const console_text_style *)state.video.pixels;
+            CHECK(state.video.description.kind==CONSOLE_VIDEO_NATIVE && state.video.published_serial==8);
             CHECK(state.revision==8 && state.first_glyph=='R');
             CHECK(state.screen.x==3 && state.screen.y==2 && state.screen.cursor_visible);
-            CHECK(style->fonts[0][0][0]==0x5a);
+
         }
     } else if(mode>=17 && mode!=20 && mode!=21)CHECK(state.calls==1);
     /* v37 carries screen and cursor in BEGIN/END. Malformed geometry or
      * cursor stops at BEGIN, while late failures still read cells, title and style. */
     else if(mode==10 || mode==14 || mode==15)CHECK(state.calls==5u);
     else CHECK(mode==11 || mode>=13 ? state.calls>=6u :
-        state.calls==(mode==5 ? 0u : mode==12 ? 2u : mode==9 ? 18u : 1u));
+        state.calls==(mode==5 ? 0u : mode==12 ? 2u : mode==9 ? 15u : 1u));
     if((mode>=9 && mode<=16) || mode==20 || mode==21)CHECK(state.snapshot_begins==state.snapshot_ends &&
         state.snapshot_begins==(mode==9 ? 3u : mode==20 ? 2u : 1u));
     /* Peer rejects the retired activation opcode before dispatch above;
@@ -716,7 +744,8 @@ done:
             CHECK(state.returned[i].type==KEY_EVENT && state.returned[i].event.key.key_down==1 &&
                 state.returned[i].event.key.repeat==1 && state.returned[i].event.key.character==0x100+i);
     }
-    if(mode==11 && !physical)CHECK(state.revision==5 && state.barrier==5 && !state.video.pixels && state.edited=='N');
+    if(mode==11 && !physical)CHECK(state.frames==5 && state.revision==6 && state.barrier==6 && state.edited=='N' &&
+        state.hidden=='H' && state.publication_begins==1 && state.publication_ends==1);
     if(mode==13 && !physical)CHECK(state.revision==1 && state.barrier==1 && !state.video.pixels && state.palette.rgb[1]==0x123456);
     if(mode==13 && physical) {
         CHECK(state.video.published_serial==1 && state.video.pixels);

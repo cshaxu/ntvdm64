@@ -23,8 +23,9 @@ int main(void)
     DWORD pid;
     BOOL own=!GetConsoleProcessList(&pid,1);
     if(own){REQUIRE(AllocConsole());ShowWindow(GetConsoleWindow(),SW_HIDE);}
-    owner.grid.page=CreateConsoleScreenBuffer(GENERIC_READ|GENERIC_WRITE,FILE_SHARE_READ|FILE_SHARE_WRITE,NULL,CONSOLE_TEXTMODE_BUFFER,NULL);
-    REQUIRE(owner.grid.page!=INVALID_HANDLE_VALUE);
+    owner.grid.cells=calloc(1,sizeof *owner.grid.cells);
+    REQUIRE(owner.grid.cells);
+    owner.grid.state=(console_io_state){.width=1,.height=1,.cursor_size=25};
     owner.grid.view=(SMALL_RECT){0,0,0,0};
     owner.wake=CreateEventW(NULL,FALSE,FALSE,NULL);
     REQUIRE(owner.wake && !kvm_publisher_initialize(&owner.publisher));

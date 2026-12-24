@@ -23,7 +23,7 @@ void ntvwm_presentation_close(ntvwm_presentation *p)
     worker_base_publication_destroy(p->publisher);
     ntcon_worker_client_dispose(&p->channel);
     if(p->sample)HeapFree(GetProcessHeap(),0,p->sample);
-    if(p->rows)HeapFree(GetProcessHeap(),0,p->rows);
+    if(p->visible)HeapFree(GetProcessHeap(),0,p->visible);
     DeleteCriticalSection(&p->lock);
     HeapFree(GetProcessHeap(),0,p);
 }
@@ -77,23 +77,27 @@ done:
 
 /* The immutable font belongs to one activation. Only metadata and Unicode
  * cells travel through the replaceable publisher slot. */
-DWORD ntvwm_presentation_capture(ntvwm_presentation *p)
+static DWORD capture(ntvwm_presentation *p,BOOL snapshot)
 {
     ntvwm_capture c={0};
     DWORD e=ntvwm_capture_begin(&c);
     if(e)return e;
     DWORD total=(DWORD)c.info.dwSize.X*c.info.dwSize.Y;
-    SIZE_T bytes=sizeof(NativeSample)+total*sizeof(CHAR_INFO);
-    NativeSample s={.info=c.info,.cursor=c.cursor};
+    NativeSample s={.info=c.info,.cursor=c.cursor,.snapshot=snapshot};
     if(!p->handoff_font.font_height)p->handoff_font.font_height=16;
     e=ntvwm_frame_bounds(&s.info,&s.cursor,total,&p->handoff_font);
+    c.viewport=!snapshot && !p->cells_only;
+    SMALL_RECT r=c.info.srWindow;
+    if(c.viewport)total=(DWORD)(r.Right-r.Left+1)*(r.Bottom-r.Top+1);
+    SIZE_T bytes=sizeof(NativeSample)+total*sizeof(CHAR_INFO);
     ntvwm_mouse mouse=p->mouse;
     if(!e)e=ntvwm_mouse_geometry(&mouse,c.info.srWindow,p->handoff_font.font_height);
     s.pointer=ntvwm_pointer_cell(&mouse);
     SetLastError(0);
     s.titled=GetConsoleTitleA(s.title,sizeof(s.title)) || !GetLastError();
     s.title[sizeof(s.title)-1]=0;
-    if(p->sample && memcmp(&p->sample->info.dwSize,&c.info.dwSize,sizeof(COORD))){
+    if(p->sample && (snapshot || memcmp(&p->sample->info.dwSize,&c.info.dwSize,sizeof(COORD)) ||
+       memcmp(&p->sample->info.srWindow,&r,sizeof r))){
         HeapFree(GetProcessHeap(),0,p->sample);p->sample=NULL;
     }
     const NativeSample *old=p->sample;
@@ -101,7 +105,6 @@ DWORD ntvwm_presentation_capture(ntvwm_presentation *p)
         old->cursor.dwSize!=s.cursor.dwSize || old->cursor.bVisible!=s.cursor.bVisible ||
         old->info.wAttributes!=s.info.wAttributes || memcmp(&old->pointer,&s.pointer,sizeof(COORD)) ||
         memcmp(&old->info.dwCursorPosition,&s.info.dwCursorPosition,sizeof(COORD)) ||
-        memcmp(&old->info.srWindow,&s.info.srWindow,sizeof(SMALL_RECT)) ||
         memcmp(old->info.ColorTable,s.info.ColorTable,sizeof(s.info.ColorTable));
     if(!e && !p->sample && !(p->sample=HeapAlloc(GetProcessHeap(),0,bytes)))e=ERROR_NOT_ENOUGH_MEMORY;
     CHAR_INFO scratch[NTVWM_TRANSFER_CELLS];
@@ -122,6 +125,7 @@ DWORD ntvwm_presentation_capture(ntvwm_presentation *p)
     if(e && p->sample){HeapFree(GetProcessHeap(),0,p->sample);p->sample=NULL;}
     return e;
 }
+DWORD ntvwm_presentation_capture(ntvwm_presentation *p){return capture(p,FALSE);}
 static DWORD fetch(ntvwm_presentation *p,DWORD op,console_io_state state,console_io_reply *reply)
 {
     console_io_request q={.operation=op,.state=state};
@@ -219,9 +223,9 @@ DWORD ntvwm_presentation_begin(ntvwm_presentation *p,HANDLE output)
         if(!e && memcmp(&snap.screen,&a.state,sizeof a.state))e=ERROR_RETRY;
         if(!e)e=apply_snapshot(p,output,&snap);
         if(snap.cells)HeapFree(GetProcessHeap(),0,snap.cells);
-        p->committed_size=(COORD){0};
+        p->committed=(SMALL_RECT){0,0,-1,-1};
     }
-    if(!e)e=fetch(p,CONSOLE_IO_SET_MODE,(console_io_state){.input=1,
+    if(!e && p->cells_only)e=fetch(p,CONSOLE_IO_SET_MODE,(console_io_state){.input=1,
         .mode=ENABLE_WINDOW_INPUT|ENABLE_MOUSE_INPUT|ENABLE_EXTENDED_FLAGS},&a);
     if(p->sample){HeapFree(GetProcessHeap(),0,p->sample);p->sample=NULL;}
     p->title_valid=FALSE;
@@ -259,7 +263,7 @@ static DWORD finish(ntvwm_presentation *p,BOOL release)
         if(!e && n)e=ntvwm_input_write(input,batch,n,&written);
     }
     if(!e)for(int i=0;i<8;i++){
-        e=ntvwm_presentation_capture(p);
+        e=capture(p,release && !p->cells_only);
         if(e!=ERROR_RETRY)break;
     }
     if(!e && release)e=return_keys(p,input);

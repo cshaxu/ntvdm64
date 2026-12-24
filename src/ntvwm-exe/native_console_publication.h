@@ -7,7 +7,7 @@ typedef struct {
     CONSOLE_SCREEN_BUFFER_INFOEX info;
     CONSOLE_CURSOR_INFO cursor;
     COORD pointer;
-    BOOL titled;
+    BOOL titled,snapshot;
     char title[CONSOLE_IO_TITLE_BYTES];
     /* Unicode cells follow this header in the publication packet. */
 } NativeSample;
@@ -19,8 +19,8 @@ struct ntvwm_presentation {
     BOOL has_handoff_font,cells_only,title_valid;
     console_text_style handoff_font;
     NativeSample *sample;
-    CHAR_INFO *rows;
-    COORD committed_size;
+    CHAR_INFO *visible;
+    SMALL_RECT committed;
     char title[CONSOLE_IO_TITLE_BYTES];
 };
 DWORD ntvwm_presentation_exchange(ntvwm_presentation *,console_io_request *,console_io_reply *);

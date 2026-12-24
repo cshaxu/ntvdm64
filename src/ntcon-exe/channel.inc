@@ -12,11 +12,11 @@ static BOOL wire_shape(const console_io_request *q){
     }
     BOOL sized=a->width>0 && a->width<=SHRT_MAX && a->height>0 && a->height<=SHRT_MAX;
     if(op>=CONSOLE_IO_READ_CELLS_A && op<=CONSOLE_IO_WRITE_CELLS_W){
-        if(!sized || a->width*a->height>CONSOLE_IO_TILE_BYTES/sizeof(console_io_cell))return FALSE;
+        if(op==CONSOLE_IO_WRITE_CELLS_A || !sized || a->width*a->height>CONSOLE_IO_TILE_BYTES/sizeof(console_io_cell))return FALSE;
         return n==(op<CONSOLE_IO_WRITE_CELLS_A ? 0 : sizeof(console_io_cell)*a->width*a->height);
     }
     switch(op){
-    case CONSOLE_IO_WRITE:return TRUE;
+
     case CONSOLE_IO_READ_INPUT:case CONSOLE_IO_PEEK_INPUT:
         if(a->count>CONSOLE_IO_INPUT_CAPACITY || a->mode>CONSOLE_IO_INPUT_RETURNABLE)return FALSE;
         return !n || (op==CONSOLE_IO_READ_INPUT && a->mode && !(n%sizeof(uint64_t)) &&
@@ -29,60 +29,70 @@ static BOOL wire_shape(const console_io_request *q){
         return n && n<=(op==CONSOLE_IO_PUBLISH_TITLE_A ? CONSOLE_IO_TITLE_BYTES : CONSOLE_IO_TILE_BYTES) &&
                !q->data[n-1] && !memchr(q->data,0,n-1);
     case CONSOLE_IO_GET_TITLE_A:return !n && a->count<=CONSOLE_IO_TILE_BYTES;
-    case CONSOLE_IO_CURRENT_FONT:case CONSOLE_IO_WINDOW_RECT:return !n && a->mode<=1;
+
     case CONSOLE_IO_WINDOW_MODAL:return !n && a->count && a->mode<=1;
     case CONSOLE_IO_PRESENT_BARRIER:return !n && a->mode;
     case CONSOLE_IO_PUBLICATION_BEGIN:return !n && sized && a->mode==1;
-    case CONSOLE_IO_PREPARE_TEXT_REGION:return !n && sized;
-    default:return !n && (op<=CONSOLE_IO_SET_TITLE_A || op==CONSOLE_IO_FONT_SIZE || op==CONSOLE_IO_VIDEO_TEXT ||
-                           op==CONSOLE_IO_KEYBOARD_LAYOUT || op>=CONSOLE_IO_READ_TEXT_CONFIGURATION);
+    case CONSOLE_IO_BARRIER:case CONSOLE_IO_WINDOW_QUERY:case CONSOLE_IO_VIDEO_TEXT:
+    case CONSOLE_IO_KEYBOARD_LAYOUT:case CONSOLE_IO_READ_TEXT_CONFIGURATION:
+    case CONSOLE_IO_SNAPSHOT_BEGIN:case CONSOLE_IO_SNAPSHOT_END:case CONSOLE_IO_PUBLICATION_ABORT:
+    case CONSOLE_IO_GET_HANDOFF_TITLE_A:return !n;
+    default:return FALSE;
     }
 }
-static DWORD stage_native_text(frontend_session *s,const console_io_request *q){
+/* A releasing native worker sends one complete, ordered snapshot. */
+static DWORD handoff(frontend_session *s,const console_io_request *q)
+{
     frontend_grid *g=&s->grid;
-    if(!g->candidate)return ERROR_INVALID_STATE;
     const console_io_state *a=&q->state;
-    SMALL_RECT view={a->left,a->top,a->right,a->bottom};
-    COORD extent=grid_extent(view);
-    BOOL pointer=a->pointer_x!=-1 || a->pointer_y!=-1;
-    if(a->mode<=s->video.serial || !a->cursor_size || a->cursor_size>100 ||
-       (pointer && (a->pointer_x<0 || a->pointer_y<0 || a->pointer_x>=extent.X || a->pointer_y>=extent.Y)))return ERROR_INVALID_DATA;
-    if(view.Left<0 || view.Top<0 || extent.X<1 || extent.X>160 || extent.Y<1 || extent.Y>96 ||
-       view.Right>g->pending.Right || view.Bottom>g->pending.Bottom)return ERROR_INVALID_PARAMETER;
+    if(q->operation==CONSOLE_IO_PUBLICATION_BEGIN){
+        g->extent=(COORD){a->width,a->height};g->received=0;
+        g->candidate=malloc((size_t)a->width*a->height*sizeof *g->candidate);
+        return g->candidate?0:ERROR_OUTOFMEMORY;
+    }
+    if(!g->candidate)return ERROR_INVALID_STATE;
+    int w=g->extent.X,h=g->extent.Y;
+    if(q->operation==CONSOLE_IO_WRITE_CELLS_W){
+        if(a->left<0 || a->top<0 || a->right>=w || a->bottom>=h ||
+           a->left+a->width!=a->right+1 || a->top+a->height!=a->bottom+1 ||
+           (a->height>1 && a->width!=w) || (DWORD)(a->top*w+a->left)!=g->received)return ERROR_INVALID_DATA;
+        memcpy(g->candidate+g->received,q->data,q->bytes);
+        g->received+=a->width*a->height;
+        return 0;
+    }
     console_native_palette palette;
     memcpy(&palette,q->data,sizeof palette);
-    for(unsigned i=0;i<ARRAYSIZE(palette.rgb);++i)if(palette.rgb[i]>>24)return ERROR_INVALID_DATA;
-    BOOL changed=memcmp(s->video.configuration.palette,palette.rgb,sizeof palette)!=0;
-    if(changed && s->video.configuration_serial==MAXDWORD)return ERROR_ARITHMETIC_OVERFLOW;
-    CONSOLE_CURSOR_INFO cursor={a->cursor_size,a->cursor_visible};
-    if(!SetConsoleTextAttribute(g->candidate,(WORD)a->attribute) ||
-       !SetConsoleCursorPosition(g->candidate,(COORD){a->x,a->y}) || !SetConsoleCursorInfo(g->candidate,&cursor))return GetLastError();
-    if(changed && s->video.configuration_serial)++s->video.configuration_serial;
-    memcpy(s->video.configuration.palette,palette.rgb,sizeof palette);
-    g->pointer=pointer ? 1+a->pointer_x+a->pointer_y*extent.X : 0;
-    g->pending=view;
-    return frontend_video_text(&s->video,a->mode);
+    for(unsigned i=0;i<16;i++)if(palette.rgb[i]>>24)return ERROR_INVALID_DATA;
+    if(g->received!=(DWORD)(w*h) || !valid_view(a) || a->width!=w || a->height!=h)return ERROR_INVALID_DATA;
+    frontend_video *v=&s->video;
+    BOOL changed=v->configuration_serial && memcmp(v->configuration.palette,palette.rgb,sizeof palette);
+    if(changed && v->configuration_serial==MAXDWORD)return ERROR_ARITHMETIC_OVERFLOW;
+    DWORD error=frontend_video_text(v,a->mode);
+    if(error)return error;
+    if(changed)++v->configuration_serial;
+    memcpy(v->configuration.palette,palette.rgb,sizeof palette);
+    free(g->cells);g->cells=g->candidate;g->candidate=NULL;g->deferred=FALSE;
+    g->state=*a;g->view=(SMALL_RECT){a->left,a->top,a->right,a->bottom};
+    return 0;
 }
 static DWORD apply(frontend_session *s,const console_io_request *q,console_io_reply *r,frontend_base_result *result){
     frontend_grid *g=&s->grid;
     frontend_video *v=&s->video;
     DWORD serial=q->state.mode,at=q->state.count,error;
-    BOOL changed;
+
     switch(q->operation){
     case CONSOLE_IO_SNAPSHOT_BEGIN:case CONSOLE_IO_SNAPSHOT_END:
         if(!s->snapshot && q->operation==CONSOLE_IO_SNAPSHOT_END)return ERROR_INVALID_STATE;
-        error=grid_op(s,q,r,&changed);
+        error=grid_op(s,q,r);
         s->snapshot=!error && q->operation==CONSOLE_IO_SNAPSHOT_BEGIN;
         return error;
     case CONSOLE_IO_READ_TEXT_CONFIGURATION:return frontend_video_read_config(v,&q->state,r);
-    case CONSOLE_IO_PUBLICATION_BEGIN:
-        error=grid_materialize(s);
-        return error?error:grid_begin(g,(COORD){q->state.width,q->state.height},FALSE);
-    case CONSOLE_IO_PUBLICATION_ABORT:close_page(&g->candidate);return 0;
+    case CONSOLE_IO_PUBLICATION_BEGIN:case CONSOLE_IO_WRITE_CELLS_W:return handoff(s,q);
+    case CONSOLE_IO_PUBLICATION_ABORT:free(g->candidate);g->candidate=NULL;return 0;
     case CONSOLE_IO_PUBLICATION_END:
-        error=stage_native_text(s,q);
-        if(error){close_page(&g->candidate);return error;}
-        grid_swap(s);break;
+        error=handoff(s,q);
+        if(error){free(g->candidate);g->candidate=NULL;return error;}
+        break;
     case CONSOLE_IO_VIDEO_BEGIN:return frontend_video_begin(v,serial,(const void *)q->data);
     case CONSOLE_IO_VIDEO_DATA:
         result->reply=!v->pending || (uint64_t)at+q->bytes>=v->pending_description.bytes;
@@ -93,7 +103,7 @@ static DWORD apply(frontend_session *s,const console_io_request *q,console_io_re
         if(error){frontend_video_abort_pending(v);return error;}
         error=frontend_video_commit_pending(v);
         if(error)return error;
-        g->pointer=0;break;
+        break;
     case CONSOLE_IO_VIDEO_TEXT:
         error=grid_materialize(s);
         if(error)return error;
@@ -103,9 +113,7 @@ static DWORD apply(frontend_session *s,const console_io_request *q,console_io_re
     case CONSOLE_IO_PREPEND_KEYS:case CONSOLE_IO_READ_INPUT:case CONSOLE_IO_PEEK_INPUT:return input_op(s,q,r);
     case CONSOLE_IO_GET_TITLE_A:case CONSOLE_IO_SET_TITLE_A:case CONSOLE_IO_PUBLISH_TITLE_A:case CONSOLE_IO_GET_HANDOFF_TITLE_A:
     case CONSOLE_IO_WINDOW_MODAL:case CONSOLE_IO_KEYBOARD_LAYOUT:case CONSOLE_IO_WINDOW_QUERY:return metadata_op(s,q,r);
-    default:
-        error=grid_op(s,q,r,&changed);
-        return error || !changed?error:publish(s);
+    default:return grid_op(s,q,r);
     }
     /* A committed frame cannot be replayed if projection fails. */
     result->terminal_error=publish(s);
@@ -118,8 +126,7 @@ static DWORD ntcon_dispatch(void *context,const frontend_base_cancel *cancel,con
     BOOL drain=op==CONSOLE_IO_BARRIER || op==CONSOLE_IO_PRESENT_BARRIER;
     if(!wire_shape(q))return ERROR_INVALID_DATA;
     if(s->snapshot && op!=CONSOLE_IO_SNAPSHOT_END && op!=CONSOLE_IO_READ_TEXT_CONFIGURATION &&
-       op!=CONSOLE_IO_GET_HANDOFF_TITLE_A && op!=CONSOLE_IO_READ_CELLS_W && op!=CONSOLE_IO_SCREEN_INFO &&
-       op!=CONSOLE_IO_GET_CURSOR_INFO)return ERROR_INVALID_DATA;
+       op!=CONSOLE_IO_GET_HANDOFF_TITLE_A && op!=CONSOLE_IO_READ_CELLS_W && op!=CONSOLE_IO_READ_CELLS_A)return ERROR_INVALID_DATA;
     if(s->grid.candidate && !drain && op!=CONSOLE_IO_WRITE_CELLS_W && op!=CONSOLE_IO_PUBLICATION_END &&
        op!=CONSOLE_IO_PUBLICATION_ABORT)return ERROR_INVALID_DATA;
     if(s->video.pending && !s->video.pending_validated && op!=CONSOLE_IO_VIDEO_DATA)return ERROR_INVALID_DATA;
@@ -130,7 +137,7 @@ static DWORD ntcon_dispatch(void *context,const frontend_base_cancel *cancel,con
         if(!drain)r->error=apply(s,q,r,result);
         else if(s->grid.candidate)r->error=ERROR_BUSY;
         else if(op==CONSOLE_IO_PRESENT_BARRIER && s->video.published_serial!=q->state.mode)r->error=ERROR_NOT_FOUND;
-        else r->error=grid_materialize(s);
+        else if(op==CONSOLE_IO_BARRIER)r->error=grid_op(s,q,r);
     }
     if(!s->snapshot)LeaveCriticalSection(&s->lock);
     if(aborted)return ERROR_OPERATION_ABORTED;
@@ -155,8 +162,8 @@ static void ntcon_finish(void *context){
         SetEvent(s->stop);
     }
     frontend_video_reset(&s->video);
-    close_page(&s->grid.candidate);close_page(&s->grid.spare);
-    s->holds=s->grid.pointer=0;
+    free(s->grid.candidate);s->grid.candidate=NULL;
+    s->holds=0;
     input_finish(s);
     SetEvent(s->wake);
     LeaveCriticalSection(&s->lock);

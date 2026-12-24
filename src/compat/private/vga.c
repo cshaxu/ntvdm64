@@ -104,6 +104,6 @@ BOOL WINAPI InvalidateConsoleDIBits(HANDLE output,PSMALL_RECT area){
         BYTE *line=ctx->presentation_text_storage+4*((r.Top+y)*ctx->columns+r.Left);
         for(unsigned x=0;x<width;x++)text[y*width+x]=(CHAR_INFO){.Char.AsciiChar=(CHAR)line[4*x],.Attributes=line[4*x+1]};
     }
-    BOOL sent=MvdmWriteConsoleOutputA(output,text,(COORD){(SHORT)width,(SHORT)height},(COORD){0},&r);
+    BOOL sent=WriteConsoleOutputA(output,text,(COORD){(SHORT)width,(SHORT)height},(COORD){0},&r);
     free(text);return sent;
 }

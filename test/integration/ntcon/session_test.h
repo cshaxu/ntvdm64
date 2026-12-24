@@ -42,8 +42,11 @@ static inline DWORD fixture_publish(frontend_session *s,DWORD id,const console_v
 }
 static inline DWORD fixture_prepare(frontend_session *s,COORD n)
 {
-    console_io_request q={.operation=CONSOLE_IO_PREPARE_TEXT_REGION,.state={.width=n.X,.height=n.Y}};
-    return fixture_send(s,&q,&(console_io_reply){0});
+    if(n.X<=0 || n.Y<=0)return ERROR_INVALID_DATA;
+    DWORD e=grid_materialize(s);
+    if(!e)e=snapshot_fit(s->original,&s->grid.cells,&s->grid.state,s->grid.view,n);
+    if(!e)s->grid.view=grid_rect(n);
+    return e;
 }
 static inline DWORD fixture_config(frontend_session *s,DWORD offset,DWORD id,console_io_reply *r)
 {
@@ -69,16 +72,4 @@ static inline DWORD frontend_session_console(frontend_session *session,HANDLE *i
     *input=in;
     *output=out;
     return 0;
-}
-
-static inline DWORD frontend_session_logical_console(frontend_session *session,HANDLE *output)
-{
-    HANDLE process=GetCurrentProcess();
-    *output=NULL;
-    EnterCriticalSection(&session->lock);
-    DWORD error=0;
-    if(!DuplicateHandle(process,session->grid.page,process,output,0,FALSE,DUPLICATE_SAME_ACCESS))
-        error=GetLastError();
-    LeaveCriticalSection(&session->lock);
-    return error;
 }

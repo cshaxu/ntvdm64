@@ -1,6 +1,5 @@
 /* Run with CREATE_NO_WINDOW: real Windows Console operations, no user desktop. */
 #include "session_test.h"
-#include "console_geometry_fixture.h"
 #include <stdio.h>
 #include <stddef.h>
 #include <string.h>
@@ -47,12 +46,8 @@ static int run_on_private_desktop(void)
 int main(void)
 {
     frontend_session *owner=NULL;
-    CONSOLE_CURSOR_INFO cursor;
-    DWORD count,mode;
+    DWORD mode,count;
     char desktop[96];DWORD desktop_size;
-    COORD position={0,0};
-    char cells[8]={0};
-    WORD attributes[3]={0};
     if(!GetUserObjectInformationA(GetThreadDesktop(GetCurrentThreadId()),UOI_NAME,
         desktop,sizeof(desktop),&desktop_size) || strncmp(desktop,"NTVDMConsoleTest-",17))
         return run_on_private_desktop();
@@ -60,13 +55,14 @@ int main(void)
     CHECK(!frontend_session_create(&owner) && !fixture_attach(owner));
     CHECK(sizeof(console_io_state)==72 && CONSOLE_IO_REQUEST_HEADER_BYTES==96 &&
         CONSOLE_IO_REPLY_HEADER_BYTES==104);
-    operation(CONSOLE_IO_SCREEN_INFO);
+    operation(CONSOLE_IO_SNAPSHOT_BEGIN);
     packet.bytes=1;
     CHECK(submit(owner)==ERROR_INVALID_DATA);
     packet.bytes=0;
     CHECK(!submit(owner) && reply.result);
     CHECK(reply.state.width>=8 && reply.state.height>=4);
-    CHECK(owner->grid.page==owner->original);
+    CHECK(!owner->grid.cells);
+    operation(CONSOLE_IO_SNAPSHOT_END);CHECK(!submit(owner) && reply.result);
     operation(CONSOLE_IO_WINDOW_MODAL);
     packet.state.count=1;
     packet.state.mode=2;
@@ -87,52 +83,31 @@ int main(void)
     packet.state.count=1;
     CHECK(!submit(owner) && reply.result &&
         !owner->holds);
-    operation(CONSOLE_IO_SET_MODE);
-    packet.state.mode=ENABLE_PROCESSED_OUTPUT|ENABLE_WRAP_AT_EOL_OUTPUT;
-    CHECK(!submit(owner) && reply.result);
-    CHECK(owner->grid.page!=owner->original && !owner->grid.spare);
-    operation(CONSOLE_IO_GET_MODE);
-    CHECK(!submit(owner) && reply.result);
-    CHECK(reply.state.mode==(ENABLE_PROCESSED_OUTPUT|ENABLE_WRAP_AT_EOL_OUTPUT));
-    operation(CONSOLE_IO_GET_MODE);packet.state.input=1;
-    CHECK(!submit(owner) && reply.result);
-    CHECK(mode==reply.state.mode);
-    operation(CONSOLE_IO_CURSOR_POSITION);
-    packet.state.x=40000;
-    CHECK(submit(owner)==ERROR_INVALID_DATA);
-    packet.state.x=0;
-    CHECK(!submit(owner) && reply.result);
-    operation(CONSOLE_IO_ATTRIBUTE);packet.state.attribute=0x1f;
-    CHECK(!submit(owner) && reply.result);
-    operation(CONSOLE_IO_WRITE);
-    packet.bytes=CONSOLE_IO_MAX_DATA_BYTES+1;
-    CHECK(submit(owner)==ERROR_INVALID_DATA);
-    packet.bytes=4;memcpy(packet.data,"A\r\nB",4);
-    CHECK(!submit(owner) && reply.result && reply.state.count==4);
-    CHECK(ReadConsoleOutputCharacterA(owner->grid.page,cells,1,position,&count) && count==1 && cells[0]=='A');
-    position.Y=1;
-    CHECK(ReadConsoleOutputCharacterA(owner->grid.page,cells,1,position,&count) && count==1 && cells[0]=='B');
-    operation(CONSOLE_IO_FILL_CHARACTER);
-    packet.state.x=2;packet.state.y=1;packet.state.character='#';packet.state.count=3;
-    CHECK(!submit(owner) && reply.result && reply.state.count==3);
-    operation(CONSOLE_IO_FILL_ATTRIBUTE);
-    packet.state.x=2;packet.state.y=1;packet.state.attribute=0x2e;packet.state.count=3;
-    CHECK(!submit(owner) && reply.result && reply.state.count==3);
-    operation(CONSOLE_IO_READ_CELLS_A);
-    packet.state=(console_io_state){.width=3,.height=1,.left=2,.right=4,.top=1,.bottom=1};
-    CHECK(!submit(owner) && reply.result && reply.bytes==3*sizeof(CHAR_INFO));
-    packet.operation=CONSOLE_IO_WRITE_CELLS_A;
-    packet.state.top=packet.state.bottom=2;
-    packet.bytes=reply.bytes;
-    memcpy(packet.data,reply.data,reply.bytes);
-    CHECK(!submit(owner) && reply.result);
-    position.X=2;position.Y=2;
-    CHECK(ReadConsoleOutputCharacterA(owner->grid.page,cells,3,position,&count) && count==3 && !memcmp(cells,"###",3));
-    CHECK(ReadConsoleOutputAttribute(owner->grid.page,attributes,3,position,&count) && count==3 &&
-        attributes[0]==0x2e && attributes[1]==0x2e && attributes[2]==0x2e);
-    operation(CONSOLE_IO_CURSOR_INFO);packet.state.cursor_size=20;
-    CHECK(!submit(owner) && reply.result);
-    CHECK(GetConsoleCursorInfo(owner->grid.page,&cursor) && cursor.dwSize==20 && !cursor.bVisible);
+    /* Character operations belong to the producer. A frame carries the result. */
+    const DWORD retired[]={CONSOLE_IO_SET_MODE,CONSOLE_IO_GET_MODE,CONSOLE_IO_CURSOR_POSITION,
+        CONSOLE_IO_ATTRIBUTE,1,CONSOLE_IO_FILL_CHARACTER,CONSOLE_IO_FILL_ATTRIBUTE,
+        CONSOLE_IO_WRITE_CELLS_A,CONSOLE_IO_CURSOR_INFO,CONSOLE_IO_SCREEN_INFO,CONSOLE_IO_BUFFER_SIZE,
+        CONSOLE_IO_WINDOW_RECT,CONSOLE_IO_GET_CURSOR_INFO,30,31,
+        CONSOLE_IO_CODE_PAGE,CONSOLE_IO_PREPARE_TEXT_REGION};
+    for(unsigned i=0;i<ARRAYSIZE(retired);i++){operation(retired[i]);CHECK(submit(owner)==ERROR_INVALID_DATA);}
+    struct {console_native_frame f;CHAR_INFO cells[16];} frame={
+        .f={.state={.width=120,.height=60,.left=3,.top=8,.right=10,.bottom=9,.cursor_size=20,
+            .x=4,.y=9,.pointer_x=-1,.pointer_y=-1,.attribute=0x1f},.rows={3}}};
+    frame.cells[0]=(CHAR_INFO){.Char.UnicodeChar=L'A',.Attributes=7};
+    frame.cells[8]=(CHAR_INFO){.Char.UnicodeChar=L'B',.Attributes=7};
+    for(int i=10;i<13;i++)frame.cells[i]=(CHAR_INFO){.Char.UnicodeChar=L'#',.Attributes=0x2e};
+    console_video_description d={.kind=CONSOLE_VIDEO_NATIVE,.width=8,.height=2,.depth=32,.stride=32,.bytes=sizeof frame};
+    CHECK(!fixture_publish(owner,1,&d,&frame));
+    DWORD seq=owner->frame->sequence;
+    CHECK(owner->grid.deferred && owner->grid.view.Left==3 && owner->grid.view.Top==8);
+    frame.f.rows[0]=4;d.bytes=sizeof frame.f;
+    CHECK(fixture_publish(owner,2,&d,&frame)==ERROR_INVALID_DATA && seq==owner->frame->sequence);
+    frame.f.rows[0]=0;frame.f.state.x=6;
+    CHECK(!fixture_publish(owner,3,&d,&frame) && seq!=owner->frame->sequence);
+    CHECK(!grid_materialize(owner));
+    CHECK(owner->grid.cells[0].Char.UnicodeChar=='A' && owner->grid.cells[8].Char.UnicodeChar=='B');
+    for(int i=10;i<13;i++)CHECK(owner->grid.cells[i].Char.UnicodeChar=='#' && owner->grid.cells[i].Attributes==0x2e);
+    CHECK(owner->grid.state.x==3 && owner->grid.state.cursor_size==20 && !owner->grid.state.cursor_visible);
     operation(CONSOLE_IO_BARRIER);
     CHECK(!submit(owner) && reply.result);
     operation(CONSOLE_IO_PRESENT_BARRIER);
@@ -187,8 +162,8 @@ int main(void)
                 {.mode=CONSOLE_IO_INPUT_RETURNABLE}},
             {CONSOLE_IO_READ_INPUT,sizeof(uint64_t)},
             {CONSOLE_IO_PEEK_INPUT,sizeof(uint64_t)},
-            {CONSOLE_IO_CURRENT_FONT,0,{.mode=2}},
-            {CONSOLE_IO_FONT_SIZE,1},
+            {30,0,{.mode=2}},
+            {31,1},
             {35,1},
             {36,1},
             {CONSOLE_IO_CODE_PAGE,0,{.input=2}},
@@ -207,12 +182,29 @@ int main(void)
             CHECK(submit(owner)==ERROR_INVALID_DATA);
         }
     }
-    operation(CONSOLE_IO_CODE_PAGE);
-    CHECK(!submit(owner) && reply.result &&
-        reply.state.count==GetConsoleOutputCP());
-    operation(CONSOLE_IO_CODE_PAGE);packet.state.input=1;
-    CHECK(!submit(owner) && reply.result &&
-        reply.state.count==GetConsoleCP());
+    operation(CONSOLE_IO_SNAPSHOT_BEGIN);packet.state.width=80;
+    CHECK(!submit(owner) && reply.result && reply.state.mode==GetConsoleOutputCP() &&
+          reply.state.count==GetConsoleCP() && mode==reply.state.input);
+    operation(CONSOLE_IO_READ_CELLS_A);
+    packet.state=(console_io_state){.width=3,.height=1,.left=2,.right=4,.top=1,.bottom=1};
+    CHECK(!submit(owner) && reply.result && reply.bytes==3*sizeof(CHAR_INFO));
+    for(int i=0;i<3;i++)CHECK(((CHAR_INFO *)reply.data)[i].Char.AsciiChar=='#' && ((CHAR_INFO *)reply.data)[i].Attributes==0x2e);
+    operation(CONSOLE_IO_SNAPSHOT_END);CHECK(!submit(owner) && reply.result);
+    /* Complete handoff keeps the original UTF-16/LVB words, including offscreen cells. */
+    CHAR_INFO raw[3]={{{0x4e2d},COMMON_LVB_LEADING_BYTE|7},{{0x4e2d},COMMON_LVB_TRAILING_BYTE|7},{{'Z'},COMMON_LVB_REVERSE_VIDEO|4}};
+    operation(CONSOLE_IO_PUBLICATION_BEGIN);packet.state=(console_io_state){.mode=1,.width=3,.height=1};
+    CHECK(!submit(owner) && reply.result);
+    operation(CONSOLE_IO_WRITE_CELLS_W);packet.state=(console_io_state){.width=3,.height=1,.right=2};
+    memcpy(packet.data,raw,sizeof raw);packet.bytes=sizeof raw;
+    CHECK(!submit(owner) && reply.result);
+    operation(CONSOLE_IO_PUBLICATION_END);packet.state=(console_io_state){.width=3,.height=1,.right=1,.mode=4,
+        .pointer_x=-1,.pointer_y=-1,.cursor_size=30};
+    packet.bytes=sizeof(console_native_palette);memset(packet.data,0,packet.bytes);
+    CHECK(!submit(owner) && reply.result);
+    operation(CONSOLE_IO_SNAPSHOT_BEGIN);CHECK(!submit(owner) && reply.result && reply.state.right==1);
+    operation(CONSOLE_IO_READ_CELLS_W);packet.state=(console_io_state){.width=3,.height=1,.right=2};
+    CHECK(!submit(owner) && reply.result && reply.bytes==sizeof raw && !memcmp(raw,reply.data,sizeof raw));
+    operation(CONSOLE_IO_SNAPSHOT_END);CHECK(!submit(owner) && reply.result);
     operation(CONSOLE_IO_PREPEND_KEYS);
     packet.state.count=1;packet.bytes=sizeof(console_io_input);
     memset(packet.data,0,packet.bytes); /* Not a KEY_EVENT: no partial write. */
@@ -272,95 +264,23 @@ int main(void)
         mouse.action=255;CHECK(!console_frame_mouse_input_valid(&mouse));
         puts("PASS common frame mouse wire: signed motion, geometry, modifiers, button/action validation");
     }
-    {
-        CHECK(owner->frame);
-        DWORD sequence=owner->frame->sequence;
-        operation(CONSOLE_IO_SCREEN_INFO);
-        CHECK(!submit(owner) && reply.result && owner->frame->sequence==sequence);
-        operation(CONSOLE_IO_CURSOR_POSITION);packet.state.x=-1;
-        CHECK(!submit(owner) && !reply.result && owner->frame->sequence==sequence);
-        packet.state.x=3;
-        CHECK(!submit(owner) && reply.result && owner->frame->sequence!=sequence);
-        CHECK(!fixture_drain(owner));
-    }
-    {
-        SMALL_RECT logical={0,10,119,49},tiny={0,0,0,0},saved;
-        CONSOLE_SCREEN_BUFFER_INFO actual;
-        COORD extent={120,60},cursor_at={99,50};
-        SHORT heights[]={22,25,28,43,50};
-        SHORT input_heights[]={23,24,26,27,30,35,36,46,47};
-        SHORT output_heights[]={22,25,25,28,28,28,43,43,50};
-        DWORD row,index;WCHAR cell;
-        CHECK(SetConsoleWindowInfo(owner->grid.page,TRUE,&tiny));
-        CHECK(SetConsoleScreenBufferSize(owner->grid.page,extent));
-        for(row=0;row<60;++row)
-            CHECK(FillConsoleOutputCharacterW(owner->grid.page,(WCHAR)('A'+row%26),120,
-                (COORD){0,(SHORT)row},&count) && count==120);
-        CHECK(SetConsoleCursorPosition(owner->grid.page,cursor_at));
-        CHECK(!test_prepare_vga(&owner->grid.page,&logical));
-        CHECK(GetConsoleScreenBufferInfo(owner->grid.page,&actual));
-        CHECK(actual.dwSize.X==80 && actual.dwSize.Y==43 && logical.Right==79 && logical.Bottom==42);
-        /* The retained cell-grid primitive wraps an out-of-range X to zero;
-         * it clamps Y to the last retained row. Do not assert a new X policy. */
-        CHECK(actual.dwCursorPosition.X==0 && actual.dwCursorPosition.Y==42);
-        CHECK(ReadConsoleOutputCharacterW(owner->grid.page,&cell,1,(COORD){0,0},&count) && count==1 && cell=='I');
-        CHECK(ReadConsoleOutputCharacterW(owner->grid.page,&cell,1,(COORD){79,42},&count) && count==1 && cell=='Y');
-
-        for(index=0;index<ARRAYSIZE(heights);++index) {
-            logical=(SMALL_RECT){0,0,79,heights[index]-1};
-            CHECK(!test_prepare_vga(&owner->grid.page,&logical));
-            owner->grid.view=logical;
-            operation(CONSOLE_IO_SCREEN_INFO);
-            CHECK(!submit(owner) && reply.result);
-            CHECK(reply.state.width==80 && reply.state.height==heights[index] &&
-                reply.state.right==79 && reply.state.bottom==heights[index]-1);
-        }
-        for(index=0;index<ARRAYSIZE(input_heights);++index) {
-            logical=(SMALL_RECT){0,0,79,input_heights[index]-1};
-            CHECK(!test_prepare_vga(&owner->grid.page,&logical));
-            CHECK(logical.Right==79 && logical.Bottom==output_heights[index]-1);
-        }
-        logical=(SMALL_RECT){0,0,119,39};saved=logical;
-        CHECK(test_prepare_vga(&(HANDLE){INVALID_HANDLE_VALUE},&logical)==ERROR_INVALID_HANDLE);
-        CHECK(!memcmp(&logical,&saved,sizeof(saved)));
-        CHECK(!test_prepare_vga(&owner->grid.page,&logical));
-        CHECK(logical.Right==79 && logical.Bottom==42);
-        CHECK(ntvdm_console_return_height(40)==43);
-        /* The underlying storage operation must not round to VGA modes or
-         * force 80 columns. Only the worker's compatibility selector does. */
-        CHECK(!fixture_fit(&owner->grid.page,&logical,(COORD){100,35}));
-        CHECK(GetConsoleScreenBufferInfo(owner->grid.page,&actual));
-        CHECK(actual.dwSize.X==100 && actual.dwSize.Y==35 &&
-            logical.Right==99 && logical.Bottom==34);
-        CHECK(!fixture_fit(&owner->grid.page,&logical,(COORD){80,30}));
-        CHECK(GetConsoleScreenBufferInfo(owner->grid.page,&actual));
-        CHECK(actual.dwSize.X==80 && actual.dwSize.Y==30 &&
-            logical.Right==79 && logical.Bottom==29);
-        owner->grid.view=saved=logical;
-        CHECK(fixture_fit(&owner->grid.page,&logical,(COORD){0,25})==ERROR_INVALID_PARAMETER);
-        CHECK(fixture_fit(&owner->grid.page,&logical,(COORD){80,0})==ERROR_INVALID_PARAMETER);
-        CHECK(fixture_fit(&owner->grid.page,&logical,(COORD){-1,25})==ERROR_INVALID_PARAMETER);
-        CHECK(!memcmp(&logical,&saved,sizeof(saved)));
-        CHECK(GetConsoleScreenBufferInfo(owner->grid.page,&actual) &&
-            actual.dwSize.X==80 && actual.dwSize.Y==30);
-        CHECK(fixture_fit(&(HANDLE){INVALID_HANDLE_VALUE},&logical,(COORD){80,28})==ERROR_INVALID_HANDLE);
-        CHECK(!memcmp(&logical,&saved,sizeof(saved)));
-        puts("PASS explicit text storage geometry: exact 100x35/80x30, invalid dimensions/handle preserve acknowledgement, no VGA selection");
-
-        puts("PASS DOS geometry: original five return modes and midpoint boundaries, no reflow, cursor-visible rows, clamped cursor, failure does not acknowledge");
-    }
-    HANDLE page=owner->grid.page;owner->grid.page=INVALID_HANDLE_VALUE;
-    operation(CONSOLE_IO_CURRENT_FONT);
-    CHECK(!submit(owner) && !reply.result &&
-        reply.error==ERROR_INVALID_HANDLE && !reply.state.count && !reply.bytes);
-    operation(CONSOLE_IO_FONT_SIZE);
-    CHECK(!submit(owner) && !reply.result &&
-        reply.error==ERROR_INVALID_HANDLE && !reply.state.x && !reply.state.y);
-    operation(CONSOLE_IO_SCREEN_INFO);
-    CHECK(!submit(owner) && !reply.result && reply.error==ERROR_INVALID_HANDLE);
-    owner->grid.page=page;
+    SHORT heights[]={22,23,24,25,26,27,28,30,35,36,40,43,46,47,50};
+    SHORT expected[]={22,22,25,25,25,28,28,28,28,43,43,43,43,50,50};
+    for(unsigned i=0;i<ARRAYSIZE(heights);i++)CHECK(ntvdm_console_return_height(heights[i])==expected[i]);
+    CHECK(!fixture_prepare(owner,(COORD){120,60}));
+    frontend_grid *g=&owner->grid;
+    for(int row=0;row<60;row++)for(int x=0;x<120;x++)g->cells[row*120+x].Char.UnicodeChar='A'+row%26;
+    g->state.x=99;g->state.y=50;
+    CHECK(!fixture_prepare(owner,(COORD){80,43}));
+    CHECK(g->state.x==0 && g->state.y==42 && g->cells[0].Char.UnicodeChar=='I' && g->cells[80*43-1].Char.UnicodeChar=='Y');
+    CHECK(!fixture_prepare(owner,(COORD){100,35}) && g->view.Right==99 && g->view.Bottom==34);
+    CHECK(!fixture_prepare(owner,(COORD){80,30}));
+    CHECK(fixture_prepare(owner,(COORD){0,25})==ERROR_INVALID_DATA);
+    CHECK(fixture_prepare(owner,(COORD){80,0})==ERROR_INVALID_DATA);
+    CHECK(fixture_prepare(owner,(COORD){-1,25})==ERROR_INVALID_DATA);
+    CHECK(g->state.width==80 && g->state.height==30);
     ntcon_finish(owner);
     CHECK(!frontend_session_destroy(owner));
-    puts("PASS: real Console stream/scroll/fill/cursor/mode, errors and payload bounds");
+    puts("PASS: snapshot geometry, native sparse frames, input, titles, errors and payload bounds");
     return 0;
 }

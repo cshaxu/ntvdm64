@@ -200,7 +200,19 @@ int main(int argc,char **argv)
     frontend_session *a=NULL;
     CHECK(!frontend_session_create(&a) && !fixture_attach(a));
     CHECK(!a->window && !title(a,"Frontend controller A"));
+    /* A hotkey between readers has no attached mouse to synthesize ENTER. */
+    ntcon_finish(a);
     CHECK(!modal(a,TRUE) && !enter_window(a));
+    CHECK(WaitForSingleObject(a->input_ready,0)==WAIT_OBJECT_0);
+    console_io_input event;
+    console_io_reply route={.data=(BYTE *)&event};
+    console_io_request read={.operation=CONSOLE_IO_PEEK_INPUT,.state.count=1};
+    CHECK(!fixture_send(a,&read,&route) && route.state.input && !route.state.count);
+    CHECK(WaitForSingleObject(a->input_ready,0)==WAIT_OBJECT_0);
+    read.operation=CONSOLE_IO_READ_INPUT;
+    CHECK(!fixture_send(a,&read,&route) && route.state.input && !route.state.count);
+    CHECK(WaitForSingleObject(a->input_ready,0)==WAIT_TIMEOUT);
+    CHECK(!fixture_attach(a));
     HWND wa=lookup("Frontend controller A");
     CHECK(wa && IsWindowVisible(wa));
     {

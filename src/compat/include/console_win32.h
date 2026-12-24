@@ -1,6 +1,5 @@
 #pragma once
 #include <windows.h>
-BOOL WINAPI MvdmWriteConsoleA(HANDLE h,const void *p,DWORD n,LPDWORD written,LPVOID unused);
 BOOL WINAPI MvdmSetConsoleCursorPosition(HANDLE h,COORD pos);
 BOOL WINAPI MvdmSetConsoleScreenBufferSize(HANDLE h,COORD size);
 BOOL WINAPI MvdmSetConsoleWindowInfo(HANDLE h,BOOL absolute,const SMALL_RECT *r);
@@ -16,9 +15,7 @@ COORD WINAPI MvdmGetConsoleFontSize(HANDLE h,DWORD index);
 UINT WINAPI MvdmGetConsoleCP(void);
 UINT WINAPI MvdmGetConsoleOutputCP(void);
 BOOL WINAPI MvdmReadConsoleOutputA(HANDLE h,CHAR_INFO *p,COORD size,COORD origin,SMALL_RECT *rect);
-BOOL WINAPI MvdmWriteConsoleOutputA(HANDLE h,const CHAR_INFO *p,COORD size,COORD origin,SMALL_RECT *rect);
 #ifndef MVDM_CONSOLE_API_IMPLEMENTATION
-#define WriteConsoleA MvdmWriteConsoleA
 #define SetConsoleCursorPosition MvdmSetConsoleCursorPosition
 #define SetConsoleScreenBufferSize MvdmSetConsoleScreenBufferSize
 #define SetConsoleWindowInfo MvdmSetConsoleWindowInfo
@@ -34,5 +31,4 @@ BOOL WINAPI MvdmWriteConsoleOutputA(HANDLE h,const CHAR_INFO *p,COORD size,COORD
 #define GetConsoleCP MvdmGetConsoleCP
 #define GetConsoleOutputCP MvdmGetConsoleOutputCP
 #define ReadConsoleOutputA MvdmReadConsoleOutputA
-#define WriteConsoleOutputA MvdmWriteConsoleOutputA
 #endif

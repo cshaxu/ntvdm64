@@ -31,40 +31,36 @@ static DWORD client_input(frontend_console *c,const console_io_request *q,consol
         memset(wire,0,r->bytes);
         for(DWORD i=0;i<n;i++)memcpy(wire+i,records+i,sizeof(*records));
     }
+    r->state.input=text_required;
     r->state.count=n;
     return 0;
 }
 static DWORD client_apply(frontend_console *c,const console_io_request *q,console_io_reply *r)
 {
     frontend_session *s=&c->session;
-    if(!s->grid.page){
-        CONSOLE_SCREEN_BUFFER_INFO info;
-        if(!GetConsoleScreenBufferInfo(c->output,&info) || !GetConsoleMode(c->input,&s->grid.input_mode))return GetLastError();
-        s->grid.view=info.srWindow;
-        s->grid.page=c->output;
+    if(!s->original){
+        s->original=c->output;s->input_handle=c->input;
+        DWORD init=grid_init(s,c->output);
+        if(init)return init;
     }
+    s->window=text_required;
     switch(q->operation) {
     case CONSOLE_IO_READ_INPUT:case CONSOLE_IO_PEEK_INPUT:case CONSOLE_IO_PREPEND_KEYS:return client_input(c,q,r);
     case CONSOLE_IO_WINDOW_QUERY:s->window=text_required;return metadata_op(s,q,r);
-    case CONSOLE_IO_BARRIER:case CONSOLE_IO_PRESENT_BARRIER:return 0;
+    case CONSOLE_IO_PRESENT_BARRIER:return 0;
     case CONSOLE_IO_SET_TITLE_A:case CONSOLE_IO_GET_TITLE_A:case CONSOLE_IO_KEYBOARD_LAYOUT:
         return metadata_op(s,q,r);
     case CONSOLE_IO_VIDEO_BEGIN:return frontend_video_begin(&c->video,q->state.mode,(const void *)q->data);
     case CONSOLE_IO_VIDEO_TEXT:return frontend_video_text(&c->video,q->state.mode);
     case CONSOLE_IO_VIDEO_DATA:return frontend_video_data(&c->video,q->state.mode,q->state.count,q->data,q->bytes);
-    case CONSOLE_IO_PREPARE_TEXT_REGION: {
+    case CONSOLE_IO_SNAPSHOT_BEGIN: {
         if(!dos_active)abort();
         ++prepare_calls;
         if(prepare_error)return prepare_error;
         break;
     }
     }
-    DWORD error=grid_op(s,q,r,&(BOOL){0});
-    if(!error && c->output!=s->grid.page){
-        if(!SetConsoleActiveScreenBuffer(s->grid.page))return GetLastError();
-        c->output=s->grid.page;
-    }
-    return error;
+    return apply(s,q,r,&(frontend_base_result){TRUE});
 }
 static DWORD frontend_console_dispatch(frontend_console *c,const console_io_request *q,console_io_reply *r)
 {

@@ -3,7 +3,10 @@
 #include <windows.h>
 #include <stdio.h>
 #include "../../../src/lib-win32/process-hook/startup_hooks.h"
-BOOL WINAPI MvdmWriteConsoleA(HANDLE,const VOID*,DWORD,LPDWORD,LPVOID);
+#ifdef WIN31_CONSOLE_FIXTURE
+BOOL WINAPI FixtureWriteConsoleA(HANDLE,const VOID*,DWORD,LPDWORD,LPVOID);
+#define WriteConsoleA FixtureWriteConsoleA
+#endif
 typedef BOOL (WINAPI *WriteFn)(HANDLE,const VOID*,DWORD,LPDWORD,LPVOID);
 static WriteFn original_write;
 static HANDLE log_handle=INVALID_HANDLE_VALUE;
@@ -25,7 +28,7 @@ static void __cdecl initialize_trace(void) {
     log_handle=CreateFileW(path,FILE_APPEND_DATA,FILE_SHARE_READ|FILE_SHARE_WRITE,NULL,OPEN_ALWAYS,0,NULL);
     if(log_handle==INVALID_HANDLE_VALUE)ExitProcess(127);
     InitializeCriticalSection(&log_lock);
-    original_write=MvdmWriteConsoleA;
+    original_write=WriteConsoleA;
     DWORD error=process_hook_startup_begin();
     if(!error)error=process_hook_startup_attach(&original_write,(void *)observed_write);
     if(error){process_hook_startup_abort();ExitProcess(127);}

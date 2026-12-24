@@ -333,10 +333,16 @@ DWORD ntvwm_capture_begin(ntvwm_capture *c)
 DWORD ntvwm_capture_read(ntvwm_capture *c,DWORD offset,CHAR_INFO *cells,DWORD capacity,DWORD *count)
 {
     *count=0;
-    DWORD width=c->info.dwSize.X,total=width*c->info.dwSize.Y;
+    SMALL_RECT r=c->info.srWindow;
+    DWORD width=c->viewport?r.Right-r.Left+1:c->info.dwSize.X;
+    DWORD total=width*(c->viewport?r.Bottom-r.Top+1:c->info.dwSize.Y);
     if(offset>=total || !cells || !capacity)return ERROR_INVALID_PARAMETER;
     SMALL_RECT expected;
     COORD tile=ntvwm_cell_tile(width,offset,min(total-offset,capacity),&expected);
+    if(c->viewport){
+        expected.Left+=r.Left;expected.Right+=r.Left;
+        expected.Top+=r.Top;expected.Bottom+=r.Top;
+    }
     SMALL_RECT area=expected;
     BOOL read=ReadConsoleOutputW(c->buffer,cells,tile,(COORD){0},&area);
     DWORD error=read ? 0 : GetLastError();

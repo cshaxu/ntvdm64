@@ -95,9 +95,8 @@ static DWORD publish(frontend_session *s)
     return SetEvent(s->wake)?0:GetLastError();
 }
 
-static DWORD window_info(frontend_session *s,const console_io_state *in,console_io_state *out)
+static DWORD window_info(const console_io_state *in,console_io_state *out)
 {
-    if(in->mode==CONSOLE_WINDOW_TEXT_FRAME_REQUIRED){out->left=s->window;return 0;}
     HWND hwnd=GetConsoleWindow();
     POINT point={in->x,in->y};
     RECT area;
@@ -120,7 +119,7 @@ static DWORD metadata_op(frontend_session *s,const console_io_request *q,console
     DWORD n=q->state.count;
     SetLastError(0);
     switch(q->operation){
-    case CONSOLE_IO_WINDOW_QUERY:return window_info(s,&q->state,&r->state);
+    case CONSOLE_IO_WINDOW_QUERY:return window_info(&q->state,&r->state);
     case CONSOLE_IO_WINDOW_MODAL:
         if(!n || n>(q->state.mode?MAXDWORD-s->holds:s->holds))return ERROR_INVALID_PARAMETER;
         s->holds=q->state.mode?s->holds+n:s->holds-n;
@@ -185,7 +184,10 @@ static DWORD repaint(frontend_session *s)
         }else if(kvm_session_set_title(s->kvm,utf8))return ERROR_IO_DEVICE;
         s->caption_changed=FALSE;
     }
-    if(switching)InterlockedExchange(&s->window,window);
+    if(switching){
+        InterlockedExchange(&s->window,window);
+        if(!SetEvent(s->input_ready))return GetLastError();
+    }
     if(window && s->frozen!=!!s->holds){
         s->frozen=!!s->holds;
         if(kvm_session_set_frozen(s->kvm,!!s->frozen))return ERROR_IO_DEVICE;
@@ -226,7 +228,7 @@ static DWORD handle(frontend_session *s,message *m)
 static DWORD detach(frontend_session *s)
 {
     if(!s->broker)return 0;
-    DWORD error=s->fault?s->fault:grid_materialize(s);
+    DWORD error=s->fault;
     input_finish(s);
     s->bound=FALSE;
     lib_status status=console_broker_destroy(s->broker);
@@ -249,16 +251,14 @@ static DWORD attach(frontend_session *s)
 {
     if(s->bound)return ERROR_BUSY;
     if(!s->broker){
-        if(!s->grid.page){
-            DWORD error=grid_init(s,s->original);
-            if(error)return error;
-        }
+        DWORD error=grid_init(s,s->original);
+        if(error)return error;
         if(kvm_session_create_console(s->kvm) ||
            console_broker_create(kvm_session_console(s->kvm),LIB_CONSOLE_RAW_EVENTS,&s->broker))return ERROR_IO_DEVICE;
         s->inherited=FALSE;
         GetConsoleTitleA(s->caption,sizeof s->caption);
         s->caption[sizeof s->caption-1]=0;
-        DWORD error=publish(s);
+        error=publish(s);
         if(error)return error;
     }
     DWORD error=s->frame && s->frame->graphics?0:input_begin(s);
@@ -391,8 +391,8 @@ static DWORD start_controller(frontend_session *s)
     DWORD rights=GENERIC_READ|GENERIC_WRITE,share=FILE_SHARE_READ|FILE_SHARE_WRITE;
     s->input_handle=CreateFileW(L"CONIN$",rights,share,NULL,OPEN_EXISTING,0,NULL);
     s->original=CreateFileW(L"CONOUT$",rights,share,NULL,OPEN_EXISTING,0,NULL);
-    DWORD error=grid_init(s,s->original);
-    if(error)return error;
+    if(s->input_handle==INVALID_HANDLE_VALUE || s->original==INVALID_HANDLE_VALUE)return ERROR_INVALID_HANDLE;
+    DWORD error=0;
     const lib_u8 chord=LIB_KEY_MODIFIER_CONTROL|LIB_KEY_MODIFIER_ALT;
     kvm_session_options config={
         .delivery={receive,s,failed,s},

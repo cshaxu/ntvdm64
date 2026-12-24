@@ -18,8 +18,6 @@ void DoMouseInterrupt(void) {}
 #include "common/protocol/frontend_protocol.h"
 static BOOL native_write_cells(HANDLE output,const CHAR_INFO *buffer,COORD size,
     COORD origin,PSMALL_RECT region) { return WriteConsoleOutputA(output,buffer,size,origin,region); }
-static BOOL native_read_cells(HANDLE output,PCHAR_INFO buffer,COORD size,
-    COORD origin,PSMALL_RECT region) { return ReadConsoleOutputA(output,buffer,size,origin,region); }
 static BOOL native_set_size(HANDLE output,COORD size) { return SetConsoleScreenBufferSize(output,size); }
 static BOOL native_write(HANDLE output,const char *text,DWORD *written)
 { return WriteConsoleA(output,text,1,written,NULL); }
@@ -251,112 +249,51 @@ static int variable_video_case(void)
     printf("PASS variable records: 307200B uses BEGIN+one payload; 1310720B uses BEGIN+two payload parts and one final reply\n");
     return 0;
 }
-/* Exercise protocol operations directly when COMMAND has no API wrapper. */
-static console_io_reply exchange_state(console_io_request request)
-{
-    compat_console_endpoint *endpoint=owner.host_context.console_endpoint;
-    console_io_reply reply;
-    EnterCriticalSection(&endpoint->lock);
-    CHECK(!ntcon_worker_exchange(&endpoint->channel,&request,&reply));
-    CHECK(!reply.bytes);
-    LeaveCriticalSection(&endpoint->lock);
-    return reply;
-}
-
+/* Read the immutable acquisition snapshot through the calls used by XP. */
 static void check_cell_transfers(HANDLE local,SHORT screen_width)
 {
-    CHAR_INFO grid[12],readback[12];
-    COORD grid_size={4,3},grid_origin={1,1};
-    SMALL_RECT grid_rect={-1,3,1,4};
-    int i;
-    for (i=0;i<12;i++) {
-        grid[i].Char.UnicodeChar=(WCHAR)('A'+i);grid[i].Attributes=(WORD)(0x10+i);
-    }
-    CHECK(WriteConsoleOutputA(local,grid,grid_size,grid_origin,&grid_rect));
-    CHECK(grid_rect.Left==0 && grid_rect.Right==1 && grid_rect.Top==3 && grid_rect.Bottom==4);
-    memset(readback,0x55,sizeof(readback));
-    grid_rect.Left=-1;
-    CHECK(ReadConsoleOutputA(local,readback,grid_size,grid_origin,&grid_rect));
-    CHECK(grid_rect.Left==0 && grid_rect.Right==1 && grid_rect.Top==3 && grid_rect.Bottom==4);
+    DWORD sequence=peer_sequence;
+    CHAR_INFO grid[12],readback[12],large[5000];
+    COORD size={4,3},origin={1,1},zero={0};
+    SMALL_RECT r={-1,3,1,4};
+    memset(readback,0x55,sizeof readback);
+    CHECK(ReadConsoleOutputA(local,readback,size,origin,&r));
+    CHECK(r.Left==0 && r.Right==1 && r.Top==3 && r.Bottom==4);
     CHECK(readback[5].Char.UnicodeChar==0x5555 && readback[9].Char.UnicodeChar==0x5555);
-    for (i=6;i<12;i++) if(i%4>=2) {
-        CHECK(readback[i].Char.AsciiChar==grid[i].Char.AsciiChar &&
-            readback[i].Attributes==grid[i].Attributes);
+    for(int i=6;i<12;i++)if(i%4>=2)
+        CHECK(readback[i].Char.AsciiChar=='A'+i && readback[i].Attributes==0x10+i);
+    r=(SMALL_RECT){0,5,0,5};
+    CHECK(ReadConsoleOutputA(local,grid,(COORD){1,1},zero,&r));
+    CHECK(grid[0].Char.AsciiChar=='Z' && grid[0].Attributes==0x3f);
+    for(int h=1;h<=2;h++){
+        memset(large,0x55,sizeof large);
+        size=(COORD){5000/h,h};
+        r=(SMALL_RECT){0,6,size.X-1,5+h};
+        CHECK(ReadConsoleOutputA(local,large,size,zero,&r));
+        CHECK(r.Left==0 && r.Top==6 && r.Right==screen_width-1 && r.Bottom==5+h);
+        for(int j=0;j<h;j++){
+            CHAR_INFO *line=large+j*size.X;
+            CHECK(line[0].Char.AsciiChar=='T' && line[r.Right].Attributes==0x4e &&
+                line[r.Right+1].Char.UnicodeChar==0x5555);
+        }
     }
-    grid[0].Char.UnicodeChar='Z';grid[0].Attributes=0x3f;
-    grid_size.X=1;grid_size.Y=1;grid_origin.X=0;grid_origin.Y=0;
-    grid_rect.Left=0;grid_rect.Right=0;grid_rect.Top=5;grid_rect.Bottom=5;
-    CHECK(WriteConsoleOutputA(local,grid,grid_size,grid_origin,&grid_rect));
-    CHECK(ReadConsoleOutputA(local,readback,grid_size,grid_origin,&grid_rect));
-    CHECK(readback[0].Char.AsciiChar=='Z' && readback[0].Attributes==0x3f);
-    {
-        CHAR_INFO *large=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,5000*sizeof(CHAR_INFO));
-        COORD large_size={5000,1},zero={0,0};
-        SMALL_RECT large_rect={0,6,4999,6};
-        DWORD sequence=peer_sequence;
-        SMALL_RECT native_rect=large_rect;
-        CHECK(large);
-        for (i=0;i<5000;i++) { large[i].Char.UnicodeChar='T';large[i].Attributes=0x4e; }
-        CHECK(native_write_cells(frontend.output,large,large_size,zero,&native_rect));
-        CHECK(WriteConsoleOutputA(local,large,large_size,zero,&large_rect));
-        CHECK(peer_sequence==sequence+1 && large_rect.Left==0 && large_rect.Top==6 &&
-            large_rect.Right==screen_width-1 && !memcmp(&large_rect,&native_rect,sizeof(native_rect)));
-        memset(large,0x55,5000*sizeof(CHAR_INFO));
-        large_rect.Right=4999;
-        CHECK(ReadConsoleOutputA(local,large,large_size,zero,&large_rect));
-        CHECK(peer_sequence==sequence+2 && !memcmp(&large_rect,&native_rect,sizeof(native_rect)));
-        CHECK(large[0].Char.AsciiChar=='T' && large[large_rect.Right].Attributes==0x4e &&
-            large[large_rect.Right+1].Char.UnicodeChar==0x5555);
-        /* The first tile clipped on the right. A second row still needs a new tile. */
-        sequence=peer_sequence;
-        for(i=0;i<5000;i++){large[i].Char.UnicodeChar='T';large[i].Attributes=0x4e;}
-        large_size=(COORD){2500,2};
-        native_rect=large_rect=(SMALL_RECT){0,6,2499,7};
-        CHECK(native_write_cells(frontend.output,large,large_size,zero,&native_rect));
-        CHECK(WriteConsoleOutputA(local,large,large_size,zero,&large_rect));
-        CHECK(peer_sequence==sequence+2 && large_rect.Left==0 &&
-            large_rect.Top==6 && large_rect.Right==screen_width-1);
-        CHECK(!memcmp(&large_rect,&native_rect,sizeof(native_rect)));
-        memset(large,0x55,5000*sizeof(CHAR_INFO));large_rect.Right=2499;
-        CHECK(ReadConsoleOutputA(local,large,large_size,zero,&large_rect));
-        CHECK(large[0].Char.AsciiChar=='T' && large[large_rect.Right].Attributes==0x4e &&
-            large[large_rect.Right+1].Char.UnicodeChar==0x5555);
-        CHECK(large[2500].Char.AsciiChar=='T' && large[2500+large_rect.Right].Attributes==0x4e && peer_sequence==sequence+4);
-        large_size=(COORD){5000,1};
-        native_rect=large_rect=(SMALL_RECT){4096,6,4999,6};
-        CHECK(!native_read_cells(frontend.output,large,large_size,zero,&native_rect) &&
-            GetLastError()==ERROR_INVALID_PARAMETER);
-        CHECK(!ReadConsoleOutputA(local,large,large_size,zero,&large_rect) &&
-            GetLastError()==ERROR_INVALID_PARAMETER);
-        CHECK(!memcmp(&large_rect,&native_rect,sizeof(native_rect)));
-        HeapFree(GetProcessHeap(),0,large);
-    }
-    /* A whole-width tile starting on the second source row is contiguous. */
-    grid_size.X=4;grid_size.Y=3;grid_origin.Y=1;
-    grid_rect.Left=0;grid_rect.Right=3;grid_rect.Top=3;grid_rect.Bottom=4;
-    CHECK(WriteConsoleOutputA(local,grid,grid_size,grid_origin,&grid_rect));
-    CHECK(native_read_cells(frontend.output,readback,grid_size,grid_origin,&grid_rect));
-    for (i=4;i<12;i++)
-        CHECK(readback[i].Char.AsciiChar==grid[i].Char.AsciiChar &&
-            readback[i].Attributes==grid[i].Attributes);
-
-    /* NTVWM sends wide cells directly. Verify the actual pipe and frontend
-     * preserve non-ASCII glyphs and attributes without an ANSI conversion. */
-    {
-        compat_console_endpoint *endpoint=owner.host_context.console_endpoint;
-        console_io_request q={0};
-        console_io_reply reply;
-        for(i=0;i<12;i++)grid[i].Char.UnicodeChar=(WCHAR)(0x2500+i);
-        q.operation=CONSOLE_IO_WRITE_CELLS_W;
-        q.state.width=4;q.state.height=3;q.state.right=3;q.state.top=3;q.state.bottom=5;
-        q.data=(BYTE *)grid;q.bytes=sizeof(grid);
-        EnterCriticalSection(&endpoint->lock);
-        CHECK(!ntcon_worker_exchange(&endpoint->channel,&q,&reply));
-        q.operation=CONSOLE_IO_READ_CELLS_W;q.data=NULL;q.bytes=0;
-        CHECK(!ntcon_worker_exchange(&endpoint->channel,&q,&reply));
-        CHECK(reply.bytes==sizeof(grid) && !memcmp(reply.data,grid,sizeof(grid)));
-        LeaveCriticalSection(&endpoint->lock);
-    }
+    r=(SMALL_RECT){4096,6,4999,6};
+    CHECK(!ReadConsoleOutputA(local,large,(COORD){5000,1},zero,&r) && GetLastError()==ERROR_INVALID_PARAMETER);
+    r=(SMALL_RECT){0,3,3,4};
+    CHECK(ReadConsoleOutputA(local,grid,(COORD){4,3},(COORD){0,1},&r));
+    CHECK(grid[4].Char.AsciiChar=='G' && grid[8].Char.AsciiChar=='K' && peer_sequence==sequence);
+}
+static void seed_cells(void)
+{
+    CHAR_INFO data[80*25];
+    COORD n={80,25};
+    SMALL_RECT r={0,0,79,24};
+    for(int i=0;i<80*25;i++)data[i]=(CHAR_INFO){.Char.AsciiChar=(CHAR)('A'+i/80),.Attributes=(WORD)(i%80==79?0x1e:7)};
+    for(int i=6;i<12;i++)if(i%4>=2)data[(i/4+2)*80+i%4-2]=(CHAR_INFO){.Char.AsciiChar=(CHAR)('A'+i),.Attributes=(WORD)(0x10+i)};
+    data[5*80]=(CHAR_INFO){.Char.AsciiChar='Z',.Attributes=0x3f};
+    for(int i=6*80;i<8*80;i++)data[i]=(CHAR_INFO){.Char.AsciiChar='T',.Attributes=0x4e};
+    CHECK(native_write_cells(frontend.output,data,n,(COORD){0},&r));
+    CHECK(r.Right==79 && r.Bottom==24);
 }
 
 int main(int argc,char **argv)
@@ -366,8 +303,7 @@ int main(int argc,char **argv)
     CONSOLE_CURSOR_INFO cursor={20,FALSE},actual;
     COORD p={2,1};
     DWORD count;
-    char cells[4]={0},untouched;
-    WORD attributes[3];
+    char untouched;
     int i;
     HANDLE stable_wait;
     BOOL broken_video=argc==2 && !strcmp(argv[1],"--broken-video");
@@ -399,11 +335,13 @@ int main(int argc,char **argv)
     CHECK(local!=INVALID_HANDLE_VALUE && frontend.output!=INVALID_HANDLE_VALUE &&
         frontend.input!=INVALID_HANDLE_VALUE);
     CHECK(SetConsoleActiveScreenBuffer(frontend.output));
+    seed_cells();
     stop=CreateEventW(NULL,TRUE,FALSE,NULL);video_wait=CreateEventW(NULL,TRUE,FALSE,NULL);CHECK(stop && video_wait);
     frontend.session.wake=CreateEventW(NULL,FALSE,FALSE,NULL);CHECK(frontend.session.wake);
     create_transport();
     if(variable_video) {
         int result=variable_video_case();
+        grid_dispose(&frontend.session);
         CloseHandle(local);CloseHandle(frontend.output);CloseHandle(frontend.input);CloseHandle(frontend.session.wake);
         CloseHandle(video_wait);CloseHandle(stop);CloseHandle(fault_reported);
         return result;
@@ -454,7 +392,7 @@ int main(int argc,char **argv)
                 GetLastError()==ERROR_INVALID_PARAMETER);
             {
                 LONG values[4]={0};
-                CHECK(!ntvdm_console_window_query(CONSOLE_WINDOW_TEXT_FRAME_REQUIRED,values) &&
+                CHECK(!ntvdm_console_window_query(CONSOLE_WINDOW_ICONIC,values) &&
                     GetLastError()==ERROR_NOT_READY);
             }
             CHECK(frontend.video.serial==serial && !dos_active);
@@ -514,7 +452,7 @@ int main(int argc,char **argv)
         CHECK(compat_host_context_unbind(&owner.host_context)); bound=NULL;
         CHECK(!GetConsoleScreenBufferInfo(alias,&info) && !GetConsoleMode(alias,&mode));
         CHECK(compat_host_context_bind(&owner.host_context)); bound=&owner;
-        CHECK(GetConsoleMode(alias,&mode) && mode==expected && peer_sequence==sequence+1);
+        CHECK(GetConsoleMode(alias,&mode) && mode==expected && peer_sequence==sequence);
         CHECK(CloseHandle(alias) && CloseHandle(input) && CloseHandle(unrelated));
         puts("PASS local Console identities, direction, duplicate/close and unrelated-handle rejection");
     }
@@ -637,13 +575,15 @@ int main(int argc,char **argv)
         UINT input_cp=native_input_cp(),output_cp=native_output_cp();
         CHECK(input_cp && output_cp);
         CHECK(SetConsoleCP(437) && SetConsoleOutputCP(850));
-        CHECK(GetConsoleCP()==437 && peer_sequence==sequence+1);
-        CHECK(GetConsoleOutputCP()==850 && peer_sequence==sequence+2);
+        CHECK(GetConsoleCP()==input_cp && GetConsoleOutputCP()==output_cp && peer_sequence==sequence);
         CHECK(compat_host_context_unbind(&owner.host_context)); bound=NULL;
-        CHECK(GetConsoleCP()==437 && GetConsoleOutputCP()==850);
-        CHECK(peer_sequence==sequence+2);
-        CHECK(SetConsoleCP(input_cp) && SetConsoleOutputCP(output_cp));
+        CHECK(GetConsoleCP()==437 && GetConsoleOutputCP()==850 && peer_sequence==sequence);
         CHECK(compat_host_context_bind(&owner.host_context)); bound=&owner;
+        CHECK(ntvdm_console_set_active(FALSE) && ntvdm_console_set_active(TRUE));
+        CHECK(GetConsoleCP()==437 && GetConsoleOutputCP()==850 && peer_sequence==3);
+        CHECK(SetConsoleCP(input_cp) && SetConsoleOutputCP(output_cp));
+        CHECK(ntvdm_console_set_active(FALSE) && ntvdm_console_set_active(TRUE));
+        CHECK(GetConsoleCP()==input_cp && GetConsoleOutputCP()==output_cp && peer_sequence==3);
     }
     HANDLE remote=MvdmCreateFileW(L"CONOUT$",GENERIC_WRITE,FILE_SHARE_WRITE,NULL,OPEN_EXISTING,0,NULL);
     HANDLE keys=MvdmCreateFileA("CONIN$",GENERIC_READ,FILE_SHARE_READ,NULL,OPEN_EXISTING,0,NULL);
@@ -659,33 +599,31 @@ int main(int argc,char **argv)
         BOOL accepted=InvalidateConsoleDIBits(remote,&rect);
         CHECK(SetStdHandle(STD_OUTPUT_HANDLE,saved));
         CHECK(accepted && peer_sequence==sequence);
+        CHECK(FillConsoleOutputCharacterA(remote,'#',3,(COORD){0,0},&count) && count==3);
+        CHECK(FillConsoleOutputAttribute(remote,0x2e,3,(COORD){0,0},&count) && count==3);
+        for(i=0;i<3;i++)CHECK(plane[4*i]=='#' && plane[4*i+1]==0x2e);
+        CHECK(peer_sequence==sequence);
         compat_host_text_clear(&owner.host_context);
     }
     stable_wait=GetConsoleInputWaitHandle();
     {
         CONSOLE_FONT_INFO expected,font;
         COORD size,expected_size;
-        DWORD sequence=peer_sequence,error;
-        BOOL maximum;
-        for (maximum=FALSE;maximum<=TRUE;++maximum) {
-            CHECK(native_font(frontend.output,maximum,&expected));
+        DWORD sequence=peer_sequence;
+        CHECK(native_font(frontend.output,TRUE,&expected));
+        expected_size=native_font_size(frontend.output,expected.nFont);
+        for(BOOL maximum=FALSE;maximum<=TRUE;++maximum){
             CHECK(GetCurrentConsoleFont(remote,maximum,&font));
-            CHECK(!memcmp(&font,&expected,sizeof(font)));
-            expected_size=native_font_size(frontend.output,font.nFont);
             size=GetConsoleFontSize(remote,font.nFont);
-            CHECK(size.X==expected_size.X && size.Y==expected_size.Y);
+            CHECK(size.X==8 && size.Y==expected_size.Y && peer_sequence==sequence);
         }
-        CHECK(peer_sequence==sequence+4);
-        expected_size=native_font_size(frontend.output,0xffffffffu);error=GetLastError();
         size=GetConsoleFontSize(remote,0xffffffffu);
-        CHECK(size.X==expected_size.X && size.Y==expected_size.Y);
-        if (!size.X && !size.Y) CHECK(GetLastError()==error);
-        CHECK(peer_sequence==sequence+5);
+        CHECK(!size.X && !size.Y && GetLastError()==ERROR_INVALID_PARAMETER);
         CHECK(compat_host_context_unbind(&owner.host_context)); bound=NULL;
         CHECK(native_font(local,FALSE,&expected));
         CHECK(GetCurrentConsoleFont(local,FALSE,&font) && !memcmp(&font,&expected,sizeof(font)));
         expected_size=native_font_size(local,font.nFont);size=GetConsoleFontSize(local,font.nFont);
-        CHECK(size.X==expected_size.X && size.Y==expected_size.Y && peer_sequence==sequence+5);
+        CHECK(size.X==expected_size.X && size.Y==expected_size.Y && peer_sequence==sequence);
         CHECK(compat_host_context_bind(&owner.host_context)); bound=&owner;
     }
     CHECK(stable_wait && WaitForSingleObject(stable_wait,0)==WAIT_TIMEOUT);
@@ -806,18 +744,11 @@ int main(int argc,char **argv)
         CHECK(ntvdm_console_read_input_tagged(keys,received,NULL,5,&count,TRUE,NULL,0) && count==0);
         CHECK(peer_sequence==before_sequence+9);
     }
-    {
-        console_io_request q={0};
-        q.operation=CONSOLE_IO_ATTRIBUTE;q.state.attribute=0x1f;
-        CHECK(exchange_state(q).result);
-    }
-    CHECK(WriteConsoleA(remote,"ABC",3,&count,NULL) && count==3);
-    CHECK(ReadConsoleOutputCharacterA(frontend.output,cells,3,p,&count) && !memcmp(cells,"ABC",3));
+    DWORD local_sequence=peer_sequence;
+    CHECK(!WriteConsoleA(remote,"ABC",3,&count,NULL) && peer_sequence==local_sequence);
     CHECK(ReadConsoleOutputCharacterA(local,&untouched,1,p,&count) && untouched==' ');
-    CHECK(GetConsoleScreenBufferInfo(remote,&info) && info.dwCursorPosition.X==5 &&
-        info.dwCursorPosition.Y==1 && info.wAttributes==0x1f);
+    CHECK(GetConsoleScreenBufferInfo(remote,&info) && info.dwCursorPosition.X==p.X && info.dwCursorPosition.Y==p.Y);
     CHECK(SetConsoleCursorInfo(remote,&cursor));
-    CHECK(native_cursor(frontend.output,&actual) && actual.dwSize==20 && !actual.bVisible);
     CHECK(GetConsoleCursorInfo(remote,&actual) && actual.dwSize==20 && !actual.bVisible);
     {
         DWORD local_mode,remote_mode,observed,input_mode;
@@ -825,7 +756,8 @@ int main(int argc,char **argv)
         CHECK(native_set_mode(local,local_mode ^ ENABLE_WRAP_AT_EOL_OUTPUT));
         CHECK(GetConsoleMode(remote,&observed) && observed==remote_mode);
         CHECK(SetConsoleMode(remote,remote_mode ^ ENABLE_WRAP_AT_EOL_OUTPUT));
-        CHECK(native_get_mode(frontend.output,&observed) && observed==(remote_mode ^ ENABLE_WRAP_AT_EOL_OUTPUT));
+        CHECK(GetConsoleMode(remote,&observed) && observed==(remote_mode ^ ENABLE_WRAP_AT_EOL_OUTPUT));
+        CHECK(native_get_mode(frontend.output,&observed) && observed==remote_mode);
         CHECK(native_get_mode(local,&observed) && observed==(local_mode ^ ENABLE_WRAP_AT_EOL_OUTPUT));
         CHECK(native_set_mode(local,local_mode) && SetConsoleMode(remote,remote_mode));
         CHECK(native_get_mode(frontend.input,&input_mode));
@@ -834,26 +766,14 @@ int main(int argc,char **argv)
         CHECK(native_get_mode(frontend.input,&observed) && observed==input_mode);
         CHECK(SetConsoleMode(keys,input_mode));
     }
-    CHECK(FillConsoleOutputCharacterA(remote,'#',3,p,&count) && count==3);
-    CHECK(FillConsoleOutputAttribute(remote,0x2e,3,p,&count) && count==3);
-    {
-        CHAR_INFO row[3];
-        SMALL_RECT area={2,1,4,1};
-        COORD size={3,1},origin={0,0};
-        CHECK(ReadConsoleOutputA(remote,row,size,origin,&area));
-        area.Top=area.Bottom=p.Y=2;
-        CHECK(WriteConsoleOutputA(remote,row,size,origin,&area));
-    }
-    CHECK(ReadConsoleOutputCharacterA(frontend.output,cells,3,p,&count) && !memcmp(cells,"###",3));
-    CHECK(ReadConsoleOutputAttribute(frontend.output,attributes,3,p,&count) &&
-        attributes[0]==0x2e && attributes[1]==0x2e && attributes[2]==0x2e);
+    CHECK(peer_sequence==local_sequence);
     check_cell_transfers(remote,info.dwSize.X);
     p.X=-1;
     CHECK(!SetConsoleCursorPosition(remote,p) && GetLastError()==ERROR_INVALID_PARAMETER);
     p.X=1;
     CHECK(SetConsoleCursorPosition(remote,p)); /* A native error must not poison the channel. */
     {
-        CHAR_INFO resize_cells[80*25],crop[40*12];
+        CHAR_INFO crop[40*12];
         COORD full={80,25},cropped_size={40,12},zero={0,0},cursor_position={70,20};
         SMALL_RECT window={0,0,19,9},rectangle={0,0,79,24};
         CONSOLE_SCREEN_BUFFER_INFO local_before,local_after;
@@ -866,11 +786,6 @@ int main(int argc,char **argv)
             fprintf(stderr,"resize remote=%lu native=%d error=%lu\n",remote_error,native_ok,GetLastError());
             CHECK(FALSE);
         }
-        for(y=0;y<25;y++) for(x=0;x<80;x++) {
-            resize_cells[y*80+x].Char.UnicodeChar=(WCHAR)('A'+y);
-            resize_cells[y*80+x].Attributes=(WORD)(x==79 ? 0x1e : 7);
-        }
-        CHECK(WriteConsoleOutputA(remote,resize_cells,full,zero,&rectangle));
         CHECK(SetConsoleCursorPosition(remote,cursor_position));
         CHECK(MvdmSetConsoleScreenBufferSize(remote,cropped_size));
         CHECK(GetConsoleScreenBufferInfo(remote,&info) && info.dwSize.X==40 && info.dwSize.Y==12 &&
@@ -1008,13 +923,15 @@ int main(int argc,char **argv)
         CHECK(MvdmCloseConsoleHandle(surface));CHECK(CloseHandle(graphics.hMutex));
     }
     {
-        LONG values[4]={0};
         PALETTEENTRY palette[16]={0},copied[16];
-        CHECK(ntvdm_console_window_query(CONSOLE_WINDOW_TEXT_FRAME_REQUIRED,values)==1 && !values[0]);
-        text_required=TRUE;
-        CHECK(ntvdm_console_window_query(CONSOLE_WINDOW_TEXT_FRAME_REQUIRED,values)==1 && values[0]==1);
-        text_required=FALSE;
-        CHECK(ntvdm_console_window_query(CONSOLE_WINDOW_TEXT_FRAME_REQUIRED,values)==1 && !values[0]);
+        compat_console_endpoint *ep=owner.host_context.console_endpoint;
+        INPUT_RECORD input;
+        CHECK(!ep->window && FlushConsoleInputBuffer(frontend.input));
+        for(i=0;i<2;i++){
+            text_required=!i;
+            CHECK(ntvdm_console_read_input_tagged(keys,&input,NULL,1,&count,TRUE,NULL,0));
+            CHECK(!count && ep->window==text_required);
+        }
         CHECK(!ntvdm_console_text_palette(copied) && GetLastError()==ERROR_NO_DATA);
         palette[9].peRed=0x12;palette[9].peGreen=0x34;palette[9].peBlue=0x56;
         NtvdmConsoleTextColours(palette);
@@ -1083,9 +1000,8 @@ int main(int argc,char **argv)
         CHECK(SetConsoleCursorPosition(remote,(COORD){2,0}));
         CHECK(ntvdm_console_publish_video(&description,payload,description.bytes));
         CHECK(frontend.video.serial==++serial);
-        /* A delta replaces the frame's logical contents. The same guest frame
-         * must be sent again, not incorrectly suppressed by the old cache. */
-        CHECK(FillConsoleOutputCharacterA(remote,'X',1,(COORD){0,0},&count));
+        /* A VGA cell change is a frame, never a remote character operation. */
+        payload[sizeof(*style)]='X';
         CHECK(ntvdm_console_publish_video(&description,payload,description.bytes));
         CHECK(frontend.video.serial==++serial);
         CHECK(ntvdm_console_set_active(FALSE));
@@ -1120,7 +1036,7 @@ disconnected:
      * the same explicit error, without falling back to the local Console. */
     DWORD pipe_error=0;
     for (i=0;i<3;++i) {
-        CHECK(!WriteConsoleA(remote,"!",1,&count,NULL));
+        CHECK(!MvdmSetConsoleTitleA("DISCONNECTED"));
         if(!i)pipe_error=GetLastError();
         CHECK(GetLastError()==pipe_error && (pipe_error==ERROR_BROKEN_PIPE || pipe_error==ERROR_PIPE_NOT_CONNECTED));
         CHECK(compat_console_current()->channel.failure==pipe_error);
@@ -1142,6 +1058,7 @@ disconnected:
     CHECK(compat_host_context_unbind(&owner.host_context)); bound=NULL;
     CHECK(!owner.console_client);
     CHECK(WaitForSingleObject(server_thread,5000)==WAIT_OBJECT_0);
+    grid_dispose(&frontend.session);
     CloseHandle(server_thread);CloseHandle(stop);CloseHandle(video_wait);CloseHandle(remote);CloseHandle(keys);CloseHandle(local);CloseHandle(frontend.output);CloseHandle(frontend.input);CloseHandle(frontend.session.wake);
     CloseHandle(readiness);CloseHandle(frontend_process);CloseHandle(broker_shutdown);CloseHandle(broker_console_close);
     CloseHandle(fault_reported);

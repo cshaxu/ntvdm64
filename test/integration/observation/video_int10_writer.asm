@@ -117,6 +117,7 @@ text_probe:
     cmp si, raw
     jb .dos
     ; A TAB at column 79 wrapped and scrolled. Start BIOS on the freed row.
+    call check_cursor
     mov ax, 0b800h
     mov es, ax
     imul di, di, 160
@@ -143,6 +144,7 @@ text_probe:
     jne failed
     cmp byte [es:di], ' '
     jne failed
+check_cursor:
     mov ah, 3
     xor bh, bh
     int 10h

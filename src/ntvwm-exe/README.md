@@ -26,17 +26,15 @@ on activation. The pump consumes release requests and samples at 20 ms
 only while presenting for active users. Input uses worker-base readiness.
 A frame-relative mouse batch needs one viewport read. Keys need none.
 
-console_state.c owns Console operations. presentation.c manages snapshot,
-input, sampling and drain. Native v37 BEGIN declares the buffer dimensions.
-Unicode tiles cover the first page and size changes, then only changed rows.
-END carries revision, viewport, attributes, cursor, palette and pointer.
-native_text.c packs OEM
-glyphs only for the embedded VM with a handed-off font.
-native_publication.c compares rows against the last successful END.
-Only changed rows update the private cache under the publication lock.
-A failed transaction invalidates its dimensions for a full resend.
-A sampled page may be superseded before publication. A final flush retains the route when
-the service requests it. Release returns pending keys and closes I/O.
+console_state.c reads the active viewport and checks geometry on every tile.
+presentation.c manages snapshot, input, sampling and drain. Native v38
+VIDEO frames carry a visible Unicode row bitmap, changed rows, palette,
+viewport, pointer and cursor. native_publication.c compares rows with the
+last acknowledged viewport because the publisher may supersede a sample.
+Only release forces a full buffer transaction, including offscreen rows,
+before returning pending keys and waiting for the final acknowledgement.
+A service-requested flush retains the route and sends no full snapshot.
+native_text.c packs OEM glyphs only for an embedded VM with a guest font.
 
 ## Verification
 

@@ -4,20 +4,19 @@
 #include "kvm/session/session_interface.h"
 #include "lib/console-broker/console_interface.h"
 #include "kvm/base/publisher_interface.h"
-static __declspec(thread) BOOL fail_create,fail_write;
-static __declspec(thread) unsigned buffer_creates;
-static volatile LONG fail_capture,restore_fault,seen;
+#include <stdlib.h>
+static __declspec(thread) BOOL fail_allocate;
+static volatile LONG fail_capture,restore_fault,seen,fail_write;
 static HANDLE ack_entered;
-static HANDLE make_buffer(DWORD a,DWORD b,LPSECURITY_ATTRIBUTES c,DWORD d,LPVOID e)
+static void *allocate(size_t bytes)
 {
-    ++buffer_creates;
-    if(!fail_create)return CreateConsoleScreenBuffer(a,b,c,d,e);
-    fail_create=FALSE;SetLastError(ERROR_NOT_ENOUGH_MEMORY);return INVALID_HANDLE_VALUE;
+    if(!fail_allocate)return malloc(bytes);
+    fail_allocate=FALSE;return NULL;
 }
 static BOOL put_cells(HANDLE h,const CHAR_INFO *cells,COORD size,COORD at,PSMALL_RECT region)
 {
-    if(!fail_write)return WriteConsoleOutputW(h,cells,size,at,region);
-    fail_write=FALSE;SetLastError(ERROR_WRITE_FAULT);return FALSE;
+    if(!InterlockedExchange(&fail_write,0))return WriteConsoleOutputW(h,cells,size,at,region);
+    SetLastError(ERROR_WRITE_FAULT);return FALSE;
 }
 static lib_status retired(lib_status status,LONG bit)
 {
@@ -44,7 +43,7 @@ static kvm_frame_output test_output(kvm_publisher *p)
     return out;
 }
 #define kvm_publisher_output test_output
-#define CreateConsoleScreenBuffer make_buffer
+#define malloc allocate
 #define WriteConsoleOutputW put_cells
 #define kvm_session_destroy_window disconnect_window
 #define kvm_session_destroy_console disconnect_console
@@ -56,7 +55,7 @@ static kvm_frame_output test_output(kvm_publisher *p)
 #undef kvm_session_destroy_console
 #undef kvm_session_destroy_window
 #undef WriteConsoleOutputW
-#undef CreateConsoleScreenBuffer
+#undef malloc
 #undef kvm_publisher_output
 #define NTCON_TEST_INCLUDED_SESSION
 #define NTCON_FRAME_FAILURE_TEST
@@ -67,7 +66,7 @@ static void test_projection_failure_pipe(BOOL batch);
 
 static int test_restore_failures(void)
 {
-    const LONG faults[]={1,2,4,7};
+    const LONG faults[]={1,2,4,7,0};
     HANDLE input=GetStdHandle(STD_INPUT_HANDLE);
     DWORD mode,current;
     CHECK(GetConsoleMode(input,&mode));
@@ -76,7 +75,11 @@ static int test_restore_failures(void)
         CHECK(!frontend_session_create(&s));
         CHECK(!fixture_attach(s) && !fixture_drain(s));
         seen=0;restore_fault=faults[i];
-        CHECK(frontend_session_destroy(s)==ERROR_IO_DEVICE);
+        if(!restore_fault){
+            CHECK(!fixture_prepare(s,(COORD){80,25}));
+            InterlockedExchange(&fail_write,1);
+        }
+        CHECK(frontend_session_destroy(s)==(restore_fault?ERROR_IO_DEVICE:ERROR_WRITE_FAULT) && !fail_write);
         restore_fault=0;
         CHECK(seen==7);
         CHECK(GetConsoleMode(input,&current) && current==mode);
@@ -131,13 +134,13 @@ static void test_projection_failure_pipe(BOOL batch)
         q.operation=CONSOLE_IO_PUBLICATION_BEGIN;
         q.state=(console_io_state){.mode=1,.width=80,.height=25};
         peer_request(&q);peer_io(FALSE,&r,CONSOLE_IO_REPLY_HEADER_BYTES);CHECK(r.result);
-        console_io_cell cell={'P',7};
+        console_io_cell cells[80*25]={{'P',7}};
         ++q.sequence;q.operation=CONSOLE_IO_WRITE_CELLS_W;
-        q.state=(console_io_state){.width=1,.height=1};q.bytes=sizeof cell;q.data=(BYTE *)&cell;
+        q.state=(console_io_state){.width=80,.height=25,.right=79,.bottom=24};q.bytes=sizeof cells;q.data=(BYTE *)cells;
         peer_request(&q);peer_io(FALSE,&r,CONSOLE_IO_REPLY_HEADER_BYTES);CHECK(r.result);
         uint32_t palette[16]={0};
         ++q.sequence;q.operation=CONSOLE_IO_PUBLICATION_END;
-        q.state=(console_io_state){.mode=1,.attribute=7,.cursor_size=25,.right=79,.bottom=24,
+        q.state=(console_io_state){.mode=1,.width=80,.height=25,.attribute=7,.cursor_size=25,.right=79,.bottom=24,
             .pointer_x=-1,.pointer_y=-1};q.bytes=sizeof palette;q.data=(BYTE *)palette;
         InterlockedExchange(&fail_capture,1);peer_request(&q);
     }else{
@@ -162,7 +165,7 @@ static void test_projection_failure_pipe(BOOL batch)
     CHECK(GetExitCodeThread(scope.base.reader,&code) && code==r.error);
     CHECK(!PeekNamedPipe(peer,NULL,0,NULL,&available,NULL) && GetLastError()==ERROR_BROKEN_PIPE);
     CHECK(!s->grid.candidate && !fail_capture);
-    cell_is(s->grid.page,0,0,L'P',7);
+    cell_is(s->grid.cells,0,L'P',7);
     CHECK(!frontend_base_channel_stop(&scope.base));
     CloseHandle(peer);peer=NULL;
 }

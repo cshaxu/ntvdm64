@@ -418,6 +418,21 @@ int main(void)
     CHECK(ntvdm_vm_text_create(&frame, sizeof(frame) - 1, &text) == ERROR_INVALID_DATA);
     CHECK(!text);
     CHECK(!ntvdm_vm_text_create(&frame, sizeof(frame), &text));
+    request.operation = CONSOLE_IO_SNAPSHOT_BEGIN;
+    request.state.width = 80;
+    CHECK(!ntvdm_vm_text_dispatch(text, &request, &reply));
+    CHECK(reply.state.mode==437 && reply.state.count==437 && reply.state.pointer_x==1 && reply.state.pointer_y==16);
+    request.operation = CONSOLE_IO_SNAPSHOT_END;
+    CHECK(!ntvdm_vm_text_dispatch(text, &request, &reply));
+    CHECK(reply.state.mode==437 && reply.state.count==437);
+    request.operation = CONSOLE_IO_BARRIER;
+    request.state.x=1;request.state.cursor_size=25;
+    CHECK(!mvdm_vm_text_apply(text,&request,&reply));
+    CHECK(!ntvdm_vm_text_candidate(text,&candidate));
+    CHECK(((const ntvdm_vm_text_header *)candidate.text)->x==1 &&
+        (((const ntvdm_vm_text_header *)candidate.text)->shape&0x2000));
+    CHECK(ntvdm_vm_text_finish(text,ERROR_OPERATION_ABORTED)==ERROR_OPERATION_ABORTED);
+    request=(console_io_request){0};
     frame.cells[0] = 'X'; /* Creation owns its copy. */
     request.operation = CONSOLE_IO_READ_CELLS_W;
     request.state.width = request.state.height = 1;

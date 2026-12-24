@@ -72,16 +72,11 @@ static int check_ack(void)
     return 0;
 }
 
-static HANDLE private_page(void)
-{
-    return CreateConsoleScreenBuffer(GENERIC_READ|GENERIC_WRITE,FILE_SHARE_READ|FILE_SHARE_WRITE,NULL,CONSOLE_TEXTMODE_BUFFER,NULL);
-}
 static DWORD capture_video(frontend_video *video,kvm_window_frame_storage *frame)
 {
     frontend_session s={.video=*video};
     lib_bool produced;
     if(!video->pixels)return ERROR_NO_DATA;
-    s.grid.page=private_page();
     DWORD error=grid_stage(&s,&video->description,video->pixels);
     if(error)fprintf(stderr,"grid_stage failed %lu\n",error);
     if(!error && s.grid.candidate)error=ERROR_INVALID_STATE;
@@ -98,8 +93,9 @@ static int native_grid(kvm_window_frame_storage *frame)
     lib_u32 width,height,*pixels;
     CHAR_INFO cells[8]={0},original[8];
     CONSOLE_CURSOR_INFO cursor={25,TRUE};
-    g->page=private_page();
-    CHECK(g->page!=INVALID_HANDLE_VALUE && SetConsoleScreenBufferSize(g->page,(COORD){5001,300}));
+    CHECK(!frontend_session_console(&s,&s.input_handle,&s.original));
+    CHECK(SetConsoleScreenBufferSize(s.original,(COORD){5001,300}));
+    CHECK(!grid_init(&s,s.original));
     s.video.configuration.palette[7]=0x0a141e;s.video.configuration.palette[15]=0x28323c;
     g->view=(SMALL_RECT){4993,299,5000,299};
     for(int i=0;i<8;++i)cells[i]=(CHAR_INFO){.Char.UnicodeChar=' ',.Attributes=7};
@@ -112,10 +108,10 @@ static int native_grid(kvm_window_frame_storage *frame)
     cells[7].Attributes=15|COMMON_LVB_UNDERSCORE;
     memcpy(original,cells,sizeof cells);
     SMALL_RECT r=g->view;
-    CHECK(WriteConsoleOutputW(g->page,cells,(COORD){8,1},(COORD){0},&r));
+    CHECK(WriteConsoleOutputW(s.original,cells,(COORD){8,1},(COORD){0},&r));
     CHECK(!memcmp(original,cells,sizeof cells));
     /* The host can duplicate the wide glyph into its trailing cell on write. */
-    CHECK(ReadConsoleOutputW(g->page,original,(COORD){8,1},(COORD){0},&r));
+    CHECK(ReadConsoleOutputW(s.original,original,(COORD){8,1},(COORD){0},&r));
     CHECK(!grid_capture(&s,frame,&produced) && produced && !frame->frame.graphics);
     kvm_text_cell *t=frame->data.text->cells;
     CHECK(t[0]==kvm_text_character('A',7,KVM_TEXT_NARROW));
@@ -126,11 +122,20 @@ static int native_grid(kvm_window_frame_storage *frame)
     CHECK(pixels && width==64 && height==KVM_TEXT_FONT_DEFAULT_HEIGHT);
     CHECK(pixels[(height-1)*width+48]==0x0a141e && pixels[(height-1)*width+56]==0x28323c);
     free(pixels);
-    g->pointer=5;
+    struct {console_native_frame frame;CHAR_INFO row[8];} native={.frame={
+        .state={.left=4993,.right=5000,.top=299,.bottom=299,.width=5001,.height=300,
+                .cursor_size=25,.pointer_x=4,.pointer_y=0},.rows={1}}};
+    memcpy(native.row,original,sizeof original);
+    console_video_description d={.kind=CONSOLE_VIDEO_NATIVE,.width=8,.height=1,.depth=32,.stride=32,.bytes=sizeof native};
+    CHECK(!grid_stage(&s,&d,(BYTE *)&native));
+    s.video.pixels=(BYTE *)&native;s.video.description=d;
     CHECK(!grid_capture(&s,frame,&produced) && produced);
     CHECK(kvm_text_attribute(frame->data.text->cells[3])==(7^0x77));
-    CHECK(ReadConsoleOutputW(g->page,cells,(COORD){8,1},(COORD){0},&r) && !memcmp(cells,original,sizeof cells));
-    CHECK(SetConsoleCursorInfo(g->page,&cursor) && SetConsoleCursorPosition(g->page,(COORD){4,2}));
+    CHECK(ReadConsoleOutputW(s.original,cells,(COORD){8,1},(COORD){0},&r) && !memcmp(cells,original,sizeof cells));
+    CHECK(!memcmp(native.row,original,sizeof original));
+    s.video.pixels=NULL;
+    CHECK(SetConsoleCursorInfo(s.original,&cursor) && SetConsoleCursorPosition(s.original,(COORD){4,2}));
+    CHECK(!grid_init(&s,s.original));
     g->view=grid_rect((COORD){120,30});
     CHECK(!grid_capture(&s,frame,&produced) && produced && frame->data.text->cursor_mode==KVM_CURSOR_HOST);
     CHECK(frame->data.text->cursor[0].height==(height+3)/4);
@@ -140,12 +145,12 @@ static int native_grid(kvm_window_frame_storage *frame)
     CHECK(!grid_capture(&s,frame,&produced) && produced && !kvm_window_frame_validate(&frame->frame));
     CHECK(frame->data.text->text_columns==160 && frame->data.text->text_rows==96);
     /* Window limits belong to the I/O contract, not to the shared renderer. */
-    console_io_request q={.operation=CONSOLE_IO_WINDOW_RECT,.state={.mode=1,.right=160,.bottom=95}};
-    console_io_reply reply={0};
-    CHECK(grid_op(&s,&q,&reply,&(BOOL){0})==ERROR_INVALID_PARAMETER);
-    q.state.right=159;q.state.bottom=96;
-    CHECK(grid_op(&s,&q,&reply,&(BOOL){0})==ERROR_INVALID_PARAMETER);
+    d.width=161;d.height=96;d.stride=644;
+    CHECK(frontend_video_begin(&s.video,1,&d)==ERROR_INVALID_DATA);
+    d.width=160;d.height=97;d.stride=640;
+    CHECK(frontend_video_begin(&s.video,1,&d)==ERROR_INVALID_DATA);
     CHECK(g->view.Right==159 && g->view.Bottom==95);
+    CloseHandle(s.original);CloseHandle(s.input_handle);
     grid_dispose(&s);
     return 0;
 }

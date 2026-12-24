@@ -272,16 +272,16 @@ routing; run16 keeps launcher duties. NTSRV implements authenticated
 backend registration/client transport and NTMON consumes that management view.
 No original DOS/WOW record or generic compatibility root is introduced.
 
-NTVWM checks matching v37 snapshot headers before applying a handoff.
-NTVWM commits W tiles once per native publication. END binds the serial,
-palette and transient pointer to the logical page. Only the embedded VM
-uses its OEM handoff. NTCON preserves current-state snapshots, including
-guest font banks. Only exact single-cell matches may use inherited glyphs.
+NTVWM checks matching v38 snapshot headers before applying a handoff.
+Capture the viewport for normal frames. Compare changed rows against the
+last acknowledged publication. Only release transfers the entire buffer.
+NTCON stages handoff tiles until END and keeps guest font banks across
+connections. Preserve the separate embedded VM OEM contract. Only exact single-cell matches may use inherited glyphs.
 Preserve Unicode pairs and wide-cell tails. Keep physical rendering in KVM
 and terminal interpretation in the real Console.
 
-`src/ntcon-exe/ -> ntcon.exe` owns visible Console, Window/display, logical
-storage and the I/O service. The former frontend-owned ConPTY/helper prototypes
+`src/ntcon-exe/ -> ntcon.exe` owns visible Console, Window/display, handoff
+snapshots and the I/O service. The former frontend-owned ConPTY/helper prototypes
 belong to indexed T423 history, not the current source graph. NTVWM owns its
 hidden execution Console. Run16 links only the finite frontend client, never
 the renderer/input pump. No helper, ConPTY backend, duplicate renderer or

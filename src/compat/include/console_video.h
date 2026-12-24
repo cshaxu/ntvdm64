@@ -1,6 +1,6 @@
 #pragma once
 #include <stdint.h>
-enum { CONSOLE_VIDEO_DIB, CONSOLE_VIDEO_TEXT_FRAME, CONSOLE_VIDEO_TEXT_CONFIGURATION };
+enum { CONSOLE_VIDEO_DIB, CONSOLE_VIDEO_TEXT_FRAME, CONSOLE_VIDEO_TEXT_CONFIGURATION, CONSOLE_VIDEO_NATIVE };
 enum { CONSOLE_TEXT_UNDERLINE=1, CONSOLE_TEXT_STYLE_MASK=1 };
 typedef struct { uint32_t width, height, stride, depth, bytes, palette[256], kind; } console_video_description;
 typedef struct {

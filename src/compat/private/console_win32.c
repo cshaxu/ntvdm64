@@ -4,172 +4,134 @@
 
 typedef console_io_state State;
 static BOOL invalid_argument(void){SetLastError(ERROR_INVALID_PARAMETER);return FALSE;}
-static BOOL operation(DWORD code,State in,State *out,void *tile,DWORD size)
+static State *snapshot(void)
 {
-    console_io_request req={.operation=code,.state=in};
-    if(code==CONSOLE_IO_WRITE || code==CONSOLE_IO_WRITE_CELLS_A){
-        req.data=tile;
-        req.bytes=size;
-    }
-    DWORD rc=endpoint_call(compat_console_current(),&req,out,code==CONSOLE_IO_WRITE?NULL:tile,code==CONSOLE_IO_WRITE?0:size);
-    if(rc)SetLastError(rc);
-    return rc==0;
+    compat_console_endpoint *ep=compat_console_current();
+    if(ep->channel.failure){SetLastError(ep->channel.failure);return NULL;}
+    return &ep->dos;
 }
-static BOOL set_state(DWORD op,State s){return operation(op,s,NULL,NULL,0);}
-static BOOL report_count(DWORD code,State s,LPDWORD count,const void *data,DWORD bytes)
-{
-    State result;
-    BOOL success=operation(code,s,&result,(void *)data,bytes);
-    if(count)*count=success?result.count:0;
-    return success;
-}
-static SMALL_RECT box_of(const State *s)
-{ return (SMALL_RECT){(SHORT)s->left,(SHORT)s->top,(SHORT)s->right,(SHORT)s->bottom}; }
-static BOOL copy_cells(BOOL write,CHAR_INFO *grid,COORD extent,COORD origin,SMALL_RECT *area)
-{
-    if(!grid || !area || origin.X<0 || origin.Y<0)return invalid_argument();
-    int cols=min(extent.X-origin.X,area->Right-area->Left+1);
-    int rows=min(extent.Y-origin.Y,area->Bottom-area->Top+1);
-    if(cols<1 || rows<1)return invalid_argument();
-    enum { capacity=CONSOLE_IO_TILE_BYTES/sizeof(CHAR_INFO) };
-    CHAR_INFO block[capacity];
-    SMALL_RECT actual={0};
-    int step=max(1,capacity/cols);
-    grid+=origin.X+extent.X*origin.Y;
-    for(int y=0;y<rows;y+=step){
-        int height=min(rows-y,step),top=area->Top+y;
-        for(int x=0;x<cols;x+=capacity){
-            int width=min(cols-x,capacity),left=area->Left+x;
-            State tile={.width=width,.height=height,.left=left,.top=top,
-                .right=left+width-1,.bottom=top+height-1},r=tile;
-            CHAR_INFO *base=grid+extent.X*y+x;
-            if(write)for(int j=0;j<height;j++)memcpy(block+j*width,base+j*extent.X,width*sizeof *grid);
-            BOOL ok=operation(write?CONSOLE_IO_WRITE_CELLS_A:CONSOLE_IO_READ_CELLS_A,tile,&r,
-                block,(DWORD)(height*width*sizeof *grid));
-            if(!x && !y)actual=box_of(&r);
-            if(!ok){
-                if(!x && !y)*area=actual;
-                return FALSE;
-            }
-            if(r.left>r.right || r.top>r.bottom)break;
-            if(r.top<top || r.left<left || r.bottom>tile.bottom || r.right>tile.right)return invalid_argument();
-            if(!write){
-                int dx=r.left-left;
-                for(int k=r.top-top;k<=r.bottom-top;k++)
-                    memcpy(base+k*extent.X+dx,block+k*width+dx,(r.right-r.left+1)*sizeof *grid);
-            }
-            actual.Right=(SHORT)r.right;
-            actual.Bottom=(SHORT)r.bottom;
-            if(r.right<tile.right)break;
-        }
-        if(actual.Bottom<top+height-1)break;
-    }
-    *area=actual;
-    return TRUE;
-}
+/* Only the XP copyConsoleToRegen path reads this immutable handoff. */
 BOOL WINAPI MvdmReadConsoleOutputA(HANDLE h,CHAR_INFO *buf,COORD size,COORD pos,SMALL_RECT *r)
 {
-    return ntvdm_console_handle_kind(h)==2?copy_cells(FALSE,buf,size,pos,r):ReadConsoleOutputA(h,buf,size,pos,r);
+    if(ntvdm_console_handle_kind(h)!=2)return ReadConsoleOutputA(h,buf,size,pos,r);
+    State *s=snapshot();
+    if(!s)return FALSE;
+    if(!buf || !r || pos.X<0 || pos.Y<0 || pos.X>=size.X || pos.Y>=size.Y)return invalid_argument();
+    compat_console_endpoint *ep=compat_console_current();
+    SMALL_RECT b={max(r->Left,0),max(r->Top,0),(SHORT)min(r->Right,min(s->width,r->Left+size.X-pos.X)-1),
+        (SHORT)min(r->Bottom,min(s->height,r->Top+size.Y-pos.Y)-1)};
+    if(b.Left>b.Right || b.Top>b.Bottom)return invalid_argument();
+    for(int y=b.Top;y<=b.Bottom;y++){
+        CHAR_INFO *row=buf+(y-r->Top+pos.Y)*size.X+pos.X+(b.Left-r->Left);
+        int src=ep->first_row+y;
+        for(int x=b.Left;x<=b.Right;x++)*row++=src<ep->inherited_rows && x<80 ?
+            ep->inherited[src*80+x]:(CHAR_INFO){.Char.AsciiChar=' ',.Attributes=(WORD)s->attribute};
+    }
+    *r=b;
+    return TRUE;
 }
-BOOL WINAPI MvdmWriteConsoleOutputA(HANDLE h,const CHAR_INFO *buf,COORD size,COORD pos,SMALL_RECT *r)
+static BOOL fill(COORD at,DWORD n,LPDWORD count,BYTE field,BYTE value)
 {
-    return ntvdm_console_handle_kind(h)==2?copy_cells(TRUE,(CHAR_INFO *)buf,size,pos,r):WriteConsoleOutputA(h,buf,size,pos,r);
-}
-BOOL WINAPI MvdmWriteConsoleA(HANDLE h,const void *buf,DWORD len,LPDWORD count,LPVOID reserved)
-{
-    if(ntvdm_console_handle_kind(h)!=2)return WriteConsoleA(h,buf,len,count,reserved);
-    return reserved || (!buf && len)?invalid_argument():report_count(CONSOLE_IO_WRITE,(State){0},count,buf,len);
+    compat_host_context *ctx=compat_host_context_current();
+    if(!ctx->presentation_text_storage || (UINT)at.X>=ctx->columns || (UINT)at.Y>=ctx->rows)return invalid_argument();
+    unsigned start=at.Y*ctx->columns+at.X,step=ctx->bytes/ctx->columns/ctx->rows;
+    if(field>=step)return invalid_argument();
+    n=min(n,ctx->columns*ctx->rows-start);
+    for(DWORD i=0;i<n;i++)ctx->presentation_text_storage[(start+i)*step+field]=value;
+    if(count)*count=n;
+    return TRUE;
 }
 BOOL WINAPI MvdmFillConsoleOutputCharacterA(HANDLE h,CHAR value,DWORD len,COORD at,LPDWORD count)
 {
-    if(ntvdm_console_handle_kind(h)!=2)return FillConsoleOutputCharacterA(h,value,len,at,count);
-    State s={.x=at.X,.y=at.Y,.character=(BYTE)value,.count=len};
-    return report_count(CONSOLE_IO_FILL_CHARACTER,s,count,NULL,0);
+    return ntvdm_console_handle_kind(h)==2?fill(at,len,count,0,value):FillConsoleOutputCharacterA(h,value,len,at,count);
 }
 BOOL WINAPI MvdmFillConsoleOutputAttribute(HANDLE h,WORD value,DWORD len,COORD at,LPDWORD count)
 {
-    if(ntvdm_console_handle_kind(h)!=2)return FillConsoleOutputAttribute(h,value,len,at,count);
-    State s={.x=at.X,.y=at.Y,.attribute=value,.count=len};
-    return report_count(CONSOLE_IO_FILL_ATTRIBUTE,s,count,NULL,0);
+    return ntvdm_console_handle_kind(h)==2?fill(at,len,count,1,(BYTE)value):FillConsoleOutputAttribute(h,value,len,at,count);
 }
 BOOL WINAPI MvdmSetConsoleCursorPosition(HANDLE h,COORD p)
 {
-    return ntvdm_console_handle_kind(h)==2?set_state(CONSOLE_IO_CURSOR_POSITION,(State){.x=p.X,.y=p.Y}):
-        SetConsoleCursorPosition(h,p);
+    if(ntvdm_console_handle_kind(h)!=2)return SetConsoleCursorPosition(h,p);
+    State *s=snapshot();if(!s)return FALSE;
+    if(p.X<0 || p.Y<0 || p.X>=s->width || p.Y>=s->height)return invalid_argument();
+    s->x=p.X;s->y=p.Y;return TRUE;
 }
-BOOL WINAPI MvdmSetConsoleScreenBufferSize(HANDLE h,COORD dim)
+BOOL WINAPI MvdmSetConsoleScreenBufferSize(HANDLE h,COORD n)
 {
-    return ntvdm_console_handle_kind(h)==2?set_state(CONSOLE_IO_BUFFER_SIZE,(State){.width=dim.X,.height=dim.Y}):
-        SetConsoleScreenBufferSize(h,dim);
+    if(ntvdm_console_handle_kind(h)!=2)return SetConsoleScreenBufferSize(h,n);
+    State *s=snapshot();if(!s)return FALSE;
+    if(n.X<1 || n.Y<1)return invalid_argument();
+    if(s->x>=n.X)s->x=0;
+    if(s->y>=n.Y){
+        compat_console_endpoint *ep=compat_console_current();
+        ep->first_row=(SHORT)min(ep->inherited_rows,ep->first_row+s->y-n.Y+1);s->y=n.Y-1;
+    }
+    s->width=n.X;s->height=n.Y;
+    s->right=min(s->right,n.X-1);s->bottom=min(s->bottom,n.Y-1);
+    s->left=min(s->left,s->right);s->top=min(s->top,s->bottom);
+    return TRUE;
 }
-BOOL WINAPI MvdmSetConsoleWindowInfo(HANDLE h,BOOL absolute,const SMALL_RECT *box)
+BOOL WINAPI MvdmSetConsoleWindowInfo(HANDLE h,BOOL absolute,const SMALL_RECT *r)
 {
-    if(ntvdm_console_handle_kind(h)!=2)return SetConsoleWindowInfo(h,absolute,box);
-    if(!box)return invalid_argument();
-    State s={.left=box->Left,.top=box->Top,.right=box->Right,.bottom=box->Bottom,.mode=absolute!=0};
-    return set_state(CONSOLE_IO_WINDOW_RECT,s);
+    if(ntvdm_console_handle_kind(h)!=2)return SetConsoleWindowInfo(h,absolute,r);
+    State *s=snapshot();if(!s)return FALSE;
+    if(!r || !absolute || r->Left<0 || r->Top<0 || r->Right>=s->width || r->Bottom>=s->height ||
+        r->Left>r->Right || r->Top>r->Bottom)return invalid_argument();
+    s->left=r->Left;s->top=r->Top;s->right=r->Right;s->bottom=r->Bottom;return TRUE;
 }
 BOOL WINAPI MvdmSetConsoleCursorInfo(HANDLE h,const CONSOLE_CURSOR_INFO *p)
 {
     if(ntvdm_console_handle_kind(h)!=2)return SetConsoleCursorInfo(h,p);
-    return p?set_state(CONSOLE_IO_CURSOR_INFO,(State){.cursor_size=p->dwSize,.cursor_visible=p->bVisible!=0}):invalid_argument();
+    State *s=snapshot();if(!s)return FALSE;
+    if(!p || !p->dwSize || p->dwSize>100)return invalid_argument();
+    s->cursor_size=p->dwSize;s->cursor_visible=!!p->bVisible;return TRUE;
 }
 BOOL WINAPI MvdmGetConsoleCursorInfo(HANDLE h,CONSOLE_CURSOR_INFO *p)
 {
     if(ntvdm_console_handle_kind(h)!=2)return GetConsoleCursorInfo(h,p);
-    State s;
+    State *s=snapshot();if(!s)return FALSE;
     if(!p)return invalid_argument();
-    if(!operation(CONSOLE_IO_GET_CURSOR_INFO,(State){0},&s,NULL,0))return FALSE;
-    p->dwSize=s.cursor_size;
-    p->bVisible=(BOOL)s.cursor_visible;
-    return TRUE;
+    *p=(CONSOLE_CURSOR_INFO){s->cursor_size,(BOOL)s->cursor_visible};return TRUE;
 }
 BOOL WINAPI MvdmGetConsoleScreenBufferInfo(HANDLE h,CONSOLE_SCREEN_BUFFER_INFO *p)
 {
     if(ntvdm_console_handle_kind(h)!=2)return GetConsoleScreenBufferInfo(h,p);
-    State s;
+    State *s=snapshot();if(!s)return FALSE;
     if(!p)return invalid_argument();
-    if(!operation(CONSOLE_IO_SCREEN_INFO,(State){0},&s,NULL,0))return FALSE;
-    *p=(CONSOLE_SCREEN_BUFFER_INFO){{(SHORT)s.width,(SHORT)s.height},{(SHORT)s.x,(SHORT)s.y},
-        (WORD)s.attribute,box_of(&s),{(SHORT)s.max_width,(SHORT)s.max_height}};
+    *p=(CONSOLE_SCREEN_BUFFER_INFO){{(SHORT)s->width,(SHORT)s->height},{(SHORT)s->x,(SHORT)s->y},
+        (WORD)s->attribute,{(SHORT)s->left,(SHORT)s->top,(SHORT)s->right,(SHORT)s->bottom},
+        {(SHORT)s->max_width,(SHORT)s->max_height}};
     return TRUE;
 }
 BOOL WINAPI MvdmSetConsoleMode(HANDLE h,DWORD mode)
 {
     DWORD kind=ntvdm_console_handle_kind(h);
-    return kind?set_state(CONSOLE_IO_SET_MODE,(State){.mode=mode,.input=kind==1}):SetConsoleMode(h,mode);
+    if(!kind)return SetConsoleMode(h,mode);
+    State *s=snapshot();if(!s)return FALSE;
+    if(kind==1)s->input=mode;else s->character=mode;
+    return TRUE;
 }
 BOOL WINAPI MvdmGetConsoleMode(HANDLE h,LPDWORD out)
 {
     DWORD kind=ntvdm_console_handle_kind(h);
     if(!kind)return GetConsoleMode(h,out);
+    State *s=snapshot();if(!s)return FALSE;
     if(!out)return invalid_argument();
-    State s;
-    if(!operation(CONSOLE_IO_GET_MODE,(State){.input=kind==1},&s,NULL,0))return FALSE;
-    *out=s.mode;
-    return TRUE;
+    *out=kind==1?s->input:s->character;return TRUE;
 }
 BOOL WINAPI MvdmGetCurrentConsoleFont(HANDLE h,BOOL maxSize,CONSOLE_FONT_INFO *p)
 {
     if(ntvdm_console_handle_kind(h)!=2)return GetCurrentConsoleFont(h,maxSize,p);
-    if(!p)return invalid_argument();
-    State s;
-    if(!operation(CONSOLE_IO_CURRENT_FONT,(State){.mode=maxSize!=0},&s,NULL,0))return FALSE;
-    p->nFont=s.count;
-    p->dwFontSize=(COORD){(SHORT)s.x,(SHORT)s.y};
-    return TRUE;
+    State *s=snapshot();if(!s)return FALSE;
+    if(!p || !s->pointer_y)return invalid_argument();
+    *p=(CONSOLE_FONT_INFO){0,{8,s->pointer_y}};return TRUE;
 }
 COORD WINAPI MvdmGetConsoleFontSize(HANDLE h,DWORD font)
 {
     if(ntvdm_console_handle_kind(h)!=2)return GetConsoleFontSize(h,font);
-    State s;
-    return operation(CONSOLE_IO_FONT_SIZE,(State){.count=font},&s,NULL,0)?(COORD){(SHORT)s.x,(SHORT)s.y}:(COORD){0};
+    if(font){invalid_argument();return (COORD){0};}
+    CONSOLE_FONT_INFO f;
+    return MvdmGetCurrentConsoleFont(h,TRUE,&f)?f.dwFontSize:(COORD){0};
 }
-static UINT code_page(BOOL input)
-{
-    if(!compat_console_current())return input?GetConsoleCP():GetConsoleOutputCP();
-    State s;
-    return operation(CONSOLE_IO_CODE_PAGE,(State){.input=input},&s,NULL,0)?s.count:0;
-}
-UINT WINAPI MvdmGetConsoleCP(void){return code_page(TRUE);}
-UINT WINAPI MvdmGetConsoleOutputCP(void){return code_page(FALSE);}
+UINT WINAPI MvdmGetConsoleCP(void){return compat_console_current()?compat_console_current()->dos.count:GetConsoleCP();}
+UINT WINAPI MvdmGetConsoleOutputCP(void){return compat_console_current()?compat_console_current()->dos.mode:GetConsoleOutputCP();}

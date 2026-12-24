@@ -4,14 +4,14 @@
 #include "compat/include/console_video_buffer.h"
 #include "kvm/base/publisher_interface.h"
 
-/* A compact VGA frame supersedes page until a Win32 consumer needs cells. */
+/* Only handoff owns full-buffer cells. A NULL snapshot borrows the cooked root. */
 typedef struct {
-    HANDLE page, spare, candidate;
-    BOOL deferred;
-    SMALL_RECT view, pending;
-    SHORT first, last;
-    DWORD input_mode;
-    int pointer;
+    CHAR_INFO *cells,*candidate;
+    console_io_state state;
+    SMALL_RECT view;
+    COORD extent;
+    DWORD received,input_mode;
+    BOOL deferred,dos;
     UINT code_page;
     kvm_console_character_map map;
 } frontend_grid;

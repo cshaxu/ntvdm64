@@ -163,6 +163,7 @@ static DWORD input_prepend(frontend_session *s,const console_io_request *q,conso
 static DWORD input_op(frontend_session *s,const console_io_request *q,console_io_reply *r)
 {
     if(q->operation==CONSOLE_IO_PREPEND_KEYS)return input_prepend(s,q,r);
+    r->state.input=s->window;
     frontend_input *a=&s->input;
     BOOL peek=q->operation==CONSOLE_IO_PEEK_INPUT;
     if(peek){

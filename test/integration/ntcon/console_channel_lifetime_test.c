@@ -1,7 +1,7 @@
 #include <stdio.h>
 #include <windows.h>
 #include "session_test.h"
-#include "console_geometry_fixture.h"
+
 
 static const common_frontend_key fixture_frontend={7,11};
 static HANDLE read_entered,peer,held_dispatch,release_dispatch;
@@ -721,10 +721,9 @@ static void run_case(unsigned mode,unsigned round)
         &worker,SYNCHRONIZE,FALSE,0));
     channel=open_test_channel(&scope,worker);
     {
-        WCHAR cell;DWORD count,flags;COORD origin={0,0};
-        CHECK(ReadConsoleOutputCharacterW(channel->grid.page,&cell,1,origin,&count) && count==1 &&
-            (input_output_only || cell==L'K'));
-        CHECK(GetHandleInformation(channel->grid.page,&flags) && !(flags&HANDLE_FLAG_INHERIT));
+        DWORD flags;
+        CHECK(channel->grid.cells && (input_output_only || channel->grid.cells[0].Char.UnicodeChar==L'K'));
+        CHECK(GetHandleInformation(channel->original,&flags) && !(flags&HANDLE_FLAG_INHERIT));
         CHECK(GetHandleInformation(channel->input_handle,&flags) && !(flags&HANDLE_FLAG_INHERIT));
     }
     CHECK(channel->input.attached);
@@ -864,10 +863,7 @@ static void run_case(unsigned mode,unsigned round)
             puts("PASS Window retirement releases held DOS B before returning to Console");
         }
         if(!round)puts("PASS production channel complete graphics opens Window; partial/static frames and explicit TEXT retain correct mode");
-        /* TEXT restored canonical output; fixture diagnostics above therefore
-         * changed its first cell. Re-establish the next case's marker. */
-        { DWORD written;COORD origin={0,0};
-          CHECK(WriteConsoleOutputCharacterW(channel->grid.page,L"K",1,origin,&written) && written==1); }
+        channel->grid.cells[0].Char.UnicodeChar=L'K';
         request.sequence=7;request.operation=CONSOLE_IO_VIDEO_BEGIN;
         request.state.mode=3;request.bytes=sizeof(description);
         memcpy(request.data,&description,sizeof(description));
@@ -960,19 +956,26 @@ static void run_case(unsigned mode,unsigned round)
                 CHECK(!memcmp(&received,&original,sizeof(received)));
                 puts("PASS authenticated wire return preserves the exact key receipt");
             }
-            request.sequence=round ? 4 : 8;request.operation=CONSOLE_IO_WRITE;request.bytes=1;
-            request.data=(BYTE *)"!";
-            peer_request(&request);
-            peer_io(FALSE,&reply,CONSOLE_IO_REPLY_HEADER_BYTES);
-            CHECK(reply.result && reply.sequence==(round ? 4u : 8u) && reply.state.count==1 && !reply.bytes);
+            struct {console_native_frame frame; CHAR_INFO cells[80*25];} output={
+                .frame={.state={.width=80,.height=25,.right=79,.bottom=24,.cursor_size=25,.cursor_visible=1,
+                    .pointer_x=-1,.pointer_y=-1,.attribute=7},.rows={(1u<<25)-1}}};
+            output.cells[0].Char.UnicodeChar='K';output.cells[1].Char.UnicodeChar='!';
+            console_video_description d={.kind=CONSOLE_VIDEO_NATIVE,.width=80,.height=25,.stride=320,.depth=32,.bytes=sizeof output};
+            request.sequence=round ? 4 : 8;request.operation=CONSOLE_IO_VIDEO_BEGIN;
+            request.state=(console_io_state){.mode=1};request.data=(BYTE *)&d;request.bytes=sizeof d;
+            peer_request(&request);peer_io(FALSE,&reply,CONSOLE_IO_REPLY_HEADER_BYTES);
+            CHECK(reply.result && reply.sequence==request.sequence && !reply.bytes);
+            ++request.sequence;request.operation=CONSOLE_IO_VIDEO_DATA;
+            request.data=(BYTE *)&output;request.bytes=sizeof output;
+            peer_request(&request);peer_io(FALSE,&reply,CONSOLE_IO_REPLY_HEADER_BYTES);
+            CHECK(reply.result && reply.sequence==request.sequence && !reply.bytes && channel->video.published_serial==1);
             puts("PASS queued input is consumed and the following output completes on the real variable-record channel");
         }
     } else if(mode==2) {
         /* Real channel callback reads frontend policy under the I/O lock.
          * CAI switches the current text frame immediately. */
         unsigned selection;
-        request.sequence=2;request.operation=CONSOLE_IO_WINDOW_QUERY;
-        request.state.mode=CONSOLE_WINDOW_TEXT_FRAME_REQUIRED;
+        request.sequence=2;request.operation=CONSOLE_IO_PEEK_INPUT;
         for(selection=0;selection<3;++selection) {
             BOOL wanted=selection==1;
             ULONGLONG deadline=GetTickCount64()+5000;
@@ -1022,19 +1025,19 @@ static void run_case(unsigned mode,unsigned round)
                 CHECK(reply.result && reply.state.count==2 && reply.bytes==2*sizeof(*received));
                 peer_io(FALSE,received+2,reply.bytes);++request.sequence;
                 CHECK(!memcmp(received,received+2,reply.bytes));
-                request.operation=CONSOLE_IO_WINDOW_QUERY;request.state.count=0;
-                request.state.mode=CONSOLE_WINDOW_TEXT_FRAME_REQUIRED;
+                CHECK(reply.state.input==1);
+                request.operation=CONSOLE_IO_PEEK_INPUT;request.state.count=0;
             } else if(selection==2){HWND w=FindWindowW(L"LibKvmWindow",NULL);CHECK(w && PostMessageW(w,WM_CLOSE,0,0));}
             do {
                 peer_io(TRUE,&request,(DWORD)offsetof(console_io_request,data));
                 peer_io(FALSE,&reply,(DWORD)offsetof(console_io_reply,data));
                 CHECK(reply.result && !reply.bytes);++request.sequence;
-                if(reply.state.left==wanted)break;
+                if(reply.state.input==wanted)break;
                 Sleep(10);
             } while(GetTickCount64()<deadline);
 
             if(private_report)fprintf(private_report,"CAI selection=%u elapsed=%llu\n",selection,GetTickCount64()+5000-deadline);
-            CHECK(reply.state.left==wanted && !!FindWindowW(L"LibKvmWindow",NULL)==wanted);
+            CHECK(reply.state.input==wanted && !!FindWindowW(L"LibKvmWindow",NULL)==wanted);
         }
         /* Acknowledged normal output followed by peer EOF races owner stop. */
         CHECK(CloseHandle(peer));peer=NULL;
@@ -1060,10 +1063,14 @@ static void run_case(unsigned mode,unsigned round)
         console_io_state header=reply.state;
         contender=CreateThread(NULL,0,snapshot_contender,acquired,0,NULL);CHECK(contender);
         CHECK(WaitForSingleObject(acquired,0)==WAIT_TIMEOUT);
-        request.sequence=3;request.operation=CONSOLE_IO_SCREEN_INFO;
-        peer_io(TRUE,&request,(DWORD)offsetof(console_io_request,data));
-        peer_io(FALSE,&reply,(DWORD)offsetof(console_io_reply,data));
-        CHECK(reply.result && reply.state.width>0 && reply.state.height>0);
+        request.sequence=3;request.operation=CONSOLE_IO_READ_CELLS_W;
+        request.state.width=request.state.height=1;
+        peer_request(&request);peer_io(FALSE,&reply,CONSOLE_IO_REPLY_HEADER_BYTES);
+        CHECK(reply.result && reply.bytes==sizeof(console_io_cell));
+        console_io_cell first;
+        peer_io(FALSE,&first,reply.bytes);
+        CHECK(first.character=='K');
+        request.state=(console_io_state){0};
         CHECK(WaitForSingleObject(acquired,0)==WAIT_TIMEOUT);
         request.sequence=4;request.operation=CONSOLE_IO_SNAPSHOT_END;
         peer_io(TRUE,&request,(DWORD)offsetof(console_io_request,data));
@@ -1092,7 +1099,6 @@ static void run_case(unsigned mode,unsigned round)
         if(!round)puts("PASS channel snapshot blocks concurrent screen owner until END; EOF and invalid activation release held lock");
     }
     if(mode==6) {
-        HANDLE committed;WCHAR cell;DWORD count;
         console_io_cell replacement={'R',0x4f};
         request.sequence=2;request.operation=CONSOLE_IO_PUBLICATION_BEGIN;
         request.state=(console_io_state){.mode=1,.width=80,.height=25};
@@ -1106,9 +1112,7 @@ static void run_case(unsigned mode,unsigned round)
         CloseHandle(peer);peer=NULL;
         CHECK(WaitForSingleObject(thread,5000)==WAIT_OBJECT_0);
         CHECK(!channel->grid.candidate);
-        CHECK(!frontend_session_logical_console(test_frontend,&committed));
-        CHECK(ReadConsoleOutputCharacterW(committed,&cell,1,(COORD){0,0},&count) && count==1 && cell==L'K');
-        CloseHandle(committed);
+        CHECK(channel->grid.cells && channel->grid.cells[0].Char.UnicodeChar==L'K');
         fprintf(private_report ? private_report : stdout,"PASS real pipe EOF aborts unpublished channel grid without replacing committed cells\n");
     }
     if(mode==3 || mode==4) {
@@ -1131,10 +1135,10 @@ static void run_case(unsigned mode,unsigned round)
     CloseHandle(thread);CloseHandle(ready);
     if(child.hProcess) {CloseHandle(child.hThread);CloseHandle(child.hProcess);}
     if(peer) {CloseHandle(peer);peer=NULL;}
-    if(mode==4) { DWORD handles,written;COORD origin={0,0};
+    if(mode==4) { DWORD handles;
         CHECK(GetProcessHandleCount(GetCurrentProcess(),&handles));
         printf("completed graphics/channel round=%u handles=%lu tick=%llu\n",round,handles,GetTickCount64());
-        CHECK(WriteConsoleOutputCharacterW(test_frontend->grid.page,L"K",1,origin,&written)); }
+        test_frontend->grid.cells[0].Char.UnicodeChar='K'; }
 }
 static void wait_initial_window_resources(void)
 {
@@ -1205,12 +1209,9 @@ static int management_return(void)
     return 0;
 }
 
-static void cell_is(HANDLE h,SHORT x,SHORT y,WCHAR want,WORD attr)
+static void cell_is(const CHAR_INFO *cells,WORD at,WCHAR want,WORD attr)
 {
-    CHAR_INFO cell;
-    SMALL_RECT r={x,y,x,y};
-    CHECK(ReadConsoleOutputW(h,&cell,(COORD){1,1},(COORD){0},&r) && r.Right==x && r.Bottom==y);
-    CHECK(cell.Char.UnicodeChar==want && cell.Attributes==attr);
+    CHECK(cells && cells[at].Char.UnicodeChar==want && cells[at].Attributes==attr);
 }
 
 static DWORD op(frontend_session *s,DWORD code,console_io_state state,void *p,DWORD bytes)
@@ -1235,9 +1236,11 @@ static void test_standalone(unsigned step)
     CHECK(!fixture_publish(s,1,&d,style));
     CHECK(!fixture_drain(s));
     CHECK(s->video.published_serial==1 && !s->video.pending);
-    HANDLE page=s->grid.page;
+    CHECK(!op(s,CONSOLE_IO_SNAPSHOT_BEGIN,(console_io_state){0},NULL,0));
+    CHECK(!op(s,CONSOLE_IO_SNAPSHOT_END,(console_io_state){0},NULL,0));
+    CHAR_INFO *page=s->grid.cells;
     WORD attr=(WORD)(0x1e|(step==3 ? COMMON_LVB_UNDERSCORE : 0));
-    cell_is(page,0,0,L'K',attr);
+    cell_is(page,0,L'K',attr);
     DWORD next=2;
     if(step==3){
         text[2]=CONSOLE_TEXT_STYLE_MASK+1;
@@ -1251,44 +1254,41 @@ static void test_standalone(unsigned step)
     s->video.configuration_serial=MAXDWORD;
     CHECK(fixture_publish(s,next++,&d,style)==ERROR_ARITHMETIC_OVERFLOW);
     s->video.configuration_serial=revision;
-    CHECK(!s->video.pending && s->video.published_serial==1 && s->grid.page==page);
+    CHECK(!s->video.pending && s->video.published_serial==1 && s->grid.cells==page);
     CHECK(s->video.serial==next-1 && s->video.configuration.palette[1]==0);
     CHECK(fixture_publish(s,next-1,&d,style)==ERROR_INVALID_DATA);
-    CONSOLE_SCREEN_BUFFER_INFO b;
-    CHECK(GetConsoleScreenBufferInfo(page,&b) && b.dwCursorPosition.X==3 && b.dwCursorPosition.Y==24);
-    cell_is(page,0,0,L'K',attr);
+    CHECK(s->grid.state.x==3 && s->grid.state.y==24);
+    cell_is(page,0,L'K',attr);
     text[0]='M';
     CHECK(!fixture_publish(s,next++,&d,style));
-    CHECK(s->grid.deferred && s->grid.page==page && !s->grid.candidate);
+    CHECK(s->grid.deferred && s->grid.cells==page && !s->grid.candidate);
     text[0]='N';
     CHECK(!fixture_publish(s,next,&d,style));
-    CHECK(s->grid.deferred && s->grid.page==page && !s->grid.candidate);
-    cell_is(page,0,0,L'K',attr);
+    CHECK(s->grid.deferred && s->grid.cells==page && !s->grid.candidate);
+    cell_is(page,0,L'K',attr);
 #ifdef NTCON_FRAME_FAILURE_TEST
-    /* Only the readback boundary needs a host page. A failed handoff
-       cannot change the old page or lose the published frame. */
-    close_page(&s->grid.spare);
-    fail_create=TRUE;
-    CHECK(fixture_drain(s)==ERROR_NOT_ENOUGH_MEMORY && !fail_create);
-    fail_write=TRUE;
-    CHECK(op(s,CONSOLE_IO_SCREEN_INFO,(console_io_state){0},NULL,0)==ERROR_WRITE_FAULT && !fail_write);
-    CHECK(s->grid.deferred && s->grid.page==page && !s->grid.candidate);
-    cell_is(page,0,0,L'K',attr);
+    /* Display-only frames stay independent of handoff allocation. */
+    fail_allocate=TRUE;
+    CHECK(!fixture_drain(s) && fail_allocate);
+    CHECK(op(s,CONSOLE_IO_SNAPSHOT_BEGIN,(console_io_state){0},NULL,0)==ERROR_OUTOFMEMORY && !fail_allocate);
+    CHECK(s->grid.deferred && s->grid.cells==page && !s->grid.candidate && !s->snapshot);
+    cell_is(page,0,L'K',attr);
 #endif
     CHECK(!fixture_drain(s) && s->video.published_serial==next && s->video.configuration_serial==revision+1);
-    cell_is(s->grid.page,0,0,L'N',attr);
-    CHECK(GetConsoleScreenBufferInfo(s->grid.page,&b) && b.dwCursorPosition.X==7 && b.dwCursorPosition.Y==24);
+    CHECK(!op(s,CONSOLE_IO_SNAPSHOT_BEGIN,(console_io_state){0},NULL,0));
+    CHECK(!op(s,CONSOLE_IO_SNAPSHOT_END,(console_io_state){0},NULL,0));
+    cell_is(s->grid.cells,0,L'N',attr);
+    CHECK(s->grid.state.x==7 && s->grid.state.y==24);
     text[0]='R';
     CHECK(!fixture_publish(s,++next,&d,style));
-    CHECK(!op(s,CONSOLE_IO_SCREEN_INFO,(console_io_state){0},NULL,0));
-    cell_is(s->grid.page,0,0,L'R',attr);
+    CHECK(!op(s,CONSOLE_IO_SNAPSHOT_BEGIN,(console_io_state){0},NULL,0));
+    CHECK(!op(s,CONSOLE_IO_SNAPSHOT_END,(console_io_state){0},NULL,0));
+    cell_is(s->grid.cells,0,L'R',attr);
     text[0]='F';style->cursor_visible=0;style->cursor_column=12;
     CHECK(!fixture_publish(s,++next,&d,style));
     ntcon_finish(s);
-    cell_is(s->grid.page,0,0,L'F',attr);
-    CONSOLE_CURSOR_INFO cursor;
-    CHECK(GetConsoleCursorInfo(s->grid.page,&cursor) && !cursor.bVisible);
-    CHECK(GetConsoleScreenBufferInfo(s->grid.page,&b) && b.dwCursorPosition.X==12);
+    cell_is(s->grid.cells,0,L'F',attr);
+    CHECK(!s->grid.state.cursor_visible && s->grid.state.x==12);
     free(style);
 }
 static void test_transactions(void)
@@ -1309,37 +1309,47 @@ static void test_transactions(void)
     DWORD serial=0;
     for(int rows=25;rows<=28;rows+=3){
         CHECK(!fixture_prepare(s,(COORD){80,30}));
-        HANDLE page=s->grid.page;
-        console_io_cell cell={'K',0x1e};
-        console_io_state at={.width=1,.height=1,.top=2,.bottom=2,.left=1,.right=1};
+        CHAR_INFO *page=s->grid.cells;
+        CHAR_INFO cells[80*30]={0};
+        cells[161]=(CHAR_INFO){.Char.UnicodeChar='K',.Attributes=0x1e};
+        console_io_state at={.width=80,.height=30,.bottom=29,.right=79};
         uint32_t palette[16]={0,0x11aa55+(DWORD)rows};
-        SMALL_RECT view=s->grid.view;
-        /* Abort, two rejected commits, warm-up, changed tile, cursor only. */
-        for(unsigned pass=0;pass<6;++pass){
-#ifdef NTCON_FRAME_FAILURE_TEST
-            buffer_creates=0;
-#endif
+        console_io_state end={.width=80,.height=30,.x=7,.y=rows+1,.cursor_size=25,.cursor_visible=1,
+            .pointer_x=-1,.pointer_y=-1,.right=79,.top=2,.bottom=rows+1,.attribute=7};
+        /* A visible update carries only the changed rows. A snapshot must be complete. */
+        struct {console_native_frame f;CHAR_INFO cells[80*28];} visible={.f.state=end};
+        console_video_description d={.kind=CONSOLE_VIDEO_NATIVE,.width=80,.height=rows,.stride=320,.depth=32};
+        visible.f.rows[0]=(1u<<rows)-1;
+        visible.cells[1]=(CHAR_INFO){.Char.UnicodeChar='J',.Attributes=0x1e};
+        visible.cells[80].Char.UnicodeChar='R';
+        d.bytes=sizeof visible.f+rows*d.stride;
+        visible.f.state.x=5;
+        CHECK(!fixture_publish(s,++serial,&d,&visible) && !fixture_drain(s));
+        CHECK(s->grid.deferred && s->grid.cells==page && s->grid.view.Top==2);
+        visible.f.rows[0]=1;
+        visible.cells[1]=cells[161];
+        d.bytes=sizeof visible.f+d.stride;
+        CHECK(!fixture_publish(s,++serial,&d,&visible));
+        visible.f.state.x=7;
+        visible.f.rows[0]=0;d.bytes=sizeof visible.f;
+        CHECK(!fixture_publish(s,++serial,&d,&visible) && !fixture_drain(s));
+        CHECK(s->grid.cells==page && s->grid.deferred && !s->grid.candidate);
+        CHECK(!op(s,CONSOLE_IO_SNAPSHOT_BEGIN,empty,NULL,0));
+        CHECK(!op(s,CONSOLE_IO_SNAPSHOT_END,empty,NULL,0));
+        page=s->grid.cells;SMALL_RECT view=s->grid.view;
+        cell_is(page,1,L'K',0x1e);cell_is(page,80,L'R',0);
+        CHECK(s->grid.state.x==7 && s->grid.state.y==rows-1);
+        for(unsigned pass=0;pass<5;++pass){
             console_io_state begin={.mode=1,.width=80,.height=30};
             CHECK(!op(s,CONSOLE_IO_PUBLICATION_BEGIN,begin,NULL,0));
-            cell.character=pass==3?'J':'K';
-            if(pass<5)CHECK(!op(s,CONSOLE_IO_WRITE_CELLS_W,at,&cell,sizeof cell));
-            CHECK(s->grid.page==page && !memcmp(&s->grid.view,&view,sizeof view));
+            if(pass!=3)CHECK(!op(s,CONSOLE_IO_WRITE_CELLS_W,at,cells,sizeof cells));
+            CHECK(s->grid.cells==page && !memcmp(&s->grid.view,&view,sizeof view));
             CHECK(fixture_drain(s)==ERROR_BUSY);
-            console_io_state end={.mode=++serial,.x=7,.y=rows+1,.cursor_size=25,.cursor_visible=1,
-                .pointer_x=-1,.pointer_y=-1,.right=79,.top=2,.bottom=rows+1,.attribute=7};
+            end.mode=++serial;
             if(pass==1){
                 end.right=80;
-                CHECK(op(s,CONSOLE_IO_PUBLICATION_END,end,palette,sizeof palette)==ERROR_INVALID_PARAMETER);
-            }
-            if(pass>=3){
-                if(pass<5)end.x=5;
-                CHECK(!op(s,CONSOLE_IO_PUBLICATION_END,end,palette,sizeof palette));
-#ifdef NTCON_FRAME_FAILURE_TEST
-                CHECK(pass==3 || !buffer_creates);
-#endif
-                cell_is(s->grid.page,1,2,cell.character,0x1e);
-                page=s->grid.page;view=s->grid.view;
-                continue;
+                CHECK(op(s,CONSOLE_IO_PUBLICATION_END,end,palette,sizeof palette)==ERROR_INVALID_DATA);
+                end.right=79;
             }
             if(pass==2){
                 DWORD revision=s->video.configuration_serial;
@@ -1348,22 +1358,30 @@ static void test_transactions(void)
                 CHECK(op(s,CONSOLE_IO_PUBLICATION_END,end,palette,sizeof palette)==ERROR_ARITHMETIC_OVERFLOW);
                 s->video.configuration_serial=revision;
             }
+            if(pass==3)CHECK(op(s,CONSOLE_IO_PUBLICATION_END,end,palette,sizeof palette)==ERROR_INVALID_DATA);
+            if(pass==4){
+                CHECK(!op(s,CONSOLE_IO_PUBLICATION_END,end,palette,sizeof palette));
+                break;
+            }
             CHECK(!op(s,CONSOLE_IO_PUBLICATION_ABORT,empty,NULL,0));
-            CHECK(!s->grid.candidate && s->grid.page==page);
+            CHECK(!s->grid.candidate && s->grid.cells==page);
         }
         CHECK(!fixture_drain(s));
         CHECK(s->video.published_serial==serial && !s->grid.candidate);
-        cell_is(s->grid.page,1,2,L'K',0x1e);
-        CONSOLE_SCREEN_BUFFER_INFO b;
-        CHECK(GetConsoleScreenBufferInfo(s->grid.page,&b) && b.dwSize.Y==30 && b.dwCursorPosition.Y==rows+1);
+        cell_is(s->grid.cells,161,L'K',0x1e);
+        CHECK(s->grid.state.height==30 && s->grid.state.y==rows+1);
         HANDLE in,out;
         CHECK(!frontend_session_console(s,&in,&out));
-        cell_is(out,1,0,L'K',0x1e);
+        CONSOLE_SCREEN_BUFFER_INFO b;
+        CHAR_INFO projected;
+        SMALL_RECT projected_region={1,0,1,0};
+        CHECK(ReadConsoleOutputW(out,&projected,(COORD){1,1},(COORD){0},&projected_region) && projected_region.Right==1 && projected_region.Bottom==0);
+        cell_is(&projected,0,L'K',0x1e);
         CHECK(GetConsoleScreenBufferInfo(out,&b) && b.dwCursorPosition.X==7 && b.dwCursorPosition.Y==rows-1);
         CHECK(!fixture_drain(s));
         CHECK(!fixture_prepare(s,(COORD){80,(SHORT)rows}));
-        cell_is(s->grid.page,1,0,L'K',0x1e);
-        CHECK(GetConsoleScreenBufferInfo(s->grid.page,&b) && b.dwSize.Y==rows && b.dwCursorPosition.Y==rows-1);
+        cell_is(s->grid.cells,1,L'K',0x1e);
+        CHECK(s->grid.state.height==rows && s->grid.state.y==rows-1);
         CloseHandle(in);CloseHandle(out);
     }
     ntcon_finish(s);
@@ -1374,7 +1392,6 @@ static void test_transactions(void)
 int main(int argc,char **argv)
 {
     unsigned round,mode;DWORD before=0,after;
-    DWORD count;COORD origin={0,0};
     CONSOLE_CURSOR_INFO original_cursor={0};
 #ifdef NTCON_FRAME_FAILURE_TEST
     if(argc==2 && !strcmp(argv[1],"--restore-failures"))return test_restore_failures();
@@ -1447,7 +1464,8 @@ int main(int argc,char **argv)
     for(unsigned i=0;i<ARRAYSIZE(flags);i++)if(GetEnvironmentVariableW(flags[i],NULL,0))source_only=TRUE;
     if(GetEnvironmentVariableW(L"MVDM_TEST_SOURCE_HANDOFF",NULL,0)){
         CHECK(!fixture_attach(test_frontend));
-        CHECK(WriteConsoleOutputCharacterW(test_frontend->grid.page,L"K",1,origin,&count));
+        CHECK(!fixture_prepare(test_frontend,(COORD){80,25}));
+        test_frontend->grid.cells[0].Char.UnicodeChar='K';
         ntcon_finish(test_frontend);
         run_case(0,0);
         source_only=TRUE;
@@ -1505,8 +1523,8 @@ int main(int argc,char **argv)
     }
     CHECK(!fixture_attach(test_frontend));
     CHECK(!fixture_prepare(test_frontend,(COORD){80,25}));
-    CHECK(WriteConsoleOutputCharacterW(test_frontend->grid.page,L"K",1,origin,&count) && count==1);
-    CHECK(SetConsoleCursorPosition(test_frontend->grid.page,(COORD){1,0}));
+    test_frontend->grid.cells[0].Char.UnicodeChar='K';
+    test_frontend->grid.state.x=1;test_frontend->grid.state.y=0;
     ntcon_finish(test_frontend);
     if(argc==2 && (!strcmp(argv[1],"--input-output") || !strcmp(argv[1],"--present-barrier"))){
         input_output_only=!strcmp(argv[1],"--input-output");

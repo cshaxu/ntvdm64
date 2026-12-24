@@ -11,9 +11,7 @@
 static compat_host_context owner;
 static compat_console_endpoint endpoint;
 static BOOL bound=TRUE,readable=TRUE,snapshot_ok=TRUE;
-static DWORD palette_error=ERROR_SUCCESS,send_error,query_error;
-static int query_result=1;
-static LONG query_value;
+static DWORD palette_error=ERROR_SUCCESS,send_error;
 static uint32_t columns=80,rows=50,storage_bytes=80*50*4;
 static BYTE storage[80*50*4],sent[sizeof(console_text_style)+80*50*2];
 static BYTE *snapshot;
@@ -34,8 +32,6 @@ int mvdm_softpc_text_video_copy(mvdm_softpc_text_video *p)
 { if(!readable)return 0;*p=video;return 1; }
 BOOL ntvdm_console_text_palette(PALETTEENTRY p[16])
 { if(palette_error){SetLastError(palette_error);return FALSE;}memcpy(p,colours,sizeof(colours));return TRUE; }
-int ntvdm_console_window_query(DWORD query,LONG values[4])
-{ if(query!=CONSOLE_WINDOW_TEXT_FRAME_REQUIRED)return 0;values[0]=query_value;SetLastError(query_error);return query_result; }
 BOOL ntvdm_console_publish_video(const console_video_description *d,const void *p,size_t capacity)
 {
     if(send_error){SetLastError(send_error);return FALSE;}
@@ -104,11 +100,12 @@ int main(void)
     CHECK(!NtvdmConsoleUpdateText(NULL) && GetLastError()==ERROR_ACCESS_DENIED);
     bound=FALSE;CHECK(NtvdmConsoleUpdateText(NULL));bound=TRUE;
     owner.console_endpoint=NULL;CHECK(NtvdmConsoleUpdateText(NULL));owner.console_endpoint=&endpoint;
-    query_result=-1;CHECK(NtvdmConsoleTextRequested(&requested) && !requested);
-    query_result=1;query_value=1;CHECK(NtvdmConsoleTextRequested(&requested) && requested);
-    query_value=0;CHECK(NtvdmConsoleTextRequested(&requested) && !requested);
-    query_result=0;query_error=ERROR_NOT_READY;CHECK(NtvdmConsoleTextRequested(&requested) && !requested);
-    query_error=ERROR_BROKEN_PIPE;CHECK(!NtvdmConsoleTextRequested(&requested) && GetLastError()==ERROR_BROKEN_PIPE);
+    bound=FALSE;CHECK(NtvdmConsoleTextRequested(&requested) && !requested);bound=TRUE;
+    endpoint.window=1;CHECK(NtvdmConsoleTextRequested(&requested) && requested);
+    endpoint.window=0;CHECK(NtvdmConsoleTextRequested(&requested) && !requested);
+    endpoint.channel.failure=ERROR_BROKEN_PIPE;
+    CHECK(!NtvdmConsoleTextRequested(&requested) && GetLastError()==ERROR_BROKEN_PIPE);
+    endpoint.channel.failure=0;
     CHECK(!NtvdmConsoleTextRequested(NULL) && GetLastError()==ERROR_INVALID_PARAMETER);
     palette_error=0;
     storage_bytes=80*50*2;

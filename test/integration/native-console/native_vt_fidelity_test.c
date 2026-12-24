@@ -89,20 +89,17 @@ static void inspect(frontend_session *frontend,HANDLE source,HANDLE visible,
     CHECK(kvm_window_frame_size(&frame->frame,&width,&height));
     pixels=calloc((size_t)width*height,sizeof(*pixels));CHECK(pixels!=NULL);if(!pixels)goto done;
     CHECK(kvm_window_render_frame(&frame->frame,pixels,width,height,&valid,&changed,&raster));
-    /* Commit native W cells over the handed-off font. This transaction has
-       no VIDEO_DATA, and must acknowledge the new revision. */
-    console_io_reply r={.data=(BYTE *)shown};
-    console_io_request begin={.operation=CONSOLE_IO_PUBLICATION_BEGIN,.state={.mode=1,.width=80,.height=25}};
-    console_io_request write={.operation=CONSOLE_IO_WRITE_CELLS_W,.bytes=sizeof(cells),.data=(BYTE *)cells,
-        .state={.width=80,.height=25,.right=79,.bottom=24}};
-    console_io_request end={.operation=CONSOLE_IO_PUBLICATION_END,.bytes=sizeof(console_native_palette),
-        .data=(BYTE *)description.palette,.state={.mode=id+1,.pointer_x=-1,.pointer_y=-1,
+    /* A live Unicode frame uses the inherited font without mutating a Console page. */
+    struct { console_native_frame frame; CHAR_INFO cells[2000]; } live={
+        .frame={.rows={0x1ffffff},.state={.width=80,.height=25,.pointer_x=-1,.pointer_y=-1,
             .right=79,.bottom=24,.attribute=info.wAttributes,.cursor_size=capture.cursor.dwSize,
-            .x=info.dwCursorPosition.X,.y=info.dwCursorPosition.Y}};
+            .x=info.dwCursorPosition.X,.y=info.dwCursorPosition.Y}}};
+    memcpy(live.cells,cells,sizeof(cells));
+    description.kind=CONSOLE_VIDEO_NATIVE;description.bytes=sizeof live;
+    description.depth=32;description.stride=80*sizeof(CHAR_INFO);
+    CHECK(!fixture_publish(frontend,id+1,&description,&live));
+    console_io_reply r={.data=(BYTE *)shown};
     console_io_request barrier={.operation=CONSOLE_IO_PRESENT_BARRIER,.state.mode=id+1};
-    CHECK(!fixture_send(frontend,&begin,&r));
-    CHECK(!fixture_send(frontend,&write,&r));
-    CHECK(!fixture_send(frontend,&end,&r));
     CHECK(!fixture_send(frontend,&barrier,&r));
     CHECK(GetConsoleScreenBufferInfoEx(visible,&projected));
     region=(SMALL_RECT){0,0,79,24};

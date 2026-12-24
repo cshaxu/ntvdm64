@@ -38,6 +38,9 @@ static BOOL supported(const Format *d){
     if(d->kind==CONSOLE_VIDEO_TEXT_CONFIGURATION)
         return !(w || h || d->stride || d->depth) && d->bytes==sizeof(console_text_style);
     if(!w || !h)return FALSE;
+    if(d->kind==CONSOLE_VIDEO_NATIVE)
+        return w<=160 && h<=96 && d->depth==32 && d->stride==4*w && d->bytes>=sizeof(console_native_frame) &&
+            d->bytes<=sizeof(console_native_frame)+h*d->stride;
     if(d->kind==CONSOLE_VIDEO_TEXT_FRAME)
         return !d->depth && w<=160 && h<=96 && (w*2==d->stride || w*3==d->stride) &&
                d->bytes==sizeof(console_text_style)+h*d->stride;
@@ -47,7 +50,7 @@ static BOOL supported(const Format *d){
 DWORD frontend_video_begin(Video *v,uint32_t id,const Format *d){
     if(!v || !d)return ERROR_INVALID_PARAMETER;
     if(v->serial>=id || !supported(d))return ERROR_INVALID_DATA;
-    BYTE *block=malloc(d->bytes);
+    BYTE *block=malloc(d->kind==CONSOLE_VIDEO_NATIVE?sizeof(console_native_frame)+d->height*d->stride:d->bytes);
     if(!block)return ERROR_NOT_ENOUGH_MEMORY;
     frontend_video_abort_pending(v);
     v->pending_description=*d;v->pending=block;v->pending_serial=v->serial=id;
@@ -55,7 +58,7 @@ DWORD frontend_video_begin(Video *v,uint32_t id,const Format *d){
 }
 static BOOL valid_style(const Video *v){
     const Format *d=&v->pending_description;
-    if(d->kind==CONSOLE_VIDEO_DIB)return TRUE;
+    if(d->kind==CONSOLE_VIDEO_DIB || d->kind==CONSOLE_VIDEO_NATIVE)return TRUE;
     const console_text_style *s=(const console_text_style *)v->pending;
     if(s->font_height-1>=32 || s->attribute_font_select>1 || s->cursor_visible>1 ||
        (unsigned)s->cursor_height>32 || (unsigned)s->cursor_height1>32 ||

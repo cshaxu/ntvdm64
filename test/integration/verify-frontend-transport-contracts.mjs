@@ -13,7 +13,7 @@ const presentation = { name: 'ntvwm-presentation-test', family: native,
 
 // Native component contracts. Nonzero expected exits identify close branches.
 const cases = [
-    { name: 'console-frontend-test', family: frontend, witness: 'real Console stream' },
+    { name: 'console-frontend-test', family: frontend, witness: 'snapshot geometry' },
     { name: 'frontend-request-client-test', family: worker,
         witness: 'PASS client-only RPC submission, authority stripping, real exit 37, I/O barrier and errors; no parent-resume entry' },
     { name: 'native-console-capture-test', family: worker, witness: 'native Console presentation' },

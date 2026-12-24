@@ -5,24 +5,6 @@
 #include <string.h>
 static unsigned queries,conversions;
 static BOOL fail_conversion;
-static BOOL constrain_clone;
-static HANDLE test_create_buffer(DWORD access,DWORD sharing,
-    const SECURITY_ATTRIBUTES *security,DWORD flags,LPVOID data)
-{
-    HANDLE buffer=CreateConsoleScreenBuffer(access,sharing,security,flags,data);
-    if(constrain_clone && buffer!=INVALID_HANDLE_VALUE) {
-        CONSOLE_SCREEN_BUFFER_INFO info;
-        SMALL_RECT view;
-        if(!GetConsoleScreenBufferInfo(buffer,&info))goto fail;
-        view=(SMALL_RECT){0,0,min(53,min(info.dwSize.X,info.dwMaximumWindowSize.X))-1,
-            min(14,min(info.dwSize.Y,info.dwMaximumWindowSize.Y))-1};
-        if(!SetConsoleWindowInfo(buffer,TRUE,&view))goto fail;
-    }
-    return buffer;
-fail:
-    {DWORD error=GetLastError();CloseHandle(buffer);SetLastError(error);}
-    return INVALID_HANDLE_VALUE;
-}
 static UINT counted_output_cp(void){++queries;return GetConsoleOutputCP();}
 static int checked_conversion(UINT cp,DWORD flags,LPCCH text,int bytes,
     LPWSTR output,int count)
@@ -33,9 +15,7 @@ static int checked_conversion(UINT cp,DWORD flags,LPCCH text,int bytes,
 }
 #define GetConsoleOutputCP counted_output_cp
 #define MultiByteToWideChar checked_conversion
-#define CreateConsoleScreenBuffer test_create_buffer
 #include "../../../src/ntcon-exe/frontend_session.c"
-#undef CreateConsoleScreenBuffer
 #undef GetConsoleOutputCP
 #undef MultiByteToWideChar
 #define NTCON_TEST_INCLUDED_SESSION
@@ -46,19 +26,20 @@ static FILE *report;
 int wmain(int argc,WCHAR **argv)
 {
     frontend_session frontend={0};frontend_video video={0};
-    HANDLE incoming=NULL;BYTE *payload=NULL;console_text_style *style;
+    CHAR_INFO *incoming=NULL;BYTE *payload=NULL;console_text_style *style;
     UINT saved;DWORD handles_before=0,handles_after=0;BOOL allocated=FALSE;
     unsigned pass,index;COORD size={80,28},origin={0,0};
     CHAR_INFO cells[80*50];CONSOLE_SCREEN_BUFFER_INFO info;
-    CONSOLE_CURSOR_INFO cursor;SMALL_RECT rect;
+    SMALL_RECT rect;
     if(argc!=2 || _wfopen_s(&report,argv[1],L"wx"))return 2;
     saved=GetConsoleOutputCP();
     if(!saved){allocated=AllocConsole();CHECK(allocated);saved=GetConsoleOutputCP();}
-    frontend.grid.page=CreateConsoleScreenBuffer(GENERIC_READ|GENERIC_WRITE,
+    frontend.original=CreateConsoleScreenBuffer(GENERIC_READ|GENERIC_WRITE,
         FILE_SHARE_READ|FILE_SHARE_WRITE,NULL,CONSOLE_TEXTMODE_BUFFER,NULL);
-    CHECK(frontend.grid.page!=INVALID_HANDLE_VALUE);
-    if(frontend.grid.page==INVALID_HANDLE_VALUE)goto done;
+    CHECK(frontend.original!=INVALID_HANDLE_VALUE);
+    if(frontend.original==INVALID_HANDLE_VALUE)goto done;
 
+    CHECK(!grid_init(&frontend,frontend.original));
     payload=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,sizeof(*style)+80*50*3);
     CHECK(payload!=NULL);if(!payload)goto done;
     style=(console_text_style *)payload;style->font_height=16;
@@ -82,23 +63,20 @@ int wmain(int argc,WCHAR **argv)
         CHECK(!frontend.grid.candidate && frontend.grid.deferred);
         frontend.video=video;
         CHECK(!grid_materialize(&frontend));
-        CHECK((incoming=frontend.grid.page)!=NULL);
+        CHECK((incoming=frontend.grid.cells)!=NULL);
         if(!incoming)break;
-        rect=(SMALL_RECT){0,0,79,27};
-        CHECK(ReadConsoleOutputW(incoming,cells,size,origin,&rect));
+        memcpy(cells,incoming,80*28*sizeof *cells);
         for(index=0;index<80*28;++index){
             CHECK(cells[index].Char.UnicodeChar==expected);
             CHECK(cells[index].Attributes==(WORD)(0x1e|(step==3 ? COMMON_LVB_UNDERSCORE : 0)));
         }
-        CHECK(GetConsoleScreenBufferInfo(incoming,&info));
-        CHECK(info.dwSize.X==80 && info.dwSize.Y==28 &&
-            info.dwCursorPosition.X==7 && info.dwCursorPosition.Y==27);
-        CHECK(GetConsoleCursorInfo(incoming,&cursor));
-        CHECK(cursor.bVisible && cursor.dwSize==25);
+        CHECK(frontend.grid.state.width==80 && frontend.grid.state.height==28 &&
+            frontend.grid.state.x==7 && frontend.grid.state.y==27);
+        CHECK(frontend.grid.state.cursor_visible && frontend.grid.state.cursor_size==25);
         incoming=NULL;
     }
     /* Complete tall frames survive a smaller physical viewport. Repeated
-     * imports clone a tall source too; shrinking must keep the viewport legal.
+     * imports must preserve the full page through mode changes.
      * No glyph, final row, attribute or buffer-relative cursor is truncated. */
     for(pass=0;pass<4;++pass) {
         unsigned rows=pass==2 ? 25 : 50;
@@ -112,14 +90,10 @@ int wmain(int argc,WCHAR **argv)
         CHECK(!frontend.grid.candidate && frontend.grid.deferred);
         frontend.video=video;
         CHECK(!grid_materialize(&frontend));
-        CHECK((incoming=frontend.grid.page)!=NULL);if(!incoming)break;
-        CHECK(GetConsoleScreenBufferInfo(incoming,&info));
-        CHECK(info.dwSize.X==80 && info.dwSize.Y==(SHORT)rows);
-        CHECK(info.srWindow.Right-info.srWindow.Left+1<=info.dwMaximumWindowSize.X &&
-            info.srWindow.Bottom-info.srWindow.Top+1<=info.dwMaximumWindowSize.Y);
-        CHECK(info.dwCursorPosition.X==79 && info.dwCursorPosition.Y==(SHORT)rows-1);
-        rect=(SMALL_RECT){0,0,79,(SHORT)rows-1};size.Y=(SHORT)rows;
-        CHECK(ReadConsoleOutputW(incoming,cells,size,origin,&rect));
+        CHECK((incoming=frontend.grid.cells)!=NULL);if(!incoming)break;
+        CHECK(frontend.grid.state.width==80 && frontend.grid.state.height==(SHORT)rows);
+        CHECK(frontend.grid.state.x==79 && frontend.grid.state.y==(SHORT)rows-1);
+        memcpy(cells,incoming,80*rows*sizeof *cells);
         for(index=0;index<80*rows;++index) {
             CHECK(cells[index].Char.UnicodeChar==(WCHAR)('A'+index/80%26));
             CHECK(cells[index].Attributes==0x2f);
@@ -128,52 +102,40 @@ int wmain(int argc,WCHAR **argv)
     }
     /* Conversion failure must leave the committed source intact. */
     CHECK(GetProcessHandleCount(GetCurrentProcess(),&handles_before));
+    incoming=frontend.grid.cells;
     CHECK(SetConsoleOutputCP(437));fail_conversion=TRUE;queries=conversions=0;
     CHECK(grid_stage(&frontend,&video.description,payload)==ERROR_NO_UNICODE_TRANSLATION);
     fail_conversion=FALSE;
-    CHECK(!incoming && queries==1 && conversions==1);
-    CHECK(GetConsoleScreenBufferInfo(frontend.grid.page,&info));
+    CHECK(incoming==frontend.grid.cells && queries==1 && conversions==1);
+    CHECK(!memcmp(incoming,cells,sizeof cells));
     CHECK(GetProcessHandleCount(GetCurrentProcess(),&handles_after));
     CHECK(handles_before==handles_after);
-    /* Reacquisition clones storage. Constrain the newly created clone too:
-     * a new Console buffer inherits the active buffer's viewport, not its
-     * source's viewport. Verify no enlargement of that actual input. */
-    grid_dispose(&frontend);
-    frontend.grid.page=CreateConsoleScreenBuffer(GENERIC_READ|GENERIC_WRITE,
-        FILE_SHARE_READ|FILE_SHARE_WRITE,NULL,CONSOLE_TEXTMODE_BUFFER,NULL);
-    frontend.original=CreateConsoleScreenBuffer(GENERIC_READ|GENERIC_WRITE,
-        FILE_SHARE_READ|FILE_SHARE_WRITE,NULL,CONSOLE_TEXTMODE_BUFFER,NULL);
-    CHECK(frontend.grid.page!=INVALID_HANDLE_VALUE && frontend.original!=INVALID_HANDLE_VALUE);
-    if(frontend.grid.page!=INVALID_HANDLE_VALUE && frontend.original!=INVALID_HANDLE_VALUE) {
-        HANDLE surfaces[2]={frontend.grid.page,frontend.original};
-        SHORT native_width=0,native_height=0;
-        for(index=0;index<2;++index) {
-            CHECK(SetConsoleWindowInfo(surfaces[index],TRUE,&(SMALL_RECT){0,0,0,0}));
-            CHECK(SetConsoleScreenBufferSize(surfaces[index],(COORD){80,22}));
-            CHECK(GetConsoleScreenBufferInfo(surfaces[index],&info));
-            native_width=min(53,info.dwMaximumWindowSize.X);
-            native_height=min(14,info.dwMaximumWindowSize.Y);
-            CHECK(SetConsoleWindowInfo(surfaces[index],TRUE,&(SMALL_RECT){0,0,native_width-1,native_height-1}));
-        }
-        frontend.grid.view=(SMALL_RECT){0,0,79,21};
-        CHECK(SetConsoleCursorPosition(frontend.grid.page,(COORD){7,21}));
-        for(index=0;index<80*22;++index){cells[index].Char.UnicodeChar=L'Z';cells[index].Attributes=0x1f;}
-        rect=(SMALL_RECT){0,0,79,21};
-        CHECK(WriteConsoleOutputW(frontend.grid.page,cells,(COORD){80,22},origin,&rect));
-        constrain_clone=TRUE;
-        for(pass=0;pass<2;++pass) {
-            CHECK(!grid_page(frontend.grid.page,&frontend.grid.view,(COORD){0},FALSE,&frontend.grid.candidate));
-            frontend.grid.pending=frontend.grid.view;grid_swap(&frontend);
-            CHECK(GetConsoleScreenBufferInfo(frontend.grid.page,&info));
-            CHECK(info.dwSize.X==80 && info.dwSize.Y==22 &&
-                info.dwCursorPosition.X==7 && info.dwCursorPosition.Y==21);
-            CHECK(info.srWindow.Right-info.srWindow.Left+1<=native_width &&
-                info.srWindow.Bottom-info.srWindow.Top+1<=native_height);
-            rect=(SMALL_RECT){0,0,79,21};
-            CHECK(ReadConsoleOutputW(frontend.grid.page,cells,(COORD){80,22},origin,&rect));
-            for(index=0;index<80*22;++index)CHECK(cells[index].Char.UnicodeChar==L'Z' && cells[index].Attributes==0x1f);
-        }
-        constrain_clone=FALSE;
+    /* The root has a small physical viewport. Repeated handoffs must neither
+       resize it nor truncate the committed frame or cursor. */
+    HANDLE root=frontend.original;
+    CHECK(SetConsoleWindowInfo(root,TRUE,&(SMALL_RECT){0,0,0,0}));
+    CHECK(SetConsoleScreenBufferSize(root,(COORD){80,22}));
+    CHECK(GetConsoleScreenBufferInfo(root,&info));
+    SHORT width=min(53,info.dwMaximumWindowSize.X),height=min(14,info.dwMaximumWindowSize.Y);
+    CHECK(SetConsoleWindowInfo(root,TRUE,&(SMALL_RECT){0,0,width-1,height-1}));
+    video.description.height=22;style->cursor_row=21;style->cursor_column=7;
+    for(index=0;index<80*22;++index){
+        payload[sizeof(*style)+2*index]='Z';payload[sizeof(*style)+2*index+1]=0x1f;
+    }
+    for(pass=0;pass<2;++pass){
+        grid_dispose(&frontend);
+        CHECK(!grid_init(&frontend,root) && !frontend.grid.cells);
+        CHECK(!grid_stage(&frontend,&video.description,payload));
+        frontend.video=video;
+        CHECK(!grid_restore(&frontend,root));
+        CHECK(GetConsoleScreenBufferInfo(root,&info));
+        CHECK(info.dwSize.X==80 && info.dwSize.Y==22 &&
+            info.dwCursorPosition.X==7 && info.dwCursorPosition.Y==21);
+        CHECK(info.srWindow.Right-info.srWindow.Left+1==width &&
+            info.srWindow.Bottom-info.srWindow.Top+1==height);
+        rect=(SMALL_RECT){0,0,79,21};size.Y=22;
+        CHECK(ReadConsoleOutputW(root,cells,size,origin,&rect));
+        for(index=0;index<80*22;++index)CHECK(cells[index].Char.UnicodeChar==L'Z' && cells[index].Attributes==0x1f);
     }
 done:
     if(frontend.original && frontend.original!=INVALID_HANDLE_VALUE)CloseHandle(frontend.original);

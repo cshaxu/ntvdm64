@@ -177,7 +177,10 @@ static DWORD dispatch(Screen *s,const console_io_request *q,console_io_reply *r,
     unsigned w=p->columns,h=p->rows,x=a->x,y=a->y,m=a->mode;
     r->state=(console_io_state){0};r->bytes=0;
     switch(q->operation){
-    case CONSOLE_IO_BARRIER:return s->saved?ERROR_BUSY:0;
+    case CONSOLE_IO_BARRIER:
+        if(s->saved)return ERROR_BUSY;
+        if(!automatic || !a->width || !a->cursor_size)return 0;
+        break;
     case CONSOLE_IO_PRESENT_BARRIER:return s->saved?ERROR_BUSY:m && m==f->published_serial?0:ERROR_NOT_FOUND;
     case CONSOLE_IO_PUBLICATION_BEGIN:return ntvdm_vm_text_begin(s,FALSE);
     case CONSOLE_IO_PUBLICATION_ABORT:ntvdm_vm_text_finish(s,ERROR_OPERATION_ABORTED);return 0;
@@ -191,7 +194,10 @@ static DWORD dispatch(Screen *s,const console_io_request *q,console_io_reply *r,
         if(q->operation==CONSOLE_IO_SCREEN_INFO)return 0;
         if(q->operation==CONSOLE_IO_SNAPSHOT_BEGIN && (s->snapshot || s->saved))return ERROR_BUSY;
         s->snapshot=q->operation==CONSOLE_IO_SNAPSHOT_BEGIN;
-        r->state.mode=1;
+        if(a->width==80){
+            r->state.mode=r->state.count=p->codepage;
+            r->state.pointer_x=1;r->state.pointer_y=(SHORT)p->font_height;
+        }else r->state.mode=1;
         /* fall through */
     case CONSOLE_IO_GET_CURSOR_INFO:{
         unsigned first=(p->shape>>8)&31,last=p->shape&31,height=p->font_height;
@@ -221,6 +227,7 @@ static DWORD dispatch(Screen *s,const console_io_request *q,console_io_reply *r,
     case CONSOLE_IO_PREPARE_TEXT_REGION:return reshape(s,a->width,a->height);
     case CONSOLE_IO_VIDEO_BEGIN:
         if(!q->data || q->bytes!=sizeof(console_video_description))return ERROR_INVALID_PARAMETER;
+        if(((const console_video_description *)q->data)->kind==CONSOLE_VIDEO_NATIVE)return ERROR_INVALID_DATA;
         s->video=TRUE;return frontend_video_begin(f,m,(const console_video_description *)q->data);
     case CONSOLE_IO_WRITE_CELLS_A:case CONSOLE_IO_WRITE_CELLS_W:return tile(p,q,r,TRUE);
     case CONSOLE_IO_CURSOR_POSITION:case CONSOLE_IO_FILL_ATTRIBUTE:case CONSOLE_IO_FILL_CHARACTER:{
@@ -234,6 +241,9 @@ static DWORD dispatch(Screen *s,const console_io_request *q,console_io_reply *r,
         for(unsigned i=0;i<r->state.count;i++)dest[i*2]=(BYTE)value;
         return 0;
     }
+    case CONSOLE_IO_BARRIER:
+        if(x<w && y<h){p->x=x;p->y=y;}
+        /* fall through */
     case CONSOLE_IO_CURSOR_INFO:
         if(a->cursor_size-1>=100)return ERROR_INVALID_PARAMETER;
         p->shape=(a->cursor_visible?0:0x2000)|(p->font_height-1)|
