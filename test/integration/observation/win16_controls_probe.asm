@@ -376,6 +376,28 @@ gettext multi,hi,0x1a1
 check_multi_selection 0,0
 send multi,0x408,0,0,0
 expect 0,0x19c
+; A borrowed Local16 block must be terminated at the committed length.
+push word [edit_handle-data]
+api 1,8
+require 0x1a2
+mov bx,ax
+mov word [bx+2],'!'
+push word [edit_handle-data]
+api 1,9
+send multi,0x00e,0,0,0          ; WM_GETTEXTLENGTH
+expect 2,0x1a3
+send multi,0x40d,0,0,0
+expect [edit_handle-data],0x1a4
+push ax
+api 1,8
+require 0x1a5
+mov bx,ax
+push word [bx+2]
+push word [edit_handle-data]
+api 1,9
+pop ax
+xor ah,ah
+expect 0,0x1a6
 send multi,0x401,0,2,2
 send multi,0x412,1,ds,long_text-data
 ; Verify growth before EM_GETHANDLE could trigger another synchronization.

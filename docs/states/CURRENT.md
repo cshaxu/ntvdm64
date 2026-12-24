@@ -2,34 +2,36 @@
 
 ## Current Work
 
-**Active: M0 T515 S7** — Embedded text, keys and pointer.
+**Active: M0 T515 S8** — WOW EDIT storage.
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T515 S7 Ordinary Mode, P1-P6 |
+| Identifier Mode | M0 T515 S8 Ordinary Mode, P1-P6 |
 | Candidate Proposal | [Functional recovery](../proposals/proposal-rebuild-functional-recovery-001.md) |
-| Admission And Approval | Owner closed S6 and approved S7 through push. |
-| Objective | P1 trace. P2 regressions. P3 DBCS. P4 keys. P5 pointer and display. P6 Large. |
-| Non-goals | No speculative restoration of unused operations. |
-| Reference Baseline | 18f25c3ac1, 0.0.494. |
-| Files And ABI Surface | Presentation and input, P1-05 to P1-07. |
-| Applicable Rules | Eight quality principles and directed layers. |
+| Admission And Approval | Owner closed S7 and approved S8 through push. |
+| Objective | P1 contract. P2 tests. P3 handles. P4 notifications. P5 retest. P6 Large. |
+| Non-goals | No USER layout restoration. |
+| Reference Baseline | 3fa04a9c3a, 0.0.495. |
+| Files And ABI Surface | WOW EDIT storage and tests, P2-01. |
+| Applicable Rules | Eight principles and directed layers. |
 | Verification | Paired witnesses and layered Large. |
-| Expected Markers | Intact cells and balanced input. |
+| Expected Markers | Correct text, length, undo and callbacks. |
 | Asset Needs | Owned test roots. |
-| Reporting Requirements | Production, test and mirror changes. |
-| Stop Conditions | Unproven fix or release failure. |
-| Exit Criteria | Regression proof, publication, Large and remote verification. |
+| Reporting Requirements | Production, tests and mirror delta. |
+| Stop Conditions | Unproven fix or failed gate. |
+| Exit Criteria | Regression proof, publication and remote verification. |
 | Original Owner Request | Tests first, aim for zero mirror delta. |
-| Similar-Issue Sweep | Focus, handoff, retirement, clipping and modes. |
+| Similar-Issue Sweep | Replacement, empty growth, shrink and destruction. |
 
-## S7 Verification
+## S8 Verification
 
-[Evidence](../etc/evidence/t515-s7.md)
+t515s8a from-B Large 49/49. Production +12. Mirrors unchanged.
 
-t515s7a from-D Large 48/48. Production +43. Mirrors unchanged.
+## S7 Closure Record
+
+[S7 closed](../etc/evidence/t515-s7.md) at 3fa04a9c3a.
 
 ## S6 Closure Record
 
@@ -38,8 +40,7 @@ covers 48/48 gates and the reset fix. Historical pre-reset stall unattributed.
 
 ## S5 Closure Record
 
-Owner closed S5 at 2189392d1a. [Evidence](../etc/evidence/t515-s5.md)
-includes the Win95 timeout for S6 and 46/46 final gates.
+[S5 closed](../etc/evidence/t515-s5.md) at 2189392d1a.
 
 ## S4 Closure Record
 

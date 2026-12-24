@@ -457,7 +457,18 @@ static LRESULT CALLBACK edit_dispatch(HWND w,UINT msg,WPARAM wp,LPARAM lp,UINT_P
             wow_edit_storage_free(&e->store);
             return final;
         }
-        case EM_GETHANDLE: return e->multiline ? (LRESULT)e->store.text : 0;
+        case EM_GETHANDLE: {
+            wow_edit_storage *s = &e->store;
+            if (!e->multiline) return 0;
+            /* USER16 terminates the borrowed block at the committed length. */
+            if (s->length < s->capacity) {
+                PSTR data = active()->callbacks.pfnLocalLock(s->text,s->instance);
+                if (!data) return 0;
+                data[s->length] = 0;
+                active()->callbacks.pfnLocalUnlock(s->text,s->instance);
+            }
+            return (LRESULT)s->text;
+        }
         case EM_SETHANDLE:
             if (e->multiline && wow_edit_storage_adopt(&e->store,(HANDLE)wp)) pull(e,TRUE);
             return 0;
@@ -478,7 +489,8 @@ static LRESULT CALLBACK edit_dispatch(HWND w,UINT msg,WPARAM wp,LPARAM lp,UINT_P
         if (e->depth == 1 && e->store.length && needs_text(msg) && !pull(e,FALSE)) return 0;
         UINT prior = e->writes;
         LRESULT value = DefSubclassProc(w,msg,wp,lp);
-        if (e->depth == 1 && prior == e->writes && !e->importing && e->store.text) {
+        /* A parent can replace multiline text during EN_CHANGE without a new notification. */
+        if ((e->depth == 1 || msg == WM_SETTEXT) && prior == e->writes && !e->importing && e->store.text) {
             if (msg == EM_SETPASSWORDCHAR) e->store.password = wp != 0;
             switch (msg) {
             case EM_SETPASSWORDCHAR: case EM_REPLACESEL: case EM_FMTLINES: case EM_UNDO:

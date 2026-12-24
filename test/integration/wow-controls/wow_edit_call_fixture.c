@@ -33,12 +33,46 @@ static struct State *active(void){return &state;}
 #include "edit.inc"
 #define CHECK(c) do{if(!(c)){fprintf(stderr,"failure line=%d %s\n",__LINE__,#c);exit(1);}}while(0)
 static int changes,destroy_on_change;
+static HWND updating;
+static UINT notifications;
+static void check_shared(HWND w,const char *expected){
+ HLOCAL block=(HLOCAL)SendMessageA(w,EM_GETHANDLE,0,0);
+ CHECK(GetWindowTextLengthA(w)==(int)strlen(expected));
+ char *text=LocalLock(block);CHECK(text);
+ if(strcmp(text,expected))fprintf(stderr,"notification=%u expected=%s actual=%.16s\n",notifications,expected,text);
+ CHECK(!strcmp(text,expected));LocalUnlock(block);
+}
 static LRESULT CALLBACK owner(HWND w,UINT m,WPARAM p,LPARAM l,UINT_PTR id,DWORD_PTR ref){
  if(m==WM_COMMAND){
   if(wow_edit_notify(p,l))return 0;
+  if(updating && (HWND)l==updating && (HIWORD(p)==EN_UPDATE || HIWORD(p)==EN_CHANGE)){
+   CHECK(HIWORD(p)==(notifications?EN_CHANGE:EN_UPDATE) && ++notifications<=2);
+   check_shared(updating,"a");
+   if(destroy_on_change==2){CHECK(DestroyWindow(updating));return 0;}
+   if(HIWORD(p)==EN_CHANGE){
+    CHECK(SetWindowTextA(updating,"parent"));
+    check_shared(updating,"parent");
+   }
+  }
   if(HIWORD(p)==EN_CHANGE){++changes;if(destroy_on_change)DestroyWindow((HWND)l);}
  }
  return DefSubclassProc(w,m,p,l);
+}
+/* EM_SETHANDLE commits the full block, even when the handle is unchanged. */
+static void refresh(HWND w,HLOCAL block,const char *value){
+ char text[48];
+ int n=(int)strlen(value);
+ char *buf=LocalLock(block);
+ CHECK(buf&&LocalSize(block)>(SIZE_T)n);
+ memcpy(buf,value,n+1);
+ LocalUnlock(block);
+ changes=0;
+ SendMessageA(w,EM_SETHANDLE,(WPARAM)block,0);
+ CHECK(!changes&&(HLOCAL)SendMessageA(w,EM_GETHANDLE,0,0)==block);
+ CHECK(SendMessageA(w,WM_GETTEXTLENGTH,0,0)==n);
+ CHECK(GetWindowTextA(w,text,sizeof text)==n&&!strcmp(text,value));
+ CHECK(!SendMessageA(w,EM_GETSEL,0,0)&&!SendMessageA(w,EM_GETMODIFY,0,0));
+ CHECK(!SendMessageA(w,EM_CANUNDO,0,0));
 }
 static void storage(HWND root,DWORD style){
  HWND w=CreateWindowExA(0,"EDIT","",style,0,0,200,50,root,NULL,GetModuleHandle(NULL),NULL);SetWindowLongW(w,GWL_HINSTANCE,0x1787);CHECK(w&&wow_bind_edit(w,GetModuleHandle(NULL)));
@@ -71,6 +105,20 @@ static void storage(HWND root,DWORD style){
    current_edit=NULL;
    HLOCAL other=LocalAlloc(LHND,128);buf=LocalLock(other);strcpy(buf,"Hi");LocalUnlock(other);
    LocalFree(handle);SendMessageA(w,EM_SETHANDLE,(UINT)other,0);CHECK(GetWindowTextA(w,text,48)==2&&!strcmp(text,"Hi"));CHECK(!SendMessageA(w,EM_GETSEL,0,0));CHECK(!SendMessageA(w,EM_GETMODIFY,0,0));
+   CHECK(!SendMessageA(w,EM_CANUNDO,0,0));
+   SendMessageA(w,EM_SETSEL,2,2);
+   SendMessageA(w,WM_CHAR,'!',1);
+   CHECK(SendMessageA(w,EM_CANUNDO,0,0));
+   refresh(w,other,"");
+   refresh(w,other,"grown from empty");
+   refresh(w,other,"Hi");
+   /* The returned block must be terminated at the committed count. */
+   buf=LocalLock(other);CHECK(buf);memcpy(buf+2,"!",2);LocalUnlock(other);
+   CHECK(SendMessageA(w,WM_GETTEXTLENGTH,0,0)==2);
+   CHECK((HLOCAL)SendMessageA(w,EM_GETHANDLE,0,0)==other);
+   buf=LocalLock(other);CHECK(buf&&!memcmp(buf,"Hi",3));LocalUnlock(other);
+   refresh(w,other,"Hi!");
+   refresh(w,other,"Hi");
    SendMessageA(w,EM_SETSEL,2,2);char longtext[257];memset(longtext,'Q',256);longtext[256]=0;
    SendMessageA(w,EM_REPLACESEL,TRUE,(LPARAM)longtext);CHECK(LocalSize(other)>=259);
    char out[259];CHECK(GetWindowTextA(w,out,sizeof out)==258&&!strcmp(out+2,longtext));
@@ -93,6 +141,16 @@ static void legacy(HWND root){
     SendMessageA(w,WM_CHAR,'a',1);
     CHECK(!IsWindow(w));destroy_on_change=0;
     CHECK(enters==leaves&&!guest.exclusive_held);
+ }
+ for(int i=0;i<2;i++){
+    updating=CreateWindowExA(0,"EDIT","",WS_CHILD|ES_MULTILINE,0,0,200,50,root,NULL,GetModuleHandle(NULL),NULL);
+    CHECK(updating&&wow_bind_edit(updating,GetModuleHandle(NULL)));
+    notifications=0;destroy_on_change=i?0:2;
+    SendMessageA(updating,WM_CHAR,'a',1);
+    CHECK(notifications==1u+i);
+    if(i){check_shared(updating,"parent");CHECK(DestroyWindow(updating));}
+    CHECK(!IsWindow(updating)&&!current_edit&&enters==leaves&&!guest.exclusive_held);
+    updating=NULL;destroy_on_change=0;
  }
  puts("PASS legacy & reentrant destroy");
 }
