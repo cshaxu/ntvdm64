@@ -27,7 +27,7 @@
 
 ## S3 Verification
 
-From-B t515s3a and t515s3b passed Large 47/47, 707 selected unit runs.
+[Paired evidence](../etc/evidence/t515-s3.md). From-B t515s3a and t515s3b passed Large 47/47, 707 selected unit runs.
 Both real Win3.1 DOS VMs reproduced stale row height on 0.0.490 and
 passed 25/16, 50/8 and 25/16 on 0.0.491. The combined desktop gate
 verified both BIOS receipts in t515s3b. P1-P6 complete pending closure.

@@ -1,6 +1,7 @@
 # Supporting Material
 
 [T515 S2 VM retirement and guest search](evidence/t515-s2.md).
+[T515 S3 BIOS text transactions](evidence/t515-s3.md).
 [T514 S1 input contract](evidence/t514-s1.md).
 [T513 host closure records](evidence/t513-host-closures.md).
 [T513 S41](evidence/t513-s41.md).
