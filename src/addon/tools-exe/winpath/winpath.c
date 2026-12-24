@@ -99,7 +99,7 @@ static BOOL apply(void)
     wchar_t file[MAX_PATH];DWORD i;BYTE hash[32];
     if(GetFileAttributesW(stage)!=INVALID_FILE_ATTRIBUTES){fwprintf(stderr,L"WINPATH: existing journal; use undo before applying again\n");return FALSE;}
     if(version!=95){
-        char old[MAX_PATH];if(!discover_old_root(root,old,cp)||!MultiByteToWideChar(cp,MB_ERR_INVALID_CHARS,old,-1,old_root,MAX_PATH))return FALSE;
+        if(!discover_old_root(root,old_root,cp))return FALSE;
     }else{
         if(!path(file,root,L"SYSTEM.DAT")||!registry_root(file,old_root))return FALSE;
     }
@@ -128,10 +128,10 @@ int wmain(int argc,wchar_t **argv)
         if(argc==6){wchar_t *end;unsigned long value=wcstoul(argv[5],&end,10);if(wcscmp(argv[4],L"--codepage")||!*argv[5]||*end||value>65535||!IsValidCodePage((UINT)value))return 64;cp=(UINT)value;}
         if(!length||length>=MAX_PATH)return 2;
         if(!wcscmp(argv[2],L"95")){
-            wchar_t hive[MAX_PATH],registered[MAX_PATH];
-            if(!path(hive,installed,L"SYSTEM.DAT")||!registry_root(hive,registered)||
-               !path_encode(cp,registered,old,sizeof(old)))return 2;
-        }else if(!discover_old_root(installed,old,cp))return 2;
+            wchar_t hive[MAX_PATH];
+            if(!path(hive,installed,L"SYSTEM.DAT")||!registry_root(hive,old_root))return 2;
+        }else if(!discover_old_root(installed,old_root,cp))return 2;
+        if(!path_encode(cp,old_root,old,sizeof(old)))return 2;
         printf("OLD_ROOT=%s\n",old);return 0;
     }
     if(argc==5 && !wcscmp(argv[1],L"relocate-file")){

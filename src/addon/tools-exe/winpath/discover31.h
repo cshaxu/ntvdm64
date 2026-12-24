@@ -14,76 +14,44 @@ static BOOL ordinary_file(const wchar_t *path)
 
 #include "compat/include/storage.h"
 #include "lib-win32/file/output.h"
+#include "lib/ini/ini_interface.h"
 
-static BOOL existing_relative_path(const wchar_t *root, const char *suffix, UINT codepage)
+static BOOL discover_old_root(const wchar_t *root, wchar_t old_root[MAX_PATH], UINT codepage)
 {
-    char ansi[MAX_PATH];
-    wchar_t relative[MAX_PATH], candidate[MAX_PATH];
-    size_t length = 0;
-
-    if (*suffix != '\\') return FALSE;
-    while (suffix[length] && suffix[length] != '\r' && suffix[length] != '\n' &&
-           suffix[length] != '"' && suffix[length] != ';') {
-        if (length >= sizeof(ansi) - 1) return FALSE;
-        ++length;
-    }
-    if (length <= 1) return FALSE;
-    CopyMemory(ansi, suffix + 1, length - 1);
-    ansi[length - 1] = '\0';
-    if (!MultiByteToWideChar(codepage, MB_ERR_INVALID_CHARS, ansi, -1, relative, MAX_PATH) ||
-        !join_path(candidate, MAX_PATH, root, relative)) return FALSE;
-    return GetFileAttributesW(candidate) != INVALID_FILE_ATTRIBUTES;
-}
-
-static BOOL discover_old_root(const wchar_t *root, char old_root[MAX_PATH], UINT codepage)
-{
-    wchar_t program_manager[MAX_PATH];
-    char *contents, *line;
+    wchar_t candidate[MAX_PATH], group[2 * MAX_PATH];
     BYTE *bytes;
     DWORD size;
     BOOL found = FALSE;
-
-    if (!join_path(program_manager, MAX_PATH, root, L"PROGMAN.INI") ||
-        !ordinary_file(program_manager) ||
-        !win32_read_all(program_manager, 1024u * 1024u, &bytes, &size)) return FALSE;
+    if (!join_path(candidate, MAX_PATH, root, L"PROGMAN.INI") ||
+        !ordinary_file(candidate) ||
+        !win32_read_all(candidate, 1024u * 1024u, &bytes, &size)) return FALSE;
     /* A legacy INI can have a padded tail after the first NUL. */
-    contents = lib_reallocate(bytes, size + 1);
+    char *contents = lib_reallocate(bytes, size + 1);
     if (!contents) { lib_release(bytes); return FALSE; }
     contents[size] = 0;
-    for (line = contents; line && *line;) {
-        char *line_end = strpbrk(line, "\r\n");
-        char *equals, *slash = NULL, *scan;
-        char saved = 0;
-        if (line_end) { saved = *line_end; *line_end = '\0'; }
-        equals = strchr(line, '=');
-        if (equals) {
-            for (scan = equals + 1; *scan; ++scan) {
-                if (IsDBCSLeadByteEx(codepage, (BYTE)*scan) && scan[1]) { ++scan; continue; }
-                if (*scan == '\\') slash = scan;
-            }
+
+    char *cursor = contents;
+    const char *key, *value;
+    lib_ini_kind kind;
+    while ((kind = lib_ini_next(&cursor, &key, &value)) != LIB_INI_END) {
+        if (kind != LIB_INI_PAIR || !isalpha((unsigned char)value[0]) || value[1] != ':')
+            continue;
+        /* Decode before looking for separators. A DBCS trail byte can be 0x5c. */
+        if (!MultiByteToWideChar(codepage, MB_ERR_INVALID_CHARS, value, -1, group, ARRAYSIZE(group)))
+            continue;
+        wchar_t *slash = wcsrchr(group, L'\\');
+        if (!slash || slash - group >= MAX_PATH) continue;
+        slash[wcscspn(slash, L";\"")] = 0;
+        if (!slash[1] || wcslen(root) + wcslen(slash) >= MAX_PATH ||
+            !join_path(candidate, MAX_PATH, root, slash + 1) ||
+            GetFileAttributesW(candidate) == INVALID_FILE_ATTRIBUTES) continue;
+        *slash = 0;
+        if (!found) { wcscpy_s(old_root, MAX_PATH, group); found = TRUE; }
+        else if (CompareStringOrdinal(old_root, -1, group, -1, TRUE) != CSTR_EQUAL) {
+            found = FALSE;
+            break;
         }
-        if (equals && ((equals[1] >= 'A' && equals[1] <= 'Z') ||
-                       (equals[1] >= 'a' && equals[1] <= 'z')) && equals[2] == ':' &&
-            slash && existing_relative_path(root, slash, codepage)) {
-            *slash = '\0';
-            if (!found) { strncpy_s(old_root, MAX_PATH, equals + 1, _TRUNCATE); found = TRUE; }
-            else {
-                wchar_t a[MAX_PATH], b[MAX_PATH];
-                if (!MultiByteToWideChar(codepage, MB_ERR_INVALID_CHARS, old_root, -1, a, MAX_PATH) ||
-                    !MultiByteToWideChar(codepage, MB_ERR_INVALID_CHARS, equals + 1, -1, b, MAX_PATH) ||
-                    CompareStringOrdinal(a, -1, b, -1, TRUE) != CSTR_EQUAL) {
-                    *slash = '\\'; if (line_end) *line_end = saved;
-                    lib_release(contents); return FALSE;
-                }
-            }
-            *slash = '\\';
-        }
-        if (!line_end) break;
-        *line_end = saved;
-        line = line_end + 1;
-        if (saved == '\r' && *line == '\n') ++line;
     }
     lib_release(contents);
     return found;
 }
-

@@ -8,28 +8,28 @@
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T515 S13 Ordinary Mode, P1-P3 |
+| Identifier Mode | M0 T515 S13 Ordinary Mode, P1-P6 |
 | Candidate Proposal | [Recovery](../proposals/proposal-rebuild-functional-recovery-001.md), owner extension. |
 | Admission And Approval | Owner approved S13. |
-| Objective | P1 pin. P2 consumers. P3 Large. |
+| Objective | P1-3 import. P4 audit. P5 migrate. P6 verify. |
 | Non-goals | No upstream edits. |
 | Reference Baseline | 0424ea38ee, SoftPC 6bfbb8dd. |
-| Files And ABI Surface | Lib/KVM production and tests, local build. |
+| Files And ABI Surface | Lib/KVM, consumers, build and tests. |
 | Applicable Rules | Frozen imports. |
-| Verification | Exact blobs and Large. |
+| Verification | Large, addon gates. |
 | Expected Markers | 312 matching files. |
 | Asset Needs | Published package. |
 | Reporting Requirements | Import and integration deltas. |
 | Stop Conditions | Hash mismatch or failed gate. |
 | Exit Criteria | Verified publication and push. |
 | Original Owner Request | Import all four trees verbatim. |
-| Similar-Issue Sweep | Link and test names. |
+| Similar-Issue Sweep | Duplicate implementations. |
 
 ## S13 Verification
 
 [Evidence](../etc/evidence/t515-s13.md)
 
-t515s13a Large 52/52. Dual publication.
+t515s13a Large 52/52. Dual publication. P6 WINPATH passed.
 
 ## S12 Closure Record
 

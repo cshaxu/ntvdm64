@@ -28,6 +28,20 @@ fs.writeFileSync(path.join(fixture, 'MAIN.GRP'), '');
 const ini = path.join(fixture, 'PROGMAN.INI');
 fs.writeFileSync(ini, '[Groups]\r\nGroup1=O:\\OLD\\MAIN.GRP\r\n');
 assert.match(await call('discover-fixture', ['discover', '31', fixture], true), /^OLD_ROOT=O:\\OLD\r?$/m);
+const discover = ['discover', '31', fixture];
+fs.writeFileSync(ini, ';Group0=O:\\STALE\\MAIN.GRP\r[Groups]\nbroken\nGroup1=O:\\OLD\\MAIN.GRP\r\n');
+assert.match(await call('discover-comments', discover, true), /^OLD_ROOT=O:\\OLD\r?$/m);
+fs.writeFileSync(ini, ' Group1 = "O:\\OLD\\MAIN.GRP" \r\n\0Group3=O:\\OTHER\\MAIN.GRP');
+assert.match(await call('discover-quoted', discover, true), /^OLD_ROOT=O:\\OLD\r?$/m);
+fs.writeFileSync(ini, 'A=O:\\OLD\\MAIN.GRP;note\nB=o:\\old\\MAIN.GRP');
+assert.match(await call('discover-repeat', discover, true), /^OLD_ROOT=O:\\OLD\r?$/m);
+fs.writeFileSync(ini, 'A=O:\\OLD\\MAIN.GRP\nB=O:\\OTHER\\MAIN.GRP');
+await call('discover-conflict', discover, false);
+for (const [cp, name, bytes] of [['932', '\u30bd', '835c'], ['936', '\u6d4b\u8bd5', 'b2e2cad4']]) {
+    fs.writeFileSync(path.join(fixture, name + '.GRP'), '');
+    fs.writeFileSync(ini, Buffer.concat([Buffer.from('Group=O:\\OLD\\'), Buffer.from(bytes, 'hex'), Buffer.from('.GRP')]));
+    assert.match(await call('discover-' + cp, [...discover, '--codepage', cp], true), /^OLD_ROOT=O:\\OLD\r?$/m);
+}
 fs.unlinkSync(ini);
 await call('discover-missing', ['discover', '31', fixture], false);
 writeJson(path.join(out, 'result.json'), { result: 'pass', cases });
