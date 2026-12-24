@@ -27,7 +27,7 @@
 
 ## S2 verification
 
-Original x86 and x64 CTest runs failed all three changed tests. The
+[Paired evidence](../etc/evidence/t515-s2.md). Original x86 and x64 CTest runs failed all three changed tests. The
 retirement witness returned ERROR_NOT_FOUND (1168). Restoring the outer
 ICA lock yielded ERROR_OPERATION_ABORTED. Corrected search and VM tests
 passed 14/14 per architecture. Production +30, fixtures +104, C1/C2 unchanged.
