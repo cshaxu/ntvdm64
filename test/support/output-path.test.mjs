@@ -152,8 +152,14 @@ test('a new runtime overwrites matching files in place and drops obsolete inputs
         const image = path.join(first, 'run16.exe');
         const id = fs.statSync(image, { bigint: true }).ino;
         fs.writeFileSync(path.join(first, 'temporary'), 'old result');
-        parkPackage(first);
-        current = null;
+        // A reader outside the package can outlive its last product user.
+        const reader = fs.openSync(image, 'r');
+        try {
+            parkPackage(first);
+            current = null;
+            assert(!fs.existsSync(path.join(first, '.ntvdm64-test-stage.json')));
+            assert(!fs.existsSync(path.join(first, 'temporary')));
+        } finally { fs.closeSync(reader); }
         fs.writeFileSync(file('run16.exe'), 'new');
         fs.unlinkSync(file('obsolete'));
         current = stage();

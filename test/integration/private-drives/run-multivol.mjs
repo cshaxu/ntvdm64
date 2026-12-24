@@ -72,7 +72,7 @@ await stageDos(PackageRoot, [probe], async (stage, binary) => {
     writeJson(path.join(out, 'result.json'), {
         missingDll, duplicateDriver, passed: true, guestChecksPassed: true, normalExit: true, isolated: true, witness
     });
-});
+}, true);
 writeJson(path.join(out, 'cleanup.json'), { stageRemoved: true, scopeStopped: true });
 console.log('PASS ' + out);
 });

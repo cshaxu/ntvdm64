@@ -6,9 +6,9 @@ import { withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
 
 export const observer = path.join(repo, 'build/.ninja/fixtures-x64/console-startup-observer.exe');
 
-export function stageDos(packageRoot, testFiles, run) {
+export function stageDos(packageRoot, testFiles, run, removeOnExit = false) {
     return withPhysicalRuntimeStage(packageRoot, observer, run, {
-        testFiles, retireOwnedUsers: true
+        testFiles, retireOwnedUsers: true, removeOnExit
     });
 }
 

@@ -39,7 +39,8 @@ export function stageSystem32(inputs, log, { prepared = false } = {}) {
 }
 
 export function assertNoConflictingPackageBroker(observer, broker, id = process.pid) {
-    const root = path.dirname(path.dirname(broker));
+    const bin = path.dirname(broker);
+    const root = path.basename(bin).toLowerCase() === 'system32' ? path.dirname(bin) : bin;
     if (fs.existsSync(path.join(root, runtimeStageMarker))) inspectPhysicalRuntimeStage(root);
     else verifiedPackageManifest(root);
     assert(Number.isInteger(id) && id > 0 && id <= 0xffffffff);
@@ -125,7 +126,7 @@ function assertNoStageUsers(root, observer) {
 export function removePhysicalRuntimeStage(stage, observer) {
     verifyRuntimeStage(stage);
     assertNoStageUsers(stage.root, observer);
-    parkPackage(stage.root);
+    parkPackage(stage.root, true);
 }
 
 export function retirePhysicalRuntimeUsers(stage, observer) {
@@ -173,7 +174,7 @@ export async function withPhysicalRuntimeStage(packageRoot, observer, run, optio
                 remaining = liveUsers();
             }
         }
-        parkPackage(stage.root);
+        parkPackage(stage.root, options?.removeOnExit);
     }
 }
 

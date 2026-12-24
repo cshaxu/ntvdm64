@@ -141,7 +141,10 @@ Join owned processes and remove these copies on success
 or failure after retaining concise evidence; original installations remain
 read-only. Source and logs stay in the task build directory.
 The shared stage planner overwrites matching runtime files in place within
-a batch, removes obsolete inputs and clears parked packages at exit.
+a batch and removes obsolete inputs. Retire results and the active marker
+in place under the exclusive lease. Do not rename the directory while
+readers can still hold an input open. Clear parked packages on batch exit.
+Cases that attest immediate physical removal use removeOnExit.
 Only live owners justify extra slots. Recover abandoned slots by checking
 their ownership records and directory IDs. Refuse ambiguous contents.
 Windows test runners use an exclusive delete-on-close handle for liveness

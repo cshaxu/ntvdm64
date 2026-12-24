@@ -27,7 +27,7 @@ const cases = {
 };
 const selection = Case?.split(',') ?? Object.keys(cases);
 assert(selection.every(name => Object.hasOwn(cases, name)) && new Set(selection).size === selection.length, 'Unknown or repeated nested case');
-const observer = fs.realpathSync(Observer ?? path.join(repo, 'build/.ninja/msvc-x64-release/message-probes/console-startup-observer.exe'));
+const observer = fs.realpathSync(Observer ?? path.join(repo, 'build/.ninja/fixtures-x64/console-startup-observer.exe'));
 const out = freshEvidence('OutputRoot', ['--output-root', OutputRoot]);
 requirePrivateDesktop(observer, path.join(out, 'environment.txt'));
 

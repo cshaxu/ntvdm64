@@ -11,7 +11,7 @@ import { withTestInputEvent } from './observation/test-input-event.mjs';
 const { Observer, PackageRoot, OutputRoot, Case } = fixtureOptions(['PackageRoot', 'OutputRoot'], ['Observer', 'Case']);
 const cases = ['target', 'native-root', 'nested-target', 'nested-launcher', 'nested-control'];
 assert(Case === undefined || cases.includes(Case), 'Unknown DOS/native recovery case');
-const observer = fs.realpathSync(Observer ?? path.join(repo, 'build/.ninja/msvc-x64-release/message-probes/console-startup-observer.exe'));
+const observer = fs.realpathSync(Observer ?? path.join(repo, 'build/.ninja/fixtures-x64/console-startup-observer.exe'));
 const out = freshEvidence('OutputRoot', ['--output-root', OutputRoot]);
 requirePrivateDesktop(observer, path.join(out, 'environment.txt'));
 

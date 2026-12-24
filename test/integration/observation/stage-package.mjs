@@ -62,7 +62,7 @@ function packagePlan(source, options) {
     return { files, binaries };
 }
 
-// Key by physical path. Cleanup receipts require the active path to disappear.
+// Hold the lease across cases. A read handle on any descendant can block a Windows directory rename.
 const slots = new Map();
 
 // Keep only the reusable input files within a batch. No guest result,
@@ -94,21 +94,21 @@ function inventory(files) {
 function reserve(noUsers) {
     for (const digit of '0123456789abcdef') {
         const dir = path.join(shortRoot(), digit);
-        if (slots.has(dir)) continue;
-        const idle = dir + '.idle';
-        const cached = slots.get(idle);
+        const cached = slots.get(dir);
+        if (cached && !cached.parked) continue;
         const lease = cached?.lease ?? claim(dir, 'runtime');
         if (!lease) continue;
+        assert(!fs.existsSync(dir + '.idle'), 'Legacy runtime slot: ' + dir);
         const old = cached ?? lease.previous;
-        const prior = fs.existsSync(idle) ? idle : dir;
         let verified = false;
-        if (fs.existsSync(prior)) {
-            assert(old && old.id === identity(prior), 'Unknown runtime slot: ' + prior);
-            assert(prior === dir || !fs.existsSync(dir), 'Runtime slot collision');
-            if (!cached) verified = noUsers(prior, old.source) === true;
-            if (prior === idle) fs.renameSync(idle, dir);
-        } else fs.mkdirSync(dir);
-        slots.delete(idle);
+        if (fs.existsSync(dir)) {
+            assert(old && old.id === identity(dir), 'Unknown runtime slot: ' + dir);
+            if (!cached) verified = noUsers(dir, old.source) === true;
+        } else {
+            assert(!cached, 'Missing runtime slot: ' + dir);
+            fs.mkdirSync(dir);
+        }
+        slots.delete(dir);
         lease.keep = true;
         return { dir, lease, old, verified };
     }
@@ -162,22 +162,25 @@ export function stagePackage(packageRoot, options, noUsers) {
     return { root: dir, source };
 }
 
-export function parkPackage(dir) {
-    const state = slots.get(dir);
-    assert(state?.lease.dir === dir && identity(dir) === state.id, 'Not the staged runtime owner');
-    prune(dir, state.names);
-    const idle = dir + '.idle';
-    fs.renameSync(dir, idle);
+function discard(dir, state) {
+    prune(dir, new Set(), state.parked ? state.names : undefined);
+    fs.rmdirSync(dir);
     slots.delete(dir);
-    slots.set(idle, state);
+    state.lease.release();
+}
+
+export function parkPackage(dir, remove = false) {
+    const state = slots.get(dir);
+    assert(state && !state.parked && identity(dir) === state.id, 'Not the staged runtime owner');
+    if (remove) return discard(dir, state);
+    prune(dir, state.names);
+    state.parked = true;
 }
 
 process.on('exit', () => {
-    for (const [idle, state] of slots) {
-        if (idle === state.lease.dir) continue;
-        assert(identity(idle) === state.id);
-        prune(idle, new Set(), state.names);
-        fs.rmdirSync(idle);
-        state.lease.release();
+    for (const [dir, state] of slots) {
+        if (!state.parked) continue;
+        assert(identity(dir) === state.id);
+        discard(dir, state);
     }
 });

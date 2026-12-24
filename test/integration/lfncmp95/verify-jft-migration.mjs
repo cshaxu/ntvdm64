@@ -27,7 +27,7 @@ await stageDos(PackageRoot,[probe],async(stage,binary)=>{
  assert.equal(restored,1);assert.equal(oldOwnerAfter,0);
  assert.deepEqual(b.subarray(26,58),b.subarray(58,90));assert(b.subarray(90).every(v=>v===255));
  assert.match(fs.readFileSync(path.join(out,'observer.txt'),'utf8'),/^exit=0x00000000\r?$/m);
-});
+}, true);
 assert(!fs.existsSync(stageUsed));
 writeJson(path.join(out,'result.json'),{passed:true,driver:hashFile(Driver),probe:hashFile(probe),stageRemoved:true});
 console.log('PASS real DOS JFT allocation, migration, old MCB release and embedded-table restoration');

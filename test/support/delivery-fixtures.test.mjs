@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import fs from 'node:fs';
+import path from 'node:path';
 import {fixturePlan} from '../../tools/audit/gate-plan.mjs';
-import {fixtureReceipt, verifyFixtureReceipt} from './fixture-process.mjs';
+import {fixtureReceipt, repo, verifyFixtureReceipt} from './fixture-process.mjs';
 
 const plan = (...gates) => fixturePlan((...names) => names.some(name => gates.includes(name)), false);
 
@@ -24,3 +26,19 @@ test('a changed or missing prepared output cannot silently cause a rebuild', () 
     for (const hashes of [['A'], ['A', 'C'], ['B', 'A']])
         assert.throws(() => verifyFixtureReceipt('test', prior, {hashes}), /Prepared fixture changed/);
 });
+
+for (const probe of ['dos-native-loss', 'nested-broker-lifecycle']) {
+    test(probe + ' resolves the current x64 observer before staging', async t => {
+        const args = process.argv, resolve = fs.realpathSync;
+        const stop = new Error('observer selected');
+        t.after(() => { process.argv = args; });
+        const output = path.join(repo, 'build/current');
+        process.argv = [...args.slice(0, 2), '--package-root', output, '--output-root', output];
+        t.mock.method(fs, 'realpathSync', (file, ...options) => {
+            if (!String(file).endsWith('console-startup-observer.exe')) return resolve(file, ...options);
+            assert.equal(file, path.join(repo, 'build/.ninja/fixtures-x64/console-startup-observer.exe'));
+            throw stop;
+        });
+        await assert.rejects(import('../integration/verify-' + probe + '.mjs'), error => error === stop);
+    });
+}

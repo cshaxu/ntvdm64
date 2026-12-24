@@ -7,7 +7,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import { once } from 'node:events';
 import { setTimeout as delay } from 'node:timers/promises';
 import { fixtureOptions, freshEvidence, hashFile, repo, writeJson } from '../../support/fixture-process.mjs';
-import { packageBinaryRoot, removePhysicalRuntimeStage,
+import { withPhysicalRuntimeStage, packageBinaryRoot, removePhysicalRuntimeStage,
     stagePhysicalRuntime } from '../../integration/observation/runtime-package.mjs';
 
 const { BuildRoot, Observer, Scope } = fixtureOptions(['BuildRoot'], ['Observer', 'Scope']);
@@ -196,7 +196,7 @@ function rejects(options, source = pkg) {
     fs.unlinkSync(path.join(sample, 'obsolete'));
     for (const text of ['new', 'x']) {
         fs.writeFileSync(payload, text);
-        withStage(sample, { runtimeImages: ['run16.exe'] }, root => {
+        const check = root => {
             assert.equal(root, first.root);
             const image = path.join(root, 'run16.exe');
             assert.equal(fs.statSync(image, { bigint: true }).ino, fileId);
@@ -205,7 +205,12 @@ function rejects(options, source = pkg) {
             assert(!fs.existsSync(path.join(root, 'temporary')));
             if (text === 'new') assert.equal(spawnSync('attrib.exe', ['+H', image], { windowsHide: true }).status, 0);
             fs.writeFileSync(path.join(root, 'temporary'), 'temporary');
-        });
+        };
+        const options = { runtimeImages: ['run16.exe'] };
+        if (text === 'new') {
+            await withPhysicalRuntimeStage(sample, observer, check, options);
+            assert(!fs.existsSync(path.join(first.root, 'temporary')));
+        } else withStage(sample, options, check);
     }
     console.log('PASS concurrent slot, killed owner, same file ID, truncation and obsolete file removal');
 

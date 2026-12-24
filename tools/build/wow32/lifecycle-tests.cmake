@@ -63,7 +63,9 @@ set_property(TARGET lifecycle_typed_procedures PROPERTY EXCLUDE_FROM_ALL TRUE)
 wow_lifecycle_case(window-borrow wow_page_domain_fixture.c
   "$<TARGET_OBJECTS:lifecycle_menu_tree>" "$<TARGET_OBJECTS:lifecycle_thunk_scope>"
   "$<TARGET_OBJECTS:lifecycle_typed_procedures>")
-add_dependencies(wow-lifecycle-window-borrow wow-window-entry-scale)
+add_dependencies(wow-lifecycle-window-borrow wow-window-entry-scale
+  wow-lifecycle-original-hook-cleanup wow-lifecycle-menu-resource wow-lifecycle-menu-cleanup
+  wow-lifecycle-process-retirement wow-lifecycle-retirement-lock)
 foreach(kind IN ITEMS class-query class-lifetime class-client window-procedure native-dispatch-gate thunk-scope
     graph-snapshot standard-class class-procedure native-creation
     creation-unwind window-reclaim original-modal initial-publication dialog-lifecycle

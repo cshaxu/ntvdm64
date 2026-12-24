@@ -47,7 +47,7 @@ const page = ['class-query', 'class-lifetime', 'class-client', 'window-procedure
     'window-borrow', 'graph-snapshot', 'standard-class', 'class-procedure', 'native-creation',
     'creation-unwind', 'window-reclaim', 'original-modal', 'initial-publication', 'dialog-lifecycle',
     'terminal-schedule', 'callback-graph', 'hook-graph'].includes(kind);
-const menu = ['menu-resource', 'menu-cleanup', 'process-retirement', 'retirement-lock'].includes(kind);
+const retirementCases = ['menu-resource', 'menu-cleanup', 'process-retirement', 'retirement-lock'];
 const target = selectedCase === 'task-close-result' ? 'wow-task-close-result' : 'wow-lifecycle-' + kind;
 await withEvidence('wow-lifecycle', options.BuildRoot, async out => {
 const file = name => path.join(out, name);
@@ -60,12 +60,12 @@ async function runFixture(binary, args, evidence, timeout) {
     fs.copyFileSync(path.join(cache, evidence.input), executable, fs.constants.COPYFILE_EXCL);
     if (evidence.hash) {
         const csvPath = '"' + executable.replaceAll('"', '""') + '"';
-        fs.writeFileSync(file('artifact.csv'), '"Algorithm","Hash","Path"\n"SHA256","' + hashFile(executable) + '",' + csvPath + '\n');
+        fs.writeFileSync(file(evidence.hash), '"Algorithm","Hash","Path"\n"SHA256","' + hashFile(executable) + '",' + csvPath + '\n');
     }
     const result = await runOwned(executable, args, {
         stdout: file(evidence.stdout), stderr: file(evidence.stderr), timeout,
         onSpawn: pid => writeJson(file(evidence.process), {
-            pid, start: new Date().toISOString(), case: selectedCase, deadlineSeconds: timeout / 1000, executable
+            pid, start: new Date().toISOString(), case: evidence.kind ?? selectedCase, deadlineSeconds: timeout / 1000, executable
         })
     });
     fs.writeFileSync(file(evidence.exit), String(result.exit) + '\n');
@@ -98,24 +98,28 @@ if (selectedCase === 'task-close-result') {
         assert.match(result.stdout, marker);
         console.log(result.stdout.trimEnd());
     }
-} else {
-    const result = await runFixture('fixture.exe', [], {
-        input: page ? 'lifecycle-window-borrow.exe' : menu ? 'lifecycle-' + kind + '.exe' : taskImage(kind), stdout: 'stdout.txt', stderr: 'stderr.txt', process: 'fixture-process.json',
-        exit: 'fixture-exit.txt', hash: true
+} else for (const item of (kind === 'window-borrow' ? [kind, 'original-hook-cleanup', ...retirementCases] : [kind])) {
+    const primary = item === kind;
+    const prefix = primary ? '' : item + '-';
+    const input = primary && page ? 'lifecycle-window-borrow.exe' : taskImage(item);
+    const result = await runFixture(prefix + 'fixture.exe', [], {
+        input, kind: primary ? selectedCase : item,
+        stdout: prefix + 'stdout.txt', stderr: prefix + 'stderr.txt', process: prefix + 'fixture-process.json',
+        exit: prefix + 'fixture-exit.txt', hash: prefix + 'artifact.csv'
     }, 60000);
     const output = [...result.stdout.split(/\r?\n/), ...result.stderr.split(/\r?\n/)];
     const unavailable = output.find(line => /^WOW_PAGE_DOMAIN_DESKTOP_UNAVAILABLE error=\d+$/i.test(line));
     if (result.exit === 2 && unavailable) throw new Error('Isolated page-domain desktop is unavailable: ' + unavailable);
-    assert.equal(result.exit, 0, 'Task cleanup fixture failed: ' + selectedCase);
+    assert.equal(result.exit, 0, 'Task cleanup fixture failed: ' + item);
     const has = pattern => output.some(line => pattern.test(line));
-    verifyWitnesses(has);
+    verifyWitnesses(item, has);
     for (const text of [result.stdout, result.stderr]) if (text) console.log(text.trimEnd());
-    console.log('WOW_FIXTURE_OK case=' + selectedCase);
+    console.log('WOW_FIXTURE_OK case=' + (primary ? selectedCase : item));
 }
 
-function verifyWitnesses(has) {
-    if (menu) return verifyMenuWitnesses(kind, has);
-    if (!page) return verifyTaskWitnesses(kind, has);
+function verifyWitnesses(item, has) {
+    if (retirementCases.includes(item)) return verifyMenuWitnesses(item, has);
+    if (!page || item !== kind) return verifyTaskWitnesses(item, has);
     // The real page fixture now runs the full cycle together. USER32 owns
     // classes, graph membership, nested callbacks and destruction.
     verifyMenuWitnesses('window-borrow', has);

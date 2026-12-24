@@ -105,7 +105,7 @@ export async function withWin9xRuntime(pkg, observer, source, out, run, use) {
         for (const hive of ['SYSTEM.DAT', 'USER.DAT'])
             assert.equal(hashFile(path.join(install, hive)), hashFile(path.join(original, hive)), hive);
         return await withPhysicalRuntimeStage(pkg, observer, (stage, binary) => use(stage, binary, drive, install),
-            {retireOwnedUsers: true});
+            {retireOwnedUsers: true, removeOnExit: true});
     } finally {
         removeGuestProbeCopy(install, out, original);
     }

@@ -2,34 +2,36 @@
 
 ## Current Work
 
-**Active: M0 T515 S10** — Shadow registry, filesystems and NetAPI.
+**Active: M0 T515 S11** — Retired assertions and test cleanup.
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T515 S10 Ordinary Mode, P1-P6 |
+| Identifier Mode | M0 T515 S11 Ordinary Mode, P1-P5 |
 | Candidate Proposal | [Functional recovery](../proposals/proposal-rebuild-functional-recovery-001.md) |
-| Admission And Approval | Owner closed S9 and approved S10. |
-| Objective | P1 trace. P2 tests. P3 registry. P4 paths. P5 NetAPI. P6 Large. |
-| Non-goals | No remote RAP implementation or host registry writes. |
-| Reference Baseline | 8d18160676, 0.0.515. |
-| Files And ABI Surface | P2-04/05. No ABI change planned. |
+| Admission And Approval | Owner closed S10 and approved S11. |
+| Objective | P1 inventory. P2 repro. P3 cleanup. P4 coverage. P5 Large. |
+| Non-goals | No obsolete USER projection. |
+| Reference Baseline | 6b6fbe57fa, 0.0.515. |
+| Files And ABI Surface | Shared test infrastructure. |
 | Applicable Rules | Eight principles and directed layers. |
-| Verification | Paired witnesses and layered Large. |
-| Expected Markers | Isolated state and exact errors. |
+| Verification | Regression first, layered Large. |
+| Expected Markers | Owned stage retirement. |
 | Asset Needs | Owned test roots. |
-| Reporting Requirements | Production, tests and mirror delta. |
-| Stop Conditions | Unproven fix or failed gate. |
-| Exit Criteria | Regression proof, publication and remote verification. |
-| Original Owner Request | Tests first, aim for zero mirror delta. |
-| Similar-Issue Sweep | Shadow rollback, per-VM directories and packed results. |
+| Reporting Requirements | Size and mirror delta. |
+| Stop Conditions | Unsafe cleanup or failed gate. |
+| Exit Criteria | Evidence, publication and remote verification. |
+| Original Owner Request | Explain EPERM. Aim for zero mirror delta. |
+| Similar-Issue Sweep | S9 and S10, retired assertions. |
 
-## S10 Verification
+## S11 Verification
 
-[Evidence](../etc/evidence/t515-s10.md)
+t515s11a all Large 52/52. No product or mirror delta.
 
-t515s10a from-B Large 52/52. Production +31. Mirrors unchanged.
+## S10 Closure Record
+
+[S10 closed](../etc/evidence/t515-s10.md) at 6b6fbe57fa, Large 52/52.
 
 ## S9 Closure Record
 
@@ -53,8 +55,7 @@ t515s10a from-B Large 52/52. Production +31. Mirrors unchanged.
 
 ## S4 Closure Record
 
-Owner closed S4 at 6f3f70a876. [Retirement evidence](../etc/evidence/t515-s4.md)
-records t515s4a from-B Large 47/47 and 707 selected unit runs.
+[S4 closed](../etc/evidence/t515-s4.md) at 6f3f70a876.
 
 ## S3 Closure Record
 
