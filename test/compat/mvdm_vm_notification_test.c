@@ -23,7 +23,8 @@ static WORD reserve(HANDLE handle, WORD irq)
 
 static BOOL release(HANDLE handle, WORD irq)
 {
-    CHECK(depth && handle == owner && irq == 15);
+    CHECK(depth && irq == 15);
+    if (handle != owner) return FALSE;
     owner = NULL;
     return TRUE;
 }
@@ -38,7 +39,8 @@ static BOOL register_eoi(int irq, void (*callback)(int, int))
 
 static BOOL remove_eoi(int irq, void (*callback)(int, int))
 {
-    CHECK(depth && irq == 15 && callback == eoi);
+    CHECK(depth && irq == 15);
+    if (callback != eoi) return FALSE;
     eoi = NULL;
     return TRUE;
 }
@@ -115,5 +117,15 @@ int main(void)
     CHECK(!post(&second) && second > latest);
     CHECK(!mvdm_vm_notification_close());
     CHECK(!owner && !eoi && !depth);
+    /* EOI slot and IRQ reservation have independent ownership checks. */
+    CHECK(!mvdm_vm_notification_open(&irq));
+    eoi = occupied;
+    CHECK(mvdm_vm_notification_close() == ERROR_INVALID_STATE);
+    CHECK(!owner && eoi == occupied);
+    eoi = NULL;
+    CHECK(!mvdm_vm_notification_open(&irq));
+    owner = &irq;
+    CHECK(mvdm_vm_notification_close() == ERROR_INVALID_STATE);
+    CHECK(owner == &irq && !eoi && !depth);
     return 0;
 }

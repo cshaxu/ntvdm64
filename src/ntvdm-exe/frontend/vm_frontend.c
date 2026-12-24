@@ -59,6 +59,13 @@ DWORD ntvdm_vm_host_launch_context(ntvdm_vm_host *h,const common_frontend_locati
     return rc;
 }
 
+/* A lost RPC reply is immaterial only once this broker has exited.
+ * Local callbacks still have to drain, even if the registration is gone. */
+static DWORD broker_result(frontend_base_service *s,DWORD error)
+{
+    return error && WaitForSingleObject(s->broker,0)==WAIT_OBJECT_0 ? 0 : error;
+}
+
 DWORD ntvdm_vm_host_retire(ntvdm_vm_host *h,const common_frontend_location *id)
 {
     if(!belongs(h,id))return ERROR_NOT_FOUND;
@@ -66,7 +73,7 @@ DWORD ntvdm_vm_host_retire(ntvdm_vm_host *h,const common_frontend_location *id)
     frontend_base_service *s=&h->pump;
     DWORD rc=0;
     if(WaitForSingleObject(s->broker,0)==WAIT_TIMEOUT)
-        rc=OpenNtBaseClientFrontendNotice(&h->key,FE_NOTICE_CLOSE);
+        rc=broker_result(s,OpenNtBaseClientFrontendNotice(&h->key,FE_NOTICE_CLOSE));
     if(rc)return rc;
     if(s->thread){
         if(WaitForSingleObject(s->thread,INFINITE)!=WAIT_OBJECT_0)return GetLastError();
@@ -77,12 +84,13 @@ DWORD ntvdm_vm_host_retire(ntvdm_vm_host *h,const common_frontend_location *id)
         while(WaitForSingleObject(s->broker,0)==WAIT_TIMEOUT){
             DWORD action=0;
             rc=OpenNtBaseClientRetireWorkerlessFrontend(&h->key,&action);
-            if(rc || action==OPENNT_FRONTEND_RETIRE_FINAL_CLOSE)break;
+            if(rc){rc=broker_result(s,rc);break;}
+            if(action==OPENNT_FRONTEND_RETIRE_FINAL_CLOSE)break;
             if(WaitForMultipleObjects(2,signals,FALSE,INFINITE)==WAIT_FAILED)return GetLastError();
         }
     }
     if(!rc && WaitForSingleObject(s->broker,0)==WAIT_TIMEOUT)
-        rc=OpenNtBaseClientFrontendNotice(&h->key,FE_NOTICE_UNREGISTER);
+        rc=broker_result(s,OpenNtBaseClientFrontendNotice(&h->key,FE_NOTICE_UNREGISTER));
     if(!rc)dispose(h);
     return rc;
 }

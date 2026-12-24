@@ -19,7 +19,9 @@ static HANDLE broker;
 static DWORD serial;
 static volatile LONG checks;
 static BOOL fail_state,fail_context;
-#define CHECK(x) do { InterlockedIncrement(&checks); if(!(x)) { printf("FAIL line %d: %s\n",__LINE__,#x); ExitProcess(1); } } while(0)
+static enum frontend_notice lose_at;
+static BOOL broker_exits;
+#define CHECK(x) do { InterlockedIncrement(&checks); if(!(x)) { fprintf(stderr,"FAIL line %d: %s\n",__LINE__,#x); ExitProcess(1); } } while(0)
 static DWORD copy(HANDLE source,HANDLE *out)
 {return DuplicateHandle(GetCurrentProcess(),source,GetCurrentProcess(),out,SYNCHRONIZE,FALSE,0) ? 0 : GetLastError();}
 static slot *lookup(const common_frontend_key *key)
@@ -60,6 +62,10 @@ DWORD OpenNtBaseClientRegisterEmbeddedFrontend(const common_frontend_location *l
 DWORD OpenNtBaseClientRetireWorkerlessFrontend(const common_frontend_key *key,DWORD *action)
 {
     slot *s=lookup(key);if(!s)return ERROR_ACCESS_DENIED;
+    if(fail_state && broker_exits){
+        CHECK(SetEvent(broker));
+        return RPC_S_CALL_FAILED;
+    }
     *action=s->closed ? OPENNT_FRONTEND_RETIRE_FINAL_CLOSE : OPENNT_FRONTEND_RETIRE_NONE;
     return 0;
 }
@@ -73,6 +79,10 @@ static void clear_slot(slot *s)
 DWORD OpenNtBaseClientFrontendNotice(const common_frontend_key *key,enum frontend_notice action)
 {
     slot *s=lookup(key);if(!s)return ERROR_ACCESS_DENIED;
+    if(action==lose_at){
+        if(broker_exits)CHECK(SetEvent(broker));
+        return RPC_S_CALL_FAILED;
+    }
     if(action==FE_NOTICE_DETACHED)return 0;
     if(action==FE_NOTICE_UNREGISTER) {
         if(!s->closed)return ERROR_BUSY;
@@ -314,10 +324,40 @@ int main(void)
     CHECK(ntvdm_vm_host_register(registry,0,++token,&idle,&failed)==ERROR_INVALID_PARAMETER);
     CHECK(failed.incarnation && failed.incarnation!=reused.incarnation);
     CHECK(origin_only(registry,&failed,&origin)==ERROR_INVALID_STATE);
-    CHECK(!close_host(registry));fail_state=FALSE;
+    CHECK(!close_host(registry));
+    CHECK(ntvdm_vm_host_register(registry,0,++token,&idle,&failed)==ERROR_INVALID_PARAMETER);
+    broker_exits=TRUE;
+    CHECK(!close_host(registry) && !registry->cancel);
+    CHECK(WaitForSingleObject(broker,0)==WAIT_OBJECT_0);
+    clear_slot(&slots[0]);
+    CHECK(ResetEvent(broker));
+    fail_state=broker_exits=FALSE;
     independent_retirement(input);
     active_host_tests(input);
     wire_rejections(input);
+    /* The broker exits inside the RPC, after the caller has observed it alive.
+     * Even a partial wire read must be joined before releasing the host. */
+    for(i=0;i<2;i++){
+        mvdm_vm_io state={0};
+        state.input.ready=input;
+        CHECK(!ntvdm_vm_host_register(registry,0,++token,&state,&a));
+        slot *s=connect_vm(&a,FALSE);
+        transfer(s->peer,TRUE,"x",1);
+        lose_at=i ? FE_NOTICE_UNREGISTER : FE_NOTICE_CLOSE;
+        if(!i){
+            CHECK(close_host(registry)==RPC_S_CALL_FAILED && registry->cancel);
+            CHECK(WaitForSingleObject(broker,0)==WAIT_TIMEOUT);
+        }
+        broker_exits=TRUE;
+        DWORD rc=close_host(registry);
+        if(rc)fprintf(stderr,"retire notice=%u status=%lu\n",(unsigned)lose_at,rc);
+        CHECK(!rc);
+        CHECK(WaitForSingleObject(broker,0)==WAIT_OBJECT_0);
+        CHECK(!registry->cancel && !registry->pump.thread && state.finished==1 && !state.calls);
+        broker_exits=FALSE;lose_at=0;
+        clear_slot(s);
+        CHECK(ResetEvent(broker));
+    }
     {
         mvdm_vm_io state={0},waiting={0};slot *s,*other;
         state.input.ready=waiting.input.ready=input;

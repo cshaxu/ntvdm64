@@ -35,7 +35,9 @@ DWORD mvdm_vm_notification_close(void){
     if(line!=0xffff){
         enabled=FALSE;
         if(asserted)ICA->cancel_interrupt(line>>3,line&7);
-        if(!(ICA->remove_eoi(line,on_eoi) && ICA->release_irq(&line,line)))status=ERROR_INVALID_STATE;
+        /* The EOI slot and IRQ reservation check different owners. */
+        if(!ICA->remove_eoi(line,on_eoi))status=ERROR_INVALID_STATE;
+        if(!ICA->release_irq(&line,line))status=ERROR_INVALID_STATE;
         seen=sent;line=0xffff;asserted=FALSE;
     }
     ICA->ica_unlock();

@@ -2,35 +2,43 @@
 
 ## Current Work
 
-**Active: M0 T515 S3** — VM text transactions, geometry and BIOS cursor fidelity.
+**Active: M0 T515 S4** — VM input, notification and continuation retirement.
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T515 S3 Ordinary Mode, P1-P6 |
+| Identifier Mode | M0 T515 S4 Ordinary Mode, P1-P6 |
 | Candidate Proposal | [Functional recovery](../proposals/proposal-rebuild-functional-recovery-001.md) |
-| Admission And Approval | Owner closed S2 and authorized S3 tests, repairs, Large and publication. |
-| Objective | P1-P2 reproduce P0-06 to 12. P3-P4 restore cursor and geometry and check transaction limits. P5 real guest. P6 deliver. |
-| Non-goals | No new display path or unnecessary mirror changes. |
-| Reference Baseline | 14bf8425d3, t515s2a, version 0.0.490. Compare pre-promotion and S41 controls. |
-| Files And ABI Surface | VM text, embedded presentation, guest-facing BIOS and permanent test fixtures. |
-| Applicable Rules | Eight quality principles, original-first analysis, directed layers and permanent tests. |
-| Verification | Run the new tests on original and corrected implementations. Complete from-B Large. |
-| Expected Markers | Separate observed failures from source candidates and superseded mechanisms. |
-| Asset Needs | Owned short-path fixtures and existing guest media. |
-| Reporting Requirements | Report actual production, test and mirror deltas, witnesses and delivery results. |
-| Stop Conditions | Stop on unresolved ownership or publication failure. |
-| Exit Criteria | Permanent regressions, coherent package, dual verification, commit and push. |
-| Original Owner Request | Verify both directions of 80x25 and 80x50 on a real guest, preserving mirror baselines. |
-| Similar-Issue Sweep | Ordinary and embedded paths, both frontends, multiple tasks and failure exits. |
+| Admission And Approval | Owner closed S3 and approved S4 through push. |
+| Objective | P1 audit P0-13. P2 permanent regressions. P3-P4 fix proven retirement defects. P5 verify independence. P6 deliver. |
+| Non-goals | No speculative suppression of fatal errors or new mirror dependencies. |
+| Reference Baseline | 766f62ca96, 0.0.491. Keep S2 interleaving test. |
+| Files And ABI Surface | VM input, IRQ, continuations, embedded frontend and executor. |
+| Applicable Rules | Eight quality principles and directed layers. |
+| Verification | Paired witnesses and layered Large. |
+| Expected Markers | Cancellation, single input return and independent VM progress. |
+| Asset Needs | Owned test roots only. |
+| Reporting Requirements | Report production, test and mirror changes. |
+| Stop Conditions | Unresolved ownership or release failure. |
+| Exit Criteria | Regression proof, dual publication, Large and remote verification. |
+| Original Owner Request | Permanent tests before production fixes, aim for zero mirror delta. |
+| Similar-Issue Sweep | Stale generations, in-flight callbacks and service loss. |
 
-## S3 Verification
+## S4 Verification
+
+P1-P6 complete pending closure. t515s4a from-B Large 47/47 and 707
+selected unit runs passed. Paired regressions cover ACK arbitration,
+IRQ ownership and broker loss during retirement. Mirrors unchanged.
+
+## S3 Closure Record
+
+Owner closed S3 at 766f62ca96.
 
 [Paired evidence](../etc/evidence/t515-s3.md). From-B t515s3a and t515s3b passed Large 47/47, 707 selected unit runs.
 Both real Win3.1 DOS VMs reproduced stale row height on 0.0.490 and
 passed 25/16, 50/8 and 25/16 on 0.0.491. The combined desktop gate
-verified both BIOS receipts in t515s3b. P1-P6 complete pending closure.
+verified both BIOS receipts in t515s3b.
 
 ## S2 Closure Record
 

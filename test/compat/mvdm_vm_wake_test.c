@@ -79,8 +79,19 @@ static void check_publish_after_reuse(void)
     CHECK(!producer.first_error);
     /* Retire with an unread completion, then reuse the same VM handle.
      * The old producer must not publish into the new generation. */
+    console_io_input key = {.type = KEY_EVENT}, observed;
+    key.event.key.character = 'A';
+    CHECK(!mvdm_vm_wake_return_input(3, 30, &key, 1));
     CHECK(!mvdm_vm_wake_retire(3, 30));
     CHECK(!mvdm_vm_wake_register(3, 31));
+    CHECK(mvdm_vm_wake_return_input(3, 30, &key, 1) == ERROR_NOT_FOUND);
+    key.event.key.character = 'B';
+    CHECK(!mvdm_vm_wake_return_input(3, 31, &key, 1));
+    lock();
+    CHECK(mvdm_vm_wake_read_input(3, 30, &observed, TRUE) == ERROR_NOT_FOUND);
+    CHECK(!mvdm_vm_wake_read_input(3, 31, &observed, TRUE) && observed.event.key.character == 'B');
+    CHECK(mvdm_vm_wake_read_input(3, 31, &observed, TRUE) == ERROR_NO_MORE_ITEMS);
+    unlock();
     CHECK(SetEvent(producer.resume));
     CHECK(WaitForSingleObject(thread, 5000) == WAIT_OBJECT_0);
     CHECK(GetExitCodeThread(thread, &thread_result) && !thread_result);

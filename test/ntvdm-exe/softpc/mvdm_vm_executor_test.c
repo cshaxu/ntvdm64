@@ -453,8 +453,9 @@ static void application_tests(uint64_t token, mvdm_vm_continuation *request)
     CHECK(cancel != NULL);
     application_published = CreateEventW(NULL, TRUE, FALSE, NULL);
     CHECK(application_published != NULL);
-    for (i = 0; i < 18; ++i) {
-        unsigned outcome = i % 6;
+    for (i = 0; i < 20; ++i) {
+        BOOL simultaneous = i >= 18;
+        unsigned outcome = simultaneous ? i - 14 : i % 6;
         application_context context = {0};
         uint64_t serial, ticket = 0;
         uint32_t size;
@@ -501,7 +502,7 @@ static void application_tests(uint64_t token, mvdm_vm_continuation *request)
             CHECK(!ntvdm_vm_text_dispatch(context.text, &operation, &reply));
         }
         if (outcome < 4) context.cancellation[outcome] = cancel;
-        if (outcome == 4) context.cancellation[0] = context.cancellation[3] = cancel;
+        if (outcome == 4 || simultaneous) context.cancellation[0] = context.cancellation[3] = cancel;
         host_ica_lock();
         CHECK(!mvdm_vm_notification_snapshot(&serial));
         host_ica_unlock();
@@ -515,8 +516,14 @@ static void application_tests(uint64_t token, mvdm_vm_continuation *request)
         CHECK(mvdm_vm_continuation_read_io(token, 1, &ticket, NULL, 0, &size) == ERROR_INSUFFICIENT_BUFFER);
         CHECK(size == sizeof(frame) + (i >= 12 ? sizeof(ntvdm_vm_video_application) + sizeof(video_frame) : 0) && ticket);
         if (outcome < 4) CHECK(SetEvent(cancel));
-        else CHECK(!mvdm_vm_continuation_ack_io(token, 1, ticket,
-            outcome == 4 ? ERROR_SUCCESS : ERROR_WRITE_FAULT));
+        else {
+            /* Cancellation wakes the host, but the guest has the ICA lock
+             * and records its final verdict before the host can finish. */
+            if (simultaneous) { host_ica_lock(); CHECK(SetEvent(cancel)); }
+            CHECK(!mvdm_vm_continuation_ack_io(token, 1, ticket,
+                outcome == 4 ? ERROR_SUCCESS : ERROR_WRITE_FAULT));
+            if (simultaneous) host_ica_unlock();
+        }
         CHECK(WaitForSingleObject(thread, INFINITE) == WAIT_OBJECT_0);
         CHECK(context.error == (DWORD)(outcome < 4 ? ERROR_OPERATION_ABORTED :
             outcome == 4 ? ERROR_SUCCESS : ERROR_WRITE_FAULT));
@@ -704,6 +711,9 @@ static void continuation_tests(void)
     /* Retire B with an unacknowledged frame while A remains runnable. */
     CHECK(!mvdm_vm_continuation_post_io(b, &(ntvdm_vm_text_publication){"frame", 6},
         &io_context.ticket, &io_context.ready));
+    io_context.request = b;
+    thread = CreateThread(NULL, 0, finish_guest_io, &io_context, 0, NULL);
+    CHECK(thread && WaitForSingleObject(thread, 0) == WAIT_TIMEOUT);
     /* B has a second task completing during retirement. A must remain independent. */
     uint64_t racing;
     CHECK(!mvdm_vm_continuation_begin(2, &racing, &context.request));
@@ -725,7 +735,9 @@ static void continuation_tests(void)
     CHECK(WaitForSingleObject(mvdm_vm_continuation_invalidated(older), 0) == WAIT_OBJECT_0);
     mvdm_vm_continuation_abandon(older);
     mvdm_vm_continuation_release(older);
-    CHECK(mvdm_vm_continuation_finish_io(b, io_context.ticket, 0) == ERROR_OPERATION_ABORTED);
+    CHECK(WaitForSingleObject(thread, 10000) == WAIT_OBJECT_0);
+    CHECK(io_context.error == ERROR_OPERATION_ABORTED);
+    CloseHandle(thread);
     CHECK(mvdm_vm_continuation_ack_io(two, 2, io_context.ticket, 0) == ERROR_NOT_FOUND);
     CHECK(mvdm_vm_continuation_consume(one, 1, &result) == ERROR_IO_INCOMPLETE);
     mvdm_vm_continuation_release(b);
@@ -1238,11 +1250,11 @@ static void returned_input_tests(void)
 static void executor_reuse_tests(void)
 {
     mvdm_vm_executor *executor;
-    uint64_t old_token, new_token;
+    uint64_t old_token, new_token, peer, serial;
     mvdm_vm_completion completion;
     WORD irq;
-    KEY_EVENT_RECORD key = {0};
-    key.wRepeatCount = 1;
+    console_io_input returned;
+    mvdm_vm_wake_identity wake;
     executor_freed = executor_retired = 0;
     executor_started = CreateSemaphoreW(NULL, 0, 2, NULL);
     executor_release = CreateEventW(NULL, TRUE, FALSE, NULL);
@@ -1268,6 +1280,25 @@ static void executor_reuse_tests(void)
     CHECK(new_token != old_token);
     CHECK(executor_send_make(executor, 1, old_token) == ERROR_OPERATION_ABORTED);
     CHECK(WaitForSingleObject(executor_started, 0) == WAIT_TIMEOUT);
+    /* The old callback stays blocked. Only VM 2 may run and recover its key. */
+    executor_hold_retirement = FALSE;
+    CHECK(!mvdm_vm_wake_register(2, 203));
+    CHECK(!mvdm_vm_executor_submit(executor, 2, (ntvdm_command_launch *)1, executor_text(), &peer));
+    CHECK(WaitForSingleObject(executor_started, 10000) == WAIT_OBJECT_0);
+    CHECK(!executor_send_make(executor, 2, peer));
+    CHECK(SetEvent(executor_release));
+    CHECK(WaitForSingleObject(application_published, 10000) == WAIT_OBJECT_0);
+    CHECK(!mvdm_vm_wake_take(&wake) && wake.vm == 2 && wake.generation == 203);
+    CHECK(!mvdm_vm_continuation_consume(peer, 2, &completion));
+    CHECK(!completion.error && completion.exit_code == 2 && executor_freed == 1 && executor_retired == 1);
+    host_ica_lock();
+    CHECK(!mvdm_vm_wake_read_input(2, 203, &returned, TRUE) && returned.event.key.character == 'a');
+    CHECK(mvdm_vm_wake_read_input(2, 203, &returned, TRUE) == ERROR_NO_MORE_ITEMS);
+    CHECK(!mvdm_vm_notification_snapshot(&serial));
+    host_ica_unlock();
+    CHECK(!mvdm_vm_notification_acknowledge(serial));
+    eoi(15, 0);
+    CHECK(ResetEvent(executor_release));
     CHECK(SetEvent(executor_retire_release));
     CHECK(WaitForSingleObject(executor_started, 10000) == WAIT_OBJECT_0);
     CHECK(!executor_send_make(executor, 1, new_token));
@@ -1277,13 +1308,12 @@ static void executor_reuse_tests(void)
     CHECK(!mvdm_vm_continuation_consume(new_token, 1, &completion));
     CHECK(!completion.error && completion.exit_code == 1);
     mvdm_vm_executor_destroy(executor);
-    CHECK(executor_freed == 2 && executor_retired == 2);
+    CHECK(executor_freed == 3 && executor_retired == 3);
     CHECK(!mvdm_vm_notification_close());
     mvdm_vm_wake_reset();
     CloseHandle(application_published); application_published = NULL;
     CloseHandle(executor_started); CloseHandle(executor_release);
     CloseHandle(executor_retiring); CloseHandle(executor_retire_release);
-    executor_hold_retirement = FALSE;
 }
 
 int main(void)

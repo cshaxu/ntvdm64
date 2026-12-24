@@ -162,7 +162,8 @@ DWORD mvdm_vm_continuation_finish_io(Request *r,uint64_t receipt,DWORD failure){
     if(r->frame && receipt==r->receipt){
         if(!cancelled && !failure && r->phase!=ANSWERED)status=ERROR_IO_INCOMPLETE;
         else{
-            if(!cancelled){status=failure?failure:r->status;r->phase=RUNNING;}
+            /* A guest ACK recorded under ICA settles the frame even if a channel stop woke the waiter. */
+            if(!cancelled){status=r->phase==ANSWERED?r->status:failure;r->phase=RUNNING;}
             HeapFree(GetProcessHeap(),0,r->frame);
             r->frame=NULL;
         }
