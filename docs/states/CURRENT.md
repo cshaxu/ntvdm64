@@ -2,35 +2,37 @@
 
 ## Current Work
 
-**Active: M0 T515 S6** — Nested launches and Win95 exit.
+**Active: M0 T515 S7** — Embedded text, keys and pointer.
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T515 S6 Ordinary Mode, P1-P6 |
+| Identifier Mode | M0 T515 S7 Ordinary Mode, P1-P6 |
 | Candidate Proposal | [Functional recovery](../proposals/proposal-rebuild-functional-recovery-001.md) |
-| Admission And Approval | Owner closed S5 and approved S6 through push. |
-| Objective | P1 trace P1-03/04. P2 failing tests. P3 Win95 exit. P4 nested ownership. P5 retest. P6 deliver. |
-| Non-goals | No speculative state or timeout changes. |
-| Reference Baseline | 2189392d1a, 0.0.493. |
-| Files And ABI Surface | Worker, service and launch paths, guest and host fixtures. |
+| Admission And Approval | Owner closed S6 and approved S7 through push. |
+| Objective | P1 trace. P2 regressions. P3 DBCS. P4 keys. P5 pointer and display. P6 Large. |
+| Non-goals | No speculative restoration of unused operations. |
+| Reference Baseline | 18f25c3ac1, 0.0.494. |
+| Files And ABI Surface | Presentation and input, P1-05 to P1-07. |
 | Applicable Rules | Eight quality principles and directed layers. |
 | Verification | Paired witnesses and layered Large. |
-| Expected Markers | Correct completion, input restored, real exit. |
-| Asset Needs | Owned test roots only. |
-| Reporting Requirements | Report production, test and mirror changes. |
-| Stop Conditions | Unresolved attribution or release failure. |
-| Exit Criteria | Regression proof, dual publication, Large and remote verification. |
+| Expected Markers | Intact cells and balanced input. |
+| Asset Needs | Owned test roots. |
+| Reporting Requirements | Production, test and mirror changes. |
+| Stop Conditions | Unproven fix or release failure. |
+| Exit Criteria | Regression proof, publication, Large and remote verification. |
 | Original Owner Request | Tests first, aim for zero mirror delta. |
-| Similar-Issue Sweep | Nested failure, teardown, simultaneous loss. |
+| Similar-Issue Sweep | Focus, handoff, retirement, clipping and modes. |
 
-## S6 Verification
+## S7 Verification
 
-[Evidence](../etc/evidence/t515-s6.md)
+t515s7a from-D Large 48/48. Production +43. Mirrors unchanged.
 
-t515s6b from-C2 Large 48/48. Production +17, mirrors unchanged.
-Win95 reset storm fixed. Historic pre-reset timeout remains open.
+## S6 Closure Record
+
+Owner closed S6 at 18f25c3ac1. [Evidence](../etc/evidence/t515-s6.md)
+covers 48/48 gates and the reset fix. Historical pre-reset stall unattributed.
 
 ## S5 Closure Record
 

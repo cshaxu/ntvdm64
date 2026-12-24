@@ -37,6 +37,7 @@ typedef struct peer_state {
     BOOL physical;
     UINT codepage;
     WORD first_glyph,edited;
+    console_io_cell row[20];
     DWORD revision,barrier;
     unsigned snapshot_begins,snapshot_ends;
     unsigned publication_begins,publication_ends,publication_aborts;
@@ -214,6 +215,7 @@ static DWORD WINAPI peer(void *context)
                 if(!request.state.top && request.bytes>=sizeof(console_io_cell)) {
                     console_io_cell first;memcpy(&first,request.data,sizeof(first));
                     state->first_glyph=first.character;
+                    if(request.bytes==sizeof state->row)memcpy(state->row,request.data,sizeof state->row);
                 }
                 if(request.state.left<=4 && request.state.right>=4 && request.state.top<=2 && request.state.bottom>=2){
                     DWORD index=(2-request.state.top)*request.state.width+4-request.state.left;
@@ -312,12 +314,52 @@ static DWORD WINAPI peer(void *context)
     if(request.data)HeapFree(GetProcessHeap(),0,request.data);
     DisconnectNamedPipe(state->pipe);return 0;
 }
+/* Inject a captured Unicode page. The real pipe must preserve the same
+ * CP936 bytes in the VM cell writes and the optional guest-font overlay. */
+static void paired_cells(ntvwm_presentation *endpoint,peer_state *peer)
+{
+    struct { NativeSample page; CHAR_INFO cells[22*8]; } v={0};
+    v.page.info.dwSize=(COORD){22,8};
+    v.page.info.srWindow=(SMALL_RECT){1,0,20,7};
+    v.page.cursor.dwSize=25;
+    const WORD lead=COMMON_LVB_LEADING_BYTE,trail=COMMON_LVB_TRAILING_BYTE;
+    for(unsigned i=0;i<ARRAYSIZE(v.cells);++i)v.cells[i]=(CHAR_INFO){{L' '},7};
+    for(int i=0;i<=20;i+=20){
+        v.cells[i]=(CHAR_INFO){{0x4e2d},lead|1};
+        v.cells[i+1]=(CHAR_INFO){{0x4e2d},trail|2};
+    }
+    v.cells[2]=(CHAR_INFO){{0x4e2d},lead|3};
+    v.cells[3]=(CHAR_INFO){{0x4e2d},trail|4};
+    v.cells[4]=(CHAR_INFO){{L'Z'},5};
+    v.cells[5]=(CHAR_INFO){{0x4e2d},lead|6};
+    v.cells[6]=(CHAR_INFO){{L'K'},7};
+    v.cells[7]=(CHAR_INFO){{0x4e2d},trail|8};
+    v.cells[8]=(CHAR_INFO){{0x2603},9};
+    v.cells[9]=(CHAR_INFO){{0x4e2d},10};
+    const BYTE expected[]={' ',0xd6,0xd0,'Z','?','K',' ','?','?'};
+    console_video_description d;
+    BYTE *data=NULL;
+    CHECK(!ntvwm_text_frame_pack(&v.page.info,&v.page.cursor,v.cells,ARRAYSIZE(v.cells),
+        &endpoint->handoff_font,&d,&data));
+    if(!data)return;
+    CHECK(!ntvwm_commit_page(endpoint,&v.page,&d,data));
+    HeapFree(GetProcessHeap(),0,data);
+    const BYTE *frame=peer->video.pixels;
+    CHECK(frame!=NULL);
+    for(unsigned i=0;i<ARRAYSIZE(expected);i++){
+        CHECK(peer->row[i].character==expected[i] && peer->row[i].attribute==i+2);
+        if(frame)CHECK(frame[sizeof(console_text_style)+2*i]==expected[i]);
+    }
+    CHECK(peer->row[19].character=='?');
+    if(frame)CHECK(frame[sizeof(console_text_style)+38]=='?');
+}
 static void run_case(unsigned mode)
 {
     WCHAR name[120];HANDLE pipe=NULL,client=INVALID_HANDLE_VALUE,thread=NULL,stop=NULL,process=NULL;
     ntvwm_presentation *endpoint=NULL;peer_state state={0};DWORD error,exit_code=0;
     console_io_request request={0};console_io_reply reply;
-    UINT codepage=mode==24 ? 936 : mode==23 ? 850 : 437;
+    BOOL paired=mode==27;
+    UINT codepage=mode==24 || paired ? 936 : mode==23 ? 850 : 437;
     BOOL physical=mode>=22,resize_font=mode==26;
     if(physical)mode=mode>=25?13:11;
     swprintf_s(name,120,L"\\\\.\\pipe\\ntvwm-presentation-test-%lu-%u",GetCurrentProcessId(),mode);
@@ -478,6 +520,7 @@ static void run_case(unsigned mode)
                         CHECK(WriteConsoleInputW(input,keys,ARRAYSIZE(keys),&written) && written==ARRAYSIZE(keys));
                     }
                     CHECK(SetConsoleActiveScreenBuffer(buffer));
+                    if(paired)paired_cells(endpoint,&state);
                     if(resize_font) {
                         SMALL_RECT taller={0,0,19,15};
                         CHECK(!ntvwm_presentation_flush(endpoint));
@@ -759,7 +802,7 @@ done:
     if(mode==13 && !physical)CHECK(state.revision==1 && state.barrier==1 && !state.video.pixels && state.video.description.palette[1]==0x123456);
     if(mode==13 && physical) {
         if(resize_font)CHECK(state.region_height==16 && state.publication_ends==2 && !state.barrier);
-        CHECK(state.video.published_serial==1 && state.video.pixels);
+        CHECK(state.video.published_serial==(paired?2u:1u) && state.video.pixels);
         if(state.video.pixels) {
             const console_text_style *style=(const console_text_style *)state.video.pixels;
             CHECK(style->font_height==16 && style->fonts[0][0][0]==0xa5 &&
@@ -865,7 +908,7 @@ int wmain(int argc,WCHAR **argv)
          * Verify exact injected-input order before changing Console geometry;
          * do not weaken the queue-count assertions or wait out the event. */
         run_case(7);run_case(8);run_case(19);
-        for(mode=0;mode<=26;++mode)
+        for(mode=0;mode<=27;++mode)
             if(mode!=7 && mode!=8 && mode!=16 && mode!=19)run_case(mode);
     }
     fprintf(log_file,"NTVWM-PRESENTATION checks=%u failures=%u named-pipe=yes production-activation=no\n",checks,failures);

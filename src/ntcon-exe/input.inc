@@ -155,12 +155,17 @@ static DWORD input_pointer(frontend_session *s,const kvm_types_input_event *e,BO
             (WORD)(flags&511),(BYTE)buttons,action}};
     }else{
         COORD cell=a->point;
-        if(e->data.mouse.cell_valid){
-            SMALL_RECT view=s->grid.view;
-            LONG x=e->data.mouse.absolute_x,y=e->data.mouse.absolute_y;
-            if(x<0 || y<0 || x>view.Right-view.Left || y>view.Bottom-view.Top)return 0;
+        SMALL_RECT view=s->grid.view;
+        LONG x=e->data.mouse.absolute_x,y=e->data.mouse.absolute_y;
+        if(e->data.mouse.cell_valid && x>=0 && y>=0 && x<=view.Right-view.Left && y<=view.Bottom-view.Top)
             cell=(COORD){(SHORT)(view.Left+x),(SHORT)(view.Top+y)};
-        }else if(!last || !a->point_valid)return 0;
+        else{
+            /* Outside the page only release buttons already delivered to this reader. */
+            a->blocked=raw&~last;
+            buttons&=last;
+            if(buttons==last || !a->point_valid)return 0;
+            h=v=twice=0;
+        }
         flags=h?MOUSE_HWHEELED:v?MOUSE_WHEELED:twice?DOUBLE_CLICK:buttons==last?MOUSE_MOVED:0;
         record=(console_io_input){.type=MOUSE_EVENT,.event.mouse={
             cell.X,cell.Y,buttons|((DWORD)(h?h:v)<<16),a->controls,flags}};
@@ -212,7 +217,7 @@ static DWORD input_event(frontend_session *s,const kvm_types_input_event *e,BOOL
     BOOL ext=!!(k->flags&LIB_KEY_FLAG_EXTENDED);
     if(scan && scan<=255){
         BYTE *held=&a->physical[scan+ext*256];
-        blocked|=*held==2;
+        if(*held)blocked=*held==2;
         *held=k->pressed?(blocked?2:1):0;
     }
     if(blocked)return 0;
@@ -287,8 +292,16 @@ static void input_finish(frontend_session *s)
     for(unsigned i=0;i<ARRAYSIZE(a->physical);i++)if(a->physical[i])a->physical[i]=2;
     DWORD end=a->start+a->count;
     a->count=0;
-    for(DWORD i=a->start;i<end;i++)
-        if(a->fifo[i].type<=KEY_EVENT)a->fifo[a->count++]=a->fifo[i];
+    for(DWORD i=a->start;i<end;i++){
+        console_io_input w=a->fifo[i];
+        if(w.type>KEY_EVENT)continue;
+        a->fifo[a->count++]=w;
+        /* A pending make transfers ownership of its physical break too. */
+        if(w.type==KEY_EVENT && w.event.key.key_down && w.event.key.scan){
+            unsigned slot=LOBYTE(w.event.key.scan)+(w.event.key.control&ENHANCED_KEY);
+            if(a->physical[slot])a->physical[slot]=1;
+        }
+    }
     a->start=0;
     if(!a->count && s->input_ready)ResetEvent(s->input_ready);
 }

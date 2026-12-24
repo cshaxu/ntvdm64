@@ -245,6 +245,56 @@ static void console_shortcut_tests(void)
     close_input(&s);
 }
 
+static void owner_transitions(void)
+{
+    frontend_session s={0};
+    open_input(&s);
+    HKL layout=GetKeyboardLayout(0);
+    INPUT_RECORD out[16];
+    kvm_types_input_event e={.type=KVM_TYPES_EVENT_KEY};
+    /* Only the first make reaches the retiring reader. The second must
+       remain paired even when released before the next read. */
+    e.data.key=transition(0x36,VK_RSHIFT,FALSE);
+    e.data.key.modifiers=LIB_KEY_MODIFIER_SHIFT;
+    assert(!input_event(&s,&e,TRUE,layout,SHIFT_PRESSED) && keys(&s,out)==1);
+    e.data.key=transition(0x1d,VK_RCONTROL,TRUE);
+    e.data.key.modifiers=LIB_KEY_MODIFIER_SHIFT|LIB_KEY_MODIFIER_CONTROL;
+    assert(!input_event(&s,&e,TRUE,layout,SHIFT_PRESSED|RIGHT_CTRL_PRESSED));
+    input_finish(&s);
+    assert(!input_begin(&s));
+    e.data.key.pressed=0;
+    e.data.key.modifiers=LIB_KEY_MODIFIER_SHIFT;
+    assert(!input_event(&s,&e,TRUE,layout,SHIFT_PRESSED));
+    e.data.key=transition(0x36,VK_RSHIFT,FALSE);
+    e.data.key.pressed=0;
+    assert(!input_event(&s,&e,TRUE,layout,0));
+    assert(keys(&s,out)==2);
+    for(int i=0;i<2;i++) {
+        const KEY_EVENT_RECORD *k=&out[i].Event.KeyEvent;
+        assert(k->bKeyDown==!i && k->wVirtualKeyCode==VK_CONTROL && k->wVirtualScanCode==0x1d);
+        assert(k->dwControlKeyState&ENHANCED_KEY);
+    }
+    assert(!input_reset(&s) && !keys(&s,out));
+    /* Returning an unused make transfers it even if the physical key is
+       released while the graphics reader is still detached. */
+    e.data.key=transition(0x37,VK_SNAPSHOT,TRUE);
+    console_io_input make;
+    assert(!input_event(&s,&e,TRUE,layout,0) && receive_records(&s,&make,1)==1);
+    console_io_request q={.operation=CONSOLE_IO_PREPEND_KEYS,.state.count=1,.data=(BYTE *)&make};
+    console_io_reply r={0};
+    assert(!input_op(&s,&q,&r) && r.state.count==1);
+    input_finish(&s);
+    s.frame=&(kvm_types_window_frame){.graphics=&(kvm_types_window_graphics_frame){0}};
+    e.data.key.pressed=0;
+    assert(!input_event(&s,&e,TRUE,layout,0));
+    s.frame=NULL;
+    assert(!input_begin(&s) && keys(&s,out)==2);
+    assert(out->Event.KeyEvent.bKeyDown && !out[1].Event.KeyEvent.bKeyDown &&
+        out[1].Event.KeyEvent.wVirtualKeyCode==VK_SNAPSHOT);
+    assert(!input_reset(&s) && !keys(&s,out));
+    close_input(&s);
+}
+
 static void transitions(void)
 {
     frontend_session s={0};
@@ -305,6 +355,7 @@ static void transitions(void)
         {0x1e,'A','A',SHIFT_PRESSED|CAPSLOCK_ON,FALSE},
         {0x38,VK_MENU,LIB_KEY_ALT,RIGHT_ALT_PRESSED|LEFT_CTRL_PRESSED,TRUE},
         {0x46,VK_CANCEL,LIB_KEY_BREAK,LEFT_CTRL_PRESSED,TRUE},
+        {0x37,VK_SNAPSHOT,LIB_KEY_PRINT_SCREEN,0,TRUE},
         {0x45,VK_PAUSE,LIB_KEY_PAUSE,0,FALSE},
         {0x2a,VK_SHIFT,LIB_KEY_SHIFT,SHIFT_PRESSED,FALSE},
         {0x4f,VK_NUMPAD1,LIB_KEY_KEYPAD_1,NUMLOCK_ON,FALSE},
@@ -349,5 +400,6 @@ int main(int argc,char **argv)
     if(argc!=1)return 2;
     console_shortcut_tests();
     transitions();
+    owner_transitions();
     return 0;
 }

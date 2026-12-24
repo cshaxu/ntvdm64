@@ -203,6 +203,14 @@ int main(void)
     operation(CONSOLE_IO_READ_CELLS_W);packet.state=(console_io_state){.width=3,.height=1,.right=2};
     CHECK(!submit(owner) && reply.result && reply.bytes==sizeof raw && !memcmp(raw,reply.data,sizeof raw));
     operation(CONSOLE_IO_SNAPSHOT_END);CHECK(!submit(owner) && reply.result);
+    UINT cp=GetConsoleOutputCP();
+    CHECK(SetConsoleOutputCP(936));
+    operation(CONSOLE_IO_DOS_SNAPSHOT);
+    CHECK(!submit(owner) && reply.result);
+    CHECK(SetConsoleOutputCP(cp));
+    CHECK(dos->cells[0].character==0xd6 && dos->cells[1].character==0xd0 &&
+          dos->cells[0].attribute==7 && dos->cells[1].attribute==7 && dos->cells[2].character==' ');
+    CHECK(!memcmp(owner->grid.cells,raw,sizeof raw));
     operation(CONSOLE_IO_PREPEND_KEYS);
     packet.state.count=1;packet.bytes=sizeof(console_io_input);
     memset(packet.data,0,packet.bytes); /* Not a KEY_EVENT: no partial write. */

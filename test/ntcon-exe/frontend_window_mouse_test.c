@@ -8,10 +8,59 @@ static console_frame_mouse_input next(frontend_session *s)
     return wire.event.frame;
 }
 
+static void console_drag(frontend_session *s)
+{
+    s->grid.view=(SMALL_RECT){3,7,82,31};
+    kvm_types_input_event e={.type=KVM_TYPES_EVENT_MOUSE};
+    e.data.mouse.cell_valid=TRUE;
+    e.data.mouse.absolute_x=79;
+    e.data.mouse.absolute_y=24;
+    e.data.mouse.buttons=3;
+    console_io_input r;
+    assert(!input_event(s,&e,FALSE,NULL,0));
+    assert(receive_records(s,&r,1)==1 && r.type==MOUSE_EVENT && r.event.mouse.buttons==3);
+    assert(r.event.mouse.x==82 && r.event.mouse.y==31);
+    /* Drag beyond the projected page. Keep releases, never forward invalid cells. */
+    e.data.mouse.absolute_x=80;
+    assert(!input_event(s,&e,FALSE,NULL,0) && !s->input.count);
+    e.data.mouse.wheel_y=120;
+    e.data.mouse.buttons=1;
+    assert(!input_event(s,&e,FALSE,NULL,0));
+    assert(receive_records(s,&r,1)==1 && r.event.mouse.buttons==1 && !r.event.mouse.flags);
+    assert(r.event.mouse.x==82 && r.event.mouse.y==31);
+    e.data.mouse.absolute_x=0;
+    e.data.mouse.absolute_y=25;
+    e.data.mouse.buttons=0;
+    assert(!input_event(s,&e,FALSE,NULL,0));
+    assert(receive_records(s,&r,1)==1 && !r.event.mouse.buttons && !r.event.mouse.flags);
+    assert(r.event.mouse.x==82 && r.event.mouse.y==31);
+    /* A press starting outside is not a new click on re-entry. */
+    e.data.mouse.buttons=3;
+    assert(!input_event(s,&e,FALSE,NULL,0) && !s->input.count);
+    e.data.mouse.wheel_y=0;
+    e.data.mouse.absolute_y=0;
+    assert(!input_event(s,&e,FALSE,NULL,0));
+    assert(receive_records(s,&r,1)==1 && !r.event.mouse.buttons && r.event.mouse.flags==MOUSE_MOVED);
+    assert(r.event.mouse.x==3 && r.event.mouse.y==7);
+    e.data.mouse.buttons=0;
+    assert(!input_event(s,&e,FALSE,NULL,0));
+    assert(receive_records(s,&r,1)==1 && !r.event.mouse.buttons);
+    e.data.mouse.buttons=3;
+    assert(!input_event(s,&e,FALSE,NULL,0));
+    assert(receive_records(s,&r,1)==1 && r.event.mouse.buttons==3);
+    e.data.mouse.absolute_x=-1;
+    e.data.mouse.buttons=0;
+    assert(!input_event(s,&e,FALSE,NULL,0));
+    assert(receive_records(s,&r,1)==1 && !r.event.mouse.buttons && !r.event.mouse.flags);
+    assert(r.event.mouse.x==3 && r.event.mouse.y==7);
+    assert(!input_reset(s) && !s->input.count);
+}
+
 int main(void)
 {
     frontend_session s={0};
     open_input(&s);
+    console_drag(&s);
     kvm_types_text_frame text={.text_rows=25,.font_height=16};
     kvm_types_window_frame frame={.text=&text};
     s.frame=&frame;

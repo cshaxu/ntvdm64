@@ -595,7 +595,7 @@ async function runControlGates(gate, runtime, binary, controlled) {
     ], { env: { ...env, NTVDM_TEST_FIXTURES: runner?.fixtures } }));
     await gate('nested-window-handoff', async () => {
         await node(integration + 'verify-frontend-transport-contracts.mjs', [
-            ...observerArgs, '--worker-neutral-input', '--only', 'frontend-window-controller-test',
+            ...observerArgs, '--worker-neutral-input', '--only', 'frontend-window-controller-test', '--only', 'console-frontend-test',
             '--log-root', report('window-controls'), '--log-prefix', 'window'
         ]);
         await node(integration + 'verify-broker-io-handoff.mjs', [

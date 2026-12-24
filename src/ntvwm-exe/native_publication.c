@@ -1,6 +1,7 @@
 #include "ntvwm-exe/native_console_publication.h"
 #include "compat/include/native_console_diagnostics.h"
 #include "console_state.h"
+#include "common/codec/oem_row.h"
 #include <stdio.h>
 void ntvwm_trace_error(const char *stage,DWORD op,DWORD error)
 {
@@ -67,7 +68,8 @@ static DWORD snapshot(ntvwm_presentation *p,const NativeSample *v,console_io_sta
     console_encode_palette(d.palette,v->info.ColorTable);
     return ntcon_worker_video(&p->channel,&d,v+1,&state);
 }
-static DWORD embedded(ntvwm_presentation *p,const NativeSample *v,console_io_state s)
+static DWORD embedded(ntvwm_presentation *p,const NativeSample *v,console_io_state s,
+    const console_video_description *d,BYTE *data)
 {
     SMALL_RECT r=v->info.srWindow;
     DWORD w=r.Right-r.Left+1,h=r.Bottom-r.Top+1;
@@ -79,11 +81,12 @@ static DWORD embedded(ntvwm_presentation *p,const NativeSample *v,console_io_sta
     for(DWORD y=0;!e && y<h;y++){
         console_io_cell row[160];
         const CHAR_INFO *src=(const CHAR_INFO *)(v+1)+(r.Top+y)*s.width+r.Left;
-        for(DWORD i=0;i<w;i++){
-            char bytes[4];
-            int len=WideCharToMultiByte(a.state.count,0,&src[i].Char.UnicodeChar,1,bytes,sizeof bytes,NULL,NULL);
-            row[i]=(console_io_cell){len==1?(BYTE)bytes[0]:'?',(BYTE)src[i].Attributes};
-        }
+        console_encode_oem_row(a.state.count,src,w,row);
+        /* VM video overwrites the page. Replace only marked DBCS glyphs,
+           preserving VGA symbols, attributes and the mouse overlay. */
+        if(data)for(DWORD i=0;i<w;i++)
+            if(src[i].Attributes&(COMMON_LVB_LEADING_BYTE|COMMON_LVB_TRAILING_BYTE))
+                data[sizeof(console_text_style)+y*d->stride+i*(d->stride/w)]=(BYTE)row[i].character;
         console_io_state tile={.right=w-1,.top=y,.bottom=y,.width=w,.height=1};
         e=emit_op(p,CONSOLE_IO_WRITE_CELLS_A,tile,row,w*sizeof *row);
     }
@@ -112,7 +115,7 @@ DWORD ntvwm_commit_page(ntvwm_presentation *p,const NativeSample *v,const consol
         .left=r.Left,.top=r.Top,.right=r.Right,.bottom=r.Bottom,.pointer_x=v->pointer.X,.pointer_y=v->pointer.Y};
     if(!e && !p->cells_only)e=v->snapshot?snapshot(p,v,commit):visible_frame(p,v,commit);
     else if(!e && !(e=emit_op(p,CONSOLE_IO_PUBLICATION_BEGIN,empty,NULL,0))){
-        e=embedded(p,v,commit);
+        e=embedded(p,v,commit,d,data);
         if(!e && data)e=ntvwm_presentation_text(p,d,data,d->bytes);
         if(e)emit_op(p,CONSOLE_IO_PUBLICATION_ABORT,empty,NULL,0);
         else e=emit_op(p,CONSOLE_IO_PUBLICATION_END,empty,NULL,0);
