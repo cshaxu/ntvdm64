@@ -11,6 +11,7 @@
 [T515 S10 shadow registry, paths and local NetAPI](evidence/t515-s10.md).
 [T515 S11 retired assertions and runtime cleanup](evidence/t515-s11.md).
 [T515 S12 final product acceptance](evidence/t515-s12.md).
+[T515 S13 SoftPC shared libraries](evidence/t515-s13.md).
 [T514 S1 input contract](evidence/t514-s1.md).
 [T513 host closure records](evidence/t513-host-closures.md).
 [T513 S41](evidence/t513-s41.md).

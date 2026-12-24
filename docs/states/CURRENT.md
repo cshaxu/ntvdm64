@@ -27,6 +27,8 @@
 
 ## S13 Verification
 
+[Evidence](../etc/evidence/t515-s13.md)
+
 t515s13a Large 52/52. Dual publication.
 
 ## S12 Closure Record
