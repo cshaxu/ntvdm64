@@ -46,6 +46,8 @@ DWORD compat_fs_QueryDosDeviceW(PCWSTR,PWSTR,DWORD);
 BOOL guest_path_pair(PCWSTR,WCHAR *,WCHAR *);
 BOOL guest_directory_pair(BYTE,WCHAR *,WCHAR *);
 UINT compat_fs_GetDriveTypeA(PCSTR);
+/* DOS application precedence, shared by the host launcher and guest lookup. */
+static PCWSTR const guest_image_suffixes[]={L".com",L".exe",L".bat",L".pif",NULL};
 PCSTR guest_executable(PCSTR,PCSTR,UINT,PWSTR);
 DWORD guest_map_command(PCSTR,PCSTR,UINT,PSTR,size_t);
 BOOL guest_host_ansi(PCWSTR,PSTR,int);

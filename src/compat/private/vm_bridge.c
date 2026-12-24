@@ -94,7 +94,11 @@ void mvdm_vm_bridge_bop(uint32_t op,uint32_t a,uint32_t b,uint32_t vm,int privil
         mvdm_vm_ingress_reset();mvdm_vm_continuation_retire(0,0);
         mvdm_vm_wake_reset();rc=mvdm_vm_notification_close();break;
     case 4:rc=mvdm_vm_wake_register(vm,id);break;
-    case 5:rc=mvdm_vm_wake_retire(vm,id);if(!rc)mvdm_vm_continuation_retire(vm,id);break;
+    case 5:
+        CPU->ica_lock();
+        rc=mvdm_vm_wake_retire(vm,id);
+        if(!rc)mvdm_vm_continuation_retire(vm,id);
+        CPU->ica_unlock();break;
     case 7:rc=mvdm_vm_command_admit(vm,a,b,&extra);value=(uint32_t)extra;extra>>=32;break;
     case 8:
         rc=mvdm_vm_continuation_consume(id,vm,&result);

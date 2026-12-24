@@ -9,7 +9,7 @@
 #include "common/native-hook/context.h"
 #include "common/protocol/command_environment.h"
 #include "common/protocol/frontend_lifecycle.h"
-#include "compat/include/system_root.h"
+#include "compat/include/guest_fs.h"
 
 /* Retry only the connection, never an admitted request. */
 static DWORD connect_broker(void)
@@ -82,11 +82,10 @@ static DWORD detach_console(void)
 
 static DWORD launch(LaunchScope *s,run16_launch_options opt,const nthook_context *ctx,BOOL seeded,PCWSTR cwd)
 {
-    static PCWSTR const suffix[]={L".com",L".exe",L".bat",L".pif",NULL};
     WCHAR path[MAX_PATH],normalized[MAX_PATH+MAXIMUM_VDM_COMMAND_LENGTH+8],shell[ARRAYSIZE(normalized)];
     BOOL own=owns_console(),batch=FALSE;
     DWORD native=0,binary=0,type,flags=ctx->creation_flags & NATIVE_HOOK_FORCE_DOS;
-    DWORD error=win32_resolve_command(&opt.command,suffix,path,ARRAYSIZE(path),normalized,ARRAYSIZE(normalized));
+    DWORD error=win32_resolve_command(&opt.command,guest_image_suffixes,path,ARRAYSIZE(path),normalized,ARRAYSIZE(normalized));
     if(error)return error;
     if(*path && GetBinaryTypeW(path,&type)){
         if(flags && (type==SCS_WOW_BINARY || type==SCS_OS216_BINARY))type=SCS_DOS_BINARY;

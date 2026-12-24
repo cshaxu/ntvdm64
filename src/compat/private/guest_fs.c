@@ -1,6 +1,7 @@
 #include <nt.h>
 #include "compat/include/guest_fs.h"
 #include "compat/include/guest_device_map.h"
+#include "lib-win32/process-image/application_search.h"
 #include <pathcch.h>
 #include <strsafe.h>
 
@@ -505,14 +506,11 @@ DWORD compat_fs_QueryDosDeviceW(PCWSTR dev,PWSTR out,DWORD cap)
     out[len+1]=0;return len+2;
 }
 
-static DWORD search_list(PCWSTR dirs,PCWSTR file,PCWSTR ext,DWORD cap,PWSTR dst,PWSTR *part,BOOL host)
+static DWORD search_list(PCWSTR dirs,PCWSTR file,PCWSTR const *suffixes,DWORD cap,PWSTR dst,PWSTR *part,BOOL host)
 {
-    if(!compat_guest_fs_active())return SearchPathW(dirs,file,ext,cap,dst,part);
     if(!dirs)return reject(ERROR_INVALID_PARAMETER);
     if(!file || !*file)return 0;
-    pathbuf leaf;
-    if(FAILED(StringCchPrintfW(leaf,MAX_PATH,L"%ls%ls",file,ext && !wcschr(file,'.')?ext:L"")))return 0;
-    if(leaf[1]==':' || *leaf=='/' || *leaf=='\\')dirs=L".";
+    if(file[1]==':' || *file=='/' || *file=='\\')dirs=L".";
     while(*dirs){
         size_t n=wcscspn(dirs,L";");
         PCWSTR start=dirs;
@@ -520,48 +518,75 @@ static DWORD search_list(PCWSTR dirs,PCWSTR file,PCWSTR ext,DWORD cap,PWSTR dst,
         if(*dirs)dirs++;
         if(n>=2 && *start=='"' && start[n-1]=='"'){start++;n-=2;}
         pathbuf base,name;
-        if(FAILED(StringCchCopyNW(base,MAX_PATH,start,n)))return 0;
-        HRESULT hr=n==2 && base[1]==':'?StringCchPrintfW(name,MAX_PATH,L"%ls%ls",base,leaf):PathCchCombine(name,MAX_PATH,base,leaf);
-        guest_path path;
-        if(FAILED(hr) || !lookup_path(name,&path))return 0;
-        if(GetFileAttributesW(path.physical)!=INVALID_FILE_ATTRIBUTES)return emit(host?path.physical:path.dos,dst,cap,part);
+        if(FAILED(StringCchCopyNW(base,MAX_PATH,start,n)))return reject(ERROR_FILENAME_EXCED_RANGE);
+        /* Resolve leading .. only once the guest drive's current directory is known. */
+        HRESULT hr=!n || (n==1 && *base=='.') ? StringCchCopyW(name,MAX_PATH,file) :
+            n==2 && base[1]==':' ? StringCchPrintfW(name,MAX_PATH,L"%ls%ls",base,file) :
+            PathCchCombine(name,MAX_PATH,base,file);
+        if(FAILED(hr))return reject(ERROR_FILENAME_EXCED_RANGE);
+        size_t at=wcslen(name);
+        for(PCWSTR const *ext=suffixes;*ext;ext++){
+            if(FAILED(StringCchCopyW(name+at,MAX_PATH-at,*ext)))return reject(ERROR_FILENAME_EXCED_RANGE);
+            guest_path path;
+            if(!lookup_path(name,&path))return 0;
+            DWORD attr=GetFileAttributesW(path.physical);
+            if(attr==INVALID_FILE_ATTRIBUTES){
+                DWORD error=GetLastError();
+                if(host && error!=ERROR_FILE_NOT_FOUND && error!=ERROR_PATH_NOT_FOUND)return 0;
+            }else if(!host || !(attr&FILE_ATTRIBUTE_DIRECTORY))
+                return emit(host?path.physical:path.dos,dst,cap,part);
+        }
     }
     return reject(ERROR_FILE_NOT_FOUND);
 }
 DWORD compat_fs_SearchPathW(PCWSTR dirs,PCWSTR name,PCWSTR ext,DWORD cap,PWSTR out,PWSTR *part)
 {
-    BOOL implicit=!dirs && compat_guest_fs_active();
-    DWORD n=search_list(implicit?L".":dirs,name,ext,cap,out,part,FALSE);
+    if(!compat_guest_fs_active())return SearchPathW(dirs,name,ext,cap,out,part);
+    BOOL implicit=!dirs;
+    PCWSTR suffix[]={ext && name && !win32_image_has_extension(name)?ext:L"",NULL};
+    DWORD n=search_list(implicit?L".":dirs,name,suffix,cap,out,part,FALSE);
     if(!implicit || n || GetLastError()!=ERROR_FILE_NOT_FOUND)return n;
     DWORD size=GetEnvironmentVariableW(L"PATH",NULL,0);
     if(!size)return 0;
     PWSTR path=HeapAlloc(GetProcessHeap(),0,size*sizeof *path);
     if(!path)return reject(ERROR_NOT_ENOUGH_MEMORY);
     DWORD count=GetEnvironmentVariableW(L"PATH",path,size);
-    if(count && count<size)n=search_list(path,name,ext,cap,out,part,FALSE);
+    if(count && count<size)n=search_list(path,name,suffix,cap,out,part,FALSE);
     HeapFree(GetProcessHeap(),0,path);
     return n;
 }
 PCSTR guest_executable(PCSTR line,PCSTR env,UINT cp,PWSTR image)
 {
     *image=0;
-    PCSTR start=line+strspn(line," \t");
-    BOOL quoted=*start=='"';
-    if(quoted)start++;
-    PCSTR end=start+strcspn(start,quoted?"\"":" \t");
-    if(end==start || (quoted && !*end)){SetLastError(ERROR_INVALID_NAME);return NULL;}
+    PCSTR end=line+strspn(line," \t");
+    char token[4*MAX_PATH];
+    BOOL quoted=FALSE;
+    int bytes=0;
+    for(;*end && (quoted || (*end!=' ' && *end!='\t'));end++){
+        if(*end=='"')quoted=!quoted;
+        else if(bytes==(int)sizeof token){SetLastError(ERROR_FILENAME_EXCED_RANGE);return NULL;}
+        else token[bytes++]=*end;
+    }
+    if(quoted || !bytes){SetLastError(ERROR_INVALID_NAME);return NULL;}
     pathbuf exe;
-    int length=MultiByteToWideChar(cp,0,start,(int)(end-start),exe,MAX_PATH-1);
+    int length=MultiByteToWideChar(cp,0,token,bytes,exe,MAX_PATH-1);
     if(!length)return NULL;
     exe[length]=0;
-    DWORD n=search_list(L".",exe,L".exe",MAX_PATH,image,NULL,TRUE);
-    if(!n && !wcspbrk(exe,L"\\/:")){
+    static PCWSTR const literal[]={L"",NULL};
+    PCWSTR const *suffixes=win32_image_has_extension(exe)?literal:guest_image_suffixes;
+    DWORD n=search_list(L".",exe,suffixes,MAX_PATH,image,NULL,TRUE);
+    if(!n && GetLastError()==ERROR_FILE_NOT_FOUND && !wcspbrk(exe,L"\\/:")){
         while(*env && _strnicmp(env,"PATH=",5))env+=strlen(env)+1;
-        WCHAR dirs[32768];
-        if(*env && MultiByteToWideChar(CP_ACP,0,env+5,-1,dirs,ARRAYSIZE(dirs)))
-            n=search_list(dirs,exe,L".exe",MAX_PATH,image,NULL,TRUE);
+        if(*env){
+            /* The VM command can be ANSI, but its environment is still DOS OEM. */
+            WCHAR dirs[32768];
+            if(!MultiByteToWideChar(CP_OEMCP,0,env+5,-1,dirs,ARRAYSIZE(dirs)))return NULL;
+            n=search_list(dirs,exe,suffixes,MAX_PATH,image,NULL,TRUE);
+        }
     }
-    return n && n<MAX_PATH?end+quoted:NULL;
+    if(!n && GetLastError()==ERROR_FILE_NOT_FOUND && suffixes!=literal)
+        n=search_list(L".",exe,literal,MAX_PATH,image,NULL,TRUE);
+    return n && n<MAX_PATH?end:NULL;
 }
 BOOL guest_host_ansi(PCWSTR wide,PSTR narrow,int cap)
 {

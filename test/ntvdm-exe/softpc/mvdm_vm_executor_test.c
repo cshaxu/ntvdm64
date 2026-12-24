@@ -154,7 +154,19 @@ static LONG assertions;
 #define CHECK(x) do { InterlockedIncrement(&assertions); if (!(x)) { \
     fprintf(stderr, "line %d: %s\n", __LINE__, #x); exit(1); } } while (0)
 void host_ica_lock(void) { EnterCriticalSection(&ica); ++depth; }
-void host_ica_unlock(void) { CHECK(depth > 0); --depth; LeaveCriticalSection(&ica); }
+static HANDLE completion_gate, completion_thread;
+void host_ica_unlock(void)
+{
+    CHECK(depth > 0);
+    HANDLE gate = --depth == 0 ? completion_gate : NULL;
+    if (gate) completion_gate = NULL;
+    LeaveCriticalSection(&ica);
+    /* Run a pending completion at the first point a competing thread can enter. */
+    if (gate) {
+        CHECK(SetEvent(gate));
+        CHECK(WaitForSingleObject(completion_thread, INFINITE) == WAIT_OBJECT_0);
+    }
+}
 WORD VDDReserveIrqLine(HANDLE h, WORD irq)
 {
     CHECK(depth && irq == 0xffff && h);
@@ -692,7 +704,22 @@ static void continuation_tests(void)
     /* Retire B with an unacknowledged frame while A remains runnable. */
     CHECK(!mvdm_vm_continuation_post_io(b, &(ntvdm_vm_text_publication){"frame", 6},
         &io_context.ticket, &io_context.ready));
+    /* B has a second task completing during retirement. A must remain independent. */
+    uint64_t racing;
+    CHECK(!mvdm_vm_continuation_begin(2, &racing, &context.request));
+    context.error = ERROR_SUCCESS;
+    context.resume = CreateEventW(NULL, FALSE, FALSE, NULL);
+    CHECK(context.resume != NULL);
+    completion_thread = CreateThread(NULL, 0, complete_after_retirement, &context, 0, NULL);
+    CHECK(completion_thread != NULL);
+    completion_gate = context.resume;
     mvdm_vm_bridge_bop(5, 22, 0, 2, 1, &bridge);
+    if (context.error != ERROR_OPERATION_ABORTED)
+        fprintf(stderr, "retiring VM completion returned %lu\n", context.error);
+    CHECK(!completion_gate && context.error == ERROR_OPERATION_ABORTED);
+    CHECK(mvdm_vm_continuation_consume(racing, 2, &result) == ERROR_NOT_FOUND);
+    CloseHandle(completion_thread);
+    CloseHandle(context.resume);
     CHECK(!bridge.status && WaitForSingleObject(io_context.ready, 0) == WAIT_OBJECT_0);
     CHECK(mvdm_vm_continuation_consume(old_id, 2, &result) == ERROR_NOT_FOUND);
     CHECK(WaitForSingleObject(mvdm_vm_continuation_invalidated(older), 0) == WAIT_OBJECT_0);

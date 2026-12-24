@@ -3,6 +3,61 @@
 #include <wchar.h>
 #include <string.h>
 #define CHECK(x) do {if(!(x)){fprintf(stderr,"FAIL %u: %s\n",__LINE__,#x);return 1;}}while(0)
+/* Fail the first mapping only. A fallback to PATH would incorrectly find APP.EXE. */
+static DWORD deny_once(void *context,compat_guest_drives **selected)
+{
+    compat_guest_fs_select_provider(NULL,NULL);
+    (void)context;
+    (void)selected;
+    return ERROR_ACCESS_DENIED;
+}
+
+static int candidate_search(void)
+{
+    static const struct { PCSTR token; PCWSTR image; } cases[]={
+        {"ORDER",L"C:\\WORK\\ORDER.COM"},
+        {"ORDER.EXE",L"C:\\WORK\\ORDER.EXE"},
+        {"LOCAL",L"C:\\WORK\\LOCAL.PIF"},
+        {"BATCH",L"C:\\BATCH.BAT"},
+        {"SHORT",L"C:\\SHORT.PIF"},
+        {"RAW",L"C:\\WORK\\RAW"},
+        {"LATE",L"C:\\LATE.COM"},
+        {"SKIP",L"C:\\SKIP.EXE"},
+        {".\\HERE",L"C:\\WORK\\HERE.EXE"},
+        {"..\\APP",L"C:\\APP.EXE"},
+        {"C:\\BIN.1\\FILE",L"C:\\BIN.1\\FILE.EXE"},
+        {"C:\\\"Program Files\"\\APP.EXE",L"C:\\Program Files\\APP.EXE"},
+        {"\"C:\\Program Files\"\\APP.EXE",L"C:\\Program Files\\APP.EXE"}
+    };
+    static const char tail[]="\t /x \"keep  spaces\"";
+    char line[MAX_PATH],env[80]={0};
+    WCHAR found[MAX_PATH],expected[MAX_PATH],dir[80];
+    int failed=0;
+    for(unsigned i=0;i<ARRAYSIZE(cases);i++){
+        CHECK(guest_path_pair(cases[i].image,NULL,expected));
+        CHECK(sprintf_s(line,sizeof line,"%s%s",cases[i].token,tail)>0);
+        PCSTR args=guest_executable(line,"PATH=C:\\WORK;C:\\\0",CP_ACP,found);
+        if(!args || _wcsicmp(found,expected) || strcmp(args,tail)){
+            fprintf(stderr,"FAIL selection [%s] expected %ls, found %ls\n",line,expected,found);
+            failed=1;
+        }
+    }
+    /* Select the OEM-only PATH even when the command came from the ANSI VM path. */
+    CHECK(WideCharToMultiByte(CP_OEMCP,0,L"PATH=C:\\\x00e9",-1,env,sizeof env-1,NULL,NULL));
+    CHECK(MultiByteToWideChar(CP_OEMCP,0,env,-1,dir,ARRAYSIZE(dir)));
+    if(!wcscmp(dir,L"PATH=C:\\\x00e9")){
+        CHECK(guest_path_pair(L"C:\\\x00e9\\OEM.EXE",NULL,expected));
+        if(!guest_executable("OEM",env,CP_ACP,found) || _wcsicmp(found,expected)){
+            fprintf(stderr,"FAIL PATH ANSI=%u OEM=%u\n",GetACP(),GetOEMCP());
+            failed=1;
+        }
+    }
+    compat_guest_fs_select_provider(deny_once,NULL);
+    CHECK(!guest_executable("APP","PATH=C:\\\0",CP_ACP,found) && GetLastError()==ERROR_ACCESS_DENIED && !*found);
+    CHECK(!guest_executable("C:\\\"Program Files\\APP.EXE","",CP_ACP,found) && GetLastError()==ERROR_INVALID_NAME);
+    return failed;
+}
+
 int wmain(int argc,WCHAR **argv)
 {
     compat_guest_drives *drives=NULL;
@@ -41,8 +96,10 @@ int wmain(int argc,WCHAR **argv)
     CHECK(guest_map_command("\"C:\\APP.EXE","",CP_ACP,command,sizeof(command))==ERROR_INVALID_NAME && !*command);
     CHECK(GetFileAttributesW(L"C:\\Windows\\System32\\cmd.exe")!=INVALID_FILE_ATTRIBUTES);
     CHECK(guest_map_command("C:\\Windows\\System32\\cmd.exe /c echo hidden","",CP_ACP,command,sizeof(command))==ERROR_FILE_NOT_FOUND && !*command);
+    int failed=candidate_search();
     compat_guest_fs_bind(NULL);
     compat_guest_drives_close(drives);
+    if(failed)return 1;
     puts("PASS guest application explicit/PATH/extension/missing isolation");
     return 0;
 }

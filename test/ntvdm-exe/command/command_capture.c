@@ -127,9 +127,25 @@ static int check_read_only_dos_admission(void)
     CHECK(sprintf_s((char *)memory + 400, MAX_PATH + 6, "PATH=%s", directory) > 0);
     memory[400 + 6 + strlen(directory)] = 0;
     dos = mvdm_command_native_child_is_dos(0, 100, 25);
-    CHECK(SetCurrentDirectoryA(directory) && dos);
+    CHECK(sprintf_s(tail, ARRAYSIZE(tail), "R%lx /x\r", (unsigned long)GetCurrentProcessId()) > 0);
+    memcpy(memory + 100, tail, strlen(tail) + 1);
+    SetLastError(ERROR_ALREADY_EXISTS);
+    BOOL implicit = mvdm_command_native_child_is_dos(0, 100, 25);
+    DWORD saved = GetLastError();
+
+    /* Same image on host PATH alone must not affect the nested DOS decision. */
     ZeroMemory(memory + 400, MAX_PATH + 6);
+    WCHAR host_path[32768];
+    length = GetEnvironmentVariableW(L"PATH", host_path, ARRAYSIZE(host_path));
+    CHECK(length < ARRAYSIZE(host_path) && SetEnvironmentVariableA("PATH", directory));
+    BOOL host_only = mvdm_command_native_child_is_dos(0, 100, 25);
+    CHECK(SetEnvironmentVariableW(L"PATH", length ? host_path : NULL));
+    CHECK(SetCurrentDirectoryA(directory));
     CHECK(DeleteFileA(image));
+    CHECK(dos && implicit && saved == ERROR_ALREADY_EXISTS);
+    CHECK(!host_only && !memcmp(memory + 100, tail, strlen(tail) + 1));
+    CHECK(sprintf_s(tail, ARRAYSIZE(tail), "R%lx.COM /x\r", (unsigned long)GetCurrentProcessId()) > 0);
+    memcpy(memory + 100, tail, strlen(tail) + 1);
     CHECK(!mvdm_command_native_child_is_dos(0, 100, 25)); /* Missing after removal. */
 
     memcpy(memory + 100, "relative.COM\r", sizeof("relative.COM\r"));

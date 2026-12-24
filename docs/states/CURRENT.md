@@ -2,34 +2,41 @@
 
 ## Current Work
 
-**Active: M0 T515 S1** — Post-rebuild functional recovery and regression coverage.
+**Active: M0 T515 S2** — VM retirement and guest application selection.
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T515 S1 Ordinary Mode, P1 contract inventory |
+| Identifier Mode | M0 T515 S2 Ordinary Mode, P1-P5 |
 | Candidate Proposal | [Functional recovery](../proposals/proposal-rebuild-functional-recovery-001.md) |
-| Admission And Approval | Owner approved T515 research after T514 closure. Present the plan before implementation. |
-| Objective | Reconcile T510 and T513 behavior against the T514 release and current production paths. |
-| Non-goals | No product edits, guest changes, new mirror differences or size target in S1. |
+| Admission And Approval | Owner closed S1 and authorized S2 tests, repairs, Large and publication. |
+| Objective | P1-P2 prove and repair VM retirement ordering. P3-P4 witness and repair guest search. P5 deliver. |
+| Non-goals | No host PATH fallback, replacement VM scheduler or unrelated mirror edits. |
 | Reference Baseline | 1d6c7b30c8, t514p75a, version 0.0.489. Compare pre-promotion, pre-rebuild and S40/S41 controls. |
-| Files And ABI Surface | Read production callers, guest contracts, protocol, historical tests and current gates. |
+| Files And ABI Surface | compat VM bridge, guest filesystem and permanent test fixtures. No wire change. |
 | Applicable Rules | Eight quality principles, original-first analysis, directed layers and permanent tests. |
-| Verification | For each lead identify producer, consumer, current replacement and discriminating witness. |
+| Verification | Run the new tests on original and corrected implementations. Complete from-B Large. |
 | Expected Markers | Separate observed failures from source candidates and superseded mechanisms. |
-| Asset Needs | Local Git history and existing evidence only. |
-| Reporting Requirements | Prioritized recovery plan and missing assertions with owners and acceptance criteria. |
-| Stop Conditions | Stop before implementation for owner review. |
-| Exit Criteria | Reviewed inventory, retired-test gaps and proposed S sequence. |
-| Original Owner Request | Parallel in-depth investigation followed by a detailed recovery proposal. |
+| Asset Needs | Owned short-path fixtures and existing guest media. |
+| Reporting Requirements | Report actual production, test and mirror deltas, witnesses and delivery results. |
+| Stop Conditions | Stop on unresolved ownership or publication failure. |
+| Exit Criteria | Permanent regressions, coherent package, dual verification, commit and push. |
+| Original Owner Request | Prioritize VM retirement, then guest search, preserving mirror baselines. |
 | Similar-Issue Sweep | Ordinary and embedded paths, both frontends, multiple tasks and failure exits. |
 
-## S1 research
+## S2 verification
+
+Original x86 and x64 CTest runs failed all three changed tests. The
+retirement witness returned ERROR_NOT_FOUND (1168). Restoring the outer
+ICA lock yielded ERROR_OPERATION_ABORTED. Corrected search and VM tests
+passed 14/14 per architecture. Production +30, fixtures +104, C1/C2 unchanged.
+
+## S1 Closure Record
 
 [Admission findings](../proposals/proposal-rebuild-functional-recovery-001.md#s1-findings-at-admission)
-cover 13 P0, seven P1 and five P2 leads. Prioritize the VM retirement
-interleaving witness before the first production repair. Await plan review.
+against the [released baseline](../etc/evidence/t514-s1.md) cover
+13 P0, seven P1 and five P2 leads. Owner approved S2 at 893e61fb18.
 
 ## T514 Closure Record
 
@@ -218,8 +225,8 @@ baseline remains qualified by the [37-gate receipt](../etc/evidence/t492-s13-fin
 
 ## Current Technical Baseline
 
-APP_VERSION 0.0.489, protocol 83, CCPU and 13 host images including NTVDMD.DLL,
-VCDEX.DLL and VJOY.DLL. Current host inputs match [T514 S8](../history/m0-t514-closure.md). T508 used
+APP_VERSION 0.0.490, protocol 83, CCPU and 13 host images including NTVDMD.DLL,
+VCDEX.DLL and VJOY.DLL. Current host inputs match T515 S2 t515s2a. T508 used
 8CB26AFE-8D53-428E-B499-81FA387E1B0E ([T508 closure](../history/m0-t508-closure.md)).
 Previous T507 package was
 E2EEFB09-95F8-4982-8A37-F03968ABC19A ([T507 closure](../history/m0-t507-closure.md)).

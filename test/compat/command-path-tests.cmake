@@ -18,8 +18,12 @@ add_custom_target(command-path-contracts DEPENDS
 add_test(NAME mvdm-command-guest-launch COMMAND mvdm-command-guest-launch-test)
 
 set(application_fixture "${CMAKE_CURRENT_BINARY_DIR}/application-inputs")
-file(MAKE_DIRECTORY "${application_fixture}/drive/WORK")
-file(CONFIGURE OUTPUT "${application_fixture}/drive/APP.EXE" CONTENT "Lookup-only fixture\n")
+file(MAKE_DIRECTORY "${application_fixture}/drive/WORK/SKIP.EXE")
+foreach(image IN ITEMS APP.EXE WORK/ORDER.COM WORK/ORDER.EXE WORK/LOCAL.PIF LOCAL.COM
+    BATCH.BAT SHORT.PIF WORK/RAW WORK/LATE LATE.COM SKIP.EXE WORK/HERE.EXE BIN.1/FILE.EXE
+    "Program Files/APP.EXE" é/OEM.EXE)
+  file(CONFIGURE OUTPUT "${application_fixture}/drive/${image}" CONTENT "Lookup-only fixture\n")
+endforeach()
 file(TO_NATIVE_PATH "${application_fixture}/drive" application_drive)
 file(CONFIGURE OUTPUT "${application_fixture}/mapped.ini" CONTENT "[Drives]\nC=@application_drive@\n" @ONLY)
 string(ASCII 239 187 191 unsupported_bom)
