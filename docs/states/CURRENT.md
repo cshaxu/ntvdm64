@@ -2,34 +2,36 @@
 
 ## Current Work
 
-**Active: M0 T515 S11** — Retired assertions and test cleanup.
+**Active: M0 T515 S12** — Final acceptance.
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T515 S11 Ordinary Mode, P1-P5 |
+| Identifier Mode | M0 T515 S12 Ordinary Mode, P1-P3 |
 | Candidate Proposal | [Functional recovery](../proposals/proposal-rebuild-functional-recovery-001.md) |
-| Admission And Approval | Owner closed S10 and approved S11. |
-| Objective | P1 inventory. P2 repro. P3 cleanup. P4 coverage. P5 Large. |
-| Non-goals | No obsolete USER projection. |
-| Reference Baseline | 6b6fbe57fa, 0.0.515. |
-| Files And ABI Surface | Shared test infrastructure. |
-| Applicable Rules | Eight principles and directed layers. |
-| Verification | Regression first, layered Large. |
-| Expected Markers | Owned stage retirement. |
-| Asset Needs | Owned test roots. |
-| Reporting Requirements | Size and mirror delta. |
-| Stop Conditions | Unsafe cleanup or failed gate. |
-| Exit Criteria | Evidence, publication and remote verification. |
-| Original Owner Request | Explain EPERM. Aim for zero mirror delta. |
-| Similar-Issue Sweep | S9 and S10, retired assertions. |
+| Admission And Approval | Owner accepted S11 and requested S12. |
+| Objective | P1 reconcile. P2 dual publication. P3 acceptance. |
+| Non-goals | No new behavior. |
+| Reference Baseline | 41f77a9224, 0.0.515. |
+| Files And ABI Surface | Evidence only. |
+| Applicable Rules | Publication and closure. |
+| Verification | Large and hash checks. |
+| Expected Markers | Two verified destinations. |
+| Asset Needs | Governed installation copies. |
+| Reporting Requirements | Risks, deltas and receipts. |
+| Stop Conditions | Mismatch or failed gate. |
+| Exit Criteria | Acceptance and remote match. |
+| Original Owner Request | Complete S12 and dual publication. |
+| Similar-Issue Sweep | All 25 leads. |
 
-## S11 Verification
+## S12 Verification
 
-[Evidence](../etc/evidence/t515-s11.md)
+t515s12a Large 52/52, dual publication, 0.0.515. T515 awaits disposition.
 
-t515s11a all Large 52/52. No product or mirror delta.
+## S11 Closure Record
+
+[S11 closed](../etc/evidence/t515-s11.md) at 41f77a9224, Large 52/52.
 
 ## S10 Closure Record
 
