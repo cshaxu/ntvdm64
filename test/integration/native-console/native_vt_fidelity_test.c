@@ -59,7 +59,7 @@ static void inspect(frontend_session *frontend,HANDLE source,HANDLE visible,
     ntvwm_capture capture={0};CHAR_INFO cells[2000],oracle[2000],shown[2000];
     CONSOLE_SCREEN_BUFFER_INFOEX info={sizeof(info)},projected={sizeof(projected)};
     console_text_style font={0};console_video_description description;
-    kvm_window_frame_storage *frame=calloc(1,sizeof(*frame));BYTE *payload=NULL;
+    kvm_types_window_frame_storage *frame=calloc(1,sizeof(*frame));BYTE *payload=NULL;
     DWORD error,count=0,offset=0;SMALL_RECT region;COORD size={80,25},zero={0,0};
     unsigned i,x,y;lib_u32 width,height,*pixels=NULL;lib_bool valid=0;lib_window_rect changed;
     lib_window raster={0};
@@ -84,7 +84,7 @@ static void inspect(frontend_session *frontend,HANDLE source,HANDLE visible,
     error=fixture_publish(frontend,id,&description,payload);
     CHECK(!error);if(error)goto done;
     CHECK(fixture_drain(frontend)==0);
-    error=kvm_publisher_copy_published_frame(&frontend->publisher,1,frame)?0:ERROR_INVALID_DATA;
+    error=kvm_base_publisher_copy_published_frame(&frontend->publisher,1,frame)?0:ERROR_INVALID_DATA;
     CHECK(!error);if(error)goto done;
     CHECK(kvm_window_frame_size(&frame->frame,&width,&height));
     pixels=calloc((size_t)width*height,sizeof(*pixels));CHECK(pixels!=NULL);if(!pixels)goto done;
@@ -107,9 +107,9 @@ static void inspect(frontend_session *frontend,HANDLE source,HANDLE visible,
     CHECK(!memcmp(projected.ColorTable,info.ColorTable,sizeof(info.ColorTable)));
     for(i=0;i<16;++i)CHECK(description.palette[i]==rgb(info.ColorTable[i]) && frame->data.text->text_palette[i]==rgb(info.ColorTable[i]));
     for(y=0;y<25;++y)for(x=0;x<80;++x){
-        WORD a=cells[y*80+x].Attributes&255;const kvm_text_cell *c=&frame->data.text->cells[y*frame->data.text->stride+x];
+        WORD a=cells[y*80+x].Attributes&255;const kvm_types_text_cell *c=&frame->data.text->cells[y*frame->data.text->stride+x];
         CHECK((shown[y*80+x].Attributes&255)==a);
-        CHECK((kvm_text_attribute(*c)&255)==a);
+        CHECK((kvm_base_text_attribute(*c)&255)==a);
         CHECK(pixels[(y*16)*width+x*8]==rgb(info.ColorTable[a&15]));
         CHECK(pixels[(y*16)*width+x*8+1]==rgb(info.ColorTable[a>>4]));
         if(cells[y*80+x].Char.UnicodeChar>=32 && cells[y*80+x].Char.UnicodeChar<127)
@@ -117,7 +117,7 @@ static void inspect(frontend_session *frontend,HANDLE source,HANDLE visible,
     }
     /* Sample the post-handoff publication independently. Matching glyphs
        must still use the inherited VGA bank after a Unicode-only commit. */
-    if(!kvm_publisher_copy_published_frame(&frontend->publisher,1,frame) ||
+    if(!kvm_base_publisher_copy_published_frame(&frontend->publisher,1,frame) ||
        !frame->frame.text || frame->frame.text->text_columns!=80 || frame->frame.text->text_rows!=25 ||
        frame->frame.text->font_height!=16){CHECK(FALSE);goto done;}
     valid=0;
@@ -135,9 +135,9 @@ static void inspect(frontend_session *frontend,HANDLE source,HANDLE visible,
         fprintf(logfile," cell%u=U+%04x/attr%02x/fg%06lx/bg%06lx",i,cells[i].Char.UnicodeChar,a,rgb(info.ColorTable[a&15]),rgb(info.ColorTable[a>>4]));}
     fprintf(logfile," capture=production console=production window=production-pixels\n");
 done:
-    CHECK(!win32_window_destroy_surface(&raster.masks));
+    CHECK(!lib_window_win32_destroy_surface(&raster.masks));
     ntvwm_capture_end(&capture);
-    if(payload)HeapFree(GetProcessHeap(),0,payload);free(pixels);kvm_window_frame_release(frame);free(frame);
+    if(payload)HeapFree(GetProcessHeap(),0,payload);free(pixels);kvm_base_window_frame_release(frame);free(frame);
 }
 static void raw_outputs(const char *exe,const char *prefix)
 {

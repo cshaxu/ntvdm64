@@ -3,7 +3,7 @@
 
 static DWORD request(frontend_base_service *s) {
     HANDLE worker;
-    DWORD id,error=s->ops->prepare_requests ? s->ops->prepare_requests(s->context) : 0;
+    DWORD id,error=s->ops->prepare_requests ? s->ops->prepare_requests(s->key) : 0;
     if(error || WaitForSingleObject(s->stop,0)==WAIT_OBJECT_0)return error;
     error=OpenNtBaseClientFrontendRequest(s->key,&id,&worker);
     if(error==ERROR_NOT_FOUND)
@@ -28,7 +28,7 @@ decide:
         if(!error && action==OPENNT_FRONTEND_RETIRE_FINAL_CLOSE)return fault;
         BOOL transition=action==OPENNT_FRONTEND_RETIRE_PARK || action==OPENNT_FRONTEND_RETIRE_RETURN_CONSOLE;
         if(!error && transition){
-            if(!returned && s->ops->retirement)error=s->ops->retirement(s->context,action);
+            if(!returned && s->ops->retirement)error=s->ops->retirement(s->context,s->key,action);
             returned=action==OPENNT_FRONTEND_RETIRE_RETURN_CONSOLE;
         }else if(!error && action)error=ERROR_INVALID_DATA;
         else if(!error && wake>=WAIT_OBJECT_0+3)error=request(s);

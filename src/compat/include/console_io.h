@@ -3,17 +3,15 @@
 #include <stdint.h>
 #include "console_mouse.h"
 #include "console_video.h"
-#define CONSOLE_IO_VERSION 40u
+#define CONSOLE_IO_VERSION 41u
 #define CONSOLE_IO_MAX_DATA_BYTES 1048576u
 #define CONSOLE_IO_TILE_BYTES 16384u
 #define CONSOLE_IO_TITLE_BYTES 128u
 #define CONSOLE_IO_INPUT_CAPACITY 273u /* Keep the v32 burst limit. */
 typedef struct { uint16_t character, attribute; } console_io_cell;
-/* Only release sends the full native buffer. PUBLICATION_BEGIN declares mode=1 and extent.
- * PUBLICATION_END commits wide tiles, mode=revision, attribute, absolute
- * viewport and cursor (x,y,size,visible), viewport-relative pointer in
- * pointer_x/y (-1,-1 hidden), and RGB palette. Embedded BEGIN/END stay empty. */
-typedef struct { uint32_t rgb[16]; } console_native_palette;
+/* Native release uses VIDEO_BEGIN + VIDEO_DATA with the full CHAR_INFO grid.
+ * The final DATA carries absolute viewport and cursor, relative pointer,
+ * mode=serial and count=byte offset. Embedded OEM keeps its own batch. */
 typedef struct {
     uint16_t type, reserved;
     union {
@@ -67,6 +65,5 @@ typedef struct {
 } console_io_reply;
 #define CONSOLE_IO_REQUEST_HEADER_BYTES ((uint32_t)offsetof(console_io_request,data))
 #define CONSOLE_IO_REPLY_HEADER_BYTES ((uint32_t)offsetof(console_io_reply,data))
-typedef char verify_wire_v40[CONSOLE_IO_REQUEST_HEADER_BYTES==96 && CONSOLE_IO_REPLY_HEADER_BYTES==104 &&
-    sizeof(console_native_palette)==64 &&
+typedef char verify_wire_v41[CONSOLE_IO_REQUEST_HEADER_BYTES==96 && CONSOLE_IO_REPLY_HEADER_BYTES==104 &&
     sizeof(console_io_input)==20 && sizeof(console_frame_mouse_input)==16 && sizeof(console_dos_snapshot)<=CONSOLE_IO_TILE_BYTES && CONSOLE_IO_DOS_SNAPSHOT==50 ? 1:-1];

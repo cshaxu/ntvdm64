@@ -24,7 +24,7 @@ static BOOL observer_text_read(HANDLE output, HWND window, DWORD expected_pid,
         DWORD pid = 0;
         HANDLE process;
         observed_window_frame first,second;
-        kvm_text_cell *cells=NULL,*check;
+        kvm_types_text_cell *cells=NULL,*check;
         lib_size bytes;
         BOOL ok = FALSE;
         GetWindowThreadProcessId(window, &pid);
@@ -38,21 +38,21 @@ static BOOL observer_text_read(HANDLE output, HWND window, DWORD expected_pid,
             observer_window_frame_read(process,window,&first) && first.frame.text &&
             first.text.text_columns<=OBSERVER_TEXT_COLUMNS && first.text.text_rows<=OBSERVER_TEXT_ROWS &&
             first.text.stride<=OBSERVER_TEXT_COLUMNS &&
-            kvm_frame_extent(first.text.text_columns,first.text.text_rows,first.text.stride,
+            kvm_base_frame_extent(first.text.text_columns,first.text.text_rows,first.text.stride,
                 sizeof(*cells),&bytes)==LIB_STATUS_OK &&
             first.text.capacity>=bytes/sizeof(*cells) && (cells=malloc(bytes*2))!=NULL) {
-            check=(kvm_text_cell *)((BYTE *)cells+bytes);
+            check=(kvm_types_text_cell *)((BYTE *)cells+bytes);
             if(observer_read_bytes(process,first.text.cells,cells,bytes) &&
                 observer_read_bytes(process,first.text.cells,check,bytes) &&
                 !memcmp(cells,check,bytes) && observer_window_frame_read(process,window,&second) &&
                 !memcmp(&first,&second,sizeof(first))) {
-                kvm_text_font font;
+                kvm_types_text_font font;
                 if(first.text.font) {
                     if(!observer_read_bytes(process,first.text.font,&font,sizeof(font)))goto done;
                     first.text.font=&font;
                 }
                 first.text.cells=cells;
-                if(kvm_text_frame_validate(&first.text)!=LIB_STATUS_OK)goto done;
+                if(kvm_base_text_frame_validate(&first.text)!=LIB_STATUS_OK)goto done;
                 view->columns = first.text.text_columns;
                 view->rows = first.text.text_rows;
                 view->cursor_column = first.text.cursor_column;

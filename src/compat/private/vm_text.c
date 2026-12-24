@@ -232,7 +232,7 @@ static DWORD dispatch(Screen *s,const console_io_request *q,console_io_reply *r,
     case CONSOLE_IO_PREPARE_TEXT_REGION:return reshape(s,a->width,a->height);
     case CONSOLE_IO_VIDEO_BEGIN:
         if(!q->data || q->bytes!=sizeof(console_video_description))return ERROR_INVALID_PARAMETER;
-        if(((const console_video_description *)q->data)->kind==CONSOLE_VIDEO_NATIVE)return ERROR_INVALID_DATA;
+        if(((const console_video_description *)q->data)->kind>=CONSOLE_VIDEO_NATIVE)return ERROR_INVALID_DATA;
         s->video=TRUE;return frontend_video_begin(f,m,(const console_video_description *)q->data);
     case CONSOLE_IO_WRITE_CELLS_A:case CONSOLE_IO_WRITE_CELLS_W:return tile(p,q,r,TRUE);
     case CONSOLE_IO_CURSOR_POSITION:case CONSOLE_IO_FILL_ATTRIBUTE:case CONSOLE_IO_FILL_CHARACTER:{

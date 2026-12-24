@@ -3,7 +3,7 @@
 /* Observe the current compatibility service publication boundary; never
  * substitute the transport or alter its reply/failure. */
 static DWORD observed_worker_exchange(ntcon_worker_client *,console_io_request *,console_io_reply *);
-static DWORD observed_worker_video(ntcon_worker_client *,const console_video_description *,const void *);
+static DWORD observed_worker_video(ntcon_worker_client *,const console_video_description *,const void *,const console_io_state *);
 #define ntcon_worker_exchange observed_worker_exchange
 #define ntcon_worker_video observed_worker_video
 #include "compat/console_services.c"
@@ -34,10 +34,10 @@ static DWORD observed_worker_exchange(ntcon_worker_client *client,
     return error;
 }
 static DWORD observed_worker_video(ntcon_worker_client *client,
-    const console_video_description *description,const void *payload)
+    const console_video_description *description,const void *payload,const console_io_state *snapshot)
 {
     console_io_request record={0};
-    DWORD error=ntcon_worker_video(client,description,payload);
+    DWORD error=ntcon_worker_video(client,description,payload,snapshot);
     record.version=CONSOLE_IO_VERSION;record.generation=client->generation;
     record.sequence=client->sequence;record.operation=CONSOLE_IO_VIDEO_BEGIN;
     record.state.x=description ? (int32_t)description->kind : -1;

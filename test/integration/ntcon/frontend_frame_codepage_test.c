@@ -34,6 +34,9 @@ int wmain(int argc,WCHAR **argv)
     if(argc!=2 || _wfopen_s(&report,argv[1],L"wx"))return 2;
     saved=GetConsoleOutputCP();
     if(!saved){allocated=AllocConsole();CHECK(allocated);saved=GetConsoleOutputCP();}
+    frontend.input_handle=CreateFileW(L"CONIN$",GENERIC_READ,FILE_SHARE_READ|FILE_SHARE_WRITE,NULL,OPEN_EXISTING,0,NULL);
+    CHECK(frontend.input_handle!=INVALID_HANDLE_VALUE);
+    if(frontend.input_handle==INVALID_HANDLE_VALUE)goto done;
     frontend.original=CreateConsoleScreenBuffer(GENERIC_READ|GENERIC_WRITE,
         FILE_SHARE_READ|FILE_SHARE_WRITE,NULL,CONSOLE_TEXTMODE_BUFFER,NULL);
     CHECK(frontend.original!=INVALID_HANDLE_VALUE);
@@ -60,7 +63,7 @@ int wmain(int argc,WCHAR **argv)
         queries=conversions=0;
         CHECK(grid_stage(&frontend,&video.description,payload)==0);
         CHECK(queries==1 && conversions==(pass==2?0:256));
-        CHECK(!frontend.grid.candidate && frontend.grid.deferred);
+        CHECK(!frontend.video.pending && frontend.grid.deferred);
         frontend.video=video;
         CHECK(!grid_materialize(&frontend));
         CHECK((incoming=frontend.grid.cells)!=NULL);
@@ -87,7 +90,7 @@ int wmain(int argc,WCHAR **argv)
             payload[sizeof(*style)+index*2+1]=0x2f;
         }
         CHECK(grid_stage(&frontend,&video.description,payload)==0);
-        CHECK(!frontend.grid.candidate && frontend.grid.deferred);
+        CHECK(!frontend.video.pending && frontend.grid.deferred);
         frontend.video=video;
         CHECK(!grid_materialize(&frontend));
         CHECK((incoming=frontend.grid.cells)!=NULL);if(!incoming)break;
@@ -138,6 +141,7 @@ int wmain(int argc,WCHAR **argv)
         for(index=0;index<80*22;++index)CHECK(cells[index].Char.UnicodeChar==L'Z' && cells[index].Attributes==0x1f);
     }
 done:
+    if(frontend.input_handle!=INVALID_HANDLE_VALUE)CloseHandle(frontend.input_handle);
     if(frontend.original && frontend.original!=INVALID_HANDLE_VALUE)CloseHandle(frontend.original);
     if(payload)HeapFree(GetProcessHeap(),0,payload);
     grid_dispose(&frontend);

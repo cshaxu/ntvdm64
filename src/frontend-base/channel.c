@@ -7,7 +7,7 @@
 static DWORD wait_transfer(void *context,BOOL write) {
     frontend_base_service *s=context;
     HANDLE waits[]={s->cancel.stop,s->cancel.worker,s->event,s->input_ready};
-    BOOL listen=!write && !s->pending && (!s->ops->active || s->ops->active(s->io));
+    BOOL listen=!write && !s->pending;
     DWORD wake=WaitForMultipleObjects(listen ? 4 : 3,waits,FALSE,INFINITE);
     if(wake==WAIT_OBJECT_0+3){
         if(!SetEvent(s->ready))return GetLastError();
@@ -39,10 +39,10 @@ static DWORD WINAPI read_loop(void *context) {
             if(!(q.data=malloc(capacity))){error=ERROR_NOT_ENOUGH_MEMORY;break;}
         }
         if((error=transfer(s,FALSE,q.data,q.bytes)))break;
-        if((error=s->ops->dispatch(s->io,&s->cancel,&q,&r,&result)))break;
+        if((error=s->ops->dispatch(s->context,&s->cancel,&q,&r,&result)))break;
         if(q.operation==CONSOLE_IO_READ_INPUT){
             if(!ResetEvent(s->ready)){error=GetLastError();break;}
-            s->pending=(!s->ops->active || s->ops->active(s->io)) && WaitForSingleObject(s->input_ready,0)==WAIT_OBJECT_0;
+            s->pending=WaitForSingleObject(s->input_ready,0)==WAIT_OBJECT_0;
             if(s->pending && !SetEvent(s->ready)){error=GetLastError();break;}
         }
         if(result.reply){
@@ -53,7 +53,7 @@ static DWORD WINAPI read_loop(void *context) {
         }
         if((error=result.terminal_error))break;
     }
-    s->ops->finish(s->io);
+    s->ops->finish(s->context);
     free(q.data);
     CloseHandle(s->pipe);
     SetEvent(s->ready);
@@ -67,10 +67,9 @@ DWORD frontend_base_channel_stop(frontend_base_service *s) {
         CancelSynchronousIo(s->reader);
         if(WaitForSingleObject(s->reader,INFINITE)!=WAIT_OBJECT_0)return GetLastError();
     }else if(s->pipe && s->pipe!=INVALID_HANDLE_VALUE)CloseHandle(s->pipe);
-    if(s->io && s->ops->dispose)s->ops->dispose(s->io);
     HANDLE owned[]={s->reader,s->event,s->ready,s->cancel.stop,s->cancel.worker};
     for(unsigned i=0;i<ARRAYSIZE(owned);i++)if(owned[i])CloseHandle(owned[i]);
-    s->reader=s->pipe=s->ready=s->event=s->cancel.stop=s->cancel.worker=s->io=NULL;
+    s->reader=s->pipe=s->ready=s->event=s->cancel.stop=s->cancel.worker=NULL;
     s->pending=FALSE;
     return 0;
 }
@@ -79,6 +78,7 @@ DWORD frontend_base_channel_start(frontend_base_service *s,DWORD request,HANDLE 
     HANDLE server;
     WCHAR name[96];
     DWORD pid;
+    BOOL opened=FALSE;
     if(s->reader){CloseHandle(worker);return ERROR_INVALID_STATE;}
     s->cancel.worker=worker;
     swprintf_s(name,96,L"\\\\.\\pipe\\ntvdm-console-%lu-%lu",GetCurrentProcessId(),(DWORD)InterlockedIncrement(&serial));
@@ -88,12 +88,17 @@ DWORD frontend_base_channel_start(frontend_base_service *s,DWORD request,HANDLE 
         else if(!(s->cancel.stop=CreateEventW(NULL,TRUE,FALSE,NULL)) ||
                 !(s->event=CreateEventW(NULL,TRUE,FALSE,NULL)) ||
                 !(s->ready=CreateEventW(NULL,TRUE,FALSE,NULL)))error=GetLastError();
-        else if(s->ops->open)error=s->ops->open(s->context,&s->io);
-        else s->io=s->context;
+        else if(s->ops->open){
+            error=s->ops->open(s->context);
+            opened=!error;
+        }
         if(!error)error=OpenNtBaseClientAttachFrontendRequest(s->key,request,server,s->ready);
         CloseHandle(server);
     }
     if(!error && !(s->reader=CreateThread(NULL,0,read_loop,s,0,NULL)))error=GetLastError();
-    if(error)frontend_base_channel_stop(s);
+    if(error){
+        if(opened)s->ops->finish(s->context);
+        frontend_base_channel_stop(s);
+    }
     return error;
 }

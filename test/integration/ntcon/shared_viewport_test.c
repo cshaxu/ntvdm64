@@ -18,10 +18,10 @@ static void failure(void *unused, lib_u64 source, lib_status status)
     SetEvent(done);
 }
 
-static lib_bool input(void *unused, const kvm_input_event *event)
+static lib_bool input(void *unused, const kvm_types_input_event *event)
 {
     (void)unused;
-    if (event->type != KVM_EVENT_ACK) return LIB_TRUE;
+    if (event->type != KVM_TYPES_EVENT_ACK) return LIB_TRUE;
     if (event->data.ack.status) InterlockedExchange(&fault, event->data.ack.status);
     return SetEvent(done) != 0;
 }
@@ -31,29 +31,29 @@ typedef struct sample {
     int row;
 } sample;
 
-static lib_status fill(void *context, kvm_window_frame_storage *slot, lib_bool *produced)
+static lib_status fill(void *context, kvm_types_window_frame_storage *slot, lib_bool *produced)
 {
     const sample *page = context;
-    lib_status status = kvm_window_frame_prepare_text(slot, 80, 28, 80, LIB_FALSE);
+    lib_status status = kvm_base_window_frame_prepare_text(slot, 80, 28, 80, LIB_FALSE);
     if (status) return status;
-    kvm_text_frame *frame = slot->data.text;
+    kvm_types_text_frame *frame = slot->data.text;
     frame->text_palette[7] = 0xcccccc;
     for (unsigned i = 0; i < 80 * 28; ++i)
-        frame->cells[i] = kvm_text_character(i == 1 ? page->marker : '.', 7, KVM_TEXT_NARROW);
-    frame->cursor_mode = KVM_CURSOR_HOST;
-    frame->cursor[0] = (kvm_text_cursor_span){14, 2};
+        frame->cells[i] = kvm_base_text_character(i == 1 ? page->marker : '.', 7, KVM_TYPES_TEXT_NARROW);
+    frame->cursor_mode = KVM_TYPES_CURSOR_HOST;
+    frame->cursor[0] = (kvm_types_text_cursor_span){14, 2};
     frame->cursor_column = 7;
     frame->cursor_row = page->row;
     *produced = LIB_TRUE;
     return LIB_STATUS_OK;
 }
 
-static BOOL publish(kvm_session *session, kvm_frame_output output, sample page)
+static BOOL publish(kvm_session *session, kvm_types_frame_output output, sample page)
 {
-    const kvm_window_frame *frame;
+    const kvm_types_window_frame *frame;
     return !output.capture(output.context, 1, fill, &page, &frame) && frame &&
-        !kvm_session_publish_frame(session, (kvm_frame_publication){frame->sequence, LIB_FALSE, LIB_TRUE}) &&
-        !kvm_session_request_ack(session, KVM_SESSION_CONSOLE) &&
+        !kvm_session_publish_frame(session, (kvm_session_frame_publication){frame->sequence, LIB_FALSE, LIB_TRUE}) &&
+        !kvm_session_request_ack(session, KVM_TYPES_SESSION_CONSOLE) &&
         WaitForSingleObject(done, 10000) == WAIT_OBJECT_0 && !fault;
 }
 
@@ -66,9 +66,9 @@ int wmain(int argc, wchar_t **argv)
     int result = 1;
     char desktop[64];
     DWORD members[2];
-    console_broker *broker = NULL;
+    lib_console_broker *broker = NULL;
     kvm_session *session = NULL;
-    kvm_publisher publisher;
+    kvm_base_publisher publisher;
     kvm_session_options options = { .delivery = { .input_sink = input, .failure_sink = failure } };
     HANDLE raw = INVALID_HANDLE_VALUE;
     BOOL ready = FALSE;
@@ -76,16 +76,16 @@ int wmain(int argc, wchar_t **argv)
     CHECK(!strncmp(desktop, "NTVDMConsoleTest-", sizeof("NTVDMConsoleTest-") - 1));
     CHECK(GetConsoleProcessList(members, 2) == 2);
     done = CreateEventW(NULL, FALSE, FALSE, NULL);
-    CHECK(done && !kvm_publisher_initialize(&publisher));
+    CHECK(done && !kvm_base_publisher_initialize(&publisher));
     ready = TRUE;
     CHECK(!kvm_session_create(&options, &session));
     CHECK(!kvm_session_bind_publisher(session, &publisher));
     CHECK(!kvm_session_create_console(session));
-    CHECK(!console_broker_create(kvm_session_console(session), LIB_CONSOLE_RAW_EVENTS, &broker));
+    CHECK(!lib_console_broker_create(kvm_session_console(session), LIB_CONSOLE_RAW_EVENTS, &broker));
     raw = CreateFileW(L"CONOUT$", GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE,
                       NULL, OPEN_EXISTING, 0, NULL);
     CHECK(raw != INVALID_HANDLE_VALUE);
-    kvm_frame_output output = kvm_publisher_output(&publisher);
+    kvm_types_frame_output output = kvm_base_publisher_output(&publisher);
     CHECK(publish(session, output, ((sample){L'A', 8})));
     CONSOLE_SCREEN_BUFFER_INFO info;
     CHECK(GetConsoleScreenBufferInfo(raw, &info));
@@ -119,9 +119,9 @@ int wmain(int argc, wchar_t **argv)
     result = 0;
 cleanup:
     if (raw != INVALID_HANDLE_VALUE) CloseHandle(raw);
-    if (broker && console_broker_destroy(broker)) result = 2;
+    if (broker && lib_console_broker_destroy(broker)) result = 2;
     if (session && kvm_session_destroy(session)) result = 2;
-    if (ready) kvm_publisher_dispose(&publisher);
+    if (ready) kvm_base_publisher_dispose(&publisher);
     if (done) CloseHandle(done);
     return fclose(report) || fault ? 2 : result;
 }

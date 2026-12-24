@@ -28,7 +28,7 @@ static LONG stopped;
 static DWORD registrations,retains,bindings,retain_error=ERROR_ACCESS_DENIED;
 static ULONG_PTR observed_capability;
 static HANDLE expected_execution;
-static frontend_session_service fixture_service;
+static frontend_base_service fixture_service;
 static BOOL retirement_mode;
 static BOOL native_mode;
 static DWORD native_error;
@@ -71,7 +71,7 @@ DWORD OpenNtBaseClientFrontendNotice(const common_frontend_key *key,enum fronten
 DWORD OpenNtBaseClientWaitFrontendConsoleRestored(void)
 { ++completion_calls;return completion_error; }
 /* This fixture exercises scope/channel lifetime, not native presentation. */
-struct frontend_session { DWORD unused; };
+struct frontend_session { fixture_channel *channel; };
 DWORD frontend_session_create(frontend_session **out)
 { *out=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,sizeof(**out));return *out ? 0 : ERROR_NOT_ENOUGH_MEMORY; }
 DWORD frontend_session_retire(frontend_session *value,BOOL park)
@@ -171,7 +171,7 @@ static DWORD WINAPI channel_main(void *value)
 DWORD frontend_base_channel_start(frontend_base_service *base,DWORD request,HANDLE worker)
 {
     fixture_channel *channel;
-    CHECK(base->context && !base->reader && !base->io);
+    CHECK(base->context && !base->reader && !((frontend_session *)base->context)->channel);
     CloseHandle(worker);
     CHECK(request && created<COUNT);
     channel=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,sizeof(*channel));
@@ -182,14 +182,14 @@ DWORD frontend_base_channel_start(frontend_base_service *base,DWORD request,HAND
     channel->thread=CreateThread(NULL,0,channel_main,channel,0,NULL);
     CHECK(channel->thread);
     channels[created++]=channel;
-    base->io=channel;
+    ((frontend_session *)base->context)->channel=channel;
     base->reader=channel->thread;
     CHECK(SetEvent(ready));
     return 0;
 }
 DWORD frontend_base_channel_stop(frontend_base_service *base)
 {
-    fixture_channel *channel=base->io;
+    fixture_channel *channel=((frontend_session *)base->context)->channel;
     if(!channel)return ERROR_SUCCESS;
     CHECK(channel->thread==base->reader);
     CHECK(SetEvent(channel->release));
@@ -197,7 +197,7 @@ DWORD frontend_base_channel_stop(frontend_base_service *base)
     CloseHandle(channel->thread);CloseHandle(channel->release);
     channels[channel->index]=NULL;
     HeapFree(GetProcessHeap(),0,channel);
-    base->io=NULL;base->reader=NULL;
+    ((frontend_session *)base->context)->channel=NULL;base->reader=NULL;
     InterlockedIncrement(&stopped);
     return ERROR_SUCCESS;
 }
@@ -211,7 +211,7 @@ static void submit(DWORD id)
 }
 static void service_controls_retirement(void)
 {
-    frontend_session_service service={0};
+    frontend_base_service service={0};
     HANDLE creator=CreateEventW(NULL,TRUE,TRUE,NULL);
     usage_seen=CreateEventW(NULL,TRUE,FALSE,NULL);
     park_seen=CreateEventW(NULL,TRUE,FALSE,NULL);
@@ -221,16 +221,16 @@ static void service_controls_retirement(void)
     CHECK(!frontend_service_start_process(&fixture_frontend,notification,retirement_state,&service));
     CHECK(SetEvent(retirement_state));
     CHECK(WaitForSingleObject(usage_seen,5000)==WAIT_OBJECT_0);
-    CHECK(WaitForSingleObject(service.base.thread,0)==WAIT_TIMEOUT);
+    CHECK(WaitForSingleObject(service.thread,0)==WAIT_TIMEOUT);
     CHECK(!restore_calls && !park_calls);
     InterlockedExchange(&usage_pending,0);CHECK(SetEvent(retirement_state));
     CHECK(WaitForSingleObject(park_seen,5000)==WAIT_OBJECT_0);
-    CHECK(WaitForSingleObject(service.base.thread,0)==WAIT_TIMEOUT);
+    CHECK(WaitForSingleObject(service.thread,0)==WAIT_TIMEOUT);
     CHECK(park_calls==1 && !restore_calls);
     /* A stale pending admission must never veto the broker's close order. */
     InterlockedExchange(&usage_pending,1);InterlockedExchange(&broker_shutdown,1);
     CHECK(SetEvent(retirement_state));
-    CHECK(WaitForSingleObject(service.base.thread,5000)==WAIT_OBJECT_0);
+    CHECK(WaitForSingleObject(service.thread,5000)==WAIT_OBJECT_0);
     CHECK(!restore_calls && park_calls==1);
     frontend_service_close(&service);
     retirement_mode=FALSE;CloseHandle(retirement_state);retirement_state=NULL;
@@ -241,7 +241,7 @@ static void service_controls_fault(void)
 {
     DWORD scenario;
     for(scenario=0;scenario<4;++scenario) {
-        frontend_session_service service={0};
+        frontend_base_service service={0};
         DWORD result;
         failed_broker=CreateEventW(NULL,TRUE,FALSE,NULL);
         retirement_state=CreateEventW(NULL,FALSE,FALSE,NULL);
@@ -257,7 +257,7 @@ static void service_controls_fault(void)
         CHECK(!frontend_service_start_process(&fixture_frontend,notification,retirement_state,&service));
         CHECK(SetEvent(notification));
         CHECK(WaitForSingleObject(fault_seen,5000)==WAIT_OBJECT_0);
-        CHECK(WaitForSingleObject(service.base.thread,50)==WAIT_TIMEOUT);
+        CHECK(WaitForSingleObject(service.thread,50)==WAIT_TIMEOUT);
         CHECK(fault_reports==1 && !restore_calls);
         if(scenario==0 || scenario==3) {
             InterlockedExchange(&broker_shutdown,OPENNT_FRONTEND_RETIRE_RETURN_CONSOLE);
@@ -265,17 +265,17 @@ static void service_controls_fault(void)
             CHECK(WaitForSingleObject(restore_seen,5000)==WAIT_OBJECT_0);
             if(!scenario) {
                 CHECK(WaitForSingleObject(quiesced_seen,5000)==WAIT_OBJECT_0);
-                CHECK(WaitForSingleObject(service.base.thread,50)==WAIT_TIMEOUT);
+                CHECK(WaitForSingleObject(service.thread,50)==WAIT_TIMEOUT);
                 InterlockedExchange(&broker_shutdown,OPENNT_FRONTEND_RETIRE_FINAL_CLOSE);
                 CHECK(SetEvent(retirement_state));
             } else {
-                CHECK(WaitForSingleObject(service.base.thread,50)==WAIT_TIMEOUT);
+                CHECK(WaitForSingleObject(service.thread,50)==WAIT_TIMEOUT);
                 CHECK(WaitForSingleObject(quiesced_seen,0)==WAIT_TIMEOUT);
             }
         }
         if(scenario)CHECK(SetEvent(failed_broker));
-        CHECK(WaitForSingleObject(service.base.thread,5000)==WAIT_OBJECT_0);
-        CHECK(GetExitCodeThread(service.base.thread,&result));
+        CHECK(WaitForSingleObject(service.thread,5000)==WAIT_OBJECT_0);
+        CHECK(GetExitCodeThread(service.thread,&result));
         CHECK(result==(scenario ? ERROR_INVALID_HANDLE : ERROR_PIPE_NOT_CONNECTED));
         CHECK(fault_reports==1); /* No replay/reconnect after failure. */
         CHECK(!frontend_service_close(&service));

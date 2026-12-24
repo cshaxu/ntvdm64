@@ -3,8 +3,7 @@
 static DWORD input_grow(void **buffer,DWORD *capacity,DWORD need,size_t stride)
 {
     if(*capacity>=need)return 0;
-    DWORD n=*capacity<=MAXDWORD/2?max(32u,*capacity*2):need;
-    n=max(n,need);
+    DWORD n=*capacity<=MAXDWORD/2?max(need,max(32u,*capacity*2)):need;
     void *p=realloc(*buffer,stride*n);
     if(!p)return ERROR_NOT_ENOUGH_MEMORY;
     *buffer=p;*capacity=n;
@@ -18,7 +17,7 @@ static DWORD input_space(frontend_session *s,DWORD n,BOOL front,console_io_input
     if(a->count>MAXDWORD-n)return ERROR_ARITHMETIC_OVERFLOW;
     DWORD total=a->count+n,err=input_grow((void **)&a->fifo,&a->capacity,total,sizeof(console_io_input));
     if(err)return err;
-    if(!SetEvent(s->input_ready))return GetLastError();
+    if(!a->count && !SetEvent(s->input_ready))return GetLastError();
     DWORD prefix=front?n:0;
     if(a->start<prefix || a->start-prefix>a->capacity-total){
         DWORD pos=(a->capacity-total)/2+prefix;
@@ -31,11 +30,11 @@ static DWORD input_space(frontend_session *s,DWORD n,BOOL front,console_io_input
     return 0;
 }
 
-static DWORD input_keys(frontend_session *s,const KEY_EVENT_RECORD *keys,DWORD n)
+static DWORD input_emit(frontend_session *s,console_io_input record)
 {
     console_io_input *dst;
-    DWORD err=input_space(s,n,FALSE,&dst);
-    if(!err)for(DWORD i=0;i<n;i++)dst[i]=console_encode_key(&keys[i]);
+    DWORD err=input_space(s,1,FALSE,&dst);
+    if(!err)*dst=record;
     return err;
 }
 
@@ -45,6 +44,17 @@ static const struct {unsigned slot,vk,mask;} sides[]={
     {42,VK_LSHIFT,SHIFT_PRESSED},{54,VK_RSHIFT,SHIFT_PRESSED}
 };
 enum { lock_bits=CAPSLOCK_ON|SCROLLLOCK_ON|NUMLOCK_ON };
+
+/* Window edges carry combined modifiers. Preserve native locks and sided
+   fallback for a chord already down when this reader acquired focus. */
+static DWORD input_native_controls(void)
+{
+    BYTE state[256];
+    if(!GetKeyboardState(state))return 0;
+    DWORD bits=(state[VK_NUMLOCK]&1)*NUMLOCK_ON | (state[VK_SCROLL]&1)*SCROLLLOCK_ON | (state[VK_CAPITAL]&1)*CAPSLOCK_ON;
+    for(unsigned i=0;i<ARRAYSIZE(sides);i++)if(state[sides[i].vk]&128)bits|=sides[i].mask;
+    return bits;
+}
 
 /* Track what the reader has received, independently of the live KVM keys. */
 static void input_track(frontend_input *a,console_io_input w)
@@ -115,42 +125,34 @@ static DWORD input_op(frontend_session *s,const console_io_request *q,console_io
 static DWORD input_frame(frontend_session *s,BOOL window)
 {
     frontend_input *a=&s->input;
-    const kvm_window_frame *f=s->frame;
+    const kvm_types_window_frame *f=s->frame;
     if(!f)return 0;
     a->width=(WORD)(f->graphics?f->graphics->width:8*f->text->text_columns);
     a->height=(WORD)(f->graphics?f->graphics->height:f->text->text_rows*f->text->font_height);
     BOOL enter=window && a->attached && a->width && a->height;
     if(enter==a->inside)return 0;
-    console_io_input *dst;
-    DWORD err=input_space(s,1,FALSE,&dst);
-    if(!err){
-        *dst=(console_io_input){.type=CONSOLE_INPUT_FRAME_MOUSE,.event.frame={
-            .width=enter?a->width:0,.height=enter?a->height:0,.action=enter?CONSOLE_MOUSE_ENTER:CONSOLE_MOUSE_LEAVE}};
-        a->inside=enter;
-    }
+    DWORD err=input_emit(s,(console_io_input){.type=CONSOLE_INPUT_FRAME_MOUSE,.event.frame={
+        .width=enter?a->width:0,.height=enter?a->height:0,.action=enter?CONSOLE_MOUSE_ENTER:CONSOLE_MOUSE_LEAVE}});
+    if(!err)a->inside=enter;
     return err;
 }
 
-static DWORD input_pointer(frontend_session *s,const kvm_input_event *e,BOOL window,DWORD flags)
+static DWORD input_pointer(frontend_session *s,const kvm_types_input_event *e,BOOL window,DWORD flags)
 {
     frontend_input *a=&s->input;
     DWORD raw=e->data.mouse.buttons,buttons=raw&~a->blocked,last=a->buttons&~a->blocked;
     if(!a->attached){a->buttons=a->blocked=raw;return 0;}
     LONG h=e->data.mouse.wheel_x,v=e->data.mouse.wheel_y;
     BOOL twice=e->data.mouse.double_click;
-    console_io_input *dst;
+    console_io_input record;
     if(window){
         if(!a->inside)return 0;
-        LONG x=e->data.mouse.delta_x,y=e->data.mouse.delta_y;
-        BOOL move=x || y || twice || buttons!=last || (!h && !v);
-        DWORD err=input_space(s,move+!!h+!!v,FALSE,&dst);
-        if(err)return err;
+        /* KVM flushes motion before each button or wheel edge. */
         for(unsigned i=0;i<ARRAYSIZE(sides);i++)if(a->physical[sides[i].slot]==2)flags&=~sides[i].mask;
-        POINT delta[]={{x,y},{h,0},{0,v}};
-        BYTE action=twice && buttons?CONSOLE_MOUSE_DOUBLE:CONSOLE_MOUSE_MOVE;
-        for(unsigned i=!move;i<ARRAYSIZE(delta);i++)if(!i || delta[i].x || delta[i].y)
-            *dst++=(console_io_input){.type=CONSOLE_INPUT_FRAME_MOUSE,.event.frame={
-                delta[i].x,delta[i].y,a->width,a->height,(WORD)(flags&511),(BYTE)buttons,i?CONSOLE_MOUSE_WHEEL:action}};
+        BYTE action=h||v?CONSOLE_MOUSE_WHEEL:twice && buttons?CONSOLE_MOUSE_DOUBLE:CONSOLE_MOUSE_MOVE;
+        record=(console_io_input){.type=CONSOLE_INPUT_FRAME_MOUSE,.event.frame={
+            h||v?h:e->data.mouse.delta_x,h||v?v:e->data.mouse.delta_y,a->width,a->height,
+            (WORD)(flags&511),(BYTE)buttons,action}};
     }else{
         COORD cell=a->point;
         if(e->data.mouse.cell_valid){
@@ -159,52 +161,49 @@ static DWORD input_pointer(frontend_session *s,const kvm_input_event *e,BOOL win
             if(x<0 || y<0 || x>view.Right-view.Left || y>view.Bottom-view.Top)return 0;
             cell=(COORD){(SHORT)(view.Left+x),(SHORT)(view.Top+y)};
         }else if(!last || !a->point_valid)return 0;
-        DWORD err=input_space(s,1,FALSE,&dst);
-        if(err)return err;
         flags=h?MOUSE_HWHEELED:v?MOUSE_WHEELED:twice?DOUBLE_CLICK:buttons==last?MOUSE_MOVED:0;
-        *dst=(console_io_input){.type=MOUSE_EVENT,.event.mouse={
+        record=(console_io_input){.type=MOUSE_EVENT,.event.mouse={
             cell.X,cell.Y,buttons|((DWORD)(h?h:v)<<16),a->controls,flags}};
-        a->point=cell;a->point_valid=TRUE;
     }
+    DWORD err=input_emit(s,record);
+    if(err)return err;
+    if(!window){a->point=(COORD){record.event.mouse.x,record.event.mouse.y};a->point_valid=TRUE;}
     a->blocked&=raw;a->buttons=raw;
     return 0;
 }
 
-static DWORD input_flush_layout(frontend_input *a)
+static DWORD input_layout(frontend_input *a,HKL layout)
 {
+    if(layout==a->layout)return 0;
     WCHAR discard[16];
     if(a->layout && ToUnicodeEx(VK_SPACE,0x39,(BYTE[256]){0},discard,16,0,a->layout)<0)return ERROR_INVALID_STATE;
-    a->layout=NULL;
+    a->layout=layout;
     return 0;
 }
 
 static DWORD input_reset(frontend_session *s)
 {
     frontend_input *a=&s->input;
-    DWORD err=input_flush_layout(a);
-    if(!err && a->buttons)err=input_pointer(s,&(kvm_input_event){0},a->inside,0);
+    DWORD err=input_layout(a,NULL);
+    if(!err && a->buttons)err=input_pointer(s,&(kvm_types_input_event){0},a->inside,0);
     if(err)return err;
-    if(a->pressed || a->count){
-        console_io_input *dst;
-        if((err=input_space(s,1,FALSE,&dst)))return err;
-        *dst=(console_io_input){0};
-    }
+    if((a->pressed || a->count) && (err=input_emit(s,(console_io_input){0})))return err;
     a->point_valid=a->blocked=a->buttons=a->controls=0;
     ZeroMemory(a->physical,sizeof a->physical);
     return 0;
 }
 
-static DWORD input_event(frontend_session *s,const kvm_input_event *e,BOOL window,HKL layout,DWORD flags)
+static DWORD input_event(frontend_session *s,const kvm_types_input_event *e,BOOL window,HKL layout,DWORD flags)
 {
     frontend_input *a=&s->input;
-    if(e->type==KVM_EVENT_MOUSE)return input_pointer(s,e,window,flags);
-    if(e->type==KVM_EVENT_INPUT_RESET)return input_reset(s);
-    if(e->type!=KVM_EVENT_KEY)return 0;
+    if(e->type==KVM_TYPES_EVENT_MOUSE)return input_pointer(s,e,window,flags);
+    if(e->type==KVM_TYPES_EVENT_INPUT_RESET)return input_reset(s);
+    if(e->type!=KVM_TYPES_EVENT_KEY)return 0;
     const lib_key_event *k=&e->data.key;
     if(!window){
-        KEY_EVENT_RECORD key={k->pressed,k->repeat_count,k->virtual_key,k->source_scan_code,{k->utf16},k->control_state};
         a->controls=LOBYTE(k->control_state);
-        return input_keys(s,&key,1);
+        return input_emit(s,(console_io_input){.type=KEY_EVENT,.event.key={
+            !!k->pressed,k->repeat_count,k->virtual_key,k->source_scan_code,k->utf16,k->control_state}});
     }
     /* Text typeahead belongs to the session across a reader change.
        A replacement graphics owner must establish its own input first. */
@@ -218,11 +217,8 @@ static DWORD input_event(frontend_session *s,const kvm_input_event *e,BOOL windo
     }
     if(blocked)return 0;
     if(!layout || scan>255)return ERROR_INVALID_DATA;
-    if(layout!=a->layout){
-        DWORD err=input_flush_layout(a);
-        if(err)return err;
-        a->layout=layout;
-    }
+    DWORD err=input_layout(a,layout);
+    if(err)return err;
     WCHAR text[16]={0};
     int n=1;
     WORD vk=VK_PACKET,repeat=1;
@@ -256,7 +252,7 @@ static DWORD input_event(frontend_session *s,const kvm_input_event *e,BOOL windo
         }
     }
     console_io_input *dst;
-    DWORD err=input_space(s,n,FALSE,&dst);
+    err=input_space(s,n,FALSE,&dst);
     if(err)return err;
     for(int i=0;i<n;i++)dst[i]=(console_io_input){.type=KEY_EVENT,.event.key={
         !scan || k->pressed,repeat,i==n-1?vk:VK_PACKET,i==n-1?scan:0,text[i],state}};
@@ -266,11 +262,14 @@ static DWORD input_event(frontend_session *s,const kvm_input_event *e,BOOL windo
 static DWORD input_control(frontend_session *s,BOOL brk)
 {
     if(!s->input.attached)return 0;
-    KEY_EVENT_RECORD keys[4]={{TRUE,1,VK_CONTROL,29,{0},LEFT_CTRL_PRESSED},
-        {TRUE,1,brk?VK_CANCEL:'C',brk?70:46,{3},LEFT_CTRL_PRESSED}};
-    keys[2]=keys[1];keys[2].bKeyDown=FALSE;keys[2].uChar.UnicodeChar=0;
-    keys[3]=(KEY_EVENT_RECORD){FALSE,1,VK_CONTROL,29};
-    return input_keys(s,keys,4);
+    console_io_input *keys;
+    DWORD err=input_space(s,4,FALSE,&keys);
+    if(err)return err;
+    keys[0]=(console_io_input){.type=KEY_EVENT,.event.key={1,1,VK_CONTROL,29,0,LEFT_CTRL_PRESSED}};
+    keys[1]=(console_io_input){.type=KEY_EVENT,.event.key={1,1,brk?VK_CANCEL:'C',brk?70:46,3,LEFT_CTRL_PRESSED}};
+    keys[2]=keys[1];keys[2].event.key.key_down=keys[2].event.key.character=0;
+    keys[3]=(console_io_input){.type=KEY_EVENT,.event.key={0,1,VK_CONTROL,29}};
+    return 0;
 }
 
 static DWORD input_begin(frontend_session *s)

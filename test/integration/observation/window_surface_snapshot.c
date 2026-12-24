@@ -12,7 +12,7 @@ static const char *output;
 static int result=1;
 static BOOL CALLBACK visit(HWND window,LPARAM unused) {
     DWORD pid;char kind[128];SIZE_T got;lib_window *snapshot;
-    lib_win32_surface *context;
+    lib_window_win32_surface *context;
     HANDLE process,file;void *pixels;DWORD size,written;
     (void)unused;
     GetWindowThreadProcessId(window,&pid);GetClassNameA(window,kind,sizeof(kind));

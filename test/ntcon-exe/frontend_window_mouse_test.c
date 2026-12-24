@@ -12,8 +12,8 @@ int main(void)
 {
     frontend_session s={0};
     open_input(&s);
-    kvm_text_frame text={.text_rows=25,.font_height=16};
-    kvm_window_frame frame={.text=&text};
+    kvm_types_text_frame text={.text_rows=25,.font_height=16};
+    kvm_types_window_frame frame={.text=&text};
     s.frame=&frame;
     assert(!input_frame(&s,TRUE) && !s.input.inside && !s.input.count);
     text.text_columns=80;
@@ -25,7 +25,7 @@ int main(void)
     assert(!input_frame(&s,TRUE) && s.input.inside);
     assert(next(&s).action==CONSOLE_MOUSE_ENTER);
     assert(!input_frame(&s,TRUE) && !s.input.count);
-    kvm_input_event e={.type=KVM_EVENT_MOUSE,.origin.identity=17};
+    kvm_types_input_event e={.type=KVM_TYPES_EVENT_MOUSE,.origin.identity=17};
     e.data.mouse.relative=TRUE;
     e.data.mouse.delta_x=INT_MIN;
     e.data.mouse.delta_y=INT_MAX;
@@ -49,8 +49,8 @@ int main(void)
     assert(!input_frame(&s,FALSE));
     assert(next(&s).action==CONSOLE_MOUSE_LEAVE);
     assert(!input_frame(&s,FALSE) && !s.input.count);
-    kvm_window_graphics_frame graphics={.width=320,.height=200};
-    frame=(kvm_window_frame){.graphics=&graphics};
+    kvm_types_window_graphics_frame graphics={.width=320,.height=200};
+    frame=(kvm_types_window_frame){.graphics=&graphics};
     assert(!input_frame(&s,TRUE));
     p=next(&s);
     assert(p.action==CONSOLE_MOUSE_ENTER && p.width==320 && p.height==200);

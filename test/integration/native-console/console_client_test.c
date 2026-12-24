@@ -223,7 +223,7 @@ static int variable_video_case(void)
     pixels=HeapAlloc(GetProcessHeap(),0,description.bytes);CHECK(pixels);
     if(pixels) {
         memset(pixels,0x81,description.bytes);before=peer_sequence;
-        CHECK(!ntcon_worker_video(&client,&description,pixels));
+        CHECK(!ntcon_worker_video(&client,&description,pixels,NULL));
         CHECK(peer_sequence==before+2 && frontend.video.published_serial==1 &&
             frontend.video.pixels && frontend.video.pixels[description.bytes-1]==0x81);
         HeapFree(GetProcessHeap(),0,pixels);
@@ -233,7 +233,7 @@ static int variable_video_case(void)
     pixels=HeapAlloc(GetProcessHeap(),0,description.bytes);CHECK(pixels);
     if(pixels) {
         memset(pixels,0x42,description.bytes);before=peer_sequence;
-        CHECK(!ntcon_worker_video(&client,&description,pixels));
+        CHECK(!ntcon_worker_video(&client,&description,pixels,NULL));
         CHECK(peer_sequence==before+3 && frontend.video.published_serial==2 &&
             frontend.video.pixels && frontend.video.pixels[description.bytes-1]==0x42);
         HeapFree(GetProcessHeap(),0,pixels);

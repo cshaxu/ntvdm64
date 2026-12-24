@@ -190,14 +190,14 @@ int main(void)
     for(int i=82;i<85;i++)CHECK(dos->cells[i].character=='#' && dos->cells[i].attribute==0x2e);
     /* Complete handoff keeps the original UTF-16/LVB words, including offscreen cells. */
     CHAR_INFO raw[3]={{{0x4e2d},COMMON_LVB_LEADING_BYTE|7},{{0x4e2d},COMMON_LVB_TRAILING_BYTE|7},{{'Z'},COMMON_LVB_REVERSE_VIDEO|4}};
-    operation(CONSOLE_IO_PUBLICATION_BEGIN);packet.state=(console_io_state){.mode=1,.width=3,.height=1};
+    console_video_description snapshot={.kind=CONSOLE_VIDEO_SNAPSHOT,.width=3,.height=1,.depth=32,
+        .stride=sizeof raw,.bytes=sizeof raw};
+    operation(CONSOLE_IO_VIDEO_BEGIN);packet.state.mode=4;
+    memcpy(packet.data,&snapshot,sizeof snapshot);packet.bytes=sizeof snapshot;
     CHECK(!submit(owner) && reply.result);
-    operation(CONSOLE_IO_WRITE_CELLS_W);packet.state=(console_io_state){.width=3,.height=1,.right=2};
-    memcpy(packet.data,raw,sizeof raw);packet.bytes=sizeof raw;
-    CHECK(!submit(owner) && reply.result);
-    operation(CONSOLE_IO_PUBLICATION_END);packet.state=(console_io_state){.width=3,.height=1,.right=1,.mode=4,
+    operation(CONSOLE_IO_VIDEO_DATA);packet.state=(console_io_state){.width=3,.height=1,.right=1,.mode=4,
         .pointer_x=-1,.pointer_y=-1,.cursor_size=30};
-    packet.bytes=sizeof(console_native_palette);memset(packet.data,0,packet.bytes);
+    memcpy(packet.data,raw,sizeof raw);packet.bytes=sizeof raw;
     CHECK(!submit(owner) && reply.result);
     operation(CONSOLE_IO_SNAPSHOT_BEGIN);CHECK(!submit(owner) && reply.result && reply.state.right==1);
     operation(CONSOLE_IO_READ_CELLS_W);packet.state=(console_io_state){.width=3,.height=1,.right=2};
@@ -214,7 +214,7 @@ int main(void)
         key.EventType=KEY_EVENT;key.Event.KeyEvent.bKeyDown=TRUE;
         key.Event.KeyEvent.wRepeatCount=1;key.Event.KeyEvent.wVirtualKeyCode='K';
         EnterCriticalSection(&owner->lock);
-        CHECK(!input_keys(owner,&key.Event.KeyEvent,1));
+        CHECK(!input_emit(owner,console_encode_key(&key.Event.KeyEvent)));
         operation(CONSOLE_IO_READ_INPUT);packet.state.count=1;
         CHECK(!submit(owner) && reply.result && reply.state.count==1);
         memcpy(&wire,reply.data,sizeof(wire));

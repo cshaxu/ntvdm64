@@ -8,10 +8,10 @@
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T514 S8 Ordinary Mode, P50–P55 |
+| Identifier Mode | M0 T514 S8 Ordinary Mode, P59–P65 |
 | Candidate Proposal | [Shared Lib/KVM and NTCON](../proposals/proposal-shared-lib-kvm-001.md) |
 | Admission And Approval | Owner directed this task ahead of queued work and authorized S1–S8. |
-| Objective | Verify the reconstructed frontend, remove duplicate paths and deliver the unified package. |
+| Objective | Simplify NTCON input, display scheduling and worker handoff with the four trees frozen at b87e8198. |
 | Non-goals | No emulator import, local upstream patches, mirror changes or product ownership in B/C1. |
 | Reference Baseline | S2 package t514s2e, SoftPC b1e72c7ba0983c043c4b86f0879a1c40751d3522. |
 | Files And ABI Surface | Shared Lib/KVM, NTCON, worker and frontend I/O, build, tests and governance. |
@@ -26,6 +26,16 @@
 | Similar-Issue Sweep | Native and embedded consumers, hotkeys, acknowledgements, guest fonts and worker changes. |
 
 ## S8 Delivery Record
+
+[P59–P65](../etc/evidence/t514-s1.md#s8-p59-p65-input-and-native-handoff) passed Large t514p65d, 47/47, with both destinations verified.
+Protocol 83 and I/O v41. Against P58, production shrank by 56 lines,
+including NTCON 1368 to 1325. The 1000-line target remains unmet.
+No C1/C2 changes.
+
+[P56](../etc/evidence/t514-s1.md#s8-p56-ntcon-and-kvm-overlap) informs
+[P57](../etc/evidence/t514-s1.md#s8-p57-shared-refresh). The O volume recovered above
+275 GiB. [P58](../etc/evidence/t514-s1.md#s8-p58-interface-cutover) follows
+Session surface ownership under the approved interface input semantics.
 
 [P50-P55](../etc/evidence/t514-s1.md#s8-p50-p55-kvm-authority-and-handoff)
 delivered protocol 82 and v40. KVM owns leaf delivery and freeze state.

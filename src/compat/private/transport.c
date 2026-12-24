@@ -41,10 +41,12 @@ static DWORD transact(Channel *ch,console_io_request *q,console_io_reply *r){
 DWORD ntcon_worker_exchange(Channel *ch,console_io_request *q,console_io_reply *r){
     return r?transact(ch,q,r):ERROR_INVALID_PARAMETER;
 }
-DWORD ntcon_worker_video(Channel *ch,const console_video_description *d,const void *src){
+DWORD ntcon_worker_video(Channel *ch,const console_video_description *d,const void *src,const console_io_state *snapshot){
     if(!ch || !d || !d->bytes || !src)return ERROR_INVALID_PARAMETER;
-    console_io_request q={.operation=CONSOLE_IO_VIDEO_BEGIN,.state={.mode=++ch->video_serial},
-                          .bytes=sizeof *d,.data=(BYTE *)d};
+    if(ch->video_serial==MAXDWORD)return ERROR_ARITHMETIC_OVERFLOW;
+    console_io_request q={.operation=CONSOLE_IO_VIDEO_BEGIN,.bytes=sizeof *d,.data=(BYTE *)d};
+    if(snapshot)q.state=*snapshot;
+    q.state.mode=++ch->video_serial;q.state.count=0;
     console_io_reply r;
     BOOL wait=TRUE;
     for(;;){

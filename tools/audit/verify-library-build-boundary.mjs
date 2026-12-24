@@ -125,7 +125,7 @@ export function verifyBoundary(graph, products, ninja = readNinja) {
 
 // A link prerequisite alone does not prove the image pulled code from the archive.
 export function verifyFrontendProviders(map) {
-    for (const [archive, prefix] of [['kvm-window', 'kvm_window_'], ['kvm-base', 'kvm_hotkey_']]) {
+    for (const [archive, prefix] of [['kvm-window', 'kvm_window_'], ['kvm-base', 'kvm_base_hotkey_']]) {
         const symbol = new RegExp('\\s' + prefix + '\\w+\\s+[a-f0-9]+\\s+f\\s+' + archive + ':[^\\s]+\\.obj', 'i');
         assert(symbol.test(map), 'NTCON lacks a live ' + archive + ' provider');
     }

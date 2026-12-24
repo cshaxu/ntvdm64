@@ -175,7 +175,7 @@ static int fifo_test(void)
     /* Window events belong to a live session now. Exercise producer growth
        without a consumer, preserving every accepted key beyond the old cap. */
     frontend_session s={0};
-    kvm_input_event e={.type=KVM_EVENT_KEY,.origin={77,KVM_INPUT_WINDOW}};
+    kvm_types_input_event e={.type=KVM_TYPES_EVENT_KEY,.origin={77,KVM_TYPES_INPUT_WINDOW}};
     s.wake=CreateEventW(NULL,FALSE,FALSE,NULL);CHECK(s.wake);
     for(unsigned i=0;i<1025;++i){
         e.data.key.scan_code=(lib_u16)i;
@@ -185,7 +185,7 @@ static int fifo_test(void)
     CHECK(receive(&s,&e) && s.used==1025);
     for(unsigned i=0;i<s.used;++i){
         CHECK(s.queue[i].event.origin.identity==77 && s.queue[i].event.data.key.scan_code==i);
-        CHECK(s.queue[i].event.origin.source==KVM_INPUT_WINDOW && s.queue[i].layout==GetKeyboardLayout(0));
+        CHECK(s.queue[i].event.origin.source==KVM_TYPES_INPUT_WINDOW && s.queue[i].layout==GetKeyboardLayout(0));
     }
     free(s.queue);CloseHandle(s.wake);return 0;
 }
@@ -299,9 +299,22 @@ int main(int argc,char **argv)
         wb=FindWindowA(NULL,"Frontend controller B");if(!wb)Sleep(10);
     }
     DWORD pid;CHECK(wb && IsWindowVisible(wb) && GetWindowThreadProcessId(wb,&pid) && pid==pi.dwProcessId);
+    CHECK(!a->broker && !kvm_session_console(a->kvm));
     CHECK(close_request(wa));
     for(unsigned i=0;i<300 && IsWindow(wa);i++)Sleep(10);
     CHECK(!fixture_drain(a) && !IsWindow(wa) && !a->window && !a->source[1]);
+    CHECK(*kvm_session_get_selection(a->kvm)==KVM_TYPES_SESSION_CONSOLE);
+    CHECK(a->broker && kvm_session_console(a->kvm));
+    INPUT_RECORD pair[2]={{KEY_EVENT,.Event.KeyEvent={TRUE,1,'Y',0x15,{L'y'},0}}};
+    pair[1]=pair[0];pair[1].Event.KeyEvent.bKeyDown=FALSE;
+    DWORD sent;
+    CHECK(WriteConsoleInputW(a->input_handle,pair,2,&sent) && sent==2);
+    CHECK(!keyboard(a,pair,2));
+    for(unsigned i=0;i<2;i++){
+        CHECK(pair[i].Event.KeyEvent.wVirtualKeyCode=='Y' && !!pair[i].Event.KeyEvent.bKeyDown==!i);
+        CHECK(!(pair[i].Event.KeyEvent.dwControlKeyState & (LEFT_CTRL_PRESSED|LEFT_ALT_PRESSED)));
+    }
+    CHECK(!graphics(a,FALSE) && !a->window && !lookup("Frontend controller A"));
     CHECK(IsWindowVisible(wb));
     CHECK(!enter_window(a));wa=lookup("Frontend controller A");CHECK(wa);
     CHECK(chord_request(wa,VK_RETURN));
@@ -331,7 +344,7 @@ int main(int argc,char **argv)
     CHECK(!graphics(a,TRUE));
     wa=lookup("Frontend controller A");CHECK(wa && a->frame && a->frame->graphics);
     CHECK(close_request(wa) && !fixture_drain(a) && IsWindowVisible(wa));
-    CHECK(*kvm_session_get_selection(a->kvm)==KVM_SESSION_CONSOLE);
+    CHECK(*kvm_session_get_selection(a->kvm)==KVM_TYPES_SESSION_CONSOLE);
     CHECK(!graphics(a,FALSE) && !a->window && !IsWindow(wa));
     CHECK(!enter_window(a));
     wa=lookup("Frontend controller A");CHECK(wa);

@@ -400,7 +400,7 @@ static int repeat_window_modifiers(void)
 static int repeat_window_contains(const char *needle)
 {
     HWND window=FindWindowW(L"LibKvmWindow",NULL);DWORD pid;HANDLE process;
-    observed_window_frame sample;kvm_text_cell *cells;SIZE_T bytes,copied;char *text;
+    observed_window_frame sample;kvm_types_text_cell *cells;SIZE_T bytes,copied;char *text;
     size_t i;int found=0;
     if(!window)return 0;
     GetWindowThreadProcessId(window,&pid);process=OpenProcess(PROCESS_VM_READ,FALSE,pid);

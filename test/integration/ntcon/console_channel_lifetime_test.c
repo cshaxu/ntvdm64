@@ -32,17 +32,16 @@ static DWORD observed_dispatch(void *io,const frontend_base_cancel *cancel,
     if(q->operation==CONSOLE_IO_READ_INPUT)SetEvent(read_entered);
     return ntcon_dispatch(io,cancel,q,r,result);
 }
-static frontend_session *open_test_channel(frontend_session_service *scope,HANDLE worker)
+static frontend_session *open_test_channel(frontend_base_service *scope,HANDLE worker)
 {
     static frontend_base_ops ops;
     ops=frontend_console_ops;ops.dispatch=observed_dispatch;
-    scope->presentation=test_frontend;
-    scope->base.context=scope;
-    scope->base.ops=&ops;
-    scope->base.key=&fixture_frontend;
-    scope->base.input_ready=frontend_session_ready(test_frontend);
-    CHECK(!frontend_base_channel_start(&scope->base,expected_request,worker));
-    return scope->base.io;
+    scope->context=test_frontend;
+    scope->ops=&ops;
+    scope->key=&fixture_frontend;
+    scope->input_ready=frontend_session_ready(test_frontend);
+    CHECK(!frontend_base_channel_start(scope,expected_request,worker));
+    return scope->context;
 }
 
 static DWORD read_owned(frontend_session *s,INPUT_RECORD *out,DWORD n,DWORD *count)
@@ -617,7 +616,7 @@ static void verify_dos_input_queue(frontend_session *channel)
 }
 static void run_case(unsigned mode,unsigned round)
 {
-    frontend_session_service scope={0};
+    frontend_base_service scope={0};
     frontend_session *channel;
     HANDLE worker,thread,ready;
     PROCESS_INFORMATION child={0};
@@ -648,7 +647,7 @@ static void run_case(unsigned mode,unsigned round)
     }
     CHECK(channel->input.attached);
     if(mode<5)CHECK(!fixture_prepare(channel,(COORD){80,25}));
-    CHECK(DuplicateHandle(GetCurrentProcess(),scope.base.reader,GetCurrentProcess(),
+    CHECK(DuplicateHandle(GetCurrentProcess(),scope.reader,GetCurrentProcess(),
         &thread,0,FALSE,DUPLICATE_SAME_ACCESS));
     CHECK(DuplicateHandle(GetCurrentProcess(),attached_ready,GetCurrentProcess(),
         &ready,0,FALSE,DUPLICATE_SAME_ACCESS));
@@ -920,16 +919,13 @@ static void run_case(unsigned mode,unsigned round)
                     CHECK(total<=2);
                     request.state.count=ARRAYSIZE(received)-total;
                     ++request.sequence;
-                    if(total==2)break;
+                    if(total)break;
                     Sleep(10);
                 }while(GetTickCount64()<deadline);
-                CHECK(total==2);
-                unsigned enter=received[0].type==CONSOLE_INPUT_FRAME_MOUSE?0:1;
-                CHECK(received[enter].type==CONSOLE_INPUT_FRAME_MOUSE &&
-                      received[enter].event.frame.action==CONSOLE_MOUSE_ENTER &&
-                      received[enter].event.frame.width && received[enter].event.frame.height);
-                CHECK(received[!enter].type==KEY_EVENT && received[!enter].event.key.virtual_key=='X' &&
-                      received[!enter].event.key.character=='x');
+                /* X follows CAI in the retiring reader. Never replay it into Window. */
+                CHECK(total==1 && received[0].type==CONSOLE_INPUT_FRAME_MOUSE &&
+                      received[0].event.frame.action==CONSOLE_MOUSE_ENTER &&
+                      received[0].event.frame.width && received[0].event.frame.height);
                 CHECK(reply.state.input==1);
                 request.state.count=0;
             } else if(selection==2){HWND w=FindWindowW(L"LibKvmWindow",NULL);CHECK(w && PostMessageW(w,WM_CLOSE,0,0));}
@@ -1005,18 +1001,21 @@ static void run_case(unsigned mode,unsigned round)
     }
     if(mode==6) {
         console_io_cell replacement={'R',0x4f};
-        request.sequence=2;request.operation=CONSOLE_IO_PUBLICATION_BEGIN;
-        request.state=(console_io_state){.mode=1,.width=80,.height=25};
-        peer_io(TRUE,&request,(DWORD)offsetof(console_io_request,data));
+        console_video_description d={.kind=CONSOLE_VIDEO_SNAPSHOT,.width=80,.height=25,.stride=320,.depth=32,.bytes=8000};
+        request.sequence=2;request.operation=CONSOLE_IO_VIDEO_BEGIN;
+        request.state=(console_io_state){.mode=1};request.bytes=sizeof d;
+        memcpy(request.data,&d,sizeof d);peer_request(&request);
         peer_io(FALSE,&reply,(DWORD)offsetof(console_io_reply,data));CHECK(reply.result);
-        request.sequence=3;request.operation=CONSOLE_IO_WRITE_CELLS_W;
-        request.state.width=request.state.height=1;request.bytes=sizeof(replacement);
-        memcpy(request.data,&replacement,sizeof(replacement));
-        peer_request(&request);
-        peer_io(FALSE,&reply,(DWORD)offsetof(console_io_reply,data));CHECK(reply.result);
+        request.sequence=3;request.operation=CONSOLE_IO_VIDEO_DATA;
+        request.bytes=sizeof replacement;
+        memcpy(request.data,&replacement,sizeof replacement);
+        peer_request(&request); /* No intermediate ACK. Prove the prefix arrived before EOF. */
+        request.sequence=4;request.operation=CONSOLE_IO_BARRIER;request.bytes=0;
+        peer_request(&request);peer_io(FALSE,&reply,CONSOLE_IO_REPLY_HEADER_BYTES);
+        CHECK(reply.sequence==4 && !reply.result && reply.error==ERROR_BUSY);
         CloseHandle(peer);peer=NULL;
         CHECK(WaitForSingleObject(thread,5000)==WAIT_OBJECT_0);
-        CHECK(!channel->grid.candidate);
+        CHECK(!channel->video.pending);
         CHECK(channel->grid.cells && channel->grid.cells[0].Char.UnicodeChar==L'K');
         fprintf(private_report ? private_report : stdout,"PASS real pipe EOF aborts unpublished channel grid without replacing committed cells\n");
     }
@@ -1032,7 +1031,7 @@ static void run_case(unsigned mode,unsigned round)
         CloseHandle(io.hEvent);
     }
     started=GetTickCount64();
-    CHECK(!frontend_base_channel_stop(&scope.base));
+    CHECK(!frontend_base_channel_stop(&scope));
     CHECK(GetTickCount64()-started<5000);
     CHECK(WaitForSingleObject(thread,0)==WAIT_OBJECT_0);
     CHECK(GetExitCodeThread(thread,&exit_code) && exit_code!=STILL_ACTIVE && exit_code!=0);
@@ -1166,17 +1165,17 @@ static void test_standalone(unsigned step)
     cell_is(page,0,L'K',attr);
     text[0]='M';
     CHECK(!fixture_publish(s,next++,&d,style));
-    CHECK(s->grid.deferred && s->grid.cells==page && !s->grid.candidate);
+    CHECK(s->grid.deferred && s->grid.cells==page && !s->video.pending);
     text[0]='N';
     CHECK(!fixture_publish(s,next,&d,style));
-    CHECK(s->grid.deferred && s->grid.cells==page && !s->grid.candidate);
+    CHECK(s->grid.deferred && s->grid.cells==page && !s->video.pending);
     cell_is(page,0,L'K',attr);
 #ifdef NTCON_FRAME_FAILURE_TEST
     /* Display-only frames stay independent of handoff allocation. */
     fail_allocate=TRUE;
     CHECK(!fixture_drain(s) && fail_allocate);
     CHECK(op(s,CONSOLE_IO_SNAPSHOT_BEGIN,(console_io_state){0},NULL,0)==ERROR_OUTOFMEMORY && !fail_allocate);
-    CHECK(s->grid.deferred && s->grid.cells==page && !s->grid.candidate && !s->snapshot);
+    CHECK(s->grid.deferred && s->grid.cells==page && !s->video.pending && !s->snapshot);
     cell_is(page,0,L'K',attr);
 #endif
     CHECK(!fixture_drain(s) && s->video.published_serial==next && s->video.configuration_serial==revision+1);
@@ -1217,8 +1216,8 @@ static void test_transactions(void)
         CHAR_INFO *page=s->grid.cells;
         CHAR_INFO cells[80*30]={0};
         cells[161]=(CHAR_INFO){.Char.UnicodeChar='K',.Attributes=0x1e};
-        console_io_state at={.width=80,.height=30,.bottom=29,.right=79};
-        uint32_t palette[16]={0,0x11aa55+(DWORD)rows};
+        console_video_description snapshot={.kind=CONSOLE_VIDEO_SNAPSHOT,.width=80,.height=30,.depth=32,
+            .stride=320,.bytes=sizeof cells,.palette={0,0x11aa55+(DWORD)rows}};
         console_io_state end={.width=80,.height=30,.x=7,.y=rows+1,.cursor_size=25,.cursor_visible=1,
             .pointer_x=-1,.pointer_y=-1,.right=79,.top=2,.bottom=rows+1,.attribute=7};
         /* A visible update carries only the changed rows. A snapshot must be complete. */
@@ -1238,41 +1237,35 @@ static void test_transactions(void)
         visible.f.state.x=7;
         visible.f.rows[0]=0;d.bytes=sizeof visible.f;
         CHECK(!fixture_publish(s,++serial,&d,&visible) && !fixture_drain(s));
-        CHECK(s->grid.cells==page && s->grid.deferred && !s->grid.candidate);
+        CHECK(s->grid.cells==page && s->grid.deferred && !s->video.pending);
         CHECK(!op(s,CONSOLE_IO_SNAPSHOT_BEGIN,empty,NULL,0));
         CHECK(!op(s,CONSOLE_IO_SNAPSHOT_END,empty,NULL,0));
         page=s->grid.cells;SMALL_RECT view=s->grid.view;
         cell_is(page,1,L'K',0x1e);cell_is(page,80,L'R',0);
         CHECK(s->grid.state.x==7 && s->grid.state.y==rows-1);
         for(unsigned pass=0;pass<5;++pass){
-            console_io_state begin={.mode=1,.width=80,.height=30};
-            CHECK(!op(s,CONSOLE_IO_PUBLICATION_BEGIN,begin,NULL,0));
-            if(pass!=3)CHECK(!op(s,CONSOLE_IO_WRITE_CELLS_W,at,cells,sizeof cells));
+            end.mode=++serial;end.count=0;
+            CHECK(!op(s,CONSOLE_IO_VIDEO_BEGIN,end,&snapshot,sizeof snapshot));
+            CHECK(!op(s,CONSOLE_IO_VIDEO_DATA,end,cells,sizeof *cells));
             CHECK(s->grid.cells==page && !memcmp(&s->grid.view,&view,sizeof view));
             CHECK(fixture_drain(s)==ERROR_BUSY);
-            end.mode=++serial;
-            if(pass==1){
-                end.right=80;
-                CHECK(op(s,CONSOLE_IO_PUBLICATION_END,end,palette,sizeof palette)==ERROR_INVALID_DATA);
-                end.right=79;
-            }
-            if(pass==2){
+            if(pass){
                 DWORD revision=s->video.configuration_serial;
-                s->video.configuration_serial=MAXDWORD;
-                palette[1]++;
-                CHECK(op(s,CONSOLE_IO_PUBLICATION_END,end,palette,sizeof palette)==ERROR_ARITHMETIC_OVERFLOW);
-                s->video.configuration_serial=revision;
-            }
-            if(pass==3)CHECK(op(s,CONSOLE_IO_PUBLICATION_END,end,palette,sizeof palette)==ERROR_INVALID_DATA);
-            if(pass==4){
-                CHECK(!op(s,CONSOLE_IO_PUBLICATION_END,end,palette,sizeof palette));
-                break;
+                end.count=pass==3?0:sizeof *cells; /* Missing prefix must reject commit. */
+                if(pass==1)end.right=80;
+                if(pass==2)s->video.configuration_serial=MAXDWORD;
+                BYTE *staged=s->video.pending;
+                DWORD rc=op(s,CONSOLE_IO_VIDEO_DATA,end,cells+1,sizeof cells-sizeof *cells);
+                if(pass==4){CHECK(!rc && s->grid.cells==(CHAR_INFO *)staged);break;}
+                CHECK(rc==(pass==2?ERROR_ARITHMETIC_OVERFLOW:ERROR_INVALID_DATA));
+                CHECK(!s->video.pending && s->grid.cells==page && !memcmp(&s->grid.view,&view,sizeof view));
+                end.right=79;s->video.configuration_serial=revision;
             }
             CHECK(!op(s,CONSOLE_IO_PUBLICATION_ABORT,empty,NULL,0));
-            CHECK(!s->grid.candidate && s->grid.cells==page);
+            CHECK(!s->video.pending && s->grid.cells==page);
         }
         CHECK(!fixture_drain(s));
-        CHECK(s->video.published_serial==serial && !s->grid.candidate);
+        CHECK(s->video.published_serial==serial && !s->video.pending);
         cell_is(s->grid.cells,161,L'K',0x1e);
         CHECK(s->grid.state.height==30 && s->grid.state.y==rows+1);
         HANDLE in,out;
@@ -1393,7 +1386,7 @@ int main(int argc,char **argv)
         return 0;
     }
     if(argc==2 && !strcmp(argv[1],"--stop-join")) {
-        frontend_session_service scope={0};
+        frontend_base_service scope={0};
         frontend_session *channel;
         console_io_request request={0};HANDLE worker,stop_thread;
         channel_stop_test stopping={0};
@@ -1410,7 +1403,7 @@ int main(int argc,char **argv)
         request.sequence=1;request.operation=CONSOLE_IO_BARRIER;
         peer_io(TRUE,&request,(DWORD)offsetof(console_io_request,data));
         CHECK(WaitForSingleObject(held_dispatch,1000)==WAIT_OBJECT_0);
-        stopping.base=&scope.base;stopping.entered=CreateEventW(NULL,TRUE,FALSE,NULL);
+        stopping.base=&scope;stopping.entered=CreateEventW(NULL,TRUE,FALSE,NULL);
         CHECK(stopping.entered);
         stop_thread=CreateThread(NULL,0,stop_channel,&stopping,0,NULL);CHECK(stop_thread);
         CHECK(WaitForSingleObject(stopping.entered,1000)==WAIT_OBJECT_0);

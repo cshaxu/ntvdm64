@@ -5,10 +5,10 @@
 #include "kvm/base/frame_interface.h"
 
 /* ASCII command witnesses use the OEM byte in a VGA bank or a direct scalar. */
-static inline char observer_ascii(kvm_text_cell cell)
+static inline char observer_ascii(kvm_types_text_cell cell)
 {
-    lib_u32 value=kvm_text_symbol(cell);
-    if(value>=KVM_TEXT_GLYPH_BASE)value&=255u;
+    lib_u32 value=kvm_base_text_symbol(cell);
+    if(value>=KVM_TYPES_TEXT_GLYPH_BASE)value&=255u;
     return value && value<128u ? (char)value : ' ';
 }
 
@@ -18,10 +18,10 @@ static inline char observer_ascii(kvm_text_cell cell)
  * by local library functions. */
 typedef struct observed_window_frame {
     const void *context;
-    const kvm_window_frame *address;
-    kvm_window_frame frame;
-    kvm_text_frame text;
-    kvm_window_graphics_frame graphics;
+    const kvm_types_window_frame *address;
+    kvm_types_window_frame frame;
+    kvm_types_text_frame text;
+    kvm_types_window_graphics_frame graphics;
 } observed_window_frame;
 
 static BOOL observer_read_bytes(HANDLE process,const void *address,void *output,SIZE_T size)
@@ -39,7 +39,7 @@ static BOOL observer_window_state(HANDLE process,HWND window,kvm_window_state *s
 static BOOL observer_window_frame_read(HANDLE process,HWND window,observed_window_frame *out)
 {
     kvm_window_state before,after;
-    kvm_window_frame check;
+    kvm_types_window_frame check;
     memset(out,0,sizeof(*out));
     if(!observer_window_state(process,window,&before) ||
         !observer_read_bytes(process,before.frame,&out->frame,sizeof(out->frame)))return FALSE;

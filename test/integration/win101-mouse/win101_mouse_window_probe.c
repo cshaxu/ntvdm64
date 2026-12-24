@@ -59,7 +59,7 @@ int main(int argc,char **argv){
             if(sample.frame.graphics){fprintf(report,"graphics %u %u\n",sample.graphics.width,sample.graphics.height);result=0;}
             else if(sample.text.text_columns<=1024 && sample.text.text_rows<=1024 && sample.text.stride<=1024 && sample.text.stride>=sample.text.text_columns){
                 SIZE_T count=(SIZE_T)sample.text.stride*sample.text.text_rows;
-                kvm_text_cell *cells=malloc(count*sizeof(*cells));
+                kvm_types_text_cell *cells=malloc(count*sizeof(*cells));
                 if(cells && count<=sample.text.capacity && observer_read_bytes(target,sample.text.cells,cells,count*sizeof(*cells))){
                     fprintf(report,"text %u %u\n",sample.text.text_columns,sample.text.text_rows);
                     for(unsigned y=0;y<sample.text.text_rows;y++){for(unsigned x=0;x<sample.text.text_columns;x++){

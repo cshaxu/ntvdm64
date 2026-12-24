@@ -20,7 +20,7 @@ DWORD ntvwm_presentation_exchange(ntvwm_presentation *p,console_io_request *q,co
 DWORD ntvwm_presentation_text(ntvwm_presentation *p,const console_video_description *d,const void *data,SIZE_T n)
 {
     if(d->kind!=CONSOLE_VIDEO_TEXT_FRAME || n!=d->bytes)return ERROR_INVALID_PARAMETER;
-    return ntcon_worker_video(&p->channel,d,data);
+    return ntcon_worker_video(&p->channel,d,data,NULL);
 }
 static DWORD emit_op(ntvwm_presentation *p,DWORD op,console_io_state s,const void *data,DWORD bytes)
 {
@@ -51,53 +51,43 @@ static DWORD visible_frame(ntvwm_presentation *p,const NativeSample *v,console_i
         memcpy((BYTE *)f+d.bytes,cells+y*w,stride);
         d.bytes+=stride;
     }
-    DWORD e=ntcon_worker_video(&p->channel,&d,f);
+    DWORD e=ntcon_worker_video(&p->channel,&d,f,NULL);
     if(!e){
         if(d.bytes!=sizeof *f)memcpy(p->visible,cells,h*stride);
         p->committed=r;
     }else p->committed=(SMALL_RECT){0,0,-1,-1};
     return e;
 }
-static DWORD grid(ntvwm_presentation *p,const NativeSample *v,console_io_state *commit,console_native_palette *palette)
+/* A release is a full native frame, including cells outside the viewport. */
+static DWORD snapshot(ntvwm_presentation *p,const NativeSample *v,console_io_state state)
 {
-    const CONSOLE_SCREEN_BUFFER_INFOEX *b=&v->info;
-    SMALL_RECT r=b->srWindow;
-    BOOL local=p->cells_only;
-    DWORD cp=0,w=local?r.Right-r.Left+1:b->dwSize.X,h=local?r.Bottom-r.Top+1:b->dwSize.Y;
-    DWORD e=0;
-    if(local){
-        console_io_request q={.operation=CONSOLE_IO_CODE_PAGE};
-        console_io_reply a;
-        e=ntvwm_presentation_exchange(p,&q,&a);
-        if(e)return e;
-        cp=a.state.count;
-        e=emit_op(p,CONSOLE_IO_PREPARE_TEXT_REGION,(console_io_state){.width=w,.height=h},NULL,0);
-    }
-    console_io_cell encoded[160];
-    DWORD capacity=local?min(w,ARRAYSIZE(encoded)):CONSOLE_IO_TILE_BYTES/sizeof(CHAR_INFO);
-    for(DWORD at=0,n;!e && at<w*h;at+=n){
-        SMALL_RECT box;
-        COORD span=ntvwm_cell_tile(w,at,min(w*h-at,capacity),&box);
-        n=span.X*span.Y;
-        console_io_state tile={.left=box.Left,.right=box.Right,.top=box.Top,.bottom=box.Bottom,.width=span.X,.height=span.Y};
-        const CHAR_INFO *src=(const CHAR_INFO *)(v+1)+(local?(r.Top+box.Top)*b->dwSize.X+r.Left+box.Left:at);
-        if(local)for(DWORD i=0;i<n;i++){
+    DWORD stride=state.width*sizeof(CHAR_INFO);
+    console_video_description d={.kind=CONSOLE_VIDEO_SNAPSHOT,.depth=32,.width=state.width,
+        .height=state.height,.stride=stride,.bytes=stride*state.height};
+    ntvwm_palette(d.palette,v->info.ColorTable);
+    return ntcon_worker_video(&p->channel,&d,v+1,&state);
+}
+static DWORD embedded(ntvwm_presentation *p,const NativeSample *v,console_io_state s)
+{
+    SMALL_RECT r=v->info.srWindow;
+    DWORD w=r.Right-r.Left+1,h=r.Bottom-r.Top+1;
+    console_io_request q={.operation=CONSOLE_IO_CODE_PAGE};
+    console_io_reply a;
+    DWORD e=ntvwm_presentation_exchange(p,&q,&a);
+    if(e)return e;
+    e=emit_op(p,CONSOLE_IO_PREPARE_TEXT_REGION,(console_io_state){.width=w,.height=h},NULL,0);
+    for(DWORD y=0;!e && y<h;y++){
+        console_io_cell row[160];
+        const CHAR_INFO *src=(const CHAR_INFO *)(v+1)+(r.Top+y)*s.width+r.Left;
+        for(DWORD i=0;i<w;i++){
             char bytes[4];
-            int len=WideCharToMultiByte(cp,0,&src[i].Char.UnicodeChar,1,bytes,sizeof(bytes),NULL,NULL);
-            encoded[i]=(console_io_cell){len==1?(BYTE)bytes[0]:'?',src[i].Attributes};
+            int len=WideCharToMultiByte(a.state.count,0,&src[i].Char.UnicodeChar,1,bytes,sizeof bytes,NULL,NULL);
+            row[i]=(console_io_cell){len==1?(BYTE)bytes[0]:'?',src[i].Attributes};
         }
-        e=emit_op(p,local?CONSOLE_IO_WRITE_CELLS_A:CONSOLE_IO_WRITE_CELLS_W,tile,
-            local?(const void *)encoded:(const void *)src,n*sizeof(*src));
+        console_io_state tile={.right=w-1,.top=y,.bottom=y,.width=w,.height=1};
+        e=emit_op(p,CONSOLE_IO_WRITE_CELLS_A,tile,row,w*sizeof *row);
     }
     if(e)return e;
-    if(!local){
-        if(p->channel.video_serial==MAXDWORD)return ERROR_ARITHMETIC_OVERFLOW;
-        commit->mode=p->channel.video_serial+1;
-        ntvwm_palette(palette->rgb,b->ColorTable);
-        return 0;
-    }
-    console_io_state s=*commit;
-    *commit=(console_io_state){0};
     s.x-=r.Left;s.y-=r.Top;
     BOOL inside=(DWORD)s.x<w && (DWORD)s.y<h;
     if(!inside)s.cursor_visible=FALSE;
@@ -119,15 +109,12 @@ DWORD ntvwm_commit_page(ntvwm_presentation *p,const NativeSample *v,const consol
     console_io_state commit={.attribute=b->wAttributes,.x=b->dwCursorPosition.X,.y=b->dwCursorPosition.Y,
         .cursor_size=v->cursor.dwSize,.cursor_visible=!!v->cursor.bVisible,.width=b->dwSize.X,.height=b->dwSize.Y,
         .left=r.Left,.top=r.Top,.right=r.Right,.bottom=r.Bottom,.pointer_x=v->pointer.X,.pointer_y=v->pointer.Y};
-    console_io_state begin={.mode=1,.width=b->dwSize.X,.height=b->dwSize.Y};
-    if(!e && !p->cells_only && !v->snapshot)e=visible_frame(p,v,commit);
-    else if(!e && !(e=emit_op(p,CONSOLE_IO_PUBLICATION_BEGIN,p->cells_only?empty:begin,NULL,0))){
-        console_native_palette palette;
-        e=grid(p,v,&commit,&palette);
+    if(!e && !p->cells_only)e=v->snapshot?snapshot(p,v,commit):visible_frame(p,v,commit);
+    else if(!e && !(e=emit_op(p,CONSOLE_IO_PUBLICATION_BEGIN,empty,NULL,0))){
+        e=embedded(p,v,commit);
         if(!e && data)e=ntvwm_presentation_text(p,d,data,d->bytes);
         if(e)emit_op(p,CONSOLE_IO_PUBLICATION_ABORT,empty,NULL,0);
-        else e=emit_op(p,CONSOLE_IO_PUBLICATION_END,commit,commit.mode?&palette:NULL,commit.mode?sizeof(palette):0);
-        if(!e && commit.mode)p->channel.video_serial=commit.mode;
+        else e=emit_op(p,CONSOLE_IO_PUBLICATION_END,empty,NULL,0);
     }
     LeaveCriticalSection(&p->lock);
     return e;

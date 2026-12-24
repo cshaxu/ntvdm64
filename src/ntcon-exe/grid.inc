@@ -1,8 +1,8 @@
 #include "page.inc"
 #include "compat/include/console_geometry.h"
-C_ASSERT(sizeof(CHAR_INFO)==sizeof(kvm_text_cell) && sizeof(CHAR_INFO)==sizeof(console_io_cell));
+C_ASSERT(sizeof(CHAR_INFO)==sizeof(kvm_types_text_cell) && sizeof(CHAR_INFO)==sizeof(console_io_cell));
 
-static void grid_dispose(frontend_session *s){free(s->grid.cells);free(s->grid.candidate);s->grid=(frontend_grid){0};}
+static void grid_dispose(frontend_session *s){free(s->grid.cells);s->grid=(frontend_grid){0};}
 static DWORD grid_init(frontend_session *s,HANDLE root)
 {
     frontend_grid *g=&s->grid;
@@ -122,7 +122,7 @@ static DWORD grid_stage(frontend_session *s,const console_video_description *d,B
     UINT cp=GetConsoleOutputCP();
     if(!cp)return GetLastError();
     if(cp!=g->code_page){
-        kvm_console_character_map map={0};
+        kvm_types_console_character_map map={0};
         for(int i=0;i<256;i++){
             char byte=(char)i;
             if(!MultiByteToWideChar(cp,0,&byte,1,&map.primary[i],1))return GetLastError();
@@ -176,7 +176,7 @@ static DWORD grid_op(frontend_session *s,const console_io_request *q,console_io_
     if(error)return error;
     r->state=*a;r->bytes=n.X*n.Y*sizeof *dest;return 0;
 }
-static lib_status grid_native(frontend_session *s,kvm_text_frame *t,COORD n,BOOL alternate)
+static lib_status grid_native(frontend_session *s,kvm_types_text_frame *t,COORD n,BOOL alternate)
 {
     frontend_grid *g=&s->grid;
     const console_native_frame *f=(const void *)s->video.pixels;
@@ -184,11 +184,11 @@ static lib_status grid_native(frontend_session *s,kvm_text_frame *t,COORD n,BOOL
     int pointer=f && b->pointer_x>=0?1+b->pointer_x+b->pointer_y*n.X:0;
     if(f)memcpy(t->cells,f+1,n.X*n.Y*sizeof *t->cells);
     else if(snapshot_copy(s->original,g->cells,b->width,g->view,(CHAR_INFO *)t->cells,n,0,FALSE))return LIB_STATUS_IO_ERROR;
-    t->cursor_mode=b->cursor_visible?KVM_CURSOR_HOST:KVM_CURSOR_DISABLED;
+    t->cursor_mode=b->cursor_visible?KVM_TYPES_CURSOR_HOST:KVM_TYPES_CURSOR_DISABLED;
     t->cursor_column=b->x-g->view.Left;t->cursor_row=b->y-g->view.Top;
     DWORD height=(b->cursor_size*t->font_height+99)/100;
-    t->cursor[0]=(kvm_text_cursor_span){t->font_height-height,height};
-    t->cursor[1]=(kvm_text_cursor_span){0};
+    t->cursor[0]=(kvm_types_text_cursor_span){t->font_height-height,height};
+    t->cursor[1]=(kvm_types_text_cursor_span){0};
     for(int end=n.X;end<=n.X*n.Y;end+=n.X)for(int i=end-n.X;i<end;i++){
         CHAR_INFO pair[2]={{0}};
         memcpy(pair,t->cells+i,(i+1<end?2:1)*sizeof *pair);
@@ -203,25 +203,25 @@ static lib_status grid_native(frontend_session *s,kvm_text_frame *t,COORD n,BOOL
         if(pointer==i+1 || (wide && pointer==i+2))color^=0x77;
         if(wide){
             if(scalar)ch=0x10000+((ch-0xd800)<<10)+(tail-0xdc00);
-            t->cells[i]=kvm_text_character(ch,color,KVM_TEXT_WIDE);
-            t->cells[++i]=kvm_text_character(0,0,KVM_TEXT_TAIL);
+            t->cells[i]=kvm_base_text_character(ch,color,KVM_TYPES_TEXT_WIDE);
+            t->cells[++i]=kvm_base_text_character(0,0,KVM_TYPES_TEXT_TAIL);
             continue;
         }
         if((flags&(COMMON_LVB_LEADING_BYTE|COMMON_LVB_TRAILING_BYTE)) || ch-0xd800u<0x800u)ch=0xfffd;
         if(t->font && ch!=0xfffd){
             const WCHAR *map=g->map.primary;
             const WCHAR *found=ch<256 && map[ch]==ch?map+ch:wmemchr(map,(WCHAR)ch,256);
-            if(found)ch=KVM_TEXT_GLYPH_BASE+(unsigned)(found-map)+(alternate && (flags&8)?256:0);
+            if(found)ch=KVM_TYPES_TEXT_GLYPH_BASE+(unsigned)(found-map)+(alternate && (flags&8)?256:0);
         }
-        t->cells[i]=kvm_text_character(ch,color,KVM_TEXT_NARROW);
+        t->cells[i]=kvm_base_text_character(ch,color,KVM_TYPES_TEXT_NARROW);
     }
     return LIB_STATUS_OK;
 }
-static kvm_text_cursor_span grid_span(int start,int height)
+static kvm_types_text_cursor_span grid_span(int start,int height)
 {
-    return (kvm_text_cursor_span){max(start,0),max(0,height+min(start,0))};
+    return (kvm_types_text_cursor_span){max(start,0),max(0,height+min(start,0))};
 }
-static lib_status grid_capture(void *context,kvm_window_frame_storage *slot,lib_bool *produced)
+static lib_status grid_capture(void *context,kvm_types_window_frame_storage *slot,lib_bool *produced)
 {
     frontend_session *s=context;
     frontend_grid *g=&s->grid;
@@ -229,7 +229,7 @@ static lib_status grid_capture(void *context,kvm_window_frame_storage *slot,lib_
     const BYTE *p=s->video.pixels;
     *produced=LIB_FALSE;
     if(p && d->kind==CONSOLE_VIDEO_DIB){
-        lib_status status=kvm_window_frame_prepare_graphics(slot,d->width,d->height,d->width);
+        lib_status status=kvm_base_window_frame_prepare_graphics(slot,d->width,d->height,d->width);
         if(status)return status;
         lib_u32 *out=slot->data.graphics->pixels;
         for(unsigned y=0;y<d->height;y++,p+=d->stride)
@@ -237,11 +237,11 @@ static lib_status grid_capture(void *context,kvm_window_frame_storage *slot,lib_
     }else{
         COORD n=grid_extent(g->view);
         const console_text_style *font=&s->video.configuration.style;
-        lib_status status=kvm_window_frame_prepare_text(slot,n.X,n.Y,n.X,s->video.configuration_serial && g->code_page);
+        lib_status status=kvm_base_window_frame_prepare_text(slot,n.X,n.Y,n.X,s->video.configuration_serial && g->code_page);
         if(status)return status;
-        kvm_text_frame *t=slot->data.text;
+        kvm_types_text_frame *t=slot->data.text;
         memcpy(t->text_palette,p && d->kind==CONSOLE_VIDEO_NATIVE?d->palette:s->video.configuration.palette,sizeof t->text_palette);
-        t->font_height=s->video.configuration_serial?font->font_height:KVM_TEXT_FONT_DEFAULT_HEIGHT;
+        t->font_height=s->video.configuration_serial?font->font_height:KVM_TYPES_TEXT_FONT_DEFAULT_HEIGHT;
         t->underline_row=t->font_height-1;
         t->cursor_phase=LIB_TRUE;
         if(t->font){
@@ -252,14 +252,14 @@ static lib_status grid_capture(void *context,kvm_window_frame_storage *slot,lib_
         if(p && d->kind==CONSOLE_VIDEO_TEXT_FRAME){
             const console_text_style *style=(const void *)p;
             t->cursor_column=style->cursor_column;t->cursor_row=style->cursor_row;
-            t->cursor_mode=style->cursor_visible?KVM_CURSOR_HOST:KVM_CURSOR_DISABLED;
+            t->cursor_mode=style->cursor_visible?KVM_TYPES_CURSOR_HOST:KVM_TYPES_CURSOR_DISABLED;
             t->cursor[0]=grid_span(style->cursor_start,style->cursor_height);
             t->cursor[1]=grid_span(style->cursor_start1,style->cursor_height1);
             unsigned step=d->stride/d->width;
             p+=sizeof *style;
             for(int i=0;i<n.X*n.Y;i++,p+=step){
                 unsigned glyph=*p+(font->attribute_font_select && (p[1]&8)?256:0);
-                t->cells[i]=kvm_text_glyph(glyph,p[1]|(step==3 && p[2]?256:0));
+                t->cells[i]=kvm_base_text_glyph(glyph,p[1]|(step==3 && p[2]?256:0));
             }
         }else if((status=grid_native(s,t,n,font->attribute_font_select))!=LIB_STATUS_OK)return status;
     }

@@ -5,7 +5,7 @@
 #include "common/protocol/frontend_lifecycle.h"
 
 static DWORD serve(HANDLE creator,HANDLE token,HANDLE restored,BOOL borrowed){
-    frontend_session_service owner={0};
+    frontend_base_service owner={0};
     common_frontend_key key={0};
     HANDLE changed=NULL;
     DWORD pid=GetProcessId(creator),status=ERROR_ACCESS_DENIED;
@@ -19,7 +19,7 @@ static DWORD serve(HANDLE creator,HANDLE token,HANDLE restored,BOOL borrowed){
     DWORD report=OpenNtBaseClientFrontendStartupResult(token,status);
     if(!status)status=report;
     if(!status){
-        HANDLE pump=owner.base.thread;
+        HANDLE pump=owner.thread;
         if(WaitForSingleObject(pump,INFINITE)!=WAIT_OBJECT_0 || !GetExitCodeThread(pump,&status))status=GetLastError();
     }
     DWORD cleanup=frontend_service_close(&owner);

@@ -6,12 +6,11 @@
 
 /* Only handoff owns full-buffer cells. A NULL snapshot borrows the cooked root. */
 typedef struct {
-    CHAR_INFO *cells,*candidate;
+    CHAR_INFO *cells;
     console_io_state state;
     SMALL_RECT view;
-    COORD extent;
-    DWORD received,input_mode;
+    DWORD input_mode;
     BOOL deferred;
     UINT code_page;
-    kvm_console_character_map map;
+    kvm_types_console_character_map map;
 } frontend_grid;

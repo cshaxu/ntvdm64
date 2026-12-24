@@ -6,13 +6,21 @@
 #include "kvm/window/render.h"
 #include <windows.h>
 #include "kvm/session/session_interface.h"
-static lib_status submit(kvm_session *, kvm_session_selection);
+static lib_status submit(kvm_session *, kvm_types_session_selection);
+static unsigned publications;
+static lib_status count_publication(kvm_session *session,kvm_session_frame_publication frame)
+{
+    ++publications;
+    return kvm_session_publish_frame(session,frame);
+}
+#define kvm_session_publish_frame count_publication
 #define kvm_session_request_ack submit
 #include "../integration/ntcon/session_test.h"
 #undef kvm_session_request_ack
+#undef kvm_session_publish_frame
 #define CHECK(x) do { if (!(x)) { fprintf(stderr, "line %d: %s\n", __LINE__, #x); return 1; } } while (0)
 
-static lib_u32 *text_pixels(const kvm_window_frame_storage *frame,lib_u32 *width,lib_u32 *height)
+static lib_u32 *text_pixels(const kvm_types_window_frame_storage *frame,lib_u32 *width,lib_u32 *height)
 {
     lib_window context={0};
     lib_u32 *pixels;lib_bool valid=LIB_FALSE;lib_window_rect changed;
@@ -20,7 +28,7 @@ static lib_u32 *text_pixels(const kvm_window_frame_storage *frame,lib_u32 *width
     pixels=calloc((size_t)*width**height,sizeof(*pixels));
     if(!pixels)return NULL;
     lib_bool rendered=kvm_window_render_frame(&frame->frame,pixels,*width,*height,&valid,&changed,&context);
-    if(win32_window_destroy_surface(&context.masks) || !rendered) {
+    if(lib_window_win32_destroy_surface(&context.masks) || !rendered) {
         free(pixels);return NULL;
     }
     return pixels;
@@ -30,19 +38,19 @@ static lib_u32 *text_pixels(const kvm_window_frame_storage *frame,lib_u32 *width
 enum { EARLY, REJECT, FAIL_WINDOW, CANCEL, BAD_REPLY };
 static unsigned scenario,requests;
 static frontend_session *owner;
-static lib_status submit(kvm_session *kvm,kvm_session_selection target)
+static lib_status submit(kvm_session *kvm,kvm_types_session_selection target)
 {
     frontend_session *s=owner;
     if(kvm!=s->kvm)abort();
-    kvm_input_event event={.type=KVM_EVENT_ACK,.origin={1,KVM_INPUT_CONSOLE}};
+    kvm_types_input_event event={.type=KVM_TYPES_EVENT_ACK,.origin={1,KVM_TYPES_INPUT_CONSOLE}};
     ++requests;
-    if(target!=KVM_SESSION_WINDOW)abort();
+    if(target!=KVM_TYPES_SESSION_WINDOW)abort();
     if(scenario==REJECT)return LIB_STATUS_NO_MEMORY;
     if(scenario==FAIL_WINDOW)failed(s,1,LIB_STATUS_UNSUPPORTED);
     else if(scenario==CANCEL)SetEvent(s->stop);
     else {
         if(!receive(s,&event) || s->awaiting!=2)abort();
-        event.origin=(kvm_input_origin){2,KVM_INPUT_WINDOW};
+        event.origin=(kvm_types_input_origin){2,KVM_TYPES_INPUT_WINDOW};
         if(!receive(s,&event) || s->awaiting!=2)abort();
         event.origin.identity=1;
         if(scenario==BAD_REPLY)event.data.ack.status=LIB_STATUS_IO_ERROR;
@@ -54,46 +62,48 @@ static int check_ack(void)
 {
     const DWORD expected[]={0,ERROR_IO_DEVICE,ERROR_OPERATION_ABORTED,ERROR_OPERATION_ABORTED,ERROR_IO_DEVICE};
     for(scenario=0;scenario<ARRAYSIZE(expected);++scenario) {
-        const kvm_window_frame frame={.sequence=1,.graphics=&(kvm_window_graphics_frame){0}};
+        const kvm_types_window_frame frame={.sequence=1,.graphics=&(kvm_types_window_graphics_frame){0}};
         frontend_session s={.window=TRUE,.frame=&frame};
         owner=&s;
-        CHECK(!kvm_session_create(&(kvm_session_options){.display=KVM_SESSION_WINDOW},&s.kvm));
-        CHECK(!kvm_publisher_initialize(&s.publisher));
+        CHECK(!kvm_session_create(&(kvm_session_options){.display=KVM_TYPES_SESSION_WINDOW},&s.kvm));
+        CHECK(!kvm_base_publisher_initialize(&s.publisher));
         CHECK(!kvm_session_bind_publisher(s.kvm,&s.publisher));
         s.source[1]=1;
         s.stop=CreateEventW(NULL,TRUE,FALSE,NULL);
         s.ack=CreateEventW(NULL,FALSE,FALSE,NULL);
         CHECK(s.stop && s.ack);
-        requests=0;
+        requests=publications=0;
+        s.changes=Display;
         CHECK(command(&s,Drain)==expected[scenario] && requests==1);
         if(scenario==EARLY || scenario==REJECT || scenario==BAD_REPLY){
-            kvm_input_event event={.type=KVM_EVENT_ACK,.origin={1,KVM_INPUT_WINDOW}};
+            kvm_types_input_event event={.type=KVM_TYPES_EVENT_ACK,.origin={1,KVM_TYPES_INPUT_WINDOW}};
             CHECK(receive(&s,&event) && WaitForSingleObject(s.ack,0)==WAIT_TIMEOUT);
             CHECK(command(&s,Drain)==expected[scenario] && requests==2);
         }
+        CHECK(publications==1); /* A second drain still requests ACK without resubmitting. */
         CloseHandle(s.ack);CloseHandle(s.stop);
         CHECK(!kvm_session_destroy(s.kvm));
-        kvm_publisher_dispose(&s.publisher);
+        kvm_base_publisher_dispose(&s.publisher);
         owner=NULL;
     }
     puts("PASS NTCON ACK identity, cancellation, failure and late reply");
     return 0;
 }
 
-static DWORD capture_video(frontend_video *video,kvm_window_frame_storage *frame)
+static DWORD capture_video(frontend_video *video,kvm_types_window_frame_storage *frame)
 {
     frontend_session s={.video=*video};
     lib_bool produced;
     if(!video->pixels)return ERROR_NO_DATA;
     DWORD error=grid_stage(&s,&video->description,video->pixels);
     if(error)fprintf(stderr,"grid_stage failed %lu\n",error);
-    if(!error && s.grid.candidate)error=ERROR_INVALID_STATE;
+    if(!error && (s.grid.cells || s.video.pending!=video->pending))error=ERROR_INVALID_STATE;
     if(!error && (grid_capture(&s,frame,&produced) || !produced))error=ERROR_INVALID_DATA;
     grid_dispose(&s);
     return error;
 }
 
-static int native_grid(kvm_window_frame_storage *frame)
+static int native_grid(kvm_types_window_frame_storage *frame)
 {
     frontend_session s={0};
     frontend_grid *g=&s.grid;
@@ -121,13 +131,13 @@ static int native_grid(kvm_window_frame_storage *frame)
     /* The host can duplicate the wide glyph into its trailing cell on write. */
     CHECK(ReadConsoleOutputW(s.original,original,(COORD){8,1},(COORD){0},&r));
     CHECK(!grid_capture(&s,frame,&produced) && produced && !frame->frame.graphics);
-    kvm_text_cell *t=frame->data.text->cells;
-    CHECK(t[0]==kvm_text_character('A',7,KVM_TEXT_NARROW));
-    CHECK(t[1]==kvm_text_character(0x4e2d,7,KVM_TEXT_WIDE) && t[2]==kvm_text_character(0,0,KVM_TEXT_TAIL));
-    CHECK(t[3]==kvm_text_character(0x1f600,7,KVM_TEXT_WIDE) && t[4]==t[2]);
-    CHECK(t[5]==kvm_text_character(0x2500,7,KVM_TEXT_NARROW));
+    kvm_types_text_cell *t=frame->data.text->cells;
+    CHECK(t[0]==kvm_base_text_character('A',7,KVM_TYPES_TEXT_NARROW));
+    CHECK(t[1]==kvm_base_text_character(0x4e2d,7,KVM_TYPES_TEXT_WIDE) && t[2]==kvm_base_text_character(0,0,KVM_TYPES_TEXT_TAIL));
+    CHECK(t[3]==kvm_base_text_character(0x1f600,7,KVM_TYPES_TEXT_WIDE) && t[4]==t[2]);
+    CHECK(t[5]==kvm_base_text_character(0x2500,7,KVM_TYPES_TEXT_NARROW));
     pixels=text_pixels(frame,&width,&height);
-    CHECK(pixels && width==64 && height==KVM_TEXT_FONT_DEFAULT_HEIGHT);
+    CHECK(pixels && width==64 && height==KVM_TYPES_TEXT_FONT_DEFAULT_HEIGHT);
     CHECK(pixels[(height-1)*width+48]==0x0a141e && pixels[(height-1)*width+56]==0x28323c);
     free(pixels);
     struct {console_native_frame frame;CHAR_INFO row[8];} native={.frame={
@@ -138,19 +148,19 @@ static int native_grid(kvm_window_frame_storage *frame)
     CHECK(!grid_stage(&s,&d,(BYTE *)&native));
     s.video.pixels=(BYTE *)&native;s.video.description=d;
     CHECK(!grid_capture(&s,frame,&produced) && produced);
-    CHECK(kvm_text_attribute(frame->data.text->cells[3])==(7^0x77));
+    CHECK(kvm_base_text_attribute(frame->data.text->cells[3])==(7^0x77));
     CHECK(ReadConsoleOutputW(s.original,cells,(COORD){8,1},(COORD){0},&r) && !memcmp(cells,original,sizeof cells));
     CHECK(!memcmp(native.row,original,sizeof original));
     s.video.pixels=NULL;
     CHECK(SetConsoleCursorInfo(s.original,&cursor) && SetConsoleCursorPosition(s.original,(COORD){4,2}));
     CHECK(!grid_init(&s,s.original));
     g->view=grid_rect((COORD){120,30});
-    CHECK(!grid_capture(&s,frame,&produced) && produced && frame->data.text->cursor_mode==KVM_CURSOR_HOST);
+    CHECK(!grid_capture(&s,frame,&produced) && produced && frame->data.text->cursor_mode==KVM_TYPES_CURSOR_HOST);
     CHECK(frame->data.text->cursor[0].height==(height+3)/4);
     lib_window_rect display={0,0,960,30*height},rect;
     CHECK(kvm_window_cursor_rect(&frame->frame,&display,&rect) && rect.left==32 && rect.right==40 && rect.bottom>rect.top);
     g->view=grid_rect((COORD){160,96});
-    CHECK(!grid_capture(&s,frame,&produced) && produced && !kvm_window_frame_validate(&frame->frame));
+    CHECK(!grid_capture(&s,frame,&produced) && produced && !kvm_base_window_frame_validate(&frame->frame));
     CHECK(frame->data.text->text_columns==160 && frame->data.text->text_rows==96);
     /* Window limits belong to the I/O contract, not to the shared renderer. */
     d.width=161;d.height=96;d.stride=644;
@@ -166,7 +176,7 @@ static int native_grid(kvm_window_frame_storage *frame)
 int main(void)
 {
     CHECK(!check_ack());
-    kvm_window_frame_storage *frame = calloc(1, sizeof(*frame));
+    kvm_types_window_frame_storage *frame = calloc(1, sizeof(*frame));
     lib_u32 *pixels = calloc(1280u * 3072u, sizeof(*pixels));
     lib_u32 width, height;
     lib_bool valid = LIB_FALSE;
@@ -281,13 +291,13 @@ int main(void)
         CHECK(!frontend_video_data(&video,2,0,payload,text.bytes));
         CHECK(!capture_video(&video,frame) && !frame->frame.graphics);
         for(unsigned cell=0;cell<512;++cell) {
-            kvm_text_cell mapped=frame->data.text->cells[(cell/80)*frame->data.text->stride+cell%80];
-            const lib_u8 *font=kvm_text_symbol(mapped)>=KVM_TEXT_GLYPH_BASE+256 ? frame->data.text->font->secondary : frame->data.text->font->primary;
-            CHECK((kvm_text_attribute(mapped)&255)==7);
+            kvm_types_text_cell mapped=frame->data.text->cells[(cell/80)*frame->data.text->stride+cell%80];
+            const lib_u8 *font=kvm_base_text_symbol(mapped)>=KVM_TYPES_TEXT_GLYPH_BASE+256 ? frame->data.text->font->secondary : frame->data.text->font->primary;
+            CHECK((kvm_base_text_attribute(mapped)&255)==7);
             for(unsigned line=0;line<16;++line)
-                CHECK(font[(kvm_text_symbol(mapped)&255)*KVM_WINDOW_FONT_HEIGHT+line]==
+                CHECK(font[(kvm_base_text_symbol(mapped)&255)*KVM_TYPES_WINDOW_FONT_HEIGHT+line]==
                     (BYTE)(cell%256+line));
-            CHECK((unsigned)(kvm_text_attribute(mapped)>>8)==
+            CHECK((unsigned)(kvm_base_text_attribute(mapped)>>8)==
                 (cell>=256 ? (unsigned)CONSOLE_TEXT_UNDERLINE : 0u));
         }
         /* Styles are stored per cell, so a 513th distinct glyph/style
@@ -329,7 +339,7 @@ int main(void)
     }
     puts("PASS native 160-column text; oversized protocol view rejected without font shrinking");
     FreeConsole();
-    free(pixels); kvm_window_frame_release(frame); free(frame);
+    free(pixels); kvm_base_window_frame_release(frame); free(frame);
     puts("PASS frontend frames: partial/complete/TEXT, monochrome/top-down/padding, native viewport/scrollback/underline/cursor");
     return 0;
 }

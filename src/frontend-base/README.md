@@ -10,10 +10,10 @@ a retirement query. The level-triggered work event and reader exit prompt
 request handling after that query. The broker refreshes the work event
 when accepting a channel or acknowledging its release. One reader handles
 the broker-granted I/O pipe. A zero pair orders detach. A transport fault
-does not grant ownership. Host open either supplies a bound context or
-undoes its own partial setup. The reader finishes before pipe EOF, then
-the controller joins, disposes and acknowledges. A failed attachment with
-no reader still disposes a successfully opened adapter.
+does not grant ownership. One host context spans open, dispatch and finish.
+The reader finishes before pipe EOF, then the controller joins and
+acknowledges. If attachment or reader creation fails after a successful
+open, the controller performs that finish once before closing the pipe.
 
 Envelope checks and reply identity belong to the reader. Adapters own
 payload semantics, presentation, final acknowledgements and input. Include

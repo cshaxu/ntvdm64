@@ -2111,11 +2111,11 @@ static BOOL observer_capture_window_graphics(const char *prefix,const char *suff
     if(pid!=scripted_window_frontend || !(process=OpenProcess(PROCESS_VM_READ|SYNCHRONIZE,FALSE,pid)))return FALSE;
     if(!observer_window_frame_read(process,window,&first))goto done;
     if(first.frame.text) {
-        kvm_text_cell *cells=NULL,*check; lib_size text_bytes; BOOL captured=FALSE;
-        if(kvm_frame_extent(first.text.text_columns,first.text.text_rows,first.text.stride,
+        kvm_types_text_cell *cells=NULL,*check; lib_size text_bytes; BOOL captured=FALSE;
+        if(kvm_base_frame_extent(first.text.text_columns,first.text.text_rows,first.text.stride,
             sizeof(*cells),&text_bytes)!=LIB_STATUS_OK || text_bytes>64u*1024u*1024u ||
             first.text.capacity<text_bytes/sizeof(*cells) || !(cells=malloc(text_bytes*2)))goto done;
-        check=(kvm_text_cell *)((BYTE *)cells+text_bytes);
+        check=(kvm_types_text_cell *)((BYTE *)cells+text_bytes);
         if(observer_read_bytes(process,first.text.cells,cells,text_bytes) &&
             observer_read_bytes(process,first.text.cells,check,text_bytes) && !memcmp(cells,check,text_bytes) &&
             observer_window_frame_read(process,window,&second) && !memcmp(&first,&second,sizeof(first)) &&
@@ -4185,10 +4185,17 @@ managed_close_done: ;
         INPUT_RECORD menu[4] = {0};
         DWORD written = 0, key_index;
         char edit_snapshot[MAX_PATH];
-        observed_console_mouse_mode = wait_for_console_mouse_mode(input,
-            &observed_console_input_mode, OBSERVATION_INPUT_READY_TIMEOUT_MS);
-        record_performance("edit-mouse-mode", "Console mode only", 0, observed_console_mouse_mode);
-        if (observed_console_mouse_mode) {
+        /* Window retires the Raw Console. Observe EDIT on the active surface. */
+        BOOL ready;
+        if (scripted_window_frontend) {
+            ready = wait_input_milestone(output, NULL, "Welcome to the MS-DOS Editor", NULL, FALSE);
+        } else {
+            observed_console_mouse_mode = wait_for_console_mouse_mode(input,
+                &observed_console_input_mode, OBSERVATION_INPUT_READY_TIMEOUT_MS);
+            record_performance("edit-mouse-mode", "Console mode only", 0, observed_console_mouse_mode);
+            ready = observed_console_mouse_mode;
+        }
+        if (ready) {
             snprintf(edit_snapshot, sizeof(edit_snapshot), "%s.edit.txt", argv[3]);
             write_console_snapshot(output, edit_snapshot);
             scripted_console_input_delivered = write_console_input_text(input, "\x1b", 0, output, NULL);

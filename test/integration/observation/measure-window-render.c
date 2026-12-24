@@ -16,7 +16,7 @@ static int compare_u64(const void *left,const void *right)
 int main(void)
 {
     const lib_u32 width=640u,height=480u;
-    kvm_window_frame_storage *frame=calloc(1,sizeof(*frame));
+    kvm_types_window_frame_storage *frame=calloc(1,sizeof(*frame));
     lib_u32 *surface=calloc((size_t)width*height,sizeof(*surface));
     unsigned __int64 samples[SAMPLES],total=0;
     LARGE_INTEGER frequency,start,end;
@@ -24,7 +24,7 @@ int main(void)
     lib_window_rect changed;
     unsigned i;
     CHECK(frame && surface && QueryPerformanceFrequency(&frequency));
-    CHECK(kvm_window_frame_prepare_graphics(frame,width,height,width)==LIB_STATUS_OK);
+    CHECK(kvm_base_window_frame_prepare_graphics(frame,width,height,width)==LIB_STATUS_OK);
     CHECK(kvm_window_render_frame(&frame->frame,surface,width,height,&valid,&changed,NULL));
     for(i=0;i<SAMPLES;++i) {
         /* One changing pixel models a software-pointer move.  Rendering still
@@ -39,5 +39,5 @@ int main(void)
     qsort(samples,SAMPLES,sizeof(samples[0]),compare_u64);
     printf("window-render graphics=%ux%u samples=%u per-frame-us p50=%llu p95=%llu max=%llu mean=%llu\n",
         width,height,SAMPLES,samples[SAMPLES/2],samples[(SAMPLES*95u)/100u],samples[SAMPLES-1],total/SAMPLES);
-    free(surface);kvm_window_frame_release(frame);free(frame);return 0;
+    free(surface);kvm_base_window_frame_release(frame);free(frame);return 0;
 }

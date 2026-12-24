@@ -35,16 +35,16 @@ LRESULT CALLBACK MouseInputHook(int code, WPARAM removed, LPARAM value)
             lib_window *leaf = (lib_window *)GetWindowLongPtrW(message->hwnd, GWLP_USERDATA);
             kvm_window_state *state = leaf ? leaf->context : NULL;
             if (state && state->window == leaf && state->component) {
-                kvm_component *component = &state->component->base;
-                kvm_input_event event = {0};
+                kvm_base_component *component = &state->component->base;
+                kvm_types_input_event event = {0};
                 event.origin = component->origin;
-                event.type = KVM_EVENT_MOUSE;
+                event.type = KVM_TYPES_EVENT_MOUSE;
                 event.data.mouse.relative = LIB_TRUE;
                 event.data.mouse.delta_x = (SHORT)LOWORD(message->lParam);
                 event.data.mouse.delta_y = (SHORT)HIWORD(message->lParam);
                 event.data.mouse.buttons = (lib_u32)message->wParam;
                 if (message->message == WM_APP + 0x5f2) {
-                    event.type = KVM_EVENT_KEY;
+                    event.type = KVM_TYPES_EVENT_KEY;
                     event.data.key.scan_code = LOWORD(message->lParam);
                     event.data.key.virtual_key = (lib_u16)MapVirtualKeyW(event.data.key.scan_code, MAPVK_VSC_TO_VK);
                     event.data.key.key = (lib_key)message->wParam;
@@ -54,7 +54,7 @@ LRESULT CALLBACK MouseInputHook(int code, WPARAM removed, LPARAM value)
                     event.data.key.modifiers = (lib_u8)((ULONG_PTR)message->lParam >> 24);
                 } else
                 if (message->wParam == 0x80000000u)
-                    event.type = KVM_EVENT_SOURCE_RETIRED;
+                    event.type = KVM_TYPES_EVENT_SOURCE_RETIRED;
                 if (component->delivery.input_sink &&
                     component->delivery.input_sink(component->delivery.input_context, &event)) {
                     WCHAR name[96];HANDLE delivered;

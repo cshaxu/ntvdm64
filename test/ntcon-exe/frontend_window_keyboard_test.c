@@ -4,11 +4,11 @@
 
 static lib_key_event transition(WORD scan, WORD vk, BOOL extended)
 {
-    base_keyboard_decoder decoder={0};
-    base_keyboard_record native={BASE_KEYBOARD_TRANSITION,scan,vk,0,
+    lib_base_keyboard_decoder decoder={0};
+    lib_base_keyboard_record native={LIB_BASE_KEYBOARD_TRANSITION,scan,vk,0,
         extended?LIB_KEY_FLAG_EXTENDED:0,0,TRUE,1};
     lib_key_event event;
-    assert(base_keyboard_decode(&decoder,&native,&event)==BASE_KEYBOARD_EMITTED);
+    assert(lib_base_keyboard_decode(&decoder,&native,&event)==LIB_BASE_KEYBOARD_EMITTED);
     return event;
 }
 
@@ -20,7 +20,7 @@ static DWORD keys(frontend_session *s,INPUT_RECORD *out)
         assert(items[i].type==KEY_EVENT && ntcon_worker_decode_input(items+i,out+i));
     return count;
 }
-static void translate(frontend_session *s,kvm_input_event *e,DWORD mods,HKL layout,
+static void translate(frontend_session *s,kvm_types_input_event *e,DWORD mods,HKL layout,
                       INPUT_RECORD *records,DWORD *count)
 {
     e->data.key.modifiers=(mods&SHIFT_PRESSED?LIB_KEY_MODIFIER_SHIFT:0) |
@@ -33,7 +33,7 @@ static void returned_dos_tests(BOOL cooked)
 {
     frontend_session s={0};
     open_input(&s);
-    kvm_input_event e={.type=KVM_EVENT_KEY,.origin.identity=51};
+    kvm_types_input_event e={.type=KVM_TYPES_EVENT_KEY,.origin.identity=51};
     INPUT_RECORD records[16];
     const WORD scans[]={0x1e,0x30,0x1c};
     const WORD vks[]={'A','B',VK_RETURN};
@@ -76,10 +76,10 @@ static void returned_dos_tests(BOOL cooked)
 static void native_tests(BOOL cooked)
 {
     frontend_session state={0};open_input(&state);
-    kvm_input_event event={0};INPUT_RECORD records[16],line[4];
+    kvm_types_input_event event={0};INPUT_RECORD records[16],line[4];
     DWORD count;HKL layout=LoadKeyboardLayoutW(L"00000409",0);
     assert(layout);
-    event.type=KVM_EVENT_KEY;event.origin.identity=1;event.data.key=transition(0x1e,'A',FALSE);
+    event.type=KVM_TYPES_EVENT_KEY;event.origin.identity=1;event.data.key=transition(0x1e,'A',FALSE);
     translate(&state,&event,0,layout,records,&count);
     assert(count==1 && records[0].Event.KeyEvent.uChar.UnicodeChar==L'a');line[0]=records[0];
     assert(event.data.key.scan_code==0x1e && !event.data.key.utf16);
@@ -92,10 +92,10 @@ static void native_tests(BOOL cooked)
     event.data.key.pressed=FALSE;
     translate(&state,&event,0,layout,records,&count);
     assert(count==1 && !records[0].Event.KeyEvent.bKeyDown && !records[0].Event.KeyEvent.uChar.UnicodeChar);
-    event=(kvm_input_event){.type=KVM_EVENT_KEY};event.data.key.scalar=0x1f600;
+    event=(kvm_types_input_event){.type=KVM_TYPES_EVENT_KEY};event.data.key.scalar=0x1f600;
     translate(&state,&event,0,layout,records,&count);
     assert(count==2 && records[0].Event.KeyEvent.uChar.UnicodeChar==0xd83d && records[1].Event.KeyEvent.uChar.UnicodeChar==0xde00);
-    assert(!input_flush_layout(&state.input));
+    assert(!input_layout(&state.input,NULL));
     {
         HKL international=LoadKeyboardLayoutW(L"00020409",0);
         assert(international);
@@ -107,11 +107,11 @@ static void native_tests(BOOL cooked)
         assert(count==1 && records[0].Event.KeyEvent.uChar.UnicodeChar==0xe9);
         event.data.key=transition(0x28,VK_OEM_7,FALSE);
         translate(&state,&event,0,international,records,&count);
-        assert(!input_flush_layout(&state.input));
+        assert(!input_layout(&state.input,NULL));
         event.data.key=transition(0x12,'E',FALSE);
         translate(&state,&event,0,international,records,&count);
         assert(count==1 && records[0].Event.KeyEvent.uChar.UnicodeChar==L'e');
-        assert(!input_flush_layout(&state.input));
+        assert(!input_layout(&state.input,NULL));
         event.data.key=transition(0x28,VK_OEM_7,FALSE);
         translate(&state,&event,0,international,records,&count);
         event.data.key=transition(0x30,'B',FALSE);
@@ -121,7 +121,7 @@ static void native_tests(BOOL cooked)
             records[0].Event.KeyEvent.wVirtualKeyCode==VK_PACKET);
         assert(records[1].Event.KeyEvent.uChar.UnicodeChar==L'b' &&
             records[1].Event.KeyEvent.wVirtualScanCode==0x30);
-        assert(!input_flush_layout(&state.input));
+        assert(!input_layout(&state.input,NULL));
         puts("PASS noncomposing dead key retains character-only prefix and one physical trailing key");
         puts("PASS Windows dead-key composition and retirement discard without injecting a space");
     }
@@ -167,21 +167,21 @@ typedef struct {
     frontend_session *s;
     BOOL window;
 } route;
-static lib_bool route_key(void *ctx,const kvm_input_event *e)
+static lib_bool route_key(void *ctx,const kvm_types_input_event *e)
 {
     route *r=ctx;
-    if(e->type==KVM_EVENT_HOTKEY)r->window=TRUE;
+    if(e->type==KVM_TYPES_EVENT_HOTKEY)r->window=TRUE;
     else assert(!input_event(r->s,e,FALSE,NULL,0));
     return LIB_TRUE;
 }
-static void submit(kvm_hotkey_matcher *matcher,base_keyboard_decoder *decoder,route *target,INPUT_RECORD *record)
+static void submit(kvm_base_hotkey_matcher *matcher,lib_base_keyboard_decoder *decoder,route *target,INPUT_RECORD *record)
 {
     KEY_EVENT_RECORD *k=&record->Event.KeyEvent;
     lib_key_record raw={k->dwControlKeyState,k->wVirtualKeyCode,k->wVirtualScanCode,
         k->uChar.UnicodeChar,k->wRepeatCount,!!k->bKeyDown};
-    kvm_input_event event={.type=KVM_EVENT_KEY};
-    base_keyboard_decode_console(decoder,&raw,&event.data.key);
-    assert(kvm_hotkey_matcher_submit(matcher,&event,route_key,target,LIB_TRUE));
+    kvm_types_input_event event={.type=KVM_TYPES_EVENT_KEY};
+    lib_base_keyboard_decode_console(decoder,&raw,&event.data.key);
+    assert(kvm_base_hotkey_matcher_submit(matcher,&event,route_key,target,LIB_TRUE));
 }
 static void console_shortcut_tests(void)
 {
@@ -195,12 +195,12 @@ static void console_shortcut_tests(void)
         {KEY_EVENT, {.KeyEvent={FALSE,1,VK_MENU,0x38,{0},ctrl}}},
         {KEY_EVENT, {.KeyEvent={FALSE,1,VK_CONTROL,0x1d,{0},0}}}
     };
-    kvm_hotkey_matcher matcher;
-    base_keyboard_decoder decoder={0};
+    kvm_base_hotkey_matcher matcher;
+    lib_base_keyboard_decoder decoder={0};
     route batch={&s};
-    kvm_hotkey_registry registry={{{'I',LIB_KEY_MODIFIER_CONTROL|LIB_KEY_MODIFIER_ALT,KVM_TOGGLE_INTERFACE,LIB_TRUE}},1};
+    kvm_base_hotkey_registry registry={{{'I',LIB_KEY_MODIFIER_CONTROL|LIB_KEY_MODIFIER_ALT,KVM_TYPES_TOGGLE_INTERFACE,LIB_TRUE}},1};
     unsigned i;
-    kvm_hotkey_matcher_initialize(&matcher,&registry);
+    kvm_base_hotkey_matcher_initialize(&matcher,&registry);
     for (i=0; i<2; ++i) submit(&matcher,&decoder,&batch,&events[i]);
     assert(!s.input.count && !batch.window);
     /* Next read, including an auto-repeat. No make or break escapes. */
@@ -236,12 +236,12 @@ static void console_shortcut_tests(void)
     events[4].Event.KeyEvent.dwControlKeyState=ENHANCED_KEY;
     batch.window=FALSE;
     submit(&matcher,&decoder,&batch,&events[0]);
-    kvm_hotkey_matcher_discard(&matcher);
+    kvm_base_hotkey_matcher_discard(&matcher);
     submit(&matcher,&decoder,&batch,&events[1]);assert(!s.input.count);
     submit(&matcher,&decoder,&batch,&events[4]);assert(keys(&s,output)==2);
     same_key(output,&events[1]);
     same_key(output+1,&events[4]);
-    kvm_hotkey_matcher_discard(&matcher);
+    kvm_base_hotkey_matcher_discard(&matcher);
     close_input(&s);
 }
 
@@ -251,7 +251,7 @@ static void transitions(void)
     open_input(&s);
     INPUT_RECORD out[16];
     HKL layout=GetKeyboardLayout(0);
-    message m={.layout=layout,.event={.type=KVM_EVENT_KEY,.origin={37,KVM_INPUT_WINDOW}}};
+    message m={.layout=layout,.event={.type=KVM_TYPES_EVENT_KEY,.origin={37,KVM_TYPES_INPUT_WINDOW}}};
     lib_key_event *key=&m.event.data.key;
     s.window=TRUE;s.source[1]=37;
     *key=transition(0x1e,'A',FALSE);
@@ -259,7 +259,7 @@ static void transitions(void)
     assert(handle(&s,&m)==ERROR_INVALID_HANDLE && !s.input.count);
     s.input_ready=ready;
     assert(!handle(&s,&m) && keys(&s,out)==1 && out->Event.KeyEvent.bKeyDown);
-    m.event.type=KVM_EVENT_INPUT_RESET;
+    m.event.type=KVM_TYPES_EVENT_INPUT_RESET;
     m.event.origin.identity=38;
     assert(!handle(&s,&m) && !s.input.count);
     m.event.origin.identity=37;
@@ -269,7 +269,7 @@ static void transitions(void)
     assert(!handle(&s,&m) && keys(&s,out)==1 && !out->Event.KeyEvent.bKeyDown);
     assert(!handle(&s,&m) && !keys(&s,out));
     puts("PASS failed sink does not commit press/release; reset sends one matching break");
-    m.event.type=KVM_EVENT_KEY;
+    m.event.type=KVM_TYPES_EVENT_KEY;
     *key=transition(0x1d,VK_RCONTROL,TRUE);
     key->modifiers=LIB_KEY_MODIFIER_CONTROL;
     m.controls=RIGHT_CTRL_PRESSED|NUMLOCK_ON;
@@ -285,20 +285,19 @@ static void transitions(void)
     assert(!out[1].Event.KeyEvent.bKeyDown && out[1].Event.KeyEvent.dwControlKeyState==(NUMLOCK_ON|ENHANCED_KEY));
     assert(!input_reset(&s) && !keys(&s,out));
     puts("PASS input reset: source isolation, rejected sink, idempotence and live-source reuse");
-    KEY_EVENT_RECORD record={TRUE,3,VK_RCONTROL,0,{0},RIGHT_CTRL_PRESSED};
-    assert(!input_keys(&s,&record,1) && !input_keys(&s,&record,1));
-    record.wVirtualKeyCode=VK_PACKET; record.uChar.UnicodeChar='a';
-    assert(!input_keys(&s,&record,1));
+    console_io_input record={.type=KEY_EVENT,.event.key={1,3,VK_RCONTROL,0,0,RIGHT_CTRL_PRESSED}};
+    assert(!input_emit(&s,record) && !input_emit(&s,record));
+    record.event.key.virtual_key=VK_PACKET;record.event.key.character='a';
+    assert(!input_emit(&s,record));
     assert(keys(&s,out)==3 && !input_reset(&s) && keys(&s,out)==1);
     assert(!out->Event.KeyEvent.bKeyDown && out->Event.KeyEvent.wRepeatCount==1 &&
         out->Event.KeyEvent.wVirtualKeyCode==VK_RCONTROL && !(out->Event.KeyEvent.dwControlKeyState&ENHANCED_KEY));
-    record=(KEY_EVENT_RECORD){TRUE,1,VK_CONTROL,0xe01d,{0},RIGHT_CTRL_PRESSED};
-    assert(!input_keys(&s,&record,1) && keys(&s,out)==1);
+    record=(console_io_input){.type=KEY_EVENT,.event.key={1,1,VK_CONTROL,0xe01d,0,RIGHT_CTRL_PRESSED}};
+    assert(!input_emit(&s,record) && keys(&s,out)==1);
     assert(!input_reset(&s) && keys(&s,out)==1 && (out->Event.KeyEvent.dwControlKeyState&ENHANCED_KEY));
     /* A short read must keep the reset live through the scanless-key range. */
-    KEY_EVENT_RECORD pair[]={record,{TRUE,2,'X',0,{L'x'},0}};
-    console_io_input first;
-    assert(!input_keys(&s,pair,2) && keys(&s,out)==2 && !input_reset(&s));
+    console_io_input first,letter={.type=KEY_EVENT,.event.key={1,2,'X',0,L'x'}};
+    assert(!input_emit(&s,record) && !input_emit(&s,letter) && keys(&s,out)==2 && !input_reset(&s));
     assert(receive_records(&s,&first,1)==1 && first.event.key.scan==0xe01d && !first.event.key.key_down);
     assert(WaitForSingleObject(ready,0)==WAIT_OBJECT_0 && keys(&s,out)==1);
     assert(!out->Event.KeyEvent.bKeyDown && out->Event.KeyEvent.uChar.UnicodeChar==L'x');

@@ -31,7 +31,7 @@ int wmain(int argc, WCHAR **argv)
     WCHAR service[MAX_PATH+32];
     broker_run16_id=GetCurrentProcessId();
     if ((argc != 2 && argc != 3) || !broker_rpc_capture_scope(&scope)) return 2;
-    if(RpcIfInqId(Client_vdm_service_v82_0_c_ifspec,&interface_id) ||
+    if(RpcIfInqId(Client_vdm_service_v83_0_c_ifspec,&interface_id) ||
         interface_id.VersMajor!=APP_PROTOCOL_VERSION || interface_id.VersMinor!=0)return 2;
     if (RpcStringBindingComposeW(NULL,(RPC_WSTR)L"ncalrpc",NULL,
         (RPC_WSTR)scope.endpoint,NULL,&text)) goto done;

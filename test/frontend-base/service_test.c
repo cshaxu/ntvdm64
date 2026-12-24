@@ -20,9 +20,10 @@ DWORD OpenNtBaseClientRetireWorkerlessFrontend(const common_frontend_key *key,DW
     if(*action)SetEvent(f->retired);
     return f->retire_error;
 }
-static DWORD retirement(void *context,DWORD action)
+static DWORD retirement(void *context,const common_frontend_key *key,DWORD action)
 {
     fixture *f=context;
+    CHECK(key==&f->key);
     if(action==OPENNT_FRONTEND_RETIRE_PARK && f->park_error) {
         InterlockedExchange(&f->action,OPENNT_FRONTEND_RETIRE_RETURN_CONSOLE);
         return f->park_error;
@@ -38,9 +39,9 @@ static DWORD retirement(void *context,DWORD action)
     }
     return 0;
 }
-static DWORD prepare(void *context)
+static DWORD prepare(const common_frontend_key *key)
 {
-    fixture *f=context;
+    fixture *f=CONTAINING_RECORD(key,fixture,key);
     CHECK(SetEvent(f->prepared));
     return ERROR_SUCCESS;
 }

@@ -38,7 +38,6 @@ typedef struct peer_state {
     UINT codepage;
     WORD first_glyph,edited;
     DWORD revision,barrier;
-    console_native_palette palette;
     unsigned snapshot_begins,snapshot_ends;
     unsigned publication_begins,publication_ends,publication_aborts;
     unsigned titles,cell_writes,rows_written,frames,changes;
@@ -142,10 +141,8 @@ static DWORD WINAPI peer(void *context)
             if(request.operation==CONSOLE_IO_PUBLICATION_BEGIN) {
                 if(state->publication_begins!=state->publication_ends+state->publication_aborts)error=ERROR_BUSY;
                 else {
-                    if(request.bytes || request.state.mode!=(unsigned)!state->physical)return ERROR_INVALID_DATA;
-                    state->region_width=request.state.width;state->region_height=request.state.height;
-                    if(state->physical ? state->region_width || state->region_height :
-                        state->region_width<1 || state->region_height<1)return ERROR_INVALID_DATA;
+                    if(!state->physical || request.bytes || request.state.mode || request.state.width || request.state.height)
+                        return ERROR_INVALID_DATA;
                     ++state->publication_begins;state->region_prepared=FALSE;
                 }
             } else if(request.operation==CONSOLE_IO_PREPARE_TEXT_REGION) {
@@ -157,19 +154,7 @@ static DWORD WINAPI peer(void *context)
             } else if(request.operation==CONSOLE_IO_PUBLICATION_END || request.operation==CONSOLE_IO_PUBLICATION_ABORT) {
                 if(state->publication_begins!=state->publication_ends+state->publication_aborts+1)error=ERROR_INVALID_STATE;
                 else if(request.operation==CONSOLE_IO_PUBLICATION_END){
-                    if(!state->physical){
-                        const console_io_state *s=&request.state;
-                        if(request.bytes!=sizeof(state->palette) || s->mode<=state->revision ||
-                           s->pointer_x!=-1 || s->pointer_y!=-1 || s->cursor_size<1 || s->cursor_size>100 ||
-                           s->x<0 || s->y<0 || s->x>=state->region_width || s->y>=state->region_height ||
-                           s->left<0 || s->top<0 || s->left>s->right || s->top>s->bottom ||
-                           s->right>=state->region_width || s->bottom>=state->region_height)
-                            return ERROR_INVALID_DATA;
-                        state->screen=*s;
-                        state->screen.width=state->region_width;state->screen.height=state->region_height;
-                        memcpy(&state->palette,request.data,sizeof(state->palette));
-                        state->revision=request.state.mode;
-                    }else if(request.bytes || request.state.mode)return ERROR_INVALID_DATA;
+                    if(!state->physical || request.bytes || request.state.mode)return ERROR_INVALID_DATA;
                     ++state->publication_ends;
                 }
                 else ++state->publication_aborts;
@@ -218,7 +203,7 @@ static DWORD WINAPI peer(void *context)
             } else if(request.operation==CONSOLE_IO_CODE_PAGE) {
                 reply.state.count=state->codepage;
             } else if(request.operation==CONSOLE_IO_WRITE_CELLS_A || request.operation==CONSOLE_IO_WRITE_CELLS_W) {
-                if(!state->physical && request.operation!=CONSOLE_IO_WRITE_CELLS_W)return ERROR_INVALID_FUNCTION;
+                if(!state->physical || request.operation!=CONSOLE_IO_WRITE_CELLS_A)return ERROR_INVALID_FUNCTION;
                 if(request.bytes>CONSOLE_IO_TILE_BYTES || request.state.height<1 || request.state.width<1 ||
                     request.bytes!=request.state.width*request.state.height*sizeof(console_io_cell) ||
                     request.state.bottom!=request.state.top+request.state.height-1)return ERROR_INVALID_DATA;
@@ -233,8 +218,6 @@ static DWORD WINAPI peer(void *context)
                 if(request.state.left<=4 && request.state.right>=4 && request.state.top<=2 && request.state.bottom>=2){
                     DWORD index=(2-request.state.top)*request.state.width+4-request.state.left;
                     state->edited=((console_io_cell *)request.data)[index].character;
-                    if(state->mode==11 && !state->physical && request.state.bottom>=10)
-                        state->hidden=((console_io_cell *)request.data)[10*request.state.width].character;
                 }
             } else if(request.operation==CONSOLE_IO_READ_CELLS_W) {
                 DWORD i;
@@ -262,11 +245,31 @@ static DWORD WINAPI peer(void *context)
                 console_video_description description;
                 if(request.bytes!=sizeof(description))return ERROR_INVALID_DATA;
                 memcpy(&description,request.data,sizeof(description));
-                if(!state->physical && description.kind!=CONSOLE_VIDEO_NATIVE)return ERROR_INVALID_DATA;
+                if(description.kind==CONSOLE_VIDEO_SNAPSHOT){
+                    if(state->physical || state->publication_begins!=state->publication_ends)return ERROR_INVALID_DATA;
+                    ++state->publication_begins;
+                }else if(!state->physical && description.kind!=CONSOLE_VIDEO_NATIVE)return ERROR_INVALID_DATA;
                 error=frontend_video_begin(&state->video,request.state.mode,&description);
             } else if(request.operation==CONSOLE_IO_VIDEO_DATA){
                 error=frontend_video_data(&state->video,request.state.mode,request.state.count,request.data,request.bytes);
-                if(!error && video_final && !state->physical){
+                if(!error && video_final && state->video.description.kind==CONSOLE_VIDEO_SNAPSHOT){
+                    const console_io_state *s=&request.state;
+                    const console_video_description *d=&state->video.description;
+                    if(s->mode<=state->revision || s->pointer_x!=-1 || s->pointer_y!=-1 ||
+                       s->cursor_size<1 || s->cursor_size>100 || s->x<0 || s->y<0 ||
+                       s->x>=s->width || s->y>=s->height || d->width!=(DWORD)s->width || d->height!=(DWORD)s->height ||
+                       s->left<0 || s->top<0 || s->left>s->right || s->top>s->bottom ||
+                       s->right>=s->width || s->bottom>=s->height || state->video.published_serial!=s->mode)
+                        return ERROR_INVALID_DATA;
+                    const CHAR_INFO *cells=(void *)state->video.pixels;
+                    state->first_glyph=cells[0].Char.UnicodeChar;
+                    if(d->width>4 && d->height>2)state->edited=cells[2*d->width+4].Char.UnicodeChar;
+                    if(d->height>10)state->hidden=cells[10*d->width].Char.UnicodeChar;
+                    state->rows_written+=d->height;
+                    state->screen=*s;state->revision=s->mode;
+                    ++state->publication_ends;
+                    free(state->video.pixels);state->video.pixels=NULL;
+                }else if(!error && video_final && !state->physical){
                     const console_native_frame *f=(void *)state->video.pixels;
                     const console_video_description *d=&state->video.description;
                     const CHAR_INFO *row=(const void *)(f+1);
@@ -745,8 +748,8 @@ done:
                 state.returned[i].event.key.repeat==1 && state.returned[i].event.key.character==0x100+i);
     }
     if(mode==11 && !physical)CHECK(state.frames==5 && state.revision==6 && state.barrier==6 && state.edited=='N' &&
-        state.hidden=='H' && state.publication_begins==1 && state.publication_ends==1);
-    if(mode==13 && !physical)CHECK(state.revision==1 && state.barrier==1 && !state.video.pixels && state.palette.rgb[1]==0x123456);
+        state.hidden=='H' && !state.cell_writes && state.publication_begins==1 && state.publication_ends==1);
+    if(mode==13 && !physical)CHECK(state.revision==1 && state.barrier==1 && !state.video.pixels && state.video.description.palette[1]==0x123456);
     if(mode==13 && physical) {
         CHECK(state.video.published_serial==1 && state.video.pixels);
         if(state.video.pixels) {

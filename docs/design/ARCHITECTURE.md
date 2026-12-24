@@ -1100,7 +1100,7 @@ one NTVWM/real Console across DOS intervals. NTCON owns visible presentation,
 display and direct I/O routing only. NTVWM owns its ordinary hidden Console,
 native input/state/member operations, text-frame production and Console closure.
 Screen/cursor transfer must reach the real Console, not just a parser cache.
-Product protocol 82 separates peers before the first v40 I/O transfer.
+Product protocol 83 separates peers before the first v41 I/O transfer.
 A read consumes queued events. Each record is 20 bytes. Workers return unused
 keys in order at the head of the queue. XP device and BIOS selection stays
 local to NTVDM. NTCON releases held keys at ordered source boundaries and
@@ -1109,7 +1109,10 @@ The 96-byte request and 104-byte reply headers use signed 16-bit pointer
 coordinates. Native acquire compares snapshot geometry and cursor at both ends.
 The reader releases its lock on END or disconnect. Native frames carry
 only visible Unicode row changes, palette, cursor and transient pointer.
-Only release sends the full buffer as an ordered, all-or-nothing handoff.
+Only release sends the full buffer, including offscreen cells. Native
+release and visible frames share VIDEO_BEGIN and ordered VIDEO_DATA chunks.
+Commit the snapshot only after the last chunk validates its viewport,
+cursor and byte count. Retire the old page only at commit.
 NTCON retains no private Console buffers. DOS receives one cropped OEM
 page, cursor, modes, code pages, font height, layout result and borrowed
 Console HWND at acquisition. NTVDM reads live geometry through USER32,
@@ -1122,7 +1125,10 @@ exact single-cell matches. KVM owns rendering, input sources, hotkeys,
 per-leaf frame delivery and the live frozen state. NTCON conveys modal
 requests and waits for presentation at the worker barrier.
 The Broker leases a separate Raw buffer anchored at its origin. Switching
-workers retains this lease. Park or return restores the caller's cooked view.
+workers retains this lease. When interface selection makes Console unused,
+NTCON releases the Broker and logical Console in KVM Session order.
+Undelivered keys may be lost at this boundary. Input from a retired source
+must not reach its successor. Park or return restores the caller's cooked view.
 Ctrl+Alt+I selects the interface, Ctrl+Alt+F toggles Window fullscreen and
 Ctrl+Alt+M releases capture. Consumer ACK and physical observation are distinct.
 Run16 keeps classification, submission and existing GUI startup-only/--wait

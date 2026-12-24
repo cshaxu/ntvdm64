@@ -272,7 +272,7 @@ routing; run16 keeps launcher duties. NTSRV implements authenticated
 backend registration/client transport and NTMON consumes that management view.
 No original DOS/WOW record or generic compatibility root is introduced.
 
-NTVWM checks matching v40 snapshot headers before applying a handoff.
+NTVWM checks matching v41 snapshot headers before applying a handoff.
 Use one bounded DOS snapshot for 80 columns and at most 50 rows.
 Leave delivered sequence checks to KVM. Track worker consumption separately
 from physical input since a worker can return undelivered keys.

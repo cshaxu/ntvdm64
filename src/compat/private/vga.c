@@ -32,7 +32,7 @@ DWORD compat_console_send_video_copy(void *context,const void *data,SIZE_T n){
     const Frame *frame=data;
     if(!frame || n<sizeof(Frame) || frame->bytes!=n-sizeof(Frame))return ERROR_INVALID_DATA;
     EnterCriticalSection(&ep->lock);
-    DWORD status=ntcon_worker_video(&ep->channel,frame,frame+1);
+    DWORD status=ntcon_worker_video(&ep->channel,frame,frame+1,NULL);
     LeaveCriticalSection(&ep->lock);
     return status;
 }

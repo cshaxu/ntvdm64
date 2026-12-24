@@ -3,9 +3,9 @@
 #ifndef NTCON_TEST_INCLUDED_SESSION
 #include "ntcon-exe/frontend_session.c"
 #endif
-DWORD frontend_retire_console(void *context,DWORD action)
-{ (void)context;(void)action;return ERROR_INVALID_FUNCTION; }
-DWORD frontend_prepare_requests(void *context)
+DWORD frontend_retire_console(void *context,const common_frontend_key *key,DWORD action)
+{ (void)context;(void)key;(void)action;return ERROR_INVALID_FUNCTION; }
+DWORD frontend_prepare_requests(const common_frontend_key *context)
 { (void)context;return ERROR_INVALID_FUNCTION; }
 
 /* Drive the same request boundary as the real frontend reader. */
@@ -18,9 +18,7 @@ static inline DWORD fixture_send(frontend_session *s,const console_io_request *q
 }
 static inline DWORD fixture_attach(frontend_session *s)
 {
-    frontend_session_service scope={.presentation=s};
-    void *io=NULL;
-    return ntcon_open(&scope,&io);
+    return ntcon_open(s);
 }
 static inline DWORD fixture_drain(frontend_session *s)
 {

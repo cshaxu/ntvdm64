@@ -23,40 +23,40 @@ static lib_status retired(lib_status status,LONG bit)
     InterlockedOr(&seen,bit);
     return (restore_fault&bit)?LIB_STATUS_IO_ERROR:status;
 }
-static lib_status disconnect_broker(console_broker *b){return retired(console_broker_destroy(b),1);}
+static lib_status disconnect_broker(lib_console_broker *b){return retired(lib_console_broker_destroy(b),1);}
 static lib_status disconnect_window(kvm_session *k){return retired(kvm_session_destroy_window(k),2);}
 static lib_status disconnect_console(kvm_session *k){return retired(kvm_session_destroy_console(k),4);}
-static lib_status wait_ack(kvm_session *k,kvm_session_selection mode)
+static lib_status wait_ack(kvm_session *k,kvm_types_session_selection mode)
 {
     if(!ack_entered)return kvm_session_request_ack(k,mode);
     SetEvent(ack_entered);return LIB_STATUS_OK;
 }
-static lib_status reject_capture(void *ctx,lib_u32 gen,kvm_frame_fill fill,void *source,const kvm_window_frame **frame)
+static lib_status reject_capture(void *ctx,lib_u32 gen,kvm_types_frame_fill fill,void *source,const kvm_types_window_frame **frame)
 {
     (void)ctx;(void)gen;(void)fill;(void)source;(void)frame;
     return LIB_STATUS_IO_ERROR;
 }
-static kvm_frame_output test_output(kvm_publisher *p)
+static kvm_types_frame_output test_output(kvm_base_publisher *p)
 {
-    kvm_frame_output out=kvm_publisher_output(p);
+    kvm_types_frame_output out=kvm_base_publisher_output(p);
     if(InterlockedExchange(&fail_capture,0))out.capture=reject_capture;
     return out;
 }
-#define kvm_publisher_output test_output
+#define kvm_base_publisher_output test_output
 #define malloc allocate
 #define WriteConsoleOutputW put_cells
 #define kvm_session_destroy_window disconnect_window
 #define kvm_session_destroy_console disconnect_console
-#define console_broker_destroy disconnect_broker
+#define lib_console_broker_destroy disconnect_broker
 #define kvm_session_request_ack wait_ack
 #include "ntcon-exe/frontend_session.c"
 #undef kvm_session_request_ack
-#undef console_broker_destroy
+#undef lib_console_broker_destroy
 #undef kvm_session_destroy_console
 #undef kvm_session_destroy_window
 #undef WriteConsoleOutputW
 #undef malloc
-#undef kvm_publisher_output
+#undef kvm_base_publisher_output
 #define NTCON_TEST_INCLUDED_SESSION
 #define NTCON_FRAME_FAILURE_TEST
 static int test_restore_failures(void);
@@ -123,7 +123,7 @@ static int test_present_cancellation(void)
 
 static void test_projection_failure_pipe(BOOL batch)
 {
-    frontend_session_service scope={0};
+    frontend_base_service scope={0};
     HANDLE worker;
     expected_request=batch?922:921;
     CHECK(DuplicateHandle(GetCurrentProcess(),GetCurrentProcess(),GetCurrentProcess(),&worker,SYNCHRONIZE,FALSE,0));
@@ -131,17 +131,14 @@ static void test_projection_failure_pipe(BOOL batch)
     console_io_request q={.version=CONSOLE_IO_VERSION,.generation=fixture_frontend.generation,.sequence=1};
     console_io_reply r;
     if(batch){
-        q.operation=CONSOLE_IO_PUBLICATION_BEGIN;
-        q.state=(console_io_state){.mode=1,.width=80,.height=25};
-        peer_request(&q);peer_io(FALSE,&r,CONSOLE_IO_REPLY_HEADER_BYTES);CHECK(r.result);
         console_io_cell cells[80*25]={{'P',7}};
-        ++q.sequence;q.operation=CONSOLE_IO_WRITE_CELLS_W;
-        q.state=(console_io_state){.width=80,.height=25,.right=79,.bottom=24};q.bytes=sizeof cells;q.data=(BYTE *)cells;
+        console_video_description d={.kind=CONSOLE_VIDEO_SNAPSHOT,.width=80,.height=25,
+            .stride=320,.depth=32,.bytes=sizeof cells};
+        q.operation=CONSOLE_IO_VIDEO_BEGIN;q.state.mode=1;q.data=(BYTE *)&d;q.bytes=sizeof d;
         peer_request(&q);peer_io(FALSE,&r,CONSOLE_IO_REPLY_HEADER_BYTES);CHECK(r.result);
-        uint32_t palette[16]={0};
-        ++q.sequence;q.operation=CONSOLE_IO_PUBLICATION_END;
+        ++q.sequence;q.operation=CONSOLE_IO_VIDEO_DATA;
         q.state=(console_io_state){.mode=1,.width=80,.height=25,.attribute=7,.cursor_size=25,.right=79,.bottom=24,
-            .pointer_x=-1,.pointer_y=-1};q.bytes=sizeof palette;q.data=(BYTE *)palette;
+            .pointer_x=-1,.pointer_y=-1};q.bytes=sizeof cells;q.data=(BYTE *)cells;
         InterlockedExchange(&fail_capture,1);peer_request(&q);
     }else{
         console_video_description d={.kind=CONSOLE_VIDEO_TEXT_FRAME,.width=80,.height=25,
@@ -160,12 +157,12 @@ static void test_projection_failure_pipe(BOOL batch)
     }
     peer_io(FALSE,&r,CONSOLE_IO_REPLY_HEADER_BYTES);
     CHECK(!r.result && r.error==ERROR_INVALID_DATA && r.sequence==q.sequence);
-    CHECK(WaitForSingleObject(scope.base.reader,5000)==WAIT_OBJECT_0);
+    CHECK(WaitForSingleObject(scope.reader,5000)==WAIT_OBJECT_0);
     DWORD code,available;
-    CHECK(GetExitCodeThread(scope.base.reader,&code) && code==r.error);
+    CHECK(GetExitCodeThread(scope.reader,&code) && code==r.error);
     CHECK(!PeekNamedPipe(peer,NULL,0,NULL,&available,NULL) && GetLastError()==ERROR_BROKEN_PIPE);
-    CHECK(!s->grid.candidate && !fail_capture);
+    CHECK(!s->video.pending && !fail_capture);
     cell_is(s->grid.cells,0,L'P',7);
-    CHECK(!frontend_base_channel_stop(&scope.base));
+    CHECK(!frontend_base_channel_stop(&scope));
     CloseHandle(peer);peer=NULL;
 }

@@ -13,7 +13,7 @@ typedef struct fixture {
     DWORD bind_error,attach_error;
     volatile LONG finished,calls;
 } fixture;
-static DWORD bind_host(void *context,void **io){*io=context;return ((fixture *)context)->bind_error;}
+static DWORD bind_host(void *context){return ((fixture *)context)->bind_error;}
 DWORD OpenNtBaseClientAttachFrontendRequest(const common_frontend_key *key,DWORD request,HANDLE pipe,HANDLE ready)
 {
     fixture *f=CONTAINING_RECORD(key,fixture,key);
@@ -22,7 +22,6 @@ DWORD OpenNtBaseClientAttachFrontendRequest(const common_frontend_key *key,DWORD
     CHECK(DuplicateHandle(GetCurrentProcess(),pipe,GetCurrentProcess(),&f->peer,0,FALSE,DUPLICATE_SAME_ACCESS));
     return 0;
 }
-static BOOL active_host(void *context){(void)context;return TRUE;}
 static DWORD dispatch_host(void *context,const frontend_base_cancel *cancel,const console_io_request *request,console_io_reply *reply,frontend_base_result *result)
 {
     fixture *f=context;
@@ -54,7 +53,7 @@ static DWORD dispatch_host(void *context,const frontend_base_cancel *cancel,cons
     return 0;
 }
 static void finish_host(void *context){InterlockedIncrement(&((fixture *)context)->finished);}
-static const frontend_base_ops ops={NULL,NULL,bind_host,NULL,active_host,dispatch_host,finish_host};
+static const frontend_base_ops ops={NULL,NULL,bind_host,dispatch_host,finish_host};
 static DWORD connect_peer(fixture *f,HANDLE worker)
 {
     f->key.generation=7;
@@ -170,11 +169,11 @@ int main(int argc,char **argv)
      * strict-handle hosts may raise on that deliberately invalid API call. */
     CHECK(GetProcessHandleCount(GetCurrentProcess(),&before));
     failed.bind_error=ERROR_ACCESS_DENIED;CHECK(start(&failed,&wf)==ERROR_ACCESS_DENIED);
-    CHECK(!failed.channel.reader);stop(&failed);
+    CHECK(!failed.channel.reader);stop(&failed);CHECK(!failed.finished);
     CHECK(GetProcessHandleCount(GetCurrentProcess(),&after) && after==before);
     ZeroMemory(&failed,sizeof(failed));failed.attach_error=ERROR_INVALID_DATA;
     CHECK(start(&failed,&wf)==ERROR_INVALID_DATA);
-    CHECK(!failed.channel.reader);stop(&failed);
+    CHECK(!failed.channel.reader);stop(&failed);CHECK(failed.finished==1);
     CHECK(GetProcessHandleCount(GetCurrentProcess(),&after) && after==before);
     ZeroMemory(&a,sizeof(a));CHECK(!start(&a,&wa));
     /* Stop while a partial header leaves the production read pending. */

@@ -9,7 +9,7 @@ const object = 'obj/compat/probe.obj';
 
 test('an unused archive or a symbol from the wrong owner cannot witness NTCON linkage', () => {
     const map = ' kvm_window_create 0000000140009000 f   kvm-window:window.c.obj\n' +
-        ' kvm_hotkey_matcher_submit 0000000140010230 f   kvm-base:hotkey.c.obj\n';
+        ' kvm_base_hotkey_matcher_submit 0000000140010230 f   kvm-base:hotkey.c.obj\n';
     verifyFrontendProviders(map);
     assert.throws(() => verifyFrontendProviders(map.split('\n')[0]), /kvm-base/);
     assert.throws(() => verifyFrontendProviders(map.replace('kvm-window:', 'frontend-window:')), /kvm-window/);

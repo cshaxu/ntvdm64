@@ -28,7 +28,7 @@ int main(void)
     owner.grid.state=(console_io_state){.width=1,.height=1,.cursor_size=25};
     owner.grid.view=(SMALL_RECT){0,0,0,0};
     owner.wake=CreateEventW(NULL,FALSE,FALSE,NULL);
-    REQUIRE(owner.wake && !kvm_publisher_initialize(&owner.publisher));
+    REQUIRE(owner.wake && !kvm_base_publisher_initialize(&owner.publisher));
     console_io_request request={0};
     console_io_reply reply;
     BYTE request_data[64000],reply_data[CONSOLE_IO_TILE_BYTES];
@@ -128,7 +128,7 @@ int main(void)
     REQUIRE(dispatch_frame(&owner,&request,&reply,CONSOLE_IO_VIDEO_BEGIN,4)==0 && reply.result);
     frontend_video_dispose(&owner.video);
     REQUIRE(!owner.video.pending && !owner.video.pixels);
-    grid_dispose(&owner);kvm_publisher_dispose(&owner.publisher);CloseHandle(owner.wake);
+    grid_dispose(&owner);kvm_base_publisher_dispose(&owner.publisher);CloseHandle(owner.wake);
     if(own)FreeConsole();
     puts("PASS production dispatcher: copied frame chunks, atomic publication, stale/text retirement, bounds and teardown; no Window rendering claim");
     return 0;

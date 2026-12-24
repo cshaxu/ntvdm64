@@ -5,11 +5,9 @@
 typedef struct frontend_base_cancel { HANDLE stop,worker; } frontend_base_cancel;
 typedef struct frontend_base_result { BOOL reply; DWORD terminal_error; } frontend_base_result;
 typedef struct frontend_base_ops {
-    DWORD (*retirement)(void *,DWORD);
-    DWORD (*prepare_requests)(void *);
-    DWORD (*open)(void *,void **);
-    void (*dispose)(void *);
-    BOOL (*active)(void *);
+    DWORD (*retirement)(void *,const common_frontend_key *,DWORD);
+    DWORD (*prepare_requests)(const common_frontend_key *);
+    DWORD (*open)(void *);
     DWORD (*dispatch)(void *,const frontend_base_cancel *,const console_io_request *,console_io_reply *,frontend_base_result *);
     void (*finish)(void *);
 } frontend_base_ops;
@@ -18,8 +16,8 @@ typedef struct frontend_base_service {
     const common_frontend_key *key;
     HANDLE notification,broker,changed,input_ready;
     const frontend_base_ops *ops;
-    void *context,*io;
-    /* Owned by the pump. The reader finishes before disposal and DETACHED. */
+    void *context;
+    /* Owned by the pump. A successful open has one finish before DETACHED. */
     HANDLE thread,stop,reader,pipe,ready,event;
     frontend_base_cancel cancel;
     BOOL pending;
