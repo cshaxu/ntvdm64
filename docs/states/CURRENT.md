@@ -2,34 +2,14 @@
 
 ## Current Work
 
-**Active: M0 T515 S12** — Final acceptance.
+**No active M/T/S packet.** T515 S12 is closed.
+T515 remains open. No successor admitted.
 
-## Active Packet
+## S12 Closure Record
 
-| Field | Record |
-| --- | --- |
-| Identifier Mode | M0 T515 S12 Ordinary Mode, P1-P3 |
-| Candidate Proposal | [Functional recovery](../proposals/proposal-rebuild-functional-recovery-001.md) |
-| Admission And Approval | Owner accepted S11 and requested S12. |
-| Objective | P1 reconcile. P2 dual publication. P3 acceptance. |
-| Non-goals | No new behavior. |
-| Reference Baseline | 41f77a9224, 0.0.515. |
-| Files And ABI Surface | Evidence only. |
-| Applicable Rules | Publication and closure. |
-| Verification | Large and hash checks. |
-| Expected Markers | Two verified destinations. |
-| Asset Needs | Governed installation copies. |
-| Reporting Requirements | Risks, deltas and receipts. |
-| Stop Conditions | Mismatch or failed gate. |
-| Exit Criteria | Acceptance and remote match. |
-| Original Owner Request | Complete S12 and dual publication. |
-| Similar-Issue Sweep | All 25 leads. |
-
-## S12 Verification
-
-[Evidence](../etc/evidence/t515-s12.md)
-
-t515s12a Large 52/52, dual publication, 0.0.515. T515 awaits disposition.
+[Final acceptance](../etc/evidence/t515-s12.md) at 585d77773f.
+t515s12a all Large 52/52, 1027 unit runs, dual publication 0.0.515.
+Historical limits remain recorded in the acceptance matrix.
 
 ## S11 Closure Record
 
