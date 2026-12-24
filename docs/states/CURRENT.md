@@ -27,11 +27,10 @@
 
 ## S3 Verification
 
-From-B t515s3a Large passed 47/47 with 707 selected unit runs. The
-independent enhanced Win3.1 test reproduced stale 25-row geometry in
-both VMs on 0.0.490. Both passed 25/16, 50/8 and 25/16 on 0.0.491.
-The standalone enhanced desktop gate is targeted only. Attach the same
-BIOS check to the combined desktop gate for automatic Large coverage.
+From-B t515s3a and t515s3b passed Large 47/47, 707 selected unit runs.
+Both real Win3.1 DOS VMs reproduced stale row height on 0.0.490 and
+passed 25/16, 50/8 and 25/16 on 0.0.491. The combined desktop gate
+verified both BIOS receipts in t515s3b. P1-P6 complete pending closure.
 
 ## S2 Closure Record
 

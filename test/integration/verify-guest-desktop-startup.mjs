@@ -126,14 +126,18 @@ export async function verifyGuestDesktopStartup(options) {
             removeGuestProbeCopy(destination, out, InstallSource);
         }
     }
-    if (Case === 'win31-enhanced' && DosFullscreenRoundtrip === '1') {
-        const build = await buildFixture(['x86', 'drive-ordered-command'], { stdout: path.join(out, 'order-build.log') });
-        assert.equal(build.exit, 0, 'Native resize witness did not build');
-        await runWin31Identity({ PackageRoot: packageRoot, InstallSource: source, Observer: observer,
-            OutputRoot: path.join(out, 'bios-grid'), DriverImage: path.join(release, 'mltitask.386'),
-            InstanceDriver: path.join(release, 'insignia.386'), ExplicitVmd: true, ProductionNative: true,
-            OrderedCommandImage: path.join(repo, 'build/private-drives/ORDER.exe'), VisibleResizeRoundTrip: true });
-    }
+    if (Case === 'win31-enhanced' && DosFullscreenRoundtrip === '1')
+        await verifyBiosGrid(packageRoot, source, observer, out);
+}
+
+export async function verifyBiosGrid(packageRoot, source, observer, out) {
+    const release = path.join(repo, 'assets/release');
+    const build = await buildFixture(['x86', 'drive-ordered-command'], { stdout: path.join(out, 'order-build.log') });
+    assert.equal(build.exit, 0, 'Native resize witness did not build');
+    await runWin31Identity({ PackageRoot: packageRoot, InstallSource: source, Observer: observer,
+        OutputRoot: path.join(out, 'bios-grid'), DriverImage: path.join(release, 'mltitask.386'),
+        InstanceDriver: path.join(release, 'insignia.386'), ExplicitVmd: true, ProductionNative: true,
+        OrderedCommandImage: path.join(repo, 'build/private-drives/ORDER.exe'), VisibleResizeRoundTrip: true });
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

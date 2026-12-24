@@ -7,7 +7,7 @@ import { buildFixture, fixtureOptions, freshEvidence, hashFile, repo, runOwned, 
 import { freshGuestProbePath, prepareGuestProbeCopy, removeGuestProbeCopy } from './prepare-guest-probe-copy.mjs';
 import { runtimeWorkerPid } from './observation/runtime-package.mjs';
 import { runGuestCommand, runPreparedWindowsDesktop } from './run-prepared-windows-desktop.mjs';
-import { captureDosFullscreenRoundtrip, prepareDosFullscreenRoundtrip, verifyDosFullscreenRoundtrip } from './verify-guest-desktop-startup.mjs';
+import { verifyBiosGrid, captureDosFullscreenRoundtrip, prepareDosFullscreenRoundtrip, verifyDosFullscreenRoundtrip } from './verify-guest-desktop-startup.mjs';
 
 const { Version, Kind, PackageRoot, InstallSource, Observer, OutputRoot, ProbeInstallRoot, SurfaceObserver,
     LfnAddonRoot, MidiPort = '-1', FullscreenRoundtrip = '0' } =
@@ -270,3 +270,4 @@ try {
         removeGuestProbeCopy(destination, copyRoot, InstallSource);
     }
 }
+if (roundtrip && !windows95) await verifyBiosGrid(PackageRoot, source, observer, out);
