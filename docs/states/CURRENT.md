@@ -2,85 +2,34 @@
 
 ## Current Work
 
-**Active: M0 T515 S13** — SoftPC frozen import.
+**Active: M0 T516 S1** — component layout, naming and symmetry audit.
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T515 S13 Ordinary Mode, P1-P11 |
-| Candidate Proposal | [Recovery](../proposals/proposal-rebuild-functional-recovery-001.md), owner extension. |
-| Admission And Approval | Owner approved S13. |
-| Objective | P1-6 import. P7-11 input, paths, I/O, INI, gates. |
-| Non-goals | No upstream edits. |
-| Reference Baseline | 0424ea38ee, SoftPC 6bfbb8dd. |
-| Files And ABI Surface | Lib/KVM, consumers, build and tests. |
-| Applicable Rules | Frozen imports. |
-| Verification | Large, addon gates. |
-| Expected Markers | 312 matching files. |
-| Asset Needs | Published package. |
-| Reporting Requirements | Import and integration deltas. |
-| Stop Conditions | Hash mismatch or failed gate. |
-| Exit Criteria | Verified publication and push. |
-| Original Owner Request | Import all four trees verbatim. |
-| Similar-Issue Sweep | Duplicate implementations. |
+| Identifier Mode | M0 T516 S1 Ordinary Mode, P1 |
+| Candidate Proposal | [Component governance](../proposals/proposal-component-symmetry-001.md), direct owner admission. |
+| Admission And Approval | Owner closed T515 and admitted T516 S1 ahead of the queue. |
+| Objective | Audit all eligible src and test paths, symbols and contracts against SoftPC. Plan one delivery stage per layer, then addon. |
+| Non-goals | No production edits in S1. Frozen Lib/KVM and four source mirrors excluded throughout. |
+| Reference Baseline | 7910d6e556, SoftPC 6bfbb8ddca2a. |
+| Files And ABI Surface | Documentation and inventory only. No ABI changes. |
+| Applicable Rules | Execution, architecture, coding, documentation and source policy. |
+| Verification | Git inventory, declaration and include review, governance and diff checks. |
+| Expected Markers | Reconciled counts, ownership decisions, exceptions and ordered gates. |
+| Asset Needs | Local repositories and existing analysis tools only. |
+| Reporting Requirements | Separate measured findings from screening candidates. |
+| Stop Conditions | Ambiguous external ABI, provenance or required excluded-tree edits. |
+| Exit Criteria | Reviewed inventory and S2-S8 plan committed and pushed. |
+| Original Owner Request | Standardize component directories, filenames and symbols with gates from A through F, then addon. |
+| Similar-Issue Sweep | Build inputs, paired tests, integration and fixtures, generated and fixed names. |
 
-## S13 Verification
+## T515 Closure Record
 
-[Evidence](../etc/evidence/t515-s13.md)
-
-t515s13a Large 52/52. Dual publication. P6/11 addon verified.
-
-## S12 Closure Record
-
-[Final acceptance](../etc/evidence/t515-s12.md) at 585d77773f.
-t515s12a all Large 52/52, 1027 unit runs, dual publication 0.0.515.
-
-## S11 Closure Record
-
-[S11 closed](../etc/evidence/t515-s11.md) at 41f77a9224, Large 52/52.
-
-## S10 Closure Record
-
-[S10 closed](../etc/evidence/t515-s10.md) at 6b6fbe57fa, Large 52/52.
-
-## S9 Closure Record
-
-[S9 closed](../etc/evidence/t515-s9.md) at 8d18160676, Large 52/52.
-
-## S8 Closure Record
-
-[S8 closed](../etc/evidence/t515-s8.md) at 7d7fab3e92, Large 49/49.
-
-## S7 Closure Record
-
-[S7 closed](../etc/evidence/t515-s7.md) at 3fa04a9c3a.
-
-## S6 Closure Record
-
-[S6 closed](../etc/evidence/t515-s6.md) at 18f25c3ac1. Pre-reset stall unattributed.
-
-## S5 Closure Record
-
-[S5 closed](../etc/evidence/t515-s5.md) at 2189392d1a.
-
-## S4 Closure Record
-
-[S4 closed](../etc/evidence/t515-s4.md) at 6f3f70a876.
-
-## S3 Closure Record
-
-[S3 closed](../etc/evidence/t515-s3.md) at 766f62ca96.
-
-## S2 Closure Record
-
-[S2 closed](../etc/evidence/t515-s2.md) at 14bf8425d3.
-
-## S1 Closure Record
-
-[Admission findings](../proposals/proposal-rebuild-functional-recovery-001.md#s1-findings-at-admission)
-against the [released baseline](../etc/evidence/t514-s1.md) cover
-13 P0, seven P1 and five P2 leads. Owner approved S2 at 893e61fb18.
+[Owner closed S13 and T515](../history/m0-t515-closure.md) at 7910d6e556.
+Host Large t515s13a and subsequent addon-only coverage. Next host build
+must select 0.0.516. No restamp of the published 0.0.515 package.
 
 ## T514 Closure Record
 

@@ -1,5 +1,15 @@
 # Supporting Material
 
+[VDMBOOT DOS 6.22](evidence/directory-dos-boot-dbt37.md) and [DOS 3.30 with Windows 1.01](evidence/directory-dos-boot-dbt38.md) experiments and source listings.
+[DBT40, DOS 6.22 and Windows 3.x paging](evidence/directory-dos-boot-dbt40.md) includes source listings.
+[DBT41, DOS 7.0 and Windows 95](evidence/directory-dos-boot-dbt41.md) records the desktop experiment.
+[DBT42, Windows 95 enhanced mode](evidence/directory-dos-boot-dbt42.md) checks both VxDs, native execution, VFAT and exit paths.
+[DBT45, Windows 95 redirector](evidence/directory-dos-boot-dbt45.md) includes DBT43-45 source and the independent W9XLFN experiment.
+[DBT45 follow-up](evidence/directory-dos-boot-dbt45b.md) covers Chinese names, two DOS VMs, live writeback, cold reads and DOS COMMAND to AMD64.
+[DBT46 and DBT47](evidence/directory-dos-boot-dbt47.md) record 98 and Me desktop, file and shutdown receipts, DBT48 DOSONLY and the DBT50-55 directory-only experiments. These are prototypes.
+
+[T516 S1 component audit](evidence/t516-s1.md).
+
 [T515 S2 VM retirement and guest search](evidence/t515-s2.md).
 [T515 S3 BIOS text transactions](evidence/t515-s3.md).
 [T515 S4 VM retirement and input ownership](evidence/t515-s4.md).

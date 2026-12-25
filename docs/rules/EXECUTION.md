@@ -97,6 +97,24 @@ library boundary gate when neither layer is in scope. Select Medium
 gates within scope. Do not claim a scoped receipt as complete coverage
 of omitted layers. This rule supersedes older blanket unit requirements.
 
+## Host product version by T
+
+The active numeric T in [Current](../states/CURRENT.md) determines the
+compiled host product version. For T<n>, set `APP_VERSION` in
+`src/common/protocol/version.h` to `0.0.<n>` using the unpadded decimal
+task number. T515 therefore builds as `0.0.515`. Keep that value throughout
+the T, including all S and P deliveries, rebuilds and retries. Td work
+does not allocate a version. Keep `APP_PROTOCOL_VERSION` independent.
+
+Before the first host build for a T, align the header with the admitted
+task. Before publication verify that every host product image carries the
+expected application version in its `NTVDM_VERSION` resource. A mismatch
+blocks publication. Correct the build input and rebuild through the normal
+delivery flow. Never relabel a tested package or reuse a receipt for
+changed inputs. Identify distinct builds within a T by their existing
+revision, delivery ID and manifest hashes. Preserve historical versions
+in baseline and delivery evidence.
+
 ## Mandatory host delivery entry
 
 Every session must use `tools\delivery.cmd` for host five-step delivery.
