@@ -2,32 +2,17 @@
 
 ## Current Work
 
-**Active: M0 T518 S1** — VDMBOOT directory boot and historical Windows installation.
+**No active M/T/S packet.** T518 S1 is closed.
+T518 remains open.
 
-## Active Packet
+## S1 Closure Record
 
-| Field | Record |
-| --- | --- |
-| Identifier Mode | M0 T518 S1 Ordinary Mode, evidence audit. |
-| Candidate Proposal | [VDMBOOT](../proposals/proposal-directory-dos-boot-001.md). |
-| Admission And Approval | Owner approved S1 research and planning. |
-| Objective | Reconcile DBT results, driver ownership and per-release setup. |
-| Non-goals | No imports, media edits, deployment or retirement in S1. |
-| Reference Baseline | 0de6c44952, existing DBT records and local receipts. |
-| Files And ABI Surface | Documentation only. Preserve host, NTDOS and guest binaries. |
-| Applicable Rules | Execution, architecture, coding, documents and source policy. |
-| Verification | Cross-check receipts, evidence scope and documentation governance. |
-| Expected Markers | Separate installed boot, setup, persistence and autonomous exit. |
-| Asset Needs | Read-only experimental records. |
-| Reporting Requirements | State findings, blockers, component decisions and S sequence. |
-| Stop Conditions | Return any required host or original guest change to owner. |
-| Exit Criteria | Indexed audit and staged product plan for owner review. |
-| Original Owner Request | Audit DBT in parallel and plan matching DOS and Windows kits. |
-| Similar-Issue Sweep | Drive aliases, VM isolation, shutdown, DOSONLY and addon dependencies. |
-
-## S1 Review
-
-[DBT35–58 findings](../etc/evidence/t518-s1.md) and [proposed stages](../etc/operations/t518-directory-boot.md). Pending owner review.
+[DBT35–58 and private exports](../etc/evidence/t518-s1.md).
+P1 reconciled the boot evidence and [setup plan](../etc/operations/t518-directory-boot.md).
+P2 delivered host 0.0.518, protocol 83. t518s1p2a passed 52/52 Large gates
+and 1,044 unit runs. Both destinations verified. No mirror or media changes.
+The [VDMBOOT proposal](../proposals/proposal-directory-dos-boot-001.md)
+remains open pending S2 admission.
 
 ## T517 Closure Record
 

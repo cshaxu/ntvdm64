@@ -24,6 +24,13 @@ try {
     const base = pe.bytes.readUInt32LE(directory + 16);
     const count = pe.bytes.readUInt32LE(directory + 20);
     const addresses = pe.locate(pe.bytes.readUInt32LE(directory + 28), 4 * count).offset;
+    if (/ntvdm[.]exe$/i.test(image)) {
+        const privateSlots = [];
+        for (let slot = 0; slot < count; ++slot)
+            if (!numbers.has(base + slot) && pe.bytes.readUInt32LE(addresses + 4 * slot))
+                privateSlots.push(base + slot);
+        assert.deepEqual(privateSlots, [16, 261, 262, 276, 324], 'Private ordinal-only exports');
+    }
     for (const field of retired.split(',').filter(Boolean)) {
         const ordinal = Number(field);
         assert(Number.isInteger(ordinal) && ordinal > 0, 'Invalid retired ordinal: ' + field);

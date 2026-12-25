@@ -1,11 +1,8 @@
-opennt_support_current_teb=_compat_runtime_current_teb@0
+_compat_runtime_current_teb@0 @262 NONAME
 NtCurrentPeb=_NtCurrentPeb@0
 ExitVDM=_ExitVDM@8
-OpenNtBaseClientWowStarted=_common_base_srv_client_wow_started@4
-OpenNtBaseClientBindWowTask=_common_base_srv_client_bind_wow_task@12
-OpenNtBaseClientFindWowTask=_common_base_srv_client_find_wow_task@12
-OpenNtBaseClientRetireWowTask=_common_base_srv_client_retire_wow_task@8
-OpenNtBaseClientFailWowTaskClose=_common_base_srv_client_fail_wow_task_close@8
+_common_base_srv_client_find_wow_task@12 @276 NONAME
+_common_base_srv_client_fail_wow_task_close@8 @16 NONAME
 NtvdmAuthorizeExit=_NtvdmAuthorizeExit@4
 NtvdmReportWowStartup=_NtvdmReportWowStartup@12
 Sim32FlushVDMPointer
@@ -35,7 +32,7 @@ mvdm_redirector_async_prepare
 mvdm_redirector_async_complete
 mvdm_redirector_async_release
 RtlNtStatusToDosError=_RtlNtStatusToDosError@4
-opennt_create_thread_named=compat_runtime_create_thread_named
+compat_runtime_create_thread_named @324 NONAME
 session_thread_current
 session_thread_bind_owned_source
 session_thread_unbind
@@ -89,7 +86,7 @@ ntvdm_shadow_reg_set_value
 ntvdm_shadow_reg_set_value_ex
 ntvdm_shadow_reg_query_value
 ntvdm_shadow_reg_enum_key
-opennt_exit_thread=_compat_runtime_exit_thread@4
+_compat_runtime_exit_thread@4 @261 NONAME
 mvdm_softpc_effective_address
 mvdm_softpc_protected_address
 ExpVdmTib=VdmTib DATA

@@ -128,8 +128,8 @@ insert test_ for test code. Keep production signatures on test doubles.
 Use responsibility names in owned paths, source, build targets and tests.
 Reject OpenNT as a prefix or embedded token regardless of case. Preserve
 authentic provenance and negative tests. The [S8 inventory](../etc/evidence/t516-s8.md)
-identifies the only fixed client spellings and private PE bindings. Keep
-those at their existing boundaries and name implementations by owner.
+documents the fixed mirror spellings. T518 S1 P2 retires private slots
+15, 17 and 18. Keep 16, 261, 262, 276 and 324 ordinal-only.
 
 F image owners use the same role stem under src and test. Keep related
 headers and implementations together. Use lower_snake_case stems and

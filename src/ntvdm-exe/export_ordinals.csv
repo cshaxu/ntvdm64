@@ -13,10 +13,6 @@ MoveFileExOem,11
 MoveFileOem,12
 NtCurrentPeb,13
 NtvdmAuthorizeExit,14
-OpenNtBaseClientBindWowTask,15
-OpenNtBaseClientFailWowTaskClose,16
-OpenNtBaseClientRetireWowTask,17
-OpenNtBaseClientWowStarted,18
 RtlNtStatusToDosError,19
 RegisterWowExec,20
 RemoveFontResourceOem,21
@@ -212,8 +208,6 @@ setSI,257
 setSP,258
 setSS,259
 setZF,260
-opennt_exit_thread,261
-opennt_support_current_teb,262
 wow_user_runtime_current,263
 wow_user_runtime_enter,264
 wow_user_runtime_leave,265
@@ -226,7 +220,6 @@ VdmReallocateVirtualMemory,271
 mvdm_debug_task_register,272
 mvdm_debug_task_exchange,273
 mvdm_debug_task_retire,274
-OpenNtBaseClientFindWowTask,276
 NtvdmReportWowStartup,277
 getEFLAGS,278
 setEFLAGS,279
@@ -262,4 +255,3 @@ demWOWLFNInit,307
 mvdm_wow_gdi_delete_object,308
 mvdm_wow_gdi_delete_dc,309
 mvdm_wow_gdi_close_metafile,310
-opennt_create_thread_named,324

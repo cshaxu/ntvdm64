@@ -70,14 +70,6 @@ DWORD WINAPI common_base_srv_client_find_wow_task(uint64_t id,USHORT *htask)
     ReleaseSRWLockShared(&common_base_srv_task_lock);
     return *htask ? 0 : ERROR_NOT_FOUND;
 }
-DWORD WINAPI common_base_srv_client_retire_wow_task(uint64_t id)
-{
-    if(!id)return ERROR_INVALID_PARAMETER;
-    AcquireSRWLockExclusive(&common_base_srv_task_lock);
-    common_base_srv_forget(0,0,id);
-    ReleaseSRWLockExclusive(&common_base_srv_task_lock);
-    COMMON_BASE_SRV_RETURN(Client_RetireWowTask,id);
-}
 DWORD common_base_srv_client_take_wow_task_close(uint64_t *id)
 {
     DWORD error;

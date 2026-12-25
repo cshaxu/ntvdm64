@@ -557,15 +557,19 @@ function hostRegistrations(files, failures, included) {
 // Check all references, including strings, decorated imports and generated inputs.
 // Each frozen or diagnostic use consumes one allowance in exactly one file.
 function legacyNames(files, failures) {
-  const ordinals = 'src/ntvdm-exe/export_ordinals.csv';
-  const exports = 'tools/build/worker/private-exports.def';
-  const aliases = 'tools/build/wow32/templates/wow32-parent-import-abi-aliases.c';
-  const units = 'tools/build/worker/units.cmake';
+  const def = 'tools/build/worker/private-exports.def';
+  const rows = (files.get(def) ?? '').split(/\r?\n/);
+  for (const row of [
+    '_common_base_srv_client_fail_wow_task_close@8 @16 NONAME',
+    '_compat_runtime_exit_thread@4 @261 NONAME',
+    '_compat_runtime_current_teb@0 @262 NONAME',
+    '_common_base_srv_client_find_wow_task@12 @276 NONAME',
+    'compat_runtime_create_thread_named @324 NONAME',
+  ]) if (rows.filter(line => line === row).length !== 1) failures.push('missing private binding ' + def + ' ' + row);
   const start = 'OPENNT_VOID_CDECL_PARAMETER_THREAD_START_ROUTINE';
   const spawn = 'opennt_create_void_cdecl_parameter_thread';
   const noop = 'OPENNT_WOW_STARTUP_NOOP_EXIT';
   const allowed = {
-    [ordinals]: [], [exports]: [], [aliases]: [], [units]: [],
     'src/compat/include/thread_start_compat.h': [start, start, spawn],
     'src/compat/xp-abi/vdmapi.h': [noop],
     'src/compat/base/launch_worker.c': [noop],
@@ -577,32 +581,10 @@ function legacyNames(files, failures) {
     'test/integration/tools/audit/verify-base-rpc-client-split.mjs':
       ['OpenNtBaseClient', 'OpenNtBase', 'OpenNtBaseReadGetStyle', 'OPENNT_BASE_RPC_FRONTEND_ONLY'],
   };
-  for (const [name, target, ordinal, bytes, wow] of [
-    ['OpenNtBaseClientBindWowTask', 'common_base_srv_client_bind_wow_task', 15, 12],
-    ['OpenNtBaseClientFailWowTaskClose', 'common_base_srv_client_fail_wow_task_close', 16, 8, true],
-    ['OpenNtBaseClientRetireWowTask', 'common_base_srv_client_retire_wow_task', 17, 8, true],
-    ['OpenNtBaseClientWowStarted', 'common_base_srv_client_wow_started', 18, 4],
-    ['opennt_exit_thread', 'compat_runtime_exit_thread', 261, 4, true],
-    ['opennt_support_current_teb', 'compat_runtime_current_teb', 262, 0, true],
-    ['OpenNtBaseClientFindWowTask', 'common_base_srv_client_find_wow_task', 276, 12, true],
-    ['opennt_create_thread_named', 'compat_runtime_create_thread_named', 324, null, true],
-  ]) {
-    const impl = bytes === null ? target : '_' + target + '@' + bytes;
-    allowed[ordinals].push(name + ',' + ordinal);
-    allowed[exports].push(name + '=' + impl);
-    if (!wow) continue;
-    if (bytes === null) {
-      const option = '/alternatename:_' + target + '=_' + name;
-      allowed[aliases].push(option);
-      allowed[units].push(option);
-    } else for (const prefix of ['', '__imp_'])
-      allowed[aliases].push('/alternatename:' + prefix + impl + '=' + prefix + name);
-  }
-  const required = new Set([ordinals, exports, aliases, units]);
   for (let [file, text] of files) {
     if (excluded.test(file) || file.startsWith(vendor) || /^tools\/(?:historical|opennt)\//.test(file)) continue;
     if (/opennt/i.test(file)) failures.push('legacy path ' + file);
-    if (!required.has(file) && !/opennt/i.test(text) || file.endsWith('.md') ||
+    if (!/opennt/i.test(text) || file.endsWith('.md') ||
         /^(?:tools|test\/tools)\/audit\/verify-component-symmetry\.mjs$/.test(file)) continue;
     if (cSource.test(file) || /\.(?:idl|c\.in)$/.test(file))
       text = text.replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\/\*[\s\S]*?\*\/|\/\/[^\n]*/g,
@@ -610,16 +592,10 @@ function legacyNames(files, failures) {
     if (file.endsWith('.asm')) text = text.replace(/^\s*;.*$/gm, '');
     if (file.endsWith('/sources')) text = text.replace(/^\s*#.*$/gm, '');
     for (const item of allowed[file] ?? []) {
-      const pattern = file === ordinals || file === exports ? '^' + item + '$' :
-        file === aliases ? '^#pragma comment\\(linker, "' + item + '"\\)$' :
-        file === units ? '(?<=[" ])' + item + '(?=[" ])' : '(?<!\\w)' + item + '(?!\\w)';
-      const next = text.replace(new RegExp(pattern, 'm'), '');
-      if (required.has(file) && next === text) failures.push('missing private binding ' + file + ' ' + item);
-      text = next;
+      text = text.replace(new RegExp('(?<!\\w)' + item + '(?!\\w)'), '');
     }
     if (/opennt/i.test(text)) failures.push('legacy name ' + file + ' ' + text.match(/\w*opennt\w*/i)[0]);
   }
-  for (const file of required) if (!files.has(file)) failures.push('missing private binding ' + file);
 }
 
 export function verifyComponentSymmetry(files = componentSources()) {
