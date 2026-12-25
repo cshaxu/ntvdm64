@@ -52,11 +52,11 @@ handles PIFs. No PIF search is added to DOS.
 
 See the [real guest test](../../../test/integration/vdmboot/README.md).
 
-### Windows 1.01 and 2.03
+### Historical Windows 1.01 and 2.03 experiment
 
-Use matching PEHOOK16.EXE and VDMBOOT.COM. Register PEHOOK16 in WIN.INI
-under [windows] using run= on 1.01 and load= on 2.03. No PEHOST.PIF or
-COMMAND /C is needed under directory boot. Legacy NTDOS still uses its PIF.
+The current PEHOOK16 is the NTDOS adapter. Use the separate win101-setup
+and win203-setup packages, which register it and create PEHOST.PIF.
+Only the S7 experimental adapter used the following interface.
 
 WINOLDAP can load the DOS stub without issuing EXEC. The PEHOOK16 request
 task calls the guest VDMBOOT INT 2Fh handler with AX=D74Bh, CX=4456h,

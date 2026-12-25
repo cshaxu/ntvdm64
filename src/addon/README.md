@@ -70,7 +70,7 @@ second project-produced binary copy. Offline patchers act only on explicitly
 selected recoverable copies. Their presence is not a general Win95 support
 claim or a default runtime dependency.
 
-Use [win101-setup](../../tools/win101-setup/README.md) for both Windows 1.01 and 2.03.
+Use [win101-setup](../../tools/win101-setup/README.md) or [win203-setup](../../tools/win203-setup/README.md) for the matching NTDOS release.
 PIF and HASH usage documentation lives with each component.
 The W9XCORE.SYS third-party notices remain with its source.
 Apply the [source policy](../../docs/etc/operations/policy/source-policy.md)

@@ -22,6 +22,11 @@ await withPhysicalRuntimeStage(fs.realpathSync(PackageRoot), observer, async (st
         assert(!fs.lstatSync(file).isSymbolicLink(), 'Linked guest input');
         return true;
     } });
+    // Run the published adapter and launcher, not stale installed copies.
+    const hook = path.join(win, 'PEHOOK16.EXE');
+    fs.copyFileSync(path.join(repo, 'assets/release/pehook16.exe'), hook);
+    fs.copyFileSync(path.join(repo, 'tools/win' + Version + '-setup/WIN.CMD'), path.join(win, 'PATCH/WIN.CMD'));
+    fs.copyFileSync(path.join(repo, 'tools/common/ph16hlpr.cmd'), path.join(win, 'PATCH/ph16hlpr.cmd'));
     const marker = path.join(win, 'WTIME.BIN');
     assert(!fs.existsSync(marker));
     fs.copyFileSync(probe, path.join(win, 'WTIME.EXE'), fs.constants.COPYFILE_EXCL);
@@ -46,7 +51,7 @@ await withPhysicalRuntimeStage(fs.realpathSync(PackageRoot), observer, async (st
     const ready = fs.existsSync(marker) && fs.readFileSync(marker, 'ascii') === 'INIT';
     const at = ready && fs.statSync(marker).mtimeMs;
     const exited = result.exit === 0 && /^result=exited\r?$/m.test(receipt) && /^exit=0x00000000\r?$/m.test(receipt);
-    writeJson(path.join(out, 'result.json'), { version: Version, probe: hashFile(probe), ready, exited,
+    writeJson(path.join(out, 'result.json'), { version: Version, probe: hashFile(probe), pehook16: hashFile(hook), ready, exited,
         observerToInitAppMs: ready ? at - start : null, initAppToObserverExitMs: ready && exited ? end - at : null });
     assert(ready && start <= at && at <= end, 'Missing fresh InitApp receipt');
     assert(exited, 'No normal launcher exit after ExitWindows request');

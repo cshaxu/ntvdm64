@@ -68,7 +68,7 @@ These are project additions to the matching original media, not a pass matrix.
 | Mode | Project additions |
 | --- | --- |
 | DOS base, 3.x through 8.0 | VDMBOOT.COM and VDMFAT.DLL |
-| Windows 1.01 / 2.03 | DOS base plus MOUSE.DRV and PEHOOK16.EXE |
+| Windows 1.01 / 2.03 | NTDOS with MOUSE.DRV, PEHOOK16.EXE and PEHOST.PIF |
 | Windows 3.x real / standard, where supported | DOS base plus MOUSE.DRV |
 | Enhanced base, Windows/386 and Windows 3.x enhanced | DOS base plus MOUSE.DRV, INSIGNIA.386 and MLTITASK.386 |
 | Windows 95 / 98 / Me | Enhanced base. Only proven residual gaps may retain redirected LFN or VTD timing support by release |
@@ -85,8 +85,9 @@ standalone DOS where the distribution provides it. Preserve all current
 product capabilities. Add only two binaries, VDMBOOT.COM for takeover,
 real-mode BIOS entry and handoff, and VDMFAT.DLL for directory-backed C:.
 The only project Windows driver in real and standard modes is MOUSE.DRV.
-For 1.01 and 2.03 register PEHOOK16.EXE before installation. Use DOS
-EXEC without a launch PIF. Preserve DOSONLY and host return semantics.
+S8 P11 restores separate NTDOS installers for 1.01 and 2.03. Their
+shared profile helper registers PEHOOK16 and generates PEHOST.PIF.
+The directory-boot workflow below applies to later Windows releases.
 Windows/386 and 386 enhanced modes, including 9x, must always load both
 INSIGNIA.386 and MLTITASK.386. Verify a host x64 payload with a real
 completion receipt from inside a Windows DOS VM. For Windows 95 verify
@@ -107,12 +108,11 @@ against actual installations. Keep payload reads on demand.
 The user supplies original Windows media and prepares a matching bootable
 DOS directory independently. Apply the release-specific patch to a working
 copy of the Windows source before boot. Preserve the media layout and
-use only a mouse driver backup on 1.01 and 2.03. Other profiles keep
-patch metadata under PATCH. The user copies the prepared source
+keep patch metadata under PATCH. The user copies the prepared source
 directory into the DOS root, then runs `run16 VDMBOOT.COM <root>`.
 The argument is the DOS root, never the Windows setup subdirectory.
 At the native prompt the user changes into the copied directory and runs
-the original SETUP.EXE (in-place /Q for 1.01, interactive for 2.03). Follow the installer through any
+the original SETUP.EXE interactively. Follow the installer through any
 required reboots using the same root. No PATCH\SETUP.CMD launch, automatic
 setup in AUTOEXEC, host post-install step or second loader invocation
 inside the guest. The [kit contract](../etc/operations/t518-directory-boot.md#kit-and-acceptance-contract)

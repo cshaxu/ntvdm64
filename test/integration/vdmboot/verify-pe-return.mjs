@@ -7,11 +7,13 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { fixtureOptions, hashFile, repo, runOwned, withEvidence } from '../../support/fixture-process.mjs';
 import { withPhysicalRuntimeStage, runtimePackageUsers, requirePrivateDesktop } from '../observation/runtime-package.mjs';
 
-const { PackageRoot, Observer, DosRoot, WindowsRoot, Kit, Version, RunRoot, Deny } =
-    fixtureOptions(['PackageRoot','Observer','DosRoot','Version','RunRoot'], ['Deny','Kit','WindowsRoot']);
+const { PackageRoot, Observer, DosRoot, WindowsRoot, Kit, Version, RunRoot, Deny, Separate, Adapter } =
+    fixtureOptions(['PackageRoot','Observer','DosRoot','Version','RunRoot','Adapter'], ['Deny','Kit','WindowsRoot','Separate']);
 assert(Boolean(WindowsRoot) !== Boolean(Kit));
 assert(['101','203'].includes(Version));
 const early = Version === '101', deny = Deny === '1';
+const separate = Separate === '1';
+if (separate) assert(early && Kit);
 const observer = fs.realpathSync(Observer), tools = path.dirname(observer);
 const release = path.join(repo, 'assets/release');
 const call = (exe, args) => execFileSync(path.join(tools, exe + '.exe'), args, { windowsHide:true, timeout:5000 });
@@ -33,12 +35,17 @@ await withEvidence('pe-return', RunRoot, async logs => {
         fs.writeFileSync(path.join(c,'END.COM'),Buffer.from('b40dcd21b80753bb0100b90300cd15cd19','hex'));
         const hook = path.join(win,'PEHOOK16.EXE');
         if (Kit) {
-            const source = early ? win : path.join(c,'KIT');
+            const source = early && !separate ? win : path.join(c,'KIT');
             assert.equal(hashFile(path.join(Kit,'MOUSE.DRV')),hashFile(path.join(release,'MOUSE.DRV')));
             fs.cpSync(Kit,source,{recursive:true});
             assert(!fs.existsSync(path.join(source,'WIN.COM')));
             await boot('install');
-            if (!early) fs.renameSync(source,path.join(cwd,'MEDIA'));
+            if (separate) {
+                for (const name of fs.readdirSync(Kit).filter(n => /\.(exe|drv|fon|txt|doc|dat|mod)$/i.test(n)))
+                    assert.equal(hashFile(path.join(win,name)),hashFile(path.join(Kit,name)),name);
+                fs.rmSync(source,{recursive:true});
+                assert(!fs.existsSync(source));
+            } else if (!early) fs.renameSync(source,path.join(cwd,'MEDIA'));
             else assert(!fs.existsSync(path.join(win,'PATCH')));
             for (const file of ['WIN.COM','WINOLDAP.MOD','NOTEPAD.EXE','CALC.EXE','MSDOS.EXE',
                     ...['BIN','OVL'].map(ext=>(early?'WIN100.':'WIN200.')+ext)])
@@ -57,9 +64,9 @@ await withEvidence('pe-return', RunRoot, async logs => {
             assert.notEqual(prepared,ini);
             fs.writeFileSync(iniPath,prepared,'latin1');
             assert.doesNotMatch(ini,/^\s*exe\s*=/im);
-            fs.copyFileSync(path.join(release,'PEHOOK16.EXE'),hook);
+            fs.copyFileSync(Adapter,hook);
         }
-        assert.equal(hashFile(hook),hashFile(path.join(release,'PEHOOK16.EXE')));
+        assert.equal(hashFile(hook),hashFile(Adapter));
         console.log('PEHOOK16.EXE',hashFile(hook));
         fs.copyFileSync(path.join(repo,'build/private-drives/XPROOF.exe'),path.join(win,'XPROOF.EXE'));
         fs.writeFileSync(path.join(win,'CHECK.BAT'),['@echo off','XPROOF.EXE','if errorlevel 43 goto fail',
@@ -143,9 +150,16 @@ await withEvidence('pe-return', RunRoot, async logs => {
             try {
                 if (phase==='install') {
                     if (early) {
-                        await command('C:\\>','cd windows');
-                        await command('C:\\WINDOWS>','setup /q c:\\windows system.drv keybus.drv mouse.drv egahires.drv sound.drv comm.drv hifonts.fon');
-                        await shutdown(/writing the Windows startup files[\s\S]*C:\\WINDOWS>$/i);
+                        await command('C:\\>',separate?'cd kit':'cd windows');
+                        let ready = 'C:\\WINDOWS>';
+                        if (separate) {
+                            await command('C:\\KIT>','md c:\\windows');
+                            await command(/md c:\\windows\s+C:\\KIT>$/i,
+                                'for %f in (exe drv fon txt doc dat mod) do copy *.%f c:\\windows');
+                            ready = /WINOLDAP\.MOD\s+1 File\(s\) copied\s+C:\\KIT>$/i;
+                        }
+                        await command(ready,'setup /q c:\\windows system.drv keybus.drv mouse.drv egahires.drv sound.drv comm.drv hifonts.fon');
+                        await shutdown(/writing the Windows startup files[\s\S]*C:\\(?:KIT|WINDOWS)>$/i);
                     } else {
                         await command('C:\\>','cd kit');
                         await command('C:\\KIT>','setup');

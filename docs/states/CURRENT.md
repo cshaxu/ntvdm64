@@ -8,7 +8,7 @@
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T518 S8 P1–P9 |
+| Identifier Mode | Numeric T518 S8 P1–P11 |
 | Candidate Proposal | [Directory boot](../proposals/proposal-directory-dos-boot-001.md) |
 | Admission And Approval | Owner closed S7 and approved S8. |
 | Objective | Boot from fresh kits with automatic PEHOOK16 and usable desktops. |
@@ -29,10 +29,17 @@ P1 fresh media, P2 1.01 setup, P3 2.03 setup, P4 input and file save,
 P5 native launch and return, P6 cold restart and evidence.
 Owner approved P7 retire both legacy packages, P8 unify in-place preparation
 under win101-setup with only MOUSE.DRV.BAK, P9 verify and deliver.
+P10 owner requests original interactive 1.01 Setup into a separate
+directory. Decline printer setup, remove the media, then verify the
+mouse and automatic PEHOOK16 on first and cold boot without repairs.
+P11 owner directs restoration of the two NTDOS setup packages and
+the pre-VDMBOOT PEHOOK16 adapter. Publication, 36 addon groups, both
+media and script checks and both private desktop starts and exits passed.
 
 [S8 results](../etc/evidence/t518-s8.md) cover both rounds of fresh installations,
-input, saved text, native launch or refusal and cold return. 1.01 requires
-in-place hard disk assembly. 2.03 uses interactive installation.
+input, saved text, native launch or refusal and cold return. 1.01 passed separate-target
+guest COPY and /Q with media removal. Interactive 1.01 still requires
+the Setup disk on 3.30 and 6.22. 2.03 uses interactive installation.
 
 ## S7 Closure Record
 

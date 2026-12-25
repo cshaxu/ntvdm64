@@ -97,7 +97,6 @@ request:
 launch_selected_pe:
     call prepare
     jc fail
-    jcxz .native
     add cl,3
     mov [tail],cl
     mov [params+4],ds
@@ -109,25 +108,6 @@ launch_selected_pe:
     int 21h
     jc fail
     jmp done
-
-.native:
-    ; WINOLDAP loads MZ itself. Submit the request to the guest DOS
-    ; provider while Windows still owns the desktop.
-    push ds
-    pop es
-    mov [params+4],ds
-    mov bx,params
-    mov dx,target
-    mov ax,0d74bh
-    mov cx,'VD'
-    mov si,'MB'
-    stc
-    int 2fh
-    jc fail
-    test ah,ah
-    jnz fail
-    mov ah,4ch
-    int 21h
 
 ; Empty input requests residency. A malformed name must not install a second owner.
 selected_path:
@@ -205,13 +185,6 @@ prepare:
     call image_kind
     cmp ax,2
     jne .no
-    ; True version 5.50 identifies NTDOS. DOS 3.30 lacks 3306h and
-    ; interprets AH=53h as BPB conversion, never as a policy query.
-    xor bx,bx
-    mov ax,3306h
-    call dos
-    cmp bx,3205h
-    jne .guest
     xor bp,bp
     xor si,si
     mov ax,5307h
@@ -219,13 +192,6 @@ prepare:
     jc .no
     test al,al
     jnz .no
-    jmp .resolve
-.guest:
-    cmp byte [cs:busy],0
-    jne .resolve
-    xor cx,cx                    ; native request, no PIF tail
-    ret
-.resolve:
     push ds
     pop es
     mov si,target

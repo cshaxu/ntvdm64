@@ -71,7 +71,7 @@ existing INT33 provider through a verified real/protected-mode boundary;
 it is not a mirror, host component or host link input. Driver artifacts and
 tests remain build-owned. S3 will consolidate launch/setup implementations.
 
-Use tools/win101-setup for Windows 1.01 and 2.03 media preparation.
+Use tools/win101-setup and tools/win203-setup for their respective media.
 Windows 3.1 uses tools/win31-setup.
 Driver sources remain under src/addon. These are the destinations for
 an independently authored Windows 1.01 INT33 bridge mouse driver. It is not

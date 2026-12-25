@@ -91,7 +91,7 @@ selects the integration scope and leaves the unit selection intact.
 ## Setup tool integration tests
 
 For Windows 1.01 and 2.03 run the [media and installation tests](integration/vdmboot/README.md#early-media).
-They exercise the actual CMD tools and original installers.
+The media check runs the restored CMD tools. The setup contract test uses a launcher stand-in.
 
 The offline Win3.x and Win95 configuration suites are
 `test/integration/tools/setup/verify-win3x-setup.mjs` and

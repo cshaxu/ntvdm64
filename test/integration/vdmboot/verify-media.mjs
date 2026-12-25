@@ -13,9 +13,9 @@ function inventory(dir) {
     }
     return result;
 }
-function patch(command, dir) {
+function patch(name, command, dir) {
     execFileSync(process.env.ComSpec, ['/d', '/c', command + '.CMD'], {
-        cwd: path.join(repo, 'tools/win101-setup'), input: dir + '\r\n', stdio: 'pipe'
+        cwd: path.join(repo, 'tools', name.slice(1) + '-setup'), input: dir + '\r\n\r\n', stdio: 'pipe'
     });
 }
 function prepare(action, source, output) {
@@ -36,28 +36,25 @@ for (const name of ['ewin101','ewin203','ewin30','ewin31','pwin32','pwin95','pwi
     try {
         if (early) {
             fs.cpSync(source, kit, {recursive:true});
-            patch('APPLY', kit);
-            assert.throws(() => patch('APPLY', kit), {status:2});
+            patch(name, 'APPLY', kit);
+            const once = inventory(kit);
+            patch(name, 'APPLY', kit);
+            assert.deepEqual(inventory(kit), once);
         } else prepare('apply', source, kit);
         fs.renameSync(kit, moved);
         const files = inventory(moved);
         if (early) {
-            const expected = ['mouse.drv','mouse.drv.bak','pehook16.exe','win.ini'];
-            if (name === 'ewin203') expected.push('setup.inf');
-            assert.deepEqual(Object.keys(files).filter(k => files[k] !== before[k]).sort(), expected.sort());
+            const additions = ['mouse.drv','mouse.drv.bak','patch',
+                ...['setup.cmd','win.cmd','ph16hlpr.cmd','pehook16.exe','pif.exe','setver.exe','hash.exe','ini.exe']
+                    .map(file => path.join('patch',file))];
+            assert.deepEqual(Object.keys(files).filter(k => files[k] !== before[k]).sort(), additions.sort());
             assert.equal(files['mouse.drv.bak'], before['mouse.drv']);
-            assert(!files['pehost.pif']);
-            const checkEdit = (file, entry, addition) => {
-                const text = dir => fs.readFileSync(path.join(dir, file), 'latin1');
-                assert.equal(text(moved), text(source).replace(entry, entry + addition));
-            };
-            checkEdit('WIN.INI', name === 'ewin101' ? 'run=' : 'load=', 'PEHOOK16.EXE');
-            if (name === 'ewin203') checkEdit('SETUP.INF', '[apps]\r\n', '\t(8:pehook16.exe)\r\n');
+            assert.equal(files[path.join('patch','pehook16.exe')], hashFile(path.join(repo,'assets/release/pehook16.exe')));
         }
         for (const file of ['setup.exe','command.com']) assert.equal(files[file], before[file]);
         for (const file of ['setup.cmd','win.cmd','setup.pif','autoexec.bat','config.sys'])
             assert.equal(files[file], before[file]);
-        for (const file of early ? ['mouse.drv','pehook16.exe'] : ['insignia.386','mltitask.386'])
+        for (const file of early ? ['mouse.drv'] : ['insignia.386','mltitask.386'])
             assert.equal(files[file], hashFile(path.join(repo, 'assets/release', file)));
         if (name === 'ewin30') {
             const backup = path.join(moved, 'MOUSE.DRV.BAK');
@@ -69,7 +66,7 @@ for (const name of ['ewin101','ewin203','ewin30','ewin31','pwin32','pwin95','pwi
         }
         if (early) {
             fs.cpSync(moved, restored, {recursive:true});
-            patch('UNAPPLY', restored);
+            patch(name, 'UNAPPLY', restored);
         } else prepare('restore', moved, restored);
         assert.deepEqual(inventory(restored), before);
         assert.deepEqual(inventory(source), before);

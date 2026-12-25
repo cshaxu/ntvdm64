@@ -92,10 +92,7 @@ remain required interpreters in the resulting build/publication chain.
 
 ### Windows Setup media backups
 
-Windows 1.01 and 2.03 share tools/win101-setup. On a writable media copy,
-preserve only MOUSE.DRV as MOUSE.DRV.BAK. Reverse the startup entry and
-2.03 application list edit directly. No hashes or backup manifest.
-Win30 and Win31 Setup patch packages preserve each replaced
+Win101, Win203, Win30 and Win31 Setup patch packages preserve each replaced
 media file by renaming it in its original directory to `<original-name>.BAK`.
 Do not store permanent original, adapted or backup copies in PATCH. Temporary
 staging is removed before return. UNAPPLY restores the adjacent backups and

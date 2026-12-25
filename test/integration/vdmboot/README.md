@@ -120,7 +120,11 @@ from the same root using a PIF and check status 37.
 With RunRoot, failures retain a directory listing, available guest receipts
 and observer logs. System files remain outside the evidence.
 
-### Early Windows PE launch
+### Historical early Windows PE launch
+
+P11 restored the NTDOS adapter. Replay this experiment only with the
+P9 kit and its matching PEHOOK16.EXE supplied via -Adapter. Current
+NTDOS kits are tested separately below.
 
 Build x86 drive-pe-return and x64 private-mouse-tools, observation-tools
 and console-live-snapshot through tools\build-fixtures.cmd. Use the
@@ -131,7 +135,7 @@ never modifies the input installation.
 
 ```cmd
 node test\integration\vdmboot\verify-pe-return.mjs ^
-  -PackageRoot "<prepared runtime>" -Version 101 ^
+  -PackageRoot "<prepared runtime>" -Version 101 -Adapter "<P9 PEHOOK16.EXE>" ^
   -Observer build\.ninja\fixtures-x64\console-startup-observer.exe ^
   -DosRoot "<NEC DOS 3.30>" -WindowsRoot "<installed Windows directory>" ^
   -RunRoot "<fresh evidence directory under build>"
@@ -151,5 +155,15 @@ boot checks the saved text and automatic launch again. Run serially.
 Run node test/integration/vdmboot/verify-media.mjs -MediaRoot <media> -RunRoot <new-folder> -EarlyOnly 1
 with original ewin101 and ewin203 directories. Use a new directory under
 build/current. The test applies and undoes the patch on disposable copies
-and retains prepared ewin101 and ewin203 in the run folder for -Kit.
+and retains prepared ewin101 and ewin203 NTDOS kits in the run folder.
+Use node test/integration/tools/setup/verify-early-windows-setup.mjs
+--version 101 --build-root build/current/1p with a fresh short output
+folder. For 203 use a separate short folder. This uses a launcher stand-in.
+The measure-early-desktop test uses installed copies with the published
+adapter and matching launcher on a private desktop.
 Omit -EarlyOnly 1 to include the later media profiles.
+
+For the historical 1.01 experiment only, add -Separate 1 to -Version 101 -Kit to exercise
+[guest COPY and original /Q](../../../docs/etc/evidence/t518-s8.md#source-selection-and-a-separate-target-without-drive-mapping)
+into a separate directory. The staged kit is deleted before first WIN.
+This mode does not exercise the interactive installer.
