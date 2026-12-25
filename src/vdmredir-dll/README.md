@@ -4,7 +4,7 @@ This directory owns only the non-mirror binding edge of `VDMREDIR.DLL`.
 Original source, resource, definition and export ownership remain in
 `src/mvdm-host/vdmredir/`.
 
-`source/` contains the x86 stdcall loader entry to original
+`mvdm_redirector_dll_entry.c` contains the x86 stdcall loader entry to original
 `VrDllInitialize`. The worker copy exports live in `src/ntvdm-exe/redir/`.
 Compat owns bounded guest copy, asynchronous staging and unavailable
 remote RAP bindings. The DLL does not own session, TLS, CCPU executor,

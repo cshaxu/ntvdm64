@@ -1,21 +1,21 @@
 #include <windows.h>
 #include <stdio.h>
-static HWND WINAPI test_window(void);
-static HWINEVENTHOOK WINAPI test_hook(DWORD,DWORD,HMODULE,WINEVENTPROC,DWORD,DWORD,DWORD);
-static BOOL WINAPI test_free(void);
-static BOOL WINAPI test_is_window(HWND);
-static BOOL WINAPI test_post(HWND,UINT,WPARAM,LPARAM);
-static DWORD WINAPI test_wait(DWORD,const HANDLE *,DWORD,DWORD,DWORD);
-static BOOL WINAPI test_peek(MSG *,HWND,UINT,UINT,UINT);
-static BOOL WINAPI test_unhook(HWINEVENTHOOK);
-#define GetConsoleWindow test_window
-#define SetWinEventHook test_hook
-#define FreeConsole test_free
-#define IsWindow test_is_window
-#define PostMessageW test_post
-#define MsgWaitForMultipleObjectsEx test_wait
-#define PeekMessageW test_peek
-#define UnhookWinEvent test_unhook
+static HWND WINAPI ntvwm_exe_test_window(void);
+static HWINEVENTHOOK WINAPI ntvwm_exe_test_hook(DWORD,DWORD,HMODULE,WINEVENTPROC,DWORD,DWORD,DWORD);
+static BOOL WINAPI ntvwm_exe_test_free(void);
+static BOOL WINAPI ntvwm_exe_test_is_window(HWND);
+static BOOL WINAPI ntvwm_exe_test_post(HWND,UINT,WPARAM,LPARAM);
+static DWORD WINAPI ntvwm_exe_test_wait(DWORD,const HANDLE *,DWORD,DWORD,DWORD);
+static BOOL WINAPI ntvwm_exe_test_peek(MSG *,HWND,UINT,UINT,UINT);
+static BOOL WINAPI ntvwm_exe_test_unhook(HWINEVENTHOOK);
+#define GetConsoleWindow ntvwm_exe_test_window
+#define SetWinEventHook ntvwm_exe_test_hook
+#define FreeConsole ntvwm_exe_test_free
+#define IsWindow ntvwm_exe_test_is_window
+#define PostMessageW ntvwm_exe_test_post
+#define MsgWaitForMultipleObjectsEx ntvwm_exe_test_wait
+#define PeekMessageW ntvwm_exe_test_peek
+#define UnhookWinEvent ntvwm_exe_test_unhook
 #include "ntvwm-exe/console_state.c"
 #undef GetConsoleWindow
 #undef SetWinEventHook
@@ -26,82 +26,82 @@ static BOOL WINAPI test_unhook(HWINEVENTHOOK);
 #undef PeekMessageW
 #undef UnhookWinEvent
 
-static DWORD mode,detaches,posts,waits,unhooks,violations;
-static BOOL live,quit;
-static WINEVENTPROC callback;
-static HWND WINAPI test_window(void) { return mode==9 ? NULL : (HWND)1; }
-static HWINEVENTHOOK WINAPI test_hook(DWORD first,DWORD last,HMODULE module,
+static DWORD ntvwm_exe_test_mode,ntvwm_exe_test_detaches,ntvwm_exe_test_posts,ntvwm_exe_test_waits,ntvwm_exe_test_unhooks,ntvwm_exe_test_violations;
+static BOOL ntvwm_exe_test_live,ntvwm_exe_test_quit;
+static WINEVENTPROC ntvwm_exe_test_callback;
+static HWND WINAPI ntvwm_exe_test_window(void) { return ntvwm_exe_test_mode==9 ? NULL : (HWND)1; }
+static HWINEVENTHOOK WINAPI ntvwm_exe_test_hook(DWORD first,DWORD last,HMODULE module,
     WINEVENTPROC proc,DWORD pid,DWORD tid,DWORD flags)
 {
     if(first!=EVENT_OBJECT_DESTROY || last!=first || module || pid || tid ||
-        flags!=WINEVENT_OUTOFCONTEXT)++violations;
-    callback=proc;
-    if(mode==1 || mode==2){SetLastError(mode==1 ? ERROR_ACCESS_DENIED : 0);return NULL;}
+        flags!=WINEVENT_OUTOFCONTEXT)++ntvwm_exe_test_violations;
+    ntvwm_exe_test_callback=proc;
+    if(ntvwm_exe_test_mode==1 || ntvwm_exe_test_mode==2){SetLastError(ntvwm_exe_test_mode==1 ? ERROR_ACCESS_DENIED : 0);return NULL;}
     return (HWINEVENTHOOK)2;
 }
-static BOOL WINAPI test_unhook(HWINEVENTHOOK hook)
-{ if(hook!=(HWINEVENTHOOK)2)++violations;++unhooks;return TRUE; }
-static BOOL WINAPI test_free(void)
+static BOOL WINAPI ntvwm_exe_test_unhook(HWINEVENTHOOK hook)
+{ if(hook!=(HWINEVENTHOOK)2)++ntvwm_exe_test_violations;++ntvwm_exe_test_unhooks;return TRUE; }
+static BOOL WINAPI ntvwm_exe_test_free(void)
 {
-    ++detaches;
-    if(mode==3){SetLastError(ERROR_BUSY);return FALSE;}
-    if(mode==4)live=FALSE;
+    ++ntvwm_exe_test_detaches;
+    if(ntvwm_exe_test_mode==3){SetLastError(ERROR_BUSY);return FALSE;}
+    if(ntvwm_exe_test_mode==4)ntvwm_exe_test_live=FALSE;
     return TRUE;
 }
-static BOOL WINAPI test_is_window(HWND window)
-{ if(window!=(HWND)1)++violations;return live; }
-static BOOL WINAPI test_post(HWND window,UINT message,WPARAM wparam,LPARAM lparam)
+static BOOL WINAPI ntvwm_exe_test_is_window(HWND window)
+{ if(window!=(HWND)1)++ntvwm_exe_test_violations;return ntvwm_exe_test_live; }
+static BOOL WINAPI ntvwm_exe_test_post(HWND window,UINT message,WPARAM wparam,LPARAM lparam)
 {
-    if(window!=(HWND)1 || message!=WM_CLOSE || wparam || lparam)++violations;
-    ++posts;
-    if(mode==5 || mode==6) {
-        if(mode==6)live=FALSE;
+    if(window!=(HWND)1 || message!=WM_CLOSE || wparam || lparam)++ntvwm_exe_test_violations;
+    ++ntvwm_exe_test_posts;
+    if(ntvwm_exe_test_mode==5 || ntvwm_exe_test_mode==6) {
+        if(ntvwm_exe_test_mode==6)ntvwm_exe_test_live=FALSE;
         SetLastError(ERROR_ACCESS_DENIED);return FALSE;
     }
     return TRUE;
 }
-static DWORD WINAPI test_wait(DWORD count,const HANDLE *handles,DWORD timeout,DWORD mask,DWORD flags)
+static DWORD WINAPI ntvwm_exe_test_wait(DWORD count,const HANDLE *handles,DWORD timeout,DWORD mask,DWORD flags)
 {
-    if(count || handles || timeout!=INFINITE || mask!=QS_ALLINPUT || flags!=MWMO_INPUTAVAILABLE)++violations;
-    ++waits;
-    if(mode==7){SetLastError(ERROR_INVALID_HANDLE);return WAIT_FAILED;}
-    if(mode==8){quit=TRUE;return WAIT_OBJECT_0;}
-    if(mode==10 && waits==1) {
-        callback((HWINEVENTHOOK)2,EVENT_OBJECT_DESTROY,(HWND)3,OBJID_WINDOW,0,0,0);
-        callback((HWINEVENTHOOK)2,EVENT_OBJECT_DESTROY,(HWND)1,OBJID_CLIENT,0,0,0);
-        callback((HWINEVENTHOOK)2,EVENT_OBJECT_DESTROY,(HWND)1,OBJID_WINDOW,1,0,0);
+    if(count || handles || timeout!=INFINITE || mask!=QS_ALLINPUT || flags!=MWMO_INPUTAVAILABLE)++ntvwm_exe_test_violations;
+    ++ntvwm_exe_test_waits;
+    if(ntvwm_exe_test_mode==7){SetLastError(ERROR_INVALID_HANDLE);return WAIT_FAILED;}
+    if(ntvwm_exe_test_mode==8){ntvwm_exe_test_quit=TRUE;return WAIT_OBJECT_0;}
+    if(ntvwm_exe_test_mode==10 && ntvwm_exe_test_waits==1) {
+        ntvwm_exe_test_callback((HWINEVENTHOOK)2,EVENT_OBJECT_DESTROY,(HWND)3,OBJID_WINDOW,0,0,0);
+        ntvwm_exe_test_callback((HWINEVENTHOOK)2,EVENT_OBJECT_DESTROY,(HWND)1,OBJID_CLIENT,0,0,0);
+        ntvwm_exe_test_callback((HWINEVENTHOOK)2,EVENT_OBJECT_DESTROY,(HWND)1,OBJID_WINDOW,1,0,0);
     } else {
-        live=FALSE;
-        callback((HWINEVENTHOOK)2,EVENT_OBJECT_DESTROY,(HWND)1,OBJID_WINDOW,0,0,0);
+        ntvwm_exe_test_live=FALSE;
+        ntvwm_exe_test_callback((HWINEVENTHOOK)2,EVENT_OBJECT_DESTROY,(HWND)1,OBJID_WINDOW,0,0,0);
     }
     return WAIT_OBJECT_0;
 }
-static BOOL WINAPI test_peek(MSG *message,HWND window,UINT first,UINT last,UINT flags)
+static BOOL WINAPI ntvwm_exe_test_peek(MSG *message,HWND window,UINT first,UINT last,UINT flags)
 {
     (void)window;(void)first;(void)last;
-    if(quit && flags==PM_REMOVE){quit=FALSE;ZeroMemory(message,sizeof(*message));message->message=WM_QUIT;message->wParam=17;return TRUE;}
+    if(ntvwm_exe_test_quit && flags==PM_REMOVE){ntvwm_exe_test_quit=FALSE;ZeroMemory(message,sizeof(*message));message->message=WM_QUIT;message->wParam=17;return TRUE;}
     return FALSE;
 }
 int main(void)
 {
     static const DWORD expected[]={0,ERROR_ACCESS_DENIED,ERROR_GEN_FAILURE,ERROR_BUSY,0,
         ERROR_ACCESS_DENIED,0,ERROR_INVALID_HANDLE,ERROR_OPERATION_ABORTED,ERROR_INVALID_HANDLE,0};
-    ntvwm_console_guard sentinel={0};DWORD result;MSG message;
-    for(mode=0;mode<ARRAYSIZE(expected);++mode) {
-        detaches=posts=waits=unhooks=violations=0;live=TRUE;quit=FALSE;
-        event_guard=&sentinel;
-        result=ntvwm_console_close();
-        if(result!=expected[mode] || event_guard!=&sentinel || violations ||
-            unhooks!=((mode==1 || mode==2 || mode==9) ? 0u : 1u) ||
-            detaches!=((mode==1 || mode==2 || mode==9) ? 0u : 1u) ||
-            posts!=((mode==1 || mode==2 || mode==3 || mode==4 || mode==9) ? 0u : 1u) ||
-            waits!=((mode==0 || mode==7 || mode==8) ? 1u : mode==10 ? 2u : 0u)) {
+    ntvwm_exe_console_guard sentinel={0};DWORD result;MSG message;
+    for(ntvwm_exe_test_mode=0;ntvwm_exe_test_mode<ARRAYSIZE(expected);++ntvwm_exe_test_mode) {
+        ntvwm_exe_test_detaches=ntvwm_exe_test_posts=ntvwm_exe_test_waits=ntvwm_exe_test_unhooks=ntvwm_exe_test_violations=0;ntvwm_exe_test_live=TRUE;ntvwm_exe_test_quit=FALSE;
+        ntvwm_exe_event_guard=&sentinel;
+        result=ntvwm_exe_console_close();
+        if(result!=expected[ntvwm_exe_test_mode] || ntvwm_exe_event_guard!=&sentinel || ntvwm_exe_test_violations ||
+            ntvwm_exe_test_unhooks!=((ntvwm_exe_test_mode==1 || ntvwm_exe_test_mode==2 || ntvwm_exe_test_mode==9) ? 0u : 1u) ||
+            ntvwm_exe_test_detaches!=((ntvwm_exe_test_mode==1 || ntvwm_exe_test_mode==2 || ntvwm_exe_test_mode==9) ? 0u : 1u) ||
+            ntvwm_exe_test_posts!=((ntvwm_exe_test_mode==1 || ntvwm_exe_test_mode==2 || ntvwm_exe_test_mode==3 || ntvwm_exe_test_mode==4 || ntvwm_exe_test_mode==9) ? 0u : 1u) ||
+            ntvwm_exe_test_waits!=((ntvwm_exe_test_mode==0 || ntvwm_exe_test_mode==7 || ntvwm_exe_test_mode==8) ? 1u : ntvwm_exe_test_mode==10 ? 2u : 0u)) {
             printf("FAIL mode=%lu result=%lu detach=%lu post=%lu wait=%lu unhook=%lu\n",
-                mode,result,detaches,posts,waits,unhooks);return 1;
+                ntvwm_exe_test_mode,result,ntvwm_exe_test_detaches,ntvwm_exe_test_posts,ntvwm_exe_test_waits,ntvwm_exe_test_unhooks);return 1;
         }
-        if(mode==8 && (!PeekMessageW(&message,NULL,WM_QUIT,WM_QUIT,PM_REMOVE) || message.wParam!=17))return 2;
+        if(ntvwm_exe_test_mode==8 && (!PeekMessageW(&message,NULL,WM_QUIT,WM_QUIT,PM_REMOVE) || message.wParam!=17))return 2;
     }
-    event_guard=NULL;
+    ntvwm_exe_event_guard=NULL;
     puts("NTVWM-CLOSE-EVENTS PASS cases=11 failure-cleanup unrelated-event quit-preserved tls-restored");
     return 0;
 }

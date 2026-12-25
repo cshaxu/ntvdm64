@@ -24,11 +24,11 @@ boundaries, not an import or a full mirror-diff audit in this S.
 - [worker-base connection](../../../src/worker-base/channel.c): NTVDM and
   NTVWM share broker connect/watch/disconnect and I/O acquire/release RPCs.
   NTVDM bootstrap/console client and NTVWM main are actual callers.
-- [frontend_registry](../../../src/ntsrv-exe/opennt/source/frontend_registry.c):
+- [frontend_registry](../../../src/ntsrv-exe/service/frontend_registry.c):
   FrontendRequest/AttachFrontendRequest already traverse one selected route,
   not separate DOS/native delivery loops. WorkerIoTransition reserves one
   active connection until worker and frontend acknowledge closure.
-- [management](../../../src/ntsrv-exe/opennt/source/management.c): SnapshotCopy
+- [management](../../../src/ntsrv-exe/service/management.c): SnapshotCopy
   uses one tree builder and copied-row allocation. NTMON consumes it; no local
   process census or new task observation belongs here.
 - Both synchronous text results already return through NTSRV. Actual DOS

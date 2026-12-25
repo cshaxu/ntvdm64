@@ -43,7 +43,7 @@ function(fixture_objects name)
   set_target_properties(${name}_objects PROPERTIES EXCLUDE_FROM_ALL TRUE)
   target_compile_options(${name}_objects PRIVATE /nologo /TC /W4 /Gy /std:c11)
   target_include_directories(${name}_objects PRIVATE
-    "${NTVDM_REPO}/src" "${NTVDM_REPO}/src/compat/xp-abi" "${NTVDM_REPO}/src/ntvdm-exe/softpc/include")
+    "${NTVDM_REPO}/src" "${NTVDM_REPO}/src/compat/xp-abi" "${NTVDM_REPO}/src/ntvdm-exe/softpc")
 endfunction()
 
 function(fixture name link_mode)
@@ -286,7 +286,7 @@ if(NTVDM_ARCH STREQUAL "x86")
     "/FI${NTVDM_REPO}/src/compat/xp-abi/nt.h"
     "/FI${NTVDM_REPO}/src/compat/include/thread_start_compat.h")
   target_compile_definitions(redirector_original_objects PRIVATE WIN32 WINNT NTVDM VDMREDIR_DLL CPU_40_STYLE CCPU)
-  foreach(path IN ITEMS src src/ntvdm-exe/softpc/include src/mvdm-host/inc src/mvdm-host/vdmredir src/mvdm-host/dos/command
+  foreach(path IN ITEMS src src/ntvdm-exe/softpc src/mvdm-host/inc src/mvdm-host/vdmredir src/mvdm-host/dos/command
       src/compat/xp-abi
       src/mvdm-host/softpc.new/base/inc src/mvdm-host/softpc.new/host/inc
       src/compat/include)

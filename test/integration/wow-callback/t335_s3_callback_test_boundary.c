@@ -7,8 +7,8 @@
 /* Match the product worker-active observation for the fixture's session. */
 BOOL WINAPI wow_user_worker_active(void)
 {
-    session *owner = session_thread_current();
-    return owner != NULL && owner->host_context.state == SESSION_STATE_ACTIVE;
+    ntvdm_exe_session *owner = session_thread_current();
+    return owner != NULL && owner->host_context.state == NTVDM_EXE_SESSION_STATE_ACTIVE;
 }
 
 __declspec(noreturn) void WINAPI compat_wow_user_native_call_failed(const char *stage, DWORD error)

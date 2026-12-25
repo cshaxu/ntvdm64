@@ -90,7 +90,7 @@ if (mode === '--negative') {
     const providers = [...edges].filter(([obj, edge]) => dependencies.has(obj) &&
         edge.inputs.some(input => input.endsWith('/src/nthook-dll/entry.c')));
     assert.equal(providers.length, 1, 'Negative control requires one compiled hook entry');
-    dependencies.get(providers[0][0]).push('src/ntvdm-exe/softpc/include/mvdm_shadow_registry.h');
+    dependencies.get(providers[0][0]).push('src/ntvdm-exe/softpc/mvdm_shadow_registry.h');
     assert.throws(verify, /mvdm_shadow_registry\.h/);
     console.log('PASS injected private-header negative control');
 } else {

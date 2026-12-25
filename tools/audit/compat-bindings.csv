@@ -1,13 +1,13 @@
 file,name,consumer,reason
 src/compat/base/base_client_interface.h,BaseCheckForVDM BaseCheckVDM,src/common/base-srv/vdm_launch.c,XP or Windows linking contract
-src/compat/base/base_config_interface.h,BaseGetVdmConfigInfo MAX_VDM_CFG_LINE,src/ntsrv-exe/opennt/source/vdm_start.inc,XP or Windows linking contract
+src/compat/base/base_config_interface.h,BaseGetVdmConfigInfo MAX_VDM_CFG_LINE,src/ntsrv-exe/service/vdm_start.inc,XP or Windows linking contract
 src/compat/base/launch_check.c,BaseCheckVDM,src/common/base-srv/vdm_launch.c,XP or Windows linking contract
 src/compat/base/launch_dispatch.c,BaseCheckForVDM,src/common/base-srv/vdm_launch.c,XP or Windows linking contract
 src/compat/base/launch_worker.c,ExitVDM GetNextVDMCommand RegisterWowExec,tools/build/worker/private-exports.def,image export/import contract
 src/compat/base/launcher.c,BaseCreateVDMEnvironment BaseDestroyVDMEnvironment,src/common/base-srv/vdm_launch.c,XP or Windows linking contract
 src/compat/base/pif_path_interface.h,mvdm_softpc_config_path_to_ansi,src/mvdm-host/softpc.new/host/src/nt_pif.c,frozen client token
 src/compat/command/command_capture.c,mvdm_command_native_child_capture_guest mvdm_command_native_child_capture_host_command mvdm_command_native_child_command mvdm_command_native_child_environment mvdm_command_native_child_execute mvdm_command_native_child_finish mvdm_command_native_child_prepare_launch,src/mvdm-host/dos/command/cmdexec.c,frozen client token
-src/compat/command/command_services_interface.h,_STRING,src/ntvdm-exe/command/source/mvdm_command_binding.c,SDK or legacy declaration
+src/compat/command/command_services_interface.h,_STRING,src/ntvdm-exe/command/command_launch.c,SDK or legacy declaration
 src/compat/command/mvdm_command_native_child_interface.h,mvdm_command_native_child_capture_guest mvdm_command_native_child_capture_host_command mvdm_command_native_child_command mvdm_command_native_child_environment mvdm_command_native_child_execute mvdm_command_native_child_finish mvdm_command_native_child_prepare_launch,src/mvdm-host/dos/command/cmdexec.c,frozen client token
 src/compat/command/mvdm_command_text_interface.h,RtlOemStringToUnicodeString,src/mvdm-host/dos/command/cmdenv.c,frozen client token
 src/compat/console/console_file.c,MvdmCreateFileA,src/compat/console/console_file_interface.h,XP or Windows linking contract
@@ -188,13 +188,13 @@ src/compat/runtime/rtl_status.c,RtlNtStatusToDosErrorNoTeb,src/lib-win32/process
 src/compat/runtime/rtl_status.c,WIN32_NO_STATUS,src/compat/xp-abi/nt.h,SDK or legacy declaration
 src/compat/runtime/thread_lifecycle_interface.h,ExitThread,src/mvdm-host/dos/command/cmdexec.c,frozen client token
 src/compat/runtime/thread_lifecycle_interface.h,opennt_exit_thread,tools/build/worker/private-exports.def,image export/import contract
-src/compat/server/server_config.c,BaseGetVdmConfigInfo,src/ntsrv-exe/opennt/source/vdm_start.inc,XP or Windows linking contract
-src/compat/server/server_vdm.c,BaseSrvCleanupVDMResources BaseSrvUpdateVDMSequenceNumber,src/ntsrv-exe/opennt/source/worker_registry.c,XP or Windows linking contract
-src/compat/server/server_vdm.c,BaseSrvDOSCriticalSection,src/ntsrv-exe/opennt/include/service_internal.h,XP or Windows linking contract
-src/compat/server/server_vdm.c,BaseSrvDOSWorkerWaitPending,src/ntsrv-exe/opennt/include/base_server.h,XP or Windows linking contract
-src/compat/server/server_vdm.c,BaseSrvFindSharedWow BaseSrvFindSharedWowBySequence,src/ntsrv-exe/opennt/source/base_service.c,XP or Windows linking contract
-src/compat/server/server_vdm.c,BaseSrvVDMInit,src/ntsrv-exe/opennt/source/service_core.c,XP or Windows linking contract
-src/compat/server/server_vdm.c,BaseSrvWOWCriticalSection DOSHead,src/ntsrv-exe/opennt/include/service_internal.h,XP or Windows linking contract
+src/compat/server/server_config.c,BaseGetVdmConfigInfo,src/ntsrv-exe/service/vdm_start.inc,XP or Windows linking contract
+src/compat/server/server_vdm.c,BaseSrvCleanupVDMResources BaseSrvUpdateVDMSequenceNumber,src/ntsrv-exe/service/worker_registry.c,XP or Windows linking contract
+src/compat/server/server_vdm.c,BaseSrvDOSCriticalSection,src/ntsrv-exe/service/service_internal.h,XP or Windows linking contract
+src/compat/server/server_vdm.c,BaseSrvDOSWorkerWaitPending,src/ntsrv-exe/service/base_server.h,XP or Windows linking contract
+src/compat/server/server_vdm.c,BaseSrvFindSharedWow BaseSrvFindSharedWowBySequence,src/ntsrv-exe/service/base_service.c,XP or Windows linking contract
+src/compat/server/server_vdm.c,BaseSrvVDMInit,src/ntsrv-exe/service/service_core.c,XP or Windows linking contract
+src/compat/server/server_vdm.c,BaseSrvWOWCriticalSection DOSHead,src/ntsrv-exe/service/service_internal.h,XP or Windows linking contract
 src/compat/worker/ccpu_host.c,ActivityCheckAfterTimeSlice,src/mvdm-host/softpc.new/base/ccpu386/cpu4gen.h,frozen client token
 src/compat/worker/ccpu_host.c,EDL_fast_bop,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,frozen client token
 src/compat/worker/ccpu_host.c,c_VirtualiseInstruction c_sas_touch,src/mvdm-host/softpc.new/base/ccpu386/sascdef.c,frozen client token
@@ -213,7 +213,7 @@ src/compat/worker/monitor_context_interface.h,_Vdm_Tib,src/mvdm-host/inc/softpc.
 src/compat/worker/monitor_context_interface.h,pNtVDMState,src/mvdm-host/inc/vint.h,frozen client token
 src/compat/worker/mvdm_firmware_interface.h,mvdm_softpc_firmware_read_embedded_rom,src/mvdm-host/softpc.new/host/src/nt_rez.c,frozen client token
 src/compat/worker/mvdm_softpc_firmware_interface.h,mvdm_softpc_profile_shadow_system_ini mvdm_softpc_system_copy_root mvdm_softpc_system_copy_system_directory mvdm_softpc_system_find_file,tools/build/worker/private-exports.def,image export/import contract
-src/compat/worker/nt_event_declarations_interface.h,EVENT_BASIC_INFORMATION EventBasicInformation NotificationEvent NtQueryEvent,src/ntsrv-exe/opennt/source/frontend_registry.c,SDK or legacy declaration
+src/compat/worker/nt_event_declarations_interface.h,EVENT_BASIC_INFORMATION EventBasicInformation NotificationEvent NtQueryEvent,src/ntsrv-exe/service/frontend_registry.c,SDK or legacy declaration
 src/compat/worker/nt_event_declarations_interface.h,EVENT_INFORMATION_CLASS EVENT_TYPE SynchronizationEvent,src/compat/worker/nt_event_declarations_interface.h,SDK or legacy declaration
 src/compat/worker/pcm.c,sb_pcm_progress sb_pcm_ready sb_pcm_reset sb_pcm_write,src/mvdm-host/softpc.new/host/src/nt_sbdsp.c,frozen client token
 src/compat/worker/termination.c,ClearInstanceDataMarking,src/mvdm-host/softpc.new/base/bios/virtual.c,frozen client token
@@ -324,27 +324,27 @@ src/compat/xp-abi/basemsg.h,BASE_CHECKVDM_MSG,src/common/base-srv/base_command.c
 src/compat/xp-abi/basemsg.h,BASE_EXIT_VDM_MSG,src/compat/base/base_transport_interface.h,XP supplementary type or API
 src/compat/xp-abi/basemsg.h,BASE_GET_NEXT_VDM_COMMAND_MSG,src/common/base-srv/base_command.c,XP supplementary type or API
 src/compat/xp-abi/basemsg.h,BASE_GET_SET_VDM_CUR_DIRS_MSG BASE_GET_VDM_EXIT_CODE_MSG,src/compat/server/server_vdm.c,XP supplementary type or API
-src/compat/xp-abi/basemsg.h,BASE_UPDATE_VDM_ENTRY_MSG,src/ntsrv-exe/opennt/source/base_service.c,XP supplementary type or API
+src/compat/xp-abi/basemsg.h,BASE_UPDATE_VDM_ENTRY_MSG,src/ntsrv-exe/service/base_service.c,XP supplementary type or API
 src/compat/xp-abi/basemsg.h,PBASE_API_MSG,test/compat/base/original_server_lifecycle.c,XP supplementary type or API
-src/compat/xp-abi/basemsg.h,PBASE_CHECKVDM_MSG,src/ntsrv-exe/opennt/source/base_service.c,XP supplementary type or API
+src/compat/xp-abi/basemsg.h,PBASE_CHECKVDM_MSG,src/ntsrv-exe/service/base_service.c,XP supplementary type or API
 src/compat/xp-abi/basemsg.h,PBASE_GET_NEXT_VDM_COMMAND_MSG,test/common/base-srv/base_command_test.c,XP supplementary type or API
 src/compat/xp-abi/basemsg.h,_BASE_API_MSG,src/compat/xp-abi/ntcsrmsg.h,XP supplementary type or API
-src/compat/xp-abi/basesrv.h,BaseSrvCleanupVDMResources BaseSrvUpdateVDMSequenceNumber,src/ntsrv-exe/opennt/source/worker_registry.c,XP or Windows linking contract
-src/compat/xp-abi/basesrv.h,BaseSrvFindSharedWowBySequence,src/ntsrv-exe/opennt/source/base_service.c,XP or Windows linking contract
-src/compat/xp-abi/basesrv.h,BaseSrvVDMInit,src/ntsrv-exe/opennt/source/service_core.c,XP or Windows linking contract
-src/compat/xp-abi/basesrv.h,CONSOLERECORD,test/ntsrv-exe/opennt/source/native_service_layout_test.c,XP supplementary type or API
+src/compat/xp-abi/basesrv.h,BaseSrvCleanupVDMResources BaseSrvUpdateVDMSequenceNumber,src/ntsrv-exe/service/worker_registry.c,XP or Windows linking contract
+src/compat/xp-abi/basesrv.h,BaseSrvFindSharedWowBySequence,src/ntsrv-exe/service/base_service.c,XP or Windows linking contract
+src/compat/xp-abi/basesrv.h,BaseSrvVDMInit,src/ntsrv-exe/service/service_core.c,XP or Windows linking contract
+src/compat/xp-abi/basesrv.h,CONSOLERECORD,test/ntsrv-exe/service/native_service_layout_test.c,XP supplementary type or API
 src/compat/xp-abi/basesrv.h,DOSRECORD,src/compat/server/server_vdm.c,XP supplementary type or API
 src/compat/xp-abi/basesrv.h,HANDLER,test/addon/win9x-drv/w9xcore/386/ios-machine-test.c,XP supplementary type or API
-src/compat/xp-abi/basesrv.h,PCONSOLERECORD PDOSRECORD PWOWRECORD,src/ntsrv-exe/opennt/include/service_internal.h,XP supplementary type or API
-src/compat/xp-abi/basesrv.h,PSHAREDWOWRECORD VDM_BUSY VDM_HAS_RETURNED_ERROR_CODE VDM_PARTIALLY_CREATED VDM_TO_TAKE_A_COMMAND,src/ntsrv-exe/opennt/source/base_service.c,XP supplementary type or API
+src/compat/xp-abi/basesrv.h,PCONSOLERECORD PDOSRECORD PWOWRECORD,src/ntsrv-exe/service/service_internal.h,XP supplementary type or API
+src/compat/xp-abi/basesrv.h,PSHAREDWOWRECORD VDM_BUSY VDM_HAS_RETURNED_ERROR_CODE VDM_PARTIALLY_CREATED VDM_TO_TAKE_A_COMMAND,src/ntsrv-exe/service/base_service.c,XP supplementary type or API
 src/compat/xp-abi/basesrv.h,SHAREDWOWRECORD,src/compat/server/server_vdm.c,XP supplementary type or API
-src/compat/xp-abi/basesrv.h,VDM_FULLY_CREATED,src/ntsrv-exe/opennt/source/vdm_start.inc,XP supplementary type or API
+src/compat/xp-abi/basesrv.h,VDM_FULLY_CREATED,src/ntsrv-exe/service/vdm_start.inc,XP supplementary type or API
 src/compat/xp-abi/basesrv.h,VDM_READY,src/compat/server/server_vdm.c,XP supplementary type or API
-src/compat/xp-abi/basesrv.h,WOWRECORD,test/ntsrv-exe/opennt/source/native_service_layout_test.c,XP supplementary type or API
+src/compat/xp-abi/basesrv.h,WOWRECORD,test/ntsrv-exe/service/native_service_layout_test.c,XP supplementary type or API
 src/compat/xp-abi/basesrv.h,_CONS _DOSRECORD _SHAREDWOW _WOW,src/compat/xp-abi/basesrv.h,XP supplementary type or API
 src/compat/xp-abi/basevdm.h,BINARY_SUBTYPE_MASK BINARY_TYPE_DOS VDM_NOT_PRESENT,src/common/base-srv/vdm_launch.c,XP supplementary type or API
 src/compat/xp-abi/basevdm.h,BINARY_TYPE_DOS_PIF,src/run16-exe/main.c,XP supplementary type or API
-src/compat/xp-abi/basevdm.h,BINARY_TYPE_SEPWOW BINARY_TYPE_WIN16 UPDATE_VDM_PROCESS_HANDLE UPDATE_VDM_UNDO_CREATION,src/ntsrv-exe/opennt/source/base_service.c,XP supplementary type or API
+src/compat/xp-abi/basevdm.h,BINARY_TYPE_SEPWOW BINARY_TYPE_WIN16 UPDATE_VDM_PROCESS_HANDLE UPDATE_VDM_UNDO_CREATION,src/ntsrv-exe/service/base_service.c,XP supplementary type or API
 src/compat/xp-abi/basevdm.h,UPDATE_VDM_HOOKED_CTRLC,src/compat/xp-abi/basevdm.h,XP supplementary type or API
 src/compat/xp-abi/basevdm.h,VDM_PRESENT_AND_READY,src/common/base-srv/base_rpc_client_launch.c,XP supplementary type or API
 src/compat/xp-abi/conapi.h,APPKEY SetConsoleKeyShortcuts,src/mvdm-host/softpc.new/host/src/config.c,frozen client token
@@ -399,11 +399,11 @@ src/compat/xp-abi/nt.h,guest_teb_view,src/compat/runtime/opennt_support_thread_i
 src/compat/xp-abi/nt.h,leave,src/mvdm-host/dos/command/cmdredir.c,frozen client token
 src/compat/xp-abi/ntcsrdll.h,CsrIdentifyAlertableThread,tools/build/wow32/templates/legacy-wow-ntdll.def,image export/import contract
 src/compat/xp-abi/ntcsrmsg.h,CSR_API_MSG,src/compat/xp-abi/ntcsrmsg.h,XP supplementary type or API
-src/compat/xp-abi/ntcsrmsg.h,PCSR_API_MSG,src/ntsrv-exe/opennt/include/base_dispatch.h,XP supplementary type or API
-src/compat/xp-abi/ntcsrsrv.h,CSR_PROCESS,src/ntsrv-exe/opennt/include/service_internal.h,XP supplementary type or API
-src/compat/xp-abi/ntcsrsrv.h,CSR_REPLY_STATUS PCSR_THREAD,src/ntsrv-exe/opennt/source/base_dispatch.c,XP supplementary type or API
-src/compat/xp-abi/ntcsrsrv.h,CSR_THREAD,src/ntsrv-exe/opennt/source/base_service.c,XP supplementary type or API
-src/compat/xp-abi/ntcsrsrv.h,PCSR_API_ROUTINE,src/ntsrv-exe/opennt/include/base_dispatch.h,XP supplementary type or API
+src/compat/xp-abi/ntcsrmsg.h,PCSR_API_MSG,src/ntsrv-exe/service/base_dispatch.h,XP supplementary type or API
+src/compat/xp-abi/ntcsrsrv.h,CSR_PROCESS,src/ntsrv-exe/service/service_internal.h,XP supplementary type or API
+src/compat/xp-abi/ntcsrsrv.h,CSR_REPLY_STATUS PCSR_THREAD,src/ntsrv-exe/service/base_dispatch.c,XP supplementary type or API
+src/compat/xp-abi/ntcsrsrv.h,CSR_THREAD,src/ntsrv-exe/service/base_service.c,XP supplementary type or API
+src/compat/xp-abi/ntcsrsrv.h,PCSR_API_ROUTINE,src/ntsrv-exe/service/base_dispatch.h,XP supplementary type or API
 src/compat/xp-abi/ntcsrsrv.h,PCSR_PROCESS,src/compat/base/base_process_interface.h,XP supplementary type or API
 src/compat/xp-abi/ntddvdm.h,IOCTL_VDM_PAR_READ_STATUS_PORT IOCTL_VDM_PAR_WRITE_DATA_PORT,src/mvdm-host/softpc.new/host/src/nt_lpt.c,frozen client token
 src/compat/xp-abi/ntioapi.h,ADAPTER_FILE_INFORMATION_CLASS ADAPTER_FS_INFORMATION_CLASS,test/compat/xp-abi/ntioapi_native_test.c,XP supplementary type or API

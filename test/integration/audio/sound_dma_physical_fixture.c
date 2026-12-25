@@ -268,7 +268,7 @@ int main(void)
 {
     int pcm_result=pcm_returns();
     if(pcm_result)return pcm_result;
-    session owner;unsigned pg,reverse,k,i,cases=0;
+    ntvdm_exe_session owner;unsigned pg,reverse,k,i,cases=0;
     const WORD starts[]={0x0ff8,0xfff8,7};
     OpenProc=wave_open;
     PrepareHeaderProc=wave_prepare;
@@ -281,10 +281,10 @@ int main(void)
     GetVolumeProc=wave_volume;
     GetPositionProc=wave_position;
     SetVolumeProc=observe_wave_volume;
-    session_initialize(&owner,41);
-    if(!session_activate(&owner)||!session_thread_bind(&owner))return 2;
+    ntvdm_exe_session_initialize(&owner,41);
+    if(!ntvdm_exe_session_activate(&owner)||!ntvdm_exe_session_thread_bind(&owner))return 2;
     sas_init(0x200000);
-    if(!session_guest_memory_begin(&owner))return 2;
+    if(!ntvdm_exe_session_guest_memory_begin(&owner))return 2;
     c_cpu_init();SbDmaChannel=1;
     if(!PrepareWaveInitialization())return 2;
     pDmaAdp=&dma;pDcp=&dma.controller[0];Chan=1;dma.pages.page[1]=8;
@@ -727,7 +727,7 @@ int main(void)
     if (!opened || !pending) return 85;
     CleanUpWave();DeleteCriticalSection(&DspLock);
     if(opened || pending || eoi || overflow || opens!=closes)return 12;
-    session_guest_memory_end(&owner);
+    ntvdm_exe_session_guest_memory_end(&owner);
     fprintf(stderr,"PASS %u real DSP/CCPU transfers; SIGIO backpressure, physical paging, decrement/wrap, WinMM ring refill, deferred completion, cancellation/reopen, MIDI parser, cleanup\n",cases);
     return 0;
 }

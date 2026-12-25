@@ -6,16 +6,16 @@ static DWORD resize(HANDLE *page,COORD size,BOOL viewport)
 {
     CONSOLE_SCREEN_BUFFER_INFO b;
     if(!GetConsoleScreenBufferInfo(*page,&b))return GetLastError();
-    SMALL_RECT from=viewport?b.srWindow:grid_rect(b.dwSize);
+    SMALL_RECT from=viewport?b.srWindow:ntcon_exe_grid_rect(b.dwSize);
     compat_console_io_state state={.x=b.dwCursorPosition.X,.y=b.dwCursorPosition.Y,.attribute=b.wAttributes};
     CHAR_INFO cells[80*25];
     if(size.X>80 || size.Y>25)return ERROR_INVALID_PARAMETER;
-    DWORD error=snapshot_fit(*page,NULL,&state,from,size,cells);
+    DWORD error=ntcon_exe_snapshot_fit(*page,NULL,&state,from,size,cells);
     if(error)return error;
     SMALL_RECT tiny={0,0,0,0};
     if(!SetConsoleWindowInfo(*page,TRUE,&tiny) || !SetConsoleScreenBufferSize(*page,size) ||
        !SetConsoleCursorPosition(*page,(COORD){state.x,state.y}))error=GetLastError();
-    else error=grid_cells(*page,grid_rect(size),cells,size,TRUE);
+    else error=ntcon_exe_grid_cells(*page,ntcon_exe_grid_rect(size),cells,size,TRUE);
     return error;
 }
 #define CHECK(x) do { if (!(x)) { fprintf(stderr,"FAIL line=%d error=%lu\n",__LINE__,GetLastError()); return 1; } } while (0)
@@ -73,7 +73,7 @@ int main(int argc, char **argv)
     readonly=CreateFileW(L"CONOUT$",GENERIC_READ,FILE_SHARE_READ|FILE_SHARE_WRITE,
         NULL,OPEN_EXISTING,0,NULL);
     CHECK(readonly!=INVALID_HANDLE_VALUE);
-    CHECK(grid_cells(readonly,(SMALL_RECT){0},cells,(COORD){1,1},TRUE)!=0);
+    CHECK(ntcon_exe_grid_cells(readonly,(SMALL_RECT){0},cells,(COORD){1,1},TRUE)!=0);
     CloseHandle(readonly);
     CHECK(resize(&(HANDLE){INVALID_HANDLE_VALUE},size,FALSE)==ERROR_INVALID_HANDLE);
     size.X=0; CHECK(resize(&output,size,FALSE)==ERROR_INVALID_PARAMETER);

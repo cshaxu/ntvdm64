@@ -20,6 +20,6 @@ worker_link("NTVDMD.DLL" "/nologo /dll /machine:x86 /subsystem:console /base:0x1
 set(NTVDMD_SP3_REFERENCE "" CACHE FILEPATH "Expanded English Professional SP3 NTVDMD.DLL")
 add_custom_target(verify-ntvdmd-retail
   COMMAND "${CMAKE_COMMAND}" "-DREFERENCE=${NTVDMD_SP3_REFERENCE}"
-    "-DIMAGE=${CMAKE_BINARY_DIR}/NTVDMD.DLL" -P "${CMAKE_CURRENT_LIST_DIR}/verify-retail.cmake"
+    "-DIMAGE=${CMAKE_BINARY_DIR}/NTVDMD.DLL" -P "${CMAKE_CURRENT_LIST_DIR}/verify_retail.cmake"
   DEPENDS "${CMAKE_BINARY_DIR}/NTVDMD.DLL"
   VERBATIM)

@@ -1,45 +1,45 @@
 #include "service.h"
 #include <stdio.h>
-#include "ntsrv-exe/opennt/include/base_service.h"
+#include "ntsrv-exe/service/base_service.h"
 #include "ntsrv-exe/transport/rpc_security.h"
 #include "ntsrv-exe/idle_policy.h"
 #include "common/protocol/version_interface.h"
 #include "lib-win32/handle/duplicate_interface.h"
 
-static OPENNT_BASE_SERVICE *service;
-static common_base_srv_broker_rpc_scope rpc_scope;
-static const byte version[APP_VERSION_BYTES]=APP_VERSION;
-static SRWLOCK idle_lock=SRWLOCK_INIT;
-static BASESRV_IDLE_POLICY idle;
-static HANDLE changed;
+static ntsrv_exe_base_service *ntsrv_exe_service;
+static common_base_srv_broker_rpc_scope ntsrv_exe_rpc_scope;
+static const byte ntsrv_exe_version[APP_VERSION_BYTES]=APP_VERSION;
+static SRWLOCK ntsrv_exe_idle_lock=SRWLOCK_INIT;
+static ntsrv_exe_basesrv_idle_policy ntsrv_exe_idle;
+static HANDLE ntsrv_exe_changed;
 
-static RPC_STATUS RPC_ENTRY authorize(RPC_IF_HANDLE interface_id,void *binding)
+static RPC_STATUS RPC_ENTRY ntsrv_exe_authorize(RPC_IF_HANDLE interface_id,void *binding)
 {
     (void)interface_id;
-    return broker_rpc_authorize(&rpc_scope,binding);
+    return ntsrv_exe_broker_rpc_authorize(&ntsrv_exe_rpc_scope,binding);
 }
 
-static void WINAPI signal_change(void *event)
+static void WINAPI ntsrv_exe_signal_change(void *event)
 {
     SetEvent(event);
 }
 
 /* Only an authenticated Connect competes with expiry. Never take idle_lock
  * in the service's notification callback, which may run under its lock. */
-static DWORD serve(void)
+static DWORD ntsrv_exe_serve(void)
 {
-    HANDLE events[]={changed,OpenNtBaseServiceFrontendLifetimeChanged(service)};
+    HANDLE events[]={ntsrv_exe_changed,ntsrv_exe_base_service_frontend_lifetime_changed(ntsrv_exe_service)};
     for(;;){
-        DWORD error=OpenNtBaseServiceReconcileFrontends(service);
+        DWORD error=ntsrv_exe_base_service_reconcile_frontends(ntsrv_exe_service);
         if(error)return error;
-        AcquireSRWLockExclusive(&idle_lock);
-        BOOL empty=OpenNtBaseServiceIsEmpty(service);
+        AcquireSRWLockExclusive(&ntsrv_exe_idle_lock);
+        BOOL empty=ntsrv_exe_base_service_is_empty(ntsrv_exe_service);
         ULONGLONG now=GetTickCount64();
-        basesrv_idle_arm(&idle,now,empty);
-        int action=basesrv_idle_expire(&idle,now,empty);
-        DWORD timeout=action==BASESRV_IDLE_REARM ? (DWORD)(idle.deadline-now) : INFINITE;
-        ReleaseSRWLockExclusive(&idle_lock);
-        if(action==BASESRV_IDLE_STOP)return 0;
+        ntsrv_exe_basesrv_idle_arm(&ntsrv_exe_idle,now,empty);
+        int action=ntsrv_exe_basesrv_idle_expire(&ntsrv_exe_idle,now,empty);
+        DWORD timeout=action==NTSRV_EXE_BASESRV_IDLE_REARM ? (DWORD)(ntsrv_exe_idle.deadline-now) : INFINITE;
+        ReleaseSRWLockExclusive(&ntsrv_exe_idle_lock);
+        if(action==NTSRV_EXE_BASESRV_IDLE_STOP)return 0;
         if(WaitForMultipleObjects(ARRAYSIZE(events),events,FALSE,timeout)==WAIT_FAILED)
             return GetLastError();
     }
@@ -49,247 +49,247 @@ int main(int argc,char **argv)
 {
     RPC_IF_HANDLE api=Server_vdm_service_v83_0_s_ifspec;
     if(argc!=2 || !common_base_srv_broker_parse_startup_id(argv[1]))return ERROR_INVALID_PARAMETER;
-    if(!common_base_srv_broker_rpc_capture_scope(&rpc_scope))return GetLastError();
+    if(!common_base_srv_broker_rpc_capture_scope(&ntsrv_exe_rpc_scope))return GetLastError();
     DWORD error=RpcServerUseProtseqEpW((RPC_WSTR)L"ncalrpc",RPC_C_PROTSEQ_MAX_REQS_DEFAULT,
-        (RPC_WSTR)rpc_scope.endpoint,NULL);
+        (RPC_WSTR)ntsrv_exe_rpc_scope.endpoint,NULL);
     if(error)return error;
-    changed=CreateEventW(NULL,FALSE,FALSE,NULL);
-    if(!changed)return GetLastError();
-    service=OpenNtBaseServiceStart();
-    if(!service || !OpenNtBaseServiceConfigureEmptyNotify(service,signal_change,changed))
+    ntsrv_exe_changed=CreateEventW(NULL,FALSE,FALSE,NULL);
+    if(!ntsrv_exe_changed)return GetLastError();
+    ntsrv_exe_service=ntsrv_exe_base_service_start();
+    if(!ntsrv_exe_service || !ntsrv_exe_base_service_configure_empty_notify(ntsrv_exe_service,ntsrv_exe_signal_change,ntsrv_exe_changed))
         return ERROR_INVALID_STATE;
     error=RpcServerRegisterAuthInfoW(NULL,RPC_C_AUTHN_WINNT,NULL,NULL);
     if(!error)error=RpcServerRegisterIfEx(api,NULL,NULL,
-        RPC_IF_ALLOW_LOCAL_ONLY|RPC_IF_ALLOW_SECURE_ONLY,RPC_C_LISTEN_MAX_CALLS_DEFAULT,authorize);
+        RPC_IF_ALLOW_LOCAL_ONLY|RPC_IF_ALLOW_SECURE_ONLY,RPC_C_LISTEN_MAX_CALLS_DEFAULT,ntsrv_exe_authorize);
     if(!error){
         error=RpcServerListen(1,RPC_C_LISTEN_MAX_CALLS_DEFAULT,TRUE);
         if(!error){
             puts("basesrv: listening");
             fflush(stdout);
-            error=serve();
+            error=ntsrv_exe_serve();
             RpcMgmtStopServerListening(NULL);
             RpcMgmtWaitServerListen();
         }
         RpcServerUnregisterIf(api,NULL,TRUE);
     }
-    if(!OpenNtBaseServiceStop(service))return error ? error : ERROR_BUSY;
-    CloseHandle(changed);
+    if(!ntsrv_exe_base_service_stop(ntsrv_exe_service))return error ? error : ERROR_BUSY;
+    CloseHandle(ntsrv_exe_changed);
     return error;
 }
 
-static error_status_t finish(PRPC_ASYNC_STATE call,DWORD result)
+static error_status_t ntsrv_exe_finish(PRPC_ASYNC_STATE call,DWORD result)
 {
     return RpcAsyncCompleteCall(call,&result);
 }
 
-#define RPC_CALL PRPC_ASYNC_STATE call,handle_t binding
-#define VERSION DWORD protocol,byte application_version[32]
-#define VISITOR RPC_CALL,HANDLE process,VERSION
-#define PEER_ARGS handle_t binding,VDM_CONNECTION connection,HANDLE process,DWORD generation
-#define PEER PRPC_ASYNC_STATE call,PEER_ARGS
-#define ROOT PEER,common_frontend_key key
+#define NTSRV_EXE_RPC_CALL PRPC_ASYNC_STATE call,handle_t binding
+#define NTSRV_EXE_VERSION DWORD protocol,byte application_version[32]
+#define NTSRV_EXE_VISITOR NTSRV_EXE_RPC_CALL,HANDLE process,NTSRV_EXE_VERSION
+#define NTSRV_EXE_PEER_ARGS handle_t binding,VDM_CONNECTION connection,HANDLE process,DWORD generation
+#define NTSRV_EXE_PEER PRPC_ASYNC_STATE call,NTSRV_EXE_PEER_ARGS
+#define NTSRV_EXE_ROOT NTSRV_EXE_PEER,common_frontend_key key
 
-static DWORD verify_version(VERSION)
+static DWORD ntsrv_exe_verify_version(NTSRV_EXE_VERSION)
 {
-    return protocol==APP_PROTOCOL_VERSION && !memcmp(application_version,version,sizeof(version))
+    return protocol==APP_PROTOCOL_VERSION && !memcmp(application_version,ntsrv_exe_version,sizeof(ntsrv_exe_version))
         ? 0 : ERROR_REVISION_MISMATCH;
 }
-static DWORD visitor(handle_t binding,HANDLE process,VERSION,DWORD *pid)
+static DWORD ntsrv_exe_visitor(handle_t binding,HANDLE process,NTSRV_EXE_VERSION,DWORD *pid)
 {
-    DWORD error=broker_rpc_peer_process(&rpc_scope,binding,process,pid);
-    return error ? error : verify_version(protocol,application_version);
+    DWORD error=ntsrv_exe_broker_rpc_peer_process(&ntsrv_exe_rpc_scope,binding,process,pid);
+    return error ? error : ntsrv_exe_verify_version(protocol,application_version);
 }
-#define VISIT visitor(binding,process,protocol,application_version,&pid)
+#define NTSRV_EXE_VISIT ntsrv_exe_visitor(binding,process,protocol,application_version,&pid)
 
-error_status_t Server_Connect(VISITOR,DWORD *server_protocol,byte server_version[32],
+error_status_t Server_Connect(NTSRV_EXE_VISITOR,DWORD *server_protocol,byte server_version[32],
     VDM_CONNECTION *connection,DWORD *generation,HANDLE *server,HANDLE *shutdown,
     HANDLE *console_close,HANDLE *wow_task_close)
 {
-    DWORD pid,error=VISIT;
+    DWORD pid,error=NTSRV_EXE_VISIT;
     *server_protocol=APP_PROTOCOL_VERSION;
-    memcpy(server_version,version,sizeof(version));
+    memcpy(server_version,ntsrv_exe_version,sizeof(ntsrv_exe_version));
     *generation=0;
     *connection=NULL;
     *server=*shutdown=*console_close=*wow_task_close=NULL;
-    if(error)return finish(call,error);
-    AcquireSRWLockExclusive(&idle_lock);
-    error=basesrv_idle_connect(&idle);
-    ReleaseSRWLockExclusive(&idle_lock);
-    if(error)return finish(call,error);
-    OPENNT_BASE_CONNECTION *peer=NULL;
+    if(error)return ntsrv_exe_finish(call,error);
+    AcquireSRWLockExclusive(&ntsrv_exe_idle_lock);
+    error=ntsrv_exe_basesrv_idle_connect(&ntsrv_exe_idle);
+    ReleaseSRWLockExclusive(&ntsrv_exe_idle_lock);
+    if(error)return ntsrv_exe_finish(call,error);
+    ntsrv_exe_base_connection *peer=NULL;
     DWORD ticket=0;
     *server=OpenProcess(SYNCHRONIZE|PROCESS_QUERY_LIMITED_INFORMATION,FALSE,GetCurrentProcessId());
     if(!*server)error=GetLastError();
-    if(!error)error=OpenNtBaseServiceConnect(service,process,&peer,&ticket);
-    if(!error)error=OpenNtBaseServiceConnectionControls(peer,pid,ticket,shutdown,console_close,wow_task_close);
+    if(!error)error=ntsrv_exe_base_service_connect(ntsrv_exe_service,process,&peer,&ticket);
+    if(!error)error=ntsrv_exe_base_service_connection_controls(peer,pid,ticket,shutdown,console_close,wow_task_close);
     if(error){
-        if(peer)OpenNtBaseServiceDisconnect(peer);
+        if(peer)ntsrv_exe_base_service_disconnect(peer);
         if(*server)CloseHandle(*server);
         *server=NULL;
     }else{
         *connection=peer;
         *generation=ticket;
     }
-    AcquireSRWLockExclusive(&idle_lock);
-    --idle.pending;
-    ReleaseSRWLockExclusive(&idle_lock);
-    SetEvent(changed);
-    return finish(call,error);
+    AcquireSRWLockExclusive(&ntsrv_exe_idle_lock);
+    --ntsrv_exe_idle.pending;
+    ReleaseSRWLockExclusive(&ntsrv_exe_idle_lock);
+    SetEvent(ntsrv_exe_changed);
+    return ntsrv_exe_finish(call,error);
 }
 
 void __RPC_USER VDM_CONNECTION_rundown(VDM_CONNECTION connection)
 {
-    OpenNtBaseServiceDisconnect(connection);
-    SetEvent(changed);
+    ntsrv_exe_base_service_disconnect(connection);
+    SetEvent(ntsrv_exe_changed);
 }
 
-static DWORD authenticate(PEER_ARGS,DWORD *pid)
+static DWORD ntsrv_exe_authenticate(NTSRV_EXE_PEER_ARGS,DWORD *pid)
 {
-    DWORD error=broker_rpc_peer_process(&rpc_scope,binding,process,pid);
+    DWORD error=ntsrv_exe_broker_rpc_peer_process(&ntsrv_exe_rpc_scope,binding,process,pid);
     if(error)return error;
-    return OpenNtBaseServicePeer(connection,*pid,generation) ? 0 : ERROR_ACCESS_DENIED;
+    return ntsrv_exe_base_service_peer(connection,*pid,generation) ? 0 : ERROR_ACCESS_DENIED;
 }
 
-error_status_t Server_Disconnect(RPC_CALL,HANDLE process,DWORD generation,VDM_CONNECTION *connection)
+error_status_t Server_Disconnect(NTSRV_EXE_RPC_CALL,HANDLE process,DWORD generation,VDM_CONNECTION *connection)
 {
-    DWORD pid,error=authenticate(binding,*connection,process,generation,&pid);
+    DWORD pid,error=ntsrv_exe_authenticate(binding,*connection,process,generation,&pid);
     if(!error){
-        error=OpenNtBaseServiceDisconnect(*connection);
+        error=ntsrv_exe_base_service_disconnect(*connection);
         *connection=NULL;
-        SetEvent(changed);
+        SetEvent(ntsrv_exe_changed);
     }
-    return finish(call,error);
+    return ntsrv_exe_finish(call,error);
 }
 
-#define AUTH DWORD pid,error=authenticate(binding,connection,process,generation,&pid)
-#define OWNER connection,pid,generation
-#define FORWARD(method,...) do { \
-    AUTH; \
-    if(!error)error=OpenNtBaseService##method(OWNER,__VA_ARGS__); \
-    return finish(call,error); \
+#define NTSRV_EXE_AUTH DWORD pid,error=ntsrv_exe_authenticate(binding,connection,process,generation,&pid)
+#define NTSRV_EXE_OWNER connection,pid,generation
+#define NTSRV_EXE_FORWARD(method,...) do { \
+    NTSRV_EXE_AUTH; \
+    if(!error)error=method(NTSRV_EXE_OWNER,__VA_ARGS__); \
+    return ntsrv_exe_finish(call,error); \
 } while(0)
 
-error_status_t Server_RequestParticipantExit(PEER,DWORD action)
-{ FORWARD(RequestParticipantExit,action); }
-error_status_t Server_StartFrontend(PEER,hyper window,DWORD borrowed,HANDLE *root,HANDLE *cap,HANDLE *restored)
-{ FORWARD(StartFrontend,window,borrowed,root,cap,restored); }
-error_status_t Server_JoinFrontend(PEER,HANDLE frontend,HANDLE execution,HANDLE *root,DWORD *ticket)
-{ FORWARD(JoinFrontend,frontend,execution,root,ticket); }
-error_status_t Server_AcquireConsoleContext(PEER,HANDLE frontend,HANDLE *cap)
-{ FORWARD(AcquireConsoleContext,frontend,cap); }
-error_status_t Server_FrontendStartupResult(PEER,HANDLE cap,DWORD status)
-{ FORWARD(FrontendStartupResult,cap,status); }
-error_status_t Server_WaitFrontendConsoleRestored(PEER)
+error_status_t Server_RequestParticipantExit(NTSRV_EXE_PEER,DWORD action)
+{ NTSRV_EXE_FORWARD(ntsrv_exe_base_service_request_participant_exit,action); }
+error_status_t Server_StartFrontend(NTSRV_EXE_PEER,hyper window,DWORD borrowed,HANDLE *root,HANDLE *cap,HANDLE *restored)
+{ NTSRV_EXE_FORWARD(ntsrv_exe_base_service_start_frontend,window,borrowed,root,cap,restored); }
+error_status_t Server_JoinFrontend(NTSRV_EXE_PEER,HANDLE frontend,HANDLE execution,HANDLE *root,DWORD *ticket)
+{ NTSRV_EXE_FORWARD(ntsrv_exe_base_service_join_frontend,frontend,execution,root,ticket); }
+error_status_t Server_AcquireConsoleContext(NTSRV_EXE_PEER,HANDLE frontend,HANDLE *cap)
+{ NTSRV_EXE_FORWARD(ntsrv_exe_base_service_acquire_console_context,frontend,cap); }
+error_status_t Server_FrontendStartupResult(NTSRV_EXE_PEER,HANDLE cap,DWORD status)
+{ NTSRV_EXE_FORWARD(ntsrv_exe_base_service_frontend_startup_result,cap,status); }
+error_status_t Server_WaitFrontendConsoleRestored(NTSRV_EXE_PEER)
 {
-    AUTH;
-    return finish(call,error ? error : OpenNtBaseServiceWaitFrontendConsoleRestored(OWNER));
+    NTSRV_EXE_AUTH;
+    return ntsrv_exe_finish(call,error ? error : ntsrv_exe_base_service_wait_frontend_console_restored(NTSRV_EXE_OWNER));
 }
-error_status_t Server_ReportConsoleMembers(PEER,DWORD count,DWORD *ids)
-{ FORWARD(ReportConsoleMembers,count,ids); }
-error_status_t Server_WorkerFrontendCapability(PEER,HANDLE *cap)
-{ FORWARD(WorkerFrontendCapability,cap); }
-error_status_t Server_RequestFrontend(PEER,HANDLE cap)
-{ FORWARD(RequestFrontend,cap); }
-error_status_t Server_RegisterFrontendRoot(PEER,HANDLE cap,common_frontend_key *key,HANDLE *event)
-{ FORWARD(RegisterFrontendRoot,cap,key,event); }
-error_status_t Server_RegisterEmbeddedFrontend(PEER,hyper vm,hyper incarnation,
+error_status_t Server_ReportConsoleMembers(NTSRV_EXE_PEER,DWORD count,DWORD *ids)
+{ NTSRV_EXE_FORWARD(ntsrv_exe_base_service_report_console_members,count,ids); }
+error_status_t Server_WorkerFrontendCapability(NTSRV_EXE_PEER,HANDLE *cap)
+{ NTSRV_EXE_FORWARD(ntsrv_exe_base_service_worker_frontend_capability,cap); }
+error_status_t Server_RequestFrontend(NTSRV_EXE_PEER,HANDLE cap)
+{ NTSRV_EXE_FORWARD(ntsrv_exe_base_service_request_frontend,cap); }
+error_status_t Server_RegisterFrontendRoot(NTSRV_EXE_PEER,HANDLE cap,common_frontend_key *key,HANDLE *event)
+{ NTSRV_EXE_FORWARD(ntsrv_exe_base_service_register_frontend_root,cap,key,event); }
+error_status_t Server_RegisterEmbeddedFrontend(NTSRV_EXE_PEER,hyper vm,hyper incarnation,
     common_frontend_key *key,HANDLE *notification,HANDLE *event)
 {
     common_protocol_frontend_location location={vm,incarnation};
-    FORWARD(RegisterEmbeddedFrontend,&location,key,notification,event);
+    NTSRV_EXE_FORWARD(ntsrv_exe_base_service_register_embedded_frontend,&location,key,notification,event);
 }
 
-#define NATIVE_ROOT AUTH; if(!error)error=OpenNtBaseServiceValidateNativeFrontend(OWNER,&key)
-error_status_t Server_RegisterFrontendLease(ROOT,hyper window,DWORD creator,DWORD borrowed,HANDLE restored)
+#define NTSRV_EXE_NATIVE_ROOT NTSRV_EXE_AUTH; if(!error)error=ntsrv_exe_base_service_validate_native_frontend(NTSRV_EXE_OWNER,&key)
+error_status_t Server_RegisterFrontendLease(NTSRV_EXE_ROOT,hyper window,DWORD creator,DWORD borrowed,HANDLE restored)
 {
-    NATIVE_ROOT;
-    if(!error)error=OpenNtBaseServiceRegisterFrontendLease(OWNER,window,creator,borrowed,restored);
-    return finish(call,error);
+    NTSRV_EXE_NATIVE_ROOT;
+    if(!error)error=ntsrv_exe_base_service_register_frontend_lease(NTSRV_EXE_OWNER,window,creator,borrowed,restored);
+    return ntsrv_exe_finish(call,error);
 }
-error_status_t Server_FrontendJoinCandidate(ROOT,DWORD *nonce,DWORD *candidate)
+error_status_t Server_FrontendJoinCandidate(NTSRV_EXE_ROOT,DWORD *nonce,DWORD *candidate)
 {
-    NATIVE_ROOT;
-    if(!error)error=OpenNtBaseServiceFrontendJoinCandidate(OWNER,nonce,candidate);
-    return finish(call,error);
+    NTSRV_EXE_NATIVE_ROOT;
+    if(!error)error=ntsrv_exe_base_service_frontend_join_candidate(NTSRV_EXE_OWNER,nonce,candidate);
+    return ntsrv_exe_finish(call,error);
 }
-error_status_t Server_FrontendJoinDecision(ROOT,DWORD nonce,DWORD same)
+error_status_t Server_FrontendJoinDecision(NTSRV_EXE_ROOT,DWORD nonce,DWORD same)
 {
-    NATIVE_ROOT;
-    if(!error)error=OpenNtBaseServiceFrontendJoinDecision(OWNER,nonce,same);
-    return finish(call,error);
+    NTSRV_EXE_NATIVE_ROOT;
+    if(!error)error=ntsrv_exe_base_service_frontend_join_decision(NTSRV_EXE_OWNER,nonce,same);
+    return ntsrv_exe_finish(call,error);
 }
-error_status_t Server_FrontendNotice(ROOT,DWORD action)
+error_status_t Server_FrontendNotice(NTSRV_EXE_ROOT,DWORD action)
 {
-    AUTH;
+    NTSRV_EXE_AUTH;
     if(!error && (action==COMMON_PROTOCOL_FE_NOTICE_QUIESCED || action==COMMON_PROTOCOL_FE_NOTICE_RESTORED || action==COMMON_PROTOCOL_FE_NOTICE_READY))
-        error=OpenNtBaseServiceValidateNativeFrontend(OWNER,&key);
+        error=ntsrv_exe_base_service_validate_native_frontend(NTSRV_EXE_OWNER,&key);
     if(!error)switch(action){
-    case COMMON_PROTOCOL_FE_NOTICE_DETACHED:error=OpenNtBaseServiceFrontendIoDisconnectedInstance(OWNER,&key);break;
-    case COMMON_PROTOCOL_FE_NOTICE_CLOSE:error=OpenNtBaseServiceCloseFrontendInstance(OWNER,&key);break;
-    case COMMON_PROTOCOL_FE_NOTICE_UNREGISTER:error=OpenNtBaseServiceUnregisterFrontendInstance(OWNER,&key);break;
-    case COMMON_PROTOCOL_FE_NOTICE_QUIESCED:error=OpenNtBaseServiceFrontendCloseQuiesced(OWNER);break;
-    case COMMON_PROTOCOL_FE_NOTICE_RESTORED:error=OpenNtBaseServiceFrontendConsoleRestored(OWNER);break;
-    case COMMON_PROTOCOL_FE_NOTICE_READY:error=OpenNtBaseServiceFrontendLeaseReady(OWNER);break;
+    case COMMON_PROTOCOL_FE_NOTICE_DETACHED:error=ntsrv_exe_base_service_frontend_io_disconnected_instance(NTSRV_EXE_OWNER,&key);break;
+    case COMMON_PROTOCOL_FE_NOTICE_CLOSE:error=ntsrv_exe_base_service_close_frontend_instance(NTSRV_EXE_OWNER,&key);break;
+    case COMMON_PROTOCOL_FE_NOTICE_UNREGISTER:error=ntsrv_exe_base_service_unregister_frontend_instance(NTSRV_EXE_OWNER,&key);break;
+    case COMMON_PROTOCOL_FE_NOTICE_QUIESCED:error=ntsrv_exe_base_service_frontend_close_quiesced(NTSRV_EXE_OWNER);break;
+    case COMMON_PROTOCOL_FE_NOTICE_RESTORED:error=ntsrv_exe_base_service_frontend_console_restored(NTSRV_EXE_OWNER);break;
+    case COMMON_PROTOCOL_FE_NOTICE_READY:error=ntsrv_exe_base_service_frontend_lease_ready(NTSRV_EXE_OWNER);break;
     default:error=ERROR_INVALID_PARAMETER;
     }
-    return finish(call,error);
+    return ntsrv_exe_finish(call,error);
 }
-error_status_t Server_RetireWorkerlessFrontend(ROOT,DWORD *retired)
-{ FORWARD(RetireFrontendInstance,&key,retired); }
-error_status_t Server_FrontendRequest(ROOT,DWORD *request,HANDLE *worker)
-{ FORWARD(FrontendRequestInstance,&key,request,worker); }
-error_status_t Server_AttachFrontendRequest(ROOT,DWORD request,HANDLE channel,HANDLE ready)
-{ FORWARD(AttachFrontendRequestInstance,&key,request,channel,ready); }
-error_status_t Server_WaitFrontend(PEER,HANDLE *channel,HANDLE *frontend,DWORD *ticket,HANDLE *ready)
-{ FORWARD(WaitFrontend,channel,frontend,ticket,ready); }
-error_status_t Server_WorkerIoCheckpoint(PEER,DWORD reason,DWORD request,DWORD *decision)
-{ FORWARD(WorkerIoCheckpoint,reason,request,decision); }
-error_status_t Server_WorkerIoTransition(PEER,DWORD action)
-{ FORWARD(WorkerIoTransition,action); }
+error_status_t Server_RetireWorkerlessFrontend(NTSRV_EXE_ROOT,DWORD *retired)
+{ NTSRV_EXE_FORWARD(ntsrv_exe_base_service_retire_frontend_instance,&key,retired); }
+error_status_t Server_FrontendRequest(NTSRV_EXE_ROOT,DWORD *request,HANDLE *worker)
+{ NTSRV_EXE_FORWARD(ntsrv_exe_base_service_frontend_request_instance,&key,request,worker); }
+error_status_t Server_AttachFrontendRequest(NTSRV_EXE_ROOT,DWORD request,HANDLE channel,HANDLE ready)
+{ NTSRV_EXE_FORWARD(ntsrv_exe_base_service_attach_frontend_request_instance,&key,request,channel,ready); }
+error_status_t Server_WaitFrontend(NTSRV_EXE_PEER,HANDLE *channel,HANDLE *frontend,DWORD *ticket,HANDLE *ready)
+{ NTSRV_EXE_FORWARD(ntsrv_exe_base_service_wait_frontend,channel,frontend,ticket,ready); }
+error_status_t Server_WorkerIoCheckpoint(NTSRV_EXE_PEER,DWORD reason,DWORD request,DWORD *decision)
+{ NTSRV_EXE_FORWARD(ntsrv_exe_base_service_worker_io_checkpoint,reason,request,decision); }
+error_status_t Server_WorkerIoTransition(NTSRV_EXE_PEER,DWORD action)
+{ NTSRV_EXE_FORWARD(ntsrv_exe_base_service_worker_io_transition,action); }
 
-error_status_t Server_StartNativeWorker(PEER,DWORD type,HANDLE *worker)
-{ FORWARD(StartNativeWorker,type,worker); }
-error_status_t Server_OpenNativeBackend(PEER,HANDLE *release)
+error_status_t Server_StartNativeWorker(NTSRV_EXE_PEER,DWORD type,HANDLE *worker)
+{ NTSRV_EXE_FORWARD(ntsrv_exe_base_service_start_native_worker,type,worker); }
+error_status_t Server_OpenNativeBackend(NTSRV_EXE_PEER,HANDLE *release)
 {
-    AUTH;
-    if(!error)error=OpenNtBaseServiceRegisterNativeBackend(OWNER,NULL);
-    if(!error)error=OpenNtBaseServiceWorkerIoReleaseEvent(OWNER,release);
-    return finish(call,error);
+    NTSRV_EXE_AUTH;
+    if(!error)error=ntsrv_exe_base_service_register_native_backend(NTSRV_EXE_OWNER,NULL);
+    if(!error)error=ntsrv_exe_base_service_worker_io_release_event(NTSRV_EXE_OWNER,release);
+    return ntsrv_exe_finish(call,error);
 }
-error_status_t Server_RegisterNativeBackend(PEER,HANDLE frontend)
-{ FORWARD(RegisterNativeBackend,frontend); }
-error_status_t Server_SubmitNativeRequest(PEER,DWORD operation,HANDLE frontend,
+error_status_t Server_RegisterNativeBackend(NTSRV_EXE_PEER,HANDLE frontend)
+{ NTSRV_EXE_FORWARD(ntsrv_exe_base_service_register_native_backend,frontend); }
+error_status_t Server_SubmitNativeRequest(NTSRV_EXE_PEER,DWORD operation,HANDLE frontend,
     VDM_NATIVE *start,HANDLE *target,HANDLE *receipt,DWORD *request)
-{ FORWARD(SubmitNativeRequest,operation,frontend,start,target,receipt,request); }
-error_status_t Server_GetNextNativeCommand(PEER_ARGS,VDM_NATIVE *start,HANDLE *caller,
+{ NTSRV_EXE_FORWARD(ntsrv_exe_base_service_submit_native_request,operation,frontend,start,target,receipt,request); }
+error_status_t Server_GetNextNativeCommand(NTSRV_EXE_PEER_ARGS,VDM_NATIVE *start,HANDLE *caller,
     HANDLE *execution,HANDLE *frontend,DWORD *request,DWORD *ticket)
 {
-    AUTH;
-    return error ? error : OpenNtBaseServiceGetNextNativeCommand(OWNER,start,caller,
+    NTSRV_EXE_AUTH;
+    return error ? error : ntsrv_exe_base_service_get_next_native_command(NTSRV_EXE_OWNER,start,caller,
         execution,frontend,request,ticket);
 }
-error_status_t Server_BindNativeTarget(PEER,DWORD request,HANDLE target,HANDLE receipt)
-{ FORWARD(BindNativeTarget,request,target,receipt); }
-error_status_t Server_NativeStartupResult(PEER,DWORD ticket,DWORD request,DWORD status,
+error_status_t Server_BindNativeTarget(NTSRV_EXE_PEER,DWORD request,HANDLE target,HANDLE receipt)
+{ NTSRV_EXE_FORWARD(ntsrv_exe_base_service_bind_native_target,request,target,receipt); }
+error_status_t Server_NativeStartupResult(NTSRV_EXE_PEER,DWORD ticket,DWORD request,DWORD status,
     HANDLE target,HANDLE receipt)
-{ FORWARD(NativeStartupResult,ticket,request,status,target,receipt); }
-error_status_t Server_CompleteWorkerChannel(PEER,DWORD request,DWORD code,DWORD io_error,DWORD flags)
-{ FORWARD(CompleteNativeRequest,request,code,io_error,flags); }
-error_status_t Server_FinishNativeRequest(PEER,DWORD request,DWORD *code,DWORD *completed)
-{ FORWARD(FinishNativeRequest,request,code,completed); }
+{ NTSRV_EXE_FORWARD(ntsrv_exe_base_service_native_startup_result,ticket,request,status,target,receipt); }
+error_status_t Server_CompleteWorkerChannel(NTSRV_EXE_PEER,DWORD request,DWORD code,DWORD io_error,DWORD flags)
+{ NTSRV_EXE_FORWARD(ntsrv_exe_base_service_complete_native_request,request,code,io_error,flags); }
+error_status_t Server_FinishNativeRequest(NTSRV_EXE_PEER,DWORD request,DWORD *code,DWORD *completed)
+{ NTSRV_EXE_FORWARD(ntsrv_exe_base_service_finish_native_request,request,code,completed); }
 
-error_status_t Server_First(PEER,DWORD *first)
-{ FORWARD(First,first); }
-static DWORD copy_attachment(HANDLE source,HANDLE *out)
+error_status_t Server_First(NTSRV_EXE_PEER,DWORD *first)
+{ NTSRV_EXE_FORWARD(ntsrv_exe_base_service_first,first); }
+static DWORD ntsrv_exe_copy_attachment(HANDLE source,HANDLE *out)
 {
     HANDLE self=GetCurrentProcess();
     *out=NULL;
     return source ? lib_win32_handle_duplicate(self,source,self,out) : 0;
 }
-error_status_t Server_Check(PEER,VDM_CHECK *input,DWORD nf,HANDLE *files,DWORD np,HANDLE *pipes,
+error_status_t Server_Check(NTSRV_EXE_PEER,VDM_CHECK *input,DWORD nf,HANDLE *files,DWORD np,HANDLE *pipes,
     HANDLE *parent,DWORD *receipt,VDM_CHECK_RESULT *output)
 {
-    AUTH;
+    NTSRV_EXE_AUTH;
     HANDLE streams[3]={0},event=NULL;
     uint32_t token=0;
     for(unsigned i=0;!error && i<3;i++){
@@ -299,36 +299,36 @@ error_status_t Server_Check(PEER,VDM_CHECK *input,DWORD nf,HANDLE *files,DWORD n
         else if(slot>3 && slot<=3+np && pipes)streams[i]=pipes[slot-4];
         if(!streams[i])error=ERROR_INVALID_HANDLE;
     }
-    if(!error)error=OpenNtBaseServiceCheck(OWNER,input,streams,output,&event,&token);
-    if(!error)error=copy_attachment(event,parent);
+    if(!error)error=ntsrv_exe_base_service_check(NTSRV_EXE_OWNER,input,streams,output,&event,&token);
+    if(!error)error=ntsrv_exe_copy_attachment(event,parent);
     *receipt=error ? 0 : token;
-    return finish(call,error);
+    return ntsrv_exe_finish(call,error);
 }
-error_status_t Server_StartVdmWorker(PEER,DWORD chars,WCHAR *environment,DWORD show,
+error_status_t Server_StartVdmWorker(NTSRV_EXE_PEER,DWORD chars,WCHAR *environment,DWORD show,
     HANDLE frontend,HANDLE *worker,HANDLE *parent,DWORD *receipt)
 {
-    AUTH;
+    NTSRV_EXE_AUTH;
     *worker=*parent=NULL;
     *receipt=0;
-    if(!error)error=OpenNtBaseServiceStartVdmWorker(OWNER,chars,environment,show,frontend,worker,parent,receipt);
-    return finish(call,error);
+    if(!error)error=ntsrv_exe_base_service_start_vdm_worker(NTSRV_EXE_OWNER,chars,environment,show,frontend,worker,parent,receipt);
+    return ntsrv_exe_finish(call,error);
 }
-error_status_t Server_Get(PEER,VDM_GET *input,HANDLE *wait,HANDLE *pipes,HANDLE *files,
+error_status_t Server_Get(NTSRV_EXE_PEER,VDM_GET *input,HANDLE *wait,HANDLE *pipes,HANDLE *files,
     VDM_GET_RESULT *output)
 {
-    DWORD pid,error=broker_rpc_peer_process(&rpc_scope,binding,process,&pid),count=0;
+    DWORD pid,error=ntsrv_exe_broker_rpc_peer_process(&ntsrv_exe_rpc_scope,binding,process,&pid),count=0;
     HANDLE streams[3]={0},borrowed=NULL;
     *wait=NULL;
     ZeroMemory(output,sizeof(*output));
-    if(!error)error=OpenNtBaseServiceGet(OWNER,input,output,&borrowed,streams,&count);
-    if(!error)error=copy_attachment(borrowed,wait);
+    if(!error)error=ntsrv_exe_base_service_get(NTSRV_EXE_OWNER,input,output,&borrowed,streams,&count);
+    if(!error)error=ntsrv_exe_copy_attachment(borrowed,wait);
     /* Each RPC slot consumes its own reference, even when several streams
      * shared a single receipt. Keep only first occurrences on failure. */
     for(unsigned i=0;i<3;i++){
         pipes[i]=files[i]=NULL;
         for(unsigned j=0;j<i && streams[i];j++)if(streams[j]==streams[i]){
             streams[i]=NULL;
-            if(!error)error=copy_attachment(streams[j],&streams[i]);
+            if(!error)error=ntsrv_exe_copy_attachment(streams[j],&streams[i]);
             break;
         }
     }
@@ -342,91 +342,91 @@ error_status_t Server_Get(PEER,VDM_GET *input,HANDLE *wait,HANDLE *pipes,HANDLE 
         *wait=NULL;
         common_base_srv_release_get_command(output);
     }
-    return finish(call,error);
+    return ntsrv_exe_finish(call,error);
 }
-error_status_t Server_Exit(PEER,DWORD wow,DWORD task,DWORD *close_wait)
+error_status_t Server_Exit(NTSRV_EXE_PEER,DWORD wow,DWORD task,DWORD *close_wait)
 {
-    AUTH;
+    NTSRV_EXE_AUTH;
     BOOL close=FALSE;
-    if(!error)error=OpenNtBaseServiceExit(OWNER,wow,task,&close);
+    if(!error)error=ntsrv_exe_base_service_exit(NTSRV_EXE_OWNER,wow,task,&close);
     *close_wait=close;
-    return finish(call,error);
+    return ntsrv_exe_finish(call,error);
 }
-error_status_t Server_ExitCode(PEER,DWORD receipt,DWORD *code)
-{ FORWARD(ExitCode,receipt,code); }
-error_status_t Server_Reenter(PEER,DWORD increment)
-{ FORWARD(Reenter,increment); }
-error_status_t Server_RegisterWowExec(PEER,DWORD window)
-{ FORWARD(RegisterWowExec,window); }
-error_status_t Server_WowStarted(PEER,DWORD task)
-{ FORWARD(WowStarted,task); }
-error_status_t Server_WowStartup(PEER,DWORD receipt,HANDLE *event,DWORD *started)
+error_status_t Server_ExitCode(NTSRV_EXE_PEER,DWORD receipt,DWORD *code)
+{ NTSRV_EXE_FORWARD(ntsrv_exe_base_service_exit_code,receipt,code); }
+error_status_t Server_Reenter(NTSRV_EXE_PEER,DWORD increment)
+{ NTSRV_EXE_FORWARD(ntsrv_exe_base_service_reenter,increment); }
+error_status_t Server_RegisterWowExec(NTSRV_EXE_PEER,DWORD window)
+{ NTSRV_EXE_FORWARD(ntsrv_exe_base_service_register_wow_exec,window); }
+error_status_t Server_WowStarted(NTSRV_EXE_PEER,DWORD task)
+{ NTSRV_EXE_FORWARD(ntsrv_exe_base_service_wow_started,task); }
+error_status_t Server_WowStartup(NTSRV_EXE_PEER,DWORD receipt,HANDLE *event,DWORD *started)
 {
-    AUTH;
+    NTSRV_EXE_AUTH;
     BOOL ready=FALSE;
     *event=NULL;
-    if(!error)error=OpenNtBaseServiceWowStartup(OWNER,receipt,event,&ready);
+    if(!error)error=ntsrv_exe_base_service_wow_startup(NTSRV_EXE_OWNER,receipt,event,&ready);
     *started=ready;
-    return finish(call,error);
+    return ntsrv_exe_finish(call,error);
 }
-error_status_t Server_BindWowTask(PEER,DWORD task,USHORT htask,hyper *identity)
+error_status_t Server_BindWowTask(NTSRV_EXE_PEER,DWORD task,USHORT htask,hyper *identity)
 {
-    AUTH;
+    NTSRV_EXE_AUTH;
     uint64_t id=0;
-    if(!error)error=OpenNtBaseServiceBindWowTask(OWNER,task,htask,&id);
+    if(!error)error=ntsrv_exe_base_service_bind_wow_task(NTSRV_EXE_OWNER,task,htask,&id);
     *identity=id;
-    return finish(call,error);
+    return ntsrv_exe_finish(call,error);
 }
-error_status_t Server_RetireWowTask(PEER,hyper identity)
-{ FORWARD(RetireWowTask,identity); }
-error_status_t Server_TakeWowTaskClose(PEER,hyper *identity)
+error_status_t Server_RetireWowTask(NTSRV_EXE_PEER,hyper identity)
+{ NTSRV_EXE_FORWARD(ntsrv_exe_base_service_retire_wow_task,identity); }
+error_status_t Server_TakeWowTaskClose(NTSRV_EXE_PEER,hyper *identity)
 {
-    AUTH;
+    NTSRV_EXE_AUTH;
     uint64_t id=0;
-    if(!error)error=OpenNtBaseServiceTakeWowTaskClose(OWNER,&id);
+    if(!error)error=ntsrv_exe_base_service_take_wow_task_close(NTSRV_EXE_OWNER,&id);
     *identity=id;
-    return finish(call,error);
+    return ntsrv_exe_finish(call,error);
 }
-error_status_t Server_FailWowTaskClose(PEER,hyper identity)
-{ FORWARD(FailWowTaskClose,identity); }
+error_status_t Server_FailWowTaskClose(NTSRV_EXE_PEER,hyper identity)
+{ NTSRV_EXE_FORWARD(ntsrv_exe_base_service_fail_wow_task_close,identity); }
 
-error_status_t Server_ObserveDosEventAsync(PEER,VERSION,const common_dos_observation *fact,DWORD gap)
+error_status_t Server_ObserveDosEventAsync(NTSRV_EXE_PEER,NTSRV_EXE_VERSION,const common_dos_observation *fact,DWORD gap)
 {
-    AUTH;
-    if(!error)error=verify_version(protocol,application_version);
-    if(!error)error=OpenNtBaseServiceObserveDosEvent(OWNER,fact,gap);
-    return finish(call,error);
+    NTSRV_EXE_AUTH;
+    if(!error)error=ntsrv_exe_verify_version(protocol,application_version);
+    if(!error)error=ntsrv_exe_base_service_observe_dos_event(NTSRV_EXE_OWNER,fact,gap);
+    return ntsrv_exe_finish(call,error);
 }
-error_status_t Server_ObserveNativeCreationAsync(VISITOR,HANDLE child,DWORD flags)
+error_status_t Server_ObserveNativeCreationAsync(NTSRV_EXE_VISITOR,HANDLE child,DWORD flags)
 {
-    DWORD pid,error=VISIT;
-    if(!error)error=OpenNtBaseServiceObserveNativeCreation(service,process,child,flags);
-    return finish(call,error);
+    DWORD pid,error=NTSRV_EXE_VISIT;
+    if(!error)error=ntsrv_exe_base_service_observe_native_creation(ntsrv_exe_service,process,child,flags);
+    return ntsrv_exe_finish(call,error);
 }
-error_status_t Server_TaskSnapshot(VISITOR,DWORD *count,DTASKMGR_WORKER **entries)
+error_status_t Server_TaskSnapshot(NTSRV_EXE_VISITOR,DWORD *count,DTASKMGR_WORKER **entries)
 {
-    DWORD pid,error=VISIT;
+    DWORD pid,error=NTSRV_EXE_VISIT;
     uint32_t n=0;
     uint64_t epoch;
     *entries=NULL;
-    if(!error)error=OpenNtBaseServiceSnapshotCopy(service,&epoch,entries,&n);
+    if(!error)error=ntsrv_exe_base_service_snapshot_copy(ntsrv_exe_service,&epoch,entries,&n);
     *count=n;
-    return finish(call,error);
+    return ntsrv_exe_finish(call,error);
 }
-error_status_t Server_WorkerTaskTrace(VISITOR,DTASKMGR_KEY *key,DWORD *coverage,
+error_status_t Server_WorkerTaskTrace(NTSRV_EXE_VISITOR,DTASKMGR_KEY *key,DWORD *coverage,
     DWORD *count,WORKER_TRACE_NODE **entries)
 {
-    DWORD pid,error=VISIT;
+    DWORD pid,error=NTSRV_EXE_VISIT;
     uint32_t flags=0,n=0;
     *entries=NULL;
-    if(!error)error=OpenNtBaseServiceTaskTrace(service,key,&flags,entries,&n);
+    if(!error)error=ntsrv_exe_base_service_task_trace(ntsrv_exe_service,key,&flags,entries,&n);
     *coverage=flags;
     *count=n;
-    return finish(call,error);
+    return ntsrv_exe_finish(call,error);
 }
-error_status_t Server_CloseManagementNode(VISITOR,DTASKMGR_KEY *key)
+error_status_t Server_CloseManagementNode(NTSRV_EXE_VISITOR,DTASKMGR_KEY *key)
 {
-    DWORD pid,error=VISIT;
-    if(!error)error=OpenNtBaseServiceCloseManagementNode(service,key);
-    return finish(call,error);
+    DWORD pid,error=NTSRV_EXE_VISIT;
+    if(!error)error=ntsrv_exe_base_service_close_management_node(ntsrv_exe_service,key);
+    return ntsrv_exe_finish(call,error);
 }

@@ -32,7 +32,7 @@ BOOL host_exint_hook(IS32 number, IS32 error)
 
 int main(int argc, char **argv)
 {
-    session owner;
+    ntvdm_exe_session owner;
     ULONG allocation = 0;
     IU32 dir, table, identity, gdt, first, second, guard;
     IU8 program[16] = {0xdb, 0xe3}; /* FNINIT */
@@ -64,8 +64,8 @@ int main(int argc, char **argv)
         program[index++] = 0x00; program[index++] = 0x12;
     }
     program[index++] = 0xd6; program[index++] = 0xfe;
-    session_initialize(&owner, 41);
-    if (!session_activate(&owner) || !session_thread_bind(&owner)) return 2;
+    ntvdm_exe_session_initialize(&owner, 41);
+    if (!ntvdm_exe_session_activate(&owner) || !ntvdm_exe_session_thread_bind(&owner)) return 2;
     sas_init(0x200000); c_cpu_init();
     if (VdmAllocateVirtualMemory(&allocation, 10u * 4096u, TRUE) != 0) return 2;
     dir = allocation; table = allocation + 4096u; identity = allocation + 2u * 4096u;

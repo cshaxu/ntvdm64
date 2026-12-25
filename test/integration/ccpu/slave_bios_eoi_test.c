@@ -42,11 +42,11 @@ static void slave_request(unsigned line)
 }
 int main(void)
 {
-    session owner;
+    ntvdm_exe_session owner;
     IU32 hook=0;
     unsigned line, round, before;
-    session_initialize(&owner,1);
-    if(!session_activate(&owner)||!session_thread_bind(&owner)) return 2;
+    ntvdm_exe_session_initialize(&owner,1);
+    if(!ntvdm_exe_session_activate(&owner)||!ntvdm_exe_session_thread_bind(&owner)) return 2;
     sas_init(0x200000); c_cpu_init(); io_init(); ica0_init(); ica1_init();
     /* Match the existing keyboard/PIC fixture's post-readiness boundary. */
     DelayIrqLine=0;
@@ -105,7 +105,7 @@ int main(void)
         CHECK(selected == -1 && eois[11] == before);
     }
     initialize(0);
-    sas_term(); (void)session_thread_unbind(&owner); (void)session_dispose_with_reason(&owner,NULL,NULL);
+    sas_term(); (void)session_thread_unbind(&owner); (void)ntvdm_exe_session_dispose_with_reason(&owner,NULL,NULL);
     fprintf(stderr,"SLAVE_BIOS_EOI checks=%u failures=%u\n",checks,failures);
     return failures?1:0;
 }

@@ -3,9 +3,9 @@
 #include "common/base-srv/scope_interface.h"
 #include "lib-win32/process-launch/child_interface.h"
 
-DWORD broker_worker_start(OPENNT_BASE_CONNECTION *owner,DWORD pid,DWORD generation,
+DWORD ntsrv_exe_broker_worker_start(ntsrv_exe_base_connection *owner,DWORD pid,DWORD generation,
     uint64_t reservation,PCWSTR image,PWSTR command,void *environment,DWORD flags,
-    const STARTUPINFOW *startup,broker_worker_admit admit,void *context,HANDLE *worker)
+    const STARTUPINFOW *startup,ntsrv_exe_broker_worker_admit admit,void *context,HANDLE *worker)
 {
     PROCESS_INFORMATION child={0};
     STARTUPINFOW defaults={sizeof(defaults)};
@@ -18,7 +18,7 @@ DWORD broker_worker_start(OPENNT_BASE_CONNECTION *owner,DWORD pid,DWORD generati
         return GetLastError();
     if(!lib_win32_process_observation_retain(child.hProcess,&result))error=GetLastError();
     if(!error && reservation)
-        error=OpenNtBaseServicePrepareWorker(owner,pid,generation,reservation,child.hProcess);
+        error=ntsrv_exe_base_service_prepare_worker(owner,pid,generation,reservation,child.hProcess);
     if(!error && admit)error=admit(context,child.hProcess);
     error=lib_win32_process_launch_commit(&child,error,TRUE);
     if(error){

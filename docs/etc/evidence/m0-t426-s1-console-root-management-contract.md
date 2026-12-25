@@ -14,13 +14,13 @@ Inspect current production owners, not historical component names:
 
 ```powershell
 git status --short
-Get-Content src/ntsrv-exe/opennt/include/service_internal.h -Raw
-Get-Content src/ntsrv-exe/opennt/source/management.c -Raw
-Get-Content src/ntsrv-exe/opennt/source/lifecycle.c -Raw
-Get-Content src/ntsrv-exe/opennt/source/frontend_registry.c
-Get-Content src/ntsrv-exe/opennt/source/service_core.c
-Get-Content src/ntsrv-exe/opennt/source/worker_registry.c
-Get-Content src/ntsrv-exe/opennt/source/native_commands.c
+Get-Content src/ntsrv-exe/service/include/service_internal.h -Raw
+Get-Content src/ntsrv-exe/service/source/management.c -Raw
+Get-Content src/ntsrv-exe/service/source/lifecycle.c -Raw
+Get-Content src/ntsrv-exe/service/source/frontend_registry.c
+Get-Content src/ntsrv-exe/service/source/service_core.c
+Get-Content src/ntsrv-exe/service/source/worker_registry.c
+Get-Content src/ntsrv-exe/service/source/native_commands.c
 Get-Content src/ntsrv-exe/main.c
 Get-Content src/ntmon-exe/main.c
 Get-Content src/common/rpc/management.c
@@ -38,15 +38,15 @@ is needed for this audit. Unrelated work remains preserved.
 
 | Requirement / source | Current fact | Smallest implementation boundary |
 | --- | --- | --- |
-| [management.c](../../../src/ntsrv-exe/opennt/source/management.c), OpenNtBaseServiceSnapshot | Enumerates worker_watches only, sorts by sequence/task. Root connections and independent gui_records are absent. | One expanded management projection; roots from authenticated existing connections, workers from watches, GUI targets from existing records. No new task graph. |
+| [management.c](../../../src/ntsrv-exe/service/management.c), OpenNtBaseServiceSnapshot | Enumerates worker_watches only, sorts by sequence/task. Root connections and independent gui_records are absent. | One expanded management projection; roots from authenticated existing connections, workers from watches, GUI targets from existing records. No new task graph. |
 | [service.idl](../../../src/common/protocol/service.idl), DTASKMGR_WORKER / TaskSnapshot | PID-only wire identity; internal sequence and service epoch are discarded by Server_TaskSnapshot. | Copied management node DTO with service instance, node category and stable generation/key; retain PID as display only. |
 | [base_process.c](https://github.com/cshaxu/ntvdm64/blob/5644654d3ffaa78a4938d1fa7701b1ea94439395/src/compat/base_process.c), OpenNtBaseRegisterProcess | Nonzero monotonically assigned process sequence, overflow rejected; pinned actual process handle. | Reuse sequence with service-instance identity; never authorize by current PID alone. |
-| [frontend_registry.c](../../../src/ntsrv-exe/opennt/source/frontend_registry.c), RegisterFrontendRoot / RegisterFrontendLease | Validates NTSRV-created exact process/event, stores Console lease and creator generation; exit watch signals existing service event. | Sample root age from its authenticated process; projection never invents launch ancestry. |
+| [frontend_registry.c](../../../src/ntsrv-exe/service/frontend_registry.c), RegisterFrontendRoot / RegisterFrontendLease | Validates NTSRV-created exact process/event, stores Console lease and creator generation; exit watch signals existing service event. | Sample root age from its authenticated process; projection never invents launch ancestry. |
 | Same file, service_clear_frontend | Deletes Console contexts/routes before connection free. Native native_root remains generation, but DOS no longer has a root descriptor after rundown. | Capture explicit management association at authenticated bind and retain a minimal missing-root descriptor before destructive rundown. Never keep a freed root pointer or preserve a live transport. |
-| [service_core.c](../../../src/ntsrv-exe/opennt/source/service_core.c), worker Connect; [worker_registry.c](../../../src/ntsrv-exe/opennt/source/worker_registry.c), native registration | Watches pin worker process/creation time; DOS uses authenticated Console/context matching, native binds native_root; shared WOW excluded. | Persist management root generation on the existing watch at these proven binding transitions, including later route binding. Do not equate a released I/O channel with lost association. |
-| [lifecycle.c](../../../src/ntsrv-exe/opennt/source/lifecycle.c), FrontendUsage / service_root_has_worker | Reads admitted pending/native activity and original DOS records; root/worker census excludes shared WOW. | Read-only management BUSY/IDLE projection, not a new readiness/retirement policy. Combine admission, original active records and handoff facts. |
+| [service_core.c](../../../src/ntsrv-exe/service/service_core.c), worker Connect; [worker_registry.c](../../../src/ntsrv-exe/service/worker_registry.c), native registration | Watches pin worker process/creation time; DOS uses authenticated Console/context matching, native binds native_root; shared WOW excluded. | Persist management root generation on the existing watch at these proven binding transitions, including later route binding. Do not equate a released I/O channel with lost association. |
+| [lifecycle.c](../../../src/ntsrv-exe/service/lifecycle.c), FrontendUsage / service_root_has_worker | Reads admitted pending/native activity and original DOS records; root/worker census excludes shared WOW. | Read-only management BUSY/IDLE projection, not a new readiness/retirement policy. Combine admission, original active records and handoff facts. |
 | management.c, original record readers | DOS depth counts BUSY/TO_TAKE; READY PermCom and returned receipt-only records are not running children. WOW dispatched/task list remains original. Native Direct records/inflight determine native depth. | Retain these readers and locks. Blocked parents remain BUSY; unknown/startup/control-binding gaps must not silently become IDLE. No descendant count or Console-member stack. |
-| [native_commands.c](../../../src/ntsrv-exe/opennt/source/native_commands.c), BindNativeTarget / NativeStarted | Actual GUI process is pinned while suspended; record moves to service gui_records after startup. Carrier occupancy released; GUI exits independently. Handle currently query/synchronize only. | Top-level GUI_TARGET row, kind=2, depth=1 while live; process age from actual target. Stable GUI key must survive carrier exit. DEL requires a narrowly retained target terminate right at authenticated bind, never reopening a displayed PID or killing carrier. |
+| [native_commands.c](../../../src/ntsrv-exe/service/native_commands.c), BindNativeTarget / NativeStarted | Actual GUI process is pinned while suspended; record moves to service gui_records after startup. Carrier occupancy released; GUI exits independently. Handle currently query/synchronize only. | Top-level GUI_TARGET row, kind=2, depth=1 while live; process age from actual target. Stable GUI key must survive carrier exit. DEL requires a narrowly retained target terminate right at authenticated bind, never reopening a displayed PID or killing carrier. |
 | lifecycle.c, TerminateWorker | Native session stop and closed ack then actual carrier exit; DOS/WOW existing termination branch. PID-only selector. | Stable-node selector resolves exact watch; preserve owner-specific close and failure result. No new recursive termination. |
 | [session_service.c](../../../src/ntcon-exe/session_service.c), frontend pump; frontend_registry.c, Console-return ack | Existing retire event means park/return lease, not necessarily root death. Broker frontend_closing/state wake determines full retirement. | Root DEL sets NTSRV's existing closing barrier and signals state wake; do not just set lease-retire event and claim root closed. Report success only after actual root exit and required borrowed-Console restore ack. |
 | [main.c](../../../src/ntmon-exe/main.c), selection/render/input | selected_pid and confirm_pid, flat list, no STATE column; title correct. Footer UP/DOWN=Select DEL=Kill F3=Exit and VK_F3 disagree with approved contract. | Stable selection/confirmation, tree/columns, approved exact three controls; no UNBOUND heading, MISSING DEL no RPC. ESC cancels confirmation, otherwise exits. |

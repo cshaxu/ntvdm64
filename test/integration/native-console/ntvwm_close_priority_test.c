@@ -9,13 +9,13 @@ static unsigned unexpected_start;
 static HANDLE unexpected_thread(void){++unexpected_start;return NULL;}
 static worker_base_input_watch *unexpected_watch(void){++unexpected_start;return NULL;}
 #define wmain ntvwm_unused_entry
-#define ntvwm_console_close test_console_close
+#define ntvwm_exe_console_close test_console_close
 #define CreateThread(a,b,c,d,e,f) unexpected_thread()
 #define worker_base_input_watch_create(a,b,c,d,e,f,g,h,i,j) unexpected_watch()
 #include "ntvwm-exe/main.c"
 #undef worker_base_input_watch_create
 #undef CreateThread
-#undef ntvwm_console_close
+#undef ntvwm_exe_console_close
 #undef wmain
 #include <stdlib.h>
 
@@ -30,9 +30,9 @@ DWORD common_base_srv_client_request_participant_exit(void)
 { InterlockedIncrement(&exit_requests);SetEvent(observed_request);return ERROR_SUCCESS; }
 void compat_console_ntvwm_trace_error(const char *phase,DWORD request,DWORD error)
 { printf("trace %s request=%lu error=%lu\n",phase,request,error);fflush(stdout); }
-void ntvwm_console_guard_stop(ntvwm_console_guard *guard){(void)guard;}
-static DWORD WINAPI lose_service(void *context){service_lost(context);return 0;}
-static DWORD WINAPI report_fault(void *context){request_fault_exit(context,ERROR_WRITE_FAULT);return 0;}
+void ntvwm_exe_console_guard_stop(ntvwm_exe_console_guard *guard){(void)guard;}
+static DWORD WINAPI lose_service(void *context){ntvwm_exe_service_lost(context);return 0;}
+static DWORD WINAPI report_fault(void *context){ntvwm_exe_request_fault_exit(context,ERROR_WRITE_FAULT);return 0;}
 DWORD test_console_close(void)
 {
     return SetEvent(observed_close) ? close_error : GetLastError();
@@ -41,7 +41,7 @@ int wmain(int argc,WCHAR **argv)
 {
     unsigned failures=0,mode;
     if(argc==4) {
-        native_membership state={0};CRITICAL_SECTION lock;
+        ntvwm_exe_native_membership state={0};CRITICAL_SECTION lock;
         /* Match Connect's real wait-only process handle, not a pseudo-handle. */
         if(!DuplicateHandle(GetCurrentProcess(),GetCurrentProcess(),GetCurrentProcess(),
             &state.server,SYNCHRONIZE,FALSE,0))return GetLastError();
@@ -62,7 +62,7 @@ int wmain(int argc,WCHAR **argv)
                  * reported by an otherwise fully initialized membership. */
                 CloseHandle(state.stop_requested);state.stop_requested=NULL;
                 state.quit=NULL;
-                if(membership_initialize(&state)!=ERROR_NOT_ENOUGH_MEMORY ||
+                if(ntvwm_exe_membership_initialize(&state)!=ERROR_NOT_ENOUGH_MEMORY ||
                     state.shutdown!=shutdown || state.console_close!=console_close ||
                     WaitForSingleObject(shutdown,0)!=WAIT_TIMEOUT ||
                     WaitForSingleObject(console_close,0)!=WAIT_TIMEOUT || state.thread || unexpected_start)
@@ -74,7 +74,7 @@ int wmain(int argc,WCHAR **argv)
                 exit_requests!=1 || WaitForSingleObject(observed_close,0)!=WAIT_TIMEOUT ||
                 WaitForSingleObject(reporter,0)!=WAIT_TIMEOUT)return ERROR_INVALID_STATE;
             /* Acceptance and the local admission stop are not permission. */
-            close_if_requested(&state);
+            ntvwm_exe_close_if_requested(&state);
             if(WaitForSingleObject(observed_close,0)!=WAIT_TIMEOUT)return ERROR_INVALID_STATE;
             SetEvent(mode==6 ? state.console_close : state.shutdown);
             WaitForSingleObject(reporter,10000);
@@ -94,7 +94,7 @@ int wmain(int argc,WCHAR **argv)
             return ERROR_INVALID_STATE; /* Production shutdown must exit. */
         }
         /* quit is already set: cancellation must not hide a broker close. */
-        close_if_requested(&state);
+        ntvwm_exe_close_if_requested(&state);
         CloseHandle(state.shutdown);CloseHandle(state.stop_requested);CloseHandle(state.console_close);CloseHandle(state.server);
         DeleteCriticalSection(&lock);
         return mode && mode!=2 ? ERROR_INVALID_STATE : ERROR_PROCESS_ABORTED;

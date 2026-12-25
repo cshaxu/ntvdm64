@@ -13,7 +13,7 @@ static int wait_hidden(HWND window)
 static int exercise(FILE *report,BOOL target)
 {
     HWND carrier=GetConsoleWindow(),other;
-    ntvwm_console_guard *guard=NULL;
+    ntvwm_exe_console_guard *guard=NULL;
     DWORD before,after,pid=0;unsigned round;
     if(!carrier)return 2;
     GetWindowThreadProcessId(carrier,&pid);
@@ -23,13 +23,13 @@ static int exercise(FILE *report,BOOL target)
     if(!other)return 3;
     ShowWindow(other,SW_SHOWNOACTIVATE);
     if(!target) {
-        if(ntvwm_console_guard_start(NULL,&guard) || guard)return 4;
-        if(ntvwm_console_hide(NULL))return 5;
-        ntvwm_console_guard_stop(NULL);
+        if(ntvwm_exe_console_guard_start(NULL,&guard) || guard)return 4;
+        if(ntvwm_exe_console_hide(NULL))return 5;
+        ntvwm_exe_console_guard_stop(NULL);
     }
     GetProcessHandleCount(GetCurrentProcess(),&before);
     for(round=0;round<(target ? 3u : 30u);++round) {
-        if(!target && ntvwm_console_guard_start(carrier,&guard))return 6;
+        if(!target && ntvwm_exe_console_guard_start(carrier,&guard))return 6;
         /* Synchronous show ensures the subsequent hidden assertion cannot
          * pass merely because the show request has not yet been processed. */
         ShowWindow(carrier,SW_SHOWNOACTIVATE);
@@ -39,7 +39,7 @@ static int exercise(FILE *report,BOOL target)
             /* Queue another show immediately before stop: join/unhook must
              * finish before caller detaches, without use-after-free. */
             ShowWindow(carrier,SW_SHOWNOACTIVATE);
-            ntvwm_console_guard_stop(guard);guard=NULL;
+            ntvwm_exe_console_guard_stop(guard);guard=NULL;
             Sleep(30); /* Drain already posted asynchronous hide requests. */
             ShowWindow(carrier,SW_SHOWNOACTIVATE);
             Sleep(30);

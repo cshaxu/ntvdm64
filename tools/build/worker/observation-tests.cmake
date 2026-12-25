@@ -60,7 +60,7 @@ worker_link("dem-directory-reset-test.exe"
   "kernel32.lib ntdll.lib user32.lib gdi32.lib advapi32.lib rpcrt4.lib shell32.lib ole32.lib legacy_stdio_definitions.lib"
   INPUTS "obj/tests/dem_directory_reset_test.obj" ${ccpu_memory_inputs})
 
-set(redirector_profile "/nologo /TC /c /MT /W4 /DNTVDM /DCPU_40_STYLE /DCCPU /DWIN_32 /DVDMREDIR_DLL /I\"${NTVDM_REPO}/src\" /I\"${NTVDM_REPO}/src/compat/include\" /I\"${NTVDM_REPO}/src/ntvdm-exe/softpc/include\" /FI\"${NTVDM_REPO}/test/integration/compat/redirector_oem_fixture_binding.h\"")
+set(redirector_profile "/nologo /TC /c /MT /W4 /DNTVDM /DCPU_40_STYLE /DCCPU /DWIN_32 /DVDMREDIR_DLL /I\"${NTVDM_REPO}/src\" /I\"${NTVDM_REPO}/src/compat/include\" /I\"${NTVDM_REPO}/src/ntvdm-exe/softpc\" /FI\"${NTVDM_REPO}/test/integration/compat/redirector_oem_fixture_binding.h\"")
 set(redirector_fixture)
 foreach(source IN ITEMS
     src/compat/redirector/redirector_copy.c
@@ -114,7 +114,7 @@ foreach(pair IN ITEMS "softpc-delay-heartbeat|softpc_delay_heartbeat_fixture|nt_
 endforeach()
 add_custom_target(host-thread-boundaries DEPENDS "${CMAKE_BINARY_DIR}/softpc-delay-heartbeat.exe"
   "${CMAKE_BINARY_DIR}/softpc-ica-lock.exe")
-set(callback_profile "/I\"${NTVDM_REPO}/src/mvdm-host/wow32\" /I\"${NTVDM_REPO}/tools/build/wow32/include\" ${profile_1} /I\"${NTVDM_REPO}/src/wow32-dll/include\" /DWOW_ORIGINAL_THUNK_BUILD /Gy")
+set(callback_profile "/I\"${NTVDM_REPO}/src/mvdm-host/wow32\" /I\"${NTVDM_REPO}/tools/build/wow32/include\" ${profile_1} /I\"${NTVDM_REPO}/src/wow32-dll\" /DWOW_ORIGINAL_THUNK_BUILD /Gy")
 set(callback_objects)
 foreach(source IN ITEMS t335_s3_original_callback_ccpu_fixture t335_s3_wcall16_unreachable_seams t335_s3_callback_test_boundary)
   set(extra)

@@ -42,8 +42,8 @@ static HANDLE usage_seen,park_seen;
 static BOOL fault_mode;
 static HANDLE fault_seen,quiesced_seen,restore_seen;
 static DWORD fault_reports,fault_report_error,restore_error,restore_calls;
-const frontend_base_ops frontend_console_ops={frontend_retire_console,frontend_prepare_requests};
-HANDLE frontend_session_ready(frontend_session *value){CHECK(value);return ready;}
+const frontend_base_ops ntcon_exe_frontend_console_ops={ntcon_exe_frontend_retire_console,ntcon_exe_frontend_prepare_requests};
+HANDLE ntcon_exe_frontend_session_ready(ntcon_exe_frontend_session *value){CHECK(value);return ready;}
 DWORD common_base_srv_client_start_frontend(uint64_t window,BOOL borrowed,HANDLE *root,
     HANDLE *capability,HANDLE *restored)
 {
@@ -53,7 +53,7 @@ DWORD common_base_srv_client_start_frontend(uint64_t window,BOOL borrowed,HANDLE
     CHECK(DuplicateHandle(GetCurrentProcess(),notification,GetCurrentProcess(),capability,SYNCHRONIZE,TRUE,0));
     CHECK(DuplicateHandle(GetCurrentProcess(),GetCurrentProcess(),GetCurrentProcess(),root,SYNCHRONIZE,FALSE,0));
     retirement_state=CreateEventW(NULL,FALSE,FALSE,NULL);CHECK(retirement_state);
-    return frontend_service_start_process(&fixture_frontend,notification,retirement_state,&fixture_service);
+    return ntcon_exe_frontend_service_start_process(&fixture_frontend,notification,retirement_state,&fixture_service);
 }
 DWORD common_base_srv_client_frontend_notice(const common_frontend_key *key,enum common_protocol_frontend_notice action)
 {
@@ -72,10 +72,10 @@ DWORD common_base_srv_client_frontend_notice(const common_frontend_key *key,enum
 DWORD common_base_srv_client_wait_frontend_console_restored(void)
 { ++completion_calls;return completion_error; }
 /* This fixture exercises scope/channel lifetime, not native presentation. */
-struct frontend_session { fixture_channel *channel; };
-DWORD frontend_session_create(frontend_session **out)
+struct ntcon_exe_frontend_session { fixture_channel *channel; };
+DWORD ntcon_exe_frontend_session_create(ntcon_exe_frontend_session **out)
 { *out=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,sizeof(**out));return *out ? 0 : ERROR_NOT_ENOUGH_MEMORY; }
-DWORD frontend_session_retire(frontend_session *value,BOOL park)
+DWORD ntcon_exe_frontend_session_retire(ntcon_exe_frontend_session *value,BOOL park)
 {
     CHECK(value);
     if(park){CHECK(retirement_mode);InterlockedIncrement(&park_calls);CHECK(SetEvent(park_seen));return 0;}
@@ -102,7 +102,7 @@ DWORD common_base_srv_client_retire_workerless_frontend(const common_frontend_ke
     }
     return ERROR_SUCCESS;
 }
-DWORD frontend_session_destroy(frontend_session *value) { if(value)HeapFree(GetProcessHeap(),0,value);return 0; }
+DWORD ntcon_exe_frontend_session_destroy(ntcon_exe_frontend_session *value) { if(value)HeapFree(GetProcessHeap(),0,value);return 0; }
 DWORD common_base_srv_client_submit_native_request(DWORD op,HANDLE capability,VDM_NATIVE *start,HANDLE *out,HANDLE *receipt,DWORD *request)
 {
     CHECK(op==COMMON_CODEC_NATIVE_REQUEST_LAUNCH && capability && !common_codec_native_launch_validate(start));*out=*receipt=NULL;*request=0;
@@ -172,7 +172,7 @@ static DWORD WINAPI channel_main(void *value)
 DWORD frontend_base_channel_open(frontend_base_service *base,DWORD request,HANDLE worker)
 {
     fixture_channel *channel;
-    CHECK(base->context && !base->reader && !((frontend_session *)base->context)->channel);
+    CHECK(base->context && !base->reader && !((ntcon_exe_frontend_session *)base->context)->channel);
     CloseHandle(worker);
     CHECK(request && created<COUNT);
     channel=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,sizeof(*channel));
@@ -183,14 +183,14 @@ DWORD frontend_base_channel_open(frontend_base_service *base,DWORD request,HANDL
     channel->thread=CreateThread(NULL,0,channel_main,channel,0,NULL);
     CHECK(channel->thread);
     channels[created++]=channel;
-    ((frontend_session *)base->context)->channel=channel;
+    ((ntcon_exe_frontend_session *)base->context)->channel=channel;
     base->reader=channel->thread;
     CHECK(SetEvent(ready));
     return 0;
 }
 DWORD frontend_base_channel_close(frontend_base_service *base)
 {
-    fixture_channel *channel=((frontend_session *)base->context)->channel;
+    fixture_channel *channel=((ntcon_exe_frontend_session *)base->context)->channel;
     if(!channel)return ERROR_SUCCESS;
     CHECK(channel->thread==base->reader);
     CHECK(SetEvent(channel->release));
@@ -198,7 +198,7 @@ DWORD frontend_base_channel_close(frontend_base_service *base)
     CloseHandle(channel->thread);CloseHandle(channel->release);
     channels[channel->index]=NULL;
     HeapFree(GetProcessHeap(),0,channel);
-    ((frontend_session *)base->context)->channel=NULL;base->reader=NULL;
+    ((ntcon_exe_frontend_session *)base->context)->channel=NULL;base->reader=NULL;
     InterlockedIncrement(&stopped);
     return ERROR_SUCCESS;
 }
@@ -219,7 +219,7 @@ static void service_controls_retirement(void)
     retirement_state=CreateEventW(NULL,FALSE,FALSE,NULL);
     CHECK(creator && usage_seen && park_seen && retirement_state);
     retirement_mode=TRUE;usage_pending=1;
-    CHECK(!frontend_service_start_process(&fixture_frontend,notification,retirement_state,&service));
+    CHECK(!ntcon_exe_frontend_service_start_process(&fixture_frontend,notification,retirement_state,&service));
     CHECK(SetEvent(retirement_state));
     CHECK(WaitForSingleObject(usage_seen,5000)==WAIT_OBJECT_0);
     CHECK(WaitForSingleObject(service.thread,0)==WAIT_TIMEOUT);
@@ -233,7 +233,7 @@ static void service_controls_retirement(void)
     CHECK(SetEvent(retirement_state));
     CHECK(WaitForSingleObject(service.thread,5000)==WAIT_OBJECT_0);
     CHECK(!restore_calls && park_calls==1);
-    frontend_service_close(&service);
+    ntcon_exe_frontend_service_close(&service);
     retirement_mode=FALSE;CloseHandle(retirement_state);retirement_state=NULL;
     CloseHandle(usage_seen);CloseHandle(park_seen);CloseHandle(creator);
     puts("PASS completed lease parks without self-retirement; broker shutdown overrides stale pending usage");
@@ -255,7 +255,7 @@ static void service_controls_fault(void)
         restore_error=scenario==3 ? ERROR_WRITE_FAULT : 0;
         InterlockedExchange(&broker_shutdown,0);
         CHECK(ResetEvent(notification));
-        CHECK(!frontend_service_start_process(&fixture_frontend,notification,retirement_state,&service));
+        CHECK(!ntcon_exe_frontend_service_start_process(&fixture_frontend,notification,retirement_state,&service));
         CHECK(SetEvent(notification));
         CHECK(WaitForSingleObject(fault_seen,5000)==WAIT_OBJECT_0);
         CHECK(WaitForSingleObject(service.thread,50)==WAIT_TIMEOUT);
@@ -279,7 +279,7 @@ static void service_controls_fault(void)
         CHECK(GetExitCodeThread(service.thread,&result));
         CHECK(result==(scenario ? ERROR_INVALID_HANDLE : ERROR_PIPE_NOT_CONNECTED));
         CHECK(fault_reports==1); /* No replay/reconnect after failure. */
-        CHECK(!frontend_service_close(&service));
+        CHECK(!ntcon_exe_frontend_service_close(&service));
         CloseHandle(failed_broker);failed_broker=NULL;
         CloseHandle(retirement_state);retirement_state=NULL;
         CloseHandle(fault_seen);CloseHandle(quiesced_seen);CloseHandle(restore_seen);
@@ -436,7 +436,7 @@ int main(void)
     CHECK(SetEnvironmentVariableA("NTVDM_FRONTEND_CAPABILITY",NULL));
     CHECK(!common_base_srv_launcher_finish(&scope));
     CHECK(channels[COUNT-1] && WaitForSingleObject(channels[COUNT-1]->thread,0)==WAIT_TIMEOUT);
-    CHECK(!frontend_service_close(&fixture_service));
+    CHECK(!ntcon_exe_frontend_service_close(&fixture_service));
     CloseHandle(retirement_state);retirement_state=NULL;
     CHECK(stopped==COUNT);
     for (i=0;i<COUNT;++i) CHECK(!channels[i]);

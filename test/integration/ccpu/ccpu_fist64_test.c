@@ -120,7 +120,7 @@ BOOL host_exint_hook(IS32 number, IS32 error)
 
 int main(void)
 {
-    session owner;
+    ntvdm_exe_session owner;
     static const unsigned char code[] = {
         0xdb,0xe3,0xd9,0x2e,0x00,0x11,0xdd,0x06,0x00,0x12,
         0xdf,0x3e,0x00,0x13,0xd6,0xfe
@@ -128,8 +128,8 @@ int main(void)
     static const double values[] = {2.75,-2.75,2.0,-2.0};
     static const long expected[4][4]={{3,-3,2,-2},{2,-3,2,-2},{3,-2,2,-2},{2,-2,2,-2}};
     unsigned mode,v,i,failures=0;
-    session_initialize(&owner,45);
-    if (!session_activate(&owner)||!session_thread_bind(&owner)) return 2;
+    ntvdm_exe_session_initialize(&owner,45);
+    if (!ntvdm_exe_session_activate(&owner)||!ntvdm_exe_session_thread_bind(&owner)) return 2;
     sas_init(0x200000);c_cpu_init();
     for(mode=0;mode<4;++mode) for(v=0;v<4;++v){
         IU32 words[2],lo,hi;

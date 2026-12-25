@@ -61,7 +61,7 @@ It does not establish that a real DOS/WOW/Windows workload works end to end.
 | tools/build, tools/audit | Bounded unit checks for repository tools. These do not count as production-component unit cases. |
 | support | Shared test mechanics used by component fixtures and integration tests. |
 
-The BaseSrv unit runner lives in ntsrv-exe/opennt/source; native-worker fixture tests
+The BaseSrv unit runner lives in ntsrv-exe/service; native-worker fixture tests
 live in ntvwm-exe. A unit may link multiple inner components. Production code
 and generic libraries must never depend on test helpers or outer fixtures.
 

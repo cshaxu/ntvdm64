@@ -3,10 +3,10 @@
 #include "lib-win32/process-image/native_image_interface.h"
 
 /* Stop at the first target token. Its arguments belong to the application. */
-int run16_parse_launch_options(PCWSTR tail,run16_launch_options *out)
+int run16_exe_parse_launch_options(PCWSTR tail,run16_exe_launch_options *out)
 {
     if(!out)return FALSE;
-    *out=(run16_launch_options){0};
+    *out=(run16_exe_launch_options){0};
     if(!tail)return FALSE;
     BOOL selected=FALSE;
     for(;;){
@@ -24,7 +24,7 @@ int run16_parse_launch_options(PCWSTR tail,run16_launch_options *out)
     }
 }
 
-DWORD run16_classify_native_launch_type(PCWSTR path,DWORD *type)
+DWORD run16_exe_classify_native_launch_type(PCWSTR path,DWORD *type)
 {
     if(!type)return ERROR_INVALID_PARAMETER;
     DWORD machine,subsystem,status=lib_win32_process_image_native_image(path,&machine,&subsystem);

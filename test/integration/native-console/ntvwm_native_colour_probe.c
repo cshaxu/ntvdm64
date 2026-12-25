@@ -7,7 +7,7 @@
 #include <windows.h>
 #include <stdio.h>
 #include <wchar.h>
-#include "ntvwm-exe/native_console_text_frame.h"
+#include "ntvwm-exe/native_text.h"
 
 static int host(WCHAR *ready_name,WCHAR *finish_name,WCHAR *reply_name,BOOL terminal_profile,
                 const WCHAR *editor)
@@ -103,7 +103,7 @@ static int sample(BOOL terminal_profile,const WCHAR *self,const WCHAR *report,co
     {
         CONSOLE_CURSOR_INFO cursor={25,TRUE};
         if(!GetConsoleCursorInfo(output,&cursor)){error=GetLastError();goto done;}
-        error=ntvwm_text_frame_pack(&info,&cursor,cells,count,&font,&frame,&payload);
+        error=ntvwm_exe_text_frame_pack(&info,&cursor,cells,count,&font,&frame,&payload);
         if(error)goto done;
     }
     for(index=0;index<frame.width*frame.height;++index)

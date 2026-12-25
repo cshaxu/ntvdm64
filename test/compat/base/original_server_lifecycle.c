@@ -72,7 +72,7 @@ static NTSTATUS compat_base_test_fixture_request(PBASE_API_MSG message,PCSR_API_
     }
     compat_server_base_resource_scope *previous=compat_server_base_bind_resources(
         operation==BaseSrvGetNextVDMCommand?&compat_base_test_worker_scope:&compat_base_test_parent_scope);
-    result = OpenNtBaseDispatchOperation(message,operation);
+    result = ntsrv_exe_base_dispatch_operation(message,operation);
     compat_server_base_bind_resources(previous);
     if (operation==BaseSrvGetNextVDMCommand) {
         PBASE_GET_NEXT_VDM_COMMAND_MSG response=&((PBASE_API_MSG)message)->u.GetNextVDMCommand;
@@ -157,7 +157,7 @@ static DWORD WINAPI compat_base_test_enqueue_after_wait(LPVOID unused)
     message.u.CheckVDM.CmdLine = command;
     message.u.CheckVDM.CmdLen = sizeof(command);
     message.u.CheckVDM.StartupInfo = &startup;
-    compat_base_test_enqueue_status = OpenNtBaseDispatchOperation((PCSR_API_MSG)&message,BaseSrvCheckVDM);
+    compat_base_test_enqueue_status = ntsrv_exe_base_dispatch_operation((PCSR_API_MSG)&message,BaseSrvCheckVDM);
     compat_base_test_queued_parent = message.u.CheckVDM.WaitObjectForParent;
     if (compat_base_bind_process_registry(NULL)!=&compat_base_test_process_registry) return 7;
     if (compat_server_base_server_request_thread()!=&localThread ||
@@ -452,7 +452,7 @@ static int compat_base_test_lifecycle(ULONG kind,PCWSTR app,PCWSTR line,PCWSTR d
     raw_pif.u.GetNextVDMCommand.iTask=task;
     raw_pif.u.GetNextVDMCommand.PifFile=empty;
     raw_pif.u.GetNextVDMCommand.PifLen=sizeof(empty);
-    COMPAT_BASE_TEST_CHECK(!OpenNtBaseDispatchOperation(&raw_pif,BaseSrvGetNextVDMCommand));
+    COMPAT_BASE_TEST_CHECK(!ntsrv_exe_base_dispatch_operation(&raw_pif,BaseSrvGetNextVDMCommand));
     COMPAT_BASE_TEST_CHECK(!raw_pif.u.GetNextVDMCommand.PifLen && !empty[0] && empty[1]==0x7b);
     VDMINFO client={0};
     char pif[2]={0x7b,0x7b},title[MAX_PATH];
@@ -479,17 +479,17 @@ static int compat_base_test_lifecycle(ULONG kind,PCWSTR app,PCWSTR line,PCWSTR d
         if(explicit_exit){
             m=(BASE_API_MSG){0};
             m.u.ExitVDM.ConsoleHandle=compat_base_test_local_console;
-            COMPAT_BASE_TEST_CHECK(OpenNtBaseDispatchOperation(&m,BaseSrvExitVDM)==STATUS_INVALID_PARAMETER);
+            COMPAT_BASE_TEST_CHECK(ntsrv_exe_base_dispatch_operation(&m,BaseSrvExitVDM)==STATUS_INVALID_PARAMETER);
             m.u.ExitVDM.iWowTask=task+1;
-            COMPAT_BASE_TEST_CHECK(OpenNtBaseDispatchOperation(&m,BaseSrvExitVDM)==STATUS_NOT_FOUND);
+            COMPAT_BASE_TEST_CHECK(ntsrv_exe_base_dispatch_operation(&m,BaseSrvExitVDM)==STATUS_NOT_FOUND);
             COMPAT_BASE_TEST_CHECK(WaitForSingleObject(wait,0)==WAIT_TIMEOUT);
             m.u.ExitVDM.iWowTask=task;
-            COMPAT_BASE_TEST_CHECK(!OpenNtBaseDispatchOperation(&m,BaseSrvExitVDM));
+            COMPAT_BASE_TEST_CHECK(!ntsrv_exe_base_dispatch_operation(&m,BaseSrvExitVDM));
             COMPAT_BASE_TEST_CHECK(WaitForSingleObject(wait,0)==WAIT_OBJECT_0);
             COMPAT_BASE_TEST_CHECK(BaseSrvFindSharedWowBySequence(compat_base_test_caller.SequenceNumber));
-            COMPAT_BASE_TEST_CHECK(OpenNtBaseDispatchOperation(&m,BaseSrvExitVDM)==STATUS_NOT_FOUND);
+            COMPAT_BASE_TEST_CHECK(ntsrv_exe_base_dispatch_operation(&m,BaseSrvExitVDM)==STATUS_NOT_FOUND);
             m.u.ExitVDM.iWowTask=MAXDWORD;
-            COMPAT_BASE_TEST_CHECK(!OpenNtBaseDispatchOperation(&m,BaseSrvExitVDM));
+            COMPAT_BASE_TEST_CHECK(!ntsrv_exe_base_dispatch_operation(&m,BaseSrvExitVDM));
             COMPAT_BASE_TEST_CHECK(!BaseSrvFindSharedWowBySequence(compat_base_test_caller.SequenceNumber));
             puts("PASS: ExitVDM distinguishes DOS, missing task, WOW task and ALL_TASKS");
         }
@@ -500,20 +500,20 @@ static int compat_base_test_lifecycle(ULONG kind,PCWSTR app,PCWSTR line,PCWSTR d
         m.u.GetSetVDMCurDirs.ConsoleHandle=compat_base_test_local_console;
         m.u.GetSetVDMCurDirs.cchCurDirs=sizeof(dirs);
         m.u.GetSetVDMCurDirs.lpszzCurDirs=(char *)dirs;
-        COMPAT_BASE_TEST_CHECK(!OpenNtBaseDispatchOperation(&m,BaseSrvSetVDMCurDirs));
+        COMPAT_BASE_TEST_CHECK(!ntsrv_exe_base_dispatch_operation(&m,BaseSrvSetVDMCurDirs));
         m.u.GetSetVDMCurDirs.lpszzCurDirs=output;
         m.u.GetSetVDMCurDirs.cchCurDirs=1;
-        COMPAT_BASE_TEST_CHECK(OpenNtBaseDispatchOperation(&m,BaseSrvGetVDMCurDirs)==STATUS_INVALID_PARAMETER);
+        COMPAT_BASE_TEST_CHECK(ntsrv_exe_base_dispatch_operation(&m,BaseSrvGetVDMCurDirs)==STATUS_INVALID_PARAMETER);
         COMPAT_BASE_TEST_CHECK(m.u.GetSetVDMCurDirs.cchCurDirs==sizeof(dirs));
-        COMPAT_BASE_TEST_CHECK(!OpenNtBaseDispatchOperation(&m,BaseSrvGetVDMCurDirs));
+        COMPAT_BASE_TEST_CHECK(!ntsrv_exe_base_dispatch_operation(&m,BaseSrvGetVDMCurDirs));
         COMPAT_BASE_TEST_CHECK(!memcmp(output,dirs,sizeof(dirs)) && !DOSHead->lpszzCurDirs);
-        COMPAT_BASE_TEST_CHECK(!OpenNtBaseDispatchOperation(&m,BaseSrvGetVDMCurDirs));
+        COMPAT_BASE_TEST_CHECK(!ntsrv_exe_base_dispatch_operation(&m,BaseSrvGetVDMCurDirs));
         COMPAT_BASE_TEST_CHECK(!m.u.GetSetVDMCurDirs.cchCurDirs);
         m.u.BatNotification.ConsoleHandle=compat_base_test_local_console;
         m.u.BatNotification.fBeginEnd=TRUE;
-        COMPAT_BASE_TEST_CHECK(!OpenNtBaseDispatchOperation(&m,BaseSrvBatNotification) && DOSHead->bat);
+        COMPAT_BASE_TEST_CHECK(!ntsrv_exe_base_dispatch_operation(&m,BaseSrvBatNotification) && DOSHead->bat);
         m.u.BatNotification.fBeginEnd=FALSE;
-        COMPAT_BASE_TEST_CHECK(!OpenNtBaseDispatchOperation(&m,BaseSrvBatNotification) && !DOSHead->bat);
+        COMPAT_BASE_TEST_CHECK(!ntsrv_exe_base_dispatch_operation(&m,BaseSrvBatNotification) && !DOSHead->bat);
         client.VDMState=INCREMENT_REENTER_COUNT;
         COMPAT_BASE_TEST_CHECK(GetNextVDMCommand(&client) && DOSHead->nReEntrancy==1);
         client.VDMState=DECREMENT_REENTER_COUNT;
@@ -532,7 +532,7 @@ static int compat_base_test_lifecycle(ULONG kind,PCWSTR app,PCWSTR line,PCWSTR d
         COMPAT_BASE_TEST_CHECK(WaitForSingleObject(wait,0)==WAIT_OBJECT_0 && WaitForSingleObject(wait,0)==WAIT_OBJECT_0);
         m=(BASE_API_MSG){0};m.u.GetVDMExitCode.ConsoleHandle=compat_base_test_local_console;
         m.u.GetVDMExitCode.hParent=parent_id;
-        COMPAT_BASE_TEST_CHECK(!OpenNtBaseDispatchOperation(&m,BaseSrvGetVDMExitCode) && m.u.GetVDMExitCode.ExitCode==37);
+        COMPAT_BASE_TEST_CHECK(!ntsrv_exe_base_dispatch_operation(&m,BaseSrvGetVDMExitCode) && m.u.GetVDMExitCode.ExitCode==37);
         wait=compat_base_test_wait_handle(compat_base_test_queued_parent,COMPAT_BASE_BROKER_VDM_PARENT_WAIT);
         COMPAT_BASE_TEST_CHECK(wait && WaitForSingleObject(wait,0)==WAIT_TIMEOUT);
     }
@@ -706,12 +706,12 @@ int main(int argc, char **argv)
             BaseSrvRegisterWowExec};
         COMPAT_BASE_TEST_CHECK(compat_server_base_bind_server_request_thread(NULL)==&compat_base_test_thread);
         for(unsigned i=0;i<ARRAYSIZE(handlers);++i)
-            COMPAT_BASE_TEST_CHECK(OpenNtBaseDispatchOperation((PCSR_API_MSG)&m,handlers[i])==STATUS_ACCESS_DENIED);
+            COMPAT_BASE_TEST_CHECK(ntsrv_exe_base_dispatch_operation((PCSR_API_MSG)&m,handlers[i])==STATUS_ACCESS_DENIED);
         COMPAT_BASE_TEST_CHECK(compat_server_base_bind_server_request_thread(&compat_base_test_thread)==NULL);
-        COMPAT_BASE_TEST_CHECK(OpenNtBaseDispatchOperation(NULL,BaseSrvIsFirstVDM)==STATUS_INVALID_PARAMETER);
-        COMPAT_BASE_TEST_CHECK(OpenNtBaseDispatchOperation((PCSR_API_MSG)&m,NULL)==STATUS_INVALID_PARAMETER);
+        COMPAT_BASE_TEST_CHECK(ntsrv_exe_base_dispatch_operation(NULL,BaseSrvIsFirstVDM)==STATUS_INVALID_PARAMETER);
+        COMPAT_BASE_TEST_CHECK(ntsrv_exe_base_dispatch_operation((PCSR_API_MSG)&m,NULL)==STATUS_INVALID_PARAMETER);
         m.h.ClientId.UniqueProcess=(HANDLE)0x1234;
-        COMPAT_BASE_TEST_CHECK(OpenNtBaseDispatchOperation((PCSR_API_MSG)&m,BaseSrvIsFirstVDM)==0 && m.u.IsFirstVDM.FirstVDM);
+        COMPAT_BASE_TEST_CHECK(ntsrv_exe_base_dispatch_operation((PCSR_API_MSG)&m,BaseSrvIsFirstVDM)==0 && m.u.IsFirstVDM.FirstVDM);
         COMPAT_BASE_TEST_CHECK(m.h.ClientId.UniqueProcess==compat_base_test_thread.ClientId.UniqueProcess);
         COMPAT_BASE_TEST_CHECK(m.h.ClientId.UniqueThread==compat_base_test_thread.ClientId.UniqueThread);
         puts("PASS: production dispatch rejects unbound or missing typed requests without consuming first-VDM state; trusted identity replaces input");

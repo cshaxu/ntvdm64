@@ -45,15 +45,15 @@ int main(int argc, char **argv)
         0x67,0x66,0x0f,0xa3,0x0b,      /* BT [EBX],ECX; optionally BTC */
         0xd6,0xfe
     };
-    session owner;
+    ntvdm_exe_session owner;
     ULONG allocation = 0;
     IU32 directory, table, first, second, old_cr0;
     unsigned i;
     int which = argc == 2 ? atoi(argv[1]) : -1;
     int result;
     if (which < 0 || which > 12) return 2;
-    session_initialize(&owner, 41);
-    if (!session_activate(&owner) || !session_thread_bind(&owner)) return 2;
+    ntvdm_exe_session_initialize(&owner, 41);
+    if (!ntvdm_exe_session_activate(&owner) || !ntvdm_exe_session_thread_bind(&owner)) return 2;
     sas_init(0x200000);
     c_cpu_init();
     if (VdmAllocateVirtualMemory(&allocation, 6u * 4096u, TRUE) != 0) return 2;

@@ -5,7 +5,7 @@
 #include "compat/include/guest_memory_access.h"
 #include "compat/include/guest_memory_lease.h"
 #include "compat/include/mvdm_redirector_guest_copy.h"
-#include "ntvdm-exe/softpc/include/mvdm_softpc_guest_memory.h"
+#include "ntvdm-exe/softpc/mvdm_softpc_guest_memory.h"
 #include "redirector-copy.inc"
 #undef WideCharToMultiByte
 

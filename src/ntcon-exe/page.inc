@@ -1,9 +1,9 @@
 #include <stdlib.h>
 #include "compat/console/console_io_interface.h"
 
-static COORD grid_extent(SMALL_RECT r){return (COORD){r.Right-r.Left+1,r.Bottom-r.Top+1};}
-static SMALL_RECT grid_rect(COORD n){return (SMALL_RECT){0,0,n.X-1,n.Y-1};}
-static DWORD grid_cells(HANDLE h,SMALL_RECT box,CHAR_INFO *cells,COORD stride,BOOL write)
+static COORD ntcon_exe_grid_extent(SMALL_RECT r){return (COORD){r.Right-r.Left+1,r.Bottom-r.Top+1};}
+static SMALL_RECT ntcon_exe_grid_rect(COORD n){return (SMALL_RECT){0,0,n.X-1,n.Y-1};}
+static DWORD ntcon_exe_grid_cells(HANDLE h,SMALL_RECT box,CHAR_INFO *cells,COORD stride,BOOL write)
 {
     SMALL_RECT actual=box;
     if(!(write?WriteConsoleOutputW(h,cells,stride,(COORD){0},&actual):
@@ -12,13 +12,13 @@ static DWORD grid_cells(HANDLE h,SMALL_RECT box,CHAR_INFO *cells,COORD stride,BO
     return write?ERROR_WRITE_FAULT:ERROR_READ_FAULT;
 }
 /* Preserve rows, not reflow. Import from the borrowed root or a completed snapshot. */
-static DWORD snapshot_copy(HANDLE root,const CHAR_INFO *source,int stride,SMALL_RECT from,
+static DWORD ntcon_exe_snapshot_copy(HANDLE root,const CHAR_INFO *source,int stride,SMALL_RECT from,
                            CHAR_INFO *dest,COORD n,WORD attr,BOOL extend)
 {
     int w=min(n.X,from.Right-from.Left+1),h=min(n.Y,from.Bottom-from.Top+1);
     if(!source){
         from.Bottom=from.Top+h-1;from.Right=from.Left+w-1;
-        DWORD error=grid_cells(root,from,dest,n,FALSE);
+        DWORD error=ntcon_exe_grid_cells(root,from,dest,n,FALSE);
         if(error)return error;
     }
     for(int y=0;y<n.Y;y++,dest+=n.X){
@@ -29,14 +29,14 @@ static DWORD snapshot_copy(HANDLE root,const CHAR_INFO *source,int stride,SMALL_
     }
     return 0;
 }
-static DWORD snapshot_fit(HANDLE root,const CHAR_INFO *cells,compat_console_io_state *b,SMALL_RECT from,COORD n,CHAR_INFO *dest)
+static DWORD ntcon_exe_snapshot_fit(HANDLE root,const CHAR_INFO *cells,compat_console_io_state *b,SMALL_RECT from,COORD n,CHAR_INFO *dest)
 {
     if(n.X<=0 || n.Y<=0)return ERROR_INVALID_PARAMETER;
     int x=b->x-from.Left,y=b->y-from.Top;
     if(x<0 || y<0 || x>from.Right-from.Left || y>from.Bottom-from.Top)x=y=0;
     if(x>=n.X)x=0;
     if(y>=n.Y){from.Top+=y-n.Y+1;y=n.Y-1;}
-    DWORD error=snapshot_copy(root,cells,b->width,from,dest,n,(WORD)b->attribute,TRUE);
+    DWORD error=ntcon_exe_snapshot_copy(root,cells,b->width,from,dest,n,(WORD)b->attribute,TRUE);
     if(error)return error;
     b->width=n.X;b->height=n.Y;b->x=x;b->y=y;
     b->left=b->top=0;b->right=n.X-1;b->bottom=n.Y-1;

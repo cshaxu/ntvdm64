@@ -10,10 +10,10 @@ if (!build.startsWith(path.resolve('build') + path.sep) || fs.existsSync(build))
     throw Error('Require a fresh build-owned report directory');
 checkedPath(build, { buildOnly: true, mkdir: true });
 const serverMap=fs.readFileSync(path.join(binaries,'resource-server.map'),'utf8');
-for (const [symbol,unit] of [['_BaseSrvIsFirstVDM','opennt-base-server:server_vdm.obj'],['_OpenNtBaseDispatchOperation','opennt-base-bindings:dispatch.obj']])
+for (const [symbol,unit] of [['_BaseSrvIsFirstVDM','opennt-base-server:server_vdm.obj'],['_ntsrv_exe_base_dispatch_operation','opennt-base-bindings:dispatch.obj']])
     if (!serverMap.split(/\r?\n/).some(line=>line.includes(symbol)&&line.includes(unit)))
         throw Error(`Original service dispatch provider missing: ${symbol}`);
-for (const [symbol,unit] of [['_broker_rpc_peer_process','rpc_security'],['_compat_base_broker_vdm_receipt_accept','server_resources']])
+for (const [symbol,unit] of [['_ntsrv_exe_broker_rpc_peer_process','rpc_security'],['_compat_base_broker_vdm_receipt_accept','server_resources']])
     if (!serverMap.split(/\r?\n/).some(line=>line.includes(symbol)&&line.includes(`broker-transport:${unit}.obj`)))
         throw Error(`Formal transport provider missing: ${symbol}`);
 for (const symbol of ['_compat_base_register_process','_compat_base_remove_process','_compat_base_retain_registered_process'])

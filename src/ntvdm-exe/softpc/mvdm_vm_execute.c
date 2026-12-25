@@ -1,6 +1,6 @@
 #include "mvdm_vm_execute.h"
 
-static DWORD cancelled(HANDLE event)
+static DWORD ntvdm_exe_cancelled(HANDLE event)
 {
     switch(WaitForSingleObject(event,0)){
     case WAIT_TIMEOUT:return 0;
@@ -8,17 +8,17 @@ static DWORD cancelled(HANDLE event)
     default:return ERROR_OPERATION_ABORTED;
     }
 }
-DWORD mvdm_vm_command_execute(compat_vm_continuation *task,compat_command_launch *request,
-    ntvdm_vm_host *endpoint,const common_protocol_frontend_location *id,DWORD *code)
+DWORD ntvdm_exe_mvdm_vm_command_execute(compat_vm_continuation *task,compat_command_launch *request,
+    ntvdm_exe_vm_host *endpoint,const common_protocol_frontend_location *id,DWORD *code)
 {
     *code=0;
     HANDLE cancel=compat_vm_continuation_invalidated(task),source=NULL,context=NULL;
     PROCESS_INFORMATION pi={0};
-    DWORD rc=cancelled(cancel);
-    if(!rc)rc=ntvdm_vm_host_launch_context(endpoint,id,&source,&context);
+    DWORD rc=ntvdm_exe_cancelled(cancel);
+    if(!rc)rc=ntvdm_exe_vm_host_launch_context(endpoint,id,&source,&context);
     if(rc)return rc;
-    rc=cancelled(cancel);
-    if(!rc)rc=ntvdm_command_launch_start(request,source,context,0,&pi);
+    rc=ntvdm_exe_cancelled(cancel);
+    if(!rc)rc=ntvdm_exe_command_launch_start(request,source,context,0,&pi);
     CloseHandle(source);
     CloseHandle(context);
     if(rc)return rc;

@@ -14,7 +14,7 @@ int RcMessageBox(UINT id,CHAR *a,CHAR *b,DWORD flags)
 #define CHECK(x) do {if(!(x)){printf("PIF_ROOT_FAIL line=%d error=%lu\n",__LINE__,GetLastError());return 1;}}while(0)
 int main(int argc, char **argv)
 {
-    session instance; char temp[MAX_PATH],root[MAX_PATH],path[MAX_PATH],copy[MAX_PATH],short_buffer[2];
+    ntvdm_exe_session instance; char temp[MAX_PATH],root[MAX_PATH],path[MAX_PATH],copy[MAX_PATH],short_buffer[2];
     PIFOLD286STR standard;PIFEXTHEADER header;PIF_DATA data;HANDLE file;DWORD written;
 
     if (argc == 1) {
@@ -46,8 +46,8 @@ int main(int argc, char **argv)
     CHECK(file!=INVALID_HANDLE_VALUE);
     CHECK(WriteFile(file,&standard,sizeof(standard),&written,NULL)&&written==sizeof(standard));
     CHECK(WriteFile(file,&header,sizeof(header),&written,NULL)&&written==sizeof(header));CHECK(CloseHandle(file));
-    session_initialize(&instance,1);
-    CHECK(session_set_mvdm_system_root(&instance,root)&&session_activate(&instance)&&session_thread_bind(&instance));
+    ntvdm_exe_session_initialize(&instance,1);
+    CHECK(ntvdm_exe_session_set_mvdm_system_root(&instance,root)&&ntvdm_exe_session_activate(&instance)&&ntvdm_exe_session_thread_bind(&instance));
     CHECK(NtvdmGetWindowsDirectoryA(copy,sizeof(copy))==strlen(root)&&!strcmp(copy,root));
     CHECK(NtvdmGetWindowsDirectoryA(short_buffer,sizeof(short_buffer))==strlen(root)+1&&short_buffer[0]==0);
     memset(&data,0,sizeof(data));CHECK(GetPIFData(&data,""));
@@ -68,6 +68,6 @@ int main(int argc, char **argv)
         CHECK(GetFileAttributesA(config)==INVALID_FILE_ATTRIBUTES);
 
     }
-    CHECK(session_thread_unbind(&instance)&&session_dispose_with_reason(&instance,NULL,NULL));
+    CHECK(session_thread_unbind(&instance)&&ntvdm_exe_session_dispose_with_reason(&instance,NULL,NULL));
     puts("PIF_REAL_SESSION_DEFAULT_ROOT_PRESENT_ABSENT_OK");return 0;
 }

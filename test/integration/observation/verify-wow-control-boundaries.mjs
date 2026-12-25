@@ -26,7 +26,7 @@ const root = freshEvidence('EvidenceRoot', ['--evidence-root', EvidenceRoot]);
 const report = name => path.join(root, name);
 const toolchain = fs.realpathSync(VsDevCmd);
 const results = [];
-const sources = ['src/mvdm-host/wow32', 'src/compat', 'test/compat', 'test/wow32-dll/source',
+const sources = ['src/mvdm-host/wow32', 'src/compat', 'test/compat', 'test/wow32-dll',
     'test/non-mvdm/windows/core/ntuser',
     'test/non-mvdm/base/ntos/ex',
     'test/integration/wow-controls', 'test/integration/observation/wow_class_address_owner_probe.c',

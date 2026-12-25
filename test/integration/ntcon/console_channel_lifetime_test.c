@@ -2,14 +2,14 @@
 #include <windows.h>
 #include <imm.h>
 #pragma comment(lib,"imm32.lib")
-#include "session_test.h"
+#include "../../ntcon-exe/session_fixture.h"
 #include "frontend-base/channel_internal.h"
 
 
 static const common_frontend_key fixture_frontend={7,11};
 static HANDLE read_entered,peer,held_dispatch,release_dispatch;
 static FILE *private_report;
-static frontend_session *test_frontend;
+static ntcon_exe_frontend_session *test_frontend;
 static DWORD expected_request;
 static BOOL input_output_only;
 #define CHECK(x) do { if(!(x)) { DWORD check_error=GetLastError(); \
@@ -31,26 +31,26 @@ static DWORD observed_dispatch(void *io,const frontend_base_cancel *cancel,
         CHECK(WaitForSingleObject(release_dispatch,5000)==WAIT_OBJECT_0);
     }
     if(q->operation==COMPAT_CONSOLE_IO_READ_INPUT)SetEvent(read_entered);
-    return ntcon_dispatch(io,cancel,q,r,result);
+    return ntcon_exe_dispatch(io,cancel,q,r,result);
 }
-static frontend_session *open_test_channel(frontend_base_service *scope,HANDLE worker)
+static ntcon_exe_frontend_session *open_test_channel(frontend_base_service *scope,HANDLE worker)
 {
     static frontend_base_ops ops;
-    ops=frontend_console_ops;ops.dispatch=observed_dispatch;
+    ops=ntcon_exe_frontend_console_ops;ops.dispatch=observed_dispatch;
     scope->context=test_frontend;
     scope->ops=&ops;
     scope->key=&fixture_frontend;
-    scope->input_ready=frontend_session_ready(test_frontend);
+    scope->input_ready=ntcon_exe_frontend_session_ready(test_frontend);
     CHECK(!frontend_base_channel_open(scope,expected_request,worker));
     return scope->context;
 }
 
-static DWORD read_owned(frontend_session *s,INPUT_RECORD *out,DWORD n,DWORD *count)
+static DWORD read_owned(ntcon_exe_frontend_session *s,INPUT_RECORD *out,DWORD n,DWORD *count)
 {
     compat_console_io_input batch[COMPAT_CONSOLE_IO_INPUT_CAPACITY];
     compat_console_io_request q={.operation=COMPAT_CONSOLE_IO_READ_INPUT,.state.count=n};
     compat_console_io_reply r={.data=(BYTE *)batch};
-    DWORD error=fixture_send(s,&q,&r);
+    DWORD error=ntcon_exe_test_send(s,&q,&r);
     if(error)return error;
     CHECK(r.bytes==r.state.count*sizeof(*batch) && r.state.count<=n);
     *count=r.state.count;
@@ -59,7 +59,7 @@ static DWORD read_owned(frontend_session *s,INPUT_RECORD *out,DWORD n,DWORD *cou
     }
     return 0;
 }
-static DWORD prepend(frontend_session *s,const INPUT_RECORD *records,DWORD count)
+static DWORD prepend(ntcon_exe_frontend_session *s,const INPUT_RECORD *records,DWORD count)
 {
     compat_console_io_input data[COMPAT_CONSOLE_IO_INPUT_CAPACITY];
     CHECK(count<=ARRAYSIZE(data));
@@ -69,20 +69,20 @@ static DWORD prepend(frontend_session *s,const INPUT_RECORD *records,DWORD count
     }
     compat_console_io_request q={.operation=COMPAT_CONSOLE_IO_PREPEND_KEYS,.data=(BYTE *)data,
         .bytes=count*sizeof(*data),.state.count=count};
-    return fixture_send(s,&q,&(compat_console_io_reply){0});
+    return ntcon_exe_test_send(s,&q,&(compat_console_io_reply){0});
 }
 static DWORD send_video(compat_console_frontend_video *v)
 {
-    DWORD error=v->pixels?fixture_publish(test_frontend,v->published_serial,&v->description,v->pixels):
-        fixture_send(test_frontend,&(compat_console_io_request){.operation=COMPAT_CONSOLE_IO_VIDEO_TEXT,
+    DWORD error=v->pixels?ntcon_exe_test_publish(test_frontend,v->published_serial,&v->description,v->pixels):
+        ntcon_exe_test_send(test_frontend,&(compat_console_io_request){.operation=COMPAT_CONSOLE_IO_VIDEO_TEXT,
             .state.mode=v->published_serial},&(compat_console_io_reply){0});
-    return error?error:fixture_drain(test_frontend);
+    return error?error:ntcon_exe_test_drain(test_frontend);
 }
 static DWORD change_modal(BOOL hold)
 {
-    DWORD error=fixture_send(test_frontend,&(compat_console_io_request){.operation=COMPAT_CONSOLE_IO_WINDOW_MODAL,
+    DWORD error=ntcon_exe_test_send(test_frontend,&(compat_console_io_request){.operation=COMPAT_CONSOLE_IO_WINDOW_MODAL,
         .state={.count=1,.mode=hold}},&(compat_console_io_reply){0});
-    return error?error:fixture_drain(test_frontend);
+    return error?error:ntcon_exe_test_drain(test_frontend);
 }
 typedef struct channel_stop_test {
     frontend_base_service *base;
@@ -117,8 +117,8 @@ static void test_console_source_owner_handoff(void)
     INPUT_RECORD key=console_key(VK_CONTROL,0x1d,TRUE,LEFT_CTRL_PRESSED),records[16];compat_console_frontend_video video={0};
     compat_console_video_description description={4,2,4,8,8,{0}};
     BYTE pixels[8]={0};HWND window=NULL;ULONGLONG deadline;
-    CHECK(!frontend_session_console(test_frontend,&input,&output));
-    CHECK(!fixture_attach(test_frontend));
+    CHECK(!ntcon_exe_test_session_console(test_frontend,&input,&output));
+    CHECK(!ntcon_exe_test_attach(test_frontend));
     /* Commit Ctrl with an ordinary chord before transferring input.
      * A lone Ctrl is still a possible host shortcut. */
     INPUT_RECORD sent[]={key,console_key('A',0x1e,TRUE,LEFT_CTRL_PRESSED),
@@ -145,7 +145,7 @@ static void test_console_source_owner_handoff(void)
         while(!(window=FindWindowW(L"LibKvmWindow",NULL)) && GetTickCount64()<deadline)Sleep(10);
         CHECK(window);
         if(late_unread) {
-            CHECK(WaitForSingleObject(frontend_session_ready(test_frontend),5000)==WAIT_OBJECT_0);
+            CHECK(WaitForSingleObject(ntcon_exe_frontend_session_ready(test_frontend),5000)==WAIT_OBJECT_0);
         } else {
             EnterCriticalSection(&test_frontend->lock);
             CHECK(!read_owned(test_frontend,records,16,&count));
@@ -166,8 +166,8 @@ static void test_console_source_owner_handoff(void)
         } else CHECK(!prepend(test_frontend,&key,1));
         LeaveCriticalSection(&test_frontend->lock);
     }
-    ntcon_finish(test_frontend);
-    CHECK(!fixture_attach(test_frontend));
+    ntcon_exe_finish(test_frontend);
+    CHECK(!ntcon_exe_test_attach(test_frontend));
     if(!late) {
         CHECK(!compat_console_frontend_video_begin(&video,1,&description));
         CHECK(!compat_console_test_video_data(&video,1,0,pixels,sizeof(pixels)));
@@ -198,15 +198,15 @@ static void test_console_source_owner_handoff(void)
         if(up)fprintf(private_report ? private_report : stderr,"source owner: B received %lu releases for A's key\n",up);
         CHECK(down==0 && up==0);
     }
-    ntcon_finish(test_frontend);
-    CHECK(!fixture_attach(test_frontend));
+    ntcon_exe_finish(test_frontend);
+    CHECK(!ntcon_exe_test_attach(test_frontend));
     EnterCriticalSection(&test_frontend->lock);
     CHECK(!read_owned(test_frontend,records,16,&count));
     LeaveCriticalSection(&test_frontend->lock);
     for(i=0;i<count;++i)if(records[i].EventType==KEY_EVENT && !records[i].Event.KeyEvent.bKeyDown &&
         records[i].Event.KeyEvent.wVirtualScanCode==0x1d)++up;
     CHECK(up==(returned ? 1u : 0u)); /* A fresh binding cannot recover a retired reader state. */
-    ntcon_finish(test_frontend);
+    ntcon_exe_finish(test_frontend);
     compat_console_frontend_video_dispose(&video);CloseHandle(input);CloseHandle(output);
 }
 static void test_window_source_owner_handoff(void)
@@ -218,7 +218,7 @@ static void test_window_source_owner_handoff(void)
     BYTE pixels[8]={0};HWND window=NULL;ULONGLONG deadline;
     GUITHREADINFO gui={sizeof(gui)};DWORD window_thread;DWORD_PTR ignored;
     BOOL button=FALSE;
-    CHECK(!fixture_attach(test_frontend));
+    CHECK(!ntcon_exe_test_attach(test_frontend));
     CHECK(!compat_console_frontend_video_begin(&video,1,&description));
     CHECK(!compat_console_test_video_data(&video,1,0,pixels,sizeof(pixels)));
     CHECK(!send_video(&video));
@@ -249,12 +249,12 @@ static void test_window_source_owner_handoff(void)
     }while((!down || !button) && GetTickCount64()<deadline);
     if(up)fprintf(private_report ? private_report : stderr,"window owner: release preceded handoff: %lu\n",up);
     CHECK(down==1 && up==0 && button);
-    ntcon_finish(test_frontend);
+    ntcon_exe_finish(test_frontend);
     CHECK(IsWindow(window));
     CHECK(GetGUIThreadInfo(window_thread,&gui) && gui.hwndCapture==window);
     CHECK(!test_frontend->input.attached);
     compat_console_frontend_video_dispose(&video);
-    CHECK(!fixture_attach(test_frontend));
+    CHECK(!ntcon_exe_test_attach(test_frontend));
     CHECK(IsWindow(window));
     CHECK(SendMessageTimeoutW(window,WM_RBUTTONDOWN,MK_RBUTTON,0x00100010,
         SMTO_ABORTIFHUNG,3000,&ignored));
@@ -267,7 +267,7 @@ static void test_window_source_owner_handoff(void)
     CHECK(!send_video(&replacement));
     cancel.stop=cancel.worker=CreateEventW(NULL,TRUE,FALSE,NULL);
     CHECK(cancel.stop);
-    CHECK(!request(test_frontend,Drain,&cancel));
+    CHECK(!ntcon_exe_request(test_frontend,NTCON_EXE_STATE_DRAIN,&cancel));
     CloseHandle(cancel.stop);
     CHECK(IsWindow(window));
     CHECK(GetGUIThreadInfo(window_thread,&gui) && gui.hwndCapture==window);
@@ -303,8 +303,8 @@ static void test_window_source_owner_handoff(void)
     CHECK(button);
     /* Same-owner rebinding retains capture as well. A modal hold during the
      * handoff still releases it and must never recapture automatically. */
-    ntcon_finish(test_frontend);
-    CHECK(!fixture_attach(test_frontend));
+    ntcon_exe_finish(test_frontend);
+    CHECK(!ntcon_exe_test_attach(test_frontend));
     CHECK(GetGUIThreadInfo(window_thread,&gui) && gui.hwndCapture==window);
     CHECK(!change_modal(TRUE));
     CHECK(GetGUIThreadInfo(window_thread,&gui) && !gui.hwndCapture);
@@ -322,8 +322,8 @@ static void test_window_source_owner_handoff(void)
     for(i=0;i<count;++i)if(records[i].EventType==KEY_EVENT &&
         records[i].Event.KeyEvent.wVirtualScanCode==0x1e && !records[i].Event.KeyEvent.bKeyDown)++up;
     CHECK(up==0);
-    ntcon_finish(test_frontend);
-    CHECK(!fixture_attach(test_frontend));
+    ntcon_exe_finish(test_frontend);
+    CHECK(!ntcon_exe_test_attach(test_frontend));
     EnterCriticalSection(&test_frontend->lock);
     CHECK(!read_owned(test_frontend,records,16,&count));
     LeaveCriticalSection(&test_frontend->lock);
@@ -338,9 +338,9 @@ static void test_window_source_owner_handoff(void)
     CHECK(window);
     /* An abandoned producer releases its channel, then management parks the
      * borrowed Console because there is no authorized successor. */
-    ntcon_finish(test_frontend);
+    ntcon_exe_finish(test_frontend);
     CHECK(IsWindow(window));
-    CHECK(!frontend_session_retire(test_frontend,TRUE));
+    CHECK(!ntcon_exe_frontend_session_retire(test_frontend,TRUE));
     CHECK(!IsWindow(window));
     compat_console_frontend_video_dispose(&video);
     compat_console_frontend_video_dispose(&replacement);
@@ -354,8 +354,8 @@ static void test_noncontiguous_return(void)
     BYTE pixels[8]={0};HWND window=NULL;ULONGLONG deadline;
     const WORD vk[8]={'A','B','A','A','B','A','B','A'};
     const BOOL down[8]={TRUE,TRUE,FALSE,TRUE,FALSE,FALSE,TRUE,TRUE};
-    CHECK(!frontend_session_console(test_frontend,&input,&output));
-    CHECK(!fixture_attach(test_frontend));
+    CHECK(!ntcon_exe_test_session_console(test_frontend,&input,&output));
+    CHECK(!ntcon_exe_test_attach(test_frontend));
     ZeroMemory(sent,sizeof(sent));
     for(i=0;i<8;++i) {
         sent[i].EventType=KEY_EVENT;sent[i].Event.KeyEvent.bKeyDown=down[i];
@@ -393,7 +393,7 @@ static void test_noncontiguous_return(void)
         if(got[i].Event.KeyEvent.wVirtualKeyCode=='B')++b_up;
     }
     CHECK(a_up==0 && b_up==1); /* Returned break settles A; B still needs a break. */
-    ntcon_finish(test_frontend);
+    ntcon_exe_finish(test_frontend);
     compat_console_frontend_video_dispose(&video);CloseHandle(input);CloseHandle(output);
     puts("PASS non-contiguous return preserves order and settles outstanding keys");
 }
@@ -403,8 +403,8 @@ static void test_input_mixed_source_return(void)
     INPUT_RECORD got[16],returned[2];BOOL back[2]={0};
     compat_console_frontend_video video={0},text={0};compat_console_video_description description={4,2,4,8,8,{0}};
     BYTE pixels[8]={0};HWND window=NULL;ULONGLONG deadline;BOOL saw_ctrl_up=FALSE,saw_a_up=FALSE;
-    CHECK(!frontend_session_console(test_frontend,&input,&output));
-    CHECK(!fixture_attach(test_frontend));
+    CHECK(!ntcon_exe_test_session_console(test_frontend,&input,&output));
+    CHECK(!ntcon_exe_test_attach(test_frontend));
     INPUT_RECORD chord[]={console_key(VK_CONTROL,0x1d,TRUE,LEFT_CTRL_PRESSED),
         console_key('B',0x30,TRUE,LEFT_CTRL_PRESSED),console_key('B',0x30,FALSE,LEFT_CTRL_PRESSED)};
     CHECK(WriteConsoleInputW(input,chord,3,&written) && written==3);
@@ -456,8 +456,8 @@ static void test_input_mixed_source_return(void)
     EnterCriticalSection(&test_frontend->lock);
     CHECK(!prepend(test_frontend,returned,2));
     LeaveCriticalSection(&test_frontend->lock);
-    ntcon_finish(test_frontend);
-    CHECK(!fixture_attach(test_frontend));
+    ntcon_exe_finish(test_frontend);
+    CHECK(!ntcon_exe_test_attach(test_frontend));
     EnterCriticalSection(&test_frontend->lock);
     CHECK(!read_owned(test_frontend,got,16,&count));
     LeaveCriticalSection(&test_frontend->lock);
@@ -470,7 +470,7 @@ static void test_input_mixed_source_return(void)
         }
     }
     CHECK(found==4);
-    ntcon_finish(test_frontend);
+    ntcon_exe_finish(test_frontend);
     compat_console_frontend_video_dispose(&video);CloseHandle(input);CloseHandle(output);
     puts("PASS returned Ctrl and A precede their releases after both sources retire");
 }
@@ -478,8 +478,8 @@ static void test_identical_keys(void)
 {
     HANDLE input,output;DWORD written,count,total=0;ULONGLONG deadline;
     INPUT_RECORD key[2]={0},returned[16],read[16];
-    CHECK(!frontend_session_console(test_frontend,&input,&output));
-    CHECK(!fixture_attach(test_frontend));
+    CHECK(!ntcon_exe_test_session_console(test_frontend,&input,&output));
+    CHECK(!ntcon_exe_test_attach(test_frontend));
     key[0].EventType=KEY_EVENT;key[0].Event.KeyEvent.bKeyDown=TRUE;
     key[0].Event.KeyEvent.wRepeatCount=1;key[0].Event.KeyEvent.wVirtualKeyCode='A';
     key[0].Event.KeyEvent.wVirtualScanCode=0x1e;key[1]=key[0];
@@ -514,7 +514,7 @@ static void test_identical_keys(void)
     CHECK(!read_owned(test_frontend,returned,16,&count));
     CHECK(count==1 && !memcmp(returned,read,sizeof(INPUT_RECORD)));
     LeaveCriticalSection(&test_frontend->lock);
-    ntcon_finish(test_frontend);
+    ntcon_exe_finish(test_frontend);
     CloseHandle(input);CloseHandle(output);
 }
 static HANDLE attached_ready;
@@ -547,10 +547,10 @@ static void peer_request(const compat_console_io_request *request)
     peer_io(TRUE,(void *)request,COMPAT_CONSOLE_IO_REQUEST_HEADER_BYTES);
     if(request->bytes)peer_io(TRUE,(void *)request->data,request->bytes);
 }
-static void verify_dos_input_queue(frontend_session *channel)
+static void verify_dos_input_queue(ntcon_exe_frontend_session *channel)
 {
     INPUT_RECORD first[130]={0},second[130]={0},received[260];
-    DWORD i,count,pending;HANDLE ready=frontend_session_ready(test_frontend);
+    DWORD i,count,pending;HANDLE ready=ntcon_exe_frontend_session_ready(test_frontend);
     for(i=0;i<130;++i) {
         first[i].EventType=second[i].EventType=KEY_EVENT;
         first[i].Event.KeyEvent.wRepeatCount=second[i].Event.KeyEvent.wRepeatCount=1;
@@ -565,7 +565,7 @@ static void verify_dos_input_queue(frontend_session *channel)
     CHECK(!read_owned(test_frontend,received,17,&count) && count==17);
     CHECK(!memcmp(received,first,17*sizeof(*first)));
     CHECK(WaitForSingleObject(ready,0)==WAIT_OBJECT_0);
-    compat_console_io_input *space;CHECK(input_space(test_frontend,MAXDWORD,TRUE,&space)==ERROR_ARITHMETIC_OVERFLOW);
+    compat_console_io_input *space;CHECK(ntcon_exe_input_space(test_frontend,MAXDWORD,TRUE,&space)==ERROR_ARITHMETIC_OVERFLOW);
     CHECK(!read_owned(test_frontend,received,260,&count) && count==243);
     CHECK(!memcmp(received,first+17,113*sizeof(*first)) && !memcmp(received+113,second,sizeof(second)));
     CHECK(WaitForSingleObject(ready,0)==WAIT_TIMEOUT);
@@ -574,16 +574,16 @@ static void verify_dos_input_queue(frontend_session *channel)
     LeaveCriticalSection(&test_frontend->lock);
     /* Both backend channels consume the same frontend-owned unsent queue.
      * Handoff must not inject these records into the visible Console. */
-    ntcon_finish(channel);
+    ntcon_exe_finish(channel);
     CHECK(WaitForSingleObject(ready,0)==WAIT_OBJECT_0);
     CHECK(GetNumberOfConsoleInputEvents(channel->input_handle,&pending) && pending==0);
-    CHECK(!fixture_attach(channel));
+    CHECK(!ntcon_exe_test_attach(channel));
     EnterCriticalSection(&test_frontend->lock);
     CHECK(!read_owned(test_frontend,received,3,&count) && count==3);
     CHECK(!memcmp(received,first,3*sizeof(*first)));
     LeaveCriticalSection(&test_frontend->lock);
-    ntcon_finish(channel);
-    CHECK(!fixture_attach(channel));
+    ntcon_exe_finish(channel);
+    CHECK(!ntcon_exe_test_attach(channel));
     EnterCriticalSection(&test_frontend->lock);
     CHECK(FlushConsoleInputBuffer(channel->input_handle));
     do { CHECK(!read_owned(test_frontend,received,260,&count)); } while(count);
@@ -618,7 +618,7 @@ static void verify_dos_input_queue(frontend_session *channel)
 static void run_case(unsigned mode,unsigned round)
 {
     frontend_base_service scope={0};
-    frontend_session *channel;
+    ntcon_exe_frontend_session *channel;
     HANDLE worker,thread,ready;
     PROCESS_INFORMATION child={0};
     compat_console_io_request request={0};compat_console_io_reply reply={0};
@@ -647,7 +647,7 @@ static void run_case(unsigned mode,unsigned round)
         CHECK(GetHandleInformation(channel->input_handle,&flags) && !(flags&HANDLE_FLAG_INHERIT));
     }
     CHECK(channel->input.attached);
-    if(mode<5)CHECK(!fixture_prepare(channel,(COORD){80,25}));
+    if(mode<5)CHECK(!ntcon_exe_test_prepare(channel,(COORD){80,25}));
     CHECK(DuplicateHandle(GetCurrentProcess(),scope.reader,GetCurrentProcess(),
         &thread,0,FALSE,DUPLICATE_SAME_ACCESS));
     CHECK(DuplicateHandle(GetCurrentProcess(),attached_ready,GetCurrentProcess(),
@@ -842,7 +842,7 @@ static void run_case(unsigned mode,unsigned round)
             key.Event.KeyEvent.wRepeatCount=1;key.Event.KeyEvent.wVirtualKeyCode='V';
             key.Event.KeyEvent.wVirtualScanCode=0x2f;key.Event.KeyEvent.uChar.UnicodeChar=L'v';
             CHECK(WriteConsoleInputW(channel->input_handle,&key,1,&written) && written==1);
-            CHECK(WaitForSingleObject(frontend_session_ready(test_frontend),5000)==WAIT_OBJECT_0);
+            CHECK(WaitForSingleObject(ntcon_exe_frontend_session_ready(test_frontend),5000)==WAIT_OBJECT_0);
             ZeroMemory(&request.state,sizeof(request.state));
             request.sequence=3;request.operation=COMPAT_CONSOLE_IO_READ_INPUT;request.state.count=1;
             peer_io(TRUE,&request,COMPAT_CONSOLE_IO_REQUEST_HEADER_BYTES);
@@ -906,9 +906,9 @@ static void run_case(unsigned mode,unsigned round)
                 compat_console_io_input received[4];DWORD written;
                 keys[7].Event.KeyEvent.uChar.UnicodeChar=L'x';
                 CHECK(WriteConsoleInputW(channel->input_handle,keys,2,&written) && written==2);
-                CHECK(WaitForSingleObject(frontend_session_ready(test_frontend),50)==WAIT_TIMEOUT);
+                CHECK(WaitForSingleObject(ntcon_exe_frontend_session_ready(test_frontend),50)==WAIT_TIMEOUT);
                 CHECK(WriteConsoleInputW(channel->input_handle,keys+2,6,&written) && written==6);
-                CHECK(WaitForSingleObject(frontend_session_ready(test_frontend),5000)==WAIT_OBJECT_0);
+                CHECK(WaitForSingleObject(ntcon_exe_frontend_session_ready(test_frontend),5000)==WAIT_OBJECT_0);
                 DWORD total=0;
                 request.state.mode=0;request.state.count=4;
                 do {
@@ -1084,30 +1084,30 @@ static int run_private_desktop(const char *report,const char *mode)
 }
 static int management_return(void)
 {
-    frontend_session *frontend=NULL;compat_console_frontend_video video={0};
+    ntcon_exe_frontend_session *frontend=NULL;compat_console_frontend_video video={0};
     compat_console_video_description description={4,2,4,8,8,{0}};
     BYTE pixels[8]={1,1,1,1,1,1,1,1};
     HANDLE input=NULL,output=NULL;DWORD before,after;HWND window=NULL;
     ULONGLONG deadline;
     FreeConsole();CHECK(AllocConsole());ShowWindow(GetConsoleWindow(),SW_HIDE);
-    CHECK(!frontend_session_create(&frontend));
-    CHECK(!frontend_session_console(frontend,&input,&output));
+    CHECK(!ntcon_exe_frontend_session_create(&frontend));
+    CHECK(!ntcon_exe_test_session_console(frontend,&input,&output));
     CHECK(GetConsoleMode(input,&before));
-    CHECK(!fixture_attach(frontend));
+    CHECK(!ntcon_exe_test_attach(frontend));
     description.palette[1]=0xffffff;
-    CHECK(!fixture_publish(frontend,1,&description,pixels));
-    CHECK(!fixture_drain(frontend));
+    CHECK(!ntcon_exe_test_publish(frontend,1,&description,pixels));
+    CHECK(!ntcon_exe_test_drain(frontend));
     deadline=GetTickCount64()+10000;
     while(!(window=FindWindowW(L"LibKvmWindow",NULL)) && GetTickCount64()<deadline)Sleep(10);
     CHECK(window);
     CHECK(SetConsoleMode(input,before^ENABLE_ECHO_INPUT));
-    CHECK(!frontend_session_retire(frontend,FALSE));
+    CHECK(!ntcon_exe_frontend_session_retire(frontend,FALSE));
     CHECK(!IsWindow(window));
     CHECK(GetConsoleMode(input,&after) && after==before);
-    CHECK(fixture_attach(frontend)==ERROR_INVALID_STATE);
-    CHECK(!frontend_session_retire(frontend,FALSE));
+    CHECK(ntcon_exe_test_attach(frontend)==ERROR_INVALID_STATE);
+    CHECK(!ntcon_exe_frontend_session_retire(frontend,FALSE));
     CHECK(!IsWindow(window));
-    CHECK(!frontend_session_destroy(frontend));
+    CHECK(!ntcon_exe_frontend_session_destroy(frontend));
     compat_console_frontend_video_dispose(&video);CloseHandle(input);CloseHandle(output);
     fprintf(private_report ? private_report : stdout,
         "PASS management return restores mode, closes CAI, rejects late owner/video and permits terminal disposal\n");
@@ -1119,14 +1119,14 @@ static void cell_is(const CHAR_INFO *cells,WORD at,WCHAR want,WORD attr)
     CHECK(cells && cells[at].Char.UnicodeChar==want && cells[at].Attributes==attr);
 }
 
-static DWORD op(frontend_session *s,DWORD code,compat_console_io_state state,void *p,DWORD bytes)
+static DWORD op(ntcon_exe_frontend_session *s,DWORD code,compat_console_io_state state,void *p,DWORD bytes)
 {
     BYTE scratch[COMPAT_CONSOLE_IO_TILE_BYTES];
-    return fixture_send(s,&(compat_console_io_request){.operation=code,.state=state,.bytes=bytes,.data=p},&(compat_console_io_reply){.data=scratch});
+    return ntcon_exe_test_send(s,&(compat_console_io_request){.operation=code,.state=state,.bytes=bytes,.data=p},&(compat_console_io_reply){.data=scratch});
 }
 static void test_standalone(unsigned step)
 {
-    frontend_session *s=test_frontend;
+    ntcon_exe_frontend_session *s=test_frontend;
     compat_console_video_description d={.kind=COMPAT_CONSOLE_VIDEO_TEXT_FRAME,.width=80,.height=25,.stride=80*step};
     d.bytes=sizeof(compat_console_text_style)+d.stride*d.height;
     compat_console_text_style *style=calloc(1,d.bytes);
@@ -1137,9 +1137,9 @@ static void test_standalone(unsigned step)
     for(unsigned i=0;i<80*25;i++){text[i*step]=' ';text[i*step+1]=7;}
     text[0]='K';text[1]=0x1e;
     if(step==3)text[2]=COMPAT_CONSOLE_TEXT_UNDERLINE;
-    CHECK(!fixture_attach(s));
-    CHECK(!fixture_publish(s,1,&d,style));
-    CHECK(!fixture_drain(s));
+    CHECK(!ntcon_exe_test_attach(s));
+    CHECK(!ntcon_exe_test_publish(s,1,&d,style));
+    CHECK(!ntcon_exe_test_drain(s));
     CHECK(s->video.published_serial==1 && !s->video.pending);
     CHECK(!op(s,COMPAT_CONSOLE_IO_SNAPSHOT_BEGIN,(compat_console_io_state){0},NULL,0));
     CHECK(!op(s,COMPAT_CONSOLE_IO_SNAPSHOT_END,(compat_console_io_state){0},NULL,0));
@@ -1149,7 +1149,7 @@ static void test_standalone(unsigned step)
     DWORD next=2;
     if(step==3){
         text[2]=COMPAT_CONSOLE_TEXT_STYLE_MASK+1;
-        CHECK(fixture_publish(s,next++,&d,style)==ERROR_INVALID_DATA);
+        CHECK(ntcon_exe_test_publish(s,next++,&d,style)==ERROR_INVALID_DATA);
         text[2]=COMPAT_CONSOLE_TEXT_UNDERLINE;
     }
     DWORD revision=s->video.configuration_serial;
@@ -1157,63 +1157,63 @@ static void test_standalone(unsigned step)
     d.palette[1]=0x00ad34;
     text[0]='N';style->cursor_column=7;
     s->video.configuration_serial=MAXDWORD;
-    CHECK(fixture_publish(s,next++,&d,style)==ERROR_ARITHMETIC_OVERFLOW);
+    CHECK(ntcon_exe_test_publish(s,next++,&d,style)==ERROR_ARITHMETIC_OVERFLOW);
     s->video.configuration_serial=revision;
     CHECK(!s->video.pending && s->video.published_serial==1 && s->grid.cells==page);
     CHECK(s->video.serial==next-1 && s->video.configuration.palette[1]==0);
-    CHECK(fixture_publish(s,next-1,&d,style)==ERROR_INVALID_DATA);
+    CHECK(ntcon_exe_test_publish(s,next-1,&d,style)==ERROR_INVALID_DATA);
     CHECK(s->grid.state.x==3 && s->grid.state.y==24);
     cell_is(page,0,L'K',attr);
     text[0]='M';
-    CHECK(!fixture_publish(s,next++,&d,style));
+    CHECK(!ntcon_exe_test_publish(s,next++,&d,style));
     CHECK(s->grid.deferred && s->grid.cells==page && !s->video.pending);
     text[0]='N';
-    CHECK(!fixture_publish(s,next,&d,style));
+    CHECK(!ntcon_exe_test_publish(s,next,&d,style));
     CHECK(s->grid.deferred && s->grid.cells==page && !s->video.pending);
     cell_is(page,0,L'K',attr);
 #ifdef NTCON_FRAME_FAILURE_TEST
     /* Display-only frames stay independent of handoff allocation. */
     fail_allocate=TRUE;
-    CHECK(!fixture_drain(s) && fail_allocate);
+    CHECK(!ntcon_exe_test_drain(s) && fail_allocate);
     CHECK(op(s,COMPAT_CONSOLE_IO_SNAPSHOT_BEGIN,(compat_console_io_state){0},NULL,0)==ERROR_OUTOFMEMORY && !fail_allocate);
     CHECK(s->grid.deferred && s->grid.cells==page && !s->video.pending && !s->snapshot);
     cell_is(page,0,L'K',attr);
 #endif
-    CHECK(!fixture_drain(s) && s->video.published_serial==next && s->video.configuration_serial==revision+1);
+    CHECK(!ntcon_exe_test_drain(s) && s->video.published_serial==next && s->video.configuration_serial==revision+1);
     CHECK(!op(s,COMPAT_CONSOLE_IO_SNAPSHOT_BEGIN,(compat_console_io_state){0},NULL,0));
     CHECK(!op(s,COMPAT_CONSOLE_IO_SNAPSHOT_END,(compat_console_io_state){0},NULL,0));
     cell_is(s->grid.cells,0,L'N',attr);
     CHECK(s->grid.state.x==7 && s->grid.state.y==24);
     text[0]='R';
-    CHECK(!fixture_publish(s,++next,&d,style));
+    CHECK(!ntcon_exe_test_publish(s,++next,&d,style));
     CHECK(!op(s,COMPAT_CONSOLE_IO_SNAPSHOT_BEGIN,(compat_console_io_state){0},NULL,0));
     CHECK(!op(s,COMPAT_CONSOLE_IO_SNAPSHOT_END,(compat_console_io_state){0},NULL,0));
     cell_is(s->grid.cells,0,L'R',attr);
     text[0]='F';style->cursor_visible=0;style->cursor_column=12;
-    CHECK(!fixture_publish(s,++next,&d,style));
-    ntcon_finish(s);
+    CHECK(!ntcon_exe_test_publish(s,++next,&d,style));
+    ntcon_exe_finish(s);
     cell_is(s->grid.cells,0,L'F',attr);
     CHECK(!s->grid.state.cursor_visible && s->grid.state.x==12);
     free(style);
 }
 static void test_transactions(void)
 {
-    frontend_session *s=test_frontend;
+    ntcon_exe_frontend_session *s=test_frontend;
     compat_console_io_state empty={0};
     test_standalone(2);
     test_standalone(3);
-    CHECK(!fixture_attach(s));
-    CHECK(fixture_attach(s)==ERROR_BUSY);
-    CHECK(fixture_prepare(s,(COORD){80,0})==ERROR_INVALID_DATA);
+    CHECK(!ntcon_exe_test_attach(s));
+    CHECK(ntcon_exe_test_attach(s)==ERROR_BUSY);
+    CHECK(ntcon_exe_test_prepare(s,(COORD){80,0})==ERROR_INVALID_DATA);
     char title[]="nested title",copy[COMPAT_CONSOLE_IO_TITLE_BYTES];
     CHECK(!op(s,COMPAT_CONSOLE_IO_PUBLISH_TITLE_A,empty,title,sizeof title));
-    ntcon_finish(s);CHECK(!fixture_attach(s));
+    ntcon_exe_finish(s);CHECK(!ntcon_exe_test_attach(s));
     compat_console_io_reply r={.data=(BYTE *)copy};
-    CHECK(!fixture_send(s,&(compat_console_io_request){.operation=COMPAT_CONSOLE_IO_GET_HANDOFF_TITLE_A},&r));
+    CHECK(!ntcon_exe_test_send(s,&(compat_console_io_request){.operation=COMPAT_CONSOLE_IO_GET_HANDOFF_TITLE_A},&r));
     CHECK(r.bytes==sizeof title && !strcmp(title,copy));
     DWORD serial=0;
     for(int rows=25;rows<=28;rows+=3){
-        CHECK(!fixture_prepare(s,(COORD){80,30}));
+        CHECK(!ntcon_exe_test_prepare(s,(COORD){80,30}));
         CHAR_INFO *page=s->grid.cells;
         CHAR_INFO cells[80*30]={0};
         cells[161]=(CHAR_INFO){.Char.UnicodeChar='K',.Attributes=0x1e};
@@ -1229,15 +1229,15 @@ static void test_transactions(void)
         visible.cells[80].Char.UnicodeChar='R';
         d.bytes=sizeof visible.f+rows*d.stride;
         visible.f.state.x=5;
-        CHECK(!fixture_publish(s,++serial,&d,&visible) && !fixture_drain(s));
+        CHECK(!ntcon_exe_test_publish(s,++serial,&d,&visible) && !ntcon_exe_test_drain(s));
         CHECK(s->grid.deferred && s->grid.cells==page && s->grid.view.Top==2);
         visible.f.rows[0]=1;
         visible.cells[1]=cells[161];
         d.bytes=sizeof visible.f+d.stride;
-        CHECK(!fixture_publish(s,++serial,&d,&visible));
+        CHECK(!ntcon_exe_test_publish(s,++serial,&d,&visible));
         visible.f.state.x=7;
         visible.f.rows[0]=0;d.bytes=sizeof visible.f;
-        CHECK(!fixture_publish(s,++serial,&d,&visible) && !fixture_drain(s));
+        CHECK(!ntcon_exe_test_publish(s,++serial,&d,&visible) && !ntcon_exe_test_drain(s));
         CHECK(s->grid.cells==page && s->grid.deferred && !s->video.pending);
         CHECK(!op(s,COMPAT_CONSOLE_IO_SNAPSHOT_BEGIN,empty,NULL,0));
         CHECK(!op(s,COMPAT_CONSOLE_IO_SNAPSHOT_END,empty,NULL,0));
@@ -1249,7 +1249,7 @@ static void test_transactions(void)
             CHECK(!op(s,COMPAT_CONSOLE_IO_VIDEO_BEGIN,end,&snapshot,sizeof snapshot));
             CHECK(!op(s,COMPAT_CONSOLE_IO_VIDEO_DATA,end,cells,sizeof *cells));
             CHECK(s->grid.cells==page && !memcmp(&s->grid.view,&view,sizeof view));
-            CHECK(fixture_drain(s)==ERROR_BUSY);
+            CHECK(ntcon_exe_test_drain(s)==ERROR_BUSY);
             if(pass){
                 DWORD revision=s->video.configuration_serial;
                 end.count=pass==3?0:sizeof *cells; /* Missing prefix must reject commit. */
@@ -1265,26 +1265,26 @@ static void test_transactions(void)
             CHECK(!op(s,COMPAT_CONSOLE_IO_PUBLICATION_ABORT,empty,NULL,0));
             CHECK(!s->video.pending && s->grid.cells==page);
         }
-        CHECK(!fixture_drain(s));
+        CHECK(!ntcon_exe_test_drain(s));
         CHECK(s->video.published_serial==serial && !s->video.pending);
         cell_is(s->grid.cells,161,L'K',0x1e);
         CHECK(s->grid.state.height==30 && s->grid.state.y==rows+1);
         HANDLE in,out;
-        CHECK(!frontend_session_console(s,&in,&out));
+        CHECK(!ntcon_exe_test_session_console(s,&in,&out));
         CONSOLE_SCREEN_BUFFER_INFO b;
         CHAR_INFO projected;
         SMALL_RECT projected_region={1,0,1,0};
         CHECK(ReadConsoleOutputW(out,&projected,(COORD){1,1},(COORD){0},&projected_region) && projected_region.Right==1 && projected_region.Bottom==0);
         cell_is(&projected,0,L'K',0x1e);
         CHECK(GetConsoleScreenBufferInfo(out,&b) && b.dwCursorPosition.X==7 && b.dwCursorPosition.Y==rows-1);
-        CHECK(!fixture_drain(s));
-        CHECK(!fixture_prepare(s,(COORD){80,(SHORT)rows}));
+        CHECK(!ntcon_exe_test_drain(s));
+        CHECK(!ntcon_exe_test_prepare(s,(COORD){80,(SHORT)rows}));
         cell_is(s->grid.cells,1,L'K',0x1e);
         CHECK(s->grid.state.height==rows && s->grid.state.y==rows-1);
         CloseHandle(in);CloseHandle(out);
     }
-    ntcon_finish(s);
-    CHECK(!frontend_session_retire(s,TRUE) && !frontend_session_retire(s,TRUE));
+    ntcon_exe_finish(s);
+    CHECK(!ntcon_exe_frontend_session_retire(s,TRUE) && !ntcon_exe_frontend_session_retire(s,TRUE));
     fprintf(private_report?private_report:stdout,"PASS standalone and native transactions, cursor projection, abort, title, geometry and serial checks\n");
 }
 
@@ -1307,9 +1307,9 @@ int main(int argc,char **argv)
         return result;
     }
     if(argc==2 && !strcmp(argv[1],"--graphics-handoff")) {
-        CHECK(!frontend_session_create(&test_frontend));
+        CHECK(!ntcon_exe_frontend_session_create(&test_frontend));
         test_window_source_owner_handoff();
-        CHECK(!frontend_session_destroy(test_frontend));
+        CHECK(!ntcon_exe_frontend_session_destroy(test_frontend));
         puts("PASS graphics handoff preserves HWND, releases held input, and clears on text or park");
         return 0;
     }
@@ -1347,7 +1347,7 @@ int main(int argc,char **argv)
     if(argc==2 && !strcmp(argv[1],"--worker-wait")) {Sleep(INFINITE);return 0;}
     read_entered=CreateEventW(NULL,TRUE,FALSE,NULL);CHECK(read_entered);
     CHECK(GetConsoleCursorInfo(GetStdHandle(STD_OUTPUT_HANDLE),&original_cursor));
-    CHECK(!frontend_session_create(&test_frontend));
+    CHECK(!ntcon_exe_frontend_session_create(&test_frontend));
     if(GetEnvironmentVariableW(L"MVDM_TEST_SOURCE_OWNER",NULL,0))
         test_console_source_owner_handoff();
     if(GetEnvironmentVariableW(L"MVDM_TEST_SOURCE_WINDOW_OWNER",NULL,0))
@@ -1363,15 +1363,15 @@ int main(int argc,char **argv)
         L"MVDM_TEST_RETURN_SUBSET",L"MVDM_TEST_INPUT_MIXED_SOURCES"};
     for(unsigned i=0;i<ARRAYSIZE(flags);i++)if(GetEnvironmentVariableW(flags[i],NULL,0))source_only=TRUE;
     if(GetEnvironmentVariableW(L"MVDM_TEST_SOURCE_HANDOFF",NULL,0)){
-        CHECK(!fixture_attach(test_frontend));
-        CHECK(!fixture_prepare(test_frontend,(COORD){80,25}));
+        CHECK(!ntcon_exe_test_attach(test_frontend));
+        CHECK(!ntcon_exe_test_prepare(test_frontend,(COORD){80,25}));
         test_frontend->grid.cells[0].Char.UnicodeChar='K';
-        ntcon_finish(test_frontend);
+        ntcon_exe_finish(test_frontend);
         run_case(0,0);
         source_only=TRUE;
     }
     if(source_only){
-        CHECK(!frontend_session_destroy(test_frontend));CloseHandle(read_entered);
+        CHECK(!ntcon_exe_frontend_session_destroy(test_frontend));CloseHandle(read_entered);
         if(private_report)fclose(private_report);
         return 0;
     }
@@ -1381,14 +1381,14 @@ int main(int argc,char **argv)
     test_projection_failure_pipe(TRUE);
 #endif
     if(cursor_only || (argc==3 && !strcmp(argv[1],"--geometry-child"))){
-        CHECK(!frontend_session_destroy(test_frontend));
+        CHECK(!ntcon_exe_frontend_session_destroy(test_frontend));
         CloseHandle(read_entered);
         if(private_report)fclose(private_report);
         return 0;
     }
     if(argc==2 && !strcmp(argv[1],"--stop-join")) {
         frontend_base_service scope={0};
-        frontend_session *channel;
+        ntcon_exe_frontend_session *channel;
         compat_console_io_request request={0};HANDLE worker,stop_thread;
         channel_stop_test stopping={0};
         DWORD error;
@@ -1415,21 +1415,21 @@ int main(int argc,char **argv)
         CHECK(WaitForSingleObject(stop_thread,5000)==WAIT_OBJECT_0);
         CHECK(GetExitCodeThread(stop_thread,&error) && !error);
         CloseHandle(stop_thread);CloseHandle(stopping.entered);
-        CHECK(!frontend_session_destroy(test_frontend));
+        CHECK(!ntcon_exe_frontend_session_destroy(test_frontend));
         CloseHandle(peer);CloseHandle(held_dispatch);CloseHandle(release_dispatch);
         CloseHandle(read_entered);
         puts("PASS stopped channel retains borrowed storage until dispatcher release and joins exactly once");
         return 0;
     }
-    CHECK(!fixture_attach(test_frontend));
-    CHECK(!fixture_prepare(test_frontend,(COORD){80,25}));
+    CHECK(!ntcon_exe_test_attach(test_frontend));
+    CHECK(!ntcon_exe_test_prepare(test_frontend,(COORD){80,25}));
     test_frontend->grid.cells[0].Char.UnicodeChar='K';
     test_frontend->grid.state.x=1;test_frontend->grid.state.y=0;
-    ntcon_finish(test_frontend);
+    ntcon_exe_finish(test_frontend);
     if(argc==2 && (!strcmp(argv[1],"--input-output") || !strcmp(argv[1],"--present-barrier"))){
         input_output_only=!strcmp(argv[1],"--input-output");
         run_case(input_output_only,0);
-        CHECK(!frontend_session_destroy(test_frontend));CloseHandle(read_entered);
+        CHECK(!ntcon_exe_frontend_session_destroy(test_frontend));CloseHandle(read_entered);
         return 0;
     }
     for(mode=0;mode<6;++mode)run_case(mode,0);
@@ -1450,7 +1450,7 @@ int main(int argc,char **argv)
     fprintf(private_report ? private_report : stdout,"all rounds handles initial=%lu final=%lu\n",initial,after);
     CHECK(after<=initial && after==before);
 
-    CHECK(!frontend_session_destroy(test_frontend));
+    CHECK(!ntcon_exe_frontend_session_destroy(test_frontend));
     CloseHandle(read_entered);
     if(private_report) {fprintf(private_report,"PASS private Console handoff fixture\n");fclose(private_report);}
     return 0;

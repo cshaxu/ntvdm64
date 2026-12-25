@@ -303,10 +303,10 @@ static void mvdm_host_ccpu386_test_task_case(int wide, int call, int data, int g
 
 int main(void)
 {
-    session owner;
+    ntvdm_exe_session owner;
     int operand, big, bad;
-    session_initialize(&owner, 1);
-    if (!session_activate(&owner) || !session_thread_bind(&owner)) return 2;
+    ntvdm_exe_session_initialize(&owner, 1);
+    if (!ntvdm_exe_session_activate(&owner) || !ntvdm_exe_session_thread_bind(&owner)) return 2;
     sas_init(0x200000);
     for (operand = 0; operand < 2; ++operand)
         for (big = 0; big < 2; ++big)
@@ -326,7 +326,7 @@ int main(void)
                         mvdm_host_ccpu386_test_task_case(wide, call, data, global, trap);
     sas_term();
     (void)session_thread_unbind(&owner);
-    (void)session_dispose_with_reason(&owner,NULL,NULL);
+    (void)ntvdm_exe_session_dispose_with_reason(&owner,NULL,NULL);
     fprintf(stderr, "CCPU_STACK_PROFILE cases=%d failures=%d\n", mvdm_host_ccpu386_test_cases, mvdm_host_ccpu386_test_failures);
     return mvdm_host_ccpu386_test_failures ? 1 : 0;
 }

@@ -1,4 +1,4 @@
-#include "session_test.h"
+#include "../../ntcon-exe/session_fixture.h"
 #include <stdio.h>
 #include <string.h>
 static unsigned checks,failures;
@@ -6,7 +6,7 @@ static FILE *report_file;
 #define CHECK(x) do {++checks;if(!(x)){++failures;fprintf(report_file,"FAIL %u %s\n",__LINE__,#x);}} while(0)
 int main(int argc,char **argv)
 {
-    frontend_session *frontend=NULL;compat_console_frontend_video video={0},palette_video={0};
+    ntcon_exe_frontend_session *frontend=NULL;compat_console_frontend_video video={0},palette_video={0};
     compat_console_video_description description={0};compat_console_text_style *style;
     compat_console_text_configuration *copy=NULL;compat_console_io_reply *reply=NULL;
     BYTE *payload,*palette_payload=NULL;DWORD offset=0,revision=0,error;
@@ -24,16 +24,16 @@ int main(int argc,char **argv)
     reply->data=HeapAlloc(GetProcessHeap(),0,COMPAT_CONSOLE_IO_TILE_BYTES);
     CHECK(reply->data!=NULL);
     if(!reply->data)goto done;
-    CHECK(frontend_session_create(&frontend)==0);
+    CHECK(ntcon_exe_frontend_session_create(&frontend)==0);
     if(!frontend)goto done;
-    CHECK(frontend_session_console(frontend,&input,&output)==0);
+    CHECK(ntcon_exe_test_session_console(frontend,&input,&output)==0);
     if(input){CloseHandle(input);input=NULL;}
     CHECK(output && GetConsoleScreenBufferInfoEx(output,&original));
-    CHECK(fixture_attach(frontend)==0);
-    CHECK(fixture_prepare(frontend,(COORD){80,25})==0);
+    CHECK(ntcon_exe_test_attach(frontend)==0);
+    CHECK(ntcon_exe_test_prepare(frontend,(COORD){80,25})==0);
     {
         CHECK(!frontend->window);
-        CHECK(fixture_config(frontend,0,0,reply)==ERROR_NOT_FOUND);
+        CHECK(ntcon_exe_test_config(frontend,0,0,reply)==ERROR_NOT_FOUND);
 
     }
     description.kind=COMPAT_CONSOLE_VIDEO_TEXT_CONFIGURATION;
@@ -63,15 +63,15 @@ int main(int argc,char **argv)
         style->font_height=16;
         HeapFree(GetProcessHeap(),0,video.pixels);video.pixels=NULL;
     }
-    CHECK(fixture_publish(frontend,2,&description,payload)==0);
-    ntcon_finish(frontend);
+    CHECK(ntcon_exe_test_publish(frontend,2,&description,payload)==0);
+    ntcon_exe_finish(frontend);
     /* Destroy the channel storage: retained configuration must be copied. */
     compat_console_frontend_video_dispose(&video);
-    CHECK(fixture_attach(frontend)==0);
-    CHECK(!frontend_session_console(frontend,&input,&raw));CloseHandle(input);
+    CHECK(ntcon_exe_test_attach(frontend)==0);
+    CHECK(!ntcon_exe_test_session_console(frontend,&input,&raw));CloseHandle(input);
     {
         while(offset<sizeof(*copy)) {
-            error=fixture_config(frontend,offset,revision,reply);
+            error=ntcon_exe_test_config(frontend,offset,revision,reply);
             CHECK(error==0);if(error)break;
             CHECK(reply->state.count==sizeof(*copy) && reply->state.mode && reply->bytes &&
                 reply->bytes<=sizeof(*copy)-offset);
@@ -80,9 +80,9 @@ int main(int argc,char **argv)
         }
         CHECK(offset==sizeof(*copy) && copy->style.font_height==16 && copy->style.attribute_font_select==1);
         CHECK(!memcmp(copy->style.fonts,style->fonts,sizeof(style->fonts)) && copy->palette[1]==0x123456);
-        CHECK(fixture_config(frontend,0,revision+1,reply)==ERROR_RETRY);
-        CHECK(fixture_config(frontend,sizeof(*copy),revision,reply)==ERROR_INVALID_PARAMETER);
-        CHECK(fixture_config(frontend,1,0,reply)==ERROR_INVALID_PARAMETER);
+        CHECK(ntcon_exe_test_config(frontend,0,revision+1,reply)==ERROR_RETRY);
+        CHECK(ntcon_exe_test_config(frontend,sizeof(*copy),revision,reply)==ERROR_INVALID_PARAMETER);
+        CHECK(ntcon_exe_test_config(frontend,1,0,reply)==ERROR_INVALID_PARAMETER);
 
     }
     /* One text frame owns both indexed cells and its actual 16-entry RGB
@@ -99,8 +99,8 @@ int main(int argc,char **argv)
         palette_payload[sizeof(*style)]='X';palette_payload[sizeof(*style)+1]=0x1f;
         CHECK(compat_console_frontend_video_begin(&palette_video,1,&description)==0);
         CHECK(compat_console_test_video_data(&palette_video,1,0,palette_payload,description.bytes)==0);
-        CHECK(fixture_publish(frontend,palette_video.serial,&description,palette_payload)==0);
-        CHECK(!fixture_drain(frontend));
+        CHECK(ntcon_exe_test_publish(frontend,palette_video.serial,&description,palette_payload)==0);
+        CHECK(!ntcon_exe_test_drain(frontend));
         current.cbSize=sizeof(current);
         CHECK(GetConsoleScreenBufferInfoEx(raw,&current) &&
             current.ColorTable[1]==RGB(0x12,0x34,0x56));
@@ -110,8 +110,8 @@ int main(int argc,char **argv)
         description.bytes=sizeof(*style);description.palette[1]=0x654321;
         CHECK(compat_console_frontend_video_begin(&palette_video,2,&description)==0);
         CHECK(compat_console_test_video_data(&palette_video,2,0,palette_payload,sizeof(*style))==0);
-        CHECK(fixture_publish(frontend,palette_video.serial,&description,palette_payload)==0);
-        CHECK(!fixture_drain(frontend));
+        CHECK(ntcon_exe_test_publish(frontend,palette_video.serial,&description,palette_payload)==0);
+        CHECK(!ntcon_exe_test_drain(frontend));
         current.cbSize=sizeof(current);
         CHECK(GetConsoleScreenBufferInfoEx(raw,&current) &&
             current.ColorTable[1]==RGB(0x65,0x43,0x21));
@@ -119,12 +119,12 @@ int main(int argc,char **argv)
             !memcmp(&current.srWindow,&before_palette.srWindow,sizeof(current.srWindow)) &&
             !memcmp(&current.dwCursorPosition,&before_palette.dwCursorPosition,sizeof(current.dwCursorPosition)));
     }
-    ntcon_finish(frontend);
+    ntcon_exe_finish(frontend);
     HeapFree(GetProcessHeap(),0,payload);
 dispose:
     if(palette_payload)HeapFree(GetProcessHeap(),0,palette_payload);
     if(raw)CloseHandle(raw);
-    CHECK(!frontend_session_destroy(frontend));compat_console_frontend_video_dispose(&video);
+    CHECK(!ntcon_exe_frontend_session_destroy(frontend));compat_console_frontend_video_dispose(&video);
     compat_console_frontend_video_dispose(&palette_video);
     if(output) {
         current.cbSize=sizeof(current);

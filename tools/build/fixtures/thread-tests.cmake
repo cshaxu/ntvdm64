@@ -1,6 +1,6 @@
 ntvdm_source_projection(standalone-cleanup.inc
   "${NTVDM_REPO}/src/ntvdm-exe/softpc/mvdm_standalone_worker.c"
-  "static int mvdm_standalone_worker_cleanup(" "static DWORD mvdm_standalone_worker_begin(" "" TRUE)
+  "static int ntvdm_exe_mvdm_standalone_worker_cleanup(" "static DWORD ntvdm_exe_mvdm_standalone_worker_begin(" "" TRUE)
 fixture(standalone-cleanup LINK ${resource_session}
   test/ntvdm-exe/softpc/standalone_cleanup_test.c)
 target_include_directories(standalone-cleanup_objects PRIVATE "${CMAKE_BINARY_DIR}")
@@ -29,10 +29,10 @@ target_include_directories(thread-start-session-fixture_objects PRIVATE
   "${CMAKE_BINARY_DIR}" "${NTVDM_REPO}/src/compat/include")
 set_property(TARGET thread-start-session-fixture_objects PROPERTY FIXTURE_LIBRARIES
   "ntdll.lib;/export:session_thread_current;/export:opennt_create_thread_named;/implib:thread-start-session-fixture.lib")
-fixture(vdmredir-dll-entry CL src/vdmredir-dll/source/mvdm_redirector_dll_entry.c
-  test/vdmredir-dll/source/dll_entry_test.c)
+fixture(vdmredir-dll-entry CL src/vdmredir-dll/mvdm_redirector_dll_entry.c
+  test/vdmredir-dll/dll_entry_test.c)
 add_library(thread_module_objects OBJECT
-  "${NTVDM_REPO}/src/vdmredir-dll/source/mvdm_redirector_dll_entry.c"
+  "${NTVDM_REPO}/src/vdmredir-dll/mvdm_redirector_dll_entry.c"
   "${NTVDM_REPO}/test/integration/thread_start_module_fixture.c")
 set_target_properties(thread_module_objects PROPERTIES EXCLUDE_FROM_ALL TRUE)
 target_include_directories(thread_module_objects PRIVATE "${NTVDM_REPO}/src")

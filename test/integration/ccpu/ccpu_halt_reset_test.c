@@ -3,11 +3,11 @@
 #include <stdlib.h>
 #include <windows.h>
 #include "ntvdm-exe/session/session.h"
-#include "ntvdm-exe/softpc/include/mvdm_softpc_guest_memory.h"
+#include "ntvdm-exe/softpc/mvdm_softpc_guest_memory.h"
 #include "compat/include/mvdm_softpc_ccpu_wait.h"
 #include "compat/guest-memory/mvdm_cpu_access_interface.h"
 #include "compat/vm/mvdm_vm_bridge_interface.h"
-#include "ntvdm-exe/softpc/include/mvdm_dpmi_binding.h"
+#include "ntvdm-exe/softpc/mvdm_dpmi_binding.h"
 
 typedef int IBOOL;
 typedef unsigned long IUH;
@@ -342,7 +342,7 @@ static int real_vm_bop(int protected_mode, const unsigned char *code, unsigned l
 int main(int argc, char **argv)
 {
     static const unsigned short expected[] = {0xbeef,0xbeef,0x2345,0x2345,0xbeef,0x3445,0x3445,0x3445};
-    session owner;
+    ntvdm_exe_session owner;
     HANDLE producer;
     DWORD producer_result = 1;
     unsigned short ax;
@@ -353,15 +353,15 @@ int main(int argc, char **argv)
         0xb8,0xad,0xde,0xd6,0xfe};
     unsigned char reset_vector[] = {0xb8,0xef,0xbe,0xd6,0xfe};
     SetUnhandledExceptionFilter(report_exception);
-    if (!ntvdm_dpmi_initialize()) return 13;
+    if (!ntvdm_exe_dpmi_initialize()) return 13;
     report("ntvdm-exe/session/gdp\n");
-    session_initialize(&owner, 412);
-    if (!compat_runtime_thread_initialize() || !session_activate(&owner) || !session_thread_bind(&owner) ||
+    ntvdm_exe_session_initialize(&owner, 412);
+    if (!compat_runtime_thread_initialize() || !ntvdm_exe_session_activate(&owner) || !ntvdm_exe_session_thread_bind(&owner) ||
         setup_global_data_ptr() == NULL) return 2;
     if (!compat_worker_ccpu_wait_begin()) return 12;
     report("sas-init\n");
     sas_init(0x200000);
-    if (!session_guest_memory_begin(&owner)) return 3;
+    if (!ntvdm_exe_session_guest_memory_begin(&owner)) return 3;
     report("vga/cpu-init\n");
     setup_vga_globals();
 

@@ -3,7 +3,7 @@ import { buildRoots, compilerDependencies, readGraph } from '../../../../tools/a
 
 const { WorkerBuildRoot, WowBuildRoot } = buildRoots(['WorkerBuildRoot', 'WowBuildRoot']);
 const shared = 'src/compat/include/guest_memory_access.h';
-const wowForbidden = [shared, 'src/compat/include/guest_memory_lease.h', 'src/ntvdm-exe/softpc/include/mvdm_softpc_guest_memory.h'];
+const wowForbidden = [shared, 'src/compat/include/guest_memory_lease.h', 'src/ntvdm-exe/softpc/mvdm_softpc_guest_memory.h'];
 const redirPrivate = ['src/ntvdm-exe/redir/include/mvdm_redirector_worker_copy.h', 'src/common/guest-memory/redirector_interface.h'];
 const wow = compilerDependencies(WowBuildRoot, readGraph(WowBuildRoot), 'wow32.dll', 'src/compat/wow/callback.c');
 const redir = compilerDependencies(WorkerBuildRoot, readGraph(WorkerBuildRoot), 'VDMREDIR.dll', 'src/compat/redirector/redirector_copy.c');

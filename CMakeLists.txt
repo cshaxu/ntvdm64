@@ -78,7 +78,7 @@ execute_process(COMMAND cmd.exe /d /c call "${CMAKE_SOURCE_DIR}/tools/build/boot
   WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}" COMMAND_ERROR_IS_FATAL ANY)
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
   "${CMAKE_SOURCE_DIR}/src/mvdm-host/softpc.new/obj.vdm/ntvdm.src"
-  "${CMAKE_SOURCE_DIR}/src/ntvdm-exe/ntvdm-export-ordinals.csv"
+  "${CMAKE_SOURCE_DIR}/src/ntvdm-exe/export_ordinals.csv"
   "${CMAKE_SOURCE_DIR}/src/non-mvdm/base/win32/client/vdm.c"
   "${CMAKE_SOURCE_DIR}/tools/build/native/cvidc.cpp"
   "${CMAKE_SOURCE_DIR}/tools/build/native/font.c"

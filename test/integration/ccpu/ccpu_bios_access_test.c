@@ -5,7 +5,7 @@
 #include <string.h>
 #include <windows.h>
 #include "nt_vdd.h"
-#include "ntvdm-exe/softpc/include/mvdm_softpc_guest_memory.h"
+#include "ntvdm-exe/softpc/mvdm_softpc_guest_memory.h"
 #include "compat/include/physical_mapping_host.h"
 #include "insignia.h"
 #include "sas.h"
@@ -19,7 +19,7 @@ extern void sas_init(uint32_t), sas_term(void), c_cpu_init(void);
 extern void c_setPE(int), c_setPG(int), c_setVM(int), c_setCPL(uint32_t), c_setCR3(uint32_t);
 extern void c_setGDT_BASE_LIMIT(uint32_t, unsigned short);
 extern unsigned char *Sim32pGetVDMPointer(uint32_t, unsigned char);
-extern BOOL ntvdm_dpmi_initialize(void);
+extern BOOL ntvdm_exe_dpmi_initialize(void);
 extern void disk_io(void);
 extern void c_setAH(unsigned char), c_setDL(unsigned char);
 extern unsigned short c_getCX(void), c_getDX(void);
@@ -174,14 +174,14 @@ static void physical_words(void)
 
 int main(void)
 {
-    session owner;
+    ntvdm_exe_session owner;
     unsigned width, cpl, flags;
-    if (!ntvdm_dpmi_initialize()) return 2;
-    session_initialize(&owner, 1);
-    if (!session_activate(&owner) || !session_thread_bind(&owner)) return 2;
+    if (!ntvdm_exe_dpmi_initialize()) return 2;
+    ntvdm_exe_session_initialize(&owner, 1);
+    if (!ntvdm_exe_session_activate(&owner) || !ntvdm_exe_session_thread_bind(&owner)) return 2;
     check(VdmMapFlat(0x400, 1, VDM_V86) == NULL, "before-init", 0, 0, 0);
     sas_init(0x200000);
-    if (!session_guest_memory_begin(&owner)) return 3;
+    if (!ntvdm_exe_session_guest_memory_begin(&owner)) return 3;
     physical_words();
     /* Real SAS physical reads: capacity is exclusive and A20 is enabled. */
     c_sas_disable_20_bit_wrapping();
@@ -321,7 +321,7 @@ int main(void)
         phy_r32(0x30000) == 0xa1b2c3d4 && phy_r32(0x30004) == 0x88776655,
         "paged-flush-preserves-eight-bytes", 8, 0, 7);
     c_setPG(0);
-    session_guest_memory_end(&owner);
+    ntvdm_exe_session_guest_memory_end(&owner);
     sas_term();
     check(VdmMapFlat(0x400, 1, VDM_V86) == NULL, "released-nonzero", 0, 0, 0);
     check(VdmMapFlat(0, 0, VDM_V86) == NULL, "released-map", 0, 0, 0);
@@ -334,7 +334,7 @@ int main(void)
     }
     sas_term();
     (void)session_thread_unbind(&owner);
-    (void)session_dispose_with_reason(&owner,NULL,NULL);
+    (void)ntvdm_exe_session_dispose_with_reason(&owner,NULL,NULL);
     fprintf(stderr, "CCPU_BIOS_ACCESS cases=%u failures=%u\n", cases, failures);
     return failures ? 1 : 0;
 }

@@ -31,7 +31,7 @@ target_include_directories(wow-registry-lease PRIVATE "${NTVDM_REPO}/src")
 target_link_libraries(wow-registry-lease PRIVATE kernel32)
 
 # Independent ticket completion contract; reuse the actual selected product object.
-add_library(wow_task_close_fixture OBJECT "${NTVDM_REPO}/test/wow32-dll/source/wow_task_close_result_fixture.c")
+add_library(wow_task_close_fixture OBJECT "${NTVDM_REPO}/test/wow32-dll/wow_task_close_result_fixture.c")
 set_property(TARGET wow_task_close_fixture PROPERTY EXCLUDE_FROM_ALL TRUE)
 target_compile_options(wow_task_close_fixture PRIVATE /nologo /W4)
 target_include_directories(wow_task_close_fixture PRIVATE "${NTVDM_REPO}/src")
@@ -47,27 +47,27 @@ add_custom_target(wow-task-close-result DEPENDS "${output}")
 
 # Failure controls are applied only to a separate current-source fixture object.
 get_target_property(task_close_flags obj_wow32-dll_wow_task_termination_obj COMPILE_FLAGS)
-file(READ "${NTVDM_REPO}/src/wow32-dll/source/wow_task_termination.c" task_close_source)
-set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${NTVDM_REPO}/src/wow32-dll/source/wow_task_termination.c")
+file(READ "${NTVDM_REPO}/src/wow32-dll/wow_task_termination.c" task_close_source)
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${NTVDM_REPO}/src/wow32-dll/wow_task_termination.c")
 set(task_close_api [=[
-PVOID WINAPI task_test_alloc(HANDLE,DWORD,SIZE_T);
-BOOL WINAPI task_test_free(HANDLE,DWORD,PVOID);
-PTP_WAIT WINAPI task_test_wait(PTP_WAIT_CALLBACK,PVOID,PTP_CALLBACK_ENVIRON);
-VOID WINAPI task_test_close_wait(PTP_WAIT);
-HANDLE WINAPI task_test_thread(LPSECURITY_ATTRIBUTES,SIZE_T,LPTHREAD_START_ROUTINE,PVOID,DWORD,LPDWORD);
-BOOL WINAPI task_test_close_thread(HANDLE);
-BOOL WINAPI task_test_exit(HANDLE,LPDWORD);
-VOID WINAPI task_test_arm(PTP_WAIT,HANDLE,PFILETIME);
-#define HeapAlloc task_test_alloc
-#define HeapFree task_test_free
-#define CreateThreadpoolWait task_test_wait
-#define CloseThreadpoolWait task_test_close_wait
-#define CreateThread task_test_thread
-#define CloseHandle task_test_close_thread
-#define GetExitCodeThread task_test_exit
-#define SetThreadpoolWait task_test_arm
+PVOID WINAPI wow32_dll_test_task_alloc(HANDLE,DWORD,SIZE_T);
+BOOL WINAPI wow32_dll_test_task_free(HANDLE,DWORD,PVOID);
+PTP_WAIT WINAPI wow32_dll_test_task_wait(PTP_WAIT_CALLBACK,PVOID,PTP_CALLBACK_ENVIRON);
+VOID WINAPI wow32_dll_test_task_close_wait(PTP_WAIT);
+HANDLE WINAPI wow32_dll_test_task_thread(LPSECURITY_ATTRIBUTES,SIZE_T,LPTHREAD_START_ROUTINE,PVOID,DWORD,LPDWORD);
+BOOL WINAPI wow32_dll_test_task_close_thread(HANDLE);
+BOOL WINAPI wow32_dll_test_task_exit(HANDLE,LPDWORD);
+VOID WINAPI wow32_dll_test_task_arm(PTP_WAIT,HANDLE,PFILETIME);
+#define HeapAlloc wow32_dll_test_task_alloc
+#define HeapFree wow32_dll_test_task_free
+#define CreateThreadpoolWait wow32_dll_test_task_wait
+#define CloseThreadpoolWait wow32_dll_test_task_close_wait
+#define CreateThread wow32_dll_test_task_thread
+#define CloseHandle wow32_dll_test_task_close_thread
+#define GetExitCodeThread wow32_dll_test_task_exit
+#define SetThreadpoolWait wow32_dll_test_task_arm
 ]=])
-string(REPLACE "static volatile LONG wow_task_termination_busy" "${task_close_api}\nstatic volatile LONG wow_task_termination_busy" task_close_source "${task_close_source}")
+string(REPLACE "static volatile LONG wow32_dll_wow_task_termination_busy" "${task_close_api}\nstatic volatile LONG wow32_dll_wow_task_termination_busy" task_close_source "${task_close_source}")
 file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/task-close-controlled.c" CONTENT "${task_close_source}" @ONLY)
 wow_unit(wow_task_close_controlled "${CMAKE_BINARY_DIR}/task-close-controlled.c" "${task_close_flags}")
 set_property(TARGET wow_task_close_controlled PROPERTY EXCLUDE_FROM_ALL TRUE)

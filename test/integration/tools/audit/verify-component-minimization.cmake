@@ -32,7 +32,7 @@ foreach(symbol IN ITEMS run16_native_capture_begin run16_native_capture_read run
   endif()
 endforeach()
 file(READ "${NATIVE_BUILD_ROOT}/worker/ntvwm.exe.map" worker)
-foreach(symbol IN ITEMS ntvwm_screen_apply ntvwm_cells_write)
+foreach(symbol IN ITEMS ntvwm_exe_screen_apply ntvwm_exe_cells_write)
   if(NOT worker MATCHES "${symbol}")
     message(FATAL_ERROR "Native worker provider missing: ${symbol}")
   endif()

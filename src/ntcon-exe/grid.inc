@@ -2,10 +2,10 @@
 #include "compat/console/console_geometry_interface.h"
 C_ASSERT(sizeof(CHAR_INFO)==sizeof(kvm_types_text_cell) && sizeof(CHAR_INFO)==sizeof(compat_console_io_cell));
 
-static void grid_dispose(frontend_session *s){free(s->grid.cells);s->grid=(frontend_grid){0};}
-static DWORD grid_init(frontend_session *s,HANDLE root)
+static void ntcon_exe_grid_dispose(ntcon_exe_frontend_session *s){free(s->grid.cells);s->grid=(ntcon_exe_frontend_grid){0};}
+static DWORD ntcon_exe_grid_init(ntcon_exe_frontend_session *s,HANDLE root)
 {
-    frontend_grid *g=&s->grid;
+    ntcon_exe_frontend_grid *g=&s->grid;
     CONSOLE_SCREEN_BUFFER_INFOEX b={sizeof b};
     CONSOLE_CURSOR_INFO c;
     if(!GetConsoleMode(s->input_handle,&g->input_mode) || !GetConsoleScreenBufferInfoEx(root,&b) || !GetConsoleCursorInfo(root,&c))return GetLastError();
@@ -15,9 +15,9 @@ static DWORD grid_init(frontend_session *s,HANDLE root)
     compat_console_encode_palette(s->video.configuration.palette,b.ColorTable);
     return 0;
 }
-static DWORD grid_materialize(frontend_session *s)
+static DWORD ntcon_exe_grid_materialize(ntcon_exe_frontend_session *s)
 {
-    frontend_grid *g=&s->grid;
+    ntcon_exe_frontend_grid *g=&s->grid;
     if(!g->deferred)return 0;
     const compat_console_video_description *d=&s->video.description;
     const BYTE *p=s->video.pixels;
@@ -42,34 +42,34 @@ static DWORD grid_materialize(frontend_session *s)
     if((unsigned)b.x>=d->width || (unsigned)b.y>=d->height)b.x=b.y=b.cursor_visible=0;
     b.width=d->width;b.height=d->height;
     free(g->cells);g->cells=cells;g->state=b;g->deferred=FALSE;
-    g->view=grid_rect((COORD){b.width,b.height});
+    g->view=ntcon_exe_grid_rect((COORD){b.width,b.height});
     return 0;
 }
-static DWORD grid_restore(frontend_session *s,HANDLE root)
+static DWORD ntcon_exe_grid_restore(ntcon_exe_frontend_session *s,HANDLE root)
 {
-    frontend_grid *g=&s->grid;
-    DWORD error=grid_materialize(s);
+    ntcon_exe_frontend_grid *g=&s->grid;
+    DWORD error=ntcon_exe_grid_materialize(s);
     if(error || !g->cells)return error;
     CONSOLE_SCREEN_BUFFER_INFO dst;
     if(!GetConsoleScreenBufferInfo(root,&dst))return GetLastError();
     SMALL_RECT to=dst.srWindow,from=g->view;
-    COORD n=grid_extent(from),pos={g->state.x,g->state.y};
+    COORD n=ntcon_exe_grid_extent(from),pos={g->state.x,g->state.y};
     to.Right=min(dst.dwSize.X-1,max(to.Right,to.Left+n.X-1));
     to.Bottom=min(dst.dwSize.Y-1,max(to.Bottom,to.Top+n.Y-1));
     if(pos.X<=from.Right)from.Left=max(from.Left,pos.X-(to.Right-to.Left));
     if(pos.Y<=from.Bottom)from.Top=max(from.Top,pos.Y-(to.Bottom-to.Top));
-    n=grid_extent(to);
+    n=ntcon_exe_grid_extent(to);
     CHAR_INFO *cells=malloc((size_t)n.X*n.Y*sizeof *cells);
     if(!cells)return ERROR_OUTOFMEMORY;
-    snapshot_copy(NULL,g->cells,g->state.width,from,cells,n,(WORD)g->state.attribute,FALSE);
-    error=grid_cells(root,to,cells,n,TRUE);
+    ntcon_exe_snapshot_copy(NULL,g->cells,g->state.width,from,cells,n,(WORD)g->state.attribute,FALSE);
+    error=ntcon_exe_grid_cells(root,to,cells,n,TRUE);
     free(cells);
     if(error || pos.X<from.Left || pos.Y<from.Top || pos.X>from.Right || pos.Y>from.Bottom)return error;
     pos.X+=to.Left-from.Left;pos.Y+=to.Top-from.Top;
     if(pos.X==dst.dwCursorPosition.X && pos.Y==dst.dwCursorPosition.Y)return 0;
     return SetConsoleCursorPosition(root,pos)?0:GetLastError();
 }
-static BOOL valid_view(const compat_console_io_state *a)
+static BOOL ntcon_exe_valid_view(const compat_console_io_state *a)
 {
     return a->left>=0 && a->top>=0 && a->right>=a->left && a->right<a->width && a->width<=SHRT_MAX &&
         a->bottom>=a->top && a->bottom<a->height && a->height<=SHRT_MAX &&
@@ -79,13 +79,13 @@ static BOOL valid_view(const compat_console_io_state *a)
         ((a->pointer_x==-1 && a->pointer_y==-1) || (a->pointer_x>=0 && a->pointer_y>=0 &&
           a->pointer_x<=a->right-a->left && a->pointer_y<=a->bottom-a->top));
 }
-static DWORD stage_rows(frontend_session *s,const compat_console_video_description *d,BYTE *data)
+static DWORD ntcon_exe_stage_rows(ntcon_exe_frontend_session *s,const compat_console_video_description *d,BYTE *data)
 {
     compat_console_native_frame *f=(void *)data;
     compat_console_io_state *a=&f->state;
     compat_console_frontend_video *v=&s->video;
     BOOL same=v->pixels && v->description.kind==d->kind && v->description.width==d->width && v->description.height==d->height;
-    if(!valid_view(a) || a->right-a->left+1!=(int)d->width || a->bottom-a->top+1!=(int)d->height)return ERROR_INVALID_DATA;
+    if(!ntcon_exe_valid_view(a) || a->right-a->left+1!=(int)d->width || a->bottom-a->top+1!=(int)d->height)return ERROR_INVALID_DATA;
     /* Expand backwards into the unpublished slot. Skipped rows come from the last commit. */
     unsigned bytes=d->bytes-sizeof *f;
     BYTE *rows=(BYTE *)(f+1);
@@ -104,11 +104,11 @@ static DWORD stage_rows(frontend_session *s,const compat_console_video_descripti
     s->grid.deferred=TRUE;
     return 0;
 }
-static DWORD grid_stage(frontend_session *s,const compat_console_video_description *d,BYTE *data)
+static DWORD ntcon_exe_grid_stage(ntcon_exe_frontend_session *s,const compat_console_video_description *d,BYTE *data)
 {
-    if(d->kind==COMPAT_CONSOLE_VIDEO_NATIVE)return stage_rows(s,d,data);
-    if(d->kind!=COMPAT_CONSOLE_VIDEO_TEXT_FRAME)return d->kind==COMPAT_CONSOLE_VIDEO_DIB?grid_materialize(s):0;
-    frontend_grid *g=&s->grid;
+    if(d->kind==COMPAT_CONSOLE_VIDEO_NATIVE)return ntcon_exe_stage_rows(s,d,data);
+    if(d->kind!=COMPAT_CONSOLE_VIDEO_TEXT_FRAME)return d->kind==COMPAT_CONSOLE_VIDEO_DIB?ntcon_exe_grid_materialize(s):0;
+    ntcon_exe_frontend_grid *g=&s->grid;
     const compat_console_text_style *style=(const void *)data;
     compat_console_frontend_video *v=&s->video;
     compat_console_text_configuration *c=&v->configuration;
@@ -134,20 +134,20 @@ static DWORD grid_stage(frontend_session *s,const compat_console_video_descripti
         memcpy(c->palette,d->palette,sizeof c->palette);
         ++v->configuration_serial;
     }
-    g->view=grid_rect((COORD){(SHORT)d->width,(SHORT)d->height});
+    g->view=ntcon_exe_grid_rect((COORD){(SHORT)d->width,(SHORT)d->height});
     g->deferred=TRUE;
     return 0;
 }
 
-static DWORD grid_op(frontend_session *s,const compat_console_io_request *q,compat_console_io_reply *r)
+static DWORD ntcon_exe_grid_op(ntcon_exe_frontend_session *s,const compat_console_io_request *q,compat_console_io_reply *r)
 {
-    frontend_grid *g=&s->grid;
+    ntcon_exe_frontend_grid *g=&s->grid;
     const compat_console_io_state *a=&q->state;
     compat_console_io_state *b=&g->state;
     DWORD op=q->operation,error;
     if(op==COMPAT_CONSOLE_IO_BARRIER){
         if(!a->width)return 0;
-        if((error=grid_materialize(s)))return error;
+        if((error=ntcon_exe_grid_materialize(s)))return error;
         if((unsigned)a->x<(unsigned)b->width && (unsigned)a->y<(unsigned)b->height){b->x=a->x;b->y=a->y;}
         if(a->cursor_size && a->cursor_size<=100){b->cursor_size=a->cursor_size;b->cursor_visible=a->cursor_visible;}
         return 0;
@@ -155,8 +155,8 @@ static DWORD grid_op(frontend_session *s,const compat_console_io_request *q,comp
     if(op==COMPAT_CONSOLE_IO_DOS_SNAPSHOT || op==COMPAT_CONSOLE_IO_SNAPSHOT_BEGIN || op==COMPAT_CONSOLE_IO_SNAPSHOT_END){
         if(op==COMPAT_CONSOLE_IO_SNAPSHOT_END){
             if(!s->snapshot)return ERROR_INVALID_STATE;
-        }else if((error=grid_materialize(s)))return error;
-        if(op==COMPAT_CONSOLE_IO_DOS_SNAPSHOT)return dos_snapshot(s,r);
+        }else if((error=ntcon_exe_grid_materialize(s)))return error;
+        if(op==COMPAT_CONSOLE_IO_DOS_SNAPSHOT)return ntcon_exe_dos_snapshot(s,r);
         s->snapshot=op==COMPAT_CONSOLE_IO_SNAPSHOT_BEGIN;
         compat_console_io_state *out=&r->state;
         *out=*b;out->mode=0;out->max_width=160;out->max_height=96;
@@ -165,22 +165,22 @@ static DWORD grid_op(frontend_session *s,const compat_console_io_request *q,comp
     }
     if(op!=COMPAT_CONSOLE_IO_READ_CELLS_W)return ERROR_INVALID_FUNCTION;
     SMALL_RECT from={a->left,a->top,a->right,a->bottom};
-    COORD n=grid_extent(from);
+    COORD n=ntcon_exe_grid_extent(from);
     if(!s->snapshot || n.X!=a->width || n.Y!=a->height || from.Left<0 || from.Top<0 ||
        from.Right>=b->width || from.Bottom>=b->height || !r->data)return ERROR_INVALID_DATA;
     CHAR_INFO *dest=(void *)r->data;
-    error=snapshot_copy(s->original,g->cells,b->width,from,dest,n,0,FALSE);
+    error=ntcon_exe_snapshot_copy(s->original,g->cells,b->width,from,dest,n,0,FALSE);
     if(error)return error;
     r->state=*a;r->bytes=n.X*n.Y*sizeof *dest;return 0;
 }
-static lib_status grid_native(frontend_session *s,kvm_types_text_frame *t,COORD n,BOOL alternate)
+static lib_status ntcon_exe_grid_native(ntcon_exe_frontend_session *s,kvm_types_text_frame *t,COORD n,BOOL alternate)
 {
-    frontend_grid *g=&s->grid;
+    ntcon_exe_frontend_grid *g=&s->grid;
     const compat_console_native_frame *f=(const void *)s->video.pixels;
     const compat_console_io_state *b=f?&f->state:&g->state;
     int pointer=f && b->pointer_x>=0?1+b->pointer_x+b->pointer_y*n.X:0;
     if(f)memcpy(t->cells,f+1,n.X*n.Y*sizeof *t->cells);
-    else if(snapshot_copy(s->original,g->cells,b->width,g->view,(CHAR_INFO *)t->cells,n,0,FALSE))return LIB_STATUS_IO_ERROR;
+    else if(ntcon_exe_snapshot_copy(s->original,g->cells,b->width,g->view,(CHAR_INFO *)t->cells,n,0,FALSE))return LIB_STATUS_IO_ERROR;
     t->cursor_mode=b->cursor_visible?KVM_TYPES_CURSOR_HOST:KVM_TYPES_CURSOR_DISABLED;
     t->cursor_column=b->x-g->view.Left;t->cursor_row=b->y-g->view.Top;
     DWORD height=(b->cursor_size*t->font_height+99)/100;
@@ -213,14 +213,14 @@ static lib_status grid_native(frontend_session *s,kvm_types_text_frame *t,COORD 
     }
     return LIB_STATUS_OK;
 }
-static kvm_types_text_cursor_span grid_span(int start,int height)
+static kvm_types_text_cursor_span ntcon_exe_grid_span(int start,int height)
 {
     return (kvm_types_text_cursor_span){max(start,0),max(0,height+min(start,0))};
 }
-static lib_status grid_capture(void *context,kvm_types_window_frame_storage *slot,lib_bool *produced)
+static lib_status ntcon_exe_grid_capture(void *context,kvm_types_window_frame_storage *slot,lib_bool *produced)
 {
-    frontend_session *s=context;
-    frontend_grid *g=&s->grid;
+    ntcon_exe_frontend_session *s=context;
+    ntcon_exe_frontend_grid *g=&s->grid;
     const compat_console_video_description *d=&s->video.description;
     const BYTE *p=s->video.pixels;
     *produced=LIB_FALSE;
@@ -231,7 +231,7 @@ static lib_status grid_capture(void *context,kvm_types_window_frame_storage *slo
         for(unsigned y=0;y<d->height;y++,p+=d->stride)
             for(unsigned x=0;x<d->width;x++)*out++=d->palette[d->depth==8?p[x]:(p[x/8]>>(7-x%8))&1];
     }else{
-        COORD n=grid_extent(g->view);
+        COORD n=ntcon_exe_grid_extent(g->view);
         const compat_console_text_style *font=&s->video.configuration.style;
         lib_status status=kvm_base_window_frame_prepare_text(slot,n.X,n.Y,n.X,s->video.configuration_serial && g->code_page);
         if(status)return status;
@@ -249,15 +249,15 @@ static lib_status grid_capture(void *context,kvm_types_window_frame_storage *slo
             const compat_console_text_style *style=(const void *)p;
             t->cursor_column=style->cursor_column;t->cursor_row=style->cursor_row;
             t->cursor_mode=style->cursor_visible?KVM_TYPES_CURSOR_HOST:KVM_TYPES_CURSOR_DISABLED;
-            t->cursor[0]=grid_span(style->cursor_start,style->cursor_height);
-            t->cursor[1]=grid_span(style->cursor_start1,style->cursor_height1);
+            t->cursor[0]=ntcon_exe_grid_span(style->cursor_start,style->cursor_height);
+            t->cursor[1]=ntcon_exe_grid_span(style->cursor_start1,style->cursor_height1);
             unsigned step=d->stride/d->width;
             p+=sizeof *style;
             for(int i=0;i<n.X*n.Y;i++,p+=step){
                 unsigned glyph=*p+(font->attribute_font_select && (p[1]&8)?KVM_TYPES_WINDOW_FONT_GLYPHS:0);
                 t->cells[i]=kvm_base_text_glyph(glyph,p[1]|(step==3 && p[2]?256:0));
             }
-        }else if((status=grid_native(s,t,n,font->attribute_font_select))!=LIB_STATUS_OK)return status;
+        }else if((status=ntcon_exe_grid_native(s,t,n,font->attribute_font_select))!=LIB_STATUS_OK)return status;
     }
     *produced=LIB_TRUE;
     return LIB_STATUS_OK;

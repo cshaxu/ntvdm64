@@ -13,4 +13,4 @@ typedef struct {
     BOOL deferred;
     UINT code_page;
     kvm_types_console_character_map map;
-} frontend_grid;
+} ntcon_exe_frontend_grid;

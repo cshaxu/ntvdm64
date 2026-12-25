@@ -54,7 +54,7 @@ for (const spelling of ['run16_native_frontend', 'run16_console_channel', 'front
     assert.throws(() => privateNames(spelling), /Retired launcher/);
 }
 const service = ['base_service.c', 'service_core.c', 'worker_registry.c', 'frontend_registry.c',
-    'native_commands.c', 'lifecycle.c', 'management.c'].map(name => 'src/ntsrv-exe/opennt/source/' + name);
+    'native_commands.c', 'lifecycle.c', 'management.c'].map(name => 'src/ntsrv-exe/service/' + name);
 for (const file of ['src/common/protocol/service.idl', 'src/common/base-srv/base_rpc_client_core.c',
     'src/common/base-srv/frontend_client.c', 'src/common/base-srv/base_rpc_client_launch.c',
     ...service, 'src/common/base-srv/native_submit.c', 'src/common/base-srv/launcher.c', 'src/common/base-srv/vdm_launch.c']) {

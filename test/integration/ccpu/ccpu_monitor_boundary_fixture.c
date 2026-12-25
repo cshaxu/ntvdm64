@@ -8,7 +8,7 @@
 #include <ios.h>
 #include <vint.h>
 #include "ntvdm-exe/session/session.h"
-#include "ntvdm-exe/softpc/include/mvdm_softpc_guest_memory.h"
+#include "ntvdm-exe/softpc/mvdm_softpc_guest_memory.h"
 #include "compat/include/mvdm_softpc_ccpu_wait.h"
 #include "compat/worker/mvdm_firmware_interface.h"
 #include "compat/vm/mvdm_vm_bridge_interface.h"
@@ -915,7 +915,7 @@ static int dpmi_irq_boundary(void)
 #endif
 #include <vdm.h>
 extern struct _Vdm_Tib VdmTib;
-extern BOOL ntvdm_dpmi_initialize(void);
+extern BOOL ntvdm_exe_dpmi_initialize(void);
 
 /* RMCallBackCall enters the client at CPL 3. Capture actual flags in ES
  * before BOP FE returns control to the real-mode frame restorer. */
@@ -1581,18 +1581,18 @@ static int protected_bios_read(unsigned width)
 }
 
 int main(int argc, char **argv) {
-    session owner;
+    ntvdm_exe_session owner;
     int ok;
     test_case=argc>1 ? atoi(argv[1]) : -1;
-    if (!ntvdm_dpmi_initialize() ||
+    if (!ntvdm_exe_dpmi_initialize() ||
             !compat_worker_monitor_bind_tib(&VdmTib) ||
             !compat_worker_monitor_bind_current_thread()) return 6;
-    session_initialize(&owner, 412);
-    if (!session_activate(&owner) || !session_thread_bind(&owner) || !setup_global_data_ptr()) return 2;
+    ntvdm_exe_session_initialize(&owner, 412);
+    if (!ntvdm_exe_session_activate(&owner) || !ntvdm_exe_session_thread_bind(&owner) || !setup_global_data_ptr()) return 2;
     if (!compat_worker_ccpu_wait_begin()) return 3;
     /* The WOW shared USER table and paging structures need more than 2 MiB. */
     sas_init(test_case==186 ? 0x800000 : 0x200000);
-    if (!session_guest_memory_begin(&owner)) return 4;
+    if (!ntvdm_exe_session_guest_memory_begin(&owner)) return 4;
     setup_vga_globals();c_cpu_init();
     if(test_case==192 || test_case==193) ok=protected_bios_read(test_case==192 ? 2 : 4);
     else if(test_case==189 || test_case==190) ok=dpmi_scalar_matrix();

@@ -76,9 +76,9 @@ static void reset_counts(void)
 
 int main(void)
 {
-    session owner;
-    session_initialize(&owner, 1);
-    if (!session_activate(&owner) || !session_thread_bind(&owner)) return 2;
+    ntvdm_exe_session owner;
+    ntvdm_exe_session_initialize(&owner, 1);
+    if (!ntvdm_exe_session_activate(&owner) || !ntvdm_exe_session_thread_bind(&owner)) return 2;
     sas_init(0x200000); c_cpu_init(); ica0_init(); ica1_init();
     initialize_pic(1, 1);
 
@@ -178,7 +178,7 @@ int main(void)
     CHECK(cancel_count[9] == 1);
     fprintf(stderr, "PASS actual mouse reset cancellation flushes without requeue\n");
 
-    sas_term(); (void)session_thread_unbind(&owner); (void)session_dispose_with_reason(&owner,NULL,NULL);
+    sas_term(); (void)session_thread_unbind(&owner); (void)ntvdm_exe_session_dispose_with_reason(&owner,NULL,NULL);
     fprintf(stderr, "PIC_RESET_EOI assertions=%u failures=%u\n", assertions, failures);
     return failures ? 1 : 0;
 }

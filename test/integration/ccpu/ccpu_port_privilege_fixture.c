@@ -49,7 +49,7 @@ int main(int argc, char **argv)
     /* One OUT precedes one IN; D6 FE is the fixture stop BOP. */
     IU8 program[32] = {0xba,0x00,0x22};
     const half_word adapter = IO_MAX_NUMBER_ADAPTORS - 1;
-    session owner;
+    ntvdm_exe_session owner;
     ULONG allocation = 0;
     IU32 directory, old_cr0;
     unsigned i, used = 3, width, port, repeat, fault_offset;
@@ -89,8 +89,8 @@ int main(int argc, char **argv)
         if (form == 1) program[used++] = (IU8)port;
     }
     program[used++] = 0xd6; program[used++] = 0xfe;
-    session_initialize(&owner, 41);
-    if (!session_activate(&owner) || !session_thread_bind(&owner)) return 2;
+    ntvdm_exe_session_initialize(&owner, 41);
+    if (!ntvdm_exe_session_activate(&owner) || !ntvdm_exe_session_thread_bind(&owner)) return 2;
     sas_init(0x200000); c_cpu_init(); io_init();
     io_define_inb(adapter, fixture_read); io_define_outb(adapter, fixture_write);
     for (i = 0; i < 4; ++i) io_connect_port((io_addr)(port + i), adapter, IO_READ | IO_WRITE);

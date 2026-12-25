@@ -5,7 +5,7 @@
 #include <string.h>
 #include "ntthread.h"
 #include "ntvdm-exe/session/session.h"
-#include "ntvdm-exe/softpc/include/mvdm_softpc_guest_memory.h"
+#include "ntvdm-exe/softpc/mvdm_softpc_guest_memory.h"
 #include "compat/include/mvdm_softpc_ccpu_wait.h"
 #include "compat/xp-abi/wow_callback_frame_lease.h"
 #undef CreateThread
@@ -25,7 +25,7 @@ extern ISM32 c_setCS(IU16),c_setSS(IU16),c_setDS(IU16);
 extern void c_setPE(ISM32),c_setVM(ISM32),c_setCPL(ISM32);
 extern ISM32 c_getPE(void),c_getVM(void),c_getCPL(void);
 extern void (*BIOS[])(void);
-static session owner;
+static ntvdm_exe_session owner;
 static unsigned errors,continued;
 /* The retained full host fixture closure deliberately supplies fprt.c's
  * debugger-routed printf/puts. Evidence must use the owned stdout HANDLE,
@@ -130,10 +130,10 @@ static int control_cases(void)
 static DWORD WINAPI thread_cases(void *unused)
 {
     int result;(void)unused;continued=errors=0;
-    if(!session_thread_bind(&owner) || !session_guest_memory_begin(&owner))return 2;
+    if(!ntvdm_exe_session_thread_bind(&owner) || !ntvdm_exe_session_guest_memory_begin(&owner))return 2;
     ccpu386newthread();result=simulate_cases();
     fixture_thread_exit();
-    session_guest_memory_end(&owner);
+    ntvdm_exe_session_guest_memory_end(&owner);
     if(!session_thread_unbind(&owner))return 2;
     return result;
 }
@@ -174,26 +174,26 @@ int main(int argc,char **argv)
 {
     int result=0;unsigned i;
     if(argc==2 && !strcmp(argv[1],"--frames"))return frame_cases();
-    session_initialize(&owner,447);
-    if(!session_select_machine_backend(&owner,SESSION_MACHINE_BACKEND_SOFTPC) || !session_activate(&owner) ||
-            !session_thread_bind(&owner) || !setup_global_data_ptr() || !compat_worker_ccpu_wait_begin())return 2;
+    ntvdm_exe_session_initialize(&owner,447);
+    if(!ntvdm_exe_session_select_machine_backend(&owner,NTVDM_EXE_SESSION_MACHINE_BACKEND_SOFTPC) || !ntvdm_exe_session_activate(&owner) ||
+            !ntvdm_exe_session_thread_bind(&owner) || !setup_global_data_ptr() || !compat_worker_ccpu_wait_begin())return 2;
     sas_init(0x200000);
-    if(!session_guest_memory_begin(&owner))return 2;
+    if(!ntvdm_exe_session_guest_memory_begin(&owner))return 2;
     setup_vga_globals();c_cpu_init();
     if(argc==2 && !strcmp(argv[1],"--interface"))result=interface_cases();
     else if(argc==2 && !strcmp(argv[1],"--simulate"))result=simulate_cases();
     else{
         result=interface_cases()|simulate_cases()|control_cases();
-        session_guest_memory_end(&owner);session_thread_unbind(&owner);
+        ntvdm_exe_session_guest_memory_end(&owner);session_thread_unbind(&owner);
         for(i=0;!result && i<2;++i){
             DWORD code=2;HANDLE thread=CreateThread(NULL,0,thread_cases,NULL,0,NULL);
             if(!thread || WaitForSingleObject(thread,10000)!=WAIT_OBJECT_0 || !GetExitCodeThread(thread,&code))result=2;
             else result=(int)code;
             if(thread)CloseHandle(thread);
         }
-        if(!session_thread_bind(&owner) || !session_guest_memory_begin(&owner))return 2;
+        if(!ntvdm_exe_session_thread_bind(&owner) || !ntvdm_exe_session_guest_memory_begin(&owner))return 2;
     }
-    compat_worker_ccpu_wait_end();sas_term();session_guest_memory_end(&owner);
-    session_thread_unbind(&owner);session_dispose_with_reason(&owner,NULL,NULL);
+    compat_worker_ccpu_wait_end();sas_term();ntvdm_exe_session_guest_memory_end(&owner);
+    session_thread_unbind(&owner);ntvdm_exe_session_dispose_with_reason(&owner,NULL,NULL);
     return result;
 }

@@ -12,7 +12,7 @@
 #include "compat/include/guest_fs.h"
 
 /* Retry only the connection, never an admitted request. */
-static DWORD connect_broker(void)
+static DWORD run16_exe_connect_broker(void)
 {
     ULONGLONG limit=GetTickCount64()+COMMON_PROTOCOL_LIFECYCLE_GRACE_MS;
     PROCESS_INFORMATION service={0};
@@ -49,7 +49,7 @@ static DWORD connect_broker(void)
 }
 
 /* A physical directory may have multiple guest aliases. */
-static PCWSTR command_directory(WCHAR *pair,DWORD capacity)
+static PCWSTR run16_exe_command_directory(WCHAR *pair,DWORD capacity)
 {
     DWORD length=GetEnvironmentVariableW(COMMON_PROTOCOL_CONSOLE_COMMAND_CWD_W,pair,capacity);
     if(!length)return NULL;
@@ -64,12 +64,12 @@ static PCWSTR command_directory(WCHAR *pair,DWORD capacity)
     length=GetCurrentDirectoryW(ARRAYSIZE(cwd),cwd);
     return length && length<ARRAYSIZE(cwd) && !_wcsicmp(cwd,host) ? pair : NULL;
 }
-static BOOL owns_console(void)
+static BOOL run16_exe_owns_console(void)
 {
     DWORD pid;
     return GetConsoleProcessList(&pid,1)==1 && pid==GetCurrentProcessId();
 }
-static DWORD detach_console(void)
+static DWORD run16_exe_detach_console(void)
 {
     const DWORD streams[]={STD_INPUT_HANDLE,STD_OUTPUT_HANDLE,STD_ERROR_HANDLE};
     BOOL attached[3];
@@ -80,10 +80,10 @@ static DWORD detach_console(void)
     return 0;
 }
 
-static DWORD launch(common_base_srv_launch_scope *s,run16_launch_options opt,const common_native_hook_context *ctx,BOOL seeded,PCWSTR cwd)
+static DWORD run16_exe_launch(common_base_srv_launch_scope *s,run16_exe_launch_options opt,const common_native_hook_context *ctx,BOOL seeded,PCWSTR cwd)
 {
     WCHAR path[MAX_PATH],normalized[MAX_PATH+MAXIMUM_VDM_COMMAND_LENGTH+8],shell[ARRAYSIZE(normalized)];
-    BOOL own=owns_console(),batch=FALSE;
+    BOOL own=run16_exe_owns_console(),batch=FALSE;
     DWORD native=0,binary=0,type,flags=ctx->creation_flags & COMMON_PROTOCOL_NATIVE_HOOK_FORCE_DOS;
     DWORD error=lib_win32_process_image_resolve_command(&opt.command,compat_guest_fs_image_suffixes,path,ARRAYSIZE(path),normalized,ARRAYSIZE(normalized));
     if(error)return error;
@@ -96,7 +96,7 @@ static DWORD launch(common_base_srv_launch_scope *s,run16_launch_options opt,con
         case SCS_32BIT_BINARY:case SCS_64BIT_BINARY:break;
         default:return ERROR_NOT_SUPPORTED;
         }
-    }else if(!*path || run16_classify_native_launch_type(path,&native)){
+    }else if(!*path || run16_exe_classify_native_launch_type(path,&native)){
         DWORD n=GetEnvironmentVariableW(L"COMSPEC",path,ARRAYSIZE(path));
         if(!n)return GetLastError();
         if(n>=ARRAYSIZE(path) || swprintf_s(shell,ARRAYSIZE(shell),L"\"%s\" /c %s",path,opt.command)<0)
@@ -104,11 +104,11 @@ static DWORD launch(common_base_srv_launch_scope *s,run16_launch_options opt,con
         opt.command=shell;
         batch=TRUE;
     }
-    if(!binary && !native)error=run16_classify_native_launch_type(path,&native);
+    if(!binary && !native)error=run16_exe_classify_native_launch_type(path,&native);
     BOOL wow=binary==BINARY_TYPE_WIN16;
-    if(wow && own && owns_console())error=detach_console();
+    if(wow && own && run16_exe_owns_console())error=run16_exe_detach_console();
     BOOL text=binary ? !wow : batch || common_protocol_native_launch_type_is_text(native);
-    if(!error)error=connect_broker();
+    if(!error)error=run16_exe_connect_broker();
     if(!error)error=common_base_srv_launcher_attach(s,seeded,ctx->frontend,ctx->execution,text,text && own);
     if(error)return error;
     if(!binary)return common_base_srv_launcher_native(s,path,opt.command,native,text || opt.wait);
@@ -121,7 +121,7 @@ static DWORD launch(common_base_srv_launch_scope *s,run16_launch_options opt,con
 }
 
 /* Preserve the waiting launcher when its target handles a Console event. */
-static BOOL WINAPI hold_wait(DWORD event)
+static BOOL WINAPI run16_exe_hold_wait(DWORD event)
 {
     return event==CTRL_C_EVENT || event==CTRL_BREAK_EVENT;
 }
@@ -129,13 +129,13 @@ static BOOL WINAPI hold_wait(DWORD event)
 int WINAPI wWinMain(HINSTANCE instance,HINSTANCE previous,PWSTR command,int show)
 {
     (void)instance;(void)previous;(void)show;
-    run16_launch_options opt;
-    if(!run16_parse_launch_options(command,&opt)){
+    run16_exe_launch_options opt;
+    if(!run16_exe_parse_launch_options(command,&opt)){
         fputs("Usage: run16.exe [--id=N] [--wait] <binary> [arguments]\n",stderr);
         return ERROR_INVALID_PARAMETER;
     }
     WCHAR pair[2*MAX_PATH+2];
-    PCWSTR cwd=command_directory(pair,ARRAYSIZE(pair));
+    PCWSTR cwd=run16_exe_command_directory(pair,ARRAYSIZE(pair));
     common_base_srv_launch_scope session={0};
     common_native_hook_context ctx={0};
     BOOL seeded=FALSE;
@@ -143,7 +143,7 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE previous,PWSTR command,int show
     if(!result && seeded && ctx.mode!=COMMON_PROTOCOL_NATIVE_HOOK_LAUNCHER)result=ERROR_INVALID_DATA;
     if(!result){
         common_base_srv_broker_run16_id=seeded ? ctx.run16_id : opt.run16_id;
-        result=SetConsoleCtrlHandler(hold_wait,TRUE) ? launch(&session,opt,&ctx,seeded,cwd) : GetLastError();
+        result=SetConsoleCtrlHandler(run16_exe_hold_wait,TRUE) ? run16_exe_launch(&session,opt,&ctx,seeded,cwd) : GetLastError();
     }
     DWORD restored=common_base_srv_launcher_finish(&session);
     DWORD failure=common_base_srv_client_failure(0);

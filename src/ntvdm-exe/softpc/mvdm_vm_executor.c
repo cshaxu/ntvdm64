@@ -10,9 +10,9 @@ typedef struct {
     compat_vm_io *io;
     compat_command_launch *request;
     compat_vm_text *text;
-} work;
+} ntvdm_exe_work;
 
-DWORD mvdm_vm_executor_create(mvdm_vm_executor **out)
+DWORD ntvdm_exe_mvdm_vm_executor_create(ntvdm_exe_mvdm_vm_executor **out)
 {
     if(!out)return ERROR_INVALID_PARAMETER;
     *out=calloc(1,sizeof(**out));
@@ -21,7 +21,7 @@ DWORD mvdm_vm_executor_create(mvdm_vm_executor **out)
     InitializeConditionVariable(&(*out)->changed);
     return 0;
 }
-void mvdm_vm_executor_destroy(mvdm_vm_executor *q)
+void ntvdm_exe_mvdm_vm_executor_destroy(ntvdm_exe_mvdm_vm_executor *q)
 {
     DWORD rc=compat_vm_rundown_close(q);
     if(rc)ExitProcess(rc);
@@ -29,37 +29,37 @@ void mvdm_vm_executor_destroy(mvdm_vm_executor *q)
 }
 
 /* Same generation cannot reenter. A recycled VM waits only for its older jobs. */
-static BOOL conflicts(compat_vm_rundown *q,compat_vm_input_job *row,BOOL admission)
+static BOOL ntvdm_exe_conflicts(compat_vm_rundown *q,compat_vm_input_job *row,BOOL admission)
 {
     for(compat_vm_input_job *p=q->jobs;p;p=p->next)
         if(p->vm==row->vm && (admission ? p->generation==row->generation : p->token<row->token))return TRUE;
     return FALSE;
 }
-static void CALLBACK run_job(PTP_CALLBACK_INSTANCE callback,void *ptr)
+static void CALLBACK ntvdm_exe_run_job(PTP_CALLBACK_INSTANCE callback,void *ptr)
 {
-    work *w=ptr;
+    ntvdm_exe_work *w=ptr;
     compat_vm_rundown *q=w->queue;
     compat_vm_input_job *row=&w->row;
     compat_vm_completion result={0};
-    ntvdm_vm_host endpoint={0};
+    ntvdm_exe_vm_host endpoint={0};
     common_protocol_frontend_location id={0};
     DWORD rc,code=0;
     (void)callback;
     AcquireSRWLockExclusive(&q->lock);
-    while(conflicts(q,row,FALSE))
+    while(ntvdm_exe_conflicts(q,row,FALSE))
         if(!SleepConditionVariableSRW(&q->changed,&q->lock,INFINITE,0))ExitProcess(GetLastError());
     ReleaseSRWLockExclusive(&q->lock);
     rc=WaitForSingleObject(compat_vm_continuation_invalidated(w->task),0);
     if(rc==WAIT_TIMEOUT){
-        result.error=ntvdm_vm_host_register(&endpoint,row->vm,row->token,w->io,&id);
-        if(!result.error)result.error=mvdm_vm_command_execute(w->task,w->request,&endpoint,&id,&code);
+        result.error=ntvdm_exe_vm_host_register(&endpoint,row->vm,row->token,w->io,&id);
+        if(!result.error)result.error=ntvdm_exe_mvdm_vm_command_execute(w->task,w->request,&endpoint,&id,&code);
         result.exit_code=code;
     }else result.error=rc==WAIT_FAILED ? GetLastError() : ERROR_OPERATION_ABORTED;
 
     AcquireSRWLockExclusive(&q->lock);
     row->finishing=TRUE;
     ReleaseSRWLockExclusive(&q->lock);
-    if(id.incarnation && (rc=ntvdm_vm_host_retire(&endpoint,&id)))ExitProcess(rc);
+    if(id.incarnation && (rc=ntvdm_exe_vm_host_retire(&endpoint,&id)))ExitProcess(rc);
     rc=compat_vm_input_return(row->input,row->vm,row->generation);
     if(!result.error)result.error=rc==ERROR_NOT_FOUND ? ERROR_OPERATION_ABORTED : rc;
 
@@ -81,14 +81,14 @@ static void CALLBACK run_job(PTP_CALLBACK_INSTANCE callback,void *ptr)
     ReleaseSRWLockExclusive(&q->lock);
 }
 
-DWORD mvdm_vm_executor_submit(void *context,uint32_t vm,compat_command_launch *request,
+DWORD ntvdm_exe_mvdm_vm_executor_submit(void *context,uint32_t vm,compat_command_launch *request,
     compat_vm_text *text,uint64_t *token)
 {
     compat_vm_rundown *q=context;
     if(!token)return ERROR_INVALID_PARAMETER;
     *token=0;
     if(!q || !request || !text)return ERROR_INVALID_PARAMETER;
-    work *w=calloc(1,sizeof(*w));
+    ntvdm_exe_work *w=calloc(1,sizeof(*w));
     if(!w)return ERROR_NOT_ENOUGH_MEMORY;
     w->queue=q;w->request=request;w->text=text;
     compat_vm_input_job *row=&w->row;
@@ -104,8 +104,8 @@ DWORD mvdm_vm_executor_submit(void *context,uint32_t vm,compat_command_launch *r
         AcquireSRWLockExclusive(&q->lock);
         if(q->closing)rc=ERROR_OPERATION_ABORTED;
         else if(q->active==MAXDWORD)rc=ERROR_ARITHMETIC_OVERFLOW;
-        else if(conflicts(q,row,TRUE))rc=ERROR_BUSY;
-        else if(!TrySubmitThreadpoolCallback(run_job,w,NULL))rc=GetLastError();
+        else if(ntvdm_exe_conflicts(q,row,TRUE))rc=ERROR_BUSY;
+        else if(!TrySubmitThreadpoolCallback(ntvdm_exe_run_job,w,NULL))rc=GetLastError();
         else{
             row->next=q->jobs;q->jobs=row;
             ++q->active;*token=row->token;

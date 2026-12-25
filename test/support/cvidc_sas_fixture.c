@@ -6,13 +6,13 @@
 #include "ntvdm-exe/session/session.h"
 extern void sas_init(PHY_ADDR), sas_term(void), c_cpu_init(void);
 extern MEM_HANDLERS Glue_writes;
-static session owner;
+static ntvdm_exe_session owner;
 int cvidc_sas_fixture_begin(void)
 {
-    session_initialize(&owner, 1);
-    if (!session_activate(&owner) || !session_thread_bind(&owner)) return 0;
+    ntvdm_exe_session_initialize(&owner, 1);
+    if (!ntvdm_exe_session_activate(&owner) || !ntvdm_exe_session_thread_bind(&owner)) return 0;
     sas_init(0x200000);
-    if (!session_guest_memory_begin(&owner)) return 0;
+    if (!ntvdm_exe_session_guest_memory_begin(&owner)) return 0;
     c_cpu_init();
     gmi_define_mem(VIDEO, &Glue_writes);
     c_sas_connect_memory(0xa0000, 0xbffff, SAS_VIDEO);
@@ -20,7 +20,7 @@ int cvidc_sas_fixture_begin(void)
 }
 void cvidc_sas_fixture_end(void)
 {
-    session_guest_memory_end(&owner);
+    ntvdm_exe_session_guest_memory_end(&owner);
     sas_term();
 }
 

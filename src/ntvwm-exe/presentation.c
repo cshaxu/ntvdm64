@@ -1,30 +1,30 @@
-#include "native_console_publication.h"
+#include "native_publication.h"
 #include "console_state.h"
 
 /* A different row count selects a BIOS font. Do not overwrite it with
    glyphs from the previous mode, or fence an earlier VIDEO publication. */
-static BOOL use_font(const ntvwm_presentation *p,const NativeSample *s)
+static BOOL ntvwm_exe_use_font(const ntvwm_exe_presentation *p,const ntvwm_exe_native_sample_t *s)
 {
     SMALL_RECT view=s->info.srWindow;
     return p->has_handoff_font && p->handoff_rows==view.Bottom-view.Top+1;
 }
-static DWORD publish(void *context,const void *data,SIZE_T bytes)
+static DWORD ntvwm_exe_publish(void *context,const void *data,SIZE_T bytes)
 {
-    ntvwm_presentation *p=context;
-    const NativeSample *s=data;
+    ntvwm_exe_presentation *p=context;
+    const ntvwm_exe_native_sample_t *s=data;
     BYTE *pixels=NULL;
     compat_console_video_description d;
     DWORD e=0;
     /* An embedded VM with a guest font consumes OEM glyphs. An ordinary
        frontend projects the committed Unicode grid and owns its font. */
-    if(p->cells_only && use_font(p,s))e=ntvwm_text_frame_pack(&s->info,&s->cursor,(const CHAR_INFO *)(s+1),
+    if(p->cells_only && ntvwm_exe_use_font(p,s))e=ntvwm_exe_text_frame_pack(&s->info,&s->cursor,(const CHAR_INFO *)(s+1),
         (DWORD)((bytes-sizeof(*s))/sizeof(CHAR_INFO)),&p->handoff_font,&d,&pixels);
-    if(pixels)ntvwm_mouse_compose(s->pointer,&d,pixels);
-    if(!e)e=ntvwm_commit_page(p,s,&d,pixels);
+    if(pixels)ntvwm_exe_mouse_compose(s->pointer,&d,pixels);
+    if(!e)e=ntvwm_exe_commit_page(p,s,&d,pixels);
     if(pixels)HeapFree(GetProcessHeap(),0,pixels);
     return e;
 }
-void ntvwm_presentation_close(ntvwm_presentation *p)
+void ntvwm_exe_presentation_close(ntvwm_exe_presentation *p)
 {
     if(!p)return;
     compat_console_worker_base_publication_destroy(p->publisher);
@@ -34,18 +34,18 @@ void ntvwm_presentation_close(ntvwm_presentation *p)
     DeleteCriticalSection(&p->lock);
     HeapFree(GetProcessHeap(),0,p);
 }
-DWORD ntvwm_presentation_open(HANDLE pipe,HANDLE peer,HANDLE stop,DWORD id,ntvwm_presentation **out)
+DWORD ntvwm_exe_presentation_open(HANDLE pipe,HANDLE peer,HANDLE stop,DWORD id,ntvwm_exe_presentation **out)
 {
-    ntvwm_presentation *p=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,sizeof(*p));
+    ntvwm_exe_presentation *p=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,sizeof(*p));
     if(!p)return ERROR_NOT_ENOUGH_MEMORY;
     InitializeCriticalSection(&p->lock);
     DWORD e=compat_console_ntcon_worker_client_init(&p->channel,pipe,peer,stop,id);
-    if(!e && !(p->publisher=compat_console_worker_base_publication_create(publish,p,stop)))e=GetLastError();
-    if(e)ntvwm_presentation_close(p);
+    if(!e && !(p->publisher=compat_console_worker_base_publication_create(ntvwm_exe_publish,p,stop)))e=GetLastError();
+    if(e)ntvwm_exe_presentation_close(p);
     else *out=p;
     return e;
 }
-DWORD ntvwm_presentation_input(ntvwm_presentation *p,HANDLE input,DWORD *accepted)
+DWORD ntvwm_exe_presentation_input(ntvwm_exe_presentation *p,HANDLE input,DWORD *accepted)
 {
     compat_console_io_request q={.operation=COMPAT_CONSOLE_IO_READ_INPUT,.state.count=COMPAT_CONSOLE_IO_INPUT_CAPACITY};
     compat_console_io_reply a;
@@ -54,7 +54,7 @@ DWORD ntvwm_presentation_input(ntvwm_presentation *p,HANDLE input,DWORD *accepte
     DWORD n=0;
     *accepted=0;
     EnterCriticalSection(&p->lock);
-    DWORD e=ntvwm_presentation_exchange(p,&q,&a);
+    DWORD e=ntvwm_exe_presentation_exchange(p,&q,&a);
     if(e)goto done;
     if(a.state.count>q.state.count || a.bytes!=a.state.count*sizeof(compat_console_io_input))e=ERROR_INVALID_DATA;
     for(DWORD i=0;!e && i<a.state.count;i++){
@@ -66,17 +66,17 @@ DWORD ntvwm_presentation_input(ntvwm_presentation *p,HANDLE input,DWORD *accepte
             HANDLE h=CreateFileW(L"CONOUT$",GENERIC_READ,FILE_SHARE_READ|FILE_SHARE_WRITE,NULL,OPEN_EXISTING,0,NULL);
             if(h==INVALID_HANDLE_VALUE){e=GetLastError();break;}
             if(!GetConsoleScreenBufferInfo(h,&info))e=GetLastError();
-            else e=ntvwm_mouse_geometry(&p->mouse,info.srWindow,
-                ntvwm_row_height(info.srWindow,p->handoff_rows,p->handoff_font.font_height));
+            else e=ntvwm_exe_mouse_geometry(&p->mouse,info.srWindow,
+                ntvwm_exe_row_height(info.srWindow,p->handoff_rows,p->handoff_font.font_height));
             CloseHandle(h);
             if(e)break;
             geometry=TRUE;
         }
         DWORD count=0;
-        e=ntvwm_mouse_input(&p->mouse,&w->event.frame,batch+n,&count);
+        e=ntvwm_exe_mouse_input(&p->mouse,&w->event.frame,batch+n,&count);
         n+=count;
     }
-    if(!e && n)e=ntvwm_input_write(input,batch,n,accepted);
+    if(!e && n)e=ntvwm_exe_input_write(input,batch,n,accepted);
     if(e)p->channel.failure=e;
 done:
     LeaveCriticalSection(&p->lock);
@@ -85,22 +85,22 @@ done:
 
 /* The immutable font belongs to one activation. Only metadata and Unicode
  * cells travel through the replaceable publisher slot. */
-static DWORD capture(ntvwm_presentation *p,BOOL snapshot)
+static DWORD ntvwm_exe_capture_frame(ntvwm_exe_presentation *p,BOOL snapshot)
 {
-    ntvwm_capture c={0};
-    DWORD e=ntvwm_capture_begin(&c);
+    ntvwm_exe_capture c={0};
+    DWORD e=ntvwm_exe_capture_begin(&c);
     if(e)return e;
     DWORD total=(DWORD)c.info.dwSize.X*c.info.dwSize.Y;
-    NativeSample s={.info=c.info,.cursor=c.cursor,.snapshot=snapshot};
+    ntvwm_exe_native_sample_t s={.info=c.info,.cursor=c.cursor,.snapshot=snapshot};
     if(!p->handoff_font.font_height)p->handoff_font.font_height=16;
-    e=ntvwm_frame_bounds(&s.info,&s.cursor,total,&p->handoff_font);
+    e=ntvwm_exe_frame_bounds(&s.info,&s.cursor,total,&p->handoff_font);
     c.viewport=!snapshot && !p->cells_only;
     SMALL_RECT r=c.info.srWindow;
     if(c.viewport)total=(DWORD)(r.Right-r.Left+1)*(r.Bottom-r.Top+1);
-    SIZE_T bytes=sizeof(NativeSample)+total*sizeof(CHAR_INFO);
-    ntvwm_mouse mouse=p->mouse;
-    if(!e)e=ntvwm_mouse_geometry(&mouse,r,ntvwm_row_height(r,p->handoff_rows,p->handoff_font.font_height));
-    s.pointer=ntvwm_pointer_cell(&mouse);
+    SIZE_T bytes=sizeof(ntvwm_exe_native_sample_t)+total*sizeof(CHAR_INFO);
+    ntvwm_exe_mouse mouse=p->mouse;
+    if(!e)e=ntvwm_exe_mouse_geometry(&mouse,r,ntvwm_exe_row_height(r,p->handoff_rows,p->handoff_font.font_height));
+    s.pointer=ntvwm_exe_pointer_cell(&mouse);
     SetLastError(0);
     s.titled=GetConsoleTitleA(s.title,sizeof(s.title)) || !GetLastError();
     s.title[sizeof(s.title)-1]=0;
@@ -108,23 +108,23 @@ static DWORD capture(ntvwm_presentation *p,BOOL snapshot)
        memcmp(&p->sample->info.srWindow,&r,sizeof r))){
         HeapFree(GetProcessHeap(),0,p->sample);p->sample=NULL;
     }
-    const NativeSample *old=p->sample;
+    const ntvwm_exe_native_sample_t *old=p->sample;
     BOOL changed=!old || old->titled!=s.titled || strcmp(old->title,s.title) ||
         old->cursor.dwSize!=s.cursor.dwSize || old->cursor.bVisible!=s.cursor.bVisible ||
         old->info.wAttributes!=s.info.wAttributes || memcmp(&old->pointer,&s.pointer,sizeof(COORD)) ||
         memcmp(&old->info.dwCursorPosition,&s.info.dwCursorPosition,sizeof(COORD)) ||
         memcmp(old->info.ColorTable,s.info.ColorTable,sizeof(s.info.ColorTable));
     if(!e && !p->sample && !(p->sample=HeapAlloc(GetProcessHeap(),0,bytes)))e=ERROR_NOT_ENOUGH_MEMORY;
-    CHAR_INFO scratch[NTVWM_TRANSFER_CELLS];
+    CHAR_INFO scratch[NTVWM_EXE_TRANSFER_CELLS];
     for(DWORD i=0,count;!e && i<total;i+=count){
         CHAR_INFO *dest=(CHAR_INFO *)(p->sample+1)+i;
-        e=ntvwm_capture_read(&c,i,changed?dest:scratch,min(total-i,ARRAYSIZE(scratch)),&count);
+        e=ntvwm_exe_capture_read(&c,i,changed?dest:scratch,min(total-i,ARRAYSIZE(scratch)),&count);
         if(e)break;
         if(!changed && memcmp(scratch,dest,count*sizeof(*dest))){
             memcpy(dest,scratch,count*sizeof(*dest));changed=TRUE;
         }
     }
-    ntvwm_capture_end(&c);
+    ntvwm_exe_capture_end(&c);
     if(!e && changed){
         memcpy(p->sample,&s,sizeof(s));
         e=compat_console_worker_base_publication_submit(p->publisher,p->sample,bytes,FALSE);
@@ -133,11 +133,11 @@ static DWORD capture(ntvwm_presentation *p,BOOL snapshot)
     if(e && p->sample){HeapFree(GetProcessHeap(),0,p->sample);p->sample=NULL;}
     return e;
 }
-DWORD ntvwm_presentation_capture(ntvwm_presentation *p){return capture(p,FALSE);}
-static DWORD fetch(ntvwm_presentation *p,DWORD op,compat_console_io_state state,compat_console_io_reply *reply)
+DWORD ntvwm_exe_presentation_capture(ntvwm_exe_presentation *p){return ntvwm_exe_capture_frame(p,FALSE);}
+static DWORD ntvwm_exe_fetch(ntvwm_exe_presentation *p,DWORD op,compat_console_io_state state,compat_console_io_reply *reply)
 {
     compat_console_io_request q={.operation=op,.state=state};
-    return ntvwm_presentation_exchange(p,&q,reply);
+    return ntvwm_exe_presentation_exchange(p,&q,reply);
 }
 C_ASSERT(sizeof(CHAR_INFO)==sizeof(compat_console_io_cell) &&
     offsetof(CHAR_INFO,Attributes)==offsetof(compat_console_io_cell,attribute));
@@ -147,8 +147,8 @@ typedef struct {
     CONSOLE_CURSOR_INFO cursor;
     compat_console_text_configuration config;
     char title[COMPAT_CONSOLE_IO_TITLE_BYTES];
-} Snapshot;
-static DWORD read_snapshot(ntvwm_presentation *p,Snapshot *snap)
+} ntvwm_exe_snapshot_t;
+static DWORD ntvwm_exe_read_snapshot(ntvwm_exe_presentation *p,ntvwm_exe_snapshot_t *snap)
 {
     compat_console_io_reply a;
     DWORD e;
@@ -164,9 +164,9 @@ static DWORD read_snapshot(ntvwm_presentation *p,Snapshot *snap)
     if(!cells)return ERROR_NOT_ENOUGH_MEMORY;
     for(DWORD i=0,n;i<total;i+=n){
         SMALL_RECT r;
-        COORD tile=ntvwm_cell_tile(s.width,i,min(total-i,COMPAT_CONSOLE_IO_TILE_BYTES/sizeof(*cells)),&r);
+        COORD tile=ntvwm_exe_cell_tile(s.width,i,min(total-i,COMPAT_CONSOLE_IO_TILE_BYTES/sizeof(*cells)),&r);
         n=tile.X*tile.Y;
-        e=fetch(p,COMPAT_CONSOLE_IO_READ_CELLS_W,(compat_console_io_state){.width=tile.X,.height=tile.Y,
+        e=ntvwm_exe_fetch(p,COMPAT_CONSOLE_IO_READ_CELLS_W,(compat_console_io_state){.width=tile.X,.height=tile.Y,
             .left=r.Left,.right=r.Right,.top=r.Top,.bottom=r.Bottom},&a);
         if(e)return e;
         if(r.Left!=a.state.left || r.Top!=a.state.top || r.Right!=a.state.right || r.Bottom!=a.state.bottom)return ERROR_RETRY;
@@ -176,7 +176,7 @@ static DWORD read_snapshot(ntvwm_presentation *p,Snapshot *snap)
     compat_console_text_configuration *config=&snap->config;
     DWORD revision=0;
     for(DWORD i=0;i<sizeof(*config);i+=a.bytes){
-        e=fetch(p,COMPAT_CONSOLE_IO_READ_TEXT_CONFIGURATION,(compat_console_io_state){.count=i,.mode=revision},&a);
+        e=ntvwm_exe_fetch(p,COMPAT_CONSOLE_IO_READ_TEXT_CONFIGURATION,(compat_console_io_state){.count=i,.mode=revision},&a);
         if(!i && e==ERROR_NOT_FOUND)break;
         if(e)return e;
         if(!a.state.mode || (i && revision!=a.state.mode) || a.state.count!=sizeof(*config) ||
@@ -187,13 +187,13 @@ static DWORD read_snapshot(ntvwm_presentation *p,Snapshot *snap)
     if(revision && (!config->style.font_height || config->style.font_height>32 ||
        config->style.attribute_font_select>1))return ERROR_INVALID_DATA;
     for(int i=0;i<16;i++)if(config->palette[i]>0xffffff)return ERROR_INVALID_DATA;
-    e=fetch(p,COMPAT_CONSOLE_IO_GET_HANDOFF_TITLE_A,(compat_console_io_state){.count=COMPAT_CONSOLE_IO_TITLE_BYTES},&a);
+    e=ntvwm_exe_fetch(p,COMPAT_CONSOLE_IO_GET_HANDOFF_TITLE_A,(compat_console_io_state){.count=COMPAT_CONSOLE_IO_TITLE_BYTES},&a);
     if(e)return e;
     if(!a.bytes || a.bytes>COMPAT_CONSOLE_IO_TITLE_BYTES || memchr(a.data,0,a.bytes)!=a.data+a.bytes-1)return ERROR_INVALID_DATA;
     memcpy(snap->title,a.data,a.bytes);
     return 0;
 }
-static DWORD apply_snapshot(ntvwm_presentation *p,HANDLE output,const Snapshot *snap)
+static DWORD ntvwm_exe_apply_snapshot(ntvwm_exe_presentation *p,HANDLE output,const ntvwm_exe_snapshot_t *snap)
 {
     compat_console_io_state s=snap->screen;
     DWORD height=snap->config.style.font_height;
@@ -205,8 +205,8 @@ static DWORD apply_snapshot(ntvwm_presentation *p,HANDLE output,const Snapshot *
     if(height)for(int i=0;i<16;i++){
         DWORD rgb=snap->config.palette[i];b.ColorTable[i]=RGB(rgb>>16,rgb>>8,rgb);
     }
-    DWORD e=ntvwm_screen_apply(output,&b,&snap->cursor);
-    if(!e)e=ntvwm_cells_write(output,0,snap->cells,s.width*s.height);
+    DWORD e=ntvwm_exe_screen_apply(output,&b,&snap->cursor);
+    if(!e)e=ntvwm_exe_cells_write(output,0,snap->cells,s.width*s.height);
     if(!e && !SetConsoleTitleA(snap->title))e=GetLastError();
     if(e)return e;
     p->has_handoff_font=height!=0;
@@ -214,35 +214,35 @@ static DWORD apply_snapshot(ntvwm_presentation *p,HANDLE output,const Snapshot *
     p->handoff_font=snap->config.style;
     if(!height && p->cells_only && s.pointer_y>0 && s.pointer_y<=32)p->handoff_font.font_height=s.pointer_y;
     p->mouse.visible=FALSE;p->mouse.buttons=0;
-    return ntvwm_mouse_geometry(&p->mouse,b.srWindow,p->handoff_font.font_height?p->handoff_font.font_height:16);
+    return ntvwm_exe_mouse_geometry(&p->mouse,b.srWindow,p->handoff_font.font_height?p->handoff_font.font_height:16);
 }
-DWORD ntvwm_presentation_begin(ntvwm_presentation *p,HANDLE output)
+DWORD ntvwm_exe_presentation_begin(ntvwm_exe_presentation *p,HANDLE output)
 {
     compat_console_io_reply a;
     compat_console_io_state empty={0};
     DWORD e=compat_console_worker_base_publication_active(p->publisher,FALSE);
     if(e)return e;
     EnterCriticalSection(&p->lock);
-    e=fetch(p,COMPAT_CONSOLE_IO_SNAPSHOT_BEGIN,empty,&a);
+    e=ntvwm_exe_fetch(p,COMPAT_CONSOLE_IO_SNAPSHOT_BEGIN,empty,&a);
     if(!e){
         p->cells_only=a.state.mode!=0;
-        Snapshot snap={.screen=a.state};
-        e=read_snapshot(p,&snap);
-        DWORD end=fetch(p,COMPAT_CONSOLE_IO_SNAPSHOT_END,empty,&a);
+        ntvwm_exe_snapshot_t snap={.screen=a.state};
+        e=ntvwm_exe_read_snapshot(p,&snap);
+        DWORD end=ntvwm_exe_fetch(p,COMPAT_CONSOLE_IO_SNAPSHOT_END,empty,&a);
         if(!e)e=end;
         if(!e && memcmp(&snap.screen,&a.state,sizeof a.state))e=ERROR_RETRY;
-        if(!e)e=apply_snapshot(p,output,&snap);
+        if(!e)e=ntvwm_exe_apply_snapshot(p,output,&snap);
         if(snap.cells)HeapFree(GetProcessHeap(),0,snap.cells);
         p->committed=(SMALL_RECT){0,0,-1,-1};
     }
-    if(!e && p->cells_only)e=fetch(p,COMPAT_CONSOLE_IO_SET_MODE,(compat_console_io_state){.input=1,
+    if(!e && p->cells_only)e=ntvwm_exe_fetch(p,COMPAT_CONSOLE_IO_SET_MODE,(compat_console_io_state){.input=1,
         .mode=ENABLE_WINDOW_INPUT|ENABLE_MOUSE_INPUT|ENABLE_EXTENDED_FLAGS},&a);
     if(p->sample){HeapFree(GetProcessHeap(),0,p->sample);p->sample=NULL;}
     p->title_valid=FALSE;
     LeaveCriticalSection(&p->lock);
     return e?e:compat_console_worker_base_publication_active(p->publisher,TRUE);
 }
-static DWORD return_keys(ntvwm_presentation *p,HANDLE input)
+static DWORD ntvwm_exe_return_keys(ntvwm_exe_presentation *p,HANDLE input)
 {
     DWORD n,count=0,e=0;
     if(!GetNumberOfConsoleInputEvents(input,&n))return GetLastError();
@@ -262,25 +262,25 @@ static DWORD return_keys(ntvwm_presentation *p,HANDLE input)
     HeapFree(GetProcessHeap(),0,records);
     return e;
 }
-static DWORD finish(ntvwm_presentation *p,BOOL release)
+static DWORD ntvwm_exe_finish(ntvwm_exe_presentation *p,BOOL release)
 {
     DWORD e=compat_console_worker_base_publication_active(p->publisher,FALSE);
     if(e)return e;
     HANDLE input=GetStdHandle(STD_INPUT_HANDLE);
     if(release && p->mouse.ready){
         INPUT_RECORD batch[2];DWORD n,written;
-        e=ntvwm_mouse_input(&p->mouse,&(compat_console_frame_mouse_input){.action=CONSOLE_MOUSE_LEAVE},batch,&n);
-        if(!e && n)e=ntvwm_input_write(input,batch,n,&written);
+        e=ntvwm_exe_mouse_input(&p->mouse,&(compat_console_frame_mouse_input){.action=CONSOLE_MOUSE_LEAVE},batch,&n);
+        if(!e && n)e=ntvwm_exe_input_write(input,batch,n,&written);
     }
     if(!e)for(int i=0;i<8;i++){
-        e=capture(p,release && !p->cells_only);
+        e=ntvwm_exe_capture_frame(p,release && !p->cells_only);
         if(e!=ERROR_RETRY)break;
     }
-    if(!e && release)e=return_keys(p,input);
+    if(!e && release)e=ntvwm_exe_return_keys(p,input);
     if(!e){
-        BOOL frame=release && (!p->cells_only || use_font(p,p->sample));
+        BOOL frame=release && (!p->cells_only || ntvwm_exe_use_font(p,p->sample));
         compat_console_io_reply reply;
-        e=fetch(p,frame?COMPAT_CONSOLE_IO_PRESENT_BARRIER:COMPAT_CONSOLE_IO_BARRIER,
+        e=ntvwm_exe_fetch(p,frame?COMPAT_CONSOLE_IO_PRESENT_BARRIER:COMPAT_CONSOLE_IO_BARRIER,
             (compat_console_io_state){.mode=frame?p->channel.video_serial:0},&reply);
     }
     if(!release){
@@ -289,5 +289,5 @@ static DWORD finish(ntvwm_presentation *p,BOOL release)
     }
     return e;
 }
-DWORD ntvwm_presentation_flush(ntvwm_presentation *p){return finish(p,FALSE);}
-DWORD ntvwm_presentation_end(ntvwm_presentation *p){return finish(p,TRUE);}
+DWORD ntvwm_exe_presentation_flush(ntvwm_exe_presentation *p){return ntvwm_exe_finish(p,FALSE);}
+DWORD ntvwm_exe_presentation_end(ntvwm_exe_presentation *p){return ntvwm_exe_finish(p,TRUE);}

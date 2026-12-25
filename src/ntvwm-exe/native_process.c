@@ -7,7 +7,7 @@
 #include <stdlib.h>
 #include <wchar.h>
 
-static PWSTR child_environment(VDM_TEXT block,HANDLE *caps)
+static PWSTR ntvwm_exe_child_environment(VDM_TEXT block,HANDLE *caps)
 {
     static const PCWSTR keys[]={L"" COMMON_PROTOCOL_COMMAND_FRONTEND L"=",L"" COMMON_PROTOCOL_COMMAND_EXECUTION L"="};
     /* Each replacement fits its key, two hex digits per byte and a NUL. */
@@ -32,7 +32,7 @@ static PWSTR child_environment(VDM_TEXT block,HANDLE *caps)
     return env;
 }
 
-DWORD ntvwm_native_launch_start_suspended(const VDM_NATIVE *v,HANDLE sender,
+DWORD ntvwm_exe_native_launch_start_suspended(const VDM_NATIVE *v,HANDLE sender,
     HANDLE frontend,HANDLE execution,PROCESS_INFORMATION *process)
 {
     HANDLE self=GetCurrentProcess(),owners[5]={sender,sender,sender,self,self};
@@ -68,7 +68,7 @@ DWORD ntvwm_native_launch_start_suspended(const VDM_NATIVE *v,HANDLE sender,
             }
         }
     }
-    env=child_environment(v->fields[3],slots+3);
+    env=ntvwm_exe_child_environment(v->fields[3],slots+3);
     if(!env){error=ERROR_NOT_ENOUGH_MEMORY;goto done;}
     error=lib_win32_process_launch_attributes_init(&attrs,used?PROC_THREAD_ATTRIBUTE_HANDLE_LIST:0,
         used?list:NULL,used*sizeof(HANDLE));

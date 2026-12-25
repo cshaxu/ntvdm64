@@ -3,7 +3,7 @@
 #include "worker-base/channel_interface.h"
 #include "ntvdm-exe/win32/worker_lifecycle.h"
 
-DWORD ntvdm_worker_lifecycle_fault_event(HANDLE *event)
+DWORD ntvdm_exe_worker_lifecycle_fault_event(HANDLE *event)
 {
     if (event) *event = NULL;
     return ERROR_NOT_SUPPORTED;

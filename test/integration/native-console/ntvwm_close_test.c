@@ -32,7 +32,7 @@ static DWORD observed_close(void)
     const WCHAR *path=_wgetenv(L"NTVWM_CLOSE_OBSERVATION");
     HANDLE owner,thread_handle;DWORD pid=0,tid,error;
     HWINEVENTHOOK all_hook;MSG message;ULONGLONG end,cpu,start,elapsed,used;
-    if(!path || !*path)return ntvwm_console_close();
+    if(!path || !*path)return ntvwm_exe_console_close();
     if(_wfopen_s(&observation,path,L"a") || !observation)return ERROR_OPEN_FAILED;
     observed_window=GetConsoleWindow();tid=GetWindowThreadProcessId(observed_window,&pid);
     owner=OpenProcess(SYNCHRONIZE,FALSE,pid);
@@ -45,7 +45,7 @@ static DWORD observed_close(void)
         owner!=NULL,thread_handle!=NULL,filtered_hook!=NULL,all_hook!=NULL);
     fflush(observation);
     cpu=closing_thread_cpu();start=GetTickCount64();
-    error=ntvwm_console_close();
+    error=ntvwm_exe_console_close();
     elapsed=GetTickCount64()-start;used=closing_thread_cpu();
     if(cpu==~0ULL || used==~0ULL || used<cpu)error=ERROR_INVALID_DATA;
     else {
@@ -101,7 +101,7 @@ int wmain(int argc,WCHAR **argv)
         if(!window || IsWindowVisible(window))return 16;
         error=observed_close();
         if(!error && (live_after_close || IsWindow(window) || GetConsoleWindow()))error=17;
-        if(!error && ntvwm_console_close()!=ERROR_INVALID_HANDLE)error=18;
+        if(!error && ntvwm_exe_console_close()!=ERROR_INVALID_HANDLE)error=18;
     } else if(argc==2 && !wcscmp(argv[1],L"--owner")) {
         HWND window=GetConsoleWindow();
         if(!window || IsWindowVisible(window))return 4;
@@ -116,7 +116,7 @@ int wmain(int argc,WCHAR **argv)
         if(!error && (live_after_close || IsWindow(window) || GetConsoleWindow()))error=8;
         if(!error && WaitForSingleObject(close_seen,1000)!=WAIT_OBJECT_0)error=9;
         if(!error && WaitForSingleObject(process.hProcess,5000)!=WAIT_OBJECT_0)error=10;
-        if(!error && ntvwm_console_close()!=ERROR_INVALID_HANDLE)error=11;
+        if(!error && ntvwm_exe_console_close()!=ERROR_INVALID_HANDLE)error=11;
     } else if(argc==1) {
         swprintf_s(command,ARRAYSIZE(command),L"\"%ls\" --owner",image);
         startup.dwFlags=STARTF_USESHOWWINDOW;startup.wShowWindow=SW_HIDE;

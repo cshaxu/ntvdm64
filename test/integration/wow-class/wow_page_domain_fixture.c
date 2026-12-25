@@ -6,12 +6,12 @@
 #include "ntvdm-exe/session/session.h"
 extern void *setup_global_data_ptr(void);
 extern void setup_vga_globals(void);
-#include "ntvdm-exe/softpc/include/mvdm_softpc_guest_memory.h"
+#include "ntvdm-exe/softpc/mvdm_softpc_guest_memory.h"
 #include "compat/include/physical_mapping_host.h"
 #include "compat/include/mvdm_softpc_wow_page_domain.h"
 ULONG fixture_page_guest_teb(void);
 int fixture_page_is_observed(ULONG);
-extern BOOL ntvdm_dpmi_initialize(void);
+extern BOOL ntvdm_exe_dpmi_initialize(void);
 extern void sas_init(uint32_t size);
 extern void sas_term(void);
 extern void c_sas_enable_20_bit_wrapping(void);
@@ -361,7 +361,7 @@ static BOOL verify_borrows(HWND *shutdown)
 
 static int run_fixture(void)
 {
-    session owner;
+    ntvdm_exe_session owner;
     uint32_t first_physical = 0u;
     uint32_t second_physical = 0u;
     uint32_t first_tick;
@@ -376,19 +376,19 @@ static int run_fixture(void)
     /* A worker domain is never a process-global fallback: without a bound
      * session or protected mode, admission must leave no published view. */
     stage = "provider-binding";
-    if (!ntvdm_dpmi_initialize()) goto done;
+    if (!ntvdm_exe_dpmi_initialize()) goto done;
     stage = "unbound-rejection";
     if (mvdm_softpc_wow_page_domain_enter() ||
         compat_wow_softpc_wow_page_domain_active() ||
         fixture_page_guest_teb() != 0u) goto done;
     stage = "session";
-    session_initialize(&owner, 41u);
-    if (!session_activate(&owner) || !session_thread_bind(&owner)) goto done;
+    ntvdm_exe_session_initialize(&owner, 41u);
+    if (!ntvdm_exe_session_activate(&owner) || !ntvdm_exe_session_thread_bind(&owner)) goto done;
     sas_init(0x00800000u);
     sas_started = 1;
     c_cpu_init();
     stage = "guest-memory";
-    if (!session_guest_memory_begin(&owner)) goto done;
+    if (!ntvdm_exe_session_guest_memory_begin(&owner)) goto done;
     guest_memory_started = 1;
     if (!setup_global_data_ptr()) goto done;
     setup_vga_globals();
@@ -558,9 +558,9 @@ done:
         LONG status=VdmFreeVirtualMemory(dosx_gdt);
         if(status<0){fprintf(stderr,"free gdt=%08lx code=%08lx\n",dosx_gdt,status);stage="free-gdt";passed=0;}
     }
-    if (guest_memory_started) session_guest_memory_end(&owner);
+    if (guest_memory_started) ntvdm_exe_session_guest_memory_end(&owner);
     if (session_thread_current() == &owner) (void)session_thread_unbind(&owner);
-    if (session_valid(&owner) && !session_dispose_with_reason(&owner,NULL,NULL)) {stage="session-dispose"; passed = 0;}
+    if (ntvdm_exe_session_valid(&owner) && !ntvdm_exe_session_dispose_with_reason(&owner,NULL,NULL)) {stage="session-dispose"; passed = 0;}
     if(shutdown_window&&(fixture_page_is_observed((ULONG)shutdown_window)||!DestroyWindow(shutdown_window))){stage="destroy-window";passed=0;}
     if (compat_wow_softpc_wow_page_domain_active() ||
         fixture_page_guest_teb()) passed = 0;

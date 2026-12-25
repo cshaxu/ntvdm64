@@ -21,8 +21,8 @@ static int emit(int index,int split)
 }
 #ifndef VT_PRODUCER_ONLY
 #include "ntvwm-exe/console_state.h"
-#include "ntvwm-exe/native_console_text_frame.h"
-#include "../ntcon/session_test.h"
+#include "ntvwm-exe/native_text.h"
+#include "../../ntcon-exe/session_fixture.h"
 #include "lib/window/win32/presentation.h"
 #include "kvm/window/render.h"
 #include "ntvwm-exe/native_process.h"
@@ -41,7 +41,7 @@ static BOOL producer(const char *exe,HANDLE out,int index,int split)
     start.environment=GetEnvironmentStringsW();if(!start.environment)return FALSE;
     start.standard[0]=GetStdHandle(STD_INPUT_HANDLE);start.standard[1]=start.standard[2]=out;
     error=common_codec_native_launch_view(&view,&start);
-    if(!error)error=ntvwm_native_launch_start_suspended(&view,GetCurrentProcess(),NULL,NULL,&pi);
+    if(!error)error=ntvwm_exe_native_launch_start_suspended(&view,GetCurrentProcess(),NULL,NULL,&pi);
     if(!error && ResumeThread(pi.hThread)==(DWORD)-1) {
         error=GetLastError();
         TerminateProcess(pi.hProcess,error);
@@ -53,10 +53,10 @@ static BOOL producer(const char *exe,HANDLE out,int index,int split)
     GetExitCodeProcess(pi.hProcess,&result);CloseHandle(pi.hThread);CloseHandle(pi.hProcess);
     return result==0;
 }
-static void inspect(frontend_session *frontend,HANDLE source,HANDLE visible,
+static void inspect(ntcon_exe_frontend_session *frontend,HANDLE source,HANDLE visible,
     const char *name,WORD *attributes)
 {
-    ntvwm_capture capture={0};CHAR_INFO cells[2000],oracle[2000],shown[2000];
+    ntvwm_exe_capture capture={0};CHAR_INFO cells[2000],oracle[2000],shown[2000];
     CONSOLE_SCREEN_BUFFER_INFOEX info={sizeof(info)},projected={sizeof(projected)};
     compat_console_text_style font={0};compat_console_video_description description;
     kvm_types_window_frame_storage *frame=calloc(1,sizeof(*frame));BYTE *payload=NULL;
@@ -68,9 +68,9 @@ static void inspect(frontend_session *frontend,HANDLE source,HANDLE visible,
     region=(SMALL_RECT){0,0,79,24};CHECK(ReadConsoleOutputW(source,oracle,size,zero,&region));
     HANDLE owned;
     error=DuplicateHandle(GetCurrentProcess(),source,GetCurrentProcess(),&owned,0,FALSE,DUPLICATE_SAME_ACCESS)
-        ? ntvwm_capture_adopt(&capture,owned) : GetLastError();
+        ? ntvwm_exe_capture_adopt(&capture,owned) : GetLastError();
     CHECK(error==0);if(error)goto done;
-    while(offset<2000){error=ntvwm_capture_read(&capture,offset,cells+offset,2000-offset,&count);
+    while(offset<2000){error=ntvwm_exe_capture_read(&capture,offset,cells+offset,2000-offset,&count);
         CHECK(error==0 && count>0);if(error||!count)goto done;offset+=count;}
     CHECK(!memcmp(cells,oracle,sizeof(cells)));
     CHECK(!memcmp(capture.info.ColorTable,info.ColorTable,sizeof(info.ColorTable)));
@@ -78,12 +78,12 @@ static void inspect(frontend_session *frontend,HANDLE source,HANDLE visible,
      * pixel witnesses, without relying on a host font or screenshots. */
     font.font_height=16;for(i=0;i<256;++i)memset(font.fonts[0][i],0x80,16);
     capture.cursor.bVisible=FALSE;
-    error=ntvwm_text_frame_pack(&capture.info,&capture.cursor,cells,2000,&font,&description,&payload);
+    error=ntvwm_exe_text_frame_pack(&capture.info,&capture.cursor,cells,2000,&font,&description,&payload);
     CHECK(error==0);if(error)goto done;
     DWORD id=frontend->video.serial+1;
-    error=fixture_publish(frontend,id,&description,payload);
+    error=ntcon_exe_test_publish(frontend,id,&description,payload);
     CHECK(!error);if(error)goto done;
-    CHECK(fixture_drain(frontend)==0);
+    CHECK(ntcon_exe_test_drain(frontend)==0);
     error=kvm_base_publisher_copy_published_frame(&frontend->publisher,1,frame)?0:ERROR_INVALID_DATA;
     CHECK(!error);if(error)goto done;
     CHECK(kvm_window_frame_size(&frame->frame,&width,&height));
@@ -97,10 +97,10 @@ static void inspect(frontend_session *frontend,HANDLE source,HANDLE visible,
     memcpy(live.cells,cells,sizeof(cells));
     description.kind=COMPAT_CONSOLE_VIDEO_NATIVE;description.bytes=sizeof live;
     description.depth=32;description.stride=80*sizeof(CHAR_INFO);
-    CHECK(!fixture_publish(frontend,id+1,&description,&live));
+    CHECK(!ntcon_exe_test_publish(frontend,id+1,&description,&live));
     compat_console_io_reply r={.data=(BYTE *)shown};
     compat_console_io_request barrier={.operation=COMPAT_CONSOLE_IO_PRESENT_BARRIER,.state.mode=id+1};
-    CHECK(!fixture_send(frontend,&barrier,&r));
+    CHECK(!ntcon_exe_test_send(frontend,&barrier,&r));
     CHECK(GetConsoleScreenBufferInfoEx(visible,&projected));
     region=(SMALL_RECT){0,0,79,24};
     CHECK(ReadConsoleOutputW(visible,shown,size,zero,&region));
@@ -136,7 +136,7 @@ static void inspect(frontend_session *frontend,HANDLE source,HANDLE visible,
     fprintf(logfile," capture=production console=production window=production-pixels\n");
 done:
     CHECK(!lib_window_win32_destroy_surface(&raster.masks));
-    ntvwm_capture_end(&capture);
+    ntvwm_exe_capture_end(&capture);
     if(payload)HeapFree(GetProcessHeap(),0,payload);free(pixels);kvm_base_window_frame_release(frame);free(frame);
 }
 static void raw_outputs(const char *exe,const char *prefix)
@@ -156,15 +156,15 @@ static void raw_outputs(const char *exe,const char *prefix)
 }
 static int verify(const char *report,const char *writer)
 {
-    frontend_session *frontend=NULL;HANDLE input=NULL,visible=NULL,original=NULL,source=INVALID_HANDLE_VALUE;
+    ntcon_exe_frontend_session *frontend=NULL;HANDLE input=NULL,visible=NULL,original=NULL,source=INVALID_HANDLE_VALUE;
     CONSOLE_SCREEN_BUFFER_INFOEX palette={sizeof(palette)},initial={sizeof(initial)},restored={sizeof(restored)};
     DWORD count;WORD complete[4][3]={{0}},attrs[3]={0};int index,split,pass;char name[80];
     if(fopen_s(&logfile,report,"wx"))return 2;
-    CHECK(frontend_session_create(&frontend)==0);if(!frontend)goto done;
-    CHECK(frontend_session_console(frontend,&input,&original)==0);if(input)CloseHandle(input);
+    CHECK(ntcon_exe_frontend_session_create(&frontend)==0);if(!frontend)goto done;
+    CHECK(ntcon_exe_test_session_console(frontend,&input,&original)==0);if(input)CloseHandle(input);
     CHECK(GetConsoleScreenBufferInfoEx(original,&initial));
-    CHECK(!fixture_attach(frontend));
-    CHECK(frontend_session_console(frontend,&input,&visible)==0);if(input)CloseHandle(input);
+    CHECK(!ntcon_exe_test_attach(frontend));
+    CHECK(ntcon_exe_test_session_console(frontend,&input,&visible)==0);if(input)CloseHandle(input);
     source=CreateConsoleScreenBuffer(GENERIC_READ|GENERIC_WRITE,FILE_SHARE_READ|FILE_SHARE_WRITE,NULL,CONSOLE_TEXTMODE_BUFFER,NULL);
     CHECK(source!=INVALID_HANDLE_VALUE);if(source==INVALID_HANDLE_VALUE)goto done;
     {SMALL_RECT tiny={0,0,0,0},view={0,0,79,24};
@@ -200,7 +200,7 @@ static int verify(const char *report,const char *writer)
 done:
     if(source!=INVALID_HANDLE_VALUE)CloseHandle(source);
     if(visible)CloseHandle(visible);
-    if(frontend){ntcon_finish(frontend);CHECK(!frontend_session_destroy(frontend));}
+    if(frontend){ntcon_exe_finish(frontend);CHECK(!ntcon_exe_frontend_session_destroy(frontend));}
     if(original){CHECK(GetConsoleScreenBufferInfoEx(original,&restored));CHECK(!memcmp(initial.ColorTable,restored.ColorTable,sizeof(initial.ColorTable)));CloseHandle(original);}
     fprintf(logfile,"RESULT checks=%u failures=%u\n",checks,failures);fclose(logfile);return failures?1:0;
 }

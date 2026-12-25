@@ -58,7 +58,7 @@ static kvm_types_frame_output test_output(kvm_base_publisher *p)
 #undef WriteConsoleOutputW
 #undef malloc
 #undef kvm_base_publisher_output
-#define NTCON_TEST_INCLUDED_SESSION
+#define NTCON_EXE_TEST_INCLUDED_SESSION
 #define NTCON_FRAME_FAILURE_TEST
 static int test_restore_failures(void);
 static int test_present_cancellation(void);
@@ -72,15 +72,15 @@ static int test_restore_failures(void)
     DWORD mode,current;
     CHECK(GetConsoleMode(input,&mode));
     for(unsigned i=0;i<ARRAYSIZE(faults);i++){
-        frontend_session *s;
-        CHECK(!frontend_session_create(&s));
-        CHECK(!fixture_attach(s) && !fixture_drain(s));
+        ntcon_exe_frontend_session *s;
+        CHECK(!ntcon_exe_frontend_session_create(&s));
+        CHECK(!ntcon_exe_test_attach(s) && !ntcon_exe_test_drain(s));
         seen=0;restore_fault=faults[i];
         if(!restore_fault){
-            CHECK(!fixture_prepare(s,(COORD){80,25}));
+            CHECK(!ntcon_exe_test_prepare(s,(COORD){80,25}));
             InterlockedExchange(&fail_write,1);
         }
-        CHECK(frontend_session_destroy(s)==(restore_fault?ERROR_IO_DEVICE:ERROR_WRITE_FAULT) && !fail_write);
+        CHECK(ntcon_exe_frontend_session_destroy(s)==(restore_fault?ERROR_IO_DEVICE:ERROR_WRITE_FAULT) && !fail_write);
         restore_fault=0;
         CHECK(seen==7);
         CHECK(GetConsoleMode(input,&current) && current==mode);
@@ -88,12 +88,12 @@ static int test_restore_failures(void)
     puts("PASS restoration API faults: real broker release, Window and Console retirement, mode restored");
     return 0;
 }
-typedef struct {frontend_session *s;frontend_base_cancel cancel;} pending_call;
+typedef struct {ntcon_exe_frontend_session *s;frontend_base_cancel cancel;} pending_call;
 static DWORD WINAPI wait_barrier(void *context)
 {
     pending_call *p=context;
     compat_console_io_reply r={0};frontend_base_result result={TRUE};
-    DWORD error=ntcon_dispatch(p->s,&p->cancel,&(compat_console_io_request){
+    DWORD error=ntcon_exe_dispatch(p->s,&p->cancel,&(compat_console_io_request){
         .operation=COMPAT_CONSOLE_IO_PRESENT_BARRIER,.state.mode=1},&r,&result);
     return error?error:r.error;
 }
@@ -101,7 +101,7 @@ static int test_present_cancellation(void)
 {
     for(unsigned i=0;i<4;i++){
         pending_call p={0};DWORD code;
-        CHECK(!frontend_session_create(&p.s) && !fixture_attach(p.s));
+        CHECK(!ntcon_exe_frontend_session_create(&p.s) && !ntcon_exe_test_attach(p.s));
         CHECK(!op(p.s,COMPAT_CONSOLE_IO_VIDEO_TEXT,((compat_console_io_state){.mode=1}),NULL,0));
         p.cancel.stop=CreateEventW(NULL,TRUE,FALSE,NULL);
         p.cancel.worker=CreateEventW(NULL,TRUE,FALSE,NULL);
@@ -114,7 +114,7 @@ static int test_present_cancellation(void)
         CHECK(SetEvent(signals[i]));
         CHECK(WaitForSingleObject(thread,5000)==WAIT_OBJECT_0);
         CHECK(GetExitCodeThread(thread,&code) && code==(i==3?0:ERROR_OPERATION_ABORTED));
-        CHECK(!frontend_session_destroy(p.s));
+        CHECK(!ntcon_exe_frontend_session_destroy(p.s));
         CloseHandle(thread);CloseHandle(ack_entered);ack_entered=NULL;
         CloseHandle(p.cancel.stop);CloseHandle(p.cancel.worker);
     }
@@ -128,7 +128,7 @@ static void test_projection_failure_pipe(BOOL batch)
     HANDLE worker;
     expected_request=batch?922:921;
     CHECK(DuplicateHandle(GetCurrentProcess(),GetCurrentProcess(),GetCurrentProcess(),&worker,SYNCHRONIZE,FALSE,0));
-    frontend_session *s=open_test_channel(&scope,worker);
+    ntcon_exe_frontend_session *s=open_test_channel(&scope,worker);
     compat_console_io_request q={.version=COMPAT_CONSOLE_IO_VERSION,.generation=fixture_frontend.generation,.sequence=1};
     compat_console_io_reply r;
     if(batch){

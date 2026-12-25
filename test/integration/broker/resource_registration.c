@@ -35,7 +35,7 @@ static NTSTATUS dispatch(BASE_API_MSG *message,PCSR_API_ROUTINE operation)
     EnterCriticalSection(&dispatchLock);
     previousThread=compat_server_base_bind_server_request_thread(&thread);
     previousRegistry=compat_base_bind_process_registry(&state);
-    result=OpenNtBaseDispatchOperation((PCSR_API_MSG)message,operation);
+    result=ntsrv_exe_base_dispatch_operation((PCSR_API_MSG)message,operation);
     compat_base_bind_process_registry(previousRegistry);
     compat_server_base_bind_server_request_thread(previousThread);
     LeaveCriticalSection(&dispatchLock);

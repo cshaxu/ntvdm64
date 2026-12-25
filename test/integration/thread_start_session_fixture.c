@@ -9,11 +9,11 @@
 
 static DWORD __cdecl bound_worker(LPVOID parameter)
 {
-    session *expected = (session *)parameter;
+    ntvdm_exe_session *expected = (ntvdm_exe_session *)parameter;
     return session_thread_current() == expected ? 0u : 1u;
 }
 
-static session *expected_owner;
+static ntvdm_exe_session *expected_owner;
 static LONG void_errors, released, terminal_releases;
 static DWORD WINAPI bound_winapi_worker(LPVOID parameter)
 {
@@ -90,31 +90,31 @@ static int verify_rejected_exit(void)
  * interval before a suspended child's binding exists. Count is not a join. */
 static int suspended_owner_contract(void)
 {
-    session instance;
+    ntvdm_exe_session instance;
     HANDLE child;
     DWORD result;
-    session_initialize(&instance, 491u);
-    if (!session_activate(&instance) || !session_thread_bind(&instance)) return 1;
+    ntvdm_exe_session_initialize(&instance, 491u);
+    if (!ntvdm_exe_session_activate(&instance) || !ntvdm_exe_session_thread_bind(&instance)) return 1;
     child = compat_runtime_create_cdecl_thread_named(NULL, 0, bound_worker, &instance,
         CREATE_SUSPENDED, NULL, "fixture-suspended-owner");
     if (!child) return 2;
     if (!session_thread_unbind(&instance)) return 3;
-    if (!session_valid(&instance) || compat_worker_host_thread_count(&instance.host_context))
+    if (!ntvdm_exe_session_valid(&instance) || compat_worker_host_thread_count(&instance.host_context))
         return 4;
     /* Deliberately do not dispose: the owner still holds an unjoined child. */
     if (ResumeThread(child) == (DWORD)-1 ||
         WaitForSingleObject(child, 5000) != WAIT_OBJECT_0 ||
         !GetExitCodeThread(child, &result) || result) return 5;
     CloseHandle(child);
-    if (!session_valid(&instance) || compat_worker_host_thread_count(&instance.host_context) ||
-        !session_dispose_with_reason(&instance,NULL,NULL)) return 6;
+    if (!ntvdm_exe_session_valid(&instance) || compat_worker_host_thread_count(&instance.host_context) ||
+        !ntvdm_exe_session_dispose_with_reason(&instance,NULL,NULL)) return 6;
     puts("THREAD_SUSPENDED_OWNER pending_binding=0 retained_until_join=1 child_bound=1 retired=1");
     return 0;
 }
 
 int main(int argc, char **argv)
 {
-    session instance;
+    ntvdm_exe_session instance;
     HANDLE thread;
     DWORD exit_code = 0u;
     unsigned kind;
@@ -122,10 +122,10 @@ int main(int argc, char **argv)
     reject_unbind = argc == 2 && strcmp(argv[1], "--reject") == 0;
     if (reject_unbind) SetErrorMode(SEM_NOGPFAULTERRORBOX | SEM_FAILCRITICALERRORS);
     if (!compat_runtime_thread_initialize()) return 90;
-    session_initialize(&instance, 1u);
-    if (!session_activate(&instance)) return 1;
+    ntvdm_exe_session_initialize(&instance, 1u);
+    if (!ntvdm_exe_session_activate(&instance)) return 1;
     if (!compat_worker_host_thread_register(&instance.host_context, bind_hook, unbind_hook, NULL)) return 5;
-    if (!session_thread_bind(&instance)) return 1;
+    if (!ntvdm_exe_session_thread_bind(&instance)) return 1;
     expected_owner = &instance;
     /* Current product has one registered WOW hook. Its bind rejection must
      * fully roll back before each original entry returns from its host thread.
@@ -146,7 +146,7 @@ int main(int argc, char **argv)
             !GetExitCodeThread(thread,&exit_code) || exit_code != ERROR_INVALID_STATE)
             return 20;
         CloseHandle(thread);
-        if (!session_valid(&instance) || compat_worker_host_thread_count(&instance.host_context) != 1 || released || terminal_releases ||
+        if (!ntvdm_exe_session_valid(&instance) || compat_worker_host_thread_count(&instance.host_context) != 1 || released || terminal_releases ||
             session_thread_current() != &instance) return 21;
     }
     reject_bind = 0;
@@ -194,7 +194,7 @@ int main(int argc, char **argv)
                 session_thread_current() != &instance) return 16;
     }
     reject_unbind = 0;
-    if (!session_thread_unbind(&instance) || !session_dispose_with_reason(&instance,NULL,NULL)) return 4;
+    if (!session_thread_unbind(&instance) || !ntvdm_exe_session_dispose_with_reason(&instance,NULL,NULL)) return 4;
     if (terminal_releases != 6 || released != 7 ||
             compat_worker_host_thread_is_finishing()) return 9;
     if (verify_rejected_exit()) return 6;
@@ -204,14 +204,14 @@ int main(int argc, char **argv)
     if (argc == 3) {
         HMODULE module;
         int (__cdecl *run)(void *);
-        session_initialize(&instance, 2u);
-        if (!session_activate(&instance) || !session_thread_bind(&instance)) return 92;
+        ntvdm_exe_session_initialize(&instance, 2u);
+        if (!ntvdm_exe_session_activate(&instance) || !ntvdm_exe_session_thread_bind(&instance)) return 92;
         module = LoadLibraryA(argv[2]);
         if (!module) return 93;
         run = (int (__cdecl *)(void *))GetProcAddress(module, "thread_module_run");
         if (!run || run(&instance) || session_thread_current() != &instance) return 94;
         if (!FreeLibrary(module) || !session_thread_unbind(&instance) ||
-                !session_dispose_with_reason(&instance,NULL,NULL)) return 95;
+                !ntvdm_exe_session_dispose_with_reason(&instance,NULL,NULL)) return 95;
         puts("THREAD_MODULE actual_redirector_entry=1 shared_binding=1 same_owner=1");
     }
     return 0;

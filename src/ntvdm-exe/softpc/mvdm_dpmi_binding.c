@@ -35,12 +35,12 @@ void __cdecl ica_hw_interrupt(ULONG, ULONG, LONG);
 BOOL __cdecl BiosKeyToInputRecord(PKEY_EVENT_RECORD);
 void __cdecl CALLF(ULONG *);
 
-static void __cdecl mapping_failed(DWORD status)
+static void __cdecl ntvdm_exe_mapping_failed(DWORD status)
 {
     ExitProcess(status == ERROR_SUCCESS ? ERROR_INVALID_ADDRESS : status);
 }
 
-static unsigned __cdecl operation(void)
+static unsigned __cdecl ntvdm_exe_operation(void)
 {
     /* Check B2 first. Short BOP encodings do not have four readable bytes. */
     ULONG pc = c_getEIP() + c_getCS_BASE();
@@ -49,7 +49,7 @@ static unsigned __cdecl operation(void)
     return HIBYTE(suffix);
 }
 
-BOOL ntvdm_dpmi_initialize(void)
+BOOL ntvdm_exe_dpmi_initialize(void)
 {
     static const compat_guest_memory_cpu_access providers = {
         ccpu_capture_debug_context, ccpu_restore_debug_context, ccpu_apply_debug_context,
@@ -61,11 +61,11 @@ BOOL ntvdm_dpmi_initialize(void)
         c_getGDT_BASE, c_getGDT_LIMIT, c_setGDT_BASE_LIMIT, VdmAllocateVirtualMemory,
         VdmFreeVirtualMemory, VdmAddVirtualMemory, VdmRemoveVirtualMemory,
         c_getEDX, c_getESI, c_getEBX, c_getPE, c_setEAX,
-        c_setEBX, c_setEDX, c_setESI, c_setCF, illegal_bop, operation,
+        c_setEBX, c_setEDX, c_setESI, c_setCF, illegal_bop, ntvdm_exe_operation,
         host_ica_lock, host_ica_unlock, VDDReserveIrqLine, VDDReleaseIrqLine,
         RegisterEOIHook, RemoveEOIHook, ica_hw_interrupt, BiosKeyToInputRecord,
         CALLF, mvdm_softpc_guest_memory_copy_from,
-        mvdm_softpc_guest_memory_copy_to, mapping_failed, c_getDS, c_getES
+        mvdm_softpc_guest_memory_copy_to, ntvdm_exe_mapping_failed, c_getDS, c_getES
     };
     return compat_guest_memory_cpu_access_install(&providers);
 }

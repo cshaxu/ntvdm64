@@ -358,7 +358,7 @@ failure receipts and never count a later pass as a diagnosis.
 ### Service, presentation and compatibility
 
 - S5 P1-01/02. Compare d95b6e0e2c frontend_registry.c:1610 and
-  139e6d894a [first match line 46](../../src/ntsrv-exe/opennt/source/lifecycle.c).
+  139e6d894a [first match line 46](../../src/ntsrv-exe/service/lifecycle.c).
   Verify overlap in both enumeration orders. Commit one unique Console,
   allow repeated matches to that same object and reject conflicting
   matches with ERROR_RETRY if reachable. Worker registration is one-shot

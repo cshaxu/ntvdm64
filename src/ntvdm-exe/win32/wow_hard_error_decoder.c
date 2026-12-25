@@ -1,7 +1,7 @@
 #include "wow_hard_error_dialog.h"
 
 /* Compact only the display order. The guest receives the original 1-based slot. */
-BOOL mvdm_wow_hard_error_decode_buttons(const WORD *slots, mvdm_wow_hard_error_buttons *out)
+BOOL ntvdm_exe_mvdm_wow_hard_error_decode_buttons(const WORD *slots, ntvdm_exe_mvdm_wow_hard_error_buttons *out)
 {
     if (!slots || !out) return FALSE;
     ZeroMemory(out, sizeof(*out));

@@ -7,11 +7,11 @@ family_unit("obj/worker-base/input_watch.obj" "${NTVDM_REPO}/src/worker-base/inp
 family_unit("obj/adapter-softpc/task_observation.obj" "${NTVDM_REPO}/src/ntvdm-exe/softpc/task_observation.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
 family_archive("worker-base.lib"
   "obj/worker-base/channel.obj" "obj/compat/publication.obj" "obj/worker-base/input_watch.obj")
-family_unit("obj/tests/worker_task_observation.obj" "${NTVDM_REPO}/test/ntvdm-exe/softpc/worker_task_observation_test.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
+family_unit("obj/tests/worker_task_observation.obj" "${NTVDM_REPO}/test/ntvdm-exe/softpc/task_observation_test.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
 family_image("worker-task-observation-test.exe" "/nologo /machine:x64 /subsystem:console /opt:ref"
   "obj/tests/worker_task_observation.obj" "obj/adapter-softpc/task_observation.obj" "kernel32.lib")
 family_unit("obj/ntvwm/next_command.obj" "${NTVDM_REPO}/src/ntvwm-exe/next_command.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
-family_unit("obj/tests/ntvwm_next_command.obj" "${NTVDM_REPO}/test/ntvwm-exe/ntvwm_next_command_test.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
+family_unit("obj/tests/ntvwm_next_command.obj" "${NTVDM_REPO}/test/ntvwm-exe/next_command_test.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
 family_image("ntvwm-next-command-test.exe" "/nologo /machine:x64 /subsystem:console /opt:ref"
   "obj/tests/ntvwm_next_command.obj" "obj/ntvwm/next_command.obj" "common-codec.lib" "kernel32.lib")
 family_unit("obj/ntvwm/main.obj" "${NTVDM_REPO}/src/ntvwm-exe/main.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
@@ -37,7 +37,7 @@ family_unit("obj/tests/common_worker_control.obj" "${NTVDM_REPO}/test/common/bas
 family_image("common-base-srv-worker-control-test.exe" "/nologo /machine:x64 /subsystem:console /entry:mainCRTStartup /opt:ref"
   "obj/tests/common_worker_control.obj" "obj/common/worker_control.obj" "common-rpc.lib" "lib-rpc.lib" "rpcrt4.lib" "ntdll.lib" "kernel32.lib" "shell32.lib" "user32.lib" "gdi32.lib" "advapi32.lib" "legacy_stdio_definitions.lib")
 family_unit("obj/tests/ntvwm_presentation.obj" "${NTVDM_REPO}/test/integration/native-console/ntvwm_presentation_test.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
-family_unit("obj/tests/ntvwm_presentation_provider.obj" "${NTVDM_REPO}/src/ntvwm-exe/presentation.c" "${native_flags} /we4013 /Dntvwm_capture_begin=fixture_capture_begin /Dntvwm_text_frame_pack=fixture_pack /O2" "obj/basesrv/service.h")
+family_unit("obj/tests/ntvwm_presentation_provider.obj" "${NTVDM_REPO}/src/ntvwm-exe/presentation.c" "${native_flags} /we4013 /Dntvwm_exe_capture_begin=fixture_capture_begin /Dntvwm_exe_text_frame_pack=fixture_pack /O2" "obj/basesrv/service.h")
 family_unit("obj/frontend-base/channel.obj" "${NTVDM_REPO}/src/frontend-base/channel.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
 family_unit("obj/frontend-base/service.obj" "${NTVDM_REPO}/src/frontend-base/service.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
 family_unit("obj/compat/console_video_buffer.obj" "${NTVDM_REPO}/src/compat/console/display.c" "${family_flags} /std:c11 /I \"${NTVDM_REPO}/src\" /O2")

@@ -1,5 +1,5 @@
 #include "compat/vm/mvdm_vm_text_interface.h"
-#include "ntvwm-exe/native_console_text_frame.h"
+#include "ntvwm-exe/native_text.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -31,7 +31,7 @@ static int compat_vm_test_publication_video(void)
     compat_console_text_configuration configuration;
     BYTE tile[COMPAT_CONSOLE_IO_TILE_BYTES];
     compat_vm_text *text = NULL;
-    ntvwm_mouse mouse = {0};
+    ntvwm_exe_mouse mouse = {0};
     INPUT_RECORD input[2];
     compat_console_frame_mouse_input enter = {0};
     DWORD count = 0;
@@ -42,11 +42,11 @@ static int compat_vm_test_publication_video(void)
     description.width = description.height = 1; description.stride = 2;
     description.bytes = sizeof(compat_console_text_style) + 2;
     description.palette[7] = 0xaaaaaa;
-    COMPAT_VM_TEST_CHECK(!ntvwm_mouse_geometry(&mouse, (SMALL_RECT){0, 0, 0, 0}, 16));
+    COMPAT_VM_TEST_CHECK(!ntvwm_exe_mouse_geometry(&mouse, (SMALL_RECT){0, 0, 0, 0}, 16));
     enter.action = CONSOLE_MOUSE_ENTER; enter.width = 8; enter.height = 16;
-    COMPAT_VM_TEST_CHECK(!ntvwm_mouse_input(&mouse, &enter, input, &count));
+    COMPAT_VM_TEST_CHECK(!ntvwm_exe_mouse_input(&mouse, &enter, input, &count));
     COMPAT_VM_TEST_CHECK(mouse.visible);
-    ntvwm_mouse_compose(ntvwm_pointer_cell(&mouse), &description, (BYTE *)&frame);
+    ntvwm_exe_mouse_compose(ntvwm_exe_pointer_cell(&mouse), &description, (BYTE *)&frame);
     COMPAT_VM_TEST_CHECK(frame.cells[0] == 'A' && frame.cells[1] == (7 ^ 0x77));
     COMPAT_VM_TEST_CHECK(!compat_vm_text_create(&initial, sizeof(initial.h) + 2, &text));
     q.operation = COMPAT_CONSOLE_IO_READ_TEXT_CONFIGURATION; r.data = tile;

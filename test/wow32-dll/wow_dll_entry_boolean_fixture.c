@@ -7,10 +7,10 @@
 #error This probe requires native MSVC x86.
 #endif
 
-typedef char boolean_return_is_one_byte[sizeof(BOOLEAN) == 1 ? 1 : -1];
+typedef char wow32_dll_test_boolean_return_is_one_byte[sizeof(BOOLEAN) == 1 ? 1 : -1];
 extern BOOL WINAPI DllMain(HINSTANCE, DWORD, LPVOID);
-static unsigned cleanups;
-static volatile unsigned char boolean_result;
+static unsigned wow32_dll_test_cleanups;
+static volatile unsigned char wow32_dll_test_boolean_result;
 
 /* BOOLEAN uses AL; the remaining EAX bits are not its return value. */
 __declspec(naked) BOOLEAN __stdcall W32DllInitialize(
@@ -18,29 +18,29 @@ __declspec(naked) BOOLEAN __stdcall W32DllInitialize(
 {
     __asm {
         mov eax, 0a55a0000h
-        or al, boolean_result
+        or al, wow32_dll_test_boolean_result
         ret 12
     }
 }
 
-void __stdcall compat_wow_registry_binding_shutdown(void) { ++cleanups; }
+void __stdcall compat_wow_registry_binding_shutdown(void) { ++wow32_dll_test_cleanups; }
 
 int main(void)
 {
     int attach, attach_false, thread_false, detach_false;
-    boolean_result = 1;
+    wow32_dll_test_boolean_result = 1;
     attach = DllMain(0,1,0);
-    boolean_result = 0;
+    wow32_dll_test_boolean_result = 0;
     attach_false = DllMain(0,1,0);
     thread_false = DllMain(0,2,0);
     detach_false = DllMain(0,0,0);
     /* Process termination must not run explicit-unload provider cleanup. */
-    if (DllMain(0,0,(void *)1) != detach_false || cleanups != 1) return 5;
-    if (DllMain(0,3,0) != thread_false || cleanups != 1) return 6;
+    if (DllMain(0,0,(void *)1) != detach_false || wow32_dll_test_cleanups != 1) return 5;
+    if (DllMain(0,3,0) != thread_false || wow32_dll_test_cleanups != 1) return 6;
     printf("attach=%08lx false_attach=%08lx thread_false=%08lx detach_false=%08lx cleanups=%u\n",
            (unsigned long)attach,(unsigned long)attach_false,(unsigned long)thread_false,
-           (unsigned long)detach_false,cleanups);
-    if (!attach || cleanups != 1) return 2;
+           (unsigned long)detach_false,wow32_dll_test_cleanups);
+    if (!attach || wow32_dll_test_cleanups != 1) return 2;
 #ifdef EXPECT_LEGACY_WIDE_RETURN
     if (attach_false != (int)UINT32_C(0xa55a0000) ||
         thread_false != (int)UINT32_C(0xa55a0000) ||

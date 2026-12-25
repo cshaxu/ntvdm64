@@ -4,12 +4,12 @@
 #include <string.h>
 #include <windows.h>
 #include "compat/guest-memory/mvdm_cpu_access_interface.h"
-#include "ntvdm-exe/softpc/include/mvdm_dpmi_binding.h"
+#include "ntvdm-exe/softpc/mvdm_dpmi_binding.h"
 
-static const ULONG captured[] = { 0x10, 0x21, 0x32, 0x43, 0x64, 0x75 };
+static const ULONG ntvdm_exe_test_captured[] = { 0x10, 0x21, 0x32, 0x43, 0x64, 0x75 };
 void ccpu_capture_debug_context(ULONG *values, BOOL *pending)
 {
-    CopyMemory(values, captured, sizeof(captured));
+    CopyMemory(values, ntvdm_exe_test_captured, sizeof(ntvdm_exe_test_captured));
     *pending = TRUE;
 }
 void ccpu_restore_debug_context(const ULONG *values, BOOL pending)
@@ -133,7 +133,7 @@ void CALLF(unsigned long target[2]) { (void)target; abort(); }
 int mvdm_softpc_guest_memory_copy_to(uint32_t address, const uint8_t *bytes, uint32_t count)
 { (void)address; (void)bytes; (void)count; abort(); }
 
-#define CHECK(x) do { if (!(x)) { printf("FAIL line=%d\n", __LINE__); return 1; } } while (0)
+#define NTVDM_EXE_TEST_CHECK(x) do { if (!(x)) { printf("FAIL line=%d\n", __LINE__); return 1; } } while (0)
 extern BOOL DpmiGetDebugRegisters(PULONG);
 
 int main(void)
@@ -141,23 +141,23 @@ int main(void)
     ULONG debug[7] = {0, 0, 0, 0, 0, 0, 0xfeed};
     compat_guest_memory_cpu_access other_cpu;
     const compat_guest_memory_cpu_access *cpu;
-    CHECK(!compat_guest_memory_cpu_access_install(NULL) && GetLastError() == ERROR_INVALID_PARAMETER);
-    CHECK(ntvdm_dpmi_initialize());
-    CHECK(ntvdm_dpmi_initialize());
+    NTVDM_EXE_TEST_CHECK(!compat_guest_memory_cpu_access_install(NULL) && GetLastError() == ERROR_INVALID_PARAMETER);
+    NTVDM_EXE_TEST_CHECK(ntvdm_exe_dpmi_initialize());
+    NTVDM_EXE_TEST_CHECK(ntvdm_exe_dpmi_initialize());
 
     cpu = compat_guest_memory_cpu_access_current();
-    CHECK(cpu->capture_debug == ccpu_capture_debug_context);
-    CHECK(cpu->restore_debug == ccpu_restore_debug_context);
-    CHECK(cpu->apply_debug == ccpu_apply_debug_context);
-    CHECK(cpu->descriptor_fields == ccpu_read_descriptor_fields);
-    CHECK(cpu->copy_memory_from == mvdm_softpc_guest_memory_copy_from);
-    CHECK(cpu->fatal_mapping_error && cpu->copy_memory_to == mvdm_softpc_guest_memory_copy_to);
-    CHECK(cpu->ds == c_getDS && cpu->es == c_getES);
+    NTVDM_EXE_TEST_CHECK(cpu->capture_debug == ccpu_capture_debug_context);
+    NTVDM_EXE_TEST_CHECK(cpu->restore_debug == ccpu_restore_debug_context);
+    NTVDM_EXE_TEST_CHECK(cpu->apply_debug == ccpu_apply_debug_context);
+    NTVDM_EXE_TEST_CHECK(cpu->descriptor_fields == ccpu_read_descriptor_fields);
+    NTVDM_EXE_TEST_CHECK(cpu->copy_memory_from == mvdm_softpc_guest_memory_copy_from);
+    NTVDM_EXE_TEST_CHECK(cpu->fatal_mapping_error && cpu->copy_memory_to == mvdm_softpc_guest_memory_copy_to);
+    NTVDM_EXE_TEST_CHECK(cpu->ds == c_getDS && cpu->es == c_getES);
     other_cpu = *compat_guest_memory_cpu_access_current();
-    CHECK(!compat_guest_memory_cpu_access_install(&other_cpu) && GetLastError() == ERROR_ALREADY_INITIALIZED);
-    CHECK(cpu == compat_guest_memory_cpu_access_current());
-    CHECK(DpmiGetDebugRegisters(debug));
-    CHECK(!memcmp(debug, captured, sizeof(captured)) && debug[6] == 0xfeed);
+    NTVDM_EXE_TEST_CHECK(!compat_guest_memory_cpu_access_install(&other_cpu) && GetLastError() == ERROR_ALREADY_INITIALIZED);
+    NTVDM_EXE_TEST_CHECK(cpu == compat_guest_memory_cpu_access_current());
+    NTVDM_EXE_TEST_CHECK(DpmiGetDebugRegisters(debug));
+    NTVDM_EXE_TEST_CHECK(!memcmp(debug, ntvdm_exe_test_captured, sizeof(ntvdm_exe_test_captured)) && debug[6] == 0xfeed);
     puts("NTVDM_DPMI_BINDING_PASS");
     return 0;
 }

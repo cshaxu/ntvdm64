@@ -13,7 +13,7 @@
 void host_ica_lock(void) {}
 void host_ica_unlock(void) {}
 void DoMouseInterrupt(void) {}
-#include "../../ntcon-exe/console_fixture.h"
+#include "console_fixture.h"
 #include "compat/console/console_services_interface.h"
 #include "common/protocol/frontend_protocol_interface.h"
 static BOOL native_write_cells(HANDLE output,const CHAR_INFO *buffer,COORD size,
@@ -344,12 +344,12 @@ int main(int argc,char **argv)
         CloseHandle(video_wait);CloseHandle(stop);CloseHandle(fault_reported);
         return result;
     }
-    CHECK(!ntvdm_worker_lifecycle_begin(&owner,TRUE));
+    CHECK(!ntvdm_exe_worker_lifecycle_begin(&owner,TRUE));
     /* Mirror standalone text-worker startup before activating lifecycle callbacks. */
     compat_worker_exit_rundown=&rundown;
-    CHECK(!ntvdm_worker_lifecycle_activate());
-    owner.host_context.state=SESSION_STATE_ACTIVE;
-    CHECK(!ntvdm_console_client_begin(&owner));CHECK(COMPAT_WORKER_HOST_CONTEXT_BIND(&owner.host_context)); bound=&owner;
+    CHECK(!ntvdm_exe_worker_lifecycle_activate());
+    owner.host_context.state=NTVDM_EXE_SESSION_STATE_ACTIVE;
+    CHECK(!ntvdm_exe_console_client_begin(&owner));CHECK(COMPAT_WORKER_HOST_CONTEXT_BIND(&owner.host_context)); bound=&owner;
     {
         mvdm_mouse_bridge *mouse=mvdm_softpc_mouse_current();
         HANDLE input_ready=GetConsoleInputWaitHandle();
@@ -457,7 +457,7 @@ int main(int argc,char **argv)
     {
         HANDLE root_capability=NULL,execution=NULL;
         DWORD handle_flags,before,after;
-        CHECK(ntvdm_console_inherit_launch_capabilities(&owner,&root_capability,&execution));
+        CHECK(ntvdm_exe_console_inherit_launch_capabilities(&owner,&root_capability,&execution));
         CHECK(root_capability && execution);
         CHECK(GetHandleInformation(root_capability,&handle_flags) && (handle_flags&HANDLE_FLAG_INHERIT));
         CHECK(GetHandleInformation(execution,&handle_flags) && (handle_flags&HANDLE_FLAG_INHERIT));
@@ -466,7 +466,7 @@ int main(int argc,char **argv)
         CloseHandle(root_capability);CloseHandle(execution);
         CHECK(GetProcessHandleCount(GetCurrentProcess(),&before));
         execution_error=ERROR_PIPE_NOT_CONNECTED;
-        CHECK(!ntvdm_console_inherit_launch_capabilities(&owner,&root_capability,&execution));
+        CHECK(!ntvdm_exe_console_inherit_launch_capabilities(&owner,&root_capability,&execution));
         CHECK(GetLastError()==execution_error && !root_capability && !execution);
         execution_error=0;
         CHECK(GetProcessHandleCount(GetCurrentProcess(),&after) && before==after);
@@ -1046,8 +1046,8 @@ disconnected:
     CHECK(WaitForSingleObject(fault_reported,5000)==WAIT_OBJECT_0);
     CHECK(fault_reports==1 && WaitForSingleObject(broker_shutdown,0)==WAIT_TIMEOUT);
     puts("PASS terminal I/O failure reports once; acceptance alone does not exit worker");
-    ntvdm_worker_lifecycle_end();
-    ntvdm_console_client_end(&owner);
+    ntvdm_exe_worker_lifecycle_end();
+    ntvdm_exe_console_client_end(&owner);
     CHECK(!owner.console_client && !owner.host_context.console_endpoint &&
         !owner.host_context.mouse);
     CHECK(COMPAT_WORKER_HOST_CONTEXT_UNBIND(&owner.host_context)); bound=NULL;

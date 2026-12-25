@@ -21,8 +21,8 @@
 #include CpuH
 #include "c_main.h"
 #include "ntvdm-exe/session/session.h"
-#include "ntvdm-exe/softpc/include/mvdm_softpc_guest_memory.h"
-#include "ntvdm-exe/softpc/include/mvdm_dpmi_binding.h"
+#include "ntvdm-exe/softpc/mvdm_softpc_guest_memory.h"
+#include "ntvdm-exe/softpc/mvdm_dpmi_binding.h"
 extern void *setup_global_data_ptr(void);
 extern void setup_vga_globals(void);
 
@@ -88,7 +88,7 @@ static int verify_guest(IU32 address, const void *value, size_t count)
 
 int main(void)
 {
-    session owner;
+    ntvdm_exe_session owner;
     TD task;
     VDMFRAME caller;
     CBVDMFRAME callback;
@@ -102,15 +102,15 @@ int main(void)
     caller.wTDB = UINT16_C(0x0042);
     caller.wLocalBP = UINT16_C(0x519a);
 
-    if (!ntvdm_dpmi_initialize()) return 1;
-    session_initialize(&owner, 335u);
-    if (!session_select_machine_backend(&owner, SESSION_MACHINE_BACKEND_SOFTPC) ||
-        !session_activate(&owner) || !session_thread_bind(&owner)) return 1;
+    if (!ntvdm_exe_dpmi_initialize()) return 1;
+    ntvdm_exe_session_initialize(&owner, 335u);
+    if (!ntvdm_exe_session_select_machine_backend(&owner, NTVDM_EXE_SESSION_MACHINE_BACKEND_SOFTPC) ||
+        !ntvdm_exe_session_activate(&owner) || !ntvdm_exe_session_thread_bind(&owner)) return 1;
     sas_init(UINT32_C(0x00200000));
     if (!setup_global_data_ptr()) return 1;
     setup_vga_globals();
     c_cpu_init();
-    if (!session_guest_memory_begin(&owner)) {
+    if (!ntvdm_exe_session_guest_memory_begin(&owner)) {
         fputs("unable to bind source-shaped callback session\n", stderr);
         sas_term();
         return 1;
@@ -161,9 +161,9 @@ int main(void)
             (unsigned long)returned, (unsigned)c_getIP(),
             (unsigned long)task.vpStack, (unsigned long)task.vpCBStack);
         NtCurrentTeb()->WOW32Reserved = NULL;
-        session_guest_memory_end(&owner);
+        ntvdm_exe_session_guest_memory_end(&owner);
         (void)session_thread_unbind(&owner);
-        (void)session_dispose_with_reason(&owner,NULL,NULL);
+        (void)ntvdm_exe_session_dispose_with_reason(&owner,NULL,NULL);
         sas_term();
         return 2;
     }
@@ -181,16 +181,16 @@ int main(void)
             (unsigned long)callback.vpStack, callback.wRetID,
             callback.wTDB, callback.wLocalBP, callback.wAX);
         NtCurrentTeb()->WOW32Reserved = NULL;
-        session_guest_memory_end(&owner);
+        ntvdm_exe_session_guest_memory_end(&owner);
         (void)session_thread_unbind(&owner);
-        (void)session_dispose_with_reason(&owner,NULL,NULL);
+        (void)ntvdm_exe_session_dispose_with_reason(&owner,NULL,NULL);
         sas_term();
         return 3;
     }
 
     NtCurrentTeb()->WOW32Reserved = NULL;
-    session_guest_memory_end(&owner);
-    if (!session_thread_unbind(&owner) || !session_dispose_with_reason(&owner,NULL,NULL)) {
+    ntvdm_exe_session_guest_memory_end(&owner);
+    if (!session_thread_unbind(&owner) || !ntvdm_exe_session_dispose_with_reason(&owner,NULL,NULL)) {
         sas_term();
         return 4;
     }

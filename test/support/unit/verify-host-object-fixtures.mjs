@@ -192,11 +192,11 @@ Object.assign(profiles, {
         cases: [
             one('basesrv-idle-policy-test', ['PASS idle: exact 5s, no renewal'], { source: 'test/ntsrv-exe/idle_policy_test.c' }),
             one('basesrv-reservation-test', ['PASS: DOS/WOW/native worker reservation'],
-                { source: 'test/ntsrv-exe/opennt/source/base_reservation_test.c' }),
+                { source: 'test/ntsrv-exe/service/base_reservation_test.c' }),
             one('dos-observation-fixture', ['PASS DOS occurrence/parent/replay/reuse'],
-                { source: 'test/ntsrv-exe/opennt/source/dos_observation_fixture.c' }),
+                { source: 'test/ntsrv-exe/service/dos_observation_fixture.c' }),
             one('native-service-layout-test', [/PASS (32|64)-bit native CSR layouts; typed Check\/Get/],
-                { source: 'test/ntsrv-exe/opennt/source/native_service_layout_test.c' })
+                { source: 'test/ntsrv-exe/service/native_service_layout_test.c' })
         ]
     },
     'ntsrv-cleanup-units': {
@@ -205,7 +205,7 @@ Object.assign(profiles, {
             one('get-cleanup-test', ['GET-CLEANUP-PASS export-cases=18 service-alias=1 pipe-eof=19'],
                 { source: 'test/ntsrv-exe/get_cleanup_test.c' }),
             one('connect-cleanup-test', ['CONNECT-CLEANUP-PASS cases=5 labels=10 owned-events=9'],
-                { source: 'test/ntsrv-exe/opennt/source/connect_cleanup_test.c' })
+                { source: 'test/ntsrv-exe/service/connect_cleanup_test.c' })
         ]
     },
     'ntsrv-abandon-child': {
@@ -580,7 +580,7 @@ Object.assign(profiles, {
             'src/compat/guest-memory/arena.c', 'src/compat/worker/event_thread.c',
             'test/compat/worker/softpc_event_thread_shutdown_fixture.c',
             'src/compat/runtime/guest_threads.c', 'src/lib-win32/thread/thread.c', 'test/integration/thread_start_session_fixture.c',
-            host + 'nt_thred.c', 'src/vdmredir-dll/source/mvdm_redirector_dll_entry.c',
+            host + 'nt_thred.c', 'src/vdmredir-dll/mvdm_redirector_dll_entry.c',
             'test/integration/thread_start_module_fixture.c']
     },
     'host-thread-boundaries': {
@@ -757,15 +757,15 @@ Object.assign(profiles, {
         after: ['src/nthook-dll/entry.c', 'src/lib-win32/process-hook/helper.c',
             'src/lib-win32/process-hook/helper_interface.h', 'test/lib-win32/process-hook/helper_fixture.c',
             'test/lib-win32/process-hook/helper_fixture_interface.h',
-            'test/nthook-dll/entry-test.c'],
+            'test/nthook-dll/entry_test.c'],
         cases: [one('nthook-entry-test', ['PASS NTHOOK entry decisions and passive helper admission'])]
     },
     'vdmredir-dll-entry': {
         unitComponent: 'vdmredir-dll',
         cases: [one('vdmredir-dll-entry', [/VDMREDIR_DLL_ENTRY_PASS/], {
-            source: 'test/vdmredir-dll/source/dll_entry_test.c'
+            source: 'test/vdmredir-dll/dll_entry_test.c'
         })],
-        after: ['src/vdmredir-dll/source/mvdm_redirector_dll_entry.c']
+        after: ['src/vdmredir-dll/mvdm_redirector_dll_entry.c']
     },
     'w9xfat-provider-unit': {
         unitComponent: 'addon',
@@ -792,7 +792,7 @@ Object.assign(profiles, {
         worker: true, unitComponent: 'worker-base', arches: ['x86', 'x64'],
         target: 'worker-task-observation-test.exe', timeout: 20000,
         cases: [one('worker-task-observation-test', ['PASS copied ordered outbox'], {
-            source: 'test/ntvdm-exe/softpc/worker_task_observation_test.c'
+            source: 'test/ntvdm-exe/softpc/task_observation_test.c'
         })]
     },
     'ntcon-local-input': {
@@ -800,7 +800,7 @@ Object.assign(profiles, {
         productGraph: {x86: 'worker', x64: 'frontend'}, target: 'ntcon-local-input-unit-fixtures',
         cases: [
             one('frontend-session-arguments-test', [/session arguments: [1-9]\d* checks, 0 failures/], {
-                source: 'test/ntcon-exe/frontend_session_arguments_test.c'
+                source: 'test/ntcon-exe/session_arguments_test.c'
             }),
             one('frontend-window-mouse-test', ['PASS DOS mouse converter'], {
                 source: 'test/ntcon-exe/frontend_window_mouse_test.c'
@@ -849,7 +849,7 @@ Object.assign(profiles, {
         worker: true, unitComponent: 'ntvwm-exe', arches: ['x86', 'x64'],
         target: 'ntvwm-next-command-test.exe',
         cases: [one('ntvwm-next-command-test', ['PASS ntvwm get-next command ownership'], {
-            source: 'test/ntvwm-exe/ntvwm_next_command_test.c'
+            source: 'test/ntvwm-exe/next_command_test.c'
         })]
     },
     'wow-compat-worker-contracts': {
@@ -1006,13 +1006,13 @@ Object.assign(profiles, {
             }
         })],
         after: ['src/compat/base/launch_worker.c', 'src/compat/server/server_vdm.c',
-            'src/ntsrv-exe/opennt/source/base_dispatch.c']
+            'src/ntsrv-exe/service/base_dispatch.c']
     },
     'system-classifier': {
         productGraph: { x86: 'worker', x64: 'launcher' }, arches: ['x86', 'x64'],
         unitComponent: 'nthook-dll', target: 'system-classifier-test.exe',
         cases: [one('system-classifier-test', ['PASS: system classifier guest formats'], {
-            copy: true, source: 'test/nthook-dll/system_classifier.c',
+            copy: true, source: 'test/nthook-dll/system_classifier_test.c',
             args: out => {
                 for (const suffix of ['COM', 'pif', 'exe', 'bin', 'two words.com']) {
                     fs.writeFileSync(path.join(out, 'suffix.' + suffix), Buffer.alloc(64, 65));

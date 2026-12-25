@@ -6,14 +6,14 @@
 typedef struct {
     WCHAR *title, *message;
     LPCWSTR labels[3];
-    mvdm_wow_hard_error_buttons buttons;
-} error_form;
+    ntvdm_exe_mvdm_wow_hard_error_buttons buttons;
+} ntvdm_exe_error_form;
 
-static INT_PTR CALLBACK handle_dialog(HWND wnd, UINT message, WPARAM wp, LPARAM lp)
+static INT_PTR CALLBACK ntvdm_exe_handle_dialog(HWND wnd, UINT message, WPARAM wp, LPARAM lp)
 {
     if (message == WM_INITDIALOG) {
-        const error_form *form = (const error_form *)lp;
-        const mvdm_wow_hard_error_buttons *b = &form->buttons;
+        const ntvdm_exe_error_form *form = (const ntvdm_exe_error_form *)lp;
+        const ntvdm_exe_mvdm_wow_hard_error_buttons *b = &form->buttons;
         UINT focus = 41000;
         SetWindowLongPtrW(wnd, DWLP_USER, (LONG_PTR)b);
         SetWindowTextW(wnd, form->title);
@@ -29,7 +29,7 @@ static INT_PTR CALLBACK handle_dialog(HWND wnd, UINT message, WPARAM wp, LPARAM 
         SetFocus(GetDlgItem(wnd, focus));
         return FALSE;
     }
-    const mvdm_wow_hard_error_buttons *b = (const void *)GetWindowLongPtrW(wnd, DWLP_USER);
+    const ntvdm_exe_mvdm_wow_hard_error_buttons *b = (const void *)GetWindowLongPtrW(wnd, DWLP_USER);
     if (!b || (message != WM_COMMAND && message != WM_CLOSE)) return FALSE;
     UINT id = message == WM_CLOSE ? IDCANCEL : LOWORD(wp);
     if (id == IDCANCEL) {
@@ -40,7 +40,7 @@ static INT_PTR CALLBACK handle_dialog(HWND wnd, UINT message, WPARAM wp, LPARAM 
     return TRUE;
 }
 
-NTSTATUS mvdm_wow_hard_error_present(NTSTATUS code, ULONG count, ULONG mask,
+NTSTATUS ntvdm_exe_mvdm_wow_hard_error_present(NTSTATUS code, ULONG count, ULONG mask,
     PULONG_PTR args, ULONG options, PULONG reply, int *handled)
 {
     static LPCWSTR const names[] = {NULL,L"OK",L"Cancel",L"Yes",L"No",L"Retry",L"Abort",L"Ignore",L"Close"};
@@ -50,8 +50,8 @@ NTSTATUS mvdm_wow_hard_error_present(NTSTATUS code, ULONG count, ULONG mask,
         mask != 12 || !args || options || !reply) return STATUS_NOT_IMPLEMENTED;
     if (handled) *handled = 1;
     WORD slots[] = { LOWORD(args[0]), HIWORD(args[1]), LOWORD(args[1]) };
-    error_form form;
-    if (HIWORD(args[0]) != TRUE || !mvdm_wow_hard_error_decode_buttons(slots, &form.buttons))
+    ntvdm_exe_error_form form;
+    if (HIWORD(args[0]) != TRUE || !ntvdm_exe_mvdm_wow_hard_error_decode_buttons(slots, &form.buttons))
         return STATUS_INVALID_PARAMETER;
     for (UINT i = 0; i < form.buttons.count; ++i)
         form.labels[i] = names[form.buttons.descriptors[i] & 0x7fff];
@@ -66,7 +66,7 @@ NTSTATUS mvdm_wow_hard_error_present(NTSTATUS code, ULONG count, ULONG mask,
     if (s[0]->Length) memcpy(form.title, s[0]->Buffer, s[0]->Length);
     if (s[1]->Length) memcpy(form.message, s[1]->Buffer, s[1]->Length);
     INT_PTR choice = DialogBoxParamW(GetModuleHandleW(NULL), MAKEINTRESOURCEW(40998),
-        GetDesktopWindow(), handle_dialog, (LPARAM)&form);
+        GetDesktopWindow(), ntvdm_exe_handle_dialog, (LPARAM)&form);
     HeapFree(GetProcessHeap(), 0, form.title);
     if (choice < 1 || choice > 3) return STATUS_UNSUCCESSFUL;
     *reply = (ULONG)choice;

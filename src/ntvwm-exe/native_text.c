@@ -1,28 +1,28 @@
-#include "native_console_text_frame.h"
+#include "native_text.h"
 #include "compat/console/console_services_interface.h"
-static LONG limit(LONGLONG value,LONG extent){return (LONG)max(0,min(value,extent-1));}
-DWORD ntvwm_mouse_geometry(ntvwm_mouse *m,SMALL_RECT r,DWORD height)
+static LONG ntvwm_exe_limit(LONGLONG value,LONG extent){return (LONG)max(0,min(value,extent-1));}
+DWORD ntvwm_exe_mouse_geometry(ntvwm_exe_mouse *m,SMALL_RECT r,DWORD height)
 {
     if(!height || height>32 || r.Left<0 || r.Top<0 || r.Right<r.Left || r.Bottom<r.Top)return ERROR_INVALID_DATA;
     LONG w=(r.Right-r.Left+1)*8,h=(r.Bottom-r.Top+1)*height;
-    m->x=m->ready?limit(m->x,w):w/2;m->y=m->ready?limit(m->y,h):h/2;
+    m->x=m->ready?ntvwm_exe_limit(m->x,w):w/2;m->y=m->ready?ntvwm_exe_limit(m->y,h):h/2;
     m->viewport=r;m->font_height=height;m->ready=TRUE;
     return 0;
 }
-COORD ntvwm_pointer_cell(const ntvwm_mouse *m)
+COORD ntvwm_exe_pointer_cell(const ntvwm_exe_mouse *m)
 {
     if(!m->visible || !m->ready)return (COORD){-1,-1};
     return (COORD){(SHORT)(m->x/8),(SHORT)(m->y/m->font_height)};
 }
-DWORD ntvwm_mouse_input(ntvwm_mouse *m,const compat_console_frame_mouse_input *f,INPUT_RECORD *out,DWORD *n)
+DWORD ntvwm_exe_mouse_input(ntvwm_exe_mouse *m,const compat_console_frame_mouse_input *f,INPUT_RECORD *out,DWORD *n)
 {
     *n=0;
     if(!m->ready || !compat_console_frame_mouse_input_valid(f))return ERROR_INVALID_DATA;
     SMALL_RECT r=m->viewport;
     BOOL wheel=f->action==COMPAT_CONSOLE_MOUSE_WHEEL;
     if(!wheel){
-        m->x=limit((LONGLONG)m->x+f->dx,8*(r.Right-r.Left+1));
-        m->y=limit((LONGLONG)m->y+f->dy,m->font_height*(r.Bottom-r.Top+1));
+        m->x=ntvwm_exe_limit((LONGLONG)m->x+f->dx,8*(r.Right-r.Left+1));
+        m->y=ntvwm_exe_limit((LONGLONG)m->y+f->dy,m->font_height*(r.Bottom-r.Top+1));
     }
     m->visible=f->action!=CONSOLE_MOUSE_LEAVE;
     INPUT_RECORD event={.EventType=MOUSE_EVENT,.Event.MouseEvent={
@@ -40,12 +40,12 @@ DWORD ntvwm_mouse_input(ntvwm_mouse *m,const compat_console_frame_mouse_input *f
     }
     return 0;
 }
-void ntvwm_mouse_compose(COORD p,const compat_console_video_description *d,BYTE *pixels)
+void ntvwm_exe_mouse_compose(COORD p,const compat_console_video_description *d,BYTE *pixels)
 {
     if((DWORD)p.X<d->width && (DWORD)p.Y<d->height)
         pixels[sizeof(compat_console_text_style)+p.Y*d->stride+p.X*(d->stride/d->width)+1]^=0x77;
 }
-DWORD ntvwm_frame_bounds(const CONSOLE_SCREEN_BUFFER_INFOEX *s,const CONSOLE_CURSOR_INFO *k,DWORD n,const compat_console_text_style *f)
+DWORD ntvwm_exe_frame_bounds(const CONSOLE_SCREEN_BUFFER_INFOEX *s,const CONSOLE_CURSOR_INFO *k,DWORD n,const compat_console_text_style *f)
 {
     SMALL_RECT r=s->srWindow;
     if(!k->dwSize || k->dwSize>100 || f->attribute_font_select>1 || !f->font_height || f->font_height>32 ||
@@ -53,7 +53,7 @@ DWORD ntvwm_frame_bounds(const CONSOLE_SCREEN_BUFFER_INFOEX *s,const CONSOLE_CUR
        n!=(DWORD)s->dwSize.X*s->dwSize.Y)return ERROR_INVALID_DATA;
     return r.Right-r.Left>=160 || r.Bottom-r.Top>=96 ? ERROR_NOT_SUPPORTED : 0;
 }
-static BYTE glyph(const CHAR_INFO *cell,int x)
+static BYTE ntvwm_exe_glyph(const CHAR_INFO *cell,int x)
 {
     static const WCHAR symbols[]=L"\x263a\x263b\x2665\x2666\x2663\x2660\x2022\x25d8\x25cb\x25d9\x2642\x2640\x266a\x266b\x263c\x25ba\x25c4\x2195\x203c\xb6\xa7\x25ac\x21a8\x2191\x2193\x2192\x2190\x221f\x2194\x25b2\x25bc";
     WCHAR ch=cell->Char.UnicodeChar;
@@ -67,10 +67,10 @@ static BYTE glyph(const CHAR_INFO *cell,int x)
     char b;
     return WideCharToMultiByte(437,WC_NO_BEST_FIT_CHARS,&ch,1,&b,1,"?",NULL)==1?(BYTE)b:'?';
 }
-DWORD ntvwm_text_frame_pack(const CONSOLE_SCREEN_BUFFER_INFOEX *s,const CONSOLE_CURSOR_INFO *k,const CHAR_INFO *page,DWORD n,
+DWORD ntvwm_exe_text_frame_pack(const CONSOLE_SCREEN_BUFFER_INFOEX *s,const CONSOLE_CURSOR_INFO *k,const CHAR_INFO *page,DWORD n,
     const compat_console_text_style *font,compat_console_video_description *d,BYTE **out)
 {
-    DWORD e=ntvwm_frame_bounds(s,k,n,font);if(e)return e;
+    DWORD e=ntvwm_exe_frame_bounds(s,k,n,font);if(e)return e;
     SMALL_RECT r=s->srWindow;
     DWORD w=r.Right-r.Left+1,h=r.Bottom-r.Top+1,bpp=2;
     for(int y=r.Top;y<=r.Bottom && bpp==2;y++)
@@ -88,7 +88,7 @@ DWORD ntvwm_text_frame_pack(const CONSOLE_SCREEN_BUFFER_INFOEX *s,const CONSOLE_
     for(int y=r.Top;y<=r.Bottom;y++)for(int x=r.Left;x<=r.Right;x++){
         const CHAR_INFO *cell=page+y*s->dwSize.X+x;
         WORD a=cell->Attributes;
-        *dst++=glyph(cell,x);
+        *dst++=ntvwm_exe_glyph(cell,x);
         *dst++=(BYTE)((a&COMMON_LVB_REVERSE_VIDEO)?(a<<4)|((a>>4)&15):a);
         if(bpp==3)*dst++=(a&COMMON_LVB_UNDERSCORE)?COMPAT_CONSOLE_TEXT_UNDERLINE:0;
     }

@@ -17,19 +17,19 @@ static void check_console_resources(void)
     WCHAR image[MAX_PATH],command[MAX_PATH+100];
     HANDLE ready=CreateEventW(&security,TRUE,FALSE,NULL);
     HANDLE stop=CreateEventW(&security,TRUE,FALSE,NULL);
-    CHECK(ready && stop && ntvwm_console_quiescent(0));
+    CHECK(ready && stop && ntvwm_exe_console_quiescent(0));
     CHECK(GetModuleFileNameW(NULL,image,MAX_PATH));
     swprintf_s(command,ARRAYSIZE(command),L"\"%ls\" --attachment-child %lx %lx",image,
         (unsigned long)(ULONG_PTR)ready,(unsigned long)(ULONG_PTR)stop);
     CHECK(CreateProcessW(image,command,NULL,NULL,TRUE,0,NULL,NULL,&startup,&process));
     CloseHandle(process.hThread);
     CHECK(WaitForSingleObject(ready,5000)==WAIT_OBJECT_0);
-    CHECK(!ntvwm_console_quiescent(0)); /* Real live residual attachment. */
+    CHECK(!ntvwm_exe_console_quiescent(0)); /* Real live residual attachment. */
     CHECK(SetEvent(stop) && WaitForSingleObject(process.hProcess,5000)==WAIT_OBJECT_0);
-    CHECK(ntvwm_console_quiescent(process.dwProcessId)); /* Target remains pinned. */
+    CHECK(ntvwm_exe_console_quiescent(process.dwProcessId)); /* Target remains pinned. */
     CloseHandle(process.hProcess);CloseHandle(stop);CloseHandle(ready);
     CHECK(FreeConsole());
-    CHECK(!ntvwm_console_quiescent(0)); /* No Console is not an empty Console. */
+    CHECK(!ntvwm_exe_console_quiescent(0)); /* No Console is not an empty Console. */
     CHECK(AllocConsole());
     if(GetConsoleWindow())ShowWindow(GetConsoleWindow(),SW_HIDE);
 }
@@ -77,7 +77,7 @@ static int child(void)
     info.srWindow=(SMALL_RECT){10,220,29,221};
     info.dwCursorPosition=(COORD){77,237};
     info.ColorTable[1]=RGB(17,34,51);
-    OK(ntvwm_screen_apply(output,&info,&cursor));
+    OK(ntvwm_exe_screen_apply(output,&info,&cursor));
     CHECK(GetConsoleScreenBufferInfoEx(output,&actual));
     CHECK(actual.dwSize.X==80 && actual.dwSize.Y==300 &&
         !memcmp(&actual.srWindow,&info.srWindow,sizeof(info.srWindow)) &&
@@ -90,7 +90,7 @@ static int child(void)
      * before screen_apply could hide a transient shrink with a repair. */
     for(i=0;i<4;++i) {
         info.ColorTable[1]=RGB(18+i,35+i,52+i);
-        OK(ntvwm_screen_apply(output,&info,&cursor));
+        OK(ntvwm_exe_screen_apply(output,&info,&cursor));
         CHECK(GetConsoleScreenBufferInfoEx(output,&actual));
         CHECK(!memcmp(&actual.dwSize,&info.dwSize,sizeof(info.dwSize)) &&
             !memcmp(&actual.srWindow,&info.srWindow,sizeof(info.srWindow)) &&
@@ -98,15 +98,15 @@ static int child(void)
             actual.ColorTable[1]==info.ColorTable[1]);
     }
     invalid=info;invalid.srWindow.Left=-1;
-    CHECK(ntvwm_screen_apply(output,&invalid,&cursor)==ERROR_INVALID_DATA);
+    CHECK(ntvwm_exe_screen_apply(output,&invalid,&cursor)==ERROR_INVALID_DATA);
     for(i=0;i<80;++i) {cells[i].Char.UnicodeChar=(WCHAR)(0x4e00+i);cells[i].Attributes=(WORD)(1+i%15);}
-    OK(ntvwm_cells_write(output,0,cells,80));
+    OK(ntvwm_exe_cells_write(output,0,cells,80));
     CHECK(ReadConsoleOutputW(output,readback,size,origin,&row));
     CHECK(!memcmp(cells,readback,sizeof(cells)));
-    CHECK(ntvwm_cells_write(output,24000,cells,1)==ERROR_INVALID_PARAMETER);
-    CHECK(ntvwm_cells_write(output,23999,cells,2)==ERROR_INVALID_PARAMETER);
-    CHECK(ntvwm_cells_write(output,79,cells,2)==ERROR_INVALID_PARAMETER);
-    CHECK(ntvwm_cells_write(output,0,NULL,1)==ERROR_INVALID_PARAMETER);
+    CHECK(ntvwm_exe_cells_write(output,24000,cells,1)==ERROR_INVALID_PARAMETER);
+    CHECK(ntvwm_exe_cells_write(output,23999,cells,2)==ERROR_INVALID_PARAMETER);
+    CHECK(ntvwm_exe_cells_write(output,79,cells,2)==ERROR_INVALID_PARAMETER);
+    CHECK(ntvwm_exe_cells_write(output,0,NULL,1)==ERROR_INVALID_PARAMETER);
     /* Input records are asynchronous and may still describe the original
      * Console's startup size. The observed companion checks zero resize
      * setters directly; both variants verify unchanged native geometry. */
@@ -114,7 +114,7 @@ static int child(void)
 #ifdef NO_RESIZE_BEGIN
         NO_RESIZE_BEGIN();
 #endif
-        for(i=0;i<4;++i)OK(ntvwm_screen_apply(output,&info,&cursor));
+        for(i=0;i<4;++i)OK(ntvwm_exe_screen_apply(output,&info,&cursor));
 #ifdef NO_RESIZE_CHECK
         NO_RESIZE_CHECK();
 #endif
@@ -126,8 +126,8 @@ static int child(void)
     CHECK(GetConsoleScreenBufferInfoEx(output,&info));
     info.srWindow=(SMALL_RECT){4981,0,5000,1};
     info.dwCursorPosition=(COORD){4990,1};
-    OK(ntvwm_screen_apply(output,&info,&cursor));
-    OK(ntvwm_cells_write(output,10001,cells,1));
+    OK(ntvwm_exe_screen_apply(output,&info,&cursor));
+    OK(ntvwm_exe_cells_write(output,10001,cells,1));
     {
         WCHAR value;
         CHECK(ReadConsoleOutputCharacterW(output,&value,1,(COORD){5000,1},&count) &&
@@ -154,7 +154,7 @@ static int child(void)
             last=(COORD){info.dwSize.X-1,info.dwSize.Y-1};
             info.dwCursorPosition=last;
             {
-                DWORD applied=ntvwm_screen_apply(output,&info,&cursor);
+                DWORD applied=ntvwm_exe_screen_apply(output,&info,&cursor);
                 if(applied) {
                     char diagnostic[192];DWORD written;
                     GetCurrentConsoleFontEx(output,FALSE,&after);
@@ -171,7 +171,7 @@ static int child(void)
             CHECK(!memcmp(&actual.srWindow,&info.srWindow,sizeof(info.srWindow)));
             CHECK(actual.dwCursorPosition.X==last.X && actual.dwCursorPosition.Y==last.Y);
             info.ColorTable[1]^=0x00010101;
-            OK(ntvwm_screen_apply(output,&info,&cursor));
+            OK(ntvwm_exe_screen_apply(output,&info,&cursor));
             CHECK(GetConsoleScreenBufferInfoEx(output,&actual));
             CHECK(!memcmp(&actual.srWindow,&info.srWindow,sizeof(info.srWindow)) &&
                 actual.dwSize.X==info.dwSize.X && actual.dwSize.Y==info.dwSize.Y &&

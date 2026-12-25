@@ -9,15 +9,15 @@ static unsigned errors;
 static DWORD WINAPI hung(UINT reason){return reason;}
 int __cdecl main(void)
 {
-    session owner;
+    ntvdm_exe_session owner;
     compat_wow_user_runtime runtime={0};
     compat_wow_user_session_binding reg={0};
     DWORD flags;
     HANDLE event=CreateEventW(NULL,FALSE,FALSE,NULL);
     CHECK(event!=NULL);
-    session_initialize(&owner,44702u);
-    CHECK(session_activate(&owner));
-    CHECK(session_thread_bind_owned(&owner,SESSION_THREAD_BINDING_SOFTPC_ENTRY));
+    ntvdm_exe_session_initialize(&owner,44702u);
+    CHECK(ntvdm_exe_session_activate(&owner));
+    CHECK(ntvdm_exe_session_thread_bind_owned(&owner,NTVDM_EXE_SESSION_THREAD_BINDING_SOFTPC_ENTRY));
     for(int round=0;round<2;round++){
         CHECK(compat_wow_user_session_attach(&reg,&owner.host_context,&runtime));
         CHECK(!compat_wow_user_session_attach(&reg,&owner.host_context,&runtime));
@@ -44,7 +44,7 @@ int __cdecl main(void)
         CHECK(GetClassInfoExA(NULL,"BUTTON",&control));
     }
     CHECK(session_thread_unbind(&owner));
-    CHECK(session_dispose_with_reason(&owner,NULL,NULL));
+    CHECK(ntvdm_exe_session_dispose_with_reason(&owner,NULL,NULL));
     CHECK(CloseHandle(event));
     fprintf(stderr,"WOW_PROCESS_RETIREMENT errors=%u rounds=2 refusal=2 callout=1\n",errors);
     return errors!=0;

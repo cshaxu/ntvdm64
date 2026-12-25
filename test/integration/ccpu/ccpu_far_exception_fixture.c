@@ -25,7 +25,7 @@ BOOL host_exint_hook(IS32 number, IS32 error)
 
 int main(int argc, char **argv)
 {
-    session owner;
+    ntvdm_exe_session owner;
     IU16 selector = 8;
     IU32 ip = 0, descriptor = 0;
     IU8 count = 0;
@@ -34,8 +34,8 @@ int main(int argc, char **argv)
     int valid = argc == 2;
 
     if (argc > 2 || (valid && strcmp(argv[1], "valid"))) return 2;
-    session_initialize(&owner, 1);
-    if (!session_activate(&owner) || !session_thread_bind(&owner)) return 2;
+    ntvdm_exe_session_initialize(&owner, 1);
+    if (!ntvdm_exe_session_activate(&owner) || !ntvdm_exe_session_thread_bind(&owner)) return 2;
     sas_init(0x200000);
     c_cpu_init();
     /* The access-rights byte is mapped; the preceding page is absent. */
@@ -52,7 +52,7 @@ int main(int argc, char **argv)
     SET_PG(0);
     sas_term();
     (void)session_thread_unbind(&owner);
-    (void)session_dispose_with_reason(&owner,NULL,NULL);
+    (void)ntvdm_exe_session_dispose_with_reason(&owner,NULL,NULL);
     fprintf(stderr, "vector=%d error=%d cr2=%08x valid=%d\n", vector, error_code, cr2, valid);
     if (cr2 != 0x12345000 || (valid ? vector != 0 : (vector != 13 || error_code != 8)))
         return 1;

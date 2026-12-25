@@ -125,6 +125,17 @@ the other. NTVDM composes both roles. NTCON consumes only the frontend
 role and NTVWM only the worker role. Prefix helpers with the owner and
 insert test_ for test code. Keep production signatures on test doubles.
 
+F image owners use the same role stem under src and test. Keep related
+headers and implementations together. Use lower_snake_case stems and
+prefix file-scope C symbols with the image name including exe or dll,
+then test_ for fixture helpers. Use upper case for macros and enum
+constants. Register exact external names and their consumers in
+tools/audit/host-bindings.csv. Keep ABI spellings for CRT entries,
+generated RPC methods, loader exports, assembly and mirror bindings.
+Check cross-owner fixture imports against tools/audit/host-test-imports.csv.
+Do not make one image a library for another. Place multi-owner tests in
+integration and keep their build registrations in sync with moves.
+
 For lib-win32, pair src and test by lower-case hyphenated module.
 Use lower_snake_case stems and expose only role_interface.h contracts
 across module boundaries. An interface must not import private headers.

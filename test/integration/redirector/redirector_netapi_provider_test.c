@@ -172,10 +172,10 @@ static void check_sync_redirector(void)
 
 int main(void)
 {
-    session s;
-    session_initialize(&s, 1);
-    if (!session_activate(&s) || !fixture_session_memory_begin(&s, NULL,
-        read_memory, write_memory) || !session_thread_bind(&s)) return 2;
+    ntvdm_exe_session s;
+    ntvdm_exe_session_initialize(&s, 1);
+    if (!ntvdm_exe_session_activate(&s) || !fixture_session_memory_begin(&s, NULL,
+        read_memory, write_memory) || !ntvdm_exe_session_thread_bind(&s)) return 2;
     init(0); VrGetComputerName();
     check(ax == 0 && carry == 0 && !memcmp(memory + di, "HOST", 5) &&
         memory[di + 5] == 0xa5, "actual computer name copied and success flags set");
@@ -272,9 +272,9 @@ int main(void)
         VrSetAssignMode();
         check(ax == 0x2468 && carry == 1, "original set assign mode preserves registers");
     }
-    session_guest_memory_end(&s);
+    ntvdm_exe_session_guest_memory_end(&s);
     check_sync_redirector();
-    check(session_thread_unbind(&s) && session_dispose_with_reason(&s,NULL,NULL), "session cleanup");
+    check(session_thread_unbind(&s) && ntvdm_exe_session_dispose_with_reason(&s,NULL,NULL), "session cleanup");
     printf("assertions=%u failures=%u\n", assertions, failures);
     return failures ? 1 : 0;
 }

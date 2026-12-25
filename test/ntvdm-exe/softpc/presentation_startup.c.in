@@ -1,22 +1,22 @@
 #include <windows.h>
 #include <stdio.h>
 static BOOL StreamIoSwitchOn;
-static DWORD begin_error;
-typedef struct session session;
-static DWORD ntvdm_console_client_begin(session *owner) {
-    (void)owner; return begin_error;
+static DWORD ntvdm_exe_test_begin_error;
+typedef struct ntvdm_exe_session ntvdm_exe_session;
+static DWORD ntvdm_exe_console_client_begin(ntvdm_exe_session *owner) {
+    (void)owner; return ntvdm_exe_test_begin_error;
 }
 @CALLBACK@
-#define CHECK(x) do {if(!(x)){fprintf(stderr,"failed line %d: %s\n",__LINE__,#x);return 1;}}while(0)
+#define NTVDM_EXE_TEST_CHECK(x) do {if(!(x)){fprintf(stderr,"failed line %d: %s\n",__LINE__,#x);return 1;}}while(0)
 int main(void) {
     for(int initial=0;initial!=2;++initial) {
         StreamIoSwitchOn=initial;
-        begin_error=ERROR_ACCESS_DENIED;
-        CHECK(begin_character_io(NULL)==ERROR_ACCESS_DENIED);
-        CHECK(StreamIoSwitchOn==initial);
-        begin_error=0;
-        CHECK(begin_character_io(NULL)==0);
-        CHECK(!StreamIoSwitchOn);
+        ntvdm_exe_test_begin_error=ERROR_ACCESS_DENIED;
+        NTVDM_EXE_TEST_CHECK(ntvdm_exe_begin_character_io(NULL)==ERROR_ACCESS_DENIED);
+        NTVDM_EXE_TEST_CHECK(StreamIoSwitchOn==initial);
+        ntvdm_exe_test_begin_error=0;
+        NTVDM_EXE_TEST_CHECK(ntvdm_exe_begin_character_io(NULL)==0);
+        NTVDM_EXE_TEST_CHECK(!StreamIoSwitchOn);
     }
     puts("PASS BIOS text on attach and unchanged state on startup failure");
     return 0;

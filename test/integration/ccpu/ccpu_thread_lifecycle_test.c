@@ -4,7 +4,7 @@
 #include "compat/runtime/thread_lifecycle_interface.h"
 #include "compat/wow/wow_user_session_binding_interface.h"
 #include "ntvdm-exe/session/session.h"
-#include "ntvdm-exe/softpc/include/mvdm_softpc_guest_memory.h"
+#include "ntvdm-exe/softpc/mvdm_softpc_guest_memory.h"
 
 extern void *setup_global_data_ptr(void);
 extern void setup_vga_globals(void);
@@ -45,7 +45,7 @@ static DWORD WINAPI run_guest_and_exit(LPVOID parameter)
 }
 
 typedef struct native_return_request {
-    session *owner;
+    ntvdm_exe_session *owner;
     compat_wow_user_runtime *runtime;
     DWORD value;
     LONG calls;
@@ -65,7 +65,7 @@ static DWORD WINAPI run_native_and_return(LPVOID parameter)
 
 int main(void)
 {
-    session owner;
+    ntvdm_exe_session owner;
     HANDLE thread;
     DWORD exit_code, thread_id = 0;
     compat_wow_user_runtime runtime = COMPAT_WOW_USER_RUNTIME_INITIALIZER;
@@ -75,13 +75,13 @@ int main(void)
     worker_exit_request normal = { 0u };
     static const unsigned char guest_exit[] = { 0xd6, 0xfe };
 
-    session_initialize(&owner, 420u);
-    if (!compat_runtime_thread_initialize() || !session_activate(&owner) ||
-        !session_thread_bind(&owner) ||
+    ntvdm_exe_session_initialize(&owner, 420u);
+    if (!compat_runtime_thread_initialize() || !ntvdm_exe_session_activate(&owner) ||
+        !ntvdm_exe_session_thread_bind(&owner) ||
         setup_global_data_ptr() == NULL)
         return 1;
     sas_init(UINT32_C(0x00200000));
-    if (!session_guest_memory_begin(&owner)) {
+    if (!ntvdm_exe_session_guest_memory_begin(&owner)) {
         sas_term();
         return 2;
     }
@@ -123,8 +123,8 @@ int main(void)
     if (exit_code != request.value || request.calls != 1 ||
         !compat_wow_user_session_detach(&registration)) return 12;
     report("CCPU host WINAPI natural return and WOW owner OK\n");
-    session_guest_memory_end(&owner);
-    if (!session_thread_unbind(&owner) || !session_dispose_with_reason(&owner,NULL,NULL)) {
+    ntvdm_exe_session_guest_memory_end(&owner);
+    if (!session_thread_unbind(&owner) || !ntvdm_exe_session_dispose_with_reason(&owner,NULL,NULL)) {
         sas_term();
         return 8;
     }

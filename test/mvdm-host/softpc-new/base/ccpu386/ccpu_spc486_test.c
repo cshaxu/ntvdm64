@@ -8,7 +8,7 @@
 #include <c_page.h>
 #include <c_tlb.h>
 #include "ntvdm-exe/session/session.h"
-#include "ntvdm-exe/softpc/include/mvdm_softpc_guest_memory.h"
+#include "ntvdm-exe/softpc/mvdm_softpc_guest_memory.h"
 
 #ifndef SPC486
 #error This fixture must use the SPC486 worker profile
@@ -346,15 +346,15 @@ static int mvdm_host_ccpu386_test_exercise_cpu(void)
 
 int main(void)
 {
-    session owner;
+    ntvdm_exe_session owner;
     int result;
 
-    session_initialize(&owner, 486);
-    if (!session_activate(&owner) || !session_thread_bind(&owner) ||
+    ntvdm_exe_session_initialize(&owner, 486);
+    if (!ntvdm_exe_session_activate(&owner) || !ntvdm_exe_session_thread_bind(&owner) ||
         setup_global_data_ptr() == NULL)
         return 1;
     sas_init(0x00200000);
-    if (!session_guest_memory_begin(&owner)) {
+    if (!ntvdm_exe_session_guest_memory_begin(&owner)) {
         sas_term();
         return 2;
     }
@@ -362,8 +362,8 @@ int main(void)
     c_cpu_init();
 
     result = mvdm_host_ccpu386_test_exercise_cpu();
-    session_guest_memory_end(&owner);
-    if (!session_thread_unbind(&owner) || !session_dispose_with_reason(&owner,NULL,NULL))
+    ntvdm_exe_session_guest_memory_end(&owner);
+    if (!session_thread_unbind(&owner) || !ntvdm_exe_session_dispose_with_reason(&owner,NULL,NULL))
         result = 5;
     sas_term();
     if (result)

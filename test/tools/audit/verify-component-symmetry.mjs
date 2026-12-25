@@ -142,7 +142,8 @@ test('frontend and worker compose through their own role interfaces only', () =>
   const frontend = '#include "frontend-base/service_interface.h"';
   const worker = '#include <worker-base/channel_interface.h>';
   const snapshot = new Map(files);
-  snapshot.set('src/ntvdm-exe/roles.c', frontend + '\n' + worker);
+  const workerImage = 'src/ntvdm-exe/package_layout.c';
+  snapshot.set(workerImage, files.get(workerImage) + '\n' + frontend + '\n' + worker);
   assert.deepEqual(verifyComponentSymmetry(snapshot), []);
   const channel = 'src/worker-base/channel_interface.h';
   expectFailure(channel, files.get(channel).replace('channel_open', 'io_open'), 'missing paired channel operation');
@@ -176,4 +177,28 @@ test('both role archives retain paired channel tests and distinct service and in
   expectFailure('tools/build/native-family/worker.cmake', '', 'missing family role source');
   expectFailure('tools/build/fixtures/CMakeLists.txt', '', 'missing worker-base channel fixture');
   expectFailure('tools/build/fixtures/window-tests.cmake', '', 'missing worker-base input join fixture');
+});
+
+test('host images require local declarations, legal owner paths and real fixture registrations', () => {
+  const snapshot = new Map(files);
+  const worker = 'tools/build/native-family/worker.cmake';
+  snapshot.set(worker, snapshot.get(worker).replace('/Dntvwm_exe_capture_begin=', '/Dremoved_capture='));
+  snapshot.set('src/ntmon-exe/stale.inc', '#define WRONG_CONSTANT 2\nint ntcon_exe_other(void);');
+  snapshot.set('src/ntsrv-exe/opennt/legacy.h', '');
+  snapshot.set('src/ntsrv-exe/service/include/Bad-Name.h', '#include "ntvdm-exe/session/session.h"');
+  snapshot.set('test/nthook-dll/extra_test.c', 'int nthook_dll_undefined(void); int helper(void);');
+  snapshot.set('src/run16-exe/main.c', '');
+  snapshot.set('src/ntvdmd-dll/target.cmake', '');
+  snapshot.delete('src/vjoy-dll/target.cmake');
+  snapshot.delete('test/ntcon-exe/session_fixture.h');
+  const issues = verifyComponentSymmetry(snapshot);
+  for (const fragment of [
+    'missing fixture call src/ntvwm-exe/presentation.c removed_capture',
+    'wrong symbol WRONG_CONSTANT', 'wrong symbol ntcon_exe_other', 'missing host inclusion src/ntmon-exe/stale.inc',
+    'src/ntsrv-exe/opennt/legacy.h: wrong host owner', 'wrong host filename', 'outward include of private host src/ntvdm-exe/session/session.h',
+    'wrong symbol nthook_dll_undefined, missing provider', 'wrong symbol helper, expected nthook_dll_test_',
+    'missing host registration test/nthook-dll/extra_test.c', 'stale exception wWinMain',
+    'missing image assembly src/ntvdmd-dll', 'missing image assembly src/vjoy-dll',
+    'stale exception for white-box include test/ntcon-exe/session_fixture.h',
+  ]) assert.ok(issues.some(issue => issue.includes(fragment)), fragment);
 });

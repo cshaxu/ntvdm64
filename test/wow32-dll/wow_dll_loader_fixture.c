@@ -1,13 +1,13 @@
 #include <stdio.h>
 #include <windows.h>
 
-typedef void (__stdcall *set_event_fn)(HANDLE);
+typedef void (__stdcall *wow32_dll_test_set_event_fn)(HANDLE);
 
 int main(int argc, char **argv)
 {
     HMODULE module;
     HANDLE registry;
-    set_event_fn set_event;
+    wow32_dll_test_set_event_fn set_event;
     unsigned round;
     if (argc != 2) return 2;
     for (round = 0; round < 8; ++round) {
@@ -21,7 +21,7 @@ int main(int argc, char **argv)
         if (!registry) return 5;
         module = LoadLibraryA(argv[1]);
         if (!module) return 6;
-        set_event = (set_event_fn)GetProcAddress(module, "_test_set_event@4");
+        set_event = (wow32_dll_test_set_event_fn)GetProcAddress(module, "_test_set_event@4");
         if (!set_event) return 7;
         set_event(registry);
         if (!FreeLibrary(module)) return 8;

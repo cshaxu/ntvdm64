@@ -23,11 +23,11 @@ family_image("run16.exe" "/nologo /machine:x64 /subsystem:console /entry:wWinMai
 family_unit("obj/tests/run16_image_classification.obj" "${NTVDM_REPO}/test/integration/native-launcher/run16_image_classification_test.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
 family_image("run16-image-classification-test.exe" "/nologo /machine:x64 /subsystem:console /entry:wmainCRTStartup /opt:ref"
   "obj/tests/run16_image_classification.obj" "obj/run16/admission.obj" "obj/common/native_image.obj" "lib-pipe.lib" "lib-process-observation.lib" "lib-file.lib" "rpcrt4.lib" "ntdll.lib" "kernel32.lib" "shell32.lib" "user32.lib" "gdi32.lib" "advapi32.lib" "legacy_stdio_definitions.lib")
-family_unit("obj/tests/system_classifier.obj" "${NTVDM_REPO}/test/nthook-dll/system_classifier.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
+family_unit("obj/tests/system_classifier.obj" "${NTVDM_REPO}/test/nthook-dll/system_classifier_test.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
 family_unit("obj/tests/hook_classification.obj" "${NTVDM_REPO}/src/nthook-dll/hook_classification.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
 family_image("system-classifier-test.exe" "/nologo /machine:x64 /subsystem:console /entry:wmainCRTStartup /opt:ref"
   "obj/tests/system_classifier.obj" "obj/tests/hook_classification.obj" "obj/common/native_image.obj" "ntdll.lib" "kernel32.lib" "user32.lib" "advapi32.lib" "legacy_stdio_definitions.lib")
-family_unit("obj/tests/native_capture.obj" "${NTVDM_REPO}/test/integration/compat/native_capture_test.c" "${native_flags} /we4013 /I \"${NTVDM_REPO}/src/ntsrv-exe/opennt/include\" /O2" "obj/basesrv/service.h")
+family_unit("obj/tests/native_capture.obj" "${NTVDM_REPO}/test/integration/compat/native_capture_test.c" "${native_flags} /we4013 /I \"${NTVDM_REPO}/src/ntsrv-exe/service\" /O2" "obj/basesrv/service.h")
 family_image("native-capture-test.exe" "/nologo /machine:x64 /subsystem:console /entry:mainCRTStartup /opt:ref"
   "obj/tests/native_capture.obj" "obj/opennt-base-bindings/capture.obj" "opennt-base-client.lib" "common-base-srv-client-launch.lib" "common-base-srv-bindings.lib" "common-base-srv-transport.lib" "common-codec.lib" "rpcrt4.lib" "ntdll.lib" "kernel32.lib" "shell32.lib" "user32.lib" "gdi32.lib" "advapi32.lib" "legacy_stdio_definitions.lib")
 family_unit("obj/tests/frontend_scope_lifetime.obj" "${NTVDM_REPO}/test/integration/native-console/frontend_scope_lifetime_test.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")

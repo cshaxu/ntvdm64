@@ -1,6 +1,6 @@
 # Consume the build-fixtures.cmd worker receipts. Do not launch a nested worker build.
 get_filename_component(lifecycle_worker "${NTVDM_PARENT_IMPORT_LIBRARY}" DIRECTORY)
-set(lifecycle_flags "${adapter_cflags} /I \"${NTVDM_REPO}/src/wow32-dll/include\"")
+set(lifecycle_flags "${adapter_cflags} /I \"${NTVDM_REPO}/src/wow32-dll\"")
 set(lifecycle_original_flags "${lifecycle_flags}")
 wow_unit(lifecycle_native_imports "${NTVDM_REPO}/test/integration/wow-class/wow_worker_native_imports.asm" "")
 set_property(TARGET lifecycle_native_imports PROPERTY EXCLUDE_FROM_ALL TRUE)

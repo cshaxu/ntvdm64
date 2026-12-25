@@ -2,7 +2,7 @@
 #include "common/base-srv/scope_interface.h"
 #include "lib-win32/rpc/peer_interface.h"
 
-RPC_STATUS broker_rpc_authorize(const common_base_srv_broker_rpc_scope *scope,RPC_BINDING_HANDLE binding)
+RPC_STATUS ntsrv_exe_broker_rpc_authorize(const common_base_srv_broker_rpc_scope *scope,RPC_BINDING_HANDLE binding)
 {
     ULONG level,provider;
     if(!scope || !scope->valid ||
@@ -17,10 +17,10 @@ RPC_STATUS broker_rpc_authorize(const common_base_srv_broker_rpc_scope *scope,RP
     return match ? RPC_S_OK : RPC_S_ACCESS_DENIED;
 }
 
-RPC_STATUS broker_rpc_peer_process(const common_base_srv_broker_rpc_scope *scope,RPC_BINDING_HANDLE binding,
+RPC_STATUS ntsrv_exe_broker_rpc_peer_process(const common_base_srv_broker_rpc_scope *scope,RPC_BINDING_HANDLE binding,
     HANDLE process,DWORD *pid)
 {
     *pid=0;
-    RPC_STATUS status=broker_rpc_authorize(scope,binding);
+    RPC_STATUS status=ntsrv_exe_broker_rpc_authorize(scope,binding);
     return status ? status : lib_win32_rpc_local_peer_process(binding,process,pid);
 }

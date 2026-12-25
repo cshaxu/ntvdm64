@@ -19,11 +19,11 @@ typedef struct startup_observation {
 static startup_observation observations[1024];
 #define CHECK(x) do {InterlockedIncrement(&checks);if(!(x)){InterlockedIncrement(&failures);fprintf(log_file,"FAIL %d %s\n",__LINE__,#x);}} while(0)
 
-BOOL ntvwm_console_quiescent(DWORD completed_target)
+BOOL ntvwm_exe_console_quiescent(DWORD completed_target)
 { (void)completed_target;return FALSE; } /* No carrier in this fixture. */
-void worker_fault(Carrier *context,DWORD error)
+void ntvwm_exe_worker_fault(ntvwm_exe_carrier_t *context,DWORD error)
 { (void)context;observed_broker_fault=error; }
-DWORD ntvwm_complete_next_command(DWORD request,DWORD exit_code)
+DWORD ntvwm_exe_complete_next_command(DWORD request,DWORD exit_code)
 { (void)exit_code;if(!request)InterlockedIncrement(&completed_resume_count);else InterlockedIncrement(&completed_cleanup_count);return completion_error; }
 DWORD common_base_srv_client_complete_native_request(DWORD request,DWORD exit_code,DWORD io_error,DWORD io_flags)
 {
@@ -85,10 +85,10 @@ static startup_observation *collect(unsigned id)
     CHECK(WaitForSingleObject(observations[id].ready,5000)==WAIT_OBJECT_0);
     return &observations[id];
 }
-static unsigned submit_kind(ntvwm_executions *owner,const VDM_NATIVE *payload,
+static unsigned submit_kind(ntvwm_exe_executions *owner,const VDM_NATIVE *payload,
     DWORD access,DWORD preflight_error,DWORD request_id,BOOL gui)
 {
-    ntvwm_next_command command={0};DWORD error;unsigned id=++serial;
+    ntvwm_exe_next_command command={0};DWORD error;unsigned id=++serial;
     CHECK(id<ARRAYSIZE(observations));if(id>=ARRAYSIZE(observations))return 0;
     observations[id].ready=CreateEventW(NULL,TRUE,FALSE,NULL);
     observations[id].request=request_id;
@@ -111,21 +111,21 @@ static unsigned submit_kind(ntvwm_executions *owner,const VDM_NATIVE *payload,
     CHECK(DuplicateHandle(GetCurrentProcess(),GetCurrentProcess(),GetCurrentProcess(),
         &command.sender,access,FALSE,0));
     if(!observations[id].ready || (!gui && (!command.frontend || !command.execution)) || !command.sender) {
-        ntvwm_dispose_next_command(&command);dispose_observation(id);return 0;
+        ntvwm_exe_dispose_next_command(&command);dispose_observation(id);return 0;
     }
     if(gui) {
         gui_launch=TRUE;
-        error=launch_gui(&command);
+        error=ntvwm_exe_launch_gui(&command);
         gui_launch=FALSE;
         CHECK(WaitForSingleObject(observations[id].ready,0)==WAIT_OBJECT_0);
-    } else error=ntvwm_execution_start(owner,&command,preflight_error);
+    } else error=ntvwm_exe_execution_start(owner,&command,preflight_error);
     CHECK(!error);
-    if(error){ntvwm_dispose_next_command(&command);dispose_observation(id);return 0;}
+    if(error){ntvwm_exe_dispose_next_command(&command);dispose_observation(id);return 0;}
     CHECK(!command.start.fields[0].data && !command.start.fields[0].size && !command.sender && !command.execution &&
         !command.frontend && !command.request && !command.caller_generation);
     return id;
 }
-static unsigned submit(ntvwm_executions *owner,const VDM_NATIVE *payload,
+static unsigned submit(ntvwm_exe_executions *owner,const VDM_NATIVE *payload,
     DWORD access,DWORD preflight_error,DWORD request_id)
 { return submit_kind(owner,payload,access,preflight_error,request_id,FALSE); }
 #define SENDER_ACCESS (SYNCHRONIZE|PROCESS_DUP_HANDLE|PROCESS_QUERY_LIMITED_INFORMATION)
@@ -151,13 +151,13 @@ static SIZE_T busy_heap_bytes(void)
     while(HeapWalk(GetProcessHeap(),&entry))if(entry.wFlags&PROCESS_HEAP_ENTRY_BUSY)bytes+=entry.cbData;
     CHECK(GetLastError()==ERROR_NO_MORE_ITEMS);CHECK(HeapUnlock(GetProcessHeap()));return bytes;
 }
-struct native_membership {
+struct ntvwm_exe_native_membership {
     DWORD begin_error,end_error;
     LONG entered,released,resumed;
     BOOL pair;
     HANDLE all_entered;
 };
-DWORD begin_io(Carrier *c,HANDLE stop)
+DWORD ntvwm_exe_begin_io(ntvwm_exe_carrier_t *c,HANDLE stop)
 {
     CHECK(!gui_launch);
     if(!c)return ERROR_INVALID_PARAMETER;
@@ -169,9 +169,9 @@ DWORD begin_io(Carrier *c,HANDLE stop)
     CHECK(WaitForSingleObject(stop,0)==WAIT_TIMEOUT);
     return c->begin_error;
 }
-void release_launch(Carrier *c)
+void ntvwm_exe_release_launch(ntvwm_exe_carrier_t *c)
 { CHECK(!gui_launch && c && (c->pair ? c->entered>0 : c->entered==1));InterlockedIncrement(&c->released); }
-DWORD end_io(Carrier *c,DWORD request)
+DWORD ntvwm_exe_end_io(ntvwm_exe_carrier_t *c,DWORD request)
 {
     if(request>=100){
         CHECK(InterlockedCompareExchange(&checkpoint,(LONG)request,0)==0);
@@ -182,42 +182,42 @@ DWORD end_io(Carrier *c,DWORD request)
 }
 static void adjacent_completions(void)
 {
-    ntvwm_executions g;
-    Carrier route={.pair=TRUE};
+    ntvwm_exe_executions g;
+    ntvwm_exe_carrier_t route={.pair=TRUE};
     VDM_NATIVE v={0};
     LONG before=completed_direct_count;
-    CHECK(!ntvwm_executions_open(&g,&route));if(!g.idle)return;
+    CHECK(!ntvwm_exe_executions_open(&g,&route));if(!g.idle)return;
     if(!make_target_packet(L"--completed-target",NULL,&v)){
         unsigned a=submit(&g,&v,SENDER_ACCESS,0,100),b=submit(&g,&v,SENDER_ACCESS,0,101);
-        CHECK(a && b && !ntvwm_executions_wait_idle(&g));
+        CHECK(a && b && !ntvwm_exe_executions_wait_idle(&g));
         CHECK(!checkpoint && completed_direct_count==before+2 && route.entered==2 && route.released==2);
         if(a)dispose_observation(a);
         if(b)dispose_observation(b);
         common_codec_native_launch_free(&v);
     }
-    ntvwm_executions_close(&g);
+    ntvwm_exe_executions_close(&g);
 }
-DWORD resume_io(Carrier *c,HANDLE stop)
+DWORD ntvwm_exe_resume_io(ntvwm_exe_carrier_t *c,HANDLE stop)
 {
     CHECK(!gui_launch && !c->entered && !c->released);
     InterlockedIncrement(&c->resumed);
-    DWORD error=begin_io(c,stop);
+    DWORD error=ntvwm_exe_begin_io(c,stop);
     if(error)return error;
-    release_launch(c);
+    ntvwm_exe_release_launch(c);
     return c->end_error;
 }
 static void invalid_arguments_do_not_allocate(void)
 {
-    ntvwm_executions group,*owner=&group;ntvwm_next_command command={0};SIZE_T before,after;unsigned i;
-    CHECK(!ntvwm_executions_open(owner,NULL));if(!owner->idle)return;
+    ntvwm_exe_executions group,*owner=&group;ntvwm_exe_next_command command={0};SIZE_T before,after;unsigned i;
+    CHECK(!ntvwm_exe_executions_open(owner,NULL));if(!owner->idle)return;
     before=busy_heap_bytes();
     for(i=0;i<32;++i) {
-        CHECK(ntvwm_execution_start(NULL,&command,0)==ERROR_INVALID_PARAMETER);
-        CHECK(ntvwm_execution_start(owner,NULL,0)==ERROR_INVALID_PARAMETER);
-        CHECK(ntvwm_execution_start(NULL,NULL,0)==ERROR_INVALID_PARAMETER);
+        CHECK(ntvwm_exe_execution_start(NULL,&command,0)==ERROR_INVALID_PARAMETER);
+        CHECK(ntvwm_exe_execution_start(owner,NULL,0)==ERROR_INVALID_PARAMETER);
+        CHECK(ntvwm_exe_execution_start(NULL,NULL,0)==ERROR_INVALID_PARAMETER);
     }
     after=busy_heap_bytes();CHECK(before==after);
-    CHECK(WaitForSingleObject(owner->idle,0)==WAIT_OBJECT_0);ntvwm_executions_close(owner);
+    CHECK(WaitForSingleObject(owner->idle,0)==WAIT_OBJECT_0);ntvwm_exe_executions_close(owner);
 }
 static void launch_packet_boundaries(void)
 {
@@ -243,9 +243,9 @@ static void launch_packet_boundaries(void)
 }
 static void malformed_commands(void)
 {
-    ntvwm_executions group,*owner=&group;VDM_NATIVE invalid={0};unsigned i,id;
+    ntvwm_exe_executions group,*owner=&group;VDM_NATIVE invalid={0};unsigned i,id;
     DWORD lengths[]={COMMON_CODEC_NATIVE_LAUNCH_MAX_BYTES+1,MAXDWORD};
-    CHECK(!ntvwm_executions_open(owner,NULL));if(!owner->idle)return;
+    CHECK(!ntvwm_exe_executions_open(owner,NULL));if(!owner->idle)return;
     for(i=0;i<14;++i) {
         DWORD baseline,current;startup_observation *result;
         CHECK(GetProcessHandleCount(GetCurrentProcess(),&baseline));
@@ -253,41 +253,41 @@ static void malformed_commands(void)
         id=submit(owner,&invalid,SENDER_ACCESS,0,1);
         if(!id)continue;
         result=collect(id);CHECK(result && result->status==ERROR_INVALID_DATA && !result->target && !result->receipt);
-        CHECK(!ntvwm_executions_wait_idle(owner));dispose_observation(id);
+        CHECK(!ntvwm_exe_executions_wait_idle(owner));dispose_observation(id);
         CHECK(GetProcessHandleCount(GetCurrentProcess(),&current) && current==baseline);
     }
-    ntvwm_executions_close(owner);
+    ntvwm_exe_executions_close(owner);
 }
 static void resume_barrier(DWORD binding,DWORD begin_error,DWORD end_error)
 {
-    ntvwm_executions group;
-    Carrier state={begin_error,end_error};
+    ntvwm_exe_executions group;
+    ntvwm_exe_carrier_t state={begin_error,end_error};
     LONG before=completed_resume_count;
     DWORD expected=binding ? binding : begin_error ? begin_error : end_error;
-    CHECK(!ntvwm_executions_open(&group,&state));if(!group.idle)return;
+    CHECK(!ntvwm_exe_executions_open(&group,&state));if(!group.idle)return;
     unsigned id=submit(&group,NULL,SENDER_ACCESS,binding,0);
     if(id) {
         startup_observation *result=collect(id);
         CHECK(result && result->status==expected);
         CHECK(!result->target && !result->receipt);
     }
-    ntvwm_executions_close(&group);
+    ntvwm_exe_executions_close(&group);
     CHECK(completed_resume_count==before+1);
     CHECK(state.resumed==!binding && state.entered==!binding && state.released==!(binding || begin_error));
     if(id)dispose_observation(id);
 }
 static void concurrent_io_cancellation(void)
 {
-    ntvwm_executions group,*owner=&group;unsigned ids[16]={0},i;VDM_NATIVE payload={0};
+    ntvwm_exe_executions group,*owner=&group;unsigned ids[16]={0},i;VDM_NATIVE payload={0};
     LONG before=completed_cleanup_count;
-    Carrier state={0};
-    CHECK(!ntvwm_executions_open(owner,&state));if(!owner->idle)return;
+    ntvwm_exe_carrier_t state={0};
+    CHECK(!ntvwm_exe_executions_open(owner,&state));if(!owner->idle)return;
     state.all_entered=CreateEventW(NULL,TRUE,FALSE,NULL);CHECK(state.all_entered!=NULL);
     if(!make_target_packet(L"--completed-target",NULL,&payload)) {
         for(i=0;i<16;++i)ids[i]=submit(owner,&payload,SENDER_ACCESS,0,1);
         CHECK(WaitForSingleObject(state.all_entered,5000)==WAIT_OBJECT_0);CHECK(state.entered==16);
     }
-    ntvwm_executions_close(owner);
+    ntvwm_exe_executions_close(owner);
     CHECK(completed_cleanup_count==before+16);
     for(i=0;i<16;++i)if(ids[i]) {
         startup_observation *result=collect(ids[i]);
@@ -299,13 +299,13 @@ static void concurrent_io_cancellation(void)
 static void no_launch_failure(BOOL preflight)
 {
     LONG before=drains;
-    ntvwm_executions group,*owner=&group;HANDLE marker,input=NULL,output=NULL;
-    Carrier state={0};
+    ntvwm_exe_executions group,*owner=&group;HANDLE marker,input=NULL,output=NULL;
+    ntvwm_exe_carrier_t state={0};
     WCHAR name[128],argument[180];VDM_NATIVE payload={0};unsigned id=0;
     swprintf_s(name,ARRAYSIZE(name),L"Local\\ntvwm-no-launch-%lu-%u",GetCurrentProcessId(),serial+1);
     swprintf_s(argument,ARRAYSIZE(argument),L"--probe-target %ls",name);
     marker=CreateEventW(NULL,TRUE,FALSE,name);CHECK(marker!=NULL);if(!marker)return;
-    CHECK(!ntvwm_executions_open(owner,&state));if(!owner->idle){CloseHandle(marker);return;}
+    CHECK(!ntvwm_exe_executions_open(owner,&state));if(!owner->idle){CloseHandle(marker);return;}
     /* Model an admitted text endpoint before testing stream-access denial.
      * Missing I/O setup must not bypass this case's intended launch boundary. */
     if(!preflight)CHECK(CreatePipe(&input,&output,NULL,0));
@@ -317,32 +317,32 @@ static void no_launch_failure(BOOL preflight)
             CHECK(result && result->status==(preflight ? ERROR_BUSY : ERROR_ACCESS_DENIED) && !result->target && !result->receipt);
             /* A rejected launcher has no completion receipt to wait on. */
             CHECK(result && result->drains==before+!preflight);
-            CHECK(!ntvwm_executions_wait_idle(owner) && drains==before+!preflight);
+            CHECK(!ntvwm_exe_executions_wait_idle(owner) && drains==before+!preflight);
         }
     }
-    ntvwm_executions_close(owner);CHECK(WaitForSingleObject(marker,1500)==WAIT_TIMEOUT);
+    ntvwm_exe_executions_close(owner);CHECK(WaitForSingleObject(marker,1500)==WAIT_TIMEOUT);
     if(id)dispose_observation(id);common_codec_native_launch_free(&payload);
     CloseHandle(marker);if(input)CloseHandle(input);if(output)CloseHandle(output);
 }
 static void broker_completion_failure_stops_reentry(void)
 {
-    ntvwm_executions group,*owner=&group;VDM_NATIVE invalid={0};unsigned id;
-    CHECK(!ntvwm_executions_open(owner,NULL));if(!owner->idle)return;
+    ntvwm_exe_executions group,*owner=&group;VDM_NATIVE invalid={0};unsigned id;
+    CHECK(!ntvwm_exe_executions_open(owner,NULL));if(!owner->idle)return;
     observed_broker_fault=0;
     completion_error=RPC_S_SERVER_UNAVAILABLE;id=submit(owner,&invalid,SENDER_ACCESS,0,1);
     if(id) {
         startup_observation *result=collect(id);CHECK(result && result->status==ERROR_INVALID_DATA);
-        CHECK(ntvwm_executions_wait_idle(owner)==RPC_S_SERVER_UNAVAILABLE);
+        CHECK(ntvwm_exe_executions_wait_idle(owner)==RPC_S_SERVER_UNAVAILABLE);
         CHECK(observed_broker_fault==RPC_S_SERVER_UNAVAILABLE);
     }
-    ntvwm_executions_close(owner);completion_error=0;if(id)dispose_observation(id);
+    ntvwm_exe_executions_close(owner);completion_error=0;if(id)dispose_observation(id);
 }
 static void target_case(BOOL held,DWORD io_error,DWORD broker_error)
 {
-    ntvwm_executions group,*owner=&group;VDM_NATIVE payload={0};unsigned id=0;
+    ntvwm_exe_executions group,*owner=&group;VDM_NATIVE payload={0};unsigned id=0;
     LONG before=completed_direct_count;
-    Carrier state={0,io_error};
-    CHECK(!ntvwm_executions_open(owner,&state));if(!owner->idle)return;
+    ntvwm_exe_carrier_t state={0,io_error};
+    CHECK(!ntvwm_exe_executions_open(owner,&state));if(!owner->idle)return;
     completion_error=broker_error;observed_broker_fault=0;
 
     if(!make_target_packet(held ? L"--held-target" : L"--completed-target",NULL,&payload)) {
@@ -350,14 +350,14 @@ static void target_case(BOOL held,DWORD io_error,DWORD broker_error)
         if(id) {
             startup_observation *result=collect(id);CHECK(result && !result->status && result->target && result->receipt);
             if(!held) {
-                CHECK(ntvwm_executions_wait_idle(owner)==broker_error);
+                CHECK(ntvwm_exe_executions_wait_idle(owner)==broker_error);
                 CHECK(completed_direct_count==before+1 && completed_exit==73);
                 CHECK(completed_io_error==io_error && !completed_io_flags);
                 CHECK(observed_broker_fault==broker_error);
             }
         }
     }
-    ntvwm_executions_close(owner);
+    ntvwm_exe_executions_close(owner);
     completion_error=0;
     if(id && held) {
         startup_observation *result=&observations[id];
@@ -375,21 +375,21 @@ static void target_case(BOOL held,DWORD io_error,DWORD broker_error)
 }
 static void character_start_gate(BOOL configured)
 {
-    ntvwm_executions group,*owner=&group;
-    Carrier state={ERROR_BUSY};
+    ntvwm_exe_executions group,*owner=&group;
+    ntvwm_exe_carrier_t state={ERROR_BUSY};
     VDM_NATIVE payload={0};
-    CHECK(!ntvwm_executions_open(owner,configured ? &state : NULL));if(!owner->idle)return;
+    CHECK(!ntvwm_exe_executions_open(owner,configured ? &state : NULL));if(!owner->idle)return;
     if(!make_target_packet(L"--completed-target",NULL,&payload)) {
         unsigned id=submit(owner,&payload,SENDER_ACCESS,0,1);
         if(id) {
             startup_observation *result=collect(id);
             CHECK(result && result->status==(configured ? ERROR_BUSY : ERROR_INVALID_PARAMETER));
             CHECK(result && !result->target && !result->receipt);
-            CHECK(!ntvwm_executions_wait_idle(owner));
+            CHECK(!ntvwm_exe_executions_wait_idle(owner));
             dispose_observation(id);
         }
     }
-    ntvwm_executions_close(owner);
+    ntvwm_exe_executions_close(owner);
     CHECK(state.entered==configured && !state.released);
     common_codec_native_launch_free(&payload);
 }

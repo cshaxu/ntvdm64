@@ -12,7 +12,7 @@ reader when Console becomes unused and bind a fresh reader on return.
 Pending keys may be lost at interface cutover. Worker handoff alone
 keeps the active input source.
 
-- channel.inc accepts v41 frames and handoff transactions. DOS acquires
+- console_channel.inc accepts v41 frames and handoff transactions. DOS acquires
   a single bounded OEM snapshot. Native workers read wide tiles between
   matching geometry and cursor headers under the reader lock.
 - NTVDM selects BIOS character output when character I/O starts. VGA

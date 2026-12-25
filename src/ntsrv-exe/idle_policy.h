@@ -6,10 +6,10 @@ typedef struct {
     ULONGLONG deadline;
     DWORD pending;
     BOOL stopping;
-} BASESRV_IDLE_POLICY;
-enum { BASESRV_IDLE_WAIT, BASESRV_IDLE_REARM, BASESRV_IDLE_STOP };
+} ntsrv_exe_basesrv_idle_policy;
+enum { NTSRV_EXE_BASESRV_IDLE_WAIT, NTSRV_EXE_BASESRV_IDLE_REARM, NTSRV_EXE_BASESRV_IDLE_STOP };
 
-static inline DWORD basesrv_idle_connect(BASESRV_IDLE_POLICY *p)
+static inline DWORD ntsrv_exe_basesrv_idle_connect(ntsrv_exe_basesrv_idle_policy *p)
 {
     if(p->stopping)return RPC_S_SERVER_UNAVAILABLE;
     if(p->pending==MAXDWORD)return ERROR_ARITHMETIC_OVERFLOW;
@@ -17,19 +17,19 @@ static inline DWORD basesrv_idle_connect(BASESRV_IDLE_POLICY *p)
     p->deadline=0;
     return 0;
 }
-static inline BOOL basesrv_idle_arm(BASESRV_IDLE_POLICY *p,ULONGLONG now,BOOL empty)
+static inline BOOL ntsrv_exe_basesrv_idle_arm(ntsrv_exe_basesrv_idle_policy *p,ULONGLONG now,BOOL empty)
 {
     if(!empty || p->pending || p->stopping || p->deadline)return FALSE;
     p->deadline=now+COMMON_PROTOCOL_LIFECYCLE_GRACE_MS;
     return TRUE;
 }
-static inline int basesrv_idle_expire(BASESRV_IDLE_POLICY *p,ULONGLONG now,BOOL empty)
+static inline int ntsrv_exe_basesrv_idle_expire(ntsrv_exe_basesrv_idle_policy *p,ULONGLONG now,BOOL empty)
 {
     if(!empty || p->pending || !p->deadline){
         p->deadline=0;
-        return BASESRV_IDLE_WAIT;
+        return NTSRV_EXE_BASESRV_IDLE_WAIT;
     }
-    if(now<p->deadline)return BASESRV_IDLE_REARM;
+    if(now<p->deadline)return NTSRV_EXE_BASESRV_IDLE_REARM;
     p->stopping=TRUE;
-    return BASESRV_IDLE_STOP;
+    return NTSRV_EXE_BASESRV_IDLE_STOP;
 }

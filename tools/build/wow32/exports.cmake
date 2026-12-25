@@ -1,7 +1,7 @@
 # Keep the original names and aliases at their original source boundary.
 # Pin the released ordinals separately from the order in the original DEF.
 set(wow_def "${original}/wow32.def")
-set(wow_ordinals "${NTVDM_REPO}/src/wow32-dll/wow32-export-ordinals.csv")
+set(wow_ordinals "${NTVDM_REPO}/src/wow32-dll/export_ordinals.csv")
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${wow_def}" "${wow_ordinals}")
 file(STRINGS "${wow_def}" wow_export_lines)
 file(STRINGS "${wow_ordinals}" wow_ordinal_rows)

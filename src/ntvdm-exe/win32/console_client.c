@@ -14,11 +14,11 @@ typedef struct {
     mvdm_mouse_bridge mouse;
     worker_base_input_watch *watch;
     HANDLE root, shutdown;
-} console;
+} ntvdm_exe_console;
 
-static DWORD transition(void *ctx, compat_console_activation_operation op)
+static DWORD ntvdm_exe_transition(void *ctx, compat_console_activation_operation op)
 {
-    console *c = ctx;
+    ntvdm_exe_console *c = ctx;
     compat_console_activation *a = &c->activation;
     compat_console_ntcon_worker_client *io = &c->endpoint.channel;
     DWORD decision = COMMON_PROTOCOL_WORKER_IO_KEEP, error;
@@ -39,7 +39,7 @@ static DWORD transition(void *ctx, compat_console_activation_operation op)
     }
 }
 
-static void input_fault(void *ctx, DWORD error)
+static void ntvdm_exe_input_fault(void *ctx, DWORD error)
 {
     compat_console_endpoint *e = ctx;
     EnterCriticalSection(&e->lock);
@@ -47,7 +47,7 @@ static void input_fault(void *ctx, DWORD error)
     LeaveCriticalSection(&e->lock);
 }
 
-static void dispose(console *c)
+static void ntvdm_exe_dispose(ntvdm_exe_console *c)
 {
     compat_console_endpoint *e = &c->endpoint;
     compat_console_activation *a = &c->activation;
@@ -65,12 +65,12 @@ static void dispose(console *c)
     HeapFree(GetProcessHeap(), 0, c);
 }
 
-static DWORD connect_endpoint(console *c)
+static DWORD ntvdm_exe_connect_endpoint(ntvdm_exe_console *c)
 {
     static const compat_console_mouse_services ica = {host_ica_lock, host_ica_unlock, DoMouseInterrupt};
     compat_console_endpoint *e = &c->endpoint;
     compat_console_activation *a = &c->activation;
-    DWORD error = ntvdm_worker_lifecycle_fault_event(&a->failure_event);
+    DWORD error = ntvdm_exe_worker_lifecycle_fault_event(&a->failure_event);
     if (!error) error = common_base_srv_client_worker_shutdown_event(&c->shutdown);
     if (error) return error;
     HANDLE *events[] = { &a->stop, &e->input_identity, &e->output_identity };
@@ -83,7 +83,7 @@ static DWORD connect_endpoint(console *c)
     error = compat_console_graphics_attach_publisher(e->graphics, e->publisher);
     if (error) return error;
     c->watch = worker_base_input_watch_create(NULL, NULL, NULL, a->stop,
-        NULL, NULL, NULL, NULL, input_fault, e);
+        NULL, NULL, NULL, NULL, ntvdm_exe_input_fault, e);
     if (!c->watch) return GetLastError();
     e->input_readiness = worker_base_input_watch_readiness(c->watch);
     c->mouse.services = &ica;
@@ -92,21 +92,21 @@ static DWORD connect_endpoint(console *c)
     a->endpoint = e;
     a->mouse = &c->mouse;
     a->context = c;
-    a->invoke = transition;
+    a->invoke = ntvdm_exe_transition;
     /* First acquisition and resume both initialize the channel in compat. */
     return compat_console_activate(a, TRUE);
 }
 
-DWORD ntvdm_console_client_begin(session *s)
+DWORD ntvdm_exe_console_client_begin(ntvdm_exe_session *s)
 {
-    if (!s || s->console_client || s->host_context.state != SESSION_STATE_ACTIVE) return ERROR_INVALID_STATE;
-    console *c = HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, sizeof(*c));
+    if (!s || s->console_client || s->host_context.state != NTVDM_EXE_SESSION_STATE_ACTIVE) return ERROR_INVALID_STATE;
+    ntvdm_exe_console *c = HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, sizeof(*c));
     if (!c) return ERROR_NOT_ENOUGH_MEMORY;
     InitializeCriticalSection(&c->endpoint.lock);
     InitializeCriticalSection(&c->endpoint.palette_lock);
-    DWORD error = connect_endpoint(c);
+    DWORD error = ntvdm_exe_connect_endpoint(c);
     if (error) {
-        dispose(c);
+        ntvdm_exe_dispose(c);
         return error;
     }
     s->console_client = c;
@@ -116,33 +116,33 @@ DWORD ntvdm_console_client_begin(session *s)
     return ERROR_SUCCESS;
 }
 
-void ntvdm_console_client_end(session *s)
+void ntvdm_exe_console_client_end(ntvdm_exe_session *s)
 {
     if (!s || !s->console_client) return;
-    console *c = s->console_client;
+    ntvdm_exe_console *c = s->console_client;
     common_base_srv_client_set_command_binding(NULL, NULL);
     s->host_context.console_endpoint = NULL;
     s->host_context.mouse = NULL;
     s->console_client = NULL;
-    dispose(c);
+    ntvdm_exe_dispose(c);
 }
 
-static DWORD inherit(HANDLE h, HANDLE *out)
+static DWORD ntvdm_exe_inherit(HANDLE h, HANDLE *out)
 {
     HANDLE self = GetCurrentProcess();
     return DuplicateHandle(self, h, self, out, SYNCHRONIZE, TRUE, 0) ? ERROR_SUCCESS : GetLastError();
 }
 
-BOOL ntvdm_console_inherit_launch_capabilities(session *s, HANDLE *root, HANDLE *execution)
+BOOL ntvdm_exe_console_inherit_launch_capabilities(ntvdm_exe_session *s, HANDLE *root, HANDLE *execution)
 {
     if (!root || !execution) { SetLastError(ERROR_INVALID_PARAMETER); return FALSE; }
     *root = *execution = NULL;
     if (!s || !s->console_client) return TRUE;
-    console *c = s->console_client;
+    ntvdm_exe_console *c = s->console_client;
     HANDLE local = NULL;
-    DWORD error = inherit(c->root, root);
+    DWORD error = ntvdm_exe_inherit(c->root, root);
     if (!error) error = common_base_srv_client_acquire_console_context(*root, &local);
-    if (!error) error = inherit(local, execution);
+    if (!error) error = ntvdm_exe_inherit(local, execution);
     if (local) CloseHandle(local);
     if (!error) return TRUE;
     if (*root) CloseHandle(*root);

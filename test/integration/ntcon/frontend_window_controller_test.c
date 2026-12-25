@@ -1,31 +1,31 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "session_test.h"
+#include "../../ntcon-exe/session_fixture.h"
 #include "kvm/window/window_interface.h"
 #define CHECK(x) do { if(!(x)) { fprintf(stderr,"FAIL line %d error %lu: %s\n",__LINE__,GetLastError(),#x); fflush(stderr);return __LINE__; } } while(0)
 
-static DWORD title(frontend_session *s,const char *text)
+static DWORD title(ntcon_exe_frontend_session *s,const char *text)
 {
     compat_console_io_request q={.operation=COMPAT_CONSOLE_IO_PUBLISH_TITLE_A,.data=(BYTE *)text,.bytes=(DWORD)strlen(text)+1};
-    return fixture_send(s,&q,&(compat_console_io_reply){0});
+    return ntcon_exe_test_send(s,&q,&(compat_console_io_reply){0});
 }
-static DWORD modal(frontend_session *s,BOOL hold)
+static DWORD modal(ntcon_exe_frontend_session *s,BOOL hold)
 {
     compat_console_io_request q={.operation=COMPAT_CONSOLE_IO_WINDOW_MODAL,.state={.mode=hold,.count=1}};
-    DWORD error=fixture_send(s,&q,&(compat_console_io_reply){0});
-    return error?error:fixture_drain(s);
+    DWORD error=ntcon_exe_test_send(s,&q,&(compat_console_io_reply){0});
+    return error?error:ntcon_exe_test_drain(s);
 }
-static DWORD graphics(frontend_session *s,BOOL enable)
+static DWORD graphics(ntcon_exe_frontend_session *s,BOOL enable)
 {
     BYTE pixels[8]={0};
     compat_console_video_description d={4,2,4,8,8,{0}};
     DWORD id=s->video.serial+1;
     compat_console_io_request q={.operation=COMPAT_CONSOLE_IO_VIDEO_TEXT,.state.mode=id};
-    DWORD error=enable?fixture_publish(s,id,&d,pixels):fixture_send(s,&q,&(compat_console_io_reply){0});
-    return error?error:fixture_drain(s);
+    DWORD error=enable?ntcon_exe_test_publish(s,id,&d,pixels):ntcon_exe_test_send(s,&q,&(compat_console_io_reply){0});
+    return error?error:ntcon_exe_test_drain(s);
 }
-static DWORD enter_window(frontend_session *s)
+static DWORD enter_window(ntcon_exe_frontend_session *s)
 {
     DWORD written;
     INPUT_RECORD key={.EventType=KEY_EVENT,.Event.KeyEvent={TRUE,1,'I',0x17,{0},LEFT_CTRL_PRESSED|LEFT_ALT_PRESSED}};
@@ -33,19 +33,19 @@ static DWORD enter_window(frontend_session *s)
     key.Event.KeyEvent.bKeyDown=FALSE;
     if(!WriteConsoleInputW(s->input_handle,&key,1,&written) || written!=1)return ERROR_WRITE_FAULT;
     for(unsigned i=0;i<300;++i){
-        if(s->window)return fixture_drain(s);
+        if(s->window)return ntcon_exe_test_drain(s);
         Sleep(10);
     }
     return ERROR_TIMEOUT;
 }
-static int keyboard(frontend_session *s,INPUT_RECORD *records,DWORD count)
+static int keyboard(ntcon_exe_frontend_session *s,INPUT_RECORD *records,DWORD count)
 {
     DWORD n=0;
     for(unsigned i=0;i<300 && n<count;i++){
         compat_console_io_input data[16];
         compat_console_io_request q={.operation=COMPAT_CONSOLE_IO_READ_INPUT,.state.count=ARRAYSIZE(data)};
         compat_console_io_reply r={.data=(BYTE *)data};
-        CHECK(!fixture_send(s,&q,&r));
+        CHECK(!ntcon_exe_test_send(s,&q,&r));
         for(DWORD j=0;j<r.state.count;++j)if(data[j].type==KEY_EVENT){
             CHECK(n<count);
             records[n]=(INPUT_RECORD){KEY_EVENT};
@@ -162,27 +162,27 @@ static int run_on_private_desktop(void)
 
 static int peer(HANDLE stop)
 {
-    frontend_session *s=NULL;
-    CHECK(!frontend_session_create(&s) && !fixture_attach(s));
+    ntcon_exe_frontend_session *s=NULL;
+    CHECK(!ntcon_exe_frontend_session_create(&s) && !ntcon_exe_test_attach(s));
     CHECK(!title(s,"Frontend controller B") && !enter_window(s));
     CHECK(WaitForSingleObject(stop,60000)==WAIT_OBJECT_0);
-    ntcon_finish(s);
-    CHECK(!frontend_session_destroy(s));
+    ntcon_exe_finish(s);
+    CHECK(!ntcon_exe_frontend_session_destroy(s));
     return 0;
 }
 static int fifo_test(void)
 {
     /* Window events belong to a live session now. Exercise producer growth
        without a consumer, preserving every accepted key beyond the old cap. */
-    frontend_session s={0};
+    ntcon_exe_frontend_session s={0};
     kvm_types_input_event e={.type=KVM_TYPES_EVENT_KEY,.origin={77,KVM_TYPES_INPUT_WINDOW}};
     s.wake=CreateEventW(NULL,FALSE,FALSE,NULL);CHECK(s.wake);
     for(unsigned i=0;i<1025;++i){
         e.data.key.scan_code=(lib_u16)i;
-        CHECK(receive(&s,&e));
+        CHECK(ntcon_exe_receive(&s,&e));
     }
     e.origin.identity=78;
-    CHECK(receive(&s,&e) && s.used==1025);
+    CHECK(ntcon_exe_receive(&s,&e) && s.used==1025);
     for(unsigned i=0;i<s.used;++i){
         CHECK(s.queue[i].event.origin.identity==77 && s.queue[i].event.data.key.scan_code==i);
         CHECK(s.queue[i].event.origin.source==KVM_TYPES_INPUT_WINDOW && s.queue[i].layout==GetKeyboardLayout(0));
@@ -197,19 +197,19 @@ int main(int argc,char **argv)
         return run_on_private_desktop();
     if(argc==2)return peer((HANDLE)(uintptr_t)_strtoui64(argv[1],NULL,10));
     CHECK(argc==1 && !fifo_test());
-    frontend_session *a=NULL;
-    CHECK(!frontend_session_create(&a) && !fixture_attach(a));
+    ntcon_exe_frontend_session *a=NULL;
+    CHECK(!ntcon_exe_frontend_session_create(&a) && !ntcon_exe_test_attach(a));
     CHECK(!a->window && !title(a,"Frontend controller A"));
     /* A hotkey between readers has no attached mouse to synthesize ENTER. */
-    ntcon_finish(a);
+    ntcon_exe_finish(a);
     CHECK(!modal(a,TRUE) && !enter_window(a));
     CHECK(WaitForSingleObject(a->input_ready,0)==WAIT_OBJECT_0);
     compat_console_io_input event;
     compat_console_io_reply route={.data=(BYTE *)&event};
     compat_console_io_request read={.operation=COMPAT_CONSOLE_IO_READ_INPUT,.state.count=1};
-    CHECK(!fixture_send(a,&read,&route) && route.state.input && !route.state.count);
+    CHECK(!ntcon_exe_test_send(a,&read,&route) && route.state.input && !route.state.count);
     CHECK(WaitForSingleObject(a->input_ready,0)==WAIT_TIMEOUT);
-    CHECK(!fixture_attach(a));
+    CHECK(!ntcon_exe_test_attach(a));
     HWND wa=lookup("Frontend controller A");
     CHECK(wa && IsWindowVisible(wa));
     {
@@ -244,7 +244,7 @@ int main(int argc,char **argv)
         CHECK(SendMessageTimeoutW(wa,WM_LBUTTONDOWN,MK_LBUTTON,
             MAKELPARAM(16,16),SMTO_ABORTIFHUNG,3000,&result));
         CHECK(captured_window(wa)==wa);
-        CHECK(!fixture_drain(a));
+        CHECK(!ntcon_exe_test_drain(a));
         CHECK(captured_window(wa)==wa);
         CHECK(!modal(a,TRUE));
         CHECK(captured_window(wa)!=wa);
@@ -302,7 +302,7 @@ int main(int argc,char **argv)
     CHECK(!a->broker && !kvm_session_console(a->kvm));
     CHECK(close_request(wa));
     for(unsigned i=0;i<300 && IsWindow(wa);i++)Sleep(10);
-    CHECK(!fixture_drain(a) && !IsWindow(wa) && !a->window && !a->source[1]);
+    CHECK(!ntcon_exe_test_drain(a) && !IsWindow(wa) && !a->window && !a->source[1]);
     CHECK(*kvm_session_get_selection(a->kvm)==KVM_TYPES_SESSION_CONSOLE);
     CHECK(a->broker && kvm_session_console(a->kvm));
     INPUT_RECORD pair[2]={{KEY_EVENT,.Event.KeyEvent={TRUE,1,'Y',0x15,{L'y'},0}}};
@@ -340,10 +340,10 @@ int main(int argc,char **argv)
     }
     CHECK(chord_request(wa,'I'));
     for(unsigned i=0;i<300 && IsWindow(wa);i++)Sleep(10);
-    CHECK(!fixture_drain(a) && !IsWindow(wa) && !a->window);
+    CHECK(!ntcon_exe_test_drain(a) && !IsWindow(wa) && !a->window);
     CHECK(!graphics(a,TRUE));
     wa=lookup("Frontend controller A");CHECK(wa && a->frame && a->frame->graphics);
-    CHECK(close_request(wa) && !fixture_drain(a) && IsWindowVisible(wa));
+    CHECK(close_request(wa) && !ntcon_exe_test_drain(a) && IsWindowVisible(wa));
     CHECK(*kvm_session_get_selection(a->kvm)==KVM_TYPES_SESSION_CONSOLE);
     CHECK(!graphics(a,FALSE) && !a->window && !IsWindow(wa));
     CHECK(!enter_window(a));
@@ -406,7 +406,7 @@ int main(int argc,char **argv)
     DWORD exit_code;
     CHECK(GetExitCodeProcess(pi.hProcess,&exit_code) && !exit_code && !IsWindow(wb));
     CloseHandle(pi.hThread);CloseHandle(pi.hProcess);CloseHandle(stop);
-    ntcon_finish(a);CHECK(!frontend_session_destroy(a) && !IsWindow(wa));
+    ntcon_exe_finish(a);CHECK(!ntcon_exe_frontend_session_destroy(a) && !IsWindow(wa));
     HANDLE in=GetStdHandle(STD_INPUT_HANDLE);DWORD count;WCHAR line[16];
     CHECK(SetConsoleMode(in,ENABLE_LINE_INPUT|ENABLE_PROCESSED_INPUT));
     CHECK(FlushConsoleInputBuffer(in) && WriteConsoleInputW(in,records,6,&count) && count==6);

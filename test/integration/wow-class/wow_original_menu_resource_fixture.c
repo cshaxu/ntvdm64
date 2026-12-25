@@ -103,12 +103,12 @@ static BOOL WINAPI release_resource(HANDLE data,HANDLE mod)
 }
 int __cdecl main(void)
 {
-    session owner;
+    ntvdm_exe_session owner;
     compat_wow_user_runtime runtime={0};
     compat_wow_user_session_binding reg={0};
-    session_initialize(&owner,44701u);
-    CHECK(session_activate(&owner));
-    CHECK(session_thread_bind_owned(&owner,SESSION_THREAD_BINDING_SOFTPC_ENTRY));
+    ntvdm_exe_session_initialize(&owner,44701u);
+    CHECK(ntvdm_exe_session_activate(&owner));
+    CHECK(ntvdm_exe_session_thread_bind_owned(&owner,NTVDM_EXE_SESSION_THREAD_BINDING_SOFTPC_ENTRY));
     CHECK(compat_wow_user_session_attach(&reg,&owner.host_context,&runtime));
     PFNWOWHANDLERSIN in={0};
     in.pfnFindResourceEx=fixture_FindResource;in.pfnLoadResource=fixture_LoadResource;
@@ -142,7 +142,7 @@ int __cdecl main(void)
     CHECK(!wow_original_menu_thunk_fixture());
     CHECK(compat_wow_user_session_detach(&reg));
     CHECK(session_thread_unbind(&owner));
-    CHECK(session_dispose_with_reason(&owner,NULL,NULL));
+    CHECK(ntvdm_exe_session_dispose_with_reason(&owner,NULL,NULL));
     fprintf(stderr,"WOW_ORIGINAL_MENU_RESOURCE errors=%u resource_cases=8 parser_cases=8 invalid_repeats=64\n",errors);
     return !!errors;
 }

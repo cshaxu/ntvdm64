@@ -10,10 +10,10 @@
 #include <stdio.h>
 
 #define CHECK(x) do { if (!(x)) { fprintf(stderr,"FAIL %d error=%lu\n",__LINE__,GetLastError()); ExitProcess(1); } } while (0)
-static session owner;
+static ntvdm_exe_session owner;
 static HANDLE command_entered, command_release;
 static __declspec(thread) DWORD command_caller;
-void ntvdm_command_start_original(void *target, compat_command_child_request *request)
+void ntvdm_exe_command_start_original(void *target, compat_command_child_request *request)
 {
     CHECK(command_caller == GetCurrentThreadId());
     request->error = (target == &owner && request->host == &owner.host_context) ?
@@ -24,7 +24,7 @@ void ntvdm_command_start_original(void *target, compat_command_child_request *re
     }
     request->created = !request->error;
 }
-static __declspec(thread) session *bound;
+static __declspec(thread) ntvdm_exe_session *bound;
 static HANDLE broker_shutdown,broker_console_close,broker_wow_task_close;
 static HANDLE broker_lifetime;
 static BOOL lifecycle_wow;
@@ -105,8 +105,8 @@ DWORD common_base_srv_client_watch_broker(void (*lost)(void *),void *context)
 { CHECK(lost && !loss_callback);loss_callback=lost;loss_context=context;return ERROR_SUCCESS; }
 void common_base_srv_client_stop_broker_watch(void)
 { loss_callback=NULL;loss_context=NULL; }
-int session_thread_bind(session *instance) { bound=instance;return 1; }
-int session_thread_unbind(session *instance) { CHECK(bound==instance);bound=NULL;return 1; }
+int ntvdm_exe_session_thread_bind(ntvdm_exe_session *instance) { bound=instance;return 1; }
+int session_thread_unbind(ntvdm_exe_session *instance) { CHECK(bound==instance);bound=NULL;return 1; }
 BOOL CntrlHandler(ULONG type)
 {
     CHECK(type==CTRL_CLOSE_EVENT && bound==&owner);
@@ -126,7 +126,7 @@ void TerminateVDM(void)
     if(expect_loss){CHECK(VdmExitCode==ERROR_INVALID_HANDLE);puts("PASS service loss reaches original worker cleanup entry with disconnected-port result");fflush(stdout);}
     ExitProcess(74); /* Separate worker-close source entry. */
 }
-session *__cdecl session_thread_current(void) { return bound; }
+ntvdm_exe_session *__cdecl session_thread_current(void) { return bound; }
 #ifndef FIXTURE_USE_HOST_CONTEXT
 /* Lifecycle dispatch must not allocate a native child capture. */
 int compat_worker_host_context_register(compat_host_context *owner,void (*release)(void *),void *context)

@@ -1,4 +1,4 @@
-#include "ntvwm-exe/native_console_text_frame.h"
+#include "ntvwm-exe/native_text.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -24,7 +24,7 @@ int main(void)
     for(i=0;i<sizeof(font.fonts);++i)((BYTE *)font.fonts)[i]=(BYTE)(i*37+(i>>8));
     for(height=14;height<=32;height+=18) {
         font.font_height=height;font.attribute_font_select=height==32;
-        error=ntvwm_text_frame_pack(&screen,&cursor,cells,12,&font,&description,&payload);
+        error=ntvwm_exe_text_frame_pack(&screen,&cursor,cells,12,&font,&description,&payload);
         COMPAT_CONSOLE_TEST_CHECK(error==0);if(error)break;
         style=(compat_console_text_style *)payload;
         COMPAT_CONSOLE_TEST_CHECK(description.kind==COMPAT_CONSOLE_VIDEO_TEXT_FRAME && description.depth==0);
@@ -46,30 +46,30 @@ int main(void)
     /* A horizontally scrolled viewport can begin at the second UTF-16 cell.
      * Its predecessor remains in the captured buffer, outside the viewport. */
     cells[0].Char.UnicodeChar=0xd83d;cells[1].Char.UnicodeChar=0xde00;
-    COMPAT_CONSOLE_TEST_CHECK(ntvwm_text_frame_pack(&screen,&cursor,cells,12,&font,&description,&payload)==0);
+    COMPAT_CONSOLE_TEST_CHECK(ntvwm_exe_text_frame_pack(&screen,&cursor,cells,12,&font,&description,&payload)==0);
     if(payload) {
         COMPAT_CONSOLE_TEST_CHECK(payload[sizeof(font)]==' ');
         HeapFree(GetProcessHeap(),0,payload);payload=NULL;
     }
     cells[0].Char.UnicodeChar=L'A';cells[1].Char.UnicodeChar=0xde00;
-    COMPAT_CONSOLE_TEST_CHECK(ntvwm_text_frame_pack(&screen,&cursor,cells,12,&font,&description,&payload)==0);
+    COMPAT_CONSOLE_TEST_CHECK(ntvwm_exe_text_frame_pack(&screen,&cursor,cells,12,&font,&description,&payload)==0);
     if(payload) {
         COMPAT_CONSOLE_TEST_CHECK(payload[sizeof(font)]=='?');
         HeapFree(GetProcessHeap(),0,payload);payload=NULL;
     }
     cells[1].Attributes|=COMMON_LVB_UNDERSCORE;
-    COMPAT_CONSOLE_TEST_CHECK(ntvwm_text_frame_pack(&screen,&cursor,cells,12,&font,&description,&payload)==0);
+    COMPAT_CONSOLE_TEST_CHECK(ntvwm_exe_text_frame_pack(&screen,&cursor,cells,12,&font,&description,&payload)==0);
     if(payload) {
         COMPAT_CONSOLE_TEST_CHECK(description.stride==12 && description.bytes==sizeof(font)+24);
         COMPAT_CONSOLE_TEST_CHECK(payload[sizeof(font)+2]==COMPAT_CONSOLE_TEXT_UNDERLINE);
         HeapFree(GetProcessHeap(),0,payload);payload=NULL;
     }
     cells[1].Attributes=0x17;
-    COMPAT_CONSOLE_TEST_CHECK(ntvwm_text_frame_pack(&screen,&cursor,cells,11,&font,&description,&payload)==ERROR_INVALID_DATA);
+    COMPAT_CONSOLE_TEST_CHECK(ntvwm_exe_text_frame_pack(&screen,&cursor,cells,11,&font,&description,&payload)==ERROR_INVALID_DATA);
     screen.srWindow.Left=-1;
-    COMPAT_CONSOLE_TEST_CHECK(ntvwm_text_frame_pack(&screen,&cursor,cells,12,&font,&description,&payload)==ERROR_INVALID_DATA);
+    COMPAT_CONSOLE_TEST_CHECK(ntvwm_exe_text_frame_pack(&screen,&cursor,cells,12,&font,&description,&payload)==ERROR_INVALID_DATA);
     screen.srWindow.Left=1;font.font_height=33;
-    COMPAT_CONSOLE_TEST_CHECK(ntvwm_text_frame_pack(&screen,&cursor,cells,12,&font,&description,&payload)==ERROR_INVALID_DATA);
+    COMPAT_CONSOLE_TEST_CHECK(ntvwm_exe_text_frame_pack(&screen,&cursor,cells,12,&font,&description,&payload)==ERROR_INVALID_DATA);
     {
         CHAR_INFO *page=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,4000*sizeof(*page));
         COMPAT_CONSOLE_TEST_CHECK(page!=NULL);
@@ -77,49 +77,49 @@ int main(void)
             for(i=0;i<4000;++i){page[i].Char.UnicodeChar=L'A';page[i].Attributes=7;}
             screen.dwSize=(COORD){80,50};screen.srWindow=(SMALL_RECT){0,0,79,49};
             screen.dwCursorPosition=(COORD){79,49};font.font_height=16;
-            COMPAT_CONSOLE_TEST_CHECK(!ntvwm_text_frame_pack(&screen,&cursor,page,4000,&font,&description,&payload));
+            COMPAT_CONSOLE_TEST_CHECK(!ntvwm_exe_text_frame_pack(&screen,&cursor,page,4000,&font,&description,&payload));
             if(payload) {
-                ntvwm_mouse mouse={0},saved;
+                ntvwm_exe_mouse mouse={0},saved;
                 compat_console_frame_mouse_input motion={0};INPUT_RECORD events[2];DWORD event_count=0;
                 BYTE *text=payload+sizeof(compat_console_text_style);
-                COMPAT_CONSOLE_TEST_CHECK(!ntvwm_mouse_geometry(&mouse,screen.srWindow,16));
-                ntvwm_mouse_compose(ntvwm_pointer_cell(&mouse),&description,payload);
+                COMPAT_CONSOLE_TEST_CHECK(!ntvwm_exe_mouse_geometry(&mouse,screen.srWindow,16));
+                ntvwm_exe_mouse_compose(ntvwm_exe_pointer_cell(&mouse),&description,payload);
                 COMPAT_CONSOLE_TEST_CHECK(text[(25*80+40)*2+1]==7);
                 motion.action=CONSOLE_MOUSE_ENTER;
                 motion.width=640;motion.height=800;
-                COMPAT_CONSOLE_TEST_CHECK(!ntvwm_mouse_input(&mouse,&motion,events,&event_count) && !event_count);
-                ntvwm_mouse_compose(ntvwm_pointer_cell(&mouse),&description,payload);
+                COMPAT_CONSOLE_TEST_CHECK(!ntvwm_exe_mouse_input(&mouse,&motion,events,&event_count) && !event_count);
+                ntvwm_exe_mouse_compose(ntvwm_exe_pointer_cell(&mouse),&description,payload);
                 COMPAT_CONSOLE_TEST_CHECK(text[(25*80+40)*2+1]==(7^0x77));
                 COMPAT_CONSOLE_TEST_CHECK(page[25*80+40].Attributes==7);
                 COMPAT_CONSOLE_TEST_CHECK(((compat_console_text_style *)payload)->cursor_column==79);
                 COMPAT_CONSOLE_TEST_CHECK(((compat_console_text_style *)payload)->cursor_row==49);
                 HeapFree(GetProcessHeap(),0,payload);payload=NULL;
-                COMPAT_CONSOLE_TEST_CHECK(!ntvwm_text_frame_pack(&screen,&cursor,page,4000,&font,&description,&payload));
+                COMPAT_CONSOLE_TEST_CHECK(!ntvwm_exe_text_frame_pack(&screen,&cursor,page,4000,&font,&description,&payload));
                 motion.action=COMPAT_CONSOLE_MOUSE_MOVE;motion.dx=INT_MAX;motion.dy=INT_MAX;
                 motion.control=SHIFT_PRESSED;motion.buttons=1;
-                COMPAT_CONSOLE_TEST_CHECK(!ntvwm_mouse_input(&mouse,&motion,events,&event_count) && event_count==2);
+                COMPAT_CONSOLE_TEST_CHECK(!ntvwm_exe_mouse_input(&mouse,&motion,events,&event_count) && event_count==2);
                 COMPAT_CONSOLE_TEST_CHECK(events[0].Event.MouseEvent.dwMousePosition.X==79 &&
                     events[0].Event.MouseEvent.dwMousePosition.Y==49);
                 COMPAT_CONSOLE_TEST_CHECK(events[0].Event.MouseEvent.dwEventFlags==MOUSE_MOVED &&
                     !events[0].Event.MouseEvent.dwButtonState);
                 COMPAT_CONSOLE_TEST_CHECK(events[1].Event.MouseEvent.dwButtonState==FROM_LEFT_1ST_BUTTON_PRESSED &&
                     events[1].Event.MouseEvent.dwControlKeyState==SHIFT_PRESSED);
-                ntvwm_mouse_compose(ntvwm_pointer_cell(&mouse),&description,payload);
+                ntvwm_exe_mouse_compose(ntvwm_exe_pointer_cell(&mouse),&description,payload);
                 text=payload+sizeof(compat_console_text_style);
                 COMPAT_CONSOLE_TEST_CHECK(text[(25*80+40)*2+1]==7 && text[3999*2+1]==(7^0x77));
                 COMPAT_CONSOLE_TEST_CHECK(page[3999].Attributes==7 && description.kind==COMPAT_CONSOLE_VIDEO_TEXT_FRAME);
                 saved=mouse;motion.buttons=32;
-                COMPAT_CONSOLE_TEST_CHECK(ntvwm_mouse_input(&mouse,&motion,events,&event_count)==ERROR_INVALID_DATA);
+                COMPAT_CONSOLE_TEST_CHECK(ntvwm_exe_mouse_input(&mouse,&motion,events,&event_count)==ERROR_INVALID_DATA);
                 COMPAT_CONSOLE_TEST_CHECK(!memcmp(&mouse,&saved,sizeof(mouse)));
                 motion=(compat_console_frame_mouse_input){0};motion.action=CONSOLE_MOUSE_LEAVE;
-                COMPAT_CONSOLE_TEST_CHECK(!ntvwm_mouse_input(&mouse,&motion,events,&event_count) && event_count==1);
+                COMPAT_CONSOLE_TEST_CHECK(!ntvwm_exe_mouse_input(&mouse,&motion,events,&event_count) && event_count==1);
                 COMPAT_CONSOLE_TEST_CHECK(!events[0].Event.MouseEvent.dwButtonState && !mouse.visible);
-                COMPAT_CONSOLE_TEST_CHECK(!ntvwm_mouse_input(&mouse,&motion,events,&event_count) && !event_count);
-                COMPAT_CONSOLE_TEST_CHECK(!ntvwm_mouse_geometry(&mouse,(SMALL_RECT){20,100,59,124},8));
+                COMPAT_CONSOLE_TEST_CHECK(!ntvwm_exe_mouse_input(&mouse,&motion,events,&event_count) && !event_count);
+                COMPAT_CONSOLE_TEST_CHECK(!ntvwm_exe_mouse_geometry(&mouse,(SMALL_RECT){20,100,59,124},8));
                 COMPAT_CONSOLE_TEST_CHECK(mouse.x==319 && mouse.y==199);
                 motion.width=320;motion.height=200;
                 motion.action=COMPAT_CONSOLE_MOUSE_MOVE;motion.dx=-1;motion.dy=-1;
-                COMPAT_CONSOLE_TEST_CHECK(!ntvwm_mouse_input(&mouse,&motion,events,&event_count) && event_count==1);
+                COMPAT_CONSOLE_TEST_CHECK(!ntvwm_exe_mouse_input(&mouse,&motion,events,&event_count) && event_count==1);
                 COMPAT_CONSOLE_TEST_CHECK(events[0].Event.MouseEvent.dwMousePosition.X==59 &&
                     events[0].Event.MouseEvent.dwMousePosition.Y==124);
                 COMPAT_CONSOLE_TEST_CHECK(description.width==80 && description.height==50 && description.stride==160);
@@ -130,61 +130,61 @@ int main(void)
     }
     {
         static const unsigned rows[]={22,25,28,43,50};
-        ntvwm_mouse mouse={0},other={0},saved;
+        ntvwm_exe_mouse mouse={0},other={0},saved;
         INPUT_RECORD events[2];DWORD count;
         compat_console_frame_mouse_input motion={0};
         for(i=0;i<ARRAYSIZE(rows);++i) {
             unsigned font_height=rows[i]>=43 ? 8 : rows[i]==28 ? 14 : 16;
-            COMPAT_CONSOLE_TEST_CHECK(!ntvwm_mouse_geometry(&mouse,(SMALL_RECT){0,100,79,(SHORT)(99+rows[i])},font_height));
+            COMPAT_CONSOLE_TEST_CHECK(!ntvwm_exe_mouse_geometry(&mouse,(SMALL_RECT){0,100,79,(SHORT)(99+rows[i])},font_height));
             motion=(compat_console_frame_mouse_input){INT_MAX,INT_MAX,640,(uint16_t)(rows[i]*font_height),
                 LEFT_ALT_PRESSED,0,COMPAT_CONSOLE_MOUSE_MOVE};
-            COMPAT_CONSOLE_TEST_CHECK(!ntvwm_mouse_input(&mouse,&motion,events,&count));
+            COMPAT_CONSOLE_TEST_CHECK(!ntvwm_exe_mouse_input(&mouse,&motion,events,&count));
             COMPAT_CONSOLE_TEST_CHECK(mouse.x==639 && mouse.y==(LONG)(rows[i]*font_height-1) && !mouse.buttons);
             COMPAT_CONSOLE_TEST_CHECK(count==1 && events[0].Event.MouseEvent.dwMousePosition.X==79 &&
                 events[0].Event.MouseEvent.dwMousePosition.Y==(SHORT)(99+rows[i]));
             COMPAT_CONSOLE_TEST_CHECK(events[0].Event.MouseEvent.dwControlKeyState==LEFT_ALT_PRESSED);
             motion.dx=INT_MIN;motion.dy=INT_MIN;
-            COMPAT_CONSOLE_TEST_CHECK(!ntvwm_mouse_input(&mouse,&motion,events,&count) && count==1);
+            COMPAT_CONSOLE_TEST_CHECK(!ntvwm_exe_mouse_input(&mouse,&motion,events,&count) && count==1);
             COMPAT_CONSOLE_TEST_CHECK(!mouse.x && !mouse.y && events[0].Event.MouseEvent.dwMousePosition.Y==100);
         }
-        COMPAT_CONSOLE_TEST_CHECK(!ntvwm_mouse_geometry(&other,(SMALL_RECT){0,0,79,24},16));
+        COMPAT_CONSOLE_TEST_CHECK(!ntvwm_exe_mouse_geometry(&other,(SMALL_RECT){0,0,79,24},16));
         motion=(compat_console_frame_mouse_input){INT_MIN,INT_MIN,640,400,0,0,COMPAT_CONSOLE_MOUSE_MOVE};
-        COMPAT_CONSOLE_TEST_CHECK(!ntvwm_mouse_input(&other,&motion,events,&count) &&
+        COMPAT_CONSOLE_TEST_CHECK(!ntvwm_exe_mouse_input(&other,&motion,events,&count) &&
             !other.x && !other.y && count==1);
         motion.dx=639;motion.dy=399;motion.buttons=1;
-        COMPAT_CONSOLE_TEST_CHECK(!ntvwm_mouse_input(&other,&motion,events,&count) &&
+        COMPAT_CONSOLE_TEST_CHECK(!ntvwm_exe_mouse_input(&other,&motion,events,&count) &&
             other.x==639 && other.y==399 && count==2 &&
             events[1].Event.MouseEvent.dwMousePosition.X==79 &&
             events[1].Event.MouseEvent.dwMousePosition.Y==24);
         motion.buttons=0;motion.dx=-639;motion.dy=-399;
-        COMPAT_CONSOLE_TEST_CHECK(!ntvwm_mouse_input(&other,&motion,events,&count) &&
+        COMPAT_CONSOLE_TEST_CHECK(!ntvwm_exe_mouse_input(&other,&motion,events,&count) &&
             !other.x && !other.y && count==2);
         saved=other;motion=(compat_console_frame_mouse_input){0,0,640,400,0,3,COMPAT_CONSOLE_MOUSE_MOVE};
-        COMPAT_CONSOLE_TEST_CHECK(!ntvwm_mouse_input(&mouse,&motion,events,&count) && count==1);
+        COMPAT_CONSOLE_TEST_CHECK(!ntvwm_exe_mouse_input(&mouse,&motion,events,&count) && count==1);
         COMPAT_CONSOLE_TEST_CHECK(events[0].Event.MouseEvent.dwButtonState==
             (FROM_LEFT_1ST_BUTTON_PRESSED|RIGHTMOST_BUTTON_PRESSED));
         COMPAT_CONSOLE_TEST_CHECK(!memcmp(&other,&saved,sizeof(other)));
         motion.buttons=31;motion.action=COMPAT_CONSOLE_MOUSE_DOUBLE;
-        COMPAT_CONSOLE_TEST_CHECK(!ntvwm_mouse_input(&mouse,&motion,events,&count) && count==1 &&
+        COMPAT_CONSOLE_TEST_CHECK(!ntvwm_exe_mouse_input(&mouse,&motion,events,&count) && count==1 &&
             events[0].Event.MouseEvent.dwButtonState==31 && events[0].Event.MouseEvent.dwEventFlags==DOUBLE_CLICK);
         motion.action=COMPAT_CONSOLE_MOUSE_WHEEL;motion.dy=-60;saved=mouse;
-        COMPAT_CONSOLE_TEST_CHECK(!ntvwm_mouse_input(&mouse,&motion,events,&count) && count==1 &&
+        COMPAT_CONSOLE_TEST_CHECK(!ntvwm_exe_mouse_input(&mouse,&motion,events,&count) && count==1 &&
             events[0].Event.MouseEvent.dwButtonState==MAKELONG(31,-60) &&
             events[0].Event.MouseEvent.dwEventFlags==MOUSE_WHEELED && !memcmp(&mouse,&saved,sizeof(mouse)));
         motion.dx=120;
-        COMPAT_CONSOLE_TEST_CHECK(ntvwm_mouse_input(&mouse,&motion,events,&count)==ERROR_INVALID_DATA && !count);
+        COMPAT_CONSOLE_TEST_CHECK(ntvwm_exe_mouse_input(&mouse,&motion,events,&count)==ERROR_INVALID_DATA && !count);
         motion.dy=0;
-        COMPAT_CONSOLE_TEST_CHECK(!ntvwm_mouse_input(&mouse,&motion,events,&count) && count==1 &&
+        COMPAT_CONSOLE_TEST_CHECK(!ntvwm_exe_mouse_input(&mouse,&motion,events,&count) && count==1 &&
             events[0].Event.MouseEvent.dwButtonState==MAKELONG(31,120) &&
             events[0].Event.MouseEvent.dwEventFlags==MOUSE_HWHEELED && !memcmp(&mouse,&saved,sizeof(mouse)));
         motion.dx=0;
         saved=mouse;motion.action=CONSOLE_MOUSE_LEAVE;
-        COMPAT_CONSOLE_TEST_CHECK(ntvwm_mouse_input(&mouse,&motion,events,&count)==ERROR_INVALID_DATA && !count);
+        COMPAT_CONSOLE_TEST_CHECK(ntvwm_exe_mouse_input(&mouse,&motion,events,&count)==ERROR_INVALID_DATA && !count);
         COMPAT_CONSOLE_TEST_CHECK(!memcmp(&mouse,&saved,sizeof(mouse)));
         motion.buttons=0;motion.width=motion.height=0;
-        COMPAT_CONSOLE_TEST_CHECK(!ntvwm_mouse_input(&mouse,&motion,events,&count) && count==1 && !mouse.visible);
+        COMPAT_CONSOLE_TEST_CHECK(!ntvwm_exe_mouse_input(&mouse,&motion,events,&count) && count==1 && !mouse.visible);
         COMPAT_CONSOLE_TEST_CHECK(!events[0].Event.MouseEvent.dwButtonState);
-        COMPAT_CONSOLE_TEST_CHECK(!ntvwm_mouse_input(&mouse,&motion,events,&count) && !count);
+        COMPAT_CONSOLE_TEST_CHECK(!ntvwm_exe_mouse_input(&mouse,&motion,events,&count) && !count);
     }
     printf("COMPAT-NATIVE-TEXT-FRAME checks=%u failures=%u\n",compat_console_test_checks,compat_console_test_failures);
     return compat_console_test_failures ? 1 : 0;

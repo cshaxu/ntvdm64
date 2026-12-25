@@ -20,7 +20,7 @@ static DWORD WINAPI foreign_selector(void *unused)
 {
     char narrow[32];WCHAR path[32];(void)unused;
     if(compat_fs_GetFullPathNameOem("C:\\",32,narrow,NULL) || GetLastError()!=ERROR_ACCESS_DENIED)return 1;
-    if(ntvdm_guest_fs_instances_end(NTVDM_FS_IDLE_ONLY)!=ERROR_ACCESS_DENIED)return 2;
+    if(ntvdm_exe_guest_fs_instances_end(NTVDM_EXE_FS_IDLE_ONLY)!=ERROR_ACCESS_DENIED)return 2;
     if(compat_guest_fs_search_path_w(L"C:\\Windows",L"win.ini",NULL,32,path,NULL) || GetLastError()!=ERROR_ACCESS_DENIED)return 3;
     return 0;
 }
@@ -63,18 +63,18 @@ int wmain(int argc,wchar_t **argv)
     REQUIRE(compat_guest_fs_drives_open(ini,&base)==0);compat_guest_fs_bind(base);
     REQUIRE(compat_guest_fs_create_directory_w(L"C:\\one",NULL));REQUIRE(compat_guest_fs_create_directory_w(L"C:\\two",NULL));
     REQUIRE(compat_guest_fs_set_current_directory_w(L"C:\\"));
-    code=ntvdm_guest_fs_instances_begin(base);
+    code=ntvdm_exe_guest_fs_instances_begin(base);
     if(fail_register){
         REQUIRE(code==ERROR_NOT_ENOUGH_MEMORY);
         REQUIRE(!fixture_select_context(&selected) && selected==base);
         puts("NIDDB_SELECTOR registration-failure-no-publication=PASS");result=0;goto done;
     }
-    REQUIRE(!code);REQUIRE(ntvdm_guest_fs_instances_begin(base)==ERROR_ALREADY_INITIALIZED);
+    REQUIRE(!code);REQUIRE(ntvdm_exe_guest_fs_instances_begin(base)==ERROR_ALREADY_INITIALIZED);
     thread=CreateThread(NULL,0,foreign_selector,NULL,0,NULL);REQUIRE(thread!=NULL);
     REQUIRE(WaitForSingleObject(thread,5000)==WAIT_OBJECT_0);
     REQUIRE(GetExitCodeThread(thread,&code) && !code);CloseHandle(thread);thread=NULL;
     a=control(3,100);active=1;current_virtual_byte=(uint8_t)a;
-    REQUIRE(ntvdm_guest_fs_instances_end(NTVDM_FS_IDLE_ONLY)==ERROR_BUSY);
+    REQUIRE(ntvdm_exe_guest_fs_instances_end(NTVDM_EXE_FS_IDLE_ONLY)==ERROR_BUSY);
     REQUIRE(compat_guest_fs_set_current_directory_w(L"C:\\one") && write_current("A"));
     REQUIRE(compat_guest_fs_define_dos_device_w(0,L"Z:",L"C:\\one"));
     b=control(9,200);current_virtual_byte=(uint8_t)b;
@@ -101,11 +101,11 @@ int wmain(int argc,wchar_t **argv)
     REQUIRE(!compat_guest_fs_search_path_w(L"Z:\\",L"relative.txt",NULL,128,cwd,NULL));
     REQUIRE(!compat_guest_fs_search_path_w(L".",L"relative.txt",NULL,128,cwd,NULL));
     if(abnormal_exit){
-        REQUIRE(!ntvdm_guest_fs_instances_end(NTVDM_FS_WORKER_FINAL));
+        REQUIRE(!ntvdm_exe_guest_fs_instances_end(NTVDM_EXE_FS_WORKER_FINAL));
         REQUIRE(!NIDDB_is_active());
     }else control(5,100);
     active=0;
-    REQUIRE(!ntvdm_guest_fs_instances_end(NTVDM_FS_IDLE_ONLY));
+    REQUIRE(!ntvdm_exe_guest_fs_instances_end(NTVDM_EXE_FS_IDLE_ONLY));
     REQUIRE(!fixture_select_context(&selected) && selected==base);
     REQUIRE(!compat_guest_fs_search_path_w(L"C:\\Windows",L"win.ini",NULL,128,cwd,NULL));
     REQUIRE(!errors && !(GetLogicalDrives()&(1u<<25)));
@@ -116,6 +116,6 @@ int wmain(int argc,wchar_t **argv)
 done:
     if(thread)CloseHandle(thread);
     if(active)control(5,100);
-    ntvdm_guest_fs_instances_end(NTVDM_FS_IDLE_ONLY);compat_guest_fs_bind(NULL);compat_guest_fs_drives_close(base);
+    ntvdm_exe_guest_fs_instances_end(NTVDM_EXE_FS_IDLE_ONLY);compat_guest_fs_bind(NULL);compat_guest_fs_drives_close(base);
     return result;
 }

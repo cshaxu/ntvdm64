@@ -48,7 +48,7 @@ static int verify_blocking_input(HANDLE input)
     return 0;
 }
 
-static int verify_text_plane(session *owner, HANDLE output)
+static int verify_text_plane(ntvdm_exe_session *owner, HANDLE output)
 {
     COORD size = { 80, 50 };
     SMALL_RECT rect = { 78, 48, 79, 49 };
@@ -134,7 +134,7 @@ int main(void)
     DWORD count = 0u;
     BOOL state = FALSE;
     SMALL_RECT rect = { 1, 2, 3, 4 };
-    session instance;
+    ntvdm_exe_session instance;
     HANDLE saved_output;
     HANDLE text_output;
     HANDLE input;
@@ -272,8 +272,8 @@ int main(void)
     SetLastError(ERROR_SUCCESS);
     if (InvalidateConsoleDIBits(INVALID_HANDLE_VALUE, &rect) ||
         GetLastError() != ERROR_INVALID_HANDLE) return 5;
-    session_initialize(&instance, 31027u);
-    if (!session_activate(&instance) || !session_thread_bind(&instance)) return 6;
+    ntvdm_exe_session_initialize(&instance, 31027u);
+    if (!ntvdm_exe_session_activate(&instance) || !ntvdm_exe_session_thread_bind(&instance)) return 6;
     text_check = verify_blocking_input(input);
     if (text_check) return text_check;
     if (InvalidateConsoleDIBits(INVALID_HANDLE_VALUE, &rect) ||
@@ -325,7 +325,7 @@ int main(void)
     SetLastError(ERROR_SUCCESS);
     SetLastConsoleEventActive();
     if (GetLastError() != ERROR_CALL_NOT_IMPLEMENTED) return 10;
-    if (!session_thread_unbind(&instance) || !session_dispose_with_reason(&instance,NULL,NULL)) return 13;
+    if (!session_thread_unbind(&instance) || !ntvdm_exe_session_dispose_with_reason(&instance,NULL,NULL)) return 13;
 
     puts("PASS: console compatibility input and video contracts");
     (void)FreeConsole();

@@ -1,4 +1,4 @@
-#include "ntvdm-exe/command/include/command_launch.h"
+#include "ntvdm-exe/command/command_launch.h"
 #include "compat/command/command_process_interface.h"
 #include "compat/command/command_services_interface.h"
 #include "compat/command/mvdm_command_launch_request_interface.h"
@@ -15,7 +15,7 @@
 #include "lib-win32/process-launch/attributes_interface.h"
 #include "lib-win32/process-launch/child_interface.h"
 #include "common/native-hook/installer_interface.h"
-static BOOL create_policy_child(LPCSTR application,LPSTR command,
+static BOOL ntvdm_exe_create_policy_child(LPCSTR application,LPSTR command,
     LPSECURITY_ATTRIBUTES process_attributes,LPSECURITY_ATTRIBUTES thread_attributes,
     BOOL inherit,DWORD flags,LPVOID environment,LPCSTR directory,
     LPSTARTUPINFOA startup,LPPROCESS_INFORMATION process,HANDLE frontend,HANDLE execution,
@@ -52,13 +52,13 @@ static BOOL create_policy_child(LPCSTR application,LPSTR command,
     return lib_win32_process_launch_commit(process,error,!(flags&CREATE_SUSPENDED))==ERROR_SUCCESS;
 }
 
-static size_t entry_size(const BYTE *s,BOOL wide)
+static size_t ntvdm_exe_entry_size(const BYTE *s,BOOL wide)
 {
     return wide ? (wcslen((const WCHAR *)s)+1)*sizeof(WCHAR) : strlen((const char *)s)+1;
 }
 
 /* Filter stale launcher entries without changing any guest or parent strings. */
-static DWORD child_block(const compat_command_child_request *r,HANDLE caps[2],DWORD mask,void **out)
+static DWORD ntvdm_exe_child_block(const compat_command_child_request *r,HANDLE caps[2],DWORD mask,void **out)
 {
     static const char *keys[]={COMMON_PROTOCOL_COMMAND_FRONTEND "=",COMMON_PROTOCOL_COMMAND_EXECUTION "=",
         COMMON_PROTOCOL_CONSOLE_COMMAND_STREAMS_ENTRY,COMMON_PROTOCOL_CONSOLE_COMMAND_CWD "="};
@@ -69,7 +69,7 @@ static DWORD child_block(const compat_command_child_request *r,HANDLE caps[2],DW
     if(!env)env=wide ? (BYTE *)GetEnvironmentStringsW() : (BYTE *)GetEnvironmentStringsA();
     if(!env)return GetLastError();
     size_t size=0;
-    while(entry_size(env+size,wide)>unit)size+=entry_size(env+size,wide);
+    while(ntvdm_exe_entry_size(env+size,wide)>unit)size+=ntvdm_exe_entry_size(env+size,wide);
     size_t extra=r->guest_directory ? strlen(keys[3])+strlen(r->guest_directory)+strlen(r->directory)+2 : 0;
     char fields[192];
     int count=sprintf_s(fields,sizeof(fields),"%s%lx%c%s%lx%c%s%lu",keys[0],(ULONG)(ULONG_PTR)caps[0],0,
@@ -85,7 +85,7 @@ static DWORD child_block(const compat_command_child_request *r,HANDLE caps[2],DW
                 while(i<ARRAYSIZE(keys) && _strnicmp((PCSTR)p,keys[i],strlen(keys[i])))++i;
                 skip=i<ARRAYSIZE(keys);
             }
-            size_t n=entry_size(p,wide);
+            size_t n=ntvdm_exe_entry_size(p,wide);
             if(!skip){memcpy(dst,p,n);dst+=n;}
             p+=n;
         }
@@ -99,7 +99,7 @@ static DWORD child_block(const compat_command_child_request *r,HANDLE caps[2],DW
     return dst ? 0 : ERROR_NOT_ENOUGH_MEMORY;
 }
 
-static DWORD launch(compat_command_child_request *r,session *owner,HANDLE *context)
+static DWORD ntvdm_exe_launch(compat_command_child_request *r,ntvdm_exe_session *owner,HANDLE *context)
 {
     char path[MAX_PATH],line[MAX_PATH*2+MAXIMUM_VDM_COMMAND_LENGTH+16];
     LPSTR command=r->command;
@@ -119,7 +119,7 @@ static DWORD launch(compat_command_child_request *r,session *owner,HANDLE *conte
     if(context){
         for(unsigned i=0;i<2 && !error;++i)
             if(!DuplicateHandle(self,context[i],self,&owned[i],SYNCHRONIZE,TRUE,0))error=GetLastError();
-    }else if(!ntvdm_console_inherit_launch_capabilities(owner,owned,owned+1))return GetLastError();
+    }else if(!ntvdm_exe_console_inherit_launch_capabilities(owner,owned,owned+1))return GetLastError();
     if(!error && owned[0]){
         if(!r->inherit)error=ERROR_INVALID_PARAMETER;
         for(unsigned i=0;i<3 && !error;i++){
@@ -136,10 +136,10 @@ static DWORD launch(compat_command_child_request *r,session *owner,HANDLE *conte
             si.dwFlags|=STARTF_USESTDHANDLES;
             si.hStdInput=streams[0];si.hStdOutput=streams[1];si.hStdError=streams[2];
             if(!(flags&(CREATE_NEW_CONSOLE|CREATE_NO_WINDOW)))flags|=DETACHED_PROCESS;
-            error=child_block(r,owned,mask,&block);
+            error=ntvdm_exe_child_block(r,owned,mask,&block);
         }
     }
-    if(!error && !create_policy_child(r->application,command,r->process_attributes,r->thread_attributes,
+    if(!error && !ntvdm_exe_create_policy_child(r->application,command,r->process_attributes,r->thread_attributes,
         r->inherit,flags,block ? block : r->environment,r->directory,&si,r->process,owned[0],owned[1],context!=NULL))
         error=GetLastError();
     if(block)HeapFree(GetProcessHeap(),0,block);
@@ -147,14 +147,14 @@ static DWORD launch(compat_command_child_request *r,session *owner,HANDLE *conte
     return error;
 }
 
-void ntvdm_command_start_original(void *context,compat_command_child_request *r)
+void ntvdm_exe_command_start_original(void *context,compat_command_child_request *r)
 {
-    session *s=context;
-    r->error=r->host && (!s || &s->host_context!=r->host) ? ERROR_INVALID_STATE : launch(r,r->host ? s : NULL,NULL);
+    ntvdm_exe_session *s=context;
+    r->error=r->host && (!s || &s->host_context!=r->host) ? ERROR_INVALID_STATE : ntvdm_exe_launch(r,r->host ? s : NULL,NULL);
     r->created=!r->error;
 }
 
-DWORD ntvdm_command_launch_start(compat_command_launch *job,HANDLE frontend,HANDLE execution,
+DWORD ntvdm_exe_command_launch_start(compat_command_launch *job,HANDLE frontend,HANDLE execution,
     DWORD flags,PROCESS_INFORMATION *pi)
 {
     if(pi)*pi=(PROCESS_INFORMATION){0};
@@ -169,5 +169,5 @@ DWORD ntvdm_command_launch_start(compat_command_launch *job,HANDLE frontend,HAND
         request.streams[i]=job->streams[i];
         if(job->console_mask&(1u<<i))request.stream_kinds[i]=i ? 2 : 1;
     }
-    return launch(&request,NULL,context);
+    return ntvdm_exe_launch(&request,NULL,context);
 }

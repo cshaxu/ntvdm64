@@ -56,7 +56,7 @@ error_status_t Server_CheckAndAbort(handle_t binding,HANDLE process,VDM_CHECK *r
     DWORD pid;
     RPC_STATUS status;
     *task=*state=0;
-    status=broker_rpc_peer_process(&serverScope,binding,process,&pid);
+    status=ntsrv_exe_broker_rpc_peer_process(&serverScope,binding,process,&pid);
     if (status) return status;
     if (pid!=registeredPeer) return ERROR_ACCESS_DENIED;
     return test_registration_check(request,task,state);
@@ -66,7 +66,7 @@ error_status_t Server_QueryFirst(handle_t binding,HANDLE process,ULONG generatio
     DWORD pid;
     RPC_STATUS status;
     *first=0;
-    status=broker_rpc_peer_process(&serverScope,binding,process,&pid);
+    status=ntsrv_exe_broker_rpc_peer_process(&serverScope,binding,process,&pid);
     if (status) return status;
     if (pid!=registeredPeer) return ERROR_ACCESS_DENIED;
     if (generation!=1) return ERROR_INVALID_DATA;
@@ -80,7 +80,7 @@ static RPC_STATUS RPC_ENTRY authorize(RPC_IF_HANDLE interface_id, void *context)
     (void)interface_id;
     (void)RpcBindingInqAuthClientW(context,NULL,NULL,&level,&service,NULL);
     printf("AUTH level=%lu service=%lu\n",level,service); fflush(stdout);
-    return broker_rpc_authorize(&serverScope,context);
+    return ntsrv_exe_broker_rpc_authorize(&serverScope,context);
 }
 
 error_status_t Server_Transfer(handle_t binding, HANDLE process, HANDLE input, HANDLE event, HANDLE *output,
@@ -91,7 +91,7 @@ error_status_t Server_Transfer(handle_t binding, HANDLE process, HANDLE input, H
     error_status_t result = ERROR_INVALID_DATA;
     *output = NULL;
     *fileReceipt=*eventReceipt=0;
-    result=broker_rpc_peer_process(&serverScope,binding,process,&peerPid);
+    result=ntsrv_exe_broker_rpc_peer_process(&serverScope,binding,process,&peerPid);
     printf("PEER status=%lu matched=%d\n",result,peerPid!=0); fflush(stdout);
     if (result!=RPC_S_OK) return result;
     result=test_registration_retain(process,peerPid);
@@ -141,7 +141,7 @@ error_status_t Server_Transfer(handle_t binding, HANDLE process, HANDLE input, H
 error_status_t Server_Revoke(handle_t binding,HANDLE process,ULONG generation,ULONG receipt)
 {
     DWORD pid=0;
-    DWORD result=broker_rpc_peer_process(&serverScope,binding,process,&pid);
+    DWORD result=ntsrv_exe_broker_rpc_peer_process(&serverScope,binding,process,&pid);
     if (result || pid!=registeredPeer) return ERROR_ACCESS_DENIED;
     result=compat_base_broker_vdm_receipt_revoke(&receipts,generation,receipt);
     printf("REVOKE generation=%lu id=%lu status=%lu\n",generation,receipt,result); fflush(stdout);

@@ -45,7 +45,7 @@ oem_projection(cmd-tail-body.inc src/mvdm-host/dos/command/cmdmisc.c
 
 set(oem_test_profile "/nologo /TC /c /MT /W4 /DWIN32 /DWINNT /FI\"${NTVDM_REPO}/src/compat/xp-abi/nt.h\"")
 foreach(path IN ITEMS src src/mvdm-host/inc src/mvdm-host/oemuni
-    src/ntvdm-exe/softpc/include src/compat/include src/compat/xp-abi
+    src/ntvdm-exe/softpc src/compat/include src/compat/xp-abi
     src/compat/xp-abi/abi)
   string(APPEND oem_test_profile " /I\"${NTVDM_REPO}/${path}\"")
 endforeach()

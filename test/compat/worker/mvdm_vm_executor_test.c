@@ -780,7 +780,7 @@ static LONG compat_worker_test_executor_freed, compat_worker_test_executor_retir
 static BOOL compat_worker_test_executor_hold_retirement;
 static DWORD compat_worker_test_executor_register_error;
 static void *compat_worker_test_executor_input[3]; /* Borrow only while the fixture holds execution. */
-DWORD ntvdm_vm_host_register(ntvdm_vm_host *host, uint64_t vm, uint64_t token,
+DWORD ntvdm_exe_vm_host_register(ntvdm_exe_vm_host *host, uint64_t vm, uint64_t token,
     compat_vm_io *io, common_protocol_frontend_location *location)
 {
     COMPAT_WORKER_TEST_CHECK(host && token && io && compat_vm_io_ready(io));
@@ -797,8 +797,8 @@ DWORD ntvdm_vm_host_register(ntvdm_vm_host *host, uint64_t vm, uint64_t token,
     location->vm = vm; location->incarnation = token; host->id=*location;
     return 0;
 }
-DWORD mvdm_vm_command_execute(compat_vm_continuation *request, compat_command_launch *launch,
-    ntvdm_vm_host *host, const common_protocol_frontend_location *location, DWORD *code)
+DWORD ntvdm_exe_mvdm_vm_command_execute(compat_vm_continuation *request, compat_command_launch *launch,
+    ntvdm_exe_vm_host *host, const common_protocol_frontend_location *location, DWORD *code)
 {
     HANDLE waits[2] = {compat_worker_test_executor_release, compat_vm_continuation_invalidated(request)};
     DWORD status;
@@ -809,7 +809,7 @@ DWORD mvdm_vm_command_execute(compat_vm_continuation *request, compat_command_la
     *code = (DWORD)location->vm;
     return status == WAIT_OBJECT_0 ? 0 : ERROR_OPERATION_ABORTED;
 }
-DWORD ntvdm_vm_host_retire(ntvdm_vm_host *host, const common_protocol_frontend_location *location)
+DWORD ntvdm_exe_vm_host_retire(ntvdm_exe_vm_host *host, const common_protocol_frontend_location *location)
 {
     COMPAT_WORKER_TEST_CHECK(host && host->id.incarnation==location->incarnation && location->incarnation);
     if (compat_worker_test_executor_hold_retirement) {
@@ -822,7 +822,7 @@ DWORD ntvdm_vm_host_retire(ntvdm_vm_host *host, const common_protocol_frontend_l
 void compat_command_launch_destroy(compat_command_launch *launch)
 { COMPAT_WORKER_TEST_CHECK(launch == (compat_command_launch *)1); InterlockedIncrement(&compat_worker_test_executor_freed); }
 static DWORD WINAPI compat_worker_test_close_executor(void *context)
-{ return compat_vm_rundown_close(mvdm_vm_executor_rundown(context)); }
+{ return compat_vm_rundown_close(ntvdm_exe_mvdm_vm_executor_rundown(context)); }
 static compat_vm_text *compat_worker_test_executor_text(void)
 {
     struct { compat_vm_text_header h; BYTE cells[4]; } frame = {
@@ -831,7 +831,7 @@ static compat_vm_text *compat_worker_test_executor_text(void)
     COMPAT_WORKER_TEST_CHECK(!compat_vm_text_create(&frame, sizeof(frame), &text));
     return text;
 }
-static void compat_worker_test_executor_input_bop_tests(mvdm_vm_executor *executor, uint64_t token)
+static void compat_worker_test_executor_input_bop_tests(ntvdm_exe_mvdm_vm_executor *executor, uint64_t token)
 {
     compat_vm_bridge_result bridge;
     compat_console_io_input received[4];
@@ -840,7 +840,7 @@ static void compat_worker_test_executor_input_bop_tests(mvdm_vm_executor *execut
     unsigned i;
     compat_vm_bridge_bop(11, 0, 28, 1, 1, &bridge);
     COMPAT_WORKER_TEST_CHECK(bridge.status == ERROR_NOT_READY);
-    compat_worker_exit_rundown = mvdm_vm_executor_rundown(executor);
+    compat_worker_exit_rundown = ntvdm_exe_mvdm_vm_executor_rundown(executor);
     /* The retired translated-event selector must not consume guest input. */
     compat_vm_bridge_bop(16, 0, 32, 1, 1, &bridge);
     COMPAT_WORKER_TEST_CHECK(bridge.status == ERROR_INVALID_FUNCTION);
@@ -852,8 +852,8 @@ static void compat_worker_test_executor_input_bop_tests(mvdm_vm_executor *execut
     {
         uint32_t mouse[7] = {(uint32_t)token, (uint32_t)(token >> 32), 3, 1, 4, 9, 3};
         memcpy(compat_worker_test_guest_memory, mouse, sizeof(mouse));
-        COMPAT_WORKER_TEST_CHECK(compat_vm_input_mouse_bop(mvdm_vm_executor_rundown(executor), 2, 0, 28) == ERROR_NOT_FOUND);
-        COMPAT_WORKER_TEST_CHECK(compat_vm_input_mouse_bop(mvdm_vm_executor_rundown(executor), 1, 0, 24) == ERROR_INVALID_PARAMETER);
+        COMPAT_WORKER_TEST_CHECK(compat_vm_input_mouse_bop(ntvdm_exe_mvdm_vm_executor_rundown(executor), 2, 0, 28) == ERROR_NOT_FOUND);
+        COMPAT_WORKER_TEST_CHECK(compat_vm_input_mouse_bop(ntvdm_exe_mvdm_vm_executor_rundown(executor), 1, 0, 24) == ERROR_INVALID_PARAMETER);
         compat_vm_bridge_bop(13, 0, 28, 1, 1, &bridge);
         COMPAT_WORKER_TEST_CHECK(!bridge.status);
         memset(compat_worker_test_guest_memory, 0xff, sizeof(compat_worker_test_guest_memory));
@@ -865,38 +865,38 @@ static void compat_worker_test_executor_input_bop_tests(mvdm_vm_executor *execut
         COMPAT_WORKER_TEST_CHECK(compat_worker_test_input_matches(compat_worker_test_executor_input[2], FALSE));
         mouse[6] = 0x7f; /* BIOS modifiers and all three lock toggles. */
         memcpy(compat_worker_test_guest_memory, mouse, sizeof(mouse));
-        COMPAT_WORKER_TEST_CHECK(!compat_vm_input_mouse_bop(mvdm_vm_executor_rundown(executor), 1, 0, 28));
+        COMPAT_WORKER_TEST_CHECK(!compat_vm_input_mouse_bop(ntvdm_exe_mvdm_vm_executor_rundown(executor), 1, 0, 28));
         COMPAT_WORKER_TEST_CHECK(!compat_vm_io_dispatch(compat_worker_test_executor_input[1], cancel, &q, &r));
         COMPAT_WORKER_TEST_CHECK(r.result && r.state.count == 1 && received[0].event.mouse.control ==
             (SHIFT_PRESSED | LEFT_CTRL_PRESSED | LEFT_ALT_PRESSED |
              CAPSLOCK_ON | NUMLOCK_ON | SCROLLLOCK_ON));
         mouse[6] = 0x0c007c; /* Right Ctrl/Alt, three locks, no left side. */
         memcpy(compat_worker_test_guest_memory, mouse, sizeof(mouse));
-        COMPAT_WORKER_TEST_CHECK(!compat_vm_input_mouse_bop(mvdm_vm_executor_rundown(executor), 1, 0, 28));
+        COMPAT_WORKER_TEST_CHECK(!compat_vm_input_mouse_bop(ntvdm_exe_mvdm_vm_executor_rundown(executor), 1, 0, 28));
         COMPAT_WORKER_TEST_CHECK(!compat_vm_io_dispatch(compat_worker_test_executor_input[1], cancel, &q, &r));
         COMPAT_WORKER_TEST_CHECK(r.result && r.state.count == 1 && received[0].event.mouse.control ==
             (RIGHT_CTRL_PRESSED | RIGHT_ALT_PRESSED | CAPSLOCK_ON | NUMLOCK_ON | SCROLLLOCK_ON));
         mouse[0] ^= 0x80000000;
         memcpy(compat_worker_test_guest_memory, mouse, sizeof(mouse));
-        COMPAT_WORKER_TEST_CHECK(compat_vm_input_mouse_bop(mvdm_vm_executor_rundown(executor), 1, 0, 28) == ERROR_NOT_FOUND);
+        COMPAT_WORKER_TEST_CHECK(compat_vm_input_mouse_bop(ntvdm_exe_mvdm_vm_executor_rundown(executor), 1, 0, 28) == ERROR_NOT_FOUND);
     }
     {
         uint32_t bios[7] = {(uint32_t)token, (uint32_t)(token >> 32), 0x1e,
             1, 0x1e61, 0, 0};
         memcpy(compat_worker_test_guest_memory, bios, sizeof(bios));
-        COMPAT_WORKER_TEST_CHECK(compat_vm_input_bios_key_bop(mvdm_vm_executor_rundown(executor), 1, 0, 27) == ERROR_INVALID_PARAMETER);
-        COMPAT_WORKER_TEST_CHECK(compat_vm_input_bios_key_bop(mvdm_vm_executor_rundown(executor), 1, 250, 28) == ERROR_INVALID_ADDRESS);
+        COMPAT_WORKER_TEST_CHECK(compat_vm_input_bios_key_bop(ntvdm_exe_mvdm_vm_executor_rundown(executor), 1, 0, 27) == ERROR_INVALID_PARAMETER);
+        COMPAT_WORKER_TEST_CHECK(compat_vm_input_bios_key_bop(ntvdm_exe_mvdm_vm_executor_rundown(executor), 1, 250, 28) == ERROR_INVALID_ADDRESS);
         compat_vm_bridge_bop(11, 0, 28, 1, 0, &bridge);
         COMPAT_WORKER_TEST_CHECK(bridge.status == ERROR_ACCESS_DENIED);
-        COMPAT_WORKER_TEST_CHECK(compat_vm_input_bios_key_bop(mvdm_vm_executor_rundown(executor), 2, 0, 28) == ERROR_NOT_FOUND);
+        COMPAT_WORKER_TEST_CHECK(compat_vm_input_bios_key_bop(ntvdm_exe_mvdm_vm_executor_rundown(executor), 2, 0, 28) == ERROR_NOT_FOUND);
         for (i = 2; i < 7; ++i) {
             uint32_t saved = bios[i];
             bios[i] = UINT32_MAX; memcpy(compat_worker_test_guest_memory, bios, sizeof(bios));
-            COMPAT_WORKER_TEST_CHECK(compat_vm_input_bios_key_bop(mvdm_vm_executor_rundown(executor), 1, 0, 28) == ERROR_INVALID_DATA);
+            COMPAT_WORKER_TEST_CHECK(compat_vm_input_bios_key_bop(ntvdm_exe_mvdm_vm_executor_rundown(executor), 1, 0, 28) == ERROR_INVALID_DATA);
             bios[i] = saved;
         }
         bios[4] = 0; memcpy(compat_worker_test_guest_memory, bios, sizeof(bios));
-        COMPAT_WORKER_TEST_CHECK(compat_vm_input_bios_key_bop(mvdm_vm_executor_rundown(executor), 1, 0, 28) == ERROR_NO_UNICODE_TRANSLATION);
+        COMPAT_WORKER_TEST_CHECK(compat_vm_input_bios_key_bop(ntvdm_exe_mvdm_vm_executor_rundown(executor), 1, 0, 28) == ERROR_NO_UNICODE_TRANSLATION);
         COMPAT_WORKER_TEST_CHECK(compat_worker_test_input_matches(compat_worker_test_executor_input[1], FALSE));
         bios[4] = 0x1e61; memcpy(compat_worker_test_guest_memory, bios, sizeof(bios));
         compat_vm_bridge_bop(11, 0, 28, 1, 1, &bridge);
@@ -905,9 +905,9 @@ static void compat_worker_test_executor_input_bop_tests(mvdm_vm_executor *execut
          * Its current BIOS flags may differ from those of the original make. */
         bios[3] = 0; bios[4] = 0; bios[5] = 0x170; bios[6] = 8;
         memcpy(compat_worker_test_guest_memory, bios, sizeof(bios));
-        COMPAT_WORKER_TEST_CHECK(compat_vm_input_bios_key_bop(mvdm_vm_executor_rundown(executor), 2, 0, 28) == ERROR_NOT_FOUND);
-        COMPAT_WORKER_TEST_CHECK(!compat_vm_input_bios_key_bop(mvdm_vm_executor_rundown(executor), 1, 0, 28));
-        COMPAT_WORKER_TEST_CHECK(compat_vm_input_bios_key_bop(mvdm_vm_executor_rundown(executor), 1, 0, 28) == ERROR_NOT_FOUND);
+        COMPAT_WORKER_TEST_CHECK(compat_vm_input_bios_key_bop(ntvdm_exe_mvdm_vm_executor_rundown(executor), 2, 0, 28) == ERROR_NOT_FOUND);
+        COMPAT_WORKER_TEST_CHECK(!compat_vm_input_bios_key_bop(ntvdm_exe_mvdm_vm_executor_rundown(executor), 1, 0, 28));
+        COMPAT_WORKER_TEST_CHECK(compat_vm_input_bios_key_bop(ntvdm_exe_mvdm_vm_executor_rundown(executor), 1, 0, 28) == ERROR_NOT_FOUND);
         memset(compat_worker_test_guest_memory, 0xff, sizeof(compat_worker_test_guest_memory));
         COMPAT_WORKER_TEST_CHECK(!compat_vm_io_dispatch(compat_worker_test_executor_input[1], cancel, &q, &r));
         COMPAT_WORKER_TEST_CHECK(r.result && r.state.count == 2);
@@ -923,15 +923,15 @@ static void compat_worker_test_executor_input_bop_tests(mvdm_vm_executor *execut
          * translation produces the same native scan for both keys. */
         bios[3] = 1; bios[4] = 0x1e61; bios[5] = bios[6] = 0;
         bios[2] = 0x1e; memcpy(compat_worker_test_guest_memory, bios, sizeof(bios));
-        COMPAT_WORKER_TEST_CHECK(!compat_vm_input_bios_key_bop(mvdm_vm_executor_rundown(executor), 1, 0, 28));
+        COMPAT_WORKER_TEST_CHECK(!compat_vm_input_bios_key_bop(ntvdm_exe_mvdm_vm_executor_rundown(executor), 1, 0, 28));
         bios[2] = 0x9e; memcpy(compat_worker_test_guest_memory, bios, sizeof(bios));
-        COMPAT_WORKER_TEST_CHECK(!compat_vm_input_bios_key_bop(mvdm_vm_executor_rundown(executor), 1, 0, 28));
+        COMPAT_WORKER_TEST_CHECK(!compat_vm_input_bios_key_bop(ntvdm_exe_mvdm_vm_executor_rundown(executor), 1, 0, 28));
         bios[3] = 0; bios[4] = 0;
         memcpy(compat_worker_test_guest_memory, bios, sizeof(bios));
-        COMPAT_WORKER_TEST_CHECK(!compat_vm_input_bios_key_bop(mvdm_vm_executor_rundown(executor), 1, 0, 28));
-        COMPAT_WORKER_TEST_CHECK(compat_vm_input_bios_key_bop(mvdm_vm_executor_rundown(executor), 1, 0, 28) == ERROR_NOT_FOUND);
+        COMPAT_WORKER_TEST_CHECK(!compat_vm_input_bios_key_bop(ntvdm_exe_mvdm_vm_executor_rundown(executor), 1, 0, 28));
+        COMPAT_WORKER_TEST_CHECK(compat_vm_input_bios_key_bop(ntvdm_exe_mvdm_vm_executor_rundown(executor), 1, 0, 28) == ERROR_NOT_FOUND);
         bios[2] = 0x1e; memcpy(compat_worker_test_guest_memory, bios, sizeof(bios));
-        COMPAT_WORKER_TEST_CHECK(!compat_vm_input_bios_key_bop(mvdm_vm_executor_rundown(executor), 1, 0, 28));
+        COMPAT_WORKER_TEST_CHECK(!compat_vm_input_bios_key_bop(ntvdm_exe_mvdm_vm_executor_rundown(executor), 1, 0, 28));
         q.state.count = 4;
         COMPAT_WORKER_TEST_CHECK(!compat_vm_io_dispatch(compat_worker_test_executor_input[1], cancel, &q, &r));
         COMPAT_WORKER_TEST_CHECK(r.result && r.state.count == 4);
@@ -943,17 +943,17 @@ static void compat_worker_test_executor_input_bop_tests(mvdm_vm_executor *execut
          * Alt key. It reconstructs a complete native pair atomically. */
         bios[2] = 0; bios[3] = 2; bios[4] = 'a';
         memcpy(compat_worker_test_guest_memory, bios, sizeof(bios));
-        COMPAT_WORKER_TEST_CHECK(!compat_vm_input_bios_key_bop(mvdm_vm_executor_rundown(executor), 1, 0, 28));
+        COMPAT_WORKER_TEST_CHECK(!compat_vm_input_bios_key_bop(ntvdm_exe_mvdm_vm_executor_rundown(executor), 1, 0, 28));
         COMPAT_WORKER_TEST_CHECK(!compat_vm_io_dispatch(compat_worker_test_executor_input[1], cancel, &q, &r));
         COMPAT_WORKER_TEST_CHECK(r.result && r.state.count == 2);
         COMPAT_WORKER_TEST_CHECK(received[0].event.key.key_down && !received[1].event.key.key_down);
         COMPAT_WORKER_TEST_CHECK(received[0].event.key.character == 'a' && received[1].event.key.character == 'a');
         bios[2] = 0x38;
         memcpy(compat_worker_test_guest_memory, bios, sizeof(bios));
-        COMPAT_WORKER_TEST_CHECK(compat_vm_input_bios_key_bop(mvdm_vm_executor_rundown(executor), 1, 0, 28) == ERROR_INVALID_DATA);
+        COMPAT_WORKER_TEST_CHECK(compat_vm_input_bios_key_bop(ntvdm_exe_mvdm_vm_executor_rundown(executor), 1, 0, 28) == ERROR_INVALID_DATA);
         bios[3] = 0; bios[4] = 0;
         memcpy(compat_worker_test_guest_memory, bios, sizeof(bios));
-        COMPAT_WORKER_TEST_CHECK(compat_vm_input_bios_key_bop(mvdm_vm_executor_rundown(executor), 1, 0, 28) == ERROR_NOT_FOUND);
+        COMPAT_WORKER_TEST_CHECK(compat_vm_input_bios_key_bop(ntvdm_exe_mvdm_vm_executor_rundown(executor), 1, 0, 28) == ERROR_NOT_FOUND);
         {
             static const uint32_t modifiers[][5] = {
                 {0x2a, VK_SHIFT, 2, 0, SHIFT_PRESSED},
@@ -967,10 +967,10 @@ static void compat_worker_test_executor_input_bop_tests(mvdm_vm_executor *execut
                 bios[2] = modifiers[i][0]; bios[3] = 1;
                 bios[4] = bios[5] = bios[6] = 0;
                 memcpy(compat_worker_test_guest_memory, bios, sizeof(bios));
-                COMPAT_WORKER_TEST_CHECK(!compat_vm_input_bios_key_bop(mvdm_vm_executor_rundown(executor), 1, 0, 28));
+                COMPAT_WORKER_TEST_CHECK(!compat_vm_input_bios_key_bop(ntvdm_exe_mvdm_vm_executor_rundown(executor), 1, 0, 28));
                 bios[3] = 0; bios[5] = modifiers[i][2]; bios[6] = modifiers[i][3];
                 memcpy(compat_worker_test_guest_memory, bios, sizeof(bios));
-                COMPAT_WORKER_TEST_CHECK(!compat_vm_input_bios_key_bop(mvdm_vm_executor_rundown(executor), 1, 0, 28));
+                COMPAT_WORKER_TEST_CHECK(!compat_vm_input_bios_key_bop(ntvdm_exe_mvdm_vm_executor_rundown(executor), 1, 0, 28));
                 COMPAT_WORKER_TEST_CHECK(!compat_vm_io_dispatch(compat_worker_test_executor_input[1], cancel, &q, &r));
                 COMPAT_WORKER_TEST_CHECK(r.result && r.state.count == 2);
                 COMPAT_WORKER_TEST_CHECK(received[0].event.key.key_down && received[0].event.key.virtual_key == modifiers[i][1]);
@@ -989,30 +989,30 @@ static void compat_worker_test_executor_input_bop_tests(mvdm_vm_executor *execut
                 COMPAT_WORKER_TEST_CHECK(!compat_vm_input_keys(compat_vm_io_input(compat_worker_test_executor_input[1]), &filler, 1));
             bios[3] = 1; bios[4] = 0x1e61;
             memcpy(compat_worker_test_guest_memory, bios, sizeof(bios));
-            COMPAT_WORKER_TEST_CHECK(compat_vm_input_bios_key_bop(mvdm_vm_executor_rundown(executor), 1, 0, 28) == ERROR_NOT_ENOUGH_MEMORY);
+            COMPAT_WORKER_TEST_CHECK(compat_vm_input_bios_key_bop(ntvdm_exe_mvdm_vm_executor_rundown(executor), 1, 0, 28) == ERROR_NOT_ENOUGH_MEMORY);
             bios[3] = 0; bios[4] = 0;
             memcpy(compat_worker_test_guest_memory, bios, sizeof(bios));
-            COMPAT_WORKER_TEST_CHECK(compat_vm_input_bios_key_bop(mvdm_vm_executor_rundown(executor), 1, 0, 28) == ERROR_NOT_FOUND);
+            COMPAT_WORKER_TEST_CHECK(compat_vm_input_bios_key_bop(ntvdm_exe_mvdm_vm_executor_rundown(executor), 1, 0, 28) == ERROR_NOT_FOUND);
             q.state.count = 1;
             COMPAT_WORKER_TEST_CHECK(!compat_vm_io_dispatch(compat_worker_test_executor_input[1], cancel, &q, &r));
             COMPAT_WORKER_TEST_CHECK(r.result && r.state.count == 1 && received[0].event.key.virtual_key == 'B');
             bios[2] = 0; bios[3] = 2; bios[4] = 'a';
             memcpy(compat_worker_test_guest_memory, bios, sizeof(bios));
-            COMPAT_WORKER_TEST_CHECK(compat_vm_input_bios_key_bop(mvdm_vm_executor_rundown(executor), 1, 0, 28) == ERROR_NOT_ENOUGH_MEMORY);
+            COMPAT_WORKER_TEST_CHECK(compat_vm_input_bios_key_bop(ntvdm_exe_mvdm_vm_executor_rundown(executor), 1, 0, 28) == ERROR_NOT_ENOUGH_MEMORY);
             bios[2] = 0x1e;
             bios[3] = 1; bios[4] = 0x1e61;
             memcpy(compat_worker_test_guest_memory, bios, sizeof(bios));
-            COMPAT_WORKER_TEST_CHECK(!compat_vm_input_bios_key_bop(mvdm_vm_executor_rundown(executor), 1, 0, 28));
+            COMPAT_WORKER_TEST_CHECK(!compat_vm_input_bios_key_bop(ntvdm_exe_mvdm_vm_executor_rundown(executor), 1, 0, 28));
             bios[3] = 0; bios[4] = 0;
             memcpy(compat_worker_test_guest_memory, bios, sizeof(bios));
-            COMPAT_WORKER_TEST_CHECK(compat_vm_input_bios_key_bop(mvdm_vm_executor_rundown(executor), 1, 0, 28) == ERROR_NOT_ENOUGH_MEMORY);
+            COMPAT_WORKER_TEST_CHECK(compat_vm_input_bios_key_bop(ntvdm_exe_mvdm_vm_executor_rundown(executor), 1, 0, 28) == ERROR_NOT_ENOUGH_MEMORY);
             for (i = 0; i < COMPAT_CONSOLE_IO_INPUT_CAPACITY; ++i) {
                 COMPAT_WORKER_TEST_CHECK(!compat_vm_io_dispatch(compat_worker_test_executor_input[1], cancel, &q, &r));
                 COMPAT_WORKER_TEST_CHECK(r.result && r.state.count == 1);
                 COMPAT_WORKER_TEST_CHECK(received[0].event.key.virtual_key == (uint32_t)(i + 1 == COMPAT_CONSOLE_IO_INPUT_CAPACITY ? 'A' : 'B'));
             }
-            COMPAT_WORKER_TEST_CHECK(!compat_vm_input_bios_key_bop(mvdm_vm_executor_rundown(executor), 1, 0, 28));
-            COMPAT_WORKER_TEST_CHECK(compat_vm_input_bios_key_bop(mvdm_vm_executor_rundown(executor), 1, 0, 28) == ERROR_NOT_FOUND);
+            COMPAT_WORKER_TEST_CHECK(!compat_vm_input_bios_key_bop(ntvdm_exe_mvdm_vm_executor_rundown(executor), 1, 0, 28));
+            COMPAT_WORKER_TEST_CHECK(compat_vm_input_bios_key_bop(ntvdm_exe_mvdm_vm_executor_rundown(executor), 1, 0, 28) == ERROR_NOT_FOUND);
             COMPAT_WORKER_TEST_CHECK(!compat_vm_io_dispatch(compat_worker_test_executor_input[1], cancel, &q, &r));
             COMPAT_WORKER_TEST_CHECK(r.result && r.state.count == 1 && !received[0].event.key.key_down);
             COMPAT_WORKER_TEST_CHECK(received[0].event.key.virtual_key == 'A' && !received[0].event.key.character);
@@ -1021,16 +1021,16 @@ static void compat_worker_test_executor_input_bop_tests(mvdm_vm_executor *execut
     }
     compat_worker_exit_rundown = NULL;
 }
-static DWORD compat_worker_test_executor_send_make(mvdm_vm_executor *executor, uint32_t vm, uint64_t token)
+static DWORD compat_worker_test_executor_send_make(ntvdm_exe_mvdm_vm_executor *executor, uint32_t vm, uint64_t token)
 {
     uint32_t bios[7] = {(uint32_t)token, (uint32_t)(token >> 32), 0x1e, 1, 0x1e61, 0, 0};
     memcpy(compat_worker_test_guest_memory, bios, sizeof(bios));
-    return compat_vm_input_bios_key_bop(mvdm_vm_executor_rundown(executor), vm, 0, sizeof(bios));
+    return compat_vm_input_bios_key_bop(ntvdm_exe_mvdm_vm_executor_rundown(executor), vm, 0, sizeof(bios));
 }
 
 static void compat_worker_test_executor_tests(void)
 {
-    mvdm_vm_executor *executor;
+    ntvdm_exe_mvdm_vm_executor *executor;
     compat_vm_text *retained;
     uint64_t first, second, rejected;
     WORD irq;
@@ -1044,16 +1044,16 @@ static void compat_worker_test_executor_tests(void)
     COMPAT_WORKER_TEST_CHECK(!compat_vm_notification_open(&irq));
     COMPAT_WORKER_TEST_CHECK(!compat_vm_wake_register(1, 100));
     COMPAT_WORKER_TEST_CHECK(!compat_vm_wake_register(2, 101));
-    COMPAT_WORKER_TEST_CHECK(!mvdm_vm_executor_create(&executor));
+    COMPAT_WORKER_TEST_CHECK(!ntvdm_exe_mvdm_vm_executor_create(&executor));
     retained = compat_worker_test_executor_text();
-    COMPAT_WORKER_TEST_CHECK(mvdm_vm_executor_submit(executor, 3, (compat_command_launch *)1,
+    COMPAT_WORKER_TEST_CHECK(ntvdm_exe_mvdm_vm_executor_submit(executor, 3, (compat_command_launch *)1,
         retained, &rejected) == ERROR_NOT_FOUND && !rejected);
-    COMPAT_WORKER_TEST_CHECK(!mvdm_vm_executor_submit(executor, 1, (compat_command_launch *)1,
+    COMPAT_WORKER_TEST_CHECK(!ntvdm_exe_mvdm_vm_executor_submit(executor, 1, (compat_command_launch *)1,
         compat_worker_test_executor_text(), &first));
     COMPAT_WORKER_TEST_CHECK(WaitForSingleObject(compat_worker_test_executor_started, 10000) == WAIT_OBJECT_0);
-    COMPAT_WORKER_TEST_CHECK(mvdm_vm_executor_submit(executor, 1, (compat_command_launch *)1,
+    COMPAT_WORKER_TEST_CHECK(ntvdm_exe_mvdm_vm_executor_submit(executor, 1, (compat_command_launch *)1,
         retained, &rejected) == ERROR_BUSY && !rejected);
-    COMPAT_WORKER_TEST_CHECK(!mvdm_vm_executor_submit(executor, 2, (compat_command_launch *)1,
+    COMPAT_WORKER_TEST_CHECK(!ntvdm_exe_mvdm_vm_executor_submit(executor, 2, (compat_command_launch *)1,
         compat_worker_test_executor_text(), &second));
     COMPAT_WORKER_TEST_CHECK(WaitForSingleObject(compat_worker_test_executor_started, 10000) == WAIT_OBJECT_0);
     compat_worker_test_executor_input_bop_tests(executor, first);
@@ -1070,7 +1070,7 @@ static void compat_worker_test_executor_tests(void)
     COMPAT_WORKER_TEST_CHECK(closing && WaitForSingleObject(compat_worker_test_executor_retiring, 10000) == WAIT_OBJECT_0);
     COMPAT_WORKER_TEST_CHECK(WaitForSingleObject(closing, 0) == WAIT_TIMEOUT);
     COMPAT_WORKER_TEST_CHECK(compat_worker_test_executor_send_make(executor, 1, first) == ERROR_OPERATION_ABORTED);
-    COMPAT_WORKER_TEST_CHECK(mvdm_vm_executor_submit(executor, 1, (compat_command_launch *)1,
+    COMPAT_WORKER_TEST_CHECK(ntvdm_exe_mvdm_vm_executor_submit(executor, 1, (compat_command_launch *)1,
         retained, &rejected) == ERROR_OPERATION_ABORTED && !rejected);
     COMPAT_WORKER_TEST_CHECK(!compat_worker_test_executor_freed && !compat_worker_test_executor_retired);
     COMPAT_WORKER_TEST_CHECK(SetEvent(compat_worker_test_executor_retire_release));
@@ -1078,7 +1078,7 @@ static void compat_worker_test_executor_tests(void)
     COMPAT_WORKER_TEST_CHECK(compat_worker_test_executor_freed == 2 && compat_worker_test_executor_retired == 2);
     COMPAT_WORKER_TEST_CHECK(compat_vm_continuation_consume(first, 1, &completion) == ERROR_NOT_FOUND);
     COMPAT_WORKER_TEST_CHECK(compat_vm_continuation_consume(second, 2, &completion) == ERROR_NOT_FOUND);
-    mvdm_vm_executor_destroy(executor);
+    ntvdm_exe_mvdm_vm_executor_destroy(executor);
     compat_vm_text_destroy(retained); /* failed submissions did not consume it */
     COMPAT_WORKER_TEST_CHECK(!compat_vm_notification_close());
     compat_vm_wake_reset();
@@ -1092,8 +1092,8 @@ static void compat_worker_test_executor_tests(void)
     COMPAT_WORKER_TEST_CHECK(!compat_vm_notification_open(&irq));
     COMPAT_WORKER_TEST_CHECK(!compat_vm_notification_ready());
     COMPAT_WORKER_TEST_CHECK(!compat_vm_wake_register(1, 102));
-    COMPAT_WORKER_TEST_CHECK(!mvdm_vm_executor_create(&executor));
-    COMPAT_WORKER_TEST_CHECK(!mvdm_vm_executor_submit(executor, 1, (compat_command_launch *)1,
+    COMPAT_WORKER_TEST_CHECK(!ntvdm_exe_mvdm_vm_executor_create(&executor));
+    COMPAT_WORKER_TEST_CHECK(!ntvdm_exe_mvdm_vm_executor_submit(executor, 1, (compat_command_launch *)1,
         compat_worker_test_executor_text(), &first));
     COMPAT_WORKER_TEST_CHECK(WaitForSingleObject(compat_worker_test_executor_retiring, 10000) == WAIT_OBJECT_0);
     COMPAT_WORKER_TEST_CHECK(WaitForSingleObject(compat_worker_test_application_published, 0) == WAIT_TIMEOUT);
@@ -1104,7 +1104,7 @@ static void compat_worker_test_executor_tests(void)
     COMPAT_WORKER_TEST_CHECK(!compat_vm_continuation_consume(first, 1, &completion));
     COMPAT_WORKER_TEST_CHECK(!completion.error && completion.exit_code == 1);
     COMPAT_WORKER_TEST_CHECK(compat_worker_test_executor_send_make(executor, 1, first) == ERROR_NOT_FOUND);
-    mvdm_vm_executor_destroy(executor);
+    ntvdm_exe_mvdm_vm_executor_destroy(executor);
     COMPAT_WORKER_TEST_CHECK(compat_worker_test_executor_freed == 3 && compat_worker_test_executor_retired == 3);
     compat_worker_test_executor_hold_retirement = FALSE;
     COMPAT_WORKER_TEST_CHECK(!compat_vm_notification_close());
@@ -1116,28 +1116,28 @@ static void compat_worker_test_executor_tests(void)
 
 static void compat_worker_test_executor_registration_failure_tests(void)
 {
-    mvdm_vm_executor *executor = (mvdm_vm_executor *)1;
+    ntvdm_exe_mvdm_vm_executor *executor = (ntvdm_exe_mvdm_vm_executor *)1;
     compat_vm_completion completion;
     const DWORD errors[] = {ERROR_ACCESS_DENIED, ERROR_BROKEN_PIPE};
     LONG freed = compat_worker_test_executor_freed, retired = compat_worker_test_executor_retired;
     uint64_t token;
     unsigned i;
     WORD irq;
-    COMPAT_WORKER_TEST_CHECK(mvdm_vm_executor_create(NULL) == ERROR_INVALID_PARAMETER);
+    COMPAT_WORKER_TEST_CHECK(ntvdm_exe_mvdm_vm_executor_create(NULL) == ERROR_INVALID_PARAMETER);
     for (i = 0; i < _countof(errors); ++i) {
         COMPAT_WORKER_TEST_CHECK(!compat_vm_notification_open(&irq));
         COMPAT_WORKER_TEST_CHECK(!compat_vm_notification_ready());
         COMPAT_WORKER_TEST_CHECK(!compat_vm_wake_register(1, 501 + i));
         compat_worker_test_application_published = CreateEventW(NULL, TRUE, FALSE, NULL);
         COMPAT_WORKER_TEST_CHECK(compat_worker_test_application_published);
-        COMPAT_WORKER_TEST_CHECK(!mvdm_vm_executor_create(&executor));
+        COMPAT_WORKER_TEST_CHECK(!ntvdm_exe_mvdm_vm_executor_create(&executor));
         compat_worker_test_executor_register_error = errors[i];
-        COMPAT_WORKER_TEST_CHECK(!mvdm_vm_executor_submit(executor, 1, (compat_command_launch *)1,
+        COMPAT_WORKER_TEST_CHECK(!ntvdm_exe_mvdm_vm_executor_submit(executor, 1, (compat_command_launch *)1,
             compat_worker_test_executor_text(), &token) && token);
         COMPAT_WORKER_TEST_CHECK(WaitForSingleObject(compat_worker_test_application_published, 10000) == WAIT_OBJECT_0);
         COMPAT_WORKER_TEST_CHECK(!compat_vm_continuation_consume(token, 1, &completion));
         COMPAT_WORKER_TEST_CHECK(completion.error == errors[i] && !completion.exit_code);
-        mvdm_vm_executor_destroy(executor); /* Joins the completion producer. */
+        ntvdm_exe_mvdm_vm_executor_destroy(executor); /* Joins the completion producer. */
         COMPAT_WORKER_TEST_CHECK(compat_worker_test_executor_freed == freed + (LONG)i + 1);
         COMPAT_WORKER_TEST_CHECK(compat_worker_test_executor_retired == retired + (LONG)i); /* Only the partial registration needs rollback. */
         compat_worker_test_executor_register_error = 0;
@@ -1249,7 +1249,7 @@ static void compat_worker_test_returned_input_tests(void)
 
 static void compat_worker_test_executor_reuse_tests(void)
 {
-    mvdm_vm_executor *executor;
+    ntvdm_exe_mvdm_vm_executor *executor;
     uint64_t old_token, new_token, peer, serial;
     compat_vm_completion completion;
     WORD irq;
@@ -1266,8 +1266,8 @@ static void compat_worker_test_executor_reuse_tests(void)
     COMPAT_WORKER_TEST_CHECK(!compat_vm_notification_open(&irq));
     COMPAT_WORKER_TEST_CHECK(!compat_vm_notification_ready());
     COMPAT_WORKER_TEST_CHECK(!compat_vm_wake_register(1, 201));
-    COMPAT_WORKER_TEST_CHECK(!mvdm_vm_executor_create(&executor));
-    COMPAT_WORKER_TEST_CHECK(!mvdm_vm_executor_submit(executor, 1, (compat_command_launch *)1,
+    COMPAT_WORKER_TEST_CHECK(!ntvdm_exe_mvdm_vm_executor_create(&executor));
+    COMPAT_WORKER_TEST_CHECK(!ntvdm_exe_mvdm_vm_executor_submit(executor, 1, (compat_command_launch *)1,
         compat_worker_test_executor_text(), &old_token));
     COMPAT_WORKER_TEST_CHECK(WaitForSingleObject(compat_worker_test_executor_started, 10000) == WAIT_OBJECT_0);
     compat_worker_test_executor_hold_retirement = TRUE;
@@ -1275,7 +1275,7 @@ static void compat_worker_test_executor_reuse_tests(void)
     compat_vm_continuation_retire(1, 201);
     COMPAT_WORKER_TEST_CHECK(WaitForSingleObject(compat_worker_test_executor_retiring, 10000) == WAIT_OBJECT_0);
     COMPAT_WORKER_TEST_CHECK(!compat_vm_wake_register(1, 202));
-    COMPAT_WORKER_TEST_CHECK(!mvdm_vm_executor_submit(executor, 1, (compat_command_launch *)1,
+    COMPAT_WORKER_TEST_CHECK(!ntvdm_exe_mvdm_vm_executor_submit(executor, 1, (compat_command_launch *)1,
         compat_worker_test_executor_text(), &new_token));
     COMPAT_WORKER_TEST_CHECK(new_token != old_token);
     COMPAT_WORKER_TEST_CHECK(compat_worker_test_executor_send_make(executor, 1, old_token) == ERROR_OPERATION_ABORTED);
@@ -1283,7 +1283,7 @@ static void compat_worker_test_executor_reuse_tests(void)
     /* The old callback stays blocked. Only VM 2 may run and recover its key. */
     compat_worker_test_executor_hold_retirement = FALSE;
     COMPAT_WORKER_TEST_CHECK(!compat_vm_wake_register(2, 203));
-    COMPAT_WORKER_TEST_CHECK(!mvdm_vm_executor_submit(executor, 2, (compat_command_launch *)1, compat_worker_test_executor_text(), &peer));
+    COMPAT_WORKER_TEST_CHECK(!ntvdm_exe_mvdm_vm_executor_submit(executor, 2, (compat_command_launch *)1, compat_worker_test_executor_text(), &peer));
     COMPAT_WORKER_TEST_CHECK(WaitForSingleObject(compat_worker_test_executor_started, 10000) == WAIT_OBJECT_0);
     COMPAT_WORKER_TEST_CHECK(!compat_worker_test_executor_send_make(executor, 2, peer));
     COMPAT_WORKER_TEST_CHECK(SetEvent(compat_worker_test_executor_release));
@@ -1307,7 +1307,7 @@ static void compat_worker_test_executor_reuse_tests(void)
     COMPAT_WORKER_TEST_CHECK(compat_vm_continuation_consume(old_token, 1, &completion) == ERROR_NOT_FOUND);
     COMPAT_WORKER_TEST_CHECK(!compat_vm_continuation_consume(new_token, 1, &completion));
     COMPAT_WORKER_TEST_CHECK(!completion.error && completion.exit_code == 1);
-    mvdm_vm_executor_destroy(executor);
+    ntvdm_exe_mvdm_vm_executor_destroy(executor);
     COMPAT_WORKER_TEST_CHECK(compat_worker_test_executor_freed == 3 && compat_worker_test_executor_retired == 3);
     COMPAT_WORKER_TEST_CHECK(!compat_vm_notification_close());
     compat_vm_wake_reset();

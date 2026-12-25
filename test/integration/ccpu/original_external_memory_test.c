@@ -2,8 +2,8 @@
 #include <stdlib.h>
 #include <windows.h>
 #include "ntvdm-exe/session/session.h"
-#include "ntvdm-exe/softpc/include/mvdm_softpc_guest_memory.h"
-#include "ntvdm-exe/softpc/include/mvdm_dpmi_binding.h"
+#include "ntvdm-exe/softpc/mvdm_softpc_guest_memory.h"
+#include "ntvdm-exe/softpc/mvdm_dpmi_binding.h"
 #include "compat/include/physical_mapping_host.h"
 #include "compat/runtime/nt_memory_win32_interface.h"
 #include "insignia.h"
@@ -60,7 +60,7 @@ static LONG WINAPI report_exception(EXCEPTION_POINTERS *e)
 
 int main(void)
 {
-    session owner;
+    ntvdm_exe_session owner;
     uint8_t *external = VirtualAlloc(NULL, 8192,
         MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
     uint8_t *resolved;
@@ -91,15 +91,15 @@ int main(void)
     /* Successful host scrolling would re-enable the XP video-copy fill path. */
     CHECK(!nt_video_funcs.scroll_up(0, 0, 639, 399, 16, 7));
     CHECK(!nt_video_funcs.scroll_down(0, 0, 639, 399, 16, 7));
-    session_initialize(&owner, 406);
-    CHECK(external && session_activate(&owner) && session_thread_bind(&owner));
+    ntvdm_exe_session_initialize(&owner, 406);
+    CHECK(external && ntvdm_exe_session_activate(&owner) && ntvdm_exe_session_thread_bind(&owner));
     gdp = setup_global_data_ptr();
     CHECK(gdp != NULL);
-    CHECK(ntvdm_dpmi_initialize());
+    CHECK(ntvdm_exe_dpmi_initialize());
     report("before sas_init\n");
     sas_init(0x200000);
     report("after sas_init\n");
-    CHECK(session_guest_memory_begin(&owner));
+    CHECK(ntvdm_exe_session_guest_memory_begin(&owner));
     setup_vga_globals();
     {
         ULONG before, after, largest, result = 0xdeadbeef;
@@ -361,10 +361,10 @@ int main(void)
         CHECK(DeleteObject(bitmap) && DeleteDC(dc));
         report("real DIB GDI/guest bidirectional sharing PASS\n");
     }
-    session_guest_memory_end(&owner);
+    ntvdm_exe_session_guest_memory_end(&owner);
     sas_term();
     free(gdp);
-    CHECK(session_thread_unbind(&owner) && session_dispose_with_reason(&owner,NULL,NULL));
+    CHECK(session_thread_unbind(&owner) && ntvdm_exe_session_dispose_with_reason(&owner,NULL,NULL));
     CHECK(VirtualFree(external, 0, MEM_RELEASE));
     report("original add/remove unaligned sharing and normal-backing PASS\n");
     return 0;

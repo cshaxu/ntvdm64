@@ -6,10 +6,10 @@
 #include <windows.h>
 #undef CreateThread
 
-#include "ntvdm-exe/softpc/include/mvdm_dpmi_binding.h"
+#include "ntvdm-exe/softpc/mvdm_dpmi_binding.h"
 #include "compat/guest-memory/mvdm_softpc_effective_address_interface.h"
 #include "compat/include/physical_mapping_host.h"
-#include "ntvdm-exe/softpc/include/mvdm_softpc_guest_memory.h"
+#include "ntvdm-exe/softpc/mvdm_softpc_guest_memory.h"
 extern int mvdm_softpc_guest_memory_range_valid(uint32_t, uint32_t, int);
 #include "insignia.h"
 #include "host_def.h"
@@ -36,41 +36,41 @@ static void mvdm_softpc_execution_close_original_host(void)
 {
     host_applClose();
 }
-static int mvdm_softpc_execution_run_until_return(session *owner)
+static int mvdm_softpc_execution_run_until_return(ntvdm_exe_session *owner)
 {
     int did_bind = 0;
     int did_memory_bind = 0;
 
-    if (owner == NULL || !session_valid(owner) ||
-        owner->host_context.state != SESSION_STATE_ACTIVE ||
-        owner->machine_backend != SESSION_MACHINE_BACKEND_SOFTPC)
+    if (owner == NULL || !ntvdm_exe_session_valid(owner) ||
+        owner->host_context.state != NTVDM_EXE_SESSION_STATE_ACTIVE ||
+        owner->machine_backend != NTVDM_EXE_SESSION_MACHINE_BACKEND_SOFTPC)
         return 0;
 
     if (!compat_console_softpc_text_video_bind(&mvdm_original_text_video_provider) ||
-            !compat_wow_hard_error_bind(ntvdm_present_hard_error) ||
+            !compat_wow_hard_error_bind(ntvdm_exe_present_hard_error) ||
             !compat_worker_termination_bind(host_applClose)) return 0;
 
     if (session_thread_current() != owner) {
-        if (!session_thread_bind_owned(owner,
-                SESSION_THREAD_BINDING_SOFTPC_ENTRY)) return 0;
+        if (!ntvdm_exe_session_thread_bind_owned(owner,
+                NTVDM_EXE_SESSION_THREAD_BINDING_SOFTPC_ENTRY)) return 0;
         did_bind = 1;
     }
 
-    if (!session_guest_memory_begin(owner)) {
+    if (!ntvdm_exe_session_guest_memory_begin(owner)) {
         if (did_bind) (void)session_thread_unbind(owner);
         return 0;
     }
     did_memory_bind = 1;
 
-    if (!session_arm_termination_escape(owner)) {
-        if (did_memory_bind) session_guest_memory_end(owner);
+    if (!ntvdm_exe_session_arm_termination_escape(owner)) {
+        if (did_memory_bind) ntvdm_exe_session_guest_memory_end(owner);
         if (did_bind) (void)session_thread_unbind(owner);
         return 0;
     }
     if (setjmp(owner->termination_escape) != 0) {
         mvdm_softpc_execution_close_original_host();
-        session_disarm_termination_escape(owner);
-        if (did_memory_bind) session_guest_memory_end(owner);
+        ntvdm_exe_session_disarm_termination_escape(owner);
+        if (did_memory_bind) ntvdm_exe_session_guest_memory_end(owner);
         if (did_bind) (void)session_thread_unbind(owner);
         return 1;
     }
@@ -79,8 +79,8 @@ static int mvdm_softpc_execution_run_until_return(session *owner)
      * original CCPU boundary.  This bridge owns no CPU, BOP or BIOS meaning. */
     host_start_cpu();
     mvdm_softpc_execution_close_original_host();
-    session_disarm_termination_escape(owner);
-    if (did_memory_bind) session_guest_memory_end(owner);
+    ntvdm_exe_session_disarm_termination_escape(owner);
+    if (did_memory_bind) ntvdm_exe_session_guest_memory_end(owner);
 
     if (did_bind) (void)session_thread_unbind(owner);
     return 1;
@@ -281,7 +281,7 @@ static DWORD WINAPI fixture_native_clock_writer(void *context)
     return 1;
 }
 
-static int fixture_high_linear_page(session *owner)
+static int fixture_high_linear_page(ntvdm_exe_session *owner)
 {
     ULONG allocation = 0;
     IU32 directory, table, first, second, pde, pte;
@@ -328,7 +328,7 @@ static int fixture_high_linear_page(session *owner)
     second = allocation + 5u * 4096u;
     pde = directory + ((linear >> 22) * 4u);
     pte = table + (((linear >> 12) & 1023u) * 4u);
-    if (!session_guest_memory_begin(owner)) goto done;
+    if (!ntvdm_exe_session_guest_memory_begin(owner)) goto done;
     memory_bound = 1;
     /* Start with empty tables, then one read-only user page and an adjacent
      * writable user page with deliberately noncontiguous physical backing. */
@@ -718,7 +718,7 @@ done:
     if (external_registered &&
         VdmRemoveVirtualMemory(external_address) != STATUS_SUCCESS) passed = 0;
     if (external_page != NULL) VirtualFree(external_page, 0, MEM_RELEASE);
-    if (memory_bound) session_guest_memory_end(owner);
+    if (memory_bound) ntvdm_exe_session_guest_memory_end(owner);
     if (VdmFreeVirtualMemory(allocation) != STATUS_SUCCESS) passed = 0;
     if (passed && !fixture_stdout("CCPU_HIGH_LINEAR_PAGE_BOUNDARY_OK\r\n")) passed = 0;
     return passed;
@@ -796,18 +796,18 @@ static int fixture_option_rom_entry(void)
 
 int main(void)
 {
-    session physical_owner;
-    if (!ntvdm_dpmi_initialize()) return 1;
+    ntvdm_exe_session physical_owner;
+    if (!ntvdm_exe_dpmi_initialize()) return 1;
     /* The program uses ordinary original CCPU decode and SAS RAM access
      * before its `D6 FE` exit.  `c_main.c` advances IP before calling
      * c_cpu_unsimulate(), which returns through the original CCPU TLS
      * simulation frame. */
     SetUnhandledExceptionFilter(fixture_unhandled_exception);
     fputs("sas-init\n", stderr);
-    session_initialize(&physical_owner, 2u);
-    if (!session_select_machine_backend(&physical_owner, SESSION_MACHINE_BACKEND_SOFTPC) ||
-        !session_activate(&physical_owner) ||
-        !session_thread_bind(&physical_owner)) return 1;
+    ntvdm_exe_session_initialize(&physical_owner, 2u);
+    if (!ntvdm_exe_session_select_machine_backend(&physical_owner, NTVDM_EXE_SESSION_MACHINE_BACKEND_SOFTPC) ||
+        !ntvdm_exe_session_activate(&physical_owner) ||
+        !ntvdm_exe_session_thread_bind(&physical_owner)) return 1;
     sas_init(UINT32_C(0x00200000));
     if (Sas.Sas_hw_at != cSasPtrs.Sas_hw_at ||
         Sas.Sas_store != cSasPtrs.Sas_store ||
@@ -926,7 +926,7 @@ int main(void)
                 UINT32_C(0xffffffff), &resolved_page)) {
             fputs("external physical-page binding accepted invalid span\n", stderr);
             (void)session_thread_unbind(&physical_owner);
-            (void)session_dispose_with_reason(&physical_owner,NULL,NULL);
+            (void)ntvdm_exe_session_dispose_with_reason(&physical_owner,NULL,NULL);
             sas_term();
             (void)VirtualFree(external_page, 0u, MEM_RELEASE);
             return 1;
@@ -1281,7 +1281,7 @@ int main(void)
     {
         int passed = fixture_host_close_calls == 1u && fixture_high_linear_page(&physical_owner);
         sas_term();
-        if (!session_thread_unbind(&physical_owner) || !session_dispose_with_reason(&physical_owner,NULL,NULL)) return 1;
+        if (!session_thread_unbind(&physical_owner) || !ntvdm_exe_session_dispose_with_reason(&physical_owner,NULL,NULL)) return 1;
         return passed ? 0 : 1;
     }
 }

@@ -1,6 +1,6 @@
 #include "compat/include/thread_start_compat.h"
-struct session;
-struct session *__cdecl session_thread_current(void);
+struct ntvdm_exe_session;
+struct ntvdm_exe_session *__cdecl session_thread_current(void);
 
 /* The loader enters the production redirector DLL entry. The DLL uses
  * the outer fixture's exported compatibility entry and bound host context. */

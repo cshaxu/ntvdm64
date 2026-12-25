@@ -2,7 +2,7 @@
 wow_unit(obj_callpr32_obj "${original}/i386/callpr32.asm" "/DDBG=0")
 target_include_directories(obj_callpr32_obj PRIVATE "${wow_sdk_um}")
 set_property(SOURCE "${original}/i386/callpr32.asm" APPEND PROPERTY OBJECT_DEPENDS "${wow_callconv}")
-wow_unit(obj_wow32-dll_wow_task_termination_obj "${NTVDM_REPO}/src/wow32-dll/source/wow_task_termination.c"
+wow_unit(obj_wow32-dll_wow_task_termination_obj "${NTVDM_REPO}/src/wow32-dll/wow_task_termination.c"
   "${wow_cflags} /D_USER32_ /FI \"${compat}/wow/wow_gdi_lifetime_interface.h\"")
 list(PREPEND objects "$<TARGET_OBJECTS:obj_callpr32_obj>" "$<TARGET_OBJECTS:obj_wow32-dll_wow_task_termination_obj>")
 

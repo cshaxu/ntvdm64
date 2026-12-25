@@ -1,5 +1,5 @@
 #include "../../../../support/guest_memory_provider.h"
-#include "ntvdm-exe/softpc/include/mvdm_softpc_guest_memory.h"
+#include "ntvdm-exe/softpc/mvdm_softpc_guest_memory.h"
 #include "compat/include/guest_memory_access.h"
 #include "compat/include/host_context.h"
 #include <stdio.h>

@@ -50,7 +50,7 @@ Read-only inputs:
   binding signals a present task idle event and otherwise clears FIRSTIDLE.
   This existing path is the first reuse candidate, not a reason to add a
   window observer as a production readiness protocol.
-- Existing [service binding](../../../src/ntsrv-exe/opennt/source/base_service.c)
+- Existing [service binding](../../../src/ntsrv-exe/service/base_service.c)
   sets UserNotifyProcessCreate=NULL. service_abandon_launch distinguishes
   claimed reservations from pending unclaimed creation, and only the latter
   uses original UNDO_CREATION. Audit both new-worker and reused-WOW paths

@@ -2,19 +2,19 @@
 
 ## Current Work
 
-**Active: M0 T516 S6** — E layer peer ownership and permanent checks.
+**Active: M0 T516 S7** — F layer host ownership and permanent checks.
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T516 S6 Ordinary Mode, P4 |
+| Identifier Mode | M0 T516 S7 Ordinary Mode, P4 |
 | Candidate Proposal | [Component governance](../proposals/proposal-component-symmetry-001.md) |
-| Admission And Approval | Owner closed S5 and approved S6 including Large and push. |
-| Objective | Align both channel roles, separate service and input lifetimes, enforce peer boundaries. |
+| Admission And Approval | Owner closed S6 and approved S7 including Large and push. |
+| Objective | Align all eleven host image owners and enforce test, name and dependency symmetry. |
 | Non-goals | Frozen trees, vendor internals, functional changes, wire or export changes. |
-| Reference Baseline | fb81a21bc5, SoftPC 6bfbb8ddca2a. |
-| Files And ABI Surface | frontend-base, worker-base, consumers, build and gates. Keep external bindings. |
+| Reference Baseline | 212a1bed05, SoftPC 6bfbb8ddca2a. |
+| Files And ABI Surface | F sources, tests, consumers, build and gates. Keep external bindings. |
 | Applicable Rules | Execution, architecture, coding, documentation and source policy. |
 | Verification | Positive and negative checks, all layers Large (shared build and gate infrastructure), dual hashes and remote. |
 | Expected Markers | No stale consumers, test coverage preserved, version 0.0.516. |
@@ -22,13 +22,16 @@
 | Reporting Requirements | Name and path map, exceptions, scope, delivery and limitations. |
 | Stop Conditions | Missing binding, excluded edits, regression or publication failure. |
 | Exit Criteria | Scoped gates, reviewed diff, publish, commit and push. |
-| Original Owner Request | Align both E components with SoftPC and establish permanent gates. |
+| Original Owner Request | Align the eleven F components with SoftPC and establish permanent gates. |
 | Similar-Issue Sweep | Build graph, fixtures, cross-owner includes and names. |
 
-## S6 Verification
+## S7 Verification
 
-[Peer contracts and delivery](../etc/evidence/t516-s6.md).
-t516s6a Large passed 52/52 with 1042 unit runs. Both destinations verified. S6 awaits owner closure.
+[Host evidence](../etc/evidence/t516-s7.md). t516s7e Large 52/52, 1043 units, dual hashes verified.
+
+## S6 Closure Record
+
+[S6](../etc/evidence/t516-s6.md) 212a1bed05, t516s6a Large 52/52, 1042 units.
 
 ## S5 Closure Record
 

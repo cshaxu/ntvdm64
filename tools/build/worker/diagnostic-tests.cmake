@@ -116,7 +116,7 @@ set(bridge_fixture "${CMAKE_BINARY_DIR}/${continuation_dir}/bridge.c")
 file(CONFIGURE OUTPUT "${bridge_fixture}" CONTENT "${bridge_direct}" @ONLY)
 worker_unit("${continuation_dir}/bridge.obj" "${bridge_fixture}" "${bridge_flags}")
 worker_unit("${continuation_dir}/binding.obj"
-  "${NTVDM_REPO}/src/ntvdm-exe/command/source/mvdm_command_binding.c"
+  "${NTVDM_REPO}/src/ntvdm-exe/command/command_launch.c"
   "${profile_25} /DcmdXformEnvironment=test_cmd_environment")
 worker_unit("${continuation_dir}/bop.obj"
   "${NTVDM_REPO}/src/mvdm-host/softpc.new/host/src/nt_bop.c"
@@ -124,7 +124,7 @@ worker_unit("${continuation_dir}/bop.obj"
 worker_unit("${continuation_dir}/io.obj" "${NTVDM_REPO}/test/compat/vm/io_operation_observer.c" "${bridge_flags}")
 worker_unit("${continuation_dir}/witness.obj"
   "${NTVDM_REPO}/test/integration/ntvdm64-386/host-continuation.c"
-  "${bridge_flags} /I\"${NTVDM_REPO}/src/ntvdm-exe/softpc/include\"")
+  "${bridge_flags} /I\"${NTVDM_REPO}/src/ntvdm-exe/softpc\"")
 get_target_property(continuation_inputs image_ntvdm_exe WORKER_LINK_INPUTS)
 get_target_property(continuation_dependencies image_ntvdm_exe WORKER_LINK_DEPENDS)
 get_property(continuation_prefix GLOBAL PROPERTY image_ntvdm_exe_prefix)

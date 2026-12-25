@@ -11,7 +11,7 @@ foreach(name IN ITEMS wow_native_input_group_fixture wow_native_input_focus_fixt
   set_target_properties(${name}_object PROPERTIES EXCLUDE_FROM_ALL TRUE)
   target_compile_options(${name}_object PRIVATE /nologo /MT /O2 /Gz /W4)
   target_include_directories(${name}_object PRIVATE "${wow_bindings}" "${NTVDM_REPO}/src"
-    "${NTVDM_REPO}/src/wow32-dll/include" "${NTVDM_REPO}/src/compat/include")
+    "${NTVDM_REPO}/src/wow32-dll" "${NTVDM_REPO}/src/compat/include")
   if(name STREQUAL "wow_input_lifetime_fixture")
     target_compile_options(${name}_object PRIVATE /WX)
   endif()

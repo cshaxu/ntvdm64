@@ -702,10 +702,10 @@ try {
             await gate('ntvdm-export-ordinals', async () => {
                 const verifier = 'test/integration/observation/verify-ntvdm-export-ordinals.mjs';
                 await node(verifier, [
-                    path.join(binary, 'ntvdm.exe'), path.join(repo, 'src/ntvdm-exe/ntvdm-export-ordinals.csv'), '155,156,157,158,159,160,161,162,165,167,169,171,172,173,175,177,178,179,181,182,183,184,186,189,190,191,192,194,195,196,199,200,275,311,312,313,314,315,316,317,318,319,320,321,322,323'
+                    path.join(binary, 'ntvdm.exe'), path.join(repo, 'src/ntvdm-exe/export_ordinals.csv'), '155,156,157,158,159,160,161,162,165,167,169,171,172,173,175,177,178,179,181,182,183,184,186,189,190,191,192,194,195,196,199,200,275,311,312,313,314,315,316,317,318,319,320,321,322,323'
                 ], { stdout: report('ntvdm-export-ordinals.txt') });
                 await node(verifier, [
-                    path.join(binary, 'WOW32.DLL'), path.join(repo, 'src/wow32-dll/wow32-export-ordinals.csv'),
+                    path.join(binary, 'WOW32.DLL'), path.join(repo, 'src/wow32-dll/export_ordinals.csv'),
                     '1,4,5,6,7,8,9,10,11,12,13,14,15,16,17,20,21,22,23,24'
                 ], { stdout: report('wow32-export-ordinals.txt') });
             });

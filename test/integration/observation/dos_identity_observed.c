@@ -24,10 +24,10 @@ static void identity_record(const char *event, USHORT psp)
     uint32_t linear = (uint32_t)psp << 4, physical = linear;
     uint8_t access = (c_getCPL() == 3 ? 2 : 0) | (c_getVM() ? 4 : 0);
     int mapped = !c_getPG() || xtrn2phy(linear, access, &physical);
-    ntvdm_dos_occurrence *slot = registered ? active_psp(registered, psp) : NULL;
+    ntvdm_exe_dos_occurrence *slot = registered ? ntvdm_exe_active_psp(registered, psp) : NULL;
     unsigned char header[48] = {0};
     mvdm_guest_location_lease view;
-    int readable = read_segment(psp, sizeof(header), &view);
+    int readable = ntvdm_exe_read_segment(psp, sizeof(header), &view);
     if (readable) {
         CopyMemory(header, view.bytes, sizeof(header));
         readable = mvdm_guest_location_release(&view, 0);

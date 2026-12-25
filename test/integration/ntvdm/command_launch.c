@@ -2,7 +2,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "ntvdm-exe/command/include/command_launch.h"
+#include "ntvdm-exe/command/command_launch.h"
 #include "compat/command/mvdm_command_native_child_interface.h"
 #include "common/native-hook/context_interface.h"
 #include "common/protocol/command_environment_interface.h"
@@ -26,8 +26,8 @@ DWORD common_native_hook_context_paths(common_native_hook_context *context)
 { ZeroMemory(context,sizeof(*context));return 0; }
 DWORD common_native_hook_install(HANDLE child,const common_native_hook_context *context,DWORD mode)
 { (void)child;(void)context;(void)mode;return install_error; }
-struct session;
-BOOL ntvdm_console_inherit_launch_capabilities(struct session *owner,HANDLE *a,HANDLE *b)
+struct ntvdm_exe_session;
+BOOL ntvdm_exe_console_inherit_launch_capabilities(struct ntvdm_exe_session *owner,HANDLE *a,HANDLE *b)
 { (void)owner;InterlockedIncrement(&ambient_reads);*a=*b=NULL;SetLastError(ERROR_INVALID_STATE);return FALSE; }
 DWORD compat_console_handle_kind(HANDLE stream)
 { return stream==endpoint ? 2 : 0; }
@@ -71,7 +71,7 @@ typedef struct job { compat_command_launch *request;HANDLE context[2];PROCESS_IN
 static DWORD WINAPI launch(void *argument)
 {
     job *j=argument;
-    j->error=ntvdm_command_launch_start(j->request,j->context[0],j->context[1],0,&j->process);
+    j->error=ntvdm_exe_command_launch_start(j->request,j->context[0],j->context[1],0,&j->process);
     return 0;
 }
 
@@ -157,7 +157,7 @@ int main(int argc,char **argv)
         CloseHandle(writers[i]);
         {
             PROCESS_INFORMATION rejected={0};
-            CHECK(ntvdm_command_launch_start(jobs[i].request,NULL,NULL,0,&rejected)==ERROR_INVALID_PARAMETER);
+            CHECK(ntvdm_exe_command_launch_start(jobs[i].request,NULL,NULL,0,&rejected)==ERROR_INVALID_PARAMETER);
             CHECK(!rejected.hProcess && !rejected.hThread);
         }
     }
@@ -175,7 +175,7 @@ int main(int argc,char **argv)
         CHECK(GetExitCodeProcess(jobs[i].process.hProcess,&code));
         printf("request %u child exit=%lu\n",i,code);CHECK(code==(DWORD)'A'+i);
         CHECK(ReadFile(readers[i],output,sizeof(output),&bytes,NULL));CHECK(bytes==1 && output[0]==(char)('A'+i));
-        CHECK(ntvdm_command_launch_start(jobs[i].request,caps[0],caps[1],0,&rejected)==ERROR_INVALID_STATE);
+        CHECK(ntvdm_exe_command_launch_start(jobs[i].request,caps[0],caps[1],0,&rejected)==ERROR_INVALID_STATE);
         CloseHandle(jobs[i].process.hThread);CloseHandle(jobs[i].process.hProcess);
         CloseHandle(readers[i]);CloseHandle(threads[i]);
         compat_command_launch_destroy(jobs[i].request);
@@ -191,7 +191,7 @@ int main(int argc,char **argv)
         CHECK(!compat_command_launch_prepare(COMPAT_COMMAND_SERVICE_INTERACTIVE,"C:\\shell space\\chosen.exe",
             "\0",2,cwd,streams,&bad));
         endpoint=NULL;CloseHandle(output_endpoint);
-        CHECK(!ntvdm_command_launch_start(bad,caps[0],caps[1],CREATE_SUSPENDED,&process));
+        CHECK(!ntvdm_exe_command_launch_start(bad,caps[0],caps[1],CREATE_SUSPENDED,&process));
         CHECK(WaitForSingleObject(process.hProcess,0)==WAIT_TIMEOUT);
         CHECK(ResumeThread(process.hThread)!=(DWORD)-1);
         CHECK(WaitForSingleObject(process.hProcess,10000)==WAIT_OBJECT_0);
@@ -211,9 +211,9 @@ int main(int argc,char **argv)
         PROCESS_INFORMATION process={0};
         CHECK(!compat_command_launch_prepare(0,"x","\0",2,cwd,streams,&bad));
         if(i)install_error=ERROR_ACCESS_DENIED;else path_error=ERROR_FILE_NOT_FOUND;
-        CHECK(ntvdm_command_launch_start(bad,caps[0],caps[1],0,&process)==(DWORD)(i ? ERROR_ACCESS_DENIED : ERROR_FILE_NOT_FOUND));
+        CHECK(ntvdm_exe_command_launch_start(bad,caps[0],caps[1],0,&process)==(DWORD)(i ? ERROR_ACCESS_DENIED : ERROR_FILE_NOT_FOUND));
         CHECK(!process.hProcess && !process.hThread);
-        CHECK(ntvdm_command_launch_start(bad,caps[0],caps[1],0,&process)==ERROR_INVALID_STATE);
+        CHECK(ntvdm_exe_command_launch_start(bad,caps[0],caps[1],0,&process)==ERROR_INVALID_STATE);
         path_error=install_error=0;compat_command_launch_destroy(bad);
     }
     CloseHandle(caps[0]);CloseHandle(caps[1]);

@@ -1,6 +1,6 @@
 # Preserve original CPU40 exports and the released private ordinal ABI.
 set(export_source "${NTVDM_REPO}/src/mvdm-host/softpc.new/obj.vdm/ntvdm.src")
-set(ordinal_source "${NTVDM_REPO}/src/ntvdm-exe/ntvdm-export-ordinals.csv")
+set(ordinal_source "${NTVDM_REPO}/src/ntvdm-exe/export_ordinals.csv")
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
   "${export_source}" "${ordinal_source}" "${CMAKE_CURRENT_LIST_DIR}/private-exports.def")
 file(MAKE_DIRECTORY "${CMAKE_BINARY_DIR}/generated")

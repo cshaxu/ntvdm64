@@ -8,11 +8,11 @@
 
 /* Select one exported capability for existing lifecycle scenarios. All role,
  * authentication and rights decisions remain in the actual Connect provider. */
-DWORD fixture_connection_control(BOOL console,OPENNT_BASE_CONNECTION *connection,
+DWORD fixture_connection_control(BOOL console,ntsrv_exe_base_connection *connection,
     DWORD pid,DWORD generation,HANDLE *selected)
 {
     HANDLE shutdown=NULL,close=NULL,task_close=NULL;
-    DWORD error=OpenNtBaseServiceConnectionControls(connection,pid,generation,&shutdown,&close,&task_close);
+    DWORD error=ntsrv_exe_base_service_connection_controls(connection,pid,generation,&shutdown,&close,&task_close);
     *selected=console ? close : shutdown;
     if(console ? shutdown!=NULL : close!=NULL)CloseHandle(console ? shutdown : close);
     if(task_close)CloseHandle(task_close);
@@ -21,82 +21,82 @@ DWORD fixture_connection_control(BOOL console,OPENNT_BASE_CONNECTION *connection
 
 int fixture_parent_resume_origin(void)
 {
-    OPENNT_BASE_SERVICE *service=OpenNtBaseServiceStart();
-    OPENNT_BASE_CONNECTION *root=NULL,*parent=NULL,*caller=NULL;
+    ntsrv_exe_base_service *service=ntsrv_exe_base_service_start();
+    ntsrv_exe_base_connection *root=NULL,*parent=NULL,*caller=NULL;
     HANDLE self=NULL,native=NULL,dos=NULL,again=NULL;
     HANDLE target=NULL,receipt=NULL;DWORD request=0;
     PROCESS_INFORMATION children[2]={{0}};STARTUPINFOW startup={sizeof(startup)};
     WCHAR image[MAX_PATH],command[MAX_PATH+32];DWORD i;
     DWORD rg=0,pg=0,cg=0;BOOL required=FALSE;
-    OPENNT_BASE_WORKER_WATCH parent_watch={0};
+    ntsrv_exe_base_worker_watch parent_watch={0};
 #define ORIGIN_CHECK(x) do {if(!(x)){fprintf(stderr,"FAIL origin %d\n",__LINE__);return 1;}}while(0)
     self=OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION|SYNCHRONIZE,FALSE,GetCurrentProcessId());
     ORIGIN_CHECK(service && self);
-    ORIGIN_CHECK(!OpenNtBaseServiceConnect(service,self,&root,&rg));
+    ORIGIN_CHECK(!ntsrv_exe_base_service_connect(service,self,&root,&rg));
     ORIGIN_CHECK(GetModuleFileNameW(NULL,image,ARRAYSIZE(image)));
     for(i=0;i<2;++i) {
         ORIGIN_CHECK(swprintf_s(command,ARRAYSIZE(command),L"\"%ls\" --reservation-child",image)>0);
         ORIGIN_CHECK(CreateProcessW(NULL,command,NULL,NULL,FALSE,CREATE_SUSPENDED|CREATE_NO_WINDOW,
             NULL,NULL,&startup,&children[i]));
     }
-    ORIGIN_CHECK(!OpenNtBaseServiceConnect(service,children[0].hProcess,&parent,&pg));
-    ORIGIN_CHECK(!OpenNtBaseServiceConnect(service,children[1].hProcess,&caller,&cg));
+    ORIGIN_CHECK(!ntsrv_exe_base_service_connect(service,children[0].hProcess,&parent,&pg));
+    ORIGIN_CHECK(!ntsrv_exe_base_service_connect(service,children[1].hProcess,&caller,&cg));
     EnterCriticalSection(&service->lock);
     root->frontend.capability=CreateEventW(NULL,TRUE,FALSE,NULL);
-    if(service_publish_frontend(&root->frontend))return 1;
+    if(ntsrv_exe_service_publish_frontend(&root->frontend))return 1;
     ORIGIN_CHECK(root->frontend.capability);
-    ORIGIN_CHECK(OpenNtBaseServicePeer(root,GetCurrentProcessId(),rg));
-    ORIGIN_CHECK(!OpenNtBaseServicePeer(root,children[0].dwProcessId,rg));
-    ORIGIN_CHECK(!OpenNtBaseServicePeer(root,GetCurrentProcessId(),pg));
+    ORIGIN_CHECK(ntsrv_exe_base_service_peer(root,GetCurrentProcessId(),rg));
+    ORIGIN_CHECK(!ntsrv_exe_base_service_peer(root,children[0].dwProcessId,rg));
+    ORIGIN_CHECK(!ntsrv_exe_base_service_peer(root,GetCurrentProcessId(),pg));
     common_frontend_key stale=root->frontend.key;
-    ORIGIN_CHECK(service_find_frontend(root,&stale)==&root->frontend);
-    ORIGIN_CHECK(!service_find_frontend(parent,&stale));
+    ORIGIN_CHECK(ntsrv_exe_service_find_frontend(root,&stale)==&root->frontend);
+    ORIGIN_CHECK(!ntsrv_exe_service_find_frontend(parent,&stale));
     stale.generation=pg;
-    ORIGIN_CHECK(!service_find_frontend(root,&stale));
-    ORIGIN_CHECK(!service_acquire_console_context(&root->frontend,NULL,pg,&native));
-    ORIGIN_CHECK(!service_acquire_console_context(&root->frontend,NULL,rg,&dos));
-    ORIGIN_CHECK(!service_acquire_console_context(&root->frontend,NULL,pg,&again));
+    ORIGIN_CHECK(!ntsrv_exe_service_find_frontend(root,&stale));
+    ORIGIN_CHECK(!ntsrv_exe_service_acquire_console_context(&root->frontend,NULL,pg,&native));
+    ORIGIN_CHECK(!ntsrv_exe_service_acquire_console_context(&root->frontend,NULL,rg,&dos));
+    ORIGIN_CHECK(!ntsrv_exe_service_acquire_console_context(&root->frontend,NULL,pg,&again));
     LeaveCriticalSection(&service->lock);
     ORIGIN_CHECK(!fixture_join(caller,children[1].dwProcessId,cg,root->frontend.capability,native));
     ORIGIN_CHECK(caller->execution_worker_generation==pg);
     EnterCriticalSection(&service->lock);
     parent->native_worker=TRUE;parent->native_inflight=1;
     parent_watch.process=parent->process;parent_watch.service=service;
-    parent_watch.kind=OPENNT_BASE_WORKER_NATIVE;
-    ORIGIN_CHECK(!service_bind_frontend_watch(&parent_watch,&root->frontend));
+    parent_watch.kind=NTSRV_EXE_BASE_WORKER_NATIVE;
+    ORIGIN_CHECK(!ntsrv_exe_service_bind_frontend_watch(&parent_watch,&root->frontend));
     InsertTailList(&service->worker_watches,&parent_watch.link);
-    ORIGIN_CHECK(service_worker_root(parent)==root->frontend.key.instance && service_root_has_worker(root));
-    ORIGIN_CHECK(service_prepare_parent_resume(caller,root->frontend.key.instance,&required)==ERROR_INVALID_STATE);
+    ORIGIN_CHECK(ntsrv_exe_service_worker_root(parent)==root->frontend.key.instance && ntsrv_exe_service_root_has_worker(root));
+    ORIGIN_CHECK(ntsrv_exe_service_prepare_parent_resume(caller,root->frontend.key.instance,&required)==ERROR_INVALID_STATE);
     caller->dos_completion_read=TRUE;
-    ORIGIN_CHECK(service_prepare_parent_resume(caller,root->frontend.key.instance+1,&required)==ERROR_INVALID_STATE);
-    ORIGIN_CHECK(!service_prepare_parent_resume(caller,root->frontend.key.instance,&required) && required);
+    ORIGIN_CHECK(ntsrv_exe_service_prepare_parent_resume(caller,root->frontend.key.instance+1,&required)==ERROR_INVALID_STATE);
+    ORIGIN_CHECK(!ntsrv_exe_service_prepare_parent_resume(caller,root->frontend.key.instance,&required) && required);
     ORIGIN_CHECK(caller->selected_native_generation==pg);
     /* A completed PIF leaves the launcher on the child's Console. Resume
      * restores only that launcher's association to its authenticated parent. */
     caller->retained_frontend_root=root->frontend.key.instance;
     caller->console=(HANDLE)(ULONG_PTR)0x712;
-    ORIGIN_CHECK(!service_prepare_parent_resume(caller,root->frontend.key.instance,&required) && required);
+    ORIGIN_CHECK(!ntsrv_exe_service_prepare_parent_resume(caller,root->frontend.key.instance,&required) && required);
     ORIGIN_CHECK(caller->console==parent->console);
-    ORIGIN_CHECK(!OpenNtBaseServiceRetainCommandWorker(caller,children[1].dwProcessId,cg,&target));
+    ORIGIN_CHECK(!ntsrv_exe_base_service_retain_command_worker(caller,children[1].dwProcessId,cg,&target));
     ORIGIN_CHECK(GetProcessId(target)==children[0].dwProcessId);
     CloseHandle(target);target=NULL;
     caller->console=(HANDLE)(ULONG_PTR)0x712;
     caller->dos_completion_read=FALSE;
-    ORIGIN_CHECK(service_prepare_parent_resume(caller,root->frontend.key.instance,&required)==ERROR_INVALID_STATE);
+    ORIGIN_CHECK(ntsrv_exe_service_prepare_parent_resume(caller,root->frontend.key.instance,&required)==ERROR_INVALID_STATE);
     ORIGIN_CHECK(caller->console==(HANDLE)(ULONG_PTR)0x712);
-    ORIGIN_CHECK(OpenNtBaseServiceRetainCommandWorker(caller,children[1].dwProcessId,cg,&target)==ERROR_PROCESS_ABORTED && !target);
+    ORIGIN_CHECK(ntsrv_exe_base_service_retain_command_worker(caller,children[1].dwProcessId,cg,&target)==ERROR_PROCESS_ABORTED && !target);
     caller->dos_completion_read=TRUE;
     caller->execution_worker_generation=rg;
-    ORIGIN_CHECK(OpenNtBaseServiceRetainCommandWorker(caller,children[1].dwProcessId,cg,&target)==ERROR_PROCESS_ABORTED && !target);
+    ORIGIN_CHECK(ntsrv_exe_base_service_retain_command_worker(caller,children[1].dwProcessId,cg,&target)==ERROR_PROCESS_ABORTED && !target);
     caller->execution_worker_generation=pg;
     caller->retained_frontend_root=root->frontend.key.instance+1;
-    ORIGIN_CHECK(service_prepare_parent_resume(caller,root->frontend.key.instance+1,&required)==ERROR_INVALID_STATE);
+    ORIGIN_CHECK(ntsrv_exe_service_prepare_parent_resume(caller,root->frontend.key.instance+1,&required)==ERROR_INVALID_STATE);
     ORIGIN_CHECK(caller->console==(HANDLE)(ULONG_PTR)0x712);
-    ORIGIN_CHECK(OpenNtBaseServiceRetainCommandWorker(caller,children[1].dwProcessId,cg,&target)!=ERROR_SUCCESS && !target);
+    ORIGIN_CHECK(ntsrv_exe_base_service_retain_command_worker(caller,children[1].dwProcessId,cg,&target)!=ERROR_SUCCESS && !target);
     caller->retained_frontend_root=root->frontend.key.instance;
     caller->console=NULL;
     parent->worker_failed=TRUE;
-    ORIGIN_CHECK(service_prepare_parent_resume(caller,root->frontend.key.instance,&required)==ERROR_PROCESS_ABORTED);
+    ORIGIN_CHECK(ntsrv_exe_service_prepare_parent_resume(caller,root->frontend.key.instance,&required)==ERROR_PROCESS_ABORTED);
     parent->worker_failed=FALSE;parent->native_worker=FALSE;
     caller->retained_frontend_root=0;
     caller->selected_native_generation=0;
@@ -106,26 +106,26 @@ int fixture_parent_resume_origin(void)
     ORIGIN_CHECK(caller->execution_worker_generation==rg);
     EnterCriticalSection(&service->lock);
     root->process.fVDM=TRUE;
-    ORIGIN_CHECK(!service_prepare_parent_resume(caller,root->frontend.key.instance,&required) && !required);
-    ORIGIN_CHECK(!OpenNtBaseServiceSubmitNativeRequest(caller,children[1].dwProcessId,cg,
+    ORIGIN_CHECK(!ntsrv_exe_service_prepare_parent_resume(caller,root->frontend.key.instance,&required) && !required);
+    ORIGIN_CHECK(!ntsrv_exe_base_service_submit_native_request(caller,children[1].dwProcessId,cg,
         COMMON_CODEC_NATIVE_REQUEST_PARENT_RESUME,root->frontend.capability,NULL,&target,&receipt,&request));
     ORIGIN_CHECK(!target && !receipt && !request && !caller->dos_completion_read);
-    ORIGIN_CHECK(OpenNtBaseServiceSubmitNativeRequest(caller,children[1].dwProcessId,cg,
+    ORIGIN_CHECK(ntsrv_exe_base_service_submit_native_request(caller,children[1].dwProcessId,cg,
         COMMON_CODEC_NATIVE_REQUEST_PARENT_RESUME,root->frontend.capability,NULL,&target,&receipt,&request)==ERROR_INVALID_STATE);
     caller->dos_completion_read=TRUE;
     root->process.fVDM=FALSE;
     caller->execution_worker_generation=MAXDWORD;
-    ORIGIN_CHECK(service_prepare_parent_resume(caller,root->frontend.key.instance,&required)==ERROR_PROCESS_ABORTED);
+    ORIGIN_CHECK(ntsrv_exe_service_prepare_parent_resume(caller,root->frontend.key.instance,&required)==ERROR_PROCESS_ABORTED);
     RemoveEntryList(&parent_watch.link);
-    service_release_frontend_association(parent_watch.frontend_association);parent_watch.frontend_association=NULL;
-    ORIGIN_CHECK(!service_worker_root(parent) && !service_root_has_worker(root));
+    ntsrv_exe_service_release_frontend_association(parent_watch.frontend_association);parent_watch.frontend_association=NULL;
+    ORIGIN_CHECK(!ntsrv_exe_service_worker_root(parent) && !ntsrv_exe_service_root_has_worker(root));
     LeaveCriticalSection(&service->lock);
     ORIGIN_CHECK(fixture_join(caller,children[1].dwProcessId,cg+1,root->frontend.capability,again)==ERROR_ACCESS_DENIED);
     CloseHandle(native);CloseHandle(dos);CloseHandle(again);
-    ORIGIN_CHECK(!OpenNtBaseServiceDisconnect(caller));
-    ORIGIN_CHECK(!OpenNtBaseServiceDisconnect(parent));
-    ORIGIN_CHECK(!OpenNtBaseServiceDisconnect(root));
-    ORIGIN_CHECK(OpenNtBaseServiceIsEmpty(service) && OpenNtBaseServiceStop(service));
+    ORIGIN_CHECK(!ntsrv_exe_base_service_disconnect(caller));
+    ORIGIN_CHECK(!ntsrv_exe_base_service_disconnect(parent));
+    ORIGIN_CHECK(!ntsrv_exe_base_service_disconnect(root));
+    ORIGIN_CHECK(ntsrv_exe_base_service_is_empty(service) && ntsrv_exe_base_service_stop(service));
     CloseHandle(self);
     for(i=0;i<2;++i){ORIGIN_CHECK(TerminateProcess(children[i].hProcess,0));CloseHandle(children[i].hProcess);CloseHandle(children[i].hThread);}
     puts("PASS parent origin: authenticated bind, no premature/foreign resume, native grant, DOS no-op, failed/stale origin");
@@ -138,15 +138,15 @@ int fixture_parent_resume_origin(void)
  * its already-tested startup transfer. No substitute close implementation. */
 int fixture_management_gui(void)
 {
-    OPENNT_BASE_SERVICE *service=OpenNtBaseServiceStart();
-    OPENNT_BASE_CONNECTION *worker=NULL;
-    OPENNT_BASE_WIN32RECORD *record=NULL;
-    OPENNT_BASE_WORKER_INFO *tree=NULL;
+    ntsrv_exe_base_service *service=ntsrv_exe_base_service_start();
+    ntsrv_exe_base_connection *worker=NULL;
+    ntsrv_exe_base_win32_record *record=NULL;
+    ntsrv_exe_base_worker_info *tree=NULL;
     PROCESS_INFORMATION carrier={0},target={0};STARTUPINFOW startup={sizeof(startup)};
     WCHAR image[MAX_PATH],command[MAX_PATH+32],gui_image[MAX_PATH];
     HANDLE receipt=NULL;
     DWORD generation=0,result=1;uint32_t count=0;uint64_t epoch=0;
-    OPENNT_BASE_MANAGEMENT_KEY key={0};
+    ntsrv_exe_base_management_key key={0};
 #define GUI_CHECK(x) do {if(!(x)){fprintf(stderr,"FAIL management-gui line %d\n",__LINE__);goto cleanup;}}while(0)
     GUI_CHECK(service && GetModuleFileNameW(NULL,image,ARRAYSIZE(image)));
     swprintf_s(command,ARRAYSIZE(command),L"\"%ls\" --reservation-child",image);
@@ -172,7 +172,7 @@ int fixture_management_gui(void)
     swprintf_s(command,ARRAYSIZE(command),L"\"%ls\"",gui_image);
     GUI_CHECK(CreateProcessW(NULL,command,NULL,NULL,FALSE,CREATE_SUSPENDED,
         NULL,NULL,&startup,&target));
-    GUI_CHECK(!OpenNtBaseServiceConnect(service,carrier.hProcess,&worker,&generation));
+    GUI_CHECK(!ntsrv_exe_base_service_connect(service,carrier.hProcess,&worker,&generation));
     receipt=CreateEventW(NULL,TRUE,FALSE,NULL);GUI_CHECK(receipt);
     record=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,sizeof(*record));GUI_CHECK(record);
     record->request=17;record->gui=TRUE;lstrcpyW(record->image,L"fixture-gui.exe");
@@ -183,23 +183,23 @@ int fixture_management_gui(void)
         COMMON_PROTOCOL_NATIVE_LAUNCH_WIN32_GUI;
     InsertTailList(&worker->win32records,&record->link);
     LeaveCriticalSection(&service->lock);
-    {DWORD bind=OpenNtBaseServiceBindNativeTarget(worker,carrier.dwProcessId,generation,17,target.hProcess,receipt);
+    {DWORD bind=ntsrv_exe_base_service_bind_native_target(worker,carrier.dwProcessId,generation,17,target.hProcess,receipt);
         if(bind)fprintf(stderr,"management-gui bind=%lu\n",(unsigned long)bind);
         GUI_CHECK(!bind);}
     EnterCriticalSection(&service->lock);
     RemoveEntryList(&record->link);InsertTailList(&service->gui_records,&record->link);
     LeaveCriticalSection(&service->lock);
-    GUI_CHECK(!OpenNtBaseServiceSnapshotCopy(service,&epoch,&tree,&count) && count==1);
+    GUI_CHECK(!ntsrv_exe_base_service_snapshot_copy(service,&epoch,&tree,&count) && count==1);
     GUI_CHECK(tree[0].key.category==COMMON_PROTOCOL_MANAGEMENT_GUI_TARGET && tree[0].key.generation==generation &&
         tree[0].key.object==17 && !tree[0].parent.category && !tree[0].depth &&
         tree[0].process_id==target.dwProcessId && tree[0].kind==
         (sizeof(void *)==8 ? COMMON_PROTOCOL_MANAGEMENT_KIND_WIN64 : COMMON_PROTOCOL_MANAGEMENT_KIND_WIN32) &&
         !tree[0].actions && tree[0].started_filetime && tree[0].image[0]);
     key=tree[0].key;++key.object;
-    GUI_CHECK(OpenNtBaseServiceCloseManagementNode(service,&key)==ERROR_NOT_FOUND);
+    GUI_CHECK(ntsrv_exe_base_service_close_management_node(service,&key)==ERROR_NOT_FOUND);
     GUI_CHECK(WaitForSingleObject(target.hProcess,0)==WAIT_TIMEOUT);
     key=tree[0].key;
-    GUI_CHECK(OpenNtBaseServiceCloseManagementNode(service,&key)==ERROR_NOT_SUPPORTED);
+    GUI_CHECK(ntsrv_exe_base_service_close_management_node(service,&key)==ERROR_NOT_SUPPORTED);
     GUI_CHECK(WaitForSingleObject(target.hProcess,0)==WAIT_TIMEOUT);
     GUI_CHECK(WaitForSingleObject(carrier.hProcess,0)==WAIT_TIMEOUT);
     GUI_CHECK(WaitForSingleObject(receipt,0)==WAIT_TIMEOUT);
@@ -207,19 +207,19 @@ int fixture_management_gui(void)
      * that exit and retires the Direct observation record. */
     GUI_CHECK(TerminateProcess(target.hProcess,ERROR_CANCELLED));
     GUI_CHECK(WaitForSingleObject(target.hProcess,5000)==WAIT_OBJECT_0);
-    EnterCriticalSection(&service->lock);service_prune_gui_records(service);LeaveCriticalSection(&service->lock);
+    EnterCriticalSection(&service->lock);ntsrv_exe_service_prune_gui_records(service);LeaveCriticalSection(&service->lock);
     record=NULL;
     GUI_CHECK(WaitForSingleObject(receipt,0)==WAIT_OBJECT_0);
-    GUI_CHECK(OpenNtBaseServiceCloseManagementNode(service,&key)==ERROR_NOT_FOUND);
+    GUI_CHECK(ntsrv_exe_base_service_close_management_node(service,&key)==ERROR_NOT_FOUND);
     free(tree);tree=NULL;
-    GUI_CHECK(!OpenNtBaseServiceSnapshotCopy(service,&epoch,&tree,&count) && !count && !tree);
+    GUI_CHECK(!ntsrv_exe_base_service_snapshot_copy(service,&epoch,&tree,&count) && !count && !tree);
     result=0;
 cleanup:
     if(tree)free(tree);
     if(target.hProcess){TerminateProcess(target.hProcess,ERROR_CANCELLED);WaitForSingleObject(target.hProcess,5000);}
-    if(service){EnterCriticalSection(&service->lock);service_prune_gui_records(service);LeaveCriticalSection(&service->lock);}
-    if(worker)OpenNtBaseServiceDisconnect(worker);
-    if(service)OpenNtBaseServiceStop(service);
+    if(service){EnterCriticalSection(&service->lock);ntsrv_exe_service_prune_gui_records(service);LeaveCriticalSection(&service->lock);}
+    if(worker)ntsrv_exe_base_service_disconnect(worker);
+    if(service)ntsrv_exe_base_service_stop(service);
     if(receipt)CloseHandle(receipt);
     if(target.hThread)CloseHandle(target.hThread);if(target.hProcess)CloseHandle(target.hProcess);
     if(carrier.hProcess){TerminateProcess(carrier.hProcess,ERROR_CANCELLED);WaitForSingleObject(carrier.hProcess,5000);}
@@ -233,9 +233,9 @@ cleanup:
  * cancellation and shutdown decisions execute the production archive. */
 int fixture_shared_worker_residency(void)
 {
-    OPENNT_BASE_SERVICE *service=OpenNtBaseServiceStart();
-    OPENNT_BASE_CONNECTION *worker=NULL,*root=NULL;
-    OPENNT_BASE_WORKER_WATCH watch={0};
+    ntsrv_exe_base_service *service=ntsrv_exe_base_service_start();
+    ntsrv_exe_base_connection *worker=NULL,*root=NULL;
+    ntsrv_exe_base_worker_watch watch={0};
     PROCESS_INFORMATION child={0};STARTUPINFOW startup={sizeof(startup)};
     WCHAR image[MAX_PATH],command[MAX_PATH+32];
     DWORD generation=0,root_generation=0,index;
@@ -244,8 +244,8 @@ int fixture_shared_worker_residency(void)
     swprintf_s(command,ARRAYSIZE(command),L"\"%ls\" --reservation-child",image);
     RETIRE_CHECK(CreateProcessW(NULL,command,NULL,NULL,FALSE,CREATE_SUSPENDED|CREATE_NO_WINDOW,
         NULL,NULL,&startup,&child));
-    RETIRE_CHECK(!OpenNtBaseServiceConnect(service,child.hProcess,&worker,&generation));
-    watch.service=service;watch.kind=OPENNT_BASE_WORKER_NATIVE;
+    RETIRE_CHECK(!ntsrv_exe_base_service_connect(service,child.hProcess,&worker,&generation));
+    watch.service=service;watch.kind=NTSRV_EXE_BASE_WORKER_NATIVE;
     watch.process.ProcessHandle=child.hProcess;watch.process.SequenceNumber=generation;
     watch.shutdown=CreateEventW(NULL,TRUE,FALSE,NULL);RETIRE_CHECK(watch.shutdown);
     watch.console_close=CreateEventW(NULL,TRUE,FALSE,NULL);RETIRE_CHECK(watch.console_close);
@@ -253,42 +253,42 @@ int fixture_shared_worker_residency(void)
     worker->native_worker=TRUE;
     InsertTailList(&service->worker_watches,&watch.link);
     LeaveCriticalSection(&service->lock);
-    RETIRE_CHECK(!OpenNtBaseServiceReconcileFrontends(service));
+    RETIRE_CHECK(!ntsrv_exe_base_service_reconcile_frontends(service));
     RETIRE_CHECK(WaitForSingleObject(watch.shutdown,0)==WAIT_TIMEOUT);
     EnterCriticalSection(&service->lock);
     worker->native_inflight=1;
     LeaveCriticalSection(&service->lock);
-    RETIRE_CHECK(!OpenNtBaseServiceReconcileFrontends(service));
+    RETIRE_CHECK(!ntsrv_exe_base_service_reconcile_frontends(service));
     RETIRE_CHECK(WaitForSingleObject(watch.shutdown,0)==WAIT_TIMEOUT);
     EnterCriticalSection(&service->lock);worker->native_inflight=0;LeaveCriticalSection(&service->lock);
-    RETIRE_CHECK(!OpenNtBaseServiceReconcileFrontends(service));
+    RETIRE_CHECK(!ntsrv_exe_base_service_reconcile_frontends(service));
     RETIRE_CHECK(WaitForSingleObject(watch.shutdown,0)==WAIT_TIMEOUT);
     /* Shared WOW also has no app-idle retirement. Its original task/kernel
      * exit still owns a separate WOW lifetime, not this service timer. */
     EnterCriticalSection(&service->lock);
-    watch.kind=OPENNT_BASE_WORKER_WOW;watch.wow=TRUE;worker->native_worker=FALSE;
+    watch.kind=NTSRV_EXE_BASE_WORKER_WOW;watch.wow=TRUE;worker->native_worker=FALSE;
     LeaveCriticalSection(&service->lock);
-    RETIRE_CHECK(!OpenNtBaseServiceReconcileFrontends(service));
+    RETIRE_CHECK(!ntsrv_exe_base_service_reconcile_frontends(service));
     RETIRE_CHECK(WaitForSingleObject(watch.shutdown,0)==WAIT_TIMEOUT);
     RETIRE_CHECK(WaitForSingleObject(child.hProcess,0)==WAIT_TIMEOUT);
     /* Paired DOS/native relationship decisions read this same watch, even
      * when its Console identity does not match the root's Console. */
-    RETIRE_CHECK(!OpenNtBaseServiceConnect(service,GetCurrentProcess(),&root,&root_generation));
+    RETIRE_CHECK(!ntsrv_exe_base_service_connect(service,GetCurrentProcess(),&root,&root_generation));
     root->frontend.capability=CreateEventW(NULL,TRUE,FALSE,NULL);
-    if(service_publish_frontend(&root->frontend))return 1;
+    if(ntsrv_exe_service_publish_frontend(&root->frontend))return 1;
     RETIRE_CHECK(root->frontend.capability);
     for(index=0;index<2;++index) {
         EnterCriticalSection(&service->lock);
-        watch.wow=FALSE;watch.kind=index ? OPENNT_BASE_WORKER_NATIVE : OPENNT_BASE_WORKER_DOS;
+        watch.wow=FALSE;watch.kind=index ? NTSRV_EXE_BASE_WORKER_NATIVE : NTSRV_EXE_BASE_WORKER_DOS;
         watch.console=(HANDLE)123;root->console=(HANDLE)456;
         root->frontend.closing=FALSE;
-        RETIRE_CHECK(!service_bind_worker_root(service,child.hProcess,&root->frontend));
-        RETIRE_CHECK(watch.frontend_root_generation==root_generation && service_root_has_worker(root));
+        RETIRE_CHECK(!ntsrv_exe_service_bind_worker_root(service,child.hProcess,&root->frontend));
+        RETIRE_CHECK(watch.frontend_root_generation==root_generation && ntsrv_exe_service_root_has_worker(root));
         LeaveCriticalSection(&service->lock);
-        RETIRE_CHECK(!OpenNtBaseServiceReconcileFrontends(service));
+        RETIRE_CHECK(!ntsrv_exe_base_service_reconcile_frontends(service));
         RETIRE_CHECK(WaitForSingleObject(watch.shutdown,0)==WAIT_TIMEOUT);
         EnterCriticalSection(&service->lock);root->frontend.closing=TRUE;LeaveCriticalSection(&service->lock);
-        RETIRE_CHECK(!OpenNtBaseServiceReconcileFrontends(service));
+        RETIRE_CHECK(!ntsrv_exe_base_service_reconcile_frontends(service));
         RETIRE_CHECK(WaitForSingleObject(watch.console_close,0)==WAIT_OBJECT_0);
         RETIRE_CHECK(WaitForSingleObject(watch.shutdown,0)==WAIT_TIMEOUT);
         RETIRE_CHECK(ResetEvent(watch.console_close));
@@ -299,32 +299,32 @@ int fixture_shared_worker_residency(void)
     EnterCriticalSection(&service->lock);
     worker->native_worker=TRUE;worker->console=root->console;
     worker->retained_frontend_root=root->frontend.key.instance;root->frontend.closing=FALSE;
-    root->frontend.terminal_retire=TRUE;watch.close_kind=WORKER_CLOSE_NONE;
+    root->frontend.terminal_retire=TRUE;watch.close_kind=NTSRV_EXE_WORKER_CLOSE_NONE;
     RETIRE_CHECK(ResetEvent(watch.console_close));
-    RETIRE_CHECK(!OpenNtBaseServiceReconcileFrontends(service));
+    RETIRE_CHECK(!ntsrv_exe_base_service_reconcile_frontends(service));
     RETIRE_CHECK(WaitForSingleObject(watch.console_close,0)==WAIT_TIMEOUT);
     root->frontend.terminal_retire=FALSE;
-    watch.close_kind=WORKER_CLOSE_NONE;
+    watch.close_kind=NTSRV_EXE_WORKER_CLOSE_NONE;
     RETIRE_CHECK(ResetEvent(watch.shutdown));
     /* An inner DOS/native Run16 shares the root but is never its creator.
      * Its completion must not admit a terminal-retire barrier that blocks
      * the live parent carrier's later command/exit completion. */
     root->frontend.native.creator_generation=generation+1;
     root->frontend.terminal_retire=FALSE;
-    service_retire_completed_root(worker);
+    ntsrv_exe_service_retire_completed_root(worker);
     RETIRE_CHECK(!root->frontend.terminal_retire && !root->frontend.closing &&
-        watch.close_kind==WORKER_CLOSE_NONE &&
+        watch.close_kind==NTSRV_EXE_WORKER_CLOSE_NONE &&
         WaitForSingleObject(watch.shutdown,0)==WAIT_TIMEOUT);
     root->frontend.native.creator_generation=generation;root->frontend.native.borrowed=TRUE;
-    service_retire_completed_root(worker);
+    ntsrv_exe_service_retire_completed_root(worker);
     RETIRE_CHECK(!root->frontend.closing);
     root->frontend.native.borrowed=FALSE;
-    service_retire_completed_root(worker);
+    ntsrv_exe_service_retire_completed_root(worker);
     RETIRE_CHECK(root->frontend.terminal_retire && !root->frontend.closing);
-    RETIRE_CHECK(watch.close_kind==WORKER_CLOSE_WORKER &&
+    RETIRE_CHECK(watch.close_kind==NTSRV_EXE_WORKER_CLOSE_WORKER &&
         WaitForSingleObject(watch.shutdown,0)==WAIT_OBJECT_0);
     RemoveEntryList(&watch.link);
-    service_advance_terminal_root_retire(service,root->frontend.key.instance);
+    ntsrv_exe_service_advance_terminal_root_retire(service,root->frontend.key.instance);
     RETIRE_CHECK(!root->frontend.closing && !root->frontend.terminal_retire);
     /* Probe the inverse COMMAND exit shape: a DOS root is complete while a
      * nested NTVWM-CUI carrier is idle.  NTSRV must issue the same close,
@@ -335,28 +335,28 @@ int fixture_shared_worker_residency(void)
     root->retained_frontend_root=root->frontend.key.instance;root->console=(HANDLE)456;
     worker->console=root->console;worker->native_worker=TRUE;worker->native_inflight=1;
     RETIRE_CHECK(IsListEmpty(&worker->win32records));
-    watch.close_kind=WORKER_CLOSE_NONE;
+    watch.close_kind=NTSRV_EXE_WORKER_CLOSE_NONE;
     InsertTailList(&service->worker_watches,&watch.link);
     RETIRE_CHECK(ResetEvent(watch.shutdown));
-    service_retire_completed_root(root);
+    ntsrv_exe_service_retire_completed_root(root);
     RETIRE_CHECK(root->frontend.terminal_retire && !root->frontend.closing);
-    RETIRE_CHECK(watch.close_kind==WORKER_CLOSE_NONE &&
+    RETIRE_CHECK(watch.close_kind==NTSRV_EXE_WORKER_CLOSE_NONE &&
         WaitForSingleObject(watch.shutdown,0)==WAIT_TIMEOUT);
     worker->native_inflight=0;
-    service_advance_terminal_root_retire(service,root->frontend.key.instance);
-    RETIRE_CHECK(watch.close_kind==WORKER_CLOSE_WORKER &&
+    ntsrv_exe_service_advance_terminal_root_retire(service,root->frontend.key.instance);
+    RETIRE_CHECK(watch.close_kind==NTSRV_EXE_WORKER_CLOSE_WORKER &&
         WaitForSingleObject(watch.shutdown,0)==WAIT_OBJECT_0);
     RemoveEntryList(&watch.link);
-    service_advance_terminal_root_retire(service,root->frontend.key.instance);
+    ntsrv_exe_service_advance_terminal_root_retire(service,root->frontend.key.instance);
     RETIRE_CHECK(!root->frontend.closing && !root->frontend.terminal_retire &&
         !root->frontend_return_pending);
     RETIRE_CHECK(root->frontend.native.restored=CreateEventW(NULL,TRUE,FALSE,NULL));
     root->frontend.native.borrowed=TRUE;
-    RETIRE_CHECK(!OpenNtBaseServiceFrontendLeaseReady(root,GetCurrentProcessId(),root_generation));
+    RETIRE_CHECK(!ntsrv_exe_base_service_frontend_lease_ready(root,GetCurrentProcessId(),root_generation));
     RETIRE_CHECK(root->frontend.native.idle && !root->frontend.closing);
     root->frontend.native.borrowed=FALSE;
     RETIRE_CHECK(ResetEvent(root->frontend.native.restored));
-    RETIRE_CHECK(!OpenNtBaseServiceFrontendLeaseReady(root,GetCurrentProcessId(),root_generation));
+    RETIRE_CHECK(!ntsrv_exe_base_service_frontend_lease_ready(root,GetCurrentProcessId(),root_generation));
     RETIRE_CHECK(!root->frontend.native.idle && root->frontend.closing &&
         WaitForSingleObject(root->frontend.native.restored,0)==WAIT_OBJECT_0);
     /* The direct root has one more real shape: COMMAND's DOS carrier and an
@@ -367,22 +367,22 @@ int fixture_shared_worker_residency(void)
     root->frontend.closing=FALSE;root->frontend.terminal_retire=FALSE;
     root->frontend_return_pending=FALSE;root->frontend.native.creator_generation=generation;
     root->retained_frontend_root=root->frontend.key.instance;worker->native_worker=FALSE;
-    watch.kind=OPENNT_BASE_WORKER_DOS;watch.close_kind=WORKER_CLOSE_NONE;
+    watch.kind=NTSRV_EXE_BASE_WORKER_DOS;watch.close_kind=NTSRV_EXE_WORKER_CLOSE_NONE;
     InsertTailList(&service->worker_watches,&watch.link);
     RETIRE_CHECK(ResetEvent(watch.shutdown));
-    service_retire_completed_root(worker);
+    ntsrv_exe_service_retire_completed_root(worker);
     RETIRE_CHECK(root->frontend.terminal_retire && !root->frontend.closing &&
-        watch.close_kind==WORKER_CLOSE_WORKER &&
+        watch.close_kind==NTSRV_EXE_WORKER_CLOSE_WORKER &&
         WaitForSingleObject(watch.shutdown,0)==WAIT_OBJECT_0);
     RemoveEntryList(&watch.link);
-    service_advance_terminal_root_retire(service,root->frontend.key.instance);
+    ntsrv_exe_service_advance_terminal_root_retire(service,root->frontend.key.instance);
     RETIRE_CHECK(!root->frontend.closing && !root->frontend.terminal_retire &&
         !root->frontend_return_pending);
     LeaveCriticalSection(&service->lock);
-    service_release_frontend_association(watch.frontend_association);watch.frontend_association=NULL;
-    RETIRE_CHECK(!OpenNtBaseServiceDisconnect(root));
-    RETIRE_CHECK(!OpenNtBaseServiceDisconnect(worker));
-    RETIRE_CHECK(OpenNtBaseServiceIsEmpty(service) && OpenNtBaseServiceStop(service));
+    ntsrv_exe_service_release_frontend_association(watch.frontend_association);watch.frontend_association=NULL;
+    RETIRE_CHECK(!ntsrv_exe_base_service_disconnect(root));
+    RETIRE_CHECK(!ntsrv_exe_base_service_disconnect(worker));
+    RETIRE_CHECK(ntsrv_exe_base_service_is_empty(service) && ntsrv_exe_base_service_stop(service));
     RETIRE_CHECK(TerminateProcess(child.hProcess,0));
     CloseHandle(child.hThread);CloseHandle(child.hProcess);CloseHandle(watch.shutdown);
     CloseHandle(watch.console_close);
@@ -398,14 +398,14 @@ int fixture_route_cancellation(void)
 {
     DWORD kind,phase;
     for(kind=0;kind<2;++kind)for(phase=0;phase<3;++phase) {
-        OPENNT_BASE_SERVICE *service=OpenNtBaseServiceStart();
-        OPENNT_BASE_CONNECTION *root=NULL;
-        OPENNT_FRONTEND_ROUTE *route;
+        ntsrv_exe_base_service *service=ntsrv_exe_base_service_start();
+        ntsrv_exe_base_connection *root=NULL;
+        ntsrv_exe_frontend_route *route;
         DWORD generation;
 #define CANCEL_CHECK(value) do {if(!(value)){fprintf(stderr,"FAIL cancellation kind=%lu phase=%lu line=%d\n",kind,phase,__LINE__);return 1;}}while(0)
-        CANCEL_CHECK(service && !OpenNtBaseServiceConnect(service,GetCurrentProcess(),&root,&generation));
+        CANCEL_CHECK(service && !ntsrv_exe_base_service_connect(service,GetCurrentProcess(),&root,&generation));
         root->frontend.capability=CreateEventW(NULL,TRUE,FALSE,NULL);
-    if(service_publish_frontend(&root->frontend))return 1;
+    if(ntsrv_exe_service_publish_frontend(&root->frontend))return 1;
         CANCEL_CHECK(root->frontend.capability);
         route=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,sizeof(*route));
         CANCEL_CHECK(route);
@@ -420,25 +420,25 @@ int fixture_route_cancellation(void)
             /* The frontend also vanishes before it can acknowledge detach. */
             root->frontend.io_route=route;
             route->io_releasing=TRUE;
-            service_depart_worker(route);
+            ntsrv_exe_service_depart_worker(route);
             CANCEL_CHECK(root->frontend.io_route==route);
         }
-        service_clear_frontend(root);
+        ntsrv_exe_service_clear_frontend(root);
         CANCEL_CHECK(!root->frontend.io_route);
         if(phase)CANCEL_CHECK(IsListEmpty(&service->frontend_routes));
         else {
             CANCEL_CHECK(!IsListEmpty(&service->frontend_routes));
             CANCEL_CHECK(!route->root && !route->pipe && !route->ready);
-            CANCEL_CHECK(service_authorize_worker_io(root,GetCurrentProcessId())==ERROR_PIPE_NOT_CONNECTED);
+            CANCEL_CHECK(ntsrv_exe_service_authorize_worker_io(root,GetCurrentProcessId())==ERROR_PIPE_NOT_CONNECTED);
             /* The cancellation tombstone holds the same live process until
              * its owning rundown; an idle prune must not discard the proof. */
-            service_prune_cancelled_frontends(service);
+            ntsrv_exe_service_prune_cancelled_frontends(service);
             CANCEL_CHECK(!IsListEmpty(&service->frontend_routes));
-            service_delete_frontend(route);
+            ntsrv_exe_service_delete_frontend(route);
         }
         LeaveCriticalSection(&service->lock);
-        CANCEL_CHECK(!OpenNtBaseServiceDisconnect(root));
-        CANCEL_CHECK(OpenNtBaseServiceIsEmpty(service) && OpenNtBaseServiceStop(service));
+        CANCEL_CHECK(!ntsrv_exe_base_service_disconnect(root));
+        CANCEL_CHECK(ntsrv_exe_base_service_is_empty(service) && ntsrv_exe_base_service_stop(service));
 #undef CANCEL_CHECK
     }
     puts("PASS paired route cancellation: pending identity retained, closed lease removed, no cross-root acquisition");
@@ -452,8 +452,8 @@ static void WINAPI fixture_worker_cleanup_seen(void *context)
 
 int fixture_prepared_native_root_loss(void)
 {
-    OPENNT_BASE_SERVICE *service=OpenNtBaseServiceStart();
-    OPENNT_BASE_CONNECTION *root=NULL,*worker=NULL;
+    ntsrv_exe_base_service *service=ntsrv_exe_base_service_start();
+    ntsrv_exe_base_connection *root=NULL,*worker=NULL;
     PROCESS_INFORMATION child={0};STARTUPINFOW startup={sizeof(startup)};
     WCHAR image[MAX_PATH],command[MAX_PATH+32];
     DWORD root_generation=0,worker_generation=0,member=GetCurrentProcessId();
@@ -461,40 +461,40 @@ int fixture_prepared_native_root_loss(void)
 #define PREPARED_CHECK(value) do {if(!(value)){fprintf(stderr,"FAIL prepared root loss line=%d\n",__LINE__);return 1;}}while(0)
     PREPARED_CHECK(service);
     cleanup_seen=CreateEventW(NULL,TRUE,FALSE,NULL);PREPARED_CHECK(cleanup_seen);
-    PREPARED_CHECK(OpenNtBaseServiceConfigureEmptyNotify(service,fixture_worker_cleanup_seen,cleanup_seen));
-    PREPARED_CHECK(!OpenNtBaseServiceConnect(service,GetCurrentProcess(),&root,&root_generation));
+    PREPARED_CHECK(ntsrv_exe_base_service_configure_empty_notify(service,fixture_worker_cleanup_seen,cleanup_seen));
+    PREPARED_CHECK(!ntsrv_exe_base_service_connect(service,GetCurrentProcess(),&root,&root_generation));
     root->frontend.capability=CreateEventW(NULL,TRUE,FALSE,NULL);
-    if(service_publish_frontend(&root->frontend))return 1;
+    if(ntsrv_exe_service_publish_frontend(&root->frontend))return 1;
     PREPARED_CHECK(root->frontend.capability);
-    PREPARED_CHECK(!OpenNtBaseServiceReportConsoleMembers(root,member,root_generation,1,&member));
-    PREPARED_CHECK(!OpenNtBaseServiceCreateNativeReservation(root,member,root_generation,
+    PREPARED_CHECK(!ntsrv_exe_base_service_report_console_members(root,member,root_generation,1,&member));
+    PREPARED_CHECK(!ntsrv_exe_base_service_create_native_reservation(root,member,root_generation,
         COMMON_PROTOCOL_NATIVE_LAUNCH_WIN32_CUI,&reservation));
     PREPARED_CHECK(GetModuleFileNameW(NULL,image,ARRAYSIZE(image)));
     swprintf_s(command,ARRAYSIZE(command),L"\"%ls\" --reservation-child",image);
     PREPARED_CHECK(CreateProcessW(NULL,command,NULL,NULL,FALSE,CREATE_SUSPENDED|CREATE_NO_WINDOW,
         NULL,NULL,&startup,&child));
-    PREPARED_CHECK(!OpenNtBaseServicePrepareWorker(root,member,root_generation,reservation,child.hProcess));
-    PREPARED_CHECK(!OpenNtBaseServiceRequestFrontend(root,member,root_generation,root->frontend.capability));
+    PREPARED_CHECK(!ntsrv_exe_base_service_prepare_worker(root,member,root_generation,reservation,child.hProcess));
+    PREPARED_CHECK(!ntsrv_exe_base_service_request_frontend(root,member,root_generation,root->frontend.capability));
     EnterCriticalSection(&service->lock);
-    service_clear_frontend(root);
+    ntsrv_exe_service_clear_frontend(root);
     LeaveCriticalSection(&service->lock);
     /* Connect must consume the canceled exact-process grant, not the still
      * valid Console membership fallback. No substitute worker is selected. */
-    PREPARED_CHECK(!OpenNtBaseServiceConnect(service,child.hProcess,&worker,&worker_generation));
+    PREPARED_CHECK(!ntsrv_exe_base_service_connect(service,child.hProcess,&worker,&worker_generation));
     PREPARED_CHECK(!fixture_connection_control(FALSE,worker,child.dwProcessId,worker_generation,&shutdown));
     PREPARED_CHECK(WaitForSingleObject(shutdown,0)==WAIT_TIMEOUT);
     CloseHandle(shutdown);shutdown=NULL;
     PREPARED_CHECK(!fixture_connection_control(TRUE,worker,child.dwProcessId,worker_generation,&shutdown));
     PREPARED_CHECK(WaitForSingleObject(shutdown,0)==WAIT_OBJECT_0);
-    PREPARED_CHECK(!service_worker_root(worker));
+    PREPARED_CHECK(!ntsrv_exe_service_worker_root(worker));
     CloseHandle(shutdown);
     PREPARED_CHECK(TerminateProcess(child.hProcess,ERROR_CANCELLED));
     PREPARED_CHECK(WaitForSingleObject(child.hProcess,5000)==WAIT_OBJECT_0);
     PREPARED_CHECK(WaitForSingleObject(cleanup_seen,5000)==WAIT_OBJECT_0);
-    PREPARED_CHECK(!OpenNtBaseServiceDisconnect(worker));
-    PREPARED_CHECK(!OpenNtBaseServiceDisconnect(root));
+    PREPARED_CHECK(!ntsrv_exe_base_service_disconnect(worker));
+    PREPARED_CHECK(!ntsrv_exe_base_service_disconnect(root));
     CloseHandle(child.hThread);CloseHandle(child.hProcess);
-    PREPARED_CHECK(OpenNtBaseServiceIsEmpty(service) && OpenNtBaseServiceStop(service));
+    PREPARED_CHECK(ntsrv_exe_base_service_is_empty(service) && ntsrv_exe_base_service_stop(service));
     CloseHandle(cleanup_seen);
     puts("PASS prepared native root loss: claim consumes cancellation, Console-close signaled without worker-close, no adoption");
     return 0;
@@ -502,7 +502,7 @@ int fixture_prepared_native_root_loss(void)
 }
 
 typedef struct IO_TRANSITION_TEST {
-    OPENNT_BASE_CONNECTION *worker;
+    ntsrv_exe_base_connection *worker;
     DWORD pid,generation,action,error;
     HANDLE entered;
 } IO_TRANSITION_TEST;
@@ -510,7 +510,7 @@ static DWORD WINAPI fixture_io_transition(void *context)
 {
     IO_TRANSITION_TEST *test=context;
     SetEvent(test->entered);
-    test->error=OpenNtBaseServiceWorkerIoTransition(test->worker,test->pid,
+    test->error=ntsrv_exe_base_service_worker_io_transition(test->worker,test->pid,
         test->generation,test->action);
     return test->error;
 }
@@ -520,10 +520,10 @@ static DWORD WINAPI fixture_io_transition(void *context)
  * grants, waits and disconnect acknowledgements below run the actual archive. */
 int fixture_io_authority(void)
 {
-    OPENNT_BASE_SERVICE *service=OpenNtBaseServiceStart();
-    OPENNT_BASE_CONNECTION *root=NULL,*workers[2]={NULL,NULL};
-    OPENNT_FRONTEND_ROUTE *routes[2]={NULL,NULL};
-    OPENNT_BASE_WORKER_WATCH watches[2]={{0},{0}};
+    ntsrv_exe_base_service *service=ntsrv_exe_base_service_start();
+    ntsrv_exe_base_connection *root=NULL,*workers[2]={NULL,NULL};
+    ntsrv_exe_frontend_route *routes[2]={NULL,NULL};
+    ntsrv_exe_base_worker_watch watches[2]={{0},{0}};
     BOOL watched[2]={FALSE,FALSE};
     PROCESS_INFORMATION children[2]={{0},{0}};
     STARTUPINFOW startup={sizeof(startup)};
@@ -535,31 +535,31 @@ int fixture_io_authority(void)
     int result=1;
 #define IO_CHECK(value) do { if(!(value)) { fprintf(stderr,"FAIL I/O authority line %d\n",__LINE__);goto cleanup; } } while(0)
     IO_CHECK(service && GetModuleFileNameW(NULL,image,MAX_PATH));
-    IO_CHECK(!OpenNtBaseServiceConnect(service,GetCurrentProcess(),&root,&root_generation));
+    IO_CHECK(!ntsrv_exe_base_service_connect(service,GetCurrentProcess(),&root,&root_generation));
     root->frontend.capability=CreateEventW(NULL,TRUE,FALSE,NULL);
-    if(service_publish_frontend(&root->frontend))return 1;
+    if(ntsrv_exe_service_publish_frontend(&root->frontend))return 1;
     IO_CHECK(root->frontend.capability);
     for(index=0;index<2;++index) {
         swprintf_s(command,ARRAYSIZE(command),L"\"%s\"",image);
         IO_CHECK(CreateProcessW(NULL,command,NULL,NULL,FALSE,CREATE_SUSPENDED|CREATE_NO_WINDOW,
             NULL,NULL,&startup,&children[index]));
-        IO_CHECK(!OpenNtBaseServiceConnect(service,children[index].hProcess,&workers[index],&generations[index]));
+        IO_CHECK(!ntsrv_exe_base_service_connect(service,children[index].hProcess,&workers[index],&generations[index]));
         workers[index]->native_worker=TRUE;
-        IO_CHECK(OpenNtBaseServiceWorkerIoReleaseEvent(workers[index],children[index].dwProcessId,
+        IO_CHECK(ntsrv_exe_base_service_worker_io_release_event(workers[index],children[index].dwProcessId,
             generations[index],&release_capability)==ERROR_ACCESS_DENIED && !release_capability);
         watches[index].process=workers[index]->process;watches[index].service=service;
-        watches[index].kind=OPENNT_BASE_WORKER_NATIVE;
-        IO_CHECK(!service_bind_frontend_watch(&watches[index],&root->frontend));
+        watches[index].kind=NTSRV_EXE_BASE_WORKER_NATIVE;
+        IO_CHECK(!ntsrv_exe_service_bind_frontend_watch(&watches[index],&root->frontend));
         InsertTailList(&service->worker_watches,&watches[index].link);watched[index]=TRUE;
-        IO_CHECK(service_worker_root(workers[index])==root->frontend.key.instance && service_root_has_worker(root));
+        IO_CHECK(ntsrv_exe_service_worker_root(workers[index])==root->frontend.key.instance && ntsrv_exe_service_root_has_worker(root));
         /* An association alone is not frontend admission. Keep that negative
          * before seeding the authenticated registration this fixture models. */
-        IO_CHECK(OpenNtBaseServiceWorkerIoReleaseEvent(workers[index],children[index].dwProcessId,
+        IO_CHECK(ntsrv_exe_base_service_worker_io_release_event(workers[index],children[index].dwProcessId,
             generations[index],&release_capability)==ERROR_ACCESS_DENIED && !release_capability);
         workers[index]->native_frontend_registered=TRUE;
-        IO_CHECK(OpenNtBaseServiceWorkerIoReleaseEvent(workers[index],children[index].dwProcessId,
+        IO_CHECK(ntsrv_exe_base_service_worker_io_release_event(workers[index],children[index].dwProcessId,
             generations[index]+1,&release_capability)==ERROR_ACCESS_DENIED && !release_capability);
-        IO_CHECK(!OpenNtBaseServiceWorkerIoReleaseEvent(workers[index],children[index].dwProcessId,
+        IO_CHECK(!ntsrv_exe_base_service_worker_io_release_event(workers[index],children[index].dwProcessId,
             generations[index],&release_capability));
         IO_CHECK(release_capability && !SetEvent(release_capability) && GetLastError()==ERROR_ACCESS_DENIED);
         CloseHandle(release_capability);release_capability=NULL;
@@ -571,19 +571,19 @@ int fixture_io_authority(void)
             &routes[index]->worker,SYNCHRONIZE|PROCESS_QUERY_LIMITED_INFORMATION,FALSE,0));
         InsertTailList(&service->frontend_routes,&routes[index]->link);
     }
-    IO_CHECK(OpenNtBaseServiceWorkerIoTransition(workers[0],children[0].dwProcessId,generations[0],
+    IO_CHECK(ntsrv_exe_base_service_worker_io_transition(workers[0],children[0].dwProcessId,generations[0],
         COMMON_PROTOCOL_WORKER_IO_ACQUIRE)==ERROR_ACCESS_DENIED);
     IO_CHECK(!root->frontend.io_route);
     EnterCriticalSection(&service->lock);
-    index=service_authorize_worker_io(workers[0],children[0].dwProcessId);
+    index=ntsrv_exe_service_authorize_worker_io(workers[0],children[0].dwProcessId);
     LeaveCriticalSection(&service->lock);
     IO_CHECK(!index);
-    IO_CHECK(!OpenNtBaseServiceWorkerIoTransition(workers[0],children[0].dwProcessId,generations[0],COMMON_PROTOCOL_WORKER_IO_ACQUIRE));
+    IO_CHECK(!ntsrv_exe_base_service_worker_io_transition(workers[0],children[0].dwProcessId,generations[0],COMMON_PROTOCOL_WORKER_IO_ACQUIRE));
     IO_CHECK(root->frontend.io_route==routes[0]);
-    IO_CHECK(OpenNtBaseServiceWorkerIoTransition(workers[0],children[0].dwProcessId,
+    IO_CHECK(ntsrv_exe_base_service_worker_io_transition(workers[0],children[0].dwProcessId,
         generations[0],COMMON_PROTOCOL_WORKER_IO_RELEASE_BEGIN)==ERROR_ACCESS_DENIED);
     {
-        OPENNT_BASE_WIN32RECORD *parent,*child;
+        ntsrv_exe_base_win32_record *parent,*child;
         DWORD decision=99;
         parent=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,sizeof(*parent));
         IO_CHECK(parent);parent->request=11;
@@ -591,36 +591,36 @@ int fixture_io_authority(void)
         child=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,sizeof(*child));
         IO_CHECK(child);child->request=12;
         InsertTailList(&workers[0]->win32records,&child->link);
-        IO_CHECK(OpenNtBaseServiceWorkerIoCheckpoint(workers[0],children[0].dwProcessId,
+        IO_CHECK(ntsrv_exe_base_service_worker_io_checkpoint(workers[0],children[0].dwProcessId,
             generations[0]+1,COMMON_PROTOCOL_WORKER_IO_CHECKPOINT_COMPLETE,12,&decision)==ERROR_ACCESS_DENIED);
         IO_CHECK(decision==COMMON_PROTOCOL_WORKER_IO_KEEP);
-        IO_CHECK(OpenNtBaseServiceWorkerIoCheckpoint(workers[0],children[0].dwProcessId,
+        IO_CHECK(ntsrv_exe_base_service_worker_io_checkpoint(workers[0],children[0].dwProcessId,
             generations[0],COMMON_PROTOCOL_WORKER_IO_CHECKPOINT_COMPLETE,99,&decision)==ERROR_INVALID_STATE);
-        IO_CHECK(!OpenNtBaseServiceWorkerIoCheckpoint(workers[0],children[0].dwProcessId,
+        IO_CHECK(!ntsrv_exe_base_service_worker_io_checkpoint(workers[0],children[0].dwProcessId,
             generations[0],COMMON_PROTOCOL_WORKER_IO_CHECKPOINT_COMPLETE,12,&decision));
         IO_CHECK(decision==COMMON_PROTOCOL_WORKER_IO_KEEP && !routes[0]->io_release_ordered);
-        IO_CHECK(OpenNtBaseServiceWorkerIoCheckpoint(workers[0],children[0].dwProcessId,
+        IO_CHECK(ntsrv_exe_base_service_worker_io_checkpoint(workers[0],children[0].dwProcessId,
             generations[0],COMMON_PROTOCOL_WORKER_IO_CHECKPOINT_PAUSE,0,&decision)==ERROR_ACCESS_DENIED);
         /* Only the last direct completion can receive the service release
          * instruction. It does not yet notify the frontend to close. */
         child->completed=TRUE;
-        IO_CHECK(!OpenNtBaseServiceWorkerIoCheckpoint(workers[0],children[0].dwProcessId,
+        IO_CHECK(!ntsrv_exe_base_service_worker_io_checkpoint(workers[0],children[0].dwProcessId,
             generations[0],COMMON_PROTOCOL_WORKER_IO_CHECKPOINT_COMPLETE,11,&decision));
         IO_CHECK(decision==COMMON_PROTOCOL_WORKER_IO_RELEASE && routes[0]->io_release_ordered &&
             !routes[0]->io_releasing && !routes[0]->io_frontend_closed);
         EnterCriticalSection(&service->lock);
-        index=service_authorize_worker_io(workers[0],children[0].dwProcessId);
+        index=ntsrv_exe_service_authorize_worker_io(workers[0],children[0].dwProcessId);
         LeaveCriticalSection(&service->lock);
         IO_CHECK(index==ERROR_BUSY);
-        IO_CHECK(OpenNtBaseServiceWorkerIoTransition(workers[0],children[0].dwProcessId,
+        IO_CHECK(ntsrv_exe_base_service_worker_io_transition(workers[0],children[0].dwProcessId,
             generations[0],COMMON_PROTOCOL_WORKER_IO_ACQUIRE)==ERROR_BUSY);
         IO_CHECK(root->frontend.io_route==routes[0] && !routes[0]->io_releasing);
     }
-    IO_CHECK(OpenNtBaseServiceWorkerIoTransition(workers[1],children[1].dwProcessId,generations[1],
+    IO_CHECK(ntsrv_exe_base_service_worker_io_transition(workers[1],children[1].dwProcessId,generations[1],
         COMMON_PROTOCOL_WORKER_IO_ACQUIRE)==ERROR_ACCESS_DENIED);
     IO_CHECK(WaitForSingleObject(workers[0]->worker_io_release,0)==WAIT_TIMEOUT);
     EnterCriticalSection(&service->lock);
-    index=service_authorize_worker_io(workers[1],children[1].dwProcessId);
+    index=ntsrv_exe_service_authorize_worker_io(workers[1],children[1].dwProcessId);
     LeaveCriticalSection(&service->lock);
     IO_CHECK(!index && WaitForSingleObject(workers[0]->worker_io_release,0)==WAIT_OBJECT_0);
     acquire.worker=workers[1];acquire.pid=children[1].dwProcessId;
@@ -631,10 +631,10 @@ int fixture_io_authority(void)
     IO_CHECK(WaitForSingleObject(acquire_thread,25)==WAIT_TIMEOUT);
     IO_CHECK(WaitForSingleObject(workers[0]->worker_io_release,0)==WAIT_TIMEOUT);
     IO_CHECK(root->frontend.io_route==routes[0]);
-    IO_CHECK(!OpenNtBaseServiceWorkerIoTransition(workers[0],children[0].dwProcessId,generations[0],COMMON_PROTOCOL_WORKER_IO_RELEASE_BEGIN));
+    IO_CHECK(!ntsrv_exe_base_service_worker_io_transition(workers[0],children[0].dwProcessId,generations[0],COMMON_PROTOCOL_WORKER_IO_RELEASE_BEGIN));
     IO_CHECK(WaitForSingleObject(root->frontend.capability,0)==WAIT_OBJECT_0);
     request=MAXDWORD;
-    IO_CHECK(!OpenNtBaseServiceFrontendRequestInstance(root,GetCurrentProcessId(),root_generation,&root->frontend.key,&request,&endpoint));
+    IO_CHECK(!ntsrv_exe_base_service_frontend_request_instance(root,GetCurrentProcessId(),root_generation,&root->frontend.key,&request,&endpoint));
     IO_CHECK(!request && !endpoint && root->frontend.io_route==routes[0]);
     release.worker=workers[0];release.pid=children[0].dwProcessId;
     release.generation=generations[0];release.action=COMMON_PROTOCOL_WORKER_IO_RELEASED;
@@ -644,17 +644,17 @@ int fixture_io_authority(void)
     IO_CHECK(WaitForSingleObject(release_thread,25)==WAIT_TIMEOUT);
     IO_CHECK(WaitForSingleObject(acquire_thread,0)==WAIT_TIMEOUT);
     IO_CHECK(root->frontend.io_route==routes[0]);
-    IO_CHECK(OpenNtBaseServiceFrontendIoDisconnectedInstance(root,GetCurrentProcessId(),root_generation+1,&root->frontend.key)==ERROR_ACCESS_DENIED);
-    IO_CHECK(!OpenNtBaseServiceFrontendIoDisconnectedInstance(root,GetCurrentProcessId(),root_generation,&root->frontend.key));
+    IO_CHECK(ntsrv_exe_base_service_frontend_io_disconnected_instance(root,GetCurrentProcessId(),root_generation+1,&root->frontend.key)==ERROR_ACCESS_DENIED);
+    IO_CHECK(!ntsrv_exe_base_service_frontend_io_disconnected_instance(root,GetCurrentProcessId(),root_generation,&root->frontend.key));
     IO_CHECK(WaitForSingleObject(release_thread,5000)==WAIT_OBJECT_0 && !release.error);
     IO_CHECK(WaitForSingleObject(acquire_thread,5000)==WAIT_OBJECT_0 && !acquire.error);
     IO_CHECK(root->frontend.io_route==routes[1] && !routes[0]->io_requested);
-    IO_CHECK(OpenNtBaseServiceWorkerIoTransition(workers[0],children[0].dwProcessId,generations[0],
+    IO_CHECK(ntsrv_exe_base_service_worker_io_transition(workers[0],children[0].dwProcessId,generations[0],
         COMMON_PROTOCOL_WORKER_IO_ACQUIRE)==ERROR_ACCESS_DENIED);
     /* A finished physical connection is not an unaccepted DOS startup.
      * Launcher rundown must retain the resident worker/root association. */
     routes[0]->native_worker=FALSE;routes[0]->request=generations[0];
-    service_clear_frontend(workers[0]);
+    ntsrv_exe_service_clear_frontend(workers[0]);
     IO_CHECK(routes[0]->root==&root->frontend);
     {
         DWORD pending=MAXDWORD,tasks=MAXDWORD;
@@ -662,28 +662,28 @@ int fixture_io_authority(void)
          * ordered release cannot acknowledge the still-open frontend reader. */
         routes[1]->delivered=TRUE;
         EnterCriticalSection(&service->lock);
-        index=service_authorize_worker_io(workers[0],children[0].dwProcessId);
+        index=ntsrv_exe_service_authorize_worker_io(workers[0],children[0].dwProcessId);
         LeaveCriticalSection(&service->lock);
         IO_CHECK(!index && routes[1]->io_release_ordered);
-        IO_CHECK(!OpenNtBaseServiceWorkerIoTransition(workers[1],children[1].dwProcessId,
+        IO_CHECK(!ntsrv_exe_base_service_worker_io_transition(workers[1],children[1].dwProcessId,
             generations[1],COMMON_PROTOCOL_WORKER_IO_RELEASE_BEGIN));
         IO_CHECK(TerminateProcess(children[1].hProcess,ERROR_PROCESS_ABORTED));
         IO_CHECK(WaitForSingleObject(children[1].hProcess,5000)==WAIT_OBJECT_0);
-        IO_CHECK(!OpenNtBaseServiceReconcileFrontends(service));
+        IO_CHECK(!ntsrv_exe_base_service_reconcile_frontends(service));
         IO_CHECK(root->frontend.io_route==routes[1]);
-        IO_CHECK(!OpenNtBaseServiceDisconnect(workers[1]));
+        IO_CHECK(!ntsrv_exe_base_service_disconnect(workers[1]));
         workers[1]=NULL;
-        IO_CHECK(!OpenNtBaseServiceFrontendRequestInstance(root,GetCurrentProcessId(),
+        IO_CHECK(!ntsrv_exe_base_service_frontend_request_instance(root,GetCurrentProcessId(),
             root_generation,&root->frontend.key,&request,&endpoint));
         IO_CHECK(!request && !endpoint && root->frontend.io_route==routes[1]);
-        IO_CHECK(!OpenNtBaseServiceFrontendIoDisconnectedInstance(root,GetCurrentProcessId(),
+        IO_CHECK(!ntsrv_exe_base_service_frontend_io_disconnected_instance(root,GetCurrentProcessId(),
             root_generation,&root->frontend.key));
         IO_CHECK(!root->frontend.io_route);
-        IO_CHECK(!OpenNtBaseServiceWorkerIoTransition(workers[0],children[0].dwProcessId,
+        IO_CHECK(!ntsrv_exe_base_service_worker_io_transition(workers[0],children[0].dwProcessId,
             generations[0],COMMON_PROTOCOL_WORKER_IO_ACQUIRE));
         IO_CHECK(root->frontend.io_route==routes[0]);
         routes[0]->delivered=TRUE;
-        IO_CHECK(!OpenNtBaseServiceFrontendUsage(root,GetCurrentProcessId(),root_generation,&pending,&tasks));
+        IO_CHECK(!ntsrv_exe_base_service_frontend_usage(root,GetCurrentProcessId(),root_generation,&pending,&tasks));
         IO_CHECK(!pending && !tasks);
     }
     result=0;
@@ -696,15 +696,15 @@ cleanup:
     if(release.entered)CloseHandle(release.entered);
     if(acquire.entered)CloseHandle(acquire.entered);
     for(index=0;index<2;++index) {
-        if(watched[index]){RemoveEntryList(&watches[index].link);service_release_frontend_association(watches[index].frontend_association);watches[index].frontend_association=NULL;}
-        if(workers[index])OpenNtBaseServiceDisconnect(workers[index]);
+        if(watched[index]){RemoveEntryList(&watches[index].link);ntsrv_exe_service_release_frontend_association(watches[index].frontend_association);watches[index].frontend_association=NULL;}
+        if(workers[index])ntsrv_exe_base_service_disconnect(workers[index]);
         if(children[index].hProcess) {
             TerminateProcess(children[index].hProcess,0);WaitForSingleObject(children[index].hProcess,5000);
             CloseHandle(children[index].hThread);CloseHandle(children[index].hProcess);
         }
     }
-    if(root)OpenNtBaseServiceDisconnect(root);
-    if(service)OpenNtBaseServiceStop(service);
+    if(root)ntsrv_exe_base_service_disconnect(root);
+    if(service)ntsrv_exe_base_service_stop(service);
     if(!result)puts("PASS broker I/O authority: acquisition cannot evict; admitted handoff waits for both close acknowledgements; parent cannot reacquire without resume grant");
     return result;
 #undef IO_CHECK
@@ -717,11 +717,11 @@ cleanup:
  * the fixture links the real service archive rather than copying its policy. */
 int fixture_native_command_distinct_context(void)
 {
-    OPENNT_BASE_SERVICE *service=NULL;
-    OPENNT_BASE_CONNECTION *root=NULL,*launcher=NULL,*worker=NULL;
+    ntsrv_exe_base_service *service=NULL;
+    ntsrv_exe_base_connection *root=NULL,*launcher=NULL,*worker=NULL;
     PROCESS_INFORMATION children[2]={{0}};
     STARTUPINFOW startup={sizeof(startup)};
-    OPENNT_FRONTEND_ROUTE route={0};
+    ntsrv_exe_frontend_route route={0};
     HANDLE self=NULL,execution=NULL,sender=NULL,delivered_execution=NULL,frontend=NULL;
     WCHAR image[MAX_PATH],command[MAX_PATH+32];
     common_codec_run16_native_start payload={L"fixture.exe",L"OK",L".",L""};
@@ -731,7 +731,7 @@ int fixture_native_command_distinct_context(void)
     BOOL (WINAPI *compare)(HANDLE,HANDLE)=(BOOL (WINAPI *)(HANDLE,HANDLE))
         GetProcAddress(GetModuleHandleW(L"kernelbase.dll"),"CompareObjectHandles");
 #define CONTEXT_CHECK(x) do {if(!(x)){fprintf(stderr,"FAIL distinct-context %d\\n",__LINE__);goto done;}}while(0)
-    service=OpenNtBaseServiceStart();
+    service=ntsrv_exe_base_service_start();
     self=OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION|PROCESS_DUP_HANDLE|SYNCHRONIZE,
         FALSE,GetCurrentProcessId());
     CONTEXT_CHECK(service && self && compare && GetModuleFileNameW(NULL,image,ARRAYSIZE(image)));
@@ -740,12 +740,12 @@ int fixture_native_command_distinct_context(void)
         CONTEXT_CHECK(CreateProcessW(NULL,command,NULL,NULL,FALSE,CREATE_SUSPENDED|CREATE_NO_WINDOW,
             NULL,NULL,&startup,&children[index]));
     }
-    CONTEXT_CHECK(!OpenNtBaseServiceConnect(service,self,&root,&root_generation));
-    CONTEXT_CHECK(!OpenNtBaseServiceConnect(service,children[0].hProcess,&launcher,&launcher_generation));
-    CONTEXT_CHECK(!OpenNtBaseServiceConnect(service,children[1].hProcess,&worker,&worker_generation));
+    CONTEXT_CHECK(!ntsrv_exe_base_service_connect(service,self,&root,&root_generation));
+    CONTEXT_CHECK(!ntsrv_exe_base_service_connect(service,children[0].hProcess,&launcher,&launcher_generation));
+    CONTEXT_CHECK(!ntsrv_exe_base_service_connect(service,children[1].hProcess,&worker,&worker_generation));
     EnterCriticalSection(&service->lock);locked=TRUE;
     root->frontend.capability=CreateEventW(NULL,TRUE,FALSE,NULL);
-    if(service_publish_frontend(&root->frontend))return 1;
+    if(ntsrv_exe_service_publish_frontend(&root->frontend))return 1;
     root->console=(HANDLE)(ULONG_PTR)0x4514;
     root->console_member_processes=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,
         sizeof(*root->console_member_processes));
@@ -754,7 +754,7 @@ int fixture_native_command_distinct_context(void)
     CONTEXT_CHECK(DuplicateHandle(GetCurrentProcess(),self,GetCurrentProcess(),
         &root->console_member_processes[0],0,FALSE,DUPLICATE_SAME_ACCESS));
     worker->native_worker=TRUE;
-    CONTEXT_CHECK(!service_acquire_console_context(&root->frontend,(HANDLE)(ULONG_PTR)0x4515,
+    CONTEXT_CHECK(!ntsrv_exe_service_acquire_console_context(&root->frontend,(HANDLE)(ULONG_PTR)0x4515,
         worker_generation,&execution));
     LeaveCriticalSection(&service->lock);locked=FALSE;
     /* The public bind accepts only the server-issued capability above. */
@@ -775,7 +775,7 @@ int fixture_native_command_distinct_context(void)
     launcher->channel_worker_generation=worker_generation;
     launcher->frontend_channel_root=root->frontend.key.instance;
     LeaveCriticalSection(&service->lock);locked=FALSE;
-    CONTEXT_CHECK(!service_take_native_command(worker,children[1].dwProcessId,worker_generation,
+    CONTEXT_CHECK(!ntsrv_exe_service_take_native_command(worker,children[1].dwProcessId,worker_generation,
         &actual,&sender,&delivered_execution,&frontend,&request,&index));
     CONTEXT_CHECK(!common_codec_native_launch_validate(&actual) && !wcscmp(actual.fields[1].data,payload.command) &&
         compare(delivered_execution,execution) && compare(frontend,root->frontend.capability));
@@ -791,7 +791,7 @@ int fixture_native_command_distinct_context(void)
     CONTEXT_CHECK(DuplicateHandle(GetCurrentProcess(),root->frontend.capability,GetCurrentProcess(),
         &launcher->channel_frontend,SYNCHRONIZE,FALSE,0));
     LeaveCriticalSection(&service->lock);locked=FALSE;
-    CONTEXT_CHECK(service_take_native_command(worker,children[1].dwProcessId,worker_generation,
+    CONTEXT_CHECK(ntsrv_exe_service_take_native_command(worker,children[1].dwProcessId,worker_generation,
         &actual,&sender,&delivered_execution,&frontend,&request,&index)==ERROR_PIPE_NOT_CONNECTED);
     CONTEXT_CHECK(!sender && !delivered_execution && !frontend && !actual.fields[1].data);
     result=TRUE;
@@ -800,10 +800,10 @@ done:
     if(locked)LeaveCriticalSection(&service->lock);
     if(sender)CloseHandle(sender);if(delivered_execution)CloseHandle(delivered_execution);if(frontend)CloseHandle(frontend);
     if(route_linked) {EnterCriticalSection(&service->lock);RemoveEntryList(&route.link);LeaveCriticalSection(&service->lock);}
-    if(launcher)OpenNtBaseServiceDisconnect(launcher);
-    if(worker)OpenNtBaseServiceDisconnect(worker);
-    if(root)OpenNtBaseServiceDisconnect(root);
-    if(service)OpenNtBaseServiceStop(service);
+    if(launcher)ntsrv_exe_base_service_disconnect(launcher);
+    if(worker)ntsrv_exe_base_service_disconnect(worker);
+    if(root)ntsrv_exe_base_service_disconnect(root);
+    if(service)ntsrv_exe_base_service_stop(service);
     if(execution)CloseHandle(execution);if(self)CloseHandle(self);
     for(index=0;index<2;++index)if(children[index].hProcess) {
         TerminateProcess(children[index].hProcess,0);WaitForSingleObject(children[index].hProcess,5000);
@@ -817,7 +817,7 @@ done:
 /* Fault injection changes only the local reference rights of the actual
  * notification object. The real production publisher/decision runs under
  * its existing lock; the owned handle is restored before leaving the seam. */
-DWORD fixture_frontend_notification_denied(OPENNT_BASE_CONNECTION *root,
+DWORD fixture_frontend_notification_denied(ntsrv_exe_base_connection *root,
     DWORD pid,DWORD generation,DWORD nonce,BOOL decision,BOOL *closing)
 {
     HANDLE original,readonly=NULL;
@@ -830,8 +830,8 @@ DWORD fixture_frontend_notification_denied(OPENNT_BASE_CONNECTION *root,
         &readonly,SYNCHRONIZE,FALSE,0))error=GetLastError();
     else {
         root->frontend.capability=readonly;
-        error=decision ? OpenNtBaseServiceFrontendJoinDecision(root,pid,generation,nonce,FALSE) :
-            service_refresh_frontend_work(root);
+        error=decision ? ntsrv_exe_base_service_frontend_join_decision(root,pid,generation,nonce,FALSE) :
+            ntsrv_exe_service_refresh_frontend_work(root);
         *closing=root->frontend.closing;
         root->frontend.capability=original;
         CloseHandle(readonly);
@@ -848,9 +848,9 @@ int fixture_borrowed_console_identity_loss(void)
 {
     DWORD borrowed;
     for(borrowed=0;borrowed<=1;++borrowed) {
-        OPENNT_BASE_SERVICE *service=OpenNtBaseServiceStart();
-        OPENNT_BASE_CONNECTION *root=NULL;
-        OPENNT_BASE_WORKER_WATCH watch={0};
+        ntsrv_exe_base_service *service=ntsrv_exe_base_service_start();
+        ntsrv_exe_base_connection *root=NULL;
+        ntsrv_exe_base_worker_watch watch={0};
         PROCESS_INFORMATION external={0};
         STARTUPINFOA startup={sizeof(startup)};
         HANDLE shutdown=NULL,worker_shutdown=NULL;
@@ -862,9 +862,9 @@ int fixture_borrowed_console_identity_loss(void)
         sprintf_s(command,sizeof(command),"\"%s\" --reservation-child",image);
         IDENTITY_CHECK(CreateProcessA(NULL,command,NULL,NULL,FALSE,CREATE_SUSPENDED|CREATE_NO_WINDOW,
             NULL,NULL,&startup,&external));
-        IDENTITY_CHECK(!OpenNtBaseServiceConnect(service,GetCurrentProcess(),&root,&generation));
+        IDENTITY_CHECK(!ntsrv_exe_base_service_connect(service,GetCurrentProcess(),&root,&generation));
         root->frontend.capability=CreateEventW(NULL,TRUE,FALSE,NULL);
-    if(service_publish_frontend(&root->frontend))return 1;
+    if(ntsrv_exe_service_publish_frontend(&root->frontend))return 1;
         root->frontend.native.console_window=1234;
         root->frontend.native.lease_registered=TRUE;
         root->frontend.native.borrowed=borrowed;
@@ -881,7 +881,7 @@ int fixture_borrowed_console_identity_loss(void)
             PROCESS_QUERY_LIMITED_INFORMATION,FALSE,0));
         shutdown=CreateEventW(NULL,TRUE,FALSE,NULL);IDENTITY_CHECK(shutdown);
         worker_shutdown=CreateEventW(NULL,TRUE,FALSE,NULL);IDENTITY_CHECK(worker_shutdown);
-        IDENTITY_CHECK(!service_bind_frontend_watch(&watch,&root->frontend));
+        IDENTITY_CHECK(!ntsrv_exe_service_bind_frontend_watch(&watch,&root->frontend));
         /* A real watch carries a live process and distinct control events.
          * Lost Console ownership must issue Console-close, not worker-close. */
         watch.process.ProcessHandle=GetCurrentProcess();
@@ -892,16 +892,16 @@ int fixture_borrowed_console_identity_loss(void)
         LeaveCriticalSection(&service->lock);
         IDENTITY_CHECK(TerminateProcess(external.hProcess,0));
         IDENTITY_CHECK(WaitForSingleObject(external.hProcess,5000)==WAIT_OBJECT_0);
-        IDENTITY_CHECK(!OpenNtBaseServiceReconcileFrontends(service));
+        IDENTITY_CHECK(!ntsrv_exe_base_service_reconcile_frontends(service));
         IDENTITY_CHECK((root->frontend.closing ? 1u : 0u)==borrowed);
         IDENTITY_CHECK(WaitForSingleObject(shutdown,0)==(borrowed ? WAIT_OBJECT_0 : WAIT_TIMEOUT));
         IDENTITY_CHECK(WaitForSingleObject(worker_shutdown,0)==WAIT_TIMEOUT);
-        IDENTITY_CHECK(watch.close_kind==(borrowed ? WORKER_CLOSE_CONSOLE : WORKER_CLOSE_NONE));
+        IDENTITY_CHECK(watch.close_kind==(borrowed ? NTSRV_EXE_WORKER_CLOSE_CONSOLE : NTSRV_EXE_WORKER_CLOSE_NONE));
         EnterCriticalSection(&service->lock);
-        RemoveEntryList(&watch.link);service_release_frontend_association(watch.frontend_association);watch.frontend_association=NULL;
+        RemoveEntryList(&watch.link);ntsrv_exe_service_release_frontend_association(watch.frontend_association);watch.frontend_association=NULL;
         LeaveCriticalSection(&service->lock);
-        IDENTITY_CHECK(!OpenNtBaseServiceDisconnect(root));root=NULL;
-        IDENTITY_CHECK(OpenNtBaseServiceStop(service));
+        IDENTITY_CHECK(!ntsrv_exe_base_service_disconnect(root));root=NULL;
+        IDENTITY_CHECK(ntsrv_exe_base_service_stop(service));
         CloseHandle(shutdown);
         CloseHandle(worker_shutdown);
         CloseHandle(external.hThread);CloseHandle(external.hProcess);
@@ -911,10 +911,10 @@ int fixture_borrowed_console_identity_loss(void)
     return 0;
 }
 
-static DWORD fixture_register_embedded(OPENNT_BASE_CONNECTION *connection,DWORD pid,DWORD generation,
+static DWORD fixture_register_embedded(ntsrv_exe_base_connection *connection,DWORD pid,DWORD generation,
     const common_protocol_frontend_location *location,common_frontend_key *key,HANDLE *notification,HANDLE *changed)
 {
-    DWORD error=OpenNtBaseServiceRegisterEmbeddedFrontend(connection,pid,generation,location,
+    DWORD error=ntsrv_exe_base_service_register_embedded_frontend(connection,pid,generation,location,
         key,notification,changed);
     if(!error && (!*changed || WaitForSingleObject(*changed,0)!=WAIT_TIMEOUT))error=ERROR_INVALID_DATA;
     return error;
@@ -925,9 +925,9 @@ static DWORD fixture_register_embedded(OPENNT_BASE_CONNECTION *connection,DWORD 
  * operations below execute the actual service. This is not RPC peer proof. */
 int fixture_frontend_instances(void)
 {
-    OPENNT_BASE_SERVICE *service=OpenNtBaseServiceStart();
-    OPENNT_BASE_CONNECTION *connections[4]={0};
-    OPENNT_BASE_WORKER_WATCH watches[3]={0};
+    ntsrv_exe_base_service *service=ntsrv_exe_base_service_start();
+    ntsrv_exe_base_connection *connections[4]={0};
+    ntsrv_exe_base_worker_watch watches[3]={0};
     PROCESS_INFORMATION children[3]={0};
     BOOL inserted[3]={0};
     DWORD generations[4]={0},i,j,result=1,request=0,action=0,before=0,after=0;
@@ -935,8 +935,8 @@ int fixture_frontend_instances(void)
     common_protocol_frontend_location location={10,1};
     HANDLE notifications[2]={0},changes[2]={0},temp=NULL,other=NULL,worker=NULL;
     HANDLE read=NULL,write=NULL,ready=NULL,pipe=NULL,frontend=NULL,received_ready=NULL;
-    OPENNT_FRONTEND_ROUTE *routes[2]={0};
-    OPENNT_FRONTEND_INSTANCE *roots[2]={0};
+    ntsrv_exe_frontend_route *routes[2]={0};
+    ntsrv_exe_frontend_instance *roots[2]={0};
     STARTUPINFOW startup={sizeof(startup)};
     WCHAR image[MAX_PATH],command[MAX_PATH+40];
 #define INSTANCE_CHECK(x) do {if(!(x)){fprintf(stderr,"FAIL frontend-instances line %d error %lu\n",__LINE__,GetLastError());goto cleanup;}}while(0)
@@ -945,15 +945,15 @@ int fixture_frontend_instances(void)
         swprintf_s(command,ARRAYSIZE(command),L"\"%ls\" --reservation-child",image);
         INSTANCE_CHECK(CreateProcessW(NULL,command,NULL,NULL,FALSE,CREATE_SUSPENDED|CREATE_NO_WINDOW,
             NULL,NULL,&startup,&children[i]));
-        INSTANCE_CHECK(!OpenNtBaseServiceConnect(service,children[i].hProcess,&connections[i],&generations[i]));
+        INSTANCE_CHECK(!ntsrv_exe_base_service_connect(service,children[i].hProcess,&connections[i],&generations[i]));
     }
-    INSTANCE_CHECK(!OpenNtBaseServiceConnect(service,GetCurrentProcess(),&connections[3],&generations[3]));
+    INSTANCE_CHECK(!ntsrv_exe_base_service_connect(service,GetCurrentProcess(),&connections[3],&generations[3]));
     connections[0]->process.fVDM=TRUE;
     INSTANCE_CHECK(fixture_register_embedded(connections[0],children[0].dwProcessId,
         generations[0],&location,&extra,&temp,&other)==ERROR_ACCESS_DENIED && !temp && !other);
     connections[0]->process.fVDM=FALSE;
     for(i=0;i<3;++i) {
-        watches[i].service=service;watches[i].kind=OPENNT_BASE_WORKER_NATIVE;
+        watches[i].service=service;watches[i].kind=NTSRV_EXE_BASE_WORKER_NATIVE;
         watches[i].process.ProcessHandle=children[i].hProcess;
         watches[i].process.SequenceNumber=generations[i];
         watches[i].shutdown=CreateEventW(NULL,TRUE,FALSE,NULL);
@@ -969,17 +969,17 @@ int fixture_frontend_instances(void)
         INSTANCE_CHECK(!fixture_register_embedded(connections[0],children[0].dwProcessId,
             generations[0],&location,&keys[i],&notifications[i],&changes[i]));
         EnterCriticalSection(&service->lock);
-        roots[i]=service_find_frontend(connections[0],&keys[i]);
+        roots[i]=ntsrv_exe_service_find_frontend(connections[0],&keys[i]);
         LeaveCriticalSection(&service->lock);
         INSTANCE_CHECK(roots[i] && notifications[i] && changes[i]);
     }
     INSTANCE_CHECK(keys[0].instance!=keys[1].instance);
     INSTANCE_CHECK(fixture_register_embedded(connections[0],children[0].dwProcessId,
         generations[0],&location,&extra,&temp,&other)==ERROR_ALREADY_EXISTS && !temp && !other);
-    INSTANCE_CHECK(OpenNtBaseServiceFrontendRequestInstance(connections[3],GetCurrentProcessId(),
+    INSTANCE_CHECK(ntsrv_exe_base_service_frontend_request_instance(connections[3],GetCurrentProcessId(),
         generations[3],&keys[0],&request,&temp)==ERROR_ACCESS_DENIED && !temp);
     invalid=keys[0];++invalid.generation;
-    INSTANCE_CHECK(OpenNtBaseServiceFrontendRequestInstance(connections[0],children[0].dwProcessId,
+    INSTANCE_CHECK(ntsrv_exe_base_service_frontend_request_instance(connections[0],children[0].dwProcessId,
         generations[0],&invalid,&request,&temp)==ERROR_ACCESS_DENIED && !temp);
     for(i=0;i<2;++i) {
         routes[i]=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,sizeof(*routes[i]));INSTANCE_CHECK(routes[i]);
@@ -988,69 +988,69 @@ int fixture_frontend_instances(void)
             &routes[i]->worker,PROCESS_QUERY_LIMITED_INFORMATION|SYNCHRONIZE,FALSE,0));
         EnterCriticalSection(&service->lock);
         InsertTailList(&service->frontend_routes,&routes[i]->link);
-        INSTANCE_CHECK(!service_bind_frontend_watch(&watches[i+1],roots[i]));
-        j=service_authorize_worker_io(connections[i+1],children[i+1].dwProcessId);
+        INSTANCE_CHECK(!ntsrv_exe_service_bind_frontend_watch(&watches[i+1],roots[i]));
+        j=ntsrv_exe_service_authorize_worker_io(connections[i+1],children[i+1].dwProcessId);
         LeaveCriticalSection(&service->lock);INSTANCE_CHECK(!j);
-        INSTANCE_CHECK(!OpenNtBaseServiceWorkerIoTransition(connections[i+1],children[i+1].dwProcessId,
+        INSTANCE_CHECK(!ntsrv_exe_base_service_worker_io_transition(connections[i+1],children[i+1].dwProcessId,
             generations[i+1],COMMON_PROTOCOL_WORKER_IO_ACQUIRE));
     }
     /* First route represents a nested DOS launch from connections[3]. */
     routes[0]->native_worker=connections[1]->native_worker=FALSE;
     connections[1]->process.fVDM=TRUE;
     routes[0]->request=generations[3];
-    INSTANCE_CHECK(!OpenNtBaseServiceFrontendRequestInstance(connections[0],children[0].dwProcessId,
+    INSTANCE_CHECK(!ntsrv_exe_base_service_frontend_request_instance(connections[0],children[0].dwProcessId,
         generations[0],&keys[0],&request,&worker) && request==generations[3] && GetProcessId(worker)==children[1].dwProcessId);
     CloseHandle(worker);worker=NULL;
     INSTANCE_CHECK(CreatePipe(&read,&write,NULL,0));ready=CreateEventW(NULL,TRUE,FALSE,NULL);INSTANCE_CHECK(ready);
-    INSTANCE_CHECK(OpenNtBaseServiceAttachFrontendRequestInstance(connections[0],children[0].dwProcessId,
+    INSTANCE_CHECK(ntsrv_exe_base_service_attach_frontend_request_instance(connections[0],children[0].dwProcessId,
         generations[0],&keys[1],request,read,ready)==ERROR_ACCESS_DENIED);
-    INSTANCE_CHECK(!OpenNtBaseServiceAttachFrontendRequestInstance(connections[0],children[0].dwProcessId,
+    INSTANCE_CHECK(!ntsrv_exe_base_service_attach_frontend_request_instance(connections[0],children[0].dwProcessId,
         generations[0],&keys[0],request,read,ready));
-    INSTANCE_CHECK(!OpenNtBaseServiceTakeFrontend(connections[1],children[1].dwProcessId,generations[1],
+    INSTANCE_CHECK(!ntsrv_exe_base_service_take_frontend(connections[1],children[1].dwProcessId,generations[1],
         &pipe,&frontend,&action,&received_ready) && action==keys[0].generation);
     CloseHandle(pipe);pipe=NULL;CloseHandle(frontend);frontend=NULL;CloseHandle(received_ready);received_ready=NULL;
     EnterCriticalSection(&service->lock);routes[0]->io_release_ordered=TRUE;LeaveCriticalSection(&service->lock);
-    INSTANCE_CHECK(!OpenNtBaseServiceWorkerIoTransition(connections[1],children[1].dwProcessId,generations[1],COMMON_PROTOCOL_WORKER_IO_RELEASE_BEGIN));
-    INSTANCE_CHECK(!OpenNtBaseServiceFrontendIoDisconnectedInstance(connections[0],children[0].dwProcessId,generations[0],&keys[0]));
+    INSTANCE_CHECK(!ntsrv_exe_base_service_worker_io_transition(connections[1],children[1].dwProcessId,generations[1],COMMON_PROTOCOL_WORKER_IO_RELEASE_BEGIN));
+    INSTANCE_CHECK(!ntsrv_exe_base_service_frontend_io_disconnected_instance(connections[0],children[0].dwProcessId,generations[0],&keys[0]));
     INSTANCE_CHECK(roots[0]->io_route==routes[0] && roots[1]->io_route==routes[1]);
-    INSTANCE_CHECK(!OpenNtBaseServiceWorkerIoTransition(connections[1],children[1].dwProcessId,generations[1],COMMON_PROTOCOL_WORKER_IO_RELEASED));
+    INSTANCE_CHECK(!ntsrv_exe_base_service_worker_io_transition(connections[1],children[1].dwProcessId,generations[1],COMMON_PROTOCOL_WORKER_IO_RELEASED));
     INSTANCE_CHECK(!roots[0]->io_route && roots[1]->io_route==routes[1]);
     /* Restore the outer DOS shell. The completed launcher disconnects
      * between reacquisition and delivery of the new pipe. */
-    INSTANCE_CHECK(!OpenNtBaseServiceWorkerIoTransition(connections[1],children[1].dwProcessId,generations[1],COMMON_PROTOCOL_WORKER_IO_ACQUIRE));
-    INSTANCE_CHECK(!OpenNtBaseServiceDisconnect(connections[3]));connections[3]=NULL;
-    INSTANCE_CHECK(OpenNtBaseServiceTakeFrontend(connections[1],children[1].dwProcessId,generations[1],
+    INSTANCE_CHECK(!ntsrv_exe_base_service_worker_io_transition(connections[1],children[1].dwProcessId,generations[1],COMMON_PROTOCOL_WORKER_IO_ACQUIRE));
+    INSTANCE_CHECK(!ntsrv_exe_base_service_disconnect(connections[3]));connections[3]=NULL;
+    INSTANCE_CHECK(ntsrv_exe_base_service_take_frontend(connections[1],children[1].dwProcessId,generations[1],
         &pipe,&frontend,&action,&received_ready)==ERROR_NOT_READY);
-    INSTANCE_CHECK(!OpenNtBaseServiceFrontendRequestInstance(connections[0],children[0].dwProcessId,
+    INSTANCE_CHECK(!ntsrv_exe_base_service_frontend_request_instance(connections[0],children[0].dwProcessId,
         generations[0],&keys[0],&request,&worker) && request && GetProcessId(worker)==children[1].dwProcessId);
     CloseHandle(worker);worker=NULL;
-    INSTANCE_CHECK(!OpenNtBaseServiceAttachFrontendRequestInstance(connections[0],children[0].dwProcessId,
+    INSTANCE_CHECK(!ntsrv_exe_base_service_attach_frontend_request_instance(connections[0],children[0].dwProcessId,
         generations[0],&keys[0],request,read,ready));
-    INSTANCE_CHECK(!OpenNtBaseServiceTakeFrontend(connections[1],children[1].dwProcessId,generations[1],
+    INSTANCE_CHECK(!ntsrv_exe_base_service_take_frontend(connections[1],children[1].dwProcessId,generations[1],
         &pipe,&frontend,&action,&received_ready) && action==keys[0].generation);
     connections[1]->process.fVDM=FALSE;
     connections[1]->native_worker=TRUE;
-    INSTANCE_CHECK(!OpenNtBaseServiceCloseFrontendInstance(connections[0],children[0].dwProcessId,generations[0],&keys[0]));
+    INSTANCE_CHECK(!ntsrv_exe_base_service_close_frontend_instance(connections[0],children[0].dwProcessId,generations[0],&keys[0]));
     INSTANCE_CHECK(WaitForSingleObject(watches[1].console_close,0)==WAIT_OBJECT_0 &&
         WaitForSingleObject(watches[0].console_close,0)==WAIT_TIMEOUT && WaitForSingleObject(watches[2].console_close,0)==WAIT_TIMEOUT);
-    INSTANCE_CHECK(OpenNtBaseServiceUnregisterFrontendInstance(connections[0],children[0].dwProcessId,generations[0],&keys[0])==ERROR_BUSY);
+    INSTANCE_CHECK(ntsrv_exe_base_service_unregister_frontend_instance(connections[0],children[0].dwProcessId,generations[0],&keys[0])==ERROR_BUSY);
     INSTANCE_CHECK(TerminateProcess(children[1].hProcess,0) && WaitForSingleObject(children[1].hProcess,5000)==WAIT_OBJECT_0);
-    INSTANCE_CHECK(!OpenNtBaseServiceReconcileFrontends(service));
-    INSTANCE_CHECK(!OpenNtBaseServiceRetireFrontendInstance(connections[0],children[0].dwProcessId,generations[0],&keys[0],&action) && action==COMMON_PROTOCOL_FRONTEND_RETIRE_FINAL_CLOSE);
-    INSTANCE_CHECK(!OpenNtBaseServiceUnregisterFrontendInstance(connections[0],children[0].dwProcessId,generations[0],&keys[0]));routes[0]=NULL;roots[0]=NULL;
-    INSTANCE_CHECK(OpenNtBaseServiceFrontendRequestInstance(connections[0],children[0].dwProcessId,generations[0],&keys[0],&request,&worker)==ERROR_ACCESS_DENIED);
-    INSTANCE_CHECK(!OpenNtBaseServiceFrontendRequestInstance(connections[0],children[0].dwProcessId,generations[0],&keys[1],&request,&worker) && GetProcessId(worker)==children[2].dwProcessId);
+    INSTANCE_CHECK(!ntsrv_exe_base_service_reconcile_frontends(service));
+    INSTANCE_CHECK(!ntsrv_exe_base_service_retire_frontend_instance(connections[0],children[0].dwProcessId,generations[0],&keys[0],&action) && action==COMMON_PROTOCOL_FRONTEND_RETIRE_FINAL_CLOSE);
+    INSTANCE_CHECK(!ntsrv_exe_base_service_unregister_frontend_instance(connections[0],children[0].dwProcessId,generations[0],&keys[0]));routes[0]=NULL;roots[0]=NULL;
+    INSTANCE_CHECK(ntsrv_exe_base_service_frontend_request_instance(connections[0],children[0].dwProcessId,generations[0],&keys[0],&request,&worker)==ERROR_ACCESS_DENIED);
+    INSTANCE_CHECK(!ntsrv_exe_base_service_frontend_request_instance(connections[0],children[0].dwProcessId,generations[0],&keys[1],&request,&worker) && GetProcessId(worker)==children[2].dwProcessId);
     CloseHandle(worker);worker=NULL;
     INSTANCE_CHECK(GetProcessHandleCount(GetCurrentProcess(),&before));
     for(i=0;i<128;++i) {
         location.vm=100;location.incarnation=2+i;
         INSTANCE_CHECK(!fixture_register_embedded(connections[0],children[0].dwProcessId,generations[0],&location,&extra,&temp,&other));
-        INSTANCE_CHECK(!OpenNtBaseServiceCloseFrontendInstance(connections[0],children[0].dwProcessId,generations[0],&extra));
-        INSTANCE_CHECK(!OpenNtBaseServiceUnregisterFrontendInstance(connections[0],children[0].dwProcessId,generations[0],&extra));
+        INSTANCE_CHECK(!ntsrv_exe_base_service_close_frontend_instance(connections[0],children[0].dwProcessId,generations[0],&extra));
+        INSTANCE_CHECK(!ntsrv_exe_base_service_unregister_frontend_instance(connections[0],children[0].dwProcessId,generations[0],&extra));
         CloseHandle(temp);temp=NULL;CloseHandle(other);other=NULL;
     }
     INSTANCE_CHECK(GetProcessHandleCount(GetCurrentProcess(),&after) && after==before);
-    INSTANCE_CHECK(!OpenNtBaseServiceDisconnect(connections[0]));connections[0]=NULL;roots[1]=NULL;routes[1]=NULL;
+    INSTANCE_CHECK(!ntsrv_exe_base_service_disconnect(connections[0]));connections[0]=NULL;roots[1]=NULL;routes[1]=NULL;
     INSTANCE_CHECK(WaitForSingleObject(watches[2].console_close,0)==WAIT_OBJECT_0 &&
         WaitForSingleObject(watches[0].shutdown,0)==WAIT_TIMEOUT && WaitForSingleObject(children[0].hProcess,0)==WAIT_TIMEOUT);
     result=0;
@@ -1061,29 +1061,29 @@ cleanup:
     for(i=0;i<2;++i){if(notifications[i])CloseHandle(notifications[i]);if(changes[i])CloseHandle(changes[i]);}
     if(service) {
         EnterCriticalSection(&service->lock);
-        for(i=0;i<3;++i)if(inserted[i]){RemoveEntryList(&watches[i].link);service_release_frontend_association(watches[i].frontend_association);watches[i].frontend_association=NULL;}
+        for(i=0;i<3;++i)if(inserted[i]){RemoveEntryList(&watches[i].link);ntsrv_exe_service_release_frontend_association(watches[i].frontend_association);watches[i].frontend_association=NULL;}
         LeaveCriticalSection(&service->lock);
-        for(i=0;i<4;++i)if(connections[i])OpenNtBaseServiceDisconnect(connections[i]);
+        for(i=0;i<4;++i)if(connections[i])ntsrv_exe_base_service_disconnect(connections[i]);
     }
     for(i=0;i<3;++i) {
         if(watches[i].shutdown)CloseHandle(watches[i].shutdown);if(watches[i].console_close)CloseHandle(watches[i].console_close);
         if(children[i].hProcess){TerminateProcess(children[i].hProcess,0);WaitForSingleObject(children[i].hProcess,5000);CloseHandle(children[i].hProcess);}
         if(children[i].hThread)CloseHandle(children[i].hThread);
     }
-    if(service && !OpenNtBaseServiceStop(service))result=1;
+    if(service && !ntsrv_exe_base_service_stop(service))result=1;
     if(!result)puts("PASS frontend instances: two roots, identity rejection, route/release isolation, scoped close, host rundown and 128 retirements without handle growth");
     return result;
 #undef INSTANCE_CHECK
 }
 
 /* Read the actual service projection, including retained endpoint tombstones. */
-static BOOL fixture_vm_groups(OPENNT_BASE_SERVICE *service,OPENNT_BASE_WORKER_WATCH watches[4])
+static BOOL fixture_vm_groups(ntsrv_exe_base_service *service,ntsrv_exe_base_worker_watch watches[4])
 {
-    OPENNT_BASE_WORKER_INFO *rows=NULL;uint64_t epoch;uint32_t count=0,i,j,groups=0,workers=0;
+    ntsrv_exe_base_worker_info *rows=NULL;uint64_t epoch;uint32_t count=0,i,j,groups=0,workers=0;
     BOOL ok=FALSE,seen_vm=FALSE;
-    if(OpenNtBaseServiceSnapshotCopy(service,&epoch,&rows,&count))return FALSE;
+    if(ntsrv_exe_base_service_snapshot_copy(service,&epoch,&rows,&count))return FALSE;
     for(i=0;i<count;++i) {
-        OPENNT_BASE_WORKER_INFO *row=&rows[i];
+        ntsrv_exe_base_worker_info *row=&rows[i];
         if(row->key.category==COMMON_PROTOCOL_MANAGEMENT_FRONTEND && seen_vm)goto done;
         if(row->key.category==COMMON_PROTOCOL_MANAGEMENT_WORKER)++workers;
         if(row->key.category!=COMMON_PROTOCOL_MANAGEMENT_VM_FRONTEND)continue;
@@ -1091,14 +1091,14 @@ static BOOL fixture_vm_groups(OPENNT_BASE_SERVICE *service,OPENNT_BASE_WORKER_WA
         if(row->depth || row->parent.category || row->actions || row->image[0])goto done;
         for(j=1;j<4;++j)if(watches[j].frontend_association->identity==row->key.object)break;
         if(j==4)goto done;
-        OPENNT_FRONTEND_ASSOCIATION *association=watches[j].frontend_association;
+        ntsrv_exe_frontend_association *association=watches[j].frontend_association;
         if(row->key.generation!=association->owner_generation || row->process_id!=association->owner_pid ||
             row->frontend_vm!=association->vm || i+1>=count)goto done;
-        OPENNT_BASE_WORKER_INFO *child=&rows[i+1];
+        ntsrv_exe_base_worker_info *child=&rows[i+1];
         if(child->key.category!=COMMON_PROTOCOL_MANAGEMENT_WORKER || child->key.generation!=watches[j].process.SequenceNumber ||
             child->depth!=1 || child->parent.category!=COMMON_PROTOCOL_MANAGEMENT_VM_FRONTEND || child->parent.object!=row->key.object)goto done;
-        if(!service_frontend_by_identity(service,association->identity) && row->display_state!=COMMON_PROTOCOL_MANAGEMENT_MISSING)goto done;
-        if(OpenNtBaseServiceCloseManagementNode(service,&row->key)!=ERROR_NOT_SUPPORTED)goto done;
+        if(!ntsrv_exe_service_frontend_by_identity(service,association->identity) && row->display_state!=COMMON_PROTOCOL_MANAGEMENT_MISSING)goto done;
+        if(ntsrv_exe_base_service_close_management_node(service,&row->key)!=ERROR_NOT_SUPPORTED)goto done;
     }
     ok=groups==3 && workers==4;
 done:
@@ -1111,14 +1111,14 @@ int fixture_frontend_chains(void)
 {
     unsigned scenario;
     for(scenario=0;scenario<4;++scenario) {
-        OPENNT_BASE_SERVICE *service=OpenNtBaseServiceStart();
-        OPENNT_BASE_CONNECTION *connections[7]={0};
-        OPENNT_BASE_WORKER_WATCH watches[4]={0};
+        ntsrv_exe_base_service *service=ntsrv_exe_base_service_start();
+        ntsrv_exe_base_connection *connections[7]={0};
+        ntsrv_exe_base_worker_watch watches[4]={0};
         PROCESS_INFORMATION children[6]={0};
         DWORD generations[7]={0};BOOL inserted[4]={0};
         common_frontend_key keys[3]={{0}};
         common_protocol_frontend_location location={0,1};
-        OPENNT_FRONTEND_INSTANCE *roots[3]={0};
+        ntsrv_exe_frontend_instance *roots[3]={0};
         HANDLE events[6]={0},contexts[2]={0},selected=NULL;
         STARTUPINFOW startup={sizeof(startup)};WCHAR image[MAX_PATH],command[MAX_PATH+40];
         unsigned i,first=scenario==1 ? 1 : 0,second=1-first;
@@ -1129,19 +1129,19 @@ int fixture_frontend_chains(void)
         for(i=0;i<6;++i) {
             swprintf_s(command,ARRAYSIZE(command),L"\"%ls\" --reservation-child",image);
             CHAIN_CHECK(CreateProcessW(NULL,command,NULL,NULL,FALSE,CREATE_SUSPENDED|CREATE_NO_WINDOW,NULL,NULL,&startup,&children[i]));
-            CHAIN_CHECK(!OpenNtBaseServiceConnect(service,children[i].hProcess,&connections[i],&generations[i]));
+            CHAIN_CHECK(!ntsrv_exe_base_service_connect(service,children[i].hProcess,&connections[i],&generations[i]));
         }
-        CHAIN_CHECK(!OpenNtBaseServiceConnect(service,GetCurrentProcess(),&connections[6],&generations[6]));
+        CHAIN_CHECK(!ntsrv_exe_base_service_connect(service,GetCurrentProcess(),&connections[6],&generations[6]));
         EnterCriticalSection(&service->lock);
         service->next_frontend_instance=(uint64_t)MAXDWORD+1; /* Detect narrowing to process-generation width. */
         connections[6]->frontend.capability=CreateEventW(NULL,TRUE,FALSE,NULL);
-        CHAIN_CHECK(connections[6]->frontend.capability && !service_publish_frontend(&connections[6]->frontend));
+        CHAIN_CHECK(connections[6]->frontend.capability && !ntsrv_exe_service_publish_frontend(&connections[6]->frontend));
         for(i=0;i<4;++i) {
             watches[i].service=service;watches[i].process=connections[i]->process;
             watches[i].process.ProcessHandle=NULL;
             CHAIN_CHECK(DuplicateHandle(GetCurrentProcess(),children[i].hProcess,GetCurrentProcess(),
                 &watches[i].process.ProcessHandle,PROCESS_QUERY_LIMITED_INFORMATION|SYNCHRONIZE,FALSE,0));
-            watches[i].kind=OPENNT_BASE_WORKER_NATIVE;
+            watches[i].kind=NTSRV_EXE_BASE_WORKER_NATIVE;
             watches[i].shutdown=CreateEventW(NULL,TRUE,FALSE,NULL);
             watches[i].console_close=CreateEventW(NULL,TRUE,FALSE,NULL);
             CHAIN_CHECK(watches[i].shutdown && watches[i].console_close);
@@ -1149,41 +1149,41 @@ int fixture_frontend_chains(void)
             connections[i]->native_frontend_registered=TRUE;
             InsertTailList(&service->worker_watches,&watches[i].link);inserted[i]=TRUE;
         }
-        if(scenario!=3)CHAIN_CHECK(!service_bind_frontend_watch(&watches[0],&connections[6]->frontend));
+        if(scenario!=3)CHAIN_CHECK(!ntsrv_exe_service_bind_frontend_watch(&watches[0],&connections[6]->frontend));
         upstream=connections[6]->frontend.key.instance;connections[0]->console=host_console;
         LeaveCriticalSection(&service->lock);
         for(i=0;i<2;++i) {
             location.vm=i;
             CHAIN_CHECK(!fixture_register_embedded(connections[0],children[0].dwProcessId,generations[0],&location,&keys[i],&events[2*i],&events[2*i+1]));
-            CHAIN_CHECK(!OpenNtBaseServiceAcquireConsoleContext(connections[0],children[0].dwProcessId,generations[0],events[2*i],&contexts[i]));
+            CHAIN_CHECK(!ntsrv_exe_base_service_acquire_console_context(connections[0],children[0].dwProcessId,generations[0],events[2*i],&contexts[i]));
             CHAIN_CHECK(!fixture_join(connections[4+i],children[4+i].dwProcessId,generations[4+i],events[2*i],contexts[i]));
             CHAIN_CHECK(!connections[4+i]->execution_worker_generation);
             CHAIN_CHECK(connections[4+i]->retained_frontend_root==keys[i].instance);
             EnterCriticalSection(&service->lock);
-            roots[i]=service_find_frontend(connections[0],&keys[i]);
+            roots[i]=ntsrv_exe_service_find_frontend(connections[0],&keys[i]);
             watches[i+1].console=connections[i+1]->console=connections[4+i]->console;
             LeaveCriticalSection(&service->lock);
-            CHAIN_CHECK(!OpenNtBaseServiceSelectNativeWorker(connections[4+i],children[4+i].dwProcessId,generations[4+i],&selected));
+            CHAIN_CHECK(!ntsrv_exe_base_service_select_native_worker(connections[4+i],children[4+i].dwProcessId,generations[4+i],&selected));
             CHAIN_CHECK(GetProcessId(selected)==children[i+1].dwProcessId);CloseHandle(selected);selected=NULL;
-            CHAIN_CHECK(!OpenNtBaseServiceRequestFrontend(connections[4+i],children[4+i].dwProcessId,generations[4+i],events[2*i]));
-            CHAIN_CHECK(service_worker_root(connections[i+1])==keys[i].instance);
-            CHAIN_CHECK(!OpenNtBaseServiceWaitFrontendConsoleRestored(connections[4+i],children[4+i].dwProcessId,generations[4+i]));
+            CHAIN_CHECK(!ntsrv_exe_base_service_request_frontend(connections[4+i],children[4+i].dwProcessId,generations[4+i],events[2*i]));
+            CHAIN_CHECK(ntsrv_exe_service_worker_root(connections[i+1])==keys[i].instance);
+            CHAIN_CHECK(!ntsrv_exe_base_service_wait_frontend_console_restored(connections[4+i],children[4+i].dwProcessId,generations[4+i]));
         }
         CHAIN_CHECK(connections[4]->console!=connections[5]->console);
-        CHAIN_CHECK(connections[0]->console==host_console && service_worker_root(connections[0])==(scenario==3 ? 0 : upstream));
+        CHAIN_CHECK(connections[0]->console==host_console && ntsrv_exe_service_worker_root(connections[0])==(scenario==3 ? 0 : upstream));
         CHAIN_CHECK(fixture_join(connections[4],children[4].dwProcessId,generations[4],events[0],contexts[1])==ERROR_ACCESS_DENIED);
-        CHAIN_CHECK(OpenNtBaseServiceRequestFrontend(connections[4],children[4].dwProcessId,generations[4],events[2])==ERROR_ACCESS_DENIED);
+        CHAIN_CHECK(ntsrv_exe_base_service_request_frontend(connections[4],children[4].dwProcessId,generations[4],events[2])==ERROR_ACCESS_DENIED);
         location.vm=12;
         CHAIN_CHECK(!fixture_register_embedded(connections[1],children[1].dwProcessId,generations[1],&location,&keys[2],&events[4],&events[5]));
         EnterCriticalSection(&service->lock);
-        roots[2]=service_find_frontend(connections[1],&keys[2]);
-        CHAIN_CHECK(!service_bind_frontend_watch(&watches[3],roots[2]));
-        CHAIN_CHECK(service_frontend_contains(roots[0]->association,watches[3].frontend_association));
+        roots[2]=ntsrv_exe_service_find_frontend(connections[1],&keys[2]);
+        CHAIN_CHECK(!ntsrv_exe_service_bind_frontend_watch(&watches[3],roots[2]));
+        CHAIN_CHECK(ntsrv_exe_service_frontend_contains(roots[0]->association,watches[3].frontend_association));
         if(scenario==3) {
-            CHAIN_CHECK(service_bind_frontend_watch(&watches[0],roots[2])==ERROR_ACCESS_DENIED);
+            CHAIN_CHECK(ntsrv_exe_service_bind_frontend_watch(&watches[0],roots[2])==ERROR_ACCESS_DENIED);
             CHAIN_CHECK(!watches[0].frontend_association && !roots[0]->association->parent && !roots[1]->association->parent);
-            CHAIN_CHECK(!service_bind_frontend_watch(&watches[0],&connections[6]->frontend));
-            CHAIN_CHECK(service_worker_root(connections[0])==upstream);
+            CHAIN_CHECK(!ntsrv_exe_service_bind_frontend_watch(&watches[0],&connections[6]->frontend));
+            CHAIN_CHECK(ntsrv_exe_service_worker_root(connections[0])==upstream);
         }
         {
             uint64_t saved=service->next_frontend_instance;
@@ -1197,40 +1197,40 @@ int fixture_frontend_chains(void)
             CHAIN_CHECK(GetProcessHandleCount(GetCurrentProcess(),&after) && before==after);
         }
         CHAIN_CHECK(fixture_vm_groups(service,watches));
-        CHAIN_CHECK(service_bind_worker_root(service,children[0].hProcess,roots[0])==ERROR_ACCESS_DENIED);
-        CHAIN_CHECK(service_bind_worker_root(service,children[1].hProcess,roots[2])==ERROR_ACCESS_DENIED);
+        CHAIN_CHECK(ntsrv_exe_service_bind_worker_root(service,children[0].hProcess,roots[0])==ERROR_ACCESS_DENIED);
+        CHAIN_CHECK(ntsrv_exe_service_bind_worker_root(service,children[1].hProcess,roots[2])==ERROR_ACCESS_DENIED);
         LeaveCriticalSection(&service->lock);
         if(scenario==2) {
-            CHAIN_CHECK(!OpenNtBaseServiceDisconnect(connections[0]));connections[0]=NULL;roots[0]=roots[1]=NULL;
+            CHAIN_CHECK(!ntsrv_exe_base_service_disconnect(connections[0]));connections[0]=NULL;roots[0]=roots[1]=NULL;
             for(i=1;i<4;++i)CHAIN_CHECK(WaitForSingleObject(watches[i].console_close,0)==WAIT_OBJECT_0);
             CHAIN_CHECK(fixture_vm_groups(service,watches));
         } else {
             if(scenario==3) {
                 /* A's child host disappears first. Its grandchild still retains
                  * the A ancestry edge after the intermediate record is freed. */
-                CHAIN_CHECK(!OpenNtBaseServiceDisconnect(connections[1]));connections[1]=NULL;roots[2]=NULL;
+                CHAIN_CHECK(!ntsrv_exe_base_service_disconnect(connections[1]));connections[1]=NULL;roots[2]=NULL;
                 CHAIN_CHECK(WaitForSingleObject(watches[3].console_close,0)==WAIT_OBJECT_0);
                 CHAIN_CHECK(fixture_vm_groups(service,watches));
             }
-            CHAIN_CHECK(!OpenNtBaseServiceCloseFrontendInstance(connections[0],children[0].dwProcessId,generations[0],&keys[first]));
+            CHAIN_CHECK(!ntsrv_exe_base_service_close_frontend_instance(connections[0],children[0].dwProcessId,generations[0],&keys[first]));
             CHAIN_CHECK(WaitForSingleObject(watches[first+1].console_close,0)==WAIT_OBJECT_0);
             CHAIN_CHECK(WaitForSingleObject(watches[second+1].console_close,0)==WAIT_TIMEOUT);
-            CHAIN_CHECK(!service_frontend_open(roots[first]) && service_frontend_open(roots[second]));
-            CHAIN_CHECK(OpenNtBaseServiceUnregisterFrontendInstance(connections[0],children[0].dwProcessId,generations[0],&keys[first])==ERROR_BUSY);
+            CHAIN_CHECK(!ntsrv_exe_service_frontend_open(roots[first]) && ntsrv_exe_service_frontend_open(roots[second]));
+            CHAIN_CHECK(ntsrv_exe_base_service_unregister_frontend_instance(connections[0],children[0].dwProcessId,generations[0],&keys[first])==ERROR_BUSY);
             CHAIN_CHECK(TerminateProcess(children[first+1].hProcess,0) && WaitForSingleObject(children[first+1].hProcess,5000)==WAIT_OBJECT_0);
             if(first==0) {
                 CHAIN_CHECK(WaitForSingleObject(watches[3].console_close,0)==WAIT_OBJECT_0);
                 CHAIN_CHECK(TerminateProcess(children[3].hProcess,0) && WaitForSingleObject(children[3].hProcess,5000)==WAIT_OBJECT_0);
             }
-            CHAIN_CHECK(!OpenNtBaseServiceReconcileFrontends(service));
-            CHAIN_CHECK(!OpenNtBaseServiceUnregisterFrontendInstance(connections[0],children[0].dwProcessId,generations[0],&keys[first]));roots[first]=NULL;
-            CHAIN_CHECK(service_frontend_open(roots[second]));
-            CHAIN_CHECK(!OpenNtBaseServiceCloseFrontendInstance(connections[0],children[0].dwProcessId,generations[0],&keys[second]));
+            CHAIN_CHECK(!ntsrv_exe_base_service_reconcile_frontends(service));
+            CHAIN_CHECK(!ntsrv_exe_base_service_unregister_frontend_instance(connections[0],children[0].dwProcessId,generations[0],&keys[first]));roots[first]=NULL;
+            CHAIN_CHECK(ntsrv_exe_service_frontend_open(roots[second]));
+            CHAIN_CHECK(!ntsrv_exe_base_service_close_frontend_instance(connections[0],children[0].dwProcessId,generations[0],&keys[second]));
             CHAIN_CHECK(WaitForSingleObject(watches[second+1].console_close,0)==WAIT_OBJECT_0);
             CHAIN_CHECK(TerminateProcess(children[second+1].hProcess,0) && WaitForSingleObject(children[second+1].hProcess,5000)==WAIT_OBJECT_0);
             if(second==0)CHAIN_CHECK(TerminateProcess(children[3].hProcess,0) && WaitForSingleObject(children[3].hProcess,5000)==WAIT_OBJECT_0);
-            CHAIN_CHECK(!OpenNtBaseServiceReconcileFrontends(service));
-            CHAIN_CHECK(!OpenNtBaseServiceUnregisterFrontendInstance(connections[0],children[0].dwProcessId,generations[0],&keys[second]));roots[second]=NULL;
+            CHAIN_CHECK(!ntsrv_exe_base_service_reconcile_frontends(service));
+            CHAIN_CHECK(!ntsrv_exe_base_service_unregister_frontend_instance(connections[0],children[0].dwProcessId,generations[0],&keys[second]));roots[second]=NULL;
         }
         CHAIN_CHECK(WaitForSingleObject(watches[0].shutdown,0)==WAIT_TIMEOUT && WaitForSingleObject(watches[0].console_close,0)==WAIT_TIMEOUT);
         CHAIN_CHECK(WaitForSingleObject(children[0].hProcess,0)==WAIT_TIMEOUT);
@@ -1244,18 +1244,18 @@ cleanup_chain:
         if(service) {
             EnterCriticalSection(&service->lock);
             for(i=0;i<4;++i)if(inserted[i]) {
-                RemoveEntryList(&watches[i].link);service_release_frontend_association(watches[i].frontend_association);
+                RemoveEntryList(&watches[i].link);ntsrv_exe_service_release_frontend_association(watches[i].frontend_association);
                 watches[i].frontend_association=NULL;
             }
             LeaveCriticalSection(&service->lock);
-            for(i=0;i<7;++i)if(connections[i])OpenNtBaseServiceDisconnect(connections[i]);
+            for(i=0;i<7;++i)if(connections[i])ntsrv_exe_base_service_disconnect(connections[i]);
         }
         for(i=0;i<4;++i){if(watches[i].process.ProcessHandle)CloseHandle(watches[i].process.ProcessHandle);if(watches[i].shutdown)CloseHandle(watches[i].shutdown);if(watches[i].console_close)CloseHandle(watches[i].console_close);}
         for(i=0;i<6;++i) {
             if(children[i].hProcess){TerminateProcess(children[i].hProcess,0);WaitForSingleObject(children[i].hProcess,5000);CloseHandle(children[i].hProcess);}
             if(children[i].hThread)CloseHandle(children[i].hThread);
         }
-        if(service && !OpenNtBaseServiceStop(service))result=1;
+        if(service && !ntsrv_exe_base_service_stop(service))result=1;
         if(result)return result;
 #undef CHAIN_CHECK
     }

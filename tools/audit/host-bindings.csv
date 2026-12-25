@@ -1,0 +1,63 @@
+file,name,consumer,reason
+src/ntcon-exe/main.c,wmain,MSVC CRT,image entry
+src/nthook-dll/entry.c,DllMain,MSVC CRT,image entry
+src/nthook-dll/entry.c,NthookFinishHelper,src/nthook-dll/nthook32.def,shared linker export for both widths
+src/ntmon-exe/main.c,wmain,MSVC CRT,image entry
+src/ntsrv-exe/main.c,Server_Connect VDM_CONNECTION_rundown Server_Disconnect Server_RequestParticipantExit Server_StartFrontend Server_JoinFrontend Server_AcquireConsoleContext Server_FrontendStartupResult Server_WaitFrontendConsoleRestored Server_ReportConsoleMembers Server_WorkerFrontendCapability Server_RequestFrontend Server_RegisterFrontendRoot Server_RegisterEmbeddedFrontend Server_RegisterFrontendLease Server_FrontendJoinCandidate Server_FrontendJoinDecision Server_FrontendNotice Server_RetireWorkerlessFrontend Server_FrontendRequest Server_AttachFrontendRequest Server_WaitFrontend Server_WorkerIoCheckpoint Server_WorkerIoTransition Server_StartNativeWorker Server_OpenNativeBackend Server_RegisterNativeBackend Server_SubmitNativeRequest Server_GetNextNativeCommand Server_BindNativeTarget Server_NativeStartupResult Server_CompleteWorkerChannel Server_FinishNativeRequest Server_First Server_Check Server_StartVdmWorker Server_Get Server_Exit Server_ExitCode Server_Reenter Server_RegisterWowExec Server_WowStarted Server_WowStartup Server_BindWowTask Server_RetireWowTask Server_TakeWowTaskClose Server_FailWowTaskClose Server_ObserveDosEventAsync Server_ObserveNativeCreationAsync Server_TaskSnapshot Server_WorkerTaskTrace Server_CloseManagementNode,src/common/protocol/service.idl,MIDL server dispatch and context rundown
+src/ntsrv-exe/main.c,main,MSVC CRT,image entry
+src/ntsrv-exe/service/base_server.h,BaseSrvDOSWorkerWaitPending,src/compat/server/server_vdm.c,compat server scheduler callback
+src/ntsrv-exe/service/base_service.c,BaseSrvFindSharedWow,src/compat/server/server_vdm.c,compat server shared WOW lookup
+src/ntsrv-exe/service/service_internal.h,DOSHead BaseSrvWOWCriticalSection BaseSrvDOSCriticalSection,src/compat/server/server_vdm.c,compat server lock and DOS list linkage
+src/ntvdm-exe/command/command_launch.c,cmdXformEnvironment,src/mvdm-host/dos/command/cmd.h,COMMAND environment transform
+src/ntvdm-exe/command/command_launch.h,compat_command_child_request,src/compat/command/command_process_interface.h,forward declaration of compat request
+src/ntvdm-exe/debugger/register_exports.c,ntvdm_debug_setES,tools/build/worker/exports.cmake,debugger stdcall export aliases
+src/ntvdm-exe/redir/mvdm_redirector_worker_copy.c,mvdm_redirector_worker_copy_from mvdm_redirector_worker_copy_to,tools/build/worker/private-exports.def,VDMREDIR private import library
+src/ntvdm-exe/session/session.c,session_thread_current session_thread_bind_owned_source session_thread_finish session_thread_unbind,tools/build/worker/private-exports.def,session thread export ABI
+src/ntvdm-exe/session/session.h,session_thread_bind_owned_source session_thread_finish session_thread_unbind session_thread_current,tools/build/worker/private-exports.def,session thread export ABI
+src/ntvdm-exe/softpc/error_abi.h,ERROR_STRUCT base_error_headers base_error_varients EH_WARNING EH_ERROR EH_CONFIG EH_INSTALL EH_LAST EV_SIMPLE EV_EXTRA_CHAR EV_BAD_FILE EV_SYS_BAD_VALUE EV_BAD_VALUE EV_BAD_INPUT EV_LAST,src/mvdm-host/softpc.new/base/inc/error.h,host error table types and discriminators
+src/ntvdm-exe/softpc/guest_fs_instances.c,NIDDB_Allocate_Instance_Data NIDDB_Deallocate_Instance_Data NIDDB_is_active virtual_swap_instance,src/mvdm-host/softpc.new/base/inc/virtual.h,NIDDB operations and swap callback
+src/ntvdm-exe/softpc/mvdm_dpmi_binding.c,ccpu_capture_debug_context ccpu_restore_debug_context ccpu_apply_debug_context c_sas_memory_size c_getPG c_getCPL selector_outside_GDT_LDT ccpu_read_descriptor_fields c_getMSW c_getEFLAGS host_DelayHwInterrupt ica_hw_interrupt_cancel c_sas_twenty_bit_wrapping_enabled c_sas_storedw c_GetPhyAdd c_getCR0 c_setCR0 c_getGDT_LIMIT VdmAllocateVirtualMemory VdmAddVirtualMemory c_getEBX c_getEDX c_setEAX c_setCF host_ica_lock VDDReserveIrqLine VDDReleaseIrqLine RegisterEOIHook ica_hw_interrupt BiosKeyToInputRecord CALLF,src/mvdm-host,CCPU DPMI interrupt and memory imports
+src/ntvdm-exe/softpc/mvdm_softpc_guest_memory.h,ccpu_guest_memory_acquire ccpu_guest_memory_release,src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c,CCPU memory lease
+src/ntvdm-exe/softpc/mvdm_standalone_worker.c,StreamIoSwitchOn VdmTib BIOS apfnSVCCmd cmdExec mvdm_softpc_prepare softpc_run_initialized VdmUnhandledExceptionFilter,src/mvdm-host,SoftPC startup imports
+src/ntvdm-exe/softpc/mvdm_standalone_worker.c,main,MSVC CRT,image entry
+src/ntvdm-exe/softpc/v7_pointer_binding.c,EGA_planes clear_v7ptr paint_v7ptr,src/mvdm-host/softpc.new,V7 video imports and function slots
+src/ntvdm-exe/win32/console_client.c,host_ica_lock,src/mvdm-host/softpc.new,host interrupt controller lock
+src/ntvdm-exe/win32/console_client.h,GetConsoleKeyboardLayoutNameA,src/compat/xp-abi/winconp.h,console keyboard layout binding
+src/ntvdm-exe/win32/worker_lifecycle.c,CntrlHandler TerminateVDM VdmExitCode hWOWDll,src/mvdm-host/softpc.new,worker trap and completion ABI
+src/ntvwm-exe/main.c,_WIN32_WINNT,Windows SDK,target version switch
+src/ntvwm-exe/main.c,wmain,MSVC CRT,image entry
+src/ntvwm-exe/native_process.c,_WIN32_WINNT,Windows SDK,target version switch
+src/ntvwm-exe/native_publication.c,compat_console_ntvwm_trace_error,src/compat/console/native_console_diagnostics_interface.h,compat diagnostic callback
+src/run16-exe/main.c,wWinMain,MSVC CRT,image entry
+src/vdmredir-dll/mvdm_redirector_dll_entry.c,VrDllInitialize,src/mvdm-host/vdmredir/vrdll.c,redirector initialization
+src/vdmredir-dll/mvdm_redirector_dll_entry.c,mvdm_vdmredir_dll_entry,tools/build/worker/units.cmake,worker DLL linker entry
+src/wow32-dll/wow_task_termination.c,W32HungAppNotifyThread,src/mvdm-host/wow32/wkman.h,hung task notification
+src/wow32-dll/wow_task_termination.c,W32TerminateTaskTicket,tools/build/wow32/exports.cmake,task termination export
+src/wow32-dll/wow_task_termination.h,W32TerminateTaskTicket,tools/build/wow32/exports.cmake,task termination export
+test/ntcon-exe/console_pointer_dispatch_test.c,GetProcAddress,src/ntcon-exe/frontend_session.c,Win32 input resolution mock
+test/ntcon-exe/frontend_window_library_test.c,kvm_session_publish_frame kvm_session_request_ack,src/ntcon-exe/frontend_session.c,KVM session doubles
+test/nthook-dll/entry_test.c,DisableThreadLibraryCalls,src/nthook-dll/entry.c,loader API mock
+test/ntmon-exe/monitor_layout_test.c,GetSystemTimeAsFileTime GetStdHandle GetConsoleMode SetConsoleMode GetTickCount64 WaitForSingleObject ReadConsoleInputW WriteConsoleOutputW common_base_srv_broker_rpc_capture_scope wmain common_rpc_task_snapshot common_rpc_close_management_node common_rpc_worker_task_trace,src/ntmon-exe/main.c,monitor entry and Windows console and RPC doubles
+test/ntsrv-exe/get_cleanup_test.c,CloseHandle lib_win32_handle_duplicate ntsrv_exe_broker_rpc_peer_process ntsrv_exe_base_service_get main RpcAsyncCompleteCall BaseSrvGetNextVDMCommand compat_base_broker_vdm_receipt_resolve,src/ntsrv-exe/main.c,server and RPC completion fault seams
+test/ntsrv-exe/service/connect_cleanup_test.c,CreateEventW CloseHandle HeapFree RegisterWaitForSingleObject ntsrv_exe_service_capture_initial_management_labels ntsrv_exe_service_clear_management_labels ntsrv_exe_service_bind_frontend_watch,src/ntsrv-exe/service/service_core.c,startup resource and label fault seams
+test/ntvdm-exe/command/command_capture_test.c,session_thread_current cmdXformEnvironment,src/ntvdm-exe/command/command_launch.c,worker thread and command bridge
+test/ntvdm-exe/softpc/dpmi_binding_test.c,ccpu_capture_debug_context ccpu_restore_debug_context ccpu_apply_debug_context c_sas_memory_size c_getPG c_getVM c_getCPL selector_outside_GDT_LDT ccpu_read_descriptor_fields c_getMSW c_getEFLAGS host_DelayHwInterrupt ica_hw_interrupt_cancel c_sas_dw_at c_sas_twenty_bit_wrapping_enabled c_sas_fills c_sas_storedw c_sas_storew c_sas_loads c_sas_stores c_GetLinAdd c_GetPhyAdd c_getCR0 c_getCR3 c_setCR0 c_setCR3 c_getGDT_BASE c_getGDT_LIMIT c_setGDT_BASE_LIMIT VdmAllocateVirtualMemory VdmFreeVirtualMemory VdmAddVirtualMemory VdmRemoveVirtualMemory c_getEAX c_getECX c_getEDX c_getESI c_getEBX c_getDS c_getES c_getPE c_setEAX c_setEBX c_setEDX c_setESI c_setCF illegal_bop c_getCS_BASE c_getEIP c_sas_w_at host_ica_lock host_ica_unlock VDDReserveIrqLine VDDReleaseIrqLine RegisterEOIHook RemoveEOIHook ica_hw_interrupt BiosKeyToInputRecord c_getIP c_setIP CALLF DpmiGetDebugRegisters,src/mvdm-host,CCPU and DPMI ABI doubles
+test/ntvdm-exe/softpc/dpmi_binding_test.c,mvdm_guest_location_acquire mvdm_guest_location_release mvdm_guest_location_copy_to_guest,src/compat/include/guest_location.h,guest location doubles
+test/ntvdm-exe/softpc/dpmi_binding_test.c,mvdm_softpc_guest_memory_copy_from mvdm_softpc_guest_memory_acquire mvdm_softpc_guest_memory_release mvdm_softpc_guest_memory_copy_to,src/compat/include/guest_memory_access.h,guest memory access doubles
+test/ntvdm-exe/softpc/guest_fs_instances_test.c,NIDDB_Allocate_Instance_Data NIDDB_Deallocate_Instance_Data virtual_swap_instance NIDDB_is_active NIDDB_System_Reboot,src/mvdm-host/softpc.new/base/inc/virtual.h,simulated VM callback table
+test/ntvdm-exe/softpc/presentation_startup.c.in,StreamIoSwitchOn,src/ntvdm-exe/softpc/mvdm_standalone_worker.c,projected startup state
+test/ntvdm-exe/softpc/v7_pointer_binding_test.c,EGA_planes paint_v7ptr clear_v7ptr,src/ntvdm-exe/softpc/v7_pointer_binding.c,V7 plane and paint slots
+test/ntvdm-exe/win32/worker_lifecycle_test.c,CNTRL_PUSHEXIT host_applClose ExitProcess VDMForWOW CntrlHandlerState ExitVDM,test/support/worker_lifecycle_fixture.h,projected control state and exit doubles
+test/ntvdm-exe/win32/worker_shutdown_test.c,VdmExitCode session_thread_unbind CntrlHandler TerminateVDM,src/ntvdm-exe/win32/worker_lifecycle.c,projected shutdown callbacks
+test/ntvdm-exe/win32/wow_hard_error_request_fixture.c,DialogBoxParamW SetWindowLongPtrW SetWindowTextW SetDlgItemTextW GetDlgItem ShowWindow SendMessageW SetFocus,src/ntvdm-exe/win32/wow_hard_error_dialog.c,Win32 dialog doubles
+test/ntvwm-exe/native_input_geometry_test.c,CreateFileW GetConsoleScreenBufferInfo CloseHandle,src/ntvwm-exe/presentation.c,Win32 viewport doubles
+test/ntvwm-exe/native_join_test.c,WaitForMultipleObjects HeapAlloc CreateEventW CreateThread EnterCriticalSection LeaveCriticalSection DeleteCriticalSection,tools/build/fixtures/thread-tests.cmake,Win32 thread and lock doubles
+test/ntvwm-exe/native_join_test.c,_WIN32_WINNT,Windows SDK,target version switch
+test/ntvwm-exe/ntvwm_carrier_order_test.c,_WIN32_WINNT,Windows SDK,target version switch
+test/ntvwm-exe/ntvwm_close_events_test.c,GetConsoleWindow SetWinEventHook FreeConsole IsWindow PostMessageW MsgWaitForMultipleObjectsEx PeekMessageW UnhookWinEvent,src/ntvwm-exe/console_state.c,Win32 console and event doubles
+test/run16-exe/broker_bootstrap_test.c,common_base_srv_connect_execution common_base_srv_broker_package_check_image GetTickCount64 CreateProcessW CloseHandle WaitForSingleObject GetExitCodeProcess compat_guest_fs_product_path_w wWinMain,src/run16-exe/main.c,launcher entry and startup doubles
+test/vdmredir-dll/dll_entry_test.c,mvdm_vdmredir_dll_entry VrDllInitialize,src/vdmredir-dll/mvdm_redirector_dll_entry.c,redirector entry and init bridge
+test/wow32-dll/wow_dll_entry_boolean_fixture.c,DllMain W32DllInitialize,src/mvdm-host/wow32,WOW loader ABI
+test/wow32-dll/wow_dll_loader_provider.c,W32DllInitialize,src/mvdm-host/wow32,WOW DLL initialization mock
+test/wow32-dll/wow_dll_loader_provider.c,test_set_event,test/wow32-dll/wow_dll_loader_fixture.c,decorated test export
+test/wow32-dll/wow_task_close_result_fixture.c,opennt_create_thread_named OpenNtBaseClientFindWowTask OpenNtBaseClientFailWowTaskClose W32HungAppNotifyThread,src/wow32-dll/wow_task_termination.c,WOW close and thread doubles

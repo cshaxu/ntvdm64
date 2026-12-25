@@ -43,19 +43,19 @@ static void capture_bitmap(HANDLE output,const WCHAR *prefix,const WCHAR *suffix
 }
 int wmain(int argc,WCHAR **argv)
 {
-    MONITOR_STATE state={0};DTASKMGR_WORKER *items=NULL;ULONG count=0,index;
+    ntmon_exe_monitor_state state={0};DTASKMGR_WORKER *items=NULL;ULONG count=0,index;
     HANDLE output;common_protocol_task_trace_node *nodes;
     WORKER_TRACE_NODE *reply=NULL;ULONG coverage=0,total=0;
-    monitor_trace_row order[COMMON_PROTOCOL_TASK_TRACE_MAX_NODES];uint32_t live=0;
+    ntmon_exe_monitor_trace_row order[COMMON_PROTOCOL_TASK_TRACE_MAX_NODES];uint32_t live=0;
     if(argc!=3 || !common_base_srv_broker_parse_id(argv[1],wcslen(argv[1]),&common_base_srv_broker_run16_id) || !common_base_srv_broker_run16_id)return 2;
-    assert(!refresh(&state,&items,&count));
+    assert(!ntmon_exe_refresh(&state,&items,&count));
     for(index=0;index<count;++index)if(items[index].key.category==COMMON_PROTOCOL_MANAGEMENT_WORKER &&
         items[index].parent.category==COMMON_PROTOCOL_MANAGEMENT_FRONTEND)break;
     assert(index<count && items[index].parent.category==COMMON_PROTOCOL_MANAGEMENT_FRONTEND);
     state.selected_key=items[index].key;state.selected_row=index;state.status=ERROR_SUCCESS;
     assert(!common_rpc_worker_task_trace(&state.client,&state.selected_key,&coverage,&total,&reply));
     nodes=(common_protocol_task_trace_node *)reply;
-    assert(monitor_trace_order(nodes,total,order,&live) && live);
+    assert(ntmon_exe_monitor_trace_order(nodes,total,order,&live) && live);
     BOOL found=FALSE;
     for(uint32_t row=0;row<live;++row) {
         if(nodes[order[row].index].process_id==GetCurrentProcessId())found=TRUE;
@@ -68,12 +68,12 @@ int wmain(int argc,WCHAR **argv)
         NULL,CONSOLE_TEXTMODE_BUFFER,NULL);assert(output!=INVALID_HANDLE_VALUE);
     assert(SetConsoleWindowInfo(output,TRUE,&(SMALL_RECT){0,0,0,0}));
     assert(SetConsoleScreenBufferSize(output,(COORD){80,25}));
-    render(output,&state,items,count,NULL,0,0);capture_bitmap(output,argv[2],L"main");
-    assert(key_event(&state,items,count,VK_RETURN,0)==Sample && state.trace_key.category);
-    render(output,&state,items,count,reply,total,0);assert(state.trace_count==live);
+    ntmon_exe_render(output,&state,items,count,NULL,0,0);capture_bitmap(output,argv[2],L"main");
+    assert(ntmon_exe_key_event(&state,items,count,VK_RETURN,0)==NTMON_EXE_SAMPLE_T && state.trace_key.category);
+    ntmon_exe_render(output,&state,items,count,reply,total,0);assert(state.trace_count==live);
     {
         WCHAR header[81]={0};DWORD copied=0;
-        ULONG shown=live ? (live>MONITOR_MODAL_ROWS ? MONITOR_MODAL_ROWS : live) : 1;
+        ULONG shown=live ? (live>NTMON_EXE_MONITOR_MODAL_ROWS ? NTMON_EXE_MONITOR_MODAL_ROWS : live) : 1;
         SHORT top=(SHORT)((25-(shown+7))/2);
         assert(ReadConsoleOutputCharacterW(output,header,80,(COORD){0,top+1},&copied) && copied==80);
         assert(wcsstr(header,L"WORKER TASKS") && !wcsstr(header,L"Worker tasks"));
@@ -86,10 +86,10 @@ int wmain(int argc,WCHAR **argv)
         for(unsigned column=0;column<72;++column)assert(header[column]==L' ');
     }
     capture_bitmap(output,argv[2],L"modal");
-    assert(key_event(&state,items,count,VK_DELETE,0)==Idle && !state.confirm_key.category);
-    assert(key_event(&state,items,count,VK_ESCAPE,0)==Sample && !state.trace_key.category);
+    assert(ntmon_exe_key_event(&state,items,count,VK_DELETE,0)==NTMON_EXE_STATE_IDLE && !state.confirm_key.category);
+    assert(ntmon_exe_key_event(&state,items,count,VK_ESCAPE,0)==NTMON_EXE_SAMPLE_T && !state.trace_key.category);
     CloseHandle(output);MIDL_user_free(reply);MIDL_user_free(items);
     common_base_srv_management_close(&state.client);
-    printf("PASS live NTSRV snapshot, actual NTMON page/modal render, entry order and read-only keys; tasks=%lu\n",live);
+    printf("PASS live NTSRV snapshot, actual NTMON page/modal ntmon_exe_render, entry order and read-only keys; tasks=%lu\n",live);
     return 0;
 }

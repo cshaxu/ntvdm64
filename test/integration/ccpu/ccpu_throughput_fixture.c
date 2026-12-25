@@ -5,7 +5,7 @@
 
 #include "compat/runtime/thread_lifecycle_interface.h"
 #include "ntvdm-exe/session/session.h"
-#include "ntvdm-exe/softpc/include/mvdm_softpc_guest_memory.h"
+#include "ntvdm-exe/softpc/mvdm_softpc_guest_memory.h"
 
 extern void *setup_global_data_ptr(void);
 extern void setup_vga_globals(void);
@@ -50,7 +50,7 @@ static DWORD WINAPI run_throughput(LPVOID parameter)
 
 int main(void)
 {
-    session owner;
+    ntvdm_exe_session owner;
     throughput_result result = { 0u, 0u };
     HANDLE thread;
     DWORD exit_code;
@@ -68,13 +68,13 @@ int main(void)
         iterations = (uint32_t)parsed;
     }
 
-    session_initialize(&owner, 441u);
-    if (!compat_runtime_thread_initialize() || !session_activate(&owner) ||
-        !session_thread_bind(&owner) ||
+    ntvdm_exe_session_initialize(&owner, 441u);
+    if (!compat_runtime_thread_initialize() || !ntvdm_exe_session_activate(&owner) ||
+        !ntvdm_exe_session_thread_bind(&owner) ||
         setup_global_data_ptr() == NULL)
         return 1;
     sas_init(UINT32_C(0x00200000));
-    if (!session_guest_memory_begin(&owner)) {
+    if (!ntvdm_exe_session_guest_memory_begin(&owner)) {
         sas_term();
         return 2;
     }
@@ -95,8 +95,8 @@ int main(void)
         return 4;
     }
     CloseHandle(thread);
-    session_guest_memory_end(&owner);
-    if (!session_thread_unbind(&owner) || !session_dispose_with_reason(&owner,NULL,NULL)) {
+    ntvdm_exe_session_guest_memory_end(&owner);
+    if (!session_thread_unbind(&owner) || !ntvdm_exe_session_dispose_with_reason(&owner,NULL,NULL)) {
         sas_term();
         return 5;
     }

@@ -985,7 +985,7 @@ never session, Console or native-resource policy.
 ### T424 service-private source organization
 
 NTSRV's project adaptation uses one explicit service instance and its existing
-recursive lock. Within `src/ntsrv-exe/opennt/source`, `service_core.c` owns
+recursive lock. Within `src/ntsrv-exe/service`, `service_core.c` owns
 service/connection authentication and rundown; `worker_registry.c` owns
 reservation, creation, admission and reuse; `frontend_registry.c` owns root
 identity, routes and Console takeover/return; `native_commands.c` owns direct

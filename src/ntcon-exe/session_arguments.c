@@ -3,7 +3,7 @@
 #include <stdlib.h>
 #include <wchar.h>
 #include <wctype.h>
-BOOL frontend_session_resource(PCWSTR arg,UINT_PTR *resource){
+BOOL ntcon_exe_frontend_session_resource(PCWSTR arg,UINT_PTR *resource){
     if(!resource || !arg || !iswxdigit(*arg))return FALSE;
     WCHAR *tail;
     errno=0;

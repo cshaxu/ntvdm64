@@ -43,8 +43,8 @@ int main(void)
     };
     unsigned i, count = (unsigned)(sizeof(cases)/sizeof(cases[0]));
     for (i = 0; i < count; ++i) {
-        run16_launch_options parsed;
-        int ok = run16_parse_launch_options(cases[i].input, &parsed);
+        run16_exe_launch_options parsed;
+        int ok = run16_exe_parse_launch_options(cases[i].input, &parsed);
         if (ok != (cases[i].target != NULL) || parsed.wait != cases[i].wait ||
             (ok && wcscmp(parsed.command, cases[i].target)) ||
             (!ok && parsed.command != NULL)) {
@@ -55,9 +55,9 @@ int main(void)
         if (ok && parsed.command != cases[i].input +
             (wcslen(cases[i].input) - wcslen(cases[i].target))) return 2;
     }
-    run16_launch_options selected;
-    if (!run16_parse_launch_options(L"--id=4294967295 x",&selected) || selected.run16_id!=4294967295UL) return 4;
-    if (run16_parse_launch_options(L"x", NULL)) return 3;
+    run16_exe_launch_options selected;
+    if (!run16_exe_parse_launch_options(L"--id=4294967295 x",&selected) || selected.run16_id!=4294967295UL) return 4;
+    if (run16_exe_parse_launch_options(L"x", NULL)) return 3;
     printf("RUN16-LAUNCH-OPTIONS-PASS cases=%u\n", count);
     return 0;
 }

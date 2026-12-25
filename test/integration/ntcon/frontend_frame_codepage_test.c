@@ -18,14 +18,14 @@ static int checked_conversion(UINT cp,DWORD flags,LPCCH text,int bytes,
 #include "../../../src/ntcon-exe/frontend_session.c"
 #undef GetConsoleOutputCP
 #undef MultiByteToWideChar
-#define NTCON_TEST_INCLUDED_SESSION
-#include "session_test.h"
+#define NTCON_EXE_TEST_INCLUDED_SESSION
+#include "../../ntcon-exe/session_fixture.h"
 static unsigned checks,failures;
 static FILE *report;
 #define CHECK(x) do{++checks;if(!(x)){++failures;fprintf(report,"FAIL %u %s error=%lu\n",__LINE__,#x,GetLastError());}}while(0)
 int wmain(int argc,WCHAR **argv)
 {
-    frontend_session frontend={0};compat_console_frontend_video video={0};
+    ntcon_exe_frontend_session frontend={0};compat_console_frontend_video video={0};
     CHAR_INFO *incoming=NULL;BYTE *payload=NULL;compat_console_text_style *style;
     UINT saved;DWORD handles_before=0,handles_after=0;BOOL allocated=FALSE;
     unsigned pass,index;COORD size={80,28},origin={0,0};
@@ -42,7 +42,7 @@ int wmain(int argc,WCHAR **argv)
     CHECK(frontend.original!=INVALID_HANDLE_VALUE);
     if(frontend.original==INVALID_HANDLE_VALUE)goto done;
 
-    CHECK(!grid_init(&frontend,frontend.original));
+    CHECK(!ntcon_exe_grid_init(&frontend,frontend.original));
     payload=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,sizeof(*style)+80*50*3);
     CHECK(payload!=NULL);if(!payload)goto done;
     style=(compat_console_text_style *)payload;style->font_height=16;
@@ -61,11 +61,11 @@ int wmain(int argc,WCHAR **argv)
             cell[0]=0x9b;cell[1]=0x1e;if(step==3)cell[2]=COMPAT_CONSOLE_TEXT_UNDERLINE;
         }
         queries=conversions=0;
-        CHECK(grid_stage(&frontend,&video.description,payload)==0);
+        CHECK(ntcon_exe_grid_stage(&frontend,&video.description,payload)==0);
         CHECK(queries==1 && conversions==(pass==2?0:256));
         CHECK(!frontend.video.pending && frontend.grid.deferred);
         frontend.video=video;
-        CHECK(!grid_materialize(&frontend));
+        CHECK(!ntcon_exe_grid_materialize(&frontend));
         CHECK((incoming=frontend.grid.cells)!=NULL);
         if(!incoming)break;
         memcpy(cells,incoming,80*28*sizeof *cells);
@@ -89,10 +89,10 @@ int wmain(int argc,WCHAR **argv)
             payload[sizeof(*style)+index*2]=(BYTE)('A'+index/80%26);
             payload[sizeof(*style)+index*2+1]=0x2f;
         }
-        CHECK(grid_stage(&frontend,&video.description,payload)==0);
+        CHECK(ntcon_exe_grid_stage(&frontend,&video.description,payload)==0);
         CHECK(!frontend.video.pending && frontend.grid.deferred);
         frontend.video=video;
-        CHECK(!grid_materialize(&frontend));
+        CHECK(!ntcon_exe_grid_materialize(&frontend));
         CHECK((incoming=frontend.grid.cells)!=NULL);if(!incoming)break;
         CHECK(frontend.grid.state.width==80 && frontend.grid.state.height==(SHORT)rows);
         CHECK(frontend.grid.state.x==79 && frontend.grid.state.y==(SHORT)rows-1);
@@ -107,7 +107,7 @@ int wmain(int argc,WCHAR **argv)
     CHECK(GetProcessHandleCount(GetCurrentProcess(),&handles_before));
     incoming=frontend.grid.cells;
     CHECK(SetConsoleOutputCP(437));fail_conversion=TRUE;queries=conversions=0;
-    CHECK(grid_stage(&frontend,&video.description,payload)==ERROR_NO_UNICODE_TRANSLATION);
+    CHECK(ntcon_exe_grid_stage(&frontend,&video.description,payload)==ERROR_NO_UNICODE_TRANSLATION);
     fail_conversion=FALSE;
     CHECK(incoming==frontend.grid.cells && queries==1 && conversions==1);
     CHECK(!memcmp(incoming,cells,sizeof cells));
@@ -126,11 +126,11 @@ int wmain(int argc,WCHAR **argv)
         payload[sizeof(*style)+2*index]='Z';payload[sizeof(*style)+2*index+1]=0x1f;
     }
     for(pass=0;pass<2;++pass){
-        grid_dispose(&frontend);
-        CHECK(!grid_init(&frontend,root) && !frontend.grid.cells);
-        CHECK(!grid_stage(&frontend,&video.description,payload));
+        ntcon_exe_grid_dispose(&frontend);
+        CHECK(!ntcon_exe_grid_init(&frontend,root) && !frontend.grid.cells);
+        CHECK(!ntcon_exe_grid_stage(&frontend,&video.description,payload));
         frontend.video=video;
-        CHECK(!grid_restore(&frontend,root));
+        CHECK(!ntcon_exe_grid_restore(&frontend,root));
         CHECK(GetConsoleScreenBufferInfo(root,&info));
         CHECK(info.dwSize.X==80 && info.dwSize.Y==22 &&
             info.dwCursorPosition.X==7 && info.dwCursorPosition.Y==21);
@@ -144,7 +144,7 @@ done:
     if(frontend.input_handle!=INVALID_HANDLE_VALUE)CloseHandle(frontend.input_handle);
     if(frontend.original && frontend.original!=INVALID_HANDLE_VALUE)CloseHandle(frontend.original);
     if(payload)HeapFree(GetProcessHeap(),0,payload);
-    grid_dispose(&frontend);
+    ntcon_exe_grid_dispose(&frontend);
     if(saved)CHECK(SetConsoleOutputCP(saved));
     if(allocated)FreeConsole();
     fprintf(report,"FRAME-CODEPAGE checks=%u failures=%u production-import=yes repeated-frame=yes\n",checks,failures);

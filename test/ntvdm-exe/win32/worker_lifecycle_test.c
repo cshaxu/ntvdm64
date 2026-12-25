@@ -1,7 +1,7 @@
 #include "../../support/worker_lifecycle_fixture.h"
 #include <string.h>
 
-static DWORD WINAPI synchronous_command(void *request)
+static DWORD WINAPI ntvdm_exe_test_synchronous_command(void *request)
 {
     command_caller = GetCurrentThreadId();
     return compat_command_start_child(request);
@@ -10,15 +10,15 @@ static DWORD WINAPI synchronous_command(void *request)
 static BOOL VDMForWOW;
 static ULONG CntrlHandlerState;
 #define CNTRL_PUSHEXIT 0x80000
-static LONG completions;
+static LONG ntvdm_exe_test_completions;
 static void ExitVDM(BOOL wow, ULONG task)
 {
     CHECK(!wow && !task && (CntrlHandlerState & CNTRL_PUSHEXIT));
-    CHECK(!console_requests && InterlockedIncrement(&completions) == 1);
+    CHECK(!console_requests && InterlockedIncrement(&ntvdm_exe_test_completions) == 1);
 }
 #include "console-group-exit.inc"
 
-static BOOL push_exit_callback(DWORD *closed, DWORD *status)
+static BOOL ntvdm_exe_test_push_exit_callback(DWORD *closed, DWORD *status)
 {
 #define host_applClose() (++*closed)
 #define ExitProcess(code) (*status=(code))
@@ -28,34 +28,34 @@ static BOOL push_exit_callback(DWORD *closed, DWORD *status)
     return TRUE;
 }
 
-static void check_push_exit_callback(void)
+static void ntvdm_exe_test_check_push_exit_callback(void)
 {
     DWORD closed=0, status=STILL_ACTIVE;
-    LONG before=completions;
-    CHECK(!push_exit_callback(&closed,&status));
-    CHECK(closed==1 && status==0 && completions==before);
+    LONG before=ntvdm_exe_test_completions;
+    CHECK(!ntvdm_exe_test_push_exit_callback(&closed,&status));
+    CHECK(closed==1 && status==0 && ntvdm_exe_test_completions==before);
 }
 
-static DWORD WINAPI request_console_group_exit(void *context)
+static DWORD WINAPI ntvdm_exe_test_request_console_group_exit(void *context)
 {
     (void)context;
     cmdPushExitInConsoleBuffer();
     return ERROR_INVALID_FUNCTION;
 }
 
-static DWORD WINAPI natural_wow_exit(void *context)
+static DWORD WINAPI ntvdm_exe_test_natural_wow_exit(void *context)
 {
     (void)context;
     return NtvdmAuthorizeExit(131);
 }
 
-static DWORD WINAPI natural_exit(void *context)
+static DWORD WINAPI ntvdm_exe_test_natural_exit(void *context)
 {
     (void)context;
     cleanup_thread=GetCurrentThreadId();
     ntvdm_worker_lifecycle_authorize_exit();
     ntvdm_worker_lifecycle_authorize_exit(); /* Original terminate -> host close. */
-    return ntvdm_worker_lifecycle_exit_result(131);
+    return ntvdm_exe_worker_lifecycle_exit_result(131);
 }
 int main(int argc,char **argv)
 {
@@ -63,7 +63,7 @@ int main(int argc,char **argv)
         SetLastError(ERROR_PIPE_NOT_CONNECTED);
         CHECK(!ntvdm_worker_lifecycle_input_terminal());
         CHECK(GetLastError()==ERROR_PIPE_NOT_CONNECTED);
-        CHECK(!ntvdm_worker_lifecycle_begin(&owner,TRUE));
+        CHECK(!ntvdm_exe_worker_lifecycle_begin(&owner,TRUE));
         SetLastError(ERROR_PIPE_NOT_CONNECTED);
         CHECK(!ntvdm_worker_lifecycle_input_terminal());
         CHECK(GetLastError()==ERROR_PIPE_NOT_CONNECTED);
@@ -71,7 +71,7 @@ int main(int argc,char **argv)
         SetLastError(ERROR_PIPE_NOT_CONNECTED);
         CHECK(ntvdm_worker_lifecycle_input_terminal());
         CHECK(GetLastError()==ERROR_PIPE_NOT_CONNECTED);
-        ntvdm_worker_lifecycle_end();
+        ntvdm_exe_worker_lifecycle_end();
         CHECK(!ntvdm_worker_lifecycle_input_terminal());
         puts("PASS input failure remains ordinary until authenticated service death");
         return 0;
@@ -80,28 +80,28 @@ int main(int argc,char **argv)
         HANDLE thread;
         DWORD result;
         CHECK(mvdm_softpc_request_console_exit()==ERROR_INVALID_STATE);
-        CHECK(!ntvdm_worker_lifecycle_begin(&owner,TRUE));
+        CHECK(!ntvdm_exe_worker_lifecycle_begin(&owner,TRUE));
         CHECK(mvdm_softpc_request_console_exit()==ERROR_INVALID_STATE);
         console_intent=CreateEventW(NULL,TRUE,FALSE,NULL);
         console_reply=CreateEventW(NULL,TRUE,FALSE,NULL);
-        CHECK(console_intent && console_reply && !ntvdm_worker_lifecycle_activate());
+        CHECK(console_intent && console_reply && !ntvdm_exe_worker_lifecycle_activate());
         VDMForWOW=TRUE;
         cmdPushExitInConsoleBuffer();
-        CHECK(!CntrlHandlerState && !completions && !console_requests);
+        CHECK(!CntrlHandlerState && !ntvdm_exe_test_completions && !console_requests);
         VDMForWOW=FALSE;
         CntrlHandlerState=CNTRL_PUSHEXIT;
-        check_push_exit_callback(); /* Console close before DOS completion. */
+        ntvdm_exe_test_check_push_exit_callback(); /* Console close before DOS completion. */
         CntrlHandlerState=0;
-        thread=CreateThread(NULL,0,request_console_group_exit,NULL,0,NULL);
+        thread=CreateThread(NULL,0,ntvdm_exe_test_request_console_group_exit,NULL,0,NULL);
         CHECK(thread && WaitForSingleObject(console_intent,5000)==WAIT_OBJECT_0);
-        CHECK(completions==1 && WaitForSingleObject(thread,0)==WAIT_TIMEOUT);
+        CHECK(ntvdm_exe_test_completions==1 && WaitForSingleObject(thread,0)==WAIT_TIMEOUT);
         CHECK(!ntvdm_worker_lifecycle_input_terminal() && !vm_frontend_closes);
         CHECK(SetEvent(console_reply) && WaitForSingleObject(thread,5000)==WAIT_OBJECT_0);
         CHECK(GetExitCodeThread(thread,&result) && result==ERROR_NOT_READY);
-        check_push_exit_callback(); /* DOS completion already ran. */
+        ntvdm_exe_test_check_push_exit_callback(); /* DOS completion already ran. */
         CHECK(mvdm_softpc_request_console_exit()==ERROR_NOT_READY && console_requests==1);
         CloseHandle(thread);
-        ntvdm_worker_lifecycle_end();
+        ntvdm_exe_worker_lifecycle_end();
         CHECK(mvdm_softpc_request_console_exit()==ERROR_INVALID_STATE);
         CloseHandle(console_intent);
         CloseHandle(console_reply);
@@ -120,8 +120,8 @@ int main(int argc,char **argv)
         CHECK(command_entered && command_release);
         CHECK(compat_command_start_child(&first) == ERROR_INVALID_STATE);
         lifecycle_wow = TRUE;
-        CHECK(!ntvdm_worker_lifecycle_begin(&owner, FALSE));
-        first_thread = CreateThread(NULL, 0, synchronous_command, &first, 0, NULL);
+        CHECK(!ntvdm_exe_worker_lifecycle_begin(&owner, FALSE));
+        first_thread = CreateThread(NULL, 0, ntvdm_exe_test_synchronous_command, &first, 0, NULL);
         CHECK(first_thread && WaitForSingleObject(command_entered, 5000) == WAIT_OBJECT_0);
         command_caller = GetCurrentThreadId();
         CHECK(!compat_command_start_child(&second));
@@ -131,7 +131,7 @@ int main(int argc,char **argv)
         CHECK(WaitForSingleObject(first_thread, 5000) == WAIT_OBJECT_0);
         CHECK(GetExitCodeThread(first_thread, &result) && !result);
         CHECK(first.created && !first.error);
-        ntvdm_worker_lifecycle_end();
+        ntvdm_exe_worker_lifecycle_end();
         CHECK(compat_command_start_child(&second) == ERROR_INVALID_STATE);
         CloseHandle(first_thread);
         CloseHandle(command_release);
@@ -143,13 +143,13 @@ int main(int argc,char **argv)
     if(argc==2 && !strcmp(argv[1],"--wow-start-control")) {
         CHECK(NtvdmReportWowStartup(0x4321,0,FALSE)==ERROR_INVALID_STATE);
         lifecycle_wow=TRUE;
-        CHECK(!ntvdm_worker_lifecycle_begin(&owner,FALSE));
+        CHECK(!ntvdm_exe_worker_lifecycle_begin(&owner,FALSE));
         startup_caller=GetCurrentThreadId();
         CHECK(NtvdmReportWowStartup(0x4321,0,FALSE)==ERROR_RETRY && !binds);
         CHECK(!NtvdmReportWowStartup(0x4321,0,FALSE) && !binds);
         CHECK(!NtvdmReportWowStartup(0x4321,0x1234,TRUE) && binds==1);
         CHECK(NtvdmReportWowStartup(0x4321,0x1235,TRUE)==ERROR_NOT_FOUND && binds==1 && starts==2);
-        ntvdm_worker_lifecycle_end();
+        ntvdm_exe_worker_lifecycle_end();
         CHECK(NtvdmReportWowStartup(0x4321,0x1234,TRUE)==ERROR_INVALID_STATE);
         puts("PASS same-thread WOW callbacks carry start/retry and explicit ticket bind");
         return 0;
@@ -159,8 +159,8 @@ int main(int argc,char **argv)
         HANDLE thread;
         DWORD result;
         lifecycle_wow=TRUE;
-        CHECK(!ntvdm_worker_lifecycle_begin(&owner,FALSE));
-        thread=CreateThread(NULL,0,natural_wow_exit,NULL,0,NULL);
+        CHECK(!ntvdm_exe_worker_lifecycle_begin(&owner,FALSE));
+        thread=CreateThread(NULL,0,ntvdm_exe_test_natural_wow_exit,NULL,0,NULL);
         CHECK(thread && WaitForSingleObject(fault_reported,5000)==WAIT_OBJECT_0);
         CHECK(WaitForSingleObject(thread,0)==WAIT_TIMEOUT && !vm_frontend_closes);
         CHECK(SetEvent(lost ? broker_lifetime : broker_shutdown));
@@ -168,16 +168,16 @@ int main(int argc,char **argv)
         CHECK(GetExitCodeThread(thread,&result) && result==(lost ? ERROR_INVALID_HANDLE : 131));
         CHECK(fault_reports==1 && !vm_frontend_closes);
         CHECK(!lost || VdmExitCode==ERROR_INVALID_HANDLE);
-        CloseHandle(thread);ntvdm_worker_lifecycle_end();
+        CloseHandle(thread);ntvdm_exe_worker_lifecycle_end();
         puts("PASS whole-WOW authorization preserves exit status and uses no character frontend");
         return 0;
     }
     if(argc==2 && !strcmp(argv[1],"--natural-console-ready")) {
         HANDLE thread;
-        CHECK(!ntvdm_worker_lifecycle_begin(&owner,TRUE));
+        CHECK(!ntvdm_exe_worker_lifecycle_begin(&owner,TRUE));
         compat_worker_exit_rundown=&rundown;
-        CHECK(!ntvdm_worker_lifecycle_activate());
-        thread=CreateThread(NULL,0,natural_exit,NULL,0,NULL);
+        CHECK(!ntvdm_exe_worker_lifecycle_activate());
+        thread=CreateThread(NULL,0,ntvdm_exe_test_natural_exit,NULL,0,NULL);
         CHECK(thread && WaitForSingleObject(fault_reported,5000)==WAIT_OBJECT_0);
         CHECK(!vm_frontend_closes && WaitForSingleObject(thread,0)==WAIT_TIMEOUT);
         CHECK(SetEvent(broker_console_close));
@@ -189,9 +189,9 @@ int main(int argc,char **argv)
         BOOL loss=!strcmp(argv[1],"--natural-loss");
         BOOL text=!strcmp(argv[1],"--natural-console");
         lifecycle_wow=!text;
-        CHECK(!ntvdm_worker_lifecycle_begin(&owner,text));
+        CHECK(!ntvdm_exe_worker_lifecycle_begin(&owner,text));
         if(text)compat_worker_exit_rundown=&rundown;
-        thread=CreateThread(NULL,0,natural_exit,NULL,0,NULL);CHECK(thread);
+        thread=CreateThread(NULL,0,ntvdm_exe_test_natural_exit,NULL,0,NULL);CHECK(thread);
         CHECK(WaitForSingleObject(fault_reported,5000)==WAIT_OBJECT_0);
         CHECK(fault_reports==1 && WaitForSingleObject(thread,0)==WAIT_TIMEOUT);
         CHECK(vm_frontend_closes==0);
@@ -202,7 +202,7 @@ int main(int argc,char **argv)
         CHECK(!loss || VdmExitCode==ERROR_INVALID_HANDLE);
         CHECK(vm_frontend_closes==(text ? 3 : 0));
         CHECK(ntvdm_worker_lifecycle_input_terminal());
-        CloseHandle(thread);ntvdm_worker_lifecycle_end();
+        CloseHandle(thread);ntvdm_exe_worker_lifecycle_end();
         puts("PASS natural pre-cleanup permission waits for instruction/loss; same-thread recursion reports once");
         return 0;
     }
@@ -210,14 +210,14 @@ int main(int argc,char **argv)
         BOOL pending=!strcmp(argv[1],"--lifecycle-pending");
         BOOL text=pending || !strcmp(argv[1],"--lifecycle-console");
         lifecycle_wow=!text;
-        CHECK(!ntvdm_worker_lifecycle_begin(&owner,text));
+        CHECK(!ntvdm_exe_worker_lifecycle_begin(&owner,text));
         if(text)compat_worker_exit_rundown=&rundown;
         CHECK(!owner.console_client && !owner.host_context.console_endpoint);
         CHECK(text || !broker_console_close);
         CHECK(!loss_callback); /* No original cleanup receiver before ready. */
         if(pending)CHECK(SetEvent(broker_console_close));
         puts("PASS independent lifecycle reception without character resources");fflush(stdout);
-        CHECK(!ntvdm_worker_lifecycle_activate());
+        CHECK(!ntvdm_exe_worker_lifecycle_activate());
         if(!strcmp(argv[1],"--lifecycle-loss")) {
             expect_loss=TRUE;CHECK(loss_callback);loss_callback(loss_context);
             CHECK(!"loss callback returned without cleanup");

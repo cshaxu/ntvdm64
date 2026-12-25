@@ -9,7 +9,7 @@
 #include "ntvdm-exe/session/session.h"
 #include "compat/include/mvdm_keyboard_history.h"
 extern void Reset6805and8042(void);
-extern BOOL ntvdm_dpmi_initialize(void);
+extern BOOL ntvdm_exe_dpmi_initialize(void);
 
 extern void sas_init(PHY_ADDR), sas_term(void), c_cpu_init(void);
 extern void AT_kbd_init(void), kbd_outb(io_addr, half_word);
@@ -82,14 +82,14 @@ static void chord_key(int key, BOOL down, half_word expected, BOOL early_eoi)
 
 int main(void)
 {
-    session owner;
+    ntvdm_exe_session owner;
     half_word value;
     IU32 hook = 0;
     unsigned before;
     /* Reset uses the same CPU/PIC provider binding as product startup. */
-    if (!ntvdm_dpmi_initialize()) return 3;
-    session_initialize(&owner, 1);
-    if (!session_activate(&owner) || !session_thread_bind(&owner)) return 2;
+    if (!ntvdm_exe_dpmi_initialize()) return 3;
+    ntvdm_exe_session_initialize(&owner, 1);
+    if (!ntvdm_exe_session_activate(&owner) || !ntvdm_exe_session_thread_bind(&owner)) return 2;
     sas_init(0x200000); c_cpu_init();
     ica0_init(); ica1_init();
     /* Actual PIC ICW sequence; mask all interrupts during polling. */
@@ -302,7 +302,7 @@ int main(void)
         fprintf(stderr,"HELD %u/%u/%u next=%u\n",count1,count2,after,(unsigned)nt_keyboard_history.active);
         mvdm_keyboard_history_end(&nt_keyboard_history);
     }
-    sas_term(); (void)session_thread_unbind(&owner); (void)session_dispose_with_reason(&owner,NULL,NULL);
+    sas_term(); (void)session_thread_unbind(&owner); (void)ntvdm_exe_session_dispose_with_reason(&owner,NULL,NULL);
     fprintf(stderr, "KEYBOARD_PIC_PROFILE assertions=%u failures=%u\n", assertions, failures);
     return failures ? 1 : 0;
 }
