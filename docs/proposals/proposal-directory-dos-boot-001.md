@@ -1,7 +1,12 @@
 # VDMBOOT - install and run historical Windows on its matching DOS
 
-Queued [candidate](../states/QUEUE.md). Only [Current](../states/CURRENT.md)
-admits work. See [DBT37, DOS 6.22](../etc/evidence/directory-dos-boot-dbt37.md)
+Scope reference for [Current](../states/CURRENT.md). The [DBT audit](../etc/evidence/t518-s1.md)
+includes later unified experiments. The [product plan](../etc/operations/t518-directory-boot.md)
+records per-release installation and retirement gates. Preserve tools-exe.
+Prefer native components for all win9x-drv roles where proven equivalent.
+Treat successful experimental driver sets below as references.
+
+See [DBT37, DOS 6.22](../etc/evidence/directory-dos-boot-dbt37.md)
 and [DBT38, DOS 3.30 and Windows 1.01 / 2.03](../etc/evidence/directory-dos-boot-dbt38.md).
 [DBT40, DOS 6.22 and Windows 3.x](../etc/evidence/directory-dos-boot-dbt40.md)
 archives both installations, FAT16 persistence and the paging-safe transfer
@@ -30,7 +35,7 @@ Feed driver decisions to the [add-on review](proposal-addon-quality-001.md).
 [DBT45](../etc/evidence/directory-dos-boot-dbt45.md) supersedes the export
 prototype with live reconciliation and separates long names on redirected
 drives from boot-volume VFAT. DOS capability reporting alone failed under
-Windows 95. Keep a minimal independent W9XLFN.386, without W9XLFN.DLL.
+Windows 95. The working experiment uses an independent W9XLFN.386 without W9XLFN.DLL.
 Do not put file-system handling in INSIGNIA.386.
 [DBT45 follow-up](../etc/evidence/directory-dos-boot-dbt45b.md) covers Chinese names, two DOS VMs, live writeback, cold reads and original COMMAND launching a controlled x64 target with return code 37. General PE routing is still open.
 [DBT46 and DBT47](../etc/evidence/directory-dos-boot-dbt47.md) record 98 and Me desktop and long-name receipts. R49 traced the Windows 98 mapping failure to an invalid NetCDS reference from reading native DOS buffers as NTDOS data. R60-R62 provided the compatibility view inside VDMBOOT. Load W9XLFN before INSIGNIA and MLTITASK in this experiment. All three reached Explorer and verified file contents with BUFFERS omitted and active NIDDB. Keep the shipped drivers untouched. R73-R74 replaced instruction matching with a scoped DOS SFT query inside VDMBOOT. On the isolated Win98 installation, disabling the absent floppy controller at the device level removed the HSFLOP.PDR low-memory write without clock repair or disabling paging. Preserve original installations. The first-tick wait still needs review. R75-R77 restored Win98 Welcome with the released W9XTIMER pair and verified concurrent DOS VMs and native exit status. R84-R85 transferred the stale HIMEM A20 state byte before DOS takeover and reached safe power-off with and without child tasks. Review XMS list lifetime and early IO.SYS failures separately. Me R6 reached safe power-off after the paired VM, long-name and explicit-path AMD64 probe. DBT48 verified DOSONLY in DOS 3.30, 6.22, 7.0, 7.1 and 8.0. The historical 98 test used early /mouse registration. Replace that dependency before acceptance. Without it, ordinary EXEC missed the allowed host payload while explicit /z worked. See the DBT48 matrix in the same evidence. Me reports mouse presence. Test actual input separately.
@@ -66,7 +71,7 @@ These are project additions to the matching original media, not a pass matrix.
 | Windows 1.01 / 2.03 | DOS base plus MOUSE.DRV, PEHOOK16.EXE and PEHOST.PIF |
 | Windows 3.x real / standard, where supported | DOS base plus MOUSE.DRV |
 | Enhanced base, Windows/386 and Windows 3.x enhanced | DOS base plus MOUSE.DRV, INSIGNIA.386 and MLTITASK.386 |
-| Windows 95 / 98 / Me | Enhanced base plus W9XLFN.386 for redirected long names and W9XTIMER.386 / W9XTIMER.DLL for VTD timing |
+| Windows 95 / 98 / Me | Enhanced base. Only proven residual gaps may retain redirected LFN or VTD timing support by release |
 
 Separate volume layout, directory reconciliation and per-drive dispatch.
 C is the first consumer. Keep other letters on DEM. Use the adjacent VDD
@@ -146,13 +151,13 @@ historical pair as a finding, never silently change the pair or patch it.
 
 ## Order and exit criteria
 
-1. Reproduce DBT37 from the linked evidence in owned short-path fixtures.
+1. Reproduce DBT37 obligations on the unified pair in owned short-path fixtures.
    Verify release-specific boot entry, UMB ownership, 640 KiB addressability,
    timer, keyboard, display, upper DOS tables, asynchronous references and
    clean task completion. Test a second launch, failure before and after
    takeover, and isolation from an existing session. A new instance ID alone
    does not prove exclusive ownership. Distinguish abort from user exit.
-2. **First blocking engineering task: persistent directory-backed C:.**
+2. After exclusive handoff, prove persistent directory-backed C:.
    Reuse [W9XFAT](../../src/addon/win9x-drv/w9xfat/dll/README.md). Prove
    create, extend, truncate, overwrite, rename, delete, attributes, times,
    nested directories, FAT copies, free space, flush and reboot consistency.

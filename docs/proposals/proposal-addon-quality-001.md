@@ -18,6 +18,10 @@ in this order. Positions below are local planning ordinals.
 
 ## Handoff
 
+At admission reconcile this historical inventory with the [directory boot plan](../etc/operations/t518-directory-boot.md).
+Verify retirement evidence for removed rows. Review surviving components
+and remaining consumers without reviving deleted drivers.
+
 This package covers KRNLEXEC and the eight W9X images above.
 The two shared enhanced-mode drivers remain with T513.
 Reuse the [kernel EXEC audit](../etc/evidence/t513-s38.md)

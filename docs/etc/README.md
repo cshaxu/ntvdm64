@@ -1,5 +1,7 @@
 # Supporting Material
 
+[T518 DBT audit](evidence/t518-s1.md) and [directory boot product plan](operations/t518-directory-boot.md).
+
 [T517 S2 MIDI stream isolation](evidence/t517-s2.md).
 
 [T517 S1 MIDI reset audit](evidence/t517-s1.md) compares host and guest reset boundaries.

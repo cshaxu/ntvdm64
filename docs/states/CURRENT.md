@@ -25,6 +25,10 @@
 | Original Owner Request | Audit DBT in parallel and plan matching DOS and Windows kits. |
 | Similar-Issue Sweep | Drive aliases, VM isolation, shutdown, DOSONLY and addon dependencies. |
 
+## S1 Review
+
+[DBT35–58 findings](../etc/evidence/t518-s1.md) and [proposed stages](../etc/operations/t518-directory-boot.md). Pending owner review.
+
 ## T517 Closure Record
 
 [Owner closed S2 and T517](../history/m0-t517-closure.md) at 0de6c44952.
