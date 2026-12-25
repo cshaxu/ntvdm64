@@ -781,7 +781,7 @@ static BOOL compat_worker_test_executor_hold_retirement;
 static DWORD compat_worker_test_executor_register_error;
 static void *compat_worker_test_executor_input[3]; /* Borrow only while the fixture holds execution. */
 DWORD ntvdm_vm_host_register(ntvdm_vm_host *host, uint64_t vm, uint64_t token,
-    compat_vm_io *io, common_frontend_location *location)
+    compat_vm_io *io, common_protocol_frontend_location *location)
 {
     COMPAT_WORKER_TEST_CHECK(host && token && io && compat_vm_io_ready(io));
     COMPAT_WORKER_TEST_CHECK(compat_vm_io_ready(io) == compat_vm_io_input(io)->ready);
@@ -798,7 +798,7 @@ DWORD ntvdm_vm_host_register(ntvdm_vm_host *host, uint64_t vm, uint64_t token,
     return 0;
 }
 DWORD mvdm_vm_command_execute(compat_vm_continuation *request, compat_command_launch *launch,
-    ntvdm_vm_host *host, const common_frontend_location *location, DWORD *code)
+    ntvdm_vm_host *host, const common_protocol_frontend_location *location, DWORD *code)
 {
     HANDLE waits[2] = {compat_worker_test_executor_release, compat_vm_continuation_invalidated(request)};
     DWORD status;
@@ -809,7 +809,7 @@ DWORD mvdm_vm_command_execute(compat_vm_continuation *request, compat_command_la
     *code = (DWORD)location->vm;
     return status == WAIT_OBJECT_0 ? 0 : ERROR_OPERATION_ABORTED;
 }
-DWORD ntvdm_vm_host_retire(ntvdm_vm_host *host, const common_frontend_location *location)
+DWORD ntvdm_vm_host_retire(ntvdm_vm_host *host, const common_protocol_frontend_location *location)
 {
     COMPAT_WORKER_TEST_CHECK(host && host->id.incarnation==location->incarnation && location->incarnation);
     if (compat_worker_test_executor_hold_retirement) {

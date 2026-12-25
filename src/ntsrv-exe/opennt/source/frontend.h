@@ -2,7 +2,7 @@
 #include <service_internal.h>
 #include <stdlib.h>
 #include "lib-win32/handle/duplicate_interface.h"
-#include "common/base_srv/scope.h"
+#include "common/base-srv/scope_interface.h"
 typedef OPENNT_FRONTEND_ASSOCIATION Link;
 typedef OPENNT_FRONTEND_ROUTE Route;
 typedef OPENNT_BASE_CONSOLE_CONTEXT Context;

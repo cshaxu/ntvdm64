@@ -23,7 +23,7 @@ static void mvdm_vm_executor_destroy(void *p) { (void)p; }
 static void compat_worker_ccpu_wait_end(void) {}
 static int compat_wow_user_session_detach(void *p) { (void)p; return 1; }
 static void compat_wow_shadow_registry_shutdown(void) {}
-void OpenNtBaseClientDisconnectCurrent(void) { ++disconnects; }
+void common_base_srv_client_disconnect_current(void) { ++disconnects; }
 static void ntvdm_console_client_end(session *s) { ++console_ends; s->console_client=NULL; }
 static int bind_hook(void *p) { (void)p; return 1; }
 static int unbind_hook(void *p) { (void)p; return !reject_unbind; }

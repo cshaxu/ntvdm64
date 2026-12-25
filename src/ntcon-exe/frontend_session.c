@@ -1,4 +1,4 @@
-#include "common/codec/oem_row.h"
+#include "common/codec/oem_row_interface.h"
 #include "console_channel.h"
 #include "grid.h"
 #include "input.h"
@@ -64,7 +64,7 @@ static DWORD dos_snapshot(frontend_session *s,compat_console_io_reply *r)
     b->count=GetConsoleCP();b->mode=GetConsoleOutputCP();b->pointer_x=!!s->window;
     b->pointer_y=GetCurrentConsoleFont(s->original,TRUE,&f)?GetConsoleFontSize(s->original,f.nFont).Y:16;
     for(int i=0;i<n.X*n.Y;i+=n.X)
-        console_encode_oem_row(b->mode,(const CHAR_INFO *)&page->cells[i],n.X,&page->cells[i]);
+        common_codec_console_encode_oem_row(b->mode,(const CHAR_INFO *)&page->cells[i],n.X,&page->cells[i]);
     memset(page,0,offsetof(compat_console_dos_snapshot,cells));
     page->hwnd=HandleToULong(GetConsoleWindow());
     typedef BOOL (WINAPI *layout_fn)(LPSTR);

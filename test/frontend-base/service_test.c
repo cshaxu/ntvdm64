@@ -1,8 +1,8 @@
 /* Service pump unit: real threads/events, local frontend client bindings.
  * NTSRV authentication and Console restoration require integration tests. */
 #include "frontend-base/channel.h"
-#include "common/base_srv/frontend_client.h"
-#include "common/protocol/frontend_lifecycle.h"
+#include "common/base-srv/frontend_client_interface.h"
+#include "common/protocol/frontend_lifecycle_interface.h"
 #include <stdio.h>
 #define CHECK(x) do {if(!(x)){fprintf(stderr,"FAIL %u: %s error=%lu\n",__LINE__,#x,GetLastError());ExitProcess(1);}}while(0)
 typedef struct fixture {
@@ -12,7 +12,7 @@ typedef struct fixture {
     volatile LONG request,action,starts,stops,acks,faults,returns;
     DWORD stop_error,fault_error,retire_error,return_error,park_error;
 } fixture;
-DWORD OpenNtBaseClientRetireWorkerlessFrontend(const common_frontend_key *key,DWORD *action)
+DWORD common_base_srv_client_retire_workerless_frontend(const common_frontend_key *key,DWORD *action)
 {
     fixture *f=CONTAINING_RECORD(key,fixture,key);
     ResetEvent(f->state);
@@ -24,11 +24,11 @@ static DWORD retirement(void *context,const common_frontend_key *key,DWORD actio
 {
     fixture *f=context;
     CHECK(key==&f->key);
-    if(action==OPENNT_FRONTEND_RETIRE_PARK && f->park_error) {
-        InterlockedExchange(&f->action,OPENNT_FRONTEND_RETIRE_RETURN_CONSOLE);
+    if(action==COMMON_PROTOCOL_FRONTEND_RETIRE_PARK && f->park_error) {
+        InterlockedExchange(&f->action,COMMON_PROTOCOL_FRONTEND_RETIRE_RETURN_CONSOLE);
         return f->park_error;
     }
-    if(action==OPENNT_FRONTEND_RETIRE_RETURN_CONSOLE) {
+    if(action==COMMON_PROTOCOL_FRONTEND_RETIRE_RETURN_CONSOLE) {
         InterlockedIncrement(&f->returns);
         if(f->park_error)SetEvent(f->prepared);
         if(f->return_error) {
@@ -45,7 +45,7 @@ static DWORD prepare(const common_frontend_key *key)
     CHECK(SetEvent(f->prepared));
     return ERROR_SUCCESS;
 }
-DWORD OpenNtBaseClientFrontendRequest(const common_frontend_key *key,DWORD *id,HANDLE *worker)
+DWORD common_base_srv_client_frontend_request(const common_frontend_key *key,DWORD *id,HANDLE *worker)
 {
     fixture *f=CONTAINING_RECORD(key,fixture,key);
     LONG value=InterlockedExchange(&f->request,0);
@@ -71,13 +71,13 @@ DWORD frontend_base_channel_stop(frontend_base_service *s)
     CloseHandle(s->reader);s->reader=NULL;InterlockedIncrement(&f->stops);
     return 0;
 }
-DWORD OpenNtBaseClientFrontendNotice(const common_frontend_key *key,enum frontend_notice action)
+DWORD common_base_srv_client_frontend_notice(const common_frontend_key *key,enum common_protocol_frontend_notice action)
 {
     fixture *f=CONTAINING_RECORD(key,fixture,key);
-    if(action==FE_NOTICE_CLOSE) {
+    if(action==COMMON_PROTOCOL_FE_NOTICE_CLOSE) {
         InterlockedIncrement(&f->faults);SetEvent(f->faulted);return f->fault_error;
     }
-    CHECK(action==FE_NOTICE_DETACHED && !f->service.reader && f->starts==f->stops);
+    CHECK(action==COMMON_PROTOCOL_FE_NOTICE_DETACHED && !f->service.reader && f->starts==f->stops);
     InterlockedIncrement(&f->acks);SetEvent(f->detached);return 0;
 }
 static const frontend_base_ops ops={.retirement=retirement,.prepare_requests=prepare};
@@ -147,7 +147,7 @@ int main(void)
     SetEvent(a.service.reader); /* EOF is not an NTSRV release. */
     CHECK(WaitForSingleObject(a.faulted,5000)==WAIT_OBJECT_0);
     CHECK(a.faults==1 && a.acks==0 && a.stops==0);
-    InterlockedExchange(&a.action,OPENNT_FRONTEND_RETIRE_FINAL_CLOSE);SetEvent(a.state);
+    InterlockedExchange(&a.action,COMMON_PROTOCOL_FRONTEND_RETIRE_FINAL_CLOSE);SetEvent(a.state);
     CHECK(wait_exit(&a)==ERROR_PIPE_NOT_CONNECTED);
     dispose(&a);CHECK(a.stops==1 && a.faults==1);
 
@@ -166,42 +166,42 @@ int main(void)
     SetEvent(a.broker);CHECK(wait_exit(&a)==ERROR_INVALID_HANDLE);
     CHECK(a.faults==1 && !a.acks);dispose(&a);
     initialize(&a);attach(&a);
-    InterlockedExchange(&a.action,OPENNT_FRONTEND_RETIRE_RETURN_CONSOLE);SetEvent(a.state);
+    InterlockedExchange(&a.action,COMMON_PROTOCOL_FRONTEND_RETIRE_RETURN_CONSOLE);SetEvent(a.state);
     CHECK(WaitForSingleObject(a.retired,5000)==WAIT_OBJECT_0);
     /* Return preparation freezes new I/O admission and ignores channel EOF. */
     InterlockedExchange(&a.request,1);SetEvent(a.notify);SetEvent(a.service.reader);
-    InterlockedExchange(&a.action,OPENNT_FRONTEND_RETIRE_FINAL_CLOSE);SetEvent(a.state);
+    InterlockedExchange(&a.action,COMMON_PROTOCOL_FRONTEND_RETIRE_FINAL_CLOSE);SetEvent(a.state);
     CHECK(wait_exit(&a)==ERROR_SUCCESS);
     CHECK(a.starts==1 && !a.acks && !a.faults);dispose(&a);
 
     initialize(&a);attach(&a);a.retire_error=ERROR_WRITE_FAULT;
-    InterlockedExchange(&a.action,OPENNT_FRONTEND_RETIRE_RETURN_CONSOLE);SetEvent(a.state);
+    InterlockedExchange(&a.action,COMMON_PROTOCOL_FRONTEND_RETIRE_RETURN_CONSOLE);SetEvent(a.state);
     CHECK(WaitForSingleObject(a.faulted,5000)==WAIT_OBJECT_0);
     CHECK(a.faults==1 && !a.acks && !a.stops);
     SetEvent(a.broker);CHECK(wait_exit(&a)==ERROR_INVALID_HANDLE);dispose(&a);
 
     /* Management close supersedes PARK before READY can be acknowledged. */
     initialize(&a);a.park_error=ERROR_ACCESS_DENIED;
-    InterlockedExchange(&a.action,OPENNT_FRONTEND_RETIRE_PARK);SetEvent(a.state);
+    InterlockedExchange(&a.action,COMMON_PROTOCOL_FRONTEND_RETIRE_PARK);SetEvent(a.state);
     CHECK(WaitForSingleObject(a.prepared,5000)==WAIT_OBJECT_0);
     CHECK(a.returns==1 && a.faults==1 && !a.acks);
-    InterlockedExchange(&a.action,OPENNT_FRONTEND_RETIRE_FINAL_CLOSE);SetEvent(a.state);
+    InterlockedExchange(&a.action,COMMON_PROTOCOL_FRONTEND_RETIRE_FINAL_CLOSE);SetEvent(a.state);
     CHECK(wait_exit(&a)==ERROR_ACCESS_DENIED);dispose(&a);
 
     initialize(&a);attach(&a);a.return_error=ERROR_WRITE_FAULT;
-    InterlockedExchange(&a.action,OPENNT_FRONTEND_RETIRE_RETURN_CONSOLE);SetEvent(a.state);
+    InterlockedExchange(&a.action,COMMON_PROTOCOL_FRONTEND_RETIRE_RETURN_CONSOLE);SetEvent(a.state);
     CHECK(WaitForSingleObject(a.faulted,5000)==WAIT_OBJECT_0);
     CHECK(WaitForSingleObject(a.service.thread,0)==WAIT_TIMEOUT);
     SetEvent(a.broker);CHECK(wait_exit(&a)==ERROR_INVALID_HANDLE);
     CHECK(a.returns==1 && a.faults==1 && !a.acks && !a.stops);
-    CHECK(a.action==OPENNT_FRONTEND_RETIRE_RETURN_CONSOLE && WaitForSingleObject(a.state,0)==WAIT_OBJECT_0);
+    CHECK(a.action==COMMON_PROTOCOL_FRONTEND_RETIRE_RETURN_CONSOLE && WaitForSingleObject(a.state,0)==WAIT_OBJECT_0);
     dispose(&a);
 
     initialize(&a);
     CHECK(SetEvent(a.notify));
     CHECK(WaitForSingleObject(a.prepared,5000)==WAIT_OBJECT_0);
     CHECK(ResetEvent(a.prepared));
-    InterlockedExchange(&a.action,OPENNT_FRONTEND_RETIRE_PARK);SetEvent(a.state);
+    InterlockedExchange(&a.action,COMMON_PROTOCOL_FRONTEND_RETIRE_PARK);SetEvent(a.state);
     CHECK(WaitForSingleObject(a.retired,5000)==WAIT_OBJECT_0);
     /* PARK must keep observing work even if no channel was attached. */
     CHECK(SetEvent(a.notify));
@@ -212,7 +212,7 @@ int main(void)
     initialize(&a);
     InterlockedExchange(&a.action,-1);SetEvent(a.state);
     CHECK(WaitForSingleObject(a.faulted,5000)==WAIT_OBJECT_0);
-    InterlockedExchange(&a.action,OPENNT_FRONTEND_RETIRE_FINAL_CLOSE);SetEvent(a.state);
+    InterlockedExchange(&a.action,COMMON_PROTOCOL_FRONTEND_RETIRE_FINAL_CLOSE);SetEvent(a.state);
     CHECK(wait_exit(&a)==ERROR_INVALID_DATA);
     dispose(&a);CHECK(a.faults==1 && !a.starts && !a.acks);
 

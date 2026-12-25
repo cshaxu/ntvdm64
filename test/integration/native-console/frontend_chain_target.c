@@ -11,20 +11,20 @@
 #include "service.h"
 #include "../../support/rpc_async_test.h"
 #include "ntsrv-exe/transport/rpc_security.h"
-#include "common/protocol/version.h"
-#include "common/protocol/management.h"
-#include "common/base_srv/base_rpc_client.h"
+#include "common/protocol/version_interface.h"
+#include "common/protocol/management_interface.h"
+#include "common/base-srv/base_rpc_client_interface.h"
 
 
 static BOOL dos_records(PCWSTR report, unsigned stage, PCWSTR phase)
 {
-    broker_rpc_scope scope = {0}; RPC_WSTR text = NULL;
+    common_base_srv_broker_rpc_scope scope = {0}; RPC_WSTR text = NULL;
     RPC_BINDING_HANDLE binding = NULL; HANDLE self = NULL;
     WCHAR path[MAX_PATH]; FILE *file = NULL;
     DTASKMGR_WORKER *rows = NULL; ULONG count = 0, i;
     DWORD error; BOOL ok = FALSE;
     unsigned char version[APP_VERSION_BYTES] = APP_VERSION;
-    if (!broker_rpc_capture_scope(&scope)) return FALSE;
+    if (!common_base_srv_broker_rpc_capture_scope(&scope)) return FALSE;
     error = RpcStringBindingComposeW(NULL, (RPC_WSTR)L"ncalrpc", NULL,
         (RPC_WSTR)scope.endpoint, NULL, &text);
     if (!error) error = RpcBindingFromStringBindingW(text, &binding);
@@ -44,7 +44,7 @@ static BOOL dos_records(PCWSTR report, unsigned stage, PCWSTR phase)
     if (_wfopen_s(&file, path, L"w")) goto done;
     if (count) fprintf(file, "EPOCH %llu\n", (unsigned long long)rows[0].key.instance);
     for (i = 0; i < count; ++i) {
-        if (rows[i].key.category != MANAGEMENT_WORKER) continue;
+        if (rows[i].key.category != COMMON_PROTOCOL_MANAGEMENT_WORKER) continue;
         fprintf(file, "RECORD %lu %lu %lu %lu %lu %ls\n", rows[i].process_id,
             rows[i].task, rows[i].kind, rows[i].state, rows[i].stack_depth, rows[i].image);
     }
@@ -175,14 +175,14 @@ static DWORD identity(WCHAR kind, DWORD *pid, DWORD *generation)
         return ERROR_INVALID_HANDLE;
     capability = (HANDLE)(UINT_PTR)wcstoul(value, &end, 16);
     if (!capability || *end) return ERROR_INVALID_DATA;
-    error = OpenNtBaseClientConnectCurrent();
-    if (!error) error = OpenNtBaseClientJoinFrontend(capability,NULL, &owner, generation);
+    error = common_base_srv_client_connect_current();
+    if (!error) error = common_base_srv_client_join_frontend(capability,NULL, &owner, generation);
     if (!error) {
         *pid = GetProcessId(owner);
         if (!*pid || WaitForSingleObject(owner, 0) != WAIT_TIMEOUT) error = ERROR_INVALID_DATA;
     }
     if (owner) CloseHandle(owner);
-    OpenNtBaseClientDisconnectCurrent();
+    common_base_srv_client_disconnect_current();
 
     return error;
 }
@@ -212,12 +212,12 @@ int wmain(int argc, WCHAR **argv)
     PROCESS_INFORMATION child = {0}; HWND window = NULL;
     BOOL probe;
     if (argc == 4 && !wcscmp(argv[1], L"--snapshot")) {
-        broker_run16_id=wcstoul(argv[3],NULL,10);
-        return broker_run16_id && dos_records(argv[2], 1, L"RETURN") ? 0 : 99;
+        common_base_srv_broker_run16_id=wcstoul(argv[3],NULL,10);
+        return common_base_srv_broker_run16_id && dos_records(argv[2], 1, L"RETURN") ? 0 : 99;
     }
     if (argc != 3 && argc != 4) return 80;
-    broker_run16_id=GetPrivateProfileIntW(L"chain",L"instance",0,argv[1]);
-    if (!broker_run16_id) return 82;
+    common_base_srv_broker_run16_id=GetPrivateProfileIntW(L"chain",L"instance",0,argv[1]);
+    if (!common_base_srv_broker_run16_id) return 82;
     stage = (unsigned)_wtoi(argv[2]);
     if (stage < 1 || stage > 12) return 81;
     stages = GetPrivateProfileStringW(L"chain", L"kinds", L"", kinds, ARRAYSIZE(kinds), argv[1]);

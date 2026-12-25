@@ -3,7 +3,7 @@
 #include "lib-win32/process-hook/helper_interface.h"
 #include "lib-win32/process-launch/child_interface.h"
 #include "lib-win32/process-image/native_image_interface.h"
-#include "common/base_srv/management_client.h"
+#include "common/base-srv/management_client_interface.h"
 #include <wchar.h>
 typedef BOOL (WINAPI *create_process_a_fn)(LPCSTR,LPSTR,LPSECURITY_ATTRIBUTES,
     LPSECURITY_ATTRIBUTES,BOOL,DWORD,LPVOID,LPCSTR,LPSTARTUPINFOA,LPPROCESS_INFORMATION);
@@ -18,9 +18,9 @@ typedef struct {
 static void observe_created(HANDLE child,DWORD flags)
 {
     common_rpc_management client={0};
-    if(common_management_open(&client))return;
+    if(common_base_srv_management_open(&client))return;
     (void)common_rpc_observe_native_creation_bounded(&client,child,flags);
-    common_management_close(&client);
+    common_base_srv_management_close(&client);
 }
 static BOOL encode(PCWSTR input,PSTR output,int capacity)
 {
@@ -68,16 +68,16 @@ static BOOL complete(projection *p,BOOL created,DWORD error,DWORD flags,PROCESS_
     if(created) {
         DWORD saved=error,machine,subsystem=0;
         BOOL launcher=FALSE;
-        nthook_context context=nthook_process_context;
-        context.creation_flags=redirected ? flags&NATIVE_HOOK_CREATION_FLAGS : 0;
-        error=nthook_launcher_target(child->hProcess,&context,&launcher);
+        common_native_hook_context context=nthook_process_context;
+        context.creation_flags=redirected ? flags&COMMON_PROTOCOL_NATIVE_HOOK_CREATION_FLAGS : 0;
+        error=common_native_hook_launcher_target(child->hProcess,&context,&launcher);
         launcher=launcher || redirected;
         if(!launcher && (lib_win32_process_image_native_process_image(child->hProcess,&machine,&subsystem) ||
             subsystem!=IMAGE_SUBSYSTEM_WINDOWS_CUI ||
             flags&(CREATE_NEW_CONSOLE|DETACHED_PROCESS|CREATE_NO_WINDOW)))
             context.frontend=context.execution=NULL;
-        if(!error)error=nthook_install(child->hProcess,&context,
-            launcher ? NATIVE_HOOK_LAUNCHER : NATIVE_HOOK_INTERCEPT);
+        if(!error)error=common_native_hook_install(child->hProcess,&context,
+            launcher ? COMMON_PROTOCOL_NATIVE_HOOK_LAUNCHER : COMMON_PROTOCOL_NATIVE_HOOK_INTERCEPT);
         if(!error)observe_created(child->hProcess,flags);
         error=lib_win32_process_launch_commit(child,error,!(flags&CREATE_SUSPENDED));
         created=!error;

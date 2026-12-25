@@ -6,7 +6,7 @@
 #include "../../../src/compat/base/base_config_interface.h"
 #include <base_server.h>
 #include <base_dispatch.h>
-#include "common/base_srv/base_command.h"
+#include "common/base-srv/base_command_interface.h"
 #include "compat/server/base_resource_scope_interface.h"
 #include <stdio.h>
 #include <stddef.h>
@@ -62,13 +62,13 @@ static NTSTATUS compat_base_test_fixture_request(PBASE_API_MSG message,PCSR_API_
     }
     if (operation==BaseSrvCheckVDM) {
         savedCheck=message->u.CheckVDM;
-        OpenNtBaseEncodeCheckCommand(&message->u.CheckVDM,&check);
-        if (!OpenNtBaseDecodeCheckCommand(&check,message,&decoded))return STATUS_INVALID_PARAMETER;
+        common_base_srv_encode_check_command(&message->u.CheckVDM,&check);
+        if (!common_base_srv_decode_check_command(&check,message,&decoded))return STATUS_INVALID_PARAMETER;
     }
     if (operation==BaseSrvGetNextVDMCommand) {
         savedGet=message->u.GetNextVDMCommand;
-        if (!OpenNtBaseEncodeGetCommand(message,&getRequest))return STATUS_INVALID_PARAMETER;
-        if (OpenNtBasePrepareGetCommand(&getRequest,message,&decoded,&getCommand))return STATUS_NO_MEMORY;
+        if (!common_base_srv_encode_get_command(message,&getRequest))return STATUS_INVALID_PARAMETER;
+        if (common_base_srv_prepare_get_command(&getRequest,message,&decoded,&getCommand))return STATUS_NO_MEMORY;
     }
     compat_server_base_resource_scope *previous=compat_server_base_bind_resources(
         operation==BaseSrvGetNextVDMCommand?&compat_base_test_worker_scope:&compat_base_test_parent_scope);
@@ -77,23 +77,23 @@ static NTSTATUS compat_base_test_fixture_request(PBASE_API_MSG message,PCSR_API_
     if (operation==BaseSrvGetNextVDMCommand) {
         PBASE_GET_NEXT_VDM_COMMAND_MSG response=&((PBASE_API_MSG)message)->u.GetNextVDMCommand;
         uint64_t direct;
-        OpenNtBaseFinishGetCommand(message,&getCommand);
+        common_base_srv_finish_get_command(message,&getCommand);
         savedGet.WaitObjectForVDM=response->WaitObjectForVDM;
         *response=savedGet;
-        if (!OpenNtBaseApplyGetCommand(&getCommand,message,&direct))result=STATUS_INVALID_PARAMETER;
-        OpenNtBaseReleaseGetCommand(&getCommand);
+        if (!common_base_srv_apply_get_command(&getCommand,message,&direct))result=STATUS_INVALID_PARAMETER;
+        common_base_srv_release_get_command(&getCommand);
     }
     if (operation==BaseSrvCheckVDM) {
         VDM_CHECK_RESULT reply;
         BASE_API_MSG original=*message;
         original.u.CheckVDM.StartupInfo=savedCheck.StartupInfo;
-        OpenNtBaseCheckResult(&original,&reply);
+        common_base_srv_check_result(&original,&reply);
         *message=original;
         if (NT_SUCCESS((NTSTATUS)original.ReturnValue)) {
             message->u.CheckVDM.iTask=0xdeadbeef;
             message->u.CheckVDM.VDMState=0xffff;
         }
-        if (!OpenNtBaseApplyCheckReply(&reply,&message->u.CheckVDM) ||
+        if (!common_base_srv_apply_check_reply(&reply,&message->u.CheckVDM) ||
             reply.status!=original.ReturnValue || memcmp(message,&original,sizeof(original)))
             result=STATUS_INVALID_PARAMETER;
     }
@@ -255,17 +255,17 @@ static int compat_base_test_check_envelope(void)
     STARTUPINFOA untouched;
     input.u.CheckVDM.CmdLine="X.COM"; input.u.CheckVDM.CmdLen=6;
     input.u.CheckVDM.iTask=0xccccccccu; input.u.CheckVDM.VDMState=0xcccc;
-    OpenNtBaseEncodeCheckCommand(&input.u.CheckVDM,&check);
-    COMPAT_BASE_TEST_CHECK(OpenNtBaseDecodeCheckCommand(&check,&target,&startup));
+    common_base_srv_encode_check_command(&input.u.CheckVDM,&check);
+    COMPAT_BASE_TEST_CHECK(common_base_srv_decode_check_command(&check,&target,&startup));
     COMPAT_BASE_TEST_CHECK(!target.u.CheckVDM.iTask && !target.u.CheckVDM.VDMState);
     saved=target;
     memset(&startup,0xa5,sizeof(startup));untouched=startup;
     check.startup.present=2;
-    COMPAT_BASE_TEST_CHECK(!OpenNtBaseDecodeCheckCommand(&check,&target,&startup));
+    COMPAT_BASE_TEST_CHECK(!common_base_srv_decode_check_command(&check,&target,&startup));
     COMPAT_BASE_TEST_CHECK(!memcmp(&startup,&untouched,sizeof(startup)) && !memcmp(&saved,&target,sizeof(target)));
     check.startup.present=0;check.console_mode=3;
-    COMPAT_BASE_TEST_CHECK(!OpenNtBaseDecodeCheckCommand(&check,&target,&startup));
-    COMPAT_BASE_TEST_CHECK(!OpenNtBaseApplyCheckReply(&reply,&target.u.CheckVDM));
+    COMPAT_BASE_TEST_CHECK(!common_base_srv_decode_check_command(&check,&target,&startup));
+    COMPAT_BASE_TEST_CHECK(!common_base_srv_apply_check_reply(&reply,&target.u.CheckVDM));
     COMPAT_BASE_TEST_CHECK(!memcmp(&saved,&target,sizeof(target)));
     puts("PASS: Check excludes output-only fields and rejects malformed request and reply");
     return 0;
@@ -277,7 +277,7 @@ static int compat_base_test_get_request_envelope(void)
     VDM_GET packet;
     VDM_GET_RESULT state={0};
     STARTUPINFOA startup;
-    COMPAT_BASE_TEST_CHECK(!OpenNtBaseEncodeGetCommand(&input,&packet));
+    COMPAT_BASE_TEST_CHECK(!common_base_srv_encode_get_command(&input,&packet));
     /* Only presence is input: encoding must not dereference this output
      * capture or read output-only scalar fields from the original call. */
     input.u.GetNextVDMCommand.StartupInfo=(LPSTARTUPINFOA)1;
@@ -288,22 +288,22 @@ static int compat_base_test_get_request_envelope(void)
     input.u.GetNextVDMCommand.fComingFromBat=0xcc;
     input.u.GetNextVDMCommand.VDMState=ASKING_FOR_FIRST_COMMAND;
     input.u.GetNextVDMCommand.ExitCode=37;
-    COMPAT_BASE_TEST_CHECK(OpenNtBaseEncodeGetCommand(&input,&packet));
+    COMPAT_BASE_TEST_CHECK(common_base_srv_encode_get_command(&input,&packet));
     COMPAT_BASE_TEST_CHECK(!packet.task && packet.state==ASKING_FOR_FIRST_COMMAND && packet.exit_code==37);
     packet.task=1;
-    COMPAT_BASE_TEST_CHECK(OpenNtBasePrepareGetCommand(&packet,&decodedInput,&startup,&state)==ERROR_INVALID_PARAMETER);
+    COMPAT_BASE_TEST_CHECK(common_base_srv_prepare_get_command(&packet,&decodedInput,&startup,&state)==ERROR_INVALID_PARAMETER);
     COMPAT_BASE_TEST_CHECK(!memcmp(&decodedInput,&untouched,sizeof(untouched)));
     packet.task=0;
     for (unsigned i=0;i<4;i++) {
         packet.capacity[i]=65536;
-        COMPAT_BASE_TEST_CHECK(OpenNtBasePrepareGetCommand(&packet,&decodedInput,&startup,&state)==ERROR_INVALID_PARAMETER);
+        COMPAT_BASE_TEST_CHECK(common_base_srv_prepare_get_command(&packet,&decodedInput,&startup,&state)==ERROR_INVALID_PARAMETER);
         COMPAT_BASE_TEST_CHECK(!memcmp(&decodedInput,&untouched,sizeof(untouched)));
         packet.capacity[i]=0;
     }
-    COMPAT_BASE_TEST_CHECK(!OpenNtBasePrepareGetCommand(&packet,&decodedInput,&startup,&state));
+    COMPAT_BASE_TEST_CHECK(!common_base_srv_prepare_get_command(&packet,&decodedInput,&startup,&state));
     COMPAT_BASE_TEST_CHECK(decodedInput.u.GetNextVDMCommand.StartupInfo==&startup);
     COMPAT_BASE_TEST_CHECK(startup.cb==sizeof(startup) && !startup.dwFlags && !startup.lpReserved);
-    OpenNtBaseReleaseGetCommand(&state);
+    common_base_srv_release_get_command(&state);
     puts("PASS: GetNext excludes output-only fields and validates task and capacities");
     return 0;
 }
@@ -321,20 +321,20 @@ static int compat_base_test_get_reply_capacity(void)
     packet->CmdLine=(PCHAR)1; packet->CmdLen=4;
     for (unsigned i=0;i<2;++i) {
         packet->EnvLen=UINT32_MAX-i;
-        COMPAT_BASE_TEST_CHECK(OpenNtBaseEncodeGetCommand(&input,&wire));
-        COMPAT_BASE_TEST_CHECK(OpenNtBasePrepareGetCommand(&wire,&decoded,&startup,&state)==ERROR_ARITHMETIC_OVERFLOW);
+        COMPAT_BASE_TEST_CHECK(common_base_srv_encode_get_command(&input,&wire));
+        COMPAT_BASE_TEST_CHECK(common_base_srv_prepare_get_command(&wire,&decoded,&startup,&state)==ERROR_ARITHMETIC_OVERFLOW);
         COMPAT_BASE_TEST_CHECK(!memcmp(&decoded,&saved,sizeof(saved)) && !state.fields[0].data);
     }
     packet->EnvLen=0;
-    COMPAT_BASE_TEST_CHECK(OpenNtBaseEncodeGetCommand(&input,&wire));
-    COMPAT_BASE_TEST_CHECK(!OpenNtBasePrepareGetCommand(&wire,&decoded,&startup,&state));
+    COMPAT_BASE_TEST_CHECK(common_base_srv_encode_get_command(&input,&wire));
+    COMPAT_BASE_TEST_CHECK(!common_base_srv_prepare_get_command(&wire,&decoded,&startup,&state));
     COMPAT_BASE_TEST_CHECK(result->CmdLine==(PCHAR)state.fields[0].data);
     COMPAT_BASE_TEST_CHECK(result->CmdLen==4 && !memcmp(result->CmdLine,"\0\0\0\0",4));
     COMPAT_BASE_TEST_CHECK(result->Env && !result->EnvLen);
     result->CmdLine[0]='A';result->CmdLen=100;
-    OpenNtBaseFinishGetCommand(&decoded,&state);
+    common_base_srv_finish_get_command(&decoded,&state);
     COMPAT_BASE_TEST_CHECK(state.required[0]==100 && state.fields[0].size==4 && state.fields[0].data[0]=='A');
-    OpenNtBaseReleaseGetCommand(&state);OpenNtBaseReleaseGetCommand(&state);
+    common_base_srv_release_get_command(&state);common_base_srv_release_get_command(&state);
     COMPAT_BASE_TEST_CHECK(!state.fields[0].data && !state.fields[4].data);
     puts("PASS: GetNext capacity overflow refused before mutation, storage zeroed, reply preallocated and release repeat-safe");
     return 0;
@@ -639,26 +639,26 @@ int main(int argc, char **argv)
         BYTE command[]="X",empty[]={0},bad[]={'X',0};
         wire.fields[0].size=2;wire.fields[0].data=command;
         wire.fields[4].size=1;wire.fields[4].data=empty;
-        COMPAT_BASE_TEST_CHECK(OpenNtBaseDecodeCheckCommand(&wire,&message,&startup));
+        COMPAT_BASE_TEST_CHECK(common_base_srv_decode_check_command(&wire,&message,&startup));
         COMPAT_BASE_TEST_CHECK(message.u.CheckVDM.EnvLen==1 && message.u.CheckVDM.Env[0]==0 && !strcmp(message.u.CheckVDM.CmdLine,"X"));
         memset(&message,0xa5,sizeof(message));saved=message;
         command[1]='Y';
-        COMPAT_BASE_TEST_CHECK(!OpenNtBaseDecodeCheckCommand(&wire,&message,&startup) && !memcmp(&message,&saved,sizeof(message)));
+        COMPAT_BASE_TEST_CHECK(!common_base_srv_decode_check_command(&wire,&message,&startup) && !memcmp(&message,&saved,sizeof(message)));
         command[1]=0;wire.fields[4].size=2;wire.fields[4].data=bad;
-        COMPAT_BASE_TEST_CHECK(!OpenNtBaseDecodeCheckCommand(&wire,&message,&startup) && !memcmp(&message,&saved,sizeof(message)));
+        COMPAT_BASE_TEST_CHECK(!common_base_srv_decode_check_command(&wire,&message,&startup) && !memcmp(&message,&saved,sizeof(message)));
         wire.fields[4].size=1;wire.fields[4].data=empty;
         wire.fields[0].size=0;
-        COMPAT_BASE_TEST_CHECK(!OpenNtBaseDecodeCheckCommand(&wire,&message,&startup));
+        COMPAT_BASE_TEST_CHECK(!common_base_srv_decode_check_command(&wire,&message,&startup));
         wire.fields[0].data=NULL;
-        COMPAT_BASE_TEST_CHECK(!OpenNtBaseDecodeCheckCommand(&wire,&message,&startup));
+        COMPAT_BASE_TEST_CHECK(!common_base_srv_decode_check_command(&wire,&message,&startup));
         puts("PASS: CheckVDM rejects unterminated text/environment and empty present buffers; original single-NUL empty environment accepted");
         wire.fields[0].data=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,65536);
         COMPAT_BASE_TEST_CHECK(wire.fields[0].data!=NULL);
         wire.fields[0].size=65536;
-        COMPAT_BASE_TEST_CHECK(!OpenNtBaseDecodeCheckCommand(&wire,&message,&startup) && !memcmp(&message,&saved,sizeof(message)));
+        COMPAT_BASE_TEST_CHECK(!common_base_srv_decode_check_command(&wire,&message,&startup) && !memcmp(&message,&saved,sizeof(message)));
         COMPAT_BASE_TEST_CHECK(HeapFree(GetProcessHeap(),0,wire.fields[0].data));
         wire.fields[0].size=10;wire.fields[0].data=NULL;
-        COMPAT_BASE_TEST_CHECK(!OpenNtBaseDecodeCheckCommand(&wire,&message,&startup) && !memcmp(&message,&saved,sizeof(message)));
+        COMPAT_BASE_TEST_CHECK(!common_base_srv_decode_check_command(&wire,&message,&startup) && !memcmp(&message,&saved,sizeof(message)));
         puts("PASS: native CheckVDM payload rejects USHORT overflow and capacity-only input without mutation");
     }
     COMPAT_BASE_TEST_CHECK(!compat_base_test_get_reply_capacity());
@@ -674,22 +674,22 @@ int main(int argc, char **argv)
         original.dwX=1; original.dwY=2; original.dwXSize=3; original.dwYSize=4;
         original.dwXCountChars=5; original.dwYCountChars=6;
         original.dwFillAttribute=7; original.dwFlags=8; original.wShowWindow=0xffff;
-        OpenNtBaseEncodeCheckCommand(command,&wire);
-        COMPAT_BASE_TEST_CHECK(OpenNtBaseDecodeCheckCommand(&wire,&msg,&decoded));
+        common_base_srv_encode_check_command(command,&wire);
+        COMPAT_BASE_TEST_CHECK(common_base_srv_decode_check_command(&wire,&msg,&decoded));
         COMPAT_BASE_TEST_CHECK(decoded.cb==sizeof(decoded) && decoded.dwX==1 && decoded.dwY==2);
         COMPAT_BASE_TEST_CHECK(decoded.dwXSize==3 && decoded.dwYSize==4 && decoded.dwXCountChars==5 && decoded.dwYCountChars==6);
         COMPAT_BASE_TEST_CHECK(decoded.dwFillAttribute==7 && decoded.dwFlags==8 && decoded.wShowWindow==0xffff);
         COMPAT_BASE_TEST_CHECK(!decoded.lpReserved && !decoded.lpDesktop && !decoded.lpTitle && !decoded.lpReserved2 && !decoded.cbReserved2);
         COMPAT_BASE_TEST_CHECK(!decoded.hStdInput && !decoded.hStdOutput && !decoded.hStdError);
         saved=decoded; wire.startup.show=0x10000;
-        COMPAT_BASE_TEST_CHECK(!OpenNtBaseDecodeCheckCommand(&wire,&msg,&decoded) && !memcmp(&saved,&decoded,sizeof(saved)));
+        COMPAT_BASE_TEST_CHECK(!common_base_srv_decode_check_command(&wire,&msg,&decoded) && !memcmp(&saved,&decoded,sizeof(saved)));
         command->StartupInfo=NULL;
-        OpenNtBaseEncodeCheckCommand(command,&wire);
-        COMPAT_BASE_TEST_CHECK(!wire.startup.present && OpenNtBaseDecodeCheckCommand(&wire,&msg,&decoded) && decoded.cb==0);
+        common_base_srv_encode_check_command(command,&wire);
+        COMPAT_BASE_TEST_CHECK(!wire.startup.present && common_base_srv_decode_check_command(&wire,&msg,&decoded) && decoded.cb==0);
         wire.startup.flags=1;
-        COMPAT_BASE_TEST_CHECK(!OpenNtBaseDecodeCheckCommand(&wire,&msg,&decoded));
+        COMPAT_BASE_TEST_CHECK(!common_base_srv_decode_check_command(&wire,&msg,&decoded));
         wire.startup.flags=0; wire.startup.present=2;
-        COMPAT_BASE_TEST_CHECK(!OpenNtBaseDecodeCheckCommand(&wire,&msg,&decoded));
+        COMPAT_BASE_TEST_CHECK(!common_base_srv_decode_check_command(&wire,&msg,&decoded));
         puts("PASS: nine source startup scalars roundtrip without native pointers/handles; absent and invalid forms checked");
     }
     {

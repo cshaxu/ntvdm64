@@ -1,5 +1,5 @@
 #pragma once
-#include "common/base_srv/frontend_client.h"
+#include "common/base-srv/frontend_client_interface.h"
 #include "compat/console/console_io_interface.h"
 
 typedef struct frontend_base_cancel { HANDLE stop,worker; } frontend_base_cancel;

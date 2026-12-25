@@ -10,7 +10,7 @@
     if (!(condition)) { fprintf(stderr, "line %d: %s\n", __LINE__, #condition); exit(1); } \
 } while (0)
 
-DWORD broker_run16_id;
+DWORD common_base_srv_broker_run16_id;
 static DWORD context_error, context_mode;
 static BOOL context_found, context_frontend;
 static LONG attach_result;
@@ -23,7 +23,7 @@ static BOOL WINAPI fixture_disable_threads(HMODULE instance)
     return TRUE;
 }
 
-DWORD nthook_context_read(nthook_context *context, BOOL *found)
+DWORD common_native_hook_context_read(common_native_hook_context *context, BOOL *found)
 {
     ++context_reads;
     context->run16_id = context_frontend ? 0 : MAXDWORD;
@@ -39,7 +39,7 @@ LONG nthook_attach(void)
     return attach_result;
 }
 
-DWORD nthook_helper_apply(HANDLE child, const void *packet, DWORD bytes, PCWSTR dll, void *unused)
+DWORD common_native_hook_helper_apply(HANDLE child, const void *packet, DWORD bytes, PCWSTR dll, void *unused)
 {
     (void)child; (void)packet; (void)bytes; (void)dll; (void)unused;
     CHECK(FALSE);
@@ -62,15 +62,15 @@ int main(void)
     context_mode = MAXDWORD;
     CHECK(!DllMain(instance, DLL_PROCESS_ATTACH, NULL));
     CHECK(!attaches);
-    context_mode = NATIVE_HOOK_INTERCEPT;
+    context_mode = COMMON_PROTOCOL_NATIVE_HOOK_INTERCEPT;
     attach_result = ERROR_INVALID_FUNCTION;
     CHECK(!DllMain(instance, DLL_PROCESS_ATTACH, NULL) && attaches == 1);
-    CHECK(broker_run16_id == MAXDWORD);
+    CHECK(common_base_srv_broker_run16_id == MAXDWORD);
     attach_result = NO_ERROR;
     context_frontend = TRUE;
     CHECK(DllMain(instance, DLL_PROCESS_ATTACH, NULL) && attaches == 2);
-    CHECK(!broker_run16_id);
-    CHECK(nthook_process_context.mode == NATIVE_HOOK_INTERCEPT && nthook_process_context.frontend);
+    CHECK(!common_base_srv_broker_run16_id);
+    CHECK(nthook_process_context.mode == COMMON_PROTOCOL_NATIVE_HOOK_INTERCEPT && nthook_process_context.frontend);
 
     context_found = FALSE;
     lib_win32_process_hook_test_image = L"C:\\Windows\\System32\\rundll32.exe";
@@ -97,7 +97,7 @@ int main(void)
     for (unsigned i = 0; i < ARRAYSIZE(invalid); ++i) {
         lib_win32_process_hook_test_command = invalid[i];
         CHECK(!lib_win32_process_hook_helper_arguments(instance));
-        CHECK(lib_win32_process_hook_run_helper(nthook_helper_apply,NULL)==ERROR_INVALID_PARAMETER);
+        CHECK(lib_win32_process_hook_run_helper(common_native_hook_helper_apply,NULL)==ERROR_INVALID_PARAMETER);
     }
     CHECK(context_reads == 9 && disabled_threads == 9 && attaches == 2);
     puts("PASS NTHOOK entry decisions and passive helper admission");

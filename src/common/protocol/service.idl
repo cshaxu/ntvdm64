@@ -21,7 +21,7 @@ import "wtypes.idl";
 #define VISITOR [in] handle_t binding, PROCESS_IN process, VERSION_FIELDS
 [uuid(7d3e78bd-0472-4736-8797-e64e966d692e), version(83.0), pointer_default(unique)]
 interface vdm_service {
-#include "vdm_protocol.h"
+#include "vdm_protocol_interface.h"
     typedef [context_handle] void *VDM_CONNECTION;
 #endif
     CALL(Connect,(VISITOR, RESULT server_protocol, [out] byte server_version[32],

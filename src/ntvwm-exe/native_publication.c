@@ -1,7 +1,7 @@
 #include "ntvwm-exe/native_console_publication.h"
 #include "compat/console/native_console_diagnostics_interface.h"
 #include "console_state.h"
-#include "common/codec/oem_row.h"
+#include "common/codec/oem_row_interface.h"
 #include <stdio.h>
 void compat_console_ntvwm_trace_error(const char *stage,DWORD op,DWORD error)
 {
@@ -81,7 +81,7 @@ static DWORD embedded(ntvwm_presentation *p,const NativeSample *v,compat_console
     for(DWORD y=0;!e && y<h;y++){
         compat_console_io_cell row[160];
         const CHAR_INFO *src=(const CHAR_INFO *)(v+1)+(r.Top+y)*s.width+r.Left;
-        console_encode_oem_row(a.state.count,src,w,row);
+        common_codec_console_encode_oem_row(a.state.count,src,w,row);
         /* VM video overwrites the page. Replace only marked DBCS glyphs,
            preserving VGA symbols, attributes and the mouse overlay. */
         if(data)for(DWORD i=0;i<w;i++)

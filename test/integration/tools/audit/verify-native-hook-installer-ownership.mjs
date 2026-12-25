@@ -5,7 +5,7 @@ import { buildRoots, compilerDependencies, readGraph } from '../../../../tools/a
 
 const { WorkerX86BuildRoot, WorkerX64BuildRoot } = buildRoots(['WorkerX86BuildRoot', 'WorkerX64BuildRoot']);
 function check(text) {
-    assert(/src\/common\/native-hook\/installer\.h/i.test(text) && !/src\/nthook-dll\/hook\.h/i.test(text),
+    assert(/src\/common\/native-hook\/installer_interface\.h/i.test(text) && !/src\/nthook-dll\/hook\.h/i.test(text),
         'Private installer header reached worker');
 }
 for (const [root, source, product] of [

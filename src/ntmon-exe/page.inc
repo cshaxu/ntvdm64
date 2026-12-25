@@ -1,24 +1,24 @@
 static uint64_t ticks(FILETIME time) { return ((uint64_t)time.dwHighDateTime<<32)+time.dwLowDateTime; }
 static PCWSTR title_of(const DTASKMGR_WORKER *r) {
-    if(r->key.category==MANAGEMENT_VM_FRONTEND)return L"";
-    if(r->key.category==MANAGEMENT_FRONTEND || (r->key.category==MANAGEMENT_WORKER && r->kind==MANAGEMENT_KIND_WIN16))return L"-";
+    if(r->key.category==COMMON_PROTOCOL_MANAGEMENT_VM_FRONTEND)return L"";
+    if(r->key.category==COMMON_PROTOCOL_MANAGEMENT_FRONTEND || (r->key.category==COMMON_PROTOCOL_MANAGEMENT_WORKER && r->kind==COMMON_PROTOCOL_MANAGEMENT_KIND_WIN16))return L"-";
     return *r->image?r->image:L"Unknown";
 }
 static void task_line(WCHAR *dst,DWORD size,const MONITOR_STATE *s,const DTASKMGR_WORKER *r,const FILETIME *now) {
     static const PCWSTR labels[]={L"UNKNOWN",L"IDLE",L"BUSY",L"MISSING",L"CLOSING"};
     WCHAR pid[40]=L"  -",depth[12]=L"-",age[32];
     ULONG type=r->key.category;
-    PCWSTR kind=type==MANAGEMENT_FRONTEND?L"CONSOLE":type==MANAGEMENT_VM_FRONTEND?L"VM":monitor_kind(r->kind);
-    if(type==MANAGEMENT_VM_FRONTEND)swprintf_s(pid+2,38,L"%lu-%llu",r->process_id,(uint64_t)r->frontend_vm);
+    PCWSTR kind=type==COMMON_PROTOCOL_MANAGEMENT_FRONTEND?L"CONSOLE":type==COMMON_PROTOCOL_MANAGEMENT_VM_FRONTEND?L"VM":monitor_kind(r->kind);
+    if(type==COMMON_PROTOCOL_MANAGEMENT_VM_FRONTEND)swprintf_s(pid+2,38,L"%lu-%llu",r->process_id,(uint64_t)r->frontend_vm);
     else if(r->process_id)swprintf_s(pid+2,38,L"%lu",r->process_id);
-    if(type==MANAGEMENT_WORKER)swprintf_s(depth,12,L"%lu",r->stack_depth);
+    if(type==COMMON_PROTOCOL_MANAGEMENT_WORKER)swprintf_s(depth,12,L"%lu",r->stack_depth);
     monitor_elapsed(r->started_filetime,ticks(*now),age);
     swprintf_s(dst,size,L"%c %-12s %-7s %-7s %-10s %-5s %s",same_key(&r->key,&s->selected_key)?'>':' ',
         r->depth?pid:pid+2,kind,labels[r->display_state<ARRAYSIZE(labels)?r->display_state:0],age,depth,title_of(r));
 }
 static void confirmation_text(WCHAR *dst,DWORD size,const MONITOR_STATE *s) {
     ULONG type=s->confirm_key.category;
-    swprintf_s(dst,size,L"End %s %lu [Y/N]?",type==MANAGEMENT_GUI_TARGET?L"program":type==MANAGEMENT_FRONTEND?L"Console":L"worker",s->confirm_pid);
+    swprintf_s(dst,size,L"End %s %lu [Y/N]?",type==COMMON_PROTOCOL_MANAGEMENT_GUI_TARGET?L"program":type==COMMON_PROTOCOL_MANAGEMENT_FRONTEND?L"Console":L"worker",s->confirm_pid);
 }
 /* A ten-column clock grows only beyond 9999 hours. */
 static ULONG excess(uint64_t value,uint64_t threshold) {
@@ -40,7 +40,7 @@ static void frame(CHAR_INFO *at,ULONG width,WORD attr,PCWSTR ends,PCWSTR text) {
 }
 typedef CHAR_INFO Screen[25][80];
 static void overlay(Screen page,MONITOR_STATE *s,const WORKER_TRACE_NODE *nodes,ULONG n,DWORD error,uint64_t now) {
-    monitor_trace_row order[TASK_TRACE_MAX_NODES];
+    monitor_trace_row order[COMMON_PROTOCOL_TASK_TRACE_MAX_NODES];
     uint32_t count=0;
     if(!error && !monitor_trace_order(nodes,n,order,&count))error=ERROR_INVALID_DATA;
     s->trace_count=count;
@@ -81,7 +81,7 @@ static void render(HANDLE out,MONITOR_STATE *s,const DTASKMGR_WORKER *rows,ULONG
         ++total;
         /* VM captions have no image and fit even with a 20-digit VM number. */
         ULONG len=48+(ULONG)wcslen(title_of(r))+clock_extra(now,r->started_filetime);
-        if(r->key.category==MANAGEMENT_WORKER)len+=excess(r->stack_depth,100000);
+        if(r->key.category==COMMON_PROTOCOL_MANAGEMENT_WORKER)len+=excess(r->stack_depth,100000);
         width=max(width,len);
     }
     s->horizontal_limit=width-78;

@@ -19,7 +19,7 @@ const runtimeBinary=fs.existsSync(path.join(runtime,'system32','run16.exe'))?pat
 checkedPath(build, { buildOnly: true, mkdir: true });
 checkedPath(logs, { buildOnly: true, mkdir: true });
 const source=fs.readFileSync('src/ntsrv-exe/main.c','utf8');
-const header=fs.readFileSync('src/common/protocol/version.h','utf8');
+const header=fs.readFileSync('src/common/protocol/version_interface.h','utf8');
 const version=header.match(/#define APP_VERSION "(0\.0\.[0-9]+)"/)[1];
 const protocol=Number(header.match(/#define APP_PROTOCOL_VERSION ([0-9]+)u/)[1]);
 const idl=fs.readFileSync('src/common/protocol/service.idl','utf8');

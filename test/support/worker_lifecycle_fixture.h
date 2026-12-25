@@ -1,6 +1,6 @@
 #ifndef TEST_NTVDM_WORKER_LIFECYCLE_FIXTURE_H
 #define TEST_NTVDM_WORKER_LIFECYCLE_FIXTURE_H
-#include "common/base_srv/base_rpc_client.h"
+#include "common/base-srv/base_rpc_client_interface.h"
 #include "compat/command/command_process_interface.h"
 #include "compat/include/mvdm_softpc_event_thread.h"
 #include "compat/include/mvdm_softpc_worker_exit.h"
@@ -43,14 +43,14 @@ DWORD compat_vm_rundown_close(compat_vm_rundown *value)
     InterlockedIncrement(&rundown_closed);
     return ERROR_SUCCESS;
 }
-DWORD OpenNtBaseClientTakeWowTaskClose(uint64_t *identity)
+DWORD common_base_srv_client_take_wow_task_close(uint64_t *identity)
 { (void)identity;return ERROR_NOT_FOUND; }
 DWORD WINAPI OpenNtBaseClientFailWowTaskClose(uint64_t identity)
 { (void)identity;return ERROR_NOT_FOUND; }
 HANDLE hWOWDll;
 static HANDLE console_intent, console_reply;
 static volatile LONG console_requests;
-DWORD OpenNtBaseClientRequestConsoleExit(void)
+DWORD common_base_srv_client_request_console_exit(void)
 {
     CHECK(InterlockedIncrement(&console_requests)==1);
     CHECK(SetEvent(console_intent));
@@ -77,9 +77,9 @@ DWORD WINAPI OpenNtBaseClientBindWowTask(ULONG request, USHORT task, uint64_t *t
     return ERROR_SUCCESS;
 }
 
-DWORD OpenNtBaseClientFailure(DWORD error)
+DWORD common_base_srv_client_failure(DWORD error)
 { return broker_lifetime && WaitForSingleObject(broker_lifetime,0)==WAIT_OBJECT_0 ? ERROR_INVALID_HANDLE : error; }
-DWORD OpenNtBaseClientWorkerControls(HANDLE *process,HANDLE *shutdown,HANDLE *console_close,HANDLE *wow_task_close)
+DWORD common_base_srv_client_worker_controls(HANDLE *process,HANDLE *shutdown,HANDLE *console_close,HANDLE *wow_task_close)
 {
     if(!broker_lifetime)broker_lifetime=CreateEventW(NULL,TRUE,FALSE,NULL);
     if(!broker_shutdown)broker_shutdown=CreateEventW(NULL,TRUE,FALSE,NULL);
@@ -90,7 +90,7 @@ DWORD OpenNtBaseClientWorkerControls(HANDLE *process,HANDLE *shutdown,HANDLE *co
 }
 static HANDLE fault_reported;
 static volatile LONG fault_reports;
-DWORD OpenNtBaseClientRequestParticipantExit(void)
+DWORD common_base_srv_client_request_participant_exit(void)
 {
     InterlockedIncrement(&fault_reports);
     CHECK(SetEvent(fault_reported));
@@ -101,9 +101,9 @@ UINT VdmExitCode;
 static void (*loss_callback)(void *);
 static void *loss_context;
 static BOOL expect_loss;
-DWORD OpenNtBaseClientWatchBroker(void (*lost)(void *),void *context)
+DWORD common_base_srv_client_watch_broker(void (*lost)(void *),void *context)
 { CHECK(lost && !loss_callback);loss_callback=lost;loss_context=context;return ERROR_SUCCESS; }
-void OpenNtBaseClientStopBrokerWatch(void)
+void common_base_srv_client_stop_broker_watch(void)
 { loss_callback=NULL;loss_context=NULL; }
 int session_thread_bind(session *instance) { bound=instance;return 1; }
 int session_thread_unbind(session *instance) { CHECK(bound==instance);bound=NULL;return 1; }

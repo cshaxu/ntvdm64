@@ -1,25 +1,25 @@
-#include "common/native-hook/context.h"
+#include "common/native-hook/context_interface.h"
 #include "lib-win32/process-hook/payload_interface.h"
 #include "lib-win32/process-hook/staging_interface.h"
 #include <wchar.h>
-static DWORD staged(const void *data, DWORD bytes, DWORD machine, void *out)
+static DWORD common_native_hook_staged(const void *data, DWORD bytes, DWORD machine, void *out)
 {
-    return nthook_context_parse(out, data, bytes, machine);
+    return common_native_hook_context_parse(out, data, bytes, machine);
 }
-static DWORD direct(const void *data, DWORD bytes, void *out)
+static DWORD common_native_hook_direct(const void *data, DWORD bytes, void *out)
 {
-    return staged(data, bytes, NTHOOK_MACHINE, out);
+    return common_native_hook_staged(data, bytes, COMMON_NATIVE_HOOK_MACHINE, out);
 }
-DWORD nthook_context_read(nthook_context *out, BOOL *found)
+DWORD common_native_hook_context_read(common_native_hook_context *out, BOOL *found)
 {
     if (!out || !found) return ERROR_INVALID_PARAMETER;
     ZeroMemory(out, sizeof(*out));
-    DWORD error = lib_win32_process_hook_stage_read(staged, out, found);
+    DWORD error = lib_win32_process_hook_stage_read(common_native_hook_staged, out, found);
     if (error) return error;
     if (*found) return lib_win32_process_hook_stage_restore();
-    return lib_win32_process_hook_payload_take(direct, out, found);
+    return lib_win32_process_hook_payload_take(common_native_hook_direct, out, found);
 }
-DWORD nthook_context_paths(nthook_context *out)
+DWORD common_native_hook_context_paths(common_native_hook_context *out)
 {
     WCHAR image[MAX_PATH];
     DWORD count = GetModuleFileNameW(NULL, image, MAX_PATH);

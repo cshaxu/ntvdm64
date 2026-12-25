@@ -26,7 +26,7 @@ static void unlock_owner(CRITICAL_SECTION *p){(void)p;--locks;}
 static void delete_lock(CRITICAL_SECTION *p){(void)p;}
 DWORD ntvwm_console_hide(HWND w){(void)w;return 0;}
 void compat_console_ntvwm_trace_error(const char *p,DWORD n,DWORD e){(void)p;(void)n;(void)e;}
-void OpenNtBaseClientStopBrokerWatch(void) {}
+void common_base_srv_client_stop_broker_watch(void) {}
 void worker_base_input_watch_destroy(worker_base_input_watch *p){(void)p;++disposed;}
 void ntvwm_presentation_close(ntvwm_presentation *p){(void)p;++disposed;}
 #define WaitForMultipleObjects ready_wait

@@ -1,5 +1,5 @@
 #include <service_internal.h>
-#include "common/base_srv/scope.h"
+#include "common/base-srv/scope_interface.h"
 #include "lib-win32/process-observation/observation_interface.h"
 #include "lib-win32/process-image/native_image_interface.h"
 
@@ -16,13 +16,13 @@ static BOOL occupied(Peer *c)
 }
 DWORD OpenNtBaseServiceCreateNativeReservation(Peer *c,DWORD pid,DWORD g,DWORD type,uint64_t *id)
 {
-    if(!id || !OpenNtBaseNativeLaunchTypeIsValid(type))return ERROR_INVALID_PARAMETER;
+    if(!id || !common_protocol_native_launch_type_is_valid(type))return ERROR_INVALID_PARAMETER;
     *id=0;
     Service *s=c->service;
     EnterCriticalSection(&s->lock);
     if(!OpenNtBaseServicePeer(c,pid,g))return done(s,ERROR_ACCESS_DENIED);
     if(occupied(c) || c->selected_native_generation)return done(s,ERROR_INVALID_STATE);
-    BOOL text=OpenNtBaseNativeLaunchTypeIsText(type);
+    BOOL text=common_protocol_native_launch_type_is_text(type);
     OPENNT_BASE_WORKER_KIND kind=text ? OPENNT_BASE_WORKER_NATIVE : OPENNT_BASE_WORKER_NATIVE_GUI_LAUNCHER;
     DWORD error=text && !c->console ? service_allocate_console(s,&c->console) : 0;
     if(!error)error=OpenNtBaseReservationCreateKind(s->reservations,pid,g,0,c->console,kind,type,id);
@@ -92,7 +92,7 @@ static VOID CALLBACK startup_exit(PVOID context,BOOLEAN timed)
 }
 DWORD OpenNtBaseServiceStartNativeWorker(Peer *c,DWORD pid,DWORD g,DWORD type,HANDLE *out)
 {
-    BOOL text=OpenNtBaseNativeLaunchTypeIsText(type);
+    BOOL text=common_protocol_native_launch_type_is_text(type);
     *out=NULL;
     DWORD error=text ? OpenNtBaseServiceSelectNativeWorker(c,pid,g,out) : ERROR_NOT_FOUND;
     if(!error){c->native_request_type=type;return 0;}
@@ -106,7 +106,7 @@ DWORD OpenNtBaseServiceStartNativeWorker(Peer *c,DWORD pid,DWORD g,DWORD type,HA
     startup.wShowWindow=SW_HIDE;
     error=compat_guest_fs_product_path_w(L"system32\\ntvwm.exe",path,ARRAYSIZE(path));
     if(!error){
-        swprintf_s(line,ARRAYSIZE(line),L"\"%ls\" --id=%lu %ls",path,broker_run16_id,
+        swprintf_s(line,ARRAYSIZE(line),L"\"%ls\" --id=%lu %ls",path,common_base_srv_broker_run16_id,
             text ? L"--cui-worker" : L"--gui-launcher");
         error=broker_worker_start(c,pid,g,id,path,line,NULL,text ? CREATE_NEW_CONSOLE : CREATE_NO_WINDOW,
             &startup,NULL,NULL,out);
@@ -174,7 +174,7 @@ void service_clear_win32records(Peer *w)
         if(watch && watch->reservation==w->reservation && !worker->native_inflight &&
             !watch->frontend_association && !watch->close_kind)service_request_close(watch,FALSE);
     }
-    native_launch_free(&w->native_command);
+    common_codec_native_launch_free(&w->native_command);
     while(!IsListEmpty(&w->win32records))
         complete(w->service,CONTAINING_RECORD(w->win32records.Flink,Record,link),ERROR_PROCESS_ABORTED);
     w->native_inflight=0;
@@ -201,10 +201,10 @@ static DWORD queue(Peer *c,DWORD pid,DWORD g,DWORD op,HANDLE cap,const VDM_NATIV
 {
     Service *s=c->service;
     if(!OpenNtBaseServicePeer(c,pid,g))return ERROR_ACCESS_DENIED;
-    if(op==OPENNT_BASE_NATIVE_REQUEST_LAUNCH){
+    if(op==COMMON_CODEC_NATIVE_REQUEST_LAUNCH){
         if(!start)return ERROR_INVALID_PARAMETER;
-        if(native_launch_validate(start))return ERROR_INVALID_DATA;
-    }else if(op!=OPENNT_BASE_NATIVE_REQUEST_PARENT_RESUME || start)return ERROR_INVALID_PARAMETER;
+        if(common_codec_native_launch_validate(start))return ERROR_INVALID_DATA;
+    }else if(op!=COMMON_CODEC_NATIVE_REQUEST_PARENT_RESUME || start)return ERROR_INVALID_PARAMETER;
     Frontend *f=cap ? service_frontend_by_capability(s,cap) : NULL;
     if(cap && (!f || f->key.instance!=c->retained_frontend_root || !service_frontend_open(f)))
         return ERROR_ACCESS_DENIED;
@@ -219,7 +219,7 @@ static DWORD queue(Peer *c,DWORD pid,DWORD g,DWORD op,HANDLE cap,const VDM_NATIV
     if(!w)return ERROR_NOT_READY;
     if((!f)!=w->native_gui_launcher)return ERROR_ACCESS_DENIED;
     DWORD generation=w->process.SequenceNumber;
-    DWORD error=start ? native_launch_copy(&c->native_command,start) : 0;
+    DWORD error=start ? common_codec_native_launch_copy(&c->native_command,start) : 0;
     if(!error && f){
         error=OpenNtBaseServiceRequestFrontend(c,pid,g,cap);
         if(!error)error=service_acquire_console_context(f,w->console,generation,&c->frontend_execution);
@@ -228,7 +228,7 @@ static DWORD queue(Peer *c,DWORD pid,DWORD g,DWORD op,HANDLE cap,const VDM_NATIV
         if(!error)c->frontend_channel_root=f->key.instance;
     }
     if(error){
-        native_launch_free(&c->native_command);
+        common_codec_native_launch_free(&c->native_command);
         service_clear_frontend_channel(c);
         return error;
     }
@@ -281,7 +281,7 @@ DWORD OpenNtBaseServiceSubmitNativeRequest(Peer *c,DWORD pid,DWORD g,DWORD op,HA
     CloseHandle(c->native_start_event);
     c->native_start_event=NULL;
     if(error && c->native_command_pending){
-        native_launch_free(&c->native_command);
+        common_codec_native_launch_free(&c->native_command);
         c->native_command_pending=FALSE;
         service_clear_frontend_channel(c);
     }
@@ -374,7 +374,7 @@ DWORD OpenNtBaseServiceBindNativeTarget(Peer *w,DWORD pid,DWORD g,DWORD request,
     Record *r=find_record(w,request);
     if(!r || r->receipt)return done(s,ERROR_INVALID_STATE);
     DWORD machine,subsystem,error=lib_win32_process_image_native_process_image(target,&machine,&subsystem);
-    if(error || OpenNtBaseNativeLaunchTypeFromImage(machine,subsystem)!=r->native_type ||
+    if(error || common_protocol_native_launch_type_from_image(machine,subsystem)!=r->native_type ||
         WaitForSingleObject(receipt,0)!=WAIT_TIMEOUT)return done(s,ERROR_ACCESS_DENIED);
     if(!lib_win32_process_observation_retain(target,&r->gui_process))return done(s,GetLastError());
     if(!DuplicateHandle(GetCurrentProcess(),receipt,GetCurrentProcess(),&r->receipt,
@@ -425,7 +425,7 @@ DWORD OpenNtBaseServiceCompleteNativeRequest(Peer *w,DWORD pid,DWORD g,DWORD req
     Service *s=w->service;
     EnterCriticalSection(&s->lock);
     if(!OpenNtBaseServicePeer(w,pid,g) || !w->native_worker)return done(s,ERROR_ACCESS_DENIED);
-    if(flags&~NATIVE_COMPLETION_CONSOLE_EMPTY)return done(s,ERROR_INVALID_DATA);
+    if(flags&~COMMON_PROTOCOL_NATIVE_COMPLETION_CONSOLE_EMPTY)return done(s,ERROR_INVALID_DATA);
     if(!request)return done(s,0);
     Record *r=find_record(w,request);
     if(!r)return done(s,ERROR_INVALID_STATE);
@@ -438,7 +438,7 @@ DWORD OpenNtBaseServiceCompleteNativeRequest(Peer *w,DWORD pid,DWORD g,DWORD req
     complete(s,r,0);
     if(c){
         service_clear_frontend_channel(c);
-        if(flags&NATIVE_COMPLETION_CONSOLE_EMPTY)service_retire_completed_root(c);
+        if(flags&COMMON_PROTOCOL_NATIVE_COMPLETION_CONSOLE_EMPTY)service_retire_completed_root(c);
     }
     service_signal_frontend_states(s);
     return done(s,0);

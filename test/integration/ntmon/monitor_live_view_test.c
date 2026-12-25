@@ -44,22 +44,22 @@ static void capture_bitmap(HANDLE output,const WCHAR *prefix,const WCHAR *suffix
 int wmain(int argc,WCHAR **argv)
 {
     MONITOR_STATE state={0};DTASKMGR_WORKER *items=NULL;ULONG count=0,index;
-    HANDLE output;common_task_trace_node *nodes;
+    HANDLE output;common_protocol_task_trace_node *nodes;
     WORKER_TRACE_NODE *reply=NULL;ULONG coverage=0,total=0;
-    monitor_trace_row order[TASK_TRACE_MAX_NODES];uint32_t live=0;
-    if(argc!=3 || !broker_parse_id(argv[1],wcslen(argv[1]),&broker_run16_id) || !broker_run16_id)return 2;
+    monitor_trace_row order[COMMON_PROTOCOL_TASK_TRACE_MAX_NODES];uint32_t live=0;
+    if(argc!=3 || !common_base_srv_broker_parse_id(argv[1],wcslen(argv[1]),&common_base_srv_broker_run16_id) || !common_base_srv_broker_run16_id)return 2;
     assert(!refresh(&state,&items,&count));
-    for(index=0;index<count;++index)if(items[index].key.category==MANAGEMENT_WORKER &&
-        items[index].parent.category==MANAGEMENT_FRONTEND)break;
-    assert(index<count && items[index].parent.category==MANAGEMENT_FRONTEND);
+    for(index=0;index<count;++index)if(items[index].key.category==COMMON_PROTOCOL_MANAGEMENT_WORKER &&
+        items[index].parent.category==COMMON_PROTOCOL_MANAGEMENT_FRONTEND)break;
+    assert(index<count && items[index].parent.category==COMMON_PROTOCOL_MANAGEMENT_FRONTEND);
     state.selected_key=items[index].key;state.selected_row=index;state.status=ERROR_SUCCESS;
     assert(!common_rpc_worker_task_trace(&state.client,&state.selected_key,&coverage,&total,&reply));
-    nodes=(common_task_trace_node *)reply;
+    nodes=(common_protocol_task_trace_node *)reply;
     assert(monitor_trace_order(nodes,total,order,&live) && live);
     BOOL found=FALSE;
     for(uint32_t row=0;row<live;++row) {
         if(nodes[order[row].index].process_id==GetCurrentProcessId())found=TRUE;
-        assert(nodes[order[row].index].state!=TASK_TRACE_EXITED);
+        assert(nodes[order[row].index].state!=COMMON_PROTOCOL_TASK_TRACE_EXITED);
         if(row && nodes[order[row].index].entered_order && nodes[order[row-1].index].entered_order)
             assert(nodes[order[row].index].entered_order>=nodes[order[row-1].index].entered_order);
     }
@@ -89,7 +89,7 @@ int wmain(int argc,WCHAR **argv)
     assert(key_event(&state,items,count,VK_DELETE,0)==Idle && !state.confirm_key.category);
     assert(key_event(&state,items,count,VK_ESCAPE,0)==Sample && !state.trace_key.category);
     CloseHandle(output);MIDL_user_free(reply);MIDL_user_free(items);
-    common_management_close(&state.client);
+    common_base_srv_management_close(&state.client);
     printf("PASS live NTSRV snapshot, actual NTMON page/modal render, entry order and read-only keys; tasks=%lu\n",live);
     return 0;
 }

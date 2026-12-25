@@ -65,10 +65,10 @@ int wmain(int argc,WCHAR **argv)
     for(i=0;i<32;++i) {
         subsystem=MAXDWORD;
         error=run16_classify_native_launch_type(argv[1],&subsystem);
-        CHECK(error==ERROR_SUCCESS && (subsystem==OPENNT_BASE_NATIVE_LAUNCH_WIN32_GUI || subsystem==OPENNT_BASE_NATIVE_LAUNCH_WIN64_GUI));
+        CHECK(error==ERROR_SUCCESS && (subsystem==COMMON_PROTOCOL_NATIVE_LAUNCH_WIN32_GUI || subsystem==COMMON_PROTOCOL_NATIVE_LAUNCH_WIN64_GUI));
         subsystem=MAXDWORD;
         error=run16_classify_native_launch_type(argv[2],&subsystem);
-        CHECK(error==ERROR_SUCCESS && subsystem==OPENNT_BASE_NATIVE_LAUNCH_WIN32_CUI);
+        CHECK(error==ERROR_SUCCESS && subsystem==COMMON_PROTOCOL_NATIVE_LAUNCH_WIN32_CUI);
         subsystem=MAXDWORD;
         error=run16_classify_native_launch_type(argv[3],&subsystem);
         CHECK(error==ERROR_BAD_EXE_FORMAT && subsystem==0);

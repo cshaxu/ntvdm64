@@ -2,34 +2,37 @@
 
 ## Current Work
 
-**Active: M0 T516 S4** — C layer test ownership and permanent checks.
+**Active: M0 T516 S5** — D layer Common ownership and permanent checks.
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T516 S4 Ordinary Mode, P4 |
+| Identifier Mode | M0 T516 S5 Ordinary Mode, P4 |
 | Candidate Proposal | [Component governance](../proposals/proposal-component-symmetry-001.md) |
-| Admission And Approval | Owner closed S3 and continued with S4 including Large and push. |
-| Objective | Govern both test trees for C1 and C2 and enforce ownership through the normal gate. |
+| Admission And Approval | Owner closed S4 and approved S5 including Large and push. |
+| Objective | Govern Common contracts, implementations and tests and enforce ownership through the normal gate. |
 | Non-goals | Frozen trees, vendor internals, functional changes, wire or export changes. |
-| Reference Baseline | 852dccfa2e, SoftPC 6bfbb8ddca2a. |
-| Files And ABI Surface | test/non-mvdm, test/mvdm-host, consumers, build and gates. Keep external bindings. |
+| Reference Baseline | ec64706608, SoftPC 6bfbb8ddca2a. |
+| Files And ABI Surface | src/common, test/common, consumers, build and gates. Keep external bindings. |
 | Applicable Rules | Execution, architecture, coding, documentation and source policy. |
-| Verification | Positive and negative checks, all layers Large (C tests and shared gate infrastructure), dual hashes and remote. |
+| Verification | Positive and negative checks, all layers Large (D contracts and shared gate infrastructure), dual hashes and remote. |
 | Expected Markers | No stale consumers, test coverage preserved, version 0.0.516. |
 | Asset Needs | Existing owned host and guest fixtures. |
 | Reporting Requirements | Name and path map, exceptions, scope, delivery and limitations. |
 | Stop Conditions | Missing binding, excluded edits, regression or publication failure. |
 | Exit Criteria | Scoped gates, reviewed diff, publish, commit and push. |
-| Original Owner Request | Align the C test components with SoftPC and establish permanent gates. |
+| Original Owner Request | Align the Common components with SoftPC and establish permanent gates. |
 | Similar-Issue Sweep | Build graph, fixtures, cross-owner includes and names. |
 
-## S4 Verification
+## S5 Verification
 
-[Fixture paths, names and controls](../etc/evidence/t516-s4.md).
-P1 audited test consumers, P2 migrated tests and registrations,
-P3 extended the shared gate. P4 t516s4b Large passed 52/52 with 1038 unit runs after scoped retry. Both destinations verified. S4 awaits owner closure.
+[Common mappings and delivery](../etc/evidence/t516-s5.md).
+t516s5b Large passed 52/52 with 1040 unit runs. Both destinations verified. S5 awaits owner closure.
+
+## S4 Closure Record
+
+[S4](../etc/evidence/t516-s4.md) ec64706608, t516s4b Large 52/52, 1038 units.
 
 ## S3 Closure Record
 

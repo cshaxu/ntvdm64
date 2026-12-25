@@ -9,7 +9,7 @@ static DWORD cancelled(HANDLE event)
     }
 }
 DWORD mvdm_vm_command_execute(compat_vm_continuation *task,compat_command_launch *request,
-    ntvdm_vm_host *endpoint,const common_frontend_location *id,DWORD *code)
+    ntvdm_vm_host *endpoint,const common_protocol_frontend_location *id,DWORD *code)
 {
     *code=0;
     HANDLE cancel=compat_vm_continuation_invalidated(task),source=NULL,context=NULL;

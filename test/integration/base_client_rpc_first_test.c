@@ -1,6 +1,6 @@
-#include "common/base_srv/scope.h"
-#include "common/base_srv/frontend_client.h"
-#include "common/protocol/frontend_instance.h"
+#include "common/base-srv/scope_interface.h"
+#include "common/base-srv/frontend_client_interface.h"
+#include "common/protocol/frontend_instance_interface.h"
 static common_frontend_key rejected_frontend;
 static const common_frontend_key forged_frontend={0x7fffffff,0x7fffffff};
 /* Exercise typed BaseClient operations through the standalone BaseSrv. */
@@ -17,17 +17,17 @@ static const common_frontend_key forged_frontend={0x7fffffff,0x7fffffff};
 #include <vdmapi.h>
 #include "compat/base/base_client_interface.h"
 #include "compat/base/base_transport_interface.h"
-#include "common/base_srv/base_rpc_client.h"
+#include "common/base-srv/base_rpc_client_interface.h"
 #include "worker-base/connection.h"
 #include "ntvwm-exe/next_command.h"
-#include "common/base_srv/launcher.h"
+#include "common/base-srv/launcher_interface.h"
 #include "compat/console/console_io_interface.h"
 #include "compat/base/vdm_receipt_interface.h"
-#include "common/protocol/frontend_protocol.h"
-#include "common/protocol/frontend_lifecycle.h"
-#include "common/rpc/management.h"
-#include "common/protocol/management.h"
-#include "common/base_srv/base_rpc_client_internal.h"
+#include "common/protocol/frontend_protocol_interface.h"
+#include "common/protocol/frontend_lifecycle_interface.h"
+#include "common/rpc/management_interface.h"
+#include "common/protocol/management_interface.h"
+#include "common/base-srv/base_rpc_client_internal.h"
 #include "lib-win32/rpc/async_call_interface.h"
 #include "../support/rpc_async_test.h"
 #include <stddef.h>
@@ -91,37 +91,37 @@ static int admitted_vdm_child(void)
     unsigned index;
     REQUIRE(GetEnvironmentVariableW(L"NTVDM_RPC_TEST_RELEASE",name,ARRAYSIZE(name)));
     released=OpenEventW(SYNCHRONIZE,FALSE,name);REQUIRE(released);
-    REQUIRE(!NtvdmBaseConnectExecution(INFINITE));
-    REQUIRE(!OpenNtBaseClientWorkerIoTransition(WORKER_IO_ACQUIRE));
+    REQUIRE(!common_base_srv_connect_execution(INFINITE));
+    REQUIRE(!common_base_srv_client_worker_io_transition(COMMON_PROTOCOL_WORKER_IO_ACQUIRE));
     {
         HANDLE pipe=NULL,frontend=NULL,ready=NULL,capability=NULL,root=NULL;
         DWORD generation=0,root_generation=0;
-        REQUIRE(!OpenNtBaseClientWaitFrontend(&pipe,&frontend,&generation,&ready));
+        REQUIRE(!common_base_srv_client_wait_frontend(&pipe,&frontend,&generation,&ready));
         REQUIRE(pipe && frontend && ready && generation);
         REQUIRE(!SetEvent(ready) && GetLastError()==ERROR_ACCESS_DENIED);
         REQUIRE(!TerminateProcess(frontend,99) && GetLastError()==ERROR_ACCESS_DENIED);
-        REQUIRE(!OpenNtBaseClientWorkerFrontendCapability(&capability) && capability);
+        REQUIRE(!common_base_srv_client_worker_frontend_capability(&capability) && capability);
         REQUIRE(!SetEvent(capability) && GetLastError()==ERROR_ACCESS_DENIED);
-        REQUIRE(!OpenNtBaseClientJoinFrontend(capability,NULL,&root,&root_generation));
+        REQUIRE(!common_base_srv_client_join_frontend(capability,NULL,&root,&root_generation));
         REQUIRE(root_generation==generation && GetProcessId(root)==GetProcessId(frontend));
         CloseHandle(root);CloseHandle(capability);
         lease_pipe=pipe;lease_frontend=frontend;lease_ready=ready;
         pipe=frontend=ready=NULL;
-        REQUIRE(OpenNtBaseClientWaitFrontend(&pipe,&frontend,&generation,&ready)==ERROR_ALREADY_EXISTS);
+        REQUIRE(common_base_srv_client_wait_frontend(&pipe,&frontend,&generation,&ready)==ERROR_ALREADY_EXISTS);
         REQUIRE(!pipe && !frontend && !generation && !ready);
     }
     REQUIRE(get_first_command(command,sizeof(command))==STATUS_SUCCESS);
     REQUIRE(!lstrcmpA(command,"MEM\\r\\n"));
     if(io_fault) {
         HANDLE close=NULL,shutdown=NULL,broker=NULL,task_close=NULL;
-        REQUIRE(!OpenNtBaseClientWorkerControls(&broker,&shutdown,&close,&task_close));
+        REQUIRE(!common_base_srv_client_worker_controls(&broker,&shutdown,&close,&task_close));
         REQUIRE(broker && shutdown && close && !task_close);
         REQUIRE(WaitForSingleObject(close,0)==WAIT_TIMEOUT);
         if(console_exit) {
             /* Keep I/O intact: only this authenticated request can initiate
              * the Console transaction. A duplicate must not restart it. */
-            REQUIRE(!OpenNtBaseClientRequestConsoleExit());
-            REQUIRE(!OpenNtBaseClientRequestConsoleExit());
+            REQUIRE(!common_base_srv_client_request_console_exit());
+            REQUIRE(!common_base_srv_client_request_console_exit());
         } else {
             /* Deliberate unauthorised EOF: the real NTCON reports the fault. */
             CloseHandle(lease_pipe);lease_pipe=NULL;
@@ -132,7 +132,7 @@ static int admitted_vdm_child(void)
         REQUIRE(WaitForSingleObject(lease_frontend,0)==WAIT_TIMEOUT);
         if(lease_pipe)CloseHandle(lease_pipe);
         CloseHandle(lease_frontend);CloseHandle(lease_ready);
-        CloseHandle(released);OpenNtBaseClientDisconnectCurrent();
+        CloseHandle(released);common_base_srv_client_disconnect_current();
         return 0; /* Test carrier honors the service's Console-close order. */
     }
     REQUIRE(set_reenter_count(INCREMENT_REENTER_COUNT)==STATUS_SUCCESS);
@@ -149,16 +149,16 @@ static int admitted_vdm_child(void)
     }
     REQUIRE(set_reenter_count(DECREMENT_REENTER_COUNT)==STATUS_SUCCESS);
     {
-        DWORD decision=WORKER_IO_KEEP;
-        REQUIRE(!OpenNtBaseClientWorkerIoCheckpoint(WORKER_IO_CHECKPOINT_PAUSE,0,&decision));
-        REQUIRE(decision==WORKER_IO_RELEASE);
-        REQUIRE(!OpenNtBaseClientWorkerIoTransition(WORKER_IO_RELEASE_BEGIN));
+        DWORD decision=COMMON_PROTOCOL_WORKER_IO_KEEP;
+        REQUIRE(!common_base_srv_client_worker_io_checkpoint(COMMON_PROTOCOL_WORKER_IO_CHECKPOINT_PAUSE,0,&decision));
+        REQUIRE(decision==COMMON_PROTOCOL_WORKER_IO_RELEASE);
+        REQUIRE(!common_base_srv_client_worker_io_transition(COMMON_PROTOCOL_WORKER_IO_RELEASE_BEGIN));
         CloseHandle(lease_pipe);CloseHandle(lease_frontend);CloseHandle(lease_ready);
-        REQUIRE(!OpenNtBaseClientWorkerIoTransition(WORKER_IO_RELEASED));
+        REQUIRE(!common_base_srv_client_worker_io_transition(COMMON_PROTOCOL_WORKER_IO_RELEASED));
     }
     REQUIRE(WaitForSingleObject(released,10000)==WAIT_OBJECT_0);
     CloseHandle(released);
-    OpenNtBaseClientDisconnectCurrent();
+    common_base_srv_client_disconnect_current();
     return 0;
 }
 
@@ -174,8 +174,8 @@ static int admitted_vdm_parent(unsigned io_fault)
     REQUIRE(SetEnvironmentVariableW(L"NTVDM_RPC_TEST_IO_FAULT",io_fault==2 ? L"2" : io_fault ? L"1" : NULL));
     const compat_base_transport *unbound;
     REQUIRE(compat_base_client(&unbound)==STATUS_PORT_DISCONNECTED && !unbound);
-    REQUIRE(!NtvdmBaseConnectExecution(INFINITE));
-    REQUIRE(!OpenNtBaseClientStartFrontend((uint64_t)(UINT_PTR)GetConsoleWindow(),TRUE,
+    REQUIRE(!common_base_srv_connect_execution(INFINITE));
+    REQUIRE(!common_base_srv_client_start_frontend((uint64_t)(UINT_PTR)GetConsoleWindow(),TRUE,
         &root,&capability,&restored));
     message.u.CheckVDM.ConsoleHandle=(HANDLE)1;
     message.u.CheckVDM.BinaryType=BINARY_TYPE_DOS;
@@ -187,7 +187,7 @@ static int admitted_vdm_parent(unsigned io_fault)
     REQUIRE(status==STATUS_SUCCESS);
     environment=GetEnvironmentStringsW();REQUIRE(environment);
     for(end=environment;*end;end+=wcslen(end)+1){}
-    error=OpenNtBaseClientStartVdmWorker(environment,(DWORD)(end-environment+1),
+    error=common_base_srv_client_start_vdm_worker(environment,(DWORD)(end-environment+1),
         SW_HIDE,capability,&worker,&parent);
     FreeEnvironmentStringsW(environment);
     if(error)fprintf(stderr,"admitted VDM startup error=%lu\n",error);
@@ -203,13 +203,13 @@ static int admitted_vdm_parent(unsigned io_fault)
     if(io_fault) {
         HANDLE broker=NULL;
         REQUIRE(WaitForSingleObject(root,10000)==WAIT_OBJECT_0);
-        REQUIRE(!OpenNtBaseClientBrokerProcess(&broker));
+        REQUIRE(!common_base_srv_client_broker_process(&broker));
         REQUIRE(WaitForSingleObject(broker,0)==WAIT_TIMEOUT);
         CloseHandle(broker);
     }
     CloseHandle(parent);CloseHandle(worker);CloseHandle(released);
     CloseHandle(root);CloseHandle(capability);CloseHandle(restored);
-    OpenNtBaseClientDisconnectCurrent();
+    common_base_srv_client_disconnect_current();
     REQUIRE(SetEnvironmentVariableW(L"NTVDM_RPC_TEST_RELEASE",NULL));
     REQUIRE(SetEnvironmentVariableW(L"NTVDM_RPC_TEST_IO_FAULT",NULL));
     puts(io_fault==2 ? "PASS real worker Console-exit RPC: intact I/O, duplicate intent, Console-only instruction, live NTSRV and frontend retirement" :
@@ -227,23 +227,23 @@ static int frontend_root_child(BOOL stale)
     capability=(HANDLE)(ULONG_PTR)strtoul(text,NULL,16);
     REQUIRE(GetEnvironmentVariableA("NTVDM_RPC_TEST_ROOT",text,sizeof(text)));
     pid=strtoul(text,NULL,10);
-    REQUIRE(OpenNtBaseClientConnectCurrent()==ERROR_SUCCESS);
+    REQUIRE(common_base_srv_client_connect_current()==ERROR_SUCCESS);
     if (stale) {
-        REQUIRE(OpenNtBaseClientJoinFrontend(capability,NULL,&root,&generation)==ERROR_ACCESS_DENIED);
+        REQUIRE(common_base_srv_client_join_frontend(capability,NULL,&root,&generation)==ERROR_ACCESS_DENIED);
         REQUIRE(!root && !generation);
-        OpenNtBaseClientDisconnectCurrent();
+        common_base_srv_client_disconnect_current();
         return 38;
     }
     other=CreateEventW(NULL,TRUE,FALSE,NULL);REQUIRE(other);
-    REQUIRE(OpenNtBaseClientJoinFrontend(other,NULL,&root,&generation)==ERROR_ACCESS_DENIED);
+    REQUIRE(common_base_srv_client_join_frontend(other,NULL,&root,&generation)==ERROR_ACCESS_DENIED);
     REQUIRE(!root && !generation);
     CloseHandle(other);
-    REQUIRE(OpenNtBaseClientJoinFrontend(capability,NULL,&root,&generation)==ERROR_SUCCESS);
+    REQUIRE(common_base_srv_client_join_frontend(capability,NULL,&root,&generation)==ERROR_SUCCESS);
     REQUIRE(generation && GetProcessId(root)==pid);
     REQUIRE(GetHandleInformation(root,&flags) && !(flags&HANDLE_FLAG_INHERIT));
     REQUIRE(WaitForSingleObject(root,0)==WAIT_TIMEOUT);
     CloseHandle(root);
-    OpenNtBaseClientDisconnectCurrent();
+    common_base_srv_client_disconnect_current();
     return 37;
 }
 
@@ -254,16 +254,16 @@ static int frontend_root_parent(void)
     char executable[MAX_PATH],command[MAX_PATH+64],text[32];
     STARTUPINFOA startup={sizeof(startup)};
     PROCESS_INFORMATION child={0};
-    REQUIRE(OpenNtBaseClientConnectCurrent()==ERROR_SUCCESS);
-    REQUIRE(!OpenNtBaseClientStartFrontend((uint64_t)(UINT_PTR)GetConsoleWindow(),TRUE,
+    REQUIRE(common_base_srv_client_connect_current()==ERROR_SUCCESS);
+    REQUIRE(!common_base_srv_client_start_frontend((uint64_t)(UINT_PTR)GetConsoleWindow(),TRUE,
         &frontend,&capability,&restored));
     root_pid=GetProcessId(frontend);REQUIRE(root_pid && root_pid!=GetCurrentProcessId());
     REQUIRE(DuplicateHandle(GetCurrentProcess(),capability,GetCurrentProcess(),
         &restricted,SYNCHRONIZE,TRUE,0));
     /* A launcher cannot impersonate the service-created frontend. */
     HANDLE rejected_change=NULL;
-    REQUIRE(OpenNtBaseClientRegisterFrontendRoot(capability,&rejected_frontend,&rejected_change)==ERROR_ACCESS_DENIED && !rejected_change);
-    REQUIRE(OpenNtBaseClientJoinFrontend(restricted,NULL,&root,&generation)==ERROR_SUCCESS);
+    REQUIRE(common_base_srv_client_register_frontend_root(capability,&rejected_frontend,&rejected_change)==ERROR_ACCESS_DENIED && !rejected_change);
+    REQUIRE(common_base_srv_client_join_frontend(restricted,NULL,&root,&generation)==ERROR_SUCCESS);
     REQUIRE(generation && GetProcessId(root)==root_pid);
     REQUIRE(!SetEvent(restricted) && GetLastError()==ERROR_ACCESS_DENIED);
     REQUIRE(!TerminateProcess(root,99) && GetLastError()==ERROR_ACCESS_DENIED);
@@ -275,7 +275,7 @@ static int frontend_root_parent(void)
     REQUIRE(GetModuleFileNameA(NULL,executable,MAX_PATH));
     for (index=0;index<2;++index) {
         sprintf_s(command,sizeof(command),"\"%s\" %s --id=%lu",executable,
-            index ? "--frontend-root-stale" : "--frontend-root-child",broker_run16_id);
+            index ? "--frontend-root-stale" : "--frontend-root-child",common_base_srv_broker_run16_id);
         REQUIRE(CreateProcessA(NULL,command,NULL,NULL,TRUE,CREATE_NO_WINDOW,NULL,NULL,&startup,&child));
         CloseHandle(child.hThread);
         if (WaitForSingleObject(child.hProcess,10000)!=WAIT_OBJECT_0) {
@@ -287,12 +287,12 @@ static int frontend_root_parent(void)
         REQUIRE(GetExitCodeProcess(child.hProcess,&result));CloseHandle(child.hProcess);
         REQUIRE(result==(index ? 38u : 37u));
         if (!index) {
-            common_rpc_connection view=OpenNtBaseClientControlConnection(NULL);
+            common_rpc_connection view=common_base_srv_client_control_connection(NULL);
             common_rpc_management management={view.binding,view.process};
             DTASKMGR_WORKER *items=NULL;DTASKMGR_KEY key={0};ULONG count=0,item;
             REQUIRE(!common_rpc_task_snapshot(&management,&count,&items));
             for(item=0;item<count;++item)
-                if(items[item].key.category==MANAGEMENT_FRONTEND && items[item].process_id==root_pid)
+                if(items[item].key.category==COMMON_PROTOCOL_MANAGEMENT_FRONTEND && items[item].process_id==root_pid)
                     key=items[item].key;
             if(items)MIDL_user_free(items);
             REQUIRE(key.generation && !common_rpc_close_management_node(&management,&key));
@@ -302,7 +302,7 @@ static int frontend_root_parent(void)
     REQUIRE(SetEnvironmentVariableA("NTVDM_RPC_TEST_CAPABILITY",NULL));
     REQUIRE(SetEnvironmentVariableA("NTVDM_RPC_TEST_ROOT",NULL));
     CloseHandle(restricted);CloseHandle(capability);CloseHandle(frontend);CloseHandle(restored);
-    OpenNtBaseClientDisconnectCurrent();
+    common_base_srv_client_disconnect_current();
     puts("PASS: service-created frontend capability, role and independent-event rejection, descendant rights and stale identity after managed close");
     return 0;
 }
@@ -314,19 +314,19 @@ static int ntvwm_reuse_child(char **argv)
     DWORD expected=(DWORD)strtoul(argv[4],NULL,10),code,request=0;
     HANDLE worker=NULL,target=NULL,receipt=NULL,foreign=CreateEventW(NULL,TRUE,FALSE,NULL);
     WCHAR native[MAX_PATH],directory[MAX_PATH],command[MAX_PATH+64],*environment;
-    run16_native_start start={0};
-    REQUIRE(frontend && execution && foreign && !OpenNtBaseClientConnectCurrent());
+    common_codec_run16_native_start start={0};
+    REQUIRE(frontend && execution && foreign && !common_base_srv_client_connect_current());
     {
         HANDLE root=NULL;DWORD generation=0;
-        REQUIRE(OpenNtBaseClientJoinFrontend(frontend,foreign,&root,&generation)==ERROR_ACCESS_DENIED);
+        REQUIRE(common_base_srv_client_join_frontend(frontend,foreign,&root,&generation)==ERROR_ACCESS_DENIED);
         REQUIRE(!root && !generation);
-        REQUIRE(OpenNtBaseClientJoinFrontend(foreign,execution,&root,&generation)==ERROR_ACCESS_DENIED);
+        REQUIRE(common_base_srv_client_join_frontend(foreign,execution,&root,&generation)==ERROR_ACCESS_DENIED);
         REQUIRE(!root && !generation);
         CloseHandle(foreign);
-        REQUIRE(!OpenNtBaseClientJoinFrontend(frontend,execution,&root,&generation) && root && generation);
+        REQUIRE(!common_base_srv_client_join_frontend(frontend,execution,&root,&generation) && root && generation);
         CloseHandle(root);
     }
-    REQUIRE(!OpenNtBaseClientStartNativeWorker(OPENNT_BASE_NATIVE_LAUNCH_WIN32_CUI,&worker) &&
+    REQUIRE(!common_base_srv_client_start_native_worker(COMMON_PROTOCOL_NATIVE_LAUNCH_WIN32_CUI,&worker) &&
         GetProcessId(worker)==expected);
     /* Pin the actual Win32 image: a later x64 Run16 must not reinterpret the
      * x86 caller's redirected System32 spelling as the Win64 cmd.exe. */
@@ -337,11 +337,11 @@ static int ntvwm_reuse_child(char **argv)
     environment=GetEnvironmentStringsW();REQUIRE(environment);
     start.application=native;start.command=command;start.directory=directory;
     start.environment=environment;start.console_mask=7;
-    REQUIRE(!launcher_submit(frontend,&start,&target,&receipt,&request));
+    REQUIRE(!common_base_srv_launcher_submit(frontend,&start,&target,&receipt,&request));
     REQUIRE(WaitForSingleObject(target,5000)==WAIT_OBJECT_0);
     REQUIRE(GetExitCodeProcess(target,&code) && code==73);
     REQUIRE(WaitForSingleObject(receipt,5000)==WAIT_OBJECT_0);
-    { DWORD completed=0; REQUIRE(!OpenNtBaseClientFinishNativeRequest(request,&code,&completed) && code==73 && completed==TRUE); }
+    { DWORD completed=0; REQUIRE(!common_base_srv_client_finish_native_request(request,&code,&completed) && code==73 && completed==TRUE); }
     REQUIRE(WaitForSingleObject(worker,0)==WAIT_TIMEOUT);
     CloseHandle(target);CloseHandle(receipt);CloseHandle(worker);
     {
@@ -356,7 +356,7 @@ static int ntvwm_reuse_child(char **argv)
          * its Win64 target must reuse the same CUI carrier after Win32 exit 73.
          * Binding still checks that request's admitted machine/subsystem. */
         REQUIRE(GetSystemDirectoryW(native,MAX_PATH) && !wcscat_s(native,MAX_PATH,L"\\cmd.exe"));
-        REQUIRE(swprintf_s(line,ARRAYSIZE(line),L"\"%ls\" --id=%lu \"%ls\" /d /c exit /b 61",launcher,broker_run16_id,native)>0);
+        REQUIRE(swprintf_s(line,ARRAYSIZE(line),L"\"%ls\" --id=%lu \"%ls\" /d /c exit /b 61",launcher,common_base_srv_broker_run16_id,native)>0);
         startup.dwFlags=STARTF_USESTDHANDLES;
         startup.hStdInput=GetStdHandle(STD_INPUT_HANDLE);
         startup.hStdOutput=GetStdHandle(STD_OUTPUT_HANDLE);startup.hStdError=GetStdHandle(STD_ERROR_HANDLE);
@@ -370,7 +370,7 @@ static int ntvwm_reuse_child(char **argv)
         REQUIRE(SetEnvironmentVariableW(L"NTVDM_FRONTEND_CAPABILITY",NULL));
         REQUIRE(SetEnvironmentVariableW(L"NTVDM_EXECUTION_CONSOLE",NULL));
     }
-    FreeEnvironmentStringsW(environment);OpenNtBaseClientDisconnectCurrent();
+    FreeEnvironmentStringsW(environment);common_base_srv_client_disconnect_current();
     CloseHandle(frontend);CloseHandle(execution);return 73;
 }
 
@@ -379,7 +379,7 @@ static int ntvwm_reuse_launcher(HANDLE frontend,DWORD expected)
     HANDLE execution=NULL,inherited[2]={0},log,input;WCHAR image[MAX_PATH],command[MAX_PATH+120],report[MAX_PATH];
     SECURITY_ATTRIBUTES attributes={sizeof(attributes),NULL,TRUE};
     STARTUPINFOW startup={sizeof(startup)};PROCESS_INFORMATION process={0};DWORD result,wait;
-    REQUIRE(!OpenNtBaseClientAcquireConsoleContext(frontend,&execution));
+    REQUIRE(!common_base_srv_client_acquire_console_context(frontend,&execution));
     REQUIRE(DuplicateHandle(GetCurrentProcess(),frontend,GetCurrentProcess(),&inherited[0],SYNCHRONIZE,TRUE,0));
     REQUIRE(DuplicateHandle(GetCurrentProcess(),execution,GetCurrentProcess(),&inherited[1],SYNCHRONIZE,TRUE,0));
     REQUIRE(GetModuleFileNameW(NULL,image,MAX_PATH));
@@ -390,7 +390,7 @@ static int ntvwm_reuse_launcher(HANDLE frontend,DWORD expected)
     REQUIRE(input!=INVALID_HANDLE_VALUE);
     startup.dwFlags=STARTF_USESTDHANDLES;startup.hStdInput=input;startup.hStdOutput=startup.hStdError=log;
     REQUIRE(swprintf_s(command,ARRAYSIZE(command),L"\"%ls\" --ntvwm-reuse-child %lx %lx %lu --id=%lu",
-        image,(ULONG)(ULONG_PTR)inherited[0],(ULONG)(ULONG_PTR)inherited[1],expected,broker_run16_id)>0);
+        image,(ULONG)(ULONG_PTR)inherited[0],(ULONG)(ULONG_PTR)inherited[1],expected,common_base_srv_broker_run16_id)>0);
     REQUIRE(CreateProcessW(image,command,NULL,NULL,TRUE,CREATE_NO_WINDOW,NULL,NULL,&startup,&process));
     CloseHandle(log);CloseHandle(input);
     CloseHandle(process.hThread);CloseHandle(inherited[0]);CloseHandle(inherited[1]);CloseHandle(execution);
@@ -408,14 +408,14 @@ static int ntvwm_public_startup(void)
     STARTUPINFOW startup={sizeof(startup)};
     WCHAR image[MAX_PATH],native[MAX_PATH],line[MAX_PATH*2+80],value[32];
     DWORD index,wait,code;
-    REQUIRE(!OpenNtBaseClientConnectCurrent());
+    REQUIRE(!common_base_srv_client_connect_current());
     {
         HANDLE root=NULL,restored=NULL;
-        REQUIRE(!OpenNtBaseClientStartFrontend((uint64_t)(UINT_PTR)GetConsoleWindow(),TRUE,
+        REQUIRE(!common_base_srv_client_start_frontend((uint64_t)(UINT_PTR)GetConsoleWindow(),TRUE,
             &root,&frontend,&restored));
         CloseHandle(root);CloseHandle(restored);
     }
-    REQUIRE(!OpenNtBaseClientAcquireConsoleContext(frontend,&execution));
+    REQUIRE(!common_base_srv_client_acquire_console_context(frontend,&execution));
     REQUIRE(DuplicateHandle(GetCurrentProcess(),frontend,GetCurrentProcess(),&inherited[0],SYNCHRONIZE,TRUE,0));
     REQUIRE(DuplicateHandle(GetCurrentProcess(),execution,GetCurrentProcess(),&inherited[1],SYNCHRONIZE,TRUE,0));
     REQUIRE(!compat_base_image_path("run16.exe",image));
@@ -427,7 +427,7 @@ static int ntvwm_public_startup(void)
     /* Both public launchers start without a worker. The production reservation
      * lock, not fixture serialization, must prevent duplicate NTVWM creation. */
     for(index=0;index<2;++index) {
-        REQUIRE(swprintf_s(line,ARRAYSIZE(line),L"\"%ls\" --id=%lu \"%ls\" /d /c exit /b %lu",image,broker_run16_id,native,61ul+index)>0);
+        REQUIRE(swprintf_s(line,ARRAYSIZE(line),L"\"%ls\" --id=%lu \"%ls\" /d /c exit /b %lu",image,common_base_srv_broker_run16_id,native,61ul+index)>0);
         REQUIRE(CreateProcessW(image,line,NULL,NULL,TRUE,CREATE_NO_WINDOW|CREATE_SUSPENDED,
             NULL,NULL,&startup,&children[index]));
     }
@@ -452,14 +452,14 @@ static int ntvwm_public_startup(void)
     }
     /* The service-owned start operation selects the resident worker or starts
      * one; this alone is not proof of uniqueness during the concurrent launch. */
-    REQUIRE(!OpenNtBaseClientStartNativeWorker(OPENNT_BASE_NATIVE_LAUNCH_WIN32_CUI,&worker));
+    REQUIRE(!common_base_srv_client_start_native_worker(COMMON_PROTOCOL_NATIVE_LAUNCH_WIN32_CUI,&worker));
     REQUIRE(WaitForSingleObject(worker,0)==WAIT_TIMEOUT);
     shutdown=OpenProcess(PROCESS_TERMINATE|SYNCHRONIZE,FALSE,GetProcessId(worker));
     REQUIRE(shutdown && TerminateProcess(shutdown,0));
     REQUIRE(WaitForSingleObject(shutdown,5000)==WAIT_OBJECT_0);
     CloseHandle(shutdown);CloseHandle(worker);
     CloseHandle(inherited[0]);CloseHandle(inherited[1]);CloseHandle(execution);CloseHandle(frontend);
-    OpenNtBaseClientDisconnectCurrent();
+    common_base_srv_client_disconnect_current();
     puts("PASS public run16 concurrent first startup: exact 61/62 results, reusable resident NTVWM after launcher exit; real service-created frontend");
     return 0;
 }
@@ -467,9 +467,9 @@ static int ntvwm_public_startup(void)
 static int prove_stream_receipt_rundown(void)
 {
     /* Check cannot run on the previous launcher's selected native worker. */
-    OpenNtBaseClientDisconnectCurrent();
-    REQUIRE(!OpenNtBaseClientConnectCurrent());
-    common_rpc_connection client=OpenNtBaseClientControlConnection(NULL);
+    common_base_srv_client_disconnect_current();
+    REQUIRE(!common_base_srv_client_connect_current());
+    common_rpc_connection client=common_base_srv_client_control_connection(NULL);
     HANDLE reader,writer,unused=NULL,event=NULL;
     DWORD available=0,error;
     ULONG receipt=0;
@@ -490,7 +490,7 @@ static int prove_stream_receipt_rundown(void)
     REQUIRE(PeekNamedPipe(reader,NULL,0,NULL,&available,NULL) && !available);
     REQUIRE(test_rpc_disconnect(client.binding,client.process,0,&client.connection)==ERROR_ACCESS_DENIED &&
         client.connection);
-    OpenNtBaseClientDisconnectCurrent();
+    common_base_srv_client_disconnect_current();
     REQUIRE(!PeekNamedPipe(reader,NULL,0,NULL,&available,NULL) && GetLastError()==ERROR_BROKEN_PIPE);
     REQUIRE(CloseHandle(reader));
     puts("PASS Check rejects invalid generation/slot, pending stream EOF on disconnect");
@@ -503,22 +503,22 @@ static int ntvwm_execution_rpc(void)
     WCHAR *environment;
     HANDLE worker=NULL;DWORD error=0,code=0,index;
     HANDLE capability=NULL;
-    REQUIRE(!OpenNtBaseClientConnectCurrent());
+    REQUIRE(!common_base_srv_client_connect_current());
     REQUIRE(!compat_base_image_path("ntvwm.exe",image));
     REQUIRE(swprintf_s(command,ARRAYSIZE(command),L"\"%ls\"",image)>0);
     {
         HANDLE root=NULL,restored=NULL;
-        REQUIRE(!OpenNtBaseClientStartFrontend((uint64_t)(UINT_PTR)GetConsoleWindow(),TRUE,
+        REQUIRE(!common_base_srv_client_start_frontend((uint64_t)(UINT_PTR)GetConsoleWindow(),TRUE,
             &root,&capability,&restored));
         CloseHandle(root);CloseHandle(restored);
     }
-    REQUIRE(!OpenNtBaseClientStartNativeWorker(OPENNT_BASE_NATIVE_LAUNCH_WIN32_CUI,&worker) && worker);
+    REQUIRE(!common_base_srv_client_start_native_worker(COMMON_PROTOCOL_NATIVE_LAUNCH_WIN32_CUI,&worker) && worker);
     REQUIRE(GetCurrentDirectoryW(MAX_PATH,directory));
     REQUIRE(GetSystemDirectoryW(native,MAX_PATH));
     REQUIRE(!wcscat_s(native,MAX_PATH,L"\\cmd.exe"));
     environment=GetEnvironmentStringsW();REQUIRE(environment);
     for(index=0;index<2;++index) {
-        run16_native_start start={0};
+        common_codec_run16_native_start start={0};
         HANDLE output=NULL,writer=NULL,target=NULL,receipt=NULL;
         DWORD bytes=0,request=0;char text[128]={0},expected[32];
         REQUIRE(CreatePipe(&output,&writer,NULL,0));
@@ -527,7 +527,7 @@ static int ntvwm_execution_rpc(void)
         start.application=native;start.command=command;start.directory=directory;
         start.environment=environment;start.console_mask=1;
         start.standard[1]=start.standard[2]=writer;
-        error=launcher_submit(capability,&start,&target,&receipt,&request);
+        error=common_base_srv_launcher_submit(capability,&start,&target,&receipt,&request);
         if(error || !target || !receipt)
             fprintf(stderr,"native submit error=%lu target=%p receipt=%p worker=%lu\n",
                 (unsigned long)error,target,receipt,(unsigned long)GetProcessId(worker));
@@ -547,7 +547,7 @@ static int ntvwm_execution_rpc(void)
         }
         REQUIRE(GetExitCodeProcess(target,&code) && code==(index ? 19u : 37u));
         REQUIRE(WaitForSingleObject(receipt,5000)==WAIT_OBJECT_0);
-        { DWORD completed=0; REQUIRE(!OpenNtBaseClientFinishNativeRequest(request,&code,&completed) && code==(index ? 19u : 37u) && completed==TRUE); }
+        { DWORD completed=0; REQUIRE(!common_base_srv_client_finish_native_request(request,&code,&completed) && code==(index ? 19u : 37u) && completed==TRUE); }
         sprintf_s(expected,sizeof(expected),"NTVWM-EXEC-%lu",index);
         REQUIRE(ReadFile(output,text,sizeof(text)-1,&bytes,NULL) && bytes && strstr(text,expected));
         REQUIRE(!ReadFile(output,text,sizeof(text)-1,&bytes,NULL) && GetLastError()==ERROR_BROKEN_PIPE);
@@ -559,7 +559,7 @@ static int ntvwm_execution_rpc(void)
             REQUIRE(GetFileAttributesW(missing)==INVALID_FILE_ATTRIBUTES && GetLastError()==ERROR_FILE_NOT_FOUND);
             start.application=missing;start.console_mask=7;
             start.standard[0]=start.standard[1]=start.standard[2]=NULL;
-            error=launcher_submit(capability,&start,&failed,&failed_receipt,&request);
+            error=common_base_srv_launcher_submit(capability,&start,&failed,&failed_receipt,&request);
             REQUIRE(error==ERROR_FILE_NOT_FOUND && !failed && !failed_receipt);
             REQUIRE(WaitForSingleObject(worker,0)==WAIT_TIMEOUT);
         }
@@ -570,7 +570,7 @@ static int ntvwm_execution_rpc(void)
     /* A launcher cannot impersonate NTCON to attach its own presentation pipe.
      * Observe the actual service-coordinated return instead. Inactive channel
      * barrier handling belongs to the frontend/worker I/O fixture. */
-    REQUIRE(!OpenNtBaseClientWaitFrontendConsoleRestored());
+    REQUIRE(!common_base_srv_client_wait_frontend_console_restored());
     REQUIRE(WaitForSingleObject(worker,0)==WAIT_TIMEOUT);
     /* Fixture shutdown is explicit, not launcher-death or target completion. */
     {
@@ -609,9 +609,9 @@ static DWORD WINAPI rpc_wait_call(void *context)
 {
     rpc_wait_test *test=context;
     SetEvent(test->entered);
-    if(!strcmp(test->kind,"connect"))test->error=NtvdmBaseConnectExecution(INFINITE);
+    if(!strcmp(test->kind,"connect"))test->error=common_base_srv_connect_execution(INFINITE);
     else if(!strcmp(test->kind,"disconnect")) {
-        OpenNtBaseClientDisconnectCurrent();
+        common_base_srv_client_disconnect_current();
         test->error=ERROR_SUCCESS;
     } else test->error=first_vdm_query();
     return test->error;
@@ -623,11 +623,11 @@ static int rpc_wait_keeper(const char *ready_name,const char *release_name)
     HANDLE release=OpenEventA(SYNCHRONIZE,FALSE,release_name);
     DWORD error=ERROR_INVALID_HANDLE;
     if(ready && release) {
-        error=OpenNtBaseClientConnectCurrent();
+        error=common_base_srv_client_connect_current();
         if(!error && (!SetEvent(ready) || WaitForSingleObject(release,INFINITE)!=WAIT_OBJECT_0))
             error=GetLastError();
     }
-    OpenNtBaseClientDisconnectCurrent();
+    common_base_srv_client_disconnect_current();
     if(ready)CloseHandle(ready);if(release)CloseHandle(release);
     return (int)error;
 }
@@ -646,12 +646,12 @@ static int rpc_wait_contract(const char *kind)
     if(strcmp(kind,"reply") && strcmp(kind,"connect") && strcmp(kind,"disconnect") &&
         !bootstrap && !loss)return 2;
     if(!suspend || !resume)goto done;
-    error=NtvdmBaseConnectExecution(INFINITE);
+    error=common_base_srv_connect_execution(INFINITE);
     if(error) {
         fprintf(stderr,"RPC wait %s: initial connect error %lu\n",kind,error);
         goto done;
     }
-    if(OpenNtBaseClientBrokerProcess(&server))goto done;
+    if(common_base_srv_client_broker_process(&server))goto done;
     control=OpenProcess(PROCESS_SUSPEND_RESUME|PROCESS_TERMINATE,FALSE,GetProcessId(server));
     if(!control)goto done;
     if(bootstrap || !strcmp(kind,"connect")) {
@@ -666,13 +666,13 @@ static int rpc_wait_contract(const char *kind)
         sprintf_s(command,sizeof(command),"\"%s\" --rpc-wait-keeper %s %s",image,ready_name,release_name);
         if(!CreateProcessA(NULL,command,NULL,NULL,FALSE,CREATE_NO_WINDOW,NULL,NULL,&startup,&keeper))goto done;
         if(WaitForSingleObject(keeper_ready,5000)!=WAIT_OBJECT_0)goto done;
-        OpenNtBaseClientDisconnectCurrent();
+        common_base_srv_client_disconnect_current();
     }
     if(suspend(control)<0)goto done;
     paused=TRUE;
     if(bootstrap) {
         began=GetTickCount64();
-        error=OpenNtBaseClientConnectCurrentTimeout(OPENNT_LIFECYCLE_GRACE_MS);
+        error=common_base_srv_client_connect_current_timeout(COMMON_PROTOCOL_LIFECYCLE_GRACE_MS);
         elapsed=GetTickCount64()-began;
         printf("bootstrap error=%lu elapsed=%llu\n",error,(unsigned long long)elapsed);
         if(error!=ERROR_TIMEOUT || elapsed<4500 || elapsed>8000 ||
@@ -700,14 +700,14 @@ static int rpc_wait_contract(const char *kind)
              * signalled. Once death is confirmed, the public loss mapping
              * must be the original disconnected-handle error. */
             if((test.error!=ERROR_INVALID_HANDLE && test.error!=RPC_S_CALL_FAILED) ||
-                OpenNtBaseClientFailure(test.error)!=ERROR_INVALID_HANDLE ||
-                OpenNtBaseClientFailure(0)!=ERROR_INVALID_HANDLE)goto done;
+                common_base_srv_client_failure(test.error)!=ERROR_INVALID_HANDLE ||
+                common_base_srv_client_failure(0)!=ERROR_INVALID_HANDLE)goto done;
         } else if(test.error)goto done;
         if(!loss && strcmp(kind,"disconnect") && first_vdm_query())goto done;
         if(!strcmp(kind,"disconnect")) {
             HANDLE unexpected=NULL;
-            if(OpenNtBaseClientBrokerProcess(&unexpected)!=ERROR_INVALID_STATE || unexpected)goto done;
-            OpenNtBaseClientDisconnectCurrent(); /* Idempotent local cleanup. */
+            if(common_base_srv_client_broker_process(&unexpected)!=ERROR_INVALID_STATE || unexpected)goto done;
+            common_base_srv_client_disconnect_current(); /* Idempotent local cleanup. */
         }
     }
     printf("PASS RPC wait contract: %s\n",kind);result=0;
@@ -731,18 +731,18 @@ done:
     }
     if(keeper_ready)CloseHandle(keeper_ready);if(keeper_release)CloseHandle(keeper_release);
     if(control)CloseHandle(control);if(server)CloseHandle(server);
-    OpenNtBaseClientDisconnectCurrent();
+    common_base_srv_client_disconnect_current();
     return result;
 }
 
 int main(int argc,char **argv)
 {
-    broker_run16_id=GetCurrentProcessId();
+    common_base_srv_broker_run16_id=GetCurrentProcessId();
     if(argc>1 && !strncmp(argv[1],"--id=",5)) {
-        if(!broker_parse_startup_id(argv[1]))return ERROR_INVALID_PARAMETER;
+        if(!common_base_srv_broker_parse_startup_id(argv[1]))return ERROR_INVALID_PARAMETER;
         ++argv;--argc;
     } else if(argc>1 && !strncmp(argv[argc-1],"--id=",5)) {
-        if(!broker_parse_startup_id(argv[--argc]))return ERROR_INVALID_PARAMETER;
+        if(!common_base_srv_broker_parse_startup_id(argv[--argc]))return ERROR_INVALID_PARAMETER;
     }
     {
         WCHAR executable[MAX_PATH],*name;

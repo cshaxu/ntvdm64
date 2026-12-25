@@ -1,10 +1,10 @@
 #include "execution.h"
 #include "native_process.h"
 #include "console_state.h"
-#include "common/base_srv/base_rpc_client.h"
-#include "common/base_srv/scope.h"
-#include "common/native-hook/installer.h"
-#include "common/protocol/frontend_protocol.h"
+#include "common/base-srv/base_rpc_client_interface.h"
+#include "common/base-srv/scope_interface.h"
+#include "common/native-hook/installer_interface.h"
+#include "common/protocol/frontend_protocol_interface.h"
 #include "lib-win32/process-launch/child_interface.h"
 
 typedef struct {
@@ -18,15 +18,15 @@ static DWORD create_target(ntvwm_next_command *c,HANDLE receipt,HANDLE *target)
     PROCESS_INFORMATION pi={0};
     DWORD status=ntvwm_native_launch_start_suspended(&c->start,c->sender,c->frontend,c->execution,&pi);
     if(status)return status;
-    nthook_context policy;
-    status=nthook_context_paths(&policy);
+    common_native_hook_context policy;
+    status=common_native_hook_context_paths(&policy);
     if(!status){
-        policy.run16_id=broker_run16_id;
+        policy.run16_id=common_base_srv_broker_run16_id;
         policy.frontend=c->frontend;
         policy.execution=c->execution;
-        status=nthook_install(pi.hProcess,&policy,NATIVE_HOOK_INTERCEPT);
+        status=common_native_hook_install(pi.hProcess,&policy,COMMON_PROTOCOL_NATIVE_HOOK_INTERCEPT);
     }
-    if(!status)status=OpenNtBaseClientBindNativeTarget(c->request,pi.hProcess,receipt);
+    if(!status)status=common_base_srv_client_bind_native_target(c->request,pi.hProcess,receipt);
     status=lib_win32_process_launch_commit(&pi,status,TRUE);
     if(!status){
         CloseHandle(pi.hThread);
@@ -50,7 +50,7 @@ static DWORD execute(ntvwm_next_command *c,ntvwm_executions *g,DWORD status)
     BOOL acquired=FALSE;
     if(!status && !id)status=g ? resume_io(g->carrier,g->stop) : ERROR_INVALID_DATA;
     if(!status && id){
-        status=native_launch_validate(&c->start);
+        status=common_codec_native_launch_validate(&c->start);
         if(!status && !(receipt=CreateEventW(NULL,TRUE,FALSE,NULL)))status=GetLastError();
         if(!status && g){
             status=begin_io(g->carrier,g->stop);
@@ -61,7 +61,7 @@ static DWORD execute(ntvwm_next_command *c,ntvwm_executions *g,DWORD status)
     }
     DWORD caller=c->caller_generation,rpc=0,code=0;
     ntvwm_dispose_next_command(c);
-    if(target)rpc=OpenNtBaseClientNativeStartupResult(caller,id,status,target,receipt);
+    if(target)rpc=common_base_srv_client_native_startup_result(caller,id,status,target,receipt);
     if(receipt)CloseHandle(receipt);
     if(acquired && target && !rpc)rpc=wait_target(g,target,&code);
 
@@ -70,12 +70,12 @@ static DWORD execute(ntvwm_next_command *c,ntvwm_executions *g,DWORD status)
     if(acquired)AcquireSRWLockExclusive(&g->completion);
     DWORD io=acquired ? end_io(g->carrier,id) : 0;
     if(!target){
-        rpc=OpenNtBaseClientNativeStartupResult(caller,id,status,NULL,NULL);
+        rpc=common_base_srv_client_native_startup_result(caller,id,status,NULL,NULL);
         DWORD cleanup=ntvwm_complete_next_command(id,0);
         if(!rpc)rpc=cleanup ? cleanup : io;
     }else if(acquired && !rpc){
-        DWORD flags=ntvwm_console_quiescent(GetProcessId(target)) ? NATIVE_COMPLETION_CONSOLE_EMPTY : 0;
-        rpc=OpenNtBaseClientCompleteNativeRequest(id,code,io,flags);
+        DWORD flags=ntvwm_console_quiescent(GetProcessId(target)) ? COMMON_PROTOCOL_NATIVE_COMPLETION_CONSOLE_EMPTY : 0;
+        rpc=common_base_srv_client_complete_native_request(id,code,io,flags);
     }
     if(acquired)ReleaseSRWLockExclusive(&g->completion);
     if(target)CloseHandle(target);

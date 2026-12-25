@@ -62,19 +62,19 @@ static void record(USHORT psp, BOOL entering)
     e.psp = psp;
     if (!entering) {
         if (!slot) return;
-        e.event = DOS_OBSERVATION_EXIT;
+        e.event = COMMON_PROTOCOL_DOS_OBSERVATION_EXIT;
         e.direct = slot->direct;
         e.occurrence = slot->occurrence;
         slot->occurrence = 0;
     } else {
         for (unsigned i = 0; !slot && i < ARRAYSIZE(o->slots); ++i)
             if (!o->slots[i].occurrence) slot = o->slots + i;
-        if (!slot || o->serial == UINT64_MAX) e.event = DOS_OBSERVATION_GAP;
+        if (!slot || o->serial == UINT64_MAX) e.event = COMMON_PROTOCOL_DOS_OBSERVATION_GAP;
         else {
             FILETIME now;
             GetSystemTimeAsFileTime(&now);
             CopyMemory(&e.event_filetime, &now, sizeof(now));
-            e.event = DOS_OBSERVATION_ENTER;
+            e.event = COMMON_PROTOCOL_DOS_OBSERVATION_ENTER;
             e.direct = compat_worker_base_observation_direct();
             e.occurrence = ++o->serial;
             describe(o, &e);

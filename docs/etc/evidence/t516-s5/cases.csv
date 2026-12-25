@@ -1,0 +1,8 @@
+old,new
+native-hook-packet,common-native-hook-packet
+native-launch-codec,common-codec-native-launch
+vdm-protocol-test,common-base-srv-base-command-test
+common-frontend-control-test,common-base-srv-frontend-client-test
+common-management-test,common-rpc-management-test
+common-native-command-test,common-base-srv-native-command-test
+common-worker-control-test,common-base-srv-worker-control-test

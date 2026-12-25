@@ -158,7 +158,7 @@ native runner identities and negative checks.
 
 ## T474 BaseSrv source boundary
 
-Shared BaseSrv clients, scope and copied transport live in common/base_srv;
+Shared BaseSrv clients, scope and copied transport live in common/base-srv;
 service-private authorization and state remain in NTSRV. Product-specific common/rpc is a sibling, not a parent. Owner admits
 independent generic RPC and I/O mechanisms under src/lib-win32/rpc and src/lib-win32/pipe;
 lib must not depend on product common or executable-owned code. This owner direction supersedes older NTSRV-client ownership

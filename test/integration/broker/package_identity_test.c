@@ -4,19 +4,19 @@
 #include <wchar.h>
 #include "ntsrv-exe/transport/rpc_security.h"
 
-typedef DWORD (WINAPI *scope_test_fn)(broker_rpc_scope *,DWORD);
+typedef DWORD (WINAPI *scope_test_fn)(common_base_srv_broker_rpc_scope *,DWORD);
 
 int wmain(int argc,WCHAR **argv)
 {
-    broker_rpc_scope scope;
+    common_base_srv_broker_rpc_scope scope;
     DWORD error = ERROR_SUCCESS;
     if (argc>1 && !wcsncmp(argv[1],L"--id=",5)) {
-        if(!broker_parse_id(argv[1],wcslen(argv[1]),&broker_run16_id))return 87;
+        if(!common_base_srv_broker_parse_id(argv[1],wcslen(argv[1]),&common_base_srv_broker_run16_id))return 87;
         ++argv;--argc;
     }
     if (argc != 2 && argc != 3) return 2;
     if (argc == 3 && !_wcsicmp(argv[1],L"check")) {
-        wprintf(L"image-error=%lu\n",broker_package_check_image(argv[2]));
+        wprintf(L"image-error=%lu\n",common_base_srv_broker_package_check_image(argv[2]));
         return 0;
     }
     if (argc == 3) {
@@ -27,10 +27,10 @@ int wmain(int argc,WCHAR **argv)
 #ifndef _WIN64
         if (!capture) capture = (scope_test_fn)(ULONG_PTR)GetProcAddress(module, "_TestInstanceScope@8");
 #endif
-        if (capture) error = capture(&scope,broker_run16_id);
+        if (capture) error = capture(&scope,common_base_srv_broker_run16_id);
         FreeLibrary(module);
         if (!capture) return 7;
-    } else if (!broker_rpc_capture_scope(&scope)) {
+    } else if (!common_base_srv_broker_rpc_capture_scope(&scope)) {
         error = GetLastError();
     }
     if (error != ERROR_SUCCESS) {
@@ -39,7 +39,7 @@ int wmain(int argc,WCHAR **argv)
     }
     if (_wcsicmp(argv[1],L"accept"))return 4;
     PCWSTR suffix=wcsrchr(scope.endpoint,L'-');
-    if(!suffix || wcstoul(suffix+1,NULL,10)!=broker_run16_id)return 5;
+    if(!suffix || wcstoul(suffix+1,NULL,10)!=common_base_srv_broker_run16_id)return 5;
     wprintf(L"identity=%ls endpoint=%ls\n",suffix+1,scope.endpoint);
     return 0;
 }

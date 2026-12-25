@@ -108,7 +108,7 @@ function(worker_resource output source flags)
 endfunction()
 
 set(protocol "${NTVDM_REPO}/src/common/protocol")
-worker_resource("obj/version.res" "${protocol}/version.rc" "/nologo" "${protocol}/version.h")
+worker_resource("obj/version.res" "${protocol}/version.rc" "/nologo" "${protocol}/version_interface.h")
 
 function(worker_link output before after)
   cmake_parse_arguments(PARSE_ARGV 3 link "TIB_CHECK;NO_LINK_INPUTS" "" "INPUTS;DEPENDS")

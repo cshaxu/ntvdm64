@@ -7,7 +7,7 @@ import { buildUnitTargets } from '../support/unit/unit-targets.mjs';
 
 const options = fixtureOptions(['Suite', 'OutputRoot'], ['BuildRoot', 'NativeBuild', 'ReleaseRoot', 'Observer', 'Cases']);
 const { Suite: suite } = options;
-const suites = ['frontend-base', 'commands', 'vm-execution', 'window-library', 'broker-protocol', 'native-queue', 'native-worker'];
+const suites = ['frontend-base', 'commands', 'vm-execution', 'window-library', 'common-base-srv-protocol', 'native-queue', 'native-worker'];
 assert(suite === 'all' || suites.includes(suite), 'Unknown component fixture suite');
 const output = freshEvidence('OutputRoot', ['--output-root', options.OutputRoot]);
 const worker = path.join(repo, 'build/.ninja/msvc-x86-release/worker');
@@ -76,9 +76,9 @@ for (const selected of suite === 'all' ? suites : [suite]) {
             fs.copyFileSync(path.join(worker, path.basename(image)), image, fs.constants.COPYFILE_EXCL);
             await run(name, image, [], { timeout: 30000 });
         }
-    } else if (selected === 'broker-protocol') {
+    } else if (selected === 'common-base-srv-protocol') {
         const runner = path.join(repo, 'test/support/unit/verify-host-object-fixtures.mjs');
-        await run('vdm-protocol', process.execPath, [runner, '--suite', 'broker-protocol',
+        await run('vdm-protocol', process.execPath, [runner, '--suite', 'common-base-srv-protocol',
             '--output-root', path.join(output, 'protocol-unit')], { timeout: 180000 });
     } else {
         const queue = selected === 'native-queue';

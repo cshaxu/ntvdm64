@@ -2,7 +2,7 @@
 #define OPENNT_BASE_RESERVATION_H
 #include <windows.h>
 #include <stdint.h>
-#include "common/protocol/native_launch_type.h"
+#include "common/protocol/native_launch_type_interface.h"
 #include "compat/server/base_resource_scope_interface.h"
 typedef struct OPENNT_BASE_RESERVATIONS OPENNT_BASE_RESERVATIONS;
 typedef enum OPENNT_BASE_WORKER_KIND {

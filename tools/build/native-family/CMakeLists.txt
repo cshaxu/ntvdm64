@@ -25,7 +25,7 @@ add_custom_command(OUTPUT "${rpc}/service_c.c" "${rpc}/service_s.c" "${rpc}/serv
     "${NTVDM_REPO}/src/common/protocol/service.idl"
   DEPENDS "${NTVDM_REPO}/src/common/protocol/service.idl"
     "${NTVDM_REPO}/src/common/protocol/service.acf"
-    "${NTVDM_REPO}/src/common/protocol/vdm_protocol.h" VERBATIM)
+    "${NTVDM_REPO}/src/common/protocol/vdm_protocol_interface.h" VERBATIM)
 add_custom_command(OUTPUT "${rpc}/rpc_management_c.c" "${rpc}/rpc_management.h"
   COMMAND "${NTVDM_MIDL}" /nologo /env x64 /target NT100
     /acf "${NTVDM_REPO}/src/common/protocol/rpc_management.acf"
@@ -93,7 +93,7 @@ endfunction()
 set(protocol "${NTVDM_REPO}/src/common/protocol")
 add_custom_command(OUTPUT "${CMAKE_BINARY_DIR}/version.res"
   COMMAND "${CMAKE_RC_COMPILER}" /nologo /foversion.res "${protocol}/version.rc"
-  DEPENDS "${protocol}/version.rc" "${protocol}/version.h" VERBATIM)
+  DEPENDS "${protocol}/version.rc" "${protocol}/version_interface.h" VERBATIM)
 
 function(family_image output flags)
   ntvdm_object_consumer("${output}" ${ARGN})

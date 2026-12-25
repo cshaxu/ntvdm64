@@ -1,6 +1,6 @@
 #include <base_server.h>
 #include "basesrv.h"
-#include "common/protocol/vdm_protocol.h"
+#include "common/protocol/vdm_protocol_interface.h"
 #include <stdio.h>
 #include <stdint.h>
 

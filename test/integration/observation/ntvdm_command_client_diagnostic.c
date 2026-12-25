@@ -28,13 +28,13 @@ static error_status_t traced_get(PRPC_ASYNC_STATE async,handle_t binding,VDM_CON
 struct _BASE_API_MSG;
 static BOOL traced_apply(const VDM_GET_RESULT *,struct _BASE_API_MSG *,uint64_t *);
 #define Client_Get traced_get
-#define OpenNtBaseApplyGetCommand traced_apply
-#define OpenNtBaseClientSetCommandBinding diagnostic_actual_binding
-#include "../../../src/common/base_srv/base_rpc_client_launch.c"
+#define common_base_srv_apply_get_command traced_apply
+#define common_base_srv_client_set_command_binding diagnostic_actual_binding
+#include "../../../src/common/base-srv/base_rpc_client_launch.c"
 #undef Client_Get
-#undef OpenNtBaseApplyGetCommand
-#undef OpenNtBaseClientSetCommandBinding
-BOOL OpenNtBaseApplyGetCommand(const VDM_GET_RESULT *,PBASE_API_MSG,uint64_t *);
+#undef common_base_srv_apply_get_command
+#undef common_base_srv_client_set_command_binding
+BOOL common_base_srv_apply_get_command(const VDM_GET_RESULT *,PBASE_API_MSG,uint64_t *);
 static error_status_t traced_get(PRPC_ASYNC_STATE async,handle_t binding,VDM_CONNECTION connection,HANDLE process,
     unsigned long generation,VDM_GET *request,
     HANDLE *wait,HANDLE pipes[3],HANDLE files[3],VDM_GET_RESULT *reply)
@@ -47,17 +47,17 @@ static error_status_t traced_get(PRPC_ASYNC_STATE async,handle_t binding,VDM_CON
 }
 static BOOL traced_apply(const VDM_GET_RESULT *data,PBASE_API_MSG message,uint64_t *direct)
 {
-    BOOL result=OpenNtBaseApplyGetCommand(data,message,direct);
+    BOOL result=common_base_srv_apply_get_command(data,message,direct);
     note("decode",result,result ? message->ReturnValue : 0,data->fields[0].size,
         result ? message->u.GetNextVDMCommand.VDMState : 0);
     return result;
 }
-static opennt_base_console_activate saved_ready;
+static common_base_srv_console_activate saved_ready;
 static DWORD traced_ready(struct compat_console_activation *context, BOOL active)
 {
     DWORD result=saved_ready(context,active);note("command-ready",result,0,0,0);return result;
 }
-void OpenNtBaseClientSetCommandBinding(opennt_base_console_activate ready,
+void common_base_srv_client_set_command_binding(common_base_srv_console_activate ready,
     struct compat_console_activation *context)
 {
     saved_ready=ready;diagnostic_actual_binding(ready ? traced_ready : NULL,context);

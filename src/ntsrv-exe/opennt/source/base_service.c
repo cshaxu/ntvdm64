@@ -80,7 +80,7 @@ DWORD OpenNtBaseServiceCheck(Peer *p,DWORD pid,DWORD gen,VDM_CHECK *input,HANDLE
     STARTUPINFOA si;
     BASE_CHECKVDM_MSG *q=&m.u.CheckVDM;
     *wait=NULL;*receipt=0;
-    if(!OpenNtBaseDecodeCheckCommand(input,&m,&si))return ERROR_INVALID_PARAMETER;
+    if(!common_base_srv_decode_check_command(input,&m,&si))return ERROR_INVALID_PARAMETER;
     BEGIN_CALL();
     BOOL wow=q->BinaryType==BINARY_TYPE_WIN16;
     DWORD e=0;
@@ -111,7 +111,7 @@ DWORD OpenNtBaseServiceCheck(Peer *p,DWORD pid,DWORD gen,VDM_CHECK *input,HANDLE
         *fields[i]=ULongToHandle(p->pending_standard_streams[i]);
     }
     invoke(p,&m,BaseSrvCheckVDM);
-    OpenNtBaseCheckResult(&m,result);
+    common_base_srv_check_result(&m,result);
     if(NT_SUCCESS(m.ReturnValue)){
         p->task=q->iTask;p->wow=wow;p->pending_vdm_binary=q->BinaryType;
         p->pending_creation=q->VDMState==VDM_NOT_PRESENT;
@@ -284,12 +284,12 @@ DWORD OpenNtBaseServiceGet(Peer *p,DWORD pid,DWORD gen,VDM_GET *input,VDM_GET_RE
     if(!p->reservation || p->native_worker)return leave_call(s,ERROR_ACCESS_DENIED);
     BASE_API_MSG m={0};
     STARTUPINFOA si;
-    DWORD e=OpenNtBasePrepareGetCommand(input,&m,&si,out);
+    DWORD e=common_base_srv_prepare_get_command(input,&m,&si,out);
     if(e)return leave_call(s,e);
     BASE_GET_NEXT_VDM_COMMAND_MSG *q=&m.u.GetNextVDMCommand;
     q->ConsoleHandle=p->console;
     invoke(p,&m,BaseSrvGetNextVDMCommand);
-    OpenNtBaseFinishGetCommand(&m,out);
+    common_base_srv_finish_get_command(&m,out);
     if(NT_SUCCESS(m.ReturnValue)){
         HANDLE keys[]={q->StdIn,q->StdOut,q->StdErr};
         for(int i=0;!e && i<3;i++)if(keys[i]){
@@ -317,7 +317,7 @@ DWORD OpenNtBaseServiceGet(Peer *p,DWORD pid,DWORD gen,VDM_GET *input,VDM_GET_RE
             files[i]=NULL;
         }
         *count=0;
-        OpenNtBaseReleaseGetCommand(out);
+        common_base_srv_release_get_command(out);
     }
     service_signal_frontend_states(s);
     return leave_call(s,e);

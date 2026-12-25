@@ -8,8 +8,8 @@
 #include "ntvdm-exe/win32/worker_lifecycle.h"
 #include "ntvdm-exe/win32/console_client.h"
 #include "ntvdm-exe/win32/wow_hard_error_dialog.h"
-#include "common/base_srv/scope.h"
-#include "common/base_srv/base_rpc_client.h"
+#include "common/base-srv/scope_interface.h"
+#include "common/base-srv/base_rpc_client_interface.h"
 #include "compat/include/guest_location.h"
 #include "compat/include/guest_fs.h"
 #include "compat/runtime/thread_lifecycle_interface.h"
@@ -54,7 +54,7 @@ static DWORD begin_character_io(session *owner)
 
 static DWORD connect_drives(void)
 {
-    DWORD rc=NtvdmBaseConnectExecution(INFINITE);
+    DWORD rc=common_base_srv_connect_execution(INFINITE);
     if(rc)return rc;
     WCHAR *ini=malloc(32768*sizeof *ini);
     if(!ini)return ERROR_NOT_ENOUGH_MEMORY;
@@ -86,7 +86,7 @@ static int mvdm_standalone_worker_cleanup(int result)
     worker_shadow_registry=FALSE;
     if(worker_thread && !session_thread_unbind(s))return ERROR_BUSY;
     worker_thread=FALSE;
-    OpenNtBaseClientDisconnectCurrent();
+    common_base_srv_client_disconnect_current();
     if(s->identity && !session_dispose_with_reason(s,NULL,ntvdm_console_client_end))return ERROR_BUSY;
     compat_guest_fs_bind(NULL);
     compat_guest_fs_open_provider(NULL);
@@ -135,7 +135,7 @@ static int enter(int argc,char **argv)
 int main(int argc,char **argv)
 {
     if(argc>1 && !strncmp("--id=",argv[1],5)){
-        if(!broker_parse_startup_id(argv[1]))return ERROR_INVALID_PARAMETER;
+        if(!common_base_srv_broker_parse_startup_id(argv[1]))return ERROR_INVALID_PARAMETER;
         __argc=--argc;
         memmove(argv+1,argv+2,argc*sizeof *argv);
     }

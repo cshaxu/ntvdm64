@@ -4,7 +4,7 @@
 BOOL nthook_legacy_type(DWORD type,DWORD flags)
 {
     return type==SCS_DOS_BINARY || type==SCS_WOW_BINARY || type==SCS_PIF_BINARY ||
-        (type==SCS_OS216_BINARY && (flags&NATIVE_HOOK_FORCE_DOS));
+        (type==SCS_OS216_BINARY && (flags&COMMON_PROTOCOL_NATIVE_HOOK_FORCE_DOS));
 }
 BOOL nthook_legacy_image(PCWSTR application,DWORD flags)
 {

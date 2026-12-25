@@ -4,23 +4,23 @@
 #include <stdio.h>
 #include "admission.h"
 #include "lib-win32/process-image/application_interface.h"
-#include "common/base_srv/launcher.h"
-#include "common/base_srv/scope.h"
-#include "common/native-hook/context.h"
-#include "common/protocol/command_environment.h"
-#include "common/protocol/frontend_lifecycle.h"
+#include "common/base-srv/launcher_interface.h"
+#include "common/base-srv/scope_interface.h"
+#include "common/native-hook/context_interface.h"
+#include "common/protocol/command_environment_interface.h"
+#include "common/protocol/frontend_lifecycle_interface.h"
 #include "compat/include/guest_fs.h"
 
 /* Retry only the connection, never an admitted request. */
 static DWORD connect_broker(void)
 {
-    ULONGLONG limit=GetTickCount64()+OPENNT_LIFECYCLE_GRACE_MS;
+    ULONGLONG limit=GetTickCount64()+COMMON_PROTOCOL_LIFECYCLE_GRACE_MS;
     PROCESS_INFORMATION service={0};
     DWORD first=0,status;
     for(;;){
         ULONGLONG now=GetTickCount64();
         if(now>=limit){status=ERROR_TIMEOUT;break;}
-        status=NtvdmBaseConnectExecution((DWORD)(limit-now));
+        status=common_base_srv_connect_execution((DWORD)(limit-now));
         if(status!=RPC_S_SERVER_UNAVAILABLE && status!=ERROR_ACCESS_DENIED &&
            !(service.hProcess && status==RPC_S_NO_INTERFACES))break;
         if(!service.hProcess){
@@ -28,9 +28,9 @@ static DWORD connect_broker(void)
             WCHAR image[MAX_PATH],args[40];
             STARTUPINFOW start={sizeof(start)};
             status=compat_guest_fs_product_path_w(L"system32\\ntsrv.exe",image,ARRAYSIZE(image));
-            if(!status)status=broker_package_check_image(image);
+            if(!status)status=common_base_srv_broker_package_check_image(image);
             if(status)return status;
-            swprintf_s(args,ARRAYSIZE(args),L"ntsrv.exe --id=%lu",broker_run16_id);
+            swprintf_s(args,ARRAYSIZE(args),L"ntsrv.exe --id=%lu",common_base_srv_broker_run16_id);
             if(!CreateProcessW(image,args,NULL,NULL,FALSE,CREATE_NO_WINDOW,NULL,NULL,&start,&service))
                 return GetLastError();
             CloseHandle(service.hThread);
@@ -51,9 +51,9 @@ static DWORD connect_broker(void)
 /* A physical directory may have multiple guest aliases. */
 static PCWSTR command_directory(WCHAR *pair,DWORD capacity)
 {
-    DWORD length=GetEnvironmentVariableW(CONSOLE_COMMAND_CWD_W,pair,capacity);
+    DWORD length=GetEnvironmentVariableW(COMMON_PROTOCOL_CONSOLE_COMMAND_CWD_W,pair,capacity);
     if(!length)return NULL;
-    SetEnvironmentVariableW(CONSOLE_COMMAND_CWD_W,NULL);
+    SetEnvironmentVariableW(COMMON_PROTOCOL_CONSOLE_COMMAND_CWD_W,NULL);
     if(length>=capacity)return NULL;
     PWSTR host=wcschr(pair,L'|');
     if(!host)return NULL;
@@ -80,11 +80,11 @@ static DWORD detach_console(void)
     return 0;
 }
 
-static DWORD launch(LaunchScope *s,run16_launch_options opt,const nthook_context *ctx,BOOL seeded,PCWSTR cwd)
+static DWORD launch(common_base_srv_launch_scope *s,run16_launch_options opt,const common_native_hook_context *ctx,BOOL seeded,PCWSTR cwd)
 {
     WCHAR path[MAX_PATH],normalized[MAX_PATH+MAXIMUM_VDM_COMMAND_LENGTH+8],shell[ARRAYSIZE(normalized)];
     BOOL own=owns_console(),batch=FALSE;
-    DWORD native=0,binary=0,type,flags=ctx->creation_flags & NATIVE_HOOK_FORCE_DOS;
+    DWORD native=0,binary=0,type,flags=ctx->creation_flags & COMMON_PROTOCOL_NATIVE_HOOK_FORCE_DOS;
     DWORD error=lib_win32_process_image_resolve_command(&opt.command,compat_guest_fs_image_suffixes,path,ARRAYSIZE(path),normalized,ARRAYSIZE(normalized));
     if(error)return error;
     if(*path && GetBinaryTypeW(path,&type)){
@@ -107,17 +107,17 @@ static DWORD launch(LaunchScope *s,run16_launch_options opt,const nthook_context
     if(!binary && !native)error=run16_classify_native_launch_type(path,&native);
     BOOL wow=binary==BINARY_TYPE_WIN16;
     if(wow && own && owns_console())error=detach_console();
-    BOOL text=binary ? !wow : batch || OpenNtBaseNativeLaunchTypeIsText(native);
+    BOOL text=binary ? !wow : batch || common_protocol_native_launch_type_is_text(native);
     if(!error)error=connect_broker();
-    if(!error)error=launcher_attach(s,seeded,ctx->frontend,ctx->execution,text,text && own);
+    if(!error)error=common_base_srv_launcher_attach(s,seeded,ctx->frontend,ctx->execution,text,text && own);
     if(error)return error;
-    if(!binary)return launcher_native(s,path,opt.command,native,text || opt.wait);
+    if(!binary)return common_base_srv_launcher_native(s,path,opt.command,native,text || opt.wait);
     if(wow && (ctx->creation_flags & CREATE_SEPARATE_WOW_VDM)){
         binary=BINARY_TYPE_SEPWOW;
         flags|=CREATE_SEPARATE_WOW_VDM;
     }
     if(!wow && (binary!=BINARY_TYPE_DOS || (own && !s->nested)))flags|=CREATE_NEW_CONSOLE;
-    return launcher_vdm(s,binary,path,opt.command,s->nested && !wow ? cwd : NULL,flags,opt.wait);
+    return common_base_srv_launcher_vdm(s,binary,path,opt.command,s->nested && !wow ? cwd : NULL,flags,opt.wait);
 }
 
 /* Preserve the waiting launcher when its target handles a Console event. */
@@ -136,18 +136,18 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE previous,PWSTR command,int show
     }
     WCHAR pair[2*MAX_PATH+2];
     PCWSTR cwd=command_directory(pair,ARRAYSIZE(pair));
-    LaunchScope session={0};
-    nthook_context ctx={0};
+    common_base_srv_launch_scope session={0};
+    common_native_hook_context ctx={0};
     BOOL seeded=FALSE;
-    DWORD result=nthook_context_read(&ctx,&seeded);
-    if(!result && seeded && ctx.mode!=NATIVE_HOOK_LAUNCHER)result=ERROR_INVALID_DATA;
+    DWORD result=common_native_hook_context_read(&ctx,&seeded);
+    if(!result && seeded && ctx.mode!=COMMON_PROTOCOL_NATIVE_HOOK_LAUNCHER)result=ERROR_INVALID_DATA;
     if(!result){
-        broker_run16_id=seeded ? ctx.run16_id : opt.run16_id;
+        common_base_srv_broker_run16_id=seeded ? ctx.run16_id : opt.run16_id;
         result=SetConsoleCtrlHandler(hold_wait,TRUE) ? launch(&session,opt,&ctx,seeded,cwd) : GetLastError();
     }
-    DWORD restored=launcher_finish(&session);
-    DWORD failure=OpenNtBaseClientFailure(0);
-    OpenNtBaseClientDisconnectCurrent();
+    DWORD restored=common_base_srv_launcher_finish(&session);
+    DWORD failure=common_base_srv_client_failure(0);
+    common_base_srv_client_disconnect_current();
     if(seeded && ctx.frontend)CloseHandle(ctx.frontend);
     if(seeded && ctx.execution)CloseHandle(ctx.execution);
     return (int)(failure ? failure : result ? result : restored);

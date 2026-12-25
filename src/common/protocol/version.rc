@@ -1,4 +1,4 @@
-#include "version.h"
+#include "version_interface.h"
 #define STRING_LITERAL(n) #n
 #define STRING_OF(n) STRING_LITERAL(n)
 NTVDM_VERSION RCDATA { APP_VERSION, "/", STRING_OF(APP_PROTOCOL_VERSION) }

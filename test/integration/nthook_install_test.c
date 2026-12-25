@@ -74,16 +74,16 @@ static DWORD child(PCWSTR mode,PCWSTR next,PCWSTR final)
         if(!never)return 31;
         WaitForSingleObject(never,INFINITE);CloseHandle(never);return 32;
     }
-    nthook_context context={0};BOOL found=FALSE;DWORD context_error=0;
+    common_native_hook_context context={0};BOOL found=FALSE;DWORD context_error=0;
     HMODULE hook=GetModuleHandleW(sizeof(void *)==8 ? L"nthook64.dll" : L"nthook32.dll");
-    if(!hook)context_error=nthook_context_read(&context,&found);
+    if(!hook)context_error=common_native_hook_context_read(&context,&found);
     if(!wcscmp(mode,L"invalid"))return found && context_error==ERROR_INVALID_DATA ? 0 : 28;
     if(!hook && (context_error || !found)){fprintf(stderr,"context missing mode=%ls hook=%p error=%lu found=%d\n",mode,hook,context_error,found);return 10;}
     if(!wcscmp(mode,L"separate-context"))
-        return context.mode==NATIVE_HOOK_LAUNCHER &&
+        return context.mode==COMMON_PROTOCOL_NATIVE_HOOK_LAUNCHER &&
             context.creation_flags==CREATE_SEPARATE_WOW_VDM ? 0 : 29;
     if(!wcscmp(mode,L"context")) {
-        if(hook || context.mode!=NATIVE_HOOK_LAUNCHER)return 11;
+        if(hook || context.mode!=COMMON_PROTOCOL_NATIVE_HOOK_LAUNCHER)return 11;
         DWORD flags;
         if(!GetHandleInformation(context.frontend,&flags) || flags&HANDLE_FLAG_INHERIT ||
            !SetEvent(context.frontend) || !SetEvent(context.execution))return 12;
@@ -322,14 +322,14 @@ native_identity_done:
     else TerminateProcess(process.hProcess,18);
     CloseHandle(process.hProcess);return result;
 }
-static DWORD run(PCWSTR image,PCWSTR mode,nthook_context *context,DWORD install_mode)
+static DWORD run(PCWSTR image,PCWSTR mode,common_native_hook_context *context,DWORD install_mode)
 {
     WCHAR command[2*MAX_PATH];PROCESS_INFORMATION process={0};STARTUPINFOW startup={sizeof(startup)};
     swprintf_s(command,ARRAYSIZE(command),L"\"%ls\" %ls",image,mode);
     check(CreateProcessW(image,command,NULL,NULL,FALSE,CREATE_SUSPENDED,NULL,NULL,&startup,&process),"create suspended no-inherit child");
-    nthook_context fixture=*context;
-    if(install_mode==NATIVE_HOOK_LAUNCHER)wcscpy_s(fixture.launcher,ARRAYSIZE(fixture.launcher),image);
-    DWORD error=nthook_install(process.hProcess,&fixture,install_mode),result=MAXDWORD;
+    common_native_hook_context fixture=*context;
+    if(install_mode==COMMON_PROTOCOL_NATIVE_HOOK_LAUNCHER)wcscpy_s(fixture.launcher,ARRAYSIZE(fixture.launcher),image);
+    DWORD error=common_native_hook_install(process.hProcess,&fixture,install_mode),result=MAXDWORD;
     if(error) {
         check(lib_win32_process_launch_commit(&process,error,FALSE)==error,"abort exact unpublished child and retain startup error");
         check(GetLastError()==error,"rollback preserves installer error");
@@ -362,7 +362,7 @@ static BOOL WINAPI helper_create(LPCWSTR application,LPWSTR commandline,LPSECURI
         &fault_helper,SYNCHRONIZE,FALSE,0),"pin exact injected installer for cleanup proof");
     return result;
 }
-static void helper_failures(PCWSTR image,const nthook_context *context)
+static void helper_failures(PCWSTR image,const common_native_hook_context *context)
 {
     PCWSTR dll=sizeof(void *)==8 ? context->hook : context->hook64;
     const BYTE packet[8]={0,1,2,3,4,5,6,7};
@@ -395,13 +395,13 @@ static void helper_failures(PCWSTR image,const nthook_context *context)
         printf("helper-fault=%u error=%lu elapsed=%llu\n",helper_fault,error,elapsed);
     }
 }
-static void malformed(PCWSTR image,const nthook_context *context,unsigned mutation)
+static void malformed(PCWSTR image,const common_native_hook_context *context,unsigned mutation)
 {
-    native_hook_packet fixture={0},*header=&fixture;
+    common_protocol_native_hook_packet fixture={0},*header=&fixture;
     BYTE *data=(BYTE *)&fixture;
-    header->version=NATIVE_HOOK_VERSION;header->mode=NATIVE_HOOK_LAUNCHER;
+    header->version=COMMON_PROTOCOL_NATIVE_HOOK_VERSION;header->mode=COMMON_PROTOCOL_NATIVE_HOOK_LAUNCHER;
     header->machine=sizeof(void *)==8 ? IMAGE_FILE_MACHINE_AMD64 : IMAGE_FILE_MACHINE_I386;
-    DWORD bytes=NATIVE_HOOK_HEADER;
+    DWORD bytes=COMMON_PROTOCOL_NATIVE_HOOK_HEADER;
     PCWSTR paths[]={context->launcher,context->hook,context->hook64};
     for(unsigned i=0;i<ARRAYSIZE(paths);++i) {
         DWORD size=(DWORD)((wcslen(paths[i])+1)*sizeof(WCHAR));
@@ -417,8 +417,8 @@ static void malformed(PCWSTR image,const nthook_context *context,unsigned mutati
     case 4:header->paths[1]=0;break;
     case 5:header->bytes=MAXDWORD;break;
     case 6:data[bytes-2]=1;break;
-    case 7:bytes=NATIVE_HOOK_HEADER-1;break;
-    case 8:header->flags=NATIVE_HOOK_SEPARATE_WOW;header->mode=NATIVE_HOOK_INTERCEPT;break;
+    case 7:bytes=COMMON_PROTOCOL_NATIVE_HOOK_HEADER-1;break;
+    case 8:header->flags=COMMON_PROTOCOL_NATIVE_HOOK_SEPARATE_WOW;header->mode=COMMON_PROTOCOL_NATIVE_HOOK_INTERCEPT;break;
     }
     WCHAR command[2*MAX_PATH];STARTUPINFOW startup={sizeof(startup)};PROCESS_INFORMATION process={0};
     swprintf_s(command,ARRAYSIZE(command),L"\"%ls\" invalid",image);
@@ -444,30 +444,30 @@ int wmain(int argc,WCHAR **argv)
             PCWSTR image=argc>1 ? wcsrchr(argv[1],L'\\') : NULL;
             BOOL legacy=argc>1 && !_wcsicmp(image ? image+1 : argv[1],L"legacy.com");
             if(argc==2 && legacy) {
-                nthook_context seed;BOOL found=FALSE;
-                if(nthook_context_read(&seed,&found) || !found || seed.mode!=NATIVE_HOOK_LAUNCHER)return 58;
+                common_native_hook_context seed;BOOL found=FALSE;
+                if(common_native_hook_context_read(&seed,&found) || !found || seed.mode!=COMMON_PROTOCOL_NATIVE_HOOK_LAUNCHER)return 58;
                 return seed.frontend && seed.execution ? 41 : !seed.frontend && !seed.execution ? 45 : 58;
             }
             if(argc==3 && legacy && !wcscmp(argv[2],L"/explicit"))return 42;
             if(argc==3 && legacy && !wcscmp(argv[2],L"/command-only"))return 43;
             if(argc==3 && legacy && !wcscmp(argv[2],L"/separate")) {
-                nthook_context seed;BOOL found=FALSE;
-                return !nthook_context_read(&seed,&found) && found &&
-                    seed.mode==NATIVE_HOOK_LAUNCHER &&
+                common_native_hook_context seed;BOOL found=FALSE;
+                return !common_native_hook_context_read(&seed,&found) && found &&
+                    seed.mode==COMMON_PROTOCOL_NATIVE_HOOK_LAUNCHER &&
                     seed.creation_flags==CREATE_SEPARATE_WOW_VDM ? 44 : 58;
             }
             return 57;
         }
     }
     if(argc==3 && !wcscmp(argv[1],L"missing-dll")) {
-        nthook_context context={0};
-        if(nthook_context_paths(&context))return 70;
+        common_native_hook_context context={0};
+        if(common_native_hook_context_paths(&context))return 70;
         if(GetFileAttributesW(context.hook)!=INVALID_FILE_ATTRIBUTES ||
            GetFileAttributesW(context.hook64)!=INVALID_FILE_ATTRIBUTES)return 71;
         context.frontend=CreateEventW(NULL,TRUE,FALSE,NULL);
         context.execution=CreateEventW(NULL,TRUE,FALSE,NULL);
         if(!context.frontend || !context.execution)return 72;
-        DWORD result=run(argv[2],L"context",&context,NATIVE_HOOK_LAUNCHER);
+        DWORD result=run(argv[2],L"context",&context,COMMON_PROTOCOL_NATIVE_HOOK_LAUNCHER);
         BOOL passed=!result && WaitForSingleObject(context.frontend,0)==WAIT_OBJECT_0 &&
             WaitForSingleObject(context.execution,0)==WAIT_OBJECT_0;
         CloseHandle(context.frontend);CloseHandle(context.execution);
@@ -478,58 +478,58 @@ int wmain(int argc,WCHAR **argv)
     if(argc==4 && !wcscmp(argv[1],L"alternate"))return (int)child(argv[1],argv[2],argv[3]);
     if(argc==3 && !wcscmp(argv[1],L"alternate-leaf"))return (int)child(argv[1],argv[2],NULL);
     if(argc==2)return (int)child(argv[1],NULL,NULL);
-    nthook_context context;WCHAR image[MAX_PATH],gui[MAX_PATH],legacy_launcher[MAX_PATH],saved_launcher[MAX_PATH],*slash;
-    check(!nthook_context_paths(&context),"own-package pinned paths");
+    common_native_hook_context context;WCHAR image[MAX_PATH],gui[MAX_PATH],legacy_launcher[MAX_PATH],saved_launcher[MAX_PATH],*slash;
+    check(!common_native_hook_context_paths(&context),"own-package pinned paths");
     GetModuleFileNameW(NULL,image,MAX_PATH);wcscpy_s(gui,ARRAYSIZE(gui),image);
     slash=wcsrchr(gui,L'\\');wcscpy_s(slash+1,MAX_PATH-(slash+1-gui),L"nthook-gui-test.exe");
     context.frontend=CreateEventW(NULL,TRUE,FALSE,NULL);
     context.execution=CreateEventW(NULL,TRUE,FALSE,NULL);
     check(context.frontend && context.execution,"private fixture events");
-    check(run(image,L"context",&context,NATIVE_HOOK_LAUNCHER)==0,"context-only payload/no DLL");
+    check(run(image,L"context",&context,COMMON_PROTOCOL_NATIVE_HOOK_LAUNCHER)==0,"context-only payload/no DLL");
     context.creation_flags=CREATE_SEPARATE_WOW_VDM;
-    check(run(image,L"separate-context",&context,NATIVE_HOOK_LAUNCHER)==0,
+    check(run(image,L"separate-context",&context,COMMON_PROTOCOL_NATIVE_HOOK_LAUNCHER)==0,
         "existing independent-WOW flag survives launcher payload");
-    check(run(image,L"grandchild",&context,NATIVE_HOOK_INTERCEPT)==ERROR_INVALID_PARAMETER,
+    check(run(image,L"grandchild",&context,COMMON_PROTOCOL_NATIVE_HOOK_INTERCEPT)==ERROR_INVALID_PARAMETER,
         "one-shot independent-WOW flag rejected for native interception");
     context.creation_flags=0;
     check(WaitForSingleObject(context.frontend,0)==WAIT_OBJECT_0 &&
           WaitForSingleObject(context.execution,0)==WAIT_OBJECT_0,"recipient-local duplicated events");
-    check(run(image,L"nested",&context,NATIVE_HOOK_INTERCEPT)==0,"CUI immediate descendant propagated");
+    check(run(image,L"nested",&context,COMMON_PROTOCOL_NATIVE_HOOK_INTERCEPT)==0,"CUI immediate descendant propagated");
     wcscpy_s(legacy_launcher,ARRAYSIZE(legacy_launcher),image);slash=wcsrchr(legacy_launcher,L'\\');
     wcscpy_s(slash+1,MAX_PATH-(slash+1-legacy_launcher),L"hook-legacy-launcher.exe");
     check(CopyFileW(image,legacy_launcher,FALSE),"private legacy launcher fixture");
     wcscpy_s(saved_launcher,ARRAYSIZE(saved_launcher),context.launcher);wcscpy_s(context.launcher,ARRAYSIZE(context.launcher),legacy_launcher);
-    check(run(image,L"legacy-request",&context,NATIVE_HOOK_INTERCEPT)==0,
+    check(run(image,L"legacy-request",&context,COMMON_PROTOCOL_NATIVE_HOOK_INTERCEPT)==0,
         "legacy Hook selects the image and preserves BaseCheckVDM-style tails");
-    check(run(image,L"ansi",&context,NATIVE_HOOK_INTERCEPT)==0,"ANSI native child propagated");
-    check(run(image,L"cmd",&context,NATIVE_HOOK_INTERCEPT)==0,"actual matching-width CMD propagated immediate child");
-    check(run(image,L"attributes",&context,NATIVE_HOOK_INTERCEPT)==0,"explicit handle list/Unicode environment/CWD/streams preserved");
-    check(run(image,L"cui-to-gui",&context,NATIVE_HOOK_INTERCEPT)==0,"CUI to GUI strips text authority");
+    check(run(image,L"ansi",&context,COMMON_PROTOCOL_NATIVE_HOOK_INTERCEPT)==0,"ANSI native child propagated");
+    check(run(image,L"cmd",&context,COMMON_PROTOCOL_NATIVE_HOOK_INTERCEPT)==0,"actual matching-width CMD propagated immediate child");
+    check(run(image,L"attributes",&context,COMMON_PROTOCOL_NATIVE_HOOK_INTERCEPT)==0,"explicit handle list/Unicode environment/CWD/streams preserved");
+    check(run(image,L"cui-to-gui",&context,COMMON_PROTOCOL_NATIVE_HOOK_INTERCEPT)==0,"CUI to GUI strips text authority");
     CloseHandle(context.frontend);CloseHandle(context.execution);
     context.frontend=context.execution=NULL;
-    check(run(gui,L"nested",&context,NATIVE_HOOK_INTERCEPT)==0,"GUI immediate descendant propagated");
-    check(run(gui,L"gui-to-cui",&context,NATIVE_HOOK_INTERCEPT)==0,"GUI to CUI propagates compatibility");
-    check(run(gui,L"gui",&context,NATIVE_HOOK_INTERCEPT)==0,"GUI carries no text capability");
+    check(run(gui,L"nested",&context,COMMON_PROTOCOL_NATIVE_HOOK_INTERCEPT)==0,"GUI immediate descendant propagated");
+    check(run(gui,L"gui-to-cui",&context,COMMON_PROTOCOL_NATIVE_HOOK_INTERCEPT)==0,"GUI to CUI propagates compatibility");
+    check(run(gui,L"gui",&context,COMMON_PROTOCOL_NATIVE_HOOK_INTERCEPT)==0,"GUI carries no text capability");
     if(argc==3) {
         WCHAR alternating[2*MAX_PATH];
         swprintf_s(alternating,ARRAYSIZE(alternating),L"alternate \"%ls\" \"%ls\"",argv[1],image);
-        check(run(image,alternating,&context,NATIVE_HOOK_INTERCEPT)==0,
+        check(run(image,alternating,&context,COMMON_PROTOCOL_NATIVE_HOOK_INTERCEPT)==0,
             "ordinary alternating native-width descendants retain actual handles, suspension and matching Hooks");
-        check(run(argv[1],L"nested",&context,NATIVE_HOOK_INTERCEPT)==0,
+        check(run(argv[1],L"nested",&context,COMMON_PROTOCOL_NATIVE_HOOK_INTERCEPT)==0,
             "actual opposite-width target loads matching Hook before its immediate child");
-        check(run(argv[2],L"nested",&context,NATIVE_HOOK_INTERCEPT)==0,
+        check(run(argv[2],L"nested",&context,COMMON_PROTOCOL_NATIVE_HOOK_INTERCEPT)==0,
             "actual opposite-width GUI target propagates matching Hook");
-        check(run(argv[2],L"gui",&context,NATIVE_HOOK_INTERCEPT)==0,
+        check(run(argv[2],L"gui",&context,COMMON_PROTOCOL_NATIVE_HOOK_INTERCEPT)==0,
             "opposite-width GUI has no character frontend authority");
         helper_failures(image,&context);
     }
     wcscpy_s(context.launcher,ARRAYSIZE(context.launcher),saved_launcher);DeleteFileW(legacy_launcher);
     for(unsigned i=0;i<9;++i)malformed(image,&context,i);
     context.frontend=(HANDLE)(ULONG_PTR)0x7ffffffe;context.execution=(HANDLE)(ULONG_PTR)0x7ffffffd;
-    check(run(image,L"grandchild",&context,NATIVE_HOOK_LAUNCHER)==ERROR_INVALID_HANDLE,"invalid capability fails before handoff");
+    check(run(image,L"grandchild",&context,COMMON_PROTOCOL_NATIVE_HOOK_LAUNCHER)==ERROR_INVALID_HANDLE,"invalid capability fails before handoff");
     context.frontend=context.execution=NULL;
     if(sizeof(void *)==8)wcscat_s(context.hook64,ARRAYSIZE(context.hook64),L".missing");
     else wcscat_s(context.hook,ARRAYSIZE(context.hook),L".missing");
-    check(run(image,L"grandchild",&context,NATIVE_HOOK_INTERCEPT)==ERROR_FILE_NOT_FOUND,"missing DLL fails before handoff");
+    check(run(image,L"grandchild",&context,COMMON_PROTOCOL_NATIVE_HOOK_INTERCEPT)==ERROR_FILE_NOT_FOUND,"missing DLL fails before handoff");
     printf("NTHOOK-INSTALL-PASS assertions=%u\n",assertions);return 0;
 }

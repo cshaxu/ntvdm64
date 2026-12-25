@@ -7,12 +7,12 @@
 #include "service.h"
 #include "../../support/rpc_async_test.h"
 #include "ntsrv-exe/transport/rpc_security.h"
-#include "common/protocol/version.h"
+#include "common/protocol/version_interface.h"
 void *__RPC_USER midl_user_allocate(size_t n) { return malloc(n); }
 void __RPC_USER midl_user_free(void *p) { free(p); }
 int main(int argc,char **argv)
 {
-    broker_rpc_scope scope;
+    common_base_srv_broker_rpc_scope scope;
     RPC_WSTR text=NULL;RPC_BINDING_HANDLE binding=NULL;
     HANDLE process;
     VDM_CONNECTION connection=NULL;
@@ -21,9 +21,9 @@ int main(int argc,char **argv)
     DWORD error=0,duration=argc>2?strtoul(argv[2],NULL,10):0;
     ULONGLONG deadline;
     if(argc>2 && !strncmp(argv[argc-1],"--id=",5)) {
-        broker_run16_id=strtoul(argv[--argc]+5,NULL,10);
+        common_base_srv_broker_run16_id=strtoul(argv[--argc]+5,NULL,10);
     }
-    if (argc<2 || !broker_rpc_capture_scope(&scope)) return 2;
+    if (argc<2 || !common_base_srv_broker_rpc_capture_scope(&scope)) return 2;
     if (RpcStringBindingComposeW(NULL,(RPC_WSTR)L"ncalrpc",NULL,(RPC_WSTR)scope.endpoint,NULL,&text) ||
         RpcBindingFromStringBindingW(text,&binding) ||
         RpcBindingSetAuthInfoW(binding,NULL,RPC_C_AUTHN_LEVEL_PKT_PRIVACY,RPC_C_AUTHN_WINNT,NULL,RPC_C_AUTHZ_NONE)) return 3;

@@ -238,13 +238,13 @@ DWORD OpenNtBaseServiceStartFrontend(ARGS,uint64_t window,BOOL borrowed,HANDLE *
     if(!e)e=compat_guest_fs_product_path_w(L"system32\\ntcon.exe",image,ARRAYSIZE(image));
     HANDLE child=NULL;
     if(!e){
-        swprintf_s(args,ARRAYSIZE(args),L"ntcon.exe --session %p %p %p %d --id=%lu",h[0],h[1],h[2],!!borrowed,broker_run16_id);
+        swprintf_s(args,ARRAYSIZE(args),L"ntcon.exe --session %p %p %p %d --id=%lu",h[0],h[1],h[2],!!borrowed,common_base_srv_broker_run16_id);
         c->frontend_start_capability=h[1];c->frontend_start_restored=h[2];c->frontend_start_result=event;
         e=broker_worker_start(c,pid,gen,0,image,args,NULL,DETACHED_PROCESS|EXTENDED_STARTUPINFO_PRESENT,&startup.StartupInfo,admit_child,c,&child);
     }
     if(!e){
         HANDLE waits[]={event,child,c->process.ProcessHandle};
-        DWORD wait=WaitForMultipleObjects(3,waits,FALSE,OPENNT_LIFECYCLE_GRACE_MS);
+        DWORD wait=WaitForMultipleObjects(3,waits,FALSE,COMMON_PROTOCOL_LIFECYCLE_GRACE_MS);
         if(wait==WAIT_OBJECT_0)e=c->frontend_start_status;
         else if(wait==WAIT_OBJECT_0+1){
             if(!GetExitCodeProcess(child,&e) || !e)e=ERROR_PROCESS_ABORTED;
@@ -344,9 +344,9 @@ DWORD OpenNtBaseServiceReconcileFrontends(Service *s){
 }
 DWORD OpenNtBaseServiceRequestParticipantExit(ARGS,DWORD scope){
     LOCK;
-    if(scope>OPENNT_EXIT_CONSOLE)DONE(ERROR_INVALID_PARAMETER);
+    if(scope>COMMON_PROTOCOL_EXIT_CONSOLE)DONE(ERROR_INVALID_PARAMETER);
     Watch *w=service_find_worker_watch(s,gen);
-    if(w && scope==OPENNT_EXIT_PARTICIPANT)DONE(w->close_kind?0:service_request_close(w,FALSE));
+    if(w && scope==COMMON_PROTOCOL_EXIT_PARTICIPANT)DONE(w->close_kind?0:service_request_close(w,FALSE));
     if(w && (w->wow || w->native_gui_launcher))DONE(ERROR_NOT_SUPPORTED);
     Frontend *f=w?service_frontend_by_identity(s,service_worker_root(c)):&c->frontend;
     if(!f || !f->registered)DONE(ERROR_NOT_READY);
@@ -379,7 +379,7 @@ DWORD OpenNtBaseServiceWaitFrontendConsoleRestored(ARGS){
         DWORD request=0,error=copy(f->capability,&cap,SYNCHRONIZE);
         if(error)DONE(error);
         LeaveCriticalSection(&s->lock);
-        error=OpenNtBaseServiceSubmitNativeRequest(c,pid,gen,OPENNT_BASE_NATIVE_REQUEST_PARENT_RESUME,
+        error=OpenNtBaseServiceSubmitNativeRequest(c,pid,gen,COMMON_CODEC_NATIVE_REQUEST_PARENT_RESUME,
             cap,NULL,&target,&receipt,&request);
         lib_win32_handle_discard(&cap);lib_win32_handle_discard(&target);lib_win32_handle_discard(&receipt);
         return error;
@@ -412,12 +412,12 @@ DWORD OpenNtBaseServiceFrontendLeaseReady(ARGS){
 DWORD OpenNtBaseServiceRetireFrontendInstance(ARGS,const common_frontend_key *key,DWORD *action){
     *action=0;
     INSTANCE;
-    if(f->closing)*action=OPENNT_FRONTEND_RETIRE_FINAL_CLOSE;
+    if(f->closing)*action=COMMON_PROTOCOL_FRONTEND_RETIRE_FINAL_CLOSE;
     else if(f->close_draining){
-        if(!f->native.close_returned)*action=OPENNT_FRONTEND_RETIRE_RETURN_CONSOLE;
+        if(!f->native.close_returned)*action=COMMON_PROTOCOL_FRONTEND_RETIRE_RETURN_CONSOLE;
     }else if(f->native.lease_registered && !f->native.idle && !f->terminal_retire && !f->close_requested){
         Peer *p=service_connection_by_generation(s,f->native.creator_generation);
-        if((!p || p->frontend_return_pending) && !f->io_route)*action=OPENNT_FRONTEND_RETIRE_PARK;
+        if((!p || p->frontend_return_pending) && !f->io_route)*action=COMMON_PROTOCOL_FRONTEND_RETIRE_PARK;
     }
     DONE(0);
 }

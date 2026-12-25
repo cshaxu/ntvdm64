@@ -101,7 +101,7 @@ of omitted layers. This rule supersedes older blanket unit requirements.
 
 The active numeric T in [Current](../states/CURRENT.md) determines the
 compiled host product version. For T<n>, set `APP_VERSION` in
-`src/common/protocol/version.h` to `0.0.<n>` using the unpadded decimal
+`src/common/protocol/version_interface.h` to `0.0.<n>` using the unpadded decimal
 task number. T515 therefore builds as `0.0.515`. Keep that value throughout
 the T, including all S and P deliveries, rebuilds and retries. Td work
 does not allocate a version. Keep `APP_PROTOCOL_VERSION` independent.

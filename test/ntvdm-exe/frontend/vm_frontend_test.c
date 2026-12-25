@@ -2,13 +2,13 @@
  * BaseSrv control provider. Actual RPC/chain acceptance is separate. */
 #include "ntvdm-exe/frontend/vm_frontend.h"
 #include "compat/vm/mvdm_vm_io_interface.h"
-#include "common/base_srv/frontend_client.h"
-#include "common/base_srv/base_rpc_client.h"
-#include "common/protocol/frontend_lifecycle.h"
+#include "common/base-srv/frontend_client_interface.h"
+#include "common/base-srv/base_rpc_client_interface.h"
+#include "common/protocol/frontend_lifecycle_interface.h"
 #include <stdio.h>
 
 typedef struct slot {
-    common_frontend_location location;
+    common_protocol_frontend_location location;
     common_frontend_key key;
     HANDLE notify,changed,peer,attached,close_seen,close_release;
     BOOL closed,used,pending,attach_failure;
@@ -19,7 +19,7 @@ static HANDLE broker;
 static DWORD serial;
 static volatile LONG checks;
 static BOOL fail_state,fail_context;
-static enum frontend_notice lose_at;
+static enum common_protocol_frontend_notice lose_at;
 static BOOL broker_exits;
 #define CHECK(x) do { InterlockedIncrement(&checks); if(!(x)) { fprintf(stderr,"FAIL line %d: %s\n",__LINE__,#x); ExitProcess(1); } } while(0)
 static DWORD copy(HANDLE source,HANDLE *out)
@@ -31,8 +31,8 @@ static slot *lookup(const common_frontend_key *key)
         slots[i].key.generation==key->generation)return &slots[i];
     return NULL;
 }
-DWORD OpenNtBaseClientBrokerProcess(HANDLE *out){return copy(broker,out);}
-DWORD OpenNtBaseClientAcquireConsoleContext(HANDLE frontend,HANDLE *out)
+DWORD common_base_srv_client_broker_process(HANDLE *out){return copy(broker,out);}
+DWORD common_base_srv_client_acquire_console_context(HANDLE frontend,HANDLE *out)
 {
     DWORD flags;
     *out=NULL;CHECK(GetHandleInformation(frontend,&flags));
@@ -40,7 +40,7 @@ DWORD OpenNtBaseClientAcquireConsoleContext(HANDLE frontend,HANDLE *out)
     *out=CreateEventW(NULL,TRUE,FALSE,NULL);
     return *out ? ERROR_SUCCESS : GetLastError();
 }
-DWORD OpenNtBaseClientRegisterEmbeddedFrontend(const common_frontend_location *location,
+DWORD common_base_srv_client_register_embedded_frontend(const common_protocol_frontend_location *location,
     common_frontend_key *key,HANDLE *notification,HANDLE *changed)
 {
     unsigned i;
@@ -59,14 +59,14 @@ DWORD OpenNtBaseClientRegisterEmbeddedFrontend(const common_frontend_location *l
     }
     return ERROR_NOT_ENOUGH_MEMORY;
 }
-DWORD OpenNtBaseClientRetireWorkerlessFrontend(const common_frontend_key *key,DWORD *action)
+DWORD common_base_srv_client_retire_workerless_frontend(const common_frontend_key *key,DWORD *action)
 {
     slot *s=lookup(key);if(!s)return ERROR_ACCESS_DENIED;
     if(fail_state && broker_exits){
         CHECK(SetEvent(broker));
         return RPC_S_CALL_FAILED;
     }
-    *action=s->closed ? OPENNT_FRONTEND_RETIRE_FINAL_CLOSE : OPENNT_FRONTEND_RETIRE_NONE;
+    *action=s->closed ? COMMON_PROTOCOL_FRONTEND_RETIRE_FINAL_CLOSE : COMMON_PROTOCOL_FRONTEND_RETIRE_NONE;
     return 0;
 }
 static void clear_slot(slot *s)
@@ -76,24 +76,24 @@ static void clear_slot(slot *s)
     if(s->peer)CloseHandle(s->peer);
     s->used=FALSE;
 }
-DWORD OpenNtBaseClientFrontendNotice(const common_frontend_key *key,enum frontend_notice action)
+DWORD common_base_srv_client_frontend_notice(const common_frontend_key *key,enum common_protocol_frontend_notice action)
 {
     slot *s=lookup(key);if(!s)return ERROR_ACCESS_DENIED;
     if(action==lose_at){
         if(broker_exits)CHECK(SetEvent(broker));
         return RPC_S_CALL_FAILED;
     }
-    if(action==FE_NOTICE_DETACHED)return 0;
-    if(action==FE_NOTICE_UNREGISTER) {
+    if(action==COMMON_PROTOCOL_FE_NOTICE_DETACHED)return 0;
+    if(action==COMMON_PROTOCOL_FE_NOTICE_UNREGISTER) {
         if(!s->closed)return ERROR_BUSY;
         clear_slot(s);return 0;
     }
-    CHECK(action==FE_NOTICE_CLOSE);
+    CHECK(action==COMMON_PROTOCOL_FE_NOTICE_CLOSE);
     SetEvent(s->close_seen);
     if(s->close_release)CHECK(WaitForSingleObject(s->close_release,5000)==WAIT_OBJECT_0);
     s->closed=TRUE;SetEvent(s->changed);return 0;
 }
-DWORD OpenNtBaseClientFrontendRequest(const common_frontend_key *key,DWORD *id,HANDLE *worker)
+DWORD common_base_srv_client_frontend_request(const common_frontend_key *key,DWORD *id,HANDLE *worker)
 {
     slot *s=lookup(key);*id=0;*worker=NULL;
     if(!s)return ERROR_ACCESS_DENIED;
@@ -101,7 +101,7 @@ DWORD OpenNtBaseClientFrontendRequest(const common_frontend_key *key,DWORD *id,H
     if(!s->pending)return ERROR_NOT_FOUND;
     s->pending=FALSE;*id=17;return copy(GetCurrentProcess(),worker);
 }
-DWORD OpenNtBaseClientAttachFrontendRequest(const common_frontend_key *key,DWORD id,
+DWORD common_base_srv_client_attach_frontend_request(const common_frontend_key *key,DWORD id,
     HANDLE pipe,HANDLE ready)
 {
     slot *s=lookup(key);if(!s)return ERROR_ACCESS_DENIED;
@@ -143,7 +143,7 @@ static void transfer(HANDLE pipe,BOOL write,void *data,DWORD bytes)
     }
     CHECK(done==bytes);CloseHandle(io.hEvent);
 }
-static slot *connect_vm(const common_frontend_location *identity,BOOL fail)
+static slot *connect_vm(const common_protocol_frontend_location *identity,BOOL fail)
 {
     unsigned i;
     for(i=0;i<4;++i)if(slots[i].used && slots[i].location.incarnation==identity->incarnation) {
@@ -166,7 +166,7 @@ static void exchange(slot *s,DWORD sequence,DWORD mode)
     }
 }
 static unsigned token;
-static DWORD origin_only(ntvdm_vm_host *h,const common_frontend_location *id,HANDLE *origin)
+static DWORD origin_only(ntvdm_vm_host *h,const common_protocol_frontend_location *id,HANDLE *origin)
 {
     HANDLE execution=NULL;
     DWORD rc=ntvdm_vm_host_launch_context(h,id,origin,&execution);
@@ -184,7 +184,7 @@ static void wire_rejections(HANDLE input)
     unsigned i;
     for(i=0;i<4;++i) {
         ntvdm_vm_host registry[2]={0};
-        common_frontend_location identity;
+        common_protocol_frontend_location identity;
         compat_vm_io state={0};slot *s;
         state.input.ready=input;
         compat_console_io_request request={0};
@@ -205,7 +205,7 @@ static void wire_rejections(HANDLE input)
 
 typedef struct retire_call {
     ntvdm_vm_host *host;
-    common_frontend_location identity;
+    common_protocol_frontend_location identity;
 } retire_call;
 static DWORD WINAPI retire_vm(void *context)
 {
@@ -215,7 +215,7 @@ static DWORD WINAPI retire_vm(void *context)
 static void independent_retirement(HANDLE input)
 {
     ntvdm_vm_host host[3]={0};
-    common_frontend_location a,b,c;
+    common_protocol_frontend_location a,b,c;
     compat_vm_io one={0},two={0},idle={0};
     slot *sa,*sb;
     retire_call call;
@@ -261,7 +261,7 @@ static void independent_retirement(HANDLE input)
 static void active_host_tests(HANDLE input)
 {
     ntvdm_vm_host host[3]={0};
-    common_frontend_location a,b,c;
+    common_protocol_frontend_location a,b,c;
     compat_vm_io one={0},two={0},idle={0};
     slot *sa,*sb;
     HANDLE thread,close_seen,origin=NULL;
@@ -299,7 +299,7 @@ static void active_host_tests(HANDLE input)
 int main(void)
 {
     ntvdm_vm_host registry[2]={0};
-    common_frontend_location a,b,reused,failed;
+    common_protocol_frontend_location a,b,reused,failed;
     compat_vm_io idle={0};
     HANDLE input=CreateEventW(NULL,TRUE,FALSE,NULL),origin=NULL;
     unsigned i;
@@ -343,7 +343,7 @@ int main(void)
         CHECK(!ntvdm_vm_host_register(registry,0,++token,&state,&a));
         slot *s=connect_vm(&a,FALSE);
         transfer(s->peer,TRUE,"x",1);
-        lose_at=i ? FE_NOTICE_UNREGISTER : FE_NOTICE_CLOSE;
+        lose_at=i ? COMMON_PROTOCOL_FE_NOTICE_UNREGISTER : COMMON_PROTOCOL_FE_NOTICE_CLOSE;
         if(!i){
             CHECK(close_host(registry)==RPC_S_CALL_FAILED && registry->cancel);
             CHECK(WaitForSingleObject(broker,0)==WAIT_TIMEOUT);

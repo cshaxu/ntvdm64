@@ -4,10 +4,10 @@
 #include <string.h>
 #include "ntvdm-exe/command/include/command_launch.h"
 #include "compat/command/mvdm_command_native_child_interface.h"
-#include "common/native-hook/context.h"
-#include "common/protocol/command_environment.h"
+#include "common/native-hook/context_interface.h"
+#include "common/protocol/command_environment_interface.h"
 #include "compat/command/command_services_interface.h"
-#include "common/native-hook/installer.h"
+#include "common/native-hook/installer_interface.h"
 #include "command-child-abort.inc"
 
 static unsigned checks;
@@ -22,9 +22,9 @@ DWORD compat_guest_fs_product_path_a(PCWSTR relative,char *out,size_t capacity)
     if(path_error)return path_error;
     return GetModuleFileNameA(NULL,out,(DWORD)capacity) ? 0 : GetLastError();
 }
-DWORD nthook_context_paths(nthook_context *context)
+DWORD common_native_hook_context_paths(common_native_hook_context *context)
 { ZeroMemory(context,sizeof(*context));return 0; }
-DWORD nthook_install(HANDLE child,const nthook_context *context,DWORD mode)
+DWORD common_native_hook_install(HANDLE child,const common_native_hook_context *context,DWORD mode)
 { (void)child;(void)context;(void)mode;return install_error; }
 struct session;
 BOOL ntvdm_console_inherit_launch_capabilities(struct session *owner,HANDLE *a,HANDLE *b)
@@ -88,7 +88,7 @@ int main(int argc,char **argv)
     if(argc>1 && !strcmp(argv[1],"--warmup"))return 0;
     if(argc==2 && !strcmp(argv[1],"C:\\shell space\\chosen.exe")){
         char mask[8];
-        return GetEnvironmentVariableA(CONSOLE_COMMAND_STREAMS_ENV,mask,sizeof(mask)) &&
+        return GetEnvironmentVariableA(COMMON_PROTOCOL_CONSOLE_COMMAND_STREAMS_ENV,mask,sizeof(mask)) &&
             !strcmp(mask,"6") ? 73 : 97;
     }
     if(argc>1 && !strcmp(argv[1],"--child"))return child(argc,argv);

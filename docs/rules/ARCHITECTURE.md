@@ -237,7 +237,7 @@ NTVWM may share worker-base; no other component may depend on it, and
 worker-base may depend only on those shared owners. Generic library code must not
 depend on product common, executable-private code or worker-base. Explicit runtime protocols and
 NTVDM-provided module ABIs remain separate from source ownership. Shared
-BaseSrv client and transport mechanisms belong to common/base_srv; service
+BaseSrv client and transport mechanisms belong to common/base-srv; service
 authorization, task and lifecycle decisions remain NTSRV-owned.
 A single consumer may select a complete BaseSrv client transaction.
 Group it by protocol responsibility alongside its peers. Keep command

@@ -1,6 +1,6 @@
 #include "worker_spawn.h"
 #include "lib-win32/process-observation/observation_interface.h"
-#include "common/base_srv/scope.h"
+#include "common/base-srv/scope_interface.h"
 #include "lib-win32/process-launch/child_interface.h"
 
 DWORD broker_worker_start(OPENNT_BASE_CONNECTION *owner,DWORD pid,DWORD generation,
@@ -11,7 +11,7 @@ DWORD broker_worker_start(OPENNT_BASE_CONNECTION *owner,DWORD pid,DWORD generati
     STARTUPINFOW defaults={sizeof(defaults)};
     HANDLE result=NULL;
     *worker=NULL;
-    DWORD error=broker_package_check_image(image);
+    DWORD error=common_base_srv_broker_package_check_image(image);
     if(error)return error;
     if(!CreateProcessW(image,command,NULL,NULL,!!(flags&EXTENDED_STARTUPINFO_PRESENT),
         flags|CREATE_SUSPENDED,environment,NULL,startup ? (STARTUPINFOW *)startup : &defaults,&child))

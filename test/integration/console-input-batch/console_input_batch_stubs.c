@@ -8,9 +8,9 @@ DWORD ntvdm_worker_lifecycle_fault_event(HANDLE *event)
     if (event) *event = NULL;
     return ERROR_NOT_SUPPORTED;
 }
-DWORD OpenNtBaseClientWorkerShutdownEvent(HANDLE *event)
+DWORD common_base_srv_client_worker_shutdown_event(HANDLE *event)
 { if (event) *event = NULL; return ERROR_NOT_SUPPORTED; }
-DWORD OpenNtBaseClientWorkerIoCheckpoint(DWORD reason, DWORD request, DWORD *decision)
+DWORD common_base_srv_client_worker_io_checkpoint(DWORD reason, DWORD request, DWORD *decision)
 { (void)reason; (void)request; (void)decision; return ERROR_NOT_SUPPORTED; }
 DWORD worker_base_io_open(HANDLE *pipe, HANDLE *peer, HANDLE *ready, DWORD *generation)
 { (void)pipe; (void)peer; (void)ready; (void)generation; return ERROR_NOT_SUPPORTED; }

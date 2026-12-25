@@ -39,7 +39,7 @@ static Fact *insert_fact(Service *s,DWORD g,uint64_t direct,HANDLE process)
     Fact *f=s->observation_count<SERVICE_OBSERVATION_MAX ? calloc(1,sizeof(*f)) : NULL;
     if(!f || (process && (!lib_win32_process_observation_retain(process,&f->process) ||
         !lib_win32_process_observation_watch(f->process,s->frontend_lifetime_changed,&f->wait)))){
-        if(w)w->coverage|=TASK_TRACE_TRUNCATED;
+        if(w)w->coverage|=COMMON_PROTOCOL_TASK_TRACE_TRUNCATED;
         if(f && f->process)CloseHandle(f->process);
         free(f);
         return NULL;
@@ -48,15 +48,15 @@ static Fact *insert_fact(Service *s,DWORD g,uint64_t direct,HANDLE process)
     f->direct=direct;
     f->row.entered_order=++s->next_observation;
     f->row.node=(1ULL<<48)|f->row.entered_order;
-    f->row.source=TASK_TRACE_SOURCE_RECORD;
-    f->row.relation=TASK_TRACE_DIRECT;
-    f->row.state=TASK_TRACE_LIVE;
+    f->row.source=COMMON_PROTOCOL_TASK_TRACE_SOURCE_RECORD;
+    f->row.relation=COMMON_PROTOCOL_TASK_TRACE_DIRECT;
+    f->row.state=COMMON_PROTOCOL_TASK_TRACE_LIVE;
     if(process){
         DWORD machine,subsystem;
         f->row.process_id=GetProcessId(process);
         f->row.created_filetime=lib_win32_process_observation_created(process);
         f->row.kind=!lib_win32_process_image_native_process_image(process,&machine,&subsystem) &&
-            machine==IMAGE_FILE_MACHINE_AMD64 ? MANAGEMENT_KIND_WIN64 : MANAGEMENT_KIND_WIN32;
+            machine==IMAGE_FILE_MACHINE_AMD64 ? COMMON_PROTOCOL_MANAGEMENT_KIND_WIN64 : COMMON_PROTOCOL_MANAGEMENT_KIND_WIN32;
         lib_win32_process_image_native_process_path(process,f->row.image,ARRAYSIZE(f->row.image));
     }
     InsertTailList(&s->observations,&f->link);
@@ -102,9 +102,9 @@ DWORD OpenNtBaseServiceObserveNativeCreation(Service *s,HANDLE reporter,HANDLE c
             if(found){
                 found->gui_child=parent->gui_root;
                 found->row.parent=parent->row.node;
-                found->row.source=TASK_TRACE_SOURCE_HOOK;
-                found->row.relation=TASK_TRACE_OBSERVED;
-                if(flags&CREATE_SUSPENDED)found->row.flags=TASK_TRACE_REQUESTED_SUSPENDED;
+                found->row.source=COMMON_PROTOCOL_TASK_TRACE_SOURCE_HOOK;
+                found->row.relation=COMMON_PROTOCOL_TASK_TRACE_OBSERVED;
+                if(flags&CREATE_SUSPENDED)found->row.flags=COMMON_PROTOCOL_TASK_TRACE_REQUESTED_SUSPENDED;
             }
         }
         error=found ? 0 : ERROR_NOT_ENOUGH_QUOTA;
@@ -135,18 +135,18 @@ DWORD service_observation_dos_bind(Service *s,DWORD g,uint64_t direct,DWORD task
 static DWORD dos_event(Service *s,Watch *w,DWORD g,const common_dos_observation *e)
 {
     Fact *root=NULL,*parent=NULL,*known=NULL;
-    if(e->event==DOS_OBSERVATION_GAP){w->coverage|=TASK_TRACE_GAP_OBSERVATION;return 0;}
+    if(e->event==COMMON_PROTOCOL_DOS_OBSERVATION_GAP){w->coverage|=COMMON_PROTOCOL_TASK_TRACE_GAP_OBSERVATION;return 0;}
     if(!e->occurrence || !e->psp || e->psp>65535 ||
-       (e->event!=DOS_OBSERVATION_ENTER && e->event!=DOS_OBSERVATION_EXIT))return ERROR_INVALID_DATA;
+       (e->event!=COMMON_PROTOCOL_DOS_OBSERVATION_ENTER && e->event!=COMMON_PROTOCOL_DOS_OBSERVATION_EXIT))return ERROR_INVALID_DATA;
     FACTS(s,i){
         Fact *f=FACT(i);
         if(f->process || f->generation!=g || f->direct!=e->direct)continue;
-        if(f->row.relation==TASK_TRACE_DIRECT)root=f;
+        if(f->row.relation==COMMON_PROTOCOL_TASK_TRACE_DIRECT)root=f;
         if(f->occurrence==e->occurrence)known=f;
         if(e->parent && f->occurrence==e->parent)parent=f;
     }
     if(!root)return ERROR_NOT_FOUND;
-    if(e->event==DOS_OBSERVATION_EXIT){
+    if(e->event==COMMON_PROTOCOL_DOS_OBSERVATION_EXIT){
         if(known && known->row.dos_psp!=e->psp)return ERROR_INVALID_DATA;
         if(known)discard(s,known);
         return 0;
@@ -158,9 +158,9 @@ static DWORD dos_event(Service *s,Watch *w,DWORD g,const common_dos_observation 
         f=insert_fact(s,g,e->direct,NULL);
         if(!f)return ERROR_NOT_ENOUGH_QUOTA;
         f->row.parent=parent ? parent->row.node : e->direct;
-        f->row.source=TASK_TRACE_SOURCE_DOS;
-        f->row.relation=TASK_TRACE_OBSERVED;
-        f->row.state=TASK_TRACE_UNCERTAIN;
+        f->row.source=COMMON_PROTOCOL_TASK_TRACE_SOURCE_DOS;
+        f->row.relation=COMMON_PROTOCOL_TASK_TRACE_OBSERVED;
+        f->row.state=COMMON_PROTOCOL_TASK_TRACE_UNCERTAIN;
         f->row.task=e->psp;
         wcsncpy_s(f->row.image,ARRAYSIZE(f->row.image),e->image,ARRAYSIZE(e->image)-1);
     }
@@ -176,7 +176,7 @@ DWORD OpenNtBaseServiceObserveDosEvent(Peer *c,DWORD pid,DWORD g,const common_do
     Watch *w=service_find_worker_watch(s,g);
     DWORD error=ERROR_ACCESS_DENIED;
     if(OpenNtBaseServicePeer(c,pid,g) && w && !w->wow && w->kind==OPENNT_BASE_WORKER_DOS){
-        if(gap)w->coverage|=TASK_TRACE_GAP_OBSERVATION;
+        if(gap)w->coverage|=COMMON_PROTOCOL_TASK_TRACE_GAP_OBSERVATION;
         error=dos_event(s,w,g,e);
     }
     LeaveCriticalSection(&s->lock);
@@ -188,7 +188,7 @@ void service_observation_copy(Service *s,DWORD g,WORKER_TRACE_NODE *rows,uint32_
     FACTS(s,i){
         Fact *f=FACT(i);
         if(f->generation!=g)continue;
-        if(*count==TASK_TRACE_MAX_NODES){*coverage|=TASK_TRACE_TRUNCATED;break;}
+        if(*count==COMMON_PROTOCOL_TASK_TRACE_MAX_NODES){*coverage|=COMMON_PROTOCOL_TASK_TRACE_TRUNCATED;break;}
         rows[(*count)++]=f->row;
     }
 }
@@ -201,14 +201,14 @@ DWORD service_observation_native_tree(Service *s,DTASKMGR_WORKER **rows,uint32_t
          * authenticated worker/request key. Only add hook descendants. */
         if(!f->process || f->gui_root)continue;
         DTASKMGR_WORKER r={0};
-        r.key=(DTASKMGR_KEY){s->management_epoch,MANAGEMENT_NATIVE_TASK,f->generation,f->row.node};
+        r.key=(DTASKMGR_KEY){s->management_epoch,COMMON_PROTOCOL_MANAGEMENT_NATIVE_TASK,f->generation,f->row.node};
         r.kind=f->row.kind;
         r.process_id=f->row.process_id;
         r.started_filetime=f->row.created_filetime;
-        r.state=r.display_state=MANAGEMENT_BUSY;
+        r.state=r.display_state=COMMON_PROTOCOL_MANAGEMENT_BUSY;
         wcscpy_s(r.image,ARRAYSIZE(r.image),f->row.image);
         if(f->row.parent)r.parent=(DTASKMGR_KEY){s->management_epoch,
-            f->gui_child ? MANAGEMENT_GUI_TARGET : MANAGEMENT_NATIVE_TASK,
+            f->gui_child ? COMMON_PROTOCOL_MANAGEMENT_GUI_TARGET : COMMON_PROTOCOL_MANAGEMENT_NATIVE_TASK,
             f->generation,f->gui_child ? f->direct : f->row.parent};
         DWORD error=service_append_management(rows,n,cap,&r);
         if(error)return error;

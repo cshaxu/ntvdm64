@@ -1,7 +1,7 @@
 /* Production archive, real pipes/events/threads; no Console or service.
  * The attachment client is a local fixture, not RPC acceptance. */
 #include "frontend-base/channel.h"
-#include "common/base_srv/frontend_client.h"
+#include "common/base-srv/frontend_client_interface.h"
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
@@ -14,7 +14,7 @@ typedef struct fixture {
     volatile LONG finished,calls;
 } fixture;
 static DWORD bind_host(void *context){return ((fixture *)context)->bind_error;}
-DWORD OpenNtBaseClientAttachFrontendRequest(const common_frontend_key *key,DWORD request,HANDLE pipe,HANDLE ready)
+DWORD common_base_srv_client_attach_frontend_request(const common_frontend_key *key,DWORD request,HANDLE pipe,HANDLE ready)
 {
     fixture *f=CONTAINING_RECORD(key,fixture,key);
     CHECK(request==17 && ready);

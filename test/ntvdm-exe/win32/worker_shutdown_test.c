@@ -31,8 +31,8 @@ static void run_case(unsigned mode,DWORD expected,BOOL acknowledge)
     swprintf_s(command,MAX_PATH+96,L"\"%s\" --close %u %Iu",image,mode,(ULONG_PTR)closed);
     CHECK(CreateProcessW(image,command,NULL,NULL,TRUE,CREATE_NO_WINDOW,NULL,NULL,&startup,&process));
     if(process.hProcess) {
-        CHECK(WaitForSingleObject(process.hProcess,OPENNT_LIFECYCLE_GRACE_MS+5000)==WAIT_OBJECT_0);
-        if(mode==2)CHECK(GetTickCount64()-start>=OPENNT_LIFECYCLE_GRACE_MS-50);
+        CHECK(WaitForSingleObject(process.hProcess,COMMON_PROTOCOL_LIFECYCLE_GRACE_MS+5000)==WAIT_OBJECT_0);
+        if(mode==2)CHECK(GetTickCount64()-start>=COMMON_PROTOCOL_LIFECYCLE_GRACE_MS-50);
         CHECK(GetExitCodeProcess(process.hProcess,&result) && result==expected);
         CHECK(WaitForSingleObject(closed,0)==(acknowledge ? WAIT_OBJECT_0 : WAIT_TIMEOUT));
         if(result==STILL_ACTIVE)TerminateProcess(process.hProcess,ERROR_TIMEOUT);

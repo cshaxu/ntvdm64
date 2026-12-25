@@ -70,7 +70,7 @@ int main(void)
         current_watch=NULL;ZeroMemory(created,sizeof(created));
         uint64_t reservation;
         assert(!OpenNtBaseReservationCreateKind(service->reservations,1,1,0,(HANDLE)(ULONG_PTR)1,
-            OPENNT_BASE_WORKER_NATIVE,OPENNT_BASE_NATIVE_LAUNCH_WIN32_CUI,&reservation));
+            OPENNT_BASE_WORKER_NATIVE,COMMON_PROTOCOL_NATIVE_LAUNCH_WIN32_CUI,&reservation));
         assert(!OpenNtBaseReservationPrepareWorker(service->reservations,reservation,1,1,GetCurrentProcess()));
         root.embedded=TRUE;route.root=&root;route.worker=GetCurrentProcess();
         if(failure==5)InsertTailList(&service->frontend_routes,&route.link);

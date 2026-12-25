@@ -7,9 +7,9 @@
 #include <stddef.h>
 #include "resource_attachment.h"
 #include "rpc_security.h"
-#include "common/base_srv/scope_internal.h"
+#include "common/base-srv/scope_interface.h"
 #include "compat/base/vdm_receipt_interface.h"
-#include "common/protocol/vdm_protocol.h"
+#include "common/protocol/vdm_protocol_interface.h"
 
 void *__RPC_USER midl_user_allocate(size_t size) { return malloc(size); }
 void __RPC_USER midl_user_free(void *value) { free(value); }
@@ -48,7 +48,7 @@ DWORD test_registration_finish(void);
 DWORD test_registration_first(ULONG *);
 DWORD test_registration_check(VDM_CHECK *,ULONG *,ULONG *);
 static RPC_BINDING_HANDLE downstream;
-static broker_rpc_scope serverScope;
+static common_base_srv_broker_rpc_scope serverScope;
 static compat_base_broker_vdm_receipts receipts;
 static DWORD registeredPeer;
 error_status_t Server_CheckAndAbort(handle_t binding,HANDLE process,VDM_CHECK *request,ULONG *task,ULONG *state)
@@ -161,7 +161,7 @@ int main(int argc, char **argv)
         HANDLE token;
         BOOL captured;
         if (!OpenProcessToken(GetCurrentProcess(),TOKEN_QUERY,&token)) return 5;
-        captured=broker_rpc_token_scope(token,&serverScope);
+        captured=common_base_srv_broker_rpc_token_scope(token,&serverScope);
         CloseHandle(token);
         if (!captured) return 5;
     }

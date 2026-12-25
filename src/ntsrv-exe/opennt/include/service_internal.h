@@ -6,7 +6,7 @@
 #include "compat/base/base_process_interface.h"
 #include <base_dispatch.h>
 #include <base_reservation.h>
-#include "common/base_srv/base_command.h"
+#include "common/base-srv/base_command_interface.h"
 #include "compat/server/base_resource_scope_interface.h"
 #include "../../../compat/base/base_interactive_interface.h"
 #include "../../../compat/worker/nt_event_declarations_interface.h"
@@ -14,7 +14,7 @@
 #include "compat/base/vdm_receipt_interface.h"
 #include "ntsrv-exe/transport/worker_spawn.h"
 #include "ntsrv-exe/transport/frontend_admission.h"
-#include "common/protocol/frontend_lifecycle.h"
+#include "common/protocol/frontend_lifecycle_interface.h"
 #include <stdio.h>
 #define SERVICE_OBSERVATION_MAX 1024u
 DWORD service_allocate_console(OPENNT_BASE_SERVICE *,HANDLE *);
@@ -60,7 +60,7 @@ typedef struct OPENNT_FRONTEND_INSTANCE {
     OPENNT_BASE_CONNECTION *owner;
     LIST_ENTRY instance_link;
     common_frontend_key key;
-    common_frontend_location location;
+    common_protocol_frontend_location location;
     BOOL registered,embedded;
     HANDLE console;
     OPENNT_FRONTEND_ASSOCIATION *association;
@@ -282,7 +282,7 @@ void service_advance_terminal_root_retire(OPENNT_BASE_SERVICE *service,uint64_t 
 DWORD service_bind_existing_console(OPENNT_BASE_CONNECTION *connection);
 void service_observation_bind(OPENNT_BASE_SERVICE *,DWORD,DWORD,HANDLE);
 uint64_t service_observation_direct_id(OPENNT_BASE_SERVICE *,DWORD,DWORD);
-void service_observation_copy(OPENNT_BASE_SERVICE *,DWORD,common_task_trace_node *,
+void service_observation_copy(OPENNT_BASE_SERVICE *,DWORD,common_protocol_task_trace_node *,
     uint32_t *,uint32_t *);
 void service_observation_stop(OPENNT_BASE_SERVICE *);
 void service_observation_prune(OPENNT_BASE_SERVICE *);

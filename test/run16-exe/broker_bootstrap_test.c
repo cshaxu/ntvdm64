@@ -52,8 +52,8 @@ static DWORD WINAPI test_wait(HANDLE handle, DWORD interval)
 static BOOL WINAPI test_exit(HANDLE handle, LPDWORD code)
 { CHECK(handle==(HANDLE)1 && child_exited && !process_closed); *code=terminal; return TRUE; }
 
-#define NtvdmBaseConnectExecution test_connect
-#define broker_package_check_image test_package_check_image
+#define common_base_srv_connect_execution test_connect
+#define common_base_srv_broker_package_check_image test_package_check_image
 #define GetTickCount64 test_clock
 #define CreateProcessW test_create
 #define CloseHandle test_close

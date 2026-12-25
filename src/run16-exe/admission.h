@@ -1,5 +1,5 @@
 #pragma once
-#include "common/protocol/native_launch_type.h"
+#include "common/protocol/native_launch_type_interface.h"
 
 typedef struct {
     PCWSTR command;

@@ -2,14 +2,14 @@
 #define _WIN32_WINNT 0x0A00
 #endif
 #include "native_process.h"
-#include "common/protocol/command_environment.h"
+#include "common/protocol/command_environment_interface.h"
 #include "lib-win32/process-launch/attributes_interface.h"
 #include <stdlib.h>
 #include <wchar.h>
 
 static PWSTR child_environment(VDM_TEXT block,HANDLE *caps)
 {
-    static const PCWSTR keys[]={L"" COMMAND_FRONTEND L"=",L"" COMMAND_EXECUTION L"="};
+    static const PCWSTR keys[]={L"" COMMON_PROTOCOL_COMMAND_FRONTEND L"=",L"" COMMON_PROTOCOL_COMMAND_EXECUTION L"="};
     /* Each replacement fits its key, two hex digits per byte and a NUL. */
     size_t room=block.size;
     if(caps[0])room+=wcslen(keys[0])+wcslen(keys[1])+4*sizeof(HANDLE)+2;
@@ -18,7 +18,7 @@ static PWSTR child_environment(VDM_TEXT block,HANDLE *caps)
     PWSTR dst=env;
     for(PCWSTR p=block.data;*p;) {
         size_t len=wcslen(p)+1;
-        if(!command_binding_entry(p)) {
+        if(!common_protocol_command_binding_entry(p)) {
             wmemcpy(dst,p,len);
             dst+=len;
         }

@@ -90,7 +90,7 @@ worker_trace(dpmi-lifecycle original-mvdm-dpmi32.lib obj/dpmi/dpmi32.obj dpmi_di
 worker_trace(dpmi-pointer original-mvdm-dpmi32.lib obj/dpmi/int21map.obj dpmi_pointer_trace)
 worker_trace(dpmi-ioctl original-mvdm-dpmi32.lib obj/dpmi/int21map.obj dpmi_ioctl_boundary)
 worker_trace(dpmi-xmem-failure original-mvdm-dpmi32.lib obj/dpmi/xmem.obj dpmi_xmem_failure)
-worker_trace(command-client base-rpc-client-launch.lib obj/run16/rpc_client_launch.obj ntvdm_command_client_diagnostic)
+worker_trace(command-client common-base-srv-client-launch.lib obj/run16/rpc_client_launch.obj ntvdm_command_client_diagnostic)
 # Preserve the existing DOS identity witness without scraping generated Ninja.
 # The diagnostic archive replaces exactly the observer member in product order.
 worker_trace(dos-identity softpc-bindings.lib obj/adapter-softpc/ntvdm_dos_observer.obj

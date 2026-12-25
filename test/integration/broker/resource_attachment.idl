@@ -6,7 +6,7 @@ import "wtypes.idl";
 ]
 interface resource_attachment
 {
-#include "vdm_protocol.h"
+#include "vdm_protocol_interface.h"
     error_status_t CheckAndAbort(
         [in] handle_t binding,
         [in, system_handle(sh_process)] HANDLE process,

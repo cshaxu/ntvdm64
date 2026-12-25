@@ -108,10 +108,10 @@ int fixture_parent_resume_origin(void)
     root->process.fVDM=TRUE;
     ORIGIN_CHECK(!service_prepare_parent_resume(caller,root->frontend.key.instance,&required) && !required);
     ORIGIN_CHECK(!OpenNtBaseServiceSubmitNativeRequest(caller,children[1].dwProcessId,cg,
-        OPENNT_BASE_NATIVE_REQUEST_PARENT_RESUME,root->frontend.capability,NULL,&target,&receipt,&request));
+        COMMON_CODEC_NATIVE_REQUEST_PARENT_RESUME,root->frontend.capability,NULL,&target,&receipt,&request));
     ORIGIN_CHECK(!target && !receipt && !request && !caller->dos_completion_read);
     ORIGIN_CHECK(OpenNtBaseServiceSubmitNativeRequest(caller,children[1].dwProcessId,cg,
-        OPENNT_BASE_NATIVE_REQUEST_PARENT_RESUME,root->frontend.capability,NULL,&target,&receipt,&request)==ERROR_INVALID_STATE);
+        COMMON_CODEC_NATIVE_REQUEST_PARENT_RESUME,root->frontend.capability,NULL,&target,&receipt,&request)==ERROR_INVALID_STATE);
     caller->dos_completion_read=TRUE;
     root->process.fVDM=FALSE;
     caller->execution_worker_generation=MAXDWORD;
@@ -179,8 +179,8 @@ int fixture_management_gui(void)
     EnterCriticalSection(&service->lock);
     worker->native_worker=TRUE;
     worker->native_gui_launcher=TRUE;
-    record->native_type=sizeof(void *)==8 ? OPENNT_BASE_NATIVE_LAUNCH_WIN64_GUI :
-        OPENNT_BASE_NATIVE_LAUNCH_WIN32_GUI;
+    record->native_type=sizeof(void *)==8 ? COMMON_PROTOCOL_NATIVE_LAUNCH_WIN64_GUI :
+        COMMON_PROTOCOL_NATIVE_LAUNCH_WIN32_GUI;
     InsertTailList(&worker->win32records,&record->link);
     LeaveCriticalSection(&service->lock);
     {DWORD bind=OpenNtBaseServiceBindNativeTarget(worker,carrier.dwProcessId,generation,17,target.hProcess,receipt);
@@ -190,10 +190,10 @@ int fixture_management_gui(void)
     RemoveEntryList(&record->link);InsertTailList(&service->gui_records,&record->link);
     LeaveCriticalSection(&service->lock);
     GUI_CHECK(!OpenNtBaseServiceSnapshotCopy(service,&epoch,&tree,&count) && count==1);
-    GUI_CHECK(tree[0].key.category==MANAGEMENT_GUI_TARGET && tree[0].key.generation==generation &&
+    GUI_CHECK(tree[0].key.category==COMMON_PROTOCOL_MANAGEMENT_GUI_TARGET && tree[0].key.generation==generation &&
         tree[0].key.object==17 && !tree[0].parent.category && !tree[0].depth &&
         tree[0].process_id==target.dwProcessId && tree[0].kind==
-        (sizeof(void *)==8 ? MANAGEMENT_KIND_WIN64 : MANAGEMENT_KIND_WIN32) &&
+        (sizeof(void *)==8 ? COMMON_PROTOCOL_MANAGEMENT_KIND_WIN64 : COMMON_PROTOCOL_MANAGEMENT_KIND_WIN32) &&
         !tree[0].actions && tree[0].started_filetime && tree[0].image[0]);
     key=tree[0].key;++key.object;
     GUI_CHECK(OpenNtBaseServiceCloseManagementNode(service,&key)==ERROR_NOT_FOUND);
@@ -468,7 +468,7 @@ int fixture_prepared_native_root_loss(void)
     PREPARED_CHECK(root->frontend.capability);
     PREPARED_CHECK(!OpenNtBaseServiceReportConsoleMembers(root,member,root_generation,1,&member));
     PREPARED_CHECK(!OpenNtBaseServiceCreateNativeReservation(root,member,root_generation,
-        OPENNT_BASE_NATIVE_LAUNCH_WIN32_CUI,&reservation));
+        COMMON_PROTOCOL_NATIVE_LAUNCH_WIN32_CUI,&reservation));
     PREPARED_CHECK(GetModuleFileNameW(NULL,image,ARRAYSIZE(image)));
     swprintf_s(command,ARRAYSIZE(command),L"\"%ls\" --reservation-child",image);
     PREPARED_CHECK(CreateProcessW(NULL,command,NULL,NULL,FALSE,CREATE_SUSPENDED|CREATE_NO_WINDOW,
@@ -572,16 +572,16 @@ int fixture_io_authority(void)
         InsertTailList(&service->frontend_routes,&routes[index]->link);
     }
     IO_CHECK(OpenNtBaseServiceWorkerIoTransition(workers[0],children[0].dwProcessId,generations[0],
-        WORKER_IO_ACQUIRE)==ERROR_ACCESS_DENIED);
+        COMMON_PROTOCOL_WORKER_IO_ACQUIRE)==ERROR_ACCESS_DENIED);
     IO_CHECK(!root->frontend.io_route);
     EnterCriticalSection(&service->lock);
     index=service_authorize_worker_io(workers[0],children[0].dwProcessId);
     LeaveCriticalSection(&service->lock);
     IO_CHECK(!index);
-    IO_CHECK(!OpenNtBaseServiceWorkerIoTransition(workers[0],children[0].dwProcessId,generations[0],WORKER_IO_ACQUIRE));
+    IO_CHECK(!OpenNtBaseServiceWorkerIoTransition(workers[0],children[0].dwProcessId,generations[0],COMMON_PROTOCOL_WORKER_IO_ACQUIRE));
     IO_CHECK(root->frontend.io_route==routes[0]);
     IO_CHECK(OpenNtBaseServiceWorkerIoTransition(workers[0],children[0].dwProcessId,
-        generations[0],WORKER_IO_RELEASE_BEGIN)==ERROR_ACCESS_DENIED);
+        generations[0],COMMON_PROTOCOL_WORKER_IO_RELEASE_BEGIN)==ERROR_ACCESS_DENIED);
     {
         OPENNT_BASE_WIN32RECORD *parent,*child;
         DWORD decision=99;
@@ -592,52 +592,52 @@ int fixture_io_authority(void)
         IO_CHECK(child);child->request=12;
         InsertTailList(&workers[0]->win32records,&child->link);
         IO_CHECK(OpenNtBaseServiceWorkerIoCheckpoint(workers[0],children[0].dwProcessId,
-            generations[0]+1,WORKER_IO_CHECKPOINT_COMPLETE,12,&decision)==ERROR_ACCESS_DENIED);
-        IO_CHECK(decision==WORKER_IO_KEEP);
+            generations[0]+1,COMMON_PROTOCOL_WORKER_IO_CHECKPOINT_COMPLETE,12,&decision)==ERROR_ACCESS_DENIED);
+        IO_CHECK(decision==COMMON_PROTOCOL_WORKER_IO_KEEP);
         IO_CHECK(OpenNtBaseServiceWorkerIoCheckpoint(workers[0],children[0].dwProcessId,
-            generations[0],WORKER_IO_CHECKPOINT_COMPLETE,99,&decision)==ERROR_INVALID_STATE);
+            generations[0],COMMON_PROTOCOL_WORKER_IO_CHECKPOINT_COMPLETE,99,&decision)==ERROR_INVALID_STATE);
         IO_CHECK(!OpenNtBaseServiceWorkerIoCheckpoint(workers[0],children[0].dwProcessId,
-            generations[0],WORKER_IO_CHECKPOINT_COMPLETE,12,&decision));
-        IO_CHECK(decision==WORKER_IO_KEEP && !routes[0]->io_release_ordered);
+            generations[0],COMMON_PROTOCOL_WORKER_IO_CHECKPOINT_COMPLETE,12,&decision));
+        IO_CHECK(decision==COMMON_PROTOCOL_WORKER_IO_KEEP && !routes[0]->io_release_ordered);
         IO_CHECK(OpenNtBaseServiceWorkerIoCheckpoint(workers[0],children[0].dwProcessId,
-            generations[0],WORKER_IO_CHECKPOINT_PAUSE,0,&decision)==ERROR_ACCESS_DENIED);
+            generations[0],COMMON_PROTOCOL_WORKER_IO_CHECKPOINT_PAUSE,0,&decision)==ERROR_ACCESS_DENIED);
         /* Only the last direct completion can receive the service release
          * instruction. It does not yet notify the frontend to close. */
         child->completed=TRUE;
         IO_CHECK(!OpenNtBaseServiceWorkerIoCheckpoint(workers[0],children[0].dwProcessId,
-            generations[0],WORKER_IO_CHECKPOINT_COMPLETE,11,&decision));
-        IO_CHECK(decision==WORKER_IO_RELEASE && routes[0]->io_release_ordered &&
+            generations[0],COMMON_PROTOCOL_WORKER_IO_CHECKPOINT_COMPLETE,11,&decision));
+        IO_CHECK(decision==COMMON_PROTOCOL_WORKER_IO_RELEASE && routes[0]->io_release_ordered &&
             !routes[0]->io_releasing && !routes[0]->io_frontend_closed);
         EnterCriticalSection(&service->lock);
         index=service_authorize_worker_io(workers[0],children[0].dwProcessId);
         LeaveCriticalSection(&service->lock);
         IO_CHECK(index==ERROR_BUSY);
         IO_CHECK(OpenNtBaseServiceWorkerIoTransition(workers[0],children[0].dwProcessId,
-            generations[0],WORKER_IO_ACQUIRE)==ERROR_BUSY);
+            generations[0],COMMON_PROTOCOL_WORKER_IO_ACQUIRE)==ERROR_BUSY);
         IO_CHECK(root->frontend.io_route==routes[0] && !routes[0]->io_releasing);
     }
     IO_CHECK(OpenNtBaseServiceWorkerIoTransition(workers[1],children[1].dwProcessId,generations[1],
-        WORKER_IO_ACQUIRE)==ERROR_ACCESS_DENIED);
+        COMMON_PROTOCOL_WORKER_IO_ACQUIRE)==ERROR_ACCESS_DENIED);
     IO_CHECK(WaitForSingleObject(workers[0]->worker_io_release,0)==WAIT_TIMEOUT);
     EnterCriticalSection(&service->lock);
     index=service_authorize_worker_io(workers[1],children[1].dwProcessId);
     LeaveCriticalSection(&service->lock);
     IO_CHECK(!index && WaitForSingleObject(workers[0]->worker_io_release,0)==WAIT_OBJECT_0);
     acquire.worker=workers[1];acquire.pid=children[1].dwProcessId;
-    acquire.generation=generations[1];acquire.action=WORKER_IO_ACQUIRE;
+    acquire.generation=generations[1];acquire.action=COMMON_PROTOCOL_WORKER_IO_ACQUIRE;
     acquire.entered=CreateEventW(NULL,TRUE,FALSE,NULL);IO_CHECK(acquire.entered);
     acquire_thread=CreateThread(NULL,0,fixture_io_transition,&acquire,0,NULL);IO_CHECK(acquire_thread);
     IO_CHECK(WaitForSingleObject(acquire.entered,5000)==WAIT_OBJECT_0);
     IO_CHECK(WaitForSingleObject(acquire_thread,25)==WAIT_TIMEOUT);
     IO_CHECK(WaitForSingleObject(workers[0]->worker_io_release,0)==WAIT_TIMEOUT);
     IO_CHECK(root->frontend.io_route==routes[0]);
-    IO_CHECK(!OpenNtBaseServiceWorkerIoTransition(workers[0],children[0].dwProcessId,generations[0],WORKER_IO_RELEASE_BEGIN));
+    IO_CHECK(!OpenNtBaseServiceWorkerIoTransition(workers[0],children[0].dwProcessId,generations[0],COMMON_PROTOCOL_WORKER_IO_RELEASE_BEGIN));
     IO_CHECK(WaitForSingleObject(root->frontend.capability,0)==WAIT_OBJECT_0);
     request=MAXDWORD;
     IO_CHECK(!OpenNtBaseServiceFrontendRequestInstance(root,GetCurrentProcessId(),root_generation,&root->frontend.key,&request,&endpoint));
     IO_CHECK(!request && !endpoint && root->frontend.io_route==routes[0]);
     release.worker=workers[0];release.pid=children[0].dwProcessId;
-    release.generation=generations[0];release.action=WORKER_IO_RELEASED;
+    release.generation=generations[0];release.action=COMMON_PROTOCOL_WORKER_IO_RELEASED;
     release.entered=CreateEventW(NULL,TRUE,FALSE,NULL);IO_CHECK(release.entered);
     release_thread=CreateThread(NULL,0,fixture_io_transition,&release,0,NULL);IO_CHECK(release_thread);
     IO_CHECK(WaitForSingleObject(release.entered,5000)==WAIT_OBJECT_0);
@@ -650,7 +650,7 @@ int fixture_io_authority(void)
     IO_CHECK(WaitForSingleObject(acquire_thread,5000)==WAIT_OBJECT_0 && !acquire.error);
     IO_CHECK(root->frontend.io_route==routes[1] && !routes[0]->io_requested);
     IO_CHECK(OpenNtBaseServiceWorkerIoTransition(workers[0],children[0].dwProcessId,generations[0],
-        WORKER_IO_ACQUIRE)==ERROR_ACCESS_DENIED);
+        COMMON_PROTOCOL_WORKER_IO_ACQUIRE)==ERROR_ACCESS_DENIED);
     /* A finished physical connection is not an unaccepted DOS startup.
      * Launcher rundown must retain the resident worker/root association. */
     routes[0]->native_worker=FALSE;routes[0]->request=generations[0];
@@ -666,7 +666,7 @@ int fixture_io_authority(void)
         LeaveCriticalSection(&service->lock);
         IO_CHECK(!index && routes[1]->io_release_ordered);
         IO_CHECK(!OpenNtBaseServiceWorkerIoTransition(workers[1],children[1].dwProcessId,
-            generations[1],WORKER_IO_RELEASE_BEGIN));
+            generations[1],COMMON_PROTOCOL_WORKER_IO_RELEASE_BEGIN));
         IO_CHECK(TerminateProcess(children[1].hProcess,ERROR_PROCESS_ABORTED));
         IO_CHECK(WaitForSingleObject(children[1].hProcess,5000)==WAIT_OBJECT_0);
         IO_CHECK(!OpenNtBaseServiceReconcileFrontends(service));
@@ -680,7 +680,7 @@ int fixture_io_authority(void)
             root_generation,&root->frontend.key));
         IO_CHECK(!root->frontend.io_route);
         IO_CHECK(!OpenNtBaseServiceWorkerIoTransition(workers[0],children[0].dwProcessId,
-            generations[0],WORKER_IO_ACQUIRE));
+            generations[0],COMMON_PROTOCOL_WORKER_IO_ACQUIRE));
         IO_CHECK(root->frontend.io_route==routes[0]);
         routes[0]->delivered=TRUE;
         IO_CHECK(!OpenNtBaseServiceFrontendUsage(root,GetCurrentProcessId(),root_generation,&pending,&tasks));
@@ -724,7 +724,7 @@ int fixture_native_command_distinct_context(void)
     OPENNT_FRONTEND_ROUTE route={0};
     HANDLE self=NULL,execution=NULL,sender=NULL,delivered_execution=NULL,frontend=NULL;
     WCHAR image[MAX_PATH],command[MAX_PATH+32];
-    run16_native_start payload={L"fixture.exe",L"OK",L".",L""};
+    common_codec_run16_native_start payload={L"fixture.exe",L"OK",L".",L""};
     VDM_NATIVE view={0},actual={0};
     DWORD root_generation=0,launcher_generation=0,worker_generation=0,request=0,index;
     BOOL route_linked=FALSE,result=FALSE,locked=FALSE;
@@ -769,23 +769,23 @@ int fixture_native_command_distinct_context(void)
         &launcher->channel_frontend,SYNCHRONIZE,FALSE,0));
     CONTEXT_CHECK(DuplicateHandle(GetCurrentProcess(),execution,GetCurrentProcess(),
         &launcher->frontend_execution,SYNCHRONIZE,FALSE,0));
-    CONTEXT_CHECK(!native_launch_view(&view,&payload));
-    CONTEXT_CHECK(!native_launch_copy(&launcher->native_command,&view));
+    CONTEXT_CHECK(!common_codec_native_launch_view(&view,&payload));
+    CONTEXT_CHECK(!common_codec_native_launch_copy(&launcher->native_command,&view));
     launcher->native_command_pending=TRUE;
     launcher->channel_worker_generation=worker_generation;
     launcher->frontend_channel_root=root->frontend.key.instance;
     LeaveCriticalSection(&service->lock);locked=FALSE;
     CONTEXT_CHECK(!service_take_native_command(worker,children[1].dwProcessId,worker_generation,
         &actual,&sender,&delivered_execution,&frontend,&request,&index));
-    CONTEXT_CHECK(!native_launch_validate(&actual) && !wcscmp(actual.fields[1].data,payload.command) &&
+    CONTEXT_CHECK(!common_codec_native_launch_validate(&actual) && !wcscmp(actual.fields[1].data,payload.command) &&
         compare(delivered_execution,execution) && compare(frontend,root->frontend.capability));
     CloseHandle(sender);sender=NULL;CloseHandle(delivered_execution);delivered_execution=NULL;
     CloseHandle(frontend);frontend=NULL;
-    native_launch_free(&actual);
+    common_codec_native_launch_free(&actual);
     /* An unissued locator cannot masquerade as the root's distinct context. */
     EnterCriticalSection(&service->lock);locked=TRUE;
     launcher->console=(HANDLE)(ULONG_PTR)0x4516;
-    CONTEXT_CHECK(!native_launch_copy(&launcher->native_command,&view));
+    CONTEXT_CHECK(!common_codec_native_launch_copy(&launcher->native_command,&view));
     launcher->native_command_pending=TRUE;launcher->channel_worker_generation=worker_generation;
     launcher->frontend_channel_root=root->frontend.key.instance;
     CONTEXT_CHECK(DuplicateHandle(GetCurrentProcess(),root->frontend.capability,GetCurrentProcess(),
@@ -796,7 +796,7 @@ int fixture_native_command_distinct_context(void)
     CONTEXT_CHECK(!sender && !delivered_execution && !frontend && !actual.fields[1].data);
     result=TRUE;
 done:
-    native_launch_free(&actual);
+    common_codec_native_launch_free(&actual);
     if(locked)LeaveCriticalSection(&service->lock);
     if(sender)CloseHandle(sender);if(delivered_execution)CloseHandle(delivered_execution);if(frontend)CloseHandle(frontend);
     if(route_linked) {EnterCriticalSection(&service->lock);RemoveEntryList(&route.link);LeaveCriticalSection(&service->lock);}
@@ -912,7 +912,7 @@ int fixture_borrowed_console_identity_loss(void)
 }
 
 static DWORD fixture_register_embedded(OPENNT_BASE_CONNECTION *connection,DWORD pid,DWORD generation,
-    const common_frontend_location *location,common_frontend_key *key,HANDLE *notification,HANDLE *changed)
+    const common_protocol_frontend_location *location,common_frontend_key *key,HANDLE *notification,HANDLE *changed)
 {
     DWORD error=OpenNtBaseServiceRegisterEmbeddedFrontend(connection,pid,generation,location,
         key,notification,changed);
@@ -932,7 +932,7 @@ int fixture_frontend_instances(void)
     BOOL inserted[3]={0};
     DWORD generations[4]={0},i,j,result=1,request=0,action=0,before=0,after=0;
     common_frontend_key keys[2]={{0}},invalid={0},extra={0};
-    common_frontend_location location={10,1};
+    common_protocol_frontend_location location={10,1};
     HANDLE notifications[2]={0},changes[2]={0},temp=NULL,other=NULL,worker=NULL;
     HANDLE read=NULL,write=NULL,ready=NULL,pipe=NULL,frontend=NULL,received_ready=NULL;
     OPENNT_FRONTEND_ROUTE *routes[2]={0};
@@ -992,7 +992,7 @@ int fixture_frontend_instances(void)
         j=service_authorize_worker_io(connections[i+1],children[i+1].dwProcessId);
         LeaveCriticalSection(&service->lock);INSTANCE_CHECK(!j);
         INSTANCE_CHECK(!OpenNtBaseServiceWorkerIoTransition(connections[i+1],children[i+1].dwProcessId,
-            generations[i+1],WORKER_IO_ACQUIRE));
+            generations[i+1],COMMON_PROTOCOL_WORKER_IO_ACQUIRE));
     }
     /* First route represents a nested DOS launch from connections[3]. */
     routes[0]->native_worker=connections[1]->native_worker=FALSE;
@@ -1010,14 +1010,14 @@ int fixture_frontend_instances(void)
         &pipe,&frontend,&action,&received_ready) && action==keys[0].generation);
     CloseHandle(pipe);pipe=NULL;CloseHandle(frontend);frontend=NULL;CloseHandle(received_ready);received_ready=NULL;
     EnterCriticalSection(&service->lock);routes[0]->io_release_ordered=TRUE;LeaveCriticalSection(&service->lock);
-    INSTANCE_CHECK(!OpenNtBaseServiceWorkerIoTransition(connections[1],children[1].dwProcessId,generations[1],WORKER_IO_RELEASE_BEGIN));
+    INSTANCE_CHECK(!OpenNtBaseServiceWorkerIoTransition(connections[1],children[1].dwProcessId,generations[1],COMMON_PROTOCOL_WORKER_IO_RELEASE_BEGIN));
     INSTANCE_CHECK(!OpenNtBaseServiceFrontendIoDisconnectedInstance(connections[0],children[0].dwProcessId,generations[0],&keys[0]));
     INSTANCE_CHECK(roots[0]->io_route==routes[0] && roots[1]->io_route==routes[1]);
-    INSTANCE_CHECK(!OpenNtBaseServiceWorkerIoTransition(connections[1],children[1].dwProcessId,generations[1],WORKER_IO_RELEASED));
+    INSTANCE_CHECK(!OpenNtBaseServiceWorkerIoTransition(connections[1],children[1].dwProcessId,generations[1],COMMON_PROTOCOL_WORKER_IO_RELEASED));
     INSTANCE_CHECK(!roots[0]->io_route && roots[1]->io_route==routes[1]);
     /* Restore the outer DOS shell. The completed launcher disconnects
      * between reacquisition and delivery of the new pipe. */
-    INSTANCE_CHECK(!OpenNtBaseServiceWorkerIoTransition(connections[1],children[1].dwProcessId,generations[1],WORKER_IO_ACQUIRE));
+    INSTANCE_CHECK(!OpenNtBaseServiceWorkerIoTransition(connections[1],children[1].dwProcessId,generations[1],COMMON_PROTOCOL_WORKER_IO_ACQUIRE));
     INSTANCE_CHECK(!OpenNtBaseServiceDisconnect(connections[3]));connections[3]=NULL;
     INSTANCE_CHECK(OpenNtBaseServiceTakeFrontend(connections[1],children[1].dwProcessId,generations[1],
         &pipe,&frontend,&action,&received_ready)==ERROR_NOT_READY);
@@ -1036,7 +1036,7 @@ int fixture_frontend_instances(void)
     INSTANCE_CHECK(OpenNtBaseServiceUnregisterFrontendInstance(connections[0],children[0].dwProcessId,generations[0],&keys[0])==ERROR_BUSY);
     INSTANCE_CHECK(TerminateProcess(children[1].hProcess,0) && WaitForSingleObject(children[1].hProcess,5000)==WAIT_OBJECT_0);
     INSTANCE_CHECK(!OpenNtBaseServiceReconcileFrontends(service));
-    INSTANCE_CHECK(!OpenNtBaseServiceRetireFrontendInstance(connections[0],children[0].dwProcessId,generations[0],&keys[0],&action) && action==OPENNT_FRONTEND_RETIRE_FINAL_CLOSE);
+    INSTANCE_CHECK(!OpenNtBaseServiceRetireFrontendInstance(connections[0],children[0].dwProcessId,generations[0],&keys[0],&action) && action==COMMON_PROTOCOL_FRONTEND_RETIRE_FINAL_CLOSE);
     INSTANCE_CHECK(!OpenNtBaseServiceUnregisterFrontendInstance(connections[0],children[0].dwProcessId,generations[0],&keys[0]));routes[0]=NULL;roots[0]=NULL;
     INSTANCE_CHECK(OpenNtBaseServiceFrontendRequestInstance(connections[0],children[0].dwProcessId,generations[0],&keys[0],&request,&worker)==ERROR_ACCESS_DENIED);
     INSTANCE_CHECK(!OpenNtBaseServiceFrontendRequestInstance(connections[0],children[0].dwProcessId,generations[0],&keys[1],&request,&worker) && GetProcessId(worker)==children[2].dwProcessId);
@@ -1084,9 +1084,9 @@ static BOOL fixture_vm_groups(OPENNT_BASE_SERVICE *service,OPENNT_BASE_WORKER_WA
     if(OpenNtBaseServiceSnapshotCopy(service,&epoch,&rows,&count))return FALSE;
     for(i=0;i<count;++i) {
         OPENNT_BASE_WORKER_INFO *row=&rows[i];
-        if(row->key.category==MANAGEMENT_FRONTEND && seen_vm)goto done;
-        if(row->key.category==MANAGEMENT_WORKER)++workers;
-        if(row->key.category!=MANAGEMENT_VM_FRONTEND)continue;
+        if(row->key.category==COMMON_PROTOCOL_MANAGEMENT_FRONTEND && seen_vm)goto done;
+        if(row->key.category==COMMON_PROTOCOL_MANAGEMENT_WORKER)++workers;
+        if(row->key.category!=COMMON_PROTOCOL_MANAGEMENT_VM_FRONTEND)continue;
         seen_vm=TRUE;++groups;
         if(row->depth || row->parent.category || row->actions || row->image[0])goto done;
         for(j=1;j<4;++j)if(watches[j].frontend_association->identity==row->key.object)break;
@@ -1095,9 +1095,9 @@ static BOOL fixture_vm_groups(OPENNT_BASE_SERVICE *service,OPENNT_BASE_WORKER_WA
         if(row->key.generation!=association->owner_generation || row->process_id!=association->owner_pid ||
             row->frontend_vm!=association->vm || i+1>=count)goto done;
         OPENNT_BASE_WORKER_INFO *child=&rows[i+1];
-        if(child->key.category!=MANAGEMENT_WORKER || child->key.generation!=watches[j].process.SequenceNumber ||
-            child->depth!=1 || child->parent.category!=MANAGEMENT_VM_FRONTEND || child->parent.object!=row->key.object)goto done;
-        if(!service_frontend_by_identity(service,association->identity) && row->display_state!=MANAGEMENT_MISSING)goto done;
+        if(child->key.category!=COMMON_PROTOCOL_MANAGEMENT_WORKER || child->key.generation!=watches[j].process.SequenceNumber ||
+            child->depth!=1 || child->parent.category!=COMMON_PROTOCOL_MANAGEMENT_VM_FRONTEND || child->parent.object!=row->key.object)goto done;
+        if(!service_frontend_by_identity(service,association->identity) && row->display_state!=COMMON_PROTOCOL_MANAGEMENT_MISSING)goto done;
         if(OpenNtBaseServiceCloseManagementNode(service,&row->key)!=ERROR_NOT_SUPPORTED)goto done;
     }
     ok=groups==3 && workers==4;
@@ -1117,7 +1117,7 @@ int fixture_frontend_chains(void)
         PROCESS_INFORMATION children[6]={0};
         DWORD generations[7]={0};BOOL inserted[4]={0};
         common_frontend_key keys[3]={{0}};
-        common_frontend_location location={0,1};
+        common_protocol_frontend_location location={0,1};
         OPENNT_FRONTEND_INSTANCE *roots[3]={0};
         HANDLE events[6]={0},contexts[2]={0},selected=NULL;
         STARTUPINFOW startup={sizeof(startup)};WCHAR image[MAX_PATH],command[MAX_PATH+40];
@@ -1187,7 +1187,7 @@ int fixture_frontend_chains(void)
         }
         {
             uint64_t saved=service->next_frontend_instance;
-            common_frontend_key failed={0};common_frontend_location exhausted={999,1};
+            common_frontend_key failed={0};common_protocol_frontend_location exhausted={999,1};
             HANDLE notify=NULL,changed=NULL;DWORD before=0,after=0;
             CHAIN_CHECK(GetProcessHandleCount(GetCurrentProcess(),&before));
             service->next_frontend_instance=UINT64_MAX;

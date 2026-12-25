@@ -239,7 +239,7 @@ Object.assign(profiles, {
         target: 'frontend-scope-lifetime-test.exe', unitComponent: 'ntcon-exe', arches: ['x86', 'x64'],
         cases: [one('frontend-scope-lifetime-test', [/PASS completed channels reclaimed; live channel preserved; final join complete/],
             { source: 'test/integration/native-console/frontend_scope_lifetime_test.c' })],
-        after: ['src/ntcon-exe/session_service.c', 'src/common/base_srv/launcher.c', 'src/frontend-base/service.c']
+        after: ['src/ntcon-exe/session_service.c', 'src/common/base-srv/launcher.c', 'src/frontend-base/service.c']
     },
     'native-capture-unit': {
         productGraph: { x86: 'worker', x64: 'launcher' },
@@ -949,31 +949,31 @@ Object.assign(profiles, {
         })],
         after: ['src/lib-win32/process-image/application_search.c', 'src/lib-win32/process-image/application.c']
     },
-    'broker-protocol': {
-        worker: true, target: 'broker-protocol-fixtures', unitComponent: 'common',
-        cases: [one('vdm-protocol-test', ['PASS: typed Check fields', 'PASS: typed Get capacities'], {
-            source: 'test/common/base_srv/vdm_payload_test.c',
+    'common-base-srv-protocol': {
+        worker: true, target: 'common-base-srv-protocol-fixtures', unitComponent: 'common',
+        cases: [one('common-base-srv-base-command-test', ['PASS: typed Check fields', 'PASS: typed Get capacities'], {
+            source: 'test/common/base-srv/base_command_test.c',
             map: [
-                /_OpenNtBaseDecodeCheckCommand\s+.*common-base-srv-bindings:command\.obj/,
-                /_OpenNtBasePrepareGetCommand\s+.*common-base-srv-bindings:command\.obj/,
-                /_OpenNtBaseApplyGetCommand\s+.*common-base-srv-bindings:command\.obj/
+                /_common_base_srv_decode_check_command\s+.*common-base-srv-bindings:command\.obj/,
+                /_common_base_srv_prepare_get_command\s+.*common-base-srv-bindings:command\.obj/,
+                /_common_base_srv_apply_get_command\s+.*common-base-srv-bindings:command\.obj/
             ]
         })]
     },
     'common-rpc-unit-fixtures': {
         worker: true, unitComponent: 'common',
         cases: [
-            one('common-frontend-control-test', [/PASS common frontend-control RPC \d+ checks 0 failures/], {
-                source: 'test/common/rpc/frontend_control_test.c'
+            one('common-base-srv-frontend-client-test', [/PASS common frontend-control RPC \d+ checks 0 failures/], {
+                source: 'test/common/base-srv/frontend_client_test.c'
             }),
-            one('common-management-test', [/common-management: \d+ checks, 0 failures/], {
+            one('common-rpc-management-test', [/common-management: \d+ checks, 0 failures/], {
                 source: 'test/common/rpc/management_test.c'
             }),
-            one('common-native-command-test', [/COMMON-NATIVE-RPC checks=\d+ failures=0/], {
-                source: 'test/common/rpc/native_command_test.c'
+            one('common-base-srv-native-command-test', [/COMMON-NATIVE-RPC checks=\d+ failures=0/], {
+                source: 'test/common/base-srv/native_command_test.c'
             }),
-            one('common-worker-control-test', [/PASS common worker-control RPC \d+ checks 0 failures/], {
-                source: 'test/common/rpc/worker_control_test.c'
+            one('common-base-srv-worker-control-test', [/PASS common worker-control RPC \d+ checks 0 failures/], {
+                source: 'test/common/base-srv/worker_control_test.c'
             })
         ]
     },

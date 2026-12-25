@@ -411,9 +411,9 @@ const profiles = {
         ],
         inOutput: true, timeout: 30000
     },
-    'native-hook-packet': {
+    'common-native-hook-packet': {
         component: 'common', testKind: 'unit',
-        cases: [{ image: 'native-hook-packet' }],
+        cases: [{ image: 'common-native-hook-packet' }],
         architectures: ['x86', 'x64']
     },
     'worker-io-connection': {
@@ -421,9 +421,9 @@ const profiles = {
         cases: [{ image: 'worker-io-connection', marker: /^PASS worker I\/O acquisition/m }],
         architectures: ['x86', 'x64']
     },
-    'native-launch-codec': {
+    'common-codec-native-launch': {
         component: 'common', testKind: 'unit',
-        cases: [{ image: 'native-launch-codec', marker: /^PASS native launch typed fields and ownership/m }],
+        cases: [{ image: 'common-codec-native-launch', marker: /^PASS native launch typed fields and ownership/m }],
         architectures: ['x86', 'x64']
     },
     'netlib-packstr': {

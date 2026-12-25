@@ -3,32 +3,32 @@
 #include "compat/command/command_services_interface.h"
 #include "compat/command/mvdm_command_launch_request_interface.h"
 #include "compat/include/system_root.h"
-#include "common/protocol/command_environment.h"
+#include "common/protocol/command_environment_interface.h"
 #include "console_client.h"
 #include "vdmapi.h"
 #include <stdio.h>
 #include <string.h>
 #include <wchar.h>
 
-#include "common/base_srv/scope.h"
+#include "common/base-srv/scope_interface.h"
 #include "compat/command/mvdm_command_native_child_interface.h"
 #include "lib-win32/process-launch/attributes_interface.h"
 #include "lib-win32/process-launch/child_interface.h"
-#include "common/native-hook/installer.h"
+#include "common/native-hook/installer_interface.h"
 static BOOL create_policy_child(LPCSTR application,LPSTR command,
     LPSECURITY_ATTRIBUTES process_attributes,LPSECURITY_ATTRIBUTES thread_attributes,
     BOOL inherit,DWORD flags,LPVOID environment,LPCSTR directory,
     LPSTARTUPINFOA startup,LPPROCESS_INFORMATION process,HANDLE frontend,HANDLE execution,
     BOOL explicit_handles)
 {
-    nthook_context context;
+    common_native_hook_context context;
     lib_win32_process_launch_attributes attributes={0};
     STARTUPINFOEXA extended={0};
     HANDLE handles[5];
     BOOL created;
-    DWORD error=nthook_context_paths(&context);
+    DWORD error=common_native_hook_context_paths(&context);
     if(error){SetLastError(error);return FALSE;}
-    context.run16_id=broker_run16_id;
+    context.run16_id=common_base_srv_broker_run16_id;
     context.frontend=frontend;context.execution=execution;
     if(explicit_handles){
         handles[0]=frontend;handles[1]=execution;
@@ -48,7 +48,7 @@ static BOOL create_policy_child(LPCSTR application,LPSTR command,
     /* The installer recognizes the pinned Run16 image and gives it a copied
      * launcher payload only. Native images receive their matching-width Hook.
      * Neither the user command tail nor its environment carries this policy. */
-    error=nthook_install(process->hProcess,&context,NATIVE_HOOK_INTERCEPT);
+    error=common_native_hook_install(process->hProcess,&context,COMMON_PROTOCOL_NATIVE_HOOK_INTERCEPT);
     return lib_win32_process_launch_commit(process,error,!(flags&CREATE_SUSPENDED))==ERROR_SUCCESS;
 }
 
@@ -60,8 +60,8 @@ static size_t entry_size(const BYTE *s,BOOL wide)
 /* Filter stale launcher entries without changing any guest or parent strings. */
 static DWORD child_block(const compat_command_child_request *r,HANDLE caps[2],DWORD mask,void **out)
 {
-    static const char *keys[]={COMMAND_FRONTEND "=",COMMAND_EXECUTION "=",
-        CONSOLE_COMMAND_STREAMS_ENTRY,CONSOLE_COMMAND_CWD "="};
+    static const char *keys[]={COMMON_PROTOCOL_COMMAND_FRONTEND "=",COMMON_PROTOCOL_COMMAND_EXECUTION "=",
+        COMMON_PROTOCOL_CONSOLE_COMMAND_STREAMS_ENTRY,COMMON_PROTOCOL_CONSOLE_COMMAND_CWD "="};
     BOOL wide=(r->flags&CREATE_UNICODE_ENVIRONMENT)!=0;
     size_t unit=wide ? sizeof(WCHAR) : 1;
     if(r->guest_directory && (wide || !r->directory))return ERROR_INVALID_PARAMETER;
@@ -78,8 +78,8 @@ static DWORD child_block(const compat_command_child_request *r,HANDLE caps[2],DW
     if(dst){
         for(const BYTE *p=env;p<env+size;){
             BOOL skip;
-            if(wide)skip=command_binding_entry((PCWSTR)p) ||
-                !_wcsnicmp((PCWSTR)p,CONSOLE_COMMAND_CWD_W L"=",sizeof(CONSOLE_COMMAND_CWD));
+            if(wide)skip=common_protocol_command_binding_entry((PCWSTR)p) ||
+                !_wcsnicmp((PCWSTR)p,COMMON_PROTOCOL_CONSOLE_COMMAND_CWD_W L"=",sizeof(COMMON_PROTOCOL_CONSOLE_COMMAND_CWD));
             else {
                 unsigned i=0;
                 while(i<ARRAYSIZE(keys) && _strnicmp((PCSTR)p,keys[i],strlen(keys[i])))++i;

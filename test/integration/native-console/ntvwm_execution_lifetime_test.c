@@ -1,6 +1,6 @@
 #include "ntvwm-exe/execution.h"
-#include "common/protocol/frontend_protocol.h"
-#include "common/codec/native_launch.h"
+#include "common/protocol/frontend_protocol_interface.h"
+#include "common/codec/native_launch_interface.h"
 #include <stdio.h>
 
 static FILE *log_file;
@@ -25,7 +25,7 @@ void worker_fault(Carrier *context,DWORD error)
 { (void)context;observed_broker_fault=error; }
 DWORD ntvwm_complete_next_command(DWORD request,DWORD exit_code)
 { (void)exit_code;if(!request)InterlockedIncrement(&completed_resume_count);else InterlockedIncrement(&completed_cleanup_count);return completion_error; }
-DWORD OpenNtBaseClientCompleteNativeRequest(DWORD request,DWORD exit_code,DWORD io_error,DWORD io_flags)
+DWORD common_base_srv_client_complete_native_request(DWORD request,DWORD exit_code,DWORD io_error,DWORD io_flags)
 {
     if(!request)return ERROR_INVALID_PARAMETER;
     if(request>=100){
@@ -37,7 +37,7 @@ DWORD OpenNtBaseClientCompleteNativeRequest(DWORD request,DWORD exit_code,DWORD 
     completed_exit=exit_code;completed_io_error=io_error;completed_io_flags=io_flags;
     InterlockedIncrement(&completed_direct_count);return completion_error;
 }
-DWORD OpenNtBaseClientBindNativeTarget(DWORD request,HANDLE target,HANDLE receipt)
+DWORD common_base_srv_client_bind_native_target(DWORD request,HANDLE target,HANDLE receipt)
 {
     if(reject_target) {
         CHECK(DuplicateHandle(GetCurrentProcess(),target,GetCurrentProcess(),
@@ -49,7 +49,7 @@ DWORD OpenNtBaseClientBindNativeTarget(DWORD request,HANDLE target,HANDLE receip
 
 /* Substitute the authenticated RPC carrier only. Observations are local typed
  * handles, not old control headers or trusted sender-local handle numbers. */
-DWORD OpenNtBaseClientNativeStartupResult(DWORD generation,DWORD request,DWORD status,HANDLE target,HANDLE receipt)
+DWORD common_base_srv_client_native_startup_result(DWORD generation,DWORD request,DWORD status,HANDLE target,HANDLE receipt)
 {
     startup_observation *result;
     CHECK(generation && generation<ARRAYSIZE(observations));
@@ -99,7 +99,7 @@ static unsigned submit_kind(ntvwm_executions *owner,const VDM_NATIVE *payload,
             command.start.fields[0].data=_wcsdup(L"x");
             command.start.fields[0].size=payload->fields[0].size;
         } else {
-            error=native_launch_copy(&command.start,payload);CHECK(!error);
+            error=common_codec_native_launch_copy(&command.start,payload);CHECK(!error);
             if(error){dispose_observation(id);return 0;}
         }
     }
@@ -132,15 +132,15 @@ static unsigned submit(ntvwm_executions *owner,const VDM_NATIVE *payload,
 static DWORD make_target_packet(const WCHAR *argument,HANDLE input,VDM_NATIVE *payload)
 {
     WCHAR image[MAX_PATH],command[MAX_PATH+200],directory[MAX_PATH],*environment;
-    run16_native_start start={0};DWORD error;
+    common_codec_run16_native_start start={0};DWORD error;
     CHECK(GetModuleFileNameW(NULL,image,MAX_PATH));CHECK(GetCurrentDirectoryW(MAX_PATH,directory));
     swprintf_s(command,ARRAYSIZE(command),L"\"%ls\" %ls",image,argument);
     environment=GetEnvironmentStringsW();CHECK(environment!=NULL);
     start.application=image;start.command=command;start.directory=directory;
     start.environment=environment;start.console_mask=input ? 6 : 7;start.standard[0]=input;
     VDM_NATIVE view;
-    error=native_launch_view(&view,&start);
-    if(!error)error=native_launch_copy(payload,&view);
+    error=common_codec_native_launch_view(&view,&start);
+    if(!error)error=common_codec_native_launch_copy(payload,&view);
     CHECK(!error);
     if(environment)FreeEnvironmentStringsW(environment);return error;
 }
@@ -193,7 +193,7 @@ static void adjacent_completions(void)
         CHECK(!checkpoint && completed_direct_count==before+2 && route.entered==2 && route.released==2);
         if(a)dispose_observation(a);
         if(b)dispose_observation(b);
-        native_launch_free(&v);
+        common_codec_native_launch_free(&v);
     }
     ntvwm_executions_close(&g);
 }
@@ -221,30 +221,30 @@ static void invalid_arguments_do_not_allocate(void)
 }
 static void launch_packet_boundaries(void)
 {
-    run16_native_start start={0};VDM_NATIVE view;
+    common_codec_run16_native_start start={0};VDM_NATIVE view;
     WCHAR *environment;
-    DWORD count=(NATIVE_LAUNCH_MAX_BYTES-64u)/sizeof(WCHAR)-5,i;
+    DWORD count=(COMMON_CODEC_NATIVE_LAUNCH_MAX_BYTES-64u)/sizeof(WCHAR)-5,i;
     environment=HeapAlloc(GetProcessHeap(),0,(count+1)*sizeof(WCHAR));
     CHECK(environment!=NULL);if(!environment)return;
     for(i=0;i<count+1;++i)environment[i]=L'A';
     environment[1]=L'=';environment[count-2]=environment[count-1]=0;
     start.command=L"x";start.directory=L".";start.environment=environment;
-    CHECK(!native_launch_view(&view,&start));
+    CHECK(!common_codec_native_launch_view(&view,&start));
     CHECK(view.fields[3].size==count && count>65536);
-    CHECK(!native_launch_validate(&view));
-    CHECK(native_launch_validate(NULL)==ERROR_INVALID_DATA);
+    CHECK(!common_codec_native_launch_validate(&view));
+    CHECK(common_codec_native_launch_validate(NULL)==ERROR_INVALID_DATA);
     view.fields[3].size=count+1;
-    CHECK(native_launch_validate(&view)==ERROR_INVALID_DATA);
+    CHECK(common_codec_native_launch_validate(&view)==ERROR_INVALID_DATA);
     view.fields[3].size=MAXDWORD;
-    CHECK(native_launch_validate(&view)==ERROR_INVALID_DATA);
+    CHECK(common_codec_native_launch_validate(&view)==ERROR_INVALID_DATA);
     environment[count-2]=L'A';environment[count]=0;
-    CHECK(native_launch_view(&view,&start)==ERROR_INVALID_PARAMETER);
+    CHECK(common_codec_native_launch_view(&view,&start)==ERROR_INVALID_PARAMETER);
     HeapFree(GetProcessHeap(),0,environment);
 }
 static void malformed_commands(void)
 {
     ntvwm_executions group,*owner=&group;VDM_NATIVE invalid={0};unsigned i,id;
-    DWORD lengths[]={NATIVE_LAUNCH_MAX_BYTES+1,MAXDWORD};
+    DWORD lengths[]={COMMON_CODEC_NATIVE_LAUNCH_MAX_BYTES+1,MAXDWORD};
     CHECK(!ntvwm_executions_open(owner,NULL));if(!owner->idle)return;
     for(i=0;i<14;++i) {
         DWORD baseline,current;startup_observation *result;
@@ -294,7 +294,7 @@ static void concurrent_io_cancellation(void)
         CHECK(result && result->status==ERROR_OPERATION_ABORTED && !result->target && !result->receipt);
         dispose_observation(ids[i]);
     }
-    native_launch_free(&payload);if(state.all_entered)CloseHandle(state.all_entered);
+    common_codec_native_launch_free(&payload);if(state.all_entered)CloseHandle(state.all_entered);
 }
 static void no_launch_failure(BOOL preflight)
 {
@@ -321,7 +321,7 @@ static void no_launch_failure(BOOL preflight)
         }
     }
     ntvwm_executions_close(owner);CHECK(WaitForSingleObject(marker,1500)==WAIT_TIMEOUT);
-    if(id)dispose_observation(id);native_launch_free(&payload);
+    if(id)dispose_observation(id);common_codec_native_launch_free(&payload);
     CloseHandle(marker);if(input)CloseHandle(input);if(output)CloseHandle(output);
 }
 static void broker_completion_failure_stops_reentry(void)
@@ -371,7 +371,7 @@ static void target_case(BOOL held,DWORD io_error,DWORD broker_error)
             if(cleanup){CHECK(TerminateProcess(cleanup,0));CHECK(WaitForSingleObject(cleanup,5000)==WAIT_OBJECT_0);CloseHandle(cleanup);}
         }
     }
-    if(id)dispose_observation(id);native_launch_free(&payload);
+    if(id)dispose_observation(id);common_codec_native_launch_free(&payload);
 }
 static void character_start_gate(BOOL configured)
 {
@@ -391,7 +391,7 @@ static void character_start_gate(BOOL configured)
     }
     ntvwm_executions_close(owner);
     CHECK(state.entered==configured && !state.released);
-    native_launch_free(&payload);
+    common_codec_native_launch_free(&payload);
 }
 static void raw_failed_create_control(void)
 {
@@ -424,7 +424,7 @@ static void gui_startup_failure_cleans_request(void)
         }
     }
 
-    if(id)dispose_observation(id);native_launch_free(&payload);
+    if(id)dispose_observation(id);common_codec_native_launch_free(&payload);
     CHECK(GetProcessHandleCount(GetCurrentProcess(),&handles_after));
     fprintf(log_file,"GUI-failed-start handles-before=%lu handles-after=%lu\n",handles_before,handles_after);
 }
@@ -447,7 +447,7 @@ static void rejected_startup_retires_child(void)
     }
     reject_target=FALSE;
     if(rejected_target)CloseHandle(rejected_target);rejected_target=NULL;
-    if(id)dispose_observation(id);native_launch_free(&payload);
+    if(id)dispose_observation(id);common_codec_native_launch_free(&payload);
 }
 static void gui_startup_releases_execution(void)
 {
@@ -473,7 +473,7 @@ static void gui_startup_releases_execution(void)
         CHECK(cleanup!=NULL);
         if(cleanup){CHECK(TerminateProcess(cleanup,0));CHECK(WaitForSingleObject(cleanup,5000)==WAIT_OBJECT_0);CloseHandle(cleanup);}
     }
-    if(id)dispose_observation(id);native_launch_free(&payload);
+    if(id)dispose_observation(id);common_codec_native_launch_free(&payload);
 }
 int wmain(int argc,WCHAR **argv)
 {

@@ -6,6 +6,8 @@ import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const compat = new Set('base server command console guest-fs guest-memory worker vm wow redirector runtime xp-abi'.split(' '));
 const modules = new Set('crt-compat file handle pipe process-hook process-image process-launch process-observation rpc thread'.split(' '));
+const common = new Set('base-srv codec guest-memory native-hook protocol rpc'.split(' '));
+const owners = new Map([['lib-win32', modules], ['compat', compat], ['common', common]]);
 const vendor = 'src/lib-win32/process-hook/minhook/';
 const excluded = /^(?:(?:src|test)\/(?:lib|kvm)|src\/(?:mvdm-(?:guest|host|templates)|non-mvdm))\//;
 const mirrorTest = /^test\/(?:non-mvdm|mvdm-host)\//;
@@ -21,7 +23,7 @@ for (const [layer, roots] of [
     testOwners.set('test/' + layer + '/' + dir, owner);
   }
 }
-const owned = /^(src|test)\/(?:lib-win32|compat)\//;
+const owned = /^(src|test)\/(?:lib-win32|compat|common)\//;
 const cSource = /\.(?:c|h|inc|cpp|hpp|cxx|inl|cc)$/i;
 const stem = /^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$/;
 
@@ -42,9 +44,12 @@ const edges = {
   'test/mvdm-host/softpc-new/base/ccpu386/ccpu_stack_transition_test.c': ['src/ntvdm-exe/session/session.h'],
   'test/mvdm-host/softpc-new/base/ccpu386/guest_memory_coordination_test.c': [
     'src/ntvdm-exe/softpc/include/mvdm_softpc_guest_memory.h'],
+  // Integration doubles exercise the internal client connection and launch mapping.
+  'test/integration/base_client_rpc_first_test.c': ['src/common/base-srv/base_rpc_client_internal.h'],
+  'test/integration/observation/ntvdm_command_client_diagnostic.c': ['src/common/base-srv/base_rpc_client_launch.c'],
   // Integration tests using real BaseSrv request types and fixture support.
-  'test/compat/base/original_server_lifecycle.c': ['src/common/base_srv/base_command.h'],
-  'test/compat/console/console_input_batch_test.c': ['src/common/base_srv/base_rpc_client.h'],
+  'test/compat/base/original_server_lifecycle.c': ['src/common/base-srv/base_command_interface.h'],
+  'test/compat/console/console_input_batch_test.c': ['src/common/base-srv/base_rpc_client_interface.h'],
   'test/compat/console/publication_join_test.c': ['test/support/thread_join_fixture.h'],
   'test/compat/guest-fs/setup_raw_guard.c': ['test/integration/observation/setup_disk_trace.h'],
   'test/compat/worker/mvdm_vm_executor_test.c': ['src/ntvdm-exe/softpc/include/mvdm_vm_executor.h'],
@@ -86,9 +91,10 @@ for (const [file, module, consumer] of ledger('compat-interfaces', 'file,module,
   if (!input.toLowerCase().includes(path.basename(file).toLowerCase())) throw Error('Stale header consumer ' + consumer);
 }
 const reserved = new Map();
-for (const name of ['compat-bindings', 'compat-test-bindings', 'mirror-test-bindings']) {
+for (const name of ['compat-bindings', 'compat-test-bindings', 'mirror-test-bindings', 'common-bindings']) {
   for (const [file, names, consumer, reason] of ledger(name, 'file,name,consumer,reason')) {
-    if (name === 'mirror-test-bindings' ? !mirrorTest.test(file) :
+    if (name === 'common-bindings' ? !/^(src|test)\/common\//.test(file) :
+        name === 'mirror-test-bindings' ? !mirrorTest.test(file) :
         !file.startsWith((name === 'compat-bindings' ? 'src' : 'test') + '/compat/')) throw Error('Wrong binding owner ' + file);
     if (!reserved.has(file)) reserved.set(file, new Map());
     for (const symbol of names.split(' ')) {
@@ -165,7 +171,7 @@ function symbols(file, code, report, contracts, peers) {
       unused.delete(name);
       return;
     }
-    if (!upper && name.startsWith('compat_') && layer === 'compat') {
+    if (!upper && (layer === 'compat' || layer === 'common') && name.startsWith(layer + '_')) {
       if (!name.startsWith(prefix)) {
         peers.push({file, name, report});
         return;
@@ -180,6 +186,12 @@ function symbols(file, code, report, contracts, peers) {
   for (const [, name, value] of code.matchAll(/^\s*#\s*define\s+(\w+)[ \t]*(\w*)/gm)) {
     check(name, true, value);
     defined.add(name);
+  }
+  // Separate MIDL directives and token-pasted client doubles from the
+  // following declaration, which otherwise shares their first semicolon.
+  if (layer === 'common') {
+    code = code.replace(/^extern "C" \{$/gm, '').replace(/^cpp_quote\(.*\)$/gm, '').replace(
+      /^COMMON_BASE_SRV_TEST_(?:NO_OUTPUT|EVENT_CALL)\((\w+)\)$/gm, 'error_status_t Client_$1(void);');
   }
   declarations(code, (name, upper) => {
     // A function-like macro may emit several definitions in a row.
@@ -211,6 +223,7 @@ function imports(file, code, paths, report, generated) {
     const choices = roots.map(root => path.join(root, ref));
     const target = choices.find(item => paths.has(item.toLowerCase()));
     if (!target) {
+      if (file.startsWith('src/common/rpc/') && (ref === 'service.h' || ref === 'rpc_management.h')) continue;
       if (file.startsWith('test/compat/') && generated.has(ref)) continue;
       // Startup diagnostic uses the fixed WOW32 precompiled declaration header.
       if (file === 'test/compat/wow/wow_shell_exception_provider.c' && ref === 'precomp.h') continue;
@@ -218,7 +231,7 @@ function imports(file, code, paths, report, generated) {
       if (file.startsWith('src/compat/') && /^lib\/.+_interface\.h$/.test(ref)) continue;
       // The gdpvar assembly header belongs to the generated C2 consuming unit.
       if (file === 'src/compat/xp-abi/gdpvar.h' && ref === 'mvdm-host/softpc.new/base/cvidc/gdpvar.h') continue;
-      if (choices.some(item => owned.test(item.toLowerCase())) && /(?:lib-win32|compat)\//i.test(ref) ||
+      if (choices.some(item => owned.test(item.toLowerCase())) && /(?:lib-win32|compat|common)\//i.test(ref) ||
           owned.test(file) && (ref.includes('/') || operand.startsWith('"'))) report('unresolved include ' + ref);
       continue;
     }
@@ -239,7 +252,8 @@ function imports(file, code, paths, report, generated) {
     const [, provider, role] = actual.split('/');
     if (tree === 'src' && actual.startsWith('test/')) report('production imports test ' + actual);
     if (unused.delete(actual)) continue;
-    if (!owned.test(actual) || layer === 'lib-win32' && provider !== layer) {
+    if (!owned.test(actual) || layer === 'lib-win32' && provider !== layer ||
+        (layer === 'compat' || mirrorTest.test(file)) && provider === 'common') {
       report('outward include ' + actual);
     } else if (layer !== provider || module !== role || file.endsWith('_interface.h') || fixed.has(file)) {
       if (!fixed.has(actual) && (!actual.endsWith('_interface.h') || actual.startsWith(vendor))) report('private include ' + actual);
@@ -343,6 +357,58 @@ function mirrorRegistrations(files, failures) {
   }
 }
 
+// D tests are registered in the standalone fixture and host object graphs.
+function commonRegistrations(files, failures) {
+  const build = file => (files.get('tools/build/' + file) ?? '').replace(/#.*/g, '');
+  const worker = build('worker/units.cmake');
+  const standalone = build('fixtures/CMakeLists.txt');
+  const tests = new Set(['native-hook/packet', 'codec/native_launch', 'base-srv/base_command',
+    'base-srv/frontend_client', 'base-srv/native_command', 'base-srv/worker_control', 'rpc/management']);
+  for (const module of common) {
+    if (![...files.keys()].some(file => file.startsWith('src/common/' + module + '/') && file.endsWith('_interface.h')))
+      failures.push('missing common interface ' + module);
+  }
+  for (const file of files.keys()) {
+    if (file.startsWith('test/common/') && file.endsWith('.c') &&
+        (!file.endsWith('_test.c') || !tests.has(file.slice('test/common/'.length, -7))))
+      failures.push('missing common test registration ' + file);
+  }
+  for (const role of tests) {
+    const source = 'test/common/' + role + '_test.c';
+    const target = 'common-' + role.replace(/[/_]/g, '-');
+    if (!files.has(source)) failures.push('missing common test source ' + source);
+    if (/^(codec|native-hook)\//.test(role)) {
+      if (!standalone.includes('fixture(' + target + ' CL ' + source + ' '))
+        failures.push('missing common fixture ' + target);
+      continue;
+    }
+    const image = '"' + target + '-test.exe"';
+    if (!worker.includes('/' + source + '"') || !worker.includes('worker_link(' + image) ||
+        ![...worker.matchAll(/worker_group\("common-[^)]*\)/g)].some(([group]) => group.includes(image)))
+      failures.push('missing common worker test ' + target);
+    const family = {'rpc/management': 'monitor', 'base-srv/worker_control': 'worker'}[role];
+    if (family) {
+      const graph = build('native-family/' + family + '.cmake');
+      if (!graph.includes('/' + source + '"') || !graph.includes('family_image(' + image))
+        failures.push('missing native family test ' + target);
+    }
+  }
+  // Keep both MIDL passes on the same protocol root and import the C layout.
+  const protocol = 'src/common/protocol/';
+  for (const unit of ['worker', 'native-family', 'hook']) {
+    const graph = build(unit + '/CMakeLists.txt');
+    for (const name of unit === 'hook' ? ['service'] : ['service', 'rpc_management']) {
+      for (const suffix of ['.idl', '.acf']) {
+        const file = protocol + name + suffix;
+        if (!files.has(file) || !graph.includes('/' + file + '"')) failures.push('missing ' + unit + ' MIDL input ' + file);
+      }
+    }
+    if (!graph.includes('/' + protocol + 'vdm_protocol_interface.h"')) failures.push('missing MIDL layout dependency ' + unit);
+  }
+  if (!files.get(protocol + 'service.idl')?.includes('#include "vdm_protocol_interface.h"') ||
+      !files.get(protocol + 'service.acf')?.includes('#include "service.idl"')) failures.push('invalid service layout import');
+}
+
 export function verifyComponentSymmetry(files = componentSources()) {
   const contracts = new Set(), peers = [];
   const failures = [], paths = new Map(), pairs = new Set(), generated = new Set();
@@ -367,8 +433,12 @@ export function verifyComponentSymmetry(files = componentSources()) {
           file === 'src/lib-win32/process-hook/LICENSE.win16style') continue;
       if (fixed.has(file)) {
         if (module === 'xp-abi') pairs.add('src/compat/xp-abi');
-      } else if (!(layer === 'compat' ? compat : modules).has(module) || !role || extra.length || tree === 'src' && layer === 'compat' && module === 'xp-abi') { report('wrong owner'); continue; }
+      } else if (!owners.get(layer)?.has(module) || !role || extra.length || tree === 'src' && layer === 'compat' && module === 'xp-abi') { report('wrong owner'); continue; }
       if (['README.md', 'CMakeLists.txt'].includes(role)) continue;
+      if (tree === 'src' && layer === 'common' && role.endsWith('.h') && !role.endsWith('_interface.h') &&
+          !role.endsWith('_internal.h')) report('unclassified common header');
+      if (layer === 'common' && tree === 'src' && module === 'protocol' &&
+          /^(?:(?:service|rpc_management)\.(?:idl|acf)|version\.rc)$/.test(role)) continue;
       if (!fixed.has(file) && (!stem.test(path.parse(role).name) || !/\.(?:h|c|def|mjs|cmake)$/.test(role))) report('wrong filename');
       if (role.endsWith('.c')) pairs.add(tree + '/' + layer + '/' + module);
       if (tree === 'src' && /(?:^|_)test(?:_|\.)/.test(role)) report('misplaced test');
@@ -396,6 +466,7 @@ export function verifyComponentSymmetry(files = componentSources()) {
   // actual production declaration with its canonical module prefix.
   for (const {name, report} of peers)
     if (!contracts.has(name)) report('wrong symbol ' + name + ', missing provider');
+  commonRegistrations(files, failures);
   registrations(files, failures);
   compatRegistrations(files, failures);
   mirrorRegistrations(files, failures);
@@ -408,5 +479,5 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   if (issues.length) {
     console.error(issues.join('\n'));
     process.exitCode = 1;
-  } else console.log('Component symmetry passed for lib-win32, compat and mirror tests.');
+  } else console.log('Component symmetry passed for lib-win32, compat, mirror tests and common.');
 }

@@ -2,13 +2,13 @@
 #define OPENNT_BASE_SERVICE_H
 #include <windows.h>
 #include <stdint.h>
-#include "common/protocol/frontend_instance.h"
-#include "common/protocol/management.h"
-#include "common/protocol/frontend_protocol.h"
-#include "common/protocol/task_trace.h"
-#include "common/protocol/vdm_protocol.h"
-#include "common/protocol/native_launch_type.h"
-#include "common/codec/native_launch.h"
+#include "common/protocol/frontend_instance_interface.h"
+#include "common/protocol/management_interface.h"
+#include "common/protocol/frontend_protocol_interface.h"
+#include "common/protocol/task_trace_interface.h"
+#include "common/protocol/vdm_protocol_interface.h"
+#include "common/protocol/native_launch_type_interface.h"
+#include "common/codec/native_launch_interface.h"
 typedef struct OPENNT_BASE_SERVICE OPENNT_BASE_SERVICE;
 typedef struct OPENNT_BASE_CONNECTION OPENNT_BASE_CONNECTION;
 DWORD OpenNtBaseServiceObserveDosEvent(OPENNT_BASE_CONNECTION *,DWORD,DWORD,
@@ -35,7 +35,7 @@ DWORD OpenNtBaseServiceSnapshotCopy(OPENNT_BASE_SERVICE *,uint64_t *epoch,
     OPENNT_BASE_WORKER_INFO **entries,uint32_t *count);
 DWORD OpenNtBaseServiceTaskTrace(OPENNT_BASE_SERVICE *,
     const OPENNT_BASE_MANAGEMENT_KEY *,uint32_t *coverage,
-    common_task_trace_node **entries,uint32_t *count);
+    common_protocol_task_trace_node **entries,uint32_t *count);
 DWORD OpenNtBaseServiceObserveNativeCreation(OPENNT_BASE_SERVICE *,HANDLE reporter,
     HANDLE child,DWORD creation_flags);
 DWORD OpenNtBaseServiceCloseManagementNode(OPENNT_BASE_SERVICE *,
@@ -136,7 +136,7 @@ DWORD OpenNtBaseServiceExit(OPENNT_BASE_CONNECTION *,DWORD pid,DWORD generation,
 DWORD OpenNtBaseServiceStartVdmWorker(OPENNT_BASE_CONNECTION *,DWORD,DWORD,
     DWORD,const WCHAR *,DWORD,HANDLE,HANDLE *,HANDLE *,DWORD *);
 DWORD OpenNtBaseServiceRegisterEmbeddedFrontend(OPENNT_BASE_CONNECTION *,DWORD,DWORD,
-    const common_frontend_location *,common_frontend_key *,HANDLE *,HANDLE *);
+    const common_protocol_frontend_location *,common_frontend_key *,HANDLE *,HANDLE *);
 DWORD OpenNtBaseServiceValidateNativeFrontend(OPENNT_BASE_CONNECTION *,DWORD,DWORD,const common_frontend_key *);
 DWORD OpenNtBaseServiceFrontendIoDisconnectedInstance(OPENNT_BASE_CONNECTION *connection,DWORD pid,
     DWORD generation,const common_frontend_key *key);

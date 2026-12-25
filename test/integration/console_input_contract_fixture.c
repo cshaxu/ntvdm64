@@ -3,7 +3,7 @@
 #include <stdlib.h>
 #include <windows.h>
 
-#include "common/base_srv/base_rpc_client.h"
+#include "common/base-srv/base_rpc_client_interface.h"
 #include "conapi.h"
 #include "compat/include/console_input.h"
 #include "ntvdm-exe/session/session.h"

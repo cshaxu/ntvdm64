@@ -1,7 +1,7 @@
 #include "vm_frontend.h"
 #include "compat/vm/mvdm_vm_io_interface.h"
-#include "common/base_srv/base_rpc_client.h"
-#include "common/protocol/frontend_lifecycle.h"
+#include "common/base-srv/base_rpc_client_interface.h"
+#include "common/protocol/frontend_lifecycle_interface.h"
 
 static DWORD forward(void *p,const frontend_base_cancel *channel,const compat_console_io_request *q,
     compat_console_io_reply *r,frontend_base_result *result)
@@ -22,31 +22,31 @@ static void dispose(ntvdm_vm_host *h)
 }
 
 DWORD ntvdm_vm_host_register(ntvdm_vm_host *h,uint64_t vm,uint64_t token,compat_vm_io *io,
-    common_frontend_location *out)
+    common_protocol_frontend_location *out)
 {
     static const frontend_base_ops ops={.dispatch=forward,.finish=complete_io};
-    *out=(common_frontend_location){0};
+    *out=(common_protocol_frontend_location){0};
     if(!h || !io || !token)return ERROR_INVALID_PARAMETER;
     if(h->cancel)return ERROR_ALREADY_EXISTS;
     HANDLE ready=compat_vm_io_ready(io);
     if(!ready || ready==INVALID_HANDLE_VALUE)return ERROR_INVALID_PARAMETER;
     h->io=io;
-    h->id=(common_frontend_location){vm,token};
+    h->id=(common_protocol_frontend_location){vm,token};
     frontend_base_service *s=&h->pump;
     *s=(frontend_base_service){.context=h,.ops=&ops,.key=&h->key,.input_ready=ready};
     h->cancel=CreateEventW(NULL,TRUE,FALSE,NULL);
-    DWORD rc=h->cancel ? OpenNtBaseClientBrokerProcess(&s->broker) : GetLastError();
-    if(!rc)rc=OpenNtBaseClientRegisterEmbeddedFrontend(&h->id,&h->key,&s->notification,&s->changed);
+    DWORD rc=h->cancel ? common_base_srv_client_broker_process(&s->broker) : GetLastError();
+    if(!rc)rc=common_base_srv_client_register_embedded_frontend(&h->id,&h->key,&s->notification,&s->changed);
     if(rc){dispose(h);return rc;}
     *out=h->id; /* Even a failed start owns a registration. */
     return frontend_base_service_start(s);
 }
 
-static BOOL belongs(ntvdm_vm_host *h,const common_frontend_location *id)
+static BOOL belongs(ntvdm_vm_host *h,const common_protocol_frontend_location *id)
 {
     return h->cancel && h->id.vm==id->vm && h->id.incarnation==id->incarnation;
 }
-DWORD ntvdm_vm_host_launch_context(ntvdm_vm_host *h,const common_frontend_location *id,HANDLE *src,HANDLE *ctx)
+DWORD ntvdm_vm_host_launch_context(ntvdm_vm_host *h,const common_protocol_frontend_location *id,HANDLE *src,HANDLE *ctx)
 {
     *src=*ctx=NULL;
     if(!belongs(h,id))return ERROR_NOT_FOUND;
@@ -54,7 +54,7 @@ DWORD ntvdm_vm_host_launch_context(ntvdm_vm_host *h,const common_frontend_locati
     if(WaitForSingleObject(h->pump.thread,0)!=WAIT_TIMEOUT)return ERROR_OPERATION_ABORTED;
     HANDLE self=GetCurrentProcess();
     if(!DuplicateHandle(self,h->pump.notification,self,src,SYNCHRONIZE,FALSE,0))return GetLastError();
-    DWORD rc=OpenNtBaseClientAcquireConsoleContext(*src,ctx);
+    DWORD rc=common_base_srv_client_acquire_console_context(*src,ctx);
     if(rc){CloseHandle(*src);*src=NULL;}
     return rc;
 }
@@ -66,14 +66,14 @@ static DWORD broker_result(frontend_base_service *s,DWORD error)
     return error && WaitForSingleObject(s->broker,0)==WAIT_OBJECT_0 ? 0 : error;
 }
 
-DWORD ntvdm_vm_host_retire(ntvdm_vm_host *h,const common_frontend_location *id)
+DWORD ntvdm_vm_host_retire(ntvdm_vm_host *h,const common_protocol_frontend_location *id)
 {
     if(!belongs(h,id))return ERROR_NOT_FOUND;
     if(!SetEvent(h->cancel))return GetLastError();
     frontend_base_service *s=&h->pump;
     DWORD rc=0;
     if(WaitForSingleObject(s->broker,0)==WAIT_TIMEOUT)
-        rc=broker_result(s,OpenNtBaseClientFrontendNotice(&h->key,FE_NOTICE_CLOSE));
+        rc=broker_result(s,common_base_srv_client_frontend_notice(&h->key,COMMON_PROTOCOL_FE_NOTICE_CLOSE));
     if(rc)return rc;
     if(s->thread){
         if(WaitForSingleObject(s->thread,INFINITE)!=WAIT_OBJECT_0)return GetLastError();
@@ -83,14 +83,14 @@ DWORD ntvdm_vm_host_retire(ntvdm_vm_host *h,const common_frontend_location *id)
         HANDLE signals[]={s->broker,s->changed};
         while(WaitForSingleObject(s->broker,0)==WAIT_TIMEOUT){
             DWORD action=0;
-            rc=OpenNtBaseClientRetireWorkerlessFrontend(&h->key,&action);
+            rc=common_base_srv_client_retire_workerless_frontend(&h->key,&action);
             if(rc){rc=broker_result(s,rc);break;}
-            if(action==OPENNT_FRONTEND_RETIRE_FINAL_CLOSE)break;
+            if(action==COMMON_PROTOCOL_FRONTEND_RETIRE_FINAL_CLOSE)break;
             if(WaitForMultipleObjects(2,signals,FALSE,INFINITE)==WAIT_FAILED)return GetLastError();
         }
     }
     if(!rc && WaitForSingleObject(s->broker,0)==WAIT_TIMEOUT)
-        rc=broker_result(s,OpenNtBaseClientFrontendNotice(&h->key,FE_NOTICE_UNREGISTER));
+        rc=broker_result(s,common_base_srv_client_frontend_notice(&h->key,COMMON_PROTOCOL_FE_NOTICE_UNREGISTER));
     if(!rc)dispose(h);
     return rc;
 }

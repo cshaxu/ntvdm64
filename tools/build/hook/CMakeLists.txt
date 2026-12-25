@@ -24,7 +24,7 @@ add_custom_command(OUTPUT "${rpc}/service.h" "${rpc}/service_c.c" "${rpc}/servic
     "${NTVDM_REPO}/src/common/protocol/service.idl"
   DEPENDS "${NTVDM_REPO}/src/common/protocol/service.idl"
     "${NTVDM_REPO}/src/common/protocol/service.acf"
-    "${NTVDM_REPO}/src/common/protocol/vdm_protocol.h" VERBATIM)
+    "${NTVDM_REPO}/src/common/protocol/vdm_protocol_interface.h" VERBATIM)
 add_custom_target(hook-rpc DEPENDS "${rpc}/service.h")
 include(../win32/consumer.cmake)
 set(sources
@@ -36,7 +36,7 @@ set(sources
   src/lib-win32/process-launch/child.c
   src/nthook-dll/hook_classification.c
   src/lib-win32/rpc/local_binding.c
-  src/common/rpc/management.c src/common/base_srv/scope.c)
+  src/common/rpc/management.c src/common/base-srv/scope.c)
 foreach(stem IN LISTS win32_process-hook)
   list(APPEND sources "src/lib-win32/${stem}.c")
 endforeach()

@@ -4,8 +4,8 @@
 #include "compat/command/command_process_interface.h"
 #include "compat/include/mvdm_softpc_event_thread.h"
 #include "compat/include/mvdm_softpc_worker_exit.h"
-#include "common/base_srv/base_rpc_client.h"
-#include "common/protocol/frontend_lifecycle.h"
+#include "common/base-srv/base_rpc_client_interface.h"
+#include "common/protocol/frontend_lifecycle_interface.h"
 #include "worker-base/input_watch.h"
 
 extern BOOL CntrlHandler(ULONG);
@@ -37,7 +37,7 @@ static void dispatch_close(void *owner)
 {
     HANDLE h=CreateThread(NULL,0,handle_close,owner,0,NULL);
     if(h){
-        WaitForSingleObject(h,OPENNT_LIFECYCLE_GRACE_MS);
+        WaitForSingleObject(h,COMMON_PROTOCOL_LIFECYCLE_GRACE_MS);
         CloseHandle(h);
     }
     TerminateProcess(GetCurrentProcess(),(UINT)CONTROL_C_EXIT);
@@ -67,7 +67,7 @@ DWORD ntvdm_worker_lifecycle_fault_event(HANDLE *out)
 static DWORD fault(void *s)
 {
     (void)s;
-    if(!lifecycle.exit_owner)OpenNtBaseClientRequestParticipantExit();
+    if(!lifecycle.exit_owner)common_base_srv_client_request_participant_exit();
     return 0;
 }
 static DWORD close_task(void *s)
@@ -75,7 +75,7 @@ static DWORD close_task(void *s)
     typedef DWORD (WINAPI *terminate_fn)(uint64_t);
     uint64_t ticket=0;
     (void)s;
-    DWORD rc=OpenNtBaseClientTakeWowTaskClose(&ticket);
+    DWORD rc=common_base_srv_client_take_wow_task_close(&ticket);
     if(rc)return rc==ERROR_NOT_FOUND ? 0 : rc;
     terminate_fn close=hWOWDll && ticket ? (terminate_fn)GetProcAddress(hWOWDll,"W32TerminateTaskTicket") : NULL;
     return close && !close(ticket) ? 0 : OpenNtBaseClientFailWowTaskClose(ticket);
@@ -89,7 +89,7 @@ static DWORD wow(ULONG id,USHORT task,BOOL bind)
 static BOOL CALLBACK request(PINIT_ONCE once,void *arg,void **out)
 {
     (void)once;(void)arg;(void)out;
-    lifecycle.reply=OpenNtBaseClientRequestConsoleExit();
+    lifecycle.reply=common_base_srv_client_request_console_exit();
     return TRUE;
 }
 static DWORD console_exit(void)
@@ -105,25 +105,25 @@ static DWORD authorize(DWORD code)
     if(!previous){
         DWORD signal=compat_worker_wait_terminal(0);
         if(signal==WAIT_TIMEOUT){
-            OpenNtBaseClientRequestParticipantExit();
+            common_base_srv_client_request_participant_exit();
             signal=compat_worker_wait_terminal(INFINITE);
         }
         if(signal==WAIT_OBJECT_0+2 && lifecycle.active)dispatch_close(lifecycle.owner);
         if(signal==WAIT_FAILED || signal==WAIT_OBJECT_0)return VdmExitCode=ERROR_INVALID_HANDLE;
     }
-    return OpenNtBaseClientFailure(0)==ERROR_INVALID_HANDLE ? ERROR_INVALID_HANDLE : code;
+    return common_base_srv_client_failure(0)==ERROR_INVALID_HANDLE ? ERROR_INVALID_HANDLE : code;
 }
 DWORD ntvdm_worker_lifecycle_exit_result(DWORD code)
 {
     ntvdm_worker_lifecycle_authorize_exit();
-    return OpenNtBaseClientFailure(0)==ERROR_INVALID_HANDLE ? ERROR_INVALID_HANDLE : code;
+    return common_base_srv_client_failure(0)==ERROR_INVALID_HANDLE ? ERROR_INVALID_HANDLE : code;
 }
 DWORD ntvdm_worker_lifecycle_begin(session *s,BOOL text)
 {
     static const compat_worker_hooks hooks={console_exit,authorize,wow};
     if(!s || lifecycle.owner)return ERROR_INVALID_STATE;
     compat_worker_terminal_events *e=&compat_worker_input_terminal_events;
-    DWORD err=OpenNtBaseClientWorkerControls(&e->server,&e->worker_close,&e->console_close,&lifecycle.task);
+    DWORD err=common_base_srv_client_worker_controls(&e->server,&e->worker_close,&e->console_close,&lifecycle.task);
     if(err)return err;
     lifecycle.owner=s;
     if(!text)e->console_close=NULL;
@@ -144,7 +144,7 @@ DWORD ntvdm_worker_lifecycle_activate(void)
         lifecycle.stop,fault,console_instruction,worker_instruction,close_task,NULL,lifecycle.owner);
     if(!lifecycle.watch)return GetLastError();
     DWORD rc=lifecycle.fault ? worker_base_input_watch_bind(lifecycle.watch,lifecycle.fault) : 0;
-    return rc ? rc : OpenNtBaseClientWatchBroker(service_lost,lifecycle.owner);
+    return rc ? rc : common_base_srv_client_watch_broker(service_lost,lifecycle.owner);
 }
 void NtvdmActivateLifecycle(void)
 {
@@ -157,7 +157,7 @@ void ntvdm_worker_lifecycle_end(void)
 {
     compat_command_bind_start(NULL,NULL);
     compat_worker_bind_control(NULL);
-    OpenNtBaseClientStopBrokerWatch();
+    common_base_srv_client_stop_broker_watch();
     worker_base_input_watch_destroy(lifecycle.watch);
     if(lifecycle.fault)CloseHandle(lifecycle.fault);
     if(lifecycle.stop)CloseHandle(lifecycle.stop);

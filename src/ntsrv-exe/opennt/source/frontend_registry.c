@@ -77,7 +77,7 @@ DWORD OpenNtBaseServiceValidateNativeFrontend(ARGS,const common_frontend_key *ke
     INSTANCE;
     DONE(f->embedded?ERROR_ACCESS_DENIED:0);
 }
-DWORD OpenNtBaseServiceRegisterEmbeddedFrontend(ARGS,const common_frontend_location *loc,common_frontend_key *key,HANDLE *notify,HANDLE *changed){
+DWORD OpenNtBaseServiceRegisterEmbeddedFrontend(ARGS,const common_protocol_frontend_location *loc,common_frontend_key *key,HANDLE *notify,HANDLE *changed){
     *notify=*changed=NULL;*key=(common_frontend_key){0};
     LOCK;
     if(!service_find_worker_watch(s,gen) || (!c->native_worker && !c->process.fVDM))DONE(ERROR_ACCESS_DENIED);
@@ -292,12 +292,12 @@ DWORD service_authorize_worker_io(Peer *c,DWORD pid){
     return 0;
 }
 DWORD OpenNtBaseServiceWorkerIoCheckpoint(ARGS,DWORD reason,DWORD request,DWORD *decision){
-    *decision=WORKER_IO_KEEP;
+    *decision=COMMON_PROTOCOL_WORKER_IO_KEEP;
     LOCK;
     Route *r=route_for(c);
     if(!r || !r->root)DONE(ERROR_ACCESS_DENIED);
     if(r->native_worker){
-        if(reason!=WORKER_IO_CHECKPOINT_COMPLETE)DONE(ERROR_ACCESS_DENIED);
+        if(reason!=COMMON_PROTOCOL_WORKER_IO_CHECKPOINT_COMPLETE)DONE(ERROR_ACCESS_DENIED);
         DWORD count=0;BOOL found=FALSE;
         EACH(OPENNT_BASE_WIN32RECORD,item,c->win32records,link)if(!item->completed){
             ++count;if(item->request==request)found=TRUE;
@@ -305,8 +305,8 @@ DWORD OpenNtBaseServiceWorkerIoCheckpoint(ARGS,DWORD reason,DWORD request,DWORD 
         if(!found)DONE(ERROR_INVALID_STATE);
         /* The native target may exit while its nested DOS child owns I/O. */
         if(count>1 || r!=r->root->io_route)DONE(0);
-    }else if(reason!=WORKER_IO_CHECKPOINT_PAUSE || r!=r->root->io_route)DONE(ERROR_ACCESS_DENIED);
-    r->io_release_ordered=TRUE;*decision=WORKER_IO_RELEASE;
+    }else if(reason!=COMMON_PROTOCOL_WORKER_IO_CHECKPOINT_PAUSE || r!=r->root->io_route)DONE(ERROR_ACCESS_DENIED);
+    r->io_release_ordered=TRUE;*decision=COMMON_PROTOCOL_WORKER_IO_RELEASE;
     DONE(0);
 }
 DWORD OpenNtBaseServiceWorkerIoTransition(ARGS,DWORD action){
@@ -316,7 +316,7 @@ DWORD OpenNtBaseServiceWorkerIoTransition(ARGS,DWORD action){
         Route *r=route_for(c);
         if(!r || !r->root)DONE(ERROR_PIPE_NOT_CONNECTED);
         Frontend *f=r->root;
-        if(action==WORKER_IO_ACQUIRE){
+        if(action==COMMON_PROTOCOL_WORKER_IO_ACQUIRE){
             if(r->io_release_ordered)DONE(ERROR_BUSY);
             if(!r->native_worker && c->process.fVDM){
                 DWORD e=service_authorize_worker_io(c,pid);
@@ -329,10 +329,10 @@ DWORD OpenNtBaseServiceWorkerIoTransition(ARGS,DWORD action){
             }
         }else{
             if(f->io_route!=r || !r->io_release_ordered)DONE(ERROR_ACCESS_DENIED);
-            if(action==WORKER_IO_RELEASE_BEGIN){
+            if(action==COMMON_PROTOCOL_WORKER_IO_RELEASE_BEGIN){
                 r->io_releasing=TRUE;DONE(service_refresh_instance_work(f));
             }
-            if(action!=WORKER_IO_RELEASED || !r->io_releasing)DONE(ERROR_INVALID_STATE);
+            if(action!=COMMON_PROTOCOL_WORKER_IO_RELEASED || !r->io_releasing)DONE(ERROR_INVALID_STATE);
             r->io_worker_closed=TRUE;
             if(r->io_frontend_closed){
                 /* DOS resumes on its own. The completed launcher cannot cancel that next attachment. */

@@ -92,7 +92,7 @@ DWORD frontend_base_channel_start(frontend_base_service *s,DWORD request,HANDLE 
             error=s->ops->open(s->context);
             opened=!error;
         }
-        if(!error)error=OpenNtBaseClientAttachFrontendRequest(s->key,request,server,s->ready);
+        if(!error)error=common_base_srv_client_attach_frontend_request(s->key,request,server,s->ready);
         CloseHandle(server);
     }
     if(!error && !(s->reader=CreateThread(NULL,0,read_loop,s,0,NULL)))error=GetLastError();

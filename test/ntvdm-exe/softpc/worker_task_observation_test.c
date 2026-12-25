@@ -8,7 +8,7 @@ typedef struct fixture {
     uint64_t seen[WORKER_OBSERVATION_CAPACITY+1];
 } fixture;
 static fixture *current;
-DWORD OpenNtBaseClientObserveDosEvent(const common_dos_observation *fact,BOOL gap,HANDLE stop)
+DWORD common_base_srv_client_observe_dos_event(const common_dos_observation *fact,BOOL gap,HANDLE stop)
 {
     fixture *state=current;
     HANDLE waits[]={stop,state->release};LONG index=state->count;
@@ -49,7 +49,7 @@ int main(void)
     state.done=CreateEventW(NULL,TRUE,FALSE,NULL);
     CHECK(state.entered && state.release && state.done);
     CHECK(worker_task_observer_start(NULL)==ERROR_INVALID_PARAMETER);
-    fact.event=DOS_OBSERVATION_ENTER;fact.occurrence=1;
+    fact.event=COMMON_PROTOCOL_DOS_OBSERVATION_ENTER;fact.occurrence=1;
     CHECK(!start_held(&observer,&state,&fact));
     CHECK(WaitForSingleObject(observer.drained,0)==WAIT_TIMEOUT);
     /* The consumer is held outside the queue lock. Filling/overflow never

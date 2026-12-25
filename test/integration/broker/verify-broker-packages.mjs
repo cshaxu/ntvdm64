@@ -320,8 +320,8 @@ async function lifecycle() {
                         duplicate: concurrent.duplicate, outcomes: concurrent.outcomes, freshMemExit: 0,
                         verifiedBeforeContainment: true };
                 }
-                const grace = Number(/#define OPENNT_LIFECYCLE_GRACE_MS (\d+)u/.exec(
-                    text(path.join(repo, 'src/common/protocol/frontend_lifecycle.h')))?.[1]);
+                const grace = Number(/#define COMMON_PROTOCOL_LIFECYCLE_GRACE_MS (\d+)u/.exec(
+                    text(path.join(repo, 'src/common/protocol/frontend_lifecycle_interface.h')))?.[1]);
                 assert(Number.isInteger(grace) && grace > 0 && grace <= 15000, 'Unexpected production idle deadline');
                 await withTestInputEvent(observer, async gate => {
                     const complete = observe('grace-arrival', 'COMMAND.COM', gate);

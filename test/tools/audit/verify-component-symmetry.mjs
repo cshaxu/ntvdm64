@@ -83,7 +83,7 @@ test('compat owners use A contracts and reject legacy paths, private exports and
   assert.deepEqual(verifyComponentSymmetry(snapshot), []);
   expectFailure(file, '#include <lib-win32/file/detail.h>', 'private include');
   expectFailure(file, 'int compat_vm_wrong_owner(void);', 'missing provider');
-  expectFailure(file, '#include "common/base_srv/base_command.h"', 'outward include');
+  expectFailure(file, '#include "common/base-srv/base_command_interface.h"', 'outward include');
   expectFailure('src/compat/private/obsolete.h', '', 'wrong owner');
   expectFailure('src/compat/include/legacy.h', '', 'wrong owner');
   expectFailure('src/compat/xp-abi/invented.h', '', 'wrong owner');
@@ -116,4 +116,24 @@ test('mirror registration includes direct targets, subcases and projected bodies
   const snapshot = new Map(files);
   snapshot.delete('test/mvdm-host/dbgdll/segment_notice_test.c');
   assert.ok(verifyComponentSymmetry(snapshot).includes('missing mirror test source test/mvdm-host/dbgdll/segment_notice_test.c'));
+});
+
+test('common requires D ownership, typed interfaces and exact client bindings', () => {
+  expectFailure('src/common/base_srv/client.c', '', 'wrong owner');
+  expectFailure('src/common/rpc/auth.h', '', 'unclassified common header');
+  expectFailure('src/common/rpc/query.c', 'int common_protocol_bad(void);', 'missing provider');
+  expectFailure('src/common/rpc/query.c', '#include "ntvdm-exe/session/session.h"', 'outward include');
+  expectFailure(consumer, '#include <common/base-srv/base_rpc_client_internal.h>', 'private include');
+  expectFailure(consumer, '#include "common/base_srv/scope.h"', 'unresolved include');
+  expectFailure('src/common/rpc/memory_heap.c', '', 'stale exception MIDL_user_allocate');
+  expectFailure('test/common/base-srv/client_fixture.h', 'int common_base_srv_unbound(void);', 'missing provider');
+});
+
+test('common fixture profiles and IDL layouts remain synchronized', () => {
+  expectFailure('test/common/codec/orphan_test.c', '', 'missing common test registration');
+  expectFailure('tools/build/worker/units.cmake', '', 'missing common worker test');
+  expectFailure('tools/build/native-family/monitor.cmake', '', 'missing native family test');
+  expectFailure('tools/build/fixtures/CMakeLists.txt', '', 'missing common fixture');
+  expectFailure('tools/build/hook/CMakeLists.txt', '', 'missing hook MIDL input');
+  expectFailure('src/common/protocol/service.acf', '', 'invalid service layout import');
 });

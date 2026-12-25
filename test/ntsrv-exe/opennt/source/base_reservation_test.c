@@ -79,13 +79,13 @@ int main(int argc,char **argv)
         CHECK(OpenNtBaseReservationCreateKind(state,104,12,0,(HANDLE)0x4567,
             (OPENNT_BASE_WORKER_KIND)4,0,&native)==ERROR_INVALID_PARAMETER);
         CHECK(OpenNtBaseReservationCreateKind(state,104,12,0,NULL,
-            OPENNT_BASE_WORKER_NATIVE,OPENNT_BASE_NATIVE_LAUNCH_WIN32_CUI,&native)==ERROR_INVALID_PARAMETER);
+            OPENNT_BASE_WORKER_NATIVE,COMMON_PROTOCOL_NATIVE_LAUNCH_WIN32_CUI,&native)==ERROR_INVALID_PARAMETER);
         CHECK(OpenNtBaseReservationCreateKind(state,104,12,0,(HANDLE)0x4567,
-            OPENNT_BASE_WORKER_NATIVE,OPENNT_BASE_NATIVE_LAUNCH_WIN32_CUI,&native)==ERROR_SUCCESS);
+            OPENNT_BASE_WORKER_NATIVE,COMMON_PROTOCOL_NATIVE_LAUNCH_WIN32_CUI,&native)==ERROR_SUCCESS);
         CHECK(OpenNtBaseReservationCreateKind(state,105,16,0,(HANDLE)0x4567,
-            OPENNT_BASE_WORKER_NATIVE,OPENNT_BASE_NATIVE_LAUNCH_WIN32_CUI,&other)==ERROR_ALREADY_EXISTS && !other);
+            OPENNT_BASE_WORKER_NATIVE,COMMON_PROTOCOL_NATIVE_LAUNCH_WIN32_CUI,&other)==ERROR_ALREADY_EXISTS && !other);
         CHECK(OpenNtBaseReservationCreateKind(state,105,16,0,(HANDLE)0x4568,
-            OPENNT_BASE_WORKER_NATIVE,OPENNT_BASE_NATIVE_LAUNCH_WIN32_CUI,&other)==ERROR_SUCCESS && other);
+            OPENNT_BASE_WORKER_NATIVE,COMMON_PROTOCOL_NATIVE_LAUNCH_WIN32_CUI,&other)==ERROR_SUCCESS && other);
         CHECK(OpenNtBaseReservationRelease(state,other,105,16)==ERROR_SUCCESS);
         CHECK(OpenNtBaseReservationPrepareWorker(state,native,104,13,self)==ERROR_ACCESS_DENIED);
         CHECK(OpenNtBaseReservationPrepareWorker(state,native,104,12,self)==ERROR_SUCCESS);
@@ -97,10 +97,10 @@ int main(int argc,char **argv)
         CHECK(OpenNtBaseReservationClaimWorkerKind(state,GetCurrentProcessId(),14,&claimed,
             &task,&console,&kind,&claimed_native_type,&worker)==ERROR_SUCCESS);
         CHECK(claimed==native && task==0 && console==(HANDLE)0x4567 && kind==OPENNT_BASE_WORKER_NATIVE);
-        CHECK(claimed_native_type==OPENNT_BASE_NATIVE_LAUNCH_WIN32_CUI);
+        CHECK(claimed_native_type==COMMON_PROTOCOL_NATIVE_LAUNCH_WIN32_CUI);
         CHECK(worker!=NULL && WaitForSingleObject(worker,0)==WAIT_TIMEOUT);
         CHECK(OpenNtBaseReservationCreateKind(state,105,16,0,(HANDLE)0x4567,
-            OPENNT_BASE_WORKER_NATIVE,OPENNT_BASE_NATIVE_LAUNCH_WIN32_CUI,&other)==ERROR_ALREADY_EXISTS && !other);
+            OPENNT_BASE_WORKER_NATIVE,COMMON_PROTOCOL_NATIVE_LAUNCH_WIN32_CUI,&other)==ERROR_ALREADY_EXISTS && !other);
         CloseHandle(worker);worker=NULL;
         CHECK(OpenNtBaseReservationAbandon(state,native));
         CHECK(OpenNtBaseReservationRetainWorker(state,native,104,12,&worker)==ERROR_SUCCESS);
@@ -110,7 +110,7 @@ int main(int argc,char **argv)
         CHECK(OpenNtBaseReservationRetainNativeWorker(state,native,104,12,&kind,
             &claimed_native_type,&worker)==ERROR_SUCCESS);
         CHECK(kind==OPENNT_BASE_WORKER_NATIVE &&
-            claimed_native_type==OPENNT_BASE_NATIVE_LAUNCH_WIN32_CUI && worker);
+            claimed_native_type==COMMON_PROTOCOL_NATIVE_LAUNCH_WIN32_CUI && worker);
         CloseHandle(worker);worker=NULL;
         CHECK(OpenNtBaseReservationClaimWorkerKind(state,GetCurrentProcessId(),15,&claimed,
             &task,&console,&kind,&claimed_native_type,&worker)==ERROR_ALREADY_EXISTS);
@@ -118,20 +118,20 @@ int main(int argc,char **argv)
         CHECK(OpenNtBaseReservationReleaseWorker(state,native,GetCurrentProcessId(),14)==ERROR_SUCCESS);
         CHECK(OpenNtBaseReservationsIsEmpty(state));
         CHECK(OpenNtBaseReservationCreateKind(state,105,16,0,(HANDLE)0x4567,
-            OPENNT_BASE_WORKER_NATIVE,OPENNT_BASE_NATIVE_LAUNCH_WIN32_CUI,&other)==ERROR_SUCCESS);
+            OPENNT_BASE_WORKER_NATIVE,COMMON_PROTOCOL_NATIVE_LAUNCH_WIN32_CUI,&other)==ERROR_SUCCESS);
         CHECK(OpenNtBaseReservationRelease(state,other,105,16)==ERROR_SUCCESS);
         CHECK(OpenNtBaseReservationCreateKind(state,106,17,0,NULL,
-            OPENNT_BASE_WORKER_NATIVE_GUI_LAUNCHER,OPENNT_BASE_NATIVE_LAUNCH_WIN64_GUI,&native)==ERROR_SUCCESS);
+            OPENNT_BASE_WORKER_NATIVE_GUI_LAUNCHER,COMMON_PROTOCOL_NATIVE_LAUNCH_WIN64_GUI,&native)==ERROR_SUCCESS);
         CHECK(OpenNtBaseReservationPrepareWorker(state,native,106,17,self)==ERROR_SUCCESS);
         CHECK(OpenNtBaseReservationRetainNativeWorker(state,native,106,17,&kind,
             &claimed_native_type,&worker)==ERROR_SUCCESS);
         CHECK(kind==OPENNT_BASE_WORKER_NATIVE_GUI_LAUNCHER &&
-            claimed_native_type==OPENNT_BASE_NATIVE_LAUNCH_WIN64_GUI && worker);
+            claimed_native_type==COMMON_PROTOCOL_NATIVE_LAUNCH_WIN64_GUI && worker);
         CloseHandle(worker);worker=NULL;
         CHECK(OpenNtBaseReservationClaimWorkerKind(state,GetCurrentProcessId(),18,&claimed,
             &task,&console,&kind,&claimed_native_type,&worker)==ERROR_SUCCESS);
         CHECK(claimed==native && console==NULL && kind==OPENNT_BASE_WORKER_NATIVE_GUI_LAUNCHER &&
-            claimed_native_type==OPENNT_BASE_NATIVE_LAUNCH_WIN64_GUI && worker);
+            claimed_native_type==COMMON_PROTOCOL_NATIVE_LAUNCH_WIN64_GUI && worker);
         CloseHandle(worker);worker=NULL;
         CHECK(OpenNtBaseReservationReleaseWorker(state,native,GetCurrentProcessId(),18)==ERROR_SUCCESS);
     }

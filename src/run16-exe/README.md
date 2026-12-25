@@ -7,5 +7,5 @@ normally return after startup. Use --wait to request completion.
 
 admission.c handles options and native image classification. main.c
 resolves targets, selects service and Console policy and owns one launch
-scope. common/base_srv implements the client transactions. NTSRV owns
+scope. common/base-srv implements the client transactions. NTSRV owns
 worker selection and lifecycle. See the [design](../../docs/design/ARCHITECTURE.md).

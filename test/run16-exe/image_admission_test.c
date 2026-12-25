@@ -29,15 +29,15 @@ int main(void)
     image_subsystem = IMAGE_SUBSYSTEM_WINDOWS_CUI;
     image_error = ERROR_ACCESS_DENIED;
     CHECK(run16_classify_native_launch_type(application, &type) == ERROR_ACCESS_DENIED);
-    CHECK(type == OPENNT_BASE_NATIVE_LAUNCH_NONE && queries == 1 && observed_path == application);
+    CHECK(type == COMMON_PROTOCOL_NATIVE_LAUNCH_NONE && queries == 1 && observed_path == application);
 
     image_error = ERROR_SUCCESS;
     CHECK(run16_classify_native_launch_type(application, &type) == ERROR_SUCCESS);
-    CHECK(type == OPENNT_BASE_NATIVE_LAUNCH_WIN64_CUI && queries == 2);
+    CHECK(type == COMMON_PROTOCOL_NATIVE_LAUNCH_WIN64_CUI && queries == 2);
 
     image_subsystem = IMAGE_SUBSYSTEM_NATIVE;
     CHECK(run16_classify_native_launch_type(application, &type) == ERROR_BAD_EXE_FORMAT);
-    CHECK(type == OPENNT_BASE_NATIVE_LAUNCH_NONE && queries == 3);
+    CHECK(type == COMMON_PROTOCOL_NATIVE_LAUNCH_NONE && queries == 3);
 
     puts("PASS Run16 image admission: provider call, native type, error propagation and rejected metadata");
     return 0;

@@ -1,6 +1,6 @@
 #pragma once
 #include <windows.h>
-#include "common/protocol/vdm_protocol.h"
+#include "common/protocol/vdm_protocol_interface.h"
 
 #define WORKER_OBSERVATION_CAPACITY 128u
 typedef struct {

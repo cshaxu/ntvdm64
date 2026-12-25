@@ -9,7 +9,7 @@ static unsigned checks, starts, mode;
 HANDLE compat_vm_continuation_invalidated(compat_vm_continuation *request)
 { (void)request; return invalidated; }
 DWORD ntvdm_vm_host_launch_context(ntvdm_vm_host *host,
-    const common_frontend_location *location, HANDLE *frontend, HANDLE *execution)
+    const common_protocol_frontend_location *location, HANDLE *frontend, HANDLE *execution)
 {
     (void)host; (void)location;
     if (mode == 1) return ERROR_ACCESS_DENIED;
@@ -43,7 +43,7 @@ DWORD ntvdm_command_launch_start(compat_command_launch *launch, HANDLE frontend,
 int wmain(int argc, WCHAR **argv)
 {
     SECURITY_ATTRIBUTES inherit = {sizeof(inherit), NULL, TRUE};
-    common_frontend_location location = {0};
+    common_protocol_frontend_location location = {0};
     DWORD code, error;
     const BOOL real_child = argc == 2 && !wcscmp(argv[1], L"--real-child");
     if (argc == 3 && !wcscmp(argv[1], L"--child")) {

@@ -517,7 +517,7 @@ static void test_identical_keys(void)
     CloseHandle(input);CloseHandle(output);
 }
 static HANDLE attached_ready;
-DWORD OpenNtBaseClientAttachFrontendRequest(const common_frontend_key *key,DWORD request,HANDLE pipe,
+DWORD common_base_srv_client_attach_frontend_request(const common_frontend_key *key,DWORD request,HANDLE pipe,
     HANDLE ready)
 {CHECK(key && key->instance==fixture_frontend.instance && key->generation==fixture_frontend.generation);
     attached_ready=ready;

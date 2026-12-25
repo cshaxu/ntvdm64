@@ -1,6 +1,6 @@
 #pragma once
 #include <windows.h>
-#include "common/protocol/frontend_lifecycle.h"
+#include "common/protocol/frontend_lifecycle_interface.h"
 
 typedef struct {
     ULONGLONG deadline;
@@ -20,7 +20,7 @@ static inline DWORD basesrv_idle_connect(BASESRV_IDLE_POLICY *p)
 static inline BOOL basesrv_idle_arm(BASESRV_IDLE_POLICY *p,ULONGLONG now,BOOL empty)
 {
     if(!empty || p->pending || p->stopping || p->deadline)return FALSE;
-    p->deadline=now+OPENNT_LIFECYCLE_GRACE_MS;
+    p->deadline=now+COMMON_PROTOCOL_LIFECYCLE_GRACE_MS;
     return TRUE;
 }
 static inline int basesrv_idle_expire(BASESRV_IDLE_POLICY *p,ULONGLONG now,BOOL empty)

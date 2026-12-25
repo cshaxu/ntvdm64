@@ -1,6 +1,6 @@
 #include "precomp.h"
 #include "wow32-dll/include/wow_task_termination.h"
-#include "common/base_srv/base_rpc_client.h"
+#include "common/base-srv/base_rpc_client_interface.h"
 
 DWORD WINAPI W32HungAppNotifyThread(UINT htask);
 

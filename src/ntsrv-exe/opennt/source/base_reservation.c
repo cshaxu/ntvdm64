@@ -58,8 +58,8 @@ DWORD OpenNtBaseReservationCreateKind(Pool *p,DWORD pid,DWORD gen,ULONG task,HAN
     *id=0;
     BOOL native=kind>=OPENNT_BASE_WORKER_NATIVE;
     if((unsigned)kind>OPENNT_BASE_WORKER_NATIVE_GUI_LAUNCHER ||
-       (native ? (!OpenNtBaseNativeLaunchTypeIsValid(type) || task ||
-         OpenNtBaseNativeLaunchTypeIsText(type)!=(kind==OPENNT_BASE_WORKER_NATIVE)) : type!=0) ||
+       (native ? (!common_protocol_native_launch_type_is_valid(type) || task ||
+         common_protocol_native_launch_type_is_text(type)!=(kind==OPENNT_BASE_WORKER_NATIVE)) : type!=0) ||
        (!console && (kind==OPENNT_BASE_WORKER_DOS || kind==OPENNT_BASE_WORKER_NATIVE)))
         return ERROR_INVALID_PARAMETER;
     EnterCriticalSection(&p->lock);

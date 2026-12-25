@@ -1,4 +1,4 @@
-#include "common/guest-memory/redirector.h"
+#include "common/guest-memory/redirector_interface.h"
 #include "compat/guest-memory/mvdm_softpc_effective_address_interface.h"
 #include "compat/include/guest_memory_access.h"
 

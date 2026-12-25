@@ -7,7 +7,7 @@
 #include <rpc.h>
 #include "service.h"
 #include "../support/rpc_async_test.h"
-#include "common/protocol/version.h"
+#include "common/protocol/version_interface.h"
 #include "ntsrv-exe/transport/rpc_security.h"
 
 void *__RPC_USER midl_user_allocate(size_t bytes) { return malloc(bytes); }
@@ -15,7 +15,7 @@ void __RPC_USER midl_user_free(void *value) { free(value); }
 
 int wmain(int argc, WCHAR **argv)
 {
-    broker_rpc_scope scope = {0};
+    common_base_srv_broker_rpc_scope scope = {0};
     RPC_WSTR text = NULL;
     RPC_BINDING_HANDLE binding = NULL;
     PROCESS_INFORMATION broker = {0};
@@ -29,8 +29,8 @@ int wmain(int argc, WCHAR **argv)
     RPC_IF_ID interface_id;
     int failed = 1;
     WCHAR service[MAX_PATH+32];
-    broker_run16_id=GetCurrentProcessId();
-    if ((argc != 2 && argc != 3) || !broker_rpc_capture_scope(&scope)) return 2;
+    common_base_srv_broker_run16_id=GetCurrentProcessId();
+    if ((argc != 2 && argc != 3) || !common_base_srv_broker_rpc_capture_scope(&scope)) return 2;
     if(RpcIfInqId(Client_vdm_service_v83_0_c_ifspec,&interface_id) ||
         interface_id.VersMajor!=APP_PROTOCOL_VERSION || interface_id.VersMinor!=0)return 2;
     if (RpcStringBindingComposeW(NULL,(RPC_WSTR)L"ncalrpc",NULL,
@@ -47,7 +47,7 @@ int wmain(int argc, WCHAR **argv)
             &protocol,server,&connection,&generation);
     } RpcExcept(1) { error=RpcExceptionCode(); } RpcEndExcept
     if (error!=RPC_S_SERVER_UNAVAILABLE) goto done;
-    if (swprintf_s(service,ARRAYSIZE(service),L"\"%ls\" --id=%lu",argv[1],broker_run16_id)<0 ||
+    if (swprintf_s(service,ARRAYSIZE(service),L"\"%ls\" --id=%lu",argv[1],common_base_srv_broker_run16_id)<0 ||
         !CreateProcessW(argv[1],service,NULL,NULL,FALSE,CREATE_NO_WINDOW,
         NULL,NULL,&startup,&broker)) goto done;
     for (attempt=0;attempt<100;++attempt) {
@@ -80,7 +80,7 @@ int wmain(int argc, WCHAR **argv)
         PROCESS_INFORMATION legacy={0};
         WCHAR command[2*MAX_PATH];
         DWORD legacy_exit=0;
-        swprintf_s(command,2*MAX_PATH,L"\"%ls\" --id=%lu cmd /c exit 0",argv[2],broker_run16_id);
+        swprintf_s(command,2*MAX_PATH,L"\"%ls\" --id=%lu cmd /c exit 0",argv[2],common_base_srv_broker_run16_id);
         if(!CreateProcessW(argv[2],command,NULL,NULL,FALSE,CREATE_NO_WINDOW,NULL,NULL,&startup,&legacy))goto done;
         if(WaitForSingleObject(legacy.hProcess,15000)!=WAIT_OBJECT_0) {
             TerminateProcess(legacy.hProcess,ERROR_TIMEOUT);

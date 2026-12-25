@@ -11,7 +11,7 @@ int main(void)
     OPENNT_BASE_WORKER_WATCH watch={0},replacement={0};HANDLE self;
     WCHAR image[MAX_PATH],line[MAX_PATH+32];STARTUPINFOW startup={sizeof(startup)};
     PROCESS_INFORMATION child={0},foreign={0};uint64_t first;
-    common_task_trace_node *rows=NULL;uint32_t count=0,flags=0;
+    common_protocol_task_trace_node *rows=NULL;uint32_t count=0,flags=0;
     OPENNT_BASE_MANAGEMENT_KEY key;
     CHECK(service);
     self=OpenProcess(SYNCHRONIZE|PROCESS_QUERY_LIMITED_INFORMATION,FALSE,GetCurrentProcessId());CHECK(self);
@@ -21,7 +21,7 @@ int main(void)
     InsertTailList(&service->worker_watches,&watch.link);
     service_observation_bind(service,7,1,self);
     LeaveCriticalSection(&service->lock);
-    key=(OPENNT_BASE_MANAGEMENT_KEY){service->management_epoch,MANAGEMENT_WORKER,7,0};
+    key=(OPENNT_BASE_MANAGEMENT_KEY){service->management_epoch,COMMON_PROTOCOL_MANAGEMENT_WORKER,7,0};
     CHECK(GetModuleFileNameW(NULL,image,MAX_PATH));swprintf_s(line,ARRAYSIZE(line),L"\"%s\"",image);
     CHECK(CreateProcessW(image,line,NULL,NULL,FALSE,CREATE_SUSPENDED|CREATE_NO_WINDOW,NULL,NULL,&startup,&child));
     CHECK(!OpenNtBaseServiceObserveNativeCreation(service,self,child.hProcess,CREATE_SUSPENDED));
@@ -29,17 +29,17 @@ int main(void)
     first=rows[1].node;free(rows);rows=NULL;
     CHECK(first && !OpenNtBaseServiceObserveNativeCreation(service,self,child.hProcess,CREATE_SUSPENDED));
     CHECK(!OpenNtBaseServiceTaskTrace(service,&key,&flags,&rows,&count) && count==2);
-    CHECK(rows[1].node==first && rows[1].parent==rows[0].node && rows[1].relation==TASK_TRACE_OBSERVED);
+    CHECK(rows[1].node==first && rows[1].parent==rows[0].node && rows[1].relation==COMMON_PROTOCOL_TASK_TRACE_OBSERVED);
     CHECK(rows[0].entered_order && rows[1].entered_order>rows[0].entered_order &&
         rows[0].created_filetime && rows[1].created_filetime);
-    CHECK(rows[1].flags&TASK_TRACE_REQUESTED_SUSPENDED);free(rows);rows=NULL;
+    CHECK(rows[1].flags&COMMON_PROTOCOL_TASK_TRACE_REQUESTED_SUSPENDED);free(rows);rows=NULL;
     {
         OPENNT_BASE_WORKER_INFO *tree=NULL;uint64_t epoch=0;uint32_t actual=0;
         CHECK(!OpenNtBaseServiceSnapshotCopy(service,&epoch,&tree,&actual) && actual==3);
-        CHECK(tree[0].key.category==MANAGEMENT_NATIVE_TASK && !tree[0].depth && !tree[0].actions);
-        CHECK(tree[1].key.category==MANAGEMENT_NATIVE_TASK && tree[1].depth==1 &&
+        CHECK(tree[0].key.category==COMMON_PROTOCOL_MANAGEMENT_NATIVE_TASK && !tree[0].depth && !tree[0].actions);
+        CHECK(tree[1].key.category==COMMON_PROTOCOL_MANAGEMENT_NATIVE_TASK && tree[1].depth==1 &&
             tree[1].parent.object==tree[0].key.object && !tree[1].actions);
-        CHECK(tree[2].key.category==MANAGEMENT_WORKER && tree[2].key.generation==7);
+        CHECK(tree[2].key.category==COMMON_PROTOCOL_MANAGEMENT_WORKER && tree[2].key.generation==7);
         CHECK(OpenNtBaseServiceCloseManagementNode(service,&tree[1].key)==ERROR_NOT_SUPPORTED);
         free(tree);
     }
@@ -59,7 +59,7 @@ int main(void)
         LeaveCriticalSection(&service->lock);
         CHECK(!OpenNtBaseServiceSnapshotCopy(service,&epoch,&tree,&actual) && actual==8);
         CHECK(tree[0].key.generation==22); /* WOW group, then the intact native tree. */
-        CHECK(tree[1].key.category==MANAGEMENT_NATIVE_TASK && tree[2].parent.object==tree[1].key.object);
+        CHECK(tree[1].key.category==COMMON_PROTOCOL_MANAGEMENT_NATIVE_TASK && tree[2].parent.object==tree[1].key.object);
         CHECK(tree[3].key.generation==24 && tree[4].key.generation==23 &&
             tree[5].key.generation==20 && tree[6].key.generation==21 && tree[7].key.generation==7);
         free(tree);
@@ -79,7 +79,7 @@ int main(void)
     CHECK(OpenNtBaseServiceObserveNativeCreation(service,self,foreign.hProcess,0)==ERROR_NOT_ENOUGH_QUOTA);
     EnterCriticalSection(&service->lock);service->observation_count=2;LeaveCriticalSection(&service->lock);
     CHECK(!OpenNtBaseServiceTaskTrace(service,&key,&flags,&rows,&count) && count==2);
-    CHECK(flags&TASK_TRACE_TRUNCATED);
+    CHECK(flags&COMMON_PROTOCOL_TASK_TRACE_TRUNCATED);
     free(rows);rows=NULL;
     /* A subsequent trusted Direct bind in the same worker cannot reuse an
      * old process node identity or reparent its existing observed child. */
@@ -87,7 +87,7 @@ int main(void)
     service_observation_bind(service,7,2,foreign.hProcess);
     LeaveCriticalSection(&service->lock);
     CHECK(!OpenNtBaseServiceTaskTrace(service,&key,&flags,&rows,&count) && count==3);
-    CHECK(rows[2].relation==TASK_TRACE_DIRECT && rows[2].node!=rows[0].node &&
+    CHECK(rows[2].relation==COMMON_PROTOCOL_TASK_TRACE_DIRECT && rows[2].node!=rows[0].node &&
         rows[1].node==first && rows[1].parent==rows[0].node);
     free(rows);rows=NULL;
     /* Same display PID is not a worker identity. Generation8 must not expose

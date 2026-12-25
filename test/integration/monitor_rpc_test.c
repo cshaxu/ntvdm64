@@ -1,7 +1,7 @@
 /* Product-level management RPC fixture.  It starts the sibling BaseSrv,
  * exercises the same authenticated, connection-less wire calls used by
  * DTASKMGR, then terminates only that fixture-owned server. */
-#include "common/base_srv/scope.h"
+#include "common/base-srv/scope_interface.h"
 #include <windows.h>
 #include "compat/base/process_path_interface.h"
 #include <rpc.h>
@@ -12,13 +12,13 @@
 #include "service.h"
 #include "../support/rpc_async_test.h"
 #include "ntsrv-exe/transport/rpc_security.h"
-#include "common/protocol/version.h"
-#include "common/codec/native_launch.h"
-#include "common/rpc/management.h"
-#include "common/rpc/connection.h"
-#include "common/protocol/management.h"
+#include "common/protocol/version_interface.h"
+#include "common/codec/native_launch_interface.h"
+#include "common/rpc/management_interface.h"
+#include "common/rpc/connection_interface.h"
+#include "common/protocol/management_interface.h"
 #include <rpcasync.h>
-#include "common/rpc/call.h"
+#include "common/rpc/call_interface.h"
 
 #define CHECK(value) do { if (!(value)) { fprintf(stderr,"FAIL %d: %lu\n",__LINE__,(unsigned long)GetLastError()); return 1; } } while (0)
 
@@ -87,7 +87,7 @@ static void json_snapshot(const DTASKMGR_WORKER *rows,ULONG count)
     wprintf(L"]\n");
 }
 
-static RPC_BINDING_HANDLE bind_server(const broker_rpc_scope *scope)
+static RPC_BINDING_HANDLE bind_server(const common_base_srv_broker_rpc_scope *scope)
 {
     RPC_WSTR text=NULL;
     RPC_BINDING_HANDLE binding=NULL;
@@ -120,7 +120,7 @@ static int inner_launcher(HANDLE frontend,HANDLE execution,DWORD flags,DWORD exp
     CHECK(SetEnvironmentVariableW(L"NTVDM_EXECUTION_CONSOLE",text));
     CHECK(!compat_base_image_path("run16.exe",executable));
     CHECK(GetEnvironmentVariableW(L"COMSPEC",cmd,MAX_PATH));
-    CHECK(swprintf_s(command,1024,L"\"%ls\" --id=%lu \"%ls\" /d /c exit /b 37",executable,broker_run16_id,cmd)>0);
+    CHECK(swprintf_s(command,1024,L"\"%ls\" --id=%lu \"%ls\" /d /c exit /b 37",executable,common_base_srv_broker_run16_id,cmd)>0);
     CHECK(CreateProcessW(executable,command,NULL,NULL,TRUE,flags,NULL,NULL,&startup,&child));
     CloseHandle(child.hThread);
     CloseHandle(inherited_frontend);CloseHandle(inherited_execution);
@@ -197,13 +197,13 @@ static int console_context_rpc(RPC_BINDING_HANDLE binding,HANDLE self)
         VDM_NATIVE malformed={0};
         DWORD caller_generation=0;
         ULONG request=0;
-        RPC_CHECK(test_rpc_submit_native_request(binding,connection,self,generation+1,OPENNT_BASE_NATIVE_REQUEST_PARENT_RESUME,frontend,NULL,
+        RPC_CHECK(test_rpc_submit_native_request(binding,connection,self,generation+1,COMMON_CODEC_NATIVE_REQUEST_PARENT_RESUME,frontend,NULL,
             &target,&receipt,&request),ERROR_ACCESS_DENIED);
         CHECK(!target && !receipt && !request);
-        RPC_CHECK(test_rpc_submit_native_request(binding,connection,self,generation,OPENNT_BASE_NATIVE_REQUEST_PARENT_RESUME,execution,NULL,
+        RPC_CHECK(test_rpc_submit_native_request(binding,connection,self,generation,COMMON_CODEC_NATIVE_REQUEST_PARENT_RESUME,execution,NULL,
             &target,&receipt,&request),ERROR_ACCESS_DENIED);
         CHECK(!target && !receipt && !request);
-        RPC_CHECK(test_rpc_submit_native_request(binding,connection,self,generation,OPENNT_BASE_NATIVE_REQUEST_LAUNCH,frontend,&malformed,
+        RPC_CHECK(test_rpc_submit_native_request(binding,connection,self,generation,COMMON_CODEC_NATIVE_REQUEST_LAUNCH,frontend,&malformed,
             &target,&receipt,&request),ERROR_INVALID_DATA);
         CHECK(!target && !receipt && !request);
         /* Parent-resume is explicit; this fresh launcher has no completed
@@ -211,7 +211,7 @@ static int console_context_rpc(RPC_BINDING_HANDLE binding,HANDLE self)
          * This fresh launcher has no completed child/selected parent, so the
          * original service_prepare_parent_resume contract rejects its state;
          * it is not a pending command waiting for a worker to become ready. */
-        RPC_CHECK(test_rpc_submit_native_request(binding,connection,self,generation,OPENNT_BASE_NATIVE_REQUEST_PARENT_RESUME,frontend,NULL,
+        RPC_CHECK(test_rpc_submit_native_request(binding,connection,self,generation,COMMON_CODEC_NATIVE_REQUEST_PARENT_RESUME,frontend,NULL,
             &target,&receipt,&request),ERROR_INVALID_STATE);
         CHECK(!target && !receipt && !request);
         RPC_CHECK(Client_GetNextNativeCommand(binding,connection,self,generation,&malformed,&sender,&context,&io,&request,&caller_generation),ERROR_ACCESS_DENIED);
@@ -248,7 +248,7 @@ static int console_context_rpc(RPC_BINDING_HANDLE binding,HANDLE self)
         DTASKMGR_WORKER *items=NULL;ULONG count=0,index;
         RPC_CHECK(common_rpc_task_snapshot(&management,&count,&items),ERROR_SUCCESS);
         for(index=0;index<count;++index)
-            if(items[index].key.category==MANAGEMENT_FRONTEND &&
+            if(items[index].key.category==COMMON_PROTOCOL_MANAGEMENT_FRONTEND &&
                 items[index].process_id==GetProcessId(root))break;
         CHECK(index<count);
         error=common_rpc_close_management_node(&management,&items[index].key);
@@ -268,11 +268,11 @@ static int console_context_rpc(RPC_BINDING_HANDLE binding,HANDLE self)
 
 int main(int argc,char **argv)
 {
-    broker_run16_id=GetCurrentProcessId();
+    common_base_srv_broker_run16_id=GetCurrentProcessId();
     if(argc>1 && !strncmp(argv[argc-1],"--id=",5)) {
-        if(!broker_parse_startup_id(argv[--argc]))return ERROR_INVALID_PARAMETER;
+        if(!common_base_srv_broker_parse_startup_id(argv[--argc]))return ERROR_INVALID_PARAMETER;
     }
-    broker_rpc_scope scope={0};
+    common_base_srv_broker_rpc_scope scope={0};
     RPC_BINDING_HANDLE binding;
     common_rpc_management management;
     PROCESS_INFORMATION broker={0};
@@ -289,18 +289,18 @@ int main(int argc,char **argv)
     BOOL wow_task_close=argc==2 && !_stricmp(argv[1],"--close-wow-task");
     BOOL wow_task_close_index=argc==3 && !_stricmp(argv[1],"--close-wow-task-index");
     ULONG wow_task_index=wow_task_close_index ? strtoul(argv[2],NULL,10) : 0;
-    ULONG selected_category=node_close ? strtoul(argv[2],NULL,10) : MANAGEMENT_WORKER;
+    ULONG selected_category=node_close ? strtoul(argv[2],NULL,10) : COMMON_PROTOCOL_MANAGEMENT_WORKER;
     BOOL existing=trace || tree || node_close || wow_task_close || wow_task_close_index ||
         (argc>=2 && (!_stricmp(argv[1],"--existing") || !_stricmp(argv[1],"--terminate")));
     BOOL terminate=(argc==2 || argc==3) && !_stricmp(argv[1],"--terminate");
     DWORD selected_pid=node_close ? strtoul(argv[3],NULL,10) : terminate && argc==3 ? strtoul(argv[2],NULL,10) : 0;
     ULONG index;
     if (argc!=1 && !empty && !existing) { fputs("usage: monitor-rpc-test [--empty|--existing|--tree-json|--terminate [pid]|--close-node category pid|--close-wow-task|--close-wow-task-index index]\n",stderr); return 2; }
-    CHECK(broker_rpc_capture_scope(&scope));
+    CHECK(common_base_srv_broker_rpc_capture_scope(&scope));
     if (!existing) {
         CHECK(!compat_base_image_path("ntsrv.exe",path));
         WCHAR command[40];
-        swprintf_s(command,ARRAYSIZE(command),L"ntsrv.exe --id=%lu",broker_run16_id);
+        swprintf_s(command,ARRAYSIZE(command),L"ntsrv.exe --id=%lu",common_base_srv_broker_run16_id);
         CHECK(CreateProcessW(path,command,NULL,NULL,FALSE,CREATE_NO_WINDOW,NULL,NULL,&startup,&broker));
     }
     self=OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION|SYNCHRONIZE|PROCESS_DUP_HANDLE,FALSE,GetCurrentProcessId());
@@ -323,7 +323,7 @@ int main(int argc,char **argv)
             DWORD pid=strtoul(argv[2],NULL,10);
             CHECK(pid);
             for(index=0;index<count;++index)
-                if(entries[index].key.category==MANAGEMENT_WORKER && entries[index].process_id==pid)break;
+                if(entries[index].key.category==COMMON_PROTOCOL_MANAGEMENT_WORKER && entries[index].process_id==pid)break;
             CHECK(index<count);
             CHECK(!common_rpc_worker_task_trace(&management,&entries[index].key,&coverage,&actual,&nodes));
             wprintf(L"{\"coverage\":%lu,\"nodes\":[",coverage);
@@ -346,7 +346,7 @@ int main(int argc,char **argv)
         }
         for (index=0;index<count;++index)
             wprintf(L"%ls pid=%lu task=%lu kind=%lu state=%lu image=%ls\n",
-                entries[index].key.category==MANAGEMENT_WORKER ? L"WORKER" : L"NODE",
+                entries[index].key.category==COMMON_PROTOCOL_MANAGEMENT_WORKER ? L"WORKER" : L"NODE",
                 (unsigned long)entries[index].process_id,(unsigned long)entries[index].task,
                 (unsigned long)entries[index].kind,(unsigned long)entries[index].state,
                 entries[index].image);
@@ -355,7 +355,7 @@ int main(int argc,char **argv)
             if(wow_task_close || wow_task_close_index) {
                 ULONG tasks=0; BOOL selected_task=FALSE;
                 for(index=0;index<count;++index)
-                    if(entries[index].key.category==MANAGEMENT_WOW_TASK) {
+                    if(entries[index].key.category==COMMON_PROTOCOL_MANAGEMENT_WOW_TASK) {
                         if(tasks==wow_task_index) {selected=index;selected_task=TRUE;}
                         ++tasks;
                     }
@@ -369,7 +369,7 @@ int main(int argc,char **argv)
                 CHECK(selected<count);
             } else {
                 ULONG workers=0;
-                for(index=0;index<count;++index)if(entries[index].key.category==MANAGEMENT_WORKER) {
+                for(index=0;index<count;++index)if(entries[index].key.category==COMMON_PROTOCOL_MANAGEMENT_WORKER) {
                     selected=index;++workers;
                 }
                 CHECK(workers==1);
@@ -406,14 +406,14 @@ int main(int argc,char **argv)
         CHECK(error==ERROR_REVISION_MISMATCH);
     }
     RpcTryExcept {
-        DTASKMGR_KEY stale={1,MANAGEMENT_WORKER,1,0};
+        DTASKMGR_KEY stale={1,COMMON_PROTOCOL_MANAGEMENT_WORKER,1,0};
         error=common_rpc_close_management_node(&management,&stale);
     }
     RpcExcept(1) { error=RpcExceptionCode(); }
     RpcEndExcept
     CHECK(error==ERROR_INVALID_HANDLE);
     {
-        DTASKMGR_KEY absent={1,MANAGEMENT_WORKER,1,0};
+        DTASKMGR_KEY absent={1,COMMON_PROTOCOL_MANAGEMENT_WORKER,1,0};
         WORKER_TRACE_NODE *nodes=NULL;ULONG actual=0,coverage=0;
         CHECK(common_rpc_worker_task_trace(&management,&absent,&coverage,&actual,&nodes)==ERROR_INVALID_HANDLE);
         CHECK(!actual && !coverage && !nodes);
@@ -431,7 +431,7 @@ int main(int argc,char **argv)
         STARTUPINFOW created_start={sizeof(created_start)};PROCESS_INFORMATION created={0};
         WCHAR own[MAX_PATH],line[MAX_PATH+32];
         CHECK(GetModuleFileNameW(NULL,own,MAX_PATH));
-        swprintf_s(line,ARRAYSIZE(line),L"\"%s\" --empty --id=%lu",own,broker_run16_id);
+        swprintf_s(line,ARRAYSIZE(line),L"\"%s\" --empty --id=%lu",own,common_base_srv_broker_run16_id);
         CHECK(CreateProcessW(own,line,NULL,NULL,FALSE,CREATE_SUSPENDED|CREATE_NO_WINDOW,
             NULL,NULL,&created_start,&created));
         RpcTryExcept {

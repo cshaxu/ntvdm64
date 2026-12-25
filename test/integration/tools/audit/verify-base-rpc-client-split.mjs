@@ -42,8 +42,8 @@ assert.throws(() => checkDispatcher(launcherSources.filter(s => !s.endsWith(disp
 const wrongMap = ' 0001:00000010 compat_base_client 00000010 f wrong.obj\n' +
   ' 0002:00000020 $unwind$compat_base_client 00000020 base_dispatch.obj';
 assert.throws(() => checkDispatcher(launcherSources, wrongMap), /Launcher BASE entry/);
-for (const file of ['src/common/base_srv/base_rpc_client_core.c',
-  'src/common/base_srv/base_rpc_client_launch.c',
+for (const file of ['src/common/base-srv/base_rpc_client_core.c',
+  'src/common/base-srv/base_rpc_client_launch.c',
   'tools/build/native-family/base-srv.cmake', 'tools/build/native-family/frontend.cmake', 'tools/build/native-family/launcher.cmake']) {
   assert(!fs.readFileSync(file, 'utf8').includes('OPENNT_BASE_RPC_FRONTEND_ONLY'), `Conditional remains: ${file}`);
 }

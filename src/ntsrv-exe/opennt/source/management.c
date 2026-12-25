@@ -152,14 +152,14 @@ DWORD OpenNtBaseServiceTaskTrace(Service *s,const Key *key,uint32_t *coverage,WO
     *coverage=*n=0;
     *rows=NULL;
     if(key->instance!=s->management_epoch)return ERROR_INVALID_HANDLE;
-    if(key->category!=MANAGEMENT_WORKER)return ERROR_NOT_SUPPORTED;
+    if(key->category!=COMMON_PROTOCOL_MANAGEMENT_WORKER)return ERROR_NOT_SUPPORTED;
     EnterCriticalSection(&s->lock);
     Watch *w=service_find_worker_watch(s,key->generation);
     if(!w || key->object)return unlock(s,ERROR_NOT_FOUND);
     service_capture_initial_management_labels(w);
-    WORKER_TRACE_NODE *a=calloc(TASK_TRACE_MAX_NODES,sizeof(*a));
+    WORKER_TRACE_NODE *a=calloc(COMMON_PROTOCOL_TASK_TRACE_MAX_NODES,sizeof(*a));
     if(!a)return unlock(s,ERROR_NOT_ENOUGH_MEMORY);
-    *coverage=w->coverage|TASK_TRACE_GAP_OBSERVATION;
+    *coverage=w->coverage|COMMON_PROTOCOL_TASK_TRACE_GAP_OBSERVATION;
     service_observation_copy(s,key->generation,a,n,coverage);
     if(*n)*rows=a;
     else free(a);
@@ -183,12 +183,12 @@ static DWORD add_worker(Watch *w,Key parent,Row **rows,uint32_t *n,uint32_t *cap
     DWORD g=w->process.SequenceNumber;
     Peer *c=service_connection_by_generation(s,g);
     Row r={0};
-    r.key=(Key){s->management_epoch,MANAGEMENT_WORKER,g,0};
+    r.key=(Key){s->management_epoch,COMMON_PROTOCOL_MANAGEMENT_WORKER,g,0};
     r.parent=parent;
     r.process_id=GetProcessId(w->process.ProcessHandle);
     r.started_filetime=((uint64_t)w->started.dwHighDateTime<<32)|w->started.dwLowDateTime;
-    r.kind=w->wow ? MANAGEMENT_KIND_WIN16 : w->kind==OPENNT_BASE_WORKER_NATIVE ?
-        MANAGEMENT_KIND_WIN32 : MANAGEMENT_KIND_DOS;
+    r.kind=w->wow ? COMMON_PROTOCOL_MANAGEMENT_KIND_WIN16 : w->kind==OPENNT_BASE_WORKER_NATIVE ?
+        COMMON_PROTOCOL_MANAGEMENT_KIND_WIN32 : COMMON_PROTOCOL_MANAGEMENT_KIND_DOS;
     wcscpy_s(r.image,260,L"<EMPTY>");
     service_capture_initial_management_labels(w);
     Label *l;
@@ -201,21 +201,21 @@ static DWORD add_worker(Watch *w,Key parent,Row **rows,uint32_t *n,uint32_t *cap
     if(c)EACH(OPENNT_BASE_WIN32RECORD,item,c->win32records){
         r.stack_depth++;
         r.task=item->request;
-        r.kind=item->native_machine==IMAGE_FILE_MACHINE_AMD64 ? MANAGEMENT_KIND_WIN64 : MANAGEMENT_KIND_WIN32;
+        r.kind=item->native_machine==IMAGE_FILE_MACHINE_AMD64 ? COMMON_PROTOCOL_MANAGEMENT_KIND_WIN64 : COMMON_PROTOCOL_MANAGEMENT_KIND_WIN32;
         wcscpy_s(r.image,260,item->image);
     }
-    r.state=r.display_state=w->close_kind ? MANAGEMENT_CLOSING : r.stack_depth ? MANAGEMENT_BUSY : MANAGEMENT_IDLE;
-    r.actions=w->close_kind ? 0 : MANAGEMENT_CAN_CLOSE;
+    r.state=r.display_state=w->close_kind ? COMMON_PROTOCOL_MANAGEMENT_CLOSING : r.stack_depth ? COMMON_PROTOCOL_MANAGEMENT_BUSY : COMMON_PROTOCOL_MANAGEMENT_IDLE;
+    r.actions=w->close_kind ? 0 : COMMON_PROTOCOL_MANAGEMENT_CAN_CLOSE;
     DWORD error=service_append_management(rows,n,cap,&r);
     if(w->wow)LABELS{
         if(!l->wow_record || error)continue;
         Row t={0};
-        t.key=(Key){s->management_epoch,MANAGEMENT_WOW_TASK,g,l->identity};
-        t.kind=MANAGEMENT_KIND_WIN16;
+        t.key=(Key){s->management_epoch,COMMON_PROTOCOL_MANAGEMENT_WOW_TASK,g,l->identity};
+        t.kind=COMMON_PROTOCOL_MANAGEMENT_KIND_WIN16;
         t.parent=r.key;
         t.task=l->task;
-        t.actions=l->wow_task_bound ? MANAGEMENT_CAN_CLOSE : 0;
-        t.state=t.display_state=l->wow_task_close_requested ? MANAGEMENT_CLOSING : MANAGEMENT_BUSY;
+        t.actions=l->wow_task_bound ? COMMON_PROTOCOL_MANAGEMENT_CAN_CLOSE : 0;
+        t.state=t.display_state=l->wow_task_close_requested ? COMMON_PROTOCOL_MANAGEMENT_CLOSING : COMMON_PROTOCOL_MANAGEMENT_BUSY;
         wcscpy_s(t.image,260,l->image);
         error=service_append_management(rows,n,cap,&t);
     }
@@ -226,10 +226,10 @@ static DWORD add_worker(Watch *w,Key parent,Row **rows,uint32_t *n,uint32_t *cap
 typedef struct { Row *root,*entry; } Placement;
 static int section(const Row *r)
 {
-    if(r->key.category==MANAGEMENT_FRONTEND)return 0;
-    if(r->key.category==MANAGEMENT_VM_FRONTEND)return 1;
-    if(r->key.category!=MANAGEMENT_WORKER)return 3;
-    return r->kind==MANAGEMENT_KIND_WIN16 ? 2 : 4;
+    if(r->key.category==COMMON_PROTOCOL_MANAGEMENT_FRONTEND)return 0;
+    if(r->key.category==COMMON_PROTOCOL_MANAGEMENT_VM_FRONTEND)return 1;
+    if(r->key.category!=COMMON_PROTOCOL_MANAGEMENT_WORKER)return 3;
+    return r->kind==COMMON_PROTOCOL_MANAGEMENT_KIND_WIN16 ? 2 : 4;
 }
 static int compare_rows(const void *a,const void *b)
 {
@@ -285,11 +285,11 @@ static DWORD build_tree(Service *s,Row **rows,uint32_t *n,uint32_t *cap)
         Frontend *f=&c->frontend;
         if(!f->capability || WaitForSingleObject(c->process.ProcessHandle,0)!=WAIT_TIMEOUT)continue;
         Row r={0};
-        r.key=(Key){s->management_epoch,MANAGEMENT_FRONTEND,c->process.SequenceNumber,f->key.instance};
+        r.key=(Key){s->management_epoch,COMMON_PROTOCOL_MANAGEMENT_FRONTEND,c->process.SequenceNumber,f->key.instance};
         r.process_id=GetProcessId(c->process.ProcessHandle);
         r.started_filetime=lib_win32_process_observation_created(c->process.ProcessHandle);
-        r.state=r.display_state=f->closing || f->close_requested ? MANAGEMENT_CLOSING : MANAGEMENT_IDLE;
-        r.actions=r.state==MANAGEMENT_CLOSING ? 0 : MANAGEMENT_CAN_CLOSE;
+        r.state=r.display_state=f->closing || f->close_requested ? COMMON_PROTOCOL_MANAGEMENT_CLOSING : COMMON_PROTOCOL_MANAGEMENT_IDLE;
+        r.actions=r.state==COMMON_PROTOCOL_MANAGEMENT_CLOSING ? 0 : COMMON_PROTOCOL_MANAGEMENT_CAN_CLOSE;
         if((error=service_append_management(rows,n,cap,&r)))return error;
     }
     WATCHES{
@@ -299,17 +299,17 @@ static DWORD build_tree(Service *s,Row **rows,uint32_t *n,uint32_t *cap)
         while(i<*n && (*rows)[i].key.object!=group->identity)i++;
         if(i!=*n)continue;
         Row r={0};
-        r.key=(Key){s->management_epoch,group->embedded ? MANAGEMENT_VM_FRONTEND : MANAGEMENT_FRONTEND,
+        r.key=(Key){s->management_epoch,group->embedded ? COMMON_PROTOCOL_MANAGEMENT_VM_FRONTEND : COMMON_PROTOCOL_MANAGEMENT_FRONTEND,
             group->owner_generation,group->identity};
         r.process_id=group->owner_pid;
         r.frontend_vm=group->vm;
-        r.display_state=service_frontend_by_identity(s,group->identity) ? MANAGEMENT_IDLE : MANAGEMENT_MISSING;
+        r.display_state=service_frontend_by_identity(s,group->identity) ? COMMON_PROTOCOL_MANAGEMENT_IDLE : COMMON_PROTOCOL_MANAGEMENT_MISSING;
         if((error=service_append_management(rows,n,cap,&r)))return error;
     }
     WATCHES if(!w->native_gui_launcher){
         Group *group=w->frontend_association;
         Key parent={0};
-        if(group)parent=(Key){s->management_epoch,group->embedded ? MANAGEMENT_VM_FRONTEND : MANAGEMENT_FRONTEND,
+        if(group)parent=(Key){s->management_epoch,group->embedded ? COMMON_PROTOCOL_MANAGEMENT_VM_FRONTEND : COMMON_PROTOCOL_MANAGEMENT_FRONTEND,
             group->owner_generation,group->identity};
         if((error=add_worker(w,parent,rows,n,cap)))return error;
     }
@@ -317,11 +317,11 @@ static DWORD build_tree(Service *s,Row **rows,uint32_t *n,uint32_t *cap)
     OPENNT_BASE_WIN32RECORD *item;
     EACH(OPENNT_BASE_WIN32RECORD,item,s->gui_records){
         Row r={0};
-        r.key=(Key){s->management_epoch,MANAGEMENT_GUI_TARGET,item->worker_generation,item->request};
+        r.key=(Key){s->management_epoch,COMMON_PROTOCOL_MANAGEMENT_GUI_TARGET,item->worker_generation,item->request};
         r.process_id=item->process_id;
-        r.kind=item->native_machine==IMAGE_FILE_MACHINE_AMD64 ? MANAGEMENT_KIND_WIN64 : MANAGEMENT_KIND_WIN32;
+        r.kind=item->native_machine==IMAGE_FILE_MACHINE_AMD64 ? COMMON_PROTOCOL_MANAGEMENT_KIND_WIN64 : COMMON_PROTOCOL_MANAGEMENT_KIND_WIN32;
         r.started_filetime=lib_win32_process_observation_created(item->gui_process);
-        r.state=r.display_state=MANAGEMENT_BUSY;
+        r.state=r.display_state=COMMON_PROTOCOL_MANAGEMENT_BUSY;
         wcscpy_s(r.image,260,item->image);
         if((error=service_append_management(rows,n,cap,&r)))return error;
     }
@@ -349,13 +349,13 @@ DWORD OpenNtBaseServiceCloseManagementNode(Service *s,const Key *key)
     Watch *w=service_find_worker_watch(s,g);
     DWORD error=ERROR_NOT_FOUND;
     switch(key->category){
-    case MANAGEMENT_WORKER:
+    case COMMON_PROTOCOL_MANAGEMENT_WORKER:
         if(w && !key->object){
             error=w->close_kind ? 0 : service_request_close(w,FALSE);
             service_signal_worker_states(s);
         }
         break;
-    case MANAGEMENT_FRONTEND:{
+    case COMMON_PROTOCOL_MANAGEMENT_FRONTEND:{
         Frontend *f=service_frontend_by_identity(s,key->object);
         if(f && !f->embedded && f->owner->process.SequenceNumber==g){
             f->close_requested=TRUE;
@@ -363,7 +363,7 @@ DWORD OpenNtBaseServiceCloseManagementNode(Service *s,const Key *key)
         }
         break;
     }
-    case MANAGEMENT_WOW_TASK:{
+    case COMMON_PROTOCOL_MANAGEMENT_WOW_TASK:{
         Label *l;
         if(w && w->wow)LABELS if(l->identity==key->object){
             if(!l->wow_task_bound)error=ERROR_NOT_SUPPORTED;
@@ -373,7 +373,7 @@ DWORD OpenNtBaseServiceCloseManagementNode(Service *s,const Key *key)
         }
         break;
     }
-    case MANAGEMENT_GUI_TARGET:{
+    case COMMON_PROTOCOL_MANAGEMENT_GUI_TARGET:{
         OPENNT_BASE_WIN32RECORD *item;
         service_prune_gui_records(s);
         EACH(OPENNT_BASE_WIN32RECORD,item,s->gui_records)

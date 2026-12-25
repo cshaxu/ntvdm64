@@ -1,7 +1,7 @@
 #include <stdio.h>
 #include <stddef.h>
-#include "common/base_srv/management_client.h"
-#include "common/protocol/management.h"
+#include "common/base-srv/management_client_interface.h"
+#include "common/protocol/management_interface.h"
 #include "trace_view.h"
 
 enum { MONITOR_MODAL_ROWS=10 };
@@ -39,11 +39,11 @@ static void accept_snapshot(MONITOR_STATE *s,const Row *rows,ULONG n) {
     s->selected_row=i<n ? i : n ? min(s->selected_row,n-1) : 0;
     const Row *r=n ? rows+s->selected_row : NULL;
     s->selected_key=r ? r->key : (Key){0};
-    if(s->confirm_key.category && (!r || !(r->actions&MANAGEMENT_CAN_CLOSE) || !same_key(&r->key,&s->confirm_key)))
+    if(s->confirm_key.category && (!r || !(r->actions&COMMON_PROTOCOL_MANAGEMENT_CAN_CLOSE) || !same_key(&r->key,&s->confirm_key)))
         s->confirm_key=(Key){0};
 }
 static DWORD refresh(MONITOR_STATE *s,Row **rows,ULONG *n) {
-    DWORD e=s->client.binding ? 0 : common_management_open(&s->client);
+    DWORD e=s->client.binding ? 0 : common_base_srv_management_open(&s->client);
     if(!e)e=common_rpc_task_snapshot(&s->client,n,rows);
     if(e)s->confirm_key=(Key){0};
     return e;
@@ -78,7 +78,7 @@ static Effect key_event(MONITOR_STATE *s,const Row *rows,ULONG n,WORD key,WCHAR 
     if(s->trace_key.category || (key!=VK_DELETE && key!=VK_RETURN))return move_view(s,rows,n,key);
     const Row *r=n ? rows+s->selected_row : NULL;
     if(key==VK_DELETE){
-        if(!r || r->key.category==MANAGEMENT_VM_FRONTEND || !(r->actions&MANAGEMENT_CAN_CLOSE)){
+        if(!r || r->key.category==COMMON_PROTOCOL_MANAGEMENT_VM_FRONTEND || !(r->actions&COMMON_PROTOCOL_MANAGEMENT_CAN_CLOSE)){
             if(s->action_error==ERROR_NOT_SUPPORTED)return Idle;
             s->action_error=ERROR_NOT_SUPPORTED;
         }else{
@@ -88,8 +88,8 @@ static Effect key_event(MONITOR_STATE *s,const Row *rows,ULONG n,WORD key,WCHAR 
         }
         return Paint;
     }
-    if(r && r->key.category==MANAGEMENT_WORKER && r->kind!=MANAGEMENT_KIND_WIN16 &&
-       (r->parent.category==MANAGEMENT_FRONTEND || r->parent.category==MANAGEMENT_VM_FRONTEND)){
+    if(r && r->key.category==COMMON_PROTOCOL_MANAGEMENT_WORKER && r->kind!=COMMON_PROTOCOL_MANAGEMENT_KIND_WIN16 &&
+       (r->parent.category==COMMON_PROTOCOL_MANAGEMENT_FRONTEND || r->parent.category==COMMON_PROTOCOL_MANAGEMENT_VM_FRONTEND)){
         s->trace_key=r->key;
         s->trace_first=s->trace_offset=0;
         return Sample;
@@ -143,11 +143,11 @@ static void monitor(HANDLE in,HANDLE out) {
             effect=key_event(&s,p.items,p.count,k->wVirtualKeyCode,k->uChar.UnicodeChar);
     }
     release_snapshot(&p);
-    common_management_close(&s.client);
+    common_base_srv_management_close(&s.client);
 }
 
 int wmain(int argc,WCHAR **argv) {
-    if(argc!=1 && (argc!=2 || !broker_parse_id(argv[1],wcslen(argv[1]),&broker_run16_id)))return ERROR_INVALID_PARAMETER;
+    if(argc!=1 && (argc!=2 || !common_base_srv_broker_parse_id(argv[1],wcslen(argv[1]),&common_base_srv_broker_run16_id)))return ERROR_INVALID_PARAMETER;
     HANDLE in=GetStdHandle(STD_INPUT_HANDLE),out=GetStdHandle(STD_OUTPUT_HANDLE);
     DWORD mode;
     if(!GetConsoleMode(in,&mode) || !SetConsoleMode(in,mode|ENABLE_WINDOW_INPUT))return GetLastError();

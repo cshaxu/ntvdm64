@@ -2,8 +2,8 @@
 #include "worker_lifecycle.h"
 #include "compat/console/console_activation_interface.h"
 #include "compat/console/publication_interface.h"
-#include "common/base_srv/base_rpc_client.h"
-#include "common/protocol/frontend_protocol.h"
+#include "common/base-srv/base_rpc_client_interface.h"
+#include "common/protocol/frontend_protocol_interface.h"
 #include "worker-base/connection.h"
 #include "worker-base/input_watch.h"
 
@@ -21,15 +21,15 @@ static DWORD transition(void *ctx, compat_console_activation_operation op)
     console *c = ctx;
     compat_console_activation *a = &c->activation;
     compat_console_ntcon_worker_client *io = &c->endpoint.channel;
-    DWORD decision = WORKER_IO_KEEP, error;
+    DWORD decision = COMMON_PROTOCOL_WORKER_IO_KEEP, error;
     switch (op) {
     case COMPAT_CONSOLE_ACTIVATION_OPEN:
         error = worker_base_io_open(&io->pipe, &io->peer, &a->ready, &io->generation);
-        if (!error && !c->root) error = OpenNtBaseClientWorkerFrontendCapability(&c->root);
+        if (!error && !c->root) error = common_base_srv_client_worker_frontend_capability(&c->root);
         return error;
     case COMPAT_CONSOLE_ACTIVATION_CHECK_PAUSE:
-        error = OpenNtBaseClientWorkerIoCheckpoint(WORKER_IO_CHECKPOINT_PAUSE, 0, &decision);
-        a->release_pending = decision != WORKER_IO_KEEP;
+        error = common_base_srv_client_worker_io_checkpoint(COMMON_PROTOCOL_WORKER_IO_CHECKPOINT_PAUSE, 0, &decision);
+        a->release_pending = decision != COMMON_PROTOCOL_WORKER_IO_KEEP;
         return error;
     case COMPAT_CONSOLE_ACTIVATION_CLOSE:
         return worker_base_io_close(&a->released_pipe, &a->released_peer, &a->ready);
@@ -71,7 +71,7 @@ static DWORD connect_endpoint(console *c)
     compat_console_endpoint *e = &c->endpoint;
     compat_console_activation *a = &c->activation;
     DWORD error = ntvdm_worker_lifecycle_fault_event(&a->failure_event);
-    if (!error) error = OpenNtBaseClientWorkerShutdownEvent(&c->shutdown);
+    if (!error) error = common_base_srv_client_worker_shutdown_event(&c->shutdown);
     if (error) return error;
     HANDLE *events[] = { &a->stop, &e->input_identity, &e->output_identity };
     for (size_t i = 0; i < ARRAYSIZE(events); ++i)
@@ -112,7 +112,7 @@ DWORD ntvdm_console_client_begin(session *s)
     s->console_client = c;
     s->host_context.console_endpoint = &c->endpoint;
     s->host_context.mouse = &c->mouse;
-    OpenNtBaseClientSetCommandBinding(compat_console_activate, &c->activation);
+    common_base_srv_client_set_command_binding(compat_console_activate, &c->activation);
     return ERROR_SUCCESS;
 }
 
@@ -120,7 +120,7 @@ void ntvdm_console_client_end(session *s)
 {
     if (!s || !s->console_client) return;
     console *c = s->console_client;
-    OpenNtBaseClientSetCommandBinding(NULL, NULL);
+    common_base_srv_client_set_command_binding(NULL, NULL);
     s->host_context.console_endpoint = NULL;
     s->host_context.mouse = NULL;
     s->console_client = NULL;
@@ -141,7 +141,7 @@ BOOL ntvdm_console_inherit_launch_capabilities(session *s, HANDLE *root, HANDLE 
     console *c = s->console_client;
     HANDLE local = NULL;
     DWORD error = inherit(c->root, root);
-    if (!error) error = OpenNtBaseClientAcquireConsoleContext(*root, &local);
+    if (!error) error = common_base_srv_client_acquire_console_context(*root, &local);
     if (!error) error = inherit(local, execution);
     if (local) CloseHandle(local);
     if (!error) return TRUE;

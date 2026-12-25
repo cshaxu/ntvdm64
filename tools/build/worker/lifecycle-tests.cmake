@@ -7,8 +7,8 @@ set(lifecycle_worker_inputs
   worker-base.lib
   ntvdm-vm-frontend.lib
   frontend-base.lib
-  base-rpc-client-core.lib
-  base-rpc-client-launch.lib
+  common-base-srv-client-core.lib
+  common-base-srv-client-launch.lib
   common-root.lib
   common-rpc.lib
   lib-rpc.lib

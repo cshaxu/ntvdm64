@@ -1,6 +1,6 @@
 #include "worker-base/connection.h"
-#include "common/base_srv/base_rpc_client.h"
-#include "common/protocol/frontend_protocol.h"
+#include "common/base-srv/base_rpc_client_interface.h"
+#include "common/protocol/frontend_protocol_interface.h"
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -18,19 +18,19 @@ static BOOL is_open(HANDLE handle)
     return GetHandleInformation(handle,&flags)!=FALSE;
 }
 
-DWORD OpenNtBaseClientWorkerIoTransition(DWORD operation)
+DWORD common_base_srv_client_worker_io_transition(DWORD operation)
 {
     CHECK(transitions<ARRAYSIZE(expected) && expected[transitions++]==operation);
-    if(operation==WORKER_IO_RELEASE_BEGIN || operation==WORKER_IO_RELEASED) {
+    if(operation==COMMON_PROTOCOL_WORKER_IO_RELEASE_BEGIN || operation==COMMON_PROTOCOL_WORKER_IO_RELEASED) {
         for(unsigned i=0;i<ARRAYSIZE(owned);++i)
-            if(owned[i])CHECK(is_open(owned[i])==(operation==WORKER_IO_RELEASE_BEGIN));
+            if(owned[i])CHECK(is_open(owned[i])==(operation==COMMON_PROTOCOL_WORKER_IO_RELEASE_BEGIN));
     }
     return operation==phase ? transition_error : ERROR_SUCCESS;
 }
 
-DWORD OpenNtBaseClientWaitFrontend(HANDLE *pipe,HANDLE *peer,DWORD *generation,HANDLE *ready)
+DWORD common_base_srv_client_wait_frontend(HANDLE *pipe,HANDLE *peer,DWORD *generation,HANDLE *ready)
 {
-    CHECK(transitions==1 && expected[0]==WORKER_IO_ACQUIRE && !*pipe && !*peer && !*ready);
+    CHECK(transitions==1 && expected[0]==COMMON_PROTOCOL_WORKER_IO_ACQUIRE && !*pipe && !*peer && !*ready);
     ++waits;
     if(wait_error)return wait_error;
     for(unsigned i=0;i<ARRAYSIZE(owned);++i) {
@@ -52,7 +52,7 @@ int main(void)
     CHECK(worker_base_io_close(&pipe,&peer,&ready)==ERROR_INVALID_PARAMETER);
     CHECK(!transitions && !waits);
 
-    expected[0]=phase=WORKER_IO_ACQUIRE;
+    expected[0]=phase=COMMON_PROTOCOL_WORKER_IO_ACQUIRE;
     transition_error=ERROR_ACCESS_DENIED;
     CHECK(worker_base_io_open(&pipe,&peer,&ready,&generation)==ERROR_ACCESS_DENIED);
     CHECK(transitions==1 && !waits && !pipe && !peer && !ready && !generation);
@@ -72,14 +72,14 @@ int main(void)
     CHECK(transitions==1 && waits==2);
 
     transitions=0;
-    expected[0]=phase=WORKER_IO_RELEASE_BEGIN;
-    expected[1]=WORKER_IO_RELEASED;
+    expected[0]=phase=COMMON_PROTOCOL_WORKER_IO_RELEASE_BEGIN;
+    expected[1]=COMMON_PROTOCOL_WORKER_IO_RELEASED;
     transition_error=ERROR_BUSY;
     CHECK(worker_base_io_close(&pipe,&peer,&ready)==ERROR_BUSY);
     CHECK(transitions==1 && pipe==owned[0] && peer==owned[1] && ready==owned[2]);
 
     transitions=0;
-    phase=WORKER_IO_RELEASED;
+    phase=COMMON_PROTOCOL_WORKER_IO_RELEASED;
     transition_error=ERROR_BROKEN_PIPE;
     CHECK(worker_base_io_close(&pipe,&peer,&ready)==ERROR_BROKEN_PIPE);
     CHECK(transitions==2 && !pipe && !peer && !ready);

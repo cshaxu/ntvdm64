@@ -1,5 +1,5 @@
 #include "include/task_observation.h"
-#include "common/base_srv/base_rpc_client.h"
+#include "common/base-srv/base_rpc_client_interface.h"
 
 /* CPU callbacks never wait for RPC. Only a completed send releases drain. */
 static DWORD WINAPI send_facts(void *arg)
@@ -16,8 +16,8 @@ static DWORD WINAPI send_facts(void *arg)
             else SetEvent(q->drained);
             ReleaseSRWLockExclusive(&q->lock);
             if (!queued && !gap) break;
-            if (!queued) fact.event = DOS_OBSERVATION_GAP;
-            if (OpenNtBaseClientObserveDosEvent(&fact, gap, q->stop))
+            if (!queued) fact.event = COMMON_PROTOCOL_DOS_OBSERVATION_GAP;
+            if (common_base_srv_client_observe_dos_event(&fact, gap, q->stop))
                 InterlockedExchange(&q->gap, 1);
             if (!queued) break;
         }

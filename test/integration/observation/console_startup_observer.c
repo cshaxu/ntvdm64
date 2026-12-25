@@ -9,7 +9,7 @@
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include <mmsystem.h>
-#include "common/base_srv/scope.h"
+#include "common/base-srv/scope_interface.h"
 #include <tlhelp32.h>
 #include <dbghelp.h>
 #include <stdio.h>
@@ -2979,11 +2979,11 @@ int main(int argc, char **argv)
     BOOL own_job = FALSE;
 
     if (argc == 3 && !strcmp(argv[1], "--require-free-instance")) {
-        broker_rpc_scope scope;
+        common_base_srv_broker_rpc_scope scope;
         RPC_WSTR endpoint=NULL;
         RPC_BINDING_HANDLE binding=NULL;
-        broker_run16_id=strtoul(argv[2],NULL,10);
-        if(!broker_run16_id || !broker_rpc_capture_scope(&scope))return 1;
+        common_base_srv_broker_run16_id=strtoul(argv[2],NULL,10);
+        if(!common_base_srv_broker_run16_id || !common_base_srv_broker_rpc_capture_scope(&scope))return 1;
         if(RpcStringBindingComposeW(NULL,(RPC_WSTR)L"ncalrpc",NULL,
             (RPC_WSTR)scope.endpoint,NULL,&endpoint))return 1;
         RPC_STATUS status=RpcBindingFromStringBindingW(endpoint,&binding);
@@ -2992,7 +2992,7 @@ int main(int argc, char **argv)
         status=RpcMgmtIsServerListening(binding);
         RpcBindingFree(&binding);
         if(status==RPC_S_NOT_LISTENING || status==RPC_S_SERVER_UNAVAILABLE)return 0;
-        fprintf(stderr,"Instance %lu RPC status %ld\n",broker_run16_id,status);
+        fprintf(stderr,"Instance %lu RPC status %ld\n",common_base_srv_broker_run16_id,status);
         return 1;
     }
     if (argc == 2 && strcmp(argv[1], "--package-brokers") == 0)

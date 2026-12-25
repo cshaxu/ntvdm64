@@ -4,7 +4,7 @@
 #include <rpc.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include "common/rpc/interface_query.h"
+#include "common/rpc/interface_query_interface.h"
 
 static volatile LONG mode,calls,allocations;
 static unsigned checks,failures;

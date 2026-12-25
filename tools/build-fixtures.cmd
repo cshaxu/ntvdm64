@@ -81,14 +81,14 @@ if "%~1"=="x86" for %%T in (drive-device-map-query drive-guest-paths drive-nativ
 if "%~1"=="x64" for %%T in (drive-guest drive-setup-stage2 drive-snapshot) do if "%TARGET%"=="%%T" set "SELECTED=1"
 if "%TARGET%"=="mouse-callback-reentry" set "SELECTED=1"
 if "%TARGET%"=="mouse-callback-reentry" if not "%~1"=="x86" exit /b 2
-if "%TARGET%"=="native-hook-packet" set "SELECTED=1"
+if "%TARGET%"=="common-native-hook-packet" set "SELECTED=1"
 if "%TARGET%"=="application-search-test" set "SELECTED=1"
 if "%TARGET%"=="package-rpc-client" set "SELECTED=1"
 if "%TARGET%"=="package-rpc-client" if not "%~1"=="x86" exit /b 2
 if "%TARGET%"=="package-identity" set "SELECTED=1"
 if "%TARGET%"=="package-identity" if not "%~1"=="x86" exit /b 2
-if "%TARGET%"=="broker-protocol-fixtures" set "SELECTED=1"
-if "%TARGET%"=="broker-protocol-fixtures" if not "%~1"=="x86" exit /b 2
+if "%TARGET%"=="common-base-srv-protocol-fixtures" set "SELECTED=1"
+if "%TARGET%"=="common-base-srv-protocol-fixtures" if not "%~1"=="x86" exit /b 2
 if "%TARGET%"=="broker-resource-fixtures" set "SELECTED=1"
 if "%TARGET%"=="broker-resource-fixtures" if not "%~1"=="x86" exit /b 2
 if "%TARGET%"=="broker-original-fixtures" set "SELECTED=1"
@@ -429,7 +429,7 @@ for %%I in (cpu-contracts ccpu-neg64 ccpu-neg64-negative ccpu-leaf ccpu-leaf-neg
 if "%TARGET%"=="dem-declarations" goto worker
 if "%TARGET%"=="package-identity" goto worker
 if "%TARGET%"=="package-rpc-client" goto worker
-if "%TARGET%"=="broker-protocol-fixtures" goto worker
+if "%TARGET%"=="common-base-srv-protocol-fixtures" goto worker
 if "%TARGET%"=="broker-resource-fixtures" goto worker
 if "%TARGET%"=="broker-original-fixtures" goto worker
 if "%TARGET%"=="console-contracts" goto worker

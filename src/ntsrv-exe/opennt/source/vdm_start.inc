@@ -1,4 +1,4 @@
-#include "common/base_srv/scope.h"
+#include "common/base-srv/scope_interface.h"
 
 typedef struct {
     Peer *owner;
@@ -37,7 +37,7 @@ static DWORD launch_vdm(VdmStart *v,uint64_t key,PCWSTR environment,WORD show,HA
     ULONG reserve=0;
     if(!BaseGetVdmConfigInfo("ntvdm.exe",kernel,v->task,type,&line,&reserve))return GetLastError();
     int length=swprintf_s(command,ARRAYSIZE(command),L"ntvdm.exe --id=%lu%s",
-        broker_run16_id,line.Buffer+wcslen(L"\"ntvdm.exe\""));
+        common_base_srv_broker_run16_id,line.Buffer+wcslen(L"\"ntvdm.exe\""));
     RtlFreeUnicodeString(&line);
     if(length<0)return ERROR_BAD_LENGTH;
     STARTUPINFOW startup={sizeof(startup)};

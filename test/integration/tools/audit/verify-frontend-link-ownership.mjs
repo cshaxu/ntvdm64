@@ -18,20 +18,20 @@ function* sources(owner, recursive = true, cpp = false) {
 }
 
 function workerRole(text) {
-    assert(!/#include\s*[<"](?:frontend-base\/|common\/base_srv\/frontend_client\.h)/i.test(text) &&
-        !/\bOpenNtBaseClient(?:RegisterEmbeddedFrontend|RegisterFrontendRoot|FrontendRequest|AttachFrontendRequest|FrontendNotice|CloseFrontendInstance|UnregisterFrontendInstance)\s*\(/i.test(text),
+    assert(!/#include\s*[<"](?:frontend-base\/|common\/base-srv\/frontend_client_interface\.h)/i.test(text) &&
+        !/\bcommon_base_srv_client_(?:register_embedded_frontend|register_frontend_root|frontend_request|attach_frontend_request|frontend_notice|close_frontend_instance|unregister_frontend_instance)\s*\(/i.test(text),
         'Worker Base cannot compose a frontend role');
 }
 for (const file of sources('worker-base')) workerRole(read(file));
-for (const sample of ['#include "frontend-base/service.h"', '#include "common/base_srv/frontend_client.h"',
-    'OpenNtBaseClientRegisterEmbeddedFrontend(location,key,notify,changed);']) {
+for (const sample of ['#include "frontend-base/service.h"', '#include "common/base-srv/frontend_client_interface.h"',
+    'common_base_srv_client_register_embedded_frontend(location,key,notify,changed);']) {
     assert.throws(() => workerRole(sample), /cannot compose a frontend role/);
 }
-assert(!/\bClient_FrontendNotice\b/i.test(read('src/common/base_srv/worker_control.c')) &&
-    /\bClient_FrontendNotice\b/.test(read('src/common/base_srv/frontend_client.c')),
+assert(!/\bClient_FrontendNotice\b/i.test(read('src/common/base-srv/worker_control.c')) &&
+    /\bClient_FrontendNotice\b/.test(read('src/common/base-srv/frontend_client.c')),
     'Frontend release acknowledgement belongs to frontend_client');
-assert(!/^DWORD OpenNtBaseClient(?:RegisterEmbeddedFrontend|RegisterFrontendRoot|FrontendRequest|AttachFrontendRequest|FrontendNotice|CloseFrontendInstance)\s*\(/im
-    .test(read('src/common/base_srv/base_rpc_client_core.c')), 'Frontend role implementation belongs to frontend_client.c');
+assert(!/^DWORD common_base_srv_client_(?:register_embedded_frontend|register_frontend_root|frontend_request|attach_frontend_request|frontend_notice|close_frontend_instance)\s*\(/im
+    .test(read('src/common/base-srv/base_rpc_client_core.c')), 'Frontend role implementation belongs to frontend_client.c');
 for (const owner of ['ntcon-exe', 'ntsrv-exe', 'ntvwm-exe']) {
     for (const file of sources(owner)) {
         assert(!/#include\s*[<"][^>"\r\n]*run16-exe\/[^>"]+\.h[>"]/i.test(read(file)),
@@ -55,17 +55,17 @@ for (const spelling of ['run16_native_frontend', 'run16_console_channel', 'front
 }
 const service = ['base_service.c', 'service_core.c', 'worker_registry.c', 'frontend_registry.c',
     'native_commands.c', 'lifecycle.c', 'management.c'].map(name => 'src/ntsrv-exe/opennt/source/' + name);
-for (const file of ['src/common/protocol/service.idl', 'src/common/base_srv/base_rpc_client_core.c',
-    'src/common/base_srv/frontend_client.c', 'src/common/base_srv/base_rpc_client_launch.c',
-    ...service, 'src/common/base_srv/native_submit.c', 'src/common/base_srv/launcher.c', 'src/common/base_srv/vdm_launch.c']) {
+for (const file of ['src/common/protocol/service.idl', 'src/common/base-srv/base_rpc_client_core.c',
+    'src/common/base-srv/frontend_client.c', 'src/common/base-srv/base_rpc_client_launch.c',
+    ...service, 'src/common/base-srv/native_submit.c', 'src/common/base-srv/launcher.c', 'src/common/base-srv/vdm_launch.c']) {
     assert(!/SubmitFrontendChannel|TakeFrontendChannel/i.test(read(file)), 'Retired frontend execution entry remains: ' + file);
 }
-for (const file of ['src/common/protocol/frontend_protocol.h', ...service, 'src/ntvwm-exe/execution.c']) {
+for (const file of ['src/common/protocol/frontend_protocol_interface.h', ...service, 'src/ntvwm-exe/execution.c']) {
     assert(!/native_request_completion|broker_native_completion_status|QueueNativeChannel|TakeWorkerChannel|native_request_header|native_request_reply|frontend_bootstrap_reply/i.test(read(file)),
         'Retired native/bootstrap control pipe protocol or test seam remains: ' + file);
 }
-const request = read('src/common/base_srv/native_submit.c') + read('src/common/base_srv/launcher.c');
-assert(/OpenNtBaseClientSubmitNativeRequest/i.test(request) &&
+const request = read('src/common/base-srv/native_submit.c') + read('src/common/base-srv/launcher.c');
+assert(/common_base_srv_client_submit_native_request/i.test(request) &&
     !/CreateNamedPipe|CreateFile|native_request_transfer|WriteFile|ReadFile/i.test(request),
     'Launcher native submission must remain a service client');
 

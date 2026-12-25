@@ -5,7 +5,7 @@
 static HANDLE source[3];
 static DWORD source_error,completed,resume;
 
-DWORD OpenNtBaseClientGetNextNativeCommand(VDM_NATIVE *start,HANDLE *sender,HANDLE *execution,
+DWORD common_base_srv_client_get_next_native_command(VDM_NATIVE *start,HANDLE *sender,HANDLE *execution,
     HANDLE *frontend,DWORD *request,DWORD *caller_generation)
 {
     if(!resume) {
@@ -19,7 +19,7 @@ DWORD OpenNtBaseClientGetNextNativeCommand(VDM_NATIVE *start,HANDLE *sender,HAND
     return source_error;
 }
 
-DWORD OpenNtBaseClientCompleteNativeRequest(DWORD request,DWORD exit_code,DWORD io_error,DWORD io_flags)
+DWORD common_base_srv_client_complete_native_request(DWORD request,DWORD exit_code,DWORD io_error,DWORD io_flags)
 { (void)exit_code;(void)io_error;(void)io_flags;completed=request;return ERROR_SUCCESS; }
 
 #define CHECK(value) do { if(!(value)) { fprintf(stderr,"FAIL %d: %s\n",__LINE__,#value); return 1; } } while(0)

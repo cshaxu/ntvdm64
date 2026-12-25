@@ -42,7 +42,7 @@ static void CALLBACK run_job(PTP_CALLBACK_INSTANCE callback,void *ptr)
     compat_vm_input_job *row=&w->row;
     compat_vm_completion result={0};
     ntvdm_vm_host endpoint={0};
-    common_frontend_location id={0};
+    common_protocol_frontend_location id={0};
     DWORD rc,code=0;
     (void)callback;
     AcquireSRWLockExclusive(&q->lock);

@@ -1,17 +1,17 @@
 #include "channel.h"
-#include "common/protocol/frontend_lifecycle.h"
+#include "common/protocol/frontend_lifecycle_interface.h"
 
 static DWORD request(frontend_base_service *s) {
     HANDLE worker;
     DWORD id,error=s->ops->prepare_requests ? s->ops->prepare_requests(s->key) : 0;
     if(error || WaitForSingleObject(s->stop,0)==WAIT_OBJECT_0)return error;
-    error=OpenNtBaseClientFrontendRequest(s->key,&id,&worker);
+    error=common_base_srv_client_frontend_request(s->key,&id,&worker);
     if(error==ERROR_NOT_FOUND)
         return s->reader && WaitForSingleObject(s->reader,0)==WAIT_OBJECT_0 ? ERROR_PIPE_NOT_CONNECTED : 0;
     if(error)return error;
     if(id)return frontend_base_channel_start(s,id,worker);
     error=frontend_base_channel_stop(s);
-    return error ? error : OpenNtBaseClientFrontendNotice(s->key,FE_NOTICE_DETACHED);
+    return error ? error : common_base_srv_client_frontend_notice(s->key,COMMON_PROTOCOL_FE_NOTICE_DETACHED);
 }
 
 static DWORD WINAPI pump(void *context) {
@@ -24,16 +24,16 @@ static DWORD WINAPI pump(void *context) {
         if(wake==WAIT_OBJECT_0)return fault;
         if(wake==WAIT_OBJECT_0+1)return ERROR_INVALID_HANDLE;
 decide:
-        error=wake==WAIT_FAILED ? GetLastError() : OpenNtBaseClientRetireWorkerlessFrontend(s->key,&action);
-        if(!error && action==OPENNT_FRONTEND_RETIRE_FINAL_CLOSE)return fault;
-        BOOL transition=action==OPENNT_FRONTEND_RETIRE_PARK || action==OPENNT_FRONTEND_RETIRE_RETURN_CONSOLE;
+        error=wake==WAIT_FAILED ? GetLastError() : common_base_srv_client_retire_workerless_frontend(s->key,&action);
+        if(!error && action==COMMON_PROTOCOL_FRONTEND_RETIRE_FINAL_CLOSE)return fault;
+        BOOL transition=action==COMMON_PROTOCOL_FRONTEND_RETIRE_PARK || action==COMMON_PROTOCOL_FRONTEND_RETIRE_RETURN_CONSOLE;
         if(!error && transition){
             if(!returned && s->ops->retirement)error=s->ops->retirement(s->context,s->key,action);
-            returned=action==OPENNT_FRONTEND_RETIRE_RETURN_CONSOLE;
+            returned=action==COMMON_PROTOCOL_FRONTEND_RETIRE_RETURN_CONSOLE;
         }else if(!error && action)error=ERROR_INVALID_DATA;
         else if(!error && wake>=WAIT_OBJECT_0+3)error=request(s);
         if(!error)continue;
-        if(fault || OpenNtBaseClientFrontendNotice(s->key,FE_NOTICE_CLOSE) || returned)break;
+        if(fault || common_base_srv_client_frontend_notice(s->key,COMMON_PROTOCOL_FE_NOTICE_CLOSE) || returned)break;
         fault=error;
         wake=WAIT_OBJECT_0;
         goto decide;

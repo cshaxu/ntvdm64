@@ -15,7 +15,7 @@ void host_ica_unlock(void) {}
 void DoMouseInterrupt(void) {}
 #include "../../ntcon-exe/console_fixture.h"
 #include "compat/console/console_services_interface.h"
-#include "common/protocol/frontend_protocol.h"
+#include "common/protocol/frontend_protocol_interface.h"
 static BOOL native_write_cells(HANDLE output,const CHAR_INFO *buffer,COORD size,
     COORD origin,PSMALL_RECT region) { return WriteConsoleOutputA(output,buffer,size,origin,region); }
 static BOOL native_set_size(HANDLE output,COORD size) { return SetConsoleScreenBufferSize(output,size); }
@@ -70,16 +70,16 @@ static DWORD bind_dos(void *context,BOOL active)
     (void)context;if(bind_error)return bind_error;
     dos_active=active;return ERROR_SUCCESS;
 }
-void OpenNtBaseClientSetCommandBinding(opennt_base_console_activate ready,
+void common_base_srv_client_set_command_binding(common_base_srv_console_activate ready,
     struct compat_console_activation *context)
 { (void)ready;(void)context; }
-DWORD OpenNtBaseClientWorkerFrontendCapability(HANDLE *capability)
+DWORD common_base_srv_client_worker_frontend_capability(HANDLE *capability)
 {
     /* Broker identity is exercised in the service/RPC tests, not this I/O fixture. */
     *capability=CreateEventW(NULL,TRUE,FALSE,NULL);
     return *capability ? ERROR_SUCCESS : GetLastError();
 }
-DWORD OpenNtBaseClientWorkerShutdownEvent(HANDLE *shutdown)
+DWORD common_base_srv_client_worker_shutdown_event(HANDLE *shutdown)
 {
     CHECK(shutdown!=NULL);
     if(!broker_shutdown)broker_shutdown=CreateEventW(NULL,TRUE,FALSE,NULL);
@@ -90,7 +90,7 @@ DWORD OpenNtBaseClientWorkerShutdownEvent(HANDLE *shutdown)
         shutdown,SYNCHRONIZE,FALSE,0) ? ERROR_SUCCESS : GetLastError();
 }
 static DWORD execution_error;
-DWORD OpenNtBaseClientAcquireConsoleContext(HANDLE root_capability,HANDLE *capability)
+DWORD common_base_srv_client_acquire_console_context(HANDLE root_capability,HANDLE *capability)
 {
     CHECK(root_capability!=NULL);
     *capability=NULL;
@@ -99,7 +99,7 @@ DWORD OpenNtBaseClientAcquireConsoleContext(HANDLE root_capability,HANDLE *capab
     return *capability ? ERROR_SUCCESS : GetLastError();
 }
 
-DWORD OpenNtBaseClientWaitFrontend(HANDLE *pipe,HANDLE *process,DWORD *generation,HANDLE *ready)
+DWORD common_base_srv_client_wait_frontend(HANDLE *pipe,HANDLE *process,DWORD *generation,HANDLE *ready)
 {
     if(readiness)CloseHandle(readiness);
     readiness=CreateEventW(NULL,TRUE,FALSE,NULL);
@@ -116,12 +116,12 @@ DWORD worker_base_io_open(HANDLE *pipe,HANDLE *process,HANDLE *ready,DWORD *gene
     DWORD error=bind_dos(NULL,TRUE);
     if(error)return error;
     if(!delivery)create_transport();
-    return OpenNtBaseClientWaitFrontend(pipe,process,generation,ready);
+    return common_base_srv_client_wait_frontend(pipe,process,generation,ready);
 }
-DWORD OpenNtBaseClientWorkerIoCheckpoint(DWORD reason,DWORD request,DWORD *decision)
+DWORD common_base_srv_client_worker_io_checkpoint(DWORD reason,DWORD request,DWORD *decision)
 {
-    CHECK(reason==WORKER_IO_CHECKPOINT_PAUSE && !request && decision);
-    *decision=keep_on_pause ? WORKER_IO_KEEP : WORKER_IO_RELEASE;return ERROR_SUCCESS;
+    CHECK(reason==COMMON_PROTOCOL_WORKER_IO_CHECKPOINT_PAUSE && !request && decision);
+    *decision=keep_on_pause ? COMMON_PROTOCOL_WORKER_IO_KEEP : COMMON_PROTOCOL_WORKER_IO_RELEASE;return ERROR_SUCCESS;
 }
 DWORD worker_base_io_close(HANDLE *pipe,HANDLE *process,HANDLE *ready)
 {

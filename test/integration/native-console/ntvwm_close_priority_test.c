@@ -23,10 +23,10 @@ static HANDLE observed_close;
 static DWORD close_error;
 static HANDLE observed_request;
 static volatile LONG exit_requests;
-DWORD OpenNtBaseClientOpenNativeBackend(HANDLE *event)
+DWORD common_base_srv_client_open_native_backend(HANDLE *event)
 { (void)event;return ERROR_NOT_ENOUGH_MEMORY; }
-DWORD OpenNtBaseClientFailure(DWORD error){return error;}
-DWORD OpenNtBaseClientRequestParticipantExit(void)
+DWORD common_base_srv_client_failure(DWORD error){return error;}
+DWORD common_base_srv_client_request_participant_exit(void)
 { InterlockedIncrement(&exit_requests);SetEvent(observed_request);return ERROR_SUCCESS; }
 void compat_console_ntvwm_trace_error(const char *phase,DWORD request,DWORD error)
 { printf("trace %s request=%lu error=%lu\n",phase,request,error);fflush(stdout); }

@@ -39,7 +39,7 @@ add_custom_command(OUTPUT "${legacy}/legacy.h" "${legacy}/legacy_s.c" "${legacy}
     /acf "${NTVDM_REPO}/src/common/protocol/service.acf"
     /out "${legacy}" /h legacy.h /cstub legacy_c.c /sstub legacy_s.c "${legacy}/legacy.idl"
   DEPENDS "${legacy}/legacy.idl" "${NTVDM_REPO}/src/common/protocol/service.acf"
-    "${NTVDM_REPO}/src/common/protocol/vdm_protocol.h" VERBATIM)
+    "${NTVDM_REPO}/src/common/protocol/vdm_protocol_interface.h" VERBATIM)
 get_target_property(entry_flags unit_obj_basesrv_entry_obj COMPILE_FLAGS)
 get_target_property(stub_flags unit_obj_basesrv_stub_obj COMPILE_FLAGS)
 family_unit("diagnostics/version-legacy-interface/entry.obj" "${legacy}/service.c" "${entry_flags}" "${legacy}/legacy.h")

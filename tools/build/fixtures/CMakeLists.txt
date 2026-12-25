@@ -94,10 +94,10 @@ endif()
 fixture(lib-win32-test-process-image-application-search CL test/lib-win32/process-image/application_search_test.c
   src/lib-win32/process-image/application_search.c src/lib-win32/process-image/application.c)
 set_property(TARGET lib-win32-test-process-image-application-search_objects PROPERTY FIXTURE_LIBRARIES shell32.lib)
-fixture(native-hook-packet CL test/common/native-hook/packet_test.c src/common/native-hook/packet.c)
-set_property(TARGET native-hook-packet_objects PROPERTY COMPILE_OPTIONS /nologo /std:c11)
-target_compile_definitions(native-hook-packet_objects PRIVATE UNICODE _UNICODE _WIN32_WINNT=0x0A00)
-fixture(native-launch-codec CL test/common/codec/native_launch_test.c src/common/codec/native_launch.c)
+fixture(common-native-hook-packet CL test/common/native-hook/packet_test.c src/common/native-hook/packet.c)
+set_property(TARGET common-native-hook-packet_objects PROPERTY COMPILE_OPTIONS /nologo /std:c11)
+target_compile_definitions(common-native-hook-packet_objects PRIVATE UNICODE _UNICODE _WIN32_WINNT=0x0A00)
+fixture(common-codec-native-launch CL test/common/codec/native_launch_test.c src/common/codec/native_launch.c)
 fixture(worker-io-connection CL test/worker-base/connection_test.c src/worker-base/connection.c)
 # The guest TEB implementation is portable. Its production thread startup and
 # x86 PEB layout are not part of the dual-architecture RTL/printer fixtures.
@@ -148,7 +148,7 @@ foreach(pair IN ITEMS "console-startup-observer|test/integration/observation/con
   target_link_libraries(${name}_objects PRIVATE lib-types)
   set_property(TARGET ${name}_objects PROPERTY FIXTURE_LIBRARIES "user32.lib;dbghelp.lib")
   if(name STREQUAL "console-startup-observer")
-    target_sources(${name}_objects PRIVATE "${NTVDM_REPO}/src/common/base_srv/scope.c")
+    target_sources(${name}_objects PRIVATE "${NTVDM_REPO}/src/common/base-srv/scope.c")
     set_property(TARGET ${name}_objects APPEND PROPERTY FIXTURE_LIBRARIES rpcrt4.lib advapi32.lib)
   endif()
   list(APPEND observer_targets ${name})

@@ -28,7 +28,7 @@ static DWORD test_duplicate(HANDLE from,HANDLE handle,HANDLE to,HANDLE *result)
 }
 static RPC_STATUS RPC_ENTRY complete_call(PRPC_ASYNC_STATE async,void *reply)
 { (void)async;rpc_error=*(DWORD *)reply;return RPC_S_OK; }
-static DWORD test_peer(const broker_rpc_scope *s,handle_t binding,HANDLE process,DWORD *pid)
+static DWORD test_peer(const common_base_srv_broker_rpc_scope *s,handle_t binding,HANDLE process,DWORD *pid)
 { (void)s;(void)binding;(void)process;*pid=GetCurrentProcessId();return 0; }
 static DWORD export_get(OPENNT_BASE_CONNECTION *c,DWORD pid,DWORD gen,VDM_GET *input,
     VDM_GET_RESULT *output,HANDLE *wait,HANDLE standard[3],ULONG *count)
@@ -120,7 +120,7 @@ static void export_cases(void)
                 if(pipes[i])assert(CloseHandle(pipes[i]));
                 if(files[i])assert(CloseHandle(files[i]));
             }
-            OpenNtBaseReleaseGetCommand(&reply);
+            common_base_srv_release_get_command(&reply);
         }
         if(wait_source)assert(GetHandleInformation(wait_source,&flags));
         assert(!ReadFile(reader,&byte,1,&got,NULL) && GetLastError()==ERROR_BROKEN_PIPE);

@@ -1,10 +1,10 @@
 file,name,consumer,reason
-src/compat/base/base_client_interface.h,BaseCheckForVDM BaseCheckVDM,src/common/base_srv/vdm_launch.c,XP or Windows linking contract
+src/compat/base/base_client_interface.h,BaseCheckForVDM BaseCheckVDM,src/common/base-srv/vdm_launch.c,XP or Windows linking contract
 src/compat/base/base_config_interface.h,BaseGetVdmConfigInfo MAX_VDM_CFG_LINE,src/ntsrv-exe/opennt/source/vdm_start.inc,XP or Windows linking contract
-src/compat/base/launch_check.c,BaseCheckVDM,src/common/base_srv/vdm_launch.c,XP or Windows linking contract
-src/compat/base/launch_dispatch.c,BaseCheckForVDM,src/common/base_srv/vdm_launch.c,XP or Windows linking contract
+src/compat/base/launch_check.c,BaseCheckVDM,src/common/base-srv/vdm_launch.c,XP or Windows linking contract
+src/compat/base/launch_dispatch.c,BaseCheckForVDM,src/common/base-srv/vdm_launch.c,XP or Windows linking contract
 src/compat/base/launch_worker.c,ExitVDM GetNextVDMCommand RegisterWowExec,tools/build/worker/private-exports.def,image export/import contract
-src/compat/base/launcher.c,BaseCreateVDMEnvironment BaseDestroyVDMEnvironment,src/common/base_srv/vdm_launch.c,XP or Windows linking contract
+src/compat/base/launcher.c,BaseCreateVDMEnvironment BaseDestroyVDMEnvironment,src/common/base-srv/vdm_launch.c,XP or Windows linking contract
 src/compat/base/pif_path_interface.h,mvdm_softpc_config_path_to_ansi,src/mvdm-host/softpc.new/host/src/nt_pif.c,frozen client token
 src/compat/command/command_capture.c,mvdm_command_native_child_capture_guest mvdm_command_native_child_capture_host_command mvdm_command_native_child_command mvdm_command_native_child_environment mvdm_command_native_child_execute mvdm_command_native_child_finish mvdm_command_native_child_prepare_launch,src/mvdm-host/dos/command/cmdexec.c,frozen client token
 src/compat/command/command_services_interface.h,_STRING,src/ntvdm-exe/command/source/mvdm_command_binding.c,SDK or legacy declaration
@@ -318,16 +318,16 @@ src/compat/xp-abi/align.h,ROUND_UP_COUNT,src/mvdm-host/vdmredir/vrnmpipe.c,froze
 src/compat/xp-abi/apinums.h,API_WPrintQGetInfo,src/mvdm-host/vdmredir/vrremote.c,frozen client token
 src/compat/xp-abi/apinums.h,API_WUserAdd2 API_WUserPasswordSet2 API_WUserSetInfo2,src/mvdm-host/vdmredir/vrnetapi.c,frozen client token
 src/compat/xp-abi/apiparam.h,XS_NET_MESSAGE_BUFFER_SEND XS_NET_SERVER_ENUM_2 XS_NET_SERVICE_CONTROL XS_NET_USE_ADD XS_NET_USE_DEL XS_NET_USE_ENUM XS_NET_USE_GET_INFO XS_NET_WKSTA_GET_INFO,src/mvdm-host/vdmredir/vrnetapi.c,frozen client token
-src/compat/xp-abi/basemsg.h,BASE_API_MSG,src/common/base_srv/base_command.c,XP supplementary type or API
+src/compat/xp-abi/basemsg.h,BASE_API_MSG,src/common/base-srv/base_command.c,XP supplementary type or API
 src/compat/xp-abi/basemsg.h,BASE_BAT_NOTIFICATION_MSG BASE_IS_FIRST_VDM_MSG BASE_REGISTER_WOWEXEC_MSG BASE_SET_REENTER_COUNT_MSG PBASE_UPDATE_VDM_ENTRY_MSG _BASE_CHECKVDM_MSG _BASE_GET_NEXT_VDM_COMMAND_MSG _BASE_UPDATE_VDM_ENTRY_MSG,src/compat/xp-abi/basemsg.h,XP supplementary type or API
-src/compat/xp-abi/basemsg.h,BASE_CHECKVDM_MSG,src/common/base_srv/base_command.c,XP supplementary type or API
+src/compat/xp-abi/basemsg.h,BASE_CHECKVDM_MSG,src/common/base-srv/base_command.c,XP supplementary type or API
 src/compat/xp-abi/basemsg.h,BASE_EXIT_VDM_MSG,src/compat/base/base_transport_interface.h,XP supplementary type or API
-src/compat/xp-abi/basemsg.h,BASE_GET_NEXT_VDM_COMMAND_MSG,src/common/base_srv/base_command.c,XP supplementary type or API
+src/compat/xp-abi/basemsg.h,BASE_GET_NEXT_VDM_COMMAND_MSG,src/common/base-srv/base_command.c,XP supplementary type or API
 src/compat/xp-abi/basemsg.h,BASE_GET_SET_VDM_CUR_DIRS_MSG BASE_GET_VDM_EXIT_CODE_MSG,src/compat/server/server_vdm.c,XP supplementary type or API
 src/compat/xp-abi/basemsg.h,BASE_UPDATE_VDM_ENTRY_MSG,src/ntsrv-exe/opennt/source/base_service.c,XP supplementary type or API
 src/compat/xp-abi/basemsg.h,PBASE_API_MSG,test/compat/base/original_server_lifecycle.c,XP supplementary type or API
 src/compat/xp-abi/basemsg.h,PBASE_CHECKVDM_MSG,src/ntsrv-exe/opennt/source/base_service.c,XP supplementary type or API
-src/compat/xp-abi/basemsg.h,PBASE_GET_NEXT_VDM_COMMAND_MSG,test/common/base_srv/vdm_payload_test.c,XP supplementary type or API
+src/compat/xp-abi/basemsg.h,PBASE_GET_NEXT_VDM_COMMAND_MSG,test/common/base-srv/base_command_test.c,XP supplementary type or API
 src/compat/xp-abi/basemsg.h,_BASE_API_MSG,src/compat/xp-abi/ntcsrmsg.h,XP supplementary type or API
 src/compat/xp-abi/basesrv.h,BaseSrvCleanupVDMResources BaseSrvUpdateVDMSequenceNumber,src/ntsrv-exe/opennt/source/worker_registry.c,XP or Windows linking contract
 src/compat/xp-abi/basesrv.h,BaseSrvFindSharedWowBySequence,src/ntsrv-exe/opennt/source/base_service.c,XP or Windows linking contract
@@ -342,11 +342,11 @@ src/compat/xp-abi/basesrv.h,VDM_FULLY_CREATED,src/ntsrv-exe/opennt/source/vdm_st
 src/compat/xp-abi/basesrv.h,VDM_READY,src/compat/server/server_vdm.c,XP supplementary type or API
 src/compat/xp-abi/basesrv.h,WOWRECORD,test/ntsrv-exe/opennt/source/native_service_layout_test.c,XP supplementary type or API
 src/compat/xp-abi/basesrv.h,_CONS _DOSRECORD _SHAREDWOW _WOW,src/compat/xp-abi/basesrv.h,XP supplementary type or API
-src/compat/xp-abi/basevdm.h,BINARY_SUBTYPE_MASK BINARY_TYPE_DOS VDM_NOT_PRESENT,src/common/base_srv/vdm_launch.c,XP supplementary type or API
+src/compat/xp-abi/basevdm.h,BINARY_SUBTYPE_MASK BINARY_TYPE_DOS VDM_NOT_PRESENT,src/common/base-srv/vdm_launch.c,XP supplementary type or API
 src/compat/xp-abi/basevdm.h,BINARY_TYPE_DOS_PIF,src/run16-exe/main.c,XP supplementary type or API
 src/compat/xp-abi/basevdm.h,BINARY_TYPE_SEPWOW BINARY_TYPE_WIN16 UPDATE_VDM_PROCESS_HANDLE UPDATE_VDM_UNDO_CREATION,src/ntsrv-exe/opennt/source/base_service.c,XP supplementary type or API
 src/compat/xp-abi/basevdm.h,UPDATE_VDM_HOOKED_CTRLC,src/compat/xp-abi/basevdm.h,XP supplementary type or API
-src/compat/xp-abi/basevdm.h,VDM_PRESENT_AND_READY,src/common/base_srv/base_rpc_client_launch.c,XP supplementary type or API
+src/compat/xp-abi/basevdm.h,VDM_PRESENT_AND_READY,src/common/base-srv/base_rpc_client_launch.c,XP supplementary type or API
 src/compat/xp-abi/conapi.h,APPKEY SetConsoleKeyShortcuts,src/mvdm-host/softpc.new/host/src/config.c,frozen client token
 src/compat/xp-abi/conapi.h,CONSOLE_GRAPHICS_BUFFER CreateConsoleScreenBuffer SetConsoleActiveScreenBuffer SetConsolePalette,src/mvdm-host/softpc.new/host/src/nt_graph.c,frozen client token
 src/compat/xp-abi/conapi.h,CONSOLE_GRAPHICS_BUFFER_INFO,src/mvdm-host/softpc.new/host/inc/nt_graph.h,frozen client token

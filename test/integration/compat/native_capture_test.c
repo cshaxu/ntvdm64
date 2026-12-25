@@ -5,7 +5,7 @@
 #include <vdmapi.h>
 #include "compat/base/base_client_interface.h"
 #include "compat/base/base_transport_interface.h"
-#include "common/base_srv/base_command.h"
+#include "common/base-srv/base_command_interface.h"
 #include <stdio.h>
 #include <stdlib.h>
 #define COMPAT_BASE_TEST_CHECK(x) do{ ++compat_base_test_checks; if(!(x)){fprintf(stderr,"FAIL %d %s err=%lu\n",__LINE__,#x,GetLastError());exit(1);} }while(0)
@@ -17,8 +17,8 @@ static NTSTATUS compat_base_test_check(PBASE_CHECKVDM_MSG c)
     STARTUPINFOA s={0};
     VDM_CHECK input;
     VDM_CHECK_RESULT result;
-    OpenNtBaseEncodeCheckCommand(c,&input);
-    COMPAT_BASE_TEST_CHECK(OpenNtBaseDecodeCheckCommand(&input,&d,&s));
+    common_base_srv_encode_check_command(c,&input);
+    COMPAT_BASE_TEST_CHECK(common_base_srv_decode_check_command(&input,&d,&s));
     BASE_CHECKVDM_MSG *q=&d.u.CheckVDM;
     COMPAT_BASE_TEST_CHECK(!strcmp(q->AppName,c->AppName) && !strcmp(q->CmdLine,"/?\r\n") && q->CmdLen==5);
     COMPAT_BASE_TEST_CHECK(q->EnvLen==5 && !memcmp(q->Env,"A=B\0",5));
@@ -30,8 +30,8 @@ static NTSTATUS compat_base_test_check(PBASE_CHECKVDM_MSG c)
     if(q->PifLen)COMPAT_BASE_TEST_CHECK(!strcmp(q->AppName,q->PifFile));
     q->VDMState=compat_base_test_calls==0 ? VDM_NOT_PRESENT : VDM_PRESENT_AND_READY;
     q->iTask=50+(++compat_base_test_calls);
-    OpenNtBaseCheckResult(&d,&result);
-    COMPAT_BASE_TEST_CHECK(OpenNtBaseApplyCheckReply(&result,c));
+    common_base_srv_check_result(&d,&result);
+    COMPAT_BASE_TEST_CHECK(common_base_srv_apply_check_reply(&result,c));
     return result.status;
 }
 int main(void){

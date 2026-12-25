@@ -3,7 +3,7 @@
 #include "basesrv.h"
 #include "compat/base/base_process_interface.h"
 #include <base_dispatch.h>
-#include "common/base_srv/base_command.h"
+#include "common/base-srv/base_command_interface.h"
 #include <string.h>
 /* This fixture has one isolated dispatch owner and one pending request. */
 extern PCONSOLERECORD DOSHead;
@@ -58,7 +58,7 @@ DWORD test_registration_check(VDM_CHECK *input,ULONG *task,ULONG *vdmState)
     PCONSOLERECORD record=NULL;
     DWORD result=ERROR_INVALID_DATA;
     *task=*vdmState=0;
-    if (!OpenNtBaseDecodeCheckCommand(input,&message,&startup) ||
+    if (!common_base_srv_decode_check_command(input,&message,&startup) ||
         message.u.CheckVDM.BinaryType!=BINARY_TYPE_DOS) return ERROR_INVALID_DATA;
     if (dispatch(&message,BaseSrvCheckVDM)) return ERROR_INVALID_DATA;
     *task=message.u.CheckVDM.iTask; *vdmState=message.u.CheckVDM.VDMState;

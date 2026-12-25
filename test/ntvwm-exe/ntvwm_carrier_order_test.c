@@ -3,7 +3,7 @@
 #include <windows.h>
 #include <stdio.h>
 #include <string.h>
-#include "common/protocol/frontend_protocol.h"
+#include "common/protocol/frontend_protocol_interface.h"
 #include "ntvwm-exe/console_state.h"
 #include "ntvwm-exe/presentation.h"
 #include "worker-base/connection.h"
@@ -18,7 +18,7 @@
 static char calls[64];static unsigned used;
 static DWORD checkpoint_error,paint_error,hide_error,bind_error,route;
 static void record(char c){calls[used++]=c;calls[used]=0;}
-DWORD OpenNtBaseClientWorkerIoCheckpoint(DWORD reason,DWORD request,DWORD *decision)
+DWORD common_base_srv_client_worker_io_checkpoint(DWORD reason,DWORD request,DWORD *decision)
 { (void)reason;(void)request;record('C');*decision=route;return checkpoint_error; }
 DWORD worker_base_input_watch_bind(worker_base_input_watch *watch,HANDLE source)
 { (void)watch;(void)source;record('B');return bind_error; }
@@ -44,14 +44,14 @@ int main(void)
 {
     native_membership state={0};CRITICAL_SECTION lock;unsigned i;
     struct {DWORD route,checkpoint,paint,hide,bind,result;const char *calls;} cases[]={
-        {WORKER_IO_KEEP,0,0,0,0,0,"CFH"},
-        {WORKER_IO_KEEP,0,0,5,0,0,"CFH"},
-        {WORKER_IO_KEEP,0,23,5,0,23,"CFH"},
-        {WORKER_IO_RELEASE,0,0,0,0,0,"CBEHPR"},
-        {WORKER_IO_RELEASE,0,0,5,0,0,"CBEHPR"},
-        {WORKER_IO_RELEASE,0,23,5,0,23,"CBEH"},
-        {WORKER_IO_RELEASE,0,0,5,6,6,"CBH"},
-        {WORKER_IO_KEEP,1722,0,5,0,1722,"CH"}
+        {COMMON_PROTOCOL_WORKER_IO_KEEP,0,0,0,0,0,"CFH"},
+        {COMMON_PROTOCOL_WORKER_IO_KEEP,0,0,5,0,0,"CFH"},
+        {COMMON_PROTOCOL_WORKER_IO_KEEP,0,23,5,0,23,"CFH"},
+        {COMMON_PROTOCOL_WORKER_IO_RELEASE,0,0,0,0,0,"CBEHPR"},
+        {COMMON_PROTOCOL_WORKER_IO_RELEASE,0,0,5,0,0,"CBEHPR"},
+        {COMMON_PROTOCOL_WORKER_IO_RELEASE,0,23,5,0,23,"CBEH"},
+        {COMMON_PROTOCOL_WORKER_IO_RELEASE,0,0,5,6,6,"CBH"},
+        {COMMON_PROTOCOL_WORKER_IO_KEEP,1722,0,5,0,1722,"CH"}
     };
     InitializeCriticalSection(&lock);state.lock=&lock;
     state.admission_ready=CreateEventW(NULL,TRUE,FALSE,NULL);

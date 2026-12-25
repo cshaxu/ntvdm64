@@ -2,7 +2,7 @@
 
 The worker and Compat own WOW bindings, thread startup and asynchronous
 redirector state. Common exposes only the synchronous guest-memory copy
-declarations for the redirector. See `src/compat/thread_start.c` and
+declarations for the redirector. See `src/compat/runtime/guest_threads.c` and
 `src/compat/include/mvdm_redirector_async.h` for the adjacent contracts.
 
 `native-hook/` owns the shared hook payload context and suspended-child
@@ -13,7 +13,7 @@ the generic process injection mechanism remains in `lib-win32/process-hook`.
 across worker and DLL source boundaries. The existing worker session remains
 the only guest-memory and lease-context authority; no state is allocated here.
 
-`base_srv/` owns shared BaseSrv client, identity-scope and copied transport
+`base-srv/` owns shared BaseSrv client, identity-scope and copied transport
 mechanisms. The XP-shaped client uses local Compat scratch storage.
 Only copied values enter the service protocol.
 NTSRV retains server-side authorization, task and lifecycle
@@ -21,7 +21,7 @@ policy. `rpc/` remains a separate sibling for product-specific RPC calls. Generi
 local RPC and I/O mechanics are owned by `src/lib-win32/rpc` and `src/lib-win32/pipe`.
 Final native file-path resolution belongs to `src/lib-win32/file`.
 
-The v76 service IDL is the single method list. MIDL reads it twice. The normal
+The service IDL is the single method list. MIDL reads it twice. The normal
 pass emits signatures. The two-line ACF selects async and context concurrency
 from the same declarations. Preserve the ordering and types of existing calls.
 JoinFrontend sends a root locator and optional execution locator in one call.
@@ -29,7 +29,7 @@ Only NTSRV resolves them. The client owns the returned root process handle.
 The management query uses its own RPC interface UUID and separate contract.
 
 Common owns the NTSRV RPC contracts and the process launch protocol.
-`protocol/command_environment.h` defines the one-hop stream mask and
+`protocol/command_environment_interface.h` defines the one-hop stream mask and
 working-directory names used by NTVDM, run16 and native launch.
 The launcher does not need the Console pipe ABI to use them.
 Worker-base can depend on common. Common has no dependency on either
@@ -45,9 +45,9 @@ and its fixtures, not Run16 or NTCON. It materializes copied arguments and
 restricted inherited handles for CreateProcess; caller-owned admission,
 target binding, execution and lifetime decisions remain outside common.
 I/O-client instance state is declared in
-compat/include/console_transport.h, not a wire protocol header.
+compat/console/console_io_interface.h, not a wire protocol header.
 
-`src/compat/console_transport.c` owns the shared NTCON named-pipe protocol client:
+`src/compat/console/transport.c` owns the shared NTCON named-pipe protocol client:
 ordered requests/replies, frame chunks, title publication, input decoding and
 atomic key-return encoding. It retains borrowed pipe/peer/cancel handles and
 owns only its local operation event. Callers keep their locks across exchanges
@@ -69,14 +69,14 @@ notifies the role of confirmed service loss. Disconnect unarms the wait and
 drains callbacks before releasing handles. Execution clients install their
 cleanup once when connecting. The frontend does not link the launch adapter.
 
-- `base_srv/native_command.c` owns native command delivery and receipts.
+- `base-srv/native_command.c` owns native command delivery and receipts.
   A failed transport invalidates partial results. A valid completion can
   carry an application error and a consumed target result at the same time.
-- `base_srv/worker_control.c` owns worker control requests and blocking
+- `base-srv/worker_control.c` owns worker control requests and blocking
   frontend acquisition. NTSRV decides handoff, release and retirement.
-- `base_srv/frontend_client.c` owns frontend calls including launcher startup
+- `base-srv/frontend_client.c` owns frontend calls including launcher startup
   and restoration. Each call checks and releases its own reply attachments.
-- `base_srv/base_rpc_client_launch.c` converts XP Check/Get requests and
+- `base-srv/base_rpc_client_launch.c` converts XP Check/Get requests and
   replies using typed MIDL parameters. The XP binding maps native fields
   to those types without serializing native pointers, stream handles or
   another message header. Update executes inside NTSRV and has no wire codec.

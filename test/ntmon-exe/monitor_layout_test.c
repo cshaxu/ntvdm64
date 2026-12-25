@@ -17,14 +17,14 @@ static BOOL WINAPI fixture_write(HANDLE,const CHAR_INFO *,COORD,COORD,PSMALL_REC
 #define WaitForSingleObject fixture_wait
 #define ReadConsoleInputW fixture_input
 #define WriteConsoleOutputW fixture_write
-#define broker_rpc_capture_scope fixture_capture_scope
+#define common_base_srv_broker_rpc_capture_scope fixture_capture_scope
 #define wmain monitor_product_main
 #define common_rpc_task_snapshot fixture_task_snapshot
 #define common_rpc_close_management_node fixture_close_node
 #define common_rpc_worker_task_trace fixture_task_trace
 #include "../../src/ntmon-exe/main.c"
 #undef wmain
-#undef broker_rpc_capture_scope
+#undef common_base_srv_broker_rpc_capture_scope
 #undef GetTickCount64
 #undef WaitForSingleObject
 #undef ReadConsoleInputW
@@ -33,8 +33,8 @@ static BOOL WINAPI fixture_write(HANDLE,const CHAR_INFO *,COORD,COORD,PSMALL_REC
 #include <stddef.h>
 
 /* The fixture owns an isolated scope and replaces all snapshot calls. */
-DWORD broker_run16_id;
-BOOL fixture_capture_scope(broker_rpc_scope *scope)
+DWORD common_base_srv_broker_run16_id;
+BOOL fixture_capture_scope(common_base_srv_broker_rpc_scope *scope)
 {
     ZeroMemory(scope,sizeof(*scope));scope->valid=TRUE;
     lstrcpyW(scope->endpoint,L"ntvdm-basesrv-0-00000000-00000000-1");
@@ -83,11 +83,11 @@ static DWORD WINAPI fixture_wait(HANDLE h,DWORD timeout)
 DWORD fixture_task_trace(const common_rpc_management *client,const DTASKMGR_KEY *key,
     ULONG *coverage,ULONG *count,WORKER_TRACE_NODE **nodes)
 {
-    assert(client->binding && client->process && key->category==MANAGEMENT_WORKER);
-    *coverage=TASK_TRACE_GAP_OBSERVATION;*count=1;
+    assert(client->binding && client->process && key->category==COMMON_PROTOCOL_MANAGEMENT_WORKER);
+    *coverage=COMMON_PROTOCOL_TASK_TRACE_GAP_OBSERVATION;*count=1;
     *nodes=MIDL_user_allocate(sizeof(**nodes));assert(*nodes);
     ZeroMemory(*nodes,sizeof(**nodes));(*nodes)->node=1;
-    (*nodes)->relation=TASK_TRACE_DIRECT;(*nodes)->source=TASK_TRACE_SOURCE_RECORD;
+    (*nodes)->relation=COMMON_PROTOCOL_TASK_TRACE_DIRECT;(*nodes)->source=COMMON_PROTOCOL_TASK_TRACE_SOURCE_RECORD;
     lstrcpyW((*nodes)->image,L"COMMAND.COM");return 0;
 }
 DWORD fixture_task_snapshot(const common_rpc_management *client,ULONG *count,DTASKMGR_WORKER **items)
@@ -110,7 +110,7 @@ static void trace_navigation(void)
 {
     MONITOR_STATE state={0};
     unsigned index;
-    state.trace_key=(DTASKMGR_KEY){17,MANAGEMENT_WORKER,9,0};
+    state.trace_key=(DTASKMGR_KEY){17,COMMON_PROTOCOL_MANAGEMENT_WORKER,9,0};
     state.trace_count=MONITOR_MODAL_ROWS+1;state.trace_limit=1;
     for(index=0;index<2;++index) {
         assert(key_event(&state,NULL,0,VK_DOWN,0)==(index?Idle:Paint) && state.trace_first==1);
@@ -129,13 +129,13 @@ static void selection_and_input(void)
     ULONG count=0,index;
     state.client.binding=(RPC_BINDING_HANDLE)(ULONG_PTR)1;state.client.process=(HANDLE)(ULONG_PTR)1;
     for(index=0;index<4;++index) {
-        rows[index].key=(DTASKMGR_KEY){17,MANAGEMENT_WORKER,index+1,0};
-        rows[index].process_id=100+index;rows[index].actions=MANAGEMENT_CAN_CLOSE;
+        rows[index].key=(DTASKMGR_KEY){17,COMMON_PROTOCOL_MANAGEMENT_WORKER,index+1,0};
+        rows[index].process_id=100+index;rows[index].actions=COMMON_PROTOCOL_MANAGEMENT_CAN_CLOSE;
     }
-    rows[0].key.category=MANAGEMENT_FRONTEND;
+    rows[0].key.category=COMMON_PROTOCOL_MANAGEMENT_FRONTEND;
     rows[1].depth=1;rows[1].parent=rows[0].key;
-    rows[2].key.category=MANAGEMENT_WOW_TASK;rows[2].actions=0;
-    rows[3].key.category=MANAGEMENT_GUI_TARGET;rows[3].key.object=19;
+    rows[2].key.category=COMMON_PROTOCOL_MANAGEMENT_WOW_TASK;rows[2].actions=0;
+    rows[3].key.category=COMMON_PROTOCOL_MANAGEMENT_GUI_TARGET;rows[3].key.object=19;
     reply_items=rows;reply_count=4;
     assert(!refresh(&state,&copy,&count) && count==4);
     accept_snapshot(&state,copy,count);
@@ -146,9 +146,9 @@ static void selection_and_input(void)
     assert(key_event(&state,rows,4,VK_RETURN,0)==Sample && same_key(&state.trace_key,&rows[1].key));
     assert(key_event(&state,rows,4,VK_DELETE,0)!=Quit && !close_calls && !state.confirm_key.category);
     assert(key_event(&state,rows,4,VK_ESCAPE,0)==Sample && !state.trace_key.category);
-    rows[1].kind=MANAGEMENT_KIND_WIN16;
+    rows[1].kind=COMMON_PROTOCOL_MANAGEMENT_KIND_WIN16;
     assert(key_event(&state,rows,4,VK_RETURN,0)==Idle && !state.trace_key.category);
-    rows[1].kind=MANAGEMENT_KIND_DOS;
+    rows[1].kind=COMMON_PROTOCOL_MANAGEMENT_KIND_DOS;
     assert(key_event(&state,rows,4,VK_DOWN,0)!=Quit && state.selected_row==2);
     assert(key_event(&state,rows,4,VK_DELETE,0)!=Quit && state.action_error==ERROR_NOT_SUPPORTED);
     assert(key_event(&state,rows,4,'Y',L'y')!=Quit && !close_calls && !state.confirm_key.category);
@@ -174,7 +174,7 @@ static void selection_and_input(void)
     assert(same_key(&state.confirm_key,&rows[0].key));
     reordered[1].actions=0;accept_snapshot(&state,reordered,4);
     assert(!state.confirm_key.category && close_calls==2);
-    reordered[1].actions=MANAGEMENT_CAN_CLOSE;
+    reordered[1].actions=COMMON_PROTOCOL_MANAGEMENT_CAN_CLOSE;
     assert(key_event(&state,reordered,4,VK_DELETE,0)!=Quit);
     ++reordered[1].key.generation; /* Same PID is a replacement, not a target. */
     accept_snapshot(&state,reordered,4);
@@ -237,7 +237,7 @@ static void monitor_logic(void)
     assert(sizeof(DTASKMGR_KEY)==24 && offsetof(DTASKMGR_KEY,object)==16);
     assert(sizeof(DTASKMGR_WORKER)==616 && offsetof(DTASKMGR_WORKER,image)==88);
     {
-        DTASKMGR_KEY a={0x1234567887654321LL,MANAGEMENT_WORKER,0xfedcba98u,0x100000123LL};
+        DTASKMGR_KEY a={0x1234567887654321LL,COMMON_PROTOCOL_MANAGEMENT_WORKER,0xfedcba98u,0x100000123LL};
         DTASKMGR_KEY b=a;
         assert(same_key(&a,&b));b.object+=0x100000000LL;
         assert(!same_key(&a,&b));b=a;b.instance+=0x100000000LL;
@@ -247,7 +247,7 @@ static void monitor_logic(void)
         DTASKMGR_WORKER native={0};FILETIME now;WCHAR line[512];
         GetSystemTimeAsFileTime(&now);
         native.kind=2;native.process_id=1234;
-        native.key=(DTASKMGR_KEY){17,MANAGEMENT_WORKER,1234,0};
+        native.key=(DTASKMGR_KEY){17,COMMON_PROTOCOL_MANAGEMENT_WORKER,1234,0};
         native.state=8;native.stack_depth=2;
         native.started_filetime=((uint64_t)now.dwHighDateTime<<32)|now.dwLowDateTime;
         lstrcpyW(native.image,L"ntvwm.exe");
@@ -263,7 +263,7 @@ static void monitor_logic(void)
         DTASKMGR_WORKER vm={0},changed;FILETIME now;WCHAR line[512];
         MONITOR_STATE selected={0};ULONG before=close_calls;
         GetSystemTimeAsFileTime(&now);
-        vm.key=(DTASKMGR_KEY){17,MANAGEMENT_VM_FRONTEND,1234,0x100000001LL};
+        vm.key=(DTASKMGR_KEY){17,COMMON_PROTOCOL_MANAGEMENT_VM_FRONTEND,1234,0x100000001LL};
         vm.process_id=1234;vm.frontend_vm=UINT64_MAX;
         lstrcpyW(vm.image,L"MUST-NOT-DISPLAY-PAYLOAD");
         task_line(line,ARRAYSIZE(line),&selected,&vm,&now);
@@ -273,21 +273,21 @@ static void monitor_logic(void)
         changed.frontend_vm=1;assert(!same_rows(&vm,1,&changed,1));
         assert(key_event(&selected,&vm,1,VK_DELETE,0)!=Quit &&
             selected.action_error==ERROR_NOT_SUPPORTED && !selected.confirm_key.category && close_calls==before);
-        vm.actions=MANAGEMENT_CAN_CLOSE; /* VM rows stay read-only even with a bad action bit. */
+        vm.actions=COMMON_PROTOCOL_MANAGEMENT_CAN_CLOSE; /* VM rows stay read-only even with a bad action bit. */
         assert(key_event(&selected,&vm,1,VK_DELETE,0)!=Quit && !selected.confirm_key.category && close_calls==before);
         vm.actions=0;
         changed=vm;++changed.key.object;
         accept_snapshot(&selected,&changed,1);
         assert(same_key(&selected.selected_key,&changed.key));
-        vm.key.category=MANAGEMENT_WORKER;vm.parent=changed.key;vm.kind=MANAGEMENT_KIND_DOS;
+        vm.key.category=COMMON_PROTOCOL_MANAGEMENT_WORKER;vm.parent=changed.key;vm.kind=COMMON_PROTOCOL_MANAGEMENT_KIND_DOS;
         selected.selected_key=vm.key;
         assert(key_event(&selected,&vm,1,VK_RETURN,0)==Sample && same_key(&selected.trace_key,&vm.key));
     }
     {
         MONITOR_STATE probe={0};DTASKMGR_WORKER native={0},*copy=NULL;ULONG count=0;
         probe.client.binding=(RPC_BINDING_HANDLE)(ULONG_PTR)1;probe.client.process=(HANDLE)(ULONG_PTR)1;
-        native.key=(DTASKMGR_KEY){17,MANAGEMENT_WORKER,1234,0};
-        native.kind=MANAGEMENT_KIND_WIN64;native.process_id=1234;
+        native.key=(DTASKMGR_KEY){17,COMMON_PROTOCOL_MANAGEMENT_WORKER,1234,0};
+        native.kind=COMMON_PROTOCOL_MANAGEMENT_KIND_WIN64;native.process_id=1234;
         reply_items=&native;reply_count=1;
         assert(!refresh(&probe,&copy,&count) && count==1 && same_key(&copy[0].key,&native.key));
         MIDL_user_free(copy);reply_items=NULL;reply_count=0;
@@ -341,7 +341,7 @@ int wmain(int argc,WCHAR **argv)
     cell(57,24,L'B',MONITOR_STATUS_ATTRIBUTE);
     for (i=0;i<24;++i) {
         items[i].process_id=i+1;
-        items[i].key=(DTASKMGR_KEY){17,MANAGEMENT_WORKER,i+1,0};
+        items[i].key=(DTASKMGR_KEY){17,COMMON_PROTOCOL_MANAGEMENT_WORKER,i+1,0};
         items[i].kind=0;
         lstrcpyW(items[i].image,L"COMMAND.COM");
     }
@@ -403,16 +403,16 @@ int wmain(int argc,WCHAR **argv)
         DTASKMGR_WORKER mixed[6]={0};
         for(i=0;i<ARRAYSIZE(footer)-1;++i)cell(1+i,24,footer[i],MONITOR_STATUS_ATTRIBUTE);
         for(i=0;i<6;++i) {
-            mixed[i].key=(DTASKMGR_KEY){17,MANAGEMENT_WORKER,i+1,0};
-            mixed[i].process_id=i+100;mixed[i].display_state=MANAGEMENT_BUSY;
+            mixed[i].key=(DTASKMGR_KEY){17,COMMON_PROTOCOL_MANAGEMENT_WORKER,i+1,0};
+            mixed[i].process_id=i+100;mixed[i].display_state=COMMON_PROTOCOL_MANAGEMENT_BUSY;
         }
-        mixed[0].key.category=MANAGEMENT_FRONTEND;
-        mixed[0].display_state=MANAGEMENT_MISSING;
+        mixed[0].key.category=COMMON_PROTOCOL_MANAGEMENT_FRONTEND;
+        mixed[0].display_state=COMMON_PROTOCOL_MANAGEMENT_MISSING;
         mixed[1].depth=1;mixed[1].process_id=MAXDWORD;
         mixed[2].kind=1;
         mixed[3].depth=1;mixed[3].kind=1;mixed[3].process_id=0;
-        mixed[3].key.category=MANAGEMENT_WOW_TASK;
-        mixed[4].kind=2;mixed[4].key.category=MANAGEMENT_GUI_TARGET;
+        mixed[3].key.category=COMMON_PROTOCOL_MANAGEMENT_WOW_TASK;
+        mixed[4].kind=2;mixed[4].key.category=COMMON_PROTOCOL_MANAGEMENT_GUI_TARGET;
         mixed[5].depth=1;mixed[5].kind=2;
         lstrcpyW(mixed[0].image,L"NTCON.EXE");
         lstrcpyW(mixed[2].image,L"NTVDM.EXE");
@@ -456,17 +456,17 @@ int wmain(int argc,WCHAR **argv)
     {
         WCHAR line[512];FILETIME now;
         DTASKMGR_WORKER native={0};
-        GetSystemTimeAsFileTime(&now);native.key.category=MANAGEMENT_NATIVE_TASK;
-        native.process_id=1234;native.kind=MANAGEMENT_KIND_WIN64;
+        GetSystemTimeAsFileTime(&now);native.key.category=COMMON_PROTOCOL_MANAGEMENT_NATIVE_TASK;
+        native.process_id=1234;native.kind=COMMON_PROTOCOL_MANAGEMENT_KIND_WIN64;
         for(ULONG depth=1;depth<16;++depth) {
             native.depth=depth;task_line(line,ARRAYSIZE(line),&state,&native,&now);
             assert(!wcsncmp(line+2,L"  1234",6)); /* Exactly two, never recursive indentation. */
         }
         DTASKMGR_WORKER child={0};
         GetSystemTimeAsFileTime(&now);
-        child.key=(DTASKMGR_KEY){17,MANAGEMENT_WOW_TASK,9,12};
-        child.parent=(DTASKMGR_KEY){17,MANAGEMENT_WORKER,9,0};
-        child.depth=1;child.kind=1;child.display_state=MANAGEMENT_BUSY;
+        child.key=(DTASKMGR_KEY){17,COMMON_PROTOCOL_MANAGEMENT_WOW_TASK,9,12};
+        child.parent=(DTASKMGR_KEY){17,COMMON_PROTOCOL_MANAGEMENT_WORKER,9,0};
+        child.depth=1;child.kind=1;child.display_state=COMMON_PROTOCOL_MANAGEMENT_BUSY;
         lstrcpyW(child.image,L"WINMINE.EXE");
         state.selected_key=child.key;
         task_line(line,ARRAYSIZE(line),&state,&child,&now);
@@ -477,7 +477,7 @@ int wmain(int argc,WCHAR **argv)
         assert(line[0]==L' '); /* Same PID/task owner is not same node identity. */
     }
     state.client.binding=(RPC_BINDING_HANDLE)(ULONG_PTR)1;state.client.process=(HANDLE)(ULONG_PTR)1;
-    state.trace_key=(DTASKMGR_KEY){17,MANAGEMENT_WORKER,9,0};
+    state.trace_key=(DTASKMGR_KEY){17,COMMON_PROTOCOL_MANAGEMENT_WORKER,9,0};
     {
         WORKER_TRACE_NODE *nodes=NULL;ULONG coverage=0,count=0;
         DWORD error=fixture_task_trace(&state.client,&state.trace_key,&coverage,&count,&nodes);
@@ -518,7 +518,7 @@ int wmain(int argc,WCHAR **argv)
             assert(SetConsoleMode(input,expected));
             reply_items=items;reply_count=1;reply_error=0;loop_test=TRUE;
             writes=last_writes=waits=0;clock_value=0;
-            assert(!monitor_product_main(2,command) && broker_run16_id==1 && waits==5);
+            assert(!monitor_product_main(2,command) && common_base_srv_broker_run16_id==1 && waits==5);
             assert(GetConsoleMode(input,&after) && after==expected);
         }
         assert(SetConsoleMode(input,original));

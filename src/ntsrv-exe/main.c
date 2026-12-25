@@ -3,11 +3,11 @@
 #include "ntsrv-exe/opennt/include/base_service.h"
 #include "ntsrv-exe/transport/rpc_security.h"
 #include "ntsrv-exe/idle_policy.h"
-#include "common/protocol/version.h"
+#include "common/protocol/version_interface.h"
 #include "lib-win32/handle/duplicate_interface.h"
 
 static OPENNT_BASE_SERVICE *service;
-static broker_rpc_scope rpc_scope;
+static common_base_srv_broker_rpc_scope rpc_scope;
 static const byte version[APP_VERSION_BYTES]=APP_VERSION;
 static SRWLOCK idle_lock=SRWLOCK_INIT;
 static BASESRV_IDLE_POLICY idle;
@@ -48,8 +48,8 @@ static DWORD serve(void)
 int main(int argc,char **argv)
 {
     RPC_IF_HANDLE api=Server_vdm_service_v83_0_s_ifspec;
-    if(argc!=2 || !broker_parse_startup_id(argv[1]))return ERROR_INVALID_PARAMETER;
-    if(!broker_rpc_capture_scope(&rpc_scope))return GetLastError();
+    if(argc!=2 || !common_base_srv_broker_parse_startup_id(argv[1]))return ERROR_INVALID_PARAMETER;
+    if(!common_base_srv_broker_rpc_capture_scope(&rpc_scope))return GetLastError();
     DWORD error=RpcServerUseProtseqEpW((RPC_WSTR)L"ncalrpc",RPC_C_PROTSEQ_MAX_REQS_DEFAULT,
         (RPC_WSTR)rpc_scope.endpoint,NULL);
     if(error)return error;
@@ -195,7 +195,7 @@ error_status_t Server_RegisterFrontendRoot(PEER,HANDLE cap,common_frontend_key *
 error_status_t Server_RegisterEmbeddedFrontend(PEER,hyper vm,hyper incarnation,
     common_frontend_key *key,HANDLE *notification,HANDLE *event)
 {
-    common_frontend_location location={vm,incarnation};
+    common_protocol_frontend_location location={vm,incarnation};
     FORWARD(RegisterEmbeddedFrontend,&location,key,notification,event);
 }
 
@@ -221,15 +221,15 @@ error_status_t Server_FrontendJoinDecision(ROOT,DWORD nonce,DWORD same)
 error_status_t Server_FrontendNotice(ROOT,DWORD action)
 {
     AUTH;
-    if(!error && (action==FE_NOTICE_QUIESCED || action==FE_NOTICE_RESTORED || action==FE_NOTICE_READY))
+    if(!error && (action==COMMON_PROTOCOL_FE_NOTICE_QUIESCED || action==COMMON_PROTOCOL_FE_NOTICE_RESTORED || action==COMMON_PROTOCOL_FE_NOTICE_READY))
         error=OpenNtBaseServiceValidateNativeFrontend(OWNER,&key);
     if(!error)switch(action){
-    case FE_NOTICE_DETACHED:error=OpenNtBaseServiceFrontendIoDisconnectedInstance(OWNER,&key);break;
-    case FE_NOTICE_CLOSE:error=OpenNtBaseServiceCloseFrontendInstance(OWNER,&key);break;
-    case FE_NOTICE_UNREGISTER:error=OpenNtBaseServiceUnregisterFrontendInstance(OWNER,&key);break;
-    case FE_NOTICE_QUIESCED:error=OpenNtBaseServiceFrontendCloseQuiesced(OWNER);break;
-    case FE_NOTICE_RESTORED:error=OpenNtBaseServiceFrontendConsoleRestored(OWNER);break;
-    case FE_NOTICE_READY:error=OpenNtBaseServiceFrontendLeaseReady(OWNER);break;
+    case COMMON_PROTOCOL_FE_NOTICE_DETACHED:error=OpenNtBaseServiceFrontendIoDisconnectedInstance(OWNER,&key);break;
+    case COMMON_PROTOCOL_FE_NOTICE_CLOSE:error=OpenNtBaseServiceCloseFrontendInstance(OWNER,&key);break;
+    case COMMON_PROTOCOL_FE_NOTICE_UNREGISTER:error=OpenNtBaseServiceUnregisterFrontendInstance(OWNER,&key);break;
+    case COMMON_PROTOCOL_FE_NOTICE_QUIESCED:error=OpenNtBaseServiceFrontendCloseQuiesced(OWNER);break;
+    case COMMON_PROTOCOL_FE_NOTICE_RESTORED:error=OpenNtBaseServiceFrontendConsoleRestored(OWNER);break;
+    case COMMON_PROTOCOL_FE_NOTICE_READY:error=OpenNtBaseServiceFrontendLeaseReady(OWNER);break;
     default:error=ERROR_INVALID_PARAMETER;
     }
     return finish(call,error);
@@ -340,7 +340,7 @@ error_status_t Server_Get(PEER,VDM_GET *input,HANDLE *wait,HANDLE *pipes,HANDLE 
     if(error){
         if(*wait)CloseHandle(*wait);
         *wait=NULL;
-        OpenNtBaseReleaseGetCommand(output);
+        common_base_srv_release_get_command(output);
     }
     return finish(call,error);
 }

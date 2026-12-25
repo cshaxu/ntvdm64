@@ -36,13 +36,13 @@ depend on common, worker-base or private executable components.
 
 ## Base RPC client slices — T445 S7
 
-The BaseSrv client source is owned by common/base_srv:
-base-rpc-client-core.lib owns connection lifetime in base_rpc_client_core.c
+The BaseSrv client source is owned by common/base-srv:
+common-base-srv-client-core.lib owns connection lifetime in base_rpc_client_core.c
 and selects native_command.c, worker_control.c and frontend_client.c by role.
 base_rpc_client_launch.c builds the Run16/VDM execution client slice.
 The service IDL is the single source for the typed RPC methods and their
 ACF concurrency attributes. Keep the ACF as a selector of the same list.
-Check/Get use MIDL types shared through common/protocol/vdm_protocol.h.
+Check/Get use MIDL types shared through common/protocol/vdm_protocol_interface.h.
 Keep caller presence, capacity and required length independent. The service
 reserves output storage before consuming a command. MIDL and the binding
 share the CRT allocator in each participating image. Do not add a second
@@ -225,7 +225,7 @@ common approval. No duplicate startup owner is retained.
 No generic spawn/remote-handle-duplication service, additional common root, helper,
 mirror change or NTCON-owned worker policy is admitted.
 
-The launcher links the common/base_srv launch transactions directly.
+The launcher links the common/base-srv launch transactions directly.
 Run16 owns command admission and service bootstrap. The shared client
 uses common/codec for packet validation.
 `ntvwm-exe/native_process.[ch]` is the separately selected restricted-handle
@@ -257,7 +257,7 @@ Broker discovery/submission belongs to run16; worker/frontend creation and
 management to NTSRV; presentation
 to NTCON; monitoring to NTMON. These consumers retain their common kind-aware
 handling internally. Backend state operations remain explicit in each worker.
-BaseSrv client implementation belongs to common/base_srv; IDL belongs to common/protocol.
+BaseSrv client implementation belongs to common/base-srv; IDL belongs to common/protocol.
 
 Latest owner directive selects an ordinary hidden Console owned/attached by
 ntvwm-exe, replacing the ConPTY/VT plan below. No private helper is permitted.
@@ -301,7 +301,7 @@ source roots or destinations. `session` is worker-local implementation inside
 Do not create a shared Win32 helper root. Place a Win32 binding in the one
 executable that owns its process-local resource. Original code remains in its
 mirror even when several EXEs link it; shared BaseSrv client and transport
-mechanisms belong to `common/base_srv`, and service policy remains in NTSRV.
+mechanisms belong to `common/base-srv`, and service policy remains in NTSRV.
 Record the XP contract and the Win32 or NTDLL provider for each
 conversion in `compat`. The stateless shared product surface is
 limited to common's specifically admitted protocol/codec/transport/Console

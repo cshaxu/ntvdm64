@@ -2,9 +2,9 @@
 #include "execution.h"
 #include "presentation.h"
 #include "console_state.h"
-#include "common/base_srv/scope.h"
-#include "common/base_srv/base_rpc_client.h"
-#include "common/protocol/frontend_protocol.h"
+#include "common/base-srv/scope_interface.h"
+#include "common/base-srv/base_rpc_client_interface.h"
+#include "common/protocol/frontend_protocol_interface.h"
 #include "lib-win32/handle/duplicate_interface.h"
 #include "worker-base/connection.h"
 #include "worker-base/input_watch.h"
@@ -36,11 +36,11 @@ static DWORD membership_release_io(Carrier *s)
  * Request zero here denotes the pump's release, never a task completion. */
 DWORD end_io(Carrier *s,DWORD request)
 {
-    DWORD action=WORKER_IO_RELEASE;
+    DWORD action=COMMON_PROTOCOL_WORKER_IO_RELEASE;
     EnterCriticalSection(s->lock);
-    DWORD status=request ? OpenNtBaseClientWorkerIoCheckpoint(
-        WORKER_IO_CHECKPOINT_COMPLETE,request,&action) : 0;
-    BOOL release=action==WORKER_IO_RELEASE;
+    DWORD status=request ? common_base_srv_client_worker_io_checkpoint(
+        COMMON_PROTOCOL_WORKER_IO_CHECKPOINT_COMPLETE,request,&action) : 0;
+    BOOL release=action==COMMON_PROTOCOL_WORKER_IO_RELEASE;
     if(!status && release)status=worker_base_input_watch_bind(s->input_watch,NULL);
     if(!status && s->presenting)
         status=release ? ntvwm_presentation_end(s->presentation)
@@ -96,14 +96,14 @@ static void close_if_requested(Carrier *s)
 static void request_fault_exit(void *context,DWORD error)
 {
     Carrier *s=context;
-    if(OpenNtBaseClientFailure(0)==ERROR_INVALID_HANDLE)service_lost(s);
+    if(common_base_srv_client_failure(0)==ERROR_INVALID_HANDLE)service_lost(s);
     close_if_requested(s);
     compat_console_ntvwm_trace_error("worker",0,error);
     if(s->stop_requested)SetEvent(s->stop_requested);
     if(!InterlockedExchange(&s->requested,1)){
-        DWORD status=OpenNtBaseClientRequestParticipantExit();
+        DWORD status=common_base_srv_client_request_participant_exit();
         compat_console_ntvwm_trace_error("exit request",0,status);
-        if(OpenNtBaseClientFailure(0)==ERROR_INVALID_HANDLE)service_lost(s);
+        if(common_base_srv_client_failure(0)==ERROR_INVALID_HANDLE)service_lost(s);
     }
     HANDLE signals[]={s->server,s->console_close,s->shutdown};
     DWORD result=WaitForMultipleObjects(3,signals,FALSE,INFINITE);
@@ -200,7 +200,7 @@ void release_launch(Carrier *s){LeaveCriticalSection(s->lock);}
 
 static void membership_close(Carrier *s)
 {
-    OpenNtBaseClientStopBrokerWatch();
+    common_base_srv_client_stop_broker_watch();
     if(s->quit && !SetEvent(s->quit))RaiseFailFastException(NULL,NULL,0);
     if(s->thread && WaitForSingleObject(s->thread,INFINITE)!=WAIT_OBJECT_0)
         RaiseFailFastException(NULL,NULL,0);
@@ -221,7 +221,7 @@ static DWORD membership_initialize(Carrier *state)
         *events[i]=CreateEventW(NULL,i!=3,FALSE,NULL);
         if(!*events[i])return GetLastError();
     }
-    DWORD status=OpenNtBaseClientOpenNativeBackend(&state->io_release);
+    DWORD status=common_base_srv_client_open_native_backend(&state->io_release);
     if(status)return status;
     state->input_watch=worker_base_input_watch_create(state->console_close,state->shutdown,NULL,
         state->quit,consume_input,NULL,NULL,NULL,request_fault_exit,state);
@@ -242,7 +242,7 @@ static DWORD bind_route(Carrier *s,HANDLE frontend,HANDLE idle)
     HANDLE pin;
     if(!DuplicateHandle(GetCurrentProcess(),frontend,GetCurrentProcess(),&pin,SYNCHRONIZE,FALSE,0))
         return GetLastError();
-    DWORD status=OpenNtBaseClientRegisterNativeBackend(frontend);
+    DWORD status=common_base_srv_client_register_native_backend(frontend);
     if(status)CloseHandle(pin);
     else s->capability=pin;
     return status;
@@ -257,7 +257,7 @@ static DWORD dispatch(Carrier *s,ntvwm_executions *jobs)
     error=ntvwm_execution_start(jobs,&command,binding);
     if(error){
         DWORD id=command.request;
-        DWORD reply=OpenNtBaseClientNativeStartupResult(command.caller_generation,id,error,NULL,NULL);
+        DWORD reply=common_base_srv_client_native_startup_result(command.caller_generation,id,error,NULL,NULL);
         ntvwm_dispose_next_command(&command);
         if(reply)return reply;
         error=ntvwm_complete_next_command(id,0);
@@ -289,7 +289,7 @@ static void serve_text(Carrier *s)
             membership_close(s);
             ntvwm_executions_close(&jobs);
         }else{
-            error=OpenNtBaseClientWatchBroker(service_lost,s);
+            error=common_base_srv_client_watch_broker(service_lost,s);
             if(!error && !SetConsoleCtrlHandler(handle_control,TRUE))error=GetLastError();
             while(!error)error=dispatch(s,&jobs);
         }
@@ -301,12 +301,12 @@ int wmain(int argc,WCHAR **argv)
 {
     Carrier worker={0};
     HANDLE wow;
-    if(argc==3 && broker_parse_id(argv[1],wcslen(argv[1]),&broker_run16_id)){--argc;++argv;}
+    if(argc==3 && common_base_srv_broker_parse_id(argv[1],wcslen(argv[1]),&common_base_srv_broker_run16_id)){--argc;++argv;}
     if(argc!=2)return ERROR_INVALID_PARAMETER;
     BOOL gui=!wcscmp(argv[1],L"--gui-launcher");
     if(!gui && wcscmp(argv[1],L"--cui-worker"))return ERROR_INVALID_PARAMETER;
-    DWORD error=OpenNtBaseClientConnectCurrent();
-    if(!error)error=OpenNtBaseClientWorkerControls(&worker.server,&worker.shutdown,&worker.console_close,&wow);
+    DWORD error=common_base_srv_client_connect_current();
+    if(!error)error=common_base_srv_client_worker_controls(&worker.server,&worker.shutdown,&worker.console_close,&wow);
     if(!error){
         if(gui){
             ntvwm_next_command cmd;
@@ -314,7 +314,7 @@ int wmain(int argc,WCHAR **argv)
             if(!error)error=launch_gui(&cmd);
         }else serve_text(&worker);
     }
-    error=OpenNtBaseClientFailure(error);
-    OpenNtBaseClientDisconnectCurrent();
+    error=common_base_srv_client_failure(error);
+    common_base_srv_client_disconnect_current();
     return (int)error;
 }
