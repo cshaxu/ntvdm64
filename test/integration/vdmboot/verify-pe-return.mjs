@@ -39,7 +39,7 @@ await withEvidence('pe-return', RunRoot, async logs => {
             assert(!fs.existsSync(path.join(source,'WIN.COM')));
             await boot('install');
             if (!early) fs.renameSync(source,path.join(cwd,'MEDIA'));
-            else fs.renameSync(path.join(win,'PATCH'),path.join(cwd,'PATCH'));
+            else assert(!fs.existsSync(path.join(win,'PATCH')));
             for (const file of ['WIN.COM','WINOLDAP.MOD','NOTEPAD.EXE','CALC.EXE','MSDOS.EXE',
                     ...['BIN','OVL'].map(ext=>(early?'WIN100.':'WIN200.')+ext)])
                 assert(fs.statSync(path.join(win,file)).size>0,file);

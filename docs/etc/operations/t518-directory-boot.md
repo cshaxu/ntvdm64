@@ -105,8 +105,9 @@ DOS system files, CONFIG.SYS and AUTOEXEC.BAT outside media preparation.
 Do not distribute guest media.
 
 1. On the host, apply to a writable Windows source copy. Keep the
-   original read-only. Record input identity, changes and undo data
-   under PATCH. Stage only applicable drivers where native Setup reads
+   original read-only. For 1.01 and 2.03 use the shared
+   [win101-setup](../../../tools/win101-setup/README.md) package and only
+   MOUSE.DRV.BAK. Other profiles keep undo data under PATCH. Stage only applicable drivers where native Setup reads
    them. Keep retired drivers and transient work out of the kit.
    Verify compression, CAB integrity and rollback.
 2. The user places the prepared directory below the bootable DOS root.

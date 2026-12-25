@@ -145,3 +145,11 @@ It runs the original installer, checks the installed driver and startup
 entry before first boot and never repairs them. Test payloads XPROOF.EXE
 and CHECK.BAT exercise native execution and DOS status. A final cold
 boot checks the saved text and automatic launch again. Run serially.
+
+## Early media
+
+Run node test/integration/vdmboot/verify-media.mjs -MediaRoot <media> -RunRoot <new-folder> -EarlyOnly 1
+with original ewin101 and ewin203 directories. Use a new directory under
+build/current. The test applies and undoes the patch on disposable copies
+and retains prepared ewin101 and ewin203 in the run folder for -Kit.
+Omit -EarlyOnly 1 to include the later media profiles.

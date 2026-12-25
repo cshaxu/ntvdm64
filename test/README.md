@@ -90,7 +90,8 @@ selects the integration scope and leaves the unit selection intact.
 
 ## Setup tool integration tests
 
-Run the Win1.01 installation patch checks with `node test/integration/tools/setup/verify-early-windows-setup.mjs --version 101 --build-root build/w101`. For Win2.03, select `--version 203` and a separate short build directory. The tests use constructed media and a launcher stand-in to exercise the actual CMD tools.
+For Windows 1.01 and 2.03 run the [media and installation tests](integration/vdmboot/README.md#early-media).
+They exercise the actual CMD tools and original installers.
 
 The offline Win3.x and Win95 configuration suites are
 `test/integration/tools/setup/verify-win3x-setup.mjs` and

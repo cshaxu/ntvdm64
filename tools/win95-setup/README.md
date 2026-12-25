@@ -3,7 +3,7 @@
 ## User workflow
 
 1. Copy the supplied flat Windows 95, 98 or Me installation media into an isolated
-   directory. Like win101/203/30/31-setup, this package uses host paths directly;
+   directory. This package uses host paths directly;
    host file operations and the explicitly supplied guest Windows path remain separate. W9XFAT still
    uses the runtime filesystem provider without its own INI.
 2. Run `APPLY.CMD` and enter the media-copy directory.

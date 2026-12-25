@@ -1,12 +1,5 @@
 # Shared Setup helpers
 
-## Early Windows PE launch profile
-
-`ph16hlpr.cmd ROOT RUN16 [refresh]` is shared by Win1.01 and Win2.03.
-APPLY copies it into the media PATCH. SETUP installs the same helper in
-the Windows PATCH and registers PEHOOK16.EXE in WIN.INI. WIN.CMD uses
-refresh to regenerate PEHOST.PIF for the selected runtime without editing WIN.INI.
-
 ## Guest driver configuration policy
 
 `DRVCFG.CMD INPUT CANDIDATE INI.EXE install|select|remove ROOT SETTINGS`

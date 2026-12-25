@@ -8,13 +8,13 @@
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T518 S8 P1–P6 |
+| Identifier Mode | Numeric T518 S8 P1–P9 |
 | Candidate Proposal | [Directory boot](../proposals/proposal-directory-dos-boot-001.md) |
 | Admission And Approval | Owner closed S7 and approved S8. |
 | Objective | Boot from fresh kits with automatic PEHOOK16 and usable desktops. |
 | Non-goals | Host, DOS and original media edits. |
 | Reference Baseline | afc7266168 |
-| Files And ABI Surface | Test observer, installation regression and documentation only. |
+| Files And ABI Surface | Media scripts, test observer, installation regression and documentation. |
 | Applicable Rules | Source policy and targeted delivery. |
 | Verification | Read-only inputs and disposable kits. |
 | Expected Markers | Native receipts, saved file, cold restart and DOS return. |
@@ -27,8 +27,10 @@
 
 P1 fresh media, P2 1.01 setup, P3 2.03 setup, P4 input and file save,
 P5 native launch and return, P6 cold restart and evidence.
+Owner approved P7 retire both legacy packages, P8 unify in-place preparation
+under win101-setup with only MOUSE.DRV.BAK, P9 verify and deliver.
 
-[S8 results](../etc/evidence/t518-s8.md) cover four fresh installations,
+[S8 results](../etc/evidence/t518-s8.md) cover both rounds of fresh installations,
 input, saved text, native launch or refusal and cold return. 1.01 requires
 in-place hard disk assembly. 2.03 uses interactive installation.
 

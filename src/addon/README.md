@@ -70,8 +70,8 @@ second project-produced binary copy. Offline patchers act only on explicitly
 selected recoverable copies. Their presence is not a general Win95 support
 claim or a default runtime dependency.
 
-The former win101-setup script directory is consolidated into
-tools/win101-setup. PIF and HASH usage documentation lives with each component.
+Use [win101-setup](../../tools/win101-setup/README.md) for both Windows 1.01 and 2.03.
+PIF and HASH usage documentation lives with each component.
 The W9XCORE.SYS third-party notices remain with its source.
 Apply the [source policy](../../docs/etc/operations/policy/source-policy.md)
 before importing or deriving any additional source or guest material.

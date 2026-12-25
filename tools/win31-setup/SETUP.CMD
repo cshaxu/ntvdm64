@@ -88,7 +88,7 @@ if not defined NTVDM_SETUP_TEST_NO_PAUSE pause
 exit /b %patch_result%
 
 :run_setup
-rem Match win203-setup: restrict only the original Setup child environment.
+rem Restrict only the original Setup child environment.
 setlocal DisableDelayedExpansion
 for /f "tokens=1 delims==" %%V in ('set') do set "%%V="
 set "SystemRoot=%~3"
