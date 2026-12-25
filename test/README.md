@@ -3,6 +3,9 @@
 Tests are classified by what they establish, not the number of components or
 processes they touch. Auxiliary files are not extra test cases.
 
+See the [directory boot integration](integration/vdmboot/README.md) for the
+optional original DOS 6.22 inputs and mandatory addon tests.
+
 ## Scripted setup
 
 Follow the [execution rule](../docs/rules/EXECUTION.md#mandatory-host-delivery-entry).

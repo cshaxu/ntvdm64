@@ -1,5 +1,7 @@
 # Supporting Material
 
+[T518 S2 exclusive DOS 6.22 boot](evidence/t518-s2.md).
+
 [T518 DBT audit](evidence/t518-s1.md) and [directory boot product plan](operations/t518-directory-boot.md).
 
 [T517 S2 MIDI stream isolation](evidence/t517-s2.md).

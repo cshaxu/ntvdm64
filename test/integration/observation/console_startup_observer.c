@@ -2977,6 +2977,7 @@ int main(int argc, char **argv)
     FILE *report = NULL;
     int report_failed = 0;
     BOOL own_job = FALSE;
+    BOOL dedicated_console = FALSE;
 
     if (argc == 3 && !strcmp(argv[1], "--require-free-instance")) {
         common_base_srv_broker_rpc_scope scope;
@@ -3433,6 +3434,10 @@ int main(int argc, char **argv)
                     observe_console_mouse_input = TRUE;
                     continue;
                 }
+                if (!strcmp(argv[argument_index], "--dedicated-console")) {
+                    dedicated_console = TRUE;
+                    continue;
+                }
                 /* An explicit observer-only extension is permitted solely
                  * for a bounded end-to-end keyboard-drain proof.  The
                  * default remains the S7 fixed ten-second container. */
@@ -3550,7 +3555,14 @@ int main(int argc, char **argv)
             info.srWindow.Right,info.srWindow.Bottom,info.dwMaximumWindowSize.X,info.dwMaximumWindowSize.Y,
             font.dwFontSize.X,font.dwFontSize.Y);fclose(initial);
     }
-    if (!CreateProcessA(NULL, command_line, NULL, NULL, TRUE, 0, NULL, argv[2],
+    /* Joining the launcher's Console changes its initial ownership decision.
+       In this mode observe only process completion, with no inherited I/O. */
+    if (dedicated_console) {
+        startup.dwFlags &= ~STARTF_USESTDHANDLES;
+        startup.hStdInput = startup.hStdOutput = startup.hStdError = NULL;
+    }
+    if (!CreateProcessA(NULL, command_line, NULL, NULL, !dedicated_console,
+                        dedicated_console ? CREATE_NEW_CONSOLE : 0, NULL, argv[2],
                         &startup, &child)) {
         if (had_previous_exception_report)
             SetEnvironmentVariableA("MVDM_EXCEPTION_REPORT_PATH",
@@ -4355,9 +4367,9 @@ managed_close_done: ;
             GetNumberOfConsoleInputEvents(input,
                                           &scripted_console_input_remaining);
     }
-    write_console_snapshot(output, argv[3]);
+    if (!dedicated_console) write_console_snapshot(output, argv[3]);
     if (fopen_s(&report, argv[3], "wb") == 0 && report != NULL) {
-        fprintf(report, "container=console-owning-nondebug\n");
+        fprintf(report, "container=%s\n", dedicated_console ? "dedicated-console" : "console-owning-nondebug");
         fprintf(report, "pid=%lu\n", (unsigned long)child.dwProcessId);
         fprintf(report, "result=%s\n", wait_status == WAIT_TIMEOUT ? "timeout" : "exited");
         fprintf(report, "exit=0x%08lx\n", (unsigned long)exit_code);
@@ -4365,7 +4377,7 @@ managed_close_done: ;
         fprintf(report,"graphics-handshake=%s\n",graphics_handshake ?
             (graphics_handshake_ok ? "pass" : "fail") : "none");
         fprintf(report, "post-exit-observation-ms=%lu\n", post_exit_observation_ms);
-        {
+        if (!dedicated_console) {
             DWORD members[64];
             DWORD count = GetConsoleProcessList(members, ARRAYSIZE(members));
             DWORD index;

@@ -2,11 +2,32 @@
 
 ## Current Work
 
-**M0 T518 S2** Exclusive directory boot on released 0.0.518.
-P1 audit DBT58 and admission. P2 permanent rejection and boot probes.
-P3 build the COM and x86 VDD. P4 prove exclusive takeover and MS-DOS
-6.22, durable receipt and relaunch. P5 verify, publish and push.
-No NTDOS or NTVDM changes. See the [plan](../etc/operations/t518-directory-boot.md).
+**Active: M0 T518 S2** Exclusive directory boot on released 0.0.518.
+
+## Active Packet
+
+| Field | Value |
+| --- | --- |
+| Identifier Mode | Numeric T518 S2 P1–P5 |
+| Candidate Proposal | [Directory boot](../proposals/proposal-directory-dos-boot-001.md) |
+| Admission And Approval | Owner approved S2 through push. |
+| Objective | Exclusive DOS 6.22 boot and retirement. |
+| Non-goals | NTDOS, worker, mirror or setup changes. |
+| Reference Baseline | 8d2c106ab5, DBT58 |
+| Files And ABI Surface | run16, boot pair, addon pipeline, tests. Existing ABI. |
+| Applicable Rules | Source policy and project rules. |
+| Verification | [Real guest](../etc/evidence/t518-s2.md), addon units, C2 Large. |
+| Expected Markers | 6.22, exits 0/32/18/34/37. |
+| Asset Needs | Owned copies of authorized DOS files. |
+| Reporting Requirements | Hashes, refusals, coexistence and remote. |
+| Stop Conditions | Shared takeover, original mutation or gate failure. |
+| Exit Criteria | Relaunch, verified publishing and push. |
+| Original Owner Request | DBT58 with unchanged NTDOS and NTVDM. |
+| Similar-Issue Sweep | Shared, dedicated, nested, concurrent, WOW and successor. |
+
+P1–P5 verified in t518s2c. Both host roots matched, 51/51 Large gates,
+553 unit runs and original DOS 6.22 on the published pair passed.
+Await owner closure. No S3 admission.
 
 ## S1 Closure Record
 
@@ -220,8 +241,8 @@ baseline remains qualified by the [37-gate receipt](../etc/evidence/t492-s13-fin
 
 ## Current Technical Baseline
 
-APP_VERSION 0.0.516, protocol 83, CCPU and 13 host images including NTVDMD.DLL,
-VCDEX.DLL and VJOY.DLL. Current host inputs match T516 S8 t516s8a. T508 used
+APP_VERSION 0.0.518, protocol 83, CCPU and 13 host images including NTVDMD.DLL,
+VCDEX.DLL and VJOY.DLL. Current host inputs match T518 S2 t518s2c. T508 used
 8CB26AFE-8D53-428E-B499-81FA387E1B0E ([T508 closure](../history/m0-t508-closure.md)).
 Previous T507 package was
 E2EEFB09-95F8-4982-8A37-F03968ABC19A ([T507 closure](../history/m0-t507-closure.md)).

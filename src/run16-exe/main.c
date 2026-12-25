@@ -116,7 +116,10 @@ static DWORD run16_exe_launch(common_base_srv_launch_scope *s,run16_exe_launch_o
         binary=BINARY_TYPE_SEPWOW;
         flags|=CREATE_SEPARATE_WOW_VDM;
     }
-    if(!wow && (binary!=BINARY_TYPE_DOS || (own && !s->nested)))flags|=CREATE_NEW_CONSOLE;
+    /* The directory boot loader replaces DOS memory and must own its worker. */
+    PCWSTR leaf=wcsrchr(path,L'\\');
+    BOOL boot=binary==BINARY_TYPE_DOS && !_wcsicmp(leaf?leaf+1:path,L"VDMBOOT.COM");
+    if(!wow && (binary!=BINARY_TYPE_DOS || boot || (own && !s->nested)))flags|=CREATE_NEW_CONSOLE;
     return common_base_srv_launcher_vdm(s,binary,path,opt.command,s->nested && !wow ? cwd : NULL,flags,opt.wait);
 }
 

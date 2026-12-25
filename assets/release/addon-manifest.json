@@ -589,15 +589,15 @@
     },
     {
       "path" : "src/addon/vdmboot/vdmfat/volume.inc",
-      "sha256" : "6187884b11e81fcc10e982e629345a676acc02afd033bc43f97f0018fec34333"
+      "sha256" : "a7f00647721b5806c2cb2b0844a3802f328276ff0c186d2035309e1832ace448"
     },
     {
       "path" : "src/addon/vdmboot/vdmfat/decode.inc",
-      "sha256" : "1103286a4362b690279b95ba0b195b71d54113010c7f129a119726d665e418f4"
+      "sha256" : "1c9284b5541004e0bfc207a8f0764f7d1cc79f8bbe97eb5c19144133666e1b6b"
     },
     {
       "path" : "src/addon/vdmboot/vdmfat/writeback.inc",
-      "sha256" : "dbf6b84578bd6aceafb7e4ee0aa0244551ec533e1a34396f0e195a65aa5dd905"
+      "sha256" : "b7a518149555f45f5b42fc43b88532d3488a55cf2854e1ff55726a4c5f29c8e3"
     }
   ],
   "tools" :
@@ -612,7 +612,7 @@
     }
   ]
 ,
-"sha256":"13F53D8CC62442770712F93A97954C6835CE95FE3CD75912B4942B7605BC5B83"}
+"sha256":"25F7E63A5D181D0B92A046D608424211D3AC4CBE12654B2D7F64FFF378CEF8E3"}
 ],"utilities":[
 {"id":"hash","file":"HASH.EXE","architecture":"amd64","source":"src/addon/tools-exe/hash/hash.c","sourceSha256":"4C04C3CFB1C329E96025A3CEF1542CBBC4159813283AE6494DB56A490F4E8397","sources":[{"path":"src/addon/tools-exe/hash/hash.c","sha256":"4c04c3cfb1c329e96025a3cef1542cbbc4159813283ae6494db56a490f4e8397"},{"path":"src/addon/common/sha256.h","sha256":"959841886d595297bc64c8d2efd27273b774df868478779ade639cebcd63f05a"},{"path":"src/lib/MANIFEST.sha256","sha256":"b25682cbc7d7f005026ae0ea478d786eb019e8af833f4d1faed498b84bf9daa9"},{"path":"tools/build/VerifySharedImport.cmake","sha256":"0761d4e15d592dc194760c6598839b267d25845e66edf4af36f430492bea2c90"},{"path":"tools/build/addon/CMakeLists.txt","sha256":"b4a7961d05bac682e458ad654da8180a5f2f69ce13710b3c01c2066246e9edee"},{"path":"tools/build/BuildTree.cmake","sha256":"2cb71919995af5a72728d9a140bad3f3dbe5441c8b4177f6a6e4c98687367aca"},{"path":"tools/build/addon/publish-addons.cmd.in","sha256":"7a21bb2cda4984bb066343952c611d369a45ae273fcee34f95880b0084c89b32"},{"path":"tools/build/addon/check-destination.cmd","sha256":"3cd708731292b7c256a835e1255befec944a4bb031750f2c31d10397e8628cba"}],
 "sha256":"2B7BE0EDC4A5EBBE5EAA0509283EF0179339ECAE9BD905B8E152CB8D5C0F7F76"}

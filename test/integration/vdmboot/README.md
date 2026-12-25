@@ -1,0 +1,55 @@
+# DOS 6.22 directory boot
+
+Run the targeted `verify-directory-boot` integration serially on Windows
+after staging the current host package and building the boot pair.
+Use NASM on PATH and build the x64 console startup observer with
+`tools\build-fixtures.cmd x64 observation-tools`.
+
+```cmd
+node test\integration\vdmboot\verify-directory-boot.mjs ^
+  -System32Root "<prepared runtime under build>" ^
+  -Observer build\.ninja\fixtures-x64\console-startup-observer.exe ^
+  -WindowReader build\.ninja\fixtures-x64\worker-window-snapshot.exe ^
+  -BootRoot build\.ninja\addon ^
+  -DosRoot "<authorized DOS 6.22 directory>" ^
+  -RunRoot "<fresh evidence directory under build>"
+```
+
+The prepared runtime includes SYSTEM.INI and WINMINE.EXE and can also be
+specified by its SYSTEM32 subdirectory. WindowReader defaults to the
+worker snapshot executable beside the observer.
+BootRoot accepts the addon build tree or the two adjacent binaries.
+Omit RunRoot for automatic evidence cleanup. The test pins the three
+original files from the [DBT58 sample](../../../docs/etc/evidence/t518-s1.md)
+by SHA-256. Supply IO.SYS, MSDOS.SYS and COMMAND.COM separately.
+It writes configuration, probes and results only in owned copies.
+
+The observer runs on a private desktop. First check refusal of the renamed
+loader in a shared console. For dedicated launches `--dedicated-console`
+creates a separate console without inheriting observer handles.
+Check missing argument, invalid root and nested COMMAND rejection, then
+boot twice from the same directory. The first direct VDMBOOT.COM launch
+starts from a shared console and the second from a dedicated console.
+Each boot must produce the DOS version,
+a fresh marker after the BIOS probe and a distinct token read through DEM.
+The probe checks the 640 KiB limit, at least 512 KiB allocatable up to
+A000h, the high resident vector, clock progress, BIOS keyboard buffer
+consumption and a video memory write. Physical input and interactive exit
+remain separate checks. END.COM flushes DOS buffers and requests BIOS APM power-off.
+ABORT.COM invokes INT 19h and must return 34. A power-off succeeds only
+after the directory volume is synchronized and the VDD is released.
+
+For contention, wait for the first guest's READY file and pin its worker
+before launching another copy on the same root. The contender must return
+18 while the original worker remains alive. Release the owner through DEM,
+check its acknowledgement on C and reopen the root for another distinct
+acknowledgement. An ordinary DOS guest must still return 37 afterward.
+
+Finally, use the [DOS and WOW isolation case](../verify-dos-wow-isolation.mjs)
+to hold COMMAND and WinMine in the same service instance. Require three
+simultaneous workers during boot. After boot exits, check the two original
+workers, frontend and WOW window, then run the usual WOW loss and DOS
+recovery checks.
+
+With RunRoot, failures retain a directory listing, available guest receipts
+and observer logs. System files remain outside the evidence.
