@@ -1,6 +1,6 @@
 # SFTCON DOS driver
 
-Win30/Win31 Setup and launch profiles load this independent driver to let
+Legacy Windows 3.x NTDOS launch fixtures load this independent driver to let
 the original Windows kernels measure the NTDOS system file table stride.
 
 Load low through CONFIG.NT `device=...\SFTCON.SYS`, after HIMEM. The driver

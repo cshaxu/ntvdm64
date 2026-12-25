@@ -5,6 +5,7 @@ Standalone AMD64 generic INI reader/editor. Build with
 installation directories or path-migration rules.
 
 ```text
+INI.EXE INPUT CANDIDATE insert-after "EXACT LINE" "LINE" ["LINE" ...]
 INI.EXE list INPUT [--codepage N]
 INI.EXE get INPUT SECTION KEY [--occurrence N] [--codepage N]
 INI.EXE INPUT CANDIDATE set SECTION KEY VALUE [--occurrence N] [--codepage N]
@@ -13,6 +14,9 @@ INI.EXE INPUT CANDIDATE delete SECTION KEY [--occurrence N] [--codepage N]
 INI.EXE INPUT CANDIDATE comment SECTION KEY [--occurrence N] [--codepage N]
 INI.EXE INPUT CANDIDATE uncomment SECTION KEY [--occurrence N] [--codepage N]
 ```
+
+`insert-after` adds the supplied lines after every exact newline-terminated
+match, preserving the input bytes and line endings.
 
 `get` emits the selected value as UTF-8, without an added newline. `list`
 emits UTF-8 TSV records: occurrence, active/commented, section, key, value.

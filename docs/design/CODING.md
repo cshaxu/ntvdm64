@@ -60,19 +60,9 @@ frontend-base directly; worker-base does not depend on frontend-base.
 
 ## Owner-approved independent guest add-on — T435
 
-T436 S1 owner follow-up admits tools/win31-setup for isolated Windows 3.1
-launch-profile generation only. It owns scripts/templates, not guest binaries,
-kernel patches or host runtime linkage. Output is staged under build and copied
-to the owner-authorized installation PATCH directory; default profiles stay intact.
-
-Owner accepts S1's unstable enhanced-mode research and admits T436 S2's
-src/addon/mouse-drv independent guest driver. It consumes NTVDM's
-existing INT33 provider through a verified real/protected-mode boundary;
-it is not a mirror, host component or host link input. Driver artifacts and
-tests remain build-owned. S3 will consolidate launch/setup implementations.
-
-Use tools/win101-setup and tools/win203-setup for their respective media.
-Windows 3.1 uses tools/win31-setup.
+Use tools/win101-setup and tools/win203-setup for the early NTDOS kits.
+Use tools/win3x-setup for Windows 3.0a, 3.1 and Chinese 3.2 on DOS 6.22.
+The original guest installer copies both enhanced drivers and the mouse.
 Driver sources remain under src/addon. These are the destinations for
 an independently authored Windows 1.01 INT33 bridge mouse driver. It is not
 part of the OpenNT mirrors, a host executable or a host link dependency.

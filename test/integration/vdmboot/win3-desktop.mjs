@@ -51,17 +51,26 @@ export default async function ({ c, logs, boot, mode, version }) {
             swapBytes=fs.statSync(swap).size;
             assert(swapBytes>0);
         }
-        const run=async(name)=>{
+        const click=async(x,y)=>{
             input(-1000,-1000,0);
             await delay(180);
-            input(90,79,0);
+            input(x,y,0);
             await delay(180);
             input(0,0,1);
             await delay(180);
             input(0,0,0);
+        };
+        const run=async(name)=>{
+            await click(90,79);
             await delay(350);shot(name+'menu');
             tap(19,82); await delay(380);shot(name+'dialog');
-            type('\\'+name);
+            if (name==='TASK.BAT') return type('\\'+name);
+            type('\\'+name,false);
+            // ExitWindows can destroy the window before a separate Enter-up.
+            // The OK button acts on release, so the complete click is delivered.
+            if (version==='30') await click(232,188);
+            else if (version==='31') await click(423,144);
+            else await click(465,152);
         };
         if (mode==='3') {
             await run('TASK.BAT');

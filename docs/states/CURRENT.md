@@ -8,7 +8,7 @@
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T518 S9 P1–P6 |
+| Identifier Mode | Numeric T518 S9 P1–P9 |
 | Candidate Proposal | [Directory boot](../proposals/proposal-directory-dos-boot-001.md) |
 | Admission And Approval | Owner closed S8 and approved S9. |
 | Objective | Fresh English Windows 3.0 and 3.1 and Chinese 3.2 installations on original DOS 6.22. |
@@ -29,7 +29,11 @@ P1 DBT40 and original media. P2 3.0, P3 3.1, P4 Chinese 3.2.
 P5 cross-version acceptance. P6 [verification and evidence](../etc/evidence/t518-s9.md).
 
 P1–P6 passed three clean installations, seven cold runs and 36 addon
-groups. Temporary paging on 3.1/3.2. Awaiting owner closure.
+groups. Temporary paging on 3.1/3.2.
+Owner added P7 unified media patch, P8 retirement of old installers and
+P9 fresh installations, release checks and submission. Three unified
+kits passed restoration, clean installation and seven cold runs.
+All 36 addon groups, 10 launch-input cases and both legacy mouse profiles passed.
 
 ## S8 Closure Record
 

@@ -18,7 +18,20 @@ function patch(name, command, dir) {
         cwd: path.join(repo, 'tools', name.slice(1) + '-setup'), input: dir + '\r\n\r\n', stdio: 'pipe'
     });
 }
-function prepare(action, source, output) {
+const win3 = name => ['ewin30','ewin31','pwin32'].includes(name);
+function prepare(name, action, source, output) {
+    if (win3(name)) {
+        const cmd = action === 'apply' ? 'APPLY.CMD' : 'UNAPPLY.CMD';
+        const answers = path.join(path.dirname(output),'answers.txt');
+        fs.writeFileSync(answers,source+'\r\n'+output+'\r\n');
+        const fd=fs.openSync(answers,'r');
+        try {
+            execFileSync(process.env.ComSpec, ['/d','/c',cmd], {
+                cwd:path.join(repo,'tools/win3x-setup'), stdio:[fd,'pipe','pipe']
+            });
+        } finally { fs.closeSync(fd); }
+        return;
+    }
     execFileSync('cmake', ['-Daction=' + action, '-Dsource=' + source, '-Doutput=' + output,
         '-P', path.join(repo, 'tools/native-setup/media.cmake')], {stdio: 'pipe'});
 }
@@ -59,7 +72,7 @@ for (const name of ['ewin101','ewin203','ewin30','ewin31','pwin32','pwin95','pwi
             const once = inventory(kit);
             patch(name, 'APPLY', kit);
             assert.deepEqual(inventory(kit), once);
-        } else prepare('apply', source, kit);
+        } else prepare(name, 'apply', source, kit);
         fs.renameSync(kit, moved);
         const files = inventory(moved);
         if (early) {
@@ -75,22 +88,30 @@ for (const name of ['ewin101','ewin203','ewin30','ewin31','pwin32','pwin95','pwi
             assert.equal(files[file], before[file]);
         for (const file of early ? ['mouse.drv'] : ['insignia.386','mltitask.386'])
             assert.equal(files[file], hashFile(path.join(repo, 'assets/release', file)));
-        if (['ewin30','ewin31','pwin32'].includes(name)) verifyWin3(name,source,moved,work);
+        if (win3(name)) {
+            verifyWin3(name,source,moved,work);
+            const edits = ['setup.inf',name==='ewin31'?'mouse.dr_':'mouse.drv',name==='ewin31'?'system.sr_':'system.src'];
+            const expected = [...edits,...edits.map(k=>k+'.bak'),'insignia.386','mltitask.386','patch',path.join('patch','undo.txt')];
+            assert.deepEqual(Object.keys(files).filter(k=>files[k]!==before[k]).sort(),expected.sort());
+            for (const k of edits) assert.equal(files[k+'.bak'],before[k]);
+            assert.throws(()=>prepare(name,'apply',moved,restored));
+            assert(!fs.existsSync(restored));
+        }
         if (name === 'ewin30') {
             const backup = path.join(moved, 'MOUSE.DRV.BAK');
             const saved = fs.readFileSync(backup);
             fs.appendFileSync(backup, 'x');
-            assert.throws(() => prepare('restore', moved, restored), /Modified backup/);
+            assert.throws(() => prepare(name, 'restore', moved, restored), e => e.stdout.toString().includes('Modified backup'));
             assert(!fs.existsSync(restored));
             fs.writeFileSync(backup, saved);
         }
         if (early) {
             fs.cpSync(moved, restored, {recursive:true});
             patch(name, 'UNAPPLY', restored);
-        } else prepare('restore', moved, restored);
+        } else prepare(name, 'restore', moved, restored);
         assert.deepEqual(inventory(restored), before);
         assert.deepEqual(inventory(source), before);
-        if (early) fs.renameSync(moved, path.join(root,name));
+        if (early || win3(name)) fs.renameSync(moved, path.join(root,name));
         else {
             const changes = fs.readFileSync(path.join(moved, 'PATCH/UNDO.TXT'), 'utf8');
             fs.writeFileSync(path.join(root, name + '.txt'), changes);

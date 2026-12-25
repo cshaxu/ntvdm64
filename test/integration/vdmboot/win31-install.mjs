@@ -68,9 +68,10 @@ export async function install({command,screen,send,shot,tap,key,type,until,shutd
         enter();
         await dialog('configured',115,132);
         enter();
-        await dialog('tutorial',73,90);
-        tap(15,9);
-        enter();
+        // Program Manager has the same top-left pixels. Require the Skip
+        // button and Setup backdrop before sending its mnemonic.
+        await dialog('tutorial',73,90,rgb=>rgb(414,179)===0 && rgb(50,100)===0x0000cb);
+        tap(31,83,true);
         await dialog('return-to-dos',103,57);
         tap(15,9);
         await dialog('dos-selected',103,57,rgb=>rgb(365,280)===0);

@@ -12,7 +12,7 @@ O:\ewin203\PATCH\SETUP.CMD
 ```
 
 APPLY.CMD, UNAPPLY.CMD and SETUP.CMD take no command-line arguments, matching
-win101-setup and win31-setup. Run APPLY.CMD and enter `O:\ewin203` at its
+win101-setup. Run APPLY.CMD and enter `O:\ewin203` at its
 directory prompt, then run the prepared PATCH\SETUP.CMD. To restore the media,
 run UNAPPLY.CMD and enter the directory at its prompt.
 

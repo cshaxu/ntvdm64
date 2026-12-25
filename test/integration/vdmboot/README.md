@@ -170,7 +170,9 @@ This mode does not exercise the interactive installer.
 
 ## Windows 3.x on DOS 6.22
 
-See [installation](../../../tools/native-setup/README.md). Build the
+See [installation](../../../tools/win3x-setup/README.md). To verify all
+eight media profiles, run the media command above without -EarlyOnly.
+It retains the prepared ewin30, ewin31 and pwin32 kits. Build the
 observation tools above and run tools\build-fixtures.cmd x86 win31-matrix.
 For each run use a fresh folder. Example for English 3.1:
 

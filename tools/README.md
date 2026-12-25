@@ -204,11 +204,10 @@ with `tools\delivery.cmd inspect ID` and pass its exact InventorySha256 to
 | --- | --- |
 | opennt | Retained original tools requested by the owner. |
 | win-path | Discover and reversibly repair installed Windows 3.x and Windows 95 paths. |
-| win31-setup | Prepare a recoverable media copy and generate launch profiles. |
+| [win3x-setup](win3x-setup/README.md) | Prepare or restore 3.0a, 3.1 and Chinese 3.2 media for DOS 6.22. |
 | win95-setup | Windows 95 and Windows 98 installation media preparation, two-stage setup, installed launch and recovery. |
 | [win101-setup](win101-setup/README.md) | Windows 1.01 Setup and NTDOS launch profiles. |
 | [win203-setup](win203-setup/README.md) | Windows 2.03 Setup and NTDOS launch profiles. |
-| win30-setup | Win3.0 media-copy preparation and three-mode launch profiles. |
 
 The project-owned native/driver sources are indexed in
 [src/addon](../src/addon/README.md). Scripts consume released components;

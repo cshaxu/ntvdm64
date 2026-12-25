@@ -104,6 +104,30 @@ static int print_value(size_t a,size_t b,int escape)
     for(i=0;i<n-1;i++){if(escape&&utf8[i]=='\\')fputs("\\\\",stdout);else if(escape&&utf8[i]=='\t')fputs("\\t",stdout);else fputc((BYTE)utf8[i],stdout);}
     free(utf8);return !ferror(stdout);
 }
+/* INF file lists have bare lines rather than key/value pairs. Insert
+   after every exact line, preserving the original bytes and line endings. */
+static int insert_lines(HANDLE file, const char *anchor, int count, wchar_t **lines)
+{
+    const char *start=text, *p=text, *end;
+    size_t size=strlen(anchor);
+    while((end=strchr(p,'\n'))!=NULL){
+        const char *nl=end>p && end[-1]=='\r' ? end-1 : end;
+        if((size_t)(nl-p)==size && !memcmp(p,anchor,size)){
+            if(!lib_win32_file_write_exact(file,start,end+1-start))return 1;
+            for(int i=0;i<count;i++){
+                char *line=encode(lines[i]);
+                if(!line)return 2;
+                BOOL ok=lib_win32_file_write_exact(file,line,strlen(line));
+                free(line);
+                if(!ok||!lib_win32_file_write_exact(file,nl,end+1-nl))return 1;
+            }
+            start=end+1;
+        }
+        p=end+1;
+    }
+    if(start==text)return 2;
+    return lib_win32_file_write_exact(file,start,strlen(start)) && FlushFileBuffers(file) ? 0 : 1;
+}
 int wmain(int argc,wchar_t **argv)
 {
     HANDLE file=INVALID_HANDLE_VALUE;int result=2,reading,get,list,base,i,operation=0,created=0;
@@ -112,8 +136,10 @@ int wmain(int argc,wchar_t **argv)
     codepage=GetACP();
     /* Options are shared by all operations and do not select another parser. */
     if(argc<2)goto done;
+    int inserting=argc>=6&&!wcscmp(argv[3],L"insert-after");
     if(!wcscmp(argv[1],L"list"))base=3;
     else if(!wcscmp(argv[1],L"get"))base=5;
+    else if(inserting)base=argc;
     else if(argc>3&&(!wcscmp(argv[3],L"set")||!wcscmp(argv[3],L"append")))base=7;
     else base=6;
     if(argc<base)goto done;i=base;
@@ -130,6 +156,12 @@ int wmain(int argc,wchar_t **argv)
     if(comma_section&&!list&&(base!=7||wcscmp(argv[3],L"set")||_wcsicmp(argv[4],comma_section)))goto done;
     if(list){if(base!=3||occurrence)goto done;source=argv[2];}
     else if(get){if(base!=5)goto done;source=argv[2];section_name=argv[3];key_name=argv[4];}
+    else if(inserting){
+        for(i=4;i<argc;i++)if(!*argv[i]||wcspbrk(argv[i],L"\r\n"))goto done;
+        key=encode(argv[4]);
+        if(!key)goto done;
+        source=argv[1];output=argv[2];
+    }
     else{
         if(base<6)goto done;source=argv[1];output=argv[2];section_name=argv[4];key_name=argv[5];
         if(!wcscmp(argv[3],L"set"))operation=1;
@@ -142,6 +174,7 @@ int wmain(int argc,wchar_t **argv)
     }
     lib_status status=compat_runtime_win32_read_text(source,16777216u,&text);
     if(status){if(status!=LIB_STATUS_LIMIT_EXCEEDED&&status!=LIB_STATUS_INVALID_ARGUMENT)result=1;goto done;}
+    if(inserting)goto create;
     length=strlen(text);if(!parse())goto done;
     if(list){
         _setmode(_fileno(stdout),_O_BINARY);
@@ -165,8 +198,10 @@ int wmain(int argc,wchar_t **argv)
     else if(operation==4){start=finish=selected->key;}
     else {start=selected->marker;finish=start+1;}
     if((operation==4&&selected->marker!=(size_t)-1)||(operation==5&&selected->marker==(size_t)-1))start=finish=0;
+create:
     file=CreateFileW(output,GENERIC_WRITE,0,NULL,CREATE_NEW,FILE_ATTRIBUTE_NORMAL,NULL);
     if(file==INVALID_HANDLE_VALUE){result=1;goto done;}created=1;result=1;
+    if(inserting){result=insert_lines(file,key,argc-5,argv+5);goto done;}
     if(!lib_win32_file_write_exact(file,text,start))goto done;
     if(operation==1&&!lib_win32_file_write_exact(file,value,strlen(value)))goto done;
     if(operation==2){const char *nl="\r\n";size_t nn=2;

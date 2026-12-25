@@ -77,8 +77,8 @@ async function verifyInstall(install, task, multitask) {
 
     const managed = ['WIN.COM', 'SYSTEM/DOSX.EXE', 'SYSTEM/KRNL386.EXE', 'SYSTEM/WIN386.EXE'];
     const hashes = managed.map(name => hashFile(path.join(install, name)));
-    await runGuestCommand('prepare-win31-matrix', ['setup', install, task], task, 'setup.log');
-    assert.deepEqual(managed.map(name => hashFile(path.join(install, name))), hashes, 'Setup changed an original guest image');
+    await runGuestCommand('select-guest-launch', [install, task, '31', '0', '1', 'install'], task, 'prepare.log');
+    assert.deepEqual(managed.map(name => hashFile(path.join(install, name))), hashes, 'Profile changed an original guest image');
     await checkedRun(process.execPath, [path.join(repo, 'test/integration/verify-win31-groups.mjs'),
         '--suite', 'profile', '--install-root', install, '--build-root', log('program-groups')], log('program-groups.log'));
     assert(!fs.existsSync(pif) && !fs.existsSync(patched('EXEC.TXT')), 'Prompt fixture already exists');

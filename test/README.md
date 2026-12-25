@@ -93,9 +93,9 @@ selects the integration scope and leaves the unit selection intact.
 For Windows 1.01 and 2.03 run the [media and installation tests](integration/vdmboot/README.md#early-media).
 The media check runs the restored CMD tools. The setup contract test uses a launcher stand-in.
 
-The offline Win3.x and Win95 configuration suites are
-`test/integration/tools/setup/verify-win3x-setup.mjs` and
-`test/integration/tools/setup/verify-win95-setup-profile.mjs`. Give each a fresh short
+For Windows 3.x use [media restoration and real guest installation](integration/vdmboot/README.md#windows-3x-on-dos-622).
+For offline Win95 configuration give
+`test/integration/tools/setup/verify-win95-setup-profile.mjs` a fresh short
 `--build-root` for its PIF fields. The launch input preparation check
 `test/integration/setup/verify-guest-launch-inputs.mjs` uses its own disposable stage.
 

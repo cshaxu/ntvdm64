@@ -74,8 +74,8 @@ counted as acceptance or attributed to SFTCON runtime behavior.
 
 ## Hand-off
 
-Use [Win30 APPLY](../../../tools/win30-setup/APPLY.CMD) or
-[Win31 APPLY](../../../tools/win31-setup/APPLY.CMD) on a media copy, then its
+For new installations see [Win3x Setup](../../../tools/win3x-setup/README.md).
+The retired Win30 and Win31 kits used APPLY.CMD on a media copy, then
 PATCH/SETUP.CMD and installed PATCH/WIN.CMD. Original installations/media were
 not modified for this release. Full graphical installation and interactive
 Win30/Win31 package acceptance remain pending the requested owner manual test.
