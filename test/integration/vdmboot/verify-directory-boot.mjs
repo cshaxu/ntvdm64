@@ -7,8 +7,8 @@ import { pinTestProcess } from '../observation/pinned-test-process.mjs';
 import { requirePrivateDesktop, runtimePackageUsers, runtimeWorkerPid, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
 import { verifyDosWowIsolation } from '../verify-dos-wow-isolation.mjs';
 
-const { System32Root, BootRoot, DosRoot, Dos330Root, DosFamilyRoot, FamilyOnly, Observer, RunRoot, WindowReader } =
-    fixtureOptions(['System32Root', 'BootRoot', 'DosRoot', 'Observer'], ['RunRoot', 'WindowReader', 'Dos330Root', 'DosFamilyRoot', 'FamilyOnly']);
+const { System32Root, BootRoot, DosRoot, Dos330Root, DosFamilyRoot, PairOnly, RedirectOnly, FamilyOnly, Observer, RunRoot, WindowReader } =
+    fixtureOptions(['System32Root', 'BootRoot', 'DosRoot', 'Observer'], ['RunRoot', 'WindowReader', 'Dos330Root', 'DosFamilyRoot', 'PairOnly', 'RedirectOnly', 'FamilyOnly']);
 const source = fs.realpathSync(System32Root);
 const pkg = /^system32$/i.test(path.basename(source)) ? path.dirname(source) : source;
 const observer = fs.realpathSync(Observer);
@@ -85,6 +85,55 @@ async function smallVolume(cwd, probe, logs, observe) {
     }
 }
 
+async function redirect(cwd, logs, observe) {
+    const probe = await assemble(logs, 'redirect.asm', 'PROBE.COM');
+    const cases = [[null, 'C330', media330], [null, 'C622', media], ...familyMedia];
+    const failures = [];
+    for (const [version, label, files] of cases) {
+        const dir = path.join(cwd, label);
+        const sibling = path.join(cwd, 'D' + label.slice(1));
+        const src = version ? path.join(DosFamilyRoot, version, 'extras', 'baselines', 'targets')
+            : (label === 'C330' ? Dos330Root : DosRoot);
+        const name = 'redirect-' + label;
+        try {
+            prepareDrive(src, dir, files);
+            fs.mkdirSync(path.join(sibling, 'SUB'), { recursive: true });
+            write(path.join(sibling, 'DATA.TXT'), label);
+            fs.copyFileSync(probe, path.join(dir, 'PROBE.COM'));
+            write(path.join(dir, 'PROBE.TXT'), sibling);
+            const shell = label === 'C800' ? 'SHELL=C:\\PROBE.COM\r\n' : '';
+            write(path.join(dir, 'CONFIG.SYS'), 'LASTDRIVE=Z\r\nFILES=16\r\nBUFFERS=10\r\n' + shell);
+            if (!shell) write(path.join(dir, 'AUTOEXEC.BAT'), batch('C:\\PROBE.COM', 'C:\\END.COM'));
+            await observe(name, ['VDMBOOT.COM', dir], 0);
+            const result = fs.readFileSync(path.join(dir, 'REPORT.BIN'));
+            write(path.join(logs, name + '.bin'), result);
+            console.log(name, result.subarray(0, 46).toString('hex'), result.subarray(46).toString().split('\0')[0]);
+            assert.equal(result[0], 11, name + ' operation');
+            assert.equal(result.length, 112);
+            const word = offset => result.readUInt16LE(offset);
+            assert.equal(word(3), { C330: 0x1e03, C500: 5, C622: 0x1606, C700: 7, C710: 0xa07, C800: 8 }[label]);
+            assert.equal(result[5], 26);
+            assert.equal(result[6], label === 'C330' ? 0x51 : 0x58);
+            assert.equal(word(7), 0xc000);
+            assert(word(11) && word(24) && word(28));
+            assert.equal(word(13), 437);
+            assert.equal(result[15], shell ? 128 : 0);
+            assert.equal(result[16], label === 'C330' ? 255 : 0);
+            assert.equal(result[17], shell ? 1 : 0);
+            assert.equal(word(20), 0x70);
+            assert.equal(result.readUInt32LE(30), 0xf000ed00);
+            assert.equal(word(34), 0xffff);
+            assert.equal(word(36), 5);
+            assert.equal(result.toString('ascii', 38, 42), label);
+            if (shell) assert.equal(result.readUInt32LE(42), 1);
+            else assert.equal(result.toString('ascii', 42, 46), label);
+            assert.equal(result.toString('ascii', 46).split('\0')[0], sibling.slice(3).toUpperCase());
+            for (const [file, hash] of Object.entries(files)) assert.equal(hashFile(path.join(dir, file)), hash);
+        } catch (error) { failures.push(error); }
+    }
+    if (failures.length) throw new AggregateError(failures, 'DOS redirector');
+}
+
 async function verifyFamily(cwd, logs, observe) {
     const failures = [];
     for (const [version, label, files] of familyMedia) {
@@ -149,14 +198,15 @@ function saveFailure(cwd, drive, logs) {
     write(path.join(logs, 'directory.txt'), entries.join('\n') + '\n');
 }
 
-async function heldBoot(name, logs, drive, observe, during) {
+async function heldBoot(name, logs, drive, observe, during, relative = false) {
     const go = path.join(path.dirname(drive), 'GO.TXT');
     const ready = path.join(drive, 'READY.TXT');
     const ack = path.join(drive, 'ACK.TXT');
     const boot = ['VDMBOOT.COM', drive];
     // DOS owns C while mounted. Release it through a distinct redirected file.
-    fs.writeFileSync(path.join(drive, 'AUTOEXEC.BAT'), batch('C:\\CHECK.COM', 'if errorlevel 1 goto fail', 'echo READY>C:\\READY.TXT',
-        'C:\\CHECK.COM ' + go, 'if not exist ' + go + ' goto fail', 'type ' + go + ' >C:\\ACK.TXT', 'C:\\END.COM', ':fail', 'C:\\ABORT.COM'));
+    fs.writeFileSync(path.join(drive, 'AUTOEXEC.BAT'), batch('C:\\CHECK.COM', 'if errorlevel 1 goto fail', ...(relative ? ['cd ' + path.dirname(go), 'if errorlevel 1 goto fail'] : []),
+        'echo READY>C:\\READY.TXT',
+        'C:\\CHECK.COM ' + go, 'if not exist ' + go + ' goto fail', 'type ' + (relative ? go[0] + ':GO.TXT' : go) + ' >C:\\ACK.TXT', 'C:\\END.COM', ':fail', 'C:\\ABORT.COM'));
     assert(!fs.existsSync(ready) && !fs.existsSync(ack) && !fs.existsSync(go));
     let finished = false;
     const failures = [];
@@ -182,6 +232,25 @@ async function heldBoot(name, logs, drive, observe, during) {
     fs.renameSync(ack, path.join(logs, name + '-ack.txt'));
     fs.renameSync(ready, path.join(logs, name + '-ready.txt'));
     fs.unlinkSync(go);
+}
+
+async function directoryPair(cwd, logs, observe, probe) {
+    const owner = path.join(cwd, 'ONE');
+    const peer = path.join(cwd, 'TWO');
+    const sub = path.join(cwd, 'SECOND');
+    fs.mkdirSync(sub);
+    write(path.join(sub, 'GO.TXT'), 'peer\r\n');
+    for (const root of [owner, peer]) {
+        prepareDrive(DosRoot, root, media, probe);
+        write(path.join(root, 'CONFIG.SYS'), 'LASTDRIVE=Z\r\nFILES=16\r\nBUFFERS=10\r\n');
+        if (root === owner) write(path.join(root, 'ABORT.COM'), Buffer.from('cd19', 'hex'));
+    }
+    write(path.join(peer, 'AUTOEXEC.BAT'), batch('cd ' + sub,
+        'type ' + sub[0] + ':GO.TXT >C:\\ACK.TXT', 'C:\\END.COM'));
+    await heldBoot('pair', logs, owner, observe, async () => {
+        await observe('peer', ['VDMBOOT.COM', peer], 0);
+        assert.equal(read(path.join(peer, 'ACK.TXT')), 'peer');
+    }, true);
 }
 
 async function sameRoot(stage, bin, logs, drive, observe) {
@@ -241,7 +310,7 @@ await withEvidence('vdmboot', RunRoot, async logs => {
     requirePrivateDesktop(observer, path.join(logs, 'environment.txt'));
     const probe = !FamilyOnly && await assemble(logs, 'bootcheck.asm', 'CHECK.COM');
 
-    const runStage = family => withPhysicalRuntimeStage(pkg, observer, async (stage, bin) => {
+    const runStage = mode => withPhysicalRuntimeStage(pkg, observer, async (stage, bin) => {
         const cwd = path.join(stage, 'BOOT');
         const drive = path.join(cwd, 'C');
         fs.mkdirSync(cwd);
@@ -251,7 +320,9 @@ await withEvidence('vdmboot', RunRoot, async logs => {
             fs.copyFileSync(file, path.join(cwd, name), fs.constants.COPYFILE_EXCL);
             console.log(name, hashFile(path.join(cwd, name)));
         }
-        if (family) return verifyFamily(cwd, logs, observe);
+        if (mode === 'pair') return directoryPair(cwd, logs, observe, probe);
+        if (mode === 'redirect') return redirect(cwd, logs, observe);
+        if (mode === 'family') return verifyFamily(cwd, logs, observe);
         if (Dos330Root) await smallVolume(cwd, probe, logs, observe);
         prepareDrive(DosRoot, drive, media, probe);
         write(path.join(drive, 'ABORT.COM'), Buffer.from('cd19', 'hex'));
@@ -279,7 +350,7 @@ await withEvidence('vdmboot', RunRoot, async logs => {
             assert.match(text, dedicated ? /^container=dedicated-console$/m : /^container=console-owning-nondebug$/m);
             assert.match(text, /^result=exited$/m, report);
             assert.equal(Number(/^exit=(0x[\da-f]+)$/im.exec(text)?.[1]), expected, report);
-            if (name !== 'contender' && name !== 'coexist')
+            if (name !== 'contender' && name !== 'coexist' && name !== 'peer')
                 assert.equal(runtimePackageUsers(observer, stage), '', 'Stage users after ' + name);
             console.log(name, 'launcher exit', expected);
         }
@@ -329,6 +400,18 @@ await withEvidence('vdmboot', RunRoot, async logs => {
             throw error;
         }
     }, { retireOwnedUsers: true, removeOnExit: true });
-    if (!FamilyOnly) await runStage(false);
-    if (DosFamilyRoot) await runStage(true);
+    if (PairOnly !== undefined) {
+        assert(PairOnly === '1' && !RedirectOnly && !FamilyOnly);
+        return runStage('pair');
+    }
+    if (RedirectOnly !== undefined) {
+        assert(RedirectOnly === '1' && Dos330Root && DosFamilyRoot && !FamilyOnly);
+        return runStage('redirect');
+    }
+    if (!FamilyOnly) {
+        await runStage('standard');
+        await runStage('pair');
+    }
+    if (DosFamilyRoot) await runStage('family');
+    if (Dos330Root && DosFamilyRoot && !FamilyOnly) await runStage('redirect');
 });

@@ -537,11 +537,11 @@
     },
     {
       "path" : "src/addon/vdmboot/drives.inc",
-      "sha256" : "6fab13cd685d6cb31f5aedfb3bd480effdc1c5334847308a2c12b3567decfb0b"
+      "sha256" : "c0e762a90a0325453b920d693117c41a8668cde7d4963f6d6e9505572b27acb7"
     },
     {
       "path" : "src/addon/vdmboot/init.inc",
-      "sha256" : "01a55e22da86202a03df167b190faebd7de268ea56e6b965c2dc349bab4eef0c"
+      "sha256" : "5a7f755f0bd0eb217c9b73b59914dac2e3bf8df93183b68548905d70cee88291"
     },
     {
       "path" : "tools/build/addon/CMakeLists.txt",
@@ -556,7 +556,7 @@
     }
   ]
 ,
-"sha256":"A6E979EEAE1E7C8ECE4AB5A13588EE45819B81C7D05B6EC766030FD594D94185"}
+"sha256":"64D0AA03E2219B38F2F7C68BA25E9EE58787473726E8701473E5CC27F4A716F3"}
 ,
 {
   "acceptance" : "candidate",

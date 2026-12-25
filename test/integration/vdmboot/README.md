@@ -85,5 +85,16 @@ VM 1 and execution mode 3, writes a binary receipt and reads it after
 cold boot. The unmodified interpreter requests a restart in that mode.
 This case cannot certify the shell, AUTOEXEC.BAT, or Windows Me.
 
+With both roots, the final phase boots each original kernel and runs
+redirect.asm. Use -RedirectOnly 1 to run just these six. The 112-byte
+receipts record table layout, interrupt vectors, memory services, code
+page, mouse status, the redirected current directory and file results.
+DOS 8 uses SHELL= and rejects record reads with invalid function.
+Other versions must read identical data via a handle and an FCB.
+
+The standard run includes two dedicated 6.22 guests using different
+current directories on the same host volume. Use -PairOnly 1 to run
+just this case. Both must read their own GO.TXT via drive-relative paths.
+
 With RunRoot, failures retain a directory listing, available guest receipts
 and observer logs. System files remain outside the evidence.

@@ -2,7 +2,14 @@
 
 ## Current Work
 
-**No active M/T/S packet.** T518 remains open between S4 and S5.
+**No active M/T/S packet.** T518 remains open between S5 and S6.
+
+## S5 Closure Record
+
+[Six DOS redirection profiles](../etc/evidence/t518-s5.md) passed
+the published addon matrix including two independent 6.22 directories.
+DOS 8 uses the original kernel with a probe shell. Native launch
+is next in the [directory boot plan](../etc/operations/t518-directory-boot.md).
 
 ## S4 Closure Record
 

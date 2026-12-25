@@ -3,7 +3,7 @@ mask dd 0
 sda dd 0
 cds dd 0
 old2f dd 0
-; Bind the live DOS tables on first EXEC. Only redirect non-system drives.
+; Bind the live DOS tables at shell startup. Only redirect non-system drives.
 setup:
     cmp word [cs:old2f+2],0
     jne .ok
@@ -85,8 +85,6 @@ handler:
     lds si,[cs:sda]
     mov bx,[si+10h]
     mov [cs:pdb],bx
-    cmp al,1ch
-    je nextfind
     cmp al,0ch
     je free
     cmp al,21h
@@ -113,7 +111,14 @@ byhandle:
     je read
     jmp unsupported
 path:
+    ; DOS 3.x puts both path buffers and the search block 12 bytes earlier.
     add si,9eh
+    cmp byte [cs:stride],51h
+    jne .resolved
+    sub si,0ch
+.resolved:
+    cmp al,1ch
+    je nextfind
     cmp word [si+1],5c3ah
     jne other
     movzx bx,byte [si]
@@ -242,7 +247,7 @@ chdir:
     mov ax,3
     jmp fail
 create:
-    mov word [es:di+2],2
+    mov byte [es:di+2],2
     mov cx,[bp+8]
     and cx,27h
     push bp
@@ -287,7 +292,7 @@ open:
     mov bx,[bp+8]
 open2:
     and bx,7fh
-    mov [es:di+2],bx
+    mov [es:di+2],bl
     xor ax,ax
     push bp
     db 0c4h,0c4h,50h,12h
@@ -300,6 +305,14 @@ got:
     pop bp
     jmp fail
 .ok:
+    ; DOS reserves handle SFTs itself. An unused FCB slot needs its owner
+    ; and reference count before DOS can resolve the next record request.
+    cmp word [es:di],0
+    jne .linked
+    inc word [es:di]
+    mov dx,[cs:pdb]
+    mov [es:di+31h],dx
+.linked:
     mov [es:di+1bh],ax
     mov [es:di+11h],cx
     mov [es:di+13h],bx
@@ -391,7 +404,12 @@ free:
     jmp success
 first:
     mov dx,si
-    movzx cx,byte [si+24dh-9eh]
+    mov bx,24dh-9eh
+    cmp byte [cs:stride],51h
+    jne .attribute
+    mov bx,23ah-92h
+.attribute:
+    movzx cx,byte [si+bx]
     mov di,si
     add di,100h
     mov bx,[si]
@@ -403,7 +421,7 @@ first:
     jc fail
     jmp result
 nextfind:
-    lea di,[si+19eh]
+    lea di,[si+100h]
     movzx bx,byte [di]
     and bx,1fh
     bt word [cs:mask],bx

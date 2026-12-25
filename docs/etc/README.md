@@ -1,5 +1,7 @@
 # Supporting Material
 
+[T518 S5 DOS family redirection](evidence/t518-s5.md).
+
 [T518 S4 directory durability and six DOS kernels](evidence/t518-s4.md).
 
 [T518 S3 FAT16 geometry](evidence/t518-s3.md).

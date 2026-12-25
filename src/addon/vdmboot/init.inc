@@ -13,6 +13,12 @@ arm50:
     mov ax,[2eh*4+2]
     test ax,ax
     jz .done
+    ; DOS high can leave INT 2E at the HMA default until a shell owns it.
+    cmp ax,0ffffh
+    jne .low
+    cmp ax,[86h]
+    je .bound
+.low:
     cmp ax,0c000h
     jae .done
     cmp word [2eh*4],0
@@ -48,8 +54,16 @@ arm50:
     popf
     ret
 init50:
+    ; COMMAND may only use built-ins. Once it owns INT 2E, bind on
+    ; its first DOS request. The HMA default still needs the EXEC boundary.
     cmp ax,4b00h
     je .activate
+    push ds
+    push word 0
+    pop ds
+    cmp word [2eh*4+2],0ffffh
+    pop ds
+    jne .activate
     jmp far [cs:old50]
 .activate:
     pushf
