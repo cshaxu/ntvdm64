@@ -1,12 +1,12 @@
 #include "precomp.h"
-#include "wow_user_borrow_scope.h"
+#include "../../../src/compat/wow/wow_user_borrow_scope_interface.h"
 #include "wow_user_thunk_scope.h"
 #include <stdlib.h>
 #include <string.h>
 VOID WINAPI wow_original_thunk_capture(wow_thunk_mode *);
 VOID WINAPI wow_original_thunk_restore(const wow_thunk_mode *);
 VOID WINAPI wow_original_thunk_frame(struct _VDMFRAME *,wow_thunk_frame *);
-static const wow_thunk_provider thunk_provider = {
+static const compat_wow_thunk_provider thunk_provider = {
     wow_original_thunk_capture, wow_original_thunk_restore, wow_original_thunk_frame };
 
 static unsigned errors, calls;
@@ -24,7 +24,7 @@ static ULONG FASTCALL error_thunk(PVDMFRAME frame)
 }
 static ULONG FASTCALL nested_thunk(PVDMFRAME frame)
 {
-    PWW words = wow_user_borrow_window(window);
+    PWW words = compat_wow_user_borrow_window(window);
     ++calls;
     CHECK(fWhoCalled && !fThunkDDEmsg);
     fWhoCalled = FALSE; fThunkDDEmsg = TRUE;
@@ -37,7 +37,7 @@ static ULONG FASTCALL nested_thunk(PVDMFRAME frame)
 }
 static ULONG FASTCALL outer_thunk(PVDMFRAME frame)
 {
-    PWW words = wow_user_borrow_window(window);
+    PWW words = compat_wow_user_borrow_window(window);
     ULONG result;
     ++calls;
     CHECK(words != NULL);
@@ -49,7 +49,7 @@ static ULONG FASTCALL outer_thunk(PVDMFRAME frame)
     SetWindowLongA(window, GWL_STYLE, GetWindowLongA(window, GWL_STYLE) | WS_DISABLED);
     SetWindowLongA(window, GWL_EXSTYLE,
         GetWindowLongA(window, GWL_EXSTYLE) | WS_EX_TOOLWINDOW);
-    CHECK(wow_user_borrow_window(window) == words);
+    CHECK(compat_wow_user_borrow_window(window) == words);
     CHECK(words && (words->style & WS_DISABLED));
     CHECK(words && (words->ExStyle & WS_EX_TOOLWINDOW));
     CHECK(words && words->hModule == (KHANDLE)GetModuleHandleA(NULL));
@@ -173,11 +173,11 @@ int __cdecl wow_thunk_scope_test(void)
     VDMFRAME frame = {0};
     BOOL caught = FALSE;
     wow_thunk_frame view;
-    wow_thunk_provider other = thunk_provider;
+    compat_wow_thunk_provider other = thunk_provider;
     char trace_case[32];
-    CHECK(!wow_thunk_bind(NULL) && GetLastError() == ERROR_INVALID_PARAMETER);
-    CHECK(wow_thunk_bind(&thunk_provider) && wow_thunk_bind(&thunk_provider));
-    CHECK(!wow_thunk_bind(&other) && GetLastError() == ERROR_ALREADY_INITIALIZED);
+    CHECK(!compat_wow_thunk_bind(NULL) && GetLastError() == ERROR_INVALID_PARAMETER);
+    CHECK(compat_wow_thunk_bind(&thunk_provider) && compat_wow_thunk_bind(&thunk_provider));
+    CHECK(!compat_wow_thunk_bind(&other) && GetLastError() == ERROR_ALREADY_INITIALIZED);
     if(GetEnvironmentVariableA("MVDM_WOW_TRACE_CASE",trace_case,sizeof(trace_case)))
         return trace_contract(trace_case);
     frame.wCallID = 0xf1234567; frame.wTDB = 0xabc7;
@@ -200,7 +200,7 @@ int __cdecl wow_thunk_scope_test(void)
     fWhoCalled = TRUE; fThunkDDEmsg = FALSE;
     CHECK(wow_user_invoke_thunk(outer_thunk, &frame) == 0x76543210);
     CHECK(frame.wAX == 0x2468);
-    CHECK(wow_user_borrow_window(NULL) == NULL && GetLastError() == ERROR_INVALID_STATE);
+    CHECK(compat_wow_user_borrow_window(NULL) == NULL && GetLastError() == ERROR_INVALID_STATE);
     create_window(); raising = TRUE;
     __try { wow_user_invoke_thunk(outer_thunk, &frame); }
     __except (GetExceptionCode() == 0xE0420041 ? EXCEPTION_EXECUTE_HANDLER : EXCEPTION_CONTINUE_SEARCH) {
@@ -208,7 +208,7 @@ int __cdecl wow_thunk_scope_test(void)
     }
     CHECK(caught && !IsWindow(window));
     CHECK(fWhoCalled && !fThunkDDEmsg);
-    CHECK(wow_user_borrow_window(NULL) == NULL && GetLastError() == ERROR_INVALID_STATE);
+    CHECK(compat_wow_user_borrow_window(NULL) == NULL && GetLastError() == ERROR_INVALID_STATE);
     CHECK(calls == 4);
     for (unsigned entering = 0; entering < 2; ++entering) {
         for (unsigned failure = 0; failure < 2; ++failure) {

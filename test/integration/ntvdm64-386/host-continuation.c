@@ -1,18 +1,18 @@
-#include "compat/include/mvdm_vm_io.h"
+#include "compat/vm/mvdm_vm_io_interface.h"
 #include "compat/include/mvdm_softpc_mouse_bridge.h"
 #include "mvdm_vm_executor.h"
 #include "compat/include/mvdm_softpc_worker_exit.h"
-#include "compat/include/mvdm_vm_bridge.h"
+#include "compat/vm/mvdm_vm_bridge_interface.h"
 #include "diagnostic-post.h"
-#include "compat/include/mvdm_vm_wake.h"
-#include "compat/include/mvdm_vm_application.h"
+#include "compat/vm/mvdm_vm_wake_interface.h"
+#include "compat/vm/mvdm_vm_application_interface.h"
 #include "compat/include/guest_location.h"
 #include "mvdm_softpc_guest_memory.h"
-#include "compat/include/mvdm_vm_capture.h"
+#include "compat/vm/mvdm_vm_capture_interface.h"
 #include "ntvdm-exe/session/session.h"
-#include "compat/include/mvdm_command_native_child.h"
-#include "compat/include/console_io.h"
-#include "compat/include/mvdm_vm_text.h"
+#include "compat/command/mvdm_command_native_child_interface.h"
+#include "compat/console/console_io_interface.h"
+#include "compat/vm/mvdm_vm_text_interface.h"
 #include <windows.h>
 #include <winternl.h>
 #include <stdio.h>
@@ -40,22 +40,22 @@ extern void nt_key_up_action(PKEY_EVENT_RECORD);
 extern void host_ica_lock(void), host_ica_unlock(void);
 extern void CALLF(uint32_t target[2]);
 extern void mvdm_vm_bridge_bop_direct(uint32_t, uint32_t,
-    uint32_t, uint32_t, int, mvdm_vm_bridge_result *);
+    uint32_t, uint32_t, int, compat_vm_bridge_result *);
 typedef struct {
-    mvdm_vm_continuation *executor;
-    mvdm_command_capture *capture;
+    compat_vm_continuation *executor;
+    compat_command_capture *capture;
     uint32_t service, route, vm;
-    ntvdm_vm_text *text;
+    compat_vm_text *text;
     char role;
     char guest_directory[67];
 } diagnostic_request;
-static DWORD copy_application(ntvdm_vm_text *text, void **bytes, uint32_t *size)
+static DWORD copy_application(compat_vm_text *text, void **bytes, uint32_t *size)
 {
-    ntvdm_vm_text_publication view;
-    DWORD error = ntvdm_vm_text_candidate(text, &view);
+    compat_vm_text_publication view;
+    DWORD error = compat_vm_text_candidate(text, &view);
     *bytes = NULL;
     *size = 0;
-    return error ? error : ntvdm_vm_text_pack(&view, bytes, size);
+    return error ? error : compat_vm_text_pack(&view, bytes, size);
 }
 
 static diagnostic_request *waiting;
@@ -98,27 +98,27 @@ BOOL test_dem_dispatch(ULONG service)
     return result;
 }
 
-static DWORD stage_video(ntvdm_vm_text *text, char role)
+static DWORD stage_video(compat_vm_text *text, char role)
 {
-    ntvdm_vm_text_publication view;
-    const ntvdm_vm_text_header *h;
-    console_video_description description = {0};
-    console_text_style *style;
-    console_io_request request = {0}; console_io_reply reply = {0};
+    compat_vm_text_publication view;
+    const compat_vm_text_header *h;
+    compat_console_video_description description = {0};
+    compat_console_text_style *style;
+    compat_console_io_request request = {0}; compat_console_io_reply reply = {0};
     BYTE *payload;
     uint32_t offset, i;
-    DWORD error = ntvdm_vm_text_candidate(text, &view);
+    DWORD error = compat_vm_text_candidate(text, &view);
     if (error) return error;
     h = view.text;
     description.width = h->columns; description.height = h->rows;
     description.stride = h->columns * 2;
     description.bytes = sizeof(*style) + description.stride * h->rows;
-    description.kind = CONSOLE_VIDEO_TEXT_FRAME;
+    description.kind = COMPAT_CONSOLE_VIDEO_TEXT_FRAME;
     for (i = 0; i < 16; ++i) description.palette[i] = i * 0x111111;
     description.palette[7] = role == 'A' ? 0xff0000 : 0x0000ff;
     payload = HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, description.bytes);
     if (!payload) return ERROR_NOT_ENOUGH_MEMORY;
-    style = (console_text_style *)payload;
+    style = (compat_console_text_style *)payload;
     style->font_height = h->font_height;
     style->attribute_font_select = 1;
     style->cursor_column = h->x; style->cursor_row = h->y;
@@ -129,14 +129,14 @@ static DWORD stage_video(ntvdm_vm_text *text, char role)
     if (GetEnvironmentVariableA("MVDM_VIDEO_DISTINCT_FONTS", NULL, 0))
         memset(style->fonts[1], role == 'A' ? 0x5a : 0xa5, sizeof(style->fonts[1]));
     memcpy(payload + sizeof(*style), h + 1, h->columns * h->rows * 2);
-    request.operation = CONSOLE_IO_VIDEO_BEGIN; request.state.mode = 1;
+    request.operation = COMPAT_CONSOLE_IO_VIDEO_BEGIN; request.state.mode = 1;
     request.bytes = sizeof(description); request.data = (BYTE *)&description;
-    error = ntvdm_vm_text_dispatch(text, &request, &reply);
+    error = compat_vm_text_dispatch(text, &request, &reply);
     for (offset = 0; !error && offset < description.bytes; offset += request.bytes) {
-        request.operation = CONSOLE_IO_VIDEO_DATA; request.state.count = offset;
-        request.bytes = min(CONSOLE_IO_TILE_BYTES, description.bytes - offset);
+        request.operation = COMPAT_CONSOLE_IO_VIDEO_DATA; request.state.count = offset;
+        request.bytes = min(COMPAT_CONSOLE_IO_TILE_BYTES, description.bytes - offset);
         request.data = payload + offset;
-        error = ntvdm_vm_text_dispatch(text, &request, &reply);
+        error = compat_vm_text_dispatch(text, &request, &reply);
     }
     HeapFree(GetProcessHeap(), 0, payload);
     return error;
@@ -314,17 +314,17 @@ int test_xtrn2phy(uint32_t address, uint8_t access, uint32_t *physical)
     return result;
 }
 
-static DWORD interactive_send_key(mvdm_vm_rundown *owner, uint32_t vm, uint64_t token,
+static DWORD interactive_send_key(compat_vm_rundown *owner, uint32_t vm, uint64_t token,
     const KEY_EVENT_RECORD *key)
 {
-    mvdm_vm_input_job *job;
+    compat_vm_input_job *job;
     DWORD error = ERROR_NOT_FOUND;
     if (!owner || !vm || !key) return ERROR_INVALID_PARAMETER;
     AcquireSRWLockShared(&owner->lock);
     for (job = owner->jobs; job && job->token != token; job = job->next) {}
     if (owner->closing) error = ERROR_OPERATION_ABORTED;
     else if (job && job->vm == vm && job->input)
-        error = job->finishing ? ERROR_OPERATION_ABORTED : mvdm_vm_input_keys(job->input, key, 1);
+        error = job->finishing ? ERROR_OPERATION_ABORTED : compat_vm_input_keys(job->input, key, 1);
     ReleaseSRWLockShared(&owner->lock);
     return error;
 }
@@ -332,7 +332,7 @@ static DWORD interactive_send_key(mvdm_vm_rundown *owner, uint32_t vm, uint64_t 
 /* Deterministic provider-boundary stimulus, not a physical guest keyboard
  * translation claim. The interactive COMSPEC must really consume and execute
  * this line; no process completion or exit code is substituted. */
-static DWORD interactive_input(mvdm_vm_rundown *owner, uint32_t vm, uint64_t token)
+static DWORD interactive_input(compat_vm_rundown *owner, uint32_t vm, uint64_t token)
 {
     const char *line = "exit\r";
     unsigned i;
@@ -372,25 +372,25 @@ static DWORD interactive_input(mvdm_vm_rundown *owner, uint32_t vm, uint64_t tok
 }
 static void complete_one(diagnostic_request *request)
 {
-    mvdm_command_capture_view view;
-    const mvdm_vm_completion completion = {0, 0x25, 0};
+    compat_command_capture_view view;
+    const compat_vm_completion completion = {0, 0x25, 0};
     char environment[] = "ROLE=X", command[] = "echo X";
     char directory[] = "\\VX";
     unsigned expected_drive = GetEnvironmentVariableW(L"MVDM_CONTINUATION_LOCAL", NULL, 0) ? 2 : 14;
     environment[5] = command[5] = request->role;
     directory[2] = request->role;
     {
-        console_io_request read = {0}; console_io_reply reply = {0};
-        console_io_cell cell;
-        read.operation = CONSOLE_IO_READ_CELLS_W;
+        compat_console_io_request read = {0}; compat_console_io_reply reply = {0};
+        compat_console_io_cell cell;
+        read.operation = COMPAT_CONSOLE_IO_READ_CELLS_W;
         read.state.width = read.state.height = 1;
         reply.data = (BYTE *)&cell;
-        if (ntvdm_vm_text_dispatch(request->text, &read, &reply) ||
+        if (compat_vm_text_dispatch(request->text, &read, &reply) ||
             (!GetEnvironmentVariableW(L"MVDM_SCREEN_UNSEEDED", NULL, 0) &&
             (cell.character != (uint16_t)request->role || cell.attribute != 0x1e)))
             { trace(0x3ff, __LINE__, ERROR_INVALID_DATA); ExitProcess(ERROR_INVALID_DATA); }
     }
-    if (!mvdm_command_capture_read(request->capture, &view))
+    if (!compat_command_capture_read(request->capture, &view))
         ExitProcess(ERROR_INVALID_DATA);
     {
         unsigned failed = (strcmp(view.environment, environment) ? 1 : 0) |
@@ -406,69 +406,69 @@ static void complete_one(diagnostic_request *request)
              : !strrchr(view.directory, '\\') || strcmp(strrchr(view.directory, '\\'), directory)) ? 256 : 0);
         if (failed) { trace(0x3fe, request->role, failed); ExitProcess(ERROR_INVALID_DATA); }
     }
-    mvdm_command_capture_destroy(request->capture);
+    compat_command_capture_destroy(request->capture);
     {
         void *application;
         uint32_t application_bytes;
-        ntvdm_vm_text *text = request->text;
-        console_io_request write = {0}; console_io_reply reply = {0};
-        console_io_cell cell = {(uint16_t)(request->role + ('a' - 'A')), 0x2f};
-        write.operation = CONSOLE_IO_PUBLICATION_BEGIN;
-        if (ntvdm_vm_text_dispatch(text, &write, &reply)) ExitProcess(ERROR_INVALID_STATE);
+        compat_vm_text *text = request->text;
+        compat_console_io_request write = {0}; compat_console_io_reply reply = {0};
+        compat_console_io_cell cell = {(uint16_t)(request->role + ('a' - 'A')), 0x2f};
+        write.operation = COMPAT_CONSOLE_IO_PUBLICATION_BEGIN;
+        if (compat_vm_text_dispatch(text, &write, &reply)) ExitProcess(ERROR_INVALID_STATE);
         if (GetEnvironmentVariableW(L"MVDM_FILL_APPLICATION", NULL, 0)) {
-            write.operation = CONSOLE_IO_FILL_CHARACTER;
+            write.operation = COMPAT_CONSOLE_IO_FILL_CHARACTER;
             write.state.count = 1; write.state.character = cell.character;
-            if (ntvdm_vm_text_dispatch(text, &write, &reply) || reply.state.count != 1)
+            if (compat_vm_text_dispatch(text, &write, &reply) || reply.state.count != 1)
                 ExitProcess(ERROR_WRITE_FAULT);
-            write.operation = CONSOLE_IO_FILL_ATTRIBUTE;
+            write.operation = COMPAT_CONSOLE_IO_FILL_ATTRIBUTE;
             write.state.attribute = cell.attribute;
-            if (ntvdm_vm_text_dispatch(text, &write, &reply) || reply.state.count != 1)
+            if (compat_vm_text_dispatch(text, &write, &reply) || reply.state.count != 1)
                 ExitProcess(ERROR_WRITE_FAULT);
         } else {
-            write.operation = CONSOLE_IO_WRITE_CELLS_W;
+            write.operation = COMPAT_CONSOLE_IO_WRITE_CELLS_W;
             write.state.width = write.state.height = 1;
             write.bytes = sizeof(cell); write.data = (uint8_t *)&cell;
-            if (ntvdm_vm_text_dispatch(text, &write, &reply)) ExitProcess(ERROR_WRITE_FAULT);
+            if (compat_vm_text_dispatch(text, &write, &reply)) ExitProcess(ERROR_WRITE_FAULT);
         }
-        ZeroMemory(&write, sizeof(write)); write.operation = CONSOLE_IO_CURSOR_POSITION;
+        ZeroMemory(&write, sizeof(write)); write.operation = COMPAT_CONSOLE_IO_CURSOR_POSITION;
         write.state.x = 4; write.state.y = 5;
-        if (ntvdm_vm_text_dispatch(text, &write, &reply)) ExitProcess(ERROR_INVALID_STATE);
-        write.operation = CONSOLE_IO_SCREEN_INFO;
-        if (ntvdm_vm_text_dispatch(text, &write, &reply)) ExitProcess(ERROR_INVALID_STATE);
-        write.operation = CONSOLE_IO_WINDOW_RECT;
+        if (compat_vm_text_dispatch(text, &write, &reply)) ExitProcess(ERROR_INVALID_STATE);
+        write.operation = COMPAT_CONSOLE_IO_SCREEN_INFO;
+        if (compat_vm_text_dispatch(text, &write, &reply)) ExitProcess(ERROR_INVALID_STATE);
+        write.operation = COMPAT_CONSOLE_IO_WINDOW_RECT;
         write.state.mode = 1; write.state.left = write.state.top = 0;
         write.state.right = reply.state.right; write.state.bottom = reply.state.bottom;
-        if (ntvdm_vm_text_dispatch(text, &write, &reply)) ExitProcess(ERROR_INVALID_STATE);
-        write.operation = CONSOLE_IO_ATTRIBUTE; write.state.attribute = 0x2f;
-        if (ntvdm_vm_text_dispatch(text, &write, &reply)) ExitProcess(ERROR_INVALID_STATE);
+        if (compat_vm_text_dispatch(text, &write, &reply)) ExitProcess(ERROR_INVALID_STATE);
+        write.operation = COMPAT_CONSOLE_IO_ATTRIBUTE; write.state.attribute = 0x2f;
+        if (compat_vm_text_dispatch(text, &write, &reply)) ExitProcess(ERROR_INVALID_STATE);
         if (GetEnvironmentVariableA("MVDM_VIDEO_APPLICATION", NULL, 0) &&
             stage_video(text, request->role)) { trace(0x3ff, __LINE__, ERROR_INVALID_DATA); ExitProcess(ERROR_INVALID_DATA); }
         if (copy_application(text, &application, &application_bytes)) ExitProcess(ERROR_INVALID_STATE);
         if (GetEnvironmentVariableA("MVDM_VIDEO_APPLICATION", NULL, 0)) {
-            const ntvdm_vm_text_header *h = application;
+            const compat_vm_text_header *h = application;
             BYTE *version = (BYTE *)application + sizeof(*h) + h->columns * h->rows * 2 + 4;
-            uint32_t bad = 2, good = NTVDM_VM_VIDEO_VERSION;
+            uint32_t bad = 2, good = COMPAT_VM_VIDEO_VERSION;
             memcpy(version, &bad, sizeof(bad));
-            if (mvdm_vm_application_publish(request->executor,
-                    &(ntvdm_vm_text_publication){application, application_bytes}, NULL) != ERROR_INVALID_DATA)
+            if (compat_vm_application_publish(request->executor,
+                    &(compat_vm_text_publication){application, application_bytes}, NULL) != ERROR_INVALID_DATA)
                 { trace(0x3ff, __LINE__, ERROR_INVALID_DATA); ExitProcess(ERROR_INVALID_DATA); }
             memcpy(version, &good, sizeof(good));
         }
         {
             DWORD error;
             ZeroMemory(&write, sizeof(write));
-            write.operation = CONSOLE_IO_PUBLICATION_END;
-            error = mvdm_vm_application_dispatch(request->executor, text, NULL, &write, &reply);
+            write.operation = COMPAT_CONSOLE_IO_PUBLICATION_END;
+            error = compat_vm_application_dispatch(request->executor, text, NULL, &write, &reply);
             if (!error) error = reply.error;
             trace(0x340, (uint32_t)(unsigned char)request->role, error);
             if (error) ExitProcess(error);
         }
         HeapFree(GetProcessHeap(), 0, application);
-        ntvdm_vm_text_destroy(text);
+        compat_vm_text_destroy(text);
     }
-    if (mvdm_vm_continuation_complete(request->executor, &completion))
+    if (compat_vm_continuation_complete(request->executor, &completion))
         ExitProcess(ERROR_INVALID_STATE);
-    mvdm_vm_continuation_release(request->executor);
+    compat_vm_continuation_release(request->executor);
     HeapFree(GetProcessHeap(), 0, request);
 }
 
@@ -501,26 +501,26 @@ static diagnostic_request *capture(uint32_t descriptor_address, uint32_t descrip
     if (!mvdm_guest_location_release(&service_lease, 0)) ExitProcess(ERROR_INVALID_ADDRESS);
     if ((request->service != 8 && request->service != 10) ||
         (frame[7] & 0xffff0000u) != 0x54320000u) { trace(0x3ff, __LINE__, ERROR_INVALID_DATA); ExitProcess(ERROR_INVALID_DATA); }
-    request->route = request->service == 10 ? MVDM_COMMAND_SERVICE_INTERACTIVE :
-        (frame[7] & 0xff00u) ? MVDM_COMMAND_SERVICE_EXECUTE : MVDM_COMMAND_SERVICE_NONE;
+    request->route = request->service == 10 ? COMPAT_COMMAND_SERVICE_INTERACTIVE :
+        (frame[7] & 0xff00u) ? COMPAT_COMMAND_SERVICE_EXECUTE : COMPAT_COMMAND_SERVICE_NONE;
     request->role = (char)frame[6];
     if (request->role != 'A' && request->role != 'B') { trace(0x3ff, __LINE__, ERROR_INVALID_DATA); ExitProcess(ERROR_INVALID_DATA); }
-    error = mvdm_vm_command_snapshot(descriptor_address,
+    error = compat_vm_command_snapshot(descriptor_address,
         descriptor_bytes, &request->capture, &request->text);
     trace(0x20a, request->service, error);
     if (error) ExitProcess(error);
     {
-        console_io_request read = {0}; console_io_reply reply = {0};
-        read.operation = CONSOLE_IO_SCREEN_INFO;
-        if (ntvdm_vm_text_dispatch(request->text, &read, &reply)) { trace(0x3ff, __LINE__, ERROR_INVALID_DATA); ExitProcess(ERROR_INVALID_DATA); }
+        compat_console_io_request read = {0}; compat_console_io_reply reply = {0};
+        read.operation = COMPAT_CONSOLE_IO_SCREEN_INFO;
+        if (compat_vm_text_dispatch(request->text, &read, &reply)) { trace(0x3ff, __LINE__, ERROR_INVALID_DATA); ExitProcess(ERROR_INVALID_DATA); }
         if (!GetEnvironmentVariableW(L"MVDM_SCREEN_UNSEEDED", NULL, 0) &&
             (reply.state.x != 2 || reply.state.y != 3)) { trace(0x3ff, __LINE__, ERROR_INVALID_DATA); ExitProcess(ERROR_INVALID_DATA); }
         trace(0x208, reply.state.width, reply.state.height);
     }
     {
-        mvdm_command_capture_view view;
+        compat_command_capture_view view;
         size_t i, length;
-        if (!mvdm_command_capture_read(request->capture, &view)) { trace(0x3ff, __LINE__, ERROR_INVALID_DATA); ExitProcess(ERROR_INVALID_DATA); }
+        if (!compat_command_capture_read(request->capture, &view)) { trace(0x3ff, __LINE__, ERROR_INVALID_DATA); ExitProcess(ERROR_INVALID_DATA); }
         trace(0x203, frame[7], view.service);
         trace(0x206, (uint32_t)(unsigned char)request->role, frame[6]);
         length = view.directory ? strlen(view.directory) : 0;
@@ -615,14 +615,14 @@ void test_video_geometry(unsigned after, unsigned function, unsigned lines, unsi
 /* Diagnostic queue observations only; no key is consumed or rewritten. */
 void test_vm_io_records(uint32_t owner, uint32_t operation, const void *data, uint32_t count)
 {
-    const console_io_input *records = data;
+    const compat_console_io_input *records = data;
     uint32_t i;
-    if (!data || count > CONSOLE_IO_INPUT_CAPACITY) return;
+    if (!data || count > COMPAT_CONSOLE_IO_INPUT_CAPACITY) return;
     for (i = 0; i < count; ++i) if (records[i].type == KEY_EVENT)
         trace(0xa00 + operation, owner,
             (records[i].event.key.character & 0xffffu) | (records[i].event.key.key_down ? 0x10000u : 0));
 }
-void test_vm_io_result(const console_io_request *request, DWORD transport, DWORD reply)
+void test_vm_io_result(const compat_console_io_request *request, DWORD transport, DWORD reply)
 {
     unsigned operation = request ? request->operation : 0;
     trace(0x600u + operation, GetCurrentProcessId(), transport ? transport : reply);
@@ -740,7 +740,7 @@ BOOL test_cmd_dispatch(ULONG service)
 static void trace_application(uint32_t vm, uint32_t address, uint32_t extent)
 {
     uint32_t descriptor[7], count, i, cell_address, cell_bytes = 2, stride, video_height = 0;
-    ntvdm_vm_text_header header;
+    compat_vm_text_header header;
     char path[MAX_PATH], *text;
     BYTE *cells;
     FILE *file;
@@ -757,17 +757,17 @@ static void trace_application(uint32_t vm, uint32_t address, uint32_t extent)
     if (descriptor[5] < sizeof(header) + count * 2) return;
     cell_address = descriptor[4] + sizeof(header);
     stride = header.columns * 2;
-    if (descriptor[5] >= sizeof(header) + count * 2 + sizeof(ntvdm_vm_video_application)) {
-        ntvdm_vm_video_application video;
+    if (descriptor[5] >= sizeof(header) + count * 2 + sizeof(compat_vm_video_application)) {
+        compat_vm_video_application video;
         uint32_t offset = sizeof(header) + count * 2;
         if (!mvdm_softpc_guest_memory_copy_from(descriptor[4] + offset, (BYTE *)&video, sizeof(video)))
             ExitProcess(ERROR_INVALID_ADDRESS);
-        if (video.signature == NTVDM_VM_VIDEO_SIGNATURE &&
-            video.description.kind == CONSOLE_VIDEO_TEXT_FRAME) {
-            const console_video_description *d = &video.description;
+        if (video.signature == COMPAT_VM_VIDEO_SIGNATURE &&
+            video.description.kind == COMPAT_CONSOLE_VIDEO_TEXT_FRAME) {
+            const compat_console_video_description *d = &video.description;
             if (!d->width || !d->height || d->width > 256 || d->height > 256 ||
                 (d->stride != d->width * 2 && d->stride != d->width * 3) ||
-                d->bytes != sizeof(console_text_style) + d->height * d->stride ||
+                d->bytes != sizeof(compat_console_text_style) + d->height * d->stride ||
                 descriptor[5] - offset - sizeof(video) < d->bytes)
                 { trace(0x3ff, __LINE__, ERROR_INVALID_DATA); ExitProcess(ERROR_INVALID_DATA); }
             if (!mvdm_softpc_guest_memory_copy_from(descriptor[4] + offset + sizeof(video),
@@ -775,7 +775,7 @@ static void trace_application(uint32_t vm, uint32_t address, uint32_t extent)
             header.columns = d->width; header.rows = d->height;
             count = header.columns * header.rows;
             stride = d->stride; cell_bytes = stride / header.columns;
-            cell_address = descriptor[4] + offset + sizeof(video) + sizeof(console_text_style);
+            cell_address = descriptor[4] + offset + sizeof(video) + sizeof(compat_console_text_style);
         }
     }
     trace(0xb10, header.rows, header.font_height);
@@ -885,9 +885,9 @@ static void trace_guest_screen(uint32_t vm, uint32_t base)
     }
 }
 
-void mvdm_vm_bridge_bop(uint32_t operation,
+void compat_vm_bridge_bop(uint32_t operation,
     uint32_t low, uint32_t high, uint32_t vm, int ring0,
-    mvdm_vm_bridge_result *result)
+    compat_vm_bridge_result *result)
 {
     uint64_t token = ((uint64_t)high << 32) | low;
     if (!ring0)
@@ -925,7 +925,7 @@ void mvdm_vm_bridge_bop(uint32_t operation,
         return;
     }
     if (operation == 255) {
-        console_mouse_input mouse;
+        compat_console_mouse_input mouse;
         ZeroMemory(result,sizeof(*result));
         if(high!=sizeof(mouse) || !mvdm_softpc_guest_memory_copy_from(low,(BYTE *)&mouse,sizeof(mouse))) {
             result->status=ERROR_INVALID_PARAMETER;return;
@@ -935,7 +935,7 @@ void mvdm_vm_bridge_bop(uint32_t operation,
             /* The real NTCON window may already own ENTER. The probe joins
              * that route explicitly; it does not reset or double-enter it. */
             result->status=mouse.action==CONSOLE_MOUSE_ENTER && state && state->submitted
-                ? ERROR_ALREADY_EXISTS : mvdm_softpc_mouse_submit(state,&mouse);
+                ? ERROR_ALREADY_EXISTS : compat_console_softpc_mouse_submit(state,&mouse);
         }
         trace(255,mouse.action,result->status);
         trace(0x540,(uint32_t)mouse.dx,(uint32_t)mouse.dy);
@@ -1073,7 +1073,7 @@ void mvdm_vm_bridge_bop(uint32_t operation,
         if (result->status) ExitProcess(result->status);
         token = ((uint64_t)result->serial_low << 32) | result->value;
         if (service == 10) {
-            error = interactive_input(mvdm_softpc_exit_rundown, vm, token);
+            error = interactive_input(compat_worker_exit_rundown, vm, token);
             if (error) ExitProcess(error);
         }
         return;
@@ -1087,7 +1087,7 @@ void mvdm_vm_bridge_bop(uint32_t operation,
         ZeroMemory(result, sizeof(*result));
         diagnostic_request *request = capture(low, high);
         request->vm = vm;
-        result->status = mvdm_vm_continuation_begin(vm, &token, &request->executor);
+        result->status = compat_vm_continuation_begin(vm, &token, &request->executor);
         if (result->status) ExitProcess(result->status);
         result->value = (uint32_t)token;
         result->serial_low = (uint32_t)(token >> 32);

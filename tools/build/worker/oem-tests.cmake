@@ -43,10 +43,10 @@ oem_projection(cmd-directory-body.inc src/mvdm-host/dos/command/cmdmisc.c
 oem_projection(cmd-tail-body.inc src/mvdm-host/dos/command/cmdmisc.c
   "    pSrc = strrchr(VDMInfo.AppName" "    if (DosEnvCreated)" FALSE)
 
-set(oem_test_profile "/nologo /TC /c /MT /W4 /DWIN32 /DWINNT /FI\"${NTVDM_REPO}/src/compat/private/nt.h\"")
+set(oem_test_profile "/nologo /TC /c /MT /W4 /DWIN32 /DWINNT /FI\"${NTVDM_REPO}/src/compat/xp-abi/nt.h\"")
 foreach(path IN ITEMS src src/mvdm-host/inc src/mvdm-host/oemuni
-    src/ntvdm-exe/softpc/include src/compat/include src/compat/private
-    src/compat/private/abi)
+    src/ntvdm-exe/softpc/include src/compat/include src/compat/xp-abi
+    src/compat/xp-abi/abi)
   string(APPEND oem_test_profile " /I\"${NTVDM_REPO}/${path}\"")
 endforeach()
 string(APPEND oem_test_profile " /I\"${oem_test_dir}\"")
@@ -60,7 +60,7 @@ function(oem_test name source profile)
 endfunction()
 # PIF fixtures substitute the ANSI root queries. Keep the real wide entry
 # points for OEM conversion without supplying a second ANSI implementation.
-worker_unit("obj/tests/oem/pif-roots.obj" "${NTVDM_REPO}/src/compat/private/roots.c"
+worker_unit("obj/tests/oem/pif-roots.obj" "${NTVDM_REPO}/src/compat/guest-fs/roots.c"
   "${binding_flags} /DNtvdmGetSystemDirectoryA=oem_real_system_a /DNtvdmGetWindowsDirectoryA=oem_real_windows_a")
 foreach(kind IN ITEMS family failure)
   oem_test("oemuni-${kind}-fixture" "test/mvdm-host/oemuni/oemuni_${kind}_fixture.c"
@@ -81,7 +81,7 @@ oem_test(cmd-tail-fixture test/mvdm-host/dos/command/command_tail_fixture.c "${o
 oem_test(cmd-svc-probe test/mvdm-host/dos/command/command_service_fixture.c
   "${oem_test_profile}" "obj/command/cmddisp.obj")
 worker_group(command-dos-units "cmd-svc-probe.exe" "cmd-tail-fixture.exe" "cmd-temp-fixture.exe")
-oem_test(oemuni-config-path-fixture test/compat/oemuni_config_path_fixture.c
+oem_test(oemuni-config-path-fixture test/compat/guest-fs/oemuni_config_path_fixture.c
   "${oem_test_profile}" "obj/compat/guest_fs.obj")
 oem_test(oemuni-pif-fault-fixture test/mvdm-host/softpc.new/host/src/oemuni_pif_fault_fixture.c
   "${profile_1}" "obj/tests/oem/pif-roots.obj" "obj/oemuni/process.obj")

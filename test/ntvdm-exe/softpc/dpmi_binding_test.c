@@ -3,7 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <windows.h>
-#include "compat/include/mvdm_cpu_access.h"
+#include "compat/guest-memory/mvdm_cpu_access_interface.h"
 #include "ntvdm-exe/softpc/include/mvdm_dpmi_binding.h"
 
 static const ULONG captured[] = { 0x10, 0x21, 0x32, 0x43, 0x64, 0x75 };
@@ -139,13 +139,13 @@ extern BOOL DpmiGetDebugRegisters(PULONG);
 int main(void)
 {
     ULONG debug[7] = {0, 0, 0, 0, 0, 0, 0xfeed};
-    mvdm_cpu_access other_cpu;
-    const mvdm_cpu_access *cpu;
-    CHECK(!mvdm_cpu_access_install(NULL) && GetLastError() == ERROR_INVALID_PARAMETER);
+    compat_guest_memory_cpu_access other_cpu;
+    const compat_guest_memory_cpu_access *cpu;
+    CHECK(!compat_guest_memory_cpu_access_install(NULL) && GetLastError() == ERROR_INVALID_PARAMETER);
     CHECK(ntvdm_dpmi_initialize());
     CHECK(ntvdm_dpmi_initialize());
 
-    cpu = mvdm_cpu_access_current();
+    cpu = compat_guest_memory_cpu_access_current();
     CHECK(cpu->capture_debug == ccpu_capture_debug_context);
     CHECK(cpu->restore_debug == ccpu_restore_debug_context);
     CHECK(cpu->apply_debug == ccpu_apply_debug_context);
@@ -153,9 +153,9 @@ int main(void)
     CHECK(cpu->copy_memory_from == mvdm_softpc_guest_memory_copy_from);
     CHECK(cpu->fatal_mapping_error && cpu->copy_memory_to == mvdm_softpc_guest_memory_copy_to);
     CHECK(cpu->ds == c_getDS && cpu->es == c_getES);
-    other_cpu = *mvdm_cpu_access_current();
-    CHECK(!mvdm_cpu_access_install(&other_cpu) && GetLastError() == ERROR_ALREADY_INITIALIZED);
-    CHECK(cpu == mvdm_cpu_access_current());
+    other_cpu = *compat_guest_memory_cpu_access_current();
+    CHECK(!compat_guest_memory_cpu_access_install(&other_cpu) && GetLastError() == ERROR_ALREADY_INITIALIZED);
+    CHECK(cpu == compat_guest_memory_cpu_access_current());
     CHECK(DpmiGetDebugRegisters(debug));
     CHECK(!memcmp(debug, captured, sizeof(captured)) && debug[6] == 0xfeed);
     puts("NTVDM_DPMI_BINDING_PASS");

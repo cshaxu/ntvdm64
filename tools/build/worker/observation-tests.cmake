@@ -60,12 +60,12 @@ worker_link("dem-directory-reset-test.exe"
   "kernel32.lib ntdll.lib user32.lib gdi32.lib advapi32.lib rpcrt4.lib shell32.lib ole32.lib legacy_stdio_definitions.lib"
   INPUTS "obj/tests/dem_directory_reset_test.obj" ${ccpu_memory_inputs})
 
-set(redirector_profile "/nologo /TC /c /MT /W4 /DNTVDM /DCPU_40_STYLE /DCCPU /DWIN_32 /DVDMREDIR_DLL /I\"${NTVDM_REPO}/src\" /I\"${NTVDM_REPO}/src/compat/include\" /I\"${NTVDM_REPO}/src/ntvdm-exe/softpc/include\" /FI\"${NTVDM_REPO}/test/compat/redirector_oem_fixture_binding.h\"")
+set(redirector_profile "/nologo /TC /c /MT /W4 /DNTVDM /DCPU_40_STYLE /DCCPU /DWIN_32 /DVDMREDIR_DLL /I\"${NTVDM_REPO}/src\" /I\"${NTVDM_REPO}/src/compat/include\" /I\"${NTVDM_REPO}/src/ntvdm-exe/softpc/include\" /FI\"${NTVDM_REPO}/test/integration/compat/redirector_oem_fixture_binding.h\"")
 set(redirector_fixture)
 foreach(source IN ITEMS
-    src/compat/redirector_copy.c
-    src/ntvdm-exe/session/session.c src/compat/private/host_context.c
-    src/compat/private/lease.c)
+    src/compat/redirector/redirector_copy.c
+    src/ntvdm-exe/session/session.c src/compat/worker/host_context.c
+    src/compat/guest-memory/lease.c)
   get_filename_component(stem "${source}" NAME_WE)
   set(object "obj/tests/redirector/${stem}.obj")
   worker_unit("${object}" "${NTVDM_REPO}/${source}" "${redirector_profile}")
@@ -78,7 +78,7 @@ set(redirector_system "kernel32.lib ntdll.lib netapi32.lib user32.lib gdi32.lib 
 worker_unit("obj/tests/redirector/providers.obj"
   "${NTVDM_REPO}/test/integration/redirector/redirector_netapi_provider_test.c" "${redirector_profile}")
 worker_unit("obj/tests/redirector/async.obj"
-  "${NTVDM_REPO}/src/compat/private/redirector_async.c" "${binding_flags} /FI\"${NTVDM_REPO}/test/compat/redirector_oem_fixture_binding.h\"")
+  "${NTVDM_REPO}/src/compat/redirector/redirector_async.c" "${binding_flags} /FI\"${NTVDM_REPO}/test/integration/compat/redirector_oem_fixture_binding.h\"")
 worker_unit("obj/tests/redirector/vrnetapi.obj"
   "${NTVDM_REPO}/src/mvdm-host/vdmredir/vrnetapi.c"
   "${profile_10} /Gy /FI\"${NTVDM_REPO}/test/integration/redirector/redirector_netapi_fixture_binding.h\"")
@@ -126,7 +126,7 @@ foreach(source IN ITEMS t335_s3_original_callback_ccpu_fixture t335_s3_wcall16_u
 endforeach()
 worker_unit("obj/tests/callback/wcall16.obj" "${NTVDM_REPO}/src/mvdm-host/wow32/wcall16.c" "${callback_profile} /Gz")
 list(APPEND callback_objects "obj/tests/callback/wcall16.obj")
-worker_unit("obj/tests/callback/lease.obj" "${NTVDM_REPO}/src/compat/private/wow32/callback.c" "${binding_flags}")
+worker_unit("obj/tests/callback/lease.obj" "${NTVDM_REPO}/src/compat/wow/callback.c" "${binding_flags}")
 list(APPEND callback_objects "obj/tests/callback/lease.obj")
 set(callback_providers ${ccpu_memory_inputs})
 set(callback_aliases)
@@ -170,9 +170,9 @@ worker_group(redirector-remote-name "remote-computer-name-test.exe")
 
 set(rap_sources "${NTVDM_REPO}/test/non-mvdm/ds/netapi")
 set(rap_system_libs "netapi32.lib kernel32.lib ntdll.lib advapi32.lib legacy_stdio_definitions.lib")
-worker_unit("obj/tests/server-enum/local.obj" "${NTVDM_REPO}/src/compat/redirector_local.c"
+worker_unit("obj/tests/server-enum/local.obj" "${NTVDM_REPO}/src/compat/redirector/redirector_local.c"
   "${binding_flags} /FI\"${rap_sources}/xactsrv/enum_oem_binding.h\" /FI\"${rap_sources}/xactsrv/server_enum_fixture_binding.h\"")
-worker_unit("obj/tests/rap/local.obj" "${NTVDM_REPO}/src/compat/redirector_local.c"
+worker_unit("obj/tests/rap/local.obj" "${NTVDM_REPO}/src/compat/redirector/redirector_local.c"
   "${binding_flags} /FI\"${rap_sources}/rap/conversion_fixture_binding.h\"")
 worker_unit("obj/tests/server-enum/enum-test.obj"
   "${rap_sources}/xactsrv/server_enum_test.c" "${binding_flags}")
@@ -184,7 +184,7 @@ worker_link("rap-conversion-test.exe" "/nologo /OPT:REF /out:$out /map:$out.map"
   "${rap_system_libs}" INPUTS "obj/tests/rap/local.obj" "obj/tests/rap-conversion.obj" "vdmredir-dll-bindings.lib")
 
 worker_unit("obj/tests/server-enum/remote-provider-test.obj"
-  "${NTVDM_REPO}/test/compat/redirector_remote_unavailable_test.c"
+  "${NTVDM_REPO}/test/compat/redirector/remote_unavailable_test.c"
   "/nologo /MT /O2 /Gy /I\"${NTVDM_REPO}/src\"")
 worker_link("remote-provider-test.exe" "/nologo /OPT:REF /out:$out /map:$out.map"
   "netapi32.lib kernel32.lib legacy_stdio_definitions.lib"

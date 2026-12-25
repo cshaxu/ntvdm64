@@ -1,5 +1,5 @@
 #pragma once
 #include <windows.h>
 /* NULL root selects the current product short path. */
-DWORD common_guest_environment_root(PCSTR,DWORD,PCSTR,PSTR *,DWORD *);
+DWORD compat_guest_fs_common_guest_environment_root(PCSTR,DWORD,PCSTR,PSTR *,DWORD *);
 int mvdm_softpc_project_wow_initial_environment(char **,WORD *,WORD);

@@ -1,5 +1,5 @@
 #include <windows.h>
-#include "compat/include/process_path.h"
+#include "compat/base/process_path_interface.h"
 #include <tlhelp32.h>
 #include <string.h>
 #include <stdio.h>
@@ -112,7 +112,7 @@ static int run_survival_control(PCWSTR option)
     HANDLE output;
     DWORD written,bytes;
     if(!GetModuleFileNameW(NULL,image,ARRAYSIZE(image)))return 106;
-    if(compat_image_path("run16.exe",launcher) || !observe_gui_survival(image,launcher,full,management))return 107;
+    if(compat_base_image_path("run16.exe",launcher) || !observe_gui_survival(image,launcher,full,management))return 107;
     marker=management?"PASS GUI-ONLY-MANAGEMENT-CLOSE\r\n":full?
         "PASS GUI-SURVIVAL-EXIT-37\r\nPASS GUI-RESIDENCY-True\r\n":
         "PASS GUI-SURVIVAL-EXIT-37\r\nPASS GUI-RESIDENCY-False\r\n";
@@ -138,7 +138,7 @@ static int run_probe(PWSTR command)
         WCHAR image[MAX_PATH],line[MAX_PATH+100];
         STARTUPINFOW startup={sizeof(startup)};PROCESS_INFORMATION process={0};
         DWORD code=0;BOOL completed;
-        if(compat_image_path("run16.exe",image))return 96;
+        if(compat_base_image_path("run16.exe",image))return 96;
         if(swprintf_s(line,ARRAYSIZE(line),L"\"%ls\" cmd /d /c exit /b 29",image)<0)return 98;
         if(!CreateProcessW(NULL,line,NULL,NULL,FALSE,0,NULL,NULL,&startup,&process))return 99;
         CloseHandle(process.hThread);

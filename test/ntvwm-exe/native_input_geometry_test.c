@@ -3,7 +3,7 @@
 #include <windows.h>
 #include <stdio.h>
 #include <string.h>
-#include "compat/include/console_services.h"
+#include "compat/console/console_services_interface.h"
 #include "ntvwm-exe/console_state.h"
 #include "ntvwm-exe/native_console_text_frame.h"
 typedef struct ntvwm_presentation {
@@ -11,15 +11,15 @@ typedef struct ntvwm_presentation {
     CRITICAL_SECTION lock;
     ntvwm_mouse mouse;
     int handoff_rows;
-    console_text_style handoff_font;
+    compat_console_text_style handoff_font;
 } ntvwm_presentation;
-static console_io_input events[3];
+static compat_console_io_input events[3];
 static unsigned captures,viewport_reads,opens,closes,writes,failed;
 static DWORD read_error,write_error;
 #define CHECK(x) do {if(!(x)){++failed;printf("FAIL %d: %s\n",__LINE__,#x);}}while(0)
-static DWORD ntvwm_presentation_exchange(ntvwm_presentation *client,console_io_request *request,console_io_reply *reply)
+static DWORD ntvwm_presentation_exchange(ntvwm_presentation *client,compat_console_io_request *request,compat_console_io_reply *reply)
 {
-    (void)client;CHECK(request->operation==CONSOLE_IO_READ_INPUT);
+    (void)client;CHECK(request->operation==COMPAT_CONSOLE_IO_READ_INPUT);
     memset(reply,0,sizeof(*reply));reply->state.count=3;
     reply->bytes=sizeof(events);reply->data=(BYTE *)events;return 0;
 }
@@ -40,7 +40,7 @@ static BOOL fake_info(HANDLE output,PCONSOLE_SCREEN_BUFFER_INFO info)
 static BOOL fake_close(HANDLE output){CHECK(output==(HANDLE)17);++closes;return TRUE;}
 DWORD ntvwm_mouse_geometry(ntvwm_mouse *mouse,SMALL_RECT view,DWORD height)
 {mouse->viewport=view;mouse->font_height=height;mouse->ready=TRUE;return 0;}
-DWORD ntvwm_mouse_input(ntvwm_mouse *mouse,const console_frame_mouse_input *frame,INPUT_RECORD records[2],DWORD *count)
+DWORD ntvwm_mouse_input(ntvwm_mouse *mouse,const compat_console_frame_mouse_input *frame,INPUT_RECORD records[2],DWORD *count)
 {(void)mouse;(void)frame;memset(records,0,sizeof(*records));records[0].EventType=MOUSE_EVENT;*count=1;return 0;}
 DWORD ntvwm_input_write(HANDLE input,const INPUT_RECORD *records,DWORD count,DWORD *accepted)
 {
@@ -62,7 +62,7 @@ int main(void)
     CHECK(!captures && !viewport_reads && !opens && !closes && !client.channel.failure);
     events[1].type=MOUSE_EVENT;
     client.handoff_rows=50;client.handoff_font.font_height=8;
-    events[2]=(console_io_input){.type=CONSOLE_INPUT_FRAME_MOUSE,.event.frame={.width=80,.height=25,.action=CONSOLE_MOUSE_ENTER}};
+    events[2]=(compat_console_io_input){.type=COMPAT_CONSOLE_INPUT_FRAME_MOUSE,.event.frame={.width=80,.height=25,.action=CONSOLE_MOUSE_ENTER}};
     error=ntvwm_presentation_input(&client,(HANDLE)19,&accepted);
     CHECK(!error && accepted==3 && writes==2);
     CHECK(client.mouse.font_height==16);

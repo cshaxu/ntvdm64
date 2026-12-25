@@ -1,7 +1,7 @@
 #include <windows.h>
-#define bitmap wow_bitmap_load
+#define compat_wow_bitmap wow_bitmap_load
 #include "wow-bitmap.inc"
-#undef bitmap
+#undef compat_wow_bitmap
 int wow_bitmap_thunk_integration(void);
 #include <stdio.h>
 #define CHECK(x) do { if (!(x)) { printf("FAIL line %d\n", __LINE__); return 1; } } while (0)

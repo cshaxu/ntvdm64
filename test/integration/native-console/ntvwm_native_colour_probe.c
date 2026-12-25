@@ -61,7 +61,7 @@ static int sample(BOOL terminal_profile,const WCHAR *self,const WCHAR *report,co
     STARTUPINFOW startup={sizeof(startup)};PROCESS_INFORMATION host_process={0};
     CONSOLE_SCREEN_BUFFER_INFOEX info={sizeof(info)};CHAR_INFO *cells=NULL;
     SMALL_RECT region;COORD size,origin={0,0};DWORD count=0,mode=0,attributes[16]={0};
-    console_text_style font={0};console_video_description frame={0};BYTE *payload=NULL;
+    compat_console_text_style font={0};compat_console_video_description frame={0};BYTE *payload=NULL;
     DWORD frame_attributes[16]={0};DWORD error=0,index;BOOL query_reply=FALSE;FILE *file=NULL;
     swprintf_s(ready_name,96,L"Global\\ntvwm-colour-ready-%lu-%u",GetCurrentProcessId(),terminal_profile);
     swprintf_s(finish_name,96,L"Global\\ntvwm-colour-finish-%lu-%u",GetCurrentProcessId(),terminal_profile);
@@ -107,7 +107,7 @@ static int sample(BOOL terminal_profile,const WCHAR *self,const WCHAR *report,co
         if(error)goto done;
     }
     for(index=0;index<frame.width*frame.height;++index)
-        ++frame_attributes[payload[sizeof(console_text_style)+index*2+1]&15];
+        ++frame_attributes[payload[sizeof(compat_console_text_style)+index*2+1]&15];
 done:
     _wfopen_s(&file,report,L"ab");
     if(file) {

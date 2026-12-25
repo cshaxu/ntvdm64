@@ -1,5 +1,5 @@
 /* Bind fixed output paths in independently authored Win31 test witnesses. */
-#include "compat/include/storage.h"
+#include "compat/runtime/storage_interface.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -8,7 +8,7 @@ typedef struct image { BYTE *bytes; DWORD size; } image;
 
 static BOOL load(const char *path, image *value)
 {
-    return win32_read_all_a(path, 16 * 1024 * 1024, &value->bytes, &value->size) && value->size;
+    return compat_runtime_win32_read_all_a(path, 16 * 1024 * 1024, &value->bytes, &value->size) && value->size;
 }
 
 static int bind_bytes(image *value, const char *marker, const void *bytes,
@@ -89,7 +89,7 @@ static int bind_path(image *value, const char *marker, const char *directory,
 }
 static BOOL save(const char *path, const image *value)
 {
-    return win32_write_all_a(path, value->bytes, value->size);
+    return compat_runtime_win32_write_all_a(path, value->bytes, value->size);
 }
 
 int main(int argc, char **argv)

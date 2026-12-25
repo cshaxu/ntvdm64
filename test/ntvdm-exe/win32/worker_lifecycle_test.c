@@ -175,7 +175,7 @@ int main(int argc,char **argv)
     if(argc==2 && !strcmp(argv[1],"--natural-console-ready")) {
         HANDLE thread;
         CHECK(!ntvdm_worker_lifecycle_begin(&owner,TRUE));
-        mvdm_softpc_exit_rundown=&rundown;
+        compat_worker_exit_rundown=&rundown;
         CHECK(!ntvdm_worker_lifecycle_activate());
         thread=CreateThread(NULL,0,natural_exit,NULL,0,NULL);
         CHECK(thread && WaitForSingleObject(fault_reported,5000)==WAIT_OBJECT_0);
@@ -190,7 +190,7 @@ int main(int argc,char **argv)
         BOOL text=!strcmp(argv[1],"--natural-console");
         lifecycle_wow=!text;
         CHECK(!ntvdm_worker_lifecycle_begin(&owner,text));
-        if(text)mvdm_softpc_exit_rundown=&rundown;
+        if(text)compat_worker_exit_rundown=&rundown;
         thread=CreateThread(NULL,0,natural_exit,NULL,0,NULL);CHECK(thread);
         CHECK(WaitForSingleObject(fault_reported,5000)==WAIT_OBJECT_0);
         CHECK(fault_reports==1 && WaitForSingleObject(thread,0)==WAIT_TIMEOUT);
@@ -211,7 +211,7 @@ int main(int argc,char **argv)
         BOOL text=pending || !strcmp(argv[1],"--lifecycle-console");
         lifecycle_wow=!text;
         CHECK(!ntvdm_worker_lifecycle_begin(&owner,text));
-        if(text)mvdm_softpc_exit_rundown=&rundown;
+        if(text)compat_worker_exit_rundown=&rundown;
         CHECK(!owner.console_client && !owner.host_context.console_endpoint);
         CHECK(text || !broker_console_close);
         CHECK(!loss_callback); /* No original cleanup receiver before ready. */

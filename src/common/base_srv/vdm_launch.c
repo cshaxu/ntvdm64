@@ -3,7 +3,7 @@
 #include <basevdm.h>
 #include <wchar.h>
 #include <stdlib.h>
-#include "compat/include/base_client.h"
+#include "compat/base/base_client_interface.h"
 #include "compat/include/guest_environment.h"
 #include "common/protocol/command_environment.h"
 #include "launcher.h"
@@ -43,7 +43,7 @@ static DWORD guest_environment(HANDLE server,BOOL wow,ANSI_STRING *a,UNICODE_STR
     FreeEnvironmentStringsW(env);
     if(error || !wow)return error;
     PSTR guest;
-    error=common_guest_environment_root(a->Buffer,a->Length,NULL,&guest,&n);
+    error=compat_guest_fs_common_guest_environment_root(a->Buffer,a->Length,NULL,&guest,&n);
     if(!error){
         RtlFreeAnsiString(a);
         *a=(ANSI_STRING){(USHORT)n,(USHORT)(n+1),guest};

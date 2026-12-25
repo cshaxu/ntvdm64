@@ -7,12 +7,12 @@ extern void (*paint_v7ptr)(), (*clear_v7ptr)();
 static void show_v7(ULONG start, USHORT x, USHORT y)
 {
     if (EGA_planes && start <= 4u * EGA_PLANE_SIZE - 256u)
-        ntvdm_console_graphics_v7_pointer(EGA_planes + start, x, y, TRUE);
+        compat_console_graphics_v7_pointer(EGA_planes + start, x, y, TRUE);
 }
 static void hide_v7(USHORT x, USHORT y)
 {
     (void)x; (void)y;
-    ntvdm_console_graphics_v7_pointer(NULL, 0, 0, FALSE);
+    compat_console_graphics_v7_pointer(NULL, 0, 0, FALSE);
 }
 void mvdm_softpc_v7_pointer_attach(void)
 {

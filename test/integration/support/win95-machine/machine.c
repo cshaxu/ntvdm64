@@ -1,11 +1,11 @@
 #include "machine.h"
-#include "compat/include/storage.h"
+#include "compat/runtime/storage_interface.h"
 
 machine_bytes machine_read(const wchar_t *path)
 {
     machine_bytes blob;
     DWORD size;
-    CHECK(win32_read_all(path, 32 * 1024 * 1024, &blob.data, &size) && size);
+    CHECK(compat_runtime_win32_read_all(path, 32 * 1024 * 1024, &blob.data, &size) && size);
     blob.size = size;
     return blob;
 }

@@ -1,0 +1,538 @@
+file,name,consumer,reason
+src/compat/base/base_client_interface.h,BaseCheckForVDM BaseCheckVDM,src/common/base_srv/vdm_launch.c,XP or Windows linking contract
+src/compat/base/base_config_interface.h,BaseGetVdmConfigInfo MAX_VDM_CFG_LINE,src/ntsrv-exe/opennt/source/vdm_start.inc,XP or Windows linking contract
+src/compat/base/launch_check.c,BaseCheckVDM,src/common/base_srv/vdm_launch.c,XP or Windows linking contract
+src/compat/base/launch_dispatch.c,BaseCheckForVDM,src/common/base_srv/vdm_launch.c,XP or Windows linking contract
+src/compat/base/launch_worker.c,ExitVDM GetNextVDMCommand RegisterWowExec,tools/build/worker/private-exports.def,image export/import contract
+src/compat/base/launcher.c,BaseCreateVDMEnvironment BaseDestroyVDMEnvironment,src/common/base_srv/vdm_launch.c,XP or Windows linking contract
+src/compat/base/pif_path_interface.h,mvdm_softpc_config_path_to_ansi,src/mvdm-host/softpc.new/host/src/nt_pif.c,frozen client token
+src/compat/command/command_capture.c,mvdm_command_native_child_capture_guest mvdm_command_native_child_capture_host_command mvdm_command_native_child_command mvdm_command_native_child_environment mvdm_command_native_child_execute mvdm_command_native_child_finish mvdm_command_native_child_prepare_launch,src/mvdm-host/dos/command/cmdexec.c,frozen client token
+src/compat/command/command_services_interface.h,_STRING,src/ntvdm-exe/command/source/mvdm_command_binding.c,SDK or legacy declaration
+src/compat/command/mvdm_command_native_child_interface.h,mvdm_command_native_child_capture_guest mvdm_command_native_child_capture_host_command mvdm_command_native_child_command mvdm_command_native_child_environment mvdm_command_native_child_execute mvdm_command_native_child_finish mvdm_command_native_child_prepare_launch,src/mvdm-host/dos/command/cmdexec.c,frozen client token
+src/compat/command/mvdm_command_text_interface.h,RtlOemStringToUnicodeString,src/mvdm-host/dos/command/cmdenv.c,frozen client token
+src/compat/console/console_file.c,MvdmCreateFileA,src/compat/console/console_file_interface.h,XP or Windows linking contract
+src/compat/console/console_file.c,MvdmCreateFileW,src/ntvdm-exe/softpc/mvdm_standalone_worker.c,XP or Windows linking contract
+src/compat/console/console_file_interface.h,MvdmCreateFileA,src/compat/xp-abi/conapi.h,XP or Windows linking contract
+src/compat/console/console_file_interface.h,MvdmCreateFileW,src/ntvdm-exe/softpc/mvdm_standalone_worker.c,XP or Windows linking contract
+src/compat/console/console_mouse_interface.h,CONSOLE_MOUSE_ENTER CONSOLE_MOUSE_LEAVE,src/mvdm-host/softpc.new/host/src/nt_mouse.c,frozen client token
+src/compat/console/console_title_interface.h,GetConsoleTitleA SetConsoleTitleA,src/mvdm-host/dos/command/cmdmisc.c,frozen client token
+src/compat/console/console_title_interface.h,MvdmGetConsoleTitleA MvdmSetConsoleTitleA,src/compat/console/text_io.c,XP or Windows linking contract
+src/compat/console/console_win32.c,MVDM_CONSOLE_API_IMPLEMENTATION,src/compat/console/console_win32_interface.h,SDK or legacy declaration
+src/compat/console/console_win32.c,MvdmFillConsoleOutputAttribute MvdmFillConsoleOutputCharacterA MvdmGetConsoleCP MvdmGetConsoleCursorInfo MvdmGetConsoleFontSize MvdmGetConsoleMode MvdmGetConsoleOutputCP MvdmGetConsoleScreenBufferInfo MvdmGetCurrentConsoleFont MvdmReadConsoleOutputA MvdmSetConsoleCursorInfo MvdmSetConsoleCursorPosition MvdmSetConsoleMode MvdmSetConsoleScreenBufferSize MvdmSetConsoleWindowInfo,src/compat/console/console_win32_interface.h,XP or Windows linking contract
+src/compat/console/console_win32_interface.h,FillConsoleOutputAttribute GetConsoleFontSize GetCurrentConsoleFont,src/mvdm-host/softpc.new/host/src/nt_graph.c,frozen client token
+src/compat/console/console_win32_interface.h,FillConsoleOutputCharacterA ReadConsoleOutputA,src/compat/console/console_win32.c,Windows macro binding
+src/compat/console/console_win32_interface.h,GetConsoleCP GetConsoleOutputCP,src/mvdm-host/dos/command/cmdconf.c,frozen client token
+src/compat/console/console_win32_interface.h,GetConsoleCursorInfo GetConsoleMode SetConsoleCursorInfo SetConsoleCursorPosition SetConsoleScreenBufferSize SetConsoleWindowInfo,src/mvdm-host/softpc.new/host/src/nt_fulsc.c,frozen client token
+src/compat/console/console_win32_interface.h,GetConsoleScreenBufferInfo SetConsoleMode,src/mvdm-host/softpc.new/host/src/nt_event.c,frozen client token
+src/compat/console/console_win32_interface.h,MvdmFillConsoleOutputAttribute MvdmFillConsoleOutputCharacterA MvdmGetConsoleCP MvdmGetConsoleCursorInfo MvdmGetConsoleFontSize MvdmGetConsoleMode MvdmGetConsoleOutputCP MvdmGetConsoleScreenBufferInfo MvdmGetCurrentConsoleFont MvdmReadConsoleOutputA MvdmSetConsoleCursorInfo MvdmSetConsoleCursorPosition MvdmSetConsoleMode MvdmSetConsoleScreenBufferSize MvdmSetConsoleWindowInfo,src/compat/console/console_win32.c,XP or Windows linking contract
+src/compat/console/console_window.c,ConsoleMenuControl,src/mvdm-host/softpc.new/host/src/nt_mouse.c,frozen client token
+src/compat/console/console_window.c,MvdmDosFaultDialog,src/mvdm-host/softpc.new/host/src/nt_error.c,frozen client token
+src/compat/console/console_window.c,SetConsoleKeyShortcuts,src/mvdm-host/softpc.new/host/src/config.c,frozen client token
+src/compat/console/console_window.c,SetLastConsoleEventActive,src/mvdm-host/softpc.new/host/src/nt_hosts.c,frozen client token
+src/compat/console/console_window.c,ShowConsoleCursor,src/mvdm-host/softpc.new/host/src/nt_event.c,frozen client token
+src/compat/console/console_window.c,VDMConsoleOperation,src/mvdm-host/softpc.new/base/video/ega_vide.c,frozen client token
+src/compat/console/dib.c,MvdmCloseConsoleHandle MvdmCreateConsoleScreenBuffer MvdmSetConsoleActiveScreenBuffer,src/compat/include/console_graphics.h,XP or Windows linking contract
+src/compat/console/dib.c,MvdmSelectConsoleTextBuffer SetConsolePalette ntvdm_console_graphics_begin_update ntvdm_console_graphics_end_update,src/mvdm-host/softpc.new/host/src/nt_graph.c,frozen client token
+src/compat/console/input_transport.c,WriteConsoleInputVDMW,src/mvdm-host/softpc.new/host/src/nt_event.c,frozen client token
+src/compat/console/keyboard.c,mvdm_keyboard_history_age mvdm_keyboard_history_begin mvdm_keyboard_history_end,src/mvdm-host/softpc.new/host/src/nt_event.c,frozen client token
+src/compat/console/keyboard.c,mvdm_keyboard_history_clear_ring mvdm_keyboard_history_pending nt_keyboard_history,src/mvdm-host/softpc.new/base/keymouse/keyba.c,frozen client token
+src/compat/console/mouse.c,mvdm_mouse_coordinate_delta mvdm_softpc_mouse_leave mvdm_softpc_mouse_next mvdm_softpc_mouse_prepare,src/mvdm-host/softpc.new/host/src/nt_mouse.c,frozen client token
+src/compat/console/mouse.c,mvdm_softpc_mouse_cancel mvdm_softpc_mouse_pending mvdm_softpc_mouse_receive,src/mvdm-host/softpc.new/host/src/nt_event.c,frozen client token
+src/compat/console/mouse.c,mvdm_softpc_mouse_route_active,src/mvdm-host/softpc.new/base/keymouse/mouse_io.c,frozen client token
+src/compat/console/mouse_binding.c,mvdm_softpc_mouse_current,src/mvdm-host/softpc.new/host/src/nt_event.c,frozen client token
+src/compat/console/pc_input.c,ntvdm_console_read_pc_input,src/mvdm-host/softpc.new/host/src/nt_event.c,frozen client token
+src/compat/console/text_io.c,GetConsoleInputWaitHandle ntvdm_console_set_active,src/mvdm-host/softpc.new/host/src/nt_event.c,frozen client token
+src/compat/console/text_io.c,GetConsoleKeyboardLayoutNameA,src/ntcon-exe/frontend_session.c,SDK or legacy declaration
+src/compat/console/text_io.c,MvdmGetConsoleTitleA MvdmSetConsoleTitleA,src/compat/console/console_title_interface.h,XP or Windows linking contract
+src/compat/console/vga.c,InvalidateConsoleDIBits RegisterConsoleVDM,src/mvdm-host/softpc.new/host/src/nt_cga.c,frozen client token
+src/compat/console/vga.c,MVDM_CONSOLE_API_IMPLEMENTATION,src/compat/console/console_win32_interface.h,SDK or legacy declaration
+src/compat/console/vga.c,NtvdmConsoleTextColours,src/mvdm-host/softpc.new/host/src/nt_graph.c,frozen client token
+src/compat/console/vga.c,ntvdm_console_video_async,src/mvdm-host/softpc.new/host/src/nt_event.c,frozen client token
+src/compat/console/vga_text.c,NtvdmConsoleTextRequested NtvdmConsoleUpdateTextConfiguration,src/mvdm-host/softpc.new/host/src/nt_graph.c,frozen client token
+src/compat/console/vga_text.c,NtvdmConsoleUpdateText,src/mvdm-host/softpc.new/host/src/nt_event.c,frozen client token
+src/compat/guest-fs/guest_device_map_interface.h,DOSDEVICE_DRIVE_CDROM DOSDEVICE_DRIVE_FIXED DOSDEVICE_DRIVE_RAMDISK DOSDEVICE_DRIVE_REMOVABLE PROCESS_DEVICEMAP_INFORMATION ProcessDeviceMap,src/mvdm-host/dos/dem/demgset.c,frozen client token
+src/compat/guest-fs/guest_drive.c,SetVDMCurrentDirectories,src/mvdm-host/dos/command/cmdmisc.c,frozen client token
+src/compat/guest-fs/guest_environment.c,mvdm_softpc_config_path_to_ansi,src/mvdm-host/softpc.new/host/src/nt_pif.c,frozen client token
+src/compat/guest-fs/guest_environment.c,mvdm_softpc_project_wow_initial_environment,src/mvdm-host/dos/command/cmdenv.c,frozen client token
+src/compat/guest-fs/guest_file_nt.c,DemCaptureRestartHint DemFindRestartHint,src/mvdm-host/dos/dem/demsrch.c,frozen client token
+src/compat/guest-fs/guest_file_nt_interface.h,DbgPrompt,src/mvdm-host/dos/dem/demmisc.c,frozen client token
+src/compat/guest-fs/guest_file_nt_interface.h,FILE_BASIC_INFORMATION FILE_NETWORK_OPEN_INFORMATION FileDirectoryInformation NtQueryDirectoryFile NtQueryFullAttributesFile PFILE_DIRECTORY_INFORMATION RtlAllocateHeap RtlReAllocateHeap,src/mvdm-host/dos/dem/demlfn.c,frozen client token
+src/compat/guest-fs/guest_file_nt_interface.h,FILE_BOTH_DIR_INFORMATION,src/mvdm-host/dos/dem/demsrch.c,frozen client token
+src/compat/guest-fs/guest_file_nt_interface.h,FILE_DIRECTORY_INFORMATION,src/mvdm-host/dos/dem/demlfn.c,frozen client token
+src/compat/guest-fs/guest_file_nt_interface.h,FILE_DISPOSITION_INFORMATION FileDispositionInformation NtSetInformationFile,src/mvdm-host/dos/dem/demfile.c,frozen client token
+src/compat/guest-fs/guest_file_nt_interface.h,FILE_FS_DEVICE_INFORMATION FILE_REMOTE_DEVICE FileFsDeviceInformation MAXIMUM_FILENAME_LENGTH NtOpenSymbolicLinkObject NtQuerySymbolicLinkObject NtQueryVolumeInformationFile ObjectNameInformation POBJECT_NAME_INFORMATION RtlAppendUnicodeToString SYMBOLIC_LINK_QUERY,src/mvdm-host/dos/dem/demerror.c,frozen client token
+src/compat/guest-fs/guest_file_nt_interface.h,FileBothDirectoryInformation PFILE_BOTH_DIR_INFORMATION RtlCreateUnicodeString,src/mvdm-host/dos/dem/demsrch.c,frozen client token
+src/compat/guest-fs/guest_file_nt_interface.h,OBJECT_NAME_INFORMATION,src/mvdm-host/dos/dem/demerror.c,frozen client token
+src/compat/guest-fs/guest_file_nt_interface.h,RtlEqualUnicodeString,tools/build/wow32/templates/legacy-wow-ntdll.def,image export/import contract
+src/compat/guest-fs/guest_fs.c,compat_fs_DeleteFileA compat_fs_GetShortPathNameA,src/mvdm-host/dos/command/cmdconf.c,frozen client token
+src/compat/guest-fs/guest_fs.c,compat_fs_GetBinaryTypeA,src/mvdm-host/dos/command/cmdexec.c,frozen client token
+src/compat/guest-fs/guest_fs.c,compat_guest_file_create_oem compat_guest_fs_active,src/mvdm-host/oemuni/file.c,frozen client token
+src/compat/guest-fs/guest_fs.c,compat_guest_fs_raw_disk_allowed,src/mvdm-host/dos/dem/demdasd.c,frozen client token
+src/compat/guest-fs/guest_oem.c,compat_fs_GetCurrentDirectoryOem compat_fs_GetFullPathNameOem compat_fs_SetCurrentDirectoryOem,src/mvdm-host/oemuni/file.c,frozen client token
+src/compat/guest-fs/guest_oem_conversion_interface.h,RtlUnicodeStringToCountedOemString,src/mvdm-host/dos/dem/demlfn.c,frozen client token
+src/compat/guest-fs/guest_oem_conversion_interface.h,RtlUnicodeStringToOemSize,src/mvdm-host/oemuni/file.c,frozen client token
+src/compat/guest-fs/guest_oem_conversion_interface.h,RtlUnicodeStringToOemString,src/mvdm-host/dos/command/cmdconf.c,frozen client token
+src/compat/guest-fs/media.c,mvdm_softpc_profile_shadow_system_ini mvdm_softpc_system_copy_root mvdm_softpc_system_copy_system_directory mvdm_softpc_system_find_file,tools/build/worker/private-exports.def,image export/import contract
+src/compat/guest-fs/mvdm_package_load_interface.h,LoadLibrary,src/mvdm-host/dbg/dbg.c,frozen client token
+src/compat/guest-fs/roots.c,NtvdmGetSystemDirectoryA NtvdmGetSystemDirectoryW NtvdmGetWindowsDirectoryA NtvdmGetWindowsDirectoryW,tools/build/worker/private-exports.def,image export/import contract
+src/compat/guest-memory/address.c,c_effective_addr,src/mvdm-host/softpc.new/base/ccpu386/cpu4gen.h,frozen client token
+src/compat/guest-memory/address.c,effective_addr,src/mvdm-host/softpc.new/base/bios/emm_fncs.c,frozen client token
+src/compat/guest-memory/address.c,mvdm_softpc_effective_address mvdm_softpc_protected_address,tools/build/worker/private-exports.def,image export/import contract
+src/compat/guest-memory/arena.c,VdmMapDosMemory VdmUnmapDosMemory mvdm_softpc_ems_pool_create mvdm_softpc_ems_pool_destroy,src/mvdm-host/softpc.new/host/src/nt_emm.c,frozen client token
+src/compat/guest-memory/arena.c,VdmSetPhysRecStructs mvdm_softpc_physical_arena_allocate mvdm_softpc_physical_arena_initial_commit mvdm_softpc_physical_mapping_release,src/mvdm-host/softpc.new/host/src/nt_mem.c,frozen client token
+src/compat/guest-memory/arena.c,mvdm_softpc_physical_mapping_resolve,src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c,frozen client token
+src/compat/guest-memory/lease.c,guest_memory_lease_discard guest_memory_lease_prepare guest_memory_lease_publish guest_memory_lease_validate,src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c,frozen client token
+src/compat/guest-memory/lease.c,mvdm_guest_location_set_real_mode,src/mvdm-host/dos/command/cmdmisc.c,frozen client token
+src/compat/guest-memory/mvdm_softpc_effective_address_interface.h,c_effective_addr,src/mvdm-host/softpc.new/base/ccpu386/cpu4gen.h,frozen client token
+src/compat/guest-memory/mvdm_softpc_effective_address_interface.h,effective_addr,src/mvdm-host/softpc.new/base/bios/emm_fncs.c,frozen client token
+src/compat/guest-memory/mvdm_softpc_effective_address_interface.h,mvdm_softpc_effective_address mvdm_softpc_protected_address,tools/build/worker/private-exports.def,image export/import contract
+src/compat/include/command_process_binding.h,CreateProcess SetStdHandle,src/mvdm-host/dos/command/cmdexec.c,frozen client token
+src/compat/include/console_graphics.h,MvdmCloseConsoleHandle MvdmCreateConsoleScreenBuffer MvdmSetConsoleActiveScreenBuffer,src/compat/xp-abi/conapi.h,XP or Windows linking contract
+src/compat/include/console_graphics.h,MvdmSelectConsoleTextBuffer ntvdm_console_graphics_begin_update ntvdm_console_graphics_end_update,src/mvdm-host/softpc.new/host/src/nt_graph.c,frozen client token
+src/compat/include/console_input.h,CONSOLE_INPUT_RELATIVE_MOUSE CONSOLE_READ_NOWAIT NTVDM_PC_INPUT_RECORDS WriteConsoleInputVDMW ntvdm_console_read_pc_input,src/mvdm-host/softpc.new/host/src/nt_event.c,frozen client token
+src/compat/include/console_text.h,NtvdmConsoleTextColours NtvdmConsoleTextRequested NtvdmConsoleUpdateTextConfiguration,src/mvdm-host/softpc.new/host/src/nt_graph.c,frozen client token
+src/compat/include/console_text.h,NtvdmConsoleUpdateText ntvdm_console_video_async,src/mvdm-host/softpc.new/host/src/nt_event.c,frozen client token
+src/compat/include/dem_restart_hint.h,DEM_RESTART_HINT DemCaptureRestartHint DemFindRestartHint,src/mvdm-host/dos/dem/demsrch.c,frozen client token
+src/compat/include/dos_jft.h,DemFreeJftSlot DemMapJft,src/mvdm-host/dos/dem/demfile.c,frozen client token
+src/compat/include/guest_device_map_bindings.h,GetDriveTypeA,src/compat/include/guest_nt_path_bindings.h,Windows macro binding
+src/compat/include/guest_device_map_bindings.h,NtQueryInformationProcess,tools/build/wow32/templates/legacy-wow-ntdll.def,image export/import contract
+src/compat/include/guest_drive_bindings.h,GetEnvironmentVariableA SetEnvironmentVariableA,src/mvdm-host/oemuni/process.c,frozen client token
+src/compat/include/guest_drive_bindings.h,SetCurrentDirectoryA,test/integration/lfncmp95/win32-directory.h,Windows macro binding
+src/compat/include/guest_environment.h,mvdm_softpc_project_wow_initial_environment,src/mvdm-host/dos/command/cmdenv.c,frozen client token
+src/compat/include/guest_file_bindings_a.h,CreateDirectoryA,src/mvdm-host/wow32/wkgthunk.c,frozen client token
+src/compat/include/guest_file_bindings_a.h,CreateFileA,src/mvdm-host/dos/dem/demioctl.c,frozen client token
+src/compat/include/guest_file_bindings_a.h,DeleteFileA,src/mvdm-host/dos/dem/demfile.c,frozen client token
+src/compat/include/guest_file_bindings_a.h,GetEnvironmentVariableA,src/mvdm-host/oemuni/process.c,frozen client token
+src/compat/include/guest_file_bindings_a.h,GetFileAttributesA,src/mvdm-host/dos/command/cmdkeyb.c,frozen client token
+src/compat/include/guest_file_bindings_a.h,GetShortPathNameA,src/mvdm-host/dos/command/cmdconf.c,frozen client token
+src/compat/include/guest_file_bindings_a.h,GetTempFileNameA,src/addon/tools-exe/cab/cab.c,Windows macro binding
+src/compat/include/guest_file_bindings_a.h,GetWindowsDirectory,src/mvdm-host/dos/command/cmdredir.c,frozen client token
+src/compat/include/guest_file_bindings_w.h,CreateDirectoryW CreateFileW DefineDosDeviceW DeleteFileW FindFirstFileW GetCompressedFileSizeW GetFileAttributesW GetShortPathNameW MoveFileW QueryDosDeviceW RemoveDirectoryW SetFileAttributesW,src/mvdm-host/dos/dem/demlfn.c,frozen client token
+src/compat/include/guest_file_bindings_w.h,GetDriveTypeW,src/mvdm-host/dos/dem/demgset.c,frozen client token
+src/compat/include/guest_fs.h,compat_fs_DeleteFileA compat_fs_GetShortPathNameA,src/mvdm-host/dos/command/cmdconf.c,frozen client token
+src/compat/include/guest_fs.h,compat_fs_GetBinaryTypeA,src/mvdm-host/dos/command/cmdexec.c,frozen client token
+src/compat/include/guest_fs.h,compat_fs_GetCurrentDirectoryOem compat_fs_GetFullPathNameOem compat_fs_SetCurrentDirectoryOem compat_guest_file_create_oem compat_guest_fs_active,src/mvdm-host/oemuni/file.c,frozen client token
+src/compat/include/guest_fs.h,compat_guest_fs_raw_disk_allowed,src/mvdm-host/dos/dem/demdasd.c,frozen client token
+src/compat/include/guest_location.h,mvdm_guest_location mvdm_guest_location_copy_to_guest mvdm_guest_location_set_real_mode,src/mvdm-host/dos/command/cmdmisc.c,frozen client token
+src/compat/include/guest_location.h,mvdm_guest_location_acquire mvdm_guest_location_lease mvdm_guest_location_release,src/mvdm-host/dos/dem/demhndl.c,frozen client token
+src/compat/include/guest_location.h,mvdm_guest_location_acquire_vm,src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c,frozen client token
+src/compat/include/guest_memory_access.h,mvdm_softpc_guest_memory_acquire mvdm_softpc_guest_memory_release,tools/build/worker/private-exports.def,image export/import contract
+src/compat/include/guest_memory_access.h,mvdm_softpc_guest_memory_copy_from mvdm_softpc_guest_memory_copy_to mvdm_softpc_guest_memory_range_valid,src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c,frozen client token
+src/compat/include/guest_memory_lease.h,GUEST_MEMORY_ACCESS_READ GUEST_MEMORY_ACCESS_WRITE,src/mvdm-host/dos/dem/demhndl.c,frozen client token
+src/compat/include/guest_memory_lease.h,guest_memory_lease guest_memory_lease_context guest_memory_lease_discard guest_memory_lease_prepare guest_memory_lease_publish guest_memory_lease_validate,src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c,frozen client token
+src/compat/include/guest_nt_path_bindings.h,GetDriveTypeA,src/compat/include/guest_device_map_bindings.h,Windows macro binding
+src/compat/include/guest_nt_path_bindings.h,GetFileAttributesA,src/mvdm-host/dos/command/cmdkeyb.c,frozen client token
+src/compat/include/guest_nt_path_bindings.h,RtlDosPathNameToNtPathName_U RtlGetFullPathName_U,src/mvdm-host/dos/dem/demlfn.c,frozen client token
+src/compat/include/guest_oem_bindings.h,ARGUMENT_PRESENT GetDiskFreeSpaceW GetVolumeInformationW MoveFileExW PCURDIR RtlAcquirePebLock RtlReleasePebLock RtlUnicodeStringToOemSize,src/mvdm-host/oemuni/file.c,frozen client token
+src/compat/include/guest_oem_bindings.h,CURDIR,src/compat/include/guest_oem_bindings.h,SDK or legacy declaration
+src/compat/include/guest_oem_bindings.h,CreateDirectoryW CreateFileW DeleteFileW FindFirstFileW GetFileAttributesW GetShortPathNameW RemoveDirectoryW RtlAllocateHeap SetFileAttributesW,src/mvdm-host/dos/dem/demlfn.c,frozen client token
+src/compat/include/guest_oem_bindings.h,GetDriveTypeW,src/mvdm-host/dos/dem/demgset.c,frozen client token
+src/compat/include/guest_oem_bindings.h,GetSystemDirectoryW GetTempFileNameW GetWindowsDirectoryW SearchPathW,src/mvdm-host/oemuni/process.c,frozen client token
+src/compat/include/guest_oem_bindings.h,NtCurrentPeb,tools/build/worker/private-exports.def,image export/import contract
+src/compat/include/guest_oem_bindings.h,RtlEqualUnicodeString,tools/build/wow32/templates/legacy-wow-ntdll.def,image export/import contract
+src/compat/include/host_context.h,compat_host_context compat_host_context_active compat_host_context_current,src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c,frozen client token
+src/compat/include/mvdm_keyboard_history.h,mvdm_keyboard_history mvdm_keyboard_history_clear_ring mvdm_keyboard_history_pending nt_keyboard_history,src/mvdm-host/softpc.new/base/keymouse/keyba.c,frozen client token
+src/compat/include/mvdm_keyboard_history.h,mvdm_keyboard_history_age mvdm_keyboard_history_begin mvdm_keyboard_history_end,src/mvdm-host/softpc.new/host/src/nt_event.c,frozen client token
+src/compat/include/mvdm_redirector_async.h,mvdm_redirector_async_complete mvdm_redirector_async_prepare mvdm_redirector_async_release,tools/build/worker/private-exports.def,image export/import contract
+src/compat/include/mvdm_redirector_guest_copy.h,mvdm_redirector_cd_name_target mvdm_redirector_copy_ansi_to_guest mvdm_redirector_copy_wide_to_guest,src/mvdm-host/vdmredir/vrnetapi.c,frozen client token
+src/compat/include/mvdm_shadow_registry.h,KEY_VALUE_FULL_INFORMATION,src/mvdm-host/softpc.new/obj.vdm/ntvdm.c,frozen client token
+src/compat/include/mvdm_shadow_registry.h,KeyValueFullInformation NtEnumerateValueKey NtOpenKey PKEY_VALUE_FULL_INFORMATION,src/mvdm-host/softpc.new/obj.vdm/ntvdm.c,frozen client token
+src/compat/include/mvdm_shadow_registry.h,NtClose,tools/build/wow32/templates/legacy-wow-ntdll.def,image export/import contract
+src/compat/include/mvdm_softpc_ccpu_wait.h,mvdm_softpc_ccpu_wait_for_event mvdm_softpc_ccpu_wait_signal,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,frozen client token
+src/compat/include/mvdm_softpc_event_thread.h,mvdm_softpc_event_thread_alert_and_join mvdm_softpc_request_console_exit ntvdm_worker_lifecycle_input_terminal,src/mvdm-host/softpc.new/host/src/nt_event.c,frozen client token
+src/compat/include/mvdm_softpc_event_thread.h,mvdm_softpc_event_thread_resume,src/mvdm-host/softpc.new/host/src/nt_fulsc.c,frozen client token
+src/compat/include/mvdm_softpc_mouse_bridge.h,mvdm_mouse_bridge mvdm_mouse_coordinate_delta mvdm_mouse_input_sample mvdm_softpc_mouse_leave mvdm_softpc_mouse_next mvdm_softpc_mouse_prepare,src/mvdm-host/softpc.new/host/src/nt_mouse.c,frozen client token
+src/compat/include/mvdm_softpc_mouse_bridge.h,mvdm_softpc_mouse_cancel mvdm_softpc_mouse_current mvdm_softpc_mouse_pending mvdm_softpc_mouse_receive,src/mvdm-host/softpc.new/host/src/nt_event.c,frozen client token
+src/compat/include/mvdm_softpc_mouse_bridge.h,mvdm_softpc_mouse_route_active,src/mvdm-host/softpc.new/base/keymouse/mouse_io.c,frozen client token
+src/compat/include/mvdm_softpc_termination.h,ClearInstanceDataMarking,src/mvdm-host/softpc.new/base/bios/virtual.c,frozen client token
+src/compat/include/mvdm_softpc_termination.h,mvdm_softpc_terminate_current_session,src/mvdm-host/softpc.new/host/src/sim32.c,frozen client token
+src/compat/include/mvdm_softpc_text_video.h,mvdm_original_text_video_provider mvdm_softpc_text_video mvdm_text_video_provider,src/mvdm-host/softpc.new/host/src/nt_graph.c,frozen client token
+src/compat/include/mvdm_softpc_worker_exit.h,ntvdm_worker_lifecycle_authorize_exit,src/mvdm-host/softpc.new/base/support/terminat.c,frozen client token
+src/compat/include/mvdm_softpc_wow_page_domain.h,mvdm_softpc_wow_page_domain_activate_wow_context mvdm_softpc_wow_page_domain_enter,src/mvdm-host/softpc.new/host/src/nt_bop.c,frozen client token
+src/compat/include/mvdm_softpc_wow_page_domain.h,mvdm_softpc_wow_page_domain_leave_protected mvdm_softpc_wow_page_domain_reenter_protected,src/mvdm-host/dpmi32/modesw.c,frozen client token
+src/compat/include/mvdm_softpc_wow_page_domain.h,mvdm_softpc_wow_page_domain_owns_gdt,src/mvdm-host/dpmi32/dpmiint.c,frozen client token
+src/compat/include/physical_mapping_host.h,VdmMapDosMemory VdmUnmapDosMemory mvdm_softpc_ems_pool_create mvdm_softpc_ems_pool_destroy,src/mvdm-host/softpc.new/host/src/nt_emm.c,frozen client token
+src/compat/include/physical_mapping_host.h,VdmSetPhysRecStructs mvdm_softpc_physical_arena_allocate mvdm_softpc_physical_arena_initial_commit mvdm_softpc_physical_mapping_release,src/mvdm-host/softpc.new/host/src/nt_mem.c,frozen client token
+src/compat/include/physical_mapping_host.h,mvdm_softpc_physical_mapping_resolve,src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c,frozen client token
+src/compat/include/sb_pcm.h,sb_pcm_progress sb_pcm_queue sb_pcm_ready sb_pcm_reset sb_pcm_write,src/mvdm-host/softpc.new/host/src/nt_sbdsp.c,frozen client token
+src/compat/include/system_root.h,NtvdmGetSystemDirectoryA NtvdmGetSystemDirectoryW NtvdmGetWindowsDirectoryA NtvdmGetWindowsDirectoryW,tools/build/worker/private-exports.def,image export/import contract
+src/compat/include/thread_start_compat.h,CreateThread,src/mvdm-host/dos/command/cmdredir.c,frozen client token
+src/compat/include/thread_start_compat.h,OPENNT_VOID_CDECL_PARAMETER_THREAD_START_ROUTINE opennt_create_void_cdecl_parameter_thread,src/mvdm-host/dos/command/cmdexec.c,frozen client token
+src/compat/include/thread_start_compat.h,VrDlcWorkerThread,src/mvdm-host/vdmredir/vrdlc5c.c,frozen client token
+src/compat/include/thread_start_compat.h,opennt_create_thread_named,tools/build/worker/private-exports.def,image export/import contract
+src/compat/include/thread_start_compat.h,redir_dlc_start,src/compat/include/thread_start_compat.h,XP or Windows linking contract
+src/compat/include/wow_clipboard_epoch.h,wow_clipboard_opened,src/mvdm-host/wow32/wuclip.c,frozen client token
+src/compat/include/wow_hard_error.h,HARDERROR_FLAGS_DEFDESKTOPONLY HARDERROR_PARAMETERS_FLAGSPOS MAXIMUM_HARDERROR_PARAMETERS wow_raise_hard_error,src/mvdm-host/softpc.new/host/src/nt_error.c,frozen client token
+src/compat/include/wow_hard_error.h,LONG,src/addon/tools-exe/lnk/lnk.c,SDK or legacy declaration
+src/compat/include/wow_message_progress.h,WOW_COPY_HEADER WOW_COPY_HEADER_NODE,src/mvdm-host/wow32/wmdisp32.c,frozen client token
+src/compat/include/wow_message_progress.h,WOW_TEXT_ACTIVE WOW_TEXT_MAPPED,src/mvdm-host/wow32/wcntl32.c,frozen client token
+src/compat/include/wow_paths.h,mvdm_softpc_profile_shadow_system_ini,tools/build/worker/private-exports.def,image export/import contract
+src/compat/include/wow_registry.h,RegCloseKey RegOpenKeyEx RegQueryValueEx,src/mvdm-host/dos/command/cmdconf.c,frozen client token
+src/compat/include/wow_registry.h,RegEnumValue,src/mvdm-host/dpmi32/vxd.c,frozen client token
+src/compat/include/wow_registry.h,RegQueryInfoKey,src/mvdm-host/softpc.new/host/src/nt_msscs.c,frozen client token
+src/compat/include/wow_registry.h,ntvdm_shadow_reg_close_key ntvdm_shadow_reg_create_key ntvdm_shadow_reg_delete_key ntvdm_shadow_reg_enum_key ntvdm_shadow_reg_enum_value ntvdm_shadow_reg_open_key ntvdm_shadow_reg_open_key_ex ntvdm_shadow_reg_query_info_key ntvdm_shadow_reg_query_value ntvdm_shadow_reg_query_value_ex ntvdm_shadow_reg_set_value ntvdm_shadow_reg_set_value_ex,tools/build/worker/private-exports.def,image export/import contract
+src/compat/include/wow_user_thunk_scope.h,wow_user_invoke_thunk,src/mvdm-host/wow32/wow32.c,frozen client token
+src/compat/include/wow_window_procedure_entry.h,DDL_VALID DialogBoxIndirectParamAorW SCDLG_ANSI SCDLG_CLIENT SCDLG_NOREVALIDATE wow_window_callback wow_window_dispatch_target wow_window_entry_for_guest,src/mvdm-host/wow32/wudlg.c,frozen client token
+src/compat/include/wow_worker_state.h,wow_user_worker_active,tools/build/worker/private-exports.def,image export/import contract
+src/compat/redirector/redirector_async.c,mvdm_redirector_async_complete mvdm_redirector_async_prepare mvdm_redirector_async_release,tools/build/worker/private-exports.def,image export/import contract
+src/compat/redirector/redirector_copy.c,mvdm_redirector_cd_name_target mvdm_redirector_copy_ansi_to_guest mvdm_redirector_copy_wide_to_guest,src/mvdm-host/vdmredir/vrnetapi.c,frozen client token
+src/compat/redirector/redirector_copy.c,mvdm_redirector_worker_copy_from mvdm_redirector_worker_copy_to,tools/build/worker/private-exports.def,image export/import contract
+src/compat/redirector/redirector_local.c,NetpCopyWStrToStr NetpNtStatusToApiStatus,src/mvdm-host/vdmredir/vrnetapi.c,frozen client token
+src/compat/redirector/redirector_remote.c,GetLanmanSessionKey RxNetUserPasswordSet RxpTransactSmb,src/mvdm-host/vdmredir/vrnetapi.c,frozen client token
+src/compat/runtime/guest_threads.c,NtCurrentPeb opennt_create_thread_named opennt_exit_thread opennt_support_current_teb,tools/build/worker/private-exports.def,image export/import contract
+src/compat/runtime/nt_memory_win32_interface.h,VirtualAlloc,src/mvdm-host/dbgdll/dbgdll.c,frozen client token
+src/compat/runtime/nt_memory_win32_interface.h,VirtualFree,src/mvdm-host/softpc.new/host/src/nt_mem.c,frozen client token
+src/compat/runtime/opennt_support_thread_interface.h,NtCurrentPeb opennt_support_current_teb,tools/build/worker/private-exports.def,image export/import contract
+src/compat/runtime/rtl_status.c,RtlNtStatusToDosError,tools/build/worker/private-exports.def,image export/import contract
+src/compat/runtime/rtl_status.c,RtlNtStatusToDosErrorNoTeb,src/lib-win32/process-image/native_image.c,SDK or legacy declaration
+src/compat/runtime/rtl_status.c,WIN32_NO_STATUS,src/compat/xp-abi/nt.h,SDK or legacy declaration
+src/compat/runtime/thread_lifecycle_interface.h,ExitThread,src/mvdm-host/dos/command/cmdexec.c,frozen client token
+src/compat/runtime/thread_lifecycle_interface.h,opennt_exit_thread,tools/build/worker/private-exports.def,image export/import contract
+src/compat/server/server_config.c,BaseGetVdmConfigInfo,src/ntsrv-exe/opennt/source/vdm_start.inc,XP or Windows linking contract
+src/compat/server/server_vdm.c,BaseSrvCleanupVDMResources BaseSrvUpdateVDMSequenceNumber,src/ntsrv-exe/opennt/source/worker_registry.c,XP or Windows linking contract
+src/compat/server/server_vdm.c,BaseSrvDOSCriticalSection,src/ntsrv-exe/opennt/include/service_internal.h,XP or Windows linking contract
+src/compat/server/server_vdm.c,BaseSrvDOSWorkerWaitPending,src/ntsrv-exe/opennt/include/base_server.h,XP or Windows linking contract
+src/compat/server/server_vdm.c,BaseSrvFindSharedWow BaseSrvFindSharedWowBySequence,src/ntsrv-exe/opennt/source/base_service.c,XP or Windows linking contract
+src/compat/server/server_vdm.c,BaseSrvVDMInit,src/ntsrv-exe/opennt/source/service_core.c,XP or Windows linking contract
+src/compat/server/server_vdm.c,BaseSrvWOWCriticalSection DOSHead,src/ntsrv-exe/opennt/include/service_internal.h,XP or Windows linking contract
+src/compat/worker/ccpu_host.c,ActivityCheckAfterTimeSlice,src/mvdm-host/softpc.new/base/ccpu386/cpu4gen.h,frozen client token
+src/compat/worker/ccpu_host.c,EDL_fast_bop,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,frozen client token
+src/compat/worker/ccpu_host.c,c_VirtualiseInstruction c_sas_touch,src/mvdm-host/softpc.new/base/ccpu386/sascdef.c,frozen client token
+src/compat/worker/ccpu_host.c,mvdm_keyboard_reset_pending_irq,src/mvdm-host/softpc.new/base/keymouse/keyba.c,frozen client token
+src/compat/worker/ccpu_host.c,retrieve_descr_fields,src/mvdm-host/softpc.new/base/bios/tape_io.c,frozen client token
+src/compat/worker/ccpu_host.c,verbose,src/mvdm-host/softpc.new/base/inc/trace.h,frozen client token
+src/compat/worker/dbg_registers.c,DpmiGetDebugRegisters DpmiSetDebugRegisters,src/mvdm-host/dpmi32/dpmi32.h,frozen client token
+src/compat/worker/dbg_registers.c,mvdm_debug_task_exchange mvdm_debug_task_register mvdm_debug_task_retire,tools/build/worker/private-exports.def,image export/import contract
+src/compat/worker/event_thread.c,mvdm_softpc_event_thread_alert_and_join,src/mvdm-host/softpc.new/host/src/nt_event.c,frozen client token
+src/compat/worker/event_thread.c,mvdm_softpc_event_thread_resume,src/mvdm-host/softpc.new/host/src/nt_fulsc.c,frozen client token
+src/compat/worker/firmware.c,mvdm_softpc_firmware_read_embedded_rom,src/mvdm-host/softpc.new/host/src/nt_rez.c,frozen client token
+src/compat/worker/host_context.c,compat_host_context_active compat_host_context_current,src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c,frozen client token
+src/compat/worker/monitor.c,MonitorEnablePrinterDirectAccess MonitorInitializePrinterInfo MonitorPrinterWriteData,src/mvdm-host/softpc.new/host/src/nt_lpt.c,frozen client token
+src/compat/worker/monitor.c,NtVdmControl,src/mvdm-host/dos/dem/demsrch.c,frozen client token
+src/compat/worker/monitor_context_interface.h,_Vdm_Tib,src/mvdm-host/inc/softpc.h,SDK or legacy declaration
+src/compat/worker/monitor_context_interface.h,pNtVDMState,src/mvdm-host/inc/vint.h,frozen client token
+src/compat/worker/mvdm_firmware_interface.h,mvdm_softpc_firmware_read_embedded_rom,src/mvdm-host/softpc.new/host/src/nt_rez.c,frozen client token
+src/compat/worker/mvdm_softpc_firmware_interface.h,mvdm_softpc_profile_shadow_system_ini mvdm_softpc_system_copy_root mvdm_softpc_system_copy_system_directory mvdm_softpc_system_find_file,tools/build/worker/private-exports.def,image export/import contract
+src/compat/worker/nt_event_declarations_interface.h,EVENT_BASIC_INFORMATION EventBasicInformation NotificationEvent NtQueryEvent,src/ntsrv-exe/opennt/source/frontend_registry.c,SDK or legacy declaration
+src/compat/worker/nt_event_declarations_interface.h,EVENT_INFORMATION_CLASS EVENT_TYPE SynchronizationEvent,src/compat/worker/nt_event_declarations_interface.h,SDK or legacy declaration
+src/compat/worker/pcm.c,sb_pcm_progress sb_pcm_ready sb_pcm_reset sb_pcm_write,src/mvdm-host/softpc.new/host/src/nt_sbdsp.c,frozen client token
+src/compat/worker/termination.c,ClearInstanceDataMarking,src/mvdm-host/softpc.new/base/bios/virtual.c,frozen client token
+src/compat/worker/termination.c,mvdm_softpc_terminate_current_session,src/mvdm-host/softpc.new/host/src/sim32.c,frozen client token
+src/compat/worker/wait.c,mvdm_softpc_ccpu_wait_for_event mvdm_softpc_ccpu_wait_signal,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,frozen client token
+src/compat/worker/worker_control.c,NtvdmAuthorizeExit NtvdmReportWowStartup,tools/build/worker/private-exports.def,image export/import contract
+src/compat/worker/worker_control.c,mvdm_softpc_request_console_exit ntvdm_worker_lifecycle_input_terminal,src/mvdm-host/softpc.new/host/src/nt_event.c,frozen client token
+src/compat/worker/worker_control.c,ntvdm_worker_lifecycle_authorize_exit,src/mvdm-host/softpc.new/base/support/terminat.c,frozen client token
+src/compat/wow/bridge.c,W32FreeTask WowOriginalFreeTask wow_original_task_retire_async,src/mvdm-host/wow32/wkman.c,frozen client token
+src/compat/wow/bridge.c,WOWSysErrorBox,src/mvdm-host/inc/softpc.h,frozen client token
+src/compat/wow/bridge.c,wow_user_load_menu_indirect,src/mvdm-host/wow32/precomp.h,frozen client token
+src/compat/wow/callback.c,c_getCPL c_setCPL c_setSS,tools/build/worker/private-exports.def,image export/import contract
+src/compat/wow/callback.c,getIP,src/mvdm-host/dos/dem/demdasd.c,frozen client token
+src/compat/wow/callback.c,setSP,src/mvdm-host/dpmi32/dosmem.c,frozen client token
+src/compat/wow/callback.c,wow_callback_control_capture wow_callback_control_restore,src/mvdm-host/wow32/wcall16.c,frozen client token
+src/compat/wow/class_info_interface.h,GetClassInfo,src/mvdm-host/inc/wowcmpat.h,frozen client token
+src/compat/wow/commdlg.c,WCD32DialogProc WCD32FindReplaceDialogProc WCD32PrintSetupDialogProc,src/mvdm-host/wow32/wcommdlg.c,frozen client token
+src/compat/wow/creator_wait_interface.h,WaitForMultipleObjects,src/mvdm-host/softpc.new/host/src/nt_com.c,frozen client token
+src/compat/wow/destroy_interface.h,DestroyWindow,src/mvdm-host/wow32/wudlg.c,frozen client token
+src/compat/wow/dispatch.c,CallBack16,src/mvdm-host/wow32/walias.c,frozen client token
+src/compat/wow/dispatch.c,DllMain wow_original_thunk_capture wow_original_thunk_frame wow_original_thunk_restore,src/mvdm-host/wow32/wow32.c,frozen client token
+src/compat/wow/dispatch.c,W32DllInitialize,src/mvdm-host/wow32/sources.inc,frozen client token
+src/compat/wow/dispatch.c,WK32ICallProc32,src/mvdm-host/wow32/i386/callpr32.asm,frozen client token
+src/compat/wow/dispatch.c,WMM32CallProc32,src/mvdm-host/wow32/wmmedia.c,frozen client token
+src/compat/wow/dispatch.c,WOWDirectedYield16 WOWYield16,src/mvdm-host/wow32/wkgthunk.c,frozen client token
+src/compat/wow/dispatch.c,WowOriginalDialogProc WowOriginalFindReplaceDialogProc WowOriginalPrintSetupDialogProc,src/mvdm-host/wow32/wcommdlg.c,frozen client token
+src/compat/wow/dispatch.c,_PARM16,src/mvdm-host/inc/wow.h,SDK or legacy declaration
+src/compat/wow/dispatch.c,wow_original_WK32ICallProc32 wow_original_WMM32CallProc32 wow_original_WOWDirectedYield16 wow_original_WOWYield16,test/integration/wow-class/wow_native_extension_boundary_fixture.c,XP or Windows linking contract
+src/compat/wow/dispatch.c,wow_original_callback_guarded wow_original_kernel_resource_return,src/mvdm-host/wow32/wcall16.c,frozen client token
+src/compat/wow/entries.c,wow_window_entry_for_guest,src/mvdm-host/wow32/wudlg.c,frozen client token
+src/compat/wow/handlers.c,RtlRunDecodeUnicodeString RtlRunEncodeUnicodeString,tools/build/wow32/templates/legacy-wow-ntdll.def,SDK or legacy declaration
+src/compat/wow/handlers.c,UserRegisterWowHandlers,src/mvdm-host/wow32/wow32.c,frozen client token
+src/compat/wow/handlers.c,wow_original_separate_launch,src/mvdm-host/wow32/wkman.c,frozen client token
+src/compat/wow/hard_error.c,wow_raise_hard_error,src/mvdm-host/softpc.new/host/src/nt_error.c,frozen client token
+src/compat/wow/messages_interface.h,DefWindowProc SendMessage,src/mvdm-host/inc/wowcmpat.h,frozen client token
+src/compat/wow/messages_interface.h,GetMessage,src/mvdm-host/wow32/wdde.h,frozen client token
+src/compat/wow/messages_interface.h,WaitMessage,src/mvdm-host/wow32/wumsg.c,frozen client token
+src/compat/wow/owner_interface.h,FindWindow,src/mvdm-host/softpc.new/host/src/config.c,frozen client token
+src/compat/wow/owner_interface.h,GetWindowThreadProcessId,src/mvdm-host/softpc.new/host/src/nt_error.c,frozen client token
+src/compat/wow/owner_interface.h,SetWindowLongA SetWindowWord,src/mvdm-host/wow32/wuwind.c,frozen client token
+src/compat/wow/owner_interface.h,owner,src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c,frozen client token
+src/compat/wow/register_full_interface.h,RegisterWowExec,tools/build/worker/private-exports.def,image export/import contract
+src/compat/wow/task_input_interface.h,Task,src/mvdm-host/dbgdll/dbgdll.h,frozen client token
+src/compat/wow/user_session.c,wow_user_runtime_current wow_user_runtime_enter wow_user_runtime_leave wow_user_runtime_leave_for_callout wow_user_runtime_reenter_after_callout wow_user_runtime_set_context wow_user_runtime_unbind,tools/build/worker/private-exports.def,image export/import contract
+src/compat/wow/wow_clipboard_epoch.c,wow_clipboard_opened,src/mvdm-host/wow32/wuclip.c,frozen client token
+src/compat/wow/wow_clipboard_window.c,wow_user_window_public_guest_handle wow_user_window_public_handle,src/mvdm-host/wow32/wuclip.c,frozen client token
+src/compat/wow/wow_common_dialog_callback_interface.h,WCD32DialogProc WCD32FindReplaceDialogProc WCD32PrintSetupDialogProc,src/mvdm-host/wow32/wcommdlg.c,frozen client token
+src/compat/wow/wow_common_dialog_calls_interface.h,ChooseColorA ChooseFontA FindTextA GetOpenFileNameA GetSaveFileNameA PrintDlgA ReplaceTextA,src/compat/wow/commdlg.c,Windows macro binding
+src/compat/wow/wow_gdi_alias.c,mvdm_wow_gdi_close_metafile mvdm_wow_gdi_delete_dc mvdm_wow_gdi_delete_object mvdm_wow_gdi_handle_from_native mvdm_wow_gdi_handle_retire mvdm_wow_gdi_handle_to_native,tools/build/worker/private-exports.def,image export/import contract
+src/compat/wow/wow_gdi_alias_interface.h,mvdm_wow_gdi_close_metafile mvdm_wow_gdi_delete_dc mvdm_wow_gdi_delete_object mvdm_wow_gdi_handle_from_native mvdm_wow_gdi_handle_retire mvdm_wow_gdi_handle_to_native,tools/build/worker/private-exports.def,image export/import contract
+src/compat/wow/wow_gdi_lifetime_interface.h,CloseMetaFile,src/mvdm-host/wow32/wgmeta.c,frozen client token
+src/compat/wow/wow_gdi_lifetime_interface.h,DeleteDC,src/mvdm-host/wow32/wdib.c,frozen client token
+src/compat/wow/wow_gdi_lifetime_interface.h,DeleteObject,src/mvdm-host/wow32/wcuricon.c,frozen client token
+src/compat/wow/wow_kernel_s12_interface.h,DY_OLDYIELD GACF_31VALIDMASK HTW_IS16BIT NtCurrentThread RTL_PERTHREAD_CURDIR RtlAssociatePerThreadCurdir VDM_WOWHUNGAPP W32FreeTask,src/mvdm-host/wow32/wkman.c,frozen client token
+src/compat/wow/wow_kernel_s12_interface.h,RtlAdjustPrivilege,tools/build/wow32/templates/legacy-wow-ntdll.def,image export/import contract
+src/compat/wow/wow_kernel_s12_interface.h,VDDAllocateDosHandle VDDAssociateNtHandle VDDRetrieveNtHandle,src/mvdm-host/dos/dem/demfile.c,frozen client token
+src/compat/wow/wow_kernel_s12_interface.h,VDM_TIMECHANGE,src/mvdm-host/inc/vint.h,frozen client token
+src/compat/wow/wow_native_environment_interface.h,ShowStartGlass,src/mvdm-host/softpc.new/host/src/nt_reset.c,frozen client token
+src/compat/wow/wow_ole_descriptor.c,ExpLdt,src/mvdm-host/dbgdll/dbgdll.c,frozen client token
+src/compat/wow/wow_ole_descriptor.c,wow_ole_convert_descriptor,src/mvdm-host/wow32/wuclip.c,frozen client token
+src/compat/wow/wow_page.c,mvdm_softpc_wow_page_domain_activate_wow_context mvdm_softpc_wow_page_domain_enter,src/mvdm-host/softpc.new/host/src/nt_bop.c,frozen client token
+src/compat/wow/wow_page.c,mvdm_softpc_wow_page_domain_client_desktop_ready mvdm_softpc_wow_page_domain_refresh_window mvdm_softpc_wow_page_domain_set_expected_windows_version mvdm_softpc_wow_page_domain_window_handle,tools/build/worker/private-exports.def,image export/import contract
+src/compat/wow/wow_page.c,mvdm_softpc_wow_page_domain_leave_protected mvdm_softpc_wow_page_domain_reenter_protected,src/mvdm-host/dpmi32/modesw.c,frozen client token
+src/compat/wow/wow_page.c,mvdm_softpc_wow_page_domain_owns_gdt,src/mvdm-host/dpmi32/dpmiint.c,frozen client token
+src/compat/wow/wow_page_domain_interface.h,mvdm_debug_task_exchange mvdm_debug_task_register mvdm_debug_task_retire mvdm_softpc_wow_page_domain_client_desktop_ready mvdm_softpc_wow_page_domain_refresh_window mvdm_softpc_wow_page_domain_set_expected_windows_version mvdm_softpc_wow_page_domain_window_handle,tools/build/worker/private-exports.def,image export/import contract
+src/compat/wow/wow_registry.c,RegEnumValue,src/mvdm-host/dpmi32/vxd.c,frozen client token
+src/compat/wow/wow_registry.c,RegOpenKeyEx RegQueryValueEx,src/mvdm-host/dos/command/cmdconf.c,frozen client token
+src/compat/wow/wow_registry.c,RegQueryInfoKey,src/mvdm-host/softpc.new/host/src/nt_msscs.c,frozen client token
+src/compat/wow/wow_registry.c,ntvdm_shadow_reg_close_key ntvdm_shadow_reg_create_key ntvdm_shadow_reg_delete_key ntvdm_shadow_reg_enum_key ntvdm_shadow_reg_open_key ntvdm_shadow_reg_query_value ntvdm_shadow_reg_set_value ntvdm_shadow_reg_set_value_ex,tools/build/worker/private-exports.def,image export/import contract
+src/compat/wow/wow_registry_binding.c,RegCloseKey RegOpenKeyEx RegQueryValueEx,src/mvdm-host/dos/command/cmdconf.c,frozen client token
+src/compat/wow/wow_registry_binding.c,RegCreateKey RegEnumKey RegOpenKey RegSetValue,src/mvdm-host/wow32/mapembed.c,frozen client token
+src/compat/wow/wow_registry_binding.c,RegDeleteKey RegSetValueEx,src/mvdm-host/wow32/wktbl2.h,frozen client token
+src/compat/wow/wow_registry_binding.c,RegQueryInfoKey,src/mvdm-host/softpc.new/host/src/nt_msscs.c,frozen client token
+src/compat/wow/wow_registry_binding.c,RegQueryValue,src/mvdm-host/inc/wowcmpat.h,frozen client token
+src/compat/wow/wow_registry_binding_interface.h,RegCloseKey RegOpenKeyEx RegQueryValueEx,src/mvdm-host/dos/command/cmdconf.c,frozen client token
+src/compat/wow/wow_registry_binding_interface.h,RegCreateKey RegEnumKey RegOpenKey RegSetValue,src/mvdm-host/wow32/mapembed.c,frozen client token
+src/compat/wow/wow_registry_binding_interface.h,RegDeleteKey RegSetValueEx,src/mvdm-host/wow32/wktbl2.h,frozen client token
+src/compat/wow/wow_registry_binding_interface.h,RegQueryInfoKey,src/mvdm-host/softpc.new/host/src/nt_msscs.c,frozen client token
+src/compat/wow/wow_registry_binding_interface.h,RegQueryValue,src/mvdm-host/inc/wowcmpat.h,frozen client token
+src/compat/wow/wow_shell_callback.c,WOWShellExecute,src/mvdm-host/wow32/wshell.c,frozen client token
+src/compat/wow/wow_start_glass.c,ShowStartGlass,src/mvdm-host/softpc.new/host/src/nt_reset.c,frozen client token
+src/compat/wow/wow_startup_report_interface.h,NtvdmAuthorizeExit NtvdmReportWowStartup,tools/build/worker/private-exports.def,image export/import contract
+src/compat/wow/wow_thunk_provider_interface.h,_VDMFRAME,src/mvdm-host/inc/wow.h,SDK or legacy declaration
+src/compat/wow/wow_thunk_provider_interface.h,wow_thunk_frame wow_thunk_mode,src/mvdm-host/wow32/wow32.c,frozen client token
+src/compat/wow/wow_user_borrow_scope_interface.h,KHANDLE WW,src/compat/wow/wow_window.c,SDK or legacy declaration
+src/compat/wow/wow_user_borrow_scope_interface.h,tagWW,src/compat/xp-abi/wowuserp.h,XP window ABI tag
+src/compat/wow/wow_user_session_binding_interface.h,wow_user_runtime_current wow_user_runtime_enter wow_user_runtime_leave wow_user_runtime_leave_for_callout wow_user_runtime_reenter_after_callout wow_user_runtime_set_context wow_user_runtime_unbind,tools/build/worker/private-exports.def,image export/import contract
+src/compat/wow/wow_user_thunk_scope.c,wow_user_invoke_thunk,src/mvdm-host/wow32/wow32.c,frozen client token
+src/compat/wow/wow_window.c,DialogBoxIndirectParamAorW,src/mvdm-host/wow32/wudlg.c,frozen client token
+src/compat/wow/wow_window.c,W32GlobalAlloc16 W32GlobalFree16,src/mvdm-host/wow32/wcall32.c,frozen client token
+src/compat/wow/wow_window.c,W32Win16WndProcEx,src/mvdm-host/wow32/wmdisp32.c,frozen client token
+src/compat/wow/wow_window.c,wow_user_decode_procedure,src/mvdm-host/wow32/wuwind.c,frozen client token
+src/compat/wow/wow_window.c,wow_user_get_procedure wow_user_set_procedure,src/mvdm-host/wow32/wuclass.c,frozen client token
+src/compat/wow/wow_worker_state.c,wow_user_worker_active,tools/build/worker/private-exports.def,image export/import contract
+src/compat/xp-abi/PigReg_c.h,CpuRegsREC NpxRegsREC,src/mvdm-host/softpc.new/base/cvidc/pigger_c.h,frozen client token
+src/compat/xp-abi/PigReg_c.h,CpuStateREC,src/mvdm-host/softpc.new/base/ccpu386/cpu4gen.h,frozen client token
+src/compat/xp-abi/abi/nt_vdd.h,VdmFlushCache,tools/build/worker/private-exports.def,image export/import contract
+src/compat/xp-abi/abi/nt_vdd.h,VdmMapFlat,src/mvdm-host/dbgdll/brkpt.c,frozen client token
+src/compat/xp-abi/abi/nt_vdd.h,except try,src/mvdm-host/dbgdll/dbgdll.c,frozen client token
+src/compat/xp-abi/abi/ntddjoy.h,JOY_DD_INPUT_DATA,src/mvdm-host/vdd/vjoy/vjoy.c,frozen client token
+src/compat/xp-abi/align.h,ROUND_UP_COUNT,src/mvdm-host/vdmredir/vrnmpipe.c,frozen client token
+src/compat/xp-abi/apinums.h,API_WPrintQGetInfo,src/mvdm-host/vdmredir/vrremote.c,frozen client token
+src/compat/xp-abi/apinums.h,API_WUserAdd2 API_WUserPasswordSet2 API_WUserSetInfo2,src/mvdm-host/vdmredir/vrnetapi.c,frozen client token
+src/compat/xp-abi/apiparam.h,XS_NET_MESSAGE_BUFFER_SEND XS_NET_SERVER_ENUM_2 XS_NET_SERVICE_CONTROL XS_NET_USE_ADD XS_NET_USE_DEL XS_NET_USE_ENUM XS_NET_USE_GET_INFO XS_NET_WKSTA_GET_INFO,src/mvdm-host/vdmredir/vrnetapi.c,frozen client token
+src/compat/xp-abi/basemsg.h,BASE_API_MSG,src/common/base_srv/base_command.c,XP supplementary type or API
+src/compat/xp-abi/basemsg.h,BASE_BAT_NOTIFICATION_MSG BASE_IS_FIRST_VDM_MSG BASE_REGISTER_WOWEXEC_MSG BASE_SET_REENTER_COUNT_MSG PBASE_UPDATE_VDM_ENTRY_MSG _BASE_CHECKVDM_MSG _BASE_GET_NEXT_VDM_COMMAND_MSG _BASE_UPDATE_VDM_ENTRY_MSG,src/compat/xp-abi/basemsg.h,XP supplementary type or API
+src/compat/xp-abi/basemsg.h,BASE_CHECKVDM_MSG,src/common/base_srv/base_command.c,XP supplementary type or API
+src/compat/xp-abi/basemsg.h,BASE_EXIT_VDM_MSG,src/compat/base/base_transport_interface.h,XP supplementary type or API
+src/compat/xp-abi/basemsg.h,BASE_GET_NEXT_VDM_COMMAND_MSG,src/common/base_srv/base_command.c,XP supplementary type or API
+src/compat/xp-abi/basemsg.h,BASE_GET_SET_VDM_CUR_DIRS_MSG BASE_GET_VDM_EXIT_CODE_MSG,src/compat/server/server_vdm.c,XP supplementary type or API
+src/compat/xp-abi/basemsg.h,BASE_UPDATE_VDM_ENTRY_MSG,src/ntsrv-exe/opennt/source/base_service.c,XP supplementary type or API
+src/compat/xp-abi/basemsg.h,PBASE_API_MSG,test/compat/base/original_server_lifecycle.c,XP supplementary type or API
+src/compat/xp-abi/basemsg.h,PBASE_CHECKVDM_MSG,src/ntsrv-exe/opennt/source/base_service.c,XP supplementary type or API
+src/compat/xp-abi/basemsg.h,PBASE_GET_NEXT_VDM_COMMAND_MSG,test/common/base_srv/vdm_payload_test.c,XP supplementary type or API
+src/compat/xp-abi/basemsg.h,_BASE_API_MSG,src/compat/xp-abi/ntcsrmsg.h,XP supplementary type or API
+src/compat/xp-abi/basesrv.h,BaseSrvCleanupVDMResources BaseSrvUpdateVDMSequenceNumber,src/ntsrv-exe/opennt/source/worker_registry.c,XP or Windows linking contract
+src/compat/xp-abi/basesrv.h,BaseSrvFindSharedWowBySequence,src/ntsrv-exe/opennt/source/base_service.c,XP or Windows linking contract
+src/compat/xp-abi/basesrv.h,BaseSrvVDMInit,src/ntsrv-exe/opennt/source/service_core.c,XP or Windows linking contract
+src/compat/xp-abi/basesrv.h,CONSOLERECORD,test/ntsrv-exe/opennt/source/native_service_layout_test.c,XP supplementary type or API
+src/compat/xp-abi/basesrv.h,DOSRECORD,src/compat/server/server_vdm.c,XP supplementary type or API
+src/compat/xp-abi/basesrv.h,HANDLER,test/addon/win9x-drv/w9xcore/386/ios-machine-test.c,XP supplementary type or API
+src/compat/xp-abi/basesrv.h,PCONSOLERECORD PDOSRECORD PWOWRECORD,src/ntsrv-exe/opennt/include/service_internal.h,XP supplementary type or API
+src/compat/xp-abi/basesrv.h,PSHAREDWOWRECORD VDM_BUSY VDM_HAS_RETURNED_ERROR_CODE VDM_PARTIALLY_CREATED VDM_TO_TAKE_A_COMMAND,src/ntsrv-exe/opennt/source/base_service.c,XP supplementary type or API
+src/compat/xp-abi/basesrv.h,SHAREDWOWRECORD,src/compat/server/server_vdm.c,XP supplementary type or API
+src/compat/xp-abi/basesrv.h,VDM_FULLY_CREATED,src/ntsrv-exe/opennt/source/vdm_start.inc,XP supplementary type or API
+src/compat/xp-abi/basesrv.h,VDM_READY,src/compat/server/server_vdm.c,XP supplementary type or API
+src/compat/xp-abi/basesrv.h,WOWRECORD,test/ntsrv-exe/opennt/source/native_service_layout_test.c,XP supplementary type or API
+src/compat/xp-abi/basesrv.h,_CONS _DOSRECORD _SHAREDWOW _WOW,src/compat/xp-abi/basesrv.h,XP supplementary type or API
+src/compat/xp-abi/basevdm.h,BINARY_SUBTYPE_MASK BINARY_TYPE_DOS VDM_NOT_PRESENT,src/common/base_srv/vdm_launch.c,XP supplementary type or API
+src/compat/xp-abi/basevdm.h,BINARY_TYPE_DOS_PIF,src/run16-exe/main.c,XP supplementary type or API
+src/compat/xp-abi/basevdm.h,BINARY_TYPE_SEPWOW BINARY_TYPE_WIN16 UPDATE_VDM_PROCESS_HANDLE UPDATE_VDM_UNDO_CREATION,src/ntsrv-exe/opennt/source/base_service.c,XP supplementary type or API
+src/compat/xp-abi/basevdm.h,UPDATE_VDM_HOOKED_CTRLC,src/compat/xp-abi/basevdm.h,XP supplementary type or API
+src/compat/xp-abi/basevdm.h,VDM_PRESENT_AND_READY,src/common/base_srv/base_rpc_client_launch.c,XP supplementary type or API
+src/compat/xp-abi/conapi.h,APPKEY SetConsoleKeyShortcuts,src/mvdm-host/softpc.new/host/src/config.c,frozen client token
+src/compat/xp-abi/conapi.h,CONSOLE_GRAPHICS_BUFFER CreateConsoleScreenBuffer SetConsoleActiveScreenBuffer SetConsolePalette,src/mvdm-host/softpc.new/host/src/nt_graph.c,frozen client token
+src/compat/xp-abi/conapi.h,CONSOLE_GRAPHICS_BUFFER_INFO,src/mvdm-host/softpc.new/host/inc/nt_graph.h,frozen client token
+src/compat/xp-abi/conapi.h,CONSOLE_REGISTER_VDM CONSOLE_REGISTER_WOW CONSOLE_UNREGISTER_VDM,src/mvdm-host/softpc.new/host/src/nt_det.c,frozen client token
+src/compat/xp-abi/conapi.h,CloseHandle,src/mvdm-host/dos/command/cmdconf.c,frozen client token
+src/compat/xp-abi/conapi.h,ConsoleMenuControl VDM_CLIENT_RECT VDM_CLIENT_TO_SCREEN,src/mvdm-host/softpc.new/host/src/nt_mouse.c,frozen client token
+src/compat/xp-abi/conapi.h,CreateFileA,src/mvdm-host/dos/dem/demioctl.c,frozen client token
+src/compat/xp-abi/conapi.h,CreateFileW,src/mvdm-host/dos/dem/demlfn.c,frozen client token
+src/compat/xp-abi/conapi.h,InvalidateConsoleDIBits RegisterConsoleVDM,src/mvdm-host/softpc.new/host/src/nt_cga.c,frozen client token
+src/compat/xp-abi/conapi.h,MvdmDosFaultDialog,src/mvdm-host/softpc.new/host/src/nt_error.c,frozen client token
+src/compat/xp-abi/conapi.h,PCONSOLE_GRAPHICS_BUFFER_INFO,src/compat/xp-abi/conapi.h,XP supplementary type or API
+src/compat/xp-abi/conapi.h,SYSTEM_ROOT_CONSOLE_EVENT ShowConsoleCursor,src/mvdm-host/softpc.new/host/src/nt_event.c,frozen client token
+src/compat/xp-abi/conapi.h,SetLastConsoleEventActive,src/mvdm-host/softpc.new/host/src/nt_hosts.c,frozen client token
+src/compat/xp-abi/conapi.h,VDMConsoleOperation,src/mvdm-host/softpc.new/base/video/ega_vide.c,frozen client token
+src/compat/xp-abi/conroute.h,GetConsoleInputWaitHandle VDM_IS_ICONIC,src/mvdm-host/softpc.new/host/src/nt_event.c,frozen client token
+src/compat/xp-abi/conroute.h,VDMConsoleOperation,src/mvdm-host/softpc.new/base/video/ega_vide.c,frozen client token
+src/compat/xp-abi/crypt.h,ENCRYPTED_LM_OWF_PASSWORD,src/mvdm-host/vdmredir/vrnetapi.c,frozen client token
+src/compat/xp-abi/crypt.h,LM_OWF_PASSWORD,src/mvdm-host/vdmredir/vrnetapi.c,frozen client token
+src/compat/xp-abi/crypt.h,LM_SESSION_KEY PENCRYPTED_LM_OWF_PASSWORD PLM_OWF_PASSWORD RtlCalculateLmOwfPassword RtlEncryptLmOwfPwdWithLmOwfPwd RtlEncryptLmOwfPwdWithLmSesKey,src/mvdm-host/vdmredir/vrnetapi.c,frozen client token
+src/compat/xp-abi/dlc_abi.h,ACSLAN_STATUS LLC_BUFFER_CREATE_PARMS LLC_ETHERNET_TYPE_DEFAULT NT_DLC_CCB PLLC_ADAPTER_OPEN_PARMS PLLC_TRANSMIT_DESCRIPTOR,src/mvdm-host/vdmredir/vrdlc5c.c,frozen client token
+src/compat/xp-abi/dlc_abi.h,LLC_ADAPTER_OPEN_PARMS,src/mvdm-host/vdmredir/vrdlc5c.c,frozen client token
+src/compat/xp-abi/dlc_abi.h,LLC_BUFFER,src/compat/xp-abi/dlc_abi.h,XP supplementary type or API
+src/compat/xp-abi/dlc_abi.h,LLC_BUFFER_FREE_PARMS LLC_BUFFER_GET_PARMS LLC_DIR_INITIALIZE_PARMS LLC_DIR_OPEN_ADAPTER_PARMS LLC_DIR_OPEN_DIRECT_PARMS LLC_DIR_READ_LOG_PARMS LLC_DIR_SET_EFLAG_PARMS LLC_DIR_STATUS_PARMS LLC_DLC_CONNECT_PARMS LLC_DLC_MODIFY_PARMS LLC_DLC_OPEN_SAP_PARMS LLC_DLC_OPEN_STATION_PARMS LLC_DLC_REALLOCATE_PARMS LLC_DLC_SET_THRESHOLD_PARMS LLC_DLC_STATISTICS_PARMS LLC_TRACE_INITIALIZE_PARMS LLC_TRANSMIT2_COMMAND LLC_TRANSMIT_PARMS PLLC_BUFFER PLLC_CCB PLLC_PARMS PLLC_XMIT_BUFFER,src/mvdm-host/vdmredir/vrdlc.h,frozen client token
+src/compat/xp-abi/dlc_abi.h,LLC_CCB,src/mvdm-host/vdmredir/vrdlc.h,frozen client token
+src/compat/xp-abi/dlc_abi.h,LLC_DLC_PARMS,src/mvdm-host/vdmredir/vrdlc5c.c,frozen client token
+src/compat/xp-abi/dlc_abi.h,LLC_EXTENDED_ADAPTER_PARMS,src/mvdm-host/vdmredir/vrdlc5c.c,frozen client token
+src/compat/xp-abi/dlc_abi.h,LLC_PARMS,src/mvdm-host/vdmredir/vrdlc5c.c,frozen client token
+src/compat/xp-abi/dlc_abi.h,LLC_READ_PARMS,src/mvdm-host/vdmredir/vrdlc.h,frozen client token
+src/compat/xp-abi/dlc_abi.h,LLC_RECEIVE_PARMS,src/non-mvdm/public/sdk/inc/dlcapi.h,frozen client token
+src/compat/xp-abi/dlc_abi.h,LLC_TRANSMIT_DESCRIPTOR,src/mvdm-host/vdmredir/vrdlc5c.c,frozen client token
+src/compat/xp-abi/dlc_abi.h,PLLC_DLC_PARMS PLLC_EXTENDED_ADAPTER_PARMS _LLC_BUFFER _LLC_CCB txbuf,src/compat/xp-abi/dlc_abi.h,XP supplementary type or API
+src/compat/xp-abi/dlc_abi.h,PLLC_READ_PARMS,src/mvdm-host/vdmredir/vrdlcpst.c,frozen client token
+src/compat/xp-abi/gdpvar.h,GDP_SIZE,src/mvdm-host/softpc.new/base/cvidc/gdpvar.h,frozen client token
+src/compat/xp-abi/gdpvar.h,GLOBAL_CurrentUniverse,src/mvdm-host/softpc.new/host/src/nt_cpu.c,frozen client token
+src/compat/xp-abi/netlibnt.h,IS_PATH_SEPARATOR NetpCopyWStrToStr NetpNtStatusToApiStatus,src/mvdm-host/vdmredir/vrnetapi.c,frozen client token
+src/compat/xp-abi/nt.h,FILE_ALIGNMENT_INFORMATION FileAlignmentInformation NtFsControlFile NtQueryInformationFile,src/mvdm-host/softpc.new/host/src/nt_fdisk.c,frozen client token
+src/compat/xp-abi/nt.h,IcaLock,src/mvdm-host/softpc.new/host/src/nt_cpu.c,frozen client token
+src/compat/xp-abi/nt.h,NtAllocateVirtualMemory NtFreeVirtualMemory,src/mvdm-host/softpc.new/host/src/nt_sec.c,frozen client token
+src/compat/xp-abi/nt.h,NtCurrentPeb,tools/build/worker/private-exports.def,image export/import contract
+src/compat/xp-abi/nt.h,NtCurrentTeb,src/mvdm-host/dbg/dbg.c,frozen client token
+src/compat/xp-abi/nt.h,NtGetTickCount,src/mvdm-host/softpc.new/host/src/nt_event.c,frozen client token
+src/compat/xp-abi/nt.h,NtTerminateProcess,src/mvdm-host/softpc.new/host/src/nt_timer.c,frozen client token
+src/compat/xp-abi/nt.h,RtlFillMemoryUlong,src/mvdm-host/softpc.new/host/src/copy_fnc.c,frozen client token
+src/compat/xp-abi/nt.h,RtlOemStringToUnicodeString,src/mvdm-host/dos/command/cmdenv.c,frozen client token
+src/compat/xp-abi/nt.h,RtlOemToUnicodeN,src/mvdm-host/softpc.new/host/src/nt_keycd.c,frozen client token
+src/compat/xp-abi/nt.h,WIN32_NO_STATUS,src/compat/runtime/rtl_status.c,SDK or legacy declaration
+src/compat/xp-abi/nt.h,except try,src/mvdm-host/dbgdll/dbgdll.c,frozen client token
+src/compat/xp-abi/nt.h,finally,src/mvdm-host/dos/command/cmdkeyb.c,frozen client token
+src/compat/xp-abi/nt.h,guest_teb_view,src/compat/runtime/opennt_support_thread_interface.h,XP supplementary type or API
+src/compat/xp-abi/nt.h,leave,src/mvdm-host/dos/command/cmdredir.c,frozen client token
+src/compat/xp-abi/ntcsrdll.h,CsrIdentifyAlertableThread,tools/build/wow32/templates/legacy-wow-ntdll.def,image export/import contract
+src/compat/xp-abi/ntcsrmsg.h,CSR_API_MSG,src/compat/xp-abi/ntcsrmsg.h,XP supplementary type or API
+src/compat/xp-abi/ntcsrmsg.h,PCSR_API_MSG,src/ntsrv-exe/opennt/include/base_dispatch.h,XP supplementary type or API
+src/compat/xp-abi/ntcsrsrv.h,CSR_PROCESS,src/ntsrv-exe/opennt/include/service_internal.h,XP supplementary type or API
+src/compat/xp-abi/ntcsrsrv.h,CSR_REPLY_STATUS PCSR_THREAD,src/ntsrv-exe/opennt/source/base_dispatch.c,XP supplementary type or API
+src/compat/xp-abi/ntcsrsrv.h,CSR_THREAD,src/ntsrv-exe/opennt/source/base_service.c,XP supplementary type or API
+src/compat/xp-abi/ntcsrsrv.h,PCSR_API_ROUTINE,src/ntsrv-exe/opennt/include/base_dispatch.h,XP supplementary type or API
+src/compat/xp-abi/ntcsrsrv.h,PCSR_PROCESS,src/compat/base/base_process_interface.h,XP supplementary type or API
+src/compat/xp-abi/ntddvdm.h,IOCTL_VDM_PAR_READ_STATUS_PORT IOCTL_VDM_PAR_WRITE_DATA_PORT,src/mvdm-host/softpc.new/host/src/nt_lpt.c,frozen client token
+src/compat/xp-abi/ntioapi.h,ADAPTER_FILE_INFORMATION_CLASS ADAPTER_FS_INFORMATION_CLASS,test/compat/xp-abi/ntioapi_native_test.c,XP supplementary type or API
+src/compat/xp-abi/ntioapi.h,FILE_REMOVABLE_MEDIA,src/mvdm-host/dos/dem/demlfn.c,frozen client token
+src/compat/xp-abi/ntpsapi_wow32.h,MAXULONG,src/mvdm-host/wow32/wres16.c,frozen client token
+src/compat/xp-abi/ntpsapi_wow32.h,NtOpenThread,tools/build/wow32/templates/legacy-wow-ntdll.def,image export/import contract
+src/compat/xp-abi/ntpsapi_wow32.h,THREAD_BASIC_INFORMATION ThreadBasicInformation,src/mvdm-host/wow32/wkman.c,frozen client token
+src/compat/xp-abi/ntrtl.h,ARGUMENT_PRESENT RtlGetCurrentDirectory_U RtlSetCurrentDirectory_U,src/mvdm-host/oemuni/file.c,frozen client token
+src/compat/xp-abi/ntrtl.h,ASSERT,src/mvdm-host/dos/command/cmdkeyb.c,frozen client token
+src/compat/xp-abi/ntrtl.h,DbgBreakPoint NtQueryPerformanceCounter RtlDeleteCriticalSection RtlEnterCriticalSection RtlImageNtHeader RtlInitializeCriticalSection RtlLeaveCriticalSection RtlMultiByteToUnicodeN RtlUnicodeToMultiByteN,tools/build/wow32/templates/legacy-wow-ntdll.def,image export/import contract
+src/compat/xp-abi/ntrtl.h,DbgPrint,src/mvdm-host/dos/command/cmdconf.c,frozen client token
+src/compat/xp-abi/ntrtl.h,InitializeListHead InsertHeadList IsListEmpty RemoveEntryList,src/mvdm-host/dos/dem/demsrch.c,frozen client token
+src/compat/xp-abi/ntrtl.h,InsertTailList RemoveHeadList,src/mvdm-host/vdmredir/vrnetb.c,frozen client token
+src/compat/xp-abi/ntrtl.h,NtAlertThread RtlExtendedIntegerMultiply RtlExtendedLargeIntegerDivide,src/mvdm-host/softpc.new/host/src/nt_timer.c,frozen client token
+src/compat/xp-abi/ntrtl.h,NtCurrentProcess,src/mvdm-host/dbgdll/dbgdll.c,frozen client token
+src/compat/xp-abi/ntrtl.h,NtProtectVirtualMemory,src/mvdm-host/wow32/wkgthunk.c,frozen client token
+src/compat/xp-abi/ntrtl.h,NtWaitForMultipleObjects WaitAny,src/mvdm-host/softpc.new/host/src/nt_event.c,frozen client token
+src/compat/xp-abi/ntrtl.h,RtlDosPathNameToNtPathName_U RtlFreeHeap RtlGetFullPathName_U RtlProcessHeap RtlTimeFieldsToTime RtlTimeToTimeFields TIME_FIELDS,src/mvdm-host/dos/dem/demlfn.c,frozen client token
+src/compat/xp-abi/ntrtl.h,RtlIntegerToChar,src/mvdm-host/wow32/wwmman.c,frozen client token
+src/compat/xp-abi/ntrtl.h,WAIT_TYPE WaitAll,src/compat/xp-abi/ntrtl.h,XP supplementary type or API
+src/compat/xp-abi/pmvdm.h,NtCurrentPeb,tools/build/worker/private-exports.def,image export/import contract
+src/compat/xp-abi/pmvdm.h,PROPERTY_HAS_CURDIR PROPERTY_HAS_HOTKEY PROPERTY_HAS_TITLE,src/mvdm-host/softpc.new/host/src/config.c,frozen client token
+src/compat/xp-abi/pmvdm.h,vdm_title_parameters vdm_title_peb,src/compat/xp-abi/pmvdm.h,XP supplementary type or API
+src/compat/xp-abi/prshtp.h,LPHLP MIFLAG_FLAT PSN_HASHELP PSN_LASTCHANCEAPPLY WMNW_UPDATEFINDREPLACE,src/mvdm-host/wow32/wmdisp32.c,frozen client token
+src/compat/xp-abi/remtypes.h,LPDESC REM_NULL_PTR,src/mvdm-host/vdmredir/vrnetapi.c,frozen client token
+src/compat/xp-abi/remtypes.h,RANGE_F REM_ASCIZ REM_AUX_NUM REM_BYTE REM_BYTE_PTR REM_DATA_BLOCK REM_DATE_TIME REM_DWORD REM_DWORD_PTR REM_ENTRIES_READ REM_FILL_BYTES REM_IGNORE REM_PARMNUM REM_RCV_BUF_LEN REM_RCV_BUF_PTR REM_RCV_BYTE_PTR REM_RCV_DWORD_PTR REM_RCV_WORD_PTR REM_SEND_BUF_LEN REM_SEND_BUF_PTR REM_SEND_LENBUF REM_WORD REM_WORD_PTR,src/mvdm-host/vdmredir/vrremote.c,frozen client token
+src/compat/xp-abi/rxp.h,RxpTransactSmb,src/mvdm-host/vdmredir/vrnetapi.c,frozen client token
+src/compat/xp-abi/rxuser.h,RxNetUserPasswordSet,src/mvdm-host/vdmredir/vrnetapi.c,frozen client token
+src/compat/xp-abi/sas4gen.h,IOVirtualised getPtrToLinAddrByte getPtrToPhysAddrByte get_byte_addr sas_PR16 sas_PR32 sas_PR8 sas_PRS sas_PRS_no_check sas_PW16_no_check sas_PW32 sas_PW32_no_check sas_PW8_no_check sas_PWS sas_PWS_no_check sas_PigCmpPage sas_connect_memory sas_dw_at sas_dw_at_no_check sas_enable_20_bit_wrapping sas_fillsdw sas_fillsw sas_loads_to_transbuf sas_memory_size sas_memory_type sas_move_bytes_backward sas_move_bytes_forward sas_move_doubles_backward sas_move_doubles_forward sas_move_words_backward sas_scratch_address sas_storedw_no_check sas_stores_from_transbuf sas_storew_no_check sas_w_at,src/mvdm-host/softpc.new/base/cvidc/accessfn.c,frozen client token
+src/compat/xp-abi/sas4gen.h,SAS_CALL SAS_SLOT VirtualiseInstruction sas_touch,src/compat/xp-abi/sas_entries.inc,XP supplementary type or API
+src/compat/xp-abi/sas4gen.h,Sas SasVector sas_loads sas_loads_no_check sas_storedw sas_stores sas_stores_no_check sas_transbuf_address,src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c,frozen client token
+src/compat/xp-abi/sas4gen.h,sas_PW16 sas_PW8 sas_fills sas_storew,src/mvdm-host/softpc.new/base/bios/reset.c,frozen client token
+src/compat/xp-abi/sas4gen.h,sas_disable_20_bit_wrapping sas_move_words_forward sas_twenty_bit_wrapping_enabled,src/mvdm-host/softpc.new/base/bios/tape_io.c,frozen client token
+src/compat/xp-abi/sas4gen.h,sas_hw_at,src/mvdm-host/softpc.new/base/bios/rtc_bios.c,frozen client token
+src/compat/xp-abi/sas4gen.h,sas_hw_at_no_check sas_store_no_check sas_w_at_no_check,src/mvdm-host/softpc.new/base/comms/printer.c,frozen client token
+src/compat/xp-abi/sas4gen.h,sas_init_pm_selectors,src/mvdm-host/softpc.new/base/bios/virtual.c,frozen client token
+src/compat/xp-abi/sas4gen.h,sas_store,src/mvdm-host/dos/dem/demdasd.c,frozen client token
+src/compat/xp-abi/shimdb.h,APPHELP_INFO NTVDM_FLAGS,src/mvdm-host/wow32/wshimdb.c,frozen client token
+src/compat/xp-abi/shimdb.h,ApphelpGetNTVDMInfo ApphelpShowDialog,tools/build/wow32/templates/legacy-wow-apphelp.def,image export/import contract
+src/compat/xp-abi/smbgtpt.h,SmbGetUlong,src/compat/redirector/redirector_local.c,XP supplementary type or API
+src/compat/xp-abi/smbgtpt.h,SmbGetUshort SmbMoveUlong SmbMoveUshort SmbPutUlong SmbPutUshort,src/mvdm-host/vdmredir/vrremote.c,frozen client token
+src/compat/xp-abi/tsappcmp.h,PTERMSRVCORINIFILE,src/mvdm-host/wow32/wow32.c,frozen client token
+src/compat/xp-abi/userenvp.h,RtlCreateEnvironment RtlDestroyEnvironment RtlSetEnvironmentVariable,src/mvdm-host/dos/command/cmdenv.c,frozen client token
+src/compat/xp-abi/vcdex_abi.h,setAX,src/mvdm-host/dbgdll/dbgdll.c,frozen client token
+src/compat/xp-abi/vdm.h,ADLIB_DIRECT_IO ADLIB_KERNEL_EMULATION ADLIB_USER_EMULATION VDM_ADLIB_DATA VdmAdlibEmulation,src/mvdm-host/softpc.new/host/src/nt_sbfm.c,frozen client token
+src/compat/xp-abi/vdm.h,EFLAGS_IF_MASK EFLAGS_NT_MASK EFLAGS_TF_MASK EFLAGS_VM_MASK PVDM_FAULTHANDLER PVDM_INTERRUPTHANDLER VDM_INT_32 VDM_INT_HOOKED VDM_INT_INT_GATE VDM_INT_TRAP_GATE VDM_TIB,src/mvdm-host/dpmi32/dpmiint.c,frozen client token
+src/compat/xp-abi/vdm.h,EFLAGS_RF_MASK,src/mvdm-host/dpmi32/modesw.c,frozen client token
+src/compat/xp-abi/vdm.h,FIXED_NTVDMSTATE_LINEAR INITIAL_VDM_TIB_FLAGS PVDM_TIB PVDM_TRACEINFO VDM_TRACE_HISTORY,src/mvdm-host/dbg/dbg.c,frozen client token
+src/compat/xp-abi/vdm.h,IcaLock,src/mvdm-host/softpc.new/host/src/nt_cpu.c,frozen client token
+src/compat/xp-abi/vdm.h,NtVdmControl VDMQUERYDIRINFO VdmQueryDir,src/mvdm-host/dos/dem/demsrch.c,frozen client token
+src/compat/xp-abi/vdm.h,PM_CLI_CONTROL_DISABLE PM_CLI_CONTROL_ENABLE VDM_PM_CLI_DATA VdmPMCliControl,src/mvdm-host/softpc.new/host/src/nt_sb.c,frozen client token
+src/compat/xp-abi/vdm.h,PRT_DATA_BUFFER_SIZE PRT_MODE_DIRECT_IO PRT_MODE_NO_SIMULATION PRT_MODE_SIMULATE_STATUS_PORT VDMSERVICECLASS VDM_PRINTER_INFO,src/compat/worker/monitor.c,XP supplementary type or API
+src/compat/xp-abi/vdm.h,PRT_MODE_VDD_CONNECTED PVDMVIRTUALICA _VdmVirtualIca,src/compat/xp-abi/vdm.h,XP supplementary type or API
+src/compat/xp-abi/vdm.h,PVDM_TRACEENTRY VDMTI_TIMER_MODE VDMTI_TIMER_PENTIUM VDMTI_TIMER_TICK VDM_BREAK_DEBUGGER,src/mvdm-host/dbgdll/dbgdll.c,frozen client token
+src/compat/xp-abi/vdm.h,VDMICAUSERDATA,src/mvdm-host/softpc.new/obj.vdm/ntvdm.c,frozen client token
+src/compat/xp-abi/vdm.h,VDMVIRTUALICA,src/mvdm-host/softpc.new/base/inc/ica.h,frozen client token
+src/compat/xp-abi/vdm.h,VDM_BREAK_EXCEPTIONS,src/mvdm-host/dbgdll/excptn.c,frozen client token
+src/compat/xp-abi/vdm.h,VDM_FAULTHANDLER,src/mvdm-host/dpmi32/data.c,frozen client token
+src/compat/xp-abi/vdm.h,VDM_INTERRUPTHANDLER,src/mvdm-host/dpmi32/data.c,frozen client token
+src/compat/xp-abi/vdm.h,VDM_INT_16,src/mvdm-host/dpmi32/int21map.c,frozen client token
+src/compat/xp-abi/vdm.h,VDM_INT_HOOK_IN_PM,src/mvdm-host/softpc.new/base/system/timer.c,frozen client token
+src/compat/xp-abi/vdm.h,VDM_TRACEENTRY,src/mvdm-host/dbgdll/dbgdll.c,frozen client token
+src/compat/xp-abi/vdm.h,VDM_TRACEINFO,src/mvdm-host/dbg/dbg.c,frozen client token
+src/compat/xp-abi/vdm.h,VDM_VIRTUAL_INTERRUPTS,src/mvdm-host/dpmi32/int31.c,frozen client token
+src/compat/xp-abi/vdm.h,VDM_WOWBLOCKED,src/mvdm-host/softpc.new/host/src/nt_eoi.c,frozen client token
+src/compat/xp-abi/vdm.h,VdmStartExecution,test/compat/xp-abi/vdm_control_test.c,XP supplementary type or API
+src/compat/xp-abi/vdm.h,_Vdm_Tib,src/mvdm-host/inc/softpc.h,SDK or legacy declaration
+src/compat/xp-abi/vdmapi.h,ASKING_FOR_DOS_BINARY ASKING_FOR_ENVIRONMENT ASKING_FOR_FIRST_COMMAND ASKING_FOR_SECOND_TIME MAXIMUM_VDM_CURRENT_DIR SetVDMCurrentDirectories,src/mvdm-host/dos/command/cmdmisc.c,frozen client token
+src/compat/xp-abi/vdmapi.h,ASKING_FOR_PIF ASKING_FOR_SEPWOW_BINARY ASKING_FOR_WOW_BINARY,src/mvdm-host/softpc.new/host/src/config.c,frozen client token
+src/compat/xp-abi/vdmapi.h,DECREMENT_REENTER_COUNT INCREMENT_REENTER_COUNT NO_PARENT_TO_WAKE RETURN_ON_NO_COMMAND,src/mvdm-host/dos/command/cmdexec.c,frozen client token
+src/compat/xp-abi/vdmapi.h,ExitVDM GetNextVDMCommand RegisterWowExec,tools/build/worker/private-exports.def,image export/import contract
+src/compat/xp-abi/vdmapi.h,MAXIMUM_VDM_COMMAND_LENGTH,src/ntvdm-exe/win32/command_process_compat.c,XP supplementary type or API
+src/compat/xp-abi/vdmapi.h,OPENNT_WOW_STARTUP_NOOP_EXIT,src/mvdm-host/wow32/wkman.c,frozen client token
+src/compat/xp-abi/vdmapi.h,PANSI_STRING PVDMINFO,src/mvdm-host/dos/command/cmd.h,frozen client token
+src/compat/xp-abi/vdmapi.h,VDMINFO,src/mvdm-host/dos/command/cmd.h,frozen client token
+src/compat/xp-abi/vdmapi.h,_VDMINFO,src/compat/xp-abi/vdmapi.h,XP supplementary type or API
+src/compat/xp-abi/winbasep.h,DOS_DOT DOS_QM FILE_FS_ATTRIBUTE_INFORMATION FileFsAttributeInformation RtlCompareUnicodeString RtlIsDosDeviceName_U RtlUpcaseUnicodeStringToCountedOemString,src/mvdm-host/dos/dem/demsrch.c,frozen client token
+src/compat/xp-abi/winbasep.h,FILE_REMOVABLE_MEDIA FileBasicInformation GENERATE_NAME_CONTEXT RTL_PATH_TYPE RTL_RELATIVE_NAME RtlAppendUnicodeStringToString RtlDetermineDosPathNameType_U RtlGenerate8dot3Name RtlPathTypeDriveAbsolute RtlPathTypeDriveRelative RtlPathTypeLocalDevice RtlPathTypeRelative RtlPathTypeRootLocalDevice RtlPathTypeRooted RtlPathTypeUncAbsolute RtlUpcaseUnicodeChar,src/mvdm-host/dos/dem/demlfn.c,frozen client token
+src/compat/xp-abi/winbasep.h,RtlPathTypeUnknown,src/compat/xp-abi/winbasep.h,XP supplementary type or API
+src/compat/xp-abi/winconp.h,GetConsoleKeyboardLayoutName,src/mvdm-host/dos/command/cmdkeyb.c,frozen client token
+src/compat/xp-abi/winconp.h,GetConsoleKeyboardLayoutNameA,src/ntcon-exe/frontend_session.c,SDK or legacy declaration
+src/compat/xp-abi/wingdip.h,GetETM,src/mvdm-host/wow32/wgdi.c,frozen client token
+src/compat/xp-abi/wingdip.h,IS_ANY_DBCS_CHARSET,src/mvdm-host/wow32/wgfont.c,frozen client token
+src/compat/xp-abi/wow32_provider_private.h,ASSERT finally,src/mvdm-host/dos/command/cmdkeyb.c,frozen client token
+src/compat/xp-abi/wow32_provider_private.h,IsTerminalServer W32ExitWowProcess,src/mvdm-host/wow32/wkman.c,frozen client token
+src/compat/xp-abi/wow32_provider_private.h,NtCurrentTeb,src/mvdm-host/dbg/dbg.c,frozen client token
+src/compat/xp-abi/wow32_provider_private.h,PVDMFRAME,src/mvdm-host/inc/wow.h,frozen client token
+src/compat/xp-abi/wow32_provider_private.h,RegisterWowBaseHandlers,tools/build/wow32/templates/legacy-wow-kernel32.def,image export/import contract
+src/compat/xp-abi/wow32_provider_private.h,except try,src/mvdm-host/dbgdll/dbgdll.c,frozen client token
+src/compat/xp-abi/wow_callback_frame_lease.h,wow_callback_control wow_callback_control_capture wow_callback_control_restore,src/mvdm-host/wow32/wcall16.c,frozen client token
+src/compat/xp-abi/wow_menu_parser_bindings.h,wow_user_load_menu_indirect,src/mvdm-host/wow32/precomp.h,frozen client token
+src/compat/xp-abi/wow_message_lifetime.h,wow_message_finish32 wow_message_stack wow_message_stack_enter,src/mvdm-host/wow32/wcommdlg.c,frozen client token
+src/compat/xp-abi/wow_message_lifetime.h,wow_message_free16 wow_message_stack_leave wow_message_unwind16 wow_message_unwind32,src/mvdm-host/wow32/wmdisp32.c,frozen client token
+src/compat/xp-abi/wow_message_lifetime.h,wow_message_heap32 wow_message_release32,src/mvdm-host/wow32/wcntl32.c,frozen client token
+src/compat/xp-abi/wow_user_object_bindings.h,wow_user_window_public_guest_handle wow_user_window_public_handle,src/mvdm-host/wow32/wuclip.c,frozen client token
+src/compat/xp-abi/wow_user_private_access.h,CURRENTPTD,src/mvdm-host/inc/wowcmpat.h,frozen client token
+src/compat/xp-abi/wow_user_private_access.h,GetClassLong,src/mvdm-host/wow32/walias.c,frozen client token
+src/compat/xp-abi/wow_user_private_access.h,GetWindowLong,src/mvdm-host/softpc.new/host/src/nt_error.c,frozen client token
+src/compat/xp-abi/wow_user_private_access.h,SetClassLong,src/mvdm-host/wow32/walias.h,frozen client token
+src/compat/xp-abi/wowcmndg.h,CD_WOWAPP WOW_CHOOSECOLOR WOW_CHOOSEFONT WOW_OPENFILENAME WOW_PRINTDLG,src/mvdm-host/wow32/wcommdlg.c,frozen client token
+src/compat/xp-abi/wowgdip.h,GetGlyphOutlineWow,src/mvdm-host/wow32/wgdi31.c,frozen client token
+src/compat/xp-abi/wowshlp.h,DROPFILESTRUCT,src/mvdm-host/wow32/wshell.c,frozen client token
+src/compat/xp-abi/wowshlp.h,DragQueryFileAorW LPDROPFILESTRUCT WOWShellExecute,src/mvdm-host/wow32/wshell.c,frozen client token
+src/compat/xp-abi/wowuserp.h,APFNWOWHANDLERSIN APFNWOWHANDLERSOUT,src/compat/wow/handlers.c,XP supplementary type or API
+src/compat/xp-abi/wowuserp.h,CBEC_KILLCOMBOFOCUS CBEC_SETCOMBOFOCUS MN_FINDMENUWINDOWFROMPOINT MarkWOWProc,src/mvdm-host/wow32/wcntl32.c,frozen client token
+src/compat/xp-abi/wowuserp.h,COLOR_ENDCOLORS MM_CALCSCROLL WM_WINHELP,src/mvdm-host/wow32/wmdisp32.c,frozen client token
+src/compat/xp-abi/wowuserp.h,CW_FLAGS_ANSI SWP_VALID WF_DIALOG_WINDOW WS_EX_VALID40 wow_user_decode_procedure,src/mvdm-host/wow32/wuwind.c,frozen client token
+src/compat/xp-abi/wowuserp.h,DST_TYPEMASK,src/mvdm-host/wow32/win95.c,frozen client token
+src/compat/xp-abi/wowuserp.h,EWX_NOTIFY,src/mvdm-host/wow32/wuser31.c,frozen client token
+src/compat/xp-abi/wowuserp.h,FNID_BUTTON FNID_COMBOBOX FNID_COMBOLISTBOX FNID_DEFWINDOWPROC FNID_DESKTOP FNID_DIALOG FNID_EDIT FNID_ICONTITLE FNID_LISTBOX FNID_MDICLIENT FNID_MENU FNID_MESSAGEWND FNID_SCROLLBAR FNID_STATIC FNID_SWITCH tagWC,src/compat/xp-abi/wowuserp.h,XP supplementary type or API
+src/compat/xp-abi/wowuserp.h,FNID_END FNID_START GCL_WOWWORDS PWC PWW WOWCLASS_BUTTON WOWCLASS_COMBOBOX WOWCLASS_COMBOLBOX WOWCLASS_DESKTOP WOWCLASS_DIALOG WOWCLASS_EDIT WOWCLASS_ICONTITLE WOWCLASS_LISTBOX WOWCLASS_MAX WOWCLASS_MDICLIENT WOWCLASS_MENU WOWCLASS_SCROLLBAR WOWCLASS_STATIC WOWCLASS_SWITCHWND WOWCLASS_UNKNOWN WOWCLASS_WIN16,src/mvdm-host/wow32/walias.c,frozen client token
+src/compat/xp-abi/wowuserp.h,GCL_WOWMENUNAME wow_user_get_procedure wow_user_set_procedure,src/mvdm-host/wow32/wuclass.c,frozen client token
+src/compat/xp-abi/wowuserp.h,GWL_WOWWORDS WC WOWCLASS_NOTHUNK,src/mvdm-host/wow32/walias.h,frozen client token
+src/compat/xp-abi/wowuserp.h,IsWOWProc,src/mvdm-host/wow32/wmsgem.c,frozen client token
+src/compat/xp-abi/wowuserp.h,LBCB_CARETOFF,src/mvdm-host/wow32/wmsglb.c,frozen client token
+src/compat/xp-abi/wowuserp.h,MBToWCS,src/mvdm-host/wow32/wucursor.c,frozen client token
+src/compat/xp-abi/wowuserp.h,MFT_NONSTRING,src/mvdm-host/wow32/wstruc.c,frozen client token
+src/compat/xp-abi/wowuserp.h,NOTHING,src/mvdm-host/dos/dem/demlfn.c,frozen client token
+src/compat/xp-abi/wowuserp.h,PFNW32ET,src/mvdm-host/wow32/wkman.c,frozen client token
+src/compat/xp-abi/wowuserp.h,PFNWOWDLGPROCEX PFNWOWHANDLERSOUT PFNWOWWNDPROCEX UserRegisterWowHandlers,src/mvdm-host/wow32/wow32.c,frozen client token
+src/compat/xp-abi/wowuserp.h,PFNWOWHANDLERSIN,src/mvdm-host/wow32/wow32.c,frozen client token
+src/compat/xp-abi/wowuserp.h,SetCursorContents,tools/build/wow32/templates/legacy-wow-user32.def,image export/import contract
+src/compat/xp-abi/wowuserp.h,UnMarkWOWProc,src/mvdm-host/wow32/wcall32.c,frozen client token
+src/compat/xp-abi/wowuserp.h,WM_CLIENTSHUTDOWN,src/mvdm-host/wow32/wmtbl32.c,frozen client token
+src/compat/xp-abi/wowuserp.h,WOW_WINDOW_PROC_TAG,test/compat/wow/window_entry_scale_fixture.c,XP supplementary type or API
+src/compat/xp-abi/wowuserp.h,tagAPFNWOWHANDLERSOUT,test/integration/observation/verify-wow-output-composition.mjs,XP supplementary type or API
+src/compat/xp-abi/wowuserp.h,wow_store_procedure,tools/build/fixtures/wow-construction.cmake,XP supplementary type or API
+src/compat/xp-abi/xactsrvp.h,STATUS_SUCCESS,src/mvdm-host/dos/dem/demlfn.c,frozen client token
+src/compat/xp-abi/xsprocs.h,XS_HANDLER,src/compat/xp-abi/xsprocs.h,XP supplementary type or API
+src/compat/xp-abi/xsprocs.h,XsNetMessageBufferSend XsNetServerEnum2 XsNetServiceControl XsNetUseAdd XsNetUseDel XsNetUseEnum XsNetUseGetInfo XsNetWkstaGetInfo,src/mvdm-host/vdmredir/vrnetapi.c,frozen client token
+src/compat/xp-abi/xstypes.h,XS_PARAMETER_HEADER,src/mvdm-host/vdmredir/vrnetapi.c,frozen client token
+src/compat/xp-abi/zwapi.h,RTL_CONSTANT_STRING,src/mvdm-host/wow32/wshimdb.c,frozen client token

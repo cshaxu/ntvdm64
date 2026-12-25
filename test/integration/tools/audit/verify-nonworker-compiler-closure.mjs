@@ -42,10 +42,10 @@ function* closure(root) {
     }
 }
 
-assert(edges.get('VDMREDIR.dll')?.inputs.includes('common-opennt-compat.lib'), 'VDMREDIR omits shared compatibility archive');
-const providers = [...closure('common-opennt-compat.lib')].filter(file => source.test(file));
-assert(providers.length === 1 && providers[0].endsWith('/src/compat/opennt_support_rtl.c'),
-    'Shared compatibility archive must retain its sole RTL provider');
+assert(edges.get('VDMREDIR.dll')?.inputs.includes('vdmredir-dll-bindings.lib'), 'VDMREDIR omits its bindings');
+const providers = [...closure('vdmredir-dll-bindings.lib')].filter(file => source.test(file) && file.includes('/src/compat/'));
+assert.deepEqual(providers.map(file => file.split('/src/compat/')[1]).sort(),
+    ['redirector/redirector_copy.c', 'redirector/redirector_local.c', 'redirector/redirector_remote.c']);
 
 const dependencies = new Map();
 let current;

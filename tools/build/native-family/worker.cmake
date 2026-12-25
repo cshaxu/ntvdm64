@@ -2,7 +2,7 @@
 set(native_flags "${family_flags} /I \"${NTVDM_REPO}/src\" /I obj/basesrv")
 include(base-srv.cmake)
 family_unit("obj/worker-base/connection.obj" "${NTVDM_REPO}/src/worker-base/connection.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
-family_unit("obj/worker-base/publication.obj" "${NTVDM_REPO}/src/compat/private/publication.c" "${family_flags} /std:c11 /I \"${NTVDM_REPO}/src\" /O2")
+family_unit("obj/worker-base/publication.obj" "${NTVDM_REPO}/src/compat/console/publication.c" "${family_flags} /std:c11 /I \"${NTVDM_REPO}/src\" /O2")
 family_unit("obj/worker-base/input_watch.obj" "${NTVDM_REPO}/src/worker-base/input_watch.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
 family_unit("obj/adapter-softpc/task_observation.obj" "${NTVDM_REPO}/src/ntvdm-exe/softpc/task_observation.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
 family_archive("worker-base.lib"
@@ -40,7 +40,7 @@ family_unit("obj/tests/ntvwm_presentation.obj" "${NTVDM_REPO}/test/integration/n
 family_unit("obj/tests/ntvwm_presentation_provider.obj" "${NTVDM_REPO}/src/ntvwm-exe/presentation.c" "${native_flags} /we4013 /Dntvwm_capture_begin=fixture_capture_begin /Dntvwm_text_frame_pack=fixture_pack /O2" "obj/basesrv/service.h")
 family_unit("obj/frontend-base/channel.obj" "${NTVDM_REPO}/src/frontend-base/channel.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
 family_unit("obj/frontend-base/service.obj" "${NTVDM_REPO}/src/frontend-base/service.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
-family_unit("obj/compat/console_video_buffer.obj" "${NTVDM_REPO}/src/compat/private/display.c" "${family_flags} /std:c11 /I \"${NTVDM_REPO}/src\" /O2")
+family_unit("obj/compat/console_video_buffer.obj" "${NTVDM_REPO}/src/compat/console/display.c" "${family_flags} /std:c11 /I \"${NTVDM_REPO}/src\" /O2")
 family_archive("frontend-base.lib"
   "obj/frontend-base/channel.obj" "obj/frontend-base/service.obj" "obj/compat/console_video_buffer.obj")
 family_image("ntvwm-presentation-test.exe" "/nologo /machine:x64 /subsystem:console /opt:ref"

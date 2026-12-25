@@ -3,7 +3,7 @@
  * fixture-owned TWPLIST record exercises the original native thunk. */
 #include "precomp.h"
 #include "wow_user_thunk_scope.h"
-#include "wow_user_private_access.h"
+#include "../../../src/compat/xp-abi/wow_user_private_access.h"
 
 #define CHECK(x) do { if (!(x)) { ++errors; fprintf(stderr,"TYPED CALLER FAIL line=%d error=%lu\n",__LINE__,GetLastError()); } } while (0)
 
@@ -156,7 +156,7 @@ int __cdecl wow_typed_procedure_callers(HWND window, HWND sibling)
     return errors!=0;
 }
 
-#include "wow_user_object_bindings.h"
+#include "../../../src/compat/xp-abi/wow_user_object_bindings.h"
 extern int __cdecl wow_thunk_scope_test(void);
 static LRESULT CALLBACK callback(HWND w,UINT m,WPARAM p,LPARAM l)
 {
@@ -180,7 +180,7 @@ int __cdecl wow_typed_run(void)
     wc.hInstance=GetModuleHandleA(NULL);wc.lpszClassName="WowTyped";
     wc.lpfnWndProc=(WNDPROC)0xd0000004;wc.cbClsExtra=16;
     WC metadata={0,16,0};
-    selected=wow_user_register_class(&wc,(DWORD*)&metadata);
+    selected=compat_wow_user_register_class(&wc,(DWORD*)&metadata);
     CHECK(selected);
     HHOOK hook=SetWindowsHookExA(WH_CBT,cbt,NULL,GetCurrentThreadId());
     if(!selected||!hook)return 1;
@@ -197,7 +197,7 @@ int __cdecl wow_typed_run(void)
         CHECK(wow_user_set_procedure(w,FALSE,(DWORD)callback,FALSE,&guest)==0xd0000004&&guest);
     }
     CHECK(DestroyWindow(w)&&DestroyWindow(sibling));
-    wow_user_class_cleanup(wc.hInstance);
-    CHECK(!wow_user_class_words(wc.hInstance,wc.lpszClassName));
+    compat_wow_user_class_cleanup(wc.hInstance);
+    CHECK(!compat_wow_user_class_words(wc.hInstance,wc.lpszClassName));
     return errors;
 }

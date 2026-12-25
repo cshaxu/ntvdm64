@@ -1,12 +1,12 @@
-#include "compat/include/thread_lifecycle.h"
+#include "compat/runtime/thread_lifecycle_interface.h"
 #include <stdint.h>
 #include <stdlib.h>
 #include <windows.h>
 #include "ntvdm-exe/session/session.h"
 #include "ntvdm-exe/softpc/include/mvdm_softpc_guest_memory.h"
 #include "compat/include/mvdm_softpc_ccpu_wait.h"
-#include "compat/include/mvdm_cpu_access.h"
-#include "compat/include/mvdm_vm_bridge.h"
+#include "compat/guest-memory/mvdm_cpu_access_interface.h"
+#include "compat/vm/mvdm_vm_bridge_interface.h"
 #include "ntvdm-exe/softpc/include/mvdm_dpmi_binding.h"
 
 typedef int IBOOL;
@@ -125,7 +125,7 @@ static int debug_descriptor_preflight(void)
 {
     ULONG output[6], base, limit;
     USHORT rights;
-    const mvdm_cpu_access *cpu = mvdm_cpu_access_current();
+    const compat_guest_memory_cpu_access *cpu = compat_guest_memory_cpu_access_current();
     BYTE entry[8];
     unsigned char descriptor[] = {0xff,0xff,0x00,0x20,0x00,0x92,0x00,0x00};
     c_cpu_init();
@@ -319,9 +319,9 @@ static int real_vm_bop(int protected_mode, const unsigned char *code, unsigned l
         0x66,0xba,0x11,0x22,0x33,0x44,
         0x66,0xbe,0x55,0x66,0x77,0x88,
         0x66,0xbb,0x99,0xaa,0xbb,0xcc};
-    const mvdm_cpu_access *cpu = mvdm_cpu_access_current();
+    const compat_guest_memory_cpu_access *cpu = compat_guest_memory_cpu_access_current();
     c_cpu_init();
-    if (!ntvdm_vm_services_initialize(&BIOS[MVDM_VM_DEVICE_BOP])) return 0;
+    if (!compat_vm_services_initialize(&BIOS[COMPAT_VM_DEVICE_BOP])) return 0;
     CopyMemory(program+30, code, length);
     program[30+length] = 0xd6;
     program[31+length] = 0xfe;
@@ -356,9 +356,9 @@ int main(int argc, char **argv)
     if (!ntvdm_dpmi_initialize()) return 13;
     report("ntvdm-exe/session/gdp\n");
     session_initialize(&owner, 412);
-    if (!opennt_thread_initialize() || !session_activate(&owner) || !session_thread_bind(&owner) ||
+    if (!compat_runtime_thread_initialize() || !session_activate(&owner) || !session_thread_bind(&owner) ||
         setup_global_data_ptr() == NULL) return 2;
-    if (!mvdm_softpc_ccpu_wait_begin()) return 12;
+    if (!compat_worker_ccpu_wait_begin()) return 12;
     report("sas-init\n");
     sas_init(0x200000);
     if (!session_guest_memory_begin(&owner)) return 3;
@@ -482,6 +482,6 @@ int main(int argc, char **argv)
             !real_vm_bop(1, longer, sizeof(longer), ERROR_INVALID_FUNCTION)) return 14;
     }
     report("CCPU_VM_BOP_CALLBACK_REGISTERS_OK real_denied=1 protected=1 synchronous=1\n");
-    mvdm_softpc_ccpu_wait_end();
+    compat_worker_ccpu_wait_end();
     return 0;
 }

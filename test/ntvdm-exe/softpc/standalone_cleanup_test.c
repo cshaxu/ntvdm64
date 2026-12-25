@@ -14,15 +14,15 @@ static BOOL worker_ccpu_wait, worker_wow_attached;
 static BOOL worker_shadow_registry, worker_thread;
 static int reject_unbind;
 static DWORD guest_fs_error;
-static compat_guest_drives *worker_guest_drives;
+static compat_guest_fs_drives *worker_guest_drives;
 static unsigned disconnects, console_ends, drive_closes;
 static void ntvdm_dos_observer_stop(void *p) { (void)p; }
 static void ntvdm_worker_lifecycle_end(void) {}
-static void mvdm_vm_command_bind(void *a, void *b) { (void)a; (void)b; }
+static void compat_vm_command_bind(void *a, void *b) { (void)a; (void)b; }
 static void mvdm_vm_executor_destroy(void *p) { (void)p; }
-static void mvdm_softpc_ccpu_wait_end(void) {}
-static int wow_user_session_detach(void *p) { (void)p; return 1; }
-static void ntvdm_shadow_registry_shutdown(void) {}
+static void compat_worker_ccpu_wait_end(void) {}
+static int compat_wow_user_session_detach(void *p) { (void)p; return 1; }
+static void compat_wow_shadow_registry_shutdown(void) {}
 void OpenNtBaseClientDisconnectCurrent(void) { ++disconnects; }
 static void ntvdm_console_client_end(session *s) { ++console_ends; s->console_client=NULL; }
 static int bind_hook(void *p) { (void)p; return 1; }
@@ -32,9 +32,9 @@ DWORD ntvdm_guest_fs_instances_end(ntvdm_fs_retirement mode)
     if (mode != NTVDM_FS_WORKER_FINAL) abort();
     return guest_fs_error;
 }
-void compat_guest_fs_bind(compat_guest_drives *drives) { if (drives) abort(); }
-void compat_guest_fs_open_provider(guest_create_fn provider) { if (provider) abort(); }
-void compat_guest_drives_close(compat_guest_drives *drives)
+void compat_guest_fs_bind(compat_guest_fs_drives *drives) { if (drives) abort(); }
+void compat_guest_fs_open_provider(compat_guest_fs_create_fn provider) { if (provider) abort(); }
+void compat_guest_fs_drives_close(compat_guest_fs_drives *drives)
 {
     if (!drives) return;
     if (drives != worker_guest_drives || worker_session.identity || guest_fs_error) abort();
@@ -53,7 +53,7 @@ static int begin(void)
 int main(void)
 {
     CHECK(begin());
-    CHECK(compat_host_thread_register(&worker_session.host_context,bind_hook,unbind_hook,NULL));
+    CHECK(compat_worker_host_thread_register(&worker_session.host_context,bind_hook,unbind_hook,NULL));
     CHECK(session_thread_bind(&worker_session));
     worker_thread=TRUE;
     reject_unbind=1;
@@ -78,7 +78,7 @@ int main(void)
     CHECK(!worker_session.identity && console_ends==1 && disconnects==1);
 
     CHECK(begin());
-    worker_guest_drives=(compat_guest_drives *)&worker_session;
+    worker_guest_drives=(compat_guest_fs_drives *)&worker_session;
     guest_fs_error=ERROR_BUSY;
     CHECK(mvdm_standalone_worker_cleanup(17)==ERROR_BUSY);
     CHECK(worker_guest_drives && session_valid(&worker_session) && worker_session.identity==28);

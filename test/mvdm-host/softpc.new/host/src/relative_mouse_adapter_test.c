@@ -58,7 +58,7 @@ int DisplayErrorTerm(int error,DWORD os_error,char *file,int line)
 static void receive(unsigned action,int dx,int dy,unsigned buttons)
 {
     INPUT_RECORD record={0};
-    console_mouse_input input={dx,dy,640,200,(uint16_t)buttons,(uint16_t)action};
+    compat_console_mouse_input input={dx,dy,640,200,(uint16_t)buttons,(uint16_t)action};
     if(action==CONSOLE_MOUSE_LEAVE)input.width=input.height=0;
     record.EventType=CONSOLE_INPUT_RELATIVE_MOUSE;
     memcpy(&record.Event,&input,sizeof(input));
@@ -67,7 +67,7 @@ static void receive(unsigned action,int dx,int dy,unsigned buttons)
 int main(void)
 {
     MOUSE_VECTOR counter={0};
-    static const mvdm_mouse_services services={host_ica_lock,host_ica_unlock,DoMouseInterrupt};
+    static const compat_console_mouse_services services={host_ica_lock,host_ica_unlock,DoMouseInterrupt};
     bridge.services=&services;
     {
         static const DWORD modes[]={WINDOWED,FULLSCREEN,STREAM_IO};
@@ -100,21 +100,21 @@ int main(void)
     assert(APPLY() && old_x==100 && old_y==50 && bPointerInSamePlace);
     assert(draws==1 && shown.x==100 && shown.y==50 && cursor_status.position.x==100);
     assert(mvdm_softpc_mouse_route_active() && !locked);
-    receive(CONSOLE_MOUSE_MOVE,7,9,0);
+    receive(COMPAT_CONSOLE_MOUSE_MOVE,7,9,0);
     assert(APPLY() && old_x==107 && old_y==59 && !bPointerInSamePlace);
     assert(counter.x==7 && counter.y==9 && !os_pointer_data.button_l);
-    receive(CONSOLE_MOUSE_MOVE,0,0,1);
+    receive(COMPAT_CONSOLE_MOUSE_MOVE,0,0,1);
     assert(APPLY() && bPointerInSamePlace && os_pointer_data.button_l==1);
     assert(APPLY() && bPointerInSamePlace && os_pointer_data.button_l==1);
     bFunctionFour=TRUE;newF4x=80;newF4y=40;
-    receive(CONSOLE_MOUSE_MOVE,3,2,0);
+    receive(COMPAT_CONSOLE_MOUSE_MOVE,3,2,0);
     assert(APPLY() && !bFunctionFour && old_x==83 && old_y==42 && !os_pointer_data.button_l);
     bFunctionZeroReset=TRUE;
-    receive(CONSOLE_MOUSE_MOVE,7,9,2);
+    receive(COMPAT_CONSOLE_MOUSE_MOVE,7,9,2);
     assert(APPLY() && old_x==326 && old_y==108 && os_pointer_data.button_r==1);
-    receive(CONSOLE_MOUSE_MOVE,SHRT_MAX,SHRT_MAX,0);
+    receive(COMPAT_CONSOLE_MOUSE_MOVE,SHRT_MAX,SHRT_MAX,0);
     assert(APPLY() && old_x==639 && old_y==199 && counter.x==SHRT_MAX);
-    receive(CONSOLE_MOUSE_MOVE,SHRT_MIN,SHRT_MIN,0);
+    receive(COMPAT_CONSOLE_MOUSE_MOVE,SHRT_MIN,SHRT_MIN,0);
     assert(APPLY() && old_x==0 && old_y==0 && counter.x==SHRT_MIN);
     receive(CONSOLE_MOUSE_LEAVE,0,0,0);
     receive(CONSOLE_MOUSE_ENTER,0,0,0);
@@ -143,7 +143,7 @@ int main(void)
     receive(CONSOLE_MOUSE_ENTER,0,0,0);
     assert(APPLY() && old_x==240 && old_y==88);
     assert(shown.x==240 && shown.y==88 && cursor_status.position.y==88);
-    receive(CONSOLE_MOUSE_MOVE,4,2,0);
+    receive(COMPAT_CONSOLE_MOUSE_MOVE,4,2,0);
     assert(APPLY() && old_x==244 && old_y==90);
     receive(CONSOLE_MOUSE_LEAVE,0,0,0);assert(APPLY());
     confine.bF7=confine.bF8=TRUE;
@@ -162,31 +162,31 @@ int main(void)
     confine.bF7=confine.bF8=TRUE;
     mouse_reset();
     assert(!confine.bF7 && !confine.bF8);
-    receive(CONSOLE_MOUSE_MOVE,3,5,0);
+    receive(COMPAT_CONSOLE_MOUSE_MOVE,3,5,0);
     assert(APPLY() && old_x==322 && old_y==104);
     mouse_reset();
     mouse_set_position(80,40);
-    receive(CONSOLE_MOUSE_MOVE,3,5,0);
+    receive(COMPAT_CONSOLE_MOUSE_MOVE,3,5,0);
     assert(APPLY() && old_x==83 && old_y==45);
     mvdm_softpc_mouse_cancel(&bridge);
     /* Video 7 mode 67h is represented as 1bh in the BIOS data area. */
     bios_mode=0x1b;Currently_emulated_video_mode=3;VirtualY=200;
     current_video_mode=0x67;virtual_screen.bottom_right.y=480;
     bFunctionFour=TRUE;newF4x=0;newF4y=0;
-    receive(CONSOLE_MOUSE_MOVE,0,1000,0);
+    receive(COMPAT_CONSOLE_MOUSE_MOVE,0,1000,0);
     assert(APPLY() && old_y==479);
     mvdm_softpc_mouse_cancel(&bridge);
     /* Host video cache is irrelevant: selected instance owns graphics bounds. */
     Currently_emulated_video_mode=0x12;
     bFunctionFour=TRUE;newF4x=0;newF4y=0;
-    receive(CONSOLE_MOUSE_MOVE,0,1000,0);
+    receive(COMPAT_CONSOLE_MOUSE_MOVE,0,1000,0);
     assert(APPLY() && old_y==479);
     mvdm_softpc_mouse_cancel(&bridge);
     /* A windowed DOS IRQ must not lend its 200-line bounds to the desktop. */
     {
         static MM_INSTANCE_DATA dos;
         mouse_set_position(270,394);
-        receive(CONSOLE_MOUSE_MOVE,0,0,0);
+        receive(COMPAT_CONSOLE_MOUSE_MOVE,0,0,0);
         assert(APPLY() && cursor_status.position.y==394);
         mouse_instance_ptr=&dos;
         bios_mode=3;current_video_mode=3;
@@ -196,7 +196,7 @@ int main(void)
         mouse_reset();
         assert(APPLY() && cursor_status.position.x==319 && cursor_status.position.y==99);
         cursor_status.position.x=128;cursor_status.position.y=72;
-        receive(CONSOLE_MOUSE_MOVE,1,0,0);
+        receive(COMPAT_CONSOLE_MOUSE_MOVE,1,0,0);
         assert(APPLY() && cursor_status.position.x==129 && cursor_status.position.y==72);
         mouse_instance_ptr=&mouse_instance;
         bios_mode=0x1b;

@@ -110,17 +110,17 @@ static int environment_pages(void)
 {
     guest_memory_lease_context leases = {0};
     compat_host_context host = {0};
-    host.state = COMPAT_HOST_CONTEXT_ACTIVE;
+    host.state = COMPAT_WORKER_HOST_CONTEXT_ACTIVE;
     host.guest_memory = &leases;
-    CHECK(guest_memory_lease_begin(&leases) && compat_host_context_bind(&host));
+    CHECK(compat_guest_memory_lease_begin(&leases) && COMPAT_WORKER_HOST_CONTEXT_BIND(&host));
     CHECK(!transfer(336, NEXT, FALSE));
     CHECK(!transfer(1037, FIRST + PAGE, FALSE));
     CHECK(!transfer(1037, NEXT, FALSE));
     CHECK(!transfer(337, NEXT, FALSE));
     CHECK(!transfer(1032, 0, FALSE));
     CHECK(!transfer(1037, NEXT, TRUE));
-    guest_memory_lease_end(&leases);
-    compat_host_context_dispose(&host);
+    compat_guest_memory_lease_end(&leases);
+    compat_worker_host_context_dispose(&host);
     return 0;
 }
 

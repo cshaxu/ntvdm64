@@ -28,7 +28,7 @@ DWORD OpenNtBaseClientOpenNativeBackend(HANDLE *event)
 DWORD OpenNtBaseClientFailure(DWORD error){return error;}
 DWORD OpenNtBaseClientRequestParticipantExit(void)
 { InterlockedIncrement(&exit_requests);SetEvent(observed_request);return ERROR_SUCCESS; }
-void ntvwm_trace_error(const char *phase,DWORD request,DWORD error)
+void compat_console_ntvwm_trace_error(const char *phase,DWORD request,DWORD error)
 { printf("trace %s request=%lu error=%lu\n",phase,request,error);fflush(stdout); }
 void ntvwm_console_guard_stop(ntvwm_console_guard *guard){(void)guard;}
 static DWORD WINAPI lose_service(void *context){service_lost(context);return 0;}

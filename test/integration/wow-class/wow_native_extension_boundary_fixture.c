@@ -4,13 +4,13 @@
 #include "precomp.h"
 
 
-#include "wow_user_native_call.h"
-#include "wow_user_session_binding.h"
-#include "wow_callback_frame_lease.h"
+#include "../../../src/compat/wow/wow_user_native_call_interface.h"
+#include "../../../src/compat/wow/wow_user_session_binding_interface.h"
+#include "../../../src/compat/xp-abi/wow_callback_frame_lease.h"
 #include <stdio.h>
 DWORD WINAPI WK32ICallProc32(PVDMFRAME);
 
-static wow_user_runtime_thread binding;
+static compat_wow_user_runtime_thread binding;
 static char task;
 static unsigned errors, native_depth, ready_depth, starts, finishes, callbacks;
 static unsigned callback_entries, resource_entries, yields, directed;
@@ -21,9 +21,9 @@ static VPPROC expected_procedure;
 static PVPVOID expected_output;
 #define CHECK(x) do { if (!(x)) { ++errors; fprintf(stderr,"FAIL line=%u %s\n",__LINE__,#x); } } while (0)
 
-static OPENNT_SUPPORT_TEB control_teb;
+static compat_runtime_support_teb control_teb;
 static TD control_task;
-POPENNT_SUPPORT_TEB NTAPI opennt_support_current_teb(VOID)
+compat_runtime_popennt_support_teb NTAPI opennt_support_current_teb(VOID)
 {
     control_teb.WOW32Reserved=&control_task;
     return &control_teb;
@@ -35,27 +35,27 @@ void WINAPI wow_callback_control_capture(wow_callback_control *control)
 BOOL WINAPI wow_callback_control_restore(const wow_callback_control *control,uint32_t stack)
 { (void)control; (void)stack; CHECK(ready_depth); return 1; }
 
-wow_user_runtime_thread *WINAPI wow_user_runtime_current(void) { return &binding; }
-BOOL WINAPI wow_user_native_call_begin(wow_user_native_call *call)
+compat_wow_user_runtime_thread *WINAPI wow_user_runtime_current(void) { return &binding; }
+BOOL WINAPI compat_wow_user_native_call_begin(compat_wow_user_native_call *call)
 {
     if (reject_entry) { SetLastError(ERROR_BUSY); return FALSE; }
     ZeroMemory(call, sizeof(*call));
     call->thread = &binding; ++native_depth; ++starts;
     return TRUE;
 }
-BOOL WINAPI wow_user_native_call_end(wow_user_native_call *call)
+BOOL WINAPI compat_wow_user_native_call_end(compat_wow_user_native_call *call)
 {
     CHECK(call->thread == &binding && native_depth && !ready_depth);
     --native_depth; ++finishes; call->thread = NULL;
     SetLastError(0x7002); /* Production wrapper must preserve delegate error. */
     return TRUE;
 }
-__declspec(noreturn) void WINAPI wow_user_native_call_failed(const char *stage, DWORD error)
+__declspec(noreturn) void WINAPI compat_wow_user_native_call_failed(const char *stage, DWORD error)
 {
     fprintf(stderr,"Unexpected terminal boundary stage=%s error=%lu\n",stage,error);
     ExitProcess(97);
 }
-BOOL WINAPI wow_user_enter_task(wow_user_runtime_thread *t)
+BOOL WINAPI compat_wow_user_enter_task(compat_wow_user_runtime_thread *t)
 {
     CHECK(t==&binding);
     if (reject_entry) {SetLastError(ERROR_INVALID_STATE);return FALSE;}
@@ -63,7 +63,7 @@ BOOL WINAPI wow_user_enter_task(wow_user_runtime_thread *t)
     ++ready_depth; t->exclusive_held=TRUE;
     return TRUE;
 }
-BOOL WINAPI wow_user_runtime_leave(wow_user_runtime_thread *t)
+BOOL WINAPI wow_user_runtime_leave(compat_wow_user_runtime_thread *t)
 {
     CHECK(t==&binding && ready_depth && t->exclusive_held);
     --ready_depth;t->exclusive_held=FALSE;
@@ -167,7 +167,7 @@ int __cdecl main(void)
     mm->fSetCurrentDirectory=1;mm->lpProcAddress=(DWORD)(ULONG_PTR)native_mm_target;
     mm->p1=5;mm->p2=4;mm->p3=3;mm->p4=2;mm->p5=1;
 #endif
-    binding.thread=(struct wow_task_order_thread *)&task;
+    binding.thread=(struct compat_wow_task_order_thread *)&task;
     expected_frame = frame;expected_parameters = &parameters;
     expected_procedure = (VPPROC)0x12370020;expected_output = &output;
     CHECK(WK32ICallProc32(frame) == 0x447a2001 && GetLastError() == 0x3456);

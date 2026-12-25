@@ -1,7 +1,7 @@
 #include "console_client.h"
 #include "worker_lifecycle.h"
-#include "compat/include/console_activation.h"
-#include "compat/include/publication.h"
+#include "compat/console/console_activation_interface.h"
+#include "compat/console/publication_interface.h"
 #include "common/base_srv/base_rpc_client.h"
 #include "common/protocol/frontend_protocol.h"
 #include "worker-base/connection.h"
@@ -20,21 +20,21 @@ static DWORD transition(void *ctx, compat_console_activation_operation op)
 {
     console *c = ctx;
     compat_console_activation *a = &c->activation;
-    ntcon_worker_client *io = &c->endpoint.channel;
+    compat_console_ntcon_worker_client *io = &c->endpoint.channel;
     DWORD decision = WORKER_IO_KEEP, error;
     switch (op) {
-    case CONSOLE_ACTIVATION_OPEN:
+    case COMPAT_CONSOLE_ACTIVATION_OPEN:
         error = worker_base_io_open(&io->pipe, &io->peer, &a->ready, &io->generation);
         if (!error && !c->root) error = OpenNtBaseClientWorkerFrontendCapability(&c->root);
         return error;
-    case CONSOLE_ACTIVATION_CHECK_PAUSE:
+    case COMPAT_CONSOLE_ACTIVATION_CHECK_PAUSE:
         error = OpenNtBaseClientWorkerIoCheckpoint(WORKER_IO_CHECKPOINT_PAUSE, 0, &decision);
         a->release_pending = decision != WORKER_IO_KEEP;
         return error;
-    case CONSOLE_ACTIVATION_CLOSE:
+    case COMPAT_CONSOLE_ACTIVATION_CLOSE:
         return worker_base_io_close(&a->released_pipe, &a->released_peer, &a->ready);
-    case CONSOLE_ACTIVATION_BIND_INPUT: return worker_base_input_watch_bind(c->watch, a->ready);
-    case CONSOLE_ACTIVATION_UNBIND_INPUT: return worker_base_input_watch_bind(c->watch, NULL);
+    case COMPAT_CONSOLE_ACTIVATION_BIND_INPUT: return worker_base_input_watch_bind(c->watch, a->ready);
+    case COMPAT_CONSOLE_ACTIVATION_UNBIND_INPUT: return worker_base_input_watch_bind(c->watch, NULL);
     default: return ERROR_INVALID_FUNCTION;
     }
 }
@@ -43,7 +43,7 @@ static void input_fault(void *ctx, DWORD error)
 {
     compat_console_endpoint *e = ctx;
     EnterCriticalSection(&e->lock);
-    ntcon_worker_client_fail(&e->channel, error);
+    compat_console_ntcon_worker_client_fail(&e->channel, error);
     LeaveCriticalSection(&e->lock);
 }
 
@@ -52,14 +52,14 @@ static void dispose(console *c)
     compat_console_endpoint *e = &c->endpoint;
     compat_console_activation *a = &c->activation;
     if (a->stop) SetEvent(a->stop);
-    worker_base_publication_destroy(e->publisher);
+    compat_console_worker_base_publication_destroy(e->publisher);
     worker_base_input_watch_destroy(c->watch);
     HANDLE owned[] = { c->root, c->shutdown, e->channel.pipe, e->channel.peer, e->input_identity,
         e->output_identity, a->stop, a->failure_event, a->ready };
     for (size_t i = 0; i < ARRAYSIZE(owned); ++i)
         if (owned[i]) CloseHandle(owned[i]);
-    ntcon_worker_client_dispose(&e->channel);
-    ntvdm_console_graphics_destroy(e->graphics);
+    compat_console_ntcon_worker_client_dispose(&e->channel);
+    compat_console_graphics_destroy(e->graphics);
     DeleteCriticalSection(&e->palette_lock);
     DeleteCriticalSection(&e->lock);
     HeapFree(GetProcessHeap(), 0, c);
@@ -67,7 +67,7 @@ static void dispose(console *c)
 
 static DWORD connect_endpoint(console *c)
 {
-    static const mvdm_mouse_services ica = {host_ica_lock, host_ica_unlock, DoMouseInterrupt};
+    static const compat_console_mouse_services ica = {host_ica_lock, host_ica_unlock, DoMouseInterrupt};
     compat_console_endpoint *e = &c->endpoint;
     compat_console_activation *a = &c->activation;
     DWORD error = ntvdm_worker_lifecycle_fault_event(&a->failure_event);
@@ -76,11 +76,11 @@ static DWORD connect_endpoint(console *c)
     HANDLE *events[] = { &a->stop, &e->input_identity, &e->output_identity };
     for (size_t i = 0; i < ARRAYSIZE(events); ++i)
         if (!(*events[i] = CreateEventW(NULL, TRUE, FALSE, NULL))) return GetLastError();
-    e->graphics = ntvdm_console_graphics_create();
+    e->graphics = compat_console_graphics_create();
     if (!e->graphics) return ERROR_NOT_ENOUGH_MEMORY;
-    e->publisher = worker_base_publication_create(compat_console_send_video_copy, e, c->shutdown);
+    e->publisher = compat_console_worker_base_publication_create(compat_console_send_video_copy, e, c->shutdown);
     if (!e->publisher) return GetLastError();
-    error = ntvdm_console_graphics_attach_publisher(e->graphics, e->publisher);
+    error = compat_console_graphics_attach_publisher(e->graphics, e->publisher);
     if (error) return error;
     c->watch = worker_base_input_watch_create(NULL, NULL, NULL, a->stop,
         NULL, NULL, NULL, NULL, input_fault, e);

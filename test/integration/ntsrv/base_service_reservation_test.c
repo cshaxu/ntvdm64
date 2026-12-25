@@ -580,7 +580,7 @@ static int detached_reservation(OPENNT_BASE_SERVICE *service,HANDLE self,ULONG b
         }
         if(binary==BINARY_TYPE_SEPWOW) {
             BASE_API_MSG get={0};STARTUPINFOA info={sizeof(info)};
-            OPENNT_BASE_RESOURCE_SCOPE resources;
+            compat_server_base_resource_scope resources;
             HANDLE completion=CreateEventW(NULL,TRUE,FALSE,NULL),ready=NULL,wait=NULL,streams[3]={0};
             DWORD completion_receipt=0;BOOL started=TRUE;
             char command_text[256],app_text[256],env_text[256],directory_text[256];
@@ -590,8 +590,8 @@ static int detached_reservation(OPENNT_BASE_SERVICE *service,HANDLE self,ULONG b
             /* Model only the service's startup admission receipt; exercise
              * actual typed receipt ownership and original command dispatch. */
             EnterCriticalSection(&connection->service->lock);
-            service_resources_init(&resources,connection,BROKER_VDM_PARENT_WAIT,FALSE);
-            CHECK(OpenNtBaseDeliverScopedWait(&resources,completion,&completion_receipt)==STATUS_SUCCESS);
+            service_resources_init(&resources,connection,COMPAT_BASE_BROKER_VDM_PARENT_WAIT,FALSE);
+            CHECK(compat_server_base_deliver_scoped_wait(&resources,completion,&completion_receipt)==STATUS_SUCCESS);
             LeaveCriticalSection(&connection->service->lock);
             CloseHandle(completion);connection->parent_receipt=completion_receipt;
             CHECK(!OpenNtBaseServiceWowStartup(connection,GetCurrentProcessId(),generation,

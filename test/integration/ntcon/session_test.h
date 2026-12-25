@@ -1,5 +1,5 @@
 #pragma once
-#include "../../compat/video_fixture.h"
+#include "../../compat/console/video_fixture_interface.h"
 #ifndef NTCON_TEST_INCLUDED_SESSION
 #include "ntcon-exe/frontend_session.c"
 #endif
@@ -9,10 +9,10 @@ DWORD frontend_prepare_requests(const common_frontend_key *context)
 { (void)context;return ERROR_INVALID_FUNCTION; }
 
 /* Drive the same request boundary as the real frontend reader. */
-static inline DWORD fixture_send(frontend_session *s,const console_io_request *q,console_io_reply *r)
+static inline DWORD fixture_send(frontend_session *s,const compat_console_io_request *q,compat_console_io_reply *r)
 {
     frontend_base_result result={TRUE};
-    *r=(console_io_reply){.data=r->data};
+    *r=(compat_console_io_reply){.data=r->data};
     DWORD error=ntcon_dispatch(s,NULL,q,r,&result);
     return error?error:r->error;
 }
@@ -22,16 +22,16 @@ static inline DWORD fixture_attach(frontend_session *s)
 }
 static inline DWORD fixture_drain(frontend_session *s)
 {
-    return fixture_send(s,&(console_io_request){.operation=CONSOLE_IO_BARRIER},&(console_io_reply){0});
+    return fixture_send(s,&(compat_console_io_request){.operation=COMPAT_CONSOLE_IO_BARRIER},&(compat_console_io_reply){0});
 }
-static inline DWORD fixture_publish(frontend_session *s,DWORD id,const console_video_description *d,const void *pixels)
+static inline DWORD fixture_publish(frontend_session *s,DWORD id,const compat_console_video_description *d,const void *pixels)
 {
-    console_io_reply r={0};
-    console_io_request q={.operation=CONSOLE_IO_VIDEO_BEGIN,.state.mode=id,.bytes=sizeof(*d),.data=(BYTE *)d};
+    compat_console_io_reply r={0};
+    compat_console_io_request q={.operation=COMPAT_CONSOLE_IO_VIDEO_BEGIN,.state.mode=id,.bytes=sizeof(*d),.data=(BYTE *)d};
     DWORD error=fixture_send(s,&q,&r);
-    q.operation=CONSOLE_IO_VIDEO_DATA;
+    q.operation=COMPAT_CONSOLE_IO_VIDEO_DATA;
     for(DWORD offset=0;!error && offset<d->bytes;offset+=q.bytes){
-        q.bytes=min(d->bytes-offset,CONSOLE_IO_TILE_BYTES);
+        q.bytes=min(d->bytes-offset,COMPAT_CONSOLE_IO_TILE_BYTES);
         q.data=(BYTE *)pixels+offset;
         q.state.count=offset;
         error=fixture_send(s,&q,&r);
@@ -50,9 +50,9 @@ static inline DWORD fixture_prepare(frontend_session *s,COORD n)
     free(s->grid.cells);s->grid.cells=cells;s->grid.view=grid_rect(n);
     return 0;
 }
-static inline DWORD fixture_config(frontend_session *s,DWORD offset,DWORD id,console_io_reply *r)
+static inline DWORD fixture_config(frontend_session *s,DWORD offset,DWORD id,compat_console_io_reply *r)
 {
-    console_io_request q={.operation=CONSOLE_IO_READ_TEXT_CONFIGURATION,.state={.mode=id,.count=offset}};
+    compat_console_io_request q={.operation=COMPAT_CONSOLE_IO_READ_TEXT_CONFIGURATION,.state={.mode=id,.count=offset}};
     return fixture_send(s,&q,r);
 }
 

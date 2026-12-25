@@ -16,7 +16,7 @@ DWORD WINAPI epoch_current_pid(void);
 #define GetCurrentProcessId epoch_current_pid
 ]=] @ONLY)
 fixture(clipboard-epoch CL test/mvdm-host/wow32/clipboard_epoch_test.c
-  src/compat/wow_clipboard_epoch.c)
+  src/compat/wow/wow_clipboard_epoch.c)
 set_property(TARGET clipboard-epoch_objects PROPERTY COMPILE_OPTIONS /nologo /W4 /WX
   "/FI${CMAKE_BINARY_DIR}/clipboard-api-binding.h")
 target_include_directories(clipboard-epoch_objects PRIVATE "${CMAKE_BINARY_DIR}")

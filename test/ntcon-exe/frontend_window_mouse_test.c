@@ -1,10 +1,10 @@
 #include "input_fixture.h"
 
-static console_frame_mouse_input next(frontend_session *s)
+static compat_console_frame_mouse_input next(frontend_session *s)
 {
-    console_io_input wire;
-    assert(receive_records(s,&wire,1)==1 && wire.type==CONSOLE_INPUT_FRAME_MOUSE);
-    assert(console_frame_mouse_input_valid(&wire.event.frame));
+    compat_console_io_input wire;
+    assert(receive_records(s,&wire,1)==1 && wire.type==COMPAT_CONSOLE_INPUT_FRAME_MOUSE);
+    assert(compat_console_frame_mouse_input_valid(&wire.event.frame));
     return wire.event.frame;
 }
 
@@ -16,7 +16,7 @@ static void console_drag(frontend_session *s)
     e.data.mouse.absolute_x=79;
     e.data.mouse.absolute_y=24;
     e.data.mouse.buttons=3;
-    console_io_input r;
+    compat_console_io_input r;
     assert(!input_event(s,&e,FALSE,NULL,0));
     assert(receive_records(s,&r,1)==1 && r.type==MOUSE_EVENT && r.event.mouse.buttons==3);
     assert(r.event.mouse.x==82 && r.event.mouse.y==31);
@@ -83,17 +83,17 @@ int main(void)
     assert(input_event(&s,&e,TRUE,NULL,control)==ERROR_INVALID_HANDLE && !s.input.count);
     s.input_ready=ready;
     assert(!input_event(&s,&e,TRUE,NULL,control));
-    console_frame_mouse_input p=next(&s);
+    compat_console_frame_mouse_input p=next(&s);
     assert(p.dx==INT_MIN && p.dy==INT_MAX && !p.buttons);
     assert(p.width==640 && p.height==400 && p.control==control);
     e.data.mouse.delta_x=e.data.mouse.delta_y=0;
     e.data.mouse.buttons=LIB_MOUSE_BUTTON_RIGHT;
     assert(!input_event(&s,&e,TRUE,NULL,0));
     p=next(&s);
-    assert(p.action==CONSOLE_MOUSE_MOVE && p.buttons==2 && !p.dx && !p.dy);
+    assert(p.action==COMPAT_CONSOLE_MOUSE_MOVE && p.buttons==2 && !p.dx && !p.dy);
     assert(!input_reset(&s) && !next(&s).buttons);
     assert(!input_reset(&s));
-    console_io_input wire;
+    compat_console_io_input wire;
     assert(!receive_records(&s,&wire,1));
     assert(!input_frame(&s,FALSE));
     assert(next(&s).action==CONSOLE_MOUSE_LEAVE);
@@ -107,15 +107,15 @@ int main(void)
     e.data.mouse.wheel_y=120;
     assert(!input_event(&s,&e,TRUE,NULL,0));
     p=next(&s);
-    assert(p.action==CONSOLE_MOUSE_WHEEL && p.dy==120 && !p.dx);
+    assert(p.action==COMPAT_CONSOLE_MOUSE_WHEEL && p.dy==120 && !p.dx);
     e.data.mouse.wheel_y=0;e.data.mouse.wheel_x=-120;
     assert(!input_event(&s,&e,TRUE,NULL,0));
     p=next(&s);
-    assert(p.action==CONSOLE_MOUSE_WHEEL && p.dx==-120 && !p.dy);
+    assert(p.action==COMPAT_CONSOLE_MOUSE_WHEEL && p.dx==-120 && !p.dy);
     e.data.mouse.wheel_x=0;e.data.mouse.double_click=TRUE;e.data.mouse.buttons=31;
     assert(!input_event(&s,&e,TRUE,NULL,0));
     p=next(&s);
-    assert(p.action==CONSOLE_MOUSE_DOUBLE && p.buttons==31);
+    assert(p.action==COMPAT_CONSOLE_MOUSE_DOUBLE && p.buttons==31);
     close_input(&s);
     puts("PASS DOS mouse converter: frame geometry, failed sink, reset, leave, re-entry, wheel and double click");
     return 0;

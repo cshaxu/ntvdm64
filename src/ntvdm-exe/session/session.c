@@ -13,9 +13,9 @@ int session_valid(const session *s)
 {
     if(!s || !s->identity || s->machine_backend>SESSION_MACHINE_BACKEND_SOFTPC)return 0;
     const compat_host_context *h=&s->host_context;
-    return h->guest_memory==&s->guest_memory_lease && h->state<=COMPAT_HOST_CONTEXT_COMPLETED &&
-        h->threads.hook_count<=COMPAT_HOST_THREAD_HOOK_LIMIT && compat_host_thread_count(h)<=INT32_MAX &&
-        compat_host_context_valid(h) && guest_memory_lease_context_valid(h->guest_memory);
+    return h->guest_memory==&s->guest_memory_lease && h->state<=COMPAT_WORKER_HOST_CONTEXT_COMPLETED &&
+        h->threads.hook_count<=COMPAT_WORKER_HOST_THREAD_HOOK_LIMIT && compat_worker_host_thread_count(h)<=INT32_MAX &&
+        compat_worker_host_context_valid(h) && compat_guest_memory_lease_context_valid(h->guest_memory);
 }
 static int configurable(const session *s){return session_valid(s) && s->host_context.state==SESSION_STATE_READY;}
 int session_set_mvdm_system_root(session *s,const char *root)
@@ -46,38 +46,38 @@ int session_activate(session *s)
 }
 int session_guest_memory_begin(session *s)
 {
-    return session_valid(s) && s->host_context.state==SESSION_STATE_ACTIVE && guest_memory_lease_begin(s->host_context.guest_memory);
+    return session_valid(s) && s->host_context.state==SESSION_STATE_ACTIVE && compat_guest_memory_lease_begin(s->host_context.guest_memory);
 }
-void session_guest_memory_end(session *s){if(s)guest_memory_lease_end(&s->guest_memory_lease);}
+void session_guest_memory_end(session *s){if(s)compat_guest_memory_lease_end(&s->guest_memory_lease);}
 session *__cdecl session_thread_current(void){return (session *)compat_host_context_current();}
 int session_thread_bind_owned_source(session *s,uint32_t role,const char *name)
 {
-    return session_valid(s) && compat_host_thread_bind(&s->host_context,role,name);
+    return session_valid(s) && compat_worker_host_thread_bind(&s->host_context,role,name);
 }
 int session_thread_bind_owned(session *s,uint32_t role){return session_thread_bind_owned_source(s,role,NULL);}
-int session_thread_bind(session *s){return session_thread_bind_owned(s,COMPAT_HOST_THREAD_UNSPECIFIED);}
-int session_thread_finish(session *s){return s && compat_host_thread_finish(&s->host_context);}
-int session_thread_unbind(session *s){return s && compat_host_thread_unbind(&s->host_context);}
+int session_thread_bind(session *s){return session_thread_bind_owned(s,COMPAT_WORKER_HOST_THREAD_UNSPECIFIED);}
+int session_thread_finish(session *s){return s && compat_worker_host_thread_finish(&s->host_context);}
+int session_thread_unbind(session *s){return s && compat_worker_host_thread_unbind(&s->host_context);}
 int session_arm_termination_escape(session *s)
 {
     if(!session_valid(s) || s!=session_thread_current())return 0;
-    return compat_host_escape_arm(&s->host_context,&s->termination_escape,&s->completion_code);
+    return compat_worker_host_escape_arm(&s->host_context,&s->termination_escape,&s->completion_code);
 }
-void session_disarm_termination_escape(session *s){if(session_valid(s))compat_host_escape_disarm(&s->host_context);}
+void session_disarm_termination_escape(session *s){if(session_valid(s))compat_worker_host_escape_disarm(&s->host_context);}
 int session_dispose_with_reason(session *s,uint32_t *reason,void (*close)(session *))
 {
     uint32_t error=!session_valid(s) ? SESSION_DISPOSE_REASON_INVALID :
-        compat_host_thread_count(&s->host_context) ? SESSION_DISPOSE_REASON_BINDING_COUNT :
+        compat_worker_host_thread_count(&s->host_context) ? SESSION_DISPOSE_REASON_BINDING_COUNT :
         s->host_context.escape_stack ? SESSION_DISPOSE_REASON_TERMINATION_ARMED :
         s->console_client && !close ? SESSION_DISPOSE_REASON_INVALID : SESSION_DISPOSE_REASON_NONE;
     if(reason)*reason=error;
     if(error)return 0;
     if(s->console_client){
-        compat_host_context_release_resources(&s->host_context);
+        compat_worker_host_context_release_resources(&s->host_context);
         close(s);
     }
-    compat_host_context_dispose(&s->host_context);
-    guest_memory_lease_end(&s->guest_memory_lease);
+    compat_worker_host_context_dispose(&s->host_context);
+    compat_guest_memory_lease_end(&s->guest_memory_lease);
     memset(s,0,sizeof *s);
     return 1;
 }

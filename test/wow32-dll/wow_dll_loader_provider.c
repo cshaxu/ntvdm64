@@ -27,4 +27,4 @@ __declspec(dllexport) void __stdcall test_set_event(HANDLE registry)
     registry_event = registry;
 }
 
-void __stdcall wow_registry_binding_shutdown(void) { if (registry_event) SetEvent(registry_event); }
+void __stdcall compat_wow_registry_binding_shutdown(void) { if (registry_event) SetEvent(registry_event); }

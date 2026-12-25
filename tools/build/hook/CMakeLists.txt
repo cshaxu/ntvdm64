@@ -41,7 +41,7 @@ foreach(stem IN LISTS win32_process-hook)
   list(APPEND sources "src/lib-win32/${stem}.c")
 endforeach()
 set(outer_includes "${rpc}" "${NTVDM_REPO}/src"
-  "${NTVDM_REPO}/src/compat/private")
+  "${NTVDM_REPO}/src/compat/xp-abi")
 include(../SourceManifest.cmake)
 set(objects)
 set(manifest "{\"architecture\":\"AMD64\",\"scope\":\"Hook DLL only; no worker\",\"sources\":[")

@@ -1,13 +1,13 @@
 #pragma once
 #include <windows.h>
-#include "compat/include/console_io.h"
-#include "compat/include/console_video_buffer.h"
+#include "compat/console/console_io_interface.h"
+#include "compat/console/console_video_buffer_interface.h"
 #include "kvm/base/publisher_interface.h"
 
 /* Only handoff owns full-buffer cells. A NULL snapshot borrows the cooked root. */
 typedef struct {
     CHAR_INFO *cells;
-    console_io_state state;
+    compat_console_io_state state;
     SMALL_RECT view;
     DWORD input_mode;
     BOOL deferred;

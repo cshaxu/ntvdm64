@@ -1,10 +1,10 @@
 /* Actual selected wcall16.c / CallBack16, with controlled resolver and CPU
  * boundaries. No guest execution is required. */
 #include "precomp.h"
-#include "wow_callback_frame_lease.h"
+#include "../../../src/compat/xp-abi/wow_callback_frame_lease.h"
 #include <stdio.h>
 
-static OPENNT_SUPPORT_TEB teb;
+static compat_runtime_support_teb teb;
 static TD task;
 static PVDMFRAME caller;
 static PCBVDMFRAME outbound, returned;
@@ -22,7 +22,7 @@ VOID FASTCALL StackFree16(UINT bytes) { (void)bytes; ExitProcess(94); }
 VOID Ssync_WOW_CommDlg_Structs(PCOMMDLGTD td, BOOL direction, VPVOID ip)
 { (void)td; (void)direction; (void)ip; ExitProcess(94); }
 
-POPENNT_SUPPORT_TEB NTAPI opennt_support_current_teb(VOID) { return &teb; }
+compat_runtime_popennt_support_teb NTAPI opennt_support_current_teb(VOID) { return &teb; }
 USHORT __cdecl getSP(void) { return sp_value; }
 USHORT __cdecl getSS(void) { return ss_value; }
 USHORT __cdecl getIP(void) { return ip_value; }

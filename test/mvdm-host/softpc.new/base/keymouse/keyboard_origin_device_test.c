@@ -85,7 +85,7 @@ static void do_host_key_up(int key)
 static void replay(void) { int i;
 #include "keyboard_device_replay.inc"
 }
-static void begin(void) { CHECK(mvdm_keyboard_history_record_batch(&nt_keyboard_history,1));CHECK(mvdm_keyboard_history_begin(&nt_keyboard_history)); }
+static void begin(void) { CHECK(compat_console_keyboard_history_record_batch(&nt_keyboard_history,1));CHECK(mvdm_keyboard_history_begin(&nt_keyboard_history)); }
 static void end(void) { mvdm_keyboard_history_end(&nt_keyboard_history); }
 int main(void)
 {

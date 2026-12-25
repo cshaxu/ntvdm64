@@ -10,7 +10,7 @@ const forbidden = [
     'ntvdm-exe/softpc/include/mvdm_softpc_firmware.h',
     'ntvdm-exe/softpc/include/mvdm_softpc_guest_memory.h',
     'compat/include/mvdm_softpc_wow_page_domain.h', 'ntvdm-exe/wow/include/wow_gdi_alias.h',
-    'ntvdm-exe/wow/include/wow_user_runtime.h', 'compat/include/wow_user_session_binding.h',
+    'ntvdm-exe/wow/include/wow_user_runtime.h', 'compat/wow/wow_user_session_binding_interface.h',
     'ntvdm-exe/softpc/include/mvdm_shadow_registry.h'
 ];
 function check(dependencies) {

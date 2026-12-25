@@ -1,6 +1,6 @@
 #pragma once
 #include <windows.h>
-#include "compat/include/native_console_diagnostics.h"
+#include "compat/console/native_console_diagnostics_interface.h"
 
 typedef struct ntvwm_console_guard ntvwm_console_guard;
 DWORD ntvwm_console_guard_start(HWND,ntvwm_console_guard **);

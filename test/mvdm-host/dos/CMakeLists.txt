@@ -1,4 +1,4 @@
-include_directories("${CMAKE_SOURCE_DIR}/src/compat/private" "${CMAKE_SOURCE_DIR}/src/compat/include")
+include_directories("${CMAKE_SOURCE_DIR}/src/compat/xp-abi" "${CMAKE_SOURCE_DIR}/src/compat/include")
 include("${CMAKE_SOURCE_DIR}/tools/build/SourceProjection.cmake")
 set(dos "${CMAKE_SOURCE_DIR}/src/mvdm-host/dos")
 file(RELATIVE_PATH out "${CMAKE_BINARY_DIR}" "${CMAKE_CURRENT_BINARY_DIR}")
@@ -21,8 +21,8 @@ ntvdm_source_projection("${out}/lookup.inc" "${dos}/dem/demfile.c"
 ntvdm_sas_projection(memory.inc)
 
 add_executable(dos-service-test dos_service_test.c "${CMAKE_CURRENT_BINARY_DIR}/memory.inc"
-  "${CMAKE_SOURCE_DIR}/src/compat/private/lease.c"
-  "${CMAKE_SOURCE_DIR}/src/compat/private/host_context.c")
+  "${CMAKE_SOURCE_DIR}/src/compat/guest-memory/lease.c"
+  "${CMAKE_SOURCE_DIR}/src/compat/worker/host_context.c")
 target_include_directories(dos-service-test PRIVATE "${CMAKE_CURRENT_BINARY_DIR}" "${CMAKE_SOURCE_DIR}/src")
 target_compile_definitions(dos-service-test PRIVATE _CRT_SECURE_NO_WARNINGS)
 target_compile_options(dos-service-test PRIVATE /W4 /WX /Gy)

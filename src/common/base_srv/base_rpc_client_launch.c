@@ -8,7 +8,7 @@
 #include "base_rpc_client_internal.h"
 #include "base_command.h"
 #include "common/protocol/version.h"
-#include "compat/include/base_transport.h"
+#include "compat/base/base_transport_interface.h"
 
 /* The launcher's single parent wait is owned by the caller. Only its
  * receipt and the worker's local task selectors belong to this binding. */
@@ -147,7 +147,7 @@ static LONG check(BASE_CHECKVDM_MSG *q)
     OpenNtBaseEncodeCheckCommand(q,&in);
     for(unsigned i=0;i<3;i++){
         HANDLE h=streams[i];
-        if(!h || h==INVALID_HANDLE_VALUE || OpenNtBaseIsConsoleHandle(h))continue;
+        if(!h || h==INVALID_HANDLE_VALUE || compat_base_is_console_handle(h))continue;
         unsigned j=0;
         while(streams[j]!=h)j++;
         if(j<i){in.streams[i]=in.streams[j];continue;}
@@ -181,7 +181,7 @@ static LONG get(BASE_GET_NEXT_VDM_COMMAND_MSG *q,ULONGLONG *direct)
     if(!OpenNtBaseEncodeGetCommand(&msg,&in))return STATUS_INVALID_PARAMETER;
     BASE_CALL(error,Client_Get,&in,&wait,pipes,files,&out);
     if(!error && !OpenNtBaseApplyGetCommand(&out,&msg,direct))error=ERROR_INVALID_DATA;
-    if(!error)error=OpenNtBaseAdoptStandardHandles(streams,pipes,files);
+    if(!error)error=compat_base_adopt_standard_handles(streams,pipes,files);
     OpenNtBaseReleaseGetCommand(&out);
     if(error){
         for(unsigned i=0;i<3;i++)base_release(error,&pipes[i],&files[i],NULL);
@@ -211,23 +211,23 @@ SCALAR(register_wow,Client_RegisterWowExec,ULONG)
 
 static void disconnect_execution(void)
 {
-    ntvdm_base_bind_transport(NULL);
+    compat_base_bind_transport(NULL);
     parent_wait=NULL;
     parent_receipt=0;
     OpenNtBaseClientForgetWowTask(MAXDWORD);
 }
 DWORD NtvdmBaseConnectExecution(DWORD milliseconds)
 {
-    static const ntvdm_base_transport ops={status_of,check,get,exit_vdm,exit_code,reenter,register_wow,first};
+    static const compat_base_transport ops={status_of,check,get,exit_vdm,exit_code,reenter,register_wow,first};
     DWORD error=OpenNtBaseClientConnectCurrentTimeout(milliseconds);
     if(!error){
         OpenNtBaseClientOnDisconnect(disconnect_execution);
-        ntvdm_base_bind_transport(&ops);
+        compat_base_bind_transport(&ops);
     }
     return error;
 }
 void OpenNtBaseClientSetCommandBinding(opennt_base_console_activate fn,struct compat_console_activation *context)
-{ ntvdm_base_set_activation(fn,context); }
+{ compat_base_set_activation(fn,context); }
 
 DWORD OpenNtBaseClientObserveDosEvent(const common_dos_observation *fact,BOOL gap,HANDLE stop)
 {

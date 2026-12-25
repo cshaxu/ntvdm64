@@ -7,9 +7,9 @@ typedef struct ntvdm_vm_host {
     frontend_base_service pump;
     common_frontend_key key;
     HANDLE cancel;
-    struct mvdm_vm_io *io;
+    struct compat_vm_io *io;
     common_frontend_location id;
 } ntvdm_vm_host;
-DWORD ntvdm_vm_host_register(ntvdm_vm_host *,uint64_t,uint64_t,struct mvdm_vm_io *,common_frontend_location *);
+DWORD ntvdm_vm_host_register(ntvdm_vm_host *,uint64_t,uint64_t,struct compat_vm_io *,common_frontend_location *);
 DWORD ntvdm_vm_host_retire(ntvdm_vm_host *,const common_frontend_location *);
 DWORD ntvdm_vm_host_launch_context(ntvdm_vm_host *,const common_frontend_location *,HANDLE *,HANDLE *);

@@ -5,7 +5,7 @@ static common_frontend_key rejected_frontend;
 static const common_frontend_key forged_frontend={0x7fffffff,0x7fffffff};
 /* Exercise typed BaseClient operations through the standalone BaseSrv. */
 #include <windows.h>
-#include "compat/include/process_path.h"
+#include "compat/base/process_path_interface.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <wchar.h>
@@ -15,14 +15,14 @@ static const common_frontend_key forged_frontend={0x7fffffff,0x7fffffff};
 #include <basemsg.h>
 #include <basevdm.h>
 #include <vdmapi.h>
-#include "compat/include/base_client.h"
-#include "compat/include/base_transport.h"
+#include "compat/base/base_client_interface.h"
+#include "compat/base/base_transport_interface.h"
 #include "common/base_srv/base_rpc_client.h"
 #include "worker-base/connection.h"
 #include "ntvwm-exe/next_command.h"
 #include "common/base_srv/launcher.h"
-#include "compat/include/console_io.h"
-#include "compat/include/vdm_receipt.h"
+#include "compat/console/console_io_interface.h"
+#include "compat/base/vdm_receipt_interface.h"
 #include "common/protocol/frontend_protocol.h"
 #include "common/protocol/frontend_lifecycle.h"
 #include "common/rpc/management.h"
@@ -47,7 +47,7 @@ static NTSTATUS get_first_command(CHAR *returnedCommand,ULONG returnedBytes)
     message.u.GetNextVDMCommand.CmdLine=returnedCommand;
     message.u.GetNextVDMCommand.CmdLen=returnedBytes;
     message.u.GetNextVDMCommand.StartupInfo=&startup;
-    status=ntvdm_base_next(&message.u.GetNextVDMCommand);
+    status=compat_base_next(&message.u.GetNextVDMCommand);
     if (status!=STATUS_SUCCESS) return status;
     if (message.u.GetNextVDMCommand.WaitObjectForVDM) {
         CloseHandle(message.u.GetNextVDMCommand.WaitObjectForVDM);
@@ -69,14 +69,14 @@ static NTSTATUS report_task_exit(void)
     message.u.GetNextVDMCommand.CmdLine=command;
     message.u.GetNextVDMCommand.CmdLen=sizeof(command);
     message.u.GetNextVDMCommand.StartupInfo=&startup;
-    return ntvdm_base_next(&message.u.GetNextVDMCommand);
+    return compat_base_next(&message.u.GetNextVDMCommand);
 }
 
 /* The service resolves Console identity from the authenticated connection. */
 static NTSTATUS set_reenter_count(ULONG state)
 {
-    const ntvdm_base_transport *t;
-    LONG rc=ntvdm_base_client(&t);
+    const compat_base_transport *t;
+    LONG rc=compat_base_client(&t);
     return NT_SUCCESS(rc)?t->reenter(state):rc;
 }
 
@@ -141,7 +141,7 @@ static int admitted_vdm_child(void)
         BASE_API_MSG message={0};STARTUPINFOA startup={sizeof(startup)};
         message.u.GetNextVDMCommand.VDMState=NO_PARENT_TO_WAKE;
         message.u.GetNextVDMCommand.StartupInfo=&startup;
-        REQUIRE(ntvdm_base_next(&message.u.GetNextVDMCommand)==STATUS_SUCCESS);
+        REQUIRE(compat_base_next(&message.u.GetNextVDMCommand)==STATUS_SUCCESS);
         REQUIRE(message.u.GetNextVDMCommand.WaitObjectForVDM);
         if(!first_wait)first_wait=message.u.GetNextVDMCommand.WaitObjectForVDM;
         REQUIRE(message.u.GetNextVDMCommand.WaitObjectForVDM==first_wait);
@@ -172,8 +172,8 @@ static int admitted_vdm_parent(unsigned io_fault)
     released=CreateEventW(NULL,TRUE,FALSE,name);REQUIRE(released);
     REQUIRE(SetEnvironmentVariableW(L"NTVDM_RPC_TEST_RELEASE",name));
     REQUIRE(SetEnvironmentVariableW(L"NTVDM_RPC_TEST_IO_FAULT",io_fault==2 ? L"2" : io_fault ? L"1" : NULL));
-    const ntvdm_base_transport *unbound;
-    REQUIRE(ntvdm_base_client(&unbound)==STATUS_PORT_DISCONNECTED && !unbound);
+    const compat_base_transport *unbound;
+    REQUIRE(compat_base_client(&unbound)==STATUS_PORT_DISCONNECTED && !unbound);
     REQUIRE(!NtvdmBaseConnectExecution(INFINITE));
     REQUIRE(!OpenNtBaseClientStartFrontend((uint64_t)(UINT_PTR)GetConsoleWindow(),TRUE,
         &root,&capability,&restored));
@@ -181,8 +181,8 @@ static int admitted_vdm_parent(unsigned io_fault)
     message.u.CheckVDM.BinaryType=BINARY_TYPE_DOS;
     message.u.CheckVDM.CmdLine=command;message.u.CheckVDM.CmdLen=sizeof(command);
     message.u.CheckVDM.StartupInfo=&startup;
-    const ntvdm_base_transport *t;
-    REQUIRE(!ntvdm_base_client(&t));
+    const compat_base_transport *t;
+    REQUIRE(!compat_base_client(&t));
     status=t->check(&message.u.CheckVDM);
     REQUIRE(status==STATUS_SUCCESS);
     environment=GetEnvironmentStringsW();REQUIRE(environment);
@@ -347,7 +347,7 @@ static int ntvwm_reuse_child(char **argv)
     {
         WCHAR launcher[MAX_PATH],line[MAX_PATH*2+80],value[32];
         STARTUPINFOW startup={sizeof(startup)};PROCESS_INFORMATION process={0};DWORD wait;
-        REQUIRE(!compat_image_path("run16.exe",launcher));
+        REQUIRE(!compat_base_image_path("run16.exe",launcher));
         swprintf_s(value,32,L"%lx",(ULONG)(ULONG_PTR)frontend);
         REQUIRE(SetEnvironmentVariableW(L"NTVDM_FRONTEND_CAPABILITY",value));
         swprintf_s(value,32,L"%lx",(ULONG)(ULONG_PTR)execution);
@@ -418,7 +418,7 @@ static int ntvwm_public_startup(void)
     REQUIRE(!OpenNtBaseClientAcquireConsoleContext(frontend,&execution));
     REQUIRE(DuplicateHandle(GetCurrentProcess(),frontend,GetCurrentProcess(),&inherited[0],SYNCHRONIZE,TRUE,0));
     REQUIRE(DuplicateHandle(GetCurrentProcess(),execution,GetCurrentProcess(),&inherited[1],SYNCHRONIZE,TRUE,0));
-    REQUIRE(!compat_image_path("run16.exe",image));
+    REQUIRE(!compat_base_image_path("run16.exe",image));
     REQUIRE(GetSystemDirectoryW(native,MAX_PATH) && !wcscat_s(native,MAX_PATH,L"\\cmd.exe"));
     swprintf_s(value,32,L"%lx",(ULONG)(ULONG_PTR)inherited[0]);
     REQUIRE(SetEnvironmentVariableW(L"NTVDM_FRONTEND_CAPABILITY",value));
@@ -504,7 +504,7 @@ static int ntvwm_execution_rpc(void)
     HANDLE worker=NULL;DWORD error=0,code=0,index;
     HANDLE capability=NULL;
     REQUIRE(!OpenNtBaseClientConnectCurrent());
-    REQUIRE(!compat_image_path("ntvwm.exe",image));
+    REQUIRE(!compat_base_image_path("ntvwm.exe",image));
     REQUIRE(swprintf_s(command,ARRAYSIZE(command),L"\"%ls\"",image)>0);
     {
         HANDLE root=NULL,restored=NULL;
@@ -555,7 +555,7 @@ static int ntvwm_execution_rpc(void)
         CloseHandle(output);CloseHandle(target);CloseHandle(receipt);
         if(!index) {
             WCHAR missing[MAX_PATH];HANDLE failed=NULL,failed_receipt=NULL;
-            REQUIRE(!compat_image_path("ntvwm-missing-target.exe",missing));
+            REQUIRE(!compat_base_image_path("ntvwm-missing-target.exe",missing));
             REQUIRE(GetFileAttributesW(missing)==INVALID_FILE_ATTRIBUTES && GetLastError()==ERROR_FILE_NOT_FOUND);
             start.application=missing;start.console_mask=7;
             start.standard[0]=start.standard[1]=start.standard[2]=NULL;
@@ -597,8 +597,8 @@ static DWORD first_vdm_query(void)
 {
     ULONG first;
     DWORD error;
-    const ntvdm_base_transport *t;
-    NTSTATUS status=ntvdm_base_client(&t);
+    const compat_base_transport *t;
+    NTSTATUS status=compat_base_client(&t);
     if(NT_SUCCESS(status))status=t->first(&first);
     if(status==STATUS_SUCCESS)return ERROR_SUCCESS;
     error=GetLastError();
@@ -751,8 +751,8 @@ int main(int argc,char **argv)
         if(name && !_wcsicmp(name+1,L"ntvdm.exe"))return admitted_vdm_child();
     }
     SetLastError(ERROR_RETRY);
-    REQUIRE(OpenNtBaseIsConsoleHandle((HANDLE)(ULONG_PTR)0x7u));
-    REQUIRE(!OpenNtBaseIsConsoleHandle((HANDLE)(ULONG_PTR)0x10000007u));
+    REQUIRE(compat_base_is_console_handle((HANDLE)(ULONG_PTR)0x7u));
+    REQUIRE(!compat_base_is_console_handle((HANDLE)(ULONG_PTR)0x10000007u));
     REQUIRE(GetLastError() == ERROR_RETRY);
     if(argc==2 && !lstrcmpA(argv[1],"--console-handle-contract")) return 0;
     if(argc==2 && !lstrcmpA(argv[1],"--admitted-vdm"))return admitted_vdm_parent(FALSE);

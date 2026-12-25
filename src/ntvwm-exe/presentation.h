@@ -1,6 +1,6 @@
 #pragma once
 #include <windows.h>
-#include "compat/include/console_io.h"
+#include "compat/console/console_io_interface.h"
 typedef struct ntvwm_presentation ntvwm_presentation;
 DWORD ntvwm_presentation_open(HANDLE,HANDLE,HANDLE,DWORD,ntvwm_presentation **);
 void ntvwm_presentation_close(ntvwm_presentation *);

@@ -1,9 +1,0 @@
-#pragma once
-#include <winternl.h>
-typedef struct {struct {DWORD DriveMap; UCHAR DriveType[32];} Query;} PROCESS_DEVICEMAP_INFORMATION;
-#define ProcessDeviceMap ((PROCESSINFOCLASS)23)
-LONG NTAPI compat_guest_query_process_information(HANDLE,ULONG,PVOID,ULONG,PULONG);
-#define DOSDEVICE_DRIVE_REMOVABLE DRIVE_REMOVABLE
-#define DOSDEVICE_DRIVE_FIXED DRIVE_FIXED
-#define DOSDEVICE_DRIVE_CDROM DRIVE_CDROM
-#define DOSDEVICE_DRIVE_RAMDISK DRIVE_RAMDISK

@@ -91,9 +91,9 @@ typedef struct {frontend_session *s;frontend_base_cancel cancel;} pending_call;
 static DWORD WINAPI wait_barrier(void *context)
 {
     pending_call *p=context;
-    console_io_reply r={0};frontend_base_result result={TRUE};
-    DWORD error=ntcon_dispatch(p->s,&p->cancel,&(console_io_request){
-        .operation=CONSOLE_IO_PRESENT_BARRIER,.state.mode=1},&r,&result);
+    compat_console_io_reply r={0};frontend_base_result result={TRUE};
+    DWORD error=ntcon_dispatch(p->s,&p->cancel,&(compat_console_io_request){
+        .operation=COMPAT_CONSOLE_IO_PRESENT_BARRIER,.state.mode=1},&r,&result);
     return error?error:r.error;
 }
 static int test_present_cancellation(void)
@@ -101,7 +101,7 @@ static int test_present_cancellation(void)
     for(unsigned i=0;i<4;i++){
         pending_call p={0};DWORD code;
         CHECK(!frontend_session_create(&p.s) && !fixture_attach(p.s));
-        CHECK(!op(p.s,CONSOLE_IO_VIDEO_TEXT,((console_io_state){.mode=1}),NULL,0));
+        CHECK(!op(p.s,COMPAT_CONSOLE_IO_VIDEO_TEXT,((compat_console_io_state){.mode=1}),NULL,0));
         p.cancel.stop=CreateEventW(NULL,TRUE,FALSE,NULL);
         p.cancel.worker=CreateEventW(NULL,TRUE,FALSE,NULL);
         ack_entered=CreateEventW(NULL,TRUE,FALSE,NULL);
@@ -128,34 +128,34 @@ static void test_projection_failure_pipe(BOOL batch)
     expected_request=batch?922:921;
     CHECK(DuplicateHandle(GetCurrentProcess(),GetCurrentProcess(),GetCurrentProcess(),&worker,SYNCHRONIZE,FALSE,0));
     frontend_session *s=open_test_channel(&scope,worker);
-    console_io_request q={.version=CONSOLE_IO_VERSION,.generation=fixture_frontend.generation,.sequence=1};
-    console_io_reply r;
+    compat_console_io_request q={.version=COMPAT_CONSOLE_IO_VERSION,.generation=fixture_frontend.generation,.sequence=1};
+    compat_console_io_reply r;
     if(batch){
-        console_io_cell cells[80*25]={{'P',7}};
-        console_video_description d={.kind=CONSOLE_VIDEO_SNAPSHOT,.width=80,.height=25,
+        compat_console_io_cell cells[80*25]={{'P',7}};
+        compat_console_video_description d={.kind=COMPAT_CONSOLE_VIDEO_SNAPSHOT,.width=80,.height=25,
             .stride=320,.depth=32,.bytes=sizeof cells};
-        q.operation=CONSOLE_IO_VIDEO_BEGIN;q.state.mode=1;q.data=(BYTE *)&d;q.bytes=sizeof d;
-        peer_request(&q);peer_io(FALSE,&r,CONSOLE_IO_REPLY_HEADER_BYTES);CHECK(r.result);
-        ++q.sequence;q.operation=CONSOLE_IO_VIDEO_DATA;
-        q.state=(console_io_state){.mode=1,.width=80,.height=25,.attribute=7,.cursor_size=25,.right=79,.bottom=24,
+        q.operation=COMPAT_CONSOLE_IO_VIDEO_BEGIN;q.state.mode=1;q.data=(BYTE *)&d;q.bytes=sizeof d;
+        peer_request(&q);peer_io(FALSE,&r,COMPAT_CONSOLE_IO_REPLY_HEADER_BYTES);CHECK(r.result);
+        ++q.sequence;q.operation=COMPAT_CONSOLE_IO_VIDEO_DATA;
+        q.state=(compat_console_io_state){.mode=1,.width=80,.height=25,.attribute=7,.cursor_size=25,.right=79,.bottom=24,
             .pointer_x=-1,.pointer_y=-1};q.bytes=sizeof cells;q.data=(BYTE *)cells;
         InterlockedExchange(&fail_capture,1);peer_request(&q);
     }else{
-        console_video_description d={.kind=CONSOLE_VIDEO_TEXT_FRAME,.width=80,.height=25,
-            .stride=160,.bytes=sizeof(console_text_style)+4000};
-        console_text_style *p=calloc(1,d.bytes);CHECK(p);p->font_height=16;
+        compat_console_video_description d={.kind=COMPAT_CONSOLE_VIDEO_TEXT_FRAME,.width=80,.height=25,
+            .stride=160,.bytes=sizeof(compat_console_text_style)+4000};
+        compat_console_text_style *p=calloc(1,d.bytes);CHECK(p);p->font_height=16;
         BYTE *text=(BYTE *)(p+1);text[0]='P';text[1]=7;
-        q.operation=CONSOLE_IO_VIDEO_BEGIN;q.state.mode=1;q.data=(BYTE *)&d;q.bytes=sizeof d;
-        peer_request(&q);peer_io(FALSE,&r,CONSOLE_IO_REPLY_HEADER_BYTES);CHECK(r.result);
-        q.operation=CONSOLE_IO_VIDEO_DATA;
+        q.operation=COMPAT_CONSOLE_IO_VIDEO_BEGIN;q.state.mode=1;q.data=(BYTE *)&d;q.bytes=sizeof d;
+        peer_request(&q);peer_io(FALSE,&r,COMPAT_CONSOLE_IO_REPLY_HEADER_BYTES);CHECK(r.result);
+        q.operation=COMPAT_CONSOLE_IO_VIDEO_DATA;
         for(DWORD i=0;i<d.bytes;i+=q.bytes){
-            ++q.sequence;q.state.count=i;q.data=(BYTE *)p+i;q.bytes=min(CONSOLE_IO_TILE_BYTES,d.bytes-i);
+            ++q.sequence;q.state.count=i;q.data=(BYTE *)p+i;q.bytes=min(COMPAT_CONSOLE_IO_TILE_BYTES,d.bytes-i);
             if(i+q.bytes==d.bytes)InterlockedExchange(&fail_capture,1);
             peer_request(&q);
         }
         free(p);
     }
-    peer_io(FALSE,&r,CONSOLE_IO_REPLY_HEADER_BYTES);
+    peer_io(FALSE,&r,COMPAT_CONSOLE_IO_REPLY_HEADER_BYTES);
     CHECK(!r.result && r.error==ERROR_INVALID_DATA && r.sequence==q.sequence);
     CHECK(WaitForSingleObject(scope.reader,5000)==WAIT_OBJECT_0);
     DWORD code,available;

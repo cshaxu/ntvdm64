@@ -12,7 +12,7 @@ static BOOL ordinary_file(const wchar_t *path)
            !(attributes & (FILE_ATTRIBUTE_DIRECTORY | FILE_ATTRIBUTE_REPARSE_POINT));
 }
 
-#include "compat/include/storage.h"
+#include "compat/runtime/storage_interface.h"
 #include "lib-win32/file/output_interface.h"
 #include "lib/ini/ini_interface.h"
 
@@ -24,7 +24,7 @@ static BOOL discover_old_root(const wchar_t *root, wchar_t old_root[MAX_PATH], U
     BOOL found = FALSE;
     if (!join_path(candidate, MAX_PATH, root, L"PROGMAN.INI") ||
         !ordinary_file(candidate) ||
-        !win32_read_all(candidate, 1024u * 1024u, &bytes, &size)) return FALSE;
+        !compat_runtime_win32_read_all(candidate, 1024u * 1024u, &bytes, &size)) return FALSE;
     /* A legacy INI can have a padded tail after the first NUL. */
     char *contents = lib_reallocate(bytes, size + 1);
     if (!contents) { lib_release(bytes); return FALSE; }

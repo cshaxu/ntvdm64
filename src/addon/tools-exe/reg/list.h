@@ -29,7 +29,7 @@ static int list_command(int argc, wchar_t **argv)
     Catalog c = {0}; int result = 1;
     if (argc != 5 || !unsigned_argument(argv[3], &cursor) ||
         !unsigned_argument(argv[4], &limit) || !limit || limit > 256) return 64;
-    if (!win32_read_all(argv[2], REG_MAX_BYTES, &data, &size) || !catalog_read(&c, data, size) ||
+    if (!compat_runtime_win32_read_all(argv[2], REG_MAX_BYTES, &data, &size) || !catalog_read(&c, data, size) ||
         cursor > c.row_count || !image_hash(data, size, digest)) goto done;
     printf("HIVE\t"); hexout(digest, 32); printf("\t%s\n", c.shcc ? "SHCC" : "CREG");
     end = c.row_count - cursor < limit ? c.row_count : cursor + limit;

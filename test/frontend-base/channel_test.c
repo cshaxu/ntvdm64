@@ -22,14 +22,14 @@ DWORD OpenNtBaseClientAttachFrontendRequest(const common_frontend_key *key,DWORD
     CHECK(DuplicateHandle(GetCurrentProcess(),pipe,GetCurrentProcess(),&f->peer,0,FALSE,DUPLICATE_SAME_ACCESS));
     return 0;
 }
-static DWORD dispatch_host(void *context,const frontend_base_cancel *cancel,const console_io_request *request,console_io_reply *reply,frontend_base_result *result)
+static DWORD dispatch_host(void *context,const frontend_base_cancel *cancel,const compat_console_io_request *request,compat_console_io_reply *reply,frontend_base_result *result)
 {
     fixture *f=context;
     CHECK(f->peer!=NULL);
     InterlockedIncrement(&f->calls);
-    if(request->operation==CONSOLE_IO_READ_INPUT)CHECK(ResetEvent(f->input));
+    if(request->operation==COMPAT_CONSOLE_IO_READ_INPUT)CHECK(ResetEvent(f->input));
     reply->result=TRUE;
-    if(request->state.mode==6)reply->bytes=CONSOLE_IO_TILE_BYTES+1;
+    if(request->state.mode==6)reply->bytes=COMPAT_CONSOLE_IO_TILE_BYTES+1;
     if(request->bytes){
         CHECK(request->bytes==4 || request->bytes==8);
         CHECK(!memcmp(request->data,"testmore",request->bytes));
@@ -38,7 +38,7 @@ static DWORD dispatch_host(void *context,const frontend_base_cancel *cancel,cons
     if(request->state.mode==2)result->terminal_error=ERROR_WRITE_FAULT;
     if(request->state.mode==3)return ERROR_INVALID_DATA;
     if(request->state.mode==4) {
-        reply->bytes=CONSOLE_IO_TILE_BYTES;
+        reply->bytes=COMPAT_CONSOLE_IO_TILE_BYTES;
         memset(reply->data,0x5a,reply->bytes);
         if(f->calls==2)CHECK(SetEvent(f->write_entered));
     }
@@ -86,18 +86,18 @@ static void transfer(HANDLE pipe,BOOL write,void *data,DWORD size)
 }
 static void request(fixture *f,DWORD mode,DWORD sequence,BOOL fragmented)
 {
-    console_io_request q={CONSOLE_IO_VERSION,7,1,CONSOLE_IO_BARRIER};console_io_reply r={0};
-    q.operation=mode==8 ? CONSOLE_IO_READ_INPUT : CONSOLE_IO_BARRIER;
+    compat_console_io_request q={COMPAT_CONSOLE_IO_VERSION,7,1,COMPAT_CONSOLE_IO_BARRIER};compat_console_io_reply r={0};
+    q.operation=mode==8 ? COMPAT_CONSOLE_IO_READ_INPUT : COMPAT_CONSOLE_IO_BARRIER;
     q.state.mode=mode;q.sequence=sequence;
     q.bytes=fragmented ? 4 : 0;
     if(fragmented){
         transfer(f->peer,TRUE,&q,3);
-        transfer(f->peer,TRUE,(BYTE *)&q+3,CONSOLE_IO_REQUEST_HEADER_BYTES-3);
+        transfer(f->peer,TRUE,(BYTE *)&q+3,COMPAT_CONSOLE_IO_REQUEST_HEADER_BYTES-3);
         transfer(f->peer,TRUE,"te",2);transfer(f->peer,TRUE,"st",2);
-    }else transfer(f->peer,TRUE,&q,CONSOLE_IO_REQUEST_HEADER_BYTES);
+    }else transfer(f->peer,TRUE,&q,COMPAT_CONSOLE_IO_REQUEST_HEADER_BYTES);
     if(mode!=1 && mode!=3 && mode!=4 && mode!=5 && mode!=6){
-        transfer(f->peer,FALSE,&r,CONSOLE_IO_REPLY_HEADER_BYTES);
-        CHECK(r.result && r.version==CONSOLE_IO_VERSION && r.generation==7 && r.sequence==sequence);
+        transfer(f->peer,FALSE,&r,COMPAT_CONSOLE_IO_REPLY_HEADER_BYTES);
+        CHECK(r.result && r.version==COMPAT_CONSOLE_IO_VERSION && r.generation==7 && r.sequence==sequence);
     }
 }
 static void check_exit(fixture *f,DWORD expected)
@@ -119,11 +119,11 @@ int main(int argc,char **argv)
     request(&a,0,1,TRUE);request(&b,0,1,FALSE);
     request(&a,1,2,FALSE);request(&a,0,3,FALSE); /* No stray intermediate reply. */
     {
-        console_io_request q={CONSOLE_IO_VERSION,7,1,CONSOLE_IO_BARRIER};console_io_reply r;
-        q.operation=CONSOLE_IO_BARRIER;q.sequence=4;q.bytes=8;
-        transfer(a.peer,TRUE,&q,CONSOLE_IO_REQUEST_HEADER_BYTES);
+        compat_console_io_request q={COMPAT_CONSOLE_IO_VERSION,7,1,COMPAT_CONSOLE_IO_BARRIER};compat_console_io_reply r;
+        q.operation=COMPAT_CONSOLE_IO_BARRIER;q.sequence=4;q.bytes=8;
+        transfer(a.peer,TRUE,&q,COMPAT_CONSOLE_IO_REQUEST_HEADER_BYTES);
         transfer(a.peer,TRUE,"testmore",8);
-        transfer(a.peer,FALSE,&r,CONSOLE_IO_REPLY_HEADER_BYTES);
+        transfer(a.peer,FALSE,&r,COMPAT_CONSOLE_IO_REPLY_HEADER_BYTES);
         CHECK(r.result && r.sequence==4);
         request(&a,0,5,TRUE);
         CHECK(a.calls==5);
@@ -136,8 +136,8 @@ int main(int argc,char **argv)
     stop(&a);CHECK(a.finished==1);
     ZeroMemory(&a,sizeof(a));CHECK(!start(&a,&wa));
     {
-        console_io_request q={CONSOLE_IO_VERSION,7,1,CONSOLE_IO_BARRIER};q.reserved=1;
-        transfer(a.peer,TRUE,&q,CONSOLE_IO_REQUEST_HEADER_BYTES);
+        compat_console_io_request q={COMPAT_CONSOLE_IO_VERSION,7,1,COMPAT_CONSOLE_IO_BARRIER};q.reserved=1;
+        transfer(a.peer,TRUE,&q,COMPAT_CONSOLE_IO_REQUEST_HEADER_BYTES);
         check_exit(&a,ERROR_INVALID_DATA);
         CHECK(!a.calls);stop(&a);CHECK(a.finished==1);
     }
@@ -194,17 +194,17 @@ int main(int argc,char **argv)
     CHECK(WaitForSingleObject(a.write_entered,5000)==WAIT_OBJECT_0);
     /* No read/write is pending: stop must interrupt provider-owned waiting. */
     stop(&a);CHECK(a.finished==1);
-    const console_io_request bad[]={
-        {CONSOLE_IO_VERSION+1,7,1,CONSOLE_IO_BARRIER},{CONSOLE_IO_VERSION-1,7,1,CONSOLE_IO_BARRIER},
-        {CONSOLE_IO_VERSION,6,1,CONSOLE_IO_VIDEO_BEGIN},{CONSOLE_IO_VERSION,7,2,CONSOLE_IO_BARRIER},
-        {CONSOLE_IO_VERSION,7,0,CONSOLE_IO_BARRIER},{CONSOLE_IO_VERSION,7,1,38},
-        {.version=CONSOLE_IO_VERSION,.generation=7,.sequence=1,.operation=38,.state.input=1},
-        {CONSOLE_IO_VERSION,7,1,CONSOLE_IO_DOS_SNAPSHOT+1},
-        {CONSOLE_IO_VERSION,7,1,CONSOLE_IO_BARRIER,CONSOLE_IO_MAX_DATA_BYTES+1}
+    const compat_console_io_request bad[]={
+        {COMPAT_CONSOLE_IO_VERSION+1,7,1,COMPAT_CONSOLE_IO_BARRIER},{COMPAT_CONSOLE_IO_VERSION-1,7,1,COMPAT_CONSOLE_IO_BARRIER},
+        {COMPAT_CONSOLE_IO_VERSION,6,1,COMPAT_CONSOLE_IO_VIDEO_BEGIN},{COMPAT_CONSOLE_IO_VERSION,7,2,COMPAT_CONSOLE_IO_BARRIER},
+        {COMPAT_CONSOLE_IO_VERSION,7,0,COMPAT_CONSOLE_IO_BARRIER},{COMPAT_CONSOLE_IO_VERSION,7,1,38},
+        {.version=COMPAT_CONSOLE_IO_VERSION,.generation=7,.sequence=1,.operation=38,.state.input=1},
+        {COMPAT_CONSOLE_IO_VERSION,7,1,COMPAT_CONSOLE_IO_DOS_SNAPSHOT+1},
+        {COMPAT_CONSOLE_IO_VERSION,7,1,COMPAT_CONSOLE_IO_BARRIER,COMPAT_CONSOLE_IO_MAX_DATA_BYTES+1}
     };
     for(unsigned i=0;i<ARRAYSIZE(bad);i++){
         a=(fixture){0};CHECK(!start(&a,&wa));
-        transfer(a.peer,TRUE,(void *)&bad[i],CONSOLE_IO_REQUEST_HEADER_BYTES);
+        transfer(a.peer,TRUE,(void *)&bad[i],COMPAT_CONSOLE_IO_REQUEST_HEADER_BYTES);
         check_exit(&a,i<2 ? ERROR_REVISION_MISMATCH : i==2 ? ERROR_ACCESS_DENIED : ERROR_INVALID_DATA);
         CHECK(!a.calls);stop(&a);
     }

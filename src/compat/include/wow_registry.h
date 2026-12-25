@@ -16,8 +16,8 @@ LSTATUS WINAPI ntvdm_shadow_reg_query_info_key(HKEY key,PSTR className,DWORD *le
 #define RegOpenKeyEx ntvdm_shadow_reg_open_key_ex
 #define RegQueryInfoKey ntvdm_shadow_reg_query_info_key
 #define RegQueryValueEx ntvdm_shadow_reg_query_value_ex
-BOOL ntvdm_shadow_registry_initialize(void);
-void ntvdm_shadow_registry_shutdown(void);
+BOOL compat_wow_shadow_registry_initialize(void);
+void compat_wow_shadow_registry_shutdown(void);
 LONG WINAPI ntvdm_shadow_reg_open_key(HKEY,LPCSTR,HKEY *);
 LONG WINAPI ntvdm_shadow_reg_create_key(HKEY,LPCSTR,HKEY *);
 LONG WINAPI ntvdm_shadow_reg_delete_key(HKEY,LPCSTR);

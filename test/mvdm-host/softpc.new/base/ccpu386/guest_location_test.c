@@ -41,10 +41,10 @@ int main(void)
     uint32_t address = 0x12396u;
 
     memset(&memory, 0, sizeof(memory));
-    instance.state = COMPAT_HOST_CONTEXT_ACTIVE;
+    instance.state = COMPAT_WORKER_HOST_CONTEXT_ACTIVE;
     instance.guest_memory = &leases;
     if (!fixture_lease_memory_begin(&leases, &memory, read_memory,
-            write_memory) || !compat_host_context_bind(&instance) ||
+            write_memory) || !COMPAT_WORKER_HOST_CONTEXT_BIND(&instance) ||
         !mvdm_guest_location_set_real_mode(&location, 0x1234u, 0x0056u) ||
         !mvdm_guest_location_acquire(&location, 9u,
             GUEST_MEMORY_ACCESS_READ | GUEST_MEMORY_ACCESS_WRITE, &lease))
@@ -104,34 +104,34 @@ int main(void)
         if (!mvdm_guest_location_acquire(&location, 1u,
                 GUEST_MEMORY_ACCESS_READ, &lease)) return 18;
         saved = lease;
-        if (!compat_host_context_unbind(&instance)) return 19;
+        if (!COMPAT_WORKER_HOST_CONTEXT_UNBIND(&instance)) return 19;
         if (mvdm_guest_location_release(&lease, 0) || lease.lease != saved.lease ||
                 lease.bytes != saved.bytes || !saved.lease->epoch) return 27;
-        other.state = COMPAT_HOST_CONTEXT_ACTIVE;
+        other.state = COMPAT_WORKER_HOST_CONTEXT_ACTIVE;
         other.guest_memory = &other_leases;
         if (!fixture_lease_memory_begin(&other_leases, &memory, read_memory, write_memory) ||
-                !compat_host_context_bind(&other)) return 20;
+                !COMPAT_WORKER_HOST_CONTEXT_BIND(&other)) return 20;
         if (mvdm_guest_location_release(&lease, 0) || lease.lease || lease.bytes ||
                 !saved.lease->epoch) return 21;
-        if (!compat_host_context_unbind(&other) || !compat_host_context_bind(&instance))
+        if (!COMPAT_WORKER_HOST_CONTEXT_UNBIND(&other) || !COMPAT_WORKER_HOST_CONTEXT_BIND(&instance))
             return 22;
-        guest_memory_lease_end(&other_leases);
-        compat_host_context_dispose(&other);
+        compat_guest_memory_lease_end(&other_leases);
+        compat_worker_host_context_dispose(&other);
         lease = saved;
         if (!mvdm_guest_location_release(&lease, 0)) return 23;
         /* Seed an inactive owner to test lease admission, not cancellation policy. */
-        instance.state = COMPAT_HOST_CONTEXT_CANCELLED;
+        instance.state = COMPAT_WORKER_HOST_CONTEXT_CANCELLED;
         if (mvdm_guest_location_acquire(&location, 1u, GUEST_MEMORY_ACCESS_READ,
                     &lease) || lease.lease || lease.bytes) return 24;
     }
-    if (!compat_host_context_unbind(&instance)) return 11;
+    if (!COMPAT_WORKER_HOST_CONTEXT_UNBIND(&instance)) return 11;
     memset(&lease, 0xa5, sizeof(lease));
     if (mvdm_guest_location_acquire(&location, 1u, GUEST_MEMORY_ACCESS_READ,
             &lease) || lease.lease || lease.bytes) return 25;
     memset(&lease, 0xa5, sizeof(lease));
     if (mvdm_guest_location_acquire_vm(&location, 0u, 0u,
             GUEST_MEMORY_ACCESS_READ, &lease) || lease.lease || lease.bytes) return 26;
-    guest_memory_lease_end(&leases);
-    compat_host_context_dispose(&instance);
+    compat_guest_memory_lease_end(&leases);
+    compat_worker_host_context_dispose(&instance);
     return 0;
 }

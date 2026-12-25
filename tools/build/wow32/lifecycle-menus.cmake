@@ -18,15 +18,15 @@ set_property(TARGET lifecycle_menu_thunk PROPERTY EXCLUDE_FROM_ALL TRUE)
 wow_lifecycle_case(menu-resource wow_original_menu_resource_fixture.c "$<TARGET_OBJECTS:lifecycle_menu_thunk>")
 wow_lifecycle_case(menu-cleanup wow_lifecycle_menu_cleanup.c)
 wow_lifecycle_case(process-retirement wow_process_retirement_fixture.c)
-ntvdm_source_projection(wow_retirement_state.inc "${task_compat}/wow32/handlers.c"
-  "struct wow_user_task_lifecycle {" "static __declspec(thread) Task self;" "" TRUE)
-ntvdm_source_projection(wow_retirement.inc "${task_compat}/wow32/handlers.c"
-  "static BOOL WINAPI unlink_task(" "static BOOL WINAPI dispose(" "" TRUE)
+ntvdm_source_projection(wow_retirement_state.inc "${task_compat}/wow/handlers.c"
+  "struct compat_wow_user_task_lifecycle {" "static __declspec(thread) Task compat_wow_self;" "" TRUE)
+ntvdm_source_projection(wow_retirement.inc "${task_compat}/wow/handlers.c"
+  "static BOOL WINAPI compat_wow_unlink_task(" "static BOOL WINAPI compat_wow_dispose(" "" TRUE)
 add_executable(lifecycle-retirement-lock EXCLUDE_FROM_ALL
   "${NTVDM_REPO}/test/integration/wow-class/wow_retirement_lock_fixture.c"
-  "${task_compat}/private/host_context.c"
-  "${task_compat}/private/user_session.c"
-  "${task_compat}/wow_user_failure.c")
+  "${task_compat}/worker/host_context.c"
+  "${task_compat}/wow/user_session.c"
+  "${task_compat}/wow/wow_user_failure.c")
 target_include_directories(lifecycle-retirement-lock PRIVATE
   "$<TARGET_PROPERTY:lifecycle-host-task,INCLUDE_DIRECTORIES>")
 target_compile_options(lifecycle-retirement-lock PRIVATE /std:c11 /Gy /W3 /O2)

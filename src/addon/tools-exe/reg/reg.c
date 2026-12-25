@@ -11,7 +11,7 @@
 #include <string.h>
 #include <ctype.h>
 #define REG_MAX_BYTES 268435456u
-#include "compat/include/storage.h"
+#include "compat/runtime/storage_interface.h"
 #include "lib-win32/file/output_interface.h"
 
 static UINT registry_codepage;
@@ -84,7 +84,7 @@ static int flags_command(int argc, wchar_t **argv)
         if (mask & 4) return 64;  /* Never change the header checksum mode. */
     } else if (argc != 3) return 64;
 
-    if (!win32_read_all(argv[2], REG_MAX_BYTES, &data, &size) || !catalog_read(&c, data, size) || c.shcc) goto done;
+    if (!compat_runtime_win32_read_all(argv[2], REG_MAX_BYTES, &data, &size) || !catalog_read(&c, data, size) || c.shcc) goto done;
     flags = u16(data + 18);
     if (argc == 6) {
         flags = (WORD)(set ? flags | mask : flags & ~mask);

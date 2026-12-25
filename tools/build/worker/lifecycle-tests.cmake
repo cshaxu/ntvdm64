@@ -67,7 +67,7 @@ set(lifecycle_worker_inputs
 )
 get_target_property(page_flags unit_obj_compat_wow_page_obj COMPILE_FLAGS)
 worker_unit("obj/tests/lifecycle/page-real.obj"
-  "${NTVDM_REPO}/test/integration/wow-class/mvdm_softpc_wow_page_domain_access.c" "${page_flags}")
+  "${NTVDM_REPO}/test/compat/wow/mvdm_softpc_wow_page_domain_access.c" "${page_flags}")
 list(APPEND lifecycle_worker_inputs obj/tests/lifecycle/page-real.obj)
 worker_paths(paths ${lifecycle_worker_inputs})
 file(GENERATE OUTPUT "${CMAKE_BINARY_DIR}/lifecycle-real-inputs.txt" CONTENT "$<JOIN:${paths},\n>\n")

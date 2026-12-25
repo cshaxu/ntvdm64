@@ -4,7 +4,7 @@
 #include <windows.h>
 #include <stdio.h>
 #include <string.h>
-#include "compat/include/storage.h"
+#include "compat/runtime/storage_interface.h"
 #include "lib-win32/file/output_interface.h"
 
 enum { MAX_BITMAP = 1048576, PIXEL_END = 1078 + 320 * 400 };
@@ -129,12 +129,12 @@ int wmain(int argc, wchar_t **argv)
     unsigned matches = 0;
     int result = 1;
     if (argc == 3 && !wcscmp(argv[1], L"--bitmap")) {
-        if (!win32_read_all(argv[2], 16777216u, &input, &size)) goto done;
+        if (!compat_runtime_win32_read_all(argv[2], 16777216u, &input, &size)) goto done;
         result = complete_bitmap(input, size) ? 0 : 2;
         goto done;
     }
     if (argc != 3) { fwprintf(stderr, L"Usage: winlogo WINBOOT.SYS NEW-LOGO.SYS or winlogo --bitmap FILE\n"); return 64; }
-    if (!win32_read_all(argv[1], 16777216u, &input, &size)) { fputs("Cannot read input (maximum 16 MiB).\n", stderr); goto done; }
+    if (!compat_runtime_win32_read_all(argv[1], 16777216u, &input, &size)) { fputs("Cannot read input (maximum 16 MiB).\n", stderr); goto done; }
     scratch = HeapAlloc(GetProcessHeap(), 0, MAX_BITMAP);
     selected = HeapAlloc(GetProcessHeap(), 0, MAX_BITMAP);
     if (!scratch || !selected) goto done;

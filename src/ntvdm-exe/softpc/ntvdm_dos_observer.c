@@ -1,5 +1,5 @@
 #include "ntvdm_dos_observer.h"
-#include "compat/include/mvdm_softpc_observation.h"
+#include "compat/worker/mvdm_softpc_observation_interface.h"
 #include "compat/include/guest_location.h"
 #include <nt_vdd.h>
 
@@ -75,7 +75,7 @@ static void record(USHORT psp, BOOL entering)
             GetSystemTimeAsFileTime(&now);
             CopyMemory(&e.event_filetime, &now, sizeof(now));
             e.event = DOS_OBSERVATION_ENTER;
-            e.direct = ntvdm_base_observation_direct();
+            e.direct = compat_worker_base_observation_direct();
             e.occurrence = ++o->serial;
             describe(o, &e);
             *slot = (ntvdm_dos_occurrence){e.occurrence, e.direct, psp};

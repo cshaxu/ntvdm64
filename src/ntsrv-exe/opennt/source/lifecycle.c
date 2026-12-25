@@ -235,7 +235,7 @@ DWORD OpenNtBaseServiceStartFrontend(ARGS,uint64_t window,BOOL borrowed,HANDLE *
         e=GetLastError();HeapFree(GetProcessHeap(),0,startup.lpAttributeList);startup.lpAttributeList=NULL;
     }
     if(!e && !UpdateProcThreadAttribute(startup.lpAttributeList,0,PROC_THREAD_ATTRIBUTE_HANDLE_LIST,h,sizeof(h),NULL,NULL))e=GetLastError();
-    if(!e)e=compat_product_path_w(L"system32\\ntcon.exe",image,ARRAYSIZE(image));
+    if(!e)e=compat_guest_fs_product_path_w(L"system32\\ntcon.exe",image,ARRAYSIZE(image));
     HANDLE child=NULL;
     if(!e){
         swprintf_s(args,ARRAYSIZE(args),L"ntcon.exe --session %p %p %p %d --id=%lu",h[0],h[1],h[2],!!borrowed,broker_run16_id);

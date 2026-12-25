@@ -1,4 +1,4 @@
-#include "compat/include/wow_native_environment.h"
+#include "compat/wow/wow_native_environment_interface.h"
 #include <stdio.h>
 
 int main(void)

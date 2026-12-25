@@ -18,16 +18,21 @@ const one = (image, markers = [], extra = {}) => ({ image, markers, ...extra });
 const mapOwner = (symbol, owner) => new RegExp('_' + symbol + '\\s+[^\\r\\n]*\\b' + owner.replace('.', '\\.') + '\\s*$', 'm');
 const range = (first, last) => Array.from({ length: last - first + 1 }, (_, index) => first + index);
 const bindings = [
-    ['base-resource', 'resources', 'server_resources', 'service', 'base_resource', 'BASE_RESOURCE errors=0 duplicates=1 closes=1'],
-    ['base-classifier-path', 'capture', 'launch_check', 'launcher', 'base_classifier_path', /CLASSIFIER_PATH failures=0 cases=3/],
-    ['base-vdm-config', 'config-command', 'server_config', 'service', 'base_vdm_config', 'BASE_VDM_CONFIG failures=0']
+    ['base-resource', 'resources', 'service', 'test/compat/server/resource_test.c',
+        'src/compat/server/server_resources.c', 'src/compat/server/base_resource_scope_interface.h',
+        'BASE_RESOURCE errors=0 duplicates=1 closes=1'],
+    ['base-classifier-path', 'capture', 'launcher', 'test/compat/base/classifier_path_test.c',
+        'src/compat/base/launch_check.c', 'src/compat/base/base_client_interface.h',
+        /CLASSIFIER_PATH failures=0 cases=3/],
+    ['base-vdm-config', 'config-command', 'service', 'test/compat/server/vdm_config_test.c',
+        'src/compat/server/server_config.c', 'src/compat/base/base_config_interface.h',
+        'BASE_VDM_CONFIG failures=0']
 ];
-const profiles = Object.fromEntries(bindings.map(([name, object, binding, role, source, marker]) => [name, {
-    productGraph: {x86: 'worker'}, binding,
+const profiles = Object.fromEntries(bindings.map(([name, object, role, source, provider, contract, marker]) => [name, {
+    productGraph: {x86: 'worker'}, binding: path.basename(provider, '.c'),
     unitComponent: 'compat', arches: ['x86', 'x64'], cases: [one(name, [marker])], before: arch => [
         ...(arch === 'x64' ? ['build/.ninja/msvc-x64-release/' + role + '/obj/opennt-base-bindings/' + object + '.obj'] : []),
-        'test/compat/' + source + '.c', 'src/compat/private/' + binding + '.c',
-        'src/compat/' + ({server_config:'private/base_config', server_resources:'include/base_resource_scope', launch_check:'include/base_client'})[binding] + '.h'
+        source, provider, contract
     ]
 }]));
 // The maintained fixture asserts correct decoding through the guest page tables.
@@ -89,14 +94,14 @@ Object.assign(profiles, {
         arches: ['x86', 'x64'],
         after: ['test/support/thread_join_fixture.h', 'src/ntvwm-exe/main.c',
             'src/ntvwm-exe/console_state.c', 'src/ntvwm-exe/execution.c',
-            'src/worker-base/input_watch.c', 'src/compat/private/publication.c'],
+            'src/worker-base/input_watch.c', 'src/compat/console/publication.c'],
         cases: [
             one('native-join', ['NATIVE-JOIN-PASS signal-failure wait-failure readiness thread-exit drain ownership membership'],
                 { unitComponent: 'ntvwm-exe', source: 'test/ntvwm-exe/native_join_test.c' }),
             one('input-watch-join', ['PASS input-watch join ownership'],
                 { unitComponent: 'worker-base', source: 'test/worker-base/input_watch_join_test.c' }),
             one('publication-join', ['PASS publication join ownership'],
-                { unitComponent: 'compat', source: 'test/compat/publication_join_test.c' })
+                { unitComponent: 'compat', source: 'test/compat/console/publication_join_test.c' })
         ]
     },
     'ntvwm-carrier-order': {
@@ -134,12 +139,12 @@ Object.assign(profiles, {
     'console-graphics-publication': {
         arches: ['x86', 'x64'], unitComponent: 'compat',
         cases: [one('console-graphics-publication', ['PASS graphics source: host flush publishes a valid unselected software-VGA DIB'],
-            { source: 'test/compat/console_graphics_publication_test.c' })]
+            { source: 'test/compat/console/graphics_publication_test.c' })]
     },
     'console-text-producer': {
         worker: true, target: 'console-text-producer-test.exe', unitComponent: 'compat',
         cases: [one('console-text-producer-test', ['PASS production text packer'],
-            { source: 'test/compat/console_text_producer_test.c' })]
+            { source: 'test/compat/console/text_producer_test.c' })]
     },
     ...Object.fromEntries([
         ['font', 'mvdm-host', 'test/mvdm-host/softpc.new/host/src/presentation_font.c.in',
@@ -240,8 +245,8 @@ Object.assign(profiles, {
         productGraph: { x86: 'worker', x64: 'launcher' },
         target: 'native-capture-test.exe', unitComponent: 'compat', arches: ['x86', 'x64'],
         cases: [one('native-capture-test', [/native capture bits=(32|64) checks=[1-9]\d* failures=0/],
-            { source: 'test/compat/native_capture_test.c' })],
-        after: ['src/compat/private/launch_check.c', 'src/compat/private/launch_dispatch.c', 'src/compat/private/launcher.c']
+            { source: 'test/integration/compat/native_capture_test.c' })],
+        after: ['src/compat/base/launch_check.c', 'src/compat/base/launch_dispatch.c', 'src/compat/base/launcher.c']
     },
     'rap-conversion-unit': {
         worker: true, target: 'rap-conversion-test.exe', unitComponent: 'non-mvdm',
@@ -356,8 +361,8 @@ Object.assign(profiles, {
     'remote-provider-unit': {
         worker: true, unitComponent: 'compat',
         cases: [one('remote-provider-test', ['PASS actual RAP provider objects: expected status and unchanged outputs'],
-            { source: 'test/compat/redirector_remote_unavailable_test.c' })],
-        after: ['src/compat/redirector_remote.c']
+            { source: 'test/compat/redirector/remote_unavailable_test.c' })],
+        after: ['src/compat/redirector/redirector_remote.c']
     },
     'ems-rollback': {
         worker: true, unitComponent: 'mvdm-host', artifacts: ['ems.inc'],
@@ -369,7 +374,7 @@ Object.assign(profiles, {
         worker: true, unitComponent: 'mvdm-host',
         cases: [one('sound-dma-physical', ['PASS 12 real DSP/CCPU transfers; SIGIO backpressure'],
             { source: 'test/integration/audio/sound_dma_physical_fixture.c' })],
-        after: [host + 'nt_sbdsp.c', host + 'stubs.c', 'src/compat/private/pcm.c', 'src/compat/include/sb_pcm.h', 'test/integration/audio/sound_dma_boundary.h']
+        after: [host + 'nt_sbdsp.c', host + 'stubs.c', 'src/compat/worker/pcm.c', 'src/compat/include/sb_pcm.h', 'test/integration/audio/sound_dma_boundary.h']
     },
     'pit2-gate': {
         worker: true, unitComponent: 'mvdm-host',
@@ -400,8 +405,8 @@ Object.assign(profiles, {
     'vdm-control-unit': {
         target: 'vdm_control_fixture', unitComponent: 'compat', arches: ['x86', 'x64'],
         cases: [one('vdm_control_fixture', ['PASS original NtVdmControl ABI, unavailable services and untouched data'],
-            { source: 'test/compat/vdm_control_test.c' })],
-        after: ['src/compat/private/monitor.c']
+            { source: 'test/compat/xp-abi/vdm_control_test.c' })],
+        after: ['src/compat/worker/monitor.c']
     },
     'suballoc-lifecycle': {
         unitComponent: 'mvdm-host',
@@ -417,7 +422,7 @@ Object.assign(profiles, {
         cases: [one('raw-disk-boundary-fixture', [
             'PASS original fixed/floppy read-write-verify-format: mapped and cached denied; invalid context denied; native traps sensitive; no real volume opened'
         ], { source: 'test/mvdm-host/softpc.new/host/src/raw_disk_boundary_test.c' })],
-        after: [host + 'nt_fdisk.c', host + 'nt_rflop.c', 'src/compat/private/guest_fs.c',
+        after: [host + 'nt_fdisk.c', host + 'nt_rflop.c', 'src/compat/guest-fs/guest_fs.c',
             ...['raw-fixed-handles', 'raw-fixed-io', 'raw-floppy-handles', 'raw-floppy-io']
                 .map(name => worker + '/oem-tests/' + name + '.inc')]
     },
@@ -437,7 +442,7 @@ Object.assign(profiles, {
                 name: 'case-' + id, args: () => [String(id)],
                 source: 'test/integration/ccpu/ccpu_monitor_boundary_fixture.c',
                 map: [mapOwner('virtual_device_trap', 'virtual.obj'), mapOwner('c_SasRegisterVirtualSelectors', 'ccpusas4.obj'),
-                    mapOwner('host_simulate', 'nt_cpu.obj'), mapOwner('mvdm_vm_bridge_bop', 'vm_bridge.obj')]
+                    mapOwner('host_simulate', 'nt_cpu.obj'), mapOwner('compat_vm_bridge_bop', 'vm_bridge.obj')]
             }))
     },
     'ccpu-stack-transition': {
@@ -535,7 +540,7 @@ Object.assign(profiles, {
         unitComponent: 'non-mvdm', worker: true, target: 'environment-projection-fixture.exe',
         cases: [one('environment-projection-fixture')],
         before: () => ['test/non-mvdm/base/win32/client/environment_projection_fixture.c',
-            'src/compat/private/launch_worker.c']
+            'src/compat/base/launch_worker.c']
     },
     'run16-launch-options': {
         unitComponent: 'run16-exe', worker: true, target: 'run16-launch-options-test.exe',
@@ -562,19 +567,19 @@ Object.assign(profiles, {
             one('nt-thread-alert-fixture', [], { copy: true, kind: 'host-reference' }),
             one('thread-start-arguments', [
                 'THREAD_START_ARGUMENTS invalid_before_after_init=4 uninitialized_rejected=1 repeated_install=1'
-            ], { unitComponent: 'compat', source: 'test/compat/thread_start_test.c' }),
+            ], { unitComponent: 'compat', source: 'test/compat/runtime/thread_start_test.c' }),
             one('softpc-event-thread-shutdown-fixture', [
                 'EVENT_ADMISSION failed_capture_retry=1 duplicate_rejected=1 tail_join=1 repeated_join=1 late_resume_rejected=1'
-            ], { unitComponent: 'compat', source: 'test/compat/softpc_event_thread_shutdown_fixture.c' }),
+            ], { unitComponent: 'compat', source: 'test/compat/worker/softpc_event_thread_shutdown_fixture.c' }),
             one('softpc-event-thread-shutdown-fixture', [
                 'EVENT_BEFORE_RESUME unstarted=1 repeated_join=1 late_resume_rejected=1 suspend_count_preserved=1'
             ], { name: 'softpc-event-thread-before-resume', args: () => ['--before-resume'],
-                unitComponent: 'compat', source: 'test/compat/softpc_event_thread_shutdown_fixture.c' }),
+                unitComponent: 'compat', source: 'test/compat/worker/softpc_event_thread_shutdown_fixture.c' }),
         ],
-        after: ['src/compat/private/lease.c', 'src/ntvdm-exe/session/session.c', 'src/compat/private/host_context.c',
-            'src/compat/private/arena.c', 'src/compat/private/event_thread.c',
-            'test/compat/softpc_event_thread_shutdown_fixture.c',
-            'src/compat/private/guest_threads.c', 'src/lib-win32/thread/thread.c', 'test/integration/thread_start_session_fixture.c',
+        after: ['src/compat/guest-memory/lease.c', 'src/ntvdm-exe/session/session.c', 'src/compat/worker/host_context.c',
+            'src/compat/guest-memory/arena.c', 'src/compat/worker/event_thread.c',
+            'test/compat/worker/softpc_event_thread_shutdown_fixture.c',
+            'src/compat/runtime/guest_threads.c', 'src/lib-win32/thread/thread.c', 'test/integration/thread_start_session_fixture.c',
             host + 'nt_thred.c', 'src/vdmredir-dll/source/mvdm_redirector_dll_entry.c',
             'test/integration/thread_start_module_fixture.c']
     },
@@ -726,12 +731,12 @@ Object.assign(profiles, {
     'wow-control-draw-resources': {
         arches: ['x86', 'x64'], unitComponent: 'compat',
         cases: [one('wow-control-draw-resources', ['WOW_CONTROL_DRAW_NATIVE state_preserved=1 handles_balanced=1'])],
-        after: ['src/compat/private/wow32/wow_window.c', 'test/compat/wow_control_draw_state_test.c']
+        after: ['src/compat/wow/wow_window.c', 'test/compat/wow/control_draw_state_test.c']
     },
     'clipboard-epoch': {
         arches: ['x86', 'x64'], unitComponent: 'mvdm-host',
         cases: [one('clipboard-epoch', ['assertions=71 failures=0 clears=6'])],
-        after: ['src/mvdm-host/wow32/wuclip.c', 'src/compat/wow_clipboard_epoch.c',
+        after: ['src/mvdm-host/wow32/wuclip.c', 'src/compat/wow/wow_clipboard_epoch.c',
             'test/mvdm-host/wow32/clipboard_epoch_test.c']
     },
     'frontend-base': {
@@ -850,89 +855,89 @@ Object.assign(profiles, {
     'wow-compat-worker-contracts': {
         worker: true, unitComponent: 'compat', cases: [
             one('wow-shared-clock-test', [/WOW_SHARED_CLOCK_PASS checks=[1-9]\d*/], {
-                source: 'test/compat/wow_shared_clock_test.c'
+                source: 'test/compat/wow/shared_clock_test.c'
             }),
             one('base-dispatch-test', ['PASS seven same-thread BASE callbacks'], {
-                source: 'test/compat/base_dispatch_test.c'
+                source: 'test/compat/base/dispatch_test.c'
             })
         ],
-        after: ['src/compat/include/wow_shared_clock.h', 'src/compat/private/launch_dispatch.c']
+        after: ['src/compat/wow/wow_shared_clock_interface.h', 'src/compat/base/launch_dispatch.c']
     },
     'softpc-firmware-resource-fixture': {
         unitComponent: 'compat', arches: ['x86', 'x64'],
         cases: [one('softpc-firmware-resource-fixture', ['PASS absent firmware'], {
-            source: 'test/compat/softpc_firmware_resource_fixture.c'
+            source: 'test/compat/worker/softpc_firmware_resource_fixture.c'
         })],
-        after: ['src/compat/private/firmware.c']
+        after: ['src/compat/worker/firmware.c']
     },
     'softpc-wow-boot-environment-fixture': {
         unitComponent: 'compat', arches: ['x86', 'x64'],
         cases: [one('softpc-wow-boot-environment-fixture', ['WOW-BOOT-ENVIRONMENT-PASS'], {
-            source: 'test/compat/softpc_wow_boot_environment_fixture.c', copy: true,
+            source: 'test/compat/guest-fs/softpc_wow_boot_environment_fixture.c', copy: true,
             args: out => [path.dirname(out)]
         })],
-        after: ['src/compat/private/guest_environment.c', 'src/compat/private/roots.c']
+        after: ['src/compat/guest-fs/guest_environment.c', 'src/compat/guest-fs/roots.c']
     },
     'software-video-publisher': {
         unitComponent: 'compat', arches: ['x86', 'x64'], timeout: 30000,
         cases: [one('software-video-publisher', ['PASS production publisher:',
             'PASS dirty epoch: 32 signals, one wake, explicit frame and dirty capture delivered'], {
-            source: 'test/compat/software_video_publisher_test.c'
+            source: 'test/compat/console/software_video_publisher_test.c'
         })],
-        after: ['src/compat/private/publication.c']
+        after: ['src/compat/console/publication.c']
     },
     'physical-mapping-units': {
         unitComponent: 'compat', arches: ['x86', 'x64'], cases: [
             one('physical-mapping-contract', ['NATIVE_EMS aliases=2 owners=2', 'NATIVE_MAPPING_MODEL owners=2',
-                'EMS lifecycle: cycles=32 zero_bytes=524288'], { source: 'test/compat/physical_mapping_test.c' }),
+                'EMS lifecycle: cycles=32 zero_bytes=524288'], { source: 'test/compat/guest-memory/physical_mapping_test.c' }),
             one('physical-mapping-lifetime', ['NATIVE_MAPPING_LIFETIME allocation_failures=2'], {
-                source: 'test/compat/physical_mapping_lifetime_test.c'
+                source: 'test/compat/guest-memory/physical_mapping_lifetime_test.c'
             })
         ],
-        after: ['src/compat/private/arena.c', 'src/compat/private/host_context.c', 'test/compat/physical_mapping_fixture.h']
+        after: ['src/compat/guest-memory/arena.c', 'src/compat/worker/host_context.c', 'test/compat/guest-memory/physical_mapping_fixture.h']
     },
     'rtl-counted-oem': {
         unitComponent: 'compat', arches: ['x86', 'x64'],
         cases: [one('rtl-counted-oem', ['PASS XP NULL/empty/nonempty', 'PASS counted OEM bytes',
-            'PASS thread-local TEB and cold/warm last error'], { source: 'test/compat/rtl_counted_oem_test.c' })],
-        after: ['src/compat/private/guest_threads.c']
+            'PASS thread-local TEB and cold/warm last error'], { source: 'test/compat/guest-fs/rtl_counted_oem_test.c' })],
+        after: ['src/compat/runtime/guest_threads.c']
     },
     'base-console-handle-contract': {
         unitComponent: 'compat', arches: ['x86', 'x64'],
         cases: [one('base-console-handle-contract', ['PASS: XP console mask'], {
-            source: 'test/compat/base_console_handle_test.c'
+            source: 'test/compat/base/handle_test.c'
         })],
-        after: ['src/compat/private/launch_dispatch.c']
+        after: ['src/compat/base/launch_dispatch.c']
     },
     'compat-worker-units': {
         worker: true, unitComponent: 'compat', cases: [
             one('console-bitmap-test', ['PASS local packed bitmap/palette'], {
-                source: 'test/compat/console_bitmap_test.c'
+                source: 'test/compat/console/bitmap_test.c'
             }),
             one('guest-environment-test', ['GUEST-ENVIRONMENT-ROOT-PASS'], {
-                source: 'test/compat/guest_environment_test.c'
+                source: 'test/compat/guest-fs/guest_environment_test.c'
             }),
             one('keyboard-origin-test', ['PASS serial overflow refusal and empty reset'], {
-                source: 'test/compat/keyboard_origin_test.c'
+                source: 'test/compat/console/keyboard_origin_test.c'
             }),
             one('ntioapi-completion-test', [/ntioapi completion: \d+ checks, 0 failures/], {
-                source: 'test/compat/ntioapi_completion_test.c', copy: true, args: out => [path.dirname(out)]
+                source: 'test/compat/xp-abi/ntioapi_completion_test.c', copy: true, args: out => [path.dirname(out)]
             }),
             one('common-system-root-test', ['COMMON-SYSTEM-ROOT-PASS'], {
-                source: 'test/compat/system_root_test.c', copy: true, args: out => [path.dirname(out)]
+                source: 'test/compat/guest-fs/system_root_test.c', copy: true, args: out => [path.dirname(out)]
             }),
             one('v7-pointer-test', ['PASS V7 AND/XOR'], {
-                source: 'test/compat/v7_pointer_test.c'
+                source: 'test/compat/console/v7_pointer_test.c'
             })
         ],
-        after: ['src/compat/private/dib.c', 'src/compat/private/guest_environment.c',
-            'src/compat/private/keyboard.c', 'src/compat/include/ntioapi.h',
-            'src/compat/private/roots.c', 'src/compat/private/console_window.c']
+        after: ['src/compat/console/dib.c', 'src/compat/guest-fs/guest_environment.c',
+            'src/compat/console/keyboard.c', 'src/compat/xp-abi/ntioapi.h',
+            'src/compat/guest-fs/roots.c', 'src/compat/console/console_window.c']
     },
     'ntioapi_native_fixture': {
         unitComponent: 'compat', arches: ['x86', 'x64'],
-        cases: [one('ntioapi_native_fixture', [], { source: 'test/compat/ntioapi_native_test.c' })],
-        after: ['src/compat/include/ntioapi.h', 'src/compat/private/guest_file_nt.c']
+        cases: [one('ntioapi_native_fixture', [], { source: 'test/compat/xp-abi/ntioapi_native_test.c' })],
+        after: ['src/compat/xp-abi/ntioapi.h', 'src/compat/guest-fs/guest_file_nt.c']
     },
     'application-search-test': {
         target: 'lib-win32-test-process-image-application-search',
@@ -990,7 +995,7 @@ Object.assign(profiles, {
         cases: [one('original-server-lifecycle-test', [
             'PASS: GetNextVDMCommand wait failure leaves no handle',
             'PASS: original first-VDM, record/command/directory capacity'], {
-            shortCwd: true, source: 'test/integration/broker/original_server_lifecycle.c',
+            shortCwd: true, source: 'test/compat/base/original_server_lifecycle.c',
             args: out => {
                 copyVerifiedGuestArchiveMembers(out, [
                     ['WINNT/SYSTEM32/MEM.EXE', 'MEM.EXE'],
@@ -1000,7 +1005,7 @@ Object.assign(profiles, {
                 return [];
             }
         })],
-        after: ['src/compat/private/launch_worker.c', 'src/compat/private/server_vdm.c',
+        after: ['src/compat/base/launch_worker.c', 'src/compat/server/server_vdm.c',
             'src/ntsrv-exe/opennt/source/base_dispatch.c']
     },
     'system-classifier': {
@@ -1032,7 +1037,7 @@ Object.assign(profiles, {
             one('keyboard_origin_return', [/PASS ignored release/, /PASS failed Console prepend/],
                 { source: 'test/mvdm-host/softpc.new/host/src/keyboard_origin_return_test.c' })
         ], after: ['src/mvdm-host/softpc.new/host/src/nt_event.c',
-            'src/mvdm-host/softpc.new/base/keymouse/keyba.c', 'src/compat/private/keyboard.c']
+            'src/mvdm-host/softpc.new/base/keymouse/keyba.c', 'src/compat/console/keyboard.c']
     },
     'softpc-text-video': {
         worker: true, unitComponent: 'mvdm-host', target: 'softpc-text-video-test.exe',
@@ -1043,8 +1048,8 @@ Object.assign(profiles, {
     'v7-graphics': {
         worker: true, unitComponent: 'compat', target: 'v7-graphics-test.exe',
         cases: [one('v7-graphics-test', ['PASS Video7 surface readiness, restoration and batched publication'],
-            { source: 'test/compat/v7_graphics_test.c' })],
-        after: ['src/compat/private/dib.c', 'src/compat/private/vga.c', 'src/compat/private/console_window.c']
+            { source: 'test/compat/console/v7_graphics_test.c' })],
+        after: ['src/compat/console/dib.c', 'src/compat/console/vga.c', 'src/compat/console/console_window.c']
     },
     'worker-shutdown': {
         worker: true, unitComponent: 'ntvdm-exe', target: 'worker-shutdown-test.exe',
@@ -1056,19 +1061,19 @@ Object.assign(profiles, {
         unitComponent: 'wow32-dll',
         cases: [one('wow_callback_frame_abi_test', [
             'WOW_CALLBACK_CONTROL_ABI stack_delta=0', 'WOW_CALLBACK_CONTROL inactive=0 active=7'
-        ], { source: 'test/compat/wow_callback_frame_lease_test.c' })],
-        after: ['src/compat/private/wow32/callback.c', 'src/compat/private/wow_callback_frame_lease.h']
+        ], { source: 'test/compat/wow/callback_frame_lease_test.c' })],
+        after: ['src/compat/wow/callback.c', 'src/compat/xp-abi/wow_callback_frame_lease.h']
     },
     'wow-callback-frame': {
         arches: ['x86', 'x64'], unitComponent: 'compat',
         cases: [one('wow_callback_frame_test', ['WOW_CALLBACK_CONTROL inactive=0 active=7'])],
-        after: ['src/compat/private/wow32/callback.c', 'test/compat/wow_callback_frame_lease_test.c',
-            'src/compat/private/wow_callback_frame_lease.h']
+        after: ['src/compat/wow/callback.c', 'test/compat/wow/callback_frame_lease_test.c',
+            'src/compat/xp-abi/wow_callback_frame_lease.h']
     },
     'guest-memory': {
         arches: ['x86', 'x64'], cases: [
             one('guest_memory_lease_boundary_test', [], { copy: true, unitComponent: 'compat',
-                source: 'test/compat/guest_memory_lease_boundary_test.c' }),
+                source: 'test/compat/guest-memory/guest_memory_lease_boundary_test.c' }),
             one('guest_memory_lease_test', [], { copy: true, unitComponent: 'ntvdm-exe',
                 source: 'test/ntvdm-exe/session/guest_memory_lease_test.c' }),
             one('guest_memory_coordination_test', [], { copy: true, unitComponent: 'mvdm-host',
@@ -1077,8 +1082,8 @@ Object.assign(profiles, {
                 source: 'test/mvdm-host/dos/dem/dem_handle_io_test.c' }),
             one('guest_location_test', [], { copy: true, unitComponent: 'mvdm-host',
                 source: 'test/mvdm-host/softpc.new/base/ccpu386/guest_location_test.c' })
-        ], after: ['src/compat/private/lease.c', 'src/compat/private/address.c',
-            'src/ntvdm-exe/session/session.c', 'src/compat/private/host_context.c', 'test/support/guest_memory_provider.h']
+        ], after: ['src/compat/guest-memory/lease.c', 'src/compat/guest-memory/address.c',
+            'src/ntvdm-exe/session/session.c', 'src/compat/worker/host_context.c', 'test/support/guest_memory_provider.h']
     }
 });
 if (spc486) {

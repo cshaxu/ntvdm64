@@ -1,7 +1,7 @@
 #include "input_watch.h"
 
 struct worker_base_input_watch {
-    compat_input_readiness readiness;
+    compat_console_input_readiness readiness;
     HANDLE console,worker,task,stop,thread,source;
     BOOL changed;
     worker_base_input_ready_fn ready,task_close;
@@ -17,7 +17,7 @@ DWORD worker_base_input_watch_bind(worker_base_input_watch *w,HANDLE source)
     if(!w)return ERROR_INVALID_PARAMETER;
     if(source && !DuplicateHandle(GetCurrentProcess(),source,GetCurrentProcess(),
         &next,SYNCHRONIZE,FALSE,0))return GetLastError();
-    compat_input_readiness *r=&w->readiness;
+    compat_console_input_readiness *r=&w->readiness;
     EnterCriticalSection(&r->lock);
     DWORD error=r->error;
     if(!error) {
@@ -33,7 +33,7 @@ DWORD worker_base_input_watch_bind(worker_base_input_watch *w,HANDLE source)
 static DWORD WINAPI listen_input(void *context)
 {
     worker_base_input_watch *w=context;
-    compat_input_readiness *r=&w->readiness;
+    compat_console_input_readiness *r=&w->readiness;
     HANDLE waits[6]={w->stop,r->rearm},active=NULL;
     DWORD count=2,error=0;
     if(w->console)waits[count++]=w->console;
@@ -83,7 +83,7 @@ static DWORD WINAPI listen_input(void *context)
     return error;
 }
 
-compat_input_readiness *worker_base_input_watch_readiness(worker_base_input_watch *w)
+compat_console_input_readiness *worker_base_input_watch_readiness(worker_base_input_watch *w)
 {return w ? &w->readiness : NULL;}
 
 void worker_base_input_watch_destroy(worker_base_input_watch *w)

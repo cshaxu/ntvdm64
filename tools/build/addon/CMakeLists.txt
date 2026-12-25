@@ -54,7 +54,7 @@ foreach(id IN ITEMS cab grp hash ini lnk pif szdd winpath reg locale winlogo)
   endforeach()
   set(shared)
   if(id MATCHES "^(cab|grp|ini|lnk|pif|szdd|winpath|reg|winlogo)$")
-    list(APPEND ${id}_inputs src/compat/include/storage.h)
+    list(APPEND ${id}_inputs src/compat/runtime/storage_interface.h)
     if(NOT id STREQUAL "cab")
       list(APPEND ${id}_inputs src/lib-win32/file/output_interface.h)
     endif()
@@ -66,7 +66,7 @@ foreach(id IN ITEMS cab grp hash ini lnk pif szdd winpath reg locale winlogo)
   endif()
   if(id STREQUAL "winpath")
     list(APPEND shared lib-ini)
-    list(APPEND winpath_inputs src/compat/include/process_path.h)
+    list(APPEND winpath_inputs src/compat/base/process_path_interface.h)
   endif()
   if(id STREQUAL "pif")
     list(APPEND ${id}_inputs "src/non-mvdm/public/internal/shell/inc/pif.h")
@@ -245,10 +245,10 @@ add_custom_target(w9xfat-tests
   DEPENDS w9xfat VERBATIM)
 
 # Independently admitted Unicode VDD; shares the existing driver receipt path.
-set(lfn_vdd_inputs src/addon/win9x-drv/w9xlfn/dll/dem-local.h src/compat/include/ntioapi.h src/compat/private/guest_file_nt.h
+set(lfn_vdd_inputs src/addon/win9x-drv/w9xlfn/dll/dem-local.h src/compat/xp-abi/ntioapi.h src/compat/guest-fs/guest_file_nt_interface.h
   src/mvdm-host/dos/dem/demlfn.h
   src/addon/win9x-drv/w9xlfn/dll/dem-local.c
-  src/mvdm-host/dos/dem/demlfn.c src/compat/private/ntrtl.h src/compat/private/winbasep.h
+  src/mvdm-host/dos/dem/demlfn.c src/compat/xp-abi/ntrtl.h src/compat/xp-abi/winbasep.h
   src/addon/win9x-drv/w9xlfn/dll/w9xlfn.c src/addon/win9x-drv/w9xlfn/dll/request.h
   tools/build/addon/w9xlfn/CMakeLists.txt tools/build/addon/w9xlfn/build.cmd
   tools/build/BuildTree.cmake)

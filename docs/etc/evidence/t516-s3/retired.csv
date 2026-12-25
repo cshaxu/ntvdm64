@@ -1,0 +1,8 @@
+before,reason
+test/compat/wow_dialog_creation_entry_fixture.c,test/integration/wow-controls/wow_native_boundary_fixture.c wow_dialog_creation_entry_fixture
+test/compat/wow_dialog_keyboard_entry_fixture.c,test/integration/wow-controls/wow_native_boundary_fixture.c wow_dialog_keyboard_entry_fixture
+test/compat/wow_input_plan_scale_fixture.c,test/compat/wow/input_membership_fixture.c task_input.h and actual lifetime test in test/integration/wow-host/wow_input_lifetime_fixture.c (deleted algorithm benchmark is obsolete)
+test/compat/wow_native_resolution.c,test/integration/wow-controls/wow_native_boundary_fixture.c wow_native_resolution_fixture (old private FillWindow resolver removed; no resolver performance claim)
+test/compat/verify-native-resolution.cmake,test/integration/wow-controls/wow_native_boundary_fixture.c wow_native_resolution_fixture (retired unused resolver-only runner)
+test/integration/observation/setup_volume_trace.c,Not compiled: setup_raw_guard already replaced guest_fs.obj; guest_files.c and volume helpers removed. Keep actual Setup disk trace and raw guard.
+test/integration/wow-bitmap/bitmap-native-fixture.h,Unreferenced retired NT4 support header; keep real bitmap_bindings_test.c and wow-bitmap integration

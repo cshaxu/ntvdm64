@@ -1,0 +1,270 @@
+/* Real production adapter, controlled input queue. No desktop or guest. */
+#include <windows.h>
+#include <stdio.h>
+#include <string.h>
+#include "common/base_srv/base_rpc_client.h"
+#include "conapi.h"
+#include "compat/include/host_context.h"
+#include "compat/console/console_mouse_interface.h"
+#include "compat/include/mvdm_keyboard_history.h"
+typedef BOOL (WINAPI *compat_console_test_xp_register_console_vdm)(DWORD, HANDLE, HANDLE, HANDLE,
+    DWORD, LPDWORD, PVOID *, LPWSTR, DWORD, COORD, PVOID *);
+_Static_assert(_Generic(&RegisterConsoleVDM, compat_console_test_xp_register_console_vdm: 1, default: 0),
+    "XP RegisterConsoleVDM signature");
+static INPUT_RECORD compat_console_test_queue[1024];
+static DWORD compat_console_test_queued, compat_console_test_position, compat_console_test_reads;
+static DWORD compat_console_test_mouse_capacity=256;
+static BOOL compat_console_test_batch_read(HANDLE h,PINPUT_RECORD out,DWORD capacity,LPDWORD count)
+{
+    DWORD take=min(capacity,compat_console_test_queued-compat_console_test_position);
+    (void)h; ++compat_console_test_reads;
+    memcpy(out,compat_console_test_queue+compat_console_test_position,take*sizeof(*out));compat_console_test_position+=take;*count=take;
+    return TRUE;
+}
+#define compat_console_read_input compat_console_test_batch_read
+#define compat_console_softpc_mouse_capacity compat_console_test_batch_mouse_capacity
+#include "../../../src/compat/console/pc_input.c"
+DWORD compat_console_test_batch_mouse_capacity(mvdm_mouse_bridge *state)
+{ (void)state;return compat_console_test_mouse_capacity; }
+/* No frontend is bound by this controlled-queue fixture. */
+void OpenNtBaseClientSetCommandBinding(opennt_base_console_activate ready,
+    struct compat_console_activation *context)
+{ (void)ready;(void)context; }
+DWORD OpenNtBaseClientWaitFrontend(HANDLE *p,HANDLE *s,DWORD *g,HANDLE *r)
+{ (void)p;(void)s;(void)g;(void)r;return ERROR_NOT_SUPPORTED; }
+DWORD OpenNtBaseClientWorkerFrontendCapability(HANDLE *capability)
+{ *capability=NULL;return ERROR_NOT_SUPPORTED; }
+DWORD OpenNtBaseClientAcquireConsoleContext(HANDLE frontend,HANDLE *capability)
+{ (void)frontend;*capability=NULL;return ERROR_NOT_SUPPORTED; }
+BOOL CntrlHandler(ULONG type) { (void)type;return FALSE; }
+#define COMPAT_CONSOLE_TEST_CHECK(x) do { if(!(x)) { printf("FAIL line=%d error=%lu\n",__LINE__,GetLastError());return 1; } } while(0)
+static int compat_console_test_verify_registration(void)
+{
+    compat_host_context context = {0};
+    SMALL_RECT rect = {0, 0, 1, 0};
+    COORD extent = {2, 1};
+    PVOID state = NULL, buffer = NULL, original;
+    DWORD bytes = 99;
+    HANDLE error_event;
+    BOOL registered;
+
+    COMPAT_CONSOLE_TEST_CHECK(!InvalidateConsoleDIBits(INVALID_HANDLE_VALUE, &rect));
+    COMPAT_CONSOLE_TEST_CHECK(GetLastError() == ERROR_INVALID_HANDLE);
+    COMPAT_CONSOLE_TEST_CHECK(COMPAT_WORKER_HOST_CONTEXT_BIND(&context));
+    COMPAT_CONSOLE_TEST_CHECK(!RegisterConsoleVDM(CONSOLE_REGISTER_VDM, NULL, NULL, NULL, 0,
+        &bytes, &state, NULL, 0, extent, &buffer));
+    COMPAT_CONSOLE_TEST_CHECK(GetLastError() == ERROR_INVALID_HANDLE);
+
+    context.state = COMPAT_WORKER_HOST_CONTEXT_ACTIVE;
+    error_event = CreateEventW(NULL, TRUE, FALSE, NULL);
+    COMPAT_CONSOLE_TEST_CHECK(error_event != NULL);
+    registered = RegisterConsoleVDM(CONSOLE_REGISTER_VDM, NULL, NULL, error_event, 0,
+        &bytes, &state, NULL, 0, extent, &buffer);
+    COMPAT_CONSOLE_TEST_CHECK(CloseHandle(error_event));
+    COMPAT_CONSOLE_TEST_CHECK(registered);
+    COMPAT_CONSOLE_TEST_CHECK(bytes == 0 && state == NULL && buffer != NULL);
+    original = buffer;
+    ((BYTE *)buffer)[0] = 'K';
+    COMPAT_CONSOLE_TEST_CHECK(RegisterConsoleVDM(CONSOLE_UNREGISTER_VDM, NULL, NULL, NULL, 0,
+        &bytes, &state, NULL, 0, extent, &buffer));
+    COMPAT_CONSOLE_TEST_CHECK(RegisterConsoleVDM(CONSOLE_REGISTER_VDM, NULL, NULL, NULL, 0,
+        &bytes, &state, NULL, 0, extent, &buffer));
+    COMPAT_CONSOLE_TEST_CHECK(buffer == original && ((BYTE *)buffer)[0] == 'K');
+
+    COMPAT_CONSOLE_TEST_CHECK(!InvalidateConsoleDIBits(INVALID_HANDLE_VALUE, &rect));
+    COMPAT_CONSOLE_TEST_CHECK(GetLastError() == ERROR_CALL_NOT_IMPLEMENTED);
+    SetLastError(ERROR_SUCCESS);
+    SetLastConsoleEventActive();
+    COMPAT_CONSOLE_TEST_CHECK(GetLastError() == ERROR_CALL_NOT_IMPLEMENTED);
+    COMPAT_CONSOLE_TEST_CHECK(COMPAT_WORKER_HOST_CONTEXT_UNBIND(&context));
+    compat_worker_host_context_dispose(&context);
+    puts("PASS registration, unregister backing lifetime and invalidation fallback");
+    return 0;
+}
+static void compat_console_test_reset(DWORD count)
+{
+    ZeroMemory(compat_console_test_queue,sizeof(compat_console_test_queue));compat_console_test_queued=count;compat_console_test_position=compat_console_test_reads=0;
+}
+int main(void)
+{
+    INPUT_RECORD out[NTVDM_PC_INPUT_RECORDS+1];
+    DWORD got,i,total,batches;
+    HANDLE input=(HANDLE)1;
+    compat_console_test_reset(5);
+    for(i=0;i<5;++i)compat_console_test_queue[i].EventType=MOUSE_EVENT;
+    compat_console_test_mouse_capacity=0;
+    COMPAT_CONSOLE_TEST_CHECK(ntvdm_console_read_pc_input(input,out,NTVDM_PC_INPUT_RECORDS,&got,CONSOLE_READ_NOWAIT));
+    COMPAT_CONSOLE_TEST_CHECK(!got && !compat_console_test_position && !compat_console_test_reads);
+    compat_console_test_mouse_capacity=2;
+    COMPAT_CONSOLE_TEST_CHECK(ntvdm_console_read_pc_input(input,out,NTVDM_PC_INPUT_RECORDS,&got,CONSOLE_READ_NOWAIT));
+    COMPAT_CONSOLE_TEST_CHECK(got==2 && compat_console_test_position==2 && compat_console_test_reads==1);
+    compat_console_test_mouse_capacity=256;
+    COMPAT_CONSOLE_TEST_CHECK(ntvdm_console_read_pc_input(input,out,NTVDM_PC_INPUT_RECORDS,&got,CONSOLE_READ_NOWAIT));
+    COMPAT_CONSOLE_TEST_CHECK(got==3 && compat_console_test_position==5);
+    printf("BATCH-PRESSURE full queue consumes nothing; partial capacity and recovery PASS\n");
+    compat_console_test_reset(1000);
+    for(i=0;i<compat_console_test_queued;++i) {
+        compat_console_test_queue[i].EventType=MOUSE_EVENT;
+        compat_console_test_queue[i].Event.MouseEvent.dwMousePosition.X=(SHORT)i;
+        compat_console_test_queue[i].Event.MouseEvent.dwButtonState=(i%3==1) ? 1 : 0;
+        compat_console_test_queue[i].Event.MouseEvent.dwEventFlags=MOUSE_MOVED;
+    }
+    for(total=batches=0;total<1000;++batches) {
+        memset(out,0x55,sizeof(out));
+        COMPAT_CONSOLE_TEST_CHECK(ntvdm_console_read_pc_input(input,out,NTVDM_PC_INPUT_RECORDS,&got,CONSOLE_READ_NOWAIT));
+        COMPAT_CONSOLE_TEST_CHECK(got==5);
+        for(i=0;i<got;++i) COMPAT_CONSOLE_TEST_CHECK(!memcmp(&out[i],&compat_console_test_queue[total+i],sizeof(out[i])));
+        COMPAT_CONSOLE_TEST_CHECK(out[NTVDM_PC_INPUT_RECORDS].EventType==0x5555);
+        total+=got;
+    }
+    COMPAT_CONSOLE_TEST_CHECK(batches==200 && compat_console_test_reads==200);
+    printf("BATCH-MOUSE 1000 records / 200 reads; order, buttons, bounds PASS\n");
+    COMPAT_CONSOLE_TEST_CHECK(ntvdm_console_read_pc_input(input,out,NTVDM_PC_INPUT_RECORDS,&got,CONSOLE_READ_NOWAIT) && got==0);
+    COMPAT_CONSOLE_TEST_CHECK(compat_console_test_reads==201);
+    compat_console_test_reset(1000);
+    for(i=0;i<compat_console_test_queued;++i) {
+        compat_console_mouse_input mouse={0};
+        mouse.width=640;mouse.height=400;
+        mouse.action=COMPAT_CONSOLE_MOUSE_MOVE;
+        mouse.dx=(int)i-500;mouse.dy=500-(int)i;mouse.buttons=(WORD)(i%4);
+        if(!i) {mouse.action=CONSOLE_MOUSE_ENTER;mouse.dx=mouse.dy=mouse.buttons=0;}
+        if(i==compat_console_test_queued-1) {ZeroMemory(&mouse,sizeof(mouse));mouse.action=CONSOLE_MOUSE_LEAVE;}
+        COMPAT_CONSOLE_TEST_CHECK(compat_console_mouse_input_valid(&mouse));
+        compat_console_test_queue[i].EventType=CONSOLE_INPUT_RELATIVE_MOUSE;
+        memcpy(&compat_console_test_queue[i].Event,&mouse,sizeof(mouse));
+    }
+    for(total=batches=0;total<compat_console_test_queued;++batches) {
+        COMPAT_CONSOLE_TEST_CHECK(ntvdm_console_read_pc_input(input,out,NTVDM_PC_INPUT_RECORDS,&got,CONSOLE_READ_NOWAIT));
+        COMPAT_CONSOLE_TEST_CHECK(got==5);
+        for(i=0;i<got;++i)COMPAT_CONSOLE_TEST_CHECK(!memcmp(&out[i],&compat_console_test_queue[total+i],sizeof(out[i])));
+        total+=got;
+    }
+    COMPAT_CONSOLE_TEST_CHECK(batches==200 && compat_console_test_reads==200);
+    printf("BATCH-RELATIVE 1000 records / 200 reads; signed motion, buttons, enter/leave PASS\n");
+    compat_console_test_reset(5);
+    for(i=0;i<5;++i) {
+        compat_console_test_queue[i].EventType=KEY_EVENT;
+        compat_console_test_queue[i].Event.KeyEvent.bKeyDown=TRUE;
+        compat_console_test_queue[i].Event.KeyEvent.wRepeatCount=1;
+        compat_console_test_queue[i].Event.KeyEvent.uChar.UnicodeChar=L'a';
+    }
+    COMPAT_CONSOLE_TEST_CHECK(!ntvdm_console_read_pc_input(input,out,NTVDM_PC_INPUT_RECORDS-1,&got,CONSOLE_READ_NOWAIT));
+    COMPAT_CONSOLE_TEST_CHECK(GetLastError()==ERROR_INVALID_PARAMETER && compat_console_test_position==0);
+    COMPAT_CONSOLE_TEST_CHECK(ntvdm_console_read_pc_input(input,out,NTVDM_PC_INPUT_RECORDS,&got,CONSOLE_READ_NOWAIT));
+    COMPAT_CONSOLE_TEST_CHECK(got==10 && compat_console_test_position==5 && compat_console_test_reads==1);
+    for(i=0;i<got;i+=2) {
+        COMPAT_CONSOLE_TEST_CHECK(out[i].Event.KeyEvent.bKeyDown && !out[i+1].Event.KeyEvent.bKeyDown);
+        COMPAT_CONSOLE_TEST_CHECK(out[i].Event.KeyEvent.wVirtualScanCode && out[i].Event.KeyEvent.wVirtualScanCode==out[i+1].Event.KeyEvent.wVirtualScanCode);
+    }
+    compat_console_test_reset(5);
+    compat_console_test_queue[0].EventType=MOUSE_EVENT;compat_console_test_queue[0].Event.MouseEvent.dwButtonState=1;
+    compat_console_test_queue[1].EventType=KEY_EVENT;compat_console_test_queue[1].Event.KeyEvent.bKeyDown=TRUE;compat_console_test_queue[1].Event.KeyEvent.uChar.UnicodeChar=L'a';
+    compat_console_test_queue[2].EventType=FOCUS_EVENT;compat_console_test_queue[2].Event.FocusEvent.bSetFocus=FALSE;
+    compat_console_test_queue[3].EventType=MOUSE_EVENT;
+    compat_console_test_queue[4].EventType=KEY_EVENT;compat_console_test_queue[4].Event.KeyEvent.wVirtualScanCode=0x1e;compat_console_test_queue[4].Event.KeyEvent.wVirtualKeyCode='A';
+    COMPAT_CONSOLE_TEST_CHECK(ntvdm_console_read_pc_input(input,out,NTVDM_PC_INPUT_RECORDS,&got,CONSOLE_READ_NOWAIT));
+    COMPAT_CONSOLE_TEST_CHECK(got==6 && out[0].Event.MouseEvent.dwButtonState==1);
+    COMPAT_CONSOLE_TEST_CHECK(out[1].Event.KeyEvent.bKeyDown && !out[2].Event.KeyEvent.bKeyDown);
+    COMPAT_CONSOLE_TEST_CHECK(out[3].EventType==FOCUS_EVENT && out[4].EventType==MOUSE_EVENT && !out[4].Event.MouseEvent.dwButtonState);
+    COMPAT_CONSOLE_TEST_CHECK(out[5].EventType==KEY_EVENT &&
+        !memcmp(&out[5].Event.KeyEvent,&compat_console_test_queue[4].Event.KeyEvent,sizeof(KEY_EVENT_RECORD)));
+    compat_console_test_reset(5);
+    compat_console_test_queue[0].EventType=KEY_EVENT;compat_console_test_queue[0].Event.KeyEvent.bKeyDown=TRUE;
+    compat_console_test_queue[0].Event.KeyEvent.wVirtualKeyCode=VK_RETURN;compat_console_test_queue[0].Event.KeyEvent.dwControlKeyState=LEFT_ALT_PRESSED;
+    compat_console_test_queue[0].Event.KeyEvent.wVirtualScanCode=0x1c;
+    compat_console_test_queue[1]=compat_console_test_queue[0];compat_console_test_queue[1].Event.KeyEvent.bKeyDown=FALSE;compat_console_test_queue[1].Event.KeyEvent.dwControlKeyState=0;
+    for(i=2;i<5;++i) {compat_console_test_queue[i].EventType=MOUSE_EVENT;compat_console_test_queue[i].Event.MouseEvent.dwMousePosition.X=(SHORT)i;}
+    ZeroMemory(out,sizeof(out));
+    COMPAT_CONSOLE_TEST_CHECK(ntvdm_console_read_pc_input(input,out,NTVDM_PC_INPUT_RECORDS,&got,CONSOLE_READ_NOWAIT) && got==5 && compat_console_test_reads==1);
+    for(i=0;i<got;++i) COMPAT_CONSOLE_TEST_CHECK(!memcmp(&out[i],&compat_console_test_queue[i],sizeof(out[i])));
+    compat_console_test_reset(4);
+    for(i=0;i<4;++i) {
+        compat_console_test_queue[i].EventType=KEY_EVENT;
+        compat_console_test_queue[i].Event.KeyEvent.bKeyDown=(i%2u)==0u;
+        compat_console_test_queue[i].Event.KeyEvent.wVirtualKeyCode=VK_RETURN;
+        compat_console_test_queue[i].Event.KeyEvent.wVirtualScanCode=0x1c;
+        compat_console_test_queue[i].Event.KeyEvent.dwControlKeyState=RIGHT_ALT_PRESSED |
+            (i>=2u ? LEFT_CTRL_PRESSED : 0u);
+    }
+    ZeroMemory(out,sizeof(out));
+    COMPAT_CONSOLE_TEST_CHECK(ntvdm_console_read_pc_input(input,out,NTVDM_PC_INPUT_RECORDS,&got,CONSOLE_READ_NOWAIT) && got==4 && compat_console_test_reads==1);
+    for(i=0;i<got;++i) COMPAT_CONSOLE_TEST_CHECK(!memcmp(&out[i],&compat_console_test_queue[i],sizeof(out[i])));
+    compat_console_test_reset(4);
+    for(i=0;i<4;++i) {
+        compat_console_test_queue[i].EventType=KEY_EVENT;compat_console_test_queue[i].Event.KeyEvent.wRepeatCount=1;
+        compat_console_test_queue[i].Event.KeyEvent.bKeyDown=i<2;
+        compat_console_test_queue[i].Event.KeyEvent.wVirtualKeyCode=(i==0 || i==3) ? VK_MENU : VK_RETURN;
+        compat_console_test_queue[i].Event.KeyEvent.wVirtualScanCode=(i==0 || i==3) ? 0x38 : 0x1c;
+        compat_console_test_queue[i].Event.KeyEvent.dwControlKeyState=i==3 ? 0 : LEFT_ALT_PRESSED;
+    }
+    COMPAT_CONSOLE_TEST_CHECK(ntvdm_console_read_pc_input(input,out,NTVDM_PC_INPUT_RECORDS,&got,CONSOLE_READ_NOWAIT));
+    COMPAT_CONSOLE_TEST_CHECK(got==4 && !memcmp(out,compat_console_test_queue,4*sizeof(*out)));
+    /* Character-bearing scanless records must retain text semantics even
+     * when Console/RDP supplies an ordinary virtual key instead of VK_PACKET. */
+    {
+        HKL prior=GetKeyboardLayout(0),us=LoadKeyboardLayoutW(L"00000409",0);
+        const WCHAR chars[]=L":;!?_+Aa";
+        COMPAT_CONSOLE_TEST_CHECK(us && ActivateKeyboardLayout(us,0));
+        memset(&nt_keyboard_history,0,sizeof(nt_keyboard_history));
+        compat_console_test_reset(5);
+        memset(out,0x55,sizeof(out));
+        for(i=0;i<5;++i) {
+            compat_console_test_queue[i].EventType=KEY_EVENT;
+            compat_console_test_queue[i].Event.KeyEvent=(KEY_EVENT_RECORD){TRUE,3,VK_PACKET,0,L'A',0};
+        }
+        COMPAT_CONSOLE_TEST_CHECK(ntvdm_console_read_pc_input(input,out,NTVDM_PC_INPUT_RECORDS,&got,CONSOLE_READ_NOWAIT));
+        COMPAT_CONSOLE_TEST_CHECK(got==20 && nt_keyboard_history.issued==got && out[got].EventType==0x5555);
+        for(i=0;i<got;++i)COMPAT_CONSOLE_TEST_CHECK(out[i].EventType==KEY_EVENT);
+        memset(&nt_keyboard_history,0,sizeof(nt_keyboard_history));
+        for(i=0;chars[i];++i) {
+            SHORT mapping=VkKeyScanExW(chars[i],us);
+            DWORD j,character_down=0;
+            compat_console_test_reset(1);compat_console_test_queue[0].EventType=KEY_EVENT;
+            compat_console_test_queue[0].Event.KeyEvent.bKeyDown=TRUE;
+            compat_console_test_queue[0].Event.KeyEvent.wVirtualKeyCode=(WORD)(mapping&255);compat_console_test_queue[0].Event.KeyEvent.wRepeatCount=3;
+            compat_console_test_queue[0].Event.KeyEvent.uChar.UnicodeChar=chars[i];
+            COMPAT_CONSOLE_TEST_CHECK(ntvdm_console_read_pc_input(input,out,NTVDM_PC_INPUT_RECORDS,&got,CONSOLE_READ_NOWAIT));
+            for(j=0;j<got;++j)if(out[j].Event.KeyEvent.bKeyDown &&
+                out[j].Event.KeyEvent.wVirtualKeyCode==(WORD)(mapping&255)) {
+                COMPAT_CONSOLE_TEST_CHECK(!!(out[j].Event.KeyEvent.dwControlKeyState&SHIFT_PRESSED)==!!(mapping&0x100));
+                COMPAT_CONSOLE_TEST_CHECK(out[j].Event.KeyEvent.uChar.UnicodeChar==chars[i]);COMPAT_CONSOLE_TEST_CHECK(out[j].Event.KeyEvent.wRepeatCount==3);
+                ++character_down;
+            }
+            COMPAT_CONSOLE_TEST_CHECK(character_down==1);
+            compat_console_test_queue[0].Event.KeyEvent.bKeyDown=FALSE;compat_console_test_position=0;
+            COMPAT_CONSOLE_TEST_CHECK(ntvdm_console_read_pc_input(input,out,NTVDM_PC_INPUT_RECORDS,&got,CONSOLE_READ_NOWAIT));
+            COMPAT_CONSOLE_TEST_CHECK(got==0);
+        }
+        const DWORD modifiers[]={LEFT_CTRL_PRESSED,RIGHT_CTRL_PRESSED,LEFT_ALT_PRESSED,RIGHT_ALT_PRESSED};
+        for(DWORD m=0;m<ARRAYSIZE(modifiers);++m) {
+            DWORD modifier=modifiers[m];
+            KEY_EVENT_RECORD key={TRUE,1,'X',0,L'x',modifier};
+            COMPAT_CONSOLE_TEST_CHECK(compat_console_nt_rdp_normalize_key(&key,out)==1);
+            COMPAT_CONSOLE_TEST_CHECK(out[0].Event.KeyEvent.wVirtualKeyCode=='X' &&
+                out[0].Event.KeyEvent.dwControlKeyState==modifier &&
+                out[0].Event.KeyEvent.wVirtualScanCode!=0);
+        }
+        COMPAT_CONSOLE_TEST_CHECK(ActivateKeyboardLayout(prior,0));
+    }
+    printf("BATCH-SCANLESS-TEXT punctuation/case/modifiers/key-up PASS\n");
+    printf("BATCH-KEY expansion/mixed-order/capacity/Alt-Enter PASS\n");
+    memset(&nt_keyboard_history,0,sizeof(nt_keyboard_history));compat_console_test_reset(2);
+    compat_console_test_queue[0].EventType=KEY_EVENT;compat_console_test_queue[0].Event.KeyEvent.bKeyDown=TRUE;
+    compat_console_test_queue[0].Event.KeyEvent.wRepeatCount=1;compat_console_test_queue[0].Event.KeyEvent.wVirtualKeyCode='A';
+    compat_console_test_queue[0].Event.KeyEvent.wVirtualScanCode=0x1e;compat_console_test_queue[1]=compat_console_test_queue[0];
+    COMPAT_CONSOLE_TEST_CHECK(ntvdm_console_read_pc_input(input,out,NTVDM_PC_INPUT_RECORDS,&got,CONSOLE_READ_NOWAIT));
+    COMPAT_CONSOLE_TEST_CHECK(got==2 && nt_keyboard_history.issued==2);
+    COMPAT_CONSOLE_TEST_CHECK(mvdm_keyboard_history_begin(&nt_keyboard_history) && nt_keyboard_history.active==1);
+    mvdm_keyboard_history_end(&nt_keyboard_history);
+    COMPAT_CONSOLE_TEST_CHECK(mvdm_keyboard_history_begin(&nt_keyboard_history) && nt_keyboard_history.active==2);
+    mvdm_keyboard_history_end(&nt_keyboard_history);
+    compat_console_keyboard_history_select_begin(&nt_keyboard_history);
+    compat_console_keyboard_history_select(&nt_keyboard_history,1);compat_console_keyboard_history_select(&nt_keyboard_history,2);
+    COMPAT_CONSOLE_TEST_CHECK(mvdm_keyboard_history_age(&nt_keyboard_history,1)==1 &&
+        mvdm_keyboard_history_age(&nt_keyboard_history,2)==2);
+    compat_console_test_reset(1);compat_console_test_queue[0].EventType=MOUSE_EVENT;
+    COMPAT_CONSOLE_TEST_CHECK(ntvdm_console_read_pc_input(input,out,NTVDM_PC_INPUT_RECORDS,&got,CONSOLE_READ_NOWAIT));
+    COMPAT_CONSOLE_TEST_CHECK(got==1 && nt_keyboard_history.issued==2);
+    printf("BATCH-KEY identical keys remain distinct through normalization and original history PASS\n");
+    return compat_console_test_verify_registration();
+}

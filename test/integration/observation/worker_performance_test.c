@@ -1,11 +1,11 @@
 #include "worker_performance.h"
-#include "compat/include/console_mouse.h"
+#include "compat/console/console_mouse_interface.h"
 #include <stdio.h>
 #include <string.h>
 /* Measurement/queue unit only; real CCPU guest evidence is a separate runner. */
 int main(int argc,char **argv)
 {
-    mvdm_mouse_input queue={0};mvdm_mouse_input_sample input={1,0,0,CONSOLE_MOUSE_MOVE},output;
+    compat_console_mouse_queue queue={0};mvdm_mouse_input_sample input={1,0,0,COMPAT_CONSOLE_MOUSE_MOVE},output;
     DWORD index,before,head,burst,bursts=1;int accepted;long total=0;
     BOOL enabled,cost;LARGE_INTEGER start,end,frequency;
     if(argc!=3)return 64;
@@ -26,7 +26,7 @@ int main(int argc,char **argv)
                  * InitOnce/branch path, not only a cached enabled boolean. */
                 if(cost)enabled=worker_performance_enabled();
                 tick=enabled ? worker_performance_clock() : 0;before=queue.count;
-                accepted=mvdm_mouse_input_push(&queue,&input);if(!accepted)return 66;
+                accepted=compat_console_mouse_input_push(&queue,&input);if(!accepted)return 66;
                 if(enabled)worker_performance_push(&queue,before,accepted,tick);
                 if(GetLastError()!=0x53510002)return 67;
             }
@@ -34,7 +34,7 @@ int main(int argc,char **argv)
             while(queue.count){
                 if(cost)enabled=worker_performance_enabled();
                 before=queue.count;head=queue.head;
-                if(!mvdm_mouse_input_take(&queue,&output))return 69;
+                if(!compat_console_mouse_input_take(&queue,&output))return 69;
                 total+=output.dx;
                 if(enabled)worker_performance_take(&queue,head,before,1,worker_performance_clock());
                 if(GetLastError()!=0x53510002)return 70;

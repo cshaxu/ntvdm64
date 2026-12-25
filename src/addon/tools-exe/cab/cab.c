@@ -12,7 +12,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <errno.h>
-#include "compat/include/storage.h"
+#include "compat/runtime/storage_interface.h"
 #include "lib/base/text_interface.h"
 
 #define CAB_MAX_BYTES (128u * 1024u * 1024u)
@@ -80,7 +80,7 @@ static BOOL inventory(SET *s, const char *first, FILE *scan) {
         BYTE *b; DWORD bytes; size_t at; unsigned i,flags,count;
         CAB *cab;
         if(s->cabinet_count==MAX_CABS || !leaf(name) || !join(path,s->input,name))return FALSE;
-        if(!win32_read_all_a(path,CAB_MAX_BYTES,&b,&bytes))return FALSE;
+        if(!compat_runtime_win32_read_all_a(path,CAB_MAX_BYTES,&b,&bytes))return FALSE;
         if(bytes<36){lib_release(b);return FALSE;}
         if(memcmp(b,"MSCF",4)) {
             BOOL catalog=scan && catalog_data(b,(DWORD)bytes);
@@ -231,7 +231,7 @@ static void put32(BYTE *p,unsigned n) { put16(p,n);put16(p+2,n>>16); }
 static BYTE *read_blob(const char *path,unsigned *size) {
     DWORD count;
     BYTE *b;
-    if(!win32_read_all_a(path,CAB_MAX_BYTES,&b,&count))return NULL;
+    if(!compat_runtime_win32_read_all_a(path,CAB_MAX_BYTES,&b,&count))return NULL;
     *size=count;
     return b;
 }
@@ -328,7 +328,7 @@ static BOOL local_cabinet(SET *s,unsigned ci,SET *patch) {
     if(pos!=files_new)goto done;
     memcpy(out+files_new,b+files_end,bytes-files_end);
     if(inserted)memcpy(out+data_at,p+pdata,psize);
-    ok=join(path,s->output,s->cabinets[ci].name) && win32_write_all_a(path,out,cabinet_new);
+    ok=join(path,s->output,s->cabinets[ci].name) && compat_runtime_win32_write_all_a(path,out,cabinet_new);
 done:
     free(rows);free(out);lib_release(p);lib_release(b);return ok;
 }

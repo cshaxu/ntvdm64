@@ -59,8 +59,8 @@ function verifyWindow(report) {
 }
 
 function verifyIdle(prefix, screen, elapsed, window, witness) {
-    const header = fs.readFileSync(path.join(repo, 'src/compat/include/console_io.h'), 'utf8');
-    const version = /^#define CONSOLE_IO_VERSION (\d+)u\s*$/m.exec(header);
+    const header = fs.readFileSync(path.join(repo, 'src/compat/console/console_io_interface.h'), 'utf8');
+    const version = /^#define COMPAT_CONSOLE_IO_VERSION (\d+)u\s*$/m.exec(header);
     assert(version, 'Missing Console I/O wire version');
     const video = Number(/\bCONSOLE_IO_VIDEO_BEGIN=(\d+)/.exec(header)?.[1]);
     assert(video > 0, 'Missing VIDEO_BEGIN ordinal');

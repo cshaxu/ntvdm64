@@ -18,7 +18,7 @@ if(NOT NTVDM_COMPONENT STREQUAL "monitor")
   family_unit("obj/common/native_launch.obj" "${NTVDM_REPO}/src/common/codec/native_launch.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
   family_archive("common-codec.lib"
     "obj/common/native_launch.obj")
-  family_unit("obj/common/console_client.obj" "${NTVDM_REPO}/src/compat/private/transport.c" "${family_flags} /std:c11 /I \"${NTVDM_REPO}/src\" /O2")
+  family_unit("obj/common/console_client.obj" "${NTVDM_REPO}/src/compat/console/transport.c" "${family_flags} /std:c11 /I \"${NTVDM_REPO}/src\" /O2")
   family_archive("common-console.lib"
     "obj/common/console_client.obj")
 endif()
@@ -33,7 +33,7 @@ if(NTVDM_COMPONENT MATCHES "^(frontend|launcher|worker)$")
   family_unit("obj/run16/stub.obj" "obj/basesrv/service_c.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
 endif()
 if(NTVDM_COMPONENT MATCHES "^(launcher|worker|service)$")
-  family_unit("obj/common/system_root.obj" "${NTVDM_REPO}/src/compat/private/roots.c" "${family_flags} /std:c11 /I \"${NTVDM_REPO}/src\" /O2")
+  family_unit("obj/common/system_root.obj" "${NTVDM_REPO}/src/compat/guest-fs/roots.c" "${family_flags} /std:c11 /I \"${NTVDM_REPO}/src\" /O2")
   family_archive("common-root.lib"
     "obj/common/system_root.obj")
 endif()

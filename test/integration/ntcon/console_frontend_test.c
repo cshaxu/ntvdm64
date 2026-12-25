@@ -4,14 +4,14 @@
 #include <stddef.h>
 #include <string.h>
 #define CHECK(x) do { if (!(x)) { fprintf(stderr,"FAIL %d error=%lu\n",__LINE__,GetLastError()); return 1; } } while (0)
-static console_io_request packet;
-static console_io_reply reply;
-static BYTE packet_data[CONSOLE_IO_TILE_BYTES],reply_data[CONSOLE_IO_TILE_BYTES];
+static compat_console_io_request packet;
+static compat_console_io_reply reply;
+static BYTE packet_data[COMPAT_CONSOLE_IO_TILE_BYTES],reply_data[COMPAT_CONSOLE_IO_TILE_BYTES];
 
 static DWORD submit(frontend_session *owner)
 {
     frontend_base_result result={TRUE};
-    reply=(console_io_reply){.data=reply_data};
+    reply=(compat_console_io_reply){.data=reply_data};
     return ntcon_dispatch(owner,NULL,&packet,&reply,&result);
 }
 static void operation(uint32_t op)
@@ -53,50 +53,50 @@ int main(void)
         return run_on_private_desktop();
     CHECK(GetConsoleMode(GetStdHandle(STD_INPUT_HANDLE),&mode));
     CHECK(!frontend_session_create(&owner) && !fixture_attach(owner));
-    CHECK(sizeof(console_io_state)==72 && CONSOLE_IO_REQUEST_HEADER_BYTES==96 &&
-        CONSOLE_IO_REPLY_HEADER_BYTES==104);
-    operation(CONSOLE_IO_SNAPSHOT_BEGIN);
+    CHECK(sizeof(compat_console_io_state)==72 && COMPAT_CONSOLE_IO_REQUEST_HEADER_BYTES==96 &&
+        COMPAT_CONSOLE_IO_REPLY_HEADER_BYTES==104);
+    operation(COMPAT_CONSOLE_IO_SNAPSHOT_BEGIN);
     packet.bytes=1;
     CHECK(submit(owner)==ERROR_INVALID_DATA);
     packet.bytes=0;
     CHECK(!submit(owner) && reply.result);
     CHECK(reply.state.width>=8 && reply.state.height>=4);
     CHECK(!owner->grid.cells);
-    operation(CONSOLE_IO_SNAPSHOT_END);CHECK(!submit(owner) && reply.result);
-    operation(CONSOLE_IO_WINDOW_MODAL);
+    operation(COMPAT_CONSOLE_IO_SNAPSHOT_END);CHECK(!submit(owner) && reply.result);
+    operation(COMPAT_CONSOLE_IO_WINDOW_MODAL);
     packet.state.count=1;
     packet.state.mode=2;
     CHECK(submit(owner)==ERROR_INVALID_DATA && !owner->holds);
-    operation(CONSOLE_IO_WINDOW_MODAL);
+    operation(COMPAT_CONSOLE_IO_WINDOW_MODAL);
     packet.state.mode=1;
     CHECK(submit(owner)==ERROR_INVALID_DATA && !owner->holds);
-    operation(CONSOLE_IO_WINDOW_MODAL);
+    operation(COMPAT_CONSOLE_IO_WINDOW_MODAL);
     packet.state.count=1;
     packet.state.mode=1;
     CHECK(!submit(owner) && reply.result &&
         owner->holds==1);
-    operation(CONSOLE_IO_WINDOW_MODAL);
+    operation(COMPAT_CONSOLE_IO_WINDOW_MODAL);
     packet.state.count=2;
     CHECK(!submit(owner) && !reply.result &&
         reply.error==ERROR_INVALID_PARAMETER && owner->holds==1);
-    operation(CONSOLE_IO_WINDOW_MODAL);
+    operation(COMPAT_CONSOLE_IO_WINDOW_MODAL);
     packet.state.count=1;
     CHECK(!submit(owner) && reply.result &&
         !owner->holds);
     /* Character operations belong to the producer. A frame carries the result. */
-    const DWORD retired[]={CONSOLE_IO_SET_MODE,CONSOLE_IO_GET_MODE,CONSOLE_IO_CURSOR_POSITION,
-        CONSOLE_IO_ATTRIBUTE,1,CONSOLE_IO_FILL_CHARACTER,CONSOLE_IO_FILL_ATTRIBUTE,
-        CONSOLE_IO_WRITE_CELLS_A,CONSOLE_IO_CURSOR_INFO,CONSOLE_IO_SCREEN_INFO,CONSOLE_IO_BUFFER_SIZE,
-        CONSOLE_IO_WINDOW_RECT,CONSOLE_IO_GET_CURSOR_INFO,30,31,
-        CONSOLE_IO_CODE_PAGE,CONSOLE_IO_PREPARE_TEXT_REGION};
+    const DWORD retired[]={COMPAT_CONSOLE_IO_SET_MODE,COMPAT_CONSOLE_IO_GET_MODE,COMPAT_CONSOLE_IO_CURSOR_POSITION,
+        COMPAT_CONSOLE_IO_ATTRIBUTE,1,COMPAT_CONSOLE_IO_FILL_CHARACTER,COMPAT_CONSOLE_IO_FILL_ATTRIBUTE,
+        COMPAT_CONSOLE_IO_WRITE_CELLS_A,COMPAT_CONSOLE_IO_CURSOR_INFO,COMPAT_CONSOLE_IO_SCREEN_INFO,COMPAT_CONSOLE_IO_BUFFER_SIZE,
+        COMPAT_CONSOLE_IO_WINDOW_RECT,COMPAT_CONSOLE_IO_GET_CURSOR_INFO,30,31,
+        COMPAT_CONSOLE_IO_CODE_PAGE,COMPAT_CONSOLE_IO_PREPARE_TEXT_REGION};
     for(unsigned i=0;i<ARRAYSIZE(retired);i++){operation(retired[i]);CHECK(submit(owner)==ERROR_INVALID_DATA);}
-    struct {console_native_frame f;CHAR_INFO cells[16];} frame={
+    struct {compat_console_native_frame f;CHAR_INFO cells[16];} frame={
         .f={.state={.width=120,.height=60,.left=3,.top=8,.right=10,.bottom=9,.cursor_size=20,
             .x=4,.y=9,.pointer_x=-1,.pointer_y=-1,.attribute=0x1f},.rows={3}}};
     frame.cells[0]=(CHAR_INFO){.Char.UnicodeChar=L'A',.Attributes=7};
     frame.cells[8]=(CHAR_INFO){.Char.UnicodeChar=L'B',.Attributes=7};
     for(int i=10;i<13;i++)frame.cells[i]=(CHAR_INFO){.Char.UnicodeChar=L'#',.Attributes=0x2e};
-    console_video_description d={.kind=CONSOLE_VIDEO_NATIVE,.width=8,.height=2,.depth=32,.stride=32,.bytes=sizeof frame};
+    compat_console_video_description d={.kind=COMPAT_CONSOLE_VIDEO_NATIVE,.width=8,.height=2,.depth=32,.stride=32,.bytes=sizeof frame};
     CHECK(!fixture_publish(owner,1,&d,&frame));
     DWORD seq=owner->frame->sequence;
     CHECK(owner->grid.deferred && owner->grid.view.Left==3 && owner->grid.view.Top==8);
@@ -108,22 +108,22 @@ int main(void)
     CHECK(owner->grid.cells[0].Char.UnicodeChar=='A' && owner->grid.cells[8].Char.UnicodeChar=='B');
     for(int i=10;i<13;i++)CHECK(owner->grid.cells[i].Char.UnicodeChar=='#' && owner->grid.cells[i].Attributes==0x2e);
     CHECK(owner->grid.state.x==3 && owner->grid.state.cursor_size==20 && !owner->grid.state.cursor_visible);
-    operation(CONSOLE_IO_BARRIER);
+    operation(COMPAT_CONSOLE_IO_BARRIER);
     CHECK(!submit(owner) && reply.result);
-    operation(CONSOLE_IO_PRESENT_BARRIER);
+    operation(COMPAT_CONSOLE_IO_PRESENT_BARRIER);
     CHECK(submit(owner)==ERROR_INVALID_DATA);
     packet.state.mode=1;
     CHECK(!submit(owner) && !reply.result && reply.error==ERROR_NOT_FOUND);
-    operation(CONSOLE_IO_SET_TITLE_A);
+    operation(COMPAT_CONSOLE_IO_SET_TITLE_A);
     CHECK(submit(owner)==ERROR_INVALID_DATA);
     packet.bytes=3;memcpy(packet.data,"bad",3);
     CHECK(submit(owner)==ERROR_INVALID_DATA);
     packet.data[0]=0;packet.data[2]=0;
     CHECK(submit(owner)==ERROR_INVALID_DATA);
     {
-        char original[CONSOLE_IO_TILE_BYTES],actual[CONSOLE_IO_TILE_BYTES];
+        char original[COMPAT_CONSOLE_IO_TILE_BYTES],actual[COMPAT_CONSOLE_IO_TILE_BYTES];
         GetConsoleTitleA(original,sizeof(original));
-        operation(CONSOLE_IO_SET_TITLE_A);
+        operation(COMPAT_CONSOLE_IO_SET_TITLE_A);
         packet.bytes=sizeof("S36-ATTACHED-CONSOLE");
         memcpy(packet.data,"S36-ATTACHED-CONSOLE",packet.bytes);
         CHECK(!submit(owner) && reply.result);
@@ -133,47 +133,47 @@ int main(void)
         puts("PASS successful Console-title call notifies the attached frontend once");
     }
     CHECK(SetConsoleTitleA("host title"));
-    operation(CONSOLE_IO_GET_HANDOFF_TITLE_A);
+    operation(COMPAT_CONSOLE_IO_GET_HANDOFF_TITLE_A);
     CHECK(!submit(owner) && reply.result &&
         reply.bytes==sizeof("host title") && !strcmp((const char *)reply.data,"host title"));
-    operation(CONSOLE_IO_PUBLISH_TITLE_A);
+    operation(COMPAT_CONSOLE_IO_PUBLISH_TITLE_A);
     packet.bytes=sizeof("handoff title");
     memcpy(packet.data,"handoff title",packet.bytes);
     CHECK(!submit(owner) && reply.result);
-    operation(CONSOLE_IO_GET_HANDOFF_TITLE_A);
+    operation(COMPAT_CONSOLE_IO_GET_HANDOFF_TITLE_A);
     CHECK(!submit(owner) && reply.result &&
         reply.bytes==sizeof("handoff title") && !strcmp((const char *)reply.data,"handoff title"));
-    operation(CONSOLE_IO_PUBLISH_TITLE_A);
+    operation(COMPAT_CONSOLE_IO_PUBLISH_TITLE_A);
     packet.bytes=3;memcpy(packet.data,"bad",3);
     CHECK(submit(owner)==ERROR_INVALID_DATA &&
         strcmp(owner->caption,"bad"));
-    operation(CONSOLE_IO_PUBLISH_TITLE_A);
+    operation(COMPAT_CONSOLE_IO_PUBLISH_TITLE_A);
     packet.bytes=sizeof("S36-NESTED-CMD");
     memcpy(packet.data,"S36-NESTED-CMD",packet.bytes);
     CHECK(!submit(owner) && reply.result &&
         !strcmp(owner->caption,"S36-NESTED-CMD"));
     {
-        static const struct {DWORD op,bytes;console_io_state state;} invalid[]={
-            {CONSOLE_IO_GET_TITLE_A,0,{.count=CONSOLE_IO_TILE_BYTES+1}},
+        static const struct {DWORD op,bytes;compat_console_io_state state;} invalid[]={
+            {COMPAT_CONSOLE_IO_GET_TITLE_A,0,{.count=COMPAT_CONSOLE_IO_TILE_BYTES+1}},
             {7,0}, /* retired scroll request */
             {27,1},
-            {CONSOLE_IO_READ_INPUT,1},
-            {CONSOLE_IO_READ_INPUT,0,{.mode=1}},
-            {CONSOLE_IO_READ_INPUT,0,{.count=CONSOLE_IO_INPUT_CAPACITY+1}},
-            {CONSOLE_IO_READ_INPUT,sizeof(uint64_t)},
+            {COMPAT_CONSOLE_IO_READ_INPUT,1},
+            {COMPAT_CONSOLE_IO_READ_INPUT,0,{.mode=1}},
+            {COMPAT_CONSOLE_IO_READ_INPUT,0,{.count=COMPAT_CONSOLE_IO_INPUT_CAPACITY+1}},
+            {COMPAT_CONSOLE_IO_READ_INPUT,sizeof(uint64_t)},
             {30,0,{.mode=2}},
             {31,1},
             {35,1},
             {36,1},
-            {CONSOLE_IO_CODE_PAGE,0,{.input=2}},
-            {CONSOLE_IO_CODE_PAGE,1},
-            {CONSOLE_IO_READ_CELLS_W,1,{.width=1,.height=1}},
-            {CONSOLE_IO_PREPARE_TEXT_REGION,1,{.width=1,.height=1}},
-            {CONSOLE_IO_WRITE_CELLS_W,4,{.width=80,.height=50}},
-            {CONSOLE_IO_WRITE_CELLS_W,4,{.width=32767,.height=32767}},
-            {CONSOLE_IO_READ_CELLS_W,0,{.width=-1,.height=1}},
-            {CONSOLE_IO_PREPEND_KEYS,1,{.count=1}},
-            {CONSOLE_IO_PREPEND_KEYS,1,{.count=CONSOLE_IO_INPUT_CAPACITY+1}}
+            {COMPAT_CONSOLE_IO_CODE_PAGE,0,{.input=2}},
+            {COMPAT_CONSOLE_IO_CODE_PAGE,1},
+            {COMPAT_CONSOLE_IO_READ_CELLS_W,1,{.width=1,.height=1}},
+            {COMPAT_CONSOLE_IO_PREPARE_TEXT_REGION,1,{.width=1,.height=1}},
+            {COMPAT_CONSOLE_IO_WRITE_CELLS_W,4,{.width=80,.height=50}},
+            {COMPAT_CONSOLE_IO_WRITE_CELLS_W,4,{.width=32767,.height=32767}},
+            {COMPAT_CONSOLE_IO_READ_CELLS_W,0,{.width=-1,.height=1}},
+            {COMPAT_CONSOLE_IO_PREPEND_KEYS,1,{.count=1}},
+            {COMPAT_CONSOLE_IO_PREPEND_KEYS,1,{.count=COMPAT_CONSOLE_IO_INPUT_CAPACITY+1}}
         };
         for(size_t i=0;i<ARRAYSIZE(invalid);++i) {
             operation(invalid[i].op);
@@ -181,57 +181,57 @@ int main(void)
             CHECK(submit(owner)==ERROR_INVALID_DATA);
         }
     }
-    operation(CONSOLE_IO_DOS_SNAPSHOT);
+    operation(COMPAT_CONSOLE_IO_DOS_SNAPSHOT);
     CHECK(!submit(owner) && reply.result && reply.state.mode==GetConsoleOutputCP() &&
           reply.state.count==GetConsoleCP() && mode==reply.state.input && !owner->snapshot);
     CHECK(reply.state.width==80 && reply.state.height>=2 && reply.state.height<=50 &&
-          reply.bytes==DOS_SNAPSHOT_BYTES(reply.state.height));
-    const console_dos_snapshot *dos=(const void *)reply.data;
+          reply.bytes==COMPAT_CONSOLE_DOS_SNAPSHOT_BYTES(reply.state.height));
+    const compat_console_dos_snapshot *dos=(const void *)reply.data;
     for(int i=82;i<85;i++)CHECK(dos->cells[i].character=='#' && dos->cells[i].attribute==0x2e);
     /* Complete handoff keeps the original UTF-16/LVB words, including offscreen cells. */
     CHAR_INFO raw[3]={{{0x4e2d},COMMON_LVB_LEADING_BYTE|7},{{0x4e2d},COMMON_LVB_TRAILING_BYTE|7},{{'Z'},COMMON_LVB_REVERSE_VIDEO|4}};
-    console_video_description snapshot={.kind=CONSOLE_VIDEO_SNAPSHOT,.width=3,.height=1,.depth=32,
+    compat_console_video_description snapshot={.kind=COMPAT_CONSOLE_VIDEO_SNAPSHOT,.width=3,.height=1,.depth=32,
         .stride=sizeof raw,.bytes=sizeof raw};
-    operation(CONSOLE_IO_VIDEO_BEGIN);packet.state.mode=4;
+    operation(COMPAT_CONSOLE_IO_VIDEO_BEGIN);packet.state.mode=4;
     memcpy(packet.data,&snapshot,sizeof snapshot);packet.bytes=sizeof snapshot;
     CHECK(!submit(owner) && reply.result);
-    operation(CONSOLE_IO_VIDEO_DATA);packet.state=(console_io_state){.width=3,.height=1,.right=1,.mode=4,
+    operation(COMPAT_CONSOLE_IO_VIDEO_DATA);packet.state=(compat_console_io_state){.width=3,.height=1,.right=1,.mode=4,
         .pointer_x=-1,.pointer_y=-1,.cursor_size=30};
     memcpy(packet.data,raw,sizeof raw);packet.bytes=sizeof raw;
     CHECK(!submit(owner) && reply.result);
-    operation(CONSOLE_IO_SNAPSHOT_BEGIN);CHECK(!submit(owner) && reply.result && reply.state.right==1);
-    operation(CONSOLE_IO_READ_CELLS_W);packet.state=(console_io_state){.width=3,.height=1,.right=2};
+    operation(COMPAT_CONSOLE_IO_SNAPSHOT_BEGIN);CHECK(!submit(owner) && reply.result && reply.state.right==1);
+    operation(COMPAT_CONSOLE_IO_READ_CELLS_W);packet.state=(compat_console_io_state){.width=3,.height=1,.right=2};
     CHECK(!submit(owner) && reply.result && reply.bytes==sizeof raw && !memcmp(raw,reply.data,sizeof raw));
-    operation(CONSOLE_IO_SNAPSHOT_END);CHECK(!submit(owner) && reply.result);
+    operation(COMPAT_CONSOLE_IO_SNAPSHOT_END);CHECK(!submit(owner) && reply.result);
     UINT cp=GetConsoleOutputCP();
     CHECK(SetConsoleOutputCP(936));
-    operation(CONSOLE_IO_DOS_SNAPSHOT);
+    operation(COMPAT_CONSOLE_IO_DOS_SNAPSHOT);
     CHECK(!submit(owner) && reply.result);
     CHECK(SetConsoleOutputCP(cp));
     CHECK(dos->cells[0].character==0xd6 && dos->cells[1].character==0xd0 &&
           dos->cells[0].attribute==7 && dos->cells[1].attribute==7 && dos->cells[2].character==' ');
     CHECK(!memcmp(owner->grid.cells,raw,sizeof raw));
-    operation(CONSOLE_IO_PREPEND_KEYS);
-    packet.state.count=1;packet.bytes=sizeof(console_io_input);
+    operation(COMPAT_CONSOLE_IO_PREPEND_KEYS);
+    packet.state.count=1;packet.bytes=sizeof(compat_console_io_input);
     memset(packet.data,0,packet.bytes); /* Not a KEY_EVENT: no partial write. */
     CHECK(!submit(owner) && !reply.result &&
         reply.error==ERROR_INVALID_DATA && reply.state.count==0);
     {
         INPUT_RECORD key={0};
-        console_io_input wire;
+        compat_console_io_input wire;
         key.EventType=KEY_EVENT;key.Event.KeyEvent.bKeyDown=TRUE;
         key.Event.KeyEvent.wRepeatCount=1;key.Event.KeyEvent.wVirtualKeyCode='K';
         EnterCriticalSection(&owner->lock);
-        CHECK(!input_emit(owner,console_encode_key(&key.Event.KeyEvent)));
-        operation(CONSOLE_IO_READ_INPUT);packet.state.count=1;
+        CHECK(!input_emit(owner,compat_console_encode_key(&key.Event.KeyEvent)));
+        operation(COMPAT_CONSOLE_IO_READ_INPUT);packet.state.count=1;
         CHECK(!submit(owner) && reply.result && reply.state.count==1);
         memcpy(&wire,reply.data,sizeof(wire));
         CHECK(wire.type==KEY_EVENT && wire.event.key.virtual_key=='K');
 
-        console_io_input batch[]={wire,{.type=KEY_EVENT,.event.key={.key_down=1,.control=MAXDWORD,
+        compat_console_io_input batch[]={wire,{.type=KEY_EVENT,.event.key={.key_down=1,.control=MAXDWORD,
             .repeat=65535,.virtual_key=65535,.scan=65535,.character=65535}}};
         for(unsigned j=0;j<3;j++){
-            operation(CONSOLE_IO_PREPEND_KEYS);
+            operation(COMPAT_CONSOLE_IO_PREPEND_KEYS);
             packet.state.count=2;packet.bytes=sizeof(batch);
             batch[1].reserved=j==0;batch[1].event.key.key_down=j==1 ? 2 : 1;
             memcpy(packet.data,batch,sizeof(batch));
@@ -239,34 +239,34 @@ int main(void)
             if(j<2)CHECK(!owner->input.count && !reply.result && reply.error==ERROR_INVALID_DATA && !reply.state.count);
             else CHECK(owner->input.count==2 && reply.result && reply.state.count==2);
         }
-        operation(CONSOLE_IO_READ_INPUT);packet.state.count=2;
+        operation(COMPAT_CONSOLE_IO_READ_INPUT);packet.state.count=2;
         CHECK(!submit(owner) && reply.result && reply.state.count==2);
         CHECK(!memcmp(reply.data,batch,sizeof(batch)));
         LeaveCriticalSection(&owner->lock);
         CHECK(WriteConsoleInputW(owner->input_handle,&key,1,&count) && count==1);
         CHECK(WaitForSingleObject(owner->input_ready,5000)==WAIT_OBJECT_0);
-        operation(CONSOLE_IO_READ_INPUT);packet.state.count=1;
+        operation(COMPAT_CONSOLE_IO_READ_INPUT);packet.state.count=1;
         CHECK(!submit(owner) && reply.result && reply.state.count==1);
         memcpy(&wire,reply.data,sizeof(wire));
         CHECK(wire.type==KEY_EVENT && wire.event.key.virtual_key=='K');
     }
     {
-        console_frame_mouse_input mouse={INT32_MIN,INT32_MAX,640,400,
-            SHIFT_PRESSED|RIGHT_CTRL_PRESSED,3,CONSOLE_MOUSE_MOVE};
+        compat_console_frame_mouse_input mouse={INT32_MIN,INT32_MAX,640,400,
+            SHIFT_PRESSED|RIGHT_CTRL_PRESSED,3,COMPAT_CONSOLE_MOUSE_MOVE};
         CHECK(sizeof(mouse)<=sizeof(((INPUT_RECORD *)0)->Event));
-        CHECK(console_frame_mouse_input_valid(&mouse));
-        mouse.buttons=32;CHECK(!console_frame_mouse_input_valid(&mouse));
+        CHECK(compat_console_frame_mouse_input_valid(&mouse));
+        mouse.buttons=32;CHECK(!compat_console_frame_mouse_input_valid(&mouse));
         mouse.buttons=0;mouse.dx=mouse.dy=0;mouse.action=CONSOLE_MOUSE_LEAVE;
-        CHECK(!console_frame_mouse_input_valid(&mouse));
-        mouse.width=mouse.height=0;CHECK(console_frame_mouse_input_valid(&mouse));
+        CHECK(!compat_console_frame_mouse_input_valid(&mouse));
+        mouse.width=mouse.height=0;CHECK(compat_console_frame_mouse_input_valid(&mouse));
         mouse.width=640;mouse.height=400;mouse.action=CONSOLE_MOUSE_ENTER;
-        CHECK(console_frame_mouse_input_valid(&mouse));
-        mouse.action=255;CHECK(!console_frame_mouse_input_valid(&mouse));
+        CHECK(compat_console_frame_mouse_input_valid(&mouse));
+        mouse.action=255;CHECK(!compat_console_frame_mouse_input_valid(&mouse));
         puts("PASS common frame mouse wire: signed motion, geometry, modifiers, button/action validation");
     }
     SHORT heights[]={22,23,24,25,26,27,28,30,35,36,40,43,46,47,50};
     SHORT expected[]={22,22,25,25,25,28,28,28,28,43,43,43,43,50,50};
-    for(unsigned i=0;i<ARRAYSIZE(heights);i++)CHECK(ntvdm_console_return_height(heights[i])==expected[i]);
+    for(unsigned i=0;i<ARRAYSIZE(heights);i++)CHECK(compat_console_return_height(heights[i])==expected[i]);
     CHECK(!fixture_prepare(owner,(COORD){120,60}));
     frontend_grid *g=&owner->grid;
     for(int row=0;row<60;row++)for(int x=0;x<120;x++)g->cells[row*120+x].Char.UnicodeChar='A'+row%26;

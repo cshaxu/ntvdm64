@@ -8,11 +8,11 @@ static DWORD cancelled(HANDLE event)
     default:return ERROR_OPERATION_ABORTED;
     }
 }
-DWORD mvdm_vm_command_execute(mvdm_vm_continuation *task,ntvdm_command_launch *request,
+DWORD mvdm_vm_command_execute(compat_vm_continuation *task,compat_command_launch *request,
     ntvdm_vm_host *endpoint,const common_frontend_location *id,DWORD *code)
 {
     *code=0;
-    HANDLE cancel=mvdm_vm_continuation_invalidated(task),source=NULL,context=NULL;
+    HANDLE cancel=compat_vm_continuation_invalidated(task),source=NULL,context=NULL;
     PROCESS_INFORMATION pi={0};
     DWORD rc=cancelled(cancel);
     if(!rc)rc=ntvdm_vm_host_launch_context(endpoint,id,&source,&context);

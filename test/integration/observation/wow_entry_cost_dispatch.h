@@ -1,5 +1,5 @@
 /* Instrument the immutable entry before the first callback. */
-static LRESULT WINAPI enter_guest(Entry *entry, HWND w, UINT m, WPARAM p, LPARAM l)
+static LRESULT WINAPI compat_wow_enter_guest(compat_wow_entry *entry, HWND w, UINT m, WPARAM p, LPARAM l)
 {
     LONG slot = callback_cost_begin(w, m), previous = callback_cost_active;
     LRESULT result = 0;

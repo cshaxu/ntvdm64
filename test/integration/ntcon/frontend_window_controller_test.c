@@ -7,22 +7,22 @@
 
 static DWORD title(frontend_session *s,const char *text)
 {
-    console_io_request q={.operation=CONSOLE_IO_PUBLISH_TITLE_A,.data=(BYTE *)text,.bytes=(DWORD)strlen(text)+1};
-    return fixture_send(s,&q,&(console_io_reply){0});
+    compat_console_io_request q={.operation=COMPAT_CONSOLE_IO_PUBLISH_TITLE_A,.data=(BYTE *)text,.bytes=(DWORD)strlen(text)+1};
+    return fixture_send(s,&q,&(compat_console_io_reply){0});
 }
 static DWORD modal(frontend_session *s,BOOL hold)
 {
-    console_io_request q={.operation=CONSOLE_IO_WINDOW_MODAL,.state={.mode=hold,.count=1}};
-    DWORD error=fixture_send(s,&q,&(console_io_reply){0});
+    compat_console_io_request q={.operation=COMPAT_CONSOLE_IO_WINDOW_MODAL,.state={.mode=hold,.count=1}};
+    DWORD error=fixture_send(s,&q,&(compat_console_io_reply){0});
     return error?error:fixture_drain(s);
 }
 static DWORD graphics(frontend_session *s,BOOL enable)
 {
     BYTE pixels[8]={0};
-    console_video_description d={4,2,4,8,8,{0}};
+    compat_console_video_description d={4,2,4,8,8,{0}};
     DWORD id=s->video.serial+1;
-    console_io_request q={.operation=CONSOLE_IO_VIDEO_TEXT,.state.mode=id};
-    DWORD error=enable?fixture_publish(s,id,&d,pixels):fixture_send(s,&q,&(console_io_reply){0});
+    compat_console_io_request q={.operation=COMPAT_CONSOLE_IO_VIDEO_TEXT,.state.mode=id};
+    DWORD error=enable?fixture_publish(s,id,&d,pixels):fixture_send(s,&q,&(compat_console_io_reply){0});
     return error?error:fixture_drain(s);
 }
 static DWORD enter_window(frontend_session *s)
@@ -42,9 +42,9 @@ static int keyboard(frontend_session *s,INPUT_RECORD *records,DWORD count)
 {
     DWORD n=0;
     for(unsigned i=0;i<300 && n<count;i++){
-        console_io_input data[16];
-        console_io_request q={.operation=CONSOLE_IO_READ_INPUT,.state.count=ARRAYSIZE(data)};
-        console_io_reply r={.data=(BYTE *)data};
+        compat_console_io_input data[16];
+        compat_console_io_request q={.operation=COMPAT_CONSOLE_IO_READ_INPUT,.state.count=ARRAYSIZE(data)};
+        compat_console_io_reply r={.data=(BYTE *)data};
         CHECK(!fixture_send(s,&q,&r));
         for(DWORD j=0;j<r.state.count;++j)if(data[j].type==KEY_EVENT){
             CHECK(n<count);
@@ -204,9 +204,9 @@ int main(int argc,char **argv)
     ntcon_finish(a);
     CHECK(!modal(a,TRUE) && !enter_window(a));
     CHECK(WaitForSingleObject(a->input_ready,0)==WAIT_OBJECT_0);
-    console_io_input event;
-    console_io_reply route={.data=(BYTE *)&event};
-    console_io_request read={.operation=CONSOLE_IO_READ_INPUT,.state.count=1};
+    compat_console_io_input event;
+    compat_console_io_reply route={.data=(BYTE *)&event};
+    compat_console_io_request read={.operation=COMPAT_CONSOLE_IO_READ_INPUT,.state.count=1};
     CHECK(!fixture_send(a,&read,&route) && route.state.input && !route.state.count);
     CHECK(WaitForSingleObject(a->input_ready,0)==WAIT_TIMEOUT);
     CHECK(!fixture_attach(a));

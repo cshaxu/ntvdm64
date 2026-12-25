@@ -29,9 +29,9 @@ static DWORD launch_vdm(VdmStart *v,uint64_t key,PCWSTR environment,WORD show,HA
     WCHAR image[MAX_PATH],command[MAX_VDM_CFG_LINE+32];
     char kernel[MAX_PATH];
     DWORD type=v->type&~BINARY_SUBTYPE_MASK;
-    DWORD error=compat_product_path_w(L"system32\\ntvdm.exe",image,ARRAYSIZE(image));
+    DWORD error=compat_guest_fs_product_path_w(L"system32\\ntvdm.exe",image,ARRAYSIZE(image));
     if(!error && type!=BINARY_TYPE_DOS)
-        error=compat_product_path_a(L"system32\\krnl386",kernel,ARRAYSIZE(kernel));
+        error=compat_guest_fs_product_path_a(L"system32\\krnl386",kernel,ARRAYSIZE(kernel));
     if(error)return error;
     UNICODE_STRING line;
     ULONG reserve=0;

@@ -6,7 +6,7 @@ static BOOL replace_text_file(const wchar_t *input,const wchar_t *output,
     BYTE *bytes=NULL,*changed=NULL;
     DWORD n,changes,size;char old[1024],fresh[1024];BOOL ok=FALSE;
     if(!path_encode(cp,from,old,sizeof(old))||!path_encode(cp,to,fresh,sizeof(fresh)))return FALSE;
-    if(!win32_read_all(input, 16777216u, &bytes,&n))goto done;
+    if(!compat_runtime_win32_read_all(input, 16777216u, &bytes,&n))goto done;
     if(literal && n>=4 && (!memcmp(bytes,"CREG",4)||!memcmp(bytes,"SHCC",4)||!memcmp(bytes,"regf",4)))goto done;
     if(!path_replace(bytes,n,old,fresh,cp,literal,&changed,&size,&changes))goto done;
     ok=lib_win32_file_write_exclusive(output,changed,size,CREATE_NEW,TRUE);

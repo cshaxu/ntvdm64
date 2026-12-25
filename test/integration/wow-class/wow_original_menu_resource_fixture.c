@@ -1,10 +1,10 @@
 #include <windows.h>
 #include <stdio.h>
 #include "wowuserp.h"
-#include "wow_menu_parser_bindings.h"
-#include "compat/include/wow_user_session_binding.h"
+#include "../../../src/compat/xp-abi/wow_menu_parser_bindings.h"
+#include "compat/wow/wow_user_session_binding_interface.h"
 #include "ntvdm-exe/session/session.h"
-extern HMENU WINAPI wow_class_menu(HINSTANCE,LPCSTR);
+extern HMENU WINAPI compat_wow_class_menu(HINSTANCE,LPCSTR);
 extern int __cdecl wow_original_menu_thunk_fixture(void);
 static PFNWOWHANDLERSOUT out;
 HMENU WINAPI fixture_load_menu(HINSTANCE h,LPSTR name,PVOID bytes,DWORD cb,BOOL ansi)
@@ -104,12 +104,12 @@ static BOOL WINAPI release_resource(HANDLE data,HANDLE mod)
 int __cdecl main(void)
 {
     session owner;
-    wow_user_runtime runtime={0};
-    wow_user_session_binding reg={0};
+    compat_wow_user_runtime runtime={0};
+    compat_wow_user_session_binding reg={0};
     session_initialize(&owner,44701u);
     CHECK(session_activate(&owner));
     CHECK(session_thread_bind_owned(&owner,SESSION_THREAD_BINDING_SOFTPC_ENTRY));
-    CHECK(wow_user_session_attach(&reg,&owner.host_context,&runtime));
+    CHECK(compat_wow_user_session_attach(&reg,&owner.host_context,&runtime));
     PFNWOWHANDLERSIN in={0};
     in.pfnFindResourceEx=fixture_FindResource;in.pfnLoadResource=fixture_LoadResource;
     in.pfnLockResource=fixture_LockResource;in.pfnUnlockResource=fixture_UnlockResource;
@@ -117,7 +117,7 @@ int __cdecl main(void)
     UserRegisterWowHandlers(&in,&out);
     for(string_name=0;string_name<2;string_name++)for(fail_at=0;fail_at<4;fail_at++){
         step=0;
-        HMENU m=wow_class_menu(module,string_name?"MENU":MAKEINTRESOURCEA(7));
+        HMENU m=compat_wow_class_menu(module,string_name?"MENU":MAKEINTRESOURCEA(7));
         CHECK(step==(fail_at==3?4:fail_at?fail_at:5));
         if(!fail_at){
             WCHAR label[12];
@@ -127,7 +127,7 @@ int __cdecl main(void)
         }else CHECK(!m);
     }
     step=fail_at=string_name=0;owner_probe=TRUE;
-    HMENU m=wow_class_menu(module,MAKEINTRESOURCEA(7));
+    HMENU m=compat_wow_class_menu(module,MAKEINTRESOURCEA(7));
     MENUITEMINFOW item={sizeof(item),MIIM_DATA|MIIM_FTYPE|MIIM_ID};
     CHECK(step==5 && GetMenuItemInfoW(m,0,TRUE,&item) && (item.fType&MF_OWNERDRAW));
     CHECK(item.wID==23 && item.dwItemData==0x12345678);
@@ -140,7 +140,7 @@ int __cdecl main(void)
     CHECK(DestroyMenu(m));
     parser_cases();
     CHECK(!wow_original_menu_thunk_fixture());
-    CHECK(wow_user_session_detach(&reg));
+    CHECK(compat_wow_user_session_detach(&reg));
     CHECK(session_thread_unbind(&owner));
     CHECK(session_dispose_with_reason(&owner,NULL,NULL));
     fprintf(stderr,"WOW_ORIGINAL_MENU_RESOURCE errors=%u resource_cases=8 parser_cases=8 invalid_repeats=64\n",errors);

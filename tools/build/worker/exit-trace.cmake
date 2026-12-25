@@ -1,5 +1,5 @@
 # Separate diagnostic projection of project-owned source; ordinary image unchanged.
-set(source "${NTVDM_REPO}/src/compat/private/worker_control.c")
+set(source "${NTVDM_REPO}/src/compat/worker/worker_control.c")
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${source}")
 file(READ "${source}" original)
 set(anchor "void ntvdm_worker_lifecycle_authorize_exit(void)\n{")

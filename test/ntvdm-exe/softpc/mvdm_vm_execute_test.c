@@ -6,7 +6,7 @@
 static HANDLE invalidated, gate, observed;
 static unsigned checks, starts, mode;
 #define CHECK(x) do { ++checks; if (!(x)) { fprintf(stderr, "FAIL %u: %s (%lu)\n", __LINE__, #x, GetLastError()); ExitProcess(1); } } while (0)
-HANDLE mvdm_vm_continuation_invalidated(mvdm_vm_continuation *request)
+HANDLE compat_vm_continuation_invalidated(compat_vm_continuation *request)
 { (void)request; return invalidated; }
 DWORD ntvdm_vm_host_launch_context(ntvdm_vm_host *host,
     const common_frontend_location *location, HANDLE *frontend, HANDLE *execution)
@@ -19,7 +19,7 @@ DWORD ntvdm_vm_host_launch_context(ntvdm_vm_host *host,
     if (mode == 2) CHECK(SetEvent(invalidated));
     return ERROR_SUCCESS;
 }
-DWORD ntvdm_command_launch_start(ntvdm_command_launch *launch, HANDLE frontend,
+DWORD ntvdm_command_launch_start(compat_command_launch *launch, HANDLE frontend,
     HANDLE execution, DWORD flags, PROCESS_INFORMATION *child)
 {
     WCHAR path[MAX_PATH], command[MAX_PATH + 80];
@@ -61,8 +61,8 @@ int wmain(int argc, WCHAR **argv)
         CHECK(ResetEvent(invalidated) && ResetEvent(gate));
         if (mode == 5) CHECK(SetEvent(invalidated));
         code = 123;
-        error = mvdm_vm_command_execute((mvdm_vm_continuation *)1,
-            (ntvdm_command_launch *)1, (ntvdm_vm_host *)1, &location, &code);
+        error = mvdm_vm_command_execute((compat_vm_continuation *)1,
+            (compat_command_launch *)1, (ntvdm_vm_host *)1, &location, &code);
         CHECK(error == (DWORD)(mode == 0 ? ERROR_SUCCESS : mode == 1 ?
             ERROR_ACCESS_DENIED : mode == 3 ? ERROR_FILE_NOT_FOUND : ERROR_OPERATION_ABORTED));
         CHECK(code == (mode == 0 ? 259u : 0u));

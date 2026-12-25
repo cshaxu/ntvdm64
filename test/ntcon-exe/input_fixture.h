@@ -17,10 +17,10 @@ static void close_input(frontend_session *s)
     input_dispose(s);
     CloseHandle(s->input_ready);
 }
-static DWORD receive_records(frontend_session *s,console_io_input *records,DWORD size)
+static DWORD receive_records(frontend_session *s,compat_console_io_input *records,DWORD size)
 {
-    console_io_request q={.operation=CONSOLE_IO_READ_INPUT,.state.count=size};
-    console_io_reply r={.data=(BYTE *)records};
+    compat_console_io_request q={.operation=COMPAT_CONSOLE_IO_READ_INPUT,.state.count=size};
+    compat_console_io_reply r={.data=(BYTE *)records};
     assert(!input_op(s,&q,&r));
     assert(r.bytes==sizeof(*records)*r.state.count);
     return r.state.count;

@@ -22,8 +22,8 @@ DWORD OpenNtBaseClientWorkerIoCheckpoint(DWORD reason,DWORD request,DWORD *decis
 { (void)reason;(void)request;record('C');*decision=route;return checkpoint_error; }
 DWORD worker_base_input_watch_bind(worker_base_input_watch *watch,HANDLE source)
 { (void)watch;(void)source;record('B');return bind_error; }
-static compat_input_readiness readiness;
-compat_input_readiness *worker_base_input_watch_readiness(worker_base_input_watch *watch)
+static compat_console_input_readiness readiness;
+compat_console_input_readiness *worker_base_input_watch_readiness(worker_base_input_watch *watch)
 { (void)watch;record('A');return &readiness; }
 DWORD ntvwm_presentation_input(ntvwm_presentation *p,HANDLE input,DWORD *accepted)
 { (void)p;(void)input;*accepted=1;record('I');return 0; }
@@ -35,7 +35,7 @@ void ntvwm_presentation_close(ntvwm_presentation *p){(void)p;record('P');}
 DWORD worker_base_io_close(HANDLE *pipe,HANDLE *peer,HANDLE *ready)
 { (void)pipe;(void)peer;(void)ready;record('R');return 0; }
 DWORD ntvwm_console_hide(HWND window){(void)window;record('H');return hide_error;}
-void ntvwm_trace_error(const char *stage,DWORD operation,DWORD error)
+void compat_console_ntvwm_trace_error(const char *stage,DWORD operation,DWORD error)
 { (void)stage;(void)operation;(void)error; }
 void ntvwm_console_guard_stop(ntvwm_console_guard *guard){(void)guard;record('S');}
 DWORD ntvwm_console_close(void){record('X');return 123;}

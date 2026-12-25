@@ -7,7 +7,7 @@
 #include <wchar.h>
 #include <fcntl.h>
 #include <io.h>
-#include "compat/include/storage.h"
+#include "compat/runtime/storage_interface.h"
 #include "lib-win32/file/output_interface.h"
 
 
@@ -140,7 +140,7 @@ int wmain(int argc,wchar_t **argv)
         else goto done;
         if(base!=((operation<=2)?7:6)|| (operation==2&&occurrence))goto done;
     }
-    lib_status status=win32_read_text(source,16777216u,&text);
+    lib_status status=compat_runtime_win32_read_text(source,16777216u,&text);
     if(status){if(status!=LIB_STATUS_LIMIT_EXCEEDED&&status!=LIB_STATUS_INVALID_ARGUMENT)result=1;goto done;}
     length=strlen(text);if(!parse())goto done;
     if(list){

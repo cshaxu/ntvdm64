@@ -27,7 +27,7 @@ static DWORD connect_broker(void)
             first=status;
             WCHAR image[MAX_PATH],args[40];
             STARTUPINFOW start={sizeof(start)};
-            status=compat_product_path_w(L"system32\\ntsrv.exe",image,ARRAYSIZE(image));
+            status=compat_guest_fs_product_path_w(L"system32\\ntsrv.exe",image,ARRAYSIZE(image));
             if(!status)status=broker_package_check_image(image);
             if(status)return status;
             swprintf_s(args,ARRAYSIZE(args),L"ntsrv.exe --id=%lu",broker_run16_id);
@@ -85,7 +85,7 @@ static DWORD launch(LaunchScope *s,run16_launch_options opt,const nthook_context
     WCHAR path[MAX_PATH],normalized[MAX_PATH+MAXIMUM_VDM_COMMAND_LENGTH+8],shell[ARRAYSIZE(normalized)];
     BOOL own=owns_console(),batch=FALSE;
     DWORD native=0,binary=0,type,flags=ctx->creation_flags & NATIVE_HOOK_FORCE_DOS;
-    DWORD error=lib_win32_process_image_resolve_command(&opt.command,guest_image_suffixes,path,ARRAYSIZE(path),normalized,ARRAYSIZE(normalized));
+    DWORD error=lib_win32_process_image_resolve_command(&opt.command,compat_guest_fs_image_suffixes,path,ARRAYSIZE(path),normalized,ARRAYSIZE(normalized));
     if(error)return error;
     if(*path && GetBinaryTypeW(path,&type)){
         if(flags && (type==SCS_WOW_BINARY || type==SCS_OS216_BINARY))type=SCS_DOS_BINARY;

@@ -36,7 +36,7 @@ values. This S corrects new legacy writes, not old overlays by migration.
 
 ## Focused evidence
 
-[Provider/owner fixture](../../../test/integration/wow-class/wow_embedding_root_test.c)
+[Provider/owner fixture](../../../test/compat/wow/wow_embedding_root_test.c)
 and [runner](../../../test/integration/verify-wow-output-contracts.mjs) compile
 the actual parent provider and exact original all-key/parser bodies. The
 product-path seam points only to a fresh build-owned file, created with
@@ -57,7 +57,7 @@ same fixture and original bodies with the provider extracted from 3f14f47af:
 provider: 31 checks, zero failures. The runner accepts -ProviderSource for this
 replay; baseline bytes are obtained with git show and preserved byte-for-byte.
 
-The existing [binding shutdown fixture](../../../test/compat/wow_registry_shutdown_fixture.c)
+The existing [binding shutdown fixture](../../../test/compat/wow/registry_shutdown_fixture.c)
 adds a non-1-token assertion. It links the actual selected WOW binding object
 and mock parent exports. The pre-fix object fails that assertion; the corrected
 object passes populated close, shutdown, stale rejection and non-reuse.

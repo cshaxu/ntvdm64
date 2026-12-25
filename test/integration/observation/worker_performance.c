@@ -9,12 +9,12 @@ static INIT_ONCE once=INIT_ONCE_STATIC_INIT;
 static SRWLOCK lock=SRWLOCK_INIT;
 static BOOL enabled;
 static char prefix[MAX_PATH];
-static LONGLONG frequency,origin,queued[MVDM_MOUSE_INPUT_CAPACITY];
+static LONGLONG frequency,origin,queued[COMPAT_CONSOLE_MOUSE_INPUT_CAPACITY];
 static LONGLONG snapshot_deadline;
 static volatile LONG snapshot_written;
 static sample samples[SAMPLE_LIMIT];
 static DWORD used,overflow,high_water;
-static mvdm_mouse_input *observed_queue;
+static compat_console_mouse_queue *observed_queue;
 typedef struct aggregate {
     volatile LONGLONG calls,ticks,count,errors;
 } aggregate;
@@ -131,14 +131,14 @@ void worker_performance_graphics_signal(LONGLONG start,DWORD error)
 }
 void worker_performance_graphics_copy(LONGLONG start,DWORD bytes,DWORD error)
 { aggregate_record(&graphics_copies,start,bytes,error); }
-void worker_performance_push(mvdm_mouse_input *queue,DWORD before,int accepted,LONGLONG start)
+void worker_performance_push(compat_console_mouse_queue *queue,DWORD before,int accepted,LONGLONG start)
 {
     DWORD saved=GetLastError();LONGLONG end=worker_performance_clock();DWORD slot;
     AcquireSRWLockExclusive(&lock);
     if(observed_queue && observed_queue!=queue){++overflow;}
     observed_queue=queue;
     if(accepted && queue->count>before){
-        slot=(queue->head+queue->count-1)%MVDM_MOUSE_INPUT_CAPACITY;queued[slot]=start;
+        slot=(queue->head+queue->count-1)%COMPAT_CONSOLE_MOUSE_INPUT_CAPACITY;queued[slot]=start;
     }
     if(queue->count>high_water)high_water=queue->count;
     append(!accepted ? "mouse-rejected" : queue->count==before ? "mouse-merged" : "mouse-enqueued",
@@ -147,7 +147,7 @@ void worker_performance_push(mvdm_mouse_input *queue,DWORD before,int accepted,L
     maybe_snapshot();
     SetLastError(saved);
 }
-void worker_performance_take(mvdm_mouse_input *queue,DWORD head,DWORD before,int taken,LONGLONG end)
+void worker_performance_take(compat_console_mouse_queue *queue,DWORD head,DWORD before,int taken,LONGLONG end)
 {
     DWORD saved=GetLastError();
     AcquireSRWLockExclusive(&lock);

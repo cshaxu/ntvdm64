@@ -10,19 +10,19 @@ ntvdm_source_projection(softpc_thread_exit.inc
   "VOID\nWINAPI\nhost_ExitThread(" "" "" FALSE)
 fixture(nt-thread-alert-fixture LINK test/integration/observation/nt_thread_alert_compat_fixture.c)
 target_include_directories(nt-thread-alert-fixture_objects PRIVATE
-  "${NTVDM_REPO}/src/compat/include" "${NTVDM_REPO}/src/compat/private")
+  "${NTVDM_REPO}/src/compat/include" "${NTVDM_REPO}/src/compat/xp-abi")
 set_property(TARGET nt-thread-alert-fixture_objects PROPERTY FIXTURE_LIBRARIES ntdll.lib)
-fixture(softpc-event-thread-shutdown-fixture LINK src/compat/private/event_thread.c
-  test/compat/softpc_event_thread_shutdown_fixture.c)
+fixture(softpc-event-thread-shutdown-fixture LINK src/compat/worker/event_thread.c
+  test/compat/worker/softpc_event_thread_shutdown_fixture.c)
 set_property(TARGET softpc-event-thread-shutdown-fixture_objects PROPERTY FIXTURE_LIBRARIES ntdll.lib)
-fixture(thread-start-arguments CL src/compat/private/guest_threads.c @memory_context
-  src/lib-win32/thread/thread.c test/compat/thread_start_test.c)
+fixture(thread-start-arguments CL src/compat/runtime/guest_threads.c @memory_context
+  src/lib-win32/thread/thread.c test/compat/runtime/thread_start_test.c)
 set_property(TARGET thread-start-arguments_objects PROPERTY FIXTURE_LIBRARIES ntdll.lib)
 set(thread-start-session-fixture_link_byproducts
   "${CMAKE_BINARY_DIR}/thread-start-session-fixture.lib"
   "${CMAKE_BINARY_DIR}/thread-start-session-fixture.exp")
 fixture(thread-start-session-fixture LINK ${resource_session}
-  src/compat/private/guest_threads.c src/lib-win32/thread/thread.c
+  src/compat/runtime/guest_threads.c src/lib-win32/thread/thread.c
   test/integration/thread_start_session_fixture.c)
 target_compile_options(thread-start-session-fixture_objects PRIVATE /O2)
 target_include_directories(thread-start-session-fixture_objects PRIVATE
@@ -55,11 +55,11 @@ add_custom_target(thread-lifecycle DEPENDS nt-thread-alert-fixture
   softpc-event-thread-shutdown-fixture thread-start-session-fixture thread-start-arguments
   "${CMAKE_BINARY_DIR}/thread-module.dll")
 
-fixture(physical-mapping-lifetime CL src/compat/private/host_context.c
-  src/compat/private/arena.c test/compat/physical_mapping_lifetime_test.c)
+fixture(physical-mapping-lifetime CL src/compat/worker/host_context.c
+  src/compat/guest-memory/arena.c test/compat/guest-memory/physical_mapping_lifetime_test.c)
 target_compile_definitions(physical-mapping-lifetime_objects PRIVATE
-  calloc=mapping_test_calloc free=mapping_test_free)
+  calloc=compat_guest_memory_test_mapping_test_calloc free=compat_guest_memory_test_mapping_test_free)
 
 fixture(physical-mapping-contract CL @memory_context
-  src/compat/private/arena.c test/compat/physical_mapping_test.c)
+  src/compat/guest-memory/arena.c test/compat/guest-memory/physical_mapping_test.c)
 add_custom_target(physical-mapping-units DEPENDS physical-mapping-contract physical-mapping-lifetime)

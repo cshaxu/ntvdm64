@@ -26,8 +26,8 @@ static int check_module(void *expected,int winapi)
     DWORD result = 1;
     HANDLE thread;
     if (!attached || session_thread_current() != expected) return 1;
-    thread = winapi ? opennt_create_winapi_thread_named(NULL,0,check_winapi,expected,0,NULL,"module-winapi") :
-        opennt_create_cdecl_thread_named(NULL, 0, check_owner, expected,
+    thread = winapi ? compat_runtime_create_winapi_thread_named(NULL,0,check_winapi,expected,0,NULL,"module-winapi") :
+        compat_runtime_create_cdecl_thread_named(NULL, 0, check_owner, expected,
         0, NULL, "module-owner");
     if (!thread) return 2;
     if (WaitForSingleObject(thread, 5000) != WAIT_OBJECT_0 ||

@@ -1,7 +1,7 @@
-#include "compat/include/mvdm_vm_bridge.h"
+#include "compat/vm/mvdm_vm_bridge_interface.h"
 #include "diagnostic-post.h"
-#include "compat/include/mvdm_vm_wake.h"
-#include "compat/include/mvdm_vm_notification.h"
+#include "compat/vm/mvdm_vm_wake_interface.h"
+#include "compat/vm/mvdm_vm_notification_interface.h"
 #include <windows.h>
 
 /* Integration-only link seam. Compile the production notification object
@@ -10,7 +10,7 @@
  * Only the witness's single targeted publish moves to a native thread; the
  * queue, ICA, PIC, CCPU and guest driver remain the real implementations. */
 extern void mvdm_vm_bridge_bop_direct(uint32_t, uint32_t,
-    uint32_t, uint32_t, int, mvdm_vm_bridge_result *);
+    uint32_t, uint32_t, int, compat_vm_bridge_result *);
 extern void host_ica_lock(void);
 extern void host_ica_unlock(void);
 extern void ica_hw_interrupt_cancel(ULONG, ULONG);
@@ -54,20 +54,20 @@ static DWORD WINAPI publish(void *unused)
      * consume it. The original EOI cancellation hook must rearm the work. */
     host_ica_lock();
     before = cancelled;
-    error = mvdm_vm_wake_publish(producer.vm, producer.generation);
+    error = compat_vm_wake_publish(producer.vm, producer.generation);
     if (!error) ica_hw_interrupt_cancel(producer.irq >> 3, producer.irq & 7);
     if (!error && cancelled == before) error = ERROR_INVALID_STATE;
     host_ica_unlock();
     return error;
 }
 
-void mvdm_vm_bridge_bop(uint32_t operation,
+void compat_vm_bridge_bop(uint32_t operation,
     uint32_t low, uint32_t high, uint32_t vm, int protected_ring0,
-    mvdm_vm_bridge_result *result)
+    compat_vm_bridge_result *result)
 {
     DWORD error;
     uint64_t generation = ((uint64_t)high << 32) | low;
-    mvdm_vm_wake_identity abandoned;
+    compat_vm_wake_identity abandoned;
     if (!protected_ring0)
     {
         mvdm_vm_bridge_bop_direct(operation, low, high,
@@ -81,7 +81,7 @@ void mvdm_vm_bridge_bop(uint32_t operation,
     }
     if (operation == 5) {
         host_ica_lock();
-        if (mvdm_vm_notification_snapshot(NULL)) {
+        if (compat_vm_notification_snapshot(NULL)) {
             host_ica_unlock();
             mvdm_vm_bridge_bop_direct(operation, low, high, vm, protected_ring0, result);
             return;
@@ -89,13 +89,13 @@ void mvdm_vm_bridge_bop(uint32_t operation,
         /* The retirement witness has no other queued work. Create a pending
          * completion before the actual guest lifecycle call retires its VM;
          * it must disappear and later completion must be rejected. */
-        if (mvdm_vm_wake_publish(vm, generation))
+        if (compat_vm_wake_publish(vm, generation))
             ExitProcess(ERROR_INVALID_STATE);
         mvdm_vm_bridge_bop_direct(operation, low, high,
             vm, protected_ring0, result);
         if (result->status ||
-            mvdm_vm_wake_publish(vm, generation) != ERROR_NOT_FOUND ||
-            mvdm_vm_wake_take(&abandoned) != ERROR_NO_MORE_ITEMS)
+            compat_vm_wake_publish(vm, generation) != ERROR_NOT_FOUND ||
+            compat_vm_wake_take(&abandoned) != ERROR_NO_MORE_ITEMS)
             ExitProcess(ERROR_INVALID_STATE);
         host_ica_unlock();
         return;

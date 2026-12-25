@@ -12,7 +12,7 @@ static const common_frontend_key forged_frontend={0x7fffffff,0x7fffffff};
 #include "common/codec/native_launch.h"
 #include "common/protocol/frontend_lifecycle.h"
 #include "ntvdm-exe/frontend/vm_frontend.h"
-#include "compat/include/mvdm_vm_io.h"
+#include "compat/vm/mvdm_vm_io_interface.h"
 #include "common/base_srv/management_client.h"
 #include "common/protocol/management.h"
 
@@ -280,18 +280,18 @@ static DWORD instance_rpc_close_first(common_frontend_key keys[2])
         WaitForSingleObject(shutdown,0)!=WAIT_TIMEOUT || WaitForSingleObject(console,0)!=WAIT_TIMEOUT)return ERROR_INVALID_DATA;
     return ERROR_SUCCESS;
 }
-struct mvdm_vm_io { mvdm_vm_input input; };
+struct compat_vm_io { compat_vm_input input; };
 typedef struct vm_host_fixture {
     ntvdm_vm_host host[2];
-    mvdm_vm_io io;
+    compat_vm_io io;
     common_frontend_location first,second;
     DTASKMGR_KEY first_row;
 } vm_host_fixture;
-HANDLE mvdm_vm_io_ready(mvdm_vm_io *io){return io->input.ready;}
-DWORD mvdm_vm_io_dispatch(mvdm_vm_io *io,const HANDLE cancel[4],
-    const console_io_request *request,console_io_reply *reply)
+HANDLE compat_vm_io_ready(compat_vm_io *io){return io->input.ready;}
+DWORD compat_vm_io_dispatch(compat_vm_io *io,const HANDLE cancel[4],
+    const compat_console_io_request *request,compat_console_io_reply *reply)
 {(void)io;(void)cancel;(void)request;(void)reply;return ERROR_NOT_SUPPORTED;}
-void mvdm_vm_io_finish(mvdm_vm_io *io){(void)io;}
+void compat_vm_io_finish(compat_vm_io *io){(void)io;}
 static DWORD vm_snapshot(vm_host_fixture *fixture,BOOL first_present)
 {
     common_rpc_management client={0};

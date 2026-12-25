@@ -9,7 +9,7 @@ static const BYTE *last_pattern;
 static unsigned last_x, last_y, calls;
 static BOOL last_paint;
 
-void ntvdm_console_graphics_v7_pointer(const BYTE *pattern, unsigned x,
+void compat_console_graphics_v7_pointer(const BYTE *pattern, unsigned x,
                                        unsigned y, BOOL paint)
 {
     last_pattern=pattern; last_x=x; last_y=y; last_paint=paint; ++calls;

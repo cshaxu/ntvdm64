@@ -9,20 +9,20 @@
 #define CHECK(c) do { if (!(c)) { fprintf(stderr,"%d: %s (error %lu)\n",__LINE__,#c,GetLastError());exit(1); } } while (0)
 #define SCDLG_ANSI 2
 #define SCDLG_NOREVALIDATE 4
-typedef struct { BOOL exclusive_held; void *thread; } wow_user_runtime_thread;
-typedef struct { BOOL held; } wow_user_native_call;
-static wow_user_runtime_thread task={TRUE,&task};
-static wow_user_runtime_thread *wow_user_runtime_current(void){return &task;}
-static BOOL wow_user_enter_task(wow_user_runtime_thread *t){CHECK(!t->exclusive_held);return t->exclusive_held=TRUE;}
-static BOOL wow_user_runtime_leave(wow_user_runtime_thread *t){CHECK(t->exclusive_held);t->exclusive_held=FALSE;return TRUE;}
-static BOOL wow_user_native_call_begin(wow_user_native_call *call){call->held=task.exclusive_held;return wow_user_runtime_leave(&task);}
-static BOOL wow_user_native_call_end(wow_user_native_call *call){CHECK(call->held);return wow_user_enter_task(&task);}
-static void wow_user_native_call_failed(const char *why,DWORD code){fprintf(stderr,"%s %lu\n",why,code);exit(2);}
+typedef struct { BOOL exclusive_held; void *thread; } compat_wow_user_runtime_thread;
+typedef struct { BOOL held; } compat_wow_user_native_call;
+static compat_wow_user_runtime_thread task={TRUE,&task};
+static compat_wow_user_runtime_thread *wow_user_runtime_current(void){return &task;}
+static BOOL compat_wow_user_enter_task(compat_wow_user_runtime_thread *t){CHECK(!t->exclusive_held);return t->exclusive_held=TRUE;}
+static BOOL wow_user_runtime_leave(compat_wow_user_runtime_thread *t){CHECK(t->exclusive_held);t->exclusive_held=FALSE;return TRUE;}
+static BOOL compat_wow_user_native_call_begin(compat_wow_user_native_call *call){call->held=task.exclusive_held;return wow_user_runtime_leave(&task);}
+static BOOL compat_wow_user_native_call_end(compat_wow_user_native_call *call){CHECK(call->held);return compat_wow_user_enter_task(&task);}
+static void compat_wow_user_native_call_failed(const char *why,DWORD code){fprintf(stderr,"%s %lu\n",why,code);exit(2);}
 static HWND published;
 static UINT allocations,frees,bindings;
 static BOOL deny;
 static HWND wow_user_window_public_guest_handle(HWND w){return published=w;}
-static HMENU wow_class_menu(HINSTANCE h,LPCSTR name){return CreateMenu();}
+static HMENU compat_wow_class_menu(HINSTANCE h,LPCSTR name){return CreateMenu();}
 #include "dialog.inc"
 WORD WINAPI W32GlobalAlloc16(UINT flags,DWORD size)
 {
@@ -32,12 +32,12 @@ WORD WINAPI W32GlobalAlloc16(UINT flags,DWORD size)
     return 0x567b;
 }
 VOID WINAPI W32GlobalFree16(WORD seg){CHECK(seg==0x567b&&task.exclusive_held);++frees;}
-BOOL WINAPI wow_bind_edit(HWND w,HINSTANCE h){CHECK(w&&h);++bindings;return TRUE;}
+BOOL WINAPI compat_wow_bind_edit(HWND w,HINSTANCE h){CHECK(w&&h);++bindings;return TRUE;}
 enum { NORMAL, SELF_DESTRUCT, MODAL };
 static INT_PTR CALLBACK dlg(HWND w,UINT m,WPARAM wp,LPARAM lp)
 {
     if (m!=WM_INITDIALOG) return FALSE;
-    if (!wow_dialog_init(w)) return FALSE;
+    if (!compat_wow_dialog_init(w)) return FALSE;
     CHECK(published==w);
     if(lp==SELF_DESTRUCT)CHECK(DestroyWindow(w));
     if(lp==MODAL){CHECK(!task.exclusive_held);CHECK(EndDialog(w,123));}
@@ -63,7 +63,7 @@ static HWND dialog(BOOL local,UINT flags,int mode)
         CHECK(task.exclusive_held&&!IsWindow(published));
         return NULL;
     }
-    return wow_user_create_dialog(GetModuleHandle(NULL),d,sizeof(data),NULL,(WNDPROC)dlg,mode,flags);
+    return compat_wow_user_create_dialog(GetModuleHandle(NULL),d,sizeof(data),NULL,(WNDPROC)dlg,mode,flags);
 }
 static void wow_dialog_creation_entry_fixture(void)
 {
@@ -74,8 +74,8 @@ static void wow_dialog_creation_entry_fixture(void)
         CHECK(!dialog(FALSE,flags,MODAL));
         deny=TRUE;CHECK(!dialog(FALSE,flags,NORMAL));deny=FALSE;
     }
-    CHECK(!wow_user_create_dialog(NULL,NULL,0,NULL,NULL,0,0)&&GetLastError()==ERROR_INVALID_DATA);
-    CHECK(!creating&&allocations==2&&frees==allocations&&bindings==12);
+    CHECK(!compat_wow_user_create_dialog(NULL,NULL,0,NULL,NULL,0,0)&&GetLastError()==ERROR_INVALID_DATA);
+    CHECK(!compat_wow_creating&&allocations==2&&frees==allocations&&bindings==12);
     puts("dialog-creation-entry failures=0");
 }
 static void wow_dialog_native_owner_probe(void)
@@ -126,9 +126,9 @@ static void wow_dialog_keyboard_entry_fixture(void)
 static void wow_def_window_bits_fixture(void)
 {
     BYTE bits[513]={0};
-    CHECK(!defaults(NULL,5)&&!defaults(bits,0));
+    CHECK(!compat_wow_defaults(NULL,5)&&!compat_wow_defaults(bits,0));
     for(UINT n=1;n<sizeof(bits);++n){
-        CHECK(defaults(bits,n)==n*8-1&&bits[n]==0);
+        CHECK(compat_wow_defaults(bits,n)==n*8-1&&bits[n]==0);
         for(UINT i=0;i<n;++i)CHECK(bits[i]==255);
     }
     puts("WOW_DEF_WINDOW_BITS_BOUNDARY_OK");
@@ -138,7 +138,7 @@ static void wow_default_messages_fixture(void)
     HWND w=CreateWindowA("STATIC","hello",WS_POPUP,0,0,20,20,NULL,NULL,NULL,NULL);
     CHECK(w);
     BYTE bits[128];
-    CHECK(defaults(bits,sizeof(bits))==WM_USER-1);
+    CHECK(compat_wow_defaults(bits,sizeof(bits))==WM_USER-1);
     CHECK(bits[WM_GETTEXT/8]&(1<<(WM_GETTEXT%8)));
     WCHAR text[6];
     CHECK(DefWindowProcW(w,WM_GETTEXT,6,(LPARAM)text)==5&&!wcscmp(text,L"hello"));
@@ -243,7 +243,7 @@ static void drawing(BOOL state)
     CHECK(w&&dc&&bm);
     HGDIOBJ saved=SelectObject(dc,bm);
     CHECK(saved);
-    paint(NULL,w,dc,GetStockObject(WHITE_BRUSH));
+    compat_wow_paint(NULL,w,dc,GetStockObject(WHITE_BRUSH));
     CHECK(GetPixel(dc,0,0)==RGB(255,255,255));
     if(state){
         CHECK(DrawStateW(dc,NULL,NULL,(LPARAM)L"Test",4,0,0,90,25,DST_TEXT|DSS_NORMAL));

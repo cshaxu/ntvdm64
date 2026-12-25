@@ -127,7 +127,7 @@ const expected = new Map(current.utilities.flatMap(row => row.sources.map(input 
 assert.equal(checks.length, expected.size);
 assert.deepEqual(new Map(checks.map(([, file, hash]) => [file, hash])), expected);
 const substituted = verifierBytes.toString('utf8').replace(
-    path.join(repo, 'src/compat/include/storage.h').replaceAll('\\', '/'), () => testInput.replaceAll('\\', '/'));
+    path.join(repo, 'src/compat/runtime/storage_interface.h').replaceAll('\\', '/'), () => testInput.replaceAll('\\', '/'));
 assert.notEqual(substituted, verifierBytes.toString('utf8'), 'Generated source closure lacked the expected shared header');
 try {
     fs.writeFileSync(verifier, substituted);

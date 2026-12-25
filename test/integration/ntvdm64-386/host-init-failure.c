@@ -1,10 +1,10 @@
-#include "compat/include/mvdm_vm_bridge.h"
+#include "compat/vm/mvdm_vm_bridge_interface.h"
 #include <windows.h>
 
 /* Test-only link seam: fail arming after both host and guest IRQ ownership
  * exist. The real guest driver must call its rollback path. Never shipped. */
 extern void mvdm_vm_bridge_bop_direct(uint32_t, uint32_t,
-    uint32_t, uint32_t, int, mvdm_vm_bridge_result *);
+    uint32_t, uint32_t, int, compat_vm_bridge_result *);
 extern void host_ica_lock(void);
 extern void host_ica_unlock(void);
 extern WORD VDDReserveIrqLine(HANDLE, WORD);
@@ -15,9 +15,9 @@ static WORD irq = 0xffff;
 static BOOL injected;
 static void unused_eoi(int line, int count) { (void)line; (void)count; }
 
-void mvdm_vm_bridge_bop(uint32_t operation,
+void compat_vm_bridge_bop(uint32_t operation,
     uint32_t low, uint32_t high, uint32_t vm, int ring0,
-    mvdm_vm_bridge_result *result)
+    compat_vm_bridge_result *result)
 {
     if (ring0 && operation == 1) {
         if (injected || irq == 0xffff) ExitProcess(ERROR_INVALID_STATE);

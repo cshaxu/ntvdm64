@@ -4,8 +4,7 @@ import { componentSources, verifyComponentSymmetry } from '../../../tools/audit/
 
 // Exercise the real owner inventory and ABI bindings without editing the tree.
 const baseline = componentSources();
-const files = new Map([...baseline].filter(([file]) =>
-  file.startsWith('tools/build/') || /^(?:src|test)\/lib-win32\/|^test\/support\/process-hook\/|^test\/integration\/observation\/win31_console_api_trace\.c$/.test(file)));
+const files = new Map(baseline);
 const privateFile = 'src/lib-win32/file/detail.h';
 const contract = 'src/lib-win32/file/public_interface.h';
 const consumer = 'src/sample/client.c';
@@ -74,4 +73,28 @@ test('deleted tests, removed registrations and stale ABI exceptions fail', () =>
   const path = 'test/lib-win32/CMakeLists.txt';
   expectFailure(path, files.get(path).replace('file/identity_test', ''), 'missing test registration file/identity_test');
   expectFailure('src/lib-win32/crt-compat/crt_compat.c', '', 'stale exception sprintf');
+});
+
+test('compat owners use A contracts and reject legacy paths, private exports and unowned declarations', () => {
+  const file = 'src/compat/base/new_role.c';
+  const valid = '#include <lib-win32/file/identity_interface.h>\nstatic void compat_base_open(void) {}';
+  const snapshot = new Map(files);
+  snapshot.set(file, valid);
+  assert.deepEqual(verifyComponentSymmetry(snapshot), []);
+  expectFailure(file, '#include <lib-win32/file/detail.h>', 'private include');
+  expectFailure(file, 'int compat_vm_wrong_owner(void);', 'missing provider');
+  expectFailure(file, '#include "common/base_srv/base_command.h"', 'outward include');
+  expectFailure('src/compat/private/obsolete.h', '', 'wrong owner');
+  expectFailure('src/compat/include/legacy.h', '', 'wrong owner');
+  expectFailure('src/compat/xp-abi/invented.h', '', 'wrong owner');
+  expectFailure('src/compat/base/export_interface.h', '#include "launch_worker.c"', 'private include');
+  expectFailure('test/compat/worker/extra.c', '', 'missing test registration worker/extra.c');
+  expectFailure('src/compat/base/base_client_interface.h', '', 'stale exception BaseCheckVDM');
+});
+
+test('compat cases require native registrations and stable unique CTest identities', () => {
+  const cmake = 'test/compat/CMakeLists.txt';
+  expectFailure(cmake, files.get(cmake).replace('compat.vm.text', 'compat.vm.ingress'), 'invalid compat test identity');
+  expectFailure(cmake, files.get(cmake).replace('include(command/path_tests.cmake)', ''), 'missing compat test registration');
+  expectFailure('test/ntvdm-exe/softpc/CMakeLists.txt', '', 'missing test registration worker/mvdm_vm_executor_test.c');
 });

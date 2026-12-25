@@ -66,18 +66,18 @@ static NTSTATUS test_get(PCSR_API_MSG input,CSR_REPLY_STATUS *reply)
     message->u.GetNextVDMCommand.StdErr=message->u.GetNextVDMCommand.StdIn;
     return STATUS_SUCCESS;
 }
-static DWORD reject_wait(broker_vdm_receipts *table,DWORD gen,DWORD receipt,DWORD role,HANDLE *event)
+static DWORD reject_wait(compat_base_broker_vdm_receipts *table,DWORD gen,DWORD receipt,DWORD role,HANDLE *event)
 {
     (void)table;(void)gen;(void)event;
-    assert(role==BROKER_VDM_WORKER_WAIT && receipt==stream_receipt);
+    assert(role==COMPAT_BASE_BROKER_VDM_WORKER_WAIT && receipt==stream_receipt);
     ++wait_resolved;return ERROR_INVALID_HANDLE;
 }
 #define BaseSrvGetNextVDMCommand test_get
-#define broker_vdm_receipt_resolve reject_wait
+#define compat_base_broker_vdm_receipt_resolve reject_wait
 #define CloseHandle tracked_close
 #include "ntsrv-exe/opennt/source/base_service.c"
 #undef CloseHandle
-#undef broker_vdm_receipt_resolve
+#undef compat_base_broker_vdm_receipt_resolve
 #undef BaseSrvGetNextVDMCommand
 
 static void export_cases(void)
@@ -140,9 +140,9 @@ static void service_failure(void)
     connection->console=CreateEventW(NULL,TRUE,FALSE,NULL);assert(connection->console);
     assert(CreatePipe(&reader,&sources[0],NULL,0));sources[1]=sources[2]=sources[0];
     ZeroMemory(closed,sizeof(closed));
-    assert(!broker_vdm_receipt_accept(&connection->streams,BROKER_VDM_STDIN,sources[0],&stream_receipt));
+    assert(!compat_base_broker_vdm_receipt_accept(&connection->streams,COMPAT_BASE_BROKER_VDM_STDIN,sources[0],&stream_receipt));
     CloseHandle(sources[0]);
-    assert(!broker_vdm_receipt_resolve(&connection->streams,generation,stream_receipt,BROKER_VDM_STDIN,&sources[0]));
+    assert(!compat_base_broker_vdm_receipt_resolve(&connection->streams,generation,stream_receipt,COMPAT_BASE_BROKER_VDM_STDIN,&sources[0]));
     sources[1]=sources[2]=sources[0];
     request.state=ASKING_FOR_ENVIRONMENT;
     request.present=1;

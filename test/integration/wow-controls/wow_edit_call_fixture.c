@@ -2,13 +2,13 @@
 #include <stdio.h>
 #include <assert.h>
 #include <string.h>
-typedef struct {int exclusive_held,terminal_exit;void *thread;} wow_user_runtime_thread;
-static wow_user_runtime_thread guest;
+typedef struct {int exclusive_held,terminal_exit;void *thread;} compat_wow_user_runtime_thread;
+static compat_wow_user_runtime_thread guest;
 static unsigned enters,leaves;
-static wow_user_runtime_thread *wow_user_runtime_current(void){return &guest;}
-static BOOL wow_user_enter_task(wow_user_runtime_thread *t){enters++;t->exclusive_held=1;return TRUE;}
-static BOOL wow_user_runtime_leave(wow_user_runtime_thread *t){leaves++;t->exclusive_held=0;return TRUE;}
-static void wow_user_native_call_failed(const char *s,DWORD e){abort();}
+static compat_wow_user_runtime_thread *wow_user_runtime_current(void){return &guest;}
+static BOOL compat_wow_user_enter_task(compat_wow_user_runtime_thread *t){enters++;t->exclusive_held=1;return TRUE;}
+static BOOL wow_user_runtime_leave(compat_wow_user_runtime_thread *t){leaves++;t->exclusive_held=0;return TRUE;}
+static void compat_wow_user_native_call_failed(const char *s,DWORD e){abort();}
 #define IsWOWProc(x) (((DWORD)(x)&0xc0000000)==0xc0000000)
 static int WINAPI probe(LPSTR,int,int,int,DWORD);
 
@@ -27,8 +27,8 @@ typedef struct {int (WINAPI *pfnWowEditNextWord)(LPSTR,int,int,int,DWORD);
  DWORD (*pfnLocalSize)(HLOCAL,HANDLE);
  HLOCAL (*pfnLocalFree)(HLOCAL,HANDLE); DWORD (*pfnGetExpWinVer)(HANDLE);
 } callbacks;
-static struct State {callbacks callbacks;} state={{probe,alloc16,resize16,lock16,unlock16,size16,free16,expected}};
-static struct State *active(void){return &state;}
+static struct compat_wow_state {callbacks callbacks;} state={{probe,alloc16,resize16,lock16,unlock16,size16,free16,expected}};
+static struct compat_wow_state *compat_wow_active(void){return &state;}
 
 #include "edit.inc"
 #define CHECK(c) do{if(!(c)){fprintf(stderr,"failure line=%d %s\n",__LINE__,#c);exit(1);}}while(0)
@@ -44,7 +44,7 @@ static void check_shared(HWND w,const char *expected){
 }
 static LRESULT CALLBACK owner(HWND w,UINT m,WPARAM p,LPARAM l,UINT_PTR id,DWORD_PTR ref){
  if(m==WM_COMMAND){
-  if(wow_edit_notify(p,l))return 0;
+  if(compat_wow_edit_notify(p,l))return 0;
   if(updating && (HWND)l==updating && (HIWORD(p)==EN_UPDATE || HIWORD(p)==EN_CHANGE)){
    CHECK(HIWORD(p)==(notifications?EN_CHANGE:EN_UPDATE) && ++notifications<=2);
    check_shared(updating,"a");
@@ -75,9 +75,9 @@ static void refresh(HWND w,HLOCAL block,const char *value){
  CHECK(!SendMessageA(w,EM_CANUNDO,0,0));
 }
 static void storage(HWND root,DWORD style){
- HWND w=CreateWindowExA(0,"EDIT","",style,0,0,200,50,root,NULL,GetModuleHandle(NULL),NULL);SetWindowLongW(w,GWL_HINSTANCE,0x1787);CHECK(w&&wow_bind_edit(w,GetModuleHandle(NULL)));
- DWORD_PTR value=0;CHECK(GetWindowSubclass(w,edit_dispatch,1,&value));
- wow_native_edit *e=(void*)value;
+ HWND w=CreateWindowExA(0,"EDIT","",style,0,0,200,50,root,NULL,GetModuleHandle(NULL),NULL);SetWindowLongW(w,GWL_HINSTANCE,0x1787);CHECK(w&&compat_wow_bind_edit(w,GetModuleHandle(NULL)));
+ DWORD_PTR value=0;CHECK(GetWindowSubclass(w,compat_wow_edit_dispatch,1,&value));
+ compat_wow_native_edit *e=(void*)value;
  SetWindowTextA(w,"KazPbY");SendMessageA(w,EM_SETSEL,6,6);SendMessageA(w,WM_CHAR,8,1);
  HLOCAL handle=e->store.text;
  CHECK(SendMessageA(w,EM_GETHANDLE,0,0)==(e->multiline?(DWORD)handle:0));
@@ -91,18 +91,18 @@ static void storage(HWND root,DWORD style){
    changes=0;CHECK(SendMessageA(w,EM_GETSEL,0,0)==0x50005);CHECK(!changes);
    SendMessageA(w,WM_CHAR,'!',1);CHECK(changes==1);
    buf=LocalLock(handle);CHECK(!strcmp(buf,"QazPb!"));LocalUnlock(handle);
-   char scratch[edit_scratch];
+   char scratch[COMPAT_WOW_EDIT_SCRATCH];
    UINT length;
-   CHECK(native_bytes(e,&length,scratch,sizeof scratch,0)==scratch&&length==6);
-   char *large=native_bytes(e,&length,scratch,sizeof scratch+1,0);
+   CHECK(compat_wow_native_bytes(e,&length,scratch,sizeof scratch,0)==scratch&&length==6);
+   char *large=compat_wow_native_bytes(e,&length,scratch,sizeof scratch+1,0);
    CHECK(large&&large!=scratch&&length==6&&HeapFree(GetProcessHeap(),0,large));
    /* A parent can change the guest block between two native notifications. */
-   current_edit=e;
-   CHECK(!wow_edit_notify(MAKEWPARAM(0,EN_UPDATE),(LPARAM)w));
+   compat_wow_current_edit=e;
+   CHECK(!compat_wow_edit_notify(MAKEWPARAM(0,EN_UPDATE),(LPARAM)w));
    buf=LocalLock(handle);CHECK(!strcmp(buf,"QazPb!"));buf[0]='Z';LocalUnlock(handle);
-   CHECK(!wow_edit_notify(MAKEWPARAM(0,EN_CHANGE),(LPARAM)w));
+   CHECK(!compat_wow_edit_notify(MAKEWPARAM(0,EN_CHANGE),(LPARAM)w));
    buf=LocalLock(handle);CHECK(!strcmp(buf,"QazPb!"));LocalUnlock(handle);
-   current_edit=NULL;
+   compat_wow_current_edit=NULL;
    HLOCAL other=LocalAlloc(LHND,128);buf=LocalLock(other);strcpy(buf,"Hi");LocalUnlock(other);
    LocalFree(handle);SendMessageA(w,EM_SETHANDLE,(UINT)other,0);CHECK(GetWindowTextA(w,text,48)==2&&!strcmp(text,"Hi"));CHECK(!SendMessageA(w,EM_GETSEL,0,0));CHECK(!SendMessageA(w,EM_GETMODIFY,0,0));
    CHECK(!SendMessageA(w,EM_CANUNDO,0,0));
@@ -131,7 +131,7 @@ static void storage(HWND root,DWORD style){
 static void legacy(HWND root){
  for(version=0x30a;version<=0x400;version+=0xf6){
     HWND w=CreateWindowExA(0,"EDIT","",0x40810080,0,0,200,50,root,NULL,GetModuleHandle(NULL),NULL);
-    CHECK(w&&wow_bind_edit(w,GetModuleHandle(NULL)));
+    CHECK(w&&compat_wow_bind_edit(w,GetModuleHandle(NULL)));
     SendMessageA(w,EM_REPLACESEL,TRUE,(LPARAM)"hi");
     CHECK(!!SendMessageA(w,EM_CANUNDO,0,0)==(version>=0x400));
     guest.exclusive_held=1;unsigned n=enters;
@@ -144,12 +144,12 @@ static void legacy(HWND root){
  }
  for(int i=0;i<2;i++){
     updating=CreateWindowExA(0,"EDIT","",WS_CHILD|ES_MULTILINE,0,0,200,50,root,NULL,GetModuleHandle(NULL),NULL);
-    CHECK(updating&&wow_bind_edit(updating,GetModuleHandle(NULL)));
+    CHECK(updating&&compat_wow_bind_edit(updating,GetModuleHandle(NULL)));
     notifications=0;destroy_on_change=i?0:2;
     SendMessageA(updating,WM_CHAR,'a',1);
     CHECK(notifications==1u+i);
     if(i){check_shared(updating,"parent");CHECK(DestroyWindow(updating));}
-    CHECK(!IsWindow(updating)&&!current_edit&&enters==leaves&&!guest.exclusive_held);
+    CHECK(!IsWindow(updating)&&!compat_wow_current_edit&&enters==leaves&&!guest.exclusive_held);
     updating=NULL;destroy_on_change=0;
  }
  puts("PASS legacy & reentrant destroy");
@@ -167,7 +167,7 @@ static int WINAPI probe(LPSTR str,int idx,int count,int act,DWORD proc)
             SendMessageA(child,WM_LBUTTONDBLCLK,0,MAKELPARAM(1,1));
             SendMessageA(child,WM_LBUTTONUP,0,MAKELPARAM(1,1));
         }
-        if(!current_edit||current_edit->word!=A)fail=2;
+        if(!compat_wow_current_edit||compat_wow_current_edit->word!=A)fail=2;
     }else if(proc==B)nested++;
     else fail=3;
     if(act==WB_LEFT)return 0;
@@ -176,7 +176,7 @@ static int WINAPI probe(LPSTR str,int idx,int count,int act,DWORD proc)
 static HWND create(HWND parent,DWORD proc)
 {
     HWND w=CreateWindowExA(0,"EDIT","newbeta",0x40810080,0,0,200,20,parent,NULL,GetModuleHandle(NULL),NULL);
-    if(!w||!wow_bind_edit(w,GetModuleHandle(NULL)))exit(4);
+    if(!w||!compat_wow_bind_edit(w,GetModuleHandle(NULL)))exit(4);
     SendMessageA(w,EM_SETWORDBREAKPROC,0,proc);
     if(SendMessageA(w,EM_GETWORDBREAKPROC,0,0)!=proc)exit(5);
     return w;

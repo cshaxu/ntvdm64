@@ -1,5 +1,5 @@
 #include "common/guest-memory/redirector.h"
-#include "compat/include/mvdm_softpc_effective_address.h"
+#include "compat/guest-memory/mvdm_softpc_effective_address_interface.h"
 #include "compat/include/guest_memory_access.h"
 
 int mvdm_redirector_worker_copy_from(uint16_t seg, uint16_t off, uint8_t *out, uint32_t n)

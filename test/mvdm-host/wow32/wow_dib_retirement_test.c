@@ -2,7 +2,7 @@
 #include <windows.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include "compat/include/wow_gdi_lifetime.h"
+#include "compat/wow/wow_gdi_lifetime_interface.h"
 #define FASTCALL __stdcall
 #define LOGDEBUG(...)
 typedef WORD HAND16;

@@ -71,13 +71,13 @@ file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/original_mouse_guest_algorithms.h"
   CONTENT "${algorithms}\n${route}\n${reset}\n${position}\n${relative_adapter}" @ONLY)
 
 fixture(relative-mouse-adapter CL test/mvdm-host/softpc.new/host/src/relative_mouse_adapter_test.c
-  src/compat/private/mouse.c)
+  src/compat/console/mouse.c)
 target_compile_options(relative-mouse-adapter_objects PRIVATE /std:c11 /WX /UNDEBUG)
 target_compile_definitions(relative-mouse-adapter_objects PRIVATE
   WIN32 WINNT CCPU PROD ANSI V7VGA CPU_40_STYLE)
 target_include_directories(relative-mouse-adapter_objects PRIVATE
   "${CMAKE_BINARY_DIR}" "${NTVDM_REPO}/src/compat/include"
-  "${NTVDM_REPO}/src/compat/private"
+  "${NTVDM_REPO}/src/compat/xp-abi"
   "${NTVDM_REPO}/src/mvdm-host/softpc.new/base/inc"
   "${NTVDM_REPO}/src/mvdm-host/softpc.new/host/inc"
   "${NTVDM_REPO}/src/mvdm-host/softpc.new/base/ccpu386"

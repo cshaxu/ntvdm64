@@ -17,7 +17,7 @@ static BOOL WINAPI input_attach(DWORD first, DWORD second, BOOL attach)
     return result;
 }
 #define AttachThreadInput input_attach
-#include "task_input.h"
+#include "../../../src/compat/wow/task_input_interface.h"
 #undef AttachThreadInput
 
 static unsigned errors;
@@ -25,7 +25,7 @@ static unsigned errors;
 /* Failure callback is an explicit test seam, not the production fail-fast
  * implementation. It proves refusal after a partially successful mutation;
  * native lifecycle fixtures separately link the actual production owner. */
-__declspec(noreturn) void WINAPI wow_user_native_call_failed(const char *stage, DWORD error)
+__declspec(noreturn) void WINAPI compat_wow_user_native_call_failed(const char *stage, DWORD error)
 {
     fprintf(stderr,"INPUT_TERMINAL stage=%s error=%lu attaches=%ld\n",stage,error,attaches);
     ExitProcess(91);
@@ -101,42 +101,42 @@ static DWORD WINAPI exercise(void *desktop)
     peers[0].id = GetCurrentThreadId();
     for (i = 1; i < 4; ++i) start_peer(&peers[i],(HDESK)desktop);
     for (i = 0; i < 4; ++i) members[i].id=peers[i].id;
-    CHECK(join_input(&head,&members[0]));
-    CHECK(join_input(&head,&members[1]));
+    CHECK(compat_wow_join_input(&head,&members[0]));
+    CHECK(compat_wow_join_input(&head,&members[1]));
     before=attaches;
-    CHECK(join_input(&head,&members[1]) && attaches==before);
+    CHECK(compat_wow_join_input(&head,&members[1]) && attaches==before);
     CHECK(input_witness_set(&witness,'A'));
     sample(&peers[1],0); CHECK(peers[1].caret == witness.windows['A'-'A']);
     {
         /* An application-owned duplicate is not ours to remove. */
         CHECK(AttachThreadInput(peers[0].id,peers[1].id,TRUE));
-        CHECK(leave_input(&head,&members[1])&&head==&members[0]);
+        CHECK(compat_wow_leave_input(&head,&members[1])&&head==&members[0]);
         CHECK(input_witness_set(&witness,'B'));
         sample(&peers[1],0); CHECK(peers[1].caret == witness.windows['B'-'A']);
         CHECK(AttachThreadInput(peers[0].id,peers[1].id,FALSE));
         CHECK(input_witness_set(&witness,'C'));
         sample(&peers[1],0); CHECK(!(peers[1].caret == witness.windows['C'-'A']));
-        CHECK(join_input(&head,&members[1]));
+        CHECK(compat_wow_join_input(&head,&members[1]));
     }
     if(fail_native){
-        CHECK(!join_input(&head,&members[2])&&GetLastError()==ERROR_ACCESS_DENIED);
+        CHECK(!compat_wow_join_input(&head,&members[2])&&GetLastError()==ERROR_ACCESS_DENIED);
         CHECK(head==&members[1] && !members[2].next);
         if(!errors)fprintf(stderr,"INPUT_ATTACH_ROLLBACK error=5 unchanged=1\n");
     }
-    CHECK(join_input(&head,&members[2]));
-    CHECK(leave_input(&head,&members[0]));
+    CHECK(compat_wow_join_input(&head,&members[2]));
+    CHECK(compat_wow_leave_input(&head,&members[0]));
     sample(&peers[1],'D'); sample(&peers[2],0); CHECK(peers[2].caret == peers[1].witness.windows['D'-'A']);
-    CHECK(join_input(&head,&members[3]));
+    CHECK(compat_wow_join_input(&head,&members[3]));
     sample(&peers[1],'E'); sample(&peers[2],0); sample(&peers[3],0);
     CHECK((peers[2].caret == peers[1].witness.windows['E'-'A']) && (peers[3].caret == peers[1].witness.windows['E'-'A']));
-    before = attaches; CHECK(join_input(&head,&members[2])); CHECK(before == attaches);
-    CHECK(leave_input(&head,&members[1]));
+    before = attaches; CHECK(compat_wow_join_input(&head,&members[2])); CHECK(before == attaches);
+    CHECK(compat_wow_leave_input(&head,&members[1]));
     sample(&peers[2],'F'); sample(&peers[3],0); CHECK(peers[3].caret == peers[2].witness.windows['F'-'A']);
-    CHECK(join_input(&head,&members[1]));
-    CHECK(leave_input(&head,&members[3]));
+    CHECK(compat_wow_join_input(&head,&members[1]));
+    CHECK(compat_wow_leave_input(&head,&members[3]));
     sample(&peers[1],'G');sample(&peers[2],0);
     CHECK(peers[2].caret==peers[1].witness.windows['G'-'A']);
-    CHECK(leave_input(&head,&members[1])&&leave_input(&head,&members[2]));
+    CHECK(compat_wow_leave_input(&head,&members[1])&&compat_wow_leave_input(&head,&members[2]));
     CHECK(!head&&attaches-detaches==(fail_native?1:0));
     for (i = 1; i < 4; ++i) {
         DWORD code;

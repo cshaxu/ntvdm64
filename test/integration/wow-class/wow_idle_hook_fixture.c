@@ -1,6 +1,6 @@
 #include "precomp.h"
 #include <stdio.h>
-#include "wow_user_session_binding.h"
+#include "../../../src/compat/wow/wow_user_session_binding_interface.h"
 static BOOL separate;
 #define fSeparateWow separate
 static PTD fixture_task;
@@ -13,9 +13,9 @@ DWORD WWS32TlsSlot=TLS_OUT_OF_INDEXES;
 VOID WWS32CancelAsyncRequestsForTask(DWORD serial){CHECK(serial==0x447338);++async_calls;}
 #include "task-owner.inc"
 #include "set-idle.inc"
-static wow_user_runtime_thread binding;
+static compat_wow_user_runtime_thread binding;
 static unsigned frees;
-wow_user_runtime_thread *WINAPI wow_user_runtime_current(void){return &binding;}
+compat_wow_user_runtime_thread *WINAPI wow_user_runtime_current(void){return &binding;}
 VOID WINAPI WowOriginalFreeTask(PVOID task)
 {
     CHECK(task==fixture_task&&binding.resource_cleanup_live);

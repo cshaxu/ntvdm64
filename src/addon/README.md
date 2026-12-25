@@ -41,7 +41,7 @@ are real-mode DOS drivers. The host components do not link these add-ons.
 Driver source and output identity alone does not establish guest runtime
 acceptance.
 
-Host utilities use compat/include/storage.h for Windows paths with shared Lib
+Host utilities use compat/runtime/storage_interface.h for Windows paths with shared Lib
 storage and lib-win32/file/output_interface.h for exclusive writes with failure cleanup.
 
 The canonical producer is `tools/build-addon.cmd [component]`; omit the

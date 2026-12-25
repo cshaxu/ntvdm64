@@ -8,7 +8,7 @@
 #include "resource_attachment.h"
 #include "rpc_security.h"
 #include "common/base_srv/scope_internal.h"
-#include "compat/include/vdm_receipt.h"
+#include "compat/base/vdm_receipt_interface.h"
 #include "common/protocol/vdm_protocol.h"
 
 void *__RPC_USER midl_user_allocate(size_t size) { return malloc(size); }
@@ -49,7 +49,7 @@ DWORD test_registration_first(ULONG *);
 DWORD test_registration_check(VDM_CHECK *,ULONG *,ULONG *);
 static RPC_BINDING_HANDLE downstream;
 static broker_rpc_scope serverScope;
-static broker_vdm_receipts receipts;
+static compat_base_broker_vdm_receipts receipts;
 static DWORD registeredPeer;
 error_status_t Server_CheckAndAbort(handle_t binding,HANDLE process,VDM_CHECK *request,ULONG *task,ULONG *state)
 {
@@ -100,16 +100,16 @@ error_status_t Server_Transfer(handle_t binding, HANDLE process, HANDLE input, H
     {
         uint32_t fileId=0,eventId=0;
         HANDLE rejected=(HANDLE)1;
-        result=broker_vdm_receipt_accept(&receipts,BROKER_VDM_STDOUT,input,&fileId);
-        if (!result) result=broker_vdm_receipt_accept(&receipts,BROKER_VDM_PARENT_WAIT,event,&eventId);
-        if (result) { if (fileId) broker_vdm_receipt_revoke(&receipts,1,fileId); return result; }
-        if (broker_vdm_receipt_resolve(&receipts,2,fileId,BROKER_VDM_STDOUT,&rejected)!=ERROR_ACCESS_DENIED || rejected)
+        result=compat_base_broker_vdm_receipt_accept(&receipts,COMPAT_BASE_BROKER_VDM_STDOUT,input,&fileId);
+        if (!result) result=compat_base_broker_vdm_receipt_accept(&receipts,COMPAT_BASE_BROKER_VDM_PARENT_WAIT,event,&eventId);
+        if (result) { if (fileId) compat_base_broker_vdm_receipt_revoke(&receipts,1,fileId); return result; }
+        if (compat_base_broker_vdm_receipt_resolve(&receipts,2,fileId,COMPAT_BASE_BROKER_VDM_STDOUT,&rejected)!=ERROR_ACCESS_DENIED || rejected)
             return ERROR_INVALID_DATA;
-        if (broker_vdm_receipt_resolve(&receipts,1,eventId,BROKER_VDM_STDOUT,&rejected)!=ERROR_ACCESS_DENIED || rejected ||
-            broker_vdm_receipt_resolve(&receipts,1,fileId,BROKER_VDM_PARENT_WAIT,&rejected)!=ERROR_ACCESS_DENIED || rejected)
+        if (compat_base_broker_vdm_receipt_resolve(&receipts,1,eventId,COMPAT_BASE_BROKER_VDM_STDOUT,&rejected)!=ERROR_ACCESS_DENIED || rejected ||
+            compat_base_broker_vdm_receipt_resolve(&receipts,1,fileId,COMPAT_BASE_BROKER_VDM_PARENT_WAIT,&rejected)!=ERROR_ACCESS_DENIED || rejected)
             return ERROR_INVALID_DATA;
-        if (broker_vdm_receipt_resolve(&receipts,1,fileId,BROKER_VDM_STDERR,&input) ||
-            broker_vdm_receipt_resolve(&receipts,1,eventId,BROKER_VDM_PARENT_WAIT,&event)) return ERROR_INVALID_DATA;
+        if (compat_base_broker_vdm_receipt_resolve(&receipts,1,fileId,COMPAT_BASE_BROKER_VDM_STDERR,&input) ||
+            compat_base_broker_vdm_receipt_resolve(&receipts,1,eventId,COMPAT_BASE_BROKER_VDM_PARENT_WAIT,&event)) return ERROR_INVALID_DATA;
         puts("RECEIPT wrong-role=denied stream-alias=accepted");
         *fileReceipt=fileId; *eventReceipt=eventId;
         puts("RECEIPT retained=1 wrong-generation=denied"); fflush(stdout);
@@ -143,7 +143,7 @@ error_status_t Server_Revoke(handle_t binding,HANDLE process,ULONG generation,UL
     DWORD pid=0;
     DWORD result=broker_rpc_peer_process(&serverScope,binding,process,&pid);
     if (result || pid!=registeredPeer) return ERROR_ACCESS_DENIED;
-    result=broker_vdm_receipt_revoke(&receipts,generation,receipt);
+    result=compat_base_broker_vdm_receipt_revoke(&receipts,generation,receipt);
     printf("REVOKE generation=%lu id=%lu status=%lu\n",generation,receipt,result); fflush(stdout);
     if (!result && IsListEmpty(&receipts.list)) (void)RpcMgmtStopServerListening(NULL);
     return result;
@@ -181,14 +181,14 @@ int main(int argc, char **argv)
         NULL, NULL, RPC_IF_ALLOW_LOCAL_ONLY | RPC_IF_ALLOW_SECURE_ONLY, 2, authorize);
     if (status != RPC_S_OK) { fprintf(stderr, "server setup=%lu\n", status); return 2; }
     if (test_registration_start()!=0) return 6;
-    if (broker_vdm_receipts_initialize(&receipts,1)!=ERROR_SUCCESS) return 8;
+    if (compat_base_broker_vdm_receipts_initialize(&receipts,1)!=ERROR_SUCCESS) return 8;
     {
         uint32_t invalid=123;
-        if (broker_vdm_receipt_accept(&receipts,BROKER_VDM_STDOUT,NULL,&invalid)!=ERROR_INVALID_HANDLE || invalid)
+        if (compat_base_broker_vdm_receipt_accept(&receipts,COMPAT_BASE_BROKER_VDM_STDOUT,NULL,&invalid)!=ERROR_INVALID_HANDLE || invalid)
             return 10;
-        if (broker_vdm_receipt_revoke(&receipts,1,1)!=ERROR_NOT_FOUND) return 11;
+        if (compat_base_broker_vdm_receipt_revoke(&receipts,1,1)!=ERROR_NOT_FOUND) return 11;
         receipts.issued=UINT32_MAX;
-        if (broker_vdm_receipt_accept(&receipts,BROKER_VDM_PARENT_WAIT,NULL,&invalid)!=ERROR_ARITHMETIC_OVERFLOW || invalid)
+        if (compat_base_broker_vdm_receipt_accept(&receipts,COMPAT_BASE_BROKER_VDM_PARENT_WAIT,NULL,&invalid)!=ERROR_ARITHMETIC_OVERFLOW || invalid)
             return 12;
         receipts.issued=0;
     }
@@ -198,9 +198,9 @@ int main(int argc, char **argv)
     if (test_registration_finish()!=0) return 7;
     if (receipts.issued) {
         HANDLE released=(HANDLE)1;
-        if (broker_vdm_receipt_revoke(&receipts,1,1) || broker_vdm_receipt_revoke(&receipts,1,1) ||
-            broker_vdm_receipt_resolve(&receipts,1,1,BROKER_VDM_STDOUT,&released)!=ERROR_NOT_FOUND || released) return 9;
-        broker_vdm_receipts_drain(&receipts);
+        if (compat_base_broker_vdm_receipt_revoke(&receipts,1,1) || compat_base_broker_vdm_receipt_revoke(&receipts,1,1) ||
+            compat_base_broker_vdm_receipt_resolve(&receipts,1,1,COMPAT_BASE_BROKER_VDM_STDOUT,&released)!=ERROR_NOT_FOUND || released) return 9;
+        compat_base_broker_vdm_receipts_drain(&receipts);
         puts("RECEIPT revoked=1 repeat-safe=1 drained=1"); fflush(stdout);
     }
     if (downstream) RpcBindingFree(&downstream);

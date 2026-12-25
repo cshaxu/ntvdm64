@@ -309,9 +309,9 @@ failure receipts and never count a later pass as a diagnosis.
 
 1. At 278619899d the enclosing ICA critical section disappeared from
    VM bridge operation 5. Compare its parent mvdm_vm_bridge.c:42-47 with
-   current [bridge line 97](../../src/compat/private/vm_bridge.c),
-   [wake line 47](../../src/compat/private/vm_wake.c),
-   [completion line 89](../../src/compat/private/vm_continuation.c) and
+   current [bridge line 97](../../src/compat/vm/vm_bridge.c),
+   [wake line 47](../../src/compat/vm/vm_wake.c),
+   [completion line 89](../../src/compat/vm/vm_continuation.c) and
    [executor line 74](../../src/ntvdm-exe/softpc/mvdm_vm_executor.c).
    Separate retirement calls leave a possible interval where a running
    request finds no wake target. ERROR_NOT_FOUND can reach ExitProcess.
@@ -322,7 +322,7 @@ failure receipts and never count a later pass as a diagnosis.
    missing targets. Review operation 3 separately, since vm_notify.c
    clears the IRQ line even on removal failure. Distinguish a live callback
    from failed unregister after successful drain.
-2. S2 P0-01 through 05. [Mapped selection line 510](../../src/compat/private/guest_fs.c)
+2. S2 P0-01 through 05. [Mapped selection line 510](../../src/compat/guest-fs/guest_fs.c)
    takes guest environment bytes independently of the command encoding.
    The first promoted version already had ACP PATH, whole-path dot
    detection and EXE-only search. Separate command decoding from OEM
@@ -338,7 +338,7 @@ failure receipts and never count a later pass as a diagnosis.
 3. S3 P0-06 through 09. At 278619899d MulDiv already replaced ceiling
    division. Enumerating heights 8/14/16/32 and requests 1..100 yields
    192 different scanline counts, including 6/3/3/1 zero results.
-   [Readback line 208](../../src/compat/private/vm_text.c) interprets zero
+   [Readback line 208](../../src/compat/vm/vm_text.c) interprets zero
    as a full cursor. Preserve identical projections and split shapes,
    including 0x2e01. Toggle only visibility when size is unchanged.
    Use ceiling for changed sizes. Compare guest INT 10h, the committed

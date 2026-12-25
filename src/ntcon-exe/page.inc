@@ -1,5 +1,5 @@
 #include <stdlib.h>
-#include "compat/include/console_io.h"
+#include "compat/console/console_io_interface.h"
 
 static COORD grid_extent(SMALL_RECT r){return (COORD){r.Right-r.Left+1,r.Bottom-r.Top+1};}
 static SMALL_RECT grid_rect(COORD n){return (SMALL_RECT){0,0,n.X-1,n.Y-1};}
@@ -29,7 +29,7 @@ static DWORD snapshot_copy(HANDLE root,const CHAR_INFO *source,int stride,SMALL_
     }
     return 0;
 }
-static DWORD snapshot_fit(HANDLE root,const CHAR_INFO *cells,console_io_state *b,SMALL_RECT from,COORD n,CHAR_INFO *dest)
+static DWORD snapshot_fit(HANDLE root,const CHAR_INFO *cells,compat_console_io_state *b,SMALL_RECT from,COORD n,CHAR_INFO *dest)
 {
     if(n.X<=0 || n.Y<=0)return ERROR_INVALID_PARAMETER;
     int x=b->x-from.Left,y=b->y-from.Top;

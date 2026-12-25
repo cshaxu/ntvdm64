@@ -30,7 +30,7 @@ static HMENU wow_user_load_menu_indirect(const MENUTEMPLATE *bytes)
 int __cdecl main(void)
 {
     for(mode=0;mode<7;++mode){
-        HMENU menu=wow_class_menu((HINSTANCE)1,mode==6?"Name":MAKEINTRESOURCEA(101));
+        HMENU menu=compat_wow_class_menu((HINSTANCE)1,mode==6?"Name":MAKEINTRESOURCEA(101));
         CHECK(!!menu==(mode>4));
         if(menu)CHECK(DestroyMenu(menu));
     }

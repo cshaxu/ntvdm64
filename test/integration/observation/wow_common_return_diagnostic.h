@@ -1,8 +1,8 @@
 /* Unpublished diagnostic copies only; never included by production source.
  * Record the completed native input/result without querying USER before the
  * guest's local IsWindow decision. Observe only its existing failure report. */
-#include "wow_user_object_bindings.h"
-#include "compat/include/wow_page_domain.h"
+#include "../../../src/compat/xp-abi/wow_user_object_bindings.h"
+#include "compat/wow/wow_page_domain_interface.h"
 typedef struct { HWND raw, full; BOOL result; } wow_diag_destroy_record;
 #ifdef WOW_DIAG_DESTROY_STORAGE
 __declspec(thread) wow_diag_destroy_record wow_diag_destroy;

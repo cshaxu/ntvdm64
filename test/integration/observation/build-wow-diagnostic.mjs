@@ -20,7 +20,7 @@ const flavors = {
     },
     'common-return': {
         copies: ['wuwind.c', 'wow_user_thunk_scope.c', ...mapAndLibrary],
-        inputs: [wow + 'wuwind.c', 'src/compat/wow_user_thunk_scope.c'],
+        inputs: [wow + 'wuwind.c', 'src/compat/wow/wow_user_thunk_scope.c'],
         manifest: { source: 'XP window and thunk scope copies with failure-only observation', guestChanged: false }
     },
     'attach-failure': { ...attach, manifest: { ...attach.manifest, failureMode: 'AttachFailure' } },
@@ -31,11 +31,11 @@ const flavors = {
         manifest: { target: 'MSGSEND', fault: 'original message callback BeforeCallback/AfterCallback', control: false }
     },
     'startup-failure': {
-        ...startup, inputs: [observation + 'wow_startup_failure_provider.c'],
+        ...startup, inputs: ['test/compat/wow/wow_startup_failure_provider.c'],
         manifest: { target: 'GENPROBE', fault: 'second original InitTask allocation' }
     },
     'shell-exception': {
-        ...startup, inputs: [observation + 'wow_shell_exception_provider.c'],
+        ...startup, inputs: ['test/compat/wow/wow_shell_exception_provider.c'],
         manifest: { target: 'SHLPROBE', fault: 'exception after original Shell callback return' }
     }
 };

@@ -1,7 +1,7 @@
 /* Unit boundary: real NTVDM job frontends and frontend-base threads, deterministic
  * BaseSrv control provider. Actual RPC/chain acceptance is separate. */
 #include "ntvdm-exe/frontend/vm_frontend.h"
-#include "compat/include/mvdm_vm_io.h"
+#include "compat/vm/mvdm_vm_io_interface.h"
 #include "common/base_srv/frontend_client.h"
 #include "common/base_srv/base_rpc_client.h"
 #include "common/protocol/frontend_lifecycle.h"
@@ -111,12 +111,12 @@ DWORD OpenNtBaseClientAttachFrontendRequest(const common_frontend_key *key,DWORD
     SetEvent(s->attached);return 0;
 }
 /* Link at the provider boundary so dispatch and result handling run in the real channel. */
-struct mvdm_vm_io { mvdm_vm_input input; LONG calls,finished; HANDLE entered,release; };
-HANDLE mvdm_vm_io_ready(mvdm_vm_io *io){return io->input.ready;}
-DWORD mvdm_vm_io_dispatch(mvdm_vm_io *state,const HANDLE cancel[4],
-    const console_io_request *req,console_io_reply *reply)
+struct compat_vm_io { compat_vm_input input; LONG calls,finished; HANDLE entered,release; };
+HANDLE compat_vm_io_ready(compat_vm_io *io){return io->input.ready;}
+DWORD compat_vm_io_dispatch(compat_vm_io *state,const HANDLE cancel[4],
+    const compat_console_io_request *req,compat_console_io_reply *reply)
 {
-    CHECK(state && req->operation==CONSOLE_IO_BARRIER);
+    CHECK(state && req->operation==COMPAT_CONSOLE_IO_BARRIER);
     InterlockedIncrement(&state->calls);
     if(req->state.mode==1) {
         SetEvent(state->entered);
@@ -126,11 +126,11 @@ DWORD mvdm_vm_io_dispatch(mvdm_vm_io *state,const HANDLE cancel[4],
         if(wait!=WAIT_OBJECT_0+4)return ERROR_OPERATION_ABORTED;
     }
     /* Like vm_io.c, replace the result before the channel stamps wire identity. */
-    *reply=(console_io_reply){.data=reply->data};
+    *reply=(compat_console_io_reply){.data=reply->data};
     reply->error=req->state.mode==2 ? ERROR_INVALID_DATA : ERROR_SUCCESS;
     reply->result=!reply->error;reply->state.count=req->state.count;return 0;
 }
-void mvdm_vm_io_finish(mvdm_vm_io *io){InterlockedIncrement(&io->finished);}
+void compat_vm_io_finish(compat_vm_io *io){InterlockedIncrement(&io->finished);}
 
 static void transfer(HANDLE pipe,BOOL write,void *data,DWORD bytes)
 {
@@ -154,15 +154,15 @@ static slot *connect_vm(const common_frontend_location *identity,BOOL fail)
 }
 static void exchange(slot *s,DWORD sequence,DWORD mode)
 {
-    console_io_request q={0};console_io_reply r={0};
-    q.operation=CONSOLE_IO_BARRIER;q.sequence=++s->sequence;q.state.mode=mode;
-    q.version=CONSOLE_IO_VERSION;q.generation=s->key.generation;q.state.count=sequence;
-    transfer(s->peer,TRUE,&q,CONSOLE_IO_REQUEST_HEADER_BYTES);
+    compat_console_io_request q={0};compat_console_io_reply r={0};
+    q.operation=COMPAT_CONSOLE_IO_BARRIER;q.sequence=++s->sequence;q.state.mode=mode;
+    q.version=COMPAT_CONSOLE_IO_VERSION;q.generation=s->key.generation;q.state.count=sequence;
+    transfer(s->peer,TRUE,&q,COMPAT_CONSOLE_IO_REQUEST_HEADER_BYTES);
     if(mode!=1) {
-        transfer(s->peer,FALSE,&r,CONSOLE_IO_REPLY_HEADER_BYTES);
+        transfer(s->peer,FALSE,&r,COMPAT_CONSOLE_IO_REPLY_HEADER_BYTES);
         CHECK(mode==2 ? (!r.result && r.error==ERROR_INVALID_DATA) : (r.result && !r.error));
         CHECK(r.sequence==q.sequence && r.state.count==sequence &&
-            r.version==CONSOLE_IO_VERSION && r.generation==s->key.generation);
+            r.version==COMPAT_CONSOLE_IO_VERSION && r.generation==s->key.generation);
     }
 }
 static unsigned token;
@@ -185,18 +185,18 @@ static void wire_rejections(HANDLE input)
     for(i=0;i<4;++i) {
         ntvdm_vm_host registry[2]={0};
         common_frontend_location identity;
-        mvdm_vm_io state={0};slot *s;
+        compat_vm_io state={0};slot *s;
         state.input.ready=input;
-        console_io_request request={0};
+        compat_console_io_request request={0};
         CHECK(!ntvdm_vm_host_register(registry,0,++token,&state,&identity));
         s=connect_vm(&identity,FALSE);
-        request.version=CONSOLE_IO_VERSION;request.generation=s->key.generation;request.sequence=1;
-        request.operation=CONSOLE_IO_BARRIER;
+        request.version=COMPAT_CONSOLE_IO_VERSION;request.generation=s->key.generation;request.sequence=1;
+        request.operation=COMPAT_CONSOLE_IO_BARRIER;
         if(i==0)request.version++;
         if(i==1)request.generation++;
         if(i==2)request.sequence++;
         if(i==3)request.operation=38;
-        transfer(s->peer,TRUE,&request,CONSOLE_IO_REQUEST_HEADER_BYTES);
+        transfer(s->peer,TRUE,&request,COMPAT_CONSOLE_IO_REQUEST_HEADER_BYTES);
         CHECK(WaitForSingleObject(s->close_seen,5000)==WAIT_OBJECT_0);
         CHECK(!close_host(registry));
         CHECK(!state.calls && state.finished==1);
@@ -216,7 +216,7 @@ static void independent_retirement(HANDLE input)
 {
     ntvdm_vm_host host[3]={0};
     common_frontend_location a,b,c;
-    mvdm_vm_io one={0},two={0},idle={0};
+    compat_vm_io one={0},two={0},idle={0};
     slot *sa,*sb;
     retire_call call;
     HANDLE release,seen,thread,closing,other_seen,origin=NULL,execution=NULL;
@@ -262,7 +262,7 @@ static void active_host_tests(HANDLE input)
 {
     ntvdm_vm_host host[3]={0};
     common_frontend_location a,b,c;
-    mvdm_vm_io one={0},two={0},idle={0};
+    compat_vm_io one={0},two={0},idle={0};
     slot *sa,*sb;
     HANDLE thread,close_seen,origin=NULL;
     DWORD result;
@@ -300,7 +300,7 @@ int main(void)
 {
     ntvdm_vm_host registry[2]={0};
     common_frontend_location a,b,reused,failed;
-    mvdm_vm_io idle={0};
+    compat_vm_io idle={0};
     HANDLE input=CreateEventW(NULL,TRUE,FALSE,NULL),origin=NULL;
     unsigned i;
     idle.input.ready=input;
@@ -338,7 +338,7 @@ int main(void)
     /* The broker exits inside the RPC, after the caller has observed it alive.
      * Even a partial wire read must be joined before releasing the host. */
     for(i=0;i<2;i++){
-        mvdm_vm_io state={0};
+        compat_vm_io state={0};
         state.input.ready=input;
         CHECK(!ntvdm_vm_host_register(registry,0,++token,&state,&a));
         slot *s=connect_vm(&a,FALSE);
@@ -359,7 +359,7 @@ int main(void)
         CHECK(ResetEvent(broker));
     }
     {
-        mvdm_vm_io state={0},waiting={0};slot *s,*other;
+        compat_vm_io state={0},waiting={0};slot *s,*other;
         state.input.ready=waiting.input.ready=input;
         CHECK(!ntvdm_vm_host_register(registry,0,++token,&state,&a));
         CHECK(!ntvdm_vm_host_register(registry+1,1,++token,&waiting,&b));

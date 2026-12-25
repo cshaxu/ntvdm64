@@ -11,17 +11,17 @@ static DWORD input_grow(void **buffer,DWORD *capacity,DWORD need,size_t stride)
 }
 
 /* The session lock keeps the reservation private until the producer returns. */
-static DWORD input_space(frontend_session *s,DWORD n,BOOL front,console_io_input **out)
+static DWORD input_space(frontend_session *s,DWORD n,BOOL front,compat_console_io_input **out)
 {
     frontend_input *a=&s->input;
     if(a->count>MAXDWORD-n)return ERROR_ARITHMETIC_OVERFLOW;
-    DWORD total=a->count+n,err=input_grow((void **)&a->fifo,&a->capacity,total,sizeof(console_io_input));
+    DWORD total=a->count+n,err=input_grow((void **)&a->fifo,&a->capacity,total,sizeof(compat_console_io_input));
     if(err)return err;
     if(!a->count && !SetEvent(s->input_ready))return GetLastError();
     DWORD prefix=front?n:0;
     if(a->start<prefix || a->start-prefix>a->capacity-total){
         DWORD pos=(a->capacity-total)/2+prefix;
-        memmove(a->fifo+pos,a->fifo+a->start,a->count*sizeof(console_io_input));
+        memmove(a->fifo+pos,a->fifo+a->start,a->count*sizeof(compat_console_io_input));
         a->start=pos;
     }
     a->start-=prefix;
@@ -30,9 +30,9 @@ static DWORD input_space(frontend_session *s,DWORD n,BOOL front,console_io_input
     return 0;
 }
 
-static DWORD input_emit(frontend_session *s,console_io_input record)
+static DWORD input_emit(frontend_session *s,compat_console_io_input record)
 {
-    console_io_input *dst;
+    compat_console_io_input *dst;
     DWORD err=input_space(s,1,FALSE,&dst);
     if(!err)*dst=record;
     return err;
@@ -57,7 +57,7 @@ static DWORD input_native_controls(void)
 }
 
 /* Track what the reader has received, independently of the live KVM keys. */
-static void input_track(frontend_input *a,console_io_input w)
+static void input_track(frontend_input *a,compat_console_io_input w)
 {
     WORD scan=w.event.key.scan,vk=w.event.key.virtual_key;
     DWORD state=w.event.key.control;
@@ -74,7 +74,7 @@ static void input_track(frontend_input *a,console_io_input w)
 }
 
 /* A queued reset follows typeahead. Resume the scan after a short read. */
-static console_io_input input_break(frontend_input *a)
+static compat_console_io_input input_break(frontend_input *a)
 {
     input_press *held=a->held;
     while(!held[a->next].vk && !held[a->next].scan)a->next++;
@@ -85,30 +85,30 @@ static console_io_input input_break(frontend_input *a)
     if(held[512+VK_SHIFT].vk)flags|=SHIFT_PRESSED;
     flags|=held[512+VK_MENU].control&(LEFT_ALT_PRESSED|RIGHT_ALT_PRESSED);
     flags|=held[512+VK_CONTROL].control&(LEFT_CTRL_PRESSED|RIGHT_CTRL_PRESSED);
-    return (console_io_input){.type=KEY_EVENT,.event.key={0,1,key.vk,key.scan,key.character,flags}};
+    return (compat_console_io_input){.type=KEY_EVENT,.event.key={0,1,key.vk,key.scan,key.character,flags}};
 }
 
-static DWORD input_op(frontend_session *s,const console_io_request *q,console_io_reply *r)
+static DWORD input_op(frontend_session *s,const compat_console_io_request *q,compat_console_io_reply *r)
 {
     frontend_input *a=&s->input;
-    if(q->operation==CONSOLE_IO_PREPEND_KEYS){
+    if(q->operation==COMPAT_CONSOLE_IO_PREPEND_KEYS){
         DWORD n=q->state.count;
-        const console_io_input *keys=(const console_io_input *)q->data;
+        const compat_console_io_input *keys=(const compat_console_io_input *)q->data;
         for(DWORD i=0;i<n;i++)
             if(keys[i].type!=KEY_EVENT || keys[i].reserved || keys[i].event.key.key_down>1)return ERROR_INVALID_DATA;
         /* Keys returned after a reset have no future physical key-up. */
-        console_io_input *dst;
+        compat_console_io_input *dst;
         DWORD err=input_space(s,n+a->reset,TRUE,&dst);
         if(err)return err;
         memcpy(dst,keys,n*sizeof *dst);
-        if(a->reset)dst[n]=(console_io_input){0};
+        if(a->reset)dst[n]=(compat_console_io_input){0};
         r->state.count=n;
         return 0;
     }
     r->state.input=s->window;
     DWORD n=0;
     while(a->count && n<q->state.count){
-        console_io_input w=a->fifo[a->start];
+        compat_console_io_input w=a->fifo[a->start];
         if(!w.type && a->pressed)w=input_break(a);
         else{
             a->start++;a->count--;
@@ -118,7 +118,7 @@ static DWORD input_op(frontend_session *s,const console_io_request *q,console_io
         memcpy(r->data+n++*sizeof w,&w,sizeof w);
     }
     if(!a->count && !ResetEvent(s->input_ready))return GetLastError();
-    r->bytes=n*sizeof(console_io_input);r->state.count=n;
+    r->bytes=n*sizeof(compat_console_io_input);r->state.count=n;
     return 0;
 }
 
@@ -131,7 +131,7 @@ static DWORD input_frame(frontend_session *s,BOOL window)
     a->height=(WORD)(f->graphics?f->graphics->height:f->text->text_rows*f->text->font_height);
     BOOL enter=window && a->attached && a->width && a->height;
     if(enter==a->inside)return 0;
-    DWORD err=input_emit(s,(console_io_input){.type=CONSOLE_INPUT_FRAME_MOUSE,.event.frame={
+    DWORD err=input_emit(s,(compat_console_io_input){.type=COMPAT_CONSOLE_INPUT_FRAME_MOUSE,.event.frame={
         .width=enter?a->width:0,.height=enter?a->height:0,.action=enter?CONSOLE_MOUSE_ENTER:CONSOLE_MOUSE_LEAVE}});
     if(!err)a->inside=enter;
     return err;
@@ -144,13 +144,13 @@ static DWORD input_pointer(frontend_session *s,const kvm_types_input_event *e,BO
     if(!a->attached){a->buttons=a->blocked=raw;return 0;}
     LONG h=e->data.mouse.wheel_x,v=e->data.mouse.wheel_y;
     BOOL twice=e->data.mouse.double_click;
-    console_io_input record;
+    compat_console_io_input record;
     if(window){
         if(!a->inside)return 0;
         /* KVM flushes motion before each button or wheel edge. */
         for(unsigned i=0;i<ARRAYSIZE(sides);i++)if(a->physical[sides[i].slot]==2)flags&=~sides[i].mask;
-        BYTE action=h||v?CONSOLE_MOUSE_WHEEL:twice && buttons?CONSOLE_MOUSE_DOUBLE:CONSOLE_MOUSE_MOVE;
-        record=(console_io_input){.type=CONSOLE_INPUT_FRAME_MOUSE,.event.frame={
+        BYTE action=h||v?COMPAT_CONSOLE_MOUSE_WHEEL:twice && buttons?COMPAT_CONSOLE_MOUSE_DOUBLE:COMPAT_CONSOLE_MOUSE_MOVE;
+        record=(compat_console_io_input){.type=COMPAT_CONSOLE_INPUT_FRAME_MOUSE,.event.frame={
             h||v?h:e->data.mouse.delta_x,h||v?v:e->data.mouse.delta_y,a->width,a->height,
             (WORD)(flags&511),(BYTE)buttons,action}};
     }else{
@@ -167,7 +167,7 @@ static DWORD input_pointer(frontend_session *s,const kvm_types_input_event *e,BO
             h=v=twice=0;
         }
         flags=h?MOUSE_HWHEELED:v?MOUSE_WHEELED:twice?DOUBLE_CLICK:buttons==last?MOUSE_MOVED:0;
-        record=(console_io_input){.type=MOUSE_EVENT,.event.mouse={
+        record=(compat_console_io_input){.type=MOUSE_EVENT,.event.mouse={
             cell.X,cell.Y,buttons|((DWORD)(h?h:v)<<16),a->controls,flags}};
     }
     DWORD err=input_emit(s,record);
@@ -192,7 +192,7 @@ static DWORD input_reset(frontend_session *s)
     DWORD err=input_layout(a,NULL);
     if(!err && a->buttons)err=input_pointer(s,&(kvm_types_input_event){0},a->inside,0);
     if(err)return err;
-    if((a->pressed || a->count) && (err=input_emit(s,(console_io_input){0})))return err;
+    if((a->pressed || a->count) && (err=input_emit(s,(compat_console_io_input){0})))return err;
     a->point_valid=a->blocked=a->buttons=a->controls=0;
     ZeroMemory(a->physical,sizeof a->physical);
     return 0;
@@ -207,7 +207,7 @@ static DWORD input_event(frontend_session *s,const kvm_types_input_event *e,BOOL
     const lib_key_event *k=&e->data.key;
     if(!window){
         a->controls=LOBYTE(k->control_state);
-        return input_emit(s,(console_io_input){.type=KEY_EVENT,.event.key={
+        return input_emit(s,(compat_console_io_input){.type=KEY_EVENT,.event.key={
             !!k->pressed,k->repeat_count,k->virtual_key,k->source_scan_code,k->utf16,k->control_state}});
     }
     /* Text typeahead belongs to the session across a reader change.
@@ -256,10 +256,10 @@ static DWORD input_event(frontend_session *s,const kvm_types_input_event *e,BOOL
             if(n<1){text[0]=0;n=1;}
         }
     }
-    console_io_input *dst;
+    compat_console_io_input *dst;
     err=input_space(s,n,FALSE,&dst);
     if(err)return err;
-    for(int i=0;i<n;i++)dst[i]=(console_io_input){.type=KEY_EVENT,.event.key={
+    for(int i=0;i<n;i++)dst[i]=(compat_console_io_input){.type=KEY_EVENT,.event.key={
         !scan || k->pressed,repeat,i==n-1?vk:VK_PACKET,i==n-1?scan:0,text[i],state}};
     return 0;
 }
@@ -267,13 +267,13 @@ static DWORD input_event(frontend_session *s,const kvm_types_input_event *e,BOOL
 static DWORD input_control(frontend_session *s,BOOL brk)
 {
     if(!s->input.attached)return 0;
-    console_io_input *keys;
+    compat_console_io_input *keys;
     DWORD err=input_space(s,4,FALSE,&keys);
     if(err)return err;
-    keys[0]=(console_io_input){.type=KEY_EVENT,.event.key={1,1,VK_CONTROL,29,0,LEFT_CTRL_PRESSED}};
-    keys[1]=(console_io_input){.type=KEY_EVENT,.event.key={1,1,brk?VK_CANCEL:'C',brk?70:46,3,LEFT_CTRL_PRESSED}};
+    keys[0]=(compat_console_io_input){.type=KEY_EVENT,.event.key={1,1,VK_CONTROL,29,0,LEFT_CTRL_PRESSED}};
+    keys[1]=(compat_console_io_input){.type=KEY_EVENT,.event.key={1,1,brk?VK_CANCEL:'C',brk?70:46,3,LEFT_CTRL_PRESSED}};
     keys[2]=keys[1];keys[2].event.key.key_down=keys[2].event.key.character=0;
-    keys[3]=(console_io_input){.type=KEY_EVENT,.event.key={0,1,VK_CONTROL,29}};
+    keys[3]=(compat_console_io_input){.type=KEY_EVENT,.event.key={0,1,VK_CONTROL,29}};
     return 0;
 }
 
@@ -293,7 +293,7 @@ static void input_finish(frontend_session *s)
     DWORD end=a->start+a->count;
     a->count=0;
     for(DWORD i=a->start;i<end;i++){
-        console_io_input w=a->fifo[i];
+        compat_console_io_input w=a->fifo[i];
         if(w.type>KEY_EVENT)continue;
         a->fifo[a->count++]=w;
         /* A pending make transfers ownership of its physical break too. */

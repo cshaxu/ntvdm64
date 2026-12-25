@@ -3,15 +3,15 @@
 #include <base_server.h>
 #include "basesrv.h"
 #include <base_service.h>
-#include "compat/include/base_process.h"
+#include "compat/base/base_process_interface.h"
 #include <base_dispatch.h>
 #include <base_reservation.h>
 #include "common/base_srv/base_command.h"
-#include "compat/include/base_resource_scope.h"
-#include <base_interactive.h>
-#include <nt_event_declarations.h>
-#include <base_config.h>
-#include "compat/include/vdm_receipt.h"
+#include "compat/server/base_resource_scope_interface.h"
+#include "../../../compat/base/base_interactive_interface.h"
+#include "../../../compat/worker/nt_event_declarations_interface.h"
+#include "../../../compat/base/base_config_interface.h"
+#include "compat/base/vdm_receipt_interface.h"
 #include "ntsrv-exe/transport/worker_spawn.h"
 #include "ntsrv-exe/transport/frontend_admission.h"
 #include "common/protocol/frontend_lifecycle.h"
@@ -23,7 +23,7 @@ extern RTL_CRITICAL_SECTION BaseSrvWOWCriticalSection;
 extern RTL_CRITICAL_SECTION BaseSrvDOSCriticalSection;
 typedef BOOL (WINAPI *SERVICE_COMPARE_HANDLES)(HANDLE,HANDLE);
 struct OPENNT_BASE_SERVICE {
-    OPENNT_BASE_PROCESS_REGISTRY registry;
+    compat_base_process_registry registry;
     OPENNT_BASE_RESERVATIONS *reservations;
     CRITICAL_SECTION lock;
     SERVICE_COMPARE_HANDLES compare_handles;
@@ -33,7 +33,7 @@ struct OPENNT_BASE_SERVICE {
     ULONG next_frontend_join;
     uint64_t next_frontend_instance;
     LIST_ENTRY frontend_instances;
-    OPENNT_BASE_INTERACTIVE_SCOPE interactive;
+    compat_base_interactive_scope interactive;
     LIST_ENTRY connections;
     LIST_ENTRY worker_watches;
     LIST_ENTRY frontend_routes;
@@ -97,7 +97,7 @@ void service_revoke_host_frontends(OPENNT_BASE_CONNECTION *);
 struct OPENNT_BASE_CONNECTION {
     OPENNT_BASE_SERVICE *service;
     CSR_PROCESS process;
-    broker_vdm_receipts streams;
+    compat_base_broker_vdm_receipts streams;
     uint64_t reservation;
     ULONG task;
     OPENNT_BASE_WORKER_KIND reservation_kind;
@@ -258,7 +258,7 @@ void service_clear_frontend(OPENNT_BASE_CONNECTION *connection);
 void service_prune_cancelled_frontends(OPENNT_BASE_SERVICE *service);
 void service_preserve_parent_results(OPENNT_BASE_SERVICE *service,
     HANDLE console,BOOL wow,BOOL fail_pending);
-void service_resources_init(OPENNT_BASE_RESOURCE_SCOPE *scope,
+void service_resources_init(compat_server_base_resource_scope *scope,
     OPENNT_BASE_CONNECTION *connection,DWORD role,BOOL select_resident);
 void service_abandon_launch(OPENNT_BASE_CONNECTION *connection);
 void service_clear_management_labels(OPENNT_BASE_WORKER_WATCH *watch);

@@ -1,18 +1,18 @@
 #include "vm_frontend.h"
-#include "compat/include/mvdm_vm_io.h"
+#include "compat/vm/mvdm_vm_io_interface.h"
 #include "common/base_srv/base_rpc_client.h"
 #include "common/protocol/frontend_lifecycle.h"
 
-static DWORD forward(void *p,const frontend_base_cancel *channel,const console_io_request *q,
-    console_io_reply *r,frontend_base_result *result)
+static DWORD forward(void *p,const frontend_base_cancel *channel,const compat_console_io_request *q,
+    compat_console_io_reply *r,frontend_base_result *result)
 {
     ntvdm_vm_host *h=p;
     HANDLE stop[]={channel->stop,channel->worker,h->cancel,h->pump.broker};
     (void)result;
     if(WaitForSingleObject(h->cancel,0)==WAIT_OBJECT_0)return ERROR_OPERATION_ABORTED;
-    return mvdm_vm_io_dispatch(h->io,stop,q,r);
+    return compat_vm_io_dispatch(h->io,stop,q,r);
 }
-static void complete_io(void *p){mvdm_vm_io_finish(((ntvdm_vm_host *)p)->io);}
+static void complete_io(void *p){compat_vm_io_finish(((ntvdm_vm_host *)p)->io);}
 
 static void dispose(ntvdm_vm_host *h)
 {
@@ -21,14 +21,14 @@ static void dispose(ntvdm_vm_host *h)
     *h=(ntvdm_vm_host){0};
 }
 
-DWORD ntvdm_vm_host_register(ntvdm_vm_host *h,uint64_t vm,uint64_t token,mvdm_vm_io *io,
+DWORD ntvdm_vm_host_register(ntvdm_vm_host *h,uint64_t vm,uint64_t token,compat_vm_io *io,
     common_frontend_location *out)
 {
     static const frontend_base_ops ops={.dispatch=forward,.finish=complete_io};
     *out=(common_frontend_location){0};
     if(!h || !io || !token)return ERROR_INVALID_PARAMETER;
     if(h->cancel)return ERROR_ALREADY_EXISTS;
-    HANDLE ready=mvdm_vm_io_ready(io);
+    HANDLE ready=compat_vm_io_ready(io);
     if(!ready || ready==INVALID_HANDLE_VALUE)return ERROR_INVALID_PARAMETER;
     h->io=io;
     h->id=(common_frontend_location){vm,token};

@@ -2,11 +2,11 @@
 #include <windows.h>
 #include <stdint.h>
 #include "kvm/types/event_interface.h"
-#include "compat/include/console_services.h"
+#include "compat/console/console_services_interface.h"
 
 typedef struct { WORD vk,scan,character,control; } input_press;
 typedef struct {
-    console_io_input *fifo;
+    compat_console_io_input *fifo;
     DWORD start,count,capacity;
     input_press held[768]; /* scan, extended scan, or scanless virtual key */
     WORD pressed,next,locks;

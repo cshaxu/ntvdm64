@@ -11,7 +11,7 @@ typedef struct Ticket {
     ULONG task;
     HANDLE console, process;
     Kind kind;
-    broker_vdm_receipts files;
+    compat_base_broker_vdm_receipts files;
 } Ticket;
 struct OPENNT_BASE_RESERVATIONS {
     CRITICAL_SECTION lock;
@@ -69,7 +69,7 @@ DWORD OpenNtBaseReservationCreateKind(Pool *p,DWORD pid,DWORD gen,ULONG task,HAN
     Ticket *t=calloc(1,sizeof(*t));
     if(!t)return unlock(p,ERROR_NOT_ENOUGH_MEMORY);
     *t=(Ticket){p->head,++p->issued,pid,gen,0,type,task,console,NULL,kind};
-    broker_vdm_receipts_initialize(&t->files,gen);
+    compat_base_broker_vdm_receipts_initialize(&t->files,gen);
     *id=t->id;
     p->head=t;
     return unlock(p,0);
@@ -134,11 +134,11 @@ DWORD OpenNtBaseReservationRetainWorker(Pool *p,uint64_t id,DWORD pid,DWORD gen,
 {
     return OpenNtBaseReservationRetainNativeWorker(p,id,pid,gen,NULL,NULL,h);
 }
-OPENNT_BASE_RECEIPT_ROUTE OpenNtBaseReservationBorrowStreams(Pool *p,uint64_t id)
+compat_server_base_receipt_route OpenNtBaseReservationBorrowStreams(Pool *p,uint64_t id)
 {
     EnterCriticalSection(&p->lock);
     Ticket *t=*slot(p,id);
-    OPENNT_BASE_RECEIPT_ROUTE r={&p->lock,t?&t->files:NULL};
+    compat_server_base_receipt_route r={&p->lock,t?&t->files:NULL};
     LeaveCriticalSection(&p->lock);
     return r;
 }
@@ -147,13 +147,13 @@ DWORD OpenNtBaseReservationResolveStream(Pool *p,uint64_t id,uint32_t key,HANDLE
     EnterCriticalSection(&p->lock);
     Ticket *t=*slot(p,id);
     *h=NULL;
-    return unlock(p,t?broker_vdm_receipt_take(&t->files,t->generation,key,BROKER_VDM_STDIN,h):ERROR_NOT_FOUND);
+    return unlock(p,t?compat_base_broker_vdm_receipt_take(&t->files,t->generation,key,COMPAT_BASE_BROKER_VDM_STDIN,h):ERROR_NOT_FOUND);
 }
 static void discard(Ticket **link)
 {
     Ticket *t=*link;
     *link=t->next;
-    broker_vdm_receipts_drain(&t->files);
+    compat_base_broker_vdm_receipts_drain(&t->files);
     if(t->process)CloseHandle(t->process);
     free(t);
 }

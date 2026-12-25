@@ -10,15 +10,15 @@
 #undef GetPModeVDMPointerAssert
 
 
-#include "wow_user_native_call.h"
-#include "wow_user_session_binding.h"
+#include "../../../src/compat/wow/wow_user_native_call_interface.h"
+#include "../../../src/compat/wow/wow_user_session_binding_interface.h"
 
 
 /* The complete B translation unit also owns native extensions. They are
  * outside this frame/abort fixture; reaching one is a test failure. */
-BOOL WINAPI wow_user_native_call_begin(wow_user_native_call *call)
+BOOL WINAPI compat_wow_user_native_call_begin(compat_wow_user_native_call *call)
 { (void)call; ExitProcess(95); return FALSE; }
-BOOL WINAPI wow_user_native_call_end(wow_user_native_call *call)
+BOOL WINAPI compat_wow_user_native_call_end(compat_wow_user_native_call *call)
 { (void)call; ExitProcess(95); return FALSE; }
 DWORD FASTCALL wow_original_WK32ICallProc32(PVDMFRAME frame)
 { (void)frame; ExitProcess(95); return 0; }
@@ -29,16 +29,16 @@ VOID WINAPI wow_original_WOWDirectedYield16(WORD task_id)
 { (void)task_id; ExitProcess(95); }
 
 static unsigned callback_scopes;
-static wow_user_runtime_thread callback_binding;
-wow_user_runtime_thread *WINAPI wow_user_runtime_current(void) { return &callback_binding; }
-BOOL WINAPI wow_user_enter_task(wow_user_runtime_thread *t)
+static compat_wow_user_runtime_thread callback_binding;
+compat_wow_user_runtime_thread *WINAPI wow_user_runtime_current(void) { return &callback_binding; }
+BOOL WINAPI compat_wow_user_enter_task(compat_wow_user_runtime_thread *t)
 {
     if(t!=&callback_binding)++errors;
     t->exclusive_held=TRUE;
     ++callback_scopes;
     return TRUE;
 }
-BOOL WINAPI wow_user_runtime_leave(wow_user_runtime_thread *t)
+BOOL WINAPI wow_user_runtime_leave(compat_wow_user_runtime_thread *t)
 {
     if(t!=&callback_binding || callback_scopes!=1)++errors;
     --callback_scopes;
@@ -80,7 +80,7 @@ void __cdecl c_setCPL(int32_t value) {cpl_value=value;}
 int32_t __cdecl c_setCS(uint16_t value) {cs_value=value;return variant==4?13:0;}
 int32_t __cdecl c_setSS(uint16_t value) {ss_value=value;return 0;}
 BOOL WINAPI wow_user_worker_active(void) {return active;}
-__declspec(noreturn) void WINAPI wow_user_native_call_failed(const char *stage,DWORD error)
+__declspec(noreturn) void WINAPI compat_wow_user_native_call_failed(const char *stage,DWORD error)
 {
     if(strcmp(stage,"callback control") || error!=ERROR_INVALID_ADDRESS)++errors;
     RaiseException(0xe4470005,0,0,NULL);ExitProcess(91);
@@ -176,7 +176,7 @@ wrong:
 int __cdecl main(int argc,char **argv)
 {
     int result=0;unsigned i;
-    callback_binding.thread=(struct wow_task_order_thread *)&task;
+    callback_binding.thread=(struct compat_wow_task_order_thread *)&task;
     const char *cases[]={"first-init","first-reserved","prep-init","prep-reserved","return-init","return-reserved",
         "live-init","live-reserved","teardown","terminal","selector"};
     if(argc!=2 || !strcmp(argv[1],"--verify"))

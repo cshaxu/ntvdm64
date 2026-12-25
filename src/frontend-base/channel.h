@@ -1,6 +1,6 @@
 #pragma once
 #include "common/base_srv/frontend_client.h"
-#include "compat/include/console_io.h"
+#include "compat/console/console_io_interface.h"
 
 typedef struct frontend_base_cancel { HANDLE stop,worker; } frontend_base_cancel;
 typedef struct frontend_base_result { BOOL reply; DWORD terminal_error; } frontend_base_result;
@@ -8,7 +8,7 @@ typedef struct frontend_base_ops {
     DWORD (*retirement)(void *,const common_frontend_key *,DWORD);
     DWORD (*prepare_requests)(const common_frontend_key *);
     DWORD (*open)(void *);
-    DWORD (*dispatch)(void *,const frontend_base_cancel *,const console_io_request *,console_io_reply *,frontend_base_result *);
+    DWORD (*dispatch)(void *,const frontend_base_cancel *,const compat_console_io_request *,compat_console_io_reply *,frontend_base_result *);
     void (*finish)(void *);
 } frontend_base_ops;
 typedef struct frontend_base_service {

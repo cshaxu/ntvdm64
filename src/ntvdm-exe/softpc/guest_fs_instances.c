@@ -7,8 +7,8 @@ extern int NIDDB_is_active(void);
 extern void virtual_swap_instance(void), NIDDB_System_Reboot(void);
 
 typedef struct {
-    compat_drive_environment cwd;
-    compat_guest_drives *map;
+    compat_guest_fs_drive_environment cwd;
+    compat_guest_fs_drives *map;
     DWORD status;
 } drive_view;
 static drive_view **current;
@@ -19,7 +19,7 @@ static void inherit(void **snapshot)
 {
     drive_view *root = *snapshot, *child = *current;
     ZeroMemory(child, sizeof(*child));
-    if (root->map) child->status = compat_guest_drives_clone_context(root->map, &child->map);
+    if (root->map) child->status = compat_guest_fs_drives_clone_context(root->map, &child->map);
 }
 
 static void release_view(void)
@@ -27,19 +27,19 @@ static void release_view(void)
     drive_view *v = *current;
     for (unsigned d = 0; d < ARRAYSIZE(v->cwd.value); d++)
         if (v->cwd.value[d]) HeapFree(GetProcessHeap(), 0, v->cwd.value[d]);
-    compat_guest_drives_close(v->map);
+    compat_guest_fs_drives_close(v->map);
     v->map = NULL;
     v->status = ERROR_INVALID_STATE;
 }
 
-static compat_drive_environment *directories(void)
+static compat_guest_fs_drive_environment *directories(void)
 {
     if (cpu != GetCurrentThreadId() || !NIDDB_is_active()) return NULL;
     virtual_swap_instance();
     return &(*current)->cwd;
 }
 
-static DWORD mapping(void *unused, compat_guest_drives **map)
+static DWORD mapping(void *unused, compat_guest_fs_drives **map)
 {
     (void)unused;
     *map = NULL;
@@ -52,7 +52,7 @@ static DWORD mapping(void *unused, compat_guest_drives **map)
     return 0;
 }
 
-DWORD ntvdm_guest_fs_instances_begin(compat_guest_drives *base)
+DWORD ntvdm_guest_fs_instances_begin(compat_guest_fs_drives *base)
 {
     if (current) return ERROR_ALREADY_INITIALIZED;
     if (NIDDB_is_active()) return ERROR_BUSY;
@@ -60,7 +60,7 @@ DWORD ntvdm_guest_fs_instances_begin(compat_guest_drives *base)
     if (!current) return ERROR_NOT_ENOUGH_MEMORY;
     cpu = GetCurrentThreadId();
     ZeroMemory(*current, sizeof(**current));
-    if (base && compat_guest_drives_mask(base)) {
+    if (base && compat_guest_fs_drives_mask(base)) {
         (*current)->map = base;
         compat_guest_fs_select_provider(mapping, NULL);
     }

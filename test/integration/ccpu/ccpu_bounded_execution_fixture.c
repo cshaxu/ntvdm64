@@ -7,7 +7,7 @@
 #undef CreateThread
 
 #include "ntvdm-exe/softpc/include/mvdm_dpmi_binding.h"
-#include "compat/include/mvdm_softpc_effective_address.h"
+#include "compat/guest-memory/mvdm_softpc_effective_address_interface.h"
 #include "compat/include/physical_mapping_host.h"
 #include "ntvdm-exe/softpc/include/mvdm_softpc_guest_memory.h"
 extern int mvdm_softpc_guest_memory_range_valid(uint32_t, uint32_t, int);
@@ -46,9 +46,9 @@ static int mvdm_softpc_execution_run_until_return(session *owner)
         owner->machine_backend != SESSION_MACHINE_BACKEND_SOFTPC)
         return 0;
 
-    if (!mvdm_softpc_text_video_bind(&mvdm_original_text_video_provider) ||
-            !wow_hard_error_bind(ntvdm_present_hard_error) ||
-            !mvdm_softpc_termination_bind(host_applClose)) return 0;
+    if (!compat_console_softpc_text_video_bind(&mvdm_original_text_video_provider) ||
+            !compat_wow_hard_error_bind(ntvdm_present_hard_error) ||
+            !compat_worker_termination_bind(host_applClose)) return 0;
 
     if (session_thread_current() != owner) {
         if (!session_thread_bind_owned(owner,
@@ -572,7 +572,7 @@ static int fixture_high_linear_page(session *owner)
     }
     /* Exercise actual C coordination over B resources, not installed test callbacks. */
     {
-        guest_memory_lease *held[GUEST_MEMORY_LEASE_MAXIMUM];
+        guest_memory_lease *held[COMPAT_GUEST_MEMORY_LEASE_MAXIMUM];
         guest_memory_lease_context other = {0};
         compat_host_context foreign = {0};
         unsigned i;
@@ -581,26 +581,26 @@ static int fixture_high_linear_page(session *owner)
         if (!mvdm_softpc_guest_memory_acquire(linear, 4u,
             GUEST_MEMORY_ACCESS_WRITE, &lease, &lease_bytes) ||
             memcmp(lease_bytes, updated_tick, 4u) != 0) goto done;
-        if (!guest_memory_lease_begin(&other)) goto done;
+        if (!compat_guest_memory_lease_begin(&other)) goto done;
         foreign.guest_memory = &other;
-        foreign.state = COMPAT_HOST_CONTEXT_ACTIVE;
+        foreign.state = COMPAT_WORKER_HOST_CONTEXT_ACTIVE;
         if (ccpu_guest_memory_release(&foreign, lease, 1)) {
-            guest_memory_lease_end(&other);
+            compat_guest_memory_lease_end(&other);
             goto done;
         }
-        guest_memory_lease_end(&other);
+        compat_guest_memory_lease_end(&other);
         /* Permission loss makes commit fail, but the borrowed slot is consumed. */
         phy_w32(pte, first | 5u);
         c_setCR3(directory);
         if (mvdm_softpc_guest_memory_release(lease, 1) || lease->epoch || lease->bounce ||
             mvdm_softpc_guest_memory_release(lease, 0)) goto done;
         lease = NULL;
-        for (i = 0; i < GUEST_MEMORY_LEASE_MAXIMUM; ++i)
+        for (i = 0; i < COMPAT_GUEST_MEMORY_LEASE_MAXIMUM; ++i)
             if (!mvdm_softpc_guest_memory_acquire(linear, 1u,
                 GUEST_MEMORY_ACCESS_READ, &held[i], &lease_bytes)) goto done;
         if (mvdm_softpc_guest_memory_acquire(linear, 1u,
             GUEST_MEMORY_ACCESS_READ, &lease, &lease_bytes) || lease || lease_bytes) goto done;
-        for (i = 0; i < GUEST_MEMORY_LEASE_MAXIMUM; ++i)
+        for (i = 0; i < COMPAT_GUEST_MEMORY_LEASE_MAXIMUM; ++i)
             if (!mvdm_softpc_guest_memory_release(held[i], 0)) goto done;
         if (!fixture_stdout("CCPU_LEASE_RESOURCE_OWNERSHIP_OK\n")) goto done;
     }

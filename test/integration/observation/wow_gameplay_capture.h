@@ -1,5 +1,5 @@
 #pragma once
-#include "compat/include/storage.h"
+#include "compat/runtime/storage_interface.h"
 
 /* Keep the latency probe instrumented BitBlt and GdiFlush in this translation unit. */
 static BOOL capture(HWND w, const char *prefix, const char *phase)
@@ -17,7 +17,7 @@ static BOOL capture(HWND w, const char *prefix, const char *phase)
     if(!dc || !bitmap)goto done;
     old=SelectObject(dc,bitmap); ok=BitBlt(dc,0,0,r.right,r.bottom,src,0,0,SRCCOPY);
     GdiFlush(); SelectObject(dc,old); if(!ok)goto done;
-    if(sprintf_s(path,sizeof(path),"%s-%s.bmp",prefix,phase)<0 || !(name=storage_name_a(path)) ||
+    if(sprintf_s(path,sizeof(path),"%s-%s.bmp",prefix,phase)<0 || !(name=compat_runtime_storage_name_a(path)) ||
        lib_storage_file_writer_open(name,LIB_STORAGE_FILE_WRITER_TRUNCATE,&out)){ok=FALSE;goto done;}
     header.bfType=0x4d42;header.bfOffBits=sizeof(header)+sizeof(info.bmiHeader);header.bfSize=header.bfOffBits+bytes;
     ok=!lib_storage_file_writer_write(out,&header,sizeof(header)) &&

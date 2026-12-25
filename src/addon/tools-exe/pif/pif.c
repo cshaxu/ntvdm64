@@ -32,13 +32,13 @@ static void usage(void)
                      L"\n");
 }
 
-#include "compat/include/storage.h"
+#include "compat/runtime/storage_interface.h"
 #include "lib-win32/file/output_interface.h"
 
 static BOOL read_file(const wchar_t *path, PIF_VIEW *view)
 {
     ZeroMemory(view, sizeof(*view));
-    if (!win32_read_all(path, 65535u, &view->bytes, &view->size) || view->size < sizeof(STDPIF)) return FALSE;
+    if (!compat_runtime_win32_read_all(path, 65535u, &view->bytes, &view->size) || view->size < sizeof(STDPIF)) return FALSE;
     view->standard = (STDPIF *)view->bytes;
     return TRUE;
 }

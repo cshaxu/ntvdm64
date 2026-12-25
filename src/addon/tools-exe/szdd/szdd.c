@@ -17,7 +17,7 @@ static int fail(const wchar_t *message)
     return 1;
 }
 
-#include "compat/include/storage.h"
+#include "compat/runtime/storage_interface.h"
 #include "lib-win32/file/output_interface.h"
 
 static wchar_t extension_last_character(const wchar_t *path)
@@ -41,7 +41,7 @@ int wmain(int argc, wchar_t **argv)
         fwprintf(stderr, L"Usage: SZDD.EXE input.exe output.ex_\n");
         return 64;
     }
-    if (!win32_read_all(argv[1], 0x7fffffffu, &input, &input_length)) return fail(L"read input");
+    if (!compat_runtime_win32_read_all(argv[1], 0x7fffffffu, &input, &input_length)) return fail(L"read input");
     output = CreateFileW(argv[2], GENERIC_WRITE, 0, NULL, CREATE_NEW,
                          FILE_ATTRIBUTE_NORMAL, NULL);
     if (output == INVALID_HANDLE_VALUE) goto done;

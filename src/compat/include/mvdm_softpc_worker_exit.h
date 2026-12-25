@@ -4,8 +4,8 @@ typedef struct {
     DWORD (*request_close)(void);
     DWORD (*authorize)(DWORD);
     DWORD (*wow_startup)(ULONG,USHORT,BOOL);
-} mvdm_worker_hooks;
-void mvdm_softpc_bind_control(const mvdm_worker_hooks *);
-DWORD mvdm_softpc_wait_terminal(DWORD wait);
-extern struct mvdm_vm_rundown *mvdm_softpc_exit_rundown;
+} compat_worker_hooks;
+void compat_worker_bind_control(const compat_worker_hooks *);
+DWORD compat_worker_wait_terminal(DWORD wait);
+extern struct compat_vm_rundown *compat_worker_exit_rundown;
 void ntvdm_worker_lifecycle_authorize_exit(void);

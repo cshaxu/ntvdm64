@@ -40,7 +40,7 @@ static int verify_blocking_input(HANDLE input)
     supplied[1].Event.KeyEvent.wVirtualKeyCode = 'A';
     if (!FlushConsoleInputBuffer(input) ||
         !WriteConsoleInputW(input, supplied, 2u, &written) || written != 2u ||
-        !ntvdm_console_read_input(input,delivered,2u,&read)) return 51;
+        !compat_console_read_input(input,delivered,2u,&read)) return 51;
     if (read != 2u || delivered[0].EventType != KEY_EVENT ||
         delivered[0].Event.KeyEvent.wVirtualKeyCode != VK_RETURN ||
         delivered[1].EventType != KEY_EVENT ||
@@ -67,7 +67,7 @@ static int verify_text_plane(session *owner, HANDLE output)
         &state_length, &state, NULL, 0u, size, &buffer);
     if (!CloseHandle(error_event) || !registered ||
         state_length != 0u || state != NULL || buffer == NULL ||
-        !compat_host_text_describe(&owner->host_context, &columns, &rows, &capacity) ||
+        !compat_worker_host_text_describe(&owner->host_context, &columns, &rows, &capacity) ||
         columns != 80u || rows != 50u ||
         capacity != 80u * 50u * SOFTPC_TEXT_CELL_BYTES) return 30;
     /* Check capacity before touching the last row: the old two-byte
@@ -82,7 +82,7 @@ static int verify_text_plane(session *owner, HANDLE output)
             cell[3] = 0xadu;
         }
     }
-    if (compat_host_text_snapshot(&owner->host_context, short_copy,
+    if (compat_worker_host_text_snapshot(&owner->host_context, short_copy,
             sizeof(short_copy), NULL, NULL, NULL)) return 31;
     if (!GetConsoleScreenBufferInfo(output, &info)) return 32;
     /* Keep the existing window within the resized test backing buffer. */
@@ -157,7 +157,7 @@ int main(void)
     uint32_t text_columns, text_rows, text_capacity;
     int text_check;
 
-    if (!mvdm_softpc_text_video_bind(&text_route)) return 48;
+    if (!compat_console_softpc_text_video_bind(&text_route)) return 48;
 
     /* Own the Console used for queue injection and buffer resizing; never
      * consume input from an inherited user/PTY Console. */
@@ -238,11 +238,11 @@ int main(void)
         !WriteConsoleInputVDMW(input, &front, 1u, &count) || count != 1u ||
         WaitForSingleObject(GetConsoleInputWaitHandle(), 0u) !=
             WAIT_OBJECT_0 ||
-        !ntvdm_console_read_input(input,queued,1u,&count) || count != 1u ||
+        !compat_console_read_input(input,queued,1u,&count) || count != 1u ||
         queued[0].Event.KeyEvent.uChar.UnicodeChar != L'F' ||
         WaitForSingleObject(GetConsoleInputWaitHandle(), 0u) !=
             WAIT_OBJECT_0 ||
-        !ntvdm_console_read_input(input,queued,1u,&count) || count != 1u ||
+        !compat_console_read_input(input,queued,1u,&count) || count != 1u ||
         queued[0].Event.KeyEvent.uChar.UnicodeChar != L'T' ||
         WaitForSingleObject(GetConsoleInputWaitHandle(), 0u) != WAIT_TIMEOUT) return 19;
     alt_down.EventType = KEY_EVENT;
@@ -258,15 +258,15 @@ int main(void)
     if (!WriteConsoleInputW(input, &alt_down, 1u, &count) || count != 1u ||
         !WriteConsoleInputW(input, &alt_up, 1u, &count) || count != 1u ||
         !WriteConsoleInputW(input, &key, 1u, &count) || count != 1u ||
-        !ntvdm_console_read_input(input,queued,1u,&count) || count != 1u ||
+        !compat_console_read_input(input,queued,1u,&count) || count != 1u ||
         queued[0].Event.KeyEvent.wVirtualKeyCode != VK_RETURN ||
         !queued[0].Event.KeyEvent.bKeyDown ||
         WaitForSingleObject(GetConsoleInputWaitHandle(), 0u) != WAIT_OBJECT_0 ||
-        !ntvdm_console_read_input(input,queued,1u,&count) || count != 1u ||
+        !compat_console_read_input(input,queued,1u,&count) || count != 1u ||
         queued[0].Event.KeyEvent.wVirtualKeyCode != VK_RETURN ||
         queued[0].Event.KeyEvent.bKeyDown ||
         WaitForSingleObject(GetConsoleInputWaitHandle(), 0u) != WAIT_OBJECT_0 ||
-        !ntvdm_console_read_input(input,queued,1u,&count) || count != 1u ||
+        !compat_console_read_input(input,queued,1u,&count) || count != 1u ||
         queued[0].Event.KeyEvent.uChar.UnicodeChar != L'K') return 20;
 
     SetLastError(ERROR_SUCCESS);
@@ -299,7 +299,7 @@ int main(void)
             &text_state_length, &text_state, NULL, 0u, text_size,
             &text_buffer) || text_state_length != 0u || text_state != NULL ||
         text_buffer == NULL) return 15;
-    if (!compat_host_text_describe(&instance.host_context, &text_columns,
+    if (!compat_worker_host_text_describe(&instance.host_context, &text_columns,
             &text_rows, &text_capacity) || text_columns != 2u ||
         text_rows != 1u || text_capacity != 2u * SOFTPC_TEXT_CELL_BYTES) return 24;
     ((uint8_t *)text_buffer)[0] = 'O';

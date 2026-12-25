@@ -98,7 +98,7 @@ for (const name of Suite === 'all' ? suites : [Suite]) {
         const objectBytes = fs.readFileSync(object);
         for (const [label, text] of [
             ['wrong-owner', mapText.replaceAll('dpmiint.obj', 'stubs.obj')],
-            ['missing-startup-binding', mapText.replaceAll('_mvdm_monitor_bind_current_thread', '_missing_startup_binding')]
+            ['missing-startup-binding', mapText.replaceAll('_compat_worker_monitor_bind_current_thread', '_missing_startup_binding')]
         ]) {
             assert.notEqual(text, mapText, 'Missing map fixture mutation');
             const file = path.join(root, label + '.map');

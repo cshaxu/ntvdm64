@@ -10,8 +10,8 @@
 #include "ntvdm-exe/session/session.h"
 #include "ntvdm-exe/softpc/include/mvdm_softpc_guest_memory.h"
 #include "compat/include/mvdm_softpc_ccpu_wait.h"
-#include "compat/include/mvdm_firmware.h"
-#include "compat/include/mvdm_vm_bridge.h"
+#include "compat/worker/mvdm_firmware_interface.h"
+#include "compat/vm/mvdm_vm_bridge_interface.h"
 #include "compat/include/mvdm_softpc_wow_page_domain.h"
 
 /* Formal original CCPU/SAS providers, not replacement decode/reset bodies. */
@@ -909,7 +909,7 @@ static int dpmi_irq_boundary(void)
     report(line);return ok;
 }
 
-#include "compat/include/monitor_context.h"
+#include "compat/worker/monitor_context_interface.h"
 #ifndef _X86_
 #define _X86_
 #endif
@@ -1549,7 +1549,7 @@ static int protected_bios_read(unsigned width)
     uint32_t i, value;
     char line[100];
 
-    if (!ntvdm_vm_services_initialize(&BIOS[MVDM_VM_DEVICE_BOP]) ||
+    if (!compat_vm_services_initialize(&BIOS[COMPAT_VM_DEVICE_BOP]) ||
         mvdm_softpc_firmware_read_embedded_rom("bios1.rom", c_GetPhyAdd(0xf0000), 65536) < 0x30d7)
         return 0;
     c_setGDT_BASE_LIMIT(0x6000, 39);
@@ -1585,11 +1585,11 @@ int main(int argc, char **argv) {
     int ok;
     test_case=argc>1 ? atoi(argv[1]) : -1;
     if (!ntvdm_dpmi_initialize() ||
-            !mvdm_monitor_bind_tib(&VdmTib) ||
-            !mvdm_monitor_bind_current_thread()) return 6;
+            !compat_worker_monitor_bind_tib(&VdmTib) ||
+            !compat_worker_monitor_bind_current_thread()) return 6;
     session_initialize(&owner, 412);
     if (!session_activate(&owner) || !session_thread_bind(&owner) || !setup_global_data_ptr()) return 2;
-    if (!mvdm_softpc_ccpu_wait_begin()) return 3;
+    if (!compat_worker_ccpu_wait_begin()) return 3;
     /* The WOW shared USER table and paging structures need more than 2 MiB. */
     sas_init(test_case==186 ? 0x800000 : 0x200000);
     if (!session_guest_memory_begin(&owner)) return 4;

@@ -1,9 +1,9 @@
 #pragma once
 #include <windows.h>
-DWORD compat_system_root_w(PWSTR,DWORD);
-DWORD compat_system_root_a(PSTR,DWORD);
-DWORD compat_product_path_w(PCWSTR,PWSTR,DWORD);
-DWORD compat_product_path_a(PCWSTR,PSTR,DWORD);
+DWORD compat_guest_fs_system_root_w(PWSTR,DWORD);
+DWORD compat_guest_fs_system_root_a(PSTR,DWORD);
+DWORD compat_guest_fs_product_path_w(PCWSTR,PWSTR,DWORD);
+DWORD compat_guest_fs_product_path_a(PCWSTR,PSTR,DWORD);
 UINT __cdecl NtvdmGetWindowsDirectoryW(PWSTR,UINT);
 UINT __cdecl NtvdmGetWindowsDirectoryA(PSTR,UINT);
 

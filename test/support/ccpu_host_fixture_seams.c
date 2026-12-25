@@ -9,8 +9,8 @@
 #include <windows.h>
 #include <vdmapi.h>
 #include "common/base_srv/base_rpc_client.h"
-#include "compat/include/mvdm_vm_bridge.h"
-#include "compat/include/mvdm_vm_ingress.h"
+#include "compat/vm/mvdm_vm_bridge_interface.h"
+#include "compat/vm/mvdm_vm_ingress_interface.h"
 
 /* CPU-only fixtures cannot reach a broker or frontend. Keep new adapter
  * imports fail-closed, just like ExitVDM below; do not connect real products. */

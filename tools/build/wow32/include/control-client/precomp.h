@@ -24,7 +24,7 @@
 #include "compat/include/wow_control_resource_abi.h"
 #include "non-mvdm/public/internal/windows/inc/wingdip.h"
 #include "wow_edit_call_bindings.h"
-#include "wow_native_environment.h"
+#include "../../../../../src/compat/wow/wow_native_environment_interface.h"
 #include "wow_window_client_state_bindings.h"
 #if defined(WOW_ORIGINAL_PRIVATE_WORD_GETTER) || defined(WOW_ORIGINAL_DIALOG_GETSET)
 /* Selected callers validate and retain local original state before entering

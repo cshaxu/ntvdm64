@@ -97,7 +97,7 @@ static int status_contract(void)
     get_status last = (get_status)GetProcAddress(dll, "RtlGetLastNtStatus");
     convert_status native = (convert_status)GetProcAddress(dll, "RtlNtStatusToDosError");
 #ifndef _WIN64
-    guest_teb_view *teb = guest_current_teb();
+    guest_teb_view *teb = compat_runtime_guest_current_teb();
 #endif
     unsigned i;
     if (!last || !native) return 24;

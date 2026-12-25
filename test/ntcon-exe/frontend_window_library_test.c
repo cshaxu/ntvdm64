@@ -90,7 +90,7 @@ static int check_ack(void)
     return 0;
 }
 
-static DWORD capture_video(frontend_video *video,kvm_types_window_frame_storage *frame)
+static DWORD capture_video(compat_console_frontend_video *video,kvm_types_window_frame_storage *frame)
 {
     frontend_session s={.video=*video};
     lib_bool produced;
@@ -140,11 +140,11 @@ static int native_grid(kvm_types_window_frame_storage *frame)
     CHECK(pixels && width==64 && height==KVM_TYPES_TEXT_FONT_DEFAULT_HEIGHT);
     CHECK(pixels[(height-1)*width+48]==0x0a141e && pixels[(height-1)*width+56]==0x28323c);
     free(pixels);
-    struct {console_native_frame frame;CHAR_INFO row[8];} native={.frame={
+    struct {compat_console_native_frame frame;CHAR_INFO row[8];} native={.frame={
         .state={.left=4993,.right=5000,.top=299,.bottom=299,.width=5001,.height=300,
                 .cursor_size=25,.pointer_x=4,.pointer_y=0},.rows={1}}};
     memcpy(native.row,original,sizeof original);
-    console_video_description d={.kind=CONSOLE_VIDEO_NATIVE,.width=8,.height=1,.depth=32,.stride=32,.bytes=sizeof native};
+    compat_console_video_description d={.kind=COMPAT_CONSOLE_VIDEO_NATIVE,.width=8,.height=1,.depth=32,.stride=32,.bytes=sizeof native};
     CHECK(!grid_stage(&s,&d,(BYTE *)&native));
     s.video.pixels=(BYTE *)&native;s.video.description=d;
     CHECK(!grid_capture(&s,frame,&produced) && produced);
@@ -164,9 +164,9 @@ static int native_grid(kvm_types_window_frame_storage *frame)
     CHECK(frame->data.text->text_columns==160 && frame->data.text->text_rows==96);
     /* Window limits belong to the I/O contract, not to the shared renderer. */
     d.width=161;d.height=96;d.stride=644;
-    CHECK(frontend_video_begin(&s.video,1,&d)==ERROR_INVALID_DATA);
+    CHECK(compat_console_frontend_video_begin(&s.video,1,&d)==ERROR_INVALID_DATA);
     d.width=160;d.height=97;d.stride=640;
-    CHECK(frontend_video_begin(&s.video,1,&d)==ERROR_INVALID_DATA);
+    CHECK(compat_console_frontend_video_begin(&s.video,1,&d)==ERROR_INVALID_DATA);
     CHECK(g->view.Right==159 && g->view.Bottom==95);
     CloseHandle(s.original);CloseHandle(s.input_handle);
     grid_dispose(&s);
@@ -181,8 +181,8 @@ int main(void)
     lib_u32 width, height;
     lib_bool valid = LIB_FALSE;
     lib_window_rect changed = {0};
-    frontend_video video = {0};
-    console_video_description description = {9, 2, 4, 1, 8, {0}};
+    compat_console_frontend_video video = {0};
+    compat_console_video_description description = {9, 2, 4, 1, 8, {0}};
     BYTE dib[8] = {0x80, 0x80, 0xee, 0xee, 0x40, 0, 0xee, 0xee};
     /* CREATE_NO_WINDOW prohibits shrinking a buffer. Use a private ConHost. */
     FreeConsole();
@@ -190,87 +190,87 @@ int main(void)
     CHECK(frame && pixels);
     CHECK(!native_grid(frame));
     description.palette[1] = 0x2468ac;
-    CHECK(frontend_video_begin(&video, 1, &description) == ERROR_SUCCESS);
-    CHECK(frontend_video_data(&video, 1, 0, dib, 4) == ERROR_SUCCESS);
+    CHECK(compat_console_frontend_video_begin(&video, 1, &description) == ERROR_SUCCESS);
+    CHECK(compat_console_test_video_data(&video, 1, 0, dib, 4) == ERROR_SUCCESS);
     CHECK(capture_video(&video, frame) == ERROR_NO_DATA);
-    CHECK(frontend_video_data(&video, 1, 4, dib + 4, 4) == ERROR_SUCCESS);
+    CHECK(compat_console_test_video_data(&video, 1, 4, dib + 4, 4) == ERROR_SUCCESS);
     CHECK(capture_video(&video, frame) == ERROR_SUCCESS);
     CHECK(frame->data.graphics->width == 9 && frame->data.graphics->stride == 9 && frame->data.graphics->height == 2);
     CHECK(frame->data.graphics->pixels[0] == 0x2468ac && frame->data.graphics->pixels[8] == 0x2468ac);
     CHECK(frame->data.graphics->pixels[9] == 0 && frame->data.graphics->pixels[10] == 0x2468ac);
-    CHECK(frontend_video_begin(&video, 2, &description) == ERROR_SUCCESS);
+    CHECK(compat_console_frontend_video_begin(&video, 2, &description) == ERROR_SUCCESS);
     CHECK(capture_video(&video, frame) == ERROR_SUCCESS); /* Retain complete frame. */
-    CHECK(frontend_video_text(&video, 3) == ERROR_SUCCESS);
+    CHECK(compat_console_frontend_video_text(&video, 3) == ERROR_SUCCESS);
     CHECK(capture_video(&video, frame) == ERROR_NO_DATA);
     description.width = 3; description.depth = 8;
     description.palette[0xee]=0x123456;description.palette[0x40]=0x654321;
-    CHECK(frontend_video_begin(&video, 4, &description) == ERROR_SUCCESS);
-    CHECK(frontend_video_data(&video, 4, 0, dib, 8) == ERROR_SUCCESS);
+    CHECK(compat_console_frontend_video_begin(&video, 4, &description) == ERROR_SUCCESS);
+    CHECK(compat_console_test_video_data(&video, 4, 0, dib, 8) == ERROR_SUCCESS);
     CHECK(capture_video(&video, frame) == ERROR_SUCCESS);
     CHECK(frame->data.graphics->pixels[2] == 0x123456 && frame->data.graphics->pixels[3] == 0x654321);
-    frontend_video_dispose(&video);
+    compat_console_frontend_video_dispose(&video);
     {
-        console_video_description text={80,50,160,0,0,{0},CONSOLE_VIDEO_TEXT_FRAME};
-        console_text_style *style;BYTE *payload;
-        text.bytes=sizeof(console_text_style)+text.stride*text.height;
-        payload=calloc(1,text.bytes);CHECK(payload);style=(console_text_style *)payload;
+        compat_console_video_description text={80,50,160,0,0,{0},COMPAT_CONSOLE_VIDEO_TEXT_FRAME};
+        compat_console_text_style *style;BYTE *payload;
+        text.bytes=sizeof(compat_console_text_style)+text.stride*text.height;
+        payload=calloc(1,text.bytes);CHECK(payload);style=(compat_console_text_style *)payload;
         style->font_height=8;style->attribute_font_select=1;
         style->fonts[1][65][7]=1;text.palette[9]=0x123456;
         payload[sizeof(*style)+(49*80+79)*2]=65;
         payload[sizeof(*style)+(49*80+79)*2+1]=9;
-        CHECK(!frontend_video_begin(&video,1,&text));
-        CHECK(!frontend_video_data(&video,1,0,payload,16384));
+        CHECK(!compat_console_frontend_video_begin(&video,1,&text));
+        CHECK(!compat_console_test_video_data(&video,1,0,payload,16384));
         CHECK(capture_video(&video,frame)==ERROR_NO_DATA);
-        CHECK(!frontend_video_data(&video,1,16384,payload+16384,text.bytes-16384));
+        CHECK(!compat_console_test_video_data(&video,1,16384,payload+16384,text.bytes-16384));
         CHECK(!capture_video(&video,frame) && !frame->frame.graphics);
         CHECK(frame->data.text->text_rows==50 && frame->data.text->font_height==8);
         valid=LIB_FALSE;
         CHECK(kvm_window_render_frame(&frame->frame,pixels,640,400,&valid,&changed,NULL));
         CHECK(pixels[399*640+639]==0x123456);
-        CHECK(!frontend_video_begin(&video,2,&text));
+        CHECK(!compat_console_frontend_video_begin(&video,2,&text));
         style->font_height=33;
-        CHECK(frontend_video_data(&video,2,0,payload,text.bytes)==ERROR_INVALID_DATA);
+        CHECK(compat_console_test_video_data(&video,2,0,payload,text.bytes)==ERROR_INVALID_DATA);
         CHECK(video.published_serial==1 && !capture_video(&video,frame));
         style->font_height=8;style->cursor_start=INT32_MAX;
-        CHECK(!frontend_video_begin(&video,3,&text));
-        CHECK(frontend_video_data(&video,3,0,payload,text.bytes)==ERROR_INVALID_DATA);
+        CHECK(!compat_console_frontend_video_begin(&video,3,&text));
+        CHECK(compat_console_test_video_data(&video,3,0,payload,text.bytes)==ERROR_INVALID_DATA);
         CHECK(video.published_serial==1);
         style->cursor_start=0;text.height=25;text.bytes=sizeof(*style)+160*25;
         style->font_height=20;style->fonts[0][65][19]=1;style->attribute_font_select=0;
         payload[sizeof(*style)]=65;payload[sizeof(*style)+1]=9;
-        CHECK(!frontend_video_begin(&video,4,&text));
-        CHECK(!frontend_video_data(&video,4,0,payload,text.bytes));
+        CHECK(!compat_console_frontend_video_begin(&video,4,&text));
+        CHECK(!compat_console_test_video_data(&video,4,0,payload,text.bytes));
         CHECK(!capture_video(&video,frame) && !frame->frame.graphics);
         valid=LIB_FALSE;
         CHECK(kvm_window_render_frame(&frame->frame,pixels,640,500,&valid,&changed,NULL));
         CHECK(pixels[19*640+7]==0x123456);
         --text.bytes;
-        CHECK(frontend_video_begin(&video,5,&text)==ERROR_INVALID_DATA);
+        CHECK(compat_console_frontend_video_begin(&video,5,&text)==ERROR_INVALID_DATA);
         /* Text transport is not subject to the 768-line DIB limit. The
          * unchanged library directly renders 80x50 with a 16-line font. */
         text.height=50;text.bytes=sizeof(*style)+160*50;
         style->font_height=16;style->attribute_font_select=1;
         style->fonts[1][65][15]=1;
-        CHECK(!frontend_video_begin(&video,6,&text));
-        CHECK(!frontend_video_data(&video,6,0,payload,text.bytes));
+        CHECK(!compat_console_frontend_video_begin(&video,6,&text));
+        CHECK(!compat_console_test_video_data(&video,6,0,payload,text.bytes));
         CHECK(!capture_video(&video,frame) && !frame->frame.graphics);
         CHECK(frame->data.text->text_rows==50 && frame->data.text->font_height==16);
         valid=LIB_FALSE;
         CHECK(kvm_window_render_frame(&frame->frame,pixels,640,800,&valid,&changed,NULL));
         CHECK(pixels[799*640+639]==0x123456);
-        free(payload);frontend_video_dispose(&video);
+        free(payload);compat_console_frontend_video_dispose(&video);
         /* The normal native 16-line font plus a per-cell underline must not
          * turn a supported 80x50 TEXT page into an oversized DIB. */
         text.stride=240;text.bytes=sizeof(*style)+text.stride*50;
-        payload=calloc(1,text.bytes);CHECK(payload);style=(console_text_style *)payload;
+        payload=calloc(1,text.bytes);CHECK(payload);style=(compat_console_text_style *)payload;
         style->font_height=16;text.palette[7]=0xabcdef;
         for(unsigned cell=0;cell<4000;++cell) {
             payload[sizeof(*style)+cell*3]=' ';
             payload[sizeof(*style)+cell*3+1]=7;
         }
-        payload[sizeof(*style)+3999*3+2]=CONSOLE_TEXT_UNDERLINE;
-        CHECK(!frontend_video_begin(&video,1,&text));
-        CHECK(!frontend_video_data(&video,1,0,payload,text.bytes));
+        payload[sizeof(*style)+3999*3+2]=COMPAT_CONSOLE_TEXT_UNDERLINE;
+        CHECK(!compat_console_frontend_video_begin(&video,1,&text));
+        CHECK(!compat_console_test_video_data(&video,1,0,payload,text.bytes));
         CHECK(!capture_video(&video,frame) && !frame->frame.graphics);
         valid=LIB_FALSE;
         CHECK(kvm_window_render_frame(&frame->frame,pixels,640,800,&valid,&changed,NULL));
@@ -285,10 +285,10 @@ int main(void)
         for(unsigned cell=0;cell<4000;++cell) {
             payload[sizeof(*style)+cell*3]=(BYTE)(cell%256);
             payload[sizeof(*style)+cell*3+1]=7;
-            payload[sizeof(*style)+cell*3+2]=cell>=256 && cell<512 ? CONSOLE_TEXT_UNDERLINE : 0;
+            payload[sizeof(*style)+cell*3+2]=cell>=256 && cell<512 ? COMPAT_CONSOLE_TEXT_UNDERLINE : 0;
         }
-        CHECK(!frontend_video_begin(&video,2,&text));
-        CHECK(!frontend_video_data(&video,2,0,payload,text.bytes));
+        CHECK(!compat_console_frontend_video_begin(&video,2,&text));
+        CHECK(!compat_console_test_video_data(&video,2,0,payload,text.bytes));
         CHECK(!capture_video(&video,frame) && !frame->frame.graphics);
         for(unsigned cell=0;cell<512;++cell) {
             kvm_types_text_cell mapped=frame->data.text->cells[(cell/80)*frame->data.text->stride+cell%80];
@@ -298,35 +298,35 @@ int main(void)
                 CHECK(font[(kvm_base_text_symbol(mapped)&255)*KVM_TYPES_WINDOW_FONT_HEIGHT+line]==
                     (BYTE)(cell%256+line));
             CHECK((unsigned)(kvm_base_text_attribute(mapped)>>8)==
-                (cell>=256 ? (unsigned)CONSOLE_TEXT_UNDERLINE : 0u));
+                (cell>=256 ? (unsigned)COMPAT_CONSOLE_TEXT_UNDERLINE : 0u));
         }
         /* Styles are stored per cell, so a 513th distinct glyph/style
          * combination no longer exhausts the two source font banks. */
         payload[sizeof(*style)+512*3+1]=15;
-        CHECK(!frontend_video_begin(&video,3,&text));
-        CHECK(!frontend_video_data(&video,3,0,payload,text.bytes));
+        CHECK(!compat_console_frontend_video_begin(&video,3,&text));
+        CHECK(!compat_console_test_video_data(&video,3,0,payload,text.bytes));
         CHECK(!capture_video(&video,frame) && !frame->frame.graphics);
         CHECK(style->fonts[0][0][15]==15 && style->fonts[1][0][15]==16);
-        free(payload);frontend_video_dispose(&video);
+        free(payload);compat_console_frontend_video_dispose(&video);
         puts("PASS copied DOS text: complete-frame publication, 80x50 dual font, tall glyph text and malformed frame retention");
     }
     {
-        console_video_description text={120,30,360,0,0,{0},CONSOLE_VIDEO_TEXT_FRAME};
-        console_text_style *style;BYTE *payload;
+        compat_console_video_description text={120,30,360,0,0,{0},COMPAT_CONSOLE_VIDEO_TEXT_FRAME};
+        compat_console_text_style *style;BYTE *payload;
         lib_window_rect display={0,0,960,960},cursors[2];
-        text.bytes=sizeof(console_text_style)+text.stride*text.height;
+        text.bytes=sizeof(compat_console_text_style)+text.stride*text.height;
         payload=calloc(1,text.bytes);CHECK(payload);
-        style=(console_text_style *)payload;style->font_height=32;
+        style=(compat_console_text_style *)payload;style->font_height=32;
         style->cursor_column=1;style->cursor_row=1;style->cursor_visible=TRUE;
         style->cursor_start=30;style->cursor_height=2;
         style->cursor_start1=0;style->cursor_height1=2;
         style->fonts[0][65][31]=0x80;
         payload[sizeof(*style)+(120+1)*3]=65;
         payload[sizeof(*style)+(120+1)*3+1]=7;
-        payload[sizeof(*style)+(120+1)*3+2]=CONSOLE_TEXT_UNDERLINE;
+        payload[sizeof(*style)+(120+1)*3+2]=COMPAT_CONSOLE_TEXT_UNDERLINE;
         text.palette[7]=0xffffff;
-        CHECK(!frontend_video_begin(&video,11,&text));
-        CHECK(!frontend_video_data(&video,11,0,payload,text.bytes));
+        CHECK(!compat_console_frontend_video_begin(&video,11,&text));
+        CHECK(!compat_console_test_video_data(&video,11,0,payload,text.bytes));
         CHECK(!capture_video(&video,frame) && !frame->frame.graphics);
         CHECK(kvm_window_frame_size(&frame->frame,&width,&height) && width==960 && height==960);
         CHECK(kvm_window_cursor_rects(&frame->frame,&display,cursors)==2);
@@ -335,7 +335,7 @@ int main(void)
         valid=LIB_FALSE;
         CHECK(kvm_window_render_frame(&frame->frame,pixels,width,height,&valid,&changed,NULL));
         CHECK(pixels[63*width+8]==0xffffff && pixels[32*width+8]==0);
-        free(payload);frontend_video_dispose(&video);
+        free(payload);compat_console_frontend_video_dispose(&video);
     }
     puts("PASS native 160-column text; oversized protocol view rejected without font shrinking");
     FreeConsole();

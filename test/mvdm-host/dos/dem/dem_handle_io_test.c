@@ -81,7 +81,7 @@ static int check_io(unsigned write, unsigned what, unsigned cf, unsigned result)
     memset(sent,0,sizeof(sent));
     memset(&packet,0,sizeof(packet));
     if (write) demWrite(); else demRead();
-    for (unsigned i=0;i<GUEST_MEMORY_LEASE_MAXIMUM;i++)
+    for (unsigned i=0;i<COMPAT_GUEST_MEMORY_LEASE_MAXIMUM;i++)
         if (leases.leases[i].epoch) return 1;
     if (errors || carry!=cf || ax!=result ||
         truncates!=(what==truncate_ok || what==truncate_fail) ||
@@ -115,13 +115,13 @@ static unsigned run(void)
 
 int main(void)
 {
-    context.state=COMPAT_HOST_CONTEXT_ACTIVE;
+    context.state=COMPAT_WORKER_HOST_CONTEXT_ACTIVE;
     context.guest_memory=&leases;
-    if (!guest_memory_lease_begin(&leases) || !compat_host_context_bind(&context)) return 1;
+    if (!compat_guest_memory_lease_begin(&leases) || !COMPAT_WORKER_HOST_CONTEXT_BIND(&context)) return 1;
     unsigned bad=run();
-    if (!compat_host_context_unbind(&context)) return 2;
-    guest_memory_lease_end(&leases);
-    compat_host_context_dispose(&context);
+    if (!COMPAT_WORKER_HOST_CONTEXT_UNBIND(&context)) return 2;
+    compat_guest_memory_lease_end(&leases);
+    compat_worker_host_context_dispose(&context);
     printf("DEM_HANDLE_IO cases=22 failures=%u\n",bad);
     return bad!=0;
 }

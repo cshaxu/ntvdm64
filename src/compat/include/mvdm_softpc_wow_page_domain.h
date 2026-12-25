@@ -1,5 +1,5 @@
 #pragma once
-#include "wow_page_domain.h"
+#include "../wow/wow_page_domain_interface.h"
 int mvdm_softpc_wow_page_domain_enter(void);
 void mvdm_softpc_wow_page_domain_leave_protected(void);
 int mvdm_softpc_wow_page_domain_reenter_protected(void);

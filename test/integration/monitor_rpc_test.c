@@ -3,7 +3,7 @@
  * DTASKMGR, then terminates only that fixture-owned server. */
 #include "common/base_srv/scope.h"
 #include <windows.h>
-#include "compat/include/process_path.h"
+#include "compat/base/process_path_interface.h"
 #include <rpc.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -118,7 +118,7 @@ static int inner_launcher(HANDLE frontend,HANDLE execution,DWORD flags,DWORD exp
     CHECK(SetEnvironmentVariableW(L"NTVDM_FRONTEND_CAPABILITY",text));
     swprintf_s(text,32,L"%llx",(unsigned long long)(ULONG_PTR)inherited_execution);
     CHECK(SetEnvironmentVariableW(L"NTVDM_EXECUTION_CONSOLE",text));
-    CHECK(!compat_image_path("run16.exe",executable));
+    CHECK(!compat_base_image_path("run16.exe",executable));
     CHECK(GetEnvironmentVariableW(L"COMSPEC",cmd,MAX_PATH));
     CHECK(swprintf_s(command,1024,L"\"%ls\" --id=%lu \"%ls\" /d /c exit /b 37",executable,broker_run16_id,cmd)>0);
     CHECK(CreateProcessW(executable,command,NULL,NULL,TRUE,flags,NULL,NULL,&startup,&child));
@@ -298,7 +298,7 @@ int main(int argc,char **argv)
     if (argc!=1 && !empty && !existing) { fputs("usage: monitor-rpc-test [--empty|--existing|--tree-json|--terminate [pid]|--close-node category pid|--close-wow-task|--close-wow-task-index index]\n",stderr); return 2; }
     CHECK(broker_rpc_capture_scope(&scope));
     if (!existing) {
-        CHECK(!compat_image_path("ntsrv.exe",path));
+        CHECK(!compat_base_image_path("ntsrv.exe",path));
         WCHAR command[40];
         swprintf_s(command,ARRAYSIZE(command),L"ntsrv.exe --id=%lu",broker_run16_id);
         CHECK(CreateProcessW(path,command,NULL,NULL,FALSE,CREATE_NO_WINDOW,NULL,NULL,&startup,&broker));

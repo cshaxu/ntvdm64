@@ -1,7 +1,7 @@
 /* Process lifecycle. Only broker instructions grant retirement. */
 #include "worker_lifecycle.h"
 #include "ntvdm-exe/command/include/command_launch.h"
-#include "compat/include/command_process.h"
+#include "compat/command/command_process_interface.h"
 #include "compat/include/mvdm_softpc_event_thread.h"
 #include "compat/include/mvdm_softpc_worker_exit.h"
 #include "common/base_srv/base_rpc_client.h"
@@ -94,7 +94,7 @@ static BOOL CALLBACK request(PINIT_ONCE once,void *arg,void **out)
 }
 static DWORD console_exit(void)
 {
-    if(!lifecycle.active || !mvdm_softpc_input_terminal_events.console_close)return ERROR_INVALID_STATE;
+    if(!lifecycle.active || !compat_worker_input_terminal_events.console_close)return ERROR_INVALID_STATE;
     if(!InitOnceExecuteOnce(&lifecycle.group,request,NULL,NULL))return GetLastError();
     return lifecycle.reply;
 }
@@ -103,10 +103,10 @@ static DWORD authorize(DWORD code)
     LONG previous=claim();
     if(previous && previous!=(LONG)GetCurrentThreadId())Sleep(INFINITE);
     if(!previous){
-        DWORD signal=mvdm_softpc_wait_terminal(0);
+        DWORD signal=compat_worker_wait_terminal(0);
         if(signal==WAIT_TIMEOUT){
             OpenNtBaseClientRequestParticipantExit();
-            signal=mvdm_softpc_wait_terminal(INFINITE);
+            signal=compat_worker_wait_terminal(INFINITE);
         }
         if(signal==WAIT_OBJECT_0+2 && lifecycle.active)dispatch_close(lifecycle.owner);
         if(signal==WAIT_FAILED || signal==WAIT_OBJECT_0)return VdmExitCode=ERROR_INVALID_HANDLE;
@@ -120,9 +120,9 @@ DWORD ntvdm_worker_lifecycle_exit_result(DWORD code)
 }
 DWORD ntvdm_worker_lifecycle_begin(session *s,BOOL text)
 {
-    static const mvdm_worker_hooks hooks={console_exit,authorize,wow};
+    static const compat_worker_hooks hooks={console_exit,authorize,wow};
     if(!s || lifecycle.owner)return ERROR_INVALID_STATE;
-    mvdm_softpc_terminal_events *e=&mvdm_softpc_input_terminal_events;
+    compat_worker_terminal_events *e=&compat_worker_input_terminal_events;
     DWORD err=OpenNtBaseClientWorkerControls(&e->server,&e->worker_close,&e->console_close,&lifecycle.task);
     if(err)return err;
     lifecycle.owner=s;
@@ -131,12 +131,12 @@ DWORD ntvdm_worker_lifecycle_begin(session *s,BOOL text)
     if(!lifecycle.stop)return GetLastError();
     if(text && !(lifecycle.fault=CreateEventW(NULL,TRUE,FALSE,NULL)))return GetLastError();
     compat_command_bind_start(ntvdm_command_start_original,s);
-    mvdm_softpc_bind_control(&hooks);
+    compat_worker_bind_control(&hooks);
     return 0;
 }
 DWORD ntvdm_worker_lifecycle_activate(void)
 {
-    mvdm_softpc_terminal_events *e=&mvdm_softpc_input_terminal_events;
+    compat_worker_terminal_events *e=&compat_worker_input_terminal_events;
     if(!lifecycle.owner)return 0;
     if(lifecycle.active || !lifecycle.stop)return ERROR_INVALID_STATE;
     lifecycle.active=TRUE;
@@ -156,12 +156,12 @@ void NtvdmActivateLifecycle(void)
 void ntvdm_worker_lifecycle_end(void)
 {
     compat_command_bind_start(NULL,NULL);
-    mvdm_softpc_bind_control(NULL);
+    compat_worker_bind_control(NULL);
     OpenNtBaseClientStopBrokerWatch();
     worker_base_input_watch_destroy(lifecycle.watch);
     if(lifecycle.fault)CloseHandle(lifecycle.fault);
     if(lifecycle.stop)CloseHandle(lifecycle.stop);
-    mvdm_softpc_exit_rundown=NULL;
-    ZeroMemory(&mvdm_softpc_input_terminal_events,sizeof mvdm_softpc_input_terminal_events);
+    compat_worker_exit_rundown=NULL;
+    ZeroMemory(&compat_worker_input_terminal_events,sizeof compat_worker_input_terminal_events);
     ZeroMemory(&lifecycle,sizeof lifecycle);
 }

@@ -2,7 +2,7 @@
 #include <windows.h>
 #include <winternl.h>
 #include "dem-local.h"
-#include "compat/include/ntioapi.h"
+#include "compat/xp-abi/ntioapi.h"
 #define STATUS_SUCCESS 0
 __declspec(dllimport) WCHAR NTAPI RtlUpcaseUnicodeChar(WCHAR);
 #define NT_STATUS_FROM_WIN32(e) (0x80070000u | (e))

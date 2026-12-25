@@ -60,7 +60,7 @@ static BOOL mvdm_softpc_wow_page_domain_reenter_protected(void) {
 #define c_getCR3() 0u
 #define c_getDS_BASE() 0u
 #define c_getDS_LIMIT() 0xffffu
-#define mvdm_softpc_report_dpmi_mode_state(...) ((void)0)
+#define compat_worker_report_dpmi_mode_state(...) ((void)0)
 #include "pm_entry_body.inc"
 
 int main(void) {

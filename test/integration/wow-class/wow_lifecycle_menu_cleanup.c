@@ -1,16 +1,16 @@
 #include <windows.h>
 #include <stdio.h>
 #include "wowuserp.h"
-#include "compat/include/wow_user_session_binding.h"
+#include "compat/wow/wow_user_session_binding_interface.h"
 static int errors;
 #define CHECK(x) do { if (!(x)) { ++errors; fprintf(stderr,"FAIL line=%d error=%lu\n",__LINE__,GetLastError()); } } while (0)
 int __cdecl main(void)
 {
-    wow_user_runtime runtime={0};
-    wow_user_runtime_thread slot;
+    compat_wow_user_runtime runtime={0};
+    compat_wow_user_runtime_thread slot;
     PFNWOWHANDLERSIN in={0};
     PFNWOWHANDLERSOUT out;
-    CHECK(wow_user_runtime_bind(&slot,&runtime,NULL,NULL));
+    CHECK(compat_wow_user_runtime_bind(&slot,&runtime,NULL,NULL));
     UserRegisterWowHandlers(&in,&out);
     WORD tree[]={0,0,MF_POPUP|MF_END,'P',0,MF_END,31,'C',0};
     HMENU attached=out.pfnServerLoadCreateMenu(NULL,NULL,tree,sizeof(tree),FALSE);

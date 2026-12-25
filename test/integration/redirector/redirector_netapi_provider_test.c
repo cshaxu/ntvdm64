@@ -61,7 +61,7 @@ NET_API_STATUS WINAPI fixture_net_free(LPVOID p)
     else ++failures;
     return 0;
 }
-int WINAPI fixture_oem_conversion(UINT cp, DWORD flags, LPCWCH text, int chars,
+int WINAPI compat_redirector_test_fixture_oem_conversion(UINT cp, DWORD flags, LPCWCH text, int chars,
     LPSTR bytes, int capacity, LPCCH replacement, LPBOOL replaced)
 {
     return WideCharToMultiByte(cp == CP_OEMCP ? 932 : cp, flags, text, chars,

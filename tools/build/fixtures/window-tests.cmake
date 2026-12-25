@@ -1,7 +1,7 @@
-ntvdm_source_projection(native-publication-owner.inc "${NTVDM_REPO}/src/compat/private/publication.c"
-  "struct worker_base_publication {" "static void signal_change(" "" TRUE)
-ntvdm_source_projection(native-publication-join.inc "${NTVDM_REPO}/src/compat/private/publication.c"
-  "void worker_base_publication_destroy(" "Publisher *worker_base_publication_create(" "" TRUE)
+ntvdm_source_projection(native-publication-owner.inc "${NTVDM_REPO}/src/compat/console/publication.c"
+  "struct compat_console_worker_base_publication {" "static void compat_console_signal_change(" "" TRUE)
+ntvdm_source_projection(native-publication-join.inc "${NTVDM_REPO}/src/compat/console/publication.c"
+  "void compat_console_worker_base_publication_destroy(" "compat_console_publisher *compat_console_worker_base_publication_create(" "" TRUE)
 ntvdm_source_projection(native-membership-owner.inc "${NTVDM_REPO}/src/ntvwm-exe/main.c"
   "typedef struct native_membership {" "static DWORD membership_release_io(" "" TRUE)
 ntvdm_source_projection(native-membership-join.inc "${NTVDM_REPO}/src/ntvwm-exe/main.c"
@@ -16,7 +16,7 @@ ntvdm_source_projection(native-execution-finish.inc "${NTVDM_REPO}/src/ntvwm-exe
   "static void finish_request(" "static DWORD WINAPI run_job(" "" TRUE)
 fixture(native-join CL test/ntvwm-exe/native_join_test.c)
 fixture(input-watch-join CL test/worker-base/input_watch_join_test.c)
-fixture(publication-join CL test/compat/publication_join_test.c)
+fixture(publication-join CL test/compat/console/publication_join_test.c)
 foreach(name IN ITEMS native-join publication-join)
   target_include_directories(${name}_objects PRIVATE "${CMAKE_BINARY_DIR}")
 endforeach()
@@ -31,7 +31,7 @@ file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/native-release-carrier.inc" CONTENT "
 ntvdm_function_body(input_body "${NTVDM_REPO}/src/ntvwm-exe/presentation.c" ntvwm_presentation_input)
 file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/native_input_geometry.inc" CONTENT "${input_body}" @ONLY)
 ntvdm_source_projection(native-trace.c "${NTVDM_REPO}/src/ntvwm-exe/native_publication.c"
-  "#include <stdio.h>" "DWORD ntvwm_presentation_exchange(" "#include \"compat/include/native_console_diagnostics.h\"\n" TRUE)
+  "#include <stdio.h>" "DWORD ntvwm_presentation_exchange(" "#include \"compat/console/native_console_diagnostics_interface.h\"\n" TRUE)
 set(window_diagnostics "${CMAKE_BINARY_DIR}/native-trace.c"
   src/lib-win32/process-observation/console_members.c)
 fixture(native-input-geometry CL test/ntvwm-exe/native_input_geometry_test.c)

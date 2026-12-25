@@ -1,9 +1,9 @@
 #include <windows.h>
 #include <stdio.h>
 #include "wowuserp.h"
-#include "compat/include/wow_user_native_call.h"
-#include "compat/include/wow_user_session_binding.h"
-#include "wow_menu_parser_bindings.h"
+#include "compat/wow/wow_user_native_call_interface.h"
+#include "compat/wow/wow_user_session_binding_interface.h"
+#include "../../../src/compat/xp-abi/wow_menu_parser_bindings.h"
 static int errors;
 #define CHECK(x) do { if (!(x)) { ++errors; fprintf(stderr, "FAIL %s:%d error=%lu\n", __FILE__, __LINE__, GetLastError()); } } while (0)
 static int tracked;
@@ -11,7 +11,7 @@ static LRESULT CALLBACK menu_proc(HWND w,UINT msg,WPARAM wp,LPARAM lp)
 {
     if(msg==WM_INITMENUPOPUP){
         HMENU popup=(HMENU)wp;
-        wow_user_runtime_thread *t=wow_user_runtime_current();
+        compat_wow_user_runtime_thread *t=wow_user_runtime_current();
         CHECK(t && t->call && !t->exclusive_held);
         CHECK(wow_user_runtime_enter(t));
         CHECK(AppendMenuW(popup,MF_STRING,19,L"Added"));
@@ -26,7 +26,7 @@ static LRESULT CALLBACK menu_proc(HWND w,UINT msg,WPARAM wp,LPARAM lp)
 }
 int __cdecl wow_menu_tree_tests(void)
 {
-    wow_user_runtime_thread *t=wow_user_runtime_current();
+    compat_wow_user_runtime_thread *t=wow_user_runtime_current();
     WNDCLASSW cls={0};
     cls.hInstance=GetModuleHandleW(NULL);cls.lpfnWndProc=menu_proc;cls.lpszClassName=L"WoWMenuLife";
     CHECK(RegisterClassW(&cls));
@@ -34,8 +34,8 @@ int __cdecl wow_menu_tree_tests(void)
     BOOL held=t->exclusive_held;
     for(int lock=0;lock<2;lock++){
         if(t->exclusive_held!=lock)CHECK(lock?wow_user_runtime_enter(t):wow_user_runtime_leave(t));
-        wow_user_native_call call;
-        CHECK(wow_user_native_call_begin(&call));
+        compat_wow_user_native_call call;
+        CHECK(compat_wow_user_native_call_begin(&call));
         CHECK(!t->exclusive_held);
         HMENU m=wow_user_load_menu_indirect(tree),child=GetSubMenu(m,0);
         CHECK(IsMenu((HMENU)(UINT_PTR)LOWORD(m)) && GetMenuItemID((HMENU)(UINT_PTR)LOWORD(child),0)==31);
@@ -58,7 +58,7 @@ int __cdecl wow_menu_tree_tests(void)
         m=CreateMenu();
         CHECK(!CreateWindowW(cls.lpszClassName,L"",WS_OVERLAPPEDWINDOW,0,0,120,80,NULL,m,cls.hInstance,&cls));
         if(IsMenu(m))CHECK(DestroyMenu(m));
-        CHECK(wow_user_native_call_end(&call));
+        CHECK(compat_wow_user_native_call_end(&call));
         CHECK(t->exclusive_held==lock);
     }
     if(!held)CHECK(wow_user_runtime_leave(t));

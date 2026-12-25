@@ -1,7 +1,7 @@
 #include "ntvdm-exe/command/include/command_launch.h"
-#include "compat/include/command_process.h"
-#include "compat/include/command_services.h"
-#include "compat/include/mvdm_command_launch_request.h"
+#include "compat/command/command_process_interface.h"
+#include "compat/command/command_services_interface.h"
+#include "compat/command/mvdm_command_launch_request_interface.h"
 #include "compat/include/system_root.h"
 #include "common/protocol/command_environment.h"
 #include "console_client.h"
@@ -11,7 +11,7 @@
 #include <wchar.h>
 
 #include "common/base_srv/scope.h"
-#include "compat/include/mvdm_command_native_child.h"
+#include "compat/command/mvdm_command_native_child_interface.h"
 #include "lib-win32/process-launch/attributes_interface.h"
 #include "lib-win32/process-launch/child_interface.h"
 #include "common/native-hook/installer.h"
@@ -104,10 +104,10 @@ static DWORD launch(compat_command_child_request *r,session *owner,HANDLE *conte
     char path[MAX_PATH],line[MAX_PATH*2+MAXIMUM_VDM_COMMAND_LENGTH+16];
     LPSTR command=r->command;
     if(!r->application && command && *command){
-        DWORD error=compat_product_path_a(L"system32\\run16.exe",path,sizeof(path));
+        DWORD error=compat_guest_fs_product_path_a(L"system32\\run16.exe",path,sizeof(path));
         if(error)return error;
-        const char *tail=r->service==MVDM_COMMAND_SERVICE_EXECUTE && r->service_tail ? r->service_tail : command;
-        int n=snprintf(line,sizeof(line),r->service==MVDM_COMMAND_SERVICE_INTERACTIVE ?
+        const char *tail=r->service==COMPAT_COMMAND_SERVICE_EXECUTE && r->service_tail ? r->service_tail : command;
+        int n=snprintf(line,sizeof(line),r->service==COMPAT_COMMAND_SERVICE_INTERACTIVE ?
             "\"%s\" \"%s\"" : "\"%s\" %s",path,tail);
         if(n<0 || (size_t)n>=sizeof(line))return ERROR_FILENAME_EXCED_RANGE;
         command=line;
@@ -154,7 +154,7 @@ void ntvdm_command_start_original(void *context,compat_command_child_request *r)
     r->created=!r->error;
 }
 
-DWORD ntvdm_command_launch_start(ntvdm_command_launch *job,HANDLE frontend,HANDLE execution,
+DWORD ntvdm_command_launch_start(compat_command_launch *job,HANDLE frontend,HANDLE execution,
     DWORD flags,PROCESS_INFORMATION *pi)
 {
     if(pi)*pi=(PROCESS_INFORMATION){0};

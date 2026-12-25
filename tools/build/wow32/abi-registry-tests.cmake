@@ -10,7 +10,7 @@ set_property(TARGET wow_public_memory_abi_fixture PROPERTY EXCLUDE_FROM_ALL TRUE
 file(GENERATE OUTPUT "${CMAKE_BINARY_DIR}/public-memory-abi-object.txt" CONTENT "$<TARGET_OBJECTS:wow_public_memory_abi_fixture>\n")
 add_custom_target(wow-public-memory-abi DEPENDS wow_public_memory_abi_fixture)
 
-add_library(wow_registry_shutdown_fixture OBJECT "${NTVDM_REPO}/test/compat/wow_registry_shutdown_fixture.c")
+add_library(wow_registry_shutdown_fixture OBJECT "${NTVDM_REPO}/test/compat/wow/registry_shutdown_fixture.c")
 set_property(TARGET wow_registry_shutdown_fixture PROPERTY EXCLUDE_FROM_ALL TRUE)
 target_compile_options(wow_registry_shutdown_fixture PRIVATE /nologo /W4)
 target_include_directories(wow_registry_shutdown_fixture PRIVATE "${NTVDM_REPO}/src")
@@ -25,7 +25,7 @@ add_custom_command(OUTPUT "${output}"
 file(GENERATE OUTPUT "${CMAKE_BINARY_DIR}/registry-shutdown-provider.txt" CONTENT "$<TARGET_OBJECTS:obj_compat_wow_registry_binding_obj>\n")
 add_custom_target(wow-registry-shutdown DEPENDS "${output}")
 add_executable(wow-registry-lease EXCLUDE_FROM_ALL
-  "${NTVDM_REPO}/test/compat/wow_registry_lease_fixture.c")
+  "${NTVDM_REPO}/test/compat/wow/registry_lease_fixture.c")
 target_compile_options(wow-registry-lease PRIVATE /W4 /O2)
 target_include_directories(wow-registry-lease PRIVATE "${NTVDM_REPO}/src")
 target_link_libraries(wow-registry-lease PRIVATE kernel32)

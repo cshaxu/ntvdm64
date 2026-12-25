@@ -65,7 +65,7 @@ static BOOL WINAPI trap_ioctl(HANDLE h,DWORD code,LPVOID in,DWORD ni,LPVOID out,
 #undef CreateFile
 #undef DeviceIoControl
 #define CHECK(x) do {if(!(x)){printf("RAW_FAIL line=%u error=%lu\n",__LINE__,GetLastError());goto done;}}while(0)
-static DWORD failed_context(void *arg,compat_guest_drives **out)
+static DWORD failed_context(void *arg,compat_guest_fs_drives **out)
 {(void)arg;*out=NULL;return ERROR_INVALID_STATE;}
 /* Exercise the BDS-missing geometry path without opening any volume. */
 static unsigned dpm_opens;
@@ -99,7 +99,7 @@ static BOOL blocked_io(void)
 int main(void)
 {
     WCHAR root[MAX_PATH],ini[MAX_PATH],text[2048];
-    compat_guest_drives *context=NULL;
+    compat_guest_fs_drives *context=NULL;
     HANDLE file=INVALID_HANDLE_VALUE;DWORD written;int count,result=1;
     CHECK(GetCurrentDirectoryW(MAX_PATH,root));
     CHECK(swprintf_s(ini,MAX_PATH,L"%ls\\raw-test.ini",root)>0);
@@ -109,7 +109,7 @@ int main(void)
     CHECK(file!=INVALID_HANDLE_VALUE);
     CHECK(WriteFile(file,text,count*sizeof(WCHAR),&written,NULL) && written==count*sizeof(WCHAR));
     CloseHandle(file);file=INVALID_HANDLE_VALUE;
-    CHECK(!compat_guest_drives_open(ini,&context) && context);
+    CHECK(!compat_guest_fs_drives_open(ini,&context) && context);
     compat_guest_fs_bind(context);
     geometry(2,FALSE);
     CHECK(dpm_carry && dpm_error==ERROR_PATH_NOT_FOUND && !dpm_opens);
@@ -145,7 +145,7 @@ int main(void)
     result=0;
 done:
     compat_guest_fs_select_provider(NULL,NULL);compat_guest_fs_bind(NULL);
-    compat_guest_drives_close(context);
+    compat_guest_fs_drives_close(context);
     if(file!=INVALID_HANDLE_VALUE)CloseHandle(file);
     return result;
 }

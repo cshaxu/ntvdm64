@@ -58,7 +58,7 @@ static void inspect(frontend_session *frontend,HANDLE source,HANDLE visible,
 {
     ntvwm_capture capture={0};CHAR_INFO cells[2000],oracle[2000],shown[2000];
     CONSOLE_SCREEN_BUFFER_INFOEX info={sizeof(info)},projected={sizeof(projected)};
-    console_text_style font={0};console_video_description description;
+    compat_console_text_style font={0};compat_console_video_description description;
     kvm_types_window_frame_storage *frame=calloc(1,sizeof(*frame));BYTE *payload=NULL;
     DWORD error,count=0,offset=0;SMALL_RECT region;COORD size={80,25},zero={0,0};
     unsigned i,x,y;lib_u32 width,height,*pixels=NULL;lib_bool valid=0;lib_window_rect changed;
@@ -90,16 +90,16 @@ static void inspect(frontend_session *frontend,HANDLE source,HANDLE visible,
     pixels=calloc((size_t)width*height,sizeof(*pixels));CHECK(pixels!=NULL);if(!pixels)goto done;
     CHECK(kvm_window_render_frame(&frame->frame,pixels,width,height,&valid,&changed,&raster));
     /* A live Unicode frame uses the inherited font without mutating a Console page. */
-    struct { console_native_frame frame; CHAR_INFO cells[2000]; } live={
+    struct { compat_console_native_frame frame; CHAR_INFO cells[2000]; } live={
         .frame={.rows={0x1ffffff},.state={.width=80,.height=25,.pointer_x=-1,.pointer_y=-1,
             .right=79,.bottom=24,.attribute=info.wAttributes,.cursor_size=capture.cursor.dwSize,
             .x=info.dwCursorPosition.X,.y=info.dwCursorPosition.Y}}};
     memcpy(live.cells,cells,sizeof(cells));
-    description.kind=CONSOLE_VIDEO_NATIVE;description.bytes=sizeof live;
+    description.kind=COMPAT_CONSOLE_VIDEO_NATIVE;description.bytes=sizeof live;
     description.depth=32;description.stride=80*sizeof(CHAR_INFO);
     CHECK(!fixture_publish(frontend,id+1,&description,&live));
-    console_io_reply r={.data=(BYTE *)shown};
-    console_io_request barrier={.operation=CONSOLE_IO_PRESENT_BARRIER,.state.mode=id+1};
+    compat_console_io_reply r={.data=(BYTE *)shown};
+    compat_console_io_request barrier={.operation=COMPAT_CONSOLE_IO_PRESENT_BARRIER,.state.mode=id+1};
     CHECK(!fixture_send(frontend,&barrier,&r));
     CHECK(GetConsoleScreenBufferInfoEx(visible,&projected));
     region=(SMALL_RECT){0,0,79,24};

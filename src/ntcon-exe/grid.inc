@@ -1,6 +1,6 @@
 #include "page.inc"
-#include "compat/include/console_geometry.h"
-C_ASSERT(sizeof(CHAR_INFO)==sizeof(kvm_types_text_cell) && sizeof(CHAR_INFO)==sizeof(console_io_cell));
+#include "compat/console/console_geometry_interface.h"
+C_ASSERT(sizeof(CHAR_INFO)==sizeof(kvm_types_text_cell) && sizeof(CHAR_INFO)==sizeof(compat_console_io_cell));
 
 static void grid_dispose(frontend_session *s){free(s->grid.cells);s->grid=(frontend_grid){0};}
 static DWORD grid_init(frontend_session *s,HANDLE root)
@@ -10,26 +10,26 @@ static DWORD grid_init(frontend_session *s,HANDLE root)
     CONSOLE_CURSOR_INFO c;
     if(!GetConsoleMode(s->input_handle,&g->input_mode) || !GetConsoleScreenBufferInfoEx(root,&b) || !GetConsoleCursorInfo(root,&c))return GetLastError();
     g->view=b.srWindow;
-    g->state=(console_io_state){.width=b.dwSize.X,.height=b.dwSize.Y,.x=b.dwCursorPosition.X,.y=b.dwCursorPosition.Y,
+    g->state=(compat_console_io_state){.width=b.dwSize.X,.height=b.dwSize.Y,.x=b.dwCursorPosition.X,.y=b.dwCursorPosition.Y,
         .attribute=b.wAttributes,.cursor_size=c.dwSize,.cursor_visible=!!c.bVisible};
-    console_encode_palette(s->video.configuration.palette,b.ColorTable);
+    compat_console_encode_palette(s->video.configuration.palette,b.ColorTable);
     return 0;
 }
 static DWORD grid_materialize(frontend_session *s)
 {
     frontend_grid *g=&s->grid;
     if(!g->deferred)return 0;
-    const console_video_description *d=&s->video.description;
+    const compat_console_video_description *d=&s->video.description;
     const BYTE *p=s->video.pixels;
     CHAR_INFO *cells=malloc(d->width*d->height*sizeof *cells);
     if(!cells)return ERROR_OUTOFMEMORY;
-    console_io_state b=g->state;
-    if(d->kind==CONSOLE_VIDEO_NATIVE){
-        b=((const console_native_frame *)p)->state;
+    compat_console_io_state b=g->state;
+    if(d->kind==COMPAT_CONSOLE_VIDEO_NATIVE){
+        b=((const compat_console_native_frame *)p)->state;
         b.x-=b.left;b.y-=b.top;
-        memcpy(cells,p+sizeof(console_native_frame),d->height*d->stride);
+        memcpy(cells,p+sizeof(compat_console_native_frame),d->height*d->stride);
     }else{
-        const console_text_style *style=(const void *)p;
+        const compat_console_text_style *style=(const void *)p;
         unsigned step=d->stride/d->width;
         p+=sizeof *style;
         for(unsigned i=0;i<d->width*d->height;i++,p+=step){
@@ -69,7 +69,7 @@ static DWORD grid_restore(frontend_session *s,HANDLE root)
     if(pos.X==dst.dwCursorPosition.X && pos.Y==dst.dwCursorPosition.Y)return 0;
     return SetConsoleCursorPosition(root,pos)?0:GetLastError();
 }
-static BOOL valid_view(const console_io_state *a)
+static BOOL valid_view(const compat_console_io_state *a)
 {
     return a->left>=0 && a->top>=0 && a->right>=a->left && a->right<a->width && a->width<=SHRT_MAX &&
         a->bottom>=a->top && a->bottom<a->height && a->height<=SHRT_MAX &&
@@ -79,11 +79,11 @@ static BOOL valid_view(const console_io_state *a)
         ((a->pointer_x==-1 && a->pointer_y==-1) || (a->pointer_x>=0 && a->pointer_y>=0 &&
           a->pointer_x<=a->right-a->left && a->pointer_y<=a->bottom-a->top));
 }
-static DWORD stage_rows(frontend_session *s,const console_video_description *d,BYTE *data)
+static DWORD stage_rows(frontend_session *s,const compat_console_video_description *d,BYTE *data)
 {
-    console_native_frame *f=(void *)data;
-    console_io_state *a=&f->state;
-    frontend_video *v=&s->video;
+    compat_console_native_frame *f=(void *)data;
+    compat_console_io_state *a=&f->state;
+    compat_console_frontend_video *v=&s->video;
     BOOL same=v->pixels && v->description.kind==d->kind && v->description.width==d->width && v->description.height==d->height;
     if(!valid_view(a) || a->right-a->left+1!=(int)d->width || a->bottom-a->top+1!=(int)d->height)return ERROR_INVALID_DATA;
     /* Expand backwards into the unpublished slot. Skipped rows come from the last commit. */
@@ -104,14 +104,14 @@ static DWORD stage_rows(frontend_session *s,const console_video_description *d,B
     s->grid.deferred=TRUE;
     return 0;
 }
-static DWORD grid_stage(frontend_session *s,const console_video_description *d,BYTE *data)
+static DWORD grid_stage(frontend_session *s,const compat_console_video_description *d,BYTE *data)
 {
-    if(d->kind==CONSOLE_VIDEO_NATIVE)return stage_rows(s,d,data);
-    if(d->kind!=CONSOLE_VIDEO_TEXT_FRAME)return d->kind==CONSOLE_VIDEO_DIB?grid_materialize(s):0;
+    if(d->kind==COMPAT_CONSOLE_VIDEO_NATIVE)return stage_rows(s,d,data);
+    if(d->kind!=COMPAT_CONSOLE_VIDEO_TEXT_FRAME)return d->kind==COMPAT_CONSOLE_VIDEO_DIB?grid_materialize(s):0;
     frontend_grid *g=&s->grid;
-    const console_text_style *style=(const void *)data;
-    frontend_video *v=&s->video;
-    console_text_configuration *c=&v->configuration;
+    const compat_console_text_style *style=(const void *)data;
+    compat_console_frontend_video *v=&s->video;
+    compat_console_text_configuration *c=&v->configuration;
     BOOL update=!v->configuration_serial || c->style.font_height!=style->font_height ||
         c->style.attribute_font_select!=style->attribute_font_select ||
         memcmp(c->palette,d->palette,sizeof c->palette) || memcmp(c->style.fonts,style->fonts,sizeof c->style.fonts);
@@ -139,31 +139,31 @@ static DWORD grid_stage(frontend_session *s,const console_video_description *d,B
     return 0;
 }
 
-static DWORD grid_op(frontend_session *s,const console_io_request *q,console_io_reply *r)
+static DWORD grid_op(frontend_session *s,const compat_console_io_request *q,compat_console_io_reply *r)
 {
     frontend_grid *g=&s->grid;
-    const console_io_state *a=&q->state;
-    console_io_state *b=&g->state;
+    const compat_console_io_state *a=&q->state;
+    compat_console_io_state *b=&g->state;
     DWORD op=q->operation,error;
-    if(op==CONSOLE_IO_BARRIER){
+    if(op==COMPAT_CONSOLE_IO_BARRIER){
         if(!a->width)return 0;
         if((error=grid_materialize(s)))return error;
         if((unsigned)a->x<(unsigned)b->width && (unsigned)a->y<(unsigned)b->height){b->x=a->x;b->y=a->y;}
         if(a->cursor_size && a->cursor_size<=100){b->cursor_size=a->cursor_size;b->cursor_visible=a->cursor_visible;}
         return 0;
     }
-    if(op==CONSOLE_IO_DOS_SNAPSHOT || op==CONSOLE_IO_SNAPSHOT_BEGIN || op==CONSOLE_IO_SNAPSHOT_END){
-        if(op==CONSOLE_IO_SNAPSHOT_END){
+    if(op==COMPAT_CONSOLE_IO_DOS_SNAPSHOT || op==COMPAT_CONSOLE_IO_SNAPSHOT_BEGIN || op==COMPAT_CONSOLE_IO_SNAPSHOT_END){
+        if(op==COMPAT_CONSOLE_IO_SNAPSHOT_END){
             if(!s->snapshot)return ERROR_INVALID_STATE;
         }else if((error=grid_materialize(s)))return error;
-        if(op==CONSOLE_IO_DOS_SNAPSHOT)return dos_snapshot(s,r);
-        s->snapshot=op==CONSOLE_IO_SNAPSHOT_BEGIN;
-        console_io_state *out=&r->state;
+        if(op==COMPAT_CONSOLE_IO_DOS_SNAPSHOT)return dos_snapshot(s,r);
+        s->snapshot=op==COMPAT_CONSOLE_IO_SNAPSHOT_BEGIN;
+        compat_console_io_state *out=&r->state;
         *out=*b;out->mode=0;out->max_width=160;out->max_height=96;
         out->left=g->view.Left;out->top=g->view.Top;out->right=g->view.Right;out->bottom=g->view.Bottom;
         return 0;
     }
-    if(op!=CONSOLE_IO_READ_CELLS_W)return ERROR_INVALID_FUNCTION;
+    if(op!=COMPAT_CONSOLE_IO_READ_CELLS_W)return ERROR_INVALID_FUNCTION;
     SMALL_RECT from={a->left,a->top,a->right,a->bottom};
     COORD n=grid_extent(from);
     if(!s->snapshot || n.X!=a->width || n.Y!=a->height || from.Left<0 || from.Top<0 ||
@@ -176,8 +176,8 @@ static DWORD grid_op(frontend_session *s,const console_io_request *q,console_io_
 static lib_status grid_native(frontend_session *s,kvm_types_text_frame *t,COORD n,BOOL alternate)
 {
     frontend_grid *g=&s->grid;
-    const console_native_frame *f=(const void *)s->video.pixels;
-    const console_io_state *b=f?&f->state:&g->state;
+    const compat_console_native_frame *f=(const void *)s->video.pixels;
+    const compat_console_io_state *b=f?&f->state:&g->state;
     int pointer=f && b->pointer_x>=0?1+b->pointer_x+b->pointer_y*n.X:0;
     if(f)memcpy(t->cells,f+1,n.X*n.Y*sizeof *t->cells);
     else if(snapshot_copy(s->original,g->cells,b->width,g->view,(CHAR_INFO *)t->cells,n,0,FALSE))return LIB_STATUS_IO_ERROR;
@@ -221,10 +221,10 @@ static lib_status grid_capture(void *context,kvm_types_window_frame_storage *slo
 {
     frontend_session *s=context;
     frontend_grid *g=&s->grid;
-    const console_video_description *d=&s->video.description;
+    const compat_console_video_description *d=&s->video.description;
     const BYTE *p=s->video.pixels;
     *produced=LIB_FALSE;
-    if(p && d->kind==CONSOLE_VIDEO_DIB){
+    if(p && d->kind==COMPAT_CONSOLE_VIDEO_DIB){
         lib_status status=kvm_base_window_frame_prepare_graphics(slot,d->width,d->height,d->width);
         if(status)return status;
         lib_u32 *out=slot->data.graphics->pixels;
@@ -232,11 +232,11 @@ static lib_status grid_capture(void *context,kvm_types_window_frame_storage *slo
             for(unsigned x=0;x<d->width;x++)*out++=d->palette[d->depth==8?p[x]:(p[x/8]>>(7-x%8))&1];
     }else{
         COORD n=grid_extent(g->view);
-        const console_text_style *font=&s->video.configuration.style;
+        const compat_console_text_style *font=&s->video.configuration.style;
         lib_status status=kvm_base_window_frame_prepare_text(slot,n.X,n.Y,n.X,s->video.configuration_serial && g->code_page);
         if(status)return status;
         kvm_types_text_frame *t=slot->data.text;
-        memcpy(t->text_palette,p && d->kind==CONSOLE_VIDEO_NATIVE?d->palette:s->video.configuration.palette,sizeof t->text_palette);
+        memcpy(t->text_palette,p && d->kind==COMPAT_CONSOLE_VIDEO_NATIVE?d->palette:s->video.configuration.palette,sizeof t->text_palette);
         t->font_height=s->video.configuration_serial?font->font_height:KVM_TYPES_TEXT_FONT_DEFAULT_HEIGHT;
         t->underline_row=t->font_height-1;
         t->cursor_phase=LIB_TRUE;
@@ -245,8 +245,8 @@ static lib_status grid_capture(void *context,kvm_types_window_frame_storage *slo
             memcpy(t->font->primary,font->fonts[0],sizeof t->font->primary);
             memcpy(t->font->secondary,font->fonts[1],sizeof t->font->secondary);
         }
-        if(p && d->kind==CONSOLE_VIDEO_TEXT_FRAME){
-            const console_text_style *style=(const void *)p;
+        if(p && d->kind==COMPAT_CONSOLE_VIDEO_TEXT_FRAME){
+            const compat_console_text_style *style=(const void *)p;
             t->cursor_column=style->cursor_column;t->cursor_row=style->cursor_row;
             t->cursor_mode=style->cursor_visible?KVM_TYPES_CURSOR_HOST:KVM_TYPES_CURSOR_DISABLED;
             t->cursor[0]=grid_span(style->cursor_start,style->cursor_height);

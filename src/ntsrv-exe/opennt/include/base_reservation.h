@@ -3,7 +3,7 @@
 #include <windows.h>
 #include <stdint.h>
 #include "common/protocol/native_launch_type.h"
-#include "compat/include/base_resource_scope.h"
+#include "compat/server/base_resource_scope_interface.h"
 typedef struct OPENNT_BASE_RESERVATIONS OPENNT_BASE_RESERVATIONS;
 typedef enum OPENNT_BASE_WORKER_KIND {
     OPENNT_BASE_WORKER_DOS,
@@ -26,7 +26,7 @@ DWORD OpenNtBaseReservationClaimWorkerKind(OPENNT_BASE_RESERVATIONS *,DWORD work
     OPENNT_BASE_WORKER_KIND *,DWORD *native_type,HANDLE *worker);
 DWORD OpenNtBaseReservationResolveStream(OPENNT_BASE_RESERVATIONS *,uint64_t reservation,
     uint32_t receipt,HANDLE *stream);
-OPENNT_BASE_RECEIPT_ROUTE OpenNtBaseReservationBorrowStreams(
+compat_server_base_receipt_route OpenNtBaseReservationBorrowStreams(
     OPENNT_BASE_RESERVATIONS *,uint64_t reservation);
 DWORD OpenNtBaseReservationRetainWorker(OPENNT_BASE_RESERVATIONS *,uint64_t reservation,
     DWORD launcher_pid,DWORD launcher_generation,HANDLE *worker);

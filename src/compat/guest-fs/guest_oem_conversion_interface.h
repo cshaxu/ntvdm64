@@ -1,0 +1,7 @@
+#pragma once
+NTSTATUS NTAPI compat_guest_fs_unicode_to_oem(POEM_STRING,PCUNICODE_STRING,BOOLEAN);
+ULONG NTAPI compat_guest_fs_unicode_to_oem_size(PCUNICODE_STRING);
+#define RtlUnicodeStringToOemString compat_guest_fs_unicode_to_oem
+#define RtlUnicodeStringToOemSize compat_guest_fs_unicode_to_oem_size
+NTSTATUS NTAPI compat_guest_fs_unicode_to_counted_oem(POEM_STRING,PCUNICODE_STRING,BOOLEAN);
+#define RtlUnicodeStringToCountedOemString compat_guest_fs_unicode_to_counted_oem

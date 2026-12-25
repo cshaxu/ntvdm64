@@ -123,7 +123,7 @@ host_timer_event 同时服务图形、idle、串口、打印机、软驱、DEM�
 
 **S-T1（优先于调度优化）：** 复用事件线程已采用的 retained-handle 机制给心跳建立“创建未启动/运行/停止请求/已 join”生命周期。在 host_timer_init 创建、nt_reset.c:151 恢复的接缝保留独立 native handle；目标线程可关闭公开 handle，但关闭者等待 retained handle，必须检查成功，覆盖最终 thread thunk unbind。TerminateHeartBeat 当前 10 秒 alertable wait 忽略结果，不能把 timeout/APC/failed 当退出完成；失败时不继续 GfxCloseDown 和 wake_event 释放，保留资源并向现有终止失败策略返回/终止进程，禁止带活线程返回可复用 session。自线程 stop 不能 join 自己，明确委托退出 owner 或走不可返回终止路径。不存在/尚未启动的启动失败要独立处理，不 resume 客体只为清理。
 
-复用 [softpc_event_thread_shutdown_fixture.c](../../../test/compat/softpc_event_thread_shutdown_fixture.c) 的“公开句柄提前关、线程尾部延迟”反例；心跳版本还测重复 stop、wait failure/APC、未 resume、当前线程 stop。这是寿命合同，不是性能提速补丁。
+复用 [softpc_event_thread_shutdown_fixture.c](../../../test/compat/worker/softpc_event_thread_shutdown_fixture.c) 的“公开句柄提前关、线程尾部延迟”反例；心跳版本还测重复 stop、wait failure/APC、未 resume、当前线程 stop。这是寿命合同，不是性能提速补丁。
 
 **S-T2：** 修正 Resume/Suspend 注释和命名含义，保持零交叉行为；用平衡/嵌套/重复 pause/resume 测试明确不平衡调用策略。未经调用者合同核实，不把负计数直接钳零，也不改为布尔量。只有维护入口负责计数，不在每 tick 验证整个生命周期。
 

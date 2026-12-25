@@ -3,13 +3,13 @@
  * The Shell Close/Ignore guest tests provide the complementary runtime proof. */
 #include "precomp.h"
 #include "wow_user_thunk_scope.h"
-#include "wow_user_borrow_scope.h"
-#include "wow_user_native_call.h"
-#include "wow_message_lifetime.h"
+#include "../../../src/compat/wow/wow_user_borrow_scope_interface.h"
+#include "../../../src/compat/wow/wow_user_native_call_interface.h"
+#include "../../../src/compat/xp-abi/wow_message_lifetime.h"
 #include <stdio.h>
 
-static OPENNT_SUPPORT_TEB teb;
-static OPENNT_SUPPORT_PEB peb;
+static compat_runtime_support_teb teb;
+static compat_runtime_support_peb peb;
 static RTL_CRITICAL_SECTION peb_lock;
 static TD task;
 static TDB tdb;
@@ -77,14 +77,14 @@ BYTE fixture_unreachable_data[256];
  * invocation, not filter policy; its unrelated borrow closure is fail-closed.
  * The verifier's map gate must discard that facade and these functions. */
 __declspec(thread) BOOL fWhoCalled,fThunkDDEmsg;
-ULONG __cdecl wow_user_sys_error_box(LPSTR,LPSTR,USHORT,USHORT,USHORT);
-__declspec(noreturn) VOID WINAPI wow_user_native_call_failed(const char *stage,DWORD error)
+ULONG __cdecl compat_wow_user_sys_error_box(LPSTR,LPSTR,USHORT,USHORT,USHORT);
+__declspec(noreturn) VOID WINAPI compat_wow_user_native_call_failed(const char *stage,DWORD error)
 {
     if(!(box_reject || box_return_reject))ExitProcess(91);
     if(strcmp(stage,box_reject?"hard-error-native-entry":"hard-error-native-return") || error!=ERROR_INVALID_STATE)++errors;
     RaiseException(0xe4470008,0,0,NULL);ExitProcess(91);
 }
-BOOL WINAPI wow_user_native_call_begin(wow_user_native_call *call)
+BOOL WINAPI compat_wow_user_native_call_begin(compat_wow_user_native_call *call)
 {
     ++box_enters;box_entry_error=GetLastError();
     if(box_live)++errors;
@@ -92,15 +92,15 @@ BOOL WINAPI wow_user_native_call_begin(wow_user_native_call *call)
     ZeroMemory(call,sizeof(*call));call->held=TRUE;box_live=1;
     SetLastError(0x3031);return TRUE;
 }
-BOOL WINAPI wow_user_native_call_end(wow_user_native_call *call)
+BOOL WINAPI compat_wow_user_native_call_end(compat_wow_user_native_call *call)
 {
     ++box_leaves;if(!call->held || box_live!=1)++errors;box_live=0;
     SetLastError(box_return_reject?ERROR_INVALID_STATE:0x3031);
     return !box_return_reject;
 }
 
-POPENNT_SUPPORT_TEB NTAPI opennt_support_current_teb(VOID) { return &teb; }
-POPENNT_SUPPORT_PEB NTAPI NtCurrentPeb(VOID) { return &peb; }
+compat_runtime_popennt_support_teb NTAPI opennt_support_current_teb(VOID) { return &teb; }
+compat_runtime_popennt_support_peb NTAPI NtCurrentPeb(VOID) { return &peb; }
 USHORT __cdecl getSS(void) {
     if(phase==1) RaiseException(0xe4470004,0,0,NULL);
     return cpu_ss;
@@ -153,7 +153,7 @@ static BOOL hard_error_scope_cases(void)
         phase=mode?9:6;box_enters=box_leaves=box_live=dialogs=errors=0;
         box_throw=mode==2;box_reject=mode==3;box_return_reject=mode==4;
         SetLastError(0x1010);
-        __try {result=wow_user_sys_error_box("title","message",SEB_CLOSE,0,SEB_IGNORE|SEB_DEFBUTTON);}
+        __try {result=compat_wow_user_sys_error_box("title","message",SEB_CLOSE,0,SEB_IGNORE|SEB_DEFBUTTON);}
         __except(GetExceptionCode()==0xe4470007 || GetExceptionCode()==0xe4470008?EXCEPTION_EXECUTE_HANDLER:EXCEPTION_CONTINUE_SEARCH){code=GetExceptionCode();}
         if(errors || box_enters!=1 || box_live || box_leaves!=(mode==3?0u:1u) || dialogs!=(mode==3?0u:1u) ||
             result!=(mode>=2?0xdeadbeef:mode?3u:1u) || code!=(mode==2?0xe4470007:mode>=3?0xe4470008:0) ||

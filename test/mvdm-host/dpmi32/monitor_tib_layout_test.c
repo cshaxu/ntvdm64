@@ -1,4 +1,4 @@
-#include "compat/private/vdm.h"
+#include "compat/xp-abi/vdm.h"
 #include <stdio.h>
 
 extern VDM_TIB VdmTib;

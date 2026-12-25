@@ -123,7 +123,7 @@ static void copy_bytes(void *to,const void *from,SIZE_T bytes){if(copy_fault)Rai
 #define TDF_INITCALLBACKSTACK 1u
 #define TDF_IGNOREINPUT 2u
 typedef struct _TD {DWORD vpCBStack,dwFlags;WORD htask16;DWORD vpStack;INT cStackAlloc16;} TD,*PTD;
-#include "compat/private/wow_message_lifetime.h"
+#include "compat/xp-abi/wow_message_lifetime.h"
 static TD task={0,0,1,0};
 #define CURRENTPTD() (&task)
 BOOL WINAPI wow_user_worker_active(void){return TRUE;}
@@ -193,7 +193,7 @@ typedef struct { DWORD dwTimerProc32; } *PTMR;
 static struct { INT nCode; LONG wParam,lParam; } vHookParams;
 static INT viCurrentHookStateDataIndex;
 static BOOL fWhoCalled;
-#include "compat/include/wow_thunk_provider.h"
+#include "compat/wow/wow_thunk_provider_interface.h"
 static int next_mode,next_calls;
 static LONG next_hook(HHOOK handle,INT code,LONG wp,LONG lp) {
     (void)handle;(void)code;(void)wp;(void)lp;

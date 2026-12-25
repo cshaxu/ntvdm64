@@ -23,7 +23,13 @@ function(worker_trace_unit name member source)
     set(dependencies)
   endif()
   set(output "diagnostics/${name}/${source}.obj")
-  worker_unit("${output}" "${NTVDM_REPO}/test/integration/observation/${source}.c" "${flags}" ${dependencies})
+  set(probe "integration/observation/${source}.c")
+  if(source STREQUAL "setup_raw_guard")
+    set(probe compat/guest-fs/setup_raw_guard.c)
+  elseif(source STREQUAL "wow_thread_exit_trace")
+    set(probe compat/runtime/wow_thread_exit_trace.c)
+  endif()
+  worker_unit("${output}" "${NTVDM_REPO}/test/${probe}" "${flags}" ${dependencies})
   string(MAKE_C_IDENTIFIER "unit_${output}" unit)
   target_compile_definitions(${unit} PRIVATE
     "S35_ENVIRONMENT_TRACE_LOG=\"${CMAKE_BINARY_DIR}/diagnostics/${name}/events.txt\""
@@ -99,10 +105,10 @@ get_target_property(bridge_flags unit_obj_compat_vm_bridge_obj COMPILE_FLAGS)
 get_target_property(bop_flags unit_obj_host_nt_bop_obj COMPILE_FLAGS)
 # invoke_vm lives in the same unit. Rename only the definition so the
 # installed BOP still calls the witness before it forwards to the provider.
-set(bridge_source "${NTVDM_REPO}/src/compat/private/vm_bridge.c")
+set(bridge_source "${NTVDM_REPO}/src/compat/vm/vm_bridge.c")
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${bridge_source}")
 file(READ "${bridge_source}" bridge_body)
-string(REPLACE "void mvdm_vm_bridge_bop(" "void mvdm_vm_bridge_bop_direct(" bridge_direct "${bridge_body}")
+string(REPLACE "void compat_vm_bridge_bop(" "void mvdm_vm_bridge_bop_direct(" bridge_direct "${bridge_body}")
 if(bridge_direct STREQUAL bridge_body)
   message(FATAL_ERROR "Missing VM bridge definition for continuation observer")
 endif()
@@ -115,6 +121,7 @@ worker_unit("${continuation_dir}/binding.obj"
 worker_unit("${continuation_dir}/bop.obj"
   "${NTVDM_REPO}/src/mvdm-host/softpc.new/host/src/nt_bop.c"
   "${bop_flags} /DCmdDispatch=test_cmd_dispatch")
+worker_unit("${continuation_dir}/io.obj" "${NTVDM_REPO}/test/compat/vm/io_operation_observer.c" "${bridge_flags}")
 worker_unit("${continuation_dir}/witness.obj"
   "${NTVDM_REPO}/test/integration/ntvdm64-386/host-continuation.c"
   "${bridge_flags} /I\"${NTVDM_REPO}/src/ntvdm-exe/softpc/include\"")
@@ -125,7 +132,7 @@ get_property(continuation_suffix GLOBAL PROPERTY image_ntvdm_exe_suffix)
 worker_link("${continuation_dir}/ntvdm.exe"
   "${continuation_prefix} /implib:${continuation_dir}/ntvdm.lib" "${continuation_suffix}"
   INPUTS "${continuation_dir}/bop.obj" "${continuation_dir}/bridge.obj"
-    "${continuation_dir}/binding.obj" "${continuation_dir}/witness.obj" ${continuation_inputs}
+    "${continuation_dir}/binding.obj" "${continuation_dir}/witness.obj" "${continuation_dir}/io.obj" ${continuation_inputs}
   DEPENDS ${continuation_dependencies})
 add_custom_target(vm-continuation-observer
   DEPENDS "${CMAKE_BINARY_DIR}/${continuation_dir}/ntvdm.exe")

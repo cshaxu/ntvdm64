@@ -1,8 +1,8 @@
 #include <stdint.h>
 #include <windows.h>
 
-#include "compat/include/thread_lifecycle.h"
-#include "compat/include/wow_user_session_binding.h"
+#include "compat/runtime/thread_lifecycle_interface.h"
+#include "compat/wow/wow_user_session_binding_interface.h"
 #include "ntvdm-exe/session/session.h"
 #include "ntvdm-exe/softpc/include/mvdm_softpc_guest_memory.h"
 
@@ -46,7 +46,7 @@ static DWORD WINAPI run_guest_and_exit(LPVOID parameter)
 
 typedef struct native_return_request {
     session *owner;
-    wow_user_runtime *runtime;
+    compat_wow_user_runtime *runtime;
     DWORD value;
     LONG calls;
 } native_return_request;
@@ -54,7 +54,7 @@ typedef struct native_return_request {
 static DWORD WINAPI run_native_and_return(LPVOID parameter)
 {
     native_return_request *request = parameter;
-    wow_user_runtime_thread *binding = wow_user_runtime_current();
+    compat_wow_user_runtime_thread *binding = wow_user_runtime_current();
 
     InterlockedIncrement(&request->calls);
     if (session_thread_current() != request->owner || !binding ||
@@ -68,15 +68,15 @@ int main(void)
     session owner;
     HANDLE thread;
     DWORD exit_code, thread_id = 0;
-    wow_user_runtime runtime = WOW_USER_RUNTIME_INITIALIZER;
-    wow_user_session_binding registration = {0};
+    compat_wow_user_runtime runtime = COMPAT_WOW_USER_RUNTIME_INITIALIZER;
+    compat_wow_user_session_binding registration = {0};
     native_return_request request = { &owner, &runtime, 0x4a21u, 0 };
     worker_exit_request abnormal = { 53u };
     worker_exit_request normal = { 0u };
     static const unsigned char guest_exit[] = { 0xd6, 0xfe };
 
     session_initialize(&owner, 420u);
-    if (!opennt_thread_initialize() || !session_activate(&owner) ||
+    if (!compat_runtime_thread_initialize() || !session_activate(&owner) ||
         !session_thread_bind(&owner) ||
         setup_global_data_ptr() == NULL)
         return 1;
@@ -111,7 +111,7 @@ int main(void)
     }
     CloseHandle(thread);
     if (exit_code != normal.exit_code ||
-        !wow_user_session_attach(&registration, &owner.host_context, &runtime)) return 9;
+        !compat_wow_user_session_attach(&registration, &owner.host_context, &runtime)) return 9;
     thread = host_CreateThread(NULL, 0u, run_native_and_return, &request, 0u, &thread_id);
     if (!thread) return 10;
     if (!thread_id || WaitForSingleObject(thread, 5000u) != WAIT_OBJECT_0 ||
@@ -121,7 +121,7 @@ int main(void)
     }
     CloseHandle(thread);
     if (exit_code != request.value || request.calls != 1 ||
-        !wow_user_session_detach(&registration)) return 12;
+        !compat_wow_user_session_detach(&registration)) return 12;
     report("CCPU host WINAPI natural return and WOW owner OK\n");
     session_guest_memory_end(&owner);
     if (!session_thread_unbind(&owner) || !session_dispose_with_reason(&owner,NULL,NULL)) {

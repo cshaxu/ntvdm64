@@ -112,7 +112,7 @@ static void fresh(void)
 /* Commit the normalized key immediately before the XP ring update. */
 static void record_key(INPUT_RECORD *event)
 {
-    CHECK(mvdm_keyboard_history_record_batch(&nt_keyboard_history,1));
+    CHECK(compat_console_keyboard_history_record_batch(&nt_keyboard_history,1));
     update_key_history(event,1);
 }
 static uint64_t raw(WORD vk,BOOL down)
@@ -163,7 +163,7 @@ static void direct_return_cases(void)
         /* The former test double exposed every recorded event. Select that
          * same set through the actual replay carrier before testing return. */
         for (key = 1; key <= present; ++key)
-            mvdm_keyboard_history_select(&nt_keyboard_history, (uint64_t)key);
+            compat_console_keyboard_history_select(&nt_keyboard_history, (uint64_t)key);
         ReturnUnusedKeyEvents(requested);
         CHECK(sent == (DWORD)expected && write_calls == (DWORD)(expected != 0));
         CHECK(queue_resets == 1 && !key_history_count && !nt_keyboard_history.issued);
@@ -181,7 +181,7 @@ static void single_pending_key(void)
     fresh();
     event.EventType = KEY_EVENT;
     event.Event.KeyEvent.wVirtualKeyCode = 'R';
-    CHECK(mvdm_keyboard_history_record_batch(&nt_keyboard_history,1));
+    CHECK(compat_console_keyboard_history_record_batch(&nt_keyboard_history,1));
     update_key_history(&event, 1);
     CHECK(mvdm_keyboard_history_begin(&nt_keyboard_history));
     slot(nt_keyboard_history.active);

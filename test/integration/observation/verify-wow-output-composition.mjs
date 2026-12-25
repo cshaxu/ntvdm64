@@ -24,14 +24,14 @@ const start = original.indexOf('ULONG_PTR UserRegisterWowHandlers(');
 const end = original.indexOf('return (ULONG_PTR)&gSharedInfo;', start);
 assert(start >= 0 && end > start, 'XP registration boundaries missing');
 const assignments = [...original.slice(start, end).matchAll(/apfnWowOut->(pfn\w+)\s*=\s*(\w+)\s*;/g)];
-const header = read(path.join(repo, 'src/compat/private/wowuserp.h'));
+const header = read(path.join(repo, 'src/compat/xp-abi/wowuserp.h'));
 const layout = header.match(/struct\s+tagAPFNWOWHANDLERSOUT\s*\{([^{}]*)\}/);
 assert(layout, 'Output ABI boundaries missing');
 const fields = Array.from(layout[1].matchAll(/\b(pfn\w+)\b/g), match => match[1]);
 assert.equal(fields.length, 20);
 assert.deepEqual(assignments.map(match => match[1]).sort(), [...fields].sort(), 'XP output ABI slots differ');
 
-const owner = path.join(repo, 'src/compat/wow32/handlers.c');
+const owner = path.join(repo, 'src/compat/wow/handlers.c');
 const exchange = read(owner).match(/PFNWOWHANDLERSOUT\s+table\s*=\s*\{([^{}]*)\{/);
 assert(exchange, 'Missing registration exchange');
 const local = exchange[1].split(',').map(s => s.trim()).filter(Boolean);

@@ -41,12 +41,12 @@ add_subdirectory(test/ntmon-exe ntmon-tests EXCLUDE_FROM_ALL)
 add_subdirectory(test/run16-exe run16-tests EXCLUDE_FROM_ALL)
 set(unit_inputs lib-win32-unit-test-binaries shared-lib-tests shared-kvm-tests ccpu-bios-width-test
   dos-service-test
-  mvdm-vm-notification-test ntvdm-vm-executor-test mvdm-vm-execute-test
-  mvdm-vm-ingress-test mvdm-vm-wake-test guest-fs-instances-test
-  mvdm-command-capture-test command-path-contracts mvdm-vm-text-test compat-native-console-text-frame-test
+  compat-vm-notification-test ntvdm-vm-executor-test mvdm-vm-execute-test
+  compat-vm-ingress-test compat-vm-wake-test guest-fs-instances-test
+  mvdm-command-capture-test compat-command-path-contracts compat-vm-text-test compat-console-native-text-frame-test
   compat-console-video-buffer-test run16-image-admission-test
-  monitor-trace-view-test compat-debug-registers-test softpc-text-video-binding-test relative-mouse-bridge-test
-  compat-guest-search-tests compat-guest-path-concurrency compat-guest-path-contracts)
+  monitor-trace-view-test compat-worker-debug-registers-test compat-console-text-video-binding-test compat-console-relative-mouse-bridge-test
+  compat-guest-fs-search-tests compat-guest-fs-path-concurrency compat-guest-fs-path-contracts)
 add_custom_target(unit-test-binaries DEPENDS ${unit_inputs})
 # Use the same test/<owner> boundary as CTest discovery.
 include(tools/build/LayerScope.cmake)

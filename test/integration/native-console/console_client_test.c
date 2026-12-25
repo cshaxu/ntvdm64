@@ -5,8 +5,8 @@
 #define FIXTURE_USE_HOST_CONTEXT
 #include "../../support/worker_lifecycle_fixture.h"
 #include "ntvdm-exe/win32/console_client.h"
-#include "compat/include/console_activation.h"
-#include "compat/include/console_endpoint.h"
+#include "compat/console/console_activation_interface.h"
+#include "compat/console/console_endpoint_interface.h"
 #include "compat/include/console_text.h"
 #include "compat/include/mvdm_softpc_mouse_bridge.h"
 /* This transport fixture does not execute the guest ICA/IRQ provider. */
@@ -14,7 +14,7 @@ void host_ica_lock(void) {}
 void host_ica_unlock(void) {}
 void DoMouseInterrupt(void) {}
 #include "../../ntcon-exe/console_fixture.h"
-#include "compat/include/console_services.h"
+#include "compat/console/console_services_interface.h"
 #include "common/protocol/frontend_protocol.h"
 static BOOL native_write_cells(HANDLE output,const CHAR_INFO *buffer,COORD size,
     COORD origin,PSMALL_RECT region) { return WriteConsoleOutputA(output,buffer,size,origin,region); }
@@ -37,9 +37,9 @@ static BOOL native_font(HANDLE h,BOOL maximum,PCONSOLE_FONT_INFO font)
 { return GetCurrentConsoleFont(h,maximum,font); }
 static COORD native_font_size(HANDLE h,DWORD index) { return GetConsoleFontSize(h,index); }
 #include "conapi.h"
-#include "compat/include/console_title.h"
+#include "compat/console/console_title_interface.h"
 #include "conroute.h"
-#include "compat/include/console_win32.h"
+#include "compat/console/console_win32_interface.h"
 BOOL ntvdm_console_set_active(BOOL);
 #include "compat/include/console_input.h"
 #include <stddef.h>
@@ -147,24 +147,24 @@ static BOOL transfer(BOOL write,void *buffer,DWORD size)
 }
 static DWORD WINAPI serve(void *unused)
 {
-    console_io_request request={0};
-    console_io_reply reply;
-    BYTE reply_data[CONSOLE_IO_TILE_BYTES];
+    compat_console_io_request request={0};
+    compat_console_io_reply reply;
+    BYTE reply_data[COMPAT_CONSOLE_IO_TILE_BYTES];
     (void)unused;
-    while (transfer(FALSE,&request,CONSOLE_IO_REQUEST_HEADER_BYTES)) {
+    while (transfer(FALSE,&request,COMPAT_CONSOLE_IO_REQUEST_HEADER_BYTES)) {
         BOOL video_part,video_final=FALSE;
         if(request.data) { HeapFree(GetProcessHeap(),0,(void *)request.data);request.data=NULL; }
         if (WaitForSingleObject(stop,0)==WAIT_OBJECT_0) break;
-        CHECK(request.bytes<=CONSOLE_IO_MAX_DATA_BYTES);
+        CHECK(request.bytes<=COMPAT_CONSOLE_IO_MAX_DATA_BYTES);
         if(request.bytes) { request.data=HeapAlloc(GetProcessHeap(),0,request.bytes);CHECK(request.data); }
         CHECK(!request.bytes || transfer(FALSE,(void *)request.data,request.bytes));
-        video_part=request.operation==CONSOLE_IO_VIDEO_DATA;
+        video_part=request.operation==COMPAT_CONSOLE_IO_VIDEO_DATA;
         if(video_part && frontend.video.pending && request.state.mode==frontend.video.pending_serial &&
             request.state.count==frontend.video.received && request.bytes==
                 frontend.video.pending_description.bytes-frontend.video.received)
             video_final=TRUE;
         reply.data=reply_data;
-        CHECK(request.version==CONSOLE_IO_VERSION && request.generation==17 &&
+        CHECK(request.version==COMPAT_CONSOLE_IO_VERSION && request.generation==17 &&
             request.sequence && request.sequence==peer_sequence+1);
         CHECK(!frontend_console_dispatch(&frontend,&request,&reply));
         peer_sequence=request.sequence;
@@ -172,9 +172,9 @@ static DWORD WINAPI serve(void *unused)
         if(video_part && !video_final) {
             CHECK(reply.result);continue;
         }
-        CHECK(transfer(TRUE,&reply,CONSOLE_IO_REPLY_HEADER_BYTES));
+        CHECK(transfer(TRUE,&reply,COMPAT_CONSOLE_IO_REPLY_HEADER_BYTES));
         CHECK(!reply.bytes || transfer(TRUE,reply.data,reply.bytes));
-        if(request.operation==CONSOLE_IO_VIDEO_DATA || request.operation==CONSOLE_IO_VIDEO_TEXT)
+        if(request.operation==COMPAT_CONSOLE_IO_VIDEO_DATA || request.operation==COMPAT_CONSOLE_IO_VIDEO_TEXT)
             SetEvent(video_wait);
     }
     if(request.data)HeapFree(GetProcessHeap(),0,(void *)request.data);
@@ -205,25 +205,25 @@ static void create_transport(void)
 }
 static int variable_video_case(void)
 {
-    ntcon_worker_client client={0};
-    console_video_description description={0};
+    compat_console_ntcon_worker_client client={0};
+    compat_console_video_description description={0};
     BYTE *pixels;
     DWORD before;
     {
-        console_io_request request={0};
-        console_io_reply reply={0};
-        CHECK(ntcon_worker_exchange(&client,&request,&reply)==ERROR_NOT_READY);
-        request.bytes=CONSOLE_IO_MAX_DATA_BYTES+1;
-        CHECK(ntcon_worker_exchange(&client,&request,&reply)==ERROR_INVALID_PARAMETER);
+        compat_console_io_request request={0};
+        compat_console_io_reply reply={0};
+        CHECK(compat_console_ntcon_worker_exchange(&client,&request,&reply)==ERROR_NOT_READY);
+        request.bytes=COMPAT_CONSOLE_IO_MAX_DATA_BYTES+1;
+        CHECK(compat_console_ntcon_worker_exchange(&client,&request,&reply)==ERROR_INVALID_PARAMETER);
         CHECK(!client.failure && !client.sequence);
     }
-    CHECK(!ntcon_worker_client_init(&client,delivery,frontend_process,stop,17));
+    CHECK(!compat_console_ntcon_worker_client_init(&client,delivery,frontend_process,stop,17));
     description.width=640;description.height=480;description.stride=640;
     description.depth=8;description.bytes=640u*480u;description.palette[1]=0x123456;
     pixels=HeapAlloc(GetProcessHeap(),0,description.bytes);CHECK(pixels);
     if(pixels) {
         memset(pixels,0x81,description.bytes);before=peer_sequence;
-        CHECK(!ntcon_worker_video(&client,&description,pixels,NULL));
+        CHECK(!compat_console_ntcon_worker_video(&client,&description,pixels,NULL));
         CHECK(peer_sequence==before+2 && frontend.video.published_serial==1 &&
             frontend.video.pixels && frontend.video.pixels[description.bytes-1]==0x81);
         HeapFree(GetProcessHeap(),0,pixels);
@@ -233,17 +233,17 @@ static int variable_video_case(void)
     pixels=HeapAlloc(GetProcessHeap(),0,description.bytes);CHECK(pixels);
     if(pixels) {
         memset(pixels,0x42,description.bytes);before=peer_sequence;
-        CHECK(!ntcon_worker_video(&client,&description,pixels,NULL));
+        CHECK(!compat_console_ntcon_worker_video(&client,&description,pixels,NULL));
         CHECK(peer_sequence==before+3 && frontend.video.published_serial==2 &&
             frontend.video.pixels && frontend.video.pixels[description.bytes-1]==0x42);
         HeapFree(GetProcessHeap(),0,pixels);
     }
-    ntcon_worker_client_dispose(&client);
+    compat_console_ntcon_worker_client_dispose(&client);
     CHECK(SetEvent(stop));CloseHandle(delivery);delivery=NULL;
     CHECK(WaitForSingleObject(server_thread,5000)==WAIT_OBJECT_0);
     CloseHandle(server_thread);server_thread=NULL;
     CloseHandle(frontend_process);frontend_process=NULL;
-    frontend_video_dispose(&frontend.video);
+    compat_console_frontend_video_dispose(&frontend.video);
     printf("PASS variable records: 307200B uses BEGIN+one payload; 1310720B uses BEGIN+two payload parts and one final reply\n");
     return 0;
 }
@@ -346,14 +346,14 @@ int main(int argc,char **argv)
     }
     CHECK(!ntvdm_worker_lifecycle_begin(&owner,TRUE));
     /* Mirror standalone text-worker startup before activating lifecycle callbacks. */
-    mvdm_softpc_exit_rundown=&rundown;
+    compat_worker_exit_rundown=&rundown;
     CHECK(!ntvdm_worker_lifecycle_activate());
     owner.host_context.state=SESSION_STATE_ACTIVE;
-    CHECK(!ntvdm_console_client_begin(&owner));CHECK(compat_host_context_bind(&owner.host_context)); bound=&owner;
+    CHECK(!ntvdm_console_client_begin(&owner));CHECK(COMPAT_WORKER_HOST_CONTEXT_BIND(&owner.host_context)); bound=&owner;
     {
         mvdm_mouse_bridge *mouse=mvdm_softpc_mouse_current();
         HANDLE input_ready=GetConsoleInputWaitHandle();
-        const mvdm_mouse_services *services=mouse ? mouse->services : NULL;
+        const compat_console_mouse_services *services=mouse ? mouse->services : NULL;
         CHECK(services && services->lock==host_ica_lock &&
             services->unlock==host_ica_unlock && services->interrupt==DoMouseInterrupt);
         CHECK(mouse && dos_active && mouse->input_ready==input_ready && input_ready);
@@ -376,17 +376,17 @@ int main(int argc,char **argv)
         CHECK(!mouse->submitted && !mouse->active && !mouse->queue.count && mouse->input_ready==input_ready);
         CHECK(mouse->services==services);
         {
-            console_text_style style={0};
-            console_video_description description={0};
+            compat_console_text_style style={0};
+            compat_console_video_description description={0};
             DWORD serial=frontend.video.serial;
             style.font_height=16;
-            description.kind=CONSOLE_VIDEO_TEXT_CONFIGURATION;
+            description.kind=COMPAT_CONSOLE_VIDEO_TEXT_CONFIGURATION;
             description.bytes=sizeof(style);
-            CHECK(!ntvdm_console_publish_video(&description,&style,sizeof(style)) &&
+            CHECK(!compat_console_publish_video(&description,&style,sizeof(style)) &&
                 GetLastError()==ERROR_NOT_READY);
-            CHECK(!ntvdm_console_publish_video(NULL,NULL,0) &&
+            CHECK(!compat_console_publish_video(NULL,NULL,0) &&
                 GetLastError()==ERROR_NOT_READY);
-            CHECK(!ntvdm_console_publish_video(&description,NULL,0) &&
+            CHECK(!compat_console_publish_video(&description,NULL,0) &&
                 GetLastError()==ERROR_INVALID_PARAMETER);
             {
                 DWORD before=peer_sequence;
@@ -407,13 +407,13 @@ int main(int argc,char **argv)
             unsigned operation;
             activation_provider=activation->invoke;activation_caller=GetCurrentThreadId();
             activation_seen=0;activation->invoke=checked_activation;
-            for(operation=0;operation<=CONSOLE_ACTIVATION_UNBIND_INPUT;++operation) {
-                BOOL activate=operation==CONSOLE_ACTIVATION_OPEN || operation==CONSOLE_ACTIVATION_BIND_INPUT;
-                if(operation==CONSOLE_ACTIVATION_OPEN)CHECK(ntvdm_console_set_active(FALSE));
+            for(operation=0;operation<=COMPAT_CONSOLE_ACTIVATION_UNBIND_INPUT;++operation) {
+                BOOL activate=operation==COMPAT_CONSOLE_ACTIVATION_OPEN || operation==COMPAT_CONSOLE_ACTIVATION_BIND_INPUT;
+                if(operation==COMPAT_CONSOLE_ACTIVATION_OPEN)CHECK(ntvdm_console_set_active(FALSE));
                 activation_failure=(int)operation;
                 CHECK(!ntvdm_console_set_active(activate) && GetLastError()==ERROR_WRITE_FAULT);
                 CHECK(activation_failure==-1);
-                CHECK(dos_active==(operation!=CONSOLE_ACTIVATION_OPEN && operation!=CONSOLE_ACTIVATION_UNBIND_INPUT));
+                CHECK(dos_active==(operation!=COMPAT_CONSOLE_ACTIVATION_OPEN && operation!=COMPAT_CONSOLE_ACTIVATION_UNBIND_INPUT));
                 CHECK(ntvdm_console_set_active(TRUE) && dos_active);
             }
             CHECK(activation_seen==31);
@@ -430,26 +430,26 @@ int main(int argc,char **argv)
         CONSOLE_SCREEN_BUFFER_INFO info;
         DWORD mode,expected,sequence;
         CHECK(input!=INVALID_HANDLE_VALUE && output!=INVALID_HANDLE_VALUE && unrelated);
-        CHECK(ntvdm_console_handle_kind(input)==1 && ntvdm_console_handle_kind(output)==2);
-        CHECK(!ntvdm_console_handle_kind(unrelated) && GetFileType(frontend.input)==FILE_TYPE_CHAR && GetFileType(input)==FILE_TYPE_UNKNOWN);
+        CHECK(compat_console_handle_kind(input)==1 && compat_console_handle_kind(output)==2);
+        CHECK(!compat_console_handle_kind(unrelated) && GetFileType(frontend.input)==FILE_TYPE_CHAR && GetFileType(input)==FILE_TYPE_UNKNOWN);
         CHECK(!native_get_mode(input,&mode)); /* Event identity, not a local Console. */
         CHECK(native_get_mode(frontend.input,&expected) && GetConsoleMode(input,&mode) && mode==expected);
         CHECK(GetConsoleScreenBufferInfo(output,&info));
         CHECK(!GetConsoleScreenBufferInfo(input,&info));
         CHECK(DuplicateHandle(GetCurrentProcess(),output,GetCurrentProcess(),&alias,0,FALSE,DUPLICATE_SAME_ACCESS));
-        CHECK(CloseHandle(output) && ntvdm_console_handle_kind(alias)==2);
+        CHECK(CloseHandle(output) && compat_console_handle_kind(alias)==2);
         CHECK(native_get_mode(frontend.output,&expected) && GetConsoleMode(alias,&mode) && mode==expected);
         CHECK(SetConsoleMode(alias,mode));
         CHECK(GetConsoleScreenBufferInfo(alias,&info));
         sequence=peer_sequence;
         {
             INPUT_RECORD observed;
-            CHECK(!ntvdm_console_read_input(alias,&observed,1,&count));
+            CHECK(!compat_console_read_input(alias,&observed,1,&count));
         }
         CHECK(!GetConsoleMode(unrelated,&mode) && peer_sequence==sequence);
-        CHECK(compat_host_context_unbind(&owner.host_context)); bound=NULL;
+        CHECK(COMPAT_WORKER_HOST_CONTEXT_UNBIND(&owner.host_context)); bound=NULL;
         CHECK(!GetConsoleScreenBufferInfo(alias,&info) && !GetConsoleMode(alias,&mode));
-        CHECK(compat_host_context_bind(&owner.host_context)); bound=&owner;
+        CHECK(COMPAT_WORKER_HOST_CONTEXT_BIND(&owner.host_context)); bound=&owner;
         CHECK(GetConsoleMode(alias,&mode) && mode==expected && peer_sequence==sequence);
         CHECK(CloseHandle(alias) && CloseHandle(input) && CloseHandle(unrelated));
         puts("PASS local Console identities, direction, duplicate/close and unrelated-handle rejection");
@@ -492,9 +492,9 @@ int main(int argc,char **argv)
     {
         POINT expected={123,456},actual={123,456};
         DWORD sequence=peer_sequence;
-        CHECK(compat_host_context_unbind(&owner.host_context)); bound=NULL;
+        CHECK(COMPAT_WORKER_HOST_CONTEXT_UNBIND(&owner.host_context)); bound=NULL;
         CHECK(GetCursorPos(&actual)==native_pointer(&expected) && peer_sequence==sequence);
-        CHECK(compat_host_context_bind(&owner.host_context)); bound=&owner;
+        CHECK(COMPAT_WORKER_HOST_CONTEXT_BIND(&owner.host_context)); bound=&owner;
     }
     {
         char saved[1024]={0},actual_title[32],expected_title[32];
@@ -518,15 +518,15 @@ int main(int argc,char **argv)
         sequence=peer_sequence;
         CHECK(!MvdmSetConsoleTitleA(NULL) && GetLastError()==ERROR_INVALID_PARAMETER && peer_sequence==sequence);
         CHECK(!MvdmGetConsoleTitleA(NULL,1) && GetLastError()==ERROR_INVALID_PARAMETER && peer_sequence==sequence);
-        char large[CONSOLE_IO_TILE_BYTES+1];
+        char large[COMPAT_CONSOLE_IO_TILE_BYTES+1];
         memset(large,0x55,sizeof(large));
         CHECK(MvdmGetConsoleTitleA(large,sizeof(large))==strlen(titles[t-1]) && !strcmp(large,titles[t-1]));
-        CHECK(large[CONSOLE_IO_TILE_BYTES]==0x55 && peer_sequence==++sequence);
-        CHECK(compat_host_context_unbind(&owner.host_context)); bound=NULL;
+        CHECK(large[COMPAT_CONSOLE_IO_TILE_BYTES]==0x55 && peer_sequence==++sequence);
+        CHECK(COMPAT_WORKER_HOST_CONTEXT_UNBIND(&owner.host_context)); bound=NULL;
         CHECK(MvdmSetConsoleTitleA("NATIVE-TITLE"));
         CHECK(MvdmGetConsoleTitleA(actual_title,sizeof(actual_title))==12 &&
             !strcmp(actual_title,"NATIVE-TITLE") && peer_sequence==sequence);
-        CHECK(compat_host_context_bind(&owner.host_context)); bound=&owner;CHECK(native_set_title(saved));
+        CHECK(COMPAT_WORKER_HOST_CONTEXT_BIND(&owner.host_context)); bound=&owner;CHECK(native_set_title(saved));
     }
     {
         HWND window=GetConsoleWindow();
@@ -563,10 +563,10 @@ int main(int argc,char **argv)
         CHECK(VDMConsoleOperation(0xffffffffu,values)==0 &&
             GetLastError()==ERROR_CALL_NOT_IMPLEMENTED);
         CHECK(VDMConsoleOperation(VDM_IS_ICONIC,values)==1);
-        CHECK(compat_host_context_unbind(&owner.host_context)); bound=NULL;
+        CHECK(COMPAT_WORKER_HOST_CONTEXT_UNBIND(&owner.host_context)); bound=NULL;
         CHECK(VDMConsoleOperation(VDM_IS_ICONIC,values) && values[0]==IsIconic(window));
         CHECK(peer_sequence==sequence);
-        CHECK(compat_host_context_bind(&owner.host_context)); bound=&owner;
+        CHECK(COMPAT_WORKER_HOST_CONTEXT_BIND(&owner.host_context)); bound=&owner;
     }
     {
         DWORD sequence=peer_sequence;
@@ -574,9 +574,9 @@ int main(int argc,char **argv)
         CHECK(input_cp && output_cp);
         CHECK(SetConsoleCP(437) && SetConsoleOutputCP(850));
         CHECK(GetConsoleCP()==input_cp && GetConsoleOutputCP()==output_cp && peer_sequence==sequence);
-        CHECK(compat_host_context_unbind(&owner.host_context)); bound=NULL;
+        CHECK(COMPAT_WORKER_HOST_CONTEXT_UNBIND(&owner.host_context)); bound=NULL;
         CHECK(GetConsoleCP()==437 && GetConsoleOutputCP()==850 && peer_sequence==sequence);
-        CHECK(compat_host_context_bind(&owner.host_context)); bound=&owner;
+        CHECK(COMPAT_WORKER_HOST_CONTEXT_BIND(&owner.host_context)); bound=&owner;
         CHECK(ntvdm_console_set_active(FALSE) && ntvdm_console_set_active(TRUE));
         CHECK(GetConsoleCP()==437 && GetConsoleOutputCP()==850 && peer_sequence==1);
         CHECK(SetConsoleCP(input_cp) && SetConsoleOutputCP(output_cp));
@@ -585,13 +585,13 @@ int main(int argc,char **argv)
     }
     HANDLE remote=MvdmCreateFileW(L"CONOUT$",GENERIC_WRITE,FILE_SHARE_WRITE,NULL,OPEN_EXISTING,0,NULL);
     HANDLE keys=MvdmCreateFileA("CONIN$",GENERIC_READ,FILE_SHARE_READ,NULL,OPEN_EXISTING,0,NULL);
-    CHECK(ntvdm_console_handle_kind(remote)==2 && ntvdm_console_handle_kind(keys)==1);
+    CHECK(compat_console_handle_kind(remote)==2 && compat_console_handle_kind(keys)==1);
     {
         BYTE *plane;
         SMALL_RECT rect={0,0,0,0};
         DWORD sequence=peer_sequence;
         HANDLE saved=GetStdHandle(STD_OUTPUT_HANDLE);
-        CHECK(compat_host_text_acquire_writable(&owner.host_context,80,50,4,&plane));
+        CHECK(compat_worker_host_text_acquire_writable(&owner.host_context,80,50,4,&plane));
         plane[0]='V';plane[1]=7;
         CHECK(SetStdHandle(STD_OUTPUT_HANDLE,remote));
         BOOL accepted=InvalidateConsoleDIBits(remote,&rect);
@@ -601,7 +601,7 @@ int main(int argc,char **argv)
         CHECK(FillConsoleOutputAttribute(remote,0x2e,3,(COORD){0,0},&count) && count==3);
         for(i=0;i<3;i++)CHECK(plane[4*i]=='#' && plane[4*i+1]==0x2e);
         CHECK(peer_sequence==sequence);
-        compat_host_text_clear(&owner.host_context);
+        compat_worker_host_text_clear(&owner.host_context);
     }
     stable_wait=GetConsoleInputWaitHandle();
     {
@@ -617,12 +617,12 @@ int main(int argc,char **argv)
         }
         size=GetConsoleFontSize(remote,0xffffffffu);
         CHECK(!size.X && !size.Y && GetLastError()==ERROR_INVALID_PARAMETER);
-        CHECK(compat_host_context_unbind(&owner.host_context)); bound=NULL;
+        CHECK(COMPAT_WORKER_HOST_CONTEXT_UNBIND(&owner.host_context)); bound=NULL;
         CHECK(native_font(local,FALSE,&expected));
         CHECK(GetCurrentConsoleFont(local,FALSE,&font) && !memcmp(&font,&expected,sizeof(font)));
         expected_size=native_font_size(local,font.nFont);size=GetConsoleFontSize(local,font.nFont);
         CHECK(size.X==expected_size.X && size.Y==expected_size.Y && peer_sequence==sequence);
-        CHECK(compat_host_context_bind(&owner.host_context)); bound=&owner;
+        CHECK(COMPAT_WORKER_HOST_CONTEXT_BIND(&owner.host_context)); bound=&owner;
     }
     CHECK(stable_wait && WaitForSingleObject(stable_wait,0)==WAIT_TIMEOUT);
     CHECK(SetEvent(readiness) && WaitForSingleObject(stable_wait,5000)==WAIT_OBJECT_0);
@@ -635,7 +635,7 @@ int main(int argc,char **argv)
         CHECK(!native_cursor(frontend.input,&actual));expected_error=GetLastError();
         CHECK(!GetConsoleCursorInfo(frontend.input,&actual) && GetLastError()==expected_error);
         CHECK(!native_read_input(local,&record,&count));expected_error=GetLastError();
-        CHECK(!ntvdm_console_read_input(local,&record,1,&count) && GetLastError()==expected_error);
+        CHECK(!compat_console_read_input(local,&record,1,&count) && GetLastError()==expected_error);
     }
     {
         HANDLE null_output=CreateFileW(L"NUL",GENERIC_READ|GENERIC_WRITE,
@@ -665,9 +665,9 @@ int main(int argc,char **argv)
         injected[3]=injected[1];injected[3].Event.MouseEvent.dwButtonState=0;
         injected[3].Event.MouseEvent.dwEventFlags=0;
         CHECK(WriteConsoleInputW(frontend.input,injected,4,&count) && count==4);
-        CHECK(ntvdm_console_read_input(keys,received,4,&count) && count==4);
+        CHECK(compat_console_read_input(keys,received,4,&count) && count==4);
         CHECK(!memcmp(injected,received,sizeof(injected)));
-        CHECK(ntvdm_console_read_input(keys,received,4,&count) && count==0);
+        CHECK(compat_console_read_input(keys,received,4,&count) && count==0);
         {
             INPUT_RECORD returned[2],native_record;
             returned[0]=injected[0];returned[0].Event.KeyEvent.uChar.UnicodeChar=L'X';
@@ -690,7 +690,7 @@ int main(int argc,char **argv)
             count=0;
             CHECK(!WriteConsoleInputVDMW(keys,&injected[1],1,&count) &&
                 GetLastError()==ERROR_INVALID_DATA && count==0);
-            CHECK(!WriteConsoleInputVDMW(keys,returned,CONSOLE_IO_INPUT_CAPACITY+1,&count) &&
+            CHECK(!WriteConsoleInputVDMW(keys,returned,COMPAT_CONSOLE_IO_INPUT_CAPACITY+1,&count) &&
                 GetLastError()==ERROR_INVALID_PARAMETER && count==0);
             CHECK(native_peek(frontend.input,&native_record,&count) && count==0);
             CHECK(!WriteConsoleInputVDMW(keys,NULL,0,&count) && GetLastError()==ERROR_INVALID_PARAMETER && count==0);
@@ -725,18 +725,18 @@ int main(int argc,char **argv)
         injected[6].EventType=FOCUS_EVENT;
         injected[6].Event.FocusEvent.bSetFocus=TRUE;
         CHECK(WriteConsoleInputW(frontend.input,injected,7,&count) && count==7);
-        CHECK(!ntvdm_console_read_input(keys,received,7,&count) && GetLastError()==ERROR_INVALID_PARAMETER);
-        console_io_input wire[7];console_io_state state;
-        console_io_request read={.operation=CONSOLE_IO_READ_INPUT,.state={.count=7}};
-        CHECK(!endpoint_call(owner.host_context.console_endpoint,&read,&state,wire,sizeof(wire)) && state.count==7);
-        for(i=0;i<7;i++)CHECK(ntcon_worker_decode_input(wire+i,received+i));
+        CHECK(!compat_console_read_input(keys,received,7,&count) && GetLastError()==ERROR_INVALID_PARAMETER);
+        compat_console_io_input wire[7];compat_console_io_state state;
+        compat_console_io_request read={.operation=COMPAT_CONSOLE_IO_READ_INPUT,.state={.count=7}};
+        CHECK(!compat_console_endpoint_call(owner.host_context.console_endpoint,&read,&state,wire,sizeof(wire)) && state.count==7);
+        for(i=0;i<7;i++)CHECK(compat_console_ntcon_worker_decode_input(wire+i,received+i));
         CHECK(!memcmp(injected,received,sizeof(injected)));
         CHECK(WriteConsoleInputW(frontend.input,injected,7,&count) && count==7);
         for (i=0;i<7;++i) {
-            CHECK(ntvdm_console_read_input(keys,received,1,&count) && count==1);
+            CHECK(compat_console_read_input(keys,received,1,&count) && count==1);
             CHECK(!memcmp(&injected[i],received,sizeof(INPUT_RECORD)));
         }
-        CHECK(ntvdm_console_read_input(keys,received,5,&count) && count==0);
+        CHECK(compat_console_read_input(keys,received,5,&count) && count==0);
         CHECK(peer_sequence==before_sequence+9);
     }
     DWORD local_sequence=peer_sequence;
@@ -773,7 +773,7 @@ int main(int argc,char **argv)
         SMALL_RECT window={0,0,19,9},rectangle={0,0,79,24};
         CONSOLE_SCREEN_BUFFER_INFO local_before,local_after;
         int x,y;
-        CHECK(compat_host_context_unbind(&owner.host_context)); bound=NULL;CHECK(GetConsoleScreenBufferInfo(local,&local_before));CHECK(compat_host_context_bind(&owner.host_context)); bound=&owner;
+        CHECK(COMPAT_WORKER_HOST_CONTEXT_UNBIND(&owner.host_context)); bound=NULL;CHECK(GetConsoleScreenBufferInfo(local,&local_before));CHECK(COMPAT_WORKER_HOST_CONTEXT_BIND(&owner.host_context)); bound=&owner;
         CHECK(MvdmSetConsoleWindowInfo(remote,TRUE,&window));
         CHECK(GetConsoleScreenBufferInfo(remote,&info));
         if (!MvdmSetConsoleScreenBufferSize(remote,full)) {
@@ -789,17 +789,17 @@ int main(int argc,char **argv)
         CHECK(ReadConsoleOutputA(remote,crop,cropped_size,zero,&rectangle));
         for(y=0;y<12;y++) for(x=0;x<40;x++) CHECK(crop[y*40+x].Char.AsciiChar=='A'+y+9);
         CHECK(MvdmSetConsoleScreenBufferSize(remote,full));
-        CHECK(compat_host_context_unbind(&owner.host_context)); bound=NULL;CHECK(GetConsoleScreenBufferInfo(local,&local_after));CHECK(compat_host_context_bind(&owner.host_context)); bound=&owner;
+        CHECK(COMPAT_WORKER_HOST_CONTEXT_UNBIND(&owner.host_context)); bound=NULL;CHECK(GetConsoleScreenBufferInfo(local,&local_after));CHECK(COMPAT_WORKER_HOST_CONTEXT_BIND(&owner.host_context)); bound=&owner;
         CHECK(local_after.dwSize.X==local_before.dwSize.X && local_after.dwSize.Y==local_before.dwSize.Y);
     }
     if (broken_pipe) {
         SetEvent(stop);
         if(broken_video) {
-            console_video_description description={0};BYTE pixel=1;
+            compat_console_video_description description={0};BYTE pixel=1;
             description.width=description.height=description.stride=1;
             description.depth=8;description.bytes=1;
             CHECK(ntvdm_console_video_async(TRUE));
-            CHECK(ntvdm_console_publish_video(&description,&pixel,1));
+            CHECK(compat_console_publish_video(&description,&pixel,1));
             CHECK(WaitForSingleObject(fault_reported,5000)==WAIT_OBJECT_0);
             CHECK(fault_reports==1 && owner.console_client);
             puts("PASS asynchronous video failure reports to service without local worker exit");
@@ -809,16 +809,16 @@ int main(int argc,char **argv)
     CHECK(ReadConsoleOutputCharacterA(local,&untouched,1,p,&count) && untouched==' ');
     CHECK(ResetEvent(stable_wait) && WaitForSingleObject(stable_wait,0)==WAIT_TIMEOUT);
     {
-        console_video_description description={0};
+        compat_console_video_description description={0};
         DWORD sequence=peer_sequence;
         BYTE *pixels=HeapAlloc(GetProcessHeap(),0,640u*480u);
         CHECK(pixels);
         description.width=640;description.height=480;description.stride=640;
         description.depth=8;description.bytes=640u*480u;description.palette[1]=0x123456;
         memset(pixels,0x81,description.bytes);
-        CHECK(!ntvdm_console_publish_video(&description,pixels,description.bytes-1));
+        CHECK(!compat_console_publish_video(&description,pixels,description.bytes-1));
         CHECK(GetLastError()==ERROR_INVALID_PARAMETER);
-        CHECK(ntvdm_console_publish_video(&description,pixels,description.bytes));
+        CHECK(compat_console_publish_video(&description,pixels,description.bytes));
         CHECK(wait_video_serial(1));
         /* BEGIN plus one variable-length payload record: no 16 KiB request/
          * reply staircase remains for a normal VGA frame. */
@@ -833,11 +833,11 @@ int main(int argc,char **argv)
         description.bytes=1280u*1024u;sequence=peer_sequence;
         pixels=HeapAlloc(GetProcessHeap(),0,description.bytes);CHECK(pixels);
         memset(pixels,0x42,description.bytes);
-        CHECK(ntvdm_console_publish_video(&description,pixels,description.bytes));
+        CHECK(compat_console_publish_video(&description,pixels,description.bytes));
         CHECK(wait_video_serial(2));
         CHECK(peer_sequence==sequence+3 && frontend.video.published_serial==2 &&
             frontend.video.pixels[description.bytes-1]==0x42);
-        CHECK(ntvdm_console_publish_video(NULL,NULL,0));
+        CHECK(compat_console_publish_video(NULL,NULL,0));
         CHECK(!frontend.video.pixels && !frontend.video.pending && frontend.video.serial==3);
         HeapFree(GetProcessHeap(),0,pixels);
     }
@@ -871,11 +871,11 @@ int main(int argc,char **argv)
         CHECK(ShowConsoleCursor(surface,TRUE)==0);
         CHECK(MvdmSetConsoleActiveScreenBuffer(surface));
         palette=CreatePalette((LOGPALETTE *)&logical);CHECK(palette);
-        CHECK(ntvdm_console_graphics_palette(surface,palette,SYSPAL_STATIC)==1);
+        CHECK(compat_console_graphics_palette(surface,palette,SYSPAL_STATIC)==1);
         CHECK(WaitForSingleObject(graphics.hMutex,0)==WAIT_OBJECT_0);
         memset(graphics.lpBitMap,17,16);CHECK(ReleaseMutex(graphics.hMutex));
         serial=frontend.video.published_serial;
-        CHECK(ntvdm_console_graphics_invalidate(surface,&dirty)==1);
+        CHECK(compat_console_graphics_invalidate(surface,&dirty)==1);
         /* This fixture has no SoftPC video tick. Explicitly perform that
          * owner's publication grant after the complete frame is prepared. */
         CHECK(ntvdm_console_video_async(TRUE));
@@ -886,15 +886,15 @@ int main(int argc,char **argv)
                 frontend.video.published_serial,serial,frontend.video.description.width,
                 frontend.video.description.height,frontend.video.description.palette[17]);
         CHECK(frontend.video.description.palette[17]==0x001100);
-        CHECK(ntvdm_console_graphics_palette(surface,palette,SYSPAL_STATIC)==1);
+        CHECK(compat_console_graphics_palette(surface,palette,SYSPAL_STATIC)==1);
         CHECK(GetObjectType(palette)==OBJ_PAL);
         logical.entries[17].peRed=99;
         replacement=CreatePalette((LOGPALETTE *)&logical);CHECK(replacement && replacement!=palette);
-        CHECK(ntvdm_console_graphics_palette(surface,replacement,SYSPAL_STATIC)==1);
+        CHECK(compat_console_graphics_palette(surface,replacement,SYSPAL_STATIC)==1);
         CHECK(GetPaletteEntries(palette,17,1,logical.entries)==1 && logical.entries[0].peRed==0);
         CHECK(DeleteObject(palette));
         CHECK(GetObjectType(replacement)==OBJ_PAL);
-        CHECK(ntvdm_console_graphics_invalidate(surface,&invalid)==-1 && GetLastError()==ERROR_INVALID_PARAMETER);
+        CHECK(compat_console_graphics_invalidate(surface,&invalid)==-1 && GetLastError()==ERROR_INVALID_PARAMETER);
         CHECK(MvdmSelectConsoleTextBuffer(remote,FALSE));
         CHECK(!frontend.video.pixels && !frontend.video.pending);
         serial=frontend.video.published_serial;
@@ -924,97 +924,97 @@ int main(int argc,char **argv)
         CHECK(!ep->window && FlushConsoleInputBuffer(frontend.input));
         for(i=0;i<2;i++){
             text_required=!i;
-            CHECK(ntvdm_console_read_input(keys,&input,1,&count));
+            CHECK(compat_console_read_input(keys,&input,1,&count));
             CHECK(!count && ep->window==text_required);
         }
-        CHECK(!ntvdm_console_text_palette(copied) && GetLastError()==ERROR_NO_DATA);
+        CHECK(!compat_console_text_palette(copied) && GetLastError()==ERROR_NO_DATA);
         palette[9].peRed=0x12;palette[9].peGreen=0x34;palette[9].peBlue=0x56;
         NtvdmConsoleTextColours(palette);
-        CHECK(ntvdm_console_text_palette(copied) && !memcmp(palette,copied,sizeof(palette)));
+        CHECK(compat_console_text_palette(copied) && !memcmp(palette,copied,sizeof(palette)));
         puts("PASS frontend policy query and worker-local resolved palette copy");
     }
     {
-        console_video_description description={80,50,160,0,0,{0},CONSOLE_VIDEO_TEXT_FRAME};
-        console_text_style *style;
+        compat_console_video_description description={80,50,160,0,0,{0},COMPAT_CONSOLE_VIDEO_TEXT_FRAME};
+        compat_console_text_style *style;
         BYTE *payload;
         DWORD serial=frontend.video.serial;
         description.bytes=sizeof(*style)+description.stride*description.height;
         payload=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,description.bytes);CHECK(payload);
-        style=(console_text_style *)payload;style->font_height=8;style->attribute_font_select=1;
+        style=(compat_console_text_style *)payload;style->font_height=8;style->attribute_font_select=1;
         style->fonts[1][65][7]=0xa5;description.palette[9]=0x123456;
         payload[description.bytes-2]=65;payload[description.bytes-1]=9;
-        CHECK(ntvdm_console_publish_video(&description,payload,description.bytes));
+        CHECK(compat_console_publish_video(&description,payload,description.bytes));
         CHECK(frontend.video.published_serial==serial+1 &&
-            frontend.video.description.kind==CONSOLE_VIDEO_TEXT_FRAME);
+            frontend.video.description.kind==COMPAT_CONSOLE_VIDEO_TEXT_FRAME);
         CHECK(!memcmp(frontend.video.pixels,payload,description.bytes));
         CHECK(frontend.video.description.palette[9]==0x123456);
         style->font_height=33;
-        CHECK(!ntvdm_console_publish_video(&description,payload,description.bytes) &&
+        CHECK(!compat_console_publish_video(&description,payload,description.bytes) &&
             GetLastError()==ERROR_INVALID_DATA);
         CHECK(frontend.video.published_serial==serial+1 && !frontend.video.pending);
-        CHECK(((console_text_style *)frontend.video.pixels)->font_height==8);
+        CHECK(((compat_console_text_style *)frontend.video.pixels)->font_height==8);
         style->font_height=14;description.height=43;
         description.bytes=sizeof(*style)+description.stride*description.height;
-        CHECK(ntvdm_console_publish_video(&description,payload,description.bytes));
+        CHECK(compat_console_publish_video(&description,payload,description.bytes));
         CHECK(frontend.video.published_serial==serial+3 && frontend.video.description.height==43);
-        CHECK(ntvdm_console_publish_video(NULL,NULL,0));
+        CHECK(compat_console_publish_video(NULL,NULL,0));
         CHECK(!frontend.video.pixels && !frontend.video.pending);
         HeapFree(GetProcessHeap(),0,payload);
         puts("PASS copied text over worker/frontend IPC: 80x50 dual font, malformed retention, 43-row replacement and retirement");
         fflush(stdout);
     }
     {
-        console_video_description description={80,25,160,0,0,{0},CONSOLE_VIDEO_TEXT_FRAME};
+        compat_console_video_description description={80,25,160,0,0,{0},COMPAT_CONSOLE_VIDEO_TEXT_FRAME};
         BYTE *payload;
-        console_text_style *style;
+        compat_console_text_style *style;
         DWORD sequence,serial,index;
         description.bytes=sizeof(*style)+description.stride*description.height;
         payload=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,description.bytes);CHECK(payload);
-        style=(console_text_style *)payload;style->font_height=16;
-        CHECK(ntvdm_console_publish_video(&description,payload,description.bytes));
+        style=(compat_console_text_style *)payload;style->font_height=16;
+        CHECK(compat_console_publish_video(&description,payload,description.bytes));
         sequence=peer_sequence;serial=frontend.video.serial;
         for(index=0;index<100;++index)
-            CHECK(ntvdm_console_publish_video(&description,payload,description.bytes));
+            CHECK(compat_console_publish_video(&description,payload,description.bytes));
         CHECK(peer_sequence>sequence && frontend.video.serial==serial+100);
         serial=frontend.video.serial;
         style->cursor_visible=1;style->cursor_column=1;
-        CHECK(ntvdm_console_publish_video(&description,payload,description.bytes));
+        CHECK(compat_console_publish_video(&description,payload,description.bytes));
         CHECK(frontend.video.serial==++serial);
         style->fonts[0][65][0]=0x81;
-        CHECK(ntvdm_console_publish_video(&description,payload,description.bytes));
+        CHECK(compat_console_publish_video(&description,payload,description.bytes));
         CHECK(frontend.video.serial==++serial);
         description.palette[1]=0x123456;
-        CHECK(ntvdm_console_publish_video(&description,payload,description.bytes));
+        CHECK(compat_console_publish_video(&description,payload,description.bytes));
         CHECK(frontend.video.serial==++serial);
         payload[description.bytes-2]=65;
-        CHECK(ntvdm_console_publish_video(&description,payload,description.bytes));
+        CHECK(compat_console_publish_video(&description,payload,description.bytes));
         CHECK(frontend.video.serial==++serial);
         CHECK(SetConsoleCursorPosition(remote,(COORD){1,0}));
-        CHECK(ntvdm_console_publish_video(&description,payload,description.bytes));
+        CHECK(compat_console_publish_video(&description,payload,description.bytes));
         CHECK(frontend.video.serial==++serial);
         CHECK(SetConsoleCursorPosition(remote,(COORD){2,0}));
-        CHECK(ntvdm_console_publish_video(&description,payload,description.bytes));
+        CHECK(compat_console_publish_video(&description,payload,description.bytes));
         CHECK(frontend.video.serial==++serial);
         /* A VGA cell change is a frame, never a remote character operation. */
         payload[sizeof(*style)]='X';
-        CHECK(ntvdm_console_publish_video(&description,payload,description.bytes));
+        CHECK(compat_console_publish_video(&description,payload,description.bytes));
         CHECK(frontend.video.serial==++serial);
         CHECK(ntvdm_console_set_active(FALSE));
         /* Production retires the channel-local decoder with the old pipe. */
-        frontend_video_dispose(&frontend.video);serial=0;
+        compat_console_frontend_video_dispose(&frontend.video);serial=0;
         CHECK(ntvdm_console_set_active(TRUE));
-        CHECK(ntvdm_console_publish_video(&description,payload,description.bytes));
+        CHECK(compat_console_publish_video(&description,payload,description.bytes));
         CHECK(frontend.video.serial==++serial);
-        CHECK(ntvdm_console_publish_video(NULL,NULL,0));
-        CHECK(ntvdm_console_publish_video(&description,payload,description.bytes));
+        CHECK(compat_console_publish_video(NULL,NULL,0));
+        CHECK(compat_console_publish_video(&description,payload,description.bytes));
         CHECK(frontend.video.serial==serial+2);
         serial=frontend.video.serial;
         style->font_height=33;
-        CHECK(!ntvdm_console_publish_video(&description,payload,description.bytes) &&
+        CHECK(!compat_console_publish_video(&description,payload,description.bytes) &&
             GetLastError()==ERROR_INVALID_DATA);
         CHECK(frontend.video.published_serial==serial);
         style->font_height=16;
-        CHECK(ntvdm_console_publish_video(&description,payload,description.bytes));
+        CHECK(compat_console_publish_video(&description,payload,description.bytes));
         CHECK(frontend.video.published_serial==serial+2);
         HeapFree(GetProcessHeap(),0,payload);
         puts("PASS DOS repeated frames forwarded, cursor/font/palette/cell changes, reconnect and retirement");
@@ -1039,7 +1039,7 @@ disconnected:
     }
     {
         INPUT_RECORD record;
-        CHECK(!ntvdm_console_read_input(keys,&record,1,&count) && GetLastError()==pipe_error);
+        CHECK(!compat_console_read_input(keys,&record,1,&count) && GetLastError()==pipe_error);
         CHECK(!GetConsoleScreenBufferInfo(remote,&info) && GetLastError()==pipe_error);
         CHECK(!SetConsoleMode(keys,ENABLE_MOUSE_INPUT) && GetLastError()==pipe_error);
     }
@@ -1050,7 +1050,7 @@ disconnected:
     ntvdm_console_client_end(&owner);
     CHECK(!owner.console_client && !owner.host_context.console_endpoint &&
         !owner.host_context.mouse);
-    CHECK(compat_host_context_unbind(&owner.host_context)); bound=NULL;
+    CHECK(COMPAT_WORKER_HOST_CONTEXT_UNBIND(&owner.host_context)); bound=NULL;
     CHECK(!owner.console_client);
     CHECK(WaitForSingleObject(server_thread,5000)==WAIT_OBJECT_0);
     grid_dispose(&frontend.session);

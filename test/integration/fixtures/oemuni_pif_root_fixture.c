@@ -5,7 +5,7 @@
 #include <pif.h>
 #include "nt_pif.h"
 #include "ntvdm-exe/session/session.h"
-#include "mvdm_softpc_firmware.h"
+#include "../../../src/compat/worker/mvdm_softpc_firmware_interface.h"
 ULONG DosSessionId;
 BOOL bPifFastPaste;
 PIF_DATA pfdata;
@@ -38,7 +38,7 @@ int main(int argc, char **argv)
         return (int)result;
     }
     CHECK(argc==2 && !strcmp(argv[1],"child"));
-    CHECK(compat_system_root_a(root,sizeof(root))==0);
+    CHECK(compat_guest_fs_system_root_a(root,sizeof(root))==0);
 
     CHECK(sprintf_s(path,sizeof(path),"%s\\_default.pif",root)>0);
     memset(&standard,0,sizeof(standard));memset(&header,0,sizeof(header));header.extnxthdrfloff=LASTHEADER;

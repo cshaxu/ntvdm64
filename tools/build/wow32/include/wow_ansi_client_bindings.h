@@ -4,7 +4,7 @@
 #include "nt.h"
 #include "wow_client_user_env.h"
 #include "wow_user_capture_bindings.h"
-wow_class_client_context *WINAPI wow_class_client_current(void);
+compat_wow_class_client_context *WINAPI wow_class_client_current(void);
 ATOM WINAPI wow_class_client_publish(WNDCLASSEXA *, PUNICODE_STRING,
     PUNICODE_STRING, PCLSMENUNAME, WORD, DWORD, DWORD *);
 BOOL WINAPI wow_class_client_remove(PUNICODE_STRING, HINSTANCE, PCLSMENUNAME);

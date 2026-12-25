@@ -373,7 +373,7 @@ timer. This does not change the guest VGA/CCPU clock or guarantee20ms capture
 of arbitrary memory writes. Publication is outside guest IRQ/painter locks.
 Block/release quiesces admission and drains before the existing final-frame
 acknowledgement; teardown cancels transport and joins before endpoint release.
-Both workers use the copied-state publisher in compat/private/publication.c. Complete opaque native snapshots include Unicode cells,
+Both workers use the copied-state publisher in compat/console/publication.c. Complete opaque native snapshots include Unicode cells,
 geometry/cursor and text metadata in one acknowledged transaction. Native
 acquisition remains separate (T429 S7 changes its wait from30ms to20ms);
 original VGA extraction remains NTVDM's. Capture/RPC cost adds to this wait;

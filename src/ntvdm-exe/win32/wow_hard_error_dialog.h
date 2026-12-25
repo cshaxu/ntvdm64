@@ -1,6 +1,6 @@
 #pragma once
 #include "compat/include/wow_hard_error.h"
-wow_hard_error_fn ntvdm_present_hard_error;
+compat_wow_hard_error_fn ntvdm_present_hard_error;
 typedef struct {
     WORD descriptors[3];
     UINT source_slots[3], count, default_slot, cancel_slot;

@@ -15,7 +15,7 @@
 #ifdef RC_INVOKED
 #include "compat/include/wow_control_resource_abi.h"
 #endif
-#include "wow_gdi_alias.h"
+#include "../../../../src/compat/wow/wow_gdi_alias_interface.h"
 #include "non-mvdm/windows/core/w32inc/w32wow64.h"
 /* Opaque NT activation-context pointer used by original USER declarations. */
 typedef struct _ACTIVATION_CONTEXT *PACTIVATION_CONTEXT;
@@ -45,7 +45,7 @@ typedef struct _ACTIVATION_CONTEXT *PACTIVATION_CONTEXT;
  * private menu flags do not overlap the public MNS range. */
 #define MNS_LAST            0x04000000
 /* XP winuserp.h:1255-1261 and 2289, shared declaration prerequisites. */
-#define COLOR_ENDCOLORS         WOW_GDI_SYSTEM_COLOR_END
+#define COLOR_ENDCOLORS         COMPAT_WOW_GDI_SYSTEM_COLOR_END
 #define COLOR_MAX               (COLOR_ENDCOLORS+1)
 
 #endif /* ADAPTER_MVDM_HOST_OUT_WIN32_WINUSERP_H */

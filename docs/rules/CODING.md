@@ -132,6 +132,18 @@ tools/audit/verify-component-symmetry.mjs and its test/tools/audit
 counterpart for each admitted layer, retaining previous checks and
 incoming edges. See the [plan](../proposals/proposal-component-symmetry-001.md).
 
+Apply the same ownership rules to compat with compat_module_ and
+compat_module_test_ prefixes and compat.module.role CTest identities.
+Use base, server, command, console, guest-fs, guest-memory, worker,
+vm, wow, redirector and runtime for implementation roles. Keep XP SDK
+and ABI declarations in xp-abi. Preserve include paths required by
+unchanged mirror callers. Register each fixed header with its module
+and actual consumer in tools/audit/compat-interfaces.csv. Record
+binding names by exact file, consumer and reason in compat-bindings.csv
+and compat-test-bindings.csv alongside that inventory. No directory-wide
+exemptions or forwarding headers. Reconcile the native fixture graph
+as well as CTest. Keep cross-component scenarios in integration.
+
 ## T474 BaseSrv source boundary
 
 Shared BaseSrv clients, scope and copied transport live in common/base_srv;

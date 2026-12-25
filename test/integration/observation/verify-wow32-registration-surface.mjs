@@ -6,9 +6,9 @@ import { fixtureOptions } from '../../support/fixture-process.mjs';
 
 export function verifyWowRegistration(root) {
     const read = file => fs.readFileSync(path.join(root, file), 'utf8');
-    const header = read('src/compat/private/wowuserp.h');
+    const header = read('src/compat/xp-abi/wowuserp.h');
     const wow32 = read('src/mvdm-host/wow32/wow32.c');
-    const owner = read('src/compat/wow32/handlers.c');
+    const owner = read('src/compat/wow/handlers.c');
     const fields = name => {
         const layout = name === 'IN' ? header.match(/typedef\s+struct\s*\{([^{}]*)\}\s*PFNWOWHANDLERSIN/) :
             header.match(/struct\s+tagAPFNWOWHANDLERSOUT\s*\{([^{}]*)\}/);
@@ -27,22 +27,22 @@ export function verifyWowRegistration(root) {
     assert.equal(slots.pop(), '0x05010000');
     assert.equal(slots.length, output.length);
     assert.deepEqual(Object.fromEntries(output.map((field, i) => [field, slots[i]])), {
-        pfnGetClassWOWWords: 'wow_user_class_words', pfnDirectedYield: 'give', pfnYieldTask: 'yield',
-        pfnInitTask: 'init', pfnWOWCleanup: 'cleanup', pfnRegisterUserHungAppHandlers: 'handlers',
-        pfnWowWaitForMsgAndEvent: 'wait_input', pfnGetMenuIndex: 'menu_index',
-        pfnRegisterClassWOWA: 'wow_user_register_class', pfnServerLoadCreateCursorIcon: 'picture',
-        pfnServerCreateDialog: 'wow_user_create_dialog', pfnFreeDDEData: 'drop', pfnServerLoadCreateMenu: 'menu',
-        pfnFillWindow: 'paint', pfnWOWLoadBitmapA: 'bitmap', pfnWOWModuleUnload: 'unload',
-        pfnWOWFindWindow: 'wow_user_find_window', pfnWowGetDefWindowProcBits: 'defaults', pfnCsCreateWindowEx: 'create',
-        pfnGetFullUserHandle: 'full'
+        pfnGetClassWOWWords: 'compat_wow_user_class_words', pfnDirectedYield: 'compat_wow_give', pfnYieldTask: 'compat_wow_yield',
+        pfnInitTask: 'compat_wow_init', pfnWOWCleanup: 'compat_wow_cleanup', pfnRegisterUserHungAppHandlers: 'compat_wow_handlers',
+        pfnWowWaitForMsgAndEvent: 'compat_wow_wait_input', pfnGetMenuIndex: 'compat_wow_menu_index',
+        pfnRegisterClassWOWA: 'compat_wow_user_register_class', pfnServerLoadCreateCursorIcon: 'compat_wow_picture',
+        pfnServerCreateDialog: 'compat_wow_user_create_dialog', pfnFreeDDEData: 'compat_wow_drop', pfnServerLoadCreateMenu: 'compat_wow_menu',
+        pfnFillWindow: 'compat_wow_paint', pfnWOWLoadBitmapA: 'compat_wow_bitmap', pfnWOWModuleUnload: 'compat_wow_unload',
+        pfnWOWFindWindow: 'compat_wow_user_find_window', pfnWowGetDefWindowProcBits: 'compat_wow_defaults', pfnCsCreateWindowEx: 'compat_wow_create',
+        pfnGetFullUserHandle: 'compat_wow_full'
     });
-    assert.match(read('src/compat/wow32/owner.h'), /^#define FindWindow wow_user_find_window$/m);
+    assert.match(read('src/compat/wow/owner_interface.h'), /^#define FindWindow compat_wow_user_find_window$/m);
     assert.match(owner, /lifecycle->callbacks\s*=\s*\*in;/);
     assert(read('src/mvdm-host/wow32/wuser.c').includes('(pfnOut.pfnWOWModuleUnload)((HANDLE)hModule16)'),
         'Missing guest module unload handoff');
-    assert.match(owner, /WINAPI\s+give\([^)]*\)\s*\{[^]*?wow_user_runtime_leave\(t\)[^]*?SwitchToThread\(\)[^]*?wow_user_enter_task\(t\)/);
-    assert.match(owner, /WINAPI\s+yield\(void\)\s*\{\s*give\(0\);/);
-    assert.match(owner, /WINAPI\s+wait_input\([^)]*\)\s*\{[^]*?wow_user_native_call_begin\([^]*?MsgWaitForMultipleObjectsEx\([^]*?wow_user_native_call_end\(/);
+    assert.match(owner, /WINAPI\s+compat_wow_give\([^)]*\)\s*\{[^]*?wow_user_runtime_leave\(t\)[^]*?SwitchToThread\(\)[^]*?compat_wow_user_enter_task\(t\)/);
+    assert.match(owner, /WINAPI\s+compat_wow_yield\(void\)\s*\{\s*compat_wow_give\(0\);/);
+    assert.match(owner, /WINAPI\s+compat_wow_wait_input\([^)]*\)\s*\{[^]*?compat_wow_user_native_call_begin\([^]*?MsgWaitForMultipleObjectsEx\([^]*?compat_wow_user_native_call_end\(/);
     assert.doesNotMatch(owner, /\bxxx(?:DirectedYield|UserYield|SleepTask)\s*\(/);
     return { result: 'WOW32_REGISTRATION_SURFACE_OK', evidenceKind: 'ABI slot assignment audit',
         inputSlots: input.length, outputSlots: output.length, unboundUnusedOutputSlots: [], pinnedBuildInfo: '05010000' };

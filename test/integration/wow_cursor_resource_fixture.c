@@ -4,7 +4,7 @@
 #include <string.h>
 #include "wow-picture.inc"
 #define wow_private_user_load_create_cursor_icon(h,m,v,n,s,d,k,f) \
-    picture((HINSTANCE)(h),(LPSTR)(m),v,(PCSTR)(n),s,d,(LPSTR)(k),f)
+    compat_wow_picture((HINSTANCE)(h),(LPSTR)(m),v,(PCSTR)(n),s,d,(LPSTR)(k),f)
 /* Standalone native boundary proof with independently generated DIB data.
  * No original guest input is edited, rebuilt, or loaded by this test. */
 

@@ -24,10 +24,10 @@ const configuration = {
         objects: ['host/nt_nls'], other: [path.join(worker, 'generated/softpc-embedded-roms.rc'),
             path.join(worker, 'obj/host/softpc-resource.res')] },
     umb: { directory: 'softpc.new/host/src', sources: ['host/src/nt_umb.c', 'host/inc/insignia.h', 'host/inc/host_def.h', 'base/inc/sas.h', 'base/inc/umb.h'],
-        objects: ['host/nt_umb'], other: [path.join(repo, 'src/compat/private/sas4gen.h')] },
+        objects: ['host/nt_umb'], other: [path.join(repo, 'src/compat/xp-abi/sas4gen.h')] },
     vdd: { directory: 'softpc.new/host/src', sources: ['host/src/nt_vdd.c', 'host/inc/insignia.h', 'host/inc/host_def.h', 'host/inc/nt_vddp.h',
         'base/inc/ios.h', 'base/inc/dma.h', 'base/support/ios.c', ...ccpu], objects: ['host/nt_vdd', ...io],
-        other: [path.join(repo, 'src/compat/private/abi/nt_vdd.h')] },
+        other: [path.join(repo, 'src/compat/xp-abi/abi/nt_vdd.h')] },
     niddb: { directory: 'softpc.new/base/bios', sources: ['base/bios/virtual.c', 'base/inc/virtual.h', 'base/inc/sas.h'], objects: ['bios/virtual'] }
 };
 const names = Contract === 'all' ? Object.keys(configuration) : [Contract];

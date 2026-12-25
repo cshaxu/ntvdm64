@@ -2,7 +2,7 @@
 #include <windows.h>
 #include <stdio.h>
 #include "../../../src/lib-win32/process-hook/startup_hooks_interface.h"
-BOOL ntvdm_console_text_palette(PALETTEENTRY colours[16]);
+BOOL compat_console_text_palette(PALETTEENTRY colours[16]);
 BOOL WINAPI GetNextVDMCommand(void *info);
 DWORD ntcon_worker_call(void *client,void *request,void *reply);
 static BOOL (*cache_call)(PALETTEENTRY[16]);
@@ -32,7 +32,7 @@ static UINT WINAPI observe_palette(HPALETTE p,UINT first,UINT count,LPPALETTEENT
 }
 static void __cdecl start_trace(void){
     DWORD error;
-    cache_call=ntvdm_console_text_palette;next_call=GetNextVDMCommand;
+    cache_call=compat_console_text_palette;next_call=GetNextVDMCommand;
     io_call=ntcon_worker_call;palette_call=GetPaletteEntries;
     error=lib_win32_process_hook_startup_begin();
     if(!error)error=lib_win32_process_hook_startup_attach(&cache_call,(void *)observe_cache);

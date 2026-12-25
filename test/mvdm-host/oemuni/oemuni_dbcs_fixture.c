@@ -82,7 +82,7 @@ static ULONG NTAPI fixed_current(ULONG bytes, PWSTR output)
 static DWORD WINAPI fixed_search(LPCWSTR path, LPCWSTR name, LPCWSTR extension,
     DWORD chars, LPWSTR output, LPWSTR *part)
 {
-    if(mapped_search)return compat_fs_SearchPathW(path,name,extension,chars,output,part);
+    if(mapped_search)return compat_guest_fs_search_path_w(path,name,extension,chars,output,part);
     (void)path; (void)name; (void)extension;
     return fixed_path(L"", chars * sizeof(WCHAR), output, part) / sizeof(WCHAR);
 }
@@ -158,18 +158,18 @@ static int mapped_search_case(void)
 {
     WCHAR cwd[2048],backing[2048],ini[2048];
     CHAR output[64],expected[64],*part;DWORD n,cap;int result=40;
-    compat_guest_drives *context=NULL;HANDLE file=INVALID_HANDLE_VALUE;
+    compat_guest_fs_drives *context=NULL;HANDLE file=INVALID_HANDLE_VALUE;
     if(!GetCurrentDirectoryW(2048,cwd))goto done;
     swprintf_s(backing,2048,L"%ls\\search-backing",cwd);
     swprintf_s(ini,2048,L"%ls\\search.ini",cwd);
     if(!CreateDirectoryW(backing,NULL) || !WritePrivateProfileStringW(L"Drives",L"C",backing,ini))goto done;
-    if(compat_guest_drives_open(ini,&context))goto done;
+    if(compat_guest_fs_drives_open(ini,&context))goto done;
     compat_guest_fs_bind(context);
-    if(!compat_fs_CreateDirectoryW(L"C:\\\x8868",NULL))goto done;
-    file=guest_open_w(full_path,GENERIC_WRITE,0,NULL,CREATE_NEW,0,NULL);
+    if(!compat_guest_fs_create_directory_w(L"C:\\\x8868",NULL))goto done;
+    file=compat_guest_fs_open_w(full_path,GENERIC_WRITE,0,NULL,CREATE_NEW,0,NULL);
     if(file==INVALID_HANDLE_VALUE)goto done;
     CloseHandle(file);file=INVALID_HANDLE_VALUE;
-    if(!compat_fs_SetCurrentDirectoryW(L"C:\\\x8868"))goto done;
+    if(!compat_guest_fs_set_current_directory_w(L"C:\\\x8868"))goto done;
     mapped_search=1;
     n=(DWORD)WideCharToMultiByte(932,0,full_path,-1,expected,64,NULL,NULL);
     if(n!=12)goto done;
@@ -186,7 +186,7 @@ static int mapped_search_case(void)
 done:
     mapped_search=0;compat_guest_fs_bind(NULL);
     if(file!=INVALID_HANDLE_VALUE)CloseHandle(file);
-    compat_guest_drives_close(context);return result;
+    compat_guest_fs_drives_close(context);return result;
 }
 
 int main(void)

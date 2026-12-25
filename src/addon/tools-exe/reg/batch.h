@@ -358,8 +358,8 @@ static int batch_command(int argc, wchar_t **argv)
     Catalog c = {0}, checked = {0}; RegBatch batch = {0}; Buffer out = {0};
     int result = 1;
     if (argc != 5) return 64;
-    if (!win32_read_all(argv[2], REG_MAX_BYTES, &data, &size) || !catalog_read(&c, data, size) ||
-        win32_read_text(argv[4], REG_MAX_BYTES, &script) || !image_hash(data, size, digest) ||
+    if (!compat_runtime_win32_read_all(argv[2], REG_MAX_BYTES, &data, &size) || !catalog_read(&c, data, size) ||
+        compat_runtime_win32_read_text(argv[4], REG_MAX_BYTES, &script) || !image_hash(data, size, digest) ||
         !batch_parse(&batch, &c, (BYTE *)script, (DWORD)strlen(script), digest)) goto done;
     if (!(c.shcc ? batch_shcc(&c, &batch, &out) : batch_creg(&c, &batch, &out)) ||
         !catalog_read(&checked, out.p, out.n)) goto done;

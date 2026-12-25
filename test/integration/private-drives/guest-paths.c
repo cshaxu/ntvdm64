@@ -4,7 +4,7 @@
 #include <stdio.h>
 #include <wchar.h>
 #include <stdlib.h>
-#include "compat/include/guest_drives.h"
+#include "compat/guest-fs/guest_drives_interface.h"
 #include "compat/include/guest_fs.h"
 HANDLE compat_guest_file_create_oem(PCSTR,DWORD,DWORD,LPSECURITY_ATTRIBUTES,DWORD,DWORD,HANDLE);
 
@@ -27,51 +27,51 @@ static DWORD config(PCWSTR ini,PCWSTR root,PCWSTR entries)
     return length>0 && write_file(ini,text,(DWORD)length*sizeof(WCHAR))?0:GetLastError();
 }
 
-static BOOL subst_contract(compat_guest_drives *owner)
+static BOOL subst_contract(compat_guest_fs_drives *owner)
 {
-    compat_guest_drives *context=NULL,*copy=NULL;
-    DWORD mask=GetLogicalDrives()|compat_guest_drives_mask(owner),written;
+    compat_guest_fs_drives *context=NULL,*copy=NULL;
+    DWORD mask=GetLogicalDrives()|compat_guest_fs_drives_mask(owner),written;
     int first,second;WCHAR key[3]={0,L':',0},other[3]={0,L':',0};
     WCHAR root[4]={0,L':',L'\\',0},path[64],query[256];
     HANDLE file=INVALID_HANDLE_VALUE;BOOL result=FALSE;
-    CHECK(compat_guest_drives_clone_context(owner,&context)==0);
+    CHECK(compat_guest_fs_drives_clone_context(owner,&context)==0);
     for(first=25;first>=4 && (mask&(1u<<first));--first){}
     CHECK(first>=4);mask|=1u<<first;
     for(second=24;second>=4 && (mask&(1u<<second));--second){}
     CHECK(second>=4);
     key[0]=root[0]=(WCHAR)(L'A'+first);other[0]=(WCHAR)(L'A'+second);
     compat_guest_fs_bind(context);
-    CHECK(compat_fs_DefineDosDeviceW(0,key,L"C:\\sub"));
-    CHECK(!compat_fs_DefineDosDeviceW(0,key,L"C:\\sub") && GetLastError()==ERROR_ALREADY_EXISTS);
-    CHECK(!compat_fs_DefineDosDeviceW(DDD_REMOVE_DEFINITION,L"C:",NULL) && GetLastError()==ERROR_ACCESS_DENIED);
-    CHECK(!compat_fs_DefineDosDeviceW(DDD_RAW_TARGET_PATH,other,L"C:\\sub") && GetLastError()==ERROR_NOT_SUPPORTED);
-    CHECK(compat_fs_QueryDosDeviceW(key,query,256)>0 && !wcscmp(query,L"\\??\\C:\\sub"));
-    CHECK(compat_fs_DefineDosDeviceW(0,other,root));
-    CHECK(compat_guest_drives_clone_context(context,&copy)==0);
+    CHECK(compat_guest_fs_define_dos_device_w(0,key,L"C:\\sub"));
+    CHECK(!compat_guest_fs_define_dos_device_w(0,key,L"C:\\sub") && GetLastError()==ERROR_ALREADY_EXISTS);
+    CHECK(!compat_guest_fs_define_dos_device_w(DDD_REMOVE_DEFINITION,L"C:",NULL) && GetLastError()==ERROR_ACCESS_DENIED);
+    CHECK(!compat_guest_fs_define_dos_device_w(DDD_RAW_TARGET_PATH,other,L"C:\\sub") && GetLastError()==ERROR_NOT_SUPPORTED);
+    CHECK(compat_guest_fs_query_dos_device_w(key,query,256)>0 && !wcscmp(query,L"\\??\\C:\\sub"));
+    CHECK(compat_guest_fs_define_dos_device_w(0,other,root));
+    CHECK(compat_guest_fs_drives_clone_context(context,&copy)==0);
     swprintf_s(path,64,L"%lc:\\ALIAS.TXT",other[0]);
-    file=guest_open_w(path,GENERIC_WRITE,FILE_SHARE_READ,NULL,CREATE_NEW,0,NULL);
+    file=compat_guest_fs_open_w(path,GENERIC_WRITE,FILE_SHARE_READ,NULL,CREATE_NEW,0,NULL);
     CHECK(file!=INVALID_HANDLE_VALUE && WriteFile(file,"SUBST",5,&written,NULL) && written==5);
     CloseHandle(file);file=INVALID_HANDLE_VALUE;
-    CHECK(compat_fs_GetFileAttributesW(L"C:\\sub\\ALIAS.TXT")!=INVALID_FILE_ATTRIBUTES);
+    CHECK(compat_guest_fs_get_file_attributes_w(L"C:\\sub\\ALIAS.TXT")!=INVALID_FILE_ATTRIBUTES);
     CHECK(!QueryDosDeviceW(key,query,256) && GetLastError()==ERROR_FILE_NOT_FOUND);
-    CHECK(!compat_fs_DefineDosDeviceW(DDD_REMOVE_DEFINITION|DDD_EXACT_MATCH_ON_REMOVE,key,L"C:\\wrong"));
-    CHECK(compat_fs_DefineDosDeviceW(DDD_REMOVE_DEFINITION,key,L"C:\\sub"));
-    CHECK(compat_fs_GetFileAttributesW(path)==INVALID_FILE_ATTRIBUTES);
-    CHECK(compat_fs_DefineDosDeviceW(DDD_REMOVE_DEFINITION,other,NULL));
+    CHECK(!compat_guest_fs_define_dos_device_w(DDD_REMOVE_DEFINITION|DDD_EXACT_MATCH_ON_REMOVE,key,L"C:\\wrong"));
+    CHECK(compat_guest_fs_define_dos_device_w(DDD_REMOVE_DEFINITION,key,L"C:\\sub"));
+    CHECK(compat_guest_fs_get_file_attributes_w(path)==INVALID_FILE_ATTRIBUTES);
+    CHECK(compat_guest_fs_define_dos_device_w(DDD_REMOVE_DEFINITION,other,NULL));
     compat_guest_fs_bind(copy);
-    file=guest_open_w(path,GENERIC_READ,FILE_SHARE_READ,NULL,OPEN_EXISTING,0,NULL);
+    file=compat_guest_fs_open_w(path,GENERIC_READ,FILE_SHARE_READ,NULL,OPEN_EXISTING,0,NULL);
     CHECK(file!=INVALID_HANDLE_VALUE);
     {char bytes[5];CHECK(ReadFile(file,bytes,5,&written,NULL) && written==5 && !memcmp(bytes,"SUBST",5));}
     CloseHandle(file);file=INVALID_HANDLE_VALUE;
-    CHECK(compat_fs_DeleteFileW(path));
-    CHECK(compat_fs_DefineDosDeviceW(DDD_REMOVE_DEFINITION,other,NULL));
-    CHECK(compat_fs_DefineDosDeviceW(DDD_REMOVE_DEFINITION,key,NULL));
-    CHECK(!(compat_guest_drives_mask(copy)&((1u<<first)|(1u<<second))));
+    CHECK(compat_guest_fs_delete_file_w(path));
+    CHECK(compat_guest_fs_define_dos_device_w(DDD_REMOVE_DEFINITION,other,NULL));
+    CHECK(compat_guest_fs_define_dos_device_w(DDD_REMOVE_DEFINITION,key,NULL));
+    CHECK(!(compat_guest_fs_drives_mask(copy)&((1u<<first)|(1u<<second))));
     puts("private-SUBST-chain-file-identity-clone-removal-config-protection-host-isolation=PASS");
     result=TRUE;
 done:
     if(file!=INVALID_HANDLE_VALUE)CloseHandle(file);
-    compat_guest_fs_bind(NULL);compat_guest_drives_close(copy);compat_guest_drives_close(context);
+    compat_guest_fs_bind(NULL);compat_guest_fs_drives_close(copy);compat_guest_fs_drives_close(context);
     return result;
 }
 
@@ -81,7 +81,7 @@ static BOOL device_list_contains(PCWSTR key)
     while(capacity<=1048576){
         names=HeapAlloc(GetProcessHeap(),0,capacity*sizeof(WCHAR));
         if(!names)return FALSE;
-        count=compat_fs_QueryDosDeviceW(NULL,names,capacity);error=GetLastError();
+        count=compat_guest_fs_query_dos_device_w(NULL,names,capacity);error=GetLastError();
         if(count)for(cursor=names;*cursor;cursor+=wcslen(cursor)+1)
             if(!_wcsicmp(cursor,key))found=TRUE;
         HeapFree(GetProcessHeap(),0,names);
@@ -97,7 +97,7 @@ int wmain(int argc,WCHAR **argv)
     WCHAR ini[2048],root[2048],other_root[2048],other_ini[2048];
     WCHAR before[32768],after[32768],sub[2048],runtime_entry[2300];
     WCHAR runtime_guest[]=L"O:\\sub\\relative.txt";
-    compat_guest_drives *drives=NULL,*second=NULL,*invalid=NULL;
+    compat_guest_fs_drives *drives=NULL,*second=NULL,*invalid=NULL;
     WCHAR guest[MAX_PATH],host[MAX_PATH],cwd[MAX_PATH],short_name[MAX_PATH];
     HANDLE file=INVALID_HANDLE_VALUE;
     DWORD got,error,host_mask;
@@ -119,7 +119,7 @@ int wmain(int argc,WCHAR **argv)
     CHECK(runtime_guest[0]!=L'C' && runtime_guest[0]!=L'D');
     swprintf_s(runtime_entry,2300,L"%lc=%ls\r\n",runtime_guest[0],root);
     CHECK(config(ini,root,runtime_entry)==0);
-    CHECK(compat_guest_drives_open(ini,&drives)==0);
+    CHECK(compat_guest_fs_drives_open(ini,&drives)==0);
     {
         WCHAR binary_file[2048];DWORD type=0xffffffff;
         swprintf_s(binary_file,2048,L"%ls\\N64CLASS.EXE",root);
@@ -130,15 +130,15 @@ int wmain(int argc,WCHAR **argv)
         CHECK(compat_fs_GetBinaryTypeA("C:\\N64CLASS.EXE",&type) && type==SCS_32BIT_BINARY);
         CHECK(DeleteFileW(binary_file));
         type=0xffffffff;
-        CHECK(!compat_fs_GetBinaryTypeW(L"C:\\N64CLASS.EXE",&type) && type==0xffffffff);
+        CHECK(!compat_guest_fs_get_binary_type_w(L"C:\\N64CLASS.EXE",&type) && type==0xffffffff);
         compat_guest_fs_bind(NULL);
-        CHECK(compat_fs_GetBinaryTypeW(after,&type) && type==SCS_32BIT_BINARY);
+        CHECK(compat_guest_fs_get_binary_type_w(after,&type) && type==SCS_32BIT_BINARY);
         puts("mapped-binary-classification-native-negative-missing-no-map=PASS");
     }
     CHECK(subst_contract(drives));
     compat_guest_fs_bind(drives);
-    CHECK(compat_guest_drives_mask(drives)==((1u<<2)|(1u<<3)|(1u<<(runtime_guest[0]-L'A'))));
-    CHECK(guest_path_pair(L"C:\\",guest,host));
+    CHECK(compat_guest_fs_drives_mask(drives)==((1u<<2)|(1u<<3)|(1u<<(runtime_guest[0]-L'A'))));
+    CHECK(compat_guest_fs_path_pair(L"C:\\",guest,host));
     {
         DWORD sectors,bytes,free_clusters,total_clusters;
         BOOL ok=GetDiskFreeSpaceW(host,&sectors,&bytes,&free_clusters,&total_clusters);
@@ -147,96 +147,96 @@ int wmain(int argc,WCHAR **argv)
         if(ok)printf("volume-native-size sectors=%lu bytes=%lu total=%lu\n",sectors,bytes,total_clusters);
     }
 
-    CHECK(compat_fs_SetCurrentDirectoryW(L"C:\\sub"));
-    CHECK(guest_path_pair(L"relative.txt",guest,host));
+    CHECK(compat_guest_fs_set_current_directory_w(L"C:\\sub"));
+    CHECK(compat_guest_fs_path_pair(L"relative.txt",guest,host));
     CHECK(!wcscmp(guest,L"C:\\sub\\relative.txt"));
     CHECK(write_file(host,"FIRST",5));
 
-    CHECK(guest_path_pair(runtime_guest,guest,host));
+    CHECK(compat_guest_fs_path_pair(runtime_guest,guest,host));
     file=CreateFileW(host,GENERIC_READ,FILE_SHARE_READ,NULL,OPEN_EXISTING,0,NULL);
     CHECK(file!=INVALID_HANDLE_VALUE);CloseHandle(file);file=INVALID_HANDLE_VALUE;
 
     CHECK(GetFileAttributesW(after)!=INVALID_FILE_ATTRIBUTES);
     puts("runtime-owning-drive-map-and-host-image=PASS");
-    CHECK(compat_fs_SetCurrentDirectoryW(L"D:\\"));
-    CHECK(guest_path_pair(L"C:relative.txt",guest,host));
+    CHECK(compat_guest_fs_set_current_directory_w(L"D:\\"));
+    CHECK(compat_guest_fs_path_pair(L"C:relative.txt",guest,host));
     CHECK(!wcscmp(guest,L"C:\\sub\\relative.txt"));
     file=CreateFileW(host,GENERIC_READ,FILE_SHARE_READ,NULL,OPEN_EXISTING,0,NULL);
     CHECK(file!=INVALID_HANDLE_VALUE && ReadFile(file,contents,5,&got,NULL) && got==5);
     CHECK(!memcmp(contents,"FIRST",5));CloseHandle(file);file=INVALID_HANDLE_VALUE;
 
-    CHECK(guest_path_pair(L"\\sub\\..\\root.txt",guest,host));
+    CHECK(compat_guest_fs_path_pair(L"\\sub\\..\\root.txt",guest,host));
     CHECK(!wcscmp(guest,L"D:\\root.txt"));CHECK(write_file(host,"ROOT",4));
 
-    CHECK(guest_path_pair(L"C:\\..\\WINDOWS\\win.ini",guest,host));
+    CHECK(compat_guest_fs_path_pair(L"C:\\..\\WINDOWS\\win.ini",guest,host));
     CHECK(GetFileAttributesW(host)==INVALID_FILE_ATTRIBUTES);
     error=GetLastError();CHECK(error==ERROR_FILE_NOT_FOUND || error==ERROR_PATH_NOT_FOUND);
 
-    CHECK(!compat_fs_SetCurrentDirectoryW(L"C:\\missing"));
+    CHECK(!compat_guest_fs_set_current_directory_w(L"C:\\missing"));
     compat_guest_fs_bind(drives);
-    CHECK(compat_fs_GetCurrentDirectoryW(MAX_PATH,cwd) && !wcscmp(cwd,L"D:\\"));
+    CHECK(compat_guest_fs_get_current_directory_w(MAX_PATH,cwd) && !wcscmp(cwd,L"D:\\"));
 
     guest[0]=host[0]=0;
-    CHECK(!guest_path_pair(L"\\\\?\\C:\\Windows",guest,host) && GetLastError()==ERROR_NOT_SUPPORTED);
+    CHECK(!compat_guest_fs_path_pair(L"\\\\?\\C:\\Windows",guest,host) && GetLastError()==ERROR_NOT_SUPPORTED);
     CHECK(!guest[0] && !host[0]);
     CHECK(GetCurrentDirectoryW(32768,after) && !wcscmp(before,after));
     puts("relative-per-drive-rooted-dot-paths-and-host-cwd=PASS");
 
     compat_guest_fs_bind(drives);
-    CHECK(compat_fs_CreateDirectoryW(L"C:\\API",NULL));
-    file=guest_open_w(L"C:\\API\\file.txt",GENERIC_WRITE,0,
+    CHECK(compat_guest_fs_create_directory_w(L"C:\\API",NULL));
+    file=compat_guest_fs_open_w(L"C:\\API\\file.txt",GENERIC_WRITE,0,
         NULL,CREATE_NEW,FILE_ATTRIBUTE_NORMAL,NULL);
     CHECK(file!=INVALID_HANDLE_VALUE && WriteFile(file,"API",3,&got,NULL) && got==3);
     CloseHandle(file);file=INVALID_HANDLE_VALUE;
-    CHECK(!compat_fs_MoveFileExW(L"C:\\API\\file.txt",L"\\\\?\\C:\\renamed.txt",0));
+    CHECK(!compat_guest_fs_move_file_ex_w(L"C:\\API\\file.txt",L"\\\\?\\C:\\renamed.txt",0));
     CHECK(GetLastError()==ERROR_NOT_SUPPORTED);
-    CHECK(compat_fs_GetFileAttributesW(L"C:\\API\\file.txt")!=INVALID_FILE_ATTRIBUTES);
-    CHECK(compat_fs_MoveFileExW(L"C:\\API\\file.txt",L"C:\\API\\renamed.txt",0));
-    CHECK(compat_fs_GetFileAttributesW(L"C:\\API\\file.txt")==INVALID_FILE_ATTRIBUTES);
-    CHECK(compat_fs_MoveFileExW(L"C:\\API\\renamed.txt",L"C:\\API\\file.txt",0));
-    CHECK(!compat_fs_MoveFileExW(L"C:\\API\\file.txt",L"C:\\API\\queued.txt",MOVEFILE_DELAY_UNTIL_REBOOT));
+    CHECK(compat_guest_fs_get_file_attributes_w(L"C:\\API\\file.txt")!=INVALID_FILE_ATTRIBUTES);
+    CHECK(compat_guest_fs_move_file_ex_w(L"C:\\API\\file.txt",L"C:\\API\\renamed.txt",0));
+    CHECK(compat_guest_fs_get_file_attributes_w(L"C:\\API\\file.txt")==INVALID_FILE_ATTRIBUTES);
+    CHECK(compat_guest_fs_move_file_ex_w(L"C:\\API\\renamed.txt",L"C:\\API\\file.txt",0));
+    CHECK(!compat_guest_fs_move_file_ex_w(L"C:\\API\\file.txt",L"C:\\API\\queued.txt",MOVEFILE_DELAY_UNTIL_REBOOT));
     CHECK(GetLastError()==ERROR_NOT_SUPPORTED);
-    CHECK(compat_fs_SetFileAttributesW(L"C:\\API\\file.txt",FILE_ATTRIBUTE_READONLY));
-    CHECK(compat_fs_GetFileAttributesW(L"C:\\API\\file.txt")&FILE_ATTRIBUTE_READONLY);
-    CHECK(!compat_fs_DeleteFileW(L"C:\\API\\file.txt") && GetLastError()==ERROR_ACCESS_DENIED);
-    file=compat_fs_FindFirstFileW(L"C:\\API\\*.txt",&found);
+    CHECK(compat_guest_fs_set_file_attributes_w(L"C:\\API\\file.txt",FILE_ATTRIBUTE_READONLY));
+    CHECK(compat_guest_fs_get_file_attributes_w(L"C:\\API\\file.txt")&FILE_ATTRIBUTE_READONLY);
+    CHECK(!compat_guest_fs_delete_file_w(L"C:\\API\\file.txt") && GetLastError()==ERROR_ACCESS_DENIED);
+    file=compat_guest_fs_find_first_file_w(L"C:\\API\\*.txt",&found);
     CHECK(file!=INVALID_HANDLE_VALUE && !wcscmp(found.cFileName,L"file.txt"));
     FindClose(file);file=INVALID_HANDLE_VALUE;
-    CHECK(compat_fs_SetFileAttributesW(L"C:\\API\\file.txt",FILE_ATTRIBUTE_NORMAL));
-    CHECK(compat_fs_DeleteFileW(L"C:\\API\\file.txt"));
-    CHECK(compat_fs_RemoveDirectoryW(L"C:\\API"));
-    file=guest_open_w(L"C:\\Windows\\win.ini",GENERIC_READ,
+    CHECK(compat_guest_fs_set_file_attributes_w(L"C:\\API\\file.txt",FILE_ATTRIBUTE_NORMAL));
+    CHECK(compat_guest_fs_delete_file_w(L"C:\\API\\file.txt"));
+    CHECK(compat_guest_fs_remove_directory_w(L"C:\\API"));
+    file=compat_guest_fs_open_w(L"C:\\Windows\\win.ini",GENERIC_READ,
         FILE_SHARE_READ,NULL,OPEN_EXISTING,0,NULL);
     CHECK(file==INVALID_HANDLE_VALUE);
     error=GetLastError();CHECK(error==ERROR_FILE_NOT_FOUND || error==ERROR_PATH_NOT_FOUND);
     puts("guest-file-adapters-handles-enumeration-errors-and-no-fallback=PASS");
-    CHECK(compat_fs_CreateDirectoryW(L"C:\\Long Directory For Mapping",NULL));
-    file=guest_open_w(L"C:\\Long Directory For Mapping\\Long File Name.txt",
+    CHECK(compat_guest_fs_create_directory_w(L"C:\\Long Directory For Mapping",NULL));
+    file=compat_guest_fs_open_w(L"C:\\Long Directory For Mapping\\Long File Name.txt",
         GENERIC_WRITE,FILE_SHARE_READ,NULL,CREATE_NEW,0,NULL);
     CHECK(file!=INVALID_HANDLE_VALUE && WriteFile(file,"SHORT",5,&got,NULL) && got==5);
     CHECK(GetFileInformationByHandle(file,&original_info));CloseHandle(file);file=INVALID_HANDLE_VALUE;
-    CHECK(guest_path_pair(L"C:\\Long Directory For Mapping\\Long File Name.txt",guest,host));
+    CHECK(compat_guest_fs_path_pair(L"C:\\Long Directory For Mapping\\Long File Name.txt",guest,host));
     got=GetShortPathNameW(host,after,32768);
     printf("short-native-query length=%lu error=%lu\n",got,GetLastError());
     if(got)wprintf(L"short-native-result=%ls\n",after);
 
-    error=compat_fs_GetShortPathNameW(L"C:\\Long Directory For Mapping\\Long File Name.txt",short_name,MAX_PATH)?0:GetLastError();
+    error=compat_guest_fs_get_short_path_name_w(L"C:\\Long Directory For Mapping\\Long File Name.txt",short_name,MAX_PATH)?0:GetLastError();
     printf("short-adapter-error=%lu\n",error);CHECK(error==0);
     CHECK(short_name[0]==L'C' && short_name[1]==L':' && short_name[2]==L'\\');
     CHECK(!wcsstr(short_name,L"GLOBALROOT") && !wcsstr(short_name,argv[1]));
     wprintf(L"guest-short-path=%ls\n",short_name);
-    file=guest_open_w(short_name,GENERIC_READ,FILE_SHARE_READ,NULL,OPEN_EXISTING,0,NULL);
+    file=compat_guest_fs_open_w(short_name,GENERIC_READ,FILE_SHARE_READ,NULL,OPEN_EXISTING,0,NULL);
     CHECK(file!=INVALID_HANDLE_VALUE && GetFileInformationByHandle(file,&short_info));
     CHECK(original_info.dwVolumeSerialNumber==short_info.dwVolumeSerialNumber &&
         original_info.nFileIndexHigh==short_info.nFileIndexHigh && original_info.nFileIndexLow==short_info.nFileIndexLow);
     CloseHandle(file);file=INVALID_HANDLE_VALUE;
 
-    CHECK(compat_fs_GetShortPathNameW(L"C:\\",short_name,MAX_PATH) && !wcscmp(short_name,L"C:\\"));
+    CHECK(compat_guest_fs_get_short_path_name_w(L"C:\\",short_name,MAX_PATH) && !wcscmp(short_name,L"C:\\"));
 
     short_name[0]=0;
-    CHECK(!compat_fs_GetShortPathNameW(L"C:\\Missing Short File.txt",short_name,MAX_PATH) && !short_name[0]);
-    CHECK(compat_fs_DeleteFileW(L"C:\\Long Directory For Mapping\\Long File Name.txt"));
-    CHECK(compat_fs_RemoveDirectoryW(L"C:\\Long Directory For Mapping"));
+    CHECK(!compat_guest_fs_get_short_path_name_w(L"C:\\Missing Short File.txt",short_name,MAX_PATH) && !short_name[0]);
+    CHECK(compat_guest_fs_delete_file_w(L"C:\\Long Directory For Mapping\\Long File Name.txt"));
+    CHECK(compat_guest_fs_remove_directory_w(L"C:\\Long Directory For Mapping"));
     puts("short-path-guest-prefix-root-and-file-identity=PASS");
     {
         const char *devices[]={"NUL","C:\\NUL","C:\\NUL.txt"};
@@ -270,7 +270,7 @@ int wmain(int argc,WCHAR **argv)
                 CloseHandle(file);file=INVALID_HANDLE_VALUE;
                 swprintf_s(sub,2048,L"%ls\\NUL.txt",root);
                 CHECK(GetFileAttributesW(sub)!=INVALID_FILE_ATTRIBUTES);
-                CHECK(compat_fs_DeleteFileW(wide));
+                CHECK(compat_guest_fs_delete_file_w(wide));
                 puts("device-like-file-remains-mapped=PASS");
                 continue;
             }
@@ -301,9 +301,9 @@ int wmain(int argc,WCHAR **argv)
     CHECK(spare>=4);
     swprintf_s(runtime_entry,2300,L"%lc=%ls\r\n",(WCHAR)(L'A'+spare),other_root);
     CHECK(config(other_ini,other_root,runtime_entry)==0);
-    CHECK(compat_guest_drives_open(other_ini,&second)==0);
-    CHECK(compat_guest_drives_mask(second)&(1u<<spare));
-    CHECK(!(compat_guest_drives_mask(drives)&(1u<<spare)));
+    CHECK(compat_guest_fs_drives_open(other_ini,&second)==0);
+    CHECK(compat_guest_fs_drives_mask(second)&(1u<<spare));
+    CHECK(!(compat_guest_fs_drives_mask(drives)&(1u<<spare)));
     CHECK(GetLogicalDrives()==host_mask);
     {
         WCHAR key[3]={(WCHAR)(L'A'+spare),L':',0},target[32768];
@@ -316,14 +316,14 @@ int wmain(int argc,WCHAR **argv)
         CHECK(length>0 && length<32768);
         CloseHandle(file);file=INVALID_HANDLE_VALUE;
         compat_guest_fs_bind(second);
-        required=compat_fs_QueryDosDeviceW(key,target,32768);
+        required=compat_guest_fs_query_dos_device_w(key,target,32768);
         CHECK(required==length+2 && !wcscmp(target,native_target) && !target[length+1]);
-        CHECK(!compat_fs_QueryDosDeviceW(key,target,required-1) && GetLastError()==ERROR_INSUFFICIENT_BUFFER);
-        CHECK(compat_fs_QueryDosDeviceW(L"c:",target,32768)==required && !wcscmp(target,native_target));
+        CHECK(!compat_guest_fs_query_dos_device_w(key,target,required-1) && GetLastError()==ERROR_INSUFFICIENT_BUFFER);
+        CHECK(compat_guest_fs_query_dos_device_w(L"c:",target,32768)==required && !wcscmp(target,native_target));
         CHECK(device_list_contains(key));
         CHECK(!QueryDosDeviceW(key,target,32768) && GetLastError()==ERROR_FILE_NOT_FOUND);
         compat_guest_fs_bind(NULL);
-        CHECK(!compat_fs_QueryDosDeviceW(key,target,32768) && GetLastError()==ERROR_FILE_NOT_FOUND);
+        CHECK(!compat_guest_fs_query_dos_device_w(key,target,32768) && GetLastError()==ERROR_FILE_NOT_FOUND);
         puts("mapped-device-target-multistring-capacity-enumeration-and-host-isolation=PASS");
     }
     {
@@ -332,37 +332,37 @@ int wmain(int argc,WCHAR **argv)
         DWORD serial,expected_serial;
         WCHAR physical_root[4]={other_root[0],L':',L'\\',0};
         CHECK(GetDiskFreeSpaceW(physical_root,&expected_sectors,&expected_bytes,&expected_available,&expected_total));
-        CHECK(compat_fs_GetDiskFreeSpaceW(L"C:\\",&sectors,&bytes,&available,&total));
+        CHECK(compat_guest_fs_get_disk_free_space_w(L"C:\\",&sectors,&bytes,&available,&total));
         CHECK(sectors==expected_sectors && bytes==expected_bytes && total==expected_total);
-        CHECK(compat_guest_drive_type(second,L"C:\\")==GetDriveTypeW(physical_root));
+        CHECK(compat_guest_fs_drive_type(second,L"C:\\")==GetDriveTypeW(physical_root));
         CHECK(GetVolumeInformationW(physical_root,NULL,0,&expected_serial,NULL,NULL,NULL,0));
         SetLastError(ERROR_PATH_NOT_FOUND);
-        CHECK(compat_fs_GetVolumeInformationW(L"C:\\",NULL,0,&serial,NULL,NULL,NULL,0));
+        CHECK(compat_guest_fs_get_volume_information_w(L"C:\\",NULL,0,&serial,NULL,NULL,NULL,0));
         CHECK(GetLastError()==ERROR_PATH_NOT_FOUND);
         CHECK(serial==expected_serial);
         printf("mapped-volume type=%u sectors=%lu bytes=%lu total=%lu serial-match=PASS added-drive=%c\n",
-            compat_guest_drive_type(second,L"C:\\"),sectors,bytes,total,'A'+spare);
+            compat_guest_fs_drive_type(second,L"C:\\"),sectors,bytes,total,'A'+spare);
     }
-    CHECK(guest_path_pair(L"C:\\sub\\relative.txt",guest,host));
+    CHECK(compat_guest_fs_path_pair(L"C:\\sub\\relative.txt",guest,host));
     CHECK(GetFileAttributesW(host)==INVALID_FILE_ATTRIBUTES);
 
-    CHECK(compat_fs_SetCurrentDirectoryW(L"C:\\"));
+    CHECK(compat_guest_fs_set_current_directory_w(L"C:\\"));
     compat_guest_fs_bind(drives);
-    CHECK(compat_fs_GetCurrentDirectoryW(MAX_PATH,cwd) && !wcscmp(cwd,L"D:\\"));
+    CHECK(compat_guest_fs_get_current_directory_w(MAX_PATH,cwd) && !wcscmp(cwd,L"D:\\"));
 
     compat_guest_fs_bind(second);
     CHECK(RemoveDirectoryW(other_root));
     {
         DWORD sectors,bytes,available,total,serial;
-        CHECK(compat_guest_drive_type(second,L"C:\\")==DRIVE_NO_ROOT_DIR);
-        CHECK(!compat_fs_GetDiskFreeSpaceW(L"C:\\",&sectors,&bytes,&available,&total));
+        CHECK(compat_guest_fs_drive_type(second,L"C:\\")==DRIVE_NO_ROOT_DIR);
+        CHECK(!compat_guest_fs_get_disk_free_space_w(L"C:\\",&sectors,&bytes,&available,&total));
         SetLastError(0x1234);
-        CHECK(!compat_fs_GetVolumeInformationW(L"C:\\",NULL,0,&serial,NULL,NULL,NULL,0));
+        CHECK(!compat_guest_fs_get_volume_information_w(L"C:\\",NULL,0,&serial,NULL,NULL,NULL,0));
         CHECK(GetLastError()!=0x1234 && GetLastError()!=ERROR_SUCCESS);
         CHECK(GetLogicalDrives()==host_mask);
         puts("removed-target-volume-queries-fail-without-host-drive-fallback=PASS");
     }
-    CHECK(guest_path_pair(L"C:\\Windows\\win.ini",guest,host));
+    CHECK(compat_guest_fs_path_pair(L"C:\\Windows\\win.ini",guest,host));
     CHECK(GetFileAttributesW(host)==INVALID_FILE_ATTRIBUTES);
     error=GetLastError();CHECK(error==ERROR_FILE_NOT_FOUND || error==ERROR_PATH_NOT_FOUND);
 
@@ -371,34 +371,34 @@ int wmain(int argc,WCHAR **argv)
     puts("independent-instance-path-and-cwd=PASS");
 
     CHECK(config(other_ini,other_root,L"c=O:\\not-used\r\n")==0);
-    CHECK(compat_guest_drives_open(other_ini,&invalid)==ERROR_DUP_NAME && !invalid);
+    CHECK(compat_guest_fs_drives_open(other_ini,&invalid)==ERROR_DUP_NAME && !invalid);
     CHECK(config(other_ini,L"relative",L"")==0);
-    CHECK(compat_guest_drives_open(other_ini,&invalid)==ERROR_BAD_PATHNAME && !invalid);
+    CHECK(compat_guest_fs_drives_open(other_ini,&invalid)==ERROR_BAD_PATHNAME && !invalid);
     CHECK(config(other_ini,ini,L"")==0);
-    CHECK(compat_guest_drives_open(other_ini,&invalid)==ERROR_DIRECTORY && !invalid);
+    CHECK(compat_guest_fs_drives_open(other_ini,&invalid)==ERROR_DIRECTORY && !invalid);
     swprintf_s(sub,2048,L"%ls\\missing",root);
     CHECK(config(other_ini,sub,L"")==0);
-    CHECK(compat_guest_drives_open(other_ini,&invalid)!=0 && !invalid);
+    CHECK(compat_guest_fs_drives_open(other_ini,&invalid)!=0 && !invalid);
     CHECK(config(other_ini,root,L"invalid=value\r\n")==0);
-    CHECK(compat_guest_drives_open(other_ini,&invalid)==ERROR_INVALID_DATA && !invalid);
+    CHECK(compat_guest_fs_drives_open(other_ini,&invalid)==ERROR_INVALID_DATA && !invalid);
     CHECK(DeleteFileW(other_ini));
-    CHECK(compat_guest_drives_open(other_ini,&invalid)==0);
-    CHECK(!invalid && compat_guest_drives_mask(invalid)==0);
+    CHECK(compat_guest_fs_drives_open(other_ini,&invalid)==0);
+    CHECK(!invalid && compat_guest_fs_drives_mask(invalid)==0);
     swprintf_s(sub,2048,L"%ls\\empty-mapping.ini",root);
     CHECK(write_file(sub,"[Drives]\r\n",sizeof("[Drives]\r\n")-1));
-    CHECK(compat_guest_drives_open(sub,&invalid)==0 && !invalid);
+    CHECK(compat_guest_fs_drives_open(sub,&invalid)==0 && !invalid);
     swprintf_s(sub,2048,L"%ls\\unrelated-section.ini",root);
     CHECK(write_file(sub,"[Unrelated]\r\nkey=value\r\n",
         sizeof("[Unrelated]\r\nkey=value\r\n")-1));
-    CHECK(compat_guest_drives_open(sub,&invalid)==0 && !invalid);
+    CHECK(compat_guest_fs_drives_open(sub,&invalid)==0 && !invalid);
     puts("invalid-config-no-partial-instance-absent-and-empty-mapping=PASS");
-    compat_guest_drives_close(invalid);invalid=NULL;
+    compat_guest_fs_drives_close(invalid);invalid=NULL;
     got=GetEnvironmentVariableW(L"ProgramW6432",after,32768);
     if(got && got<32768 && after[1]==L':' &&
         GetShortPathNameW(after,before,32768) && _wcsicmp(after,before)){
         WCHAR volume_root[4]={after[0],L':',L'\\',0};
         CHECK(config(other_ini,volume_root,L"")==0);
-        CHECK(compat_guest_drives_open(other_ini,&invalid)==0);
+        CHECK(compat_guest_fs_drives_open(other_ini,&invalid)==0);
         /* Existing host directory: query identity/aliases only, no mutation. */
         file=CreateFileW(after,FILE_READ_ATTRIBUTES,FILE_SHARE_READ|FILE_SHARE_WRITE|FILE_SHARE_DELETE,
             NULL,OPEN_EXISTING,FILE_FLAG_BACKUP_SEMANTICS,NULL);
@@ -406,9 +406,9 @@ int wmain(int argc,WCHAR **argv)
         CloseHandle(file);file=INVALID_HANDLE_VALUE;
         after[0]=L'C';before[0]=L'C';
         compat_guest_fs_bind(invalid);
-        CHECK(compat_fs_GetShortPathNameW(after,short_name,MAX_PATH));
+        CHECK(compat_guest_fs_get_short_path_name_w(after,short_name,MAX_PATH));
         CHECK(!_wcsicmp(short_name,before));
-        file=guest_open_w(short_name,FILE_READ_ATTRIBUTES,
+        file=compat_guest_fs_open_w(short_name,FILE_READ_ATTRIBUTES,
             FILE_SHARE_READ|FILE_SHARE_WRITE|FILE_SHARE_DELETE,NULL,OPEN_EXISTING,FILE_FLAG_BACKUP_SEMANTICS,NULL);
         CHECK(file!=INVALID_HANDLE_VALUE && GetFileInformationByHandle(file,&short_info));
         CHECK(original_info.dwVolumeSerialNumber==short_info.dwVolumeSerialNumber &&
@@ -416,7 +416,7 @@ int wmain(int argc,WCHAR **argv)
         CloseHandle(file);file=INVALID_HANDLE_VALUE;
         wprintf(L"existing-short-alias=%ls identity=PASS\n",short_name);
 
-        CHECK(compat_fs_GetShortPathNameW(L"C:\\",short_name,MAX_PATH) && !wcscmp(short_name,L"C:\\"));
+        CHECK(compat_guest_fs_get_short_path_name_w(L"C:\\",short_name,MAX_PATH) && !wcscmp(short_name,L"C:\\"));
 
     }else puts("existing-short-alias=UNAVAILABLE (long-name fallback tested)");
     result=0;
@@ -424,6 +424,6 @@ done:
     compat_guest_fs_bind(NULL);
     if(file!=INVALID_HANDLE_VALUE)CloseHandle(file);
 
-    compat_guest_drives_close(drives);compat_guest_drives_close(second);compat_guest_drives_close(invalid);
+    compat_guest_fs_drives_close(drives);compat_guest_fs_drives_close(second);compat_guest_fs_drives_close(invalid);
     printf("guest-paths-result=%d\n",result);return result;
 }

@@ -1,16 +1,16 @@
 # Retained public-host and actual font-provider contracts, x86 only.
 # Keep the runtime independently linkable and test binding with the Compat owner.
-fixture_objects(wow_runtime src/compat/private/user_session.c src/compat/private/host_context.c)
-fixture(wow-session-binding CL test/compat/wow_user_session_binding_fixture.c
+fixture_objects(wow_runtime src/compat/wow/user_session.c src/compat/worker/host_context.c)
+fixture(wow-session-binding CL test/compat/wow/user_session_binding_fixture.c
   @wow_runtime)
 fixture(wow-runtime-independent CL
-  test/compat/wow_user_runtime_fixture.c @wow_runtime)
+  test/compat/wow/user_runtime_fixture.c @wow_runtime)
 foreach(name IN ITEMS wow_runtime wow-session-binding wow-runtime-independent)
   set_property(TARGET ${name}_objects PROPERTY INCLUDE_DIRECTORIES
     "${NTVDM_REPO}/src/compat/include" "${NTVDM_REPO}/src")
 endforeach()
 add_custom_target(wow-session-contracts DEPENDS wow-session-binding wow-runtime-independent)
-fixture(wow-start-glass-forwarding CL test/compat/wow_start_glass_fixture.c)
+fixture(wow-start-glass-forwarding CL test/compat/wow/start_glass_fixture.c)
 set_property(TARGET wow-start-glass-forwarding_objects PROPERTY COMPILE_OPTIONS /nologo /TC /W4 /WX)
 
 if(NOT NTVDM_ARCH STREQUAL "x86")
@@ -19,9 +19,8 @@ endif()
 # Resolve exactly the same native x86 exports selected by WOW32.
 find_program(wow_fixture_lib lib.exe REQUIRED)
 set(font_imports)
-foreach(def IN ITEMS private/wow-gdi32 wow32/gdiprivate)
-  get_filename_component(base "${def}" NAME)
-  set(input "${NTVDM_REPO}/src/compat/${def}.def")
+foreach(base IN ITEMS wow_gdi32 gdiprivate)
+  set(input "${NTVDM_REPO}/src/compat/wow/${base}.def")
   set(output "${CMAKE_BINARY_DIR}/${base}.lib")
   add_custom_command(OUTPUT "${output}"
     COMMAND "${wow_fixture_lib}" /nologo /machine:x86 "/def:${input}" "/out:${output}"
@@ -30,14 +29,14 @@ foreach(def IN ITEMS private/wow-gdi32 wow32/gdiprivate)
 endforeach()
 add_custom_target(wow-font-imports DEPENDS ${font_imports})
 fixture(wow-font-glyph CL test/integration/wow-host/wow_glyph_outline_rotation_fixture.c)
-fixture(wow-start-glass CL test/integration/fixtures/wow_start_glass_desktop.c src/compat/private/wow_start_glass.c)
+fixture(wow-start-glass CL test/integration/fixtures/wow_start_glass_desktop.c src/compat/wow/wow_start_glass.c)
 set_property(TARGET wow-start-glass_objects PROPERTY COMPILE_OPTIONS /nologo /TC /W4 /WX)
 set_property(TARGET wow-start-glass_objects PROPERTY FIXTURE_LIBRARIES user32.lib)
 foreach(kind IN ITEMS etm etm-native tracking tracking-search)
   if(kind MATCHES "^etm")
-    set(source test/compat/wow_gdi_etm_fixture.c)
+    set(source test/compat/wow/gdi_etm_fixture.c)
   else()
-    set(source test/compat/wow_font_tracking_fixture.c)
+    set(source test/compat/wow/font_tracking_fixture.c)
   endif()
   fixture(wow-font-${kind} CL "${source}")
 endforeach()
@@ -76,6 +75,6 @@ foreach(pair IN ITEMS "clipboard|wow_clipboard_format_fixture.c" "keyboard|wow_k
     "${CMAKE_BINARY_DIR}" "${NTVDM_REPO}/src/mvdm-host/inc")
   set_property(TARGET wow-boundary-${name}_objects PROPERTY FIXTURE_LIBRARIES user32.lib)
 endforeach()
-fixture(wow-boundary-descriptor CL test/compat/wow_ole_descriptor_fixture.c)
+fixture(wow-boundary-descriptor CL test/compat/wow/ole_descriptor_fixture.c)
 set_property(TARGET wow-boundary-descriptor_objects PROPERTY COMPILE_OPTIONS /nologo /TC /W4 /WX /O2)
 add_custom_target(wow-controlled-boundaries DEPENDS wow-boundary-clipboard wow-boundary-keyboard wow-boundary-descriptor)

@@ -1,11 +1,11 @@
 #ifndef TEST_NTVDM_WORKER_LIFECYCLE_FIXTURE_H
 #define TEST_NTVDM_WORKER_LIFECYCLE_FIXTURE_H
 #include "common/base_srv/base_rpc_client.h"
-#include "compat/include/command_process.h"
+#include "compat/command/command_process_interface.h"
 #include "compat/include/mvdm_softpc_event_thread.h"
 #include "compat/include/mvdm_softpc_worker_exit.h"
-#include "compat/include/mvdm_vm_continuation_store.h"
-#include "compat/include/wow_startup_report.h"
+#include "compat/vm/mvdm_vm_continuation_store_interface.h"
+#include "compat/wow/wow_startup_report_interface.h"
 #include "ntvdm-exe/win32/worker_lifecycle.h"
 #include <stdio.h>
 
@@ -29,15 +29,15 @@ static HANDLE broker_shutdown,broker_console_close,broker_wow_task_close;
 static HANDLE broker_lifetime;
 static BOOL lifecycle_wow;
 static volatile LONG vm_frontend_closes;
-static mvdm_vm_rundown rundown;
+static compat_vm_rundown rundown;
 static DWORD cleanup_thread;
 static volatile LONG rundown_closed;
-void mvdm_vm_ingress_reset(void)
+void compat_vm_ingress_reset(void)
 {
     CHECK(cleanup_thread==GetCurrentThreadId());
     CHECK(InterlockedIncrement(&vm_frontend_closes)==rundown_closed);
 }
-DWORD mvdm_vm_rundown_close(mvdm_vm_rundown *value)
+DWORD compat_vm_rundown_close(compat_vm_rundown *value)
 {
     CHECK(value == &rundown && cleanup_thread == GetCurrentThreadId());
     InterlockedIncrement(&rundown_closed);
@@ -129,7 +129,7 @@ void TerminateVDM(void)
 session *__cdecl session_thread_current(void) { return bound; }
 #ifndef FIXTURE_USE_HOST_CONTEXT
 /* Lifecycle dispatch must not allocate a native child capture. */
-int compat_host_context_register(compat_host_context *owner,void (*release)(void *),void *context)
+int compat_worker_host_context_register(compat_host_context *owner,void (*release)(void *),void *context)
 { (void)owner;(void)release;(void)context; CHECK(FALSE); return 0; }
 compat_host_context *__cdecl compat_host_context_current(void)
 { return bound ? &bound->host_context : NULL; }

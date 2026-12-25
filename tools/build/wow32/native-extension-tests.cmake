@@ -10,7 +10,7 @@ foreach(kind IN ITEMS extension mm-body rejection original-frame)
     set(sources src/mvdm-host/wow32/wcall16.c
       test/mvdm-host/wow32/wow_public_callback_rejection_fixture.c)
   elseif(kind STREQUAL "original-frame")
-    set(sources src/mvdm-host/wow32/wcall16.c src/compat/private/wow32/callback.c
+    set(sources src/mvdm-host/wow32/wcall16.c src/compat/wow/callback.c
       ${CMAKE_BINARY_DIR}/extension/dispatch.c test/mvdm-host/wow32/wow_callback_abort_fixture.c)
   else()
     set(sources ${CMAKE_BINARY_DIR}/extension/dispatch.c

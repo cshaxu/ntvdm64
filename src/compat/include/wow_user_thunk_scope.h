@@ -1,4 +1,4 @@
 #pragma once
-#include "wow_thunk_provider.h"
-typedef ULONG (WINAPI *wow_thunk_procedure)(struct _VDMFRAME *);
-ULONG WINAPI wow_user_invoke_thunk(wow_thunk_procedure,struct _VDMFRAME *);
+#include "../wow/wow_thunk_provider_interface.h"
+typedef ULONG (WINAPI *compat_wow_thunk_procedure)(struct _VDMFRAME *);
+ULONG WINAPI wow_user_invoke_thunk(compat_wow_thunk_procedure,struct _VDMFRAME *);

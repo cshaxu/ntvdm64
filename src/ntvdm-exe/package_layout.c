@@ -16,6 +16,6 @@ int app_package_layout_validate_command_configuration_root(const session *s)
 }
 int app_package_layout_set_process_media_roots(session *s)
 {
-    char path[COMPAT_MVDM_SYSTEM_ROOT_BYTES];
-    return compat_system_root_a(path,sizeof path)==0 && session_set_mvdm_system_root(s,path);
+    char path[COMPAT_WORKER_SYSTEM_ROOT_BYTES];
+    return compat_guest_fs_system_root_a(path,sizeof path)==0 && session_set_mvdm_system_root(s,path);
 }

@@ -1,7 +1,0 @@
-#pragma once
-NTSTATUS NTAPI guest_unicode_to_oem(POEM_STRING,PCUNICODE_STRING,BOOLEAN);
-ULONG NTAPI guest_unicode_to_oem_size(PCUNICODE_STRING);
-#define RtlUnicodeStringToOemString guest_unicode_to_oem
-#define RtlUnicodeStringToOemSize guest_unicode_to_oem_size
-NTSTATUS NTAPI guest_unicode_to_counted_oem(POEM_STRING,PCUNICODE_STRING,BOOLEAN);
-#define RtlUnicodeStringToCountedOemString guest_unicode_to_counted_oem

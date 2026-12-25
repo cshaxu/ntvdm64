@@ -28,37 +28,37 @@ static Peer *resident_dos(Peer *p)
         if(other->process.fVDM && !other->wow && p->console && other->console==p->console)return other;
     return NULL;
 }
-void service_resources_init(OPENNT_BASE_RESOURCE_SCOPE *ctx,Peer *p,DWORD role,BOOL resident)
+void service_resources_init(compat_server_base_resource_scope *ctx,Peer *p,DWORD role,BOOL resident)
 {
     Service *s=p->service;
-    OpenNtBaseInitializeResourceScope(ctx,&p->streams,p->process.SequenceNumber,role,&s->next_wait_receipt);
+    compat_server_base_initialize_resource_scope(ctx,&p->streams,p->process.SequenceNumber,role,&s->next_wait_receipt);
     if(p->reservation)ctx->reservation=OpenNtBaseReservationBorrowStreams(s->reservations,p->reservation);
     Peer *worker=resident?resident_dos(p):NULL;
-    if(worker)ctx->resident=(OPENNT_BASE_RECEIPT_ROUTE){&s->lock,&worker->streams};
+    if(worker)ctx->resident=(compat_server_base_receipt_route){&s->lock,&worker->streams};
 }
 static NTSTATUS invoke(Peer *p,BASE_API_MSG *m,PCSR_API_ROUTINE operation)
 {
     CSR_THREAD caller={&p->process,p->process.ClientId};
-    OPENNT_BASE_RESOURCE_SCOPE ctx;
-    service_resources_init(&ctx,p,operation==BaseSrvGetNextVDMCommand?BROKER_VDM_WORKER_WAIT:
-        BROKER_VDM_PARENT_WAIT,operation==BaseSrvCheckVDM);
+    compat_server_base_resource_scope ctx;
+    service_resources_init(&ctx,p,operation==BaseSrvGetNextVDMCommand?COMPAT_BASE_BROKER_VDM_WORKER_WAIT:
+        COMPAT_BASE_BROKER_VDM_PARENT_WAIT,operation==BaseSrvCheckVDM);
     Service *s=p->service;
-    Reg *registry=OpenNtBaseBindProcessRegistry(&s->registry);
-    PCSR_THREAD previous=OpenNtBaseBindServerRequestThread(&caller);
-    const OPENNT_BASE_INTERACTIVE_SCOPE *scope=OpenNtBaseBindInteractiveScope(&s->interactive);
-    OPENNT_BASE_RESOURCE_SCOPE *resources=OpenNtBaseBindResources(&ctx);
+    compat_base_registry_ref *registry=compat_base_bind_process_registry(&s->registry);
+    PCSR_THREAD previous=compat_server_base_bind_server_request_thread(&caller);
+    const compat_base_interactive_scope *scope=compat_base_bind_interactive_scope(&s->interactive);
+    compat_server_base_resource_scope *resources=compat_server_base_bind_resources(&ctx);
     NTSTATUS result=OpenNtBaseDispatchOperation(m,operation);
-    OpenNtBaseBindResources(resources);
-    OpenNtBaseBindInteractiveScope(scope);
-    OpenNtBaseBindServerRequestThread(previous);
-    OpenNtBaseBindProcessRegistry(registry);
+    compat_server_base_bind_resources(resources);
+    compat_base_bind_interactive_scope(scope);
+    compat_server_base_bind_server_request_thread(previous);
+    compat_base_bind_process_registry(registry);
     return result;
 }
 static void revoke_inputs(Peer *p)
 {
     for(int i=0;i<3;i++){
         DWORD key=p->pending_standard_streams[i];
-        if(key)broker_vdm_receipt_revoke(&p->streams,p->streams.generation,key);
+        if(key)compat_base_broker_vdm_receipt_revoke(&p->streams,p->streams.generation,key);
         p->pending_standard_streams[i]=0;
     }
 }
@@ -66,7 +66,7 @@ static DWORD parent_result(Peer *p,HANDLE token,HANDLE *wait,uint32_t *receipt)
 {
     if(!token)return 0;
     DWORD id=HandleToULong(token);
-    DWORD e=broker_vdm_receipt_resolve(&p->streams,p->streams.generation,id,BROKER_VDM_PARENT_WAIT,wait);
+    DWORD e=compat_base_broker_vdm_receipt_resolve(&p->streams,p->streams.generation,id,COMPAT_BASE_BROKER_VDM_PARENT_WAIT,wait);
     if(e)return e;
     p->parent_wait=*wait;
     p->parent_receipt=*receipt=id;
@@ -86,9 +86,9 @@ DWORD OpenNtBaseServiceCheck(Peer *p,DWORD pid,DWORD gen,VDM_CHECK *input,HANDLE
     DWORD e=0;
     if(wow){
         PSHAREDWOWRECORD w=NULL;
-        Reg *old=OpenNtBaseBindProcessRegistry(&s->registry);
+        compat_base_registry_ref *old=compat_base_bind_process_registry(&s->registry);
         NTSTATUS status=BaseSrvFindSharedWow(q,p->process.ClientId.UniqueProcess,&w);
-        OpenNtBaseBindProcessRegistry(old);
+        compat_base_bind_process_registry(old);
         if(status)return leave_call(s,dos_status(status));
         Watch *active=w?service_find_worker_watch(s,w->SequenceNumber):NULL;
         if(active && active->close_kind)return leave_call(s,ERROR_NOT_READY);
@@ -106,7 +106,7 @@ DWORD OpenNtBaseServiceCheck(Peer *p,DWORD pid,DWORD gen,VDM_CHECK *input,HANDLE
         int j=0;
         while(j<i && files[j]!=files[i])j++;
         if(j<i){*fields[i]=*fields[j];continue;}
-        e=broker_vdm_receipt_accept(&p->streams,BROKER_VDM_STDIN+i,files[i],&p->pending_standard_streams[i]);
+        e=compat_base_broker_vdm_receipt_accept(&p->streams,COMPAT_BASE_BROKER_VDM_STDIN+i,files[i],&p->pending_standard_streams[i]);
         if(e){revoke_inputs(p);return leave_call(s,e);}
         *fields[i]=ULongToHandle(p->pending_standard_streams[i]);
     }
@@ -211,11 +211,11 @@ void release_vdm(Peer *p)
 }
 static DWORD exclusive_parent(Peer *p,HANDLE process,HANDLE *parent,uint32_t *receipt)
 {
-    OPENNT_BASE_RESOURCE_SCOPE ctx;
+    compat_server_base_resource_scope ctx;
     HANDLE event=CreateEventW(NULL,TRUE,FALSE,NULL);
     if(!event)return GetLastError();
-    service_resources_init(&ctx,p,BROKER_VDM_PARENT_WAIT,FALSE);
-    NTSTATUS status=OpenNtBaseDeliverScopedWait(&ctx,event,receipt);
+    service_resources_init(&ctx,p,COMPAT_BASE_BROKER_VDM_PARENT_WAIT,FALSE);
+    NTSTATUS status=compat_server_base_deliver_scoped_wait(&ctx,event,receipt);
     CloseHandle(event);
     if(status)return dos_status(status);
     DWORD error=parent_result(p,ULongToHandle(*receipt),parent,receipt);
@@ -299,12 +299,12 @@ DWORD OpenNtBaseServiceGet(Peer *p,DWORD pid,DWORD gen,VDM_GET *input,VDM_GET_RE
             else{
                 DWORD id=HandleToULong(keys[i]);
                 e=OpenNtBaseReservationResolveStream(s->reservations,p->reservation,id,&files[i]);
-                if(e==ERROR_NOT_FOUND)e=broker_vdm_receipt_take(&p->streams,gen,id,BROKER_VDM_STDIN,&files[i]);
+                if(e==ERROR_NOT_FOUND)e=compat_base_broker_vdm_receipt_take(&p->streams,gen,id,COMPAT_BASE_BROKER_VDM_STDIN,&files[i]);
             }
             *count=3;
         }
         if(!e && q->WaitObjectForVDM)
-            e=broker_vdm_receipt_resolve(&p->streams,gen,HandleToULong(q->WaitObjectForVDM),BROKER_VDM_WORKER_WAIT,wait);
+            e=compat_base_broker_vdm_receipt_resolve(&p->streams,gen,HandleToULong(q->WaitObjectForVDM),COMPAT_BASE_BROKER_VDM_WORKER_WAIT,wait);
         if(!e && *wait && !p->wow)service_dos_delivery_trace(p);
         if(!e && !*wait && !(q->VDMState&(ASKING_FOR_PIF|ASKING_FOR_ENVIRONMENT|RETURN_ON_NO_COMMAND))){
             if(q->VDMState&ASKING_FOR_SEPWOW_BINARY)p->separate_wow_delivered=TRUE;

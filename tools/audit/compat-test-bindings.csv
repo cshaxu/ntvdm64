@@ -1,0 +1,71 @@
+file,name,consumer,reason
+test/compat/base/original_server_lifecycle.c,WaitForSingleObject,launch_worker.c,SDK wait double
+test/compat/base/original_server_lifecycle.c,DOSHead,server_vdm.c,XP server declaration
+test/compat/command/guest_launch_test.c,cmdXformEnvironment,COMMAND cmdXformEnvironment,fixed declaration or double
+test/compat/command/guest_launch_test.c,RtlOemStringToUnicodeString,src/compat/command/command_vm_capture.c,fixed declaration or double
+test/compat/console/console_client_observed.c,compat_console_ntcon_worker_exchange compat_console_ntcon_worker_video,transport.c,published I/O observer
+test/compat/console/console_grid_diagnostic.c,ReadConsoleOutputW SetConsoleScreenBufferSize SetConsoleWindowInfo WriteConsoleOutputW,display.c,SDK screen buffer doubles
+test/compat/console/console_input_batch_test.c,CntrlHandler OpenNtBaseClientAcquireConsoleContext OpenNtBaseClientSetCommandBinding OpenNtBaseClientWaitFrontend OpenNtBaseClientWorkerFrontendCapability compat_console_read_input compat_console_softpc_mouse_capacity,pc_input.c,input client doubles
+test/compat/console/graphics_publication_test.c,ntvdm_console_video_async,src/compat/console/dib.c,fixed declaration or double
+test/compat/console/graphics_sink.h,ntvdm_console_video_async,src/compat/console/dib.c,fixed declaration or double
+test/compat/console/publication_high_resolution_measured.c,CreateWaitableTimerW,publication.c,timer measurement
+test/compat/console/publication_join_test.c,DeleteCriticalSection HeapFree,Windows SDK,platform macro and double
+test/compat/console/softpc_relative_mouse_bridge_test.c,DoMouseInterrupt VirtualX VirtualY host_ica_lock host_ica_unlock,SoftPC keymouse driver,fixed declaration or double
+test/compat/console/software_video_publisher_test.c,SetEvent,Windows SDK,platform macro and double
+test/compat/console/text_producer_test.c,compat_host_context_current,src/compat/console/console_win32.c,fixed declaration or double
+test/compat/console/v7_graphics_test.c,MvdmCloseConsoleHandle MvdmCreateConsoleScreenBuffer ntvdm_console_video_async,src/compat/console/dib.c,fixed declaration or double
+test/compat/guest-fs/drive_context.c,fixture_select_context,private-drives,linked fixture entry
+test/compat/guest-fs/guest_path_concurrency_test.c,WIN32_LEAN_AND_MEAN,Windows SDK,platform macro and double
+test/compat/guest-fs/guest_path_contracts_test.c,WIN32_LEAN_AND_MEAN,Windows SDK,platform macro and double
+test/compat/guest-fs/guest_search_binding_test.c,WIN32_LEAN_AND_MEAN,Windows SDK,platform macro and double
+test/compat/guest-fs/guest_search_core_test.c,WIN32_LEAN_AND_MEAN,Windows SDK,platform macro and double
+test/compat/guest-fs/rtl_counted_oem_test.c,WIN32_NO_STATUS,Windows SDK,platform macro and double
+test/compat/guest-fs/rtl_counted_oem_test.c,RtlOemStringToUnicodeString,src/compat/command/command_vm_capture.c,fixed declaration or double
+test/compat/guest-fs/rtl_counted_oem_test.c,RtlAllocateHeap RtlEqualUnicodeString,src/compat/guest-fs/guest_file_nt_interface.h,fixed declaration or double
+test/compat/guest-fs/rtl_counted_oem_test.c,RtlFreeHeap,src/compat/xp-abi/ntrtl.h,fixed declaration or double
+test/compat/guest-fs/setup_raw_guard.c,compat_fs_GetBinaryTypeA compat_guest_fs_raw_disk_allowed,guest_fs.c,SETUP drive guard
+test/compat/redirector/async_publication_test.c,MVDM_REDIRECTOR_WORKER_EXPORTS,production include,platform macro and double
+test/compat/redirector/remote_unavailable_test.c,GetLanmanSessionKey RxNetUserPasswordSet RxpTransactSmb,src/compat/redirector/redirector_remote.c,fixed declaration or double
+test/compat/runtime/wow_thread_exit_trace.c,opennt_exit_thread,guest_threads.c,exit observer
+test/compat/vm/ingress_test.c,CALLF host_ica_lock host_ica_unlock,CCPU and ICA ingress,fixed declaration or double
+test/compat/vm/ingress_test.c,c_getVM,src/compat/wow/callback.c,fixed declaration or double
+test/compat/vm/io_operation_observer.c,compat_vm_input_keys compat_vm_io_dispatch test_vm_io_records test_vm_io_result,diagnostic-tests.cmake,VM diagnostic link
+test/compat/vm/mvdm_vm_io_test.c,ResetEvent vm_io_reset_failure,mvdm_vm_executor_test.c,event failure double
+test/compat/worker/debug_registers_test.c,HeapAlloc,Windows SDK,platform macro and double
+test/compat/worker/debug_registers_test.c,mvdm_keyboard_reset_pending_irq retrieve_descr_fields,src/compat/worker/ccpu_host.c,fixed declaration or double
+test/compat/worker/monitor_printer_test.c,MonitorEnablePrinterDirectAccess MonitorInitializePrinterInfo MonitorPrinterWriteData,src/compat/worker/monitor.c,fixed declaration or double
+test/compat/worker/mvdm_vm_executor_test.c,BIOS BiosKeyToInputRecord RegisterEOIHook RemoveEOIHook VDDReleaseIrqLine VDDReserveIrqLine c_getCPL c_getEBX c_getEDX c_getESI c_getPE c_getVM c_setCF c_setEAX c_setEBX c_setEDX c_setESI compat_host_context_active compat_host_context_current host_applClose host_ica_lock host_ica_unlock ica_hw_interrupt ica_hw_interrupt_cancel mvdm_softpc_guest_memory_copy_from mvdm_softpc_guest_memory_copy_to mvdm_vm_command_execute ntvdm_vm_host_register ntvdm_vm_host_retire virtual_device_trap vm_io_reset_failure,mvdm_vm_executor.c,worker ABI doubles
+test/compat/wow/bitmap_bindings_test.c,CreateCompatibleDC CreateDIBitmap GetDC ReleaseDC,Windows SDK,platform macro and double
+test/compat/wow/callback_frame_lease_test.c,c_getCPL c_getPE c_getVM c_setCPL c_setCS c_setPE c_setSS c_setVM getCS getIP setIP setSP wow_user_worker_active,src/compat/wow/callback.c,fixed declaration or double
+test/compat/wow/common_dialog_calls_fixture.c,ChooseColorA ChooseFontA FindTextA GetOpenFileNameA GetSaveFileNameA PrintDlgA ReplaceTextA,Windows SDK,platform macro and double
+test/compat/wow/cursor_resource_route_fixture.c,wow_private_user_load_create_cursor_icon,wow-picture.inc,platform macro and double
+test/compat/wow/font_tracking_fixture.c,AddFontResourceTracking RemoveFontResourceTracking UnloadNetworkFonts,WOW32 font tracking,fixed declaration or double
+test/compat/wow/gdi_etm_fixture.c,GetETM,src/compat/xp-abi/wingdip.h,fixed declaration or double
+test/compat/wow/hook_native_binding_fixture.c,SetWindowsHookExA WIN32_LEAN_AND_MEAN,Windows SDK,platform macro and double
+test/compat/wow/input_membership_fixture.c,AttachThreadInput,Windows SDK,platform macro and double
+test/compat/wow/mvdm_softpc_wow_page_domain_access.c,fixture_page_guest_teb fixture_page_is_observed,wow-class,linked page access fixture
+test/compat/wow/native_wait_publication_fixture.c,wow_user_runtime_current,src/compat/wow/bridge.c,fixed declaration or double
+test/compat/wow/native_wait_publication_fixture.c,wow_user_runtime_enter wow_user_runtime_leave wow_user_runtime_leave_for_callout,src/compat/wow/callout.c,fixed declaration or double
+test/compat/wow/ole_descriptor_fixture.c,CP_ACP CP_OEMCP,Windows SDK,platform macro and double
+test/compat/wow/ole_descriptor_fixture.c,WOWGlobalLock16 _imp__ExpLdt,WOW32 global handles and LDT,fixed declaration or double
+test/compat/wow/ole_descriptor_fixture.c,WOWGetVDMPointer WOWGlobalAllocLock16 WOWGlobalLockSize16 WOWGlobalUnlock16 WOWGlobalUnlockFree16,src/compat/wow/wow_ole_descriptor.c,fixed declaration or double
+test/compat/wow/registry_fixture_support.h,ntvdm_shadow_reg_create_key ntvdm_shadow_reg_delete_key ntvdm_shadow_reg_open_key ntvdm_shadow_reg_query_value ntvdm_shadow_reg_set_value ntvdm_shadow_reg_set_value_ex,src/compat/wow/wow_registry.c,fixed declaration or double
+test/compat/wow/registry_fixture_support.h,ntvdm_shadow_reg_open_key_ex ntvdm_shadow_reg_query_info_key ntvdm_shadow_reg_query_value_ex,src/compat/wow/wow_registry_binding.c,fixed declaration or double
+test/compat/wow/registry_lease_fixture.c,WOW_REGISTRY_OWNER_SOURCE,production include,platform macro and double
+test/compat/wow/registry_lease_fixture.c,ntvdm_shadow_reg_close_key ntvdm_shadow_reg_enum_key,src/compat/wow/wow_registry.c,fixed declaration or double
+test/compat/wow/registry_provider_fixture.c,WIN32_NO_STATUS,Windows SDK,platform macro and double
+test/compat/wow/registry_shutdown_fixture.c,ntvdm_shadow_reg_close_key ntvdm_shadow_reg_enum_key,src/compat/wow/wow_registry.c,fixed declaration or double
+test/compat/wow/shared_clock_test.c,WIN32_LEAN_AND_MEAN,Windows SDK,platform macro and double
+test/compat/wow/shell_scope_fixture.c,ShellProbeCurrentCallback,WOW32 shell callback,fixed declaration or double
+test/compat/wow/start_glass_fixture.c,GetModuleHandleW GetProcAddress RaiseFailFastException ShowStartGlass,Windows SDK,platform macro and double
+test/compat/wow/t461_registry_overlay_fixture.c,ReplaceFileW WIN32_NO_STATUS _strdup calloc free malloc,wow_registry.c,SDK and CRT allocation doubles
+test/compat/wow/window_entry_scale_fixture.c,FlushInstructionCache HeapAlloc VirtualAlloc VirtualFree VirtualProtect,Windows SDK,platform macro and double
+test/compat/wow/window_entry_scale_fixture.c,WOW_ENTRY_OWNER_SOURCE WOW_WINDOW_PROC_TAG,production include,platform macro and double
+test/compat/wow/window_entry_scale_fixture.c,wow_user_runtime_current,src/compat/wow/bridge.c,fixed declaration or double
+test/compat/wow/window_entry_scale_fixture.c,wow_user_runtime_leave,src/compat/wow/callout.c,fixed declaration or double
+test/compat/wow/window_entry_scale_fixture.c,wow_user_window_public_guest_handle,src/compat/wow/entries.c,fixed declaration or double
+test/compat/wow/wow_embedding_root_test.c,RegCloseKey RegCreateKey RegEnumKey RegSetValue UpdateEmbeddingKey WOW32_strchr szServerKey,embedding_exact.h,XP overlay doubles
+test/compat/wow/wow_shell_exception_provider.c,compat_wow_shell_execute,wow_shell_callback.c,guest shell callback double
+test/compat/wow/wow_startup_failure_provider.c,wow_user_runtime_set_context,handlers.c,startup failure double
+test/compat/xp-abi/ntioapi_completion_test.c,WIN32_NO_STATUS,Windows SDK,platform macro and double
+test/compat/xp-abi/ntioapi_native_test.c,WIN32_NO_STATUS,Windows SDK,platform macro and double

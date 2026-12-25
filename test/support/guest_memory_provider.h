@@ -25,7 +25,7 @@ static __inline int fixture_memory_bind(void *memory,
 static __inline int fixture_lease_memory_begin(guest_memory_lease_context *owner, void *memory,
     fixture_read_memory_fn read, fixture_write_memory_fn write)
 {
-    return read && write && guest_memory_lease_begin(owner) &&
+    return read && write && compat_guest_memory_lease_begin(owner) &&
         fixture_memory_bind(memory, read, write);
 }
 int ccpu_guest_memory_transfer(uint32_t address, uint8_t *bytes, uint32_t count, int write)

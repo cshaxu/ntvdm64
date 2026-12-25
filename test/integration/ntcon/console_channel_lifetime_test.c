@@ -23,13 +23,13 @@ static DWORD WINAPI snapshot_contender(void *context)
     return 0;
 }
 static DWORD observed_dispatch(void *io,const frontend_base_cancel *cancel,
-    const console_io_request *q,console_io_reply *r,frontend_base_result *result)
+    const compat_console_io_request *q,compat_console_io_reply *r,frontend_base_result *result)
 {
-    if(held_dispatch && q->operation==CONSOLE_IO_BARRIER){
+    if(held_dispatch && q->operation==COMPAT_CONSOLE_IO_BARRIER){
         SetEvent(held_dispatch);
         CHECK(WaitForSingleObject(release_dispatch,5000)==WAIT_OBJECT_0);
     }
-    if(q->operation==CONSOLE_IO_READ_INPUT)SetEvent(read_entered);
+    if(q->operation==COMPAT_CONSOLE_IO_READ_INPUT)SetEvent(read_entered);
     return ntcon_dispatch(io,cancel,q,r,result);
 }
 static frontend_session *open_test_channel(frontend_base_service *scope,HANDLE worker)
@@ -46,41 +46,41 @@ static frontend_session *open_test_channel(frontend_base_service *scope,HANDLE w
 
 static DWORD read_owned(frontend_session *s,INPUT_RECORD *out,DWORD n,DWORD *count)
 {
-    console_io_input batch[CONSOLE_IO_INPUT_CAPACITY];
-    console_io_request q={.operation=CONSOLE_IO_READ_INPUT,.state.count=n};
-    console_io_reply r={.data=(BYTE *)batch};
+    compat_console_io_input batch[COMPAT_CONSOLE_IO_INPUT_CAPACITY];
+    compat_console_io_request q={.operation=COMPAT_CONSOLE_IO_READ_INPUT,.state.count=n};
+    compat_console_io_reply r={.data=(BYTE *)batch};
     DWORD error=fixture_send(s,&q,&r);
     if(error)return error;
     CHECK(r.bytes==r.state.count*sizeof(*batch) && r.state.count<=n);
     *count=r.state.count;
     for(DWORD i=0;i<*count;i++){
-        CHECK(ntcon_worker_decode_input(batch+i,out+i));
+        CHECK(compat_console_ntcon_worker_decode_input(batch+i,out+i));
     }
     return 0;
 }
 static DWORD prepend(frontend_session *s,const INPUT_RECORD *records,DWORD count)
 {
-    console_io_input data[CONSOLE_IO_INPUT_CAPACITY];
+    compat_console_io_input data[COMPAT_CONSOLE_IO_INPUT_CAPACITY];
     CHECK(count<=ARRAYSIZE(data));
     for(DWORD i=0;i<count;++i){
         CHECK(records[i].EventType==KEY_EVENT);
-        data[i]=console_encode_key(&records[i].Event.KeyEvent);
+        data[i]=compat_console_encode_key(&records[i].Event.KeyEvent);
     }
-    console_io_request q={.operation=CONSOLE_IO_PREPEND_KEYS,.data=(BYTE *)data,
+    compat_console_io_request q={.operation=COMPAT_CONSOLE_IO_PREPEND_KEYS,.data=(BYTE *)data,
         .bytes=count*sizeof(*data),.state.count=count};
-    return fixture_send(s,&q,&(console_io_reply){0});
+    return fixture_send(s,&q,&(compat_console_io_reply){0});
 }
-static DWORD send_video(frontend_video *v)
+static DWORD send_video(compat_console_frontend_video *v)
 {
     DWORD error=v->pixels?fixture_publish(test_frontend,v->published_serial,&v->description,v->pixels):
-        fixture_send(test_frontend,&(console_io_request){.operation=CONSOLE_IO_VIDEO_TEXT,
-            .state.mode=v->published_serial},&(console_io_reply){0});
+        fixture_send(test_frontend,&(compat_console_io_request){.operation=COMPAT_CONSOLE_IO_VIDEO_TEXT,
+            .state.mode=v->published_serial},&(compat_console_io_reply){0});
     return error?error:fixture_drain(test_frontend);
 }
 static DWORD change_modal(BOOL hold)
 {
-    DWORD error=fixture_send(test_frontend,&(console_io_request){.operation=CONSOLE_IO_WINDOW_MODAL,
-        .state={.count=1,.mode=hold}},&(console_io_reply){0});
+    DWORD error=fixture_send(test_frontend,&(compat_console_io_request){.operation=COMPAT_CONSOLE_IO_WINDOW_MODAL,
+        .state={.count=1,.mode=hold}},&(compat_console_io_reply){0});
     return error?error:fixture_drain(test_frontend);
 }
 typedef struct channel_stop_test {
@@ -113,8 +113,8 @@ static void test_console_source_owner_handoff(void)
     BOOL no_return=GetEnvironmentVariableW(L"MVDM_TEST_SOURCE_NO_RETURN",NULL,0)!=0;
     BOOL late=late_unread || late_neutral || GetEnvironmentVariableW(L"MVDM_TEST_SOURCE_LATE_RETURN",NULL,0)!=0;
     BOOL returned=repeat || late || GetEnvironmentVariableW(L"MVDM_TEST_SOURCE_RETURNED",NULL,0)!=0;
-    INPUT_RECORD key=console_key(VK_CONTROL,0x1d,TRUE,LEFT_CTRL_PRESSED),records[16];frontend_video video={0};
-    console_video_description description={4,2,4,8,8,{0}};
+    INPUT_RECORD key=console_key(VK_CONTROL,0x1d,TRUE,LEFT_CTRL_PRESSED),records[16];compat_console_frontend_video video={0};
+    compat_console_video_description description={4,2,4,8,8,{0}};
     BYTE pixels[8]={0};HWND window=NULL;ULONGLONG deadline;
     CHECK(!frontend_session_console(test_frontend,&input,&output));
     CHECK(!fixture_attach(test_frontend));
@@ -137,8 +137,8 @@ static void test_console_source_owner_handoff(void)
     CHECK(down==(repeat ? 2u : 1u));
     if(late) {
         /* Return after the source change, with the reset either queued or consumed. */
-        CHECK(!frontend_video_begin(&video,1,&description));
-        CHECK(!frontend_video_data(&video,1,0,pixels,sizeof(pixels)));
+        CHECK(!compat_console_frontend_video_begin(&video,1,&description));
+        CHECK(!compat_console_test_video_data(&video,1,0,pixels,sizeof(pixels)));
         CHECK(!send_video(&video));
         deadline=GetTickCount64()+5000;
         while(!(window=FindWindowW(L"LibKvmWindow",NULL)) && GetTickCount64()<deadline)Sleep(10);
@@ -168,8 +168,8 @@ static void test_console_source_owner_handoff(void)
     ntcon_finish(test_frontend);
     CHECK(!fixture_attach(test_frontend));
     if(!late) {
-        CHECK(!frontend_video_begin(&video,1,&description));
-        CHECK(!frontend_video_data(&video,1,0,pixels,sizeof(pixels)));
+        CHECK(!compat_console_frontend_video_begin(&video,1,&description));
+        CHECK(!compat_console_test_video_data(&video,1,0,pixels,sizeof(pixels)));
     }
     CHECK(!send_video(&video));
     deadline=GetTickCount64()+5000;
@@ -206,20 +206,20 @@ static void test_console_source_owner_handoff(void)
         records[i].Event.KeyEvent.wVirtualScanCode==0x1d)++up;
     CHECK(up==(returned ? 1u : 0u)); /* A fresh binding cannot recover a retired reader state. */
     ntcon_finish(test_frontend);
-    frontend_video_dispose(&video);CloseHandle(input);CloseHandle(output);
+    compat_console_frontend_video_dispose(&video);CloseHandle(input);CloseHandle(output);
 }
 static void test_window_source_owner_handoff(void)
 {
     DWORD count,i,down=0,up=0;
-    INPUT_RECORD records[16];frontend_video video={0},replacement={0},text={0};
+    INPUT_RECORD records[16];compat_console_frontend_video video={0},replacement={0},text={0};
     frontend_base_cancel cancel={0};
-    console_video_description description={4,2,4,8,8,{0}};
+    compat_console_video_description description={4,2,4,8,8,{0}};
     BYTE pixels[8]={0};HWND window=NULL;ULONGLONG deadline;
     GUITHREADINFO gui={sizeof(gui)};DWORD window_thread;DWORD_PTR ignored;
     BOOL button=FALSE;
     CHECK(!fixture_attach(test_frontend));
-    CHECK(!frontend_video_begin(&video,1,&description));
-    CHECK(!frontend_video_data(&video,1,0,pixels,sizeof(pixels)));
+    CHECK(!compat_console_frontend_video_begin(&video,1,&description));
+    CHECK(!compat_console_test_video_data(&video,1,0,pixels,sizeof(pixels)));
     CHECK(!send_video(&video));
     deadline=GetTickCount64()+5000;
     while(!(window=FindWindowW(L"LibKvmWindow",NULL)) && GetTickCount64()<deadline)Sleep(10);
@@ -238,8 +238,8 @@ static void test_window_source_owner_handoff(void)
         for(i=0;i<count;++i) {
             if(records[i].EventType==KEY_EVENT && records[i].Event.KeyEvent.wVirtualScanCode==0x1e) {
                 if(records[i].Event.KeyEvent.bKeyDown)++down;else ++up;
-            } else if(records[i].EventType==CONSOLE_INPUT_FRAME_MOUSE) {
-                console_frame_mouse_input mouse;
+            } else if(records[i].EventType==COMPAT_CONSOLE_INPUT_FRAME_MOUSE) {
+                compat_console_frame_mouse_input mouse;
                 memcpy(&mouse,&records[i].Event,sizeof(mouse));
                 if(mouse.buttons)button=TRUE;
             }
@@ -252,7 +252,7 @@ static void test_window_source_owner_handoff(void)
     CHECK(IsWindow(window));
     CHECK(GetGUIThreadInfo(window_thread,&gui) && gui.hwndCapture==window);
     CHECK(!test_frontend->input.attached);
-    frontend_video_dispose(&video);
+    compat_console_frontend_video_dispose(&video);
     CHECK(!fixture_attach(test_frontend));
     CHECK(IsWindow(window));
     CHECK(SendMessageTimeoutW(window,WM_RBUTTONDOWN,MK_RBUTTON,0x00100010,
@@ -261,8 +261,8 @@ static void test_window_source_owner_handoff(void)
         SMTO_ABORTIFHUNG,3000,&ignored));
     CHECK(GetGUIThreadInfo(window_thread,&gui) && gui.hwndCapture==window);
     description.width=2;
-    CHECK(!frontend_video_begin(&replacement,1,&description));
-    CHECK(!frontend_video_data(&replacement,1,0,pixels,sizeof(pixels)));
+    CHECK(!compat_console_frontend_video_begin(&replacement,1,&description));
+    CHECK(!compat_console_test_video_data(&replacement,1,0,pixels,sizeof(pixels)));
     CHECK(!send_video(&replacement));
     cancel.stop=cancel.worker=CreateEventW(NULL,TRUE,FALSE,NULL);
     CHECK(cancel.stop);
@@ -287,11 +287,11 @@ static void test_window_source_owner_handoff(void)
             if(records[i].EventType==KEY_EVENT)
                 CHECK(records[i].Event.KeyEvent.wVirtualScanCode!=0x2c &&
                     records[i].Event.KeyEvent.wVirtualScanCode!=0x1e);
-            if(records[i].EventType==CONSOLE_INPUT_FRAME_MOUSE) {
-                console_frame_mouse_input mouse;
+            if(records[i].EventType==COMPAT_CONSOLE_INPUT_FRAME_MOUSE) {
+                compat_console_frame_mouse_input mouse;
                 memcpy(&mouse,&records[i].Event,sizeof(mouse));
                 CHECK(mouse.width==2 && mouse.height==2);
-                if(mouse.action==CONSOLE_MOUSE_MOVE && mouse.buttons) {
+                if(mouse.action==COMPAT_CONSOLE_MOUSE_MOVE && mouse.buttons) {
                     CHECK(!button && mouse.buttons==1);
                     button=TRUE;
                 }
@@ -329,8 +329,8 @@ static void test_window_source_owner_handoff(void)
     for(i=0;i<count;++i)if(records[i].EventType==KEY_EVENT &&
         records[i].Event.KeyEvent.wVirtualScanCode==0x1e && !records[i].Event.KeyEvent.bKeyDown)++up;
     CHECK(up==0); /* The physical release was suppressed during handoff. */
-    CHECK(!frontend_video_begin(&video,1,&description));
-    CHECK(!frontend_video_data(&video,1,0,pixels,sizeof(pixels)));
+    CHECK(!compat_console_frontend_video_begin(&video,1,&description));
+    CHECK(!compat_console_test_video_data(&video,1,0,pixels,sizeof(pixels)));
     CHECK(!send_video(&video));
     deadline=GetTickCount64()+5000;
     while(!(window=FindWindowW(L"LibKvmWindow",NULL)) && GetTickCount64()<deadline)Sleep(10);
@@ -341,15 +341,15 @@ static void test_window_source_owner_handoff(void)
     CHECK(IsWindow(window));
     CHECK(!frontend_session_retire(test_frontend,TRUE));
     CHECK(!IsWindow(window));
-    frontend_video_dispose(&video);
-    frontend_video_dispose(&replacement);
+    compat_console_frontend_video_dispose(&video);
+    compat_console_frontend_video_dispose(&replacement);
 }
 /* A worker can return a subset of its original input in delivery order. */
 static void test_noncontiguous_return(void)
 {
     HANDLE input,output;DWORD written,count,total=0,i,a_up=0,b_up=0;
     INPUT_RECORD sent[8],got[16],returned[2];
-    frontend_video video={0};console_video_description description={4,2,4,8,8,{0}};
+    compat_console_frontend_video video={0};compat_console_video_description description={4,2,4,8,8,{0}};
     BYTE pixels[8]={0};HWND window=NULL;ULONGLONG deadline;
     const WORD vk[8]={'A','B','A','A','B','A','B','A'};
     const BOOL down[8]={TRUE,TRUE,FALSE,TRUE,FALSE,FALSE,TRUE,TRUE};
@@ -377,8 +377,8 @@ static void test_noncontiguous_return(void)
     CHECK(!prepend(test_frontend,returned,2));
     LeaveCriticalSection(&test_frontend->lock);
     /* Reset while A still holds the last A and B presses. */
-    CHECK(!frontend_video_begin(&video,1,&description));
-    CHECK(!frontend_video_data(&video,1,0,pixels,sizeof(pixels)));
+    CHECK(!compat_console_frontend_video_begin(&video,1,&description));
+    CHECK(!compat_console_test_video_data(&video,1,0,pixels,sizeof(pixels)));
     CHECK(!send_video(&video));
     deadline=GetTickCount64()+5000;
     while(!(window=FindWindowW(L"LibKvmWindow",NULL)) && GetTickCount64()<deadline)Sleep(10);
@@ -393,14 +393,14 @@ static void test_noncontiguous_return(void)
     }
     CHECK(a_up==0 && b_up==1); /* Returned break settles A; B still needs a break. */
     ntcon_finish(test_frontend);
-    frontend_video_dispose(&video);CloseHandle(input);CloseHandle(output);
+    compat_console_frontend_video_dispose(&video);CloseHandle(input);CloseHandle(output);
     puts("PASS non-contiguous return preserves order and settles outstanding keys");
 }
 static void test_input_mixed_source_return(void)
 {
     HANDLE input,output;DWORD written,count,i,found;
     INPUT_RECORD got[16],returned[2];BOOL back[2]={0};
-    frontend_video video={0},text={0};console_video_description description={4,2,4,8,8,{0}};
+    compat_console_frontend_video video={0},text={0};compat_console_video_description description={4,2,4,8,8,{0}};
     BYTE pixels[8]={0};HWND window=NULL;ULONGLONG deadline;BOOL saw_ctrl_up=FALSE,saw_a_up=FALSE;
     CHECK(!frontend_session_console(test_frontend,&input,&output));
     CHECK(!fixture_attach(test_frontend));
@@ -417,8 +417,8 @@ static void test_input_mixed_source_return(void)
         if(!back[0])Sleep(10);
     }while(!back[0] && GetTickCount64()<deadline);
     CHECK(back[0]);
-    CHECK(!frontend_video_begin(&video,1,&description));
-    CHECK(!frontend_video_data(&video,1,0,pixels,sizeof(pixels)));
+    CHECK(!compat_console_frontend_video_begin(&video,1,&description));
+    CHECK(!compat_console_test_video_data(&video,1,0,pixels,sizeof(pixels)));
     CHECK(!send_video(&video));
     deadline=GetTickCount64()+5000;
     while(!(window=FindWindowW(L"LibKvmWindow",NULL)) && GetTickCount64()<deadline)Sleep(10);
@@ -470,7 +470,7 @@ static void test_input_mixed_source_return(void)
     }
     CHECK(found==4);
     ntcon_finish(test_frontend);
-    frontend_video_dispose(&video);CloseHandle(input);CloseHandle(output);
+    compat_console_frontend_video_dispose(&video);CloseHandle(input);CloseHandle(output);
     puts("PASS returned Ctrl and A precede their releases after both sources retire");
 }
 static void test_identical_keys(void)
@@ -541,9 +541,9 @@ static void peer_io(BOOL write,void *buffer,DWORD bytes)
         CHECK(done && done<=bytes);CloseHandle(io.hEvent);cursor+=done;bytes-=done;
     }
 }
-static void peer_request(const console_io_request *request)
+static void peer_request(const compat_console_io_request *request)
 {
-    peer_io(TRUE,(void *)request,CONSOLE_IO_REQUEST_HEADER_BYTES);
+    peer_io(TRUE,(void *)request,COMPAT_CONSOLE_IO_REQUEST_HEADER_BYTES);
     if(request->bytes)peer_io(TRUE,(void *)request->data,request->bytes);
 }
 static void verify_dos_input_queue(frontend_session *channel)
@@ -564,7 +564,7 @@ static void verify_dos_input_queue(frontend_session *channel)
     CHECK(!read_owned(test_frontend,received,17,&count) && count==17);
     CHECK(!memcmp(received,first,17*sizeof(*first)));
     CHECK(WaitForSingleObject(ready,0)==WAIT_OBJECT_0);
-    console_io_input *space;CHECK(input_space(test_frontend,MAXDWORD,TRUE,&space)==ERROR_ARITHMETIC_OVERFLOW);
+    compat_console_io_input *space;CHECK(input_space(test_frontend,MAXDWORD,TRUE,&space)==ERROR_ARITHMETIC_OVERFLOW);
     CHECK(!read_owned(test_frontend,received,260,&count) && count==243);
     CHECK(!memcmp(received,first+17,113*sizeof(*first)) && !memcmp(received+113,second,sizeof(second)));
     CHECK(WaitForSingleObject(ready,0)==WAIT_TIMEOUT);
@@ -620,8 +620,8 @@ static void run_case(unsigned mode,unsigned round)
     frontend_session *channel;
     HANDLE worker,thread,ready;
     PROCESS_INFORMATION child={0};
-    console_io_request request={0};console_io_reply reply={0};
-    BYTE request_data[CONSOLE_IO_TILE_BYTES],reply_data[CONSOLE_IO_TILE_BYTES];
+    compat_console_io_request request={0};compat_console_io_reply reply={0};
+    BYTE request_data[COMPAT_CONSOLE_IO_TILE_BYTES],reply_data[COMPAT_CONSOLE_IO_TILE_BYTES];
     DWORD exit_code;ULONGLONG started;
     expected_request=1+round*6+mode;
     request.data=request_data;reply.data=reply_data;
@@ -658,13 +658,13 @@ static void run_case(unsigned mode,unsigned round)
         do { CHECK(!read_owned(test_frontend,stale,64,&count)); } while(count);
         LeaveCriticalSection(&test_frontend->lock);
     }
-    request.version=CONSOLE_IO_VERSION;request.generation=fixture_frontend.generation;
-    request.sequence=1;request.operation=CONSOLE_IO_BARRIER;
-    peer_io(TRUE,&request,(DWORD)offsetof(console_io_request,data));
-    peer_io(FALSE,&reply,(DWORD)offsetof(console_io_reply,data));
+    request.version=COMPAT_CONSOLE_IO_VERSION;request.generation=fixture_frontend.generation;
+    request.sequence=1;request.operation=COMPAT_CONSOLE_IO_BARRIER;
+    peer_io(TRUE,&request,(DWORD)offsetof(compat_console_io_request,data));
+    peer_io(FALSE,&reply,(DWORD)offsetof(compat_console_io_reply,data));
     CHECK(reply.result && reply.sequence==1 && reply.generation==fixture_frontend.generation && !reply.bytes);
     if(mode==0 && round<4) {
-        console_video_description description={4,2,4,8,8,{0}};
+        compat_console_video_description description={4,2,4,8,8,{0}};
         HWND window=NULL;DWORD window_pid;ULONGLONG deadline;
         BOOL source_handoff=round==0 && GetEnvironmentVariableW(L"MVDM_TEST_SOURCE_HANDOFF",NULL,0);
         BOOL source_unread=source_handoff && GetEnvironmentVariableW(L"MVDM_TEST_SOURCE_UNREAD",NULL,0);
@@ -688,12 +688,12 @@ static void run_case(unsigned mode,unsigned round)
             CHECK(source_unread ? count>=4 : downs==3);
         }
         description.palette[1]=0xffffff;
-        request.sequence=2;request.operation=CONSOLE_IO_VIDEO_BEGIN;
+        request.sequence=2;request.operation=COMPAT_CONSOLE_IO_VIDEO_BEGIN;
         request.state.mode=1;request.bytes=sizeof(description);
         memcpy(request.data,&description,sizeof(description));
         peer_request(&request);
-        peer_io(FALSE,&reply,(DWORD)offsetof(console_io_reply,data));CHECK(reply.result);
-        request.sequence=3;request.operation=CONSOLE_IO_VIDEO_DATA;request.bytes=4;
+        peer_io(FALSE,&reply,(DWORD)offsetof(compat_console_io_reply,data));CHECK(reply.result);
+        request.sequence=3;request.operation=COMPAT_CONSOLE_IO_VIDEO_DATA;request.bytes=4;
         memset(request.data,1,4);
         peer_request(&request);
         /* Non-final frame parts have no reply. The final part below is the
@@ -703,14 +703,14 @@ static void run_case(unsigned mode,unsigned round)
           CHECK(PeekNamedPipe(peer,NULL,0,NULL,&available,NULL) && !available); }
         request.sequence=4;request.state.count=4;
         peer_request(&request);
-        peer_io(FALSE,&reply,(DWORD)offsetof(console_io_reply,data));CHECK(reply.result);
+        peer_io(FALSE,&reply,(DWORD)offsetof(compat_console_io_reply,data));CHECK(reply.result);
         /* Final native-CUI release must not acknowledge the frame merely
          * because its channel accepted VIDEO_DATA. PRESENT_BARRIER returns
          * only after the presentation thread has committed this serial. */
-        request.sequence=5;request.operation=CONSOLE_IO_PRESENT_BARRIER;
-        request.state=(console_io_state){0};request.state.mode=1;request.bytes=0;
+        request.sequence=5;request.operation=COMPAT_CONSOLE_IO_PRESENT_BARRIER;
+        request.state=(compat_console_io_state){0};request.state.mode=1;request.bytes=0;
         peer_request(&request);
-        peer_io(FALSE,&reply,(DWORD)offsetof(console_io_reply,data));CHECK(reply.result);
+        peer_io(FALSE,&reply,(DWORD)offsetof(compat_console_io_reply,data));CHECK(reply.result);
         window=FindWindowW(L"LibKvmWindow",NULL);
         CHECK(window && GetWindowThreadProcessId(window,&window_pid) && window_pid==GetCurrentProcessId());
         if(source_handoff) {
@@ -765,10 +765,10 @@ static void run_case(unsigned mode,unsigned round)
                   SMTO_ABORTIFHUNG,3000,&result)); }
         }
         Sleep(100);CHECK(IsWindow(window)); /* No new frame is not TEXT. */
-        request.sequence=6;request.operation=CONSOLE_IO_VIDEO_TEXT;
+        request.sequence=6;request.operation=COMPAT_CONSOLE_IO_VIDEO_TEXT;
         request.state.mode=2;request.bytes=0;request.state.count=0;
-        peer_io(TRUE,&request,(DWORD)offsetof(console_io_request,data));
-        peer_io(FALSE,&reply,(DWORD)offsetof(console_io_reply,data));CHECK(reply.result);
+        peer_io(TRUE,&request,(DWORD)offsetof(compat_console_io_request,data));
+        peer_io(FALSE,&reply,(DWORD)offsetof(compat_console_io_reply,data));CHECK(reply.result);
         deadline=GetTickCount64()+5000;
         while(IsWindow(window) && GetTickCount64()<deadline)Sleep(10);
         CHECK(!IsWindow(window));
@@ -786,48 +786,48 @@ static void run_case(unsigned mode,unsigned round)
         }
         if(!round)puts("PASS production channel complete graphics opens Window; partial/static frames and explicit TEXT retain correct mode");
         channel->grid.cells[0].Char.UnicodeChar=L'K';
-        request.sequence=7;request.operation=CONSOLE_IO_VIDEO_BEGIN;
+        request.sequence=7;request.operation=COMPAT_CONSOLE_IO_VIDEO_BEGIN;
         request.state.mode=3;request.bytes=sizeof(description);
         memcpy(request.data,&description,sizeof(description));
         peer_request(&request);
-        peer_io(FALSE,&reply,(DWORD)offsetof(console_io_reply,data));CHECK(reply.result);
-        request.sequence=8;request.operation=CONSOLE_IO_VIDEO_DATA;request.bytes=8;
+        peer_io(FALSE,&reply,(DWORD)offsetof(compat_console_io_reply,data));CHECK(reply.result);
+        request.sequence=8;request.operation=COMPAT_CONSOLE_IO_VIDEO_DATA;request.bytes=8;
         memset(request.data,1,8);
         peer_request(&request);
-        peer_io(FALSE,&reply,(DWORD)offsetof(console_io_reply,data));CHECK(reply.result);
+        peer_io(FALSE,&reply,(DWORD)offsetof(compat_console_io_reply,data));CHECK(reply.result);
         deadline=GetTickCount64()+5000;
         while(!FindWindowW(L"LibKvmWindow",NULL) && GetTickCount64()<deadline)Sleep(10);
         CHECK(FindWindowW(L"LibKvmWindow",NULL));
     }
     if(mode==0 && !round) {
         uint32_t serial=channel->video.serial;
-        console_video_description stale={0};
+        compat_console_video_description stale={0};
         CHECK(serial && channel->video.pixels);
-        CHECK(frontend_video_begin(&channel->video,serial,&stale)==ERROR_INVALID_DATA);
+        CHECK(compat_console_frontend_video_begin(&channel->video,serial,&stale)==ERROR_INVALID_DATA);
     }
     if(mode==0 && round<4) {
         ULONGLONG deadline;
         /* The next fixture starts in text mode. End the graphics scenario
          * explicitly, independently of closing this worker's channel. */
-        ++request.sequence;request.operation=CONSOLE_IO_VIDEO_TEXT;
-        request.state=(console_io_state){0};
+        ++request.sequence;request.operation=COMPAT_CONSOLE_IO_VIDEO_TEXT;
+        request.state=(compat_console_io_state){0};
         request.state.mode=channel->video.serial+1;
         request.bytes=0;
         peer_request(&request);
-        peer_io(FALSE,&reply,(DWORD)offsetof(console_io_reply,data));CHECK(reply.result);
+        peer_io(FALSE,&reply,(DWORD)offsetof(compat_console_io_reply,data));CHECK(reply.result);
         deadline=GetTickCount64()+5000;
         while(FindWindowW(L"LibKvmWindow",NULL) && GetTickCount64()<deadline)Sleep(10);
         CHECK(!FindWindowW(L"LibKvmWindow",NULL));
     }
     if(mode==1) {
         if(!round)verify_dos_input_queue(channel);
-        request.sequence=2;request.operation=CONSOLE_IO_READ_INPUT;
+        request.sequence=2;request.operation=COMPAT_CONSOLE_IO_READ_INPUT;
         request.state.input=1;request.state.count=1;
-        peer_io(TRUE,&request,(DWORD)offsetof(console_io_request,data));
+        peer_io(TRUE,&request,(DWORD)offsetof(compat_console_io_request,data));
         CHECK(WaitForSingleObject(read_entered,5000)==WAIT_OBJECT_0);
         /* Production binding holds the I/O lock: an empty read must return
          * immediately, otherwise native handoff/teardown would deadlock. */
-        peer_io(FALSE,&reply,(DWORD)offsetof(console_io_reply,data));
+        peer_io(FALSE,&reply,(DWORD)offsetof(compat_console_io_reply,data));
         CHECK(reply.result && !reply.state.count && !reply.bytes && reply.sequence==2);
         CHECK(WaitForSingleObject(thread,0)==WAIT_TIMEOUT);
         /* This is the ordinary COMMAND shape: a key arrives before the
@@ -835,7 +835,7 @@ static void run_case(unsigned mode,unsigned round)
          * text.  Keep it in the real channel (not the lightweight client
          * fixture) because channel readiness is part of the contract. */
         {
-            INPUT_RECORD key={0};console_io_input received;
+            INPUT_RECORD key={0};compat_console_io_input received;
             DWORD written;
             key.EventType=KEY_EVENT;key.Event.KeyEvent.bKeyDown=TRUE;
             key.Event.KeyEvent.wRepeatCount=1;key.Event.KeyEvent.wVirtualKeyCode='V';
@@ -843,42 +843,42 @@ static void run_case(unsigned mode,unsigned round)
             CHECK(WriteConsoleInputW(channel->input_handle,&key,1,&written) && written==1);
             CHECK(WaitForSingleObject(frontend_session_ready(test_frontend),5000)==WAIT_OBJECT_0);
             ZeroMemory(&request.state,sizeof(request.state));
-            request.sequence=3;request.operation=CONSOLE_IO_READ_INPUT;request.state.count=1;
-            peer_io(TRUE,&request,CONSOLE_IO_REQUEST_HEADER_BYTES);
-            peer_io(FALSE,&reply,CONSOLE_IO_REPLY_HEADER_BYTES);
+            request.sequence=3;request.operation=COMPAT_CONSOLE_IO_READ_INPUT;request.state.count=1;
+            peer_io(TRUE,&request,COMPAT_CONSOLE_IO_REQUEST_HEADER_BYTES);
+            peer_io(FALSE,&reply,COMPAT_CONSOLE_IO_REPLY_HEADER_BYTES);
             CHECK(reply.result && reply.sequence==3 && reply.state.count==1 &&
-                reply.bytes==sizeof(console_io_input));
+                reply.bytes==sizeof(compat_console_io_input));
             peer_io(FALSE,&received,reply.bytes);
             CHECK(received.type==KEY_EVENT && received.event.key.virtual_key=='V' && received.event.key.character==L'v');
             if(!round) {
-                console_io_input original=received;
-                request.sequence=4;request.operation=CONSOLE_IO_READ_INPUT;
-                peer_request(&request);peer_io(FALSE,&reply,CONSOLE_IO_REPLY_HEADER_BYTES);
+                compat_console_io_input original=received;
+                request.sequence=4;request.operation=COMPAT_CONSOLE_IO_READ_INPUT;
+                peer_request(&request);peer_io(FALSE,&reply,COMPAT_CONSOLE_IO_REPLY_HEADER_BYTES);
                 CHECK(reply.result && !reply.state.count && !reply.bytes);
-                request.sequence=5;request.operation=CONSOLE_IO_PREPEND_KEYS;
+                request.sequence=5;request.operation=COMPAT_CONSOLE_IO_PREPEND_KEYS;
                 request.state.count=1;request.bytes=sizeof(received);request.data=(BYTE *)&received;
-                peer_request(&request);peer_io(FALSE,&reply,CONSOLE_IO_REPLY_HEADER_BYTES);
+                peer_request(&request);peer_io(FALSE,&reply,COMPAT_CONSOLE_IO_REPLY_HEADER_BYTES);
                 CHECK(reply.result && reply.state.count==1);
-                request.sequence=6;request.operation=CONSOLE_IO_READ_INPUT;
+                request.sequence=6;request.operation=COMPAT_CONSOLE_IO_READ_INPUT;
                 request.bytes=0;peer_request(&request);
-                peer_io(FALSE,&reply,CONSOLE_IO_REPLY_HEADER_BYTES);
+                peer_io(FALSE,&reply,COMPAT_CONSOLE_IO_REPLY_HEADER_BYTES);
                 CHECK(reply.result && reply.state.count==1 && reply.bytes==sizeof(received));
                 peer_io(FALSE,&received,reply.bytes);
                 CHECK(!memcmp(&received,&original,sizeof(received)));
                 puts("PASS authenticated wire return preserves the exact key");
             }
-            struct {console_native_frame frame; CHAR_INFO cells[80*25];} output={
+            struct {compat_console_native_frame frame; CHAR_INFO cells[80*25];} output={
                 .frame={.state={.width=80,.height=25,.right=79,.bottom=24,.cursor_size=25,.cursor_visible=1,
                     .pointer_x=-1,.pointer_y=-1,.attribute=7},.rows={(1u<<25)-1}}};
             output.cells[0].Char.UnicodeChar='K';output.cells[1].Char.UnicodeChar='!';
-            console_video_description d={.kind=CONSOLE_VIDEO_NATIVE,.width=80,.height=25,.stride=320,.depth=32,.bytes=sizeof output};
-            request.sequence=round ? 4 : 7;request.operation=CONSOLE_IO_VIDEO_BEGIN;
-            request.state=(console_io_state){.mode=1};request.data=(BYTE *)&d;request.bytes=sizeof d;
-            peer_request(&request);peer_io(FALSE,&reply,CONSOLE_IO_REPLY_HEADER_BYTES);
+            compat_console_video_description d={.kind=COMPAT_CONSOLE_VIDEO_NATIVE,.width=80,.height=25,.stride=320,.depth=32,.bytes=sizeof output};
+            request.sequence=round ? 4 : 7;request.operation=COMPAT_CONSOLE_IO_VIDEO_BEGIN;
+            request.state=(compat_console_io_state){.mode=1};request.data=(BYTE *)&d;request.bytes=sizeof d;
+            peer_request(&request);peer_io(FALSE,&reply,COMPAT_CONSOLE_IO_REPLY_HEADER_BYTES);
             CHECK(reply.result && reply.sequence==request.sequence && !reply.bytes);
-            ++request.sequence;request.operation=CONSOLE_IO_VIDEO_DATA;
+            ++request.sequence;request.operation=COMPAT_CONSOLE_IO_VIDEO_DATA;
             request.data=(BYTE *)&output;request.bytes=sizeof output;
-            peer_request(&request);peer_io(FALSE,&reply,CONSOLE_IO_REPLY_HEADER_BYTES);
+            peer_request(&request);peer_io(FALSE,&reply,COMPAT_CONSOLE_IO_REPLY_HEADER_BYTES);
             CHECK(reply.result && reply.sequence==request.sequence && !reply.bytes && channel->video.published_serial==1);
             puts("PASS queued input is consumed and the following output completes on the real variable-record channel");
         }
@@ -886,7 +886,7 @@ static void run_case(unsigned mode,unsigned round)
         /* Real channel callback reads frontend policy under the I/O lock.
          * CAI switches the current text frame immediately. */
         unsigned selection;
-        request.sequence=2;request.operation=CONSOLE_IO_READ_INPUT;
+        request.sequence=2;request.operation=COMPAT_CONSOLE_IO_READ_INPUT;
         for(selection=0;selection<3;++selection) {
             BOOL wanted=selection==1;
             ULONGLONG deadline=GetTickCount64()+5000;
@@ -902,7 +902,7 @@ static void run_case(unsigned mode,unsigned round)
                     console_key(VK_CONTROL,0x1d,FALSE,0),
                     console_key('X',0x2d,TRUE,0)
                 };
-                console_io_input received[4];DWORD written;
+                compat_console_io_input received[4];DWORD written;
                 keys[7].Event.KeyEvent.uChar.UnicodeChar=L'x';
                 CHECK(WriteConsoleInputW(channel->input_handle,keys,2,&written) && written==2);
                 CHECK(WaitForSingleObject(frontend_session_ready(test_frontend),50)==WAIT_TIMEOUT);
@@ -912,7 +912,7 @@ static void run_case(unsigned mode,unsigned round)
                 request.state.mode=0;request.state.count=4;
                 do {
                     peer_request(&request);
-                    peer_io(FALSE,&reply,CONSOLE_IO_REPLY_HEADER_BYTES);
+                    peer_io(FALSE,&reply,COMPAT_CONSOLE_IO_REPLY_HEADER_BYTES);
                     CHECK(reply.result && reply.state.count<=request.state.count && reply.bytes==reply.state.count*sizeof(*received));
                     if(reply.bytes)peer_io(FALSE,received+total,reply.bytes);
                     total+=reply.state.count;
@@ -923,15 +923,15 @@ static void run_case(unsigned mode,unsigned round)
                     Sleep(10);
                 }while(GetTickCount64()<deadline);
                 /* X follows CAI in the retiring reader. Never replay it into Window. */
-                CHECK(total==1 && received[0].type==CONSOLE_INPUT_FRAME_MOUSE &&
+                CHECK(total==1 && received[0].type==COMPAT_CONSOLE_INPUT_FRAME_MOUSE &&
                       received[0].event.frame.action==CONSOLE_MOUSE_ENTER &&
                       received[0].event.frame.width && received[0].event.frame.height);
                 CHECK(reply.state.input==1);
                 request.state.count=0;
             } else if(selection==2){HWND w=FindWindowW(L"LibKvmWindow",NULL);CHECK(w && PostMessageW(w,WM_CLOSE,0,0));}
             do {
-                peer_io(TRUE,&request,(DWORD)offsetof(console_io_request,data));
-                peer_io(FALSE,&reply,(DWORD)offsetof(console_io_reply,data));
+                peer_io(TRUE,&request,(DWORD)offsetof(compat_console_io_request,data));
+                peer_io(FALSE,&reply,(DWORD)offsetof(compat_console_io_reply,data));
                 CHECK(reply.result && !reply.bytes);++request.sequence;
                 if(reply.state.input==wanted)break;
                 Sleep(10);
@@ -943,8 +943,8 @@ static void run_case(unsigned mode,unsigned round)
         /* Acknowledged normal output followed by peer EOF races owner stop. */
         CHECK(CloseHandle(peer));peer=NULL;
     } else if(mode==3) {
-        request.sequence=2;request.bytes=CONSOLE_IO_MAX_DATA_BYTES+1;
-        peer_io(TRUE,&request,(DWORD)offsetof(console_io_request,data));
+        request.sequence=2;request.bytes=COMPAT_CONSOLE_IO_MAX_DATA_BYTES+1;
+        peer_io(TRUE,&request,(DWORD)offsetof(compat_console_io_request,data));
         CHECK(WaitForSingleObject(thread,5000)==WAIT_OBJECT_0);
         CHECK(GetExitCodeThread(thread,&exit_code) && exit_code==ERROR_INVALID_DATA);
         CHECK(WaitForSingleObject(ready,0)==WAIT_OBJECT_0);
@@ -957,38 +957,38 @@ static void run_case(unsigned mode,unsigned round)
     } else if(mode==5) {
         HANDLE acquired=CreateEventW(NULL,TRUE,FALSE,NULL),contender;
         CHECK(acquired);
-        request.sequence=2;request.operation=CONSOLE_IO_SNAPSHOT_BEGIN;
-        peer_io(TRUE,&request,(DWORD)offsetof(console_io_request,data));
-        peer_io(FALSE,&reply,(DWORD)offsetof(console_io_reply,data));
+        request.sequence=2;request.operation=COMPAT_CONSOLE_IO_SNAPSHOT_BEGIN;
+        peer_io(TRUE,&request,(DWORD)offsetof(compat_console_io_request,data));
+        peer_io(FALSE,&reply,(DWORD)offsetof(compat_console_io_reply,data));
         CHECK(reply.result && channel->snapshot && reply.state.width>0 && reply.state.cursor_size);
-        console_io_state header=reply.state;
+        compat_console_io_state header=reply.state;
         contender=CreateThread(NULL,0,snapshot_contender,acquired,0,NULL);CHECK(contender);
         CHECK(WaitForSingleObject(acquired,0)==WAIT_TIMEOUT);
-        request.sequence=3;request.operation=CONSOLE_IO_READ_CELLS_W;
+        request.sequence=3;request.operation=COMPAT_CONSOLE_IO_READ_CELLS_W;
         request.state.width=request.state.height=1;
-        peer_request(&request);peer_io(FALSE,&reply,CONSOLE_IO_REPLY_HEADER_BYTES);
-        CHECK(reply.result && reply.bytes==sizeof(console_io_cell));
-        console_io_cell first;
+        peer_request(&request);peer_io(FALSE,&reply,COMPAT_CONSOLE_IO_REPLY_HEADER_BYTES);
+        CHECK(reply.result && reply.bytes==sizeof(compat_console_io_cell));
+        compat_console_io_cell first;
         peer_io(FALSE,&first,reply.bytes);
         CHECK(first.character=='K');
-        request.state=(console_io_state){0};
+        request.state=(compat_console_io_state){0};
         CHECK(WaitForSingleObject(acquired,0)==WAIT_TIMEOUT);
-        request.sequence=4;request.operation=CONSOLE_IO_SNAPSHOT_END;
-        peer_io(TRUE,&request,(DWORD)offsetof(console_io_request,data));
-        peer_io(FALSE,&reply,(DWORD)offsetof(console_io_reply,data));
+        request.sequence=4;request.operation=COMPAT_CONSOLE_IO_SNAPSHOT_END;
+        peer_io(TRUE,&request,(DWORD)offsetof(compat_console_io_request,data));
+        peer_io(FALSE,&reply,(DWORD)offsetof(compat_console_io_reply,data));
         CHECK(reply.result && !channel->snapshot && !memcmp(&header,&reply.state,sizeof header));
         CHECK(WaitForSingleObject(acquired,5000)==WAIT_OBJECT_0);
         CHECK(WaitForSingleObject(contender,5000)==WAIT_OBJECT_0);
         CloseHandle(contender);ResetEvent(acquired);
-        request.sequence=5;request.operation=CONSOLE_IO_SNAPSHOT_BEGIN;
-        peer_io(TRUE,&request,(DWORD)offsetof(console_io_request,data));
-        peer_io(FALSE,&reply,(DWORD)offsetof(console_io_reply,data));
+        request.sequence=5;request.operation=COMPAT_CONSOLE_IO_SNAPSHOT_BEGIN;
+        peer_io(TRUE,&request,(DWORD)offsetof(compat_console_io_request,data));
+        peer_io(FALSE,&reply,(DWORD)offsetof(compat_console_io_reply,data));
         CHECK(reply.result && channel->snapshot);
         contender=CreateThread(NULL,0,snapshot_contender,acquired,0,NULL);CHECK(contender);
         CHECK(WaitForSingleObject(acquired,0)==WAIT_TIMEOUT);
         if(round&1) {
             request.sequence=6;request.operation=38; /* Retired peer activation. */
-            peer_io(TRUE,&request,(DWORD)offsetof(console_io_request,data));
+            peer_io(TRUE,&request,(DWORD)offsetof(compat_console_io_request,data));
             CHECK(WaitForSingleObject(thread,5000)==WAIT_OBJECT_0);
             CHECK(GetExitCodeThread(thread,&exit_code) && exit_code==ERROR_INVALID_DATA);
         } else { CloseHandle(peer);peer=NULL; }
@@ -1000,18 +1000,18 @@ static void run_case(unsigned mode,unsigned round)
         if(!round)puts("PASS channel snapshot blocks concurrent screen owner until END; EOF and invalid activation release held lock");
     }
     if(mode==6) {
-        console_io_cell replacement={'R',0x4f};
-        console_video_description d={.kind=CONSOLE_VIDEO_SNAPSHOT,.width=80,.height=25,.stride=320,.depth=32,.bytes=8000};
-        request.sequence=2;request.operation=CONSOLE_IO_VIDEO_BEGIN;
-        request.state=(console_io_state){.mode=1};request.bytes=sizeof d;
+        compat_console_io_cell replacement={'R',0x4f};
+        compat_console_video_description d={.kind=COMPAT_CONSOLE_VIDEO_SNAPSHOT,.width=80,.height=25,.stride=320,.depth=32,.bytes=8000};
+        request.sequence=2;request.operation=COMPAT_CONSOLE_IO_VIDEO_BEGIN;
+        request.state=(compat_console_io_state){.mode=1};request.bytes=sizeof d;
         memcpy(request.data,&d,sizeof d);peer_request(&request);
-        peer_io(FALSE,&reply,(DWORD)offsetof(console_io_reply,data));CHECK(reply.result);
-        request.sequence=3;request.operation=CONSOLE_IO_VIDEO_DATA;
+        peer_io(FALSE,&reply,(DWORD)offsetof(compat_console_io_reply,data));CHECK(reply.result);
+        request.sequence=3;request.operation=COMPAT_CONSOLE_IO_VIDEO_DATA;
         request.bytes=sizeof replacement;
         memcpy(request.data,&replacement,sizeof replacement);
         peer_request(&request); /* No intermediate ACK. Prove the prefix arrived before EOF. */
-        request.sequence=4;request.operation=CONSOLE_IO_BARRIER;request.bytes=0;
-        peer_request(&request);peer_io(FALSE,&reply,CONSOLE_IO_REPLY_HEADER_BYTES);
+        request.sequence=4;request.operation=COMPAT_CONSOLE_IO_BARRIER;request.bytes=0;
+        peer_request(&request);peer_io(FALSE,&reply,COMPAT_CONSOLE_IO_REPLY_HEADER_BYTES);
         CHECK(reply.sequence==4 && !reply.result && reply.error==ERROR_BUSY);
         CloseHandle(peer);peer=NULL;
         CHECK(WaitForSingleObject(thread,5000)==WAIT_OBJECT_0);
@@ -1083,8 +1083,8 @@ static int run_private_desktop(const char *report,const char *mode)
 }
 static int management_return(void)
 {
-    frontend_session *frontend=NULL;frontend_video video={0};
-    console_video_description description={4,2,4,8,8,{0}};
+    frontend_session *frontend=NULL;compat_console_frontend_video video={0};
+    compat_console_video_description description={4,2,4,8,8,{0}};
     BYTE pixels[8]={1,1,1,1,1,1,1,1};
     HANDLE input=NULL,output=NULL;DWORD before,after;HWND window=NULL;
     ULONGLONG deadline;
@@ -1107,7 +1107,7 @@ static int management_return(void)
     CHECK(!frontend_session_retire(frontend,FALSE));
     CHECK(!IsWindow(window));
     CHECK(!frontend_session_destroy(frontend));
-    frontend_video_dispose(&video);CloseHandle(input);CloseHandle(output);
+    compat_console_frontend_video_dispose(&video);CloseHandle(input);CloseHandle(output);
     fprintf(private_report ? private_report : stdout,
         "PASS management return restores mode, closes CAI, rejects late owner/video and permits terminal disposal\n");
     return 0;
@@ -1118,38 +1118,38 @@ static void cell_is(const CHAR_INFO *cells,WORD at,WCHAR want,WORD attr)
     CHECK(cells && cells[at].Char.UnicodeChar==want && cells[at].Attributes==attr);
 }
 
-static DWORD op(frontend_session *s,DWORD code,console_io_state state,void *p,DWORD bytes)
+static DWORD op(frontend_session *s,DWORD code,compat_console_io_state state,void *p,DWORD bytes)
 {
-    BYTE scratch[CONSOLE_IO_TILE_BYTES];
-    return fixture_send(s,&(console_io_request){.operation=code,.state=state,.bytes=bytes,.data=p},&(console_io_reply){.data=scratch});
+    BYTE scratch[COMPAT_CONSOLE_IO_TILE_BYTES];
+    return fixture_send(s,&(compat_console_io_request){.operation=code,.state=state,.bytes=bytes,.data=p},&(compat_console_io_reply){.data=scratch});
 }
 static void test_standalone(unsigned step)
 {
     frontend_session *s=test_frontend;
-    console_video_description d={.kind=CONSOLE_VIDEO_TEXT_FRAME,.width=80,.height=25,.stride=80*step};
-    d.bytes=sizeof(console_text_style)+d.stride*d.height;
-    console_text_style *style=calloc(1,d.bytes);
+    compat_console_video_description d={.kind=COMPAT_CONSOLE_VIDEO_TEXT_FRAME,.width=80,.height=25,.stride=80*step};
+    d.bytes=sizeof(compat_console_text_style)+d.stride*d.height;
+    compat_console_text_style *style=calloc(1,d.bytes);
     CHECK(style);
     style->font_height=16;style->cursor_visible=1;
     style->cursor_column=3;style->cursor_row=24;style->cursor_height=4;
     BYTE *text=(BYTE *)(style+1);
     for(unsigned i=0;i<80*25;i++){text[i*step]=' ';text[i*step+1]=7;}
     text[0]='K';text[1]=0x1e;
-    if(step==3)text[2]=CONSOLE_TEXT_UNDERLINE;
+    if(step==3)text[2]=COMPAT_CONSOLE_TEXT_UNDERLINE;
     CHECK(!fixture_attach(s));
     CHECK(!fixture_publish(s,1,&d,style));
     CHECK(!fixture_drain(s));
     CHECK(s->video.published_serial==1 && !s->video.pending);
-    CHECK(!op(s,CONSOLE_IO_SNAPSHOT_BEGIN,(console_io_state){0},NULL,0));
-    CHECK(!op(s,CONSOLE_IO_SNAPSHOT_END,(console_io_state){0},NULL,0));
+    CHECK(!op(s,COMPAT_CONSOLE_IO_SNAPSHOT_BEGIN,(compat_console_io_state){0},NULL,0));
+    CHECK(!op(s,COMPAT_CONSOLE_IO_SNAPSHOT_END,(compat_console_io_state){0},NULL,0));
     CHAR_INFO *page=s->grid.cells;
     WORD attr=(WORD)(0x1e|(step==3 ? COMMON_LVB_UNDERSCORE : 0));
     cell_is(page,0,L'K',attr);
     DWORD next=2;
     if(step==3){
-        text[2]=CONSOLE_TEXT_STYLE_MASK+1;
+        text[2]=COMPAT_CONSOLE_TEXT_STYLE_MASK+1;
         CHECK(fixture_publish(s,next++,&d,style)==ERROR_INVALID_DATA);
-        text[2]=CONSOLE_TEXT_UNDERLINE;
+        text[2]=COMPAT_CONSOLE_TEXT_UNDERLINE;
     }
     DWORD revision=s->video.configuration_serial;
     CHECK(revision);
@@ -1174,19 +1174,19 @@ static void test_standalone(unsigned step)
     /* Display-only frames stay independent of handoff allocation. */
     fail_allocate=TRUE;
     CHECK(!fixture_drain(s) && fail_allocate);
-    CHECK(op(s,CONSOLE_IO_SNAPSHOT_BEGIN,(console_io_state){0},NULL,0)==ERROR_OUTOFMEMORY && !fail_allocate);
+    CHECK(op(s,COMPAT_CONSOLE_IO_SNAPSHOT_BEGIN,(compat_console_io_state){0},NULL,0)==ERROR_OUTOFMEMORY && !fail_allocate);
     CHECK(s->grid.deferred && s->grid.cells==page && !s->video.pending && !s->snapshot);
     cell_is(page,0,L'K',attr);
 #endif
     CHECK(!fixture_drain(s) && s->video.published_serial==next && s->video.configuration_serial==revision+1);
-    CHECK(!op(s,CONSOLE_IO_SNAPSHOT_BEGIN,(console_io_state){0},NULL,0));
-    CHECK(!op(s,CONSOLE_IO_SNAPSHOT_END,(console_io_state){0},NULL,0));
+    CHECK(!op(s,COMPAT_CONSOLE_IO_SNAPSHOT_BEGIN,(compat_console_io_state){0},NULL,0));
+    CHECK(!op(s,COMPAT_CONSOLE_IO_SNAPSHOT_END,(compat_console_io_state){0},NULL,0));
     cell_is(s->grid.cells,0,L'N',attr);
     CHECK(s->grid.state.x==7 && s->grid.state.y==24);
     text[0]='R';
     CHECK(!fixture_publish(s,++next,&d,style));
-    CHECK(!op(s,CONSOLE_IO_SNAPSHOT_BEGIN,(console_io_state){0},NULL,0));
-    CHECK(!op(s,CONSOLE_IO_SNAPSHOT_END,(console_io_state){0},NULL,0));
+    CHECK(!op(s,COMPAT_CONSOLE_IO_SNAPSHOT_BEGIN,(compat_console_io_state){0},NULL,0));
+    CHECK(!op(s,COMPAT_CONSOLE_IO_SNAPSHOT_END,(compat_console_io_state){0},NULL,0));
     cell_is(s->grid.cells,0,L'R',attr);
     text[0]='F';style->cursor_visible=0;style->cursor_column=12;
     CHECK(!fixture_publish(s,++next,&d,style));
@@ -1198,17 +1198,17 @@ static void test_standalone(unsigned step)
 static void test_transactions(void)
 {
     frontend_session *s=test_frontend;
-    console_io_state empty={0};
+    compat_console_io_state empty={0};
     test_standalone(2);
     test_standalone(3);
     CHECK(!fixture_attach(s));
     CHECK(fixture_attach(s)==ERROR_BUSY);
     CHECK(fixture_prepare(s,(COORD){80,0})==ERROR_INVALID_DATA);
-    char title[]="nested title",copy[CONSOLE_IO_TITLE_BYTES];
-    CHECK(!op(s,CONSOLE_IO_PUBLISH_TITLE_A,empty,title,sizeof title));
+    char title[]="nested title",copy[COMPAT_CONSOLE_IO_TITLE_BYTES];
+    CHECK(!op(s,COMPAT_CONSOLE_IO_PUBLISH_TITLE_A,empty,title,sizeof title));
     ntcon_finish(s);CHECK(!fixture_attach(s));
-    console_io_reply r={.data=(BYTE *)copy};
-    CHECK(!fixture_send(s,&(console_io_request){.operation=CONSOLE_IO_GET_HANDOFF_TITLE_A},&r));
+    compat_console_io_reply r={.data=(BYTE *)copy};
+    CHECK(!fixture_send(s,&(compat_console_io_request){.operation=COMPAT_CONSOLE_IO_GET_HANDOFF_TITLE_A},&r));
     CHECK(r.bytes==sizeof title && !strcmp(title,copy));
     DWORD serial=0;
     for(int rows=25;rows<=28;rows+=3){
@@ -1216,13 +1216,13 @@ static void test_transactions(void)
         CHAR_INFO *page=s->grid.cells;
         CHAR_INFO cells[80*30]={0};
         cells[161]=(CHAR_INFO){.Char.UnicodeChar='K',.Attributes=0x1e};
-        console_video_description snapshot={.kind=CONSOLE_VIDEO_SNAPSHOT,.width=80,.height=30,.depth=32,
+        compat_console_video_description snapshot={.kind=COMPAT_CONSOLE_VIDEO_SNAPSHOT,.width=80,.height=30,.depth=32,
             .stride=320,.bytes=sizeof cells,.palette={0,0x11aa55+(DWORD)rows}};
-        console_io_state end={.width=80,.height=30,.x=7,.y=rows+1,.cursor_size=25,.cursor_visible=1,
+        compat_console_io_state end={.width=80,.height=30,.x=7,.y=rows+1,.cursor_size=25,.cursor_visible=1,
             .pointer_x=-1,.pointer_y=-1,.right=79,.top=2,.bottom=rows+1,.attribute=7};
         /* A visible update carries only the changed rows. A snapshot must be complete. */
-        struct {console_native_frame f;CHAR_INFO cells[80*28];} visible={.f.state=end};
-        console_video_description d={.kind=CONSOLE_VIDEO_NATIVE,.width=80,.height=rows,.stride=320,.depth=32};
+        struct {compat_console_native_frame f;CHAR_INFO cells[80*28];} visible={.f.state=end};
+        compat_console_video_description d={.kind=COMPAT_CONSOLE_VIDEO_NATIVE,.width=80,.height=rows,.stride=320,.depth=32};
         visible.f.rows[0]=(1u<<rows)-1;
         visible.cells[1]=(CHAR_INFO){.Char.UnicodeChar='J',.Attributes=0x1e};
         visible.cells[80].Char.UnicodeChar='R';
@@ -1238,15 +1238,15 @@ static void test_transactions(void)
         visible.f.rows[0]=0;d.bytes=sizeof visible.f;
         CHECK(!fixture_publish(s,++serial,&d,&visible) && !fixture_drain(s));
         CHECK(s->grid.cells==page && s->grid.deferred && !s->video.pending);
-        CHECK(!op(s,CONSOLE_IO_SNAPSHOT_BEGIN,empty,NULL,0));
-        CHECK(!op(s,CONSOLE_IO_SNAPSHOT_END,empty,NULL,0));
+        CHECK(!op(s,COMPAT_CONSOLE_IO_SNAPSHOT_BEGIN,empty,NULL,0));
+        CHECK(!op(s,COMPAT_CONSOLE_IO_SNAPSHOT_END,empty,NULL,0));
         page=s->grid.cells;SMALL_RECT view=s->grid.view;
         cell_is(page,1,L'K',0x1e);cell_is(page,80,L'R',0);
         CHECK(s->grid.state.x==7 && s->grid.state.y==rows-1);
         for(unsigned pass=0;pass<5;++pass){
             end.mode=++serial;end.count=0;
-            CHECK(!op(s,CONSOLE_IO_VIDEO_BEGIN,end,&snapshot,sizeof snapshot));
-            CHECK(!op(s,CONSOLE_IO_VIDEO_DATA,end,cells,sizeof *cells));
+            CHECK(!op(s,COMPAT_CONSOLE_IO_VIDEO_BEGIN,end,&snapshot,sizeof snapshot));
+            CHECK(!op(s,COMPAT_CONSOLE_IO_VIDEO_DATA,end,cells,sizeof *cells));
             CHECK(s->grid.cells==page && !memcmp(&s->grid.view,&view,sizeof view));
             CHECK(fixture_drain(s)==ERROR_BUSY);
             if(pass){
@@ -1255,13 +1255,13 @@ static void test_transactions(void)
                 if(pass==1)end.right=80;
                 if(pass==2)s->video.configuration_serial=MAXDWORD;
                 BYTE *staged=s->video.pending;
-                DWORD rc=op(s,CONSOLE_IO_VIDEO_DATA,end,cells+1,sizeof cells-sizeof *cells);
+                DWORD rc=op(s,COMPAT_CONSOLE_IO_VIDEO_DATA,end,cells+1,sizeof cells-sizeof *cells);
                 if(pass==4){CHECK(!rc && s->grid.cells==(CHAR_INFO *)staged);break;}
                 CHECK(rc==(pass==2?ERROR_ARITHMETIC_OVERFLOW:ERROR_INVALID_DATA));
                 CHECK(!s->video.pending && s->grid.cells==page && !memcmp(&s->grid.view,&view,sizeof view));
                 end.right=79;s->video.configuration_serial=revision;
             }
-            CHECK(!op(s,CONSOLE_IO_PUBLICATION_ABORT,empty,NULL,0));
+            CHECK(!op(s,COMPAT_CONSOLE_IO_PUBLICATION_ABORT,empty,NULL,0));
             CHECK(!s->video.pending && s->grid.cells==page);
         }
         CHECK(!fixture_drain(s));
@@ -1388,7 +1388,7 @@ int main(int argc,char **argv)
     if(argc==2 && !strcmp(argv[1],"--stop-join")) {
         frontend_base_service scope={0};
         frontend_session *channel;
-        console_io_request request={0};HANDLE worker,stop_thread;
+        compat_console_io_request request={0};HANDLE worker,stop_thread;
         channel_stop_test stopping={0};
         DWORD error;
         held_dispatch=CreateEventW(NULL,TRUE,FALSE,NULL);
@@ -1399,9 +1399,9 @@ int main(int argc,char **argv)
             &worker,SYNCHRONIZE,FALSE,0));
         channel=open_test_channel(&scope,worker);
         CHECK(channel->input.attached);
-        request.version=CONSOLE_IO_VERSION;request.generation=fixture_frontend.generation;
-        request.sequence=1;request.operation=CONSOLE_IO_BARRIER;
-        peer_io(TRUE,&request,(DWORD)offsetof(console_io_request,data));
+        request.version=COMPAT_CONSOLE_IO_VERSION;request.generation=fixture_frontend.generation;
+        request.sequence=1;request.operation=COMPAT_CONSOLE_IO_BARRIER;
+        peer_io(TRUE,&request,(DWORD)offsetof(compat_console_io_request,data));
         CHECK(WaitForSingleObject(held_dispatch,1000)==WAIT_OBJECT_0);
         stopping.base=&scope;stopping.entered=CreateEventW(NULL,TRUE,FALSE,NULL);
         CHECK(stopping.entered);

@@ -14,10 +14,10 @@ static lib_key_event transition(WORD scan, WORD vk, BOOL extended)
 
 static DWORD keys(frontend_session *s,INPUT_RECORD *out)
 {
-    console_io_input items[16];
+    compat_console_io_input items[16];
     DWORD count=receive_records(s,items,ARRAYSIZE(items));
     for(DWORD i=0;i<count;i++)
-        assert(items[i].type==KEY_EVENT && ntcon_worker_decode_input(items+i,out+i));
+        assert(items[i].type==KEY_EVENT && compat_console_ntcon_worker_decode_input(items+i,out+i));
     return count;
 }
 static void translate(frontend_session *s,kvm_types_input_event *e,DWORD mods,HKL layout,
@@ -278,10 +278,10 @@ static void owner_transitions(void)
     /* Returning an unused make transfers it even if the physical key is
        released while the graphics reader is still detached. */
     e.data.key=transition(0x37,VK_SNAPSHOT,TRUE);
-    console_io_input make;
+    compat_console_io_input make;
     assert(!input_event(&s,&e,TRUE,layout,0) && receive_records(&s,&make,1)==1);
-    console_io_request q={.operation=CONSOLE_IO_PREPEND_KEYS,.state.count=1,.data=(BYTE *)&make};
-    console_io_reply r={0};
+    compat_console_io_request q={.operation=COMPAT_CONSOLE_IO_PREPEND_KEYS,.state.count=1,.data=(BYTE *)&make};
+    compat_console_io_reply r={0};
     assert(!input_op(&s,&q,&r) && r.state.count==1);
     input_finish(&s);
     s.frame=&(kvm_types_window_frame){.graphics=&(kvm_types_window_graphics_frame){0}};
@@ -359,18 +359,18 @@ static void transitions(void)
     assert(!out[1].Event.KeyEvent.bKeyDown && out[1].Event.KeyEvent.dwControlKeyState==(NUMLOCK_ON|ENHANCED_KEY));
     assert(!input_reset(&s) && !keys(&s,out));
     puts("PASS input reset: source isolation, rejected sink, idempotence and live-source reuse");
-    console_io_input record={.type=KEY_EVENT,.event.key={1,3,VK_RCONTROL,0,0,RIGHT_CTRL_PRESSED}};
+    compat_console_io_input record={.type=KEY_EVENT,.event.key={1,3,VK_RCONTROL,0,0,RIGHT_CTRL_PRESSED}};
     assert(!input_emit(&s,record) && !input_emit(&s,record));
     record.event.key.virtual_key=VK_PACKET;record.event.key.character='a';
     assert(!input_emit(&s,record));
     assert(keys(&s,out)==3 && !input_reset(&s) && keys(&s,out)==1);
     assert(!out->Event.KeyEvent.bKeyDown && out->Event.KeyEvent.wRepeatCount==1 &&
         out->Event.KeyEvent.wVirtualKeyCode==VK_RCONTROL && !(out->Event.KeyEvent.dwControlKeyState&ENHANCED_KEY));
-    record=(console_io_input){.type=KEY_EVENT,.event.key={1,1,VK_CONTROL,0xe01d,0,RIGHT_CTRL_PRESSED}};
+    record=(compat_console_io_input){.type=KEY_EVENT,.event.key={1,1,VK_CONTROL,0xe01d,0,RIGHT_CTRL_PRESSED}};
     assert(!input_emit(&s,record) && keys(&s,out)==1);
     assert(!input_reset(&s) && keys(&s,out)==1 && (out->Event.KeyEvent.dwControlKeyState&ENHANCED_KEY));
     /* A short read must keep the reset live through the scanless-key range. */
-    console_io_input first,letter={.type=KEY_EVENT,.event.key={1,2,'X',0,L'x'}};
+    compat_console_io_input first,letter={.type=KEY_EVENT,.event.key={1,2,'X',0,L'x'}};
     assert(!input_emit(&s,record) && !input_emit(&s,letter) && keys(&s,out)==2 && !input_reset(&s));
     assert(receive_records(&s,&first,1)==1 && first.event.key.scan==0xe01d && !first.event.key.key_down);
     assert(WaitForSingleObject(ready,0)==WAIT_OBJECT_0 && keys(&s,out)==1);

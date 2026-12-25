@@ -15,7 +15,7 @@ typedef struct {DWORD style;} WW,*PWW;
 #include "parameter_types.h"
 #include "mvdm-host/wow32/wparam.h"
 typedef struct _TD *PTD;
-#include "compat/private/wow_message_lifetime.h"
+#include "compat/xp-abi/wow_message_lifetime.h"
 #include "parameter_map_records.h"
 /* Address-only out-of-scope families; actual invocation is a fixture failure. */
 BOOL FASTCALL WM32Create(LPWM32MSGPARAMEX p){(void)p;ExitProcess(90);}

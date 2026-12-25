@@ -56,19 +56,19 @@ extern LONG VdmQueryFreeVirtualMemory(ULONG *bytes, ULONG *largest);
 #define DOMAIN(name) mvdm_softpc_wow_page_domain_##name
 #define CHECK(c) do { if(!(c)){fprintf(stderr,"window-borrow:%u: %s error=%lu\n",__LINE__,#c,GetLastError());return FALSE;} } while(0)
 #include "wow_window_procedure_entry.h"
-#include "compat/include/wow_user_session_binding.h"
-#include "wow_user_object_bindings.h"
+#include "compat/wow/wow_user_session_binding_interface.h"
+#include "../../../src/compat/xp-abi/wow_user_object_bindings.h"
 #include "wowuserp.h"
 #include "wow_user_thunk_scope.h"
-#include "wow_user_native_call.h"
-BOOL WINAPI wow_get_class_info(HINSTANCE,LPCSTR,LPWNDCLASSA);
-PVOID WINAPI wow_user_borrow_window(HWND);
-PVOID WINAPI wow_borrow_mark(void);
-VOID WINAPI wow_borrow_pop(PVOID);
+#include "../../../src/compat/wow/wow_user_native_call_interface.h"
+BOOL WINAPI compat_wow_get_class_info(HINSTANCE,LPCSTR,LPWNDCLASSA);
+PVOID WINAPI compat_wow_user_borrow_window(HWND);
+PVOID WINAPI compat_wow_borrow_mark(void);
+VOID WINAPI compat_wow_borrow_pop(PVOID);
 static unsigned depth,callbacks;
 static DWORD WINAPI observe_callback(HWND w,UINT m,UINT p,LONG l,DWORD procedure,PVOID words)
 {
-    CHECK(procedure==0xd00800aa&&words&&wow_user_borrow_window(w)==words);
+    CHECK(procedure==0xd00800aa&&words&&compat_wow_user_borrow_window(w)==words);
     NT_TIB *stack=(NT_TIB *)NtCurrentTeb();
     CHECK((ULONG_PTR)words>=(ULONG_PTR)stack->StackLimit&&(ULONG_PTR)words<(ULONG_PTR)stack->StackBase);
     PWW view=words;
@@ -77,8 +77,8 @@ static DWORD WINAPI observe_callback(HWND w,UINT m,UINT p,LONG l,DWORD procedure
     if(!depth++){
         view->hMod16=42;
         CHECK(SendMessageA(w,m,p+1,l)==18);
-        CHECK(wow_user_borrow_window(w)==words&&view->hMod16==42);
-    }else CHECK(wow_user_borrow_window(GetDesktopWindow()));
+        CHECK(compat_wow_user_borrow_window(w)==words&&view->hMod16==42);
+    }else CHECK(compat_wow_user_borrow_window(GetDesktopWindow()));
     --depth;
     return p;
 }
@@ -87,17 +87,17 @@ static BOOL verify_dispatch(HWND w)
     wow_window_dispatch_target target={0xd00800aa,observe_callback,TRUE},out={0};
     WNDPROC proc=wow_window_entry_for_guest(&target);
     CHECK(proc&&wow_window_entry_for_guest(&target)==proc);
-    CHECK(wow_window_entry_guest_target(proc,&out)&&out.callback==observe_callback&&out.procedure==target.procedure);
-    CHECK(!wow_window_entry_guest_target((WNDPROC)((BYTE *)proc+1),&out));
+    CHECK(compat_wow_window_entry_guest_target(proc,&out)&&out.callback==observe_callback&&out.procedure==target.procedure);
+    CHECK(!compat_wow_window_entry_guest_target((WNDPROC)((BYTE *)proc+1),&out));
     WNDPROC old=(WNDPROC)SetWindowLongA(w,GWL_WNDPROC,(LONG)proc);
     CHECK(old&&SendMessageA(w,WM_APP+1,17,0)==17&&callbacks==2);
     CHECK(SetWindowLongA(w,GWL_WNDPROC,(LONG)old)==(LONG)proc);
-    CHECK(!wow_user_borrow_window(w)&&GetLastError()==ERROR_INVALID_STATE);
-    PVOID scope=wow_borrow_mark();
-    PVOID words=wow_user_borrow_window(w);
-    CHECK(words&&wow_user_borrow_window(w)==words);
-    wow_borrow_pop(scope);
-    CHECK(!wow_user_borrow_window(w));
+    CHECK(!compat_wow_user_borrow_window(w)&&GetLastError()==ERROR_INVALID_STATE);
+    PVOID scope=compat_wow_borrow_mark();
+    PVOID words=compat_wow_user_borrow_window(w);
+    CHECK(words&&compat_wow_user_borrow_window(w)==words);
+    compat_wow_borrow_pop(scope);
+    CHECK(!compat_wow_user_borrow_window(w));
     HWND guest=wow_user_window_public_guest_handle(w);
     CHECK((ULONG)guest==LOWORD(w)&&wow_user_window_public_handle(guest)==w);
     return TRUE;
@@ -116,7 +116,7 @@ static DWORD WINAPI lifetime(HWND w,UINT m,UINT p,LONG l,DWORD code,PVOID words)
     switch(m){
     case WM_NCCREATE:
         CHECK(phase==0&&wow_user_window_public_handle((HWND)(ULONG)LOWORD(w))==w);
-        CHECK(words&&wow_user_borrow_window(w)==words);
+        CHECK(words&&compat_wow_user_borrow_window(w)==words);
         if(!((CREATESTRUCTA*)l)->lpCreateParams){
             refused=w;
             return FALSE;
@@ -128,9 +128,9 @@ static DWORD WINAPI lifetime(HWND w,UINT m,UINT p,LONG l,DWORD code,PVOID words)
         phase=2;
         break;
     case WM_APP+8:
-        CHECK(phase==2&&words&&wow_user_borrow_window(w)==words);
+        CHECK(phase==2&&words&&compat_wow_user_borrow_window(w)==words);
         CHECK(DestroyWindow(w)&&phase==4);
-        CHECK(!wow_user_borrow_window(w)&&GetLastError()==ERROR_INVALID_WINDOW_HANDLE);
+        CHECK(!compat_wow_user_borrow_window(w)&&GetLastError()==ERROR_INVALID_WINDOW_HANDLE);
         return 37;
     case WM_DESTROY:
         CHECK(phase==2);
@@ -159,7 +159,7 @@ BOOL __cdecl verify_class_dispatch(HWND first,const WNDCLASSA *wc)
     CHECK(!SendMessageA(w,WM_APP+8,0,0)&&IsWindow(w));
     CHECK(wow_user_set_procedure(w,FALSE,(DWORD)entry,FALSE,&guest)==(DWORD)standard_proc&&!guest);
     CHECK(SendMessageA(w,WM_APP+8,0,0)==37&&!IsWindow(w));
-    CHECK(!DOMAIN(window_handle)(LOWORD(w))&&!wow_user_borrow_window(first));
+    CHECK(!DOMAIN(window_handle)(LOWORD(w))&&!compat_wow_user_borrow_window(first));
     CHECK(wow_user_set_procedure(first,TRUE,(DWORD)wc->lpfnWndProc,TRUE,&guest)==target.procedure&&guest);
     fprintf(stderr,"WOW_CLASS_DISPATCH_OK\n");
     return TRUE;
@@ -197,20 +197,20 @@ static BOOL verify_classes(HWND owner)
     WNDCLASSA wc={0},native={0},copy={0};
     const char *classes[]={"BUTTON","COMBOBOX","EDIT","LISTBOX","MDICLIENT","SCROLLBAR","STATIC","#32770"};
     for(unsigned i=0;i<ARRAYSIZE(classes);++i){
-        CHECK(GetClassInfoA(NULL,classes[i],&native)&&wow_get_class_info(NULL,classes[i],&copy));
+        CHECK(GetClassInfoA(NULL,classes[i],&native)&&compat_wow_get_class_info(NULL,classes[i],&copy));
         CHECK(native.lpfnWndProc==copy.lpfnWndProc&&native.cbWndExtra==copy.cbWndExtra);
     }
     wc.hInstance=GetModuleHandleA(NULL);wc.lpfnWndProc=(WNDPROC)0xd00821ef;
     wc.lpszClassName="PrivateWOWBorrow";
     WC words={0,7,0x44};
-    ATOM a=wow_user_register_class(&wc,(DWORD*)&words);
-    CHECK(a&&!wow_user_register_class(&wc,(DWORD*)&words));
-    CHECK(wow_get_class_info(wc.hInstance,wc.lpszClassName,&copy)&&copy.lpfnWndProc==wc.lpfnWndProc);
-    PWC state=wow_user_class_words(wc.hInstance,MAKEINTATOM(a));
+    ATOM a=compat_wow_user_register_class(&wc,(DWORD*)&words);
+    CHECK(a&&!compat_wow_user_register_class(&wc,(DWORD*)&words));
+    CHECK(compat_wow_get_class_info(wc.hInstance,wc.lpszClassName,&copy)&&copy.lpfnWndProc==wc.lpfnWndProc);
+    PWC state=compat_wow_user_class_words(wc.hInstance,MAKEINTATOM(a));
     CHECK(state&&state->iClsExtra==7&&state->hMod16==0x44);
-    CHECK(!wow_user_class_words(NULL,wc.lpszClassName));
-    wow_user_class_cleanup(wc.hInstance);
-    CHECK(!wow_user_class_words(wc.hInstance,wc.lpszClassName)&&!GetClassInfoA(wc.hInstance,wc.lpszClassName,&copy));
+    CHECK(!compat_wow_user_class_words(NULL,wc.lpszClassName));
+    compat_wow_user_class_cleanup(wc.hInstance);
+    CHECK(!compat_wow_user_class_words(wc.hInstance,wc.lpszClassName)&&!GetClassInfoA(wc.hInstance,wc.lpszClassName,&copy));
     wc.lpfnWndProc=standard_proc;
     CHECK(RegisterClassA(&wc));
     HWND a1=CreateWindowA(wc.lpszClassName,"",WS_CHILD,0,0,20,20,owner,NULL,wc.hInstance,NULL);
@@ -231,7 +231,7 @@ static DWORD WINAPI dialog_cb(HWND w,UINT m,UINT p,LONG l,DWORD proc,PVOID words
 {
     if(m!=WM_INITDIALOG)return 0;
     initial=w;
-    wow_user_runtime_thread *t=wow_user_runtime_current();
+    compat_wow_user_runtime_thread *t=wow_user_runtime_current();
     if(!t||!t->exclusive_held||!!t->call!=(l==2)||!words||!(((PWW)words)->state&WF_DIALOG_WINDOW)||
         wow_user_window_public_handle((HWND)(ULONG)LOWORD(w))!=w)dialog_failed=TRUE;
     if(l==2)EndDialog(w,47);
@@ -244,12 +244,12 @@ static BOOL verify_dialogs(HWND owner)
     HINSTANCE module=GetModuleHandle(NULL);
     wow_window_dispatch_target t={0xd00800ee,dialog_cb,TRUE};
     WNDPROC entry=wow_window_entry_for_guest(&t);
-    CHECK(entry&&!wow_user_create_dialog(module,&data.d,1,owner,entry,0,0)&&GetLastError()==ERROR_INVALID_DATA);
-    HWND w=wow_user_create_dialog(module,&data.d,sizeof data,owner,entry,0,SCDLG_ANSI);
+    CHECK(entry&&!compat_wow_user_create_dialog(module,&data.d,1,owner,entry,0,0)&&GetLastError()==ERROR_INVALID_DATA);
+    HWND w=compat_wow_user_create_dialog(module,&data.d,sizeof data,owner,entry,0,SCDLG_ANSI);
     CHECK(w&&w==initial&&IsWindow(w)&&DestroyWindow(w));
     for(DWORD flags=0;flags<=SCDLG_NOREVALIDATE;flags+=SCDLG_NOREVALIDATE){
         initial=NULL;
-        w=wow_user_create_dialog(module,&data.d,sizeof data,owner,entry,1,flags);
+        w=compat_wow_user_create_dialog(module,&data.d,sizeof data,owner,entry,1,flags);
         CHECK(initial&&!IsWindow(initial)&&w==(flags?initial:NULL));
     }
     for(int f=0;f<=SCDLG_ANSI;f+=SCDLG_ANSI){
@@ -267,34 +267,34 @@ static LRESULT CALLBACK observe_hook(int code,WPARAM wp,LPARAM lp)
 {
     CWPSTRUCT *send=(CWPSTRUCT*)lp;
     if(code==HC_ACTION&&send->hwnd==child&&send->message==WM_APP+4){
-        PVOID mark=wow_borrow_mark();
-        if(wow_user_borrow_window(parent)==parent_words&&wow_user_borrow_window(child))++overlaps;
-        wow_borrow_pop(mark);
+        PVOID mark=compat_wow_borrow_mark();
+        if(compat_wow_user_borrow_window(parent)==parent_words&&compat_wow_user_borrow_window(child))++overlaps;
+        compat_wow_borrow_pop(mark);
     }
     return CallNextHookEx(NULL,code,wp,lp);
 }
 static ULONG WINAPI fault_thunk(struct _VDMFRAME *frame)
 {
-    if(wow_user_borrow_window(parent))RaiseException(0xe0111234,0,0,NULL);
+    if(compat_wow_user_borrow_window(parent))RaiseException(0xe0111234,0,0,NULL);
     return 0;
 }
 static ULONG WINAPI inner_thunk(struct _VDMFRAME *frame)
 {
-    CHECK(wow_user_borrow_window(parent)==parent_words);
-    CHECK(wow_user_borrow_window(child));
+    CHECK(compat_wow_user_borrow_window(parent)==parent_words);
+    CHECK(compat_wow_user_borrow_window(child));
     HHOOK hook=SetWindowsHookExA(WH_CALLWNDPROC,observe_hook,NULL,GetCurrentThreadId());
     CHECK(hook);
     SendMessageA(child,WM_APP+4,0,0);
     CHECK(UnhookWindowsHookEx(hook)&&overlaps==1&&DestroyWindow(child));
-    CHECK(!wow_user_borrow_window(child)&&GetLastError()==ERROR_INVALID_WINDOW_HANDLE);
+    CHECK(!compat_wow_user_borrow_window(child)&&GetLastError()==ERROR_INVALID_WINDOW_HANDLE);
     SetLastError(ERROR_IO_PENDING);
     return 5;
 }
 static ULONG WINAPI outer_thunk(struct _VDMFRAME *frame)
 {
-    parent_words=wow_user_borrow_window(parent);
+    parent_words=compat_wow_user_borrow_window(parent);
     CHECK(parent_words&&wow_user_invoke_thunk(inner_thunk,frame)==5&&GetLastError()==ERROR_IO_PENDING);
-    CHECK(wow_user_borrow_window(parent)==parent_words);
+    CHECK(compat_wow_user_borrow_window(parent)==parent_words);
     return 3;
 }
 static BOOL verify_graph(HWND w)
@@ -305,18 +305,18 @@ static BOOL verify_graph(HWND w)
     CHECK(child&&GetParent(child)==w&&GetDlgItem(w,17)==child&&IsChild(w,child));
     CHECK(SetPropA(child,"owner",w)&&GetPropA(child,"owner")==w&&RemovePropA(child,"owner")==w);
     CHECK(wow_user_invoke_thunk(outer_thunk,(struct _VDMFRAME*)frame)==3);
-    CHECK(!wow_user_borrow_window(w)&&!GetDlgItem(w,17));
+    CHECK(!compat_wow_user_borrow_window(w)&&!GetDlgItem(w,17));
     BOOL caught=FALSE;
     __try {wow_user_invoke_thunk(fault_thunk,(struct _VDMFRAME*)frame);}
     __except(GetExceptionCode()==0xe0111234?EXCEPTION_EXECUTE_HANDLER:EXCEPTION_CONTINUE_SEARCH){caught=TRUE;}
-    CHECK(caught&&!wow_user_borrow_window(w)&&GetLastError()==ERROR_INVALID_STATE);
-    wow_user_native_call a,b;
-    wow_user_runtime_thread *thread=wow_user_runtime_current();
-    CHECK(wow_user_native_call_begin(&a)&&!thread->exclusive_held);
-    CHECK(wow_user_native_call_begin(&b)&&thread->call==&b&&!wow_user_native_call_end(&a));
-    CHECK(wow_user_native_call_end(&b)&&wow_user_native_call_end(&a)&&thread->exclusive_held);
+    CHECK(caught&&!compat_wow_user_borrow_window(w)&&GetLastError()==ERROR_INVALID_STATE);
+    compat_wow_user_native_call a,b;
+    compat_wow_user_runtime_thread *thread=wow_user_runtime_current();
+    CHECK(compat_wow_user_native_call_begin(&a)&&!thread->exclusive_held);
+    CHECK(compat_wow_user_native_call_begin(&b)&&thread->call==&b&&!compat_wow_user_native_call_end(&a));
+    CHECK(compat_wow_user_native_call_end(&b)&&compat_wow_user_native_call_end(&a)&&thread->exclusive_held);
     thread->terminal_exit=TRUE;
-    CHECK(!wow_user_native_call_begin(&a)&&!thread->call&&thread->exclusive_held);
+    CHECK(!compat_wow_user_native_call_begin(&a)&&!thread->call&&thread->exclusive_held);
     thread->terminal_exit=FALSE;
     fprintf(stderr,"WOW_NATIVE_GRAPH_OK\n");
     return TRUE;
@@ -379,7 +379,7 @@ static int run_fixture(void)
     if (!ntvdm_dpmi_initialize()) goto done;
     stage = "unbound-rejection";
     if (mvdm_softpc_wow_page_domain_enter() ||
-        mvdm_softpc_wow_page_domain_active() ||
+        compat_wow_softpc_wow_page_domain_active() ||
         fixture_page_guest_teb() != 0u) goto done;
     stage = "session";
     session_initialize(&owner, 41u);
@@ -395,7 +395,7 @@ static int run_fixture(void)
     /* sas_init owns the native arena; sas_term retires it once. */
     stage = "real-mode-rejection";
     if (mvdm_softpc_wow_page_domain_enter() ||
-        mvdm_softpc_wow_page_domain_active()) goto done;
+        compat_wow_softpc_wow_page_domain_active()) goto done;
     original_gdt = c_getGDT_BASE();
     original_gdt_limit = c_getGDT_LIMIT();
     stage = "dosx-gdt";
@@ -410,7 +410,7 @@ static int run_fixture(void)
     c_sas_enable_20_bit_wrapping();
     stage = "a20-rejection";
     if (mvdm_softpc_wow_page_domain_enter() ||
-        mvdm_softpc_wow_page_domain_active()) goto done;
+        compat_wow_softpc_wow_page_domain_active()) goto done;
     c_sas_disable_20_bit_wrapping();
     /* A20 toggling changes the high-memory alias. Seed the source view only
      * after DOSX's A20 state is established, as in the real startup path. */
@@ -427,11 +427,11 @@ static int run_fixture(void)
     /* The inner domain uses the existing host resource owner, not product
      * session layout. Closed registration must roll back before publication. */
     stage = "domain-registration-closed";
-    owner.host_context.state = COMPAT_HOST_CONTEXT_COMPLETED;
+    owner.host_context.state = COMPAT_WORKER_HOST_CONTEXT_COMPLETED;
     {
         int rejected = !mvdm_softpc_wow_page_domain_enter() &&
-            !mvdm_softpc_wow_page_domain_active();
-        owner.host_context.state = COMPAT_HOST_CONTEXT_ACTIVE;
+            !compat_wow_softpc_wow_page_domain_active();
+        owner.host_context.state = COMPAT_WORKER_HOST_CONTEXT_ACTIVE;
         if (!rejected) goto done;
     }
     stage = "domain-admission";
@@ -456,14 +456,14 @@ static int run_fixture(void)
     {
         compat_host_context foreign = {0};
         int rejected;
-        if (!compat_host_context_unbind(&owner.host_context)) goto done;
-        if (!compat_host_context_bind(&foreign)) {
-            (void)compat_host_context_bind(&owner.host_context);
+        if (!COMPAT_WORKER_HOST_CONTEXT_UNBIND(&owner.host_context)) goto done;
+        if (!COMPAT_WORKER_HOST_CONTEXT_BIND(&foreign)) {
+            (void)COMPAT_WORKER_HOST_CONTEXT_BIND(&owner.host_context);
             goto done;
         }
         rejected = !mvdm_softpc_wow_page_domain_enter();
-        (void)compat_host_context_unbind(&foreign);
-        if (!compat_host_context_bind(&owner.host_context) || !rejected) goto done;
+        (void)COMPAT_WORKER_HOST_CONTEXT_UNBIND(&foreign);
+        if (!COMPAT_WORKER_HOST_CONTEXT_BIND(&owner.host_context) || !rejected) goto done;
     }
     stage = "client-view";
     teb = fixture_page_guest_teb();
@@ -537,10 +537,10 @@ static int run_fixture(void)
         !mvdm_softpc_wow_page_domain_reenter_protected() ||
         c_getGDT_BASE() != wow_gdt) goto done;
     stage="native-window-identity";
-    wow_user_runtime runtime={0};
-    wow_user_runtime_thread local={0},*slot=wow_user_runtime_current();
+    compat_wow_user_runtime runtime={0};
+    compat_wow_user_runtime_thread local={0},*slot=wow_user_runtime_current();
     if(!slot){
-        if(!wow_user_runtime_bind(&local,&runtime,NULL,NULL))goto done;
+        if(!compat_wow_user_runtime_bind(&local,&runtime,NULL,NULL))goto done;
         slot=&local;
     }
     if(!wow_user_runtime_enter(slot))goto done;
@@ -562,7 +562,7 @@ done:
     if (session_thread_current() == &owner) (void)session_thread_unbind(&owner);
     if (session_valid(&owner) && !session_dispose_with_reason(&owner,NULL,NULL)) {stage="session-dispose"; passed = 0;}
     if(shutdown_window&&(fixture_page_is_observed((ULONG)shutdown_window)||!DestroyWindow(shutdown_window))){stage="destroy-window";passed=0;}
-    if (mvdm_softpc_wow_page_domain_active() ||
+    if (compat_wow_softpc_wow_page_domain_active() ||
         fixture_page_guest_teb()) passed = 0;
     if (sas_started) sas_term();
     if (!passed) {

@@ -8,11 +8,11 @@
     fprintf(stderr, "%d: %s\n", __LINE__, #condition); exit(1); \
 } } while (0)
 
-struct compat_guest_drives { DWORD mask; };
-static compat_guest_drives base = {4}, clone, unmapped;
-static guest_select_fn select_context;
-static guest_environment_fn select_drive;
-void compat_guest_fs_drive_provider(guest_environment_fn selector)
+struct compat_guest_fs_drives { DWORD mask; };
+static compat_guest_fs_drives base = {4}, clone, unmapped;
+static compat_guest_fs_select_fn select_context;
+static compat_guest_fs_environment_fn select_drive;
+void compat_guest_fs_drive_provider(compat_guest_fs_environment_fn selector)
 {
     select_drive = selector;
 }
@@ -24,12 +24,12 @@ static SIZE_T slot_bytes;
 static unsigned swaps, closes, reboots;
 static BOOL active, select_child, fail_registration, fail_clone, refuse_reboot;
 
-DWORD compat_guest_drives_mask(const compat_guest_drives *context)
+DWORD compat_guest_fs_drives_mask(const compat_guest_fs_drives *context)
 {
     return context->mask;
 }
 
-DWORD compat_guest_drives_clone_context(const compat_guest_drives *source, compat_guest_drives **result)
+DWORD compat_guest_fs_drives_clone_context(const compat_guest_fs_drives *source, compat_guest_fs_drives **result)
 {
     CHECK(source == &base && *result == NULL);
     if (fail_clone) return ERROR_NOT_ENOUGH_MEMORY;
@@ -37,7 +37,7 @@ DWORD compat_guest_drives_clone_context(const compat_guest_drives *source, compa
     return ERROR_SUCCESS;
 }
 
-void compat_guest_drives_close(compat_guest_drives *context)
+void compat_guest_fs_drives_close(compat_guest_fs_drives *context)
 {
     if (context) {
         CHECK(context == &clone);
@@ -45,7 +45,7 @@ void compat_guest_drives_close(compat_guest_drives *context)
     }
 }
 
-void compat_guest_fs_select_provider(guest_select_fn provider, void *argument)
+void compat_guest_fs_select_provider(compat_guest_fs_select_fn provider, void *argument)
 {
     select_context = provider;
     select_argument = argument;
@@ -108,7 +108,7 @@ void NIDDB_System_Reboot(void)
 
 static DWORD WINAPI foreign_thread(void *unused)
 {
-    compat_guest_drives *selected = &base;
+    compat_guest_fs_drives *selected = &base;
     unsigned before = swaps;
     (void)unused;
     CHECK(select_context(select_argument, &selected) == ERROR_ACCESS_DENIED && !selected);
@@ -120,7 +120,7 @@ static DWORD WINAPI foreign_thread(void *unused)
 
 int main(void)
 {
-    compat_guest_drives *selected = NULL;
+    compat_guest_fs_drives *selected = NULL;
     HANDLE worker;
     DWORD exit_code;
     CHECK(!ntvdm_guest_fs_instances_begin(NULL) && !select_context && select_drive && !select_drive());

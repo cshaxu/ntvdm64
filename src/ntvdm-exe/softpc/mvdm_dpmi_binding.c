@@ -1,5 +1,5 @@
 #include "mvdm_dpmi_binding.h"
-#include "compat/include/mvdm_cpu_access.h"
+#include "compat/guest-memory/mvdm_cpu_access_interface.h"
 #include "compat/include/guest_memory_access.h"
 
 /* Symbols linked from the x86 CPU, SAS and host islands. */
@@ -51,7 +51,7 @@ static unsigned __cdecl operation(void)
 
 BOOL ntvdm_dpmi_initialize(void)
 {
-    static const mvdm_cpu_access providers = {
+    static const compat_guest_memory_cpu_access providers = {
         ccpu_capture_debug_context, ccpu_restore_debug_context, ccpu_apply_debug_context,
         c_sas_memory_size, c_getPG, c_getVM, c_getCPL, selector_outside_GDT_LDT,
         ccpu_read_descriptor_fields, c_getMSW, c_getEFLAGS, host_DelayHwInterrupt,
@@ -67,5 +67,5 @@ BOOL ntvdm_dpmi_initialize(void)
         CALLF, mvdm_softpc_guest_memory_copy_from,
         mvdm_softpc_guest_memory_copy_to, mapping_failed, c_getDS, c_getES
     };
-    return mvdm_cpu_access_install(&providers);
+    return compat_guest_memory_cpu_access_install(&providers);
 }

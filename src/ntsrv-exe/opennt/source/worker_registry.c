@@ -132,10 +132,10 @@ DWORD watch_claim(Peer *p)
         w->kind=p->reservation_kind;w->native_gui_launcher=p->native_gui_launcher;
         w->native_launch_type=p->native_request_type;
         if(p->process.fVDM){
-            Reg *prev=OpenNtBaseBindProcessRegistry(&s->registry);
+            compat_base_registry_ref *prev=compat_base_bind_process_registry(&s->registry);
             NTSTATUS rc=BaseSrvUpdateVDMSequenceNumber(p->wow?BINARY_TYPE_WIN16:BINARY_TYPE_DOS,
                 p->console,p->task,p->process.ClientId.UniqueProcess);
-            OpenNtBaseBindProcessRegistry(prev);
+            compat_base_bind_process_registry(prev);
             if(rc)error=RtlNtStatusToDosError(rc);
         }
         if(!error){

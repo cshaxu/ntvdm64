@@ -6,28 +6,28 @@
  * independently verify grid operations. Host input is the test oracle. */
 typedef struct {
     HANDLE input,output;
-    frontend_video video;
+    compat_console_frontend_video video;
     frontend_session session;
 } frontend_console;
 static BOOL dos_active,text_required;
 static DWORD prepare_error,prepare_calls;
 
-static DWORD client_input(frontend_console *c,const console_io_request *q,console_io_reply *r)
+static DWORD client_input(frontend_console *c,const compat_console_io_request *q,compat_console_io_reply *r)
 {
-    INPUT_RECORD records[CONSOLE_IO_INPUT_CAPACITY]={0};
+    INPUT_RECORD records[COMPAT_CONSOLE_IO_INPUT_CAPACITY]={0};
     DWORD n=0;
-    if(q->operation==CONSOLE_IO_PREPEND_KEYS) {
+    if(q->operation==COMPAT_CONSOLE_IO_PREPEND_KEYS) {
         typedef BOOL (WINAPI *prepend_fn)(HANDLE,PINPUT_RECORD,DWORD,LPDWORD);
         prepend_fn put=(prepend_fn)GetProcAddress(GetModuleHandleW(L"kernel32.dll"),"WriteConsoleInputVDMW");
         if(!put)return ERROR_CALL_NOT_IMPLEMENTED;
-        const console_io_input *wire=(const void *)q->data;
+        const compat_console_io_input *wire=(const void *)q->data;
         for(DWORD i=0;i<q->state.count;i++)
-            if(wire[i].type!=KEY_EVENT || !ntcon_worker_decode_input(wire+i,records+i))return ERROR_INVALID_DATA;
+            if(wire[i].type!=KEY_EVENT || !compat_console_ntcon_worker_decode_input(wire+i,records+i))return ERROR_INVALID_DATA;
         if(!put(c->input,records,q->state.count,&n))return GetLastError();
     }else{
         if(!GetNumberOfConsoleInputEvents(c->input,&n))return GetLastError();
         if(n && !ReadConsoleInputW(c->input,records,min(n,q->state.count),&n))return GetLastError();
-        console_io_input *wire=(void *)r->data;
+        compat_console_io_input *wire=(void *)r->data;
         r->bytes=n*sizeof(*wire);
         memset(wire,0,r->bytes);
         for(DWORD i=0;i<n;i++)memcpy(wire+i,records+i,sizeof(*records));
@@ -36,7 +36,7 @@ static DWORD client_input(frontend_console *c,const console_io_request *q,consol
     r->state.count=n;
     return 0;
 }
-static DWORD client_apply(frontend_console *c,const console_io_request *q,console_io_reply *r)
+static DWORD client_apply(frontend_console *c,const compat_console_io_request *q,compat_console_io_reply *r)
 {
     frontend_session *s=&c->session;
     if(!s->original){
@@ -46,14 +46,14 @@ static DWORD client_apply(frontend_console *c,const console_io_request *q,consol
     }
     s->window=text_required;
     switch(q->operation) {
-    case CONSOLE_IO_READ_INPUT:case CONSOLE_IO_PREPEND_KEYS:return client_input(c,q,r);
-    case CONSOLE_IO_PRESENT_BARRIER:return 0;
-    case CONSOLE_IO_SET_TITLE_A:case CONSOLE_IO_GET_TITLE_A:
+    case COMPAT_CONSOLE_IO_READ_INPUT:case COMPAT_CONSOLE_IO_PREPEND_KEYS:return client_input(c,q,r);
+    case COMPAT_CONSOLE_IO_PRESENT_BARRIER:return 0;
+    case COMPAT_CONSOLE_IO_SET_TITLE_A:case COMPAT_CONSOLE_IO_GET_TITLE_A:
         return metadata_op(s,q,r);
-    case CONSOLE_IO_VIDEO_BEGIN:return frontend_video_begin(&c->video,q->state.mode,(const void *)q->data);
-    case CONSOLE_IO_VIDEO_TEXT:return frontend_video_text(&c->video,q->state.mode);
-    case CONSOLE_IO_VIDEO_DATA:return frontend_video_data(&c->video,q->state.mode,q->state.count,q->data,q->bytes);
-    case CONSOLE_IO_DOS_SNAPSHOT: {
+    case COMPAT_CONSOLE_IO_VIDEO_BEGIN:return compat_console_frontend_video_begin(&c->video,q->state.mode,(const void *)q->data);
+    case COMPAT_CONSOLE_IO_VIDEO_TEXT:return compat_console_frontend_video_text(&c->video,q->state.mode);
+    case COMPAT_CONSOLE_IO_VIDEO_DATA:return compat_console_test_video_data(&c->video,q->state.mode,q->state.count,q->data,q->bytes);
+    case COMPAT_CONSOLE_IO_DOS_SNAPSHOT: {
         if(!dos_active)abort();
         ++prepare_calls;
         if(prepare_error)return prepare_error;
@@ -62,10 +62,10 @@ static DWORD client_apply(frontend_console *c,const console_io_request *q,consol
     }
     return apply(s,q,r,&(frontend_base_result){TRUE});
 }
-static DWORD frontend_console_dispatch(frontend_console *c,const console_io_request *q,console_io_reply *r)
+static DWORD frontend_console_dispatch(frontend_console *c,const compat_console_io_request *q,compat_console_io_reply *r)
 {
     if(!wire_shape(q))return ERROR_INVALID_DATA;
-    *r=(console_io_reply){.data=r->data};
+    *r=(compat_console_io_reply){.data=r->data};
     r->error=client_apply(c,q,r);
     r->result=!r->error;
     return 0;

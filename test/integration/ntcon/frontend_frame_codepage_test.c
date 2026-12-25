@@ -25,8 +25,8 @@ static FILE *report;
 #define CHECK(x) do{++checks;if(!(x)){++failures;fprintf(report,"FAIL %u %s error=%lu\n",__LINE__,#x,GetLastError());}}while(0)
 int wmain(int argc,WCHAR **argv)
 {
-    frontend_session frontend={0};frontend_video video={0};
-    CHAR_INFO *incoming=NULL;BYTE *payload=NULL;console_text_style *style;
+    frontend_session frontend={0};compat_console_frontend_video video={0};
+    CHAR_INFO *incoming=NULL;BYTE *payload=NULL;compat_console_text_style *style;
     UINT saved;DWORD handles_before=0,handles_after=0;BOOL allocated=FALSE;
     unsigned pass,index;COORD size={80,28},origin={0,0};
     CHAR_INFO cells[80*50];CONSOLE_SCREEN_BUFFER_INFO info;
@@ -45,10 +45,10 @@ int wmain(int argc,WCHAR **argv)
     CHECK(!grid_init(&frontend,frontend.original));
     payload=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,sizeof(*style)+80*50*3);
     CHECK(payload!=NULL);if(!payload)goto done;
-    style=(console_text_style *)payload;style->font_height=16;
+    style=(compat_console_text_style *)payload;style->font_height=16;
     style->cursor_height=4;style->cursor_visible=1;
     style->cursor_column=7;style->cursor_row=27;
-    video.pixels=payload;video.description.kind=CONSOLE_VIDEO_TEXT_FRAME;
+    video.pixels=payload;video.description.kind=COMPAT_CONSOLE_VIDEO_TEXT_FRAME;
     video.description.width=80;video.description.height=28;
     for(pass=0;pass<3;++pass){
         UINT cp=pass ? 850 : 437;unsigned step=pass ? 3 : 2;
@@ -58,7 +58,7 @@ int wmain(int argc,WCHAR **argv)
         video.description.stride=80*step;
         for(index=0;index<80*28;++index){
             BYTE *cell=payload+sizeof(*style)+index*step;
-            cell[0]=0x9b;cell[1]=0x1e;if(step==3)cell[2]=CONSOLE_TEXT_UNDERLINE;
+            cell[0]=0x9b;cell[1]=0x1e;if(step==3)cell[2]=COMPAT_CONSOLE_TEXT_UNDERLINE;
         }
         queries=conversions=0;
         CHECK(grid_stage(&frontend,&video.description,payload)==0);

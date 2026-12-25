@@ -5,7 +5,7 @@
 #include <string.h>
 #include <pif.h>
 #include "nt_pif.h"
-#include "mvdm_softpc_firmware.h"
+#include "../../../../../src/compat/worker/mvdm_softpc_firmware_interface.h"
 /* Explicit PIF names avoid discovery; consumed configuration paths use defaults. */
 static unsigned configConversions;
 uint32_t NtvdmGetSystemDirectoryA(char *path,uint32_t bytes)

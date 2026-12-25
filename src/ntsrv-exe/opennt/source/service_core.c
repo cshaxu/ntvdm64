@@ -6,10 +6,10 @@ Service *OpenNtBaseServiceStart(void)
     Service *s=calloc(1,sizeof(*s));
     if(!s)return NULL;
     s->compare_handles=(SERVICE_COMPARE_HANDLES)GetProcAddress(GetModuleHandleW(L"kernelbase.dll"),"CompareObjectHandles");
-    if(!s->compare_handles || !OpenNtBaseProcessLogon(GetCurrentProcess(),&s->interactive.luid))goto fail;
+    if(!s->compare_handles || !compat_base_process_logon(GetCurrentProcess(),&s->interactive.luid))goto fail;
     s->frontend_lifetime_changed=CreateEventW(NULL,FALSE,FALSE,NULL);
     if(!s->frontend_lifetime_changed || !OpenNtBaseReservationsInitialize(&s->reservations) ||
-       !OpenNtBaseInitializeProcessRegistry(&s->registry))goto fail;
+       !compat_base_initialize_process_registry(&s->registry))goto fail;
     InitializeCriticalSection(&s->lock);
     InitializeConditionVariable(&s->frontend_changed);
     LIST_ENTRY *lists[]={&s->connections,&s->observations,&s->frontend_instances,
@@ -39,7 +39,7 @@ BOOL OpenNtBaseServiceStop(Service *s)
     service_observation_stop(s);
     while(!IsListEmpty(&s->frontend_routes))
         service_delete_frontend(CONTAINING_RECORD(s->frontend_routes.Flink,OPENNT_FRONTEND_ROUTE,link));
-    OpenNtBaseDestroyProcessRegistry(&s->registry);
+    compat_base_destroy_process_registry(&s->registry);
     OpenNtBaseReservationsDestroy(s->reservations);
     DeleteCriticalSection(&BaseSrvDOSCriticalSection);
     DeleteCriticalSection(&BaseSrvWOWCriticalSection);
@@ -64,7 +64,7 @@ DWORD OpenNtBaseServiceRetainPeer(Peer *p,DWORD pid,DWORD gen,HANDLE *h)
 {
     *h=NULL;
     if(!OpenNtBaseServicePeer(p,pid,gen))return ERROR_ACCESS_DENIED;
-    return OpenNtBaseRetainRegisteredProcess(&p->service->registry,pid,gen,h)?0:GetLastError();
+    return compat_base_retain_registered_process(&p->service->registry,pid,gen,h)?0:GetLastError();
 }
 DWORD service_allocate_console(Service *s,HANDLE *out)
 {
@@ -83,16 +83,16 @@ DWORD OpenNtBaseServiceConnect(Service *s,HANDLE process,Peer **result,DWORD *ge
     InitializeListHead(&p->frontend.instance_link);
     EnterCriticalSection(&s->lock);
     DWORD error=0;
-    if(!OpenNtBaseRegisterProcess(&s->registry,&p->process,process))error=GetLastError();
+    if(!compat_base_register_process(&s->registry,&p->process,process))error=GetLastError();
     else{
-        broker_vdm_receipts_initialize(&p->streams,p->process.SequenceNumber);
+        compat_base_broker_vdm_receipts_initialize(&p->streams,p->process.SequenceNumber);
         service_prune_cancelled_frontends(s);
         error=watch_claim(p);
         if(!error){
             InsertTailList(&s->connections,&p->service_link);
             *result=p;*generation=p->process.SequenceNumber;
             WakeAllConditionVariable(&s->frontend_changed);
-        }else OpenNtBaseRemoveProcess(&s->registry,&p->process);
+        }else compat_base_remove_process(&s->registry,&p->process);
     }
     LeaveCriticalSection(&s->lock);
     if(error)free(p);
@@ -110,8 +110,8 @@ DWORD OpenNtBaseServiceDisconnect(Peer *p)
     service_clear_win32records(p);
     release_vdm(p);
     if(p->worker_io_release)CloseHandle(p->worker_io_release);
-    broker_vdm_receipts_drain(&p->streams);
-    OpenNtBaseRemoveProcess(&s->registry,&p->process);
+    compat_base_broker_vdm_receipts_drain(&p->streams);
+    compat_base_remove_process(&s->registry,&p->process);
     service_signal_worker_states(s);
     LeaveCriticalSection(&s->lock);
     free(p);

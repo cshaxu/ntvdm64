@@ -20,11 +20,11 @@ enum { Display=1, Caption=2, Modal=4 };
 struct frontend_session {
     CRITICAL_SECTION lock; /* One pipe reader, including multi-request snapshots. */
     frontend_grid grid;
-    frontend_video video;
+    compat_console_frontend_video video;
     frontend_input input;
     HANDLE input_ready, original, input_handle;
     BOOL bound, snapshot, returned, inherited;
-    char caption[CONSOLE_IO_TITLE_BYTES];
+    char caption[COMPAT_CONSOLE_IO_TITLE_BYTES];
     DWORD holds;
 
     kvm_session *kvm;
@@ -45,15 +45,15 @@ struct frontend_session {
 };
 
 #include "input.inc"
-static DWORD dos_snapshot(frontend_session *,console_io_reply *);
+static DWORD dos_snapshot(frontend_session *,compat_console_io_reply *);
 #include "grid.inc"
 
-static DWORD dos_snapshot(frontend_session *s,console_io_reply *r)
+static DWORD dos_snapshot(frontend_session *s,compat_console_io_reply *r)
 {
-    console_dos_snapshot *page=(void *)r->data;
-    console_io_state *b=&r->state;
+    compat_console_dos_snapshot *page=(void *)r->data;
+    compat_console_io_state *b=&r->state;
     frontend_grid *g=&s->grid;
-    COORD n={80,ntvdm_console_return_height(grid_extent(g->view).Y)};
+    COORD n={80,compat_console_return_height(grid_extent(g->view).Y)};
     *b=g->state;
     DWORD error=snapshot_fit(s->original,g->cells,b,g->view,n,(CHAR_INFO *)page->cells);
     if(error)return error;
@@ -65,13 +65,13 @@ static DWORD dos_snapshot(frontend_session *s,console_io_reply *r)
     b->pointer_y=GetCurrentConsoleFont(s->original,TRUE,&f)?GetConsoleFontSize(s->original,f.nFont).Y:16;
     for(int i=0;i<n.X*n.Y;i+=n.X)
         console_encode_oem_row(b->mode,(const CHAR_INFO *)&page->cells[i],n.X,&page->cells[i]);
-    memset(page,0,offsetof(console_dos_snapshot,cells));
+    memset(page,0,offsetof(compat_console_dos_snapshot,cells));
     page->hwnd=HandleToULong(GetConsoleWindow());
     typedef BOOL (WINAPI *layout_fn)(LPSTR);
     layout_fn query=(layout_fn)GetProcAddress(GetModuleHandleW(L"kernel32"),"GetConsoleKeyboardLayoutNameA");
     if(!query)page->layout_error=ERROR_CALL_NOT_IMPLEMENTED;
     else if(!query(page->layout))page->layout_error=GetLastError();
-    r->bytes=(DWORD)DOS_SNAPSHOT_BYTES(n.Y);
+    r->bytes=(DWORD)COMPAT_CONSOLE_DOS_SNAPSHOT_BYTES(n.Y);
     return 0;
 }
 
@@ -122,31 +122,31 @@ static DWORD publish(frontend_session *s)
     return error?error:SetEvent(s->wake)?0:GetLastError();
 }
 
-static DWORD metadata_op(frontend_session *s,const console_io_request *q,console_io_reply *r)
+static DWORD metadata_op(frontend_session *s,const compat_console_io_request *q,compat_console_io_reply *r)
 {
     char *text=(char *)r->data;
     DWORD n=q->state.count;
     SetLastError(0);
     switch(q->operation){
-    case CONSOLE_IO_WINDOW_MODAL:
+    case COMPAT_CONSOLE_IO_WINDOW_MODAL:
         if(!n || n>(q->state.mode?MAXDWORD-s->holds:s->holds))return ERROR_INVALID_PARAMETER;
         if(s->window)s->changes|=Modal;
         s->holds=q->state.mode?s->holds+n:s->holds-n;
         break;
-    case CONSOLE_IO_PUBLISH_TITLE_A:case CONSOLE_IO_SET_TITLE_A:{
-        BOOL local=q->operation==CONSOLE_IO_SET_TITLE_A;
+    case COMPAT_CONSOLE_IO_PUBLISH_TITLE_A:case COMPAT_CONSOLE_IO_SET_TITLE_A:{
+        BOOL local=q->operation==COMPAT_CONSOLE_IO_SET_TITLE_A;
         if(local && !SetConsoleTitleA((char *)q->data))return GetLastError();
         strncpy_s(s->caption,sizeof s->caption,(char *)q->data,_TRUNCATE);
         s->inherited=!local;
         if(s->window)s->changes|=Caption;
         break;
     }
-    case CONSOLE_IO_GET_HANDOFF_TITLE_A:
+    case COMPAT_CONSOLE_IO_GET_HANDOFF_TITLE_A:
         if(s->inherited)strcpy_s(text,sizeof s->caption,s->caption);
         else if(!GetConsoleTitleA(text,sizeof s->caption) && GetLastError())return GetLastError();
         text[sizeof s->caption-1]=0;
         r->bytes=1+(DWORD)strlen(text);return 0;
-    case CONSOLE_IO_GET_TITLE_A:
+    case COMPAT_CONSOLE_IO_GET_TITLE_A:
         memset(text,0x55,n);
         r->state.count=GetConsoleTitleA(text,n);
         if(n && (!text[0] || r->state.count))r->bytes=min(n,1+r->state.count);
@@ -189,8 +189,8 @@ static DWORD present(frontend_session *s)
         InterlockedCompareExchange(&s->awaiting,0,2);
     }
     if(window && (switching || (s->changes&Caption))){
-        WCHAR wide[CONSOLE_IO_TITLE_BYTES];
-        char utf8[3*CONSOLE_IO_TITLE_BYTES];
+        WCHAR wide[COMPAT_CONSOLE_IO_TITLE_BYTES];
+        char utf8[3*COMPAT_CONSOLE_IO_TITLE_BYTES];
         if(!MultiByteToWideChar(CP_ACP,0,s->caption,-1,wide,ARRAYSIZE(wide)) ||
            !WideCharToMultiByte(CP_UTF8,0,wide,-1,utf8,sizeof utf8,NULL,NULL))return GetLastError();
         size_t end=min(strlen(utf8),KVM_WINDOW_TITLE_CAPACITY-1);
@@ -254,7 +254,7 @@ static DWORD detach(frontend_session *s)
     InterlockedExchange(&s->window,0);
     if(!error)error=status?ERROR_IO_DEVICE:grid_restore(s,s->original);
     grid_dispose(s);
-    frontend_video_dispose(&s->video);
+    compat_console_frontend_video_dispose(&s->video);
     s->frame=NULL;
     s->changes=0;
     return error;

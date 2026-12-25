@@ -40,8 +40,8 @@ int RcMessageBox(USHORT id, CHAR *a, CHAR *b, ULONG flags)
 VOID TerminateVDM(VOID) { abort(); }
 
 VOID cmdGetKbdLayout(VOID);
-BOOL ntvdm_shadow_registry_initialize(VOID);
-VOID ntvdm_shadow_registry_shutdown(VOID);
+BOOL compat_wow_shadow_registry_initialize(VOID);
+VOID compat_wow_shadow_registry_shutdown(VOID);
 
 USHORT getDX(VOID) { return 0; }
 USHORT getDS(VOID) { return 0; }
@@ -96,12 +96,12 @@ static int run_case(LPCSTR module, LPCSTR name, LPCSTR file_text, USHORT expecte
     lstrcpyA(layout_name,name);
     result_dx=0xffffu;
     bPifFastPaste=FALSE;
-    if (!ntvdm_shadow_registry_initialize()) {
+    if (!compat_wow_shadow_registry_initialize()) {
         DeleteFileA(path);
         return 1;
     }
     cmdGetKbdLayout();
-    ntvdm_shadow_registry_shutdown();
+    compat_wow_shadow_registry_shutdown();
     DeleteFileA(path);
     if (result_dx!=expected) return 1;
     printf("S45_CMDKEYB_%s_OK\n",module);
@@ -118,7 +118,7 @@ static int default_kdf_case(void)
     lstrcpyA(slash+1,"NTVDM.REG");
     if (!write_file(ini,"Windows Registry Editor Version 5.00\r\n\r\n"
             "[HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\WOW]\r\n")) return 1;
-    if (!ntvdm_shadow_registry_initialize()) { DeleteFileA(ini);return 1; }
+    if (!compat_wow_shadow_registry_initialize()) { DeleteFileA(ini);return 1; }
     package_directory=TRUE;
     if (!keyboard_fixture_system_directory(expected,MAX_PATH) ||
             !GetSystemDirectoryA(native,sizeof(native)) || !_stricmp(expected,native)) goto done;
@@ -135,7 +135,7 @@ static int default_kdf_case(void)
     result=0;
 done:
     package_directory=FALSE;
-    ntvdm_shadow_registry_shutdown();DeleteFileA(ini);
+    compat_wow_shadow_registry_shutdown();DeleteFileA(ini);
     return result;
 }
 

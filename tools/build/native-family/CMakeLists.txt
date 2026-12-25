@@ -63,7 +63,7 @@ function(family_unit output source flags)
 endfunction()
 
 function(family_compile unit source flags)
-  string(APPEND flags " /I \"${NTVDM_REPO}/src/compat/private\"")
+  string(APPEND flags " /I \"${NTVDM_REPO}/src/compat/xp-abi\"")
   add_library(${unit} OBJECT "${source}")
   set_target_properties(${unit} PROPERTIES EXCLUDE_FROM_ALL TRUE COMPILE_FLAGS "${flags}")
   set(dependencies)

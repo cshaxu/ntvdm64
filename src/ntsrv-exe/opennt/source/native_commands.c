@@ -104,7 +104,7 @@ DWORD OpenNtBaseServiceStartNativeWorker(Peer *c,DWORD pid,DWORD g,DWORD type,HA
     STARTUPINFOW startup={sizeof(startup)};
     startup.dwFlags=STARTF_USESHOWWINDOW;
     startup.wShowWindow=SW_HIDE;
-    error=compat_product_path_w(L"system32\\ntvwm.exe",path,ARRAYSIZE(path));
+    error=compat_guest_fs_product_path_w(L"system32\\ntvwm.exe",path,ARRAYSIZE(path));
     if(!error){
         swprintf_s(line,ARRAYSIZE(line),L"\"%ls\" --id=%lu %ls",path,broker_run16_id,
             text ? L"--cui-worker" : L"--gui-launcher");

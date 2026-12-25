@@ -22,7 +22,7 @@ const bytes = {
     pfnWowIlstrsmp: 8, pfnWOWTellWOWThehDlg: 4, pfnWowTask16SchedNotify: 8
 };
 const source = path.join(root, 'src/mvdm-host/wow32/wow32.c');
-const header = path.join(root, 'src/compat/private/wowuserp.h');
+const header = path.join(root, 'src/compat/xp-abi/wowuserp.h');
 const code = fs.readFileSync(source, 'utf8');
 const declarations = fs.readFileSync(header, 'utf8');
 const table = /typedef\s+struct\s*\{([^{}]*)\}\s*PFNWOWHANDLERSIN/.exec(declarations);

@@ -58,7 +58,7 @@ export function verifyBoundary(graph, products, ninja = readNinja) {
         if (owner === 'lib' || owner === 'kvm') roots.push(aliases);
         return roots;
     };
-    const adapterIncludes = ['include', 'private', 'private/wow32'].map(name => canonical(path.join(src, 'compat', name)));
+    const adapterIncludes = ['include', 'xp-abi', 'wow'].map(name => canonical(path.join(src, 'compat', name)));
     const read = (tool, targets) => ninja(directory, tool, targets).replaceAll('\\', '/').split(/\r?\n/);
     const resolve = value => canonical(path.resolve(directory, value.trim().replace(/^"|"$/g, '')));
 

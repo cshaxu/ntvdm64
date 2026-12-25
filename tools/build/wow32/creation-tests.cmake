@@ -1,8 +1,8 @@
 include("${CMAKE_CURRENT_LIST_DIR}/../SourceProjection.cmake")
 ntvdm_source_projection("creation/creation-menu.inc"
-  "${wow_bindings}/handlers.c" "HMENU WINAPI wow_class_menu(" "" "" TRUE)
+  "${wow_bindings}/handlers.c" "HMENU WINAPI compat_wow_class_menu(" "" "" TRUE)
 ntvdm_source_projection("creation/common.inc"
-  "${wow_private}/commdlg.c" "static const wow_common_dialog_callbacks *callbacks;" "" "" TRUE)
+  "${wow_private}/commdlg.c" "static const compat_wow_common_dialog_callbacks *compat_wow_callbacks;" "" "" TRUE)
 ntvdm_source_projection("creation/hooks.inc"
   "${NTVDM_REPO}/src/mvdm-host/wow32/wowhooks.c" "LONG WINAPI WU32StdHookProc(" "" "" TRUE)
 ntvdm_source_projection("creation/free-idle.inc"

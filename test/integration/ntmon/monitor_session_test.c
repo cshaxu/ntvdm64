@@ -1,7 +1,7 @@
 /* Actual standalone NTMON and package NTSRV, in a test-owned hidden Console.
  * No renderer replacement, arbitrary process lookup or desktop activation. */
 #include <windows.h>
-#include "compat/include/process_path.h"
+#include "compat/base/process_path_interface.h"
 #include <stdio.h>
 #include <psapi.h>
 #include <wchar.h>
@@ -51,7 +51,7 @@ int wmain(int argc,WCHAR **argv)
     BOOL allocated=AllocConsole();
     REQUIRE(argc==1 || argc==2);
     if(argc==2)REQUIRE(!wcscpy_s(directory,MAX_PATH,argv[1]));
-    else REQUIRE(!compat_image_path(NULL,directory));
+    else REQUIRE(!compat_base_image_path(NULL,directory));
     output=CreateFileW(L"CONOUT$",GENERIC_READ|GENERIC_WRITE,FILE_SHARE_READ|FILE_SHARE_WRITE,&inherit,OPEN_EXISTING,0,NULL);
     input=CreateFileW(L"CONIN$",GENERIC_READ|GENERIC_WRITE,FILE_SHARE_READ|FILE_SHARE_WRITE,&inherit,OPEN_EXISTING,0,NULL);
     REQUIRE(output!=INVALID_HANDLE_VALUE && input!=INVALID_HANDLE_VALUE);

@@ -7,7 +7,7 @@
 #include "ntvdm-exe/session/session.h"
 #include "ntvdm-exe/softpc/include/mvdm_softpc_guest_memory.h"
 #include "compat/include/mvdm_softpc_ccpu_wait.h"
-#include "compat/private/wow_callback_frame_lease.h"
+#include "compat/xp-abi/wow_callback_frame_lease.h"
 #undef CreateThread
 extern int fixture_simulation_level(void);
 extern void fixture_thread_exit(void);
@@ -39,7 +39,7 @@ static int fixture_report(const char *text)
 }
 #define puts fixture_report
 BOOL WINAPI wow_user_worker_active(void) {return TRUE;}
-__declspec(noreturn) void WINAPI wow_user_native_call_failed(const char *stage,DWORD error)
+__declspec(noreturn) void WINAPI compat_wow_user_native_call_failed(const char *stage,DWORD error)
 {
     fprintf(stderr,"UNEXPECTED_SELECTOR_FAILURE %s %lu\n",stage,error);ExitProcess(93);
 }
@@ -176,7 +176,7 @@ int main(int argc,char **argv)
     if(argc==2 && !strcmp(argv[1],"--frames"))return frame_cases();
     session_initialize(&owner,447);
     if(!session_select_machine_backend(&owner,SESSION_MACHINE_BACKEND_SOFTPC) || !session_activate(&owner) ||
-            !session_thread_bind(&owner) || !setup_global_data_ptr() || !mvdm_softpc_ccpu_wait_begin())return 2;
+            !session_thread_bind(&owner) || !setup_global_data_ptr() || !compat_worker_ccpu_wait_begin())return 2;
     sas_init(0x200000);
     if(!session_guest_memory_begin(&owner))return 2;
     setup_vga_globals();c_cpu_init();
@@ -193,7 +193,7 @@ int main(int argc,char **argv)
         }
         if(!session_thread_bind(&owner) || !session_guest_memory_begin(&owner))return 2;
     }
-    mvdm_softpc_ccpu_wait_end();sas_term();session_guest_memory_end(&owner);
+    compat_worker_ccpu_wait_end();sas_term();session_guest_memory_end(&owner);
     session_thread_unbind(&owner);session_dispose_with_reason(&owner,NULL,NULL);
     return result;
 }

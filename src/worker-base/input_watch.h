@@ -1,5 +1,5 @@
 #pragma once
-#include "compat/include/input_readiness.h"
+#include "compat/console/input_readiness_interface.h"
 typedef struct worker_base_input_watch worker_base_input_watch;
 typedef DWORD (*worker_base_input_ready_fn)(void *);
 typedef void (*worker_base_input_shutdown_fn)(void *);
@@ -11,5 +11,5 @@ worker_base_input_watch *worker_base_input_watch_create(HANDLE console,HANDLE wo
     worker_base_input_shutdown_fn worker_close,worker_base_input_ready_fn task_close,
     worker_base_input_failure_fn failed,void *context);
 DWORD worker_base_input_watch_bind(worker_base_input_watch *,HANDLE source);
-compat_input_readiness *worker_base_input_watch_readiness(worker_base_input_watch *);
+compat_console_input_readiness *worker_base_input_watch_readiness(worker_base_input_watch *);
 void worker_base_input_watch_destroy(worker_base_input_watch *);

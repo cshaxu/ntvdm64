@@ -1,5 +1,5 @@
 #pragma once
-#include "guest_device_map.h"
-#define NtQueryInformationProcess compat_guest_query_process_information
+#include "../guest-fs/guest_device_map_interface.h"
+#define NtQueryInformationProcess compat_guest_fs_query_process_information
 #include "guest_fs.h"
-#define GetDriveTypeA compat_fs_GetDriveTypeA
+#define GetDriveTypeA compat_guest_fs_get_drive_type_a

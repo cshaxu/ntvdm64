@@ -30,7 +30,7 @@ static DWORD forwarded_size;
 static HBITMAP WINAPI capture_size(HINSTANCE module, LPCSTR name, LPBYTE data, DWORD size)
 {
     forwarded_size = size;
-    return bitmap(module, name, data, size);
+    return compat_wow_bitmap(module, name, data, size);
 }
 
 static const struct {

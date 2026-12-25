@@ -3,7 +3,7 @@
 #include "ntvwm-exe/execution.h"
 #include "ntvwm-exe/console_state.h"
 #include "ntvwm-exe/presentation.h"
-#include "compat/include/publication.h"
+#include "compat/console/publication_interface.h"
 #include "worker-base/input_watch.h"
 #include "native-membership-owner.inc"
 #include "native-guard-owner.inc"
@@ -25,7 +25,7 @@ static void lock_owner(CRITICAL_SECTION *p){(void)p;++locks;}
 static void unlock_owner(CRITICAL_SECTION *p){(void)p;--locks;}
 static void delete_lock(CRITICAL_SECTION *p){(void)p;}
 DWORD ntvwm_console_hide(HWND w){(void)w;return 0;}
-void ntvwm_trace_error(const char *p,DWORD n,DWORD e){(void)p;(void)n;(void)e;}
+void compat_console_ntvwm_trace_error(const char *p,DWORD n,DWORD e){(void)p;(void)n;(void)e;}
 void OpenNtBaseClientStopBrokerWatch(void) {}
 void worker_base_input_watch_destroy(worker_base_input_watch *p){(void)p;++disposed;}
 void ntvwm_presentation_close(ntvwm_presentation *p){(void)p;++disposed;}

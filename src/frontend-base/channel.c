@@ -23,16 +23,16 @@ static DWORD transfer(frontend_base_service *s,BOOL write,void *data,DWORD size)
 
 static DWORD WINAPI read_loop(void *context) {
     frontend_base_service *s=context;
-    console_io_request q={0};
-    BYTE tile[CONSOLE_IO_TILE_BYTES];
+    compat_console_io_request q={0};
+    BYTE tile[COMPAT_CONSOLE_IO_TILE_BYTES];
     DWORD capacity=0,error;
-    for(DWORD next=1;!(error=transfer(s,FALSE,&q,CONSOLE_IO_REQUEST_HEADER_BYTES));next++){
+    for(DWORD next=1;!(error=transfer(s,FALSE,&q,COMPAT_CONSOLE_IO_REQUEST_HEADER_BYTES));next++){
         frontend_base_result result={TRUE,0};
-        console_io_reply r={.data=tile};
-        if(q.version!=CONSOLE_IO_VERSION){error=ERROR_REVISION_MISMATCH;break;}
+        compat_console_io_reply r={.data=tile};
+        if(q.version!=COMPAT_CONSOLE_IO_VERSION){error=ERROR_REVISION_MISMATCH;break;}
         if(!q.generation || q.generation!=s->key->generation){error=ERROR_ACCESS_DENIED;break;}
-        if(q.reserved || q.bytes>CONSOLE_IO_MAX_DATA_BYTES || !q.sequence || q.sequence!=next ||
-           q.operation<CONSOLE_IO_SCREEN_INFO || q.operation==38 || q.operation>CONSOLE_IO_DOS_SNAPSHOT){error=ERROR_INVALID_DATA;break;}
+        if(q.reserved || q.bytes>COMPAT_CONSOLE_IO_MAX_DATA_BYTES || !q.sequence || q.sequence!=next ||
+           q.operation<COMPAT_CONSOLE_IO_SCREEN_INFO || q.operation==38 || q.operation>COMPAT_CONSOLE_IO_DOS_SNAPSHOT){error=ERROR_INVALID_DATA;break;}
         if(q.bytes>capacity){
             free(q.data);
             capacity=q.bytes;
@@ -40,7 +40,7 @@ static DWORD WINAPI read_loop(void *context) {
         }
         if((error=transfer(s,FALSE,q.data,q.bytes)))break;
         if((error=s->ops->dispatch(s->context,&s->cancel,&q,&r,&result)))break;
-        if(q.operation==CONSOLE_IO_READ_INPUT){
+        if(q.operation==COMPAT_CONSOLE_IO_READ_INPUT){
             if(!ResetEvent(s->ready)){error=GetLastError();break;}
             s->pending=WaitForSingleObject(s->input_ready,0)==WAIT_OBJECT_0;
             if(s->pending && !SetEvent(s->ready)){error=GetLastError();break;}
@@ -48,7 +48,7 @@ static DWORD WINAPI read_loop(void *context) {
         if(result.reply){
             if(r.bytes>sizeof(tile) || (r.bytes && !r.data)){error=ERROR_INVALID_DATA;break;}
             r.version=q.version;r.sequence=q.sequence;r.generation=q.generation;
-            if((error=transfer(s,TRUE,&r,CONSOLE_IO_REPLY_HEADER_BYTES)))break;
+            if((error=transfer(s,TRUE,&r,COMPAT_CONSOLE_IO_REPLY_HEADER_BYTES)))break;
             if((error=transfer(s,TRUE,r.data,r.bytes)))break;
         }
         if((error=result.terminal_error))break;

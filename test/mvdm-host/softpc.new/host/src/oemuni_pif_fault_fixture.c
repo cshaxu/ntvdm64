@@ -3,7 +3,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "mvdm_softpc_firmware.h"
+#include "../../../../../src/compat/worker/mvdm_softpc_firmware_interface.h"
 static HFILE WINAPI fault_open(LPCSTR,int);
 static UINT WINAPI fault_read(HFILE,LPVOID,UINT);
 static LONG WINAPI fault_seek(HFILE,LONG,int);

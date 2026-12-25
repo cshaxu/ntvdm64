@@ -1,21 +1,21 @@
 /* Test bridge between native RPC and the actual private process binding.
  * No service policy and no fixture implementation of registry operations. */
 #include "basesrv.h"
-#include "compat/include/base_process.h"
+#include "compat/base/base_process_interface.h"
 #include <base_dispatch.h>
 #include "common/base_srv/base_command.h"
 #include <string.h>
 /* This fixture has one isolated dispatch owner and one pending request. */
 extern PCONSOLERECORD DOSHead;
 #include <stdio.h>
-static OPENNT_BASE_PROCESS_REGISTRY state;
+static compat_base_process_registry state;
 static CSR_PROCESS peer;
 static BOOL registered;
 static CRITICAL_SECTION dispatchLock;
 
 DWORD test_registration_start(void)
 {
-    if (!OpenNtBaseInitializeProcessRegistry(&state)) return GetLastError();
+    if (!compat_base_initialize_process_registry(&state)) return GetLastError();
     InitializeCriticalSection(&dispatchLock);
     BaseSrvVDMInit();
     return 0;
@@ -25,7 +25,7 @@ static NTSTATUS dispatch(BASE_API_MSG *message,PCSR_API_ROUTINE operation)
 {
     CSR_THREAD thread={0};
     PCSR_THREAD previousThread;
-    OPENNT_BASE_PROCESS_REGISTRY *previousRegistry;
+    compat_base_process_registry *previousRegistry;
     NTSTATUS result;
     if (!registered) return STATUS_ACCESS_DENIED;
     thread.Process=&peer;
@@ -33,11 +33,11 @@ static NTSTATUS dispatch(BASE_API_MSG *message,PCSR_API_ROUTINE operation)
     /* This operation has no guest/remote-thread dependency. Do not invent a
      * caller TID from an RPC worker thread ID. */
     EnterCriticalSection(&dispatchLock);
-    previousThread=OpenNtBaseBindServerRequestThread(&thread);
-    previousRegistry=OpenNtBaseBindProcessRegistry(&state);
+    previousThread=compat_server_base_bind_server_request_thread(&thread);
+    previousRegistry=compat_base_bind_process_registry(&state);
     result=OpenNtBaseDispatchOperation((PCSR_API_MSG)message,operation);
-    OpenNtBaseBindProcessRegistry(previousRegistry);
-    OpenNtBaseBindServerRequestThread(previousThread);
+    compat_base_bind_process_registry(previousRegistry);
+    compat_server_base_bind_server_request_thread(previousThread);
     LeaveCriticalSection(&dispatchLock);
     return result;
 }
@@ -84,9 +84,9 @@ DWORD test_registration_retain(HANDLE process, DWORD expectedPid)
 {
     HANDLE retained=NULL;
     DWORD error=0;
-    if (!OpenNtBaseRegisterProcess(&state,&peer,process)) return GetLastError();
+    if (!compat_base_register_process(&state,&peer,process)) return GetLastError();
     registered=TRUE;
-    if (!OpenNtBaseRetainRegisteredProcess(&state,expectedPid,peer.SequenceNumber,&retained)) error=GetLastError();
+    if (!compat_base_retain_registered_process(&state,expectedPid,peer.SequenceNumber,&retained)) error=GetLastError();
     else {
         if (GetProcessId(retained)!=expectedPid) error=ERROR_INVALID_DATA;
         CloseHandle(retained);
@@ -102,10 +102,10 @@ DWORD test_registration_finish(void)
          * incoming attachment has expired, but our owned reference must work. */
         if (GetProcessId(peer.ProcessHandle)!=(DWORD)peer.ClientId.UniqueProcess ||
             WaitForSingleObject(peer.ProcessHandle,0)==WAIT_FAILED) return ERROR_INVALID_HANDLE;
-        if (!OpenNtBaseRemoveProcess(&state,&peer)) return GetLastError();
+        if (!compat_base_remove_process(&state,&peer)) return GetLastError();
         puts("REGISTER retained-after-call=1 drained=1"); fflush(stdout);
     }
-    if (!OpenNtBaseDestroyProcessRegistry(&state)) return GetLastError();
+    if (!compat_base_destroy_process_registry(&state)) return GetLastError();
     DeleteCriticalSection(&dispatchLock);
     return 0;
 }

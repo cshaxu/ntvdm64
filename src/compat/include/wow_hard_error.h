@@ -1,8 +1,8 @@
 #pragma once
 #include <windows.h>
-typedef LONG (WINAPI wow_hard_error_fn)(LONG,ULONG,ULONG,PULONG_PTR,ULONG,PULONG);
-BOOL wow_hard_error_bind(wow_hard_error_fn *);
-wow_hard_error_fn wow_raise_hard_error;
+typedef LONG (WINAPI compat_wow_hard_error_fn)(LONG,ULONG,ULONG,PULONG_PTR,ULONG,PULONG);
+BOOL compat_wow_hard_error_bind(compat_wow_hard_error_fn *);
+compat_wow_hard_error_fn wow_raise_hard_error;
 #ifndef MAXIMUM_HARDERROR_PARAMETERS
 #define MAXIMUM_HARDERROR_PARAMETERS 5
 #endif

@@ -53,7 +53,7 @@ atomic key-return encoding. It retains borrowed pipe/peer/cancel handles and
 owns only its local operation event. Callers keep their locks across exchanges
 and frame transactions. Activation is one attempt; backend retries, binding,
 guest execution, renderer state and lifecycle decisions remain caller-owned.
-Its low-level records live in compat/include/console_io.h and its pipe
+Its low-level records live in compat/console/console_io_interface.h and its pipe
 primitives in lib-win32. The common-console.lib archive packages this B
 implementation. Both worker products use it.
 

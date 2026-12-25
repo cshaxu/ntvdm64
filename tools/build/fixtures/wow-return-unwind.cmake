@@ -1,9 +1,9 @@
 if(NOT NTVDM_ARCH STREQUAL "x86")
   return()
 endif()
-ntvdm_source_projection(native_wait_publication_body.h "${NTVDM_REPO}/src/compat/private/wow32/callout.c"
-  "BOOL WINAPI wow_user_native_call_begin(" "" "" TRUE)
-fixture(wow-unwind-native_wait_publication CL "test/compat/wow_native_wait_publication_fixture.c")
+ntvdm_source_projection(native_wait_publication_body.h "${NTVDM_REPO}/src/compat/wow/callout.c"
+  "BOOL WINAPI compat_wow_user_native_call_begin(" "" "" TRUE)
+fixture(wow-unwind-native_wait_publication CL "test/compat/wow/native_wait_publication_fixture.c")
 set_property(TARGET wow-unwind-native_wait_publication_objects PROPERTY COMPILE_OPTIONS /nologo /TC /O2 /W4 /WX)
 target_include_directories(wow-unwind-native_wait_publication_objects PRIVATE "${CMAKE_BINARY_DIR}" "${NTVDM_REPO}/src")
 set_property(TARGET wow-unwind-native_wait_publication_objects PROPERTY FIXTURE_LIBRARIES user32.lib)

@@ -21,7 +21,7 @@ static LONG CALLBACK observe_first_chance(EXCEPTION_POINTERS *info)
     return EXCEPTION_CONTINUE_SEARCH;
 }
 #ifdef TEST_ADAPTER
-HINSTANCE WINAPI wow_shell_execute(HWND,LPCSTR,LPCSTR,LPSTR,LPCSTR,INT,shell_callback);
+HINSTANCE WINAPI compat_wow_shell_execute(HWND,LPCSTR,LPCSTR,LPSTR,LPCSTR,INT,shell_callback);
 shell_callback WINAPI ShellProbeCurrentCallback(void);
 static LPCSTR nested_file;
 static LPSTR nested_parameters;
@@ -78,13 +78,13 @@ static CALLBACK_RESULT PROBE_CALLBACK_ABI callback(LPSTR command,WORD show,LPSTR
 #endif
 #ifdef TEST_ADAPTER
     if(ShellProbeCurrentCallback()!=callback)++wrong_thread;
-    if(callback_result==42 && (ULONG_PTR)wow_shell_execute(NULL,"open",nested_file,
+    if(callback_result==42 && (ULONG_PTR)compat_wow_shell_execute(NULL,"open",nested_file,
         nested_parameters,expected_directory,SW_HIDE,inner_callback)!=2)++wrong_thread;
     if(callback_result==43){
         /* Match W32Dispatch: unwind both Shell calls to the outer boundary.
          * SHELL32 does not support resuming the outer call after an inner
          * callback exception (the native-provider control fails likewise). */
-        (void)wow_shell_execute(NULL,"open",nested_file,nested_parameters,
+        (void)compat_wow_shell_execute(NULL,"open",nested_file,nested_parameters,
             expected_directory,SW_HIDE,throwing_callback);
         ++wrong_thread;
     }
@@ -109,7 +109,7 @@ int main(int argc,char **argv)
     module=LoadLibraryA(library);if(!module)return 4;
     execute=(wow_shell_execute_fn)GetProcAddress(module,"WOWShellExecute");
 #ifdef TEST_ADAPTER
-    execute=wow_shell_execute;nested_file=self;nested_parameters=parameters;
+    execute=compat_wow_shell_execute;nested_file=self;nested_parameters=parameters;
 #endif
     if(!execute){puts("provider export absent");return 5;}
     if(!GetCurrentDirectoryA(sizeof(expected_directory),expected_directory))return 14;

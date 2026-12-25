@@ -1,15 +1,15 @@
 #pragma once
 #include "guest_fs.h"
-#define CreateFileW guest_open_w
-#define CreateDirectoryW compat_fs_CreateDirectoryW
-#define RemoveDirectoryW compat_fs_RemoveDirectoryW
-#define DeleteFileW compat_fs_DeleteFileW
-#define SetFileAttributesW compat_fs_SetFileAttributesW
-#define MoveFileW(a,b) compat_fs_MoveFileExW(a,b,0)
-#define GetFileAttributesW compat_fs_GetFileAttributesW
-#define FindFirstFileW compat_fs_FindFirstFileW
-#define GetDriveTypeW compat_fs_GetDriveTypeW
-#define GetShortPathNameW compat_fs_GetShortPathNameW
-#define GetCompressedFileSizeW compat_fs_GetCompressedFileSizeW
-#define DefineDosDeviceW compat_fs_DefineDosDeviceW
-#define QueryDosDeviceW compat_fs_QueryDosDeviceW
+#define CreateFileW compat_guest_fs_open_w
+#define CreateDirectoryW compat_guest_fs_create_directory_w
+#define RemoveDirectoryW compat_guest_fs_remove_directory_w
+#define DeleteFileW compat_guest_fs_delete_file_w
+#define SetFileAttributesW compat_guest_fs_set_file_attributes_w
+#define MoveFileW(a,b) compat_guest_fs_move_file_ex_w(a,b,0)
+#define GetFileAttributesW compat_guest_fs_get_file_attributes_w
+#define FindFirstFileW compat_guest_fs_find_first_file_w
+#define GetDriveTypeW compat_guest_fs_get_drive_type_w
+#define GetShortPathNameW compat_guest_fs_get_short_path_name_w
+#define GetCompressedFileSizeW compat_guest_fs_get_compressed_file_size_w
+#define DefineDosDeviceW compat_guest_fs_define_dos_device_w
+#define QueryDosDeviceW compat_guest_fs_query_dos_device_w

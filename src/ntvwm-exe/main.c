@@ -46,7 +46,7 @@ DWORD end_io(Carrier *s,DWORD request)
         status=release ? ntvwm_presentation_end(s->presentation)
                        : ntvwm_presentation_flush(s->presentation);
     if(request){
-        ntvwm_trace_error("hide",request,ntvwm_console_hide(s->carrier));
+        compat_console_ntvwm_trace_error("hide",request,ntvwm_console_hide(s->carrier));
         --s->users;
     }
     if(!status && release && s->presentation)status=membership_release_io(s);
@@ -61,7 +61,7 @@ static DWORD consume_input(void *context)
     EnterCriticalSection(s->lock);
     if(s->presenting && s->users && WaitForSingleObject(s->quit,0)==WAIT_TIMEOUT){
         status=ntvwm_presentation_input(s->presentation,GetStdHandle(STD_INPUT_HANDLE),&accepted);
-        if(!status)status=compat_input_readiness_ack(worker_base_input_watch_readiness(s->input_watch));
+        if(!status)status=compat_console_input_readiness_ack(worker_base_input_watch_readiness(s->input_watch));
     }else status=worker_base_input_watch_bind(s->input_watch,NULL);
     LeaveCriticalSection(s->lock);
     return status;
@@ -98,11 +98,11 @@ static void request_fault_exit(void *context,DWORD error)
     Carrier *s=context;
     if(OpenNtBaseClientFailure(0)==ERROR_INVALID_HANDLE)service_lost(s);
     close_if_requested(s);
-    ntvwm_trace_error("worker",0,error);
+    compat_console_ntvwm_trace_error("worker",0,error);
     if(s->stop_requested)SetEvent(s->stop_requested);
     if(!InterlockedExchange(&s->requested,1)){
         DWORD status=OpenNtBaseClientRequestParticipantExit();
-        ntvwm_trace_error("exit request",0,status);
+        compat_console_ntvwm_trace_error("exit request",0,status);
         if(OpenNtBaseClientFailure(0)==ERROR_INVALID_HANDLE)service_lost(s);
     }
     HANDLE signals[]={s->server,s->console_close,s->shutdown};
@@ -283,7 +283,7 @@ static void serve_text(Carrier *s)
     if(!error)error=ntvwm_executions_open(&jobs,s);
     if(!error){
         s->carrier=GetConsoleWindow();
-        ntvwm_trace_error("guard",0,ntvwm_console_guard_start(s->carrier,&s->guard));
+        compat_console_ntvwm_trace_error("guard",0,ntvwm_console_guard_start(s->carrier,&s->guard));
         error=membership_initialize(s);
         if(error){
             membership_close(s);

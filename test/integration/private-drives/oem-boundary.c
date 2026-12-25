@@ -9,7 +9,7 @@
 #include "compat/include/guest_fs.h"
 
 #define CHECK(x) do { if(!(x)) { printf("OEM_BOUNDARY_FAIL line=%u error=%lu\n",__LINE__,GetLastError()); goto done; } } while(0)
-static DWORD failed_context(void *argument,compat_guest_drives **output)
+static DWORD failed_context(void *argument,compat_guest_fs_drives **output)
 {
     (void)argument;*output=NULL;return ERROR_INVALID_STATE;
 }
@@ -17,7 +17,7 @@ int main(void)
 {
     WCHAR cwd[MAX_PATH],after[MAX_PATH],backing[MAX_PATH],ini[MAX_PATH],text[1024],witness[MAX_PATH];
     CHAR directory[32],name[MAX_PATH],short_name[MAX_PATH],temp[MAX_PATH],*part;
-    compat_guest_drives *context=NULL;
+    compat_guest_fs_drives *context=NULL;
     HANDLE file=INVALID_HANDLE_VALUE,find=INVALID_HANDLE_VALUE;
     WIN32_FIND_DATAA data;
     BY_HANDLE_FILE_INFORMATION expected_id,actual_id;
@@ -40,7 +40,7 @@ int main(void)
     CHECK(file!=INVALID_HANDLE_VALUE && WriteFile(file,"MAP!",4,&count,NULL) && count==4);
     CHECK(GetFileInformationByHandle(file,&expected_id));
     CloseHandle(file);file=INVALID_HANDLE_VALUE;
-    CHECK(compat_guest_drives_open(ini,&context)==0);
+    CHECK(compat_guest_fs_drives_open(ini,&context)==0);
     compat_guest_fs_bind(context);
     file=CreateFileOem("C:\\sentinel.dat",GENERIC_READ,FILE_SHARE_READ,NULL,OPEN_EXISTING,0,NULL);
     CHECK(file!=INVALID_HANDLE_VALUE);
@@ -109,6 +109,6 @@ done:
     compat_guest_fs_select_provider(NULL,NULL);
     if(find!=INVALID_HANDLE_VALUE)FindClose(find);
     if(file!=INVALID_HANDLE_VALUE)CloseHandle(file);
-    compat_guest_fs_bind(NULL);compat_guest_drives_close(context);
+    compat_guest_fs_bind(NULL);compat_guest_fs_drives_close(context);
     return result;
 }

@@ -7,7 +7,7 @@ int main(int argc, char **argv)
 {
     session instance;
     const char *root;
-    char expected[COMPAT_MVDM_SYSTEM_ROOT_BYTES];
+    char expected[COMPAT_WORKER_SYSTEM_ROOT_BYTES];
 
     if (argc > 2) return 11;
     session_initialize(&instance, 1u);

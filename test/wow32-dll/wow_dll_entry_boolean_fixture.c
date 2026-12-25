@@ -23,7 +23,7 @@ __declspec(naked) BOOLEAN __stdcall W32DllInitialize(
     }
 }
 
-void __stdcall wow_registry_binding_shutdown(void) { ++cleanups; }
+void __stdcall compat_wow_registry_binding_shutdown(void) { ++cleanups; }
 
 int main(void)
 {

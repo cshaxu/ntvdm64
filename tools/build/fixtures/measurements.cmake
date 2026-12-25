@@ -2,13 +2,13 @@ add_executable(window-render EXCLUDE_FROM_ALL "${NTVDM_REPO}/test/integration/ob
 target_link_libraries(window-render PRIVATE kvm-window)
 target_compile_options(window-render PRIVATE
   /nologo /TC /W4 /WX /O2 /std:c11 /D_CRT_SECURE_NO_WARNINGS)
-fixture_objects(worker_measure src/compat/private/mouse.c src/compat/private/mouse_binding.c
+fixture_objects(worker_measure src/compat/console/mouse.c src/compat/console/mouse_binding.c
   test/integration/observation/measure-worker-primitives.c)
 set_property(TARGET worker_measure_objects PROPERTY COMPILE_OPTIONS /nologo /TC /W4 /WX /O2)
 foreach(kind IN ITEMS worker-primitives worker-primitives-high-resolution)
-  set(publisher src/compat/private/publication.c)
+  set(publisher src/compat/console/publication.c)
   if(kind STREQUAL "worker-primitives-high-resolution")
-    set(publisher test/integration/observation/publication_high_resolution_measured.c)
+    set(publisher test/compat/console/publication_high_resolution_measured.c)
   endif()
   fixture(${kind} LINK ${publisher} @worker_measure @resource_context @resource_lease)
   set_property(TARGET ${kind}_objects PROPERTY COMPILE_OPTIONS /nologo /TC /W4 /WX /O2)
