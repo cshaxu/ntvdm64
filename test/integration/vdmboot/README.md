@@ -24,12 +24,12 @@ original files from the [DBT58 sample](../../../docs/etc/evidence/t518-s1.md)
 by SHA-256. Supply IO.SYS, MSDOS.SYS and COMMAND.COM separately.
 It writes configuration, probes and results only in owned copies.
 
-The observer runs on a private desktop. First check refusal of the renamed
-loader in a shared console. For dedicated launches `--dedicated-console`
+The observer runs on a private desktop. Check refusal in a shared console under
+both the original name and a different name. For dedicated launches `--dedicated-console`
 creates a separate console without inheriting observer handles.
 Check missing argument, invalid root and nested COMMAND rejection, then
-boot twice from the same directory. The first direct VDMBOOT.COM launch
-starts from a shared console and the second from a dedicated console.
+boot twice from the same directory. Both successful launches give run16
+its own console. No application name selects the worker policy.
 Each boot must produce the DOS version,
 a fresh marker after the BIOS probe and a distinct token read through DEM.
 The probe checks the 640 KiB limit, at least 512 KiB allocatable up to

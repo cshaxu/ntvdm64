@@ -8,7 +8,7 @@
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T518 S2 P1–P5 |
+| Identifier Mode | Numeric T518 S2 P1–P6 |
 | Candidate Proposal | [Directory boot](../proposals/proposal-directory-dos-boot-001.md) |
 | Admission And Approval | Owner approved S2 through push. |
 | Objective | Exclusive DOS 6.22 boot and retirement. |
@@ -27,7 +27,9 @@
 
 P1–P5 verified in t518s2c. Both host roots matched, 51/51 Large gates,
 553 unit runs and original DOS 6.22 on the published pair passed.
-Await owner closure. No S3 admission.
+P6 restored standard launch policy. No filename exceptions. Use START
+or a verified exclusive mechanism. t518s2d passed 51/51, 95 unit runs
+and DOS 6.22 with both shared refusals. Await closure. No S3 admission.
 
 ## S1 Closure Record
 
@@ -242,7 +244,7 @@ baseline remains qualified by the [37-gate receipt](../etc/evidence/t492-s13-fin
 ## Current Technical Baseline
 
 APP_VERSION 0.0.518, protocol 83, CCPU and 13 host images including NTVDMD.DLL,
-VCDEX.DLL and VJOY.DLL. Current host inputs match T518 S2 t518s2c. T508 used
+VCDEX.DLL and VJOY.DLL. Current host inputs match T518 S2 t518s2d. T508 used
 8CB26AFE-8D53-428E-B499-81FA387E1B0E ([T508 closure](../history/m0-t508-closure.md)).
 Previous T507 package was
 E2EEFB09-95F8-4982-8A37-F03968ABC19A ([T507 closure](../history/m0-t507-closure.md)).

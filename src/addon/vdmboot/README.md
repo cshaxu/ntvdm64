@@ -2,16 +2,17 @@
 
 Build with `tools\build-addon.cmd vdmboot`. Place VDMBOOT.COM and the
 x86 VDMFAT.DLL together outside a disposable writable DOS directory.
-Use the matching run16 launcher from this release. The pair ships as
+Use the standard run16 launcher. The pair ships as
 addons, separate from the host system directory.
 
 Supply original IO.SYS, MSDOS.SYS and COMMAND.COM in the directory.
 Use a plain local absolute DOS path with short names, no spaces or
 quotes. Use CONFIG.SYS with LASTDRIVE=Z for host drive access. Start
-from the folder containing the pair.
+from the folder containing the pair. From an existing CMD session,
+use START without /B to give run16 its own console.
 
 ~~~bat
-run16 VDMBOOT.COM O:\DOS622
+start "" /wait run16.exe VDMBOOT.COM O:\DOS622
 ~~~
 
 The directory becomes guest C. Changes can write through to real files.

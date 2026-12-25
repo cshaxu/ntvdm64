@@ -48,7 +48,7 @@ async function heldBoot(name, logs, drive, observe, during) {
     assert(!fs.existsSync(ready) && !fs.existsSync(ack) && !fs.existsSync(go));
     let finished = false;
     const failures = [];
-    const owner = observe(name, boot, 0, false).then(() => null, error => error).finally(() => { finished = true; });
+    const owner = observe(name, boot, 0).then(() => null, error => error).finally(() => { finished = true; });
     try {
         const deadline = Date.now() + 15000;
         while (!finished) {
@@ -149,7 +149,8 @@ await withEvidence('vdmboot', RunRoot, async logs => {
 
         try {
             fs.copyFileSync(path.join(cwd, 'VDMBOOT.COM'), path.join(cwd, 'OTHER.COM'), fs.constants.COPYFILE_EXCL);
-            await observe('shared', ['OTHER.COM', drive], 32, false);
+            await observe('shared', ['VDMBOOT.COM', drive], 32, false);
+            await observe('shared-renamed', ['OTHER.COM', drive], 32, false);
             await observe('missing-argument', ['VDMBOOT.COM'], 7);
             await observe('missing-root', ['VDMBOOT.COM', path.join(cwd, 'MISSING')], 18);
             write(path.join(cwd, 'CHILD.BAT'), batch('VDMBOOT.COM ' + drive, 'if errorlevel 33 goto done',
@@ -160,7 +161,7 @@ await withEvidence('vdmboot', RunRoot, async logs => {
             for (const name of ['first', 'second']) {
                 const token = path.join(cwd, 'TOKEN.TXT');
                 write(token, name + '\r\n');
-                await observe(name, ['VDMBOOT.COM', drive], 0, name === 'second');
+                await observe(name, ['VDMBOOT.COM', drive], 0);
                 assert.equal(read(path.join(drive, 'VER.TXT')), 'MS-DOS Version 6.22');
                 assert.equal(read(path.join(drive, 'DONE.TXT')), 'PASSED');
                 assert.equal(read(path.join(drive, 'DEM.TXT')), name);

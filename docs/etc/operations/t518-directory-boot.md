@@ -8,8 +8,22 @@ from a proposed target manifest.
 
 ## Architecture
 
-Use one user command, `run16 VDMBOOT.COM <root>`. The launcher hands a
-fresh exclusive DOS job to NTSRV. NTDOS starts the loader once. After
+Leave all host components unchanged throughout T518. An exception
+requires a specific bug fix, functional repair or restoration of the
+original XP semantics. Record the defect or XP contract and verify it
+independently. An addon's need for a dedicated worker cannot justify
+a launcher exception. Keep NTDOS and NTVDM unchanged.
+
+For exclusive launches from CMD use START /WAIT without /B, with an
+empty window title. Automation may request CREATE_NEW_CONSOLE directly
+on run16 with no inherited console handles. Use a PIF only after
+verifying that the resulting worker is dedicated. Preserve the loader's
+own refusal checks in every case.
+
+Use one user command, `run16 VDMBOOT.COM <root>`. The caller must give
+run16 its own console for the existing exclusive path. Never select a
+worker policy by executable name. See the [CMD example](../../../src/addon/vdmboot/README.md).
+NTDOS starts the loader once. After
 validated handoff the matching kernel owns conventional memory, its
 tables, COMMAND, files and processes. The first DOS cannot be restored by
 returning through overwritten memory. Retire the whole dedicated worker.
