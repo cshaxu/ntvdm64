@@ -88,8 +88,8 @@ The only project Windows driver in real and standard modes is MOUSE.DRV.
 Keep the existing PEHOOK16.EXE application and its PEHOST.PIF for 1.01
 and 2.03. Preserve the resident and request roles, DOSONLY and host return
 semantics. The DBT38 follow-up demonstrates native PE launch on both
-desktops and fixes nested SETUP/PIF writeback. Resolve the separate outer
-PIF exit status and validate rejection in the GUI before migration.
+desktops and fixes nested SETUP/PIF writeback. The legacy outer SETUP PIF
+is outside the new flow. Validate PEHOST return and GUI denial separately.
 Windows/386 and 386 enhanced modes, including 9x, must always load both
 INSIGNIA.386 and MLTITASK.386. Verify a host x64 payload with a real
 completion receipt from inside a Windows DOS VM. For Windows 95 verify
@@ -107,10 +107,18 @@ against actual installations. Keep payload reads on demand.
 
 ## Product contract
 
-Use `run16 VDMBOOT.COM <root>` to start the original MS-DOS 3.30 from
-loose files. At its prompt, run the matching SETUP from the prepared media
-directory, install to C:, cold boot the same directory and run Windows.
-Apply this workflow to every row, including all installer-requested reboots.
+The user supplies original Windows media and prepares a matching bootable
+DOS directory independently. Apply the release-specific patch to a working
+copy of the Windows source before boot. Preserve the media layout and
+keep patch management under PATCH. The user copies the prepared source
+directory into the DOS root, then runs `run16 VDMBOOT.COM <root>`.
+The argument is the DOS root, never the Windows setup subdirectory.
+At the native prompt the user changes into the copied directory and runs
+the original SETUP.EXE interactively. Follow the installer through any
+required reboots using the same root. No PATCH\SETUP.CMD launch, automatic
+setup in AUTOEXEC, host post-install step or second loader invocation
+inside the guest. The [kit contract](../etc/operations/t518-directory-boot.md#kit-and-acceptance-contract)
+defines driver installation and source removal checks.
 Support an existing installation as a separate test. The owner plans these
 roots on drive O. Supply the absolute DOS path at launch. Never compile
 these names into the loader.
@@ -121,6 +129,7 @@ these names into the loader.
 | W203C | 3.30 | 2.03 |
 | W30C | 6.22 | 3.0 |
 | W31C | 6.22 | 3.1 |
+| W32C | 6.22 target, verify separately | Chinese 3.2 |
 | W95C | 7.0 or 7.1 according to media | 95 RTM or OSR2 |
 | W98C | 7.1 | 98 / 98 SE |
 | WMEC | 8.0 | Me |

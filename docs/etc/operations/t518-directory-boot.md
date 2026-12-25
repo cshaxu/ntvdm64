@@ -48,9 +48,9 @@ complete a service task. Demonstrate a supported shutdown signal first.
 | S4 | Durable mutation and lifecycle. Stage unowned sectors until metadata agrees. Track touched directories and clusters, handle rename, directory removal, partial data, timestamps and attributes. Validate cold reopen, same-root exclusion, aliasing, reparse points, host edits, disk full, interrupted commit, reboot and failed flush. Recover or report a conflict without silently destroying host data. |
 | S5 | DOS family entry and redirection. Verify 3.30, 6.22, 7.0, 7.1 and 8.0 separately, inventory intermediate DOS releases and identify unsupported OEM variants. Verify CDS/SDA/SFT, A20, XMS, UMB, interrupt ownership, ordinary prompt, mouse registration and DEM on available letters. Test per-VM paths, FCBs, wildcards, handles, sharing, end-of-search and code pages. |
 | S6 | Native launch. Remove fixture allowlists and private strategy markers. Resolve using the guest's current directory and PATH, preserve native DOS/Win16 and reuse existing classification and task submission. Verify x86/x64, arguments, quoted paths, BAT/PIF, DOSONLY denial, repeated and abandoned results, caller death and successor. Retain both enhanced VxDs. Verify VM-local command and single-use DOS result in each family. |
-| S7 | One packaging path, explicit media inventories, verified setup workspace, optional interactive or proven scripted setup and cold-boot launcher. Build private test media from preserved originals. Test source removal after install, rollback and reboot continuation before multiplying profiles. |
+| S7 | Prepare portable Windows media with reversible PATCH management. Prove driver installation, source removal, rollback and reboot continuation using native interactive SETUP.EXE. |
 | S8 | DOS 3.30 with 1.01 and 2.03, separate outputs. Reproduce SETUP including supplemental file lists, mouse, menu, application save, End Session and DOS prompt. Verify PEHOOK16 resident/request roles and PEHOST.PIF using the guest COMMAND /C. Test GUI denial, return status and ordinary NTDOS fallback independently. |
-| S9 | DOS 6.22 with 3.0 and 3.1, separate outputs. Verify real/standard/enhanced as supported, original kernels, mouse source format, default paging, DOS boxes and return. Omit SFTCON and KRNLEXEC on these profiles. Verify both VxDs in enhanced mode. Track Windows/386 separately by available media. |
+| S9 | DOS 6.22 target with 3.0, 3.1 and Chinese 3.2, separate profiles. Verify real/standard/enhanced as supported, original kernels, mouse source format, default paging, DOS boxes and return. Omit SFTCON and KRNLEXEC on these profiles. Verify both VxDs in enhanced mode. Track Windows/386 separately by available media. |
 | S10 | Shared 9x dependency decisions. Test native VFAT on C and redirected long names separately. Resolve Win98 timing, absent floppy and disk access settings, activation order, default WIN and COM prompts. Prove shutdown and restart signals. Decide exceptions by release with a named failing operation. |
 | S11 | Windows 95 RTM on 7.0, then OSR2 on matching 7.1 media. Rebuild CAB preparation and verify all install reboots, default startup, safe shutdown, independent exit to interactive DOS, long paths, DOS boxes and native task return. |
 | S12 | Windows 98 and 98 SE on 7.1. Fresh installation through hardware detection and restarts, Welcome, time progression, paging, A20/IFSHLP integrity, file operations and independent shutdown. Do not extrapolate from 4.10.1998 to SE. |
@@ -83,17 +83,35 @@ A new instance ID alone cannot protect a reused worker or a shared root.
 
 ## Kit and acceptance contract
 
-Reuse tools/win101-setup, win203-setup, win30-setup, win31-setup and
-win95-setup where compatible. Add corresponding 98 and Me kits. Separate
-read-only user media, generated patch inputs and installed files.
-Each kit supplies setup and launch commands, DOS release validation,
-generated guest startup files, necessary PIFs and a manifest. Keep
-run16 on PATH. Derive absolute roots at launch. No hardcoded host
-paths, subst, guest loader copy or dependency on the setup directory.
-Keep Win3.1 compressed MOUSE.DR_ versus 3.0 loose MOUSE.DRV. Keep CAB
-integrity checks but remove XP COMMAND replacement in native DOS kits.
-Preserve original guest OS files and never distribute local experiment
-media as an addon. Carry the appropriate Microsoft drivers per release.
+Reuse the media preparation and rollback parts of the five existing setup
+tools. Cover Chinese 3.2, 98 and Me explicitly. Keep the user-supplied
+DOS system files, CONFIG.SYS and AUTOEXEC.BAT outside media preparation.
+Do not distribute guest media.
+
+1. On the host, apply to a writable Windows source copy. Keep the
+   original read-only. Record input identity, changes and undo data
+   under PATCH. Stage only applicable drivers where native Setup reads
+   them. Keep retired drivers and transient work out of the kit.
+   Verify compression, CAB integrity and rollback.
+2. The user places the prepared directory below the bootable DOS root.
+   From the host, run `run16 VDMBOOT.COM <root>`. At the native C prompt,
+   type `CD \EWIN31` then `SETUP.EXE`. No host SETUP.CMD, setup PIF,
+   automatic setup batch, /Q requirement or generated WIN.CMD launcher.
+   PEHOST.PIF serves application launches only.
+3. Setup must copy and register applicable additions in the actual
+   chosen Windows directory. Verify installed files and effective
+   settings before first use, including the two enhanced VxDs. No
+   user-run repair after Setup. If original setup data cannot express
+   a required operation, report the blocker before adding a workaround.
+4. Test moving the prepared source between host paths, an alternate
+   DOS source folder and supported destination, setup-requested restarts
+   and a cold boot with the source removed after completion. No fixed
+   host path, subst, guest loader copy or runtime reference to PATCH
+   on the source. Test automation may drive the same interactive sequence.
+   Scripted quick installs alone cannot qualify.
+
+Preserve original COMMAND.COM and Setup executables. Carry applicable
+Microsoft drivers. See the [media audit](../evidence/t518-s1.md#native-setup-media).
 
 Each row requires clean setup, each reboot with the same durable C,
 desktop and usable input, file save/read, normal exit, cold relaunch
