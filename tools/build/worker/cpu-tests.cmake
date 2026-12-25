@@ -25,9 +25,9 @@ foreach(pair IN ITEMS "ccpu-neg64|ccpu_neg64_test|CCPU_NEG64_WRONG_ABI"
   list(GET parts 0 name)
   list(GET parts 1 source)
   list(GET parts 2 negative)
-  worker_unit("obj/tests/${name}.obj" "${NTVDM_REPO}/test/mvdm-host/softpc.new/base/ccpu386/${source}.c"
+  worker_unit("obj/tests/${name}.obj" "${NTVDM_REPO}/test/mvdm-host/softpc-new/base/ccpu386/${source}.c"
     "${cpu_profile} /O2 ${abi_checks}")
-  worker_unit("obj/tests/${name}-negative.obj" "${NTVDM_REPO}/test/mvdm-host/softpc.new/base/ccpu386/${source}.c"
+  worker_unit("obj/tests/${name}-negative.obj" "${NTVDM_REPO}/test/mvdm-host/softpc-new/base/ccpu386/${source}.c"
     "${cpu_profile} /O2 ${abi_checks} /D${negative}=1")
   worker_group("${name}-negative" "obj/tests/${name}-negative.obj")
 endforeach()
@@ -72,7 +72,7 @@ foreach(name IN ITEMS clear_any_thingies c_cpu_raise_event c_cpu_take_event)
 endforeach()
 file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/notification_body.inc" CONTENT "${projection}" @ONLY)
 worker_unit("obj/tests/ccpu-notification.obj"
-  "${NTVDM_REPO}/test/mvdm-host/softpc.new/base/ccpu386/ccpu_notification_fixture.c"
+  "${NTVDM_REPO}/test/mvdm-host/softpc-new/base/ccpu386/ccpu_notification_fixture.c"
   "/nologo /W4 /MT /TC /I\"${CMAKE_BINARY_DIR}\"" "notification_body.inc")
 worker_link("ccpu-notification.exe" "/nologo /out:$out" "kernel32.lib"
   INPUTS "obj/tests/ccpu-notification.obj")
@@ -87,7 +87,7 @@ foreach(profile IN ITEMS 386 486)
     string(APPEND npx_flags " /DSPC486")
   endif()
   worker_unit("obj/tests/ccpu-npx-${profile}.obj"
-    "${NTVDM_REPO}/test/mvdm-host/softpc.new/base/ccpu386/ccpu_npx_dispatch_test.c"
+    "${NTVDM_REPO}/test/mvdm-host/softpc-new/base/ccpu386/ccpu_npx_dispatch_test.c"
     "${npx_flags}" "npx-dispatch.inc")
   worker_link("ccpu-npx-${profile}.exe" "/nologo /out:$out" "kernel32.lib"
     INPUTS "obj/tests/ccpu-npx-${profile}.obj")
@@ -113,7 +113,7 @@ ntvdm_source_projection(event-quick-tick.inc "${notification_source}"
 ntvdm_source_projection(event-calibration.inc "${notification_source}"
   "LOCAL IU32 cpu_calibration_count;" "GLOBAL IUH PigSynchCount" "" FALSE)
 worker_unit("obj/tests/ccpu-event-consumers.obj"
-  "${NTVDM_REPO}/test/mvdm-host/softpc.new/base/ccpu386/ccpu_event_consumers.c"
+  "${NTVDM_REPO}/test/mvdm-host/softpc-new/base/ccpu386/ccpu_event_consumers.c"
   "/nologo /TC /MT /W3 /DPROD /I\"${CMAKE_BINARY_DIR}\""
   "notification_body.inc" "event-halt.inc" "event-reset.inc" "event-timer.inc" "event-irq.inc" "event-quick-arm.inc" "event-producer.inc" "event-quick-tick.inc" "event-calibration.inc")
 worker_link("ccpu-event-consumers.exe" "/nologo /out:$out" "kernel32.lib"
@@ -121,7 +121,7 @@ worker_link("ccpu-event-consumers.exe" "/nologo /out:$out" "kernel32.lib"
 worker_group(ccpu-event-consumers "ccpu-event-consumers.exe")
 get_target_property(tlb_profile unit_obj_ccpu_c_tlb_obj COMPILE_FLAGS)
 worker_unit("obj/tests/ccpu-tlb-test.obj"
-  "${NTVDM_REPO}/test/mvdm-host/softpc.new/base/ccpu386/ccpu_tlb_test.c" "${tlb_profile}")
+  "${NTVDM_REPO}/test/mvdm-host/softpc-new/base/ccpu386/ccpu_tlb_test.c" "${tlb_profile}")
 set(tlb_units "obj/tests/ccpu-tlb-test.obj" "obj/ccpu/c_tlb.obj")
 if(SPC486)
   list(APPEND tlb_units "obj/ccpu/invlpg.obj")
@@ -136,7 +136,7 @@ if(SPC486)
   get_property(spc486_prefix GLOBAL PROPERTY image_ccpu_throughput_fixture_exe_prefix)
   get_property(spc486_suffix GLOBAL PROPERTY image_ccpu_throughput_fixture_exe_suffix)
   worker_unit("obj/tests/ccpu-spc486.obj"
-    "${NTVDM_REPO}/test/mvdm-host/softpc.new/base/ccpu386/ccpu_spc486_test.c" "${cpu_profile}")
+    "${NTVDM_REPO}/test/mvdm-host/softpc-new/base/ccpu386/ccpu_spc486_test.c" "${cpu_profile}")
   worker_link("ccpu-spc486.exe" "${spc486_prefix}" "${spc486_suffix}"
     INPUTS "obj/tests/ccpu-spc486.obj" ${spc486_inputs})
   worker_group(ccpu-spc486 "ccpu-spc486.exe")

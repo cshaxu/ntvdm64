@@ -1,42 +1,42 @@
 #include <windows.h>
 #include <stdio.h>
 
-static DWORD sequence, owner_pid, clears;
-static BOOL locked, native_accept = TRUE, reenter;
-static unsigned failures, assertions;
-#define CHECK(x) do { ++assertions; if (!(x)) { ++failures; \
+static DWORD mvdm_host_wow32_test_sequence, mvdm_host_wow32_test_owner_pid, mvdm_host_wow32_test_clears;
+static BOOL mvdm_host_wow32_test_locked, mvdm_host_wow32_test_native_accept = TRUE, mvdm_host_wow32_test_reenter;
+static unsigned mvdm_host_wow32_test_failures, mvdm_host_wow32_test_assertions;
+#define MVDM_HOST_WOW32_TEST_CHECK(x) do { ++mvdm_host_wow32_test_assertions; if (!(x)) { ++mvdm_host_wow32_test_failures; \
     printf("failed line %d: %s\n", __LINE__, #x); } } while (0)
 
-DWORD WINAPI epoch_sequence(void) { CHECK(locked); return sequence; }
-HWND WINAPI epoch_owner(void) { CHECK(locked); return (HWND)1; }
+DWORD WINAPI epoch_sequence(void) { MVDM_HOST_WOW32_TEST_CHECK(mvdm_host_wow32_test_locked); return mvdm_host_wow32_test_sequence; }
+HWND WINAPI epoch_owner(void) { MVDM_HOST_WOW32_TEST_CHECK(mvdm_host_wow32_test_locked); return (HWND)1; }
 DWORD WINAPI epoch_owner_pid(HWND window, LPDWORD pid)
 {
     (void)window;
-    CHECK(locked);
-    *pid = owner_pid;
+    MVDM_HOST_WOW32_TEST_CHECK(mvdm_host_wow32_test_locked);
+    *pid = mvdm_host_wow32_test_owner_pid;
     return 1;
 }
 DWORD WINAPI epoch_current_pid(void) { return 100; }
 #include "compat/include/wow_clipboard_epoch.h"
 void WINAPI W32EmptyClipboard(void)
 {
-    CHECK(locked);
-    ++clears;
-    if (reenter) {
-        reenter = FALSE;
-        ++sequence;
+    MVDM_HOST_WOW32_TEST_CHECK(mvdm_host_wow32_test_locked);
+    ++mvdm_host_wow32_test_clears;
+    if (mvdm_host_wow32_test_reenter) {
+        mvdm_host_wow32_test_reenter = FALSE;
+        ++mvdm_host_wow32_test_sequence;
         wow_clipboard_opened(W32EmptyClipboard);
     }
 }
-static HWND opened, viewer, next;
-static unsigned calls;
-static BOOL WINAPI fixture_open(HWND hwnd)
+static HWND mvdm_host_wow32_test_opened, mvdm_host_wow32_test_viewer, mvdm_host_wow32_test_next;
+static unsigned mvdm_host_wow32_test_calls;
+static BOOL WINAPI mvdm_host_wow32_test_fixture_open(HWND hwnd)
 {
-    opened = hwnd; ++calls;
-    if (native_accept) locked = TRUE;
-    return native_accept;
+    mvdm_host_wow32_test_opened = hwnd; ++mvdm_host_wow32_test_calls;
+    if (mvdm_host_wow32_test_native_accept) mvdm_host_wow32_test_locked = TRUE;
+    return mvdm_host_wow32_test_native_accept;
 }
-static BOOL WINAPI fixture_close(void) { locked = FALSE; return TRUE; }
+static BOOL WINAPI mvdm_host_wow32_test_fixture_close(void) { mvdm_host_wow32_test_locked = FALSE; return TRUE; }
 /* Decoded handle carrier only; this fixture does not test guest frame layout. */
 typedef struct { WORD f1, f2; } OPENCLIPBOARD16, *POPENCLIPBOARD16,
     *PCHANGECLIPBOARDCHAIN16, *PSETCLIPBOARDVIEWER16;
@@ -49,88 +49,88 @@ static HWND wow_user_window_public_guest_handle(HWND native)
 {
     return native == (HWND)0x12348123 ? (HWND)0x8123 : NULL;
 }
-static HWND WINAPI fixture_set(HWND window)
+static HWND WINAPI mvdm_host_wow32_test_fixture_set(HWND window)
 {
-    ++calls;
-    opened = window;
-    return viewer;
+    ++mvdm_host_wow32_test_calls;
+    mvdm_host_wow32_test_opened = window;
+    return mvdm_host_wow32_test_viewer;
 }
-static BOOL WINAPI fixture_chain(HWND window, HWND successor)
+static BOOL WINAPI mvdm_host_wow32_test_fixture_chain(HWND window, HWND successor)
 {
-    ++calls;
-    opened = window;
-    next = successor;
+    ++mvdm_host_wow32_test_calls;
+    mvdm_host_wow32_test_opened = window;
+    mvdm_host_wow32_test_next = successor;
     return 7;
 }
 #define HWND32(value) ((HANDLE)(INT_PTR)(SHORT)(value))
 #define GETHWND16(value) LOWORD(value)
-#define ChangeClipboardChain fixture_chain
-#define GetClipboardViewer() viewer
-#define SetClipboardViewer fixture_set
+#define ChangeClipboardChain mvdm_host_wow32_test_fixture_chain
+#define GetClipboardViewer() mvdm_host_wow32_test_viewer
+#define SetClipboardViewer mvdm_host_wow32_test_fixture_set
 #undef GetClipboardOwner
-#define GetClipboardOwner() viewer
+#define GetClipboardOwner() mvdm_host_wow32_test_viewer
 #define FASTCALL
 #define GETARGPTR(frame,size,arg) ((arg)=(frame))
 #define FREEARGPTR(arg) ((void)(arg))
 #define GETBOOL16(value) (value)
 #define RETURN(value) return (value)
-#define OpenClipboard fixture_open
-#define CloseClipboard fixture_close
+#define OpenClipboard mvdm_host_wow32_test_fixture_open
+#define CloseClipboard mvdm_host_wow32_test_fixture_close
 #include "selected-clipboard-open-close.inc"
 
-static void cycle(void)
+static void mvdm_host_wow32_test_cycle(void)
 {
     OPENCLIPBOARD16 arg = {0};
-    CHECK(WU32OpenClipboard(&arg));
-    CHECK(WU32CloseClipboard(NULL));
+    MVDM_HOST_WOW32_TEST_CHECK(WU32OpenClipboard(&arg));
+    MVDM_HOST_WOW32_TEST_CHECK(WU32CloseClipboard(NULL));
 }
 int main(void)
 {
     OPENCLIPBOARD16 arg = {0};
-    sequence = 42; owner_pid = 200;
-    cycle(); CHECK(clears == 1);
-    cycle(); CHECK(clears == 1);
+    mvdm_host_wow32_test_sequence = 42; mvdm_host_wow32_test_owner_pid = 200;
+    mvdm_host_wow32_test_cycle(); MVDM_HOST_WOW32_TEST_CHECK(mvdm_host_wow32_test_clears == 1);
+    mvdm_host_wow32_test_cycle(); MVDM_HOST_WOW32_TEST_CHECK(mvdm_host_wow32_test_clears == 1);
     /* Same process: Win16 handles remain valid across tasks and formats. */
-    ++sequence; owner_pid = 100;
-    cycle(); CHECK(clears == 1);
+    ++mvdm_host_wow32_test_sequence; mvdm_host_wow32_test_owner_pid = 100;
+    mvdm_host_wow32_test_cycle(); MVDM_HOST_WOW32_TEST_CHECK(mvdm_host_wow32_test_clears == 1);
     /* Writer after unlock: the next successful open retires the old cache. */
-    ++sequence; owner_pid = 200;
-    cycle(); CHECK(clears == 2);
+    ++mvdm_host_wow32_test_sequence; mvdm_host_wow32_test_owner_pid = 200;
+    mvdm_host_wow32_test_cycle(); MVDM_HOST_WOW32_TEST_CHECK(mvdm_host_wow32_test_clears == 2);
     /* Failed open must not read sequence, change association or clear cache. */
-    ++sequence; native_accept = FALSE;
-    CHECK(!WU32OpenClipboard(&arg)); CHECK(!locked); CHECK(clears == 2);
-    native_accept = TRUE;
-    cycle(); CHECK(clears == 3);
+    ++mvdm_host_wow32_test_sequence; mvdm_host_wow32_test_native_accept = FALSE;
+    MVDM_HOST_WOW32_TEST_CHECK(!WU32OpenClipboard(&arg)); MVDM_HOST_WOW32_TEST_CHECK(!mvdm_host_wow32_test_locked); MVDM_HOST_WOW32_TEST_CHECK(mvdm_host_wow32_test_clears == 2);
+    mvdm_host_wow32_test_native_accept = TRUE;
+    mvdm_host_wow32_test_cycle(); MVDM_HOST_WOW32_TEST_CHECK(mvdm_host_wow32_test_clears == 3);
     /* No owner uses original empty-client semantics after a serial change. */
-    ++sequence; owner_pid = 0;
-    cycle(); CHECK(clears == 4);
+    ++mvdm_host_wow32_test_sequence; mvdm_host_wow32_test_owner_pid = 0;
+    mvdm_host_wow32_test_cycle(); MVDM_HOST_WOW32_TEST_CHECK(mvdm_host_wow32_test_clears == 4);
     /* Original serial publication precedes the potentially reentrant clear. */
-    ++sequence; owner_pid = 200; reenter = TRUE;
-    cycle(); CHECK(clears == 6);
-    cycle(); CHECK(clears == 6);
-    calls = 0;
+    ++mvdm_host_wow32_test_sequence; mvdm_host_wow32_test_owner_pid = 200; mvdm_host_wow32_test_reenter = TRUE;
+    mvdm_host_wow32_test_cycle(); MVDM_HOST_WOW32_TEST_CHECK(mvdm_host_wow32_test_clears == 6);
+    mvdm_host_wow32_test_cycle(); MVDM_HOST_WOW32_TEST_CHECK(mvdm_host_wow32_test_clears == 6);
+    mvdm_host_wow32_test_calls = 0;
     arg.f1 = 0x9999;
-    CHECK(!WU32OpenClipboard(&arg) && !locked && !calls);
-    CHECK(!WU32SetClipboardViewer(&arg) && !calls);
-    CHECK(!WU32ChangeClipboardChain(&arg) && !calls);
+    MVDM_HOST_WOW32_TEST_CHECK(!WU32OpenClipboard(&arg) && !mvdm_host_wow32_test_locked && !mvdm_host_wow32_test_calls);
+    MVDM_HOST_WOW32_TEST_CHECK(!WU32SetClipboardViewer(&arg) && !mvdm_host_wow32_test_calls);
+    MVDM_HOST_WOW32_TEST_CHECK(!WU32ChangeClipboardChain(&arg) && !mvdm_host_wow32_test_calls);
     arg.f1 = 0x8123;
     arg.f2 = 0x9999;
-    CHECK(!WU32ChangeClipboardChain(&arg) && !calls);
+    MVDM_HOST_WOW32_TEST_CHECK(!WU32ChangeClipboardChain(&arg) && !mvdm_host_wow32_test_calls);
     arg.f2 = 0;
-    CHECK(WU32ChangeClipboardChain(&arg) == 7 && opened == (HWND)0x12348123 && !next);
+    MVDM_HOST_WOW32_TEST_CHECK(WU32ChangeClipboardChain(&arg) == 7 && mvdm_host_wow32_test_opened == (HWND)0x12348123 && !mvdm_host_wow32_test_next);
     arg.f2 = 0x8123;
-    CHECK(WU32ChangeClipboardChain(&arg) == 7 && next == (HWND)0x12348123);
-    viewer = (HWND)0x12348123;
-    CHECK(WU32OpenClipboard(&arg) && opened == viewer);
-    CHECK(WU32CloseClipboard(NULL));
-    CHECK(WU32GetClipboardOwner(NULL) == 0x8123);
-    CHECK(WU32GetClipboardViewer(NULL) == 0x8123);
-    CHECK(WU32SetClipboardViewer(&arg) == 0x8123 && opened == viewer);
-    viewer = (HWND)0x43218123;
-    CHECK(!WU32GetClipboardOwner(NULL));
-    CHECK(!WU32GetClipboardViewer(NULL));
-    CHECK(!WU32SetClipboardViewer(&arg));
+    MVDM_HOST_WOW32_TEST_CHECK(WU32ChangeClipboardChain(&arg) == 7 && mvdm_host_wow32_test_next == (HWND)0x12348123);
+    mvdm_host_wow32_test_viewer = (HWND)0x12348123;
+    MVDM_HOST_WOW32_TEST_CHECK(WU32OpenClipboard(&arg) && mvdm_host_wow32_test_opened == mvdm_host_wow32_test_viewer);
+    MVDM_HOST_WOW32_TEST_CHECK(WU32CloseClipboard(NULL));
+    MVDM_HOST_WOW32_TEST_CHECK(WU32GetClipboardOwner(NULL) == 0x8123);
+    MVDM_HOST_WOW32_TEST_CHECK(WU32GetClipboardViewer(NULL) == 0x8123);
+    MVDM_HOST_WOW32_TEST_CHECK(WU32SetClipboardViewer(&arg) == 0x8123 && mvdm_host_wow32_test_opened == mvdm_host_wow32_test_viewer);
+    mvdm_host_wow32_test_viewer = (HWND)0x43218123;
+    MVDM_HOST_WOW32_TEST_CHECK(!WU32GetClipboardOwner(NULL));
+    MVDM_HOST_WOW32_TEST_CHECK(!WU32GetClipboardViewer(NULL));
+    MVDM_HOST_WOW32_TEST_CHECK(!WU32SetClipboardViewer(&arg));
     printf("clipboard-open assertions=%u failures=%u clears=%lu\n",
-        assertions, failures, clears);
-    return failures ? 1 : 0;
+        mvdm_host_wow32_test_assertions, mvdm_host_wow32_test_failures, mvdm_host_wow32_test_clears);
+    return mvdm_host_wow32_test_failures ? 1 : 0;
 }

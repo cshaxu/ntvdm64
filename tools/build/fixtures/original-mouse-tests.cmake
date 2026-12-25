@@ -70,7 +70,7 @@ ntvdm_function_body(relative_adapter "${host_mouse}" mvdm_softpc_mouse_apply)
 file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/original_mouse_guest_algorithms.h"
   CONTENT "${algorithms}\n${route}\n${reset}\n${position}\n${relative_adapter}" @ONLY)
 
-fixture(relative-mouse-adapter CL test/mvdm-host/softpc.new/host/src/relative_mouse_adapter_test.c
+fixture(relative-mouse-adapter CL test/mvdm-host/softpc-new/host/src/relative_mouse_adapter_test.c
   src/compat/console/mouse.c)
 target_compile_options(relative-mouse-adapter_objects PRIVATE /std:c11 /WX /UNDEBUG)
 target_compile_definitions(relative-mouse-adapter_objects PRIVATE
@@ -86,9 +86,9 @@ target_include_directories(relative-mouse-adapter_objects PRIVATE
 set(mouse_targets)
 foreach(kind IN ITEMS display_mode ega_restore restore_dispatch coordinates)
   set(target "original-mouse-${kind}")
-  set(folder softpc.new/base/keymouse)
+  set(folder softpc-new/base/keymouse)
   if(kind STREQUAL "coordinates")
-    set(folder softpc.new/host/src)
+    set(folder softpc-new/host/src)
   elseif(kind STREQUAL "restore_dispatch")
     set(target original-mouse-cursor-state)
   endif()

@@ -8,7 +8,7 @@ BOOL BaseDestroyVDMEnvironment(ANSI_STRING *ansi, UNICODE_STRING *unicode);
 
 /* RTL lengths are bytes. A short buffer includes the missing terminator
  * in its required size, while successful results exclude it. */
-static int native_directory_contract(void)
+static int non_mvdm_client_test_native_directory_contract(void)
 {
     WCHAR saved[MAX_PATH], directory[MAX_PATH], path[MAX_PATH], expected[MAX_PATH];
     WCHAR relative[] = L"?:rtl-path.tmp";
@@ -80,5 +80,5 @@ int main(void)
     SetLastError(ERROR_SUCCESS);
     if (BaseCreateVDMEnvironment(NULL, NULL, &explicitUnicode) ||
         GetLastError() != ERROR_INVALID_PARAMETER) return 11;
-    return ok ? native_directory_contract() : 6;
+    return ok ? non_mvdm_client_test_native_directory_contract() : 6;
 }

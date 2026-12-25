@@ -74,7 +74,7 @@ foreach(kind IN ITEMS expand_failure dbcs font)
 endforeach()
 oem_test(oemuni-font-retry-fixture test/mvdm-host/dos/dem/oemuni_font_retry_fixture.c "${oem_test_profile}")
 oem_test(oemuni-media-fixture test/mvdm-host/dos/dem/oemuni_media_fixture.c "${oem_test_profile}")
-oem_test(oem-support-fixture test/mvdm-host/oemuni/t282_s11_oem_support_fixture.c
+oem_test(oem-support-fixture test/mvdm-host/oemuni/oem_support_fixture.c
   "${oem_test_profile}" "obj/oemuni/file.obj" "obj/oemuni/process.obj")
 oem_test(cmd-temp-fixture test/mvdm-host/dos/command/temp_file_fixture.c "${oem_test_profile}")
 oem_test(cmd-tail-fixture test/mvdm-host/dos/command/command_tail_fixture.c "${oem_test_profile}")
@@ -83,13 +83,13 @@ oem_test(cmd-svc-probe test/mvdm-host/dos/command/command_service_fixture.c
 worker_group(command-dos-units "cmd-svc-probe.exe" "cmd-tail-fixture.exe" "cmd-temp-fixture.exe")
 oem_test(oemuni-config-path-fixture test/compat/guest-fs/oemuni_config_path_fixture.c
   "${oem_test_profile}" "obj/compat/guest_fs.obj")
-oem_test(oemuni-pif-fault-fixture test/mvdm-host/softpc.new/host/src/oemuni_pif_fault_fixture.c
+oem_test(oemuni-pif-fault-fixture test/mvdm-host/softpc-new/host/src/oemuni_pif_fault_fixture.c
   "${profile_1}" "obj/tests/oem/pif-roots.obj" "obj/oemuni/process.obj")
 oem_test(oemuni-pif-root-fixture test/integration/fixtures/oemuni_pif_root_fixture.c
   "${profile_1}" "obj/ntvdm/session/session.obj" "obj/compat/lease.obj"
   "obj/compat/media.obj" "obj/compat/roots.obj" "obj/host/nt_pif.obj" "obj/oemuni/process.obj"
   "obj/compat/host_context.obj" "obj/compat/guest_fs.obj")
-oem_test(oemuni-pif-parser-fixture test/mvdm-host/softpc.new/host/src/oemuni_pif_parser_fixture.c
+oem_test(oemuni-pif-parser-fixture test/mvdm-host/softpc-new/host/src/oemuni_pif_parser_fixture.c
   "${profile_1}" "obj/tests/oem/pif-roots.obj" "obj/host/nt_pif.obj" "obj/oemuni/process.obj")
 oem_test(oemuni-pif-caller-fixture test/mvdm-host/dos/command/oemuni_pif_caller_fixture.c
   "${profile_1} /I\"${NTVDM_REPO}/src/mvdm-host/dos/command\""
@@ -105,7 +105,7 @@ oem_projection(raw-floppy-handles.inc src/mvdm-host/softpc.new/host/src/nt_rflop
   "HANDLE get_drive_handle(UTINY drive, USHORT pdb, BOOL auto_lock)\n{" "VOID HostFloppyReset(VOID)" FALSE)
 oem_projection(raw-floppy-io.inc src/mvdm-host/softpc.new/host/src/nt_rflop.c
   "ULONG nt_floppy_read(BYTE drive" "int DiskOpenRetry(char chDrive)" FALSE)
-oem_test(raw-disk-boundary-fixture test/mvdm-host/softpc.new/host/src/raw_disk_boundary_test.c
+oem_test(raw-disk-boundary-fixture test/mvdm-host/softpc-new/host/src/raw_disk_boundary_test.c
   "${oem_test_profile}")
 worker_group(oem-bounded-units
   "oemuni-dbcs-fixture.exe" "oemuni-expand-failure-fixture.exe"

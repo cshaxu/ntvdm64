@@ -13,22 +13,22 @@ const softpc = path.join(repo, 'src/mvdm-host/softpc.new');
 const ccpu = ['base/ccpu386/in.c', 'base/ccpu386/out.c'];
 const io = ['support/ios', 'ccpu/in', 'ccpu/out'];
 const configuration = {
-    qevnt: { directory: 'softpc.new/base/system', sources: ['base/system/qevnt.c', 'host/inc/host_qev.h'], objects: ['system/qevnt'] },
-    ios: { directory: 'softpc.new/base/support', sources: ['base/support/ios.c', 'host/inc/insignia.h', 'base/inc/base_def.h', 'base/inc/ios.h',
+    qevnt: { directory: 'softpc-new/base/system', sources: ['base/system/qevnt.c', 'host/inc/host_qev.h'], objects: ['system/qevnt'] },
+    ios: { directory: 'softpc-new/base/support', sources: ['base/support/ios.c', 'host/inc/insignia.h', 'base/inc/base_def.h', 'base/inc/ios.h',
         'base/ccpu386/in.h', 'base/ccpu386/out.h', ...ccpu], objects: io },
-    gfi: { directory: 'softpc.new/base/disks', sources: ['base/disks/gfi.c', 'host/inc/insignia.h', 'base/inc/xt.h', 'base/inc/bios.h',
+    gfi: { directory: 'softpc-new/base/disks', sources: ['base/disks/gfi.c', 'host/inc/insignia.h', 'base/inc/xt.h', 'base/inc/bios.h',
         'base/inc/config.h', 'base/inc/gfi.h', 'base/disks/gfi_mpty.c'], objects: ['disks/gfi', 'disks/gfi_mpty'] },
-    keycode: { directory: 'softpc.new/host/src', sources: ['host/src/nt_keycd.c', 'host/inc/insignia.h', 'base/inc/keyboard.h', 'host/src/nt_input.c'],
+    keycode: { directory: 'softpc-new/host/src', sources: ['host/src/nt_keycd.c', 'host/inc/insignia.h', 'base/inc/keyboard.h', 'host/src/nt_input.c'],
         objects: ['host/nt_keycd', 'host/nt_input'] },
-    nls: { directory: 'softpc.new/host/src', sources: ['host/src/nt_nls.c', 'host/inc/host_rrr.h', 'host/inc/nt_uis.h', 'obj.vdm/resource.rc'],
+    nls: { directory: 'softpc-new/host/src', sources: ['host/src/nt_nls.c', 'host/inc/host_rrr.h', 'host/inc/nt_uis.h', 'obj.vdm/resource.rc'],
         objects: ['host/nt_nls'], other: [path.join(worker, 'generated/softpc-embedded-roms.rc'),
             path.join(worker, 'obj/host/softpc-resource.res')] },
-    umb: { directory: 'softpc.new/host/src', sources: ['host/src/nt_umb.c', 'host/inc/insignia.h', 'host/inc/host_def.h', 'base/inc/sas.h', 'base/inc/umb.h'],
+    umb: { directory: 'softpc-new/host/src', sources: ['host/src/nt_umb.c', 'host/inc/insignia.h', 'host/inc/host_def.h', 'base/inc/sas.h', 'base/inc/umb.h'],
         objects: ['host/nt_umb'], other: [path.join(repo, 'src/compat/xp-abi/sas4gen.h')] },
-    vdd: { directory: 'softpc.new/host/src', sources: ['host/src/nt_vdd.c', 'host/inc/insignia.h', 'host/inc/host_def.h', 'host/inc/nt_vddp.h',
+    vdd: { directory: 'softpc-new/host/src', sources: ['host/src/nt_vdd.c', 'host/inc/insignia.h', 'host/inc/host_def.h', 'host/inc/nt_vddp.h',
         'base/inc/ios.h', 'base/inc/dma.h', 'base/support/ios.c', ...ccpu], objects: ['host/nt_vdd', ...io],
         other: [path.join(repo, 'src/compat/xp-abi/abi/nt_vdd.h')] },
-    niddb: { directory: 'softpc.new/base/bios', sources: ['base/bios/virtual.c', 'base/inc/virtual.h', 'base/inc/sas.h'], objects: ['bios/virtual'] }
+    niddb: { directory: 'softpc-new/base/bios', sources: ['base/bios/virtual.c', 'base/inc/virtual.h', 'base/inc/sas.h'], objects: ['bios/virtual'] }
 };
 const names = Contract === 'all' ? Object.keys(configuration) : [Contract];
 assert(names.every(name => Object.hasOwn(configuration, name)), 'Unknown object contract');

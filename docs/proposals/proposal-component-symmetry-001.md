@@ -51,7 +51,7 @@ internal spelling intact. Govern our bindings and their callers.
 
 ## Execution sequence
 
-S1 closed at 942017fd64. S2 closed at 6cd3ae5d32. S3 is admitted. Each later S owns one entire layer or the final
+S1 closed at 942017fd64. S2 closed at 6cd3ae5d32. S3 closed at 852dccfa2e. S4 is admitted. Each later S owns one entire layer or the final
 addon package. A consumer edit for an already migrated provider belongs
 in that provider's S. Do not redesign an outer owner early.
 

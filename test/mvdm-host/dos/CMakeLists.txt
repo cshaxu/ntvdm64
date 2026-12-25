@@ -20,14 +20,14 @@ ntvdm_source_projection("${out}/lookup.inc" "${dos}/dem/demfile.c"
   "HANDLE VDDRetrieveNtHandle (" "" "" TRUE)
 ntvdm_sas_projection(memory.inc)
 
-add_executable(dos-service-test dos_service_test.c "${CMAKE_CURRENT_BINARY_DIR}/memory.inc"
+add_executable(mvdm-host-dos-service-test dos_service_test.c "${CMAKE_CURRENT_BINARY_DIR}/memory.inc"
   "${CMAKE_SOURCE_DIR}/src/compat/guest-memory/lease.c"
   "${CMAKE_SOURCE_DIR}/src/compat/worker/host_context.c")
-target_include_directories(dos-service-test PRIVATE "${CMAKE_CURRENT_BINARY_DIR}" "${CMAKE_SOURCE_DIR}/src")
-target_compile_definitions(dos-service-test PRIVATE _CRT_SECURE_NO_WARNINGS)
-target_compile_options(dos-service-test PRIVATE /W4 /WX /Gy)
-target_link_options(dos-service-test PRIVATE /OPT:REF)
-target_compile_features(dos-service-test PRIVATE c_std_11)
+target_include_directories(mvdm-host-dos-service-test PRIVATE "${CMAKE_CURRENT_BINARY_DIR}" "${CMAKE_SOURCE_DIR}/src")
+target_compile_definitions(mvdm-host-dos-service-test PRIVATE _CRT_SECURE_NO_WARNINGS)
+target_compile_options(mvdm-host-dos-service-test PRIVATE /W4 /WX /Gy)
+target_link_options(mvdm-host-dos-service-test PRIVATE /OPT:REF)
+target_compile_features(mvdm-host-dos-service-test PRIVATE c_std_11)
 foreach(scenario IN ITEMS environment-pages environment-replay handle-pages)
-  add_test(NAME dos-${scenario} COMMAND dos-service-test ${scenario})
+  add_test(NAME mvdm-host.dos.${scenario} COMMAND mvdm-host-dos-service-test ${scenario})
 endforeach()

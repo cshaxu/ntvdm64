@@ -1,0 +1,68 @@
+#include <windows.h>
+#include <stdio.h>
+#include <stdlib.h>
+#define GLOBAL
+#define IFN2(t,a,u,b) (t a,u b)
+typedef unsigned char half_word;
+typedef unsigned long sys_addr;
+#define VGA_HEIGHT_0 22
+#define VGA_HEIGHT_1 25
+#define VGA_HEIGHT_2 28
+#define VGA_HEIGHT_3 43
+#define VGA_HEIGHT_4 50
+#define MID_VAL(x,y) (x+((y)-(x))/2)
+#define EGA_CGDDOT 8
+#define EGA_CGMN 14
+#define EGA_HIFONT 16
+#define EGA_IPSTAT1_REG 0
+#define EGA_AC_INDEX_DATA 0
+#define EGA_PALETTE_ENABLE 0
+#define VID_LEN 0
+#define VID_COLS 1
+static struct {HANDLE OutputHandle;} sc;
+static CONSOLE_SCREEN_BUFFER_INFO ConsBufferInfo;
+static int blocked_in_gfx_mode,mvdm_host_host_test_cell_height,mvdm_host_host_test_font_height,mvdm_host_host_test_loads,mvdm_host_host_test_scanlines;
+static BYTE mvdm_host_host_test_font[32];
+static BOOL WINAPI mvdm_host_host_test_console_info(HANDLE h,PCONSOLE_SCREEN_BUFFER_INFO b){(void)h;(void)b;return TRUE;}
+#define GetConsoleScreenBufferInfo mvdm_host_host_test_console_info
+#define ErrorExit() abort()
+static int get_char_height(void){return mvdm_host_host_test_cell_height;}
+static void low_set_mode(int mode){(void)mode;}
+static void inb(int port,half_word *v){(void)port;*v=0;}
+static void outb(int port,int v){(void)port;(void)v;}
+static void mvdm_host_host_test_display_mode(void){}
+static void (*choose_display_mode)(void)=mvdm_host_host_test_display_mode;
+static void set_screen_height_recal(int n){mvdm_host_host_test_scanlines=n;}
+static void recalc_text(int n){mvdm_host_host_test_cell_height=n;}
+static void sas_storew_no_check(int a,int b){(void)a;(void)b;}
+void load_font(sys_addr table,int count,int first,int bank,int n){
+    if(count!=256 || first || bank || table!=(sys_addr)n)abort();
+    ++mvdm_host_host_test_loads;mvdm_host_host_test_font_height=n;
+    for(int i=0;i<n;++i)mvdm_host_host_test_font[i]=(BYTE)n;
+    /* Original loader changes registers; dimensions must follow. */
+    mvdm_host_host_test_scanlines=-1;mvdm_host_host_test_cell_height=16;
+}
+@CALLBACK@
+#define MVDM_HOST_HOST_TEST_CHECK(x) do {if(!(x)){fprintf(stderr,"failed line %d: %s\n",__LINE__,#x);return 1;}}while(0)
+int main(void){
+    const int rows[]={22,25,28,43,50}, heights[]={16,16,14,8,8};
+    USHORT height,lines;
+    for(int i=0;i<5;++i){
+        ConsBufferInfo.srWindow.Bottom=(SHORT)(rows[i]-1);
+        ConsBufferInfo.srWindow.Right=79;
+        /* Eight new scanlines over stale taller glyphs after Windows. */
+        mvdm_host_host_test_cell_height=mvdm_host_host_test_font_height=8;mvdm_host_host_test_loads=0;
+        for(int j=0;j<32;++j)mvdm_host_host_test_font[j]=(BYTE)(j<8?8:99);
+        calcScreenParams(&height,&lines);
+        MVDM_HOST_HOST_TEST_CHECK(height==heights[i] && lines==rows[i]);
+        MVDM_HOST_HOST_TEST_CHECK(mvdm_host_host_test_cell_height==heights[i] && mvdm_host_host_test_font_height==heights[i]);
+        MVDM_HOST_HOST_TEST_CHECK(mvdm_host_host_test_scanlines>0);
+        for(int j=0;j<height;++j)MVDM_HOST_HOST_TEST_CHECK(mvdm_host_host_test_font[j]==height);
+        MVDM_HOST_HOST_TEST_CHECK(mvdm_host_host_test_loads==(height!=8));
+        mvdm_host_host_test_font[0]=123;mvdm_host_host_test_loads=0;
+        calcScreenParams(&height,&lines);
+        MVDM_HOST_HOST_TEST_CHECK(!mvdm_host_host_test_loads && mvdm_host_host_test_font[0]==123);
+    }
+    puts("PASS font restoration and same-height downloaded glyph preservation");
+    return 0;
+}

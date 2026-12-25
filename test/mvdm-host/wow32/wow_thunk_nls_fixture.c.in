@@ -1,19 +1,19 @@
 #include <windows.h>
 #include <stdio.h>
-static LONG query_status;
-static DWORD query_type,query_value,calls;
-static LCID locale;
-static LONG query(HKEY key,LPCSTR name,LPDWORD reserved,LPDWORD type,LPBYTE value,LPDWORD size)
+static LONG mvdm_host_wow32_test_query_status;
+static DWORD mvdm_host_wow32_test_query_type,mvdm_host_wow32_test_query_value,mvdm_host_wow32_test_calls;
+static LCID mvdm_host_wow32_test_locale;
+static LONG mvdm_host_wow32_test_query(HKEY key,LPCSTR name,LPDWORD reserved,LPDWORD type,LPBYTE value,LPDWORD size)
 {
-    (void)key; (void)name; (void)reserved; ++calls;
+    (void)key; (void)name; (void)reserved; ++mvdm_host_wow32_test_calls;
     if (*size != sizeof(DWORD)) return ERROR_INVALID_DATA;
-    if (query_status) return query_status;
-    *type=query_type; *(DWORD *)value=query_value; *size=sizeof(DWORD);
+    if (mvdm_host_wow32_test_query_status) return mvdm_host_wow32_test_query_status;
+    *type=mvdm_host_wow32_test_query_type; *(DWORD *)value=mvdm_host_wow32_test_query_value; *size=sizeof(DWORD);
     return ERROR_SUCCESS;
 }
-#define RegQueryValueEx query
-#define GetSystemDefaultLCID() locale
-static DWORD initialize(void)
+#define RegQueryValueEx mvdm_host_wow32_test_query
+#define GetSystemDefaultLCID() mvdm_host_wow32_test_locale
+static DWORD mvdm_host_wow32_test_initialize(void)
 {
     DWORD cb,dwType,fThunkStrRtns=99;
     HKEY WowKey=NULL;
@@ -29,9 +29,9 @@ int main(void)
         {0,REG_SZ,1,0x409,0}, {ERROR_ACCESS_DENIED,0,0,0x411,1}
     };
     for(i=0;i<sizeof(cases)/sizeof(cases[0]);++i) {
-        query_status=cases[i].status; query_type=cases[i].type;
-        query_value=cases[i].value; locale=cases[i].lcid; calls=0;
-        if(initialize()!=cases[i].expected || calls!=1) return (int)i+1;
+        mvdm_host_wow32_test_query_status=cases[i].status; mvdm_host_wow32_test_query_type=cases[i].type;
+        mvdm_host_wow32_test_query_value=cases[i].value; mvdm_host_wow32_test_locale=cases[i].lcid; mvdm_host_wow32_test_calls=0;
+        if(mvdm_host_wow32_test_initialize()!=cases[i].expected || mvdm_host_wow32_test_calls!=1) return (int)i+1;
     }
     puts("PASS WOW ThunkNLS: six original-source controls"); return 0;
 }

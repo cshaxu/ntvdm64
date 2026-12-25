@@ -2,52 +2,51 @@
 
 ## Current Work
 
-**Active: M0 T516 S3** — B layer compat and permanent checks.
+**Active: M0 T516 S4** — C layer test ownership and permanent checks.
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T516 S3 Ordinary Mode, P4 |
+| Identifier Mode | M0 T516 S4 Ordinary Mode, P4 |
 | Candidate Proposal | [Component governance](../proposals/proposal-component-symmetry-001.md) |
-| Admission And Approval | Owner closed S2 and authorized S3 including Large and push. |
-| Objective | Govern compat and paired tests and enforce ownership through the normal gate. |
+| Admission And Approval | Owner closed S3 and continued with S4 including Large and push. |
+| Objective | Govern both test trees for C1 and C2 and enforce ownership through the normal gate. |
 | Non-goals | Frozen trees, vendor internals, functional changes, wire or export changes. |
-| Reference Baseline | 6cd3ae5d32, SoftPC 6bfbb8ddca2a. |
-| Files And ABI Surface | compat, consumers, tests, build and gates. Keep external bindings. |
+| Reference Baseline | 852dccfa2e, SoftPC 6bfbb8ddca2a. |
+| Files And ABI Surface | test/non-mvdm, test/mvdm-host, consumers, build and gates. Keep external bindings. |
 | Applicable Rules | Execution, architecture, coding, documentation and source policy. |
-| Verification | Positive and negative checks, all layers Large (B and shared gate infrastructure), dual hashes and remote. |
+| Verification | Positive and negative checks, all layers Large (C tests and shared gate infrastructure), dual hashes and remote. |
 | Expected Markers | No stale consumers, test coverage preserved, version 0.0.516. |
 | Asset Needs | Existing owned host and guest fixtures. |
 | Reporting Requirements | Name and path map, exceptions, scope, delivery and limitations. |
 | Stop Conditions | Missing binding, excluded edits, regression or publication failure. |
 | Exit Criteria | Scoped gates, reviewed diff, publish, commit and push. |
-| Original Owner Request | Align compat with SoftPC and establish permanent gates. |
+| Original Owner Request | Align the C test components with SoftPC and establish permanent gates. |
 | Similar-Issue Sweep | Build graph, fixtures, cross-owner includes and names. |
 
-## S3 Verification
+## S4 Verification
 
-[Component maps and checks](../etc/evidence/t516-s3.md).
-P1 inventoried ownership and fixed consumers. P2 aligned production,
-P3 paired the tests and extended the existing gate. P4 t516s3b passed all 52 Large gates with 1036 unit
-results. Both destinations verified. S3 awaits owner closure.
+[Fixture paths, names and controls](../etc/evidence/t516-s4.md).
+P1 audited test consumers, P2 migrated tests and registrations,
+P3 extended the shared gate. P4 t516s4b Large passed 52/52 with 1038 unit runs after scoped retry. Both destinations verified. S4 awaits owner closure.
+
+## S3 Closure Record
+
+[S3](../etc/evidence/t516-s3.md) 852dccfa2e, t516s3b Large 52/52, 1036 units.
 
 ## S2 Closure Record
 
-[Ownership, rename map and validation](../etc/evidence/t516-s2.md).
-t516s2d Large passed 52/52 with 1034 unit runs. Both host destinations
-verified at version 0.0.516 and protocol 83. Owner closed S2 at 6cd3ae5d32.
+[S2](../etc/evidence/t516-s2.md) 6cd3ae5d32, t516s2d Large 52/52, 1034 units.
 
 ## S1 Closure Record
 
-[Owner closed S1](../etc/evidence/t516-s1.md) at 942017fd64. Inventory
-covers 2054 paths and 617 literal include pairs.
+[S1](../etc/evidence/t516-s1.md) 942017fd64, 2054 paths and 617 include pairs.
 
 ## T515 Closure Record
 
 [Owner closed S13 and T515](../history/m0-t515-closure.md) at 7910d6e556.
-Host Large t515s13a and subsequent addon-only coverage. Next host build
-must select 0.0.516. No restamp of the published 0.0.515 package.
+Host Large t515s13a and subsequent addon-only coverage.
 
 ## T514 Closure Record
 

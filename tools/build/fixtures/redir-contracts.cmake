@@ -18,7 +18,7 @@ ntvdm_source_projection(redirector_loader_selected.inc
 foreach(pair IN ITEMS
     "dlc-event|vdmredir/dlc_worker_event_test.c"
     "redir-queue|vdmredir/redir_async_queue_test.c"
-    "redir-loader|softpc.new/host/src/redirector_loader_test.c")
+    "redir-loader|softpc-new/host/src/redirector_loader_test.c")
   string(REPLACE "|" ";" parts "${pair}")
   list(GET parts 0 name)
   list(GET parts 1 source)
@@ -29,7 +29,7 @@ endforeach()
 # Preserve the loader fixture's original default optimization profile.
 set_property(TARGET redir-loader_objects PROPERTY COMPILE_OPTIONS /nologo /TC)
 add_library(redir-loader-provider SHARED
-  "${NTVDM_REPO}/test/mvdm-host/softpc.new/host/src/redirector_loader_dll.c")
+  "${NTVDM_REPO}/test/mvdm-host/softpc-new/host/src/redirector_loader_dll.c")
 set_target_properties(redir-loader-provider PROPERTIES EXCLUDE_FROM_ALL TRUE PREFIX "")
 target_compile_options(redir-loader-provider PRIVATE /nologo /MT)
 add_custom_target(redir-contracts DEPENDS dlc-event redir-queue redir-loader redir-loader-provider)

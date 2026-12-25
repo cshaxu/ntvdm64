@@ -4,7 +4,7 @@
 #include <stdio.h>
 #include <string.h>
 
-static int equal_bytes(const unsigned char *left, const unsigned char *right,
+static int mvdm_host_command_test_equal_bytes(const unsigned char *left, const unsigned char *right,
     size_t count)
 {
     return !memcmp(left, right, count);
@@ -17,7 +17,7 @@ int main(void)
     const unsigned char expected[] =
         "O:\\WINNT\\TESTS\\D43E\x82\\MEM.EXE";
 
-    if (_strupr_s(path, sizeof(path)) != 0 || !equal_bytes((const unsigned char *)path,
+    if (_strupr_s(path, sizeof(path)) != 0 || !mvdm_host_command_test_equal_bytes((const unsigned char *)path,
             expected, sizeof(expected))) {
         printf("S43_OEM_COMMAND_UPPERCASE_MUTATED\n");
         return 1;

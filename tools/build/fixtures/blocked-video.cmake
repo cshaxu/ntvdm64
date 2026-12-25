@@ -26,7 +26,7 @@ ntvdm_source_projection(video_adapters.inc "${NTVDM_REPO}/src/mvdm-host/softpc.n
   "#define NO_ADAPTOR" "/* Floppy drive states" "" TRUE)
 ntvdm_source_projection(video_selection.inc "${NTVDM_REPO}/src/mvdm-host/softpc.new/host/src/config.c"
   "case C_GFX_ADAPTER:" "case C_WIN_SIZE:" "" TRUE)
-fixture(blocked-video-tick CL test/mvdm-host/softpc.new/host/src/blocked_video_tick_test.c)
+fixture(blocked-video-tick CL test/mvdm-host/softpc-new/host/src/blocked_video_tick_test.c)
 set_property(TARGET blocked-video-tick_objects PROPERTY COMPILE_OPTIONS /nologo /O2 /W4 /WX /TC)
 target_include_directories(blocked-video-tick_objects PRIVATE "${CMAKE_BINARY_DIR}")
 set(ega_header "${NTVDM_REPO}/src/mvdm-host/softpc.new/host/inc/nt_ega.h")
@@ -53,5 +53,5 @@ ntvdm_source_projection(vga_invalidate_exact.h "${vga_root}/gfx_updt.c"
 file(STRINGS "${vga_root}/gfx_updt.c" cell_read REGEX "^#define get_char_attr[(]")
 ntvdm_source_projection(vga_text_exact.h "${vga_root}/gfx_updt.c"
   "static\tint\tega_text_find_dirty_lines IFN5(" "static\tvoid\tega_text_paint_dirty_recs IFN2(" "${cell_read}\n" TRUE)
-fixture(vga-mode-contract CL test/mvdm-host/softpc.new/base/video/vga_mode_test.c)
+fixture(vga-mode-contract CL test/mvdm-host/softpc-new/base/video/vga_mode_test.c)
 target_include_directories(vga-mode-contract_objects PRIVATE "${CMAKE_BINARY_DIR}")

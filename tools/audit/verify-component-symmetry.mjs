@@ -8,6 +8,19 @@ const compat = new Set('base server command console guest-fs guest-memory worker
 const modules = new Set('crt-compat file handle pipe process-hook process-image process-launch process-observation rpc thread'.split(' '));
 const vendor = 'src/lib-win32/process-hook/minhook/';
 const excluded = /^(?:(?:src|test)\/(?:lib|kvm)|src\/(?:mvdm-(?:guest|host|templates)|non-mvdm))\//;
+const mirrorTest = /^test\/(?:non-mvdm|mvdm-host)\//;
+const testOwners = new Map();
+for (const [layer, roots] of [
+  ['mvdm-host', 'dbgdll dos dos/command dos/dem dpmi32 oemuni suballoc vdd/vjoy vdmredir wow32 wow32/i386 xms-486 ' +
+    'softpc-new/host/inc softpc-new/host/src ' +
+    'bios ccpu386 disks keymouse support system video'.split(' ').map(role => 'softpc-new/base/' + role).join(' ')],
+  ['non-mvdm', 'base/ntos/rtl base/win32/client ds/netapi/netlib ds/netapi/rap ds/netapi/xactsrv windows/core/ntuser/client']
+]) {
+  for (const dir of roots.split(' ')) {
+    const owner = dir.includes('/host/') ? 'host' : dir.startsWith('wow32/') ? 'wow32' : path.basename(dir);
+    testOwners.set('test/' + layer + '/' + dir, owner);
+  }
+}
 const owned = /^(src|test)\/(?:lib-win32|compat)\//;
 const cSource = /\.(?:c|h|inc|cpp|hpp|cxx|inl|cc)$/i;
 const stem = /^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$/;
@@ -23,6 +36,12 @@ const bindings = {
 };
 // White-box MinHook tests and their private guard/patch fixtures.
 const edges = {
+  // These CPU tests exercise the worker-owned session and guest-memory bridge.
+  'test/mvdm-host/softpc-new/base/ccpu386/ccpu_spc486_test.c': [
+    'src/ntvdm-exe/session/session.h', 'src/ntvdm-exe/softpc/include/mvdm_softpc_guest_memory.h'],
+  'test/mvdm-host/softpc-new/base/ccpu386/ccpu_stack_transition_test.c': ['src/ntvdm-exe/session/session.h'],
+  'test/mvdm-host/softpc-new/base/ccpu386/guest_memory_coordination_test.c': [
+    'src/ntvdm-exe/softpc/include/mvdm_softpc_guest_memory.h'],
   // Integration tests using real BaseSrv request types and fixture support.
   'test/compat/base/original_server_lifecycle.c': ['src/common/base_srv/base_command.h'],
   'test/compat/console/console_input_batch_test.c': ['src/common/base_srv/base_rpc_client.h'],
@@ -49,7 +68,7 @@ for (const [file, names] of Object.entries(mocks)) bindings['test/lib-win32/' + 
 // Mirror includes and forced ABI headers have fixed spellings. A pinned
 // filename is an interface, not a blanket exception for its declarations.
 function ledger(name, header) {
-  const rows = readFileSync(root + 'tools/audit/compat-' + name + '.csv', 'utf8').trimEnd().split(/\r?\n/);
+  const rows = readFileSync(root + 'tools/audit/' + name + '.csv', 'utf8').trimEnd().split(/\r?\n/);
   if (rows.shift() !== header) throw Error('Wrong ledger header ' + name);
   return rows.map(row => {
     const fields = row.split(',');
@@ -59,7 +78,7 @@ function ledger(name, header) {
   });
 }
 const fixed = new Map();
-for (const [file, module, consumer] of ledger('interfaces', 'file,module,consumer')) {
+for (const [file, module, consumer] of ledger('compat-interfaces', 'file,module,consumer')) {
   if (!compat.has(module) || fixed.has(file) || !/^src\/compat\/(?:include|xp-abi)\//.test(file))
     throw Error('Invalid fixed header ' + file);
   fixed.set(file, module);
@@ -67,12 +86,13 @@ for (const [file, module, consumer] of ledger('interfaces', 'file,module,consume
   if (!input.toLowerCase().includes(path.basename(file).toLowerCase())) throw Error('Stale header consumer ' + consumer);
 }
 const reserved = new Map();
-for (const name of ['bindings', 'test-bindings']) {
+for (const name of ['compat-bindings', 'compat-test-bindings', 'mirror-test-bindings']) {
   for (const [file, names, consumer, reason] of ledger(name, 'file,name,consumer,reason')) {
-    if (!file.startsWith((name === 'bindings' ? 'src' : 'test') + '/compat/')) throw Error('Wrong binding owner ' + file);
+    if (name === 'mirror-test-bindings' ? !mirrorTest.test(file) :
+        !file.startsWith((name === 'compat-bindings' ? 'src' : 'test') + '/compat/')) throw Error('Wrong binding owner ' + file);
     if (!reserved.has(file)) reserved.set(file, new Map());
     for (const symbol of names.split(' ')) {
-      if (!/^\w+$/.test(symbol) || reserved.get(file).has(symbol)) throw Error('Invalid binding ' + file + ' ' + symbol);
+      if (!/^[A-Za-z_]\w*$/.test(symbol) || reserved.get(file).has(symbol)) throw Error('Invalid binding ' + file + ' ' + symbol);
       reserved.get(file).set(symbol, reason + ' for ' + consumer);
     }
   }
@@ -86,7 +106,7 @@ export function componentSources() {
       if (excluded.test(file + '/')) continue;
       if (entry.isDirectory()) visit(file);
       else if (dir.startsWith('tools/build') ? /(?:CMakeLists\.txt|\.cmake)$/.test(file) :
-          owned.test(file.toLowerCase()) || cSource.test(file))
+          owned.test(file.toLowerCase()) || mirrorTest.test(file.toLowerCase()) || cSource.test(file))
         files.set(file, file.startsWith(vendor) ? '' : readFileSync(root + file, 'utf8'));
     }
   }
@@ -103,7 +123,8 @@ function declarations(code, check) {
   const body = code.replace(/^\s*#.*$/gm, '').replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, ' ');
   let depth = 0, statement = '';
   for (const [token] of body.matchAll(/[^{};]+|[{};]/g)) {
-    if (token === '}') { --depth; continue; }
+    // A projected include may open a block closed in its owner.
+    if (token === '}') { if (depth) --depth; continue; }
     if (token === '{') {
       if (depth++) continue;
       const tag = statement.match(/\b(struct|union|enum)\s*(\w+)?\s*$/);
@@ -120,7 +141,7 @@ function declarations(code, check) {
     const head = statement.replace(/\[[^\]]*\]/g, '').split('=')[0].replace(/\b__declspec\s*\([^)]*\)/g, '').trim();
     const callback = head.match(/^[^(]*\(\s*(?:WINAPI|CALLBACK|NTAPI|__cdecl|__stdcall)?\s*\*\s*(\w+)\s*\)/);
     const name = callback?.[1] ?? head.match(/\b(\w+)\s*\(/)?.[1] ?? head.match(/\b(\w+)\s*(?:\[[^\]]*\]\s*)*$/)?.[1];
-    if (name && !/^(?:C_ASSERT|_Static_assert|sizeof|FIELD_OFFSET)$/.test(name) && !/^(?:typedef\s+)?(?:struct|union|enum)$/.test(head)) check(name);
+    if (name && /^[A-Za-z_]/.test(name) && !/^(?:void|enum|C_ASSERT|_Static_assert|sizeof|FIELD_OFFSET)$/.test(name) && !/^(?:typedef\s+)?(?:struct|union|enum)$/.test(head)) check(name);
     statement = '';
   }
   for (const [, list] of body.matchAll(/\benum\s*\w*\s*\{([^}]*)\}/g))
@@ -129,13 +150,13 @@ function declarations(code, check) {
 
 function symbols(file, code, report, contracts, peers) {
   const [tree, layer, owner] = file.split('/');
-  const module = fixed.get(file) ?? owner;
+  const module = fixed.get(file) ?? testOwners.get(path.dirname(file)) ?? owner;
   const prefix = (layer + '_' + module).replaceAll('-', '_') + (tree === 'test' ? '_test_' : '_');
   const pending = new Map(reserved.get(file));
   const [reason, names] = bindings[file] ?? [];
   const unused = new Set(names?.split(' '));
   function check(name, upper = false, value = '') {
-    if (!upper && tree === 'test' && file.endsWith('.c') && /^(?:main|wmain)$/.test(name)) return;
+    if (!upper && tree === 'test' && /\.c(?:\.in)?$/.test(file) && /^(?:main|wmain)$/.test(name)) return;
     if (reserved.get(file)?.has(name)) {
       pending.delete(name);
       return;
@@ -202,6 +223,16 @@ function imports(file, code, paths, report, generated) {
       continue;
     }
     const actual = paths.get(target.toLowerCase());
+    if (mirrorTest.test(actual) && path.dirname(file) !== path.dirname(actual)) {
+      report('private mirror test include ' + actual);
+      continue;
+    }
+    if (mirrorTest.test(file) && !owned.test(actual)) {
+      if (target !== actual) report('include casing ' + ref);
+      if (path.dirname(file) !== path.dirname(actual) && !actual.startsWith('test/support/') &&
+          !unused.delete(actual)) report('outward include ' + actual);
+      continue;
+    }
     if (!owned.test(file) && !owned.test(actual)) continue;
     if (target !== actual) report('include casing ' + ref);
     const [tree, layer, module] = file.split('/');
@@ -279,6 +310,39 @@ function compatRegistrations(files, failures) {
   for (const name of sources) failures.push('missing test source ' + name);
 }
 
+// Mirror tests can be standalone CTest targets or native fixture inputs.
+// For CMake loops require both the template and the selected role.
+function mirrorRegistrations(files, failures) {
+  const graph = [...files].filter(([file]) => /(?:CMakeLists\.txt|\.cmake)$/.test(file))
+    .map(([, code]) => code.replace(/#.*/g, '')).join('\n');
+  for (const [, file] of graph.matchAll(/\b(test\/(?:mvdm-host|non-mvdm)\/[\w./-]+\.c(?:\.in)?)\b/g))
+    if (!files.has(file)) failures.push('missing mirror test source ' + file);
+  const templates = [...graph.matchAll(/(\w*)\$\{\w+\}(\w+)\.c\b/g)];
+  const included = new Set();
+  for (const [file, source] of files) {
+    if (!mirrorTest.test(file)) continue;
+    for (const [, name] of source.matchAll(/^\s*#\s*include\s+"(\w+\.c)"/gm))
+      included.add(path.join(path.dirname(file), name));
+  }
+  for (const file of files.keys()) {
+    if (!mirrorTest.test(file) || !file.endsWith('.c') || included.has(file)) continue;
+    const role = path.basename(file, '.c');
+    if (graph.includes(role + '.c') || graph.includes('|' + role + '|')) continue;
+    const registered = templates.some(([, start, end]) => {
+      if (!role.startsWith(start) || !role.endsWith(end)) return false;
+      const key = role.slice(start.length, role.length - end.length);
+      return key && new RegExp('\\b' + key + '\\b').test(graph);
+    });
+    if (!registered) failures.push('missing mirror test registration ' + file);
+  }
+  for (const [owner, id] of [['softpc-new/base/ccpu386', 'ccpu386.bios_width'], ['dos', 'dos.${scenario}']]) {
+    const body = files.get('test/mvdm-host/' + owner + '/CMakeLists.txt') ?? '';
+    if (!body.includes('add_test(NAME mvdm-host.' + id + ' COMMAND mvdm-host-') ||
+        owner === 'dos' && !body.includes('environment-pages environment-replay handle-pages'))
+      failures.push('missing mirror CTest ' + owner);
+  }
+}
+
 export function verifyComponentSymmetry(files = componentSources()) {
   const contracts = new Set(), peers = [];
   const failures = [], paths = new Map(), pairs = new Set(), generated = new Set();
@@ -290,7 +354,7 @@ export function verifyComponentSymmetry(files = componentSources()) {
   }
   for (const file of files.keys()) {
     const key = file.toLowerCase();
-    if (owned.test(key) && paths.has(key)) failures.push('case collision ' + file);
+    if ((owned.test(key) || mirrorTest.test(key)) && paths.has(key)) failures.push('case collision ' + file);
     paths.set(key, file);
   }
   for (const [file, source] of files) {
@@ -309,11 +373,18 @@ export function verifyComponentSymmetry(files = componentSources()) {
       if (role.endsWith('.c')) pairs.add(tree + '/' + layer + '/' + module);
       if (tree === 'src' && /(?:^|_)test(?:_|\.)/.test(role)) report('misplaced test');
     }
-    if (!cSource.test(file)) continue;
+    const fixture = mirrorTest.test(file);
+    if (mirrorTest.test(file.toLowerCase())) {
+      if (!testOwners.has(path.dirname(file))) report('wrong mirror test owner');
+      if (path.basename(file) !== 'CMakeLists.txt' &&
+          !/^[a-z][a-z0-9]*(?:_[a-z0-9]+)*\.(?:c(?:\.in)?|h|mjs)$/.test(path.basename(file)))
+        report('wrong mirror test filename');
+    }
+    if (!cSource.test(file) && !(fixture && file.endsWith('.c.in'))) continue;
     const code = source.replace(/\\\r?\n/g, '').replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\/\*[\s\S]*?\*\/|\/\/[^\n]*/g,
       token => token.startsWith('/') ? ' ' : token);
     imports(file, code, paths, report, generated);
-    if (owned.test(file)) symbols(file, code, report, contracts, peers);
+    if (fixture || owned.test(file)) symbols(file, code, report, contracts, peers);
   }
   for (const [layer, owners] of [['lib-win32', modules], ['compat', compat]]) {
     for (const module of owners) for (const tree of ['src', 'test']) {
@@ -327,6 +398,7 @@ export function verifyComponentSymmetry(files = componentSources()) {
     if (!contracts.has(name)) report('wrong symbol ' + name + ', missing provider');
   registrations(files, failures);
   compatRegistrations(files, failures);
+  mirrorRegistrations(files, failures);
   for (const file of [...Object.keys(bindings), ...Object.keys(edges), ...fixed.keys(), ...reserved.keys()]) if (!files.has(file)) failures.push('stale exception file ' + file);
   return failures;
 }
@@ -336,5 +408,5 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   if (issues.length) {
     console.error(issues.join('\n'));
     process.exitCode = 1;
-  } else console.log('Component symmetry passed for lib-win32 and compat.');
+  } else console.log('Component symmetry passed for lib-win32, compat and mirror tests.');
 }

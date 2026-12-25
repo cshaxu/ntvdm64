@@ -11,13 +11,13 @@ VOID FASTCALL free_w(PVOID value)
     if (value) HeapFree(GetProcessHeap(), 0, value);
 }
 
-static DWORD WINAPI wait_for_gate(LPVOID value)
+static DWORD WINAPI mvdm_host_wow32_test_wait_for_gate(LPVOID value)
 {
     WaitForSingleObject((HANDLE)value, INFINITE);
     return 0;
 }
 
-static int exercise_alias_reuse_and_retirement(void)
+static int mvdm_host_wow32_test_exercise_alias_reuse_and_retirement(void)
 {
     HANDLE gate = NULL;
     HANDLE threads[32] = {0};
@@ -41,7 +41,7 @@ static int exercise_alias_reuse_and_retirement(void)
     if (!first_alias) goto done;
     for (index = 0; index != 32; ++index) {
         DWORD tid = 0;
-        threads[index] = CreateThread(NULL, 0, wait_for_gate, gate, 0, &tid);
+        threads[index] = CreateThread(NULL, 0, mvdm_host_wow32_test_wait_for_gate, gate, 0, &tid);
         if (!threads[index] || !AddHtaskAlias(tid)) goto done;
         if (index == 31) overflow_tid = tid;
     }
@@ -56,7 +56,7 @@ static int exercise_alias_reuse_and_retirement(void)
      * that same PID/creation-time comparison when the OS exposes it. */
     retired_gate = CreateEventA(NULL, TRUE, FALSE, NULL);
     if (!retired_gate) goto done;
-    retired_thread = CreateThread(NULL, 0, wait_for_gate, retired_gate, 0,
+    retired_thread = CreateThread(NULL, 0, mvdm_host_wow32_test_wait_for_gate, retired_gate, 0,
         &retired_tid);
     if (!retired_thread) goto done;
     retired_alias = AddHtaskAlias(retired_tid);
@@ -115,7 +115,7 @@ int __cdecl main(void)
     full[0] = 'x';
     if (GetHtaskAliasProcessName(0, full, sizeof(full)) != 0 ||
         full[0] != 'x') return 5;
-    if (exercise_alias_reuse_and_retirement()) return 7;
+    if (mvdm_host_wow32_test_exercise_alias_reuse_and_retirement()) return 7;
 
     UNREFERENCED_PARAMETER(full_length);
     UNREFERENCED_PARAMETER(short_length);

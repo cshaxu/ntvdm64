@@ -12,7 +12,7 @@ worker_unit("obj/tests/rtl_x86_fixture.obj" "${NTVDM_REPO}/test/non-mvdm/base/nt
 worker_unit("obj/tests/environment_projection_fixture.obj" "${NTVDM_REPO}/test/non-mvdm/base/win32/client/environment_projection_fixture.c" "${profile_1}")
 worker_unit("obj/tests/cvidc_vector_binding_fixture.obj" "${NTVDM_REPO}/test/integration/ccpu/cvidc_vector_binding_fixture.c" "${profile_7}")
 worker_unit("obj/tests/cvidc_sas_fixture.obj" "${NTVDM_REPO}/test/support/cvidc_sas_fixture.c" "${profile_5}")
-worker_unit("obj/tests/x87_layout_fixture.obj" "${NTVDM_REPO}/test/mvdm-host/softpc.new/base/ccpu386/x87_layout_fixture.c" "${profile_1} /UNDEBUG")
+worker_unit("obj/tests/x87_layout_fixture.obj" "${NTVDM_REPO}/test/mvdm-host/softpc-new/base/ccpu386/x87_layout_fixture.c" "${profile_1} /UNDEBUG")
 set(debug_dir "${NTVDM_REPO}/src/mvdm-host/softpc.new/base/debug")
 worker_original_sources(debug_common "${debug_dir}/sources.inc")
 worker_original_sources(debug_x86 "${debug_dir}/sources.inc" i386_SOURCES)
@@ -485,7 +485,7 @@ worker_link("worker-lifecycle-test.exe" "/nologo /opt:ref /out:$out" "onecore.li
     "ntvdm-vm-frontend.lib" "common-console.lib" "lib-pipe.lib" "lib-handle.lib" "common-root.lib")
 worker_link("console-client-test.exe" "/nologo /opt:ref /out:$out" "onecore.lib pathcch.lib libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib user32.lib gdi32.lib ntdll.lib"
   INPUTS "obj/tests/console_client_test.obj" "obj/compat/vm_text.obj" "obj/compat/mouse.obj" "obj/compat/command.obj" "worker-command-bindings.lib" "softpc-win32-bindings.lib" "softpc-fixture-bindings.lib" "obj/compat/text_io.obj" "obj/compat/console_window.obj" "obj/compat/host_context.obj" "obj/compat/mouse_binding.obj" "obj/tests/console_client.obj" "obj/compat/console_win32.obj" "obj/compat/vga.obj" "obj/tests/worker_lifecycle.obj" "obj/compat/event_thread.obj" "obj/compat/worker_control.obj" "obj/compat/dib.obj" "frontend-base.lib" "worker-base.lib" "lib-handle.lib" "obj/compat/display.obj" "lib-pipe.lib" "lib-process-observation.lib" "lib-file.lib" "common-codec.lib" "common-console.lib")
-worker_unit("obj/tests/softpc_text_video.obj" "${NTVDM_REPO}/test/mvdm-host/softpc.new/host/src/softpc_text_video_test.c" "${profile_65}" "${CMAKE_BINARY_DIR}/text-video-owner.inc")
+worker_unit("obj/tests/softpc_text_video.obj" "${NTVDM_REPO}/test/mvdm-host/softpc-new/host/src/softpc_text_video_test.c" "${profile_65}" "${CMAKE_BINARY_DIR}/text-video-owner.inc")
 worker_link("softpc-text-video-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib user32.lib gdi32.lib"
   INPUTS "obj/tests/softpc_text_video.obj")
 worker_unit("obj/tests/console_text_producer.obj" "${NTVDM_REPO}/test/compat/console/text_producer_test.c" "${profile_49}")
@@ -653,14 +653,14 @@ worker_link("ccpu-halt-reset-test.exe" "/nologo /force:multiple /map:$out.map /o
 worker_unit("obj/tests/ccpu_throughput_fixture.obj" "${NTVDM_REPO}/test/integration/ccpu/ccpu_throughput_fixture.c" "${profile_1}")
 worker_link("ccpu-throughput-fixture.exe" "/nologo /force:multiple /map:$out.map /out:$out" "kernel32.lib user32.lib gdi32.lib advapi32.lib ntdll.lib rpcrt4.lib legacy_stdio_definitions.lib libcmt.lib libvcruntime.lib libucrt.lib"
   INPUTS "obj/tests/ccpu_throughput_fixture.obj" "obj/tests/ccpu_host_fixture_seams.obj" "worker-base.lib" "worker-shell.lib" "worker-command-bindings.lib" "original-softpc-host-fixture-roots.lib" "original-softpc-support.lib" "original-softpc-bios.lib" "original-softpc-keymouse.lib" "original-softpc-system.lib" "original-softpc-disks.lib" "original-softpc-video.lib" "original-softpc-cvidc.lib" "original-softpc-comms.lib" "original-softpc-dos.lib" "original-mvdm-dem.lib" "original-mvdm-command.lib" "original-mvdm-xms.lib" "original-mvdm-dpmi32.lib" "original-mvdm-host-suballoc.lib" "original-mvdm-host-oemuni.lib" "original-softpc-base-trace.lib" "original-opennt-base-vdm.lib" "softpc-fixture-bindings.lib" "vdmredir-dll-bindings.lib" "softpc-win32-bindings.lib" "monitor-bindings.lib" "kernel-vdm-printer.lib" "debugger-bindings.lib" "session.lib" "mvdm-softpc-effective-address.lib" "obj/compat/ccpu_host.obj" "original-ccpu386.lib" "obj/host/softpc-resource.res" "obj/compat/vm_text.obj" "obj/compat/display.obj" "common-native-hook-installer.lib" "common-native-hook-context.lib" "base-rpc-client-core.lib" "base-rpc-client-launch.lib" "obj/worker/stub.obj" "opennt-base-bindings.lib" "common-base-srv-bindings.lib" "broker-transport.lib" "common-base-srv-transport.lib" "common-rpc.lib" "lib-rpc.lib" "common-root.lib" "common-rpc.lib" "lib-rpc.lib" "lib-pipe.lib" "lib-process-observation.lib" "lib-file.lib" "common-codec.lib" "common-console.lib" "lib-process-launch.lib" "lib-crt-compat.lib" "compat-worker-thread.lib" "lib-thread.lib" "lib-process-hook.lib" "lib-file.lib" "lib-process-image.lib" "lib-handle.lib")
-worker_unit("obj/tests/ccpu_debug_match_test.obj" "${NTVDM_REPO}/test/mvdm-host/softpc.new/base/ccpu386/ccpu_debug_match_test.c" "${profile_1}")
+worker_unit("obj/tests/ccpu_debug_match_test.obj" "${NTVDM_REPO}/test/mvdm-host/softpc-new/base/ccpu386/ccpu_debug_match_test.c" "${profile_1}")
 worker_link("ccpu-debug-match-test.exe" "/nologo /machine:x86 /opt:ref /out:$out" "legacy_stdio_definitions.lib libcmt.lib libvcruntime.lib libucrt.lib"
   INPUTS "obj/tests/ccpu_debug_match_test.obj" "obj/ccpu/c_debug.obj")
 worker_unit("obj/tests/dpmi_binding_test.obj" "${NTVDM_REPO}/test/ntvdm-exe/softpc/dpmi_binding_test.c"
   "/nologo /TC /c /MT /W4 /WX /showIncludes /I \"${NTVDM_REPO}/src\"")
 worker_link("debug-register-binding-test.exe" "/nologo /machine:x86 /opt:ref /out:$out" "legacy_stdio_definitions.lib libcmt.lib libvcruntime.lib libucrt.lib"
   INPUTS "obj/tests/dpmi_binding_test.obj" "obj/compat/dbg_registers.obj" "obj/adapter-softpc/mvdm_dpmi_binding.obj" "obj/compat/address.obj")
-worker_unit("obj/tests/debugger_segment_notice_test.obj" "${NTVDM_REPO}/test/mvdm-host/dbgdll/segment-notice-test.c"
+worker_unit("obj/tests/debugger_segment_notice_test.obj" "${NTVDM_REPO}/test/mvdm-host/dbgdll/segment_notice_test.c"
   "/I \"${NTVDM_REPO}/src/mvdm-host/dbgdll\" ${profile_1} /Di386 /DWIN_32 /DDEBUG")
 worker_link("debugger-segment-notice-test.exe" "/nologo /machine:x86 /opt:ref /out:$out" "legacy_stdio_definitions.lib libcmt.lib libvcruntime.lib libucrt.lib"
   INPUTS "obj/tests/debugger_segment_notice_test.obj" "obj/ntvdmd/segment.obj")
@@ -724,7 +724,7 @@ worker_link("ccpu-bit-native-oracle.exe" "/nologo /out:$out" "kernel32.lib legac
 worker_unit("obj/tests/ccpu_far_exception_fixture.obj" "${NTVDM_REPO}/test/integration/ccpu/ccpu_far_exception_fixture.c" "${profile_1}")
 worker_link("ccpu-far-exception-test.exe" "/nologo /force:multiple /map:$out.map /out:$out" "kernel32.lib user32.lib gdi32.lib advapi32.lib ntdll.lib rpcrt4.lib libcmt.lib libvcruntime.lib libucrt.lib"
   INPUTS "obj/tests/ccpu_far_exception_fixture.obj" ${ccpu_memory_inputs})
-worker_unit("obj/tests/ccpu_stack_transition_test.obj" "${NTVDM_REPO}/test/mvdm-host/softpc.new/base/ccpu386/ccpu_stack_transition_test.c" "${profile_1}")
+worker_unit("obj/tests/ccpu_stack_transition_test.obj" "${NTVDM_REPO}/test/mvdm-host/softpc-new/base/ccpu386/ccpu_stack_transition_test.c" "${profile_1}")
 worker_link("ccpu-stack-transition-test.exe" "/nologo /force:multiple /map:$out.map /out:$out" "kernel32.lib user32.lib gdi32.lib advapi32.lib ntdll.lib rpcrt4.lib libcmt.lib libvcruntime.lib libucrt.lib"
   INPUTS "obj/tests/ccpu_stack_transition_test.obj" ${ccpu_memory_inputs})
 worker_unit("obj/tests/ccpu_fist64_test.obj" "${NTVDM_REPO}/test/integration/ccpu/ccpu_fist64_test.c" "${profile_1}")

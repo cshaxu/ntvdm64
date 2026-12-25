@@ -144,6 +144,18 @@ and compat-test-bindings.csv alongside that inventory. No directory-wide
 exemptions or forwarding headers. Reconcile the native fixture graph
 as well as CTest. Keep cross-component scenarios in integration.
 
+For test/non-mvdm and test/mvdm-host, preserve the subsystem hierarchy
+with normalized directory segments such as softpc-new and xms-486.
+Use non_mvdm_owner_test_ and mvdm_host_owner_test_ for local helpers
+and upper case for macros and enumerators. The host implementation
+and include fixtures share the host role. WOW32 owns its i386 tests.
+Keep XP source paths literal when reading the mirror. Bind fixed
+declarations, doubles and symbols used by projected source in
+tools/audit/mirror-test-bindings.csv with file, name, consumer and
+reason. Do not rename a mirrored symbol to accommodate a test.
+Use mvdm-host.owner.role for CTest, and retain externally selected
+native runner identities and negative checks.
+
 ## T474 BaseSrv source boundary
 
 Shared BaseSrv clients, scope and copied transport live in common/base_srv;

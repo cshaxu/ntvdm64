@@ -235,7 +235,7 @@ fixture(guest_memory_lease_boundary_test CL test/compat/guest-memory/guest_memor
   @memory_lease)
 fixture(guest_memory_lease_test CL test/ntvdm-exe/session/guest_memory_lease_test.c
   src/ntvdm-exe/session/session.c ${memory_provider})
-fixture(guest_memory_coordination_test CL test/mvdm-host/softpc.new/base/ccpu386/guest_memory_coordination_test.c ${memory_provider})
+fixture(guest_memory_coordination_test CL test/mvdm-host/softpc-new/base/ccpu386/guest_memory_coordination_test.c ${memory_provider})
 ntvdm_source_projection(dem-handle-io.inc "${NTVDM_REPO}/src/mvdm-host/dos/dem/demhndl.c"
   "VOID demRead (VOID)" "/* demChgFilePtr -" "" TRUE)
 fixture(dem_handle_io_test LINKDEFAULT test/mvdm-host/dos/dem/dem_handle_io_test.c ${memory_provider_sources})
@@ -254,7 +254,7 @@ add_custom_target(redirector-async DEPENDS redirector_async_publication_test)
 
 # The former T280 and T282 generators compiled the exact same source fixture.
 fixture(guest_location_test LINKDEFAULT
-  test/mvdm-host/softpc.new/base/ccpu386/guest_location_test.c ${memory_provider_sources})
+  test/mvdm-host/softpc-new/base/ccpu386/guest_location_test.c ${memory_provider_sources})
 target_compile_options(guest_location_test_objects PRIVATE /std:c11)
 add_custom_target(guest-location DEPENDS guest_location_test)
 set(callback_control_sources test/compat/wow/callback_frame_lease_test.c
@@ -294,7 +294,7 @@ if(NTVDM_ARCH STREQUAL "x86")
   endforeach()
   add_dependencies(redirector-contract redirector_original_objects)
   fixture(xms_mapped_memory_test LINKDEFAULT
-    test/mvdm-host/xms.486/xms_mapped_memory_fixture.c
+    test/mvdm-host/xms-486/xms_mapped_memory_fixture.c
     src/mvdm-host/suballoc/suballoc.c src/mvdm-host/xms.486/xmsmemr.c)
   target_compile_options(xms_mapped_memory_test_objects PRIVATE /std:c11
     "/FI${NTVDM_REPO}/src/compat/xp-abi/nt.h")
@@ -308,7 +308,7 @@ if(NTVDM_ARCH STREQUAL "x86")
 endif()
 
 if(NTVDM_ARCH STREQUAL "x86")
-  fixture(xms_startup_test LINKDEFAULT test/mvdm-host/xms.486/xms_init_fixture.c
+  fixture(xms_startup_test LINKDEFAULT test/mvdm-host/xms-486/xms_init_fixture.c
     src/mvdm-host/xms.486/xms.c
     src/mvdm-host/xms.486/xmsmemr.c src/mvdm-host/suballoc/suballoc.c)
   target_compile_options(xms_startup_test_objects PRIVATE /std:c11
@@ -400,7 +400,7 @@ include(win16-probes.cmake)
 include(win16-message.cmake)
 include(win16-shell.cmake)
 include(wow-clipboard.cmake)
-set(host_cpu_endian_test test/mvdm-host/softpc.new/host/inc/host_cpu_endian_test.c)
+set(host_cpu_endian_test test/mvdm-host/softpc-new/host/inc/host_cpu_endian_test.c)
 fixture(host-cpu-endian CL ${host_cpu_endian_test})
 set_property(TARGET host-cpu-endian_objects PROPERTY COMPILE_OPTIONS /nologo /TC)
 target_compile_definitions(host-cpu-endian_objects PRIVATE LITTLEND)

@@ -1,0 +1,112 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <insignia.h>
+#include <host_def.h>
+#include <xt.h>
+#include <c_main.h>
+#include <c_reg.h>
+#include <c_tlb.h>
+#include <c_page.h>
+#include <ccpusas4.h>
+#ifdef SPC486
+#include <invlpg.h>
+#endif
+
+enum {
+    MVDM_HOST_CCPU386_TEST_DIRECTORY = 0x4000, MVDM_HOST_CCPU386_TEST_TABLE = 0x5000, MVDM_HOST_CCPU386_TEST_LINEAR_PAGE = 0x2000,
+    MVDM_HOST_CCPU386_TEST_PRESENT = 1, MVDM_HOST_CCPU386_TEST_WRITABLE = 2, MVDM_HOST_CCPU386_TEST_USER = 4, MVDM_HOST_CCPU386_TEST_ACCESSED = 0x20, MVDM_HOST_CCPU386_TEST_DIRTY = 0x40,
+    MVDM_HOST_CCPU386_TEST_UPDATE_FLAGS = 4
+};
+IU32 CCPU_CR[4];
+IU32 CCPU_TR[8];
+static IU32 mvdm_host_ccpu386_test_tables[2048];
+
+static IU32 *mvdm_host_ccpu386_test_table_word(PHY_ADDR address)
+{
+    if (address < MVDM_HOST_CCPU386_TEST_DIRECTORY || address >= MVDM_HOST_CCPU386_TEST_DIRECTORY + sizeof(mvdm_host_ccpu386_test_tables) || (address & 3)) {
+        fprintf(stderr, "Unexpected page-table address: %lx\n", (unsigned long)address);
+        abort();
+    }
+    return &mvdm_host_ccpu386_test_tables[(address - MVDM_HOST_CCPU386_TEST_DIRECTORY) / sizeof(mvdm_host_ccpu386_test_tables[0])];
+}
+
+IU32 phy_r32(PHY_ADDR address) { return *mvdm_host_ccpu386_test_table_word(address); }
+void phy_w32(PHY_ADDR address, IU32 value) { *mvdm_host_ccpu386_test_table_word(address) = value; }
+
+void PF(IU16 error, IU16 reason)
+{
+    fprintf(stderr, "Unexpected CPU page fault: error=%u reason=%u\n", error, reason);
+    abort();
+}
+
+static void mvdm_host_ccpu386_test_reset_tables(IU32 flags)
+{
+    memset(mvdm_host_ccpu386_test_tables, 0, sizeof(mvdm_host_ccpu386_test_tables));
+    CCPU_CR[CR_PDBR] = MVDM_HOST_CCPU386_TEST_DIRECTORY;
+    *mvdm_host_ccpu386_test_table_word(MVDM_HOST_CCPU386_TEST_DIRECTORY) = MVDM_HOST_CCPU386_TEST_TABLE | flags;
+    *mvdm_host_ccpu386_test_table_word(MVDM_HOST_CCPU386_TEST_TABLE + 8) = 0x8000 | flags;
+    flush_tlb();
+}
+
+#define MVDM_HOST_CCPU386_TEST_CHECK(expr) do { if (!(expr)) { fprintf(stderr, "line %d: %s\n", __LINE__, #expr); return 1; } } while (0)
+
+int main(void)
+{
+    PHY_ADDR physical = 0;
+    mvdm_host_ccpu386_test_reset_tables(MVDM_HOST_CCPU386_TEST_PRESENT | MVDM_HOST_CCPU386_TEST_WRITABLE | MVDM_HOST_CCPU386_TEST_USER);
+    MVDM_HOST_CCPU386_TEST_CHECK(lin2phy(MVDM_HOST_CCPU386_TEST_LINEAR_PAGE, PG_U | PG_R) == 0x8000);
+    *mvdm_host_ccpu386_test_table_word(MVDM_HOST_CCPU386_TEST_TABLE + 8) = 0x9000 | MVDM_HOST_CCPU386_TEST_PRESENT | MVDM_HOST_CCPU386_TEST_WRITABLE | MVDM_HOST_CCPU386_TEST_USER;
+    MVDM_HOST_CCPU386_TEST_CHECK(lin2phy(MVDM_HOST_CCPU386_TEST_LINEAR_PAGE, PG_U | PG_W) == 0x9000);
+    MVDM_HOST_CCPU386_TEST_CHECK(lin2phy(MVDM_HOST_CCPU386_TEST_LINEAR_PAGE, PG_U | PG_R) == 0x9000);
+    MVDM_HOST_CCPU386_TEST_CHECK(xtrn2phy(MVDM_HOST_CCPU386_TEST_LINEAR_PAGE, PG_U | PG_R, &physical) && physical == 0x9000);
+    puts("CCPU_TLB_DUPLICATE_MAPPING_PASS");
+
+    mvdm_host_ccpu386_test_reset_tables(MVDM_HOST_CCPU386_TEST_PRESENT | MVDM_HOST_CCPU386_TEST_WRITABLE);
+    MVDM_HOST_CCPU386_TEST_CHECK(xtrn2phy(MVDM_HOST_CCPU386_TEST_LINEAR_PAGE, PG_S | PG_R, &physical) && physical == 0x8000);
+    MVDM_HOST_CCPU386_TEST_CHECK(lin2phy(MVDM_HOST_CCPU386_TEST_LINEAR_PAGE, PG_S | PG_R) == 0x8000);
+    *mvdm_host_ccpu386_test_table_word(MVDM_HOST_CCPU386_TEST_TABLE + 8) = 0x9000 | MVDM_HOST_CCPU386_TEST_PRESENT | MVDM_HOST_CCPU386_TEST_WRITABLE | MVDM_HOST_CCPU386_TEST_USER;
+    *mvdm_host_ccpu386_test_table_word(MVDM_HOST_CCPU386_TEST_DIRECTORY) = 0;
+    MVDM_HOST_CCPU386_TEST_CHECK(xtrn2phy(MVDM_HOST_CCPU386_TEST_LINEAR_PAGE, PG_S | PG_R, &physical) && physical == 0x8000);
+    MVDM_HOST_CCPU386_TEST_CHECK(!xtrn2phy(MVDM_HOST_CCPU386_TEST_LINEAR_PAGE, PG_U | PG_R, &physical));
+    *mvdm_host_ccpu386_test_table_word(MVDM_HOST_CCPU386_TEST_DIRECTORY) = MVDM_HOST_CCPU386_TEST_TABLE | MVDM_HOST_CCPU386_TEST_PRESENT | MVDM_HOST_CCPU386_TEST_WRITABLE;
+    MVDM_HOST_CCPU386_TEST_CHECK(xtrn2phy(MVDM_HOST_CCPU386_TEST_LINEAR_PAGE, PG_S | PG_W, &physical) && physical == 0x9000);
+    MVDM_HOST_CCPU386_TEST_CHECK(!xtrn2phy(MVDM_HOST_CCPU386_TEST_LINEAR_PAGE + 0x1000, PG_S | PG_R, &physical));
+    puts("CCPU_TLB_MONITOR_CACHE_PASS");
+
+    mvdm_host_ccpu386_test_reset_tables(MVDM_HOST_CCPU386_TEST_PRESENT | MVDM_HOST_CCPU386_TEST_WRITABLE);
+    MVDM_HOST_CCPU386_TEST_CHECK(xtrn2phy(MVDM_HOST_CCPU386_TEST_LINEAR_PAGE + 0x123, PG_S | PG_W, &physical) && physical == 0x8123);
+    MVDM_HOST_CCPU386_TEST_CHECK(*mvdm_host_ccpu386_test_table_word(MVDM_HOST_CCPU386_TEST_DIRECTORY) == (MVDM_HOST_CCPU386_TEST_TABLE | MVDM_HOST_CCPU386_TEST_PRESENT | MVDM_HOST_CCPU386_TEST_WRITABLE));
+    MVDM_HOST_CCPU386_TEST_CHECK(*mvdm_host_ccpu386_test_table_word(MVDM_HOST_CCPU386_TEST_TABLE + 8) == (0x8000 | MVDM_HOST_CCPU386_TEST_PRESENT | MVDM_HOST_CCPU386_TEST_WRITABLE));
+    MVDM_HOST_CCPU386_TEST_CHECK(xtrn2phy(MVDM_HOST_CCPU386_TEST_LINEAR_PAGE + 0x123, PG_S | PG_W | MVDM_HOST_CCPU386_TEST_UPDATE_FLAGS, &physical) && physical == 0x8123);
+    MVDM_HOST_CCPU386_TEST_CHECK(*mvdm_host_ccpu386_test_table_word(MVDM_HOST_CCPU386_TEST_DIRECTORY) == (MVDM_HOST_CCPU386_TEST_TABLE | MVDM_HOST_CCPU386_TEST_PRESENT | MVDM_HOST_CCPU386_TEST_WRITABLE | MVDM_HOST_CCPU386_TEST_ACCESSED));
+    MVDM_HOST_CCPU386_TEST_CHECK(*mvdm_host_ccpu386_test_table_word(MVDM_HOST_CCPU386_TEST_TABLE + 8) == (0x8000 | MVDM_HOST_CCPU386_TEST_PRESENT | MVDM_HOST_CCPU386_TEST_WRITABLE | MVDM_HOST_CCPU386_TEST_ACCESSED | MVDM_HOST_CCPU386_TEST_DIRTY));
+    puts("CCPU_TLB_PAGE_FLAGS_PASS");
+#ifdef SPC486
+    mvdm_host_ccpu386_test_reset_tables(MVDM_HOST_CCPU386_TEST_PRESENT | MVDM_HOST_CCPU386_TEST_USER | MVDM_HOST_CCPU386_TEST_DIRTY);
+    SET_WP(0);
+    MVDM_HOST_CCPU386_TEST_CHECK(xtrn2phy(MVDM_HOST_CCPU386_TEST_LINEAR_PAGE, PG_S | PG_W, &physical) && physical == 0x8000);
+    SET_WP(1);
+    MVDM_HOST_CCPU386_TEST_CHECK(!xtrn2phy(MVDM_HOST_CCPU386_TEST_LINEAR_PAGE, PG_S | PG_W, &physical));
+    flush_tlb();
+    MVDM_HOST_CCPU386_TEST_CHECK(!xtrn2phy(MVDM_HOST_CCPU386_TEST_LINEAR_PAGE, PG_S | PG_W, &physical));
+    MVDM_HOST_CCPU386_TEST_CHECK(xtrn2phy(MVDM_HOST_CCPU386_TEST_LINEAR_PAGE, PG_U | PG_R, &physical) && physical == 0x8000);
+    MVDM_HOST_CCPU386_TEST_CHECK(!xtrn2phy(MVDM_HOST_CCPU386_TEST_LINEAR_PAGE, PG_U | PG_W, &physical));
+    SET_WP(0);
+    MVDM_HOST_CCPU386_TEST_CHECK(xtrn2phy(MVDM_HOST_CCPU386_TEST_LINEAR_PAGE, PG_S | PG_W, &physical) && physical == 0x8000);
+    puts("CCPU_SPC486_WRITE_PROTECT_PASS");
+
+    mvdm_host_ccpu386_test_reset_tables(MVDM_HOST_CCPU386_TEST_PRESENT | MVDM_HOST_CCPU386_TEST_WRITABLE | MVDM_HOST_CCPU386_TEST_USER);
+    *mvdm_host_ccpu386_test_table_word(MVDM_HOST_CCPU386_TEST_TABLE + 12) = 0xa000 | MVDM_HOST_CCPU386_TEST_PRESENT | MVDM_HOST_CCPU386_TEST_WRITABLE | MVDM_HOST_CCPU386_TEST_USER;
+    MVDM_HOST_CCPU386_TEST_CHECK(lin2phy(MVDM_HOST_CCPU386_TEST_LINEAR_PAGE, PG_U | PG_R) == 0x8000);
+    MVDM_HOST_CCPU386_TEST_CHECK(lin2phy(MVDM_HOST_CCPU386_TEST_LINEAR_PAGE + 0x1000, PG_U | PG_R) == 0xa000);
+    *mvdm_host_ccpu386_test_table_word(MVDM_HOST_CCPU386_TEST_TABLE + 8) = 0x9000 | MVDM_HOST_CCPU386_TEST_PRESENT | MVDM_HOST_CCPU386_TEST_WRITABLE | MVDM_HOST_CCPU386_TEST_USER;
+    *mvdm_host_ccpu386_test_table_word(MVDM_HOST_CCPU386_TEST_TABLE + 12) = 0xb000 | MVDM_HOST_CCPU386_TEST_PRESENT | MVDM_HOST_CCPU386_TEST_WRITABLE | MVDM_HOST_CCPU386_TEST_USER;
+    MVDM_HOST_CCPU386_TEST_CHECK(lin2phy(MVDM_HOST_CCPU386_TEST_LINEAR_PAGE, PG_U | PG_R) == 0x8000);
+    INVLPG(MVDM_HOST_CCPU386_TEST_LINEAR_PAGE + 0x123);
+    MVDM_HOST_CCPU386_TEST_CHECK(lin2phy(MVDM_HOST_CCPU386_TEST_LINEAR_PAGE, PG_U | PG_R) == 0x9000);
+    MVDM_HOST_CCPU386_TEST_CHECK(lin2phy(MVDM_HOST_CCPU386_TEST_LINEAR_PAGE + 0x1000, PG_U | PG_R) == 0xa000);
+    puts("CCPU_SPC486_INVLPG_PASS");
+#endif
+    return 0;
+}

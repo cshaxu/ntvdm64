@@ -17,7 +17,7 @@ typedef char *PSZ;
 #pragma warning(disable:4213) /* retained original lvalue pointer increments */
 #include "accel-create32.inc"
 
-static int check(HACCEL table, UINT count, const ACCEL *expected)
+static int mvdm_host_wow32_test_check(HACCEL table, UINT count, const ACCEL *expected)
 {
     ACCEL actual[4] = {{0}};
     UINT copied=CopyAcceleratorTable(table,actual,4);
@@ -37,7 +37,7 @@ int main(void)
      * native table intentionally stores only the public FVIRTKEY bits. */
     ACCEL expected[2]={{FVIRTKEY,'A',100},{FVIRTKEY,'B',101}};
     HACCEL table=CreateAccel32(records,sizeof(records));
-    int errors=check(table,2,expected);
+    int errors=mvdm_host_wow32_test_check(table,2,expected);
     if(table)DestroyAcceleratorTable(table);
     /* A partial tail must be ignored by the original 5-byte record rule. */
     printf("WOW_ACCEL_CREATE32 errors=%d entries=2 partial_tail=1\n",errors);

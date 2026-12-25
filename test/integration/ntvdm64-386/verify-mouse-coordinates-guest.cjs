@@ -40,7 +40,7 @@ for (const define of ['WIN32', 'WINNT', 'CCPU', 'PROD', 'ANSI', 'V7VGA']) args.p
 for (const dir of ['src', 'src/compat/include', 'src/compat/include/generated/x86/prod',
     'src/mvdm-host/softpc.new/base/inc', 'src/mvdm-host/softpc.new/host/inc',
     'src/mvdm-host/softpc.new/base/ccpu386', 'src/mvdm-host/inc']) args.push('/I' + path.join(root, dir));
-args.push(path.join(root, 'test/mvdm-host/softpc.new/host/src/relative_mouse_adapter_test.c'));
+args.push(path.join(root, 'test/mvdm-host/softpc-new/host/src/relative_mouse_adapter_test.c'));
 for (const name of ['mvdm_softpc_mouse_guest', 'mvdm_softpc_mouse_bridge', 'mvdm_softpc_mouse_input'])
     args.push(path.join(root, 'src/compat', name + '.c'));
 const build = cp.spawnSync('cl.exe', args, { cwd: output, encoding: 'utf8' });

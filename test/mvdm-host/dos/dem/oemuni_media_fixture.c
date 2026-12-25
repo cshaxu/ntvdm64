@@ -7,46 +7,46 @@
 #define FILESYS_NAME_SIZE 8
 #include "dem-media-type.inc"
 #define STOREDWORD(target, value) ((target) = (value))
-static const char *label, *filesystem;
-static int fail_query, calls, bad;
-static BOOL query_volume(const char *root, char *outLabel, DWORD labelSize,
+static const char *mvdm_host_dem_test_label, *mvdm_host_dem_test_filesystem;
+static int mvdm_host_dem_test_fail_query, mvdm_host_dem_test_calls, mvdm_host_dem_test_bad;
+static BOOL mvdm_host_dem_test_query_volume(const char *root, char *outLabel, DWORD labelSize,
     DWORD *serial, DWORD *maxComponent, DWORD *flags, char *outFs, DWORD fsSize)
 {
-    ++calls;
+    ++mvdm_host_dem_test_calls;
     if (strcmp(root, "O:\\") || maxComponent || flags ||
-        labelSize != NT_VOLUME_NAME_SIZE || fsSize != MAX_PATH) bad = 1;
-    if (fail_query) { SetLastError(ERROR_NOT_READY); return FALSE; }
-    strcpy(outLabel, label);
-    strcpy(outFs, filesystem);
+        labelSize != NT_VOLUME_NAME_SIZE || fsSize != MAX_PATH) mvdm_host_dem_test_bad = 1;
+    if (mvdm_host_dem_test_fail_query) { SetLastError(ERROR_NOT_READY); return FALSE; }
+    strcpy(outLabel, mvdm_host_dem_test_label);
+    strcpy(outFs, mvdm_host_dem_test_filesystem);
     *serial = 0x12345678;
     return TRUE;
 }
-#define GetVolumeInformationOem query_volume
+#define GetVolumeInformationOem mvdm_host_dem_test_query_volume
 #include "dem-media-body.inc"
-#define CHECK(x) do { if (!(x)) { printf("S37_MEDIA_FAIL line=%d\n", __LINE__); return 1; } } while (0)
+#define MVDM_HOST_DEM_TEST_CHECK(x) do { if (!(x)) { printf("S37_MEDIA_FAIL line=%d\n", __LINE__); return 1; } } while (0)
 int main(void)
 {
     struct { DWORD before; VOLINFO info; DWORD after; } guarded, saved;
     const char *labels[] = { "ABCDEFGHIJK", "A", "", "LONGERTHAN11CHARS" };
     const char *types[] = { "NTFS", "FAT", "", "12345678" };
     unsigned int row, i;
-    CHECK(sizeof(VOLINFO) == 25);
+    MVDM_HOST_DEM_TEST_CHECK(sizeof(VOLINFO) == 25);
     for (row = 0; row < 4; ++row) {
         memset(&guarded, 0xA5, sizeof(guarded));
-        label = labels[row]; filesystem = types[row]; calls = bad = 0;
-        CHECK(GetMediaId(14, &guarded.info) && calls == 1 && !bad);
-        CHECK(guarded.before == 0xA5A5A5A5 && guarded.after == 0xA5A5A5A5);
-        CHECK(guarded.info.usInfoLevel == 0xA5A5);
-        CHECK(guarded.info.ulSerialNumber == 0x12345678);
+        mvdm_host_dem_test_label = labels[row]; mvdm_host_dem_test_filesystem = types[row]; mvdm_host_dem_test_calls = mvdm_host_dem_test_bad = 0;
+        MVDM_HOST_DEM_TEST_CHECK(GetMediaId(14, &guarded.info) && mvdm_host_dem_test_calls == 1 && !mvdm_host_dem_test_bad);
+        MVDM_HOST_DEM_TEST_CHECK(guarded.before == 0xA5A5A5A5 && guarded.after == 0xA5A5A5A5);
+        MVDM_HOST_DEM_TEST_CHECK(guarded.info.usInfoLevel == 0xA5A5);
+        MVDM_HOST_DEM_TEST_CHECK(guarded.info.ulSerialNumber == 0x12345678);
         for (i = 0; i < 11; ++i)
-            CHECK(guarded.info.VolumeID[i] == (i < strlen(label) ? label[i] : ' '));
+            MVDM_HOST_DEM_TEST_CHECK(guarded.info.VolumeID[i] == (i < strlen(mvdm_host_dem_test_label) ? mvdm_host_dem_test_label[i] : ' '));
         for (i = 0; i < 8; ++i)
-            CHECK(guarded.info.FileSystemType[i] == (i < strlen(filesystem) ? filesystem[i] : ' '));
+            MVDM_HOST_DEM_TEST_CHECK(guarded.info.FileSystemType[i] == (i < strlen(mvdm_host_dem_test_filesystem) ? mvdm_host_dem_test_filesystem[i] : ' '));
     }
     memset(&guarded, 0xA5, sizeof(guarded)); saved = guarded;
-    calls = bad = 0; fail_query = 1;
-    CHECK(!GetMediaId(14, &guarded.info) && calls == 1 && !bad);
-    CHECK(GetLastError() == ERROR_NOT_READY && !memcmp(&guarded, &saved, sizeof(guarded)));
+    mvdm_host_dem_test_calls = mvdm_host_dem_test_bad = 0; mvdm_host_dem_test_fail_query = 1;
+    MVDM_HOST_DEM_TEST_CHECK(!GetMediaId(14, &guarded.info) && mvdm_host_dem_test_calls == 1 && !mvdm_host_dem_test_bad);
+    MVDM_HOST_DEM_TEST_CHECK(GetLastError() == ERROR_NOT_READY && !memcmp(&guarded, &saved, sizeof(guarded)));
     puts("S37_DEM_MEDIA_PADDING_LABEL_CANARY_FAILURE_OK");
     return 0;
 }

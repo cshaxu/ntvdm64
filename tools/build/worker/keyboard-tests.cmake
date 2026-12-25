@@ -2,7 +2,7 @@
 worker_unit("obj/tests/keyboard-system-root.obj" "${NTVDM_REPO}/src/compat/guest-fs/roots.c"
   "/nologo /MT /W4 /Gy /I\"${NTVDM_REPO}/src\" /DNtvdmGetSystemDirectoryA=keyboard_fixture_system_directory")
 worker_unit("obj/tests/s45-cmdkeyb-shadow-fixture.obj"
-  "${NTVDM_REPO}/test/mvdm-host/dos/command/s45_cmdkeyb_shadow_fixture.c" "/nologo /MT /W4")
+  "${NTVDM_REPO}/test/mvdm-host/dos/command/cmdkeyb_shadow_fixture.c" "/nologo /MT /W4")
 
 # Keep the instrumented system-directory input while the registry lookup uses its real implementation.
 worker_link("s45-cmdkeyb-shadow-fixture.exe" "/nologo /map:$out.map /out:$out"

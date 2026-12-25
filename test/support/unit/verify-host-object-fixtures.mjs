@@ -62,7 +62,7 @@ Object.assign(profiles, {
         after: [
             'src/mvdm-host/softpc.new/base/keymouse/mouse_io.c',
             'src/mvdm-host/softpc.new/host/src/nt_mouse.c',
-            'test/mvdm-host/softpc.new/host/src/mouse_consume_reentry.c'
+            'test/mvdm-host/softpc-new/host/src/mouse_consume_reentry.c'
         ],
         artifacts: ['mouse-callback-enter.inc', 'mouse-callback-return.inc', 'mouse-consume.inc',
             'bop-adjust.inc', 'bop-block.inc', 'bop-jump.inc'],
@@ -70,13 +70,13 @@ Object.assign(profiles, {
             'PASS: BIOS block move and far jump preserve exact continuation IP',
             'PASS: original callback bodies preserve independent nested guest frames',
             'PASS: suspended callbacks retain input; original resume schedules once; both input routes preserved'
-        ], { source: 'test/mvdm-host/softpc.new/base/keymouse/mouse_callback_reentry.c' })]
+        ], { source: 'test/mvdm-host/softpc-new/base/keymouse/mouse_callback_reentry.c' })]
     },
     'timer-service-order': {
         unitComponent: 'mvdm-host', arches: ['x86', 'x64'],
         after: ['src/mvdm-host/softpc.new/host/src/nt_timer.c'],
         cases: [one('timer-service-order', ['TIMER_SERVICE_ORDER cases=6 original_body=1 same_thread=1'], {
-            source: 'test/mvdm-host/softpc.new/host/src/timer_service_order_test.c'
+            source: 'test/mvdm-host/softpc-new/host/src/timer_service_order_test.c'
         })]
     },
     'input-milestone-test': {
@@ -147,13 +147,13 @@ Object.assign(profiles, {
             { source: 'test/compat/console/text_producer_test.c' })]
     },
     ...Object.fromEntries([
-        ['font', 'mvdm-host', 'test/mvdm-host/softpc.new/host/src/presentation_font.c.in',
+        ['font', 'mvdm-host', 'test/mvdm-host/softpc-new/host/src/presentation_font.c.in',
             host + 'nt_fulsc.c', 'PASS font restoration and same-height downloaded glyph preservation',
-            /failed line \d+: cell_height==heights\[i\] && font_height==heights\[i\]/],
-        ['stream', 'mvdm-host', 'test/mvdm-host/softpc.new/host/src/presentation_stream.c.in',
+            /failed line \d+: mvdm_host_host_test_cell_height==heights\[i\] && mvdm_host_host_test_font_height==heights\[i\]/],
+        ['stream', 'mvdm-host', 'test/mvdm-host/softpc-new/host/src/presentation_stream.c.in',
             [host + 'nt_fulsc.c', host + 'nt_det.c', host + 'nt_graph.c', 'src/mvdm-host/softpc.new/base/video/video.c'],
             'PASS stream exit enables windowed updates before route selection',
-            /failed line \d+: enables == 1 && enabled_windowed && !ConsoleNoUpdates/],
+            /failed line \d+: mvdm_host_host_test_enables == 1 && mvdm_host_host_test_enabled_windowed && !ConsoleNoUpdates/],
         ['startup', 'ntvdm-exe', 'test/ntvdm-exe/softpc/presentation_startup.c.in',
             'src/ntvdm-exe/softpc/mvdm_standalone_worker.c', 'PASS BIOS text on attach and unchanged state on startup failure',
             /failed line \d+: !StreamIoSwitchOn/]
@@ -257,23 +257,23 @@ Object.assign(profiles, {
         unitComponent: 'mvdm-host',
         cases: [
             one('original-mouse-display_mode', ['PASS 8 mode cases and bidirectional VDD transitions without INT33'],
-                { source: 'test/mvdm-host/softpc.new/base/keymouse/original_mouse_display_mode_test.c' }),
+                { source: 'test/mvdm-host/softpc-new/base/keymouse/original_mouse_display_mode_test.c' }),
             one('original-mouse-ega_restore', ['PASS EGA cursor temporary geometry restored'],
-                { source: 'test/mvdm-host/softpc.new/base/keymouse/original_mouse_ega_restore_test.c' }),
+                { source: 'test/mvdm-host/softpc-new/base/keymouse/original_mouse_ega_restore_test.c' }),
             one('original-mouse-cursor-state', ['PASS original software text cursor:', 'PASS saved text owner:'],
-                { source: 'test/mvdm-host/softpc.new/base/keymouse/original_mouse_restore_dispatch_test.c' }),
+                { source: 'test/mvdm-host/softpc-new/base/keymouse/original_mouse_restore_dispatch_test.c' }),
             one('original-mouse-coordinates', ['PASS original-coordinate-contract'],
-                { source: 'test/mvdm-host/softpc.new/host/src/original_mouse_coordinates_test.c' }),
+                { source: 'test/mvdm-host/softpc-new/host/src/original_mouse_coordinates_test.c' }),
             one('relative-mouse-adapter', ['PASS production mouse adapter: copied ingress, original coordinates'],
-                { source: 'test/mvdm-host/softpc.new/host/src/relative_mouse_adapter_test.c' })
+                { source: 'test/mvdm-host/softpc-new/host/src/relative_mouse_adapter_test.c' })
         ],
         after: ['src/mvdm-host/softpc.new/base/keymouse/mouse_io.c', host + 'nt_mouse.c',
-            'test/mvdm-host/softpc.new/base/keymouse/original_mouse_text_cursor_test.c']
+            'test/mvdm-host/softpc-new/base/keymouse/original_mouse_text_cursor_test.c']
     },
     'fm-service-unit': {
         worker: true, target: 'fm_service_fixture', unitComponent: 'mvdm-host',
         cases: [one('fm_service_fixture', ['PASS product FM: unavailable service, absent/failed/open MIDI, timer writes and repeated cleanup'],
-            { source: 'test/mvdm-host/softpc.new/host/src/nt_sbfm_test.c' })],
+            { source: 'test/mvdm-host/softpc-new/host/src/nt_sbfm_test.c' })],
         after: [host + 'nt_sbfm.c']
     },
     'wow-edit-contracts': {
@@ -290,15 +290,15 @@ Object.assign(profiles, {
             ...['zero', 'guest-ldt', 'guest-high', 'native-fail', 'native-success', 'native-cached']
                 .map(mode => one('edit-wordbreak', [mode + ' ret='], {
                     name: 'wordbreak-' + mode, args: () => [mode],
-                    source: 'test/mvdm-host/wow32/wordbreak-object-fixture.c'
+                    source: 'test/mvdm-host/wow32/wordbreak_object_fixture.c'
                 }))
         ],
-        after: ['src/mvdm-host/wow32/wmsgem.c', 'test/mvdm-host/wow32/tabstop-release-seams.c',
-            'test/mvdm-host/wow32/tabstop-object-types.h']
+        after: ['src/mvdm-host/wow32/wmsgem.c', 'test/mvdm-host/wow32/tabstop_release_seams.c',
+            'test/mvdm-host/wow32/tabstop_object_types.h']
     },
     'x87-layout-unit': {
         worker: true, target: 'x87-layout-fixture.exe', unitComponent: 'mvdm-host',
-        cases: [one('x87-layout-fixture', [], { source: 'test/mvdm-host/softpc.new/base/ccpu386/x87_layout_fixture.c' })]
+        cases: [one('x87-layout-fixture', [], { source: 'test/mvdm-host/softpc-new/base/ccpu386/x87_layout_fixture.c' })]
     },
     'dos-find-layout-unit': {
         target: 'dos_find_layout_fixture', unitComponent: 'mvdm-host',
@@ -330,7 +330,7 @@ Object.assign(profiles, {
         ].map(([name, directory]) => one(name + '-object-contract', [
             new RegExp(name.toUpperCase() + '_OBJECT_CONTRACT checks=[1-9]\\d* failures=0'),
             ...(name === 'niddb' ? ['NIDDB_THREE_VM_REUSE active=1 reused=1 callbacks=3 cleanup=1'] : [])
-        ], { source: 'test/mvdm-host/softpc.new/' + directory + '/' + name + '_object_contract_fixture.c' }))
+        ], { source: 'test/mvdm-host/softpc-new/' + directory + '/' + name + '_object_contract_fixture.c' }))
     },
     'oem-bounded-units': {
         worker: true, unitComponent: 'mvdm-host',
@@ -340,8 +340,8 @@ Object.assign(profiles, {
             ['font', 'mvdm-host/oemuni/oemuni_font_fixture.c', 'S37_FONT_ORIGINAL_OEM_CONVERSION_RESULT_FAILURE_TEB_REUSE_OK'],
             ['font-retry', 'mvdm-host/dos/dem/oemuni_font_retry_fixture.c', /S37_DEM_FONT_RETRY scenario=\d+ creates=\d+ removes=\d+ posts=\d+ errors=\d+ PASS/],
             ['media', 'mvdm-host/dos/dem/oemuni_media_fixture.c', 'S37_DEM_MEDIA_PADDING_LABEL_CANARY_FAILURE_OK'],
-            ['pif-fault', 'mvdm-host/softpc.new/host/src/oemuni_pif_fault_fixture.c', 'PIF_DUPLICATE_WNT_REPLACEMENT_CONSUMPTION_DIRECTORY_FAILURE_OK'],
-            ['pif-parser', 'mvdm-host/softpc.new/host/src/oemuni_pif_parser_fixture.c', 'PIF_ORIGINAL_REPEAT_IGNORE_REPLACE_OPEN_FAILURE_OK']
+            ['pif-fault', 'mvdm-host/softpc-new/host/src/oemuni_pif_fault_fixture.c', 'PIF_DUPLICATE_WNT_REPLACEMENT_CONSUMPTION_DIRECTORY_FAILURE_OK'],
+            ['pif-parser', 'mvdm-host/softpc-new/host/src/oemuni_pif_parser_fixture.c', 'PIF_ORIGINAL_REPEAT_IGNORE_REPLACE_OPEN_FAILURE_OK']
         ].map(([name, source, marker]) => one('oemuni-' + name + '-fixture', [marker],
             { source: 'test/' + source, localTemp: true })),
         after: ['src/mvdm-host/oemuni/file.c', 'src/mvdm-host/oemuni/process.c',
@@ -352,9 +352,9 @@ Object.assign(profiles, {
         unitComponent: 'mvdm-host',
         cases: [
             one('serial-medium', ['T420_S30_NT_COM_MOCK_OPEN_WRITE_READ_CLOSE_OK'],
-                { source: 'test/mvdm-host/softpc.new/host/src/nt_com_mock_fixture.c' }),
+                { source: 'test/mvdm-host/softpc-new/host/src/nt_com_mock_fixture.c' }),
             one('serial-baud', ['PASS baud forwarding, failure ordering and unchanged cached state: 12 cases'],
-                { source: 'test/mvdm-host/softpc.new/host/src/serial_baud_test.c' })
+                { source: 'test/mvdm-host/softpc-new/host/src/serial_baud_test.c' })
         ],
         after: [host + 'nt_com.c']
     },
@@ -367,7 +367,7 @@ Object.assign(profiles, {
     'ems-rollback': {
         worker: true, unitComponent: 'mvdm-host', artifacts: ['ems.inc'],
         cases: [one('ems-rollback', ['EMS_ROLLBACK_OK pool=1 pagemap=1 retry=1 repeated_teardown=1'],
-            { source: 'test/mvdm-host/softpc.new/host/src/ems_rollback_test.c' })],
+            { source: 'test/mvdm-host/softpc-new/host/src/ems_rollback_test.c' })],
         after: [host + 'nt_emm.c']
     },
     'sound-dma-physical': {
@@ -379,13 +379,13 @@ Object.assign(profiles, {
     'pit2-gate': {
         worker: true, unitComponent: 'mvdm-host',
         cases: [one('pit2-gate', ['PIT2_GATE cases=4 failures=0'],
-            { source: 'test/mvdm-host/softpc.new/base/system/pit2_gate_fixture.c' })],
+            { source: 'test/mvdm-host/softpc-new/base/system/pit2_gate_fixture.c' })],
         after: ['src/mvdm-host/softpc.new/base/system/timer.c', 'src/mvdm-host/softpc.new/base/keymouse/ppi.c']
     },
     'sound-midi': {
         worker: true, unitComponent: 'mvdm-host',
         cases: [one('sound-midi', ['PASS complete MIDI messages are forwarded without a later command'],
-            { source: 'test/mvdm-host/softpc.new/host/src/sound_midi_fixture.c' })],
+            { source: 'test/mvdm-host/softpc-new/host/src/sound_midi_fixture.c' })],
         after: [host + 'nt_sbmid.c']
     },
     'command-keyboard-shadow': {
@@ -393,13 +393,13 @@ Object.assign(profiles, {
         cases: [one('s45-cmdkeyb-shadow-fixture', [
             ...['UNAVAILABLE_NO_INSTALL', 'CONFIGURED', 'MALFORMED', 'ABSENT', 'DEFAULT_KDF_PACKAGE_AND_CAPACITY']
                 .map(name => 'S45_CMDKEYB_' + name + '_OK')
-        ], { copy: 'system32', source: 'test/mvdm-host/dos/command/s45_cmdkeyb_shadow_fixture.c' })],
+        ], { copy: 'system32', source: 'test/mvdm-host/dos/command/cmdkeyb_shadow_fixture.c' })],
         after: ['src/mvdm-host/dos/command/cmdkeyb.c']
     },
     'oem-support-unit': {
         worker: true, target: 'oem-support-fixture.exe', unitComponent: 'mvdm-host',
         cases: [one('oem-support-fixture', ['PASS: original OEM environment/current-directory helpers'],
-            { source: 'test/mvdm-host/oemuni/t282_s11_oem_support_fixture.c' })],
+            { source: 'test/mvdm-host/oemuni/oem_support_fixture.c' })],
         after: ['src/mvdm-host/oemuni/file.c', 'src/mvdm-host/oemuni/process.c']
     },
     'vdm-control-unit': {
@@ -421,7 +421,7 @@ Object.assign(profiles, {
         worker: true, unitComponent: 'mvdm-host', target: 'raw-disk-boundary-fixture.exe',
         cases: [one('raw-disk-boundary-fixture', [
             'PASS original fixed/floppy read-write-verify-format: mapped and cached denied; invalid context denied; native traps sensitive; no real volume opened'
-        ], { source: 'test/mvdm-host/softpc.new/host/src/raw_disk_boundary_test.c' })],
+        ], { source: 'test/mvdm-host/softpc-new/host/src/raw_disk_boundary_test.c' })],
         after: [host + 'nt_fdisk.c', host + 'nt_rflop.c', 'src/compat/guest-fs/guest_fs.c',
             ...['raw-fixed-handles', 'raw-fixed-io', 'raw-floppy-handles', 'raw-floppy-io']
                 .map(name => worker + '/oem-tests/' + name + '.inc')]
@@ -448,7 +448,7 @@ Object.assign(profiles, {
     'ccpu-stack-transition': {
         worker: true, unitComponent: 'mvdm-host',
         cases: [one('ccpu-stack-transition-test', ['CCPU_STACK_PROFILE cases=96 failures=0'], {
-            source: 'test/mvdm-host/softpc.new/base/ccpu386/ccpu_stack_transition_test.c',
+            source: 'test/mvdm-host/softpc-new/base/ccpu386/ccpu_stack_transition_test.c',
             map: [mapOwner('CALLF', 'call.obj'), mapOwner('RETF', 'ret.obj'), mapOwner('IRET', 'iret.obj'), mapOwner('do_intrupt', 'c_intr.obj')]
         })]
     },
@@ -456,7 +456,7 @@ Object.assign(profiles, {
         worker: true, unitComponent: 'mvdm-host',
         cases: ['386', '486'].map(profile => one('ccpu-npx-' + profile,
             ['CCPU_NPX_DISPATCH failures=0'], {
-                source: 'test/mvdm-host/softpc.new/base/ccpu386/ccpu_npx_dispatch_test.c'
+                source: 'test/mvdm-host/softpc-new/base/ccpu386/ccpu_npx_dispatch_test.c'
             })),
         artifacts: ['npx-dispatch.inc', 'npx-dispatch.sha256'],
         after: ['src/mvdm-host/softpc.new/base/ccpu386/zfrsrvd.c']
@@ -467,14 +467,14 @@ Object.assign(profiles, {
             ...(spc486 ? ['CCPU_SPC486_WRITE_PROTECT_PASS', 'CCPU_SPC486_INVLPG_PASS'] : [])
         ], { map: ['lin2phy', 'xtrn2phy', 'flush_tlb'].map(symbol => mapOwner(symbol, 'c_tlb.obj')) })],
         after: ['src/mvdm-host/softpc.new/base/ccpu386/c_tlb.c',
-            'test/mvdm-host/softpc.new/base/ccpu386/ccpu_tlb_test.c']
+            'test/mvdm-host/softpc-new/base/ccpu386/ccpu_tlb_test.c']
     },
     'ccpu-neg64': {
         worker: true, unitComponent: 'mvdm-host', cases: [one('ccpu-neg64', [
             'PASS CCPU NEG64 cases=631410 pointer_orders=2 unsigned_mod64=1 guards=1 involution=1'
         ], { map: [mapOwner('neg64', 'c_neg64.obj')] })],
         after: ['src/mvdm-host/softpc.new/base/ccpu386/c_neg64.c',
-            'test/mvdm-host/softpc.new/base/ccpu386/ccpu_neg64_test.c']
+            'test/mvdm-host/softpc-new/base/ccpu386/ccpu_neg64_test.c']
     },
     'ccpu-notification': {
         worker: true, unitComponent: 'mvdm-host', cases: [one('ccpu-notification', [
@@ -483,18 +483,18 @@ Object.assign(profiles, {
         ], { timeout: 30000 })],
         artifacts: ['notification_body.inc'],
         after: ['src/mvdm-host/softpc.new/base/ccpu386/c_main.c',
-            'test/mvdm-host/softpc.new/base/ccpu386/ccpu_notification_fixture.c']
+            'test/mvdm-host/softpc-new/base/ccpu386/ccpu_notification_fixture.c']
     },
     'debugger-segment-notice': {
         worker: true, unitComponent: 'mvdm-host', target: 'debugger-segment-notice-test.exe',
-        after: ['src/mvdm-host/dbgdll/segment.c', 'test/mvdm-host/dbgdll/segment-notice-test.c'],
+        after: ['src/mvdm-host/dbgdll/segment.c', 'test/mvdm-host/dbgdll/segment_notice_test.c'],
         cases: [one('debugger-segment-notice-test',
             ['PASS NTVDMD original debugger segment-notice routing and bounded payload'])]
     },
     'ccpu-debug-context': {
         worker: true, prebuilt: true, cases: [
             one('ccpu-debug-match-test', ['S38_CCPU_DEBUG_MATCH_STATUS_SEPARATION_OK'], {
-                source: 'test/mvdm-host/softpc.new/base/ccpu386/ccpu_debug_match_test.c',
+                source: 'test/mvdm-host/softpc-new/base/ccpu386/ccpu_debug_match_test.c',
                 unitComponent: 'mvdm-host'
             }),
             one('debug-register-binding-test', ['NTVDM_DPMI_BINDING_PASS'], {
@@ -514,14 +514,14 @@ Object.assign(profiles, {
     'blocked-video-tick': {
         unitComponent: 'mvdm-host', arches: ['x86', 'x64'], cases: [one('blocked-video-tick')],
         artifacts: ['blocked_video_tick.inc'],
-        before: () => [host + 'nt_graph.c', 'test/mvdm-host/softpc.new/host/src/blocked_video_tick_test.c']
+        before: () => [host + 'nt_graph.c', 'test/mvdm-host/softpc-new/host/src/blocked_video_tick_test.c']
     },
     'vga-mode-contract': {
         unitComponent: 'mvdm-host', arches: ['x86', 'x64'], cases: [one('vga-mode-contract', [/VGA_APPLICATION_PASS/])],
         artifacts: ['vga_apply_exact.h', 'vga_invalidate_exact.h', 'vga_text_exact.h'],
         before: () => ['src/mvdm-host/softpc.new/base/video/vga_mode.c',
             'src/mvdm-host/softpc.new/base/video/gfx_updt.c',
-            'test/mvdm-host/softpc.new/base/video/vga_mode_test.c']
+            'test/mvdm-host/softpc-new/base/video/vga_mode_test.c']
     },
     'rtl-native-x86': {
         unitComponent: 'non-mvdm', worker: true, target: 'rtl-x86-fixture.exe',
@@ -645,7 +645,7 @@ Object.assign(profiles, {
             map: ['NIDDB_Allocate_Instance_Data', 'virtual_device_trap']
                 .map(symbol => mapOwner(symbol, 'niddb-intercept.obj'))
         })],
-        after: ['src/mvdm-host/softpc.new/base/bios/virtual.c', 'test/mvdm-host/softpc.new/base/bios/niddb_no_retry_fixture.c',
+        after: ['src/mvdm-host/softpc.new/base/bios/virtual.c', 'test/mvdm-host/softpc-new/base/bios/niddb_no_retry_fixture.c',
             worker + '/obj/bios/virtual.obj', worker + '/niddb-intercept.obj']
     },
     'redirector-providers': {
@@ -690,13 +690,13 @@ Object.assign(profiles, {
         unitComponent: 'mvdm-host',
         cases: [one('xms_startup_test', ['XMS_STARTUP_CALLBACKS_PASS reserved=1 fallback=1'])],
         after: ['src/mvdm-host/xms.486/xms.c', 'src/mvdm-host/xms.486/xmsmemr.c',
-            'test/mvdm-host/xms.486/xms_init_fixture.c']
+            'test/mvdm-host/xms-486/xms_init_fixture.c']
     },
     'xms-mapped': {
         unitComponent: 'mvdm-host',
         cases: [one('xms_mapped_memory_test', ['XMS_MAPPED_CONTENTS_RETAINED', 'XMS_MAPPED_OVERLAP_AND_NOTIFY_PASS'])],
         after: ['src/mvdm-host/xms.486/xmsmemr.c', 'src/mvdm-host/suballoc/suballoc.c',
-            'test/mvdm-host/xms.486/xms_mapped_memory_fixture.c']
+            'test/mvdm-host/xms-486/xms_mapped_memory_fixture.c']
     },
     ...Object.fromEntries([
         ['allocation', ['xmsAllocBlock', 'xmsReallocBlock', 'xmsFreeBlock']], ['move', ['xmsMoveBlock']]
@@ -710,7 +710,7 @@ Object.assign(profiles, {
         unitComponent: 'mvdm-host', worker: true, timeout: 60000,
         cases: [one('video7-packed-painter', ['PASS actual packed painter'], {
             copy: true, map: [mapOwner('nt_v7vga_hi_graph_std', 'nt_vga.obj')]
-        })], after: [host + 'nt_vga.c', 'test/mvdm-host/softpc.new/host/src/video7_packed_painter_test.c']
+        })], after: [host + 'nt_vga.c', 'test/mvdm-host/softpc-new/host/src/video7_packed_painter_test.c']
     },
     'planar-painter': {
         unitComponent: 'mvdm-host', worker: true, timeout: 120000, freezeAfterBuild: true, cases: [
@@ -725,7 +725,7 @@ Object.assign(profiles, {
                     ...['', '_big', '_huge'].map(suffix => mapOwner('ega_colour_hi_munge' + suffix, 'nt_munge.obj'))
                 ]
             })
-        ], after: ['test/mvdm-host/softpc.new/host/src/planar_painter_object_fixture.c', worker + '/build.ninja',
+        ], after: ['test/mvdm-host/softpc-new/host/src/planar_painter_object_fixture.c', worker + '/build.ninja',
             ...['nt_cga', 'nt_ega', 'nt_munge'].flatMap(name => [host + name + '.c', worker + '/obj/host/' + name + '.obj'])]
     },
     'wow-control-draw-resources': {
@@ -986,7 +986,7 @@ Object.assign(profiles, {
     'host-cpu-endian-default': {
         unitComponent: 'mvdm-host', arches: ['x86', 'x64'],
         cases: [one('host-cpu-endian-default', [], {
-            source: 'test/mvdm-host/softpc.new/host/inc/host_cpu_endian_test.c'
+            source: 'test/mvdm-host/softpc-new/host/inc/host_cpu_endian_test.c'
         })],
         after: ['src/mvdm-host/softpc.new/host/inc/host_cpu.h']
     },
@@ -1031,18 +1031,18 @@ Object.assign(profiles, {
     'keyboard-contracts': {
         unitComponent: 'mvdm-host', cases: [
             one('keyboard_bios_join', [/PASS matching-release/, /PASS subsequent-empty-hardware/],
-                { source: 'test/mvdm-host/softpc.new/host/src/keyboard_bios_join_test.c' }),
+                { source: 'test/mvdm-host/softpc-new/host/src/keyboard_bios_join_test.c' }),
             one('keyboard_origin_device', [/PASS actual enqueue/, /PASS original suspend reset/],
-                { source: 'test/mvdm-host/softpc.new/base/keymouse/keyboard_origin_device_test.c' }),
+                { source: 'test/mvdm-host/softpc-new/base/keymouse/keyboard_origin_device_test.c' }),
             one('keyboard_origin_return', [/PASS ignored release/, /PASS failed Console prepend/],
-                { source: 'test/mvdm-host/softpc.new/host/src/keyboard_origin_return_test.c' })
+                { source: 'test/mvdm-host/softpc-new/host/src/keyboard_origin_return_test.c' })
         ], after: ['src/mvdm-host/softpc.new/host/src/nt_event.c',
             'src/mvdm-host/softpc.new/base/keymouse/keyba.c', 'src/compat/console/keyboard.c']
     },
     'softpc-text-video': {
         worker: true, unitComponent: 'mvdm-host', target: 'softpc-text-video-test.exe',
         cases: [one('softpc-text-video-test', ['PASS production copy/fonts/split cursor'], {
-            source: 'test/mvdm-host/softpc.new/host/src/softpc_text_video_test.c'
+            source: 'test/mvdm-host/softpc-new/host/src/softpc_text_video_test.c'
         })], after: [host + 'nt_graph.c']
     },
     'v7-graphics': {
@@ -1077,11 +1077,11 @@ Object.assign(profiles, {
             one('guest_memory_lease_test', [], { copy: true, unitComponent: 'ntvdm-exe',
                 source: 'test/ntvdm-exe/session/guest_memory_lease_test.c' }),
             one('guest_memory_coordination_test', [], { copy: true, unitComponent: 'mvdm-host',
-                source: 'test/mvdm-host/softpc.new/base/ccpu386/guest_memory_coordination_test.c' }),
+                source: 'test/mvdm-host/softpc-new/base/ccpu386/guest_memory_coordination_test.c' }),
             one('dem_handle_io_test', ['DEM_HANDLE_IO cases=22 failures=0'], { copy: true, unitComponent: 'mvdm-host',
                 source: 'test/mvdm-host/dos/dem/dem_handle_io_test.c' }),
             one('guest_location_test', [], { copy: true, unitComponent: 'mvdm-host',
-                source: 'test/mvdm-host/softpc.new/base/ccpu386/guest_location_test.c' })
+                source: 'test/mvdm-host/softpc-new/base/ccpu386/guest_location_test.c' })
         ], after: ['src/compat/guest-memory/lease.c', 'src/compat/guest-memory/address.c',
             'src/ntvdm-exe/session/session.c', 'src/compat/worker/host_context.c', 'test/support/guest_memory_provider.h']
     }
@@ -1092,7 +1092,7 @@ if (spc486) {
         cases: [one('ccpu-spc486', ['CCPU_SPC486_PASS instructions=18 reset=1 cr0=1 bios=1 segment=1 wp_transition=1',
             'CCPU_SPC486_CONTROL_PASS cr3=1 ac_roundtrip=2 segment_registers=3',
             'CCPU_SPC486_BOUNDARY_PASS accessors=7 privileged_denials=3'], {
-            source: 'test/mvdm-host/softpc.new/base/ccpu386/ccpu_spc486_test.c',
+            source: 'test/mvdm-host/softpc-new/base/ccpu386/ccpu_spc486_test.c',
             map: [mapOwner('c_cpu_simulate', 'c_main.obj'),
                 mapOwner('BSWAP', 'bswap.obj'), mapOwner('CMPXCHG32', 'cmpxchg.obj'),
                 mapOwner('XADD', 'xadd.obj'), mapOwner('cassette_io', 'tape_io.obj'),

@@ -3,7 +3,7 @@
 
 extern VDM_TIB VdmTib;
 
-int verify_monitor_tib_layout(void)
+int mvdm_host_dpmi32_test_verify_monitor_tib_layout(void)
 {
     const VDM_PRINTER_INFO *p = &VdmTib.PrinterInfo;
     if ((const BYTE *)p - (const BYTE *)&VdmTib != 1472 ||

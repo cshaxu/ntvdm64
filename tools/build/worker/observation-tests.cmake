@@ -22,7 +22,7 @@ add_custom_target(command-initialization DEPENDS "${CMAKE_BINARY_DIR}/command-in
 ntvdm_source_projection(ems.inc "${NTVDM_REPO}/src/mvdm-host/softpc.new/host/src/nt_emm.c"
   "int host_initialise_EM(short size)" "long host_allocate_storage(int no_bytes)" "" TRUE)
 worker_unit("obj/tests/ems-rollback.obj"
-  "${NTVDM_REPO}/test/mvdm-host/softpc.new/host/src/ems_rollback_test.c"
+  "${NTVDM_REPO}/test/mvdm-host/softpc-new/host/src/ems_rollback_test.c"
   "/nologo /W4 /MT /TC /I\"${CMAKE_BINARY_DIR}\"" "ems.inc")
 worker_link("ems-rollback.exe" "/nologo /out:$out" "kernel32.lib" INPUTS "obj/tests/ems-rollback.obj")
 worker_group(ems-rollback "ems-rollback.exe")
@@ -37,18 +37,18 @@ worker_link("sound-dma-physical.exe" "/nologo /OPT:REF /force:multiple /out:$out
     "obj/host/stubs.obj" ${ccpu_memory_inputs})
 add_custom_target(sound-dma-physical DEPENDS "${CMAKE_BINARY_DIR}/sound-dma-physical.exe")
 worker_unit("obj/tests/sound_midi_fixture.obj"
-  "${NTVDM_REPO}/test/mvdm-host/softpc.new/host/src/sound_midi_fixture.c" "${profile_1} /Gy /I\"${NTVDM_REPO}/src\"")
+  "${NTVDM_REPO}/test/mvdm-host/softpc-new/host/src/sound_midi_fixture.c" "${profile_1} /Gy /I\"${NTVDM_REPO}/src\"")
 worker_link("sound-midi.exe" "/nologo /OPT:REF /out:$out /map:$out.map"
   "kernel32.lib user32.lib legacy_stdio_definitions.lib"
   INPUTS "obj/tests/sound_midi_fixture.obj")
 worker_unit("obj/tests/pit2-gate.obj"
-  "${NTVDM_REPO}/test/mvdm-host/softpc.new/base/system/pit2_gate_fixture.c" "/nologo /MT /W4")
+  "${NTVDM_REPO}/test/mvdm-host/softpc-new/base/system/pit2_gate_fixture.c" "/nologo /MT /W4")
 worker_link("pit2-gate.exe" "/nologo /OPT:REF /out:$out /map:$out.map"
   "kernel32.lib user32.lib" INPUTS "obj/tests/pit2-gate.obj" "obj/system/timer.obj" "obj/keymouse/ppi.obj")
 worker_group(pit2-gate "pit2-gate.exe")
 add_custom_target(sound-midi DEPENDS "${CMAKE_BINARY_DIR}/sound-midi.exe")
 worker_unit("obj/tests/fm-service.obj"
-  "${NTVDM_REPO}/test/mvdm-host/softpc.new/host/src/nt_sbfm_test.c"
+  "${NTVDM_REPO}/test/mvdm-host/softpc-new/host/src/nt_sbfm_test.c"
   "/nologo /MT /W4 /I\"${NTVDM_REPO}/src/mvdm-host/softpc.new/host/inc\" /I\"${NTVDM_REPO}/src/mvdm-host/softpc.new/base/inc\"")
 worker_link("fm_service_fixture.exe" "/nologo /OPT:REF /out:$out" "kernel32.lib ntdll.lib"
   INPUTS "obj/tests/fm-service.obj" "obj/host/nt_sbfm.obj" "obj/compat/monitor.obj" "obj/compat/host_context.obj" "compat-worker-thread.lib" "lib-thread.lib")
@@ -108,7 +108,7 @@ foreach(pair IN ITEMS "softpc-delay-heartbeat|softpc_delay_heartbeat_fixture|nt_
   list(GET parts 0 name)
   list(GET parts 1 source)
   list(GET parts 2 original)
-  worker_unit("obj/tests/${source}.obj" "${NTVDM_REPO}/test/mvdm-host/softpc.new/host/src/${source}.c" "${profile_1}")
+  worker_unit("obj/tests/${source}.obj" "${NTVDM_REPO}/test/mvdm-host/softpc-new/host/src/${source}.c" "${profile_1}")
   worker_link("${name}.exe" "/nologo /OPT:REF /out:$out /map:$out.map"
     "kernel32.lib ntdll.lib" INPUTS "obj/tests/${source}.obj" "obj/host/${original}.obj")
 endforeach()
@@ -147,7 +147,7 @@ worker_group(dem-directory-reset "dem-directory-reset-test.exe")
 get_target_property(planar_flags unit_obj_host_nt_ega_obj COMPILE_FLAGS)
 string(REPLACE "/D_NO_CRT_STDIO_INLINE" "" planar_flags "${planar_flags}")
 worker_unit("obj/tests/planar_painter_object_fixture.obj"
-  "${NTVDM_REPO}/test/mvdm-host/softpc.new/host/src/planar_painter_object_fixture.c" "${planar_flags}")
+  "${NTVDM_REPO}/test/mvdm-host/softpc-new/host/src/planar_painter_object_fixture.c" "${planar_flags}")
 worker_link("planar-object.exe" "/nologo /opt:ref /out:$out /map:$out.map"
   "kernel32.lib user32.lib gdi32.lib"
   INPUTS "obj/tests/planar_painter_object_fixture.obj" "obj/host/nt_cga.obj"
@@ -197,7 +197,7 @@ worker_group(remote-provider-unit "remote-provider-test.exe")
 get_target_property(video7_flags unit_obj_host_nt_vga_obj COMPILE_FLAGS)
 string(REPLACE "/D_NO_CRT_STDIO_INLINE" "" video7_flags "${video7_flags}")
 worker_unit("obj/tests/video7_packed_painter_test.obj"
-  "${NTVDM_REPO}/test/mvdm-host/softpc.new/host/src/video7_packed_painter_test.c" "${video7_flags}")
+  "${NTVDM_REPO}/test/mvdm-host/softpc-new/host/src/video7_packed_painter_test.c" "${video7_flags}")
 worker_link("video7-packed-painter.exe" "/nologo /opt:ref /out:$out /map:$out.map"
   "kernel32.lib user32.lib gdi32.lib"
   INPUTS "obj/tests/video7_packed_painter_test.obj" "obj/host/nt_vga.obj")

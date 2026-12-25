@@ -10,13 +10,13 @@ NTSYSAPI ULONG NTAPI RtlUnicodeStringToOemSize(PCUNICODE_STRING);
 /* Read the host environment independently of the production setter. */
 NTSYSAPI NTSTATUS NTAPI RtlQueryEnvironmentVariable_U(PVOID, PUNICODE_STRING, PUNICODE_STRING);
 
-static int expect(int condition, int code)
+static int non_mvdm_rtl_test_expect(int condition, int code)
 {
     return condition ? 0 : code;
 }
 
 
-static int query_is(PVOID block, PCWSTR key, PCWSTR expected)
+static int non_mvdm_rtl_test_query_is(PVOID block, PCWSTR key, PCWSTR expected)
 {
     WCHAR buffer[MAX_PATH + 2];
     UNICODE_STRING name, value = {0, sizeof(buffer), buffer};
@@ -27,7 +27,7 @@ static int query_is(PVOID block, PCWSTR key, PCWSTR expected)
         !memcmp(buffer, expected, value.Length + sizeof(WCHAR));
 }
 
-static int environment_contract(void)
+static int non_mvdm_rtl_test_environment_contract(void)
 {
     static const WCHAR expected[] = L"=O:=O:\\\x6d4b\x8bd5\0EMPTY=\0RTL=two\0";
     WCHAR cwd[MAX_PATH+2], image[MAX_PATH], large[5001];
@@ -37,12 +37,12 @@ static int environment_contract(void)
     DWORD n = GetCurrentDirectoryW(MAX_PATH, cwd);
     if (!n || n >= MAX_PATH) return 109;
     if (cwd[n-1] != L'\\') { cwd[n++] = L'\\'; cwd[n] = 0; }
-    if (!query_is(NULL, L"__CD__", cwd)) return 110;
+    if (!non_mvdm_rtl_test_query_is(NULL, L"__CD__", cwd)) return 110;
     n = GetModuleFileNameW(NULL, image, MAX_PATH);
     if (!n || n >= MAX_PATH || !wcsrchr(image, L'\\')) return 111;
     wcsrchr(image, L'\\')[1] = 0;
-    if (!query_is(NULL, L"__APPDIR__", image)) return 112;
-    if (!SetCurrentDirectoryW(image) || !query_is(NULL, L"__CD__", image) ||
+    if (!non_mvdm_rtl_test_query_is(NULL, L"__APPDIR__", image)) return 112;
+    if (!SetCurrentDirectoryW(image) || !non_mvdm_rtl_test_query_is(NULL, L"__CD__", image) ||
         !SetCurrentDirectoryW(cwd)) return 113;
 
     /* Inheritance reads the current process once. Later changes in either
@@ -50,10 +50,10 @@ static int environment_contract(void)
     if (!SetEnvironmentVariableW(marker, L"before")) return 18;
     if (!NT_SUCCESS(RtlCreateEnvironment(TRUE, &block)) || !block) return 19;
     if (!SetEnvironmentVariableW(marker, L"after") ||
-        !query_is(block, marker, L"before")) return 20;
+        !non_mvdm_rtl_test_query_is(block, marker, L"before")) return 20;
     RtlInitUnicodeString(&name, marker);
     if (!NT_SUCCESS(RtlSetEnvironmentVariable(&block, &name, NULL)) ||
-        !query_is(NULL, marker, L"after")) return 21;
+        !non_mvdm_rtl_test_query_is(NULL, marker, L"after")) return 21;
     if (!SetEnvironmentVariableW(marker, NULL) ||
         !NT_SUCCESS(RtlDestroyEnvironment(block))) return 22;
 
@@ -69,7 +69,7 @@ static int environment_contract(void)
         value.Length != sizeof(large) - sizeof(WCHAR)) return 115;
     RtlInitUnicodeString(&value, L"two");
     if (!NT_SUCCESS(RtlSetEnvironmentVariable(&block, &name, &value)) ||
-        !query_is(block, L"rtl", L"two")) return 116;
+        !non_mvdm_rtl_test_query_is(block, L"rtl", L"two")) return 116;
     RtlInitUnicodeString(&name, L"=O:");
     RtlInitUnicodeString(&value, L"O:\\\x6d4b\x8bd5");
     if (!NT_SUCCESS(RtlSetEnvironmentVariable(&block, &name, &value))) return 117;
@@ -80,7 +80,7 @@ static int environment_contract(void)
     return NT_SUCCESS(RtlDestroyEnvironment(block)) ? 0 : 119;
 }
 
-static int status_contract(void)
+static int non_mvdm_rtl_test_status_contract(void)
 {
     static const struct { ULONG status, error; } cases[] = {
         { 0xC0000225, ERROR_NOT_FOUND }, { STATUS_NO_MEMORY, ERROR_NOT_ENOUGH_MEMORY },
@@ -91,11 +91,11 @@ static int status_contract(void)
         { 0xC000022B, 0xC000022B }, { 0xD000022B, 0xC000022B },
         { 0xC0000253, ERROR_INTERNAL_ERROR }, { 0xD0000253, ERROR_INTERNAL_ERROR }
     };
-    typedef NTSTATUS (NTAPI *get_status)(void);
-    typedef ULONG (NTAPI *convert_status)(NTSTATUS);
+    typedef NTSTATUS (NTAPI *non_mvdm_rtl_test_get_status)(void);
+    typedef ULONG (NTAPI *non_mvdm_rtl_test_convert_status)(NTSTATUS);
     HMODULE dll = GetModuleHandleW(L"ntdll.dll");
-    get_status last = (get_status)GetProcAddress(dll, "RtlGetLastNtStatus");
-    convert_status native = (convert_status)GetProcAddress(dll, "RtlNtStatusToDosError");
+    non_mvdm_rtl_test_get_status last = (non_mvdm_rtl_test_get_status)GetProcAddress(dll, "RtlGetLastNtStatus");
+    non_mvdm_rtl_test_convert_status native = (non_mvdm_rtl_test_convert_status)GetProcAddress(dll, "RtlNtStatusToDosError");
 #ifndef _WIN64
     guest_teb_view *teb = compat_runtime_guest_current_teb();
 #endif
@@ -129,7 +129,7 @@ static int status_contract(void)
 }
 
 #ifndef OPENNT_ENVIRONMENT_ONLY
-static int scalar_contract(void)
+static int non_mvdm_rtl_test_scalar_contract(void)
 {
     static const ULONGLONG dividends[] = {
         0, 1, 0xffffffffULL, 0x100000000ULL, 0x8000000000000000ULL, ~0ULL
@@ -223,84 +223,84 @@ int main(void)
 
 
 #ifndef OPENNT_ENVIRONMENT_ONLY
-    result = scalar_contract();
+    result = non_mvdm_rtl_test_scalar_contract();
     if (result != 0) return result;
 
     dividend.HighPart = 1;
     dividend.LowPart = 0;
     quotient = RtlExtendedLargeIntegerDivide(dividend, 3u, &remainder);
-    result = expect(quotient.QuadPart == 0x55555555ULL, 1);
+    result = non_mvdm_rtl_test_expect(quotient.QuadPart == 0x55555555ULL, 1);
     if (result != 0) return result;
-    result = expect(remainder == 1u, 2);
+    result = non_mvdm_rtl_test_expect(remainder == 1u, 2);
     if (result != 0) return result;
 
     dividend.QuadPart = (LONGLONG)0x8000000000000000ULL;
     quotient = RtlExtendedLargeIntegerDivide(dividend, 3u, &remainder);
-    result = expect((ULONGLONG)quotient.QuadPart == 0x2AAAAAAAAAAAAAAAULL,
+    result = non_mvdm_rtl_test_expect((ULONGLONG)quotient.QuadPart == 0x2AAAAAAAAAAAAAAAULL,
         3);
     if (result != 0) return result;
-    result = expect(remainder == 2u, 4);
+    result = non_mvdm_rtl_test_expect(remainder == 2u, 4);
     if (result != 0) return result;
 
     dividend.QuadPart = -3;
     product = RtlExtendedIntegerMultiply(dividend, -7);
-    result = expect(product.QuadPart == 21, 5);
+    result = non_mvdm_rtl_test_expect(product.QuadPart == 21, 5);
     if (result != 0) return result;
 
     RtlFillMemoryUlong(words, 6u, 0xA1B2C3D4u);
-    result = expect(words[0] == 0xA1B2C3D4u, 6);
+    result = non_mvdm_rtl_test_expect(words[0] == 0xA1B2C3D4u, 6);
     if (result != 0) return result;
-    result = expect(words[1] == 0x22222222u, 7);
+    result = non_mvdm_rtl_test_expect(words[1] == 0x22222222u, 7);
     if (result != 0) return result;
 
 #endif
     status = RtlCreateEnvironment(FALSE, &environment);
-    result = expect(NT_SUCCESS(status) && environment != NULL, 8);
+    result = non_mvdm_rtl_test_expect(NT_SUCCESS(status) && environment != NULL, 8);
     if (result != 0) return result;
     RtlInitUnicodeString(&name, L"RTL_FIXTURE");
     RtlInitUnicodeString(&value, L"one");
     status = RtlSetEnvironmentVariable(&environment, &name, &value);
     if (!NT_SUCCESS(status)) fprintf(stderr, "first environment set failed: %08lx\n", (unsigned long)status);
-    result = expect(NT_SUCCESS(status), 9);
+    result = non_mvdm_rtl_test_expect(NT_SUCCESS(status), 9);
     if (result != 0) return result;
     RtlInitUnicodeString(&value, L"two");
     status = RtlSetEnvironmentVariable(&environment, &name, &value);
-    result = expect(NT_SUCCESS(status), 10);
+    result = non_mvdm_rtl_test_expect(NT_SUCCESS(status), 10);
     if (result != 0) return result;
     value.Buffer = queryBuffer;
     value.Length = 0;
     value.MaximumLength = (USHORT)sizeof(queryBuffer);
     status = RtlQueryEnvironmentVariable_U(environment, &name, &value);
-    result = expect(NT_SUCCESS(status) && value.Length == 6 &&
+    result = non_mvdm_rtl_test_expect(NT_SUCCESS(status) && value.Length == 6 &&
                     queryBuffer[0] == L't' && queryBuffer[1] == L'w' &&
                     queryBuffer[2] == L'o', 11);
     if (result != 0) return result;
     status = RtlSetEnvironmentVariable(&environment, &name, NULL);
-    result = expect(NT_SUCCESS(status), 12);
+    result = non_mvdm_rtl_test_expect(NT_SUCCESS(status), 12);
     if (result != 0) return result;
     status = RtlQueryEnvironmentVariable_U(environment, &name, &value);
-    result = expect(status == STATUS_VARIABLE_NOT_FOUND, 13);
+    result = non_mvdm_rtl_test_expect(status == STATUS_VARIABLE_NOT_FOUND, 13);
     if (result != 0) return result;
 
     RtlInitUnicodeString(&name, L"");
     status = RtlSetEnvironmentVariable(&environment, &name, &value);
-    result = expect(status == STATUS_INVALID_PARAMETER, 14);
+    result = non_mvdm_rtl_test_expect(status == STATUS_INVALID_PARAMETER, 14);
     if (result != 0) return result;
     RtlInitUnicodeString(&name, L"RTL=INVALID");
     status = RtlSetEnvironmentVariable(&environment, &name, &value);
-    result = expect(status == STATUS_INVALID_PARAMETER, 15);
+    result = non_mvdm_rtl_test_expect(status == STATUS_INVALID_PARAMETER, 15);
     if (result != 0) return result;
     RtlInitUnicodeString(&name, L"RTL_FIXTURE");
     status = RtlQueryEnvironmentVariable_U(environment, &name, &value);
-    result = expect(status == STATUS_VARIABLE_NOT_FOUND, 16);
+    result = non_mvdm_rtl_test_expect(status == STATUS_VARIABLE_NOT_FOUND, 16);
     if (result != 0) return result;
     status = RtlDestroyEnvironment(environment);
-    result = expect(NT_SUCCESS(status), 17);
+    result = non_mvdm_rtl_test_expect(NT_SUCCESS(status), 17);
     if (result != 0) return result;
 
-    result = environment_contract();
+    result = non_mvdm_rtl_test_environment_contract();
     if (result) return result;
-    result = status_contract();
+    result = non_mvdm_rtl_test_status_contract();
     if (result) return result;
     puts("PASS RTL environment and status");
 

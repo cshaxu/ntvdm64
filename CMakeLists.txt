@@ -32,15 +32,15 @@ foreach(directory IN ITEMS process-directory linux-process-directory win32-proce
 endforeach()
 add_subdirectory(test/kvm kvm-tests EXCLUDE_FROM_ALL)
 add_subdirectory(test/support/shared-kvm shared-frontend EXCLUDE_FROM_ALL)
-add_subdirectory(test/mvdm-host/softpc.new/base/ccpu386 ccpu-tests EXCLUDE_FROM_ALL)
+add_subdirectory(test/mvdm-host/softpc-new/base/ccpu386 ccpu-tests EXCLUDE_FROM_ALL)
 add_subdirectory(test/mvdm-host/dos dos-tests EXCLUDE_FROM_ALL)
 add_subdirectory(test/ntvdm-exe/softpc softpc-tests EXCLUDE_FROM_ALL)
 add_subdirectory(test/ntvdm-exe/command command-tests EXCLUDE_FROM_ALL)
 add_subdirectory(test/compat compat-tests EXCLUDE_FROM_ALL)
 add_subdirectory(test/ntmon-exe ntmon-tests EXCLUDE_FROM_ALL)
 add_subdirectory(test/run16-exe run16-tests EXCLUDE_FROM_ALL)
-set(unit_inputs lib-win32-unit-test-binaries shared-lib-tests shared-kvm-tests ccpu-bios-width-test
-  dos-service-test
+set(unit_inputs lib-win32-unit-test-binaries shared-lib-tests shared-kvm-tests mvdm-host-ccpu386-bios-width-test
+  mvdm-host-dos-service-test
   compat-vm-notification-test ntvdm-vm-executor-test mvdm-vm-execute-test
   compat-vm-ingress-test compat-vm-wake-test guest-fs-instances-test
   mvdm-command-capture-test compat-command-path-contracts compat-vm-text-test compat-console-native-text-frame-test

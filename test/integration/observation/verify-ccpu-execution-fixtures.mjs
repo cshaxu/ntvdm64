@@ -227,7 +227,7 @@ async function niddb() {
     const passed = status === 0 && markers.every(marker => stdout.includes(marker));
     const receipt = { result: passed ? 'pass' : 'fail', exit: status,
         scope: 'intercepted object and controlled VxD boundaries, not guest execution',
-        inputs: identities([path.join(repo, 'test/mvdm-host/softpc.new/base/bios/niddb_no_retry_fixture.c'),
+        inputs: identities([path.join(repo, 'test/mvdm-host/softpc-new/base/bios/niddb_no_retry_fixture.c'),
             path.join(workerCache, 'obj/bios/virtual.obj'), intercepted, executable]) };
     report(path.join(root, 'result.json'), receipt);
     console.log(JSON.stringify(receipt, null, 2));

@@ -13,24 +13,24 @@ function(softpc_contract name directory negative size flags libraries)
   worker_group("softpc-${name}-negative" "obj/tests/object-contract/${name}-negative.obj")
   set_property(GLOBAL APPEND PROPERTY softpc_contracts "${CMAKE_BINARY_DIR}/${name}-object-contract.exe")
 endfunction()
-softpc_contract(qevnt softpc.new/base/system MVDM_QEV_EXPECT_HANDLE_BYTES 4
+softpc_contract(qevnt softpc-new/base/system MVDM_QEV_EXPECT_HANDLE_BYTES 4
   "/I\"${NTVDM_REPO}/src\"" "" obj/system/qevnt.obj)
-softpc_contract(ios softpc.new/base/support MVDM_IO_EXPECT_WORD_BYTES 4
+softpc_contract(ios softpc-new/base/support MVDM_IO_EXPECT_WORD_BYTES 4
   "${contract_headers} /I\"${NTVDM_REPO}/src\"" ""
   obj/support/ios.obj obj/ccpu/in.obj obj/ccpu/out.obj)
-softpc_contract(gfi softpc.new/base/disks MVDM_GFI_EXPECT_TABLE_BYTES 4 "${contract_headers} /DPROD" ""
+softpc_contract(gfi softpc-new/base/disks MVDM_GFI_EXPECT_TABLE_BYTES 4 "${contract_headers} /DPROD" ""
   obj/disks/gfi.obj obj/disks/gfi_mpty.obj)
-softpc_contract(keycode softpc.new/host/src MVDM_KEYCODE_EXPECT_EVENT_BYTES 4 "${contract_headers}" "user32.lib ntdll.lib"
+softpc_contract(keycode softpc-new/host/src MVDM_KEYCODE_EXPECT_EVENT_BYTES 4 "${contract_headers}" "user32.lib ntdll.lib"
   obj/host/nt_keycd.obj obj/host/nt_input.obj)
-softpc_contract(nls softpc.new/host/src MVDM_NLS_EXPECT_CAPACITY 4
+softpc_contract(nls softpc-new/host/src MVDM_NLS_EXPECT_CAPACITY 4
   "/I\"${NTVDM_REPO}/src/mvdm-host/softpc.new/host/inc\"" "user32.lib"
   obj/host/nt_nls.obj obj/host/softpc-resource.res)
-softpc_contract(umb softpc.new/host/src MVDM_UMB_EXPECT_NODE_BYTES 4
+softpc_contract(umb softpc-new/host/src MVDM_UMB_EXPECT_NODE_BYTES 4
   "${contract_headers} /DCPU_40_STYLE /DCCPU /DV7VGA /DPROD" "" obj/host/nt_umb.obj)
-softpc_contract(vdd softpc.new/host/src MVDM_VDD_EXPECT_HANDLER_BYTES 4
+softpc_contract(vdd softpc-new/host/src MVDM_VDD_EXPECT_HANDLER_BYTES 4
   "${contract_headers} /DPROD" ""
   obj/host/nt_vdd.obj obj/support/ios.obj obj/ccpu/in.obj obj/ccpu/out.obj)
-softpc_contract(niddb softpc.new/base/bios MVDM_NIDDB_EXPECT_POINTER_BYTES 8 "" "" obj/bios/virtual.obj)
+softpc_contract(niddb softpc-new/base/bios MVDM_NIDDB_EXPECT_POINTER_BYTES 8 "" "" obj/bios/virtual.obj)
 worker_group(softpc-provider-units "gfi-object-contract.exe" "ios-object-contract.exe"
   "keycode-object-contract.exe" "niddb-object-contract.exe" "nls-object-contract.exe"
   "qevnt-object-contract.exe" "umb-object-contract.exe" "vdd-object-contract.exe")
@@ -41,7 +41,7 @@ add_custom_command(OUTPUT "${CMAKE_BINARY_DIR}/niddb-intercept.obj"
     obj/bios/virtual.obj niddb-intercept.obj
   DEPENDS "${CMAKE_BINARY_DIR}/obj/bios/virtual.obj" VERBATIM)
 worker_unit("obj/tests/niddb-no-retry.obj"
-  "${NTVDM_REPO}/test/mvdm-host/softpc.new/base/bios/niddb_no_retry_fixture.c"
+  "${NTVDM_REPO}/test/mvdm-host/softpc-new/base/bios/niddb_no_retry_fixture.c"
   "/nologo /TC /MT /Od")
 worker_link("niddb-no-retry.exe" "/nologo /out:$out /map:$out.map" "kernel32.lib"
   INPUTS "obj/tests/niddb-no-retry.obj" "niddb-intercept.obj")

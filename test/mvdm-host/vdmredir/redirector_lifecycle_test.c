@@ -18,19 +18,19 @@ VOID VrUninitialize(VOID);
 VOID VrTerminateDosProcess(VOID);
 VOID VrUnsupportedFunction(VOID);
 
-static ULONG fixture_carry;
-static ULONG fixture_hook_calls;
-static ULONG fixture_netbios_calls;
-static ULONG fixture_dlc_calls;
-static ULONG fixture_interrupt_calls;
-static USHORT fixture_ax;
-static USHORT fixture_mailslot_pdb;
-static USHORT fixture_pipe_pdb;
+static ULONG mvdm_host_vdmredir_test_fixture_carry;
+static ULONG mvdm_host_vdmredir_test_fixture_hook_calls;
+static ULONG mvdm_host_vdmredir_test_fixture_netbios_calls;
+static ULONG mvdm_host_vdmredir_test_fixture_dlc_calls;
+static ULONG mvdm_host_vdmredir_test_fixture_interrupt_calls;
+static USHORT mvdm_host_vdmredir_test_fixture_ax;
+static USHORT mvdm_host_vdmredir_test_fixture_mailslot_pdb;
+static USHORT mvdm_host_vdmredir_test_fixture_pipe_pdb;
 
-USHORT getAX(VOID) { return fixture_ax; }
-VOID setAX(USHORT value) { fixture_ax = value; }
-VOID VrTerminateMailslots(WORD pdb) { fixture_mailslot_pdb = pdb; }
-VOID VrTerminateNamedPipes(WORD pdb) { fixture_pipe_pdb = pdb; }
+USHORT getAX(VOID) { return mvdm_host_vdmredir_test_fixture_ax; }
+VOID setAX(USHORT value) { mvdm_host_vdmredir_test_fixture_ax = value; }
+VOID VrTerminateMailslots(WORD pdb) { mvdm_host_vdmredir_test_fixture_mailslot_pdb = pdb; }
+VOID VrTerminateNamedPipes(WORD pdb) { mvdm_host_vdmredir_test_fixture_pipe_pdb = pdb; }
 
 DWORD VrPeekNamedPipeTickCount;
 CRITICAL_SECTION VrNmpRequestQueueCritSec;
@@ -46,23 +46,23 @@ int VDDInstallUserHook(HANDLE module, FARPROC create, FARPROC terminate,
     (void)terminate;
     (void)suspend;
     (void)resume;
-    ++fixture_hook_calls;
+    ++mvdm_host_vdmredir_test_fixture_hook_calls;
     return 0;
 }
 
 VOID VrNetbios5cInitialize(VOID)
 {
-    ++fixture_netbios_calls;
+    ++mvdm_host_vdmredir_test_fixture_netbios_calls;
 }
 
 VOID VrDlcInitialize(VOID)
 {
-    ++fixture_dlc_calls;
+    ++mvdm_host_vdmredir_test_fixture_dlc_calls;
 }
 
 VOID setCF(ULONG value)
 {
-    fixture_carry = value;
+    mvdm_host_vdmredir_test_fixture_carry = value;
 }
 
 USHORT getCS(VOID)
@@ -75,7 +75,7 @@ VOID WINAPI call_ica_hw_interrupt(int adapter, int line, int state)
     (void)adapter;
     (void)line;
     (void)state;
-    ++fixture_interrupt_calls;
+    ++mvdm_host_vdmredir_test_fixture_interrupt_calls;
 }
 
 /* vrdisp.c owns this historical helper.  The selected VDD-unavailable branch
@@ -115,26 +115,26 @@ int main(void)
         return 1;
     if (VrInitialize())
         return 2;
-    if (fixture_hook_calls != 1u || fixture_netbios_calls != 0u ||
-        fixture_dlc_calls != 0u || fixture_interrupt_calls != 0u)
+    if (mvdm_host_vdmredir_test_fixture_hook_calls != 1u || mvdm_host_vdmredir_test_fixture_netbios_calls != 0u ||
+        mvdm_host_vdmredir_test_fixture_dlc_calls != 0u || mvdm_host_vdmredir_test_fixture_interrupt_calls != 0u)
         return 3;
     if (VrInitialized())
         return 4;
 
-    fixture_carry = 1u;
+    mvdm_host_vdmredir_test_fixture_carry = 1u;
     VrUninitialize();
-    if (VrInitialized() || fixture_carry != 0u)
+    if (VrInitialized() || mvdm_host_vdmredir_test_fixture_carry != 0u)
         return 5;
     puts("REDIRECTOR_INIT_FAILURE_PASS");
 
-    fixture_ax = 0x3172u;
+    mvdm_host_vdmredir_test_fixture_ax = 0x3172u;
     VrTerminateDosProcess();
-    if (fixture_mailslot_pdb != 0x3172u || fixture_pipe_pdb != 0x3172u)
+    if (mvdm_host_vdmredir_test_fixture_mailslot_pdb != 0x3172u || mvdm_host_vdmredir_test_fixture_pipe_pdb != 0x3172u)
         return 6;
-    fixture_ax = 0u;
-    fixture_carry = 0u;
+    mvdm_host_vdmredir_test_fixture_ax = 0u;
+    mvdm_host_vdmredir_test_fixture_carry = 0u;
     VrUnsupportedFunction();
-    if (fixture_ax != ERROR_NOT_SUPPORTED || fixture_carry != 1u)
+    if (mvdm_host_vdmredir_test_fixture_ax != ERROR_NOT_SUPPORTED || mvdm_host_vdmredir_test_fixture_carry != 1u)
         return 7;
     puts("REDIRECTOR_DOS_CLEANUP_PASS");
     return 0;

@@ -98,3 +98,22 @@ test('compat cases require native registrations and stable unique CTest identiti
   expectFailure(cmake, files.get(cmake).replace('include(command/path_tests.cmake)', ''), 'missing compat test registration');
   expectFailure('test/ntvdm-exe/softpc/CMakeLists.txt', '', 'missing test registration worker/mvdm_vm_executor_test.c');
 });
+
+test('mirror fixture names, profile roots and external bindings are distinct', () => {
+  const cpu = 'test/mvdm-host/softpc-new/base/ccpu386/';
+  expectFailure(cpu.replace('softpc-new', 'softpc.new') + 'sample.c', '', 'wrong mirror test owner');
+  expectFailure(cpu + 'sample-test.c', '', 'wrong mirror test filename');
+  expectFailure(cpu + 'sample.c', 'static int count;', 'wrong symbol count');
+  expectFailure('test/non-mvdm/ds/netapi/rap/check.c', 'static int helper;', 'wrong symbol helper');
+  expectFailure(cpu + 'sample.c', '#include "ntvdm-exe/session/session.h"', 'outward include');
+  expectFailure(consumer, '#include "test/mvdm-host/dos/dos_service_test.c"', 'private mirror test include');
+  expectFailure(cpu + 'ccpu_bios_width_test.c', 'int main(void) {}', 'stale exception');
+});
+
+test('mirror registration includes direct targets, subcases and projected bodies', () => {
+  expectFailure('test/mvdm-host/dos/CMakeLists.txt', '', 'missing mirror CTest dos');
+  expectFailure('test/non-mvdm/ds/netapi/rap/unregistered.c', '', 'missing mirror test registration');
+  const snapshot = new Map(files);
+  snapshot.delete('test/mvdm-host/dbgdll/segment_notice_test.c');
+  assert.ok(verifyComponentSymmetry(snapshot).includes('missing mirror test source test/mvdm-host/dbgdll/segment_notice_test.c'));
+});

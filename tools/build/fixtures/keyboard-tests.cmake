@@ -76,7 +76,7 @@ foreach(name IN ITEMS keyboard_origin_return keyboard_bios_join keyboard_origin_
   if(name STREQUAL "keyboard_origin_device")
     set(owner base/keymouse)
   endif()
-  fixture(${name} CL "test/mvdm-host/softpc.new/${owner}/${name}_test.c" ${extra})
+  fixture(${name} CL "test/mvdm-host/softpc-new/${owner}/${name}_test.c" ${extra})
   set_property(TARGET ${name}_objects PROPERTY COMPILE_OPTIONS /nologo /TC /W4)
   target_include_directories(${name}_objects PRIVATE "${CMAKE_BINARY_DIR}")
   set_property(TARGET ${name}_objects PROPERTY FIXTURE_LIBRARIES user32.lib)

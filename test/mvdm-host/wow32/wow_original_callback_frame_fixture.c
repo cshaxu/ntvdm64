@@ -4,13 +4,13 @@
 #include "../../../src/compat/xp-abi/wow_callback_frame_lease.h"
 #include <stdio.h>
 
-static compat_runtime_support_teb teb;
-static TD task;
-static PVDMFRAME caller;
-static PCBVDMFRAME outbound, returned;
-static unsigned resolutions, simulations, fail_at, errors;
-static WORD ss_value, sp_value, ip_value;
-static DWORD source_stack = 0x17871000, return_stack = 0x17972000;
+static compat_runtime_support_teb mvdm_host_wow32_test_teb;
+static TD mvdm_host_wow32_test_task;
+static PVDMFRAME mvdm_host_wow32_test_caller;
+static PCBVDMFRAME mvdm_host_wow32_test_outbound, mvdm_host_wow32_test_returned;
+static unsigned mvdm_host_wow32_test_resolutions, mvdm_host_wow32_test_simulations, mvdm_host_wow32_test_fail_at, mvdm_host_wow32_test_errors;
+static WORD mvdm_host_wow32_test_ss_value, mvdm_host_wow32_test_sp_value, mvdm_host_wow32_test_ip_value;
+static DWORD mvdm_host_wow32_test_source_stack = 0x17871000, mvdm_host_wow32_test_return_stack = 0x17972000;
 BOOL fWowMode = TRUE;
 /* Link-only storage required by the complete translation unit's GetExePtr16;
  * this fixture never calls that service or claims its cache behavior. */
@@ -22,62 +22,62 @@ VOID FASTCALL StackFree16(UINT bytes) { (void)bytes; ExitProcess(94); }
 VOID Ssync_WOW_CommDlg_Structs(PCOMMDLGTD td, BOOL direction, VPVOID ip)
 { (void)td; (void)direction; (void)ip; ExitProcess(94); }
 
-compat_runtime_popennt_support_teb NTAPI opennt_support_current_teb(VOID) { return &teb; }
-USHORT __cdecl getSP(void) { return sp_value; }
-USHORT __cdecl getSS(void) { return ss_value; }
-USHORT __cdecl getIP(void) { return ip_value; }
-void __cdecl setSP(USHORT value) { sp_value=value; }
-void __cdecl setIP(USHORT value) { ip_value=value; }
-void __cdecl setSS(USHORT value) { ss_value=value; }
+compat_runtime_popennt_support_teb NTAPI opennt_support_current_teb(VOID) { return &mvdm_host_wow32_test_teb; }
+USHORT __cdecl getSP(void) { return mvdm_host_wow32_test_sp_value; }
+USHORT __cdecl getSS(void) { return mvdm_host_wow32_test_ss_value; }
+USHORT __cdecl getIP(void) { return mvdm_host_wow32_test_ip_value; }
+void __cdecl setSP(USHORT value) { mvdm_host_wow32_test_sp_value=value; }
+void __cdecl setIP(USHORT value) { mvdm_host_wow32_test_ip_value=value; }
+void __cdecl setSS(USHORT value) { mvdm_host_wow32_test_ss_value=value; }
 
-static void protect(void *page, DWORD access)
+static void mvdm_host_wow32_test_protect(void *page, DWORD access)
 {
     DWORD old;
     if(!VirtualProtect(page,4096,access,&old)) ExitProcess(90);
 }
 PVOID FASTCALL GetPModeVDMPointerAssert(DWORD address)
 {
-    ++resolutions;
-    if(resolutions==fail_at) RaiseException(0xe4470002,0,0,NULL);
-    switch(resolutions) {
+    ++mvdm_host_wow32_test_resolutions;
+    if(mvdm_host_wow32_test_resolutions==mvdm_host_wow32_test_fail_at) RaiseException(0xe4470002,0,0,NULL);
+    switch(mvdm_host_wow32_test_resolutions) {
     case 1:
-        if(address!=source_stack) ++errors;
-        return caller;
+        if(address!=mvdm_host_wow32_test_source_stack) ++mvdm_host_wow32_test_errors;
+        return mvdm_host_wow32_test_caller;
     case 2:
-        if(address!=((source_stack-sizeof(CBVDMFRAME))&~1u)) ++errors;
+        if(address!=((mvdm_host_wow32_test_source_stack-sizeof(CBVDMFRAME))&~1u)) ++mvdm_host_wow32_test_errors;
         /* Same present stack selector: no guest call between these resolutions. */
-        return outbound;
+        return mvdm_host_wow32_test_outbound;
     case 3:
-        if(address!=return_stack) ++errors;
-        return returned;
-    default: ++errors; RaiseException(0xe4470003,0,0,NULL); return NULL;
+        if(address!=mvdm_host_wow32_test_return_stack) ++mvdm_host_wow32_test_errors;
+        return mvdm_host_wow32_test_returned;
+    default: ++mvdm_host_wow32_test_errors; RaiseException(0xe4470003,0,0,NULL); return NULL;
     }
 }
 
 void __cdecl host_simulate(void)
 {
-    ++simulations;
-    if(outbound->wTDB!=0x1237 || outbound->wLocalBP!=0x5678 ||
-        outbound->vpStack!=source_stack || outbound->wRetID!=RET_ENUMWINDOWPROC)
-        ++errors;
+    ++mvdm_host_wow32_test_simulations;
+    if(mvdm_host_wow32_test_outbound->wTDB!=0x1237 || mvdm_host_wow32_test_outbound->wLocalBP!=0x5678 ||
+        mvdm_host_wow32_test_outbound->vpStack!=mvdm_host_wow32_test_source_stack || mvdm_host_wow32_test_outbound->wRetID!=RET_ENUMWINDOWPROC)
+        ++mvdm_host_wow32_test_errors;
     /* Guest return is represented by a fresh mapping and different VP.
      * No physical CCPU execution or relocation is claimed by this witness. */
-    *returned=*outbound;
-    returned->wAX=0xabcd;returned->wDX=0x1234;
-    protect(outbound,PAGE_NOACCESS);
-    ss_value=HIWORD(return_stack);sp_value=LOWORD(return_stack);
-    ip_value=0x9999;
+    *mvdm_host_wow32_test_returned=*mvdm_host_wow32_test_outbound;
+    mvdm_host_wow32_test_returned->wAX=0xabcd;mvdm_host_wow32_test_returned->wDX=0x1234;
+    mvdm_host_wow32_test_protect(mvdm_host_wow32_test_outbound,PAGE_NOACCESS);
+    mvdm_host_wow32_test_ss_value=HIWORD(mvdm_host_wow32_test_return_stack);mvdm_host_wow32_test_sp_value=LOWORD(mvdm_host_wow32_test_return_stack);
+    mvdm_host_wow32_test_ip_value=0x9999;
 }
 /* Observe the original exported flush call; this fixture does not emulate SAS. */
-static unsigned flush_calls;
-static ULONG flush_address;
-static USHORT flush_size;
-static PBYTE flush_buffer;
-static BOOL flush_mode;
+static unsigned mvdm_host_wow32_test_flush_calls;
+static ULONG mvdm_host_wow32_test_flush_address;
+static USHORT mvdm_host_wow32_test_flush_size;
+static PBYTE mvdm_host_wow32_test_flush_buffer;
+static BOOL mvdm_host_wow32_test_flush_mode;
 BOOL __cdecl Sim32FlushVDMPointer(ULONG address, USHORT size, PBYTE buffer, BOOL mode)
 {
-    ++flush_calls;
-    flush_address=address;flush_size=size;flush_buffer=buffer;flush_mode=mode;
+    ++mvdm_host_wow32_test_flush_calls;
+    mvdm_host_wow32_test_flush_address=address;mvdm_host_wow32_test_flush_size=size;mvdm_host_wow32_test_flush_buffer=buffer;mvdm_host_wow32_test_flush_mode=mode;
     return TRUE;
 }
 int __cdecl main(void)
@@ -85,43 +85,43 @@ int __cdecl main(void)
     unsigned test, address_evaluations=0, size_evaluations=0, pointer_evaluations=0;
     if (!FLUSHVDMCODEPTR(++address_evaluations, ++size_evaluations,
             (++pointer_evaluations, (PBYTE)NULL)) ||
-        address_evaluations!=1 || size_evaluations!=1 || pointer_evaluations!=1 || flush_calls!=1 || flush_address!=1 ||
-        flush_size!=1 || flush_buffer!=NULL || !flush_mode)
+        address_evaluations!=1 || size_evaluations!=1 || pointer_evaluations!=1 || mvdm_host_wow32_test_flush_calls!=1 || mvdm_host_wow32_test_flush_address!=1 ||
+        mvdm_host_wow32_test_flush_size!=1 || mvdm_host_wow32_test_flush_buffer!=NULL || !mvdm_host_wow32_test_flush_mode)
         return 91;
     puts("WOW_ORIGINAL_FLUSH_OK argument_evaluation=1 provider_calls=1");
 
-    caller=VirtualAlloc(NULL,4096,MEM_COMMIT|MEM_RESERVE,PAGE_READWRITE);
-    outbound=VirtualAlloc(NULL,4096,MEM_COMMIT|MEM_RESERVE,PAGE_READWRITE);
-    returned=VirtualAlloc(NULL,4096,MEM_COMMIT|MEM_RESERVE,PAGE_READWRITE);
-    if(!caller || !outbound || !returned)return 1;
-    teb.WOW32Reserved=&task;
+    mvdm_host_wow32_test_caller=VirtualAlloc(NULL,4096,MEM_COMMIT|MEM_RESERVE,PAGE_READWRITE);
+    mvdm_host_wow32_test_outbound=VirtualAlloc(NULL,4096,MEM_COMMIT|MEM_RESERVE,PAGE_READWRITE);
+    mvdm_host_wow32_test_returned=VirtualAlloc(NULL,4096,MEM_COMMIT|MEM_RESERVE,PAGE_READWRITE);
+    if(!mvdm_host_wow32_test_caller || !mvdm_host_wow32_test_outbound || !mvdm_host_wow32_test_returned)return 1;
+    mvdm_host_wow32_test_teb.WOW32Reserved=&mvdm_host_wow32_test_task;
     for(test=0;test!=4;++test) {
         DWORD output=0xdeadbeef, exception=0; PARM16 args={0};
-        protect(caller,PAGE_READWRITE);protect(outbound,PAGE_READWRITE);
-        ZeroMemory(&task,sizeof(task));ZeroMemory(caller,sizeof(*caller));
-        ZeroMemory(outbound,sizeof(*outbound));ZeroMemory(returned,sizeof(*returned));
-        task.vpStack=source_stack;task.htask16=0x1237;
-        task.cStackAlloc16=0;
-        caller->wTDB=task.htask16;caller->wLocalBP=0x5678;
-        resolutions=simulations=errors=0;fail_at=test;ip_value=0x1111;
+        mvdm_host_wow32_test_protect(mvdm_host_wow32_test_caller,PAGE_READWRITE);mvdm_host_wow32_test_protect(mvdm_host_wow32_test_outbound,PAGE_READWRITE);
+        ZeroMemory(&mvdm_host_wow32_test_task,sizeof(mvdm_host_wow32_test_task));ZeroMemory(mvdm_host_wow32_test_caller,sizeof(*mvdm_host_wow32_test_caller));
+        ZeroMemory(mvdm_host_wow32_test_outbound,sizeof(*mvdm_host_wow32_test_outbound));ZeroMemory(mvdm_host_wow32_test_returned,sizeof(*mvdm_host_wow32_test_returned));
+        mvdm_host_wow32_test_task.vpStack=mvdm_host_wow32_test_source_stack;mvdm_host_wow32_test_task.htask16=0x1237;
+        mvdm_host_wow32_test_task.cStackAlloc16=0;
+        mvdm_host_wow32_test_caller->wTDB=mvdm_host_wow32_test_task.htask16;mvdm_host_wow32_test_caller->wLocalBP=0x5678;
+        mvdm_host_wow32_test_resolutions=mvdm_host_wow32_test_simulations=mvdm_host_wow32_test_errors=0;mvdm_host_wow32_test_fail_at=test;mvdm_host_wow32_test_ip_value=0x1111;
         __try {
             if(!CallBack16(RET_ENUMWINDOWPROC,&args,0x15070020,&output))return 2;
         } __except(GetExceptionCode()==0xe4470002 ?
             EXCEPTION_EXECUTE_HANDLER : EXCEPTION_CONTINUE_SEARCH) {
             exception=GetExceptionCode();
         }
-        if(errors)return 3;
+        if(mvdm_host_wow32_test_errors)return 3;
         if(!test) {
-            if(exception || resolutions!=3 || simulations!=1 ||
-                output!=0x1234abcd || task.vpStack!=source_stack || ip_value!=0x1111)
+            if(exception || mvdm_host_wow32_test_resolutions!=3 || mvdm_host_wow32_test_simulations!=1 ||
+                output!=0x1234abcd || mvdm_host_wow32_test_task.vpStack!=mvdm_host_wow32_test_source_stack || mvdm_host_wow32_test_ip_value!=0x1111)
                 return 4;
-        } else if(exception!=0xe4470002 || resolutions!=test ||
-            simulations!=(test==3 ? 1u:0u) || output!=0xdeadbeef) return 5;
+        } else if(exception!=0xe4470002 || mvdm_host_wow32_test_resolutions!=test ||
+            mvdm_host_wow32_test_simulations!=(test==3 ? 1u:0u) || output!=0xdeadbeef) return 5;
         printf("ORIGINAL_CALLBACK_FRAME phase=%u resolve=%u simulate=%u output=%08lx exception=%08lx\n",
-            test,resolutions,simulations,output,exception);
+            test,mvdm_host_wow32_test_resolutions,mvdm_host_wow32_test_simulations,output,exception);
     }
-    VirtualFree(caller,0,MEM_RELEASE);VirtualFree(outbound,0,MEM_RELEASE);
-    VirtualFree(returned,0,MEM_RELEASE);
+    VirtualFree(mvdm_host_wow32_test_caller,0,MEM_RELEASE);VirtualFree(mvdm_host_wow32_test_outbound,0,MEM_RELEASE);
+    VirtualFree(mvdm_host_wow32_test_returned,0,MEM_RELEASE);
     puts("PASS selected CallBack16 frame/re-resolution/exception propagation/output preservation");
     return 0;
 }

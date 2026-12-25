@@ -1,7 +1,0 @@
-include("${CMAKE_SOURCE_DIR}/tools/build/SourceProjection.cmake")
-ntvdm_sas_projection(original_bios_width.h)
-add_executable(ccpu-bios-width-test ccpu_bios_width_test.c "${CMAKE_CURRENT_BINARY_DIR}/original_bios_width.h")
-target_include_directories(ccpu-bios-width-test PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
-target_compile_options(ccpu-bios-width-test PRIVATE /UNDEBUG)
-add_test(NAME ccpu-bios-width COMMAND ccpu-bios-width-test)
-set_tests_properties(ccpu-bios-width PROPERTIES TIMEOUT 10)
