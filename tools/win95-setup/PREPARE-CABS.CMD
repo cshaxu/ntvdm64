@@ -8,18 +8,21 @@ set "CAB=%~f3"
 set "HASH=%~dp3HASH.EXE"
 set "MOUSE=%~f4"
 set "INI=%~f5"
+set "SECOND=command.com"
+if /i "%~7"=="native" set "SECOND=setupc.inf"
+set "LAYOUT=%~dp6layout.inf"
 set "COMMAND=%~f6"
 set "WINLOGO=%~f7"
 if exist "%WORK%" exit /b 3
 mkdir "%WORK%\sets" "%WORK%\payload" "%WORK%\catalogs" || exit /b 3
 "%CAB%" scan "%MEDIA%" >"%WORK%\scan.tsv" || exit /b 1
 findstr /b /c:"cabinet	" "%WORK%\scan.tsv" >"%WORK%\cabs.tsv" || exit /b 1
-findstr /i /c:"	mouse.drv	" /c:"	command.com	" "%WORK%\scan.tsv" >"%WORK%\requested.tsv" || exit /b 1
+findstr /i /c:"	mouse.drv	" /c:"	%SECOND%	" "%WORK%\scan.tsv" >"%WORK%\requested.tsv" || exit /b 1
 findstr /i /r /c:"	layout[0-9]*\.inf	" "%WORK%\scan.tsv" >"%WORK%\catalogues.tsv" || exit /b 1
 findstr /i /c:"	mouse.drv	" "%WORK%\requested.tsv" >nul || exit /b 1
-findstr /i /c:"	command.com	" "%WORK%\requested.tsv" >nul || exit /b 1
+findstr /i /c:"	%SECOND%	" "%WORK%\requested.tsv" >nul || exit /b 1
 for /f "usebackq tokens=2-5 delims=	" %%A in ("%WORK%\cabs.tsv") do call :link "%%A" "%%B" "%%C" "%%D" || exit /b 1
-call :artwork WINBOOT.SYS || exit /b 1
+if not "%SECOND%"=="setupc.inf" call :artwork WINBOOT.SYS || exit /b 1
 for /f "usebackq tokens=2 delims=	" %%A in ("%WORK%\cabs.tsv") do call :payload "%%A" || exit /b 1
 set "MOUSE_CONFIGURED="
 set "COMMAND_CONFIGURED="
@@ -85,7 +88,7 @@ if /i "%~2"=="mouse.drv" if not defined MOUSE_ADDED (
   set REPLACEMENTS=%REPLACEMENTS% --replace "%~2" "%MOUSE%"
   set "MOUSE_ADDED=1"
 )
-if /i "%~2"=="command.com" if not defined COMMAND_ADDED (
+if /i "%~2"=="%SECOND%" if not defined COMMAND_ADDED (
   set REPLACEMENTS=%REPLACEMENTS% --replace "%~2" "%COMMAND%"
   set "COMMAND_ADDED=1"
 )
@@ -97,6 +100,7 @@ set "CAT_ROOT=%HEAD%"
 set "CAT_NAME=%~2"
 if not exist "%WORK%\catalogs\%CAT_ROOT%" "%CAB%" extract "%MEDIA%\%CAT_ROOT%" "%WORK%\catalogs\%CAT_ROOT%" || exit /b 1
 set "INPUT=%WORK%\catalogs\%CAT_ROOT%\files\%CAT_NAME%"
+if "%SECOND%"=="setupc.inf" if /i "%CAT_NAME%"=="layout.inf" set "INPUT=%LAYOUT%"
 set "CHANGED="
 "%INI%" list "%INPUT%" --codepage 28591 >"%WORK%\listing.tsv" || exit /b 1
 for /f "usebackq tokens=1,2,3,4,* delims=	" %%A in ("%WORK%\listing.tsv") do (
@@ -135,7 +139,7 @@ exit /b 0
 :catalogue_row
 if /i not "%STATE%"=="active" exit /b 0
 if /i not "%SECTION%"=="SourceDisksFiles" exit /b 0
-if /i not "%NAME%"=="mouse.drv" if /i not "%NAME%"=="command.com" exit /b 0
+if /i not "%NAME%"=="mouse.drv" if /i not "%NAME%"=="%SECOND%" exit /b 0
 set /a FIELD=0 >nul
 setlocal EnableDelayedExpansion
 for %%V in ("!VALUE:,=" "!") do (

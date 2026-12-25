@@ -7,6 +7,34 @@
 #include <stdint.h>
 #include <string.h>
 
+/* Only after the isolated launcher has acquired its dedicated Console. */
+static BOOL type_setup_keys(const char *text)
+{
+    HANDLE input=CreateFileW(L"CONIN$",GENERIC_WRITE,FILE_SHARE_READ|FILE_SHARE_WRITE,
+        NULL,OPEN_EXISTING,0,NULL);
+    BOOL ok=input!=INVALID_HANDLE_VALUE;
+    while(ok && *text) {
+        INPUT_RECORD pair[2]={0};
+        KEY_EVENT_RECORD *event=&pair[0].Event.KeyEvent;
+        DWORD count;
+        char c=*text++;
+        SHORT vk=VkKeyScanA(c);
+        if(vk==-1){ok=FALSE;break;}
+        pair[0].EventType=KEY_EVENT;
+        event->bKeyDown=TRUE;
+        event->wRepeatCount=1;
+        event->wVirtualKeyCode=LOBYTE(vk);
+        event->wVirtualScanCode=(WORD)MapVirtualKeyW(LOBYTE(vk),MAPVK_VK_TO_VSC);
+        event->uChar.AsciiChar=c;
+        if(HIBYTE(vk)&1)event->dwControlKeyState=SHIFT_PRESSED;
+        pair[1]=pair[0];
+        pair[1].Event.KeyEvent.bKeyDown=FALSE;
+        ok=WriteConsoleInputA(input,pair,2,&count) && count==2;
+    }
+    if(input!=INVALID_HANDLE_VALUE)CloseHandle(input);
+    return ok;
+}
+
 int main(int argc,char **argv)
 {
     HANDLE output;
@@ -19,7 +47,7 @@ int main(int argc,char **argv)
     char *end;
     int result=1;
     size_t total,row,column;
-    if(argc!=3 && (argc!=4 || (strcmp(argv[3],"refresh-last-row") &&
+    if(argc!=3 && !(argc==5 && !strcmp(argv[3],"setup-keys")) && (argc!=4 || (strcmp(argv[3],"refresh-last-row") &&
         strcmp(argv[3],"invalidate-last-row") && strcmp(argv[3],"marker-last-row") &&
         strcmp(argv[3],"vt-clear-replay") && strcmp(argv[3],"vt-refresh") &&
         strcmp(argv[3],"vt-erase-prompt-tail") &&
@@ -59,6 +87,7 @@ int main(int argc,char **argv)
         }
         fputc('\n',report);
     }
+    if(argc==5 && !type_setup_keys(argv[4]))goto done;
     if(argc==4 && !strcmp(argv[3],"buffer-toggle")) {
         HANDLE temporary=CreateConsoleScreenBuffer(GENERIC_READ|GENERIC_WRITE,
             FILE_SHARE_READ|FILE_SHARE_WRITE,NULL,CONSOLE_TEXTMODE_BUFFER,NULL);

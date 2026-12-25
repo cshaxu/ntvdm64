@@ -2,7 +2,33 @@
 
 ## Current Work
 
-**No active M/T/S packet.** T518 remains open between S6 and S7.
+**Active: M0 T518 S7** Portable installation media
+
+## Active Packet
+
+| Field | Value |
+| --- | --- |
+| Identifier Mode | Numeric T518 S7 P1–P5 |
+| Candidate Proposal | [Directory boot](../proposals/proposal-directory-dos-boot-001.md) |
+| Admission And Approval | Owner approved S7. |
+| Objective | Portable native setup sources. |
+| Non-goals | Host, DOS and original media edits. |
+| Reference Baseline | ec36150210 |
+| Files And ABI Surface | Setup tooling and tests. |
+| Applicable Rules | Source policy and targeted delivery. |
+| Verification | Read-only inputs and disposable kits. |
+| Expected Markers | Setup copies and rollback hashes. |
+| Asset Needs | Owner media. |
+| Reporting Requirements | Per-release limits. |
+| Stop Conditions | Report unsupported setup actions before workarounds. |
+| Exit Criteria | Verify native setup flow. |
+| Original Owner Request | [S7](../etc/operations/t518-directory-boot.md) |
+| Similar-Issue Sweep | Eight profiles. |
+
+P1 inventory, P2 prepare, P3 restore, P4 native setup, P5 evidence.
+
+[S7 evidence](../etc/evidence/t518-s7.md) records eight rollback passes.
+P4 remains open. Native 1.01 hard disk assembly omits supplemental files.
 
 ## S6 Closure Record
 

@@ -1,5 +1,7 @@
 # Supporting Material
 
+[T518 S7 media qualification](evidence/t518-s7.md).
+
 [T518 S6 native EXEC](evidence/t518-s6.md).
 
 [T518 S5 DOS family redirection](evidence/t518-s5.md).
