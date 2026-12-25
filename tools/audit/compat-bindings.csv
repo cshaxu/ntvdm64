@@ -159,7 +159,6 @@ src/compat/include/system_root.h,NtvdmGetSystemDirectoryA NtvdmGetSystemDirector
 src/compat/include/thread_start_compat.h,CreateThread,src/mvdm-host/dos/command/cmdredir.c,frozen client token
 src/compat/include/thread_start_compat.h,OPENNT_VOID_CDECL_PARAMETER_THREAD_START_ROUTINE opennt_create_void_cdecl_parameter_thread,src/mvdm-host/dos/command/cmdexec.c,frozen client token
 src/compat/include/thread_start_compat.h,VrDlcWorkerThread,src/mvdm-host/vdmredir/vrdlc5c.c,frozen client token
-src/compat/include/thread_start_compat.h,opennt_create_thread_named,tools/build/worker/private-exports.def,image export/import contract
 src/compat/include/thread_start_compat.h,redir_dlc_start,src/compat/include/thread_start_compat.h,XP or Windows linking contract
 src/compat/include/wow_clipboard_epoch.h,wow_clipboard_opened,src/mvdm-host/wow32/wuclip.c,frozen client token
 src/compat/include/wow_hard_error.h,HARDERROR_FLAGS_DEFDESKTOPONLY HARDERROR_PARAMETERS_FLAGSPOS MAXIMUM_HARDERROR_PARAMETERS wow_raise_hard_error,src/mvdm-host/softpc.new/host/src/nt_error.c,frozen client token
@@ -179,15 +178,14 @@ src/compat/redirector/redirector_copy.c,mvdm_redirector_cd_name_target mvdm_redi
 src/compat/redirector/redirector_copy.c,mvdm_redirector_worker_copy_from mvdm_redirector_worker_copy_to,tools/build/worker/private-exports.def,image export/import contract
 src/compat/redirector/redirector_local.c,NetpCopyWStrToStr NetpNtStatusToApiStatus,src/mvdm-host/vdmredir/vrnetapi.c,frozen client token
 src/compat/redirector/redirector_remote.c,GetLanmanSessionKey RxNetUserPasswordSet RxpTransactSmb,src/mvdm-host/vdmredir/vrnetapi.c,frozen client token
-src/compat/runtime/guest_threads.c,NtCurrentPeb opennt_create_thread_named opennt_exit_thread opennt_support_current_teb,tools/build/worker/private-exports.def,image export/import contract
+src/compat/runtime/guest_threads.c,NtCurrentPeb,tools/build/worker/private-exports.def,image export/import contract
 src/compat/runtime/nt_memory_win32_interface.h,VirtualAlloc,src/mvdm-host/dbgdll/dbgdll.c,frozen client token
 src/compat/runtime/nt_memory_win32_interface.h,VirtualFree,src/mvdm-host/softpc.new/host/src/nt_mem.c,frozen client token
-src/compat/runtime/opennt_support_thread_interface.h,NtCurrentPeb opennt_support_current_teb,tools/build/worker/private-exports.def,image export/import contract
+src/compat/runtime/thread_context_interface.h,NtCurrentPeb,tools/build/worker/private-exports.def,image export/import contract
 src/compat/runtime/rtl_status.c,RtlNtStatusToDosError,tools/build/worker/private-exports.def,image export/import contract
 src/compat/runtime/rtl_status.c,RtlNtStatusToDosErrorNoTeb,src/lib-win32/process-image/native_image.c,SDK or legacy declaration
 src/compat/runtime/rtl_status.c,WIN32_NO_STATUS,src/compat/xp-abi/nt.h,SDK or legacy declaration
 src/compat/runtime/thread_lifecycle_interface.h,ExitThread,src/mvdm-host/dos/command/cmdexec.c,frozen client token
-src/compat/runtime/thread_lifecycle_interface.h,opennt_exit_thread,tools/build/worker/private-exports.def,image export/import contract
 src/compat/server/server_config.c,BaseGetVdmConfigInfo,src/ntsrv-exe/service/vdm_start.inc,XP or Windows linking contract
 src/compat/server/server_vdm.c,BaseSrvCleanupVDMResources BaseSrvUpdateVDMSequenceNumber,src/ntsrv-exe/service/worker_registry.c,XP or Windows linking contract
 src/compat/server/server_vdm.c,BaseSrvDOSCriticalSection,src/ntsrv-exe/service/service_internal.h,XP or Windows linking contract
@@ -395,7 +393,7 @@ src/compat/xp-abi/nt.h,RtlOemToUnicodeN,src/mvdm-host/softpc.new/host/src/nt_key
 src/compat/xp-abi/nt.h,WIN32_NO_STATUS,src/compat/runtime/rtl_status.c,SDK or legacy declaration
 src/compat/xp-abi/nt.h,except try,src/mvdm-host/dbgdll/dbgdll.c,frozen client token
 src/compat/xp-abi/nt.h,finally,src/mvdm-host/dos/command/cmdkeyb.c,frozen client token
-src/compat/xp-abi/nt.h,guest_teb_view,src/compat/runtime/opennt_support_thread_interface.h,XP supplementary type or API
+src/compat/xp-abi/nt.h,guest_teb_view,src/compat/runtime/thread_context_interface.h,XP supplementary type or API
 src/compat/xp-abi/nt.h,leave,src/mvdm-host/dos/command/cmdredir.c,frozen client token
 src/compat/xp-abi/ntcsrdll.h,CsrIdentifyAlertableThread,tools/build/wow32/templates/legacy-wow-ntdll.def,image export/import contract
 src/compat/xp-abi/ntcsrmsg.h,CSR_API_MSG,src/compat/xp-abi/ntcsrmsg.h,XP supplementary type or API

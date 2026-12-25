@@ -125,6 +125,12 @@ the other. NTVDM composes both roles. NTCON consumes only the frontend
 role and NTVWM only the worker role. Prefix helpers with the owner and
 insert test_ for test code. Keep production signatures on test doubles.
 
+Use responsibility names in owned paths, source, build targets and tests.
+Reject OpenNT as a prefix or embedded token regardless of case. Preserve
+authentic provenance and negative tests. The [S8 inventory](../etc/evidence/t516-s8.md)
+identifies the only fixed client spellings and private PE bindings. Keep
+those at their existing boundaries and name implementations by owner.
+
 F image owners use the same role stem under src and test. Keep related
 headers and implementations together. Use lower_snake_case stems and
 prefix file-scope C symbols with the image name including exe or dll,

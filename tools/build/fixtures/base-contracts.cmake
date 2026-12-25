@@ -3,7 +3,7 @@ if(NOT NTVDM_ARCH STREQUAL "x64")
   return() # x86 contracts are linked in the worker graph.
 endif()
 function(base_contract name source object owner)
-  set(product "${NTVDM_REPO}/build/.ninja/msvc-x64-release/${owner}/obj/opennt-base-bindings/${object}.obj")
+  set(product "${NTVDM_REPO}/build/.ninja/msvc-x64-release/${owner}/obj/base-srv-bindings/${object}.obj")
   add_library(${name}_objects OBJECT "${NTVDM_REPO}/test/compat/${source}")
   set_target_properties(${name}_objects PROPERTIES EXCLUDE_FROM_ALL TRUE)
   target_compile_options(${name}_objects PRIVATE /nologo /W4 /WX /external:W0)

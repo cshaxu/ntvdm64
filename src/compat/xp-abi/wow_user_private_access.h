@@ -1,7 +1,7 @@
 #pragma once
 #include "wowuserp.h"
 #undef CURRENTPTD
-#define CURRENTPTD() (*(PTD *)&opennt_support_current_teb()->WOW32Reserved)
+#define CURRENTPTD() (*(PTD *)&compat_runtime_current_teb()->WOW32Reserved)
 #undef GetWindowLong
 #undef GetClassLong
 #undef SetClassLong

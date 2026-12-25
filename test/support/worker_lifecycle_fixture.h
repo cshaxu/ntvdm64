@@ -45,7 +45,7 @@ DWORD compat_vm_rundown_close(compat_vm_rundown *value)
 }
 DWORD common_base_srv_client_take_wow_task_close(uint64_t *identity)
 { (void)identity;return ERROR_NOT_FOUND; }
-DWORD WINAPI OpenNtBaseClientFailWowTaskClose(uint64_t identity)
+DWORD WINAPI common_base_srv_client_fail_wow_task_close(uint64_t identity)
 { (void)identity;return ERROR_NOT_FOUND; }
 HANDLE hWOWDll;
 static HANDLE console_intent, console_reply;
@@ -59,14 +59,14 @@ DWORD common_base_srv_client_request_console_exit(void)
 }
 static DWORD startup_caller;
 static volatile LONG starts, binds;
-DWORD WINAPI OpenNtBaseClientWowStarted(ULONG request)
+DWORD WINAPI common_base_srv_client_wow_started(ULONG request)
 {
     CHECK(startup_caller && startup_caller == GetCurrentThreadId());
     CHECK(request == 0x4321 && !binds);
     return InterlockedIncrement(&starts) == 1 ? ERROR_RETRY : ERROR_SUCCESS;
 }
 
-DWORD WINAPI OpenNtBaseClientBindWowTask(ULONG request, USHORT task, uint64_t *ticket)
+DWORD WINAPI common_base_srv_client_bind_wow_task(ULONG request, USHORT task, uint64_t *ticket)
 {
     CHECK(startup_caller == GetCurrentThreadId());
     CHECK(request == 0x4321 && starts == 2);

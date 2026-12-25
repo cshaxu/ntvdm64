@@ -188,7 +188,7 @@ const monitorRpc = needMonitor && options.MonitorRpc && insideBuild(options.Moni
 const stageOptions = { retireOwnedUsers: true };
 if (needMonitor || needVersions) {
     const fixtures = needMonitor ? [...controls, 'monitor-rpc-test.exe'] : controls;
-    const versionBuild = process.env.OPENNT_BROKER_PRODUCT_BUILD ?? path.join(build, '.ninja/msvc-x64-release/service');
+    const versionBuild = process.env.NTVDM_BROKER_PRODUCT_BUILD ?? path.join(build, '.ninja/msvc-x64-release/service');
     const inputPairs = fixtures.flatMap(name => [
         name === 'monitor-rpc-test.exe' && monitorRpc ? monitorRpc : path.join(cache, name), name
     ]);

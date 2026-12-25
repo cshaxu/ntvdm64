@@ -23,7 +23,7 @@ static PVPVOID expected_output;
 
 static compat_runtime_support_teb control_teb;
 static TD control_task;
-compat_runtime_popennt_support_teb NTAPI opennt_support_current_teb(VOID)
+compat_runtime_support_teb_ptr NTAPI compat_runtime_current_teb(VOID)
 {
     control_teb.WOW32Reserved=&control_task;
     return &control_teb;

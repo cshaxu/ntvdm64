@@ -1,5 +1,5 @@
 #include "../xp-abi/nt.h"
-#include "compat/runtime/opennt_support_thread_interface.h"
+#include "compat/runtime/thread_context_interface.h"
 #include "compat/include/host_context.h"
 #include "compat/include/thread_start_compat.h"
 #undef NtCurrentTeb
@@ -21,7 +21,7 @@ guest_teb_view *compat_runtime_guest_current_teb(void)
     }
     return &compat_runtime_local_teb;
 }
-compat_runtime_popennt_support_teb NTAPI opennt_support_current_teb(void){return compat_runtime_guest_current_teb();}
+compat_runtime_support_teb_ptr NTAPI compat_runtime_current_teb(void){return compat_runtime_guest_current_teb();}
 NTSTATUS NTAPI compat_runtime_support_oem_to_unicode(PUNICODE_STRING dest,PCOEM_STRING src,BOOLEAN alloc)
 {
     if(!alloc && dest==&compat_runtime_guest_current_teb()->StaticUnicodeString)
@@ -37,12 +37,12 @@ static void compat_runtime_detach_guest(void)
     compat_host_context *ctx=compat_host_context_current();
     if(ctx && !compat_worker_host_thread_finish(ctx))TerminateProcess(GetCurrentProcess(),0xc0000420);
 }
-void WINAPI opennt_exit_thread(DWORD code)
+void WINAPI compat_runtime_exit_thread(DWORD code)
 {
     compat_runtime_detach_guest();
     ExitThread(code);
 }
-HANDLE __cdecl opennt_create_thread_named(LPSECURITY_ATTRIBUTES sa,SIZE_T stack,lib_win32_thread_entry proc,
+HANDLE __cdecl compat_runtime_create_thread_named(LPSECURITY_ATTRIBUTES sa,SIZE_T stack,lib_win32_thread_entry proc,
     PVOID arg,DWORD flags,PDWORD tid,PCSTR tag)
 {
     if(!compat_runtime_ready && (proc.winapi_entry || proc.cdecl_entry || proc.void_parameter_entry)){
@@ -55,7 +55,7 @@ HANDLE __cdecl opennt_create_thread_named(LPSECURITY_ATTRIBUTES sa,SIZE_T stack,
 #ifndef _WIN64
 C_ASSERT(FIELD_OFFSET(compat_runtime_support_teb,WOW32Reserved)==0x3c);
 C_ASSERT(FIELD_OFFSET(PEB,Reserved4)+2*sizeof(PVOID)==0x1c);
-compat_runtime_popennt_support_peb NTAPI NtCurrentPeb(void)
+compat_runtime_support_peb_ptr NTAPI NtCurrentPeb(void)
 {
     static __declspec(thread) compat_runtime_support_peb block;
     PPEB native=NtCurrentTeb()->ProcessEnvironmentBlock;

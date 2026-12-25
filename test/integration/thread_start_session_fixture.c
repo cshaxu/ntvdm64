@@ -26,7 +26,7 @@ static VOID __cdecl bound_parameter_worker(LPVOID parameter)
 }
 static DWORD WINAPI explicit_exit_worker(LPVOID parameter)
 {
-    opennt_exit_thread(bound_worker(parameter));
+    compat_runtime_exit_thread(bound_worker(parameter));
     return 99; /* A native exit must not return. */
 }
 

@@ -60,4 +60,4 @@ test/vdmredir-dll/dll_entry_test.c,mvdm_vdmredir_dll_entry VrDllInitialize,src/v
 test/wow32-dll/wow_dll_entry_boolean_fixture.c,DllMain W32DllInitialize,src/mvdm-host/wow32,WOW loader ABI
 test/wow32-dll/wow_dll_loader_provider.c,W32DllInitialize,src/mvdm-host/wow32,WOW DLL initialization mock
 test/wow32-dll/wow_dll_loader_provider.c,test_set_event,test/wow32-dll/wow_dll_loader_fixture.c,decorated test export
-test/wow32-dll/wow_task_close_result_fixture.c,opennt_create_thread_named OpenNtBaseClientFindWowTask OpenNtBaseClientFailWowTaskClose W32HungAppNotifyThread,src/wow32-dll/wow_task_termination.c,WOW close and thread doubles
+test/wow32-dll/wow_task_close_result_fixture.c,W32HungAppNotifyThread,src/wow32-dll/wow_task_termination.c,WOW close and thread doubles

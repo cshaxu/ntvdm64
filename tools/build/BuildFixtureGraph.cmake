@@ -75,7 +75,7 @@ if(NTVDM_ARCH STREQUAL "x64")
       list(GET fields 2 object)
       execute_process(COMMAND "${CMAKE_COMMAND}" --build
         "${CMAKE_CURRENT_LIST_DIR}/../../build/.ninja/msvc-x64-release/${role}"
-        --target "obj/opennt-base-bindings/${object}.obj" COMMAND_ERROR_IS_FATAL ANY)
+        --target "obj/base-srv-bindings/${object}.obj" COMMAND_ERROR_IS_FATAL ANY)
     endif()
   endforeach()
 endif()

@@ -78,13 +78,13 @@ static DWORD ntvdm_exe_close_task(void *s)
     DWORD rc=common_base_srv_client_take_wow_task_close(&ticket);
     if(rc)return rc==ERROR_NOT_FOUND ? 0 : rc;
     ntvdm_exe_terminate_fn close=hWOWDll && ticket ? (ntvdm_exe_terminate_fn)GetProcAddress(hWOWDll,"W32TerminateTaskTicket") : NULL;
-    return close && !close(ticket) ? 0 : OpenNtBaseClientFailWowTaskClose(ticket);
+    return close && !close(ticket) ? 0 : common_base_srv_client_fail_wow_task_close(ticket);
 }
 static DWORD ntvdm_exe_wow(ULONG id,USHORT task,BOOL bind)
 {
     uint64_t ticket;
-    if(!bind)return OpenNtBaseClientWowStarted(id);
-    return OpenNtBaseClientBindWowTask(id,task,&ticket);
+    if(!bind)return common_base_srv_client_wow_started(id);
+    return common_base_srv_client_bind_wow_task(id,task,&ticket);
 }
 static BOOL CALLBACK ntvdm_exe_request(PINIT_ONCE once,void *arg,void **out)
 {

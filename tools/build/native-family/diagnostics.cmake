@@ -31,7 +31,7 @@ if(NTVDM_COMPONENT STREQUAL "frontend")
   list(PREPEND inputs "obj/tests/frontend_frame_codepage.obj")
   family_image("frontend-frame-codepage-test.exe" "${flags}" ${inputs})
   add_custom_target(frame-codepage DEPENDS "${CMAKE_BINARY_DIR}/frontend-frame-codepage-test.exe")
-  family_diagnostic(console-grid ntcon.exe obj/opennt-abi-host-compat/console_grid.obj
+  family_diagnostic(console-grid ntcon.exe obj/compat-host/console_grid.obj
     "${NTVDM_REPO}/test/compat/console/console_grid_diagnostic.c")
 elseif(NTVDM_COMPONENT STREQUAL "service")
   set(source "${NTVDM_REPO}/src/ntsrv-exe/main.c")

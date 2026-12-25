@@ -8,6 +8,7 @@
 [DBT45 follow-up](evidence/directory-dos-boot-dbt45b.md) covers Chinese names, two DOS VMs, live writeback, cold reads and DOS COMMAND to AMD64.
 [DBT46 and DBT47](evidence/directory-dos-boot-dbt47.md) record 98 and Me desktop, file and shutdown receipts, DBT48 DOSONLY and the DBT50-55 directory-only experiments. These are prototypes.
 
+[T516 S8 cross-layer names](evidence/t516-s8.md).
 [T516 S7 host images](evidence/t516-s7.md).
 [T516 S6 frontend and worker roles](evidence/t516-s6.md).
 [T516 S5 Common](evidence/t516-s5.md).

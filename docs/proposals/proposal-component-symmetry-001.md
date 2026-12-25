@@ -51,8 +51,7 @@ internal spelling intact. Govern our bindings and their callers.
 
 ## Execution sequence
 
-S1 closed at 942017fd64. S2 closed at 6cd3ae5d32. S3 closed at 852dccfa2e. S4 closed at ec64706608. S5 closed at fb81a21bc5. S6 closed at 212a1bed05. S7 is admitted. Each later S owns one entire layer or the final
-addon package. A consumer edit for an already migrated provider belongs
+S1 closed at 942017fd64. S2 closed at 6cd3ae5d32. S3 closed at 852dccfa2e. S4 closed at ec64706608. S5 closed at fb81a21bc5. S6 closed at 212a1bed05. S7 closed at bf42bb1a5f. S8 owns the cross-layer cleanup before addon. A consumer edit for an already migrated provider belongs
 in that provider's S. Do not redesign an outer owner early.
 
 | S | Owner | Required work |
@@ -64,7 +63,8 @@ in that provider's S. Do not redesign an outer owner early.
 | S5 | D, common | Align base_srv on both sides and its consumers, reconcile codec/protocol/rpc and native-hook ownership, synchronize IDL/ACF paths, build generation and client/server declarations. No wire change. |
 | S6 | E, frontend-base and worker-base | Pair channel, connection, input and service contracts by role. Preserve distinct control and I/O lifetimes and never introduce a same-layer edge. |
 | S7 | F, all eleven host image owners | Audit all EXE/DLL modules in the layer table, assembly-only targets included. Resolve opennt/include versus source, embedded .inc files, observer placement, test names and registration. Reconcile remaining host integration/support and gate coverage. |
-| S8 | addon, src and test together | Cover all drivers and utilities, their shared code, assembly, packaging, installers, guest and integration witnesses. Keep physical media, 8.3 and loader contracts. Complete inventory reconciliation across the entire task. |
+| S8 | Cross-layer naming | Remove inherited OpenNT names from project paths, build products, code and tests. Preserve fixed PE names, ordinals, frozen clients, provenance and negative assertions. Extend the shared checks. |
+| S9 | addon, src and test together | Cover all drivers and utilities, their shared code, assembly, packaging, installers, guest and integration witnesses. Keep physical media, 8.3 and loader contracts. Complete inventory reconciliation across the entire task. |
 
 Cross-cutting test/support, test/tools and test/integration files are
 assigned to the earliest affected provider when testing it in isolation.

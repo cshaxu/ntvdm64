@@ -27,7 +27,7 @@ family_archive("common-native-hook-installer.lib"
 family_win32(process-launch)
 family_win32(handle)
 family_archive("common-base-srv-bindings.lib"
-  "obj/opennt-base-bindings/command.obj" "obj/common/native_image.obj")
+  "obj/base-srv-bindings/command.obj" "obj/common/native_image.obj")
 family_image("ntvwm.exe" "/nologo /machine:x64 /subsystem:console /entry:wmainCRTStartup /opt:ref"
   "worker-base.lib" "obj/ntvwm/next_command.obj" "obj/ntvwm/main.obj" "obj/ntvwm/presentation.obj" "obj/compat/native_console_publication.obj" "obj/compat/native_console_text_frame.obj" "obj/ntvwm/console_state.obj" "obj/ntvwm/execution.obj" "obj/ntvwm/native_process.obj" "common-native-hook-installer.lib" "common-native-hook-context.lib" "lib-process-launch.lib" "lib-process-image.lib" "lib-process-hook.lib" "lib-handle.lib" "lib-file.lib" "common-base-srv-client-core.lib" "obj/run16/stub.obj" "common-base-srv-bindings.lib" "common-base-srv-transport.lib" "common-root.lib" "common-rpc.lib" "lib-rpc.lib" "lib-pipe.lib" "lib-process-observation.lib" "lib-file.lib" "common-codec.lib" "common-console.lib" "rpcrt4.lib" "ntdll.lib" "kernel32.lib" "shell32.lib" "user32.lib" "gdi32.lib" "advapi32.lib" "legacy_stdio_definitions.lib")
 family_unit("obj/tests/ntvwm_execution_lifetime.obj" "${NTVDM_REPO}/test/integration/native-console/ntvwm_execution_lifetime_test.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")

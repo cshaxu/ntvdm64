@@ -8,8 +8,8 @@
 #define finally __finally
 typedef struct _VDMFRAME *PVDMFRAME;
 #undef NtCurrentTeb
-#define NtCurrentTeb opennt_support_current_teb
-#include "compat/runtime/opennt_support_thread_interface.h"
+#define NtCurrentTeb compat_runtime_current_teb
+#include "compat/runtime/thread_context_interface.h"
 static __inline BOOL IsTerminalServer(void) {
     OSVERSIONINFOEXW info={sizeof info};
     DWORDLONG mask=VerSetConditionMask(0,VER_SUITENAME,VER_AND);

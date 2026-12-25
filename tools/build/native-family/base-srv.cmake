@@ -11,7 +11,7 @@ family_archive("common-rpc.lib"
 family_win32(rpc)
 if(NOT NTVDM_COMPONENT STREQUAL "monitor")
   family_unit("obj/common/native_image.obj" "${NTVDM_REPO}/src/lib-win32/process-image/native_image.c" "")
-  family_unit("obj/opennt-base-bindings/command.obj" "${NTVDM_REPO}/src/common/base-srv/base_command.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
+  family_unit("obj/base-srv-bindings/command.obj" "${NTVDM_REPO}/src/common/base-srv/base_command.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
   family_win32(pipe)
   family_win32(process-observation)
   family_win32(file)

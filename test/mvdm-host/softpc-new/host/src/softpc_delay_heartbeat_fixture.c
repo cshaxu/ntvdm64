@@ -46,12 +46,12 @@ BOOL WINAPI MvdmCloseConsoleHandle(HANDLE handle)
     (void)handle;
     ExitProcess(117u);
 }
-VOID WINAPI opennt_exit_thread(DWORD code)
+VOID WINAPI compat_runtime_exit_thread(DWORD code)
 {
     (void)code;
     ExitProcess(118u);
 }
-HANDLE opennt_create_thread_named(LPSECURITY_ATTRIBUTES attributes,
+HANDLE compat_runtime_create_thread_named(LPSECURITY_ATTRIBUTES attributes,
     SIZE_T stack_bytes, lib_win32_thread_entry start_routine,
     LPVOID parameter, DWORD flags, LPDWORD thread_id, const char *source_name)
 {

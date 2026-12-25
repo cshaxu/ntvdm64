@@ -11,7 +11,7 @@ const forbidden = /\/nthook-dll\/|\/base_rpc_client_launch\.c$|\/ntvwm-exe\/nati
 function checkFrontend(selected, map) {
   assert(selected.some(s => s.endsWith('/base_rpc_client_core.c')), 'Frontend missing core');
   assert(!selected.some(s => forbidden.test(s) || s.endsWith(dispatcher)), 'Frontend links execution/style provider');
-  assert(!/OpenNtBaseClient(?:SetWindowStyle|WowStyle|DosWindowStyle|SeparateWowStyle)\b|\bntvdm_base_client\b/.test(map),
+  assert(!/OpenNtBaseClient(?:SetWindowStyle|WowStyle|DosWindowStyle|SeparateWowStyle)\b|\b(?:ntvdm|compat)_base_client\b/.test(map),
     'Frontend map contains launch/style symbol');
   assert(!/OpenNtBase(?:WriteCheckStyle|ReadCheckStyle|WriteGetStyle|ReadGetStyle)\b/.test(map),
     'Frontend map contains launch-style codec');

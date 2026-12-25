@@ -2,7 +2,7 @@
 static void mvdm_host_wow32_test_unexpected(void) { ExitProcess(91); }
 int mvdm_host_wow32_test_seam_free_count;
 void *mvdm_host_wow32_test_seam_expected_free;
-void *__stdcall opennt_support_current_teb(void) { mvdm_host_wow32_test_unexpected(); return 0; }
+void *__stdcall compat_runtime_current_teb(void) { mvdm_host_wow32_test_unexpected(); return 0; }
 void __stdcall getrect16(DWORD p, void *q) { (void)p; (void)q; mvdm_host_wow32_test_unexpected(); }
 void __stdcall putrect16(DWORD p, void *q) { (void)p; (void)q; mvdm_host_wow32_test_unexpected(); }
 void __stdcall getintarray16(DWORD p, int n, void *q) { (void)p; (void)n; (void)q; mvdm_host_wow32_test_unexpected(); }

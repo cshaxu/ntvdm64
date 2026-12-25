@@ -1,6 +1,6 @@
 #include "compat/worker/monitor_context_interface.h"
 #include "compat/xp-abi/vdm.h"
-#include "compat/runtime/opennt_support_thread_interface.h"
+#include "compat/runtime/thread_context_interface.h"
 #include <stdio.h>
 
 extern BOOLEAN MonitorInitializePrinterInfo(WORD, PWORD, PUCHAR, PUCHAR, PUCHAR, PUCHAR);
@@ -13,7 +13,7 @@ static VDM_PRINTER_INFO *const compat_worker_test_p = &compat_worker_test_tib.Pr
 
 static DWORD WINAPI compat_worker_test_verify_thread_binding(void *parent)
 {
-    compat_runtime_popennt_support_teb teb = opennt_support_current_teb();
+    compat_runtime_support_teb_ptr teb = compat_runtime_current_teb();
     return !teb || teb == parent || teb->Vdm || !compat_worker_monitor_bind_current_thread() ||
         teb->Vdm != &compat_worker_test_tib || compat_worker_test_p->prt_Mode[2] != COMPAT_WORKER_TEST_VDD;
 }
@@ -28,7 +28,7 @@ int main(void)
     HANDLE handle = (HANDLE)(ULONG_PTR)0x1234, thread;
     DWORD result = 1;
     BOOL thread_done;
-    compat_runtime_popennt_support_teb teb = opennt_support_current_teb();
+    compat_runtime_support_teb_ptr teb = compat_runtime_current_teb();
 
     COMPAT_WORKER_TEST_CHECK(teb && !teb->Vdm);
     COMPAT_WORKER_TEST_CHECK(!compat_worker_monitor_bind_current_thread() && GetLastError() == ERROR_INVALID_STATE);

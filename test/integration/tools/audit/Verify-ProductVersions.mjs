@@ -8,12 +8,12 @@ import { parseArgs } from 'node:util';
 const { values } = parseArgs({ options: {
     'build-root': { type: 'string' }, 'log-root': { type: 'string' }, runtime: { type: 'string' }
 } });
-const build = path.resolve(values['build-root'] ?? (process.env.OPENNT_VERSION_TEST_BUILD || 'build/version-negative'));
-const logs = path.resolve(values['log-root'] ?? (process.env.OPENNT_VERSION_TEST_LOGS || path.join(build, 'logs')));
-const configuredRuntime = values.runtime ?? process.env.OPENNT_VERSION_TEST_RUNTIME;
+const build = path.resolve(values['build-root'] ?? (process.env.NTVDM_VERSION_TEST_BUILD || 'build/version-negative'));
+const logs = path.resolve(values['log-root'] ?? (process.env.NTVDM_VERSION_TEST_LOGS || path.join(build, 'logs')));
+const configuredRuntime = values.runtime ?? process.env.NTVDM_VERSION_TEST_RUNTIME;
 assert(configuredRuntime, 'Specify --runtime for the deployed test package');
 const runtime = path.resolve(configuredRuntime);
-const excluded = new Set(['OPENNT_VERSION_TEST_BUILD', 'OPENNT_VERSION_TEST_LOGS', 'OPENNT_VERSION_TEST_RUNTIME']);
+const excluded = new Set(['NTVDM_VERSION_TEST_BUILD', 'NTVDM_VERSION_TEST_LOGS', 'NTVDM_VERSION_TEST_RUNTIME']);
 const childEnv = Object.fromEntries(Object.entries(process.env).filter(([name]) => !excluded.has(name.toUpperCase())));
 const runtimeBinary=fs.existsSync(path.join(runtime,'system32','run16.exe'))?path.join(runtime,'system32'):runtime;
 checkedPath(build, { buildOnly: true, mkdir: true });

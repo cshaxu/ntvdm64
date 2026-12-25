@@ -26,7 +26,7 @@ test/compat/guest-fs/rtl_counted_oem_test.c,RtlFreeHeap,src/compat/xp-abi/ntrtl.
 test/compat/guest-fs/setup_raw_guard.c,compat_fs_GetBinaryTypeA compat_guest_fs_raw_disk_allowed,guest_fs.c,SETUP drive guard
 test/compat/redirector/async_publication_test.c,MVDM_REDIRECTOR_WORKER_EXPORTS,production include,platform macro and double
 test/compat/redirector/remote_unavailable_test.c,GetLanmanSessionKey RxNetUserPasswordSet RxpTransactSmb,src/compat/redirector/redirector_remote.c,fixed declaration or double
-test/compat/runtime/wow_thread_exit_trace.c,opennt_exit_thread,guest_threads.c,exit observer
+test/compat/runtime/wow_thread_exit_trace.c,compat_runtime_exit_thread,guest_threads.c,exit observer
 test/compat/vm/ingress_test.c,CALLF host_ica_lock host_ica_unlock,CCPU and ICA ingress,fixed declaration or double
 test/compat/vm/ingress_test.c,c_getVM,src/compat/wow/callback.c,fixed declaration or double
 test/compat/vm/io_operation_observer.c,compat_vm_input_keys compat_vm_io_dispatch test_vm_io_records test_vm_io_result,diagnostic-tests.cmake,VM diagnostic link

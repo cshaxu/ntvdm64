@@ -99,8 +99,8 @@ BOOL WINAPI compat_wow_user_native_call_end(compat_wow_user_native_call *call)
     return !box_return_reject;
 }
 
-compat_runtime_popennt_support_teb NTAPI opennt_support_current_teb(VOID) { return &teb; }
-compat_runtime_popennt_support_peb NTAPI NtCurrentPeb(VOID) { return &peb; }
+compat_runtime_support_teb_ptr NTAPI compat_runtime_current_teb(VOID) { return &teb; }
+compat_runtime_support_peb_ptr NTAPI NtCurrentPeb(VOID) { return &peb; }
 USHORT __cdecl getSS(void) {
     if(phase==1) RaiseException(0xe4470004,0,0,NULL);
     return cpu_ss;

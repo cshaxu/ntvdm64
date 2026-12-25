@@ -2,7 +2,7 @@
 #include <stdio.h>
 #include "compat/include/thread_start_compat.h"
 /* The completion owner schedules a WINAPI start, with no guest runtime here. */
-HANDLE __cdecl opennt_create_thread_named(LPSECURITY_ATTRIBUTES sa,SIZE_T n,
+HANDLE __cdecl compat_runtime_create_thread_named(LPSECURITY_ATTRIBUTES sa,SIZE_T n,
     lib_win32_thread_entry entry,void *arg,DWORD flags,PDWORD id,const char *name)
 {
     (void)name;
@@ -68,13 +68,13 @@ VOID WINAPI wow32_dll_test_task_arm(PTP_WAIT wait,HANDLE thread,PFILETIME timeou
     SetThreadpoolWait(wait,thread,timeout);
 }
 
-DWORD WINAPI OpenNtBaseClientFindWowTask(uint64_t identity, USHORT *htask)
+DWORD WINAPI common_base_srv_client_find_wow_task(uint64_t identity, USHORT *htask)
 {
     *htask = identity == wow32_dll_test_first_ticket || identity == wow32_dll_test_second_ticket ? wow32_dll_test_reused_task : 0;
     return *htask ? ERROR_SUCCESS : ERROR_NOT_FOUND;
 }
 
-DWORD WINAPI OpenNtBaseClientFailWowTaskClose(uint64_t identity)
+DWORD WINAPI common_base_srv_client_fail_wow_task_close(uint64_t identity)
 {
     wow32_dll_test_reopened_ticket = identity;
     InterlockedIncrement(&wow32_dll_test_calls);

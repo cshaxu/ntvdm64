@@ -36,7 +36,7 @@ VOID Ssync_WOW_CommDlg_Structs(PCOMMDLGTD task, BOOL direction, VPVOID thunk)
 /* The original body reaches the worker's private WOW32Reserved slot.  This
  * focused fixture supplies only that per-thread storage; it is not a product
  * TEB provider and cannot stand in for a guest callback. */
-compat_runtime_popennt_support_teb NTAPI opennt_support_current_teb(VOID)
+compat_runtime_support_teb_ptr NTAPI compat_runtime_current_teb(VOID)
 {
     static compat_runtime_support_teb teb;
     return &teb;

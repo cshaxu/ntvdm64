@@ -128,7 +128,7 @@ static int non_mvdm_rtl_test_status_contract(void)
     return 0;
 }
 
-#ifndef OPENNT_ENVIRONMENT_ONLY
+#ifndef RTL_ENVIRONMENT_ONLY
 static int non_mvdm_rtl_test_scalar_contract(void)
 {
     static const ULONGLONG dividends[] = {
@@ -179,7 +179,7 @@ static int non_mvdm_rtl_test_scalar_contract(void)
 
 int main(void)
 {
-#ifndef OPENNT_ENVIRONMENT_ONLY
+#ifndef RTL_ENVIRONMENT_ONLY
     LARGE_INTEGER dividend;
     LARGE_INTEGER quotient;
     LARGE_INTEGER product;
@@ -222,7 +222,7 @@ int main(void)
     }
 
 
-#ifndef OPENNT_ENVIRONMENT_ONLY
+#ifndef RTL_ENVIRONMENT_ONLY
     result = non_mvdm_rtl_test_scalar_contract();
     if (result != 0) return result;
 
@@ -304,7 +304,7 @@ int main(void)
     if (result) return result;
     puts("PASS RTL environment and status");
 
-#ifndef OPENNT_ENVIRONMENT_ONLY
+#ifndef RTL_ENVIRONMENT_ONLY
     __try {
         (void)RtlExtendedLargeIntegerDivide(dividend, 0u, NULL);
         return 31;

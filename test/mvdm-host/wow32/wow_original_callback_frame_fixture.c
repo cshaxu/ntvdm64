@@ -22,7 +22,7 @@ VOID FASTCALL StackFree16(UINT bytes) { (void)bytes; ExitProcess(94); }
 VOID Ssync_WOW_CommDlg_Structs(PCOMMDLGTD td, BOOL direction, VPVOID ip)
 { (void)td; (void)direction; (void)ip; ExitProcess(94); }
 
-compat_runtime_popennt_support_teb NTAPI opennt_support_current_teb(VOID) { return &mvdm_host_wow32_test_teb; }
+compat_runtime_support_teb_ptr NTAPI compat_runtime_current_teb(VOID) { return &mvdm_host_wow32_test_teb; }
 USHORT __cdecl getSP(void) { return mvdm_host_wow32_test_sp_value; }
 USHORT __cdecl getSS(void) { return mvdm_host_wow32_test_ss_value; }
 USHORT __cdecl getIP(void) { return mvdm_host_wow32_test_ip_value; }

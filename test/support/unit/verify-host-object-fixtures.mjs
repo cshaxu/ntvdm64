@@ -31,7 +31,7 @@ const bindings = [
 const profiles = Object.fromEntries(bindings.map(([name, object, role, source, provider, contract, marker]) => [name, {
     productGraph: {x86: 'worker'}, binding: path.basename(provider, '.c'),
     unitComponent: 'compat', arches: ['x86', 'x64'], cases: [one(name, [marker])], before: arch => [
-        ...(arch === 'x64' ? ['build/.ninja/msvc-x64-release/' + role + '/obj/opennt-base-bindings/' + object + '.obj'] : []),
+        ...(arch === 'x64' ? ['build/.ninja/msvc-x64-release/' + role + '/obj/base-srv-bindings/' + object + '.obj'] : []),
         source, provider, contract
     ]
 }]));

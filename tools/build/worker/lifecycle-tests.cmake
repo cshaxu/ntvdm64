@@ -26,8 +26,8 @@ set(lifecycle_worker_inputs
   lib-process-observation.lib
   common-codec.lib
   common-console.lib
-  opennt-base-client.lib
-  opennt-base-bindings.lib
+  base-srv-client.lib
+  base-srv-bindings.lib
   common-base-srv-bindings.lib
   broker-transport.lib
   common-base-srv-transport.lib
@@ -50,7 +50,7 @@ set(lifecycle_worker_inputs
   original-mvdm-host-suballoc.lib
   original-mvdm-host-oemuni.lib
   original-softpc-base-trace.lib
-  original-opennt-base-vdm.lib
+  original-base-vdm.lib
 
   softpc-fixture-bindings.lib
   vdmredir-dll-bindings.lib

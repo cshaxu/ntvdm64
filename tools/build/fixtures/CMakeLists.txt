@@ -103,7 +103,7 @@ fixture(worker-base-channel CL test/worker-base/channel_test.c src/worker-base/c
 # x86 PEB layout are not part of the dual-architecture RTL/printer fixtures.
 ntvdm_source_projection(guest-teb.c "${NTVDM_REPO}/src/compat/runtime/guest_threads.c"
   "static __declspec(thread) guest_teb_view compat_runtime_local_teb;" "static int compat_runtime_ready;"
-  "#include \"compat/runtime/opennt_support_thread_interface.h\"\n#undef NtCurrentTeb\n" TRUE)
+  "#include \"compat/runtime/thread_context_interface.h\"\n#undef NtCurrentTeb\n" TRUE)
 fixture_objects(rtl_input "${CMAKE_BINARY_DIR}/guest-teb.c")
 fixture(rtl-counted-oem CL test/compat/guest-fs/rtl_counted_oem_test.c src/compat/guest-fs/guest_oem.c src/compat/guest-fs/guest_fs.c @rtl_input)
 set_property(TARGET rtl-counted-oem_objects PROPERTY FIXTURE_LIBRARIES ntdll.lib pathcch.lib)

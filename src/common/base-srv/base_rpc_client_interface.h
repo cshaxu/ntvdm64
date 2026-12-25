@@ -44,9 +44,9 @@ void common_base_srv_client_set_command_binding(common_base_srv_console_activate
 DWORD common_base_srv_client_start_vdm_worker(PCWSTR environment,DWORD characters,DWORD show,HANDLE frontend,HANDLE *worker,HANDLE *parent);
 DWORD common_base_srv_client_observe_dos_event(const common_dos_observation *,BOOL,HANDLE);
 DWORD common_base_srv_client_wow_startup(HANDLE parent,HANDLE *event,BOOL *started);
-DWORD WINAPI OpenNtBaseClientWowStarted(ULONG task);
-DWORD WINAPI OpenNtBaseClientBindWowTask(ULONG task,USHORT htask,uint64_t *identity);
-DWORD WINAPI OpenNtBaseClientRetireWowTask(uint64_t identity);
-DWORD WINAPI OpenNtBaseClientFindWowTask(uint64_t identity,USHORT *htask);
+DWORD WINAPI common_base_srv_client_wow_started(ULONG task);
+DWORD WINAPI common_base_srv_client_bind_wow_task(ULONG task,USHORT htask,uint64_t *identity);
+DWORD WINAPI common_base_srv_client_retire_wow_task(uint64_t identity);
+DWORD WINAPI common_base_srv_client_find_wow_task(uint64_t identity,USHORT *htask);
 DWORD common_base_srv_client_take_wow_task_close(uint64_t *identity);
-DWORD WINAPI OpenNtBaseClientFailWowTaskClose(uint64_t identity);
+DWORD WINAPI common_base_srv_client_fail_wow_task_close(uint64_t identity);

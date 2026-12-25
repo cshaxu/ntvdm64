@@ -1,10 +1,10 @@
 /* Diagnostic-only build substitution; no guest writes or exit-policy changes. */
-#define opennt_exit_thread observed_original_exit_thread
+#define compat_runtime_exit_thread observed_original_exit_thread
 #include "../../../src/compat/runtime/guest_threads.c"
-#undef opennt_exit_thread
+#undef compat_runtime_exit_thread
 #include <stdio.h>
 
-VOID WINAPI opennt_exit_thread(DWORD exit_code)
+VOID WINAPI compat_runtime_exit_thread(DWORD exit_code)
 {
     DWORD saved_error = GetLastError();
     void *frames[24];

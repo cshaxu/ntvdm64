@@ -5,7 +5,7 @@
 #include <ntstatus.h>
 #include <stdio.h>
 #include <string.h>
-#include "compat/runtime/opennt_support_thread_interface.h"
+#include "compat/runtime/thread_context_interface.h"
 PVOID NTAPI RtlAllocateHeap(PVOID, ULONG, SIZE_T);
 BOOLEAN NTAPI RtlFreeHeap(PVOID, ULONG, PVOID);
 NTSTATUS NTAPI compat_runtime_support_oem_to_unicode(PUNICODE_STRING, PCOEM_STRING, BOOLEAN);
@@ -17,24 +17,24 @@ BOOLEAN NTAPI RtlEqualUnicodeString(PCUNICODE_STRING, PCUNICODE_STRING, BOOLEAN)
 static DWORD WINAPI compat_guest_fs_test_check_thread_state(PVOID main_teb)
 {
     SetLastError(0xe0447015);
-    compat_runtime_popennt_support_teb teb = opennt_support_current_teb();
+    compat_runtime_support_teb_ptr teb = compat_runtime_current_teb();
     COMPAT_GUEST_FS_TEST_REQUIRE(GetLastError() == 0xe0447015);
     COMPAT_GUEST_FS_TEST_REQUIRE(teb != main_teb && teb->ClientId.UniqueThread == (HANDLE)(ULONG_PTR)GetCurrentThreadId());
     SetLastError(0xe0447016);
-    COMPAT_GUEST_FS_TEST_REQUIRE(teb == opennt_support_current_teb() && GetLastError() == 0xe0447016);
+    COMPAT_GUEST_FS_TEST_REQUIRE(teb == compat_runtime_current_teb() && GetLastError() == 0xe0447016);
     return 0;
 }
 
 static int compat_guest_fs_test_thread_isolation(void)
 {
-    compat_runtime_popennt_support_teb main_teb = opennt_support_current_teb();
+    compat_runtime_support_teb_ptr main_teb = compat_runtime_current_teb();
     HANDLE thread = CreateThread(NULL, 0, compat_guest_fs_test_check_thread_state, main_teb, 0, NULL);
     DWORD result;
     COMPAT_GUEST_FS_TEST_REQUIRE(thread != NULL);
     COMPAT_GUEST_FS_TEST_REQUIRE(WaitForSingleObject(thread, 10000) == WAIT_OBJECT_0);
     COMPAT_GUEST_FS_TEST_REQUIRE(GetExitCodeThread(thread, &result));
     CloseHandle(thread);
-    COMPAT_GUEST_FS_TEST_REQUIRE(result == 0 && main_teb == opennt_support_current_teb());
+    COMPAT_GUEST_FS_TEST_REQUIRE(result == 0 && main_teb == compat_runtime_current_teb());
     puts("PASS thread-local TEB and cold/warm last error");
     return 0;
 }
@@ -99,7 +99,7 @@ static int compat_guest_fs_test_heap_and_conversion(void)
     CHAR bytes[] = { 'a', 0, 'b', 'X' };
     ANSI_STRING input = { 3, 3, bytes }, result = {0};
     UNICODE_STRING wide = {0};
-    compat_runtime_popennt_support_teb teb = opennt_support_current_teb();
+    compat_runtime_support_teb_ptr teb = compat_runtime_current_teb();
     WCHAR borrowed[] = L"x";
     COMPAT_GUEST_FS_TEST_REQUIRE(heap != NULL);
     data = RtlAllocateHeap(heap, HEAP_ZERO_MEMORY, sizeof(zero));

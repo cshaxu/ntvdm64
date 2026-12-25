@@ -139,16 +139,17 @@ export function componentSources() {
   function visit(dir) {
     for (const entry of readdirSync(root + dir, { withFileTypes: true })) {
       const file = dir + '/' + entry.name;
-      if (excluded.test(file + '/')) continue;
+      if (excluded.test(file + '/') || /^tools\/(?:historical|opennt)\//.test(file + '/')) continue;
       if (entry.isDirectory()) visit(file);
-      else if (dir.startsWith('tools/build') ? /(?:CMakeLists\.txt|\.cmake)$/.test(file) :
-          owned.test(file.toLowerCase()) || mirrorTest.test(file.toLowerCase()) || cSource.test(file))
+      else if (owned.test(file.toLowerCase()) || mirrorTest.test(file.toLowerCase()) || cSource.test(file) ||
+          /(?:CMakeLists\.txt|\.(?:cmake|cmd|bat|ps1|m?js|cjs|csv|def|idl|acf|rc|asm|in|py))$/i.test(file) ||
+          /opennt/i.test(file))
         files.set(file, file.startsWith(vendor) ? '' : readFileSync(root + file, 'utf8'));
     }
   }
   visit('src');
   visit('test');
-  visit('tools/build');
+  visit('tools');
   return files;
 }
 
@@ -517,6 +518,7 @@ function roleRegistrations(files, failures, contracts) {
 function hostRegistrations(files, failures, included) {
   const inputs = new Set();
   for (const [file, text] of files) {
+    if (file.startsWith('test/') && !hostFile.test(file)) continue;
     if (!/(?:CMakeLists\.txt|\.cmake)$/.test(file)) continue;
     const code = text.replace(/#.*/g, '');
     for (const [, input] of code.matchAll(/\b((?:src|test)\/[a-z0-9-]+-(?:exe|dll)\/[\w./-]+\.(?:c(?:\.in)?|rc|def))\b/g))
@@ -550,6 +552,74 @@ function hostRegistrations(files, failures, included) {
     if (!worker.includes('/' + target + '"') || !files.get(target)?.includes('worker_link("' + image.toUpperCase() + '.DLL"'))
       failures.push('missing image assembly ' + target);
   }
+}
+
+// Check all references, including strings, decorated imports and generated inputs.
+// Each frozen or diagnostic use consumes one allowance in exactly one file.
+function legacyNames(files, failures) {
+  const ordinals = 'src/ntvdm-exe/export_ordinals.csv';
+  const exports = 'tools/build/worker/private-exports.def';
+  const aliases = 'tools/build/wow32/templates/wow32-parent-import-abi-aliases.c';
+  const units = 'tools/build/worker/units.cmake';
+  const start = 'OPENNT_VOID_CDECL_PARAMETER_THREAD_START_ROUTINE';
+  const spawn = 'opennt_create_void_cdecl_parameter_thread';
+  const noop = 'OPENNT_WOW_STARTUP_NOOP_EXIT';
+  const allowed = {
+    [ordinals]: [], [exports]: [], [aliases]: [], [units]: [],
+    'src/compat/include/thread_start_compat.h': [start, start, spawn],
+    'src/compat/xp-abi/vdmapi.h': [noop],
+    'src/compat/base/launch_worker.c': [noop],
+    'tools/audit/compat-bindings.csv': [start, spawn, noop],
+    'test/integration/observation/verify-dos-source-contracts.mjs': [spawn],
+    'test/integration/thread_start_session_fixture.c': [spawn, spawn],
+    'test/integration/observation/guest-archive.mjs': ['openNtCommandHash', 'openNtCommandHash'],
+    'test/integration/tools/build/verify-product-build.mjs': ['OPENNT_ADAPTER_NT_ALERT_THREAD'],
+    'test/integration/tools/audit/verify-base-rpc-client-split.mjs':
+      ['OpenNtBaseClient', 'OpenNtBase', 'OpenNtBaseReadGetStyle', 'OPENNT_BASE_RPC_FRONTEND_ONLY'],
+  };
+  for (const [name, target, ordinal, bytes, wow] of [
+    ['OpenNtBaseClientBindWowTask', 'common_base_srv_client_bind_wow_task', 15, 12],
+    ['OpenNtBaseClientFailWowTaskClose', 'common_base_srv_client_fail_wow_task_close', 16, 8, true],
+    ['OpenNtBaseClientRetireWowTask', 'common_base_srv_client_retire_wow_task', 17, 8, true],
+    ['OpenNtBaseClientWowStarted', 'common_base_srv_client_wow_started', 18, 4],
+    ['opennt_exit_thread', 'compat_runtime_exit_thread', 261, 4, true],
+    ['opennt_support_current_teb', 'compat_runtime_current_teb', 262, 0, true],
+    ['OpenNtBaseClientFindWowTask', 'common_base_srv_client_find_wow_task', 276, 12, true],
+    ['opennt_create_thread_named', 'compat_runtime_create_thread_named', 324, null, true],
+  ]) {
+    const impl = bytes === null ? target : '_' + target + '@' + bytes;
+    allowed[ordinals].push(name + ',' + ordinal);
+    allowed[exports].push(name + '=' + impl);
+    if (!wow) continue;
+    if (bytes === null) {
+      const option = '/alternatename:_' + target + '=_' + name;
+      allowed[aliases].push(option);
+      allowed[units].push(option);
+    } else for (const prefix of ['', '__imp_'])
+      allowed[aliases].push('/alternatename:' + prefix + impl + '=' + prefix + name);
+  }
+  const required = new Set([ordinals, exports, aliases, units]);
+  for (let [file, text] of files) {
+    if (excluded.test(file) || file.startsWith(vendor) || /^tools\/(?:historical|opennt)\//.test(file)) continue;
+    if (/opennt/i.test(file)) failures.push('legacy path ' + file);
+    if (!required.has(file) && !/opennt/i.test(text) || file.endsWith('.md') ||
+        /^(?:tools|test\/tools)\/audit\/verify-component-symmetry\.mjs$/.test(file)) continue;
+    if (cSource.test(file) || /\.(?:idl|c\.in)$/.test(file))
+      text = text.replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\/\*[\s\S]*?\*\/|\/\/[^\n]*/g,
+        token => token.startsWith('/') ? ' ' : token);
+    if (file.endsWith('.asm')) text = text.replace(/^\s*;.*$/gm, '');
+    if (file.endsWith('/sources')) text = text.replace(/^\s*#.*$/gm, '');
+    for (const item of allowed[file] ?? []) {
+      const pattern = file === ordinals || file === exports ? '^' + item + '$' :
+        file === aliases ? '^#pragma comment\\(linker, "' + item + '"\\)$' :
+        file === units ? '(?<=[" ])' + item + '(?=[" ])' : '(?<!\\w)' + item + '(?!\\w)';
+      const next = text.replace(new RegExp(pattern, 'm'), '');
+      if (required.has(file) && next === text) failures.push('missing private binding ' + file + ' ' + item);
+      text = next;
+    }
+    if (/opennt/i.test(text)) failures.push('legacy name ' + file + ' ' + text.match(/\w*opennt\w*/i)[0]);
+  }
+  for (const file of required) if (!files.has(file)) failures.push('missing private binding ' + file);
 }
 
 export function verifyComponentSymmetry(files = componentSources()) {
@@ -610,6 +680,7 @@ export function verifyComponentSymmetry(files = componentSources()) {
           !/^[a-z][a-z0-9]*(?:_[a-z0-9]+)*\.(?:c(?:\.in)?|h|mjs)$/.test(path.basename(file)))
         report('wrong mirror test filename');
     }
+    if (file.startsWith('tools/')) continue;
     if (!cSource.test(file) && !((fixture || hostFile.test(file)) && file.endsWith('.c.in'))) continue;
     const code = source.replace(/\\\r?\n/g, '').replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\/\*[\s\S]*?\*\/|\/\/[^\n]*/g,
       token => token.startsWith('/') ? ' ' : token);
@@ -626,6 +697,7 @@ export function verifyComponentSymmetry(files = componentSources()) {
   // actual production declaration with its canonical module prefix.
   for (const {name, report} of peers)
     if (!contracts.has(name)) report('wrong symbol ' + name + ', missing provider');
+  legacyNames(files, failures);
   commonRegistrations(files, failures);
   roleRegistrations(files, failures, contracts);
   hostRegistrations(files, failures, included);

@@ -40,7 +40,7 @@ void common_base_srv_client_forget_wow_task(ULONG task)
     common_base_srv_forget(task,0,0);
     ReleaseSRWLockExclusive(&common_base_srv_task_lock);
 }
-DWORD WINAPI OpenNtBaseClientBindWowTask(ULONG task,USHORT htask,uint64_t *id)
+DWORD WINAPI common_base_srv_client_bind_wow_task(ULONG task,USHORT htask,uint64_t *id)
 {
     DWORD error;
     if(!htask || !id)return ERROR_INVALID_PARAMETER;
@@ -61,7 +61,7 @@ DWORD WINAPI OpenNtBaseClientBindWowTask(ULONG task,USHORT htask,uint64_t *id)
     }
     return error;
 }
-DWORD WINAPI OpenNtBaseClientFindWowTask(uint64_t id,USHORT *htask)
+DWORD WINAPI common_base_srv_client_find_wow_task(uint64_t id,USHORT *htask)
 {
     if(!id || !htask)return ERROR_INVALID_PARAMETER;
     *htask=0;
@@ -70,7 +70,7 @@ DWORD WINAPI OpenNtBaseClientFindWowTask(uint64_t id,USHORT *htask)
     ReleaseSRWLockShared(&common_base_srv_task_lock);
     return *htask ? 0 : ERROR_NOT_FOUND;
 }
-DWORD WINAPI OpenNtBaseClientRetireWowTask(uint64_t id)
+DWORD WINAPI common_base_srv_client_retire_wow_task(uint64_t id)
 {
     if(!id)return ERROR_INVALID_PARAMETER;
     AcquireSRWLockExclusive(&common_base_srv_task_lock);
@@ -86,9 +86,9 @@ DWORD common_base_srv_client_take_wow_task_close(uint64_t *id)
     if(error)*id=0;
     return error;
 }
-DWORD WINAPI OpenNtBaseClientFailWowTaskClose(uint64_t id)
+DWORD WINAPI common_base_srv_client_fail_wow_task_close(uint64_t id)
 { COMMON_BASE_SRV_RETURN(Client_FailWowTaskClose,id); }
-DWORD WINAPI OpenNtBaseClientWowStarted(ULONG task)
+DWORD WINAPI common_base_srv_client_wow_started(ULONG task)
 { COMMON_BASE_SRV_RETURN(Client_WowStarted,task); }
 
 static LONG common_base_srv_status_of(DWORD error)
@@ -199,7 +199,7 @@ static LONG common_base_srv_exit_vdm(BOOL wow,BOOL notify,ULONG task,ULONG *rele
 {
     DWORD error;
     if(wow)common_base_srv_client_forget_wow_task(task);
-    if(notify)OpenNtBaseClientWowStarted(task);
+    if(notify)common_base_srv_client_wow_started(task);
     COMMON_BASE_SRV_CALL(error,Client_Exit,!!wow,task,release);
     return common_base_srv_status_of(error);
 }

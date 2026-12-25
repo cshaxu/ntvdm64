@@ -27,7 +27,7 @@ static VOID CALLBACK wow32_dll_notify_done(PTP_CALLBACK_INSTANCE instance,void *
     CloseHandle(wow32_dll_closing_thread);
     InterlockedExchange(&wow32_dll_wow_task_termination_busy,0);
     /* Another request may now own the slot, even with the same HTASK. */
-    if(failed)(void)OpenNtBaseClientFailWowTaskClose(ticket);
+    if(failed)(void)common_base_srv_client_fail_wow_task_close(ticket);
     CloseThreadpoolWait(wait);
 }
 
@@ -35,7 +35,7 @@ DWORD WINAPI W32TerminateTaskTicket(uint64_t ticket)
 {
     USHORT task;
     if(!ticket)return ERROR_INVALID_PARAMETER;
-    DWORD error=OpenNtBaseClientFindWowTask(ticket,&task);
+    DWORD error=common_base_srv_client_find_wow_task(ticket,&task);
     if(error)return error;
     if(InterlockedCompareExchange(&wow32_dll_wow_task_termination_busy,1,0))return ERROR_BUSY;
 

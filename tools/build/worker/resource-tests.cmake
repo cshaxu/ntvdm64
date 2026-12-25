@@ -22,7 +22,7 @@ set(resource_libraries "broker-transport.lib" "lib-rpc.lib" "lib-process-launch.
 worker_link("resource-tests/resource-server.exe" "/nologo /opt:ref /out:$out /map:resource-tests/resource-server.map"
   "rpcrt4.lib advapi32.lib kernel32.lib ntdll.lib user32.lib legacy_stdio_definitions.lib"
   INPUTS "resource-tests/server.obj" "resource-tests/registration.obj"
-    ${resource_libraries} "opennt-base-server.lib" "opennt-base-bindings.lib"
+    ${resource_libraries} "base-srv-server.lib" "base-srv-bindings.lib"
     "common-base-srv-bindings.lib"
     "resource-tests/server-stub.obj" "resource-tests/client-stub.obj")
 worker_link("resource-tests/resource-client.exe" "/nologo /out:$out"

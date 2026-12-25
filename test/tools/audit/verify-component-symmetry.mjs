@@ -202,3 +202,22 @@ test('host images require local declarations, legal owner paths and real fixture
     'stale exception for white-box include test/ntcon-exe/session_fixture.h',
   ]) assert.ok(issues.some(issue => issue.includes(fragment)), fragment);
 });
+
+test('legacy names are confined to exact ABI edges, frozen client tokens and provenance', () => {
+  const snapshot = new Map(files);
+  snapshot.set('src/common/rpc/OpEnNt_internal.h', '');
+  snapshot.set('src/compat/runtime/sample.c', 'int compat_runtime_pOpenNT_support_teb;');
+  snapshot.set('src/compat/include/thread_start_compat.h',
+    files.get('src/compat/include/thread_start_compat.h') + '\nvoid opennt_create_void_cdecl_parameter_thread(void);');
+  snapshot.set('test/integration/check.mjs', 'const file = "obj/opennt-base-client/x.obj";');
+  snapshot.set('tools/build/extra.cmake', 'set(flags "/DOPENNT_ENVIRONMENT_ONLY")');
+  snapshot.set('tools/build/probe.c', '#pragma comment(linker, "/alternatename:__imp__OpenNtLeak=other")');
+  const def = 'tools/build/worker/private-exports.def';
+  snapshot.set(def, files.get(def).replace('_compat_runtime_current_teb@0', '_opennt_support_current_teb@0'));
+  const issues = verifyComponentSymmetry(snapshot);
+  for (const fragment of ['legacy path src/common/rpc/OpEnNt_internal.h',
+    'legacy name src/compat/runtime/sample.c', 'legacy name src/compat/include/thread_start_compat.h',
+    'legacy name test/integration/check.mjs', 'legacy name tools/build/extra.cmake',
+    'legacy name tools/build/probe.c', 'legacy name ' + def, 'missing private binding ' + def])
+    assert.ok(issues.some(issue => issue.includes(fragment)), fragment);
+});
