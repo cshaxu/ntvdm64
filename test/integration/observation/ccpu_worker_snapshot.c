@@ -146,9 +146,7 @@ int main(int argc, char **argv)
     if (!(symbols[12] = map_address(map, interrupt_map_name))) {
         fprintf(stderr, "missing symbol %s\n", interrupt_map_name); return 66;
     }
-    if (!(symbols[13] = map_address(map, pig_sync_name))) {
-        fprintf(stderr, "missing symbol %s\n", pig_sync_name); return 66;
-    }
+    symbols[13] = map_address(map, pig_sync_name);
     if (!(symbols[14] = map_address(map, delay_handles_name))) {
         fprintf(stderr, "missing symbol %s\n", delay_handles_name); return 66;
     }
@@ -199,10 +197,10 @@ int main(int argc, char **argv)
     }
     printf("pid=%lu image=%s base=%08lX preferred=%08lX non-atomic=1\n",
         pid, module.szExePath, actual, preferred);
-    for (index = 0; index < 15; ++index) symbols[index] = actual + symbols[index] - preferred;
+    for (index = 0; index < 15; ++index) if (symbols[index]) symbols[index] = actual + symbols[index] - preferred;
     for (sample = 0; sample < 3; ++sample) {
         DWORD ip, gr[8], cr[4], backing, length, input_initialized, interrupt_map, flags[32], delay_irq;
-        DWORD heartbeat, quick_mode, pig_sync;
+        DWORD heartbeat, quick_mode, pig_sync = 0;
         LONGLONG delay_handles[16];
         segment_register sr[6];
         virtual_ica ica[2];
@@ -219,14 +217,15 @@ int main(int argc, char **argv)
             !read_exact(process, symbols[10], &quick_mode, sizeof(quick_mode)) ||
             !read_exact(process, symbols[11], ica, sizeof(ica)) ||
             !read_exact(process, symbols[12], &interrupt_map, sizeof(interrupt_map)) ||
-            !read_exact(process, symbols[13], &pig_sync, sizeof(pig_sync)) ||
+            (symbols[13] && !read_exact(process, symbols[13], &pig_sync, sizeof(pig_sync))) ||
             !read_exact(process, symbols[14], delay_handles, sizeof(delay_handles))) return 69;
         printf("nt_init_called=%lu\n", input_initialized);
         printf("sample=%lu ip=%08lX cr0=%08lX backing=%08lX length=%08lX\n",
             sample, ip, cr[0], backing, length);
-        printf("ccpu-if=%lu cpu_interrupt_map=%08lX delay-irq=%08lX heartbeat=%lu quick-mode=%lu pig-sync=%lu delay-handle0=%lld\n",
-            flags[9], interrupt_map, delay_irq, heartbeat, quick_mode, pig_sync,
+        printf("ccpu-if=%lu cpu_interrupt_map=%08lX delay-irq=%08lX heartbeat=%lu quick-mode=%lu delay-handle0=%lld\n",
+            flags[9], interrupt_map, delay_irq, heartbeat, quick_mode,
             delay_handles[0]);
+        if (symbols[13]) printf("pig-sync=%lu\n", pig_sync);
         printf("eax=%08lX ecx=%08lX edx=%08lX ebx=%08lX esp=%08lX ebp=%08lX esi=%08lX edi=%08lX\n",
             gr[0], gr[1], gr[2], gr[3], gr[4], gr[5], gr[6], gr[7]);
         for (index = 0; index < 6; ++index)

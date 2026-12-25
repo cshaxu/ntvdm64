@@ -28,7 +28,8 @@
 P1 inventory, P2 prepare, P3 restore, P4 native setup, P5 evidence.
 
 [S7 evidence](../etc/evidence/t518-s7.md) records eight rollback passes.
-P4 remains open. Native 1.01 hard disk assembly omits supplemental files.
+P4 remains open. In-place 1.01 passed input, End Session and cold restart.
+PEHOOK16 reached the DOS 3.30 AH=53h loop. See the S8 boundary.
 
 ## S6 Closure Record
 
