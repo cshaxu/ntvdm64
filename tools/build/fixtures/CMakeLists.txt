@@ -98,7 +98,7 @@ fixture(common-native-hook-packet CL test/common/native-hook/packet_test.c src/c
 set_property(TARGET common-native-hook-packet_objects PROPERTY COMPILE_OPTIONS /nologo /std:c11)
 target_compile_definitions(common-native-hook-packet_objects PRIVATE UNICODE _UNICODE _WIN32_WINNT=0x0A00)
 fixture(common-codec-native-launch CL test/common/codec/native_launch_test.c src/common/codec/native_launch.c)
-fixture(worker-io-connection CL test/worker-base/connection_test.c src/worker-base/connection.c)
+fixture(worker-base-channel CL test/worker-base/channel_test.c src/worker-base/channel.c)
 # The guest TEB implementation is portable. Its production thread startup and
 # x86 PEB layout are not part of the dual-architecture RTL/printer fixtures.
 ntvdm_source_projection(guest-teb.c "${NTVDM_REPO}/src/compat/runtime/guest_threads.c"

@@ -3,6 +3,7 @@
 #include <imm.h>
 #pragma comment(lib,"imm32.lib")
 #include "session_test.h"
+#include "frontend-base/channel_internal.h"
 
 
 static const common_frontend_key fixture_frontend={7,11};
@@ -40,7 +41,7 @@ static frontend_session *open_test_channel(frontend_base_service *scope,HANDLE w
     scope->ops=&ops;
     scope->key=&fixture_frontend;
     scope->input_ready=frontend_session_ready(test_frontend);
-    CHECK(!frontend_base_channel_start(scope,expected_request,worker));
+    CHECK(!frontend_base_channel_open(scope,expected_request,worker));
     return scope->context;
 }
 
@@ -91,7 +92,7 @@ static DWORD WINAPI stop_channel(void *context)
 {
     channel_stop_test *test=context;
     SetEvent(test->entered);
-    return frontend_base_channel_stop(test->base);
+    return frontend_base_channel_close(test->base);
 }
 static INPUT_RECORD console_key(WORD vk,WORD scan,BOOL down,DWORD control)
 {
@@ -1031,7 +1032,7 @@ static void run_case(unsigned mode,unsigned round)
         CloseHandle(io.hEvent);
     }
     started=GetTickCount64();
-    CHECK(!frontend_base_channel_stop(&scope));
+    CHECK(!frontend_base_channel_close(&scope));
     CHECK(GetTickCount64()-started<5000);
     CHECK(WaitForSingleObject(thread,0)==WAIT_OBJECT_0);
     CHECK(GetExitCodeThread(thread,&exit_code) && exit_code!=STILL_ACTIVE && exit_code!=0);

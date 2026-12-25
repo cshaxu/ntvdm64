@@ -6,8 +6,8 @@
 #include "common/base-srv/base_rpc_client_interface.h"
 #include "common/protocol/frontend_protocol_interface.h"
 #include "lib-win32/handle/duplicate_interface.h"
-#include "worker-base/connection.h"
-#include "worker-base/input_watch.h"
+#include "worker-base/channel_interface.h"
+#include "worker-base/input_watch_interface.h"
 
 typedef struct native_membership {
     CRITICAL_SECTION *lock;
@@ -29,7 +29,7 @@ static DWORD membership_release_io(Carrier *s)
     s->presenting=FALSE;
     ntvwm_presentation_close(s->presentation);
     s->presentation=NULL;
-    return worker_base_io_close(&s->pipe,&s->frontend,&s->ready);
+    return worker_base_channel_close(&s->pipe,&s->frontend,&s->ready);
 }
 
 /* Both a direct completion and an ordered handoff use the same drain.
@@ -116,7 +116,7 @@ void worker_fault(Carrier *s,DWORD error){request_fault_exit(s,error);}
 
 static DWORD activate(Carrier *s)
 {
-    DWORD generation,status=worker_base_io_open(&s->pipe,&s->frontend,&s->ready,&generation);
+    DWORD generation,status=worker_base_channel_open(&s->pipe,&s->frontend,&s->ready,&generation);
     if(status)return status;
     status=ntvwm_presentation_open(s->pipe,s->frontend,s->quit,generation,&s->presentation);
     if(status)return status;

@@ -98,7 +98,7 @@ Object.assign(profiles, {
         cases: [
             one('native-join', ['NATIVE-JOIN-PASS signal-failure wait-failure readiness thread-exit drain ownership membership'],
                 { unitComponent: 'ntvwm-exe', source: 'test/ntvwm-exe/native_join_test.c' }),
-            one('input-watch-join', ['PASS input-watch join ownership'],
+            one('worker-base-input-watch-join', ['PASS input-watch join ownership'],
                 { unitComponent: 'worker-base', source: 'test/worker-base/input_watch_join_test.c' }),
             one('publication-join', ['PASS publication join ownership'],
                 { unitComponent: 'compat', source: 'test/compat/console/publication_join_test.c' })
@@ -781,10 +781,10 @@ Object.assign(profiles, {
         cases: [one('softpc-sync-test',
             ['PASS SoftPC event reset modes, wait order and task cancellation'])]
     },
-    'worker-input-watch': {
-        worker: true, unitComponent: 'worker-base', target: 'worker-input-watch-test.exe',
-        cases: [one('worker-input-watch-test', [/PASS shared input watcher: \d+ assertions/], {
-            source: 'test/worker-base/worker_input_watch_test.c'
+    'worker-base-input-watch': {
+        worker: true, unitComponent: 'worker-base', target: 'worker-base-input-watch-test.exe',
+        cases: [one('worker-base-input-watch-test', [/PASS shared input watcher: \d+ assertions/], {
+            source: 'test/worker-base/input_watch_test.c'
         })],
         after: ['src/worker-base/input_watch.c']
     },

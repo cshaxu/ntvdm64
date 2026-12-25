@@ -6,7 +6,7 @@
 #include "compat/include/mvdm_softpc_worker_exit.h"
 #include "common/base-srv/base_rpc_client_interface.h"
 #include "common/protocol/frontend_lifecycle_interface.h"
-#include "worker-base/input_watch.h"
+#include "worker-base/input_watch_interface.h"
 
 extern BOOL CntrlHandler(ULONG);
 extern void TerminateVDM(void);

@@ -1,4 +1,4 @@
-#include "input_watch.h"
+#include "input_watch_interface.h"
 
 struct worker_base_input_watch {
     compat_console_input_readiness readiness;
@@ -30,7 +30,7 @@ DWORD worker_base_input_watch_bind(worker_base_input_watch *w,HANDLE source)
     return error;
 }
 
-static DWORD WINAPI listen_input(void *context)
+static DWORD WINAPI worker_base_input_watch_listen(void *context)
 {
     worker_base_input_watch *w=context;
     compat_console_input_readiness *r=&w->readiness;
@@ -111,7 +111,7 @@ worker_base_input_watch *worker_base_input_watch_create(HANDLE console,HANDLE wo
     InitializeCriticalSection(&w->readiness.lock);
     w->readiness.rearm=CreateEventW(NULL,FALSE,FALSE,NULL);
     if(w->readiness.rearm)w->readiness.wake=CreateEventW(NULL,TRUE,FALSE,NULL);
-    if(w->readiness.wake)w->thread=CreateThread(NULL,0,listen_input,w,0,NULL);
+    if(w->readiness.wake)w->thread=CreateThread(NULL,0,worker_base_input_watch_listen,w,0,NULL);
     if(w->thread)return w;
     DWORD error=GetLastError();
     worker_base_input_watch_destroy(w);

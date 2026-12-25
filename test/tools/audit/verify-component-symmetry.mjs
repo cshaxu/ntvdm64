@@ -137,3 +137,43 @@ test('common fixture profiles and IDL layouts remain synchronized', () => {
   expectFailure('tools/build/hook/CMakeLists.txt', '', 'missing hook MIDL input');
   expectFailure('src/common/protocol/service.acf', '', 'invalid service layout import');
 });
+
+test('frontend and worker compose through their own role interfaces only', () => {
+  const frontend = '#include "frontend-base/service_interface.h"';
+  const worker = '#include <worker-base/channel_interface.h>';
+  const snapshot = new Map(files);
+  snapshot.set('src/ntvdm-exe/roles.c', frontend + '\n' + worker);
+  assert.deepEqual(verifyComponentSymmetry(snapshot), []);
+  const channel = 'src/worker-base/channel_interface.h';
+  expectFailure(channel, files.get(channel).replace('channel_open', 'io_open'), 'missing paired channel operation');
+  const family = 'tools/build/native-family/frontend.cmake';
+  expectFailure(family, files.get(family).replace('family_archive("frontend-base.lib"',
+    'family_archive("frontend-base.lib" "obj/worker-base/channel.obj"'), 'peer object in frontend-base archive');
+  expectFailure('src/worker-base/channel.c', frontend, 'invalid role dependency');
+  expectFailure('src/frontend-base/service.c', worker, 'invalid role dependency');
+  expectFailure('src/common/rpc/call_interface.h', worker, 'invalid role dependency');
+  expectFailure('src/ntvwm-exe/roles.c', frontend, 'invalid role dependency');
+  expectFailure('src/ntcon-exe/roles.c', worker, 'invalid role dependency');
+  expectFailure('src/ntcon-exe/roles.c', '#define H "frontend-base/channel_internal.h"\n#include H', 'private include');
+  expectFailure('src/frontend-base/service_interface.h', '#include "channel_internal.h"', 'private include');
+  expectFailure('src/ntvdm-exe/roles.c', '#include "worker-base/connection.h"', 'unresolved include');
+});
+
+test('both role archives retain paired channel tests and distinct service and input cases', () => {
+  const channel = 'src/worker-base/channel_interface.h';
+  expectFailure(channel, files.get(channel).replace('channel_open', 'io_open'), 'missing paired channel operation');
+  const family = 'tools/build/native-family/frontend.cmake';
+  expectFailure(family, files.get(family).replace('family_archive("frontend-base.lib"',
+    'family_archive("frontend-base.lib" "obj/worker-base/channel.obj"'), 'peer object in frontend-base archive');
+  expectFailure('src/worker-base/channel.c', 'int frontend_base_channel_open(void);', 'wrong symbol');
+  expectFailure('test/frontend-base/channel_test.c', 'static int frontend_base_probe;', 'missing provider');
+  expectFailure('test/worker-base/input_watch_join_test.c', '', 'stale exception DeleteCriticalSection');
+  expectFailure('test/frontend-base/extra_test.c', '', 'unregistered role test');
+  expectFailure('src/worker-base/input/input_watch.c', '', 'wrong role owner');
+  expectFailure('src/frontend-base/channel_interface.h', '', 'unclassified role source');
+  expectFailure('tools/build/worker/units.cmake', '', 'missing worker role test');
+  expectFailure('tools/build/native-family/frontend.cmake', '', 'missing family role test');
+  expectFailure('tools/build/native-family/worker.cmake', '', 'missing family role source');
+  expectFailure('tools/build/fixtures/CMakeLists.txt', '', 'missing worker-base channel fixture');
+  expectFailure('tools/build/fixtures/window-tests.cmake', '', 'missing worker-base input join fixture');
+});

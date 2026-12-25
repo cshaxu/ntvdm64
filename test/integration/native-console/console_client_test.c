@@ -111,7 +111,7 @@ DWORD common_base_srv_client_wait_frontend(HANDLE *pipe,HANDLE *process,DWORD *g
         SYNCHRONIZE,FALSE,0));
     return ERROR_SUCCESS;
 }
-DWORD worker_base_io_open(HANDLE *pipe,HANDLE *process,HANDLE *ready,DWORD *generation)
+DWORD worker_base_channel_open(HANDLE *pipe,HANDLE *process,HANDLE *ready,DWORD *generation)
 {
     DWORD error=bind_dos(NULL,TRUE);
     if(error)return error;
@@ -123,7 +123,7 @@ DWORD common_base_srv_client_worker_io_checkpoint(DWORD reason,DWORD request,DWO
     CHECK(reason==COMMON_PROTOCOL_WORKER_IO_CHECKPOINT_PAUSE && !request && decision);
     *decision=keep_on_pause ? COMMON_PROTOCOL_WORKER_IO_KEEP : COMMON_PROTOCOL_WORKER_IO_RELEASE;return ERROR_SUCCESS;
 }
-DWORD worker_base_io_close(HANDLE *pipe,HANDLE *process,HANDLE *ready)
+DWORD worker_base_channel_close(HANDLE *pipe,HANDLE *process,HANDLE *ready)
 {
     DWORD error=bind_dos(NULL,FALSE);
     if(error)return error;

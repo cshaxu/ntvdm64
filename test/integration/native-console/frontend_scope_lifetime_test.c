@@ -1,4 +1,5 @@
 #include "common/base-srv/frontend_client_interface.h"
+#include "frontend-base/channel_internal.h"
 #include "common/protocol/frontend_instance_interface.h"
 static const common_frontend_key fixture_frontend={7,11};
 /* Unit resource-lifetime test of the production root pump. Broker discovery
@@ -168,7 +169,7 @@ static DWORD WINAPI channel_main(void *value)
     fixture_channel *channel=value;
     return WaitForSingleObject(channel->release,INFINITE)==WAIT_OBJECT_0 ? 0 : 1;
 }
-DWORD frontend_base_channel_start(frontend_base_service *base,DWORD request,HANDLE worker)
+DWORD frontend_base_channel_open(frontend_base_service *base,DWORD request,HANDLE worker)
 {
     fixture_channel *channel;
     CHECK(base->context && !base->reader && !((frontend_session *)base->context)->channel);
@@ -187,7 +188,7 @@ DWORD frontend_base_channel_start(frontend_base_service *base,DWORD request,HAND
     CHECK(SetEvent(ready));
     return 0;
 }
-DWORD frontend_base_channel_stop(frontend_base_service *base)
+DWORD frontend_base_channel_close(frontend_base_service *base)
 {
     fixture_channel *channel=((frontend_session *)base->context)->channel;
     if(!channel)return ERROR_SUCCESS;

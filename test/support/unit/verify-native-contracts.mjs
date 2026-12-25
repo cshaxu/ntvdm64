@@ -416,9 +416,9 @@ const profiles = {
         cases: [{ image: 'common-native-hook-packet' }],
         architectures: ['x86', 'x64']
     },
-    'worker-io-connection': {
+    'worker-base-channel': {
         component: 'worker-base', testKind: 'unit',
-        cases: [{ image: 'worker-io-connection', marker: /^PASS worker I\/O acquisition/m }],
+        cases: [{ image: 'worker-base-channel', marker: /^PASS worker I\/O acquisition/m }],
         architectures: ['x86', 'x64']
     },
     'common-codec-native-launch': {

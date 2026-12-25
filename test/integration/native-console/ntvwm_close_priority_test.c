@@ -1,7 +1,7 @@
 /* Exercise real carrier disposition with a parent-observable Console close. */
 #define _WIN32_WINNT 0x0A00
 #include <windows.h>
-#include "worker-base/input_watch.h"
+#include "worker-base/input_watch_interface.h"
 static int ntvwm_unused_entry(int,WCHAR **);
 /* This initialization case must fail before creating either background
  * consumer. Do not link their unrelated I/O closure into this owner test. */

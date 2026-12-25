@@ -179,20 +179,20 @@ worker_unit("obj/lib-win32/process-image/application_search.obj" "${NTVDM_REPO}/
 worker_unit("obj/tests/guest_environment.obj" "${NTVDM_REPO}/test/compat/guest-fs/guest_environment_test.c" "${profile_49}")
 worker_link("guest-environment-test.exe" "/nologo /out:$out" "pathcch.lib libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib"
   INPUTS "obj/tests/guest_environment.obj" "obj/compat/roots.obj")
-worker_unit("obj/worker-base/connection.obj" "${NTVDM_REPO}/src/worker-base/connection.c" "${profile_49}")
+worker_unit("obj/worker-base/channel.obj" "${NTVDM_REPO}/src/worker-base/channel.c" "${profile_49}")
 worker_unit("obj/ntvwm/next_command.obj" "${NTVDM_REPO}/src/ntvwm-exe/next_command.c" "${profile_49}")
 
 worker_unit("obj/worker-base/input_watch.obj" "${NTVDM_REPO}/src/worker-base/input_watch.c" "${profile_49}")
 
 worker_unit("obj/adapter-softpc/task_observation.obj" "${NTVDM_REPO}/src/ntvdm-exe/softpc/task_observation.c" "${profile_49}")
 worker_archive("worker-base.lib"
-  "obj/worker-base/connection.obj" "obj/compat/publication.obj" "obj/worker-base/input_watch.obj" "obj/compat/input_transport.obj")
+  "obj/worker-base/channel.obj" "obj/compat/publication.obj" "obj/worker-base/input_watch.obj" "obj/compat/input_transport.obj")
 worker_unit("obj/tests/worker_task_observation.obj" "${NTVDM_REPO}/test/ntvdm-exe/softpc/worker_task_observation_test.c" "${profile_49}")
 worker_link("worker-task-observation-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib"
   INPUTS "obj/tests/worker_task_observation.obj" "obj/adapter-softpc/task_observation.obj")
-worker_unit("obj/tests/worker_input_watch.obj" "${NTVDM_REPO}/test/worker-base/worker_input_watch_test.c" "${profile_49}")
-worker_link("worker-input-watch-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib"
-  INPUTS "obj/tests/worker_input_watch.obj" "worker-base.lib" "lib-pipe.lib" "lib-process-observation.lib" "lib-file.lib" "common-codec.lib" "common-console.lib")
+worker_unit("obj/tests/worker_base_input_watch.obj" "${NTVDM_REPO}/test/worker-base/input_watch_test.c" "${profile_49}")
+worker_link("worker-base-input-watch-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib"
+  INPUTS "obj/tests/worker_base_input_watch.obj" "worker-base.lib" "lib-pipe.lib" "lib-process-observation.lib" "lib-file.lib" "common-codec.lib" "common-console.lib")
 include("../SourceProjection.cmake")
 ntvdm_source_projection(worker-close.inc "${NTVDM_REPO}/src/ntvdm-exe/win32/worker_lifecycle.c"
   "/* Process lifecycle" "DWORD ntvdm_worker_lifecycle_fault_event" "" TRUE)

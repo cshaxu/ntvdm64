@@ -1,0 +1,16 @@
+before,after,action
+src/frontend-base/README.md,src/frontend-base/README.md,retain
+src/frontend-base/channel.c,src/frontend-base/channel.c,retain
+src/frontend-base/channel.h,src/frontend-base/service_interface.h,split
+src/frontend-base/channel.h,src/frontend-base/channel_internal.h,split
+src/frontend-base/service.c,src/frontend-base/service.c,retain
+src/worker-base/README.md,src/worker-base/README.md,retain
+src/worker-base/connection.c,src/worker-base/channel.c,move
+src/worker-base/connection.h,src/worker-base/channel_interface.h,move
+src/worker-base/input_watch.c,src/worker-base/input_watch.c,retain
+src/worker-base/input_watch.h,src/worker-base/input_watch_interface.h,move
+test/frontend-base/channel_test.c,test/frontend-base/channel_test.c,retain
+test/frontend-base/service_test.c,test/frontend-base/service_test.c,retain
+test/worker-base/connection_test.c,test/worker-base/channel_test.c,move
+test/worker-base/input_watch_join_test.c,test/worker-base/input_watch_join_test.c,retain
+test/worker-base/worker_input_watch_test.c,test/worker-base/input_watch_test.c,move

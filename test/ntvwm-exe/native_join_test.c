@@ -4,7 +4,7 @@
 #include "ntvwm-exe/console_state.h"
 #include "ntvwm-exe/presentation.h"
 #include "compat/console/publication_interface.h"
-#include "worker-base/input_watch.h"
+#include "worker-base/input_watch_interface.h"
 #include "native-membership-owner.inc"
 #include "native-guard-owner.inc"
 static ntvwm_console_guard storage;

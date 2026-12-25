@@ -116,6 +116,15 @@ runtime fixture directories such as `O:/winnt/tests` are a separate contract.
 
 ## Component symmetry
 
+E peers use flat frontend-base and worker-base owners. Pair channel.c
+with channel_test.c on each side and qualify channel_open and
+channel_close by owner. The frontend service owns its reader through
+channel_internal.h. Only the service interface is public. Workers expose
+their channel and input watch separately. Neither peer includes or links
+the other. NTVDM composes both roles. NTCON consumes only the frontend
+role and NTVWM only the worker role. Prefix helpers with the owner and
+insert test_ for test code. Keep production signatures on test doubles.
+
 For lib-win32, pair src and test by lower-case hyphenated module.
 Use lower_snake_case stems and expose only role_interface.h contracts
 across module boundaries. An interface must not import private headers.

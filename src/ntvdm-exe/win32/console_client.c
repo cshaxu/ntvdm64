@@ -4,8 +4,8 @@
 #include "compat/console/publication_interface.h"
 #include "common/base-srv/base_rpc_client_interface.h"
 #include "common/protocol/frontend_protocol_interface.h"
-#include "worker-base/connection.h"
-#include "worker-base/input_watch.h"
+#include "worker-base/channel_interface.h"
+#include "worker-base/input_watch_interface.h"
 
 extern void host_ica_lock(void), host_ica_unlock(void), DoMouseInterrupt(void);
 typedef struct {
@@ -24,7 +24,7 @@ static DWORD transition(void *ctx, compat_console_activation_operation op)
     DWORD decision = COMMON_PROTOCOL_WORKER_IO_KEEP, error;
     switch (op) {
     case COMPAT_CONSOLE_ACTIVATION_OPEN:
-        error = worker_base_io_open(&io->pipe, &io->peer, &a->ready, &io->generation);
+        error = worker_base_channel_open(&io->pipe, &io->peer, &a->ready, &io->generation);
         if (!error && !c->root) error = common_base_srv_client_worker_frontend_capability(&c->root);
         return error;
     case COMPAT_CONSOLE_ACTIVATION_CHECK_PAUSE:
@@ -32,7 +32,7 @@ static DWORD transition(void *ctx, compat_console_activation_operation op)
         a->release_pending = decision != COMMON_PROTOCOL_WORKER_IO_KEEP;
         return error;
     case COMPAT_CONSOLE_ACTIVATION_CLOSE:
-        return worker_base_io_close(&a->released_pipe, &a->released_peer, &a->ready);
+        return worker_base_channel_close(&a->released_pipe, &a->released_peer, &a->ready);
     case COMPAT_CONSOLE_ACTIVATION_BIND_INPUT: return worker_base_input_watch_bind(c->watch, a->ready);
     case COMPAT_CONSOLE_ACTIVATION_UNBIND_INPUT: return worker_base_input_watch_bind(c->watch, NULL);
     default: return ERROR_INVALID_FUNCTION;

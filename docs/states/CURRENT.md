@@ -2,33 +2,37 @@
 
 ## Current Work
 
-**Active: M0 T516 S5** — D layer Common ownership and permanent checks.
+**Active: M0 T516 S6** — E layer peer ownership and permanent checks.
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T516 S5 Ordinary Mode, P4 |
+| Identifier Mode | M0 T516 S6 Ordinary Mode, P4 |
 | Candidate Proposal | [Component governance](../proposals/proposal-component-symmetry-001.md) |
-| Admission And Approval | Owner closed S4 and approved S5 including Large and push. |
-| Objective | Govern Common contracts, implementations and tests and enforce ownership through the normal gate. |
+| Admission And Approval | Owner closed S5 and approved S6 including Large and push. |
+| Objective | Align both channel roles, separate service and input lifetimes, enforce peer boundaries. |
 | Non-goals | Frozen trees, vendor internals, functional changes, wire or export changes. |
-| Reference Baseline | ec64706608, SoftPC 6bfbb8ddca2a. |
-| Files And ABI Surface | src/common, test/common, consumers, build and gates. Keep external bindings. |
+| Reference Baseline | fb81a21bc5, SoftPC 6bfbb8ddca2a. |
+| Files And ABI Surface | frontend-base, worker-base, consumers, build and gates. Keep external bindings. |
 | Applicable Rules | Execution, architecture, coding, documentation and source policy. |
-| Verification | Positive and negative checks, all layers Large (D contracts and shared gate infrastructure), dual hashes and remote. |
+| Verification | Positive and negative checks, all layers Large (shared build and gate infrastructure), dual hashes and remote. |
 | Expected Markers | No stale consumers, test coverage preserved, version 0.0.516. |
 | Asset Needs | Existing owned host and guest fixtures. |
 | Reporting Requirements | Name and path map, exceptions, scope, delivery and limitations. |
 | Stop Conditions | Missing binding, excluded edits, regression or publication failure. |
 | Exit Criteria | Scoped gates, reviewed diff, publish, commit and push. |
-| Original Owner Request | Align the Common components with SoftPC and establish permanent gates. |
+| Original Owner Request | Align both E components with SoftPC and establish permanent gates. |
 | Similar-Issue Sweep | Build graph, fixtures, cross-owner includes and names. |
 
-## S5 Verification
+## S6 Verification
 
-[Common mappings and delivery](../etc/evidence/t516-s5.md).
-t516s5b Large passed 52/52 with 1040 unit runs. Both destinations verified. S5 awaits owner closure.
+[Peer contracts and delivery](../etc/evidence/t516-s6.md).
+t516s6a Large passed 52/52 with 1042 unit runs. Both destinations verified. S6 awaits owner closure.
+
+## S5 Closure Record
+
+[S5](../etc/evidence/t516-s5.md) fb81a21bc5, t516s5b Large 52/52, 1040 units.
 
 ## S4 Closure Record
 

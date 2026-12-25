@@ -1,6 +1,6 @@
 /* Controlled queue fixture has no live worker or text-video renderer. */
 #include <windows.h>
-#include "worker-base/connection.h"
+#include "worker-base/channel_interface.h"
 #include "ntvdm-exe/win32/worker_lifecycle.h"
 
 DWORD ntvdm_worker_lifecycle_fault_event(HANDLE *event)
@@ -12,9 +12,9 @@ DWORD common_base_srv_client_worker_shutdown_event(HANDLE *event)
 { if (event) *event = NULL; return ERROR_NOT_SUPPORTED; }
 DWORD common_base_srv_client_worker_io_checkpoint(DWORD reason, DWORD request, DWORD *decision)
 { (void)reason; (void)request; (void)decision; return ERROR_NOT_SUPPORTED; }
-DWORD worker_base_io_open(HANDLE *pipe, HANDLE *peer, HANDLE *ready, DWORD *generation)
+DWORD worker_base_channel_open(HANDLE *pipe, HANDLE *peer, HANDLE *ready, DWORD *generation)
 { (void)pipe; (void)peer; (void)ready; (void)generation; return ERROR_NOT_SUPPORTED; }
-DWORD worker_base_io_close(HANDLE *pipe, HANDLE *peer, HANDLE *ready)
+DWORD worker_base_channel_close(HANDLE *pipe, HANDLE *peer, HANDLE *ready)
 { (void)pipe; (void)peer; (void)ready; return ERROR_NOT_SUPPORTED; }
 
 /* This controlled queue never enters CCPU/ICA. Keep the production composition

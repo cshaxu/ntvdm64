@@ -21,7 +21,7 @@ boundaries, not an import or a full mirror-diff audit in this S.
   creation profiles already use suspended creation, authenticated reservation,
   pre-resume resource preparation and failure rollback. Its transient startup
   Job is disarmed before Resume; it is not descendant observation/lifetime kill.
-- [worker-base connection](../../../src/worker-base/connection.c): NTVDM and
+- [worker-base connection](../../../src/worker-base/channel.c): NTVDM and
   NTVWM share broker connect/watch/disconnect and I/O acquire/release RPCs.
   NTVDM bootstrap/console client and NTVWM main are actual callers.
 - [frontend_registry](../../../src/ntsrv-exe/opennt/source/frontend_registry.c):

@@ -1,7 +1,7 @@
-#include "channel.h"
+#include "channel_internal.h"
 #include "common/protocol/frontend_lifecycle_interface.h"
 
-static DWORD request(frontend_base_service *s) {
+static DWORD frontend_base_service_request(frontend_base_service *s) {
     HANDLE worker;
     DWORD id,error=s->ops->prepare_requests ? s->ops->prepare_requests(s->key) : 0;
     if(error || WaitForSingleObject(s->stop,0)==WAIT_OBJECT_0)return error;
@@ -9,12 +9,12 @@ static DWORD request(frontend_base_service *s) {
     if(error==ERROR_NOT_FOUND)
         return s->reader && WaitForSingleObject(s->reader,0)==WAIT_OBJECT_0 ? ERROR_PIPE_NOT_CONNECTED : 0;
     if(error)return error;
-    if(id)return frontend_base_channel_start(s,id,worker);
-    error=frontend_base_channel_stop(s);
+    if(id)return frontend_base_channel_open(s,id,worker);
+    error=frontend_base_channel_close(s);
     return error ? error : common_base_srv_client_frontend_notice(s->key,COMMON_PROTOCOL_FE_NOTICE_DETACHED);
 }
 
-static DWORD WINAPI pump(void *context) {
+static DWORD WINAPI frontend_base_service_pump(void *context) {
     frontend_base_service *s=context;
     DWORD fault=0,returned=0;
     for(;;){
@@ -31,7 +31,7 @@ decide:
             if(!returned && s->ops->retirement)error=s->ops->retirement(s->context,s->key,action);
             returned=action==COMMON_PROTOCOL_FRONTEND_RETIRE_RETURN_CONSOLE;
         }else if(!error && action)error=ERROR_INVALID_DATA;
-        else if(!error && wake>=WAIT_OBJECT_0+3)error=request(s);
+        else if(!error && wake>=WAIT_OBJECT_0+3)error=frontend_base_service_request(s);
         if(!error)continue;
         if(fault || common_base_srv_client_frontend_notice(s->key,COMMON_PROTOCOL_FE_NOTICE_CLOSE) || returned)break;
         fault=error;
@@ -45,7 +45,7 @@ DWORD frontend_base_service_start(frontend_base_service *s) {
     if(!s || !s->key || !s->ops || !s->notification || !s->broker || !s->changed || !s->input_ready)
         return ERROR_INVALID_PARAMETER;
     if(!(s->stop=CreateEventW(NULL,TRUE,FALSE,NULL)))return GetLastError();
-    if((s->thread=CreateThread(NULL,0,pump,s,0,NULL)))return 0;
+    if((s->thread=CreateThread(NULL,0,frontend_base_service_pump,s,0,NULL)))return 0;
     DWORD error=GetLastError();
     CloseHandle(s->stop);
     return error;
@@ -53,7 +53,7 @@ DWORD frontend_base_service_start(frontend_base_service *s) {
 DWORD frontend_base_service_stop(frontend_base_service *s) {
     if(!s || !s->thread)return 0;
     if(!SetEvent(s->stop) || WaitForSingleObject(s->thread,INFINITE)!=WAIT_OBJECT_0)return GetLastError();
-    DWORD error=frontend_base_channel_stop(s);
+    DWORD error=frontend_base_channel_close(s);
     if(!error){CloseHandle(s->thread);CloseHandle(s->stop);s->thread=NULL;}
     return error;
 }

@@ -1,6 +1,6 @@
 # Worker Base
 
-NTVDM and NTVWM share two mechanisms. Connection opens a broker grant and
+NTVDM and NTVWM share two mechanisms. The channel opens a broker grant and
 releases it only after local I/O has drained. Release refusal leaves ownership
 unchanged. Neither worker can grant itself the frontend.
 

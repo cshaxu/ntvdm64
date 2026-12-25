@@ -24,5 +24,3 @@ typedef struct frontend_base_service {
 } frontend_base_service;
 DWORD frontend_base_service_start(frontend_base_service *);
 DWORD frontend_base_service_stop(frontend_base_service *);
-DWORD frontend_base_channel_start(frontend_base_service *,DWORD,HANDLE);
-DWORD frontend_base_channel_stop(frontend_base_service *);

@@ -1,0 +1,6 @@
+old,new
+frontend-base-channel-test,frontend-base-channel-test
+frontend-base-service-test,frontend-base-service-test
+worker-io-connection,worker-base-channel
+worker-input-watch-test,worker-base-input-watch-test
+input-watch-join,worker-base-input-watch-join

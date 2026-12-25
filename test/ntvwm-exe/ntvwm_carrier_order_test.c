@@ -6,8 +6,8 @@
 #include "common/protocol/frontend_protocol_interface.h"
 #include "ntvwm-exe/console_state.h"
 #include "ntvwm-exe/presentation.h"
-#include "worker-base/connection.h"
-#include "worker-base/input_watch.h"
+#include "worker-base/channel_interface.h"
+#include "worker-base/input_watch_interface.h"
 #include "ntvwm-exe/execution.h"
 #include "native-membership-owner.inc"
 #include "native-release-io.inc"
@@ -32,7 +32,7 @@ DWORD ntvwm_presentation_end(ntvwm_presentation *p)
 DWORD ntvwm_presentation_flush(ntvwm_presentation *p)
 { (void)p;record('F');return paint_error; }
 void ntvwm_presentation_close(ntvwm_presentation *p){(void)p;record('P');}
-DWORD worker_base_io_close(HANDLE *pipe,HANDLE *peer,HANDLE *ready)
+DWORD worker_base_channel_close(HANDLE *pipe,HANDLE *peer,HANDLE *ready)
 { (void)pipe;(void)peer;(void)ready;record('R');return 0; }
 DWORD ntvwm_console_hide(HWND window){(void)window;record('H');return hide_error;}
 void compat_console_ntvwm_trace_error(const char *stage,DWORD operation,DWORD error)

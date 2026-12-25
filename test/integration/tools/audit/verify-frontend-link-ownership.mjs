@@ -23,7 +23,7 @@ function workerRole(text) {
         'Worker Base cannot compose a frontend role');
 }
 for (const file of sources('worker-base')) workerRole(read(file));
-for (const sample of ['#include "frontend-base/service.h"', '#include "common/base-srv/frontend_client_interface.h"',
+for (const sample of ['#include "frontend-base/service_interface.h"', '#include "common/base-srv/frontend_client_interface.h"',
     'common_base_srv_client_register_embedded_frontend(location,key,notify,changed);']) {
     assert.throws(() => workerRole(sample), /cannot compose a frontend role/);
 }

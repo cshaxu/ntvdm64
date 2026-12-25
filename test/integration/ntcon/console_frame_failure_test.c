@@ -2,6 +2,7 @@
  * resource acquisition still executes the real retirement operation. */
 #include <windows.h>
 #include "kvm/session/session_interface.h"
+#include "frontend-base/channel_internal.h"
 #include "lib/console-broker/console_interface.h"
 #include "kvm/base/publisher_interface.h"
 #include <stdlib.h>
@@ -163,6 +164,6 @@ static void test_projection_failure_pipe(BOOL batch)
     CHECK(!PeekNamedPipe(peer,NULL,0,NULL,&available,NULL) && GetLastError()==ERROR_BROKEN_PIPE);
     CHECK(!s->video.pending && !fail_capture);
     cell_is(s->grid.cells,0,L'P',7);
-    CHECK(!frontend_base_channel_stop(&scope));
+    CHECK(!frontend_base_channel_close(&scope));
     CloseHandle(peer);peer=NULL;
 }

@@ -1,5 +1,5 @@
 #pragma once
-#include "frontend-base/channel.h"
+#include "frontend-base/service_interface.h"
 
 typedef struct frontend_session frontend_session;
 DWORD frontend_session_create(frontend_session **out);

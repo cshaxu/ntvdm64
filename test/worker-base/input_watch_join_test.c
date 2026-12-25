@@ -1,7 +1,7 @@
-#include "worker-base/input_watch.h"
+#include "worker-base/input_watch_interface.h"
 #include "../support/thread_join_fixture.h"
-static void delete_lock(CRITICAL_SECTION *lock) { (void)lock; }
-#define DeleteCriticalSection delete_lock
+static void worker_base_test_delete_lock(CRITICAL_SECTION *lock) { (void)lock; }
+#define DeleteCriticalSection worker_base_test_delete_lock
 #include "worker-base/input_watch.c"
 
 int main(void)

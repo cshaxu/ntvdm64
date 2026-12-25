@@ -1,12 +1,12 @@
 # Explicit source and link composition; no reference graph is consumed.
 set(native_flags "${family_flags} /I \"${NTVDM_REPO}/src\" /I obj/basesrv")
 include(base-srv.cmake)
-family_unit("obj/worker-base/connection.obj" "${NTVDM_REPO}/src/worker-base/connection.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
-family_unit("obj/worker-base/publication.obj" "${NTVDM_REPO}/src/compat/console/publication.c" "${family_flags} /std:c11 /I \"${NTVDM_REPO}/src\" /O2")
+family_unit("obj/worker-base/channel.obj" "${NTVDM_REPO}/src/worker-base/channel.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
+family_unit("obj/compat/publication.obj" "${NTVDM_REPO}/src/compat/console/publication.c" "${family_flags} /std:c11 /I \"${NTVDM_REPO}/src\" /O2")
 family_unit("obj/worker-base/input_watch.obj" "${NTVDM_REPO}/src/worker-base/input_watch.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
 family_unit("obj/adapter-softpc/task_observation.obj" "${NTVDM_REPO}/src/ntvdm-exe/softpc/task_observation.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
 family_archive("worker-base.lib"
-  "obj/worker-base/connection.obj" "obj/worker-base/publication.obj" "obj/worker-base/input_watch.obj")
+  "obj/worker-base/channel.obj" "obj/compat/publication.obj" "obj/worker-base/input_watch.obj")
 family_unit("obj/tests/worker_task_observation.obj" "${NTVDM_REPO}/test/ntvdm-exe/softpc/worker_task_observation_test.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
 family_image("worker-task-observation-test.exe" "/nologo /machine:x64 /subsystem:console /opt:ref"
   "obj/tests/worker_task_observation.obj" "obj/adapter-softpc/task_observation.obj" "kernel32.lib")

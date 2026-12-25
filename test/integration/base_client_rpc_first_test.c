@@ -18,7 +18,7 @@ static const common_frontend_key forged_frontend={0x7fffffff,0x7fffffff};
 #include "compat/base/base_client_interface.h"
 #include "compat/base/base_transport_interface.h"
 #include "common/base-srv/base_rpc_client_interface.h"
-#include "worker-base/connection.h"
+#include "worker-base/channel_interface.h"
 #include "ntvwm-exe/next_command.h"
 #include "common/base-srv/launcher_interface.h"
 #include "compat/console/console_io_interface.h"

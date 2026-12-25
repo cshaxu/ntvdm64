@@ -8,6 +8,15 @@ const compat = new Set('base server command console guest-fs guest-memory worker
 const modules = new Set('crt-compat file handle pipe process-hook process-image process-launch process-observation rpc thread'.split(' '));
 const common = new Set('base-srv codec guest-memory native-hook protocol rpc'.split(' '));
 const owners = new Map([['lib-win32', modules], ['compat', compat], ['common', common]]);
+// Each E role is a flat owner. Both implement a channel. Only the worker
+// exposes it to consumers, and only the frontend provides a service.
+const roles = new Map([
+  ['frontend-base', ['channel', 'service']],
+  ['worker-base', ['channel', 'input_watch']],
+]);
+function roleHeader(owner, unit) {
+  return unit + (owner === 'frontend-base' && unit === 'channel' ? '_internal.h' : '_interface.h');
+}
 const vendor = 'src/lib-win32/process-hook/minhook/';
 const excluded = /^(?:(?:src|test)\/(?:lib|kvm)|src\/(?:mvdm-(?:guest|host|templates)|non-mvdm))\//;
 const mirrorTest = /^test\/(?:non-mvdm|mvdm-host)\//;
@@ -23,7 +32,7 @@ for (const [layer, roots] of [
     testOwners.set('test/' + layer + '/' + dir, owner);
   }
 }
-const owned = /^(src|test)\/(?:lib-win32|compat|common)\//;
+const owned = /^(src|test)\/(?:lib-win32|compat|common|frontend-base|worker-base)\//;
 const cSource = /\.(?:c|h|inc|cpp|hpp|cxx|inl|cc)$/i;
 const stem = /^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$/;
 
@@ -38,6 +47,11 @@ const bindings = {
 };
 // White-box MinHook tests and their private guard/patch fixtures.
 const edges = {
+  // Only these composition tests drive or substitute the private channel.
+  'test/integration/ntcon/console_frame_failure_test.c': ['src/frontend-base/channel_internal.h'],
+  'test/integration/ntcon/console_channel_lifetime_test.c': ['src/frontend-base/channel_internal.h'],
+  'test/integration/native-console/frontend_scope_lifetime_test.c': ['src/frontend-base/channel_internal.h'],
+  'test/worker-base/input_watch_join_test.c': ['test/support/thread_join_fixture.h'],
   // These CPU tests exercise the worker-owned session and guest-memory bridge.
   'test/mvdm-host/softpc-new/base/ccpu386/ccpu_spc486_test.c': [
     'src/ntvdm-exe/session/session.h', 'src/ntvdm-exe/softpc/include/mvdm_softpc_guest_memory.h'],
@@ -69,6 +83,7 @@ const mocks = {
   'rpc/peer_test.c': 'RpcServerInqCallAttributesW GetProcessId WaitForSingleObject',
 };
 for (const [file, names] of Object.entries(mocks)) bindings['test/lib-win32/' + file] = ['SDK mock', names];
+bindings['test/worker-base/input_watch_join_test.c'] = ['SDK mock', 'DeleteCriticalSection'];
 
 // Mirror includes and forced ABI headers have fixed spellings. A pinned
 // filename is an interface, not a blanket exception for its declarations.
@@ -157,7 +172,8 @@ function declarations(code, check) {
 function symbols(file, code, report, contracts, peers) {
   const [tree, layer, owner] = file.split('/');
   const module = fixed.get(file) ?? testOwners.get(path.dirname(file)) ?? owner;
-  const prefix = (layer + '_' + module).replaceAll('-', '_') + (tree === 'test' ? '_test_' : '_');
+  const ownerPrefix = (roles.has(layer) ? layer : layer + '_' + module).replaceAll('-', '_') + '_';
+  const prefix = ownerPrefix + (tree === 'test' ? 'test_' : '');
   const pending = new Map(reserved.get(file));
   const [reason, names] = bindings[file] ?? [];
   const unused = new Set(names?.split(' '));
@@ -177,6 +193,14 @@ function symbols(file, code, report, contracts, peers) {
         return;
       }
       if (tree === 'src') contracts.add(name);
+    }
+    if (!upper && roles.has(layer)) {
+      if (tree === 'test' && (name.startsWith('common_base_srv_client_') ||
+          name.startsWith(ownerPrefix) && !name.startsWith(prefix))) {
+        peers.push({file, name, report});
+        return;
+      }
+      if (tree === 'src' && file.endsWith('.h')) contracts.add(name);
     }
     const lower = upper ? name.toLowerCase() : name;
     if (!lower.startsWith(prefix) || !stem.test(lower.slice(prefix.length)) || (upper && name !== name.toUpperCase()))
@@ -231,7 +255,7 @@ function imports(file, code, paths, report, generated) {
       if (file.startsWith('src/compat/') && /^lib\/.+_interface\.h$/.test(ref)) continue;
       // The gdpvar assembly header belongs to the generated C2 consuming unit.
       if (file === 'src/compat/xp-abi/gdpvar.h' && ref === 'mvdm-host/softpc.new/base/cvidc/gdpvar.h') continue;
-      if (choices.some(item => owned.test(item.toLowerCase())) && /(?:lib-win32|compat|common)\//i.test(ref) ||
+      if (choices.some(item => owned.test(item.toLowerCase())) && /(?:lib-win32|compat|common|frontend-base|worker-base)\//i.test(ref) ||
           owned.test(file) && (ref.includes('/') || operand.startsWith('"'))) report('unresolved include ' + ref);
       continue;
     }
@@ -252,10 +276,14 @@ function imports(file, code, paths, report, generated) {
     const [, provider, role] = actual.split('/');
     if (tree === 'src' && actual.startsWith('test/')) report('production imports test ' + actual);
     if (unused.delete(actual)) continue;
-    if (!owned.test(actual) || layer === 'lib-win32' && provider !== layer ||
+    if (roles.has(provider) && layer !== provider &&
+        (owned.test(file) || mirrorTest.test(file) || tree === 'src' && layer !== 'ntvdm-exe' &&
+          layer !== (provider === 'frontend-base' ? 'ntcon-exe' : 'ntvwm-exe'))) {
+      report('invalid role dependency ' + actual);
+    } else if (!owned.test(actual) || layer === 'lib-win32' && provider !== layer ||
         (layer === 'compat' || mirrorTest.test(file)) && provider === 'common') {
       report('outward include ' + actual);
-    } else if (layer !== provider || module !== role || file.endsWith('_interface.h') || fixed.has(file)) {
+    } else if (layer !== provider || !roles.has(layer) && module !== role || file.endsWith('_interface.h') || fixed.has(file)) {
       if (!fixed.has(actual) && (!actual.endsWith('_interface.h') || actual.startsWith(vendor))) report('private include ' + actual);
     }
   }
@@ -409,6 +437,47 @@ function commonRegistrations(files, failures) {
       !files.get(protocol + 'service.acf')?.includes('#include "service.idl"')) failures.push('invalid service layout import');
 }
 
+function roleRegistrations(files, failures, contracts) {
+  const graph = name => (files.get('tools/build/' + name) ?? '').replace(/#.*/g, '');
+  const worker = graph('worker/units.cmake');
+  for (const [owner, units] of roles) {
+    const frontend = owner === 'frontend-base';
+    const native = graph('native-family/' + (frontend ? 'frontend' : 'worker') + '.cmake');
+    const peer = frontend ? 'worker-base' : 'frontend-base';
+    for (const action of ['open', 'close']) {
+      const name = owner.replace('-', '_') + '_channel_' + action;
+      if (!contracts.has(name)) failures.push('missing paired channel operation ' + name);
+    }
+    for (const unit of units) {
+      const source = 'src/' + owner + '/' + unit;
+      const header = 'src/' + owner + '/' + roleHeader(owner, unit);
+      if (!files.has(header)) failures.push('missing role contract ' + header);
+      const test = 'test/' + owner + '/' + unit + '_test.c';
+      if (!files.has(test)) failures.push('missing role test ' + test);
+      const image = owner + '-' + unit.replaceAll('_', '-') + '-test.exe';
+      for (const [kind, code] of [['worker', worker], ['family', native]]) {
+        const object = '"obj/' + owner + '/' + unit + '.obj"';
+        const members = code.split(kind + '_archive("' + owner + '.lib"')[1]?.split(')')[0] ?? '';
+        if (members.includes('obj/' + peer + '/')) failures.push('peer object in ' + owner + ' archive');
+        if (!files.has(source + '.c') || !code.includes(kind + '_unit(' + object + ' "${NTVDM_REPO}/' + source + '.c"') ||
+            !members.includes(object))
+          failures.push('missing ' + kind + ' role source ' + source);
+        if (!frontend && (kind === 'family' || unit === 'channel')) continue;
+        if (!code.includes('/' + test + '"') || !code.includes(kind + (kind === 'family' ? '_image("' : '_link("') + image + '"') ||
+            frontend && !code.split('frontend-base-unit-fixtures')[1]?.split(')')[0].includes(image))
+          failures.push('missing ' + kind + ' role test ' + test);
+      }
+    }
+  }
+  if (!graph('fixtures/CMakeLists.txt').includes('fixture(worker-base-channel CL test/worker-base/channel_test.c src/worker-base/channel.c)'))
+    failures.push('missing worker-base channel fixture');
+  const join = graph('fixtures/window-tests.cmake');
+  if (!files.has('test/worker-base/input_watch_join_test.c') ||
+      !join.includes('fixture(worker-base-input-watch-join CL test/worker-base/input_watch_join_test.c)') ||
+      !join.split('add_custom_target(thread-join-units')[1]?.split(')')[0].includes('worker-base-input-watch-join'))
+    failures.push('missing worker-base input join fixture');
+}
+
 export function verifyComponentSymmetry(files = componentSources()) {
   const contracts = new Set(), peers = [];
   const failures = [], paths = new Map(), pairs = new Set(), generated = new Set();
@@ -427,11 +496,19 @@ export function verifyComponentSymmetry(files = componentSources()) {
     if (excluded.test(file) || file.startsWith(vendor)) continue;
     const report = issue => failures.push(file + ': ' + issue);
     if (owned.test(file.toLowerCase())) {
-      const [tree, layer, module, role, ...extra] = file.split('/');
+      const [tree, layer, module, leaf, ...extra] = file.split('/');
+      const role = roles.has(layer) ? module : leaf;
       if (!owned.test(file)) report('owner casing');
-      if (['README.md', 'CMakeLists.txt'].includes(module) && !role || file === 'test/lib-win32/verify_matrix.mjs' ||
+      if (['README.md', 'CMakeLists.txt'].includes(module) && !leaf || file === 'test/lib-win32/verify_matrix.mjs' ||
           file === 'src/lib-win32/process-hook/LICENSE.win16style') continue;
-      if (fixed.has(file)) {
+      if (roles.has(layer)) {
+        if (leaf) { report('wrong role owner'); continue; }
+        if (tree === 'test') {
+          if (!roles.get(layer).some(name => role === name + '_test.c') &&
+              file !== 'test/worker-base/input_watch_join_test.c') report('unregistered role test');
+        } else if (!roles.get(layer).some(name => role === name + '.c' || role === roleHeader(layer, name)))
+          report('unclassified role source');
+      } else if (fixed.has(file)) {
         if (module === 'xp-abi') pairs.add('src/compat/xp-abi');
       } else if (!owners.get(layer)?.has(module) || !role || extra.length || tree === 'src' && layer === 'compat' && module === 'xp-abi') { report('wrong owner'); continue; }
       if (['README.md', 'CMakeLists.txt'].includes(role)) continue;
@@ -467,6 +544,7 @@ export function verifyComponentSymmetry(files = componentSources()) {
   for (const {name, report} of peers)
     if (!contracts.has(name)) report('wrong symbol ' + name + ', missing provider');
   commonRegistrations(files, failures);
+  roleRegistrations(files, failures, contracts);
   registrations(files, failures);
   compatRegistrations(files, failures);
   mirrorRegistrations(files, failures);
@@ -479,5 +557,5 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   if (issues.length) {
     console.error(issues.join('\n'));
     process.exitCode = 1;
-  } else console.log('Component symmetry passed for lib-win32, compat, mirror tests and common.');
+  } else console.log('Component symmetry passed for lib-win32, compat, mirror tests, common, frontend-base and worker-base.');
 }

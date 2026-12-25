@@ -1,5 +1,5 @@
 #pragma once
-#include "frontend-base/channel.h"
+#include "frontend-base/service_interface.h"
 #include "common/protocol/frontend_instance_interface.h"
 
 /* A single command owns this object until retirement joins its callbacks. */
