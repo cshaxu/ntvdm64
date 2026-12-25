@@ -39,7 +39,8 @@ static BOOL MidiVolumeSet;
 
 typedef struct {
     //ULONG Time;
-    ULONG Length;
+    USHORT Length;
+    BYTE Status, SysEx;
 } CMDHDR;
 
 void
@@ -156,8 +157,46 @@ Return Value:
     }
 }
 
-void ResetMidiParser(void)
+// The active port builds in the XP ring. Park only its unfinished record
+// when the other port takes over. Complete records never move.
+typedef struct {
+    LONG left, status, length, used;
+} MIDI_STATE;
+static MIDI_STATE Parked;
+static BYTE Fragment[sizeof(CMDHDR) + 128], OutputStatus;
+static BOOL DspActive;
+
+static void SelectMidi(BOOL dsp)
 {
+    MIDI_STATE current = {BytesLeft, RunningStatus, LastCommandLength, 0};
+    LONG i;
+    if (dsp == DspActive) return;
+    if (BytesLeft)
+        current.used = (NextData - LastCommand + MIDI_BUFFER_SIZE) % MIDI_BUFFER_SIZE;
+    for (i = 0; i < current.used || i < Parked.used; ++i) {
+        LONG pos = (LastCommand + i) % MIDI_BUFFER_SIZE;
+        BYTE temp = MidiBuffer[pos];
+        MidiBuffer[pos] = Fragment[i];
+        Fragment[i] = temp;
+    }
+    BytesLeft = Parked.left;
+    RunningStatus = Parked.status;
+    LastCommandLength = Parked.length;
+    NextData = (LastCommand + Parked.used) % MIDI_BUFFER_SIZE;
+    Parked = current;
+    DspActive = dsp;
+}
+
+void ResetDspMidi(void)
+{
+    SelectMidi(FALSE);
+    Parked.left = Parked.status = Parked.used = 0;
+}
+
+static void ResetMidiParser(void)
+{
+    SelectMidi(FALSE);
+    OutputStatus = 0;
     NextData = LastCommand = NextCopyPosition = 0;
     BytesLeft = RunningStatus = 0;
 }
@@ -191,6 +230,9 @@ Return Value:
     dprintf2(("Resetting MIDI device"));
     if (HMidiOut) {
 
+        if (MMSYSERR_NOERROR != MidiResetProc(HMidiOut)) {
+            dprintf1(("Unable to reset MIDI out device"));
+        }
         //
         // Make sure all the headers are done playing
         //
@@ -202,14 +244,6 @@ Return Value:
             } else {
                 i++;
             }
-        }
-
-        //
-        // Now reset the MIDI out device
-        //
-
-        if (MMSYSERR_NOERROR != MidiResetProc(HMidiOut)) {
-            dprintf1(("Unable to reset MIDI out device"));
         }
     }
     dprintf2(("MIDI device reset"));
@@ -331,6 +365,7 @@ Return Value:
 
     if (HMidiOut) {
 
+        ResetDspMidi();
         ResetMidiParser();
 #line 323
         Alignment = sizeof(CMDHDR) + 4 - 1;
@@ -353,8 +388,9 @@ Return Value:
     return rc;
 }
 
-VOID
-BufferMidi(
+static VOID
+BufferMidiInput(
+    BOOL dsp,
     BYTE data
     )
 
@@ -381,6 +417,9 @@ Return Value:
     LONG i;
     CMDHDR *header;
     LONG endPtr;
+    BOOL sysex;
+
+    SelectMidi(dsp);
 
     if (BytesLeft) {
         if (data >= 0xf8) {
@@ -419,6 +458,7 @@ Return Value:
 
                 header = (CMDHDR *) ToBufferAddr(i);
                 header->Length = 1;
+                header->Status = header->SysEx = 0;
                 i += sizeof(CMDHDR);
                 ToBufferIndex(i);
                 MidiBuffer[i] = data;
@@ -509,6 +549,7 @@ Return Value:
     }
 
     if (BytesLeft == 0) {
+        sysex = data == 0xf0 || (RunningStatus == 0xf0 && (data < 0x80 || data == 0xf7));
 
         //
         // We are starting a new MIDI command.
@@ -615,7 +656,9 @@ Return Value:
         LastCommand = NextData;
 
         header = (CMDHDR *)ToBufferAddr(NextData);
-        header->Length = BytesLeft;
+        header->Length = (USHORT)BytesLeft;
+        header->Status = (BYTE)RunningStatus;
+        header->SysEx = (BYTE)sysex;
 
         NextData += sizeof(CMDHDR);
         ToBufferIndex(NextData);
@@ -654,6 +697,17 @@ SendDownAChunk:
     return;
 }
 
+VOID BufferMidi(BYTE data)
+{
+    BufferMidiInput(FALSE, data);
+}
+
+void BufferDspMidi(BYTE data)
+{
+    if (!HMidiOut && (!MidiInitialized || !OpenMidiDevice(0))) return;
+    BufferMidiInput(TRUE, data);
+}
+
 DWORD
 MidiCopyMessages (
     PUCHAR Buffer
@@ -682,6 +736,7 @@ Return Value:
     dprintf3(("Midi: copy messages"));
     while (NextCopyPosition != LastCommand) {
         header = (CMDHDR *)ToBufferAddr(NextCopyPosition);
+        if (!header->SysEx) break;
         length = header->Length;
 
         //
@@ -749,7 +804,7 @@ Return Value:
             header = (CMDHDR *)ToBufferAddr(NextCopyPosition);
             length = header->Length;
 
-            if (length <= 3) {
+            if (length <= 3 && !header->SysEx) {
 
                 //
                 // if we can handle the midi request with short message,
@@ -758,6 +813,10 @@ Return Value:
 
                 pData = (DWORD *)((PUCHAR)header + sizeof(CMDHDR));
                 midiData = *pData;
+                if ((BYTE)midiData < 0x80 && OutputStatus != header->Status)
+                    midiData = (midiData << 8) | header->Status;
+                if ((BYTE)midiData < 0xf8)
+                    OutputStatus = header->Status;
                 MidiShortMsgProc(HMidiOut, midiData);
                 NextCopyPosition += sizeof(CMDHDR) + 4;
 
@@ -788,7 +847,8 @@ Return Value:
                 //
 
                 dprintf3(("Midi data received"));
-                MidiHdrs[i]->dwBytesRecorded = MidiCopyMessages(MidiHdrs[i]->lpData);
+                OutputStatus = 0;
+                MidiHdrs[i]->dwBufferLength = MidiHdrs[i]->dwBytesRecorded = MidiCopyMessages((PUCHAR)MidiHdrs[i]->lpData);
 
                 //
                 // Send the MIDI header to MIDI driver
@@ -796,7 +856,6 @@ Return Value:
 
                 dprintf2(("send MIDI data to driver %x",MidiHdrs[i]->dwBytesRecorded ));
                 MidiLongMsgProc(HMidiOut, MidiHdrs[i], sizeof(MIDIHDR));
-                break;
             }
         }
     }

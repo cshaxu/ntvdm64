@@ -46,8 +46,11 @@ static MMRESULT WINAPI open_midi(LPHMIDIOUT out, UINT id, DWORD cb, DWORD arg, D
 }
 static MMRESULT WINAPI midi_header(HMIDIOUT device, LPMIDIHDR hdr, UINT size)
 { (void)device; (void)hdr; (void)size; return MMSYSERR_NOERROR; }
-static MMRESULT WINAPI midi_done(HMIDIOUT device)
-{ (void)device; return MMSYSERR_NOERROR; }
+static unsigned midi_resets, midi_closes;
+static MMRESULT WINAPI midi_reset(HMIDIOUT device)
+{ (void)device; ++midi_resets; return MMSYSERR_NOERROR; }
+static MMRESULT WINAPI midi_close(HMIDIOUT device)
+{ (void)device; ++midi_closes; return MMSYSERR_NOERROR; }
 static DWORD midi_volume, fm_volume;
 static unsigned midi_writes, fm_writes;
 static MMRESULT WINAPI read_midi_volume(HMIDIOUT device, DWORD *value)
@@ -165,9 +168,11 @@ void SoundMidi(BYTE data)
 {
     midi_data=data;
     midi_bytes++;
-    if(HMidiOut)BufferMidi(data);
+    BufferDspMidi(data);
 }
 extern VOID VsbByteOut(WORD, BYTE);
+extern VOID VsbByteIn(WORD, BYTE *);
+extern void SendMidiRequest(void);
 static DWORD last_short;
 static unsigned short_count;
 static MMRESULT WINAPI observe_short(HMIDIOUT device,DWORD message)
@@ -225,6 +230,139 @@ static void start(WORD address,int reverse)
     pDcp->mode[1].all=reverse?0x20:0;
     DspWrite(0x40);DspWrite(0xa6);
     DspWrite(0x14);DspWrite(36);DspWrite(0);
+}
+
+static void mpu(BYTE data) { VsbByteOut(MPU401_DATA_PORT,data); }
+static void dsp_midi(BYTE data)
+{
+    VsbByteOut(BasePort+WRITE_PORT,MIDI_WRITE_POLL);
+    VsbByteOut(BasePort+WRITE_PORT,data);
+}
+static void dsp_reset(void)
+{
+    VsbByteOut(BasePort+RESET_PORT,1);
+    VsbByteOut(BasePort+RESET_PORT,0);
+}
+
+static BYTE captured[513];
+static unsigned captured_bytes, busy_headers;
+static MIDIHDR *busy_midi[4];
+static MMRESULT WINAPI observe_long(HMIDIOUT device, LPMIDIHDR hdr, UINT size)
+{
+    DWORD n=hdr->dwBufferLength;
+    if(device!=HMidiOut || size!=sizeof(*hdr) || !n || n!=hdr->dwBytesRecorded ||
+       captured_bytes>sizeof(captured) || n>sizeof(captured)-captured_bytes) {
+        captured_bytes=sizeof(captured)+1;
+        return MMSYSERR_ERROR;
+    }
+    memcpy(captured+captured_bytes,hdr->lpData,n);
+    captured_bytes+=n;
+    if(busy_headers){
+        hdr->dwFlags|=MHDR_INQUEUE;
+        busy_midi[--busy_headers]=hdr;
+    }
+    return MMSYSERR_NOERROR;
+}
+
+static int check_midi_isolation(void)
+{
+    static const unsigned lengths[]={127,128,129,257,513,2,3};
+    BYTE ack, expected[sizeof(captured)];
+    unsigned i,j;
+    bDevicesActive=TRUE;
+    MidiLongMsgProc=observe_long;
+    short_count=midi_resets=midi_closes=0;
+    VsbByteOut(MPU401_COMMAND_PORT,MPU_PASSTHROUGH_MODE);
+    mpu(0x90);mpu(60);dsp_reset();mpu(127);
+    if(short_count!=1 || last_short!=0x7f3c90)return 141;
+    VsbByteIn(MPU401_DATA_PORT,&ack);
+    if(ack!=0xfe || midi_resets || midi_closes)return 142;
+    dsp_reset();mpu(61);mpu(100);
+    if(short_count!=2 || ((last_short&0xffff)!=0x643d && last_short!=0x643d90))return 143;
+    mpu(0x80);mpu(60);mpu(0xf8);
+    if(short_count!=3 || (last_short&255)!=0xf8)return 144;
+    start(0x4000,0);
+    if(!pending)return 145;
+    complete();dsp_reset();dsp_reset();mpu(64);
+    if(pending || short_count!=4 || last_short!=0x403c80 || midi_resets || midi_closes)return 146;
+    mpu(0x90);mpu(62);dsp_midi(0x91);dsp_midi(63);mpu(101);
+    if(short_count!=5 || last_short!=0x653e90)return 147;
+    dsp_midi(102);
+    if(short_count!=6 || last_short!=0x663f91)return 148;
+    mpu(64);mpu(103);
+    if(short_count!=7 || last_short!=0x674090)return 149;
+
+    /* A second port can change status between the two running data bytes. */
+    mpu(65);dsp_midi(0xc1);dsp_midi(1);mpu(100);
+    if(short_count!=9 || last_short!=0x644190)return 156;
+
+    /* FF silences the host, but DSP can still finish without another MPU command. */
+    dsp_midi(0x81);dsp_midi(63);mpu(0x90);mpu(65);
+    VsbByteOut(MPU401_COMMAND_PORT,MPU_RESET);
+    if(midi_resets!=1 || midi_closes!=1 || HMidiOut || midi_volume!=0x43214321)return 150;
+    dsp_midi(64);
+    if(!HMidiOut || short_count!=10 || last_short!=0x403f81)return 151;
+    VsbByteOut(MPU401_COMMAND_PORT,MPU_PASSTHROUGH_MODE);
+    mpu(104);
+    if(short_count!=10)return 152;
+
+    /* Cross the ring boundary and compare every transmitted SysEx byte. */
+    for(i=0;i<1023;i++){
+        mpu(0x90);mpu((BYTE)(i&127));mpu(127);
+        if(last_short!=(0x7f0090|((i&127)<<8)))return 153;
+    }
+    if(short_count!=1033)return 154;
+    short_count=0;
+    for(i=0;i<sizeof(lengths)/sizeof(lengths[0]);i++){
+        unsigned n=lengths[i];
+        captured_bytes=0;
+        for(j=0;j<n;j++){
+            if(j==n/2){
+                mpu(0xfa);
+                dsp_midi(0x91);dsp_midi(61);
+                dsp_reset();
+                dsp_midi(100);
+            }
+            expected[j]=(BYTE)(!j ? 0xf0 : j==n-1 ? 0xf7 : j&127);
+            mpu(expected[j]);
+        }
+        if(short_count!=i+1 || (last_short&255)!=0xfa ||
+           captured_bytes!=n || memcmp(captured,expected,n))return 155;
+    }
+
+    /* DSP reset preserves the pending fifth record. FF stops the old endpoint. */
+    for(j=0;j<2;j++){
+        captured_bytes=0;
+        busy_headers=4;
+        for(i=0;i<5;i++){
+            mpu(0xf0);mpu((BYTE)i);mpu(1);mpu(0xf7);
+        }
+        if(busy_headers || captured_bytes!=16)return 160;
+        if(!j)dsp_reset();
+        for(i=0;i<4;i++){
+            if(!(busy_midi[i]->dwFlags&MHDR_INQUEUE))return 161;
+            busy_midi[i]->dwFlags&=~MHDR_INQUEUE;
+        }
+        if(!j){
+            SendMidiRequest();
+            if(captured_bytes!=20 || memcmp(captured+16,"\xf0\x04\x01\xf7",4))return 162;
+        }else{
+            VsbByteOut(MPU401_COMMAND_PORT,MPU_RESET);
+            VsbByteOut(MPU401_COMMAND_PORT,MPU_PASSTHROUGH_MODE);
+            mpu(0x90);mpu(60);mpu(101);
+            if(captured_bytes!=16 || last_short!=0x653c90)return 167;
+        }
+    }
+    dsp_midi(0x91);dsp_midi(60);mpu(0x90);mpu(61);
+    DetachMidi();
+    if(!InitializeMidi())return 163;
+    short_count=0;
+    mpu(64);dsp_midi(64);
+    if(short_count)return 164;
+    mpu(0x90);mpu(62);mpu(100);
+    if(short_count!=1 || last_short!=0x643e90)return 165;
+    bDevicesActive=FALSE;
+    return 0;
 }
 /* Use a two-slot ring to force wrap, backpressure and out-of-order returns. */
 static MMRESULT WINAPI accept_pcm(HWAVEOUT device, LPWAVEHDR header, UINT size)
@@ -419,7 +557,8 @@ int main(void)
         /* Exercise the real mixer and WinMM gain path with separate device sinks. */
         MidiOpenProc=open_midi;
         MidiPrepareHeaderProc=MidiUnprepareHeaderProc=midi_header;
-        MidiCloseProc=MidiResetProc=midi_done;
+        MidiCloseProc=midi_close;
+        MidiResetProc=midi_reset;
         HFM=(HMIDIOUT)&fm_volume;
         GetMidiVolumeProc=read_midi_volume;
         SetMidiVolumeProc=write_midi_volume;
@@ -462,6 +601,8 @@ int main(void)
         if(!InitializeMidi())return 113;
         {
             int rc=check_midi_reset();
+            if(rc)return rc;
+            rc=check_midi_isolation();
             if(rc)return rc;
         }
         DetachMidi();

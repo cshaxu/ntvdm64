@@ -11,5 +11,7 @@ Keep other repositories read-only and independent.
 ## Acceptance
 
 Record history, isolation failures, candidate costs and limitations in
-the [audit](../etc/evidence/t517-s1.md). Clean the experiments. Await
-owner approval before changing production, permanent tests or releases.
+the [audit](../etc/evidence/t517-s1.md). Clean the experiments. The owner approved B
+following the audit. Require red and green regressions for stream isolation,
+long SysEx and explicit MPU stop before layered Large delivery.
+Reject fixes exceeding 100 additional charged C2 mirror lines.

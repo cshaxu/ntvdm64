@@ -848,7 +848,7 @@ Return Value:
 
     case MidiOutPoll:
         dprintf0(("wt MIDI Byte"));
-        BufferMidi(data);
+        BufferDspMidi(data);
         DSPWriteState = WriteCommand;
         break;
 
@@ -1209,6 +1209,7 @@ Return Value:
     // Reset state machines
     //
 
+    ResetDspMidi();
     DSPReadState = Reset;
     DSPWriteState = WriteCommand;
 

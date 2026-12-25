@@ -2,30 +2,36 @@
 
 ## Current Work
 
-**Active: M0 T517 S1** — Sound Blaster reset and MIDI isolation.
+**Active: M0 T517 S2** — Sound Blaster reset and MIDI isolation.
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T517 S1 Ordinary Mode, P1-P3 investigation |
+| Identifier Mode | M0 T517 S2 Ordinary Mode, P1-P6 verified, awaiting owner closure |
 | Candidate Proposal | [DSP and MPU isolation](../proposals/proposal-dsp-midi-isolation-001.md), owner admission. |
-| Admission And Approval | Owner requested isolated research only after T516. |
-| Objective | Establish DSP and MPU reset ownership and compare XP, split and reduced-output candidates. |
-| Non-goals | Production changes, formal tests, release, dependency on peer repositories. |
-| Reference Baseline | 80bc68c080, XP a2f6d7c93aa4, SoftPC e30acaf91e0a read-only. |
-| Files And ABI Surface | Audit nt_sb, nt_sbdsp, nt_sbmid and host fixtures. No ABI edits. |
+| Admission And Approval | Owner approved B, including long SysEx and explicit MPU reset. |
+| Objective | Separate input parsing, preserve the shared sink, reset and stream contracts. |
+| Non-goals | No new endpoint, device, thread or peer dependency. |
+| Reference Baseline | c87a5fd6d8, XP a2f6d7c93aa4, SoftPC e30acaf91e0a read-only. |
+| Files And ABI Surface | Sound Blaster host sources, private MIDI prototypes, audio fixtures and mirror ledger. |
 | Applicable Rules | Execution, architecture, coding, documents and source policy. |
 | Verification | Both CPU profiles, real port traffic, submission evidence, mirror and complexity accounting. |
 | Expected Markers | Baseline first, independent stream and lifetime observations. |
 | Asset Needs | Owned copies of available guest and product inputs. |
 | Reporting Requirements | Separate software, synthetic guest and host evidence, cost, limitations and recommendation. |
-| Stop Conditions | Stop before implementation or any shared-state mutation. |
-| Exit Criteria | Deliver report, clean probes and await owner decision. |
-| Original Owner Request | Investigate PCM reset interference with MIDI independently. |
+| Stop Conditions | Reject over 100 additional C2 mirror lines or unverified behavior. |
+| Exit Criteria | Red and green witnesses, from-C2 Large, publication and remote verification. |
+| Original Owner Request | Implement B with minimal XP differences. |
 | Similar-Issue Sweep | Parser state, queued and submitted data, resets, reopen, realtime, SysEx and wrap. |
 
-[P1-P3 report](../etc/evidence/t517-s1.md) delivered. Await implementation approval.
+## S2 Verification
+
+[P1-P6 evidence](../etc/evidence/t517-s2.md). XP parser retained, +91 charged C2 lines. t517s2b Large 51/51 after scoped retry.
+
+## S1 Closure Record
+
+[P1-P3 report](../etc/evidence/t517-s1.md) delivered at c87a5fd6d8. Owner closed S1 and selected B.
 
 ## T516 Closure Record
 

@@ -269,7 +269,8 @@ DetachMidi(
     VOID
     );
 
-void ResetMidiParser(void);
+void ResetDspMidi(void);
+void BufferDspMidi(BYTE data);
 USHORT MixerGetVoiceGain(void);
 USHORT MixerGetMidiGain(void);
 #line 272

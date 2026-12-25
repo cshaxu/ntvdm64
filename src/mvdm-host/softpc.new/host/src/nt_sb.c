@@ -823,7 +823,7 @@ Return Value:
 
 {
     dprintf2(("Resetting"));
-    ResetMidiParser();
+    //ResetMidiDevice();
     ResetFM();
     ResetMixer();
 

@@ -4,4 +4,4 @@
 #define ica_clear_int SoundClearInterrupt
 #define RegisterEOIHook SoundRegister
 #define RemoveEOIHook SoundRemove
-#define BufferMidi SoundMidi
+#define BufferDspMidi SoundMidi
