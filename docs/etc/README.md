@@ -1,5 +1,7 @@
 # Supporting Material
 
+[T517 S1 MIDI reset audit](evidence/t517-s1.md) compares host and guest reset boundaries.
+
 [VDMBOOT DOS 6.22](evidence/directory-dos-boot-dbt37.md) and [DOS 3.30 with Windows 1.01](evidence/directory-dos-boot-dbt38.md) experiments and source listings.
 [DBT40, DOS 6.22 and Windows 3.x paging](evidence/directory-dos-boot-dbt40.md) includes source listings.
 [DBT41, DOS 7.0 and Windows 95](evidence/directory-dos-boot-dbt41.md) records the desktop experiment.
