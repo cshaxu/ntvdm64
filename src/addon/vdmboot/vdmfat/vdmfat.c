@@ -34,7 +34,6 @@ static BOOL attach(const char *arg)
     if (!v || !GetFileInformationByHandle(h, &info) || (info.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT) ||
         !(info.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY))
         goto fail;
-    format_volume(v);
     if (!build_layout(v, h))
         goto fail;
     boot = calloc(1, sizeof *boot);
@@ -51,7 +50,7 @@ static void detach(void)
 {
     if (!boot)
         return;
-    for (unsigned j = 0; j < PART + TOTAL; j++)
+    for (unsigned j = 0; j < PART + boot->base->sectors; j++)
         if (boot->pages[j])
             free(boot->pages[j]);
     CloseHandle(boot->root);
@@ -78,11 +77,11 @@ static BOOL bios_request(REQUEST *r, TRANSFER *t)
     unsigned op = r->ax >> 8, head = r->dx >> 8, sector = r->cx & 63;
     if (op == 2 || op == 3)
     {
-        if (head >= 32 || !sector)
+        if (head >= HEADS || !sector)
             return FALSE;
         t->count = r->ax & 255;
         t->write = op == 3;
-        t->lba = (((r->cx >> 8) | ((r->cx & 0xc0) << 2)) * 32 + head) * 63 + sector - 1;
+        t->lba = (((r->cx >> 8) | ((r->cx & 0xc0) << 2)) * HEADS + head) * SPT + sector - 1;
         t->buffer = ((DWORD)r->es << 16) | r->bx;
         return TRUE;
     }
@@ -116,7 +115,7 @@ void WINAPI Serve(void)
         {
             DWORD mask = GetLogicalDrives() & ~(1u << 2);
             memcpy(&r->ax, &mask, 4);
-            memcpy(&r->cx, boot->base->mbr + 458, 4);
+            memcpy(&r->cx, &boot->base->sectors, 4);
             r->ds = (WORD)(PART + rootsec(boot->base));
             r->es = (WORD)(PART + datasector(boot->base));
             r->status = 0;
@@ -135,9 +134,7 @@ void WINAPI Serve(void)
     if (r->kind != 0x13 || (BYTE)r->dx != 0x80 || !bios_request(r, &t))
         return;
     /* DS is the sector offset in this CHS request. ES:BX names the resident page. */
-    DWORD sectors;
-    memcpy(&sectors, boot->base->mbr + 458, 4);
-    if (r->ds >= t.count || t.lba + t.count > PART + sectors)
+    if (r->ds >= t.count || t.lba + t.count > PART + boot->base->sectors)
         return;
     t.lba += r->ds;
     t.count -= r->ds;

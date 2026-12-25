@@ -36,19 +36,31 @@ let buildMs = Math.round(performance.now() - buildStart);
 const vdmfat = path.join(repo, 'build/.ninja/addon-vdmfat-x86/vdmfat-contract.exe');
 const vdd = path.join(repo, 'build/.ninja/addon/vdmfat/VDMFAT.DLL');
 const vddStarted = performance.now();
-const volume = path.join(output, 'vdmfat');
-fs.mkdirSync(volume);
-// Synthetic layout headers only, never executed as guest programs.
-for (const [file, offset] of [['IO.SYS', 3], ['MSDOS.SYS', 9], ['COMMAND.COM', 0]]) {
-    const bytes = Buffer.alloc(offset === 3 ? 40774 : 11);
-    bytes[0] = 0xe9;
-    if (offset) bytes.set([6, 22], offset);
-    fs.writeFileSync(path.join(volume, file), bytes, { flag: 'wx' });
+for (const version of ['622', '330']) {
+    const volume = path.join(output, 'vdmfat-' + version);
+    fs.mkdirSync(path.join(volume, 'DIR'), { recursive: true });
+    // Synthetic layout markers only, never executed as guest programs.
+    const io = Buffer.alloc(40774), kernel = Buffer.alloc(11);
+    kernel[0] = 0xe9;
+    if (version === '330') {
+        io[0] = 0xfa;
+        io.write('3.30', 8165);
+        kernel.write('BUG ', 6);
+    } else {
+        io[0] = 0xe9;
+        io.set([6, 22], 3);
+        kernel.set([6, 22], 9);
+    }
+    const data = Buffer.alloc(71 * 512 + 13);
+    for (let i = 0; i < data.length; ++i) data[i] = i >> 9;
+    for (const [file, bytes] of [['IO.SYS', io], ['MSDOS.SYS', kernel],
+        ['COMMAND.COM', Buffer.alloc(11)], ['DIR/DATA.BIN', data]])
+        fs.writeFileSync(path.join(volume, file), bytes, { flag: 'wx' });
+    const vddRun = await runOwned(vdmfat, [vdd, volume, version], {
+        stdout: volume + '.log', stderr: volume + '.err', timeout: 30000
+    });
+    assert.equal(vddRun.exit, 0, 'VDMFAT mount and boot layout failed: ' + volume);
 }
-const vddRun = await runOwned(vdmfat, [vdd, volume], {
-    stdout: path.join(output, 'vdmfat.log'), stderr: path.join(output, 'vdmfat.err'), timeout: 30000
-});
-assert.equal(vddRun.exit, 0, 'VDMFAT mount and boot layout failed: ' + output);
 cases.push({ name: 'vdmfat-mount-and-bpb', component: 'addon', architecture: 'x86', passed: true,
     images: ['VDMFAT.DLL'], elapsedMs: Math.round(performance.now() - vddStarted),
     inputs: [{ id: 'vdmfat-contract', sha256: hashFile(vdmfat) }, { id: 'vdmfat', sha256: hashFile(vdd) }] });

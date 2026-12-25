@@ -9,10 +9,12 @@
 #include <winternl.h>
 #define SHARE_ALL (FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE)
 #define NFILES 8192
-#define CLUSTERS 32252
+#define HEADS 32
+#define SPT 63
+#define PART SPT
+#define TOTAL (1024 * HEADS * SPT - PART)
+#define CLUSTERS (2 + TOTAL / 64) /* storage ceiling, never the allocation limit */
 #define SPC (v->vbr[13])
-#define PART 63
-#define TOTAL 2064321
 #define CLUSTER_BYTES (SPC * 512u)
 typedef NTSTATUS(NTAPI *OPENREL)(PHANDLE, ACCESS_MASK, POBJECT_ATTRIBUTES, PIO_STATUS_BLOCK, ULONG, ULONG);
 static OPENREL g_open_relative;
@@ -30,6 +32,7 @@ typedef struct
     WORD fat[CLUSTERS];
     unsigned owner[CLUSTERS], ordinal[CLUSTERS];
     BYTE mbr[512], vbr[512];
+    unsigned sectors, cluster_limit;
     unsigned node_count;
     NODE nodes[NFILES];
 } VOLUME;
@@ -260,6 +263,88 @@ static unsigned datasector(VOLUME *v)
     return rootsec(v) + 32;
 }
 
+static void format_volume(VOLUME *v, BOOL compact)
+{
+    unsigned cylinders = compact ? 20 : 1024;
+    v->sectors = cylinders * HEADS * SPT - PART;
+    v->fat[0] = 0xfff8;
+    v->fat[1] = 0xffff;
+    v->mbr[446] = 0x80;
+    v->mbr[447] = 1;
+    v->mbr[448] = 1;
+    v->mbr[450] = compact ? 4 : 6;
+    v->mbr[451] = HEADS - 1;
+    v->mbr[452] = (BYTE)(SPT | (((cylinders - 1) >> 2) & 0xc0));
+    v->mbr[453] = (BYTE)(cylinders - 1);
+    dword(v->mbr + 454, PART);
+    dword(v->mbr + 458, v->sectors);
+    word(v->mbr + 510, 0xaa55);
+    v->vbr[0] = 0xeb;
+    v->vbr[1] = 0x3c;
+    v->vbr[2] = 0x90;
+    /* 6.22 tests bytes 8..9 before trusting the BPB cluster size. */
+    memcpy(v->vbr + 3, compact ? "MSDOS3.3" : "MSDOS6.2", 8);
+    word(v->vbr + 11, 512);
+    v->vbr[13] = compact ? 4 : 64;
+    word(v->vbr + 14, 1);
+    v->vbr[16] = 2;
+    word(v->vbr + 17, 512);
+    v->vbr[21] = 0xf8;
+    /* Size each FAT for 256 words per sector. Exclude both FATs and
+       partial trailing clusters before assigning any chains. */
+    unsigned entries = 2 + (v->sectors - 1 - 32) / SPC;
+    word(v->vbr + 22, (entries + 255) / 256);
+    v->cluster_limit = 2 + (v->sectors - datasector(v)) / SPC;
+    word(v->vbr + 24, SPT);
+    word(v->vbr + 26, HEADS);
+    dword(v->vbr + 28, PART);
+    if (compact)
+        word(v->vbr + 19, v->sectors);
+    else
+        dword(v->vbr + 32, v->sectors);
+    v->vbr[36] = 0x80;
+    v->vbr[38] = 0x29;
+    dword(v->vbr + 39, 0x13a10002);
+    memcpy(v->vbr + 43, "VDMFAT     ", 11);
+    memcpy(v->vbr + 54, "FAT16   ", 8);
+    word(v->vbr + 510, 0xaa55);
+}
+
+/* Only the NEC 3.30 boot layout has the version string at this offset.
+   Do not infer a compact disk from the absence of a 6.22 jump. */
+static BOOL boot_layout(VOLUME *v, HANDLE root)
+{
+    BOOL compact = FALSE;
+    for (unsigned i = 1; i <= 2; i++)
+    {
+        NODE *f = v->nodes + i;
+        HANDLE h = open_relative(root, f->path, GENERIC_READ);
+        if (h == INVALID_HANDLE_VALUE)
+            return FALSE;
+        BYTE head[11];
+        DWORD got;
+        BOOL ok = ReadFile(h, head, sizeof head, &got, NULL) && got == sizeof head;
+        if (ok && i == 1 && head[0] == 0xfa)
+        {
+            compact = TRUE;
+            ok = SetFilePointer(h, 8165, NULL, FILE_BEGIN) == 8165 &&
+                 ReadFile(h, head, 4, &got, NULL) && got == 4 && !memcmp(head, "3.30", 4);
+        }
+        else if (ok)
+        {
+            unsigned ver = i == 1 ? 3 : 9;
+            ok = head[0] == 0xe9 && (compact ? !memcmp(head + 6, "BUG ", 4) :
+                                  (head[ver] == 6 && head[ver + 1] == 22));
+        }
+        CloseHandle(h);
+        if (!ok)
+            return FALSE;
+        f->attrs |= FILE_ATTRIBUTE_SYSTEM | FILE_ATTRIBUTE_HIDDEN;
+    }
+    format_volume(v, compact);
+    return TRUE;
+}
+
 /* The initial FAT is contiguous and immutable. Sector writes overlay it. */
 static BOOL build_layout(VOLUME *v, HANDLE root)
 {
@@ -278,28 +363,16 @@ static BOOL build_layout(VOLUME *v, HANDLE root)
         NODE *f = v->nodes + i;
         if (!f->live || !f->size || (f->attrs & FILE_ATTRIBUTE_DIRECTORY))
             return FALSE;
-        if (i == 3)
-            break;
-        BYTE head[11];
-        DWORD got;
-        HANDLE h = open_relative(root, f->path, GENERIC_READ);
-        if (h == INVALID_HANDLE_VALUE)
-            return FALSE;
-        BOOL read = ReadFile(h, head, sizeof head, &got, NULL);
-        CloseHandle(h);
-        /* Both DOS 6.22 boot files carry binary major/minor fields. */
-        unsigned ver = i == 1 ? 3 : 9;
-        if (!read || got != sizeof head || head[0] != 0xe9 || head[ver] != 6 || head[ver + 1] != 22)
-            return FALSE;
-        f->attrs |= FILE_ATTRIBUTE_SYSTEM | FILE_ATTRIBUTE_HIDDEN;
     }
+    if (!boot_layout(v, root))
+        return FALSE;
     unsigned next = 2;
     for (unsigned i = 1; i < v->node_count; i++)
     {
         NODE *node = v->nodes + i;
         unsigned bytes = (node->attrs & FILE_ATTRIBUTE_DIRECTORY) ? (node->count + 2) * 32 : node->size;
         unsigned need = bytes / CLUSTER_BYTES + (bytes % CLUSTER_BYTES != 0);
-        if (need > CLUSTERS - next)
+        if (need > v->cluster_limit - next)
             return FALSE;
         if (need)
             node->first = (WORD)next;
@@ -411,7 +484,7 @@ static BOOL layout_sector(VOLUME *v, DWORD lba, BYTE *b)
         memcpy(b, v->mbr, 512);
         return TRUE;
     }
-    if (lba < PART || lba >= PART + TOTAL)
+    if (lba < PART || lba >= PART + v->sectors)
         return FALSE;
     relative = lba - PART;
     if (!relative)
@@ -424,7 +497,7 @@ static BOOL layout_sector(VOLUME *v, DWORD lba, BYTE *b)
         DWORD at = (relative - 1) % fatsecs(v) * 256;
         unsigned k;
         for (k = 0; k < 256; k++)
-            if (at + k < CLUSTERS)
+            if (at + k < v->cluster_limit)
                 word(b + k * 2, v->fat[at + k]);
         return TRUE;
     }
@@ -432,49 +505,11 @@ static BOOL layout_sector(VOLUME *v, DWORD lba, BYTE *b)
         return directory(v, 0, (relative - rootsec(v)) * 512, b);
     cluster = (relative - datasector(v)) / SPC + 2;
     off = (relative - datasector(v)) % SPC * 512;
-    if (cluster >= CLUSTERS)
+    if (cluster >= v->cluster_limit)
         return TRUE;
     n = v->owner[cluster];
     if (!n || !v->nodes[n].live)
         return TRUE;
     off += v->ordinal[cluster] * CLUSTER_BYTES;
     return directory(v, n, off, b);
-}
-
-static void format_volume(VOLUME *v)
-{
-    v->fat[0] = 0xfff8;
-    v->fat[1] = 0xffff;
-    v->mbr[446] = 0x80;
-    v->mbr[447] = 1;
-    v->mbr[448] = 1;
-    v->mbr[450] = 6;
-    v->mbr[451] = 31;
-    v->mbr[452] = 255;
-    v->mbr[453] = 255;
-    dword(v->mbr + 454, PART);
-    dword(v->mbr + 458, TOTAL);
-    word(v->mbr + 510, 0xaa55);
-    v->vbr[0] = 0xeb;
-    v->vbr[1] = 0x3c;
-    v->vbr[2] = 0x90;
-    /* 6.22 tests bytes 8..9 before trusting the BPB cluster size. */
-    memcpy(v->vbr + 3, "MSDOS6.2", 8);
-    word(v->vbr + 11, 512);
-    v->vbr[13] = 64;
-    word(v->vbr + 14, 1);
-    v->vbr[16] = 2;
-    word(v->vbr + 17, 512);
-    v->vbr[21] = 0xf8;
-    word(v->vbr + 22, 126);
-    word(v->vbr + 24, 63);
-    word(v->vbr + 26, 32);
-    dword(v->vbr + 28, PART);
-    dword(v->vbr + 32, TOTAL);
-    v->vbr[36] = 0x80;
-    v->vbr[38] = 0x29;
-    dword(v->vbr + 39, 0x13a10002);
-    memcpy(v->vbr + 43, "VDMFAT     ", 11);
-    memcpy(v->vbr + 54, "FAT16   ", 8);
-    word(v->vbr + 510, 0xaa55);
 }

@@ -2,34 +2,18 @@
 
 ## Current Work
 
-**Active: M0 T518 S2** Exclusive directory boot on released 0.0.518.
+**No active M/T/S packet.** T518 remains open.
 
-## Active Packet
+## S3 Closure Record
 
-| Field | Value |
-| --- | --- |
-| Identifier Mode | Numeric T518 S2 P1–P6 |
-| Candidate Proposal | [Directory boot](../proposals/proposal-directory-dos-boot-001.md) |
-| Admission And Approval | Owner approved S2 through push. |
-| Objective | Exclusive DOS 6.22 boot and retirement. |
-| Non-goals | NTDOS, worker, mirror or setup changes. |
-| Reference Baseline | 8d2c106ab5, DBT58 |
-| Files And ABI Surface | run16, boot pair, addon pipeline, tests. Existing ABI. |
-| Applicable Rules | Source policy and project rules. |
-| Verification | [Real guest](../etc/evidence/t518-s2.md), addon units, C2 Large. |
-| Expected Markers | 6.22, exits 0/32/18/34/37. |
-| Asset Needs | Owned copies of authorized DOS files. |
-| Reporting Requirements | Hashes, refusals, coexistence and remote. |
-| Stop Conditions | Shared takeover, original mutation or gate failure. |
-| Exit Criteria | Relaunch, verified publishing and push. |
-| Original Owner Request | DBT58 with unchanged NTDOS and NTVDM. |
-| Similar-Issue Sweep | Shared, dedicated, nested, concurrent, WOW and successor. |
+[Two FAT16 layouts](../etc/evidence/t518-s3.md) passed 36 addon
+groups and original NEC 3.30 and 6.22 boots twice. No host changes.
 
-P1–P5 verified in t518s2c. Both host roots matched, 51/51 Large gates,
-553 unit runs and original DOS 6.22 on the published pair passed.
-P6 restored standard launch policy. No filename exceptions. Use START
-or a verified exclusive mechanism. t518s2d passed 51/51, 95 unit runs
-and DOS 6.22 with both shared refusals. Await closure. No S3 admission.
+## S2 Closure Record
+
+[Verified S2](../etc/evidence/t518-s2.md) through d00d5bb31a.
+Standard launcher, isolated DOS 6.22 and refusal checks passed.
+Use START or proven independent launches. All host components frozen.
 
 ## S1 Closure Record
 

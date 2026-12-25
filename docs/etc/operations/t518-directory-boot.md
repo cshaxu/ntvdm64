@@ -3,7 +3,7 @@
 [Current packet](../../states/CURRENT.md) controls admission. This sequence
 proposes work after the [DBT audit](../evidence/t518-s1.md) under the
 [owner's scope](../../proposals/proposal-directory-dos-boot-001.md).
-S2 is admitted. Do not infer driver deletion or media changes
+S3 accepted. S4 follows. Do not infer driver deletion or media changes
 from a proposed target manifest.
 
 ## Architecture

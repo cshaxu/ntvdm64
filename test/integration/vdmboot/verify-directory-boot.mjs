@@ -7,8 +7,8 @@ import { pinTestProcess } from '../observation/pinned-test-process.mjs';
 import { requirePrivateDesktop, runtimePackageUsers, runtimeWorkerPid, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
 import { verifyDosWowIsolation } from '../verify-dos-wow-isolation.mjs';
 
-const { System32Root, BootRoot, DosRoot, Observer, RunRoot, WindowReader } =
-    fixtureOptions(['System32Root', 'BootRoot', 'DosRoot', 'Observer'], ['RunRoot', 'WindowReader']);
+const { System32Root, BootRoot, DosRoot, Dos330Root, Observer, RunRoot, WindowReader } =
+    fixtureOptions(['System32Root', 'BootRoot', 'DosRoot', 'Observer'], ['RunRoot', 'WindowReader', 'Dos330Root']);
 const source = fs.realpathSync(System32Root);
 const pkg = /^system32$/i.test(path.basename(source)) ? path.dirname(source) : source;
 const observer = fs.realpathSync(Observer);
@@ -19,9 +19,48 @@ const media = {
     'MSDOS.SYS': '6DB133420BF04DDBAFE310A720FAB934DB3E7DC9F5A53FC6692D5A01CBBC0D4E',
     'COMMAND.COM': '65FA71B0A34E91FEFFC31297FB5E24D40767C72FB513E46AAAC721BDA7836110'
 };
+const media330 = {
+    'IO.SYS': '72409F20FE41E7DE729E5961DB8D634D85D69E3682ACE37317D0C5078A9000BF',
+    'MSDOS.SYS': '09CD823F8817C87406FBFC3AAB49E39421E3EA90F815FF6D934A586AEEB56DCB',
+    'COMMAND.COM': '1619D4E38E14CA649818A7BE9C15D181964FF8D59693CB5A7D98FFDE9A1811A7'
+};
 const read = file => fs.readFileSync(file, 'utf8').trim();
 const write = (file, data) => fs.writeFileSync(file, data, { flag: 'wx' });
 const batch = (...lines) => ['@echo off', ...lines, ''].join('\r\n');
+
+function prepareDrive(root, drive, files, probe) {
+    fs.mkdirSync(drive);
+    for (const [file, hash] of Object.entries(files)) {
+        const dest = path.join(drive, file);
+        fs.copyFileSync(path.join(root, file), dest, fs.constants.COPYFILE_EXCL);
+        assert.equal(hashFile(dest), hash, 'Unexpected DOS input ' + file);
+    }
+    fs.copyFileSync(probe, path.join(drive, 'CHECK.COM'));
+    // Flush the DOS cache then request BIOS power off. INT 19h must fail distinctly.
+    write(path.join(drive, 'END.COM'), Buffer.from('b40dcd21b80753bb0100b90300cd15cd19', 'hex'));
+}
+
+async function smallVolume(cwd, probe, logs, observe) {
+    const drive = path.join(cwd, 'C330');
+    prepareDrive(Dos330Root, drive, media330, probe);
+    write(path.join(drive, 'CONFIG.SYS'), 'FILES=16\r\nBUFFERS=8\r\nLASTDRIVE=Z\r\n');
+    write(path.join(drive, 'AUTOEXEC.BAT'), batch('ver >C:\\VER.TXT', 'C:\\CHECK.COM',
+        'if errorlevel 1 goto done', 'echo PASSED>C:\\DONE.TXT', ':done', 'C:\\END.COM'));
+    try {
+        for (const name of ['small', 'small-reopen']) {
+            await observe(name, ['VDMBOOT.COM', drive], 0);
+            assert.equal(read(path.join(drive, 'VER.TXT')), 'MS-DOS Version 3.30');
+            assert.equal(read(path.join(drive, 'DONE.TXT')), 'PASSED');
+            for (const file of ['VER.TXT', 'DONE.TXT'])
+                fs.renameSync(path.join(drive, file), path.join(logs, name + '-' + file));
+        }
+        for (const [file, hash] of Object.entries(media330))
+            assert.equal(hashFile(path.join(drive, file)), hash, 'Guest system file changed ' + file);
+    } catch (error) {
+        saveFailure(cwd, drive, logs);
+        throw error;
+    }
+}
 
 function saveFailure(cwd, drive, logs) {
     const entries = [];
@@ -103,21 +142,14 @@ await withEvidence('vdmboot', RunRoot, async logs => {
         const cwd = path.join(stage, 'BOOT');
         const drive = path.join(cwd, 'C');
         fs.mkdirSync(cwd);
-        fs.mkdirSync(drive);
-        for (const [file, hash] of Object.entries(media)) {
-            const dest = path.join(drive, file);
-            fs.copyFileSync(path.join(DosRoot, file), dest, fs.constants.COPYFILE_EXCL);
-            assert.equal(hashFile(dest), hash, 'Unexpected DOS 6.22 input ' + file);
-        }
         for (const name of ['VDMBOOT.COM', 'VDMFAT.DLL']) {
             const flat = path.join(BootRoot, name);
             const file = fs.existsSync(flat) ? flat : path.join(BootRoot, path.parse(name).name, name);
             fs.copyFileSync(file, path.join(cwd, name), fs.constants.COPYFILE_EXCL);
             console.log(name, hashFile(path.join(cwd, name)));
         }
-        fs.copyFileSync(probe, path.join(drive, 'CHECK.COM'));
-        // Flush the DOS cache then request BIOS power off. INT 19h must fail distinctly.
-        write(path.join(drive, 'END.COM'), Buffer.from('b40dcd21b80753bb0100b90300cd15cd19', 'hex'));
+        if (Dos330Root) await smallVolume(cwd, probe, logs, observe);
+        prepareDrive(DosRoot, drive, media, probe);
         write(path.join(drive, 'ABORT.COM'), Buffer.from('cd19', 'hex'));
         write(path.join(drive, 'CONFIG.SYS'), 'FILES=40\r\nBUFFERS=10\r\nLASTDRIVE=Z\r\n');
         write(path.join(drive, 'AUTOEXEC.BAT'), batch('ver >C:\\VER.TXT', 'C:\\CHECK.COM',

@@ -564,12 +564,12 @@
   "file" : "VDMFAT.DLL",
   "id" : "vdmfat",
   "source" : "src/addon/vdmboot/vdmfat/vdmfat.c",
-  "sourceSha256" : "9BA71C1D09341D80E9886B449478077618DB4121B3DB84D4565339C2D2240F9F",
+  "sourceSha256" : "00B848D3FDB061A3C05EC4FF1C4244CCD8310EEB4E7B4704E37283BB59AA6E0F",
   "sources" :
   [
     {
       "path" : "src/addon/vdmboot/vdmfat/vdmfat.c",
-      "sha256" : "9ba71c1d09341d80e9886b449478077618db4121b3db84d4565339c2d2240f9f"
+      "sha256" : "00b848d3fdb061a3c05ec4ff1c4244ccd8310eeb4e7b4704e37283bb59aa6e0f"
     },
     {
       "path" : "tools/build/addon/vdmfat/CMakeLists.txt",
@@ -585,15 +585,15 @@
     },
     {
       "path" : "src/addon/vdmboot/vdmfat/fat-layout.inc",
-      "sha256" : "17f33db512eb30179d1944f478d54f1dfb086b100e0a914998a6b8c3301ba1fb"
+      "sha256" : "fffd4af315952ac61cf7616eee0dbaa55cd67dcce6a30a5a1872759e816e9fb8"
     },
     {
       "path" : "src/addon/vdmboot/vdmfat/volume.inc",
-      "sha256" : "a7f00647721b5806c2cb2b0844a3802f328276ff0c186d2035309e1832ace448"
+      "sha256" : "f0b395d5c35fd402fe85a8118356b6b4a04621fc9cf9ddce6aa417e07db2cd6f"
     },
     {
       "path" : "src/addon/vdmboot/vdmfat/decode.inc",
-      "sha256" : "1c9284b5541004e0bfc207a8f0764f7d1cc79f8bbe97eb5c19144133666e1b6b"
+      "sha256" : "ad4e877c5dc2d4b6edd15c12d4bd618e3e790617e98c0b8f56cd20493d346db5"
     },
     {
       "path" : "src/addon/vdmboot/vdmfat/writeback.inc",
@@ -612,7 +612,7 @@
     }
   ]
 ,
-"sha256":"25F7E63A5D181D0B92A046D608424211D3AC4CBE12654B2D7F64FFF378CEF8E3"}
+"sha256":"142C39D27D700350727CF32DA739DA01BA7C18A983364CAF0D6927DCCC60F9F4"}
 ],"utilities":[
 {"id":"hash","file":"HASH.EXE","architecture":"amd64","source":"src/addon/tools-exe/hash/hash.c","sourceSha256":"4C04C3CFB1C329E96025A3CEF1542CBBC4159813283AE6494DB56A490F4E8397","sources":[{"path":"src/addon/tools-exe/hash/hash.c","sha256":"4c04c3cfb1c329e96025a3cef1542cbbc4159813283ae6494db56a490f4e8397"},{"path":"src/addon/common/sha256.h","sha256":"959841886d595297bc64c8d2efd27273b774df868478779ade639cebcd63f05a"},{"path":"src/lib/MANIFEST.sha256","sha256":"b25682cbc7d7f005026ae0ea478d786eb019e8af833f4d1faed498b84bf9daa9"},{"path":"tools/build/VerifySharedImport.cmake","sha256":"0761d4e15d592dc194760c6598839b267d25845e66edf4af36f430492bea2c90"},{"path":"tools/build/addon/CMakeLists.txt","sha256":"b4a7961d05bac682e458ad654da8180a5f2f69ce13710b3c01c2066246e9edee"},{"path":"tools/build/BuildTree.cmake","sha256":"2cb71919995af5a72728d9a140bad3f3dbe5441c8b4177f6a6e4c98687367aca"},{"path":"tools/build/addon/publish-addons.cmd.in","sha256":"7a21bb2cda4984bb066343952c611d369a45ae273fcee34f95880b0084c89b32"},{"path":"tools/build/addon/check-destination.cmd","sha256":"3cd708731292b7c256a835e1255befec944a4bb031750f2c31d10397e8628cba"}],
 "sha256":"2B7BE0EDC4A5EBBE5EAA0509283EF0179339ECAE9BD905B8E152CB8D5C0F7F76"}

@@ -1,4 +1,4 @@
-# DOS 6.22 directory boot
+# DOS 3.30 and 6.22 directory boot
 
 Run the targeted `verify-directory-boot` integration serially on Windows
 after staging the current host package and building the boot pair.
@@ -12,6 +12,7 @@ node test\integration\vdmboot\verify-directory-boot.mjs ^
   -WindowReader build\.ninja\fixtures-x64\worker-window-snapshot.exe ^
   -BootRoot build\.ninja\addon ^
   -DosRoot "<authorized DOS 6.22 directory>" ^
+  -Dos330Root "<authorized NEC DOS 3.30 directory>" ^
   -RunRoot "<fresh evidence directory under build>"
 ```
 
@@ -23,6 +24,12 @@ Omit RunRoot for automatic evidence cleanup. The test pins the three
 original files from the [DBT58 sample](../../../docs/etc/evidence/t518-s1.md)
 by SHA-256. Supply IO.SYS, MSDOS.SYS and COMMAND.COM separately.
 It writes configuration, probes and results only in owned copies.
+Omit Dos330Root only for a 6.22-only run. When supplied, the NEC DOS
+3.30 case runs first. It must boot and reopen its own directory, write
+its version and pass the disk probe twice. Both systems check INT 13h
+geometry, disk capacity, a nine-sector read across the resident transfer
+page, the BPB and FAT signature, and DOS-reported cluster and free space.
+The following session and redirected-drive checks run on 6.22.
 
 The observer runs on a private desktop. Check refusal in a shared console under
 both the original name and a different name. For dedicated launches `--dedicated-console`

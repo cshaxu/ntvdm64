@@ -39,11 +39,11 @@ static BOOL enter(DISK *d, unsigned parent, unsigned depth, BYTE *e, WCHAR *long
     f->size = u16(e + 28) + ((DWORD)u16(e + 30) << 16);
     WORD cl = f->first = u16(e + 26);
     unsigned blocks = 0;
-    if (cl >= CLUSTERS)
+    if (cl >= d->base->cluster_limit)
         return FALSE;
     while (cl && cl < 0xfff8)
     {
-        if (cl < 2 || cl >= CLUSTERS || m->owner[cl])
+        if (cl < 2 || cl >= d->base->cluster_limit || m->owner[cl])
             return FALSE;
         m->owner[cl] = id;
         m->ordinal[cl] = blocks++;

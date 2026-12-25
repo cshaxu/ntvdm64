@@ -28,7 +28,7 @@ static unsigned cluster(DISK *d, unsigned lba)
 }
 static BOOL fetch(DISK *d, unsigned j, BYTE *b)
 {
-    if (j >= PART + TOTAL)
+    if (j >= PART + d->base->sectors)
         return FALSE;
     if (d->pages[j])
     {
@@ -36,11 +36,10 @@ static BOOL fetch(DISK *d, unsigned j, BYTE *b)
         return TRUE;
     }
     unsigned cl = cluster(d, j);
-    if (cl >= CLUSTERS)
-        return FALSE;
     if (!cl)
         return layout_sector(d->base, j, b);
-    unsigned n = d->live->owner[cl];
+    /* The unallocated tail of the final cylinder may be read but has no FAT entry. */
+    unsigned n = cl < d->base->cluster_limit ? d->live->owner[cl] : 0;
     if (!n)
     {
         memset(b, 0, 512);
@@ -66,7 +65,7 @@ static BOOL fetch(DISK *d, unsigned j, BYTE *b)
 static BOOL stage(DISK *d, unsigned j, BYTE *b)
 {
     unsigned cl = cluster(d, j);
-    if (cl >= CLUSTERS)
+    if (cl >= d->base->cluster_limit)
         return FALSE;
     if (!d->pages[j])
     {

@@ -1,4 +1,4 @@
-# Directory boot for MS-DOS 6.22
+# Directory boot for NEC MS-DOS 3.30 and MS-DOS 6.22
 
 Build with `tools\build-addon.cmd vdmboot`. Place VDMBOOT.COM and the
 x86 VDMFAT.DLL together outside a disposable writable DOS directory.
