@@ -4,7 +4,7 @@
 #include <rpc.h>
 #include <rpcasync.h>
 #include <service.h>
-#include "lib-win32/handle/duplicate.h"
+#include "lib-win32/handle/duplicate_interface.h"
 #include "ntsrv-exe/transport/rpc_security.h"
 #include <assert.h>
 #include <stdlib.h>
@@ -24,7 +24,7 @@ static void *test_allocate(size_t bytes)
 static DWORD test_duplicate(HANDLE from,HANDLE handle,HANDLE to,HANDLE *result)
 {
     if(++duplicates==fail_dup)return ERROR_ACCESS_DENIED;
-    return win32_handle_duplicate(from,handle,to,result);
+    return lib_win32_handle_duplicate(from,handle,to,result);
 }
 static RPC_STATUS RPC_ENTRY complete_call(PRPC_ASYNC_STATE async,void *reply)
 { (void)async;rpc_error=*(DWORD *)reply;return RPC_S_OK; }
@@ -41,7 +41,7 @@ static DWORD export_get(OPENNT_BASE_CONNECTION *c,DWORD pid,DWORD gen,VDM_GET *i
     memcpy(standard,sources,sizeof(sources));return 0;
 }
 #define CloseHandle tracked_close
-#define win32_handle_duplicate test_duplicate
+#define lib_win32_handle_duplicate test_duplicate
 #define broker_rpc_peer_process test_peer
 #define OpenNtBaseServiceGet export_get
 #define main server_main
@@ -51,7 +51,7 @@ static DWORD export_get(OPENNT_BASE_CONNECTION *c,DWORD pid,DWORD gen,VDM_GET *i
 #undef main
 #undef OpenNtBaseServiceGet
 #undef broker_rpc_peer_process
-#undef win32_handle_duplicate
+#undef lib_win32_handle_duplicate
 #undef CloseHandle
 
 static uint32_t stream_receipt;

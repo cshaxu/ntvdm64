@@ -1,7 +1,7 @@
 /* Host comparison against installed executables, files and suspended children. */
 #include "run16-exe/admission.h"
-#include "lib-win32/process-image/native_image.h"
-#include "lib-win32/file/native_path.h"
+#include "lib-win32/process-image/native_image_interface.h"
+#include "lib-win32/file/native_path_interface.h"
 #include <stdio.h>
 
 static unsigned checks,failures;
@@ -11,8 +11,8 @@ static void application_path(PCWSTR application,DWORD expected_machine)
     WCHAR path[32767];DWORD machine=0,subsystem=0,before,after;
     HANDLE first,second;BY_HANDLE_FILE_INFORMATION a={0},b={0};
     CHECK(GetProcessHandleCount(GetCurrentProcess(),&before));
-    CHECK(!common_native_application_path(application,path,ARRAYSIZE(path)));
-    CHECK(!win32_native_image(path,&machine,&subsystem) && machine==expected_machine);
+    CHECK(!lib_win32_file_native_application_path(application,path,ARRAYSIZE(path)));
+    CHECK(!lib_win32_process_image_native_image(path,&machine,&subsystem) && machine==expected_machine);
     first=CreateFileW(application,FILE_READ_ATTRIBUTES,FILE_SHARE_READ|FILE_SHARE_DELETE,NULL,OPEN_EXISTING,0,NULL);
     second=CreateFileW(path,FILE_READ_ATTRIBUTES,FILE_SHARE_READ|FILE_SHARE_DELETE,NULL,OPEN_EXISTING,0,NULL);
     CHECK(first!=INVALID_HANDLE_VALUE && second!=INVALID_HANDLE_VALUE);
@@ -24,10 +24,10 @@ static void application_path(PCWSTR application,DWORD expected_machine)
     }
     if(first!=INVALID_HANDLE_VALUE)CloseHandle(first);
     if(second!=INVALID_HANDLE_VALUE)CloseHandle(second);
-    CHECK(common_native_application_path(application,path,2)==ERROR_INSUFFICIENT_BUFFER && !path[0]);
-    CHECK(common_native_application_path(NULL,path,ARRAYSIZE(path))==ERROR_INVALID_PARAMETER && !path[0]);
-    CHECK(common_native_application_path(L"",path,ARRAYSIZE(path))==ERROR_INVALID_PARAMETER && !path[0]);
-    CHECK(common_native_application_path(L"?:\\invalid-image",path,ARRAYSIZE(path))!=ERROR_SUCCESS && !path[0]);
+    CHECK(lib_win32_file_native_application_path(application,path,2)==ERROR_INSUFFICIENT_BUFFER && !path[0]);
+    CHECK(lib_win32_file_native_application_path(NULL,path,ARRAYSIZE(path))==ERROR_INVALID_PARAMETER && !path[0]);
+    CHECK(lib_win32_file_native_application_path(L"",path,ARRAYSIZE(path))==ERROR_INVALID_PARAMETER && !path[0]);
+    CHECK(lib_win32_file_native_application_path(L"?:\\invalid-image",path,ARRAYSIZE(path))!=ERROR_SUCCESS && !path[0]);
     CHECK(GetProcessHandleCount(GetCurrentProcess(),&after) && after==before);
 }
 static void process_image(PCWSTR application,DWORD expected_machine)
@@ -38,15 +38,15 @@ static void process_image(PCWSTR application,DWORD expected_machine)
         CREATE_SUSPENDED|CREATE_NO_WINDOW,NULL,NULL,&startup,&child);
     CHECK(created);if(!created)return;
     CHECK(GetProcessHandleCount(GetCurrentProcess(),&before));
-    error=win32_native_process_image(child.hProcess,&machine,&subsystem);
+    error=lib_win32_process_image_native_process_image(child.hProcess,&machine,&subsystem);
     CHECK(!error && machine==expected_machine && subsystem==IMAGE_SUBSYSTEM_WINDOWS_CUI);
-    CHECK(!win32_native_process_path(child.hProcess,path,MAX_PATH+32));
+    CHECK(!lib_win32_process_image_native_process_path(child.hProcess,path,MAX_PATH+32));
     machine=subsystem=0;
-    CHECK(!win32_native_image(path,&machine,&subsystem) && machine==expected_machine);
-    CHECK(win32_native_process_path(child.hProcess,path,2)==ERROR_INSUFFICIENT_BUFFER && !path[0]);
+    CHECK(!lib_win32_process_image_native_image(path,&machine,&subsystem) && machine==expected_machine);
+    CHECK(lib_win32_process_image_native_process_path(child.hProcess,path,2)==ERROR_INSUFFICIENT_BUFFER && !path[0]);
     for(i=0;i<32;++i) {
         machine=subsystem=0;
-        CHECK(!win32_native_process_image(child.hProcess,&machine,&subsystem) &&
+        CHECK(!lib_win32_process_image_native_process_image(child.hProcess,&machine,&subsystem) &&
             machine==expected_machine && subsystem==IMAGE_SUBSYSTEM_WINDOWS_CUI);
     }
     CHECK(GetProcessHandleCount(GetCurrentProcess(),&after));

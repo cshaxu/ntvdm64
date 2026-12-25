@@ -1,10 +1,10 @@
-#include "identity.h"
+#include "identity_interface.h"
 
-DWORD win32_file_same(PCWSTR left, PCWSTR right, BOOL *same)
+DWORD lib_win32_file_same(PCWSTR left, PCWSTR right, BOOL *out_same)
 {
     BY_HANDLE_FILE_INFORMATION a, b;
-    if (!same) return ERROR_INVALID_PARAMETER;
-    *same = FALSE;
+    if (!out_same) return ERROR_INVALID_PARAMETER;
+    *out_same = FALSE;
     if (!left || !right) return ERROR_INVALID_PARAMETER;
 
     /* Keep the first file open until both IDs are sampled to prevent reuse. */
@@ -17,7 +17,7 @@ DWORD win32_file_same(PCWSTR left, PCWSTR right, BOOL *same)
         !GetFileInformationByHandle(second, &b))
         error = GetLastError();
     else
-        *same = a.dwVolumeSerialNumber == b.dwVolumeSerialNumber &&
+        *out_same = a.dwVolumeSerialNumber == b.dwVolumeSerialNumber &&
                 a.nFileIndexHigh == b.nFileIndexHigh && a.nFileIndexLow == b.nFileIndexLow;
     if (second != INVALID_HANDLE_VALUE) CloseHandle(second);
     CloseHandle(first);

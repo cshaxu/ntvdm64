@@ -99,17 +99,18 @@ test('library build boundary accepts platform inputs and rejects forbidden depen
     }
     reject('private/address.c', layout + 'host_context.h', { include: aliases }, /include root/);
     const library = { owner: 'lib-win32' };
-    accept('file/identity.c', 'src/lib-win32/file/identity.h', library);
+    accept('file/identity.c', 'src/lib-win32/file/identity_interface.h', library);
     for (const include of ['src/compat/include', 'src/compat/private', 'src/compat/private/wow32']) {
-        reject('file/identity.c', 'src/lib-win32/file/identity.h', { ...library, include }, /include root/);
+        reject('file/identity.c', 'src/lib-win32/file/identity_interface.h', { ...library, include }, /include root/);
     }
     reject('file/identity.c', 'src/compat/private/basemsg.h', library);
     reject('file/identity.c', 'test/support/process-hook/late_guard.h', library);
     for (const source of ['test/support/process-hook/late_patch.c', 'test/lib-win32/process-hook/fixture_staging.c',
+        'test/lib-win32/pipe/transfer_observed.c', 'test/lib-win32/process-hook/helper_fixture.c',
             'test/integration/observation/win31_console_api_trace.c',
             'test/lib/base/win32/keyboard_decode_smoke.c', 'test/kvm/base/input_delivery_smoke.c']) {
         assert.throws(() => verifyBoundary('x64/hook', ['nthook64.dll'], () =>
-            'cmake -P win32-inputs.cmake\ncl /Foobserver.obj "' + repo + source + '"'), /test-only source/);
+            'cmake -P lib-win32-inputs.cmake\ncl /Foobserver.obj "' + repo + source + '"'), /test-only source/);
     }
     const address = 'private/address.c';
     for (const layer of ['common', 'frontend-base', 'ntvdm-exe']) reject(address, 'src/' + layer + '/private.h');

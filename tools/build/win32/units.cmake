@@ -1,3 +1,8 @@
+function(lib_win32_provider_target name output)
+  string(REGEX REPLACE "[/_]" "-" role "${name}")
+  set(${output} "lib-win32-${role}" PARENT_SCOPE)
+endfunction()
+
 # Relative source stems. A product selects whole archives or individual objects.
 set(win32_rpc rpc/local_binding rpc/peer)
 set(win32_pipe pipe/pipe_transfer pipe/pipe_pair)

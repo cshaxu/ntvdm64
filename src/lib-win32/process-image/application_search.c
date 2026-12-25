@@ -1,8 +1,8 @@
-#include "application_search.h"
+#include "application_search_interface.h"
 
 /* Resolve before checking attributes. A miss must continue the search even
  * when its absolute spelling is longer than the caller's buffer. */
-static DWORD lookup(PCWSTR candidate,PWSTR output,DWORD capacity)
+static DWORD lib_win32_process_image_lookup(PCWSTR candidate,PWSTR output,DWORD capacity)
 {
     DWORD n=GetFullPathNameW(candidate,capacity,output,NULL);
     if(!n)return GetLastError();
@@ -14,7 +14,7 @@ static DWORD lookup(PCWSTR candidate,PWSTR output,DWORD capacity)
     return ERROR_SUCCESS;
 }
 
-static DWORD search_dir(PCWSTR dir,size_t len,PCWSTR name,size_t chars,
+static DWORD lib_win32_process_image_search_dir(PCWSTR dir,size_t len,PCWSTR name,size_t chars,
     PCWSTR const *suffixes,PWSTR output,DWORD capacity)
 {
     WCHAR file[32768];
@@ -28,13 +28,13 @@ static DWORD search_dir(PCWSTR dir,size_t len,PCWSTR name,size_t chars,
         size_t count=wcslen(*suffixes)+1;
         if(len+chars+count>ARRAYSIZE(file))return ERROR_FILENAME_EXCED_RANGE;
         CopyMemory(file+len+chars,*suffixes,count*sizeof(WCHAR));
-        DWORD status=lookup(file,output,capacity);
+        DWORD status=lib_win32_process_image_lookup(file,output,capacity);
         if(status!=ERROR_FILE_NOT_FOUND && status!=ERROR_PATH_NOT_FOUND)return status;
     }
     return ERROR_FILE_NOT_FOUND;
 }
 
-static DWORD search_env(PCWSTR image,size_t chars,PCWSTR const *suffixes,PWSTR out,DWORD cap)
+static DWORD lib_win32_process_image_search_env(PCWSTR image,size_t chars,PCWSTR const *suffixes,PWSTR out,DWORD cap)
 {
     DWORD size=GetEnvironmentVariableW(L"PATH",NULL,0);
     if(!size)return ERROR_FILE_NOT_FOUND;
@@ -47,25 +47,25 @@ static DWORD search_env(PCWSTR image,size_t chars,PCWSTR const *suffixes,PWSTR o
         size_t len=wcscspn(entry,L";");
         PCWSTR next=entry[len] ? entry+len+1 : NULL;
         if(len>=2 && *entry==L'"' && entry[len-1]==L'"'){++entry;len-=2;}
-        error=search_dir(entry,len,image,chars,suffixes,out,cap);
+        error=lib_win32_process_image_search_dir(entry,len,image,chars,suffixes,out,cap);
         entry=next;
     }
     HeapFree(GetProcessHeap(),0,path);
     return error;
 }
 
-DWORD win32_find_program(PCWSTR image,PCWSTR const *suffixes,PWSTR output,DWORD capacity)
+DWORD lib_win32_process_image_find_program(PCWSTR image,PCWSTR const *suffixes,PWSTR out_path,DWORD capacity)
 {
     static PCWSTR const literal[]={L"",NULL};
-    if(!output || !capacity)return ERROR_INVALID_PARAMETER;
-    *output=0;
+    if(!out_path || !capacity)return ERROR_INVALID_PARAMETER;
+    *out_path=0;
     if(!image || !*image || !suffixes)return ERROR_INVALID_PARAMETER;
     size_t chars=wcslen(image);
-    if(win32_image_has_extension(image))suffixes=literal;
-    DWORD status=search_dir(NULL,0,image,chars,suffixes,output,capacity);
+    if(lib_win32_process_image_has_extension(image))suffixes=literal;
+    DWORD status=lib_win32_process_image_search_dir(NULL,0,image,chars,suffixes,out_path,capacity);
     if(status==ERROR_FILE_NOT_FOUND && !wcspbrk(image,L"\\/:"))
-        status=search_env(image,chars,suffixes,output,capacity);
-    if(status==ERROR_FILE_NOT_FOUND && suffixes!=literal)status=lookup(image,output,capacity);
-    if(status)*output=0;
+        status=lib_win32_process_image_search_env(image,chars,suffixes,out_path,capacity);
+    if(status==ERROR_FILE_NOT_FOUND && suffixes!=literal)status=lib_win32_process_image_lookup(image,out_path,capacity);
+    if(status)*out_path=0;
     return status;
 }

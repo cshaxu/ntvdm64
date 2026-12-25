@@ -13,7 +13,7 @@ static BOOL ordinary_file(const wchar_t *path)
 }
 
 #include "compat/include/storage.h"
-#include "lib-win32/file/output.h"
+#include "lib-win32/file/output_interface.h"
 #include "lib/ini/ini_interface.h"
 
 static BOOL discover_old_root(const wchar_t *root, wchar_t old_root[MAX_PATH], UINT codepage)

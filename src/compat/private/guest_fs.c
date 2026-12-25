@@ -1,7 +1,7 @@
 #include <nt.h>
 #include "compat/include/guest_fs.h"
 #include "compat/include/guest_device_map.h"
-#include "lib-win32/process-image/application_search.h"
+#include "lib-win32/process-image/application_search_interface.h"
 #include <pathcch.h>
 #include <strsafe.h>
 
@@ -543,7 +543,7 @@ DWORD compat_fs_SearchPathW(PCWSTR dirs,PCWSTR name,PCWSTR ext,DWORD cap,PWSTR o
 {
     if(!compat_guest_fs_active())return SearchPathW(dirs,name,ext,cap,out,part);
     BOOL implicit=!dirs;
-    PCWSTR suffix[]={ext && name && !win32_image_has_extension(name)?ext:L"",NULL};
+    PCWSTR suffix[]={ext && name && !lib_win32_process_image_has_extension(name)?ext:L"",NULL};
     DWORD n=search_list(implicit?L".":dirs,name,suffix,cap,out,part,FALSE);
     if(!implicit || n || GetLastError()!=ERROR_FILE_NOT_FOUND)return n;
     DWORD size=GetEnvironmentVariableW(L"PATH",NULL,0);
@@ -573,7 +573,7 @@ PCSTR guest_executable(PCSTR line,PCSTR env,UINT cp,PWSTR image)
     if(!length)return NULL;
     exe[length]=0;
     static PCWSTR const literal[]={L"",NULL};
-    PCWSTR const *suffixes=win32_image_has_extension(exe)?literal:guest_image_suffixes;
+    PCWSTR const *suffixes=lib_win32_process_image_has_extension(exe)?literal:guest_image_suffixes;
     DWORD n=search_list(L".",exe,suffixes,MAX_PATH,image,NULL,TRUE);
     if(!n && GetLastError()==ERROR_FILE_NOT_FOUND && !wcspbrk(exe,L"\\/:")){
         while(*env && _strnicmp(env,"PATH=",5))env+=strlen(env)+1;

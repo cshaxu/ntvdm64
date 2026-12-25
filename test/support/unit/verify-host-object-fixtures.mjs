@@ -750,7 +750,9 @@ Object.assign(profiles, {
     'nthook-entry': {
         worker: true, unitComponent: 'nthook-dll', target: 'nthook-entry-test.exe',
         after: ['src/nthook-dll/entry.c', 'src/lib-win32/process-hook/helper.c',
-            'src/lib-win32/process-hook/helper.h', 'test/nthook-dll/entry-test.c'],
+            'src/lib-win32/process-hook/helper_interface.h', 'test/lib-win32/process-hook/helper_fixture.c',
+            'test/lib-win32/process-hook/helper_fixture_interface.h',
+            'test/nthook-dll/entry-test.c'],
         cases: [one('nthook-entry-test', ['PASS NTHOOK entry decisions and passive helper admission'])]
     },
     'vdmredir-dll-entry': {
@@ -933,8 +935,10 @@ Object.assign(profiles, {
         after: ['src/compat/include/ntioapi.h', 'src/compat/private/guest_file_nt.c']
     },
     'application-search-test': {
+        target: 'lib-win32-test-process-image-application-search',
         unitComponent: 'lib-win32', arches: ['x86', 'x64'],
-        cases: [one('application-search-test', ['APPLICATION-SEARCH-PASS'], {
+        cases: [one('lib-win32-test-process-image-application-search', ['APPLICATION-SEARCH-PASS'], {
+            name: 'application-search-test',
             source: 'test/lib-win32/process-image/application_search_test.c',
             args: out => [path.join(out, 'search-fixture')]
         })],

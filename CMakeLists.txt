@@ -39,7 +39,7 @@ add_subdirectory(test/ntvdm-exe/command command-tests EXCLUDE_FROM_ALL)
 add_subdirectory(test/compat compat-tests EXCLUDE_FROM_ALL)
 add_subdirectory(test/ntmon-exe ntmon-tests EXCLUDE_FROM_ALL)
 add_subdirectory(test/run16-exe run16-tests EXCLUDE_FROM_ALL)
-set(unit_inputs shared-win32-unit-test-binaries shared-lib-tests shared-kvm-tests ccpu-bios-width-test
+set(unit_inputs lib-win32-unit-test-binaries shared-lib-tests shared-kvm-tests ccpu-bios-width-test
   dos-service-test
   mvdm-vm-notification-test ntvdm-vm-executor-test mvdm-vm-execute-test
   mvdm-vm-ingress-test mvdm-vm-wake-test guest-fs-instances-test

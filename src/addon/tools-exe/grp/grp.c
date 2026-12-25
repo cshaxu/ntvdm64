@@ -20,13 +20,13 @@ static void write_u16(BYTE *bytes, DWORD offset, WORD value)
 }
 
 #include "compat/include/storage.h"
-#include "lib-win32/file/output.h"
+#include "lib-win32/file/output_interface.h"
 
 static BOOL write_atomic(const wchar_t *path, const BYTE *bytes, DWORD length)
 {
     wchar_t temporary[MAX_PATH];
     if (swprintf_s(temporary, MAX_PATH, L"%ls.grp-tmp", path) < 0) return FALSE;
-    if (!win32_write_exclusive(temporary, bytes, length, CREATE_NEW, FALSE)) return FALSE;
+    if (!lib_win32_file_write_exclusive(temporary, bytes, length, CREATE_NEW, FALSE)) return FALSE;
     if (!MoveFileExW(temporary, path, MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH)) {
         DeleteFileW(temporary);
         return FALSE;

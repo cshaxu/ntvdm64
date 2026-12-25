@@ -1,4 +1,4 @@
-#include "lib-win32/process-image/application_search.h"
+#include "lib-win32/process-image/application_search_interface.h"
 /* Use the same system classifier as the launcher on the resolved path. */
 #include "nthook-dll/hook.h"
 BOOL nthook_legacy_type(DWORD type,DWORD flags)
@@ -34,7 +34,7 @@ PCWSTR nthook_image_tail(PCWSTR app,PCWSTR line,PWSTR path)
         size_t len=end-image;
         memcpy(name,image,len*sizeof(WCHAR));
         name[len]=0;
-        if(!win32_image_has_extension(name))memcpy(name+len,L".exe",sizeof(L".exe"));
+        if(!lib_win32_process_image_has_extension(name))memcpy(name+len,L".exe",sizeof(L".exe"));
         DWORD n=GetFullPathNameW(name,NTHOOK_COMMAND_CAPACITY,path,NULL);
         if(!regular_file(path,n) && (wcspbrk(name,L"\\/:") ||
            !regular_file(path,SearchPathW(NULL,name,NULL,NTHOOK_COMMAND_CAPACITY,path,NULL)))) {

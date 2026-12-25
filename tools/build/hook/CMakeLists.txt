@@ -52,7 +52,7 @@ foreach(source IN LISTS sources)
   set(unit "unit${index}")
   if(source MATCHES "^src/lib-win32/(.+)[.]c$")
     set(object "${CMAKE_BINARY_DIR}/${unit}.obj")
-    win32_input("${CMAKE_MATCH_1}" "${object}")
+    lib_win32_input("${CMAKE_MATCH_1}" "${object}")
     set_source_files_properties("${object}" PROPERTIES GENERATED TRUE EXTERNAL_OBJECT TRUE)
     if(source STREQUAL "src/lib-win32/process-image/image.c")
       set(image_object "${object}")
@@ -85,13 +85,13 @@ target_link_options(nthook64 PRIVATE "/map:${CMAKE_BINARY_DIR}/nthook64.dll.map"
 set_property(TARGET nthook64 APPEND PROPERTY LINK_DEPENDS "${NTVDM_REPO}/src/nthook-dll/nthook64.def")
 target_link_libraries(nthook64 PRIVATE kernel32 user32 uxtheme ntdll advapi32 rpcrt4 legacy_stdio_definitions)
 
-add_executable(process-image-machine-test EXCLUDE_FROM_ALL
+add_executable(lib-win32-test-process-image-image-machine EXCLUDE_FROM_ALL
   "${NTVDM_REPO}/test/lib-win32/process-image/image_machine_test.c"
   ${image_object})
-target_include_directories(process-image-machine-test PRIVATE ${outer_includes})
-target_compile_definitions(process-image-machine-test PRIVATE _WIN32_WINNT=0x0A00)
-target_link_options(process-image-machine-test PRIVATE /subsystem:console)
-target_link_libraries(process-image-machine-test PRIVATE kernel32 ntdll advapi32 user32 rpcrt4 legacy_stdio_definitions)
+target_include_directories(lib-win32-test-process-image-image-machine PRIVATE ${outer_includes})
+target_compile_definitions(lib-win32-test-process-image-image-machine PRIVATE _WIN32_WINNT=0x0A00)
+target_link_options(lib-win32-test-process-image-image-machine PRIVATE /subsystem:console)
+target_link_libraries(lib-win32-test-process-image-image-machine PRIVATE kernel32 ntdll advapi32 user32 rpcrt4 legacy_stdio_definitions)
 add_library(nthook-install-input OBJECT EXCLUDE_FROM_ALL
   "${NTVDM_REPO}/test/integration/nthook_install_test.c")
 target_include_directories(nthook-install-input PRIVATE ${outer_includes})

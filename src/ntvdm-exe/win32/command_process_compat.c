@@ -12,8 +12,8 @@
 
 #include "common/base_srv/scope.h"
 #include "compat/include/mvdm_command_native_child.h"
-#include "lib-win32/process-launch/attributes.h"
-#include "lib-win32/process-launch/child.h"
+#include "lib-win32/process-launch/attributes_interface.h"
+#include "lib-win32/process-launch/child_interface.h"
 #include "common/native-hook/installer.h"
 static BOOL create_policy_child(LPCSTR application,LPSTR command,
     LPSECURITY_ATTRIBUTES process_attributes,LPSECURITY_ATTRIBUTES thread_attributes,
@@ -22,7 +22,7 @@ static BOOL create_policy_child(LPCSTR application,LPSTR command,
     BOOL explicit_handles)
 {
     nthook_context context;
-    win32_process_attributes attributes={0};
+    lib_win32_process_launch_attributes attributes={0};
     STARTUPINFOEXA extended={0};
     HANDLE handles[5];
     BOOL created;
@@ -33,9 +33,9 @@ static BOOL create_policy_child(LPCSTR application,LPSTR command,
     if(explicit_handles){
         handles[0]=frontend;handles[1]=execution;
         handles[2]=startup->hStdInput;handles[3]=startup->hStdOutput;handles[4]=startup->hStdError;
-        error=win32_process_attributes_init(&attributes,PROC_THREAD_ATTRIBUTE_HANDLE_LIST,
+        error=lib_win32_process_launch_attributes_init(&attributes,PROC_THREAD_ATTRIBUTE_HANDLE_LIST,
             handles,sizeof(handles));
-        if(error){win32_process_attributes_destroy(&attributes);SetLastError(error);return FALSE;}
+        if(error){lib_win32_process_launch_attributes_destroy(&attributes);SetLastError(error);return FALSE;}
         extended.StartupInfo=*startup;extended.StartupInfo.cb=sizeof(extended);
         extended.lpAttributeList=attributes.list;
         startup=&extended.StartupInfo;flags|=EXTENDED_STARTUPINFO_PRESENT;
@@ -43,13 +43,13 @@ static BOOL create_policy_child(LPCSTR application,LPSTR command,
     created=CreateProcessA(application,command,process_attributes,thread_attributes,
         inherit,flags|CREATE_SUSPENDED,environment,directory,startup,process);
     error=GetLastError();
-    win32_process_attributes_destroy(&attributes);
+    lib_win32_process_launch_attributes_destroy(&attributes);
     if(!created){SetLastError(error);return FALSE;}
     /* The installer recognizes the pinned Run16 image and gives it a copied
      * launcher payload only. Native images receive their matching-width Hook.
      * Neither the user command tail nor its environment carries this policy. */
     error=nthook_install(process->hProcess,&context,NATIVE_HOOK_INTERCEPT);
-    return win32_process_commit(process,error,!(flags&CREATE_SUSPENDED))==ERROR_SUCCESS;
+    return lib_win32_process_launch_commit(process,error,!(flags&CREATE_SUSPENDED))==ERROR_SUCCESS;
 }
 
 static size_t entry_size(const BYTE *s,BOOL wide)

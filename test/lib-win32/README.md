@@ -7,8 +7,8 @@ No installed package is needed.
 
 The owning project supplies its compiler, architecture, runtime and cache
 configuration. Add this directory with CMake `add_subdirectory`, or configure
-it as a standalone project. Build `shared-win32-tests`, then run CTest with
-`-R "^shared-" --output-on-failure`.
+it as a standalone project. Build `lib-win32-tests`, then run CTest with
+`-R "^lib-win32[.]" --output-on-failure`.
 
 | Provider | Coverage |
 | --- | --- |
@@ -25,7 +25,7 @@ it as a standalone project. Build `shared-win32-tests`, then run CTest with
 After building both architectures, run with Node.js 24:
 
 ```cmd
-node test/lib-win32/verify-matrix.mjs --x86 <x86-test-output> --x64 <x64-test-output> --log-root <fresh-build-evidence>
+node test/lib-win32/verify_matrix.mjs --x86 <x86-test-output> --x64 <x64-test-output> --log-root <fresh-build-evidence>
 ```
 
 It checks all four caller/target

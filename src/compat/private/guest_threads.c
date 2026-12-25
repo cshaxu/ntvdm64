@@ -42,15 +42,15 @@ void WINAPI opennt_exit_thread(DWORD code)
     detach_guest();
     ExitThread(code);
 }
-HANDLE __cdecl opennt_create_thread_named(LPSECURITY_ATTRIBUTES sa,SIZE_T stack,win32_thread_entry proc,
+HANDLE __cdecl opennt_create_thread_named(LPSECURITY_ATTRIBUTES sa,SIZE_T stack,lib_win32_thread_entry proc,
     PVOID arg,DWORD flags,PDWORD tid,PCSTR tag)
 {
     if(!ready && (proc.winapi_entry || proc.cdecl_entry || proc.void_parameter_entry)){
         SetLastError(ERROR_INVALID_STATE);
         return NULL;
     }
-    win32_thread_start request={proc,arg,compat_host_context_current(),tag,attach_guest,detach_guest};
-    return win32_thread_create(sa,stack,&request,flags,tid);
+    lib_win32_thread_start request={proc,arg,compat_host_context_current(),tag,attach_guest,detach_guest};
+    return lib_win32_thread_create(sa,stack,&request,flags,tid);
 }
 #ifndef _WIN64
 C_ASSERT(FIELD_OFFSET(OPENNT_SUPPORT_TEB,WOW32Reserved)==0x3c);

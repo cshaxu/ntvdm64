@@ -1,5 +1,5 @@
 #include "frontend.h"
-#include "lib-win32/process-observation/observation.h"
+#include "lib-win32/process-observation/observation_interface.h"
 #include "compat/include/system_root.h"
 static void close_array(HANDLE **a,DWORD *count){
     if(*a){
@@ -91,7 +91,7 @@ DWORD broker_frontend_admit(ARGS,HANDLE process,HANDLE cap,HANDLE restored,HANDL
 void broker_frontend_clear_admission(Peer *c){
     Service *s=c->service;
     EnterCriticalSection(&s->lock);
-    win32_handle_discard(&c->frontend_start_process);
+    lib_win32_handle_discard(&c->frontend_start_process);
     c->frontend_start_capability=c->frontend_start_restored=c->frontend_start_result=NULL;
     wake(s);
     LeaveCriticalSection(&s->lock);
@@ -121,9 +121,9 @@ DWORD OpenNtBaseServiceRegisterFrontendRoot(ARGS,HANDLE cap,common_frontend_key 
     DWORD e=copy(cap,&f->capability,0);
     if(!e)e=service_publish_frontend(f);
     if(!e)e=copy(f->state_changed,changed,SYNCHRONIZE);
-    if(!e && !win32_process_watch(c->process.ProcessHandle,s->frontend_lifetime_changed,&c->frontend_exit_watch))e=GetLastError();
+    if(!e && !lib_win32_process_observation_watch(c->process.ProcessHandle,s->frontend_lifetime_changed,&c->frontend_exit_watch))e=GetLastError();
     if(!e)*key=f->key;
-    else {win32_handle_discard(changed);if(!f->registered)win32_handle_discard(&f->capability);}
+    else {lib_win32_handle_discard(changed);if(!f->registered)lib_win32_handle_discard(&f->capability);}
     DONE(e);
 }
 DWORD OpenNtBaseServiceRegisterFrontendLease(ARGS,uint64_t window,DWORD creator,BOOL borrowed,HANDLE restored){
@@ -141,7 +141,7 @@ DWORD OpenNtBaseServiceRegisterFrontendLease(ARGS,uint64_t window,DWORD creator,
         if(!a)DONE(ERROR_NOT_ENOUGH_MEMORY);
         f->native.console_member_watches=a;
         for(DWORD i=0;i<c->console_member_count;i++){
-            if(!win32_process_watch(c->console_member_processes[i],s->frontend_lifetime_changed,&a[i]))DONE(GetLastError());
+            if(!lib_win32_process_observation_watch(c->console_member_processes[i],s->frontend_lifetime_changed,&a[i]))DONE(GetLastError());
             ++f->native.console_member_watch_count;
         }
     }
@@ -203,7 +203,7 @@ DWORD OpenNtBaseServiceAcquireFrontendRoot(ARGS,uint64_t window,DWORD *create,HA
         DWORD e=copy(f->owner->process.ProcessHandle,process,RIGHTS);
         if(!e)e=copy(f->capability,cap,SYNCHRONIZE);
         if(!e)e=copy(f->native.restored,restored,SYNCHRONIZE);
-        if(e){win32_handle_discard(process);win32_handle_discard(cap);DONE(e);}
+        if(e){lib_win32_handle_discard(process);lib_win32_handle_discard(cap);DONE(e);}
         f->native.creator_generation=gen;f->native.idle=FALSE;ResetEvent(f->native.restored);
         c->frontend_return_complete=FALSE;c->retained_frontend_root=cursor;c->console=f->owner->console;
         DONE(0);
@@ -255,12 +255,12 @@ DWORD OpenNtBaseServiceStartFrontend(ARGS,uint64_t window,BOOL borrowed,HANDLE *
     if(!e)e=copy(h[1],cap,SYNCHRONIZE);
     if(!e)e=copy(h[2],restored,SYNCHRONIZE);
     if(!e)*process=child;
-    else {win32_handle_discard(cap);win32_handle_discard(&child);}
+    else {lib_win32_handle_discard(cap);lib_win32_handle_discard(&child);}
     if(startup.lpAttributeList){
         DeleteProcThreadAttributeList(startup.lpAttributeList);HeapFree(GetProcessHeap(),0,startup.lpAttributeList);
     }
-    for(int i=0;i<3;++i)win32_handle_discard(&h[i]);
-    win32_handle_discard(&event);return e;
+    for(int i=0;i<3;++i)lib_win32_handle_discard(&h[i]);
+    lib_win32_handle_discard(&event);return e;
 }
 
 HANDLE OpenNtBaseServiceFrontendLifetimeChanged(Service *s){return s->frontend_lifetime_changed;}
@@ -381,7 +381,7 @@ DWORD OpenNtBaseServiceWaitFrontendConsoleRestored(ARGS){
         LeaveCriticalSection(&s->lock);
         error=OpenNtBaseServiceSubmitNativeRequest(c,pid,gen,OPENNT_BASE_NATIVE_REQUEST_PARENT_RESUME,
             cap,NULL,&target,&receipt,&request);
-        win32_handle_discard(&cap);win32_handle_discard(&target);win32_handle_discard(&receipt);
+        lib_win32_handle_discard(&cap);lib_win32_handle_discard(&target);lib_win32_handle_discard(&receipt);
         return error;
     }
     c->frontend_return_pending=TRUE;
@@ -434,11 +434,11 @@ static void discard(Frontend *f){
     Service *s=f->owner->service;
     ROUTES(r)if(r->root==f)service_delete_frontend(r);
     CONTEXTS(ctx)if(ctx->root==f)service_delete_console_context(ctx);
-    for(DWORD i=0;i<f->native.console_member_watch_count;i++)win32_process_unwatch(f->native.console_member_watches[i]);
+    for(DWORD i=0;i<f->native.console_member_watch_count;i++)lib_win32_process_observation_unwatch(f->native.console_member_watches[i]);
     if(f->native.console_member_watches)HeapFree(GetProcessHeap(),0,f->native.console_member_watches);
     RemoveEntryList(&f->instance_link);
     service_release_frontend_association(f->association);
-    win32_handle_discard(&f->capability);win32_handle_discard(&f->state_changed);win32_handle_discard(&f->native.restored);
+    lib_win32_handle_discard(&f->capability);lib_win32_handle_discard(&f->state_changed);lib_win32_handle_discard(&f->native.restored);
     if(f->embedded)HeapFree(GetProcessHeap(),0,f);
     else f->registered=FALSE;
     wake(s);
@@ -459,12 +459,12 @@ void service_release_frontend_instances(Peer *c){
 }
 void service_detach_host(Peer *c){
     Service *s=c->service;
-    win32_handle_discard(&c->frontend_start_process);
+    lib_win32_handle_discard(&c->frontend_start_process);
     service_clear_frontend_channel(c);
     service_clear_frontend(c);
     service_revoke_host_frontends(c);
     service_release_frontend_instances(c);
-    win32_process_unwatch(c->frontend_exit_watch);
+    lib_win32_process_observation_unwatch(c->frontend_exit_watch);
     service_release_console_identities(c);
     ROUTES(r)if(r->worker && s->compare_handles(c->process.ProcessHandle,r->worker))service_depart_worker(r);
     service_signal_frontend_states(s);

@@ -363,7 +363,7 @@ static int batch_command(int argc, wchar_t **argv)
         !batch_parse(&batch, &c, (BYTE *)script, (DWORD)strlen(script), digest)) goto done;
     if (!(c.shcc ? batch_shcc(&c, &batch, &out) : batch_creg(&c, &batch, &out)) ||
         !catalog_read(&checked, out.p, out.n)) goto done;
-    if (!win32_write_exclusive(argv[3], out.p, out.n, CREATE_NEW, TRUE)) goto done;
+    if (!lib_win32_file_write_exclusive(argv[3], out.p, out.n, CREATE_NEW, TRUE)) goto done;
     printf("UPDATED\t%lu\n", (unsigned long)batch.count); result = 0;
 done:
     drop(&out); batch_drop(&batch); catalog_drop(&checked); catalog_drop(&c);

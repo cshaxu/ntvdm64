@@ -1,10 +1,10 @@
-#include "local_binding.h"
+#include "local_binding_interface.h"
 
-RPC_STATUS common_rpc_bind_local(PCWSTR endpoint,RPC_BINDING_HANDLE *binding)
+RPC_STATUS lib_win32_rpc_bind_local(PCWSTR endpoint,RPC_BINDING_HANDLE *out_binding)
 {
     RPC_WSTR address;
-    if(!binding)return RPC_S_INVALID_ARG;
-    *binding=NULL;
+    if(!out_binding)return RPC_S_INVALID_ARG;
+    *out_binding=NULL;
     if(!endpoint || !*endpoint)return RPC_S_INVALID_ARG;
     RPC_STATUS status=RpcStringBindingComposeW(NULL,(RPC_WSTR)L"ncalrpc",NULL,
         (RPC_WSTR)endpoint,NULL,&address);
@@ -16,6 +16,6 @@ RPC_STATUS common_rpc_bind_local(PCWSTR endpoint,RPC_BINDING_HANDLE *binding)
     status=RpcBindingSetAuthInfoW(local,NULL,RPC_C_AUTHN_LEVEL_PKT_PRIVACY,
         RPC_C_AUTHN_WINNT,NULL,RPC_C_AUTHZ_NONE);
     if(status)RpcBindingFree(&local);
-    else *binding=local;
+    else *out_binding=local;
     return status;
 }

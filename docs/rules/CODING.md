@@ -114,6 +114,24 @@ Compiler objects and diagnostic logs belong under their owned `build/` directory
 not the repository root; specify compiler output paths explicitly. Installed
 runtime fixture directories such as `O:/winnt/tests` are a separate contract.
 
+## Component symmetry
+
+For lib-win32, pair src and test by lower-case hyphenated module.
+Use lower_snake_case stems and expose only role_interface.h contracts
+across module boundaries. An interface must not import private headers.
+Tests may inspect their own provider. Production cannot import tests.
+Qualify C file-scope names with lib_win32_module_ (hyphens become
+underscores), test helpers with lib_win32_module_test_, macros and enum
+constants in upper case. Name output pointers out_role and keep existing
+ABI argument order. Record fixed bindings by file, name, consumer and
+reason in the gate. Preserve third-party internals.
+
+Use lib-win32-module-role targets and lib-win32.module.role CTest names.
+Update consumers, fixture selectors and registrations together. Extend
+tools/audit/verify-component-symmetry.mjs and its test/tools/audit
+counterpart for each admitted layer, retaining previous checks and
+incoming edges. See the [plan](../proposals/proposal-component-symmetry-001.md).
+
 ## T474 BaseSrv source boundary
 
 Shared BaseSrv clients, scope and copied transport live in common/base_srv;

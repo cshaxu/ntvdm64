@@ -11,7 +11,7 @@ assert(link && /ntvdm\.lib/i.test(link), 'VDMREDIR must use the worker-owned thr
 assert.doesNotMatch(link, /(?:common-worker-thread|compat-worker-thread|lib-thread)\.lib/i);
 assert.doesNotMatch(graph, /src\/common\/worker-thread\/bridge\.c|src\/ntvdm-exe\/win32\/thread_start_compat\.c/i);
 const assertIndependent = text => assert.doesNotMatch(text, /ntvdm-exe\/|worker-base\/|common\//i);
-const thread = read('src/lib-win32/thread/thread.c') + read('src/lib-win32/thread/thread.h');
+const thread = read('src/lib-win32/thread/thread.c') + read('src/lib-win32/thread/thread_interface.h');
 assertIndependent(thread);
 assert.throws(() => assertIndependent(thread + '\n#include "ntvdm-exe/session/session.h"'));
 const compat = read('src/compat/private/guest_threads.c') + read('src/compat/include/thread_lifecycle.h');

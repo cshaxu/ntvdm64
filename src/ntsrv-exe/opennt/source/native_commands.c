@@ -1,7 +1,7 @@
 #include <service_internal.h>
 #include "common/base_srv/scope.h"
-#include "lib-win32/process-observation/observation.h"
-#include "lib-win32/process-image/native_image.h"
+#include "lib-win32/process-observation/observation_interface.h"
+#include "lib-win32/process-image/native_image_interface.h"
 
 typedef OPENNT_BASE_WIN32RECORD Record;
 static DWORD done(Service *s,DWORD error)
@@ -49,7 +49,7 @@ static DWORD retain(Peer *w,HANDLE *out)
     Watch *watch=service_find_worker_watch(w->service,w->process.SequenceNumber);
     if((watch && watch->close_kind) || WaitForSingleObject(w->process.ProcessHandle,0)!=WAIT_TIMEOUT)
         return ERROR_PROCESS_ABORTED;
-    return win32_process_observation_retain(w->process.ProcessHandle,out) ? 0 : GetLastError();
+    return lib_win32_process_observation_retain(w->process.ProcessHandle,out) ? 0 : GetLastError();
 }
 DWORD OpenNtBaseServiceRetainNativeCommandWorker(Peer *c,DWORD pid,DWORD g,HANDLE *out)
 {
@@ -131,7 +131,7 @@ DWORD OpenNtBaseServiceStartNativeWorker(Peer *c,DWORD pid,DWORD g,DWORD type,HA
 }
 static void release(Record *r)
 {
-    win32_process_unwatch(r->gui_wait);
+    lib_win32_process_observation_unwatch(r->gui_wait);
     if(r->gui_process)CloseHandle(r->gui_process);
     if(r->receipt)CloseHandle(r->receipt);
     HeapFree(GetProcessHeap(),0,r);
@@ -262,7 +262,7 @@ DWORD OpenNtBaseServiceSubmitNativeRequest(Peer *c,DWORD pid,DWORD g,DWORD op,HA
         error=retain(w,waits+2);
         if(!error && cap){
             Frontend *f=service_frontend_by_capability(s,cap);
-            if(f && win32_process_observation_retain(f->owner->process.ProcessHandle,waits+3))count++;
+            if(f && lib_win32_process_observation_retain(f->owner->process.ProcessHandle,waits+3))count++;
             else error=ERROR_PIPE_NOT_CONNECTED;
         }
         LeaveCriticalSection(&s->lock);
@@ -373,18 +373,18 @@ DWORD OpenNtBaseServiceBindNativeTarget(Peer *w,DWORD pid,DWORD g,DWORD request,
     if(!OpenNtBaseServicePeer(w,pid,g) || !w->native_worker)return done(s,ERROR_ACCESS_DENIED);
     Record *r=find_record(w,request);
     if(!r || r->receipt)return done(s,ERROR_INVALID_STATE);
-    DWORD machine,subsystem,error=win32_native_process_image(target,&machine,&subsystem);
+    DWORD machine,subsystem,error=lib_win32_process_image_native_process_image(target,&machine,&subsystem);
     if(error || OpenNtBaseNativeLaunchTypeFromImage(machine,subsystem)!=r->native_type ||
         WaitForSingleObject(receipt,0)!=WAIT_TIMEOUT)return done(s,ERROR_ACCESS_DENIED);
-    if(!win32_process_observation_retain(target,&r->gui_process))return done(s,GetLastError());
+    if(!lib_win32_process_observation_retain(target,&r->gui_process))return done(s,GetLastError());
     if(!DuplicateHandle(GetCurrentProcess(),receipt,GetCurrentProcess(),&r->receipt,
         EVENT_MODIFY_STATE|SYNCHRONIZE,FALSE,0))return done(s,GetLastError());
     r->native_machine=machine;
     r->process_id=GetProcessId(target);
     r->worker_generation=g;
-    win32_native_process_path(target,r->image,ARRAYSIZE(r->image));
+    lib_win32_process_image_native_process_path(target,r->image,ARRAYSIZE(r->image));
     if(r->gui){
-        if(!win32_process_watch(r->gui_process,s->frontend_lifetime_changed,&r->gui_wait))return done(s,GetLastError());
+        if(!lib_win32_process_observation_watch(r->gui_process,s->frontend_lifetime_changed,&r->gui_wait))return done(s,GetLastError());
     }
     service_observation_bind(s,g,request,target);
     return done(s,0);
@@ -402,7 +402,7 @@ DWORD OpenNtBaseServiceNativeStartupResult(Peer *w,DWORD pid,DWORD g,DWORD calle
     if(!status && r){
         if(!s->compare_handles(target,r->gui_process) || !s->compare_handles(receipt,r->receipt))
             return done(s,ERROR_ACCESS_DENIED);
-        if(c && c->native_start_event && (!win32_process_observation_retain(target,&c->native_start_target) ||
+        if(c && c->native_start_event && (!lib_win32_process_observation_retain(target,&c->native_start_target) ||
             !DuplicateHandle(GetCurrentProcess(),receipt,GetCurrentProcess(),&c->native_start_receipt,SYNCHRONIZE,FALSE,0))){
             status=GetLastError();
             if(c->native_start_target)CloseHandle(c->native_start_target);

@@ -5,7 +5,7 @@
 #include <wchar.h>
 #include <stddef.h>
 #include <string.h>
-#include "../../../src/lib-win32/process-hook/startup_hooks.h"
+#include "../../../src/lib-win32/process-hook/startup_hooks_interface.h"
 #define CAP 32768u
 #ifndef GUARD_TARGET1
 #define GUARD_TARGET1 L"O:\\win101"
@@ -112,7 +112,7 @@ static void __cdecl initialize_guard(void) {
     if(!real_create || !real_open || !real_write || !real_set || wcscpy_s(expected,CAP,root) || !append(expected,L"\\install-writes.txt"))ExitProcess(127);
     log_handle=CreateFileW(expected,FILE_APPEND_DATA,FILE_SHARE_READ|FILE_SHARE_WRITE,NULL,OPEN_ALWAYS,0,NULL);if(log_handle==INVALID_HANDLE_VALUE)ExitProcess(127);
     HeapFree(GetProcessHeap(),0,env);HeapFree(GetProcessHeap(),0,expected);
-    if(process_hook_startup_begin() || process_hook_startup_attach(&real_create,create_file) || process_hook_startup_attach(&real_open,open_file) || process_hook_startup_attach(&real_write,write_file) || process_hook_startup_attach(&real_set,set_file) || process_hook_startup_commit())ExitProcess(127);
+    if(lib_win32_process_hook_startup_begin() || lib_win32_process_hook_startup_attach(&real_create,create_file) || lib_win32_process_hook_startup_attach(&real_open,open_file) || lib_win32_process_hook_startup_attach(&real_write,write_file) || lib_win32_process_hook_startup_attach(&real_set,set_file) || lib_win32_process_hook_startup_commit())ExitProcess(127);
 }
 #pragma section(".CRT$XCU",read)
 __declspec(allocate(".CRT$XCU")) void (__cdecl *win101_guard_entry)(void)=initialize_guard;

@@ -1,5 +1,5 @@
 #pragma once
-#include "lib-win32/rpc/async_call.h"
+#include "lib-win32/rpc/async_call_interface.h"
 
 #define COMMON_RPC_TRY(error,call) do { \
     RpcTryExcept { call; } RpcExcept(1) { (error)=RpcExceptionCode(); } RpcEndExcept \
@@ -8,10 +8,10 @@
 /* Keep the transport result separate for operations carrying a failure receipt. */
 #define RPC_EXCHANGE(error,reply,stop,ms,method,...) do { \
     RPC_ASYNC_STATE rpc_state; \
-    (error)=common_rpc_begin_async(&rpc_state); \
+    (error)=lib_win32_rpc_begin_async(&rpc_state); \
     if(!(error)) { \
         COMMON_RPC_TRY(error,method(&rpc_state,__VA_ARGS__)); \
-        (error)=common_rpc_finish_async(&rpc_state,error,stop,ms,reply); \
+        (error)=lib_win32_rpc_finish_async(&rpc_state,error,stop,ms,reply); \
     } \
 } while(0)
 #define COMMON_RPC_ASYNC_WAIT(error,stop,ms,stub,...) do { \

@@ -354,3 +354,13 @@ not a current production compiler dependency; it was not removed in this pass.
 
 The retired fixed-container startup observer and unused SoftPC composition
 candidate inspector are retained in Git history, not as current entrypoints.
+
+## Component ownership gate
+
+tools/build.cmd runs node tools/audit/verify-component-symmetry.mjs
+before architecture selection. Run the same command for diagnostics.
+It checks the migrated lib-win32 owners, their consumers and test
+registrations. The support unit suite runs the positive and negative
+fixtures in test/tools/audit/verify-component-symmetry.mjs. Keep the
+configured library build boundary and compiler checks for generated
+inputs and build-specific definitions.

@@ -27,43 +27,43 @@
  */
 
 /* Adapted from MinHook v1.3.4 hook.c. Only the initial loader thread calls this
- * private transaction. The process is not handed to its caller until staging
+ * private lib_win32_process_hook_transaction. The process is not handed to its caller until staging
  * succeeds. There is no late attach, thread enumeration, freeze or spin lock.
  * Buffer and relocated instruction generation are byte-exact upstream C.
  */
-#include "startup_hooks.h"
+#include "startup_hooks_interface.h"
 #include "minhook/src/buffer.h"
 #include "minhook/src/trampoline.h"
 #include <string.h>
-#define HOOK_LIMIT 88
-typedef struct hook_entry {
+#define LIB_WIN32_PROCESS_HOOK_HOOK_LIMIT 88
+typedef struct lib_win32_process_hook_hook_entry {
     void *target,*replacement,*trampoline;
     void *slot;
     BYTE backup[sizeof(JMP_REL)+sizeof(JMP_REL_SHORT)];
     BOOL above,enabled;
-} hook_entry;
-static hook_entry hooks[HOOK_LIMIT];
-static unsigned process_hook_startup_count;
-static BOOL transaction,process_hook_startup_committed;
+} lib_win32_process_hook_hook_entry;
+static lib_win32_process_hook_hook_entry lib_win32_process_hook_hooks[LIB_WIN32_PROCESS_HOOK_HOOK_LIMIT];
+static unsigned lib_win32_process_hook_startup_count;
+static BOOL lib_win32_process_hook_transaction,lib_win32_process_hook_startup_committed;
 
-DWORD process_hook_startup_begin(void)
+DWORD lib_win32_process_hook_startup_begin(void)
 {
-    if(transaction || process_hook_startup_committed)return ERROR_INVALID_STATE;
-    InitializeBuffer();process_hook_startup_count=0;transaction=TRUE;return ERROR_SUCCESS;
+    if(lib_win32_process_hook_transaction || lib_win32_process_hook_startup_committed)return ERROR_INVALID_STATE;
+    InitializeBuffer();lib_win32_process_hook_startup_count=0;lib_win32_process_hook_transaction=TRUE;return ERROR_SUCCESS;
 }
-DWORD process_hook_startup_attach(void *original_slot,void *replacement)
+DWORD lib_win32_process_hook_startup_attach(void *original_slot,void *replacement)
 {
-    TRAMPOLINE ct={0};hook_entry *hook;void *target;
-    if(!transaction || !original_slot || !replacement)return ERROR_INVALID_PARAMETER;
+    TRAMPOLINE ct={0};lib_win32_process_hook_hook_entry *hook;void *target;
+    if(!lib_win32_process_hook_transaction || !original_slot || !replacement)return ERROR_INVALID_PARAMETER;
     memcpy(&target,original_slot,sizeof(target));
     if(!target)return ERROR_INVALID_PARAMETER;
-    if(process_hook_startup_count==HOOK_LIMIT)return ERROR_INSUFFICIENT_BUFFER;
+    if(lib_win32_process_hook_startup_count==LIB_WIN32_PROCESS_HOOK_HOOK_LIMIT)return ERROR_INSUFFICIENT_BUFFER;
     if(!IsExecutableAddress(target) || !IsExecutableAddress(replacement))return ERROR_INVALID_ADDRESS;
-    for(unsigned i=0;i<process_hook_startup_count;++i)if(hooks[i].target==target)return ERROR_ALREADY_EXISTS;
+    for(unsigned i=0;i<lib_win32_process_hook_startup_count;++i)if(lib_win32_process_hook_hooks[i].target==target)return ERROR_ALREADY_EXISTS;
     ct.pTarget=target;ct.pDetour=replacement;ct.pTrampoline=AllocateBuffer(target);
     if(!ct.pTrampoline)return ERROR_NOT_ENOUGH_MEMORY;
     if(!CreateTrampolineFunction(&ct)){FreeBuffer(ct.pTrampoline);return ERROR_NOT_SUPPORTED;}
-    hook=&hooks[process_hook_startup_count++];ZeroMemory(hook,sizeof(*hook));
+    hook=&lib_win32_process_hook_hooks[lib_win32_process_hook_startup_count++];ZeroMemory(hook,sizeof(*hook));
     hook->target=ct.pTarget;hook->trampoline=ct.pTrampoline;hook->above=ct.patchAbove;hook->slot=original_slot;
 #ifdef _WIN64
     hook->replacement=ct.pRelay;
@@ -75,7 +75,7 @@ DWORD process_hook_startup_attach(void *original_slot,void *replacement)
     /* Publish every trampoline before modifying any export. */
     memcpy(original_slot,&hook->trampoline,sizeof(hook->trampoline));return ERROR_SUCCESS;
 }
-static DWORD patch(hook_entry *hook,BOOL enable)
+static DWORD lib_win32_process_hook_patch(lib_win32_process_hook_hook_entry *hook,BOOL enable)
 {
     DWORD protect,unused,error=ERROR_SUCCESS;
     BYTE *target=(BYTE *)hook->target-(hook->above?sizeof(JMP_REL):0);
@@ -92,11 +92,11 @@ static DWORD patch(hook_entry *hook,BOOL enable)
     if(!FlushInstructionCache(GetCurrentProcess(),target,size) && !error)error=GetLastError();
     return error;
 }
-void process_hook_startup_abort(void)
+void lib_win32_process_hook_startup_abort(void)
 {
-    if(!transaction)return;
-    for(unsigned i=process_hook_startup_count;i;i--){hook_entry *hook=&hooks[i-1];
-        if(hook->enabled && patch(hook,FALSE)){
+    if(!lib_win32_process_hook_transaction)return;
+    for(unsigned i=lib_win32_process_hook_startup_count;i;i--){lib_win32_process_hook_hook_entry *hook=&lib_win32_process_hook_hooks[i-1];
+        if(hook->enabled && lib_win32_process_hook_patch(hook,FALSE)){
             /* A partially patched process cannot safely return to application
              * entry. This is solely this freshly staged, uncommitted process. */
             TerminateProcess(GetCurrentProcess(),ERROR_DLL_INIT_FAILED);
@@ -108,12 +108,12 @@ void process_hook_startup_abort(void)
         }
         memcpy(hook->slot,&hook->target,sizeof(hook->target));
     }
-    UninitializeBuffer();process_hook_startup_count=0;transaction=FALSE;
+    UninitializeBuffer();lib_win32_process_hook_startup_count=0;lib_win32_process_hook_transaction=FALSE;
 }
-DWORD process_hook_startup_commit(void)
+DWORD lib_win32_process_hook_startup_commit(void)
 {
     DWORD error;
-    if(!transaction)return ERROR_INVALID_STATE;
-    for(unsigned i=0;i<process_hook_startup_count;++i)if((error=patch(&hooks[i],TRUE))){process_hook_startup_abort();return error;}
-    transaction=FALSE;process_hook_startup_committed=TRUE;return ERROR_SUCCESS;
+    if(!lib_win32_process_hook_transaction)return ERROR_INVALID_STATE;
+    for(unsigned i=0;i<lib_win32_process_hook_startup_count;++i)if((error=lib_win32_process_hook_patch(&lib_win32_process_hook_hooks[i],TRUE))){lib_win32_process_hook_startup_abort();return error;}
+    lib_win32_process_hook_transaction=FALSE;lib_win32_process_hook_startup_committed=TRUE;return ERROR_SUCCESS;
 }

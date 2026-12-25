@@ -1,5 +1,5 @@
-#include "child.h"
-DWORD win32_process_commit(PROCESS_INFORMATION *child,DWORD error,BOOL resume)
+#include "child_interface.h"
+DWORD lib_win32_process_launch_commit(PROCESS_INFORMATION *child,DWORD error,BOOL resume)
 {
     if(!error && resume && ResumeThread(child->hThread)==(DWORD)-1)error=GetLastError();
     if(error) {

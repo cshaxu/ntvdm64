@@ -1,7 +1,7 @@
 #include "worker_spawn.h"
-#include "lib-win32/process-observation/observation.h"
+#include "lib-win32/process-observation/observation_interface.h"
 #include "common/base_srv/scope.h"
-#include "lib-win32/process-launch/child.h"
+#include "lib-win32/process-launch/child_interface.h"
 
 DWORD broker_worker_start(OPENNT_BASE_CONNECTION *owner,DWORD pid,DWORD generation,
     uint64_t reservation,PCWSTR image,PWSTR command,void *environment,DWORD flags,
@@ -16,11 +16,11 @@ DWORD broker_worker_start(OPENNT_BASE_CONNECTION *owner,DWORD pid,DWORD generati
     if(!CreateProcessW(image,command,NULL,NULL,!!(flags&EXTENDED_STARTUPINFO_PRESENT),
         flags|CREATE_SUSPENDED,environment,NULL,startup ? (STARTUPINFOW *)startup : &defaults,&child))
         return GetLastError();
-    if(!win32_process_observation_retain(child.hProcess,&result))error=GetLastError();
+    if(!lib_win32_process_observation_retain(child.hProcess,&result))error=GetLastError();
     if(!error && reservation)
         error=OpenNtBaseServicePrepareWorker(owner,pid,generation,reservation,child.hProcess);
     if(!error && admit)error=admit(context,child.hProcess);
-    error=win32_process_commit(&child,error,TRUE);
+    error=lib_win32_process_launch_commit(&child,error,TRUE);
     if(error){
         if(result)CloseHandle(result);
         return error;

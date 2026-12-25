@@ -1,7 +1,7 @@
-#include "thread.h"
-static DWORD WINAPI run(void *storage)
+#include "thread_interface.h"
+static DWORD WINAPI lib_win32_thread_run(void *storage)
 {
-    win32_thread_start start=*(win32_thread_start *)storage;
+    lib_win32_thread_start start=*(lib_win32_thread_start *)storage;
     HeapFree(GetProcessHeap(),0,storage);
     if(start.owner && !start.enter(start.owner,start.name))return ERROR_INVALID_STATE;
     __try {
@@ -13,9 +13,9 @@ static DWORD WINAPI run(void *storage)
         if(start.owner)start.finish();
     }
 }
-HANDLE win32_thread_create(LPSECURITY_ATTRIBUTES sa,SIZE_T stack,const win32_thread_start *start,DWORD flags,PDWORD id)
+HANDLE lib_win32_thread_create(LPSECURITY_ATTRIBUTES sa,SIZE_T stack,const lib_win32_thread_start *start,DWORD flags,PDWORD out_id)
 {
-    win32_thread_start *copy;
+    lib_win32_thread_start *copy;
     HANDLE thread;
     if(!start || (!!start->entry.cdecl_entry + !!start->entry.winapi_entry + !!start->entry.void_parameter_entry)!=1 ||
         (start->owner && (!start->enter || !start->finish))) {
@@ -25,7 +25,7 @@ HANDLE win32_thread_create(LPSECURITY_ATTRIBUTES sa,SIZE_T stack,const win32_thr
     copy=HeapAlloc(GetProcessHeap(),0,sizeof(*copy));
     if(!copy){SetLastError(ERROR_NOT_ENOUGH_MEMORY);return NULL;}
     *copy=*start;
-    thread=CreateThread(sa,stack,run,copy,flags,id);
+    thread=CreateThread(sa,stack,lib_win32_thread_run,copy,flags,out_id);
     if(!thread){
         DWORD error=GetLastError();
         HeapFree(GetProcessHeap(),0,copy);

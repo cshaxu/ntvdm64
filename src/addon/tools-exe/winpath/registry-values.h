@@ -44,7 +44,7 @@ static BOOL registry_output_hex(HANDLE file, const BYTE *data, DWORD size)
             text[j * 2] = digits[data[i + j] >> 4];
             text[j * 2 + 1] = digits[data[i + j] & 15];
         }
-        if (!win32_write_exact(file, text, n * 2)) return FALSE;
+        if (!lib_win32_file_write_exact(file, text, n * 2)) return FALSE;
         i += n;
     }
     return TRUE;
@@ -148,11 +148,11 @@ static BOOL registry_edit_row(const RegistryRow *row, void *context)
     if (size > 65535) goto done;
     n = sprintf_s(prefix, sizeof(prefix), "SET\t%lu\t%lu\t%lu\t",
                   (unsigned long)row->id, (unsigned long)row->type, (unsigned long)row->type);
-    if (n <= 0 || !win32_write_exact(edit->file, prefix, n) ||
+    if (n <= 0 || !lib_win32_file_write_exact(edit->file, prefix, n) ||
         !registry_output_hex(edit->file, row->value, row->value_size) ||
-        !win32_write_exact(edit->file, "\t", 1) ||
+        !lib_win32_file_write_exact(edit->file, "\t", 1) ||
         !registry_output_hex(edit->file, replacement, size) ||
-        !win32_write_exact(edit->file, "\n", 1)) goto done;
+        !lib_win32_file_write_exact(edit->file, "\n", 1)) goto done;
     ok = TRUE;
 done:
     HeapFree(GetProcessHeap(), 0, replacement); return ok;
@@ -170,10 +170,10 @@ static BOOL rewrite_registry(const wchar_t *input, const wchar_t *output)
     created = TRUE;
     memset(placeholder, '0', sizeof(placeholder));
     memcpy(placeholder, "HIVE\t", 5); placeholder[69] = '\n';
-    if (!win32_write_exact(edit.file, placeholder, sizeof(placeholder)) ||
+    if (!lib_win32_file_write_exact(edit.file, placeholder, sizeof(placeholder)) ||
         !registry_pages(input, registry_edit_row, &edit, identity) ||
         SetFilePointer(edit.file, 5, NULL, FILE_BEGIN) == INVALID_SET_FILE_POINTER ||
-        !win32_write_exact(edit.file, identity, 64) || !FlushFileBuffers(edit.file)) goto done;
+        !lib_win32_file_write_exact(edit.file, identity, 64) || !FlushFileBuffers(edit.file)) goto done;
     CloseHandle(edit.file); edit.file = INVALID_HANDLE_VALUE;
     args[0] = L"batch"; args[1] = input; args[2] = output; args[3] = batch_name;
     swprintf_s(codepage, 16, L"%u", cp); args[4] = L"--codepage"; args[5] = codepage;

@@ -1,7 +1,7 @@
 #pragma once
 #include <service_internal.h>
 #include <stdlib.h>
-#include "lib-win32/handle/duplicate.h"
+#include "lib-win32/handle/duplicate_interface.h"
 #include "common/base_srv/scope.h"
 typedef OPENNT_FRONTEND_ASSOCIATION Link;
 typedef OPENNT_FRONTEND_ROUTE Route;

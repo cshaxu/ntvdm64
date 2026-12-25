@@ -1,6 +1,6 @@
 #include <service_internal.h>
 #include <stdlib.h>
-#include "lib-win32/process-observation/observation.h"
+#include "lib-win32/process-observation/observation_interface.h"
 
 typedef OPENNT_BASE_MANAGEMENT_LABEL Label;
 typedef OPENNT_FRONTEND_ASSOCIATION Group;
@@ -287,7 +287,7 @@ static DWORD build_tree(Service *s,Row **rows,uint32_t *n,uint32_t *cap)
         Row r={0};
         r.key=(Key){s->management_epoch,MANAGEMENT_FRONTEND,c->process.SequenceNumber,f->key.instance};
         r.process_id=GetProcessId(c->process.ProcessHandle);
-        r.started_filetime=win32_process_observation_created(c->process.ProcessHandle);
+        r.started_filetime=lib_win32_process_observation_created(c->process.ProcessHandle);
         r.state=r.display_state=f->closing || f->close_requested ? MANAGEMENT_CLOSING : MANAGEMENT_IDLE;
         r.actions=r.state==MANAGEMENT_CLOSING ? 0 : MANAGEMENT_CAN_CLOSE;
         if((error=service_append_management(rows,n,cap,&r)))return error;
@@ -320,7 +320,7 @@ static DWORD build_tree(Service *s,Row **rows,uint32_t *n,uint32_t *cap)
         r.key=(Key){s->management_epoch,MANAGEMENT_GUI_TARGET,item->worker_generation,item->request};
         r.process_id=item->process_id;
         r.kind=item->native_machine==IMAGE_FILE_MACHINE_AMD64 ? MANAGEMENT_KIND_WIN64 : MANAGEMENT_KIND_WIN32;
-        r.started_filetime=win32_process_observation_created(item->gui_process);
+        r.started_filetime=lib_win32_process_observation_created(item->gui_process);
         r.state=r.display_state=MANAGEMENT_BUSY;
         wcscpy_s(r.image,260,item->image);
         if((error=service_append_management(rows,n,cap,&r)))return error;

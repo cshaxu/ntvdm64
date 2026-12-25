@@ -1,10 +1,10 @@
-#include "lib-win32/rpc/local_binding.h"
+#include "lib-win32/rpc/local_binding_interface.h"
 /* Combined CCPU/WOW fixtures retain the production BaseClient functions.
  * Their one external service boundary is forbidden: an unexpected attempt
  * to connect must fail the process, never contact the user's BaseSrv.
  * This definition prevents extraction of local_binding.obj from common-rpc,
  * not selection of a second BaseClient implementation. */
-RPC_STATUS common_rpc_bind_local(const WCHAR *endpoint,
+RPC_STATUS lib_win32_rpc_bind_local(const WCHAR *endpoint,
     RPC_BINDING_HANDLE *binding)
 {
     (void)endpoint;

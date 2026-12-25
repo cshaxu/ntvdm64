@@ -52,7 +52,7 @@ VOID WINAPI opennt_exit_thread(DWORD code)
     ExitProcess(118u);
 }
 HANDLE opennt_create_thread_named(LPSECURITY_ATTRIBUTES attributes,
-    SIZE_T stack_bytes, win32_thread_entry start_routine,
+    SIZE_T stack_bytes, lib_win32_thread_entry start_routine,
     LPVOID parameter, DWORD flags, LPDWORD thread_id, const char *source_name)
 {
     (void)attributes; (void)stack_bytes; (void)start_routine;

@@ -1,6 +1,6 @@
 #include "rpc_security.h"
 #include "common/base_srv/scope_internal.h"
-#include "lib-win32/rpc/peer.h"
+#include "lib-win32/rpc/peer_interface.h"
 
 RPC_STATUS broker_rpc_authorize(const broker_rpc_scope *scope,RPC_BINDING_HANDLE binding)
 {
@@ -22,5 +22,5 @@ RPC_STATUS broker_rpc_peer_process(const broker_rpc_scope *scope,RPC_BINDING_HAN
 {
     *pid=0;
     RPC_STATUS status=broker_rpc_authorize(scope,binding);
-    return status ? status : win32_rpc_local_peer_process(binding,process,pid);
+    return status ? status : lib_win32_rpc_local_peer_process(binding,process,pid);
 }

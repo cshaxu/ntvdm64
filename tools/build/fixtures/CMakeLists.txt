@@ -91,9 +91,9 @@ endfunction()
 if(NTVDM_ARCH STREQUAL "x86")
   fixture(ccpu-alu-oracle CL test/integration/observation/ccpu_alu_oracle.c)
 endif()
-fixture(application-search-test CL test/lib-win32/process-image/application_search_test.c
+fixture(lib-win32-test-process-image-application-search CL test/lib-win32/process-image/application_search_test.c
   src/lib-win32/process-image/application_search.c src/lib-win32/process-image/application.c)
-set_property(TARGET application-search-test_objects PROPERTY FIXTURE_LIBRARIES shell32.lib)
+set_property(TARGET lib-win32-test-process-image-application-search_objects PROPERTY FIXTURE_LIBRARIES shell32.lib)
 fixture(native-hook-packet CL test/common/native-hook/packet_test.c src/common/native-hook/packet.c)
 set_property(TARGET native-hook-packet_objects PROPERTY COMPILE_OPTIONS /nologo /std:c11)
 target_compile_definitions(native-hook-packet_objects PRIVATE UNICODE _UNICODE _WIN32_WINNT=0x0A00)

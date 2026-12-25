@@ -42,7 +42,7 @@ Driver source and output identity alone does not establish guest runtime
 acceptance.
 
 Host utilities use compat/include/storage.h for Windows paths with shared Lib
-storage and lib-win32/file/output.h for exclusive writes with failure cleanup.
+storage and lib-win32/file/output_interface.h for exclusive writes with failure cleanup.
 
 The canonical producer is `tools/build-addon.cmd [component]`; omit the
 component to build all release outputs. It uses MSVC AMD64, NASM and Open Watcom

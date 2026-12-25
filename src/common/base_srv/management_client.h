@@ -2,14 +2,14 @@
 #include "common/base_srv/scope.h"
 #include "common/rpc/connection.h"
 #include "common/rpc/management.h"
-#include "lib-win32/rpc/local_binding.h"
+#include "lib-win32/rpc/local_binding_interface.h"
 
 /* The owner supplies zeroed storage and chooses how long to reuse it. */
 static __inline DWORD common_management_open(common_rpc_management *c)
 {
     broker_rpc_scope scope;
     if(!broker_rpc_capture_scope(&scope))return GetLastError();
-    DWORD error=common_rpc_bind_local(scope.endpoint,&c->binding);
+    DWORD error=lib_win32_rpc_bind_local(scope.endpoint,&c->binding);
     if(error)return error;
     c->process=OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION|SYNCHRONIZE,FALSE,GetCurrentProcessId());
     if(c->process)return 0;
@@ -20,5 +20,5 @@ static __inline DWORD common_management_open(common_rpc_management *c)
 static __inline void common_management_close(common_rpc_management *c)
 {
     if(c->binding)RpcBindingFree(&c->binding);
-    win32_handle_discard(&c->process);
+    lib_win32_handle_discard(&c->process);
 }

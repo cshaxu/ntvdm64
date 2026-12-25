@@ -5,7 +5,7 @@
 #include "common/base_srv/scope.h"
 #include "common/base_srv/base_rpc_client.h"
 #include "common/protocol/frontend_protocol.h"
-#include "lib-win32/handle/duplicate.h"
+#include "lib-win32/handle/duplicate_interface.h"
 #include "worker-base/connection.h"
 #include "worker-base/input_watch.h"
 
@@ -233,7 +233,7 @@ static DWORD membership_initialize(Carrier *state)
 static DWORD bind_route(Carrier *s,HANDLE frontend,HANDLE idle)
 {
     if(!frontend)return ERROR_INVALID_DATA;
-    win32_handle_compare_fn compare=win32_handle_compare_provider();
+    lib_win32_handle_compare_fn compare=lib_win32_handle_compare_provider();
     if(!compare)return ERROR_CALL_NOT_IMPLEMENTED;
     if(s->capability){
         if(compare(s->capability,frontend))return 0;

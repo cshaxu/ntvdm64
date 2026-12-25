@@ -5,7 +5,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "compat/include/storage.h"
-#include "lib-win32/file/output.h"
+#include "lib-win32/file/output_interface.h"
 
 enum { MAX_BITMAP = 1048576, PIXEL_END = 1078 + 320 * 400 };
 typedef struct { const BYTE *data; size_t bits, at; } bits;
@@ -161,7 +161,7 @@ int wmain(int argc, wchar_t **argv)
     }
     if (!matches) { result = 2; goto done; }
     if (matches != 1) { fputs("Expected exactly one complete DS-compressed 320x400x8 bitmap.\n", stderr); goto done; }
-    if (!win32_write_exclusive(argv[2], selected, length, CREATE_NEW, FALSE)) {
+    if (!lib_win32_file_write_exclusive(argv[2], selected, length, CREATE_NEW, FALSE)) {
         fputs("Cannot create new output; existing files are preserved.\n", stderr); goto done;
     }
     printf("Extracted %lu bytes; 320x400, 8-bit BMP.\n", length);

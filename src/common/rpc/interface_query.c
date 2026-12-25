@@ -6,8 +6,8 @@ DWORD common_rpc_classify_interface(RPC_BINDING_HANDLE binding,const RPC_IF_ID *
 {
     management_if_vector list=NULL;
     DWORD status,reply=RPC_S_NO_INTERFACES;
-    if(!common_rpc_remaining_ms(deadline))return ERROR_TIMEOUT;
-    RPC_EXCHANGE(status,NULL,NULL,common_rpc_remaining_ms(deadline),
+    if(!lib_win32_rpc_remaining_ms(deadline))return ERROR_TIMEOUT;
+    RPC_EXCHANGE(status,NULL,NULL,lib_win32_rpc_remaining_ms(deadline),
         management_inquire_interfaces,binding,&list,&reply);
     if(!status)status=reply;
     if(list) {

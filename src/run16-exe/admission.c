@@ -1,6 +1,6 @@
 #include "admission.h"
 #include "common/base_srv/scope.h"
-#include "lib-win32/process-image/native_image.h"
+#include "lib-win32/process-image/native_image_interface.h"
 
 /* Stop at the first target token. Its arguments belong to the application. */
 int run16_parse_launch_options(PCWSTR tail,run16_launch_options *out)
@@ -27,7 +27,7 @@ int run16_parse_launch_options(PCWSTR tail,run16_launch_options *out)
 DWORD run16_classify_native_launch_type(PCWSTR path,DWORD *type)
 {
     if(!type)return ERROR_INVALID_PARAMETER;
-    DWORD machine,subsystem,status=win32_native_image(path,&machine,&subsystem);
+    DWORD machine,subsystem,status=lib_win32_process_image_native_image(path,&machine,&subsystem);
     *type=status ? 0 : OpenNtBaseNativeLaunchTypeFromImage(machine,subsystem);
     if(status)return status;
     return *type ? 0 : ERROR_BAD_EXE_FORMAT;

@@ -1,7 +1,7 @@
 // Test-only observation; no result substitution or guest mutation.
 #include <windows.h>
 #include <stdio.h>
-#include "../../../src/lib-win32/process-hook/startup_hooks.h"
+#include "../../../src/lib-win32/process-hook/startup_hooks_interface.h"
 BOOL ntvdm_console_text_palette(PALETTEENTRY colours[16]);
 BOOL WINAPI GetNextVDMCommand(void *info);
 DWORD ntcon_worker_call(void *client,void *request,void *reply);
@@ -34,13 +34,13 @@ static void __cdecl start_trace(void){
     DWORD error;
     cache_call=ntvdm_console_text_palette;next_call=GetNextVDMCommand;
     io_call=ntcon_worker_call;palette_call=GetPaletteEntries;
-    error=process_hook_startup_begin();
-    if(!error)error=process_hook_startup_attach(&cache_call,(void *)observe_cache);
-    if(!error)error=process_hook_startup_attach(&next_call,(void *)observe_next);
-    if(!error)error=process_hook_startup_attach(&io_call,(void *)observe_io);
-    if(!error)error=process_hook_startup_attach(&palette_call,(void *)observe_palette);
-    if(error){process_hook_startup_abort();ExitProcess(127);}
-    if(process_hook_startup_commit())ExitProcess(127);
+    error=lib_win32_process_hook_startup_begin();
+    if(!error)error=lib_win32_process_hook_startup_attach(&cache_call,(void *)observe_cache);
+    if(!error)error=lib_win32_process_hook_startup_attach(&next_call,(void *)observe_next);
+    if(!error)error=lib_win32_process_hook_startup_attach(&io_call,(void *)observe_io);
+    if(!error)error=lib_win32_process_hook_startup_attach(&palette_call,(void *)observe_palette);
+    if(error){lib_win32_process_hook_startup_abort();ExitProcess(127);}
+    if(lib_win32_process_hook_startup_commit())ExitProcess(127);
 }
 #pragma section(".CRT$XCU",read)
 __declspec(allocate(".CRT$XCU")) void (__cdecl *win101_palette_trace_entry)(void)=start_trace;

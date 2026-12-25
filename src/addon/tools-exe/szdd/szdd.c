@@ -18,7 +18,7 @@ static int fail(const wchar_t *message)
 }
 
 #include "compat/include/storage.h"
-#include "lib-win32/file/output.h"
+#include "lib-win32/file/output_interface.h"
 
 static wchar_t extension_last_character(const wchar_t *path)
 {
@@ -51,13 +51,13 @@ int wmain(int argc, wchar_t **argv)
     header[11] = (BYTE)((input_length >> 8) & 0xffu);
     header[12] = (BYTE)((input_length >> 16) & 0xffu);
     header[13] = (BYTE)((input_length >> 24) & 0xffu);
-    if (!win32_write_exact(output, header, sizeof(header))) goto done;
+    if (!lib_win32_file_write_exact(output, header, sizeof(header))) goto done;
     while (offset < input_length) {
         DWORD count = input_length - offset;
         BYTE flags;
         if (count > 8u) count = 8u;
         flags = (BYTE)((1u << count) - 1u); /* low bit first: each is literal */
-        if (!win32_write_exact(output, &flags, 1u) || !win32_write_exact(output, input + offset, count))
+        if (!lib_win32_file_write_exact(output, &flags, 1u) || !lib_win32_file_write_exact(output, input + offset, count))
             goto done;
         offset += count;
     }

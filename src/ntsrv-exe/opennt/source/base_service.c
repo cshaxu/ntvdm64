@@ -1,5 +1,5 @@
 #include <service_internal.h>
-#include "lib-win32/process-observation/observation.h"
+#include "lib-win32/process-observation/observation_interface.h"
 
 /* The typed service entries run one provider transaction at a time.
    The provider consumes a thread-local CSR view only during the call. */
@@ -206,7 +206,7 @@ void release_vdm(Peer *p)
 {
     service_abandon_launch(p);
     if(p->wow_start_event)CloseHandle(p->wow_start_event);
-    win32_process_unwatch(p->vdm_exit_watch);
+    lib_win32_process_observation_unwatch(p->vdm_exit_watch);
     if(p->vdm_exit_process)CloseHandle(p->vdm_exit_process);
 }
 static DWORD exclusive_parent(Peer *p,HANDLE process,HANDLE *parent,uint32_t *receipt)
@@ -220,8 +220,8 @@ static DWORD exclusive_parent(Peer *p,HANDLE process,HANDLE *parent,uint32_t *re
     if(status)return dos_status(status);
     DWORD error=parent_result(p,ULongToHandle(*receipt),parent,receipt);
     if(error)return error;
-    if(!win32_process_observation_retain(process,&p->vdm_exit_process)
-        || !win32_process_watch(p->vdm_exit_process,*parent,&p->vdm_exit_watch))return GetLastError();
+    if(!lib_win32_process_observation_retain(process,&p->vdm_exit_process)
+        || !lib_win32_process_observation_watch(p->vdm_exit_process,*parent,&p->vdm_exit_watch))return GetLastError();
     p->parent_is_worker_exit=TRUE;
     return 0;
 }

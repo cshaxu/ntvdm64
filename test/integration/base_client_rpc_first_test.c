@@ -28,7 +28,7 @@ static const common_frontend_key forged_frontend={0x7fffffff,0x7fffffff};
 #include "common/rpc/management.h"
 #include "common/protocol/management.h"
 #include "common/base_srv/base_rpc_client_internal.h"
-#include "lib-win32/rpc/async_call.h"
+#include "lib-win32/rpc/async_call_interface.h"
 #include "../support/rpc_async_test.h"
 #include <stddef.h>
 

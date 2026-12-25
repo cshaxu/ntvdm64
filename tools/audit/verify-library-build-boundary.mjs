@@ -64,11 +64,11 @@ export function verifyBoundary(graph, products, ninja = readNinja) {
 
     const commands = read('commands', products);
     const shared = arch === 'x64' && component !== 'win32';
-    if (shared) assert(commands.some(line => line.includes('-P win32-inputs.cmake')),
+    if (shared) assert(commands.some(line => line.includes('-P lib-win32-inputs.cmake')),
         graph + ': missing shared provider graph');
     for (const command of commands) {
         // Check direct fixture inputs before filtering for library-owned objects.
-        assert(!/\/test\/(?:lib|kvm|support|integration\/observation|lib-win32\/process-hook)\/[^"]+\.c"?$/i.test(command),
+        assert(!/\/test\/(?:lib|kvm|support|integration\/observation|lib-win32)\/[^"]+\.c"?$/i.test(command),
             graph + ': test-only source in product build: ' + command);
         const source = command.match(/\s+"?[^" ]*\/src\/(lib|kvm|lib-win32|compat)\/[^" ]+\.c"?$/i);
         if (!source) continue;

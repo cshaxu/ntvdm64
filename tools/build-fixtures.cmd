@@ -455,6 +455,7 @@ if "%TARGET%"=="command-redirection" if not "%~3"=="" goto worker_existing
 if "%TARGET%"=="command-redirection" goto worker
 for %%I in (redirector-providers server-enum-unit) do if "%TARGET%"=="%%I" goto worker
 set "FIXTURE_BUILD=%NTVDM_ROOT%\build\.ninja\fixtures-%~1"
+if "%TARGET%"=="application-search-test" set "TARGET=lib-win32-test-process-image-application-search"
 cmake "-DFIXTURE_BUILD=%FIXTURE_BUILD%" "-DFIXTURE_TARGET=%TARGET%" -DNTVDM_ARCH=%~1 %SERIAL_OPTION% %MEDIA_OPTION% %REMOTE_OPTION% -P "%NTVDM_ROOT%\tools\build\BuildFixtureGraph.cmake"
 exit /b %errorlevel%
 :worker
@@ -475,6 +476,7 @@ exit /b %errorlevel%
 set "CALLBACK_ROOT=%~3"
 if not defined CALLBACK_ROOT set "CALLBACK_ROOT=%NTVDM_ROOT%\build\.ninja\msvc-x86-release\wow32"
 if not exist "%CALLBACK_ROOT%\CMakeCache.txt" exit /b 2
+for %%I in (contracts missing duplicate) do if "%TARGET%"=="crt-%%I" set "TARGET=lib-win32-test-crt-compat-%%I"
 cmake --build "%CALLBACK_ROOT%" --target %TARGET%
 exit /b %errorlevel%
 :inputtests

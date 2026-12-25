@@ -33,6 +33,7 @@ const profiles = {
     'control-fnid-boundary':
         controlUnit('wow32-dll', 'wow_control_fnid_fixture', /WOW_CONTROL_CLASS errors=0 native_atoms=1/),
     'crt-runtime-unit': {
+        target: 'lib-win32-test-crt-compat-runtime',
         component: 'lib-win32', testKind: 'unit', cache: 'msvc-x86-release/wow32',
         cases: [{ image: 'tests/crt/production', name: 'format-scan',
             marker: /PASS CRT compatibility formatting, scanning and failure/ }]

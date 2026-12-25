@@ -1,5 +1,5 @@
 #pragma once
-#include "lib-win32/handle/duplicate.h"
+#include "lib-win32/handle/duplicate_interface.h"
 #include <rpc.h>
 #include "service.h"
 

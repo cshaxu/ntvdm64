@@ -1,10 +1,10 @@
-#include "lib-win32/process-observation/console_members.h"
+#include "lib-win32/process-observation/console_members_interface.h"
 #include "base_rpc_client_internal.h"
 #include "scope.h"
 #include "common/protocol/version.h"
 #include "common/protocol/frontend_lifecycle.h"
 #include "common/rpc/interface_query.h"
-#include "lib-win32/rpc/local_binding.h"
+#include "lib-win32/rpc/local_binding_interface.h"
 #include <stdio.h>
 
 /* Startup publishes one connection. Join its borrowers before disconnect. */
@@ -53,11 +53,11 @@ static void release_connection(void)
 {
     if(client.connection)RpcSmDestroyClientContext(&client.connection);
     if(client.binding)RpcBindingFree(&client.binding);
-    win32_handle_discard(&client.process);
-    win32_handle_discard(&server);
-    win32_handle_discard(&shutdown_event);
-    win32_handle_discard(&console_close);
-    win32_handle_discard(&wow_close);
+    lib_win32_handle_discard(&client.process);
+    lib_win32_handle_discard(&server);
+    lib_win32_handle_discard(&shutdown_event);
+    lib_win32_handle_discard(&console_close);
+    lib_win32_handle_discard(&wow_close);
     ZeroMemory(&client,sizeof(client));
 }
 void OpenNtBaseClientDisconnectCurrent(void)
@@ -82,13 +82,13 @@ DWORD OpenNtBaseClientConnectCurrentTimeout(DWORD milliseconds)
     if(client.connection)return ERROR_ALREADY_EXISTS;
     if(!milliseconds)return ERROR_TIMEOUT;
     if(!broker_rpc_capture_scope(&scope))return GetLastError();
-    status=common_rpc_bind_local(scope.endpoint,&client.binding);
+    status=lib_win32_rpc_bind_local(scope.endpoint,&client.binding);
     if(status)return status;
     client.process=OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION|PROCESS_DUP_HANDLE|SYNCHRONIZE,
         FALSE,GetCurrentProcessId());
     if(!client.process)status=GetLastError();
-    else if(!common_rpc_remaining_ms(deadline))status=ERROR_TIMEOUT;
-    else COMMON_RPC_ASYNC_WAIT(status,NULL,common_rpc_remaining_ms(deadline),Client_Connect,
+    else if(!lib_win32_rpc_remaining_ms(deadline))status=ERROR_TIMEOUT;
+    else COMMON_RPC_ASYNC_WAIT(status,NULL,lib_win32_rpc_remaining_ms(deadline),Client_Connect,
         client.binding,client.process,APP_PROTOCOL_VERSION,local,&protocol,remote,
         &client.connection,&client.generation,&server,&shutdown_event,&console_close,&wow_close);
     if(status==RPC_S_UNKNOWN_IF) {
@@ -145,9 +145,9 @@ DWORD OpenNtBaseClientStartNativeWorker(DWORD type,HANDLE *worker)
 DWORD OpenNtBaseClientReportCurrentConsoleMembers(void)
 {
     DWORD *members,count;
-    DWORD status=common_console_members_read(16,4096,0,&members,&count);
+    DWORD status=lib_win32_process_observation_console_members_read(16,4096,0,&members,&count);
     if(status)return status;
     BASE_CALL(status,Client_ReportConsoleMembers,count,members);
-    common_console_members_release(members);
+    lib_win32_process_observation_console_members_release(members);
     return status;
 }

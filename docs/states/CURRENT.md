@@ -2,28 +2,40 @@
 
 ## Current Work
 
-**Active: M0 T516 S1** — component layout, naming and symmetry audit.
+**Active: M0 T516 S2** — A layer lib-win32 and permanent checks.
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T516 S1 Ordinary Mode, P1 |
-| Candidate Proposal | [Component governance](../proposals/proposal-component-symmetry-001.md), direct owner admission. |
-| Admission And Approval | Owner closed T515 and admitted T516 S1 ahead of the queue. |
-| Objective | Audit all eligible src and test paths, symbols and contracts against SoftPC. Plan one delivery stage per layer, then addon. |
-| Non-goals | No production edits in S1. Frozen Lib/KVM and four source mirrors excluded throughout. |
-| Reference Baseline | 7910d6e556, SoftPC 6bfbb8ddca2a. |
-| Files And ABI Surface | Documentation and inventory only. No ABI changes. |
+| Identifier Mode | M0 T516 S2 Ordinary Mode, P3 |
+| Candidate Proposal | [Component governance](../proposals/proposal-component-symmetry-001.md) |
+| Admission And Approval | Owner closed S1 and authorized S2 including Large and push. |
+| Objective | Govern ten lib-win32 module pairs and enforce ownership through the normal gate. |
+| Non-goals | Frozen trees, vendor internals, functional changes, wire or export changes. |
+| Reference Baseline | 942017fd64, SoftPC 6bfbb8ddca2a. |
+| Files And ABI Surface | lib-win32, consumers, tests, build and gates. Keep external bindings. |
 | Applicable Rules | Execution, architecture, coding, documentation and source policy. |
-| Verification | Git inventory, declaration and include review, governance and diff checks. |
-| Expected Markers | Reconciled counts, ownership decisions, exceptions and ordered gates. |
-| Asset Needs | Local repositories and existing analysis tools only. |
-| Reporting Requirements | Separate measured findings from screening candidates. |
-| Stop Conditions | Ambiguous external ABI, provenance or required excluded-tree edits. |
-| Exit Criteria | Reviewed inventory and S2-S8 plan committed and pushed. |
-| Original Owner Request | Standardize component directories, filenames and symbols with gates from A through F, then addon. |
-| Similar-Issue Sweep | Build inputs, paired tests, integration and fixtures, generated and fixed names. |
+| Verification | Positive and negative checks, all layers Large (A and shared build/test infrastructure), dual hashes and remote. |
+| Expected Markers | No stale consumers, test coverage preserved, version 0.0.516. |
+| Asset Needs | Existing owned host and guest fixtures. |
+| Reporting Requirements | Name and path map, exceptions, scope, delivery and limitations. |
+| Stop Conditions | Missing binding, excluded edits, regression or publication failure. |
+| Exit Criteria | Scoped gates, reviewed diff, publish, commit and push. |
+| Original Owner Request | Align lib-win32 with SoftPC and establish permanent gates. |
+| Similar-Issue Sweep | Build graph, fixtures, cross-owner includes and names. |
+
+## S2 Delivery
+
+[Ownership, rename map and validation](../etc/evidence/t516-s2.md).
+t516s2d Large passed 52/52 with 1034 unit runs. Both host destinations
+verified at version 0.0.516 and protocol 83. S2 remains current for
+owner closure. S3 is not admitted.
+
+## S1 Closure Record
+
+[Owner closed S1](../etc/evidence/t516-s1.md) at 942017fd64. Inventory
+covers 2054 paths and 617 literal include pairs.
 
 ## T515 Closure Record
 

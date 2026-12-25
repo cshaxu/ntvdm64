@@ -3,7 +3,7 @@
 #endif
 #include "native_process.h"
 #include "common/protocol/command_environment.h"
-#include "lib-win32/process-launch/attributes.h"
+#include "lib-win32/process-launch/attributes_interface.h"
 #include <stdlib.h>
 #include <wchar.h>
 
@@ -38,7 +38,7 @@ DWORD ntvwm_native_launch_start_suspended(const VDM_NATIVE *v,HANDLE sender,
     HANDLE self=GetCurrentProcess(),owners[5]={sender,sender,sender,self,self};
     HANDLE source[5]={NULL,NULL,NULL,frontend,execution},slots[5],list[5];
     STARTUPINFOEXW si={0};
-    win32_process_attributes attrs={0};
+    lib_win32_process_launch_attributes attrs={0};
     DWORD used=0,error=0;
     PWSTR env=NULL;
     *process=(PROCESS_INFORMATION){0};
@@ -70,7 +70,7 @@ DWORD ntvwm_native_launch_start_suspended(const VDM_NATIVE *v,HANDLE sender,
     }
     env=child_environment(v->fields[3],slots+3);
     if(!env){error=ERROR_NOT_ENOUGH_MEMORY;goto done;}
-    error=win32_process_attributes_init(&attrs,used?PROC_THREAD_ATTRIBUTE_HANDLE_LIST:0,
+    error=lib_win32_process_launch_attributes_init(&attrs,used?PROC_THREAD_ATTRIBUTE_HANDLE_LIST:0,
         used?list:NULL,used*sizeof(HANDLE));
     if(error)goto done;
     si.lpAttributeList=attrs.list;
@@ -83,7 +83,7 @@ DWORD ntvwm_native_launch_start_suspended(const VDM_NATIVE *v,HANDLE sender,
         NULL,NULL,used!=0,CREATE_SUSPENDED|CREATE_UNICODE_ENVIRONMENT|EXTENDED_STARTUPINFO_PRESENT,
         env,v->fields[2].data,&si.StartupInfo,process))error=GetLastError();
 done:
-    win32_process_attributes_destroy(&attrs);
+    lib_win32_process_launch_attributes_destroy(&attrs);
     free(env);
     while(used)CloseHandle(list[--used]);
     return error;

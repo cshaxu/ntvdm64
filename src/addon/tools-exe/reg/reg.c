@@ -12,7 +12,7 @@
 #include <ctype.h>
 #define REG_MAX_BYTES 268435456u
 #include "compat/include/storage.h"
-#include "lib-win32/file/output.h"
+#include "lib-win32/file/output_interface.h"
 
 static UINT registry_codepage;
 typedef struct { BYTE *p; DWORD n, capacity; } Buffer;
@@ -90,7 +90,7 @@ static int flags_command(int argc, wchar_t **argv)
         flags = (WORD)(set ? flags | mask : flags & ~mask);
         p16(data + 18, flags);
         checksum(data, 32, 18, 12);
-        if (!check(data, 32, 18) || !win32_write_exclusive(argv[3], data, size, CREATE_NEW, TRUE)) goto done;
+        if (!check(data, 32, 18) || !lib_win32_file_write_exclusive(argv[3], data, size, CREATE_NEW, TRUE)) goto done;
     }
     printf("CREG flags: 0x%04X\n", (unsigned)flags);
     result = 0;

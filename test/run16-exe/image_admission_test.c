@@ -1,5 +1,5 @@
 #include "run16-exe/admission.h"
-#include "lib-win32/process-image/native_image.h"
+#include "lib-win32/process-image/native_image_interface.h"
 #include <stdio.h>
 
 static PCWSTR observed_path;
@@ -8,7 +8,7 @@ static unsigned queries;
 
 #define CHECK(x) do { if (!(x)) { fprintf(stderr, "FAIL line %d: %s\n", __LINE__, #x); return 1; } } while (0)
 
-DWORD win32_native_image(PCWSTR application, DWORD *machine, DWORD *subsystem)
+DWORD lib_win32_process_image_native_image(PCWSTR application, DWORD *machine, DWORD *subsystem)
 {
     ++queries;
     observed_path = application;

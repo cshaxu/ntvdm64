@@ -1,13 +1,13 @@
 #include "intercept.h"
-#include "lib-win32/process-hook/startup_hooks.h"
-#include "lib-win32/process-hook/helper.h"
-#include "lib-win32/process-launch/child.h"
-#include "lib-win32/process-image/native_image.h"
+#include "lib-win32/process-hook/startup_hooks_interface.h"
+#include "lib-win32/process-hook/helper_interface.h"
+#include "lib-win32/process-launch/child_interface.h"
+#include "lib-win32/process-image/native_image_interface.h"
 #include "common/base_srv/management_client.h"
 #include <wchar.h>
 typedef BOOL (WINAPI *create_process_a_fn)(LPCSTR,LPSTR,LPSECURITY_ATTRIBUTES,
     LPSECURITY_ATTRIBUTES,BOOL,DWORD,LPVOID,LPCSTR,LPSTARTUPINFOA,LPPROCESS_INFORMATION);
-static process_hook_create_w create_w;
+static lib_win32_process_hook_create_w create_w;
 static create_process_a_fn create_a;
 static __declspec(thread) unsigned entering;
 typedef struct {
@@ -72,14 +72,14 @@ static BOOL complete(projection *p,BOOL created,DWORD error,DWORD flags,PROCESS_
         context.creation_flags=redirected ? flags&NATIVE_HOOK_CREATION_FLAGS : 0;
         error=nthook_launcher_target(child->hProcess,&context,&launcher);
         launcher=launcher || redirected;
-        if(!launcher && (win32_native_process_image(child->hProcess,&machine,&subsystem) ||
+        if(!launcher && (lib_win32_process_image_native_process_image(child->hProcess,&machine,&subsystem) ||
             subsystem!=IMAGE_SUBSYSTEM_WINDOWS_CUI ||
             flags&(CREATE_NEW_CONSOLE|DETACHED_PROCESS|CREATE_NO_WINDOW)))
             context.frontend=context.execution=NULL;
         if(!error)error=nthook_install(child->hProcess,&context,
             launcher ? NATIVE_HOOK_LAUNCHER : NATIVE_HOOK_INTERCEPT);
         if(!error)observe_created(child->hProcess,flags);
-        error=win32_process_commit(child,error,!(flags&CREATE_SUSPENDED));
+        error=lib_win32_process_launch_commit(child,error,!(flags&CREATE_SUSPENDED));
         created=!error;
         if(created)error=saved;
     }
@@ -121,9 +121,9 @@ static BOOL WINAPI hooked_a(LPCSTR application,LPSTR command,
 LONG nthook_attach(void)
 {
     create_w=CreateProcessW;create_a=CreateProcessA;
-    DWORD error=process_hook_startup_begin();
-    if(!error)error=process_hook_startup_attach(&create_w,(void *)hooked_w);
-    if(!error)error=process_hook_startup_attach(&create_a,(void *)hooked_a);
-    if(error){process_hook_startup_abort();return (LONG)error;}
-    return (LONG)process_hook_startup_commit();
+    DWORD error=lib_win32_process_hook_startup_begin();
+    if(!error)error=lib_win32_process_hook_startup_attach(&create_w,(void *)hooked_w);
+    if(!error)error=lib_win32_process_hook_startup_attach(&create_a,(void *)hooked_a);
+    if(error){lib_win32_process_hook_startup_abort();return (LONG)error;}
+    return (LONG)lib_win32_process_hook_startup_commit();
 }

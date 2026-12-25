@@ -1,15 +1,15 @@
 #include "console_channel.h"
 #include "common/base_srv/base_rpc_client.h"
 #include "common/protocol/frontend_lifecycle.h"
-#include "lib-win32/process-observation/console_members.h"
+#include "lib-win32/process-observation/console_members_interface.h"
 
 DWORD frontend_prepare_requests(const common_frontend_key *key){
     DWORD nonce,caller,*list,n,status=OpenNtBaseClientFrontendJoinCandidate(key,&nonce,&caller);
     if(status)return status==ERROR_NOT_FOUND ? ERROR_SUCCESS : status;
-    status=common_console_members_read(16,4096,0,&list,&n);
+    status=lib_win32_process_observation_console_members_read(16,4096,0,&list,&n);
     if(status)return status;
     while(n && list[n-1]!=caller)--n;
-    common_console_members_release(list);
+    lib_win32_process_observation_console_members_release(list);
     return OpenNtBaseClientFrontendJoinDecision(key,nonce,n!=0);
 }
 DWORD frontend_retire_console(void *context,const common_frontend_key *key,DWORD action){

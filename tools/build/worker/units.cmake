@@ -227,9 +227,9 @@ worker_link("ntvdm-command-launch-test.exe" "/nologo /out:$out" "pathcch.lib ntd
 worker_unit("obj/lib-win32/process-image/image.obj" "${NTVDM_REPO}/src/lib-win32/process-image/image.c" "${profile_22}")
 worker_archive("lib-process-image.lib"
   "obj/lib-win32/process-image/image.obj")
-worker_unit("obj/tests/process_image_machine.obj" "${NTVDM_REPO}/test/lib-win32/process-image/image_machine_test.c" "${profile_49}")
-worker_link("process-image-machine-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib"
-  INPUTS "obj/tests/process_image_machine.obj" "lib-process-image.lib")
+worker_unit("obj/tests/lib_win32_process_image_image_machine.obj" "${NTVDM_REPO}/test/lib-win32/process-image/image_machine_test.c" "${profile_49}")
+worker_link("lib-win32-test-process-image-image-machine.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib"
+  INPUTS "obj/tests/lib_win32_process_image_image_machine.obj" "lib-process-image.lib")
 worker_unit("obj/lib-win32/process-observation/observation.obj" "${NTVDM_REPO}/src/lib-win32/process-observation/observation.c" "${profile_22}")
 worker_archive("lib-process-observation.lib"
   "obj/lib-win32/process-observation/observation.obj" "obj/lib-win32/process-observation/console_members.obj")
@@ -378,14 +378,16 @@ worker_link("nthook-classification-test.exe" "/nologo /out:$out"
   INPUTS "obj/tests/nthook_classification.obj" "obj/nthook32/classification.obj")
 worker_unit("obj/tests/nthook_entry_test.obj" "${NTVDM_REPO}/test/nthook-dll/entry-test.c"
   "/nologo /TC /std:c11 /c /MT /W4 /WX /showIncludes /I \"${NTVDM_REPO}/src\"")
+worker_unit("obj/tests/lib_win32_process_hook_helper_fixture.obj" "${NTVDM_REPO}/test/lib-win32/process-hook/helper_fixture.c"
+  "/nologo /TC /std:c11 /c /MT /W4 /WX /showIncludes /I \"${NTVDM_REPO}/src\"")
 worker_link("nthook-entry-test.exe" "/nologo /out:$out"
   "kernel32.lib libcmt.lib libvcruntime.lib libucrt.lib"
-  INPUTS "obj/tests/nthook_entry_test.obj")
+  INPUTS "obj/tests/nthook_entry_test.obj" "obj/tests/lib_win32_process_hook_helper_fixture.obj")
 worker_archive("lib-process-hook.lib"
   "obj/lib-win32/process-hook/staging.obj" "obj/lib-win32/process-hook/helper.obj" "obj/lib-win32/process-hook/payload.obj" "obj/lib-win32/process-hook/startup_hooks.obj" "obj/lib-win32/process-hook/minhook/src/buffer.obj" "obj/lib-win32/process-hook/minhook/src/trampoline.obj" "obj/lib-win32/process-hook/minhook/src/hde/hde32.obj")
-worker_unit("obj/tests/win32_process_hook.obj" "${NTVDM_REPO}/test/lib-win32/process-hook/payload_test.c" "${profile_60}")
-worker_link("win32-process-hook-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib"
-  INPUTS "obj/tests/win32_process_hook.obj" "lib-process-hook.lib")
+worker_unit("obj/tests/lib_win32_process_hook_payload_test.obj" "${NTVDM_REPO}/test/lib-win32/process-hook/payload_test.c" "${profile_60}")
+worker_link("lib-win32-test-process-hook-payload-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib"
+  INPUTS "obj/tests/lib_win32_process_hook_payload_test.obj" "lib-process-hook.lib")
 worker_archive("common-native-hook-context.lib"
   "obj/common/native-hook/context.obj" "obj/common/native-hook/packet.obj")
 worker_archive("common-native-hook-installer.lib"
@@ -540,13 +542,13 @@ worker_link("ntvdm-keyboard-observer.exe" "/nologo /subsystem:console /opt:ref /
   DEPENDS "generated/ntvdm-wow32-provider.def"
   TIB_CHECK)
 worker_unit("obj/tests/console_client_observed.obj" "${NTVDM_REPO}/test/integration/native-console/console_client_observed.c" "${profile_24}")
-worker_unit("obj/tests/console_channel_observed.obj" "${NTVDM_REPO}/test/integration/native-console/console_channel_observed.c" "${profile_49}")
+worker_unit("obj/tests/lib_win32_pipe_transfer_observed.obj" "${NTVDM_REPO}/test/lib-win32/pipe/transfer_observed.c" "${profile_49}")
 worker_link("ntvdm-console-wire-observer.exe" "/nologo /subsystem:console /opt:ref /out:$out /map:$out.map /def:generated/ntvdm-wow32-provider.def" "rpcrt4.lib kernel32.lib user32.lib gdi32.lib advapi32.lib ntdll.lib libcmt.lib libvcruntime.lib libucrt.lib"
   INPUTS "obj/tests/console_client_observed.obj" "worker-base.lib" "ntvdm-vm-frontend.lib" "frontend-base.lib" "lib-pipe.lib" "common-native-hook-installer.lib" "common-native-hook-context.lib" "base-rpc-client-core.lib" "base-rpc-client-launch.lib" "obj/worker/stub.obj" "obj/adapter-redir/mvdm_redirector_worker_copy.obj" "obj/compat/redirector_async.obj" "obj/compat/wow_gdi_alias.obj" "obj/compat/user_session.obj" "worker-shell.lib" "worker-command-bindings.lib" "original-softpc-host-roots.lib" "original-softpc-support.lib" "original-softpc-bios.lib" "original-softpc-keymouse.lib" "original-softpc-system.lib" "original-softpc-disks.lib" "original-softpc-video.lib" "original-softpc-cvidc.lib" "original-softpc-comms.lib" "original-softpc-dos.lib" "original-mvdm-dem.lib" "original-mvdm-command.lib" "original-mvdm-xms.lib" "original-mvdm-dpmi32.lib" "original-mvdm-host-suballoc.lib" "original-mvdm-host-oemuni.lib" "original-softpc-base-trace.lib" "original-opennt-base-vdm.lib" "opennt-base-client.lib" "common-base-srv-bindings.lib" "softpc-bindings.lib" "softpc-win32-bindings.lib" "monitor-bindings.lib" "kernel-vdm-printer.lib" "debugger-bindings.lib" "session.lib" "common-base-srv-transport.lib" "mvdm-softpc-effective-address.lib" "obj/compat/ccpu_host.obj" "original-ccpu386.lib" "original-softpc-host-roots.lib" "obj/host/softpc-resource.res" "obj/host/wow-error.res" "common-root.lib" "common-rpc.lib" "lib-rpc.lib" "lib-pipe.lib" "lib-process-observation.lib" "lib-file.lib" "common-codec.lib" "common-console.lib" "lib-process-launch.lib" "lib-crt-compat.lib" "compat-worker-thread.lib" "lib-thread.lib" "lib-process-hook.lib" "lib-file.lib" "lib-process-image.lib" "lib-handle.lib"
   DEPENDS "generated/ntvdm-wow32-provider.def"
   TIB_CHECK)
 worker_link("frontend-console-wire-observer.exe" "/nologo /subsystem:console /entry:wmainCRTStartup /opt:ref /out:$out /map:$out.map" "rpcrt4.lib ntdll.lib kernel32.lib shell32.lib user32.lib gdi32.lib advapi32.lib legacy_stdio_definitions.lib"
-  INPUTS "obj/frontend/main.obj" "obj/frontend/session_arguments.obj" "obj/frontend/session_service.obj" "obj/frontend/frontend_session.obj" "frontend-base.lib" "obj/tests/console_channel_observed.obj" "base-rpc-client-core.lib" "obj/run16/stub.obj" "obj/compat/display.obj" "opennt-base-client.lib" "common-base-srv-bindings.lib" "common-base-srv-transport.lib" "common-rpc.lib" "lib-rpc.lib" "lib-pipe.lib" "lib-process-observation.lib" "lib-file.lib" "common-codec.lib" "common-console.lib")
+  INPUTS "obj/frontend/main.obj" "obj/frontend/session_arguments.obj" "obj/frontend/session_service.obj" "obj/frontend/frontend_session.obj" "frontend-base.lib" "obj/tests/lib_win32_pipe_transfer_observed.obj" "base-rpc-client-core.lib" "obj/run16/stub.obj" "obj/compat/display.obj" "opennt-base-client.lib" "common-base-srv-bindings.lib" "common-base-srv-transport.lib" "common-rpc.lib" "lib-rpc.lib" "lib-pipe.lib" "lib-process-observation.lib" "lib-file.lib" "common-codec.lib" "common-console.lib")
 worker_unit("obj/worker/package_layout.obj" "${NTVDM_REPO}/src/ntvdm-exe/package_layout.c" "${profile_19}")
 
 worker_unit("obj/adapter-softpc/guest_fs_instances.obj" "${NTVDM_REPO}/src/ntvdm-exe/softpc/guest_fs_instances.c" "/nologo /TC /c /MT /W4 /showIncludes /I \"${NTVDM_REPO}/src\" /O2")

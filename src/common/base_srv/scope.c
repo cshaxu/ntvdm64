@@ -1,4 +1,4 @@
-#include "lib-win32/process-image/resource_id.h"
+#include "lib-win32/process-image/resource_id_interface.h"
 #include "scope_internal.h"
 DWORD broker_run16_id;
 
@@ -24,4 +24,4 @@ BOOL broker_rpc_capture_scope(broker_rpc_scope *scope)
         scope->session,(DWORD)scope->logon.HighPart,scope->logon.LowPart,broker_run16_id)>0;
     return scope->valid;
 }
-DWORD broker_package_check_image(PCWSTR path) { return win32_match_version(path); }
+DWORD broker_package_check_image(PCWSTR path) { return lib_win32_process_image_match_version(path); }

@@ -8,7 +8,7 @@
 #include <fcntl.h>
 #include <io.h>
 #include "compat/include/storage.h"
-#include "lib-win32/file/output.h"
+#include "lib-win32/file/output_interface.h"
 
 
 typedef struct { size_t begin,end,key,key_end,value,value_end,marker; unsigned section,occurrence; } Entry;
@@ -167,16 +167,16 @@ int wmain(int argc,wchar_t **argv)
     if((operation==4&&selected->marker!=(size_t)-1)||(operation==5&&selected->marker==(size_t)-1))start=finish=0;
     file=CreateFileW(output,GENERIC_WRITE,0,NULL,CREATE_NEW,FILE_ATTRIBUTE_NORMAL,NULL);
     if(file==INVALID_HANDLE_VALUE){result=1;goto done;}created=1;result=1;
-    if(!win32_write_exact(file,text,start))goto done;
-    if(operation==1&&!win32_write_exact(file,value,strlen(value)))goto done;
+    if(!lib_win32_file_write_exact(file,text,start))goto done;
+    if(operation==1&&!lib_win32_file_write_exact(file,value,strlen(value)))goto done;
     if(operation==2){const char *nl="\r\n";size_t nn=2;
         if(start&&text[start-1]=='\n'&&(start<2||text[start-2]!='\r')){nl="\n";nn=1;}
         else if(start&&text[start-1]=='\r'){nl="\r";nn=1;}
-        if(section&&start&&text[start-1]!='\n'&&text[start-1]!='\r'&&!win32_write_exact(file,nl,nn))goto done;
-        if(!win32_write_exact(file,key,strlen(key))||!win32_write_exact(file,"=",1)||!win32_write_exact(file,value,strlen(value))||!win32_write_exact(file,nl,nn))goto done;
+        if(section&&start&&text[start-1]!='\n'&&text[start-1]!='\r'&&!lib_win32_file_write_exact(file,nl,nn))goto done;
+        if(!lib_win32_file_write_exact(file,key,strlen(key))||!lib_win32_file_write_exact(file,"=",1)||!lib_win32_file_write_exact(file,value,strlen(value))||!lib_win32_file_write_exact(file,nl,nn))goto done;
     }
-    if(operation==4&&selected->marker==(size_t)-1&&!win32_write_exact(file,";",1))goto done;
-    if(!win32_write_exact(file,text+finish,length-finish)||!FlushFileBuffers(file))goto done;result=0;
+    if(operation==4&&selected->marker==(size_t)-1&&!lib_win32_file_write_exact(file,";",1))goto done;
+    if(!lib_win32_file_write_exact(file,text+finish,length-finish)||!FlushFileBuffers(file))goto done;result=0;
 done:
     if(file!=INVALID_HANDLE_VALUE){CloseHandle(file);if(created&&result)DeleteFileW(output);}
     free(value);free(key);lib_release(text);free(entries);free(sections);

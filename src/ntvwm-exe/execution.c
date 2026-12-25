@@ -5,7 +5,7 @@
 #include "common/base_srv/scope.h"
 #include "common/native-hook/installer.h"
 #include "common/protocol/frontend_protocol.h"
-#include "lib-win32/process-launch/child.h"
+#include "lib-win32/process-launch/child_interface.h"
 
 typedef struct {
     ntvwm_executions *group;
@@ -27,7 +27,7 @@ static DWORD create_target(ntvwm_next_command *c,HANDLE receipt,HANDLE *target)
         status=nthook_install(pi.hProcess,&policy,NATIVE_HOOK_INTERCEPT);
     }
     if(!status)status=OpenNtBaseClientBindNativeTarget(c->request,pi.hProcess,receipt);
-    status=win32_process_commit(&pi,status,TRUE);
+    status=lib_win32_process_launch_commit(&pi,status,TRUE);
     if(!status){
         CloseHandle(pi.hThread);
         *target=pi.hProcess;

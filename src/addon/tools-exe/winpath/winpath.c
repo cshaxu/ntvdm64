@@ -44,8 +44,8 @@ static BOOL journal(BOOL write)
     f=CreateFileW(name,write?GENERIC_WRITE:GENERIC_READ,0,NULL,write?CREATE_NEW:OPEN_EXISTING,FILE_ATTRIBUTE_NORMAL,NULL);
     if(f==INVALID_HANDLE_VALUE)return FALSE;
     if(write){
-        ok=win32_write_exact(f,&header,sizeof(header)) &&
-           win32_write_exact(f,entries,entry_count*sizeof(Entry)) && FlushFileBuffers(f);
+        ok=lib_win32_file_write_exact(f,&header,sizeof(header)) &&
+           lib_win32_file_write_exact(f,entries,entry_count*sizeof(Entry)) && FlushFileBuffers(f);
     }else{
         DWORD i;
         if(!ReadFile(f,&header,sizeof(header),&n,NULL)||n!=sizeof(header)||header.magic!=0x31505457||header.count>MAX_FILES ||

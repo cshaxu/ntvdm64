@@ -4,6 +4,8 @@ call "%~dp0build\select-layer.cmd" "%~1"
 if errorlevel 1 exit /b 2
 if "%~1"=="%NTVDM_LAYER_ARG%" if defined NTVDM_LAYER_ARG shift /1
 for %%I in ("%~dp0..") do set "NTVDM_ROOT=%%~fI"
+node "%NTVDM_ROOT%\tools\audit\verify-component-symmetry.mjs"
+if errorlevel 1 exit /b %errorlevel%
 if not defined NTVDM_VSDEVCMD set "NTVDM_VSDEVCMD=C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\Common7\Tools\VsDevCmd.bat"
 if not "%~3"=="" exit /b 2
 if "%~1"=="x86" if "%~2"=="spc486" goto architecture

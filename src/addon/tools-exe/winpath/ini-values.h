@@ -9,7 +9,7 @@ static BOOL replace_text_file(const wchar_t *input,const wchar_t *output,
     if(!win32_read_all(input, 16777216u, &bytes,&n))goto done;
     if(literal && n>=4 && (!memcmp(bytes,"CREG",4)||!memcmp(bytes,"SHCC",4)||!memcmp(bytes,"regf",4)))goto done;
     if(!path_replace(bytes,n,old,fresh,cp,literal,&changed,&size,&changes))goto done;
-    ok=win32_write_exclusive(output,changed,size,CREATE_NEW,TRUE);
+    ok=lib_win32_file_write_exclusive(output,changed,size,CREATE_NEW,TRUE);
 done:
     lib_release(bytes);if(changed)HeapFree(GetProcessHeap(),0,changed);return ok;
 }

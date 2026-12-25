@@ -2,7 +2,7 @@
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include <stdio.h>
-#include "../../../src/lib-win32/process-hook/startup_hooks.h"
+#include "../../../src/lib-win32/process-hook/startup_hooks_interface.h"
 #ifdef WIN31_CONSOLE_FIXTURE
 BOOL WINAPI FixtureWriteConsoleA(HANDLE,const VOID*,DWORD,LPDWORD,LPVOID);
 #define WriteConsoleA FixtureWriteConsoleA
@@ -29,10 +29,10 @@ static void __cdecl initialize_trace(void) {
     if(log_handle==INVALID_HANDLE_VALUE)ExitProcess(127);
     InitializeCriticalSection(&log_lock);
     original_write=WriteConsoleA;
-    DWORD error=process_hook_startup_begin();
-    if(!error)error=process_hook_startup_attach(&original_write,(void *)observed_write);
-    if(error){process_hook_startup_abort();ExitProcess(127);}
-    if(process_hook_startup_commit())ExitProcess(127);
+    DWORD error=lib_win32_process_hook_startup_begin();
+    if(!error)error=lib_win32_process_hook_startup_attach(&original_write,(void *)observed_write);
+    if(error){lib_win32_process_hook_startup_abort();ExitProcess(127);}
+    if(lib_win32_process_hook_startup_commit())ExitProcess(127);
 }
 #pragma section(".CRT$XCU",read)
 __declspec(allocate(".CRT$XCU")) void (__cdecl *win31_console_trace_entry)(void)=initialize_trace;

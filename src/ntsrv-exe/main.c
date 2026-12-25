@@ -4,7 +4,7 @@
 #include "ntsrv-exe/transport/rpc_security.h"
 #include "ntsrv-exe/idle_policy.h"
 #include "common/protocol/version.h"
-#include "lib-win32/handle/duplicate.h"
+#include "lib-win32/handle/duplicate_interface.h"
 
 static OPENNT_BASE_SERVICE *service;
 static broker_rpc_scope rpc_scope;
@@ -284,7 +284,7 @@ static DWORD copy_attachment(HANDLE source,HANDLE *out)
 {
     HANDLE self=GetCurrentProcess();
     *out=NULL;
-    return source ? win32_handle_duplicate(self,source,self,out) : 0;
+    return source ? lib_win32_handle_duplicate(self,source,self,out) : 0;
 }
 error_status_t Server_Check(PEER,VDM_CHECK *input,DWORD nf,HANDLE *files,DWORD np,HANDLE *pipes,
     HANDLE *parent,DWORD *receipt,VDM_CHECK_RESULT *output)

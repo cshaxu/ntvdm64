@@ -1,7 +1,7 @@
-#include "pipe_transfer.h"
+#include "pipe_transfer_interface.h"
 
-DWORD common_pipe_transfer(HANDLE pipe,HANDLE peer,HANDLE stop,HANDLE event,
-    BOOL write,void *buffer,DWORD bytes,common_pipe_wait wait,void *context)
+DWORD lib_win32_pipe_transfer(HANDLE pipe,HANDLE peer,HANDLE stop,HANDLE event,
+    BOOL write,void *buffer,DWORD bytes,lib_win32_pipe_wait wait,void *context)
 {
     BYTE *cursor=buffer;
     if(!peer || peer==INVALID_HANDLE_VALUE || (!buffer && bytes))return ERROR_INVALID_PARAMETER;

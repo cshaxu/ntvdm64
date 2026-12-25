@@ -1,6 +1,6 @@
 #include "console_state.h"
 #include <stdio.h>
-#include "lib-win32/process-observation/console_members.h"
+#include "lib-win32/process-observation/console_members_interface.h"
 
 struct ntvwm_console_guard {
     HWND window;
@@ -106,7 +106,7 @@ DWORD ntvwm_console_guard_start(HWND window,ntvwm_console_guard **out)
 BOOL ntvwm_console_quiescent(DWORD completed)
 {
     DWORD *members,count,self=GetCurrentProcessId();
-    if(common_console_members_read(16,65536,0,&members,&count))return FALSE;
+    if(lib_win32_process_observation_console_members_read(16,65536,0,&members,&count))return FALSE;
     BOOL found=FALSE,busy=FALSE;
     for(DWORD i=0;i<count && !busy;i++){
         DWORD id=members[i];
@@ -119,7 +119,7 @@ BOOL ntvwm_console_quiescent(DWORD completed)
             CloseHandle(peer);
         }
     }
-    common_console_members_release(members);
+    lib_win32_process_observation_console_members_release(members);
     return found && !busy;
 }
 

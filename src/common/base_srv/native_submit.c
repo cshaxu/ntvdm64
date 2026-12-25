@@ -1,5 +1,5 @@
 #include "launcher.h"
-#include "lib-win32/file/native_path.h"
+#include "lib-win32/file/native_path_interface.h"
 
 DWORD launcher_submit(HANDLE cap,const run16_native_start *start,HANDLE *target,HANDLE *receipt,DWORD *request)
 {
@@ -10,7 +10,7 @@ DWORD launcher_submit(HANDLE cap,const run16_native_start *start,HANDLE *target,
     *request=0;
     run16_native_start input=*start;
     if(input.application && *input.application){
-        DWORD error=common_native_application_path(input.application,path,ARRAYSIZE(path));
+        DWORD error=lib_win32_file_native_application_path(input.application,path,ARRAYSIZE(path));
         if(error)return error;
         input.application=path;
     }

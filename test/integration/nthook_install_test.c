@@ -1,7 +1,7 @@
 #include "nthook-dll/hook.h"
-#include "lib-win32/process-hook/helper.h"
-#include "lib-win32/process-launch/child.h"
-#include "lib-win32/process-hook/payload.h"
+#include "lib-win32/process-hook/helper_interface.h"
+#include "lib-win32/process-launch/child_interface.h"
+#include "lib-win32/process-hook/payload_interface.h"
 #include <stdio.h>
 #include <wchar.h>
 static unsigned assertions;
@@ -24,7 +24,7 @@ static void rollback_cases(PCWSTR image)
             &witness,0,FALSE,DUPLICATE_SAME_ACCESS),"pin rollback identity");
         if(kind==0) {
             PROCESS_INFORMATION original=target;
-            check(!win32_process_commit(&target,0,FALSE),"commit preserves caller suspension");
+            check(!lib_win32_process_launch_commit(&target,0,FALSE),"commit preserves caller suspension");
             check(target.hProcess==original.hProcess && target.hThread==original.hThread &&
                 target.dwProcessId==original.dwProcessId && target.dwThreadId==original.dwThreadId,
                 "successful commit retains caller ownership");
@@ -47,7 +47,7 @@ static void rollback_cases(PCWSTR image)
         }
         DWORD expected=kind==3 ? ERROR_ACCESS_DENIED : ERROR_DLL_INIT_FAILED;
         ULONGLONG begin=GetTickCount64();
-        DWORD cleanup=win32_process_commit(&target,kind==3 ? 0 : expected,kind==3),saved=GetLastError();
+        DWORD cleanup=lib_win32_process_launch_commit(&target,kind==3 ? 0 : expected,kind==3),saved=GetLastError();
         check(saved==expected,"preserve startup or resume failure");
         check(!target.hProcess && !target.hThread && !target.dwProcessId && !target.dwThreadId,
             "rollback consumes and clears unpublished output");
@@ -331,7 +331,7 @@ static DWORD run(PCWSTR image,PCWSTR mode,nthook_context *context,DWORD install_
     if(install_mode==NATIVE_HOOK_LAUNCHER)wcscpy_s(fixture.launcher,ARRAYSIZE(fixture.launcher),image);
     DWORD error=nthook_install(process.hProcess,&fixture,install_mode),result=MAXDWORD;
     if(error) {
-        check(win32_process_commit(&process,error,FALSE)==error,"abort exact unpublished child and retain startup error");
+        check(lib_win32_process_launch_commit(&process,error,FALSE)==error,"abort exact unpublished child and retain startup error");
         check(GetLastError()==error,"rollback preserves installer error");
     }
     else {
@@ -374,7 +374,7 @@ static void helper_failures(PCWSTR image,const nthook_context *context)
             "create exact suspended target for installer failure");
         fault_target=target.hProcess;fault_helper=NULL;
         ULONGLONG started=GetTickCount64();
-        DWORD error=process_hook_install_helper(target.hProcess,dll,packet,sizeof(packet),helper_create);
+        DWORD error=lib_win32_process_hook_install_helper(target.hProcess,dll,packet,sizeof(packet),helper_create);
         check(error!=ERROR_SUCCESS,"installer create/timeout/dead-target must fail");
         ULONGLONG elapsed=GetTickCount64()-started;
         check(error==(helper_fault==0 ? ERROR_ACCESS_DENIED :
@@ -423,7 +423,7 @@ static void malformed(PCWSTR image,const nthook_context *context,unsigned mutati
     WCHAR command[2*MAX_PATH];STARTUPINFOW startup={sizeof(startup)};PROCESS_INFORMATION process={0};
     swprintf_s(command,ARRAYSIZE(command),L"\"%ls\" invalid",image);
     check(CreateProcessW(image,command,NULL,NULL,FALSE,CREATE_SUSPENDED,NULL,NULL,&startup,&process),"malformed context isolated suspended child");
-    check(process_hook_payload_write(process.hProcess,data,bytes)==ERROR_SUCCESS,"copy malformed fixture payload");
+    check(lib_win32_process_hook_payload_write(process.hProcess,data,bytes)==ERROR_SUCCESS,"copy malformed fixture payload");
     check(ResumeThread(process.hThread)==1,"resume malformed fixture");
     DWORD wait=WaitForSingleObject(process.hProcess,10000),result=MAXDWORD;
     if(wait!=WAIT_OBJECT_0)TerminateProcess(process.hProcess,ERROR_TIMEOUT);

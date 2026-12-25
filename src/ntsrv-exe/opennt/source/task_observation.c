@@ -1,7 +1,7 @@
 #include <service_internal.h>
 #include <stdlib.h>
-#include "lib-win32/process-observation/observation.h"
-#include "lib-win32/process-image/native_image.h"
+#include "lib-win32/process-observation/observation_interface.h"
+#include "lib-win32/process-image/native_image_interface.h"
 
 /* Exit notification owns no pointers into a fact or completion authority. */
 typedef struct {
@@ -17,7 +17,7 @@ typedef struct {
 static void discard(Service *s,Fact *f)
 {
     RemoveEntryList(&f->link);
-    win32_process_unwatch(f->wait);
+    lib_win32_process_observation_unwatch(f->wait);
     if(f->process)CloseHandle(f->process);
     free(f);
     s->observation_count--;
@@ -37,8 +37,8 @@ static Fact *insert_fact(Service *s,DWORD g,uint64_t direct,HANDLE process)
 {
     Watch *w=service_find_worker_watch(s,g);
     Fact *f=s->observation_count<SERVICE_OBSERVATION_MAX ? calloc(1,sizeof(*f)) : NULL;
-    if(!f || (process && (!win32_process_observation_retain(process,&f->process) ||
-        !win32_process_watch(f->process,s->frontend_lifetime_changed,&f->wait)))){
+    if(!f || (process && (!lib_win32_process_observation_retain(process,&f->process) ||
+        !lib_win32_process_observation_watch(f->process,s->frontend_lifetime_changed,&f->wait)))){
         if(w)w->coverage|=TASK_TRACE_TRUNCATED;
         if(f && f->process)CloseHandle(f->process);
         free(f);
@@ -54,10 +54,10 @@ static Fact *insert_fact(Service *s,DWORD g,uint64_t direct,HANDLE process)
     if(process){
         DWORD machine,subsystem;
         f->row.process_id=GetProcessId(process);
-        f->row.created_filetime=win32_process_observation_created(process);
-        f->row.kind=!win32_native_process_image(process,&machine,&subsystem) &&
+        f->row.created_filetime=lib_win32_process_observation_created(process);
+        f->row.kind=!lib_win32_process_image_native_process_image(process,&machine,&subsystem) &&
             machine==IMAGE_FILE_MACHINE_AMD64 ? MANAGEMENT_KIND_WIN64 : MANAGEMENT_KIND_WIN32;
-        win32_native_process_path(process,f->row.image,ARRAYSIZE(f->row.image));
+        lib_win32_process_image_native_process_path(process,f->row.image,ARRAYSIZE(f->row.image));
     }
     InsertTailList(&s->observations,&f->link);
     s->observation_count++;
@@ -84,7 +84,7 @@ uint64_t service_observation_direct_id(Service *s,DWORD g,DWORD request)
 DWORD OpenNtBaseServiceObserveNativeCreation(Service *s,HANDLE reporter,HANDLE child,DWORD flags)
 {
     ULONG_PTR pid;
-    if(!reporter || !child || win32_process_observation_parent(child,&pid) || pid!=GetProcessId(reporter))
+    if(!reporter || !child || lib_win32_process_observation_parent(child,&pid) || pid!=GetProcessId(reporter))
         return ERROR_NOT_SUPPORTED;
     EnterCriticalSection(&s->lock);
     service_observation_prune(s);
@@ -96,7 +96,7 @@ DWORD OpenNtBaseServiceObserveNativeCreation(Service *s,HANDLE reporter,HANDLE c
         if(f->process && s->compare_handles(f->process,child))found=f;
     }
     if(parent && (!found || found->row.parent==parent->row.node) &&
-        win32_process_observation_created(child)>=parent->row.created_filetime){
+        lib_win32_process_observation_created(child)>=parent->row.created_filetime){
         if(!found){
             found=insert_fact(s,parent->generation,parent->direct,child);
             if(found){

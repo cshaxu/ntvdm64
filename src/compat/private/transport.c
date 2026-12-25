@@ -1,5 +1,5 @@
 #include "compat/include/console_services.h"
-#include "lib-win32/pipe/pipe_transfer.h"
+#include "lib-win32/pipe/pipe_transfer_interface.h"
 typedef ntcon_worker_client Channel;
 
 DWORD ntcon_worker_client_init(Channel *ch,HANDLE pipe,HANDLE peer,HANDLE cancel,uint32_t generation){
@@ -19,7 +19,7 @@ DWORD ntcon_worker_client_fail(Channel *ch,DWORD status){
     return ch->failure;
 }
 static DWORD transfer(Channel *ch,BOOL send,void *data,DWORD bytes){
-    return common_pipe_transfer(ch->pipe,ch->peer,ch->cancel,ch->event,send,data,bytes,NULL,NULL);
+    return lib_win32_pipe_transfer(ch->pipe,ch->peer,ch->cancel,ch->event,send,data,bytes,NULL,NULL);
 }
 static DWORD transact(Channel *ch,console_io_request *q,console_io_reply *r){
     if(!ch || !q || q->bytes>CONSOLE_IO_MAX_DATA_BYTES || (!q->data && q->bytes))return ERROR_INVALID_PARAMETER;

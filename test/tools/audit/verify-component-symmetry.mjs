@@ -1,0 +1,77 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { componentSources, verifyComponentSymmetry } from '../../../tools/audit/verify-component-symmetry.mjs';
+
+// Exercise the real owner inventory and ABI bindings without editing the tree.
+const baseline = componentSources();
+const files = new Map([...baseline].filter(([file]) =>
+  file.startsWith('tools/build/') || /^(?:src|test)\/lib-win32\/|^test\/support\/process-hook\/|^test\/integration\/observation\/win31_console_api_trace\.c$/.test(file)));
+const privateFile = 'src/lib-win32/file/detail.h';
+const contract = 'src/lib-win32/file/public_interface.h';
+const consumer = 'src/sample/client.c';
+files.set(privateFile, 'static int lib_win32_file_detail(void);');
+files.set(contract, 'int lib_win32_file_id(void);');
+files.set(consumer, '#include <lib-win32/file/public_interface.h>');
+
+function expectFailure(file, source, fragment) {
+  const snapshot = new Map(files);
+  snapshot.set(file, source);
+  const issues = verifyComponentSymmetry(snapshot);
+  assert.ok(issues.some(issue => issue.includes(fragment)), JSON.stringify({ file, source, fragment, issues }));
+}
+
+test('current owners, ABI bindings, public users, private tests and exact exclusions', () => {
+  assert.deepEqual(verifyComponentSymmetry(baseline), []);
+  const snapshot = new Map(files);
+  snapshot.set('test/lib-win32/file/probe.c', '#include "lib-win32/file/detail.h"\nstatic void lib_win32_file_test_probe(void) {}');
+  snapshot.set('src/mvdm-host/foreign.c', '#include "lib-win32/file/detail.h"');
+  snapshot.set('src/lib/foreign.c', '#include "lib-win32/file/detail.h"');
+  snapshot.set('tools/build/sample.cmake', 'fixture(example test/lib-win32/file/probe.c)');
+  assert.deepEqual(verifyComponentSymmetry(snapshot), []);
+});
+
+test('owner paths, misplaced tests, casing collisions and filename spelling', () => {
+  expectFailure('src/lib-win32/no-owner/probe.c', '', 'wrong owner');
+  expectFailure('src/lib-win32/file/bad-name.c', '', 'wrong filename');
+  expectFailure('src/lib-win32/file/probe_test.c', '', 'misplaced test');
+  expectFailure('src/lib-win32/file/Detail.h', '', 'case collision');
+  expectFailure(consumer, '#include "lib-win32/File/detail.h"', 'include casing');
+});
+
+test('wrong module, test prefix and case on C declarations', () => {
+  for (const source of [
+    'int lib_win32_rpc_detail(void);',
+    'static int lib_win32_file_Detail(int i) { return i; }',
+    'typedef void (WINAPI *callback)(unsigned);',
+    'typedef struct legacy { int local; } lib_win32_file_pair;',
+    'static int detail[4];',
+    'enum { LIB_WIN32_FILE_OK, legacy = 2 };',
+    '#define lib_win32_file_wrong(x) (x)',
+  ]) expectFailure(privateFile, source, 'wrong symbol');
+  expectFailure('test/lib-win32/file/helper.c', 'void lib_win32_file_probe(void);', 'wrong symbol');
+});
+
+test('aliases, relative paths, implementation inclusion and interface wrappers cannot expose private code', () => {
+  for (const source of [
+    '#include "lib-win32/file/detail.h"',
+    '#include "../lib-win32/file/./detail.h"',
+    '#include <lib-win32/file/identity.c>',
+    '#define A B\n#define B "lib-win32/file/detail.h"\n#include A',
+    '#include /* comment */ "lib-win32\\file\\detail.h"',
+  ]) expectFailure(consumer, source, 'private include');
+  expectFailure(contract, '#include "detail.h"', 'private include');
+  expectFailure(privateFile, '#include "../../sample/client.c"', 'outward include');
+  expectFailure(privateFile, '#include "../../../test/lib-win32/file/identity_test.c"', 'production imports test');
+  expectFailure(consumer, '#include "lib-win32/process-hook/minhook/src/buffer.h"', 'private include');
+});
+
+test('deleted tests, removed registrations and stale ABI exceptions fail', () => {
+  expectFailure('test/lib-win32/pipe/orphan.c', '', 'missing test registration pipe/orphan');
+  expectFailure('tools/build/wow32/crt-tests.cmake', '', 'missing test registration crt-compat/crt_compat_test');
+  const missing = new Map(files);
+  missing.delete('test/lib-win32/file/identity_test.c');
+  assert.ok(verifyComponentSymmetry(missing).includes('missing test source file/identity_test'));
+  const path = 'test/lib-win32/CMakeLists.txt';
+  expectFailure(path, files.get(path).replace('file/identity_test', ''), 'missing test registration file/identity_test');
+  expectFailure('src/lib-win32/crt-compat/crt_compat.c', '', 'stale exception sprintf');
+});

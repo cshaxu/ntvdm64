@@ -3,7 +3,7 @@
 #include "compat/include/thread_start_compat.h"
 /* The completion owner schedules a WINAPI start, with no guest runtime here. */
 HANDLE __cdecl opennt_create_thread_named(LPSECURITY_ATTRIBUTES sa,SIZE_T n,
-    win32_thread_entry entry,void *arg,DWORD flags,PDWORD id,const char *name)
+    lib_win32_thread_entry entry,void *arg,DWORD flags,PDWORD id,const char *name)
 {
     (void)name;
     return (CreateThread)(sa,n,entry.winapi_entry,arg,flags,id);

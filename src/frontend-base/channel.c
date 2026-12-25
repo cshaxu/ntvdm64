@@ -1,6 +1,6 @@
 #include "channel.h"
-#include "lib-win32/pipe/pipe_pair.h"
-#include "lib-win32/pipe/pipe_transfer.h"
+#include "lib-win32/pipe/pipe_pair_interface.h"
+#include "lib-win32/pipe/pipe_transfer_interface.h"
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -18,7 +18,7 @@ static DWORD wait_transfer(void *context,BOOL write) {
            wake==WAIT_OBJECT_0 ? ERROR_OPERATION_ABORTED : ERROR_PROCESS_ABORTED;
 }
 static DWORD transfer(frontend_base_service *s,BOOL write,void *data,DWORD size) {
-    return common_pipe_transfer(s->pipe,s->cancel.worker,s->cancel.stop,s->event,write,data,size,wait_transfer,s);
+    return lib_win32_pipe_transfer(s->pipe,s->cancel.worker,s->cancel.stop,s->event,write,data,size,wait_transfer,s);
 }
 
 static DWORD WINAPI read_loop(void *context) {
@@ -82,7 +82,7 @@ DWORD frontend_base_channel_start(frontend_base_service *s,DWORD request,HANDLE 
     if(s->reader){CloseHandle(worker);return ERROR_INVALID_STATE;}
     s->cancel.worker=worker;
     swprintf_s(name,96,L"\\\\.\\pipe\\ntvdm-console-%lu-%lu",GetCurrentProcessId(),(DWORD)InterlockedIncrement(&serial));
-    DWORD error=win32_pipe_pair_create(name,&server,&s->pipe);
+    DWORD error=lib_win32_pipe_pair_create(name,&server,&s->pipe);
     if(!error){
         if(!GetNamedPipeClientProcessId(server,&pid) || pid!=GetCurrentProcessId())error=ERROR_ACCESS_DENIED;
         else if(!(s->cancel.stop=CreateEventW(NULL,TRUE,FALSE,NULL)) ||

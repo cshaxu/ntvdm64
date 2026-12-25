@@ -12,7 +12,8 @@ const files = fs.readdirSync(directory, { recursive: true })
     .filter(name => name.endsWith('.test.mjs')).sort().map(name => path.join(directory, name));
 assert(files.length, 'No test-support units discovered');
 const audit = path.join(repo, 'test/tools/audit');
-files.push(path.join(audit, 'verify-host-mirror-diffs.mjs'), path.join(audit, 'verify-library-build-boundary.mjs'));
+files.push(path.join(audit, 'verify-component-symmetry.mjs'),
+    path.join(audit, 'verify-host-mirror-diffs.mjs'), path.join(audit, 'verify-library-build-boundary.mjs'));
 const prepare = performance.now();
 const cases = [];
 for await (const { type, data } of run({ files, isolation: 'none' })) {

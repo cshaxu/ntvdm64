@@ -3,7 +3,7 @@
 #include <vdmapi.h>
 #include <stdio.h>
 #include "admission.h"
-#include "lib-win32/process-image/application.h"
+#include "lib-win32/process-image/application_interface.h"
 #include "common/base_srv/launcher.h"
 #include "common/base_srv/scope.h"
 #include "common/native-hook/context.h"
@@ -85,7 +85,7 @@ static DWORD launch(LaunchScope *s,run16_launch_options opt,const nthook_context
     WCHAR path[MAX_PATH],normalized[MAX_PATH+MAXIMUM_VDM_COMMAND_LENGTH+8],shell[ARRAYSIZE(normalized)];
     BOOL own=owns_console(),batch=FALSE;
     DWORD native=0,binary=0,type,flags=ctx->creation_flags & NATIVE_HOOK_FORCE_DOS;
-    DWORD error=win32_resolve_command(&opt.command,guest_image_suffixes,path,ARRAYSIZE(path),normalized,ARRAYSIZE(normalized));
+    DWORD error=lib_win32_process_image_resolve_command(&opt.command,guest_image_suffixes,path,ARRAYSIZE(path),normalized,ARRAYSIZE(normalized));
     if(error)return error;
     if(*path && GetBinaryTypeW(path,&type)){
         if(flags && (type==SCS_WOW_BINARY || type==SCS_OS216_BINARY))type=SCS_DOS_BINARY;

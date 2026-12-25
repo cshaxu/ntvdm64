@@ -4,9 +4,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = process.argv[2] ?? fileURLToPath(new URL('../../../../build/.ninja/', import.meta.url));
-const write = 'process_hook_payload_write';
-const take = 'process_hook_payload_take';
-const attach = 'process_hook_startup_attach';
+const write = 'lib_win32_process_hook_payload_write';
+const take = 'lib_win32_process_hook_payload_take';
+const attach = 'lib_win32_process_hook_startup_attach';
 const products = {
     'msvc-x86-release/worker/nthook32.dll.map': [write, take, attach],
     'msvc-x64-release/hook/nthook64.dll.map': [write, take, attach],

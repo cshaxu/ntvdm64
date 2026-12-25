@@ -1,6 +1,6 @@
 #include "common/native-hook/context.h"
-#include "lib-win32/process-hook/payload.h"
-#include "lib-win32/process-hook/staging.h"
+#include "lib-win32/process-hook/payload_interface.h"
+#include "lib-win32/process-hook/staging_interface.h"
 #include <wchar.h>
 static DWORD staged(const void *data, DWORD bytes, DWORD machine, void *out)
 {
@@ -14,10 +14,10 @@ DWORD nthook_context_read(nthook_context *out, BOOL *found)
 {
     if (!out || !found) return ERROR_INVALID_PARAMETER;
     ZeroMemory(out, sizeof(*out));
-    DWORD error = process_hook_stage_read(staged, out, found);
+    DWORD error = lib_win32_process_hook_stage_read(staged, out, found);
     if (error) return error;
-    if (*found) return process_hook_stage_restore();
-    return process_hook_payload_take(direct, out, found);
+    if (*found) return lib_win32_process_hook_stage_restore();
+    return lib_win32_process_hook_payload_take(direct, out, found);
 }
 DWORD nthook_context_paths(nthook_context *out)
 {

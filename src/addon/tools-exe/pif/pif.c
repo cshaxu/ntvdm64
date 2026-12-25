@@ -33,7 +33,7 @@ static void usage(void)
 }
 
 #include "compat/include/storage.h"
-#include "lib-win32/file/output.h"
+#include "lib-win32/file/output_interface.h"
 
 static BOOL read_file(const wchar_t *path, PIF_VIEW *view)
 {
@@ -250,7 +250,7 @@ static BOOL create(const wchar_t *path, int argc, wchar_t **argv)
     view.w386->PfFPriority = 100; view.w386->PfBPriority = 50; view.w386->PfMaxXmsK = 1024;
     if (!set_values(&view, argc, argv)) return FALSE;
     checksum(&view);
-    return win32_write_exclusive(path, bytes, sizeof(bytes), CREATE_ALWAYS, FALSE);
+    return lib_win32_file_write_exclusive(path, bytes, sizeof(bytes), CREATE_ALWAYS, FALSE);
 }
 
 static void print_oem(const wchar_t *key, const char *value, size_t capacity)
@@ -337,7 +337,7 @@ int wmain(int argc, wchar_t **argv)
     }
     if (_wcsicmp(argv[1], L"show") == 0) { inspect(&view); dispose(&view); return 0; }
     if (_wcsicmp(argv[1], L"update") == 0) {
-        ok = argc > 3 && set_values(&view, argc - 3, argv + 3) && win32_write_exclusive(argv[2], view.bytes, view.size, CREATE_ALWAYS, FALSE);
+        ok = argc > 3 && set_values(&view, argc - 3, argv + 3) && lib_win32_file_write_exclusive(argv[2], view.bytes, view.size, CREATE_ALWAYS, FALSE);
         dispose(&view); if (!ok) fwprintf(stderr, L"PIF.EXE: could not edit %ls\n", argv[2]);
         return ok ? 0 : 1;
     }

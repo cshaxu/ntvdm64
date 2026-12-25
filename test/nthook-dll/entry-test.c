@@ -3,7 +3,8 @@
 #include <stdlib.h>
 #include <wchar.h>
 #include "nthook-dll/intercept.h"
-#include "lib-win32/process-hook/helper.h"
+#include "../lib-win32/process-hook/helper_fixture_interface.h"
+#include "lib-win32/process-hook/helper_interface.h"
 
 #define CHECK(condition) do { \
     if (!(condition)) { fprintf(stderr, "line %d: %s\n", __LINE__, #condition); exit(1); } \
@@ -14,36 +15,6 @@ static DWORD context_error, context_mode;
 static BOOL context_found, context_frontend;
 static LONG attach_result;
 static unsigned attaches, context_reads, disabled_threads;
-static PCWSTR fixture_image, fixture_command;
-static const WCHAR fixture_module[] = L"C:\\Fixtures\\nthook.dll";
-
-static DWORD fixture_copy(WCHAR *output, DWORD capacity, PCWSTR value)
-{
-    size_t length = wcslen(value);
-    CHECK(length < capacity);
-    memcpy(output, value, (length + 1) * sizeof(WCHAR));
-    return (DWORD)length;
-}
-
-static DWORD WINAPI fixture_module_name(HMODULE instance, WCHAR *output, DWORD capacity)
-{
-    return fixture_copy(output, capacity, instance ? fixture_module : fixture_image);
-}
-
-static UINT WINAPI fixture_system_directory(WCHAR *output, UINT capacity)
-{
-    return fixture_copy(output, capacity, L"C:\\Windows\\System32");
-}
-
-static UINT WINAPI fixture_wow_directory(WCHAR *output, UINT capacity)
-{
-    return fixture_copy(output, capacity, L"C:\\Windows\\SysWOW64");
-}
-
-static WCHAR *WINAPI fixture_command_line(void)
-{
-    return (WCHAR *)fixture_command;
-}
 
 static BOOL WINAPI fixture_disable_threads(HMODULE instance)
 {
@@ -75,12 +46,7 @@ DWORD nthook_helper_apply(HANDLE child, const void *packet, DWORD bytes, PCWSTR 
     return ERROR_NOT_SUPPORTED;
 }
 
-#define GetModuleFileNameW fixture_module_name
-#define GetSystemDirectoryW fixture_system_directory
-#define GetSystemWow64DirectoryW fixture_wow_directory
-#define GetCommandLineW fixture_command_line
 #define DisableThreadLibraryCalls fixture_disable_threads
-#include "../../src/lib-win32/process-hook/helper.c"
 #include "../../src/nthook-dll/entry.c"
 
 int main(void)
@@ -107,21 +73,21 @@ int main(void)
     CHECK(nthook_process_context.mode == NATIVE_HOOK_INTERCEPT && nthook_process_context.frontend);
 
     context_found = FALSE;
-    fixture_image = L"C:\\Windows\\System32\\rundll32.exe";
-    fixture_command = L"\"rundll32.exe\" \"C:\\Fixtures\\nthook.dll\",#1 fixture";
+    lib_win32_process_hook_test_image = L"C:\\Windows\\System32\\rundll32.exe";
+    lib_win32_process_hook_test_command = L"\"rundll32.exe\" \"C:\\Fixtures\\nthook.dll\",#1 fixture";
     CHECK(DllMain(instance, DLL_PROCESS_ATTACH, NULL));
-    fixture_image = L"C:\\Windows\\SysWOW64\\RUNDLL32.EXE";
+    lib_win32_process_hook_test_image = L"C:\\Windows\\SysWOW64\\RUNDLL32.EXE";
     CHECK(DllMain(instance, DLL_PROCESS_ATTACH, NULL));
-    fixture_command = L"\"rundll32.exe\" \"C:\\Fixtures\\nthook.dll\",#2 fixture";
+    lib_win32_process_hook_test_command = L"\"rundll32.exe\" \"C:\\Fixtures\\nthook.dll\",#2 fixture";
     CHECK(!DllMain(instance, DLL_PROCESS_ATTACH, NULL));
-    fixture_command = L"\"rundll32.exe\" \"C:\\Fixtures\\other.dll\",#1 fixture";
+    lib_win32_process_hook_test_command = L"\"rundll32.exe\" \"C:\\Fixtures\\other.dll\",#1 fixture";
     CHECK(!DllMain(instance, DLL_PROCESS_ATTACH, NULL));
-    fixture_command = L"\"rundll32.exe\" \"C:\\Fixtures\\nthook.dll\",#1 fixture";
-    fixture_image = L"C:\\Fixtures\\rundll32.exe";
+    lib_win32_process_hook_test_command = L"\"rundll32.exe\" \"C:\\Fixtures\\nthook.dll\",#1 fixture";
+    lib_win32_process_hook_test_image = L"C:\\Fixtures\\rundll32.exe";
     CHECK(!DllMain(instance, DLL_PROCESS_ATTACH, NULL));
-    fixture_image = L"C:\\Windows\\System32\\rundll32.exe";
-    fixture_command = L"\"rundll32.exe\" \"C:\\Fixtures\\nthook.dll\",#1 123 ab cd";
-    CHECK(!wcscmp(process_hook_helper_arguments(instance), L"123 ab cd"));
+    lib_win32_process_hook_test_image = L"C:\\Windows\\System32\\rundll32.exe";
+    lib_win32_process_hook_test_command = L"\"rundll32.exe\" \"C:\\Fixtures\\nthook.dll\",#1 123 ab cd";
+    CHECK(!wcscmp(lib_win32_process_hook_helper_arguments(instance), L"123 ab cd"));
     const WCHAR *invalid[] = {
         L"rundll32.exe \"C:\\Fixtures\\nthook.dll\",#1 fixture",
         L"\"rundll32.exe\" C:\\Fixtures\\nthook.dll,#1 fixture",
@@ -129,9 +95,9 @@ int main(void)
         L"\"rundll32.exe\" \"C:\\Fixtures\\nthook.dll\",#10 fixture"
     };
     for (unsigned i = 0; i < ARRAYSIZE(invalid); ++i) {
-        fixture_command = invalid[i];
-        CHECK(!process_hook_helper_arguments(instance));
-        CHECK(process_hook_run_helper(nthook_helper_apply,NULL)==ERROR_INVALID_PARAMETER);
+        lib_win32_process_hook_test_command = invalid[i];
+        CHECK(!lib_win32_process_hook_helper_arguments(instance));
+        CHECK(lib_win32_process_hook_run_helper(nthook_helper_apply,NULL)==ERROR_INVALID_PARAMETER);
     }
     CHECK(context_reads == 9 && disabled_threads == 9 && attaches == 2);
     puts("PASS NTHOOK entry decisions and passive helper admission");

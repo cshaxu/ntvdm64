@@ -1,4 +1,4 @@
-#include "console_wire_observed.h"
+#include "../../lib-win32/pipe/observed_interface.h"
 #include "compat/include/console_transport.h"
 /* Observe the current compatibility service publication boundary; never
  * substitute the transport or alter its reply/failure. */
@@ -29,7 +29,7 @@ static DWORD observed_worker_exchange(ntcon_worker_client *client,
             fputc('\n',file);fclose(file);
         }
     }
-    observed_console_log("begin",client->pipe,TRUE,request,
+    lib_win32_pipe_test_observed_console_log("begin",client->pipe,TRUE,request,
         offsetof(console_io_request,data),0,error);
     return error;
 }
@@ -54,7 +54,7 @@ static DWORD observed_worker_video(ntcon_worker_client *client,
             }
         }
     }
-    observed_console_log("begin",client->pipe,TRUE,&record,
+    lib_win32_pipe_test_observed_console_log("begin",client->pipe,TRUE,&record,
         offsetof(console_io_request,data),0,error);
     return error;
 }
