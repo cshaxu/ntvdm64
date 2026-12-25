@@ -12,6 +12,7 @@ Host VDD DLLs and native installation utilities execute outside the guest.
 
 | Component | Sources and output | tools/build-addon.cmd target |
 | --- | --- | --- |
+| [Directory boot](vdmboot/README.md) | VDMBOOT.COM and VDMFAT.DLL | vdmboot |
 | krnlexec-sys | krnlexec.asm -> KRNLEXEC.SYS | krnlexec |
 | [w9xcore](win9x-drv/w9xcore/README.md) | W9XCORE.SYS and W9XCORE.386 | w9xcore-sys, w9xcore |
 | [w9xfat](win9x-drv/w9xfat/README.md) | W9XFAT.SYS and W9XFAT.DLL | w9xfat-sys, w9xfat-dll |

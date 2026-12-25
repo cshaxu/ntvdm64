@@ -2,8 +2,11 @@
 
 ## Current Work
 
-**No active M/T/S packet.** T518 S1 is closed.
-T518 remains open.
+**M0 T518 S2** Exclusive directory boot on released 0.0.518.
+P1 audit DBT58 and admission. P2 permanent rejection and boot probes.
+P3 build the COM and x86 VDD. P4 prove exclusive takeover and MS-DOS
+6.22, durable receipt and relaunch. P5 verify, publish and push.
+No NTDOS or NTVDM changes. See the [plan](../etc/operations/t518-directory-boot.md).
 
 ## S1 Closure Record
 
@@ -12,7 +15,7 @@ P1 reconciled the boot evidence and [setup plan](../etc/operations/t518-director
 P2 delivered host 0.0.518, protocol 83. t518s1p2a passed 52/52 Large gates
 and 1,044 unit runs. Both destinations verified. No mirror or media changes.
 The [VDMBOOT proposal](../proposals/proposal-directory-dos-boot-001.md)
-remains open pending S2 admission.
+remains open.
 
 ## T517 Closure Record
 

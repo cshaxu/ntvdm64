@@ -20,6 +20,7 @@ const buildStart = performance.now();
 await prepareBuildEnvironments(['x64', 'x86']);
 for (const [arch, script, target] of [
     ['x64', 'tools/build-addon.cmd', 'all'],
+    ['x86', 'tools/build/addon/vdmfat/build.cmd', 'vdmfat-contract'],
     ['x86', 'tools/build/addon/w9xlfn/build.cmd', 'w9xlfn-contract'],
     ['x86', 'tools/build/addon/w9xtimer/build.cmd', 'w9xtimer-counter-test']
 ]) {
@@ -31,6 +32,26 @@ for (const [arch, script, target] of [
     assert.equal(build.exit, 0, 'Addon fixture build failed: ' + target + ' in ' + output);
 }
 let buildMs = Math.round(performance.now() - buildStart);
+
+const vdmfat = path.join(repo, 'build/.ninja/addon-vdmfat-x86/vdmfat-contract.exe');
+const vdd = path.join(repo, 'build/.ninja/addon/vdmfat/VDMFAT.DLL');
+const vddStarted = performance.now();
+const volume = path.join(output, 'vdmfat');
+fs.mkdirSync(volume);
+// Synthetic layout headers only, never executed as guest programs.
+for (const [file, offset] of [['IO.SYS', 3], ['MSDOS.SYS', 9], ['COMMAND.COM', 0]]) {
+    const bytes = Buffer.alloc(offset === 3 ? 40774 : 11);
+    bytes[0] = 0xe9;
+    if (offset) bytes.set([6, 22], offset);
+    fs.writeFileSync(path.join(volume, file), bytes, { flag: 'wx' });
+}
+const vddRun = await runOwned(vdmfat, [vdd, volume], {
+    stdout: path.join(output, 'vdmfat.log'), stderr: path.join(output, 'vdmfat.err'), timeout: 30000
+});
+assert.equal(vddRun.exit, 0, 'VDMFAT mount and boot layout failed: ' + output);
+cases.push({ name: 'vdmfat-mount-and-bpb', component: 'addon', architecture: 'x86', passed: true,
+    images: ['VDMFAT.DLL'], elapsedMs: Math.round(performance.now() - vddStarted),
+    inputs: [{ id: 'vdmfat-contract', sha256: hashFile(vdmfat) }, { id: 'vdmfat', sha256: hashFile(vdd) }] });
 
 const lfn = path.join(repo, 'build/.ninja/addon-w9xlfn-x86/w9xlfn-contract.exe');
 const lfnStart = performance.now();
@@ -149,6 +170,9 @@ async function verifyMachinePayload(name, mode, image, payload, marker) {
             { id: 'payload', sha256: hashFile(payload) }] });
 }
 
+await verifyMachinePayload('vdmboot-admission', 'vdmboot', 'VDMBOOT.COM',
+    path.join(repo, 'build/.ninja/addon/vdmboot/VDMBOOT.COM'),
+    'PASS VDMBOOT dedicated worker and root COMMAND before UMB');
 await verifyMachinePayload('nlsset-instructions', 'nlsset', 'NLSSET.COM',
     path.join(repo, 'build/.ninja/addon/nlsset/NLSSET.COM'),
     'PASS NLSSET two arguments, provider failures and readback');

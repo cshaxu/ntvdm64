@@ -6,7 +6,7 @@ if not "%~2"=="" exit /b 2
 set "component=%~1"
 if not defined component set "component=all"
 set "selected="
-for %%I in (all winlogo locale nlsset cab grp hash ini lnk winpath reg pif szdd pehook16 krnlexec sftcon w9xcore-sys w9xcore-sys-control w9xcore-sys-tests w9xcore-sys-logo-tests w9xcore-sys-jft-tests mouse mouse101-tests mouse30-tests insignia mltitask mltitask-diagnostic w9xcore w9xtimer w9xtimer-vdd w9xlfn w9xlfn-vdd w9xlfn-tests w9xfat w9xfat-sys w9xfat-dll w9xfat-tests) do if "%component%"=="%%I" set "selected=1"
+for %%I in (all vdmboot vdmfat winlogo locale nlsset cab grp hash ini lnk winpath reg pif szdd pehook16 krnlexec sftcon w9xcore-sys w9xcore-sys-control w9xcore-sys-tests w9xcore-sys-logo-tests w9xcore-sys-jft-tests mouse mouse101-tests mouse30-tests insignia mltitask mltitask-diagnostic w9xcore w9xtimer w9xtimer-vdd w9xlfn w9xlfn-vdd w9xlfn-tests w9xfat w9xfat-sys w9xfat-dll w9xfat-tests) do if "%component%"=="%%I" set "selected=1"
 if not defined selected (
   echo Unknown addon target: "%component%" 1>&2
   exit /b 2

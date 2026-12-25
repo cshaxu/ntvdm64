@@ -86,6 +86,7 @@ int wmain(int argc, wchar_t **argv)
     CHECK((argc == 4 && (!wcscmp(argv[1], L"rmm") || !wcscmp(argv[1], L"pdb"))) ||
         (argc == 3 && (!wcscmp(argv[1], L"ios") || !wcscmp(argv[1], L"mouse") ||
             !wcscmp(argv[1], L"w9xfat") || !wcscmp(argv[1], L"sftcon") ||
+            !wcscmp(argv[1], L"vdmboot") ||
             !wcscmp(argv[1], L"insignia") || !wcscmp(argv[1], L"mltitask") ||
             !wcscmp(argv[1], L"tmrcmp") || !wcscmp(argv[1], L"lfncmp") || !wcscmp(argv[1], L"pehook") || !wcscmp(argv[1], L"nlsset") ||
             !wcscmp(argv[1], L"rmm-unit") || !wcscmp(argv[1], L"pdb-unit") || !wcscmp(argv[1], L"core-unit") ||
@@ -113,6 +114,7 @@ int wmain(int argc, wchar_t **argv)
     else if (!wcscmp(argv[1], L"jft")) run_jft(payload);
     else if (!wcscmp(argv[1], L"lfnjft")) run_jft_vxd(payload);
     else if (!wcscmp(argv[1], L"nlsset")) run_nlsset(payload);
+    else if (!wcscmp(argv[1], L"vdmboot")) run_vdmboot(payload);
     else if (!wcscmp(argv[1], L"pehook")) run_pehook(payload);
     else if (!wcscmp(argv[1], L"rmm-unit")) run_rmm_unit(payload);
     else if (!wcscmp(argv[1], L"pdb-unit")) run_pdb_unit(payload, 0);

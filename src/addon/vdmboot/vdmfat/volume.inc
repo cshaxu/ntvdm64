@@ -1,0 +1,83 @@
+typedef struct
+{
+    WCHAR path[MAX_PATH];
+    DWORD size;
+    WORD first;
+    BOOL folder;
+} LEAF;
+typedef struct
+{
+    unsigned count;
+    LEAF files[NFILES];
+    unsigned owner[CLUSTERS], ordinal[CLUSTERS];
+} INDEX;
+typedef struct
+{
+    VOLUME *base;
+    HANDLE root;
+    BYTE *pages[PART + TOTAL];
+    unsigned pending[PART + TOTAL], count;
+    WORD links[CLUSTERS];
+    INDEX maps[2], *live, *next;
+    BOOL unstable;
+
+} DISK;
+static unsigned cluster(DISK *d, unsigned lba)
+{
+    return lba < PART + datasector(d->base) ? 0 : (lba - PART - datasector(d->base)) / d->base->vbr[13] + 2;
+}
+static BOOL fetch(DISK *d, unsigned j, BYTE *b)
+{
+    if (j >= PART + TOTAL)
+        return FALSE;
+    if (d->pages[j])
+    {
+        memcpy(b, d->pages[j], 512);
+        return TRUE;
+    }
+    unsigned cl = cluster(d, j);
+    if (cl >= CLUSTERS)
+        return FALSE;
+    if (!cl)
+        return layout_sector(d->base, j, b);
+    unsigned n = d->live->owner[cl];
+    if (!n)
+    {
+        memset(b, 0, 512);
+        return TRUE;
+    }
+    LEAF *f = d->live->files + n;
+    if (f->folder)
+        return layout_sector(d->base, j, b);
+    unsigned off =
+        (d->live->ordinal[cl] * d->base->vbr[13] + (j - PART - datasector(d->base)) % d->base->vbr[13]) * 512;
+    memset(b, 0, 512);
+    if (off >= f->size)
+        return TRUE;
+    HANDLE h = open_relative(d->root, f->path, GENERIC_READ);
+    DWORD got;
+    if (h == INVALID_HANDLE_VALUE)
+        return FALSE;
+    DWORD size = min(512, f->size - off);
+    BOOL ok = SetFilePointer(h, off, 0, FILE_BEGIN) == off && ReadFile(h, b, size, &got, 0) && got == size;
+    CloseHandle(h);
+    return ok;
+}
+static BOOL stage(DISK *d, unsigned j, BYTE *b)
+{
+    unsigned cl = cluster(d, j);
+    if (cl >= CLUSTERS)
+        return FALSE;
+    if (!d->pages[j])
+    {
+        if (!(d->pages[j] = malloc(512)))
+            return FALSE;
+        if (j >= PART + datasector(d->base))
+            d->pending[d->count++] = j;
+    }
+    memcpy(d->pages[j], b, 512);
+    unsigned n = d->live->owner[cl];
+    if (!cl || (n && d->live->files[n].folder))
+        d->unstable = TRUE;
+    return TRUE;
+}
