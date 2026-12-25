@@ -13,6 +13,7 @@
 #include <string.h>
 #include <errno.h>
 #include "compat/include/storage.h"
+#include "lib/base/text_interface.h"
 
 #define CAB_MAX_BYTES (128u * 1024u * 1024u)
 
@@ -48,7 +49,7 @@ static BOOL join(char *out, const char *root, const char *name) {
 }
 static MEMBER *member(SET *s, const char *name) {
     unsigned i;
-    for (i=0;i<s->member_count;i++) if (!_stricmp(s->members[i].name,name)) return &s->members[i];
+    for (i=0;i<s->member_count;i++) if (lib_base_text_ascii_equal(s->members[i].name,name)) return &s->members[i];
     return NULL;
 }
 static BOOL string_at(const BYTE *b, size_t bytes, size_t *at, char *out, size_t capacity) {
@@ -430,7 +431,7 @@ static BOOL scan_directory(SET *s,const char *root) {
     do {
         const char *extension=strrchr(data.cFileName,'.');
         if((data.dwFileAttributes & (FILE_ATTRIBUTE_DIRECTORY|FILE_ATTRIBUTE_REPARSE_POINT)) ||
-            !extension || _stricmp(extension,".cab"))continue;
+            !extension || !lib_base_text_ascii_equal(extension,".cab"))continue;
         if(!inventory(s,data.cFileName,stdout)){
             fprintf(stderr,"Cannot scan %s\n",data.cFileName);ok=FALSE;break;
         }

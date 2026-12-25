@@ -42,7 +42,7 @@ assert(cabinets >= 3, 'Continuation was not exercised');
 await run('list', ['list', packed]);
 await run('extract', ['extract', packed, loc('extracted')]);
 sameFiles(loc('extracted'), originals);
-const combined = ['--replace', 'alpha.bin', replacement, '--replace', 'gamma.txt', replacement];
+const combined = ['--replace', 'AlPhA.BIN', replacement, '--replace', 'gamma.txt', replacement];
 await run('repack', ['repack', packed, loc('repacked'), ...combined]);
 await run('extract-repacked', ['extract', loc('repacked/sample01.cab'), loc('re-extracted')]);
 sameFiles(loc('re-extracted'), { 'alpha.bin': replacement, 'gamma.txt': replacement, 'beta.dat': originals['beta.dat'] });

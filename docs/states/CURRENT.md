@@ -8,10 +8,10 @@
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T515 S13 Ordinary Mode, P1-P6 |
+| Identifier Mode | M0 T515 S13 Ordinary Mode, P1-P11 |
 | Candidate Proposal | [Recovery](../proposals/proposal-rebuild-functional-recovery-001.md), owner extension. |
 | Admission And Approval | Owner approved S13. |
-| Objective | P1-3 import. P4 audit. P5 migrate. P6 verify. |
+| Objective | P1-6 import. P7-11 input, paths, I/O, INI, gates. |
 | Non-goals | No upstream edits. |
 | Reference Baseline | 0424ea38ee, SoftPC 6bfbb8dd. |
 | Files And ABI Surface | Lib/KVM, consumers, build and tests. |
@@ -29,7 +29,7 @@
 
 [Evidence](../etc/evidence/t515-s13.md)
 
-t515s13a Large 52/52. Dual publication. P6 WINPATH passed.
+t515s13a Large 52/52. Dual publication. P6/11 addon verified.
 
 ## S12 Closure Record
 

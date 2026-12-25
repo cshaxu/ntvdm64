@@ -320,6 +320,30 @@ static void transitions(void)
     assert(!handle(&s,&m) && !keys(&s,out));
     puts("PASS failed sink does not commit press/release; reset sends one matching break");
     m.event.type=KVM_TYPES_EVENT_KEY;
+    /* Delayed KVM delivery can outlive the native chord. No side from GetKeyboardState. */
+    const struct { WORD scan,vk; BYTE modifier; DWORD side; } edges[]={
+        {29,VK_CONTROL,LIB_KEY_MODIFIER_CONTROL,LEFT_CTRL_PRESSED},
+        {29,VK_CONTROL,LIB_KEY_MODIFIER_CONTROL,RIGHT_CTRL_PRESSED},
+        {56,VK_MENU,LIB_KEY_MODIFIER_ALT,LEFT_ALT_PRESSED},
+        {56,VK_MENU,LIB_KEY_MODIFIER_ALT,RIGHT_ALT_PRESSED},
+        {42,VK_SHIFT,LIB_KEY_MODIFIER_SHIFT,SHIFT_PRESSED},
+        {54,VK_SHIFT,LIB_KEY_MODIFIER_SHIFT,SHIFT_PRESSED}
+    };
+    for(unsigned i=0;i<ARRAYSIZE(edges);++i){
+        DWORD side=edges[i].side;
+        BOOL ext=side==RIGHT_CTRL_PRESSED || side==RIGHT_ALT_PRESSED;
+        *key=transition(edges[i].scan,edges[i].vk,ext);
+        key->modifiers=edges[i].modifier;
+        assert(!handle(&s,&m));
+        *key=transition(0x1e,'A',FALSE);
+        key->modifiers=edges[i].modifier;
+        assert(!handle(&s,&m) && keys(&s,out)==2);
+        assert(out[0].Event.KeyEvent.wVirtualScanCode==edges[i].scan);
+        assert(out[0].Event.KeyEvent.dwControlKeyState==(side|(ext?ENHANCED_KEY:0)));
+        assert(out[1].Event.KeyEvent.dwControlKeyState==side);
+        assert(!input_reset(&s) && keys(&s,out)==2);
+    }
+    puts("PASS KVM physical left/right Ctrl, Alt and Shift without native side hints");
     *key=transition(0x1d,VK_RCONTROL,TRUE);
     key->modifiers=LIB_KEY_MODIFIER_CONTROL;
     m.controls=RIGHT_CTRL_PRESSED|NUMLOCK_ON;

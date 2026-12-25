@@ -14,6 +14,7 @@
 
 #define LIMIT (1024u*1024u)
 #include "compat/include/storage.h"
+#include "lib-win32/file/output.h"
 
 static const BYTE clsid[16]={1,0x14,2,0,0,0,0,0,0xc0,0,0,0,0,0,0,0x46};
 typedef struct { BYTE header[76]; wchar_t *target,*s[5]; DWORD extra; BOOL writable,target_changed; BYTE *prefix; DWORD prefix_length; } LINK;
@@ -123,7 +124,7 @@ static BOOL save(const wchar_t *path,OUTPUT *o,BOOL replace){
  written=GetFullPathNameW(path,MAX_PATH,full,&leaf);if(!written||written>=MAX_PATH||!leaf)return FALSE;wcscpy_s(dir,MAX_PATH,full);dir[leaf-full]=0;
  if(!GetTempFileNameW(dir,L"lnk",0,tmp))return FALSE;
  f=CreateFileW(tmp,GENERIC_WRITE,0,NULL,OPEN_EXISTING,0,NULL);if(f==INVALID_HANDLE_VALUE){DeleteFileW(tmp);return FALSE;}
- ok=WriteFile(f,o->bytes,o->used,&written,NULL)&&written==o->used&&FlushFileBuffers(f);CloseHandle(f);
+ ok=win32_write_exact(f,o->bytes,o->used)&&FlushFileBuffers(f);CloseHandle(f);
  if(ok)ok=MoveFileExW(tmp,full,MOVEFILE_WRITE_THROUGH|(replace?MOVEFILE_REPLACE_EXISTING:0));if(!ok)DeleteFileW(tmp);return ok;
 }
 static BOOL set(wchar_t **p,const wchar_t *s){wchar_t *n=copy(s);if(!n)return FALSE;release(*p);*p=n;return TRUE;}
