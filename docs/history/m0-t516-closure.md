@@ -1,4 +1,47 @@
-# T516 Component directories, filenames and symbol ownership
+# M0 T516 Component ownership closure
+
+The owner closed S8 and T516 at 4b345dfb20. Host layers A through F
+and the cross-layer naming review are complete within the exclusions
+below. The planned addon phase was never admitted. Its full scope moved
+to a [separate queue candidate](../proposals/proposal-addon-symmetry-001.md).
+This closure makes no claim of addon naming coverage.
+
+## S8 Closure Record
+
+[S8](../etc/evidence/t516-s8.md) 4b345dfb20, t516s8a Large 52/52,
+1044 unit runs. Both destinations matched 13 entries. Version 0.0.516,
+protocol 83. The eight PE names and ordinals and three frozen client
+identifiers remain bound. See the evidence for exact exceptions.
+
+## S7 Closure Record
+
+[S7](../etc/evidence/t516-s7.md) bf42bb1a5f, t516s7e Large 52/52, 1043 units.
+
+## S6 Closure Record
+
+[S6](../etc/evidence/t516-s6.md) 212a1bed05, t516s6a Large 52/52, 1042 units.
+
+## S5 Closure Record
+
+[S5](../etc/evidence/t516-s5.md) fb81a21bc5, t516s5b Large 52/52, 1040 units.
+
+## S4 Closure Record
+
+[S4](../etc/evidence/t516-s4.md) ec64706608, t516s4b Large 52/52, 1038 units.
+
+## S3 Closure Record
+
+[S3](../etc/evidence/t516-s3.md) 852dccfa2e, t516s3b Large 52/52, 1036 units.
+
+## S2 Closure Record
+
+[S2](../etc/evidence/t516-s2.md) 6cd3ae5d32, t516s2d Large 52/52, 1034 units.
+
+## S1 Closure Record
+
+[S1](../etc/evidence/t516-s1.md) 942017fd64, 2054 paths and 617 include pairs.
+
+## Approved scope and acceptance criteria at admission
 
 Direct owner admission on 7910d6e556. See [current](../states/CURRENT.md)
 and [S1 inventory](../etc/evidence/t516-s1.md). The VDMBOOT proposal
@@ -51,9 +94,6 @@ internal spelling intact. Govern our bindings and their callers.
 
 ## Execution sequence
 
-S1 closed at 942017fd64. S2 closed at 6cd3ae5d32. S3 closed at 852dccfa2e. S4 closed at ec64706608. S5 closed at fb81a21bc5. S6 closed at 212a1bed05. S7 closed at bf42bb1a5f. S8 owns the cross-layer cleanup before addon. A consumer edit for an already migrated provider belongs
-in that provider's S. Do not redesign an outer owner early.
-
 | S | Owner | Required work |
 | --- | --- | --- |
 | S1 | All eligible paths | Baseline paths, symbols, includes, counterexamples, gate plan and exceptions. Documentation only. |
@@ -64,15 +104,9 @@ in that provider's S. Do not redesign an outer owner early.
 | S6 | E, frontend-base and worker-base | Pair channel, connection, input and service contracts by role. Preserve distinct control and I/O lifetimes and never introduce a same-layer edge. |
 | S7 | F, all eleven host image owners | Audit all EXE/DLL modules in the layer table, assembly-only targets included. Resolve opennt/include versus source, embedded .inc files, observer placement, test names and registration. Reconcile remaining host integration/support and gate coverage. |
 | S8 | Cross-layer naming | Remove inherited OpenNT names from project paths, build products, code and tests. Preserve fixed PE names, ordinals, frozen clients, provenance and negative assertions. Extend the shared checks. |
-| S9 | addon, src and test together | Cover all drivers and utilities, their shared code, assembly, packaging, installers, guest and integration witnesses. Keep physical media, 8.3 and loader contracts. Complete inventory reconciliation across the entire task. |
 
-Cross-cutting test/support, test/tools and test/integration files are
-assigned to the earliest affected provider when testing it in isolation.
-A test of composition stays in integration under the composed feature.
-S2 owns the common gate infrastructure. S7 accounts for unassigned host
-fixtures and S8 for addon integration even outside test/addon. Root license
-and test metadata remain package assets. Do not duplicate a fixture to
-satisfy two owners.
+S7 covered the host integration fixtures. The independent addon candidate
+inherits cross-cutting addon fixtures, including those outside test/addon.
 
 ## Acceptance for each layer
 

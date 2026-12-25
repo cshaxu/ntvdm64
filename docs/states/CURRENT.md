@@ -2,60 +2,13 @@
 
 ## Current Work
 
-**Active: M0 T516 S8** — Cross-layer name cleanup.
+**No active M/T/S packet.** The owner closed S8 and T516.
 
-## Active Packet
+## T516 Closure Record
 
-| Field | Record |
-| --- | --- |
-| Identifier Mode | M0 T516 S8 Ordinary Mode, P4 |
-| Candidate Proposal | [Component governance](../proposals/proposal-component-symmetry-001.md) |
-| Admission And Approval | Owner approved S8 after S7. |
-| Objective | Retire OpenNT names outside fixed bindings and provenance. |
-| Non-goals | Frozen trees, vendor internals, functional changes, wire or export changes. |
-| Reference Baseline | bf42bb1a5f, SoftPC 6bfbb8ddca2a. |
-| Files And ABI Surface | B, D, F, tests, tools. Preserve PE names and ordinals. |
-| Applicable Rules | Execution, architecture, coding, documentation and source policy. |
-| Verification | Positive and negative checks, all layers Large (shared build and gate infrastructure), dual hashes and remote. |
-| Expected Markers | No stale consumers, test coverage preserved, version 0.0.516. |
-| Asset Needs | Existing owned host and guest fixtures. |
-| Reporting Requirements | Name and path map, exceptions, scope, delivery and limitations. |
-| Stop Conditions | Missing binding, excluded edits, regression or publication failure. |
-| Exit Criteria | Scoped gates, reviewed diff, publish, commit and push. |
-| Original Owner Request | Clean cross-layer OpenNT residue without mirror edits. |
-| Similar-Issue Sweep | Build graph, fixtures, cross-owner includes and names. |
-
-## S8 Verification
-
-[Names](../etc/evidence/t516-s8.md). t516s8a Large 52/52, 1044 units, dual hashes verified. S8 awaits owner closure.
-
-## S7 Closure Record
-
-[S7](../etc/evidence/t516-s7.md) bf42bb1a5f, t516s7e Large 52/52, 1043 units.
-
-## S6 Closure Record
-
-[S6](../etc/evidence/t516-s6.md) 212a1bed05, t516s6a Large 52/52, 1042 units.
-
-## S5 Closure Record
-
-[S5](../etc/evidence/t516-s5.md) fb81a21bc5, t516s5b Large 52/52, 1040 units.
-
-## S4 Closure Record
-
-[S4](../etc/evidence/t516-s4.md) ec64706608, t516s4b Large 52/52, 1038 units.
-
-## S3 Closure Record
-
-[S3](../etc/evidence/t516-s3.md) 852dccfa2e, t516s3b Large 52/52, 1036 units.
-
-## S2 Closure Record
-
-[S2](../etc/evidence/t516-s2.md) 6cd3ae5d32, t516s2d Large 52/52, 1034 units.
-
-## S1 Closure Record
-
-[S1](../etc/evidence/t516-s1.md) 942017fd64, 2054 paths and 617 include pairs.
+[Host governance](../history/m0-t516-closure.md) at 4b345dfb20.
+t516s8a Large 52/52, 1044 units, both destinations verified.
+Addon naming moved to the [queue](QUEUE.md) as an independent candidate.
 
 ## T515 Closure Record
 
@@ -249,8 +202,8 @@ baseline remains qualified by the [37-gate receipt](../etc/evidence/t492-s13-fin
 
 ## Current Technical Baseline
 
-APP_VERSION 0.0.490, protocol 83, CCPU and 13 host images including NTVDMD.DLL,
-VCDEX.DLL and VJOY.DLL. Current host inputs match T515 S2 t515s2a. T508 used
+APP_VERSION 0.0.516, protocol 83, CCPU and 13 host images including NTVDMD.DLL,
+VCDEX.DLL and VJOY.DLL. Current host inputs match T516 S8 t516s8a. T508 used
 8CB26AFE-8D53-428E-B499-81FA387E1B0E ([T508 closure](../history/m0-t508-closure.md)).
 Previous T507 package was
 E2EEFB09-95F8-4982-8A37-F03968ABC19A ([T507 closure](../history/m0-t507-closure.md)).

@@ -156,7 +156,7 @@ Use lib-win32-module-role targets and lib-win32.module.role CTest names.
 Update consumers, fixture selectors and registrations together. Extend
 tools/audit/verify-component-symmetry.mjs and its test/tools/audit
 counterpart for each admitted layer, retaining previous checks and
-incoming edges. See the [plan](../proposals/proposal-component-symmetry-001.md).
+incoming edges. See the [host record](../history/m0-t516-closure.md).
 
 Apply the same ownership rules to compat with compat_module_ and
 compat_module_test_ prefixes and compat.module.role CTest identities.
