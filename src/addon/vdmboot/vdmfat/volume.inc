@@ -17,9 +17,14 @@ typedef struct
 } INDEX;
 typedef struct
 {
+    BYTE bytes[512];
+    WORD written;
+} PAGE;
+typedef struct
+{
     VOLUME *base;
     HANDLE root;
-    BYTE *pages[PART + TOTAL];
+    PAGE *pages[PART + TOTAL];
     unsigned pending[PART + TOTAL], count;
     WORD links[CLUSTERS];
     INDEX maps[2], *live, *next;
@@ -36,7 +41,7 @@ static BOOL fetch(DISK *d, unsigned j, BYTE *b)
         return FALSE;
     if (d->pages[j])
     {
-        memcpy(b, d->pages[j], 512);
+        memcpy(b, d->pages[j]->bytes, 512);
         return TRUE;
     }
     unsigned cl = cluster(d, j);
@@ -73,12 +78,13 @@ static BOOL stage(DISK *d, unsigned j, BYTE *b)
         return FALSE;
     if (!d->pages[j])
     {
-        if (!(d->pages[j] = malloc(512)))
+        if (!(d->pages[j] = malloc(sizeof(PAGE))))
             return FALSE;
         if (j >= PART + datasector(d->base))
             d->pending[d->count++] = j;
     }
-    memcpy(d->pages[j], b, 512);
+    d->pages[j]->written = 0;
+    memcpy(d->pages[j]->bytes, b, 512);
     unsigned n = d->live->owner[cl];
     if (!cl || (n && d->live->files[n].folder))
         d->unstable = TRUE;

@@ -2,44 +2,40 @@
 
 ## Current Work
 
-**Active: M0 T518 S8** Clean Windows 1.01 and 2.03 installation
+**Active: M0 T518 S9** Windows 3.x on MS-DOS 6.22
 
 ## Active Packet
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T518 S8 P1–P11 |
+| Identifier Mode | Numeric T518 S9 P1–P6 |
 | Candidate Proposal | [Directory boot](../proposals/proposal-directory-dos-boot-001.md) |
-| Admission And Approval | Owner closed S7 and approved S8. |
-| Objective | Boot from fresh kits with automatic PEHOOK16 and usable desktops. |
-| Non-goals | Host, DOS and original media edits. |
-| Reference Baseline | afc7266168 |
-| Files And ABI Surface | Media scripts, test observer, installation regression and documentation. |
-| Applicable Rules | Source policy and targeted delivery. |
-| Verification | Read-only inputs and disposable kits. |
-| Expected Markers | Native receipts, saved file, cold restart and DOS return. |
-| Asset Needs | Owner media. |
-| Reporting Requirements | Per-release limits. |
-| Stop Conditions | Report unsupported setup actions before workarounds. |
-| Exit Criteria | Prove installation without post-install repairs on both releases. |
-| Original Owner Request | [S8](../etc/operations/t518-directory-boot.md) |
-| Similar-Issue Sweep | Both early Windows versions. |
+| Admission And Approval | Owner closed S8 and approved S9. |
+| Objective | Fresh English Windows 3.0 and 3.1 and Chinese 3.2 installations on original DOS 6.22. |
+| Non-goals | No changes to host, DOS or original system binaries. No SFTCON or KRNLEXEC. |
+| Reference Baseline | 64a2e2b5f7 |
+| Files And ABI Surface | VDMFAT sector writeback, media preparation, integration and evidence. |
+| Applicable Rules | Source policy and targeted addon verification. |
+| Verification | Private desktops, dedicated instances and disposable DOS roots. |
+| Expected Markers | Setup completion, original kernels, installed drivers, input, shutdown, cold restart. |
+| Asset Needs | User media and matching DOS 6.22 trio. |
+| Reporting Requirements | Per-version and per-mode evidence. |
+| Stop Conditions | Report gaps before changing product boundaries. |
+| Exit Criteria | Independent working installations without source media or post-install repair. |
+| Original Owner Request | [S9](../etc/operations/t518-directory-boot.md) |
+| Similar-Issue Sweep | Real, standard and enhanced modes where supported. |
 
-P1 fresh media, P2 1.01 setup, P3 2.03 setup, P4 input and file save,
-P5 native launch and return, P6 cold restart and evidence.
-Owner approved P7 retire both legacy packages, P8 unify in-place preparation
-under win101-setup with only MOUSE.DRV.BAK, P9 verify and deliver.
-P10 owner requests original interactive 1.01 Setup into a separate
-directory. Decline printer setup, remove the media, then verify the
-mouse and automatic PEHOOK16 on first and cold boot without repairs.
-P11 owner directs restoration of the two NTDOS setup packages and
-the pre-VDMBOOT PEHOOK16 adapter. Publication, 36 addon groups, both
-media and script checks and both private desktop starts and exits passed.
+P1 DBT40 and original media. P2 3.0, P3 3.1, P4 Chinese 3.2.
+P5 cross-version acceptance. P6 [verification and evidence](../etc/evidence/t518-s9.md).
 
-[S8 results](../etc/evidence/t518-s8.md) cover both rounds of fresh installations,
-input, saved text, native launch or refusal and cold return. 1.01 passed separate-target
-guest COPY and /Q with media removal. Interactive 1.01 still requires
-the Setup disk on 3.30 and 6.22. 2.03 uses interactive installation.
+P1–P6 passed three clean installations, seven cold runs and 36 addon
+groups. Temporary paging on 3.1/3.2. Awaiting owner closure.
+
+## S8 Closure Record
+
+Owner closed S8 at 64a2e2b5f7. The separate NTDOS installers and
+PEHOOK16 were restored. [Evidence](../etc/evidence/t518-s8.md) separates
+the earlier directory boot experiments from current launcher checks.
 
 ## S7 Closure Record
 

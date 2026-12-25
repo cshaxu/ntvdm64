@@ -167,3 +167,24 @@ For the historical 1.01 experiment only, add -Separate 1 to -Version 101 -Kit to
 [guest COPY and original /Q](../../../docs/etc/evidence/t518-s8.md#source-selection-and-a-separate-target-without-drive-mapping)
 into a separate directory. The staged kit is deleted before first WIN.
 This mode does not exercise the interactive installer.
+
+## Windows 3.x on DOS 6.22
+
+See [installation](../../../tools/native-setup/README.md). Build the
+observation tools above and run tools\build-fixtures.cmd x86 win31-matrix.
+For each run use a fresh folder. Example for English 3.1:
+
+~~~cmd
+node test\integration\vdmboot\verify-win3.mjs -Version 31 ^
+  -PackageRoot <package> -Observer build\.ninja\fixtures-x64\console-startup-observer.exe ^
+  -DosRoot <dos622> -Himem <kit>\HIMEM.SY_ -Kit <kit> -RunRoot build\current\install31
+
+node test\integration\vdmboot\verify-win3.mjs -Version 31 ^
+  -PackageRoot <package> -Observer build\.ninja\fixtures-x64\console-startup-observer.exe ^
+  -Installed build\current\install31\installed -Mode 3 -RunRoot build\current\enh31
+~~~
+
+Use 30, 31 or 32 with the corresponding source. An expanded HIMEM.SYS
+is also accepted. The installation stage starts in a fresh FAT tree,
+removes KIT after SETUP and retains an installed test tree locally.
+Run mode s and 3 on separate cold copies, and mode r for 3.0.

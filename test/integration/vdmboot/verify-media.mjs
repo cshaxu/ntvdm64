@@ -22,6 +22,25 @@ function prepare(action, source, output) {
     execFileSync('cmake', ['-Daction=' + action, '-Dsource=' + source, '-Doutput=' + output,
         '-P', path.join(repo, 'tools/native-setup/media.cmake')], {stdio: 'pipe'});
 }
+function verifyWin3(name, source, kit, work) {
+    const read = (dir, file) => fs.readFileSync(path.join(dir,file),'latin1');
+    const expand = (dir, file, out) => {
+        execFileSync('expand.exe',[path.join(dir,file),path.join(work,out)]);
+        return read(work,out);
+    };
+    const compressed = name !== 'pwin32';
+    const mouse = name === 'ewin31' ? 'MOUSE.DR_' : 'MOUSE.DRV';
+    const template = dir => compressed
+        ? expand(dir,name === 'ewin31' ? 'SYSTEM.SR_' : 'SYSTEM.SRC',dir === source ? 'old' : 'new')
+        : read(dir,'SYSTEM.SRC');
+    assert.equal(compressed ? expand(kit,mouse,'mouse') : read(kit,mouse),read(path.join(repo,'assets/release'),'MOUSE.DRV'));
+    const drivers = name === 'ewin30' ? /4:INSIGNIA\.386\r\n4:MLTITASK\.386\r\n/g :
+        /    1:INSIGNIA\.386\r\n    1:MLTITASK\.386\r\n/g;
+    const inf = read(kit,'SETUP.INF');
+    assert.equal(inf.match(drivers)?.length,name === 'ewin30' ? 2 : 1);
+    assert.equal(inf.replace(drivers,''),read(source,'SETUP.INF'));
+    assert.equal(template(kit).replace('device=INSIGNIA.386\r\ndevice=MLTITASK.386\r\n',''),template(source));
+}
 const root = path.resolve(RunRoot);
 fs.mkdirSync(root);
 for (const name of ['ewin101','ewin203','ewin30','ewin31','pwin32','pwin95','pwin98','pwinme']) {
@@ -56,6 +75,7 @@ for (const name of ['ewin101','ewin203','ewin30','ewin31','pwin32','pwin95','pwi
             assert.equal(files[file], before[file]);
         for (const file of early ? ['mouse.drv'] : ['insignia.386','mltitask.386'])
             assert.equal(files[file], hashFile(path.join(repo, 'assets/release', file)));
+        if (['ewin30','ewin31','pwin32'].includes(name)) verifyWin3(name,source,moved,work);
         if (name === 'ewin30') {
             const backup = path.join(moved, 'MOUSE.DRV.BAK');
             const saved = fs.readFileSync(backup);

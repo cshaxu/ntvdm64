@@ -209,7 +209,6 @@ static BOOL project(DISK *d)
 }
 static BOOL sync(DISK *d, BOOL final)
 {
-    BOOL projecting = d->unstable;
     if (d->unstable && !project(d))
         return FALSE;
     if (d->unstable)
@@ -218,7 +217,13 @@ static BOOL sync(DISK *d, BOOL final)
     {
         unsigned j = d->pending[i], cl = cluster(d, j), n = d->live->owner[cl];
         LEAF *f = d->live->files + n;
-        if (!d->pages[j])
+        PAGE *page = d->pages[j];
+        if (page && page->written && (!n || f->folder))
+        {
+            free(page);
+            page = d->pages[j] = NULL;
+        }
+        if (!page)
         {
             d->pending[i] = d->pending[--d->count];
             continue;
@@ -237,24 +242,31 @@ static BOOL sync(DISK *d, BOOL final)
                 i++;
                 continue;
             }
-            HANDLE h = edit(d, f, GENERIC_WRITE);
-            if (h == INVALID_HANDLE_VALUE)
-            {
-                return FALSE;
-            }
             DWORD len = min(512, f->size - off), done;
-            BOOL ok = SetFilePointer(h, off, NULL, FILE_BEGIN) == off && WriteFile(h, d->pages[j], len, &done, NULL) &&
-                      done == len;
-            ok = ok && metadata(h, f, FALSE) && FlushFileBuffers(h) && identity(h, f, TRUE);
-            CloseHandle(h);
-            if (!ok)
-                return FALSE;
-            if (len < 512 && !projecting && !final)
+            if (page->written != len)
             {
+                HANDLE h = edit(d, f, GENERIC_WRITE);
+                if (h == INVALID_HANDLE_VALUE)
+                {
+                    return FALSE;
+                }
+                BOOL ok = SetFilePointer(h, off, NULL, FILE_BEGIN) == off && WriteFile(h, page->bytes, len, &done, NULL) &&
+                          done == len;
+                ok = ok && metadata(h, f, FALSE) && FlushFileBuffers(h) && identity(h, f, TRUE);
+                CloseHandle(h);
+                if (!ok)
+                    return FALSE;
+            }
+            /* Directory writes may describe an earlier EOF until DOS closes
+               the file. Keep the uncommitted tail across unrelated updates. */
+            static const BYTE zeros[512] = {0};
+            if (!final && memcmp(page->bytes + len, zeros, 512 - len))
+            {
+                page->written = (WORD)len;
                 i++;
                 continue;
             }
-            free(d->pages[j]);
+            free(page);
             d->pages[j] = NULL;
         }
         d->pending[i] = d->pending[--d->count];

@@ -589,7 +589,7 @@
     },
     {
       "path" : "src/addon/vdmboot/vdmfat/volume.inc",
-      "sha256" : "b9da0717d2a1ccfc68b34a3c41e9a01d0a8fb92f8c692241912f373462bc0bb5"
+      "sha256" : "c5a6b5df872cdeb9729ab0907226880d9aa0dab6b17ba0d8c9084b898531a811"
     },
     {
       "path" : "src/addon/vdmboot/vdmfat/decode.inc",
@@ -597,7 +597,7 @@
     },
     {
       "path" : "src/addon/vdmboot/vdmfat/writeback.inc",
-      "sha256" : "51cc8343ffbda6a2dabe4eba045b8fda0778ec93404cf1c618e24f3a821e72ec"
+      "sha256" : "3f69721886f298ef0270dac9c14f194eea6cb0318c3a05a3bd0985843ad9b444"
     }
   ],
   "tools" :
@@ -612,7 +612,7 @@
     }
   ]
 ,
-"sha256":"9F3B98ECBEEE4313B5E298EEE26B9D74DB756B0357A57648BD9C16CD943A7747"}
+"sha256":"52443ECE779E426F65299DBB93AF21A5AA3C99BEC83F0C58C405DDC643A6452F"}
 ],"utilities":[
 {"id":"hash","file":"HASH.EXE","architecture":"amd64","source":"src/addon/tools-exe/hash/hash.c","sourceSha256":"4C04C3CFB1C329E96025A3CEF1542CBBC4159813283AE6494DB56A490F4E8397","sources":[{"path":"src/addon/tools-exe/hash/hash.c","sha256":"4c04c3cfb1c329e96025a3cef1542cbbc4159813283ae6494db56a490f4e8397"},{"path":"src/addon/common/sha256.h","sha256":"959841886d595297bc64c8d2efd27273b774df868478779ade639cebcd63f05a"},{"path":"src/lib/MANIFEST.sha256","sha256":"b25682cbc7d7f005026ae0ea478d786eb019e8af833f4d1faed498b84bf9daa9"},{"path":"tools/build/VerifySharedImport.cmake","sha256":"0761d4e15d592dc194760c6598839b267d25845e66edf4af36f430492bea2c90"},{"path":"tools/build/addon/CMakeLists.txt","sha256":"b4a7961d05bac682e458ad654da8180a5f2f69ce13710b3c01c2066246e9edee"},{"path":"tools/build/BuildTree.cmake","sha256":"2cb71919995af5a72728d9a140bad3f3dbe5441c8b4177f6a6e4c98687367aca"},{"path":"tools/build/addon/publish-addons.cmd.in","sha256":"7a21bb2cda4984bb066343952c611d369a45ae273fcee34f95880b0084c89b32"},{"path":"tools/build/addon/check-destination.cmd","sha256":"3cd708731292b7c256a835e1255befec944a4bb031750f2c31d10397e8628cba"}],
 "sha256":"2B7BE0EDC4A5EBBE5EAA0509283EF0179339ECAE9BD905B8E152CB8D5C0F7F76"}

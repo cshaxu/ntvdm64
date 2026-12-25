@@ -246,6 +246,21 @@ int wmain(int argc, wchar_t **argv)
     CHECK(read_sector(serve, first + 71));
     for (unsigned i = 0; i < 512; ++i) CHECK(sector[i] == (i < 13 ? 0xa5 : 0));
 
+    /* A directory write can precede the new length of a growing INI.
+       The intervening metadata projection must not discard the sector tail. */
+    unsigned dir = first - (small_disk ? 4 : 64);
+    memset(sector + 13, 0x73, 28);
+    CHECK(write_sector(serve, first + 71));
+    CHECK(read_sector(serve, dir) && write_sector(serve, dir));
+    sector[92] = 41;
+    CHECK(write_sector(serve, dir) && flush_volume(serve));
+    serve = remount(argv[1]);
+    CHECK(read_sector(serve, first + 71));
+    for (unsigned i = 0; i < 512; ++i) CHECK(sector[i] == (i < 13 ? 0xa5 : i < 41 ? 0x73 : 0));
+    CHECK(read_sector(serve, dir));
+    sector[92] = 13;
+    CHECK(write_sector(serve, dir) && flush_volume(serve));
+
     /* No allocation owns this sector. An unload must not commit it. */
     CHECK(write_sector(serve, first + 128) && !flush_volume(serve));
     serve = remount(argv[1]);
