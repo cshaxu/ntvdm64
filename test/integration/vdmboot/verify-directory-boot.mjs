@@ -1,14 +1,16 @@
+import { verifyPolicy } from './policy.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { fixtureOptions, hashFile, repo, runOwned, withEvidence } from '../../support/fixture-process.mjs';
-import { pinTestProcess } from '../observation/pinned-test-process.mjs';
+import { withTestEventGroup } from '../observation/test-input-event.mjs';
+import { pinTestProcess, stopTestPackageProcess } from '../observation/pinned-test-process.mjs';
 import { requirePrivateDesktop, runtimePackageUsers, runtimeWorkerPid, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
 import { verifyDosWowIsolation } from '../verify-dos-wow-isolation.mjs';
 
-const { System32Root, BootRoot, DosRoot, Dos330Root, DosFamilyRoot, PairOnly, RedirectOnly, FamilyOnly, Observer, RunRoot, WindowReader } =
-    fixtureOptions(['System32Root', 'BootRoot', 'DosRoot', 'Observer'], ['RunRoot', 'WindowReader', 'Dos330Root', 'DosFamilyRoot', 'PairOnly', 'RedirectOnly', 'FamilyOnly']);
+const { System32Root, BootRoot, DosRoot, Dos330Root, DosFamilyRoot, PairOnly, RedirectOnly, NativeOnly, FamilyOnly, Observer, RunRoot, WindowReader } =
+    fixtureOptions(['System32Root', 'BootRoot', 'DosRoot', 'Observer'], ['RunRoot', 'WindowReader', 'Dos330Root', 'DosFamilyRoot', 'PairOnly', 'RedirectOnly', 'NativeOnly', 'FamilyOnly']);
 const source = fs.realpathSync(System32Root);
 const pkg = /^system32$/i.test(path.basename(source)) ? path.dirname(source) : source;
 const observer = fs.realpathSync(Observer);
@@ -85,18 +87,77 @@ async function smallVolume(cwd, probe, logs, observe) {
     }
 }
 
+const kernels = [[null, 'C330', media330], [null, 'C622', media], ...familyMedia];
+function kernelRoot(version, label) {
+    return version ? path.join(DosFamilyRoot, version, 'extras', 'baselines', 'targets')
+        : (label === 'C330' ? Dos330Root : DosRoot);
+}
+
+async function native(cwd, logs, observe) {
+    const probe = await assemble(logs, 'native.asm', 'NATIVE.COM');
+    const failures = [];
+    for (const [version, label, files] of kernels) {
+        if (NativeOnly && NativeOnly !== '1' && NativeOnly !== label) continue;
+        const name = 'native-' + label;
+        const dir = path.join(cwd, label);
+        const receipt = path.join(cwd, label + '.TXT');
+        const shell = label === 'C800' ? 'SHELL=C:\\NATIVE.COM\r\n' : '';
+        try {
+            prepareDrive(kernelRoot(version, label), dir, files);
+            fs.mkdirSync(path.join(dir, 'BIN'));
+            fs.mkdirSync(path.join(dir, 'APP'));
+            for (const [arch, image] of [['x86', 'APP/Native App.exe'], ['x64', 'BIN/P64.EXE']]) {
+                const fixture = path.join(path.dirname(observer), '..', 'fixtures-' + arch, 'mixed-batch-cui.exe');
+                fs.copyFileSync(fixture, path.join(dir, image), fs.constants.COPYFILE_EXCL);
+            }
+            fs.copyFileSync(probe, path.join(dir, 'NATIVE.COM'));
+            write(path.join(dir, 'CHILD.COM'), Buffer.from('b80b4ccd21', 'hex'));
+            const expected = [];
+            function args(step, bits, code) {
+                const id = label + '-' + step;
+                expected.push(id + '|bits=' + bits + '|arg=two words|hook=1');
+                return ' ' + receipt + ' ' + id + ' ' + code + ' "two words"';
+            }
+            write(path.join(dir, 'CONFIG.SYS'), 'LASTDRIVE=Z\r\nFILES=16\r\nBUFFERS=10\r\n' + shell);
+            if (!shell) {
+                write(path.join(dir, 'AUTOEXEC.BAT'), batch('path C:\\BIN', 'RUNME.BAT'));
+                write(path.join(dir, 'RUNME.BAT'), batch('P64' + args('path', 64, 23),
+                    'if errorlevel 24 goto probe', 'if errorlevel 23 echo PASSED>C:\\BATCH.TXT',
+                    ':probe', 'C:\\NATIVE.COM', 'C:\\END.COM'));
+            }
+            const tails = Buffer.alloc(512);
+            [args('first', 32, 37), args('discard', 64, 44), '', args('last', 64, 92)].forEach((tail, index) => {
+                assert(tail.length <= 126);
+                tails[index * 128] = tail.length;
+                tails.write(tail + '\r', index * 128 + 1, 'ascii');
+            });
+            write(path.join(dir, 'TAILS.BIN'), tails);
+            try {
+                await observe(name, ['VDMBOOT.COM', dir], 0);
+            } finally {
+                for (const file of [receipt, path.join(dir, 'STATUS.BIN'), path.join(dir, 'BATCH.TXT')])
+                    if (fs.existsSync(file)) write(path.join(logs, name + '-' + path.basename(file)), fs.readFileSync(file));
+            }
+            const status = fs.readFileSync(path.join(dir, 'STATUS.BIN'));
+            console.log(name, status.toString('hex'), fs.existsSync(receipt) ? read(receipt) : 'no native receipt');
+            assert.deepEqual(status, Buffer.from([0,0, 37,0, 0,0, 0,0, 0,0, 11,0, 0,0, 0,0, 92,0, 0,0]), name);
+            assert.deepEqual(read(receipt).split(/\r?\n/), expected, name);
+            if (!shell) assert.equal(read(path.join(dir, 'BATCH.TXT')), 'PASSED');
+            for (const [file, hash] of Object.entries(files)) assert.equal(hashFile(path.join(dir, file)), hash);
+        } catch (error) { failures.push(error); }
+    }
+    if (failures.length) throw new AggregateError(failures, 'DOS native launch');
+}
+
 async function redirect(cwd, logs, observe) {
     const probe = await assemble(logs, 'redirect.asm', 'PROBE.COM');
-    const cases = [[null, 'C330', media330], [null, 'C622', media], ...familyMedia];
     const failures = [];
-    for (const [version, label, files] of cases) {
+    for (const [version, label, files] of kernels) {
         const dir = path.join(cwd, label);
         const sibling = path.join(cwd, 'D' + label.slice(1));
-        const src = version ? path.join(DosFamilyRoot, version, 'extras', 'baselines', 'targets')
-            : (label === 'C330' ? Dos330Root : DosRoot);
         const name = 'redirect-' + label;
         try {
-            prepareDrive(src, dir, files);
+            prepareDrive(kernelRoot(version, label), dir, files);
             fs.mkdirSync(path.join(sibling, 'SUB'), { recursive: true });
             write(path.join(sibling, 'DATA.TXT'), label);
             fs.copyFileSync(probe, path.join(dir, 'PROBE.COM'));
@@ -234,6 +295,48 @@ async function heldBoot(name, logs, drive, observe, during, relative = false) {
     fs.unlinkSync(go);
 }
 
+async function callerLoss(stage, cwd, bin, logs, observe) {
+    const root = path.join(cwd, 'D');
+    const record = path.join(cwd, 'N');
+    const auto = path.join(root, 'AUTOEXEC.BAT');
+    prepareDrive(DosRoot, root, media);
+    write(path.join(root, 'CONFIG.SYS'), 'LASTDRIVE=Z\r\nFILES=16\r\nBUFFERS=10\r\n');
+    fs.copyFileSync(path.join(path.dirname(observer), 'mixed-batch-cui.exe'), path.join(root, 'P.EXE'));
+    await withTestEventGroup(observer, ['R', 'G', 'D'], async group => {
+        write(auto, batch('C:\\P.EXE ' + record + ' X hold ' + group, 'C:\\END.COM'));
+        const pending = observe('loss', ['VDMBOOT.COM', root], 1223).then(() => null, error => error);
+        try {
+            const deadline = Date.now() + 15000;
+            while (!fs.existsSync(record) || !read(record).endsWith('|hook=1')) {
+                assert(Date.now() < deadline, 'Native child did not start');
+                await delay(50);
+            }
+            assert.equal(read(record), 'X|bits=64|arg=' + group + '|hook=1');
+            const pin = await pinTestProcess(observer, runtimeWorkerPid(observer, stage),
+                path.join(bin, 'ntvdm.exe'), path.join(logs, 'caller.txt'));
+            try {
+                assert.equal((await stopTestPackageProcess(observer, stage, 'worker', pin,
+                    path.join(logs, 'loss-stop.txt'))).exit, 0);
+                assert.equal(await pin.exit(), 1223);
+            } finally { await pin.close(); }
+        } finally {
+            const error = await pending;
+            if (error) throw error;
+        }
+    });
+    fs.writeFileSync(auto, batch('C:\\P.EXE ' + record + ' NEXT 37',
+        'if errorlevel 38 goto done', 'if errorlevel 37 echo OK>C:\\OK.TXT', ':done', 'C:\\END.COM'));
+    const pif = path.join(cwd, 'BOOT.PIF');
+    fs.copyFileSync(path.join(repo, 'test/integration/observation/fixtures/standard-profile.pif'), pif);
+    const result = await runOwned(path.join(repo, 'assets/release/PIF.EXE'), ['update', pif, '--program',
+        path.join(cwd, 'VDMBOOT.COM'), '--directory', cwd, '--arguments', root, '--close-on-exit'],
+        { stdout: path.join(logs, 'pif.log'), timeout: 10000 });
+    assert.equal(result.exit, 0);
+    await observe('successor', ['BOOT.PIF'], 0);
+    assert.equal(read(path.join(root, 'OK.TXT')), 'OK');
+    assert.equal(read(record).split(/\r?\n/).at(-1), 'NEXT|bits=64|arg=|hook=1');
+}
+
 async function directoryPair(cwd, logs, observe, probe) {
     const owner = path.join(cwd, 'ONE');
     const peer = path.join(cwd, 'TWO');
@@ -320,7 +423,10 @@ await withEvidence('vdmboot', RunRoot, async logs => {
             fs.copyFileSync(file, path.join(cwd, name), fs.constants.COPYFILE_EXCL);
             console.log(name, hashFile(path.join(cwd, name)));
         }
+        if (mode === 'loss') return callerLoss(stage, cwd, bin, logs, observe);
+        if (mode === 'policy') return verifyPolicy(cwd, bin, observe, dir => prepareDrive(DosRoot, dir, media), observer);
         if (mode === 'pair') return directoryPair(cwd, logs, observe, probe);
+        if (mode === 'native') return native(cwd, logs, observe);
         if (mode === 'redirect') return redirect(cwd, logs, observe);
         if (mode === 'family') return verifyFamily(cwd, logs, observe);
         if (Dos330Root) await smallVolume(cwd, probe, logs, observe);
@@ -400,6 +506,16 @@ await withEvidence('vdmboot', RunRoot, async logs => {
             throw error;
         }
     }, { retireOwnedUsers: true, removeOnExit: true });
+    if (NativeOnly !== undefined) {
+        assert(!PairOnly && !FamilyOnly && !RedirectOnly && Dos330Root && DosFamilyRoot);
+        if (NativeOnly === 'loss') return runStage('loss');
+        assert(NativeOnly === '1' || kernels.some(([,label]) => label === NativeOnly));
+        if (NativeOnly === '1') {
+            await runStage('policy');
+            await runStage('loss');
+        }
+        return runStage('native');
+    }
     if (PairOnly !== undefined) {
         assert(PairOnly === '1' && !RedirectOnly && !FamilyOnly);
         return runStage('pair');
@@ -413,5 +529,10 @@ await withEvidence('vdmboot', RunRoot, async logs => {
         await runStage('pair');
     }
     if (DosFamilyRoot) await runStage('family');
-    if (Dos330Root && DosFamilyRoot && !FamilyOnly) await runStage('redirect');
+    if (Dos330Root && DosFamilyRoot && !FamilyOnly) {
+        await runStage('redirect');
+        await runStage('policy');
+        await runStage('loss');
+        await runStage('native');
+    }
 });

@@ -3,7 +3,10 @@
 Run the targeted `verify-directory-boot` integration serially on Windows
 after staging the current host package and building the boot pair.
 Use NASM on PATH and build the x64 console startup observer with
-`tools\build-fixtures.cmd x64 observation-tools`.
+`tools\build-fixtures.cmd x64 observation-tools`. The full matrix also
+uses the existing x86 and x64 mixed-batch-cui fixtures from
+`tools\build-fixtures.cmd x86 native-payload-probes` and
+`tools\build-fixtures.cmd x64 native-payload-probes`.
 
 ```cmd
 node test\integration\vdmboot\verify-directory-boot.mjs ^
@@ -85,7 +88,7 @@ VM 1 and execution mode 3, writes a binary receipt and reads it after
 cold boot. The unmodified interpreter requests a restart in that mode.
 This case cannot certify the shell, AUTOEXEC.BAT, or Windows Me.
 
-With both roots, the final phase boots each original kernel and runs
+With both roots, the redirection phase boots each original kernel and runs
 redirect.asm. Use -RedirectOnly 1 to run just these six. The 112-byte
 receipts record table layout, interrupt vectors, memory services, code
 page, mouse status, the redirected current directory and file results.
@@ -95,6 +98,24 @@ Other versions must read identical data via a handle and an FCB.
 The standard run includes two dedicated 6.22 guests using different
 current directories on the same host volume. Use -PairOnly 1 to run
 just this case. Both must read their own GO.TXT via drive-relative paths.
+
+Use -NativeOnly 1 for all six native launch profiles or select C330,
+C500, C622, C700, C710 or C800. On five versions a batch first
+resolves a native image via PATH and checks ERRORLEVEL 23. All six
+run NATIVE.COM, including DOS 8 via SHELL=. The probe executes
+an absolute x86 image and relative x64 image and reads each result
+twice via DOS 4Dh. A real DOS child returning 11 must supersede an
+unread native 44. Check the host receipts for bitness, order, quoted
+argument and hook presence, and the DOS status words for EXEC errors,
+37, 11 and 92 with zero on each second read.
+
+The x86 image is named Native App.exe. The probe finds its actual
+short name in the mounted FAT. The full native phase also requires the
+published PIF.EXE and the observation standard profile. It verifies
+DOSONLY on a disposable NTDOS configuration and limits LASTDRIVE to E.
+-NativeOnly loss isolates the held-child test. Wait for the native
+receipt, terminate only the pinned dedicated test worker, then relaunch
+from the same root using a PIF and check status 37.
 
 With RunRoot, failures retain a directory listing, available guest receipts
 and observer logs. System files remain outside the evidence.

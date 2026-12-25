@@ -2,7 +2,14 @@
 
 ## Current Work
 
-**No active M/T/S packet.** T518 remains open between S5 and S6.
+**No active M/T/S packet.** T518 remains open between S6 and S7.
+
+## S6 Closure Record
+
+[Native EXEC and DOS status](../etc/evidence/t518-s6.md) passed on six
+DOS kernels, including the DOS 8 probe shell. The published pair passed
+the 6.22 policy and worker-loss cases. Host and NTDOS unchanged.
+Next is [portable setup media](../etc/operations/t518-directory-boot.md).
 
 ## S5 Closure Record
 

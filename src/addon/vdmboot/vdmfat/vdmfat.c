@@ -50,18 +50,16 @@ static BOOL within(const WCHAR *target, const WCHAR *dir)
 
 /* Resolve the actual file, or the parent for creates and searches. DOS
    short names, alternate drive letters and junctions can spell the same C. */
-static BOOL redirected_path(const char *arg, BYTE op)
+static BOOL redirected_path(WCHAR *path, BYTE op)
 {
-    WCHAR path[128], target[ARRAYSIZE(mounted)];
-    if (MultiByteToWideChar(CP_OEMCP, 0, arg, -1, path, ARRAYSIZE(path)) < 4 || path[1] != ':' || path[2] != '\\')
-        return FALSE;
+    WCHAR target[ARRAYSIZE(mounted)];
     DWORD flags = FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OPEN_REPARSE_POINT;
     HANDLE h = CreateFileW(path, FILE_READ_ATTRIBUTES, SHARE_ALL, NULL, OPEN_EXISTING, flags, NULL);
     BOOL existing = h != INVALID_HANDLE_VALUE;
     if (!existing)
     {
         DWORD error = GetLastError();
-        if (error != ERROR_FILE_NOT_FOUND && error != ERROR_INVALID_NAME)
+        if (!op || (error != ERROR_FILE_NOT_FOUND && error != ERROR_INVALID_NAME))
             return FALSE;
         WCHAR *leaf = wcsrchr(path, L'\\');
         if (leaf == path + 2)
@@ -80,6 +78,75 @@ static BOOL redirected_path(const char *arg, BYTE op)
     if (ok && existing && (op == 1 || op == 0x11 || op == 0x0e))
         return !within(mounted, target);
     return ok;
+}
+
+/* Virtual FAT aliases can differ from every name on the host volume. */
+static HANDLE boot_program(WCHAR *part)
+{
+    INDEX *m = boot->live;
+    unsigned parent = 0;
+    for (;;)
+    {
+        WCHAR *next = wcschr(part, L'\\');
+        if (next)
+            *next++ = 0;
+        WIN32_FIND_DATAW item = {0};
+        char name[11];
+        wcscpy(item.cFileName, part);
+        if (!short_name(&item, name))
+            return INVALID_HANDLE_VALUE;
+        unsigned i = 1;
+        while (i < m->count && (m->files[i].parent != parent || memcmp(name, m->files[i].alias, sizeof name)))
+            ++i;
+        if (i == m->count || m->files[i].folder != (next != NULL))
+            return INVALID_HANDLE_VALUE;
+        if (!next)
+            return edit(boot, m->files + i, GENERIC_READ);
+        parent = i;
+        part = next;
+    }
+}
+
+/* EXEC supplies an already resolved DOS name. Leave DOS/NE images to DOS.
+   Once recognized as native, never run the DOS stub on conversion failure. */
+static WORD program_path(WCHAR *path, char *arg)
+{
+    WCHAR full[MAX_PATH + 4];
+    HANDLE h = INVALID_HANDLE_VALUE;
+    if (towupper(path[0]) == L'C')
+    {
+        if (boot->failed || boot->unstable)
+            return 1;
+        h = boot_program(path + 3);
+        if (h == INVALID_HANDLE_VALUE)
+            return 1;
+        DWORD length = GetFinalPathNameByHandleW(h, full, ARRAYSIZE(full), VOLUME_NAME_DOS);
+        if (length < 7 || length >= ARRAYSIZE(full) || full[5] != L':')
+        {
+            CloseHandle(h);
+            return 2;
+        }
+        path = full + 4;
+    }
+    else if (!redirected_path(path, 0))
+        return 1;
+    DWORD type;
+    BOOL binary = GetBinaryTypeW(path, &type);
+    if (h != INVALID_HANDLE_VALUE)
+        CloseHandle(h);
+    if (!binary || (type != SCS_32BIT_BINARY && type != SCS_64BIT_BINARY))
+        return 1;
+    BOOL quoted = wcspbrk(path, L" \t") != NULL, lossy;
+    int bytes = WideCharToMultiByte(CP_OEMCP, WC_NO_BEST_FIT_CHARS, path, -1,
+                                    arg + quoted, 128 - 2 * quoted, NULL, &lossy);
+    if (!bytes || lossy)
+        return 2;
+    if (quoted)
+    {
+        arg[0] = arg[bytes] = '"';
+        arg[bytes + 1] = 0;
+    }
+    return 0;
 }
 
 static BOOL attach(const char *arg)
@@ -188,11 +255,13 @@ void WINAPI Serve(void)
     }
     if (!boot)
         return;
-    if (r->kind == 3)
+    if (r->kind == 3 || r->kind == 4)
     {
-        char *path = (char *)g_map(packet + sizeof(REQUEST), 128, FALSE);
-        if (path && memchr(path, 0, 128) && redirected_path(path, (BYTE)r->ax))
-            r->status = 0;
+        char *arg = (char *)g_map(packet + sizeof(REQUEST), 128, FALSE);
+        WCHAR path[128];
+        if (arg && memchr(arg, 0, 128) && MultiByteToWideChar(CP_OEMCP, 0, arg, -1, path, 128) >= 4 &&
+            path[1] == ':' && path[2] == '\\' && towupper(path[0]) >= 'A' && towupper(path[0]) <= 'Z')
+            r->status = r->kind == 4 ? program_path(path, arg) : (WORD)!redirected_path(path, (BYTE)r->ax);
         return;
     }
     if (r->kind == 2)

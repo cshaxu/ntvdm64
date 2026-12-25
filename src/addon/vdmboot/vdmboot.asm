@@ -66,6 +66,14 @@ start:
     mov ax,4c21h
     int 21h
 .ok:
+    ; Query the lower DOS while its own policy service is still available.
+    xor bp,bp
+    xor si,si
+    mov ax,5307h
+    int 21h
+    jc .restricted
+    mov [dosonly],al
+.restricted:
     call getpath
     mov si,lib
     mov di,init

@@ -2,7 +2,8 @@ typedef struct
 {
     WCHAR path[MAX_PATH];
     DWORD size;
-    WORD first, date, time;
+    WORD first, date, time, parent;
+    char alias[11];
     BYTE attrs;
     LARGE_INTEGER id;
     FILETIME modified;

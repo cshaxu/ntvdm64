@@ -7,8 +7,16 @@ old2f dd 0
 setup:
     cmp word [cs:old2f+2],0
     jne .ok
-    cmp byte [es:bx+21h],26
+    ; A shorter LASTDRIVE limits redirected letters, not local EXEC.
+    movzx cx,byte [es:bx+21h]
+    cmp cx,3
     jb .bad
+    cmp cx,26
+    ja .bad
+    mov eax,1
+    shl eax,cl
+    dec eax
+    and [cs:mask],eax
     mov [cs:sda],si
     mov [cs:sda+2],ds
     les di,[es:bx+16h]
@@ -36,7 +44,7 @@ setup:
 .skip:
     inc bx
     add di,[cs:stride]
-    cmp bx,26
+    cmp bx,cx
     jb .loop
     xor ax,ax
     mov ds,ax

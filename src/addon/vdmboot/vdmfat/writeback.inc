@@ -274,6 +274,8 @@ static void index_volume(DISK *d, VOLUME *v, HANDLE h)
         LEAF *f = m->files + i;
         NODE *a = v->nodes + i;
         wcscpy(f->path, a->path);
+        f->parent = (WORD)a->parent;
+        memcpy(f->alias, a->name, sizeof f->alias);
         f->folder = !!(a->attrs & 16);
         f->size = a->size;
         f->date = a->date;

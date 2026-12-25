@@ -38,4 +38,16 @@ Tested COMMAND boot profiles include NEC 3.30, 5.00, 6.22, Windows 95
 The Me 8.0 OAK command interpreter can request a restart instead of
 running AUTOEXEC on a hard disk. Do not assume a real-mode prompt.
 
+After takeover, the original command interpreter chooses the executable.
+Use DOS paths and PATH as usual. For a Windows x86 or x64 program,
+the addon resolves the FAT short name to the real host image and submits
+it to the existing command service. DOS receives the low byte of the
+exit status. Native programs run with host access. Only boot trusted
+content. DOSONLY in CONFIG.NT disables this dispatch.
+
+The host executable path, quoting and arguments together must fit 123
+OEM bytes. Guest drive mappings in arguments are not rewritten. Native
+standard streams use the command service defaults. The host launcher
+handles PIFs. No PIF search is added to DOS.
+
 See the [real guest test](../../../test/integration/vdmboot/README.md).

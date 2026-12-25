@@ -87,8 +87,196 @@ init50:
     pop es
 
     call setup
+    jnc .installed
+    mov byte [cs:dosonly],1
+.installed:
+    cmp byte [cs:dosonly],0
+    jne .restore
+    push word 0
+    pop ds
+    cli
+    mov word [84h],execute
+    mov [86h],cs
+.restore:
     pop es
     pop ds
     popad
     popf
+    cmp byte [cs:dosonly],0
+    jne original
+
+; Only EXEC load-and-run is eligible. The guest shell has already chosen
+; the file and expanded its search path. DOS retains all other requests.
+execute:
+    cmp ax,4b00h
+    je classify
+original:
     jmp far [cs:old50]
+
+dosonly db 1
+vmapi dd 0
+classify:
+    pushf
+    pushad
+    push ds
+    push es
+    cld
+    mov bp,sp
+    mov si,dx
+    push cs
+    pop es
+    mov di,root
+    mov ax,6000h
+    int 21h
+    jc .pass
+    cli
+    movzx bx,byte [cs:root]
+    sub bx,'A'
+    cmp bx,2
+    je .localPath
+    cmp bx,25
+    ja .pass
+    bt word [cs:mask],bx
+    jnc .pass
+.localPath:
+    mov word [cs:req],4
+    call send
+    cmp word [req+14],1
+    je .pass
+    cmp word [req+14],0
+    jne .error
+    ; CMDSVC reads exactly 124 bytes including a required CR. Keep
+    ; command, handles and caller opcode together in the caller VM.
+    push cs
+    pop es
+    mov di,root
+    mov cx,124
+    xor al,al
+    repne scasb
+    jne .error
+    dec di
+    mov bx,[bp+20]
+    mov ds,[bp]
+    push word [bx]
+    lds si,[bx+2]
+    lodsb
+    movzx ax,al
+    cmp ax,cx
+    pop dx
+    ja .error
+    mov cx,ax
+    rep movsb
+    mov byte [es:di],13
+    mov bx,ss
+    mov bp,sp
+    smsw ax
+    test al,1
+    jnz .local
+    ; Real COMMAND may have a very short stack. Use the reserved UMB
+    ; below the disk stack while the real-mode worker is suspended.
+    push cs
+    pop ss
+    mov sp,3800h
+.local:
+    push bx
+    push bp
+    sub sp,124
+    mov di,sp
+    push ss
+    pop es
+    push cs
+    pop ds
+    mov si,root
+    mov cx,62
+    rep movsw
+    sti
+    mov ah,51h
+    int 21h
+    push bx
+    test dx,dx
+    jnz .environment
+    mov es,bx
+    mov dx,[es:2ch]
+.environment:
+    push dx
+    smsw ax
+    test al,1
+    jz .ready
+    mov ax,1684h
+    mov bx,7f80h
+    xor di,di
+    mov es,di
+    int 2fh
+    mov [cs:vmapi],di
+    mov [cs:vmapi+2],es
+    mov ax,es
+    or ax,di
+    jz .unavailable
+    xor ax,ax
+    call far [cs:vmapi]
+    cmp eax,4e544d56h
+    jne .unavailable
+    mov ax,9
+    call far [cs:vmapi]
+    jc .unavailable
+.ready:
+    pop es
+    push ss
+    pop ds
+    mov si,sp
+    add si,2
+    push dword -1
+    push dword -1
+    push dword -1
+    mov bp,sp
+    push word 0cbh
+    push dword 0854c4c4h
+    mov di,sp
+    push cs
+    push word .resume
+    push ss
+    push di
+    mov ah,19h
+    int 21h
+    xor ah,ah
+    retf
+.resume:
+    lea sp,[bp+12]
+    pop bx
+    jc .failed
+    lds si,[cs:sda]
+    cmp [si+10h],bx
+    jne .failed
+    ; DOS AH=4Dh consumes its own exit word, including a zero status.
+    xor ah,ah
+    mov [si+14h],ax
+    clc
+    jmp .return
+.unavailable:
+    pop es
+    pop bx
+.failed:
+    stc
+.return:
+    mov bp,sp
+    lss sp,[bp+124]
+    mov bp,sp
+    jc .error
+    and word [bp+42],-2
+    jmp .unwind
+.error:
+    mov bp,sp
+    or word [bp+42],1
+    mov word [bp+32],5
+.unwind:
+    pop es
+    pop ds
+    popad
+    popf
+    iret
+.pass:
+    pop es
+    pop ds
+    popad
+    popf
+    jmp original
