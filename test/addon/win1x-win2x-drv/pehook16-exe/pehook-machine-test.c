@@ -10,7 +10,7 @@ typedef struct {
     uint8_t data[128];
     unsigned cursor, length, opens, closes;
     int dos_only, missing, long_path, exec_error, exited;
-    unsigned execs, translations, result;
+    unsigned execs, translations, result, original_dos;
 } dos_image;
 
 static void dos(uc_engine *cpu, uint32_t vector, void *context)
@@ -20,6 +20,20 @@ static void dos(uc_engine *cpu, uint32_t vector, void *context)
     uint16_t dx = (uint16_t)machine_reg(cpu, UC_X86_REG_DX);
     uint32_t ds = machine_reg(cpu, UC_X86_REG_DS);
     uint32_t flags = machine_reg(cpu, UC_X86_REG_EFLAGS) & ~1u;
+    if (vector == 0x2f) {
+        CHECK(file->original_dos && ax == 0xd74b && ds == DATA >> 4);
+        CHECK(machine_reg(cpu, UC_X86_REG_CX) == 0x4456 && machine_reg(cpu, UC_X86_REG_SI) == 0x424d);
+        CHECK(machine_reg(cpu, UC_X86_REG_ES) == ds);
+        uint32_t block = DATA + machine_reg(cpu, UC_X86_REG_BX);
+        CHECK(!machine_word(cpu, block) && machine_word(cpu, block + 4) == ds);
+        CHECK(!(machine_word(cpu, DATA + machine_word(cpu, block + 2)) & 255));
+        machine_equal(cpu, DATA + dx, program, sizeof(program));
+        ++file->execs;
+        if (file->exec_error) return;
+        machine_set(cpu, UC_X86_REG_AX, file->dos_only ? 5 : 42);
+        machine_set(cpu, UC_X86_REG_EFLAGS, flags | file->dos_only);
+        return;
+    }
     CHECK(vector == 0x21);
     if (ax == 0x4b00 && machine_reg(cpu, UC_X86_REG_CS) == 0x6000) {
         UC(uc_emu_stop(cpu));
@@ -31,7 +45,12 @@ static void dos(uc_engine *cpu, uint32_t vector, void *context)
         ++file->opens;
         machine_set(cpu, UC_X86_REG_AX, file->missing ? 2 : 5);
         if (file->missing) flags |= 1;
+    } else if (ax == 0x3306) {
+        CHECK(!machine_reg(cpu, UC_X86_REG_BX));
+        if (file->original_dos == 3) machine_set(cpu, UC_X86_REG_AX, 0x33ff);
+        else machine_set(cpu, UC_X86_REG_BX, file->original_dos ? 0x1606 : 0x3205);
     } else if (ax == 0x5307) {
+        CHECK(!file->original_dos);
         CHECK(!machine_reg(cpu, UC_X86_REG_BP) && !machine_reg(cpu, UC_X86_REG_SI));
         machine_set(cpu, UC_X86_REG_AX, file->dos_only);
     } else if (ax == 0x6000) {
@@ -55,6 +74,7 @@ static void dos(uc_engine *cpu, uint32_t vector, void *context)
             CHECK(machine_word(cpu, request + offset) == ds);
         UC(uc_mem_read(cpu, parameter, &length, sizeof(length)));
         CHECK(length == sizeof(tail) - 2);
+        CHECK(!file->original_dos);
         machine_equal(cpu, parameter + 1, tail, sizeof(tail) - 1);
         if (file->exec_error) flags |= 1;
     } else if ((ax >> 8) == 0x4c) {
@@ -179,7 +199,7 @@ static void check_image(machine_bytes fixture, dos_image file, int launch, unsig
     UC(uc_emu_start(cpu, 0x10000, STOP, 2000000, 100000));
     if (launch) {
         CHECK(file.exited && file.result == expected_result && file.execs == expected_execs);
-        CHECK(file.translations == (unsigned)!file.dos_only);
+        CHECK(file.translations == (unsigned)(!file.dos_only && !file.original_dos));
     } else {
         CHECK(!file.exited && !file.execs && !file.translations);
         CHECK(machine_reg(cpu, UC_X86_REG_CS) == 0x1000 && machine_reg(cpu, UC_X86_REG_SP) == 0xfffe);
@@ -235,6 +255,18 @@ void run_pehook(machine_bytes payload)
     check_resident(payload, input, 0, 0, 1);
     check_resident(payload, input, 1, 0, 0);
     check_resident(payload, input, 0, 1, 0);
+    for (unsigned major = 3; major <= 6; major += 3) {
+        input.original_dos = major;
+        check_resident(payload, input, 0, 0, 1);
+        check_image(payload, input, 1, 42, 1);
+        input.dos_only = 1;
+        check_image(payload, input, 1, 1, 1);
+        input.dos_only = 0;
+        input.exec_error = 1;
+        check_image(payload, input, 1, 1, 1);
+        input.exec_error = 0;
+    }
+    input.original_dos = 0;
     input.dos_only = 1;
     check_resident(payload, input, 0, 0, 0);
     check_image(payload, input, 1, 1, 0);

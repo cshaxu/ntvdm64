@@ -51,3 +51,17 @@ standard streams use the command service defaults. The host launcher
 handles PIFs. No PIF search is added to DOS.
 
 See the [real guest test](../../../test/integration/vdmboot/README.md).
+
+### Windows 1.01 and 2.03
+
+Use matching PEHOOK16.EXE and VDMBOOT.COM. Register PEHOOK16 in WIN.INI
+under [windows] using run= on 1.01 and load= on 2.03. No PEHOST.PIF or
+COMMAND /C is needed under directory boot. Legacy NTDOS still uses its PIF.
+
+WINOLDAP can load the DOS stub without issuing EXEC. The PEHOOK16 request
+task calls the guest VDMBOOT INT 2Fh handler with AX=D74Bh, CX=4456h,
+SI=424Dh and the normal EXEC name and parameter block in DS:DX and ES:BX.
+Set carry before calling. Require clear carry and AH=0 on return. AL is
+the child's exit byte. DOSONLY rejects the call and a non-native request
+cannot fall through to the DOS loader. The ordinary INT 21h path retains
+its own DOS fallback. This adds no host service.

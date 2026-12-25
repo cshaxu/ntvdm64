@@ -71,6 +71,17 @@ setup:
     stc
     ret
 mux:
+    cmp ax,0d74bh
+    jne .redirect
+    cmp cx,'VD'
+    jne chain
+    cmp si,'MB'
+    jne chain
+    cmp byte [cs:dosonly],0
+    je classify
+    stc
+    retf 2
+.redirect:
     cmp ah,11h
     jne chain
     test al,al

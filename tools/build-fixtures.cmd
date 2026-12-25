@@ -77,7 +77,7 @@ if not "%~1"=="x86" if not "%~1"=="x64" exit /b 2
 set "TARGET=%~2"
 if not defined TARGET set "TARGET=guest-memory"
 set "SELECTED="
-if "%~1"=="x86" for %%T in (drive-device-map-query drive-guest-paths drive-native-launch drive-native-pair drive-niddb-drives drive-niddb-selector drive-ordered-command drive-path-boundary drive-retire drive-search-native wow-timeline-probe wow-timeline-detail) do if "%TARGET%"=="%%T" set "SELECTED=1"
+if "%~1"=="x86" for %%T in (drive-device-map-query drive-guest-paths drive-native-launch drive-pe-return drive-native-pair drive-niddb-drives drive-niddb-selector drive-ordered-command drive-path-boundary drive-retire drive-search-native wow-timeline-probe wow-timeline-detail) do if "%TARGET%"=="%%T" set "SELECTED=1"
 if "%~1"=="x64" for %%T in (drive-guest drive-setup-stage2 drive-snapshot) do if "%TARGET%"=="%%T" set "SELECTED=1"
 if "%TARGET%"=="mouse-callback-reentry" set "SELECTED=1"
 if "%TARGET%"=="mouse-callback-reentry" if not "%~1"=="x86" exit /b 2

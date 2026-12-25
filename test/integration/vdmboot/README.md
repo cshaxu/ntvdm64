@@ -119,3 +119,20 @@ from the same root using a PIF and check status 37.
 
 With RunRoot, failures retain a directory listing, available guest receipts
 and observer logs. System files remain outside the evidence.
+
+### Early Windows PE launch
+
+Build x86 drive-pe-return and x64 private-mouse-tools, observation-tools
+and console-live-snapshot through tools\build-fixtures.cmd. Use the
+installed English 1.01 EGA or 2.03 VGA profile and NEC 3.30. Run each
+version normally and with -Deny 1 in separate evidence directories.
+The probe stages a private installation, uses the released addons and
+never modifies the input installation.
+
+```cmd
+node test\integration\vdmboot\verify-pe-return.mjs ^
+  -PackageRoot "<prepared runtime>" -Version 101 ^
+  -Observer build\.ninja\fixtures-x64\console-startup-observer.exe ^
+  -DosRoot "<NEC DOS 3.30>" -WindowsRoot "<installed Windows directory>" ^
+  -RunRoot "<fresh evidence directory under build>"
+```

@@ -8,13 +8,13 @@
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T518 S7 P1–P5 |
+| Identifier Mode | Numeric T518 S7 P1–P6 |
 | Candidate Proposal | [Directory boot](../proposals/proposal-directory-dos-boot-001.md) |
 | Admission And Approval | Owner approved S7. |
 | Objective | Portable native setup sources. |
 | Non-goals | Host, DOS and original media edits. |
 | Reference Baseline | ec36150210 |
-| Files And ABI Surface | Setup tooling and tests. |
+| Files And ABI Surface | Setup tooling, PEHOOK16, VDMBOOT guest multiplex and tests. |
 | Applicable Rules | Source policy and targeted delivery. |
 | Verification | Read-only inputs and disposable kits. |
 | Expected Markers | Setup copies and rollback hashes. |
@@ -26,10 +26,11 @@
 | Similar-Issue Sweep | Eight profiles. |
 
 P1 inventory, P2 prepare, P3 restore, P4 native setup, P5 evidence.
+P6 owner approved adapting PEHOOK16 to S6 under original DOS. Preserve NTDOS.
 
 [S7 evidence](../etc/evidence/t518-s7.md) records eight rollback passes.
 P4 remains open. In-place 1.01 passed input, End Session and cold restart.
-PEHOOK16 reached the DOS 3.30 AH=53h loop. See the S8 boundary.
+P6 verified native returns and denial on both installed desktops. S8 retains fresh installation and application checks.
 
 ## S6 Closure Record
 

@@ -65,7 +65,7 @@ complete a service task. Demonstrate a supported shutdown signal first.
 | S5 | DOS family entry and redirection. Verify 3.30, 5.0, 6.22, 7.0, 7.1 and 8.0 separately, inventory intermediate DOS releases and identify unsupported OEM variants. Verify CDS/SDA/SFT, A20, XMS, UMB, interrupt ownership, ordinary prompt, mouse registration and DEM on available letters. Test per-VM paths, FCBs, wildcards, handles, sharing, end-of-search and code pages. |
 | S6 | Native launch. Remove fixture allowlists and private strategy markers. Resolve using the guest's current directory and PATH, preserve native DOS/Win16 and reuse existing classification and task submission. Verify x86/x64, arguments, quoted paths, BAT/PIF, DOSONLY denial, repeated and abandoned results, caller death and successor. Retain both enhanced VxDs. Verify VM-local command and single-use DOS result in each family. |
 | S7 | Prepare portable Windows media with reversible PATCH management. Prove driver installation, source removal, rollback and reboot continuation using native interactive SETUP.EXE. |
-| S8 | DOS 3.30 with 1.01 and 2.03, separate outputs. Reproduce SETUP including supplemental file lists, mouse, menu, application save, End Session and DOS prompt. Verify PEHOOK16 resident/request roles and PEHOST.PIF using the guest COMMAND /C. Test GUI denial, return status and ordinary NTDOS fallback independently. |
+| S8 | DOS 3.30 with 1.01 and 2.03, separate outputs. Reproduce SETUP including supplemental file lists, mouse, menu, application save, End Session and DOS prompt. Verify PEHOOK16 resident/request roles with direct guest EXEC from Executive and COMMAND. Test GUI denial, return status and ordinary NTDOS fallback independently. |
 | S9 | DOS 6.22 target with 3.0, 3.1 and Chinese 3.2, separate profiles. Verify real/standard/enhanced as supported, original kernels, mouse source format, default paging, DOS boxes and return. Omit SFTCON and KRNLEXEC on these profiles. Verify both VxDs in enhanced mode. Track Windows/386 separately by available media. |
 | S10 | Shared 9x dependency decisions. Test native VFAT on C and redirected long names separately. Resolve Win98 timing, absent floppy and disk access settings, activation order, default WIN and COM prompts. Prove shutdown and restart signals. Decide exceptions by release with a named failing operation. |
 | S11 | Windows 95 RTM on 7.0, then OSR2 on matching 7.1 media. Rebuild CAB preparation and verify all install reboots, default startup, safe shutdown, independent exit to interactive DOS, long paths, DOS boxes and native task return. |
@@ -79,7 +79,7 @@ A new instance ID alone cannot protect a reused worker or a shared root.
 
 ## Driver disposition for new kits
 
-- Keep MOUSE.DRV, tools-exe and PEHOOK16 with PEHOST.PIF on 1.x/2.x.
+- Keep MOUSE.DRV, tools-exe and PEHOOK16 on 1.x/2.x. Only legacy NTDOS uses PEHOST.PIF.
   Packaging tools remain outside the installed guest unless required.
   Classify NLSSET.COM separately by native code-page setup needs.
 - Always retain INSIGNIA.386 and MLTITASK.386 together in enhanced mode.
@@ -113,7 +113,7 @@ Do not distribute guest media.
    From the host, run `run16 VDMBOOT.COM <root>`. At the native C prompt,
    type `CD \EWIN31` then `SETUP.EXE`. No host SETUP.CMD, setup PIF,
    automatic setup batch, /Q requirement or generated WIN.CMD launcher.
-   PEHOST.PIF serves application launches only.
+   The VDMBOOT kit needs no PEHOST.PIF.
 3. Setup must copy and register applicable additions in the actual
    chosen Windows directory. Verify installed files and effective
    settings before first use, including the two enhanced VxDs. No

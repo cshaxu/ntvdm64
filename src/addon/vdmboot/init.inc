@@ -262,6 +262,10 @@ classify:
     lss sp,[bp+124]
     mov bp,sp
     jc .error
+    cmp word [bp+32],4b00h
+    je .success
+    mov [bp+32],ax
+.success:
     and word [bp+42],-2
     jmp .unwind
 .error:
@@ -275,6 +279,9 @@ classify:
     popf
     iret
 .pass:
+    ; A multiplex request may never fall through to DOS MZ loading.
+    cmp word [bp+32],4b00h
+    jne .error
     pop es
     pop ds
     popad

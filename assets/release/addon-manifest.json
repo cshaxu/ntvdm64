@@ -441,9 +441,9 @@
   "file" : "pehook16.exe",
   "id" : "pehook16",
   "source" : "src/addon/win1x-win2x-drv/pehook16-exe/pehook16.asm",
-  "sourceSha256" : "7C465EB09115344F5B2B5AC20BC3D396C8FD9DA396914BDA770249C92D736118"
+  "sourceSha256" : "5EB08CDD6C89EAA7F7F3411DDE0D0DA996290B73FA17E1FEB321100966EBEED2"
 ,
-"sha256":"3D57CD08941AC922ADCF26FC71530427C85B335FC0E47DC1B5081296A288FB71"}
+"sha256":"5E200EBDAA12F7440FC1F61656CEDD67440F5A7686541FDE47086E274091070F"}
 ,
 {
   "acceptance" : "candidate",
@@ -537,11 +537,11 @@
     },
     {
       "path" : "src/addon/vdmboot/drives.inc",
-      "sha256" : "3101b203bf67df27cb77b7a2806666f1db9be1a8343e950a1b69a7305b5ee86b"
+      "sha256" : "41314caaf0548492d8fb684f1fd104b7eca184543e71934aa520ef9d9de1152f"
     },
     {
       "path" : "src/addon/vdmboot/init.inc",
-      "sha256" : "812b5ac8c1a3bb38d6d5cc1dc4f99c4bfcd27f823c94b177b727d3e835e58555"
+      "sha256" : "09dfd188d3b928671a531fd811827df539dbbf9f635a22683dae83b2cb83b61e"
     },
     {
       "path" : "tools/build/addon/CMakeLists.txt",
@@ -556,7 +556,7 @@
     }
   ]
 ,
-"sha256":"D019FD97EFF2815978EE757D44DDDC62E5055A31613B9A56E15F33995506CF75"}
+"sha256":"BFC919A82368676E06663A27C37DB1B1B8019CCEA64B865D2588FA39FDC474F1"}
 ,
 {
   "acceptance" : "candidate",

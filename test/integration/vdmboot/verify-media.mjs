@@ -30,6 +30,16 @@ for (const name of ['ewin101','ewin203','ewin30','ewin31','pwin32','pwin95','pwi
         prepare('apply', source, kit);
         fs.renameSync(kit, moved);
         const files = inventory(moved);
+        if (name === 'ewin101' || name === 'ewin203') {
+            assert(!files['pehost.pif']);
+            const ini = fs.readFileSync(path.join(moved,'WIN.INI'),'latin1');
+            assert.match(ini,name === 'ewin101' ? /^\s*run=PEHOOK16\.EXE\s*$/im : /^\s*load=PEHOOK16\.EXE\s*$/im);
+            if (name === 'ewin203') {
+                const inf = fs.readFileSync(path.join(moved,'SETUP.INF'),'latin1');
+                assert.match(inf,/8:pehook16\.exe/i);
+                assert.doesNotMatch(inf,/pehost\.pif/i);
+            }
+        }
         for (const file of ['setup.exe','command.com']) assert.equal(files[file], before[file]);
         for (const file of ['setup.cmd','win.cmd','setup.pif','autoexec.bat','config.sys'])
             assert.equal(files[file], before[file]);
