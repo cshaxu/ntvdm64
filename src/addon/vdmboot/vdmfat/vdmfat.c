@@ -17,22 +17,86 @@ static GET16 g_ds, g_si;
 static MAP g_map;
 
 static DISK *boot;
+static WCHAR mounted[MAX_PATH + 48];
+
+/* The new root already denies another mount. Probe its ancestors while
+   holding it. The recursive scan probes descendants in the reverse case. */
+static BOOL independent(HANDLE h)
+{
+    DWORD n = GetFinalPathNameByHandleW(h, mounted, ARRAYSIZE(mounted), VOLUME_NAME_GUID);
+    if (!n || n >= ARRAYSIZE(mounted))
+        return FALSE;
+    WCHAR *volume = wcschr(mounted + 4, L'\\');
+    if (!volume || !volume[1])
+        return FALSE;
+    for (WCHAR *p = volume + 1; (p = wcschr(p, L'\\')) != NULL; ++p)
+    {
+        *p = 0;
+        HANDLE parent = CreateFileW(mounted, FILE_LIST_DIRECTORY, FILE_SHARE_READ | FILE_SHARE_WRITE,
+                                    NULL, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS, NULL);
+        *p = L'\\';
+        if (parent == INVALID_HANDLE_VALUE)
+            return FALSE;
+        CloseHandle(parent);
+    }
+    return TRUE;
+}
+
+static BOOL within(const WCHAR *target, const WCHAR *dir)
+{
+    size_t n = wcslen(dir);
+    return !_wcsnicmp(target, dir, n) && (!target[n] || target[n] == L'\\');
+}
+
+/* Resolve the actual file, or the parent for creates and searches. DOS
+   short names, alternate drive letters and junctions can spell the same C. */
+static BOOL redirected_path(const char *arg, BYTE op)
+{
+    WCHAR path[128], target[ARRAYSIZE(mounted)];
+    if (MultiByteToWideChar(CP_OEMCP, 0, arg, -1, path, ARRAYSIZE(path)) < 4 || path[1] != ':' || path[2] != '\\')
+        return FALSE;
+    DWORD flags = FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OPEN_REPARSE_POINT;
+    HANDLE h = CreateFileW(path, FILE_READ_ATTRIBUTES, SHARE_ALL, NULL, OPEN_EXISTING, flags, NULL);
+    BOOL existing = h != INVALID_HANDLE_VALUE;
+    if (!existing)
+    {
+        DWORD error = GetLastError();
+        if (error != ERROR_FILE_NOT_FOUND && error != ERROR_INVALID_NAME)
+            return FALSE;
+        WCHAR *leaf = wcsrchr(path, L'\\');
+        if (leaf == path + 2)
+            ++leaf;
+        *leaf = 0;
+        h = CreateFileW(path, FILE_READ_ATTRIBUTES, SHARE_ALL, NULL, OPEN_EXISTING, flags, NULL);
+        if (h == INVALID_HANDLE_VALUE)
+            return FALSE;
+    }
+    BY_HANDLE_FILE_INFORMATION info;
+    DWORD n = GetFinalPathNameByHandleW(h, target, ARRAYSIZE(target), VOLUME_NAME_GUID);
+    BOOL ok = n && n < ARRAYSIZE(target) && !within(target, mounted) &&
+              GetFileInformationByHandle(h, &info) && !(info.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT) &&
+              ((info.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) || info.nNumberOfLinks == 1);
+    CloseHandle(h);
+    if (ok && existing && (op == 1 || op == 0x11 || op == 0x0e))
+        return !within(mounted, target);
+    return ok;
+}
 
 static BOOL attach(const char *arg)
 {
     WCHAR path[128];
     if (boot || MultiByteToWideChar(CP_OEMCP, 0, arg, -1, path, 128) < 4 || path[1] != ':' || path[2] != '\\')
         return FALSE;
-    /* Another mount also requests FILE_ADD_FILE and cannot share this handle.
-       Readers may still inspect the directory without modifying its entries. */
-    HANDLE h = CreateFileW(path, FILE_LIST_DIRECTORY | FILE_ADD_FILE, FILE_SHARE_READ, NULL, OPEN_EXISTING,
+    /* Deny a second DELETE lease. Denying writes also blocks rename
+       into this directory through NtSetInformationFile. */
+    HANDLE h = CreateFileW(path, FILE_LIST_DIRECTORY | DELETE, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING,
                            FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OPEN_REPARSE_POINT, NULL);
     if (h == INVALID_HANDLE_VALUE)
         return FALSE;
     BY_HANDLE_FILE_INFORMATION info;
     VOLUME *v = calloc(1, sizeof *v);
     if (!v || !GetFileInformationByHandle(h, &info) || (info.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT) ||
-        !(info.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY))
+        !(info.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) || !independent(h))
         goto fail;
     if (!build_layout(v, h))
         goto fail;
@@ -124,9 +188,16 @@ void WINAPI Serve(void)
     }
     if (!boot)
         return;
+    if (r->kind == 3)
+    {
+        char *path = (char *)g_map(packet + sizeof(REQUEST), 128, FALSE);
+        if (path && memchr(path, 0, 128) && redirected_path(path, (BYTE)r->ax))
+            r->status = 0;
+        return;
+    }
     if (r->kind == 2)
     {
-        if (sync(boot) && !boot->unstable && !boot->count)
+        if (!boot->failed && sync(boot, TRUE) && !boot->unstable && !boot->count)
             r->status = 0;
         return;
     }
@@ -135,6 +206,9 @@ void WINAPI Serve(void)
         return;
     /* DS is the sector offset in this CHS request. ES:BX names the resident page. */
     if (r->ds >= t.count || t.lba + t.count > PART + boot->base->sectors)
+        return;
+    if (t.write && (boot->failed || t.lba <= PART ||
+                    cluster(boot, t.lba + t.count - 1) >= boot->base->cluster_limit))
         return;
     t.lba += r->ds;
     t.count -= r->ds;
@@ -158,6 +232,8 @@ void WINAPI Serve(void)
         else if (!fetch(boot, j, data))
             return;
     }
-    if (!t.write || sync(boot))
+    if (!t.write || sync(boot, FALSE))
         r->status = 0;
+    else
+        boot->failed = TRUE;
 }

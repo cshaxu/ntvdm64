@@ -1,5 +1,5 @@
 cpu 386
-; VDMBOOT.COM - MS-DOS 6.22 directory boot. Never return through reclaimed NTDOS.
+; VDMBOOT.COM - DOS directory boot. Never return through reclaimed NTDOS.
 bits 16
 org 100h
     jmp start
@@ -231,6 +231,7 @@ go:
     mov word [450h],0
     mov dword [46ch],0
     mov byte [470h],0
+    mov word [472h],0
     mov dword [41ah],001e001eh
     mov dword [480h],003e001eh
 %macro vector 2
@@ -245,7 +246,7 @@ go:
 
     vector 13h,disk
     vector 18h,abort
-    vector 19h,abort
+    vector 19h,reboot
     vector 12h,mem
     vector 1ah,clock
     vector 14h,decline
@@ -274,6 +275,8 @@ go:
     jc abort
     xor ax,ax
     mov ss,ax
+    cmp word [700h],'MZ'
+    je .packed
     mov sp,7c00h
     mov bx,[cs:data_lba]
     cmp word [ss:7c13h],0
@@ -285,6 +288,41 @@ go:
     lds si,[78h]
     sti
     jmp 70h:0
+; The combined 7/8 loader expects a saved INT 1Eh pointer, a writable
+; diskette parameter table and the absolute data LBA below the BPB.
+.packed:
+    mov sp,7bfch
+    lds si,[78h]
+    push ds
+    push si
+    push ss
+    push word 78h
+    mov di,522h
+    mov cx,11
+    cld
+    rep movsb
+    mov ds,ax
+    mov word [78h],522h
+    mov [7ah],ax
+    mov byte [52bh],15
+    mov byte [526h],63
+    mov bp,7c00h
+    movzx edx,word [cs:data_lba]
+    mov [bp-4],edx
+    mov di,2
+    mov dx,80h
+; Let the new BIOS service its first IRQ0 on the boot stack before the
+; packed loader starts relocating the kernel and replacing its stack.
+.firstirq:
+    cli
+    cmp dword [46ch],0
+    jne .ready
+    sti
+    hlt
+    jmp .firstirq
+.ready:
+    sti
+    jmp 70h:200h
 capacity dd 0
 root_lba dw 0
 data_lba dw 0
@@ -539,12 +577,22 @@ power:
     jne decline
     cmp cx,3
     jne decline
+    xor ax,ax
+    jmp flush
+reboot:
+    ; Only the BIOS warm-start signature distinguishes a requested reboot.
+    push word 40h
+    pop ds
+    cmp word [72h],1234h
+    jne abort
+    mov ax,35
+flush:
+    push ax
     mov word [cs:req],2
     call send
+    pop ax
     cmp word [req+14],0
-    jne abort
-    xor ax,ax
-    jmp retire
+    je retire
 abort:
     mov ax,34
 retire:

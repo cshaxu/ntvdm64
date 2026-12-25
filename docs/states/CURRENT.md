@@ -2,7 +2,14 @@
 
 ## Current Work
 
-**No active M/T/S packet.** T518 remains open.
+**No active M/T/S packet.** T518 remains open between S4 and S5.
+
+## S4 Closure Record
+
+[Six DOS kernels and directory persistence](../etc/evidence/t518-s4.md)
+passed the addon gates. DOS 8.0 used a test shell. The original OAK
+interpreter requests restart in mode 3. Wider family coverage stays
+in the [directory boot plan](../etc/operations/t518-directory-boot.md).
 
 ## S3 Closure Record
 

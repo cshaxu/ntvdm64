@@ -53,13 +53,26 @@ for (const version of ['622', '330']) {
     }
     const data = Buffer.alloc(71 * 512 + 13);
     for (let i = 0; i < data.length; ++i) data[i] = i >> 9;
-    for (const [file, bytes] of [['IO.SYS', io], ['MSDOS.SYS', kernel],
-        ['COMMAND.COM', Buffer.alloc(11)], ['DIR/DATA.BIN', data]])
+    const files = [['IO.SYS', io], ['MSDOS.SYS', kernel],
+        ['COMMAND.COM', Buffer.alloc(11)], ['DIR/DATA.BIN', data]];
+    for (const [file, bytes] of files)
         fs.writeFileSync(path.join(volume, file), bytes, { flag: 'wx' });
-    const vddRun = await runOwned(vdmfat, [vdd, volume, version], {
-        stdout: volume + '.log', stderr: volume + '.err', timeout: 30000
-    });
-    assert.equal(vddRun.exit, 0, 'VDMFAT mount and boot layout failed: ' + volume);
+    const alias = volume + '-alias';
+    fs.symlinkSync(volume, alias, 'junction');
+    let vddRun;
+    try {
+        vddRun = await runOwned(vdmfat, [vdd, volume, version, alias], {
+            stdout: volume + '.log', stderr: volume + '.err', timeout: 30000
+        });
+    } finally {
+        fs.unlinkSync(alias);
+    }
+    assert.equal(vddRun.exit, 0, 'VDMFAT layout or writeback failed: ' + volume);
+    // Only the explicit host edit and the committed 13-byte tail may survive unload.
+    data[0] = 0x48;
+    data.fill(0xa5, 71 * 512);
+    for (const [file, bytes] of files)
+        assert.deepEqual(fs.readFileSync(path.join(volume, file)), bytes, 'Unexpected host contents: ' + file);
 }
 cases.push({ name: 'vdmfat-mount-and-bpb', component: 'addon', architecture: 'x86', passed: true,
     images: ['VDMFAT.DLL'], elapsedMs: Math.round(performance.now() - vddStarted),

@@ -129,6 +129,15 @@ path:
     cmp al,2eh
     jne other
 .path:
+    call check_path
+    jnz denied
+    cmp al,11h
+    jne .dispatch
+    add si,80h
+    call check_path
+    jnz denied
+    sub si,80h
+.dispatch:
     cmp al,1
     je rmdir
     cmp al,3
@@ -154,6 +163,34 @@ path:
 unsupported:
     mov ax,1
     jmp fail
+denied:
+    mov ax,5
+    jmp fail
+; Use the original mount argument space to pass each canonical DOS path.
+; Keep the SFT and DOS table pointers intact across the VDD call.
+check_path:
+    push ax
+    push ds
+    push es
+    push si
+    push di
+    push cx
+    push cs
+    pop es
+    mov di,root
+    mov cx,64
+    rep movsw
+    mov word [cs:req],3
+    mov [cs:req+2],ax
+    call send
+    cmp word [cs:req+14],0
+    pop cx
+    pop di
+    pop si
+    pop es
+    pop ds
+    pop ax
+    ret
 other:
     pop cx
     pop dx

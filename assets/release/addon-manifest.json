@@ -528,16 +528,16 @@
   "file" : "VDMBOOT.COM",
   "id" : "vdmboot",
   "source" : "src/addon/vdmboot/vdmboot.asm",
-  "sourceSha256" : "896CBCE78985908880EE31731255602B2D29E5089A86CFC79E580786990FEE04",
+  "sourceSha256" : "5E251AB5D42D800B90E1112B1278DEC6E51102A4DDD883F71C589AF4BF2B5739",
   "sources" :
   [
     {
       "path" : "src/addon/vdmboot/vdmboot.asm",
-      "sha256" : "896cbce78985908880ee31731255602b2d29e5089a86cfc79e580786990fee04"
+      "sha256" : "5e251ab5d42d800b90e1112b1278dec6e51102a4ddd883f71c589af4bf2b5739"
     },
     {
       "path" : "src/addon/vdmboot/drives.inc",
-      "sha256" : "ff7984f759395168e197db40088d9850c9fe7800f2e0b016472a965fbae601c8"
+      "sha256" : "6fab13cd685d6cb31f5aedfb3bd480effdc1c5334847308a2c12b3567decfb0b"
     },
     {
       "path" : "src/addon/vdmboot/init.inc",
@@ -556,7 +556,7 @@
     }
   ]
 ,
-"sha256":"BEAB6B2C6DB2DB9F8670E8C8676D33352695A6BDB2C501E16696910C8698D186"}
+"sha256":"A6E979EEAE1E7C8ECE4AB5A13588EE45819B81C7D05B6EC766030FD594D94185"}
 ,
 {
   "acceptance" : "candidate",
@@ -564,12 +564,12 @@
   "file" : "VDMFAT.DLL",
   "id" : "vdmfat",
   "source" : "src/addon/vdmboot/vdmfat/vdmfat.c",
-  "sourceSha256" : "00B848D3FDB061A3C05EC4FF1C4244CCD8310EEB4E7B4704E37283BB59AA6E0F",
+  "sourceSha256" : "E39524F4AFDDEFA875A5FB7103EDA7836397B38EC04C7406D02E93E42B0C33A5",
   "sources" :
   [
     {
       "path" : "src/addon/vdmboot/vdmfat/vdmfat.c",
-      "sha256" : "00b848d3fdb061a3c05ec4ff1c4244ccd8310eeb4e7b4704e37283bb59aa6e0f"
+      "sha256" : "e39524f4afddefa875a5fb7103eda7836397b38ec04c7406d02e93e42b0c33a5"
     },
     {
       "path" : "tools/build/addon/vdmfat/CMakeLists.txt",
@@ -585,19 +585,19 @@
     },
     {
       "path" : "src/addon/vdmboot/vdmfat/fat-layout.inc",
-      "sha256" : "fffd4af315952ac61cf7616eee0dbaa55cd67dcce6a30a5a1872759e816e9fb8"
+      "sha256" : "f4526ae3b544c3d9efc5ab0d8263e1f6450fd3ecaffb79e691fc824b86e2ee8e"
     },
     {
       "path" : "src/addon/vdmboot/vdmfat/volume.inc",
-      "sha256" : "f0b395d5c35fd402fe85a8118356b6b4a04621fc9cf9ddce6aa417e07db2cd6f"
+      "sha256" : "8ca3edca381b77873b3bfecf3e76f9357e9ca641a6fbb216539687ee3f004cfe"
     },
     {
       "path" : "src/addon/vdmboot/vdmfat/decode.inc",
-      "sha256" : "ad4e877c5dc2d4b6edd15c12d4bd618e3e790617e98c0b8f56cd20493d346db5"
+      "sha256" : "2c5e5ed42257b7119559507caa7d208113b1ae200b52244a15e64ae1679201c4"
     },
     {
       "path" : "src/addon/vdmboot/vdmfat/writeback.inc",
-      "sha256" : "b7a518149555f45f5b42fc43b88532d3488a55cf2854e1ff55726a4c5f29c8e3"
+      "sha256" : "cab1c5e0ae0479b0cca46cc689bc3c0bbbf81437aaa232cd4a1d7d0bbfc91791"
     }
   ],
   "tools" :
@@ -612,7 +612,7 @@
     }
   ]
 ,
-"sha256":"142C39D27D700350727CF32DA739DA01BA7C18A983364CAF0D6927DCCC60F9F4"}
+"sha256":"F918B1B8694C2FB26C20002610876249013230FF8941815A9DDAF66BACF1916B"}
 ],"utilities":[
 {"id":"hash","file":"HASH.EXE","architecture":"amd64","source":"src/addon/tools-exe/hash/hash.c","sourceSha256":"4C04C3CFB1C329E96025A3CEF1542CBBC4159813283AE6494DB56A490F4E8397","sources":[{"path":"src/addon/tools-exe/hash/hash.c","sha256":"4c04c3cfb1c329e96025a3cef1542cbbc4159813283ae6494db56a490f4e8397"},{"path":"src/addon/common/sha256.h","sha256":"959841886d595297bc64c8d2efd27273b774df868478779ade639cebcd63f05a"},{"path":"src/lib/MANIFEST.sha256","sha256":"b25682cbc7d7f005026ae0ea478d786eb019e8af833f4d1faed498b84bf9daa9"},{"path":"tools/build/VerifySharedImport.cmake","sha256":"0761d4e15d592dc194760c6598839b267d25845e66edf4af36f430492bea2c90"},{"path":"tools/build/addon/CMakeLists.txt","sha256":"b4a7961d05bac682e458ad654da8180a5f2f69ce13710b3c01c2066246e9edee"},{"path":"tools/build/BuildTree.cmake","sha256":"2cb71919995af5a72728d9a140bad3f3dbe5441c8b4177f6a6e4c98687367aca"},{"path":"tools/build/addon/publish-addons.cmd.in","sha256":"7a21bb2cda4984bb066343952c611d369a45ae273fcee34f95880b0084c89b32"},{"path":"tools/build/addon/check-destination.cmd","sha256":"3cd708731292b7c256a835e1255befec944a4bb031750f2c31d10397e8628cba"}],
 "sha256":"2B7BE0EDC4A5EBBE5EAA0509283EF0179339ECAE9BD905B8E152CB8D5C0F7F76"}

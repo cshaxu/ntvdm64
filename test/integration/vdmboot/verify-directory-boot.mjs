@@ -7,8 +7,8 @@ import { pinTestProcess } from '../observation/pinned-test-process.mjs';
 import { requirePrivateDesktop, runtimePackageUsers, runtimeWorkerPid, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
 import { verifyDosWowIsolation } from '../verify-dos-wow-isolation.mjs';
 
-const { System32Root, BootRoot, DosRoot, Dos330Root, Observer, RunRoot, WindowReader } =
-    fixtureOptions(['System32Root', 'BootRoot', 'DosRoot', 'Observer'], ['RunRoot', 'WindowReader', 'Dos330Root']);
+const { System32Root, BootRoot, DosRoot, Dos330Root, DosFamilyRoot, FamilyOnly, Observer, RunRoot, WindowReader } =
+    fixtureOptions(['System32Root', 'BootRoot', 'DosRoot', 'Observer'], ['RunRoot', 'WindowReader', 'Dos330Root', 'DosFamilyRoot', 'FamilyOnly']);
 const source = fs.realpathSync(System32Root);
 const pkg = /^system32$/i.test(path.basename(source)) ? path.dirname(source) : source;
 const observer = fs.realpathSync(Observer);
@@ -24,6 +24,29 @@ const media330 = {
     'MSDOS.SYS': '09CD823F8817C87406FBFC3AAB49E39421E3EA90F815FF6D934A586AEEB56DCB',
     'COMMAND.COM': '1619D4E38E14CA649818A7BE9C15D181964FF8D59693CB5A7D98FFDE9A1811A7'
 };
+const familyMedia = [
+    ['v5.0', 'C500', {
+        'IO.SYS': 'DD0915ED366B3F640284DF4BE30ED35F413DFD5B6966C1F25EEE9598A5BF53E0',
+        'MSDOS.SYS': '4E41CA4E5893D4CF293F81AD01ADBDBD12F7039534F59148214A9CCA309529A2',
+        'COMMAND.COM': '74AD25067E7D9F5C3A0AC2F2967347DEFB0FFEF9E6ED60B60E6499F0B1A8CC89'
+    }],
+    ['v7.00.950', 'C700', {
+        'IO.SYS': '477EB53A2B3B81CEFE58BCAD409C682044E4EE4BF35DAD678F80E1C5AFBF35A5',
+        'MSDOS.SYS': 'D28C3A421236BB61081F706193F51F32B9F8B957598D94B6B3B143AE52B1EA03',
+        'COMMAND.COM': 'A74C700063CD6B1C91523952BFC80E9393C125D39ADA0164D48B5098089FCEF3'
+    }],
+    ['v7.10.1998', 'C710', {
+        'IO.SYS': '1C4B40D1743E3149D414FC8EE0DDF098686B74BDA8F6FD2BF14B0DEF489B458A',
+        'MSDOS.SYS': '6F79BE296FEA04639AEB6C1D62657E4C9EE87EBFAF433548A23E2E022D9739F0',
+        'COMMAND.COM': '48485A9B5D1E736EDC46B896DE6726160811AEEE02D50E5A4DF3C2A1C5A69BD7'
+    }],
+    ['v8.00.3000', 'C800', {
+        'IO.SYS': 'E587B10CB2239CE76675A79B7EE25DAF44435A0FEFF2BD51FC962D865EB959B3',
+        'MSDOS.SYS': '6F79BE296FEA04639AEB6C1D62657E4C9EE87EBFAF433548A23E2E022D9739F0',
+        'COMMAND.COM': '1A098DD8A6B8D2BC288E199AD73DA46A4CEA1E23E5D2882691F277DD4ABE0ECE'
+    }]
+];
+if (FamilyOnly !== undefined) assert((FamilyOnly === '1' || familyMedia.some(([,label]) => label === FamilyOnly)) && DosFamilyRoot, 'Use -FamilyOnly 1 with -DosFamilyRoot');
 const read = file => fs.readFileSync(file, 'utf8').trim();
 const write = (file, data) => fs.writeFileSync(file, data, { flag: 'wx' });
 const batch = (...lines) => ['@echo off', ...lines, ''].join('\r\n');
@@ -35,7 +58,7 @@ function prepareDrive(root, drive, files, probe) {
         fs.copyFileSync(path.join(root, file), dest, fs.constants.COPYFILE_EXCL);
         assert.equal(hashFile(dest), hash, 'Unexpected DOS input ' + file);
     }
-    fs.copyFileSync(probe, path.join(drive, 'CHECK.COM'));
+    if (probe) fs.copyFileSync(probe, path.join(drive, 'CHECK.COM'));
     // Flush the DOS cache then request BIOS power off. INT 19h must fail distinctly.
     write(path.join(drive, 'END.COM'), Buffer.from('b40dcd21b80753bb0100b90300cd15cd19', 'hex'));
 }
@@ -62,6 +85,56 @@ async function smallVolume(cwd, probe, logs, observe) {
     }
 }
 
+async function verifyFamily(cwd, logs, observe) {
+    const failures = [];
+    for (const [version, label, files] of familyMedia) {
+        if (FamilyOnly && label !== FamilyOnly && FamilyOnly !== '1') continue;
+        const drive = path.join(cwd, label);
+        const evidence = path.join(logs, label);
+        fs.mkdirSync(evidence);
+        try {
+            prepareDrive(path.join(DosFamilyRoot, version, 'extras', 'baselines', 'targets'), drive, files);
+            if (label === 'C800') {
+                write(path.join(drive, 'CONFIG.SYS'), 'LASTDRIVE=Z\r\nFILES=40\r\nBUFFERS=10\r\nSHELL=C:\\KERNEL8.COM\r\n');
+                fs.copyFileSync(await assemble(logs, 'kernel8.asm', 'KERNEL8.COM'), path.join(drive, 'KERNEL8.COM'),
+                    fs.constants.COPYFILE_EXCL);
+                for (const [name, file] of [[label, 'BOOT1.BIN'], [label + '-cold', 'BOOT2.BIN']]) {
+                    assert(!fs.existsSync(path.join(drive, file)));
+                    await observe(name, ['VDMBOOT.COM', drive], 0);
+                    const data = fs.readFileSync(path.join(drive, file));
+                    write(path.join(evidence, file), data);
+                    console.log('DOS 8 kernel/VM/mode', data);
+                    assert.deepEqual(data, Buffer.from([8, 0, 1, 0, 3]));
+                }
+                for (const [name, hash] of Object.entries(files))
+                    assert.equal(hashFile(path.join(drive, name)), hash);
+                continue;
+            }
+            write(path.join(drive, 'AUTOEXEC.BAT'), batch(
+                'if exist C:\\MARK.TXT goto read', 'ver >C:\\VER.TXT', 'echo ' + label + '>C:\\MARK.TXT',
+                'C:\\END.COM', ':read', 'type C:\\MARK.TXT >C:\\READ.TXT', 'C:\\END.COM'));
+            const boot = ['VDMBOOT.COM', drive];
+            await observe(label, boot, 0);
+            const ver = read(path.join(drive, 'VER.TXT'));
+            console.log(version, ver);
+            const expected = { C500: '5.00', C700: '4.00.950', C710: '4.10.1998' };
+            assert(ver.includes(expected[label]), 'Unexpected VER ' + ver);
+            assert.equal(read(path.join(drive, 'MARK.TXT')), label);
+            assert(!fs.existsSync(path.join(drive, 'READ.TXT')));
+            await observe(label + '-cold', boot, 0);
+            assert.equal(read(path.join(drive, 'READ.TXT')), label);
+            for (const [name, hash] of Object.entries(files))
+                assert.equal(hashFile(path.join(drive, name)), hash, 'Guest system file changed ' + name);
+            for (const name of ['VER.TXT', 'MARK.TXT', 'READ.TXT'])
+                fs.copyFileSync(path.join(drive, name), path.join(evidence, name), fs.constants.COPYFILE_EXCL);
+        } catch (error) {
+            failures.push(new Error(version + ': ' + error.message, { cause: error }));
+            saveFailure(cwd, drive, evidence);
+        }
+    }
+    if (failures.length) throw new AggregateError(failures, 'DOS family boot failed');
+}
+
 function saveFailure(cwd, drive, logs) {
     const entries = [];
     for (const dir of [cwd, drive]) {
@@ -69,7 +142,7 @@ function saveFailure(cwd, drive, logs) {
             const src = path.join(dir, file);
             const stat = fs.lstatSync(src);
             entries.push(path.relative(cwd, src) + '\t' + stat.size);
-            if (stat.isFile() && /^(VDMFAT\.LOG|(VER|DONE|DEM|BACK|READY|ACK|CHILD)\.TXT)$/i.test(file))
+            if (stat.isFile() && /^(VDMFAT\.LOG|(VER|MARK|READ|DONE|DEM|BACK|READY|ACK|CHILD)\.TXT)$/i.test(file))
                 fs.copyFileSync(src, path.join(logs, (dir === drive ? 'C-' : '') + file), fs.constants.COPYFILE_EXCL);
         }
     }
@@ -131,14 +204,44 @@ async function sameRoot(stage, bin, logs, drive, observe) {
     fs.unlinkSync(go);
 }
 
+async function assemble(logs, file, output) {
+    const target = path.join(logs, output);
+    const assembled = await runOwned('nasm.exe', ['-f', 'bin', path.join(repo, 'test/integration/vdmboot', file),
+        '-o', target], { stdout: path.join(logs, file + '.log') });
+    assert.equal(assembled.exit, 0, 'Cannot assemble ' + file);
+    return target;
+}
+
+async function persist(drive, logs, observe) {
+    const data = Buffer.alloc(32768 + 777);
+    for (let i = 0; i < data.length; ++i) data[i] = (i * 43 + (i >> 9)) & 255;
+    write(path.join(drive, 'SEED.BIN'), data);
+    fs.copyFileSync(await assemble(logs, 'mutation.asm', 'MOVE.COM'), path.join(drive, 'MOVE.COM'),
+        fs.constants.COPYFILE_EXCL);
+    fs.writeFileSync(path.join(drive, 'AUTOEXEC.BAT'), batch(
+        'if exist C:\\KEPT\\SAVE.BIN goto read', 'md C:\\TEMP',
+        'copy /b C:\\SEED.BIN C:\\TEMP\\WORK.BIN', 'C:\\MOVE.COM', 'C:\\ABORT.COM',
+        ':read', 'C:\\MOVE.COM READ', 'copy /b C:\\KEPT\\SAVE.BIN C:\\RESULT.BIN',
+        'del C:\\KEPT\\SAVE.BIN', 'rd C:\\KEPT', 'C:\\END.COM'));
+    const boot = ['VDMBOOT.COM', drive];
+    await observe('warm-reboot', boot, 35);
+    const saved = path.join(drive, 'KEPT', 'SAVE.BIN');
+    assert(!fs.existsSync(path.join(drive, 'TEMP')));
+    assert.deepEqual(fs.readdirSync(path.dirname(saved)), ['SAVE.BIN']);
+    assert.deepEqual(fs.readFileSync(saved), data);
+    const stat = fs.statSync(saved);
+    assert.equal(stat.mode & 0o222, 0, 'Missing DOS read-only attribute');
+    assert.equal(stat.mtimeMs, new Date(2020, 0, 2, 12, 34, 56).getTime());
+    await observe('cold-read', boot, 0);
+    assert.deepEqual(fs.readFileSync(path.join(drive, 'RESULT.BIN')), data);
+    assert(!fs.existsSync(path.dirname(saved)), 'Directory remained after RD');
+}
+
 await withEvidence('vdmboot', RunRoot, async logs => {
     requirePrivateDesktop(observer, path.join(logs, 'environment.txt'));
-    const probe = path.join(logs, 'CHECK.COM');
-    const assembled = await runOwned('nasm.exe', ['-f', 'bin', path.join(repo, 'test/integration/vdmboot/bootcheck.asm'),
-        '-o', probe], { stdout: path.join(logs, 'nasm.log') });
-    assert.equal(assembled.exit, 0, 'Cannot assemble DOS boot probe');
+    const probe = !FamilyOnly && await assemble(logs, 'bootcheck.asm', 'CHECK.COM');
 
-    await withPhysicalRuntimeStage(pkg, observer, async (stage, bin) => {
+    const runStage = family => withPhysicalRuntimeStage(pkg, observer, async (stage, bin) => {
         const cwd = path.join(stage, 'BOOT');
         const drive = path.join(cwd, 'C');
         fs.mkdirSync(cwd);
@@ -148,12 +251,14 @@ await withEvidence('vdmboot', RunRoot, async logs => {
             fs.copyFileSync(file, path.join(cwd, name), fs.constants.COPYFILE_EXCL);
             console.log(name, hashFile(path.join(cwd, name)));
         }
+        if (family) return verifyFamily(cwd, logs, observe);
         if (Dos330Root) await smallVolume(cwd, probe, logs, observe);
         prepareDrive(DosRoot, drive, media, probe);
         write(path.join(drive, 'ABORT.COM'), Buffer.from('cd19', 'hex'));
         write(path.join(drive, 'CONFIG.SYS'), 'FILES=40\r\nBUFFERS=10\r\nLASTDRIVE=Z\r\n');
         write(path.join(drive, 'AUTOEXEC.BAT'), batch('ver >C:\\VER.TXT', 'C:\\CHECK.COM',
-            'if errorlevel 1 goto done', 'type ' + cwd + '\\TOKEN.TXT >C:\\DEM.TXT',
+            'if errorlevel 1 goto done', 'if exist ' + drive + '\\CHECK.COM goto done',
+            'echo NO>' + drive + '\\ALIAS.TXT', 'type ' + cwd + '\\TOKEN.TXT >C:\\DEM.TXT',
             'md ' + cwd + '\\PROBE', 'cd ' + cwd + '\\PROBE', 'if errorlevel 1 goto done',
             'copy /b C:\\DEM.TXT ' + cwd + '\\PROBE\\OUT.TXT',
             'ren ' + cwd + '\\PROBE\\OUT.TXT BACK.TXT', 'copy /b ' + cwd[0] + ':BACK.TXT C:\\BACK.TXT',
@@ -199,12 +304,14 @@ await withEvidence('vdmboot', RunRoot, async logs => {
                 assert.equal(read(path.join(drive, 'DEM.TXT')), name);
                 assert.equal(read(path.join(drive, 'BACK.TXT')), name);
                 assert(!fs.existsSync(path.join(cwd, 'PROBE')));
+                assert(!fs.existsSync(path.join(drive, 'ALIAS.TXT')), 'DEM wrote into the mounted volume');
                 for (const file of ['VER.TXT', 'DONE.TXT', 'DEM.TXT', 'BACK.TXT'])
                     fs.renameSync(path.join(drive, file), path.join(logs, name + '-' + file));
                 fs.unlinkSync(token);
             }
             fs.writeFileSync(path.join(drive, 'AUTOEXEC.BAT'), batch('C:\\ABORT.COM'));
             await observe('abort', ['VDMBOOT.COM', drive], 34);
+            await persist(drive, logs, observe);
             await sameRoot(stage, bin, logs, drive, observe);
             write(path.join(cwd, 'EXIT37.COM'), Buffer.from('b8254ccd21', 'hex'));
             await observe('ordinary-dos', ['EXIT37.COM'], 37);
@@ -222,4 +329,6 @@ await withEvidence('vdmboot', RunRoot, async logs => {
             throw error;
         }
     }, { retireOwnedUsers: true, removeOnExit: true });
+    if (!FamilyOnly) await runStage(false);
+    if (DosFamilyRoot) await runStage(true);
 });

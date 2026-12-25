@@ -35,6 +35,9 @@ static BOOL enter(DISK *d, unsigned parent, unsigned depth, BYTE *e, WCHAR *long
         return FALSE;
     if (swprintf_s(f->path, MAX_PATH, L"%ls%ls%ls", m->files[parent].path, parent ? L"\\" : L"", leaf) < 0)
         return FALSE;
+    f->attrs = e[11] & 0x27;
+    f->date = u16(e + 24);
+    f->time = u16(e + 22);
     f->folder = !!(e[11] & 16);
     f->size = u16(e + 28) + ((DWORD)u16(e + 30) << 16);
     WORD cl = f->first = u16(e + 26);

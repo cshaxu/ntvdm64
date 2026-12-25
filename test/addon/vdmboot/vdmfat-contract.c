@@ -1,7 +1,33 @@
+#define _WIN32_WINNT 0x0602
+#define _CRT_SECURE_NO_WARNINGS
 #include <windows.h>
+#include <winioctl.h>
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
+
+/* Exercise actual error paths without filling a real disk. All other
+   checks below use the separately linked production DLL. */
+static DWORD fault;
+static BOOL WINAPI write_fault(HANDLE h, LPCVOID buf, DWORD bytes, LPDWORD out, LPOVERLAPPED ov)
+{
+    if (fault != ERROR_DISK_FULL) return WriteFile(h, buf, bytes, out, ov);
+    SetLastError(fault);
+    fault = 0;
+    return FALSE;
+}
+static BOOL WINAPI flush_fault(HANDLE h)
+{
+    if (fault != ERROR_WRITE_FAULT) return FlushFileBuffers(h);
+    SetLastError(fault);
+    fault = 0;
+    return FALSE;
+}
+#define WriteFile write_fault
+#define FlushFileBuffers flush_fault
+#include "../../../src/addon/vdmboot/vdmfat/vdmfat.c"
+#undef FlushFileBuffers
+#undef WriteFile
 
 static struct { WORD kind, ax, bx, cx, dx, ds, es, status; char root[128]; } packet;
 static BYTE sector[4096];
@@ -18,15 +44,14 @@ BYTE *__cdecl MGetVdmPointer(ULONG address, ULONG bytes, BYTE protected_mode)
 }
 
 #define CHECK(x) do { if (!(x)) { fprintf(stderr, "VDMFAT line %d: %s\n", __LINE__, #x); exit(1); } } while (0)
-static unsigned u16(const BYTE *p) { return p[0] | ((unsigned)p[1] << 8); }
 static unsigned u32(const BYTE *p) { return u16(p) | (u16(p + 2) << 16); }
 
-typedef void (WINAPI *entry)(void);
-static BOOL transfer(entry serve, unsigned lba, BYTE count, WORD offset)
+typedef void (WINAPI *vdd_entry)(void);
+static BOOL transfer(vdd_entry serve, unsigned lba, WORD command, WORD offset)
 {
     unsigned cylinder = lba / (32 * 63);
     packet.kind = 0x13;
-    packet.ax = (WORD)(0x200 | count);
+    packet.ax = command;
     packet.es = 0x1200;
     packet.bx = 0x1000;
     packet.ds = offset;
@@ -36,12 +61,25 @@ static BOOL transfer(entry serve, unsigned lba, BYTE count, WORD offset)
     return !packet.status;
 }
 
-static BOOL read_sector(entry serve, unsigned lba)
+static BOOL read_sector(vdd_entry serve, unsigned lba)
 {
-    return transfer(serve, lba, 1, 0);
+    return transfer(serve, lba, 0x201, 0);
 }
 
-static void verify_volume(entry serve, const WCHAR *root, BOOL small_disk)
+static BOOL write_sector(vdd_entry serve, unsigned lba)
+{
+    return transfer(serve, lba, 0x301, 0);
+}
+
+static BOOL flush_volume(vdd_entry serve)
+{
+    packet.kind = 2;
+    packet.status = 0;
+    serve();
+    return !packet.status;
+}
+
+static unsigned verify_volume(vdd_entry serve, const WCHAR *name, BOOL small_disk)
 {
     unsigned cylinders = small_disk ? 20 : 1024, spc = small_disk ? 4 : 64;
     unsigned total = 32 * 63 * cylinders, fat = small_disk ? 40 : 126;
@@ -96,21 +134,19 @@ static void verify_volume(entry serve, const WCHAR *root, BOOL small_disk)
     /* Sector 63 of DATA.BIN is the last in a cluster in both profiles.
        Deny its first read, then check the 4 KiB page and the final partial sector. */
     unsigned start = data + (file - 2) * spc + 63;
-    WCHAR name[MAX_PATH];
-    CHECK(swprintf_s(name, MAX_PATH, L"%ls\\DIR\\DATA.BIN", root) > 0);
     HANDLE lock = CreateFileW(name, GENERIC_READ, 0, NULL, OPEN_EXISTING, 0, NULL);
     CHECK(lock != INVALID_HANDLE_VALUE);
     CHECK(!read_sector(serve, start));
     CHECK(CloseHandle(lock));
-    CHECK(transfer(serve, start, 9, 0));
+    CHECK(transfer(serve, start, 0x209, 0));
     for (unsigned i = 0; i < sizeof sector; ++i) CHECK(sector[i] == 63 + i / 512);
-    CHECK(transfer(serve, start, 9, 8));
+    CHECK(transfer(serve, start, 0x209, 8));
     for (unsigned i = 0; i < 512; ++i) CHECK(sector[i] == (i < 13 ? 71 : 0));
 
     CHECK(read_sector(serve, total - 1));
     for (unsigned i = 0; i < 512; ++i) CHECK(!sector[i]);
-    CHECK(!transfer(serve, total - 1, 2, 0));
-    CHECK(!transfer(serve, 63, 1, 1));
+    CHECK(!transfer(serve, total - 1, 0x202, 0));
+    CHECK(!transfer(serve, 63, 0x201, 1));
     packet.ds = 0;
     packet.cx = 0;
     serve();
@@ -119,16 +155,54 @@ static void verify_volume(entry serve, const WCHAR *root, BOOL small_disk)
     packet.dx = 0x2080;
     serve();
     CHECK(packet.status);
+    return start - 63;
+}
+
+static HMODULE dll;
+static vdd_entry load(const WCHAR *path)
+{
+    dll = LoadLibraryW(path);
+    CHECK(dll);
+    vdd_entry begin = (vdd_entry)GetProcAddress(dll, "Begin");
+    vdd_entry serve = (vdd_entry)GetProcAddress(dll, "Serve");
+    CHECK(begin && serve);
+    begin();
+    return serve;
+}
+
+static vdd_entry remount(const WCHAR *path)
+{
+    CHECK(FreeLibrary(dll));
+    vdd_entry serve = load(path);
+    packet.kind = 0;
+    serve();
+    CHECK(!packet.status);
+    return serve;
+}
+
+static void capacity(vdd_entry serve, const WCHAR *root)
+{
+    WCHAR path[MAX_PATH];
+    CHECK(swprintf_s(path, MAX_PATH, L"%ls\\FULL.BIN", root) > 0);
+    HANDLE file = CreateFileW(path, GENERIC_WRITE, 0, NULL, CREATE_NEW, 0, NULL);
+    CHECK(file != INVALID_HANDLE_VALUE);
+    DWORD size = 20 * 1024 * 1024, done;
+    CHECK(DeviceIoControl(file, FSCTL_SET_SPARSE, NULL, 0, NULL, 0, &done, NULL));
+    CHECK(SetFilePointer(file, size, NULL, FILE_BEGIN) == size && SetEndOfFile(file));
+    CHECK(CloseHandle(file));
+    packet.kind = 0;
+    packet.status = 0;
+    serve();
+    CHECK(packet.status);
+    WIN32_FILE_ATTRIBUTE_DATA stat;
+    CHECK(GetFileAttributesExW(path, GetFileExInfoStandard, &stat) && stat.nFileSizeLow == size);
+    CHECK(DeleteFileW(path));
 }
 
 int wmain(int argc, wchar_t **argv)
 {
-    HMODULE dll = argc == 4 ? LoadLibraryW(argv[1]) : NULL;
-    if (!dll) return 1;
-    entry begin = (entry)GetProcAddress(dll, "Begin");
-    entry serve = (entry)GetProcAddress(dll, "Serve");
-    if (!begin || !serve) return 2;
-    begin();
+    CHECK(argc == 5);
+    vdd_entry serve = load(argv[1]);
     /* A malformed mount cannot leave a live drive. */
     memset(packet.root, 'X', sizeof packet.root);
     serve();
@@ -142,10 +216,82 @@ int wmain(int argc, wchar_t **argv)
         if (packet.status != 1) return 4;
     }
     packet.kind = 0;
+    CHECK(WideCharToMultiByte(CP_OEMCP, 0, argv[4], -1, packet.root, sizeof packet.root, NULL, NULL));
+    serve();
+    CHECK(packet.status);
     if (!WideCharToMultiByte(CP_OEMCP, 0, argv[2], -1, packet.root, sizeof packet.root, NULL, NULL))
         return 5;
+    BOOL small_disk = !wcscmp(argv[3], L"330");
+    if (small_disk) capacity(serve, argv[2]);
     serve();
     CHECK(!packet.status);
-    verify_volume(serve, argv[2], !wcscmp(argv[3], L"330"));
-    return !FreeLibrary(dll);
+    WCHAR name[MAX_PATH];
+    CHECK(swprintf_s(name, MAX_PATH, L"%ls\\DIR\\DATA.BIN", argv[2]) > 0);
+    unsigned first = verify_volume(serve, name, small_disk);
+    char root[128];
+    strcpy_s(root, sizeof root, packet.root);
+    packet.kind = 3;
+    packet.ax = 0x1117;
+    WCHAR alias[MAX_PATH];
+    CHECK(swprintf_s(alias, MAX_PATH, L"%ls\\DIR\\NEW.TXT", argv[4]) > 0);
+    CHECK(WideCharToMultiByte(CP_OEMCP, 0, alias, -1, packet.root, sizeof packet.root, NULL, NULL));
+    serve();
+    CHECK(packet.status);
+    strcpy_s(packet.root, sizeof packet.root, root);
+
+    /* A final partial sector must commit even without a directory update. */
+    memset(sector, 0xa5, 512);
+    CHECK(write_sector(serve, first + 71) && flush_volume(serve));
+    serve = remount(argv[1]);
+    CHECK(read_sector(serve, first + 71));
+    for (unsigned i = 0; i < 512; ++i) CHECK(sector[i] == (i < 13 ? 0xa5 : 0));
+
+    /* No allocation owns this sector. An unload must not commit it. */
+    CHECK(write_sector(serve, first + 128) && !flush_volume(serve));
+    serve = remount(argv[1]);
+    CHECK(read_sector(serve, first + 128) && !sector[0]);
+
+    /* Lose power between FAT copies with a write pending against the old chain. */
+    CHECK(read_sector(serve, 64));
+    sector[4] ^= 1;
+    CHECK(write_sector(serve, 64));
+    memset(sector, 0x5a, 512);
+    CHECK(write_sector(serve, first) && !flush_volume(serve));
+    serve = remount(argv[1]);
+    CHECK(read_sector(serve, first) && !sector[0]);
+
+    HANDLE lock = CreateFileW(name, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, 0, NULL);
+    CHECK(lock != INVALID_HANDLE_VALUE);
+    memset(sector, 0x5a, 512);
+    write_sector(serve, first);
+    CHECK(!flush_volume(serve));
+    CHECK(CloseHandle(lock));
+    serve = remount(argv[1]);
+    CHECK(read_sector(serve, first) && !sector[0]);
+
+    /* A same-size host edit after mount must win over a stale guest write. */
+    HANDLE edit = CreateFileW(name, GENERIC_WRITE, 0, NULL, OPEN_EXISTING, 0, NULL);
+    CHECK(edit != INVALID_HANDLE_VALUE);
+    DWORD done;
+    FILETIME stamp;
+    CHECK(WriteFile(edit, "H", 1, &done, NULL) && done == 1);
+    CHECK(DosDateTimeToFileTime(0x5021, 0, &stamp) && SetFileTime(edit, NULL, NULL, &stamp));
+    CHECK(CloseHandle(edit));
+    memset(sector, 0x5a, 512);
+    write_sector(serve, first);
+    CHECK(!flush_volume(serve));
+    CHECK(FreeLibrary(dll));
+
+    Begin();
+    const DWORD failures[] = { ERROR_DISK_FULL, ERROR_WRITE_FAULT };
+    for (unsigned i = 0; i < ARRAYSIZE(failures); i++) {
+        packet.kind = 0;
+        Serve();
+        CHECK(!packet.status && read_sector(Serve, first) && sector[0] == 'H');
+        fault = failures[i];
+        if (!i) sector[0] = 'X';
+        CHECK(!write_sector(Serve, first) && !fault && !flush_volume(Serve));
+        detach();
+    }
+    return 0;
 }

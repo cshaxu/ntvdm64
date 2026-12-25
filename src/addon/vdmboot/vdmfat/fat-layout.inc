@@ -22,6 +22,8 @@ typedef struct
 {
     WCHAR path[MAX_PATH];
     char name[11];
+    LARGE_INTEGER id;
+    FILETIME modified;
     DWORD size, attrs;
     WORD date, time, first;
     unsigned parent, count;
@@ -172,20 +174,26 @@ static unsigned scan_entry(SCAN *work, unsigned parent, const WIN32_FIND_DATAW *
 }
 
 /* All volume entries are opened relative to the pinned boot directory. */
-static HANDLE open_relative(HANDLE root, const WCHAR *path, DWORD access)
+static HANDLE open_entry(HANDLE root, const WCHAR *path, DWORD access, BOOL folder, DWORD share)
 {
     OBJECT_ATTRIBUTES attrs;
     IO_STATUS_BLOCK io;
     UNICODE_STRING name;
     HANDLE file;
-    ULONG kind = access == FILE_LIST_DIRECTORY ? FILE_DIRECTORY_FILE : FILE_NON_DIRECTORY_FILE;
+    ULONG kind = folder ? FILE_DIRECTORY_FILE : FILE_NON_DIRECTORY_FILE;
     name.Buffer = (PWSTR)path;
     name.Length = name.MaximumLength = (USHORT)(wcslen(path) * sizeof(WCHAR));
     InitializeObjectAttributes(&attrs, &name, OBJ_CASE_INSENSITIVE | OBJ_DONT_REPARSE, root, NULL);
-    if (g_open_relative(&file, access | SYNCHRONIZE, &attrs, &io, access == GENERIC_WRITE ? FILE_SHARE_READ : SHARE_ALL,
+    if (g_open_relative(&file, access | SYNCHRONIZE, &attrs, &io, share,
                         kind | FILE_SYNCHRONOUS_IO_NONALERT) < 0)
         return INVALID_HANDLE_VALUE;
     return file;
+}
+
+static HANDLE open_relative(HANDLE root, const WCHAR *path, DWORD access)
+{
+    BOOL folder = access == FILE_LIST_DIRECTORY;
+    return open_entry(root, path, access, folder, folder ? FILE_SHARE_READ | FILE_SHARE_WRITE : SHARE_ALL);
 }
 
 static BOOL scan(SCAN *work, HANDLE root, unsigned parent, unsigned depth);
@@ -201,8 +209,9 @@ static BOOL scan_batch(SCAN *work, HANDLE root, unsigned parent, unsigned depth,
             return FALSE;
         memcpy(f.cFileName, item->FileName, item->FileNameLength);
         memcpy(f.cAlternateFileName, item->ShortName, (BYTE)item->ShortNameLength);
-        if (wcscmp(f.cFileName, L".") && wcscmp(f.cFileName, L"..") &&
-            !(item->FileAttributes & FILE_ATTRIBUTE_REPARSE_POINT))
+        if (item->FileAttributes & FILE_ATTRIBUTE_REPARSE_POINT)
+            return FALSE;
+        if (wcscmp(f.cFileName, L".") && wcscmp(f.cFileName, L".."))
         {
             if (!short_name(&f, name))
             {
@@ -215,7 +224,11 @@ static BOOL scan_batch(SCAN *work, HANDLE root, unsigned parent, unsigned depth,
             f.nFileSizeLow = item->EndOfFile.LowPart;
             memcpy(&f.ftLastWriteTime, &item->LastWriteTime, sizeof(FILETIME));
             i = scan_entry(work, parent, &f, name);
-            if (!i || ((f.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) && !scan(work, root, i, depth + 1)))
+            if (!i)
+                return FALSE;
+            work->volume->nodes[i].id = item->FileId;
+            work->volume->nodes[i].modified = f.ftLastWriteTime;
+            if ((f.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) && !scan(work, root, i, depth + 1))
                 return FALSE;
         }
         if (!item->NextEntryOffset)
@@ -315,6 +328,8 @@ static void format_volume(VOLUME *v, BOOL compact)
 static BOOL boot_layout(VOLUME *v, HANDLE root)
 {
     BOOL compact = FALSE;
+    WORD version = 0;
+    BOOL packed = FALSE;
     for (unsigned i = 1; i <= 2; i++)
     {
         NODE *f = v->nodes + i;
@@ -323,18 +338,31 @@ static BOOL boot_layout(VOLUME *v, HANDLE root)
             return FALSE;
         BYTE head[11];
         DWORD got;
-        BOOL ok = ReadFile(h, head, sizeof head, &got, NULL) && got == sizeof head;
-        if (ok && i == 1 && head[0] == 0xfa)
+        BOOL ok = ReadFile(h, head, sizeof head, &got, NULL);
+        if (packed)
+            ok = ok && got && (head[0] == ';' || head[0] == '[');
+        else if (!ok || got != sizeof head)
+            ok = FALSE;
+        else if (i == 1 && !memcmp(head, "MZ", 2))
+        {
+            packed = TRUE;
+            ok = SetFilePointer(h, 512, NULL, FILE_BEGIN) == 512 &&
+                 ReadFile(h, head, 2, &got, NULL) && got == 2 && !memcmp(head, "BJ", 2);
+        }
+        else if (i == 1 && head[0] == 0xfa)
         {
             compact = TRUE;
             ok = SetFilePointer(h, 8165, NULL, FILE_BEGIN) == 8165 &&
                  ReadFile(h, head, 4, &got, NULL) && got == 4 && !memcmp(head, "3.30", 4);
         }
-        else if (ok)
+        else
         {
             unsigned ver = i == 1 ? 3 : 9;
+            WORD pair = MAKEWORD(head[ver], head[ver + 1]);
+            if (i == 1)
+                version = pair;
             ok = head[0] == 0xe9 && (compact ? !memcmp(head + 6, "BUG ", 4) :
-                                  (head[ver] == 6 && head[ver + 1] == 22));
+                pair == version && (version == MAKEWORD(6, 22) || version == MAKEWORD(5, 0)));
         }
         CloseHandle(h);
         if (!ok)

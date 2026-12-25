@@ -1,4 +1,4 @@
-# Directory boot for NEC MS-DOS 3.30 and MS-DOS 6.22
+# Directory boot for original DOS kernels
 
 Build with `tools\build-addon.cmd vdmboot`. Place VDMBOOT.COM and the
 x86 VDMFAT.DLL together outside a disposable writable DOS directory.
@@ -17,8 +17,11 @@ start "" /wait run16.exe VDMBOOT.COM O:\DOS622
 
 The directory becomes guest C. Changes can write through to real files.
 Do not use a host volume root, an installed system, links or valuable
-data. Keep all other writers away, including access through other
-drive letters. Other host drives can remain writable through DEM.
+data. Use a dedicated local directory with no concurrent writers. Nested
+mounts and redirected names inside the mount are rejected. Checks at
+open time cannot prevent a concurrent external path replacement.
+Each committed operation can persist before exit. There is no rollback
+of earlier writes after interruption or a failed flush. Other host drives can remain writable through DEM.
 The DOS environment provides no security isolation.
 
 Only a dedicated top-level launch can replace the DOS kernel. A shared
@@ -26,7 +29,13 @@ or nested DOS invocation returns 32. Missing arguments return 7, mount
 failure or contention 18, unavailable upper memory 33, and a failed boot
 or synchronization after takeover 34. A clean exit requires DOS to flush
 its buffers and request BIOS APM power-off (INT 15h AX=5307h BX=1 CX=3).
-EXIT cannot restore the overwritten DOS. Reboot, interactive shutdown,
-other DOS versions and Windows installation remain outside this release.
+A warm restart (INT 19h with the BIOS marker 1234h) returns 35 after
+synchronization. Relaunch with START for a new worker. EXIT cannot
+restore the overwritten DOS. Windows installation is outside this release.
+
+Tested COMMAND boot profiles include NEC 3.30, 5.00, 6.22, Windows 95
+4.00.950 and Windows 98 4.10.1998. Windows Me requires separate testing.
+The Me 8.0 OAK command interpreter can request a restart instead of
+running AUTOEXEC on a hard disk. Do not assume a real-mode prompt.
 
 See the [real guest test](../../../test/integration/vdmboot/README.md).

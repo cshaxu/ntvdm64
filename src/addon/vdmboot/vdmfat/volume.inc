@@ -2,7 +2,10 @@ typedef struct
 {
     WCHAR path[MAX_PATH];
     DWORD size;
-    WORD first;
+    WORD first, date, time;
+    BYTE attrs;
+    LARGE_INTEGER id;
+    FILETIME modified;
     BOOL folder;
 } LEAF;
 typedef struct
@@ -19,7 +22,7 @@ typedef struct
     unsigned pending[PART + TOTAL], count;
     WORD links[CLUSTERS];
     INDEX maps[2], *live, *next;
-    BOOL unstable;
+    BOOL unstable, failed;
 
 } DISK;
 static unsigned cluster(DISK *d, unsigned lba)
@@ -65,7 +68,7 @@ static BOOL fetch(DISK *d, unsigned j, BYTE *b)
 static BOOL stage(DISK *d, unsigned j, BYTE *b)
 {
     unsigned cl = cluster(d, j);
-    if (cl >= d->base->cluster_limit)
+    if (j <= PART || cl >= d->base->cluster_limit)
         return FALSE;
     if (!d->pages[j])
     {

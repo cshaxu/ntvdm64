@@ -3,7 +3,9 @@
 [Current packet](../../states/CURRENT.md) controls admission. This sequence
 proposes work after the [DBT audit](../evidence/t518-s1.md) under the
 [owner's scope](../../proposals/proposal-directory-dos-boot-001.md).
-S3 accepted. S4 follows. Do not infer driver deletion or media changes
+[S4 delivery](../evidence/t518-s4.md) completed. The owner moved boot and persistence tests for DOS 3.30,
+5.0, 6.22, 7.0, 7.1 and 8.0 into S4. S5 retains the wider DOS contract.
+Do not infer driver deletion or media changes
 from a proposed target manifest.
 
 ## Architecture
@@ -60,7 +62,7 @@ complete a service task. Demonstrate a supported shutdown signal first.
 | S2 | Secure reproducible project-owned inputs from DBT58 with provenance and fixed hashes before temp cleanup. Rebuild via project tools, no research-path dependency. On the latest release prove exclusive startup or safe refusal, including two launchers, direct child invocation, an existing DOS session and WOW. Reject before memory reclamation. Check DOS 6.22 boot, 640 KiB addressing, UMB, timer, keyboard, display, DEM, normal completion and second launch. Carry DBT37 assertions forward. |
 | S3 | Directory volume correctness. Verify DOS 3.30 small geometry and larger FAT16 layouts, BPB, CHS, capacity, allocation chains, FAT copies, free space, read on demand and paging-safe transfers. Establish EDD/FAT32 requirements from supported media before promising formats. |
 | S4 | Durable mutation and lifecycle. Stage unowned sectors until metadata agrees. Track touched directories and clusters, handle rename, directory removal, partial data, timestamps and attributes. Validate cold reopen, same-root exclusion, aliasing, reparse points, host edits, disk full, interrupted commit, reboot and failed flush. Recover or report a conflict without silently destroying host data. |
-| S5 | DOS family entry and redirection. Verify 3.30, 6.22, 7.0, 7.1 and 8.0 separately, inventory intermediate DOS releases and identify unsupported OEM variants. Verify CDS/SDA/SFT, A20, XMS, UMB, interrupt ownership, ordinary prompt, mouse registration and DEM on available letters. Test per-VM paths, FCBs, wildcards, handles, sharing, end-of-search and code pages. |
+| S5 | DOS family entry and redirection. Verify 3.30, 5.0, 6.22, 7.0, 7.1 and 8.0 separately, inventory intermediate DOS releases and identify unsupported OEM variants. Verify CDS/SDA/SFT, A20, XMS, UMB, interrupt ownership, ordinary prompt, mouse registration and DEM on available letters. Test per-VM paths, FCBs, wildcards, handles, sharing, end-of-search and code pages. |
 | S6 | Native launch. Remove fixture allowlists and private strategy markers. Resolve using the guest's current directory and PATH, preserve native DOS/Win16 and reuse existing classification and task submission. Verify x86/x64, arguments, quoted paths, BAT/PIF, DOSONLY denial, repeated and abandoned results, caller death and successor. Retain both enhanced VxDs. Verify VM-local command and single-use DOS result in each family. |
 | S7 | Prepare portable Windows media with reversible PATCH management. Prove driver installation, source removal, rollback and reboot continuation using native interactive SETUP.EXE. |
 | S8 | DOS 3.30 with 1.01 and 2.03, separate outputs. Reproduce SETUP including supplemental file lists, mouse, menu, application save, End Session and DOS prompt. Verify PEHOOK16 resident/request roles and PEHOST.PIF using the guest COMMAND /C. Test GUI denial, return status and ordinary NTDOS fallback independently. |

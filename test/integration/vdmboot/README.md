@@ -1,4 +1,4 @@
-# DOS 3.30 and 6.22 directory boot
+# DOS directory boot
 
 Run the targeted `verify-directory-boot` integration serially on Windows
 after staging the current host package and building the boot pair.
@@ -13,6 +13,7 @@ node test\integration\vdmboot\verify-directory-boot.mjs ^
   -BootRoot build\.ninja\addon ^
   -DosRoot "<authorized DOS 6.22 directory>" ^
   -Dos330Root "<authorized NEC DOS 3.30 directory>" ^
+  -DosFamilyRoot "<authorized DOS reference tree>" ^
   -RunRoot "<fresh evidence directory under build>"
 ```
 
@@ -43,8 +44,19 @@ The probe checks the 640 KiB limit, at least 512 KiB allocatable up to
 A000h, the high resident vector, clock progress, BIOS keyboard buffer
 consumption and a video memory write. Physical input and interactive exit
 remain separate checks. END.COM flushes DOS buffers and requests BIOS APM power-off.
-ABORT.COM invokes INT 19h and must return 34. A power-off succeeds only
-after the directory volume is synchronized and the VDD is released.
+ABORT.COM invokes INT 19h without a warm-start marker and must return 34.
+DEM must refuse checks and writes under the mounted host directory while
+still allowing access to its siblings.
+
+The 6.22 persistence case creates a subdirectory, copies 33,545 bytes
+across a cluster boundary, renames the file, sets its local DOS timestamp
+and read-only attribute, and renames the populated directory. The probe
+resets DOS buffers and requests a warm reboot through INT 19h with
+0040:0072h set to 1234h. The caller requires status 35 and checks the
+host file after exit. A fresh launch, with no host edits between boots,
+must read the metadata, clear the read-only attribute, copy the bytes back
+and delete the file and directory. Both a power-off (0) and a warm-start
+request (35) require successful volume synchronization and VDD release.
 
 For contention, wait for the first guest's READY file and pin its worker
 before launching another copy on the same root. The contender must return
@@ -57,6 +69,21 @@ to hold COMMAND and WinMine in the same service instance. Require three
 simultaneous workers during boot. After boot exits, check the two original
 workers, frontend and WOW window, then run the usual WOW loss and DOS
 recovery checks.
+
+Supply both optional media roots above for the full six-version run.
+The family phase uses the original v5.0, v7.00.950, v7.10.1998 and
+v8.00.3000 media after the standard checks. Use -FamilyOnly 1 for this
+phase or give its case name (C500, C700, C710 or C800). Each version
+uses the three SHA-256 pinned files under its own extras/baselines/targets
+in a fresh drive. All four require two zero exits, readback on cold boot
+and unchanged system files. The first three require the matching VER
+and a unique marker. Collect all failures before reporting the matrix.
+
+DOS 8 OAK has a separate kernel test. The original CONFIG.SYS SHELL=
+facility starts KERNEL8.COM instead of COMMAND.COM. It checks DOS 8.00,
+VM 1 and execution mode 3, writes a binary receipt and reads it after
+cold boot. The unmodified interpreter requests a restart in that mode.
+This case cannot certify the shell, AUTOEXEC.BAT, or Windows Me.
 
 With RunRoot, failures retain a directory listing, available guest receipts
 and observer logs. System files remain outside the evidence.

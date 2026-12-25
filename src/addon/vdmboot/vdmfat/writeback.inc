@@ -11,7 +11,7 @@ static HANDLE make_relative(HANDLE parent, WCHAR *leaf, BOOL isdir)
                                      ULONG, ULONG, ULONG, PVOID, ULONG);
     CREATE fn = (CREATE)GetProcAddress(GetModuleHandleW(L"ntdll.dll"), "NtCreateFile");
 
-    if (!fn || (fn(&child, GENERIC_WRITE | GENERIC_READ | SYNCHRONIZE, &oa, &io, NULL, FILE_ATTRIBUTE_NORMAL, SHARE_ALL,
+    if (!fn || (fn(&child, GENERIC_WRITE | GENERIC_READ | SYNCHRONIZE, &oa, &io, NULL, FILE_ATTRIBUTE_NORMAL, FILE_SHARE_READ,
                    FILE_CREATE, (isdir ? FILE_DIRECTORY_FILE : FILE_NON_DIRECTORY_FILE) | FILE_SYNCHRONOUS_IO_NONALERT,
                    NULL, 0)) < 0)
     {
@@ -28,9 +28,38 @@ static LEAF *prior(INDEX *m, LEAF *f, unsigned i)
             return m->files + k;
     return NULL;
 }
+/* Validate the scanned object through the very handle that will mutate it. */
+static BOOL identity(HANDLE h, LEAF *f, BOOL capture)
+{
+    BY_HANDLE_FILE_INFORMATION a;
+    if (!GetFileInformationByHandle(h, &a) || (!f->folder && a.nNumberOfLinks != 1))
+        return FALSE;
+    LARGE_INTEGER id;
+    id.LowPart = a.nFileIndexLow;
+    id.HighPart = a.nFileIndexHigh;
+    if (capture)
+    {
+        f->id = id;
+        f->modified = a.ftLastWriteTime;
+        return TRUE;
+    }
+    return f->id.QuadPart == id.QuadPart &&
+           (f->folder || (!a.nFileSizeHigh && a.nFileSizeLow == f->size &&
+                          !CompareFileTime(&a.ftLastWriteTime, &f->modified)));
+}
+static HANDLE edit(DISK *d, LEAF *f, DWORD access)
+{
+    HANDLE h = open_entry(d->root, f->path, access | FILE_READ_ATTRIBUTES, f->folder, FILE_SHARE_READ);
+    if (h != INVALID_HANDLE_VALUE && !identity(h, f, FALSE))
+    {
+        CloseHandle(h);
+        return INVALID_HANDLE_VALUE;
+    }
+    return h;
+}
 static BOOL retire(DISK *d, LEAF *old, LEAF *newname)
 {
-    HANDLE h = open_relative(d->root, old->path, DELETE);
+    HANDLE h = edit(d, old, DELETE);
     if (h == INVALID_HANDLE_VALUE)
     {
         return FALSE;
@@ -56,6 +85,64 @@ static BOOL retire(DISK *d, LEAF *old, LEAF *newname)
     CloseHandle(h);
     return ok;
 }
+static BOOL move_entry(DISK *d, LEAF *old, LEAF *to)
+{
+    if (!retire(d, old, to))
+        return FALSE;
+    if (old->folder)
+    {
+        size_t len = wcslen(old->path);
+        for (unsigned i = 1; i < d->live->count; i++)
+        {
+            WCHAR *path = d->live->files[i].path;
+            if (!_wcsnicmp(path, old->path, len) && path[len] == L'\\')
+            {
+                size_t tail = wcslen(path + len) + 1, prefix = wcslen(to->path);
+                if (prefix + tail > MAX_PATH)
+                    return FALSE;
+                wmemmove(path + prefix, path + len, tail);
+                wmemcpy(path, to->path, prefix);
+            }
+        }
+    }
+    wcscpy(old->path, to->path);
+    return TRUE;
+}
+static BOOL metadata(HANDLE h, LEAF *f, BOOL attributes)
+{
+    FILE_BASIC_INFO info = {0};
+    if (attributes)
+        info.FileAttributes = f->attrs ? f->attrs : FILE_ATTRIBUTE_NORMAL;
+    if (f->date)
+    {
+        FILETIME local, utc;
+        if (!DosDateTimeToFileTime(f->date, f->time, &local) || !LocalFileTimeToFileTime(&local, &utc))
+            return FALSE;
+        memcpy(&info.LastWriteTime, &utc, sizeof utc);
+    }
+    return SetFileInformationByHandle(h, FileBasicInfo, &info, sizeof info);
+}
+static BOOL update(DISK *d, LEAF *f, LEAF *old)
+{
+    if (old && old->folder != f->folder)
+        return FALSE;
+    BOOL resize = !f->folder && (!old || old->size != f->size);
+    BOOL attrs = !old || old->attrs != f->attrs;
+    if (old && !resize && !attrs && old->date == f->date && old->time == f->time)
+    {
+        f->id = old->id;
+        f->modified = old->modified;
+        return TRUE;
+    }
+    HANDLE h = old ? edit(d, old, resize ? GENERIC_WRITE : FILE_WRITE_ATTRIBUTES)
+                   : make_relative(d->root, f->path, f->folder);
+    if (h == INVALID_HANDLE_VALUE)
+        return FALSE;
+    BOOL ok = !resize || (SetFilePointer(h, f->size, NULL, FILE_BEGIN) == f->size && SetEndOfFile(h));
+    ok = ok && metadata(h, f, attrs) && (!resize || FlushFileBuffers(h)) && identity(h, f, TRUE);
+    CloseHandle(h);
+    return ok;
+}
 static BOOL project(DISK *d)
 {
     INDEX *m = d->next;
@@ -71,43 +158,56 @@ static BOOL project(DISK *d)
     }
     if (!walk(d, 0, 0))
         return TRUE;
+    /* Directory entries and the two FATs can arrive in any order. Never
+       remove an old name until the entire new allocation map agrees. */
+    for (unsigned cl = 2; cl < d->base->cluster_limit; cl++)
+        if (d->links[cl] && !m->owner[cl])
+            return TRUE;
     for (unsigned i = 1; i < d->live->count; i++)
     {
         LEAF *old = d->live->files + i;
-        if (old->folder || prior(m, old, i))
+        if (prior(m, old, i))
             continue;
         unsigned n = old->first ? m->owner[old->first] : 0;
-        LEAF *newname = n ? m->files + n : NULL;
-        if (!newname && old->first && d->links[old->first])
-            return TRUE;
-        if (newname && (newname->folder || newname->first != old->first || prior(d->live, newname, n)))
-            newname = NULL;
-        if (!retire(d, old, newname))
+        if (!n)
+            continue;
+        LEAF *to = m->files + n;
+        if (to->folder != old->folder || to->first != old->first || prior(d->live, to, n) ||
+            !move_entry(d, old, to))
             return FALSE;
-        if (newname)
-            wcscpy(old->path, newname->path);
+    }
+    for (unsigned i = d->live->count; --i;)
+    {
+        LEAF *old = d->live->files + i;
+        if (!prior(m, old, i) && !retire(d, old, NULL))
+            return FALSE;
     }
     for (unsigned i = 1; i < m->count; i++)
     {
-        LEAF *f = m->files + i, *old = prior(d->live, f, i);
-        if (old && old->folder == f->folder && old->size == f->size)
+        LEAF *f = m->files + i;
+        if (!update(d, f, prior(d->live, f, i)))
+            return FALSE;
+    }
+    /* Directory sectors remain cached after projection. Release them
+       when RD frees their chain so the next owner gets ordinary writes. */
+    for (unsigned cl = 2; cl < d->base->cluster_limit; cl++)
+    {
+        unsigned old = d->live->owner[cl];
+        if (!old || m->owner[cl] || !d->live->files[old].folder)
             continue;
-        HANDLE h = old ? open_relative(d->root, f->path, GENERIC_WRITE) : make_relative(d->root, f->path, f->folder);
-        if (h == INVALID_HANDLE_VALUE)
+        unsigned spc = d->base->vbr[13], start = PART + datasector(d->base) + (cl - 2) * spc;
+        for (unsigned i = start; i < start + spc; i++)
         {
-            return FALSE;
+            free(d->pages[i]);
+            d->pages[i] = NULL;
         }
-        BOOL ok = f->folder || (SetFilePointer(h, f->size, 0, FILE_BEGIN) == f->size && SetEndOfFile(h));
-        CloseHandle(h);
-        if (!ok)
-            return FALSE;
     }
     d->next = d->live;
     d->live = m;
     d->unstable = FALSE;
     return TRUE;
 }
-static BOOL sync(DISK *d)
+static BOOL sync(DISK *d, BOOL final)
 {
     BOOL projecting = d->unstable;
     if (d->unstable && !project(d))
@@ -118,6 +218,11 @@ static BOOL sync(DISK *d)
     {
         unsigned j = d->pending[i], cl = cluster(d, j), n = d->live->owner[cl];
         LEAF *f = d->live->files + n;
+        if (!d->pages[j])
+        {
+            d->pending[i] = d->pending[--d->count];
+            continue;
+        }
         if (!n)
         {
             i++;
@@ -132,7 +237,7 @@ static BOOL sync(DISK *d)
                 i++;
                 continue;
             }
-            HANDLE h = open_relative(d->root, f->path, GENERIC_WRITE);
+            HANDLE h = edit(d, f, GENERIC_WRITE);
             if (h == INVALID_HANDLE_VALUE)
             {
                 return FALSE;
@@ -140,10 +245,11 @@ static BOOL sync(DISK *d)
             DWORD len = min(512, f->size - off), done;
             BOOL ok = SetFilePointer(h, off, NULL, FILE_BEGIN) == off && WriteFile(h, d->pages[j], len, &done, NULL) &&
                       done == len;
+            ok = ok && metadata(h, f, FALSE) && FlushFileBuffers(h) && identity(h, f, TRUE);
             CloseHandle(h);
             if (!ok)
                 return FALSE;
-            if (len < 512 && !projecting)
+            if (len < 512 && !projecting && !final)
             {
                 i++;
                 continue;
@@ -170,6 +276,11 @@ static void index_volume(DISK *d, VOLUME *v, HANDLE h)
         wcscpy(f->path, a->path);
         f->folder = !!(a->attrs & 16);
         f->size = a->size;
+        f->date = a->date;
+        f->time = a->time;
+        f->attrs = (BYTE)(a->attrs & 0x27);
+        f->id = a->id;
+        f->modified = a->modified;
         f->first = a->first;
     }
     memcpy(m->owner, v->owner, sizeof m->owner);
