@@ -2,35 +2,41 @@
 
 ## Current Work
 
-**Active: M0 T518 S7** Portable installation media
+**Active: M0 T518 S8** Clean Windows 1.01 and 2.03 installation
 
 ## Active Packet
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T518 S7 P1–P6 |
+| Identifier Mode | Numeric T518 S8 P1–P6 |
 | Candidate Proposal | [Directory boot](../proposals/proposal-directory-dos-boot-001.md) |
-| Admission And Approval | Owner approved S7. |
-| Objective | Portable native setup sources. |
+| Admission And Approval | Owner closed S7 and approved S8. |
+| Objective | Boot from fresh kits with automatic PEHOOK16 and usable desktops. |
 | Non-goals | Host, DOS and original media edits. |
-| Reference Baseline | ec36150210 |
-| Files And ABI Surface | Setup tooling, PEHOOK16, VDMBOOT guest multiplex and tests. |
+| Reference Baseline | afc7266168 |
+| Files And ABI Surface | Test observer, installation regression and documentation only. |
 | Applicable Rules | Source policy and targeted delivery. |
 | Verification | Read-only inputs and disposable kits. |
-| Expected Markers | Setup copies and rollback hashes. |
+| Expected Markers | Native receipts, saved file, cold restart and DOS return. |
 | Asset Needs | Owner media. |
 | Reporting Requirements | Per-release limits. |
 | Stop Conditions | Report unsupported setup actions before workarounds. |
-| Exit Criteria | Verify native setup flow. |
-| Original Owner Request | [S7](../etc/operations/t518-directory-boot.md) |
-| Similar-Issue Sweep | Eight profiles. |
+| Exit Criteria | Prove installation without post-install repairs on both releases. |
+| Original Owner Request | [S8](../etc/operations/t518-directory-boot.md) |
+| Similar-Issue Sweep | Both early Windows versions. |
 
-P1 inventory, P2 prepare, P3 restore, P4 native setup, P5 evidence.
-P6 owner approved adapting PEHOOK16 to S6 under original DOS. Preserve NTDOS.
+P1 fresh media, P2 1.01 setup, P3 2.03 setup, P4 input and file save,
+P5 native launch and return, P6 cold restart and evidence.
 
-[S7 evidence](../etc/evidence/t518-s7.md) records eight rollback passes.
-P4 remains open. In-place 1.01 passed input, End Session and cold restart.
-P6 verified native returns and denial on both installed desktops. S8 retains fresh installation and application checks.
+[S8 results](../etc/evidence/t518-s8.md) cover four fresh installations,
+input, saved text, native launch or refusal and cold return. 1.01 requires
+in-place hard disk assembly. 2.03 uses interactive installation.
+
+## S7 Closure Record
+
+Owner closed S7 at afc7266168. [Media and launch evidence](../etc/evidence/t518-s7.md)
+covers eight reversible sources and two installed desktops. Fresh early
+installations continue in S8. Other system installations remain separate.
 
 ## S6 Closure Record
 

@@ -136,3 +136,12 @@ node test\integration\vdmboot\verify-pe-return.mjs ^
   -DosRoot "<NEC DOS 3.30>" -WindowsRoot "<installed Windows directory>" ^
   -RunRoot "<fresh evidence directory under build>"
 ```
+
+For a clean installation replace -WindowsRoot with -Kit pointing to the
+fresh [prepared source](../../../docs/etc/evidence/t518-s8.md). Use
+-Version 101 or 203 with matching media. The test supplies only the
+three DOS system files, normal startup settings and a shutdown probe.
+It runs the original installer, checks the installed driver and startup
+entry before first boot and never repairs them. Test payloads XPROOF.EXE
+and CHECK.BAT exercise native execution and DOS status. A final cold
+boot checks the saved text and automatic launch again. Run serially.

@@ -114,6 +114,9 @@ Do not distribute guest media.
    type `CD \EWIN31` then `SETUP.EXE`. No host SETUP.CMD, setup PIF,
    automatic setup batch, /Q requirement or generated WIN.CMD launcher.
    The VDMBOOT kit needs no PEHOST.PIF.
+   [S8 evidence](../evidence/t518-s8.md) records a 1.01 limitation.
+   Interactive setup demands floppy input. Only the original in-place
+   /Q hard disk route passed. Do not claim interactive 1.01 support.
 3. Setup must copy and register applicable additions in the actual
    chosen Windows directory. Verify installed files and effective
    settings before first use, including the two enhanced VxDs. No

@@ -18,7 +18,9 @@ static BOOL type_setup_keys(const char *text)
         KEY_EVENT_RECORD *event=&pair[0].Event.KeyEvent;
         DWORD count;
         char c=*text++;
-        SHORT vk=VkKeyScanA(c);
+        /* ASCII record/unit separators encode setup menu up/down. */
+        SHORT vk=c=='\x1e'?VK_UP:c=='\x1f'?VK_DOWN:VkKeyScanA(c);
+        if(vk==VK_UP || vk==VK_DOWN)c=0;
         if(vk==-1){ok=FALSE;break;}
         pair[0].EventType=KEY_EVENT;
         event->bKeyDown=TRUE;
