@@ -1,11 +1,17 @@
 from pathlib import Path
 import csv,json,hashlib,sys,re
-base=Path(__file__).resolve().parent
+current='--p133' in sys.argv
+base=Path('build/p127') if current else Path(__file__).resolve().parent
 def load(f):return json.loads(f.read_text(encoding='utf-8-sig'))
 def sha(f):return hashlib.sha256(f.read_bytes()).hexdigest()
 exe=base/'pkg/system32/ntvdm.exe'
-assert sha(exe)=='767408291e8497ba09a7ab711855d9904098ed35bd8a3a44291322d52dd0991d'
+if current:
+ assert sha(exe)==sha(Path('build/p124/ntvdm.exe'))==sha(Path('build/p132/pkg/system32/ntvdm.exe'))
+else:assert sha(exe)=='767408291e8497ba09a7ab711855d9904098ed35bd8a3a44291322d52dd0991d'
 rows=[json.loads(s) for s in (base/'results.jsonl').read_text().splitlines()]
+if current:
+ names={leg+v for leg in ('disk','qc','qa','qu','qf') for v in ('95','98','ME')}
+ rows=[row for row in rows if row['name'] in names]
 receipts=[]
 for row in rows:
  n,k,v=row['name'],row['case'],row['os']
@@ -71,4 +77,4 @@ with (base/'matrix.tsv').open('w',newline='',encoding='utf-8') as f:
  w=csv.writer(f,delimiter='\t',lineterminator='\n')
  w.writerow(['run','os','scenario','status','total_sec','whp_activations','observed'])
  w.writerows(receipts)
-print('passed',sum(r[3]=='PASS' for r in receipts),'of',len(receipts),'including preparation attempts')
+print('passed',sum(r[3]=='PASS' for r in receipts),'of',len(receipts),'matrix cases' if current else 'including preparation attempts')

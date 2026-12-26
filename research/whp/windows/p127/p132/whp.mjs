@@ -1,8 +1,11 @@
+import {pathToFileURL} from 'node:url';
+import {resolve} from 'node:path';
+const testRoot=pathToFileURL(resolve('test')).href+'/';
 import {registerHooks} from "node:module";
 import {readFileSync} from "node:fs";
 process.env.WHP_EXPERIMENT_CPU="whp";
 registerHooks({load(url,context,next){
- if(!url.includes('/whp/test/')||!url.endsWith('.mjs'))return next(url,context);
+ if(!url.startsWith(testRoot)||!url.endsWith('.mjs'))return next(url,context);
  let source=readFileSync(new URL(url),'utf8');
  source=source.replaceAll("'assets/release'","'build/p132/addon'").replaceAll("'assets', 'release'","'build', 'p132', 'addon'");
  source=source.replaceAll("MVDM_OBSERVER_PRIVATE_DESKTOP:", "WHP_EXPERIMENT_CPU:'whp', MVDM_OBSERVER_PRIVATE_DESKTOP:");

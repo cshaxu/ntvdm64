@@ -1,0 +1,555 @@
+[
+  {
+    "guest": "95",
+    "disk": {
+      "detail": "hwnd=00a8 exit 0 WIN95 PM C=80 D=81 FILE=FAT BOOT=PRIVATE",
+      "cpuSha256": "cf2c78d344e31b81a1a61cdeec57423110a2366a2a8140a1d2414efd281a69b5",
+      "elapsedSec": 78.32,
+      "timerMask": 0,
+      "loopSamples": 0,
+      "events": [],
+      "apm": [
+        "return54 3e8:199d ax=0 bx=1 cx=3 dx=1970 ds=3e8 near=2e000000 0e197ea3 1970ba1f 0154c4c4 9919c4c4"
+      ],
+      "resetCount": 16
+    },
+    "qc": {
+      "detail": "source/captured 6050/6060ms cosine 0.999948, no dips, capture only",
+      "cpuSha256": "f0f23ff9cca56828696a14b484e2bd6fe30fe114663a8b0d8046e27bb826593c",
+      "elapsedSec": 29.4,
+      "timerMask": 0,
+      "loopSamples": 0,
+      "events": [],
+      "sound": {
+        "expectedMs": 6050,
+        "observedMs": 6060,
+        "dips": [],
+        "similarity": 0.9999479813250284
+      }
+    },
+    "qa": {
+      "detail": "version 4.00 Unicode root + LFN + exact bytes launch-to-receipt 14.529s receipt-to-return 19.885s exit 0",
+      "cpuSha256": "7b61e90ba2803c6e74eb1e94c40870622a14544f2ae19a3d3adf2b8099a3bd78",
+      "elapsedSec": 49.67,
+      "timerMask": 0,
+      "loopSamples": 0,
+      "events": [],
+      "faults": {
+        "changed": false,
+        "before": 0,
+        "after": 0
+      },
+      "synchronization": {
+        "indicator": true,
+        "initialIndicator": 1
+      },
+      "lfn": {
+        "passed": true,
+        "version": {
+          "major": 4,
+          "minor": 0
+        },
+        "requests": 51,
+        "successes": 45,
+        "receiptSha256": "E2A758E11F99194233B1C125734F2611DAFBF9CF2241A27B6C8807BC03AB506D",
+        "unicodeDirectory": "LFN API 中文",
+        "unicodeMappingRoot": true,
+        "exactBytes": true,
+        "deletedFileAbsent": true,
+        "scope": "Public API witness on preserved installed profile; not Setup acceptance"
+      }
+    },
+    "qu": {
+      "detail": "hwnd=00a8 exit 0 MT=1 up/down/up",
+      "cpuSha256": "8a546371e3c2f20b877737ca068b8c21941b0f7bdcba968356734d66eb75a7ba",
+      "elapsedSec": 89.58,
+      "timerMask": 0,
+      "loopSamples": 0,
+      "events": [],
+      "faults": {
+        "changed": false,
+        "before": 0,
+        "after": 0
+      },
+      "indicator": true,
+      "states": [
+        {
+          "x": 320,
+          "y": 240,
+          "pressed": false
+        },
+        {
+          "x": 15,
+          "y": 7,
+          "pressed": true
+        },
+        {
+          "x": 15,
+          "y": 7,
+          "pressed": false
+        }
+      ]
+    },
+    "qf": {
+      "detail": "hwnd=00a8 exit 0 fullscreen twice, same window WAV+MIDI, IOS, PDB, RMM, instance, LFN 65566 bytes",
+      "cpuSha256": "68ecfee5e6acb96fb3caf5a6ac916d58a85d2314f9dd5657b723f8259fb9ec77",
+      "elapsedSec": 132.69,
+      "timerMask": 0,
+      "loopSamples": 0,
+      "events": [],
+      "rendered": [
+        {
+          "result": "pass",
+          "version": "95",
+          "kind": "wav",
+          "mciOperations": 8,
+          "midiPort": -1,
+          "reopenRounds": 2,
+          "endpoint": "500Hz then1000Hz",
+          "probeSha256": "D261B14DD37FB7601B1AB41BAEDC32B25385C3A82C9E3C1911D91AEAC370B202",
+          "mediaSha256": "E89154D2EADA5C9B22B507C3A69E6D3802B90CEEE0AF5EB8718719C263536CD5",
+          "normalExit": true,
+          "knownExitOne": false,
+          "scope": "Installed guest MCI and rendered worker process tree"
+        },
+        {
+          "result": "pass",
+          "version": "95",
+          "kind": "midi",
+          "mciOperations": 8,
+          "midiPort": -1,
+          "reopenRounds": 2,
+          "endpoint": "500Hz then1000Hz",
+          "probeSha256": "D261B14DD37FB7601B1AB41BAEDC32B25385C3A82C9E3C1911D91AEAC370B202",
+          "mediaSha256": "179936ECE56F9A707F965056B1284B768B5AE89409AA499E3E3B5EF2F528E801",
+          "normalExit": true,
+          "knownExitOne": false,
+          "scope": "Installed guest MCI and rendered worker process tree"
+        }
+      ],
+      "drivers": {
+        "images": [
+          {
+            "name": "w9xcore.386",
+            "sha256": "013C5EBA55CD598DEF67F07454E153C63F7BFCE562AA0909F40B78FC012F00C5"
+          },
+          {
+            "name": "w9xlfn.386",
+            "sha256": "8E41C15D6CD736126AD0455A9A2FAB89D79ABAF17C6CCBDDBECB6A2FE94E4C27"
+          },
+          {
+            "name": "W9XLFN.DLL",
+            "sha256": "D0F509479C8E44E0E074BBB10B81A8EDBF022C06A29FF566BEBF9D131437507C"
+          },
+          {
+            "name": "insignia.386",
+            "sha256": "549B932003BEE2DC9411A9B679FF480EFDB25830B02895A73DAF306847055182"
+          }
+        ],
+        "mouseInstance": {
+          "registered": true,
+          "callback": true
+        },
+        "rmm": {
+          "ddt": 1,
+          "list": 1
+        },
+        "ios": {
+          "publications": 1,
+          "canariesIntact": true
+        },
+        "pdb": {
+          "readiness": 63,
+          "faults": 0,
+          "pspCalls": 14273
+        }
+      }
+    }
+  },
+  {
+    "guest": "98",
+    "disk": {
+      "detail": "P128 APM 5307h BX=1 CX=3 C/D read and write, 0 resets hwnd=0124 exit 0",
+      "cpuSha256": "632c624f03398d315614cd0ee7c7660f1fafb3cc86ff7db5a84ef2cdfbff8e8d",
+      "elapsedSec": 121.6,
+      "timerMask": 0,
+      "loopSamples": 0,
+      "events": [
+        "clock arm c0375da4 count 100000",
+        "clock enter c0375da4 ecx 100000 stamp 37c wait 187 map 8000",
+        "clock irq 50 at c0375da4 ecx 100000"
+      ],
+      "apm": [
+        "return54 3e8:199d ax=0 bx=1 cx=3 dx=1970 ds=3e8 near=2e000000 0e197ea3 1970ba1f 0154c4c4 9919c4c4"
+      ],
+      "resetCount": 0
+    },
+    "qc": {
+      "detail": "source/captured 7820/7780ms cosine 0.964311, no dips, capture only",
+      "cpuSha256": "9cfe661dccdf14a330a1a29c94a606733f48c555db31f5639629a152314627d1",
+      "elapsedSec": 48.69,
+      "timerMask": 0,
+      "loopSamples": 0,
+      "events": [
+        "clock arm c0375da4 count 100000",
+        "clock enter c0375da4 ecx 100000 stamp 387 wait 156 map 8000",
+        "clock irq 50 at c0375da4 ecx 100000"
+      ],
+      "sound": {
+        "expectedMs": 7820,
+        "observedMs": 7780,
+        "dips": [],
+        "similarity": 0.964310676657117
+      }
+    },
+    "qa": {
+      "detail": "version 4.10 Unicode root + LFN + exact bytes launch-to-receipt 37.973s receipt-to-return 20.782s exit 0",
+      "cpuSha256": "197722cc05216794ba797a7a6206f2d89c2a780f931a55b0d20e119969d2525e",
+      "elapsedSec": 77.61,
+      "timerMask": 0,
+      "loopSamples": 0,
+      "events": [
+        "clock arm c0375da4 count 100000",
+        "clock enter c0375da4 ecx 100000 stamp 41e wait 125 map 8000",
+        "clock irq 50 at c0375da4 ecx 100000"
+      ],
+      "faults": {
+        "changed": false,
+        "before": 0,
+        "after": 0
+      },
+      "synchronization": {
+        "indicator": true,
+        "initialIndicator": 1
+      },
+      "lfn": {
+        "passed": true,
+        "version": {
+          "major": 4,
+          "minor": 10
+        },
+        "requests": 25,
+        "successes": 21,
+        "receiptSha256": "ACDCF9E88929AACD21F63303620EA3617CD5246C753A34F546A9A5C705B46E90",
+        "unicodeDirectory": "LFN API 中文",
+        "unicodeMappingRoot": true,
+        "exactBytes": true,
+        "deletedFileAbsent": true,
+        "scope": "Public API witness on preserved installed profile; not Setup acceptance"
+      }
+    },
+    "qu": {
+      "detail": "hwnd=0124 exit 0 MT=1 up/down/up",
+      "cpuSha256": "b8eaa50a8c5be2fd5eff3dfa5dbb26547d1301f52727db1a5c6d70ecd1a38d84",
+      "elapsedSec": 128.31,
+      "timerMask": 0,
+      "loopSamples": 0,
+      "events": [
+        "clock arm c0375da4 count 100000",
+        "clock enter c0375da4 ecx 100000 stamp 3f1 wait 188 map 8000",
+        "clock irq 50 at c0375da4 ecx 100000"
+      ],
+      "faults": {
+        "changed": false,
+        "before": 0,
+        "after": 0
+      },
+      "indicator": true,
+      "states": [
+        {
+          "x": 320,
+          "y": 240,
+          "pressed": false
+        },
+        {
+          "x": 15,
+          "y": 7,
+          "pressed": true
+        },
+        {
+          "x": 15,
+          "y": 7,
+          "pressed": false
+        }
+      ]
+    },
+    "qf": {
+      "detail": "hwnd=0124 exit 0 fullscreen twice, same window WAV+MIDI, IOS, PDB, RMM, instance, LFN 65566 bytes",
+      "cpuSha256": "c1cfa513d0306a2a52ef55f994e259ec221b99c7c5671a559cd0f852ef03ed07",
+      "elapsedSec": 169.95,
+      "timerMask": 0,
+      "loopSamples": 0,
+      "events": [
+        "clock arm c0375da4 count 100000",
+        "clock enter c0375da4 ecx 100000 stamp 371 wait 141 map 8000",
+        "clock irq 50 at c0375da4 ecx 100000"
+      ],
+      "privateSettings": {
+        "before": "HIVE\t7a3b00d242e15edb399677e5d578d1e181c845bca91df460aef9a2b375f182f4\tCREG",
+        "device": "Roland MPU-401",
+        "auto": false,
+        "after": "f39d0f4a9438d6f24c37d63da87d956e96f1cd99af66607bda86d3efa394033f"
+      },
+      "rendered": [
+        {
+          "result": "pass",
+          "version": "95",
+          "kind": "wav",
+          "mciOperations": 8,
+          "midiPort": -1,
+          "reopenRounds": 2,
+          "endpoint": "500Hz then1000Hz",
+          "probeSha256": "D5A88539BA5DB82864B8FFA7CA5D3A9B775F434D76F376DAB5E9E693267CE1CD",
+          "mediaSha256": "E89154D2EADA5C9B22B507C3A69E6D3802B90CEEE0AF5EB8718719C263536CD5",
+          "normalExit": true,
+          "knownExitOne": false,
+          "scope": "Installed guest MCI and rendered worker process tree"
+        },
+        {
+          "result": "pass",
+          "version": "95",
+          "kind": "midi",
+          "mciOperations": 8,
+          "midiPort": -1,
+          "reopenRounds": 2,
+          "endpoint": "500Hz then1000Hz",
+          "probeSha256": "D5A88539BA5DB82864B8FFA7CA5D3A9B775F434D76F376DAB5E9E693267CE1CD",
+          "mediaSha256": "179936ECE56F9A707F965056B1284B768B5AE89409AA499E3E3B5EF2F528E801",
+          "normalExit": true,
+          "knownExitOne": false,
+          "scope": "Installed guest MCI and rendered worker process tree"
+        }
+      ],
+      "drivers": {
+        "images": [
+          {
+            "name": "w9xcore.386",
+            "sha256": "013C5EBA55CD598DEF67F07454E153C63F7BFCE562AA0909F40B78FC012F00C5"
+          },
+          {
+            "name": "w9xlfn.386",
+            "sha256": "8E41C15D6CD736126AD0455A9A2FAB89D79ABAF17C6CCBDDBECB6A2FE94E4C27"
+          },
+          {
+            "name": "W9XLFN.DLL",
+            "sha256": "D0F509479C8E44E0E074BBB10B81A8EDBF022C06A29FF566BEBF9D131437507C"
+          },
+          {
+            "name": "insignia.386",
+            "sha256": "549B932003BEE2DC9411A9B679FF480EFDB25830B02895A73DAF306847055182"
+          }
+        ],
+        "mouseInstance": {
+          "registered": true,
+          "callback": true
+        },
+        "rmm": {
+          "ddt": 1,
+          "list": 1
+        },
+        "ios": {
+          "publications": 1,
+          "canariesIntact": true
+        },
+        "pdb": {
+          "readiness": 63,
+          "faults": 0,
+          "pspCalls": 12799
+        }
+      }
+    }
+  },
+  {
+    "guest": "ME",
+    "disk": {
+      "detail": "P128 APM 5307h BX=1 CX=3 C/D read and write, 0 resets hwnd=012c exit 0",
+      "cpuSha256": "f42ad3044d8d3d8c24cb71d902f75c566b14f6f82a90556ea69f4dc56e0ac427",
+      "elapsedSec": 99.09,
+      "timerMask": 0,
+      "loopSamples": 0,
+      "events": [
+        "clock arm c0377fe0 count 100000",
+        "clock enter c0377fe0 ecx 100000 stamp 341 wait 125 map 8000",
+        "clock irq 50 at c0377fe0 ecx 100000"
+      ],
+      "apm": [
+        "return54 3e8:199d ax=0 bx=1 cx=3 dx=1970 ds=3e8 near=2e000000 0e197ea3 1970ba1f 0154c4c4 9919c4c4"
+      ],
+      "resetCount": 0
+    },
+    "qc": {
+      "detail": "source/captured 5460/5520ms cosine 0.998026, no dips, capture only",
+      "cpuSha256": "28008f81c3c3435480248b80fcc13308c25d9fe63b0570f68c19f9ac73cc20f9",
+      "elapsedSec": 33.48,
+      "timerMask": 0,
+      "loopSamples": 0,
+      "events": [
+        "clock arm c0377fe0 count 100000",
+        "clock enter c0377fe0 ecx 100000 stamp 338 wait 172 map 8000",
+        "clock irq 50 at c0377fe0 ecx 100000"
+      ],
+      "sound": {
+        "expectedMs": 5460,
+        "observedMs": 5520,
+        "dips": [],
+        "similarity": 0.9980259892048366
+      }
+    },
+    "qa": {
+      "detail": "version 4.90 Unicode root + LFN + exact bytes launch-to-receipt 18.332s receipt-to-return 12.864s exit 0",
+      "cpuSha256": "56aff129420ae4c328f26b61a43169bff396ba7f32ca4d05539a4544b76f0811",
+      "elapsedSec": 49.05,
+      "timerMask": 0,
+      "loopSamples": 0,
+      "events": [
+        "clock arm c0377fe0 count 100000",
+        "clock enter c0377fe0 ecx 100000 stamp 33b wait 156 map 8000",
+        "clock irq 50 at c0377fe0 ecx 100000"
+      ],
+      "faults": {
+        "changed": false,
+        "before": 587,
+        "after": 587
+      },
+      "synchronization": {
+        "indicator": true,
+        "initialIndicator": 0
+      },
+      "lfn": {
+        "passed": true,
+        "version": {
+          "major": 4,
+          "minor": 90
+        },
+        "requests": 177,
+        "successes": 155,
+        "receiptSha256": "614E5076F7F1FA68D5BE4EE2294C54A83A5E08DFFFC30D898E2EA8EBA05F9841",
+        "unicodeDirectory": "LFN API 中文",
+        "unicodeMappingRoot": true,
+        "exactBytes": true,
+        "deletedFileAbsent": true,
+        "scope": "Public API witness on preserved installed profile; not Setup acceptance"
+      }
+    },
+    "qu": {
+      "detail": "hwnd=012c exit 0 MT=1 up/down/up",
+      "cpuSha256": "dbaa892005d8dd52214fb804e9d94322e5f7d5e4cfb0eac8d4199d710e6f1059",
+      "elapsedSec": 102.12,
+      "timerMask": 0,
+      "loopSamples": 0,
+      "events": [
+        "clock arm c0377fe0 count 100000",
+        "clock enter c0377fe0 ecx 100000 stamp 338 wait 187 map 8000",
+        "clock irq 50 at c0377fe0 ecx 100000"
+      ],
+      "faults": {
+        "changed": false,
+        "before": 587,
+        "after": 587
+      },
+      "indicator": true,
+      "states": [
+        {
+          "x": 320,
+          "y": 240,
+          "pressed": false
+        },
+        {
+          "x": 334,
+          "y": 206,
+          "pressed": true
+        },
+        {
+          "x": 334,
+          "y": 206,
+          "pressed": false
+        }
+      ]
+    },
+    "qf": {
+      "detail": "hwnd=012c exit 0 fullscreen twice, same window WAV+MIDI, IOS, PDB, RMM, instance, LFN 65566 bytes",
+      "cpuSha256": "59df11459ef566b937a84d8ba097a854440048dcc751de7073dad2a27b982931",
+      "elapsedSec": 161.16,
+      "timerMask": 0,
+      "loopSamples": 0,
+      "events": [
+        "clock arm c0377fe0 count 100000",
+        "clock enter c0377fe0 ecx 100000 stamp 3ef wait 203 map 8000",
+        "clock irq 50 at c0377fe0 ecx 100000"
+      ],
+      "privateSettings": {
+        "before": "HIVE\tad4c8ba65029b7de421cbc3457653d9ae4603d59f390e779d3fb0d240e879726\tCREG",
+        "device": "Roland MPU-401",
+        "auto": false,
+        "after": "b02d1ab48d1fe3d3324c4f77a299102cca896b991c724a3941888fe069b32706"
+      },
+      "rendered": [
+        {
+          "result": "pass",
+          "version": "95",
+          "kind": "wav",
+          "mciOperations": 8,
+          "midiPort": -1,
+          "reopenRounds": 2,
+          "endpoint": "500Hz then1000Hz",
+          "probeSha256": "C1A29F2222FEE5D081286598B467981678D92E12BD7AF0D4BEBBE8F06CFE0011",
+          "mediaSha256": "E89154D2EADA5C9B22B507C3A69E6D3802B90CEEE0AF5EB8718719C263536CD5",
+          "normalExit": true,
+          "knownExitOne": false,
+          "scope": "Installed guest MCI and rendered worker process tree"
+        },
+        {
+          "result": "pass",
+          "version": "95",
+          "kind": "midi",
+          "mciOperations": 8,
+          "midiPort": -1,
+          "reopenRounds": 2,
+          "endpoint": "500Hz then1000Hz",
+          "probeSha256": "C1A29F2222FEE5D081286598B467981678D92E12BD7AF0D4BEBBE8F06CFE0011",
+          "mediaSha256": "179936ECE56F9A707F965056B1284B768B5AE89409AA499E3E3B5EF2F528E801",
+          "normalExit": true,
+          "knownExitOne": false,
+          "scope": "Installed guest MCI and rendered worker process tree"
+        }
+      ],
+      "drivers": {
+        "images": [
+          {
+            "name": "w9xcore.386",
+            "sha256": "013C5EBA55CD598DEF67F07454E153C63F7BFCE562AA0909F40B78FC012F00C5"
+          },
+          {
+            "name": "w9xlfn.386",
+            "sha256": "8E41C15D6CD736126AD0455A9A2FAB89D79ABAF17C6CCBDDBECB6A2FE94E4C27"
+          },
+          {
+            "name": "W9XLFN.DLL",
+            "sha256": "D0F509479C8E44E0E074BBB10B81A8EDBF022C06A29FF566BEBF9D131437507C"
+          },
+          {
+            "name": "insignia.386",
+            "sha256": "549B932003BEE2DC9411A9B679FF480EFDB25830B02895A73DAF306847055182"
+          }
+        ],
+        "mouseInstance": {
+          "registered": true,
+          "callback": true
+        },
+        "rmm": {
+          "ddt": 1,
+          "list": 1
+        },
+        "ios": {
+          "publications": 1,
+          "canariesIntact": true
+        },
+        "pdb": {
+          "readiness": 63,
+          "faults": 0,
+          "pspCalls": 18783
+        }
+      }
+    }
+  }
+]

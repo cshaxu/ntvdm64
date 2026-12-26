@@ -15,16 +15,9 @@ static void note(const char*fmt,...){
 static volatile int stage,lastport;
 extern LARGE_INTEGER qevNextDueTime;
 extern void host_TimeStamp(PLARGE_INTEGER);
-static HANDLE whp_due, slice_due, pause_due;
-static volatile LONG clock_only;
-static void watch_clock_only(BOOL enabled){
- if(InterlockedExchange(&clock_only,enabled)==enabled)return;
- if(enabled){
-   LARGE_INTEGER next;next.QuadPart=-1000;
-   SetWaitableTimer(slice_due,&next,0,NULL,NULL,FALSE);
- }else CancelWaitableTimer(slice_due);
-}
-static int sliced;
+static HANDLE whp_due, pause_due;
+static BOOL awaiting_irq;
+static UINT32 delay_ip;
 static void ev_update(unsigned on){
  if(!whp_due)return;
  if(!on){CancelWaitableTimer(whp_due);return;}
@@ -35,16 +28,7 @@ static void ev_update(unsigned on){
 }
 static DWORD WINAPI watcher(void *unused){
  while(1){
-  HANDLE waits[]={whp_due,slice_due};
-  DWORD result=WaitForMultipleObjects(2,waits,FALSE,1800);
-  if(result==WAIT_OBJECT_0+1){
-   if(clock_only){
-     if(ready&&stage==1)WHvCancelRunVirtualProcessor(hv,0,0);
-     LARGE_INTEGER next;next.QuadPart=-1000;
-     SetWaitableTimer(slice_due,&next,0,NULL,NULL,FALSE);
-   }
-   continue;
-  }
+  DWORD result=WaitForSingleObject(whp_due,1800);
   if(result==WAIT_OBJECT_0){
    if(ready)WHvCancelRunVirtualProcessor(hv,0,0);
    continue;
@@ -60,18 +44,17 @@ static LONG CALLBACK errortrace(EXCEPTION_POINTERS *e){
  return EXCEPTION_CONTINUE_SEARCH;
 }
 static void whp_start(void){AddVectoredExceptionHandler(1,errortrace);char mode[16]={0};GetEnvironmentVariableA("WHP_EXPERIMENT_CPU",mode,sizeof mode);use_whp=!strcmp(mode,"whp");if(use_whp){
- slice_due=CreateWaitableTimerExW(NULL,NULL,2,TIMER_ALL_ACCESS);
  pause_due=CreateWaitableTimerExW(NULL,NULL,2,TIMER_ALL_ACCESS);
  whp_due=CreateWaitableTimerExW(NULL,NULL,2,TIMER_ALL_ACCESS);
- if(!pause_due||!slice_due||!whp_due||!QueueUserWorkItem(watcher,NULL,WT_EXECUTELONGFUNCTION))ExitProcess(87);
+ if(!pause_due||!whp_due||!QueueUserWorkItem(watcher,NULL,WT_EXECUTELONGFUNCTION))ExitProcess(87);
  }note("engine %s",use_whp?"whp":"ccpu");}
 static void whp_wake(void){mvdm_softpc_ccpu_wait_signal();if(ready)WHvCancelRunVirtualProcessor(hv,0,0);}
-static void whp_end(void){if(hv){ready=0;WHvDeleteVirtualProcessor(hv,0);WHvDeletePartition(hv);hv=NULL;}}
+static void whp_end(void){if(hv){delay_ip=0;awaiting_irq=FALSE;ready=0;WHvDeleteVirtualProcessor(hv,0);WHvDeletePartition(hv);hv=NULL;}}
 static void whp_reset(void){if(hv)note("reset at %d",seq);whp_end();}
 extern IU32 Length_of_M_area;
 #include "mm.inc"
 static void bootvp(void){
- UINT32 one=1; UINT64 mask=65;WHV_EXTENDED_VM_EXITS exits={0};exits.ExceptionExit=1;exits.X64CpuidExit=0;
+ UINT32 one=1; UINT64 mask=67;WHV_EXTENDED_VM_EXITS exits={0};exits.ExceptionExit=1;exits.X64CpuidExit=0;
  note("boot %p %x %x",CCPU_M,Length_of_M_area,SasWrapMask);
  H(WHvCreatePartition(&hv));
  H(WHvSetPartitionProperty(hv,WHvPartitionPropertyCodeProcessorCount,&one,sizeof one));
@@ -99,6 +82,48 @@ static int bulk_op(void){
 }
 extern LARGE_INTEGER qevNextDueTime;
 extern void host_TimeStamp(PLARGE_INTEGER);
+/* A high-speed VP can complete an entire counted delay between host timer
+ * samples. Observe entry once, rather than sampling RIP. IRQ handlers also
+ * write the PIC mask, so their OUTs must not cancel the caller's stop. */
+static WHV_REGISTER_NAME clock_regs[]={WHvX64RegisterDr0,WHvX64RegisterDr6,WHvX64RegisterDr7};
+static WHV_REGISTER_VALUE saved_debug[3];
+static UINT32 delay_count;
+static ULONGLONG armed_at;
+static BOOL release_delay(void){
+ WHV_REGISTER_VALUE cur[3];
+ H(WHvGetVirtualProcessorRegisters(hv,0,clock_regs,3,cur));
+ UINT32 ip=delay_ip;delay_ip=0;
+ if(cur[0].Reg64!=ip||cur[2].Reg64!=(saved_debug[2].Reg64|2))return FALSE;
+ H(WHvSetVirtualProcessorRegisters(hv,0,clock_regs,3,saved_debug));
+ return (cur[1].Reg64&1)!=0;
+}
+static void timer_mask(BOOL only){
+ UINT32 ip=GET_CS_BASE()+GET_EIP();
+ if(delay_ip){
+  if(ip-delay_ip<48||GetTickCount64()-armed_at>500)release_delay();
+  else return;
+ }
+ if(!only||!GET_SR_AR_X(CS_REG)||GET_CPL()||(c_getEFLAGS()&0x100))return;
+ WHV_TRANSLATE_GVA_RESULT tr;UINT64 pa;
+ if((ip&4095)>4096-48||FAILED(WHvTranslateGva(hv,0,ip,WHvTranslateGvaFlagValidateExecute,&tr,&pa))||
+    tr.ResultCode||pa+48>Length_of_M_area)return;
+ const BYTE *b=CCPU_M+pa;
+ for(unsigned j=0;j<=40;++j){
+  if(b[j]!=0xb9)continue;  /* MOV ECX,n / optional NOP / LOOP $ */
+  UINT32 count;memcpy(&count,b+j+1,4);
+  unsigned off=j+5+(b[j+5]==0x90);
+  if(count<0x4000||b[off]!=0xe2||b[off+1]!=0xfe)continue;
+  H(WHvGetVirtualProcessorRegisters(hv,0,clock_regs,3,saved_debug));
+  if(saved_debug[2].Reg64&0xf20ff)return;
+  WHV_REGISTER_VALUE armed[3];memcpy(armed,saved_debug,sizeof armed);
+  delay_ip=ip+off;delay_count=count;armed_at=GetTickCount64();
+  armed[0].Reg64=delay_ip;armed[1].Reg64&=~1ull;armed[2].Reg64|=2;
+  H(WHvSetVirtualProcessorRegisters(hv,0,clock_regs,3,armed));
+  note("clock arm %x count %x",delay_ip,count);
+  break;
+ }
+}
+
 static void whp_execute(ISM32 step){
  if(!ready)bootvp();
  /* biosDoInst supplies a flat, potentially >64K EDX with DS=0. For the
@@ -138,6 +163,7 @@ static void whp_execute(ISM32 step){
   if(!blocked&&GET_IF()&&c_cpu_take_event(CPU_HW_INT_MASK)){
    IU32 hook;IU16 vec=ica_intack(&hook);
    {static int count[256];if(vec<256&&(++count[vec]<=6||!(count[vec]%32)))note("irq vec=%x n=%d",vec,count[vec]);}
+   if(awaiting_irq){note("clock irq %x at %x ecx %x",vec,GET_EIP(),GET_ECX());awaiting_irq=FALSE;}
    int taken=vec!=65535&&host_hwint_hook(vec);
    if(GET_PE()&&vec!=65535&&vec!=0x50){static int q;if(q++<180)note("ack %x taken %d %x:%x f%x sp%x",vec,taken,GET_CS_SELECTOR(),GET_EIP(),c_getEFLAGS(),GET_ESP());}
    if(vec!=65535&&!taken){if(!GET_PE()){EXT=EXTERNAL;do_intrupt(vec,FALSE,FALSE,0);}else{WHV_REGISTER_NAME n=WHvRegisterPendingInterruption;WHV_REGISTER_VALUE p={0};
@@ -318,26 +344,6 @@ sync_after_exit:;
   if(handled)continue;
   switch(e.ExitReason){
   case WHvRunVpExitReasonCanceled:
-    if(clock_only){
-      /* The saved IF may predate an IRET inside this VP run. Inspect the
-         live instruction only after the cancel. A long LOOP-to-self is
-         a delay, not productive work. Charge elapsed time to that loop
-         without skipping its instructions or editing the guest clock. */
-      WHV_TRANSLATE_GVA_RESULT tr;UINT64 addr;
-      UINT32 ip=GET_CS_BASE()+GET_EIP();
-      if(GET_IF()&&GET_PE()&&!GET_VM()&&GET_ECX()>=0x4000&&(ip&4095)<4095&&
-         SUCCEEDED(WHvTranslateGva(hv,0,ip,WHvTranslateGvaFlagValidateExecute,&tr,&addr))&&
-         !tr.ResultCode&&addr+2<=Length_of_M_area&&CCPU_M[addr]==0xe2&&CCPU_M[addr+1]==0xfe){
-        static UINT32 prev_ip,prev_count;
-        UINT32 count=GET_SR_AR_X(CS_REG)?GET_ECX():GET_CX();
-        if(count>=0x4000&&(prev_ip!=ip||prev_count<=count)){
-          LARGE_INTEGER tm;tm.QuadPart=-110000;
-          if(++sliced<40)note("spin %x:%x count %x delay %d",GET_CS_SELECTOR(),GET_EIP(),count,(int)-tm.QuadPart);
-          if(SetWaitableTimer(pause_due,&tm,0,NULL,NULL,FALSE))WaitForSingleObject(pause_due,50);
-        }
-        prev_ip=ip;prev_count=count;
-      }
-    }
     break;
   case WHvRunVpExitReasonX64InterruptWindow:break;
   case WHvRunVpExitReasonX64Halt:
@@ -388,8 +394,7 @@ sync_after_exit:;
         Use live PIC state, never the guest build, CS, or EIP. */
      extern VDMVIRTUALICA VirtualIca[];
      BOOL enabled=GET_PE()&&!GET_VM()&&VirtualIca[0].ica_imr==0xfe;
-     if(enabled&&!clock_only){static int logs;if(++logs<12)note("timer-only %x:%x",GET_CS_SELECTOR(),GET_EIP());}
-     watch_clock_only(enabled);
+     timer_mask(enabled);
    }
    /* A newly armed sub-millisecond device completion must run before
       the next unbounded VP slice. Use the existing device deadline. */
@@ -423,6 +428,23 @@ sync_after_exit:;
    SET_EIP(GET_EIP()+e.VpContext.InstructionLength);break;
   }
   case WHvRunVpExitReasonException:{
+   if(e.VpException.ExceptionType==1){
+    if(delay_ip&&GET_CS_BASE()+GET_EIP()==delay_ip&&release_delay()){
+      if(GET_IF()&&GET_ECX()==delay_count){
+       /* Resume through normal PIC acknowledgement. Never skip the LOOP,
+        * change the time reading, or repair a divide in the guest. */
+       ULONGLONG start=GetTickCount64();
+       awaiting_irq=TRUE;
+       while(!(cpu_interrupt_map&(CPU_HW_INT_MASK|CPU_RESET_EXCEPTION_MASK))&&GetTickCount64()-start<125)
+         mvdm_softpc_ccpu_wait_for_event();
+       note("clock enter %x ecx %x stamp %x wait %u map %x",GET_EIP(),GET_ECX(),GET_EDX(),(unsigned)(GetTickCount64()-start),cpu_interrupt_map);
+      }
+      break;
+    }
+    WHV_REGISTER_NAME r=WHvRegisterPendingEvent;WHV_REGISTER_VALUE z={0};
+    z.ExceptionEvent.EventPending=1;z.ExceptionEvent.Vector=1;
+    H(WHvSetVirtualProcessorRegisters(hv,0,&r,1,&z));break;
+   }
    if(!e.VpException.ExceptionType){
     WHV_TRANSLATE_GVA_RESULT tx;UINT64 at;
     H(WHvTranslateGva(hv,0,GET_CS_BASE()+GET_EIP(),WHvTranslateGvaFlagValidateRead,&tx,&at));
@@ -463,6 +485,9 @@ sync_after_exit:;
      unsigned nr=op[2],bx=GET_BX(),sub=* (op+3);
      static unsigned vh; int watch=(nr==0x58 && ++vh<30);
      watch=nr==0x58&&!sub;if(watch)note("vdd before %d:%x ax=%x bx=%x ds=%x si=%x",seq,sub,GET_AX(),bx,GET_DS_SELECTOR(),GET_SI());
+     if(nr==0x54&&sub==1&&at>=16){
+      note("return54 %x:%x ax=%x bx=%x cx=%x dx=%x ds=%x near=%08x %08x %08x %08x %08x",GET_CS_SELECTOR(),GET_EIP()-3,GET_AX(),GET_BX(),GET_CX(),GET_DX(),GET_DS_SELECTOR(),*(unsigned*)(op-12),*(unsigned*)(op-8),*(unsigned*)(op-4),*(unsigned*)op,*(unsigned*)(op+4));
+     }
      in_C=1;bop(nr);in_C=0;
      if(watch)note("vdd after %d ax=%x cf=%d",seq,GET_AX(),GET_CF());
    }

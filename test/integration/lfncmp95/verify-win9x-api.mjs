@@ -1,3 +1,4 @@
+import {startsIndicator, faultWitness} from '../observation/w9x-indicator.mjs';
 import {selectWin9xCpu} from '../setup/win9x-cpu.mjs';
 import {stageWin9x} from '../setup/stage-win9x.mjs';
 import fs from 'node:fs';
@@ -43,6 +44,9 @@ let stageUsed;
 await withWin9xRuntime(fs.realpathSync(PackageRoot),observer,source,out,run,async(stage,binary,drive,win)=>{
  stageUsed=stage;
  const patch=path.join(win,'PATCH');
+ const faults=timed && faultWitness(win,out);
+ const indicator=timed && startsIndicator(win,addonRoot);
+ if(indicator)fs.writeFileSync(path.join(drive,'LFNIND.FLG'),'',{flag:'wx'});
  const dependencies=fs.readdirSync(patch).filter(n=>/\.(sys|dll|386|com|exe|cmd)$/i.test(n)).map(n=>({name:n,sha256:hashFile(path.join(patch,n))}));
  const images=await stageWin9x(stage,win,addonRoot,CompatDriver,run);
  const compatSha256=hashFile(path.join(patch,'w9xcore.sys'));
@@ -86,7 +90,8 @@ await withWin9xRuntime(fs.realpathSync(PackageRoot),observer,source,out,run,asyn
    const returnedMs=fs.statSync(returned).birthtimeMs;
    assert.equal(fs.readFileSync(returned,'ascii').trim(),'0','Guest launcher status');
    assert(started<=birthtimeMs && birthtimeMs<=mtimeMs && mtimeMs<=returnedMs && returnedMs<=ended+1);
-   writeJson(path.join(out,'timing.json'),{started,birthtimeMs,mtimeMs,returnedMs,ended});
+   const initialIndicator=fs.readFileSync(file).readUInt32LE(40);
+   writeJson(path.join(out,'timing.json'),{started,birthtimeMs,mtimeMs,returnedMs,ended,indicator,initialIndicator});
    const status=fs.readFileSync(path.join(out,'observer.txt'),'utf8').split(/\r?\n/);
    assert(result.result.exit===0 && status.includes('result=exited') && status.includes('exit=0x00000000'),'Missing normal guest return');
    assert.equal(fs.readFileSync(file).readUInt32LE(36),1,'Missing desktop witness');
@@ -102,6 +107,7 @@ await withWin9xRuntime(fs.realpathSync(PackageRoot),observer,source,out,run,asyn
    fs.mkdirSync(retained);
    for(const name of fs.readdirSync(drive).filter(name=>/^LFN/i.test(name)))
     fs.cpSync(path.join(drive,name),path.join(retained,name),{recursive:true});
+   faults();
   }else await run(copy,[drive,retained],'retained-copy');
  }
 });

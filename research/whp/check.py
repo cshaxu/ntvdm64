@@ -60,4 +60,43 @@ if '--probes' in sys.argv:
             assert hashlib.sha256(data).hexdigest() == artifact['sha256'], name
     print('Six NASM probes match the archived guest binaries')
 print('Archive consistent. P124: 15 cases + 8 apps. P127-P132: 44 attempts, final 12/15.')
-print('Recorded timeouts:', ', '.join(sorted(failures)))
+print('Historical timeouts:', ', '.join(sorted(failures)))
+
+now = here / 'windows/p133'
+diagnosis = read(now / 'diagnosis.json')
+assert diagnosis['base98']['clock'][-1] == read(archive / 'failures/qu98.json')['events'][-1]
+assert diagnosis['diagME']['mouse'] == diagnosis['quME']['mouse']
+assert all(value['hex'] == diagnosis['diagME']['mouse'][name]
+           for name, value in read(archive / 'failures/quME.json')['receipts'].items())
+assert {'EIP=bff71367', 'EDX=00000000'} <= set(diagnosis['diagME']['fault']['registers'])
+rows = table(now / 'matrix.tsv', 'run')
+samples = [json.loads(line) for line in (now / 'attempts.jsonl').read_text().splitlines()]
+runs = {item['name']: item for item in samples}
+assert len(runs) == len(samples) and len(rows) == 15
+by_os = {item['guest']: item for item in read(now / 'observed.json')}
+assert by_os.keys() == guests.keys()
+for os, sample in by_os.items():
+    for leg in ('disk', 'qc', 'qa', 'qu', 'qf'):
+        key = leg + os
+        value, row, run = sample[leg], rows[key], runs[key]
+        assert row['status'] == 'PASS' and row['os'] == os == run['os']
+        assert row['scenario'] == run['case'] and row['observed'] == value['detail']
+        assert float(row['total_sec']) == value['elapsedSec'] == run['sec']
+        assert (run['whp'], run['ccpu'], run['exit']) == (1, 0, 0)
+        if os != '95':
+            arm, enter, tick = value['events']
+            address = arm.split()[2]
+            assert enter.startswith('clock enter ' + address + ' ecx 100000 ')
+            assert tick == 'clock irq 50 at ' + address + ' ecx 100000'
+        if leg in ('qa', 'qu'):
+            log = value['faults']
+            assert not log['changed'] and log['before'] == log['after']
+    assert sample['qa']['lfn']['passed'] and 'exit 0' in sample['qa']['detail']
+    assert [s['pressed'] for s in sample['qu']['states']] == [False, True, False]
+    assert not sample['qc']['sound']['dips'] and sample['qc']['sound']['similarity'] >= .95
+    assert all(case['normalExit'] for case in sample['qf']['rendered'])
+    if os == '95':
+        assert sample['disk']['resetCount'] == 16
+    else:
+        assert sample['disk']['resetCount'] == 0 and sample['disk']['apm']
+print('P133 WHP: 15/15 archived checks consistent.')

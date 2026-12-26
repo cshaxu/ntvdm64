@@ -1,4 +1,4 @@
-import { startsIndicator } from './w9x-indicator.mjs';
+import { startsIndicator, faultWitness } from './w9x-indicator.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -42,12 +42,14 @@ try {
     assert.equal(compiled.exit, 0, 'Mouse witness assembly failed');
     const files = ['MREADY.BIN', 'MDOWN.BIN', 'MUP.BIN'];
     for (const name of files) assert(!fs.existsSync(patch(name)), 'Stale receipt ' + name);
+    const faults = faultWitness(install, out);
     const matrix = await runPreparedWindowsDesktop({ PackageRoot, InstallRoot: install, Observer: observer,
         Case: '386-dosonly0', Windows95: true, WindowsProbeImage: image, OutputRoot: log('runtime'),
         RuntimeWatch: createWindowsMouseWitness(install, out, observer), TimeoutMs: 180000,
         TimeoutSurface: path.join(repo, 'build/.ninja/fixtures-x64/mouse-tools/surface.exe')
     }).finally(() => {
         for (const name of files) if (fs.existsSync(patch(name))) fs.copyFileSync(patch(name), log(name));
+        faults();
     });
     const states = files.map((name, i) => {
         const bytes = fs.readFileSync(patch(name));

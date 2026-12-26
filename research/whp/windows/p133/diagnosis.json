@@ -1,0 +1,85 @@
+{
+  "base98": {
+    "traceSha256": "1b1dbc06fd7de3a7a5d95d4838c4acff741ccff87a8ee9f09dd57a68bbf582cb",
+    "clock": [
+      "spin 28:c0375da4 count d26b9 delay 110000",
+      "spin 28:c0375da4 count d26b9 delay 110000",
+      "spin 28:c0375da4 count d26b9 delay 110000",
+      "divide at 28:c0375dc3 ax 100000 dx 0 cx 0"
+    ],
+    "powerOff": false
+  },
+  "diag98": {
+    "traceSha256": "c5f6df43f8169ef159c4d288fe683586a4870550d7b441475b9d475849858f4a",
+    "clock": [
+      "clock arm c0375da4 count 100000 dr7 402"
+    ],
+    "powerOff": true,
+    "requests": 52,
+    "successes": 47,
+    "exit": 0
+  },
+  "clock98": {
+    "traceSha256": "fae8a8230433ae15010a3e94480c2a26c52b03be3b55a5970fa3e549a8279396",
+    "clock": [
+      "clock arm c0375da4 count 100000 dr7 402",
+      "clock restore at c0375da4 expected c0375da4 dr0 c0375da4 dr6 ffff0ff1 dr7 402",
+      "clock enter c0375da4 ecx 100000 stamp 36b if 1 map 0",
+      "clock wake c0375da4 map 8000",
+      "clock irq 50 at c0375da4 ecx 100000"
+    ],
+    "powerOff": true,
+    "requests": 25,
+    "successes": 21,
+    "exit": 0
+  },
+  "diagME": {
+    "traceSha256": "2c05aa3ee11b9b7896dfec7200aaed9c6f4d72ffe788308c7cf7e4692e32589b",
+    "clock": [
+      "clock arm c0377fe0 count 100000 dr7 402"
+    ],
+    "powerOff": false,
+    "fault": {
+      "before": 587,
+      "append": 583,
+      "appendSHA256": "42cccba415705f27d17cb9a01ced5ebfa83350127a9659a17826e06aed3b8576",
+      "registers": [
+        "EAX=0000001f",
+        "CS=016f",
+        "EIP=bff71367",
+        "EBX=00000000",
+        "ESP=8360bcb4",
+        "EBP=8360bcc4",
+        "ECX=815de60c",
+        "ESI=815d2298",
+        "EDX=00000000",
+        "EDI=00000001"
+      ],
+      "returns": [
+        "BFF6EBA1",
+        "BFF7A3C4"
+      ]
+    },
+    "mouse": {
+      "MDOWN.BIN": "4e01ce000080",
+      "MREADY.BIN": "4001f0000000",
+      "MUP.BIN": "4e01ce000000"
+    }
+  },
+  "clockME": {
+    "traceSha256": "037fc125eb656a10941d1f78a155c6b093779182c36345e4efb521ead1310f8b",
+    "clock": [
+      "clock arm c0377fe0 count 100000 dr7 402",
+      "clock mask c0051218 imr 19",
+      "clock restore at c0051218 expected c0377fe0 dr0 c0377fe0 dr6 ffff0ff0 dr7 402"
+    ],
+    "powerOff": true
+  },
+  "quME": {
+    "mouse": {
+      "MDOWN.BIN": "4e01ce000080",
+      "MREADY.BIN": "4001f0000000",
+      "MUP.BIN": "4e01ce000000"
+    }
+  }
+}
