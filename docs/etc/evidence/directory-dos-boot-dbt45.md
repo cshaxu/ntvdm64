@@ -3,7 +3,7 @@
 In listings and transcripts substitute the guest drive C: for {boot}
 and the redirected test drive O: for {host} before reconstruction.
 
-[Queued proposal](../../proposals/proposal-directory-dos-boot-001.md).
+[Queued proposal](../../history/m0-t518-closure.md).
 Follow-up to [DBT42](directory-dos-boot-dbt42.md). Only scratch builds.
 The current production profile and release packages are unchanged.
 

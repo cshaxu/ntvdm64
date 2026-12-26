@@ -1,6 +1,6 @@
 # DBT38 - VDMBOOT on DOS 3.30 and Windows 1.01 / 2.03
 
-[Proposal](../../proposals/proposal-directory-dos-boot-001.md) and
+[Proposal](../../history/m0-t518-closure.md) and
 [earlier DOS 6.22 archive](directory-dos-boot-dbt37.md).
 
 ## Question and inputs

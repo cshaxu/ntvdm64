@@ -3,7 +3,7 @@
 The owner closed S8 and T516 at 4b345dfb20. Host layers A through F
 and the cross-layer naming review are complete within the exclusions
 below. The planned addon phase was never admitted. Its full scope moved
-to a [separate queue candidate](../proposals/proposal-addon-symmetry-001.md).
+to a [separate queue candidate](m0-t516-addon-symmetry-merged.md).
 This closure makes no claim of addon naming coverage.
 
 ## S8 Closure Record

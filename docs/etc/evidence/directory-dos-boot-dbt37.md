@@ -1,6 +1,6 @@
 # DBT37 - MS-DOS 6.22 directory boot handoff
 
-[Candidate and acceptance matrix](../../proposals/proposal-directory-dos-boot-001.md).
+[Candidate and acceptance matrix](../../history/m0-t518-closure.md).
 Question: can an add-on replace the running NTDOS kernel, preserve conventional
 memory, shadow C: and still reach other host drives through existing services?
 

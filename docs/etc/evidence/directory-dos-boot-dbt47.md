@@ -1,6 +1,6 @@
 # DBT46 and DBT47 - Windows 98 and Me
 
-[Proposal](../../proposals/proposal-directory-dos-boot-001.md).
+[Proposal](../../history/m0-t518-closure.md).
 Build on [DBT45](directory-dos-boot-dbt45.md) with the
 [large volume changes](directory-dos-boot-dbt45b.md).
 In listings substitute C: for {boot} and O: for {host}.

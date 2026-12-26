@@ -1,6 +1,6 @@
 # DBT41 - Windows 95 from a DOS 7.0 directory
 
-[Queued proposal](../../proposals/proposal-directory-dos-boot-001.md).
+[Queued proposal](../../history/m0-t518-closure.md).
 Experimental boot proof only. This specific build selects the DOS 7 entry,
 not a universal loader. Keep [DBT40](directory-dos-boot-dbt40.md) for 6.22.
 No edits to the worker, NTDOS, Microsoft kernels or project drivers.

@@ -1,8 +1,12 @@
 # Directory boot product plan
 
+Historical at [T518 closure](../../history/m0-t518-closure.md). The owner
+transferred the unfinished installation and comparison work below to
+[boot path review](../../proposals/proposal-windows-boot-paths-001.md).
+
 [Current packet](../../states/CURRENT.md) controls admission. This sequence
 proposes work after the [DBT audit](../evidence/t518-s1.md) under the
-[owner's scope](../../proposals/proposal-directory-dos-boot-001.md).
+[owner's scope](../../history/m0-t518-closure.md).
 [S4 delivery](../evidence/t518-s4.md) completed. The owner moved boot and persistence tests for DOS 3.30,
 5.0, 6.22, 7.0, 7.1 and 8.0 into S4. S5 retains the wider DOS contract.
 Do not infer driver deletion or media changes

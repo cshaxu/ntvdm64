@@ -1,6 +1,6 @@
 # DBT42 - Windows 95 enhanced-mode acceptance probes
 
-[Queued proposal](../../proposals/proposal-directory-dos-boot-001.md).
+[Queued proposal](../../history/m0-t518-closure.md).
 Follow-up to [DBT41](directory-dos-boot-dbt41.md). No production changes.
 Local working files and observer receipts are under `O:\tmp\n64\DBT42`.
 All observer IDs below used a private desktop and a private guest copy.

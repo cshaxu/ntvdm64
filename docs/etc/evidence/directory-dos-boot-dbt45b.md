@@ -3,7 +3,7 @@
 In listings and transcripts substitute the guest drive C: for {boot}
 and the redirected test drive O: for {host} before reconstruction.
 
-[Proposal](../../proposals/proposal-directory-dos-boot-001.md) and
+[Proposal](../../history/m0-t518-closure.md) and
 [base listings](directory-dos-boot-dbt45.md). Isolated experiments only.
 No changes to NTVDM, NTDOS, INSIGNIA or MLTITASK. Preserve the base
 configuration. For this fixture O is the only redirector drive enabled.

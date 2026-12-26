@@ -1,7 +1,13 @@
 # Addon directory, filename and symbol ownership
 
-Queued independently after the [host work](../history/m0-t516-closure.md).
-The [driver quality review](proposal-addon-quality-001.md) addresses
+The owner merged former queue item 3 into item 1. The
+[combined proposal](../proposals/proposal-addon-quality-001.md#directory-filename-and-symbol-ownership)
+retains the full scope. The merger records no implementation or acceptance.
+
+## Original proposal
+
+Queued independently after the [host work](m0-t516-closure.md).
+The [driver quality review](../proposals/proposal-addon-quality-001.md) addresses
 architecture and behavior. This candidate governs naming, placement,
 dependencies and registration across the complete addon tree. Reconcile
 earlier driver changes at admission without repeating completed work.

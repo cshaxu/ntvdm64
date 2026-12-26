@@ -1,6 +1,6 @@
 # DBT40 - Windows 3.0a and 3.1 on directory-backed DOS 6.22
 
-[Queued proposal](../../proposals/proposal-directory-dos-boot-001.md) and
+[Queued proposal](../../history/m0-t518-closure.md) and
 [earlier experiment](directory-dos-boot-dbt38.md). Research archive only.
 Use a disposable short-name root, separate host package and owned instance.
 Do not replace production binaries or use a live shared directory.

@@ -1,4 +1,93 @@
-# VDMBOOT - install and run historical Windows on its matching DOS
+# M0 T518 closure
+
+The owner closed S12 and T518 at f157be230b on 2026-12-26. The accepted
+result covers installed systems. The [original setup investigation](../etc/evidence/t518-s10.md)
+remains open under the [boot path comparison](../proposals/proposal-windows-boot-paths-001.md).
+This supersedes the earlier S13–S16 assignments. No driver or boot route
+is retired by this decision. See the [working plan](../etc/operations/t518-directory-boot.md).
+
+## S12 Closure Record
+
+[S12 verification](../etc/evidence/t518-s12.md) covers the failed Me
+launch in t518s12a and the complete t518s12b replacement. Full passed
+59/59 in 1,443.565 seconds with 1,050 unit checks and all six installed
+VDMBOOT runtime profiles. Both host manifests match the S11 release.
+Fresh installation remains separate.
+
+## S11 Closure Record
+
+[Restored BIOS services](../etc/evidence/t518-s11.md) at 762867d043.
+t518s11p10 passed Large 56/56 including DOS 6.22 mixed editors on
+3.0, 3.1 and Chinese 3.2. [9x trials](../etc/evidence/t518-s11-nine.md)
+continue in S12. Historical closures retained below the 32 KiB hard
+limit while compacting active details into indexed evidence.
+
+## S10 Closure Record
+
+Owner closed investigation with [open findings](../etc/evidence/t518-s10.md).
+No release. Preserve the working tree and local evidence. After insertion
+of S12, S13–S15 retain 95, 98 and Me installation separately. S16
+reconciles the matrix.
+
+## S9 Closure Record
+
+Owner closed S9 at 0bb4a784e2. [Three fresh installs and seven cold runs](../etc/evidence/t518-s9.md)
+passed with unified media, no SFTCON or KRNLEXEC.
+
+## S8 Closure Record
+
+Owner closed S8 at 64a2e2b5f7. The separate NTDOS installers and
+PEHOOK16 were restored. [Evidence](../etc/evidence/t518-s8.md) separates
+the earlier directory boot experiments from current launcher checks.
+
+## S7 Closure Record
+
+Owner closed S7 at afc7266168. [Media and launch evidence](../etc/evidence/t518-s7.md)
+covers eight reversible sources and two installed desktops. Fresh early
+installations continue in S8. Other system installations remain separate.
+
+## S6 Closure Record
+
+[Native EXEC and DOS status](../etc/evidence/t518-s6.md) passed on six
+DOS kernels, including the DOS 8 probe shell. The published pair passed
+the 6.22 policy and worker-loss cases. Host and NTDOS unchanged.
+Next is [portable setup media](../etc/operations/t518-directory-boot.md).
+
+## S5 Closure Record
+
+[Six DOS redirection profiles](../etc/evidence/t518-s5.md) passed
+the published addon matrix including two independent 6.22 directories.
+DOS 8 uses the original kernel with a probe shell. Native launch
+is next in the [directory boot plan](../etc/operations/t518-directory-boot.md).
+
+## S4 Closure Record
+
+[Six DOS kernels and directory persistence](../etc/evidence/t518-s4.md)
+passed the addon gates. DOS 8.0 used a test shell. The original OAK
+interpreter requests restart in mode 3. Wider family coverage stays
+in the [directory boot plan](../etc/operations/t518-directory-boot.md).
+
+## S3 Closure Record
+
+[Two FAT16 layouts](../etc/evidence/t518-s3.md) passed 36 addon
+groups and original NEC 3.30 and 6.22 boots twice. No host changes.
+
+## S2 Closure Record
+
+[Verified S2](../etc/evidence/t518-s2.md) through d00d5bb31a.
+Standard launcher, isolated DOS 6.22 and refusal checks passed.
+Use START or proven independent launches. All host components frozen.
+
+## S1 Closure Record
+
+[DBT35–58 and private exports](../etc/evidence/t518-s1.md).
+P1 reconciled the boot evidence and [setup plan](../etc/operations/t518-directory-boot.md).
+P2 delivered host 0.0.518, protocol 83. t518s1p2a passed 52/52 Large gates
+and 1,044 unit runs. Both destinations verified. No mirror or media changes.
+
+## Original scope at admission
+
+### VDMBOOT - install and run historical Windows on its matching DOS
 
 Scope reference for [Current](../states/CURRENT.md). The [DBT audit](../etc/evidence/t518-s1.md)
 includes later unified experiments. The [product plan](../etc/operations/t518-directory-boot.md)
@@ -30,7 +119,7 @@ MS-DOS Executive, Calculator, mouse movement and menu dismissal, confirmed
 End Session, executed DOS VER and verified a saved receipt on cold boot.
 The experiment uses the same COM after startup to register the ROM mouse
 provider and to request shutdown. These are independent experimental builds. No row has passed the full product contract.
-Feed driver decisions to the [add-on review](proposal-addon-quality-001.md).
+Feed driver decisions to the [add-on review](../proposals/proposal-addon-quality-001.md).
 
 [DBT45](../etc/evidence/directory-dos-boot-dbt45.md) supersedes the export
 prototype with live reconciliation and separates long names on redirected
