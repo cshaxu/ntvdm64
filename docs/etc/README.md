@@ -2,6 +2,7 @@
 
 [T518 S11 firmware ownership](evidence/t518-s11.md) and
 [Windows 9x editor findings](evidence/t518-s11-nine.md).
+[T518 S12 Windows 9x mixed editor matrix](evidence/t518-s12.md).
 
 [T518 S10 Windows 9x original setup](evidence/t518-s10.md).
 

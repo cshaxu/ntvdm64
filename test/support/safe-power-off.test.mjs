@@ -1,0 +1,32 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { bitmap } from '../addon/tools-exe/winlogo/fixture.mjs';
+import { matchesSafePowerOff } from '../integration/ntvdm64-386/safe-power-off.mjs';
+
+test('Windows 9x power-off requires the full LOGOS.SYS image on the NTCON surface', () => {
+    const logo = bitmap(), shot = Buffer.alloc(54 + 640 * 400 * 4);
+    shot.write('BM');
+    shot.writeUInt32LE(shot.length, 2);
+    shot.writeUInt32LE(54, 10);
+    shot.writeUInt32LE(40, 14);
+    shot.writeInt32LE(640, 18);
+    shot.writeInt32LE(-400, 22);
+    shot.writeUInt16LE(1, 26);
+    shot.writeUInt16LE(32, 28);
+    logo.fill(0, 1078);
+    assert.equal(matchesSafePowerOff(logo, shot), false);
+    logo.writeUInt32LE(0xfe873b, 54 + 4);
+    logo[1078 + 399 * 320 + 7] = 1;
+    const first = 54 + 14 * 4;
+    shot.writeUInt32LE(0xfffc8438, first);
+    assert.equal(matchesSafePowerOff(logo, shot), false);
+    shot.writeUInt32LE(0xfc8438, first + 4);
+    assert.equal(matchesSafePowerOff(logo, shot), true);
+    assert.equal(matchesSafePowerOff(logo, shot.subarray(0, -1)), false);
+    assert.throws(() => matchesSafePowerOff(shot, shot), /LOGOS/);
+    shot[shot.length - 2] = 1;
+    assert.equal(matchesSafePowerOff(logo, shot), false);
+    shot[shot.length - 2] = 0;
+    shot.writeInt32LE(400, 22);
+    assert.equal(matchesSafePowerOff(logo, shot), false);
+});

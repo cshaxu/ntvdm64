@@ -144,6 +144,16 @@ source into a private boot stage, installs the published INSIGNIA and
 MLTITASK pair there and launches VDMBOOT.COM with VDMFAT.DLL. WIN /3 must
 return to the DOS batch before the worker can report success.
 
+Full continues on win95-vdmboot-windowed-editors,
+win98-vdmboot-windowed-editors and winme-vdmboot-windowed-editors.
+The installed disk roots are `%USERPROFILE%\AppData\Local\NTVDM64\VDMBOOT\`
+followed by `95`, `98` or `me`. Keep these read-only and independent of
+the NTDOS installations above. Provision entire installed Chinese
+directory-boot disks, including the original Windows COMMAND.COM and
+LOGOS.SYS, from the S10 95 installation and the DBT46 and DBT47 reference
+disks. Use SPC486. The test operates only in an owned short-path copy.
+See the [runtime contract](integration/vdmboot/README.md#windows-9x-runtime).
+
 ```cmd
 tools\test.cmd medium RUN win30-windowed-editors,win31-windowed-editors,win95-windowed-editors,win98-windowed-editors,winme-windowed-editors
 ```

@@ -53,6 +53,7 @@ jmp .next
 .found:
 ret
 activate_prompt:
+mov ax,[active-data]
 push ax
 api 2,44
 push word [active-data]
@@ -66,7 +67,11 @@ call dismiss_welcome
 %endif
 api 2,60                        ; do not claim delivery to an inactive prompt
 cmp ax,[active-data]
+%if EDITOR_BOOT9X
+jne activate_prompt
+%else
 jne .wait_active
+%endif
 ret
 settle:
 pushad
@@ -111,6 +116,16 @@ jz .done
 push bp
 mov bp,ax
 push si
+%if EDITOR_BOOT9X
+; During the two shell commands only. Never replay an input event.
+cmp si,events_exit-data
+jae .send
+api 2,60
+cmp ax,[active-data]
+je .send
+call activate_prompt
+.send:
+%endif
 xor si,si
 xor di,di
 test bp,0x8000
@@ -393,6 +408,16 @@ push word [active-data]
 push word 1
 api 2,63
 mov [mouse_scroll-data+2],ax
+%if EDITOR_BOOT9X
+cmp word [mouse_half_row-data],0
+jne .text_cell
+; The Chinese display toggle spans x=301..323 on 95 and 293..315 on 98
+; relative to ttyGrab. Aim at the center of the overlap.
+mov word [mouse_point-data],308
+mov word [mouse_point-data+2],-15
+jmp .project
+.text_cell:
+%endif
 mov ax,[mouse_rect-data+4]
 mov bx,5
 mul bx
@@ -404,6 +429,7 @@ mul word [mouse_half_row-data]
 mov bx,50
 div bx
 mov [mouse_point-data+2],ax
+.project:
 %if EDITOR_CHILD_GEOMETRY
 push word [mouse_hwnd-data]
 push ds

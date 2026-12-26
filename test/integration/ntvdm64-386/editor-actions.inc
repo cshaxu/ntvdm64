@@ -56,6 +56,12 @@ mov si,events_exit-data
 call type_events
 call wait_gone
 %endmacro
+%if EDITOR_BOOT9X
+; These three installed desktops register Internat after Progman appears.
+; Synchronize with the input service before activating either DOS window.
+%define MV_WAIT_INDICATOR
+%include W9X_INDICATOR
+%endif
 %if EDITOR_CHECK_SCREEN
 ; Bind both windows before foreground activation can change their titles.
 mov word [which-data],title_a-data
@@ -223,6 +229,11 @@ call mouse_input
 call target_prompt
 %endif
 %if EDITOR_CHECK_SCREEN
+%if EDITOR_BOOT9X
+; Turn off the Chinese DOS box's double-byte display before reading CP437.
+mov word [mouse_half_row-data],0
+call mouse_cell
+%endif
 mov ax,0x3002
 call editor_frame
 %endif

@@ -24,6 +24,21 @@ function raster(file) {
     return {width,height,ink(x,y){return b[start+(x+y*width)*4+1]>100?'#':'.';}};
 }
 
+// Match the CP437 rule in both frames. A bright menu strip also spans
+// many columns, but lacks the dark gap on each side of the stroke.
+function dosRule(a,b,left,y,top,w) {
+    const stroke=(frame,i,j)=>frame.ink(i,j)==='#'&&
+        frame.ink(i,j-1)==='.'&&frame.ink(i,j+1)==='.';
+    for(let j=y+1;j<top;j++){
+        let run=0;
+        for(let i=left;i<Math.min(left+30*w,b.width);i++){
+            run=stroke(a,i,j)&&stroke(b,i,j)?run+1:0;
+            if(run>=10*w)return true;
+        }
+    }
+    return false;
+}
+
 // Match the editor's own font. Inserting three identical letters must move
 // the five visible seed glyphs exactly three cells, including the doubled e.
 export function verifyWindowedText(before,after,kind) {
@@ -47,7 +62,8 @@ export function verifyWindowedText(before,after,kind) {
                     const cells=Array.from({length:8},(_,i)=>glyph(a,i));
                     if(cells[1]===cells[2]&&new Set(cells.slice(0,5)).size===4&&
                         cells.slice(0,5).every(g=>g.includes('#')&&g.includes('.'))&&
-                        cells.slice(5).every(g=>!g.includes('#')))return true;
+                        cells.slice(5).every(g=>!g.includes('#'))&&
+                        (!dos||dosRule(a,a,left,y,top,w)))return true;
                     continue;
                 }
                 const first=glyph(b,0);
@@ -55,19 +71,7 @@ export function verifyWindowedText(before,after,kind) {
                 const seed=Array.from({length:5},(_,i)=>glyph(a,i));
                 if(seed[1]!==seed[2]||new Set([first,...seed]).size!==5||
                     !seed.every((g,i)=>g.includes('#')&&g.includes('.')&&g===glyph(b,i+3)))continue;
-                if(dos){
-                    // A CP437 horizontal rule is continuous. Repeated DBCS
-                    // replacement glyphs above the text are not a rule.
-                    let rule=false;
-                    for(let j=y;j<top;j++){
-                        let run=0;
-                        for(let i=left;i<Math.min(left+30*w,b.width);i++){
-                            run=b.ink(i,j)==='#'?run+1:0;
-                            if(run>=10*w)rule=true;
-                        }
-                    }
-                    assert(rule,'Broken DOS editor top border');
-                }
+                if(dos)assert(dosRule(a,b,left,y,top,w),'Broken DOS editor top border');
                 return {kind,left,top,cellWidth:w};
             }
         }

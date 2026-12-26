@@ -1,3 +1,5 @@
+import { matchesSafePowerOff } from './safe-power-off.mjs';
+import { prepareLfnPair, pairDone } from '../vdmboot/lfn-pair.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -33,7 +35,9 @@ assert([DosOnly,Multitask].every(value=>/^[01]$/.test(value)),'DOSONLY and Multi
 const guestOnly=DosOnly==='1', multitask=Multitask==='1', blocking=!guestOnly&&!multitask;
 const version=EditorVersion??(legacy31?'31':'95'), windows31=['30','31','32'].includes(version);
 const matrix=EditorVersion!==undefined;
-assert(VdmbootRoot ? windows31 && matrix && !InstallRoot : ['30','31','95','98','me'].includes(version),'Unsupported editor version');
+const boot9x=Boolean(VdmbootRoot&&!windows31);
+const shell=boot9x?'C:\\WINDOWS\\COMMAND.COM':'C:\\COMMAND.COM';
+assert(VdmbootRoot ? ['30','31','32','95','98','me'].includes(version) && matrix && !InstallRoot : ['30','31','95','98','me'].includes(version),'Unsupported editor version');
 if(matrix)assert(!legacy31&&!guestOnly&&multitask&&keyboard&&readWrite&&!fullscreen&&!dosFirst,
     'Expected windowed mixed editors with DOSONLY=0, MULTITASK=1');
 const frontendRoot=FrontendMouseProbeRoot&&path.resolve(FrontendMouseProbeRoot);
@@ -83,7 +87,7 @@ async function prepare() {
 }
 
 async function buildController(){
-    const features=[[matrix,'CHECK_SCREEN'],[version==='30','WIN30'],[VdmbootRoot&&version==='30','SELECT_MOUSE'],[mouseMenu,'MOUSE_MENU'],[save,'SAVE_WITNESS'],[guestInput,'GUEST_INPUT'],[guestOnly,'GUEST_ONLY'],
+    const features=[[matrix,'CHECK_SCREEN'],[boot9x,'BOOT9X'],[version==='30','WIN30'],[VdmbootRoot&&version==='30','SELECT_MOUSE'],[mouseMenu,'MOUSE_MENU'],[save,'SAVE_WITNESS'],[guestInput,'GUEST_INPUT'],[guestOnly,'GUEST_ONLY'],
         [fullscreen,'FULLSCREEN'],[blocking,'BLOCKING'],[dosFirst,'DOS_FIRST'],[frontendRoot,'FRONTEND'],[keyboard,'FRONTEND_KEYS'],
         [!windows31&&(mouseMenu||guestInput),'CHILD_GEOMETRY']].filter(([enabled])=>enabled).map(([,name])=>name);
     const controller=out('controller.exe'), builder=path.join(repo,'test/integration/setup/build-win95-editor.cmd');
@@ -110,34 +114,69 @@ async function bootEditors(stage,binary) {
     const flat=fs.existsSync(path.join(VdmbootRoot,'VDMBOOT.COM'));
     const addon=file=>path.join(VdmbootRoot,flat?'':path.parse(file).name.toLowerCase(),file);
     for(const f of ['VDMBOOT.COM','VDMFAT.DLL'])preserve(addon(f),path.join(cwd,f));
+    const driverDir=boot9x&&version!=='95'?c:path.join(win,'SYSTEM');
+    if(boot9x){
+        for(const id of ['W9XLFN','W9XTIMER']){
+            fs.copyFileSync(addon(id+'.DLL'),path.join(cwd,id+'.DLL'));
+            fs.copyFileSync(addon(id+'.386'),path.join(driverDir,id+'.386'));
+        }
+        if(version==='95'){
+            const ini=path.join(win,'SYSTEM.INI');
+            fs.writeFileSync(ini,read(ini).replace(/^device=INSIGNIA\.386\r?$/im,
+                'device=W9XTIMER.386\r\ndevice=W9XLFN.386\r\ndevice=INSIGNIA.386\r'),'latin1');
+            fs.appendFileSync(path.join(c,'CONFIG.SYS'),'\r\nLASTDRIVE=O\r\n');
+        }
+        if(version==='me'){
+            // The DBT47 research disk has two obsolete probe commands. Never send output back to it.
+            const auto=path.join(c,'AUTOEXEC.BAT');
+            fs.writeFileSync(auto,read(auto).replace(/^(VDMBOOT \/mouse|echo DOS44>.*)\r?\n/gim,''),'latin1');
+        }
+        prepareLfnPair(c,cwd,patch(''));
+    }
     for(const [file,src] of [['INSIGNIA.386',InstanceDriver],['MLTITASK.386',DriverImage]])
-        fs.copyFileSync(src,path.join(win,'SYSTEM',file));
+        fs.copyFileSync(src,path.join(driverDir,file));
     await prepare();
     preserve(out('controller.exe'),path.join(win,'VMTEST.EXE'));
     for(const n of ['A','B']){
         fs.writeFileSync(patch(n+'.TXT'),'seed'+n);
         execFileSync(addon('PIF.EXE'),['create',path.join(win,n+'.PIF'),'--title','Prompt probe '+n,
-            '--program','C:\\COMMAND.COM','--directory',patch(''),'--arguments','','--config','','--autoexec','',
+            '--program',shell,'--directory',patch(''),'--arguments',boot9x?'/K C:\\'+n+'.COM':'','--config','','--autoexec','',
             '--close-on-exit','--w386-flags','0x21002','--min-memory','128','--max-memory','640']);
     }
     const config=path.join(c,'CONFIG.SYS'), ini=path.join(win,'WIN.INI');
-    fs.writeFileSync(config,read(config).replace(/LASTDRIVE=C/i,'LASTDRIVE=O'),'latin1');
+    if(!boot9x)fs.writeFileSync(config,read(config).replace(/LASTDRIVE=C/i,'LASTDRIVE=O'),'latin1');
     const prompts='C:\\WINDOWS\\A.PIF C:\\WINDOWS\\B.PIF';
     fs.writeFileSync(ini,read(ini).replace(/^load=.*/im,'load='+prompts)
         .replace(/^run=.*/im,'run=C:\\WINDOWS\\VMTEST.EXE'),'latin1');
-    fs.appendFileSync(path.join(c,'AUTOEXEC.BAT'),'\r\ncd \\windows\r\nwin /3\r\necho RETURNED>C:\\RETURN.TXT\r\nC:\\END.COM\r\n');
+    if(!boot9x)fs.appendFileSync(path.join(c,'AUTOEXEC.BAT'),'\r\ncd \\windows\r\nwin /3\r\necho RETURNED>C:\\RETURN.TXT\r\nC:\\END.COM\r\n');
     writeJson(out('boot.json'),{version,InstallSource,boot:hashFile(addon('VDMBOOT.COM')),fat:hashFile(addon('VDMFAT.DLL')),
-        command:hashFile(path.join(c,'COMMAND.COM')),instance:hashFile(InstanceDriver),multitask:hashFile(DriverImage)});
+        ...(boot9x?{io:hashFile(path.join(c,'IO.SYS')),windows:hashFile(path.join(win,'WIN.COM')),
+            timer:hashFile(addon('W9XTIMER.386')),lfn:hashFile(addon('W9XLFN.386'))}:{}),
+        command:hashFile(path.join(c,shell.slice(3))),instance:hashFile(InstanceDriver),multitask:hashFile(DriverImage)});
     try {
+        if(boot9x){
+            const logos=fs.readFileSync(path.join(InstallSource,'WINDOWS','LOGOS.SYS'));
+            assert(await play(stage,binary,cwd,logos),'Guest did not reach safe power-off');
+            assert(pairDone(c,task),'Missing dual DOS VM receipts');
+            const ready=fs.readFileSync(patch('READY.BIN'));
+            assert(ready.readUInt32LE(4)&8,'Expected enhanced mode');
+            assert(ready.readUInt16LE(8),'Missing desktop window');
+            verify(true);
+            return;
+        }
         await play(stage,binary,cwd);
         assert.match(read(log('observer.txt')), /^result=exited\r?$/m,'Guest did not exit');
         preserve(path.join(c,'RETURN.TXT'),out('RETURN.TXT'));
         assert.match(read(out('RETURN.TXT')),/RETURNED/);
         verify();
-    } finally { fs.cpSync(patch(''),out('witness'),{recursive:true}); }
+    } finally {
+        fs.cpSync(patch(''),out('witness'),{recursive:true});
+        if(boot9x)for(const f of ['A.RDY','B.RDY','A.END','B.END','BOOTLOG.TXT'])
+            if(fs.existsSync(path.join(c,f)))fs.copyFileSync(path.join(c,f),out(f));
+    }
 }
 
-async function play(stage,binary,cwd) {
+async function play(stage,binary,cwd,logos) {
     if(!cwd)mapGuestDrive(stage, dest);
     saveRuntimeManifest(stage,log('manifest.json'));
     const keep=new Set(['SYSTEMROOT','WINDIR','COMSPEC','PATHEXT','SYSTEMDRIVE','NUMBER_OF_PROCESSORS',
@@ -150,7 +189,7 @@ async function play(stage,binary,cwd) {
         MVDM_REAL_COMMAND:'1',MVDM_CONTINUATION_TRACE:out('trace.txt'),
         MVDM_OBSERVER_SERIAL_NTVDM:path.join(binary,'ntvdm.exe'),MVDM_OBSERVER_PRIVATE_DESKTOP:'1',MVDM_OBSERVER_OWN_JOB:'1'});
     if(guestInput) env.MVDM_OBSERVER_CAPTURE_WINDOW='1';
-    const timeout=matrix?300000:fullscreen||keyboard?180000:90000, report=log('observer.txt');
+    const timeout=boot9x?480000:matrix?300000:fullscreen||keyboard?180000:90000, report=log('observer.txt');
     const controller=new AbortController();
     let done=false, observerPid;
     const launch=cwd?['--id='+process.pid,'VDMBOOT.COM',path.join(cwd,'C'),'--dedicated-console']:[patch('WIN.PIF')];
@@ -164,10 +203,11 @@ async function play(stage,binary,cwd) {
     };
     let sequence=0, keyModifiers=0;
     const frames=[];
-    async function capture(label) {
+    async function capture(label, switching=false) {
         const image=log(label+'.bmp');
         const shot=await runOwned(path.join(frontendRoot,'surface.exe'),[frontend,desktop(),image],
             {stdout:log(label+'.log'),timeout:10000});
+        if(switching&&shot.exit===1)return; // NTCON can have no window during the mode change.
         assert.equal(shot.exit,0,'Cannot capture windowed editor: '+label);
         return image;
     }
@@ -194,7 +234,7 @@ async function play(stage,binary,cwd) {
                 if(matrix&&buttons>=0x3000&&buttons<=0x3003){
                     assert.equal(buttons,0x3000+frames.length,'Out-of-order display checkpoint');
                     const label=['native-before','native-after','dos-before','dos-after'][frames.length];
-                    const frame={x:dx,y:dy}, until=performance.now()+3000;
+                    const frame={x:dx,y:dy}, until=performance.now()+(boot9x?10000:3000);
                     const kind=frames.length<2?'native':'dos';
                     for(let sample=0;;sample++){
                         frame.file=await capture(label+'-'+sample);
@@ -203,7 +243,10 @@ async function play(stage,binary,cwd) {
                             catch(error){if(error.code!=='ERR_ASSERTION')throw error;}
                         } else if(verifyWindowedText(frame,null,kind))break;
                         // No further input until the requested client has actually painted.
-                        if(performance.now()>=until)break;
+                        if(performance.now()>=until){
+                            if(boot9x)assert.fail('Missing editor paint at '+label+' in '+frame.file);
+                            break;
+                        }
                         await delay(80);
                     }
                     frames.push(frame);
@@ -237,6 +280,12 @@ async function play(stage,binary,cwd) {
                 sequence=next;
                 last=performance.now();
                 stalled=false;
+            } else if(logos&&frontend&&fs.existsSync(patch('EXITRET.BIN'))){
+                // ExitWindows switches modes before displaying the installed safe-to-switch-off image.
+                for(const ext of ['log','bmp'])fs.rmSync(log('power-off.'+ext),{force:true});
+                const image=await capture('power-off',true);
+                if(image&&matchesSafePowerOff(logos,image))return true;
+                await delay(1000);
             } else if(matrix&&!stalled&&performance.now()-last>30000){
                 stalled=true;
                 frontend=findFrontend();
@@ -258,13 +307,15 @@ function artifacts() {
     return fs.readdirSync(patch(''),{withFileTypes:true}).filter(entry=>entry.isFile()&&/^MOUSE.*\.BIN$/i.test(entry.name))
         .map(entry=>entry.name);
 }
-function verify() {
-    const observation=read(log('observer.txt'));
-    assert.match(observation,/^result=exited\r?$/m,'Editor observer did not see an exit');
+function verify(safeOff=false) {
+    const observation=safeOff?'':read(log('observer.txt'));
+    if(!safeOff)assert.match(observation,/^result=exited\r?$/m,'Editor observer did not see an exit');
     const result={family,dosonly:Number(DosOnly),instanceDriver:true,multitask:Number(Multitask),
         editors:[guestOnly?'EDIT.COM':'EDIT.EXE','EDIT.COM'],guestUserInput:guestInput,frontendMouse:Boolean(frontendRoot),
         fullscreenTransitions:fullscreen,frontendKeyboard:keyboard,mouseMenu:mouseMenu||guestInput,saveVerified:save,readWriteVerified:readWrite,
-        observerExit:/^exit=(\S+)/m.exec(observation)?.[1]??'',normalShutdownProved:Boolean(VdmbootRoot)};
+        observerExit:safeOff?null:/^exit=(\S+)/m.exec(observation)?.[1]??'',
+        normalShutdownProved:safeOff||Boolean(VdmbootRoot&&windows31)};
+    if(safeOff)Object.assign(result,{safePowerOff:true,retirement:'owned observer after LOGOS.SYS match'});
     if(!guestInput){
         assert.equal(fs.readFileSync(patch('DONE.BIN')).readUInt32LE(),2,'Expected two real editor completions');
         const frames=read(out('screens.txt')).split(/(?=^VM=)/m).filter(frame=>/^\s*VM=/i.test(frame));
@@ -286,7 +337,8 @@ function verify() {
         assert.equal(exit.length,2,'Invalid editor exit witness');
         result.exitWindowsReached=true;
         result.exitWindowsReturn=exit.readUInt16LE()===0xffff?null:exit.readUInt16LE();
-        assert.equal(result.observerExit,'0x00000000','Abnormal editor host exit');
+        if(safeOff)assert.equal(result.exitWindowsReturn,null,'ExitWindows returned');
+        else assert.equal(result.observerExit,'0x00000000','Abnormal editor host exit');
     }
     if(save)for(const [name,value] of [['A.TXT',readWrite?'aaaseedA':'aaa'],['B.TXT',readWrite?'bbbseedB':'bbb']]){
         const actual=read(patch(name));
@@ -295,7 +347,8 @@ function verify() {
     }
     if((mouseMenu||guestInput)&&!blocking){
         const receipts=artifacts();
-        assert.equal(receipts.length,guestInput?6+2*Number(DosOnly):save?5:4,'Mouse receipt count mismatch');
+        assert.equal(receipts.length,guestInput?6+Number(boot9x)+2*Number(DosOnly):save?5:4,'Mouse receipt count mismatch');
+        result.mouseReceipts=receipts.length;
         for(const name of receipts){
             const bytes=fs.readFileSync(patch(name));
             assert.equal(bytes.length,78,'Invalid mouse receipt');
@@ -304,7 +357,7 @@ function verify() {
         }
     }
     if(matrix){
-        assert.equal(result.observerExit,'0x00000000');
+        if(!safeOff)assert.equal(result.observerExit,'0x00000000');
         const frames=JSON.parse(read(log('frames.json')));
         assert.equal(frames.length,4,'Missing windowed editor snapshots');
         result.display=['native','dos'].map((kind,i)=>verifyWindowedText(frames[2*i],frames[2*i+1],kind));

@@ -2,47 +2,54 @@
 
 ## Current Work
 
-**Active: M0 T518 S11** VDMBOOT remediation
+**Active: M0 T518 S12** VDMBOOT Windows 9x runtime matrix
 
 ## Active Packet
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T518 S11 P1–P10 |
+| Identifier Mode | Numeric T518 S12 P1–P6 |
 | Candidate Proposal | [Directory boot](../proposals/proposal-directory-dos-boot-001.md) |
-| Admission And Approval | Owner closed S10 with open findings and requested VDMBOOT remediation. |
-| Objective | Retain only DOS takeover requirements. Restore original SoftPC firmware services and validate real guest behavior. |
-| Non-goals | Freeze host, NTDOS, INSIGNIA.386 after NetCDS removal and MLTITASK.386, including experiments. No private VxD notification. |
-| Reference Baseline | 4401a5b9ce plus preserved S10 working changes. |
-| Files And ABI Surface | VDMBOOT.COM, firmware contracts and guest tests. |
-| Applicable Rules | Source policy and addon verification. |
-| Verification | Reconcile code and [saved observations](../etc/evidence/t518-s10.md). |
-| Expected Markers | Separate disk failures, firmware entry and synchronized exit evidence. |
-| Asset Needs | Preserved local captures and isolated disks. |
-| Reporting Requirements | Identify ownership, remaining unknowns and minimal regression cases. |
+| Admission And Approval | Owner requests installed Windows 95, 98 and Me runtime coverage in Large. Installation remains separate. |
+| Objective | Exercise enhanced-mode DOS VMs, redirected storage, native and DOS EDIT, real input, pixels, persistence and safe power-off. |
+| Non-goals | No changes to Windows, host, NTDOS or drivers. Production edits limited to VDMBOOT and VDMFAT. No extra APM capability. |
+| Reference Baseline | 762867d043, S11 Large 56/56. |
+| Files And ABI Surface | Integration fixtures, verification plan, documentation and any proven boot pair fixes. |
+| Applicable Rules | Source policy, original media protection, scoped delivery and guest isolation. |
+| Verification | Targeted desktop checks then Large with existing gates retained. |
+| Expected Markers | Independent VM results, file contents, 4 frames, real mouse and keyboard, window retirement and safe shutdown image. |
+| Asset Needs | Read-only installed 9x baselines, private copies, SPC486 for Me. |
+| Reporting Requirements | Distinguish guest shutdown, test-owned cleanup and natural host exit. |
 | Stop Conditions | Explicit approval before touching frozen components. |
-| Exit Criteria | Record the remediation decisions and verification for each accepted change. |
-| Original Owner Request | [S11](../etc/operations/t518-directory-boot.md) |
-| Similar-Issue Sweep | DOS family, 3.x and 9x writeback and restart contracts. |
+| Exit Criteria | Three verified runtime profiles in Full, complete receipt and remote delivery. |
+| Original Owner Request | [S12](../etc/operations/t518-directory-boot.md) |
+| Similar-Issue Sweep | Review old Welcome handling, DOS code pages, interpreter selection and shutdown across versions. |
 
-P1 inventory. P2–P3 test and restore keyboard callbacks. P4–P6 return
-equipment, memory, time and display to firmware. P7 inspect data vectors
-and INT 15h. P8 verify SpcKbd dependencies. P9 regression and disposition.
-P10 adds VDMBOOT and VDMFAT enhanced-mode mixed EDIT to Full for
-Windows 3.0, 3.1 and Chinese 3.2. Admit 9x cases individually after
-end-to-end verification. Retain failed observations for follow-up.
+P1 establish baselines. P2 reuse editor and disk probes. P3 verify 95
+display. P4 resolve 98 Welcome and Me shell. P5 enforce guest shutdown
+and register all gates. P6 run Large and audit delivery. Retain S10's
+first rejected disk write for the independent 98 installation investigation.
 
-[Candidate results and limits](../etc/evidence/t518-s11.md) cover the six DOS
-versions, Windows 3.x, and individual Windows 9x checks. S10 installation
-failures remain separate from firmware acceptance. P10 t518s11p10
-passed Large 56/56 with all three VDMBOOT mixed editor gates. Keep
-[9x gaps](../etc/evidence/t518-s11-nine.md) for S12–S14.
+[S12 verification](../etc/evidence/t518-s12.md) covers the failed Me
+launch in t518s12a and the complete t518s12b replacement. Full passed
+59/59 in 1,443.565 seconds with 1,050 unit checks and all six installed
+VDMBOOT runtime profiles. Both host manifests match the S11 release.
+Fresh installation remains separate.
+
+## S11 Closure Record
+
+[Restored BIOS services](../etc/evidence/t518-s11.md) at 762867d043.
+t518s11p10 passed Large 56/56 including DOS 6.22 mixed editors on
+3.0, 3.1 and Chinese 3.2. [9x trials](../etc/evidence/t518-s11-nine.md)
+continue in S12. Historical closures retained below the 32 KiB hard
+limit while compacting active details into indexed evidence.
 
 ## S10 Closure Record
 
 Owner closed investigation with [open findings](../etc/evidence/t518-s10.md).
-No release. Preserve the working tree and local evidence. S12–S14 retain
-95, 98 and Me acceptance separately. S15 reconciles the matrix.
+No release. Preserve the working tree and local evidence. After insertion
+of S12, S13–S15 retain 95, 98 and Me installation separately. S16
+reconciles the matrix.
 
 ## S9 Closure Record
 

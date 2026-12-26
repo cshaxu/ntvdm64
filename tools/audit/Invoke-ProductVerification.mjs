@@ -7,6 +7,7 @@ import { includesOwner, scope } from '../../test/support/unit/layers.mjs';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { homedir } from 'node:os';
 import { performance } from 'node:perf_hooks';
 import { withScratchDirectory, buildEnvironment, buildFixture, buildRunnerOptions, cmdLine, fixtureReceipt, fixtureOptions, freshEvidence, hashBytes, hashFile, repo, runOwned, writeJson } from '../../test/support/fixture-process.mjs';
 import { headlessRun } from '../build/headless-run.mjs';
@@ -285,7 +286,9 @@ async function runDesktopGates(gate, failures) {
         '31': Win31InstallRoot, '95': Win95InstallRoot};
     const editors = [
         ...Object.entries(roots).map(([v, root]) => ['win' + v + '-windowed-editors', v, root]),
-        ...['30','31','32'].map(v => ['win' + v + '-vdmboot-windowed-editors', v, 'O:/VBOOT' + v, true])
+        ...['30','31','32'].map(v => ['win' + v + '-vdmboot-windowed-editors', v, 'O:/VBOOT' + v, true]),
+        ...['95','98','me'].map(v => ['win' + v + '-vdmboot-windowed-editors', v,
+            path.join(homedir(), 'AppData/Local/NTVDM64/VDMBOOT', v), true])
     ];
     await failures(editors.filter(([name]) => wants(name)), ([name, v, root, boot]) => {
         return gate(name, () => node(integration + 'ntvdm64-386/verify-win95-editors.mjs', [
@@ -294,7 +297,8 @@ async function runDesktopGates(gate, failures) {
             '--driver-image', path.join(release, 'MLTITASK.386'), '--instance-driver', path.join(release, 'INSIGNIA.386'),
             '--guest-user-input', '--save-witness', '--read-write-witness', '--frontend-keyboard',
             '--frontend-mouse-probe-root', path.join(build, '.ninja/fixtures-x64/mouse-tools'),
-            ...(v === '95' ? ['--dismiss-welcome-title-hex', 'bbb6d3ad'] : [])
+            ...(v === '95' ? ['--dismiss-welcome-title-hex', 'bbb6d3ad'] :
+                boot && v === '98' ? ['--dismiss-welcome-title-hex', 'bbb6d3adbdf8c8eb2057696e646f7773203938'] : [])
         ], { timeout: 900000 }));
     });
     const desktopCases = [...installRoots].filter(([name]) => wants(name));

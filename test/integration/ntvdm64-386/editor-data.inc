@@ -1,3 +1,7 @@
+%if EDITOR_BOOT9X
+mv_indicator db 'Indicator',0
+mv_synced db '0'
+%endif
 %if EDITOR_FRONTEND
 frontend_request: times 4 dw 0
 frontend_ack: dw 0

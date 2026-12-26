@@ -35,8 +35,8 @@ test('five installed Windows mixed editor gates can run together or separately',
     }
 });
 
-test('Full requires VDMBOOT mixed editors on each enhanced Windows 3.x system', () => {
-    const names = ['30','31','32'].map(v => 'win' + v + '-vdmboot-windowed-editors');
+test('Full requires VDMBOOT mixed editors on enhanced Windows 3.x and Windows 9x', () => {
+    const names = ['30','31','32','95','98','me'].map(v => 'win' + v + '-vdmboot-windowed-editors');
     const full = plan().planned;
     assert.deepEqual([...plan(names.join(','), 'Full', true).planned], names);
     for (const name of names) {
@@ -47,7 +47,7 @@ test('Full requires VDMBOOT mixed editors on each enhanced Windows 3.x system', 
 });
 
 test('windowed editor requires moved text, three equal glyphs and an intact DOS border', () => {
-    const frame=(text,rule=true)=>{
+    const frame=(text,rule='solid')=>{
         const b=Buffer.alloc(54+160*80*4);
         b.write('BM');
         b.writeUInt32LE(54,10);
@@ -55,7 +55,10 @@ test('windowed editor requires moved text, three equal glyphs and an intact DOS 
         b.writeInt32LE(-80,22);
         b.writeUInt16LE(32,28);
         const mark=(x,y)=>{b[54+(y*160+x)*4+1]=255;};
-        for(let x=12;rule&&x<145;x++)mark(x,16);
+        for(let x=12;rule!=='absent'&&x<145;x++){
+            for(let y=4;y<12;y++)mark(x,y); // bright menu above the border
+            if(rule==='solid'||x%16<8)mark(x,16); // broken two-cell glyphs in DBCS mode
+        }
         for(let i=0;i<text.length;i++)
             for(let y=0;y<6;y++)if(text.charCodeAt(i)&(1<<y))mark(13+i*8,24+y);
         return {x:4,y:4,file:b};
@@ -63,14 +66,17 @@ test('windowed editor requires moved text, three equal glyphs and an intact DOS 
     const before=frame('seedB'), after=frame('bbbseedB');
     assert.equal(verifyWindowedText(before,null,'dos'),true);
     assert.equal(verifyWindowedText(frame(''),null,'dos'),false);
+    assert.equal(verifyWindowedText(frame('seedB','broken'),null,'dos'),false);
     assert.equal(verifyWindowedText(before,after,'dos').cellWidth,8);
-    for(const wrong of [before,frame(''),frame('bcbseedB'),frame('bbbseedB',false),{...after,x:0}])
+    for(const wrong of [before,frame(''),frame('bcbseedB'),frame('bbbseedB','absent'),{...after,x:0}])
         assert.throws(()=>verifyWindowedText(before,wrong,'dos'));
+    assert.throws(()=>verifyWindowedText(before,frame('bbbseedB','broken'),'dos'),/Broken DOS editor top border/);
+    assert.throws(()=>verifyWindowedText(frame('seedB','broken'),after,'dos'),/Broken DOS editor top border/);
 });
 
 test('delivery default, subsets and explicit alternatives share one gate vocabulary', () => {
     const all = plan().planned;
-    assert.equal(all.size, 56);
+    assert.equal(all.size, 59);
     for (const name of ['wow-window-lifetime', 'wow-messages', 'wow-dde']) assert(all.has(name));
     for (const name of ['native-worker', 'nested-recovery']) assert(plan(undefined, 'Control').planned.has(name));
     for (const v of ['95', '98', 'me']) assert(all.has('win' + v + '-startup-audio'));

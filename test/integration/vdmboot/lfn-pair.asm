@@ -69,6 +69,16 @@ jc failed
 xor ax,ax
 .write_error:
 mov [write_error],ax
+%ifdef PROMPT
+; COMMAND /K continues in the editor's working directory.
+mov dx,prompt
+mov ah,3bh
+int 21h
+jc failed
+mov dl,14
+mov ah,0eh
+int 21h
+%endif
 mov dx,done
 call report
 mov ax,4c00h
@@ -149,3 +159,7 @@ results times 24 db 0
 missing_error dw 0
 write_error dw 0
 enddata:
+
+%ifdef PROMPT
+prompt db PROMPT,0
+%endif

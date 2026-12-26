@@ -191,6 +191,31 @@ is also accepted. The installation stage starts in a fresh FAT tree,
 removes KIT after SETUP and retains an installed test tree locally.
 Run mode s and 3 on separate cold copies, and mode r for 3.0.
 
+## Windows 9x runtime
+
+The [installed sources](../../README.md#installed-windows-sources) for
+Full are whole disks. Use the 95 disk with its original Windows startup
+and INSIGNIA and MLTITASK entries in SYSTEM, and 98 and Me disks with
+the four device entries at the disk root. On the private copy the gate
+supplies the release W9XTIMER and W9XLFN pairs, INSIGNIA and MLTITASK.
+Both PIFs invoke the installed Windows COMMAND.COM. The /K probes
+synchronize the two VMs and check different current directories, long
+names, missing names and CP936 updates before the editor commands.
+
+Wait for the installed desktops' input indicator and check the active
+prompt before typing each command character. A missing initial seed or a
+missing edit must fail the gate before sending further input.
+The controller uses the Chinese DOS window's toolbar to select single-byte
+display for the DOS editor. Both windows receive keyboard input and menu
+clicks. Check seven mouse receipts, both original and changed displays,
+saved bytes and closure. Match the final NTCON surface to the installed
+LOGOS.SYS after the shutdown request, then retire the private observer job.
+This proves guest safe power-off. It does not assert a natural host exit.
+
+For a targeted delivery, select one or more of the three gate names
+listed in the installation table. Installation and the continuation of
+Setup after warm restart remain separate tests.
+
 ## Windows 9x installation experiments
 
 Use [Win9x Setup](../../../tools/win9x-setup/README.md) to prepare the
