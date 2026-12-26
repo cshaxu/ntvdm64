@@ -1,0 +1,18 @@
+edit 1 seen SAVED.TXT
+seen Help
+seen 00001:001
+Traceback (most recent call last):
+  File "@ROOT@\build\p89\console.py", line 62, in <module>
+    key(ord(ch.upper()),ord(ch));wait('whptest'[:i+1])
+                                 ~~~~^^^^^^^^^^^^^^^^^
+  File "@ROOT@\build\p89\console.py", line 45, in wait
+    raise RuntimeError((marker,p.poll(),str(read().encode("ascii","replace").decode().replace("?","").split())))
+RuntimeError: ('w', None, "['File', 'Edit', 'Search', 'Options', 'Help', 'SAVED.TXT', '\\x18', '\\x19', '\\x1b', '\\x1a', 'MS-DOS', 'Editor', '<F1=Help>', 'Press', 'A
+Traceback (most recent call last):
+  File "@ROOT@\build\p89\interactive.py", line 11, in <module>
+    p.check_returncode()
+    ~~~~~~~~~~~~~~~~~~^^
+  File "C:\Program Files\Python313\Lib\subprocess.py", line 508, in check_returncode
+    raise CalledProcessError(self.returncode, self.args, self.stdout,
+                             self.stderr)
+subprocess.CalledProcessError: Command '['C:\\Program Files\\Python313\\python.exe', 'console.py', 'edit']' returned non-zero exit status 1.

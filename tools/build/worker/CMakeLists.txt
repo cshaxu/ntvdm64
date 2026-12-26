@@ -3,8 +3,16 @@ set(NTVDM_BINARY_DIR "${CMAKE_BINARY_DIR}")
 include("${CMAKE_CURRENT_LIST_DIR}/../BuildTree.cmake")
 project(ntvdm_worker LANGUAGES C RC)
 option(SPC486 "Enable the original SPC486 extensions in the x86 CCPU worker" ON)
-if(NOT MSVC OR NOT CMAKE_SIZEOF_VOID_P EQUAL 4)
+option(WHP_WORKER_ONLY "Generate isolated x64 WHP research inputs" OFF)
+if(WHP_WORKER_ONLY)
+  if(NOT MSVC OR NOT CMAKE_SIZEOF_VOID_P EQUAL 8)
+    message(FATAL_ERROR "WHP research requires MSVC x64")
+  endif()
+  set(worker_midl_env x64)
+elseif(NOT MSVC OR NOT CMAKE_SIZEOF_VOID_P EQUAL 4)
   message(FATAL_ERROR "The CCPU worker requires the MSVC x86 environment")
+else()
+  set(worker_midl_env win32)
 endif()
 foreach(language IN ITEMS C RC)
   set(CMAKE_${language}_FLAGS "" CACHE STRING "Explicit source profiles" FORCE)
@@ -23,7 +31,7 @@ include(generated.cmake)
 set(rpc "${CMAKE_BINARY_DIR}/obj/basesrv")
 file(MAKE_DIRECTORY "${rpc}")
 add_custom_command(OUTPUT "${rpc}/service_s.c" "${rpc}/service_c.c" "${rpc}/service.h"
-  COMMAND "${NTVDM_MIDL}" /nologo /env win32 /target NT100 /prefix client Client_
+  COMMAND "${NTVDM_MIDL}" /nologo /env ${worker_midl_env} /target NT100 /prefix client Client_
     /prefix server Server_ /I "${NTVDM_REPO}/src/common/protocol"
     /acf "${NTVDM_REPO}/src/common/protocol/service.acf"
     /out "${rpc}" /h service.h /cstub service_c.c /sstub service_s.c
@@ -32,13 +40,15 @@ add_custom_command(OUTPUT "${rpc}/service_s.c" "${rpc}/service_c.c" "${rpc}/serv
     "${NTVDM_REPO}/src/common/protocol/service.acf"
     "${NTVDM_REPO}/src/common/protocol/vdm_protocol_interface.h" VERBATIM)
 add_custom_command(OUTPUT "${rpc}/rpc_management_c.c" "${rpc}/rpc_management.h"
-  COMMAND "${NTVDM_MIDL}" /nologo /env win32 /target NT100
+  COMMAND "${NTVDM_MIDL}" /nologo /env ${worker_midl_env} /target NT100
     /acf "${NTVDM_REPO}/src/common/protocol/rpc_management.acf"
     /client stub /server none /out "${rpc}" /h rpc_management.h /cstub rpc_management_c.c
     "${NTVDM_REPO}/src/common/protocol/rpc_management.idl"
   DEPENDS "${NTVDM_REPO}/src/common/protocol/rpc_management.idl"
     "${NTVDM_REPO}/src/common/protocol/rpc_management.acf" VERBATIM)
-include(native-inputs.cmake)
+if(NOT WHP_WORKER_ONLY)
+  include(native-inputs.cmake)
+endif()
 include(profiles.cmake)
 include(../SharedKvm.cmake)
 include(softpc-sync.cmake)

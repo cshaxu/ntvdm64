@@ -55,7 +55,7 @@ static inline void InsertTailList(PLIST_ENTRY end,PLIST_ENTRY node) {
     node->Blink->Flink=node;
 }
 static inline void InsertHeadList(PLIST_ENTRY list,PLIST_ENTRY node){InsertTailList(list->Flink,node);}
-#ifdef _M_IX86
+#if defined(_M_IX86) || (defined(_M_X64) && defined(MONITOR))
 typedef struct { SHORT Year,Month,Day,Hour,Minute,Second,Milliseconds,Weekday; } TIME_FIELDS;
 NTSYSAPI BOOLEAN NTAPI RtlTimeFieldsToTime(TIME_FIELDS *,PLARGE_INTEGER);
 NTSYSAPI VOID NTAPI RtlTimeToTimeFields(PLARGE_INTEGER,TIME_FIELDS *);

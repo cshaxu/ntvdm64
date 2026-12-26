@@ -1,0 +1,8 @@
+b"worker 19964 0x0\r\nME 0 boot True ready b'W31C)8\\x00\\x00,\\x01'\r\n"
+nding 0
+irq vec=50 n=3872
+irq vec=50 n=3904
+irq vec=50 n=3936
+miss 158 0 0 352 0 0 CS 28:c022179b op aa len 16 flags 3286 acc 1 valid 0 va 0 map 0
+sit c093/c093 0/0 c187df2c/c24ac870 c022179b count 10 flags 3286
+irq vec=50 n=3968

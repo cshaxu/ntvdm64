@@ -1,0 +1,21 @@
+['--id=1609507317', '--wait', 'command.com', '/c', 'echo', 'WHPBOOT'] --id=1609507317 0x0
+b'WHPBOOT\r\n'
+['--id=1609507317', '--wait', 'command.com', '/c', 'dir', 'WHP*.*'] --id=1609507317 0x0
+b'\r\n Volume in drive O is code       \r\n Volume Serial Number is 2835-E92F\r\n Directory of O:\\TMP\\WHP4C4\\SYSTEM32\r\n\r\nWHP      BAT        82 12/26/26   8:06a\r\nWHP37    EXE        55 12/26/26   8:06a\r\nWHP42    COM         5 12/26/26   8:06a\r\n        3 file'
+['--id=1609507317', '--wait', 'command.com', '/c', 'type', 'WHP.BAT'] --id=1609507317 0x0
+b'@echo off\r\necho WHPBOOT>WHP.OK\r\nWHP42.COM\r\nif errorlevel 42 echo CHILD42>>WHP.OK\r\n'
+['--id=1609507317', '--wait', 'command.com', '/c', 'WHP.BAT'] --id=1609507317 0x2a
+b''
+batch 42 b'WHPBOOT\r\nCHILD42\r\n'
+['--id=1609507317', '--wait', 'WHP42.COM'] --id=1609507317 0x2a
+b''
+direct 42
+['--id=1609507317', '--wait', 'WHP37.EXE'] --id=1609507317 0x25
+b'MZ-DOS\r\n'
+['--id=1609507317', '--wait', 'DPMICHK.COM'] --id=1609507317 0x0
+b''
+DPMI 1687h present
+['--id=1609507317', '--wait', 'DPMI16.COM'] --id=1609507317 0x36
+b''
+DPMI16 PASS
+PASS

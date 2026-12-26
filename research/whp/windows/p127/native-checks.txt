@@ -1,0 +1,20 @@
+before
+check failed at line 240
+
+after
+PASS: provider drive enumeration, in-memory boot read/write, session reset and release
+
+native-unit
+PASS: provider drive enumeration, in-memory boot read/write, session reset and release
+
+native-files
+PASS: dense path index, collisions and case folding: 15953 comparisons
+PASS: shrink, zero length, deletion/reuse, failed scan rollback, oversize rejection
+PASS: independent boot sectors, capacity rejection, rollback and recovery
+PASS: multi-volume DOS/BIOS identity, unknown-drive rejection, separate boot session state; OEM names, Unicode paths, real file write/readback, private boot session state, rejected unsupported writes
+
+host64-files
+PASS: dense path index, collisions and case folding: 15953 comparisons
+PASS: shrink, zero length, deletion/reuse, failed scan rollback, oversize rejection
+PASS: independent boot sectors, capacity rejection, rollback and recovery
+PASS: multi-volume DOS/BIOS identity, unknown-drive rejection, separate boot session state; OEM names, Unicode paths, real file write/readback, private boot session state, rejected unsupported writes

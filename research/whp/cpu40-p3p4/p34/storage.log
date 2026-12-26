@@ -1,0 +1,29 @@
+   Creating library storage.lib.exp.lib and object storage.lib.exp.exp
+storage.lib.exp.exp : warning LNK4070: /OUT:ntvdm.exe directive in .EXP differs from output filename 'storage.exe'; ignoring directive
+core.lib(c_xcptn.obj) : error LNK2001: unresolved external symbol c_cpu_reset
+core.lib(c_xcptn.obj) : error LNK2001: unresolved external symbol c_cpu_continue
+core.lib(c_addr.obj) : error LNK2001: unresolved external symbol ccpu_new_code_page
+original-softpc-host-roots.lib(nt_cpu.obj) : error LNK2001: unresolved external symbol c_cpu_simulate
+original-softpc-host-roots.lib(nt_msscs.obj) : error LNK2001: unresolved external symbol c_cpu_simulate
+original-softpc-cvidc.lib(ev_glue.obj) : error LNK2001: unresolved external symbol c_cpu_simulate
+original-softpc-cvidc.lib(ev_glue.obj) : error LNK2001: unresolved external symbol c_cpu_interrupt
+original-softpc-host-roots.lib(nt_cpu.obj) : error LNK2001: unresolved external symbol c_cpu_interrupt
+original-softpc-host-roots.lib(nt_timer.obj) : error LNK2001: unresolved external symbol c_cpu_interrupt
+original-softpc-host-roots.lib(nt_sbdsp.obj) : error LNK2001: unresolved external symbol c_cpu_interrupt
+original-softpc-keymouse.lib(keyba.obj) : error LNK2001: unresolved external symbol c_cpu_interrupt
+original-softpc-host-roots.lib(nt_cpu.obj) : error LNK2001: unresolved external symbol c_cpu_clear_hw_int
+original-softpc-support.lib(main.obj) : error LNK2001: unresolved external symbol c_cpu_init
+original-softpc-cvidc.lib(ev_glue.obj) : error LNK2001: unresolved external symbol c_cpu_init
+original-softpc-system.lib(qevnt.obj) : error LNK2001: unresolved external symbol c_cpu_q_ev_set_count
+original-softpc-cvidc.lib(ev_glue.obj) : error LNK2001: unresolved external symbol c_cpu_q_ev_set_count
+original-softpc-system.lib(qevnt.obj) : error LNK2001: unresolved external symbol c_cpu_q_ev_get_count
+original-softpc-cvidc.lib(ev_glue.obj) : error LNK2001: unresolved external symbol c_cpu_q_ev_get_count
+original-softpc-cvidc.lib(ev_glue.obj) : error LNK2001: unresolved external symbol c_cpu_EOA_hook
+original-softpc-cvidc.lib(ev_glue.obj) : error LNK2001: unresolved external symbol c_cpu_terminate
+original-softpc-cvidc.lib(ev_glue.obj) : error LNK2001: unresolved external symbol c_cpu_calc_q_ev_inst_for_time
+original-softpc-cvidc.lib(ev_glue.obj) : error LNK2001: unresolved external symbol c_cpu_q_ev_get_calibration
+softpc-bindings.lib(mvdm_dpmi_binding.obj) : error LNK2001: unresolved external symbol ccpu_capture_debug_context
+softpc-bindings.lib(mvdm_dpmi_binding.obj) : error LNK2001: unresolved external symbol ccpu_restore_debug_context
+softpc-bindings.lib(mvdm_dpmi_binding.obj) : error LNK2001: unresolved external symbol ccpu_apply_debug_context
+original-softpc-bios.lib(bios.obj) : error LNK2001: unresolved external symbol c_cpu_unsimulate
+storage.exe : fatal error LNK1120: 17 unresolved externals

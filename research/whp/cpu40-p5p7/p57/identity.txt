@@ -1,0 +1,23 @@
+ntvdm.exe 1948672 d82c8973ca6d2b1d580ba2f4146571cbf57d4ef76593fbe5dd8bf71c93f13d2c
+NTVDMD.DLL 99328 937e0279df10d51414407d2d0940f42accf61ff367e03ac8b6744572394884ee
+dp.com 98 4f7d15203fb7b5bc098f17bd54891459af99116438f108c6f6ad61daa14e7cd0
+default 8 pm 8
+base 6 pm 0
+ 0001:00000350       c_cpu_EOA_hook             0000000014001350 f   cpu.obj
+ 0001:00006860       c_cpu_calc_q_ev_inst_for_time 0000000014007860 f   cpu.obj
+ 0001:00006870       c_cpu_clear_hw_int         0000000014007870 f   cpu.obj
+ 0001:00006890       c_cpu_continue             0000000014007890 f   cpu.obj
+ 0001:000068a0       c_cpu_init                 00000000140078a0 f   cpu.obj
+ 0001:000068f0       c_cpu_interrupt            00000000140078f0 f   cpu.obj
+ 0001:00006980       c_cpu_q_ev_get_calibration 0000000014007980 f   cpu.obj
+ 0001:000069a0       c_cpu_q_ev_get_count       00000000140079a0 f   cpu.obj
+ 0001:000069b0       c_cpu_q_ev_set_count       00000000140079b0 f   cpu.obj
+ 0001:000069c0       c_cpu_reset                00000000140079c0 f   cpu.obj
+ 0001:00006b80       c_cpu_simulate             0000000014007b80 f   cpu.obj
+ 0001:00006be0       c_cpu_terminate            0000000014007be0 f   cpu.obj
+ 0001:00006c20       c_cpu_unsimulate           0000000014007c20 f   cpu.obj
+ 0001:00006c30       ccpu_apply_debug_context   0000000014007c30 f   cpu.obj
+ 0001:00006c70       ccpu_capture_debug_context 0000000014007c70 f   cpu.obj
+ 0001:00006c90       ccpu_restore_debug_context 0000000014007c90 f   cpu.obj
+ 0001:0014f09b       WHvRunVirtualProcessor     000000001415009b f   WinHvPlatform:WinHvPlatform.dll
+ 0001:00006dd0       whp_execute                0000000014007dd0 f   cpu.obj

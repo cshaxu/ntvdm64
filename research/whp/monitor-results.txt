@@ -1,0 +1,52 @@
+gdt.c
+monitor_vga.c
+mouse64.c
+flat.c
+timed.c
+hbt64.c
+event64.c
+O:/repos.external/winxpscodes/Source/XPSP1/NT/base/mvdm/softpc.new/host/inc\host_def.h(147): note: 'NTVDM' previously declared on the command line
+O:/repos.external/winxpscodes/Source/XPSP1/NT/base/mvdm/softpc.new/host/inc\nt_event.h(58): note: see declaration of 'PointerAttachedWindowed'
+irq64.c
+live.c
+   Creating library linktest\ntvdm.lib and object linktest\ntvdm.exp
+['--wait', 'dp.com'] --id=1703285940 0x36
+b''
+['--wait', 'irq.com'] --id=1703285940 0x4
+b''
+['--wait', 'xmsprobe.com'] --id=1703285940 0x0
+b'o;o;\x00\x00\x00\x00\x01\x00\x00\xa5\x19\xa5\x01\x00\x00D\x12\x00'
+XMS KB 15215 15215 4MB lock at 0x124400
+['--wait', 'command.com', '/c', 'echo', 'WHPBOOT'] --id=1396758584 0x0
+b'WHPBOOT\r\n'
+['--wait', 'command.com', '/c', 'dir', 'WHP*.*'] --id=1396758584 0x0
+['--wait', 'command.com', '/c', 'type', 'WHP.BAT'] --id=1396758584 0x0
+b'@echo off\r\necho WHPBOOT>WHP.OK\r\nWHP42.COM\r\nif errorlevel 42 echo CHILD42>>WHP.OK\r\n'
+['--wait', 'command.com', '/c', 'WHP.BAT'] --id=1396758584 0x2a
+b''
+batch 42 b'WHPBOOT\r\nCHILD42\r\n'
+['--wait', 'WHP42.COM'] --id=1396758584 0x2a
+b''
+direct 42
+['--wait', 'WHP37.EXE'] --id=1396758584 0x25
+b'MZ-DOS\r\n'
+['--wait', 'DPMICHK.COM'] --id=1396758584 0x0
+b''
+DPMI 1687h present
+PASS
+input 0 seen PRESSKEY
+seen MOUSEWAIT
+exit 39
+
+tty 0 seen PRESSKEY
+seen MOUSEWAIT
+exit 39
+
+edit 0 seen SAVED.TXT
+seen Help
+seen whptest
+seen Save As
+seen whptest
+saved b'whptest\r\n'
+seen Save As
+exit 0
