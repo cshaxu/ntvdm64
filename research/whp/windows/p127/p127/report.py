@@ -10,7 +10,8 @@ if current:
 else:assert sha(exe)=='767408291e8497ba09a7ab711855d9904098ed35bd8a3a44291322d52dd0991d'
 rows=[json.loads(s) for s in (base/'results.jsonl').read_text().splitlines()]
 if current:
- names={leg+v for leg in ('disk','qc','qa','qu','qf') for v in ('95','98','ME')}
+ prefix='p134' if '--p134' in sys.argv else ''
+ names={prefix+leg+v for leg in ('disk','qc','qa','qu','qf') for v in ('95','98','ME')}
  rows=[row for row in rows if row['name'] in names]
 receipts=[]
 for row in rows:

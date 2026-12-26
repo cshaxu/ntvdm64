@@ -23,8 +23,9 @@ def run(script, *args):
 
 
 def verify():
-    run('p127/report.py', '--p133')
-    run('p132/gate.py', '--p133', '--final')
+    args = ['--p133', '--p134'] if '--p134' in sys.argv else ['--p133']
+    run('p127/report.py', *args)
+    run('p132/gate.py', *args, '--final')
 
 
 def matrix():
@@ -56,8 +57,8 @@ def matrix():
 
 
 if __name__ == '__main__':
-    if not __debug__ or sys.argv[1:] not in ([], ['--verify']):
-        sys.exit('Use python run.py [--verify] with assertions enabled.')
+    if not __debug__ or sys.argv[1:] not in ([], ['--verify'], ['--verify', '--p134']):
+        sys.exit('Use python run.py [--verify [--p134]] with assertions enabled.')
     if sys.argv[1:]:
         verify()
     else:

@@ -100,3 +100,30 @@ for os, sample in by_os.items():
     else:
         assert sample['disk']['resetCount'] == 0 and sample['disk']['apm']
 print('P133 WHP: 15/15 archived checks consistent.')
+
+latest = here / 'windows/p134'
+shutdown = read(latest / 'shutdown.json')
+for name, obs in shutdown.items():
+    assert obs['apm'] and not obs['faults']['changed']
+    if 'mouse' in obs:
+        assert obs['normalExit']
+        if name != 'immedME':
+            assert obs['mouse'] == diagnosis['diagME']['mouse']
+    else:
+        assert obs['returned'] == 0
+for name in ('bare98', 'p134qa98'):
+    assert shutdown[name]['indicatorAtReceipt'] == 0
+table134 = table(latest / 'matrix.tsv', 'run')
+samples134 = [json.loads(line) for line in (latest / 'attempts.jsonl').read_text().splitlines()]
+assert len(samples134) == 19 and len(table134) == 15
+assert {s['name'] for s in samples134[4:]} == set(table134)
+for guest in read(latest / 'observed.json'):
+    for leg in ('disk', 'qc', 'qa', 'qu', 'qf'):
+        key = 'p134' + leg + guest['guest']
+        row = table134[key]
+        assert row['observed'] == guest[leg]['detail'] and row['status'] == 'PASS'
+        assert row['whp_activations'] == '1'
+        if key in shutdown:
+            assert guest[leg]['cpuSha256'] == shutdown[key]['traceSha256']
+assert all((s['whp'], s['ccpu'], s['exit']) == (1, 0, 0) for s in samples134)
+print('P134 WHP: four diagnostics and 15 matrix cases consistent.')

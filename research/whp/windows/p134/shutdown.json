@@ -1,0 +1,89 @@
+{
+  "immedME": {
+    "faults": {
+      "changed": false,
+      "before": 587,
+      "after": 587
+    },
+    "traceSha256": "751b77dab73df4ffd5bf12d54e65d4a9dc404bd6b95bcd80a22b66ce5113f503",
+    "apm": true,
+    "mouse": {
+      "MDOWN.BIN": "0f0007000080",
+      "MREADY.BIN": "4001f0000000",
+      "MUP.BIN": "0f0007000000"
+    },
+    "normalExit": true
+  },
+  "immed98": {
+    "faults": {
+      "changed": false,
+      "before": 0,
+      "after": 0
+    },
+    "traceSha256": "ccf8b88e70b6200b5d32af34b5ed50172642ff05bea72b7a53e54da45e8ad47c",
+    "apm": true,
+    "indicatorAtReceipt": 0,
+    "receiptToReturnMs": 16894,
+    "requests": 25,
+    "successes": 21,
+    "returned": 0
+  },
+  "bare98": {
+    "faults": {
+      "changed": false,
+      "before": 0,
+      "after": 0
+    },
+    "traceSha256": "bff6b4db6751e2002b160e1442d893a159b193502a7ab2e6e621b4716182530e",
+    "apm": true,
+    "indicatorAtReceipt": 0,
+    "receiptToReturnMs": 22391,
+    "requests": 25,
+    "successes": 21,
+    "returned": 0
+  },
+  "bareME": {
+    "faults": {
+      "changed": false,
+      "before": 587,
+      "after": 587
+    },
+    "traceSha256": "78ab168d74c572acb359b3bfa2a16d480adf452c73214ec576e8cb2d222844c9",
+    "apm": true,
+    "mouse": {
+      "MDOWN.BIN": "4e01ce000080",
+      "MREADY.BIN": "4001f0000000",
+      "MUP.BIN": "4e01ce000000"
+    },
+    "normalExit": true
+  },
+  "p134qa98": {
+    "faults": {
+      "changed": false,
+      "before": 0,
+      "after": 0
+    },
+    "traceSha256": "543c2c4ab8b74b1cda88b7a344b17745efaf9905692202cc47ab44a1ace55ed3",
+    "apm": true,
+    "indicatorAtReceipt": 0,
+    "receiptToReturnMs": 14484,
+    "requests": 25,
+    "successes": 21,
+    "returned": 0
+  },
+  "p134quME": {
+    "faults": {
+      "changed": false,
+      "before": 587,
+      "after": 587
+    },
+    "traceSha256": "a2bdf43256e0516e7ddc848c37bdb914cfe7a5041884eaaf42ecf7f69086aa6e",
+    "apm": true,
+    "mouse": {
+      "MDOWN.BIN": "4e01ce000080",
+      "MREADY.BIN": "4001f0000000",
+      "MUP.BIN": "4e01ce000000"
+    },
+    "normalExit": true
+  }
+}
