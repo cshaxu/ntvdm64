@@ -61,9 +61,16 @@ static WORD WINAPI test_si(void)
 {
     return 0;
 }
+/* Me allocated the DOS buffer at 2CF4:0000. Offset 192 starts a different page. */
+static BYTE split_first[512], split_next[320];
+static BOOL split_missing;
 static BYTE *__cdecl test_map(ULONG address, ULONG size, BYTE mode)
 {
     (void)mode;
+    if (address == 0x2cf40000 && size <= sizeof(split_first))
+        return split_first;
+    if (!split_missing && address == 0x2cf400c0 && size == sizeof(split_next))
+        return split_next;
     if (address == 0x1000000 && size == sizeof(request))
         return (BYTE *)&request;
     if (address == 0x2000000 && size == 512)
@@ -224,6 +231,25 @@ static int check_session(void)
     g_drive_type = test_drive_type;
     CHECK(initialize_volumes());
     CHECK(volume_count == 2 && volumes[2] && volumes[5] && !volumes[3]);
+    {
+        TRANSFER t = {PART, 1, 0x2cf40000, FALSE};
+        g_map = test_map;
+        memset(split_first, 0xa5, sizeof(split_first));
+        CHECK(transfer_blocks(volumes[2], NULL, &t));
+        CHECK(!memcmp(split_first, volumes[2]->vbr, 192));
+        CHECK(!memcmp(split_next, volumes[2]->vbr + 192, sizeof(split_next)));
+        CHECK(split_first[192] == 0xa5 && split_first[511] == 0xa5);
+        t.write = TRUE;
+        split_next[64] ^= 1;
+        CHECK(transfer_blocks(volumes[2], NULL, &t));
+        CHECK(volumes[2]->vbr[256] == split_next[64]);
+        split_missing = TRUE;
+        t.write = FALSE;
+        split_first[0] ^= 1;
+        CHECK(!transfer_blocks(volumes[2], NULL, &t));
+        CHECK(split_first[0] != volumes[2]->vbr[0]);
+        split_missing = FALSE;
+    }
     /* A populated installation larger than 252 MiB must fit the FAT view. */
     volumes[2]->node_count = 2;
     volumes[2]->nodes[1].live = TRUE;

@@ -700,6 +700,31 @@ static BOOL bios_request(REQUEST *r, TRANSFER *t)
     return FALSE;
 }
 
+/* A VDD mapping ends at the current linear page. Each request, packet
+ * or sector fits in at most two pages. Map both before modifying either. */
+static BOOL guest_copy(DWORD address, BYTE *local, DWORD size, BOOL to_guest)
+{
+    DWORD linear = ((address >> 16) << 4) + LOWORD(address);
+    DWORD first = min(size, 4096u - (linear & 4095u));
+    BYTE *head, *tail = NULL;
+    if (LOWORD(address) + size > 65536)
+        return FALSE;
+    head = g_map(address, first, FALSE);
+    if (!head || (first != size && !(tail = g_map(address + first, size - first, FALSE))))
+        return FALSE;
+    if (to_guest)
+    {
+        memcpy(head, local, first);
+        if (tail) memcpy(tail, local + first, size - first);
+    }
+    else
+    {
+        memcpy(local, head, first);
+        if (tail) memcpy(local + first, tail, size - first);
+    }
+    return TRUE;
+}
+
 static BOOL absolute_request(const REQUEST *r, TRANSFER *t)
 {
     DWORD address = ((DWORD)r->ds << 16) | r->bx;
@@ -707,11 +732,8 @@ static BOOL absolute_request(const REQUEST *r, TRANSFER *t)
     if (r->cx == 0xffff)
     {
         WORD sectors;
-        const BYTE *p;
-        if (r->bx > 65536 - 10)
-            return FALSE;
-        p = g_map(address, 10, FALSE);
-        if (!p)
+        BYTE p[10];
+        if (!guest_copy(address, p, sizeof(p), FALSE))
             return FALSE;
         memcpy(&t->lba, p, 4);
         memcpy(&sectors, p + 4, 2);
@@ -736,24 +758,18 @@ static BOOL transfer_blocks(VOLUME *v, HANDLE root, const TRANSFER *t)
     for (DWORD i = 0; i < t->count; ++i)
     {
         DWORD offset = (t->buffer & 65535) + i * 512;
-        BYTE *p;
-        if (offset > 65536 - 512)
-            return FALSE;
-        p = g_map((t->buffer & 0xffff0000) | offset, 512, FALSE);
-        if (!p)
+        DWORD address = t->buffer + i * 512;
+        if (offset > 65536 - sizeof(block))
             return FALSE;
         if (t->write)
         {
-            memcpy(block, p, 512);
-            if (!write_sector(v, root, t->lba + i, block))
+            if (!guest_copy(address, block, sizeof(block), FALSE) ||
+                !write_sector(v, root, t->lba + i, block))
                 return FALSE;
         }
-        else
-        {
-            if (!read_sector(v, root, t->lba + i, block))
-                return FALSE;
-            memcpy(p, block, 512);
-        }
+        else if (!read_sector(v, root, t->lba + i, block) ||
+                 !guest_copy(address, block, sizeof(block), TRUE))
+            return FALSE;
     }
     return TRUE;
 }
@@ -778,15 +794,16 @@ static BOOL transfer_sectors(VOLUME *v, const TRANSFER *t)
 
 void WINAPI FatDispatch(void)
 {
-    REQUEST *r;
+    REQUEST request, *r = &request;
+    DWORD address;
     VOLUME *v;
     TRANSFER t = {0};
     WORD input_dx;
     char line[240];
     if (!g_map)
         return;
-    r = (REQUEST *)g_map(((DWORD)g_ds() << 16) | g_si(), sizeof(*r), FALSE);
-    if (!r)
+    address = ((DWORD)g_ds() << 16) | g_si();
+    if (!guest_copy(address, (BYTE *)r, sizeof(*r), FALSE))
         return;
     input_dx = r->dx;
     r->status = 1;
@@ -801,4 +818,5 @@ void WINAPI FatDispatch(void)
               v ? v->next_cluster : 0);
     trace(line);
     r->ax = r->status ? (r->kind == 0x13 ? 0xaa00 : 2) : 0;
+    guest_copy(address, (BYTE *)r, sizeof(*r), TRUE);
 }
