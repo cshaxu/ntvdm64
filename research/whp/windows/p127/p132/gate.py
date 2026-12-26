@@ -37,7 +37,7 @@ scenarios=['disk','qc','qa','qu','qf']
 for v in ('95','98','ME'):
  out=dict(guest=v)
  for scenario in scenarios:
-  n=scenario+v
+  n=('p134' if '--p134' in sys.argv else '')+scenario+v
   if n not in result:continue
   row=result[n]
   if row['status']!='PASS':
@@ -54,7 +54,9 @@ for v in ('95','98','ME'):
     assert len(events)==3,(n,events)
     ip=events[0].split()[2]
     assert events[0]=='clock arm '+ip+' count 100000'
-    assert events[1].startswith('clock enter '+ip+' ecx 100000 ') and events[1].endswith('map 8000')
+    # c_main.c bit 15 is SIGALRM. The PIC may already have raised bit 0.
+    assert events[1].startswith('clock enter '+ip+' ecx 100000 ')
+    assert events[1].endswith((' map 8000',' map 8001'))
     assert events[2]=='clock irq 50 at '+ip+' ecx 100000'
    current['events']=events
    if scenario in ('qa','qu'):

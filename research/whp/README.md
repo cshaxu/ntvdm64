@@ -7,6 +7,8 @@ limitations](cpu40-dual/README.md), [P124 desktop and application results](windo
 [P133 Windows 9x matrix](windows/p133/README.md). P133 recorded **15 of 15**
 on the supplied installed copies. The remaining limits include immediate
 shutdown races and the incomplete historical 98 exit trace.
+[P134](windows/p134/README.md) removes the test delays and records the
+new runs separately, without attributing the absence of a failure to a CPU fix.
 
 ## Rebuild the research binaries
 

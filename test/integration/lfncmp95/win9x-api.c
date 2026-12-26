@@ -112,13 +112,6 @@ void entry(void)
  CloseHandle(device);
  if(timed)report[10]=FindWindowA("Indicator",NULL)!=NULL;
  receipt(0,0);CloseHandle(log_file);
- /* WIN.INI run precedes some Run entries. Keep the actual API completion
-    time, then synchronize with the registered indicator before shutdown. */
- if(timed && GetFileAttributesA("C:\\LFNIND.FLG")!=INVALID_FILE_ATTRIBUTES){
-  HWND indicator=FindWindowA("Indicator",NULL);
-  while(!indicator){Sleep(50);indicator=FindWindowA("Indicator",NULL);}
-  SendMessageA(indicator,WM_NULL,0,0);
- }
  if(timed && !ExitWindowsEx(EWX_SHUTDOWN,0))ExitProcess(93);
  ExitProcess(0);
 }

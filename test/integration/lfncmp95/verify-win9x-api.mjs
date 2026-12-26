@@ -46,7 +46,6 @@ await withWin9xRuntime(fs.realpathSync(PackageRoot),observer,source,out,run,asyn
  const patch=path.join(win,'PATCH');
  const faults=timed && faultWitness(win,out);
  const indicator=timed && startsIndicator(win,addonRoot);
- if(indicator)fs.writeFileSync(path.join(drive,'LFNIND.FLG'),'',{flag:'wx'});
  const dependencies=fs.readdirSync(patch).filter(n=>/\.(sys|dll|386|com|exe|cmd)$/i.test(n)).map(n=>({name:n,sha256:hashFile(path.join(patch,n))}));
  const images=await stageWin9x(stage,win,addonRoot,CompatDriver,run);
  const compatSha256=hashFile(path.join(patch,'w9xcore.sys'));
