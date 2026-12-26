@@ -6,8 +6,8 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { fixtureOptions, hashFile, repo, runOwned, withEvidence } from '../../support/fixture-process.mjs';
 import { withPhysicalRuntimeStage, runtimePackageUsers, requirePrivateDesktop } from '../observation/runtime-package.mjs';
 
-const { PackageRoot, Observer, DosRoot, Kit, Version, RunRoot, Himem, Installed, Mode } =
-    fixtureOptions(['PackageRoot','Observer','Version','RunRoot'],['DosRoot','Kit','Himem','Installed','Mode']);
+const { PackageRoot, Observer, BootRoot, DosRoot, Kit, Version, RunRoot, Himem, Installed, Mode } =
+    fixtureOptions(['PackageRoot','Observer','Version','RunRoot'],['BootRoot','DosRoot','Kit','Himem','Installed','Mode']);
 assert(['30','31','32'].includes(Version));
 const { default: exercise } = await import(Installed ? './win3-desktop.mjs' : './w' + Version + '.mjs');
 const observer = fs.realpathSync(Observer), tools = path.dirname(observer);
@@ -21,12 +21,20 @@ await withEvidence('win3', RunRoot, async logs => {
         fs.mkdirSync(c,{recursive:true});
         for (const file of ['VDMBOOT.COM','VDMFAT.DLL']) {
             const output = path.join(cwd,file);
-            fs.copyFileSync(path.join(release,file),output);
+            const root = BootRoot ? path.join(BootRoot,path.parse(file).name) : release;
+            fs.copyFileSync(path.join(root,file),output);
             console.log(file,hashFile(output));
         }
         if (Installed) {
             assert(!fs.existsSync(path.join(Installed,'KIT')));
             fs.cpSync(Installed,c,{recursive:true});
+            if (BootRoot) for (const driver of ['insignia','mltitask']) {
+                const file = driver.toUpperCase()+'.386';
+                const target = path.join(c,'WINDOWS','SYSTEM',file);
+                assert(fs.existsSync(target));
+                fs.copyFileSync(path.join(BootRoot,driver,file),target);
+                console.log(file,hashFile(target));
+            }
         } else {
             for (const file of ['COMMAND.COM','IO.SYS','MSDOS.SYS'])
                 fs.copyFileSync(path.join(DosRoot,file), path.join(c,file));

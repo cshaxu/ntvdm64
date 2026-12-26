@@ -8,7 +8,7 @@ import { runGuestCommand } from '../run-prepared-windows-desktop.mjs';
 import { buildVmIdentity } from './build-vm-identity.mjs';
 import { readIdentityReceipt, readReuseReceipt, vmIdentitySignature, writeIdentityJson } from './vm-identity-receipts.mjs';
 
-const switches=['Reuse','InitializationFailure','NativeCommand','GuestInput','ReverseInputOrder','InstallViaLaunch','ShutdownWitness'];
+const switches=['Reuse','InitializationFailure','NativeCommand','GuestInput','ReverseInputOrder','InstallViaLaunch','ShutdownWitness','LfnPair'];
 const flags=new Set(), argv=process.argv.slice(2), options=[];
 for(let i=0;i<argv.length;i++){
     const arg=argv[i].toLowerCase();
@@ -16,11 +16,14 @@ for(let i=0;i<argv.length;i++){
     if(flag){assert(!flags.has(flag),'Duplicate option: '+flag);flags.add(flag);}
     else options.push(arg,argv[++i]);
 }
-const {DriverImage,InstanceDriver,PackageRoot,InstallSource,InstallRoot,Observer,OutputRoot,ProductionComspecImage}=
-    fixtureOptions(['DriverImage','PackageRoot','InstallSource','InstallRoot','Observer','OutputRoot'],['InstanceDriver','ProductionComspecImage'],options);
-const [reuse,initializationFailure,nativeFlag,guestInput,reverseInput,installViaLaunch,shutdown]=switches.map(flag=>flags.has(flag));
+const {DriverImage,InstanceDriver,PackageRoot,InstallSource,InstallRoot,Observer,OutputRoot,ProductionComspecImage,LfnDriver,CoreDriver}=
+    fixtureOptions(['DriverImage','PackageRoot','InstallSource','Observer','OutputRoot'],
+        ['InstallRoot','InstanceDriver','ProductionComspecImage','LfnDriver','CoreDriver'],options);
+const [reuse,initializationFailure,nativeFlag,guestInput,reverseInput,installViaLaunch,shutdown,lfnPair]=switches.map(flag=>flags.has(flag));
 const comspec=ProductionComspecImage&&fs.realpathSync(ProductionComspecImage);
 const native=nativeFlag||Boolean(comspec);
+assert(lfnPair||!(LfnDriver||CoreDriver),'Driver overrides require --lfn-pair');
+assert(!lfnPair||!(native||reuse||initializationFailure),'LFN requires a standalone VM pair');
 assert(!guestInput||comspec,'GuestInput requires the input-reading COMSPEC witness');
 assert(!reverseInput||guestInput,'ReverseInputOrder requires GuestInput');
 assert(!comspec||!nativeFlag,'COMSPEC witness selects its native mode');
@@ -35,6 +38,8 @@ const patch=file=>path.join(dest,'PATCH',file), runtime=file=>out('runtime/'+fil
 const bind=path.join(repo,'build/.ninja/fixtures-x64/win31-probe-paths.exe');
 const pif=path.join(repo,'assets/release/PIF.EXE');
 const roles=['A','B'];
+const lfnNames=['OWN.TXT','FilenameBeyond83.txt','Directory check.txt','中文 filename.txt'];
+const lfnDirectory=role=>path.join(dest,'..','LFN'+role);
 const copy=(source,target)=>fs.copyFileSync(source,target,fs.constants.COPYFILE_EXCL);
 const read=file=>fs.readFileSync(file);
 const inputNames=roles.flatMap(role=>['READY','FOCUS','SENT','KEY'].map(phase=>phase+'-'+role+'.BIN'));
@@ -52,14 +57,28 @@ function createPif(file,title,target) {
         'pif-'+file,10000);
 }
 async function prepare(){
-    if(installViaLaunch){
+    if(installViaLaunch||lfnPair){
         await runGuestCommand('reapply-win95-test-launch',[dest,task,pkg,'0','1'],task,'select-launch.log');
         for(const driver of ['INSIGNIA.386','MLTITASK.386'])
             assert.equal(hashFile(patch(driver)),hashFile(path.join(repo,'assets/release',driver)),'Installed driver mismatch: '+driver);
     }
+    if(lfnPair){
+        assert.equal(guestWindowsPath(dest),'C:\\WINDOWS');
+        const hashes={};
+        for(const [name,image] of [['INSIGNIA.386',InstanceDriver],['MLTITASK.386',DriverImage],
+            ['W9XLFN.386',LfnDriver],['W9XCORE.SYS',CoreDriver],['W9XLFN.DLL',null]]){
+            const target=patch(name);
+            assert(fs.lstatSync(target).isFile());
+            if(image)fs.copyFileSync(image,target);
+            hashes[name]=hashFile(target);
+            assert.equal(hashes[name],hashFile(image||path.join(repo,'assets/release',name)));
+        }
+        writeJson(out('lfn-drivers.json'),hashes);
+    }
     await producer('x64','win31-probe-paths','controller-paths-build');
     if(!initializationFailure){
         const defines=['-DWIN95_ORDERED_PROOF=1'];
+        if(lfnPair)defines.push('-DWIN95_LFN_PAIR=1');
         if(native)defines.push('-DCONTINUATION=1','-DREAL_COMMAND=1','-DPRODUCTION_NATIVE_ONLY=1');
         if(comspec)defines.push('-DPRODUCTION_COMSPEC_ONLY=1');
         await buildVmIdentity(out('identity.com'),'dos',defines);
@@ -67,6 +86,17 @@ async function prepare(){
             const args=['--identity',out('identity.com'),patch(role+'.COM'),
                 '@VM_IDENTITY_RESULT@',patch(role+'.BIN'),'@VM_PAIR_READY@',patch('PAIR.KEY'),
                 '@VM_ROLE@',role,'@VM_A_RESULT@',patch('A.BIN')];
+            if(lfnPair){
+                const dir=lfnDirectory(role);
+                assert.match(dir,/^O:\\tmp\\n64\\w95c[0-9a-z]{0,2}\\LFN[AB]$/i);
+                fs.mkdirSync(dir);
+                for(const [index,name] of lfnNames.entries())
+                    fs.writeFileSync(path.join(dir,name),Buffer.of(role.charCodeAt(0)+2*index),{flag:'wx'});
+                // D6 D0 CE C4 is 中文 in CP936. Reject a successful open using host CP437.
+                fs.writeFileSync(path.join(dir,'╓╨╬─ filename.txt'),role==='A'?'X':'Y',{flag:'wx'});
+                fs.writeFileSync(path.join(dir,'FILENAME.TXT'),'!',{flag:'wx'});
+                args.push('@VM_DIRECTORY@',dir);
+            }
             if(native){
                 args.push('--env','ROLE='+role,'--env','ROUND=0');
                 if(guestInput)args.push('--env','VM_READY_DIR='+patch(''));
@@ -110,7 +140,7 @@ async function observe(stage,binary){
         'PROCESSOR_IDENTIFIER','OS','PSEXECUTIONPOLICYPREFERENCE']);
     const env=Object.fromEntries(Object.entries(process.env).filter(([key])=>keep.has(key.toUpperCase())));
     const host=process.env.SystemRoot, report=runtime('observer.txt');
-    Object.assign(env,{PATH:binary+';'+path.join(host,'System32')+';'+host,TEMP:'O:\\tmp\\n64',TMP:'O:\\tmp\\n64',
+    Object.assign(env,{PATH:patch('')+';'+binary+';'+path.join(host,'System32')+';'+host,TEMP:'O:\\tmp\\n64',TMP:'O:\\tmp\\n64',
         MVDM_OBSERVER_PRIVATE_DESKTOP:'1',MVDM_OBSERVER_OWN_JOB:'1',
         MVDM_OBSERVER_SERIAL_NTVDM:path.join(binary,'ntvdm.exe')});
     if(comspec){
@@ -118,6 +148,12 @@ async function observe(stage,binary){
         env.COMSPEC=comspec;
     }
     if(initializationFailure)env.MVDM_INIT_FAILURE_REPORT=out('initialization-rollback.bin');
+    if(lfnPair){
+        const expected=JSON.parse(read(out('lfn-drivers.json')));
+        const actual=Object.fromEntries(Object.keys(expected).map(name=>[name,hashFile(patch(name))]));
+        writeJson(runtime('lfn-drivers.json'),actual);
+        assert.deepEqual(actual,expected,'Guest drivers changed before launch');
+    }
     const receipt=await runOwned(observer,[path.join(binary,'run16.exe'),dest,report,patch('WIN.PIF'),'--observation-timeout-ms','90000'],{
         env,stdout:report+'.stdout',stderr:report+'.stderr',timeout:105000,
         onSpawn:pid=>writeJson(runtime('process.json'),{pid,start:new Date().toISOString(),stage})
@@ -130,9 +166,17 @@ function guestFile(name){
     copy(patch(name),runtime(name));
     return data;
 }
-function verifyIdentity(role){
-    const data=guestFile(role+'.BIN');
-    const row=readIdentityReceipt(data,role,native?76:72);
+function verifyIdentity(role,data){
+    const row=readIdentityReceipt(data,role,lfnPair?191:native?76:72,lfnPair);
+    if(lfnPair){
+        row.directory=data.toString('ascii',72,data.indexOf(0,72));
+        row.owner=data[136];
+        row.drives=[data[137],data[138]];
+        const open=at=>({ax:data.readUInt16LE(at),carry:data[at+2],byte:data[at+3]});
+        row.opens=Array.from({length:11},(_,i)=>open(139+i*4));
+        row.missing=open(183);
+        row.update=open(187);
+    }
     if(native)assert(data.readUInt16LE(72)===(comspec?1:2)&&data.readUInt16LE(74)===0,'Real native continuation failed: '+role);
     return row;
 }
@@ -154,7 +198,8 @@ function verify(){
         return;
     }
     assert(result.signature===vmIdentitySignature&&result.vm,'VxD API identity did not pass');
-    const pair=roles.map(verifyIdentity);
+    const receipts=roles.map(role=>guestFile(role+'.BIN'));
+    const pair=roles.map((role,i)=>verifyIdentity(role,receipts[i]));
     writeIdentityJson(runtime('vm-pair.json'),pair);
     assert(pair[0].vm!==pair[1].vm&&pair[0].generation!==pair[1].generation&&
         Math.max(...pair.map(row=>row.start))<Math.min(...pair.map(row=>row.finish)),'Distinct concurrent VM identity not proved');
@@ -169,6 +214,29 @@ function verify(){
     assert(exited,'Win95 observer did not see exit');
     const exit=/^exit=0x([0-9a-f]{8})\r?$/im.exec(observation)?.[1];
     assert(exit,'Win95 launcher exit code was not recorded');
+    if(lfnPair){
+        assert.equal(exit,'00000000');
+        for(const row of pair){
+            assert.equal(row.directory.toUpperCase(),lfnDirectory(row.name).slice(3).toUpperCase());
+            assert.equal(row.owner,row.name.charCodeAt(0));
+            assert.deepEqual(row.drives,[14,2]);
+            assert.equal(row.missing.carry,1);
+            assert.equal(row.missing.ax,2);
+            assert.equal(row.update.carry,0);
+            assert.equal(row.update.byte,row.owner);
+            const dir=lfnDirectory(row.name);
+            assert.deepEqual(read(path.join(dir,lfnNames[3])),Buffer.of(row.owner));
+            assert.deepEqual(read(path.join(dir,'\u2553\u2568\u256c\u2500 filename.txt')),Buffer.of(row.owner+23));
+            const indices=[1,0,1,2,3,0,1,2,3,1,1];
+            for(const [i,index] of indices.entries()){
+                const {ax,carry,byte}=row.opens[i];
+                const label=row.name+' open '+i+' '+lfnNames[index]+' AX='+ax;
+                assert.equal(carry,0,label);
+                assert.equal(byte,row.owner+2*index,label);
+            }
+        }
+        console.log('PASS two DOS VMs, default and cross-drive LFN reads and original DOS controls');
+    }
     if(shutdown){
         guestFile('SHUT.BIN');
         if(fs.existsSync(patch('RETN.BIN')))assert.equal(guestFile('RETN.BIN').length,2,'Invalid ExitWindows return witness');

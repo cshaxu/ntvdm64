@@ -7,10 +7,9 @@ See the [S40 audit and validation](../../../../docs/etc/evidence/t513-s40.md).
 
 ## Ownership
 
-* Real initialization resolves NetCDS through NTDOS AH=52h and passes
-  its V86 address in EDX to DDB reference data. Device_Init registers
-  that 71-byte buffer and the 04ACh identity byte as ALWAYS_Field items.
-  Avoid re-entering DOS during protected-mode initialization.
+* Device_Init registers only the 04ACh identity byte as an ALWAYS_Field
+  item. The driver has no real-mode initialization entry and needs no
+  DOS data layout or DDB reference data.
 * Sys_Critical_Init gives VMD a shared paragraph-aligned V86 callback.
   INT 2Fh AX=1607h BX=000Ch queries instancing at CX=0 or obtains AX=0
   and DS:SI at CX=1. The callback invokes the existing BOP BF then RETF.

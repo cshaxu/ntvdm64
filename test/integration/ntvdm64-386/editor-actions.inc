@@ -5,7 +5,7 @@
 mov word [which-data],title_a-data
 call target_prompt
 call alt_file
-%if MOUSE_MENU
+%if MOUSE_MENU && !EDITOR_SELECT_MOUSE
 %if EDITOR_GUEST_ONLY
 mov word [mouse_half_row-data],19
 %else
@@ -40,7 +40,7 @@ call target_prompt
 mov si,events_esc-data
 call type_events
 call alt_file
-%if MOUSE_MENU
+%if MOUSE_MENU && !EDITOR_SELECT_MOUSE
 call mouse_exit
 %else
 mov si,events_x-data
@@ -56,6 +56,13 @@ mov si,events_exit-data
 call type_events
 call wait_gone
 %endmacro
+%if EDITOR_CHECK_SCREEN
+; Bind both windows before foreground activation can change their titles.
+mov word [which-data],title_a-data
+call find_prompt
+mov word [which-data],title_b-data
+call find_prompt
+%endif
 ; WIN.INI load starts these applications minimized. Open both before waiting
 ; for DOS input readiness, rather than depending on background scheduling.
 %if FIRST_DOS_BEFORE_SECOND
@@ -225,9 +232,15 @@ call type_events
 mov ax,0x3003
 call editor_frame
 %endif
+%if EDITOR_SELECT_MOUSE
+call alt_file
+mov si,events_s-data
+call type_events
+%else
 call mouse_file
 mov word [mouse_half_row-data],9
 call mouse_cell
+%endif
 %else
 %if EDITOR_FULLSCREEN
 mov ax,0x8000

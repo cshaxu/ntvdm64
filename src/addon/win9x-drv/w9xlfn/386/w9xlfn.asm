@@ -17,6 +17,7 @@ VMM_LEAVE_MUTEX equ 12fh
 %endmacro
 segment _LTEXT public align=16 class=CODE use32
 %include "startup.inc"
+%include "v86.inc"
 %include "routing.inc"
 %include "dispatch.inc"
 %include "classic.inc"

@@ -64,9 +64,9 @@ export default async function ({ c, logs, boot, mode, version }) {
             await click(90,79);
             await delay(350);shot(name+'menu');
             tap(19,82); await delay(380);shot(name+'dialog');
-            if (name==='TASK.BAT') return type('\\'+name);
+            if (name==='TASK.BAT' && version!=='31') return type('\\'+name);
             type('\\'+name,false);
-            // ExitWindows can destroy the window before a separate Enter-up.
+            // ExitWindows or a 3.1 DOS box can remove the window before Enter-up.
             // The OK button acts on release, so the complete click is delivered.
             if (version==='30') await click(232,188);
             else if (version==='31') await click(423,144);

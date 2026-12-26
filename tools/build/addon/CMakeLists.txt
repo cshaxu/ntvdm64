@@ -135,7 +135,7 @@ set(nlsset_inputs "${nlsset_source}" tools/build/addon/CMakeLists.txt tools/buil
   tools/build/addon/publish-addons.cmd.in tools/build/addon/check-destination.cmd)
 addon_binary(nlsset NLSSET.COM "${NTVDM_REPO}/${nlsset_source}")
 set(boot_dir src/addon/vdmboot)
-set(vdmboot_inputs ${boot_dir}/vdmboot.asm ${boot_dir}/drives.inc ${boot_dir}/init.inc tools/build/addon/CMakeLists.txt)
+set(vdmboot_inputs ${boot_dir}/vdmboot.asm ${boot_dir}/drives.inc ${boot_dir}/long-open.inc ${boot_dir}/init.inc tools/build/addon/CMakeLists.txt)
 set(vdmfat_inputs ${boot_dir}/vdmfat/vdmfat.c tools/build/addon/vdmfat/CMakeLists.txt
   tools/build/addon/vdmfat/build.cmd tools/build/BuildTree.cmake)
 foreach(module IN ITEMS fat-layout volume decode writeback)
@@ -213,7 +213,7 @@ foreach(id IN ITEMS insignia mltitask w9xcore w9xlfn w9xtimer)
     endforeach()
   endif()
   set(real_init "")
-  if(id MATCHES "^(w9xcore|insignia)$")
+  if(id STREQUAL "w9xcore")
     # VMM invokes only the non-preloaded 16-bit real-mode object.
     set(real_init "segment _RCODE loadoncall\n")
   endif()

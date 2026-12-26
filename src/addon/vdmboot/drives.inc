@@ -71,6 +71,18 @@ setup:
     stc
     ret
 mux:
+    cmp ax,0d74ch
+    jne .exec
+    cmp bx,4c46h
+    jne chain
+    cmp cx,1
+    jne chain
+    mov ax,bx
+    mov dx,cs
+    mov bx,long_open
+    clc
+    retf 2
+.exec:
     cmp ax,0d74bh
     jne .redirect
     cmp cx,'VD'
@@ -153,6 +165,11 @@ path:
     cmp al,2eh
     jne other
 .path:
+    cmp al,2eh
+    jne .check
+    cmp dword [si+3],'VDM#'
+    je long_lookup
+.check:
     call check_path
     jnz denied
     cmp al,11h
@@ -232,6 +249,8 @@ attr:
     jc fail
     mov ax,cx
     jmp success
+
+%include "long-open.inc"
 chdir:
     mov dx,si
     xor ax,ax

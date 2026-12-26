@@ -2,38 +2,52 @@
 
 ## Current Work
 
-**Active: M0 T518 S9** Windows 3.x on MS-DOS 6.22
+**Active: M0 T518 S11** VDMBOOT remediation
 
 ## Active Packet
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T518 S9 P1–P9 |
+| Identifier Mode | Numeric T518 S11 P1–P10 |
 | Candidate Proposal | [Directory boot](../proposals/proposal-directory-dos-boot-001.md) |
-| Admission And Approval | Owner closed S8 and approved S9. |
-| Objective | Fresh English Windows 3.0 and 3.1 and Chinese 3.2 installations on original DOS 6.22. |
-| Non-goals | No changes to host, DOS or original system binaries. No SFTCON or KRNLEXEC. |
-| Reference Baseline | 64a2e2b5f7 |
-| Files And ABI Surface | VDMFAT sector writeback, media preparation, integration and evidence. |
-| Applicable Rules | Source policy and targeted addon verification. |
-| Verification | Private desktops, dedicated instances and disposable DOS roots. |
-| Expected Markers | Setup completion, original kernels, installed drivers, input, shutdown, cold restart. |
-| Asset Needs | User media and matching DOS 6.22 trio. |
-| Reporting Requirements | Per-version and per-mode evidence. |
-| Stop Conditions | Report gaps before changing product boundaries. |
-| Exit Criteria | Independent working installations without source media or post-install repair. |
-| Original Owner Request | [S9](../etc/operations/t518-directory-boot.md) |
-| Similar-Issue Sweep | Real, standard and enhanced modes where supported. |
+| Admission And Approval | Owner closed S10 with open findings and requested VDMBOOT remediation. |
+| Objective | Retain only DOS takeover requirements. Restore original SoftPC firmware services and validate real guest behavior. |
+| Non-goals | Freeze host, NTDOS, INSIGNIA.386 after NetCDS removal and MLTITASK.386, including experiments. No private VxD notification. |
+| Reference Baseline | 4401a5b9ce plus preserved S10 working changes. |
+| Files And ABI Surface | VDMBOOT.COM, firmware contracts and guest tests. |
+| Applicable Rules | Source policy and addon verification. |
+| Verification | Reconcile code and [saved observations](../etc/evidence/t518-s10.md). |
+| Expected Markers | Separate disk failures, firmware entry and synchronized exit evidence. |
+| Asset Needs | Preserved local captures and isolated disks. |
+| Reporting Requirements | Identify ownership, remaining unknowns and minimal regression cases. |
+| Stop Conditions | Explicit approval before touching frozen components. |
+| Exit Criteria | Record the remediation decisions and verification for each accepted change. |
+| Original Owner Request | [S11](../etc/operations/t518-directory-boot.md) |
+| Similar-Issue Sweep | DOS family, 3.x and 9x writeback and restart contracts. |
 
-P1 DBT40 and original media. P2 3.0, P3 3.1, P4 Chinese 3.2.
-P5 cross-version acceptance. P6 [verification and evidence](../etc/evidence/t518-s9.md).
+P1 inventory. P2–P3 test and restore keyboard callbacks. P4–P6 return
+equipment, memory, time and display to firmware. P7 inspect data vectors
+and INT 15h. P8 verify SpcKbd dependencies. P9 regression and disposition.
+P10 adds VDMBOOT and VDMFAT enhanced-mode mixed EDIT to Full for
+Windows 3.0, 3.1 and Chinese 3.2. Admit 9x cases individually after
+end-to-end verification. Retain failed observations for follow-up.
 
-P1–P6 passed three clean installations, seven cold runs and 36 addon
-groups. Temporary paging on 3.1/3.2.
-Owner added P7 unified media patch, P8 retirement of old installers and
-P9 fresh installations, release checks and submission. Three unified
-kits passed restoration, clean installation and seven cold runs.
-All 36 addon groups, 10 launch-input cases and both legacy mouse profiles passed.
+[Candidate results and limits](../etc/evidence/t518-s11.md) cover the six DOS
+versions, Windows 3.x, and individual Windows 9x checks. S10 installation
+failures remain separate from firmware acceptance. P10 t518s11p10
+passed Large 56/56 with all three VDMBOOT mixed editor gates. Keep
+[9x gaps](../etc/evidence/t518-s11-nine.md) for S12–S14.
+
+## S10 Closure Record
+
+Owner closed investigation with [open findings](../etc/evidence/t518-s10.md).
+No release. Preserve the working tree and local evidence. S12–S14 retain
+95, 98 and Me acceptance separately. S15 reconciles the matrix.
+
+## S9 Closure Record
+
+Owner closed S9 at 0bb4a784e2. [Three fresh installs and seven cold runs](../etc/evidence/t518-s9.md)
+passed with unified media, no SFTCON or KRNLEXEC.
 
 ## S8 Closure Record
 

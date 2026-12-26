@@ -8,6 +8,19 @@ proposes work after the [DBT audit](../evidence/t518-s1.md) under the
 Do not infer driver deletion or media changes
 from a proposed target manifest.
 
+## Windows 9x media and boot
+
+S10 uses the [Win3x-derived commands](../../../tools/win9x-setup/README.md)
+on source media alone. The starting DOS is the user's choice. Exercise
+DOS 6.22 in an owned directory with each available installer. The release
+numbers in S12–S14 describe installed boot files, never prerequisites.
+Original Setup must replace its own boot files and resume on the same disk.
+Preserve the kit across reboots. No preinstalled tree qualifies.
+
+The owner authorizes Windows 95, 98 and Me installation license acceptance
+and use of previously supplied keys for these tests. Keep keys out of
+source, documentation, evidence and command lines.
+
 ## Architecture
 
 Leave all host components unchanged throughout T518. An exception
@@ -68,10 +81,11 @@ complete a service task. Demonstrate a supported shutdown signal first.
 | S8 | Early Windows directory boot experiments, then owner-directed restoration of the two NTDOS installers and PEHOOK16 in P11. |
 | S9 | DOS 6.22 target with 3.0, 3.1 and Chinese 3.2, separate profiles. Verify real/standard/enhanced as supported, original kernels, mouse source format, default paging, DOS boxes and return. Omit SFTCON and KRNLEXEC on these profiles. Verify both VxDs in enhanced mode. Track Windows/386 separately by available media. |
 | S10 | Shared 9x dependency decisions. Test native VFAT on C and redirected long names separately. Resolve Win98 timing, absent floppy and disk access settings, activation order, default WIN and COM prompts. Prove shutdown and restart signals. Decide exceptions by release with a named failing operation. |
-| S11 | Windows 95 RTM on 7.0, then OSR2 on matching 7.1 media. Rebuild CAB preparation and verify all install reboots, default startup, safe shutdown, independent exit to interactive DOS, long paths, DOS boxes and native task return. |
-| S12 | Windows 98 and 98 SE on 7.1. Fresh installation through hardware detection and restarts, Welcome, time progression, paging, A20/IFSHLP integrity, file operations and independent shutdown. Do not extrapolate from 4.10.1998 to SE. |
-| S13 | Me on 8.0, SPC486 only. Establish installer prerequisites separately from installed boot. Verify mouse interaction, paired VMs, VFAT, shutdown and relaunch. Do not assume a retail standalone DOS prompt. |
-| S14 | Reconcile every row, including original supported installation and fallback paths. Switch only accepted rows. Remove unreferenced components, release entries, setup baggage and obsolete tests only after equivalent coverage exists. Pass the surviving inventory to the queued addon reviews. |
+| S11 | VDMBOOT remediation. Audit takeover, disk ownership, writeback and restart boundaries against the S10 captures. Define minimal changes and permanent checks before resuming installs. |
+| S12 | Windows 95 RTM on 7.0, then OSR2 on matching 7.1 media. Rebuild CAB preparation and verify all install reboots, default startup, safe shutdown, independent exit to interactive DOS, long paths, DOS boxes and native task return. |
+| S13 | Windows 98 and 98 SE on 7.1. Fresh installation through hardware detection and restarts, Welcome, time progression, paging, A20/IFSHLP integrity, file operations and independent shutdown. Do not extrapolate from 4.10.1998 to SE. |
+| S14 | Me on 8.0, SPC486 only. Establish installer prerequisites separately from installed boot. Verify mouse interaction, paired VMs, VFAT, shutdown and relaunch. Do not assume a retail standalone DOS prompt. |
+| S15 | Reconcile every row, including original supported installation and fallback paths. Switch only accepted rows. Remove unreferenced components, release entries, setup baggage and obsolete tests only after equivalent coverage exists. Pass the surviving inventory to the queued addon reviews. |
 
 If exclusive takeover or reliable restart needs a change outside the
 approved boundary, report the exact conflict before implementation.
@@ -142,3 +156,9 @@ existing-tree launch separately. Test cross-VM state and denial where
 applicable. Use owned short paths, preserve the free space floor and
 never modify installed reference roots. Apply layered gates to host
 changes and addon-specific verification to addon-only deliveries.
+
+The S10 paired DOS-box gate covers AX=716Ch separately from setup.
+Use one INSIGNIA image without NetCDS instancing on both configurations.
+Keep the NTDOS Unicode provider for NTDOS and use the boot redirector
+for redirected VDMBOOT names. Do not add VDD or SYS dependencies to
+the boot kit. See [S10 evidence](../evidence/t518-s10.md).

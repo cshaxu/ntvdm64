@@ -281,13 +281,16 @@ async function join(tasks) {
 }
 
 async function runDesktopGates(gate, failures) {
-    const editors = Object.entries({...defaultGuestInstallRoots, '30': Win30InstallRoot,
-        '31': Win31InstallRoot, '95': Win95InstallRoot})
-        .filter(([v]) => wants('win' + v + '-windowed-editors'));
-    await failures(editors, ([v, root]) => {
-        const name = 'win' + v + '-windowed-editors';
+    const roots = {...defaultGuestInstallRoots, '30': Win30InstallRoot,
+        '31': Win31InstallRoot, '95': Win95InstallRoot};
+    const editors = [
+        ...Object.entries(roots).map(([v, root]) => ['win' + v + '-windowed-editors', v, root]),
+        ...['30','31','32'].map(v => ['win' + v + '-vdmboot-windowed-editors', v, 'O:/VBOOT' + v, true])
+    ];
+    await failures(editors.filter(([name]) => wants(name)), ([name, v, root, boot]) => {
         return gate(name, () => node(integration + 'ntvdm64-386/verify-win95-editors.mjs', [
             ...sourceArgs, '--install-source', root, '--output-root', report(name), '--editor-version', v,
+            ...(boot ? ['--vdmboot-root', release] : []),
             '--driver-image', path.join(release, 'MLTITASK.386'), '--instance-driver', path.join(release, 'INSIGNIA.386'),
             '--guest-user-input', '--save-witness', '--read-write-witness', '--frontend-keyboard',
             '--frontend-mouse-probe-root', path.join(build, '.ninja/fixtures-x64/mouse-tools'),

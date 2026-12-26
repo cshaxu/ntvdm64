@@ -127,8 +127,26 @@ capture_path:
  mov dword [client_write],0
  mov dword [path_index],0
  ; Descriptor lookup must name the guest VM, not use the VxD's LDTR.
+ cmp dword [is_direct],3
+ jne .protected
+ ; The V86 client supplies a real-mode segment and a 16-bit offset.
+ movzx esi,word [ebp+4]
+ mov ecx,10000h
+ sub ecx,esi
+ cmp ecx,260
+ jbe .extent
+ mov ecx,260
+.extent:
+ movzx eax,ax
+ shl eax,4
+ add esi,eax
+ add esi,[ebx+4]
+ mov dword [force_oem],1
+ jmp .mapped
+.protected:
  call map_client_path
  jc bad_pointer
+.mapped:
 %ifdef LFNCMP95_TEST_GATE
  mov edi,[trace_current]
  mov [edi+360],esi

@@ -23,6 +23,9 @@ static LEAF *prior(INDEX *m, LEAF *f, unsigned i)
 {
     if (i < m->count && !wcscmp(m->files[i].path, f->path))
         return m->files + i;
+    unsigned owner = m->owner[f->first];
+    if (owner && !wcscmp(m->files[owner].path, f->path))
+        return m->files + owner;
     for (unsigned k = 1; k < m->count; k++)
         if (!_wcsicmp(m->files[k].path, f->path))
             return m->files + k;
@@ -49,11 +52,35 @@ static BOOL identity(HANDLE h, LEAF *f, BOOL capture)
 }
 static HANDLE edit(DISK *d, LEAF *f, DWORD access)
 {
-    HANDLE h = open_entry(d->root, f->path, access | FILE_READ_ATTRIBUTES, f->folder, FILE_SHARE_READ);
+    /* DOS can flush data sectors after marking a file read-only. Keep the
+       checked object pinned and restore its attributes before writing. */
+    BOOL readonly = access == GENERIC_WRITE && (f->attrs & FILE_ATTRIBUTE_READONLY);
+    HANDLE h = open_entry(d->root, f->path, (readonly ? FILE_WRITE_ATTRIBUTES : access) | FILE_READ_ATTRIBUTES,
+                          f->folder, readonly ? FILE_SHARE_READ | FILE_SHARE_WRITE : FILE_SHARE_READ);
     if (h != INVALID_HANDLE_VALUE && !identity(h, f, FALSE))
     {
         CloseHandle(h);
         return INVALID_HANDLE_VALUE;
+    }
+    if (readonly && h != INVALID_HANDLE_VALUE)
+    {
+        FILE_BASIC_INFO info = {0};
+        info.FileAttributes = f->attrs & ~FILE_ATTRIBUTE_READONLY;
+        if (!info.FileAttributes)
+            info.FileAttributes = FILE_ATTRIBUTE_NORMAL;
+        HANDLE data = INVALID_HANDLE_VALUE;
+        if (SetFileInformationByHandle(h, FileBasicInfo, &info, sizeof info))
+        {
+            data = ReOpenFile(h, access, FILE_SHARE_READ, 0);
+            info.FileAttributes = f->attrs;
+            if (!SetFileInformationByHandle(h, FileBasicInfo, &info, sizeof info) && data != INVALID_HANDLE_VALUE)
+            {
+                CloseHandle(data);
+                data = INVALID_HANDLE_VALUE;
+            }
+        }
+        CloseHandle(h);
+        return data;
     }
     return h;
 }
@@ -79,8 +106,10 @@ static BOOL retire(DISK *d, LEAF *old, LEAF *newname)
     }
     else
     {
-        FILE_DISPOSITION_INFO info = {TRUE};
-        ok = SetFileInformationByHandle(h, FileDispositionInfo, &info, sizeof info);
+        FILE_DISPOSITION_INFO_EX info = {FILE_DISPOSITION_FLAG_DELETE};
+        if (old->attrs & FILE_ATTRIBUTE_READONLY)
+            info.Flags |= FILE_DISPOSITION_FLAG_IGNORE_READONLY_ATTRIBUTE;
+        ok = SetFileInformationByHandle(h, FileDispositionInfoEx, &info, sizeof info);
     }
     CloseHandle(h);
     return ok;
@@ -158,28 +187,77 @@ static BOOL project(DISK *d)
     }
     if (!walk(d, 0, 0))
         return TRUE;
-    /* Directory entries and the two FATs can arrive in any order. Never
-       remove an old name until the entire new allocation map agrees. */
+    /* DOS can reserve an unnamed allocation while copying other files.
+       Keep its data pending. A lost old owner still blocks projection,
+       and no unlinked allocation is valid at final synchronization. */
+    d->unlinked = FALSE;
     for (unsigned cl = 2; cl < d->base->cluster_limit; cl++)
         if (d->links[cl] && !m->owner[cl])
-            return TRUE;
+        {
+            if (d->live->owner[cl])
+                return TRUE;
+            d->unlinked = TRUE;
+        }
+    /* A retired file can be reused as another file's tail. Require all
+       replacement sectors before renaming either participant. */
+    for (unsigned i = 1; i < d->live->count; i++)
+    {
+        LEAF *old = d->live->files + i;
+        unsigned cl = old->first, n = cl ? m->owner[cl] : 0;
+        if (!n || m->files[n].first == cl)
+            continue;
+        if (old->folder || m->files[n].folder)
+            return FALSE;
+        unsigned spc = d->base->vbr[13];
+        unsigned start = PART + datasector(d->base) + (cl - 2) * spc;
+        for (unsigned j = 0; j < spc && (m->ordinal[cl] * spc + j) * 512 < m->files[n].size; j++)
+            if (!d->pages[start + j])
+                return TRUE;
+    }
     for (unsigned i = 1; i < d->live->count; i++)
     {
         LEAF *old = d->live->files + i;
         if (prior(m, old, i))
             continue;
-        unsigned n = old->first ? m->owner[old->first] : 0;
-        if (!n)
-            continue;
-        LEAF *to = m->files + n;
-        if (to->folder != old->folder || to->first != old->first || prior(d->live, to, n) ||
-            !move_entry(d, old, to))
-            return FALSE;
+        /* A single directory update can replace several occupied names.
+           Resolve the entire chain before moving anything, then work back
+           from the free name. A partial update leaves the volume unstable. */
+        WORD chain[NFILES];
+        unsigned depth = 0;
+        while (old)
+        {
+            unsigned n = old->first ? m->owner[old->first] : 0;
+            LEAF *to = m->files + n;
+            if (!n || to->first != old->first || (!old->folder && to->folder))
+            {
+                if (depth)
+                {
+                    /* A newly decoded directory reusing a file cluster
+                       is created by update(), never by renaming the file. */
+                    if (old->folder || !retire(d, old, NULL))
+                        return FALSE;
+                    old->path[0] = 0;
+                }
+                break;
+            }
+            if (to->folder != old->folder || (depth && old->folder))
+                return FALSE;
+            if (depth >= d->live->count || !_wcsicmp(old->path, to->path))
+                return TRUE;
+            chain[depth++] = (WORD)(old - d->live->files);
+            old = prior(d->live, to, n);
+        }
+        while (depth)
+        {
+            old = d->live->files + chain[--depth];
+            if (!move_entry(d, old, m->files + m->owner[old->first]))
+                return FALSE;
+        }
     }
     for (unsigned i = d->live->count; --i;)
     {
         LEAF *old = d->live->files + i;
-        if (!prior(m, old, i) && !retire(d, old, NULL))
+        if (old->path[0] && !prior(m, old, i) && !retire(d, old, NULL))
             return FALSE;
     }
     for (unsigned i = 1; i < m->count; i++)
@@ -207,18 +285,30 @@ static BOOL project(DISK *d)
     d->unstable = FALSE;
     return TRUE;
 }
+/* Setup can create and remove a temporary file entirely in the DOS
+   directory cache. Only at final sync may two newer, matching FAT writes
+   establish that its data belongs to free space. */
+static BOOL confirmed_free(DISK *d, unsigned cl, PAGE *page)
+{
+    unsigned j = PART + 1 + cl / 256;
+    PAGE *a = d->pages[j], *b = d->pages[j + fatsecs(d->base)];
+    return a && b && a->order > page->order && b->order > page->order;
+}
 static BOOL sync(DISK *d, BOOL final)
 {
-    if (d->unstable && !project(d))
+    BOOL changed = d->unstable;
+    if (changed && !project(d))
         return FALSE;
     if (d->unstable)
-        return TRUE;
+        return !final;
+    BOOL settled = !d->unlinked;
     for (unsigned i = 0; i < d->count;)
     {
         unsigned j = d->pending[i], cl = cluster(d, j), n = d->live->owner[cl];
         LEAF *f = d->live->files + n;
         PAGE *page = d->pages[j];
-        if (page && page->written && (!n || f->folder))
+        if (page && ((page->written && (!n || f->folder)) ||
+                     (!n && !d->links[cl] && page->allocated)))
         {
             free(page);
             page = d->pages[j] = NULL;
@@ -228,8 +318,11 @@ static BOOL sync(DISK *d, BOOL final)
             d->pending[i] = d->pending[--d->count];
             continue;
         }
+        page->allocated = d->links[cl] != 0;
         if (!n)
         {
+            if (final && (page->allocated || !confirmed_free(d, cl, page)))
+                settled = FALSE;
             i++;
             continue;
         }
@@ -237,12 +330,23 @@ static BOOL sync(DISK *d, BOOL final)
         {
             DWORD off =
                 (d->live->ordinal[cl] * d->base->vbr[13] + (j - PART - datasector(d->base)) % d->base->vbr[13]) * 512;
-            if (off >= f->size)
+            /* Win9x may pad the last cluster. Only the final directory
+               size settles its slack. Never discard an extra cluster. */
+            DWORD len = off < f->size ? min(512, f->size - off) : 0, done;
+            if (!len)
             {
+                if (d->links[cl] < 0xfff8 || f->size <= d->live->ordinal[cl] * d->base->vbr[13] * 512u)
+                    settled = FALSE;
+                page->written = 0;
                 i++;
                 continue;
             }
-            DWORD len = min(512, f->size - off), done;
+            /* After projection next holds the preceding map. A saved prefix
+               is valid only for the same file and offset. */
+            if (changed && page->written &&
+                (d->next->ordinal[cl] != d->live->ordinal[cl] ||
+                 d->next->files[d->next->owner[cl]].id.QuadPart != f->id.QuadPart))
+                page->written = 0;
             if (page->written != len)
             {
                 HANDLE h = edit(d, f, GENERIC_WRITE);
@@ -260,7 +364,7 @@ static BOOL sync(DISK *d, BOOL final)
             /* Directory writes may describe an earlier EOF until DOS closes
                the file. Keep the uncommitted tail across unrelated updates. */
             static const BYTE zeros[512] = {0};
-            if (!final && memcmp(page->bytes + len, zeros, 512 - len))
+            if (memcmp(page->bytes + len, zeros, 512 - len))
             {
                 page->written = (WORD)len;
                 i++;
@@ -270,6 +374,15 @@ static BOOL sync(DISK *d, BOOL final)
             d->pages[j] = NULL;
         }
         d->pending[i] = d->pending[--d->count];
+    }
+    /* Keep the readable tails intact if any other page prevents a flush. */
+    if (!final || !settled)
+        return !final;
+    while (d->count)
+    {
+        unsigned j = d->pending[--d->count];
+        free(d->pages[j]);
+        d->pages[j] = NULL;
     }
     return TRUE;
 }
@@ -297,6 +410,7 @@ static void index_volume(DISK *d, VOLUME *v, HANDLE h)
         f->modified = a->modified;
         f->first = a->first;
     }
+    memcpy(d->links, v->fat, sizeof d->links);
     memcpy(m->owner, v->owner, sizeof m->owner);
     memcpy(m->ordinal, v->ordinal, sizeof m->ordinal);
 }

@@ -4,7 +4,23 @@ bits 16
 org 100h
 
     cmp byte [80h], 0
-    jne reopen
+    je mutate
+    cmp byte [82h], 'R'
+    je reopen
+    ; Setup's real-mode restart notification. Delete alone must return.
+    mov ah, 0dh
+    int 21h
+    push word 40h
+    pop ds
+    mov byte [17h], 0
+    mov ax, 4f53h
+    int 15h
+    jnc fail
+    mov byte [17h], 0ch
+    mov ax, 4f53h
+    int 15h
+    jmp fail
+mutate:
     mov dx, work
     mov di, saved
     mov ah, 56h

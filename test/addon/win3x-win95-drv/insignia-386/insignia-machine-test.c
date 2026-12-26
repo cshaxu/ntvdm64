@@ -1,6 +1,5 @@
 #include "machine.h"
 
-enum { CONTROL, REAL_INIT, DDB, SYMBOLS };
 enum { VM = 0x40000, FRAME = 0x40100, V86 = 0x50000, VM_FIELD = 0x80, VMD_ENTRY = 0x23450 };
 
 typedef struct {
@@ -29,32 +28,6 @@ static void niddb(uc_engine *cpu, uint64_t address, uint32_t size, void *context
     machine_set(cpu, UC_X86_REG_EIP, (uint32_t)address + sizeof(instruction));
 }
 
-static void list_of_lists(uc_engine *cpu, uint32_t vector, void *context)
-{
-    (void)context;
-    CHECK(vector == 0x21 && machine_reg(cpu, UC_X86_REG_AH) == 0x52);
-    machine_set(cpu, UC_X86_REG_ES, 0x1000);
-    machine_set(cpu, UC_X86_REG_BX, 0x123);
-}
-
-static uint32_t reference_data(machine_bytes payload, uint32_t entry)
-{
-    uc_engine *cpu = machine_open(UC_MODE_16, 0x100000);
-    uc_hook intr;
-    UC(uc_hook_add(cpu, &intr, UC_HOOK_INTR, (void *)(uintptr_t)list_of_lists, NULL, 1, 0));
-    UC(uc_mem_write(cpu, 0, payload.data, payload.size));
-    machine_set(cpu, UC_X86_REG_SP, 0x8000);
-    machine_put_word(cpu, 0x8000, 0x7000);
-    machine_put_word(cpu, 0x10123 + 0x6a, 0x450);
-    machine_put(cpu, 0x10450 + 8, 0x23000456);
-    UC(uc_emu_start(cpu, entry, 0x7000, 0, 100));
-    CHECK(machine_reg(cpu, UC_X86_REG_IP) == 0x7000 && !machine_reg(cpu, UC_X86_REG_AX));
-    CHECK(!machine_reg(cpu, UC_X86_REG_BX) && !machine_reg(cpu, UC_X86_REG_SI));
-    uint32_t address = machine_reg(cpu, UC_X86_REG_EDX);
-    UC(uc_close(cpu));
-    return address;
-}
-
 static void vmm(uc_engine *cpu, uint32_t vector, void *context)
 {
     fixture *f = context;
@@ -70,7 +43,7 @@ static void vmm(uc_engine *cpu, uint32_t vector, void *context)
         break;
     case 0x100a8:
         CHECK(item == 4 && machine_get(cpu, sp + 4) == 4);
-        result = f->fail == 7 ? 0x100000 : VMD_ENTRY;
+        result = f->fail == 6 ? 0x100000 : VMD_ENTRY;
         break;
     case 0x10041:
         CHECK(machine_reg(cpu, UC_X86_REG_EAX) == 0x2f);
@@ -79,8 +52,8 @@ static void vmm(uc_engine *cpu, uint32_t vector, void *context)
         break;
     case 0x100a6:
         CHECK(!machine_get(cpu, sp + 4));
-        CHECK(machine_get(cpu, item + 8) == (f->step == 4 ? 0x4acu : 0x23456u));
-        CHECK(machine_get(cpu, item + 12) == (f->step == 4 ? 1u : 71u));
+        CHECK(f->step == 4 && machine_get(cpu, item + 8) == 0x4ac);
+        CHECK(machine_get(cpu, item + 12) == 1);
         CHECK(machine_get(cpu, item + 16) == 0x200);
         break;
     default: CHECK(0);
@@ -100,26 +73,27 @@ static void dispatch(uc_engine *cpu, fixture *f, unsigned entry, unsigned event,
 
 void run_insignia(machine_bytes payload)
 {
-    uint32_t offsets[SYMBOLS];
+    uint32_t ddb;
     uc_engine *cpu = machine_open(UC_MODE_32, 0x100000);
     fixture f = {0};
     uc_hook code, init;
-    memcpy(offsets, machine_slice(payload, payload.size - sizeof(offsets), sizeof(offsets)), sizeof(offsets));
+    memcpy(&ddb, machine_slice(payload, payload.size - sizeof(ddb), sizeof(ddb)), sizeof(ddb));
     CHECK(payload.size < VM);
-    for (unsigned i = 0; i < SYMBOLS; ++i) CHECK(offsets[i] + 4 <= payload.size);
+    CHECK(ddb < payload.size && ddb + 0x38 <= payload.size);
     UC(uc_mem_write(cpu, 0, payload.data, payload.size));
     machine_put(cpu, VM + 4, V86);
     machine_set(cpu, UC_X86_REG_EBP, FRAME);
     machine_set(cpu, UC_X86_REG_EBX, VM);
     UC(uc_hook_add(cpu, &code, UC_HOOK_CODE, (void *)(uintptr_t)niddb, &f, 0, payload.size - 1));
     UC(uc_hook_add(cpu, &init, UC_HOOK_INTR, (void *)(uintptr_t)vmm, &f, 1, 0));
-    machine_put(cpu, offsets[DDB] + 0x2c, reference_data(payload, offsets[REAL_INIT]));
-    unsigned control = offsets[CONTROL];
-    for (f.fail = 1; f.fail <= 6; ++f.fail) {
+    CHECK(!machine_get(cpu, ddb + 0x2c));
+    unsigned control = machine_get(cpu, ddb + 0x18);
+    CHECK(control < payload.size);
+    for (f.fail = 1; f.fail <= 5; ++f.fail) {
         f.step = 0;
         dispatch(cpu, &f, control, 0, 0, f.fail <= 3);
-        if (f.fail > 3) dispatch(cpu, &f, control, 1, 0, f.fail <= 5);
-        CHECK(f.step == (f.fail <= 5 ? f.fail : 5));
+        if (f.fail > 3) dispatch(cpu, &f, control, 1, 0, f.fail == 4);
+        CHECK(f.step == (f.fail <= 4 ? f.fail : 4));
     }
     CHECK(f.broadcast < payload.size && machine_get(cpu, VMD_ENTRY) == 0xcbbfc4c4u);
 
@@ -162,10 +136,12 @@ void run_insignia(machine_bytes payload)
         CHECK(!machine_get(cpu, VM + VM_FIELD) && machine_get(cpu, V86 + 0x4ac) == 0xabcdef4f);
         dispatch(cpu, &f, control, 11, 0, 0);
     }
+    f.step = f.fail = 0;
     dispatch(cpu, &f, control, 5, 0x17, 0);
     dispatch(cpu, &f, control, 0x17, 0x17, 0);
-    f.step = 0;
-    f.fail = 7;
+    dispatch(cpu, &f, control, 0x18, 0, 0);
+    CHECK(!f.step && machine_reg(cpu, UC_X86_REG_EBP) == FRAME);
+    f.fail = 6;
     dispatch(cpu, &f, control, 0, 0, 1);
     CHECK(f.step == 2);
     fprintf(stderr, "INSIGNIA instructions=%u\n", f.instructions);

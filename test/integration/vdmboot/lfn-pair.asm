@@ -1,0 +1,151 @@
+bits 16
+org 100h
+; Both DOS VMs publish readiness only after changing their two directories.
+mov ax,1683h
+int 2fh
+mov [vm],bx
+mov ax,6601h
+int 21h
+mov [page],bx
+mov dx,local
+mov ah,3bh
+int 21h
+jc failed
+mov dx,remote
+mov ah,3bh
+int 21h
+jc failed
+mov dx,ready
+call report
+.wait:
+mov ax,1680h
+int 2fh
+mov dx,peer
+mov ax,4300h
+int 21h
+jc .wait
+mov dl,14
+mov ah,0eh
+int 21h
+mov di,results
+mov si,bare
+call check
+mov dl,2
+mov ah,0eh
+int 21h
+%assign i 0
+%rep 7
+mov si,f%+i
+call check
+%assign i i+1
+%endrep
+; Missing long names must not alias an existing 8.3 prefix.
+mov si,missing
+mov bx,40h
+call open_existing
+jc .missing
+mov bx,ax
+mov ah,3eh
+int 21h
+xor ax,ax
+.missing:
+mov [missing_error],ax
+; Reopen the Chinese file for update without creating or truncating it.
+mov si,f4
+mov bx,42h
+call open_existing
+jc .write_error
+mov bx,ax
+mov dx,owner
+mov cx,1
+mov ah,40h
+int 21h
+jc failed
+cmp ax,1
+jne failed
+mov ah,3eh
+int 21h
+jc failed
+xor ax,ax
+.write_error:
+mov [write_error],ax
+mov dx,done
+call report
+mov ax,4c00h
+int 21h
+failed:
+mov ax,4c01h
+int 21h
+
+open_existing:
+push di
+xor di,di
+mov ax,716ch
+xor cx,cx
+mov dx,1
+stc
+int 21h
+pop di
+ret
+
+check:
+mov bx,40h
+call open_existing
+jc .error
+mov bx,ax
+mov dx,di
+mov cx,1
+mov ah,3fh
+int 21h
+jc failed
+cmp ax,1
+jne failed
+mov ah,3eh
+int 21h
+jc failed
+jmp .next
+.error:
+mov [di+1],ax
+.next:
+add di,3
+ret
+
+report:
+mov ah,3ch
+xor cx,cx
+int 21h
+jc failed
+mov bx,ax
+mov ah,40h
+mov dx,vm
+mov cx,enddata-vm
+int 21h
+jc failed
+cmp ax,enddata-vm
+jne failed
+mov ah,3eh
+int 21h
+jc failed
+ret
+
+ready db 'C:\',SELF,'.RDY',0
+peer db 'C:\',PEER,'.RDY',0
+done db 'C:\',SELF,'.END',0
+local db 'C:\V',SELF,0
+remote db BASE,'\V',SELF,0
+bare db 'Directory check.txt',0
+f0 db 'O:OWN.TXT',0
+f1 db 'O:FilenameBeyond83.txt',0
+f2 db 'O:Directory check.txt',0
+f3 db BASE,'\V',SELF,'\Directory check.txt',0
+f4 db 'O:',0d6h,0d0h,0ceh,0c4h,' filename.txt',0
+f5 db 'O:Long Subdirectory\Directory check.txt',0
+f6 db 'C:Directory check.txt',0
+missing db 'O:Filename Missing.txt',0
+owner db SELF
+vm dw 0
+page dw 0
+results times 24 db 0
+missing_error dw 0
+write_error dw 0
+enddata:

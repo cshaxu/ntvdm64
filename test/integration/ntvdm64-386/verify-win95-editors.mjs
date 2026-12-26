@@ -3,7 +3,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { performance } from 'node:perf_hooks';
 import { setTimeout as delay } from 'node:timers/promises';
-import { buildFixture, cmdLine, fixtureOptions, hashFile, repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
+import { execFileSync } from "node:child_process";
+import { buildOwnedPath, buildFixture, cmdLine, fixtureOptions, hashFile, repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
 import { runtimePackageUsers, saveRuntimeManifest, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
 import { guestWindowsPath, mapGuestDrive, prepareGuestProbeCopy, removeGuestProbeCopy } from '../prepare-guest-probe-copy.mjs';
 import { runGuestCommand } from '../run-prepared-windows-desktop.mjs';
@@ -24,18 +25,18 @@ for(let index=0;index<argv.length;index++){
     }
 }
 const {DriverImage,InstanceDriver,InterruptObserver,PackageRoot,InstallSource,InstallRoot,Observer,OutputRoot,
-    FrontendMouseProbeRoot,ThreadSnapshot,EditorVersion,DosOnly='0',Multitask='1',DismissWelcomeTitleHex=''}=
+    FrontendMouseProbeRoot,ThreadSnapshot,VdmbootRoot,EditorVersion,DosOnly='0',Multitask='1',DismissWelcomeTitleHex=''}=
     fixtureOptions(['DriverImage','InstanceDriver','PackageRoot','InstallSource','Observer','OutputRoot'],
-        ['InstallRoot','InterruptObserver','FrontendMouseProbeRoot','ThreadSnapshot','EditorVersion','DosOnly','Multitask','DismissWelcomeTitleHex'],options);
+        ['InstallRoot','InterruptObserver','FrontendMouseProbeRoot','ThreadSnapshot','VdmbootRoot','EditorVersion','DosOnly','Multitask','DismissWelcomeTitleHex'],options);
 const [mouseMenu,guestInput,save,readWrite,fullscreen,keyboard,legacy31,dosFirst]=switches.map(flag=>flags.has(flag));
 assert([DosOnly,Multitask].every(value=>/^[01]$/.test(value)),'DOSONLY and Multitask require 0 or 1');
 const guestOnly=DosOnly==='1', multitask=Multitask==='1', blocking=!guestOnly&&!multitask;
-const version=EditorVersion??(legacy31?'31':'95'), windows31=['30','31'].includes(version);
+const version=EditorVersion??(legacy31?'31':'95'), windows31=['30','31','32'].includes(version);
 const matrix=EditorVersion!==undefined;
-assert(['30','31','95','98','me'].includes(version),'Unsupported editor version');
+assert(VdmbootRoot ? windows31 && matrix && !InstallRoot : ['30','31','95','98','me'].includes(version),'Unsupported editor version');
 if(matrix)assert(!legacy31&&!guestOnly&&multitask&&keyboard&&readWrite&&!fullscreen&&!dosFirst,
     'Expected windowed mixed editors with DOSONLY=0, MULTITASK=1');
-const frontendRoot=FrontendMouseProbeRoot&&fs.realpathSync(FrontendMouseProbeRoot);
+const frontendRoot=FrontendMouseProbeRoot&&path.resolve(FrontendMouseProbeRoot);
 assert(!(guestOnly||!multitask)||guestInput,'Profile variations require the production controller');
 assert(!blocking||(frontendRoot&&readWrite),'Blocking editor requires frontend input and read/write witnesses');
 assert((!keyboard&&!fullscreen)||frontendRoot,'Frontend input and frame tools required');
@@ -52,9 +53,10 @@ if(!guestInput){
         'Expected a diagnostic real-command NTVDM');
 }
 
-const copy=await prepareGuestProbeCopy({Version:windows31?version:'95',DriverImage,InstanceDriver,InterruptObserver,InstallSource,
+const copy=VdmbootRoot ? {Task:buildOwnedPath(OutputRoot)} : await prepareGuestProbeCopy({Version:windows31?version:'95',DriverImage,InstanceDriver,InterruptObserver,InstallSource,
     InstallRoot,OutputRoot,MouseDriver:path.join(repo,'assets/release/MOUSE.DRV')});
-const {Task:task,Destination:dest,Source:source,Original:original}=copy;
+const {Task:task,Source:source,Original:original}=copy;
+let dest=copy.Destination;
 const out=file=>path.join(task,file), patch=file=>path.join(dest,'PATCH',file), log=file=>out('runtime/'+file);
 const read=file=>fs.readFileSync(file,'latin1');
 const preserve=(file,target)=>fs.copyFileSync(file,target,fs.constants.COPYFILE_EXCL);
@@ -63,9 +65,10 @@ const modifiers=new Map([[16,4],[17,1],[18,2]]);
 
 async function prepare() {
     if(matrix){
-        if(windows31)guardProgramGroups(dest);
+        if(windows31&&!VdmbootRoot)guardProgramGroups(dest);
         await buildMouseTools(task);
     }
+    if(VdmbootRoot)return buildController();
     await runGuestCommand('select-guest-launch',[dest,task,windows31?version:'95',DosOnly,Multitask,'install'],task,'select.log');
     assert.equal(/^dosonly\s*$/im.test(read(patch('CONFIG.NT'))),guestOnly,'Selected DOSONLY mismatch');
     const system=path.join(dest,'SYSTEM.INI'), lines=read(system).split(/\r?\n/).map(line=>line.trimEnd().toLowerCase());
@@ -75,7 +78,12 @@ async function prepare() {
     preserve(system,out('selected-system.ini'));
     await runGuestCommand('prepare-guest-witness',[dest,task,pkg,'prompts',readWrite?'seed':save?'empty':'none'],task,'prepare-prompts.log');
     assert.equal(hashFile(path.join(pkg,'system32/COMMAND.COM')),hashFile(patch('COMMAND.COM')),'COMMAND copy mismatch');
-    const features=[[matrix,'CHECK_SCREEN'],[version==='30','WIN30'],[mouseMenu,'MOUSE_MENU'],[save,'SAVE_WITNESS'],[guestInput,'GUEST_INPUT'],[guestOnly,'GUEST_ONLY'],
+    await buildController();
+    await runGuestCommand('prepare-guest-witness',[dest,task,out('controller.exe'),'controller'],task,'prepare-controller.log');
+}
+
+async function buildController(){
+    const features=[[matrix,'CHECK_SCREEN'],[version==='30','WIN30'],[VdmbootRoot&&version==='30','SELECT_MOUSE'],[mouseMenu,'MOUSE_MENU'],[save,'SAVE_WITNESS'],[guestInput,'GUEST_INPUT'],[guestOnly,'GUEST_ONLY'],
         [fullscreen,'FULLSCREEN'],[blocking,'BLOCKING'],[dosFirst,'DOS_FIRST'],[frontendRoot,'FRONTEND'],[keyboard,'FRONTEND_KEYS'],
         [!windows31&&(mouseMenu||guestInput),'CHILD_GEOMETRY']].filter(([enabled])=>enabled).map(([,name])=>name);
     const controller=out('controller.exe'), builder=path.join(repo,'test/integration/setup/build-win95-editor.cmd');
@@ -92,11 +100,45 @@ async function prepare() {
         ['--fields',controller,'@W31_BOOT_PATH@',patch('BOOT.BIN'),'@W31_READY_PATH@',patch('READY.BIN')],
         {stdout:out('controller-paths.log'),timeout:10000});
     assert.equal(bound.exit,0,'Controller path binding failed');
-    await runGuestCommand('prepare-guest-witness',[dest,task,controller,'controller'],task,'prepare-controller.log');
 }
 
-async function play(stage,binary) {
-    mapGuestDrive(stage, dest);
+async function bootEditors(stage,binary) {
+    const cwd=path.join(stage,'BOOT'), c=path.join(cwd,'C'), win=path.join(c,'WINDOWS');
+    dest=path.join(stage,'E');
+    fs.mkdirSync(patch(''),{recursive:true});
+    fs.cpSync(InstallSource,c,{recursive:true});
+    const flat=fs.existsSync(path.join(VdmbootRoot,'VDMBOOT.COM'));
+    const addon=file=>path.join(VdmbootRoot,flat?'':path.parse(file).name.toLowerCase(),file);
+    for(const f of ['VDMBOOT.COM','VDMFAT.DLL'])preserve(addon(f),path.join(cwd,f));
+    for(const [file,src] of [['INSIGNIA.386',InstanceDriver],['MLTITASK.386',DriverImage]])
+        fs.copyFileSync(src,path.join(win,'SYSTEM',file));
+    await prepare();
+    preserve(out('controller.exe'),path.join(win,'VMTEST.EXE'));
+    for(const n of ['A','B']){
+        fs.writeFileSync(patch(n+'.TXT'),'seed'+n);
+        execFileSync(addon('PIF.EXE'),['create',path.join(win,n+'.PIF'),'--title','Prompt probe '+n,
+            '--program','C:\\COMMAND.COM','--directory',patch(''),'--arguments','','--config','','--autoexec','',
+            '--close-on-exit','--w386-flags','0x21002','--min-memory','128','--max-memory','640']);
+    }
+    const config=path.join(c,'CONFIG.SYS'), ini=path.join(win,'WIN.INI');
+    fs.writeFileSync(config,read(config).replace(/LASTDRIVE=C/i,'LASTDRIVE=O'),'latin1');
+    const prompts='C:\\WINDOWS\\A.PIF C:\\WINDOWS\\B.PIF';
+    fs.writeFileSync(ini,read(ini).replace(/^load=.*/im,'load='+prompts)
+        .replace(/^run=.*/im,'run=C:\\WINDOWS\\VMTEST.EXE'),'latin1');
+    fs.appendFileSync(path.join(c,'AUTOEXEC.BAT'),'\r\ncd \\windows\r\nwin /3\r\necho RETURNED>C:\\RETURN.TXT\r\nC:\\END.COM\r\n');
+    writeJson(out('boot.json'),{version,InstallSource,boot:hashFile(addon('VDMBOOT.COM')),fat:hashFile(addon('VDMFAT.DLL')),
+        command:hashFile(path.join(c,'COMMAND.COM')),instance:hashFile(InstanceDriver),multitask:hashFile(DriverImage)});
+    try {
+        await play(stage,binary,cwd);
+        assert.match(read(log('observer.txt')), /^result=exited\r?$/m,'Guest did not exit');
+        preserve(path.join(c,'RETURN.TXT'),out('RETURN.TXT'));
+        assert.match(read(out('RETURN.TXT')),/RETURNED/);
+        verify();
+    } finally { fs.cpSync(patch(''),out('witness'),{recursive:true}); }
+}
+
+async function play(stage,binary,cwd) {
+    if(!cwd)mapGuestDrive(stage, dest);
     saveRuntimeManifest(stage,log('manifest.json'));
     const keep=new Set(['SYSTEMROOT','WINDIR','COMSPEC','PATHEXT','SYSTEMDRIVE','NUMBER_OF_PROCESSORS',
         'PROCESSOR_ARCHITECTURE','PROCESSOR_IDENTIFIER','OS','PSEXECUTIONPOLICYPREFERENCE']);
@@ -111,8 +153,9 @@ async function play(stage,binary) {
     const timeout=matrix?300000:fullscreen||keyboard?180000:90000, report=log('observer.txt');
     const controller=new AbortController();
     let done=false, observerPid;
-    const pending=runOwned(observer,[path.join(binary,'run16.exe'),dest,report,patch('WIN.PIF'),'--observation-timeout-ms',String(timeout)],{
-        env,stdout:report+'.stdout',stderr:report+'.stderr',timeout:timeout+15000,signal:controller.signal,
+    const launch=cwd?['--id='+process.pid,'VDMBOOT.COM',path.join(cwd,'C'),'--dedicated-console']:[patch('WIN.PIF')];
+    const pending=runOwned(observer,[path.join(binary,'run16.exe'),cwd??dest,report,...launch,'--observation-timeout-ms',String(timeout)],{
+        cwd,env,stdout:report+'.stdout',stderr:report+'.stderr',timeout:timeout+15000,signal:controller.signal,
         onSpawn:pid=>{observerPid=pid;writeJson(log('process.json'),{pid,start:new Date().toISOString(),stage});}
     }).then(result=>({result}),error=>({error})).finally(()=>{done=true;});
     const input=async(args,label)=>{
@@ -221,7 +264,7 @@ function verify() {
     const result={family,dosonly:Number(DosOnly),instanceDriver:true,multitask:Number(Multitask),
         editors:[guestOnly?'EDIT.COM':'EDIT.EXE','EDIT.COM'],guestUserInput:guestInput,frontendMouse:Boolean(frontendRoot),
         fullscreenTransitions:fullscreen,frontendKeyboard:keyboard,mouseMenu:mouseMenu||guestInput,saveVerified:save,readWriteVerified:readWrite,
-        observerExit:/^exit=(\S+)/m.exec(observation)?.[1]??'',normalShutdownProved:false};
+        observerExit:/^exit=(\S+)/m.exec(observation)?.[1]??'',normalShutdownProved:Boolean(VdmbootRoot)};
     if(!guestInput){
         assert.equal(fs.readFileSync(patch('DONE.BIN')).readUInt32LE(),2,'Expected two real editor completions');
         const frames=read(out('screens.txt')).split(/(?=^VM=)/m).filter(frame=>/^\s*VM=/i.test(frame));
@@ -269,7 +312,12 @@ function verify() {
     writeJson(out('editor-result.json'),result);
 }
 
-try {
+if(VdmbootRoot){
+    fs.mkdirSync(task,{recursive:true});
+    fs.mkdirSync(out('runtime'));
+    await withPhysicalRuntimeStage(pkg,observer,bootEditors,{retireOwnedUsers:true});
+    console.log('PASS VDMBOOT '+family+' windowed mixed editors');
+} else try {
     await prepare();
     if(guestInput && !windows31)assert(!fs.existsSync(patch('EXITRET.BIN')), 'Stale editor exit witness');
     fs.mkdirSync(out('runtime'));

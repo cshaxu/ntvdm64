@@ -16,6 +16,9 @@
     ]
   },
   "gates": {
+    "win30-vdmboot-windowed-editors": ["private-desktop"],
+    "win31-vdmboot-windowed-editors": ["private-desktop"],
+    "win32-vdmboot-windowed-editors": ["private-desktop"],
     "win30-windowed-editors": ["private-desktop"],
     "win31-windowed-editors": ["private-desktop"],
     "win95-windowed-editors": ["private-desktop"],

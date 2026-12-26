@@ -66,6 +66,14 @@ start:
     mov ax,4c21h
     int 21h
 .ok:
+    ; This NTIO resident segment supplies the host callback table below.
+    xor dx,dx
+    mov es,dx
+    cmp word [es:16h*4],spckbd_int16
+    jne bad
+    mov es,[es:16h*4+2]
+    cmp dword [es:spckbd_irq1],0c4c03350h
+    jne bad
     ; Query the lower DOS while its own policy service is still available.
     xor bp,bp
     xor si,si
@@ -100,6 +108,10 @@ start:
     mov eax,[req+6]
     add eax,63
     mov [capacity],eax
+    xor edx,edx
+    mov ecx,32*63
+    div ecx
+    mov [fixed_disk],ax
     mov eax,[req+10]
     mov [root_lba],eax
     mov ax,3
@@ -108,12 +120,12 @@ start:
     mov es,ax
     mov si,100h
     mov di,si
-    mov cx,last-100h
+    mov cx,spckbd-100h
     cld
     rep movsb
     mov si,100h
     mov di,si
-    mov cx,last-100h
+    mov cx,spckbd-100h
     repe cmpsb
     jne bad
     push es
@@ -184,6 +196,25 @@ go:
     db 0c4h,0c4h,52h,06h
     xor ax,ax
     mov es,ax
+    ; Retain the BIOS data and real interrupt callers from the live NTIO
+    ; segment. Do not execute its virtual CLI/STI/IRET (NTDOS word 0714h).
+    mov ds,[es:16h*4+2]
+    push cs
+    pop es
+    xor si,si
+    mov di,spckbd
+    mov cx,spckbd_size
+    cld
+    rep movsb
+    ; Relocate the nine drive-type offsets with the copied floppy table.
+    mov di,spckbd+04a8h
+    mov cx,9
+.floppy:
+    add word [es:di],spckbd
+    add di,3
+    loop .floppy
+    xor ax,ax
+    mov es,ax
     mov di,500h
     mov cx,3ec0h
     xor eax,eax
@@ -219,8 +250,6 @@ go:
     mov es,ax
     mov bx,0
 .clear:
-    cmp bx,1fh*4
-    je .skip
     cmp word [bx+2],0e000h
     jae .skip
     mov word [bx],empty
@@ -237,8 +266,7 @@ go:
     rep stosw
     mov word [410h],0020h
     mov word [450h],0
-    mov dword [46ch],0
-    mov byte [470h],0
+    ; Keep the SoftPC BIOS clock and midnight flag across DOS takeover.
     mov word [472h],0
     mov dword [41ah],001e001eh
     mov dword [480h],003e001eh
@@ -246,23 +274,39 @@ go:
     mov word [%1*4],%2
     mov [%1*4+2],cs
 %endmacro
-    vector 11h,equip
-    vector 8,tick
-    vector 9,irq9
+    ; Restore BIOS4 entry points after retiring the DOS RAM vectors.
+    ; Data vectors must never point to the fallback IRET. Mode 03h
+    ; selects the VGA 8x16 font. The virtual disk owns its geometry.
+    mov dword [1dh*4],0f000f0a4h
+    mov dword [1eh*4],0f000efc7h
+    mov dword [1fh*4],0c0003560h
+    mov dword [43h*4],0c0003990h
+    vector 41h,fixed_disk
+    mov dword [46h*4],0
+    mov dword [70h*4],0f0004b1bh
+    mov dword [08h*4],0f000fea5h
+    mov dword [11h*4],0f000f84dh
+    mov dword [12h*4],0f000f841h
+    mov dword [1ah*4],0f000fe6eh
     vector 28h,empty
     vector 2ah,empty
 
     vector 13h,disk
     vector 18h,abort
     vector 19h,reboot
-    vector 12h,mem
-    vector 1ah,clock
     vector 14h,decline
     vector 17h,decline
     vector 15h,system
     vector 10h,video
     mov dword [71h*4],0f000ee00h
+    vector 9,keyboard_irq
     vector 16h,kbd
+    push cs
+    pop ds
+    mov si,kio_table
+    db 0c4h,0c4h,5fh             ; kb_setup_vectors reads CS:SI and DS
+    push es
+    pop ds
     mov ax,0f00h
     db 0c4h,0c4h,10h
     mov bx,7c00h
@@ -319,18 +363,26 @@ go:
     mov [bp-4],edx
     mov di,2
     mov dx,80h
-; Let the new BIOS service its first IRQ0 on the boot stack before the
+; Let the ROM service its first IRQ0 on the boot stack before the
 ; packed loader starts relocating the kernel and replacing its stack.
+    push eax
+    mov eax,[46ch]
 .firstirq:
-    cli
-    cmp dword [46ch],0
-    jne .ready
     sti
     hlt
-    jmp .firstirq
-.ready:
+    cli
+    cmp eax,[46ch]
+    je .firstirq
+    pop eax
     sti
     jmp 70h:200h
+; AT fixed disk parameters, drive 80h only.
+fixed_disk dw 0
+    db 32
+    dw 0,0ffffh
+    db 0,8,0,0,0
+    dw 0
+    db 63,0
 capacity dd 0
 root_lba dw 0
 data_lba dw 0
@@ -347,116 +399,198 @@ boot_read:
     pop ax
     int 13h
     ret
-clock:
-    cmp ah,4
-    jne .time
-    mov cx,1992h
-    mov dx,0101h
-    clc
-    retf 2
-.time:
-    cmp ah,2
-    jne .t
-    mov cx,1200h
-    xor dx,dx
-    retf 2
-.t:
-    test ah,ah
-    jnz decline
-    push ds
+; Packaged NTIO.SYS InstSpcKbd offsets. Rebind the original keyboard
+; tables, equipment data and recursive CPU callers before enabling IRQs.
+spckbd_size equ 0542h
+spckbd_irq1 equ 040ah
+spckbd_int16 equ 09c4h
+kio_table:
+    dw spckbd+02abh,spckbd+02b3h,spckbd+02bbh,spckbd+02f5h
+    dw spckbd+0313h,spckbd+036bh,spckbd+03c3h,empty
+    dw spckbd+03ech,spckbd+03f1h,idle_irq,system,idle_data,alarm_irq
+    dw spckbd+03e7h,video_call,video,screen,spckbd,screen+1
+    dw spckbd+019ah,spckbd+0490h,spckbd+04a7h,spckbd+0180h
+    dw spckbd+0190h,timer_irq,disk,spckbd+0405h
+    dw 0a4h,0b000h,screen+2,screen+4
+idle_data dd 0,0,50
+screen db 0,0,0,0,0
+timer_irq:
+    jmp 0f000h:0fea5h
+idle_irq:
+    sti                     ; SpcKbd cpu_nop_code, no dependency on IRQ0
+    times 3 nop
+    db 0c4h,0c4h,0feh
+alarm_irq:
+    sti
+    int 4ah
+    db 0c4h,0c4h,0feh
+video_call:
+    int 10h
+    db 0c4h,0c4h,0feh
+
+; BIOS4 does not clear AH. NTVDM interprets nonzero AH as a KEYB16
+; request. Leave scan translation, INT 15h notifications and EOI to it.
+keyboard_irq:
+    push ax
     xor ax,ax
-    mov ds,ax
-    xchg al,[470h]
-    mov dx,[46ch]
-    mov cx,[46eh]
-    pop ds
-    clc
-    retf 2
+    db 0c4h,0c4h,09h
+    pop ax
+    iret
+    dw 0                    ; keyboard_int with TF re-enters at post-BOP + 4
+    in al,60h
+    db 0c4h,0c4h,0feh
+
+; NTVDM BOP 16h only handles idle and lights. Consume the original
+; keyboard_int queue with real interrupt flags, independent of NTDOS.
 kbd:
-.real:
     push ds
     push bx
     push word 40h
     pop ds
-    mov bx,[1ah]
-    cmp ah,2
+    cmp ah,5
+    je .store
+    mov bl,ah
+    and bl,0efh
+    cmp bl,2
     je .flags
-    test ah,1
-    jnz .test
-.wait:
+    ja .ret
+    push cx
+    mov ch,ah
+    mov cl,bl
+.read:
     cli
     mov bx,[1ah]
     cmp bx,[1ch]
-    jne .get
+    jne .translate
+    test cl,cl
+    jnz .peek
     sti
     hlt
     nop
     nop
-    jmp .wait
-.get:
+    jmp .read
+.translate:
     mov ax,[bx]
-    add bx,2
-    cmp bx,3eh
-    jb .ok
-    mov bx,1eh
-.ok:
+    call .next
+    test ch,10h
+    jnz .extended
+    cmp ah,0e0h
+    jne .standard
+    mov ah,1ch
+    cmp al,13
+    je .ready
+    cmp al,10
+    je .ready
+    mov ah,35h
+    jmp .ready
+.standard:
+    cmp ah,84h
+    ja .skip
+    test ah,ah
+    jz .ready
+    cmp al,0f0h
+    je .skip
+    cmp al,0e0h
+    jne .ready
+    jmp .zero
+.extended:
+    test ah,ah
+    jz .ready
+    cmp al,0f0h
+    jne .ready
+.zero:
+    xor al,al
+.ready:
+    test cl,cl
+    jnz .peek
     mov [1ah],bx
+    pop cx
     jmp .ret
-.test:
-    mov ax,[bx]
-    cmp bx,[1ch]
+.skip:
+    mov [1ah],bx
+    jmp .read
+.peek:
+    cmp bx,[1ah]
+    pop cx
     pop bx
     pop ds
     sti
     retf 2
 .flags:
     mov al,[17h]
+    and ah,10h
+    jz .ret
+    mov ah,[18h]
+    and ah,73h
+    test byte [18h],4
+    jz .right
+    or ah,80h
+.right:
+    mov bl,[96h]
+    and bl,0ch
+    or ah,bl
+    jmp .ret
+.store:
+    mov bx,[1ch]
+    call .next
+    mov al,1
+    cmp bx,[1ah]
+    je .ret
+    xchg bx,[1ch]
+    mov [bx],cx
+    dec al
 .ret:
     pop bx
     pop ds
     iret
-equip:
-    mov ax,20h
-    iret
+.next:
+    add bx,2
+    cmp bx,[82h]
+    jne .ok
+    mov bx,[80h]
+.ok:
+    ret
 empty:
     iret
-mem:
-    mov ax,640
-    iret
 system:
+    ; DOS Setup notifies Ctrl+Alt+Del before jumping to the ROM reset vector.
+    cmp ax,4f53h
+    jne .apm
+    push ds
+    push word 40h
+    pop ds
+    cmp byte [17h],0ch
+    pop ds
+    je restart
+.apm:
     cmp ax,5307h
     je power
+    ; HIMEM must see NTVDM's XMS allocation, not total CMOS memory.
     cmp ah,88h
-    jne decline
+    jne .rom
     db 0c4h,0c4h,52h,5
     clc
     retf 2
+.rom:
+    jmp 0f000h:0f859h
 decline:
     mov ah,86h
     stc
     retf 2
-tick:
-    push ax
-    mov al,20h
-    out 20h,al
-    pop ax
-    push ds
-    push ax
-    xor ax,ax
-    mov ds,ax
-    inc dword [46ch]
-    cmp dword [46ch],1800b0h
-    jb .ok
-    mov dword [46ch],0
-    mov byte [470h],1
-.ok:
-    int 1ch
-    pop ax
-    pop ds
-    iret
 disk:
 ; A silent AUTOEXEC may never call INT 10h before the first EXEC.
     call arm50
+    ; DOS checks both INT 11h and the drive count. An error here
+    ; makes it synthesize a single floppy shared by A: and B:.
+    test dl,dl
+    jnz .hard
+    cmp ah,8
+    jne .miss
+    xor dx,dx
+    xor bl,bl
+    mov cx,18
+    jmp .ok
+.hard:
     cmp dl,80h
     jne .miss
     cmp ah,8
@@ -560,10 +694,7 @@ disk:
     stc
     retf 2
 .geom:
-    mov dx,[cs:capacity+2]
-    mov ax,[cs:capacity]
-    mov cx,2016
-    div cx
+    mov ax,[cs:fixed_disk]
     dec ax
     xchg al,ah
     shl al,6
@@ -593,6 +724,7 @@ reboot:
     pop ds
     cmp word [72h],1234h
     jne abort
+restart:
     mov ax,35
 flush:
     push ax
@@ -628,154 +760,16 @@ wow times 32 db 0
 dummy dd -1
     dw 0
 buf times 128 db 0
-; Restore the NTVDM EGA ROM for all services except text teletype.
-; NTIO's old AH=0Eh re-entry caller lives in overwritten conventional RAM.
-; Use actual BDA mode so later returns to DOS text still work.
+; Observe DOS initialization only. Re-entry uses video_call above.
 video:
     call arm50
-    cmp ah,0eh
-    jne .rom
-    push ds
-    push word 0
-    pop ds
-    cmp byte [449h],4
-    pop ds
-    jb .tty
-.rom:
     jmp 0c000h:0898h
-.tty:
-    push ds
-    push es
-    pusha
-    push word 0
-    pop ds
-    push word 0b800h
-    pop es
-    mov dx,[450h]
-    cmp al,13
-    je .cr
-    cmp al,10
-    je .lf
-    cmp al,8
-    je .bs
-    mov bx,ax
-    movzx ax,dh
-    imul di,ax,160
-    movzx ax,dl
-    shl ax,1
-    add di,ax
-    mov bh,7
-    mov [es:di],bx
-    inc dl
-    cmp dl,80
-    jb .save
-    xor dl,dl
-.lf:
-    inc dh
-    cmp dh,25
-    jb .save
-    dec dh
-    push es
-    pop ds
-    mov si,160
-    xor di,di
-    mov cx,1920
-    cld
-    rep movsw
-    mov ax,720h
-    mov cx,80
-    rep stosw
-    push word 0
-    pop ds
-    jmp .save
-.bs:
-    test dl,dl
-    jz .save
-    dec dl
-    jmp .save
-.cr:
-    xor dl,dl
-.save:
-    mov [450h],dx
-    movzx ax,dh
-    imul bx,ax,80
-    movzx ax,dl
-    add bx,ax
-    mov dx,3d4h
-    mov al,0eh
-    mov ah,bh
-    out dx,ax
-    inc al
-    mov ah,bl
-    out dx,ax
-    popa
-    pop es
-    pop ds
-.out:
-    iret
-irq9:
-    push ds
-    pusha
-    push word 40h
-    pop ds
-    in al,60h
-    cmp al,2ah
-    je .shift
-    cmp al,36h
-    je .shift
-    cmp al,0aah
-    je .up
-    cmp al,0b6h
-    je .up
-    cmp al,3bh
-    jb .plain
-    cmp al,53h
-    ja .end
-    mov ah,al
-    xor al,al
-    jmp .insert
-.plain:
-    cmp al,39h
-    ja .end
-    movzx bx,al
-    mov ah,al
-    mov al,[cs:keys+bx]
-    test byte [17h],3
-    jz .put
-    mov al,[cs:shiftkeys+bx]
-.put:
-    test al,al
-    jz .end
-.insert:
-    mov bx,[1ch]
-    mov [bx],ax
-    add bx,2
-    cmp bx,3eh
-    jb .nowrap
-    mov bx,1eh
-.nowrap:
-    cmp bx,[1ah]
-    je .end
-    mov [1ch],bx
-    jmp .end
-.shift:
-    or byte [17h],1
-    jmp .end
-.up:
-    and byte [17h],0fch
-.end:
-    mov al,20h
-    out 20h,al
-    popa
-    pop ds
-    iret
-keys db 0,27,'1234567890-=',8,9,'qwertyuiop[]',13,0,'asdfghjkl;',39,96,0,92,'zxcvbnm,./',0,42,0,32
-shiftkeys db 0,27,'!@#$%^&*()_+',8,9,'QWERTYUIOP{}',13,0,'ASDFGHJKL:',34,126,0,124,'ZXCVBNM<>?',0,42,0,32
 %include "drives.inc"
 saved_stack dd 0
 a20_state db 0
 %include "init.inc"
-last:
+spckbd:
+last equ spckbd+spckbd_size
 %if last-$$ > 1a00h
 %error UMB
 %endif

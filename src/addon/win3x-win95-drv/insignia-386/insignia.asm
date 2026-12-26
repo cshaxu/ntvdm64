@@ -16,7 +16,7 @@ control:
     pushad
     cmp eax,1
     jb .critical
-    je .snapshot
+    je .device_init
     mov edi,[slot]
     cmp eax,7
     je .child
@@ -58,13 +58,8 @@ control:
 .failed:
     stc
     jmp .return
-.snapshot:
-    mov eax,[reference]
-    cmp eax,1
-    jb .return
-    mov [cds+8],eax
+.device_init:
     request 0a6h,identity
-    request 0a6h,cds
     jmp .return
 .critical:
     request 0a7h,4
@@ -107,29 +102,7 @@ global insignia_ddb
 insignia_ddb:
     dd 0, 300h, 100h
     db 'NIDDB   '
-    dd 80000000h, control, 0, 0, 0, 0
-reference: dd 0, 0, 0
+    dd 80000000h, control, 0, 0, 0, 0, 0, 0, 0
 slot: dd 0
 callback_ds: dw 0
 identity: dd 0, 0, 4ach, 1, 200h
-cds:      dd 0, 0, 0, 71, 200h
-
-%ifidn __OUTPUT_FORMAT__,obj
-segment _RCODE public align=16 class=RCODE use16
-..start:
-%endif
-bits 16
-real_init:
-    push es
-    mov ah,52h
-    int 21h
-    mov bx,[es:bx+6ah]          ; DOSWOWDATA.lpCDSBuffer -> DDB reference
-    movzx edx,word [es:bx+10]
-    shl edx,4
-    movzx eax,word [es:bx+8]
-    add edx,eax
-    pop es
-    xor ax,ax
-    xor bx,bx
-    xor si,si
-    ret

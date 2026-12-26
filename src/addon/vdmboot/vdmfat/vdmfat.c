@@ -1,5 +1,5 @@
 /* x86 VDD. Only the resident request and its aligned page cross the VDM boundary. */
-#define _WIN32_WINNT 0x0602
+#define _WIN32_WINNT 0x0A00
 #include "fat-layout.inc"
 #include "volume.inc"
 #include "decode.inc"
@@ -78,6 +78,105 @@ static BOOL redirected_path(WCHAR *path, BYTE op)
     if (ok && existing && (op == 1 || op == 0x11 || op == 0x0e))
         return !within(mounted, target);
     return ok;
+}
+
+/* MGetVdmPointer translates only the first byte. Adjacent V86 pages can
+   have unrelated backing, including in the middle of a DBCS character. */
+static BOOL v86_name(ULONG address, char *out, unsigned limit)
+{
+    unsigned room = 0x10000u - LOWORD(address);
+    if (limit > room)
+        limit = room;
+    while (limit)
+    {
+        unsigned span = 4096 - (((HIWORD(address) << 4) + LOWORD(address)) & 4095);
+        if (span > limit)
+            span = limit;
+        const BYTE *source = g_map(address, span, FALSE);
+        if (!source)
+            return FALSE;
+        for (unsigned i = 0; i < span; ++i)
+            if (!(*out++ = (char)source[i]))
+                return TRUE;
+        address += span;
+        limit -= span;
+    }
+    return FALSE;
+}
+
+/* 716C arrives before DOS shortens the path. The redirector supplies the
+   calling VM's CDS, never the process-wide current directory. Return the
+   same handle and length words as DEM open to the DOS-allocated SFT. */
+static WORD long_open(REQUEST *r, ULONG packet)
+{
+    static const DWORD access[] = {GENERIC_READ, GENERIC_WRITE, GENERIC_READ | GENERIC_WRITE, 0, GENERIC_READ};
+    static const DWORD share[] = {SHARE_ALL, 0, FILE_SHARE_READ, FILE_SHARE_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE};
+    unsigned mode = r->bx & 7, sharing = (r->bx >> 4) & 7;
+    if (mode >= ARRAYSIZE(access) || !access[mode] || sharing >= ARRAYSIZE(share))
+        return ERROR_INVALID_ACCESS;
+    DWORD disposition;
+    switch (r->dx)
+    {
+    case 1: disposition = OPEN_EXISTING; break;
+    case 2: disposition = TRUNCATE_EXISTING; break;
+    case 0x10: disposition = CREATE_NEW; break;
+    case 0x11: disposition = OPEN_ALWAYS; break;
+    case 0x12: disposition = CREATE_ALWAYS; break;
+    default: return ERROR_INVALID_PARAMETER;
+    }
+    DWORD *cds = (DWORD *)g_map(packet + sizeof *r, sizeof(DWORD), FALSE);
+    char raw[MAX_PATH], dir[67];
+    WCHAR name[MAX_PATH], path[MAX_PATH];
+    if (!cds || !v86_name(*cds, dir, sizeof dir) ||
+        !v86_name(MAKELONG(r->ds, r->es), raw, sizeof raw) ||
+        MultiByteToWideChar(r->ax, MB_ERR_INVALID_CHARS, raw, -1, name, MAX_PATH) < 2 ||
+        dir[0] < 'D' || dir[0] > 'Z' || dir[1] != ':' || dir[2] != '\\')
+        return ERROR_INVALID_NAME;
+    WCHAR joined[MAX_PATH + 68];
+    const WCHAR *part = name;
+    if (name[1] == ':')
+    {
+        if (towupper(name[0]) != dir[0])
+            return ERROR_INVALID_DRIVE;
+        part += 2;
+    }
+    if (!*part || wcschr(part, ':'))
+        return ERROR_INVALID_NAME;
+    int prefix = MultiByteToWideChar(r->ax, MB_ERR_INVALID_CHARS, dir, -1, joined, 67) - 1;
+    if (prefix < 3)
+        return ERROR_PATH_NOT_FOUND;
+    if (*part == '\\' || *part == '/')
+        prefix = 2;
+    else if (joined[prefix - 1] != '\\')
+        joined[prefix++] = '\\';
+    wcscpy(joined + prefix, part);
+    DWORD len = GetFullPathNameW(joined, MAX_PATH, path, NULL);
+    if (!len || len >= MAX_PATH)
+        return ERROR_INVALID_NAME;
+    wcscpy(name, path);
+    if (!redirected_path(name, 0x2e))
+        return ERROR_ACCESS_DENIED;
+    DWORD flags = (r->cx & 0x27) | FILE_FLAG_OPEN_REPARSE_POINT;
+    if (r->bx & 0x4000)
+        flags |= FILE_FLAG_WRITE_THROUGH;
+    SetLastError(0);
+    HANDLE file = CreateFileW(path, access[mode], share[sharing], NULL, disposition, flags, NULL);
+    DWORD error = GetLastError();
+    if (file == INVALID_HANDLE_VALUE)
+        return (WORD)error;
+    LARGE_INTEGER size;
+    if (!GetFileSizeEx(file, &size) || size.HighPart)
+    {
+        CloseHandle(file);
+        return ERROR_OPEN_FAILED;
+    }
+    r->ax = HIWORD((ULONG_PTR)file);
+    r->bx = LOWORD((ULONG_PTR)file);
+    r->cx = LOWORD(size.LowPart);
+    r->es = HIWORD(size.LowPart);
+    r->dx = disposition == TRUNCATE_EXISTING ? 3 : disposition == OPEN_EXISTING ? 1 :
+            error != ERROR_ALREADY_EXISTS ? 2 : disposition == CREATE_ALWAYS ? 3 : 1;
+    return 0;
 }
 
 /* Virtual FAT aliases can differ from every name on the host volume. */
@@ -255,6 +354,11 @@ void WINAPI Serve(void)
     }
     if (!boot)
         return;
+    if (r->kind == 5)
+    {
+        r->status = long_open(r, packet);
+        return;
+    }
     if (r->kind == 3 || r->kind == 4)
     {
         char *arg = (char *)g_map(packet + sizeof(REQUEST), 128, FALSE);
@@ -266,7 +370,7 @@ void WINAPI Serve(void)
     }
     if (r->kind == 2)
     {
-        if (!boot->failed && sync(boot, TRUE) && !boot->unstable && !boot->count)
+        if (!boot->failed && sync(boot, TRUE))
             r->status = 0;
         return;
     }
@@ -276,7 +380,7 @@ void WINAPI Serve(void)
     /* DS is the sector offset in this CHS request. ES:BX names the resident page. */
     if (r->ds >= t.count || t.lba + t.count > PART + boot->base->sectors)
         return;
-    if (t.write && (boot->failed || t.lba <= PART ||
+    if (t.write && (boot->failed || (t.lba < PART && (t.lba || t.count != 1)) ||
                     cluster(boot, t.lba + t.count - 1) >= boot->base->cluster_limit))
         return;
     t.lba += r->ds;

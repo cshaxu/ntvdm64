@@ -32,6 +32,9 @@ release_request:
 
 ; Share the original nested frame and result transfer. DOS uses DS:0 for
 ; chdir and SUBST input/output. The SYS request stays intact at DS:1024.
+dispatch_v86:
+ push dword 2
+ jmp nested_request
 dispatch_dos:
  push dword 1
  jmp nested_request
@@ -44,6 +47,13 @@ nested_request:
  vmm_call 82h
  mov eax,[path_buffer]
  shr eax,4
+ cmp dword [esp+120],2
+ jne .system
+ or dword [ebp+2ch],1
+ movzx ecx,word [v86_open+2]
+ movzx edx,word [v86_open]
+ jmp .call
+.system:
  mov [ebp+3ch],ax
  cmp dword [esp+120],0
  je .vdd
@@ -80,6 +90,17 @@ nested_request:
  mov esi,esp
  vmm_call 8eh
  mov ax,[esp+108]
+ cmp dword [esp+120],2
+ jne .apply
+ cmp ax,7100h
+ jne .apply
+ test byte [esp+116],1
+ jz .apply
+ ; The original provider must see the untouched registers on decline.
+ add esp,124
+ stc
+ ret
+.apply:
  mov [ebp+1ch],ax
  mov [last_ax],ax
  mov ax,[esp+112]
@@ -90,4 +111,5 @@ nested_request:
  or [ebp+2ch],eax
  mov [last_cf],eax
  add esp,124
+ clc
  ret

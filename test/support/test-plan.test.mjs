@@ -35,6 +35,17 @@ test('five installed Windows mixed editor gates can run together or separately',
     }
 });
 
+test('Full requires VDMBOOT mixed editors on each enhanced Windows 3.x system', () => {
+    const names = ['30','31','32'].map(v => 'win' + v + '-vdmboot-windowed-editors');
+    const full = plan().planned;
+    assert.deepEqual([...plan(names.join(','), 'Full', true).planned], names);
+    for (const name of names) {
+        assert(full.has(name), name);
+        assert.deepEqual(manifest.gates[name], ['private-desktop']);
+        assert.deepEqual([...plan(name, 'Full', true).planned], [name]);
+    }
+});
+
 test('windowed editor requires moved text, three equal glyphs and an intact DOS border', () => {
     const frame=(text,rule=true)=>{
         const b=Buffer.alloc(54+160*80*4);
@@ -59,7 +70,7 @@ test('windowed editor requires moved text, three equal glyphs and an intact DOS 
 
 test('delivery default, subsets and explicit alternatives share one gate vocabulary', () => {
     const all = plan().planned;
-    assert.equal(all.size, 53);
+    assert.equal(all.size, 56);
     for (const name of ['wow-window-lifetime', 'wow-messages', 'wow-dde']) assert(all.has(name));
     for (const name of ['native-worker', 'nested-recovery']) assert(plan(undefined, 'Control').planned.has(name));
     for (const v of ['95', '98', 'me']) assert(all.has('win' + v + '-startup-audio'));

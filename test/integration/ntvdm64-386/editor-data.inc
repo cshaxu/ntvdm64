@@ -34,8 +34,11 @@ input_api: dd 0
 stamp: dw 0
 active: dw 0
 which: dw 0
-title_a: db 'Prompt probe A',0
-title_b: db 'Prompt probe B',0
+prompt_text: times 15 db 0
+title_a: dw 0
+    db 'Prompt probe A',0
+title_b: dw 0
+    db 'Prompt probe B',0
 %if !EDITOR_WINDOWS95
 launch_a: db W31_EDITOR_DEST,'\PATCH\A.PIF',0
 %endif

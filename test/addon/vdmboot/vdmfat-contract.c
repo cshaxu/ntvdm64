@@ -1,4 +1,4 @@
-#define _WIN32_WINNT 0x0602
+#define _WIN32_WINNT 0x0A00
 #define _CRT_SECURE_NO_WARNINGS
 #include <windows.h>
 #include <winioctl.h>
@@ -30,6 +30,9 @@ static BOOL WINAPI flush_fault(HANDLE h)
 #undef WriteFile
 
 static struct { WORD kind, ax, bx, cx, dx, ds, es, status; char root[128]; } packet;
+static char lfn_name[MAX_PATH], lfn_directory[67];
+static BYTE first_page[MAX_PATH];
+static WORD split;
 static BYTE sector[4096];
 WORD WINAPI getDS(void) { return 0x1200; }
 WORD WINAPI getSI(void) { return 0x100; }
@@ -38,6 +41,13 @@ BYTE *__cdecl MGetVdmPointer(ULONG address, ULONG bytes, BYTE protected_mode)
     if (protected_mode) abort();
     if (address == 0x12000100 && bytes == 16) return (BYTE *)&packet;
     if (address == 0x12000110 && bytes == 128) return (BYTE *)packet.root;
+    if (address == 0x12000110 && bytes == 4) return (BYTE *)packet.root;
+    if (address == 0x12100000 && bytes == MAX_PATH) return (BYTE *)lfn_name;
+    if (address == 0x12200000 && bytes == 67) return (BYTE *)lfn_directory;
+    if (address == 0x1f001000u - split && bytes == split) return first_page;
+    if (address == 0x1f001000 && bytes + split == MAX_PATH) return (BYTE *)lfn_name + split;
+    if (address == 0x2fff000f && bytes == 1) return (BYTE *)lfn_directory;
+    if (address == 0x2fff0010 && bytes == 66) return (BYTE *)lfn_directory + 1;
     if (address >= 0x12001000 && address < 0x12002000 && !(address % 512) && bytes == 512)
         return sector + (address - 0x12001000);
     abort();
@@ -47,6 +57,65 @@ BYTE *__cdecl MGetVdmPointer(ULONG address, ULONG bytes, BYTE protected_mode)
 static unsigned u32(const BYTE *p) { return u16(p) | (u16(p + 2) << 16); }
 
 typedef void (WINAPI *vdd_entry)(void);
+static HANDLE lfn_request(vdd_entry serve, WORD action, WORD status)
+{
+    DWORD cds = 0x12200000;
+    packet.kind = 5;
+    packet.ax = 936;
+    packet.bx = 0x42;
+    packet.cx = packet.ds = 0;
+    packet.dx = action;
+    packet.es = 0x1210;
+    if (action == 1 && !status) {
+        /* Reopen from non-contiguous V86 pages. Split a CP936 character,
+           and put the CDS drive letter at the last byte of another page. */
+        split = 1;
+        while (split < MAX_PATH && (BYTE)lfn_name[split - 1] < 0x80) ++split;
+        CHECK(split < MAX_PATH);
+        memcpy(first_page, lfn_name, split);
+        packet.es = 0x1f00;
+        packet.ds = (WORD)(0x1000 - split);
+        cds = 0x2fff000f;
+    }
+    memcpy(packet.root, &cds, sizeof cds);
+    serve();
+    CHECK(packet.status == status);
+    return status ? INVALID_HANDLE_VALUE : (HANDLE)(ULONG_PTR)MAKELONG(packet.bx, packet.ax);
+}
+
+static void redirected_open(vdd_entry serve, const WCHAR *volume)
+{
+    WCHAR path[MAX_PATH], child[MAX_PATH];
+    CHECK(swprintf_s(path, MAX_PATH, L"%ls-\x6d4b\x8bd5 Folder", volume) > 0);
+    CHECK(CreateDirectoryW(path, NULL));
+    CHECK(swprintf_s(child, MAX_PATH, L"%ls\\Long \x6587\x4ef6.txt", path) > 0);
+    CHECK(WideCharToMultiByte(936, 0, child, -1, lfn_name, sizeof lfn_name, NULL, NULL));
+    size_t prefix = 3;
+    for (size_t i = 3; i < sizeof lfn_directory && lfn_name[i]; ++i)
+        if (lfn_name[i] == '\\') prefix = i;
+    memcpy(lfn_directory, lfn_name, prefix);
+    lfn_directory[prefix] = 0;
+    HANDLE file = lfn_request(serve, 0x10, 0);
+    DWORD count;
+    CHECK(packet.dx == 2 && WriteFile(file, "X", 1, &count, NULL) && count == 1 && CloseHandle(file));
+    CHECK(GetFileAttributesW(child) != INVALID_FILE_ATTRIBUTES);
+    char full[MAX_PATH];
+    strcpy_s(full, sizeof full, lfn_name);
+    const char *relative = full + prefix + (prefix > 3);
+    const char *forms[] = {full + 2, relative, relative};
+    for (unsigned i = 0; i < ARRAYSIZE(forms); ++i) {
+        size_t skip = i == 2 ? 2 : 0;
+        memcpy(lfn_name, full, skip);
+        strcpy_s(lfn_name + skip, sizeof lfn_name - skip, forms[i]);
+        file = lfn_request(serve, 1, 0);
+        CHECK(packet.dx == 1 && packet.cx == 1 && !packet.es && CloseHandle(file));
+    }
+    CHECK(DeleteFileW(child) && RemoveDirectoryW(path));
+    CHECK(swprintf_s(child, MAX_PATH, L"%ls\\COMMAND.COM", volume) > 0);
+    CHECK(WideCharToMultiByte(936, 0, child, -1, lfn_name, sizeof lfn_name, NULL, NULL));
+    lfn_request(serve, 1, ERROR_ACCESS_DENIED);
+}
+
 static BOOL transfer(vdd_entry serve, unsigned lba, WORD command, WORD offset)
 {
     unsigned cylinder = lba / (32 * 63);
@@ -228,6 +297,17 @@ int wmain(int argc, wchar_t **argv)
     WCHAR name[MAX_PATH];
     CHECK(swprintf_s(name, MAX_PATH, L"%ls\\DIR\\DATA.BIN", argv[2]) > 0);
     unsigned first = verify_volume(serve, name, small_disk);
+    CHECK(read_sector(serve, 0));
+    sector[100] = 0x66;
+    CHECK(write_sector(serve, 0) && read_sector(serve, 0) && sector[100] == 0x66);
+    sector[446] ^= 0x80;
+    CHECK(!write_sector(serve, 0) && !write_sector(serve, 1));
+    CHECK(read_sector(serve, 63));
+    sector[100] = 0x77;
+    CHECK(write_sector(serve, 63) && read_sector(serve, 63) && sector[100] == 0x77);
+    sector[13] ^= 1;
+    CHECK(!write_sector(serve, 63) && !write_sector(serve, 0));
+    CHECK(read_sector(serve, 63) && sector[13] == (small_disk ? 4 : 64));
     char root[128];
     strcpy_s(root, sizeof root, packet.root);
     packet.kind = 3;
@@ -237,6 +317,7 @@ int wmain(int argc, wchar_t **argv)
     CHECK(WideCharToMultiByte(CP_OEMCP, 0, alias, -1, packet.root, sizeof packet.root, NULL, NULL));
     serve();
     CHECK(packet.status);
+    redirected_open(serve, argv[2]);
     strcpy_s(packet.root, sizeof packet.root, root);
 
     /* A final partial sector must commit even without a directory update. */
@@ -260,6 +341,59 @@ int wmain(int argc, wchar_t **argv)
     CHECK(read_sector(serve, dir));
     sector[92] = 13;
     CHECK(write_sector(serve, dir) && flush_volume(serve));
+
+    /* Me writes complete sectors in the last cluster past setupapi.log's
+       directory size. A later close can still make those bytes visible. */
+    if (!small_disk) {
+        memset(sector, 0x53, 512);
+        CHECK(write_sector(serve, first + 72));
+        CHECK(read_sector(serve, dir) && write_sector(serve, dir));
+        CHECK(read_sector(serve, first + 72) && sector[0] == 0x53);
+        CHECK(flush_volume(serve));
+        serve = remount(argv[1]);
+        CHECK(read_sector(serve, first + 72) && !sector[0]);
+        memset(sector, 0x63, 512);
+        CHECK(write_sector(serve, first + 72) && flush_volume(serve));
+        CHECK(read_sector(serve, first + 71) && sector[12] == 0xa5 && !sector[13]);
+    }
+
+    /* Me reserves an unlinked cluster throughout file copy. Known
+       files must reach the host without declaring the disk synchronized. */
+    CHECK(read_sector(serve, 64) && !u16(sector + 400));
+    word(sector + 400, 0xffff);
+    CHECK(write_sector(serve, 64) && write_sector(serve, 64 + (small_disk ? 40 : 126)));
+    unsigned reserved = 96 + 2 * (small_disk ? 40 : 126) + 198 * (small_disk ? 4 : 64);
+    memset(sector, 0x53, 512);
+    CHECK(write_sector(serve, reserved));
+    CHECK(read_sector(serve, first));
+    sector[0] = 0x52;
+    CHECK(write_sector(serve, first));
+    FILE *check = _wfopen(name, L"rb");
+    CHECK(check && fgetc(check) == 0x52 && !fclose(check));
+    CHECK(!flush_volume(serve));
+    CHECK(read_sector(serve, 64));
+    word(sector + 400, 0);
+    CHECK(write_sector(serve, 64) && write_sector(serve, 64 + (small_disk ? 40 : 126)));
+    CHECK(read_sector(serve, first));
+    sector[0] = 0;
+    CHECK(write_sector(serve, first) && flush_volume(serve));
+
+    CHECK(read_sector(serve, reserved) && !sector[0]);
+
+    /* A temporary directory can be created and deleted entirely in DOS's
+       cache. The final pair of FAT sectors confirms it stayed free. */
+    sector[0] = 0x2e;
+    CHECK(write_sector(serve, reserved));
+    memset(sector, 0x7b, 512);
+    CHECK(write_sector(serve, first + 71) && !flush_volume(serve));
+    CHECK(read_sector(serve, first + 71) && sector[13] == 0x7b);
+    memset(sector, 0, 512);
+    memset(sector, 0xa5, 13);
+    CHECK(write_sector(serve, first + 71));
+    CHECK(read_sector(serve, 64) && write_sector(serve, 64) && !flush_volume(serve));
+    CHECK(write_sector(serve, 64 + (small_disk ? 40 : 126)));
+    CHECK(read_sector(serve, reserved) && sector[0] == 0x2e);
+    CHECK(flush_volume(serve) && read_sector(serve, reserved) && !sector[0]);
 
     /* No allocation owns this sector. An unload must not commit it. */
     CHECK(write_sector(serve, first + 128) && !flush_volume(serve));
@@ -308,5 +442,185 @@ int wmain(int argc, wchar_t **argv)
         CHECK(!write_sector(Serve, first) && !fault && !flush_volume(Serve));
         detach();
     }
+
+    /* Win9x Setup replaces SUWARN with SUCHECK in one directory write.
+       Both files already have data on disk, so no pending page can rescue
+       a projection which keeps the destination's previous contents. */
+    const WCHAR *batch[] = {L"SUCHECK.BAT", L"SUWARN.BAT"};
+    for (unsigned i = 0; i < 2; ++i) {
+        CHECK(swprintf_s(name, MAX_PATH, L"%ls\\DIR\\%ls", argv[2], batch[i]) > 0);
+        FILE *out = _wfopen(name, L"wbx");
+        CHECK(out && fputs(i ? "OLD" : "NEW", out) >= 0 && !fclose(out));
+    }
+    serve = load(argv[1]);
+    packet.kind = 0;
+    serve();
+    CHECK(!packet.status && read_sector(serve, dir));
+    CHECK(!memcmp(sector + 96, "SUCHECK BAT", 11) && !memcmp(sector + 128, "SUWARN  BAT", 11));
+    /* USER.~~~ can already have the new name before the old entry moves. */
+    memcpy(sector + 96, "SUWARN  BAT", 11);
+    CHECK(write_sector(serve, dir));
+    /* Setup first saves the old destination under a third name. */
+    memcpy(sector + 128, "SUFAIL  BAT", 11);
+    memcpy(sector + 96, "SUWARN  BAT", 11);
+    CHECK(write_sector(serve, dir) && flush_volume(serve));
+    serve = remount(argv[1]);
+    CHECK(read_sector(serve, dir));
+    CHECK(!memcmp(sector + 96, "SUFAIL  BAT", 11) && !memcmp(sector + 128, "SUWARN  BAT", 11));
+    unsigned saved = u16(sector + 96 + 26), released = u16(sector + 128 + 26);
+    unsigned data = 96 + 2 * (small_disk ? 40 : 126), spc = small_disk ? 4 : 64;
+    CHECK(read_sector(serve, data + (saved - 2) * spc) && !memcmp(sector, "OLD", 3));
+    CHECK(read_sector(serve, data + (released - 2) * spc) && !memcmp(sector, "NEW", 3));
+
+    /* The replacement target can be read-only, like SYSTEM.NEW. */
+    CHECK(read_sector(serve, dir));
+    sector[128 + 11] |= 7;
+    CHECK(write_sector(serve, dir) && flush_volume(serve));
+    /* Restore the saved contents by unlinking and replacing SUWARN. */
+    CHECK(released < 256 && read_sector(serve, 64));
+    word(sector + 2 * released, 0);
+    CHECK(write_sector(serve, 64) && write_sector(serve, 64 + (small_disk ? 40 : 126)));
+    CHECK(read_sector(serve, dir));
+    memcpy(sector + 96, "SUWARN  BAT", 11);
+    sector[128] = 0xe5;
+    CHECK(write_sector(serve, dir) && flush_volume(serve));
+    serve = remount(argv[1]);
+    CHECK(read_sector(serve, dir) && !memcmp(sector + 96, "SUWARN  BAT", 11) && !sector[128]);
+    CHECK(read_sector(serve, data + (u16(sector + 96 + 26) - 2) * spc));
+    CHECK(!memcmp(sector, "OLD", 3));
+
+    /* Setup marks SYSTEM.NEW read-only before writing its data sectors. */
+    CHECK(read_sector(serve, dir));
+    sector[96 + 11] |= 7;
+    CHECK(write_sector(serve, dir));
+    unsigned file = data + (u16(sector + 96 + 26) - 2) * spc;
+    CHECK(read_sector(serve, file));
+    memcpy(sector, "REG", 3);
+    CHECK(write_sector(serve, file) && flush_volume(serve));
+    serve = remount(argv[1]);
+    CHECK(read_sector(serve, dir) && (sector[96 + 11] & 7) == 7);
+    CHECK(read_sector(serve, file) && !memcmp(sector, "REG", 3));
+    CHECK(read_sector(serve, dir));
+    sector[96 + 11] &= ~7;
+    CHECK(write_sector(serve, dir) && flush_volume(serve));
+    /* Me reuses a deleted PNF cluster for VCM before the next flush. */
+    memset(sector, 0, sizeof sector);
+    CHECK(write_sector(serve, file) && read_sector(serve, dir));
+    memcpy(sector + 96, "VCM        ", 11);
+    sector[96 + 11] = 16;
+    memset(sector + 96 + 28, 0, 4);
+    CHECK(write_sector(serve, dir) && flush_volume(serve));
+    serve = remount(argv[1]);
+    CHECK(read_sector(serve, dir) && !memcmp(sector + 96, "VCM        ", 11) && (sector[107] & 16));
+    CHECK(FreeLibrary(dll));
+
+    /* A single Win98 directory update replaces two occupied names. */
+    for (unsigned i = 0; i < 3; ++i) {
+        CHECK(swprintf_s(name, MAX_PATH, L"%ls\\DIR\\X%u.PNF", argv[2], i) > 0);
+        FILE *out = _wfopen(name, L"wbx");
+        CHECK(out && fputs(i == 0 ? "ONE" : i == 1 ? "TWO" : "END", out) >= 0 && !fclose(out));
+    }
+    serve = load(argv[1]);
+    packet.kind = 0;
+    serve();
+    CHECK(!packet.status && read_sector(serve, dir));
+    CHECK(!memcmp(sector + 128, "X0      PNF", 11) && !memcmp(sector + 160, "X1      PNF", 11));
+    for (unsigned i = 0; i < 3; i++)
+        sector[129 + i * 32]++;
+    CHECK(write_sector(serve, dir) && flush_volume(serve));
+    serve = remount(argv[1]);
+    for (unsigned i = 0; i < 3; i++) {
+        CHECK(read_sector(serve, dir) && sector[129 + 32 * i] == '1' + i);
+        CHECK(read_sector(serve, data + (u16(sector + 154 + 32 * i) - 2) * spc));
+        CHECK(!memcmp(sector, i == 0 ? "ONE" : i == 1 ? "TWO" : "END", 3));
+    }
+    /* This time the final occupant is freed, not renamed. */
+    CHECK(read_sector(serve, dir));
+    unsigned z = u16(sector + 192 + 26);
+    unsigned slack = data + (z - 2) * spc + 1;
+    memset(sector, 0x53, 512);
+    CHECK(write_sector(serve, slack));
+    CHECK(z < 256 && read_sector(serve, 64));
+    word(sector + 2 * z, 0);
+    CHECK(write_sector(serve, 64) && read_sector(serve, dir));
+    sector[129]++;
+    sector[161]++;
+    sector[192] = 0xe5;
+    CHECK(write_sector(serve, dir) && read_sector(serve, slack) && sector[0] == 0x53);
+    CHECK(read_sector(serve, 64) && write_sector(serve, 64 + (small_disk ? 40 : 126)));
+    CHECK(read_sector(serve, slack) && !sector[0] && flush_volume(serve));
+    serve = remount(argv[1]);
+    CHECK(read_sector(serve, dir) && !sector[192]);
+    CHECK(!memcmp(sector + 128, "X2      PNF", 11) && !memcmp(sector + 160, "X3      PNF", 11));
+    /* Two deleted PNF files can also become a single new allocation. */
+    unsigned x = u16(sector + 128 + 26), y = u16(sector + 160 + 26);
+    CHECK(read_sector(serve, data + (x - 2) * spc) && !memcmp(sector, "ONE", 3));
+    CHECK(read_sector(serve, data + (y - 2) * spc) && !memcmp(sector, "TWO", 3));
+    CHECK(x < 256 && y < 256 && read_sector(serve, 64));
+    word(sector + 2 * x, y);
+    CHECK(write_sector(serve, 64));
+    memset(sector, 0x61, 512);
+    for (unsigned i = 0; i + 1 < spc; ++i)
+        CHECK(write_sector(serve, data + (y - 2) * spc + i));
+    CHECK(read_sector(serve, dir));
+    memcpy(sector + 128, "XZ      TMP", 11);
+    word(sector + 128 + 28, (1024 * spc) & 0xffff);
+    word(sector + 128 + 30, (1024 * spc) >> 16);
+    sector[160] = 0xe5;
+    CHECK(write_sector(serve, dir) && read_sector(serve, 64));
+    CHECK(write_sector(serve, 64 + (small_disk ? 40 : 126)) && !flush_volume(serve));
+    /* Until the final replacement sector arrives both old names must survive. */
+    for (unsigned i = 2; i <= 3; ++i) {
+        CHECK(swprintf_s(name, MAX_PATH, L"%ls\\DIR\\X%u.PNF", argv[2], i) > 0);
+        FILE *in = _wfopen(name, L"rb");
+        CHECK(in && fgetc(in) == (i == 2 ? 'O' : 'T') && !fclose(in));
+    }
+    memset(sector, 0x61, 512);
+    CHECK(write_sector(serve, data + (y - 1) * spc - 1) && flush_volume(serve));
+    serve = remount(argv[1]);
+    CHECK(read_sector(serve, dir) && !memcmp(sector + 128, "XZ      TMP", 11));
+    CHECK(read_sector(serve, data + (u16(sector + 128 + 26) - 1) * spc) && !memcmp(sector, "aaa", 3));
+    CHECK(FreeLibrary(dll));
+
+    /* Me replaces USER.DAT while its old cluster becomes a new folder. */
+    for (unsigned i = 0; i < 2; i++) {
+        CHECK(swprintf_s(name, MAX_PATH, L"%ls\\DIR\\Y%u.DAT", argv[2], i) > 0);
+        FILE *out = _wfopen(name, L"wbx");
+        CHECK(out && fputs(i ? "OLD" : "NEW", out) >= 0 && !fclose(out));
+    }
+    serve = load(argv[1]);
+    packet.kind = 0;
+    serve();
+    CHECK(!packet.status && read_sector(serve, dir));
+    CHECK(!memcmp(sector + 160, "Y0      DAT", 11) && !memcmp(sector + 192, "Y1      DAT", 11));
+    unsigned folder = data + (u16(sector + 218) - 2) * spc;
+    memset(sector, 0, sizeof sector);
+    CHECK(write_sector(serve, folder) && read_sector(serve, dir));
+    sector[161] = '1';
+    memcpy(sector + 192, "WEB        ", 11);
+    sector[203] = 16;
+    memset(sector + 220, 0, 4);
+    CHECK(write_sector(serve, dir) && flush_volume(serve));
+    serve = remount(argv[1]);
+    CHECK(read_sector(serve, dir) && !memcmp(sector + 128, "WEB        ", 11) && (sector[139] & 16));
+    CHECK(!memcmp(sector + 192, "Y1      DAT", 11) && !sector[224]);
+    CHECK(read_sector(serve, data + (u16(sector + 218) - 2) * spc) && !memcmp(sector, "NEW", 3));
+    /* The same three bytes now belong to a different file at a new offset. */
+    CHECK(read_sector(serve, dir) && !memcmp(sector + 160, "XZ      TMP", 11));
+    x = u16(sector + 186);
+    y = u16(sector + 218);
+    memset(sector, 0x61, 512);
+    CHECK(write_sector(serve, data + (y - 2) * spc));
+    CHECK(x + 1 < 256 && read_sector(serve, 64) && u16(sector + x * 2) == x + 1);
+    word(sector + (x + 1) * 2, y);
+    CHECK(write_sector(serve, 64) && read_sector(serve, dir));
+    word(sector + 188, 3 + (1024 * spc & 0xffff));
+    sector[192] = 0xe5;
+    CHECK(write_sector(serve, dir) && read_sector(serve, 64));
+    CHECK(write_sector(serve, 64 + (small_disk ? 40 : 126)) && flush_volume(serve));
+    serve = remount(argv[1]);
+    CHECK(read_sector(serve, dir) && !sector[192]);
+    CHECK(read_sector(serve, data + u16(sector + 186) * spc) && !memcmp(sector, "aaa", 3));
+    CHECK(FreeLibrary(dll));
     return 0;
 }

@@ -19,6 +19,8 @@ typedef struct
 {
     BYTE bytes[512];
     WORD written;
+    BYTE allocated;
+    unsigned order;
 } PAGE;
 typedef struct
 {
@@ -28,8 +30,8 @@ typedef struct
     unsigned pending[PART + TOTAL], count;
     WORD links[CLUSTERS];
     INDEX maps[2], *live, *next;
-    BOOL unstable, failed;
-
+    BOOL unstable, failed, unlinked;
+    unsigned order;
 } DISK;
 static unsigned cluster(DISK *d, unsigned lba)
 {
@@ -74,7 +76,23 @@ static BOOL fetch(DISK *d, unsigned j, BYTE *b)
 static BOOL stage(DISK *d, unsigned j, BYTE *b)
 {
     unsigned cl = cluster(d, j);
-    if (j <= PART || cl >= d->base->cluster_limit)
+    /* Setup writes boot code before installing IO.SYS. The directory
+       loader regenerates this sector at mount and owns the volume geometry. */
+    if (!j)
+    {
+        if (memcmp(b + 446, d->base->mbr + 446, 66))
+            return FALSE;
+        memcpy(d->base->mbr, b, 446);
+        return TRUE;
+    }
+    if (j == PART)
+    {
+        if (memcmp(b + 11, d->base->vbr + 11, 25) || b[510] != 0x55 || b[511] != 0xaa)
+            return FALSE;
+        memcpy(d->base->vbr, b, 512);
+        return TRUE;
+    }
+    if (j < PART || cl >= d->base->cluster_limit)
         return FALSE;
     if (!d->pages[j])
     {
@@ -84,6 +102,8 @@ static BOOL stage(DISK *d, unsigned j, BYTE *b)
             d->pending[d->count++] = j;
     }
     d->pages[j]->written = 0;
+    d->pages[j]->allocated = FALSE;
+    d->pages[j]->order = ++d->order;
     memcpy(d->pages[j]->bytes, b, 512);
     unsigned n = d->live->owner[cl];
     if (!cl || (n && d->live->files[n].folder))

@@ -24,6 +24,58 @@ org 100h
     mov ax, 4c00h
     int 21h
 check:
+    ; The original BIOS queries reflect the live BDA, not boot constants.
+    push word 0
+    pop es
+    cli
+    xor word [es:410h], 2
+    int 11h
+    xor word [es:410h], 2
+    xor ax, 2
+    cmp ax, [es:410h]
+    jne fail_bda
+    dec word [es:413h]
+    int 12h
+    inc word [es:413h]
+    inc ax
+    cmp ax, [es:413h]
+    jne fail_bda
+    mov byte [es:470h], 1
+    xor ah, ah
+    int 1ah
+    cmp al, 1
+    jne fail_bda
+    cmp byte [es:470h], 0
+    jne fail_bda
+    sti
+    push ds
+    pop es
+    ; Read only. The old RTC stub reported 1992-01-01.
+    mov ah, 4
+    clc
+    int 1ah
+    jc fail
+    cmp ch, 20h
+    jne fail
+    mov ah, 2
+    clc
+    int 1ah
+    jc fail
+    cmp ch, 23h
+    ja fail
+    cmp cl, 59h
+    ja fail
+    cmp dh, 59h
+    ja fail
+    ; No HIMEM installed here. INT 15h must expose the same extended
+    ; memory as the NTVDM XMS allocator, not a separate CMOS budget.
+    mov ah, 88h
+    int 15h
+    jc fail
+    mov bx, ax
+    db 0c4h, 0c4h, 52h, 5
+    cmp ax, bx
+    jne fail
     ; Check geometry reported through INT 13h and DOS independently.
     mov ah, 30h
     int 21h
@@ -36,6 +88,33 @@ check:
     mov si, 1024
     mov di, 64
 .geometry:
+    push ds
+    push word 0
+    pop ds
+    les bx, [41h*4]
+    cmp [es:bx], si
+    jne fail
+    cmp byte [es:bx+2], 32
+    jne fail
+    cmp byte [es:bx+14], 63
+    jne fail
+    les bx, [1eh*4]
+    cmp byte [es:bx+3], 2
+    jne fail
+    cmp byte [es:bx+6], 0ffh
+    jne fail
+    pop ds
+    push ds
+    pop es
+    mov ah, 08h
+    xor dx, dx
+    xor cx, cx
+    int 13h
+    jc fail
+    test dl, dl
+    jnz fail
+    test cl, cl
+    jz fail
     mov dl, 80h
     mov ah, 08h
     int 13h
@@ -149,6 +228,7 @@ check:
 
     ; Seed one key at the BIOS boundary, check peek and consumption.
     cli
+    push word [714h]          ; belongs to the new DOS, not NTVDM flags
     mov word [41ah], 1eh
     mov word [41ch], 20h
     mov word [41eh], 1e61h
@@ -166,19 +246,149 @@ check:
     int 16h
     jnz fail
 
+    ; Drive IRQ1 through the BIOS intercept. No host keyboard input required.
+    cli
+    mov eax, [15h*4]
+    mov [cs:old15], eax
+    mov word [15h*4], intercept
+    mov [15h*4+2], cs
+    mov si, scans
+.scan:
+    mov al, [cs:si]
+    inc si
+    mov [cs:scan], al
+    mov ah, 55h              ; interrupted caller's AH is not a KEYB16 request
+    int 9
+    cmp si, held
+    jne .next
+    mov ah, 12h
+    int 16h
+    and ax, 0f0fh
+    mov [cs:modifiers], ax
+.next:
+    cmp si, scans_end
+    jb .scan
+    mov eax, [cs:old15]
+    mov [15h*4], eax
+    sti
+    cmp byte [cs:seen], scans_end-scans
+    jne fail
+    cmp byte [cs:done], 1
+    jne fail
+    cmp word [cs:modifiers], 060ch ; right Ctrl and left Alt held
+    jne fail
+    cmp word [41ch], 20h       ; completion consumed the only translated key
+    jne fail
+    mov ah, 12h
+    int 16h
+    test ax, 0f0fh
+    jnz fail
+    pop bx
+    cmp bx, [714h]
+    jne fail
+    mov cx, 48e0h           ; enhanced Up stays enhanced until legacy read
+    mov ah, 5
+    int 16h
+    test al, al
+    jnz fail
+    mov ah, 11h
+    int 16h
+    jz fail
+    cmp ax, 48e0h
+    jne fail
+    xor ah, ah
+    int 16h
+    cmp ax, 4800h
+    jne fail
+
     mov word [450h], 0
-    mov ax, 0e58h
-    int 10h
     push word 0b800h
     pop es
-    cmp byte [es:0], 'X'
+    mov byte [es:1], 1eh
+    mov ax, 0e58h
+    xor bx,bx
+    int 10h
+    cmp word [es:0], 1e58h
     jne fail
+    ; Use actual 40-column stride and scroll a line with its attribute.
+    mov ax, 1
+    int 10h
+    mov word [es:80], 2e59h
+    mov dx, 1827h
+    xor bx, bx
+    mov ah, 2
+    int 10h
+    mov ax, 0e5ah
+    int 10h
+    cmp word [es:0], 2e59h
+    jne fail
+    cmp byte [es:23*80+78], 'Z'
+    jne fail
+    mov ax, 3
+    int 10h
+    mov ax, 1112h
+    xor bx, bx
+    int 10h
+    cmp byte [484h], 49
+    jne fail
+    mov dx, 314fh
+    mov ah, 2
+    int 10h
+    mov ax, 0e51h
+    int 10h
+    cmp byte [es:48*160+158], 'Q'
+    jne fail
+    mov ax, 3
+    int 10h
 passed:
     mov ax, 4c00h
     int 21h
+fail_bda:
+    sti
 fail:
     mov ax, 4c01h
     int 21h
+
+old15 dd 0
+scan db 0
+seen db 0
+done db 0
+modifiers dw 0
+scans db 30h, 2ah, 36h, 0aah, 1eh, 9eh, 0b6h, 0e0h, 1dh, 38h
+held db 0b8h, 0e0h, 9dh
+scans_end:
+intercept:
+    cmp ah, 4fh
+    jne .notify
+    inc byte [cs:seen]
+    mov al, [cs:scan]
+    cmp al, 30h              ; consume B, replace all other incoming bytes
+    je .consume
+    stc
+    retf 2
+.consume:
+    clc
+    retf 2
+.notify:
+    cmp ax, 9102h
+    jne .chain
+    inc byte [cs:done]
+    push ds
+    push word 40h
+    pop ds
+    cmp word [1ch], 22h
+    jne .bad
+    cmp word [20h], 1e41h   ; right Shift still held after left Shift release
+    jne .bad
+    mov word [1ch], 20h
+    pop ds
+    iret
+.bad:
+    pop ds
+    mov byte [cs:done], 80h
+    iret
+.chain:
+    jmp far [cs:old15]
 
     times 512 db 0
 stack_top:

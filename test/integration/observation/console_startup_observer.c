@@ -164,7 +164,7 @@ static BOOL WINAPI record_console_control(DWORD event)
  * Keep ordinary callers free to choose their usual shorter limit, but permit
  * a bounded diagnostic run long enough to distinguish that phase from the
  * later protected-mode handoff. */
-#define OBSERVATION_TIMEOUT_MAX_MS 3600000u
+#define OBSERVATION_TIMEOUT_MAX_MS 7200000u
 #define PRIVATE_DESKTOP_OBSERVER_TIMEOUT_MS (OBSERVATION_TIMEOUT_MAX_MS + 30000u)
 #define OBSERVATION_INPUT_READY_TIMEOUT_MS 20000u
 #define OBSERVATION_KEY_EVENT_INTERVAL_MS 100u

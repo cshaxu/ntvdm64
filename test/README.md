@@ -133,8 +133,16 @@ use the following prepared installations on the Windows test host.
 
 All five installations support the following explicit Medium selection. Use
 a fresh RUN with a matching published delivery. Select one name to run one
-guest. Default Full includes `win31-windowed-editors`. The Windows 3.0, 95,
-98 and Me editor gates remain targeted only.
+guest. Full retains the independent NTDOS win31-windowed-editors gate.
+Its 3.0, 95, 98 and Me counterparts remain targeted only.
+
+Full also runs win30-vdmboot-windowed-editors, win31-vdmboot-windowed-editors
+and win32-vdmboot-windowed-editors serially. Provision O:/VBOOT30, O:/VBOOT31
+and O:/VBOOT32 from the respective S9 installed DOS 6.22 disk roots, including
+END.COM. These are Windows 3.0, 3.1 and Chinese 3.2. Each run copies its
+source into a private boot stage, installs the published INSIGNIA and
+MLTITASK pair there and launches VDMBOOT.COM with VDMFAT.DLL. WIN /3 must
+return to the DOS batch before the worker can report success.
 
 ```cmd
 tools\test.cmd medium RUN win30-windowed-editors,win31-windowed-editors,win95-windowed-editors,win98-windowed-editors,winme-windowed-editors
@@ -145,9 +153,12 @@ outcome even if an earlier case failed. Keep both `O:/WINNT/EDIT.EXE` and
 `O:/WINNT/EDIT.COM` available. Each case uses DOSONLY=0, MULTITASK=1,
 a private desktop and an owned installation copy with release drivers.
 The two windowed prompts run native EDIT.EXE and DOS EDIT.COM concurrently.
-The controller uses NTCON keyboard and mouse input, checks six menu targets,
+The controller uses NTCON keyboard and mouse input, checks six mouse targets,
 and requires independent saves of `aaaseedA` and `bbbseedB` plus editor exit.
-Under each gate, `runtime/frames.json` records the client origins and BMPs
+Windows 3.0 WINOLDAP owns text selection. On the 3.0 boot disk the
+controller verifies the Select title on real clicks and its removal by
+Escape, then uses keyboard menu commands. Windows 3.1 and 3.2 require
+in-editor mouse actions. Under each gate, `runtime/frames.json` records the client origins and BMPs
 before and after insertion. The checks compare the repeated inserted glyphs,
 the shifted seed and the DOS horizontal rule. File contents are checked
 separately. A successful case writes `editor-result.json`. Inspect

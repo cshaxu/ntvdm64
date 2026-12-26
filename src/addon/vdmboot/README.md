@@ -29,7 +29,8 @@ or nested DOS invocation returns 32. Missing arguments return 7, mount
 failure or contention 18, unavailable upper memory 33, and a failed boot
 or synchronization after takeover 34. A clean exit requires DOS to flush
 its buffers and request BIOS APM power-off (INT 15h AX=5307h BX=1 CX=3).
-A warm restart (INT 19h with the BIOS marker 1234h) returns 35 after
+A warm restart (INT 19h with the BIOS marker 1234h or the Setup
+Ctrl+Alt+Del notification through INT 15h AX=4F53h with 40:17=0Ch) returns 35 after
 synchronization. Relaunch with START for a new worker. EXIT cannot
 restore the overwritten DOS. Windows installation is outside this release.
 
@@ -65,3 +66,27 @@ Set carry before calling. Require clear carry and AH=0 on return. AL is
 the child's exit byte. DOSONLY rejects the call and a non-native request
 cannot fall through to the DOS loader. The ordinary INT 21h path retains
 its own DOS fallback. This adds no host service.
+
+## DOS boxes on Windows 95
+
+For redirected long opens the VxD asks INT 2Fh D74Ch, BX=4C46h,
+CX=1 for the V86 callback. The original DOS 6C00h service allocates the
+handle and calls redirector 112Eh. A one-call reference identifies the
+unshortened name in that VM. VDMFAT uses that drive's CDS and the active
+DOS code page. Normal DOS reads and closes keep their existing routes.
+Local C stays with the original Windows filesystem.
+
+## Firmware ownership
+
+The exclusive worker keeps its SoftPC BIOS. Before reuse of conventional
+RAM, VDMBOOT relocates the packaged NTIO SpcKbd table prefix and rebinds
+the firmware callbacks through BOP 5Fh. A different NTIO layout requires
+checking the offsets and the takeover probes before deployment. IRQ1
+selects the host keyboard service with AH zero. INT 16h consumes the BDA
+queue without touching NTIO's old virtual interrupt flags.
+
+SoftPC handles equipment and memory queries, IRQ0, RTC, time and VGA.
+INT 10h also arms the DOS service on initial entry. INT 15h forwards
+ordinary requests to ROM and keeps XMS sizing, power and restart handling.
+The fixed disk table describes the directory volume. No serial or parallel
+ports are advertised. See [firmware evidence](../../../docs/etc/evidence/t518-s11.md).

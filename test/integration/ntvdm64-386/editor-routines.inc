@@ -1,16 +1,58 @@
 target_prompt:
+call find_prompt
+mov [active-data],ax
+jmp activate_prompt
+find_prompt:
+mov bx,[which-data]
+mov ax,[bx]
+test ax,ax
+jnz .found
+.retry:
 %if EDITOR_DISMISS
 call dismiss_welcome
 %endif
 api 1,29
+; WINOLDAP can append a status mark to the PIF title. Read just the
+; identifying prefix and remember the handle until this prompt closes.
+api 2,60
+push ax
 push word 0
-push word 0
-push ds
-push word [which-data]
-api 2,50
+api 2,262                       ; GetWindow(GW_HWNDFIRST)
+.next:
 test ax,ax
-jz target_prompt
+jz .retry
 mov [active-data],ax
+push ax
+push ds
+push word prompt_text-data
+push word 15
+api 2,36                        ; GetWindowText
+cmp ax,14
+jne .advance
+mov bx,[which-data]
+push si
+xor si,si
+.compare:
+mov al,[bx+si+2]
+cmp al,[prompt_text-data+si]
+jne .different
+inc si
+cmp si,14
+jb .compare
+pop si
+mov ax,[active-data]
+mov [bx],ax
+ret
+.different:
+pop si
+.advance:
+push word [active-data]
+push word 2
+api 2,262                       ; GW_HWNDNEXT
+jmp .next
+.found:
+ret
+activate_prompt:
 push ax
 api 2,44
 push word [active-data]
@@ -156,11 +198,9 @@ jne fatal
 ret
 wait_gone:
 api 1,29
-push word 0
-push word 0
-push ds
-push word [which-data]
-api 2,50
+mov bx,[which-data]
+push word [bx]
+api 2,47                        ; IsWindow, titles change while DOS runs
 test ax,ax
 jnz wait_gone
 ret
@@ -244,8 +284,36 @@ jb wait_menu_stage
 ret
 %endif
 
+%if EDITOR_SELECT_MOUSE
+; Windows 3.0 WINOLDAP owns windowed clicks. Verify actual selection
+; and cancellation on both rows before using the editor accelerators.
+selection_title:
+push word [active-data]
+push ds
+push word prompt_text-data
+push word 15
+api 2,36
+cmp dword [prompt_text-data],'Sele'
+ret
+check_selection:
+call mouse_cell
+call selection_title
+jne fatal
+mov si,events_esc-data
+call type_events
+call settle
+call selection_title
+je fatal
+ret
+%endif
 alt_file:
-%if MOUSE_MENU
+%if EDITOR_SELECT_MOUSE
+mov word [mouse_half_row-data],1
+call check_selection
+mov word [mouse_half_row-data],9
+call check_selection
+%endif
+%if MOUSE_MENU && !EDITOR_SELECT_MOUSE
 call mouse_file
 ret
 %else

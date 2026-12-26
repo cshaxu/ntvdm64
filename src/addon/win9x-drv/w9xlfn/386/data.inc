@@ -45,6 +45,7 @@ conversion_flags dd 0
 force_oem dd 0
 request_mutex dd 0
 dos_original dd 0
+v86_open dd 0
 
 %ifdef LFNCMP95_TEST_GATE
 test_armed dd 0

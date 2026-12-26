@@ -24,7 +24,7 @@ _Static_assert(offsetof(LFN_REQUEST, filesystem) == 1080, "wire offset filesyste
 _Static_assert(offsetof(LFN_REQUEST, result) == 1112, "wire offset result");
 _Static_assert(sizeof(LFN_REQUEST) == 1156 && sizeof(LFN_SPACE) == 44, "wire size");
 
-enum { PREPARE, PATH_BUFFER, OPERATION, VOLUME_CAPACITY, EXEC_PM, PREVIOUS_PM, LAST_AX, LAST_CF, CONVERT_TIMES, ATTRIBUTE_OUTPUT, COPY_PATH, CLIENT_UNICODE, CLIENT_WRITE, CLIENT_BINARY, ENCODE_PATH, CONTROL, DIRECT21, LFN_MAP, IS_DIRECT, CLIENT_OFFSET, CLIENT_SELECTOR, CLASSIC_MAP, NEEDS_LFN, SEARCH_FAILED, REQUEST_ERROR, UNLOCK, SYMBOLS };
+enum { PREPARE, PATH_BUFFER, OPERATION, VOLUME_CAPACITY, EXEC_PM, PREVIOUS_PM, LAST_AX, LAST_CF, CONVERT_TIMES, ATTRIBUTE_OUTPUT, COPY_PATH, CLIENT_UNICODE, CLIENT_WRITE, CLIENT_BINARY, ENCODE_PATH, CONTROL, DIRECT21, LFN_MAP, IS_DIRECT, CLIENT_OFFSET, CLIENT_SELECTOR, CLASSIC_MAP, NEEDS_LFN, SEARCH_FAILED, REQUEST_ERROR, UNLOCK, DOS_ENTRY, V86_FILE, SYMBOLS };
 enum { CLIENT = 0x40000, BUFFER = 0x41000, REQUEST = BUFFER + 1024, REQUEST_SIZE = sizeof(LFN_REQUEST),
        PRIOR_HANDLER = 0x42000, OWNER_THREAD = 0x43000 };
 
@@ -42,7 +42,7 @@ static void owner_services(uc_engine *cpu, uint32_t vector, void *context)
 }
 
 typedef struct {
-    uint32_t entry;
+    uint32_t entry, v86;
     unsigned setup, returns, owner;
 } direct_fixture;
 
@@ -57,14 +57,19 @@ static void direct_services(uc_engine *cpu, uint32_t vector, void *context)
         machine_set(cpu, UC_X86_REG_EAX, 0x003b03a2);
         ++f->setup;
         break;
-    case 0x10044:
+    case 0x10041:
         CHECK(f->setup == 1 && machine_reg(cpu, UC_X86_REG_EAX) == 0x21);
+        CHECK(machine_reg(cpu, UC_X86_REG_ESI) == f->v86);
+        ++f->setup;
+        break;
+    case 0x10044:
+        CHECK(f->setup == 2 && machine_reg(cpu, UC_X86_REG_EAX) == 0x21);
         machine_set(cpu, UC_X86_REG_ECX, 0x3b);
         machine_set(cpu, UC_X86_REG_EDX, 0x3a6);
         ++f->setup;
         break;
     case 0x10045:
-        CHECK(f->setup == 2 && machine_reg(cpu, UC_X86_REG_EAX) == 0x21);
+        CHECK(f->setup == 3 && machine_reg(cpu, UC_X86_REG_EAX) == 0x21);
         CHECK(machine_reg(cpu, UC_X86_REG_ECX) == 0x3b && machine_reg(cpu, UC_X86_REG_EDX) == 0x3a2);
         ++f->setup;
         break;
@@ -172,14 +177,15 @@ static void verify_direct(uc_engine *cpu, const uint32_t *offsets)
         {0x1062, 0x716c, 0x12, 1}, {0x1062, 0x716c, 1, 1},
         {0x1162, 0x716c, 1, 0}, {0x10e2, 0x716c, 1, 0}, {0x1062, 0x3d00, 1, 0}
     };
-    direct_fixture f = { offsets[DIRECT21], 0, 0, 0 };
+    direct_fixture f = { offsets[DIRECT21], offsets[V86_FILE], 0, 0, 0 };
+    machine_put(cpu, offsets[DOS_ENTRY], 1);
     uc_hook hook;
     UC(uc_hook_add(cpu, &hook, UC_HOOK_INTR, (void *)(uintptr_t)direct_services, &f, 1, 0));
     for (unsigned i = 0; i < 3; ++i) {
         machine_set(cpu, UC_X86_REG_EAX, i ? 3 : 2);
         machine_call32(cpu, offsets[CONTROL]);
     }
-    CHECK(f.setup == 3);
+    CHECK(f.setup == 4);
     const unsigned extra = sizeof(cases) / sizeof(cases[0]);
     for (unsigned i = 0; i < extra + sizeof(routes) / sizeof(routes[0]); ++i) {
         const unsigned r = i < extra ? 0 : i - extra;

@@ -2,6 +2,7 @@
 
 # CMD label scanning requires CRLF for the guest launch packages.
 tools/win3x-setup/*.CMD text eol=crlf
+tools/win9x-setup/*.CMD text eol=crlf
 tools/win95-setup/*.CMD text eol=crlf
 tools/common/drvcfg.cmd text eol=crlf
 # Keep Windows driver build script bytes stable across worktrees and receipts.

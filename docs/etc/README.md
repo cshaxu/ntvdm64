@@ -1,5 +1,10 @@
 # Supporting Material
 
+[T518 S11 firmware ownership](evidence/t518-s11.md) and
+[Windows 9x editor findings](evidence/t518-s11-nine.md).
+
+[T518 S10 Windows 9x original setup](evidence/t518-s10.md).
+
 [T518 S9 Windows 3.x on DOS 6.22](evidence/t518-s9.md).
 
 [T518 S8 early Windows installation](evidence/t518-s8.md).

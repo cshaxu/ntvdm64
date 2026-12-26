@@ -190,3 +190,53 @@ Use 30, 31 or 32 with the corresponding source. An expanded HIMEM.SYS
 is also accepted. The installation stage starts in a fresh FAT tree,
 removes KIT after SETUP and retains an installed test tree locally.
 Run mode s and 3 on separate cold copies, and mode r for 3.0.
+
+## Windows 9x installation experiments
+
+Use [Win9x Setup](../../../tools/win9x-setup/README.md) to prepare the
+source. The full verify-media command also tests the three CAB profiles.
+For a fresh directory disk run the following from the repository.
+
+~~~cmd
+node test\integration\vdmboot\win9x-install.mjs -Version 95 ^
+  -PackageRoot <package> -Observer build\.ninja\fixtures-x64\console-startup-observer.exe ^
+  -DosRoot <dos622> -Kit <prepared-source> -RunRoot build\current\setup95
+~~~
+
+Select 95, 98 or me. The test copies the starting DOS and the prepared kit
+into an owned stage. It types the directory and Setup commands and accepts
+the initial routine disk check. Inspect the private desktop through the
+test input and display tools. A warm reboot must return 35. If Setup has marked Restart=Passed but the
+worker did not return 35, the unsynchronized copy is diagnostic only.
+The same applies to failed continuation boots. The private temporary
+directory is recorded in unsynchronized.json. Do not publish its contents. Supply
+-Installed with the previous installed directory instead of -DosRoot and
+-Kit on subsequent boots. A restart receipt alone does not qualify a
+complete installation. Do not submit private media, keys or screenshots.
+
+For the 95 upgrade kit use -QualifyingMedia with an installed Windows
+3.1 directory. Select a new WINDOWS directory rather than upgrading W31.
+
+For paired DOS-box reads add -LfnPair yes to the -Version 95 command
+with -Installed pointing at a clean Chinese Windows 95 installation.
+Use -BootRoot build/.ninja/addon for current candidates. Two programs
+synchronize after choosing different C and O directories. The test checks
+distinct VM identifiers, code page 936, status and byte contents in both
+receipts. It also checks the missing-file error with a matching 8.3 prefix
+and verifies that each VM updated only its own Chinese file, leaving the
+CP437 collision untouched. boot.json records the host uptime and boot
+binary hashes separately from the guest input and driver inventories.
+It retires the private observation after reading both receipts.
+It makes no shutdown or fresh installation assertion. To verify candidate
+driver placement in media use -AddonRoot build/.ninja/addon with
+verify-media.mjs and a fresh RunRoot.
+
+## Firmware takeover checks
+
+The directory boot matrix assembles bootcheck.asm. It changes BDA values
+while testing firmware reads, checks the midnight flag, RTC, disk tables,
+extended memory, IRQ1 and INT 16h, then exercises text geometry and scroll.
+Keep the original DOS media read-only. For installed Windows 3.x checks,
+verify-win3.mjs accepts -BootRoot build/.ninja/addon to stage VDMBOOT.COM,
+VDMFAT.DLL and both matching 386 drivers on the private copy. Omit this
+option to retain the release and installed driver selection.

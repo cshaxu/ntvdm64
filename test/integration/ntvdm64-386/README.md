@@ -325,6 +325,22 @@ copy preparation uses `prepare-guest-probe-copy.mjs`; PIF setup uses
 instance driver alongside MLTITASK.386 in its disposable copy. With
 `--install-via-launch`, the launcher instead installs the released driver pair.
 
+Use `--lfn-pair` on the CP936 Win95 installation for real V86 INT 21h
+reads. Pass `--package-root`, `--install-source O:/W95C/WINDOWS`,
+`--observer`, `--output-root` and `--driver-image` (MLTITASK.386).
+The runner reapplies the launcher, then stages the supplied driver and optional
+`--instance-driver` (INSIGNIA.386), `--lfn-driver` (W9XLFN.386) and
+`--core-driver` (W9XCORE.SYS) only in the owned copy. See `lfn-drivers.json`
+for the hashes. Both DOS VMs switch to separate directories on O: before
+checking the same filenames. The open records in `runtime/vm-pair.json`
+cover an unqualified long name, four O:-relative names with O: then C: as
+default drive (short, long, spaces, Chinese), and an absolute long name via
+INT 21h and the original DOS entry. The last control checks file visibility.
+The CP936 name and the CP437 interpretation of its bytes both exist with
+different contents. Each VM reads and updates the Chinese file. Check
+the updated bytes in the owning directory and the unmodified collision.
+A missing long name must return error 2 despite an existing 8.3 prefix.
+
 `node test/integration/ntvdm64-386/verify-win95-identity.mjs --native-command` runs two native CMD exit-code
 commands per guest VM on the ordinary host package. The guest validates the
 returned code, registers, flags and stack; the BOP54:0A interactive shell and

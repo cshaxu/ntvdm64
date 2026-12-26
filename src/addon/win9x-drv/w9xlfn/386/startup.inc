@@ -4,7 +4,7 @@ control:
  cmp eax,7                      ; Create_VM
  je init_cwd_mask
  cmp eax,2                       ; Init_Complete: reserve callback only
- je allocate_direct
+ je init_v86
  cmp eax,3                       ; Sys_VM_Init: system VM, before Win16 starts
  je setup_direct
  cmp eax,1
@@ -34,9 +34,10 @@ allocate_direct:
  vmm_call 0ch                    ; Allocate_PM_Call_Back
  mov [callback21],eax
  popad
- clc
- ret
+ jmp init_v86.hook
 setup_direct:
+ cmp dword [callback21],0
+ je skip_direct
  pushad
  cmp word [old21cs],0
  jne .done
@@ -123,7 +124,7 @@ initialize:
  mov eax,2fh
  vmm_call 84h
  cmp word [ebp+1ch],4c46h
- jne .restore
+ jne .boot
  mov ax,[ebp+10h]
  mov [dos_original],ax
  mov ax,[ebp+14h]
@@ -161,11 +162,30 @@ initialize:
  mov [jft_instance+8],eax
  movzx eax,word [ebp]
  mov [jft_instance+12],eax
+ jmp .restore
+.boot:
+ mov word [ebp+1ch],0d74ch
+ mov word [ebp+18h],1
+ mov word [ebp+10h],4c46h
+ mov eax,2fh
+ vmm_call 84h
+ cmp word [ebp+1ch],4c46h
+ jne .restore
+ mov ax,[ebp+10h]
+ mov [v86_open],ax
+ mov ax,[ebp+14h]
+ mov [v86_open+2],ax
 .restore:
  vmm_call 86h
  mov esi,esp
  vmm_call 8eh
  add esp,108
+ cmp dword [dos_original],0
+ jne .ntdos
+ cmp word [v86_open+2],1
+ jc .fail
+ jmp .mutex
+.ntdos:
  cmp word [dos_entry+2],0
  je .fail
  cmp word [jft_entry+2],0
@@ -180,6 +200,7 @@ initialize:
  cmp eax,0f0000h
  ja .fail
  mov [path_buffer],eax
+.mutex:
  push dword 0
  push dword 0
  vmm_call VMM_CREATE_MUTEX
@@ -187,6 +208,8 @@ initialize:
  test eax,eax
  jz .fail
  mov [request_mutex],eax
+ cmp dword [dos_entry],0
+ je .loaded
  mov eax,10154h
  mov esi,exec_pm
  vmm_call 90h
@@ -213,6 +236,7 @@ initialize:
  call jft_call
  add esp,16
  mov dword [ready],1
+.loaded:
  popad
  clc
  ret

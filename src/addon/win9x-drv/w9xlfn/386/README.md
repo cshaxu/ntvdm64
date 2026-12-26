@@ -32,7 +32,14 @@ functions, unsupported path/attribute modes and foreign search handles.
 | 7160, 71A0, 71A8, 71AA | Path conversion, volume information, short-name generation and SUBST |
 | 71A6, 71A7 | Original DOS handle information and time conversion |
 
-Real-mode DOS remains with NTDOS. The instruction test checks all 256
+The V86 hook selects only AX=716Ch in a DOS box. With NTDOS it reuses
+the Unicode request above, mapping DS:SI in the current VM and selecting
+the guest OEM code page. With VDMBOOT it queries INT 2Fh D74Ch/4C46h/1
+instead. This mode needs neither W9XCORE.SYS nor W9XLFN.DLL. The boot
+provider declines local drives and ordinary remote 8.3 names. Other
+V86 requests continue on the original chain.
+
+The instruction test checks all 256
 AL values through both protected-mode routes and checks the request numbers
 independently of the driver's table.
 

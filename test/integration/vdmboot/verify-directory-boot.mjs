@@ -1,3 +1,4 @@
+import { familyMedia, dos622 as media } from './dos-family.mjs';
 import { verifyPolicy } from './policy.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -16,38 +17,11 @@ const pkg = /^system32$/i.test(path.basename(source)) ? path.dirname(source) : s
 const observer = fs.realpathSync(Observer);
 const reader = fs.realpathSync(WindowReader ?? path.join(path.dirname(observer), 'worker-window-snapshot.exe'));
 assert.equal(path.basename(reader).toLowerCase(), 'worker-window-snapshot.exe');
-const media = {
-    'IO.SYS': 'E443D6FB7303CD341D59A260262AE2AA20029A54D8E8DAAC83C1D4EFA9042D75',
-    'MSDOS.SYS': '6DB133420BF04DDBAFE310A720FAB934DB3E7DC9F5A53FC6692D5A01CBBC0D4E',
-    'COMMAND.COM': '65FA71B0A34E91FEFFC31297FB5E24D40767C72FB513E46AAAC721BDA7836110'
-};
 const media330 = {
     'IO.SYS': '72409F20FE41E7DE729E5961DB8D634D85D69E3682ACE37317D0C5078A9000BF',
     'MSDOS.SYS': '09CD823F8817C87406FBFC3AAB49E39421E3EA90F815FF6D934A586AEEB56DCB',
     'COMMAND.COM': '1619D4E38E14CA649818A7BE9C15D181964FF8D59693CB5A7D98FFDE9A1811A7'
 };
-const familyMedia = [
-    ['v5.0', 'C500', {
-        'IO.SYS': 'DD0915ED366B3F640284DF4BE30ED35F413DFD5B6966C1F25EEE9598A5BF53E0',
-        'MSDOS.SYS': '4E41CA4E5893D4CF293F81AD01ADBDBD12F7039534F59148214A9CCA309529A2',
-        'COMMAND.COM': '74AD25067E7D9F5C3A0AC2F2967347DEFB0FFEF9E6ED60B60E6499F0B1A8CC89'
-    }],
-    ['v7.00.950', 'C700', {
-        'IO.SYS': '477EB53A2B3B81CEFE58BCAD409C682044E4EE4BF35DAD678F80E1C5AFBF35A5',
-        'MSDOS.SYS': 'D28C3A421236BB61081F706193F51F32B9F8B957598D94B6B3B143AE52B1EA03',
-        'COMMAND.COM': 'A74C700063CD6B1C91523952BFC80E9393C125D39ADA0164D48B5098089FCEF3'
-    }],
-    ['v7.10.1998', 'C710', {
-        'IO.SYS': '1C4B40D1743E3149D414FC8EE0DDF098686B74BDA8F6FD2BF14B0DEF489B458A',
-        'MSDOS.SYS': '6F79BE296FEA04639AEB6C1D62657E4C9EE87EBFAF433548A23E2E022D9739F0',
-        'COMMAND.COM': '48485A9B5D1E736EDC46B896DE6726160811AEEE02D50E5A4DF3C2A1C5A69BD7'
-    }],
-    ['v8.00.3000', 'C800', {
-        'IO.SYS': 'E587B10CB2239CE76675A79B7EE25DAF44435A0FEFF2BD51FC962D865EB959B3',
-        'MSDOS.SYS': '6F79BE296FEA04639AEB6C1D62657E4C9EE87EBFAF433548A23E2E022D9739F0',
-        'COMMAND.COM': '1A098DD8A6B8D2BC288E199AD73DA46A4CEA1E23E5D2882691F277DD4ABE0ECE'
-    }]
-];
 if (FamilyOnly !== undefined) assert((FamilyOnly === '1' || familyMedia.some(([,label]) => label === FamilyOnly)) && DosFamilyRoot, 'Use -FamilyOnly 1 with -DosFamilyRoot');
 const read = file => fs.readFileSync(file, 'utf8').trim();
 const write = (file, data) => fs.writeFileSync(file, data, { flag: 'wx' });
@@ -405,6 +379,8 @@ async function persist(drive, logs, observe) {
     assert.equal(stat.mode & 0o222, 0, 'Missing DOS read-only attribute');
     assert.equal(stat.mtimeMs, new Date(2020, 0, 2, 12, 34, 56).getTime());
     await observe('cold-read', boot, 0);
+    fs.writeFileSync(path.join(drive, 'AUTOEXEC.BAT'), batch('C:\\MOVE.COM SETUP', 'C:\\ABORT.COM'));
+    await observe('setup-reboot', boot, 35);
     assert.deepEqual(fs.readFileSync(path.join(drive, 'RESULT.BIN')), data);
     assert(!fs.existsSync(path.dirname(saved)), 'Directory remained after RD');
 }

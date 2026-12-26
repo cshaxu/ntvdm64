@@ -4,6 +4,9 @@
 %ifdef UNREAD_INPUT
 %define CUSTOM_COMMAND 1
 %endif
+%ifdef WIN95_LFN_PAIR
+%define DIRECTORY_PAIR 1
+%endif
 %ifdef DIRECTORY_PAIR
 %define RETAIL_PAIR 1
 %endif
@@ -849,6 +852,11 @@ inc word [wait_errors]
 ; A changes directory before publishing PAIR.KEY. B changes it only after
 ; reading the key, while A is blocked. Both read back after the second CD.
 %macro change_directory 0
+%ifdef WIN95_LFN_PAIR
+mov dl,14                         ; O: is outside the fixed CDS table
+mov ah,0eh
+int 21h
+%endif
 mov dx, test_directory
 mov ah, 0x3b
 int 0x21
@@ -1022,6 +1030,55 @@ jmp .timing
 .notification_error:
 inc word [notification_errors]
 .timing:
+%ifdef WIN95_LFN_PAIR
+; Both VMs have changed directory and B has signalled A. Record the public
+; INT 21h results even if one open fails. The original DOS control is separate.
+mov ah,19h
+int 21h
+mov [lfn_drive],al
+mov bp,lfn_reads
+mov si,lfn_long+2
+call lfn_read
+call lfn_set
+mov dl,2
+mov ah,0eh
+int 21h
+mov ah,19h
+int 21h
+mov [lfn_drive+1],al
+call lfn_set
+; Append the same long basename to the bound absolute O: directory.
+push ds
+pop es
+cld
+mov di,test_directory
+xor al,al
+mov cx,64
+repne scasb
+mov byte [di-1],92
+mov si,lfn_long+2
+mov cx,lfn_space-lfn_long-2
+rep movsb
+mov si,test_directory
+call lfn_read
+mov ax,0e7a5h
+mov bx,4c46h
+mov cx,1
+int 2fh
+cmp ax,4c46h
+jne .timed
+mov [orig21],bx
+mov [orig21+2],dx
+or bx,dx
+jz .timed
+mov si,test_directory
+call lfn_read
+mov si,lfn_missing
+call lfn_read
+mov si,lfn_chinese
+call lfn_read
+.timed:
+%endif
 xor ax, ax
 int 0x1a
 mov [start], dx
@@ -1077,6 +1134,68 @@ int 0x21
 .fail:
 mov ax, 0x4c01
 int 0x21
+%ifdef WIN95_LFN_PAIR
+lfn_set:
+mov si,relative_name
+call lfn_read
+mov si,lfn_long
+call lfn_read
+mov si,lfn_space
+call lfn_read
+mov si,lfn_chinese
+lfn_read:
+mov ax,716ch
+mov bx,40h
+xor cx,cx
+mov dx,1
+xor di,di
+cmp bp,lfn_control
+je .control
+cmp bp,lfn_update
+jne .public
+mov bl,42h
+.public:
+stc
+int 21h
+jmp .opened
+.control:
+stc
+pushf
+call far [cs:orig21]
+.opened:
+mov [ds:bp],ax
+setc byte [ds:bp+2]
+jc .done
+mov bx,ax
+lea dx,[bp+3]
+mov cx,1
+mov ah,3fh
+cmp bp,lfn_update
+jne .transfer
+mov al,[role]
+mov [ds:bp+3],al
+mov ah,40h
+.transfer:
+int 21h
+jc .bad
+cmp ax,1
+je .close
+.bad:
+mov byte [ds:bp+3],0
+.close:
+mov ah,3eh
+int 21h
+jnc .done
+mov byte [ds:bp+3],0
+.done:
+add bp,4
+ret
+orig21: dd 0
+lfn_missing: db 'O:Filename Missing.txt',0
+lfn_long: db 'O:FilenameBeyond83.txt',0
+lfn_space: db 'O:Directory check.txt',0
+lfn_chinese: db 'O:',0d6h,0d0h,0ceh,0c4h,' filename.txt',0 ; CP936
+%endif
 api: dd 0
 result:
 db 'VMID'
@@ -1102,6 +1221,13 @@ notification_errors: dw 0
 %ifdef DIRECTORY_PAIR
 actual_directory: times 64 db 0
 actual_owner: db 0
+%ifdef WIN95_LFN_PAIR
+lfn_drive: dw 0
+lfn_reads: times 10*4 db 0ffh
+lfn_control: times 4 db 0ffh
+times 4 db 0ffh
+lfn_update: times 4 db 0ffh
+%endif
 %endif
 %ifdef CONTINUATION
 continuation_count: dw 0
