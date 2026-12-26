@@ -26,8 +26,8 @@
 | Similar-Issue Sweep | Inspect unregistered runners, child temp roots and fixtures. |
 
 P1 admitted at 515c882a4e. P2 [asset migration](../etc/evidence/t519-s1-storage.md).
-P3 report coverage and cost. The owner authorizes stopping affected NTVDM
-instances for this T.
+P2 pushed at 1ebc14ea61. P3 [coverage and cost](../etc/evidence/t519-s1.md)
+awaits owner review. The owner authorizes stopping affected NTVDM instances for this T.
 
 ## T518 Closure Record
 

@@ -4,6 +4,8 @@
 [Windows 9x editor findings](evidence/t518-s11-nine.md).
 [T519 integration suite plan](operations/t519-integration-suites.md) and
 [local test storage](evidence/t519-s1-storage.md).
+[Integration audit](evidence/t519-s1.md), [registered gates](evidence/t519-s1-gates.md),
+[script inventory](evidence/t519-s1-scripts.md) and [native definitions](evidence/t519-s1-outside.md).
 
 [T518 S12 Windows 9x mixed editor matrix](evidence/t518-s12.md).
 
