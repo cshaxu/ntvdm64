@@ -281,6 +281,19 @@ async function join(tasks) {
 }
 
 async function runDesktopGates(gate, failures) {
+    const editors = Object.entries({...defaultGuestInstallRoots, '30': Win30InstallRoot,
+        '31': Win31InstallRoot, '95': Win95InstallRoot})
+        .filter(([v]) => wants('win' + v + '-windowed-editors'));
+    await failures(editors, ([v, root]) => {
+        const name = 'win' + v + '-windowed-editors';
+        return gate(name, () => node(integration + 'ntvdm64-386/verify-win95-editors.mjs', [
+            ...sourceArgs, '--install-source', root, '--output-root', report(name), '--editor-version', v,
+            '--driver-image', path.join(release, 'MLTITASK.386'), '--instance-driver', path.join(release, 'INSIGNIA.386'),
+            '--guest-user-input', '--save-witness', '--read-write-witness', '--frontend-keyboard',
+            '--frontend-mouse-probe-root', path.join(build, '.ninja/fixtures-x64/mouse-tools'),
+            ...(v === '95' ? ['--dismiss-welcome-title-hex', 'bbb6d3ad'] : [])
+        ], { timeout: 900000 }));
+    });
     const desktopCases = [...installRoots].filter(([name]) => wants(name));
     await failures(desktopCases, ([name, root]) => gate(name, () => node(integration + 'verify-guest-desktop-startup.mjs', [
         ...sourceArgs, '--case', name, '--install-source', root, '--output-root', report(name),

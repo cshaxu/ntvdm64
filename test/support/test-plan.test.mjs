@@ -6,6 +6,7 @@ import { passedGates } from '../../tools/audit/retry-gates.mjs';
 import { checkReplay, planCases } from './unit/case-plan.mjs';
 import { ctestPlan, reconcileCTest } from './unit/ctest-plan.mjs';
 
+import { verifyWindowedText } from '../integration/ntvdm64-386/windowed-editor-frame.mjs';
 import {compareStartup, verifyStartup} from '../integration/audio-output/startup-levels.mjs';
 
 test('startup gate accepts gain, rejects gaps, early cutoff, silence and a different contour', () => {
@@ -23,9 +24,42 @@ const plan = (only, suite = 'Full', skip = false, library = true) =>
     gatePlan(manifest, suite, only, skip, library);
 const pass = Gate => ({ Gate, Status: 'passed', Passed: true });
 
+test('five installed Windows mixed editor gates can run together or separately', () => {
+    const names=['30','31','95','98','me'].map(v=>'win'+v+'-windowed-editors');
+    assert.deepEqual([...plan(names.join(','),'Full',true).planned],names);
+    const full=plan().planned;
+    for(const name of names) {
+        assert.equal(full.has(name),name==='win31-windowed-editors',name);
+        assert.deepEqual(manifest.gates[name],['private-desktop']);
+        assert.deepEqual([...plan(name,'Full',true).planned],[name]);
+    }
+});
+
+test('windowed editor requires moved text, three equal glyphs and an intact DOS border', () => {
+    const frame=(text,rule=true)=>{
+        const b=Buffer.alloc(54+160*80*4);
+        b.write('BM');
+        b.writeUInt32LE(54,10);
+        b.writeInt32LE(160,18);
+        b.writeInt32LE(-80,22);
+        b.writeUInt16LE(32,28);
+        const mark=(x,y)=>{b[54+(y*160+x)*4+1]=255;};
+        for(let x=12;rule&&x<145;x++)mark(x,16);
+        for(let i=0;i<text.length;i++)
+            for(let y=0;y<6;y++)if(text.charCodeAt(i)&(1<<y))mark(13+i*8,24+y);
+        return {x:4,y:4,file:b};
+    };
+    const before=frame('seedB'), after=frame('bbbseedB');
+    assert.equal(verifyWindowedText(before,null,'dos'),true);
+    assert.equal(verifyWindowedText(frame(''),null,'dos'),false);
+    assert.equal(verifyWindowedText(before,after,'dos').cellWidth,8);
+    for(const wrong of [before,frame(''),frame('bcbseedB'),frame('bbbseedB',false),{...after,x:0}])
+        assert.throws(()=>verifyWindowedText(before,wrong,'dos'));
+});
+
 test('delivery default, subsets and explicit alternatives share one gate vocabulary', () => {
     const all = plan().planned;
-    assert.equal(all.size, 52);
+    assert.equal(all.size, 53);
     for (const name of ['wow-window-lifetime', 'wow-messages', 'wow-dde']) assert(all.has(name));
     for (const name of ['native-worker', 'nested-recovery']) assert(plan(undefined, 'Control').planned.has(name));
     for (const v of ['95', '98', 'me']) assert(all.has('win' + v + '-startup-audio'));

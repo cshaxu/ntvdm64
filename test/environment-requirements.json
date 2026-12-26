@@ -10,11 +10,17 @@
       "retirement-wiring", "keyb-tsr-exit", "nested-window-handoff", "dos4gw-nesticle"
     ],
     "targetedOnly": [
+      "win30-windowed-editors", "win95-windowed-editors", "win98-windowed-editors", "winme-windowed-editors",
       "win31-enhanced", "win95", "win31-audio", "win95-audio",
       "win31-wav", "win31-midi", "win95-wav", "win95-midi"
     ]
   },
   "gates": {
+    "win30-windowed-editors": ["private-desktop"],
+    "win31-windowed-editors": ["private-desktop"],
+    "win95-windowed-editors": ["private-desktop"],
+    "win98-windowed-editors": ["private-desktop"],
+    "winme-windowed-editors": ["private-desktop"],
     "guest-media": [],
     "win30-enhanced": ["private-desktop"],
     "win31-standard": ["private-desktop"],

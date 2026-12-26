@@ -181,8 +181,16 @@ mov ax,0x8000
 call mouse_input
 call target_prompt
 %endif
+%if EDITOR_CHECK_SCREEN
+mov ax,0x3000
+call editor_frame
+%endif
 mov si,events_text_a-data
 call type_events
+%if EDITOR_CHECK_SCREEN
+mov ax,0x3001
+call editor_frame
+%endif
 %if EDITOR_GUEST_ONLY
 call alt_file
 mov word [mouse_half_row-data],9
@@ -207,8 +215,16 @@ mov ax,0x8000
 call mouse_input
 call target_prompt
 %endif
+%if EDITOR_CHECK_SCREEN
+mov ax,0x3002
+call editor_frame
+%endif
 mov si,events_text_b-data
 call type_events
+%if EDITOR_CHECK_SCREEN
+mov ax,0x3003
+call editor_frame
+%endif
 call mouse_file
 mov word [mouse_half_row-data],9
 call mouse_cell

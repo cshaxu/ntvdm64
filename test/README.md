@@ -126,12 +126,36 @@ use the following prepared installations on the Windows test host.
 | Guest | Default source directory | Full runner override | Gates using the source |
 | --- | --- | --- | --- |
 | Windows 3.0 | `O:/W30` | `--win30-install-root` | Enhanced-mode desktop and DOS fullscreen round trip |
-| Windows 3.1 | `O:/W31` | `--win31-install-root` | Standard and enhanced desktops, enhanced-mode audio and DOS fullscreen round trip, Program Manager group relocation |
+| Windows 3.1 | `O:/W31` | `--win31-install-root` | Standard and enhanced desktops, enhanced-mode audio and DOS fullscreen round trip, Program Manager group relocation, windowed editors |
 | Windows 95 | `O:/W95C/WINDOWS` | `--win95-install-root` | Desktop and audio, DOS fullscreen round trip, FATCMP95, registry-hive relocation |
-| Windows 98 | `O:/W98C/WINDOWS` | No Full gate | Installed-system NLS test (`--source`) |
+| Windows 98 | `O:/W98C/WINDOWS` | Default root | Installed-system NLS test and targeted windowed editors |
+| Windows Me | `O:/WMEC/WINDOWS` | Default root | Targeted windowed editors and startup audio |
+
+All five installations support the following explicit Medium selection. Use
+a fresh RUN with a matching published delivery. Select one name to run one
+guest. Default Full includes `win31-windowed-editors`. The Windows 3.0, 95,
+98 and Me editor gates remain targeted only.
+
+```cmd
+tools\test.cmd medium RUN win30-windowed-editors,win31-windowed-editors,win95-windowed-editors,win98-windowed-editors,winme-windowed-editors
+```
+
+The desktop lane runs the selected editor cases serially and records each
+outcome even if an earlier case failed. Keep both `O:/WINNT/EDIT.EXE` and
+`O:/WINNT/EDIT.COM` available. Each case uses DOSONLY=0, MULTITASK=1,
+a private desktop and an owned installation copy with release drivers.
+The two windowed prompts run native EDIT.EXE and DOS EDIT.COM concurrently.
+The controller uses NTCON keyboard and mouse input, checks six menu targets,
+and requires independent saves of `aaaseedA` and `bbbseedB` plus editor exit.
+Under each gate, `runtime/frames.json` records the client origins and BMPs
+before and after insertion. The checks compare the repeated inserted glyphs,
+the shifted seed and the DOS horizontal rule. File contents are checked
+separately. A successful case writes `editor-result.json`. Inspect
+`failure.txt`, `runtime/observer.txt`, stall captures and the original-file
+hash receipt on failure. The matrix does not certify a full OS shutdown.
 
 Use the directory containing the installed `WIN.COM` and `SYSTEM.INI`, with
-`SYSTEM.DAT` also required for Windows 95 and 98. For a focused desktop, audio or
+`SYSTEM.DAT` also required for Windows 95, 98 and Me. For a focused desktop, audio or
 private-drive runner, pass the same installation as `--install-source`.
 Use `O:/tmp/n64` for guest and media fixtures. DOS runtime packages use
 `O:/tmp/n64/0 through O:/tmp/n64/f`. Use `w101`, `w203`, `w30` and `w31` under `O:/tmp/n64` for Windows 1.01,

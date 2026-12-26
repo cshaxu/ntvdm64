@@ -7,6 +7,8 @@ import { buildFixture, cmdLine, fixtureOptions, hashFile, repo, runOwned, writeJ
 import { runtimePackageUsers, saveRuntimeManifest, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
 import { guestWindowsPath, mapGuestDrive, prepareGuestProbeCopy, removeGuestProbeCopy } from '../prepare-guest-probe-copy.mjs';
 import { runGuestCommand } from '../run-prepared-windows-desktop.mjs';
+import { buildMouseTools } from '../multitask/windows-scheduling.mjs';
+import { verifyWindowedText, guardProgramGroups } from './windowed-editor-frame.mjs';
 import { verifyEditorFullscreen } from './editor-fullscreen-probe.mjs';
 
 const switches=['MouseMenu','GuestUserInput','SaveWitness','ReadWriteWitness','FullscreenTransitions','FrontendKeyboard','Windows31','BlockingDosFirst'];
@@ -22,12 +24,17 @@ for(let index=0;index<argv.length;index++){
     }
 }
 const {DriverImage,InstanceDriver,InterruptObserver,PackageRoot,InstallSource,InstallRoot,Observer,OutputRoot,
-    FrontendMouseProbeRoot,ThreadSnapshot,DosOnly='0',Multitask='1',DismissWelcomeTitleHex=''}=
+    FrontendMouseProbeRoot,ThreadSnapshot,EditorVersion,DosOnly='0',Multitask='1',DismissWelcomeTitleHex=''}=
     fixtureOptions(['DriverImage','InstanceDriver','PackageRoot','InstallSource','Observer','OutputRoot'],
-        ['InstallRoot','InterruptObserver','FrontendMouseProbeRoot','ThreadSnapshot','DosOnly','Multitask','DismissWelcomeTitleHex'],options);
-const [mouseMenu,guestInput,save,readWrite,fullscreen,keyboard,windows31,dosFirst]=switches.map(flag=>flags.has(flag));
+        ['InstallRoot','InterruptObserver','FrontendMouseProbeRoot','ThreadSnapshot','EditorVersion','DosOnly','Multitask','DismissWelcomeTitleHex'],options);
+const [mouseMenu,guestInput,save,readWrite,fullscreen,keyboard,legacy31,dosFirst]=switches.map(flag=>flags.has(flag));
 assert([DosOnly,Multitask].every(value=>/^[01]$/.test(value)),'DOSONLY and Multitask require 0 or 1');
 const guestOnly=DosOnly==='1', multitask=Multitask==='1', blocking=!guestOnly&&!multitask;
+const version=EditorVersion??(legacy31?'31':'95'), windows31=['30','31'].includes(version);
+const matrix=EditorVersion!==undefined;
+assert(['30','31','95','98','me'].includes(version),'Unsupported editor version');
+if(matrix)assert(!legacy31&&!guestOnly&&multitask&&keyboard&&readWrite&&!fullscreen&&!dosFirst,
+    'Expected windowed mixed editors with DOSONLY=0, MULTITASK=1');
 const frontendRoot=FrontendMouseProbeRoot&&fs.realpathSync(FrontendMouseProbeRoot);
 assert(!(guestOnly||!multitask)||guestInput,'Profile variations require the production controller');
 assert(!blocking||(frontendRoot&&readWrite),'Blocking editor requires frontend input and read/write witnesses');
@@ -38,14 +45,14 @@ assert(!readWrite||(guestInput&&save),'ReadWriteWitness requires GuestUserInput 
 assert(guestInput||InterruptObserver,'Diagnostic editor witness requires InterruptObserver');
 assert(!DismissWelcomeTitleHex||(/^(?:[0-9a-f]{2}){1,63}$/i.test(DismissWelcomeTitleHex) &&
     !Buffer.from(DismissWelcomeTitleHex,'hex').includes(0)),'Welcome title requires nonzero guest ANSI bytes in hexadecimal');
-const pkg=fs.realpathSync(PackageRoot), observer=fs.realpathSync(Observer), family=windows31?'Win31':'Win95';
+const pkg=fs.realpathSync(PackageRoot), observer=fs.realpathSync(Observer), family='Win'+version;
 if(!guestInput){
     const image=fs.readFileSync(path.join(pkg,'system32/ntvdm.exe'));
     assert(image.includes(Buffer.from('MVDM_SCREEN_TRACE'))&&image.includes(Buffer.from('MVDM_REAL_COMMAND','utf16le')),
         'Expected a diagnostic real-command NTVDM');
 }
 
-const copy=await prepareGuestProbeCopy({Version:windows31?'31':'95',DriverImage,InstanceDriver,InterruptObserver,InstallSource,
+const copy=await prepareGuestProbeCopy({Version:windows31?version:'95',DriverImage,InstanceDriver,InterruptObserver,InstallSource,
     InstallRoot,OutputRoot,MouseDriver:path.join(repo,'assets/release/MOUSE.DRV')});
 const {Task:task,Destination:dest,Source:source,Original:original}=copy;
 const out=file=>path.join(task,file), patch=file=>path.join(dest,'PATCH',file), log=file=>out('runtime/'+file);
@@ -55,7 +62,11 @@ const inputKeys=new Map([[13,131073],[8,131074],[27,196609],[9,196610],[16,19661
 const modifiers=new Map([[16,4],[17,1],[18,2]]);
 
 async function prepare() {
-    await runGuestCommand('select-guest-launch',[dest,task,windows31?'31':'95',DosOnly,Multitask,'install'],task,'select.log');
+    if(matrix){
+        if(windows31)guardProgramGroups(dest);
+        await buildMouseTools(task);
+    }
+    await runGuestCommand('select-guest-launch',[dest,task,windows31?version:'95',DosOnly,Multitask,'install'],task,'select.log');
     assert.equal(/^dosonly\s*$/im.test(read(patch('CONFIG.NT'))),guestOnly,'Selected DOSONLY mismatch');
     const system=path.join(dest,'SYSTEM.INI'), lines=read(system).split(/\r?\n/).map(line=>line.trimEnd().toLowerCase());
     for(const driver of ['INSIGNIA.386','MLTITASK.386']){
@@ -64,7 +75,7 @@ async function prepare() {
     preserve(system,out('selected-system.ini'));
     await runGuestCommand('prepare-guest-witness',[dest,task,pkg,'prompts',readWrite?'seed':save?'empty':'none'],task,'prepare-prompts.log');
     assert.equal(hashFile(path.join(pkg,'system32/COMMAND.COM')),hashFile(patch('COMMAND.COM')),'COMMAND copy mismatch');
-    const features=[[mouseMenu,'MOUSE_MENU'],[save,'SAVE_WITNESS'],[guestInput,'GUEST_INPUT'],[guestOnly,'GUEST_ONLY'],
+    const features=[[matrix,'CHECK_SCREEN'],[version==='30','WIN30'],[mouseMenu,'MOUSE_MENU'],[save,'SAVE_WITNESS'],[guestInput,'GUEST_INPUT'],[guestOnly,'GUEST_ONLY'],
         [fullscreen,'FULLSCREEN'],[blocking,'BLOCKING'],[dosFirst,'DOS_FIRST'],[frontendRoot,'FRONTEND'],[keyboard,'FRONTEND_KEYS'],
         [!windows31&&(mouseMenu||guestInput),'CHILD_GEOMETRY']].filter(([enabled])=>enabled).map(([,name])=>name);
     const controller=out('controller.exe'), builder=path.join(repo,'test/integration/setup/build-win95-editor.cmd');
@@ -97,7 +108,7 @@ async function play(stage,binary) {
         MVDM_REAL_COMMAND:'1',MVDM_CONTINUATION_TRACE:out('trace.txt'),
         MVDM_OBSERVER_SERIAL_NTVDM:path.join(binary,'ntvdm.exe'),MVDM_OBSERVER_PRIVATE_DESKTOP:'1',MVDM_OBSERVER_OWN_JOB:'1'});
     if(guestInput) env.MVDM_OBSERVER_CAPTURE_WINDOW='1';
-    const timeout=fullscreen||keyboard?180000:90000, report=log('observer.txt');
+    const timeout=matrix?300000:fullscreen||keyboard?180000:90000, report=log('observer.txt');
     const controller=new AbortController();
     let done=false, observerPid;
     const pending=runOwned(observer,[path.join(binary,'run16.exe'),dest,report,patch('WIN.PIF'),'--observation-timeout-ms',String(timeout)],{
@@ -109,6 +120,23 @@ async function play(stage,binary) {
         assert.equal(result.exit,0,'Frontend editor input failed: '+label);
     };
     let sequence=0, keyModifiers=0;
+    const frames=[];
+    async function capture(label) {
+        const image=log(label+'.bmp');
+        const shot=await runOwned(path.join(frontendRoot,'surface.exe'),[frontend,desktop(),image],
+            {stdout:log(label+'.log'),timeout:10000});
+        assert.equal(shot.exit,0,'Cannot capture windowed editor: '+label);
+        return image;
+    }
+    let frontend, last=performance.now(), stalled=false;
+    const desktop=()=>'NTVDMConsoleTest-'+observerPid;
+    function findFrontend() {
+        const target=path.join(binary,'ntcon.exe').toLowerCase();
+        const rows=runtimePackageUsers(observer,stage).split(/\r?\n/).map(line=>line.split('\t'))
+            .filter(([,image])=>image?.toLowerCase()===target);
+        assert(rows.length<=1,'Ambiguous editor NTCON');
+        return rows[0]?.[0];
+    }
     const deadline=performance.now()+timeout+15000;
     try {
         while(frontendRoot&&!done&&performance.now()<deadline) {
@@ -117,30 +145,59 @@ async function play(stage,binary) {
             catch(error) {if(!['ENOENT','EBUSY','EPERM','EACCES'].includes(error.code)) throw error;}
             if(observerPid&&request?.length===8&&request.readUInt16LE()===sequence+1){
                 const next=sequence+1, dx=request.readInt16LE(2), dy=request.readInt16LE(4), buttons=request.readUInt16LE(6);
-                const frontendImage=path.join(binary,'ntcon.exe').toLowerCase();
-                const rows=runtimePackageUsers(observer,stage).split(/\r?\n/).map(line=>line.split('\t'))
-                    .filter(([,image])=>image?.toLowerCase()===frontendImage);
-                assert.equal(rows.length,1,'Expected one owned NTCON for editor input');
-                const frontend=rows[0][0], desktop='NTVDMConsoleTest-'+observerPid, hook=path.join(frontendRoot,'mouse-hook.dll');
-                if(buttons&0x4000){
+                frontend=findFrontend();
+                assert(frontend,'Expected one owned NTCON for editor input');
+                const hook=path.join(frontendRoot,'mouse-hook.dll');
+                if(matrix&&buttons>=0x3000&&buttons<=0x3003){
+                    assert.equal(buttons,0x3000+frames.length,'Out-of-order display checkpoint');
+                    const label=['native-before','native-after','dos-before','dos-after'][frames.length];
+                    const frame={x:dx,y:dy}, until=performance.now()+3000;
+                    const kind=frames.length<2?'native':'dos';
+                    for(let sample=0;;sample++){
+                        frame.file=await capture(label+'-'+sample);
+                        if(buttons&1){
+                            try {verifyWindowedText(frames.at(-1),frame,kind);break;}
+                            catch(error){if(error.code!=='ERR_ASSERTION')throw error;}
+                        } else if(verifyWindowedText(frame,null,kind))break;
+                        // No further input until the requested client has actually painted.
+                        if(performance.now()>=until)break;
+                        await delay(80);
+                    }
+                    frames.push(frame);
+                    writeJson(log('frames.json'),frames);
+                } else if(buttons&0x4000){
                     const down=buttons&1;
                     const key=inputKeys.get(dy)??dy;
                     assert(inputKeys.has(dy)||(dy>=48&&dy<=57)||(dy>=65&&dy<=90)||dy===32,'Unsupported fixture key '+dy);
                     const bit=modifiers.get(dy)??0;
                     keyModifiers=down?keyModifiers|bit:keyModifiers&~bit;
-                    await input([frontend,desktop,hook,'--key',dx,key,down,keyModifiers,log('key-'+next+'.txt')],'key-'+next);
+                    await input([frontend,desktop(),hook,'--key',dx,key,down,keyModifiers,log('key-'+next+'.txt')],'key-'+next);
                 } else if([0x2000,0x2001,0x8000].includes(buttons)){
                     const editor=buttons===0x8000?undefined:buttons===0x2000?'Native':'Dos';
-                    await verifyEditorFullscreen({probeRoot:frontendRoot,frontend,desktop,prefix:log((editor?'block-':'full-')+next),
+                    await verifyEditorFullscreen({probeRoot:frontendRoot,frontend,desktop:desktop(),prefix:log((editor?'block-':'full-')+next),
                         blockingEditor:editor,threadSnapshot:ThreadSnapshot,windowedDos:true,binary});
                 } else {
-                    await input([frontend,desktop,hook,dx,dy,buttons,log('mouse-'+next+'.txt')],'mouse-'+next);
+                    await input([frontend,desktop(),hook,dx,dy,buttons,log('mouse-'+next+'.txt')],'mouse-'+next);
                 }
                 const ack=Buffer.alloc(2);
                 ack.writeUInt16LE(next);
                 fs.writeFileSync(patch('MACK.NEW'),ack);
-                fs.renameSync(patch('MACK.NEW'),patch('MACK.BIN'));
+                // The reader briefly owns MACK.BIN. Never deliver the input twice.
+                const until=Math.min(deadline,performance.now()+1000);
+                for(;;){
+                    try {fs.renameSync(patch('MACK.NEW'),patch('MACK.BIN'));break;}
+                    catch(error){
+                        if(!['EPERM','EBUSY'].includes(error.code)||performance.now()>=until)throw error;
+                        await delay(15);
+                    }
+                }
                 sequence=next;
+                last=performance.now();
+                stalled=false;
+            } else if(matrix&&!stalled&&performance.now()-last>30000){
+                stalled=true;
+                frontend=findFrontend();
+                if(frontend)await capture('stall-'+sequence).catch(error=>fs.writeFileSync(log('stall-'+sequence+'.txt'),error.message));
             }
             if(!done) await delay(20);
         }
@@ -202,6 +259,12 @@ function verify() {
             assert(Math.abs(bytes.readInt16LE(8)-bytes.readInt16LE(12))<=3 &&
                 Math.abs(bytes.readInt16LE(10)-bytes.readInt16LE(14))<=4,'Mouse missed editor target: '+name);
         }
+    }
+    if(matrix){
+        assert.equal(result.observerExit,'0x00000000');
+        const frames=JSON.parse(read(log('frames.json')));
+        assert.equal(frames.length,4,'Missing windowed editor snapshots');
+        result.display=['native','dos'].map((kind,i)=>verifyWindowedText(frames[2*i],frames[2*i+1],kind));
     }
     writeJson(out('editor-result.json'),result);
 }

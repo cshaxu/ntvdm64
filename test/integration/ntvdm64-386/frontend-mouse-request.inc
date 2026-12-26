@@ -1,5 +1,25 @@
 ; Test-only rendezvous with the private NTCON frontend input probe.
 ; No original guest binary or production input path is modified.
+%if EDITOR_CHECK_SCREEN
+; Project the actual text client's origin into the captured desktop.
+editor_frame:
+pushad
+push ax
+%if EDITOR_CHILD_GEOMETRY
+call mouse_find_text
+push word [mouse_hwnd-data]
+%else
+push word [active-data]
+%endif
+mov dword [mouse_delta-data],0
+push ds
+push word mouse_delta-data
+api 2,28
+pop ax
+call mouse_input
+popad
+ret
+%endif
 frontend_key:
 pushad
 inc word [frontend_request-data]
@@ -14,6 +34,10 @@ jmp frontend_request_send
 mouse_input:
 pushad
 inc word [frontend_request-data]
+%if EDITOR_CHECK_SCREEN
+cmp ax,0x3000
+jae .operation
+%endif
 cmp ax,0x8000
 je .operation
 cmp ax,0x2000
