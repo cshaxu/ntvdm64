@@ -1,0 +1,167 @@
+#include <WinHvPlatform.h>
+#include <intrin.h>
+static WHV_PARTITION_HANDLE hv;
+static volatile LONG ready;
+static int seq,wrap,pmseen;
+static void note(const char*fmt,...){
+ char buf[400];va_list ap;DWORD nw;
+ va_start(ap,fmt);int n=_vsnprintf(buf,sizeof(buf)-3,fmt,ap);va_end(ap);
+ if(n<0)return;buf[n++]='\n';
+ HANDLE h=CreateFileA("O:\\tmp\\WHP40Z\\cpu.log",FILE_APPEND_DATA,FILE_SHARE_READ|FILE_SHARE_WRITE,0,OPEN_ALWAYS,0,0);
+ WriteFile(h,buf,n,&nw,0);CloseHandle(h);
+}
+#define H(x) do{HRESULT hr=(x);if(FAILED(hr)){note("failure %d %x",__LINE__,hr);ExitProcess(88);}}while(0)
+static void whp_start(void){char mode[16]={0};GetEnvironmentVariableA("WHP_EXPERIMENT_CPU",mode,sizeof mode);use_whp=!strcmp(mode,"whp");note("engine %s",use_whp?"whp":"ccpu");}
+static void whp_wake(void){mvdm_softpc_ccpu_wait_signal();if(ready)WHvCancelRunVirtualProcessor(hv,0,0);}
+static void whp_end(void){if(hv){ready=0;WHvDeleteVirtualProcessor(hv,0);WHvDeletePartition(hv);hv=NULL;}}
+static void whp_reset(void){if(hv)note("reset at %d",seq);whp_end();}
+extern IU32 Length_of_M_area;
+#include "mm.inc"
+static void bootvp(void){
+ UINT32 one=1; UINT64 mask=64;WHV_EXTENDED_VM_EXITS exits={0};exits.ExceptionExit=1;
+ note("boot %p %x %x",CCPU_M,Length_of_M_area,SasWrapMask);
+ H(WHvCreatePartition(&hv));
+ H(WHvSetPartitionProperty(hv,WHvPartitionPropertyCodeProcessorCount,&one,sizeof one));
+ H(WHvSetPartitionProperty(hv,WHvPartitionPropertyCodeExtendedVmExits,&exits,sizeof exits));
+ H(WHvSetPartitionProperty(hv,WHvPartitionPropertyCodeExceptionExitBitmap,&mask,sizeof mask));
+ H(WHvSetupPartition(hv));
+ for(unsigned i=0;i<0x100000;i+=16384)if(i<0xa0000||i>=0xc0000)H(WHvMapGpaRange(hv,CCPU_M+i,i,16384,7));
+ H(WHvMapGpaRange(hv,CCPU_M+0x100000,0x100000,Length_of_M_area-0x100000,7));
+ H(WHvCreateVirtualProcessor(hv,0,0));initmm();ready=1;wrap=0;
+}
+extern BOOL host_hwint_hook(IS32);
+static void whp_execute(ISM32 step){
+ if(!ready)bootvp();
+ setjmp(*ccpu386ThrdExptnPtr());
+ for(;;){
+  if(c_cpu_take_event(CPU_SIGALRM_EXCEPTION_MASK))host_timer_event();
+  if(c_cpu_take_event(CPU_SIGIO_EXCEPTION_MASK))host_sigio_event();
+  if(c_cpu_take_event(CPU_RESET_EXCEPTION_MASK)){c_cpu_reset();bootvp();}
+  if(GET_IF()&&c_cpu_take_event(CPU_HW_INT_MASK)){
+   IU32 hook;IU16 vec=ica_intack(&hook);
+   {static int count[256];if(vec<256&&++count[vec]<=2)note("irq vec=%x",vec);}
+   if(vec!=65535&&!host_hwint_hook(vec)){if(!GET_PE()){EXT=EXTERNAL;do_intrupt(vec,FALSE,FALSE,0);}else{WHV_REGISTER_NAME n=WHvRegisterPendingInterruption;WHV_REGISTER_VALUE p={0};
+    p.PendingInterruption.InterruptionPending=1;p.PendingInterruption.InterruptionVector=vec;
+    H(WHvSetVirtualProcessorRegisters(hv,0,&n,1,&p));}}
+  }
+  QUICK_EVENT_TICK();
+  if(wrap!=(SasWrapMask==0xfffff)){
+   wrap=!wrap;
+   H(WHvUnmapGpaRange(hv,0x100000,65536));
+   for(int i=0;i<65536;i+=16384)H(WHvMapGpaRange(hv,CCPU_M+(wrap?0:0x100000)+i,0x100000+i,16384,7));
+  }
+
+  static WHV_X64_SEGMENT_REGISTER last[6];
+  WHV_REGISTER_NAME ids[]={WHvX64RegisterRax,WHvX64RegisterRcx,WHvX64RegisterRdx,WHvX64RegisterRbx,WHvX64RegisterRsp,WHvX64RegisterRbp,WHvX64RegisterRsi,WHvX64RegisterRdi,WHvX64RegisterRip,WHvX64RegisterRflags,WHvX64RegisterEs,WHvX64RegisterCs,WHvX64RegisterSs,WHvX64RegisterDs,WHvX64RegisterFs,WHvX64RegisterGs,WHvX64RegisterIdtr,WHvX64RegisterGdtr,WHvX64RegisterCr0,WHvX64RegisterLdtr,WHvX64RegisterTr,WHvX64RegisterCr3,WHvX64RegisterCr2};
+  WHV_REGISTER_VALUE v[23]={0};
+  for(int i=0;i<8;i++)v[i].Reg64=CCPU_GR[i];
+  v[8].Reg64=GET_EIP();v[9].Reg64=c_getEFLAGS()|2;
+  for(int i=0;i<6;i++){
+   WHV_X64_SEGMENT_REGISTER *sg=&v[i+10].Segment;
+   sg->Selector=GET_SR_SELECTOR(i);sg->Base=GET_SR_BASE(i);sg->Limit=(!GET_PE()&&i==CS_REG)?65535:GET_SR_LIMIT(i);
+   if(GET_PE() && seq && last[i].Selector==sg->Selector && last[i].Base==sg->Base && last[i].Limit==sg->Limit && last[i].Default==GET_SR_AR_X(i)){sg->Attributes=last[i].Attributes;continue;}
+   sg->Attributes=(i==CS_REG?0x9b:0x93)|(GET_SR_AR_X(i)?0x4000:0);
+   if(GET_PE()){
+     sg->Attributes=(sg->Limit>0xfffff?0x8000:0)|(GET_SR_AR_X(i)?0x4000:0)|(GET_SR_AR_DPL(i)<<5)|0x91|
+       (i==CS_REG?8|(GET_SR_AR_R(i)<<1)|(GET_SR_AR_C(i)<<2):(GET_SR_AR_W(i)<<1)|(GET_SR_AR_E(i)<<2));
+     if(!sg->Selector&&!GET_VM()&&!GET_SR_AR_R(i)&&i!=CS_REG)sg->Attributes=0;
+   }
+  }
+  v[16].Table.Base=GET_PE()?GET_IDT_BASE():0;v[16].Table.Limit=GET_PE()?GET_IDT_LIMIT():1023;
+  v[17].Table.Base=GET_GDT_BASE();v[17].Table.Limit=GET_GDT_LIMIT();
+  v[18].Reg64=CCPU_CR[0]|16;
+  v[19].Segment.Selector=GET_LDT_SELECTOR();v[19].Segment.Base=GET_LDT_BASE();v[19].Segment.Limit=GET_LDT_LIMIT();v[19].Segment.Attributes=0x82;
+  v[20].Segment.Selector=GET_TR_SELECTOR();v[20].Segment.Base=GET_TR_BASE();v[20].Segment.Limit=GET_TR_LIMIT();v[20].Segment.Attributes=0x80|GET_TR_AR_SUPER()|2;
+  v[21].Reg64=CCPU_CR[3];v[22].Reg64=CCPU_CR[2];
+
+  if(!ready)bootvp();
+  H(WHvSetVirtualProcessorRegisters(hv,0,ids,23,v));
+  WHV_RUN_VP_EXIT_CONTEXT e={0};
+  if((cpu_interrupt_map&CPU_HW_INT_MASK)&&!GET_IF()){
+   WHV_REGISTER_NAME name=WHvX64RegisterDeliverabilityNotifications;WHV_REGISTER_VALUE val={0};val.DeliverabilityNotifications.InterruptNotification=1;
+   H(WHvSetVirtualProcessorRegisters(hv,0,&name,1,&val));
+  }
+  static int pgcount;
+  if((CCPU_CR[0]&0x80000000u)&&++pgcount<15)note("pg %x:%x cr3 %x flags %x ss %x sp %x idt %x/%x",GET_CS_SELECTOR(),GET_EIP(),CCPU_CR[3],c_getEFLAGS(),GET_SS_SELECTOR(),GET_ESP(),GET_IDT_BASE(),GET_IDT_LIMIT());
+  static DWORD stamp;
+  DWORD now=GetTickCount();
+  if(now-stamp>2000){stamp=now;note("vp %d %x:%x cr0=%x int=%x if=%x",seq,GET_CS_SELECTOR(),GET_EIP(),CCPU_CR[0],cpu_interrupt_map,GET_IF());}
+  H(WHvRunVirtualProcessor(hv,0,&e,sizeof e));
+  int handled=0;
+  if(e.ExitReason==WHvRunVpExitReasonMemoryAccess||(e.ExitReason==WHvRunVpExitReasonX64IoPortAccess&&e.IoPortAccess.AccessInfo.StringOp)){
+   WHV_EMULATOR_STATUS st={0};
+   HRESULT hr=e.ExitReason==WHvRunVpExitReasonMemoryAccess?WHvEmulatorTryMmioEmulation(em,NULL,&e.VpContext,&e.MemoryAccess,&st):WHvEmulatorTryIoEmulation(em,NULL,&e.VpContext,&e.IoPortAccess,&st);
+   if(FAILED(hr)||!st.EmulationSuccessful){note("emu %x %x %x:%x gpa %x",hr,st.AsUINT32,e.VpContext.Cs.Selector,(int)e.VpContext.Rip,(int)e.MemoryAccess.Gpa);ExitProcess(90);}
+   handled=1;
+  }
+  H(WHvGetVirtualProcessorRegisters(hv,0,ids,23,v));
+  for(int i=0;i<8;i++)CCPU_GR[i]=(IU32)v[i].Reg64;
+  SET_EIP((IU32)v[8].Reg64);c_setEFLAGS((IU32)v[9].Reg64);SET_VM((v[9].Reg64>>17)&1);
+  for(int i=0;i<6;i++){
+   WHV_X64_SEGMENT_REGISTER *sg=&v[i+10].Segment;
+
+   last[i]=*sg;
+   SET_SR_SELECTOR(i,sg->Selector);SET_SR_BASE(i,(IU32)sg->Base);SET_SR_LIMIT(i,sg->Limit);SET_SR_AR_X(i,sg->Default);
+   SET_SR_AR_DPL(i,sg->DescriptorPrivilegeLevel);
+   SET_SR_AR_R(i,sg->Present&&(!(sg->SegmentType&8)||(sg->SegmentType&2)));
+   SET_SR_AR_W(i,(sg->SegmentType&10)==2);
+   SET_SR_AR_C(i,(sg->SegmentType&12)==12);
+   SET_SR_AR_E(i,(sg->SegmentType&12)==4);
+  }
+  if(v[18].Reg64&1){SET_IDT_BASE(v[16].Table.Base);SET_IDT_LIMIT(v[16].Table.Limit);}
+  SET_GDT_BASE(v[17].Table.Base);SET_GDT_LIMIT(v[17].Table.Limit);
+  CCPU_CR[0]=(IU32)v[18].Reg64;
+  SET_CPL(GET_PE()?v[12].Segment.DescriptorPrivilegeLevel:0);
+  SET_LDT_SELECTOR(v[19].Segment.Selector);SET_LDT_BASE(v[19].Segment.Base);SET_LDT_LIMIT(v[19].Segment.Limit);
+  SET_TR_SELECTOR(v[20].Segment.Selector);SET_TR_BASE(v[20].Segment.Base);SET_TR_LIMIT(v[20].Segment.Limit);SET_TR_AR_SUPER(v[20].Segment.SegmentType);
+  CCPU_CR[3]=v[21].Reg64;CCPU_CR[2]=v[22].Reg64;
+  if(++seq==1||seq%100000==0)note("%d exit %x %04x:%x ax=%x",seq,e.ExitReason,GET_CS_SELECTOR(),GET_EIP(),GET_EAX());
+  if(GET_PE()&&!pmseen){pmseen=1;note("protected mode %x:%x",GET_CS_SELECTOR(),GET_EIP());}
+  if(handled)continue;
+  switch(e.ExitReason){
+  case WHvRunVpExitReasonCanceled:case WHvRunVpExitReasonX64InterruptWindow:break;
+  case WHvRunVpExitReasonX64Halt:
+   if(!cpu_interrupt_map&&!cpu_heartbeat)mvdm_softpc_ccpu_wait_for_event();break;
+  case WHvRunVpExitReasonX64IoPortAccess:{
+   WHV_X64_IO_PORT_ACCESS_CONTEXT *a=&e.IoPortAccess;
+   if(a->AccessInfo.StringOp)goto bad;
+
+   IU32 x=GET_EAX(),port=a->PortNumber,n=a->AccessInfo.AccessSize;
+   SET_EIP(GET_EIP()+e.VpContext.InstructionLength);
+   if(a->AccessInfo.IsWrite){if(n==1)OUT8(port,x);else if(n==2)OUT16(port,x);else OUT32(port,x);}
+   else if(n==1){IN8(&x,port);SET_AL(x);}else if(n==2){IN16(&x,port);SET_AX(x);}else{IN32(&x,port);SET_EAX(x);}
+   break;}
+  case WHvRunVpExitReasonException:{
+   IU32 at=GET_CS_BASE()+GET_EIP(); if(wrap&&at>=0x100000&&at<0x110000)at-=0x100000;
+   if(CCPU_CR[0]&0x80000000u){
+    WHV_TRANSLATE_GVA_RESULT res;UINT64 pa;
+    H(WHvTranslateGva(hv,0,at,WHvTranslateGvaFlagValidateRead,&res,&pa));
+    if(res.ResultCode!=WHvTranslateGvaResultSuccess)goto bad;
+    at=(IU32)pa;
+   }
+   if(at>=Length_of_M_area-5)goto bad;
+   BYTE *op=CCPU_M+at;
+   if(e.VpException.ExceptionType!=6||op[0]!=196||(op[1]&252)!=196){
+    note("guest ud %x:%x base %x bytes %02x %02x %02x %02x %02x",GET_CS_SELECTOR(),GET_EIP(),GET_CS_BASE(),op[0],op[1],op[2],op[3],op[4]);
+    WHV_REGISTER_NAME reg=WHvRegisterPendingEvent;WHV_REGISTER_VALUE exc={0};
+    exc.ExceptionEvent.EventPending=1;exc.ExceptionEvent.Vector=6;
+    H(WHvSetVirtualProcessorRegisters(hv,0,&reg,1,&exc));break;
+   }
+   int n=op[1]&3; IU32 imm=0;
+   for(int i=0;i<n;i++)imm=(imm|op[3+i])<<8;
+   imm|=op[2];SET_EIP(GET_EIP()+3+n);
+
+
+   if(imm==254)c_cpu_unsimulate();
+   else if((imm&255)==254)EDL_fast_bop(imm);
+   else{in_C=1;bop(op[2]);in_C=0;}
+   break;}
+  default:bad:
+   for(int j=10;j<21;j++)if(j<=15||j>=19)note("seg %d %x %x %x %x",j,v[j].Segment.Selector,(int)v[j].Segment.Base,v[j].Segment.Limit,v[j].Segment.Attributes);
+   {WHV_TRANSLATE_GVA_RESULT res;UINT64 pa=0;
+   if(SUCCEEDED(WHvTranslateGva(hv,0,GET_CS_BASE()+GET_EIP(),WHvTranslateGvaFlagValidateRead,&res,&pa))&&pa<Length_of_M_area-16)
+     note("fault %x %x idt %x/%x cr2 %x opcode %08x %08x",res.ResultCode,(int)pa,GET_IDT_BASE(),GET_IDT_LIMIT(),CCPU_CR[2],*(DWORD*)(CCPU_M+pa),*(DWORD*)(CCPU_M+pa+4));}
+   note("stop %x at %x:%x cr0 %x",e.ExitReason,GET_CS_SELECTOR(),GET_EIP(),CCPU_CR[0]);ExitProcess(89);
+  }
+ }
+}

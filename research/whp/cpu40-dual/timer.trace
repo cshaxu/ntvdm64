@@ -1,0 +1,8 @@
+engine whp
+boot 0000000003F50000 1800000 fffff
+vp 0 70:0 cr0=60000010 int=0 if=0
+1 exit 1002 0070:472 ax=70
+irq vec=e
+irq vec=8
+protected mode c7:32
+irq vec=8

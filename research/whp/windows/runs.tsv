@@ -1,0 +1,79 @@
+build	receipt	result
+p94	95.out	95 timeout boot False ready none
+p94	bench.log	['--id=1824452306', '--wait', 'VGATEST.COM'] --id=1824452306 0x2a b'' seconds 4.64027089999945 rc 42
+p94	vga-1.log	['--id=1242905416', '--wait', 'VGATEST.COM'] --id=1242905416 0x2a b'' seconds 4.943134400000417 rc 42
+p94	vga-2.log	['--id=1510052751', '--wait', 'VGATEST.COM'] --id=1510052751 0x2a b'' seconds 4.369166999998924 rc 42
+p94	vga-3.log	['--id=1833771482', '--wait', 'VGATEST.COM'] --id=1833771482 0x2a b'' seconds 4.155969999999797 rc 42
+p95	101.out	101 0 True boot False ready none
+p95	203.out	203 timeout False boot True ready b'W31C\x00\x00\x00\x00\xa8\x10'
+p95	95.out	dialog The system cannot open COM1 port requested by the application. dialog The system cannot open COM2 port requested by the application. dialog The system cannot open COM4 port requested by the application. 95 0 boot False ready none
+p95	98.out	dialog The system cannot open COM1 port requested by the application. dialog The system cannot open COM2 port requested by the application. dialog The system cannot open COM4 port requested by the application. 98 timeout boot False ready none
+p95	ME.out	ME timeout boot False ready none
+p96	bench.log	['--id=1822811621', '--wait', 'VGATEST.COM'] --id=1822811621 0x2a b'' seconds 1.147145199998704 rc 42
+p96	control-95.out	dialog The system cannot open COM1 port requested by the application. dialog The system cannot open COM2 port requested by the application. dialog The system cannot open COM4 port requested by the application. 95 timeout boot False ready none
+p96	whp-95.out	dialog The system cannot open COM1 port requested by the application. dialog The system cannot open COM2 port requested by the application. dialog The system cannot open COM4 port requested by the application. 95 0 boot False ready none
+p97	30R.log	30 R 0 True boot True ready b'W31C\x08\x00\x00\x00,\x11'
+p97	313.out	dialog The system cannot open COM1 port requested by the application. dialog The system cannot open COM2 port requested by the application. dialog The system cannot open COM4 port requested by the application. 31 3 255 True boot False ready none
+p97	95.out	dialog The system cannot open COM1 port requested by the application. dialog The system cannot open COM2 port requested by the application. dialog The system cannot open COM4 port requested by the application. 95 timeout boot False ready none
+p97	check-101.log	101 0 True boot False ready none
+p97	check-203.log	203 0 True boot False ready none
+p97	check-30 S.log	30 S 0 True boot True ready b'W31C\x19\x00\x00\x00,\x11'
+p97	check-31 S.log	Sound Blaster warning, OK Sound Blaster warning, OK 31 S 0 True boot True ready b'W31C\x19\x00\x00\x00h\x11'
+p97	console-edit.log	seen SAVED.TXT seen Help seen 00001:001 seen w seen wh seen whp seen whpt seen whpte seen whptes seen whptest seen whptest seen Save As seen whptest saved b'whptest\r\n' seen Save As exit 0
+p97	console-input.log	seen PRESSKEY seen MOUSEWAIT exit 39
+p97	neg.log	['--id=1187915321', '--wait', 'VGATEST.COM'] --id=1187915321 0x49 b'' seconds 1.0512777999992977 rc 73
+p97	verify-final.log	irect 42 ['--id=1560525370', '--wait', 'WHP37.EXE'] --id=1560525370 0x25 b'MZ-DOS\r\n' ['--id=1560525370', '--wait', 'DPMICHK.COM'] --id=1560525370 0x0 b'' DPMI 1687h present ['--id=1560525370', '--wait', 'DPMI16.COM'] --id=1560525370 0x36 b'' DPMI16 PASS PASS
+p97	vga-1.log	['--id=1266959593', '--wait', 'VGATEST.COM'] --id=1266959593 0x2a b'' seconds 1.1064205000002403 rc 42
+p97	vga-2.log	['--id=1092269605', '--wait', 'VGATEST.COM'] --id=1092269605 0x2a b'' seconds 1.1554083000009996 rc 42
+p97	vga-3.log	['--id=1085950007', '--wait', 'VGATEST.COM'] --id=1085950007 0x2a b'' seconds 1.1623442000000068 rc 42
+p98	95.out	dialog The system cannot open COM1 port requested by the application. dialog The system cannot open COM2 port requested by the application. dialog The system cannot open COM4 port requested by the application. 95 timeout boot False ready none
+p98	98.out	dialog The system cannot open COM1 port requested by the application. dialog The system cannot open COM2 port requested by the application. dialog The system cannot open COM4 port requested by the application. 98 timeout boot False ready none
+p98	ME.out	ME timeout boot False ready none
+p99	95.out	dialog The system cannot open COM1 port requested by the application. dialog The system cannot open COM2 port requested by the application. dialog The system cannot open COM4 port requested by the application. 95 timeout boot False ready none
+p99	98.out	98 timeout boot False ready none
+p99	ME.out	ME timeout boot False ready none
+p100	95.out	dialog The system cannot open COM1 port requested by the application. dialog The system cannot open COM2 port requested by the application. dialog The system cannot open COM4 port requested by the application. 95 timeout boot False ready none
+p100	98.out	dialog The system cannot open COM1 port requested by the application. dialog The system cannot open COM2 port requested by the application. dialog The system cannot open COM4 port requested by the application. 98 timeout boot False ready none
+p100	ME.out	ME timeout boot False ready none
+p101	95.out	dialog The system cannot open COM1 port requested by the application. dialog The system cannot open COM2 port requested by the application. dialog The system cannot open COM4 port requested by the application. 95 timeout boot False ready none
+p101	98.out	dialog The system cannot open COM1 port requested by the application. dialog The system cannot open COM2 port requested by the application. dialog The system cannot open COM4 port requested by the application. 98 timeout boot False ready none
+p101	ME.out	ME timeout boot False ready none
+p102	98.out	dialog The system cannot open COM1 port requested by the application. dialog The system cannot open COM2 port requested by the application. dialog The system cannot open COM4 port requested by the application. 98 timeout boot False ready none
+p102	ME.out	ME timeout boot False ready none
+p103	95.out	95 timeout boot False ready none
+p103	98.out	98 timeout boot False ready none
+p103	ME.out	ME 90 boot False ready none
+p104	95.out	dialog The system cannot open COM1 port requested by the application. dialog The system cannot open COM2 port requested by the application. dialog The system cannot open COM4 port requested by the application. 95 timeout boot False ready none
+p104	98.out	dialog The system cannot open COM1 port requested by the application. dialog The system cannot open COM2 port requested by the application. dialog The system cannot open COM4 port requested by the application. 98 timeout boot False ready none
+p104	ME.out	ME timeout boot False ready none
+p105	95.out	dialog The system cannot open COM1 port requested by the application. dialog The system cannot open COM2 port requested by the application. dialog The system cannot open COM4 port requested by the application. 95 timeout boot False ready none
+p105	98.out	dialog The system cannot open COM1 port requested by the application. dialog The system cannot open COM2 port requested by the application. dialog The system cannot open COM4 port requested by the application. 98 timeout boot False ready none
+p105	ME.out	ME timeout boot False ready none
+p106	30-enh.log	dialog The system cannot open COM1 port requested by the application. dialog The system cannot open COM2 port requested by the application. dialog The system cannot open COM4 port requested by the application. 30 3 timeout False boot False ready none
+p106	31-enh.log	dialog The system cannot open COM1 port requested by the application. dialog The system cannot open COM2 port requested by the application. dialog The system cannot open COM4 port requested by the application. 31 3 255 True boot False ready none
+p106	95.out	dialog The system cannot open COM1 port requested by the application. dialog The system cannot open COM2 port requested by the application. dialog The system cannot open COM4 port requested by the application. 95 timeout boot False ready none
+p107	98.out	98 timeout boot False ready none
+p108	95.out	dialog The system cannot open COM1 port requested by the application. dialog The system cannot open COM2 port requested by the application. dialog The system cannot open COM4 port requested by the application. 95 timeout boot False ready none
+p108	98.out	dialog The system cannot open COM1 port requested by the application. dialog The system cannot open COM2 port requested by the application. dialog The system cannot open COM4 port requested by the application. 98 timeout boot False ready none
+p108	ME.out	ME timeout boot False ready none
+p109	30 3-direct.log	dialog The system cannot open COM1 port requested by the application. dialog The system cannot open COM2 port requested by the application. dialog The system cannot open COM4 port requested by the application. 30 3 0 False boot False ready none
+p109	30-enh.log	dialog The system cannot open COM1 port requested by the application. dialog The system cannot open COM2 port requested by the application. dialog The system cannot open COM4 port requested by the application. 30 3 0 True boot False ready none
+p109	31 3-direct.log	dialog The system cannot open COM1 port requested by the application. dialog The system cannot open COM2 port requested by the application. dialog The system cannot open COM4 port requested by the application. 31 3 255 False boot False ready none
+p109	31 S-direct.log	Sound Blaster warning, OK Sound Blaster warning, OK 31 S 0 False boot True ready b'W31C\x19\x00\x00\x00h\x11'
+p109	31-enh.log	dialog The system cannot open COM1 port requested by the application. dialog The system cannot open COM2 port requested by the application. dialog The system cannot open COM4 port requested by the application. 31 3 255 True boot False ready none
+p109	95.out	dialog The system cannot open COM1 port requested by the application. dialog The system cannot open COM2 port requested by the application. dialog The system cannot open COM4 port requested by the application. 95 timeout boot False ready none
+p109	98.out	dialog The system cannot open COM1 port requested by the application. dialog The system cannot open COM2 port requested by the application. dialog The system cannot open COM4 port requested by the application. 98 timeout boot False ready none
+p109	check-101.log	101 0 True boot False ready none
+p109	check-203.log	203 0 True boot False ready none
+p109	check-30 R.log	30 R 0 True boot True ready b'W31C\x08\x00\x00\x00,\x11'
+p109	check-30 S.log	30 S 0 True boot True ready b'W31C\x19\x00\x00\x00,\x11'
+p109	check-31 S.log	Sound Blaster warning, OK Sound Blaster warning, OK 31 S 0 True boot True ready b'W31C\x19\x00\x00\x00h\x11'
+p109	console-edit.log	seen SAVED.TXT seen Help seen 00001:001 seen w seen wh seen whp seen whpt seen whpte seen whptes seen whptest seen whptest seen Save As seen whptest saved b'whptest\r\n' seen Save As exit 0
+p109	console-input.log	seen PRESSKEY seen MOUSEWAIT exit 39
+p109	ME.out	ME 0 boot False ready none
+p109	neg.log	['--id=1759694566', '--wait', 'VGATEST.COM'] --id=1759694566 0x49 b'' seconds 1.0611172999997507 rc 73
+p109	verify-final.log	irect 42 ['--id=1417368381', '--wait', 'WHP37.EXE'] --id=1417368381 0x25 b'MZ-DOS\r\n' ['--id=1417368381', '--wait', 'DPMICHK.COM'] --id=1417368381 0x0 b'' DPMI 1687h present ['--id=1417368381', '--wait', 'DPMI16.COM'] --id=1417368381 0x36 b'' DPMI16 PASS PASS
+p109	vga-1.log	['--id=1229048580', '--wait', 'VGATEST.COM'] --id=1229048580 0x2a b'' seconds 1.0856953999973484 rc 42
+p110	95.out	ialog The system cannot open COM1 port requested by the application. dialog The system cannot open COM2 port requested by the application. dialog The system cannot open COM4 port requested by the application. worker 10820 0x103 95 timeout boot False ready none
+p110	98.out	ialog The system cannot open COM1 port requested by the application. dialog The system cannot open COM2 port requested by the application. dialog The system cannot open COM4 port requested by the application. worker 18516 0x103 98 timeout boot False ready none
+p110	ME.out	worker 31192 0x0 ME 0 boot False ready none

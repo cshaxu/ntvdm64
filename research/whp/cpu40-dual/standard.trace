@@ -1,0 +1,33 @@
+engine whp
+boot 0000000003BB0000 1800000 fffff
+vp 0 70:0 cr0=60000010 int=0 if=0
+1 exit 1002 0070:472 ax=70
+irq vec=e
+irq vec=8
+irq vec=8
+vp 38650 1613:3cf cr0=60000010 int=0 if=1
+irq vec=71
+protected mode 37f:af59
+guest ud 37f:af59 base 20040 bytes 0f ff 55 8b ec
+vp 69280 3f7:98 cr0=60000011 int=1 if=0
+100000 exit 2 03f7:96 ax=4000
+vp 108541 3f7:98 cr0=60000011 int=1 if=0
+irq vec=9
+irq vec=9
+vp 137206 44f:3461 cr0=60000011 int=0 if=1
+irq vec=d
+vp 159909 37f:7dba cr0=60000011 int=0 if=1
+vp 160070 37f:7db5 cr0=60000011 int=0 if=1
+vp 160226 69f:2440 cr0=60000011 int=0 if=1
+vp 160388 37f:7db5 cr0=60000011 int=0 if=1
+vp 160551 69f:2821 cr0=60000011 int=0 if=1
+vp 160714 69f:976d cr0=60000011 int=0 if=1
+vp 160876 69f:826f cr0=60000011 int=0 if=1
+vp 161037 37f:7dba cr0=60000011 int=0 if=1
+vp 161202 69f:826f cr0=60000011 int=0 if=1
+vp 161367 69f:73bb cr0=60000011 int=0 if=1
+vp 161528 69f:826f cr0=60000011 int=0 if=1
+vp 161689 69f:826f cr0=60000011 int=0 if=1
+vp 161847 37f:7db5 cr0=60000011 int=0 if=1
+vp 162010 37f:7db5 cr0=60000011 int=0 if=1
+vp 162164 69f:24a8 cr0=60000011 int=0 if=1

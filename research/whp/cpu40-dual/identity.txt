@@ -1,0 +1,8 @@
+ntvdm.exe 2172416 8ed0ee8caffeed06458ea37518c899cd07027f1a36ee8ae4469a032e7fc9fb15
+run16.exe 211456 74e3bd3ffaf05b8f030814f79b01354f6905bac843825ee4917502342ad6716f
+NTVDMD.DLL 99328 937e0279df10d51414407d2d0940f42accf61ff367e03ac8b6744572394884ee
+witness.exe 740 5206857f28160c9f423cdded2993cef775f0c97a074e196fd40f43c741910652
+ 0001:00006ce0       c_cpu_simulate             0000000014007ce0 f   cpu.obj
+ 0001:0017cdb1       WHvRunVirtualProcessor     000000001417ddb1 f   WinHvPlatform:WinHvPlatform.dll
+ 0001:00006de0       ccpu                       0000000014007de0 f   cpu.obj
+ 0001:00016f30       whp_execute                0000000014017f30 f   cpu.obj

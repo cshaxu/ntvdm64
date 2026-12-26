@@ -1,0 +1,20 @@
+input 0 seen PRESSKEY
+seen MOUSEWAIT
+exit 39
+
+edit 0 seen SAVED.TXT
+seen Help
+seen 00001:001
+seen w
+seen wh
+seen whp
+seen whpt
+seen whpte
+seen whptes
+seen whptest
+seen whptest
+seen Save As
+seen whptest
+saved b'whptest\r\n'
+seen Save As
+exit 0

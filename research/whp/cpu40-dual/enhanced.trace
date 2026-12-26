@@ -1,0 +1,23 @@
+engine whp
+boot 0000000004450000 1800000 fffff
+vp 0 70:0 cr0=60000010 int=0 if=0
+1 exit 1002 0070:472 ax=70
+irq vec=e
+irq vec=8
+irq vec=8
+vp 45340 1613:3cf cr0=60000010 int=0 if=1
+protected mode 28:802854a2
+pg 28:802854a4 cr3 1df000 flags 3002 ss 30 sp 80010c44 idt 8000da70/2ff
+pg 28:802854a8 cr3 1df000 flags 3002 ss 30 sp 80010c44 idt 8000da70/2ff
+pg 28:802854ac cr3 1df000 flags 3002 ss 30 sp 80010c44 idt 8000da70/2ff
+pg 28:802854b2 cr3 1df000 flags 3002 ss 30 sp 80010c44 idt 8000da70/2ff
+pg 28:802854be cr3 1df000 flags 3046 ss 30 sp 80010c44 idt 8000da70/2ff
+pg 28:802854c4 cr3 1df000 flags 3046 ss 30 sp 80010c44 idt 8000da70/2ff
+pg 28:802854ce cr3 1df000 flags 3046 ss 30 sp 80010c44 idt 8000da70/2ff
+pg 28:802854d4 cr3 1df000 flags 3046 ss 30 sp 80010c44 idt 8000da70/2ff
+pg 28:802854da cr3 1df000 flags 3046 ss 30 sp 80010c44 idt 8000da70/2ff
+pg 28:802854e0 cr3 1df000 flags 3046 ss 30 sp 80010c44 idt 8000da70/2ff
+pg 28:802854e6 cr3 1df000 flags 3046 ss 30 sp 80010c44 idt 8000da70/2ff
+pg 28:802854ec cr3 1df000 flags 3046 ss 30 sp 80010c44 idt 8000da70/2ff
+pg 28:802854f2 cr3 1df000 flags 3046 ss 30 sp 80010c44 idt 8000da70/2ff
+pg 28:802854f8 cr3 1df000 flags 3046 ss 30 sp 80010c44 idt 8000da70/2ff

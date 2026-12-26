@@ -1,0 +1,61 @@
+object,first_error
+cmosnt.c.obj,cmosnt.c(212): error C2065: 'TIME_FIELDS': undeclared identifier
+timer.c.obj,timer.c(2108): error C2065: 'FIXED_NTVDMSTATE_LINEAR': undeclared identifier
+SINIT011.c.obj,SINIT011.c(40): error C2099: initializer is not a constant
+SINIT012.c.obj,SINIT012.c(52): error C2099: initializer is not a constant
+SEVID000.c.obj,SEVID000.c(133): error C2099: initializer is not a constant
+SEVID001.c.obj,SEVID001.c(190): error C2099: initializer is not a constant
+SINIT013.c.obj,SINIT013.c(78): error C2099: initializer is not a constant
+SEVID002.c.obj,SEVID002.c(156): error C2099: initializer is not a constant
+SEVID003.c.obj,SEVID003.c(172): error C2099: initializer is not a constant
+SEVID004.c.obj,SEVID004.c(242): error C2099: initializer is not a constant
+SEVID005.c.obj,SEVID005.c(139): error C2099: initializer is not a constant
+SEVID006.c.obj,SEVID006.c(192): error C2099: initializer is not a constant
+SEVID007.c.obj,SEVID007.c(156): error C2099: initializer is not a constant
+SEVID008.c.obj,SEVID008.c(158): error C2099: initializer is not a constant
+SEVID009.c.obj,SEVID009.c(104): error C2099: initializer is not a constant
+SEVID010.c.obj,SEVID010.c(166): error C2099: initializer is not a constant
+SEVID011.c.obj,SEVID011.c(140): error C2099: initializer is not a constant
+SEVID012.c.obj,SEVID012.c(140): error C2099: initializer is not a constant
+SEVID013.c.obj,SEVID013.c(214): error C2099: initializer is not a constant
+SEVID014.c.obj,SEVID014.c(192): error C2099: initializer is not a constant
+SEVID015.c.obj,SEVID015.c(176): error C2099: initializer is not a constant
+SEVID016.c.obj,SEVID016.c(186): error C2099: initializer is not a constant
+SEVID017.c.obj,SEVID017.c(148): error C2099: initializer is not a constant
+SEVID018.c.obj,SEVID018.c(158): error C2099: initializer is not a constant
+SEVID019.c.obj,SEVID019.c(206): error C2099: initializer is not a constant
+SEVID020.c.obj,SEVID020.c(144): error C2099: initializer is not a constant
+SEVID021.c.obj,SEVID021.c(200): error C2099: initializer is not a constant
+SEVID022.c.obj,SEVID022.c(148): error C2099: initializer is not a constant
+SEVID024.c.obj,SEVID024.c(123): error C2099: initializer is not a constant
+SEVID025.c.obj,SEVID025.c(150): error C2099: initializer is not a constant
+SEVID026.c.obj,SEVID026.c(154): error C2099: initializer is not a constant
+SEVID023.c.obj,SEVID023.c(110): error C2099: initializer is not a constant
+SEVID027.c.obj,SEVID027.c(166): error C2099: initializer is not a constant
+SEVID028.c.obj,SEVID028.c(178): error C2099: initializer is not a constant
+ev_glue.c.obj,ev_glue.c(67): error C2099: initializer is not a constant
+SEVID029.c.obj,SEVID029.c(156): error C2099: initializer is not a constant
+SEVID030.c.obj,SEVID030.c(122): error C2099: initializer is not a constant
+demsrch.c.obj,demsrch.c(757): error C2065: 'try': undeclared identifier
+demlfn.c.obj,demlfn.c(482): error C2065: 'TIME_FIELDS': undeclared identifier
+dpmiint.c.obj,dpmiint.c(524): error C2065: 'EFLAGS_NT_MASK': undeclared identifier
+int31.c.obj,int31.c(991): error C2065: 'VDM_VIRTUAL_INTERRUPTS': undeclared identifier
+modesw.c.obj,modesw.c(137): error C2065: 'EFLAGS_RF_MASK': undeclared identifier
+file.c.obj,file.c(22): error C2065: 'PCURDIR': undeclared identifier
+process.c.obj,process.c(155): error C2039: 'StaticUnicodeString': is not a member of '_TEB'
+nt_timer.c.obj,nt_timer.c(593): error C2065: 'try': undeclared identifier
+nt_error.c.obj,nt_error.c(433): error C2039: 'StaticUnicodeString': is not a member of '_TEB'
+nt_sound.c.obj,nt_sound.c(243): error C2371: 'PlaySoundA': redefinition; different basic types
+nt_fdisk.c.obj,nt_fdisk.c(284): error C2065: 'FILE_ALIGNMENT_INFORMATION': undeclared identifier
+nt_com.c.obj,nt_com.c(1313): error C2065: 'try': undeclared identifier
+nt_event.c.obj,nt_event.c(339): error C2065: 'try': undeclared identifier
+copy_fnc.c.obj,copy_fnc.c(91): error C2466: cannot allocate an array of constant size 0
+stubs.c.obj,stubs.c(597): error C2146: syntax error: missing ')' before identifier 'VdmTib'
+nt_eoi.c.obj,nt_eoi.c(99): error C2065: 'FIXED_NTVDMSTATE_LINEAR': undeclared identifier
+nt_vdd.c.obj,nt_vdd.c(752): error C2065: 'try': undeclared identifier
+nt_rflop.c.obj,nt_rflop.c(548): error C2065: 'FILE_ALIGNMENT_INFORMATION': undeclared identifier
+nt_thred.c.obj,nt_thred.c(37): error C2146: syntax error: missing ')' before identifier 'VdmTib'
+nt_sb.c.obj,nt_sb.c(301): error C2065: 'VDM_PM_CLI_DATA': undeclared identifier
+nt_sbfm.c.obj,nt_sbfm.c(287): error C2065: 'VDM_ADLIB_DATA': undeclared identifier
+ntvdm.c.obj,ntvdm.c(47): error C2065: 'try': undeclared identifier
+dbg.c.obj,dbg.c(50): error C2065: 'INITIAL_VDM_TIB_FLAGS': undeclared identifier

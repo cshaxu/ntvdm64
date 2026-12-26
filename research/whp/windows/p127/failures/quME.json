@@ -1,0 +1,36 @@
+{
+  "run": "quME",
+  "observer": [
+    "result=timeout",
+    "exit=0x53504354"
+  ],
+  "error": [
+    "AssertionError [ERR_ASSERTION]: Desktop observer did not report a real exit"
+  ],
+  "events": [
+    "engine whp",
+    "timer-only 28:c005091f",
+    "timer-only 28:c0377fc5",
+    "spin 28:c0377fe0 count 9238c delay 110000",
+    "spin 28:c0377fe0 count 9238c delay 110000",
+    "spin 28:c0377fe0 count 9238c delay 110000"
+  ],
+  "traceSha256": "0715d36fbaa231609aa50fb3339ba6b0dc3c6ebcb16b318c82a721cc548c4f45",
+  "receipts": {
+    "MDOWN.BIN": {
+      "bytes": 6,
+      "sha256": "1e0d5a7273c5bda322e1fbabf8a5a801302bfd23f6e45c99c0c4c68479ef9eac",
+      "hex": "4e01ce000080"
+    },
+    "MREADY.BIN": {
+      "bytes": 6,
+      "sha256": "55709cf1ee673ef2241ad5eb5915dbb5c8f406f5c8a63c566a50446792cc5b88",
+      "hex": "4001f0000000"
+    },
+    "MUP.BIN": {
+      "bytes": 6,
+      "sha256": "747b3b67526bfa95acff712b59864bc694b90b3ecc49f36d5e1067ee211f1ef6",
+      "hex": "4e01ce000000"
+    }
+  }
+}

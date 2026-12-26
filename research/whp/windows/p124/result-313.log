@@ -1,0 +1,4 @@
+dialog The system cannot open COM1 port requested by the application.
+dialog The system cannot open COM2 port requested by the application.
+dialog The system cannot open COM4 port requested by the application.
+31 3 0 False boot True ready b'W31C)\x00\x00\x00h\x11'

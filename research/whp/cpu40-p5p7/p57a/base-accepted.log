@@ -1,0 +1,15 @@
+['--wait', 'command.com', '/c', 'echo', 'WHPBOOT'] --id=1019937261 0x0
+b'WHPBOOT\r\n'
+['--wait', 'command.com', '/c', 'dir', 'WHP*.*'] --id=1019937261 0x0
+b'\r\n Volume in drive O is code       \r\n Volume Serial Number is 2835-E92F\r\n Directory of O:\\TMP\\WHP40Y\\SYSTEM32\r\n\r\nWHP      BAT        82 12/25/26  11:27p\r\nWHP37    EXE        55 12/25/26  11:27p\r\nWHP42    COM         5 12/25/26  11:27p\r\n        3 file'
+['--wait', 'command.com', '/c', 'type', 'WHP.BAT'] --id=1019937261 0x0
+b'@echo off\r\necho WHPBOOT>WHP.OK\r\nWHP42.COM\r\nif errorlevel 42 echo CHILD42>>WHP.OK\r\n'
+['--wait', 'command.com', '/c', 'WHP.BAT'] --id=1019937261 0x2a
+b''
+batch 42 b'WHPBOOT\r\nCHILD42\r\n'
+['--wait', 'WHP42.COM'] --id=1019937261 0x2a
+b''
+direct 42
+['--wait', 'WHP37.EXE'] --id=1019937261 0x25
+b'MZ-DOS\r\n'
+PASS

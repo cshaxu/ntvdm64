@@ -1,0 +1,10 @@
+b"dialog The system cannot open COM1 port requested by the application.\r\ndialog The system cannot open COM2 port requested by the application.\r\ndialog The system cannot open COM4 port requested by the application.\r\nworker 13988 0x0\r\n95 0 boot True ready b'W31C)8\\x00\\x00\\xa8\\x00'\r\n"
+ n=5
+ack 59 taken 0 f000:3051 f33246 sp22c
+irq vec=59 n=6
+ack 59 taken 0 f000:3050 f33246 sp22c
+irq vec=50 n=1664
+irq vec=50 n=1696
+irq vec=50 n=1728
+ack 59 taken 0 176f:bf7 f246 spc0f08ccc
+ack 59 taken 0 177f:a3d f246 spc0f08cea

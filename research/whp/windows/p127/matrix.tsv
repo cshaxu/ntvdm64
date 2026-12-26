@@ -1,0 +1,45 @@
+run	os	scenario	status	total_sec	whp_activations	observed
+snd95	95	start	PASS	30.32	1	source/captured 6050/6060ms cosine 0.999936, no dips, capture only
+snd98	98	start	PASS	54.67	1	source/captured 7820/7780ms cosine 0.964311, no dips, capture only
+sndME	ME	start	PASS	36.75	1	source/captured 5460/5520ms cosine 0.998154, no dips, capture only
+d95	95	desk	PREP	11.16	0
+api95	95	api	PASS	51.14	1	version 4.00 Unicode root + LFN + exact bytes, capture only
+api98	98	api	PASS	57.87	1	version 4.10 Unicode root + LFN + exact bytes, capture only
+apiME	ME	api	PREP	0.15	0
+tME	ME	timed-api	PASS	44.99	1	version 4.90 Unicode root + LFN + exact bytes launch-to-receipt 17.551s receipt-to-return 10.250s exit 0
+t95	95	timed-api	PASS	44.21	1	version 4.00 Unicode root + LFN + exact bytes launch-to-receipt 13.673s receipt-to-return 17.058s exit 0
+t98	98	timed-api	PASS	62.72	1	version 4.10 Unicode root + LFN + exact bytes launch-to-receipt 33.862s receipt-to-return 13.702s exit 0
+round95	95	combo	PASS	141.23	1	hwnd=00a8 exit 0 fullscreen twice, same window WAV+MIDI, IOS, PDB, RMM, instance, LFN 65566 bytes
+fat95	95	fat	PASS	71.7	1	hwnd=00a8 exit 0 WIN95 PM C=80 D=81 FILE=FAT BOOT=PRIVATE
+mouse95	95	mouse	PASS	78.12	1	hwnd=00a8 exit 0 MT=1 up/down/up
+round98	98	combo	FAIL	212.88	1
+roundME	ME	combo	FAIL	193.38	1
+fat98	98	fat	FAIL	106.73	1
+fatME	ME	fat	FAIL	82.83	1
+mouse98	98	mouse	PASS	113.67	1	hwnd=0124 exit 0 MT=1 up/down/up
+mouseME	ME	mouse	PASS	91.71	1	hwnd=012c exit 0 MT=1 up/down/up
+h98	98	diagfat	PASS	101.24	1	P128 APM 5307h BX=1 CX=3 C/D read and write, 0 resets hwnd=0124 exit 0
+hME	ME	diagfat	FAIL	145.83	1
+mpu98	98	mpu	PREP	44.61	0
+def98	98	mpu	FAIL	304.35	1
+defME	ME	mpu	PASS	157.91	1	hwnd=012c exit 0 fullscreen twice, same window WAV+MIDI, IOS, PDB, RMM, instance, LFN 65566 bytes
+port98	98	port	PASS	183.9	1	hwnd=0124 exit 0 fullscreen twice, same window WAV+MIDI, IOS, PDB, RMM, instance, LFN 65566 bytes
+portME	ME	port	PASS	149.77	1	hwnd=012c exit 0 fullscreen twice, same window WAV+MIDI, IOS, PDB, RMM, instance, LFN 65566 bytes
+rootME	ME	diagfat	FAIL	152.91	1
+map98	98	mpu	PASS	227.26	1	hwnd=0124 exit 0 fullscreen twice, same window WAV+MIDI, IOS, PDB, RMM, instance, LFN 65566 bytes
+splitME	ME	diagfat	PASS	113.42	1	P128 APM 5307h BX=1 CX=3 C/D read and write, 0 resets hwnd=0120 exit 0
+diskME	ME	diagfat	PASS	160.41	1	P128 APM 5307h BX=1 CX=3 C/D read and write, 0 resets hwnd=012c exit 0
+disk98	98	diagfat	PASS	132.47	1	P128 APM 5307h BX=1 CX=3 C/D read and write, 0 resets hwnd=0124 exit 0
+disk95	95	fat	PASS	77.68	1	hwnd=00a8 exit 0 WIN95 PM C=80 D=81 FILE=FAT BOOT=PRIVATE
+qc95	95	start	PASS	28.49	1	source/captured 6050/6060ms cosine 0.999948, no dips, capture only
+qc98	98	start	PASS	54.58	1	source/captured 7820/7880ms cosine 0.962791, no dips, capture only
+qcME	ME	start	PASS	38.96	1	source/captured 5460/5520ms cosine 0.998026, no dips, capture only
+qa95	95	timed-api	PASS	47.37	1	version 4.00 Unicode root + LFN + exact bytes launch-to-receipt 14.224s receipt-to-return 18.240s exit 0
+qa98	98	timed-api	FAIL	198.2	1
+qaME	ME	timed-api	PASS	47.25	1	version 4.90 Unicode root + LFN + exact bytes launch-to-receipt 17.938s receipt-to-return 11.915s exit 0
+qu95	95	mouse	PASS	89.31	1	hwnd=00a8 exit 0 MT=1 up/down/up
+qu98	98	mouse	FAIL	238.24	1
+quME	ME	mouse	FAIL	241.36	1
+qf95	95	combo	PASS	132.01	1	hwnd=00a8 exit 0 fullscreen twice, same window WAV+MIDI, IOS, PDB, RMM, instance, LFN 65566 bytes
+qf98	98	mpu	PASS	165.55	1	hwnd=0124 exit 0 fullscreen twice, same window WAV+MIDI, IOS, PDB, RMM, instance, LFN 65566 bytes
+qfME	ME	mpu	PASS	141.05	1	hwnd=012c exit 0 fullscreen twice, same window WAV+MIDI, IOS, PDB, RMM, instance, LFN 65566 bytes

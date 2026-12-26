@@ -1,0 +1,10 @@
+--- build\p124\run.inc
++++ build\p128\run.inc
+@@ -464,4 +464,7 @@
+      static unsigned vh; int watch=(nr==0x58 && ++vh<30);
+      watch=nr==0x58&&!sub;if(watch)note("vdd before %d:%x ax=%x bx=%x ds=%x si=%x",seq,sub,GET_AX(),bx,GET_DS_SELECTOR(),GET_SI());
++     if(nr==0x54&&sub==1&&at>=16){
++      note("return54 %x:%x ax=%x bx=%x cx=%x dx=%x ds=%x near=%08x %08x %08x %08x %08x",GET_CS_SELECTOR(),GET_EIP()-3,GET_AX(),GET_BX(),GET_CX(),GET_DX(),GET_DS_SELECTOR(),*(unsigned*)(op-12),*(unsigned*)(op-8),*(unsigned*)(op-4),*(unsigned*)op,*(unsigned*)(op+4));
++     }
+      in_C=1;bop(nr);in_C=0;
+      if(watch)note("vdd after %d ax=%x cf=%d",seq,GET_AX(),GET_CF());

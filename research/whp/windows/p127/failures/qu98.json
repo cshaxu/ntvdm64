@@ -1,0 +1,18 @@
+{
+  "run": "qu98",
+  "observer": [
+    "result=timeout",
+    "exit=0x53504354"
+  ],
+  "error": [
+    "AssertionError [ERR_ASSERTION]: Desktop observer did not report a real exit"
+  ],
+  "events": [
+    "engine whp",
+    "timer-only 28:c0050197",
+    "timer-only 28:c0375d8a",
+    "divide at 28:c0375dc3 ax 100000 dx 0 cx 0"
+  ],
+  "traceSha256": "23256a44729451a5480c9cc3cb63e314e3f100c61d1a18dea9796cb78bbcb372",
+  "receipts": {}
+}

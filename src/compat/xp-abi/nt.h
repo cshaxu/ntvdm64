@@ -20,7 +20,7 @@ typedef struct {
 } guest_teb_view;
 guest_teb_view *compat_runtime_guest_current_teb(void);
 
-#if defined(_M_IX86) && !defined(__cplusplus)
+#if (defined(_M_IX86) || (defined(_M_X64) && defined(MONITOR))) && !defined(__cplusplus)
 #define try __try
 #define except __except
 #define finally __finally
@@ -33,7 +33,7 @@ guest_teb_view *compat_runtime_guest_current_teb(void);
 #include "compat/include/thread_start_compat.h"
 #endif
 #endif
-#ifdef _M_IX86
+#if defined(_M_IX86) || (defined(_M_X64) && defined(MONITOR))
 extern RTL_CRITICAL_SECTION IcaLock;
 typedef struct {ULONG AlignmentRequirement;} FILE_ALIGNMENT_INFORMATION;
 #define FileAlignmentInformation ((FILE_INFORMATION_CLASS)17)
@@ -42,7 +42,7 @@ typedef struct {ULONG AlignmentRequirement;} FILE_ALIGNMENT_INFORMATION;
 #undef RtlOemStringToUnicodeString
 NTSYSAPI NTSTATUS NTAPI RtlOemStringToUnicodeString(PUNICODE_STRING,PCOEM_STRING,BOOLEAN);
 #include "../guest-fs/guest_file_nt_interface.h"
-#ifdef _M_IX86
+#if defined(_M_IX86) || (defined(_M_X64) && defined(MONITOR))
 #define NtGetTickCount GetTickCount
 NTSYSAPI NTSTATUS NTAPI NtAllocateVirtualMemory(HANDLE,PVOID*,ULONG_PTR,PSIZE_T,ULONG,ULONG);
 NTSYSAPI NTSTATUS NTAPI NtFreeVirtualMemory(HANDLE,PVOID*,PSIZE_T,ULONG);

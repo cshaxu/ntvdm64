@@ -1,0 +1,37 @@
+{
+  "run": "qa98",
+  "observer": [
+    "result=timeout",
+    "exit=0x53504354"
+  ],
+  "error": [
+    "Observer timeout. File lookup failed for returned.txt after the LFN receipt."
+  ],
+  "events": [
+    "engine whp",
+    "timer-only 28:c0050197",
+    "timer-only 28:c0375d8a",
+    "spin 28:c0375da4 count a54d6 delay 110000",
+    "spin 28:c0375da4 count a54d6 delay 110000"
+  ],
+  "traceSha256": "20258d7ff115b43d2b2f63c72966d851c91a59e484f6980435cf62e483bb0188",
+  "receipts": {
+    "witness.bin": {
+      "bytes": 8,
+      "sha256": "62d9e8e59a2e2bb29177f32cf99ce5ade78cf7c716c693b7ddff6a9f3dc17681",
+      "hex": "4c464e2d64617461"
+    },
+    "LFNAPI.BIN": {
+      "bytes": 128,
+      "sha256": "5da4906e4aa6ee14b7cb5928923a875fa696a4ca719f462487ab595e2b062c55",
+      "firstWords": [
+        3221228036,
+        0,
+        0,
+        98,
+        92
+      ]
+    }
+  },
+  "missing": "returned.txt"
+}

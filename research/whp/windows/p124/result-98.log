@@ -1,0 +1,10 @@
+b"dialog The system cannot open COM1 port requested by the application.\r\ndialog The system cannot open COM2 port requested by the application.\r\ndialog The system cannot open COM4 port requested by the application.\r\nworker 9124 0x0\r\n98 0 boot True ready b'W31C)8\\x00\\x00$\\x01'\r\n"
+es 85039
+mmio 144951 batches 8000 retired 767161 heartbeat 0
+vp 796409 170f:43d9 cr0=e0000019 int=0 if=1
+irq vec=50 n=19296
+800000 exit 2 f000:3050 ax=1f
+irq vec=50 n=19328
+irq vec=50 n=19360
+irq vec=50 n=19392
+irq vec=50 n=19424

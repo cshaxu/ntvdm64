@@ -1,0 +1,24 @@
+probe	seconds	engine	result	last_sample_groups	last_sample_bytes	observed_delay_loop
+98	53.697	whp	shell flags=3829, hwnd=0124	2127	85039	28:c0375da4,28:c0375da4,28:c0375da4
+95	31.505	whp	shell flags=3829, hwnd=00a8	0	0
+ME	31.769	whp	shell flags=3829, hwnd=012c	0	0	28:c0377fe0,28:c0377fe0
+result-dos	3.597	whp	DOS, BAT, COM, MZ and DPMI16	0	0
+result-input	6.252	whp	keyboard, mouse, EDIT and saved bytes	0	0
+result-dosvga	1.318	whp	VGA rc 42	0	0
+result-corrupt	1.309	whp	VGA rc 73	0	0
+result-101	10.973	whp	End Session + BACK	0	0
+result-203	11.669	whp	End Session + BACK	0	0
+result-30R	14.309	whp	shell flags=0008, hwnd=112c	0	0
+result-30S	15.074	whp	shell flags=0019, hwnd=112c	0	0
+result-303	14.356	whp	shell flags=0029, hwnd=1144	0	0
+result-31S	15.356	whp	shell flags=0019, hwnd=1168	0	0
+result-313	13.870	whp	shell flags=0029, hwnd=1168	0	0
+result-ccpu	1.408	ccpu	VGA rc 42
+app-30R		whp	shell flags=0008, hwnd=112c + Notepad + Shift down/up + close	0	0
+app-30S		whp	shell flags=0019, hwnd=112c + Notepad + Shift down/up + close	0	0
+app-303		whp	shell flags=0029, hwnd=1144 + Notepad + Shift down/up + close	0	0
+app-31S		whp	shell flags=0019, hwnd=1168 + Notepad + Shift down/up + close	0	0
+app-313		whp	shell flags=0029, hwnd=1168 + Notepad + Shift down/up + close	0	0
+app-95		whp	shell flags=3829, hwnd=00a8 + Notepad + Shift down/up + close	3378	129919
+app-98		whp	shell flags=3829, hwnd=0124 + Notepad + Shift down/up + close	3251	129919	28:c0375da4,28:c0375da4
+app-ME		whp	shell flags=3829, hwnd=012c + Notepad + Shift down/up + close	0	0	28:c0377fe0,28:c0377fe0

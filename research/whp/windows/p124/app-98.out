@@ -1,0 +1,7 @@
+dialog The system cannot open COM1 port requested by the application.
+dialog The system cannot open COM2 port requested by the application.
+dialog The system cannot open COM4 port requested by the application.
+key 0 in 98
+key 1 in 98
+worker 7500 0x0
+98 0 boot True ready b'W31C)8\x00\x00$\x01'
