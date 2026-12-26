@@ -137,8 +137,8 @@ guest. Full retains the independent NTDOS win31-windowed-editors gate.
 Its 3.0, 95, 98 and Me counterparts remain targeted only.
 
 Full also runs win30-vdmboot-windowed-editors, win31-vdmboot-windowed-editors
-and win32-vdmboot-windowed-editors serially. Provision O:/VBOOT30, O:/VBOOT31
-and O:/VBOOT32 from the respective S9 installed DOS 6.22 disk roots, including
+and win32-vdmboot-windowed-editors serially. Provision `build/fixtures/vdmboot/`
+with subdirectories 30, 31 and 32 from the respective S9 installed DOS 6.22 disk roots, including
 END.COM. These are Windows 3.0, 3.1 and Chinese 3.2. Each run copies its
 source into a private boot stage, installs the published INSIGNIA and
 MLTITASK pair there and launches VDMBOOT.COM with VDMFAT.DLL. WIN /3 must
@@ -146,7 +146,7 @@ return to the DOS batch before the worker can report success.
 
 Full continues on win95-vdmboot-windowed-editors,
 win98-vdmboot-windowed-editors and winme-vdmboot-windowed-editors.
-The installed disk roots are `%USERPROFILE%\AppData\Local\NTVDM64\VDMBOOT\`
+The installed disk roots are `build/fixtures/vdmboot/`
 followed by `95`, `98` or `me`. Keep these read-only and independent of
 the NTDOS installations above. Provision entire installed Chinese
 directory-boot disks, including the original Windows COMMAND.COM and
@@ -199,7 +199,8 @@ their ownership records and directory IDs. Refuse ambiguous contents.
 Windows test runners use an exclusive delete-on-close handle for liveness
 and an atomically replaced JSON receipt for recovery. A receipt alone
 does not indicate a live owner. Keep both under build/current.
-The explicit Win31 local-drive control requires its own C: witness.
+The Win31 LocalDirectoryControl diagnostic requires a physical system-drive
+witness and is disabled. Mapped guest drives do not exercise that control.
 Mapped tests copy the installed drive and verify SYSTEM.DAT and USER.DAT
 before boot. The PIF program, current directory and batch use `C:\WINDOWS`.
 CONFIG.NT and AUTOEXEC.NT are host inputs in the private WINDOWS/PATCH.

@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { freshGuestProbePath, freshShortGuestPath, prepareGuestProbeCopy, removeGuestProbeCopy } from '../prepare-guest-probe-copy.mjs';
 import { freshEvidence, writeJson } from '../../support/fixture-process.mjs';
+import { runWin31Identity } from '../ntvdm64-386/verify-win31-identity.mjs';
 import { invokeRuntimeCmd } from './runtime-package.mjs';
 
 const task = freshEvidence('OutputRoot');
@@ -14,10 +15,22 @@ fs.mkdirSync(path.join(source, 'PATCH'));
 fs.writeFileSync(path.join(source, 'PATCH/A.TXT'), 'original');
 const results = [];
 
-function create(destination, local) {
-    const args = [destination, task];
-    if (local) args.push('--local');
-    const result = invokeRuntimeCmd('test/integration/setup/create-guest-probe.cmd', args);
+const createProbe = args => invokeRuntimeCmd('test/integration/setup/create-guest-probe.cmd', args);
+const marker = '.ntvdm64-guest-owner';
+process.env.LOCALAPPDATA = path.join(task, 'local-profile');
+const local = path.join(process.env.LOCALAPPDATA, 'Temp', 'probe');
+fs.mkdirSync(path.dirname(local), { recursive: true });
+assert.equal(createProbe([local, task, '--local']).status, 2);
+assert(!fs.existsSync(local));
+fs.mkdirSync(local);
+fs.writeFileSync(path.join(local, marker), task);
+assert.throws(() => removeGuestProbeCopy(local, task, source, { local: true }), /outside the owned guest copy/);
+assert(fs.existsSync(local));
+await assert.rejects(runWin31Identity({ LocalDirectoryControl: true }), /LocalDirectoryControl is disabled/);
+results.push('Physical system-drive probe creation, cleanup and Win31 control disabled');
+
+function create(destination) {
+    const result = createProbe([destination, task]);
     assert.equal(result.status, 0, result.stdout + result.stderr);
     return destination;
 }
@@ -44,25 +57,9 @@ removeGuestProbeCopy(second, task, source);
 results.push('Occupied slot skipped and released slot reused');
 
 const target = create(freshShortGuestPath(8));
-process.env.LOCALAPPDATA = path.join(task, 'local-profile');
-fs.mkdirSync(path.join(process.env.LOCALAPPDATA, 'Temp'), { recursive: true });
-const local = path.join(process.env.LOCALAPPDATA, 'Temp', path.basename(target));
-const marker = '.ntvdm64-guest-owner';
 let child;
 let childExit;
 try {
-    create(local, true);
-    const prior = process.env.TEMP;
-    process.env.TEMP = 'O:\\tmp\\n64';
-    try {
-        removeGuestProbeCopy(local, task, source, { local: true });
-        assert(!fs.existsSync(local));
-    } finally {
-        if (prior === undefined) delete process.env.TEMP;
-        else process.env.TEMP = prior;
-    }
-    results.push('Local owned cleanup independent of TEMP');
-
     const wrong = path.join(task, 'wrong');
     fs.mkdirSync(wrong);
     assert.throws(() => removeGuestProbeCopy(target, wrong, source), /owner differs/);
@@ -116,7 +113,6 @@ try {
         child.stdin.end();
         await childExit;
     }
-    removeGuestProbeCopy(local, task, source, { local: true });
     removeGuestProbeCopy(target, task, source);
 }
 

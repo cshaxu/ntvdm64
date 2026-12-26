@@ -1,6 +1,8 @@
 @echo off
 rem Intentionally inherit into the caller's SETLOCAL. Only reuse a setup
 rem made by this invocation for the same VS script, host and target.
+call "%~dp0select-cmake.cmd"
+if errorlevel 1 exit /b 2
 if /i "%NTVDM_ACTIVE_VS%"=="%~f2" if /i "%VSCMD_ARG_HOST_ARCH%"=="x64" if /i "%VSCMD_ARG_TGT_ARCH%"=="%~1" if defined VCToolsInstallDir if defined INCLUDE if defined LIB if defined NTVDM_CMAKE_BIN (
     for %%C in (cl.exe) do if /i "%%~$PATH:C"=="%VCToolsInstallDir%bin\Hostx64\%~1\cl.exe" exit /b 0
 )

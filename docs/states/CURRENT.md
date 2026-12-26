@@ -8,7 +8,7 @@
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T519 S1 P1–P3 |
+| Identifier Mode | Numeric T519 S1 P1–P3, Ordinary |
 | Candidate Proposal | [Suites](../proposals/proposal-integration-suites-001.md) |
 | Admission And Approval | Owner approved audit and immediate system-drive cleanup. |
 | Objective | Classify all gates, variants, costs and resource conflicts. |
@@ -25,7 +25,9 @@
 | Original Owner Request | [Plan](../etc/operations/t519-integration-suites.md) |
 | Similar-Issue Sweep | Inspect unregistered runners, child temp roots and fixtures. |
 
-P1 inventory. P2 relocate and guard test assets. P3 report coverage and cost.
+P1 admitted at 515c882a4e. P2 [asset migration](../etc/evidence/t519-s1-storage.md).
+P3 report coverage and cost. The owner authorizes stopping affected NTVDM
+instances for this T.
 
 ## T518 Closure Record
 

@@ -1,7 +1,26 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { buildRunnerOptions, prepareBuildEnvironments } from './fixture-process.mjs';
+import { buildRunnerOptions, fixtureOptions, prepareBuildEnvironments, repo, runOwned, shortRoot, withScratchDirectory } from './fixture-process.mjs';
+
+test('owned children retain local temporary paths and replace foreign ones', async () => {
+    for (const key of ['RunRoot', 'TempRoot'])
+        assert.throws(() => fixtureOptions([key], [], ['-' + key, repo]), /outside build/);
+    await withScratchDirectory('temp-env', async dir => {
+        for (const candidate of [repo, dir, shortRoot()]) {
+            const stdout = path.join(dir, 'probe.txt');
+            const env = { ...process.env, TEMP: candidate, TMP: candidate, TMPDIR: repo };
+            const child = await runOwned(process.execPath, ['-e',
+                'console.log(JSON.stringify([process.env.TMP,process.env.TEMP,process.env.TMPDIR]))'],
+                { stdout, env, overwrite: true });
+            assert.equal(child.exit, 0);
+            const expected = candidate === repo ? path.join(repo, 'build/current') : candidate;
+            assert.deepEqual(JSON.parse(fs.readFileSync(stdout)), [expected, expected, expected]);
+        }
+    });
+});
 
 test('environment preparation joins distinct failures once before starting builds', async () => {
     await prepareBuildEnvironments([]);
@@ -34,6 +53,7 @@ test('compiler changes stay private and a changed base invalidates both targets'
     assert.equal(process.env.NTVDM_TEST_COMPILER, undefined);
     for (const arch of ['x86', 'x64']) {
         const env = await child.buildEnvironment(arch);
+        for (const name of ['TMP', 'TEMP', 'TMPDIR']) assert.equal(env[name], path.join(repo, 'build/current'));
         assert.equal(env.NTVDM_TEST_COMPILER, 'parent-' + arch);
         assert.equal(env.NTVDM_UNIT_CPU_PROFILE, 'spc386');
         assert.equal(env.NTVDM_TEST_TOOLCHAINS, undefined);

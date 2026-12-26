@@ -24,6 +24,7 @@ export function checkedPath(value, { buildOnly = false, mkdir = false, cache = f
     const base = underneath(build, file) ? build : !buildOnly && underneath(short, file) ? short : null;
     assert(base, 'Output outside build and short scratch roots: ' + file);
     const parts = path.relative(base, file).split(path.sep).filter(Boolean);
+    assert(parts[0]?.toLowerCase() !== 'fixtures', 'Read-only build inputs');
     assert(cache || !['.ninja', '.ccache', '.tools'].includes(parts[0]?.toLowerCase()), 'Protected build cache');
     assert(parts.every(p => !/[<>:"|?*\x00-\x1f]|[. ]$|^(?:con|nul|aux|prn|com[0-9]|lpt[0-9])(?:\.|$)/i.test(p)), 'Invalid output name');
     let cursor = base === build ? repo : path.parse(short).root;

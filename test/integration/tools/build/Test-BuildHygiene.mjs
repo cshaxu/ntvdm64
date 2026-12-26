@@ -83,6 +83,7 @@ fs.unlinkSync(unknown);
 check(clearBuildOutput({ target: target.slice(1), inventory: true }).filter(row => row.Kind === 'ReviewRequired').length === 1,
     'inventory identifies the exact sensitive file');
 for (const entry of ['build/../assets', 'C:/Windows', 'build/.ninja', 'build/.ninja/msvc-x86-release',
+    'build/fixtures', 'build/Fixtures/vdmboot/95',
     'build/.ccache', 'build/.ccache/tmp', 'build/.tools', 'build/*', 'build/.ninja.', 'build/.ccache ']) {
     refuses(() => clearBuildOutput({ target: [entry], ownershipManifest }), /required|refused/, 'refuses unsafe path ' + entry);
 }

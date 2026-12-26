@@ -166,13 +166,13 @@ function releaseGuestPath(destination) {
     reserved.delete(destination);
 }
 
-export function removeGuestProbeCopy(destination, task, source, { local = false } = {}) {
+export function removeGuestProbeCopy(destination, task, source) {
     const mapped = mappedInstall.test(destination);
     const slot = mapped ? path.dirname(destination) : destination;
     if (!fs.existsSync(slot)) return releaseGuestPath(destination);
     const root = fs.realpathSync(slot);
     const evidence = fs.realpathSync(task);
-    const temporary = local ? path.join(process.env.LOCALAPPDATA, 'Temp') : shortRoot();
+    const temporary = shortRoot();
     const same = (a, b) => a.toLowerCase() === b.toLowerCase();
     const relative = path.relative(temporary, root);
     if (source) assert(!same(fs.realpathSync(source), mapped ? path.join(root, "WINDOWS") : root), 'Refuse cleanup of the guest source');
@@ -324,8 +324,8 @@ async function prepareReserved({ Version, DriverImage, OutputRoot, InstanceDrive
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
     if (process.argv[2] === 'cleanup') {
-        const { Destination, Task, Source, Local = '0' } = fixtureOptions(['Destination', 'Task', 'Source'], ['Local'], process.argv.slice(3));
-        removeGuestProbeCopy(Destination, Task, Source, { local: Local === '1' });
+        const { Destination, Task, Source } = fixtureOptions(['Destination', 'Task', 'Source'], [], process.argv.slice(3));
+        removeGuestProbeCopy(Destination, Task, Source);
         process.exit(0);
     }
     const options = fixtureOptions(['Version', 'DriverImage', 'InstallSource', 'OutputRoot'],

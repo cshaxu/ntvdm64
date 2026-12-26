@@ -892,6 +892,14 @@ old compiler launchers. Direct cmake --build must obey the same routing;
 statistics explicitly select this repository's cache. Existing source-owner
 generators reuse that configuration, not another preset parser or validator.
 
+All project build and test assets, temporary files and evidence must stay
+under the checkout build tree or O:/tmp/n64. Never create staging directories
+on the host system drive. Bind TMP, TEMP and TMPDIR before launching tools.
+Guest paths inside a private disk are separate from physical host paths.
+Protect build/fixtures as persistent input. It holds read-only VDMBOOT
+baselines and verified local evidence archives. Never target it as output
+or clear it as scratch. Preserve personal installations and installed tools.
+
 The provisioned Open Watcom compiler under build/.tools is also persistent.
 Do not use it to store task output.
 
@@ -925,8 +933,8 @@ checking ownership, directory identity and applicable process checks.
 Unknown ownership, unsafe contents and unreviewed receipts stop reuse.
 Within one runtime batch overwrite matching package files in place,
 truncate shorter replacements and discard obsolete files and results.
-Remove remaining parked inputs when the batch exits. The explicit Win31
-local-drive control alone still needs its owned C: temporary witness.
+Remove remaining parked inputs when the batch exits. The Win31 physical system-drive control
+is disabled under this storage policy. A mapped drive does not qualify it.
 Preserve required fresh run IDs, sealed receipts, rollback inputs and
 guest path constraints. If a runner requires an empty directory, clean
 and reuse the owned path when allowed. Never accept stale output as a

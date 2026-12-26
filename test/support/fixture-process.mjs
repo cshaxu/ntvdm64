@@ -10,6 +10,23 @@ export { buildOwnedPath, withScratchDirectory, scratchDirectory, shortRoot, shor
 
 export const repo = path.resolve(fileURLToPath(new URL('../../', import.meta.url)));
 
+// Direct Node probes and explicit logon environments can bypass the CMD entry.
+const scratch = checkedPath(path.join(repo, 'build/current'), { mkdir: true });
+function tempPaths(env) {
+    const candidate = env.TMP || env.TEMP || env.TMPDIR;
+    let dir = scratch;
+    if (candidate && candidate !== scratch && path.isAbsolute(candidate)) {
+        try {
+            const local = checkedPath(candidate);
+            if (fs.statSync(local, { throwIfNoEntry: false })?.isDirectory()) dir = local;
+        } catch (error) {
+            if (error.code !== 'ERR_ASSERTION') throw error;
+        }
+    }
+    return { TMP: dir, TEMP: dir, TMPDIR: dir };
+}
+Object.assign(process.env, tempPaths(process.env));
+
 export function fixtureOptions(required, optional = [], args = process.argv.slice(2)) {
     const result = {};
     for (let index = 0; index < args.length; index += 2) {
@@ -20,7 +37,7 @@ export function fixtureOptions(required, optional = [], args = process.argv.slic
         });
         if (!key || !args[index + 1] || Object.hasOwn(result, key)) throw new Error('Invalid fixture option: ' + args[index]);
         result[key] = args[index + 1];
-        if (['OutputRoot', 'LogRoot', 'WorkRoot', 'BuildRoot', 'Out'].includes(key))
+        if (['OutputRoot', 'LogRoot', 'WorkRoot', 'BuildRoot', 'RunRoot', 'TempRoot', 'Out'].includes(key))
             checkedPath(result[key], { cache: true });
     }
     for (const key of required) if (!Object.hasOwn(result, key)) throw new Error('Missing required fixture option: ' + key);
@@ -226,6 +243,8 @@ export async function runOwned(file, args, {
     try {
         if (stderr !== undefined) errorOutput = fs.openSync(stderr, flags);
         if (stdin !== undefined) input = fs.openSync(stdin, 'r');
+        if (env.TMP !== scratch || env.TEMP !== scratch || env.TMPDIR !== scratch)
+            env = { ...env, ...tempPaths(env) };
         child = spawn(file, args, {
             cwd, env, windowsHide: true, windowsVerbatimArguments,
             stdio: [input ?? 'ignore', output, errorOutput ?? output]

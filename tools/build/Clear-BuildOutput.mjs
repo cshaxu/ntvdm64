@@ -4,7 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const repository = path.resolve(fileURLToPath(new URL('../../', import.meta.url)));
-const persistent = new Set(['.ninja', '.ccache', '.tools']);
+const persistent = new Set(['.ninja', '.ccache', '.tools', 'fixtures']);
 const generated = new Set('obj o lib a pdb map res ilk exp tlog log txt json jsonl csv tsv xml html png jpg bmp etl dmp ninja cmd bat ps1 mjs js py c h cpp def rsp exe dll manifest err out'.split(' '));
 const sha256 = input => createHash('sha256').update(input).digest('hex').toUpperCase();
 const windowsTicks = stat => stat.mtimeNs / 100n + 621355968000000000n;

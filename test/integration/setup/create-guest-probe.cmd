@@ -2,12 +2,11 @@
 setlocal EnableExtensions DisableDelayedExpansion
 if "%~2"=="" exit /b 2
 if not "%~4"=="" exit /b 2
-if not "%~3"=="" if not "%~3"=="--local" exit /b 2
+if not "%~3"=="" exit /b 2
 for %%I in ("%~dp0..\..\..") do set "repo=%%~fI"
 set "target=%~f1"
 set "owner=%~f2"
 set "temporary=O:\tmp\n64"
-if "%~3"=="--local" set "temporary=%LOCALAPPDATA%\Temp"
 set "invalid="
 for /f "delims=abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-." %%I in ("%~nx1") do set "invalid=1"
 for %%I in ("%target%\..") do if /i not "%%~fI"=="%temporary%" set "invalid=1"

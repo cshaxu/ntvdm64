@@ -233,8 +233,8 @@ into an owned stage. It types the directory and Setup commands and accepts
 the initial routine disk check. Inspect the private desktop through the
 test input and display tools. A warm reboot must return 35. If Setup has marked Restart=Passed but the
 worker did not return 35, the unsynchronized copy is diagnostic only.
-The same applies to failed continuation boots. The private temporary
-directory is recorded in unsynchronized.json. Do not publish its contents. Supply
+The same applies to failed continuation boots. The private RunRoot/unsynchronized
+copy stays with its unsynchronized.json receipt. Do not publish its contents. Supply
 -Installed with the previous installed directory instead of -DosRoot and
 -Kit on subsequent boots. A restart receipt alone does not qualify a
 complete installation. Do not submit private media, keys or screenshots.

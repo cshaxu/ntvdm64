@@ -464,20 +464,23 @@ if not "%errorlevel%"=="0" exit /b %errorlevel%
 cmake --build "%NTVDM_ROOT%\build\.ninja\msvc-x86-release\worker" --target %TARGET%
 exit /b %errorlevel%
 :worker_existing
-if not exist "%~3\CMakeCache.txt" exit /b 2
-cmake --build "%~3" --target %TARGET%
-exit /b %errorlevel%
+if "%~3"=="" exit /b 2
+set "GRAPH=%~f3"
+goto existing_graph
 :controls
 cmake -S "%NTVDM_ROOT%\tools\build\wow-controls" -B "%NTVDM_ROOT%\build\.ninja\msvc-x86-release\call-boundaries-native" -G Ninja -DCMAKE_BUILD_TYPE=Release -DNTVDM_USE_CCACHE=ON
 if errorlevel 1 exit /b %errorlevel%
 cmake --build "%NTVDM_ROOT%\build\.ninja\msvc-x86-release\call-boundaries-native" --target %TARGET%
 exit /b %errorlevel%
 :wowcallback
-set "CALLBACK_ROOT=%~3"
-if not defined CALLBACK_ROOT set "CALLBACK_ROOT=%NTVDM_ROOT%\build\.ninja\msvc-x86-release\wow32"
-if not exist "%CALLBACK_ROOT%\CMakeCache.txt" exit /b 2
+set "GRAPH=%~f3"
+if "%~3"=="" set "GRAPH=%NTVDM_ROOT%\build\.ninja\msvc-x86-release\wow32"
 for %%I in (contracts missing duplicate) do if "%TARGET%"=="crt-%%I" set "TARGET=lib-win32-test-crt-compat-%%I"
-cmake --build "%CALLBACK_ROOT%" --target %TARGET%
+:existing_graph
+if not exist "%GRAPH%\CMakeCache.txt" exit /b 2
+cmake "-DEXISTING_GRAPH=%GRAPH%" -P "%NTVDM_ROOT%\tools\build\OutputPath.cmake"
+if errorlevel 1 exit /b 2
+cmake --build "%GRAPH%" --target %TARGET%
 exit /b %errorlevel%
 :inputtests
 call :product_graph x86

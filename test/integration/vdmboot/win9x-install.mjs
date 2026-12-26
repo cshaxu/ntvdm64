@@ -148,7 +148,7 @@ await withEvidence('win9x',RunRoot,async logs=>{
             const setupLog=path.join(c,'SETUPLOG.TXT');
             if (status!==35 && fs.existsSync(setupLog) && (Installed ||
                 /^(?:Restart=Passed|重新启动=成功)\s*$/im.test(new TextDecoder('gbk').decode(fs.readFileSync(setupLog))))) {
-                const diagnostic=fs.mkdtempSync(path.join(os.tmpdir(),'vdmboot-unsynchronized-'));
+                const diagnostic=path.join(logs,'unsynchronized');
                 writeJson(path.join(logs,'unsynchronized.json'),{status,diagnostic});
                 fs.cpSync(c,diagnostic,{recursive:true,preserveTimestamps:true});
             }

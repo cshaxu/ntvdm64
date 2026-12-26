@@ -16,6 +16,7 @@ test('output scope rejects escape, cache pollution, junctions and hard links bef
             path.join(root, 'NUL.txt'), path.join(root, 'result:stream'), path.join(root, 'result.')])
             assert.throws(() => checkedPath(file));
         assert.throws(() => buildOwnedPath(path.join(repo, 'build/.ninja/foreign')));
+        assert.throws(() => checkedPath(path.join(repo, 'build/Fixtures/foreign'), { cache: true }));
         const sentinel = path.join(root, 'keep.txt');
         const link = path.join(root, 'link');
         const alias = path.join(root, 'alias');

@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { buildFixture, fixtureOptions, hashFile, repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
+import { checkedPath } from '../../support/output-path.mjs';
 import { prepareGuestProbeCopy, removeGuestProbeCopy } from '../prepare-guest-probe-copy.mjs';
 import { runGuestCommand, runPreparedWindowsDesktop } from '../run-prepared-windows-desktop.mjs';
 import { buildVmIdentity } from './build-vm-identity.mjs';
@@ -42,6 +43,7 @@ function readOptions(argv) {
 }
 
 function validate(input) {
+    assert(!input.LocalDirectoryControl, 'LocalDirectoryControl is disabled because it requires a physical C: witness');
     const o = { ...input };
     o.GuestCodepage = Number(o.GuestCodepage ?? 0);
     o.RuntimeCase = (o.RuntimeCase ?? '386-dosonly0').toLowerCase();
@@ -132,7 +134,6 @@ function validate(input) {
     assert(!o.ConsumeKeyboard || o.BlockedKeyboard, 'Consumption witness requires blocked keyboard calibration');
     assert(!o.DirectoryPair || !(o.Continuation || o.RetirementDriver || o.DosWitnessImage || o.Keyboard || o.Reuse),
         'DirectoryPair needs the ordinary two-VM identity witness');
-    assert(!o.LocalDirectoryControl || o.Continuation || o.DirectoryPair, 'Local directory control requires a directory witness');
     o.PackageRoot = fs.realpathSync(o.PackageRoot);
     o.Observer = fs.realpathSync(o.Observer);
     return o;
@@ -167,7 +168,7 @@ function observationEnvironment(o, task) {
         FillApplication: 'FILL_APPLICATION', InterruptObserver: 'INTERRUPT_OBSERVATION', BlockedKeyboard: 'BLOCKED_KEYBOARD',
         ConsumeKeyboard: 'CONSUME_KEYBOARD', VideoApplication: 'VIDEO_APPLICATION', VideoDistinctFonts: 'VIDEO_DISTINCT_FONTS',
         DeferredContinuation: 'CONTINUATION_DEFER', DirectoryNetCds: 'DIRECTORY_NETCDS', DirectorySnapshotControl: 'DIRECTORY_SNAPSHOT',
-        LocalDirectoryControl: 'CONTINUATION_LOCAL', DosWitnessImage: 'SCREEN_UNSEEDED'
+        DosWitnessImage: 'SCREEN_UNSEEDED'
     };
     for (const [key, name] of Object.entries(flags)) if (o[key]) env['MVDM_' + name] = '1';
     if (o.InitializationFailure) env.MVDM_INIT_FAILURE_REPORT = path.join(task, 'initialization-rollback.bin');
@@ -220,7 +221,7 @@ async function prepareWitness(o, dest, task, directoryRoot) {
             let directory = patch('');
             if (o.NativeGuestDirectoryRoot) {
                 directory = path.win32.join(o.NativeGuestDirectoryRoot, 'V' + role);
-                const hostDirectory = path.join(o.NativeHostDirectoryRoot, 'V' + role);
+                const hostDirectory = checkedPath(path.join(o.NativeHostDirectoryRoot, 'V' + role));
                 assert(fs.readFileSync(path.join(hostDirectory, 'OWN.TXT'), 'utf8') === role &&
                     !fs.existsSync(path.join(hostDirectory, 'CWD.OK')), 'Fresh supplied native cwd witness required');
             } else if (o.DirectoryPair || (o.Continuation && !o.DirectorySnapshotControl)) {
@@ -286,16 +287,8 @@ export async function runWin31Identity(options) {
     const copy = await prepareGuestProbeCopy({ ...o, Version: '31' });
     const { Destination: dest, Task: task, Source: source, Original: original } = copy;
     const patch = name => path.join(dest, 'PATCH', name), out = name => path.join(task, name);
-    let local;
     try {
-        let directoryRoot = patch('');
-        if (o.LocalDirectoryControl) {
-            directoryRoot = path.join(process.env.LOCALAPPDATA, 'Temp', path.basename(dest));
-            assert(/^C:\\/i.test(directoryRoot) && directoryRoot.length <= 55 && !fs.existsSync(directoryRoot),
-                'Fresh short C: temporary directory required');
-            await runGuestCommand('create-guest-probe', [directoryRoot, task, '--local'], task, 'local-probe.log');
-            local = directoryRoot;
-        }
+        const directoryRoot = patch('');
         const bindPair = await prepareWitness(o, dest, task, directoryRoot);
         const runtimeWatch = o.LifecycleAction ? watchWin31Lifecycle({
             observer: o.Observer, install: dest, application: fs.realpathSync(o.OrderedCommandImage),
@@ -321,8 +314,7 @@ export async function runWin31Identity(options) {
             for (const row of original) assert.equal(hashFile(source + row.path), row.sha256, 'Original changed: ' + row.path);
             fs.writeFileSync(out('original-unchanged.txt'), 'Original Windows installation bytes verified unchanged\n');
         } finally {
-            try { removeGuestProbeCopy(dest, task, source); }
-            finally { if (local) removeGuestProbeCopy(local, task, source, { local: true }); }
+            removeGuestProbeCopy(dest, task, source);
         }
     }
 }
