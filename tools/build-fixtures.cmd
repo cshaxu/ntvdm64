@@ -496,7 +496,7 @@ exit /b %errorlevel%
 :message_native
 call :product_graph %~1 outer
 if not "%errorlevel%"=="0" exit /b %errorlevel%
-cmake --build "%NTVDM_ROOT%\build\.ninja\msvc-%~1-release" --target %TARGET% --parallel 8
+cmake --build "%NTVDM_ROOT%\build\.ninja\msvc-%~1-release" --target %TARGET%
 exit /b %errorlevel%
 :lifecycle
 if not exist "%NTVDM_ROOT%\build\.ninja\msvc-x86-release\wow32\CMakeCache.txt" (
@@ -509,8 +509,8 @@ cmake --build "%NTVDM_ROOT%\build\.ninja\msvc-x86-release\worker" --target %LIFE
 if errorlevel 1 exit /b %errorlevel%
 :lifecycle_configure
 set "LIFECYCLE_DIR=%NTVDM_ROOT%\build\.ninja\msvc-x86-release\wow-lifecycle"
-cmake -S "%NTVDM_ROOT%\tools\build\wow32" -B "%LIFECYCLE_DIR%" -G Ninja -DCMAKE_BUILD_TYPE=Release "-DNTVDM_REPO=%NTVDM_ROOT%" "-DNTVDM_PARENT_IMPORT_LIBRARY=%NTVDM_ROOT%\build\.ninja\msvc-x86-release\worker\ntvdm.lib" -DNTVDM_LIFECYCLE_FIXTURES=ON
-if errorlevel 1 exit /b %errorlevel%
+cmake "-DFIXTURE_BUILD=%LIFECYCLE_DIR%" "-DFIXTURE_TARGET=%TARGET%" -P "%NTVDM_ROOT%\tools\build\BuildFixtureGraph.cmake"
+exit /b %errorlevel%
 cmake --build "%LIFECYCLE_DIR%" --target %TARGET%
 exit /b %errorlevel%
 

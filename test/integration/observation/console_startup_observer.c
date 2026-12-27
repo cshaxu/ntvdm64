@@ -4472,8 +4472,20 @@ managed_close_done: ;
     GetExitCodeProcess(child.hProcess, &exit_code);
     /* Let normal worker teardown complete before measuring residual Console
      * attachments. Do not kill a worker to manufacture an empty Console. */
-    if (wait_status == WAIT_OBJECT_0 && post_exit_observation_ms)
-        Sleep(post_exit_observation_ms);
+    if (wait_status == WAIT_OBJECT_0 && post_exit_observation_ms) {
+        char name[96];
+        DWORD length = GetEnvironmentVariableA("MVDM_OBSERVER_POST_EXIT_GATE", name, sizeof(name));
+        if (length) {
+            /* The UI witness can arrive before or after the shell exits. */
+            HANDLE gate = length < sizeof(name) && test_event_base(name) ?
+                OpenEventA(SYNCHRONIZE, FALSE, name) : NULL;
+            DWORD started = GetTickCount();
+            if (!gate || WaitForSingleObject(gate, post_exit_observation_ms) != WAIT_OBJECT_0)
+                report_failed = 1;
+            post_exit_observation_ms = GetTickCount() - started;
+            if (gate) CloseHandle(gate);
+        } else Sleep(post_exit_observation_ms);
+    }
     if (scripted_console_input) {
         scripted_console_input_remaining_known =
             GetNumberOfConsoleInputEvents(input,

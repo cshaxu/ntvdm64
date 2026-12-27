@@ -172,3 +172,11 @@ Keep four slots. Deliver each P separately.
 P24 exercise DOS4GW using short staged PIF inputs under a long report root.
 P25 require guest consumption of both Win3 editor commands before changing
 focus. Retain all existing editor, input, return and installation checks.
+
+## S8 Combined Medium
+
+P1 close S7 and reconcile the inventory. P2 bound graph preparation and
+reuse per-run toolchains, environment and private desktop checks.
+P3 retain each WOW lifetime witness under the common slot budget and
+release mixed shell observation on visible window confirmation.
+P4 run Medium, reconcile all groups, report timing and verify delivery.

@@ -275,6 +275,11 @@ export function verifyFixtureReceipt(key, prior, current) {
     return { ...prior, reused: key };
 }
 
+// Take private inputs before any native observer or guest can inherit them.
+export const testLogon = process.env.NTVDM_TEST_LOGON;
+export const desktopReport = process.env.NTVDM_TEST_DESKTOP;
+delete process.env.NTVDM_TEST_LOGON;
+delete process.env.NTVDM_TEST_DESKTOP;
 const receipts = process.env.NTVDM_TEST_FIXTURES;
 const prepared = JSON.parse(receipts ?? '{}');
 delete process.env.NTVDM_TEST_FIXTURES;
@@ -326,7 +331,8 @@ export async function runOwned(file, args, {
     if (inherited && file === process.execPath && env === process.env && args[0]?.endsWith('.mjs') &&
         path.resolve(args[0]).startsWith(path.join(repo, 'test') + path.sep)) {
         args = ['--import', import.meta.url, ...args];
-        env = { ...env, NTVDM_TEST_TOOLCHAINS: inherited, NTVDM_TEST_FIXTURES: receipts };
+        env = { ...env, NTVDM_TEST_TOOLCHAINS: inherited, NTVDM_TEST_FIXTURES: receipts,
+            NTVDM_TEST_LOGON: testLogon, NTVDM_TEST_DESKTOP: desktopReport };
     }
     const started = new Date().toISOString();
     const flags = overwrite ? 'w' : 'wx';

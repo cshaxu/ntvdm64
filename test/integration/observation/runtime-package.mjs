@@ -5,7 +5,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
-import { cmdLine, hashFile, repo, runOwned } from '../../support/fixture-process.mjs';
+import { cmdLine, desktopReport, hashFile, repo, runOwned } from '../../support/fixture-process.mjs';
 import { packageComponents as components, readPackageManifest } from '../../support/package-manifest.mjs';
 
 export function packageBinaryRoot(root) {
@@ -195,9 +195,6 @@ export function saveRuntimeManifest(root, output) {
     verifiedPackageManifest(root);
     fs.copyFileSync(path.join(root, 'product-system32-manifest.json'), output, fs.constants.COPYFILE_EXCL);
 }
-
-const desktopReport = process.env.NTVDM_TEST_DESKTOP;
-delete process.env.NTVDM_TEST_DESKTOP;
 
 export function reuseDesktopPreflight(mask) {
     if (!desktopReport) return false;

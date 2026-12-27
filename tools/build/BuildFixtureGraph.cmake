@@ -61,6 +61,10 @@ elseif(ADDON_GRAPH)
     # The same four COM fixtures run under Unicorn and the guest CPU.
     set(FIXTURE_TARGET all mouse101-M101TEST.COM mouse30-M31TEST.COM mouse30-M31REENT.COM mouse30-M31PM.COM)
   endif()
+elseif(FIXTURE_TARGET MATCHES "^wow-lifecycle-(task-order|window-borrow)$")
+  set(source "${CMAKE_CURRENT_LIST_DIR}/wow32")
+  set(options "-DNTVDM_REPO=${checkout}" "-DNTVDM_PARENT_IMPORT_LIBRARY=${cache}/msvc-x86-release/worker/ntvdm.lib"
+    -DNTVDM_LIFECYCLE_FIXTURES=ON)
 elseif(FIXTURE_TARGET STREQUAL "all" OR FIXTURE_TARGET STREQUAL "guest-tree-copy")
   set(source "${CMAKE_CURRENT_LIST_DIR}/native")
   find_program(stage_node node REQUIRED)

@@ -44,6 +44,7 @@ test('standalone and nested test lifetimes, retry and final delivery cleanup', (
         write(at('backup/0'), 'original');
         // A different run ID must not let a second suite bypass the shared budget.
         write(path.join(cwd, 'busy.cmake'), [
+            'unset(ENV{NTVDM_DELIVERY_TEST_ROOT})',
             'file(LOCK "scratch/current/locks/integration-suite.lock" GUARD PROCESS TIMEOUT 0)',
             'execute_process(COMMAND "${CMAKE_COMMAND}" -DLEVEL=L0 -DRUN=other -P tools/build/Test.cmake',
             '  RESULT_VARIABLE status ERROR_VARIABLE message)',

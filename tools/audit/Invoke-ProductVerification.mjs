@@ -205,11 +205,11 @@ if (wants('nested-recovery')) workerTargets.push('ntvwm-surviving-client-test.ex
 if (wants('dos-guest-state')) workerTargets.push('ntvwm-geometry-handoff-probe.exe');
 if (wants('dos-redirector-netapi')) workerTargets.push('remote-provider-test.exe');
 if (needVersions) serviceTargets.push('version-negatives');
-async function prepareGraph(arch, graph, targets) {
+const prepareGraph = limitGates(async (arch, graph, targets) => {
     if (!targets.length) return;
     const result = await buildUnitTargets(arch, graph, targets, report('prepare-' + graph + '-' + arch));
     assert.equal(result.exit, 0, 'Fixture build failed: ' + graph);
-}
+}, gateLimit);
 await join([
     prepareGraph('x86', 'worker', [...new Set(workerTargets)]),
     prepareGraph('x64', 'service', serviceTargets),
@@ -386,7 +386,7 @@ async function runDesktopGates(gate) {
 
 async function runStorageGates(gate) {
     await gate('guest-lfn', async () => {
-        await node(integration + 'verify-guest-lfn.mjs', [...sourceArgs, '--build-root', report('guest-lfn')]);
+        await node(integration + 'verify-guest-lfn.mjs', [...sourceArgs, '--build-root', report('guest-lfn')], {}, 'x64');
     });
 }
 
@@ -395,23 +395,28 @@ async function runAudioGates(gate) {
     await gate('dos-audio', () => node(integration + 'verify-guest-audio-output.mjs',
         [...sourceArgs, '--case', 'dosaudio', '--build-root', report('dos-audio')], {}, 'x64'));
     await gate('guest-audio', async () => {
-        await node(integration + 'verify-guest-audio-output.mjs', [...sourceArgs, '--case', 'media', '--build-root', report('audio-output')]);
-        await node(integration + 'verify-win16-multimedia-timer-probe.mjs', [...sourceArgs, '--build-root', report('audio-timer')]);
+        await node(integration + 'verify-guest-audio-output.mjs', [...sourceArgs, '--case', 'media', '--build-root', report('audio-output')], {}, 'x64');
+        await node(integration + 'verify-win16-multimedia-timer-probe.mjs', [...sourceArgs, '--build-root', report('audio-timer')], {}, 'x64');
     });
 }
 
 async function runProductGates(gate, runtime, binary, controlled) {
     if (Suite === 'Control') return;
-    await gate('wow-frontiers', async () => {
-        await node('test/integration/observation/observe-wow-frontiers.mjs', [
-            ...observerArgs, '--window-observer', WindowObserver, '--prefix', 'wow-restored', '--package-root', runtime,
-            '--process-package-root', runtime, '--log-root', log, '--wait-target', '1'
-        ], { env: { ...controlled, MVDM_OBSERVER_SHORT_HISTORY: '1' }, timeout: 480000 });
+    await gate('wow-frontiers', async lease => {
         const signatures = {
             winmine: /visible=1 class=(?:00C900A800C000D7 text=00C900A800C000D7|004D0069006E00650073007700650065007000650072 text=004D0069006E00650073007700650065007000650072)/,
             sol: /visible=1 class=(?:005300740061007400690063 text=(?:00C400DA00B400E600B200BB00B900BB|004F007500740020006F00660020006D0065006D006F00720079)|0053006F006C006900740061006900720065 text=0053006F006C006900740061006900720065)/,
             write: /visible=1 class=(?:005300740061007400690063 text=004E006F0074[0-9A-F]+|004D005300570052004900540045005F004D0045004E0055 text=005700720069007400650020002D002000280055006E007400690074006C006500640029)/
         };
+        // One physical stage and observer per application. The parent
+        // waits without occupying a slot, including on a one-slot run.
+        await join(Object.keys(signatures).map(guest => lease(() =>
+            withPhysicalRuntimeStage(sourceRuntime, observer, (root, bin) =>
+                node('test/integration/observation/observe-wow-frontiers.mjs', [
+                    ...observerArgs, '--window-observer', WindowObserver, '--prefix', 'wow-restored',
+                    '--package-root', root, '--guests', guest + '.EXE', '--log-root', log, '--wait-target', '1'
+                ], { env: { ...controlledEnvironment(bin), MVDM_OBSERVER_SHORT_HISTORY: '1' }, timeout: 480000 }),
+            { retireOwnedUsers: true }))));
         const retained = JSON.parse(text(path.join(repo,
             'docs/etc/evidence/t492-s1/s3-wow-native-capture-and-frontiers.json'))).frontiers;
         for (const [guest, pattern] of Object.entries(signatures)) {
@@ -723,7 +728,7 @@ async function runWowControls(gate) {
         await node(integration + 'verify-wow-additional.mjs', [
             ...sourceArgs, '--slots', String(gateWidth('wow-guest-controls')), '--build-root', report('wow-additional'), '--windows-root', systemFile('31', ''),
             '--provider-build-root', path.join(build, '.ninja/msvc-x86-release/wow32')
-        ], { timeout: 900000 });
+        ], { timeout: 900000 }, 'x64');
     });
 }
 
@@ -733,19 +738,19 @@ async function runWowGates(gate) {
         gate('wow-messages', () => node(integration + 'verify-wow-external-native.mjs', [
             ...sourceArgs, '--manifest-path', path.join(sourceRuntime, 'product-system32-manifest.json'),
             '--build-root', report('wow-messages')
-        ], { timeout: 3600000 })),
+        ], { timeout: 3600000 }, 'x64')),
         gate('wow-dde', async () => {
             for (const loss of [false, true]) await node(integration + 'verify-win16-message-probe.mjs', [
                 ...sourceArgs, '--thread-client-view', '--structured-payloads', '--classic-dde',
                 ...(loss ? ['--classic-dde-task-loss'] : []), '--build-root', report(loss ? 'wow-dde-loss' : 'wow-dde')
-            ]);
+            ], {}, 'x64');
             for (const [name, self, words] of [['init',0,0], ['register',0,0], ['register',1,0],
                 ['register',0,1], ['register',1,1]]) await node(integration + 'verify-win16-ddeml-probe.mjs', [
                 ...sourceArgs, '--ddeml-image', systemFile('31', 'SYSTEM/DDEML.DLL'),
                 '--expected-ddeml-sha256', '6D86DE3A979AB3F4EEAC37EBFD8F43B33F7DC80E50EDE7112903E41DA77FC95B',
                 '--case', name, '--self-callback-control', String(self), '--window-word-control', String(words),
                 '--build-root', report(`wow-ddeml-${name}-${self}-${words}`)
-            ]);
+            ], {}, 'x64');
         }),
         gate('wow-window-lifetime', async () => {
             await node(integration + 'observation/verify-wow-creation-boundaries.mjs', [
@@ -756,7 +761,7 @@ async function runWowGates(gate) {
             ], { timeout: 900000 });
             await node(integration + 'verify-win16-shell-hook-probe.mjs', [
                 ...sourceArgs, '--case', 'hook', '--build-root', report('wow-cbt')
-            ]);
+            ], {}, 'x64');
             await node(integration + 'verify-wow-mine-gameplay.mjs', [
                 ...sourceArgs, '--retiring-sibling', '--compiler-driver', path.join(repo, 'tools/build/msvc.cmd'),
                 '--build-root', report('wow-retiring-sibling')
@@ -765,13 +770,13 @@ async function runWowGates(gate) {
         gate('wow-ole-descriptors', () => node(integration + 'verify-win16-shell-hook-probe.mjs', [
             ...sourceArgs, '--case', 'ole-descriptors', '--build-root', report('wow-ole-descriptors'),
             '--provider-build-root', path.join(build, '.ninja/msvc-x86-release/wow32')
-        ], { timeout: 1200000 })),
+        ], { timeout: 1200000 }, 'x64')),
         gate('wow-sol-options', () => node(integration + 'verify-wow-sol-options.mjs', [
             ...sourceArgs, '--build-root', report('sol-options'), '--no-trace', '1'
         ])),
         gate('wow-native-launch', () => node(integration + 'verify-win16-native-launch.mjs', [
             ...sourceArgs, '--build-root', report('wow-native-launch')
-        ])),
+        ], {}, 'x64')),
     ]);
 }
 
@@ -899,6 +904,10 @@ try {
             else if (versions.length) await join(versions.map(install));
             // Each profile owns its own disk. Queue the work, never a parent
             // waiting for its children (a one-slot run must also progress).
+            if (name === 'wow-frontiers') {
+                const lease = run => enqueue(name, run);
+                return executeGate(name, () => perform(lease), null, lease);
+            }
             if (name === 'win3-vdmboot-modes') {
                 // The long 3.1 profile leads. Short profiles yield to relocation.
                 const lease = (run, index = 0) => enqueue(index ? 'win3-mode' : name, run);
@@ -913,7 +922,7 @@ try {
             const begin = performance.now();
             let status = 'failed', failure = null, environmentFailure = null, entered = false;
             try {
-                const shared = (manifest.tiers.L1.includes(name) || manifest.tiers.L3.includes(name) || manifest.tiers.L4.includes(name)) && requirements.includes('private-desktop');
+                const shared = requirements.includes('private-desktop') && !manifest.suites.win9x.includes(name);
                 const desktopOnly = shared && requirements.length === 1;
                 const file = desktopOnly ? 'private-desktop.environment.txt' : name + '.environment.txt';
                 if (desktopOnly) await lease(() => desktopReady ??= preflight(requirements, file));

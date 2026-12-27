@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { freshEvidence, repo, runOwned, writeJson } from '../fixture-process.mjs';
+import { buildRunnerOptions, freshEvidence, repo, runOwned, writeJson } from '../fixture-process.mjs';
 import { workerCpuPlan, unitCpuProfile, unitProductRoot } from './unit-targets.mjs';
 
 const root = freshEvidence('OutputRoot');
+const runner = await buildRunnerOptions(1);
 const primary = unitCpuProfile();
 const secondary = primary === 'spc486' ? 'spc386' : 'spc486';
 async function run(cpu, plan) {
@@ -15,7 +16,8 @@ async function run(cpu, plan) {
         writeJson(file, plan);
         args.push('--cpu-plan', file);
     }
-    const result = await runOwned(process.execPath, args, { env: {...process.env, NTVDM_UNIT_CPU_PROFILE: cpu},
+    const result = await runOwned(process.execPath, [...runner.args, ...args], {
+        env: {...process.env, ...runner.env, NTVDM_UNIT_CPU_PROFILE: cpu},
         stdout: output + '.stdout', stderr: output + '.stderr', timeout: 600000 });
     assert.equal(result.exit, 0, 'Host integration failed, see ' + output + '.stderr');
     const report = JSON.parse(fs.readFileSync(path.join(output, 'timings.json'), 'utf8'));

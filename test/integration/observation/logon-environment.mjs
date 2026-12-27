@@ -3,11 +3,10 @@ import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { writeJson } from '../../support/fixture-process.mjs';
+import { testLogon, writeJson } from '../../support/fixture-process.mjs';
 
 // Do not leave the captured block in the environment inherited by guests.
-const prepared = JSON.parse(process.env.NTVDM_TEST_LOGON || 'null');
-delete process.env.NTVDM_TEST_LOGON;
+const prepared = JSON.parse(testLogon || 'null');
 
 export async function readLogonEnvironment(image, processRecord) {
     const executable = fs.realpathSync(image);

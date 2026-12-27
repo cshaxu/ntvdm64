@@ -119,7 +119,13 @@ export async function verifyEditorFullscreen({ probeRoot, frontend, desktop, pre
     }
     for(const round of [1,2]) {
         await chord();
-        await frame('text','full'+round,seed);
+        const initial=await frame('text','full'+round,seed);
+        if(win3 && seed) {
+            // Alt+Enter can leave EDIT tracking the menu bar. Start the click in the document.
+            if(/Enter=Display Menu/i.test(initial)) await tap(1,escape);
+            if(!/Press ALT to activate menus/i.test(initial))
+                await frame('text','document'+round,/Press ALT to activate menus/i);
+        }
         await click(40,4);
         const until=performance.now()+5000;
         let text;

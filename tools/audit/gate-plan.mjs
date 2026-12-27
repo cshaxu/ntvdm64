@@ -126,7 +126,7 @@ export function fixturePlan({wants, only}, guestCommand) {
     }
     if (wants('wow-sol-options')) x86.push('wow-sol-options');
     if (wants('wow-messages', 'wow-dde', 'guest-audio', 'guest-lfn', 'dos-guest-state', 'modern-edit-return', 'ntvdmd-live', 'host-tools', 'dos-audio',
-        'wow-ole-descriptors', 'wow-native-launch', 'wow-guest-controls', 'keyb-tsr-exit')) x64.push('logon-environment');
+        'wow-ole-descriptors', 'wow-window-lifetime', 'wow-native-launch', 'wow-guest-controls', 'keyb-tsr-exit')) x64.push('logon-environment');
     if (wants(...editors3x, ...editors9x)) x64.push('win31-probe-paths');
     if (wants('guest-audio', 'dos-audio', 'win31-vdmboot-windowed-editors', ...editors9x)) x64.push('audio-output-observer');
     if (wants('host-handoff', 'host-batch')) {

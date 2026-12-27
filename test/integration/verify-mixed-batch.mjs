@@ -10,7 +10,7 @@ import { assertBatchJournal } from '../support/batch-journal.mjs';
 import { buildOwnedPath, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
 import { inspectPhysicalRuntimeStage, requirePrivateDesktop, retirePhysicalRuntimeUsers, findWorkers,
     saveRuntimeManifest, withPhysicalRuntimeStage } from './observation/runtime-package.mjs';
-import { withTestEventGroup } from './observation/test-input-event.mjs';
+import { withTestEventGroup, withTestInputEvent } from './observation/test-input-event.mjs';
 
 const named = [];
 let typeahead = false;
@@ -121,7 +121,7 @@ try {
         for (const mode of modes) for (const shell of shells) for (const group of groups) {
             const kind = group[0];
             if (kind === 'Native' && shell === 'COMMAND') continue; // START belongs to native CMD.
-            const run = async (event, event2) => {
+            const run = async (event, event2, windowGate) => {
                 const id = randomUUID().slice(0, 8);
                 const label = [shell, mode, ...group].join('-');
                 const dir = path.join(fixture, 'case' + results.length);
@@ -173,7 +173,11 @@ try {
                     if (native) assert.equal(machine(command), shell === 'CMD64' ? 0x8664 : 0x14c, 'Real CMD image machine mismatch');
                     const target = native && shell === 'CMD64' && machine(launcher) === 0x14c
                         ? path.join(windir, 'Sysnative/cmd.exe') : native ? command : path.join(binary, 'COMMAND.COM');
-                    const env = { ...baseEnv, MVDM_OBSERVER_POST_EXIT_MS: kind === 'Wow' ? '5000' : '0' };
+                    const env = { ...baseEnv };
+                    if (windowGate) {
+                        env.MVDM_OBSERVER_POST_EXIT_MS = '5000';
+                        env.MVDM_OBSERVER_POST_EXIT_GATE = windowGate.name;
+                    }
                     if (!typeahead) env.MVDM_OBSERVER_MILESTONE_INPUT = '1';
                     if (mode === 'Window') env.MVDM_OBSERVER_WINDOW_INPUT = '1';
                     const commands = scripts.map(({ main }) => local ? path.basename(main) : main);
@@ -202,6 +206,7 @@ try {
                             }
                             fs.writeFileSync(out(label + '-windows.txt'), wowWindows);
                             assert.match(wowWindows, minesWindow, 'The actual Mines UI did not start');
+                            await windowGate.release();
                         }
                         const { receipt, error } = await observed;
                         if (error) throw error;
@@ -249,6 +254,7 @@ try {
             const suffixes = ['R', 'G', 'D'];
             if (kind === 'Native') await withTestEventGroup(observer, suffixes, first =>
                 withTestEventGroup(observer, suffixes, second => run(first, second)));
+            else if (kind === 'Wow') await withTestInputEvent(observer, gate => run('', '', gate));
             else await run('', '');
         }
         for (const { Name, Sha256 } of identity) assert.equal(hashFile(path.join(binary, Name)), Sha256, 'Runtime changed: ' + Name);
