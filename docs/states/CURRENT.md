@@ -8,16 +8,16 @@
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T519 S7 P22, Ordinary |
+| Identifier Mode | Numeric T519 S7 P23, Ordinary |
 | Candidate Proposal | [Suites](../proposals/proposal-integration-suites-001.md) |
 | Admission And Approval | Owner closed S6 and approved S7 P1-P16 and continued L4 analysis and optimization. |
-| Objective | Isolate boot delay and measure individual DOS EXEC intervals in the existing L4 probe. |
-| Non-goals | No other tiers, new product edits or public imports. Owner approved full addon publication after isolated verification. |
+| Objective | Check media staging and rerun L0 through L4 separately on the pushed revision. |
+| Non-goals | No L5, new product edits or public imports. Owner approved full addon publication after isolated verification. |
 | Reference Baseline | S6 package 97FC3D3C and configured VDMBOOT fixtures |
 | Files And ABI Surface | L4 tests, fixtures, orchestration and evidence. No product ABI change. |
 | Applicable Rules | SoftPC Corpus and eight quality checks. |
-| Verification | L4 only. Four slots. No coverage reductions. |
-| Expected Markers | Six L4 gate receipts or exact failures. |
+| Verification | Owner requested L0 through L4 after push. Four slots. No coverage reductions. |
+| Expected Markers | Timed L0 through L4 receipts or exact failures. |
 | Asset Needs | temp.ini, fixtures and caches. |
 | Reporting Requirements | Per-group coverage, builds, boots, timings and cost estimates. |
 | Stop Conditions | Report unresolved regressions. |
