@@ -2,32 +2,47 @@
 
 ## Current Work
 
-**Active: M0 T519 S1** Integration inventory and storage audit
+**Active: M0 T519 S5** L2 WOW
 
 ## Active Packet
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T519 S1 P1–P3, Ordinary |
+| Identifier Mode | Numeric T519 S5 P1, Ordinary |
 | Candidate Proposal | [Suites](../proposals/proposal-integration-suites-001.md) |
-| Admission And Approval | Owner approved audit and immediate system-drive cleanup. |
-| Objective | Classify all gates, variants, costs and resource conflicts. |
-| Non-goals | No tier rollout, production change, driver retirement or import. |
-| Reference Baseline | f157be230b, t518s12b. |
-| Files And ABI Surface | Docs, storage paths in runners and their tests. No ABI change. |
-| Applicable Rules | Evidence retention, output ownership and isolation. |
-| Verification | Reconcile receipts, inspect scripts and verify relocated data. |
-| Expected Markers | Counted rows, gaps and independently checked copies. |
-| Asset Needs | build and O:/tmp/n64 only. |
-| Reporting Requirements | Separate measured time, projected cost and unrun cases. |
-| Stop Conditions | No loss of evidence or user assets. |
-| Exit Criteria | Review plan with owner before changing selection. |
+| Admission And Approval | P16–P19 → S5–S8. |
+| Objective | Audit WOW scheduling. |
+| Non-goals | No Medium run. |
+| Reference Baseline | s4p7b, s4p15n |
+| Files And ABI Surface | Tests and plans only. |
+| Applicable Rules | Eight quality rules. |
+| Verification | Audit first, then L2 only. |
+| Expected Markers | 19 L2 groups. |
+| Asset Needs | temp.ini and caches. |
+| Reporting Requirements | Builds, launches, waits, time. |
+| Stop Conditions | Preserve coverage and isolation. |
+| Exit Criteria | L2 receipts, peak at most four. |
 | Original Owner Request | [Plan](../etc/operations/t519-integration-suites.md) |
-| Similar-Issue Sweep | Inspect unregistered runners, child temp roots and fixtures. |
+| Similar-Issue Sweep | Mixed cases and inner queues. |
 
-P1 admitted at 515c882a4e. P2 [asset migration](../etc/evidence/t519-s1-storage.md).
-P2 pushed at 1ebc14ea61. P3 [coverage and cost](../etc/evidence/t519-s1.md)
-awaits owner review. The owner authorizes stopping affected NTVDM instances for this T.
+## S4 Closure Record
+
+[Medium](../etc/evidence/t519-s4-medium.md) P7.
+[P15 L1](../etc/evidence/t519-s4-l1.md) 19/19 in 147.698 s, peak 4.
+S8 owns P10 and Medium. S2–S4 code delivery pending.
+
+## S3 Closure Record
+
+[Small](../etc/evidence/t519-s3-units.md).
+
+## S2 Closure Record
+
+[Plan](../etc/evidence/t519-s2.md).
+
+## S1 Closure Record
+
+[Inventory](../etc/evidence/t519-s1.md) and [storage](../etc/evidence/t519-s1-storage.md)
+closed at fe9c5acb87.
 
 ## T518 Closure Record
 
