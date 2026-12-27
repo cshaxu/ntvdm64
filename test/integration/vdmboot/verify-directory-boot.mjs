@@ -129,7 +129,10 @@ async function native(cwd, logs, observe, peer) {
             if (peer) assert.equal(read(path.join(dir, 'ACK.TXT')), 'peer');
             const status = fs.readFileSync(path.join(dir, 'STATUS.BIN'));
             console.log(name, status.toString('hex'), fs.existsSync(receipt) ? read(receipt) : 'no native receipt');
-            assert.deepEqual(status, Buffer.from([0,0, 37,0, 0,0, 0,0, 0,0, 11,0, 0,0, 0,0, 92,0, 0,0]), name);
+            assert.equal(status.length, 36);
+            console.log(name, 'BIOS ticks for first/discard/DOS child/last',
+                [20,24,28,32].map(offset => status.readInt32LE(offset)));
+            assert.deepEqual(status.subarray(0,20), Buffer.from([0,0, 37,0, 0,0, 0,0, 0,0, 11,0, 0,0, 0,0, 92,0, 0,0]), name);
             assert.deepEqual(read(receipt).split(/\r?\n/), expected, name);
             if (!shell) assert.equal(read(path.join(dir, 'BATCH.TXT')), 'PASSED');
             // DOS 8 cannot dispatch a batch. Both probes must be the boot shell there.

@@ -37,6 +37,7 @@ org 100h
     mov di,leaf
     mov cx,13
     rep movsb
+    mov si,ticks
     mov di,results
     mov dx,first
     call launch
@@ -50,6 +51,7 @@ org 100h
     mov dx,second
     call launch
     call status
+    mov di,si
     mov dx,output
     xor cx,cx
     mov ah,3ch
@@ -78,7 +80,18 @@ poweroff:
 fail:
     int 18h
 
+; Sample the BIOS clock without another DOS call or consuming an exit status.
+stamp:
+    push es
+    push word 40h
+    pop es
+    mov eax,[es:6ch]
+    pop es
+    ret
 launch:
+    call stamp
+    push eax
+    push si
     push di
     push ds
     mov bx,args
@@ -86,12 +99,18 @@ launch:
     int 21h
     pop ds
     pop di
+    pop si
     push ds
     pop es
     jc .error
     xor ax,ax
 .error:
     stosw
+    call stamp
+    pop edx
+    sub eax,edx
+    mov [si],eax
+    add si,4
     add word [args+2],128
     ret
 status:
@@ -113,6 +132,7 @@ second db 'BIN\P64.EXE',0
 child db 'C:\CHILD.COM',0
 args dw 0,tails,0,5ch,0,6ch,0
 results times 10 dw 0
+ticks times 4 dd 0
 tails times 512 db 0
 times 1024 db 0
 stack_top:

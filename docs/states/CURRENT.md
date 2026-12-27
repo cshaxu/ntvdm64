@@ -8,10 +8,10 @@
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T519 S7 P21, Ordinary |
+| Identifier Mode | Numeric T519 S7 P22, Ordinary |
 | Candidate Proposal | [Suites](../proposals/proposal-integration-suites-001.md) |
 | Admission And Approval | Owner closed S6 and approved S7 P1-P16 and continued L4 analysis and optimization. |
-| Objective | Resolve the released versus staged VDMBOOT stack discrepancy for Windows 3.0. |
+| Objective | Isolate boot delay and measure individual DOS EXEC intervals in the existing L4 probe. |
 | Non-goals | No other tiers, new product edits or public imports. Owner approved full addon publication after isolated verification. |
 | Reference Baseline | S6 package 97FC3D3C and configured VDMBOOT fixtures |
 | Files And ABI Surface | L4 tests, fixtures, orchestration and evidence. No product ABI change. |
