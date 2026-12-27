@@ -180,3 +180,4 @@ reuse per-run toolchains, environment and private desktop checks.
 P3 retain each WOW lifetime witness under the common slot budget and
 release mixed shell observation on visible window confirmation.
 P4 run Medium, reconcile all groups, report timing and verify delivery.
+P5 remove unreachable lifecycle build commands after the shared graph returns.

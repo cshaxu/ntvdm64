@@ -511,8 +511,6 @@ if errorlevel 1 exit /b %errorlevel%
 set "LIFECYCLE_DIR=%NTVDM_ROOT%\build\.ninja\msvc-x86-release\wow-lifecycle"
 cmake "-DFIXTURE_BUILD=%LIFECYCLE_DIR%" "-DFIXTURE_TARGET=%TARGET%" -P "%NTVDM_ROOT%\tools\build\BuildFixtureGraph.cmake"
 exit /b %errorlevel%
-cmake --build "%LIFECYCLE_DIR%" --target %TARGET%
-exit /b %errorlevel%
 
 :product_graph
 pushd "%NTVDM_ROOT%"

@@ -8,7 +8,7 @@
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T519 S8 P4, Ordinary |
+| Identifier Mode | Numeric T519 S8 P5, Ordinary |
 | Candidate Proposal | [Suites](../proposals/proposal-integration-suites-001.md) |
 | Admission And Approval | Owner closed S7 and authorized complete Medium with four slots. |
 | Objective | Remove redundant L2 waits and setup across the shared Medium execution. |
