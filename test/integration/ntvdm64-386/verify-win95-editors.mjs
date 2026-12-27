@@ -152,8 +152,8 @@ async function bootEditors(stage,binary) {
     for(const n of ['A','B']){
         fs.writeFileSync(patch(n+'.TXT'),'seed'+n);
         if(!boot9x){
-            assert(!fs.existsSync(patch(n+'.END')));
-            fs.writeFileSync(patch('E'+n+'.BAT'),'@%1 %2\r\n@echo CLOSED>'+n+'.END\r\n',{flag:'wx'});
+            assert(!fs.existsSync(patch(n+'.RUN')) && !fs.existsSync(patch(n+'.END')));
+            fs.writeFileSync(patch('E'+n+'.BAT'),'@echo %1 %2>'+n+'.RUN\r\n@%1 %2\r\n@echo CLOSED>'+n+'.END\r\n',{flag:'wx'});
         }
         execFileSync(addon('PIF.EXE'),['create',path.join(win,n+'.PIF'),'--title','Prompt probe '+n,
             '--program',shell,'--directory',patch(''),'--arguments',boot9x?'/K C:\\'+n+'.COM':'','--config','','--autoexec','',
@@ -190,7 +190,11 @@ async function bootEditors(stage,binary) {
         assert.match(read(log('observer.txt')), /^result=exited\r?$/m,'Guest did not exit');
         preserve(path.join(c,'RETURN.TXT'),out('RETURN.TXT'));
         assert.match(read(out('RETURN.TXT')),/RETURNED/);
-        for(const n of ['A','B'])assert.equal(read(patch(n+'.END')).trim(),'CLOSED');
+        for(const n of ['A','B']){
+            const command = read(patch(n+'.RUN')).trim().toLowerCase();
+            assert.equal(command,'o:\\winnt\\edit.'+(n==='A'?'exe a.txt':'com b.txt'));
+            assert.equal(read(patch(n+'.END')).trim(),'CLOSED');
+        }
         if(grid)grid();
         verify();
         if(mciAudio)verifyEditorAudio(soundCases);

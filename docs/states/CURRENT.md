@@ -8,7 +8,7 @@
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T519 S7 P24, Ordinary |
+| Identifier Mode | Numeric T519 S7 P25, Ordinary |
 | Candidate Proposal | [Suites](../proposals/proposal-integration-suites-001.md) |
 | Admission And Approval | Owner closed S6 and approved S7 P1-P16 and continued L4 analysis and optimization. |
 | Objective | Decouple L1 PIF fields from evidence paths and verify Win3 command consumption before focus changes. |

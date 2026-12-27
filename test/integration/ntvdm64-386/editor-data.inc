@@ -52,6 +52,8 @@ launch_a: db W31_EDITOR_DEST,'\PATCH\A.PIF',0
 %if EDITOR_CHECK_SCREEN && !EDITOR_BOOT9X
 prefix_a dw 0x1245,0x1e41,0x3920,0     ; EA <original EDIT command>
 prefix_b dw 0x1245,0x3042,0x3920,0
+start_a db W31_EDITOR_DEST,'\PATCH\A.RUN',0
+start_b db W31_EDITOR_DEST,'\PATCH\B.RUN',0
 return_a db W31_EDITOR_DEST,'\PATCH\A.END',0
 return_b db W31_EDITOR_DEST,'\PATCH\B.END',0
 %endif

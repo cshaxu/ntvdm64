@@ -51,18 +51,27 @@ api 2,56                        ; MoveWindow
 jmp settle
 ; Wait for the real COMMAND.COM to resume the batch before typing EXIT.
 editor_return:
-api 1,29
 mov ax,return_a-data
 cmp word [which-data],title_a-data
-je .open
+je editor_receipt
 mov ax,return_b-data
-.open:
+; NTCON accepts key edges before COMMAND consumes them. Yield to the
+; current VM until its batch starts or returns, before switching focus.
+editor_receipt:
+push ax
+api 1,29
+pop ax
+push ax
 push ds
 push ax
 push word 0
 api 1,85                        ; _lopen
 cmp ax,-1
-je editor_return
+pop dx
+jne .found
+mov ax,dx
+jmp editor_receipt
+.found:
 push ax
 api 1,81                        ; _lclose
 ret

@@ -219,6 +219,10 @@ call type_events
 %endif
 mov si,events_a-data
 call type_events
+%if EDITOR_CHECK_SCREEN && !EDITOR_BOOT9X
+mov ax,start_a-data
+call editor_receipt
+%endif
 %if !FIRST_DOS_BEFORE_SECOND
 mov word [which-data],title_b-data
 call target_prompt
@@ -229,6 +233,10 @@ call type_events
 %endif
 mov si,events_b-data
 call type_events
+%if EDITOR_CHECK_SCREEN && !EDITOR_BOOT9X
+mov ax,start_b-data
+call editor_receipt
+%endif
 %endif
 ; On Win3 the first frame request waits for the actual editor seed.
 %if !EDITOR_GUEST_INPUT
