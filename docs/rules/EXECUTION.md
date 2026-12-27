@@ -226,6 +226,13 @@ verification to a later S; previously recorded closures remain historical facts.
 
 ## Addon-only delivery override
 
+The owner permanently authorizes publication of the complete applicable
+component set as part of an approved task, including the full addon
+publisher when one driver changes. Do not request separate approval
+for routine publication. Review the resulting files and verify the
+manifest and applicable tests. This does not expand the scope of
+source changes or supersede an explicit publication hold.
+
 Owner clarification 2026-12-04: addon-only work, including W9XFAT, does not
 require the full five-step host delivery or Full at S closure. Build and
 publish the affected addon and run its related targeted verification, then

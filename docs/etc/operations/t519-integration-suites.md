@@ -161,3 +161,10 @@ P17 trace the 3.0 command interpreter confirmation. P18 measure media
 preparation and original SETUP. P19 target peer waits and redundant input
 round trips. P20 compare the full L4 run with s7p16f. Retain all six
 groups and all four slots. No product or original guest changes.
+
+## S7 L4 follow-up
+
+P21 reconcile the pending VDMBOOT stack candidate with the release and
+validate the original COMMAND state boundary through L4. P22 isolate
+DOS 7.x/8 execution costs. P23 check media staging and measure total L4.
+Keep four slots. Deliver each P separately.

@@ -171,7 +171,20 @@ classify:
     mov bp,sp
     smsw ax
     test al,1
-    jnz .local
+    jz .real
+    ; COMMAND's resident stack cannot hold the command and return frame.
+    ; Concurrent V86 calls each need a private stack across the host wait.
+    push dx
+    mov bx,64
+    mov ah,48h
+    int 21h
+    pop dx
+    jc .error
+    mov bx,ss
+    mov ss,ax
+    mov sp,1024
+    jmp .local
+.real:
     ; Real COMMAND may have a very short stack. Use the reserved UMB
     ; below the disk stack while the real-mode worker is suspended.
     push cs
@@ -259,7 +272,19 @@ classify:
     stc
 .return:
     mov bp,sp
+    mov di,ss
     lss sp,[bp+124]
+    pushf
+    mov bx,cs
+    cmp di,bx
+    je .restored
+    push ax
+    mov es,di
+    mov ah,49h
+    int 21h
+    pop ax
+.restored:
+    popf
     mov bp,sp
     jc .error
     cmp word [bp+32],4b00h

@@ -8,11 +8,11 @@
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T519 S7 P17-P20, Ordinary |
+| Identifier Mode | Numeric T519 S7 P21, Ordinary |
 | Candidate Proposal | [Suites](../proposals/proposal-integration-suites-001.md) |
 | Admission And Approval | Owner closed S6 and approved S7 P1-P16 and continued L4 analysis and optimization. |
-| Objective | Explain the 3.0 COMMAND prompt, isolate 3.1 critical stages and challenge 120 s. |
-| Non-goals | No other tiers, product changes or public imports. |
+| Objective | Resolve the released versus staged VDMBOOT stack discrepancy for Windows 3.0. |
+| Non-goals | No other tiers, new product edits or public imports. Owner approved full addon publication after isolated verification. |
 | Reference Baseline | S6 package 97FC3D3C and configured VDMBOOT fixtures |
 | Files And ABI Surface | L4 tests, fixtures, orchestration and evidence. No product ABI change. |
 | Applicable Rules | SoftPC Corpus and eight quality checks. |
@@ -34,6 +34,9 @@ starts. P17-P20 s7p20c passed six L4 gates in 124.522 s including
 4.976 s preparation, peak four, 52 starts. The 140 s target was met.
 120 s and attribution of the intermittent COMMAND flag write remain open.
 L0 and L3 changes await S8 combined verification.
+
+P21 published the existing VDMBOOT stack repair and the full addon set.
+s7p21b L4 passed 6/6 in 119.990 s without automatic COMMAND answers.
 
 ## S6 Closure Record
 

@@ -13,7 +13,7 @@ import { reuseDesktopPreflight, requirePrivateDesktop, runtimeWorkerPid, runtime
 import { guestWindowsPath, mapGuestDrive, prepareGuestProbeCopy, removeGuestProbeCopy } from '../prepare-guest-probe-copy.mjs';
 import { runGuestCommand } from '../run-prepared-windows-desktop.mjs';
 import { buildMouseTools } from '../multitask/windows-scheduling.mjs';
-import { verifyWindowedText, guardProgramGroups, fileMenuState, confirmBatchReturn } from './windowed-editor-frame.mjs';
+import { verifyWindowedText, guardProgramGroups, fileMenuState } from './windowed-editor-frame.mjs';
 import { prepareEditorGrid } from './verify-win31-identity.mjs';
 import { prepareEditorAudio, observeEditorAudio, verifyEditorAudio } from './editor-audio.mjs';
 import { verifyEditorFullscreen } from './editor-fullscreen-probe.mjs';
@@ -348,21 +348,6 @@ async function play(stage,binary,cwd,logos,win3) {
                         }
                     }else edge(dx,dy,buttons&1);
                     await input([frontend,desktop(),hook,'--key',...keys,log('key-'+next+'.txt')],'key-'+next);
-                    if(version==='30' && batch && request.readUInt16LE(8)===0x5051){
-                        // COMMAND may ask to step the final line of EA.BAT.
-                        // Only the matching prompt accepts Y. The guest still waits for A.END.
-                        const until=performance.now()+3000;
-                        for(let i=0;performance.now()<until;i++){
-                            await delay(200);
-                            if(fs.existsSync(patch('A.END')))break;
-                            if(!confirmBatchReturn(await capture('batch-'+i),frames[0]))continue;
-                            keys.length=0;
-                            edge(0x15,89,1);
-                            edge(0x15,89,0);
-                            await input([frontend,desktop(),hook,'--key',...keys,log('batch-confirm.txt')],'batch-confirm');
-                            break;
-                        }
-                    }
                 } else if([0x2000,0x2001,0x8000].includes(buttons)){
                     const editor=buttons===0x8000?undefined:buttons===0x2000?'Native':'Dos';
                     await verifyEditorFullscreen({probeRoot:frontendRoot,frontend,desktop:desktop(),prefix:log((editor?'block-':'full-')+next),
