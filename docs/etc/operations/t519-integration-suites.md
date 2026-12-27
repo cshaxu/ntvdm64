@@ -168,3 +168,7 @@ P21 reconcile the pending VDMBOOT stack candidate with the release and
 validate the original COMMAND state boundary through L4. P22 isolate
 DOS 7.x/8 execution costs. P23 check media staging and measure total L4.
 Keep four slots. Deliver each P separately.
+
+P24 exercise DOS4GW using short staged PIF inputs under a long report root.
+P25 require guest consumption of both Win3 editor commands before changing
+focus. Retain all existing editor, input, return and installation checks.

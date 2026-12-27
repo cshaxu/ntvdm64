@@ -35,24 +35,32 @@ function pifFields(file) {
     }
     return fields;
 }
-function prepareShortcut() {
+function prepareShortcut(config, autoexec) {
     const pif = path.join(out, 'DOS4GW.PIF');
-    const autoexec = path.join(out, 'DOS4GW.NT');
     fs.writeFileSync(autoexec, '@echo off\r\nPATH ' + fixture + '\\SYSTEM32\r\n', {flag: 'wx'});
     native(pifTool, ['create', pif, '--title', 'DOS4GW', '--program', path.join(fixture, 'DOS4GW.EXE'),
-        '--directory', fixture, '--arguments', '', '--config', path.resolve(RuntimeRoot, 'SYSTEM32/CONFIG.NT'),
+        '--directory', fixture, '--arguments', '', '--config', config,
         '--autoexec', autoexec, '--close-on-exit', '--w386-max-xms', '65535', '--nt31-flags', '1'],
         'Cannot create DOS4GW fixture shortcut');
     return pif;
 }
-const pif = PifPath ? fs.realpathSync(PifPath) : prepareShortcut();
-const fields = pifFields(pif);
-assert.equal(fields.PROGRAM?.toLowerCase(), path.join(fixture, 'DOS4GW.EXE').toLowerCase(), 'PIF must select fixture DOS4GW');
-assert.equal(fields.DIRECTORY?.toLowerCase(), fixture.toLowerCase(), 'PIF must select the fixture directory');
-assert(!fields.ARGUMENTS && !fields['W386.ARGUMENTS'], 'PIF must have no preset arguments');
-const pifInputs = Object.fromEntries([pif, fields.CONFIG, fields.AUTOEXEC].map(file => [file, hashFile(file)]));
-try {
-    await withPhysicalRuntimeStage(RuntimeRoot, observer, async (root, binary) => {
+await withPhysicalRuntimeStage(RuntimeRoot, observer, async (root, binary) => {
+    // The two 64-byte PIF fields must not depend on package or report path depth.
+    const config = path.join(binary, 'CONFIG.NT');
+    const autoexec = path.join(root, 'DOS4GW.NT');
+    const pif = PifPath ? fs.realpathSync(PifPath) : prepareShortcut(config, autoexec);
+    const fields = pifFields(pif);
+    assert.equal(fields.PROGRAM?.toLowerCase(), path.join(fixture, 'DOS4GW.EXE').toLowerCase(), 'PIF must select fixture DOS4GW');
+    assert.equal(fields.DIRECTORY?.toLowerCase(), fixture.toLowerCase(), 'PIF must select the fixture directory');
+    assert(!fields.ARGUMENTS && !fields['W386.ARGUMENTS'], 'PIF must have no preset arguments');
+    const pifInputs = Object.fromEntries([pif, fields.CONFIG, fields.AUTOEXEC].map(file => [file, hashFile(file)]));
+    if (!PifPath) {
+        assert.deepEqual([path.dirname(fields.CONFIG), path.dirname(fields.AUTOEXEC)], [binary, root]);
+        const source = path.resolve(RuntimeRoot, 'SYSTEM32/CONFIG.NT');
+        pifInputs[source] = hashFile(source);
+        assert.equal(pifInputs[config], pifInputs[source], 'Staged CONFIG.NT mismatch');
+    }
+    try {
         for (const [file, hash] of guestFiles) {
             const copy = path.join(root, path.basename(file));
             fs.copyFileSync(file, copy);
@@ -100,9 +108,9 @@ try {
         assert.match(optionalText(report + '.graphics-witness.txt'), /capture-and-input=pass/, 'Graphics capture or scoped Escape input failed');
         fs.writeFileSync(path.join(out, 'frame-check.txt'), verifyNesticleFrames(report) + '\n');
         console.log('PASS DOS4GW NESticle renders its menu and responds to Escape');
-    }, { });
-} finally {
-    for (const [file, hash] of [...guestFiles, ...Object.entries(pifInputs)]) {
-        assert.equal(hashFile(file), hash, 'Original DOS4GW fixture or PIF input changed: ' + file);
+    } finally {
+        for (const [file, hash] of [...guestFiles, ...Object.entries(pifInputs)]) {
+            assert.equal(hashFile(file), hash, 'Original DOS4GW fixture or PIF input changed: ' + file);
+        }
     }
-}
+});
