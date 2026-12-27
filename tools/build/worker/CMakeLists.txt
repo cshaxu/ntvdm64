@@ -1,6 +1,7 @@
 cmake_minimum_required(VERSION 3.25)
 set(NTVDM_BINARY_DIR "${CMAKE_BINARY_DIR}")
 include("${CMAKE_CURRENT_LIST_DIR}/../BuildTree.cmake")
+set(CMAKE_OBJECT_PATH_MAX 230)
 project(ntvdm_worker LANGUAGES C RC)
 option(SPC486 "Enable the original SPC486 extensions in the x86 CCPU worker" ON)
 option(WHP_WORKER_ONLY "Generate isolated x64 WHP research inputs" OFF)

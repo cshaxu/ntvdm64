@@ -9,7 +9,7 @@ g=r/'build/.ninja/p34'
 src=r/'src'
 root=src.as_posix()
 for name in ['nt.h','ntrtl.h','vdm.h']:
- b=(src/'compat/xp-abi'/name).read_text()
+ b=(r/'build/whp/vdm.h' if name=='vdm.h' else src/'compat/xp-abi'/name).read_text()
  b=b.replace('defined(MONITOR)','(defined(MONITOR) || defined(CPU_40_STYLE))').replace('"../guest-fs/', '"'+root+'/compat/guest-fs/').replace('#ifdef _M_IX86\n#define FIXED','#if defined(_M_IX86) || defined(CPU_40_STYLE)\n#define FIXED')
  put(d/name,b.encode())
 o=d/'compat/include'

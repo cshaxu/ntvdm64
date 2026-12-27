@@ -4,7 +4,7 @@ xp=Path('O:/repos.external/winxpscodes/Source/XPSP1/NT/base/mvdm')
 i=xp/'v86/monitor/i386'
 d=Path('pass6').resolve()
 d.mkdir(exist_ok=True)
-(d/'vdm.h').write_text('#include "../../../src/compat/xp-abi/vdm.h"\n')
+(d/'vdm.h').write_text('#include "../vdm.h"\n')
 vint=(xp/'inc/vint.h').read_text().replace('((PULONG)FIXED_NTVDMSTATE_LINEAR)','((PULONG)whp_vdm_state)')
 (d/'vint.h').write_text(vint)
 (d/'nt_mon.h').write_text((xp/'softpc.new/host/inc/nt_mon.h').read_text().replace('typedef BOOL boolean;', ''))

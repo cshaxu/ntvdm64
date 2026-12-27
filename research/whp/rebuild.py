@@ -41,6 +41,8 @@ def configure():
     run('cmake', '-G', 'Ninja', '-S', 'build/c40', '-B', graph, '-DCMAKE_BUILD_TYPE=Release',
         '-DNTVDM_USE_CCACHE=OFF', '-DSPC486=ON', '-DWHP_WORKER_ONLY=ON',
         '-DCMAKE_C_COMPILER=cl', '-DCMAKE_C_COMPILER_FORCED=TRUE', '-DCMAKE_SIZEOF_VOID_P=8')
+    from monitor_abi import vdm_header
+    (build / 'whp/vdm.h').write_text(vdm_header())
     run(sys.executable, 'build/p34/project.py')
     run('ninja', '-C', graph, '-t', 'commands', 'ntvdm.exe', output=build / 'p34/commands.log')
     run('ninja', '-C', graph, '-j6', 'ntvdm.exe', 'obj/ntvdmd/ntvdmd.res', 'obj/version.res',

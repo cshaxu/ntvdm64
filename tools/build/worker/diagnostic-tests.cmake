@@ -29,7 +29,8 @@ function(worker_trace_unit name member source)
   endif()
   worker_unit("${output}" "${NTVDM_REPO}/test/${probe}" "${flags}" ${dependencies})
   string(MAKE_C_IDENTIFIER "unit_${output}" unit)
-  target_compile_definitions(${unit} PRIVATE
+  get_target_property(actual ${unit} NAME)
+  target_compile_definitions(${actual} PRIVATE
     "S35_ENVIRONMENT_TRACE_LOG=\"${CMAKE_BINARY_DIR}/diagnostics/${name}/events.txt\""
     "DPMI_TRACE_LOG=\"${CMAKE_BINARY_DIR}/diagnostics/${name}/events.txt\"" ${ARGN})
   set(trace_object "${output}" PARENT_SCOPE)
