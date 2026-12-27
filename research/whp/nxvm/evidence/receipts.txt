@@ -1,0 +1,46 @@
+build/p143.log
+100% tests passed out of 7
+Total Test time (real) =   2.11 sec
+DPMI16 PASS
+8 DOS BOP samples matched, all replays dispatched guest INT 6
+build/p138/Testing/Temporary/LastTest.log
+NOP status=0 exits=1 last=4 receipt=42
+UD2 status=0 exits=1 last=4 receipt=6
+MVDM-BOP status=0 exits=1 last=4 receipt=6
+status=0 reason=4 calls=64002 written=128000 read=64000 receipt=42 ms=44.396
+build/p139/default.trace
+NXVM replay failure=0
+NXVM entry 70:0 status=3 reason=99 cursor=00000000
+NXVM IVT status=0 fault=00700472 reason=4 cursor=e000000c
+DOS sample 70:472 c4 c4 50
+NXVM replay failure=0
+NXVM entry 70:0 status=3 reason=99 cursor=00000000
+NXVM IVT status=0 fault=00700472 reason=4 cursor=e000000c
+DOS sample 70:472 c4 c4 50
+NXVM replay failure=0
+NXVM entry 70:0 status=3 reason=99 cursor=00000000
+NXVM IVT status=0 fault=00700472 reason=4 cursor=e000000c
+DOS sample 70:472 c4 c4 50
+NXVM replay failure=0
+NXVM entry 70:0 status=3 reason=99 cursor=00000000
+NXVM IVT status=0 fault=00700472 reason=4 cursor=e000000c
+DOS sample 70:472 c4 c4 50
+NXVM replay failure=0
+NXVM entry 70:0 status=3 reason=99 cursor=00000000
+NXVM IVT status=0 fault=00700472 reason=4 cursor=e000000c
+DOS sample 70:472 c4 c4 50
+NXVM replay failure=0
+NXVM entry 70:0 status=3 reason=99 cursor=00000000
+NXVM IVT status=0 fault=00700472 reason=4 cursor=e000000c
+DOS sample 70:472 c4 c4 50
+NXVM replay failure=0
+NXVM entry 70:0 status=3 reason=99 cursor=00000000
+NXVM IVT status=0 fault=00700472 reason=4 cursor=e000000c
+DOS sample 70:472 c4 c4 50
+NXVM replay failure=0
+NXVM entry 70:0 status=3 reason=99 cursor=00000000
+NXVM IVT status=0 fault=00700472 reason=4 cursor=e000000c
+DOS sample 70:472 c4 c4 50
+build/p136ccpu.log
+DPMI16 PASS
+PASS

@@ -73,7 +73,11 @@ if '--base' not in sys.argv and '--without-dosx' not in sys.argv:
  verify(['DPMI16.COM'],b'',54)
  print('DPMI16 PASS')
 trace=(home/'cpu.log').read_text()
-assert trace.count('1 exit ' )>=6 and not any(x in trace for x in ['stop ','failure ','AV ']),trace[-250:]
-if '--default' in sys.argv:assert 'protected mode' in trace
+if engine == '--cpu=ccpu40':
+    assert trace.count('engine ccpu') == (8 if '--default' in sys.argv else 6) and 'engine whp' not in trace,trace[-250:]
+    assert not any(x in trace for x in ['stop ','failure ','AV ']),trace[-250:]
+else:
+    assert trace.count('1 exit ' )>=6 and not any(x in trace for x in ['stop ','failure ','AV ']),trace[-250:]
+    if '--default' in sys.argv:assert 'protected mode' in trace
 Path(sys.argv[1][2:]+'.trace').write_text(trace)
 print('PASS')

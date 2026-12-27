@@ -1,0 +1,21 @@
+cmake_minimum_required(VERSION 3.23)
+if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
+    project(shared-x86-core-whp LANGUAGES C)
+endif()
+if(NOT TARGET x86-core-base)
+    add_subdirectory(../x86-core-base x86-core-base)
+endif()
+get_target_property(x86_core_runtime_sources x86-core-base X86_CORE_RUNTIME_SOURCES)
+add_library(x86-core-whp STATIC executor.c machine.c management.c scalar.c store.c sx.c ${x86_core_runtime_sources}
+    $<TARGET_OBJECTS:x86-core-runtime-common>)
+target_compile_definitions(x86-core-whp PUBLIC
+    X86_CORE_BASE_MACHINE_RUNTIME_TRACE_ENABLED=$<IF:$<CONFIG:Debug>,1,0>)
+target_link_libraries(x86-core-whp PUBLIC x86-core-base)
+target_link_libraries(x86-core-whp PRIVATE winhvplatform winhvemulation)
+target_compile_features(x86-core-whp PRIVATE c_std_11)
+if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(x86-core-whp PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+
+set_property(TARGET x86-core-whp PROPERTY INTERFACE_X86_MACHINE_IMPLEMENTATION x86-core-whp)
+set_property(TARGET x86-core-whp APPEND PROPERTY COMPATIBLE_INTERFACE_STRING X86_MACHINE_IMPLEMENTATION)

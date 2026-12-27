@@ -1,5 +1,7 @@
 # WHP experiment checkpoints
 
+[P136-P143 pristine NXVM executor and VGA measurements](nxvm/README.md)
+
 This independent branch records the CPU30 monitor prototype, the CPU40 interface trials,
 and a single experimental x64 NTVDM with both CCPU40 and WHP. See [backend selection and
 limitations](cpu40-dual/README.md), [P124 desktop and application results](windows/p124/README.md),
