@@ -43,8 +43,8 @@ assert not any(p.name == "c_main.c" for p in units)
 assert (graph / "ntvdm.exe").read_bytes() == (work / "ntvdm.exe").read_bytes()
 imports = check_output(["dumpbin", "/imports", work / "ntvdm.exe"]).lower()
 normal, delayed = imports.split(b"section contains the following delay load imports")
-for name in (b"winhvplatform.dll", b"winhvemulation.dll"):
-    assert name in delayed and name not in normal, name
+assert b"winhvplatform.dll" in delayed and b"winhvplatform.dll" not in normal
+assert b"winhvemulation.dll" not in imports
 
 host = [(softpc / "host/src" / name, compiled(name))
         for name in ("copy_fnc.c", "nt_error.c", "nt_cpu.c", "nt_timer.c")]

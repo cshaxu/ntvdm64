@@ -5,7 +5,7 @@ struct cpu_backend {
     void (*reset)(void);
     void (*wake)(void);
     void (*deadline)(unsigned);
-    int (*batch)(long *);
+    int (*batch)(long *, const unsigned char *);
 };
 extern const struct cpu_backend *c_cpu_backend;
 extern volatile unsigned long cpu_interrupt_map;

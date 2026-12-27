@@ -7,6 +7,8 @@ sha=digest('ntvdm.exe')
 print(sha,flush=True)
 cases={'dos':'verify.py --default','input':'interactive.py input edit','dosvga':'bench.py','corrupt':'neg.py','98':'nine.py 98','101':'early-ui.py 101','203':'early-ui.py 203','30R':'direct-win.py 30 R','30S':'direct-win.py 30 S','303':'direct-win.py 30 3','31S':'direct-win.py 31 S','313':'direct-win.py 31 3','95':'nine.py 95','ME':'nine.py ME','ccpu':'bench.py'}
 cases.update(ccpudos=cases['dos'], ccpuinput=cases['input'])
+for mode in ('real','protected'):
+ cases[mode]=cases['ccpu'+mode]='bench.py '+mode
 results=Path('qualification.tsv')
 results.write_text('case\tseconds\treturn\tchecks\tsha256\n')
 bad=[]

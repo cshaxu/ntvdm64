@@ -10,7 +10,7 @@ for old,new in (
  ('ccpu(FALSE);','if (c_cpu_backend) c_cpu_backend->execute(ccpu); else ccpu(FALSE);'),
  ('mvdm_softpc_ccpu_wait_signal();','mvdm_softpc_ccpu_wait_signal();\n      if (c_cpu_backend) c_cpu_backend->wake();'),
  ('cpu_heartbeat = countval;', 'cpu_heartbeat = countval;\n      if (c_cpu_backend) c_cpu_backend->deadline(countval);'),
- ('DO_INST:', 'DO_INST: if (single_step && !c_cpu_backend->batch(&single_step)) return;'),
+ ('DO_INST:', 'DO_INST: if (single_step && !c_cpu_backend->batch(&single_step,p)) return;'),
 ):
  if cpu.count(old)!=1:raise RuntimeError(old)
  cpu=cpu.replace(old,new)

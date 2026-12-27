@@ -145,5 +145,5 @@ link='/out:ntvdm.exe '
 if s.count(link)!=1:raise RuntimeError('worker link')
 extra=' '.join(objects)
 s=s.replace('ntvdm.exe.map: CUSTOM_COMMAND ',f'ntvdm.exe.map: CUSTOM_COMMAND {extra} ',1)
-s=s.replace(link,link+extra+' /largeaddressaware:no /base:0x14000000 WinHvPlatform.lib WinHvEmulation.lib delayimp.lib /delayload:WinHvPlatform.dll /delayload:WinHvEmulation.dll ')
+s=s.replace(link,link+extra+' /largeaddressaware:no /base:0x14000000 WinHvPlatform.lib delayimp.lib /delayload:WinHvPlatform.dll ')
 n.write_text(s)
