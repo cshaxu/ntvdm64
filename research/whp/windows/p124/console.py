@@ -57,11 +57,14 @@ else:
  wait('SAVED.TXT')
  wait('Help')
  wait('00001:001')
- end=time.monotonic()+8
- while time.monotonic()<end:
-  if 'vp ' in (home/'cpu.log').read_text().split('protected mode')[-1]:break
-  time.sleep(.04)
- else:raise RuntimeError('no post-init VP sample')
+ if engine=='--cpu=ccpu40':
+  assert 'engine ccpu' in (home/'cpu.log').read_text()
+ else:
+  end=time.monotonic()+8
+  while time.monotonic()<end:
+   if 'vp ' in (home/'cpu.log').read_text().split('protected mode')[-1]:break
+   time.sleep(.04)
+  else:raise RuntimeError('no post-init VP sample')
 
  for i,ch in enumerate('whptest'):
   key(ord(ch.upper()),ord(ch));wait('whptest'[:i+1])

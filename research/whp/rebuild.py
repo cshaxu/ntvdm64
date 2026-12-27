@@ -32,7 +32,7 @@ def copy_scripts(directory, dest):
 def configure():
     # Reuse the original P34 projections without the initial CPU removal trials.
     for directory, name in [('cpu40-p1p2', 'c40'), ('cpu40-p3p4/p34', 'p34'),
-                            ('cpu40-p5p7/p57', 'p57'), ('cpu40-dual', 'p89'),
+                            ('cpu40-dual', 'p89'),
                             ('windows/p90', 'p90'), ('windows/p124', 'p124')]:
         copy_scripts(here / directory, build / name)
     (build / 'whp').mkdir(exist_ok=True)
@@ -43,6 +43,7 @@ def configure():
         '-DCMAKE_C_COMPILER=cl', '-DCMAKE_C_COMPILER_FORCED=TRUE', '-DCMAKE_SIZEOF_VOID_P=8')
     from monitor_abi import vdm_header
     (build / 'whp/vdm.h').write_text(vdm_header())
+    run(sys.executable, 'build/p124/make.py')
     run(sys.executable, 'build/p34/project.py')
     run('ninja', '-C', graph, '-t', 'commands', 'ntvdm.exe', output=build / 'p34/commands.log')
     run('ninja', '-C', graph, '-j6', 'ntvdm.exe', 'obj/ntvdmd/ntvdmd.res', 'obj/version.res',
@@ -50,18 +51,16 @@ def configure():
 
 
 def worker():
-    for step in ('video', 'slot'):
-        run(sys.executable, 'build/p57/' + step + '.py')
-    shutil.copyfile(build / 'p57/video.lib', target / 'video.lib')
     lines = (build / 'p34/commands.log').read_text().splitlines()
     args = next(s for s in lines if 'link.exe"' in s).split('link.exe"')[1].split(' &&')[0]
-    if '/out:ntvdm.exe ' not in args or ' original-ccpu386.lib ' not in args:
-        raise RuntimeError('Unexpected worker link command')
-    args = args.replace('/out:ntvdm.exe', '/out:storage.exe /implib:storage.lib.exp.lib')
-    args = args.replace('ntvdm.exe.map', 'storage.map').replace(' original-ccpu386.lib ', ' storage.obj core.lib ')
-    (graph / 'storage.rsp').write_text(args)
-    run(sys.executable, 'build/p124/make.py')
+    # Only the optional control experiments re-link a diagnostic CPU object.
+    args = args.replace('/out:ntvdm.exe ', f'/out:{target}/ntvdm.exe /implib:{target}/worker.lib {target}/cpu.obj ')
+    (target / 'link.rsp').write_text(args.replace('ntvdm.exe.map', f'{target}/worker.map'))
+    shutil.copyfile(graph / 'ntvdm.exe', target / 'ntvdm.exe')
+    shutil.copyfile(graph / 'ntvdm.lib', target / 'worker.lib')
+    shutil.copyfile(graph / 'ntvdm.exe.map', target / 'worker.map')
     run(sys.executable, 'test_planes.py', cwd=target)
+    run(sys.executable, here / 'audit_dual.py')
 
 
 def companions():
@@ -107,7 +106,7 @@ if __name__ == '__main__':
     if ' ' in str(repo) or not shutil.which('cl.exe'):
         sys.exit('Use a path without spaces and an x64 MSVC developer prompt')
     if len(sys.argv) == 1:
-        if any((build / s).exists() for s in ('.ninja/p34', 'p34', 'p124', 'whp', 'p89', 'p90', 'c40', 'p57')):
+        if any((build / s).exists() for s in ('.ninja/p34', 'p34', 'p124', 'whp', 'p89', 'p90', 'c40')):
             sys.exit('Choose a fresh dedicated checkout for the WHP experiment')
         configure()
         worker()

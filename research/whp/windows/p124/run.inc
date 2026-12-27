@@ -2,6 +2,16 @@
 #include <intrin.h>
 static WHV_PARTITION_HANDLE hv;
 static volatile LONG ready;
+static int use_whp;
+static unsigned retired;
+static HANDLE watcher_thread, stopping;
+static PVOID exception_handler;
+static SRWLOCK vp_lock = SRWLOCK_INIT;
+static void cancel_run(void){
+ AcquireSRWLockShared(&vp_lock);
+ if(ready)WHvCancelRunVirtualProcessor(hv,0,0);
+ ReleaseSRWLockShared(&vp_lock);
+}
 static int seq,wrap,pmseen;
 static void note(const char*fmt,...){
  char buf[400];va_list ap;DWORD nw;
@@ -18,7 +28,7 @@ extern void host_TimeStamp(PLARGE_INTEGER);
 static HANDLE whp_due, pause_due;
 static BOOL awaiting_irq;
 static UINT32 delay_ip;
-static void ev_update(unsigned on){
+static void engine_deadline(unsigned on){
  if(!whp_due)return;
  if(!on){CancelWaitableTimer(whp_due);return;}
  LARGE_INTEGER now,dt;host_TimeStamp(&now);
@@ -27,15 +37,17 @@ static void ev_update(unsigned on){
  SetWaitableTimer(whp_due,&dt,0,NULL,NULL,FALSE);
 }
 static DWORD WINAPI watcher(void *unused){
- while(1){
-  DWORD result=WaitForSingleObject(whp_due,1800);
-  if(result==WAIT_OBJECT_0){
-   if(ready)WHvCancelRunVirtualProcessor(hv,0,0);
+ HANDLE waits[]={stopping,whp_due};
+ for(;;){
+  DWORD result=WaitForMultipleObjects(2,waits,FALSE,1800);
+  if(result==WAIT_OBJECT_0)return 0;
+  if(result==WAIT_OBJECT_0+1){
+   cancel_run();
    continue;
   }
   if(ready){
    note("watch %d stage %d port %x %x:%x mask %x",seq,stage,lastport,GET_CS_SELECTOR(),GET_EIP(),cpu_interrupt_map);
-   if(stage==1)WHvCancelRunVirtualProcessor(hv,0,0);
+   if(stage==1)cancel_run();
   }
  }
 }
@@ -43,16 +55,56 @@ static LONG CALLBACK errortrace(EXCEPTION_POINTERS *e){
  if(e->ExceptionRecord->ExceptionCode==0xc0000005)note("AV %p %p %x:%x",e->ExceptionRecord->ExceptionAddress,(void*)e->ExceptionRecord->ExceptionInformation[1],GET_CS_SELECTOR(),GET_EIP());
  return EXCEPTION_CONTINUE_SEARCH;
 }
-static void whp_start(void){AddVectoredExceptionHandler(1,errortrace);char mode[16]={0};GetEnvironmentVariableA("WHP_EXPERIMENT_CPU",mode,sizeof mode);use_whp=!strcmp(mode,"whp");if(use_whp){
+static void engine_start(void){
+ char mode[16];
+ DWORD n=GetEnvironmentVariableA("WHP_EXPERIMENT_CPU",mode,sizeof mode);
+ use_whp=n==3&&!strcmp(mode,"whp");
+ note("engine %s",use_whp?"whp":"ccpu");
+ if(!use_whp)return;
+ exception_handler=AddVectoredExceptionHandler(1,errortrace);
  pause_due=CreateWaitableTimerExW(NULL,NULL,2,TIMER_ALL_ACCESS);
  whp_due=CreateWaitableTimerExW(NULL,NULL,2,TIMER_ALL_ACCESS);
- if(!pause_due||!whp_due||!QueueUserWorkItem(watcher,NULL,WT_EXECUTELONGFUNCTION))ExitProcess(87);
- }note("engine %s",use_whp?"whp":"ccpu");}
-static void whp_wake(void){mvdm_softpc_ccpu_wait_signal();if(ready)WHvCancelRunVirtualProcessor(hv,0,0);}
-static void whp_end(void){if(hv){delay_ip=0;awaiting_irq=FALSE;ready=0;WHvDeleteVirtualProcessor(hv,0);WHvDeletePartition(hv);hv=NULL;}}
-static void whp_reset(void){if(hv)note("reset at %d",seq);whp_end();}
+ stopping=CreateEventW(NULL,TRUE,FALSE,NULL);
+ if(!pause_due||!whp_due||!stopping)ExitProcess(87);
+ watcher_thread=(CreateThread)(NULL,0,watcher,NULL,0,NULL);
+ if(!watcher_thread)ExitProcess(87);
+}
+static void engine_wake(void){
+ mvdm_softpc_ccpu_wait_signal();
+ if(use_whp)cancel_run();
+}
 extern IU32 Length_of_M_area;
 #include "mm.inc"
+static void release_vp(void){
+ AcquireSRWLockExclusive(&vp_lock);
+ ready=0;
+ if(hv){
+  delay_ip=0;
+  awaiting_irq=FALSE;
+  WHvDeleteVirtualProcessor(hv,0);
+  WHvDeletePartition(hv);
+  hv=NULL;
+ }
+ ReleaseSRWLockExclusive(&vp_lock);
+}
+static void engine_reset(int disable){
+ if(!use_whp)InitNpx(disable);
+ else release_vp();
+}
+static void engine_stop(void){
+ if(!watcher_thread)return;
+ SetEvent(stopping);
+ WaitForSingleObject(watcher_thread,INFINITE);
+ CloseHandle(watcher_thread);
+ watcher_thread=NULL;
+ CloseHandle(stopping);
+ CloseHandle(pause_due);
+ CloseHandle(whp_due);
+ whp_due=NULL;
+ release_vp();
+ if(em){WHvEmulatorDestroyEmulator(em);em=NULL;}
+ if(exception_handler)RemoveVectoredExceptionHandler(exception_handler);
+}
 static void bootvp(void){
  UINT32 one=1; UINT64 mask=67;WHV_EXTENDED_VM_EXITS exits={0};exits.ExceptionExit=1;exits.X64CpuidExit=0;
  note("boot %p %x %x",CCPU_M,Length_of_M_area,SasWrapMask);
@@ -124,7 +176,15 @@ static void timer_mask(BOOL only){
  }
 }
 
-static void whp_execute(ISM32 step){
+/* The original interpreter takes the zero-budget path without a callback. */
+static int engine_batch(long *budget){
+ if(*budget==1 || cpu_interrupt_map || cpu_heartbeat==1 || !bulk_op())return 0;
+ --*budget;
+ ++retired;
+ return 1;
+}
+static void engine_execute(void){
+ if(!use_whp){ccpu(FALSE);return;}
  if(!ready)bootvp();
  /* biosDoInst supplies a flat, potentially >64K EDX with DS=0. For the
     ROM's V86 memory helpers form an equivalent legal segment:offset.

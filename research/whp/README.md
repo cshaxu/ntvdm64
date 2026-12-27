@@ -1,5 +1,7 @@
 # WHP experiment checkpoints
 
+[P144-P149 dual-engine build, x64 projection audit and measurements](p149/README.md)
+
 [P136-P143 pristine NXVM executor and VGA measurements](nxvm/README.md)
 
 This independent branch records the CPU30 monitor prototype, the CPU40 interface trials,

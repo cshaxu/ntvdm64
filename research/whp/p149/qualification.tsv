@@ -1,0 +1,8 @@
+case	seconds	return	checks	sha256
+dos	3.311	0	PASS	ad1b21bd2a5b29a6b09fa3ecb0d4444f30f07fecbbdf18b7d03babe4e29d85f9
+dosvga	1.207	0	PASS	ad1b21bd2a5b29a6b09fa3ecb0d4444f30f07fecbbdf18b7d03babe4e29d85f9
+ccpu	1.159	0	PASS	ad1b21bd2a5b29a6b09fa3ecb0d4444f30f07fecbbdf18b7d03babe4e29d85f9
+input	6.271	0	PASS	ad1b21bd2a5b29a6b09fa3ecb0d4444f30f07fecbbdf18b7d03babe4e29d85f9
+corrupt	1.178	0	PASS	ad1b21bd2a5b29a6b09fa3ecb0d4444f30f07fecbbdf18b7d03babe4e29d85f9
+ccpudos	3.486	0	PASS	ad1b21bd2a5b29a6b09fa3ecb0d4444f30f07fecbbdf18b7d03babe4e29d85f9
+ccpuinput	4.517	0	PASS	ad1b21bd2a5b29a6b09fa3ecb0d4444f30f07fecbbdf18b7d03babe4e29d85f9

@@ -39,7 +39,7 @@ probe = b'''{
     }
     '''
 (out/'run.inc').write_bytes(source.replace(point,probe+point))
-for name in ('cpu.c','mm.inc','verify.py','run16.exe','NTVDMD.DLL','dp.com'):
+for name in ('cpu.c','engine.inc','mm.inc','verify.py','run16.exe','NTVDMD.DLL','dp.com'):
     shutil.copyfile(base/name,out/name)
 (out/'verify.py').write_bytes((base/'verify.py').read_bytes().replace(b'WHP4C4',b'WHP139'))
 line = next(l for l in Path('build/p34/commands.log').read_text().splitlines() if 'c_main.c' in l and ' -c ' in l)

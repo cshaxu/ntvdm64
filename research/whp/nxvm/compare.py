@@ -13,7 +13,7 @@ base = root / 'build/p124'
 out = root / 'build/p141'
 graph = root / 'build/.ninja/p34'
 out.mkdir(exist_ok=True)
-for name in ('cpu.c','mm.inc','NTVDMD.DLL','run16.exe','vga.com','neg.com','bench.py','neg.py','verify.py'):
+for name in ('cpu.c','engine.inc','mm.inc','NTVDMD.DLL','run16.exe','vga.com','neg.com','bench.py','neg.py','verify.py'):
     shutil.copyfile(base/name,out/name)
 for name in ('verify.py','bench.py','neg.py'):
     p = out/name
