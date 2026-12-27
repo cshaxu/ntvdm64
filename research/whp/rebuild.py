@@ -99,6 +99,7 @@ def companions():
         '-DCMAKE_BUILD_TYPE=Release', '-DNTVDM_USE_CCACHE=OFF', '-DWHP_WORKER_ONLY=ON')
     run('cmake', '--build', fat, '--target', 'vdmfat', 'vdmfat-contract')
     (build / 'p181').mkdir(exist_ok=True)
+    run('nasm', '-f', 'bin', 'vdmboot.asm', '-o', build / 'p181/VDMBOOT.COM', cwd=repo / 'src/addon/vdmboot')
     run('node', here / 'p181/fat.mjs')
 
 

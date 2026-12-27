@@ -1,0 +1,19 @@
+--- a/test/integration/ntvdm64-386/editor-fullscreen-probe.mjs
++++ b/test/integration/ntvdm64-386/editor-fullscreen-probe.mjs
+@@ -13 +13 @@
+-    threadSnapshot, windowedDos, binary, seed }) {
++    threadSnapshot, windowedDos, binary, seed, restored }) {
+@@ -74 +74,4 @@
+-                if(text.startsWith(kind)&&(!pattern||pattern.test(text))) return text;
++                if(text.startsWith(kind)&&(!pattern||pattern.test(text))){
++                    // A first graphics frame can precede WINOLDAP repainting the active editor.
++                    if(suffix!=='window1'||!restored||await restored())return text;
++                }
+--- a/test/integration/ntvdm64-386/verify-win95-editors.mjs
++++ b/test/integration/ntvdm64-386/verify-win95-editors.mjs
+@@ -321,0 +322,5 @@
++                        // size_editor uses the same 3.x geometry for both DOS boxes.
++                        restored:win3 && matrix ? async ()=>{
++                            const file=await capture('restored-'+next+'-'+performance.now(),true);
++                            return file && verifyWindowedText({...frames[0],file},null,'dos');
++                        } : undefined,

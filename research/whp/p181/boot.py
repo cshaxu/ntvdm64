@@ -13,7 +13,7 @@ def stage():
     src=Path('verify.py').read_text().split("(d/'whp.ok')")[0]
     ctx={}
     exec(src.replace('p.wait(12)','p.wait(65)'),ctx)
-    shutil.copyfile(repo/'assets/release/VDMBOOT.COM',ctx['d']/'VDMBOOT.COM')
+    shutil.copyfile(out/'VDMBOOT.COM',ctx['d']/'VDMBOOT.COM')
     shutil.copyfile(repo/'build/.ninja/addon-vdmfat-x64/VDMFAT.dll',ctx['d']/'VDMFAT.DLL')
     return ctx
 def boot(label,version,expected,files,cpu):

@@ -178,3 +178,53 @@ L5c (Win95 only) passed both frame pairs and wrote both strings, then
 Prompt probe B reported an illegal operation (stall-190.bmp). The 480 s
 observer timed out, exit 0x53504354, with no safe power-off. L5 remains
 open. The 9x tier did not exercise the x64 WHP worker.
+
+## P182-P184 - EXEC stack and window restoration
+
+P182 tested the pending T519 VDMBOOT source (init.inc blob b826f86b31)
+in isolation. Previous tests picked up the older 212DCD91 release binary.
+The same source is included on this branch. Rebuild companions assembles
+build/p181/VDMBOOT.COM from this checkout, not assets/release. Its SHA256
+97FDADCD1CF774068DA6177FBB7DD6766F9E50A17C513D9F315DF207638C2644
+matches the candidate used in the editor tests.
+
+The V86 EXEC bridge previously reserved the 124-byte command, handles and
+return trampoline on COMMAND's own stack. DOS now allocates 64 paragraphs
+per outstanding V86 call and frees them after restoring SS:SP. Real mode
+keeps its existing UMB stack. With only the boot file changed, Windows 3.0
+completed the same dual editor case with no command confirmation. This
+isolates the changed stack path, not the exact byte overwritten. Both 3.1
+and 3.2 hit an earlier full2 failure. The first graphics frame did not
+prove that WINOLDAP had repainted the DOS editor.
+
+P183 uses the same pending T519 tests as P177, applying repaint.patch
+after editors.patch with git apply --unidiff-zero. Both 3.x editors use
+size_editor. Require the second editor's glyphs and border at that shared
+client origin before issuing the second Alt+Enter. The original frame
+deadline and all input, save, readback and exit assertions remain. No
+guest confirmation was supplied. Captures under current/whp176/p183.
+
+| WHP | Repaint samples | Flags | Observer exit |
+| --- | ---: | ---: | ---: |
+| 30 | 37 | 41 | 0 |
+| 31 | 18 | 2089 | 0 |
+| 32 | 18 | 2089 | 0 |
+
+On 3.2 the first restored sample still had an incomplete top half.
+The successful sample was 3356 ms later. The three P183 tests increased
+the cumulative WHP engine count from 16 to 19 without a CCPU entry.
+Previous L1a-L5b directories archived under build/p181/archived after
+per-file SHA256 checks, with the original L5c failure retained.
+
+Win95 x86 software, p182soft, same boot file: both edits succeeded, but
+Prompt probe B reported an invalid instruction at FFFF:0032 during exit.
+The diagnostic Alt+D after failure only opened Details. The observer
+timed out with no safe power-off. This is separate from the 3.x failure.
+
+Win95 x64 WHP (P184) used the same COM and the x64 VDMFAT, W9XLFN and
+W9XTIMER DLLs. The trace gained its twentieth WHP entry. Both edited files
+had the expected contents and LFS.DON existed. While waiting for safe
+power-off the guest displayed fatal exception 0E at 0028:C0005E76,
+VMM(01)+00004E76. The saved frame is build/p181/p184fault.bmp.
+The observer expired with 0x53504354. No faulting data address or common
+cause with FFFF:0032 has been established. Do not count L5 as passed.
