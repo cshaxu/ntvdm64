@@ -97,7 +97,7 @@ static BOOL retire(DISK *d, LEAF *old, LEAF *newname)
         BYTE storage[sizeof(FILE_RENAME_INFO) + MAX_PATH * sizeof(WCHAR)] = {0};
         FILE_RENAME_INFO *r = (void *)storage;
         r->RootDirectory = d->root;
-        r->FileNameLength = wcslen(newname->path) * sizeof(WCHAR);
+        r->FileNameLength = (DWORD)(wcslen(newname->path) * sizeof(WCHAR));
         wcscpy(r->FileName, newname->path);
         typedef NTSTATUS(NTAPI * SETINFO)(HANDLE, PIO_STATUS_BLOCK, void *, ULONG, FILE_INFORMATION_CLASS);
         SETINFO set = (SETINFO)GetProcAddress(GetModuleHandleW(L"ntdll.dll"), "NtSetInformationFile");

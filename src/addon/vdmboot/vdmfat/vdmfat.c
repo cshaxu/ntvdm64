@@ -1,4 +1,4 @@
-/* x86 VDD. Only the resident request and its aligned page cross the VDM boundary. */
+/* In-process VDD. Only the resident request and its aligned page cross the VDM boundary. */
 #define _WIN32_WINNT 0x0A00
 #include "fat-layout.inc"
 #include "volume.inc"

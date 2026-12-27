@@ -33,14 +33,15 @@ def copy_scripts(directory, dest):
 
 def configure():
     # Reuse the original P34 projections without the initial CPU removal trials.
-    for directory, name in [('cpu40-p1p2', 'c40'), ('cpu40-p3p4/p34', 'p34'),
+    for directory, name in [('cpu40-p3p4/p34', 'p34'),
                             ('cpu40-dual', 'p89'),
                             ('windows/p90', 'p90'), ('windows/p124', 'p124')]:
         copy_scripts(here / directory, build / name)
     (build / 'whp').mkdir(exist_ok=True)
-    (build / 'whp/gen.cmd').write_text((build / 'p34/run.cmd').read_text())
-    run(sys.executable, 'build/c40/config.py')
-    run('cmake', '-G', 'Ninja', '-S', 'build/c40', '-B', graph, '-DCMAKE_BUILD_TYPE=Release',
+    cache = graph / 'CMakeCache.txt'
+    old = 'CMAKE_HOME_DIRECTORY:INTERNAL=' + (build / 'c40').as_posix()
+    fresh = ['--fresh'] if cache.exists() and old in cache.read_text().splitlines() else []
+    run('cmake', *fresh, '-G', 'Ninja', '-S', 'tools/build/worker', '-B', graph, '-DCMAKE_BUILD_TYPE=Release',
         '-DNTVDM_USE_CCACHE=OFF', '-DSPC486=ON', '-DWHP_WORKER_ONLY=ON',
         '-DCMAKE_C_COMPILER=cl', '-DCMAKE_C_COMPILER_FORCED=TRUE', '-DCMAKE_SIZEOF_VOID_P=8')
     from monitor_abi import vdm_header
@@ -93,6 +94,14 @@ def companions():
         shutil.copyfile(build / 'p90' / name, target / name)
 
 
+    fat = build / '.ninja/addon-vdmfat-x64'
+    run('cmake', '-G', 'Ninja', '-S', 'tools/build/addon/vdmfat', '-B', fat,
+        '-DCMAKE_BUILD_TYPE=Release', '-DNTVDM_USE_CCACHE=OFF', '-DWHP_WORKER_ONLY=ON')
+    run('cmake', '--build', fat, '--target', 'vdmfat', 'vdmfat-contract')
+    (build / 'p181').mkdir(exist_ok=True)
+    run('node', here / 'p181/fat.mjs')
+
+
 def probes():
     witness = repo / 'test/integration/observation/win31_startup_contract.asm'
     for src, name, flags in (
@@ -115,6 +124,7 @@ if __name__ == '__main__':
         configure()
         worker()
         companions()
+        probes()
     else:
         for step in sys.argv[1:]:
             {'configure': configure, 'worker': worker, 'companions': companions, 'probes': probes}[step]()

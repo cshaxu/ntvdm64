@@ -1,5 +1,7 @@
 # WHP experiment checkpoints
 
+[P172–P181 dual worker and VDMBOOT validation](p181/README.md)
+
 [P144-P149 dual-engine build, x64 projection audit and measurements](p149/README.md)
 
 [P136-P143 pristine NXVM executor and VGA measurements](nxvm/README.md)
@@ -18,16 +20,15 @@ new runs separately, without attributing the absence of a failure to a CPU fix.
 
 Use an empty build directory in a dedicated Windows x64 checkout without spaces.
 The local project source dependencies, x64 VS 2022 Build Tools, Windows SDK,
-CMake, Ninja and Python 3 must be available. Use NASM for the optional probes.
+CMake, Ninja and Python 3 must be available. The default build also requires NASM and Node.js for probes and VDMFAT checks.
 From the repository root run
 
 ```cmd
 research\whp\rebuild.cmd
-research\whp\rebuild.cmd probes
 python research\whp\check.py --probes
 ```
 
-The first command runs configure, worker and companions in order and runs the
+The first command runs configure, worker, companions and probes in order and runs the
 34 VGA plane assertion groups. Outputs in `build/p124` include the experimental
 NTVDM, NTVDMD, RUN16 and three x64 VDDs. The earlier P124 build has its own
 [recorded sizes and SHA-256](clean-build.tsv). Linker timestamps and build paths

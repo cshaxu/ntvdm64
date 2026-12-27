@@ -112,6 +112,16 @@ static BOOL WINAPI run16_exe_hold_wait(DWORD event)
 int WINAPI wWinMain(HINSTANCE instance,HINSTANCE previous,PWSTR command,int show)
 {
     (void)instance;(void)previous;(void)show;
+#ifdef NTVDM_DUAL_CPU
+    if(!wcsncmp(command,L"--cpu=",6)){
+        size_t n=wcscspn(command,L" \t");
+        PCWSTR engine=n==9&&!wcsncmp(command+6,L"whp",3)?L"whp":
+            n==12&&!wcsncmp(command+6,L"ccpu40",6)?L"ccpu":NULL;
+        if(!engine)return ERROR_INVALID_PARAMETER;
+        if(!SetEnvironmentVariableW(L"WHP_EXPERIMENT_CPU",engine))return GetLastError();
+        command+=n;
+    }
+#endif
     run16_exe_launch_options opt;
     if(!run16_exe_parse_launch_options(command,&opt)){
         fputs("Usage: run16.exe [--id=N] [--wait] <binary> [arguments]\n",stderr);

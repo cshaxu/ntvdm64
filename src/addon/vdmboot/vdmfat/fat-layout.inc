@@ -78,7 +78,7 @@ static unsigned long_slots(const NODE *f)
             if ((i == 8 && w[k++] != '.') || w[k++] != (BYTE)f->name[i])
                 return (unsigned)(wcslen(w) + 12) / 13;
         }
-    return w[k] ? (wcslen(w) + 12) / 13 : 0;
+    return w[k] ? (unsigned)(wcslen(w) + 12) / 13 : 0;
 }
 static BOOL short_name(const WIN32_FIND_DATAW *f, char out[11])
 {
@@ -481,7 +481,7 @@ static BOOL directory(VOLUME *v, unsigned parent, DWORD offset, BYTE *b)
                 if (index * 32 < offset || index * 32 >= offset + 512)
                     continue;
                 const WCHAR *w = leafname(file);
-                unsigned len = wcslen(w);
+                size_t len = wcslen(w);
                 BYTE *p = b + index * 32 - offset;
                 p[0] = (BYTE)(k | (k == last ? 64 : 0));
                 p[11] = 15;
