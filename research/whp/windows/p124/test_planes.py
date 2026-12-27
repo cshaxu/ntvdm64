@@ -1,6 +1,8 @@
 from pathlib import Path
 import subprocess,os
-source=Path("mm.inc").read_text()
+cpu=Path('../../src/ntvdm-exe/cpu')
+source=(cpu/'video.c').read_text()
+types=(cpu/'cpu.h').read_text()
 unit=r'''
 #include <windows.h>
 #include <WinHvPlatform.h>
@@ -8,7 +10,7 @@ unit=r'''
 #include <stdio.h>
 typedef UINT32 IU32;
 typedef UINT8 IU8;
-static int wrap,hv,deny;
+static int ntvdm_exe_cpu_wrap,NTVDM_EXE_VP,deny;
 static unsigned cpu_interrupt_map;
 static BYTE CCPU_M[0x150000];
 #define Length_of_M_area (sizeof CCPU_M)
@@ -18,7 +20,7 @@ static HRESULT translate(int p, int vp,UINT64 addr,UINT32 flags,WHV_TRANSLATE_GV
  *phys=addr;out->ResultCode=(deny&&addr>=0x10000)?WHvTranslateGvaResultPageNotPresent:WHvTranslateGvaResultSuccess;return S_OK;
 }
 #define WHvTranslateGva translate
-''' + source[source.index('static unsigned plane_groups'):] + r'''
+''' + types[types.index('enum {'):types.index('extern lib_win32')] + source[source.index('static BOOL ntvdm_exe_cpu_translated'):source.index('void ntvdm_exe_cpu_video')] + r'''
 int main(void){
   unsigned checks=0;
   for(unsigned wide=0;wide<2;wide++)for(unsigned n=0;n<17;n++){
@@ -57,7 +59,7 @@ int main(void){
      case 16:e.MemoryAccess.AccessInfo.GvaValid=1;len=count;break;
     }
     WHV_REGISTER_VALUE before[23];memcpy(before,v,sizeof v);
-    assert(fast_plane(&e,v)==!!len);assert(writes==len);
+    assert(ntvdm_exe_cpu_plane(&e,v)==!!len);assert(writes==len);
     if(!len)assert(!memcmp(v,before,sizeof v));
     else{
      assert(v[0].Reg64==len-1);

@@ -29,6 +29,12 @@ def compiled(name):
     return path
 
 
+for source in (stage / 'dual.txt').read_text().splitlines():
+    assert units.count(Path(source).resolve()) == 1, source
+machine, = [line for line in commands if ' -c ' in line and Path(line.split(' -c ')[1]).as_posix().endswith('whp/machine.c')]
+assert '/FI' not in machine and '/I' not in machine
+cpu = (work / 'cpu.c').read_bytes()
+assert not any(token in cpu for token in (b'WHv', b'WinHv', b'engine.inc', b'run.inc', b'mm.inc'))
 for name in ("dpmiint.c", "nt_timer.c"):
     assert compiled(name).is_relative_to(mirror.resolve())
 assert compiled("cpu.c") == work.resolve() / "cpu.c"

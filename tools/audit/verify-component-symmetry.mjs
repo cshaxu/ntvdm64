@@ -5,13 +5,13 @@ import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const compat = new Set('base server command console guest-fs guest-memory worker vm wow redirector runtime xp-abi'.split(' '));
-const modules = new Set('crt-compat file handle pipe process-hook process-image process-launch process-observation rpc thread'.split(' '));
+const modules = new Set('crt-compat file handle pipe process-hook process-image process-launch process-observation rpc thread whp'.split(' '));
 const common = new Set('base-srv codec guest-memory native-hook protocol rpc'.split(' '));
 const hosts = new Set(('ntcon-exe nthook-dll ntmon-exe ntsrv-exe ntvdm-exe ' +
   'ntvwm-exe run16-exe vdmredir-dll wow32-dll').split(' '));
 const hostModules = {
   'ntsrv-exe': ['service', 'transport'],
-  'ntvdm-exe': ['command', 'debugger', 'frontend', 'monitor', 'redir', 'session', 'softpc', 'vdd', 'win32', 'wow'],
+  'ntvdm-exe': ['command', 'cpu', 'debugger', 'frontend', 'monitor', 'redir', 'session', 'softpc', 'vdd', 'win32', 'wow'],
 };
 const owners = new Map([['lib-win32', modules], ['compat', compat], ['common', common]]);
 // Each E role is a flat owner. Both implement a channel. Only the worker

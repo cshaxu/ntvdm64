@@ -4,18 +4,17 @@ mirror=Path('src/mvdm-host').resolve()
 cpu=(mirror/'softpc.new/base/ccpu386/c_main.c').read_text(encoding='latin1')
 # Keep the XP simulate frame, interrupt state and instruction decoder shared.
 for old,new in (
- ('c_cpu_init IFN0()\n      {','c_cpu_init IFN0()\n      { engine_start();'),
- ('InitNpx(disableNpx);','engine_reset(disableNpx);'),
- ('ccpu(FALSE);','engine_execute();'),
- ('mvdm_softpc_ccpu_wait_signal();','engine_wake();'),
- ('cpu_heartbeat = countval;', 'cpu_heartbeat = countval; engine_deadline(countval);'),
- ('c_cpu_terminate IFN0()\n      {','c_cpu_terminate IFN0()\n      { engine_stop();'),
- ('DO_INST:', 'DO_INST: if(single_step && !engine_batch(&single_step))return;'),
+ ('LOCAL volatile IUM32', 'const struct cpu_backend *c_cpu_backend;\nvolatile IUM32'),
+ ('LOCAL IBOOL c_cpu_take_event','GLOBAL IBOOL c_cpu_take_event'),
+ ('InitNpx(disableNpx);','if (c_cpu_backend) c_cpu_backend->reset(); else InitNpx(disableNpx);'),
+ ('ccpu(FALSE);','if (c_cpu_backend) c_cpu_backend->execute(ccpu); else ccpu(FALSE);'),
+ ('mvdm_softpc_ccpu_wait_signal();','mvdm_softpc_ccpu_wait_signal();\n      if (c_cpu_backend) c_cpu_backend->wake();'),
+ ('cpu_heartbeat = countval;', 'cpu_heartbeat = countval;\n      if (c_cpu_backend) c_cpu_backend->deadline(countval);'),
+ ('DO_INST:', 'DO_INST: if (single_step && !c_cpu_backend->batch(&single_step)) return;'),
 ):
  if cpu.count(old)!=1:raise RuntimeError(old)
  cpu=cpu.replace(old,new)
-(d/'cpu.c').write_bytes(('#include "engine.inc"\n'+cpu+'#include "run.inc"\n').encode('latin1'))
-
+(d/'cpu.c').write_bytes(('#include "cpu_backend.h"\n'+cpu).encode('latin1'))
 # DOS DTA contains a four-byte search cookie even on a 64-bit host.
 src=mirror/'dos/dem/demsrch.c'
 p=d

@@ -1,0 +1,8 @@
+case	seconds	return	checks	sha256
+dos	3.851	0	PASS	3b0df2d8a9deee00a726f271827fda937d9d9ed8864ed4cd756aedc7fef80ff8
+dosvga	1.388	0	PASS	3b0df2d8a9deee00a726f271827fda937d9d9ed8864ed4cd756aedc7fef80ff8
+ccpu	1.366	0	PASS	3b0df2d8a9deee00a726f271827fda937d9d9ed8864ed4cd756aedc7fef80ff8
+input	6.558	0	PASS	3b0df2d8a9deee00a726f271827fda937d9d9ed8864ed4cd756aedc7fef80ff8
+corrupt	1.615	0	PASS	3b0df2d8a9deee00a726f271827fda937d9d9ed8864ed4cd756aedc7fef80ff8
+ccpudos	5.125	0	PASS	3b0df2d8a9deee00a726f271827fda937d9d9ed8864ed4cd756aedc7fef80ff8
+ccpuinput	5.905	0	PASS	3b0df2d8a9deee00a726f271827fda937d9d9ed8864ed4cd756aedc7fef80ff8

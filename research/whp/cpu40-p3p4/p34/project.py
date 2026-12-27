@@ -119,7 +119,31 @@ for f,target in ((src/'mvdm-host/softpc.new/base/ccpu386/c_main.c','cpu.c'),
  if target=='demsrch.c':
   start=s.index('  FLAGS = ',s.index(line.split(': ')[0]+': '))
   s=s[:start]+s[start:].replace('  FLAGS = ',f'  FLAGS = /I{f.parent} ',1)
+# One generic SDK-only object and the NTVDM adapter enter this worker only.
+put(dual/'cpu_backend.h',(r/'research/whp/p159/cpu_backend.h').read_bytes())
+def flags_at(source):
+ row,=[l for l in s.splitlines() if l.startswith('build CMakeFiles'+chr(92)+'unit_obj_') and str(source).replace(':','$:')+' ' in l]
+ return s.index('  FLAGS = ',s.index(row))
+i=flags_at(src/'ntvdm-exe/softpc/mvdm_standalone_worker.c')
+s=s[:i]+s[i:].replace('  FLAGS = ','  FLAGS = /DNTVDM_DUAL_CPU ',1)
+i=flags_at(dual/'cpu.c')
+cpu_flags=s[i:s.index('\n',i)].split(' = ',1)[1]
+s+="""
+rule dual_compile
+  command = cl /nologo /showIncludes $flags /Fo$out -c $in
+  deps = msvc
+"""
+objects=[]
+for name in (d/'dual.txt').read_text().splitlines():
+ unit=r/name
+ obj='dual_'+unit.stem+'.obj'
+ flags='/O2 /MT /std:c11' if unit.stem=='machine' else cpu_flags+f' /I{src} /I{dual}'
+ if unit.stem=='engine':flags+=f' /FI{r}/research/whp/p159/dual_trace.h'
+ s+=f"build {obj}: dual_compile {str(unit).replace(':','$:')}\n  flags = {flags}\n"
+ objects.append(obj)
 link='/out:ntvdm.exe '
 if s.count(link)!=1:raise RuntimeError('worker link')
-s=s.replace(link,link+'/largeaddressaware:no /base:0x14000000 WinHvPlatform.lib delayimp.lib /delayload:WinHvPlatform.dll /delayload:WinHvEmulation.dll ')
+extra=' '.join(objects)
+s=s.replace('ntvdm.exe.map: CUSTOM_COMMAND ',f'ntvdm.exe.map: CUSTOM_COMMAND {extra} ',1)
+s=s.replace(link,link+extra+' /largeaddressaware:no /base:0x14000000 WinHvPlatform.lib WinHvEmulation.lib delayimp.lib /delayload:WinHvPlatform.dll /delayload:WinHvEmulation.dll ')
 n.write_text(s)

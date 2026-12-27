@@ -3,6 +3,9 @@
 #include "mvdm_vm_executor.h"
 #include "mvdm_dpmi_binding.h"
 #include "ntvdm_dos_observer.h"
+#ifdef NTVDM_DUAL_CPU
+#include "../cpu/engine.h"
+#endif
 #include "ntvdm-exe/package_layout.h"
 #include "ntvdm-exe/command/command_launch.h"
 #include "ntvdm-exe/win32/worker_lifecycle.h"
@@ -66,6 +69,9 @@ static int ntvdm_exe_mvdm_standalone_worker_cleanup(int result)
     compat_vm_command_bind(NULL,NULL);
     ntvdm_exe_mvdm_vm_executor_destroy(ntvdm_exe_worker_vm_executor);
     ntvdm_exe_worker_vm_executor=NULL;
+#ifdef NTVDM_DUAL_CPU
+    ntvdm_exe_cpu_detach();
+#endif
     if(ntvdm_exe_worker_ccpu_wait)compat_worker_ccpu_wait_end();
     ntvdm_exe_worker_ccpu_wait=FALSE;
     if(s->host_context.escape_stack)ntvdm_exe_session_disarm_termination_escape(s);
@@ -87,6 +93,9 @@ static DWORD ntvdm_exe_mvdm_standalone_worker_begin(BOOL text)
 {
     ntvdm_exe_session *s=&ntvdm_exe_worker_session;
     ntvdm_exe_session_initialize(s,1);
+#ifdef NTVDM_DUAL_CPU
+    ntvdm_exe_cpu_attach();
+#endif
     ntvdm_exe_mvdm_softpc_v7_pointer_attach();
     ntvdm_exe_worker_ccpu_wait=compat_worker_ccpu_wait_begin();
     if(!ntvdm_exe_worker_ccpu_wait)return GetLastError();

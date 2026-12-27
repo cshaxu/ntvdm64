@@ -68,3 +68,5 @@ src/ntvdm-exe/vdd/service_exports.c,ExpSim32GetVDMPointer,src/mvdm-host/softpc.n
 src/ntvdm-exe/vdd/io_exports.c,VddAdapter,src/mvdm-host/softpc.new/host/src/nt_vdd.c,CCPU VDD adapter table
 test/ntvdm-exe/debugger/context_test.c,DBGDispatch getFS getGS setFS setGS,src/ntvdm-exe/debugger/context.c,actual debugger entry and mock CPU segments
 test/ntvdm-exe/vdd/gameport_test.c,c_getAH c_IOVirtualised host_ica_lock host_ica_unlock dmaGetAdaptor dma_request RcErrorDialogBox VdmParametersInfo,tools/build/worker/observation-tests.cmake,SoftPC I/O provider doubles
+src/ntvdm-exe/cpu/cpu.h,phy_r8 phy_w8 qevNextDueTime host_TimeStamp in_C CCPU_M host_sigio_event,src/mvdm-host/softpc.new,CPU40 memory and event ABI
+src/ntvdm-exe/cpu/engine.c,host_hwint_hook flush_tlb DelayIrqLine VirtualIca,src/mvdm-host/softpc.new,CPU40 interrupt and translation ABI

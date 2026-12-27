@@ -25,6 +25,8 @@ def run(*args, cwd=repo, output=None):
 def copy_scripts(directory, dest):
     dest.mkdir(exist_ok=True, parents=True)
     for src in directory.iterdir():
+        if directory.name == 'p124' and src.suffix == '.inc':
+            continue
         if src.suffix in ('.asm', '.inc', '.py', '.cmd', '.cmake', '.mjs'):
             shutil.copyfile(src, dest / src.name)
 
@@ -44,6 +46,7 @@ def configure():
     from monitor_abi import vdm_header
     (build / 'whp/vdm.h').write_text(vdm_header())
     run(sys.executable, 'build/p124/make.py')
+    run('cmake', '-P', 'tools/build/worker/dual.cmake')
     run(sys.executable, 'build/p34/project.py')
     run('ninja', '-C', graph, '-t', 'commands', 'ntvdm.exe', output=build / 'p34/commands.log')
     run('ninja', '-C', graph, '-j6', 'ntvdm.exe', 'obj/ntvdmd/ntvdmd.res', 'obj/version.res',
@@ -59,6 +62,7 @@ def worker():
     shutil.copyfile(graph / 'ntvdm.exe', target / 'ntvdm.exe')
     shutil.copyfile(graph / 'ntvdm.lib', target / 'worker.lib')
     shutil.copyfile(graph / 'ntvdm.exe.map', target / 'worker.map')
+    run('cmake', '-DTEST_MACHINE=ON', '-P', 'tools/build/worker/dual.cmake')
     run(sys.executable, 'test_planes.py', cwd=target)
     run(sys.executable, here / 'audit_dual.py')
 
