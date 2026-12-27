@@ -206,6 +206,24 @@ case and stop once answered. An owner stop cancels optional work immediately.
 Keep mandatory delivery gates, their assertions and required repetitions intact.
 Reuse eligible receipts under the rules below.
 
+## Clean worktree after every P commit
+
+Every P commit must leave the entire worktree clean, including test,
+tooling and documentation commits. Immediately after each commit and
+again after push and delivery cleanup, run the following from the
+repository root without a path filter.
+
+```sh
+git status --porcelain=v1 --untracked-files=all --ignore-submodules=none
+```
+
+Require exit code zero and empty output. A check limited to reviewed
+paths cannot establish this. Any staged, unstaged, conflicted or untracked
+entry blocks P completion and the next P. Report the remaining paths.
+Resolve task-owned changes within the reviewed scope and coordinate
+unrelated changes with their owners. Never stage unrelated files, stash,
+discard or delete another contributor's work to satisfy the check.
+
 ## S and T closure delivery
 
 Owner clarification 2026-12-16. Reuse the latest successful Full when
@@ -1187,6 +1205,9 @@ For every P or Td closure:
 5. Commit the reviewed result and push it. If no remote or push is available,
    report the local commit as pending delivery; it is not a fully accepted P
    unless the owner grants and the record states a bounded deferral.
+6. Verify the [clean worktree requirement](#clean-worktree-after-every-p-commit)
+   after each commit and at handoff. Record the commit, remote status
+   and whole-worktree result.
 
 ## Third-Party Runtime Backend
 

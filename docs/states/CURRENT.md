@@ -8,9 +8,9 @@
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T519 S8 P5, Ordinary |
+| Identifier Mode | Numeric T519 S8 P6, Ordinary |
 | Candidate Proposal | [Suites](../proposals/proposal-integration-suites-001.md) |
-| Admission And Approval | Owner closed S7 and authorized complete Medium with four slots. |
+| Admission And Approval | Owner closed S7, authorized Medium with four slots and required a clean worktree after every P commit. |
 | Objective | Remove redundant L2 waits and setup across the shared Medium execution. |
 | Non-goals | No L5, guest, product source or shared library edits. |
 | Reference Baseline | S7 45b6df75a8 and the separate tier receipts |
@@ -21,7 +21,7 @@
 | Asset Needs | temp.ini, fixtures and caches. |
 | Reporting Requirements | Tier timings, concurrency, coverage and cleanup. |
 | Stop Conditions | Report unresolved regressions. |
-| Exit Criteria | Verified Medium delivery and remote agreement. |
+| Exit Criteria | Verified Medium delivery, remote agreement and empty repository-wide Git status after each P commit. |
 | Original Owner Request | [Plan](../etc/operations/t519-integration-suites.md) |
 | Similar-Issue Sweep | UI observation, compiler initialization, desktop and logon probes. |
 
