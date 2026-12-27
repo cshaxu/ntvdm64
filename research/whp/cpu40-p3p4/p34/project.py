@@ -94,8 +94,14 @@ def substitute(source,content):
  target=d/source.name
  put(target,content)
  key=' '+str(source).replace(':','$:')+' '
- row,=[line for line in s.splitlines() if line.startswith('build CMakeFiles'+chr(92)+'unit_obj_cvidc_') and key in line]
+ row,=[line for line in s.splitlines() if line.startswith('build CMakeFiles'+chr(92)+'unit_obj_') and key in line]
  return s.replace(row,row.replace(key,' '+str(target).replace(':','$:')+' '))
+# COMMAND stores an absent standard handle as a 32-bit -1.
+f=src/'mvdm-host/dos/command/cmdexec.c'
+raw=f.read_bytes()
+key=b'(HANDLE) FETCHDWORD(pStdHandles->'
+if raw.count(key)!=3:raise RuntimeError(f)
+s=substitute(f,raw.replace(key,b'(HANDLE)(LONG_PTR)(LONG) FETCHDWORD(pStdHandles->'))
 units=list((g/'generated/cvidc').glob('S*.c'))
 if len(units)!=34:raise RuntimeError('unexpected video unit set')
 for unit in units:
@@ -124,6 +130,8 @@ put(dual/'cpu_backend.h',(r/'research/whp/p159/cpu_backend.h').read_bytes())
 def flags_at(source):
  row,=[l for l in s.splitlines() if l.startswith('build CMakeFiles'+chr(92)+'unit_obj_') and str(source).replace(':','$:')+' ' in l]
  return s.index('  FLAGS = ',s.index(row))
+i=flags_at(d/'cmdexec.c')
+s=s[:i]+s[i:].replace('  FLAGS = ',f'  FLAGS = /I{root}/mvdm-host/dos/command ',1)
 i=flags_at(src/'ntvdm-exe/softpc/mvdm_standalone_worker.c')
 s=s[:i]+s[i:].replace('  FLAGS = ','  FLAGS = /DNTVDM_DUAL_CPU ',1)
 i=flags_at(dual/'cpu.c')

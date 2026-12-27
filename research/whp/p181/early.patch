@@ -1,0 +1,67 @@
+--- a/test/integration/verify-early-desktop.mjs
++++ b/test/integration/verify-early-desktop.mjs
+@@ -13 +13 @@
+-const source = fs.realpathSync('O:/W' + Version);
++const source = fs.realpathSync('Z:/installed/W' + Version);
+@@ -36 +36 @@
+-            const data = fs.readFileSync(file,'latin1').replaceAll(source,win);
++            const data = fs.readFileSync(file,'latin1').replaceAll(source,win).replaceAll('O:\\W'+Version,win);
+@@ -80,0 +81,33 @@
++        let executive;
++        async function selected(qtime, suffix) {
++            const file=report+'.'+suffix+'.bmp';
++            const y=early?(qtime?212:198):(qtime?91:331);
++            let previous;
++            await until('Executive selection missing '+suffix,()=>{
++                fs.rmSync(file,{force:true});
++                call('mouse-tools/surface',[pid,desktop,file]);
++                const b=fs.readFileSync(file);
++                if(b.length!==54+640*(early?350:480)*4)return false;
++                const title=b.subarray(54+4*(640*10+100),54+4*(640*10+500));
++                if(suffix!=='run' && executive && !executive.equals(title))return false;
++                const top=early?105:169;
++                const line=y=>{let count=0; for(let i=140;i<205;i++)if(!(b.readUInt32LE(54+(640*y+i)*4)&0xf0f0f0))count++; return count;};
++                const dialog=[0,1,2,3].some(d=>line(top+d)>40);
++                if(suffix==='run')return dialog;
++                if(dialog)return false;
++                const stable=previous && previous.equals(b);
++                previous=b;
++                if(!stable)return false;
++                const highlighted=(x)=>{
++                    let black=0;
++                    for(let j=y;j<y+13;j++)for(let i=x;i<x+72;i++)
++                        if(!(b.readUInt32LE(54+(640*j+i)*4)&0xf0f0f0))black++;
++                    return black>515 && black<800;
++                };
++                if(suffix==='first')executive=title;
++                const home=suffix==='again' || suffix==='idle';
++                const ready=home ? (!early || !deny || !(b.readUInt32LE(54+(640*74+98)*4)&0xffffff))
++                    : (early?[5,117,229,341,453,565]:[125]).some(highlighted);
++                return ready && runtimePackageUsers(observer,stage).split(/\r?\n/).filter(l=>/\\ntvdm.exe$/i.test(l)).length===1;
++            });
++        }
+@@ -82 +115,3 @@
+-            input(early?-298:6,early?-151:-409,0); await delay(150);
++            input(-640,-480,0); await delay(150);
++            input(early?22:28,early?24:37,0); await delay(150);
++            call('mouse-tools/surface',[pid,desktop,report+'.file.bmp']);
+@@ -83,0 +119 @@
++            call('mouse-tools/surface',[pid,desktop,report+'.menu.bmp']);
+@@ -86 +122 @@
+-            call('mouse-tools/surface',[pid,desktop,report+'.run.bmp']);
++            await selected(false,'run');
+@@ -126 +162 @@
+-            tap(45,88); await delay(220); tap(28,13);
++            tap(45,88); await selected(false,'first'); tap(28,13);
+@@ -128 +164,5 @@
+-            call('mouse-tools/surface',[pid,desktop,report+'.returned.bmp']);
++            if(deny && early){
++                await selected(false,'idle');
++                tap(45,88);
++            }
++            await selected(false,'returned');
+@@ -130,0 +171 @@
++            await selected(false,'again');
+@@ -132 +173 @@
+-            call('mouse-tools/surface',[pid,desktop,report+'.selected.bmp']);
++            await selected(true,'selected');

@@ -78,5 +78,7 @@ void ntvdm_exe_cpu_pull(ntvdm_exe_cpu_image v)
     SET_TR_SELECTOR(v[NTVDM_EXE_R_TR].Segment.Selector);
     SET_TR_BASE((IU32)v[NTVDM_EXE_R_TR].Segment.Base);
     SET_TR_LIMIT(v[NTVDM_EXE_R_TR].Segment.Limit);
-    SET_TR_AR_SUPER(v[NTVDM_EXE_R_TR].Segment.SegmentType);
+    /* Like CPU40 LTR, cache the busy type. WHP can report type 1 for a
+       loaded 286 TSS. CPU40 otherwise reads SS0 at the 386 offset. */
+    SET_TR_AR_SUPER(v[NTVDM_EXE_R_TR].Segment.SegmentType | 2);
 }

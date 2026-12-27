@@ -48,7 +48,8 @@ assert b"winhvemulation.dll" not in imports
 
 host = [(softpc / "host/src" / name, compiled(name))
         for name in ("copy_fnc.c", "nt_error.c", "nt_cpu.c", "nt_timer.c")]
-host += [(mirror / "dpmi32/dpmiint.c", compiled("dpmiint.c")),
+host += [(mirror / "dos/command/cmdexec.c", compiled("cmdexec.c")),
+         (mirror / "dpmi32/dpmiint.c", compiled("dpmiint.c")),
          (softpc / "host/inc/insignia.h", stage / "insignia.h"),
          (softpc / "base/inc/sas.h", stage / "sas.h"),
          (softpc / "base/ccpu386/c_main.c", compiled("cpu.c")),

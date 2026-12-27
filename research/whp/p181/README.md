@@ -78,3 +78,103 @@ standard mode and qualify 3.x input and 3.2, P178 validate 95/98/Me installation
 and interaction, P179 compare application timings, P180 audit layer boundaries
 and projections, P181 record the release decision. Prior installed-copy
 results are not evidence for this new path.
+
+## P176 - early Windows on NTDOS
+
+W101 and W203 use their installed NTDOS profiles. The independent test checkout
+used the pending T519 tier definitions on top of 30a2351d7e. early.patch applies
+with git apply --unidiff-zero to the pending verify-early-desktop.mjs test only
+(SHA256 59edd296223af996bc753d06159efd83301ed061a6ef458927b8eebc47063861).
+It selects installed copies, rewrites stale drive paths in disposable copies,
+and waits for Executive selection and File/Run presentation. Pixel checks
+are specific to those installations.
+
+The x64 COMMAND child returned INVALID_HANDLE (6) without HOST.OK. FETCHDWORD
+zero-extended the 32-bit absent standard handles. Sign-extend all three slots
+in the x64 build projection. The ten-file host projection sample now totals
+39 hunks, 37 removed and 43 added lines (previous 36, 34, 40). Tracked mirror
+sources did not change.
+
+Worker F4BA96B1A6534161E7CD9E3927592C979028B89BEB15B0784699A82A1E119953
+ran with WHP_EXPERIMENT_CPU=whp on private desktops. Traces added four WHP
+starts and exits without CCPU fallback. Both versions wrote two PE32 records
+via keyboard and mouse in normal mode and none under DOSONLY. The NE probe
+recorded INIT and all observers returned zero. Executive ready times in ms
+(normal / DOSONLY) were 4665 / 4674 for 1.01 and 5455 / 5714 for 2.03.
+Evidence whpq101 and whpq203.
+
+## P177 - MS-DOS 6.22 and Windows 3.x via VDMBOOT
+
+The failed 3.1 standard run reached protected-mode stack validation with
+TR selector 88h type 1, then fault 45 and double fault. CPU40 uses the busy
+286 TSS type to select SS0 at byte 4 rather than byte 8. Normalize the loaded
+TR type on WHP import as LTR does. Five consecutive standard boots passed.
+
+From build/p124 run python -B ../../research/whp/p181/desktop.py VERSION
+SOURCE MODE EVIDENCE. For install, SOURCE is the prepared kit and DOS622_ROOT
+names the DOS source. For r, s or 3, SOURCE is the previous install's installed
+directory. Use fresh evidence names. All three installations passed. On worker
+C6C52A8766CB53A309D03F54596A587B86DEFB324FCB1AED3F8607842FBC412B the
+seven desktop tests with input and exit receipts passed.
+
+| Windows | Modes | GetWinFlags (decimal) | HWND |
+| --- | --- | --- | --- |
+| 3.0 | real, standard, enhanced | 8, 25, 41 | 4396, 4396, 4420 |
+| 3.1 | standard, enhanced | 25, 2089 | 4456, 4456 |
+| Chinese 3.2 | standard, enhanced | 25, 2089 | 5496, 5496 |
+
+Both 3.1 and 3.2 enhanced runs created 2097152-byte swap files.
+These are separate from the x86 Full suite and its editor and sound gates.
+
+## T519 test checkout and scope
+
+Local snapshot, no system deployment. The main checkout's L0-L5 selectors
+were pending changes at 30a2351d7e. The x86 build uses the normal product
+graph. Run tools/test.cmd L0 with an independent run name. The initial
+SPC386 cold compile hit the 600 s deadline. After building the same target
+list, the incremental run whp176c passed 1516 executions (38 tools, 90
+support, 273 CTest, 37 addon, 353 SPC386 and 725 native host).
+
+The delivery slot was not used. The test checkout staged the package with
+stage-system32.cmd and invoked Invoke-ProductVerification.mjs with Full,
+--prepare-delivery 1 --level large --only-gates L<n> --skip-unit-tests 1.
+Separate evidence under current/whp176. L1a failed the cross-BAT COMMAND
+errorlevel assertion. L1b used the updated upstream verify-mixed-batch.mjs
+(blob 3ba6578ba03417b956af45c9a1692a5593f5a14f) with RC64 checked inside
+Mixed and cross-prompt checks for CMD. L1b passed 19/19, L2a 19/19 and
+L3a 2/2. L0-L2 exercise normal CPU40 and x86 WOW, not the x64 WHP worker.
+
+L4a passed boot, modes and relocation, but all three editor controllers
+wrote to Z: with LASTDRIVE=O. L5a used an O: drive selector even though
+the tests created their inputs on Z:. All three native editors missed
+their seed text. The separate driver provenance test also rejected the
+WHP x64 MONITOR change to ntrtl.h. editors.patch is the test-only delta
+to the pending T519 checkout. It enables Z: in the copies, selects drives
+from the compiled paths and preserves the optional research CPU selector.
+Original disk images and timeouts were unchanged. The frame check gained a DOS font width as described below.
+
+The x64 WHP package used a manifest calculated from the actual research
+files. L4 desktop cases used x64 VDMFAT and the installed VDMBOOT fixtures.
+whp3b passed 30/r, 30/s and 32/s. Missing INI/GRP utilities and the absent
+research package manifest blocked the remaining checks before qualification.
+After staging these inputs, whp3c passed 31/s with profile-3 and DDE in
+standard and enhanced modes, 31/s-vga and the full Win31 editor gate.
+Win30 and Chinese Win32 editor tests both timed out. The saved contents
+were aaaseedA and bbbseedB but COMMAND stopped at echo CLOSED>A.END [Y/N]?
+(stall-185.bmp and stall-161.bmp). No manual response was injected.
+
+In the separate software test checkout only, restore the pinned x86
+ntrtl.h from main for the driver provenance check. This does not validate
+the WHP header against the unmodified addon manifest. L4b passed 5/6.
+3.0 stopped at the same COMMAND prompt and sequence 185 as WHP. Both
+3.1 and Chinese 3.2 passed. This rules out a WHP-only explanation for
+3.0. The discrepant 3.2 runs do not isolate the cause.
+
+L5b passed 3/4 (relocation, 98, Me). Win95 DOS EDIT painted 4-pixel
+cells. The matcher tried only 5 to 12. editors.patch also accepts width
+4 for DOS, retaining the border, repeated glyph and displacement checks.
+The recorded pre-input frame matched and failed as its own after-frame.
+L5c (Win95 only) passed both frame pairs and wrote both strings, then
+Prompt probe B reported an illegal operation (stall-190.bmp). The 480 s
+observer timed out, exit 0x53504354, with no safe power-off. L5 remains
+open. The 9x tier did not exercise the x64 WHP worker.

@@ -1,0 +1,42 @@
+--- a/test/integration/ntvdm64-386/verify-win95-editors.mjs
++++ b/test/integration/ntvdm64-386/verify-win95-editors.mjs
+@@ -135 +135 @@
+-            if(!/^LASTDRIVE=O\r?$/im.test(read(config)))fs.appendFileSync(config,'\r\nLASTDRIVE=O\r\n');
++            if(!/^LASTDRIVE=Z\r?$/im.test(read(config)))fs.appendFileSync(config,'\r\nLASTDRIVE=Z\r\n');
+@@ -163 +163 @@
+-    if(!boot9x)fs.writeFileSync(config,read(config).replace(/LASTDRIVE=C/i,'LASTDRIVE=O'),'latin1');
++    if(!boot9x)fs.writeFileSync(config,read(config).replace(/LASTDRIVE=C/i,'LASTDRIVE=Z'),'latin1');
+@@ -230 +230 @@
+-    const keep=new Set(['SYSTEMROOT','WINDIR','COMSPEC','PATHEXT','SYSTEMDRIVE','NUMBER_OF_PROCESSORS',
++    const keep=new Set(['WHP_EXPERIMENT_CPU','SYSTEMROOT','WINDIR','COMSPEC','PATHEXT','SYSTEMDRIVE','NUMBER_OF_PROCESSORS',
+--- a/test/integration/vdmboot/lfn-pair.asm
++++ b/test/integration/vdmboot/lfn-pair.asm
+@@ -2,0 +3 @@
++%substr DRIVE BASE 1,1
+@@ -64 +65 @@
+-mov dl,14
++mov dl,(DRIVE & 0dfh)-'A'
+@@ -115 +116,2 @@
+-mov dl,14
++%substr PROMPT_DRIVE PROMPT 1,1
++mov dl,(PROMPT_DRIVE & 0dfh)-'A'
+@@ -184,3 +186,3 @@
+-f0 db 'O:OWN.TXT',0
+-f1 db 'O:FilenameBeyond83.txt',0
+-f2 db 'O:Directory check.txt',0
++f0 db DRIVE,':OWN.TXT',0
++f1 db DRIVE,':FilenameBeyond83.txt',0
++f2 db DRIVE,':Directory check.txt',0
+@@ -188,2 +190,2 @@
+-f4 db 'O:',0d6h,0d0h,0ceh,0c4h,' filename.txt',0
+-f5 db 'O:Long Subdirectory\Directory check.txt',0
++f4 db DRIVE,':',0d6h,0d0h,0ceh,0c4h,' filename.txt',0
++f5 db DRIVE,':Long Subdirectory\Directory check.txt',0
+@@ -191 +193 @@
+-missing db 'O:Filename Missing.txt',0
++missing db DRIVE,':Filename Missing.txt',0
+--- a/test/integration/ntvdm64-386/windowed-editor-frame.mjs
++++ b/test/integration/ntvdm64-386/windowed-editor-frame.mjs
+@@ -50 +50 @@
+-    for(let w=5;w<=12;w++){
++    for(let w=dos?4:5;w<=12;w++){
