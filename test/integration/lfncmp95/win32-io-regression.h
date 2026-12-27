@@ -55,8 +55,10 @@ static BOOL io_regression(char *path, char *leaf, DWORD *result)
  stage=6;
  if(!MoveFileA(original,temporary)||!MoveFileA(temporary,destination))goto done;
  stage=7;
- {
-  HANDLE child=CreateFileA(path,GENERIC_READ,0,0,OPEN_EXISTING,0,0);
+ for(i=0;i<2;i++) {
+  HANDLE child;
+  if(i)lstrcpyA(leaf,"Sample directory\\witness.bin");
+  child=CreateFileA(path,GENERIC_READ,0,0,OPEN_EXISTING,0,0);
   BOOL matched;
   if(child==INVALID_HANDLE_VALUE)goto done;
   matched=ReadFile(child,block,8,&got,0)&&got==8;
@@ -79,12 +81,11 @@ static BOOL io_regression(char *path, char *leaf, DWORD *result)
   SetLastError(ERROR_INVALID_DATA);goto done;
  }
  stage=9;
- if(DeleteFileA(path)||GetLastError()!=ERROR_FILE_NOT_FOUND) {
-  SetLastError(ERROR_INVALID_DATA);goto done;
- }
- if(DeleteFileA(destination)||GetLastError()!=ERROR_ACCESS_DENIED) {
-  SetLastError(ERROR_INVALID_DATA);goto done;
- }
+ if(DeleteFileA(path)){SetLastError(ERROR_INVALID_DATA);goto done;}
+ if(GetLastError()!=ERROR_FILE_NOT_FOUND)goto done;
+ stage=10;
+ if(DeleteFileA(destination)){SetLastError(ERROR_INVALID_DATA);goto done;}
+ if(GetLastError()!=ERROR_ACCESS_DENIED)goto done;
  result[3]=1;passed=TRUE;
 done:
  error=passed?0:GetLastError();

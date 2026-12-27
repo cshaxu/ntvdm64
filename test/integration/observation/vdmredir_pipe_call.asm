@@ -53,7 +53,7 @@ call_parameters:
 ping db 'PING'
 pong times 4 db 0
 bytes_read dw 0
-pipe_name db '\\NEKOGP4\PIPE\NTPTEST',0
+pipe_name db '\\.\PIPE\NTPTEST',0
 success db 'CALL-OK',13,10
 success_end:
 failed db 'CALL-FAIL',13,10

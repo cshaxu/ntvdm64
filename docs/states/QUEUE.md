@@ -16,7 +16,7 @@ active-packet transition does not change any candidate's proposed scope.
 | Remaining stable order | Candidate implementation package | Proposal |
 | --- | --- | --- |
 | 1 | SoftPC ten shared trees, import and consumer adaptation | [Proposal](../proposals/proposal-shared-ten-001.md) |
-| 2 | Windows boot paths, parity and original installers | [Proposal](../proposals/proposal-windows-boot-paths-001.md) |
+| 2 | VDMBOOT installation profiles and original installers | [Proposal](../proposals/proposal-windows-boot-paths-001.md) |
 | 3 | Add-on driver quality, architecture and source/test ownership review | [Proposal](../proposals/proposal-addon-quality-001.md) |
 | 4 | Whole-system architecture and performance optimization — final quality governance including lib-win32 rebuild | [Proposal](../proposals/proposal-whole-system-architecture-performance-002.md) |
 

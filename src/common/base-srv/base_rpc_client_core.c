@@ -92,7 +92,7 @@ DWORD common_base_srv_client_connect_current_timeout(DWORD milliseconds)
         common_base_srv_client.binding,common_base_srv_client.process,APP_PROTOCOL_VERSION,local,&protocol,remote,
         &common_base_srv_client.connection,&common_base_srv_client.generation,&common_base_srv_server,&common_base_srv_shutdown_event,&common_base_srv_console_close,&common_base_srv_wow_close);
     if(status==RPC_S_UNKNOWN_IF) {
-        status=RpcIfInqId(Client_vdm_service_v83_0_c_ifspec,&service);
+        status=RpcIfInqId(Client_vdm_service_v84_0_c_ifspec,&service);
         if(!status)status=common_rpc_classify_interface(common_base_srv_client.binding,&service,deadline);
     }
     if(!status && (protocol!=APP_PROTOCOL_VERSION || memcmp(local,remote,sizeof(local))))

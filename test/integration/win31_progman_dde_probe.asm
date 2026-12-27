@@ -231,11 +231,9 @@ hwnd: dw 0
 report_end:
 file: dw 0
 class_name: db 'Progman',0
-; Runner replaces these fixed-width fields with paths in its owned copy.
-boot_name: db '@W31_BOOT_PATH@',0
-times 128-($-boot_name) db 0
-ready_name: db '@W31_READY_PATH@',0
-times 128-($-ready_name) db 0
+; Absolute DOS paths are on the private VDMBOOT disk.
+boot_name: db 'C:\WINDOWS\PATCH\BOOT.BIN',0
+ready_name: db 'C:\WINDOWS\PATCH\READY.BIN',0
 dde_stage: dw 0
 dde_result: dw 0
 dde_transaction: dd 0
@@ -244,20 +242,20 @@ dde_service_h: dd 0
 dde_topic_h: dd 0
 dde_conv: dd 0
 dde_service: db 'PROGMAN',0
-dde_main: db '[CreateGroup(Main,O:\tmp\n64\q31\PATCH\DDEMAIN.GRP)]',0
+dde_main: db '[CreateGroup(Main,C:\WINDOWS\PATCH\DDEMAIN.GRP)]',0
 dde_main_end:
-dde_fileman: db '[AddItem(O:\tmp\n64\q31\WINFILE.EXE,File Manager)]',0
+dde_fileman: db '[AddItem(C:\WINDOWS\WINFILE.EXE,File Manager)]',0
 dde_fileman_end:
-dde_accessories: db '[CreateGroup(Accessories,O:\tmp\n64\q31\PATCH\DDEACC.GRP)]',0
+dde_accessories: db '[CreateGroup(Accessories,C:\WINDOWS\PATCH\DDEACC.GRP)]',0
 dde_accessories_end:
-dde_notepad: db '[AddItem(O:\tmp\n64\q31\NOTEPAD.EXE,Notepad)]',0
+dde_notepad: db '[AddItem(C:\WINDOWS\NOTEPAD.EXE,Notepad)]',0
 dde_notepad_end:
-dde_games: db '[CreateGroup(Games,O:\tmp\n64\q31\PATCH\DDEGAME.GRP)]',0
+dde_games: db '[CreateGroup(Games,C:\WINDOWS\PATCH\DDEGAME.GRP)]',0
 dde_games_end:
-dde_winmine: db '[AddItem(O:\tmp\n64\q31\WINMINE.EXE,Minesweeper)]',0
+dde_winmine: db '[AddItem(C:\WINDOWS\WINMINE.EXE,Minesweeper)]',0
 dde_winmine_end:
-dde_startup: db '[CreateGroup(StartUp,O:\tmp\n64\q31\PATCH\DDESTART.GRP)]',0
+dde_startup: db '[CreateGroup(StartUp,C:\WINDOWS\PATCH\DDESTART.GRP)]',0
 dde_startup_end:
-dde_result_name: db 'O:\tmp\n64\q31\PATCH\DDE.BIN',0
+dde_result_name: db 'C:\WINDOWS\PATCH\DDE.BIN',0
 data_end:
 image_end:

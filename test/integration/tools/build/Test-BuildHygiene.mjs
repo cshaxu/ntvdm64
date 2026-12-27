@@ -10,7 +10,7 @@ const args = process.argv.slice(2);
 const cleanupOnly = args.length === 1 && /^--?cleanup-?only$/i.test(args[0]);
 assert(cleanupOnly || !args.length, 'Expected --cleanup-only or no arguments');
 const scratch = scratchDirectory('hygiene-check');
-const relative = file => path.relative(repo, file).replaceAll(path.sep, '/');
+const relative = file => path.relative(file.startsWith(path.join(repo,'build') + path.sep) ? repo : process.env.NTVDM_TEMP, file).replaceAll(path.sep, '/');
 const passed = [];
 function check(condition, name) {
     assert(condition, name);
@@ -41,23 +41,24 @@ const resolveRun = (id, action, expected) => {
     assert.equal(result.status, 0, result.stderr);
     check(result.stdout.includes(id + ' output: ' + expected), action + ' resolves ' + id + ' to ' + expected);
 };
-const original = 'build/current/delivery-0';
+const original = path.join(scratch, 'scratch/current/delivery-0').replaceAll(path.sep,'/');
 resolveRun('one', 'build', original);
 resolveRun('one', 'test', original);
-resolveRun('two', 'small', original);
-const receipt = path.join(scratch, original, 'published.txt');
+resolveRun('two', 'small', original.replace('delivery-0','standalone-units'));
+check(fs.readFileSync(path.join(original,'run.txt'),'utf8') === 'one', 'standalone units preserve delivery ownership');
+const receipt = path.join(original, 'published.txt');
 fs.writeFileSync(receipt, 'preserve');
 const conflict = spawnSync(cmake, ['-DRUN=next', '-DACTION=build', '-P',
     path.join(repo, 'tools/build/DeliveryRoot.cmake')], { cwd: scratch, encoding: 'utf8', windowsHide: true });
 check(conflict.status !== 0 && /Preserve occupied/.test(conflict.stderr) && fs.readFileSync(receipt, 'utf8') === 'preserve',
     'unreviewed publication blocks reuse without spilling to another slot');
 fs.unlinkSync(receipt);
-fs.unlinkSync(path.join(scratch, original, 'run.txt'));
-fs.rmdirSync(path.join(scratch, original));
+fs.unlinkSync(path.join(original, 'run.txt'));
+fs.rmdirSync(path.join(original));
 resolveRun('three', 'build', original);
-fs.mkdirSync(path.join(scratch, 'build/delivery-old'));
-resolveRun('old', 'inspect', 'build/delivery-old');
-fs.rmSync(path.join(scratch, 'build'), { recursive: true });
+fs.mkdirSync(path.join(scratch, 'scratch/delivery-old'));
+resolveRun('old', 'inspect', path.join(scratch,'scratch/delivery-old').replaceAll(path.sep,'/'));
+fs.rmSync(path.join(scratch, 'scratch'), { recursive: true });
 
 const safe = path.join(scratch, 'disposable');
 const bad = path.join(scratch, 'sensitive');
@@ -142,6 +143,23 @@ if (!cleanupOnly) {
         }
     }
     check(!fs.existsSync(tree), 'temporary policy prefix is removed');
+
+    // Keep the contract's compiler cache separate from in-use guest fixtures.
+    const cache = path.join(repo, 'build/.ninja/dos-observation-contract');
+    const compile = (name, value) => spawnSync(cmake, ['-DFIXTURE_BUILD=' + cache,
+        '-DFIXTURE_TARGET=' + name, ...(value === undefined ? [] : ['-DPROBE_VALUE=' + value]), '-P', path.join(repo, 'tools/build/BuildFixtureGraph.cmake')],
+        { encoding: 'utf8', windowsHide: true, timeout: 30000 });
+    const serial = path.join(cache, 'guest-probes/serial-discovery/S45VCD.COM');
+    const remote = path.join(cache, 'guest-probes/remote/RAPTEST.COM');
+    const serialBuild = compile('serial-discovery', 511);
+    check(serialBuild.status === 0, 'serial observation builds at the mask limit ' + serialBuild.stderr);
+    const serialTime = fs.statSync(serial, { bigint: true }).mtimeNs;
+    const remoteBuild = compile('guest-remote');
+    check(remoteBuild.status === 0 && fs.statSync(remote).size > 0, 'remote observation builds ' + remoteBuild.stderr);
+    const repeat = compile('serial-discovery', 511);
+    check(repeat.status === 0 && !repeat.stdout.includes('Configuring done') &&
+        fs.statSync(serial, { bigint: true }).mtimeNs === serialTime &&
+        !fs.existsSync(path.join(cache, 'CMakeCache.txt')), 'alternating probes preserve independent NASM graphs');
 }
 
 fs.rmdirSync(scratch);

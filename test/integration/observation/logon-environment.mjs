@@ -5,8 +5,18 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { writeJson } from '../../support/fixture-process.mjs';
 
+// Do not leave the captured block in the environment inherited by guests.
+const prepared = JSON.parse(process.env.NTVDM_TEST_LOGON || 'null');
+delete process.env.NTVDM_TEST_LOGON;
+
 export async function readLogonEnvironment(image, processRecord) {
     const executable = fs.realpathSync(image);
+    if (prepared) {
+        const source = JSON.parse(fs.readFileSync(prepared.receipt, 'utf8'));
+        assert.equal(source.image, executable, 'Wrong architecture for logon environment');
+        writeJson(processRecord, { ...source, reused: prepared.receipt });
+        return prepared.entries.slice();
+    }
     const started = new Date().toISOString();
     return new Promise((resolve, reject) => {
         const child = spawn(executable, [], { windowsHide: true, stdio: ['ignore', 'pipe', 'ignore'] });

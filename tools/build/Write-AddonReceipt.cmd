@@ -9,6 +9,7 @@ set "HASH=%HASH:/=\%"
 set "IMAGE=%IMAGE:/=\%"
 set "RECEIPT=%RECEIPT:/=\%"
 set "INPUTS=%INPUTS:/=\%"
+cmake "-DRECEIPT=%RECEIPT%" -P "%~dp0OutputPath.cmake" || exit /b 2
 "%HASH%" "%IMAGE%" >"%RECEIPT%.sha256.new"
 if errorlevel 1 goto failed
 copy /b /y "%INPUTS%" "%RECEIPT%.inputs.json.new" >nul

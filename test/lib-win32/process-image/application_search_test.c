@@ -36,8 +36,10 @@ int wmain(int argc,WCHAR **argv)
     wmemset(boundary,L'x',32767);
     LIB_WIN32_PROCESS_IMAGE_TEST_CHECK(lib_win32_process_image_test_find_program(boundary,output,ARRAYSIZE(output))==ERROR_FILENAME_EXCED_RANGE && !*output);
     LIB_WIN32_PROCESS_IMAGE_TEST_CHECK(argc==2);
-    LIB_WIN32_PROCESS_IMAGE_TEST_CHECK(GetFullPathNameW(argv[1],ARRAYSIZE(root),root,NULL));
-    LIB_WIN32_PROCESS_IMAGE_TEST_CHECK(wcsstr(root,L"\\build\\")!=NULL);
+    DWORD length=GetCurrentDirectoryW(ARRAYSIZE(cwd),cwd);
+    LIB_WIN32_PROCESS_IMAGE_TEST_CHECK(length && length<ARRAYSIZE(cwd));
+    LIB_WIN32_PROCESS_IMAGE_TEST_CHECK(swprintf_s(root,ARRAYSIZE(root),L"%ls\\search-fixture",cwd)>0);
+    LIB_WIN32_PROCESS_IMAGE_TEST_CHECK(!_wcsicmp(root,argv[1]));
     LIB_WIN32_PROCESS_IMAGE_TEST_CHECK(CreateDirectoryW(root,NULL));
     LIB_WIN32_PROCESS_IMAGE_TEST_CHECK(swprintf_s(cwd,ARRAYSIZE(cwd),L"%ls\\cwd",root)>0);
     LIB_WIN32_PROCESS_IMAGE_TEST_CHECK(swprintf_s(first,ARRAYSIZE(first),L"%ls\\path first",root)>0);

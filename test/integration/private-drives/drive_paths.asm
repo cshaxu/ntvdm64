@@ -2,6 +2,18 @@
 bits 16
 org 100h
     cld
+    ; Read the optional batch argument before FindFirst reuses the PSP tail.
+%ifdef OPEN_CREATE_ONLY
+    cmp word [81h], ' B'
+    jne .ready
+    mov word [output_name], create_output
+%elifdef LFN_FILE_CHECK
+    cmp word [81h], ' B'
+    jne .ready
+    mov word [output_name], long_output
+%endif
+.ready:
+%define ALIAS_DRIVE 'R'
     push ds
     pop es
     mov dx, marker
@@ -53,19 +65,19 @@ org 100h
 .dpb_next:
     cmp bx,0ffffh
     je added_type_failed
-    cmp byte [es:bx],25
+    cmp byte [es:bx],ALIAS_DRIVE-'A'
     je .dpb_found
     les bx,[es:bx+25]
     loop .dpb_next
     jmp added_type_failed
 .dpb_found:
     pop es
-    mov dl,25
+    mov dl,ALIAS_DRIVE-'A'
     mov ah,0eh
     int 21h
     mov ah,19h
     int 21h
-    cmp al,25
+    cmp al,ALIAS_DRIVE-'A'
     jne added_drive_failed
     mov dx,added_marker
     mov ax,3d00h
@@ -97,7 +109,7 @@ org 100h
     mov cx,added_marker_end-added_marker
     repe cmpsb
     jne added_query_failed
-    mov dl,26
+    mov dl,ALIAS_DRIVE-'A'+1
     mov ah,36h
     int 21h
     cmp ax,0ffffh
@@ -172,7 +184,7 @@ org 100h
     cmp ax, 0ffffh
     je failed
 %endif
-    mov dx, output
+    mov dx, [output_name]
     xor cx, cx
     mov ah, 3ch
     int 21h
@@ -226,6 +238,7 @@ failed:
     mov ax, 4c0ah
     int 21h
 marker db 'C:\MARKER.TXT',0
+output_name dw output
 output db 'C:\RESULT.TXT',0
 host_windows db 'C:\WINDOWS',0
 directory db 'C:\DPROBE',0
@@ -235,6 +248,7 @@ renamed_file db 'RENAMED.TXT',0
 wildcard db '*.TXT',0
 expected db 'MAPPED'
 %ifdef OPEN_CREATE_ONLY
+create_output db 'C:\CREATE.TXT',0
 message db 'DOS-OPEN-CREATE-OK',13,10
 %else
 message db 'DOS-MAP-OK',13,10
@@ -248,6 +262,7 @@ lfn_buffer times 260 db 0
 %endif
 
 %ifdef LFN_FILE_CHECK
+long_output db 'C:\LONG.TXT',0
 lfn_stage db 20
 lfn_directory db 'Long Directory',0
 lfn_original db 'Long Directory\Original Long Name.txt',0
@@ -259,14 +274,14 @@ lfn_find_data times 320 db 0
 %endif
 
 %ifdef ADDED_DRIVE_CHECK
-added_marker db 'Z:\MARKER.TXT',0
+added_marker db ALIAS_DRIVE,':\MARKER.TXT',0
 added_marker_end:
 added_path times 260 db 0
 %endif
 
 %ifdef SUBST_CHECK
 subst_stage db 40
-subst_file db 'Z:\ALIAS.TXT',0
+subst_file db ALIAS_DRIVE,':\ALIAS.TXT',0
 subst_local db 'C:\DPROBE\ALIAS.TXT',0
 subst_on db 'C:\SUBST.ON',0
 subst_ack db 'C:\SUBST.ACK',0

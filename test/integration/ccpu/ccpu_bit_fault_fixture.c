@@ -1,43 +1,23 @@
-/* Per-process protected-mode bit-operation and page-fault observation. */
+/* Protected-mode bit-operation and page-fault observation. */
 #include <stdio.h>
 #include <stdint.h>
 #include <stdlib.h>
-#include <setjmp.h>
 #include <windows.h>
 #include <insignia.h>
 #include <host_def.h>
 #include <xt.h>
 #include <sas.h>
 #include <c_reg.h>
-#include "ntvdm-exe/session/session.h"
+#include "ccpu_matrix.h"
 
-extern void sas_init(PHY_ADDR), sas_term(void), c_cpu_init(void), phy_w32(IU32, IU32);
+extern void phy_w32(IU32, IU32);
 extern IU32 phy_r32(PHY_ADDR);
-extern NTSTATUS VdmAllocateVirtualMemory(PULONG, ULONG, BOOL);
-extern void host_simulate(void);
-extern void c_sas_fills(IU32, IU8, IU32);
 extern void c_setCR0(IU32), c_setCR3(IU32), c_setCPL(ISM32), c_setGDT_BASE_LIMIT(IU32, IU16);
 extern IU32 c_getCR0(void);
-extern int32_t c_getCF(void);
 extern void c_setCF(int32_t);
 extern ISM32 c_setCS(IU16);
 extern uintptr_t c_setDS(uint16_t);
-extern void c_setIP(IU16);
-
-static jmp_buf boundary;
-static int vector = -1, error_code, captured_cf;
-static IU32 captured_cr2;
-BOOL host_exint_hook(IS32 number, IS32 error)
-{
-    vector = number;
-    error_code = error;
-    captured_cf = c_getCF();
-    captured_cr2 = GET_CR(CR_PFLA);
-    longjmp(boundary, 1);
-    return FALSE;
-}
-
-int main(int argc, char **argv)
+static int run_case(char **args, ULONG allocation)
 {
     static const IU8 program[] = {
         0x66,0xbb,0x00,0x10,0xfe,0x7f, /* EBX = 7ffe1000h */
@@ -45,21 +25,13 @@ int main(int argc, char **argv)
         0x67,0x66,0x0f,0xa3,0x0b,      /* BT [EBX],ECX; optionally BTC */
         0xd6,0xfe
     };
-    ntvdm_exe_session owner;
-    ULONG allocation = 0;
     IU32 directory, table, first, second, old_cr0;
     unsigned i;
-    int which = argc == 2 ? atoi(argv[1]) : -1;
+    int which = atoi(args[0]);
     int result;
     if (which < 0 || which > 12) return 2;
-    ntvdm_exe_session_initialize(&owner, 41);
-    if (!ntvdm_exe_session_activate(&owner) || !ntvdm_exe_session_thread_bind(&owner)) return 2;
-    sas_init(0x200000);
-    c_cpu_init();
-    if (VdmAllocateVirtualMemory(&allocation, 6u * 4096u, TRUE) != 0) return 2;
     directory = allocation; table = allocation + 4096u;
     first = allocation + 8192u; second = allocation + 5u * 4096u;
-    c_sas_fills(directory, 0, 6u * 4096u);
     phy_w32(directory + ((0x7ffe0000u >> 22) * 4u), table | 7u);
     phy_w32(table + (((0x7ffe0000u >> 12) & 1023u) * 4u),
         which == 2 ? 0 : first | (which >= 7 ? 7u : 5u));
@@ -89,12 +61,13 @@ int main(int argc, char **argv)
     c_setGDT_BASE_LIMIT(allocation + 4u * 4096u, 0x27u);
     (void)c_setCS(0x1bu); (void)c_setDS(0x23u); c_setIP(0x8000u);
     c_setCF(which == 0 || which == 5 ? 0 : 1);
-    if (!setjmp(boundary)) host_simulate();
+    stop_ip = (IU16)(0x8000u + sizeof(program) - 2);
+    host_simulate();
     /* Original usr_chk_dword tests the last byte of a split access. This
      * asserts the retained CCPU policy, not a claim about every x86 CPU. */
     result = which == 0 ? (vector == -1 && c_getCF() == 1) :
         which == 5 ? (vector == -1 && c_getCF() == 0) :
-        (vector == 14 && captured_cf == 1 && captured_cr2 ==
+        (vector == 14 && captured_cf == 1 && fault_address ==
          (which == 6 ? 0x7ffe0ffeu : which == 7 || which == 8 ? 0x7ffe1001u :
           which == 9 || which == 10 ? 0x7ffe1000u :
           which >= 11 ? 0x7ffe1002u : 0x7ffe0ffcu) &&
@@ -104,8 +77,11 @@ int main(int argc, char **argv)
         phy_r32(second) == 0x12345678u;
     fprintf(stderr, "bit-fault case=%d vector=%d error=%d cf=%d cr2=%08lx result=%d\n",
         which, vector, error_code, which == 0 || which == 5 ? (int)c_getCF() : captured_cf,
-        (unsigned long)captured_cr2, result);
-    /* Fault hooks longjmp past the original exception cleanup; do not resume
-     * this CPU. The fixture runs each case in its own process. */
+        (unsigned long)fault_address, result);
     return result ? 0 : 1;
+}
+
+int main(int argc, char **argv)
+{
+    return run_matrix(argc, argv, 1, 6, run_case);
 }

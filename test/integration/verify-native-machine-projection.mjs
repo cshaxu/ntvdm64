@@ -67,17 +67,18 @@ await withPhysicalRuntimeStage(RuntimeRoot, observer, async (stage, binary) => {
     const guiName = gui ? path.basename(gui) : undefined;
     const image = guiName && path.join(binary, guiName);
     let shellArgs = [self, '/d', '/c', 'echo MACHINE-BEGIN & ping -n 9 127.0.0.1 >nul & echo MACHINE-END'];
-    if (reentry) {
+    function reentryCommand(group) {
+        const wait = phase => '"' + observer + '" --test-event-operation ' + group + ' ' + phase + ' 25000';
         const opposite = cmd(width !== 'AMD64', launcherMachine);
         const batch = path.join(stage, 'reentry.cmd');
         fs.writeFileSync(batch, [
             '@echo off',
-            '"' + launcher + '" "' + opposite + '" /d /c "echo CHILD-PHASE>' + childMark + ' & ping -n 6 127.0.0.1 >nul & echo REENTRY-CHILD-DONE"',
-            'if errorlevel 1 exit /b 81', 'echo PARENT-PHASE>' + parentMark, 'ping -n 6 127.0.0.1 >nul',
+            '"' + launcher + '" "' + opposite + '" /d /c "echo CHILD-PHASE>' + childMark + ' & ' + wait('child') + ' && echo REENTRY-CHILD-DONE"',
+            'if errorlevel 1 exit /b 81', 'echo PARENT-PHASE>' + parentMark, wait('parent'), 'if errorlevel 1 exit /b 82',
             'echo REENTRY-PARENT-DONE', 'exit /b 23', ''
         ].join('\r\n'), 'ascii');
         fs.copyFileSync(batch, out('reentry.cmd'));
-        shellArgs = [self, '/d', '/c', batch];
+        return [self, '/d', '/c', batch];
     }
 
     async function observe(group) {
@@ -87,7 +88,7 @@ await withPhysicalRuntimeStage(RuntimeRoot, observer, async (stage, binary) => {
         Object.assign(env, { PATH: binary + ';' + path.join(process.env.SystemRoot, 'System32'),
             MVDM_OBSERVER_PRIVATE_DESKTOP: '1', MVDM_OBSERVER_SHORT_HISTORY: '1' });
         if (!gui) env.MVDM_OBSERVER_OWN_JOB = '1';
-        const argv = gui ? [image, group.slice('Local\\'.length)] : shellArgs;
+        const argv = gui ? [image, group.slice('Local\\'.length)] : reentry ? reentryCommand(group) : shellArgs;
         let finished = false;
         let pinnedGui;
         const result = runOwned(observer, [launcher, stage, report, ...argv, '--observation-timeout-ms', String(deadline)], {
@@ -140,6 +141,7 @@ await withPhysicalRuntimeStage(RuntimeRoot, observer, async (stage, binary) => {
                         if (reentry && phase) {
                             assert(!workerPid || workerPid === selected.pid, 'Worker changed across actual native reentry');
                             workerPid = selected.pid;
+                            if (!phases[phase]) signalTestEvent(observer, group, phase);
                             phases[phase] = kind;
                         }
                         if (!reentry || phases.child && phases.parent) break;
@@ -191,5 +193,6 @@ await withPhysicalRuntimeStage(RuntimeRoot, observer, async (stage, binary) => {
     }
 
     if (gui) await withTestEventGroup(observer, ['ready', 'release'], observe);
+    else if (reentry) await withTestEventGroup(observer, ['child', 'parent'], observe);
     else await observe();
 }, { testFiles: fixtures, testBesideBinary: true, replaceTestFiles: true, retireOwnedUsers: true });

@@ -6,7 +6,7 @@ import { fixtureOptions, hashFile, repo, writeJson } from '../../support/fixture
 // The witness asserts the specific identity collision recorded by this experiment.
 const { Run } = fixtureOptions([], ['Run']);
 assert(Run === undefined || /^[A-Za-z0-9_-]+$/.test(Run), 'Invalid run label');
-const base = path.join(repo, 'build/side-dos-identity');
+const base = path.join(process.env.NTVDM_TEMP, 'side-dos-identity');
 const cases = Run ? ['dos1-' + Run, 'dos0-' + Run] : ['dos1-b', 'dos0-a'];
 const hexFields = new Set(['psp', 'parent', 'env', 'cr0', 'cr3', 'linear', 'physical']);
 

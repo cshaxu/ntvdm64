@@ -1,4 +1,5 @@
 @echo off
+node "%~dp0..\..\support\output-path.mjs" output "%~f1" || exit /b 2
 rem Only called for a test-owned installation copy.
 rem Keep baseline guest writes inside its owned installation too.
 set "swap_op=append"

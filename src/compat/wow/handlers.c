@@ -30,6 +30,22 @@ static BOOL WINAPI compat_wow_unlink_task(compat_wow_user_runtime_thread *owner)
     return wow_user_runtime_leave(owner) && detached && wow_user_runtime_unbind(owner);
 }
 void WINAPI compat_wow_user_retirement_trace(const char *,DWORD,DWORD);
+/* A worker has one guest INT 2F vector. Enter it on the waiting task,
+ * even when another live task installed it. Leave queued messages alone. */
+void WINAPI compat_wow_idle_before_wait(void) {
+    compat_wow_user_runtime_thread *t = wow_user_runtime_current();
+    if (!t || !t->exclusive_held || !t->thread || t->resource_cleanup_live) return;
+    for (Task *task = t->runtime->lifecycle->head; task; task = task->next) {
+        if (!task->idle) continue;
+        DWORD last = GetLastError();
+        if (MsgWaitForMultipleObjectsEx(0,NULL,0,QS_ALLINPUT,MWMO_INPUTAVAILABLE) == WAIT_TIMEOUT) {
+            compat_wow_user_retirement_trace("idle-dispatch",t->thread->task,0);
+            task->idle(HC_ACTION,0,0);
+        }
+        SetLastError(last);
+        break;
+    }
+}
 static BOOL WINAPI compat_wow_leave(compat_wow_user_runtime_thread *owner) {
     DWORD id = owner->thread->task;
     compat_wow_user_retirement_trace("enter",id,0);

@@ -1,4 +1,5 @@
 @echo off
+node "%~dp0..\..\support\output-path.mjs" output "%~f1" || exit /b 2
 if not exist "%~1\.private-drives-test-owner" exit /b 2
 copy /b /y assets\release\INSIGNIA.386 "%~1\PATCH\INSIGNIA.386" >nul
 if errorlevel 1 exit /b 1

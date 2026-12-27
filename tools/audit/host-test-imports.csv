@@ -5,7 +5,6 @@ test/integration/broker/ntsrv_idle_client.c,src/ntsrv-exe/transport/rpc_security
 test/integration/broker/package_identity_test.c,src/ntsrv-exe/transport/rpc_security.h,component integration
 test/integration/broker_frontend_bootstrap_test.c,src/ntvdm-exe/frontend/vm_frontend.h,component integration
 test/integration/ccpu/ccpu_bios_access_test.c,src/ntvdm-exe/softpc/mvdm_softpc_guest_memory.h,component integration
-test/integration/ccpu/ccpu_bit_fault_fixture.c,src/ntvdm-exe/session/session.h,component integration
 test/integration/ccpu/ccpu_bounded_execution_fixture.c,src/ntvdm-exe/softpc/mvdm_dpmi_binding.h,component integration
 test/integration/ccpu/ccpu_bounded_execution_fixture.c,src/ntvdm-exe/softpc/mvdm_softpc_guest_memory.h,component integration
 test/integration/ccpu/ccpu_bounded_execution_fixture.c,src/ntvdm-exe/win32/wow_hard_error_dialog.h,component integration
@@ -14,15 +13,13 @@ test/integration/ccpu/ccpu_fist64_test.c,src/ntvdm-exe/session/session.h,compone
 test/integration/ccpu/ccpu_halt_reset_test.c,src/ntvdm-exe/session/session.h,component integration
 test/integration/ccpu/ccpu_halt_reset_test.c,src/ntvdm-exe/softpc/mvdm_dpmi_binding.h,component integration
 test/integration/ccpu/ccpu_halt_reset_test.c,src/ntvdm-exe/softpc/mvdm_softpc_guest_memory.h,component integration
+test/integration/ccpu/ccpu_matrix.h,src/ntvdm-exe/session/session.h,component integration
 test/integration/ccpu/ccpu_monitor_boundary_fixture.c,src/ntvdm-exe/session/session.h,component integration
 test/integration/ccpu/ccpu_monitor_boundary_fixture.c,src/ntvdm-exe/softpc/mvdm_softpc_guest_memory.h,component integration
-test/integration/ccpu/ccpu_port_privilege_fixture.c,src/ntvdm-exe/session/session.h,component integration
 test/integration/ccpu/ccpu_thread_lifecycle_test.c,src/ntvdm-exe/session/session.h,component integration
 test/integration/ccpu/ccpu_thread_lifecycle_test.c,src/ntvdm-exe/softpc/mvdm_softpc_guest_memory.h,component integration
 test/integration/ccpu/ccpu_throughput_fixture.c,src/ntvdm-exe/session/session.h,component integration
 test/integration/ccpu/ccpu_throughput_fixture.c,src/ntvdm-exe/softpc/mvdm_softpc_guest_memory.h,component integration
-test/integration/ccpu/ccpu_x87_page_fixture.c,src/ntvdm-exe/session/session.h,component integration
-test/integration/ccpu/ccpu_x87_span_fixture.c,src/ntvdm-exe/session/session.h,component integration
 test/integration/ccpu/dma_transfer_fixture.c,src/ntvdm-exe/session/session.h,component integration
 test/integration/ccpu/keyboard_controller_pic_test.c,src/ntvdm-exe/session/session.h,component integration
 test/integration/ccpu/original_external_memory_test.c,src/ntvdm-exe/session/session.h,component integration
@@ -30,9 +27,7 @@ test/integration/ccpu/original_external_memory_test.c,src/ntvdm-exe/softpc/mvdm_
 test/integration/ccpu/original_external_memory_test.c,src/ntvdm-exe/softpc/mvdm_softpc_guest_memory.h,component integration
 test/integration/ccpu/pic_reset_eoi_test.c,src/ntvdm-exe/session/session.h,component integration
 test/integration/ccpu/slave_bios_eoi_test.c,src/ntvdm-exe/session/session.h,component integration
-test/integration/compat/native_console_text_frame_test.c,src/ntvwm-exe/native_text.h,component integration
 test/integration/compat/redirector_guest_copy_fixture.c,src/ntvdm-exe/softpc/mvdm_softpc_guest_memory.h,component integration
-test/integration/compat/vm_text_test.c,src/ntvwm-exe/native_text.h,component integration
 test/integration/console-input-batch/console_input_batch_stubs.c,src/ntvdm-exe/win32/worker_lifecycle.h,component integration
 test/integration/console_input_contract_fixture.c,src/ntvdm-exe/session/session.h,component integration
 test/integration/fixtures/oemuni_pif_root_fixture.c,src/ntvdm-exe/session/session.h,component integration
@@ -98,3 +93,4 @@ test/ntvwm-exe/native_join_test.c,test/support/thread_join_fixture.h,shared fixt
 test/support/cvidc_sas_fixture.c,src/ntvdm-exe/session/session.h,component integration
 test/support/session_guest_memory_fixture.h,src/ntvdm-exe/softpc/mvdm_softpc_guest_memory.h,component integration
 test/support/worker_lifecycle_fixture.h,src/ntvdm-exe/win32/worker_lifecycle.h,component integration
+test/ntvdm-exe/softpc/mvdm_vm_executor_test.c,test/compat/vm/vm_fixture.h,VM test provider boundary

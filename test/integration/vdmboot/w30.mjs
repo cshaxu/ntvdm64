@@ -48,13 +48,13 @@ export default async function({ c, logs, boot }) {
     const startup = ['CONFIG.SYS', 'AUTOEXEC.BAT', 'IO.SYS', 'MSDOS.SYS', 'COMMAND.COM'];
     const bootFiles = () => startup.map(file => hashFile(path.join(c, file)));
     const before = bootFiles();
-    await boot('install', async ({ command, until, tap, shot, shutdown, screen }) => {
+    await boot('install', async ({ command, send, until, tap, taps, shot, shutdown, screen }) => {
         const dialog = (name, ready) => until(name, () => {
             let b;
             try { b = shot(name); } catch { return false; }
             return b.length === 1228854 && ready(b);
         }, 90000);
-        await command('C:\\>', 'cd kit');
+        send('cd kit\r');
         await command('C:\\KIT>', 'setup');
         await command(/Welcome to Setup\.[\s\S]*ENTER=Continue/i, '');
         await command(/Setup is ready to install Windows[\s\S]*C:\\WINDOWS[\s\S]*ENTER=Continue/i, '');
@@ -62,16 +62,11 @@ export default async function({ c, logs, boot }) {
         const options = (b, checked) => ink(b, 200, 205, 271, 20) === 969 &&
             [190, 214, 238].every(y => ink(b, 187, y, 1, 1) === checked);
         await dialog('options', b => options(b, 1));
-        tap(57, 32);
-        tap(15, 9);
-        tap(57, 32);
-        tap(15, 9);
-        tap(57, 32);
+        taps([57,32],[15,9],[57,32],[15,9],[57,32]);
         await dialog('no-printer-scan-docs', b => options(b, 0));
         tap(28, 13);
         await dialog('configure', b => ink(b, 115, 130, 312, 26) === 1791 && ink(b, 138, 210, 1, 1));
-        tap(80, 40);
-        tap(80, 40);
+        taps([80,40],[80,40]);
         await dialog('configure-later', b => ink(b, 138, 250, 1, 1) && !ink(b, 138, 210, 1, 1));
         tap(28, 13);
         await dialog('backup', b => ink(b, 150, 130, 300, 40) === 2228);
@@ -87,5 +82,4 @@ export default async function({ c, logs, boot }) {
     });
     assert.deepEqual(bootFiles(), before);
     verifyInstallation(c, logs);
-    fs.cpSync(c, path.join(logs, 'installed'), {recursive:true});
 }

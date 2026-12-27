@@ -6,6 +6,7 @@ if "%~1"=="" exit /b 2
 if not "%~5"=="" exit /b 2
 for %%I in ("%~dp0..\..\..") do set "ROOT=%%~fI"
 set "DEST=%~1"
+node "%~dp0..\..\support\output-path.mjs" output "%~f1" || exit /b 2
 if not exist "%DEST%\" exit /b 2
 set "PIF=%ROOT%\assets\release\PIF.EXE"
 if defined NTVDM_TEST_PIF_EXE set "PIF=%NTVDM_TEST_PIF_EXE%"

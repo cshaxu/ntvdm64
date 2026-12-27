@@ -1,59 +1,18 @@
-import { taskImage, verifyTaskWitnesses } from './verify-wow-task-host.mjs';
 import { verifyMenuWitnesses } from './verify-wow-menus.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { withEvidence, buildFixture, fixtureOptions, hashFile, repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
 
-const caseNames = [
-    'original-hook-cleanup', 'task-lifecycle', 'process-retirement', 'menu-cleanup', 'menu-resource', 'page-domain',
-    'native-dispatch-gate', 'window-procedure', 'standard-class', 'class-query', 'class-procedure', 'class-lifetime',
-    'dialog-lifecycle', 'init-notification', 'start-notification', 'native-send', 'native-reply', 'native-nested',
-    'native-seen', 'native-identity', 'native-foreign', 'native-indirect', 'task-order', 'class-client', 'window-borrow',
-    'window-reclaim', 'graph-snapshot', 'thunk-scope', 'native-creation', 'task-close-result'
-];
-const switchNames = ['InitRollback', 'CreationUnwind', 'RetirementLockProbe', 'OriginalModalOnly', 'InitialPublicationOnly',
-    'RealDialogLifecycleOnly', 'TerminalSchedule', 'CallbackGraphOverlap', 'HookGraphOverlap'];
-const options = fixtureOptions([], ['Case', 'BuildRoot', ...switchNames]);
-const requested = (options.Case ?? 'task-lifecycle').toLowerCase();
-assert(caseNames.includes(requested), 'Unknown lifecycle fixture case: ' + requested);
-for (const key of switchNames) assert(options[key] === undefined || /^[01]$/.test(options[key]), key + ' requires 0 or 1');
-const enabled = key => options[key] === '1';
-const selectedCase = ['page-domain', 'dialog-lifecycle'].includes(requested) ? 'window-borrow' : requested;
-const initRollback = enabled('InitRollback');
-const creationUnwind = enabled('CreationUnwind');
-const retirementLockProbe = enabled('RetirementLockProbe');
-const hookGraphOverlap = enabled('HookGraphOverlap');
-const callbackGraphOverlap = enabled('CallbackGraphOverlap') || hookGraphOverlap;
-const terminalSchedule = enabled('TerminalSchedule') || callbackGraphOverlap;
-const initialPublicationOnly = enabled('InitialPublicationOnly');
-const realDialogLifecycleOnly = enabled('RealDialogLifecycleOnly') || requested === 'dialog-lifecycle' || terminalSchedule;
-const originalModalOnly = enabled('OriginalModalOnly') || realDialogLifecycleOnly;
-assert(!initRollback || selectedCase === 'task-lifecycle', 'InitRollback requires task-lifecycle');
-assert(!retirementLockProbe || (selectedCase === 'task-lifecycle' && !initRollback), 'RetirementLockProbe requires ordinary task-lifecycle');
-assert(!creationUnwind || selectedCase === 'native-creation', 'CreationUnwind requires native-creation');
-assert(!originalModalOnly || selectedCase === 'window-borrow', 'OriginalModalOnly requires window-borrow');
-assert(!initialPublicationOnly || selectedCase === 'window-borrow', 'InitialPublicationOnly requires window-borrow');
-assert(!initialPublicationOnly || !originalModalOnly, 'InitialPublicationOnly and OriginalModalOnly are exclusive');
-
-const kinds = [
-    [hookGraphOverlap, 'hook-graph'], [callbackGraphOverlap, 'callback-graph'], [terminalSchedule, 'terminal-schedule'],
-    [initialPublicationOnly, 'initial-publication'], [realDialogLifecycleOnly, 'dialog-lifecycle'],
-    [originalModalOnly, 'original-modal'], [retirementLockProbe, 'retirement-lock'], [creationUnwind, 'creation-unwind'],
-    [initRollback, 'init-rollback'], [selectedCase === 'task-lifecycle', 'task']
-];
-const kind = kinds.find(([active]) => active)?.[1] ?? selectedCase;
-const page = ['class-query', 'class-lifetime', 'class-client', 'window-procedure', 'native-dispatch-gate', 'thunk-scope',
-    'window-borrow', 'graph-snapshot', 'standard-class', 'class-procedure', 'native-creation',
-    'creation-unwind', 'window-reclaim', 'original-modal', 'initial-publication', 'dialog-lifecycle',
-    'terminal-schedule', 'callback-graph', 'hook-graph'].includes(kind);
+const { Case: kind, BuildRoot } = fixtureOptions(['Case', 'BuildRoot']);
+assert(['window-borrow', 'task-order'].includes(kind), 'Unknown lifecycle fixture case: ' + kind);
 const retirementCases = ['menu-resource', 'menu-cleanup', 'process-retirement', 'retirement-lock'];
-const target = selectedCase === 'task-close-result' ? 'wow-task-close-result' : 'wow-lifecycle-' + kind;
-await withEvidence('wow-lifecycle', options.BuildRoot, async out => {
+const target = 'wow-lifecycle-' + kind;
+await withEvidence('wow-lifecycle', BuildRoot, async out => {
 const file = name => path.join(out, name);
 const built = await buildFixture(['x86', target], { stdout: file('build.log') });
 assert.equal(built.exit, 0, 'Native lifecycle build failed: ' + file('build.log'));
-const cache = path.join(repo, 'build/.ninja/msvc-x86-release',selectedCase === 'task-close-result' ? 'wow32' : 'wow-lifecycle');
+const cache = path.join(repo, 'build/.ninja/msvc-x86-release', 'wow-lifecycle');
 
 async function runFixture(binary, args, evidence, timeout) {
     const executable = file(binary);
@@ -65,7 +24,7 @@ async function runFixture(binary, args, evidence, timeout) {
     const result = await runOwned(executable, args, {
         stdout: file(evidence.stdout), stderr: file(evidence.stderr), timeout,
         onSpawn: pid => writeJson(file(evidence.process), {
-            pid, start: new Date().toISOString(), case: evidence.kind ?? selectedCase, deadlineSeconds: timeout / 1000, executable
+            pid, start: new Date().toISOString(), case: evidence.kind ?? kind, deadlineSeconds: timeout / 1000, executable
         })
     });
     fs.writeFileSync(file(evidence.exit), String(result.exit) + '\n');
@@ -85,25 +44,12 @@ if (kind === 'window-borrow') {
     }
 }
 
-if (selectedCase === 'task-close-result') {
-    for (const [name, args, marker] of [
-        ['task-close', [], /^WOW_TASK_CLOSE_RESULT .*success-reopen=0\r?$/mi],
-        ['task-close-failures', ['--failures'], /^WOW_TASK_CLOSE_FAILURES .*balanced=1\r?$/mi]
-    ]) {
-        const result = await runFixture(name + '.exe', args, {
-            input: name === 'task-close' ? 'task-close-result.exe' : 'task-close-result-failures.exe', stdout: name + '.stdout.log', stderr: name + '.stderr.log',
-            process: name + '.process.json', exit: name + '.exit'
-        }, 30000);
-        assert.equal(result.exit, 0, 'Task-close fixture failed: ' + name);
-        assert.match(result.stdout, marker);
-        console.log(result.stdout.trimEnd());
-    }
-} else for (const item of (kind === 'window-borrow' ? [kind, 'original-hook-cleanup', ...retirementCases] : [kind])) {
+for (const item of (kind === 'window-borrow' ? [kind, 'original-hook-cleanup', ...retirementCases] : [kind])) {
     const primary = item === kind;
     const prefix = primary ? '' : item + '-';
-    const input = primary && page ? 'lifecycle-window-borrow.exe' : taskImage(item);
+    const input = item === 'task-order' ? 'lifecycle-host-task.exe' : 'lifecycle-' + item + '.exe';
     const result = await runFixture(prefix + 'fixture.exe', [], {
-        input, kind: primary ? selectedCase : item,
+        input, kind: item,
         stdout: prefix + 'stdout.txt', stderr: prefix + 'stderr.txt', process: prefix + 'fixture-process.json',
         exit: prefix + 'fixture-exit.txt', hash: prefix + 'artifact.csv'
     }, 60000);
@@ -114,12 +60,20 @@ if (selectedCase === 'task-close-result') {
     const has = pattern => output.some(line => pattern.test(line));
     verifyWitnesses(item, has);
     for (const text of [result.stdout, result.stderr]) if (text) console.log(text.trimEnd());
-    console.log('WOW_FIXTURE_OK case=' + (primary ? selectedCase : item));
+    console.log('WOW_FIXTURE_OK case=' + item);
 }
 
 function verifyWitnesses(item, has) {
     if (retirementCases.includes(item)) return verifyMenuWitnesses(item, has);
-    if (!page || item !== kind) return verifyTaskWitnesses(item, has);
+    if (item === 'task-order') {
+        assert(has(/^WOW_TASK_PAIR sent_only=1 quit=39 survivor=7$/), 'Missing task pair and quit ordering');
+        assert(has(/^WOW_HOST_TASK checks=[1-9]\d+ reports=2 task=7 version=778$/), 'Missing host task run');
+        return;
+    }
+    if (item === 'original-hook-cleanup') {
+        assert(has(/^WOW_ORIGINAL_HOOK_CLEANUP errors=0 removed=1 foreign_preserved=1 failed_unhook_cleared=1 reusable=1$/));
+        return;
+    }
     // The real page fixture now runs the full cycle together. USER32 owns
     // classes, graph membership, nested callbacks and destruction.
     verifyMenuWitnesses('window-borrow', has);

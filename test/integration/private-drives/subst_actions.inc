@@ -1,11 +1,11 @@
     mov byte [subst_stage],40
-    mov bx,001ah                ; create Z (one-based drive 26)
+    mov bx,ALIAS_DRIVE-'A'+1      ; create the guest alias (one-based)
     mov dx,directory
     mov ax,71aah
     int 21h
     jc subst_failed
     inc byte [subst_stage]
-    mov bx,021ah
+    mov bx,0200h+ALIAS_DRIVE-'A'+1
     mov dx,subst_buffer
     mov ax,71aah
     int 21h
@@ -82,11 +82,11 @@
     int 21h
     jc subst_failed
     inc byte [subst_stage]
-    mov bx,011ah
+    mov bx,0100h+ALIAS_DRIVE-'A'+1
     mov ax,71aah
     int 21h
     jc subst_failed
-    mov bx,021ah
+    mov bx,0200h+ALIAS_DRIVE-'A'+1
     mov dx,subst_buffer
     mov ax,71aah
     int 21h

@@ -28,7 +28,7 @@ export function disableSetupVxds(patch, evidence, packageProfile, disabled) {
     assert.equal(path.basename(physical).toUpperCase(), 'PATCH', 'Expected staged guest PATCH directory');
     const relative = path.relative(output, physical);
     if (path.isAbsolute(relative) || relative.startsWith('..')) {
-        const stage = /^(O:\\tmp\\n64\\[0-9a-f])\\drivec\\windows\\patch$/i.exec(physical)?.[1];
+        const stage = /^(Z:\\ntvdm64\\[0-9a-f])\\drivec\\windows\\patch$/i.exec(physical)?.[1];
         assert(stage, 'Expected test-owned Win95 fixture or runtime stage');
         inspectPhysicalRuntimeStage(stage);
     }

@@ -1,0 +1,32 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { freshEvidence, repo, runOwned, writeJson } from '../fixture-process.mjs';
+import { workerCpuPlan, unitCpuProfile, unitProductRoot } from './unit-targets.mjs';
+
+const root = freshEvidence('OutputRoot');
+const primary = unitCpuProfile();
+const secondary = primary === 'spc486' ? 'spc386' : 'spc486';
+async function run(cpu, plan) {
+    const output = path.join(root, cpu);
+    const args = ['test/support/unit/verify-native-host.mjs', '--suite', 'host-integration', '--output-root', output];
+    if (plan) {
+        const file = path.join(root, 'cpu-plan.json');
+        writeJson(file, plan);
+        args.push('--cpu-plan', file);
+    }
+    const result = await runOwned(process.execPath, args, { env: {...process.env, NTVDM_UNIT_CPU_PROFILE: cpu},
+        stdout: output + '.stdout', stderr: output + '.stderr', timeout: 600000 });
+    assert.equal(result.exit, 0, 'Host integration failed, see ' + output + '.stderr');
+    const report = JSON.parse(fs.readFileSync(path.join(output, 'timings.json'), 'utf8'));
+    assert(report.cases.length, 'Empty host integration selection');
+    console.log('PASS host integration ' + cpu + ' runs=' + report.cases.length);
+    return report.selectedCases;
+}
+
+const cases = await run(primary);
+if (cases.some(item => item.workerImage)) {
+    const manifest = fs.readFileSync(path.join(repo, unitProductRoot('x86'), 'worker/unit-cpu-images.txt'), 'utf8');
+    const {plan} = workerCpuPlan(cases, manifest, primary, false);
+    if (Object.keys(plan).length) await run(secondary, plan);
+}

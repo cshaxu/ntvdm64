@@ -48,30 +48,34 @@ current inner products and produces required missing prerequisites.
 D/E/F omit addon compilation and addon unit runs. Delivery validates
 the existing addon set. A through C2 retain addon coverage for shared
 inputs. The all scope also covers tool and test-support units.
-For Large, the independent library-boundary check applies through B.
-All cross-component product gates remain. For Medium do not request
-an out-of-scope independent gate.
+The layer selects L0 units only within each suite. Medium runs Host and
+L1–L4 at every layer. Large also runs L5. A standalone L1–L5 selects its entire
+tier without L0. The library boundary and lib-win32 matrix belong to Host.
 
 ## Host delivery
 
 Follow the [mandatory levels](../docs/rules/EXECUTION.md#mandatory-host-delivery-entry).
 Use a fresh lowercase run ID. The runners resolve each ID from `run.txt`
 across stages. Only a concurrent lock can advance the slot number.
+Standalone Small and L0 use one locked `Z:/ntvdm64/current/standalone-units`
+directory, released after the run. A pending delivery keeps its own slot
+and rollback files. Nested Small stays in the enclosing delivery.
 Successful full delivery prints receipt hashes and timings, then reclaims
 its slot under lock after remote verification. Save that output. Staged
 build, publication and test outputs remain pending until finalization.
 Review and clean interrupted evidence before reusing its slot. An interrupted
 reservation containing only a valid run marker can be reclaimed directly. Existing
-`build/delivery-ID/` runs remain addressable by ID. Use `O:\tmp\n64` for
+`Z:/ntvdm64/delivery-ID/` runs remain addressable by ID. Use `Z:\ntvdm64` for
 short integration copies. Runtime slots use a single hexadecimal digit, starting at
-`O:\tmp\n64\0`, to keep the DOS system path short.
-Use `w101`, `w203`, `w30` and `w31` under `O:/tmp/n64` for Windows 1.01,
+`Z:\ntvdm64\0`, to keep the DOS system path short.
+Use `w101`, `w203`, `w30` and `w31` under `Z:/ntvdm64` for Windows 1.01,
 2.03, 3.0 and 3.1 test installations. Use the unsuffixed name first.
 Only a live reservation permits the next decimal suffix (e.g. `w31`,
 `w311`, `w312`). Reclaim abandoned owned slots before copying. Keep
 setup media, build fixtures and evidence separate from installations.
-Map guest C: to the owned `O:\tmp\n64\w95c`, `w98c` or `wmec` drive
-copy. The guest keeps `C:\WINDOWS` and the original hive paths.
+Boot [installed Windows disks](../test/README.md#installed-windows-sources)
+through VDMBOOT and VDMFAT from owned copies. The guest keeps
+`C:\WINDOWS` and the original hive paths.
 Remove owned copies after the last user exits. From the repository root, first review the
 release set and write a UTF-8 file under build/, for example `build\example.review`:
 
@@ -101,18 +105,31 @@ tools\delivery.cmd test review1 large
 tools\delivery.cmd full review1 build\example.review large
 ```
 
-The last command checks completed phases and resumes. Use `small` for all
-in-scope units only. For Medium, Codex substitutes the same explicit quoted gate list
-(for example `"strict-dir,modern-edit-return"`) in both test and full based on
-the task. Keep release inputs frozen. Review results and finish documentation
+The last command checks completed phases and resumes. Use the same level
+for test and full. Keep release inputs frozen. Review results and finish documentation
 before finalizing a staged run. Unreviewed code changes block finalization.
 
-The default `tools\build.cmd` builds all release targets. `tools\test.cmd small ID`
-builds and runs all selected units. `tools\test.cmd large ID` adds all
-in-scope integration gates and builds their tools. `tools\test.cmd medium ID "gate1,gate2"`
-adds the requested gates. Integration requires a matching published run.
-Standalone test commands are for investigation. Use `delivery.cmd test` to
-produce a resumable delivery receipt. No observer paths are needed.
+The default `tools\build.cmd` builds all release targets. Each test level
+builds its own dependencies. Use a fresh ID for Small and a matching
+published run for integration. Only `delivery.cmd test` creates a resumable
+delivery receipt.
+
+| Test invocation | Selection |
+| --- | --- |
+| `tools\test.cmd small ID` | All in-scope unit tests on the required CPU profiles |
+| `tools\test.cmd medium ID` | Small plus all non-9x integration gates |
+| `tools\test.cmd large ID` | Medium plus all gates requiring Windows 95, 98 or Me |
+| `tools\test.cmd L0 ID` | Alias for Small |
+| `tools\test.cmd L1 ID` | Select NTDOS program tests. Use L1 through L5 for individual tiers. |
+
+Use a matching published run for L1–L5. Each invocation selects one
+[tier](../test/README.md#test-tiers) and omits the unit checkpoint.
+Only unfiltered suite results qualify for delivery.
+
+For diagnosis, `tools\test.cmd targeted ID "strict-dir,modern-edit-return"`
+runs the checkpoint and just those two registered gates. Quote lists in CMD.
+This filter cannot qualify a delivery. Missing fixtures block the affected
+gate. See the [registry](../test/environment-requirements.json).
 
 Small prepares the x86 and x64 build environments in the unit checkpoint.
 Medium and Large use the verification process for that preparation and
@@ -138,9 +155,10 @@ distinct utility input before the existing transaction. Keep the full
 per-utility lists in the manifest. A changed or missing input stops publication.
 
 The host unit lane includes the XP subset matcher, pinned declaration
-checks and synthetic library boundary cases. Use the Medium selection
-`"library-boundary,wow-controls,wow-window-borrow,wow-bitmap"` for real production build dependencies,
-x86 WOW controls, window ownership and the native bitmap thunk. Unscoped Large includes all four.
+checks and synthetic library boundary cases. Medium and Large
+include `library-boundary`, `wow-controls`, `wow-window-borrow` and
+`wow-bitmap` for production dependencies, x86 WOW controls, window
+ownership and the native bitmap thunk.
 `Full/wow-controls/result.json` records each executable's exit and SHA-256.
 `Full/wow-bitmap/binding-run.txt` records the GDI pixel checks. The bitmap
 failure case runs separately in the unit lane.
@@ -152,7 +170,7 @@ The wow-guest-controls gate runs CTLPROBE on a private desktop. It checks
 Win16 control messages, guest Edit memory, Undo/Redo and task retirement.
 Research-only fixture switches stay opt-in.
 
-Use the printed `build/current/delivery-N/` path for inputs, package, backup, times.txt, Full results
+Use the printed `Z:/ntvdm64/current/delivery-N/` path for inputs, package, backup, times.txt, Full results
 and synchronization. Publication normally verifies the host at O:\WINNT and assets/release.
 If the existing stage tool detects a Windows sharing violation opening an
 installed image for write without changing it, the run records that path in
@@ -161,6 +179,10 @@ applies to verification, rollback and retry. Other errors still fail.
 Addons go to assets/release only. A copy failure rolls back only its own
 destination. Each successful site has an independent receipt in backup.
 A test failure rejects the candidate at all selected sites.
+If an entire installed runtime disappears after a verified publication,
+use tools/delivery.cmd restore-runtime RUN before rollback. The command
+requires the matching release, runtime receipt and guest archive. It
+refuses an existing installation and publishes only guest and host files.
 If a run stopped after publication without a final receipt (including
 a change of inputs during testing), use `tools/delivery.cmd rollback RUN`.
 The script verifies the entire current publication and backup index before
@@ -189,8 +211,8 @@ attempt-N/Full and the original backup, and executes failed and unreached
 gates including the unit checkpoint if needed. Full/timings.json references
 the previous report by hash. PassedIn names the attempt supplying an old
 success. ElapsedMs at the top level measures this attempt only. Retry
-does not commit or push. For Medium finish with the original comma-separated
-gate selection instead of large. Old runs without a sealed failure, Small
+does not commit or push. For Medium finish with `medium` as the last
+argument. Old runs without a sealed failure, Small
 and interrupted publications cannot be resumed this way.
 
 Inspect any conflicts before proceeding. Keep failed or interrupted evidence
@@ -220,7 +242,7 @@ or recompilation of original Microsoft guests; apply the
 
 ## Engineering tools
 
-Run `node tools/audit/DeliveryTiming.mjs build/current/delivery-N` for an offline
+Run `node tools/audit/DeliveryTiming.mjs Z:/ntvdm64/current/delivery-N` for an offline
 JSON breakdown of recorded steps, gate overlap and unit lanes. A compact
 archive with receipts at its root also works. Read each attempt separately.
 Retained passes do not add elapsed work. Missing Full wall time stays null.

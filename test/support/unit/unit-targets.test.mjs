@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {currentUnitGraph, otherCpuCases, unitCpuProfile, unitProductRoot, verifyCpuCompileProfile} from './unit-targets.mjs';
+import {comparableWorker, currentUnitGraph, workerCpuPlan, unitCpuProfile, unitProductRoot, verifyCpuCompileProfile} from './unit-targets.mjs';
 
 test('CPU default is SPC486; explicit SPC386 keeps a separate worker tree', () => {
     const previous = process.env.NTVDM_UNIT_CPU_PROFILE;
@@ -31,17 +31,48 @@ test('CPU receipts reject stale opposite-profile objects and missing original CP
 });
 
 test('CPU replay follows x86 worker input changes and preserves fixed NPX variants once', () => {
+    // Link and debug timestamps may vary. A changed input byte or a
+    // distinct debug timestamp must keep the second execution.
+    const image = time => {
+        const bytes = Buffer.alloc(512);
+        bytes.writeUInt16LE(0x5a4d);
+        bytes.writeUInt32LE(64, 60);
+        bytes.writeUInt32LE(0x4550, 64);
+        bytes.writeUInt16LE(0x14c, 68);
+        bytes.writeUInt16LE(1, 70);
+        bytes.writeUInt32LE(time, 72);
+        bytes.writeUInt16LE(224, 84);
+        bytes.writeUInt16LE(0x10b, 88);
+        bytes.writeUInt32LE(16, 180);
+        bytes.writeUInt32LE(4096, 232);
+        bytes.writeUInt32LE(28, 236);
+        bytes.writeUInt32LE(4096, 324);
+        bytes.writeUInt32LE(128, 328);
+        bytes.writeUInt32LE(384, 332);
+        bytes.writeUInt32LE(time, 388);
+        return bytes;
+    };
+    assert.deepEqual(comparableWorker(image(1)), comparableWorker(image(2)));
+    for (const offset of [388, 511]) {
+        const other = image(2);
+        other[offset]++;
+        assert(!comparableWorker(image(1)).equals(comparableWorker(other)));
+    }
     const manifest = 'fixed.exe=0\nchanged.exe=1\nccpu-spc486.exe=1\n';
     const row = (workerImage, label, architecture = 'x86') =>
         ({profile: 'mixed', workerImage, case: label, architecture});
     const selected = [row('fixed', 'first'), row('changed', 'second'), row('changed', 'third'),
         row('changed', 'fourth', 'x64'), row(undefined, 'fixture'), row('ccpu-spc486', 'cpu')];
     const plan = {mixed: ['second', 'third']};
-    assert.deepEqual(otherCpuCases(selected, manifest, 'spc386', true), plan);
-    assert.deepEqual(otherCpuCases(selected, manifest, 'spc486', true),
-        {...plan, 'ccpu-spc486': ['ccpu-spc486']});
-    assert.deepEqual(otherCpuCases([], manifest, 'spc486', false), {});
-    assert.throws(() => otherCpuCases(selected, '', 'spc386', true), /Unclassified/);
+    assert.deepEqual(workerCpuPlan(selected, manifest, 'spc486', true), {
+        plan, profiles: ['shared', 'spc486', 'spc486', 'shared', 'shared', 'spc486']
+    });
+    assert.deepEqual(workerCpuPlan(selected.slice(0, -1), manifest, 'spc386', true), {
+        plan: {...plan, 'ccpu-spc486': ['ccpu-spc486']},
+        profiles: ['shared', 'spc386', 'spc386', 'shared', 'shared']
+    });
+    assert.deepEqual(workerCpuPlan([], manifest, 'spc386', false), {plan: {}, profiles: []});
+    assert.throws(() => workerCpuPlan(selected, '', 'spc486', true), /Unclassified/);
 });
 
 test('warm unit graphs require the pinned CMake, ccache and matching parent CPU', () => {

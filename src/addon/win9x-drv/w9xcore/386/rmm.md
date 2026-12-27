@@ -49,7 +49,7 @@ EBX=0803 count, ECX=AH52 count, EDX=recognized first return address.
 This private diagnostic ID is not a general registered device assignment.
 The driver is static and its view lasts for the VMM session.
 
-The [native RMM test](../../../../../test/integration/win95-machine/README.md) builds and executes the
+The [native RMM test](../../../../../test/addon/machine/README.md) builds and executes the
 actual assembled instructions with mocked VMM services. The test checks valid queries,
 wrong function/caller/VM, page boundaries, one-shot pairing, bounded data
 and unchanged original instruction bytes.

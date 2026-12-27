@@ -13,8 +13,22 @@ mov word [mouse_half_row-data],15 ; native EDIT Exit: row 7
 %endif
 call mouse_cell
 %else
+%if EDITOR_SELECT_MOUSE && EDITOR_CHECK_SCREEN && !EDITOR_BOOT9X
+mov ax,0x3005
+call editor_frame
+%endif
 mov si,events_esc-data
 call type_events
+%if EDITOR_SELECT_MOUSE && EDITOR_CHECK_SCREEN && !EDITOR_BOOT9X
+mov ax,0x3006
+call editor_frame
+%endif
+%if EDITOR_FRONTEND_KEYS && EDITOR_CHECK_SCREEN && !EDITOR_BOOT9X
+; Release Ctrl with Q before COMMAND resumes the batch.
+mov word [frontend_keys-data],0x4000 | 0x1051
+mov bx,2
+call frontend_request_send_keys
+%else
 mov ax,0x111
 mov bx,0x1d
 call inject_key
@@ -24,9 +38,14 @@ mov ax,0x211
 mov bx,0x1d
 call inject_key
 %endif
+%endif
 mov dword [wanted_count-data],%1
 %if EDITOR_GUEST_INPUT
+%if EDITOR_CHECK_SCREEN && !EDITOR_BOOT9X
+call editor_return
+%else
 call production_wait
+%endif
 %else
 call wait_complete
 %endif
@@ -48,7 +67,11 @@ call type_events
 %endif
 mov dword [wanted_count-data],%1
 %if EDITOR_GUEST_INPUT
+%if EDITOR_CHECK_SCREEN && !EDITOR_BOOT9X
+call editor_return
+%else
 call production_wait
+%endif
 %else
 call wait_complete
 %endif
@@ -61,6 +84,25 @@ call wait_gone
 ; Synchronize with the input service before activating either DOS window.
 %define MV_WAIT_INDICATOR
 %include W9X_INDICATOR
+%endif
+%if EDITOR_WIN95_FILES
+; Reuse the observer handshake to finish the startup envelope before
+; launching the DOS VMs. The observer still rejects any missing sound.
+mov ax,0x3004
+call mouse_input
+%endif
+%if EDITOR_WIN95_FILES || (EDITOR_CHECK_SCREEN && !EDITOR_BOOT9X)
+; On Windows 3.x File/Run has already exercised a separate DOS box.
+%assign i 0
+%rep 2
+push ds
+push word boot_prompt_%[i]-data
+push word 7
+api 1,166
+cmp ax,32
+jb fatal
+%assign i i+1
+%endrep
 %endif
 %if EDITOR_CHECK_SCREEN
 ; Bind both windows before foreground activation can change their titles.
@@ -162,25 +204,37 @@ mov si,events_exit-data
 call type_events
 call wait_gone
 %else
-%if EDITOR_GUEST_INPUT
-call production_wait
-%else
+; Both Win3 prompts are bound and activated above. Input still requires focus.
+%if !EDITOR_GUEST_INPUT
 call wait_readers
+%elif !EDITOR_CHECK_SCREEN || EDITOR_BOOT9X
+call production_wait
 %endif
 mov word [which-data],title_a-data
 call target_prompt
+%if EDITOR_CHECK_SCREEN && !EDITOR_BOOT9X
+call size_editor
+mov si,prefix_a-data
+call type_events
+%endif
 mov si,events_a-data
 call type_events
 %if !FIRST_DOS_BEFORE_SECOND
 mov word [which-data],title_b-data
 call target_prompt
+%if EDITOR_CHECK_SCREEN && !EDITOR_BOOT9X
+call size_editor
+mov si,prefix_b-data
+call type_events
+%endif
 mov si,events_b-data
 call type_events
 %endif
-%if EDITOR_GUEST_INPUT
-call production_wait
-%else
+; On Win3 the first frame request waits for the actual editor seed.
+%if !EDITOR_GUEST_INPUT
 call wait_editors
+%elif !EDITOR_CHECK_SCREEN || EDITOR_BOOT9X
+call production_wait
 %endif
 %if SAVE_WITNESS
 mov word [which-data],title_a-data
@@ -189,10 +243,8 @@ call target_prompt
 mov si,events_esc-data
 call type_events
 %endif
-%if EDITOR_FULLSCREEN
-mov ax,0x8000
-call mouse_input
-call target_prompt
+%if EDITOR_FULLSCREEN && !EDITOR_CHECK_SCREEN
+call editor_roundtrip
 %endif
 %if EDITOR_CHECK_SCREEN
 mov ax,0x3000
@@ -224,15 +276,18 @@ mov si,events_esc-data
 call type_events
 %if EDITOR_GUEST_INPUT
 %if EDITOR_FULLSCREEN
-mov ax,0x8000
-call mouse_input
-call target_prompt
+call editor_roundtrip
 %endif
 %if EDITOR_CHECK_SCREEN
 %if EDITOR_BOOT9X
 ; Turn off the Chinese DOS box's double-byte display before reading CP437.
 mov word [mouse_half_row-data],0
 call mouse_cell
+%endif
+%if EDITOR_FULLSCREEN
+; The final Alt-up can leave QBASIC in menu navigation after returning to the window.
+mov si,events_esc-data
+call type_events
 %endif
 mov ax,0x3002
 call editor_frame
@@ -254,9 +309,7 @@ call mouse_cell
 %endif
 %else
 %if EDITOR_FULLSCREEN
-mov ax,0x8000
-call mouse_input
-call target_prompt
+call editor_roundtrip
 %endif
 mov si,events_text_b-data
 call type_events
@@ -272,4 +325,24 @@ close_native 2
 close_native 1
 close_dos 2
 %endif
+%endif
+
+%if EDITOR_WIN95_FILES
+; Exercise Win95 VFAT on its private boot drive.
+push ds
+push word lfn_command-data
+push word 0
+api 1,166
+cmp ax,32
+jb fatal
+.wait_lfn:
+api 1,29
+push ds
+push word lfn_done-data
+push word 0
+api 1,85
+cmp ax,-1
+je .wait_lfn
+push ax
+api 1,81
 %endif

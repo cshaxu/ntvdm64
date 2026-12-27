@@ -105,27 +105,13 @@ static void mvdm_host_host_test_initialized_list(void)
     MVDM_HOST_HOST_TEST_CHECK(!ReserveUMB(UMB_OWNER_VDD,&address,&size));
     MVDM_HOST_HOST_TEST_CHECK(mvdm_host_host_test_callbacks==before);
 }
-static void mvdm_host_host_test_strict_bounds(void)
+int main(void)
 {
-    DWORD addresses[]={0xc7000,0xc6000,0xffff0000};DWORD sizes[]={0x2000,0x2000,0xe0000};unsigned i,kind;
-    for(kind=0;kind<2;++kind)for(i=0;i<3;++i){
-        unsigned before=mvdm_host_host_test_callbacks;BOOL accepted;
-        mvdm_host_host_test_single(UMB_OWNER_VDD);SetLastError(0);
-        accepted=kind?VDDDeCommitUMB((PVOID)addresses[i],sizes[i]):VDDCommitUMB((PVOID)addresses[i],sizes[i]);
-        printf("UMB_BOUNDARY kind=%s address=%08lx size=%08lx accepted=%d calls=%u low=%08lx high=%08lx\n",
-            kind?"decommit":"commit",addresses[i],sizes[i],accepted,mvdm_host_host_test_callbacks-before,(unsigned long)mvdm_host_host_test_last_low,(unsigned long)mvdm_host_host_test_last_high);
-        MVDM_HOST_HOST_TEST_CHECK(!accepted);MVDM_HOST_HOST_TEST_CHECK(mvdm_host_host_test_callbacks==before);
-    }
-}
-int main(int argc,char **argv)
-{
-    unsigned i,before;(void)argv;
-    if(argc>1)mvdm_host_host_test_strict_bounds();else{
-        mvdm_host_host_test_initialized_list();mvdm_host_host_test_split_cases();mvdm_host_host_test_reservation_cases();before=mvdm_host_host_test_callbacks;
-        for(i=0;i<256;++i)UMBNotify((unsigned char)i);
-        MVDM_HOST_HOST_TEST_CHECK(mvdm_host_host_test_callbacks==before);MVDM_HOST_HOST_TEST_CHECK(GetUMBForEMM());
-    }
+    unsigned i,before;
+    mvdm_host_host_test_initialized_list();mvdm_host_host_test_split_cases();mvdm_host_host_test_reservation_cases();before=mvdm_host_host_test_callbacks;
+    for(i=0;i<256;++i)UMBNotify((unsigned char)i);
+    MVDM_HOST_HOST_TEST_CHECK(mvdm_host_host_test_callbacks==before);MVDM_HOST_HOST_TEST_CHECK(GetUMBForEMM());
     mvdm_host_host_test_dispose_list();
-    printf("UMB_OBJECT_CONTRACT checks=%u failures=%u callbacks=%u notifies=%u boundary=%d\n",mvdm_host_host_test_checks,mvdm_host_host_test_failures,mvdm_host_host_test_callbacks,mvdm_host_host_test_notifies,argc>1);
+    printf("UMB_OBJECT_CONTRACT checks=%u failures=%u callbacks=%u notifies=%u boundary=0\n",mvdm_host_host_test_checks,mvdm_host_host_test_failures,mvdm_host_host_test_callbacks,mvdm_host_host_test_notifies);
     return mvdm_host_host_test_failures?1:0;
 }

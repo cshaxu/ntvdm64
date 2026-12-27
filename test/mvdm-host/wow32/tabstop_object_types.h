@@ -275,3 +275,18 @@ typedef struct _MSGPARAMEX {
     struct _DDECONVERSION *ddePostConversion;
     BOOL ddePostPacked;
 } MSGPARAMEX;
+
+static int mvdm_host_wow32_test_edit_cases(int argc, char **argv, int width,
+                                          int (*run)(char **)) {
+    LARGE_INTEGER frequency, start, end;
+    if (argc < 2 || (argc - 1) % width || !QueryPerformanceFrequency(&frequency)) return 2;
+    for (int i = 1; i < argc; i += width) {
+        if (!QueryPerformanceCounter(&start)) return 2;
+        int status = run(argv + i);
+        if (status) return status;
+        if (!QueryPerformanceCounter(&end)) return 2;
+        fprintf(stderr, "pass=%d us=%lld\n", (i - 1) / width,
+                (end.QuadPart - start.QuadPart) * 1000000 / frequency.QuadPart);
+    }
+    return 0;
+}

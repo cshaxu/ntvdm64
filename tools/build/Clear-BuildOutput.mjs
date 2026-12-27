@@ -4,7 +4,13 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const repository = path.resolve(fileURLToPath(new URL('../../', import.meta.url)));
-const persistent = new Set(['.ninja', '.ccache', '.tools', 'fixtures']);
+const persistent = new Set(['.tools', 'fixtures', 'locks']);
+const config = fs.readFileSync(path.join(repository,'temp.ini'),'utf8').replaceAll('\\','/');
+const match = /^\[temp\]\r?\nPath=(Z:\/ntvdm64)\r?\nMaxMB=[1-9]\d*\r?\n?$/.exec(config);
+if (!match) throw Error('Invalid temp.ini');
+const root = path.resolve(match[1]);
+export const workspace = repository.toLowerCase().startsWith(root.toLowerCase()+path.sep) ?
+    path.join(repository,'scratch') : root;
 const generated = new Set('obj o lib a pdb map res ilk exp tlog log txt json jsonl csv tsv xml html png jpg bmp etl dmp ninja cmd bat ps1 mjs js py c h cpp def rsp exe dll manifest err out'.split(' '));
 const sha256 = input => createHash('sha256').update(input).digest('hex').toUpperCase();
 const windowsTicks = stat => stat.mtimeNs / 100n + 621355968000000000n;
@@ -12,7 +18,7 @@ const keyFor = (root, file) => path.relative(root, file).replaceAll(path.sep, '/
 
 function inspected(file) {
     const stat = fs.lstatSync(file, { bigint: true });
-    if (stat.isSymbolicLink() || fs.realpathSync(file).toLowerCase() !== file.toLowerCase()) {
+    if (stat.isSymbolicLink() || fs.realpathSync.native(file).toLowerCase() !== file.toLowerCase()) {
         throw new Error('Link/junction refused: ' + file);
     }
     if (stat.isFile() && stat.nlink !== 1n) throw new Error('Hard link refused: ' + file);
@@ -22,12 +28,12 @@ function inspected(file) {
 
 function exactTarget(repo, relative) {
     const parts = relative.split(/[\\/]/);
-    if (parts[0]?.toLowerCase() !== 'build' || parts.length < 2 ||
+    if ((repo === repository ? !relative.startsWith('build/.ninja/') : parts[0]?.toLowerCase() !== 'current') || parts.length < 2 ||
         parts.some(part => !part || /[:*?\[\]\x00-\x1f]/.test(part) || /[ .]$/.test(part))) {
         throw new Error('Exact repository-relative build target required: ' + relative);
     }
     const cache = parts[1].toLowerCase();
-    if (persistent.has(cache) && (cache !== '.ninja' || parts.length === 2)) {
+    if (persistent.has(cache) || (cache === '.ninja' && parts.length === 2)) {
         throw new Error('Persistent cache refused: ' + relative);
     }
     let current = repo;
@@ -64,17 +70,16 @@ function loadManifest(repo, manifest) {
 
 export function clearBuildOutput({ target = [], ownershipManifest, inventory = false, checkResidual = false,
     tasksExited = false, apply = false } = {}) {
-    const repo = fs.realpathSync(repository);
-    const build = path.join(repo, 'build');
-    if (!fs.existsSync(build)) return [];
+    const repo = target.length && target.every(t => t.startsWith('build/.ninja/')) ? repository : workspace;
+    const build = path.join(repo, repo === repository ? 'build' : 'current');
+    if (!fs.existsSync(build) && !target.length) return [];
     inspected(build);
     if (!target.length) {
         const rows = fs.readdirSync(build).map(name => {
             inspected(path.join(build, name));
-            return { Path: 'build/' + name, Persistent: persistent.has(name.toLowerCase()) };
+            return { Path: 'current/' + name, Persistent: persistent.has(name.toLowerCase()) };
         });
-        const residue = rows.filter(row => !row.Persistent &&
-            (row.Path !== 'build/current' || fs.readdirSync(path.join(build, 'current')).length));
+        const residue = rows.filter(row => !row.Persistent);
         if (checkResidual && residue.length) throw new Error('Non-cache build residue: ' + residue.map(row => row.Path).join(', '));
         return rows;
     }

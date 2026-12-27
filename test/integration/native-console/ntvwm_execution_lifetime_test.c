@@ -19,8 +19,8 @@ typedef struct startup_observation {
 static startup_observation observations[1024];
 #define CHECK(x) do {InterlockedIncrement(&checks);if(!(x)){InterlockedIncrement(&failures);fprintf(log_file,"FAIL %d %s\n",__LINE__,#x);}} while(0)
 
-BOOL ntvwm_exe_console_quiescent(DWORD completed_target)
-{ (void)completed_target;return FALSE; } /* No carrier in this fixture. */
+BOOL ntvwm_exe_console_quiescent(DWORD completed_target,BOOL *occupied)
+{ *occupied=FALSE; (void)completed_target;return FALSE; } /* No carrier in this fixture. */
 void ntvwm_exe_worker_fault(ntvwm_exe_carrier_t *context,DWORD error)
 { (void)context;observed_broker_fault=error; }
 DWORD ntvwm_exe_complete_next_command(DWORD request,DWORD exit_code)
@@ -171,8 +171,9 @@ DWORD ntvwm_exe_begin_io(ntvwm_exe_carrier_t *c,HANDLE stop)
 }
 void ntvwm_exe_release_launch(ntvwm_exe_carrier_t *c)
 { CHECK(!gui_launch && c && (c->pair ? c->entered>0 : c->entered==1));InterlockedIncrement(&c->released); }
-DWORD ntvwm_exe_end_io(ntvwm_exe_carrier_t *c,DWORD request)
+DWORD ntvwm_exe_end_io(ntvwm_exe_carrier_t *c,DWORD request,BOOL occupied)
 {
+    CHECK(!occupied);
     if(request>=100){
         CHECK(InterlockedCompareExchange(&checkpoint,(LONG)request,0)==0);
         SwitchToThread();

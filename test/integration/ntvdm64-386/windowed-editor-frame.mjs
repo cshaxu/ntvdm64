@@ -8,12 +8,12 @@ export function guardProgramGroups(dest) {
     const groups=[...ini.matchAll(/^\s*Group\d+\s*=\s*([^\r\n]+)/gim)];
     assert(groups.length,'No Program Manager groups in owned copy');
     for(const [,name] of groups){
-        const file=path.resolve(dest,name.trim());
+        const match=/^C:\\WINDOWS\\([^\\/:]+\.grp)$/i.exec(name.trim());
+        assert(match,'Unexpected group path outside the private DOS disk');
+        const file=path.join(dest,match[1]);
         assert.equal(path.dirname(fs.realpathSync(file)).toLowerCase(),fs.realpathSync(dest).toLowerCase(),
             'Program Manager group outside test copy');
     }
-    // Program Manager otherwise writes its desktop state when closing the VM.
-    fs.writeFileSync(file,ini.replace(/^SaveSettings=.*$/gim,'SaveSettings=0'),'latin1');
 }
 
 function raster(file) {
@@ -37,6 +37,31 @@ function dosRule(a,b,left,y,top,w) {
         }
     }
     return false;
+}
+
+// The 3.0 prompt uses 8x12 cells. Match the entire A.END [Y/N]?
+// suffix of the sixth row, outside the pointer and blinking cursor.
+export function confirmBatchReturn(file,{x,y}) {
+    const frame=raster(file);
+    return [
+        '..##............#######.##...##.#####.............####..##..##..........##...##...####...####...',
+        '.####............##...#.##...##..##.##............##....##..##........#.##...##.....##..##..##..',
+        '##..##...........##.....###..##..##..##...........##....##..##.......##.###..##.....##......##..',
+        '##..##...........##..#..####.##..##..##...........##....##..##......##..####.##.....##.....##...',
+        '##..##...........#####..#######..##..##...........##.....####......##...#######.....##....##....',
+        '######...........##..#..##.####..##..##...........##......##......##....##.####.....##....##....',
+        '##..##...........##.....##..###..##..##...........##......##.....##.....##..###.....##..........',
+        '##..##....###....##...#.##...##..##.##............##......##....##......##...##.....##....##....',
+        '##..##....###...#######.##...##.#####.............####...####...#.......##...##...####....##....',
+    ].every((row,j)=>[...row].every((pixel,i)=>frame.ink(x+12*8+i,y+6*12+1+j)===pixel));
+}
+
+// Win3.0 File draws a horizontal rule below the first document row.
+export function fileMenuState({file,x,y}) {
+    const frame=raster(file);
+    if(!dosRule(frame,frame,x,y+12,Math.min(y+100,frame.height-1),8))return 'closed';
+    for(let i=0;i<16;i++)if(frame.ink(x+i,y)==='.')return 'item';
+    return 'heading';
 }
 
 // Match the editor's own font. Inserting three identical letters must move

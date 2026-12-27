@@ -276,6 +276,17 @@ static DWORD ntsrv_exe_order_tree(ntsrv_exe_row_t **rows,uint32_t n)
     *rows=result;
     return 0;
 }
+static DWORD ntsrv_exe_group_row(ntsrv_exe_service_t *s,ntsrv_exe_group_t *group,
+    ntsrv_exe_row_t **rows,uint32_t *n,uint32_t *cap,DWORD state)
+{
+    ntsrv_exe_row_t r={0};
+    r.key=(ntsrv_exe_key_t){s->management_epoch,group->embedded ? COMMON_PROTOCOL_MANAGEMENT_VM_FRONTEND : COMMON_PROTOCOL_MANAGEMENT_FRONTEND,
+        group->owner_generation,group->identity};
+    r.process_id=group->owner_pid;
+    r.frontend_vm=group->vm;
+    r.display_state=state;
+    return ntsrv_exe_service_append_management(rows,n,cap,&r);
+}
 static DWORD ntsrv_exe_build_tree(ntsrv_exe_service_t *s,ntsrv_exe_row_t **rows,uint32_t *n,uint32_t *cap)
 {
     ntsrv_exe_watch_t *w;
@@ -292,19 +303,20 @@ static DWORD ntsrv_exe_build_tree(ntsrv_exe_service_t *s,ntsrv_exe_row_t **rows,
         r.actions=r.state==COMMON_PROTOCOL_MANAGEMENT_CLOSING ? 0 : COMMON_PROTOCOL_MANAGEMENT_CAN_CLOSE;
         if((error=ntsrv_exe_service_append_management(rows,n,cap,&r)))return error;
     }
+    /* Embedded frontends exist before the first task attaches. */
+    LIST_ENTRY *roots=&s->frontend_instances;
+    for(LIST_ENTRY *i=roots->Flink;i!=roots;i=i->Flink){
+        ntsrv_exe_frontend_t *f=CONTAINING_RECORD(i,ntsrv_exe_frontend_t,instance_link);
+        if(f->embedded && (error=ntsrv_exe_group_row(s,f->association,rows,n,cap,COMMON_PROTOCOL_MANAGEMENT_IDLE)))return error;
+    }
     NTSRV_EXE_WATCHES{
         ntsrv_exe_group_t *group=w->frontend_association;
         if(!group)continue;
         uint32_t i=0;
         while(i<*n && (*rows)[i].key.object!=group->identity)i++;
         if(i!=*n)continue;
-        ntsrv_exe_row_t r={0};
-        r.key=(ntsrv_exe_key_t){s->management_epoch,group->embedded ? COMMON_PROTOCOL_MANAGEMENT_VM_FRONTEND : COMMON_PROTOCOL_MANAGEMENT_FRONTEND,
-            group->owner_generation,group->identity};
-        r.process_id=group->owner_pid;
-        r.frontend_vm=group->vm;
-        r.display_state=ntsrv_exe_service_frontend_by_identity(s,group->identity) ? COMMON_PROTOCOL_MANAGEMENT_IDLE : COMMON_PROTOCOL_MANAGEMENT_MISSING;
-        if((error=ntsrv_exe_service_append_management(rows,n,cap,&r)))return error;
+        DWORD state=ntsrv_exe_service_frontend_by_identity(s,group->identity) ? COMMON_PROTOCOL_MANAGEMENT_IDLE : COMMON_PROTOCOL_MANAGEMENT_MISSING;
+        if((error=ntsrv_exe_group_row(s,group,rows,n,cap,state)))return error;
     }
     NTSRV_EXE_WATCHES if(!w->native_gui_launcher){
         ntsrv_exe_group_t *group=w->frontend_association;

@@ -1,10 +1,8 @@
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import path from 'node:path';
-import { temporaryCvid } from './cvid-render.mjs';
-import test, { after } from 'node:test';
+import { renderedCvid } from './cvid-render.mjs';
+import test from 'node:test';
 
-const directory = temporaryCvid('new', after);
+const rendered = await renderedCvid('new');
 function verify(source, file) {
     const body = source.slice(source.indexOf('LOCAL   IUH     crules  IFN5'));
     const frame = body.match(/^IUH LocalStorage\[(\d+)\];$/m);
@@ -44,14 +42,14 @@ function verify(source, file) {
     }
     return entries.length;
 }
-const files = fs.readdirSync(directory).filter(name => /^(sevid\d{3}|sinit01[123])\.c$/.test(name));
+const files = [...rendered.keys()].filter(name => /^(sevid\d{3}|sinit01[123])\.c$/.test(name));
 test('C-VID: 34 invocation frames preserve all 1062 entry lifetimes', () => {
     assert.equal(files.length, 34);
-    assert.equal(files.reduce((count, file) => count + verify(fs.readFileSync(path.join(directory, file), 'utf8'), file), 0), 1062);
+    assert.equal(files.reduce((count, file) => count + verify(rendered.get(file).toString('utf8'), file), 0), 1062);
 });
 test('C-VID: reject shared/undersized frames, lost restoration and changed zeroing', () => {
     for (const file of files) {
-        const source = fs.readFileSync(path.join(directory, file), 'utf8');
+        const source = rendered.get(file).toString('utf8');
         if (/^sevid01[78]\.c$/.test(file)) {
             assert.throws(() => verify(source.replace(/^IUH\s+\*LocalIUH/m, 'SAVED $&'), file), /per-call pointer/);
             const label = source.match(/returnValue\s*=\s*(L\w+)\(v1/)[1];

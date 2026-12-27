@@ -50,13 +50,19 @@ int __cdecl main(int argc,char **argv)
     CHECK(!wow_original_separate_launch());
     fSeparateWow=TRUE;td.VDMInfoiTaskID=-1;
     CHECK(!wow_original_separate_launch());td.VDMInfoiTaskID=123;CHECK(wow_original_separate_launch());
+    Task task={0};
+    binding.thread=&task;
     if(logic_only)td.hIdleHook=(HHOOK)1;
     CHECK(!WK32WowSetIdleHook(NULL)&&td.hIdleHook);
+    CHECK(logic_only?!task.idle:task.idle==WK32ForegroundIdleHook);
     HHOOK installed=td.hIdleHook;
     CHECK(!WK32WowSetIdleHook(NULL)&&td.hIdleHook==installed);
     if(!logic_only){
         W32FreeTask(&td);
-        CHECK(!td.hIdleHook && !UnhookWindowsHookEx(installed) && GetLastError()==ERROR_INVALID_HOOK_HANDLE);
+        CHECK(!task.idle && !td.hIdleHook && !UnhookWindowsHookEx(installed) && GetLastError()==ERROR_INVALID_HOOK_HANDLE);
+        CHECK(!WK32WowSetIdleHook(NULL)&&td.hIdleHook&&task.idle==WK32ForegroundIdleHook);
+        W32FreeTask(&td);
+        CHECK(!task.idle&&!td.hIdleHook);
     }
     printf("WOW_IDLE_REGISTRATION errors=0 task_cleanup=1 async_retire=1 native=%u\n",!logic_only);
     return 0;

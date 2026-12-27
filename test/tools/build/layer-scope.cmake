@@ -1,10 +1,6 @@
 include("${CMAKE_CURRENT_LIST_DIR}/../../../tools/build/LayerScope.cmake")
 
-if(NEGATIVE STREQUAL "gate")
-  set(ENV{NTVDM_LAYER_SCOPE} E)
-  check_layer_gates("wow-controls,LIBRARY-boundary")
-  message(FATAL_ERROR "Out-of-scope gate accepted")
-elseif(NEGATIVE)
+if(NEGATIVE)
   select_scope(from-F result src/compat/change.c src/ntmon-exe/view.c)
   message(FATAL_ERROR "Narrow scope accepted")
 endif()
@@ -31,3 +27,11 @@ if(compat IN_LIST selected OR addon IN_LIST selected OR NOT common IN_LIST selec
     OR NOT worker-base IN_LIST selected OR NOT ntvdm-exe IN_LIST selected)
   message(FATAL_ERROR "Invalid D dependency scope")
 endif()
+
+layer_owners(F selected)
+if(NOT "${selected}" STREQUAL "${owners_F}")
+  message(FATAL_ERROR "F unit selection includes inner owners or omits F")
+endif()
+# Integration test sources must not widen a known product scope.
+check(F src/ntcon-exe/view.c test/integration/verify-frontend-transport-contracts.mjs)
+check(all src/ntcon-exe/view.c test/integration/observation/console_terminal_observer.c)

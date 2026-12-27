@@ -1,4 +1,5 @@
-import { checkedPath } from '../../support/output-path.mjs';
+import { checkedPath, withScratchDirectory } from '../../support/output-path.mjs';
+import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
@@ -18,11 +19,7 @@ async function until(check, timeout = 5000) {
     }
 }
 
-if (mode === 'args') {
-    console.log(JSON.stringify({ cwd: process.cwd(), args: [target, ...args] }));
-    console.error('standard-error-witness');
-    process.exitCode = 77;
-} else if (mode === 'stdin') {
+if (mode === 'stdin') {
     const chunks = [];
     for await (const chunk of process.stdin) chunks.push(chunk);
     process.stdout.write(Buffer.concat(chunks));
@@ -33,13 +30,12 @@ if (mode === 'args') {
     const child = spawn(process.execPath, [script, 'descendant', target], { stdio: 'ignore', windowsHide: true });
     await until(() => fs.existsSync(target));
     if (args[0] === 'direct') {
+        console.log(JSON.stringify({ cwd: process.cwd(), args: args.slice(1) }));
+        console.error('standard-error-witness');
         child.unref();
         process.exitCode = 77;
     } else await delay(30000);
-} else {
-    assert(mode === 'verify' && target, 'Usage: verify-headless-run.mjs verify NEW_WORK_DIRECTORY');
-    const out = checkedPath(target, { buildOnly: true });
-    fs.mkdirSync(out);
+} else test('headless-run arguments, streams, exit status and descendant cleanup', () => withScratchDirectory('headless', async out => {
     function start(argv, timeout, input) {
         const command = headlessRun(process.execPath, [script, ...argv], timeout);
         const processHandle = spawn(command.executable, command.args, { cwd: out, windowsHide: true });
@@ -59,11 +55,6 @@ if (mode === 'args') {
         catch (error) { if (error.code === 'ESRCH') return false; throw error; }
     }
     const argumentList = ['', 'a b', 'a"b', 'trailing path\\', '鼠标'];
-    const result = await start(['args', ...argumentList], 10000).done;
-    assert.equal(result.code, 77);
-    assert.deepEqual(JSON.parse(result.stdout), { cwd: out, args: argumentList });
-    assert.match(result.stderr, /standard-error-witness/);
-    console.log('PASS argument vector, current directory, stdout/stderr and exit 77');
     const input = 'standard-input-witness\n';
     const echoed = await start(['stdin'], 5000, input).done;
     assert.equal(echoed.code, 0);
@@ -71,7 +62,9 @@ if (mode === 'args') {
     console.log('PASS standard input forwarding');
     for (const scenario of ['direct', 'timeout', 'forced']) {
         const witness = path.join(out, scenario + '.pid');
-        const child = start(['parent', witness, scenario], scenario === 'timeout' ? 2500 : 10000);
+        const argv = ['parent', witness, scenario];
+        if (scenario === 'direct') argv.push(...argumentList);
+        const child = start(argv, scenario === 'timeout' ? 2500 : 10000);
         let pid;
         try {
             await until(() => fs.existsSync(witness) && fs.statSync(witness).size > 0);
@@ -81,7 +74,12 @@ if (mode === 'args') {
                 assert(child.processHandle.kill());
             }
             const status = await child.done;
-            if (scenario !== 'forced') assert.equal(status.code, scenario === 'direct' ? 77 : 124);
+            if (scenario === 'direct') {
+                assert.equal(status.code, 77);
+                assert.deepEqual(JSON.parse(status.stdout), { cwd: out, args: argumentList });
+                assert.match(status.stderr, /standard-error-witness/);
+                console.log('PASS argument vector, current directory, stdout/stderr and exit 77');
+            } else if (scenario === 'timeout') assert.equal(status.code, 124);
             await until(() => !alive(pid));
             console.log('PASS descendant cleanup after ' + scenario);
         } finally {
@@ -92,4 +90,4 @@ if (mode === 'args') {
             }
         }
     }
-}
+}));

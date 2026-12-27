@@ -1,5 +1,5 @@
 @echo off
-rem prepare|case|select|restore INSTALL OUTPUT DOSONLY ALLOW_USER_INSTALLATION
+rem prepare|case|select|restore INSTALL OUTPUT DOSONLY LEGACY_FLAG
 rem launch INSTALL OWNER DOSONLY 0 pair|second|none EXPLICIT_VMD
 setlocal EnableExtensions DisableDelayedExpansion
 if not "%~1"=="prepare" if not "%~1"=="case" if not "%~1"=="select" if not "%~1"=="restore" if not "%~1"=="launch" exit /b 2
@@ -13,14 +13,7 @@ if not "%~8"=="" exit /b 2
 for %%I in ("%~dp0..\..\..") do set "ROOT=%%~fI"
 set "DEST=%~f2"
 set "TASK=%~f3"
-set "ALLOWED="
-for %%I in ("%DEST%\..") do if /i "%%~fI"=="O:\tmp\n64" set "ALLOWED=1"
-if "%~5"=="1" for %%I in (O:\w31 O:\w31t) do if /i "%%I"=="%DEST%" set "ALLOWED=1"
-if not defined ALLOWED if exist "%DEST%\.ntvdm64-guest-owner" (
- node "%~dp0..\..\support\output-path.mjs" guest "%DEST%" || exit /b 2
- set "ALLOWED=1"
-)
-if not defined ALLOWED exit /b 2
+node "%~dp0..\..\support\output-path.mjs" guest "%DEST%" "%TASK%" || exit /b 2
 set "GUEST=%DEST%"
 if exist "%DEST%\PATCH\ROOT.DOS" set /p "GUEST="<"%DEST%\PATCH\ROOT.DOS"
 if not exist "%TASK%\" exit /b 2

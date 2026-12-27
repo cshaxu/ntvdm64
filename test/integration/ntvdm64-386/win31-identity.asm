@@ -111,6 +111,18 @@ api 2,50                         ; FindWindow("Progman", NULL)
 test ax,ax
 jz .wait
 mov [hwnd-data],ax
+%ifdef CHAIN_EDITORS
+%macro launch 2
+push ds
+push word %1-data
+push word %2
+api 1,166
+cmp ax,32
+jb fatal
+%endmacro
+launch resize_a,7
+launch resize_b,7
+%endif
 push ds
 push word ready_name-data
 push word 0
@@ -422,6 +434,10 @@ je fatal
 push ax
 api 1,81                         ; _lclose
 %endif
+%ifdef CHAIN_EDITORS
+; The two resize VMs have retired. The editor starts fresh prompts.
+launch editor,1
+%else
 push word 0                      ; DWORD reserved
 push word 0
 push word 0                      ; UINT return code
@@ -445,6 +461,7 @@ jne fatal
 push word [file-data]
 api 1,81                         ; _lclose
 %endif
+%endif
 mov ax,0x4c00
 int 0x21
 fatal:
@@ -466,6 +483,13 @@ flags: dd 0
 hwnd: dw 0
 report_end:
 file: dw 0
+%ifdef CHAIN_EDITORS
+resize_a db '@VM_RESIZE_A@',0
+times 128-($-resize_a) db 0
+resize_b db '@VM_RESIZE_B@',0
+times 128-($-resize_b) db 0
+editor db 'C:\WINDOWS\VMTEST.EXE',0
+%endif
 class_name: db 'Progman',0
 ; Runner replaces these fixed-width fields with paths in its owned copy.
 boot_name: db '@W31_BOOT_PATH@',0

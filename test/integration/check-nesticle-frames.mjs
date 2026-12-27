@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import { writeJson } from '../support/fixture-process.mjs';
+import { checkedPath } from '../support/output-path.mjs';
 import { encodeRgbPng } from './observation/rgb-png.mjs';
 
 // CPU/View/Settings/Misc glyphs from the verified startup image, excluding the animated cursor.
@@ -35,7 +36,7 @@ function readFrame(path) {
     for (let y = 0; y < height; ++y) {
         data.copy(rows, y * (stride + 1) + 1, start + y * stride, start + (y + 1) * stride);
     }
-    fs.writeFileSync(path.replace(/\.ppm$/, '.png'), encodeRgbPng(width, height, rows));
+    fs.writeFileSync(checkedPath(path.replace(/\.ppm$/, '.png')), encodeRgbPng(width, height, rows));
     return { path, width, height, menu_mask_sha256: digest, menu_present: digest === menu,
         menu_hidden: !mask.some(Boolean) };
 }

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { performance } from 'node:perf_hooks';
-import { fixtureOptions, hashFile, repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
+import { buildOwnedPath, fixtureOptions, hashFile, repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
 import { performanceRun, readObservation } from './performance-evidence.mjs';
 import { packageBinaryRoot, requirePrivateDesktop, retirePhysicalRuntimeUsers, runtimePackageUsers,
     saveRuntimeManifest, withPhysicalRuntimeStage } from './runtime-package.mjs';
@@ -77,7 +77,7 @@ async function measure(root, mode, name, prefix, active) {
 }
 
 async function paired() {
-    const inputs = { baseline: localInput(Baseline), candidate: localInput(Candidate) };
+    const inputs = { baseline: buildOwnedPath(Baseline), candidate: buildOwnedPath(Candidate) };
     const records = Object.fromEntries(Object.entries(inputs).map(([variant, root]) => [variant, identities(root)]));
     const candidate = new Map(records.candidate.map(row => [row.Name.toLowerCase(), row.Hash]));
     const changes = new Set(['ntvdm.exe']);
@@ -125,7 +125,7 @@ async function paired() {
 }
 
 async function baseline() {
-    await withPhysicalRuntimeStage(localInput(RuntimeRoot), observer, async root => {
+    await withPhysicalRuntimeStage(buildOwnedPath(RuntimeRoot), observer, async root => {
         saveRuntimeManifest(root, path.join(output, 'stage-manifest.json'));
         for (const mode of modes) for (let iteration = -1; iteration <= iterations; ++iteration) {
             for (const name of cases) {
@@ -141,7 +141,7 @@ async function baseline() {
 }
 
 async function missingMarker() {
-    const source = localInput(RuntimeRoot);
+    const source = buildOwnedPath(RuntimeRoot);
     await withPhysicalRuntimeStage(source, observer, async (root, binary) => {
         for (const active of [false, true]) {
             const report = path.join(output, 'milestone-negative-' + (active ? 'True' : 'False') + '.txt');

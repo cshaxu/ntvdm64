@@ -17,7 +17,8 @@ NTSTATUS DemFindRestartHint(DEM_RESTART_HINT *key,HANDLE dir,PVOID buf,ULONG cap
         restart=FALSE;
         for(ULONG pos=0;pos<io.Information;){
             PFILE_BOTH_DIR_INFORMATION row=(void *)((BYTE *)buf+pos);
-            if(key->Length==row->FileNameLength && !memcmp(key->Name,row->FileName,key->Length)){
+            if(key->Index==row->FileIndex && key->Length==row->FileNameLength &&
+               !memcmp(key->Name,row->FileName,key->Length)){
                 *match=row;return STATUS_SUCCESS;
             }
             if(!row->NextEntryOffset)break;

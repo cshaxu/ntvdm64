@@ -24,7 +24,7 @@ fs.writeFileSync(patch+'/ROOT.DOS','C:\\WINDOWS\r\n');
 native(process.env.ComSpec,['/d','/s','/c',cmdLine(path.win32.normalize(patch+'/DRVCFG.CMD'),[win+'/SYSTEM.INI',out+'/SYSTEM.INI',patch+'/INI.EXE','install','C:\\WINDOWS','on=w9xlfn.386;on=INSIGNIA.386;on=MLTITASK.386;on=w9xcore.386;on=w9xtimer.386'])]);
 fs.copyFileSync(out+'/SYSTEM.INI',win+'/SYSTEM.INI');
 if(Version==='95'){
- const witness=fs.readFileSync(path.join(repo,'build/private-drives/setup-addon/DESKTOP.EXE'));
+ const witness=fs.readFileSync(path.join(process.env.NTVDM_TEMP, 'private-drives/setup-addon/DESKTOP.EXE'));
  for(const [mark,target] of [['@W31_BOOT_PATH@','C:\\DESKBOOT.BIN'],['@W31_READY_PATH@','C:\\DESKRDY.BIN']]){const at=witness.indexOf(mark);assert(at>=0);witness.fill(0,at,at+128);witness.write(target,at,'ascii');}
  fs.writeFileSync(drive+'/DESKTOP.EXE',witness);
  native(patch+'/INI.EXE',[win+'/WIN.INI',out+'/WIN.INI','set','windows','run','C:\\DESKTOP.EXE']);fs.copyFileSync(out+'/WIN.INI',win+'/WIN.INI');
@@ -47,27 +47,27 @@ await withPhysicalRuntimeStage(PackageRoot,observer,async(stage,binary)=>{
   const desk='NTVDMConsoleTest-'+pid;
   writeJson(out+'/live.json',{root,stage,desktop:desk,worker,front,observerPid:pid});
   if(worker){
-   const state=spawnSync(path.join(repo,'build/t495-s5-window.exe'),[worker[0],worker[1],out+'/host','windows',desk],{encoding:'utf8',windowsHide:true,timeout:5000});
+   const state=spawnSync(path.join(process.env.NTVDM_TEMP, 't495-s5-window.exe'),[worker[0],worker[1],out+'/host','windows',desk],{encoding:'utf8',windowsHide:true,timeout:5000});
    for(const m of (state.stdout||'').matchAll(/window=([0-9A-F]+) visible=1 class=#32770/g)){
-    const a=[worker[0],worker[1],desk,m[1]],d=spawnSync(path.join(repo,'build/t495-r126/dialog.exe'),a,{encoding:'utf8',windowsHide:true,timeout:5000});
+    const a=[worker[0],worker[1],desk,m[1]],d=spawnSync(path.join(process.env.NTVDM_TEMP, 't495-r126/dialog.exe'),a,{encoding:'utf8',windowsHide:true,timeout:5000});
     const c=(d.stdout||'').match(/cannot open COM([124]) port requested/);
-    if(c)spawnSync(path.join(repo,'build/t495-r126/dialog.exe'),[...a,c[1]],{windowsHide:true,timeout:5000});
+    if(c)spawnSync(path.join(process.env.NTVDM_TEMP, 't495-r126/dialog.exe'),[...a,c[1]],{windowsHide:true,timeout:5000});
    }
   }
   if(Version==='98' && !acknowledged && fs.existsSync(out+'/observer.txt')){
    const cmdPid=/^pid=(\d+)/m.exec(fs.readFileSync(out+'/observer.txt','utf8'))?.[1];
    if(cmdPid){
     const prefix=out+'/console';
-    spawnSync(path.join(repo,'build/t495-s5-window.exe'),[cmdPid,path.join(process.env.SystemRoot,'System32/cmd.exe'),prefix,'console',desk],{windowsHide:true,timeout:5000});
+    spawnSync(path.join(process.env.NTVDM_TEMP, 't495-s5-window.exe'),[cmdPid,path.join(process.env.SystemRoot,'System32/cmd.exe'),prefix,'console',desk],{windowsHide:true,timeout:5000});
     const snapshot=prefix+'.console.txt';
     if(fs.existsSync(snapshot) && /successfully[\s\S]*fixed the problem[\s\S]*OK/.test(fs.readFileSync(snapshot,'utf8'))){
      fs.writeFileSync(prefix+'.input.txt','\r');
-     const ack=spawnSync(path.join(repo,'build/t495-s5-window.exe'),[cmdPid,path.join(process.env.SystemRoot,'System32/cmd.exe'),prefix,'console-typefile',desk],{windowsHide:true,timeout:5000});
+     const ack=spawnSync(path.join(process.env.NTVDM_TEMP, 't495-s5-window.exe'),[cmdPid,path.join(process.env.SystemRoot,'System32/cmd.exe'),prefix,'console-typefile',desk],{windowsHide:true,timeout:5000});
      acknowledged=ack.status===0;writeJson(out+'/registry-ack.json',{acknowledged,status:ack.status});
     }
    }
   }
-  if(front && frame++%2===0)spawnSync(path.join(repo,'build/t495-s5-window.exe'),[front[0],front[1],out+'/latest','capture',desk],{windowsHide:true,timeout:5000});
+  if(front && frame++%2===0)spawnSync(path.join(process.env.NTVDM_TEMP, 't495-s5-window.exe'),[front[0],front[1],out+'/latest','capture',desk],{windowsHide:true,timeout:5000});
   await new Promise(r=>setTimeout(r,2000));
  }
  writeJson(out+'/run.json',await run);

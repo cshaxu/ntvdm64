@@ -23,6 +23,7 @@ export async function verifyDosWowIsolation({ stage, binary, observer, reader, e
     const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !/^(?:MVDM_OBSERVER_|PATH$|TMP$|TEMP$)/i.test(name)));
     Object.assign(env, { TEMP: stage, TMP: stage, PATH: binary + ';' + path.join(process.env.SystemRoot, 'System32'),
         MVDM_OBSERVER_PRIVATE_DESKTOP: '1' });
+    if (whileRunning) env.MVDM_OBSERVER_MILESTONE_INPUT = '1';
 
     await withTestInputEvent(observer, async gate => {
         const ctl = new AbortController();

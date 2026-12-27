@@ -38,7 +38,7 @@ Provision it explicitly using `cmake -P tools/build/InstallHeadlessRun.cmake`
 or pass `-DOFFLINE_FILE=<verified-exe>`. The runtime also accepts an
 already installed copy via `NTVDM_HEADLESS_RUN` and checks its SHA-256
 before use. Builds and tests never download it implicitly. The cache
-under `build/.tools/headless-run/` remains outside the release payload.
+under `<temp-root>/.tools/headless-run/` remains outside the release payload.
 Raw CMD forwarding and native desktop probes retain their existing entrypoints.
 
 Addon publishing verifies the generated metadata and calls
@@ -106,13 +106,16 @@ are not release images or self-contained runtime packages. Use the established
 isolated-package staging and matching manifest before a guest diagnostic run.
 Use `node test/integration/tools/build/verify-product-build.mjs worker-diagnostics --root build/.ninja/msvc-x86-release/worker/diagnostics` to verify linked owners. The same runner checks the configured product compile commands with `softpc-profile` and runs the register-layout controls with `endian --scratch build/<fresh-evidence> --architecture x86` or `x64`.
 
-`tools/build-fixtures.cmd x86 cpu-contracts` builds the NEG64, leaf declaration,
-CPU-notification and native INT-prefix fixtures. The assertion entry is
-`node test/integration/observation/verify-cpu-contracts.mjs --evidence-root <fresh-build-path>`;
-it also requires the explicit negative ABI targets to fail with C4113.
+`tools\test.cmd small ID` checks the NEG64, leaf declaration, CPU notification,
+native INT-prefix and original CallBack16 fixtures. The same unit run checks
+the eight SoftPC provider contracts, requiring C4113 for each wrong CCPU
+signature and C2118 for each wrong provider width.
 Use `node test/integration/observation/verify-ccpu-linked-image.mjs <case> --worker-build <worker-cache> --image <worker-exe> --output build/<new-report>.json` for read-only code and link correspondence. The cases are `sign-flag`, `transfer`, `alu`, `neg64` and `control`. NEG64 also takes `--fixture` pointing to the native witness. These reports complement the guest behavior tests.
 
-The run entry `node test/integration/observation/verify-ccpu-execution-fixtures.mjs <case> --build-root build/<fresh-dir>` covers `bit-fault`, `bit-matrix`, `far-exception`, `port-privilege`, `slave-bios-eoi`, `niddb-no-retry` and `dpmi-buffer-state`. For `x87-pages` and `x87-span`, supply `--fixture <built-exe> --output build/<fresh-report>.json`. Build-owned fixture paths and linker MAPs remain explicit evidence inputs.
+The small suite also covers bit faults and matrices, far exceptions, port
+privilege, x87 page and span boundaries, the keyboard controller, PIC reset,
+slave BIOS EOI, NIDDB allocation failure and DPMI buffer exhaustion.
+The DOS guest suite runs the two real IRQ0 probes against the packaged worker.
 
 For serial worker compilation, set `MVDM_BUILD_JOBS=1` and call the generated
 `build/.ninja/msvc-x86-release/worker/run-ninja-parallel.cmd` with the target.

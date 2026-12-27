@@ -1,31 +1,18 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fixtureOptions, hashFile, repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
-import { freshGuestProbePath, prepareGuestProbeCopy, removeGuestProbeCopy } from '../prepare-guest-probe-copy.mjs';
-import { runGuestCommand, runPreparedWindowsDesktop } from '../run-prepared-windows-desktop.mjs';
+import { execFileSync } from 'node:child_process';
+import { hashFile, repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
 
-const { Witness, PackageRoot, InstallSource, Observer, OutputRoot, Case = '386-dosonly0',
-    ExpectUnwrittenProfile = '0' } = fixtureOptions(['Witness', 'PackageRoot', 'InstallSource', 'Observer', 'OutputRoot'],
-    ['Case', 'ExpectUnwrittenProfile']);
-assert(['profile', 'dde'].includes(Witness), 'Expected profile or dde witness');
-assert(/^(std|386)-dosonly[01]$/.test(Case) && (Witness === 'dde' || Case.startsWith('386-')), 'Unsupported witness profile');
-assert(/^[01]$/.test(ExpectUnwrittenProfile) && (Witness === 'dde' || ExpectUnwrittenProfile === '0'), 'Invalid baseline control');
+const groups = {
+    'DDEMAIN.GRP': 'WINFILE.EXE',
+    'DDEACC.GRP': 'NOTEPAD.EXE',
+    'DDEGAME.GRP': 'WINMINE.EXE',
+    'DDESTART.GRP': null,
+};
 
-const templateRoot = 'O:\\tmp\\n64\\q31';
-const install = freshGuestProbePath('31', InstallSource);
-const out = path.resolve(OutputRoot);
-const release = path.join(repo, 'assets/release');
-assert(!fs.existsSync(install) && !fs.existsSync(out), 'Use fresh guest and evidence paths');
-const guest = name => path.join(install, name);
-const log = name => path.join(out, name);
-const read = name => fs.readFileSync(guest(name));
-const archive = name => fs.copyFileSync(guest(name), log(path.basename(name)));
-
-function verifyProfile() {
+function verifyProfile(read) {
     const result = read('PATCH/APITEST.BIN');
-    archive('PATCH/APITEST.BIN');
-    archive('PATCH/DIRECT.BIN');
     assert.equal(result.length, 18, 'Wrong profile witness size');
     const words = Array.from({ length: 9 }, (_, i) => result.readUInt16LE(i * 2));
     assert.equal(words[0], 1);
@@ -33,72 +20,82 @@ function verifyProfile() {
     assert.notEqual(words[4], 0xffff);
     assert.deepEqual(words.slice(5), [0, 4, 0, 4], 'Incorrect file read/write counts');
     for (const name of ['PROGMAN.INI', 'PTEST.INI']) {
-        archive(name);
-        const group = 'Group1=' + guest('MAIN.GRP');
-        assert(read(name).toString('latin1').split(/\r?\n/).some(line => line.trimEnd().toUpperCase() === group.toUpperCase()),
-            'Missing written group in ' + name);
+        assert.match(read(name).toString('latin1'), /^Group1=C:\\WINDOWS\\MAIN\.GRP[ \t]*\r?$/im, name);
     }
     assert.equal(read('PATCH/DIRECT.BIN').toString('ascii'), 'PASS');
     return { words, direct: 'PASS' };
 }
 
-async function verifyDde() {
-    const expectedItems = {
-        'DDEMAIN.GRP': 'WINFILE.EXE',
-        'DDEACC.GRP': 'NOTEPAD.EXE',
-        'DDEGAME.GRP': 'WINMINE.EXE',
-        'DDESTART.GRP': null,
-    };
-    archive('PROGMAN.INI');
-    archive('PATCH/DDE.BIN');
+async function verifyDde(read, log, grp) {
     const result = read('PATCH/DDE.BIN');
     assert.equal(result.length, 8);
-    assert.equal(result.readUInt16LE(0), 6, 'Wrong DDE conversation count');
+    assert.equal(result.readUInt16LE(0), 6, 'Program Manager DDE did not finish');
     assert.equal(result.readUInt16LE(2), 7, 'Wrong DDE transaction count');
-    const groups = Object.keys(expectedItems);
-    for (const [group, item] of Object.entries(expectedItems)) {
-        const file = 'PATCH/' + group;
-        archive(file);
-        const dump = log(group + '.txt');
-        assert.equal((await runOwned(path.join(release, 'GRP.EXE'), ['show', guest(file)], { stdout: dump })).exit, 0, 'Invalid group ' + group);
-        if (item) assert(fs.readFileSync(dump, 'latin1').split(/\r?\n/).some(line => line.trimEnd().toUpperCase().endsWith(item)), 'Missing ' + item + ' in ' + group);
-    }
     const ini = read('PROGMAN.INI').toString('latin1');
     const entries = Array.from(ini.matchAll(/^Group\d+[ \t]*=[ \t]*([^\r\n]+)/gim), match => match[1].trimEnd().toUpperCase());
-    const linked = groups.filter(group => entries.some(entry => entry.endsWith(group)));
-    if (ExpectUnwrittenProfile === '1') {
-        assert.equal(ini.length, 0, 'Baseline did not leave the profile empty');
-        assert.equal(linked.length, 0);
-    } else {
-        assert.deepEqual(linked, groups, 'DDE groups are not all referenced by the profile');
+    for (const [name, item] of Object.entries(groups)) {
+        assert(entries.includes('C:\\WINDOWS\\PATCH\\' + name), 'Unlinked DDE group: ' + name);
+        read('PATCH/' + name);
+        const dump = log(name + '.txt');
+        assert.equal((await runOwned(grp, ['show', log(name)], { stdout: dump, timeout: 15000 })).exit, 0, name);
+        if (item) assert(fs.readFileSync(dump, 'latin1').split(/\r?\n/).some(line => line.trimEnd().toUpperCase().endsWith(item)), 'Missing ' + item + ' in ' + name);
     }
-    return { conversations: result.readUInt16LE(0), transactions: result.readUInt16LE(2), groups, linked };
+    return { stage: result.readUInt16LE(0), transactions: result.readUInt16LE(2), groups: entries };
 }
 
-let copy;
-try {
-    copy = await prepareGuestProbeCopy({ Version: '31', InstallSource, InstallRoot: install, OutputRoot: out,
-        DriverImage: path.join(release, 'mltitask.386'), InstanceDriver: path.join(release, 'insignia.386') });
-    await runGuestCommand('prepare-guest-witness', [install, out, Witness, 'empty-profile'], out, 'profile-preparation.log');
-    await runGuestCommand('select-guest-launch', [install, out, '31', Case.at(-1), '0', 'install',
-        Case.startsWith('std-') ? '1' : '2'], out, 'select.log');
-    const image = log(Witness + '.exe');
-    // The probe strings have fixed lengths, including the DDE transaction payloads.
-    const template = fs.readFileSync(image).toString('latin1');
-    assert.equal(install.length, templateRoot.length);
-    assert.equal(template.split(templateRoot + '\\').length - 1, Witness === 'profile' ? 3 : 8, 'Unexpected witness paths');
-    fs.writeFileSync(image, template.replaceAll(templateRoot + '\\', () => install + '\\'), 'latin1');
-    const matrix = await runPreparedWindowsDesktop({ PackageRoot, InstallRoot: install, Observer, OutputRoot: log('runtime'),
-        Case, WindowsProbeImage: log(Witness + '.exe') });
-    const result = Witness === 'profile' ? verifyProfile() : await verifyDde();
-    writeJson(log('result.json'), { witness: Witness, matrix, result });
-} finally {
+// Only the 3.1 /S gate runs these extra modes, after the unmodified desktop.
+// An empty profile is a different starting state from the editor/grid cases.
+export async function verifyWin31Profiles({ c, logs, boot, addon, installed }) {
+    const win = path.join(c, 'WINDOWS');
+    const guest = name => path.join(win, name);
+    const grp = addon('GRP.EXE');
+    const originals = ['WIN.INI','PROGMAN.INI','MAIN.GRP','ACCESSOR.GRP','GAMES.GRP','STARTUP.GRP']
+        .map(name => path.join(installed, 'WINDOWS', name));
+    const hashes = originals.map(hashFile);
     try {
-        for (const row of copy?.Original ?? []) {
-            assert.equal(hashFile(copy.Source + row.path), row.sha256, 'Source changed: ' + row.path);
+        for (const suite of ['profile', 'format']) {
+            const args = [path.join(repo, 'test/integration/verify-win31-groups.mjs'), '--suite', suite,
+                suite === 'profile' ? '--install-root' : '--fixture-root', win, '--grp', grp,
+                '--build-root', path.join(logs, 'groups-' + suite)];
+            const result = await runOwned(process.execPath, args, {stdout:path.join(logs, 'groups-' + suite + '.txt'), timeout:60000});
+            assert.equal(result.exit, 0, 'Program Manager groups: ' + suite);
+        }
+        for (const [witness, mode] of [['profile', '3'], ['dde', 's'], ['dde', '3']]) {
+            const phase = witness + '-' + mode;
+            const out = path.join(logs, phase);
+            fs.mkdirSync(out);
+            const log = name => path.join(out, name);
+            const read = name => {
+                const bytes = fs.readFileSync(guest(name));
+                fs.writeFileSync(log(path.basename(name)), bytes, {flag:'wx'});
+                return bytes;
+            };
+            assert(!fs.existsSync(guest('PTEST.INI')) || witness !== 'profile');
+            fs.mkdirSync(guest('PATCH'));
+            const image = witness.toUpperCase() + '.EXE';
+            fs.copyFileSync(path.join(repo, 'build/.ninja/fixtures-x86/guest-probes/win31-matrix', image), guest('PATCH/' + image));
+            execFileSync(addon('INI.EXE'), [guest('WIN.INI'), log('WIN.INI'), 'set', 'windows', 'run',
+                'C:\\WINDOWS\\PATCH\\' + image], {windowsHide:true, timeout:30000});
+            fs.copyFileSync(log('WIN.INI'), guest('WIN.INI'));
+            fs.writeFileSync(guest('PROGMAN.INI'), '');
+            assert.equal(fs.statSync(guest('PROGMAN.INI')).size, 0);
+            fs.writeFileSync(path.join(c, 'PROBE.BAT'), '@echo off\r\ncd \\windows\r\nwin /' + mode +
+                '\r\necho RETURNED>C:\\WINDOWS\\PATCH\\EXIT.TXT\r\nC:\\END.COM\r\n');
+            await boot(phase, ({send}) => send('probe.bat\r'));
+            assert.equal(read('PATCH/EXIT.TXT').toString('ascii').trim(), 'RETURNED');
+            assert.equal(read('PATCH/BOOT.BIN').length, 0);
+            const ready = read('PATCH/READY.BIN');
+            assert.equal(ready.length, 10);
+            assert.equal(ready.toString('ascii', 0, 4), 'W31C');
+            const flags = ready.readUInt32LE(4), hwnd = ready.readUInt16LE(8);
+            assert(hwnd);
+            assert.equal(flags & 0x30, mode === '3' ? 0x20 : 0x10);
+            const result = witness === 'profile' ? verifyProfile(read) : await verifyDde(read, log, grp);
+            writeJson(log('result.json'), { witness, mode, flags, hwnd, result });
+            // The next cold boot must never see the previous DOS files.
+            fs.renameSync(guest('PATCH'), guest(witness.toUpperCase() + mode.toUpperCase()));
         }
     } finally {
-        removeGuestProbeCopy(install, out, InstallSource);
+        assert.deepEqual(originals.map(hashFile), hashes, 'Source installation changed');
     }
 }
-console.log('PASS Win3.1 ' + Witness + ' witness: ' + Case);

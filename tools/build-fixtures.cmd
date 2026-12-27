@@ -1,13 +1,13 @@
 @echo off
 setlocal EnableExtensions DisableDelayedExpansion
 if not "%~4"=="" exit /b 2
-if not "%~2"=="guest-remote" if not "%~2"=="win31-profile" if not "%~2"=="wow-startup-failure" if not "%~2"=="wow-shell-exception" if not "%~2"=="wow-common-return" if not "%~2"=="win101-control-fixtures" if not "%~2"=="ccpu-header-selection" if not "%~2"=="wow-message-transaction" if not "%~2"=="wow-attach-failure" if not "%~2"=="wow-missing-init" if not "%~2"=="wow-callback-abort" if not "%~2"=="media-owner" if not "%~2"=="command-redirection" if not "%~2"=="crt-contracts" if not "%~2"=="crt-missing" if not "%~2"=="crt-duplicate" if not "%~2"=="serial-discovery" if not "%~2"=="win16-message" if not "%~2"=="win16-message-guest" if not "%~2"=="win16-print" if not "%~2"=="win16-ole-peer" if not "%~2"=="wow-callback-cost" if not "%~3"=="" exit /b 2
-set "SERIAL_OPTION="
-set "REMOTE_OPTION=-DNTVDM_REMOTE_ENUM_STATUS=0"
-if "%~2"=="win31-profile" if "%~3"=="" exit /b 2
+if not "%~2"=="win31-profile" if not "%~2"=="win31-audio" if not "%~2"=="wow-startup-failure" if not "%~2"=="wow-shell-exception" if not "%~2"=="wow-common-return" if not "%~2"=="win101-control-fixtures" if not "%~2"=="ccpu-header-selection" if not "%~2"=="wow-message-transaction" if not "%~2"=="wow-attach-failure" if not "%~2"=="wow-missing-init" if not "%~2"=="wow-callback-abort" if not "%~2"=="media-owner" if not "%~2"=="command-redirection" if not "%~2"=="crt-contracts" if not "%~2"=="crt-missing" if not "%~2"=="crt-duplicate" if not "%~2"=="serial-discovery" if not "%~2"=="win16-message" if not "%~2"=="win16-message-guest" if not "%~2"=="win16-print" if not "%~2"=="win16-ole-peer" if not "%~2"=="wow-callback-cost" if not "%~3"=="" exit /b 2
+set "FIXTURE_OPTION="
+if "%~2"=="win31-audio" goto profile_arguments
 if "%~2"=="win31-profile" goto profile_arguments
 goto other_arguments
 :profile_arguments
+if "%~3"=="" exit /b 2
 call "%~dp0build\select-cmake.cmd"
 if errorlevel 1 exit /b %errorlevel%
 if not "%~1"=="x86" exit /b 2
@@ -19,34 +19,21 @@ if "%PROFILE_PATH:~3%"=="" exit /b 2
 if not "%PROFILE_PATH:~100,1%"=="" exit /b 2
 for %%I in ("%~dp0..") do set "NTVDM_ROOT=%%~fI"
 set "FIXTURE_BUILD=%NTVDM_ROOT%\build\.ninja\fixture-profiles-nasm\%PROFILE_PATH:~0,1%\%PROFILE_PATH:~3%"
-cmake "-DFIXTURE_BUILD=%FIXTURE_BUILD%" -DFIXTURE_TARGET=win31-profile "-DNTVDM_WIN31_INSTALL=%PROFILE_PATH%" -P "%NTVDM_ROOT%\tools\build\BuildFixtureGraph.cmake"
+cmake "-DFIXTURE_BUILD=%FIXTURE_BUILD%" -DFIXTURE_TARGET=%~2 "-DNTVDM_WIN31_INSTALL=%PROFILE_PATH%" -P "%NTVDM_ROOT%\tools\build\BuildFixtureGraph.cmake"
 if errorlevel 1 exit /b %errorlevel%
 echo NTVDM_PROFILE_BIN=%FIXTURE_BUILD%\guest-probes\win31-profile
 exit /b 0
 :other_arguments
-set "MEDIA_OPTION=-DNTVDM_MEDIA_ORIGINAL_ROOT="
-if "%~2"=="guest-remote" goto remote_arguments
 if "%~2"=="media-owner" goto media_arguments
 if "%~2"=="win16-ole-peer" goto ole_arguments
 if "%~2"=="win16-print" goto print_arguments
 if "%~2"=="win16-message" goto message_arguments
 if "%~2"=="win16-message-guest" goto message_arguments
 if not "%~2"=="serial-discovery" goto arguments
+:probe_arguments
 if "%~3"=="" exit /b 2
 for /f "delims=0123456789" %%I in ("%~3") do exit /b 2
-set "SERIAL_MASK=%~3"
-if not "%SERIAL_MASK:~3%"=="" exit /b 2
-if not "%SERIAL_MASK%"=="0" if "%SERIAL_MASK:~0,1%"=="0" exit /b 2
-if %SERIAL_MASK% GTR 511 exit /b 2
-set "SERIAL_OPTION=-DNTVDM_SERIAL_MASK=%SERIAL_MASK%"
-goto arguments
-:remote_arguments
-if "%~3"=="" exit /b 2
-for /f "delims=0123456789" %%I in ("%~3") do exit /b 2
-set "REMOTE_STATUS=%~3"
-if not "%REMOTE_STATUS:~10%"=="" exit /b 2
-if not "%REMOTE_STATUS%"=="0" if "%REMOTE_STATUS:~0,1%"=="0" exit /b 2
-set "REMOTE_OPTION=-DNTVDM_REMOTE_ENUM_STATUS=%REMOTE_STATUS%"
+set "FIXTURE_OPTION=-DPROBE_VALUE=%~3"
 goto arguments
 :message_arguments
 if "%~3"=="" exit /b 2
@@ -55,30 +42,31 @@ set "MESSAGE_MASK=%~3"
 if not "%MESSAGE_MASK:~4%"=="" exit /b 2
 if not "%MESSAGE_MASK%"=="0" if "%MESSAGE_MASK:~0,1%"=="0" exit /b 2
 if %MESSAGE_MASK% GTR 8191 exit /b 2
-set "SERIAL_OPTION=-DNTVDM_MESSAGE_MASK=%MESSAGE_MASK%"
+set "FIXTURE_OPTION=-DNTVDM_MESSAGE_MASK=%MESSAGE_MASK%"
 goto arguments
 :print_arguments
 if "%~3"=="" exit /b 2
-set SERIAL_OPTION="-DNTVDM_PRINT_OUTPUT_DIR=%~3"
+set FIXTURE_OPTION="-DNTVDM_PRINT_OUTPUT_DIR=%~3"
 goto arguments
 :media_arguments
 if "%~3"=="" exit /b 2
 if not exist "%~3\dos\dem\demgset.c" exit /b 2
 if not exist "%~3\dos\dem\dosdef.h" exit /b 2
-set MEDIA_OPTION="-DNTVDM_MEDIA_ORIGINAL_ROOT=%~3"
+set FIXTURE_OPTION="-DNTVDM_MEDIA_ORIGINAL_ROOT=%~3"
 goto arguments
 :ole_arguments
 if "%~3"=="" exit /b 2
 if not exist "%~3\wow32.dll.map" exit /b 2
 if not exist "%~3\wow32.dll" exit /b 2
-set SERIAL_OPTION="-DNTVDM_OLE_PROVIDER=%~3"
+set FIXTURE_OPTION="-DNTVDM_OLE_PROVIDER=%~3"
 :arguments
 if not "%~1"=="x86" if not "%~1"=="x64" exit /b 2
 set "TARGET=%~2"
 if not defined TARGET set "TARGET=guest-memory"
 set "SELECTED="
-if "%~1"=="x86" for %%T in (drive-device-map-query drive-guest-paths drive-native-launch drive-pe-return drive-native-pair drive-niddb-drives drive-niddb-selector drive-ordered-command drive-path-boundary drive-retire drive-search-native wow-timeline-probe wow-timeline-detail) do if "%TARGET%"=="%%T" set "SELECTED=1"
+if "%~1"=="x86" for %%T in (drive-device-map-query drive-guest-paths drive-native-launch drive-native-pair drive-niddb-drives drive-niddb-selector drive-ordered-command drive-path-boundary drive-retire drive-search-native wow-timeline-probe wow-timeline-detail) do if "%TARGET%"=="%%T" set "SELECTED=1"
 if "%~1"=="x64" for %%T in (drive-guest drive-setup-stage2 drive-snapshot) do if "%TARGET%"=="%%T" set "SELECTED=1"
+if "%TARGET%"=="drive-pe-return" set "SELECTED=1"
 if "%TARGET%"=="mouse-callback-reentry" set "SELECTED=1"
 if "%TARGET%"=="mouse-callback-reentry" if not "%~1"=="x86" exit /b 2
 if "%TARGET%"=="common-native-hook-packet" set "SELECTED=1"
@@ -112,8 +100,6 @@ if "%TARGET%"=="wow-print-provider" set "SELECTED=1"
 if "%TARGET%"=="wow-print-provider" if not "%~1"=="x86" exit /b 2
 if "%TARGET%"=="wow-parameter-map" set "SELECTED=1"
 if "%TARGET%"=="wow-parameter-map" if not "%~1"=="x86" exit /b 2
-if "%TARGET%"=="wow-message-construction" set "SELECTED=1"
-if "%TARGET%"=="wow-message-construction" if not "%~1"=="x86" exit /b 2
 if "%TARGET%"=="wow-dde" set "SELECTED=1"
 if "%TARGET%"=="wow-dde" if not "%~1"=="x86" exit /b 2
 if "%TARGET%"=="wow-copydata-lifetime" set "SELECTED=1"
@@ -130,7 +116,7 @@ for %%I in (wow-public-memory-abi wow-registry-shutdown) do if "%TARGET%"=="%%I"
 for %%I in (wow-public-memory-abi wow-registry-shutdown) do if "%TARGET%"=="%%I" if not "%~1"=="x86" exit /b 2
 if "%TARGET%"=="wow-winsock-provider" set "SELECTED=1"
 if "%TARGET%"=="wow-winsock-provider" if not "%~1"=="x86" exit /b 2
-for %%I in (wow-lifecycle-task wow-lifecycle-retirement-lock wow-lifecycle-init-rollback wow-lifecycle-native-send wow-lifecycle-native-reply wow-lifecycle-native-nested wow-lifecycle-native-seen wow-lifecycle-native-identity wow-lifecycle-native-foreign wow-lifecycle-native-indirect wow-lifecycle-original-hook-cleanup wow-lifecycle-task-order wow-lifecycle-thunk-scope wow-lifecycle-start-notification wow-lifecycle-menu-cleanup wow-lifecycle-class-client wow-lifecycle-class-query wow-lifecycle-class-lifetime wow-lifecycle-process-retirement wow-lifecycle-init-notification wow-lifecycle-native-dispatch-gate wow-lifecycle-window-procedure wow-lifecycle-window-borrow wow-lifecycle-graph-snapshot wow-lifecycle-standard-class wow-lifecycle-class-procedure wow-lifecycle-native-creation wow-lifecycle-creation-unwind wow-lifecycle-window-reclaim wow-lifecycle-menu-resource wow-lifecycle-original-modal wow-lifecycle-initial-publication wow-lifecycle-dialog-lifecycle wow-lifecycle-terminal-schedule wow-lifecycle-callback-graph wow-lifecycle-hook-graph) do if "%TARGET%"=="%%I" set "SELECTED=1"
+for %%I in (wow-lifecycle-window-borrow wow-lifecycle-task-order) do if "%TARGET%"=="%%I" set "SELECTED=1"
 if "%TARGET:~0,14%"=="wow-lifecycle-" if not "%~1"=="x86" exit /b 2
 if "%TARGET%"=="wow-task-close-result" set "SELECTED=1"
 for %%I in (wow-user-declarations wow-user-capacity-overflow) do if "%TARGET%"=="%%I" set "SELECTED=1"
@@ -179,8 +165,8 @@ if "%TARGET%"=="dpmi-buffer-state" if not "%~1"=="x86" exit /b 2
 if "%TARGET%"=="dem-directory-reset" set "SELECTED=1"
 if "%TARGET%"=="dem-directory-reset" if not "%~1"=="x86" exit /b 2
 for %%I in (console-graphics-publication timer-service-order console-input-batch) do if "%TARGET%"=="%%I" set "SELECTED=1"
-for %%I in (wow-message-construction-contract wow-message-transaction-contract) do if "%TARGET%"=="%%I" set "SELECTED=1"
-for %%I in (wow-message-construction-contract wow-message-transaction-contract) do if "%TARGET%"=="%%I" if not "%~1"=="x86" exit /b 2
+if "%TARGET%"=="wow-message-transaction-contract" set "SELECTED=1"
+if "%TARGET%"=="wow-message-transaction-contract" if not "%~1"=="x86" exit /b 2
 if "%TARGET%"=="console-snapshot-test" set "SELECTED=1"
 if "%TARGET%"=="console-resize-contract" set "SELECTED=1"
 if "%TARGET%"=="console-input-batch" if not "%~1"=="x86" exit /b 2
@@ -190,10 +176,10 @@ if "%TARGET%"=="wow-thunk-nls" set "SELECTED=1"
 if "%TARGET%"=="wow-thunk-nls" if not "%~1"=="x86" exit /b 2
 for %%I in (crt-contracts crt-missing crt-duplicate) do if "%TARGET%"=="%%I" set "SELECTED=1"
 for %%I in (crt-contracts crt-missing crt-duplicate) do if "%TARGET%"=="%%I" if not "%~1"=="x86" exit /b 2
-for %%I in (win31-startup win31-external win31-patinvert win95-rmm win31-empty-profile win31-empty-dde) do if "%TARGET%"=="%%I" set "SELECTED=1"
-for %%I in (win31-matrix win31-dosonly win95-guest-only interrupt-observer guest-api guest-profiles guest-forcedos guest-memory-transition guest-remote) do if "%TARGET%"=="%%I" set "SELECTED=1"
+for %%I in (win31-startup win31-external win31-patinvert win95-rmm) do if "%TARGET%"=="%%I" set "SELECTED=1"
+for %%I in (win31-matrix win31-dosonly win95-guest-only interrupt-observer guest-api guest-dos-api guest-profiles guest-forcedos guest-memory-transition guest-remote) do if "%TARGET%"=="%%I" set "SELECTED=1"
 rem W31CHECK and W31DOS are NASM flat binaries, independent of the host tool architecture.
-for %%I in (win95-guest-only interrupt-observer guest-api guest-profiles guest-forcedos guest-memory-transition guest-remote) do if "%TARGET%"=="%%I" if not "%~1"=="x86" exit /b 2
+for %%I in (win95-guest-only interrupt-observer guest-api guest-dos-api guest-profiles guest-forcedos guest-memory-transition guest-remote) do if "%TARGET%"=="%%I" if not "%~1"=="x86" exit /b 2
 for %%I in (wow-sol-gameplay wow-sol-options wow-write-lifecycle) do if "%TARGET%"=="%%I" set "SELECTED=1"
 for %%I in (wow-sol-gameplay wow-sol-options wow-write-lifecycle) do if "%TARGET%"=="%%I" if not "%~1"=="x86" exit /b 2
 for %%I in (wow-multi-dialog wow-observer-probes) do if "%TARGET%"=="%%I" set "SELECTED=1"
@@ -218,7 +204,7 @@ if "%TARGET%"=="pit2-gate" if not "%~1"=="x86" exit /b 2
 if "%TARGET%"=="sound-midi" if not "%~1"=="x86" exit /b 2
 if "%TARGET%"=="sound-dma-physical" set "SELECTED=1"
 if "%TARGET%"=="sound-dma-physical" if not "%~1"=="x86" exit /b 2
-if "%TARGET%"=="guest-lfn" set "SELECTED=1"
+for %%I in (guest-lfn guest-dos-audio) do if "%TARGET%"=="%%I" set "SELECTED=1"
 if "%TARGET%"=="native-modal-probes" set "SELECTED=1"
 if "%TARGET%"=="native-modal-probes" if not "%~1"=="x86" exit /b 2
 if "%TARGET%"=="ntvwm-carrier-game" set "SELECTED=1"
@@ -307,10 +293,8 @@ if "%TARGET%"=="command-keyboard-shadow" set "SELECTED=1"
 if "%TARGET%"=="command-keyboard-shadow" if not "%~1"=="x86" exit /b 2
 if "%TARGET%"=="serial-discovery" set "SELECTED=1"
 if "%TARGET%"=="serial-discovery" if not "%~1"=="x86" exit /b 2
-if "%TARGET%"=="win16-probes" set "SELECTED=1"
-if "%TARGET%"=="win16-probes" if not "%~1"=="x86" exit /b 2
-if "%TARGET%"=="win16-discovery" set "SELECTED=1"
-if "%TARGET%"=="win16-discovery" if not "%~1"=="x86" exit /b 2
+for %%I in (win16-probes win16-discovery win16-controls) do if "%TARGET%"=="%%I" set "SELECTED=1"
+for %%I in (win16-probes win16-discovery win16-controls) do if "%TARGET%"=="%%I" if not "%~1"=="x86" exit /b 2
 if "%TARGET%"=="pic-bios-contracts" if not "%~1"=="x86" exit /b 2
 for %%I in (host-cpu-endian host-cpu-endian-default host-cpu-endian-reject) do if "%TARGET%"=="%%I" set "SELECTED=1"
 if "%TARGET%"=="console-api-probes" if not "%~1"=="x64" exit /b 2
@@ -332,7 +316,7 @@ for %%T in (wow-controls style-notification-research dialog-native-owner-researc
 if "%TARGET%"=="ccpu-callback" if not "%~1"=="x86" exit /b 2
 for %%T in (host-thread-boundaries ccpu-monitor-boundary ccpu-debug-context) do if "%TARGET%"=="%%T" if not "%~1"=="x86" exit /b 2
 if "%TARGET%"=="console-contracts" if not "%~1"=="x86" exit /b 2
-if "%TARGET%"=="observation-tools" set "SELECTED=1"
+for %%I in (observation-tools console-startup-observer) do if "%TARGET%"=="%%I" set "SELECTED=1"
 if "%TARGET%"=="input-milestone-test" set "SELECTED=1"
 if "%TARGET%"=="oem-tests" set "SELECTED=1"
 for %%I in (xms-allocation xms-move) do if "%TARGET%"=="%%I" set "SELECTED=1"
@@ -456,7 +440,7 @@ if "%TARGET%"=="command-redirection" goto worker
 for %%I in (redirector-providers server-enum-unit) do if "%TARGET%"=="%%I" goto worker
 set "FIXTURE_BUILD=%NTVDM_ROOT%\build\.ninja\fixtures-%~1"
 if "%TARGET%"=="application-search-test" set "TARGET=lib-win32-test-process-image-application-search"
-cmake "-DFIXTURE_BUILD=%FIXTURE_BUILD%" "-DFIXTURE_TARGET=%TARGET%" -DNTVDM_ARCH=%~1 %SERIAL_OPTION% %MEDIA_OPTION% %REMOTE_OPTION% -P "%NTVDM_ROOT%\tools\build\BuildFixtureGraph.cmake"
+cmake "-DFIXTURE_BUILD=%FIXTURE_BUILD%" "-DFIXTURE_TARGET=%TARGET%" -DNTVDM_ARCH=%~1 %FIXTURE_OPTION% -P "%NTVDM_ROOT%\tools\build\BuildFixtureGraph.cmake"
 exit /b %errorlevel%
 :worker
 call :product_graph x86
@@ -519,7 +503,7 @@ if not exist "%NTVDM_ROOT%\build\.ninja\msvc-x86-release\wow32\CMakeCache.txt" (
   call "%NTVDM_ROOT%\tools\build.cmd" x86
   if errorlevel 1 exit /b 1
 )
-for %%I in (task init-rollback init-notification start-notification native-send native-reply native-nested native-seen native-identity native-foreign native-indirect task-order) do if "%TARGET%"=="wow-lifecycle-%%I" goto lifecycle_configure
+if "%TARGET%"=="wow-lifecycle-task-order" goto lifecycle_configure
 set "LIFECYCLE_INPUTS=wow-lifecycle-real-inputs"
 cmake --build "%NTVDM_ROOT%\build\.ninja\msvc-x86-release\worker" --target %LIFECYCLE_INPUTS%
 if errorlevel 1 exit /b %errorlevel%

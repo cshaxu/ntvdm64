@@ -128,7 +128,7 @@ worker_base_contract(base-resource base_resource server_resources server/resourc
 worker_base_contract(base-classifier-path base_classifier_path launch_check base/classifier_path_test.c)
 worker_base_contract(base-vdm-config base_vdm_config server_config server/vdm_config_test.c)
 
-worker_unit("obj/tests/original_server_lifecycle.obj" "${NTVDM_REPO}/test/compat/base/original_server_lifecycle.c" "${binding_flags} /I\"${NTVDM_REPO}/src/ntsrv-exe/service\"")
+worker_unit("obj/tests/original_server_lifecycle.obj" "${NTVDM_REPO}/test/integration/ntsrv/original_server_lifecycle.c" "${binding_flags} /I\"${NTVDM_REPO}/src/ntsrv-exe/service\"")
 worker_link("original-server-lifecycle-test.exe" "/nologo /out:$out" "onecore.lib ntdll.lib kernel32.lib user32.lib advapi32.lib legacy_stdio_definitions.lib libcmt.lib libvcruntime.lib libucrt.lib"
   INPUTS "obj/tests/original_server_lifecycle.obj" "base-srv-server.lib" "base-srv-client.lib" "base-srv-bindings.lib" "common-base-srv-bindings.lib" "broker-transport.lib" "common-base-srv-transport.lib" "common-root.lib" "common-rpc.lib" "lib-rpc.lib" "lib-pipe.lib" "lib-process-observation.lib" "lib-file.lib" "common-codec.lib" "common-console.lib" "lib-process-observation.lib" "lib-process-launch.lib" "lib-handle.lib")
 worker_group("broker-original-fixtures" "system-classifier-test.exe" "original-server-lifecycle-test.exe")
@@ -149,7 +149,7 @@ worker_link("native-service-layout-test.exe" "/nologo /out:$out" "ntdll.lib kern
   INPUTS "obj/tests/native_service_layout.obj")
 worker_group(ntsrv-state-units "basesrv-idle-policy-test.exe" "basesrv-reservation-test.exe"
   "native-service-layout-test.exe" "dos-observation-fixture.exe")
-worker_unit("obj/tests/base_client_rpc_first.obj" "${NTVDM_REPO}/test/integration/base_client_rpc_first_test.c" "${binding_flags} /I obj/basesrv")
+worker_unit("obj/tests/base_client_rpc_first.obj" "${NTVDM_REPO}/test/integration/base_client_rpc_first_test.c" "${binding_flags} /I obj/basesrv" "obj/basesrv/service.h")
 worker_link("base-client-rpc-first-test.exe" "/nologo /opt:ref /subsystem:console /out:$out" "rpcrt4.lib ntdll.lib kernel32.lib pathcch.lib user32.lib advapi32.lib legacy_stdio_definitions.lib libcmt.lib libvcruntime.lib libucrt.lib"
   INPUTS "obj/tests/base_client_rpc_first.obj" "obj/ntvwm/next_command.obj" "worker-base.lib" "obj/common/base_launcher.obj" "obj/common/native_submit.obj" "common-base-srv-client-core.lib" "common-base-srv-client-launch.lib" "obj/run16/stub.obj" "base-srv-client.lib" "base-srv-bindings.lib" "common-base-srv-bindings.lib" "broker-transport.lib" "common-base-srv-transport.lib" "common-root.lib" "common-rpc.lib" "lib-rpc.lib" "lib-pipe.lib" "lib-process-observation.lib" "lib-file.lib" "common-codec.lib" "common-console.lib" "lib-process-launch.lib" "lib-handle.lib"
   DEPENDS "ntsrv.exe" "ntvwm.exe")

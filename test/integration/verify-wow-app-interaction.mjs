@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { buildFixture, cmdLine, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
-import { requirePrivateDesktop, runtimePackageUsers, saveRuntimeManifest, withPhysicalRuntimeStage } from './observation/runtime-package.mjs';
+import { requirePrivateDesktop, findWorkers, saveRuntimeManifest, withPhysicalRuntimeStage } from './observation/runtime-package.mjs';
 
 const { PackageRoot, Observer, BuildRoot, Case, Guest, Mode, Rounds = '1', VisibleDesktop = '0', CaptureFault = '0',
     NoTrace = '0', RuntimeImages } = fixtureOptions(['PackageRoot', 'Observer', 'BuildRoot', 'Case'],
@@ -78,14 +78,12 @@ async function observeApplication(root, bin, target, env) {
         signal: controller.signal, timeout: timeout + 5000, onSpawn: pid => { observerPid = pid; } })
         .then(result => ({ result }), error => ({ error })).finally(() => { completed = true; });
     try {
-        const expected = path.join(bin, 'ntvdm.exe').toLowerCase();
         const deadline = Date.now() + 10000;
         let workerPid;
         do {
-            const rows = runtimePackageUsers(observer, root).split(/\r?\n/).map(line => line.split('\t'));
-            const workers = rows.filter(([, image]) => image?.toLowerCase() === expected);
+            const workers = findWorkers(observer, bin);
             assert(workers.length <= 1, 'More than one owned WOW worker');
-            workerPid = workers[0]?.[0];
+            [workerPid] = workers;
             if (workerPid && observerPid || completed) break;
             await delay(50);
         } while (Date.now() < deadline);
@@ -106,8 +104,13 @@ async function observeApplication(root, bin, target, env) {
             assert.equal(observed.exit, 0, 'Gameplay probe failed');
             if (Case === 'sol') assert(result.includes('PASS SOL stock draw, Deal cleared nonempty waste'), 'Missing actual SOL actions');
             else {
-                assert.equal(result.split(/\r?\n/).filter(line => line === 'PASS menu dialog and parent recovery').length, rounds);
-                if (Mode === 'calc-arithmetic') assert.match(result, /^PASS calculator 1\/2 = 0\.5\r?$/m);
+                const dialogs = [...result.matchAll(/^PASS menu dialog and parent recovery\r?$/gm)];
+                assert.equal(dialogs.length, rounds);
+                if (Mode === 'calc-arithmetic') {
+                    const calculation = result.search(/^PASS calculator 1\/2 = 0\.5\r?$/m);
+                    assert(calculation > (dialogs.at(-2)?.index ?? -1) && calculation < dialogs.at(-1).index,
+                        'Expected 1/2 = 0.5 before the final About dialog');
+                }
             }
         }
         const { result: launcher, error } = await launch;

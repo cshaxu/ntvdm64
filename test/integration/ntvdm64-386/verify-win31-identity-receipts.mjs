@@ -24,13 +24,14 @@ function verifyBlockedKeyboard(traceFile, consume) {
 }
 
 export function verifyWin31Identity({
-    InstallRoot, OutputRoot, Retirement, RetireCommand, InitializationFailure, Reuse, ReuseMapRoot,
+    InstallRoot, OutputRoot, ChainEditors, DriverImage, Retirement, RetireCommand, InitializationFailure, Reuse, ReuseMapRoot,
     Continuation, RealCommand, DirectImageOnly, ProductionComspec, ProductionNative, GuestCodepage, GuestGridControl, GuestGridSwitch,
     Keyboard, BlockedKeyboard, ConsumeKeyboard, VideoApplication, NestedCommand, NestedMapRoot, NestedMapMissing, VisibleResizeRoundTrip,
     ReentrantCommand, NestedRedirect, DirectoryRoot, DirectoryPair, UnreadInputMode, GuestResumeOrder, NativeHostDirectoryRoot
 }) {
     const install = fs.realpathSync(InstallRoot);
-    assert(/^O:\\tmp\\n64\\[a-z0-9_.-]+$/i.test(install), 'Expected an isolated Win31 guest copy');
+    const owned=ChainEditors?/^Z:\\ntvdm64\\[0-9a-f]\\E$/i:/^Z:\\ntvdm64\\[a-z0-9_.-]+$/i;
+    assert(owned.test(install), 'Expected an isolated Win31 guest copy');
     const task = buildOwnedPath(OutputRoot);
     const patch = name => path.join(install, 'PATCH', name);
     const runtime = name => path.join(task, 'runtime', name);
@@ -55,7 +56,7 @@ export function verifyWin31Identity({
     const api = guestFile('VMLOAD.BIN');
     assert(api.length >= 12, 'Truncated guest API result');
     const result = { api: api.readUInt32LE(0), signature: api.readUInt32LE(4), vm: api.readUInt32LE(8),
-        driver: hashFile(patch('MLTITASK.386')) };
+        driver: hashFile(ChainEditors?DriverImage:patch('MLTITASK.386')) };
     writeJson(runtime('vxd-result.json'), result);
     if (InitializationFailure) {
         const rollback = fs.readFileSync(path.join(task, 'initialization-rollback.bin'));
@@ -154,8 +155,7 @@ export function verifyWin31Identity({
     if (BlockedKeyboard) writeJson(runtime('blocked-keyboard.json'),
         verifyBlockedKeyboard(path.join(task, 'continuation-trace.txt'), ConsumeKeyboard));
 
-    // INT 1Ah timing starts after commands and peer wake. Only the peer
-    // receipt proves both generations were live at the same time here.
+    // The peer receipt, not the diagnostic clock samples, proves overlap.
     assert(rows[0].vm !== rows[1].vm && rows[0].generation !== rows[1].generation, 'Distinct live VM identities not proved');
     console.log('PASS two concurrent DOS VMs, negative API and 320 callback checks');
 

@@ -1,18 +1,48 @@
 import assert from 'node:assert/strict';
+import { rpcFixtureCases } from '../../test/integration/ntsrv/service-fixture-cases.mjs';
 
-export function gatePlan({ gates, suites }, suite, only, skipUnits, library) {
+export function testTiers({ gates, suites, tiers }) {
+    const groups = { ...tiers, L5: suites.win9x };
+    assert.deepEqual(Object.values(groups).flat().sort(), Object.keys(gates).sort(), 'Each gate needs exactly one tier');
+    return groups;
+}
+
+export function tierTimes(manifest, rows) {
+    const result = {};
+    for (const [tier, names] of Object.entries(testTiers(manifest))) {
+        const runs = rows.filter(r => names.includes(r.Gate) && !r.PassedIn).sort((a,b) => a.StartMs - b.StartMs);
+        if (!runs.length) continue;
+        let end = 0, active = 0;
+        for (const r of runs) {
+            const stop = r.StartMs + r.ElapsedMs + r.CleanupMs;
+            active += Math.max(0, stop - Math.max(end, r.StartMs));
+            end = Math.max(end, stop);
+        }
+        result[tier] = { Groups: runs.length, ActiveMs: active, SpanMs: end - runs[0].StartMs };
+    }
+    return result;
+}
+
+export function gatePlan(manifest, suite, only, skipUnits, level = 'large') {
+    assert(['small', 'medium', 'large'].includes(level), 'Unknown test level');
+    assert(level !== 'small' || (!skipUnits && only === undefined), 'Small requires the unit checkpoint alone');
+    const { gates, suites } = manifest;
+    const tiers = testTiers(manifest);
     const names = Object.keys(gates);
     const canonical = new Map(names.map(name => [name.toLowerCase(), name]));
     assert.equal(canonical.size, names.length, 'Duplicate gate registration');
-    const available = new Set(suite === 'Full' ? names : suites.shared.concat(suites[suite]));
-    if (!library) available.delete('library-boundary');
+    const available = new Set(level === 'small' ? ['unit-tests'] :
+        suite === 'Full' ? names : suites.shared.concat(suites[suite]));
+    if (level === 'medium') for (const name of suites.win9x) available.delete(name);
     if (skipUnits) available.delete('unit-tests');
+    if (/^L[1-5]$/.test(only)) {
+        assert(skipUnits && suite === 'Full' && level === 'large');
+        only = tiers[only].join(',');
+    }
     const requested = only?.split(',').map(name => canonical.get(name.toLowerCase())) ?? [];
     assert(new Set(requested).size === requested.length && requested.every(name => available.has(name)),
         'Unknown or repeated test gate or outside the selected suite');
     const planned = requested.length ? new Set(requested) : available;
-    if (!requested.length && suite === 'Full')
-        for (const name of suites.targetedOnly) planned.delete(name);
     if (!skipUnits) planned.add('unit-tests');
     return { requested, planned };
 }
@@ -22,6 +52,7 @@ export function dispatch(planned, retained) {
     for (const name of retained.keys()) assert(pending.delete(name), 'Unplanned retained gate: ' + name);
     return {
         wants: (...names) => names.some(name => pending.has(name)),
+        only: (...names) => pending.size > 0 && [...pending].every(name => names.includes(name)),
         start(name) {
             if (!planned.has(name) || retained.has(name)) return false;
             assert(pending.delete(name), 'Repeated gate: ' + name);
@@ -39,19 +70,75 @@ export function dispatch(planned, retained) {
 }
 
 // Only fixed delivery inputs. Parameterized graphs retain their own builds.
-export function fixturePlan(wants, guestCommand) {
-    const x86 = [], x64 = ['observation-tools'];
+export function controlPlan(wants) {
+    const images = new Set(wants('rpc') ? Object.values(rpcFixtureCases) : []);
+    if (wants('native-gui')) images.add('native-gui-startup-probe.exe');
+    const monitor = images.delete('monitor-rpc-test.exe') || wants('native-gui', 'session-isolation', 'native-monitor', 'dos-trace');
+    return { controls: [...images], needMonitor: monitor };
+}
+
+const editors = versions => versions.map(v => 'win' + v + '-vdmboot-windowed-editors');
+const editors3x = editors(['30', '31', '32']);
+const editors9x = editors(['95', '98', 'me']);
+export function fixturePlan({wants, only}, guestCommand) {
+    const desktops = ['win101-ntdos', 'win203-ntdos'];
+    const bootOnly = only(...desktops, 'dos-vdmboot', 'win3-vdmboot-modes', ...editors3x, 'patch-relocation');
+    const x86 = [], x64 = [bootOnly ? 'console-startup-observer' : 'observation-tools'];
+    if (bootOnly && wants('dos-vdmboot')) x64.push('worker-window-snapshot');
+    if (wants('console-input-batch')) x86.push('console-input-batch');
+    if (wants('dos-redirector-netapi')) x86.push('guest-redir');
+    if (wants('host-retirement')) x64.push('frontend-lifetime');
+    else if (wants('retirement-wiring')) x64.push('NOIOLIFE');
     if (wants('keyb-tsr-exit')) x86.push('guest-video-int10');
-    if (guestCommand) x86.push('guest-command');
-    if (wants('guest-audio', 'wow-ole-descriptors')) x86.push('win16-shell-probes');
-    if (wants('wow-guest-controls')) x86.push('guest-api');
-    if (wants('guest-audio', 'guest-lfn', 'modern-edit-return', 'ntvdmd-live',
-        'wow-ole-descriptors', 'wow-native-launch', 'keyb-tsr-exit')) x64.push('logon-environment');
-    if (wants('guest-audio', 'win95-startup-audio', 'win98-startup-audio', 'winme-startup-audio', ...['31', '95'].flatMap(v => ['desktop-audio', 'audio', 'wav', 'midi']
-        .map(kind => 'win' + v + '-' + kind)))) x64.push('audio-output-observer');
-    if (wants('mixed-batch-hooks')) {
-        x86.push('mixed-batch-cui');
-        x64.push('mixed-batch-cui');
+    if (wants('keyb-tsr-exit','host-tools','wow-forcedos')) x86.push('guest-forcedos');
+    if (wants('dos-vdmboot')) x86.push('guest-vdmboot');
+    if (wants(...editors3x)) x86.push('guest-win3-box');
+    if (wants('win3-vdmboot-modes')) x86.push('win3-modes');
+    else if (wants('win31-vdmboot-windowed-editors')) x86.push('win3-pixel');
+    if (wants('win31-vdmboot-windowed-editors')) x86.push('drive-ordered-command');
+    if (wants('win95-vdmboot-windowed-editors')) x86.push('win95-lfncmp95');
+    if (wants('dos-guest-state')) {
+        x86.push('guest-dos-api', 'guest-profiles', 'guest-memory-transition', 'cpu-guest-probes', 'ccpu-alu-oracle', 'drive-native-launch');
+        x64.push('drive-guest', 'serial-port-mask');
+    }
+    const early = wants(...desktops);
+    if (early) {
+        x86.push('guest-early', 'drive-pe-return');
+        x64.push('drive-pe-return');
+    }
+    if (guestCommand || wants('dos-recovery', 'keyb-tsr-exit')) x86.push('guest-command');
+    if (wants('nested-recovery') && !wants('wow-guest-controls')) x86.push('wow-mine-host');
+    if (wants('native-worker')) {
+        x86.push('native-vt-producer');
+        x64.push('native-vt-producer');
+    }
+    if (wants('guest-lfn')) x86.push('guest-lfn');
+    if (wants('dos-audio')) x86.push('guest-dos-audio');
+    if (wants('guest-audio', 'wow-window-lifetime', 'wow-ole-descriptors', 'wow-guest-controls')) x86.push('win16-shell-probes');
+    if (wants('wow-messages')) x86.push('win16-message-guest-6', 'win16-message-guest-70', 'win16-message-guest-134',
+        'win16-message-31', 'win16-message-38', 'win16-message-262', 'wow-reply-payload');
+    if (wants('wow-dde')) x86.push('win16-message-518', 'win16-message-1542');
+    if (wants('wow-dde', 'wow-guest-controls', 'guest-audio')) x86.push('win16-probes');
+    if (wants('wow-guest-controls')) {
+        x86.push('guest-api', 'win16-controls', 'win16-discovery', 'wow-generic-normal', 'wow-generic-mismatch',
+            'wow-idle-probes', 'wow-mine-probes', 'wow-multi-dialog', 'wow-sol-gameplay', 'wow-write-lifecycle');
+        x64.push('tabstop-reader');
+    }
+    if (wants('wow-sol-options')) x86.push('wow-sol-options');
+    if (wants('wow-messages', 'wow-dde', 'guest-audio', 'guest-lfn', 'dos-guest-state', 'modern-edit-return', 'ntvdmd-live', 'host-tools', 'dos-audio',
+        'wow-ole-descriptors', 'wow-native-launch', 'wow-guest-controls', 'keyb-tsr-exit')) x64.push('logon-environment');
+    if (wants(...editors3x, ...editors9x)) x64.push('win31-probe-paths');
+    if (wants('guest-audio', 'dos-audio', 'win31-vdmboot-windowed-editors', ...editors9x)) x64.push('audio-output-observer');
+    if (wants('host-handoff', 'host-batch')) {
+        for (const targets of [x86, x64]) targets.push('native-payload-probes');
+    } else {
+        if (wants('dos-routing', 'native-worker')) x86.push('native-host-root-probe');
+        if (wants('dos-routing')) x86.push('native-guest-output');
+        if (wants('mixed-batch-hooks', 'dos-batch', 'dos-vdmboot'))
+            for (const targets of [x86, x64]) targets.push('mixed-batch-cui');
+        if (early || wants('patch-relocation', 'win3-vdmboot-modes', ...editors3x, ...editors9x))
+            x64.push('private-mouse-tools');
+        else if (wants('dos-vdmboot')) x64.push('console-live-snapshot');
     }
     return {x86, x64};
 }

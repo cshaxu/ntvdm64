@@ -20,7 +20,7 @@ if not "%~5"=="" set "diagnostic=%~f5"
 set "walk=%output%"
 :within
 for %%I in ("%walk%\..") do set "parent=%%~fI"
-if /i "%parent%"=="%repo%\build" goto validate
+if /i "%parent%"=="Z:\ntvdm64\current" goto validate
 if /i "%parent%"=="%walk%" exit /b 2
 set "walk=%parent%"
 goto within

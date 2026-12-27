@@ -10,7 +10,7 @@ import { observer } from './observe-private-dos.mjs';
 
 const assets = path.join(repo, 'assets/release');
 const tools = path.join(repo, 'tools');
-const inputs = path.join(repo, 'build/private-drives/setup-addon');
+const inputs = path.join(process.env.NTVDM_TEMP, 'private-drives/setup-addon');
 const command = path.join(process.env.SystemRoot, 'System32/cmd.exe');
 const modes = ['EarlyCompat', 'IgnoreSerialWarnings', 'ManualWitness', 'PackageProfile', 'SourcePackage', 'Relaunch', 'SetverControl'];
 const named = ['CompatDriver', 'WitnessExe', 'ExtraVxd', 'ExtraVdd', 'OutputRoot', 'DosMode', 'TimeoutMs'];
@@ -49,7 +49,7 @@ export async function runSetupStage2(input, { signal } = {}) {
     assert(fs.statSync(path.join(source, 'WINDOWS/WIN.COM')).isFile(), 'Requires a retained C drive with Windows installed');
     const probe = SetverControl ? 'SETTEST.COM' : Relaunch ? 'AGAIN95.COM' : CompatDriver ? 'DIRECT.COM' : 'BOOT95.COM';
     for (const name of [probe, 'DESKTOP.EXE']) assert(fs.statSync(path.join(inputs, name)).size > 0, 'Missing fixture: ' + name);
-    const evidence = path.join(repo, 'build/private-drives');
+    const evidence = path.join(process.env.NTVDM_TEMP, 'private-drives');
     fs.mkdirSync(evidence, { recursive: true });
     const output = OutputRoot ? buildOwnedPath(OutputRoot) : scratchDirectory('stage2');
     if (OutputRoot) fs.mkdirSync(output);

@@ -3,19 +3,20 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { scratchDirectory, shortScratch, cmdLine, fixtureOptions, freshEvidence, hashFile, repo } from '../../../support/fixture-process.mjs';
-import { shellLinkPrefix, withSparseExtension } from '../../../support/addon-format-evidence.mjs';
+import { shellLinkFields, shellLinkPrefix } from '../../../support/addon-format-evidence.mjs';
 
 const [mode, ...arguments_] = process.argv.slice(2);
 const cases = new Map([
     ['link', { run: links, required: [] }],
-    ['ini', { run: iniFiles, required: [], optional: ['Version', 'Grp'] }],
+    ['links9x', { run: links9x, required: ['Win95', 'Win98', 'WinMe'] }],
+    ['ini', { run: iniFiles, required: ['Grp'], optional: ['Version'] }],
     ['win30', { run: win30, required: ['Source'] }],
     ['multisz', { run: multisz, required: ['System'] }],
     ['registry', { run: shccRegistry, required: ['Regdat'] }],
     ['packages', { run: packages, required: ['Win31Fixture', 'Win95Source'], optional: ['Win30Fixture'] }]
 ]);
 const spec = cases.get(mode);
-assert(spec, 'Expected link, ini, win30, multisz, registry or packages');
+assert(spec, 'Expected ' + [...cases.keys()].join(', '));
 const options = fixtureOptions(['Bin', 'Out', ...spec.required], spec.optional, arguments_);
 const binaries = fs.realpathSync(options.Bin);
 const out = freshEvidence('Out', ['--out', options.Out]);
@@ -68,6 +69,44 @@ function links() {
 }
 
 
+function links9x() {
+    const show = file => shellLinkFields(tool('lnk', 'show', file, '--codepage', '936'));
+    const originals = [];
+    for (const system of ['Win95', 'Win98', 'WinMe']) {
+        const inputs = fs.readdirSync(options[system], { recursive: true, withFileTypes: true })
+            .filter(entry => entry.isFile() && /\.lnk$/i.test(entry.name))
+            .map(entry => path.join(entry.parentPath, entry.name)).sort();
+        assert(inputs.length, 'Missing original shortcuts for ' + system);
+        for (const source of inputs) {
+            const copy = at('original-' + originals.length + '.lnk');
+            const sha256 = hashFile(source);
+            fs.copyFileSync(source, copy, fs.constants.COPYFILE_EXCL);
+            const { TARGET, WRITABLE } = show(copy);
+            const update = target => ['update', copy, '--target', target, '--codepage', '936'];
+            // Preserve the 95 drive relocation. Later releases include long
+            // names, so supply an explicit DOS destination for the classic PIDL.
+            const destination = system === 'Win95' ? TARGET.replace('C:\\', 'O:\\') : 'O:\\WINDOWS\\APP.EXE';
+            if (WRITABLE === '0') {
+                execute(path.join(binaries, 'lnk.exe'), update(destination), { exit: 1 });
+                assert.equal(hashFile(copy), sha256);
+            } else {
+                assert.equal(WRITABLE, '1');
+                tool('lnk', ...update(destination));
+                const fields = show(copy);
+                assert.equal(fields.TARGET, destination);
+                assert.equal(fields.PIDL, '1');
+            }
+            assert.equal(hashFile(source), sha256, 'Original link changed: ' + source);
+            originals.push({ system, source, sha256, writable: WRITABLE === '1' });
+        }
+        console.log('PASS ' + system + ' shortcuts: ' + inputs.length);
+    }
+    const distinct = new Set(originals.map(item => item.sha256)).size;
+    assert(distinct >= 20, 'Expected at least 20 distinct original Win9x shortcuts');
+    assert(new Set(originals.filter(link => link.writable).map(link => link.sha256)).size >= 20);
+    fs.writeFileSync(at('result.json'), JSON.stringify({ passed: true, distinct, originals }) + '\n');
+}
+
 function iniFiles() {
     const root = scratchDirectory('reloc', shortScratch);
     try {
@@ -93,12 +132,12 @@ function relocateIniFiles(out) {
     for (const [name, data] of sources) fs.writeFileSync(at(name), data);
     tool('pif', 'create', at('TEST.PIF'), '--title', 'Test', '--program', 'C:\\OLD\\TEST.EXE', '--directory', 'C:\\OLD',
         '--arguments', '', '--config', 'C:\\OLD\\CONFIG.NT', '--autoexec', 'C:\\OLD\\AUTOEXEC.NT');
-    fs.copyFileSync(options.Grp ?? 'O:/w31/MAIN.GRP', at('MAIN.GRP'));
+    fs.copyFileSync(options.Grp, at('MAIN.GRP'));
     tool('grp', 'set', at('MAIN.GRP'), 1, 'program', '"C:\\OLD\\CONTROL.EXE" /x C:\\OLDish');
     sources.set('TEST.PIF', read(at('TEST.PIF')));
     sources.set('MAIN.GRP', read(at('MAIN.GRP')));
 
-    const input = at('oversized.bin'), output = at('replacement.bin');
+    const input = at('source.bin'), output = at('replacement.bin');
     const prefix = Buffer.from('C:\\OLD\r\n');
     const replaceText = ['replace-text', input, output, 'C:\\OLD', 'C:\\NEW'];
     fs.writeFileSync(input, prefix);
@@ -107,18 +146,13 @@ function relocateIniFiles(out) {
     fs.unlinkSync(output);
     const preserved = Buffer.from('preserve existing output');
     const winpath = path.join(binaries, 'winpath.exe');
-    try {
-        withSparseExtension(input, prefix, () => {
-            execute(winpath, replaceText, { exit: 1 });
-            assert(!fs.existsSync(output));
-            fs.writeFileSync(output, preserved);
-            execute(winpath, replaceText, { exit: 1 });
-            assert.deepEqual(read(output), preserved);
-        });
-    } finally {
-        fs.rmSync(input, { force: true });
-        fs.rmSync(output, { force: true });
-    }
+    fs.unlinkSync(input);
+    execute(winpath, replaceText, { exit: 1 });
+    assert(!fs.existsSync(output));
+    fs.writeFileSync(output, preserved);
+    execute(winpath, replaceText, { exit: 1 });
+    assert.deepEqual(read(output), preserved);
+    fs.unlinkSync(output);
 
     tool('winpath', 'apply', version, out, '--codepage', 1252);
     assert.equal(read(at('PROGMAN.INI')).toString(), sources.get('PROGMAN.INI').toString().replace('C:\\OLD', () => out));
@@ -131,15 +165,16 @@ function relocateIniFiles(out) {
 
     const journal = at('.WINPATH/JOURNAL');
     const live = Object.fromEntries([...sources.keys()].map(name => [name, hashFile(at(name))]));
-    withSparseExtension(journal, read(journal), () => {
-        execute(winpath, ['undo', version, out], { exit: 1 });
-        for (const [name, hash] of Object.entries(live)) assert.equal(hashFile(at(name)), hash);
-    });
+    const saved = read(journal);
+    fs.writeFileSync(journal, saved.subarray(0, -1));
+    execute(winpath, ['undo', version, out], { exit: 1 });
+    for (const [name, hash] of Object.entries(live)) assert.equal(hashFile(at(name)), hash);
+    fs.writeFileSync(journal, saved);
     tool('winpath', 'undo', version, out, '--codepage', 1252);
     for (const [name, data] of sources) assert.deepEqual(read(at(name)), data);
     assert(!fs.existsSync(at('.WINPATH')));
     console.log('PASS WINPATH ' + version + ' INI occurrences, comments, mixed endings, link fields and exact undo');
-    console.log('PASS oversized text/journal rejection, existing-output and input preservation');
+    console.log('PASS missing input and truncated journal rejection, existing-output and input preservation');
 }
 
 function win30() {

@@ -2,24 +2,12 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { fixtureOptions, hashFile, repo } from '../../support/fixture-process.mjs';
+import { freshEvidence, fixtureOptions, hashFile, repo } from '../../support/fixture-process.mjs';
+import { inventory } from '../tools/setup/media-inventory.mjs';
 
-const { MediaRoot, RunRoot, EarlyOnly, AddonRoot } = fixtureOptions(['MediaRoot', 'RunRoot'], ['EarlyOnly','AddonRoot']);
-function inventory(dir) {
-    const result = {};
-    for (const name of fs.readdirSync(dir, { recursive: true })) {
-        const file = path.join(dir, name);
-        result[name.toLowerCase()] = fs.statSync(file).isDirectory() ? '/' : hashFile(file);
-    }
-    return result;
-}
-function patch(name, command, dir) {
-    execFileSync(process.env.ComSpec, ['/d', '/c', command + '.CMD'], {
-        cwd: path.join(repo, 'tools', name.slice(1) + '-setup'), input: dir + '\r\n\r\n', stdio: 'pipe'
-    });
-}
-const win3 = name => ['ewin30','ewin31','pwin32'].includes(name);
-function prepare(name, action, source, output) {
+const media = { win3:['ewin30','ewin31','pwin32'], win9x:['pwin95','pwin98','pwinme'] };
+const win3 = name => media.win3.includes(name);
+function prepare(product, name, action, source, output) {
     const cmd = action === 'apply' ? 'APPLY.CMD' : 'UNAPPLY.CMD';
     const answers = path.join(path.dirname(output),'answers.txt');
     fs.writeFileSync(answers,source+'\r\n'+output+'\r\n');
@@ -75,77 +63,49 @@ function verify9x(name, kit, work, files, before) {
         assert(read('layout.inf').includes(driver+'=0,,'+fs.statSync(path.join(kit,driver)).size));
     }
 }
-const root = path.resolve(RunRoot);
-fs.mkdirSync(root);
-const product=AddonRoot ? root : repo;
-if(AddonRoot) {
-    fs.cpSync(path.join(repo,'tools/win9x-setup'),path.join(root,'tools/win9x-setup'),{recursive:true});
-    const bin=path.join(root,'assets/release');
-    fs.mkdirSync(bin,{recursive:true});
-    for(const file of ['ini.exe','cab.exe','hash.exe','mouse.drv','mltitask.386','insignia.386','w9xlfn.386']) {
-        const from=['insignia.386','w9xlfn.386'].includes(file)
-            ?path.join(AddonRoot,path.parse(file).name):path.join(repo,'assets/release');
-        fs.copyFileSync(path.join(from,file),path.join(bin,file));
-    }
-}
-for (const name of ['ewin101','ewin203','ewin30','ewin31','pwin32','pwin95','pwin98','pwinme']) {
-    const early = name === 'ewin101' || name === 'ewin203';
-    if (EarlyOnly && !early) continue;
-    const source = path.resolve(MediaRoot, name);
+
+function verifyMedia(name, source, root, product, destination, mark) {
     const before = inventory(source);
+    mark?.('source');
     const work = fs.mkdtempSync(path.join(root, 'media-'));
     const kit = path.join(work, 'kit');
-    const moved = path.join(work, 'other');
+    const moved = destination ?? path.join(work, 'other');
     const restored = path.join(work, 'restored');
     try {
-        if (early) {
-            fs.cpSync(source, kit, {recursive:true});
-            patch(name, 'APPLY', kit);
-            const once = inventory(kit);
-            patch(name, 'APPLY', kit);
-            assert.deepEqual(inventory(kit), once);
-        } else prepare(name, 'apply', source, kit);
+        prepare(product, name, 'apply', source, kit);
         fs.renameSync(kit, moved);
+        mark?.('apply');
         const files = inventory(moved);
-        if (early) {
-            const additions = ['mouse.drv','mouse.drv.bak','patch',
-                ...['setup.cmd','win.cmd','ph16hlpr.cmd','pehook16.exe','pif.exe','setver.exe','hash.exe','ini.exe']
-                    .map(file => path.join('patch',file))];
-            assert.deepEqual(Object.keys(files).filter(k => files[k] !== before[k]).sort(), additions.sort());
-            assert.equal(files['mouse.drv.bak'], before['mouse.drv']);
-            assert.equal(files[path.join('patch','pehook16.exe')], hashFile(path.join(repo,'assets/release/pehook16.exe')));
-        }
         for (const file of ['setup.exe','command.com']) assert.equal(files[file], before[file]);
         for (const file of ['setup.cmd','win.cmd','setup.pif','autoexec.bat','config.sys'])
             assert.equal(files[file], before[file]);
-        for (const file of early ? ['mouse.drv'] : ['insignia.386','mltitask.386',...(win3(name)?[]:['w9xlfn.386'])])
-            assert.equal(files[file], hashFile(path.join(early||win3(name)?repo:product, 'assets/release', file)));
+        for (const file of ['insignia.386','mltitask.386',...(win3(name)?[]:['w9xlfn.386'])])
+            assert.equal(files[file], hashFile(path.join(product, 'assets/release', file)));
         if (win3(name)) {
             verifyWin3(name,source,moved,work);
             const edits = ['setup.inf',name==='ewin31'?'mouse.dr_':'mouse.drv',name==='ewin31'?'system.sr_':'system.src'];
             const expected = [...edits,...edits.map(k=>k+'.bak'),'insignia.386','mltitask.386','patch',path.join('patch','undo.txt')];
             assert.deepEqual(Object.keys(files).filter(k=>files[k]!==before[k]).sort(),expected.sort());
             for (const k of edits) assert.equal(files[k+'.bak'],before[k]);
-            assert.throws(()=>prepare(name,'apply',moved,restored));
+            assert.throws(()=>prepare(product,name,'apply',moved,restored));
             assert(!fs.existsSync(restored));
         }
-        if (!early && !win3(name)) verify9x(name,moved,work,files,before);
+        else verify9x(name,moved,work,files,before);
         if (name === 'ewin30') {
             const backup = path.join(moved, 'MOUSE.DRV.BAK');
             const saved = fs.readFileSync(backup);
             fs.appendFileSync(backup, 'x');
-            assert.throws(() => prepare(name, 'restore', moved, restored), e => e.stdout.toString().includes('Modified backup'));
+            assert.throws(() => prepare(product, name, 'restore', moved, restored), e => e.stdout.toString().includes('Modified backup'));
             assert(!fs.existsSync(restored));
             fs.writeFileSync(backup, saved);
         }
-        if (early) {
-            fs.cpSync(moved, restored, {recursive:true});
-            patch(name, 'UNAPPLY', restored);
-        } else prepare(name, 'restore', moved, restored);
+        mark?.('checks');
+        prepare(product, name, 'restore', moved, restored);
+        mark?.('restore');
         assert.deepEqual(inventory(restored), before);
         assert.deepEqual(inventory(source), before);
-        if (early || win3(name)) fs.renameSync(moved, path.join(root,name));
-        else {
+        mark?.('compare');
+        if (!win3(name)) {
             const changes = fs.readFileSync(path.join(moved, 'PATCH/UNDO.TXT'), 'utf8');
             fs.writeFileSync(path.join(root, name + '.txt'), changes);
         }
@@ -153,4 +113,50 @@ for (const name of ['ewin101','ewin203','ewin30','ewin31','pwin32','pwin95','pwi
     } finally {
         fs.rmSync(work, {recursive: true, force: true});
     }
+}
+
+export function prepareWin3Media(version, cwd, c) {
+    const name = version === '32' ? 'pwin32' : 'ewin' + version;
+    assert(win3(name));
+    const source = path.join(cwd, name);
+    const durations = {};
+    let previous = performance.now();
+    function mark(phase) {
+        const now = performance.now();
+        durations[phase] = Math.round(now - previous);
+        previous = now;
+    }
+    // Windows tar rejects the UTF-8 Chinese entry even when extracting HIMEM alone.
+    execFileSync('powershell.exe', ['-NoProfile','-NonInteractive','-Command',[
+        "$ErrorActionPreference='Stop'",
+        'Add-Type -AssemblyName System.IO.Compression.FileSystem',
+        '[IO.Compression.ZipFile]::ExtractToDirectory($env:KIT_ZIP,$pwd.Path)',
+        version === '32' ? "[IO.File]::Copy((Join-Path $pwd.Path 'pwin32/HIMEM.SYS'),$env:HIMEM)" :
+            "$dos=[IO.Compression.ZipFile]::OpenRead($env:DOS_ZIP);" +
+            "try { [IO.Compression.ZipFileExtensions]::ExtractToFile($dos.GetEntry('pwin32/HIMEM.SYS'),$env:HIMEM) } finally { $dos.Dispose() }"
+    ].join(';')], {cwd, windowsHide:true, env:{...process.env,
+        KIT_ZIP:path.join(repo,'assets/setups',name+'.zip'),
+        DOS_ZIP:path.join(repo,'assets/setups/pwin32.zip'), HIMEM:path.join(c,'HIMEM.SYS')}});
+    mark('extract');
+    verifyMedia(name, source, cwd, repo, path.join(c, 'KIT'), mark);
+    mark('cleanup');
+    console.log(name, 'media ms', JSON.stringify(durations));
+}
+
+if (import.meta.main) {
+    const { MediaRoot, RunRoot, AddonRoot } = fixtureOptions(['MediaRoot', 'RunRoot'], ['AddonRoot']);
+    const root = freshEvidence('OutputRoot',['--output-root',RunRoot]);
+    const product=AddonRoot ? root : repo;
+    if(AddonRoot) {
+        fs.cpSync(path.join(repo,'tools/win9x-setup'),path.join(root,'tools/win9x-setup'),{recursive:true});
+        const bin=path.join(root,'assets/release');
+        fs.mkdirSync(bin,{recursive:true});
+        for(const file of ['ini.exe','cab.exe','hash.exe','mouse.drv','mltitask.386','insignia.386','w9xlfn.386']) {
+            const from=['insignia.386','w9xlfn.386'].includes(file)
+                ?path.join(AddonRoot,path.parse(file).name):path.join(repo,'assets/release');
+            fs.copyFileSync(path.join(from,file),path.join(bin,file));
+        }
+    }
+    for (const name of media.win9x)
+        verifyMedia(name, path.resolve(MediaRoot, name), root, product);
 }

@@ -1,3 +1,4 @@
+import { workRoot } from '../../support/output-path.mjs';
 import assert from 'node:assert/strict';
 import { stagePackage, parkPackage } from './stage-package.mjs';
 import { spawnSync } from 'node:child_process';
@@ -38,16 +39,16 @@ export function stageSystem32(inputs, log, { prepared = false } = {}) {
     });
 }
 
-export function assertNoConflictingPackageBroker(observer, broker, id = process.pid) {
+export function assertNoConflictingPackageBroker(observer, broker, id = process.pid, requireEmpty = false) {
     const bin = path.dirname(broker);
     const root = path.basename(bin).toLowerCase() === 'system32' ? path.dirname(bin) : bin;
     if (fs.existsSync(path.join(root, runtimeStageMarker))) inspectPhysicalRuntimeStage(root);
     else verifiedPackageManifest(root);
     assert(Number.isInteger(id) && id > 0 && id <= 0xffffffff);
-    const result = spawnSync(observer, ['--require-free-instance', String(id)],
+    const result = spawnSync(observer, ['--require-free-instance', String(id), ...(requireEmpty ? [root] : [])],
         { windowsHide: true, encoding: 'utf8', timeout: 10000 });
     if (result.error) throw result.error;
-    assert.equal(result.status, 0, 'Existing live broker or instance unavailable: ' + id);
+    assert.equal(result.status, 0, 'Occupied instance or stage: ' + id + ' ' + result.stdout);
 }
 
 export function invokeRuntimeCmd(script, args, timeout = 120000) {
@@ -56,6 +57,10 @@ export function invokeRuntimeCmd(script, args, timeout = 120000) {
     });
     if (result.error) throw result.error;
     return result;
+}
+
+export function isRuntimeSlot(root) {
+    return path.isAbsolute(root) && /^[0-9a-f]$/i.test(path.relative(workRoot, root));
 }
 
 const runtimeStageMarker = '.ntvdm64-test-stage.json';
@@ -70,11 +75,13 @@ export function stagePhysicalRuntime(packageRoot, options = {}) {
     });
 }
 
-function verifyRuntimeStage(stage) {
-    const { root, source } = stage;
-    assert.match(root, /^O:\\tmp\\n64\\[0-9a-f]$/i, 'Refuse to remove a non-stage path');
+function stageMarker(root) {
+    assert(isRuntimeSlot(root), 'Refuse to remove a non-stage path');
     assert(fs.realpathSync(root).toLowerCase() === root.toLowerCase(), 'Linked runtime stage');
-    const marker = JSON.parse(fs.readFileSync(path.join(root, runtimeStageMarker), 'utf8'));
+    return JSON.parse(fs.readFileSync(path.join(root, runtimeStageMarker), 'utf8'));
+}
+
+function verifyRuntimeStage({ root, source }, marker = stageMarker(root)) {
     assert(marker.schema === 1 && marker.source === source && Array.isArray(marker.binaries) && marker.binaries.length,
         'Runtime stage owner mismatch');
     const binary = packageBinaryRoot(root);
@@ -88,20 +95,28 @@ function verifyRuntimeStage(stage) {
 
 export function inspectPhysicalRuntimeStage(root) {
     const physical = fs.realpathSync(root);
-    assert.match(physical, /^O:\\tmp\\n64\\[0-9a-f]$/i, 'Require a physical runtime stage');
-    const { source } = JSON.parse(fs.readFileSync(path.join(physical, runtimeStageMarker), 'utf8'));
-    const stage = { root: physical, source };
-    verifyRuntimeStage(stage);
+    const marker = stageMarker(physical);
+    const stage = { root: physical, source: marker.source };
+    verifyRuntimeStage(stage, marker);
     return stage;
 }
 
-export function runtimePackageUsers(observer, root) {
-    const observed = spawnSync(observer, ['--package-users', root], {
+function queryUsers(observer, mode, root) {
+    const observed = spawnSync(observer, [mode, root], {
         encoding: 'utf8', windowsHide: true, timeout: 10000
     });
     if (observed.error) throw observed.error;
     assert.equal(observed.status, 0, 'Package user observation failed');
     return observed.stdout.trim();
+}
+
+export function runtimePackageUsers(observer, root) {
+    return queryUsers(observer, '--package-users', root);
+}
+
+export function findWorkers(observer, binary) {
+    const users = queryUsers(observer, '--find-workers', binary);
+    return users ? users.split(/\r?\n/).map(line => line.split('\t')[0]) : [];
 }
 
 export function runtimeWorkerPid(observer, stage) {
@@ -110,9 +125,11 @@ export function runtimeWorkerPid(observer, stage) {
     return workers[0]?.split('\t')[0];
 }
 
-function stopVerifiedStageUsers(root, observer) {
-    const retirement = spawnSync(observer, ['--retire-package-users', root], {
-        windowsHide: true, encoding: 'utf8', timeout: 15000
+function stopVerifiedStageUsers(root, observer, checkInstance = false) {
+    const args = ['--retire-package-users', root, '--verify-empty'];
+    if (checkInstance) args.push(String(process.pid));
+    const retirement = spawnSync(observer, args, {
+        windowsHide: true, encoding: 'utf8', timeout: 25000
     });
     if (retirement.error) throw retirement.error;
     assert.equal(retirement.status, 0, 'Owned runtime retirement failed: ' + root);
@@ -129,18 +146,16 @@ export function removePhysicalRuntimeStage(stage, observer) {
     parkPackage(stage.root, true);
 }
 
-export function retirePhysicalRuntimeUsers(stage, observer) {
+export function retirePhysicalRuntimeUsers(stage, observer, checkInstance = false) {
     verifyRuntimeStage(stage);
-    const retired = stopVerifiedStageUsers(stage.root, observer);
-    assertNoStageUsers(stage.root, observer);
-    return retired;
+    return stopVerifiedStageUsers(stage.root, observer, checkInstance);
 }
 
 // Caller must use a private observer job and never modify the product directory.
 // A long source path still needs one physical short stage for DOS.
 export async function withReadOnlyRuntime(packageRoot, observer, run) {
     const root = fs.realpathSync(packageRoot);
-    if (!/^O:\\tmp\\n64\\[0-9a-f]$/i.test(root))
+    if (!isRuntimeSlot(root))
         return withPhysicalRuntimeStage(root, observer, run);
     const binary = packageBinaryRoot(root);
     assertNoConflictingPackageBroker(observer, path.join(binary, 'ntsrv.exe'));
@@ -155,19 +170,17 @@ export async function withPhysicalRuntimeStage(packageRoot, observer, run, optio
     const liveUsers = () => runtimePackageUsers(observer, stage.root);
     let owned = false;
     try {
-        assertNoConflictingPackageBroker(observer, path.join(binary, 'ntsrv.exe'));
-        assert.equal(liveUsers(), '', 'Existing package user; no test ownership');
+        assertNoConflictingPackageBroker(observer, path.join(binary, 'ntsrv.exe'), process.pid, true);
         owned = true;
         return await run(stage.root, binary);
     } finally {
         verifyRuntimeStage(stage);
-        const deadline = Date.now() + 5000;
-        let remaining = liveUsers();
-        if (owned && options?.retireOwnedUsers && remaining) {
+        if (owned && options?.retireOwnedUsers) {
             const retired = stopVerifiedStageUsers(stage.root, observer);
-            assertNoStageUsers(stage.root, observer);
             if (retired) console.log('Retired owned runtime processes:\n' + retired);
         } else {
+            const deadline = Date.now() + 5000;
+            let remaining = liveUsers();
             while (remaining) {
                 if (Date.now() >= deadline) throw new Error('Owned stage job did not retire; stage preserved at ' + stage.root);
                 await delay(100);
@@ -183,7 +196,21 @@ export function saveRuntimeManifest(root, output) {
     fs.copyFileSync(path.join(root, 'product-system32-manifest.json'), output, fs.constants.COPYFILE_EXCL);
 }
 
+const desktopReport = process.env.NTVDM_TEST_DESKTOP;
+delete process.env.NTVDM_TEST_DESKTOP;
+
+export function reuseDesktopPreflight(mask) {
+    if (!desktopReport) return false;
+    const result = fs.readFileSync(desktopReport, 'utf8');
+    const required = Number(result.match(/\brequired=(\d+)/)?.[1]);
+    if ((required & mask) !== mask) return false;
+    assert.match(result, /^private-desktop=1 error=0\r?$/m);
+    assert.match(result, /^missing=0 result=ready\r?$/m);
+    return true;
+}
+
 export function requirePrivateDesktop(observer, report) {
+    if (reuseDesktopPreflight(1)) return;
     const result = spawnSync(observer, ['--environment-check', '1', report], {
         windowsHide: true, encoding: 'utf8', timeout: 10000
     });

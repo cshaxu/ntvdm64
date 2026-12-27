@@ -289,6 +289,8 @@ BOOL ntsrv_exe_service_drain_frontend(ntsrv_exe_frontend_t *f,BOOL console){
     NTSRV_EXE_WATCHES(w)if(ntsrv_exe_service_frontend_contains(f->association,w->frontend_association) && ntsrv_exe_alive(w->process.ProcessHandle)){
         live=TRUE;
         ntsrv_exe_peer_t *p=ntsrv_exe_service_connection_by_generation(s,w->process.SequenceNumber);
+        if(!console && f->io_route && f->io_route->native_worker &&
+            s->compare_handles(f->io_route->worker,w->process.ProcessHandle))continue;
         if(!console && ((p && p->native_inflight) || (!w->wow && !w->native_gui_launcher &&
             w->kind==NTSRV_EXE_BASE_WORKER_DOS && ntsrv_exe_service_dos_count(w->console))))continue;
         if(!w->close_kind)ntsrv_exe_service_request_close(w,console);

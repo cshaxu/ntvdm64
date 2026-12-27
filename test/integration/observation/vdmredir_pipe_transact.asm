@@ -87,7 +87,7 @@ hex_store:
     int 21h
     jmp short failure
 
-pipe_name db '\\NEKOGP4\PIPE\NTPTEST',0
+pipe_name db '\\.\PIPE\NTPTEST',0
 ping db 'PING'
 pong times 4 db 0
 pipe_handle dw 0

@@ -1,27 +1,10 @@
-# FATCMP95 contracts and integration tests
+# W9XFAT contracts and integration tests
 
-Production source and configuration are owned by
-[src/addon/win95-drv/fatcmp95-dll](../../../src/addon/win95-drv/fatcmp95-dll/README.md). T490 S2 replaces the
-experimental producer and fixed runtime6 dependency. Earlier installer evidence
-remains in the [research record](../../../docs/etc/evidence/private-drives/win95-setup-disk-observation-zh.md);
-it does not establish acceptance of a later package or complete disk emulation.
-
-Build the current addon and independently authored probes from the repo root:
-
-```cmd
-test\integration\private-drives\build-fat-addon.cmd
-```
-
-The SYS/DLL come from the canonical addon producer. Native contracts are built
-in `build/.ninja/addon-fatcmp95-x86`; the small guest probes remain in
-`build/private-drives/setup-addon`. No original guest component is rebuilt.
-
-```cmd
-build\.ninja\addon-fatcmp95-x86\fatcmp95-contract.exe build\current\fat-check-unique
-```
-
-Use a new directory name; the fixture retains its files below build. Its
-named-byte assertions require OEM437. Coverage includes short-name legality and
+The [driver](../../../src/addon/win9x-drv/w9xfat/dll/w9xfat.c) owns the FAT view.
+L0 runs the in-memory and owned-directory checks in the same x86
+`w9xfat-provider-unit` process. The fixture uses the runner's fresh working
+directory under build. Its named-byte assertions require OEM437.
+Coverage includes short-name legality and
 existing aliases, Unicode paths, resize/reuse and failed-scan rollback, sector
 read/write bounds, unsupported metadata changes, distinct DOS/BIOS identities,
 private boot readback, session reset, initialization failure and memory release.

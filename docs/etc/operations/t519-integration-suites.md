@@ -10,11 +10,11 @@ Only .ccache and .ninja persist in build. Never write test output to source inst
 | S1 | Closed. Inventory and verified relocation. |
 | S2 | Single small, medium and large plan with shared CLI, receipt and retry semantics. Remove legacy route selection. |
 | S3 | Merge standalone unit logic. Map every retained test to one scheduled owner. Delete superseded tests and unreachable helpers. P6 imports the four shared SoftPC trees verbatim and verifies the small suite. |
-| S4 | L0 and L1. Reconcile the unit suite and NTDOS program gates. Keep P15 one change. |
-| S5 | Former P16. L2 WOW and Win16 applications. Reconcile all 19 groups, including mixed launch paths. |
-| S6 | Former P17. L3 NTDOS with Windows 1.01 and 2.03. Preserve PEHOOK16, input, native handoff and exit. |
-| S7 | Former P18. L4 VDMBOOT and VDMFAT with DOS 3.30, 5.0, 6.22, 7.0, 7.1 and 8.0 and DOS 6.22 with Windows 3.0, 3.1 and Chinese 3.2. |
-| S8 | Former P19. Reconcile host-only and mixed checks from S4 P10. Run the complete Medium selection on one candidate, including L0 and Host once. Verify delivery, timing and cleanup. |
+| S4 | Closed after P59. L0 and L1. Reconcile the unit suite and NTDOS program gates. P15 stays one change. Reopened for P16 and P17. |
+| S5 | Closed after P18. L2 WOW and Win16 applications. Reconcile all 19 groups, including mixed launch paths. |
+| S6 | Closed after P14. L3 NTDOS with Windows 1.01 and 2.03. Preserve PEHOOK16, input, native handoff and exit. |
+| S7 | L4 VDMBOOT and VDMFAT with DOS 3.30, 5.0, 6.22, 7.0, 7.1 and 8.0 and DOS 6.22 with Windows 3.0, 3.1 and Chinese 3.2. |
+| S8 | Reconcile host-only and mixed checks from S4 P10. Run the complete Medium selection on one candidate, including L0 and Host once. Verify delivery, timing and cleanup. |
 | S9 | Former S5. L5 adds all Windows 95, 98 and Me cases including retained installation checks. Reconcile input, screen, audio, filesystem and restart assertions under VDMBOOT. |
 | S10 | Former S6. Consolidate compatible boots, reconcile all retained cases and verify nested suites, timing, cleanup and final delivery. |
 
@@ -43,6 +43,19 @@ silent omission, weaker assertions or successful receipt for missing media.
 | P13 | Verify temp.ini migration and cache-only build. Audit cross-volume output paths and retain the sealed historical delivery. |
 | P14 | Audit L1 against actual NTDOS behavior. Separate host and guest assertions, observed runs and possible savings. No extra launches or concurrency. |
 | P15 | [Single change](../evidence/t519-s4-l1.md) for L1 ownership, path policy, fixture preparation, runtime reuse, waits, redirector coverage, timing comparison and quality review. No extra concurrency. |
+| P16 | Reopen S4, pause S5. Audit L0 against the SoftPC corpus, fix gaps, check identity, ownership and all eight findings. Verify L0 independently. |
+| P17 | Review all 19 L1 groups, shared resources, build and launch counts, exit and negative cases. Add permanent checks and verify L1 alone. |
+| P18 | Sync the four SoftPC trees first. Scope L0 by component and keep integration tiers complete. Verify the shared import, selectors and product viewport. |
+| P19 | Compare both CTest registrations. Share identical architecture-independent Lib/KVM source checks and retain both coverage identities. |
+| P20 | Remove redundant L0 preparation, execution and waits within four slots. Compare warm runs against the P18 selection. |
+| P21 | Audit CPU replay images, inputs and witnesses. Share proven equivalent runs only. |
+| P22 | Batch independent WOW fixture cases. Preserve fault boundaries. |
+| P23 | Review compiler setup and reuse validated fixture graphs. |
+| P24 | Reduce repeated inventory work. Verify full L0 under four slots and measure the 30 s stretch goal. |
+
+The owner moved the original P16–P19 topics to S5–S8 before authorizing
+the replacement packets. Run L0 and L1 separately. P19 through P24 cover L0
+only. Retain coverage and use at most four concurrent gates.
 
 ## Independent tier acceptance
 
@@ -64,6 +77,17 @@ A tier receipt does not certify the combined Medium or Large suite.
 | P3 | Review frontiers and window lifetime. Retain all four observation times and the survival deadline. |
 | P4 | Check messages, DDE, mixed program transitions, cold launch, loss and retirement. Verify every L2 group and report wall time and actual launches. |
 
+[P2-P4 evidence](../evidence/t519-s5.md) records both standalone runs.
+P4 passed all 19 groups in 200.602 s with four slots.
+[P5](../evidence/t519-s5.md#p5-results) combined observer calls and replaced
+fixed input and reentry waits. L2 passed in 178.198 s at the same limit.
+
+[P6](../evidence/t519-s5.md#p6-acceptance) independent WOW scheduling and worker discovery passed all 19 groups in 141.710 s.
+
+[P7](../evidence/t519-s5.md#p7-l1-revisit) revisits L1 at the owner's
+request. Target 90 seconds from the Full executor entry, four slots,
+unchanged candidate and checks. L2 and other tiers stay outside this run.
+
 ### S5 P1 starting evidence
 
 The L2 selector in test/environment-requirements.json has 19 groups.
@@ -79,3 +103,61 @@ The latter selects two queues via runCaseLanes. Service, multimedia timer
 and idle cases can overlap the UI queue within one outer gate. Account for
 this before launching L2. Check gate-plan target receipts before counting a
 second fixture request as another compilation. No L2 execution at handoff.
+
+## S6 Early Windows on NTDOS
+
+| Packet | Work |
+| --- | --- |
+| P1 | Inventory L3 coverage and time both original flows after correcting source relocation. |
+| P2 | Verify read-only installations and setup patch contracts. |
+| P3 | Share immutable preparation and keep each startup profile independent. |
+| P4 | Verify keyboard, mouse, selected programs and visible state in Executive. |
+| P5 | Exercise resident PEHOOK16 and request instances, allowed and denied native launches. |
+| P6 | Verify NE exit, observer success and cleanup on success and failure. |
+| P7 | Audit dependencies, duplication, performance and all other quality rules. |
+| P8 | Verify only L3, budget four. Compare actual launches and timing per version. |
+| P9 | Install both original ZIPs via APPLY and PATCH/SETUP under NTDOS. Run all desktop checks from those installations alone. |
+| P10 | Trace original 1.01 setup time and measure process launches by version. |
+| P11 | Batch repeated observation and input without dropping event confirmations. |
+| P12 | Overlap denial observation with desktop return checks. |
+| P13 | Audit hot build preparation, dependency scope and evidence I/O. |
+| P14 | Verify only L3 with four slots and full coverage. Compare timings and launch counts. |
+
+## S7 L4 audit
+
+P1 covers all six L4 gates at four slots. Audit the actual graph, execution costs and launch contracts before implementation.
+
+[P1 evidence](../evidence/t519-s7.md). P2-P9 approved and completed. See the final s7p9b receipt.
+
+| Packet | Scope and acceptance |
+| --- | --- |
+| P2 | Resolve the drive mismatch first. Derive guest reachability from actual controller paths. Retain the failing evidence and verify every enhanced profile. Establish a passing reference. |
+| P3 | Narrow native dependencies, propagate subtarget receipts, build the six unique COM probes incrementally and partition audio outputs. Verify cold and warm counts. |
+| P4 | Complete the loss handshake, synchronize on actual DOS and WOW state and combine compatible ownership checks. Preserve each negative and cold launch. |
+| P5 | Share immutable package preparation and schedule by dependencies. Measure slot occupancy and keep mutable roots separate. |
+| P6 | Batch desktop input with screen predicates. Keep register, profile, DDE and mini VGA checks. |
+| P7 | Reuse the owned frontend within each lifetime, batch editor input by focus and synchronize on content, close and prompt receipts. Preserve all three enhanced boots. |
+| P8 | Reconcile early-media ownership with S6 and tie Win3 APPLY, SETUP and UNAPPLY to the original ZIPs. Reuse each verified install across all profiles. |
+| P9 | Verify L4 alone at four slots. Publish measured group, preparation and critical-path costs, launch counts, assertion inventory and cleanup. Defer combined tier validation to S8. |
+
+## S7 L4 second pass
+
+The owner approved P10-P16 against s7p9b. L4 only, four slots including
+installers, no changes to the product or reduction in assertion coverage.
+
+| Packet | Exit check |
+| --- | --- |
+| P10 | Prioritize ready long desktop work over relocation and account for slot usage. |
+| P11 | Trace 3.1 VMGRID and audio milestones and eliminate redundant waits. |
+| P12 | Batch stable input sequences and preserve acknowledgment and focus boundaries. |
+| P13 | Attribute DOS 7 and 8 native launch time to actual guest stages. |
+| P14 | Consolidate compatible DOS lifecycles while preserving independent cold and policy checks. |
+| P15 | Minimize media and installation I/O while retaining fresh installations and reversal checks. |
+| P16 | Measure the integrated L4 selection, audit coverage and verify cleanup. |
+
+## S7 L4 third pass
+
+P17 trace the 3.0 command interpreter confirmation. P18 measure media
+preparation and original SETUP. P19 target peer waits and redundant input
+round trips. P20 compare the full L4 run with s7p16f. Retain all six
+groups and all four slots. No product or original guest changes.

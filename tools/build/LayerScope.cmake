@@ -20,20 +20,13 @@ function(layer_owners from result)
   set(${result} "${selected}" PARENT_SCOPE)
 endfunction()
 
-function(check_layer_gates gates)
-  string(TOLOWER "${gates}" names)
-  if("$ENV{NTVDM_LAYER_SCOPE}" MATCHES "^(C1|C2|D|E|F)$"
-      AND names MATCHES "(^|,)library-boundary(,|$)")
-    message(FATAL_ERROR "library-boundary requires A or B in the selected scope")
-  endif()
-endfunction()
-
 function(select_scope request result)
   set(first all)
   set(shared FALSE)
   layer_owners(A known)
   foreach(file IN LISTS ARGN)
-    if(file MATCHES "^docs/|^assets/release/|[.]md$")
+    if(file MATCHES "^docs/|^assets/release/|[.]md$" OR
+        file MATCHES "^test/integration/[Vv]erify-[^/]+[.]mjs$")
       continue()
     endif()
     if(file MATCHES "^(src|test)/([^/]+)/")

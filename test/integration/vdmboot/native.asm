@@ -3,6 +3,8 @@ cpu 386
 bits 16
 org 100h
 
+    mov al,[80h]
+    mov [tail_length],al
     mov sp,stack_top
     mov bx,(stack_top-$$+10fh)/16
     mov ah,4ah
@@ -64,6 +66,11 @@ org 100h
     int 21h
     mov ah,0dh
     int 21h
+    cmp byte [tail_length],0
+    je poweroff
+    mov ax,4c00h
+    int 21h
+poweroff:
     mov ax,5307h
     mov bx,1
     mov cx,3
@@ -96,6 +103,7 @@ status:
     stosw
     ret
 
+tail_length db 0
 input db 'C:\TAILS.BIN',0
 output db 'C:\STATUS.BIN',0
 first db 'C:\APP\'

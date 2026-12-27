@@ -1,21 +1,28 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fixtureOptions, freshEvidence, hashFile, runOwned, writeJson } from '../support/fixture-process.mjs';
+import { buildEnvironment, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
 import { packageBinaryRoot, requirePrivateDesktop, saveRuntimeManifest, verifiedPackageManifest,
     withPhysicalRuntimeStage } from './observation/runtime-package.mjs';
 
-const { PackageRoot, Observer, ExpectedWow32Sha256, BuildRoot, FailureMode = 'AttachFailure' } =
-    fixtureOptions(['PackageRoot', 'Observer', 'ExpectedWow32Sha256', 'BuildRoot'], ['FailureMode']);
+const { PackageRoot, Observer, ProviderBuildRoot, BuildRoot, FailureMode } =
+    fixtureOptions(['PackageRoot', 'Observer', 'ProviderBuildRoot', 'BuildRoot', 'FailureMode']);
 assert(['AttachFailure', 'MissingInit'].includes(FailureMode), 'Unknown WOW32 failure mode');
 const source = fs.realpathSync(PackageRoot);
 const observer = fs.realpathSync(Observer);
-const expectedHash = ExpectedWow32Sha256.toUpperCase();
-assert(/^[0-9A-F]{64}$/.test(expectedHash) &&
-    hashFile(path.join(packageBinaryRoot(source), 'WOW32.DLL')) === expectedHash, 'Diagnostic provider identity mismatch');
-verifiedPackageManifest(source);
+const expectedHash = verifiedPackageManifest(source).find(row => row.name.toLowerCase() === 'wow32.dll').sha256;
 const out = freshEvidence('BuildRoot', ['--build-root', BuildRoot]);
 requirePrivateDesktop(observer, path.join(out, 'environment.txt'));
+const diagnostic = path.join(out, 'diagnostic');
+const built = await runOwned(process.execPath, [path.join(repo, 'test/integration/observation/build-wow-diagnostic.mjs'),
+    '--kind', FailureMode === 'AttachFailure' ? 'attach-failure' : 'missing-init',
+    '--output-root', diagnostic, '--provider-build-root', ProviderBuildRoot],
+    { stdout: path.join(out, 'build.log'), env: await buildEnvironment('x86'), timeout: 200000 });
+assert.equal(built.exit, 0, 'Diagnostic provider build failed');
+const provider = JSON.parse(fs.readFileSync(path.join(diagnostic, 'result.json'), 'utf8'));
+assert.equal(provider.normalProvider, expectedHash, 'Different WOW32 build');
+assert.equal(provider.failureMode, FailureMode);
+assert.notEqual(provider.diagnosticProvider, expectedHash);
 const rows = [];
 const marker = FailureMode === 'AttachFailure' ? 'attach-failure' : 'attach\ndetach\n';
 
@@ -31,7 +38,10 @@ for (const mode of ['default', 'wait']) {
         const args = [path.join(binary, 'run16.exe'), stage, report];
         if (mode === 'wait') args.push('--wait');
         args.push(path.join(stage, 'SOL.EXE'), '--observation-timeout-ms', '40000');
-        saveRuntimeManifest(stage, prefix + '-manifest.json');
+        saveRuntimeManifest(stage, prefix + '-source-manifest.json');
+        const staged = path.join(binary, 'WOW32.DLL');
+        fs.copyFileSync(path.join(diagnostic, 'WOW32.DLL'), staged);
+        assert.equal(hashFile(staged), provider.diagnosticProvider, 'Diagnostic provider identity mismatch');
         const attempt = await runOwned(observer, args, { env, stdout: prefix + '.stdout', stderr: prefix + '.stderr', timeout: 45000 });
         assert.equal(attempt.exit, 0, mode + ' observer failed');
         const record = fs.readFileSync(report, 'utf8').toLowerCase().split(/\r?\n/);
@@ -42,7 +52,7 @@ for (const mode of ['default', 'wait']) {
     }, { retireOwnedUsers: true });
 }
 assert.equal(hashFile(path.join(packageBinaryRoot(source), 'WOW32.DLL')), expectedHash, 'Source provider changed');
-writeJson(path.join(out, 'result.json'), { expectedHash, cases: rows });
+writeJson(path.join(out, 'result.json'), { expectedHash, provider, cases: rows });
 const summary = 'PASS real WOW32 ' + FailureMode + ': default and --wait return ERROR_DLL_INIT_FAILED';
 fs.writeFileSync(path.join(out, 'result.txt'), summary + '\n');
 console.log(summary);

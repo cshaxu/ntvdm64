@@ -68,12 +68,11 @@ const edges = {
   // Integration doubles exercise the internal client connection and launch mapping.
   'test/integration/base_client_rpc_first_test.c': ['src/common/base-srv/base_rpc_client_internal.h'],
   'test/integration/observation/ntvdm_command_client_diagnostic.c': ['src/common/base-srv/base_rpc_client_launch.c'],
-  // Integration tests using real BaseSrv request types and fixture support.
-  'test/compat/base/original_server_lifecycle.c': ['src/common/base-srv/base_command_interface.h'],
-  'test/compat/console/console_input_batch_test.c': ['src/common/base-srv/base_rpc_client_interface.h'],
+  // Integration-only fault injection at the actual production call site.
+  'test/integration/ntsrv/original_server_lifecycle.c': ['src/compat/base/launch_worker.c'],
+  'test/integration/console-input-batch/console_input_batch_test.c': ['src/compat/console/pc_input.c'],
+  'test/integration/observation/setup_raw_guard.c': ['src/compat/guest-fs/guest_fs.c'],
   'test/compat/console/publication_join_test.c': ['test/support/thread_join_fixture.h'],
-  'test/compat/guest-fs/setup_raw_guard.c': ['test/integration/observation/setup_disk_trace.h'],
-  'test/compat/worker/mvdm_vm_executor_test.c': ['src/ntvdm-exe/softpc/mvdm_vm_executor.h'],
   'test/integration/observation/win31_console_api_trace.c': [vendor + 'src/buffer.h'],
   'test/support/process-hook/late_patch.c': [vendor + 'src/buffer.h', vendor + 'src/trampoline.h'],
   'test/lib-win32/process-hook/late_guard_race.c': ['test/support/process-hook/late_guard.h'],
@@ -197,7 +196,7 @@ function symbols(file, code, report, contracts, peers) {
     if (!upper && hosts.has(layer)) {
       if (tree === 'test' && (name.startsWith(ownerPrefix) && !name.startsWith(prefix) ||
           /^(?:common|lib_win32|compat|frontend_base|worker_base)_/.test(name))) {
-        peers.push({file, name, report});
+        peers.push({file, name});
         return;
       }
       if (tree === 'src') contracts.add(name);
@@ -213,7 +212,7 @@ function symbols(file, code, report, contracts, peers) {
     }
     if (!upper && (layer === 'compat' || layer === 'common') && name.startsWith(layer + '_')) {
       if (!name.startsWith(prefix)) {
-        peers.push({file, name, report});
+        peers.push({file, name});
         return;
       }
       if (tree === 'src') contracts.add(name);
@@ -221,7 +220,7 @@ function symbols(file, code, report, contracts, peers) {
     if (!upper && roles.has(layer)) {
       if (tree === 'test' && (name.startsWith('common_base_srv_client_') ||
           name.startsWith(ownerPrefix) && !name.startsWith(prefix))) {
-        peers.push({file, name, report});
+        peers.push({file, name});
         return;
       }
       if (tree === 'src' && file.endsWith('.h')) contracts.add(name);
@@ -250,8 +249,8 @@ function symbols(file, code, report, contracts, peers) {
   for (const name of unused) report('stale exception ' + name + ' (' + reason + ')');
 }
 
-function imports(file, code, paths, report, generated, included) {
-  const unused = new Set(edges[file]);
+function references(file, code) {
+  const entries = [];
   const definitions = new Map();
   for (const [, key, value] of code.matchAll(/^\s*#\s*define\s+(\w+)[ \t]+(.+)/gm)) definitions.set(key, value.trim());
   for (const [, arg] of code.matchAll(/^\s*#\s*include[ \t]*(.+)/gm)) {
@@ -263,15 +262,22 @@ function imports(file, code, paths, report, generated, included) {
     }
     const ref = operand.match(/^[<"]([^">]+)[">]/)?.[1]?.replaceAll('\\', '/');
     if (!ref) {
-      if (owned.test(file)) report('unresolved include ' + operand);
+      if (owned.test(file)) entries.push({operand});
       continue;
     }
     const roots = operand.startsWith('"') ? [path.dirname(file), 'src', 'test', ''] : ['src', 'test', ''];
-    if (file === 'test/compat/worker/mvdm_vm_executor_test.c') roots.push('src/ntvdm-exe/softpc');
     if (file.split('/')[1] === 'ntsrv-exe') roots.push('src/ntsrv-exe/service');
     if (hostFile.test(file) && file.startsWith('test/')) roots.push(path.dirname(file.replace(/^test\//, 'src/')));
     if (!ref.includes('/')) roots.push('src/compat/include', 'src/compat/xp-abi', 'src/compat/xp-abi/abi');
-    const choices = roots.map(root => path.join(root, ref));
+    entries.push({operand, ref, choices: roots.map(root => path.join(root, ref))});
+  }
+  return entries;
+}
+
+function imports(file, entries, paths, report, generated, included) {
+  const unused = new Set(edges[file]);
+  for (const {operand, ref, choices} of entries) {
+    if (!ref) { report('unresolved include ' + operand); continue; }
     const target = choices.find(item => paths.has(item.toLowerCase()));
     if (!target) {
       if (hostFile.test(file)) {
@@ -355,10 +361,9 @@ function registrations(files, failures) {
 // B fixtures live in CTest and native object graphs. Expand the profiles
 // from the manifests before checking names and source membership.
 function compatRegistrations(files, failures) {
-  const graph = [], sources = new Set(), cases = new Set();
+  const graph = [], sources = new Set(), cases = new Set(), commands = new Set();
   for (let [file, code] of files) {
-    if (!file.startsWith('tools/build/') && !file.startsWith('test/compat/') &&
-        file !== 'test/ntvdm-exe/softpc/CMakeLists.txt') continue;
+    if (!file.startsWith('tools/build/') && !file.startsWith('test/compat/')) continue;
     if (!/(CMakeLists\.txt|\.cmake)$/.test(file)) continue;
     code = code.replace(/#.*/g, '');
     if (!file.startsWith('test/compat/')) {
@@ -369,10 +374,19 @@ function compatRegistrations(files, failures) {
       for (const [, name] of code.matchAll(/^(?:worker_)?base_contract\([^)]*?\b([\w-]+\/\w+\.c)\b/gm)) sources.add(name);
       continue;
     }
+    for (const [, owner] of code.matchAll(/(?:\b(?:src|test)|\.\.)\/([\w-]+)\//g))
+      if (hosts.has(owner) || roles.has(owner) || owner === 'common' || owner === 'integration')
+        failures.push('outer input in compat unit ' + file + ': ' + owner);
     code = code.replace(/foreach\(profile IN ITEMS ([^)]+)\)([\s\S]*?)endforeach\(\)/g,
-      (_, values, body) => values.trim().split(/\s+/).map(value => body.replaceAll('${profile}', value)).join('\n'));
+      (_, values, body) => values.trim().split(/\s+/).map(value => {
+        const expanded = body.replaceAll('${profile}', value);
+        const target = expanded.match(/set\(target "([\w-]+)"\)/);
+        return target ? expanded.replaceAll('${target}', target[1]) : expanded;
+      }).join('\n'));
     graph.push(code);
-    for (const [, name] of code.matchAll(/add_test\(NAME\s+"?([^"\s]+)"?\s+COMMAND/g)) {
+    for (const [, name, command] of code.matchAll(/add_test\(NAME\s+"?([^"\s]+)"?\s+COMMAND\s+([^)]+)/g)) {
+      const image = command.match(/\$<TARGET_FILE:([\w-]+)>/) ?? command.match(/^([\w-]+)/);
+      if (image) commands.add(image[1]);
       const [component, module, role, extra] = name.split('.');
       if (component !== 'compat' || !compat.has(module) || !/^[a-z][a-z0-9_-]*$/.test(role ?? '') || extra || cases.has(name))
         failures.push('invalid compat test identity ' + name);
@@ -380,7 +394,9 @@ function compatRegistrations(files, failures) {
     }
   }
   const built = graph.join('\n');
-  if (cases.size < 25 || !built.includes('include(command/path_tests.cmake)')) failures.push('missing compat test registration');
+  if (cases.size < 26 || !built.includes('include(command/path_tests.cmake)')) failures.push('missing compat test registration');
+  for (const [, target] of built.matchAll(/add_executable\(([\w-]+)/g))
+    if (!commands.has(target)) failures.push('missing compat test registration ' + target);
   for (const file of files.keys()) {
     if (!file.startsWith('test/compat/') || !file.endsWith('.c')) continue;
     const name = file.slice('test/compat/'.length);
@@ -556,7 +572,7 @@ function hostRegistrations(files, failures, included) {
 
 // Check all references, including strings, decorated imports and generated inputs.
 // Each frozen or diagnostic use consumes one allowance in exactly one file.
-function legacyNames(files, failures) {
+function legacyNames(files, failures, candidates) {
   const def = 'tools/build/worker/private-exports.def';
   const rows = (files.get(def) ?? '').split(/\r?\n/);
   for (const row of [
@@ -576,12 +592,12 @@ function legacyNames(files, failures) {
     'tools/audit/compat-bindings.csv': [start, spawn, noop],
     'test/integration/observation/verify-dos-source-contracts.mjs': [spawn],
     'test/integration/thread_start_session_fixture.c': [spawn, spawn],
-    'test/integration/observation/guest-archive.mjs': ['openNtCommandHash', 'openNtCommandHash'],
+    'test/support/guest-archive.mjs': ['openNtCommandHash', 'openNtCommandHash'],
     'test/integration/tools/build/verify-product-build.mjs': ['OPENNT_ADAPTER_NT_ALERT_THREAD'],
     'test/integration/tools/audit/verify-base-rpc-client-split.mjs':
       ['OpenNtBaseClient', 'OpenNtBase', 'OpenNtBaseReadGetStyle', 'OPENNT_BASE_RPC_FRONTEND_ONLY'],
   };
-  for (let [file, text] of files) {
+  for (let [file, text] of candidates) {
     if (excluded.test(file) || file.startsWith(vendor) || /^tools\/(?:historical|opennt)\//.test(file)) continue;
     if (/opennt/i.test(file)) failures.push('legacy path ' + file);
     if (!/opennt/i.test(text) || file.endsWith('.md') ||
@@ -598,10 +614,29 @@ function legacyNames(files, failures) {
   }
 }
 
-export function verifyComponentSymmetry(files = componentSources()) {
+// Reuse only facts derived from a single path and its exact source text.
+// Includes and peer declarations must bind against each snapshot afresh.
+function parseSource(file, source) {
+  const code = source.replace(/\\\r?\n/g, '').replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\/\*[\s\S]*?\*\/|\/\/[^\n]*/g,
+    token => token.startsWith('/') ? ' ' : token);
+  const issues = [], contracts = new Set(), peers = [];
+  if (mirrorTest.test(file) || owned.test(file))
+    symbols(file, code, issue => issues.push(issue), contracts, peers);
+  return {references: references(file, code), issues, contracts, peers};
+}
+
+export function verifyComponentSymmetry(files = componentSources(), parsed = new Map()) {
   const contracts = new Set(), peers = [];
+  const candidates = new Map(), mirrorInputs = new Map();
   const failures = [], paths = new Map(), pairs = new Set(), generated = new Set(), included = new Set();
   for (const [file, source] of files) {
+    let facts = parsed.get(file);
+    if (facts?.source !== source) {
+      facts = {source, legacy: /opennt/i.test(file) || /opennt/i.test(source)};
+      parsed.set(file, facts);
+    }
+    if (facts.legacy) candidates.set(file, source);
+    if (mirrorTest.test(file) || /(?:CMakeLists\.txt|\.cmake)$/.test(file)) mirrorInputs.set(file, source);
     if (file.startsWith('tools/build/') && /(?:\.cmake|CMakeLists\.txt)$/.test(file)) {
       for (const [, output] of source.matchAll(/file\(CONFIGURE OUTPUT "[^"]*\/([\w.-]+)"/g)) generated.add(output);
       for (const [, output] of source.matchAll(/ntvdm_source_projection\("?([\w./-]+)/g)) generated.add(path.basename(output));
@@ -658,10 +693,12 @@ export function verifyComponentSymmetry(files = componentSources()) {
     }
     if (file.startsWith('tools/')) continue;
     if (!cSource.test(file) && !((fixture || hostFile.test(file)) && file.endsWith('.c.in'))) continue;
-    const code = source.replace(/\\\r?\n/g, '').replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\/\*[\s\S]*?\*\/|\/\/[^\n]*/g,
-      token => token.startsWith('/') ? ' ' : token);
-    imports(file, code, paths, report, generated, included);
-    if (fixture || owned.test(file)) symbols(file, code, report, contracts, peers);
+    const facts = parsed.get(file);
+    const item = facts.parsed ??= parseSource(file, source);
+    imports(file, item.references, paths, report, generated, included);
+    for (const issue of item.issues) report(issue);
+    for (const name of item.contracts) contracts.add(name);
+    peers.push(...item.peers);
   }
   for (const [layer, owners] of [['lib-win32', modules], ['compat', compat]]) {
     for (const module of owners) for (const tree of ['src', 'test']) {
@@ -671,15 +708,25 @@ export function verifyComponentSymmetry(files = componentSources()) {
   }
   // Different module implementations and test doubles must bind to an
   // actual production declaration with its canonical module prefix.
-  for (const {name, report} of peers)
-    if (!contracts.has(name)) report('wrong symbol ' + name + ', missing provider');
-  legacyNames(files, failures);
+  for (const {file, name} of peers)
+    if (!contracts.has(name)) failures.push(file + ': wrong symbol ' + name + ', missing provider');
+  legacyNames(files, failures, candidates);
   commonRegistrations(files, failures);
   roleRegistrations(files, failures, contracts);
   hostRegistrations(files, failures, included);
   registrations(files, failures);
   compatRegistrations(files, failures);
-  mirrorRegistrations(files, failures);
+  // Only the CMake graph and mirror fixtures affect this registration check.
+  // Preserve iteration order because graph fragments are joined in that order.
+  const inputs = [...mirrorInputs];
+  const last = parsed.get(mirrorRegistrations);
+  if (last?.inputs.length !== inputs.length || inputs.some(([file, source], i) =>
+      last.inputs[i][0] !== file || last.inputs[i][1] !== source)) {
+    const issues = [];
+    mirrorRegistrations(mirrorInputs, issues);
+    parsed.set(mirrorRegistrations, {inputs, issues});
+  }
+  failures.push(...parsed.get(mirrorRegistrations).issues);
   for (const file of [...Object.keys(bindings), ...Object.keys(edges), ...fixed.keys(), ...reserved.keys()]) if (!files.has(file)) failures.push('stale exception file ' + file);
   return failures;
 }

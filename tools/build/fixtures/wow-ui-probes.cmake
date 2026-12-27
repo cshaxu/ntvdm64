@@ -23,7 +23,7 @@ add_custom_target(wow-observer-probes DEPENDS wow-observer-cost-unit wow-observe
 foreach(name sol-gameplay sol-options write-lifecycle)
   string(REPLACE "-" "_" stem "${name}")
   fixture(wow-${name} CL test/integration/observation/wow_${stem}_probe.c)
-  set_property(TARGET wow-${name}_objects PROPERTY COMPILE_OPTIONS /nologo /O2 /W4 /WX /D_CRT_SECURE_NO_WARNINGS)
+  target_compile_options(wow-${name}_objects PRIVATE /std:c11 /O2 /WX /D_CRT_SECURE_NO_WARNINGS)
 endforeach()
 set_property(TARGET wow-sol-gameplay_objects PROPERTY FIXTURE_LIBRARIES user32.lib gdi32.lib dwmapi.lib)
 set_property(TARGET wow-sol-options_objects PROPERTY FIXTURE_LIBRARIES user32.lib psapi.lib dbghelp.lib)

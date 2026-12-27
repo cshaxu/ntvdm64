@@ -125,7 +125,7 @@ system: times 256 db 0
 module: times 256 db 0
 file: dw 0
 module_name: db 'KERNEL',0
-report_name: db 'Z:\tests\DIRP.BIN',0
-done_name: db 'Z:\tests\DIRP.DON',0
+report_name: db 'DIRP.BIN',0
+done_name: db 'DIRP.DON',0
 data_end:
 image_end:

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { buildOwnedPath, fixtureOptions, hashFile } from '../../support/fixture-process.mjs';
-import { namedExports, namedImports32, readPe } from './pe-image.mjs';
+import { namedExports, namedImports32, readPe } from '../../support/pe-image.mjs';
 
 const [mode, ...args] = process.argv.slice(2);
 

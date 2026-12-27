@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { fixtureOptions, freshEvidence, hashFile } from '../../support/fixture-process.mjs';
-import { buildMachine, runMachine } from './machine.mjs';
+import { buildMachine, runMachine } from '../../addon/machine/machine.mjs';
 
 const sampleOptions = new Map([['--kernel', []], ['--non-kernel', []]]);
 const remaining = [];
@@ -41,6 +41,6 @@ if (Vmm) {
 }
 const out = freshEvidence('OutputRoot', ['--output-root', OutputRoot]);
 const archive = fs.realpathSync(SdkArchive);
-const build = await buildMachine(archive, Case, out);
+const build = await buildMachine(archive, out);
 const { result } = await runMachine({ Case, Driver, Listing, kernels, samples, original, originalHash, out, archive, build });
 console.log(typeof result === 'string' ? result : JSON.stringify(result));

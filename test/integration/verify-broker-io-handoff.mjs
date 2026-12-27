@@ -1,3 +1,4 @@
+import { machine } from '../support/pe-image.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -19,13 +20,6 @@ const report = prefix + '.observer';
 assert(!fs.readdirSync(path.dirname(prefix)).some(name => name === path.basename(prefix) ||
     name.startsWith(path.basename(prefix) + '.')), 'Use a fresh report prefix');
 const sourceBinary = packageBinaryRoot(runtime);
-function machine(file) {
-    const bytes = fs.readFileSync(file);
-    assert.equal(bytes.toString('ascii', 0, 2), 'MZ');
-    const offset = bytes.readUInt32LE(60);
-    assert.equal(bytes.readUInt32LE(offset), 0x4550, 'Expected PE image: ' + file);
-    return bytes.readUInt16LE(offset + 4);
-}
 const amd64 = NativeMachine === 'AMD64';
 let cmd = path.join(process.env.WINDIR, amd64 ? 'System32/cmd.exe' : 'SysWOW64/cmd.exe');
 assert.equal(machine(cmd), amd64 ? 0x8664 : 0x14c);
@@ -77,8 +71,8 @@ await withReadOnlyRuntime(runtime, observer, async (stage, binary) => {
         assert.match(caf, /caf-visible-window=1/);
         assert.match(caf, /^result=pass stage=verify-owner error=0\r?$/m);
     }
-    for (const { name, sha256 } of identity) {
-        for (const dir of [binary, sourceBinary]) assert.equal(hashFile(path.join(dir, name)), sha256);
+    for (const dir of new Set([binary, sourceBinary])) {
+        for (const { name, sha256 } of identity) assert.equal(hashFile(path.join(dir, name)), sha256);
     }
     writeJson(prefix + '.result.json', { case: Case, nativeMachine: NativeMachine, ownedConsole,
         exit: 23, windowOwnerVerified: window, dosAndMem: Case !== 'native' });

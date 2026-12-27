@@ -3,9 +3,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { fixtureOptions, freshEvidence, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
-import { pinTestProcess, processCommandRowsForImage, stopTestPackageProcess,
+import { pinTestProcess, stopTestPackageProcess,
     testProcessDescendants } from './observation/pinned-test-process.mjs';
-import { requirePrivateDesktop, saveRuntimeManifest, withPhysicalRuntimeStage } from './observation/runtime-package.mjs';
+import { requirePrivateDesktop, saveRuntimeManifest } from './observation/runtime-package.mjs';
+import { withDosProbeSession } from './dos/probe-session.mjs';
 import { withTestInputEvent } from './observation/test-input-event.mjs';
 
 const { Observer, PackageRoot, OutputRoot, Case } = fixtureOptions(['PackageRoot', 'OutputRoot'], ['Observer', 'Case']);
@@ -18,25 +19,21 @@ requirePrivateDesktop(observer, path.join(out, 'environment.txt'));
 async function runCase(stage, bin, name, gate) {
     const nested = name.startsWith('nested-'), nativeRoot = name === 'native-root';
     const normal = name === 'nested-control', launcherLoss = name === 'nested-launcher';
-    const system = path.join(process.env.SystemRoot, 'System32'), cmd = path.join(system, 'cmd.exe');
+    const cmd = path.join(system, 'cmd.exe');
     const launcher = path.join(bin, 'run16.exe');
     const log = suffix => path.join(out, name + '-' + suffix);
-    saveRuntimeManifest(stage, log('manifest.json'));
     const report = log('observer.txt');
-    const fixture = path.join(stage, 'tests', 'NLOSS.BAT');
-    fs.mkdirSync(path.dirname(fixture), { recursive: true });
-    const batch = path.join(repo, 'test/integration/dos', nested ? 'dos-native-dos-loss.bat' : 'dos-native-loss.bat');
-    fs.writeFileSync(fixture, fs.readFileSync(batch, 'ascii').replace(/\r?\n/g, '\r\n'), { flag: 'wx' });
+    const fixture = path.join(stage, 'tests', nested ? 'NESTLOSS.BAT' : 'NLOSS.BAT');
     const dos = [path.join(bin, 'COMMAND.COM'), '/c', fixture];
     const target = nativeRoot ? [cmd, '/d', '/k', launcher, ...dos] : dos;
     const args = [launcher, stage, report, ...target, '--observation-timeout-ms', '30000'];
-    const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^MVDM_OBSERVER_/i.test(key)));
-    Object.assign(env, { PATH: bin + ';' + system, TEMP: stage, TMP: stage,
-        MVDM_OBSERVER_PRIVATE_DESKTOP: '1', MVDM_OBSERVER_SHORT_HISTORY: '1' });
-    if (nested || nativeRoot) {
-        args.push('--observe-console-input-text', nested ? 'exit\r' : 'echo OUTER-NATIVE-RECOVERED\rexit /b 23\r');
-        env.MVDM_OBSERVER_INPUT_GATE = gate.name;
-    }
+    const env = { ...environment, PATH: bin + ';' + system, TEMP: stage, TMP: stage };
+    // Observe the target prompt before querying the process tree. The direct
+    // target needs the snapshot only, so send no keys before the fault.
+    if (!nested) args.push('--observe-console-input-marker', 'S2-NATIVE-WAIT');
+    args.push('--observe-console-input-text', nested ? 'exit\r' : nativeRoot ? 'echo OUTER-NATIVE-RECOVERED\rexit /b 23\r' : '');
+    if (gate) env.MVDM_OBSERVER_INPUT_GATE = gate.name;
+    env.MVDM_OBSERVER_MILESTONE_INPUT = '1';
 
     let observerPid, ended = false;
     const cancel = new AbortController(), pins = [];
@@ -53,13 +50,14 @@ async function runCase(stage, bin, name, gate) {
     try {
         const marker = nested ? '/c run16.exe COMMAND.COM' : '/k echo S2-NATIVE-WAIT';
         const prompt = report + '.pre-input-console.txt.console.txt';
+        const ready = nested ? /[a-z]:\\[^\r\n]*>/i : /S2-NATIVE-WAIT/;
         const deadline = Date.now() + 14000;
         let selected, rows;
         while (!ended && Date.now() < deadline) {
-            if (observerPid && (!nested || (fs.existsSync(prompt) && /[a-z]:\\[^\r\n]*>/i.test(fs.readFileSync(prompt, 'utf8'))))) {
-                rows = testProcessDescendants(observerPid);
-                const candidates = processCommandRowsForImage(cmd).filter(row =>
-                    row.commandLine.toLowerCase().includes(marker.toLowerCase()) && rows.some(item => item.pid === row.pid));
+            if (observerPid && fs.existsSync(prompt) && ready.test(fs.readFileSync(prompt, 'utf8'))) {
+                rows = testProcessDescendants(observerPid, cmd);
+                const candidates = rows.filter(row => sameImage(row, cmd) &&
+                    row.commandLine.toLowerCase().includes(marker.toLowerCase()));
                 assert(candidates.length <= 1, 'More than one matching test CMD');
                 if (candidates.length) { selected = candidates[0]; break; }
             }
@@ -139,12 +137,26 @@ async function runCase(stage, bin, name, gate) {
     }
 }
 
+const system = path.join(process.env.SystemRoot, 'System32');
+const environment = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^MVDM_OBSERVER_/i.test(key)));
+Object.assign(environment, { MVDM_OBSERVER_PRIVATE_DESKTOP: '1', MVDM_OBSERVER_SHORT_HISTORY: '1' });
 const results = [];
-for (const name of Case ? [Case] : cases) {
-    const result = await withPhysicalRuntimeStage(PackageRoot, observer, (stage, bin) =>
-        withTestInputEvent(observer, gate => runCase(stage, bin, name, gate)),
-    { retireOwnedUsers: true });
-    results.push(result);
-    writeJson(path.join(out, 'results.json'), results);
-    console.log('PASS DOS/native recovery ' + name);
-}
+await withDosProbeSession(PackageRoot, observer, async session => {
+    for (const name of Case ? [Case] : cases) {
+        const nested = name.startsWith('nested-');
+        const file = path.join(out, nested ? 'NESTLOSS.BAT' : 'NLOSS.BAT');
+        if (!fs.existsSync(file)) {
+            const batch = path.join(repo, 'test/integration/dos', nested ? 'dos-native-dos-loss.bat' : 'dos-native-loss.bat');
+            fs.writeFileSync(file, fs.readFileSync(batch, 'ascii').replace(/\r?\n/g, '\r\n'), { flag: 'wx' });
+        }
+        // Share the package, never the RPC instance, handles or outputs of the previous fault.
+        const result = await session([file], (stage, bin) => {
+            if (!results.length) saveRuntimeManifest(stage, path.join(out, 'manifest.json'));
+            return name === 'target' ? runCase(stage, bin, name)
+                : withTestInputEvent(observer, gate => runCase(stage, bin, name, gate));
+        });
+        results.push(result);
+        writeJson(path.join(out, 'results.json'), results);
+        console.log('PASS DOS/native recovery ' + name);
+    }
+});

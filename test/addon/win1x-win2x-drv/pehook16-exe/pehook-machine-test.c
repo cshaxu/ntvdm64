@@ -118,7 +118,7 @@ static void check_argument(machine_bytes fixture, const char *input, const char 
     machine_put(cpu, DATA + offsets[ARGUMENT], 0x50000000);
     UC(uc_mem_write(cpu, 0x50000, input, strlen(input) + 1));
     machine_put(cpu, target + 120, 0xa5a5a5a5);
-    UC(uc_emu_start(cpu, 0x10000, STOP, 2000000, 100000));
+    machine_execute(cpu, 0x10000, STOP, 2, 100000);
     CHECK(machine_reg(cpu, UC_X86_REG_SP) == 0xfffe && machine_reg(cpu, UC_X86_REG_DS) == DATA >> 4);
     CHECK(machine_get(cpu, target + 120) == 0xa5a5a5a5);
     CHECK((machine_reg(cpu, UC_X86_REG_EFLAGS) & 1) == (unsigned)!expected);
@@ -149,7 +149,7 @@ static void check_resident(machine_bytes fixture, dos_image file, unsigned busy,
     machine_put_word(cpu, 0x5102c, 0x5100);
     UC(uc_hook_add(cpu, &hook, UC_HOOK_INTR, (void *)(uintptr_t)dos, &file, 1, 0));
     machine_set(cpu, UC_X86_REG_CS, CODE >> 4);
-    UC(uc_emu_start(cpu, CODE + offsets[OBSERVE], 0x6000a, 2000000, 100000));
+    machine_execute(cpu, CODE + offsets[OBSERVE], 0x6000a, 2, 100000);
     CHECK(machine_reg(cpu, UC_X86_REG_CS) == 0x6000 && machine_reg(cpu, UC_X86_REG_SP) == 0xfffe);
     CHECK(machine_reg(cpu, UC_X86_REG_AX) == 0x4b00);
     machine_equal(cpu, CODE + offsets[BUSY], &busy, 1);
@@ -176,7 +176,7 @@ static void check_image(machine_bytes fixture, dos_image file, int launch, unsig
     uc_engine *cpu = load_image(fixture, offsets, launch ? LAUNCH : ENTRY);
     uc_hook hook;
     UC(uc_hook_add(cpu, &hook, UC_HOOK_INTR, (void *)(uintptr_t)dos, &file, 1, 0));
-    UC(uc_emu_start(cpu, 0x10000, STOP, 2000000, 100000));
+    machine_execute(cpu, 0x10000, STOP, 2, 100000);
     if (launch) {
         CHECK(file.exited && file.result == expected_result && file.execs == expected_execs);
         CHECK(file.translations == (unsigned)!file.dos_only);

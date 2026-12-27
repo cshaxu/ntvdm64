@@ -5,16 +5,9 @@ if "%~2"=="" exit /b 2
 for %%I in ("%~dp0..\..\..") do set "ROOT=%%~fI"
 set "STAGE=%~f1"
 set "OUTPUT=%~f2"
-for %%I in ("%STAGE%\..") do if /i not "%%~fI"=="O:\tmp\n64" exit /b 2
+node "%~dp0..\..\support\output-path.mjs" guest "%STAGE%" "%OUTPUT%" || exit /b 2
 if not exist "%STAGE%\.ntvdm64-test-stage.json" exit /b 2
 if not exist "%OUTPUT%\" exit /b 2
-set "PARENT=%OUTPUT%"
-:check_parent
-set "PREVIOUS=%PARENT%"
-for %%I in ("%PARENT%\..") do set "PARENT=%%~fI"
-if /i "%PARENT%"=="%ROOT%\build" goto prepare
-if /i "%PARENT%"=="%PREVIOUS%" exit /b 2
-goto check_parent
 :prepare
 set "BINARY=%STAGE%"
 if exist "%STAGE%\system32\run16.exe" set "BINARY=%STAGE%\system32"

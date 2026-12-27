@@ -25,13 +25,13 @@ int main(void)
     unsigned i;
     CHECK(frame && surface && QueryPerformanceFrequency(&frequency));
     CHECK(kvm_base_window_frame_prepare_graphics(frame,width,height,width)==LIB_STATUS_OK);
-    CHECK(kvm_window_render_frame(&frame->frame,surface,width,height,&valid,&changed,NULL));
+    CHECK(kvm_window_render_frame(&frame->frame,surface,width,height,&valid,NULL,&changed));
     for(i=0;i<SAMPLES;++i) {
         /* One changing pixel models a software-pointer move.  Rendering still
          * traverses the complete graphics surface to establish its damage. */
         frame->data.graphics->pixels[(i*7919u)%((size_t)width*height)]^=0x00ffffffu;
         CHECK(QueryPerformanceCounter(&start));
-        CHECK(kvm_window_render_frame(&frame->frame,surface,width,height,&valid,&changed,NULL));
+        CHECK(kvm_window_render_frame(&frame->frame,surface,width,height,&valid,NULL,&changed));
         CHECK(QueryPerformanceCounter(&end));
         samples[i]=(unsigned __int64)(end.QuadPart-start.QuadPart)*1000000u/frequency.QuadPart;
         total+=samples[i];

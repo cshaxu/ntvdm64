@@ -5,13 +5,13 @@ import { spawnSync } from 'node:child_process';
 import { setTimeout as delay } from 'node:timers/promises';
 import { buildFixture, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
 import { logonEnvironmentVariables } from './observation/logon-environment.mjs';
-import { runtimeWorkerPid, saveRuntimeManifest, withPhysicalRuntimeStage } from './observation/runtime-package.mjs';
+import { findWorkers, reuseDesktopPreflight, saveRuntimeManifest, withPhysicalRuntimeStage } from './observation/runtime-package.mjs';
 
 const { PackageRoot, Observer, BuildRoot, Case = 'all', DebugObserver } =
     fixtureOptions(['PackageRoot', 'Observer', 'BuildRoot'], ['Case', 'DebugObserver']);
 const variants = {
-    media: { file: 'MEDPROBE.EXE', source: 'win16_media_probe.asm', environment: '25' },
-    dosaudio: { file: 'SBAUDIO.COM', source: 'dos_audio_probe.asm', environment: '9' }
+    media: { file: 'MEDPROBE.EXE', source: 'win16_media_probe.asm', environment: '25', group: 'shell', target: 'win16-shell-probes' },
+    dosaudio: { file: 'SBAUDIO.COM', source: 'dos_audio_probe.asm', environment: '9', group: 'dos-audio', target: 'guest-dos-audio' }
 };
 assert(Case === 'all' || Object.hasOwn(variants, Case), 'Expected media, dosaudio or all');
 const selected = Case === 'all' ? Object.entries(variants) : [[Case, variants[Case]]];
@@ -28,18 +28,20 @@ writeJson(path.join(root, 'runner-context.json'), { pid: process.pid, integrity:
 for (const [name, item] of selected) {
     const out = casePath(name);
     if (out !== root) fs.mkdirSync(out);
+    if (reuseDesktopPreflight(Number(item.environment))) continue;
     const environment = path.join(out, 'environment.txt');
     const result = await runOwned(observer, ['--environment-check', item.environment, environment],
         { stdout: environment + '.stdout', stderr: environment + '.stderr', timeout: 15000 });
     if (result.exit) throw new Error('ENVIRONMENT_BLOCKED audio prerequisites: ' + environment);
 }
-for (const [arch, target] of [['x86', 'win16-shell-probes'], ['x64', 'logon-environment'], ['x64', 'audio-output-observer']]) {
+const guests = selected.map(([, item]) => ['x86', item.target]);
+for (const [arch, target] of [...guests, ['x64', 'logon-environment'], ['x64', 'audio-output-observer']]) {
     const built = await buildFixture([arch, target], { stdout: path.join(root, 'build-' + target + '.log') });
     assert.equal(built.exit, 0, 'Fixture build failed: ' + target);
 }
 const audioImage = path.join(repo, 'build/.ninja/fixtures-x64/audio-output-observer.exe');
 const envImage = path.join(repo, 'build/.ninja/fixtures-x64/logon-environment.exe');
-const cache = path.join(repo, 'build/.ninja/fixtures-x86/guest-probes/shell');
+const cache = path.join(repo, 'build/.ninja/fixtures-x86/guest-probes');
 const baseEnv = await logonEnvironmentVariables(envImage, path.join(root, 'environment-process.json'));
 
 function pcmWave() {
@@ -98,7 +100,7 @@ function mediaResult(bytes) {
 
 async function observeAudio(name, item) {
     const out = casePath(name);
-    const file = path.join(cache, item.file);
+    const file = path.join(cache, item.group, item.file);
     const sources = [file, path.join(repo, 'test/integration/observation', item.source), envImage, audioImage,
         path.join(repo, 'test/integration/audio-output/audio_output_observer.c'), observer];
     writeJson(path.join(out, 'inputs.json'), sources.map(file => ({ file, sha256: hashFile(file) })));
@@ -141,7 +143,9 @@ async function observeAudio(name, item) {
             const started = performance.now();
             let pid;
             while (!pid) {
-                pid = runtimeWorkerPid(observer, stage);
+                const workers = findWorkers(observer, binary);
+                assert(workers.length <= 1, 'Ambiguous audio worker in private stage');
+                [pid] = workers;
                 if (!pid) {
                     assert(!ended && performance.now() - started < 30000, 'Missing audio worker');
                     await delay(20);
@@ -160,7 +164,10 @@ async function observeAudio(name, item) {
             try {
                 finished = await Promise.race([audio, delay(5000, undefined, { signal: deadline.signal })]);
             } finally { deadline.abort(); }
-            assert(finished?.result?.exit === 0, 'Expected rendered tone sequence was not observed');
+            assert(finished, 'Audio observer did not finish within 5 s of guest exit');
+            if (finished.error) throw finished.error;
+            writeJson(path.join(out, 'audio-process.json'), finished.result);
+            assert.equal(finished.result.exit, 0, 'Audio observer failed, see audio-process.json and audio-output.txt');
             assert.match(fs.readFileSync(output, 'utf8'), /result=PASS/);
             const bytes = fs.readFileSync(path.join(tests, item.file.replace(/\.[^.]+$/, '.BIN')));
             fs.writeFileSync(path.join(out, 'guest-report.bin'), bytes);

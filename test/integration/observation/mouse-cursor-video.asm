@@ -3,7 +3,8 @@ bits 16
 org 100h
     mov ax, 13h
     int 10h
-    call wait_frame
+    call screen_clear
+    jne failed
     xor ax, ax
     int 33h
     cmp ax, 0ffffh
@@ -14,14 +15,14 @@ org 100h
     int 33h
     mov ax, 1
     int 33h
-    call wait_frame
-    call screen_clear
-    je failed
+    mov si, 1
+    call wait_pixels
+    jc failed
     mov ax, 2
     int 33h
-    call wait_frame
-    call screen_clear
-    jne failed
+    xor si, si
+    call wait_pixels
+    jc failed
     mov bp, success
     xor bx, bx
     jmp finish
@@ -32,11 +33,18 @@ finish:
     push bx
     mov ax, 3
     int 10h
-    call wait_frame
+    mov ah, 0fh
+    int 10h
+    cmp al, 3
+    pop bx
+    je report
+    mov bp, failure
+    mov bx, 1
+report:
     mov dx, bp
     mov ah, 9
     int 21h
-    pop ax
+    mov ax, bx
     mov ah, 4ch
     int 21h
 screen_clear:
@@ -48,24 +56,32 @@ screen_clear:
     cld
     repe scasb
     ret
-wait_frame:
-    push ax
-    push bx
-    push cx
-    push dx
+; Check actual VGA memory on BIOS ticks, retaining the 40-tick deadline.
+; SI=1 expects drawn pixels, SI=0 requires all 64000 bytes to be clear.
+wait_pixels:
     xor ah, ah
     int 1ah
     mov bx, dx
-.wait:
+.next:
+    mov bp, dx
+.tick:
     xor ah, ah
     int 1ah
-    sub dx, bx
-    cmp dx, 40
-    jb .wait
-    pop dx
-    pop cx
-    pop bx
-    pop ax
+    cmp dx, bp
+    je .tick
+    call screen_clear
+    setne al
+    xor ah, ah
+    cmp ax, si
+    je .match
+    mov ax, dx
+    sub ax, bx
+    cmp ax, 40
+    jb .next
+    stc
+    ret
+.match:
+    clc
     ret
 success db 'CURSOR-VIDEO-PASS',13,10,'$'
 failure db 'CURSOR-VIDEO-FAIL',13,10,'$'

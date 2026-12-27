@@ -131,8 +131,13 @@ await withPhysicalRuntimeStage(PackageRoot, observer, (stage, binary) =>
             writeJson(out('mixed-tree.json'), rows);
 
             await close(1, dosRoot, 'dos-root');
-            await bounded(Promise.all([dosFrontend.exit(), dosProcess.exit()]), 5000, 'DOS root close did not retire frontend and worker');
-            await complete(dos, 1067, 10000);
+            // A requested console close drains the worker while its frontend is
+            // alive. Losing a worker unexpectedly is a separate broker fault.
+            const [frontendExit, workerExit] = await bounded(Promise.all([dosFrontend.exit(), dosProcess.exit()]),
+                5000, 'DOS root close did not retire frontend and worker');
+            assert.equal(frontendExit, 0, 'Managed DOS frontend did not close normally');
+            assert.equal(workerExit, 0xff, 'Unexpected NTVDM console shutdown code');
+            await complete(dos, 0, 10000);
             assert([nativeProcess, nativeFrontend, wowProcess, guiProcess].every(held => held.alive()), 'DOS root close ended an unrelated identity');
             rows = await waitTree(list => !list.some(row => row.key === dosRoot.key || row.key === dosWorker.key));
             one(rows, row => row.key === wowWorker.key, 'WOW worker disappeared after unrelated DOS close');
@@ -145,7 +150,7 @@ await withPhysicalRuntimeStage(PackageRoot, observer, (stage, binary) =>
             await complete(native, 23, 15000);
             assert.match(read(native.report + '.console.txt'), /^\[\d+\] TREE-INDEPENDENT-OK\s*$/m);
             assert(wowProcess.alive(), 'WOW followed unrelated native completion');
-            writeJson(out('result.json'), { passed: true, dosExit: 1067, guiStartupExit: 0, guiRefusal: 50, guiExit: 37, nativeExit: 23,
+            writeJson(out('result.json'), { passed: true, dosExit: 0, frontendExit, workerExit, guiStartupExit: 0, guiRefusal: 50, guiExit: 37, nativeExit: 23,
                 wowSurvived: true, dosFrontend: dosRoot.pid, nativeFrontend: nativeRoot.pid, guiPid: guiTarget.pid, wowPid: wowWorker.pid });
             console.log('PASS real DOS frontend close/prune, independent CMD verification, detached GUI refusal and WOW survival');
         } finally {

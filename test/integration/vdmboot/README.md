@@ -1,25 +1,7 @@
 # DOS directory boot
 
-Run the targeted `verify-directory-boot` integration serially on Windows
-after staging the current host package and building the boot pair.
-Use NASM on PATH and build the x64 console startup observer with
-`tools\build-fixtures.cmd x64 observation-tools`. The full matrix also
-uses the existing x86 and x64 mixed-batch-cui fixtures from
-`tools\build-fixtures.cmd x86 native-payload-probes` and
-`tools\build-fixtures.cmd x64 native-payload-probes`.
-
-```cmd
-node test\integration\vdmboot\verify-directory-boot.mjs ^
-  -System32Root "<prepared runtime under build>" ^
-  -Observer build\.ninja\fixtures-x64\console-startup-observer.exe ^
-  -WindowReader build\.ninja\fixtures-x64\worker-window-snapshot.exe ^
-  -BootRoot build\.ninja\addon ^
-  -DosRoot "<authorized DOS 6.22 directory>" ^
-  -Dos330Root "<authorized NEC DOS 3.30 directory>" ^
-  -DosFamilyRoot "<authorized DOS reference tree>" ^
-  -RunRoot "<fresh evidence directory under build>"
-```
-
+The medium and large suites use the dos-vdmboot gate.
+Its fixture plan builds the observer, window reader and native payloads.
 The prepared runtime includes SYSTEM.INI and WINMINE.EXE and can also be
 specified by its SYSTEM32 subdirectory. WindowReader defaults to the
 worker snapshot executable beside the observer.
@@ -28,7 +10,7 @@ Omit RunRoot for automatic evidence cleanup. The test pins the three
 original files from the [DBT58 sample](../../../docs/etc/evidence/t518-s1.md)
 by SHA-256. Supply IO.SYS, MSDOS.SYS and COMMAND.COM separately.
 It writes configuration, probes and results only in owned copies.
-Omit Dos330Root only for a 6.22-only run. When supplied, the NEC DOS
+The NEC DOS
 3.30 case runs first. It must boot and reopen its own directory, write
 its version and pass the disk probe twice. Both systems check INT 13h
 geometry, disk capacity, a nine-sector read across the resident transfer
@@ -75,8 +57,7 @@ recovery checks.
 
 Supply both optional media roots above for the full six-version run.
 The family phase uses the original v5.0, v7.00.950, v7.10.1998 and
-v8.00.3000 media after the standard checks. Use -FamilyOnly 1 for this
-phase or give its case name (C500, C700, C710 or C800). Each version
+v8.00.3000 media after the standard checks. Each version
 uses the three SHA-256 pinned files under its own extras/baselines/targets
 in a fresh drive. All four require two zero exits, readback on cold boot
 and unchanged system files. The first three require the matching VER
@@ -89,18 +70,17 @@ cold boot. The unmodified interpreter requests a restart in that mode.
 This case cannot certify the shell, AUTOEXEC.BAT, or Windows Me.
 
 With both roots, the redirection phase boots each original kernel and runs
-redirect.asm. Use -RedirectOnly 1 to run just these six. The 112-byte
+redirect.asm. The 112-byte
 receipts record table layout, interrupt vectors, memory services, code
 page, mouse status, the redirected current directory and file results.
 DOS 8 uses SHELL= and rejects record reads with invalid function.
 Other versions must read identical data via a handle and an FCB.
 
 The standard run includes two dedicated 6.22 guests using different
-current directories on the same host volume. Use -PairOnly 1 to run
-just this case. Both must read their own GO.TXT via drive-relative paths.
+current directories on the same host volume. Both must read their own GO.TXT via drive-relative paths.
 
-Use -NativeOnly 1 for all six native launch profiles or select C330,
-C500, C622, C700, C710 or C800. On five versions a batch first
+On five versions one batch runs native EXEC and redirection before
+powering down. DOS 8 needs separate SHELL= launches. The batch first
 resolves a native image via PATH and checks ERRORLEVEL 23. All six
 run NATIVE.COM, including DOS 8 via SHELL=. The probe executes
 an absolute x86 image and relative x64 image and reads each result
@@ -113,83 +93,34 @@ The x86 image is named Native App.exe. The probe finds its actual
 short name in the mounted FAT. The full native phase also requires the
 published PIF.EXE and the observation standard profile. It verifies
 DOSONLY on a disposable NTDOS configuration and limits LASTDRIVE to E.
--NativeOnly loss isolates the held-child test. Wait for the native
-receipt, terminate only the pinned dedicated test worker, then relaunch
+The held-child check waits for the native
+receipt, terminates only the pinned dedicated test worker, then relaunches
 from the same root using a PIF and check status 37.
 
 With RunRoot, failures retain a directory listing, available guest receipts
 and observer logs. System files remain outside the evidence.
 
-### Historical early Windows PE launch
-
-P11 restored the NTDOS adapter. Replay this experiment only with the
-P9 kit and its matching PEHOOK16.EXE supplied via -Adapter. Current
-NTDOS kits are tested separately below.
-
-Build x86 drive-pe-return and x64 private-mouse-tools, observation-tools
-and console-live-snapshot through tools\build-fixtures.cmd. Use the
-installed English 1.01 EGA or 2.03 VGA profile and NEC 3.30. Run each
-version normally and with -Deny 1 in separate evidence directories.
-The probe stages a private installation, uses the released addons and
-never modifies the input installation.
-
-```cmd
-node test\integration\vdmboot\verify-pe-return.mjs ^
-  -PackageRoot "<prepared runtime>" -Version 101 -Adapter "<P9 PEHOOK16.EXE>" ^
-  -Observer build\.ninja\fixtures-x64\console-startup-observer.exe ^
-  -DosRoot "<NEC DOS 3.30>" -WindowsRoot "<installed Windows directory>" ^
-  -RunRoot "<fresh evidence directory under build>"
-```
-
-For a clean installation replace -WindowsRoot with -Kit pointing to the
-fresh [prepared source](../../../docs/etc/evidence/t518-s8.md). Use
--Version 101 or 203 with matching media. The test supplies only the
-three DOS system files, normal startup settings and a shutdown probe.
-It runs the original installer, checks the installed driver and startup
-entry before first boot and never repairs them. Test payloads XPROOF.EXE
-and CHECK.BAT exercise native execution and DOS status. A final cold
-boot checks the saved text and automatic launch again. Run serially.
-
 ## Early media
 
-Run node test/integration/vdmboot/verify-media.mjs -MediaRoot <media> -RunRoot <new-folder> -EarlyOnly 1
-with original ewin101 and ewin203 directories. Use a new directory under
-build/current. The test applies and undoes the patch on disposable copies
-and retains prepared ewin101 and ewin203 NTDOS kits in the run folder.
-Use node test/integration/tools/setup/verify-early-windows-setup.mjs
---version 101 --build-root build/current/1p with a fresh short output
-folder. For 203 use a separate short folder. This uses a launcher stand-in.
-The measure-early-desktop test uses installed copies with the published
-adapter and matching launcher on a private desktop.
-Omit -EarlyOnly 1 to include the later media profiles.
-
-For the historical 1.01 experiment only, add -Separate 1 to -Version 101 -Kit to exercise
-[guest COPY and original /Q](../../../docs/etc/evidence/t518-s8.md#source-selection-and-a-separate-target-without-drive-mapping)
-into a separate directory. The staged kit is deleted before first WIN.
-This mode does not exercise the interactive installer.
+Windows 1.01 and 2.03 use NTDOS exclusively. The medium suite checks
+their separate reversible media kits, installation orchestration and
+installed Executive on a private desktop. See the [test plan](../../README.md#installed-windows-sources).
+The [T518 experiments](../../../docs/etc/evidence/t518-s8.md) used
+a retired boot adapter and do not establish current product behavior.
 
 ## Windows 3.x on DOS 6.22
 
-See [installation](../../../tools/win3x-setup/README.md). To verify all
-eight media profiles, run the media command above without -EarlyOnly.
-It retains the prepared ewin30, ewin31 and pwin32 kits. Build the
-observation tools above and run tools\build-fixtures.cmd x86 win31-matrix.
-For each run use a fresh folder. Example for English 3.1:
-
-~~~cmd
-node test\integration\vdmboot\verify-win3.mjs -Version 31 ^
-  -PackageRoot <package> -Observer build\.ninja\fixtures-x64\console-startup-observer.exe ^
-  -DosRoot <dos622> -Himem <kit>\HIMEM.SY_ -Kit <kit> -RunRoot build\current\install31
-
-node test\integration\vdmboot\verify-win3.mjs -Version 31 ^
-  -PackageRoot <package> -Observer build\.ninja\fixtures-x64\console-startup-observer.exe ^
-  -Installed build\current\install31\installed -Mode 3 -RunRoot build\current\enh31
-~~~
-
-Use 30, 31 or 32 with the corresponding source. An expanded HIMEM.SYS
-is also accepted. The installation stage starts in a fresh FAT tree,
-removes KIT after SETUP and retains an installed test tree locally.
-Run mode s and 3 on separate cold copies, and mode r for 3.0.
+The medium and large suites prepare the [installation](../../../tools/win3x-setup/README.md)
+kits from assets/setups/ewin30.zip, ewin31.zip and pwin32.zip in the
+configured temporary root. Each ZIP is unpacked for one real installation.
+All three use HIMEM 3.07 from pwin32.zip. APPLY, relocation, rejection
+and exact UNAPPLY checks precede installation from the verified kit.
+The fixture plan supplies the
+observers and win31-matrix dependencies. SETUP runs in a fresh DOS 6.22
+FAT tree. The installed copy runs without KIT. Each incompatible mode
+gets its own cold copy. Standard and enhanced modes cover all three
+versions. Real mode covers 3.0 and Mini VGA covers 3.1. The enhanced
+desktop session also runs the dual editor controller below.
 
 ## Windows 9x runtime
 
@@ -212,9 +143,31 @@ saved bytes and closure. Match the final NTCON surface to the installed
 LOGOS.SYS after the shutdown request, then retire the private observer job.
 This proves guest safe power-off. It does not assert a natural host exit.
 
-For a targeted delivery, select one or more of the three gate names
-listed in the installation table. Installation and the continuation of
-Setup after warm restart remain separate tests.
+Both Windows families use the same enhanced-mode editor controller.
+The DOS editor makes two Alt+Enter round trips. Each full-screen frame
+must show the current file, react to a File menu click and dismiss that
+menu with Escape. The controller verifies the original window handle
+and rectangle. Both editors must still accept windowed input and save.
+
+`--startup-audio` records the exact worker's startup energy envelope
+against that disk's original `WINDOWS\MEDIA\The Microsoft Sound.wav`.
+The original INI files, hives and WAV are checked for changes. Run real
+audio gates serially. A silent or unconfigured guest fails.
+
+### Preparing the Windows 95 sound fixture
+
+The original Simplified Chinese desktop may ship without a sound card.
+Keep the original `KIT\WIN95_10.CAB` on the private guest disk. To prepare
+a new local fixture, pass `--version 95 --installed <pre-sound disk>
+--sound-install 1` to `win9x-install.mjs` with the package, observer and a
+fresh run root as below. Use the normal private mouse tools. This mode
+runs Add New Hardware in Control Panel, selects Creative Labs Sound Blaster
+from the installed WAVE.INF and waits for the original safe power-off image.
+Use the resulting `installed` directory only after the combined editor
+and startup audio gate passes on a cold boot. No system hive is imported.
+
+Media checks accept `--profile early`, `win3`, `win9x` or `all`.
+Installation and continuation after warm restart need separate receipts.
 
 ## Windows 9x installation experiments
 
@@ -225,7 +178,7 @@ For a fresh directory disk run the following from the repository.
 ~~~cmd
 node test\integration\vdmboot\win9x-install.mjs -Version 95 ^
   -PackageRoot <package> -Observer build\.ninja\fixtures-x64\console-startup-observer.exe ^
-  -DosRoot <dos622> -Kit <prepared-source> -RunRoot build\current\setup95
+  -DosRoot <dos622> -Kit <prepared-source> -RunRoot Z:\ntvdm64\current\setup95
 ~~~
 
 Select 95, 98 or me. The test copies the starting DOS and the prepared kit
@@ -263,5 +216,5 @@ while testing firmware reads, checks the midnight flag, RTC, disk tables,
 extended memory, IRQ1 and INT 16h, then exercises text geometry and scroll.
 Keep the original DOS media read-only. For installed Windows 3.x checks,
 verify-win3.mjs accepts -BootRoot build/.ninja/addon to stage VDMBOOT.COM,
-VDMFAT.DLL and both matching 386 drivers on the private copy. Omit this
-option to retain the release and installed driver selection.
+VDMFAT.DLL and verify the installed mouse and 386 drivers against the selected
+package. No installed driver is replaced. Omit the option for assets/release.

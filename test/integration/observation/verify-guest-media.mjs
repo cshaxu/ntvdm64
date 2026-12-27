@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { hashFile } from '../../support/fixture-process.mjs';
-import { guestArchive, listGuestArchiveMembers, readVerifiedGuestArchiveMember } from './guest-archive.mjs';
+import { guestArchive, listGuestArchiveMembers, readVerifiedGuestArchiveMember } from '../../support/guest-archive.mjs';
 import { readObservationCsv } from './performance-evidence.mjs';
 
 const configurable = new Set(['system.ini', 'system32/autoexec.nt', 'system32/config.nt']);

@@ -1,3 +1,4 @@
+import { checkedPath } from '../../support/output-path.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
@@ -16,4 +17,4 @@ const result = fs.readFileSync(source, 'latin1').replace(/^([^\r\n]*)(\r\n|\n|\r
     return enhanced && /^\s*(mouse|device)\s*=\s*\*vmd\s*(;.*)?$/i.test(body) ? '' : line;
 });
 assert.equal(sections, 1, 'Expected one Win31 [386Enh] section');
-fs.writeFileSync(output, result, { encoding: 'latin1', flag: 'wx' });
+fs.writeFileSync(checkedPath(output), result, { encoding: 'latin1', flag: 'wx' });

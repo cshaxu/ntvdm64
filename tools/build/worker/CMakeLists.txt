@@ -41,6 +41,10 @@ add_custom_command(OUTPUT "${rpc}/rpc_management_c.c" "${rpc}/rpc_management.h"
 include(native-inputs.cmake)
 include(profiles.cmake)
 include(../SharedKvm.cmake)
+# WOW32 configures in a separate graph. Export the actual archive path
+# so a renamed Lib target cannot silently pick up a stale file.
+file(GENERATE OUTPUT "${CMAKE_BINARY_DIR}/wow32-lib-base.cmake"
+  CONTENT "set(worker_lib_base \"$<TARGET_FILE:lib-base>\")\n")
 include(softpc-sync.cmake)
 include(source-groups.cmake)
 include(units.cmake)

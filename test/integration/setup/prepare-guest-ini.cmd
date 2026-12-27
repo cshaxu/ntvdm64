@@ -11,7 +11,7 @@ if defined DRIVERS if not "%~4"=="31" if not "%~4"=="95" exit /b 2
 for %%I in ("%~dp0..\..\..") do set "ROOT=%%~fI"
 set "STAGE=%~f1"
 set "TASK=%~f3"
-for %%I in ("%STAGE%\..") do if /i not "%%~fI"=="O:\tmp\n64" node "%~dp0..\..\support\output-path.mjs" guest "%STAGE%" || exit /b 2
+node "%~dp0..\..\support\output-path.mjs" guest "%STAGE%" "%TASK%" || exit /b 2
 if not exist "%STAGE%\system.ini" exit /b 2
 if not defined DRIVERS if not exist "%STAGE%\.ntvdm64-test-stage.json" exit /b 2
 if defined DRIVERS if not exist "%STAGE%\.ntvdm64-guest-owner" exit /b 2

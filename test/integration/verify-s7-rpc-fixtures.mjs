@@ -1,73 +1,54 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { readPackageManifest } from '../support/package-manifest.mjs';
+import { rpcFixtureCases as cases } from './ntsrv/service-fixture-cases.mjs';
 import { once } from 'node:events';
 import fs from 'node:fs';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
-import { buildOwnedPath, fixtureOptions, hashFile, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
-import { requirePrivateDesktop, runtimePackageUsers } from './observation/runtime-package.mjs';
+import { buildOwnedPath, fixtureOptions, hashFile, runOwned, writeJson } from '../support/fixture-process.mjs';
+import { inspectPhysicalRuntimeStage, requirePrivateDesktop, runtimePackageUsers, verifiedPackageManifest }
+    from './observation/runtime-package.mjs';
 
-const workerCases = ['ntvwm-execution', 'ntvwm-public-startup', 'frontend-root-parent', 'admitted-vdm',
-    'frontend-io-fault', 'worker-console-exit'];
-const waits = new Set(['reply', 'connect', 'disconnect', 'loss', 'bootstrap'].map(name => 'rpc-wait-' + name));
-const workerOverrides = new Set(['admitted-vdm', 'frontend-io-fault', 'worker-console-exit']);
-const frontendFixtures = new Set(['startup-rejections', 'native-io-error', 'frontend-instances']);
-const brokerCases = ['bootstrap', ...frontendFixtures, 'native-worker-failure', 'native-completed-worker-loss',
-    'workerless-park', 'worker-loss-park'];
-const cases = {
-    client: 'frontend-request-client-test.exe',
-    'monitor-rpc': 'monitor-rpc-test.exe',
-    'native-command': 'basesrv-service-reservation-test.exe',
-    'native-registry': 'basesrv-service-reservation-test.exe',
-    ...Object.fromEntries([...workerCases, ...waits].map(name => [name, 'base-client-rpc-first-test.exe'])),
-    ...Object.fromEntries(brokerCases.map(name => [name, 'broker-frontend-bootstrap-test.exe']))
-};
-const siblings = ['run16.exe', 'ntsrv.exe', 'ntcon.exe', 'ntvdm.exe', 'ntvwm.exe', 'ntmon.exe', 'WOW32.DLL',
-    'VDMREDIR.DLL', 'NTVDMD.DLL', 'nthook32.dll', 'nthook64.dll'];
-const args = process.argv.slice(2);
-const { Observer, PackageRoot, ReportPrefix, Cases, Fixture } = fixtureOptions(['Observer', 'PackageRoot', 'ReportPrefix', 'Cases'], ['Fixture'], args);
-const selected = Cases.toLowerCase().split(',');
-assert(selected.every(name => Object.hasOwn(cases, name)) && selected.length === new Set(selected).size, 'Invalid RPC cases');
-assert(!Fixture || selected.every(name => waits.has(name)), 'Fixture override is for RPC wait cases only');
-const fixture = Fixture && fs.realpathSync(Fixture);
+const { Observer, PackageRoot, ReportPrefix } = fixtureOptions(['Observer', 'PackageRoot', 'ReportPrefix'], []);
 const observer = fs.realpathSync(Observer);
 const binary = fs.realpathSync(PackageRoot);
-const root = path.dirname(binary);
-assert.equal(path.basename(binary).toLowerCase(), 'system32', 'Supply the test package System32 directory');
-const parentPath = path.relative(fs.realpathSync(path.join(repo, 'build')), root);
-assert((parentPath && !path.isAbsolute(parentPath) && parentPath.split(path.sep)[0] !== '..') ||
-    (/^O:\\tmp\\n64\\[0-9a-f]$/i.test(root) && fs.lstatSync(path.join(root, '.ntvdm64-test-stage.json')).isFile()),
-    'Require a repository build package or an owned physical stage');
-const manifest = readPackageManifest(path.join(root, 'product-system32-manifest.json'));
-for (const {Name,Sha256} of manifest)
-    assert.equal(hashFile(path.join(binary, Name)).toLowerCase(), Sha256.toLowerCase(), Name);
+assert.equal(path.basename(binary).toLowerCase(), 'system32');
+const { root } = inspectPhysicalRuntimeStage(path.dirname(binary));
+const manifest = verifiedPackageManifest(root);
 const prefix = buildOwnedPath(ReportPrefix);
 requirePrivateDesktop(observer, prefix + '-environment.txt');
 
-async function casePackage(name, image) {
-    if (!workerOverrides.has(name) && !frontendFixtures.has(name) && !waits.has(name)) return binary;
-    const targetRoot = prefix + '-' + name + '-package';
-    fs.mkdirSync(targetRoot);
-    const target = path.join(targetRoot, 'system32');
+// Substitute only in owned child packages. The enclosing stage lease
+// reclaims the three immutable variants after the last observer exits.
+const replacements = {
+    'admitted-vdm': 'ntvdm', 'frontend-io-fault': 'ntvdm', 'worker-console-exit': 'ntvdm',
+    'startup-rejections': 'ntcon', 'native-io-error': 'ntvwm', 'frontend-instances': 'ntvwm'
+};
+const packages = new Map();
+function casePackage(name, image) {
+    const role = replacements[name];
+    if (!role) return binary;
+    if (packages.has(role)) return packages.get(role);
+    const sub = path.join(root, 'r-' + role);
+    const target = path.join(sub, 'system32');
+    fs.mkdirSync(sub);
     fs.mkdirSync(target);
-    const files = [...new Set([image, ...siblings])];
-    for (const file of files) {
-        const source = fixture && waits.has(name) && file === image ? fixture : path.join(binary, file);
+    for (const file of [image, ...manifest.map(item => item.name)]) {
+        const source = path.join(binary, file.toLowerCase() === role + '.exe' ? image : file);
         const output = path.join(target, file);
         fs.copyFileSync(source, output, fs.constants.COPYFILE_EXCL);
         assert.equal(hashFile(output), hashFile(source), 'Test package copy differs: ' + file);
     }
-    if (workerOverrides.has(name)) fs.copyFileSync(path.join(target, image), path.join(target, 'ntvdm.exe'));
+    packages.set(role, target);
     return target;
 }
 
 const rows = [];
-for (const name of selected) {
+for (const [name, fixture] of Object.entries(cases)) {
     const report = prefix + '-' + name + '.txt';
     assert(!fs.existsSync(report), 'Require fresh evidence: ' + report);
-    const directory = await casePackage(name, cases[name]);
-    const image = path.join(directory, cases[name]);
+    const directory = casePackage(name, fixture);
+    const image = path.join(directory, fixture);
     const broker = path.join(directory, 'ntsrv.exe');
     const packageRoot = path.dirname(directory);
     assert.equal(runtimePackageUsers(observer, packageRoot), '', 'Existing package user; no test ownership');
@@ -76,7 +57,7 @@ for (const name of selected) {
     let serviceExit;
     const env = { ...process.env, MVDM_OBSERVER_PRIVATE_DESKTOP: '1', MVDM_OBSERVER_OWN_JOB: '1' };
     try {
-        if (workerCases.includes(name) || waits.has(name)) {
+        if (fixture === 'base-client-rpc-first-test.exe') {
             service = spawn(broker, ['--id=' + process.pid], { windowsHide: true, stdio: 'ignore' });
             serviceExit = once(service, 'exit', { signal: AbortSignal.timeout(65000) });
             serviceExit.catch(() => {});
@@ -84,8 +65,8 @@ for (const name of selected) {
             // Allow service startup. The fixture must independently authenticate Connect.
             await delay(200);
         }
-        const wait = waits.has(name) ? name.slice('rpc-wait-'.length) : undefined;
-        const mode = wait ? ['--rpc-wait', wait] : name === 'native-registry' ? ['--native-worker'] :
+        const wait = name.startsWith('rpc-wait-') && name.slice('rpc-wait-'.length);
+        const mode = wait ? ['--rpc-wait', wait] :
             (['client', 'bootstrap', 'monitor-rpc'].includes(name) ? [] : ['--' + name]);
         if (service) mode.push('--id=' + process.pid);
         const result = await runOwned(observer, [image, directory, report, ...mode, '--observation-timeout-ms', '45000'], {

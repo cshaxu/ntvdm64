@@ -26,8 +26,9 @@
 %endmacro
 
 %macro audio_actions 2
- ; Match the existing MCI witness's startup settling interval. Windows can
- ; still own the wave device for its startup sound when the probe is loaded.
+ ; On 3.1 the editor pair has already finished. Wait only for the recorder.
+%if EDITOR_BOOT9X
+ ; Keep the Win9x startup sound settling interval.
  api 2,13
  mov [sound_tick-data],ax
 %%settle:
@@ -36,6 +37,7 @@
  sub ax,[sound_tick-data]
  cmp ax,5000
  jb %%settle
+%endif
  push ds
  push word %2 %+ _start-data
  push word 0

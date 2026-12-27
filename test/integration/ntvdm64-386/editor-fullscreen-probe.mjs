@@ -10,7 +10,7 @@ const enter=131073, escape=196609, ctrl=196612, alt=196613;
 const consoleKeys=new Map([[enter,13],[escape,27],[196611,16],[ctrl,17],[alt,18]]);
 
 export async function verifyEditorFullscreen({ probeRoot, frontend, desktop, prefix, blockingEditor,
-    threadSnapshot, windowedDos, binary }) {
+    threadSnapshot, windowedDos, binary, seed, win3 }) {
     const probe=path.join(probeRoot,'probe.exe'), hook=path.join(probeRoot,'mouse-hook.dll');
     let step=0;
     const invoke=async(file,args,log,overwrite=false)=>
@@ -44,6 +44,13 @@ export async function verifyEditorFullscreen({ probeRoot, frontend, desktop, pre
         await key(29,ctrl,0,0);
     }
     async function click(x,y) {
+        if(win3) {
+            // One sink acknowledgement per edge. The next frame proves the click.
+            const output=prefix+'-mouse-'+(++step)+'.txt';
+            assert.equal(await invoke(probe,[frontend,desktop,hook,'--mouse',
+                -4096,-4096,0,40,x,y,0,40,0,0,1,40,0,0,0,0,output],output+'.stdout'),0,output);
+            return;
+        }
         for (const move of [[-4096,-4096,0],[x,y,0],[0,0,1],[0,0,0]]) {
             const output=prefix+'-mouse-'+(++step)+'.txt';
             assert.equal(await invoke(probe,[frontend,desktop,hook,...move,output],output+'.stdout'),0,'Fullscreen mouse delivery failed');
@@ -112,7 +119,7 @@ export async function verifyEditorFullscreen({ probeRoot, frontend, desktop, pre
     }
     for(const round of [1,2]) {
         await chord();
-        await frame('text','full'+round);
+        await frame('text','full'+round,seed);
         await click(40,4);
         const until=performance.now()+5000;
         let text;
@@ -124,6 +131,7 @@ export async function verifyEditorFullscreen({ probeRoot, frontend, desktop, pre
         assert.match(text,menu,'Mouse click did not open fullscreen editor File menu');
         await key(1,escape,1,0);
         await key(1,escape,0,0);
+        if(seed)await frame('text','resumed'+round,seed);
         await chord();
         await frame('graphics','window'+round);
     }

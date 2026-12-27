@@ -32,7 +32,7 @@ static void check(machine_bytes payload,const char *args,unsigned fault,unsigned
     machine_set(cpu,UC_X86_REG_ES,BASE>>4);machine_set(cpu,UC_X86_REG_SS,BASE>>4);
     machine_set(cpu,UC_X86_REG_SP,0xfffe);
     UC(uc_hook_add(cpu,&hook,UC_HOOK_INTR,(void *)(uintptr_t)interrupt,&s,1,0));
-    UC(uc_emu_start(cpu,BASE+0x100,BASE+0x10000,1000000,100000));
+    machine_execute(cpu,BASE+0x100,BASE+0x10000, 1, 100000);
     CHECK(s.exited && s.result==result); if(result==64) CHECK(!s.sets); UC(uc_close(cpu));
 }
 void run_nlsset(machine_bytes payload)

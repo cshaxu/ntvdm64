@@ -1,3 +1,7 @@
+%define EDITOR_WIN95_FILES @EDITOR_WIN95_FILES@
+%if @EDITOR_MCI@
+%define W31_AUDIO 2
+%endif
 %define EDITOR_BOOT9X @EDITOR_BOOT9X@
 %define W9X_INDICATOR '@repo@/test/integration/observation/w9x-indicator.inc'
 %if @EDITOR_WIN30@

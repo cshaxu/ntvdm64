@@ -77,7 +77,7 @@ void run_mouse(machine_bytes payload)
     machine_set(cpu, UC_X86_REG_SS, 0x1000);
     machine_set(cpu, UC_X86_REG_SP, 0xfffe);
     UC(uc_hook_add(cpu, &hook, UC_HOOK_INTR, (void *)(uintptr_t)mouse_dos, &run, 1, 0));
-    UC(uc_emu_start(cpu, 0x10100, 0x20000, 2000000, 1000000));
+    machine_execute(cpu, 0x10100, 0x20000, 2, 1000000);
     printf("fixture exit=%d %s", run.status, run.message);
     CHECK(run.status == 0 && strstr(run.message, "PASS"));
     UC(uc_close(cpu));

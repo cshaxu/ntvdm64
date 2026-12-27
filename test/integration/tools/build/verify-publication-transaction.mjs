@@ -22,7 +22,7 @@ function setup(name) {
     fs.mkdirSync(destination);
     const args = ['-DSTAGE=' + stage, '-DDESTINATION=' + destination, '-DFILES=FIRST.EXE;SECOND.EXE',
         '-DRETIRE=OLD.EXE', '-P', publisher];
-    return { stage, destination, args, transaction: path.join(stage, 'publication-transaction') };
+    return { stage, destination, args, transaction: path.join(destination, '.ntvdm64-publication') };
 }
 function publish(args, code) {
     const result = spawnSync(cmake, args, { encoding: 'utf8', timeout: 30000 });
@@ -78,7 +78,7 @@ function publish(args, code) {
     console.log('PASS verified manifest refuses changed staged payload and commits exact bytes');
 }
 {
-    const {stage, destination, args} = setup('live-conflict');
+    const {stage, destination, args, transaction} = setup('live-conflict');
     const files = ['FIRST.EXE', ...Array.from({length: 10}, (_, i) => 'middle' + i + '.exe'), 'SECOND.EXE'];
     for (const name of files) write(path.join(stage, name), 'candidate-' + name);
     write(path.join(destination, 'FIRST.EXE'), 'original-first');
@@ -90,6 +90,7 @@ function publish(args, code) {
         try { value = read(first); }
         catch (error) { if (error.code === 'ENOENT') return; throw error; }
         if (value === 'candidate-FIRST.EXE') {
+            assert.equal(read(path.join(transaction, 'old', 'FIRST.EXE')), 'original-first');
             write(path.join(destination, 'SECOND.EXE'), 'second writer');
             inserted = true;
         }
@@ -109,14 +110,17 @@ function publish(args, code) {
         assert.match(log, /destination changed.*SECOND.EXE/);
         assert.equal(read(path.join(destination, 'FIRST.EXE')), 'original-first');
         assert.equal(read(path.join(destination, 'SECOND.EXE')), 'second writer');
+        assert(!fs.existsSync(transaction));
         assert(files.slice(1, -1).every(name => !fs.existsSync(path.join(destination, name))));
     } finally {
         watcher.close();
     }
     console.log('PASS mid-publication failure rolls back applied files and preserves the second writer');
 }
-{
-    const {destination, args, transaction} = setup('recover');
+for (const legacy of [false, true]) {
+    const fixture = setup(legacy ? 'recover-legacy' : 'recover');
+    const {destination, args} = fixture;
+    const transaction = legacy ? path.join(fixture.stage, 'publication-transaction') : fixture.transaction;
     fs.mkdirSync(path.join(transaction, 'old'), {recursive: true});
     fs.mkdirSync(path.join(transaction, 'new'));
     write(path.join(transaction, 'journal.txt'),

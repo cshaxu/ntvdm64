@@ -103,8 +103,9 @@ DWORD ntvwm_exe_console_guard_start(HWND window,ntvwm_exe_console_guard **out)
     ntvwm_exe_console_guard_stop(g);
     return error ? error : ERROR_OPERATION_ABORTED;
 }
-BOOL ntvwm_exe_console_quiescent(DWORD completed)
+BOOL ntvwm_exe_console_quiescent(DWORD completed,BOOL *occupied)
 {
+    if(occupied)*occupied=FALSE;
     DWORD *members,count,self=GetCurrentProcessId();
     if(lib_win32_process_observation_console_members_read(16,65536,0,&members,&count))return FALSE;
     BOOL found=FALSE,busy=FALSE;
@@ -115,7 +116,9 @@ BOOL ntvwm_exe_console_quiescent(DWORD completed)
         HANDLE peer=OpenProcess(SYNCHRONIZE,FALSE,id);
         if(!peer)busy=!id || GetLastError()!=ERROR_INVALID_PARAMETER;
         else{
-            busy=WaitForSingleObject(peer,0)!=WAIT_OBJECT_0;
+            DWORD wait=WaitForSingleObject(peer,0);
+            busy=wait!=WAIT_OBJECT_0;
+            if(occupied && wait==WAIT_TIMEOUT)*occupied=TRUE;
             CloseHandle(peer);
         }
     }

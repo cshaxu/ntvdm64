@@ -1,17 +1,21 @@
 import { execFile, spawn, spawnSync } from 'node:child_process';
 import { deflateRawSync, inflateRawSync } from 'node:zlib';
 import { promisify } from 'node:util';
+import { limitGates } from './gate-budget.mjs';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildOwnedPath, checkedPath, withScratchDirectory } from './output-path.mjs';
-export { buildOwnedPath, withScratchDirectory, scratchDirectory, shortRoot, shortScratch } from './output-path.mjs';
+import { current, workRoot, buildOwnedPath, checkedPath, withScratchDirectory } from './output-path.mjs';
+export { current, workRoot, buildOwnedPath, withScratchDirectory, scratchDirectory, shortRoot, shortScratch } from './output-path.mjs';
 
 export const repo = path.resolve(fileURLToPath(new URL('../../', import.meta.url)));
 
+// Non-interactive tools reuse the runner's stdin and capture both output streams.
+export const capturedTool = { stdio: [0, 'pipe', 'pipe'], windowsHide: true };
+
 // Direct Node probes and explicit logon environments can bypass the CMD entry.
-const scratch = checkedPath(path.join(repo, 'build/current'), { mkdir: true });
+const scratch = checkedPath(current, { mkdir: true });
 function tempPaths(env) {
     const candidate = env.TMP || env.TEMP || env.TMPDIR;
     let dir = scratch;
@@ -114,12 +118,12 @@ if (inherited) {
     }
 }
 
-export async function buildRunnerOptions() {
+export async function buildRunnerOptions(slots = 2) {
     const architectures = ['x86', 'x64'];
-    await prepareBuildEnvironments(architectures);
+    const prepared = await prepareBuildEnvironments(architectures, slots);
     const changes = [];
-    for (const arch of architectures) {
-        const env = await buildEnvironment(arch);
+    for (const [index, arch] of architectures.entries()) {
+        const env = prepared[index];
         const delta = Object.entries(env).filter(([name, value]) => process.env[name] !== value);
         const keys = new Set(Object.keys(env).map(name => name.toUpperCase()));
         for (const name of Object.keys(process.env)) {
@@ -136,10 +140,15 @@ export async function buildEnvironment(arch, setup = setupScript()) {
     const key = arch + ':' + setupKey(setup);
     if (!toolchains.has(key)) {
         const script = path.join(repo, 'tools/build/msvc.cmd');
-        const command = 'call ' + cmdLine(script, [arch, setup]).slice(1, -1) + ' >nul && set';
+        const args = [arch, setup];
+        if (process.env.NTVDM_CMAKE_BIN && process.env.NTVDM_TEMP_SCOPE && process.env.TEMP === scratch)
+            args.push('prepared');
+        const command = 'call ' + cmdLine(script, args).slice(1, -1) + ' >nul && set';
         toolchains.set(key, promisify(execFile)(process.env.ComSpec || 'cmd.exe',
             ['/d', '/u', '/v:off', '/c', command], {
                 cwd: repo, encoding: 'utf16le', windowsVerbatimArguments: true,
+                // VsDevCmd otherwise starts a detached PowerShell per architecture.
+                env: {...process.env, VSCMD_SKIP_SENDTELEMETRY: '1'},
                 windowsHide: true, timeout: 120000
             }).then(({ stdout }) => {
                 const env = {};
@@ -156,21 +165,100 @@ export async function buildEnvironment(arch, setup = setupScript()) {
 }
 
 // Only initialize toolchains concurrently. Graph writers still run in order.
-export async function prepareBuildEnvironments(architectures) {
-    const results = await Promise.allSettled([...new Set(architectures)].map(arch => buildEnvironment(arch)));
+export async function prepareBuildEnvironments(architectures, slots = 1) {
+    const prepare = limitGates(arch => buildEnvironment(arch), slots);
+    const results = await Promise.allSettled([...new Set(architectures)].map(arch => prepare(arch)));
     const errors = results.filter(result => result.status === 'rejected').map(result => result.reason);
     if (errors.length) throw new AggregateError(errors, 'MSVC setup failed');
+    return results.map(row => row.value);
 }
 
 // A consumer may reuse only the matching files from this delivery's completed build.
+const probes = (directory, names) => names.map(name => 'guest-probes/' + directory + '/' + name);
+const win16Files = probes('win16', ['PDCANCEL', 'PDGPROBE', 'RAWPROBE', 'THPROBE', 'WOACALL',
+    'DISCOVER', 'DCPROBE', 'DLGPROBE', 'CDLPROBE'].flatMap(name => [name + '.EXE', name + '.lst']));
+const nativePayloads = ['application-search-identity.exe', 'native-host-root-probe.exe',
+    'mixed-batch-cui.exe', 'mixed-batch-gui.exe'];
+const mouseTools = ['mouse-tools/mouse-hook.dll', 'mouse-tools/probe.exe', 'mouse-tools/surface.exe',
+    'mouse-tools/console-snapshot.exe'];
 const shared = new Map([
+    ['x86/console-input-batch', ['console-input-batch.exe']],
+    ['x86/guest-early', probes('early', ['WTIME.EXE'])],
+    ['x86/guest-vdmboot', probes('vdmboot', ['CHECK.COM', 'MOVE.COM', 'KERNEL8.COM', 'NATIVE.COM', 'PROBE.COM'])],
+    ['x86/guest-win3-box', probes('vdmboot', ['VX.COM'])],
+    ['x86/win3-pixel', probes('win31-matrix', ['PATINV.EXE'])],
+    ['x86/win3-modes', probes('win31-matrix', ['W31CHECK.EXE', 'M31CTX.COM', 'PROFILE.EXE', 'DDE.EXE', 'PATINV.EXE'])],
+    ['x64/win31-probe-paths', ['win31-probe-paths.exe']],
+    ['x86/drive-pe-return', [path.join(workRoot, 'private-drives/XPROOF.exe')]],
+    ['x64/drive-pe-return', [path.join(workRoot, 'private-drives/YPROOF.exe')]],
+    ['x64/private-mouse-tools', mouseTools],
+    ['x86/native-payload-probes', [...nativePayloads,
+        'console-prepend-native.exe', 'frontend-capability-inheritance.exe', 'wow-console-native.exe',
+        'native-guest-output.exe', 'native-guest-output.bat', 'unpaired-cui.exe', 'unpaired-gui.exe']],
+    ['x64/native-payload-probes', [...nativePayloads, 'console-handoff-pty.exe', ...mouseTools]],
     ['x64/guest-tree-copy', ['../build-tools/guest-tree-copy.exe']],
+    ['x64/serial-port-mask', ['serial-port-mask.exe']],
     ['x64/logon-environment', ['logon-environment.exe']],
     ['x64/audio-output-observer', ['audio-output-observer.exe']],
+    ...['x86', 'x64'].map(arch => [arch + '/native-vt-producer', ['native-vt-producer.exe']]),
+    ['x86/guest-forcedos', ['guest-probes/forcedos/DUAL.EXE', 'guest-probes/forcedos/PARENT.EXE',
+        'forcedos-parent.exe', 'guest-probes/generic-normal/GENHOST.DLL']],
+    ['x86/guest-command', probes('command', ['G7.COM', 'S2EXIT7.COM', 'TSR.COM', 'S2NZ.BAT', 'S2NN.BAT'])],
     ['x86/guest-video-int10', ['guest-probes/video-int10/VIDTST.COM']],
-    ['x86/guest-api', ['guest-probes/api/CTLPROBE.EXE']],
-    ['x86/win16-shell-probes', ['MEDPROBE.EXE', 'SBAUDIO.COM', 'CLIPREJ-49153.EXE',
-        'CLIPREJ-49154.EXE', 'CLIPREJ-49153-ole.EXE', 'CLIPREJ-49154-ole.EXE'].map(name => 'guest-probes/shell/' + name)]
+    ['x86/guest-dos-audio', ['guest-probes/dos-audio/SBAUDIO.COM']],
+    ['x86/guest-lfn', probes('lfn', ['LFNTEST.COM', 'LFNTEST.EXE'])],
+    ['x86/ccpu-alu-oracle', ['ccpu-alu-oracle.exe']],
+    ['x86/cpu-guest-probes', [
+        'guest-probes/system/SYSTST.COM', 'guest-probes/disks/D28.COM',
+        ...probes('cpu-integration', [
+            ...['Transfer', 'SignFlags', 'Control', 'BiosDispatch', 'DummyInt', 'VideoInvalid']
+                .flatMap(name => [name, name + '-negative']),
+            'SystemDevices-negative', 'DiskReset-negative', 'Alu', 'BitMemory', 'Mapping', 'CallReturn',
+            'RtcEntry', 'RtcAlarm', 'SlaveBios', 'PICIRQ', 'BATCH'
+        ].map(name => name + '.COM'))
+    ]],
+    ['x86/drive-ordered-command', [path.join(workRoot, 'private-drives/ORDER.exe')]],
+    ['x86/win95-lfncmp95', ['win95-lfncmp95/LFNTEST.EXE']],
+    ['x64/tabstop-reader', ['tabstop-reader.exe']],
+    ['x86/wow-reply-payload', ['wow-reply-payload.exe']],
+    ...[6, 70, 134, 31, 38, 262, 518, 1542].map(mask => {
+        const files = ['MSGSEND.EXE', 'MSGRECV.EXE', 'SEND.lst', 'RECV.lst'];
+        const prebuiltPeer = [6, 70, 134].includes(mask);
+        if (!prebuiltPeer) files.push('MSGHOST.DLL', 'MSGHOST.lib');
+        return ['x86/win16-message' + (prebuiltPeer ? '-guest-' : '-') + mask, probes('message/' + mask, files)];
+    }),
+    ['x86/guest-dos-api', probes('api', [
+        'FCBTEST.COM', 'O37.COM', 'MSTATE.COM', 'VDDIO.COM', 'CURSOR.COM', 'MCTEXT.COM', 'MCROUTE.COM',
+        'MCCOUNT.COM', 'MCVIDEO.COM', 'WMS7.COM', 'DEFAULTS.COM', 'AAA.TST', 'BBB.TST', 'CCC.TST'
+    ])],
+    ['x86/guest-profiles', probes('profiles', [
+        'DEM-NoDelete.COM', 'DEM-NoPressure.COM', 'DEM-Deleted.COM', 'WATCH.COM', 'LIFE.COM',
+        'LIFEFREE.COM', 'INT21-low.COM', 'INT21-high.COM', 'FATAL16.COM', 'FATAL32.COM',
+        'XMS-Boundaries.COM', 'XMS-Existing.COM', 'XMS-InvalidRange.COM', 'XMS-InvalidDescriptor.COM',
+        'VIDEO7-default.COM', 'VIDEO7-all.COM', 'GRID.COM', 'QUERY.COM', 'DRVTEST.COM', 'DRVOPEN.COM',
+        'DRVLFIO.COM', 'DRVADD.COM', 'DRVSUB.COM', 'DRVNAT.COM', 'DRVNHST.COM'
+    ])],
+    ['x86/guest-api', probes('api', ['CTLPROBE.EXE', 'KERNTEST.EXE', 'PALTEST.EXE', 'EMBTEST.EXE', 'TABTEST.EXE'])],
+    ['x86/win16-controls', [...probes('win16-controls', ['DIRP.EXE', 'GDIPROBE.EXE']),
+        ...probes('win16', ['WSKPROBE', 'Completion', 'Cancel', 'TaskLoss', 'AsyncSelect', 'AsyncSelectTaskLoss']
+            .flatMap(name => [name + '.EXE', name + '.lst']))]],
+    ['x86/win16-discovery', ['wow-discovery-peer.exe', ...win16Files]],
+    ['x86/win16-probes', [...win16Files, ...probes('win16', ['DDINIT.EXE', 'DDREG.EXE', 'DDREG-self.EXE',
+        'DDWORD.EXE', 'DDWORD-self.EXE', 'MMTPROBE.DLL', 'MMTPROB.EXE', 'TMRPROBE.EXE', 'MMTPROB-load.EXE',
+        'MMTPROB-mciole.EXE', 'MMTPROB-olesvr.EXE', 'MMTPROB-no-timer.EXE'])]],
+    ['x86/wow-multi-dialog', ['wow-multi-dialog.exe']],
+    ...['wow-sol-gameplay', 'wow-sol-options', 'wow-write-lifecycle'].map(name => ['x86/' + name, [name + '.exe']]),
+    ['x86/wow-idle-probes', ['wow-idle-workers.exe', 'wow-idle-tasks.exe',
+        ...['separate', 'shared'].flatMap(mode => probes('idle/' + mode, ['IDLPROBE.EXE', 'IDLPEER.EXE', 'first.lst', 'peer.lst']))]],
+    ...['normal', 'mismatch'].map(mode => ['x86/wow-generic-' + mode,
+        ['guest-probes/mine/generic.exe', 'guest-probes/generic-' + mode + '/GENHOST.DLL']]),
+    ['x86/wow-mine-probes', ['wow-mine-host.exe', 'wow-thread-snapshot.exe', 'guest-probes/mine/GENHOST.DLL',
+        ...probes('mine', ['generic', 'fault', 'shell', 'shell-ignore', 'shell-abort', 'shell-ignore-abort', 'child',
+            ...Array.from({ length: 32 }, (_, i) => 'dialog-' + (i + 1))].flatMap(name => [name + '.exe', name + '.lst']))]],
+    ['x86/win16-shell-probes', probes('shell', ['SHLPROBE.EXE', 'SHLCHILD.EXE', 'WORDPROB.EXE',
+        'CBTPROB.EXE', 'CBTPROB-stay.EXE', 'CARETPRB.EXE', 'CARHOST.DLL', 'KEYPROBE.EXE', 'S44BOP.COM',
+        'MEDPROBE.EXE', 'CLIPREJ-49153.EXE', 'CLIPREJ-49154.EXE', 'CLIPREJ-49153-ole.EXE',
+        'CLIPREJ-49154-ole.EXE'])]
 ]);
 
 export function fixtureReceipt(arch, target, result) {
@@ -178,7 +266,7 @@ export function fixtureReceipt(arch, target, result) {
     if (!files) return;
     if (result.exit !== 0) throw Error('Failed fixture graph: ' + arch);
     const root = path.join(repo, 'build/.ninja/fixtures-' + arch);
-    return { ...result, hashes: files.map(file => hashFile(path.join(root, file))) };
+    return { ...result, hashes: files.map(file => hashFile(path.resolve(root, file))) };
 }
 
 export function verifyFixtureReceipt(key, prior, current) {
@@ -187,14 +275,22 @@ export function verifyFixtureReceipt(key, prior, current) {
     return { ...prior, reused: key };
 }
 
-const prepared = JSON.parse(process.env.NTVDM_TEST_FIXTURES ?? '{}');
+const receipts = process.env.NTVDM_TEST_FIXTURES;
+const prepared = JSON.parse(receipts ?? '{}');
 delete process.env.NTVDM_TEST_FIXTURES;
+// A mixed suite may build the mouse tools transitively through the native
+// bundle. Use that graph's original hashes, never a new snapshot at use time.
+const bundle = prepared['x64/native-payload-probes'];
+if (bundle) prepared['x64/private-mouse-tools'] ??= {
+    ...bundle, hashes: mouseTools.map(file => bundle.hashes[shared.get('x64/native-payload-probes').indexOf(file)])
+};
 
 export async function buildFixture(args, options) {
-    const key = args.join('/');
-    const prior = args.length === 2 && shared.has(key) && prepared[key];
+    const key = args.length === 3 && ['win16-message', 'win16-message-guest'].includes(args[1])
+        ? args[0] + '/' + args[1] + '-' + args[2] : args.join('/');
+    const prior = shared.has(key) && prepared[key];
     if (prior) {
-        const current = fixtureReceipt(args[0], args[1], prior);
+        const current = fixtureReceipt(...key.split('/'), prior);
         const receipt = verifyFixtureReceipt(key, prior, current);
         fs.writeFileSync(checkedPath(options.stdout), JSON.stringify(receipt) + '\n', { flag: 'wx' });
         return receipt;
@@ -205,7 +301,7 @@ export async function buildFixture(args, options) {
 }
 
 export async function runOwned(file, args, {
-    stdin, stdout, stderr, overwrite = false, timeout = 60000, cwd = repo, windowsVerbatimArguments = false, env = process.env, signal, onSpawn
+    stdin, stdout, stderr, capture, overwrite = false, timeout = 60000, cwd = repo, windowsVerbatimArguments = false, env = process.env, signal, onSpawn, onMessage
 }) {
     signal?.throwIfAborted();
     // Select only the observed root launch, never rewrite nested command tails.
@@ -230,29 +326,40 @@ export async function runOwned(file, args, {
     if (inherited && file === process.execPath && env === process.env && args[0]?.endsWith('.mjs') &&
         path.resolve(args[0]).startsWith(path.join(repo, 'test') + path.sep)) {
         args = ['--import', import.meta.url, ...args];
-        env = { ...env, NTVDM_TEST_TOOLCHAINS: inherited };
+        env = { ...env, NTVDM_TEST_TOOLCHAINS: inherited, NTVDM_TEST_FIXTURES: receipts };
     }
     const started = new Date().toISOString();
     const flags = overwrite ? 'w' : 'wx';
-    checkedPath(stdout, { cache: true });
-    if (stderr !== undefined) checkedPath(stderr, { cache: true });
-    const output = fs.openSync(stdout, flags);
+    if (!capture) {
+        checkedPath(stdout, { cache: true });
+        if (stderr !== undefined) checkedPath(stderr, { cache: true });
+    }
+    const output = capture ? 'pipe' : fs.openSync(stdout, flags);
     let errorOutput;
     let input;
     let child;
     try {
-        if (stderr !== undefined) errorOutput = fs.openSync(stderr, flags);
+        if (capture) errorOutput = 'pipe';
+        else if (stderr !== undefined) errorOutput = fs.openSync(stderr, flags);
         if (stdin !== undefined) input = fs.openSync(stdin, 'r');
         if (env.TMP !== scratch || env.TEMP !== scratch || env.TMPDIR !== scratch)
             env = { ...env, ...tempPaths(env) };
         child = spawn(file, args, {
             cwd, env, windowsHide: true, windowsVerbatimArguments,
-            stdio: [input ?? 'ignore', output, errorOutput ?? output]
+            // The L0 parent supplies a null stdin. Reuse the descriptor when
+            // capturing both streams so Windows need not create a new console.
+            stdio: [input ?? (capture ? 0 : 'ignore'), output, errorOutput ?? output, ...(onMessage ? ['ipc'] : [])]
         });
     } finally {
         if (input !== undefined) fs.closeSync(input);
-        fs.closeSync(output);
-        if (errorOutput !== undefined) fs.closeSync(errorOutput);
+        if (!capture) fs.closeSync(output);
+        if (!capture && errorOutput !== undefined) fs.closeSync(errorOutput);
+    }
+    if (capture) {
+        for (const stream of ['stdout', 'stderr']) {
+            capture[stream] = '';
+            child[stream].setEncoding('utf8').on('data', chunk => { capture[stream] += chunk; });
+        }
     }
     return new Promise((resolve, reject) => {
         let failure;
@@ -269,6 +376,7 @@ export async function runOwned(file, args, {
             clearTimeout(timer);
             signal?.removeEventListener('abort', cancel);
         };
+        if (onMessage) child.once('message', message => onMessage(message, child));
         if (onSpawn) child.once('spawn', () => {
             try { onSpawn(child.pid); } catch (error) { stop(error); }
         });

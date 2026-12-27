@@ -2,12 +2,8 @@
 
 #include <cmdsvc.h>
 #include "compat/include/guest_fs.h"
+#include "compat/runtime/thread_lifecycle_interface.h"
 #include <stdint.h>
-
-PREDIRCOMPLETE_INFO cmdCheckStandardHandles(PVDMINFO info,
-    USHORT UNALIGNED *standard_handles);
-BOOL cmdCheckCopyForRedirection(PREDIRCOMPLETE_INFO info);
-VOID cmdGetStdHandle(VOID);
 
 BOOL fSoftpcRedirection;
 BOOL fSoftpcRedirectionOnShellOut;
@@ -57,6 +53,8 @@ BOOL compat_fs_DeleteFileA(LPCSTR name)
 
 UINT compat_guest_fs_get_temp_file_name_a(LPCSTR directory, LPCSTR prefix, UINT unique, LPSTR name)
 {
+    char temp[MAX_PATH];
+    if (!GetTempPathA(sizeof(temp), temp) || lstrcmpiA(directory, temp)) ExitProcess(11);
     return GetTempFileNameA(directory, prefix, unique, name);
 }
 
@@ -116,15 +114,21 @@ static int check_pipe(BOOL input)
     if (!WriteFile(input ? writer : file, "pipe", 4, &transferred, NULL) ||
         transferred != 4) return 0;
     if (input) CloseHandle(writer);
-    else SetEvent(redirection->ri_pPipeStdOut->hExitEvent);
+    else {
+        /* The actual completion call signals the writer and closes the thread
+         * handle. Only observe a duplicate, never touch the freed pipe. */
+        HANDLE observer;
+        if (!DuplicateHandle(GetCurrentProcess(), thread, GetCurrentProcess(),
+            &observer, 0, FALSE, DUPLICATE_SAME_ACCESS)) return 0;
+        if (!CloseHandle(file) || !cmdCheckCopyForRedirection(redirection, FALSE)) return 0;
+        thread = observer;
+    }
     if (WaitForSingleObject(thread, 5000) != WAIT_OBJECT_0 ||
         !GetExitCodeThread(thread, &code) || code != 0) return 0;
     if (!ReadFile(input ? file : reader, bytes, 4, &transferred, NULL) ||
         transferred != 4 || memcmp(bytes, "pipe", 4)) return 0;
-    CloseHandle(file);
-    if (!cmdCheckCopyForRedirection(redirection)) return 0;
-    if (!input) CloseHandle(reader);
-    return 1;
+    if (input) return CloseHandle(file) && cmdCheckCopyForRedirection(redirection, FALSE);
+    return CloseHandle(thread) && CloseHandle(reader);
 }
 
 int main(void)
@@ -140,9 +144,11 @@ int main(void)
         fixture_notification || fixture_notification_count != 1u)
         return 1;
 
-    information.StdIn = (HANDLE)(ULONG_PTR)0x7011u;
-    information.StdOut = (HANDLE)(ULONG_PTR)0x7012u;
-    information.StdErr = (HANDLE)(ULONG_PTR)0x7013u;
+    information.StdIn = CreateFileA("NUL", GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING, 0, NULL);
+    information.StdOut = CreateFileA("NUL", GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING, 0, NULL);
+    information.StdErr = CreateFileA("NUL", GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING, 0, NULL);
+    if (information.StdIn == INVALID_HANDLE_VALUE || information.StdOut == INVALID_HANDLE_VALUE ||
+        information.StdErr == INVALID_HANDLE_VALUE) return 2;
     redirection = cmdCheckStandardHandles(&information, &standard_handles);
     if (redirection == NULL || standard_handles != 7u ||
         !fSoftpcRedirection || !fixture_notification ||
@@ -157,9 +163,11 @@ int main(void)
         return 6;
     if (!expect_standard_handle(redirection, HANDLE_STDERR, information.StdErr))
         return 7;
-    if (!cmdCheckCopyForRedirection(redirection))
+    if (!cmdCheckCopyForRedirection(redirection, FALSE) ||
+        !CloseHandle(information.StdIn) || !CloseHandle(information.StdOut) || !CloseHandle(information.StdErr))
         return 8;
-    if (!check_pipe(FALSE) || !check_pipe(TRUE))
-        return 9;
+    if (!compat_runtime_thread_initialize()) return 9;
+    if (!check_pipe(FALSE)) return 10;
+    if (!check_pipe(TRUE)) return 12;
     return 0;
 }

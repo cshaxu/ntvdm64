@@ -97,7 +97,7 @@ completion:
     mov byte [completed], 1
     retf
 
-pipe_name       db '\\NEKOGP4\PIPE\NTPTEST', 0
+pipe_name       db '\\.\PIPE\NTPTEST', 0
 write_data      db 'PING'
 success_message db 'ASYNC-WRITE-OK', 13, 10
 success_message_end:

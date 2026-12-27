@@ -16,21 +16,6 @@ static const common_frontend_key forged_frontend={0x7fffffff,0x7fffffff};
 #include "common/base-srv/management_client_interface.h"
 #include "common/protocol/management_interface.h"
 
-/* Adversarial peers still need a complete coherent package: RPC identity is
- * validated before the broker or its test replacement can bind. */
-static BOOL copy_package_siblings(PCWSTR source,PCWSTR destination)
-{
-    static const WCHAR *const names[]={L"run16.exe",L"ntsrv.exe",L"ntcon.exe",
-        L"ntvdm.exe",L"ntvwm.exe",L"ntmon.exe",L"WOW32.DLL",L"VDMREDIR.DLL",
-        L"NTVDMD.DLL",L"nthook32.dll",L"nthook64.dll"};
-    WCHAR input[MAX_PATH],output[MAX_PATH];size_t i;
-    for(i=0;i<ARRAYSIZE(names);++i) {
-        if(swprintf_s(input,ARRAYSIZE(input),L"%ls%ls",source,names[i])<0 ||
-           swprintf_s(output,ARRAYSIZE(output),L"%ls\\%ls",destination,names[i])<0 ||
-           !CopyFileW(input,output,FALSE))return FALSE;
-    }
-    return TRUE;
-}
 static int identity_role(PCWSTR label)
 {
     WCHAR text[64],*end;HANDLE owner=NULL,capability;
@@ -70,9 +55,7 @@ static void stop_broker(PROCESS_INFORMATION *broker)
     }
     ZeroMemory(broker,sizeof(*broker));
 }
-/* Test-only sibling provider. Production StartFrontend has no caller-selected
- * executable: the fixture broker lives in an isolated build package whose
- * trusted sibling ntcon.exe is this controlled adversarial executable. */
+/* The runner stages this fixture as ntcon.exe in its own package. */
 static int rejected_peer(HANDLE caller,HANDLE capability)
 {
     WCHAR mode[24];HANDLE probe=NULL,remote=NULL;DWORD error;
@@ -109,26 +92,11 @@ static int rejected_peer(HANDLE caller,HANDLE capability)
     common_base_srv_client_disconnect_current();
     CloseHandle(caller);CloseHandle(capability);return (int)error;
 }
-static int startup_failures(void)
+static int startup_failures(PCWSTR image)
 {
     static const WCHAR *modes[]={L"status",L"unregistered",L"capability"};
-    WCHAR self[MAX_PATH],source[MAX_PATH],package[MAX_PATH],image[MAX_PATH],*slash;
     PROCESS_INFORMATION broker={0};HANDLE root=NULL,cap=NULL,restored=NULL;
     DWORD error,i,before=0,after=0;int failed=1;
-    if(!GetModuleFileNameW(NULL,self,ARRAYSIZE(self)) || !wcsstr(self,L"\\build\\"))return 84;
-    wcscpy_s(source,ARRAYSIZE(source),self);slash=wcsrchr(source,L'\\');if(!slash)return 84;slash[1]=0;
-    swprintf_s(package,ARRAYSIZE(package),L"%lsbootstrap-rejections",source);
-    if(!CreateDirectoryW(package,NULL) && GetLastError()!=ERROR_ALREADY_EXISTS)return 84;
-    /* The real service derives its package root from a system32 executable.
-     * Keep the rejection-provider substitute at that same layout boundary. */
-    wcscat_s(package,ARRAYSIZE(package),L"\\system32");
-    if(!CreateDirectoryW(package,NULL) && GetLastError()!=ERROR_ALREADY_EXISTS)return 84;
-    if(!copy_package_siblings(source,package))return 84;
-    swprintf_s(image,ARRAYSIZE(image),L"%ls\\ntcon.exe",package);
-    if(!CopyFileW(self,image,FALSE))return 84;
-    wcscat_s(source,ARRAYSIZE(source),L"ntsrv.exe");
-    swprintf_s(image,ARRAYSIZE(image),L"%ls\\ntsrv.exe",package);
-    if(!CopyFileW(source,image,FALSE))return 84;
     error=common_base_srv_client_connect_current();
     if(error!=RPC_S_SERVER_UNAVAILABLE){printf("FAIL existing broker/status=%lu\n",error);goto done;}
     for(i=0;i<ARRAYSIZE(modes);++i) {
@@ -334,7 +302,7 @@ static DWORD vm_host_begin(vm_host_fixture *fixture)
 }
 static DWORD vm_host_retire_first(vm_host_fixture *fixture)
 {
-    common_protocol_frontend_location replacement;
+    common_protocol_frontend_location replacement={0};
     HANDLE origin=NULL,execution=NULL;
     DWORD error=ntvdm_exe_vm_host_retire(fixture->host,&fixture->first);
     if(!error && ntvdm_exe_vm_host_launch_context(fixture->host,&fixture->first,&origin,&execution)!=ERROR_NOT_FOUND)error=ERROR_INVALID_DATA;
@@ -401,26 +369,10 @@ static int result_worker(void)
     if(frontend)CloseHandle(frontend);if(receipt)CloseHandle(receipt);
     common_codec_native_launch_free(&packet);common_base_srv_client_disconnect_current();return (int)error;
 }
-static int native_io_error(BOOL instances)
+static int native_io_error(PCWSTR image,BOOL instances)
 {
-    WCHAR self[MAX_PATH],source[MAX_PATH],directory[MAX_PATH],image[MAX_PATH],*slash;
     PROCESS_INFORMATION broker={0};HANDLE worker=NULL,root=NULL,capability=NULL,restored=NULL;
     DWORD error;const char *stage="connect";int failed=1;
-    if(!GetModuleFileNameW(NULL,self,ARRAYSIZE(self)) || !wcsstr(self,L"\\build\\"))return 84;
-    wcscpy_s(source,ARRAYSIZE(source),self);slash=wcsrchr(source,L'\\');if(!slash)return 84;slash[1]=0;
-    swprintf_s(directory,ARRAYSIZE(directory),instances ? L"%lsfrontend-instances" : L"%lsnative-result",source);
-    if(!CreateDirectoryW(directory,NULL))return 84;
-    wcscat_s(directory,ARRAYSIZE(directory),L"\\system32");
-    if(!CreateDirectoryW(directory,NULL))return 84;
-    if(!copy_package_siblings(source,directory))return 84;
-    swprintf_s(image,ARRAYSIZE(image),L"%ls\\ntvwm.exe",directory);
-    if(!CopyFileW(self,image,FALSE))return 84;
-    wcscat_s(source,ARRAYSIZE(source),L"ntcon.exe");
-    swprintf_s(image,ARRAYSIZE(image),L"%ls\\ntcon.exe",directory);
-    if(!CopyFileW(source,image,FALSE))return 84;
-    slash=wcsrchr(source,L'\\');wcscpy_s(slash+1,ARRAYSIZE(source)-(size_t)(slash+1-source),L"ntsrv.exe");
-    swprintf_s(image,ARRAYSIZE(image),L"%ls\\ntsrv.exe",directory);
-    if(!CopyFileW(source,image,FALSE))return 84;
     error=common_base_srv_client_connect_current();
     if(error!=RPC_S_SERVER_UNAVAILABLE)goto done;
     if(instances)SetEnvironmentVariableW(L"T477_FRONTEND_INSTANCE_FIXTURE",L"1");
@@ -460,16 +412,16 @@ int wmain(int argc,WCHAR **argv)
     HANDLE root=NULL,capability=NULL,restored=NULL,fake=NULL,owner=NULL,worker=NULL;
     DWORD error,result=0,generation=0,i;int failed=1;
     if(argc==2 && !wcscmp(argv[1],L"--cui-worker"))return result_worker();
-    if(argc==2 && !wcscmp(argv[1],L"--frontend-instances"))return native_io_error(TRUE);
-    if(argc==2 && !wcscmp(argv[1],L"--native-io-error"))return native_io_error(FALSE);
     if(argc==6 && !wcscmp(argv[1],L"--session"))return rejected_peer(
         (HANDLE)(UINT_PTR)wcstoul(argv[2],NULL,16),(HANDLE)(UINT_PTR)wcstoul(argv[3],NULL,16));
     if(argc==3 && !wcscmp(argv[1],L"--identity"))return identity_role(argv[2]);
-    if(argc==2 && !wcscmp(argv[1],L"--startup-rejections"))return startup_failures();
-    error=common_base_srv_client_connect_current();
-    if(error!=RPC_S_SERVER_UNAVAILABLE){printf("FAIL existing broker/status=%lu\n",error);goto done;}
     if(!GetModuleFileNameW(NULL,image,ARRAYSIZE(image)) || !(slash=wcsrchr(image,L'\\')))goto done;
     if(wcscpy_s(slash+1,ARRAYSIZE(image)-(size_t)(slash+1-image),L"ntsrv.exe"))goto done;
+    if(argc==2 && !wcscmp(argv[1],L"--startup-rejections"))return startup_failures(image);
+    if(argc==2 && !wcscmp(argv[1],L"--frontend-instances"))return native_io_error(image,TRUE);
+    if(argc==2 && !wcscmp(argv[1],L"--native-io-error"))return native_io_error(image,FALSE);
+    error=common_base_srv_client_connect_current();
+    if(error!=RPC_S_SERVER_UNAVAILABLE){printf("FAIL existing broker/status=%lu\n",error);goto done;}
     swprintf_s(command,ARRAYSIZE(command),L"\"%ls\" --id=%lu",image,common_base_srv_broker_run16_id);
     if(!CreateProcessW(image,command,NULL,NULL,FALSE,CREATE_NO_WINDOW,NULL,NULL,&startup,&broker)) {
         printf("FAIL broker CreateProcess=%lu image=%ls\n",GetLastError(),image);goto done;

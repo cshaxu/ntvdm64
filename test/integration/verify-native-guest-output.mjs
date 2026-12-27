@@ -4,15 +4,17 @@ import path from 'node:path';
 import { buildFixture, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
 import { requirePrivateDesktop, saveRuntimeManifest, withPhysicalRuntimeStage } from './observation/runtime-package.mjs';
 
-const { Observer, PackageRoot, BuildRoot, TraceHandoff = '0' } =
-    fixtureOptions(['Observer', 'PackageRoot', 'BuildRoot'], ['TraceHandoff']);
+const { Observer, PackageRoot, BuildRoot, FixtureRoot, TraceHandoff = '0' } =
+    fixtureOptions(['Observer', 'PackageRoot', 'BuildRoot'], ['FixtureRoot', 'TraceHandoff']);
 assert(/^[01]$/.test(TraceHandoff), 'Expected --trace-handoff 0 or 1');
 const out = freshEvidence('BuildRoot', ['--build-root', path.resolve(repo, BuildRoot)]);
 const observer = fs.realpathSync(Observer);
 requirePrivateDesktop(observer, path.join(out, 'environment.txt'));
-const build = await buildFixture(['x86', 'native-guest-output'], { stdout: path.join(out, 'build.log') });
-assert.equal(build.exit, 0, 'Native output fixture build failed');
-const cache = path.join(repo, 'build/.ninja/fixtures-x86');
+if (!FixtureRoot) {
+    const build = await buildFixture(['x86', 'native-guest-output'], { stdout: path.join(out, 'build.log') });
+    assert.equal(build.exit, 0, 'Native output fixture build failed');
+}
+const cache = FixtureRoot ?? path.join(repo, 'build/.ninja/fixtures-x86');
 const inputs = ['EXE', 'BAT'].map(extension => {
     const name = 'CG.' + extension;
     const file = path.join(out, name);

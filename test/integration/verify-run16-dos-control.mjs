@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { fixtureOptions, freshEvidence, hashFile, runOwned, writeJson } from '../support/fixture-process.mjs';
-import { verifiedGuestCommandBanner } from './observation/guest-archive.mjs';
+import { verifiedGuestCommandBanner } from '../support/guest-archive.mjs';
 import { requirePrivateDesktop, saveRuntimeManifest, withReadOnlyRuntime } from './observation/runtime-package.mjs';
 
 const { Observer, PackageRoot, LogRoot } = fixtureOptions(['Observer', 'PackageRoot', 'LogRoot']);
@@ -28,10 +28,14 @@ for (const [control, expected] of [['c', 0], ['break', 1]]) {
         assert.equal(result.exit, 0, 'Control observer failed: ' + control);
         assert.equal(fs.readFileSync(report + '.generated-control.txt', 'utf8').trim(), 'generated-control=' + expected);
         const status = fs.readFileSync(report, 'utf8').split(/\r?\n/);
-        for (const line of ['result=exited', 'exit=0x00000001', 'scripted-console-input=delivered',
-            'scripted-console-input-remaining=0']) {
+        for (const line of ['result=exited', 'exit=0x00000001', 'scripted-console-input=delivered']) {
             assert(status.includes(line), 'COMMAND did not consume input and exit: ' + line);
         }
+        // Restoring the physical Console can queue WINDOW_BUFFER_SIZE_EVENT.
+        // Every residual record must be accounted for, with no key left.
+        const remaining = status.find(line => line.startsWith('scripted-console-input-remaining='));
+        assert.equal(remaining, 'scripted-console-input-remaining=' +
+            status.filter(line => line === 'remaining-event=4').length);
         const screen = fs.readFileSync(report + '.console.txt', 'utf8');
         const compact = screen.replace(/\s/g, '');
         assert(screen.includes(banner), 'Missing original COMMAND banner');

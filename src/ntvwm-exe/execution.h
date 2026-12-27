@@ -14,7 +14,7 @@ typedef struct ntvwm_exe_executions {
 DWORD ntvwm_exe_begin_io(ntvwm_exe_carrier_t *,HANDLE);
 void ntvwm_exe_release_launch(ntvwm_exe_carrier_t *);
 DWORD ntvwm_exe_resume_io(ntvwm_exe_carrier_t *,HANDLE);
-DWORD ntvwm_exe_end_io(ntvwm_exe_carrier_t *,DWORD);
+DWORD ntvwm_exe_end_io(ntvwm_exe_carrier_t *,DWORD,BOOL);
 void ntvwm_exe_worker_fault(ntvwm_exe_carrier_t *,DWORD);
 
 DWORD ntvwm_exe_executions_open(ntvwm_exe_executions *,ntvwm_exe_carrier_t *);

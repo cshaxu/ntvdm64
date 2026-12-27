@@ -11,7 +11,9 @@ static int compat_redirector_test_native_enum_status(void)
 {
     LPBYTE native=NULL;
     DWORD read=0,total=0;
+    ULONGLONG start=GetTickCount64();
     DWORD status=NetServerEnum(NULL,100,&native,1024,&read,&total,SV_TYPE_ALL,NULL,NULL);
+    printf("LOCAL_ENUM_MS=%llu\n",GetTickCount64()-start);
     if(native)NetApiBufferFree(native);
     printf("LOCAL_ENUM_STATUS=%lu\n",status);
     return 0;

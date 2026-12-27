@@ -1,3 +1,10 @@
+import { execFileSync } from 'node:child_process';
+
+export function productionPaths(cwd, env = process.env) {
+    return execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard', '--', 'src/'],
+        {cwd, env, encoding: 'utf8'}).split('\0');
+}
+
 const packageProviders = new Map([
     ['mvdm-templates', {lane: 'native-contracts', profile: 'ccpu-shared-xp-video',
         case: 'cvidc-vector-binding-fixture'}],
@@ -6,8 +13,8 @@ const packageProviders = new Map([
     ['vjoy-dll', {lane: 'native-contracts', profile: 'vjoy-gameport', case: 'vjoy-gameport-test'}]
 ]);
 
-export function unitComponentCoverage(trackedPaths, cases, include = () => true) {
-    const owners = new Set(trackedPaths.map(file => file.split('/'))
+export function unitComponentCoverage(paths, cases, include = () => true) {
+    const owners = new Set(paths.map(file => file.split('/'))
         .filter(parts => parts[0] === 'src' && parts.length > 2).map(parts => parts[1]));
     const direct = new Map(), witnesses = new Map(), unknown = new Set();
     for (const item of cases) {

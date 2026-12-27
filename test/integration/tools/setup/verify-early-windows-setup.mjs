@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createGuestInstall, freshGuestProbePath, removeGuestProbeCopy } from '../../prepare-guest-probe-copy.mjs';
-import { fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../../../support/fixture-process.mjs';
+import { fixtureOptions, freshEvidence, hashFile as hash, repo, runOwned, writeJson } from '../../../support/fixture-process.mjs';
 
 const { Version = '101', ToolRoot, BuildRoot } = fixtureOptions(['BuildRoot'], ['ToolRoot', 'Version']);
 assert(['101', '203'].includes(Version), 'Expected Win101 or Win203');
@@ -13,7 +13,6 @@ assert(path.join(out, 'm/PATCH/TEMP/CONFIG.NT').length <= 63, 'Use a short physi
 const display = Version === '101' ? '1.01' : '2.03';
 const kernel = Version === '101' ? 'WIN100' : 'WIN200';
 const helpers = ['HASH.EXE', 'INI.EXE', 'PEHOOK16.EXE', 'PH16HLPR.CMD', 'PIF.EXE', 'SETUP.CMD', 'SETVER.EXE', 'WIN.CMD'];
-const hash = file => hashFile(file);
 const read = file => fs.readFileSync(file, 'utf8');
 const exists = file => fs.existsSync(file);
 const results = [];
@@ -45,8 +44,9 @@ async function batch(label, script, input, expected, env) {
 async function viewPif(guestPatch, label, file, row) {
     const lines = (await run(label, path.join(release, 'PIF.EXE'), ['show', file])).split(/\r?\n/);
     for (const expected of [row, 'DIRECTORY=' + path.dirname(guestPatch), 'ARGUMENTS=', 'CHECKSUM=VALID',
-        'STANDARD.CLOSE_ON_EXIT=YES', 'CONFIG=' + path.join(guestPatch, 'CONFIG.NT'),
+        'STANDARD.MS_FLAGS=0x10', 'STANDARD.CLOSE_ON_EXIT=YES', 'CONFIG=' + path.join(guestPatch, 'CONFIG.NT'),
         'AUTOEXEC=' + path.join(guestPatch, 'AUTOEXEC.NT')]) assert(lines.includes(expected), expected);
+    return fs.readFileSync(file);
 }
 function media(name) {
     const directory = path.join(out, name);
@@ -60,11 +60,13 @@ function media(name) {
 function patchMedia(label, command, source, expected = 0) {
     return batch(label, path.join(tool, command + '.CMD'), source + '\r\n\r\n\r\n', expected);
 }
+const bin = path.join(out, 'fbin');
+fs.mkdirSync(bin);
+fs.writeFileSync(path.join(bin, 'COMMAND.COM'), 'Presence-only COMMAND fixture');
 async function setup(label, source, install, expected) {
-    const bin = path.join(out, 'fbin');
-    fs.mkdirSync(bin, { recursive: true });
-    fs.writeFileSync(path.join(bin, 'COMMAND.COM'), 'Presence-only COMMAND fixture');
     const fake = path.join(bin, 'run16.cmd');
+    const profile = path.join(bin, label + '.nt');
+    const setupPif = path.join(bin, label + '.pif');
     fs.writeFileSync(fake, [
         '@echo off',
         'if /i "%~x1"==".EXE" (',
@@ -74,9 +76,8 @@ async function setup(label, source, install, expected) {
         ' echo SETVER-CONFIGURED>' + quote(path.join(install, 'setver-command.txt')),
         ' exit /b 0',
         ')',
-        'if not exist "%~1" exit /b 91',
-        'if not exist "%~dp1CONFIG.NT" exit /b 93',
-        '"%SystemRoot%\\System32\\findstr.exe" /r /i /c:"^[ ]*dosonly[ ]*$" "%~dp1CONFIG.NT" >nul && exit /b 92',
+        'copy /b "%~1" ' + quote(setupPif) + ' >nul || exit /b 91',
+        'copy /b "%~dp1CONFIG.NT" ' + quote(profile) + ' >nul || exit /b 93',
         'if not "' + expected + '"=="0" exit /b ' + expected,
         'mkdir ' + quote(install) + ' >nul 2>nul',
         'echo [windows]>' + quote(path.join(install, 'WIN.INI')),
@@ -87,11 +88,15 @@ async function setup(label, source, install, expected) {
     await batch(label, path.join(source, 'PATCH/SETUP.CMD'), (expected === 0 ? install : '') + '\r\n\r\n', expected, {
         ...process.env, PATH: bin + ';' + process.env.PATH, RUN16: fake
     });
+    assertConfig(profile, false, true);
+    if (label === 'setup')
+        await viewPif(path.join(source, 'PATCH'), 'setup-pif', setupPif, 'PROGRAM=' + path.join(source, 'SETUP.EXE'));
 }
 function assertConfig(file, dosonly, realMode = false) {
     const config = read(file);
     assert.equal(/^ *dosonly\s*$/im.test(config), dosonly);
     assert.match(config, /^\s*device=.*SETVER\.EXE\s*$/im);
+    assert.match(config, Version === '101' ? /^files=128\s*$/im : /^files=20\s*$/im);
     if (realMode) assert.doesNotMatch(config, /\.386/i);
 }
 
@@ -144,8 +149,9 @@ await withInstall(async install => {
     checkLayout();
     assertConfig(path.join(guestPatch, 'CONFIG.NT'), false);
     const chosenPif = path.join(guestPatch, 'WIN.PIF');
-    await viewPif(guestPatch, 'installed-pif', chosenPif, 'PROGRAM=' + path.join(install, 'WIN.COM'));
-    await viewPif(guestPatch, 'installed-pehost', path.join(install, 'PEHOST.PIF'), 'PROGRAM=' + path.join(out, 'fbin/COMMAND.COM'));
+    const pehost = path.join(install, 'PEHOST.PIF');
+    const winProfile = await viewPif(guestPatch, 'installed-pif', chosenPif, 'PROGRAM=' + path.join(install, 'WIN.COM'));
+    await viewPif(guestPatch, 'installed-pehost', pehost, 'PROGRAM=' + path.join(bin, 'COMMAND.COM'));
     assert.equal(hash(path.join(guestPatch, 'ph16hlpr.cmd')), hash(path.join(patch, 'ph16hlpr.cmd')));
     const launcher = path.join(guestPatch, 'WIN.CMD');
     assert.match(read(launcher), /^call "%RUN16%" /im);
@@ -164,11 +170,13 @@ await withInstall(async install => {
         quote(install) + ' ' + quote(path.join(launchBin, 'run16.exe')) + '\n');
     await batch('upgrade-startup', upgrade, '', 0, launchEnv);
     assert.match(read(winIni), /^run=KEEP\.EXE PEHOOK16\.EXE\s*$/im);
+    const hostProfile = await viewPif(guestPatch, 'upgrade-pehost', pehost, 'PROGRAM=' + path.join(launchBin, 'COMMAND.COM'));
+    // DOSONLY changes CONFIG.NT only. Every regenerated PIF must match its verified profile byte for byte.
     for (const [index, option] of ['', '0', '1', '0'].entries()) {
         await batch('launch-' + index, launcher, option + '\r\n', 0, launchEnv);
         assertConfig(path.join(guestPatch, 'CONFIG.NT'), option === '1', true);
-        await viewPif(guestPatch, 'launch-pif-' + index, chosenPif, 'PROGRAM=' + path.join(install, 'WIN.COM'));
-        await viewPif(guestPatch, 'pehost-' + index, path.join(install, 'PEHOST.PIF'), 'PROGRAM=' + path.join(launchBin, 'COMMAND.COM'));
+        assert.deepEqual(fs.readFileSync(chosenPif), winProfile, 'launch-pif-' + index);
+        assert.deepEqual(fs.readFileSync(pehost), hostProfile, 'pehost-' + index);
         checkLayout();
         assert(!exists(path.join(guestPatch, 'WINCFG')));
     }

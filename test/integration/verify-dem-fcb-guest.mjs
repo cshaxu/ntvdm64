@@ -8,7 +8,7 @@ const { RuntimeRoot, Observer, OutputRoot } = fixtureOptions(['RuntimeRoot', 'Ob
 const out = freshEvidence('OutputRoot', ['--output-root', path.resolve(repo, OutputRoot)]);
 const observer = fs.realpathSync(Observer);
 requirePrivateDesktop(observer, path.join(out, 'environment.txt'));
-const built = await buildFixture(['x86', 'guest-api'], { stdout: path.join(out, 'build.log') });
+const built = await buildFixture(['x86', 'guest-dos-api'], { stdout: path.join(out, 'build.log') });
 assert.equal(built.exit, 0, 'FCB guest probe assembly failed');
 const cache = path.join(repo, 'build/.ninja/fixtures-x86/guest-probes/api');
 const inputs = ['FCBTEST.COM', 'AAA.TST', 'BBB.TST', 'CCC.TST']

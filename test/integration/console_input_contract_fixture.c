@@ -5,6 +5,7 @@
 
 #include "common/base-srv/base_rpc_client_interface.h"
 #include "conapi.h"
+#include "conroute.h"
 #include "compat/include/console_input.h"
 #include "ntvdm-exe/session/session.h"
 #include "compat/include/mvdm_softpc_text_video.h"
@@ -26,27 +27,6 @@ static const mvdm_text_video_provider text_route = {
 /* Match the original non-MONITOR nt_cga.c TEXT_INCVAL, not host width.
  * The source-contract verifier checks this against the selected painter. */
 enum { SOFTPC_TEXT_CELL_BYTES = 4 };
-
-static int verify_blocking_input(HANDLE input)
-{
-    INPUT_RECORD supplied[2] = {0}, delivered[2];
-    DWORD written, read;
-    supplied[0].EventType = KEY_EVENT;
-    supplied[0].Event.KeyEvent.bKeyDown = TRUE;
-    supplied[0].Event.KeyEvent.wVirtualKeyCode = VK_RETURN;
-    supplied[0].Event.KeyEvent.dwControlKeyState = LEFT_ALT_PRESSED;
-    supplied[1].EventType = KEY_EVENT;
-    supplied[1].Event.KeyEvent.bKeyDown = TRUE;
-    supplied[1].Event.KeyEvent.wVirtualKeyCode = 'A';
-    if (!FlushConsoleInputBuffer(input) ||
-        !WriteConsoleInputW(input, supplied, 2u, &written) || written != 2u ||
-        !compat_console_read_input(input,delivered,2u,&read)) return 51;
-    if (read != 2u || delivered[0].EventType != KEY_EVENT ||
-        delivered[0].Event.KeyEvent.wVirtualKeyCode != VK_RETURN ||
-        delivered[1].EventType != KEY_EVENT ||
-        delivered[1].Event.KeyEvent.wVirtualKeyCode != 'A') return 52;
-    return 0;
-}
 
 static int verify_text_plane(ntvdm_exe_session *owner, HANDLE output)
 {
@@ -149,11 +129,6 @@ int main(void)
     char text_result[2] = { 0, 0 };
     DWORD text_read = 0u;
     INPUT_RECORD queued[NTVDM_PC_INPUT_RECORDS];
-    INPUT_RECORD tail = { 0 };
-    INPUT_RECORD front = { 0 };
-    INPUT_RECORD alt_down = { 0 };
-    INPUT_RECORD alt_up = { 0 };
-    INPUT_RECORD key = { 0 };
     uint32_t text_columns, text_rows, text_capacity;
     int text_check;
 
@@ -204,11 +179,11 @@ int main(void)
     if (VDMConsoleOperation(0xffffffffu, &state) ||
         GetLastError() != ERROR_CALL_NOT_IMPLEMENTED) return 2;
     if (ShowConsoleCursor(INVALID_HANDLE_VALUE, TRUE) != -1) return 3;
-    /* This private NT4 graphics-buffer operation must not claim a public
-     * Console palette implementation.  Keep it before the interactive-input
-     * guard so a pipe-hosted run still proves this exact negative contract. */
+    /* The DIB provider implements palette changes only on its own surface.
+     * Reject an unrelated handle without entering GDI or touching LastError. */
+    SetLastError(ERROR_BAD_ARGUMENTS);
     if (SetConsolePalette(INVALID_HANDLE_VALUE, NULL, 7u) ||
-        GetLastError() != ERROR_CALL_NOT_IMPLEMENTED) return 8;
+        GetLastError() != ERROR_BAD_ARGUMENTS) return 8;
     input = GetStdHandle(STD_INPUT_HANDLE);
     if (input == NULL || input == INVALID_HANDLE_VALUE ||
         !GetConsoleMode(input, &input_mode)) {
@@ -228,54 +203,19 @@ int main(void)
     }
     if (GetConsoleInputWaitHandle() != input || !FlushConsoleInputBuffer(input))
         return 18;
-    tail.EventType = KEY_EVENT;
-    tail.Event.KeyEvent.bKeyDown = TRUE;
-    tail.Event.KeyEvent.uChar.UnicodeChar = L'T';
-    front.EventType = KEY_EVENT;
-    front.Event.KeyEvent.bKeyDown = TRUE;
-    front.Event.KeyEvent.uChar.UnicodeChar = L'F';
-    if (!WriteConsoleInputW(input, &tail, 1u, &count) || count != 1u ||
-        !WriteConsoleInputVDMW(input, &front, 1u, &count) || count != 1u ||
-        WaitForSingleObject(GetConsoleInputWaitHandle(), 0u) !=
-            WAIT_OBJECT_0 ||
-        !compat_console_read_input(input,queued,1u,&count) || count != 1u ||
-        queued[0].Event.KeyEvent.uChar.UnicodeChar != L'F' ||
-        WaitForSingleObject(GetConsoleInputWaitHandle(), 0u) !=
-            WAIT_OBJECT_0 ||
-        !compat_console_read_input(input,queued,1u,&count) || count != 1u ||
-        queued[0].Event.KeyEvent.uChar.UnicodeChar != L'T' ||
+    /* A native handle is not a worker input endpoint. The paired positive
+     * delivery checks live with the connected client in console_client_test. */
+    queued[0] = (INPUT_RECORD){ .EventType = KEY_EVENT };
+    if (WriteConsoleInputVDMW(input, queued, 1, &count) ||
+        GetLastError() != ERROR_INVALID_HANDLE || count ||
+        compat_console_read_input(input, queued, 1, &count) ||
+        GetLastError() != ERROR_INVALID_HANDLE || count ||
         WaitForSingleObject(GetConsoleInputWaitHandle(), 0u) != WAIT_TIMEOUT) return 19;
-    alt_down.EventType = KEY_EVENT;
-    alt_down.Event.KeyEvent.bKeyDown = TRUE;
-    alt_down.Event.KeyEvent.wVirtualKeyCode = VK_RETURN;
-    alt_down.Event.KeyEvent.dwControlKeyState = LEFT_ALT_PRESSED;
-    alt_up = alt_down;
-    alt_up.Event.KeyEvent.bKeyDown = FALSE;
-    alt_up.Event.KeyEvent.dwControlKeyState = 0u;
-    key.EventType = KEY_EVENT;
-    key.Event.KeyEvent.bKeyDown = TRUE;
-    key.Event.KeyEvent.uChar.UnicodeChar = L'K';
-    if (!WriteConsoleInputW(input, &alt_down, 1u, &count) || count != 1u ||
-        !WriteConsoleInputW(input, &alt_up, 1u, &count) || count != 1u ||
-        !WriteConsoleInputW(input, &key, 1u, &count) || count != 1u ||
-        !compat_console_read_input(input,queued,1u,&count) || count != 1u ||
-        queued[0].Event.KeyEvent.wVirtualKeyCode != VK_RETURN ||
-        !queued[0].Event.KeyEvent.bKeyDown ||
-        WaitForSingleObject(GetConsoleInputWaitHandle(), 0u) != WAIT_OBJECT_0 ||
-        !compat_console_read_input(input,queued,1u,&count) || count != 1u ||
-        queued[0].Event.KeyEvent.wVirtualKeyCode != VK_RETURN ||
-        queued[0].Event.KeyEvent.bKeyDown ||
-        WaitForSingleObject(GetConsoleInputWaitHandle(), 0u) != WAIT_OBJECT_0 ||
-        !compat_console_read_input(input,queued,1u,&count) || count != 1u ||
-        queued[0].Event.KeyEvent.uChar.UnicodeChar != L'K') return 20;
-
     SetLastError(ERROR_SUCCESS);
     if (InvalidateConsoleDIBits(INVALID_HANDLE_VALUE, &rect) ||
         GetLastError() != ERROR_INVALID_HANDLE) return 5;
     ntvdm_exe_session_initialize(&instance, 31027u);
     if (!ntvdm_exe_session_activate(&instance) || !ntvdm_exe_session_thread_bind(&instance)) return 6;
-    text_check = verify_blocking_input(input);
-    if (text_check) return text_check;
     if (InvalidateConsoleDIBits(INVALID_HANDLE_VALUE, &rect) ||
         GetLastError() != ERROR_CALL_NOT_IMPLEMENTED) return 7;
     /* The original nt_text path fills the RegisterConsoleVDM text plane,

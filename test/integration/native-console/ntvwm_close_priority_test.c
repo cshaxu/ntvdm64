@@ -19,6 +19,15 @@ static worker_base_input_watch *unexpected_watch(void){++unexpected_start;return
 #undef wmain
 #include <stdlib.h>
 
+/* No presentation or I/O channel exists in this pre-start fixture. */
+DWORD common_base_srv_client_worker_io_checkpoint(DWORD reason,DWORD request,DWORD *decision){abort();}
+DWORD worker_base_input_watch_bind(worker_base_input_watch *watch,HANDLE source){abort();}
+DWORD worker_base_channel_close(HANDLE *pipe,HANDLE *peer,HANDLE *ready){abort();}
+DWORD ntvwm_exe_console_hide(HWND console){abort();}
+void ntvwm_exe_presentation_close(ntvwm_exe_presentation *p){abort();}
+DWORD ntvwm_exe_presentation_end(ntvwm_exe_presentation *p){abort();}
+DWORD ntvwm_exe_presentation_flush(ntvwm_exe_presentation *p){abort();}
+
 static HANDLE observed_close;
 static DWORD close_error;
 static HANDLE observed_request;

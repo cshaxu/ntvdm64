@@ -3,37 +3,40 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
-import { saveRuntimeManifest, withPhysicalRuntimeStage } from './observation/runtime-package.mjs';
+import { saveRuntimeManifest } from './observation/runtime-package.mjs';
+import { withDosProbeSession } from './dos/probe-session.mjs';
 
 const cache = path.join(repo, 'build/.ninja/fixtures-x86/guest-probes');
-const { PackageRoot, BuildRoot, Observer, Case = 'forced', Ansi = '0',
+const { PackageRoot, BuildRoot, Observer, Case: selection = 'forced', Ansi: variant = '0',
     NativeParent = path.join(cache, '../forcedos-parent.exe'),
     GenericHostDll = path.join(cache, 'generic-normal/GENHOST.DLL') } =
     fixtureOptions(['PackageRoot', 'BuildRoot', 'Observer'], ['Case', 'Ansi', 'NativeParent', 'GenericHostDll']);
-assert(['forced', 'normal', 'nested', 'native', 'sequence'].includes(Case), 'Unknown ForceDOS case');
-assert(/^[01]$/.test(Ansi), 'Ansi must be 0 or 1');
+const groups = { dos: ['forced', 'nested'], host: ['native'], wow: ['normal', 'sequence'] };
+const grouped = Object.hasOwn(groups, selection);
+assert(grouped || Object.values(groups).flat().includes(selection), 'Unknown ForceDOS case');
+assert(/^[01]$/.test(variant), 'Ansi must be 0 or 1');
 const observer = fs.realpathSync(Observer);
 const source = fs.realpathSync(PackageRoot);
-const out = freshEvidence('BuildRoot', ['--build-root', BuildRoot]);
+const root = freshEvidence('BuildRoot', ['--build-root', BuildRoot]);
 
-const files = [
-    [path.join(cache, 'forcedos', Case === 'nested' ? 'PARENT.EXE' : 'DUAL.EXE'), 'DUAL.EXE'],
-    [GenericHostDll, 'GENHOST.DLL'],
-    [NativeParent, 'PARENT.EXE']
-];
-if (Case === 'nested') files.push([path.join(cache, 'forcedos/DUAL.EXE'), 'FCHILD.EXE']);
-const inputs = files.map(([file, name]) => {
-    const target = path.join(out, name);
-    fs.copyFileSync(file, target, fs.constants.COPYFILE_EXCL);
-    assert.equal(hashFile(target), hashFile(file));
-    return target;
-});
+function inputsFor(out, nested) {
+    const dual = path.join(cache, 'forcedos/DUAL.EXE');
+    const files = [[GenericHostDll, 'GENHOST.DLL'], [NativeParent, 'PARENT.EXE']];
+    if (nested) files.push([path.join(cache, 'forcedos/PARENT.EXE'), 'DUAL.EXE'], [dual, 'FCHILD.EXE']);
+    else files.push([dual, 'DUAL.EXE']);
+    return files.map(([file, name]) => {
+        const target = path.join(out, name);
+        fs.copyFileSync(file, target, fs.constants.COPYFILE_EXCL);
+        assert.equal(hashFile(target), hashFile(file));
+        return target;
+    });
+}
 
-await withPhysicalRuntimeStage(source, observer, async (stage, binary) => {
+async function observe(mode, ansi, out, stage, binary) {
     const tests = path.join(stage, 'tests');
-    const target = path.join(tests, Case === 'native' ? 'PARENT.EXE' : 'DUAL.EXE');
-    const flags = Case === 'normal' ? '0' : '0x2000';
-    const api = Case === 'sequence' ? 'sequence' : Ansi === '1' ? 'ansi' : 'unicode';
+    const target = path.join(tests, mode === 'native' ? 'PARENT.EXE' : 'DUAL.EXE');
+    const flags = mode === 'normal' ? '0' : '0x2000';
+    const api = mode === 'sequence' ? 'sequence' : ansi === '1' ? 'ansi' : 'unicode';
     const output = path.join(tests, 'output.txt');
     const report = path.join(out, 'observer.txt');
     const guest = path.join(tests, 'GENPROBE.BIN');
@@ -50,14 +53,14 @@ await withPhysicalRuntimeStage(source, observer, async (stage, binary) => {
     fs.copyFileSync(output, path.join(out, 'output.txt'));
     const markers = [...fs.readFileSync(output, 'utf8').matchAll(/FORCEDOS_STUB_MARKER/g)].length;
 
-    if (Case === 'native') {
+    if (mode === 'native') {
         assert(lines.includes('exit=0x0000005a'), 'Native PE route changed');
-    } else if (Case === 'forced' || Case === 'nested') {
-        assert(lines.includes(Case === 'nested' ? 'exit=0x00000037' : 'exit=0x00000035'), 'Forced DOS exit differs');
-        assert.equal(markers, Case === 'nested' ? 2 : 1, 'Forced DOS witness count differs');
+    } else if (mode === 'forced' || mode === 'nested') {
+        assert(lines.includes(mode === 'nested' ? 'exit=0x00000037' : 'exit=0x00000035'), 'Forced DOS exit differs');
+        assert.equal(markers, mode === 'nested' ? 2 : 1, 'Forced DOS witness count differs');
         assert(!fs.existsSync(guest), 'Unexpected Win16 execution');
     } else {
-        if (Case === 'sequence') assert(markers, 'First forced request did not run DOS');
+        if (mode === 'sequence') assert(markers, 'First forced request did not run DOS');
         const deadline = Date.now() + 5000;
         while (!fs.existsSync(guest) && Date.now() < deadline) await delay(100);
         const bytes = fs.readFileSync(guest);
@@ -70,7 +73,18 @@ await withPhysicalRuntimeStage(source, observer, async (stage, binary) => {
             assert.equal(bytes.readUInt16LE(offset + 6), 0, 'WOW callback failed');
         }
     }
-}, { testFiles: inputs, retireOwnedUsers: true });
-const witness = 'PASS ForceDOS ' + Case;
-fs.writeFileSync(path.join(out, 'result.txt'), witness + '\n');
-console.log(witness);
+}
+
+await withDosProbeSession(source, observer, async session => {
+    for (const mode of grouped ? groups[selection] : [selection]) {
+        const variants = !grouped ? [variant] : mode === 'sequence' ? ['0'] : ['0', '1'];
+        for (const ansi of variants) {
+            const out = grouped ? path.join(root, mode + '-' + ansi) : root;
+            if (grouped) fs.mkdirSync(out);
+            await session(inputsFor(out, mode === 'nested'), (stage, binary) => observe(mode, ansi, out, stage, binary));
+            const witness = 'PASS ForceDOS ' + mode;
+            fs.writeFileSync(path.join(out, 'result.txt'), witness + '\n');
+            console.log(witness);
+        }
+    }
+});

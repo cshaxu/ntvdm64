@@ -110,7 +110,7 @@ static void driver_call(uc_engine *cpu, uint16_t entry)
     machine_set(cpu, UC_X86_REG_CS, 0x1000);
     machine_set(cpu, UC_X86_REG_SS, STACK_SEGMENT);
     machine_set(cpu, UC_X86_REG_SP, 0xfffe);
-    UC(uc_emu_start(cpu, 0x10000, STOP, 2000000, 100000));
+    machine_execute(cpu, 0x10000, STOP, 2, 100000);
     CHECK(machine_reg(cpu, UC_X86_REG_CS) == 0x1000);
     CHECK(machine_reg(cpu, UC_X86_REG_SP) == 0xfffe);
 }
@@ -155,7 +155,7 @@ static void check_extended_dpb(uc_engine *cpu, uint16_t entry)
         machine_set(cpu, UC_X86_REG_DI, 0);
         machine_set(cpu, UC_X86_REG_BP, 0x5678);
         machine_set(cpu, UC_X86_REG_EFLAGS, 0x602);
-        UC(uc_emu_start(cpu, 0x10000, 0x10007, 2000000, 100000));
+        machine_execute(cpu, 0x10000, 0x10007, 2, 100000);
         CHECK(machine_reg(cpu, UC_X86_REG_AX) == cases[index].expected);
         CHECK(machine_reg(cpu, UC_X86_REG_EFLAGS) == (0x602u | cases[index].expected_carry));
         CHECK(machine_reg(cpu, UC_X86_REG_SP) == 0xfffe);

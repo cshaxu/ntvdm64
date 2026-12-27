@@ -848,6 +848,13 @@ jmp .pair
 .semaphore_error:
 inc word [wait_errors]
 .pair:
+%ifdef CHAIN_EDITORS
+; Measure the actual two-VM rendezvous, including the blocked peer.
+xor ax, ax
+int 0x1a
+mov [start], dx
+mov [start+2], cx
+%endif
 %ifdef DIRECTORY_PAIR
 ; A changes directory before publishing PAIR.KEY. B changes it only after
 ; reading the key, while A is blocked. Both read back after the second CD.
@@ -892,13 +899,32 @@ call far [api]
 jc .pair_error
 inc word [pair_count]
 jmp .notification
+%ifdef CHAIN_EDITORS
+; Win3.1 resumes idle (1680h) VMs on 128-tick boundaries. Let the
+; timer preempt B for one full tick without declaring the VM idle.
+.peer_slice:
+xor ax, ax
+int 0x1a
+mov [peer_tick], dx
+.tick:
+xor ax, ax
+int 0x1a
+sub dx, [peer_tick]
+cmp dx, 2
+jb .tick
+ret
+%endif
 .peer:
 mov dx, pair_ready
 mov ax, 0x3d00
 int 0x21
 jnc .peer_open
+%ifdef CHAIN_EDITORS
+call .peer_slice
+%else
 mov ax, 0x1680
 int 0x2f
+%endif
 jmp .peer
 .peer_open:
 mov bx, ax
@@ -914,6 +940,9 @@ int 0x21
 jc .pair_error
 ; Give A execution time to enter its wait; the returned waiting flag, not
 ; this delay, is the evidence that the signal woke a blocked VM.
+%ifdef CHAIN_EDITORS
+call .peer_slice
+%else
 xor ax, ax
 int 0x1a
 mov [peer_tick], dx
@@ -925,6 +954,7 @@ int 0x1a
 sub dx, [peer_tick]
 cmp dx, 9
 jb .peer_yield
+%endif
 %ifdef DIRECTORY_PAIR
 change_directory
 %endif
@@ -1079,6 +1109,7 @@ mov si,lfn_chinese
 call lfn_read
 .timed:
 %endif
+%ifndef CHAIN_EDITORS
 xor ax, ax
 int 0x1a
 mov [start], dx
@@ -1086,13 +1117,16 @@ mov [start+2], cx
 .yield:
 mov ax, 0x1680
 int 0x2f
+%endif
 xor ax, ax
 int 0x1a
 mov [finish], dx
 mov [finish+2], cx
+%ifndef CHAIN_EDITORS
 sub dx, [start]
 cmp dx, 54
 jb .yield
+%endif
 .write:
 %ifdef KEYBOARD
 keyboard_ready

@@ -11,7 +11,7 @@
 static BOOL test_worker_path(const wchar_t *file)
 {
     wchar_t marker[MAX_PATH];
-    const wchar_t prefix[] = L"O:\\tmp\\n64\\";
+    const wchar_t prefix[] = L"Z:\\ntvdm64\\";
     const size_t length = _countof(prefix) - 1;
     const size_t stage_length = length + 1;
     DWORD attributes;

@@ -66,9 +66,3 @@ wow_lifecycle_case(window-borrow wow_page_domain_fixture.c
 add_dependencies(wow-lifecycle-window-borrow wow-window-entry-scale
   wow-lifecycle-original-hook-cleanup wow-lifecycle-menu-resource wow-lifecycle-menu-cleanup
   wow-lifecycle-process-retirement wow-lifecycle-retirement-lock)
-foreach(kind IN ITEMS class-query class-lifetime class-client window-procedure native-dispatch-gate thunk-scope
-    graph-snapshot standard-class class-procedure native-creation
-    creation-unwind window-reclaim original-modal initial-publication dialog-lifecycle
-    terminal-schedule callback-graph hook-graph)
-  add_custom_target(wow-lifecycle-${kind} DEPENDS wow-lifecycle-window-borrow)
-endforeach()

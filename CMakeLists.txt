@@ -32,18 +32,21 @@ foreach(directory IN ITEMS process-directory linux-process-directory win32-proce
 endforeach()
 add_subdirectory(test/kvm kvm-tests EXCLUDE_FROM_ALL)
 add_subdirectory(test/support/shared-kvm shared-frontend EXCLUDE_FROM_ALL)
+add_dependencies(shared-kvm-tests shared-frontend)
 add_subdirectory(test/mvdm-host/softpc-new/base/ccpu386 ccpu-tests EXCLUDE_FROM_ALL)
 add_subdirectory(test/mvdm-host/dos dos-tests EXCLUDE_FROM_ALL)
+add_subdirectory(test/compat compat-tests EXCLUDE_FROM_ALL)
 add_subdirectory(test/ntvdm-exe/softpc softpc-tests EXCLUDE_FROM_ALL)
 add_subdirectory(test/ntvdm-exe/command command-tests EXCLUDE_FROM_ALL)
-add_subdirectory(test/compat compat-tests EXCLUDE_FROM_ALL)
+add_subdirectory(test/ntvwm-exe ntvwm-tests EXCLUDE_FROM_ALL)
 add_subdirectory(test/ntmon-exe ntmon-tests EXCLUDE_FROM_ALL)
 add_subdirectory(test/run16-exe run16-tests EXCLUDE_FROM_ALL)
 set(unit_inputs lib-win32-unit-test-binaries shared-lib-tests shared-kvm-tests mvdm-host-ccpu386-bios-width-test
   mvdm-host-dos-service-test
+  compat-worker-termination-test compat-vm-provider-test
   compat-vm-notification-test ntvdm-vm-executor-test mvdm-vm-execute-test
   compat-vm-ingress-test compat-vm-wake-test guest-fs-instances-test
-  mvdm-command-capture-test compat-command-path-contracts compat-vm-text-test compat-console-native-text-frame-test
+  mvdm-command-capture-test compat-command-path-contracts compat-vm-text-test ntvwm-native-text-test
   compat-console-video-buffer-test run16-image-admission-test
   monitor-trace-view-test compat-worker-debug-registers-test compat-console-text-video-binding-test compat-console-relative-mouse-bridge-test
   compat-guest-fs-search-tests compat-guest-fs-path-concurrency compat-guest-fs-path-contracts)
@@ -55,6 +58,13 @@ foreach(input IN LISTS unit_inputs)
   file(RELATIVE_PATH rel "${CMAKE_SOURCE_DIR}/test" "${dir}")
   string(REGEX MATCH "^[^/]+" owner "${rel}")
   list(APPEND units_${owner} ${input})
+  if(NOT owner MATCHES "^(lib|kvm)$" AND NOT dir IN_LIST labeled_dirs)
+    get_property(cases DIRECTORY "${dir}" PROPERTY TESTS)
+    if(cases)
+      set_tests_properties(${cases} DIRECTORY "${dir}" PROPERTIES LABELS "unit;${owner}")
+    endif()
+    list(APPEND labeled_dirs "${dir}")
+  endif()
 endforeach()
 foreach(layer IN LISTS layers)
   layer_owners("${layer}" selected)

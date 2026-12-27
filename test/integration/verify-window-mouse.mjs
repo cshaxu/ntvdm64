@@ -21,7 +21,7 @@ const selected = scenarios.filter(row => names.includes(row.name));
 const out = freshEvidence('OutputRoot', ['--output-root', path.resolve(repo, OutputRoot)]);
 const observer = fs.realpathSync(Observer);
 requirePrivateDesktop(observer, path.join(out, 'environment.txt'));
-assert.equal((await buildFixture(['x86', 'guest-api'], { stdout: path.join(out, 'guest-build.log') })).exit, 0);
+assert.equal((await buildFixture(['x86', 'guest-dos-api'], { stdout: path.join(out, 'guest-build.log') })).exit, 0);
 const hook = path.join(repo, 'build/.ninja/fixtures-x64/mouse-tools/mouse-hook.dll');
 if (selected.some(row => row.hook)) {
     assert.equal((await buildFixture(['x64', 'private-mouse-tools'], { stdout: path.join(out, 'hook-build.log') })).exit, 0);

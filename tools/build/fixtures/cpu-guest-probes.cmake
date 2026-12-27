@@ -27,15 +27,9 @@ guest_probe(cpu-integration Transfer-negative.COM ccpu_transfer_probe.asm -DCPU_
 guest_probe(cpu-integration Alu.COM ccpu_alu_probe.asm)
 guest_probe(cpu-integration CallReturn.COM ems_call_return_probe.asm)
 guest_probe(cpu-integration Mapping.COM ems_mapping_probe.asm)
+guest_probe(cpu-integration BATCH.COM ../dos/probe-batch.asm)
 guest_probe(cpu-integration PICIRQ.COM pic_reset_eoi_guest.asm)
 get_property(outputs GLOBAL PROPERTY guest_cpu-integration)
 add_custom_target(cpu-guest-probes DEPENDS ${outputs}
   "${CMAKE_BINARY_DIR}/guest-probes/system/SYSTST.COM"
   "${CMAKE_BINARY_DIR}/guest-probes/disks/D28.COM")
-set(NTVDM_SERIAL_MASK "0" CACHE STRING "Expected COM1-COM9 bit mask")
-if(NOT NTVDM_SERIAL_MASK MATCHES "^(0|[1-9][0-9]?[0-9]?)$" OR NTVDM_SERIAL_MASK GREATER 511)
-  message(FATAL_ERROR "Serial mask must be a decimal integer from 0 through 511")
-endif()
-guest_probe(serial-discovery S45VCD.COM dpmi_vcd_serial_ports.asm "-DEXPECT_PORT_MASK=${NTVDM_SERIAL_MASK}")
-get_property(serial_outputs GLOBAL PROPERTY guest_serial-discovery)
-add_custom_target(serial-discovery DEPENDS ${serial_outputs})

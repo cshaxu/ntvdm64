@@ -27,6 +27,7 @@ await withReadOnlyRuntime(PackageRoot, observer, async (root, binary) => {
     Object.assign(env, {
         MVDM_OBSERVER_PRIVATE_DESKTOP: '1',
         MVDM_OBSERVER_OWN_JOB: '1',
+        MVDM_OBSERVER_MILESTONE_INPUT: '1',
         MVDM_OBSERVER_INITIAL_GEOMETRY: '80,30',
         PATH: binary + ';' + path.join(process.env.SystemRoot, 'System32')
     });
@@ -45,14 +46,14 @@ await withReadOnlyRuntime(PackageRoot, observer, async (root, binary) => {
     for (const line of ['result=exited', 'exit=0x00000001', 'scripted-console-input=delivered']) {
         assert(status.includes(line), 'Missing EDIT return witness: ' + line);
     }
-    const editor = fs.readFileSync(report + '.line-02.console.txt', 'utf8');
+    const snapshot = line => fs.readFileSync(report + '.line-' + line + '.console.txt', 'utf8');
+    const editor = snapshot('02');
     assert.match(editor, /File  Edit  View  Help/i);
     assert.match(editor, /\[CRLF\].*\[UTF-8\].*1:1/i);
-    const folder = path.dirname(report);
-    const stem = path.basename(report) + '.line-';
-    const snapshots = fs.readdirSync(folder).filter(name => name.startsWith(stem))
-        .map(name => fs.readFileSync(path.join(folder, name), 'utf8')).join('\n');
-    assert.match(snapshots, /^\[\d+\] S40-NATIVE-RETURN-OK\r?$/m);
-    assert.match(snapshots, /bytes total conventional memory/i);
+    assert.match(snapshot('04'), /^\[\d+\] S40-NATIVE-RETURN-OK\r?$/m);
+    const dos = snapshot('06');
+    const command = dos.toLowerCase().lastIndexOf('>' + path.join(binary, 'MEM.EXE').toLowerCase());
+    assert(command >= 0, 'Missing DOS MEM command after CMD exit');
+    assert.match(dos.slice(command), /bytes total conventional memory/i);
 });
 console.log('PASS modern EDIT screen and Ctrl+Q, CMD echo, DOS MEM and original COMMAND exit 1');

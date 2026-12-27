@@ -3,7 +3,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fixtureOptions, freshEvidence, runOwned, writeJson } from '../support/fixture-process.mjs';
 
-const { X86, X64, LogRoot } = fixtureOptions(['X86', 'X64', 'LogRoot']);
+const { X86, X64, LogRoot, SkipUnitDirect = '0' } =
+    fixtureOptions(['X86', 'X64', 'LogRoot'], ['SkipUnitDirect']);
+assert(/^[01]$/.test(SkipUnitDirect));
 const trees = { x86: fs.realpathSync(X86), x64: fs.realpathSync(X64) };
 const logs = freshEvidence('LogRoot', ['--log-root', LogRoot]);
 
@@ -22,7 +24,7 @@ for (const [from, source] of Object.entries(trees)) {
         Object.values(trees).map(tree => path.join(tree, 'lib-win32-test-process-image-image-machine.exe')));
     for (const [to, target] of Object.entries(trees)) {
         const pair = from + '-' + to;
-        await run('direct-' + pair, path.join(source, 'lib-win32-test-process-hook-payload-direct.exe'),
+        if (from !== to || SkipUnitDirect === '0') await run('direct-' + pair, path.join(source, 'lib-win32-test-process-hook-payload-direct.exe'),
             [path.join(target, 'lib-win32-test-process-hook-payload-direct.exe')]);
         const image = path.join(source, 'lib-win32-test-process-hook-cross-payload.exe');
         const files = [path.join(target, 'lib-win32-test-process-hook-cross-payload.exe'), path.join(target, 'cross-helper.dll')];
@@ -32,4 +34,5 @@ for (const [from, source] of Object.entries(trees)) {
 }
 const x64Direct = path.join(trees.x64, 'lib-win32-test-process-hook-payload-direct.exe');
 await run('low-exhaustion', x64Direct, [x64Direct, '--exhaust-low']);
-console.log('PASS shared matrix: machine access, four direct pairs, four helper/staging pairs, two rejections, low-address exhaustion');
+console.log('PASS shared matrix: machine access, ' + (SkipUnitDirect === '1' ? 'two cross-bitness' : 'four') +
+    ' direct pairs, four helper/staging pairs, two rejections, low-address exhaustion');

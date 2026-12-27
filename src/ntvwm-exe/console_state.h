@@ -7,7 +7,7 @@ DWORD ntvwm_exe_console_guard_start(HWND,ntvwm_exe_console_guard **);
 void ntvwm_exe_console_guard_stop(ntvwm_exe_console_guard *);
 DWORD ntvwm_exe_console_hide(HWND);
 DWORD ntvwm_exe_console_initialize(void);
-BOOL ntvwm_exe_console_quiescent(DWORD);
+BOOL ntvwm_exe_console_quiescent(DWORD,BOOL *);
 DWORD ntvwm_exe_console_close(void);
 DWORD ntvwm_exe_input_write(HANDLE,const INPUT_RECORD *,DWORD,DWORD *);
 

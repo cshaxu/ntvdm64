@@ -45,7 +45,7 @@ function(wow_diagnostic_provider name owner source definition)
     list(APPEND replacement_objects "$<TARGET_OBJECTS:${object}>")
     math(EXPR i "${i}+1")
   endforeach()
-  add_library(${target} SHARED EXCLUDE_FROM_ALL ${selected})
+  add_library(${target} SHARED EXCLUDE_FROM_ALL ${selected} "${NTVDM_REPO}/src/common/protocol/version.rc")
   set_target_properties(${target} PROPERTIES LINKER_LANGUAGE C PREFIX ""
     OUTPUT_NAME WOW32 RUNTIME_OUTPUT_DIRECTORY "${root}" ARCHIVE_OUTPUT_DIRECTORY "${root}")
   add_dependencies(${target} wow-imports)

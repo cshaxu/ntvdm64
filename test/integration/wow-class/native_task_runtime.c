@@ -34,6 +34,12 @@ DWORD WINAPI NtvdmReportWowStartup(ULONG request,USHORT task,BOOL bind)
     return ERROR_RETRY;
 }
 
+static LRESULT CALLBACK unexpected_idle(int code,WPARAM wp,LPARAM lp)
+{
+    REQUIRE(FALSE);
+    return 0;
+}
+
 static void queue_order(BOOL wide)
 {
     MSG msg;
@@ -301,7 +307,10 @@ int main(void)
     REQUIRE(reports==2&&bound==7&&thread.exclusive_held&&version==0x30a);
     REQUIRE(!compat_wow_dispose(state)&&GetLastError()==ERROR_BUSY);
     REQUIRE(!wow_user_runtime_unbind(&thread));
+    /* Pending input and WM_QUIT take precedence over cooperative idle. */
+    thread.thread->idle=unexpected_idle;
     queue_order(FALSE);queue_order(TRUE);
+    thread.thread->idle=NULL;
     REQUIRE(wow_user_runtime_leave(&thread));
     callouts(&thread);
     REQUIRE(compat_wow_leave(&thread)&&!wow_user_runtime_current()&&!state->head);

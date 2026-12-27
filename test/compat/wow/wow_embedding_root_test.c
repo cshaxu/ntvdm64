@@ -61,16 +61,16 @@ int main(void){
  status=wow_registry_open_key(HKEY_CLASSES_ROOT,"",&opened);compat_wow_test_check(status==ERROR_SUCCESS,"opened root control");
  if(!status){compat_wow_test_enumeration(opened);compat_wow_test_check(wow_registry_close_key(opened)==ERROR_SUCCESS,"close root control");compat_wow_test_check(wow_registry_enum_key(opened,0,name,sizeof(name))==ERROR_INVALID_HANDLE,"stale opened root rejected");}
  {
-  DWORD saved_token=serial;
-  serial=0x7fffffffu; /* bounded publication-exhaustion fault */
+  ULONG_PTR saved_token=compat_wow_next_id;
+  compat_wow_next_id=0x80000000u; /* first reserved key identity */
   opened=(HKEY)(ULONG_PTR)123;
   compat_wow_test_check(wow_registry_open_key(HKEY_CLASSES_ROOT,"",&opened)==ERROR_NOT_ENOUGH_MEMORY,"failed token publication");
-  compat_wow_test_check(opened==NULL&&openKeys==NULL,"exhaustion publishes no open key");
-  serial=saved_token;
+  compat_wow_test_check(opened==NULL&&compat_wow_open_keys==NULL,"exhaustion publishes no open key");
+  compat_wow_next_id=saved_token;
  }
  UpdateClassesRootSubKey("FromEmbedding",profile);
  compat_wow_test_check(profile[17]==0&&profile[24]==0,"original parser delimiter mutation retained");
- compat_wow_test_check(openKeys==NULL,"original parser closes both handles");
+ compat_wow_test_check(compat_wow_open_keys==NULL,"original parser closes both handles");
  memset(out,0xcc,sizeof(out));size=sizeof(out);status=wow_registry_query_value(HKEY_CLASSES_ROOT,"FromEmbedding",out,&size);
  compat_wow_test_check(status==ERROR_SUCCESS&&size==6&&!memcmp(out,"Class",6),"original class stored with terminator");
  memset(out,0xcc,sizeof(out));size=sizeof(out);status=wow_registry_query_value(HKEY_CLASSES_ROOT,"FromEmbedding\\protocol\\StdFileEditing\\server",out,&size);
@@ -88,7 +88,16 @@ int main(void){
  compat_wow_test_check(wow_registry_delete_key(HKEY_CLASSES_ROOT,"Direct")==ERROR_SUCCESS,"legacy direct-root delete");
  size=sizeof(out);compat_wow_test_check(wow_registry_query_value(HKEY_CLASSES_ROOT,"Direct",out,&size)==ERROR_FILE_NOT_FOUND,"deleted root child absent");
  compat_wow_test_check(wow_registry_enum_key((HKEY)(ULONG_PTR)123,0,name,sizeof(name))==ERROR_INVALID_HANDLE,"foreign key rejected");
- compat_wow_registry_binding_shutdown();compat_wow_shadow_registry_shutdown();compat_wow_test_check(wow_registry_enum_key(HKEY_CLASSES_ROOT,0,name,sizeof(name))==ERROR_INVALID_HANDLE,"shutdown root rejected");compat_wow_test_check(compat_wow_shadow_registry_initialize(),"restart persisted provider");
+ status=wow_registry_open_key(HKEY_CLASSES_ROOT,"",&opened);
+ compat_wow_test_check(status==ERROR_SUCCESS&&opened!=NULL,"root opened before shutdown");
+ compat_wow_registry_binding_shutdown();
+ compat_wow_shadow_registry_shutdown();
+ compat_wow_test_check(wow_registry_enum_key(opened,0,name,sizeof(name))==ERROR_INVALID_HANDLE,"shutdown root rejected");
+ /* The predefined root outlives the shadow image. No stale entry may be returned. */
+ strcpy_s(name,sizeof(name),"untouched");
+ status=wow_registry_enum_key(HKEY_CLASSES_ROOT,0,name,sizeof(name));
+ compat_wow_test_check(status==ERROR_NO_MORE_ITEMS&&!strcmp(name,"untouched"),"shutdown clears predefined root");
+ compat_wow_test_check(compat_wow_shadow_registry_initialize(),"restart persisted provider");
  memset(out,0xcc,sizeof(out));size=sizeof(out);status=wow_registry_query_value(HKEY_CLASSES_ROOT,"FromEmbedding",out,&size);
  compat_wow_test_check(status==ERROR_SUCCESS&&size==5&&!memcmp(out,"Zero",5),"legacy string survives persistence");
  memset(out,0xcc,sizeof(out));size=sizeof(out);status=wow_registry_query_value(HKEY_CLASSES_ROOT,"FromEmbedding\\protocol\\StdFileEditing\\server",out,&size);

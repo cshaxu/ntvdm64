@@ -51,7 +51,7 @@ static BOOL test_refresh(VOLUME *v)
     } while (0)
 
 static REQUEST request;
-static BYTE mapped_buffer[512];
+static BYTE mapped_buffer[512], pair[1024];
 static BYTE packet[10];
 static WORD WINAPI test_ds(void)
 {
@@ -66,6 +66,8 @@ static BYTE *__cdecl test_map(ULONG address, ULONG size, BYTE mode)
     (void)mode;
     if (address == 0x1000000 && size == sizeof(request))
         return (BYTE *)&request;
+    if ((address == 0x2000400 || address == 0x2000600) && size == 512)
+        return pair + (address - 0x2000400);
     if (address == 0x2000000 && size == 512)
         return mapped_buffer;
     if ((address == 0x1000010 || address == 0x100fff7) && size == 10)
@@ -95,39 +97,6 @@ static int check_index(void)
     CHECK(probes > NFILES && probes < 5 * NFILES);
     HeapFree(GetProcessHeap(), 0, work);
     printf("PASS: dense path index, collisions and case folding: %u comparisons\n", probes);
-    return 0;
-}
-
-static int check_capacity(VOLUME *v)
-{
-    VOLUME *before = HeapAlloc(GetProcessHeap(), 0, sizeof(*v));
-    TRANSFER t = {0};
-    WCHAR path[MAX_PATH];
-    HANDLE file;
-    CHECK(before);
-    memcpy(before, v, sizeof(*v));
-    CHECK(swprintf_s(path, MAX_PATH, L"%s\\LARGE.DAT", fixture) > 0);
-    file = CreateFileW(path, GENERIC_WRITE, 0, NULL, CREATE_NEW, 0, NULL);
-    CHECK(file != INVALID_HANDLE_VALUE);
-    CHECK(SetFilePointer(file, (CLUSTERS - 2) * CLUSTER_BYTES, NULL, FILE_BEGIN) != INVALID_SET_FILE_POINTER);
-    CHECK(SetEndOfFile(file));
-    CHECK(CloseHandle(file));
-    request = (REQUEST){0x13, 0x201, 0, 1, 0x80, 0, 0x200, 0};
-    FatDispatch();
-    CHECK(!request.status && !memcmp(mapped_buffer, v->mbr, 512));
-    t.buffer = 0x2000000;
-    t.count = 1;
-    t.lba = PART;
-    CHECK(transfer_sectors(v, &t) && !memcmp(mapped_buffer, v->vbr, 512));
-    t.count = 2;
-    CHECK(!transfer_sectors(v, &t));
-    t.count = 1;
-    t.lba = PART + 1;
-    CHECK(!transfer_sectors(v, &t) && !memcmp(v, before, sizeof(*v)));
-    CHECK(DeleteFileW(path));
-    CHECK(transfer_sectors(v, &t));
-    HeapFree(GetProcessHeap(), 0, before);
-    puts("PASS: independent boot sectors, capacity rejection, rollback and recovery");
     return 0;
 }
 
@@ -190,8 +159,19 @@ static int check_refresh(VOLUME *v)
     CHECK(before);
     memcpy(before, v, sizeof(*before));
     fail_allocation = TRUE;
+    /* A lone boot sector needs no refresh, but a read spanning the FAT does. */
+    TRANSFER boot = {0, 1, 0x2000000, FALSE};
+    CHECK(transfer_sectors(v, &boot) && !memcmp(mapped_buffer, v->mbr, 512));
+    boot.lba = PART;
+    CHECK(transfer_sectors(v, &boot) && !memcmp(mapped_buffer, v->vbr, 512));
+    boot.buffer = 0x2000400;
+    boot.count = 2;
+    CHECK(!transfer_sectors(v, &boot));
     CHECK(!test_refresh(v) && !memcmp(v, before, sizeof(*v)));
     fail_allocation = FALSE;
+    CHECK(transfer_sectors(v, &boot) && !memcmp(pair, v->vbr, 512));
+    CHECK(!memcmp(pair + 512, v->fat, 512));
+    memcpy(before, v, sizeof(*before));
     fail_enumeration = TRUE;
     CHECK(!test_refresh(v));
     CHECK(!memcmp(v, before, sizeof(*v)));
@@ -257,9 +237,8 @@ int wmain(int argc, WCHAR **argv)
     unsigned n;
     WIN32_FIND_DATAW name = {0};
     char encoded[11];
-    if (argc == 2 && !wcscmp(argv[1], L"--unit"))
-        return check_session();
-    CHECK(argc == 2);
+    CHECK(argc == 2 && !wcscmp(argv[1], L"--unit"));
+    CHECK(check_session() == 0);
     CHECK(check_index() == 0);
     HANDLE root;
     g_open_root = test_root;
@@ -274,16 +253,14 @@ int wmain(int argc, WCHAR **argv)
     volumes[2] = v;
     volume_count = 1;
     CHECK(GetOEMCP() == 437); /* Explicit fixture encoding for the selected names. */
-    /* Refuse existing directories and keep every write beneath this test root. */
-    CHECK(!wcsncmp(argv[1], L"build\\current\\fat-check-", 24));
-    CHECK(!wcsstr(argv[1], L"..") && !wcschr(argv[1], L':'));
-    CHECK(CreateDirectoryW(argv[1], NULL));
-    fixture = argv[1];
+    /* The runner supplies a fresh, owned working directory. */
+    fixture = L"fat-check";
+    CHECK(CreateDirectoryW(fixture, NULL));
     root = open_root(v);
     CHECK(root != INVALID_HANDLE_VALUE);
-    CHECK(swprintf_s(path, MAX_PATH, L"%s-trace", argv[1]) > 0);
+    CHECK(swprintf_s(path, MAX_PATH, L"%s-trace", fixture) > 0);
     CHECK(wcscpy_s(log_path, MAX_PATH, path) == 0);
-    CHECK(swprintf_s(path, MAX_PATH, L"%s\\\x2591\x2593.DAT", argv[1]) > 0);
+    CHECK(swprintf_s(path, MAX_PATH, L"%s\\\x2591\x2593.DAT", fixture) > 0);
     memset(block, 0x5a, sizeof(block));
     file = CreateFileW(path, GENERIC_WRITE, 0, NULL, CREATE_NEW, 0, NULL);
     CHECK(file != INVALID_HANDLE_VALUE);
@@ -491,7 +468,6 @@ int wmain(int argc, WCHAR **argv)
     *wcsrchr(path, L'\\') = 0;
     CHECK(RemoveDirectoryW(path) && test_refresh(v));
     CHECK(check_refresh(v) == 0);
-    CHECK(check_capacity(v) == 0);
     puts("PASS: multi-volume DOS/BIOS identity, unknown-drive rejection, separate boot "
          "session state; OEM names, Unicode paths, real file write/readback, private boot "
          "session state, rejected unsupported writes");

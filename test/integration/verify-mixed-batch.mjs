@@ -1,3 +1,4 @@
+import { machine } from '../support/pe-image.mjs';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
@@ -7,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { setTimeout as delay } from 'node:timers/promises';
 import { assertBatchJournal } from '../support/batch-journal.mjs';
 import { buildOwnedPath, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
-import { inspectPhysicalRuntimeStage, requirePrivateDesktop, retirePhysicalRuntimeUsers, runtimePackageUsers,
+import { inspectPhysicalRuntimeStage, requirePrivateDesktop, retirePhysicalRuntimeUsers, findWorkers,
     saveRuntimeManifest, withPhysicalRuntimeStage } from './observation/runtime-package.mjs';
 import { withTestEventGroup } from './observation/test-input-event.mjs';
 
@@ -48,10 +49,6 @@ const pif = input.PifBuilder ?? path.join(repo, 'assets/release/PIF.EXE');
 assert(!cases.includes('Wow') || reader, 'WOW BAT needs actual private-desktop window observation');
 requirePrivateDesktop(observer, out('environment.txt'));
 
-function machine(file) {
-    const pe = fs.readFileSync(file);
-    return pe.readUInt16LE(pe.readUInt32LE(60) + 4);
-}
 assert.equal(machine(input.Probe32), 0x14c);
 assert.equal(machine(input.Probe64), 0x8664);
 if (cases.includes('Native')) {
@@ -96,6 +93,16 @@ try {
         const authored = { 'P32.EXE': input.Probe32, 'P64.EXE': input.Probe64, 'G7.COM': input.GuestFixture, 'PICK.EXE': input.Probe32 };
         if (cases.includes('Native')) Object.assign(authored, { 'G32.EXE': input.Gui32, 'G64.EXE': input.Gui64 });
         for (const [name, file] of Object.entries(authored)) fs.copyFileSync(file, path.join(fixture, name));
+        const member = name => path.join(fixture, name);
+        const guest = member('G7.COM');
+        if (cases.includes('Search')) {
+            const profile = member('SEARCH.PIF');
+            fs.copyFileSync(path.join(tools, 'fixtures/standard-profile.pif'), profile);
+            const updated = await runOwned(pif, ['update', profile, '--program', guest, '--close-on-exit'], {
+                stdout: out('search-pif.log'), timeout: 10000
+            });
+            assert.equal(updated.exit, 0, 'PIF generation failed');
+        }
         const identity = ['run16.exe', 'ntsrv.exe', 'ntcon.exe', 'ntvdm.exe', 'ntvwm.exe', 'ntmon.exe',
             'WOW32.DLL', 'VDMREDIR.DLL', 'nthook32.dll', 'nthook64.dll'].map(Name => ({
                 Name, Sha256: hashFile(path.join(binary, Name))
@@ -106,20 +113,30 @@ try {
         Object.assign(baseEnv, { PATH: binary + ';' + path.join(windir, 'System32'), MVDM_OBSERVER_PRIVATE_DESKTOP: '1',
             MVDM_OBSERVER_SHORT_HISTORY: '1', MVDM_OBSERVER_OWN_JOB: '1' });
 
-        for (const mode of modes) for (const shell of shells) for (const kind of cases) {
+        // Mixed preserves the starting directory and PATH. Search changes both,
+        // so run it last. Typeahead needs a fresh shell for each burst.
+        const pair = !typeahead && cases.includes('Mixed') && cases.includes('Search');
+        const groups = cases.filter(kind => !pair || kind !== 'Search')
+            .map(kind => pair && kind === 'Mixed' ? ['Mixed', 'Search'] : [kind]);
+        for (const mode of modes) for (const shell of shells) for (const group of groups) {
+            const kind = group[0];
             if (kind === 'Native' && shell === 'COMMAND') continue; // START belongs to native CMD.
             const run = async (event, event2) => {
                 const id = randomUUID().slice(0, 8);
-                const label = [shell, mode, kind].join('-');
-                const caseId = label + '-' + id;
+                const label = [shell, mode, ...group].join('-');
                 const dir = path.join(fixture, 'case' + results.length);
                 fs.mkdirSync(dir);
                 const file = name => path.join(dir, name);
-                const member = name => path.join(fixture, name);
-                const trace = file('TRACE.TXT');
-                const guest = member('G7.COM');
+                // Start outside the case directory so Search still exercises CD and PATH.
+                const local = !typeahead && (kind === 'Mixed' || kind === 'Search');
+                const cwd = local ? fixture : binary;
                 const report = out(label + '.txt');
-                const values = { CASE: caseId, TRACE: trace, DOS: guest, N32: member('P32.EXE'), N64: member('P64.EXE'),
+                const scripts = group.map(name => {
+                    const key = [shell, mode, name].join('-');
+                    return { name, key, caseId: key + '-' + id, trace: file(name + '.TXT'),
+                        main: local ? member(name[0] + '.BAT') : file('MAIN.BAT') };
+                });
+                const values = { DOS: guest, N32: member('P32.EXE'), N64: member('P64.EXE'),
                     N32OUT: file('N32.OUT'), N32ERR: file('N32.ERR'), CHILD: file('CHILD.BAT'), FIXTURE: fixture, BINARY: binary,
                     WINMINE: path.join(runtime, 'WINMINE.EXE'), GUI32: member('G32.EXE'), GUI64: member('G64.EXE'),
                     EVENT: event, EVENT2: event2, INPUT: file('INPUT.TXT'), RUN16: launcher, MISSING: file('NOMISS.EXE'),
@@ -127,24 +144,29 @@ try {
                 const started = Date.now();
                 let passed = false;
                 try {
-                    if (kind === 'Search') {
-                        fs.copyFileSync(input.GuestFixture, file('DUAL.COM'));
-                        fs.copyFileSync(input.Probe32, file('DUAL.EXE'));
-                        fs.copyFileSync(input.Probe64, file('PICK.EXE'));
-                        fs.writeFileSync(file('FIND.BAT'), '@echo off\r\necho FOUND:' + caseId + '>>' + trace + '\r\n', 'ascii');
-                        fs.copyFileSync(path.join(tools, 'fixtures/standard-profile.pif'), values.PIF);
-                        const updated = await runOwned(pif, ['update', values.PIF, '--program', guest, '--close-on-exit'], {
-                            stdout: out(label + '-pif.log'), timeout: 10000
-                        });
-                        assert.equal(updated.exit, 0, 'PIF generation failed');
-                    }
-                    for (const [template, target] of [[kind === 'Mixed' ? 'mixed_batch.bat' : 'mixed_batch_' + kind.toLowerCase() + '.bat', 'MAIN.BAT'],
-                        ['mixed_batch_child.bat', 'CHILD.BAT']]) {
+                    function writeBatch(template, target, prefix = '') {
                         const content = templates[template].replace(/@([A-Z0-9]+)@/g, (full, name) => {
                             assert(Object.hasOwn(values, name), 'Unknown template token: ' + full);
                             return values[name];
                         });
-                        fs.writeFileSync(file(target), content.replace(/\r?\n/g, '\r\n'), 'ascii');
+                        fs.writeFileSync(target, prefix + content.replace(/\r?\n/g, '\r\n'), 'ascii');
+                    }
+                    for (const { name, caseId, trace, main } of scripts) {
+                        values.CASE = caseId;
+                        values.TRACE = trace;
+                        if (name === 'Search') {
+                            fs.copyFileSync(input.GuestFixture, file('DUAL.COM'));
+                            fs.copyFileSync(input.Probe32, file('DUAL.EXE'));
+                            fs.copyFileSync(input.Probe64, file('PICK.EXE'));
+                            fs.writeFileSync(file('FIND.BAT'), '@echo off\r\necho FOUND:' + caseId + '>>' + trace + '\r\n', 'ascii');
+                            fs.copyFileSync(member('SEARCH.PIF'), values.PIF);
+                        }
+                        // COMMAND checks 19 inside Mixed (RC64). Its next BAT starts
+                        // a new command context. CMD additionally carries 19 across prompts.
+                        const previous = shell !== 'COMMAND' && name === 'Search' && group.length > 1
+                            ? '@if errorlevel 20 goto fail\r\n@if not errorlevel 19 goto fail\r\n' : '';
+                        writeBatch(name === 'Mixed' ? 'mixed_batch.bat' : 'mixed_batch_' + name.toLowerCase() + '.bat', main, previous);
+                        if (name === 'Mixed') writeBatch('mixed_batch_child.bat', values.CHILD);
                     }
                     const native = shell !== 'COMMAND';
                     const command = path.join(windir, shell === 'CMD64' ? 'System32' : 'SysWOW64', 'cmd.exe');
@@ -154,13 +176,14 @@ try {
                     const env = { ...baseEnv, MVDM_OBSERVER_POST_EXIT_MS: kind === 'Wow' ? '5000' : '0' };
                     if (!typeahead) env.MVDM_OBSERVER_MILESTONE_INPUT = '1';
                     if (mode === 'Window') env.MVDM_OBSERVER_WINDOW_INPUT = '1';
-                    const args = [launcher, binary, report, target, ...(native ? ['/d'] : []),
-                        '--observe-console-input-text', file('MAIN.BAT') + '\rexit\r', '--observation-timeout-ms', '45000'];
+                    const commands = scripts.map(({ main }) => local ? path.basename(main) : main);
+                    const args = [launcher, cwd, report, target, ...(native ? ['/d'] : []),
+                        '--observe-console-input-text', commands.join('\r') + '\rexit\r', '--observation-timeout-ms', '45000'];
                     if (typeahead) args.push('--observe-console-line-delay-ms', '0');
                     const controller = new AbortController();
                     let done = false;
                     let observerPid;
-                    const observed = runOwned(observer, args, { cwd: binary, env, stdout: report + '.stdout', stderr: report + '.stderr',
+                    const observed = runOwned(observer, args, { cwd, env, stdout: report + '.stdout', stderr: report + '.stderr',
                         signal: controller.signal, timeout: 56000, onSpawn: pid => { observerPid = pid; }
                     }).then(receipt => ({ receipt }), error => ({ error })).finally(() => { done = true; });
                     let wowWindows = '';
@@ -168,9 +191,7 @@ try {
                         if (kind === 'Wow') {
                             const scanDeadline = Date.now() + 45000;
                             while (!done && Date.now() < scanDeadline && !minesWindow.test(wowWindows)) {
-                                if (observerPid) for (const [pid, image] of runtimePackageUsers(observer, runtime)
-                                    .split(/\r?\n/).map(line => line.split('\t'))) {
-                                    if (image?.toLowerCase() !== path.join(binary, 'ntvdm.exe').toLowerCase()) continue;
+                                if (observerPid) for (const pid of findWorkers(observer, binary)) {
                                     const snap = spawnSync(reader, [pid, 'NTVDMConsoleTest-' + observerPid], {
                                         windowsHide: true, encoding: 'utf8', timeout: 5000
                                     });
@@ -191,28 +212,37 @@ try {
                     }
                     const result = read(report);
                     assert.match(result, /^result=exited\r?$/m, 'Root shell did not complete');
+                    if (local) {
+                        assert.match(result, /^scripted-console-input=delivered\r?$/m, 'Input not delivered: ' + label);
+                        assert.match(result, mode === 'Window'
+                            ? new RegExp('^window-key-message-count=[1-9]\\d* window-enter-count=' + (scripts.length + 1) + '\\r?$', 'm')
+                            : /^window-key-message-count=0 window-enter-count=0\r?$/m, 'Wrong input route: ' + label);
+                    }
                     const exit = shell === 'COMMAND' ? kind === 'Wow' ? '00000000' : '00000001' : '00000013';
                     assert.match(result, new RegExp('^exit=0x' + exit + '\\r?$', 'm'), 'Wrong root completion');
-                    const expected = expectedJournal(kind, caseId, event, event2);
-                    writeJson(out(label + '-expected.json'), expected);
-                    const lines = read(trace).replace(/^\uFEFF/, '').split(/\r\n|\n|\r/);
-                    if (lines.at(-1) === '') lines.pop();
-                    assertBatchJournal(lines, expected);
-                    if (kind === 'Mixed' || kind === 'Native') {
-                        const step = kind === 'Mixed' ? 'N32' : 'IN32';
-                        assert(read(values.N32OUT).includes('S7-NATIVE-32:' + step + ':' + caseId + ':'));
-                        assert(read(values.N32ERR).includes('S7-STDERR-32:' + step + ':' + caseId), 'Wrong native stderr');
+                    for (const { name, key, caseId, trace } of scripts) {
+                        const expected = expectedJournal(name, caseId, event, event2);
+                        writeJson(out(key + '-expected.json'), expected);
+                        const lines = read(trace).replace(/^\uFEFF/, '').split(/\r\n|\n|\r/);
+                        if (lines.at(-1) === '') lines.pop();
+                        assertBatchJournal(lines, expected);
+                        if (name === 'Mixed' || name === 'Native') {
+                            const step = name === 'Mixed' ? 'N32' : 'IN32';
+                            assert(read(values.N32OUT).includes('S7-NATIVE-32:' + step + ':' + caseId + ':'));
+                            assert(read(values.N32ERR).includes('S7-STDERR-32:' + step + ':' + caseId), 'Wrong native stderr');
+                        }
                     }
                     passed = true;
                     console.log('PASS ' + label + ' exact journal, real widths and exit codes');
                 } finally {
                     try {
-                        if (fs.existsSync(trace)) fs.copyFileSync(trace, out(label + '-journal.txt'));
+                        for (const { key, trace } of scripts)
+                            if (fs.existsSync(trace)) fs.copyFileSync(trace, out(key + '-journal.txt'));
                         retirePhysicalRuntimeUsers(stage, observer);
                         fs.rmSync(dir, { recursive: true });
                     } finally {
-                        results.push({ Shell: shell, Mode: mode, Kind: kind, RunId: id, Passed: passed,
-                            ElapsedMs: Date.now() - started, Fixture: dir });
+                        for (const { name } of scripts) results.push({ Shell: shell, Mode: mode, Kind: name,
+                            RunId: id, Passed: passed, Report: label + '.txt', ElapsedMs: name === kind ? Date.now() - started : 0, Fixture: dir });
                     }
                 }
             };

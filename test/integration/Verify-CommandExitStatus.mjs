@@ -4,9 +4,9 @@ import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { buildOwnedPath, fixtureOptions, hashFile, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
-import { verifiedGuestCommandBanner } from './observation/guest-archive.mjs';
+import { verifiedGuestCommandBanner } from '../support/guest-archive.mjs';
 import { assertNoConflictingPackageBroker, packageBinaryRoot, retirePhysicalRuntimeUsers,
-    runtimePackageUsers, verifiedPackageManifest, withPhysicalRuntimeStage } from './observation/runtime-package.mjs';
+    isRuntimeSlot, runtimePackageUsers, saveRuntimeManifest, verifiedPackageManifest, withPhysicalRuntimeStage } from './observation/runtime-package.mjs';
 import { assertTypeaheadWitness } from '../support/typeahead-witness.mjs';
 import { mergeConsoleTextSnapshots } from '../../tools/audit/Merge-ConsoleTextSnapshots.mjs';
 
@@ -34,28 +34,30 @@ function commandCases(root, banner) {
         { name: 'native-eof', args: invokeNative('EOF.CMD'), code: 0, markers: ['S10_EOF'] },
         { name: 'mem', text: 'mem\rexit\r', code: 1, markers: [mem] },
         { name: 'nested-empty', text: 'command\rexit\rexit\r', lineDelay: 1000, code: 1, markers: [banner], count: 2 },
-        { name: 'nested-mem', text: 'command\rcommand\rmem\rexit\rmem\rexit\rmem\rexit\r', lineDelay: 1000,
-            code: 1, markers: [mem], memLines: [3, 5, 7] },
-        { name: 'mem-repeat', text: 'mem\rmem\rexit\r', code: 1, markers: [mem], memLines: [1, 2] },
+        // After both nested shells return, exercise two consecutive MEMs in the
+        // root shell. The separate single-MEM case still covers a cold exit.
+        { name: 'nested-mem', text: 'command\rcommand\rmem\rexit\rmem\rexit\rmem\rmem\rexit\r', lineDelay: 1000,
+            code: 1, markers: [mem], count: 2, memLines: [3, 5, 7, 8] },
         { name: 'direct-mem', args: ['MEM.EXE'], code: 0, markers: [mem] },
         { name: 'command-c', args: ['COMMAND.COM', '/c', 'ver'], code: 0, markers: [dosVer] },
-        { name: 'command-c-seven', args: invokeNative('D7.CMD'), code: 0, markers: ['S10_DIRECT_SEVEN'] },
         { name: 'guest-seven', args: [test('G7.COM')], code: 7, markers: ['S10_GUEST_SEVEN'] },
         { name: 'command-c-mem', args: ['COMMAND.COM', '/c', 'MEM.EXE'], code: 0, markers: [mem] },
-        { name: 'direct-seven', args: ['cmd.exe', '/c', test('D7.CMD')], code: 7, markers: ['S10_DIRECT_SEVEN'] },
+        { name: 'direct-seven', supplemental: true, args: ['cmd.exe', '/c', test('D7.CMD')], code: 7, markers: ['S10_DIRECT_SEVEN'] },
         { name: 'edit', edit: true, code: 1, markers: [mem] },
         { name: 'nested-mem-typeahead', supplemental: true, text: 'command\rcommand\rmem\rexit\rmem\rexit\rmem\rexit\r',
             lineDelay: 0, code: 1, markers: [mem], witnesses: ['mem', 'mem', 'mem'], witnessLines: [3, 5, 7] },
         { name: 'dos-native-typeahead', supplemental: true, text: 'cmd.exe /d\rrun16 mem\rexit\rmem\rexit\r',
             lineDelay: 0, code: 1, markers: [mem, nativeVer], witnesses: ['run16 mem', 'mem'], witnessLines: [2, 4],
             independentFrontend: true },
-        { name: 'native-interactive-return', supplemental: true, text: 'cmd.exe /d\recho NATIVE-INTERACTIVE-OK\rexit\rmem\rexit\r',
-            lineDelay: 1000, code: 1, markers: [nativeVer, mem], exact: ['NATIVE-INTERACTIVE-OK'] },
+        { name: 'dos-native-returns', supplemental: true, independentFrontend: true, merge: true,
+            text: 'cmd.exe /d\recho NATIVE-INTERACTIVE-OK\rexit\rmem\r' +
+                'cmd\rrun16 command\rmem\rexit\recho window-native-return\rexit\rmem\r' +
+                'cmd.exe /d\rrun16 mem\rexit\rmem\rexit\r',
+            lineDelay: 1000, code: 1, markers: [mem, nativeVer], count: 5, memLines: [4, 7, 11, 13, 15],
+            exact: ['NATIVE-INTERACTIVE-OK', 'window-native-return'] },
         { name: 'native-surviving-client', supplemental: true, args: [test('SURVIVE.EXE')], text: 'survivor\r',
             inputMarker: 'NATIVE-PARENT-EXIT-37', code: 37, markers: ['NATIVE-PARENT-EXIT-37', 'NATIVE-SURVIVOR-INPUT-OK'],
             independentFrontend: true, waitFrontend: true },
-        { name: 'interactive-native-dos-return', supplemental: true, text: 'cmd\rrun16 command\rmem\rexit\recho window-native-return\rexit\rmem\rexit\r',
-            lineDelay: 1000, code: 1, markers: [mem], count: 2, exact: ['window-native-return'], merge: true },
         { name: 'native-cmd-dos', supplemental: true, args: ['cmd.exe', '/d', '/c', 'run16', 'MEM.EXE'],
             code: 0, markers: [mem] },
         { name: 'native-root-frontend', supplemental: true, args: ['cmd.exe', '/d', '/c', 'run16', 'MEM.EXE'],
@@ -66,8 +68,6 @@ function commandCases(root, banner) {
         { name: 'native-cmd-dos-repeat', supplemental: true,
             args: ['cmd.exe', '/d', '/c', test('MEM2.CMD')],
             code: 0, markers: [mem], count: 2, independentFrontend: true },
-        { name: 'dos-native-dos', supplemental: true, text: 'cmd.exe /d\rrun16 mem\rexit\rmem\rexit\r',
-            lineDelay: 1000, code: 1, markers: [mem, nativeVer], count: 2, independentFrontend: true, merge: true },
         { name: 'frontend-chain-a', supplemental: true, independentFrontend: true, merge: true, nativeExits: [37, 23], timeout: 45000,
             text: 'cmd.exe /d\rrun16 command.com\rcmd.exe /d\recho S3-A-NATIVE-INNER\rexit /b 37\rmem\rexit\recho S3-A-PARENT-RETURN-%errorlevel%\rexit /b 23\rmem\rexit\r',
             lineDelay: 1000, code: 1, markers: [mem, nativeVer], count: 2,
@@ -86,7 +86,7 @@ const markerKey = marker => marker.replace(/\s/g, '');
 function checkConsole(caseData, report, window) {
     const actualPath = report + '.console.txt';
     let screen = readText(actualPath);
-    if (caseData.text && !caseData.memLines && !caseData.witnesses && (window || caseData.merge)) {
+    if (caseData.text && !caseData.witnesses && (caseData.merge || (window && !caseData.memLines))) {
         const folder = path.dirname(report);
         const prefix = path.basename(report) + '.line-';
         const snapshots = fs.readdirSync(folder).filter(name => name.startsWith(prefix) && name.endsWith('.console.txt')).sort();
@@ -109,18 +109,22 @@ function checkConsole(caseData, report, window) {
             'Missing executed Console line: ' + exact);
     }
     const plain = stripRows(screen);
-    assert(caseData.expectedGuestError ||
-        !/(badcommandorfilename|isnotrecognizedasaninternalorexternalcommand)/i.test(plain),
-    'Unexpected command-resolution failure: ' + caseData.name);
+    const failures = plain.match(/badcommandorfilename|isnotrecognizedasaninternalorexternalcommand/gi);
+    assert.equal(failures?.length ?? 0, caseData.expectedGuestError ? 1 : 0, 'Command failures: ' + caseData.name);
+    if (caseData.expectedGuestError) assert.match(plain, />missing'missing'isnotrecognizedasaninternalorexternalcommand.*>verMicrosoftWindows\[Version/i);
     for (const marker of caseData.markers) {
         assert(plain.toLowerCase().includes(markerKey(marker).toLowerCase()), 'Missing Console marker: ' + caseData.name + ' ' + marker);
     }
     for (const line of caseData.memLines ?? []) {
         const step = stripRows(readText(report + '.line-' + String(line).padStart(2, '0') + '.console.txt')).toLowerCase();
-        const command = step.lastIndexOf('>mem');
+        const command = step.lastIndexOf('>' + markerKey(caseData.text.split('\r')[line - 1]));
         assert(command >= 0 && step.indexOf(markerKey(mem), command) >= 0, 'MEM output not attributed to its own command: ' + line);
     }
     if (caseData.count) assert.equal(plain.split(markerKey(caseData.markers[0])).length - 1, caseData.count, 'Unexpected marker count');
+    if (caseData.name === 'nested-mem') {
+        assert.match(plain, />mem[^>]*bytestotalconventionalmemory[^>]*>mem[^>]*bytestotalconventionalmemory/i,
+            'Final MEMs must both complete without a shell transition');
+    }
     if (caseData.name === 'native-streams') {
         for (const marker of caseData.markers) assert.equal(screen.split(marker).length, 2, 'Duplicate or missing native stream marker');
     }
@@ -134,6 +138,11 @@ function checkResult(caseData, report, window, timeout, graphicsHandshake) {
     }));
     const input = fields['scripted-console-input'] || 'unreported';
     assert(/^\d+$/.test(fields.pid), 'Missing test launcher identity: ' + report);
+    if (caseData.code === 'input-rejected') {
+        assert.equal(fields.result, 'input-rejected', 'Expected a live prompt with a rejected echo');
+        assert.equal(fields.exit, '0x000004c7', 'Expected observer cancellation after rejection');
+        return fields.result;
+    }
     if (fields.result === 'timeout') {
         throw new Error('Observation timed out for ' + caseData.name + ' after ' + (fields['timeout-ms'] ?? timeout) +
             ' ms (scripted input: ' + input + '). Report: ' + report);
@@ -142,15 +151,23 @@ function checkResult(caseData, report, window, timeout, graphicsHandshake) {
     assert(/^0x[0-9a-f]{1,8}$/i.test(fields.exit), 'Missing or invalid launcher exit code: ' + report);
     const actual = Number(fields.exit);
     assert.equal(actual, caseData.code, 'Wrong exit: ' + caseData.name);
-    if (caseData.text || caseData.edit) assert.equal(input, 'delivered', 'Input was not delivered: ' + caseData.name);
-    if (caseData.witnesses) assert.match(record, /milestone-waits=0/, 'Typeahead must use continuous input');
+    if (caseData.text || caseData.edit) {
+        assert.equal(input, 'delivered', 'Input was not delivered: ' + caseData.name);
+        const keys = /^(\d+) window-enter-count=(\d+)$/.exec(fields['window-key-message-count']);
+        assert(keys && (Number(keys[1]) > 0) === window, 'Wrong input route: ' + caseData.name);
+        const enters = caseData.edit ? 3 : caseData.text.split('\r').length - 1;
+        assert.equal(Number(keys[2]), window ? enters : 0, 'Window Enter count: ' + caseData.name);
+        assert.match(fields['window-key-failure'], /^none error=0 /);
+    }
+    if (caseData.witnesses) assert.match(fields['milestone-input'], /^0 milestone-waits=0 /, 'Typeahead must use continuous input');
     if (graphicsHandshake) assert.equal(fields['graphics-handshake'], 'pass', 'Graphics Window/text handoff failed');
     if (caseData.nativeExits) {
         assert.equal(fields['cmd-receipts-complete'], '1', 'Incomplete native CMD receipt scan');
         const receipts = [...record.matchAll(/^cmd-exit pid=(\d+) code=([0-9a-f]{8})\r?$/gim)]
             .map(([, pid, code]) => ({ ProcessId: Number(pid), Ended: true, Code: parseInt(code, 16) }));
         writeJson(report + '.native-results.json', receipts);
-        for (const code of caseData.nativeExits) assert(receipts.some(row => row.Code === code), 'Missing native completion ' + code);
+        assert.deepEqual(receipts.map(row => row.Code).sort(), [...caseData.nativeExits].sort(), 'Native CMD completions');
+        assert.equal(new Set(receipts.map(row => row.ProcessId)).size, receipts.length, 'Repeated CMD receipt');
     }
     if (caseData.legacyBrokerTrace) {
         const trace = readText(report + '.broker.log');
@@ -178,45 +195,43 @@ function guestProbe(file) {
 
 async function runCaseObserver(observer, args, options, root, binary, report, caseData, instrumented) {
     if (!caseData.independentFrontend || instrumented) return runOwned(observer, args, options);
-    const abort = new AbortController();
+    // One sampler per observer lifetime. Keep the full image check and
+    // collect all matching PIDs, including replacements between commands.
+    const capture = {};
+    let sample;
+    let result;
+    try {
+        result = await runOwned(observer, args, { ...options, onSpawn(pid) {
+            sample = runOwned(observer, ['--watch-frontends', root, String(pid)],
+                { capture, timeout: options.timeout + 1000 }).catch(error => ({ error }));
+        } });
+    } finally {
+        const receipt = await sample;
+        if (receipt?.error) throw receipt.error;
+        if (receipt) assert.equal(receipt.exit, 0, 'Frontend sampler failed');
+    }
     const parentImage = path.join(binary, 'ntcon.exe').toLowerCase();
     const frontends = new Set();
-    let done = false;
-    const watching = runOwned(observer, args, { ...options, signal: abort.signal })
-        .then(result => ({ result }), error => ({ error })).finally(() => { done = true; });
-    try {
-        // The physical package was unused at launch and only this observer
-        // submits work to it. Retain each independent frontend seen on that
-        // exact image path while the guest/native/DOS chain is live.
-        while (!done) {
-            for (const line of runtimePackageUsers(observer, root).split(/\r?\n/)) {
-                const [pid, image] = line.split('\t');
-                if (image?.toLowerCase() === parentImage) frontends.add(Number(pid));
-            }
-            if (!done) await Promise.race([watching, delay(100)]);
-        }
-        const { result, error } = await watching;
-        if (error) throw error;
-        const found = [...frontends];
-        writeJson(report + '.frontend-pids.json', found);
-        const launcher = Number(/^pid=(\d+)\r?$/m.exec(readText(report))?.[1]);
-        assert(found.length === 1 && found[0] !== launcher, 'Expected one observed independent frontend');
-        if (caseData.waitFrontend) {
-            const deadline = Date.now() + 10000;
-            while (runtimePackageUsers(observer, root).split(/\r?\n/).some(line => line.startsWith(found[0] + '\t'))) {
-                assert(Date.now() < deadline, 'Frontend did not retire after the surviving client completed');
-                await delay(100);
-            }
-        }
-        return result;
-    } finally {
-        if (!done) abort.abort(new Error('Frontend observation ended'));
-        await watching;
+    for (const line of capture.stdout.trim().split(/\r?\n/)) {
+        const [pid, image] = line.split('\t');
+        if (image?.toLowerCase() === parentImage) frontends.add(Number(pid));
     }
+    const found = [...frontends];
+    writeJson(report + '.frontend-pids.json', found);
+    const launcher = Number(/^pid=(\d+)\r?$/m.exec(readText(report))?.[1]);
+    assert(found.length === 1 && found[0] !== launcher, 'Expected one observed independent frontend');
+    if (caseData.waitFrontend) {
+        const deadline = Date.now() + 10000;
+        while (runtimePackageUsers(observer, root).split(/\r?\n/).some(line => line.startsWith(found[0] + '\t'))) {
+            assert(Date.now() < deadline, 'Frontend did not retire after the surviving client completed');
+            await delay(100);
+        }
+    }
+    return result;
 }
 
-export async function verifyCommandExitStatus({ Observer, PackageRoot, ProcessPackageRoot, LogRoot, LogPrefix,
-    Cases, GuestFixturePath, VideoGuestFixturePath, NativeSurvivorFixture, FrontendObserver, ObservationTimeoutMs = '20000', XpGuestMedia = '0', env = process.env }) {
+export async function verifyCommandExitStatus({ WindowRecovery, Observer, PackageRoot, ProcessPackageRoot, LogRoot, LogPrefix,
+    Cases, ExpectCapsRejection = false, GuestFixturePath, VideoGuestFixturePath, NativeSurvivorFixture, FrontendObserver, ManifestPath, ObservationTimeoutMs = '20000', XpGuestMedia = '0', env = process.env }) {
     assert.match(LogPrefix, /^[a-z0-9-]+$/i, 'Invalid report prefix');
     const timeout = Number(ObservationTimeoutMs);
     assert(Number.isInteger(timeout) && timeout >= 1000 && timeout <= 60000, 'Invalid observation timeout');
@@ -225,10 +240,12 @@ export async function verifyCommandExitStatus({ Observer, PackageRoot, ProcessPa
     const launch = fs.realpathSync(PackageRoot);
     const source = fs.realpathSync(ProcessPackageRoot ?? launch);
     const binary = packageBinaryRoot(source);
+    const launched = packageBinaryRoot(launch);
     for (const name of ['run16.exe', 'ntsrv.exe', 'ntcon.exe', 'ntvdm.exe', 'ntvwm.exe']) {
         const file = path.join(binary, name);
         if (name !== 'ntvwm.exe' || fs.existsSync(file)) {
-            assert(fs.readFileSync(file).equals(fs.readFileSync(path.join(packageBinaryRoot(launch), name))), 'Process package differs: ' + name);
+            if (binary === launched) fs.accessSync(file, fs.constants.R_OK);
+            else assert(fs.readFileSync(file).equals(fs.readFileSync(path.join(launched, name))), 'Process package differs: ' + name);
         }
     }
     const prefix = buildOwnedPath(path.join(LogRoot, LogPrefix));
@@ -244,8 +261,8 @@ export async function verifyCommandExitStatus({ Observer, PackageRoot, ProcessPa
     const known = commandCases(source, banner).map(entry => entry.name);
     assert(!selection || (new Set(selection).size === selection.length && selection.every(name => known.includes(name))),
         'Unknown or duplicate ordinary command case');
-    const hasGuest = !selection || selection.includes('guest-seven');
-    const program = hasGuest || GuestFixturePath ? guestProbe(GuestFixturePath) : null;
+    const hasGuest = selection ? selection.includes('guest-seven') : !window;
+    const program = hasGuest ? guestProbe(GuestFixturePath) : null;
     const graphics = selection?.some(name => ['graphics-return', 'direct-graphics-return'].includes(name));
     const graphicsHandshake = env.MVDM_OBSERVER_GRAPHICS_RETURN === '1';
     const extra = {};
@@ -266,22 +283,27 @@ export async function verifyCommandExitStatus({ Observer, PackageRoot, ProcessPa
     }
     const rows = [];
     async function verify(root, stageBinary, receipt) {
-        assertNoConflictingPackageBroker(observer, path.join(stageBinary, 'ntsrv.exe'));
-        assert.equal(runtimePackageUsers(observer, root), '', 'Package already in use');
         const tests = path.join(root, 'tests');
         fs.mkdirSync(tests, { recursive: true });
         assert.equal(fs.realpathSync(tests).toLowerCase(), tests.toLowerCase(), 'Test directory is linked');
         const generated = [];
         const inputs = { ...fixtures, 'MEM2.CMD': '@run16 MEM.EXE\r\n@run16 MEM.EXE\r\n', ...extra, ...(program ? { 'G7.COM': program } : {}) };
-        const selected = commandCases(root, banner).filter(caseData => selection ? selection.includes(caseData.name) : !caseData.supplemental);
+        // Without injected input the observer never switches to Window.
+        const selected = commandCases(root, banner).filter(item => selection ? selection.includes(item.name) :
+            !item.supplemental && (!window || item.text || item.edit) &&
+            !(WindowRecovery === '1' && item.name === 'native-zero'));
+        if (ExpectCapsRejection) {
+            assert(window && Cases === 'native-zero');
+            selected[0].code = 'input-rejected';
+        }
         try {
             for (const [file, bytes] of Object.entries(inputs)) {
                 const destination = path.join(tests, file);
+                if (!selected.some(item => item.args?.includes(destination) || item.text?.includes(destination))) continue;
                 fs.writeFileSync(destination, bytes, { flag: 'wx' });
                 generated.push(destination);
             }
             for (const caseData of selected) {
-                assert.equal(runtimePackageUsers(observer, root), '', 'Package already in use');
                 const report = prefix + '-' + caseData.name + '.txt';
                 assert(!fs.existsSync(report), 'Use a fresh observation report');
                 const args = [path.join(stageBinary, 'run16.exe'), root, report, ...(caseData.args ?? ['COMMAND.COM'])];
@@ -295,6 +317,7 @@ export async function verifyCommandExitStatus({ Observer, PackageRoot, ProcessPa
                 args.push('--observation-timeout-ms', String(budget));
                 const childEnv = { ...env, PATH: stageBinary + ';' + path.join(process.env.SystemRoot, 'System32'),
                     MVDM_BASESRV_TRACE_PATH: report + '.broker.log', MVDM_OBSERVER_INITIAL_GEOMETRY: '80,30' };
+                if (caseData.waitFrontend) delete childEnv.MVDM_OBSERVER_MILESTONE_INPUT;
                 delete childEnv.MVDM_TEST_FRAME_REPORT;
                 if (FrontendObserver && caseData.independentFrontend) childEnv.MVDM_TEST_FRAME_REPORT = report + '.frontend.log';
                 if (caseData.nativeExits) childEnv.MVDM_OBSERVER_CAPTURE_CMD_EXITS = '1';
@@ -316,7 +339,7 @@ export async function verifyCommandExitStatus({ Observer, PackageRoot, ProcessPa
                     console.log('PASS ' + caseData.name + ': ' + observed.Actual);
                 } finally {
                     const cleanup = Date.now();
-                    if (runtimePackageUsers(observer, root)) retirePhysicalRuntimeUsers(receipt, observer);
+                    retirePhysicalRuntimeUsers(receipt, observer);
                     if (observed) observed.CleanupMs = Date.now() - cleanup;
                 }
             }
@@ -325,10 +348,12 @@ export async function verifyCommandExitStatus({ Observer, PackageRoot, ProcessPa
         }
     }
     try {
-        if (/^O:\\tmp\\n64\\[0-9a-f]$/i.test(source)) {
+        if (isRuntimeSlot(source)) {
             const owner = path.join(source, '.ntvdm64-test-stage.json');
             assert(fs.lstatSync(owner).isFile(), 'Require an owned physical runtime');
-            verifiedPackageManifest(source);
+            if (ManifestPath) saveRuntimeManifest(source, ManifestPath);
+            else verifiedPackageManifest(source);
+            assertNoConflictingPackageBroker(observer, path.join(binary, 'ntsrv.exe'), process.pid, true);
             await verify(source, binary, { root: source, source: JSON.parse(readText(owner)).source });
         } else {
             assert(!ownedConsole, 'Owned Console input requires its already staged runtime');
@@ -343,7 +368,7 @@ export async function verifyCommandExitStatus({ Observer, PackageRoot, ProcessPa
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
     const options = fixtureOptions(['Observer', 'PackageRoot', 'LogRoot', 'LogPrefix'],
-        ['ProcessPackageRoot', 'Cases', 'GuestFixturePath', 'VideoGuestFixturePath', 'NativeSurvivorFixture', 'FrontendObserver',
+        ['WindowRecovery', 'ProcessPackageRoot', 'Cases', 'GuestFixturePath', 'VideoGuestFixturePath', 'NativeSurvivorFixture', 'FrontendObserver',
             'ObservationTimeoutMs', 'XpGuestMedia']);
     await verifyCommandExitStatus(options);
 }

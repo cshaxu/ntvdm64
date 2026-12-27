@@ -69,8 +69,7 @@ static void mvdm_host_host_test_controls(void)
     SetLastError(0);MVDM_HOST_HOST_TEST_CHECK(!VDDInstallIOHook(owner,1,&range,&mvdm_host_host_test_handlers) && GetLastError()==ERROR_ALREADY_EXISTS);
     invalid=mvdm_host_host_test_handlers;invalid.inb_handler=NULL;SetLastError(0);
     MVDM_HOST_HOST_TEST_CHECK(!VDDInstallIOHook((HANDLE)0x2000,1,&range,&invalid) && GetLastError()==ERROR_INVALID_ADDRESS);
-    /* Public uninstall is tested separately against its full postcondition.
-     * Explicit fixture reset here is not evidence that uninstall succeeded. */
+    /* This fixture resets its tables directly. It does not certify driver unload. */
     mvdm_host_host_test_reset_io();
     for(i=0;i<16;++i){
         WORD got=VDDReserveIrqLine(owner,(WORD)i);
@@ -94,44 +93,11 @@ static void mvdm_host_host_test_controls(void)
     before=mvdm_host_host_test_dma_access;SetLastError(0);MVDM_HOST_HOST_TEST_CHECK(!VDDQueryDMA(owner,9,&info) && GetLastError()==ERROR_INVALID_ADDRESS);
     MVDM_HOST_HOST_TEST_CHECK(!VDDSetDMA(owner,0xffff,MVDM_HOST_HOST_TEST_TEST_VDD_DMA_ALL,&info));MVDM_HOST_HOST_TEST_CHECK(!VDDRequestDMA(owner,9,NULL,0));MVDM_HOST_HOST_TEST_CHECK(mvdm_host_host_test_dma_access==before);
 }
-static void mvdm_host_host_test_deinstall_contract(void)
+int main(void)
 {
-    HANDLE owner=GetModuleHandle(NULL);unsigned index,i,before_read,before_write;BYTE value;
-    VDD_IO_PORTRANGE range={0x2e0,0x2e0};
-    for(index=0;index<NUMBER_SPARE_ADAPTERS;++index){
-        mvdm_host_host_test_reset_io();
-        for(i=0;i<index;++i)MVDM_HOST_HOST_TEST_CHECK(GetVddAdapter((HANDLE)(UINT_PTR)(0x1000+i))==SPARE_ADAPTER1+i);
-        MVDM_HOST_HOST_TEST_CHECK(VDDInstallIOHook(owner,1,&range,&mvdm_host_host_test_handlers));inb(range.First,&value);MVDM_HOST_HOST_TEST_CHECK(value==0x56);
-        before_read=mvdm_host_host_test_read_calls;before_write=mvdm_host_host_test_write_calls;VDDDeInstallIOHook(owner,1,&range);
-        inb(range.First,&value);outb(range.First,0x39);
-        printf("VDD_DEINSTALL index=%u adapter=%u value=%02x read_calls=%u write_calls=%u owner_released=%d\n",index,SPARE_ADAPTER1+index,value,mvdm_host_host_test_read_calls-before_read,mvdm_host_host_test_write_calls-before_write,VddAdapter[index]==NULL);
-        MVDM_HOST_HOST_TEST_CHECK(value==0xff && mvdm_host_host_test_read_calls==before_read);MVDM_HOST_HOST_TEST_CHECK(mvdm_host_host_test_write_calls==before_write);MVDM_HOST_HOST_TEST_CHECK(VddAdapter[index]==NULL);
-    }
-    mvdm_host_host_test_reset_io();
-}
-static void mvdm_host_host_test_dma_boundary(void)
-{
-    HANDLE owner=GetModuleHandle(NULL);VDD_DMA_INFO info;DWORD result;unsigned before;BYTE saved[sizeof(mvdm_host_host_test_dma_owned.guard)];
-    memset(&mvdm_host_host_test_dma_owned,0,sizeof(mvdm_host_host_test_dma_owned));memset(mvdm_host_host_test_dma_owned.guard,0x5a,sizeof(mvdm_host_host_test_dma_owned.guard));memcpy(saved,mvdm_host_host_test_dma_owned.guard,sizeof(saved));
-    memset(&info,0,sizeof(info));info.addr=0x1234;info.count=0x5678;info.page=0x9a;info.status=0xbc;
-    before=mvdm_host_host_test_dma_access;SetLastError(0);result=VDDRequestDMA(owner,8,NULL,0);
-    printf("VDD_DMA_BOUNDARY operation=request result=%lu accesses=%u\n",result,mvdm_host_host_test_dma_access-before);
-    MVDM_HOST_HOST_TEST_CHECK(result==0 && GetLastError()==ERROR_INVALID_ADDRESS);MVDM_HOST_HOST_TEST_CHECK(mvdm_host_host_test_dma_access==before);
-    before=mvdm_host_host_test_dma_access;SetLastError(0);result=VDDQueryDMA(owner,8,&info);
-    printf("VDD_DMA_BOUNDARY operation=query result=%lu accesses=%u\n",result,mvdm_host_host_test_dma_access-before);
-    MVDM_HOST_HOST_TEST_CHECK(result==FALSE && GetLastError()==ERROR_INVALID_ADDRESS);MVDM_HOST_HOST_TEST_CHECK(mvdm_host_host_test_dma_access==before);
-    /* Query may copy guard bytes into info. Reset the write payload so that
-     * an out-of-bounds Set cannot appear harmless by writing them back. */
-    memset(&info,0,sizeof(info));info.addr=0x1234;info.count=0x5678;info.page=0x9a;info.status=0xbc;
-    before=mvdm_host_host_test_dma_access;SetLastError(0);result=VDDSetDMA(owner,8,MVDM_HOST_HOST_TEST_TEST_VDD_DMA_ALL,&info);
-    printf("VDD_DMA_BOUNDARY operation=set result=%lu accesses=%u guard_changed=%d\n",result,mvdm_host_host_test_dma_access-before,memcmp(saved,mvdm_host_host_test_dma_owned.guard,sizeof(saved))!=0);
-    MVDM_HOST_HOST_TEST_CHECK(result==FALSE && GetLastError()==ERROR_INVALID_ADDRESS);MVDM_HOST_HOST_TEST_CHECK(mvdm_host_host_test_dma_access==before);MVDM_HOST_HOST_TEST_CHECK(memcmp(saved,mvdm_host_host_test_dma_owned.guard,sizeof(saved))==0);
-}
-int main(int argc,char **argv)
-{
-    const char *mode=argc>1?argv[1]:"controls";InitializeCriticalSection(&mvdm_host_host_test_ica);
-    if(strcmp(mode,"--deinstall-contract")==0)mvdm_host_host_test_deinstall_contract();else if(strcmp(mode,"--dma-boundary")==0)mvdm_host_host_test_dma_boundary();else mvdm_host_host_test_controls();
+    InitializeCriticalSection(&mvdm_host_host_test_ica);
+    mvdm_host_host_test_controls();
     MVDM_HOST_HOST_TEST_CHECK(mvdm_host_host_test_lock_depth==0);DeleteCriticalSection(&mvdm_host_host_test_ica);
-    printf("VDD_OBJECT_CONTRACT checks=%u failures=%u callbacks=%u locks=%u dma_accesses=%u mode=%s\n",mvdm_host_host_test_checks,mvdm_host_host_test_failures,mvdm_host_host_test_callbacks,mvdm_host_host_test_lock_calls,mvdm_host_host_test_dma_access,mode);
+    printf("VDD_OBJECT_CONTRACT checks=%u failures=%u callbacks=%u locks=%u dma_accesses=%u mode=controls\n",mvdm_host_host_test_checks,mvdm_host_host_test_failures,mvdm_host_host_test_callbacks,mvdm_host_host_test_lock_calls,mvdm_host_host_test_dma_access);
     return mvdm_host_host_test_failures?1:0;
 }

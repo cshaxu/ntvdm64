@@ -16,7 +16,7 @@ test('owned children retain local temporary paths and replace foreign ones', asy
                 'console.log(JSON.stringify([process.env.TMP,process.env.TEMP,process.env.TMPDIR]))'],
                 { stdout, env, overwrite: true });
             assert.equal(child.exit, 0);
-            const expected = candidate === repo ? path.join(repo, 'build/current') : candidate;
+            const expected = candidate === repo ? path.join(process.env.NTVDM_TEMP, 'current') : candidate;
             assert.deepEqual(JSON.parse(fs.readFileSync(stdout)), [expected, expected, expected]);
         }
     });
@@ -42,7 +42,7 @@ test('compiler changes stay private and a changed base invalidates both targets'
     });
     process.env.NTVDM_VSDEVCMD = fileURLToPath(new URL('build-environment-fixture.cmd', import.meta.url));
     process.env.NTVDM_TEST_SETUP_TAG = 'parent';
-    const runner = await buildRunnerOptions();
+    const runner = await buildRunnerOptions(1);
     assert.equal(process.env.NTVDM_TEST_COMPILER, undefined);
     assert(!JSON.stringify(runner.args).includes(runner.env.NTVDM_TEST_TOOLCHAINS));
 
@@ -53,7 +53,7 @@ test('compiler changes stay private and a changed base invalidates both targets'
     assert.equal(process.env.NTVDM_TEST_COMPILER, undefined);
     for (const arch of ['x86', 'x64']) {
         const env = await child.buildEnvironment(arch);
-        for (const name of ['TMP', 'TEMP', 'TMPDIR']) assert.equal(env[name], path.join(repo, 'build/current'));
+        for (const name of ['TMP', 'TEMP', 'TMPDIR']) assert.equal(env[name], path.join(process.env.NTVDM_TEMP, 'current'));
         assert.equal(env.NTVDM_TEST_COMPILER, 'parent-' + arch);
         assert.equal(env.NTVDM_UNIT_CPU_PROFILE, 'spc386');
         assert.equal(env.NTVDM_TEST_TOOLCHAINS, undefined);
@@ -61,7 +61,7 @@ test('compiler changes stay private and a changed base invalidates both targets'
     process.env.LIB = 'changed-library-selection';
     Object.assign(process.env, runner.env);
     const changed = await import('./fixture-process.mjs?unit-changed');
-    await assert.rejects(changed.buildRunnerOptions(), e => e instanceof AggregateError && e.errors.length === 2);
+    await assert.rejects(changed.buildRunnerOptions(1), e => e instanceof AggregateError && e.errors.length === 2);
     process.env.NTVDM_TEST_SETUP_TAG = 'retry';
     const retry = await import('./fixture-process.mjs?unit-retry');
     assert.equal((await retry.buildEnvironment('x86')).NTVDM_TEST_COMPILER, 'retry-x86');

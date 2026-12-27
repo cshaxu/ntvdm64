@@ -275,36 +275,46 @@ A prerequisite mismatch fails explicitly before child launch. This test does
 not alter machine locale, original guest binaries or production code, and is
 not DBCS or guest-runtime codepage-switch acceptance.
 
-`node test/integration/ntvdm64-386/verify-win95-editors.mjs` runs the same two-prompt editor interactions in a
-disposable Win95 installation copy. Supply the authored MLTITASK.386, INSIGNIA driver,
-test interrupt observer, diagnostic real-command package and console observer.
-The copy path must be an unused short `O:\tmp\n64` path of the same length as the
-source, so `test/integration/setup/relocate-guest-hives.cmd` and released `WINPATH.EXE replace-equal` can update copied registry values
-without changing their extents. The test leaves the source installation
-unchanged, assigns conventional memory explicitly in its PIFs, and checks
-that native and DOS editor menus belong to different VMs and both commands
-complete. `--mouse-menu --save-witness` also verifies guest mouse menu choices,
-pointer receipts and saved contents. Win95's `ttyGrab` child, rather than
-its toolbar-containing parent, supplies mouse geometry. For a copied guest
-whose welcome window covers the test, `--dismiss-welcome-title-hex` optionally
-specifies its exact guest-ANSI title bytes; no other window is closed. The
-test records the observer exit code without claiming normal Win95 shutdown.
+## Shared enhanced-mode editor gate
 
-`--guest-user-input --save-witness` instead uses the ordinary production host and
-guest USER keyboard/mouse events, without the diagnostic interrupt observer.
-It verifies both saved files, six menu-click position receipts and window
-closure. This is synthetic guest input; it does not prove physical Raw Input,
-VM identities or normal Win95 shutdown. Do not combine it with `--mouse-menu`.
-Add `--read-write-witness` to seed both files with distinct existing text and
-verify that the saved results contain the original text and the new edits.
+The scheduled entry for 30, 31, 32, 95, 98 and me is
+`verify-win95-editors.mjs` with `--editor-version`, `--vdmboot-root`
+and `--install-source` pointing to the full installed DOS disk. See the
+[VDMBOOT test instructions](../vdmboot/README.md) and the common delivery
+plan. The installed COMMAND.COM runs in two windows with the current
+INSIGNIA and MLTITASK. The input path uses the private NTCON frontend,
+including both menu actions and the initial and edited text in both
+windows. The DOS editor adds two full-screen round trips. The Win9x
+case uses the ttyGrab client and verifies safe shutdown from LOGOS.SYS.
 
-The legacy dual-editor diagnostic counts two host admissions and two
-application screen traces. With direct DOS re-entry, EDIT.COM stays in
-its DOS VM and can never supply the second host trace. Waiting for
-EDITORS.BIN to reach two in that configuration can time out even when
-both commands were dispatched. Use the production USER witness above
-for file contents and menu actions. Keep the diagnostic counts separate
-from production acceptance.
+On Windows 3.1, VMGRID.EXE runs the production continuation pair first.
+The two VMs must each report 80x25, 80x50 and 80x25, page 0, heights
+16/8/16, both cursor positions, two callbacks and zero errors. The
+controller waits for both VMs to retire before starting the two new
+editor prompts. Only the last controller requests ExitWindows.
+
+On Windows 95 the two real-mode probes also record both VMD 1607h
+queries. The Win32 long-name case runs on the private VFAT volume. The
+old NTDOS RMM, IOS, PDB and protected-mode LFN service counters have
+no provider on this boot path. The DOS V86 filename probe and guest
+Win32 filesystem results are independent.
+
+`--mci-audio` on 3.1 and 95 exercises two WAV and two MIDI rounds through
+the same controller after both prompt windows close. Run these cases
+serially with real audio checks. The guest writes ordered MCI records,
+the endpoint observer checks both tone frequencies, and both must pass.
+Windows 95 also needs its independent startup envelope. Supply the six
+original Windows 3.1 driver inputs in `build/fixtures/vdmboot/audio31`
+from the licensed installation's SYSTEM directory. They are SNDBLST2.DRV,
+VSBD.386, VADLIBD.386, MSADLIB.DRV, MPU401.DRV and MIDIMAP.CFG. Only
+the disposable guest copy receives the driver registrations.
+
+## Historical trace contracts
+
+Direct DOS re-entry leaves EDIT.COM in the DOS VM. Waiting for two host
+admissions or two host editor screen traces can therefore time out even
+with both commands dispatched. Those traces do not qualify a current
+enhanced-mode run.
 
 For the Win31 dual editor witness, run `node test/integration/ntvdm64-386/verify-win31-editors.mjs` with
 `--package-root` (a staged VM-continuation diagnostic package), `--interrupt-observer`, `--observer`,

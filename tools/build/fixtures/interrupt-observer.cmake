@@ -1,6 +1,7 @@
 # Independently authored diagnostic driver, not original guest firmware.
+unset(NTVDM_WLINK CACHE)
 find_program(NTVDM_WLINK NAMES wlink.exe
-  HINTS "${NTVDM_REPO}/build/.tools/openwatcom/binnt64")
+  HINTS "${NTVDM_WORK}/.tools/openwatcom/binnt64")
 if(NTVDM_WLINK)
   get_filename_component(linker_directory "${NTVDM_WLINK}" DIRECTORY)
   set(linker_dependencies "${NTVDM_WLINK}")

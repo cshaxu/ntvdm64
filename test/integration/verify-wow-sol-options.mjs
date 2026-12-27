@@ -1,10 +1,9 @@
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { fixtureOptions, freshEvidence, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
-import { saveRuntimeManifest, withPhysicalRuntimeStage } from './observation/runtime-package.mjs';
+import { findWorkers, saveRuntimeManifest, withPhysicalRuntimeStage } from './observation/runtime-package.mjs';
 
 const defaults = ['run16.exe', 'ntsrv.exe', 'ntcon.exe', 'ntvdm.exe', 'ntvwm.exe'];
 const options = fixtureOptions(['PackageRoot', 'BuildRoot'], ['Observer', 'VisibleDesktop', 'Rounds', 'CaptureFault',
@@ -71,16 +70,10 @@ await withPhysicalRuntimeStage(options.PackageRoot, observer, async (runtime, bi
         return { result };
     }, error => ({ error })).finally(() => { completed = true; });
     try {
-        const worker = path.join(binary, 'ntvdm.exe').toLowerCase();
         const deadline = Date.now() + 10000;
         let workerPid;
         do {
-            const active = spawnSync(observer, ['--package-users', runtime],
-                { windowsHide: true, encoding: 'utf8', timeout: 10000 });
-            assert.equal(active.status, 0, 'Owned runtime observation failed');
-            const row = active.stdout.split(/\r?\n/).map(line => line.split('\t'))
-                .find(([, image]) => image?.toLowerCase() === worker);
-            workerPid = row?.[0];
+            [workerPid] = findWorkers(observer, binary);
             if (workerPid || completed) break;
             await delay(50);
         } while (Date.now() < deadline);

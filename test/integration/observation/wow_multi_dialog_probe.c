@@ -169,26 +169,27 @@ int main(int argc, char **argv)
                 client_origin.x, client_origin.y, client_rect.right, client_rect.bottom);
         }
     }
-    if (!strcmp(argv[2], "calc-arithmetic")) {
-        /* IDs come from the verified guest image's NE accelerator resource. */
-        const UINT commands[] = {49, 90, 50, 111}; /* 1 / 2 = */
-        WCHAR text[128] = L"";
-        const WCHAR *value = text;
-        unsigned i;
-        EnumChildWindows(main_window, find_calc_display, 0);
-        if (!calc_display) { puts("FAIL no calculator display with initial zero"); return 20; }
-        for (i = 0; i < ARRAYSIZE(commands); ++i) {
-            if (!SendMessageTimeoutW(main_window, WM_COMMAND, commands[i], 0,
-                    SMTO_ABORTIFHUNG, 10000, &reply)) return 21;
-        }
-        GetWindowTextW(calc_display, text, ARRAYSIZE(text));
-        printf("calculator-result=%ls\n", text);
-        while (*value == L' ') ++value;
-        if (wcscmp(value, L"0.5") && wcscmp(value, L".5")) return 22;
-        puts("PASS calculator 1/2 = 0.5");
-    }
     for (round = 1; round <= rounds; ++round) {
         printf("round=%u\n", round);
+        /* The two-round case checks About both before and after calculation. */
+        if (round == rounds && !strcmp(argv[2], "calc-arithmetic")) {
+            /* IDs come from the verified guest image's NE accelerator resource. */
+            const UINT commands[] = {49, 90, 50, 111}; /* 1 / 2 = */
+            WCHAR text[128] = L"";
+            const WCHAR *value = text;
+            unsigned i;
+            EnumChildWindows(main_window, find_calc_display, 0);
+            if (!calc_display) { puts("FAIL no calculator display with initial zero"); return 20; }
+            for (i = 0; i < ARRAYSIZE(commands); ++i) {
+                if (!SendMessageTimeoutW(main_window, WM_COMMAND, commands[i], 0,
+                        SMTO_ABORTIFHUNG, 10000, &reply)) return 21;
+            }
+            GetWindowTextW(calc_display, text, ARRAYSIZE(text));
+            printf("calculator-result=%ls\n", text);
+            while (*value == L' ') ++value;
+            if (wcscmp(value, L"0.5") && wcscmp(value, L".5")) return 22;
+            puts("PASS calculator 1/2 = 0.5");
+        }
         printf("command-state enabled=%d menu-state=%08x thread=%lu\n",
             IsWindowEnabled(main_window),
             GetMenuState(GetMenu(main_window), command_id, MF_BYCOMMAND),

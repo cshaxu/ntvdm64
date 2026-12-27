@@ -129,7 +129,7 @@ completion:
     mov byte [completed], 1
     retf 4
 
-pipe_name       db '\\NEKOGP4\PIPE\NTPTEST', 0
+pipe_name       db '\\.\PIPE\NTPTEST', 0
 success_message db 'ASYNC-OK', 13, 10
 success_message_end:
 failure_message db 'ASYNC-FAIL-', '0', 13, 10

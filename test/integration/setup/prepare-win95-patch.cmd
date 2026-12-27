@@ -6,7 +6,7 @@ if not "%~4"=="" exit /b 2
 set "DEST=%~f1"
 set "TASK=%~f2"
 set "PACKAGE=%~f3"
-for %%I in ("%DEST%\..") do if /i not "%%~fI"=="O:\tmp\n64" node "%~dp0..\..\support\output-path.mjs" guest "%DEST%" || exit /b 2
+node "%~dp0..\..\support\output-path.mjs" guest "%DEST%" "%TASK%" || exit /b 2
 if not exist "%DEST%\.ntvdm64-guest-owner" exit /b 2
 set "OWNER="
 set /p "OWNER="<"%DEST%\.ntvdm64-guest-owner"

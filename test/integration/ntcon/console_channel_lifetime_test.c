@@ -1426,10 +1426,12 @@ int main(int argc,char **argv)
     test_frontend->grid.cells[0].Char.UnicodeChar='K';
     test_frontend->grid.state.x=1;test_frontend->grid.state.y=0;
     ntcon_exe_finish(test_frontend);
-    if(argc==2 && (!strcmp(argv[1],"--input-output") || !strcmp(argv[1],"--present-barrier"))){
-        input_output_only=!strcmp(argv[1],"--input-output");
+    input_output_only=(argc==2 || argc==3) && !strcmp(argv[1],"--input-output");
+    if(input_output_only || (argc==2 && !strcmp(argv[1],"--present-barrier"))){
+        if(argc==3)CHECK(!fopen_s(&private_report,argv[2],"w") && private_report);
         run_case(input_output_only,0);
         CHECK(!ntcon_exe_frontend_session_destroy(test_frontend));CloseHandle(read_entered);
+        if(private_report)fclose(private_report);
         return 0;
     }
     for(mode=0;mode<6;++mode)run_case(mode,0);

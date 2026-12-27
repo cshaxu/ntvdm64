@@ -24,7 +24,11 @@ if (Suite === 'profile') {
     assert(entries.length, 'PROGMAN.INI has no program group entries');
     for (const [index, [, entry]] of entries.entries()) {
         const name = entry.trim().replace(/^"+|"+$/g, '');
-        const file = path.isAbsolute(name) ? name : path.join(source, name);
+        // Resolve the installed DOS C: inside the mapped copy, never on the host.
+        const local = /^C:\\WINDOWS\\([^\\/:]+\.grp)$/i.exec(name);
+        assert(local || !/^C:/i.test(name), 'Unexpected DOS group path: ' + name);
+        const file = local ? path.join(source, local[1]) : path.resolve(source, name);
+        assert.equal(path.dirname(fs.realpathSync(file)).toLowerCase(), source.toLowerCase(), 'Group outside the owned installation');
         assert.equal(path.extname(file).toLowerCase(), '.grp', 'Invalid program group file');
         assert(fs.statSync(file).isFile(), 'Missing group file: ' + name);
         await run('group-' + index, ['show', file]);

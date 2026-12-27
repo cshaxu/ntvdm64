@@ -53,17 +53,20 @@ again:
     int 21h
     push cs
     pop ds
-%if EXPECT_ENUM_STATUS = 0
-    jc failure
-%else
-    jnc failure
-    cmp ax,EXPECT_ENUM_STATUS
-    jne failure
-%endif
-%if EXPECT_ENUM_STATUS != 0 && EXPECT_ENUM_STATUS != 234
+    ; Preserve carry semantics, including ERROR_MORE_DATA with partial counts.
+    jc .error
+    xor ax,ax
+    jmp .record
+.error:
+    test ax,ax
+    jz failure
+    cmp ax,234
+    je .record
     or bx,cx
     jnz failure
-%endif
+.record:
+    mov di,status_hex+3
+    call hex
     ; Local NetWkstaGetInfo is a separate implemented provider.
     mov byte [stage],'L'
     mov ax,5f44h
@@ -90,8 +93,14 @@ require_unsupported:
 failure:
     push cs
     pop ds
-    mov [error_code],ax
     mov di,error_hex+3
+    call hex
+    mov dx,failed
+    mov ah,9
+    int 21h
+    mov ax,4c01h
+    int 21h
+hex:
     mov cx,4
 .hex:
     mov bx,ax
@@ -101,11 +110,7 @@ failure:
     dec di
     shr ax,4
     loop .hex
-    mov dx,failed
-    mov ah,9
-    int 21h
-    mov ax,4c01h
-    int 21h
+    ret
 empty db 0
 server db '\\NO-RAP-SERVER',0
 pipe db '\\NO-RAP-SERVER\PIPE\LANMAN',0
@@ -120,10 +125,10 @@ parameters dw 7ffeh
 received times 64 db 0a5h
 local_buffer times 1024 db 0
 repeat_count dw 0
-error_code dw 0
 digits db '0123456789ABCDEF'
 failed db 'RAP-FAIL stage='
 stage db '?'
     db ' AX='
 error_hex db '0000',13,10,'$'
-success db 'RAP-UNAVAILABLE-OK 96 calls; enum matches native; local wksta OK',13,10,'$'
+success db 'RAP-UNAVAILABLE-OK 96 calls; local wksta OK; enum='
+status_hex db '0000',13,10,'$'

@@ -61,7 +61,7 @@ int main(void)
         ntvwm_exe_test_used=0;ntvwm_exe_test_calls[0]=0;ntvwm_exe_test_route=cases[i].ntvwm_exe_test_route;ntvwm_exe_test_checkpoint_error=cases[i].checkpoint;
         ntvwm_exe_test_paint_error=cases[i].paint;ntvwm_exe_test_hide_error=cases[i].hide;ntvwm_exe_test_bind_error=cases[i].bind;
         state.presenting=TRUE;state.users=1;state.presentation=(ntvwm_exe_presentation *)(ULONG_PTR)1;
-        result=ntvwm_exe_end_io(&state,1);
+        result=ntvwm_exe_end_io(&state,1,FALSE);
         if(result!=cases[i].result || strcmp(ntvwm_exe_test_calls,cases[i].ntvwm_exe_test_calls) || state.users){
             printf("FAIL case=%u result=%lu calls=%s\n",i,result,ntvwm_exe_test_calls);return 2;
         }

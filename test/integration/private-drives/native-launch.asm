@@ -14,7 +14,16 @@ mov bx,(image_end-$$+100h+15)/16
 mov ah,4ah
 int 21h
 jc failed
+; Give each EXEC its own receipts when sharing a mapped volume.
 mov dx,work
+cmp word [81h],' B'
+jne .chdir
+mov word [result_name],batch_result
+%ifdef HOST_PATH_CONTROL
+mov dx,control_work
+mov word [status_name],control_status
+%endif
+.chdir:
 mov ah,3bh
 int 21h
 jc failed
@@ -59,7 +68,7 @@ mov ah,4dh
 int 21h
 mov [status+4],ax
 .save_status:
-mov dx,status_file
+mov dx,[status_name]
 xor cx,cx
 mov ah,3ch
 int 21h
@@ -89,7 +98,7 @@ test byte [status+2],1
 jnz failed
 cmp word [status+4],42
 jne failed
-mov dx,result_file
+mov dx,[result_name]
 xor cx,cx
 mov ah,3ch
 int 21h
@@ -116,6 +125,15 @@ image_file db 'C:\IMAGE.TXT',0
 program times 124 db 0
 %else
 program db 'C:\HOST.EXE',0
+%endif
+status_name dw status_file
+result_name dw result_file
+%ifdef HOST_PATH_CONTROL
+control_status db 'C:\CONTROL.BIN',0
+control_work db 'C:\WORK\ALT',0
+batch_result db 'C:\HOSTPATH.TXT',0
+%else
+batch_result db 'C:\MAPPED.TXT',0
 %endif
 status_file db 'C:\EXECSTAT.BIN',0
 ack_file db 'C:\NATIVE.ACK',0

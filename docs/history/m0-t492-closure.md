@@ -139,7 +139,7 @@ The [DLL closure audit](../../test/integration/tools/audit/verify-nonworker-comp
 
 The [unified Win31 mouse report reader](../../test/integration/observation/verify-win31-mouse-reports.mjs) passed seven paired owner, allocation and callback decoder controls. The [SETVER identity check](../../test/integration/tools/build/verify-setver-xp-identity.mjs) verified the archive identity and the installed Windows 1.01 and 2.03 copies. The optional Win95 comparison applies to historical SETVER profiles.
 
-The [offline shortcut test](../../test/addon/tools-exe/lnk/verify-lnk-tool.mjs) passed six generated controls and relocation of 26 original Win95 Start Menu shortcuts. A separate test of the entire Windows tree encountered a Recent media shortcut the tool refuses to rewrite.
+The `offline shortcut test` (fe9c5acb87) passed six generated controls and relocation of 26 original Win95 Start Menu shortcuts. A separate test of the entire Windows tree encountered a Recent media shortcut the tool refuses to rewrite.
 
 The [WIN386 module inspector](../../test/integration/observation/inspect-win386-dosmgr.mjs) matched the prior reports, object bytes and NDISASM listings for DOSMGR, VKD, VMD and WIN386 in the same Windows 3.1 installation.
 
@@ -149,9 +149,9 @@ The [mirror inventory receipt](../etc/evidence/t492-s1/s5-mirror-inventories.jso
 
 The [CCPU paging snapshot receipt](../etc/evidence/t492-s1/s5-ccpu-paged-snapshot.json) records exact stage and process identity, active Win3.1 page walks, optional paused capture with explicit unreadable pages, actual Win3.1 desktop and exit, and the Win95 boot-logo check after sharing the worker identity code. At that checkpoint all five remaining Python files were authored machine-instruction tests backed by Unicorn. The upstream 2.1.4 native x64 SDK has passed an independent 16/32-bit instruction smoke using MSVC and the matching runtime; no Python execution is needed for that backend.
 
-The [native Win95 instruction runner](../../test/integration/support/win95-machine/README.md) now executes RMM and IOS through the pinned Unicorn 2.1.4 C SDK. Both outcomes matched the old Python tests using identical engine and payload bytes.
+The [native Win95 instruction runner](../../test/addon/machine/README.md) now executes RMM and IOS through the pinned Unicorn 2.1.4 C SDK. Both outcomes matched the old Python tests using identical engine and payload bytes.
 
-The native [COMPAT95 instruction fixture](../../test/integration/support/win95-machine/README.md) preserves all twelve original scenarios and adds occupied SETVER table refusal. The old synthetic BIOS pattern made the SETVER pointer nonzero, which the current driver correctly refused. With the fixture initialized to the DOS convention, both runners report the same status for the original scenarios.
+The native [COMPAT95 instruction fixture](../../test/addon/machine/README.md) preserves all twelve original scenarios and adds occupied SETVER table refusal. The old synthetic BIOS pattern made the SETVER pointer nonzero, which the current driver correctly refused. With the fixture initialized to the DOS convention, both runners report the same status for the original scenarios.
 
 The same runner now covers KRNLEXEC, with 26 matching results across six Windows kernels, three ordinary NE programs, and synthetic DOS controls. PDBCMP95 passes with the same registered VMM32 input and driver bytes as the original Python fixture. Its cancelled debug-input check invalidates the emulator translation of the rewritten test stub and requires an actual return. The [native machine receipt](../etc/evidence/t492-s1/s5-win95-native-machine.json) records all five modes on the same final test executable. No tracked PowerShell or Python scripts remain.
 

@@ -1,17 +1,19 @@
+import { machine } from '../support/pe-image.mjs';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
-import { inspectPhysicalRuntimeStage, requirePrivateDesktop, retirePhysicalRuntimeUsers, runtimePackageUsers,
+import { inspectPhysicalRuntimeStage, requirePrivateDesktop, retirePhysicalRuntimeUsers, findWorkers,
     saveRuntimeManifest, withPhysicalRuntimeStage } from './observation/runtime-package.mjs';
 
-const { RuntimeRoot, Observer, LogRoot, WindowObserver, NativeMachine = 'I386' } =
-    fixtureOptions(['RuntimeRoot', 'Observer', 'LogRoot'], ['WindowObserver', 'NativeMachine']);
+const { RuntimeRoot, Observer, LogRoot, WindowObserver, Scope = 'all', NativeMachine = 'I386' } =
+    fixtureOptions(['RuntimeRoot', 'Observer', 'LogRoot'], ['WindowObserver', 'NativeMachine', 'Scope']);
 assert(['I386', 'AMD64'].includes(NativeMachine), 'Unknown CMD machine');
 const out = freshEvidence('LogRoot', ['--log-root', path.resolve(repo, LogRoot)]);
 const observer = fs.realpathSync(Observer);
+assert(['all','dos','wow'].includes(Scope) && (Scope !== 'wow' || WindowObserver));
 const reader = WindowObserver && fs.realpathSync(WindowObserver);
 requirePrivateDesktop(observer, path.join(out, 'environment.txt'));
 const results = await withPhysicalRuntimeStage(RuntimeRoot, observer, async (root, bin) => {
@@ -34,20 +36,23 @@ const results = await withPhysicalRuntimeStage(RuntimeRoot, observer, async (roo
     const ver = 'MS-DOS Version 5.00.500';
     const mem = 'bytes total conventional memory';
     const cd = 'cd /d ' + bin;
-    const cases = [
-        ['absolute', bin + '\\command.com /c ver', ver],
-        ['bare', cd + ' & command.com /c ver', ver],
-        ['bare-command-stem', cd + ' & command /c ver', ver],
-        ['bare-mem-stem', cd + ' & mem', mem],
-        ['bare-mem-extension', cd + ' & MEM.EXE', mem],
-        ['absolute-mem', bin + '\\MEM.EXE', mem],
-        ['mem-parent-return', cd + ' & mem & echo MEM-PARENT-RETURN', mem, 'MEM-PARENT-RETURN'],
-        ['interactive-mem', cd + '\rmem\recho MEM-INTERACTIVE-RETURN\rexit\r', mem, 'MEM-INTERACTIVE-RETURN'],
-        ['parent-return', bin + '\\command.com /c ver & echo HOOK-PARENT-RETURN', ver, 'HOOK-PARENT-RETURN'],
-        ['explicit-launcher', run16 + ' ' + bin + '\\command.com /c ver', ver]
+    // One VER and one MEM fit on a DOS page. Require each child to succeed
+    // before CMD can emit its own return witness or launch the next child.
+    const absolute = bin + '\\command.com /c ver';
+    const groups = [
+        [['absolute', absolute, ver], ['parent-return', 'echo HOOK-PARENT-RETURN', 'HOOK-PARENT-RETURN'],
+            ['absolute-mem', bin + '\\MEM.EXE', mem]],
+        [['bare', cd + ' && command.com /c ver', ver], ['bare-mem-extension', 'MEM.EXE', mem]],
+        [['bare-command-stem', cd + ' && command /c ver', ver], ['bare-mem-stem', 'mem', mem],
+            ['mem-parent-return', 'echo MEM-PARENT-RETURN', 'MEM-PARENT-RETURN']],
+        [['interactive-mem', cd + '\rmem\recho MEM-INTERACTIVE-RETURN\rexit\r', mem, 'MEM-INTERACTIVE-RETURN']],
+        [['explicit-launcher', run16 + ' ' + absolute, ver]]
     ];
     const results = [];
-    for (const [name, command, marker, after] of cases) {
+    for (const group of Scope === 'wow' ? [] : groups) {
+        const name = group[0][0];
+        const command = group.map(step => step[1]).join(' && ');
+        const expected = group.flatMap(step => step.slice(2));
         const interactive = name === 'interactive-mem';
         const args = interactive ? ['--observe-console-input-text', command, '--observe-console-line-delay-ms', '1000'] : ['/c', command];
         try {
@@ -55,23 +60,24 @@ const results = await withPhysicalRuntimeStage(RuntimeRoot, observer, async (roo
                 interactive ? { ...env, MVDM_OBSERVER_MILESTONE_INPUT: '1' } : env);
             const { record, screen } = readObservation(name, result);
             if (interactive) assert(record.some(line => line.startsWith('scripted-console-input=delivered')), 'Interactive input missing');
-            assert(screen.includes(marker) && (!after || screen.indexOf(after) > screen.indexOf(marker)), 'Missing or misordered guest output: ' + name);
-            results.push({ name, marker, after, launcherExit: 0 });
-            console.log('PASS ' + NativeMachine + ' hook chain ' + name);
+            // An echoed ">echo MEM-INTERACTIVE-RETURN" is not the parent's output.
+            const lines = screen.split(/\r?\n/).map(line => line.replace(/^\[\d+\]\s*/, '').trimEnd());
+            const outputs = lines.map(line => /^\d+ bytes total conventional memory$/.test(line) ? mem : line)
+                .filter(line => line === ver || line === mem || expected.includes(line));
+            assert.deepEqual(outputs, expected, 'Missing, duplicate or misordered output: ' + name);
+            const report = name + '.txt';
+            for (const [step, , marker, after] of group) results.push({ name: step, marker, after, report, launcherExit: 0 });
+            console.log('PASS ' + NativeMachine + ' hook chain ' + group.map(step => step[0]).join(', '));
         } finally {
             retirePhysicalRuntimeUsers(stage, observer);
         }
     }
-    if (reader) results.push(await verifyWinMine(root, bin, run16, cmd, env));
+    if (reader && Scope !== 'dos') results.push(await verifyWinMine(root, bin, run16, cmd, env));
     for (const { name, sha256 } of inputs) assert.equal(hashFile(path.join(bin, name)), sha256, 'Runtime binary changed: ' + name);
     return results;
 }, { retireOwnedUsers: true });
 writeJson(path.join(out, 'result.json'), { machine: NativeMachine, results });
 
-function machine(file) {
-    const pe = fs.readFileSync(file);
-    return pe.readUInt16LE(pe.readUInt32LE(60) + 4);
-}
 
 function observe(root, run16, cmd, name, args, env, options = {}) {
     const report = path.join(out, name + '.txt');
@@ -103,11 +109,10 @@ async function verifyWinMine(root, bin, run16, cmd, env) {
         const deadline = Date.now() + 20000;
         const workerPath = path.join(bin, 'ntvdm.exe').toLowerCase();
         while (!done && Date.now() < deadline) {
-            const rows = runtimePackageUsers(observer, root).split(/\r?\n/).map(line => line.split('\t'));
-            const workers = rows.filter(([, image]) => image?.toLowerCase() === workerPath);
+            const workers = findWorkers(observer, bin);
             if (observerPid && workers.length) {
                 assert.equal(workers.length, 1, 'Expected one owned WOW worker');
-                const [pid] = workers[0];
+                const [pid] = workers;
                 const sample = spawnSync(reader, [pid, 'NTVDMConsoleTest-' + observerPid], {
                     windowsHide: true, encoding: 'utf8', timeout: 8000
                 });

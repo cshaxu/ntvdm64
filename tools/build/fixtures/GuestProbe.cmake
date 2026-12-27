@@ -1,8 +1,9 @@
 # Independently authored observation binaries, never original guest rebuilds.
 find_program(NTVDM_NASM NAMES nasm.exe REQUIRED)
+set(guest_probe_root "${CMAKE_BINARY_DIR}")
 function(guest_probe group filename source)
   set(input "${NTVDM_REPO}/test/integration/observation/${source}")
-  set(directory "${CMAKE_BINARY_DIR}/guest-probes/${group}")
+  set(directory "${guest_probe_root}/guest-probes/${group}")
   set(output "${directory}/${filename}")
   set(includes)
   if(source STREQUAL "win31_startup_contract.asm")

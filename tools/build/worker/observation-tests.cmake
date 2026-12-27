@@ -7,7 +7,7 @@ worker_unit("obj/tests/command_redirection_fixture.obj"
   "${NTVDM_REPO}/test/integration/t290_s3_cmdredir_fixture.c"
   "${profile_1} /I\"${NTVDM_REPO}/src/mvdm-host/dos/command\"")
 worker_link("command-redirection-fixture.exe" "/nologo /out:$out /map:$out.map"
-  "kernel32.lib pathcch.lib" INPUTS "obj/tests/command_redirection_fixture.obj"
+  "kernel32.lib ntdll.lib pathcch.lib" INPUTS "obj/tests/command_redirection_fixture.obj"
   "obj/compat/guest_threads.obj" "obj/compat/roots.obj" "lib-thread.lib"
   "obj/command/cmdredir.obj" "obj/compat/lease.obj"
   "obj/ntvdm/session/session.obj" "obj/compat/host_context.obj")
@@ -100,7 +100,7 @@ string(REPLACE " legacy_stdio_definitions.lib" "" console_system "${redirector_s
 worker_unit("obj/tests/console_input_contract_fixture.obj"
   "${NTVDM_REPO}/test/integration/console_input_contract_fixture.c" "${profile_1}")
 worker_link("console-input-contract.exe" "/nologo /OPT:REF /out:$out /map:$out.map"
-  "${console_system}" INPUTS "obj/tests/console_input_contract_fixture.obj" ${console_fixture})
+  "onecore.lib ${console_system}" INPUTS "obj/tests/console_input_contract_fixture.obj" ${console_fixture})
 add_custom_target(console-contracts DEPENDS "${CMAKE_BINARY_DIR}/console-input-contract.exe")
 foreach(pair IN ITEMS "softpc-delay-heartbeat|softpc_delay_heartbeat_fixture|nt_timer"
     "softpc-ica-lock|softpc_ica_lock_fixture|nt_eoi")

@@ -17,19 +17,21 @@ static void check_console_resources(void)
     WCHAR image[MAX_PATH],command[MAX_PATH+100];
     HANDLE ready=CreateEventW(&security,TRUE,FALSE,NULL);
     HANDLE stop=CreateEventW(&security,TRUE,FALSE,NULL);
-    CHECK(ready && stop && ntvwm_exe_console_quiescent(0));
+    CHECK(ready && stop && ntvwm_exe_console_quiescent(0,NULL));
     CHECK(GetModuleFileNameW(NULL,image,MAX_PATH));
     swprintf_s(command,ARRAYSIZE(command),L"\"%ls\" --attachment-child %lx %lx",image,
         (unsigned long)(ULONG_PTR)ready,(unsigned long)(ULONG_PTR)stop);
     CHECK(CreateProcessW(image,command,NULL,NULL,TRUE,0,NULL,NULL,&startup,&process));
     CloseHandle(process.hThread);
     CHECK(WaitForSingleObject(ready,5000)==WAIT_OBJECT_0);
-    CHECK(!ntvwm_exe_console_quiescent(0)); /* Real live residual attachment. */
+    BOOL occupied=FALSE;
+    CHECK(!ntvwm_exe_console_quiescent(0,&occupied) && occupied); /* Real live residual attachment. */
     CHECK(SetEvent(stop) && WaitForSingleObject(process.hProcess,5000)==WAIT_OBJECT_0);
-    CHECK(ntvwm_exe_console_quiescent(process.dwProcessId)); /* Target remains pinned. */
+    CHECK(ntvwm_exe_console_quiescent(process.dwProcessId,&occupied) && !occupied); /* Target remains pinned. */
     CloseHandle(process.hProcess);CloseHandle(stop);CloseHandle(ready);
     CHECK(FreeConsole());
-    CHECK(!ntvwm_exe_console_quiescent(0)); /* No Console is not an empty Console. */
+    occupied=TRUE;
+    CHECK(!ntvwm_exe_console_quiescent(0,&occupied) && !occupied); /* No Console is not an empty Console. */
     CHECK(AllocConsole());
     if(GetConsoleWindow())ShowWindow(GetConsoleWindow(),SW_HIDE);
 }

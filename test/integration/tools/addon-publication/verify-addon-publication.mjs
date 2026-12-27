@@ -72,6 +72,7 @@ async function publish(name, status, destination = output) {
         { stdout: log, windowsVerbatimArguments: true, timeout: 120000 });
     if (status === undefined) assert.notEqual(result.exit, 0, 'Unexpected successful publication: ' + log);
     else assert.equal(result.exit, status, 'Unexpected publication exit: ' + log);
+    assert(!fs.existsSync(path.join(destination, '.ntvdm64-publication')), 'Unfinished transaction: ' + log);
     logs.push({ name, exit: result.exit });
 }
 
@@ -99,6 +100,12 @@ for (const before of prior.drivers) {
         const hash = sourceHash(source.path ?? path.join(path.dirname(before.source), source.name));
         if (hash !== source.sha256.toLowerCase()) changed = true;
         source.sha256 = hash;
+    }
+    for (const tool of expected.tools ?? []) {
+        if (!tool.path.startsWith('build/.tools/openwatcom/')) continue;
+        tool.path = path.join(process.env.NTVDM_TEMP, tool.path.slice('build/'.length)).replaceAll('\\', '/');
+        assert.equal(hashFile(tool.path).toLowerCase(), tool.sha256.toLowerCase());
+        changed = true;
     }
     if (changed) {
         expected.acceptance = 'candidate';

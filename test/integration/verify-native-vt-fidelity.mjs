@@ -4,7 +4,7 @@ import path from 'node:path';
 import { buildFixture, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
 import { requirePrivateDesktop } from './observation/runtime-package.mjs';
 
-const { BuildRoot, Observer } = fixtureOptions(['BuildRoot', 'Observer']);
+const { BuildRoot, Observer, Verifier } = fixtureOptions(['BuildRoot', 'Observer'], ['Verifier']);
 const out = freshEvidence('BuildRoot', ['--build-root', path.resolve(repo, BuildRoot)]);
 const observer = fs.realpathSync(Observer);
 requirePrivateDesktop(observer, path.join(out, 'environment.txt'));
@@ -21,10 +21,10 @@ async function build(architecture, target) {
     builds.push({ architecture, target, ...result });
 }
 
-await build('x64', 'native-vt-verifier');
+if (!Verifier) await build('x64', 'native-vt-verifier');
 const frontend = path.join(repo, 'build/.ninja/msvc-x64-release/frontend');
 const verifier = path.join(out, 'verify.exe');
-fs.copyFileSync(path.join(frontend, 'native-vt-fidelity.exe'), verifier, fs.constants.COPYFILE_EXCL);
+fs.copyFileSync(Verifier ?? path.join(frontend, 'native-vt-fidelity.exe'), verifier, fs.constants.COPYFILE_EXCL);
 const results = [];
 for (const architecture of ['x64', 'x86']) {
     await build(architecture, 'native-vt-producer');

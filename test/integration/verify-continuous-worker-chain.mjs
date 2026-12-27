@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { fixtureOptions, freshEvidence, hashFile, runOwned, writeJson } from '../support/fixture-process.mjs';
+import { pinTestProcess } from './observation/pinned-test-process.mjs';
 import { requirePrivateDesktop, runtimePackageUsers, saveRuntimeManifest, withPhysicalRuntimeStage } from './observation/runtime-package.mjs';
 
 import { prepareFrontendChain } from './frontend-chain-plan.mjs';
@@ -38,7 +39,8 @@ await withPhysicalRuntimeStage(PackageRoot, observer, async (runtime, binary) =>
         kinds: cases, binary, tests, evidence: out, events
     });
     writeJson(evidence('inputs.json'), [...files, probe, launcher, brokerImage].map(file => ({ file, sha256: hashFile(file) })));
-    const env = { ...process.env, MVDM_OBSERVER_PRIVATE_DESKTOP: '1', TEMP: runtime, TMP: runtime };
+    const env = { ...process.env, MVDM_OBSERVER_PRIVATE_DESKTOP: '1', MVDM_OBSERVER_SHORT_HISTORY: '1',
+        TEMP: runtime, TMP: runtime };
     delete env.MVDM_OBSERVER_OWN_JOB;
     const launched = await runOwned(observer, [launcher, tests, report, '--observation-timeout-ms', '60000',
         command, '/c', batch(1)], { env, timeout: 75000, stdout: report + '.stdout', stderr: report + '.stderr' });
@@ -101,26 +103,18 @@ await withPhysicalRuntimeStage(PackageRoot, observer, async (runtime, binary) =>
     const sameImage = (a, b) => a?.toLowerCase() === b.toLowerCase();
     const reported = /^direct-child pid=(\d+) name=ntsrv\.exe .* path=([^\r\n]+)$/im.exec(result);
     assert(reported && sameImage(reported[2], brokerImage), 'Missing owned broker identity');
-    const ownedBroker = () => users().some(([pid, image]) => pid === reported[1] && sameImage(image, brokerImage));
-    assert(ownedBroker(), 'Missing original broker before final snapshot');
     const final = events + '.completed';
-    const pinLog = evidence('broker-pin.txt');
-    const control = new AbortController();
-    let ended = false;
-    const pinned = runOwned(observer, ['--wait-exact-process-exit', reported[1], brokerImage], {
-        signal: control.signal, timeout: 30000, stdout: pinLog, stderr: pinLog + '.err'
-    }).then(() => undefined, () => undefined).finally(() => { ended = true; });
+    let remaining;
+    const pinned = await pinTestProcess(observer, reported[1], brokerImage, evidence('broker-pin.txt'));
     try {
-        const deadline = Date.now() + 5000;
-        const pinRecord = () => fs.existsSync(pinLog) && read(pinLog).includes('pinned pid=' + reported[1] + ' created=');
-        while (!pinRecord() && !ended && Date.now() < deadline) await delay(25);
-        assert(pinRecord() && !ended && ownedBroker(), 'Original broker was not pinned before final snapshot');
+        assert(pinned.alive(), 'Original broker was not pinned before final snapshot');
         const queried = await runOwned(probe, ['--snapshot', final, String(process.pid)], { timeout: 10000, stdout: final + '.stdout', stderr: final + '.stderr' });
         assert.equal(queried.exit, 0, 'Final service snapshot failed');
-        assert(!ended && ownedBroker() && !/^exit=/m.test(read(pinLog)), 'Pinned broker retired during final snapshot');
+        remaining = users();
+        assert(remaining.some(([pid, image]) => pid === reported[1] && sameImage(image, brokerImage)) &&
+            pinned.alive(), 'Pinned broker retired during final snapshot');
     } finally {
-        if (!ended) control.abort();
-        await pinned;
+        await pinned.close();
     }
     const [first, ...finalRows] = lines(final + '.records-1-RETURN');
     if (first) assert.equal(first, 'EPOCH ' + epoch, 'Final broker identity changed');
@@ -130,9 +124,11 @@ await withPhysicalRuntimeStage(PackageRoot, observer, async (runtime, binary) =>
         if (['0', '2'].includes(row[3])) assert(row[4] === '8' && row[5] === '0' && row[6] === '<EMPTY>', 'Unfinished final worker');
     }
     const deadline = Date.now() + 15000;
-    const liveFrontend = () => users().some(([pid, image]) => pid === String(owner) && sameImage(image, frontendImage));
-    while (liveFrontend() && Date.now() < deadline) await delay(100);
-    assert(!liveFrontend(), 'Empty frontend did not retire');
+    while (remaining.some(([pid, image]) => pid === String(owner) && sameImage(image, frontendImage))) {
+        assert(Date.now() < deadline, 'Empty frontend did not retire');
+        await delay(100);
+        remaining = users();
+    }
     writeJson(evidence('result.json'), { passed: true, cases, checkpoints: rows.length, owner, generation, epoch, naturalFrontendRetirement: true });
     console.log('PASS DDWWDDWW: real input/output, frontend continuity, DOS task restore and retirement');
 }, { testFiles: files, testBesideBinary: true, retireOwnedUsers: true });

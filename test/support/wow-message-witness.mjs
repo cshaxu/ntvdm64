@@ -8,10 +8,9 @@ export const wowMessageSources = [
         'wcntl32.c', 'wcommdlg.c', 'wowhooks.c'].map(name => 'src/mvdm-host/wow32/' + name)
 ];
 
-export function assertWowMessageWitness(output, transaction) {
+export function assertWowMessageWitness(output) {
     assert.match(output, /COMBO_DIR modes=4 errors=0 exact_functions=2 guest_proof=0/);
     assert.match(output, /MESSAGE_CONSTRUCTION failures=0 scenarios=\d+ abi=72 scratch_offset=56 scratch_slots=4 parm=16/);
-    if (!transaction) return;
     assert.match(output, /DIALOG_CREATION cases=18 errors=0/);
     assert.match(output, /NOTIFY_STACK normal=1 abort=1 copydata=1 errors=0/);
 

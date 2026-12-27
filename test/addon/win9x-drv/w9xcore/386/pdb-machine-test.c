@@ -166,7 +166,7 @@ static void real_init_cases(machine_bytes payload, uint32_t offset)
         machine_put_word(cpu, 0x18000, RETURN_IP);
         machine_set(cpu, UC_X86_REG_SI, 0xffff);
         machine_set(cpu, UC_X86_REG_EDX, 0xffffffff);
-        UC(uc_emu_start(cpu, BASE, BASE + RETURN_IP, 1000000, 500));
+        machine_execute(cpu, BASE, BASE + RETURN_IP, 1, 500);
         CHECK(machine_reg(cpu, UC_X86_REG_IP) == RETURN_IP && machine_reg(cpu, UC_X86_REG_SP) == 0x8002);
         CHECK(!machine_reg(cpu, UC_X86_REG_AX) && !machine_reg(cpu, UC_X86_REG_SI));
         CHECK(!machine_reg(cpu, UC_X86_REG_EDX) && machine_reg(cpu, UC_X86_REG_ES) == 0x1234);

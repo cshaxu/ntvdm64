@@ -7,7 +7,7 @@ import { fixtureOptions, freshEvidence, runOwned, writeJson } from '../../suppor
 import { findPackageProcess, pinTestProcess, stageProcessRows } from '../observation/pinned-test-process.mjs';
 import { observer } from './observe-private-dos.mjs';
 
-const { PackageRoot, OutputRoot } = fixtureOptions(['PackageRoot', 'OutputRoot']);
+const { PackageRoot, OutputRoot, ProbeRoot } = fixtureOptions(['PackageRoot', 'OutputRoot'], ['ProbeRoot']);
 const packageRoot = fs.realpathSync(PackageRoot);
 const evidence = freshEvidence('OutputRoot', ['--output-root', OutputRoot]);
 const runner = fileURLToPath(new URL('./run-dos.mjs', import.meta.url));
@@ -17,7 +17,7 @@ const cases = ['A', 'B'].map(id => ({ id, gate: path.join(evidence, id + '.go'),
 
 for (const item of cases) {
     const args = [runner, '--package-root', packageRoot, '--skip-build',
-        '--subst-check', '--subst-release-gate', item.gate];
+        ...(ProbeRoot ? ['--probe-root', ProbeRoot] : []), '--subst-check', '--subst-release-gate', item.gate];
     item.finish = runOwned(process.execPath, args, {
         stdout: path.join(evidence, item.id + '.out'), stderr: path.join(evidence, item.id + '.err'), timeout: 120000,
         onSpawn: pid => record(item.id + '.process.json', { pid, start: new Date().toISOString(), args })
@@ -66,7 +66,7 @@ try {
     fs.writeFileSync(second.gate, 'release');
     await result(second);
     await second.worker.exit();
-    assert(!fs.existsSync('Z:\\'), 'Host Z leaked');
+    assert(!fs.existsSync('R:\\'), 'Host R leaked');
     const summary = 'PASS overlapping DOS workers, ordered independent release, mapped results and cleanup\n';
     fs.writeFileSync(path.join(evidence, 'result.txt'), summary);
     process.stdout.write(summary);

@@ -68,13 +68,15 @@ static DWORD ntvwm_exe_execute(ntvwm_exe_next_command *c,ntvwm_exe_executions *g
     /* Rejected launches have no receipt. Drain any acquired route before
      * waking the caller and serialize the checkpoint through completion. */
     if(acquired)AcquireSRWLockExclusive(&g->completion);
-    DWORD io=acquired ? ntvwm_exe_end_io(g->carrier,id) : 0;
+    BOOL occupied=FALSE;
+    BOOL empty=acquired && target && !rpc && ntvwm_exe_console_quiescent(GetProcessId(target),&occupied);
+    DWORD io=acquired ? ntvwm_exe_end_io(g->carrier,id,occupied) : 0;
     if(!target){
         rpc=common_base_srv_client_native_startup_result(caller,id,status,NULL,NULL);
         DWORD cleanup=ntvwm_exe_complete_next_command(id,0);
         if(!rpc)rpc=cleanup ? cleanup : io;
     }else if(acquired && !rpc){
-        DWORD flags=ntvwm_exe_console_quiescent(GetProcessId(target)) ? COMMON_PROTOCOL_NATIVE_COMPLETION_CONSOLE_EMPTY : 0;
+        DWORD flags=empty ? COMMON_PROTOCOL_NATIVE_COMPLETION_CONSOLE_EMPTY : 0;
         rpc=common_base_srv_client_complete_native_request(id,code,io,flags);
     }
     if(acquired)ReleaseSRWLockExclusive(&g->completion);

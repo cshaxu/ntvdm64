@@ -52,3 +52,31 @@ export const serviceFixtureCases = Object.freeze([
     'completion-rundown-race',
     'console-identity',
 ]);
+
+// These cases use a real service and its peers. The old native-command
+// and native-registry selectors already run above as native-command/worker.
+const worker = 'base-client-rpc-first-test.exe';
+const broker = 'broker-frontend-bootstrap-test.exe';
+export const rpcFixtureCases = {
+    client: 'frontend-request-client-test.exe',
+    'monitor-rpc': 'monitor-rpc-test.exe',
+    'ntvwm-execution': worker,
+    'ntvwm-public-startup': worker,
+    'frontend-root-parent': worker,
+    'admitted-vdm': worker,
+    'frontend-io-fault': worker,
+    'worker-console-exit': worker,
+    'rpc-wait-reply': worker,
+    'rpc-wait-connect': worker,
+    'rpc-wait-disconnect': worker,
+    'rpc-wait-loss': worker,
+    'rpc-wait-bootstrap': worker,
+    bootstrap: broker,
+    'startup-rejections': broker,
+    'native-io-error': broker,
+    'frontend-instances': broker,
+    'native-worker-failure': broker,
+    'native-completed-worker-loss': broker,
+    'workerless-park': broker,
+    'worker-loss-park': broker
+};

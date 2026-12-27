@@ -1,17 +1,11 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { buildFixture, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
-import { requirePrivateDesktop, saveRuntimeManifest, withPhysicalRuntimeStage } from './observation/runtime-package.mjs';
+import { hashFile, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
+import { saveRuntimeManifest } from './observation/runtime-package.mjs';
 
-const { PackageRoot, Output, Observer } = fixtureOptions(['PackageRoot', 'Output', 'Observer']);
-const out = freshEvidence('Output', ['--output', path.resolve(repo, Output)]);
-const observer = fs.realpathSync(Observer);
-requirePrivateDesktop(observer, path.join(out, 'environment.txt'));
-const built = await buildFixture(['x86', 'guest-redir'], { stdout: path.join(out, 'assemble.txt') });
-assert.equal(built.exit, 0, 'DLC probe build failed');
-const input = path.join(repo, 'build/.ninja/fixtures-x86/guest-probes/redir/VDMDLC.COM');
-await withPhysicalRuntimeStage(PackageRoot, observer, async (root, binary) => {
+export async function verifyDlc(root, binary, input, observer, out) {
+    fs.mkdirSync(out);
     for (const provider of [path.join(binary, 'DLCAPI.DLL'), path.join(process.env.WINDIR, 'SysWOW64/DLCAPI.DLL')]) {
         assert(!fs.existsSync(provider), 'DLC provider present; unavailable-provider assumption invalid');
     }
@@ -34,5 +28,5 @@ await withPhysicalRuntimeStage(PackageRoot, observer, async (root, binary) => {
         .map(file => ({ file, sha256: hashFile(file) }));
     writeJson(path.join(out, 'result.json'), { result: 'pass', status: '07', exit: 0,
         scope: 'Original unavailable-provider status', inputs });
-}, { testFiles: [input], retireOwnedUsers: true });
-console.log('PASS real DOS DLC returns original unavailable-provider status 07');
+    console.log('PASS real DOS DLC returns original unavailable-provider status 07');
+}

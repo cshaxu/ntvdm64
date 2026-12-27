@@ -20,6 +20,16 @@ call mouse_input
 popad
 ret
 %endif
+%if EDITOR_FRONTEND_KEYS && EDITOR_CHECK_SCREEN && !EDITOR_BOOT9X
+frontend_request_send_keys:
+pushad
+mov [frontend_request-data+2],bx
+inc word [frontend_request-data]
+mov word [frontend_request-data+6],0x5000
+add bx,8
+push bx
+jmp frontend_write
+%endif
 frontend_key:
 pushad
 inc word [frontend_request-data]
@@ -52,6 +62,8 @@ mov [frontend_request-data+2],ax
 mov ax,[mouse_delta-data+2]
 mov [frontend_request-data+4],ax
 frontend_request_send:
+push word 8
+frontend_write:
 push ds
 push word frontend_request_name-data
 push word 0
@@ -59,17 +71,24 @@ api 1,83
 cmp ax,-1
 je fatal
 mov [file-data],ax
+pop bx
+push bx
 push ax
 push ds
 push word frontend_request-data
-push word 8
+push bx
 api 1,86
-cmp ax,8
+pop bx
+cmp ax,bx
 jne fatal
 push word [file-data]
 api 1,81
+%if !EDITOR_BOOT9X
+jmp .read
+%endif
 .wait:
 call settle
+.read:
 push ds
 push word frontend_ack_name-data
 push word 0

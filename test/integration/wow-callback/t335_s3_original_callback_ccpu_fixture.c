@@ -195,6 +195,6 @@ int main(void)
         return 4;
     }
     sas_term();
-    puts("ORIGINAL_CALLBACK16_ACTIVE_CCPU_BOP_ORDER_OK");
+    fputs("ORIGINAL_CALLBACK16_ACTIVE_CCPU_BOP_ORDER_OK\n", stderr);
     return 0;
 }

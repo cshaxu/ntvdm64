@@ -4,6 +4,9 @@ mv_synced db '0'
 %endif
 %if EDITOR_FRONTEND
 frontend_request: times 4 dw 0
+%if EDITOR_FRONTEND_KEYS && EDITOR_CHECK_SCREEN && !EDITOR_BOOT9X
+frontend_keys: times 8 dw 0
+%endif
 frontend_ack: dw 0
 frontend_request_name: db W31_EDITOR_DEST,'\PATCH\MREQ.BIN',0
 frontend_ack_name: db W31_EDITOR_DEST,'\PATCH\MACK.BIN',0
@@ -46,6 +49,12 @@ title_b: dw 0
 %if !EDITOR_WINDOWS95
 launch_a: db W31_EDITOR_DEST,'\PATCH\A.PIF',0
 %endif
+%if EDITOR_CHECK_SCREEN && !EDITOR_BOOT9X
+prefix_a dw 0x1245,0x1e41,0x3920,0     ; EA <original EDIT command>
+prefix_b dw 0x1245,0x3042,0x3920,0
+return_a db W31_EDITOR_DEST,'\PATCH\A.END',0
+return_b db W31_EDITOR_DEST,'\PATCH\B.END',0
+%endif
 %include W31_EDITOR_EVENTS
 %if !EDITOR_WINDOWS95
 menu_stage_name: db W31_EDITOR_DEST,'\PATCH\MENUSTG.BIN',0
@@ -60,4 +69,13 @@ mouse_class: times 64 db 0
 %endif
 %if EDITOR_DISMISS
 welcome_title: db EDITOR_WELCOME_BYTES,0
+%endif
+
+%if EDITOR_WIN95_FILES || (EDITOR_CHECK_SCREEN && !EDITOR_BOOT9X)
+boot_prompt_0 db 'C:\WINDOWS\A.PIF',0
+boot_prompt_1 db 'C:\WINDOWS\B.PIF',0
+%endif
+%if EDITOR_WIN95_FILES
+lfn_command db 'C:\LFN\LFNTEST.EXE /lfn-smoke',0
+lfn_done db 'C:\LFN\LFS.DON',0
 %endif

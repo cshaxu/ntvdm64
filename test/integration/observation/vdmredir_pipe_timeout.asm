@@ -13,13 +13,14 @@ start:
     int 21h
     jnc failure
 
-    mov ax, 5f37h                ; DosCallNmPipe
-    mov bx, pipe_name
-    xor cx, cx
-    xor dx, dx
-    xor si, si
-    xor di, di
-    mov bp, 100
+    ; Use the same DS:SI parameter block as the positive CallNamedPipe
+    ; case. A null SI would test an invalid request at the PSP, not timeout.
+    mov [call_parameters+6], ds
+    mov [call_parameters+12], ds
+    mov [call_parameters+18], ds
+    mov [call_parameters+22], ds
+    mov ax, 5f37h
+    mov si, call_parameters
     int 21h
     jnc failure
 
@@ -40,7 +41,18 @@ failure:
     mov ax, 4c01h
     int 21h
 
-pipe_name db '\\NEKOGP4\PIPE\NTP-NO-SERVER', 0
+call_parameters:
+    dd 100
+    dw bytes_read, 0
+    dw 4
+    dw pong, 0
+    dw 4
+    dw ping, 0
+    dw pipe_name, 0
+ping db 'PING'
+pong times 4 db 0
+bytes_read dw 0
+pipe_name db '\\.\PIPE\NTP-NO-SERVER', 0
 success db 'PIPE-TIMEOUT-OK', 13, 10
 success_end:
 failed db 'PIPE-TIMEOUT-FAIL', 13, 10

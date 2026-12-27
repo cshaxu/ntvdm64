@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { buildFixture, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
+import { buildFixture, buildOwnedPath, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
 import { requirePrivateDesktop, saveRuntimeManifest, withPhysicalRuntimeStage } from './observation/runtime-package.mjs';
 import { buildUnitTargets } from '../support/unit/unit-targets.mjs';
 
@@ -84,8 +84,8 @@ for (const selected of suite === 'all' ? suites : [suite]) {
         const queue = selected === 'native-queue';
         const graph = queue ? 'service' : 'worker';
         const directory = builtRoot(options.NativeBuild, path.join(repo, 'build/.ninja/msvc-x64-release', graph));
-        assert(options.ReleaseRoot, 'Supply the delivery package under build with --release-root');
-        const release = builtRoot(options.ReleaseRoot);
+        assert(options.ReleaseRoot, 'Supply the delivery package with --release-root');
+        const release = buildOwnedPath(options.ReleaseRoot);
         const observer = fs.realpathSync(options.Observer ?? path.join(repo, 'build/.ninja/fixtures-x64/console-startup-observer.exe'));
         requirePrivateDesktop(observer, path.join(output, 'environment.txt'));
         const names = queue ? ['basesrv-service-reservation-test.exe'] : ['ntvwm-execution-lifetime-test.exe', 'ntvwm-presentation-test.exe'];

@@ -8,9 +8,5 @@ if exist "%OUTPUT%" exit /b 2
 node "%~dp0..\..\support\output-path.mjs" build "%OUTPUT%" || exit /b 2
 call "%~dp0..\..\..\tools\build\select-cmake.cmd"
 if errorlevel 1 exit /b %errorlevel%
-cmake -S "%~dp0..\..\..\tools\build\win31-editor" -B "%ROOT%\build\.ninja\win95-editor" -G Ninja -DEDITOR_PROFILE=win95 "-DEDITOR_DEST=%~2" "-DEDITOR_FEATURES=%~3" "-DEDITOR_WELCOME_HEX=%~4"
-if errorlevel 1 exit /b %errorlevel%
-cmake --build "%ROOT%\build\.ninja\win95-editor"
-if errorlevel 1 exit /b %errorlevel%
-copy /b "%ROOT%\build\.ninja\win95-editor\controller.exe" "%OUTPUT%" >nul
+cmake -DFIXTURE_TARGET=win31-editor "-DEDITOR_OUTPUT=%OUTPUT%" "-DEDITOR_DEST=%~2" "-DEDITOR_FEATURES=%~3" "-DEDITOR_WELCOME_HEX=%~4" -P "%ROOT%\tools\build\BuildFixtureGraph.cmake"
 exit /b %errorlevel%

@@ -1,18 +1,18 @@
-import { planCases } from './case-plan.mjs';
+import { fixtureSelected, hostFixture, planCases, runCaseLanes } from './case-plan.mjs';
 import { includesOwner } from './layers.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { scratchDirectory, buildFixture, fixtureOptions, freshEvidence, hashBytes, hashFile, repo, runOwned, writeJson } from '../fixture-process.mjs';
-import { copyVerifiedGuestArchiveMembers } from '../../integration/observation/guest-archive.mjs';
+import { scratchDirectory, shortScratch, buildFixture, fixtureOptions, freshEvidence, hashBytes, hashFile, repo, runOwned, writeJson } from '../fixture-process.mjs';
+import { copyVerifiedGuestArchiveMembers } from '../guest-archive.mjs';
+import { CoffObject } from '../ccpu-link-image.mjs';
 import { buildUnitGroups, unitCpuProfile, unitProductRoot, verifyCpuCompileProfile } from './unit-targets.mjs';
 import { assertWowMessageWitness, wowMessageSources } from '../wow-message-witness.mjs';
 
 const worker = unitProductRoot('x86') + '/worker';
 const spc486 = unitCpuProfile() === 'spc486';
 const host = 'src/mvdm-host/softpc.new/host/src/';
-const observed = 'test/integration/observation/';
 const runner = fileURLToPath(import.meta.url);
 const one = (image, markers = [], extra = {}) => ({ image, markers, ...extra });
 const mapOwner = (symbol, owner) => new RegExp('_' + symbol + '\\s+[^\\r\\n]*\\b' + owner.replace('.', '\\.') + '\\s*$', 'm');
@@ -28,7 +28,7 @@ const bindings = [
         'src/compat/server/server_config.c', 'src/compat/base/base_config_interface.h',
         'BASE_VDM_CONFIG failures=0']
 ];
-const profiles = Object.fromEntries(bindings.map(([name, object, role, source, provider, contract, marker]) => [name, {
+const bindingProfiles = Object.fromEntries(bindings.map(([name, object, role, source, provider, contract, marker]) => [name, {
     productGraph: {x86: 'worker'}, binding: path.basename(provider, '.c'),
     unitComponent: 'compat', arches: ['x86', 'x64'], cases: [one(name, [marker])], before: arch => [
         ...(arch === 'x64' ? ['build/.ninja/msvc-x64-release/' + role + '/obj/base-srv-bindings/' + object + '.obj'] : []),
@@ -42,19 +42,27 @@ const mappedCodeMarkers = Object.fromEntries([
     [[104, 105], 'handled=0 eip=00001000'],
     [[106], 'handled=0 eip=00000fff']
 ].flatMap(([cases, marker]) => cases.map(number => [number, ['DPMI_REMAPPED_CODE ' + marker]])));
-Object.assign(profiles, {
+const profiles = {
+    // Start the real shutdown grace period before the short suites.
+    'worker-shutdown': {
+        worker: true, unitComponent: 'ntvdm-exe', target: 'worker-shutdown-test.exe',
+        cases: [one('worker-shutdown-test', [/PASS worker shutdown: \d+ assertions, 0 failures/],
+            { source: 'test/ntvdm-exe/win32/worker_shutdown_test.c' })],
+        after: ['src/ntvdm-exe/win32/worker_lifecycle.c']
+    },
+    ...bindingProfiles,
     'wow-message-transaction': {
         unitComponent: 'mvdm-host', target: 'wow-message-transaction-contract', freezeAfterBuild: true,
         before: () => wowMessageSources,
         after: [
             'test/support/wow-message-witness.mjs', 'test/mvdm-host/wow32/message_construction_fixture.c',
             'tools/build/fixtures/wow-construction.cmake', 'tools/build/SourceProjection.cmake',
-            ...['exact_body', 'types', 'map_types', 'messages', 'lifetime', 'dialog'].map(name =>
+            ...['exact_body', 'types', 'map_types', 'messages', 'lifetime', 'dialog', 'marker'].map(name =>
                 'build/.ninja/fixtures-x86/message-transaction/message_construction_' + name + '.h')
         ],
         cases: [one('wow-message-transaction-contract', [], {
             source: 'test/mvdm-host/wow32/message_construction_fixture.c',
-            check: output => assertWowMessageWitness(output, true)
+            check: assertWowMessageWitness
         })]
     },
     'mouse-callback-reentry': {
@@ -209,21 +217,25 @@ Object.assign(profiles, {
         ]
     },
     'ntsrv-abandon-child': {
+        integrationComponent: 'ntsrv-exe',
         arches: ['x64'], productGraph: { x64: 'service' }, target: 'basesrv-reservation-test.exe',
         cases: [one('basesrv-reservation-test', ['PASS abandoned child process exited before reservation release'],
             { args: () => ['--abandon-child'], kind: 'host-integration' })]
     },
     'ntsrv-native-replay': {
+        integrationComponent: 'ntsrv-exe',
         arches: ['x86', 'x64'], productGraph: {x86: 'worker', x64: 'service'}, target: 'native-observation-fixture.exe',
         cases: [one('native-observation-fixture', ['PASS live native tree'], {
             kind: 'host-integration', source: 'test/integration/ntsrv/native_observation_fixture.c' })]
     },
     'nthook-install': {
+        integrationComponent: 'nthook-dll',
         arches: ['x86', 'x64'], productGraph: {x86: 'worker', x64: 'hook'}, target: 'nthook-install-test.exe',
         cases: [one('nthook-install-test', ['NTHOOK-INSTALL-PASS'], { kind: 'host-integration', shortCwd: true,
             timeout: 120000, source: 'test/integration/nthook_install_test.c' })]
     },
     'ntsrv-observe-worker-exit': {
+        integrationComponent: 'ntsrv-exe',
         arches: ['x64'], productGraph: { x64: 'service' }, target: 'dos-observation-fixture.exe',
         cases: [one('dos-observation-fixture', ['PASS dead-worker retirement preserves the native observation'],
             { args: () => ['--worker-exit'], kind: 'host-integration' })]
@@ -236,14 +248,14 @@ Object.assign(profiles, {
     },
     'frontend-scope-lifetime-unit': {
         productGraph: { x86: 'worker', x64: 'launcher' },
-        target: 'frontend-scope-lifetime-test.exe', unitComponent: 'ntcon-exe', arches: ['x86', 'x64'],
+        target: 'frontend-scope-lifetime-test.exe', kind: 'host-integration', integrationComponent: 'ntcon-exe', arches: ['x86', 'x64'],
         cases: [one('frontend-scope-lifetime-test', [/PASS completed channels reclaimed; live channel preserved; final join complete/],
             { source: 'test/integration/native-console/frontend_scope_lifetime_test.c' })],
         after: ['src/ntcon-exe/session_service.c', 'src/common/base-srv/launcher.c', 'src/frontend-base/service.c']
     },
     'native-capture-unit': {
         productGraph: { x86: 'worker', x64: 'launcher' },
-        target: 'native-capture-test.exe', unitComponent: 'compat', arches: ['x86', 'x64'],
+        target: 'native-capture-test.exe', kind: 'host-integration', integrationComponent: 'compat', arches: ['x86', 'x64'],
         cases: [one('native-capture-test', [/native capture bits=(32|64) checks=[1-9]\d* failures=0/],
             { source: 'test/integration/compat/native_capture_test.c' })],
         after: ['src/compat/base/launch_check.c', 'src/compat/base/launch_dispatch.c', 'src/compat/base/launcher.c']
@@ -279,6 +291,27 @@ Object.assign(profiles, {
     'wow-edit-contracts': {
         productGraph: { x86: 'wow32' }, unitComponent: 'mvdm-host', timeout: 15000,
         artifacts: ['edit-production-object.txt'],
+        executions(cases) {
+            return Array.from(Map.groupBy(cases, item => item.image), ([image, group]) =>
+                one(image, [], {
+                    source: group[0].source, args: () => group.flatMap(item => item.args()),
+                    measurements(output, error) {
+                        const rows = [...error.matchAll(/^pass=(\d+) us=(\d+)\r?$/gm)];
+                        const lines = output.trimEnd().split(/\r?\n/);
+                        assert.equal(lines.length, group.length);
+                        assert.equal(rows.length, group.length);
+                        return group.map(({name, args, markers}, i) => {
+                            assert.equal(Number(rows[i][1]), i);
+                            for (const marker of markers) assert(lines[i].includes(marker), name);
+                            if (image === 'edit-tabstop') {
+                                const [count, heap, result] = args();
+                                assert(lines[i].startsWith('count=' + count + ' heap=' + heap + ' result=' + result + ' '), name);
+                            }
+                            return {case: name, elapsedMs: Number(rows[i][2]) / 1000};
+                        });
+                    }
+                }));
+        },
         cases: [
             ...['0', '1', '-1'].flatMap(count => range(0, 7).map(mode => {
                 const args = [count, ...[2, 1, 0].map(bit => String((mode >> bit) & 1))];
@@ -322,18 +355,34 @@ Object.assign(profiles, {
         after: ['src/mvdm-host/dos/command/cmd.c', 'src/mvdm-host/dos/command/cmddata.c']
     },
     'softpc-provider-units': {
-        worker: true, unitComponent: 'mvdm-host',
+        worker: true, unitComponent: 'mvdm-host', freezeAfterBuild: true,
+        after: [
+            ...['base/ccpu386/in.c', 'base/ccpu386/out.c', 'base/ccpu386/in.h', 'base/ccpu386/out.h',
+                'base/system/qevnt.c', 'base/support/ios.c', 'base/disks/gfi.c', 'base/disks/gfi_mpty.c',
+                'base/bios/virtual.c', 'obj.vdm/resource.rc'].map(file => 'src/mvdm-host/softpc.new/' + file),
+            ...['base_def', 'ios', 'xt', 'bios', 'config', 'gfi', 'keyboard', 'sas', 'umb', 'dma', 'virtual']
+                .map(name => 'src/mvdm-host/softpc.new/base/inc/' + name + '.h'),
+            ...['host_qev', 'insignia', 'host_rrr', 'nt_uis', 'host_def', 'nt_vddp']
+                .map(name => 'src/mvdm-host/softpc.new/host/inc/' + name + '.h'),
+            ...['nt_keycd', 'nt_input', 'nt_nls', 'nt_umb', 'nt_vdd'].map(name => host + name + '.c'),
+            'src/compat/xp-abi/abi/nt_vdd.h', 'src/compat/xp-abi/sas4gen.h',
+            ...['support/ios', 'ccpu/in', 'ccpu/out', 'system/qevnt', 'disks/gfi', 'disks/gfi_mpty', 'host/nt_keycd',
+                'host/nt_input', 'host/nt_nls', 'host/nt_umb', 'host/nt_vdd', 'bios/virtual']
+                .map(name => worker + '/obj/' + name + '.obj'),
+            worker + '/generated/softpc-embedded-roms.rc', worker + '/obj/host/softpc-resource.res',
+            worker + '/run-ninja-parallel.cmd', worker + '/build.ninja'
+        ],
         cases: [
             ['gfi', 'base/disks'], ['ios', 'base/support'], ['keycode', 'host/src'],
             ['niddb', 'base/bios'], ['nls', 'host/src'], ['qevnt', 'base/system'],
             ['umb', 'host/src'], ['vdd', 'host/src']
         ].map(([name, directory]) => one(name + '-object-contract', [
-            new RegExp(name.toUpperCase() + '_OBJECT_CONTRACT checks=[1-9]\\d* failures=0'),
+            new RegExp(name.toUpperCase() + '_OBJECT_CONTRACT checks=[1-9]\\d* failures=0 callbacks=\\d+'),
             ...(name === 'niddb' ? ['NIDDB_THREE_VM_REUSE active=1 reused=1 callbacks=3 cleanup=1'] : [])
         ], { source: 'test/mvdm-host/softpc-new/' + directory + '/' + name + '_object_contract_fixture.c' }))
     },
     'oem-bounded-units': {
-        worker: true, unitComponent: 'mvdm-host',
+        worker: true, unitComponent: 'mvdm-host', freezeAfterBuild: true,
         cases: [
             ['dbcs', 'mvdm-host/oemuni/oemuni_dbcs_fixture.c', 'MAPPED_SEARCH_CP932_OUTPUT_REAL_CORE_CAPACITY_FILEPART_HOST_MASK_PASS'],
             ['expand-failure', 'mvdm-host/oemuni/oemuni_expand_failure_fixture.c', 'S37_ENV_CONVERSION_FAILURE_ORDER_OK'],
@@ -343,10 +392,17 @@ Object.assign(profiles, {
             ['pif-fault', 'mvdm-host/softpc-new/host/src/oemuni_pif_fault_fixture.c', 'PIF_DUPLICATE_WNT_REPLACEMENT_CONSUMPTION_DIRECTORY_FAILURE_OK'],
             ['pif-parser', 'mvdm-host/softpc-new/host/src/oemuni_pif_parser_fixture.c', 'PIF_ORIGINAL_REPEAT_IGNORE_REPLACE_OPEN_FAILURE_OK']
         ].map(([name, source, marker]) => one('oemuni-' + name + '-fixture', [marker],
-            { source: 'test/' + source, localTemp: true })),
+            { source: 'test/' + source, localTemp: true })).concat([
+            ['pif-caller', 'S37_ORIGINAL_PIF_CALLER_OEM_PATH_ERRORS_CLEANUP_OK'],
+            ['pif-caller-long', 'S37_ORIGINAL_PIF_LONG_STARTDIR_REJECT_OK', 'longpath/'.repeat(8)]
+        ].map(([name, marker, subdirectory]) => one('oemuni-pif-caller-fixture', [marker], {
+            name, shortCwd: true, subdirectory, timeout: 30000,
+            source: 'test/mvdm-host/dos/command/oemuni_pif_caller_fixture.c',
+            args: () => subdirectory ? ['--expect-long-startdir'] : []
+        }))),
         after: ['src/mvdm-host/oemuni/file.c', 'src/mvdm-host/oemuni/process.c',
             'src/mvdm-host/dos/dem/demfile.c', 'src/mvdm-host/dos/dem/demgset.c',
-            host + 'nt_pif.c']
+            'src/mvdm-host/dos/command/cmdpif.c', host + 'nt_pif.c', worker + '/oemuni-pif-caller-fixture.exe']
     },
     'serial-provider-units': {
         unitComponent: 'mvdm-host',
@@ -371,7 +427,7 @@ Object.assign(profiles, {
         after: [host + 'nt_emm.c']
     },
     'sound-dma-physical': {
-        worker: true, unitComponent: 'mvdm-host',
+        worker: true, kind: 'host-integration', integrationComponent: 'mvdm-host',
         cases: [one('sound-dma-physical', ['PASS 12 real DSP/CCPU transfers; SIGIO backpressure'],
             { source: 'test/integration/audio/sound_dma_physical_fixture.c' })],
         after: [host + 'nt_sbdsp.c', host + 'stubs.c', 'src/compat/worker/pcm.c', 'src/compat/include/sb_pcm.h', 'test/integration/audio/sound_dma_boundary.h']
@@ -414,7 +470,11 @@ Object.assign(profiles, {
             'SUBALLOC_XMS_TAIL_COMMIT_OK', 'SUBALLOC_ROUND_TAIL_GROW_SHRINK_OK', 'SUBALLOC_PRECEDING_OVERLAP_DATA_OK',
             'SUBALLOC_ELSEWHERE_DATA_OK', 'SUBALLOC_FRAGMENT_EXHAUST_FAILGROW_COALESCE_OK',
             'SUBALLOC_FIRST_COMMIT_FAILURE_REUSE_OK'
-        ], { source: 'test/mvdm-host/suballoc/suballoc_lifecycle_fixture.c' })],
+        ], { source: 'test/mvdm-host/suballoc/suballoc_lifecycle_fixture.c' }),
+        one('suballoc_lifecycle_fixture', [
+            'LIMITATION_PARTIAL_COMMIT_NO_ROLLBACK: first page committed; bitmap free',
+            'LIMITATION_DECOMMIT_FAILURE_BITMAP_NOT_RESTORED: failed free exposes 4096 bytes'
+        ], { name: 'suballoc-original-failure-semantics', args: () => ['--failure-audit'] })],
         after: ['src/mvdm-host/suballoc/suballoc.c']
     },
     'raw-disk-boundary': {
@@ -427,6 +487,7 @@ Object.assign(profiles, {
                 .map(name => worker + '/oem-tests/' + name + '.inc')]
     },
     'ccpu-monitor-boundary': {
+        integrationComponent: 'mvdm-host',
         worker: true, prebuilt: true,
         kind: 'host-integration',
         after: ['test/integration/ccpu/ccpu_monitor_boundary_fixture.c'],
@@ -436,7 +497,7 @@ Object.assign(profiles, {
                 { name: 'case-' + number, args: () => [String(number)] }))
     },
     'ccpu-sas-pm-read': {
-        worker: true, unitComponent: 'mvdm-host', target: 'ccpu-monitor-boundary-test.exe',
+        worker: true, kind: 'host-integration', integrationComponent: 'mvdm-host', target: 'ccpu-monitor-boundary-test.exe',
         cases: [[192, 'width=2 value=00005678 faults=1 ip=30c0'], [193, 'width=4 value=12345678 faults=1 ip=30d0']]
             .map(([id, marker]) => one('ccpu-monitor-boundary-test', ['PM_BIOS ' + marker], {
                 name: 'case-' + id, args: () => [String(id)],
@@ -472,7 +533,10 @@ Object.assign(profiles, {
     'ccpu-neg64': {
         worker: true, unitComponent: 'mvdm-host', cases: [one('ccpu-neg64', [
             'PASS CCPU NEG64 cases=631410 pointer_orders=2 unsigned_mod64=1 guards=1 involution=1'
-        ], { map: [mapOwner('neg64', 'c_neg64.obj')] })],
+        ], { map: [mapOwner('neg64', 'c_neg64.obj')] }),
+        one('ccpu-neg64', [
+            'FAIL NEG64 case=0 order=0 input=00000000:00000000 got=00000000:00000000 expected=00000000:00000001'
+        ], { name: 'neg64-reject-wrong-oracle', args: () => ['--wrong-oracle'], exit: 1 })],
         after: ['src/mvdm-host/softpc.new/base/ccpu386/c_neg64.c',
             'test/mvdm-host/softpc-new/base/ccpu386/ccpu_neg64_test.c']
     },
@@ -492,6 +556,7 @@ Object.assign(profiles, {
             ['PASS NTVDMD original debugger segment-notice routing and bounded payload'])]
     },
     'ccpu-debug-context': {
+        integrationComponent: 'mvdm-host',
         worker: true, prebuilt: true, cases: [
             one('ccpu-debug-match-test', ['S38_CCPU_DEBUG_MATCH_STATUS_SEPARATION_OK'], {
                 source: 'test/mvdm-host/softpc-new/base/ccpu386/ccpu_debug_match_test.c',
@@ -553,6 +618,7 @@ Object.assign(profiles, {
         before: () => ['test/run16-exe/broker_bootstrap_test.c', 'src/run16-exe/main.c']
     },
     'thread-lifecycle': {
+        integrationComponent: 'compat', integrationTarget: 'thread-lifecycle',
         arches: ['x86', 'x64'],
         cases: [
             one('thread-start-session-fixture', [
@@ -588,6 +654,7 @@ Object.assign(profiles, {
         cases: [one('softpc-delay-heartbeat'), one('softpc-ica-lock')]
     },
     'dem-directory-reset': {
+        integrationComponent: 'mvdm-host',
         worker: true, cases: [one('dem-directory-reset-test', ['assertions=126 failures=0'], {
             kind: 'host-integration',
             copy: true, args: out => [path.join(out, 'files')], map: [
@@ -632,7 +699,7 @@ Object.assign(profiles, {
     },
     'dpmi-buffer-state': {
         unitComponent: 'mvdm-host',
-        cases: [one('dpmi-buffer-state', [/PASS [1-9]\d* controlled original buffer\/state checks/])],
+        cases: [one('dpmi-buffer-state', [/PASS [1-9]\d* controlled original buffer\/state checks; exhaustion sentinel retained/])],
         artifacts: ['dpmi-buffer.inc', 'dpmi-state.inc', 'dpmi-int21.inc', 'dpmi-ioctl.inc'],
         after: ['src/mvdm-host/dpmi32/buffer.c', 'src/mvdm-host/dpmi32/savestat.c',
             'src/mvdm-host/dpmi32/int21map.c', 'test/mvdm-host/dpmi32/dpmi_buffer_state_fixture.c']
@@ -642,6 +709,12 @@ Object.assign(profiles, {
         cases: [one('niddb-no-retry', [0, 1].flatMap(mode => range(0, 4).map(ordinal =>
             'NIDDB_NO_RETRY mode=' + mode + ' ordinal=' + ordinal +
             ' active_after_failure=1 active_after_exit=0 live=0')), {
+            check() {
+                const object = new CoffObject(path.join(repo, worker, 'niddb-intercept.obj'));
+                const names = new Set([...object.symbols.values()].map(row => row.name));
+                for (const name of ['_niddb_test_malloc', '_niddb_test_calloc', '_niddb_test_free'])
+                    assert(names.has(name), 'Missing intercepted allocation symbol ' + name);
+            },
             map: ['NIDDB_Allocate_Instance_Data', 'virtual_device_trap']
                 .map(symbol => mapOwner(symbol, 'niddb-intercept.obj'))
         })],
@@ -649,6 +722,7 @@ Object.assign(profiles, {
             worker + '/obj/bios/virtual.obj', worker + '/niddb-intercept.obj']
     },
     'redirector-providers': {
+        integrationComponent: 'mvdm-host',
         worker: true, redirector: true,
         cases: [one('redirector-netapi-provider-test', [/assertions=[1-9]\d* failures=0/], {
             copy: true, kind: 'host-integration', source: 'test/integration/redirector/redirector_netapi_provider_test.c', map: [
@@ -659,7 +733,7 @@ Object.assign(profiles, {
     },
     'redirector-remote-name': {
         worker: true, unitComponent: 'mvdm-host', cases: [one('remote-computer-name-test', ['cases=6 failures=0'],
-            { copy: true, map: [mapOwner('VrRemoteApi', 'vrremote.obj')] })]
+            { map: [mapOwner('VrRemoteApi', 'vrremote.obj')] })]
     },
     'redirector-guest-copy': {
         unitComponent: 'compat', arches: ['x86', 'x64'], target: 'redirector-capacity',
@@ -667,7 +741,7 @@ Object.assign(profiles, {
     },
     'redirector-server-enum': {
         worker: true, unitComponent: 'non-mvdm', target: 'server-enum-unit',
-        cases: [one('server-enum-test', [/SERVER_ENUM checks=[1-9]\d* failures=0/], { copy: true, map: [
+        cases: [one('server-enum-test', [/SERVER_ENUM checks=[1-9]\d* failures=0/], { map: [
             mapOwner('XsNetServerEnum2', 'local.obj'), mapOwner('XsNetUseEnum', 'local.obj'),
             mapOwner('fixture_server_enum@36', 'enum-test.obj'), mapOwner('fixture_use_enum@28', 'enum-test.obj')
         ] })]
@@ -677,6 +751,7 @@ Object.assign(profiles, {
         cases: [one('redirector-lifecycle-test', ['REDIRECTOR_INIT_FAILURE_PASS', 'REDIRECTOR_DOS_CLEANUP_PASS'])]
     },
     'command-redirection': {
+        integrationComponent: 'mvdm-host',
         worker: true, timeout: 15000, workerBuild: true,
         cases: [one('command-redirection-fixture', [], { localTemp: true, copy: true,
             kind: 'host-integration', source: 'test/integration/t290_s3_cmdredir_fixture.c' })]
@@ -703,20 +778,20 @@ Object.assign(profiles, {
     ].map(([kind, symbols]) => ['xms-' + kind, {
         worker: true, unitComponent: 'mvdm-host', after: ['src/mvdm-host/xms.486/xmsblock.c'],
         cases: [one('xms-' + kind + '-fixture', [/assertions=\d+ failures=0/], {
-            copy: true, map: symbols.map(symbol => mapOwner(symbol, 'provider.obj'))
+            map: symbols.map(symbol => mapOwner(symbol, 'provider.obj'))
         })]
     }])),
     'video7-packed-painter': {
         unitComponent: 'mvdm-host', worker: true, timeout: 60000,
         cases: [one('video7-packed-painter', ['PASS actual packed painter'], {
-            copy: true, map: [mapOwner('nt_v7vga_hi_graph_std', 'nt_vga.obj')]
+            map: [mapOwner('nt_v7vga_hi_graph_std', 'nt_vga.obj')]
         })], after: [host + 'nt_vga.c', 'test/mvdm-host/softpc-new/host/src/video7_packed_painter_test.c']
     },
     'planar-painter': {
         unitComponent: 'mvdm-host', worker: true, timeout: 120000, freezeAfterBuild: true, cases: [
             one('planar-object', ['PLANAR_OBJECT_CONTRACT checks=182801 failures=0 callbacks=26114 cases=26114',
                 'TEXT_STRIDE cases=14 failures=0'], {
-                name: 'normal', copy: true, map: [
+                name: 'normal', map: [
                     mapOwner('nt_text', 'nt_cga.obj'),
                     ...['std', 'big', 'huge'].flatMap(scale => [
                         ...['med', 'hi'].map(family => mapOwner('nt_ega_' + family + '_graph_' + scale, 'nt_ega.obj')),
@@ -769,7 +844,8 @@ Object.assign(profiles, {
     },
     'w9xfat-provider-unit': {
         unitComponent: 'addon',
-        cases: [one('w9xfat-provider-unit', [/PASS: provider drive enumeration, in-memory boot read\/write, session reset and release/], {
+        cases: [one('w9xfat-provider-unit', [/PASS: provider drive enumeration, in-memory boot read\/write, session reset and release/,
+            /failed scan rollback, oversize rejection/, /real file write\/readback/], {
             args: () => ['--unit'], source: 'test/addon/win9x-drv/w9xfat/dll/fat-addon-contract.c'
         })],
         after: ['src/addon/win9x-drv/w9xfat/dll/w9xfat.c']
@@ -789,7 +865,7 @@ Object.assign(profiles, {
         after: ['src/worker-base/input_watch.c']
     },
     'worker-task-observation': {
-        worker: true, unitComponent: 'worker-base', arches: ['x86', 'x64'],
+        worker: true, unitComponent: 'ntvdm-exe', arches: ['x86', 'x64'],
         target: 'worker-task-observation-test.exe', timeout: 20000,
         cases: [one('worker-task-observation-test', ['PASS copied ordered outbox'], {
             source: 'test/ntvdm-exe/softpc/task_observation_test.c'
@@ -819,7 +895,7 @@ Object.assign(profiles, {
         ]
     },
     'ntcon-cursor-projection': {
-        unitComponent: 'ntcon-exe', arches: ['x64'], productGraph: {x64: 'frontend'},
+        kind: 'host-integration', integrationComponent: 'ntcon-exe', arches: ['x64'], productGraph: {x64: 'frontend'},
         target: 'console-frame-failure-test.exe',
         cases: [one('console-frame-failure-test', ['private Console handoff exit=0'], {
             args: cwd => ['--cursor-projection', path.join(cwd, 'cursor.txt')],
@@ -978,6 +1054,7 @@ Object.assign(profiles, {
         ]
     },
     'rpc-interface-query': {
+        integrationComponent: 'common',
         worker: true, target: 'rpc-interface-query-test.exe', timeout: 30000,
         cases: [one('rpc-interface-query-test', [/RPC-INTERFACE-QUERY checks=\d+ failures=0 allocations=0/], {
             source: 'test/integration/broker/interface_query_test.c', kind: 'host-integration'
@@ -991,11 +1068,11 @@ Object.assign(profiles, {
         after: ['src/mvdm-host/softpc.new/host/inc/host_cpu.h']
     },
     'base-client-lifetime': {
-        worker: true, unitComponent: 'ntsrv-exe', target: 'original-server-lifecycle-test.exe',
+        worker: true, kind: 'host-integration', integrationComponent: 'ntsrv-exe', target: 'original-server-lifecycle-test.exe',
         cases: [one('original-server-lifecycle-test', [
             'PASS: GetNextVDMCommand wait failure leaves no handle',
             'PASS: original first-VDM, record/command/directory capacity'], {
-            shortCwd: true, source: 'test/compat/base/original_server_lifecycle.c',
+            shortCwd: true, source: 'test/integration/ntsrv/original_server_lifecycle.c',
             args: out => {
                 copyVerifiedGuestArchiveMembers(out, [
                     ['WINNT/SYSTEM32/MEM.EXE', 'MEM.EXE'],
@@ -1051,14 +1128,8 @@ Object.assign(profiles, {
             { source: 'test/compat/console/v7_graphics_test.c' })],
         after: ['src/compat/console/dib.c', 'src/compat/console/vga.c', 'src/compat/console/console_window.c']
     },
-    'worker-shutdown': {
-        worker: true, unitComponent: 'ntvdm-exe', target: 'worker-shutdown-test.exe',
-        cases: [one('worker-shutdown-test', [/PASS worker shutdown: \d+ assertions, 0 failures/],
-            { source: 'test/ntvdm-exe/win32/worker_shutdown_test.c' })],
-        after: ['src/ntvdm-exe/win32/worker_lifecycle.c']
-    },
     'wow-callback-frame-abi': {
-        unitComponent: 'wow32-dll',
+        unitComponent: 'compat',
         cases: [one('wow_callback_frame_abi_test', [
             'WOW_CALLBACK_CONTROL_ABI stack_delta=0', 'WOW_CALLBACK_CONTROL inactive=0 active=7'
         ], { source: 'test/compat/wow/callback_frame_lease_test.c' })],
@@ -1072,20 +1143,20 @@ Object.assign(profiles, {
     },
     'guest-memory': {
         arches: ['x86', 'x64'], cases: [
-            one('guest_memory_lease_boundary_test', [], { copy: true, unitComponent: 'compat',
+            one('guest_memory_lease_boundary_test', [], { unitComponent: 'compat',
                 source: 'test/compat/guest-memory/guest_memory_lease_boundary_test.c' }),
-            one('guest_memory_lease_test', [], { copy: true, unitComponent: 'ntvdm-exe',
+            one('guest_memory_lease_test', [], { unitComponent: 'ntvdm-exe',
                 source: 'test/ntvdm-exe/session/guest_memory_lease_test.c' }),
-            one('guest_memory_coordination_test', [], { copy: true, unitComponent: 'mvdm-host',
+            one('guest_memory_coordination_test', [], { unitComponent: 'mvdm-host',
                 source: 'test/mvdm-host/softpc-new/base/ccpu386/guest_memory_coordination_test.c' }),
-            one('dem_handle_io_test', ['DEM_HANDLE_IO cases=22 failures=0'], { copy: true, unitComponent: 'mvdm-host',
+            one('dem_handle_io_test', ['DEM_HANDLE_IO cases=22 failures=0'], { unitComponent: 'mvdm-host',
                 source: 'test/mvdm-host/dos/dem/dem_handle_io_test.c' }),
-            one('guest_location_test', [], { copy: true, unitComponent: 'mvdm-host',
+            one('guest_location_test', [], { unitComponent: 'mvdm-host',
                 source: 'test/mvdm-host/softpc-new/base/ccpu386/guest_location_test.c' })
         ], after: ['src/compat/guest-memory/lease.c', 'src/compat/guest-memory/address.c',
             'src/ntvdm-exe/session/session.c', 'src/compat/worker/host_context.c', 'test/support/guest_memory_provider.h']
     }
-});
+};
 if (spc486) {
     profiles['ccpu-spc486'] = {
         worker: true, unitComponent: 'mvdm-host', timeout: 15000,
@@ -1101,7 +1172,7 @@ if (spc486) {
     };
 }
 const family = ['redirector-lifecycle', 'command-redirection', 'redirector-guest-copy', 'redirector-providers'];
-const component = (profile, item) => item.unitComponent ?? profile.unitComponent;
+const component = (profile, item) => item.unitComponent ?? profile.unitComponent ?? profile.integrationComponent;
 const productGraph = (profile, arch) => profile.productGraph?.[arch] ?? (profile.worker ? 'worker' : undefined);
 const duration = tick => Math.round(performance.now() - tick);
 
@@ -1114,7 +1185,7 @@ function hashes(files) {
 function checkFrozen(files) {
     for (const file of files) assert.equal(hashFile(file.path), file.sha256, 'Input drift: ' + file.path);
 }
-async function runSuite({name, profile, arch, separate, frozen}, root, WorkerBuild, timings, rows) {
+async function runSuite({name, profile, arch, separate, frozen}, root, WorkerBuild, timings) {
     const out = separate ? path.join(root, arch) : root;
     if (out !== root) fs.mkdirSync(out);
     const product = productGraph(profile, arch);
@@ -1139,9 +1210,9 @@ async function runSuite({name, profile, arch, separate, frozen}, root, WorkerBui
             object.startsWith('obj/tests/redirector/')).map(({ path }) => path));
     }
     const after = hashes(inputs);
-    writeJson(path.join(out, 'inputs.json'), [...frozen, ...after]);
+    if (!timings.unit) writeJson(path.join(out, 'inputs.json'), [...frozen, ...after]);
     const runs = [];
-    for (const item of profile.cases) {
+    for (const item of profile.executions?.(profile.cases) ?? profile.cases) {
         const origin = path.resolve(repo, cache, item.image + '.exe');
         const imageDirectory = typeof item.copy === 'string' ? path.join(out, item.copy) : out;
         const image = item.copy ? path.join(imageDirectory, path.basename(origin)) : origin;
@@ -1155,15 +1226,19 @@ async function runSuite({name, profile, arch, separate, frozen}, root, WorkerBui
             for (const owner of item.map ?? []) assert.match(map, owner, 'Link owner missing: ' + item.image);
         }
         const label = item.name ?? item.image;
+        if (timings.shared?.some(row => row.suite === name && row.case === label)) continue;
+        const capture = timings.unit ? {} : undefined;
         const stdout = path.join(out, label + '.stdout.txt');
         const stderr = path.join(out, label + '.stderr.txt');
         // BaseCheckVDM accepts a DOS cwd of at most 64 bytes. Keep logs in out.
-        const cwd = item.shortCwd ? scratchDirectory('bc', 'O:/tmp/n64') : out;
+        const cwd = item.shortCwd ? scratchDirectory('bc', shortScratch) : out;
         let result;
         const begin = performance.now();
         try {
-            const args = item.args?.(cwd) ?? [];
-            result = await runOwned(image, args, { cwd, stdout, stderr,
+            const work = item.subdirectory ? path.join(cwd, item.subdirectory) : cwd;
+            if (item.subdirectory) fs.mkdirSync(work, { recursive: true });
+            const args = item.args?.(work) ?? [];
+            result = await runOwned(image, args, { cwd: work, stdout, stderr, capture,
                 timeout: item.timeout ?? profile.timeout ?? 10000, env: { ...process.env, ...profile.env, ...(item.localTemp ? { TEMP: out, TMP: out } : {}) } });
         } finally {
             if (item.shortCwd) fs.rmSync(cwd, { recursive: true });
@@ -1171,10 +1246,11 @@ async function runSuite({name, profile, arch, separate, frozen}, root, WorkerBui
         const timing = { suite: name, case: label, architecture: arch, component: component(profile, item),
             elapsedMs: duration(begin), exit: result.exit, expectedExit: item.exit ?? 0, passed: false };
         timings.cases.push(timing);
-        assert.equal(result.exit, item.exit ?? 0, name + ' unexpected exit: ' + label);
-        const output = fs.readFileSync(stdout, 'utf8');
-        const error = fs.readFileSync(stderr, 'utf8');
+        const output = capture?.stdout ?? fs.readFileSync(stdout, 'utf8');
+        const error = capture?.stderr ?? fs.readFileSync(stderr, 'utf8');
         const witness = output + error;
+        if (result.exit !== timing.expectedExit)
+            assert.fail(`${name} unexpected exit: ${label} (${result.exit}, expected ${timing.expectedExit})\n${witness.slice(-4096)}`);
         for (const marker of item.markers) {
             if (typeof marker === 'string') assert(witness.toLowerCase().includes(marker.toLowerCase()), 'Missing witness: ' + marker);
             else assert.match(witness, marker);
@@ -1182,33 +1258,39 @@ async function runSuite({name, profile, arch, separate, frozen}, root, WorkerBui
         item.check?.(witness);
         const sources = item.source ? hashes([item.source]) : [];
         runs.push({ ...result, name: label, image, sha256: hashFile(image), sources });
-        timing.passed = true;
+        if (item.measurements) {
+            const measurements = item.measurements(output, error);
+            timings.cases.pop();
+            for (const row of measurements) timings.cases.push({...timing, ...row, passed: true});
+        } else timing.passed = true;
         if (output) process.stdout.write(output);
     }
     checkFrozen(frozen);
     if (profile.freezeAfterBuild) checkFrozen(after);
     const row = { suite: name, architecture: arch, exit: 0, runs };
-    writeJson(path.join(out, 'result.json'), row);
-    rows.push(row);
+    if (timings.unit) row.inputs = [...frozen, ...after];
+    else writeJson(path.join(out, 'result.json'), row);
     console.log('PASS ' + name + ' ' + arch);
+    return row;
 }
 
 export function prepareHost({ Suite, OutputRoot, Architecture, BuildRoot, WorkerBuild, plan }) {
     const requested = [...new Set(Suite.split(',').map(name =>
         name === 'redirector-capacity' ? 'redirector-guest-copy' : name))];
-    const cpuUnits = Suite === 'cpu-units';
-    const auditedUnits = Suite === 'audited-units' || cpuUnits;
-    assert(auditedUnits || Suite === 'all' || Suite === 'redirector-family' || requested.every(name => Object.hasOwn(profiles, name)),
+    const integration = Suite === 'host-integration';
+    const cpuUnits = Suite === 'cpu-units' || (integration && Boolean(plan));
+    const managed = Suite === 'audited-units' || cpuUnits || integration;
+    assert(managed || Suite === 'all' || Suite === 'redirector-family' || requested.every(name => Object.hasOwn(profiles, name)),
         'Unknown fixture suite: ' + Suite);
     assert(!Architecture || (requested.every(name => ['guest-memory', 'blocked-video-tick', 'thread-lifecycle'].includes(name)) &&
         ['x86', 'x64'].includes(Architecture)), 'Architecture applies to guest-memory, blocked-video-tick or thread-lifecycle');
     assert(!WorkerBuild || requested.every(name => profiles[name]?.prebuilt || profiles[name]?.workerBuild),
         'WorkerBuild applies to CCPU and command-redirection fixtures');
-    const defaultRoot = Suite === 'pm-entry-contract' ? 'build/M0-T422/S2/pm-entry-contract'
-        : Suite === 'guest-memory' ? 'build/M0-T430/S6/lease' : undefined;
+    const defaultRoot = Suite === 'pm-entry-contract' ? path.join(process.env.NTVDM_TEMP,'current/M0-T422/S2/pm-entry-contract')
+        : Suite === 'guest-memory' ? path.join(process.env.NTVDM_TEMP,'current/M0-T430/S6/lease') : undefined;
     assert(!(OutputRoot && BuildRoot) && (OutputRoot || BuildRoot || defaultRoot), 'Expected a fresh output root');
     assert.equal(cpuUnits, Boolean(plan), 'CPU replay requires the primary selection');
-    const names = auditedUnits ? plan ? Object.keys(plan).filter(name => Object.hasOwn(profiles, name)) : Object.keys(profiles)
+    const names = managed ? plan ? Object.keys(plan).filter(name => Object.hasOwn(profiles, name)) : Object.keys(profiles)
         : Suite === 'all' ? Object.keys(profiles) : Suite === 'redirector-family' ? family : requested;
     const destination = freshEvidence('OutputRoot', ['--output-root', path.resolve(repo, OutputRoot ?? BuildRoot ?? defaultRoot)]);
     const rows = [];
@@ -1216,43 +1298,50 @@ export function prepareHost({ Suite, OutputRoot, Architecture, BuildRoot, Worker
     const start = performance.now();
     const selections = names.flatMap(name => {
         const entireProfile = profiles[name];
-        const cases = auditedUnits ? entireProfile.cases.filter(item => component(entireProfile, item) &&
-            includesOwner(component(entireProfile, item)) && (!plan || plan[name].includes(item.name ?? item.image))) : entireProfile.cases;
-        if (auditedUnits && !cases.length) return [];
+        const cases = managed ? entireProfile.cases.filter(item =>
+            fixtureSelected(integration, item.kind ?? entireProfile.kind,
+                item.unitComponent ?? entireProfile.unitComponent, includesOwner) &&
+            (!plan || plan[name].includes(item.name ?? item.image))) : entireProfile.cases;
+        if (managed && !cases.length) return [];
         const profile = {...entireProfile, cases};
-        const targets = cases.length === entireProfile.cases.length ? [profile.target ?? name]
+        const targets = integration && profile.integrationTarget ? [profile.integrationTarget]
+            : cases.length === entireProfile.cases.length ? [profile.target ?? name]
             : cases.map(item => item.image + (plan || profile.worker ? '.exe' : ''));
         const arches = plan ? ['x86'] : Architecture ? [Architecture] : profile.arches ?? ['x86'];
         return arches.map(arch => ({name, profile, targets: profile.binding && arch === 'x86' ? [name + '.exe'] : targets,
             arch, separate: arches.length > 1,
             frozen: hashes((profile.before ?? (() => []))(arch))}));
     });
-    if (auditedUnits) {
+    if (managed) {
         timings.selectedCases = selections.flatMap(({name, profile, arch}) => profile.cases.map(item => ({
             suite: name, case: item.name ?? item.image, component: component(profile, item), architecture: arch,
             workerImage: productGraph(profile, arch) === 'worker' ? item.image : undefined
         })));
-        assert(timings.selectedCases.length, 'No audited host units were selected');
+        assert(integration || timings.selectedCases.length, 'No audited host units were selected');
     }
     if (Suite === 'audited-units') {
-        timings.outsideSelection = Object.entries(profiles).flatMap(([suite, profile]) => profile.cases
-            .filter(item => !component(profile, item))
-            .map(item => ({suite, case: item.name ?? item.image, kind: item.kind ?? profile.kind})));
-        assert(timings.outsideSelection.every(item => item.kind),
-            'Classify every case without a unit owner: ' + timings.outsideSelection
-                .filter(item => !item.kind).map(item => item.suite + '/' + item.case).join(', '));
+        timings.outsideSelection = [];
+        for (const [suite, profile] of Object.entries(profiles)) {
+            for (const item of profile.cases) {
+                const unit = item.unitComponent ?? profile.unitComponent;
+                const kind = item.kind ?? profile.kind;
+                assert(Boolean(unit) !== hostFixture(kind), 'Expected one execution class: ' + suite + '/' + item.image);
+                if (!unit) timings.outsideSelection.push({suite, case: item.name ?? item.image, kind});
+                else assert(!item.source?.startsWith('test/integration/'), 'Integration fixture in unit selection: ' + item.source);
+            }
+        }
     }
-    const reconcile = auditedUnits && planCases(timings.selectedCases);
+
     timings.preparationMs = duration(start);
 
     const targets = selections.flatMap(({targets, profile, arch}) =>
         targets.map(target => ({architecture: arch, graph: productGraph(profile, arch) ?? 'fixtures', target})));
     return {targets, timings, execute};
 
-    async function execute(build) {
+    async function execute(build, schedule) {
         try {
             if (!WorkerBuild && build) await build(targets, destination, timings.builds);
-            if (auditedUnits) {
+            if (managed) {
                 const ninja = fs.readFileSync(path.join(repo, worker, 'build.ninja'));
                 // A linked worker can still use the process console instead of NTCON.
                 const rules = ninja.toString().split(/^build /m);
@@ -1265,13 +1354,16 @@ export function prepareHost({ Suite, OutputRoot, Architecture, BuildRoot, Worker
                 timings.cpuInputs = {worker, flags: verifyCpuCompileProfile(ninja.toString(), unitCpuProfile()),
                     ninjaSha256: hashBytes(ninja)};
             }
-            for (const run of selections) {
+            // Each suite owns its directory. Both architectures must use it in order.
+            await runCaseLanes(selections, run => schedule && run.name, timings.cases, async (run, cases, i) => {
                 const root = names.length > 1 ? path.join(destination, run.name) : destination;
                 if (root !== destination && !fs.existsSync(root)) fs.mkdirSync(root);
-                await runSuite(run, root, WorkerBuild, timings, rows);
-            }
-            if (reconcile) reconcile(timings.cases);
+                rows[i] = await runSuite(run, root, WorkerBuild, {builds: timings.builds, cases, shared: timings.shared, unit: managed && !integration});
+            }, schedule);
+            timings.processes = rows.reduce((sum, row) => sum + row.runs.length, 0);
+            if (managed) planCases(timings.selectedCases.filter(row => !timings.shared?.includes(row)))(timings.cases);
         } finally {
+            if (managed && !integration) timings.evidence = rows;
             writeJson(path.join(destination, 'timings.json'), {...timings, elapsedMs: duration(start)});
         }
         writeJson(path.join(destination, 'suite.json'), { passed: rows.map(({ suite, architecture, runs }) =>

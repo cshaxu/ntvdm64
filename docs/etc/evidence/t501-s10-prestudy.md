@@ -103,7 +103,7 @@ No successful bitmap thunk marker was found in the inspected Full logs.
 The [runner, line 306](../../../test/support/unit/verify-native-contracts.mjs)
 classifies binding-run as host-integration and binding_failure-run as unit.
 The audited unit filter at 789 excludes the former. The optional
-[selector, line 36](../../../test/integration/observation/verify-wow-selected-fixtures.mjs)
+`verify-wow-selected-fixtures.mjs` (fe9c5acb871d, selector, line 36)
 resolves the native script under test/integration/observation, where it
 does not exist. The actual runner is under test/support/unit. This is a
 static path finding, not a failed S8 gate. Verify selection at admission.

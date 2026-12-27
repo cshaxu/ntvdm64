@@ -3,13 +3,30 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
 
-const repo = fileURLToPath(new URL('../../', import.meta.url));
-const build = path.join(repo, 'build');
-export const shortScratch = 'O:/tmp/n64';
+const repo = path.resolve(fileURLToPath(new URL('../../', import.meta.url)));
+const ini = path.join(repo, 'temp.ini');
+assert(fs.lstatSync(ini).isFile(), 'Expected a regular temp.ini');
+const policy = fs.readFileSync(ini, 'utf8').replaceAll('\r\n','\n').replaceAll('\\','/');
+const fields = /^\[temp\]\nPath=(Z:\/ntvdm64)\nMaxMB=([1-9]\d*)\n?$/.exec(policy);
+assert(fields && Number.isSafeInteger(Number(fields[2])*1000000), 'Invalid temp.ini');
+const stamp = createHash('sha256').update(repo.replaceAll('\\','/') + '\n' + policy).digest('hex');
+if (process.env.NTVDM_TEMP_SCOPE !== stamp) {
+    execFileSync('cmake', ['-P', path.join(repo, 'tools/build/TempPolicy.cmake')], { windowsHide: true });
+    process.env.NTVDM_TEMP_SCOPE = stamp;
+}
+const build = path.join(repo,'build');
+export const shortScratch = fields[1];
 const short = path.resolve(shortScratch);
-const current = path.join(build, 'current');
+export const workRoot = underneath(short,repo) ? path.join(repo,'scratch') : short;
+export const current = path.join(workRoot, 'current');
+process.env.NTVDM_TEMP = workRoot;
 const leases = new Map();
+for (const key of ['TEMP','TMP','TMPDIR']) {
+    const dir = process.env[key];
+    if (!dir || !underneath(workRoot,dir)) process.env[key] = current;
+}
 
 function underneath(base, file) {
     const rel = path.relative(base, file);
@@ -21,11 +38,14 @@ function underneath(base, file) {
 export function checkedPath(value, { buildOnly = false, mkdir = false, cache = false } = {}) {
     assert(typeof value === 'string' && value && !/^(?:\\\\|\/\/|[a-z]:(?![\\/]))/i.test(value), 'Invalid output path');
     const file = path.resolve(value);
-    const base = underneath(build, file) ? build : !buildOnly && underneath(short, file) ? short : null;
+    const base = cache && underneath(build, file) ? build :
+        underneath(buildOnly ? current : short, file) && !underneath(repo, file) ? short :
+        workRoot !== short && underneath(buildOnly ? current : workRoot, file) ? workRoot : null;
     assert(base, 'Output outside build and short scratch roots: ' + file);
     const parts = path.relative(base, file).split(path.sep).filter(Boolean);
     assert(parts[0]?.toLowerCase() !== 'fixtures', 'Read-only build inputs');
-    assert(cache || !['.ninja', '.ccache', '.tools'].includes(parts[0]?.toLowerCase()), 'Protected build cache');
+    if (base === build) assert(['.ninja', '.ccache'].includes(parts[0]) && parts.length > 1, 'Protected build cache');
+    else assert(!['.tools', '.ninja', '.ccache'].includes(parts[0]?.toLowerCase()), 'Protected inputs');
     assert(parts.every(p => !/[<>:"|?*\x00-\x1f]|[. ]$|^(?:con|nul|aux|prn|com[0-9]|lpt[0-9])(?:\.|$)/i.test(p)), 'Invalid output name');
     let cursor = base === build ? repo : path.parse(short).root;
     for (const part of path.relative(cursor, file).split(path.sep)) {
@@ -48,7 +68,7 @@ export function shortRoot() {
 
 export function buildOwnedPath(value) {
     const file = checkedPath(value, { buildOnly: true });
-    assert(path.relative(build, file) && fs.statSync(path.dirname(file)).isDirectory(), 'Fresh disposable build evidence required');
+    assert(path.relative(current, file) && fs.statSync(path.dirname(file)).isDirectory(), 'Fresh disposable build evidence required');
     return file;
 }
 
@@ -148,16 +168,22 @@ function cleanTree(dir) {
 
 // The generated CMD launchers use this same check before their first write.
 if (process.argv[1] && !path.relative(process.argv[1], fileURLToPath(import.meta.url))) {
-    const [mode, root] = process.argv.slice(2);
-    assert(mode === 'build' || mode === 'guest');
+    const [mode, root, owner] = process.argv.slice(2);
+    assert(['build', 'guest', 'output', 'create'].includes(mode));
+    if (owner) checkedPath(owner, { buildOnly: true });
     if (mode === 'build') {
         checkedPath(root, { buildOnly: true, cache: true });
-        assert(path.relative(build, root));
+        assert(path.relative(current, root));
+    } else if (mode === 'output') {
+        const dir = checkedPath(root);
+        assert(path.relative(build, dir) && path.relative(short, dir));
+    } else if (mode === 'create') {
+        assert.equal(path.dirname(checkedPath(root)).toLowerCase(), short.toLowerCase());
     } else {
         const install = path.basename(root).toLowerCase() === 'patch' ? path.dirname(root) : root;
         checkedPath(root);
         assert(path.dirname(install).toLowerCase() === short.toLowerCase() ||
-            /^O:\\tmp\\n64\\w(?:95|98|me)c[0-9a-z]{0,2}\\WINDOWS$/i.test(install), 'Invalid guest install');
+            /^w(?:95|98|me)c[0-9a-z]{0,2}\\WINDOWS$/i.test(path.relative(short, install)), 'Invalid guest install');
         for (const file of fs.readdirSync(root, { withFileTypes: true }))
             assert(!file.isSymbolicLink() && (!file.isFile() || fs.lstatSync(path.join(root, file.name)).nlink === 1));
     }

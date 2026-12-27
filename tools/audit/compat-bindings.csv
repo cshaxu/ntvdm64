@@ -254,6 +254,7 @@ src/compat/wow/owner_interface.h,GetWindowThreadProcessId,src/mvdm-host/softpc.n
 src/compat/wow/owner_interface.h,SetWindowLongA SetWindowWord,src/mvdm-host/wow32/wuwind.c,frozen client token
 src/compat/wow/owner_interface.h,owner,src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c,frozen client token
 src/compat/wow/register_full_interface.h,RegisterWowExec,tools/build/worker/private-exports.def,image export/import contract
+src/compat/wow/register_full_interface.h,SetWindowsHookExW,src/mvdm-host/wow32/wkman.c,frozen client token
 src/compat/wow/task_input_interface.h,Task,src/mvdm-host/dbgdll/dbgdll.h,frozen client token
 src/compat/wow/user_session.c,wow_user_runtime_current wow_user_runtime_enter wow_user_runtime_leave wow_user_runtime_leave_for_callout wow_user_runtime_reenter_after_callout wow_user_runtime_set_context wow_user_runtime_unbind,tools/build/worker/private-exports.def,image export/import contract
 src/compat/wow/wow_clipboard_epoch.c,wow_clipboard_opened,src/mvdm-host/wow32/wuclip.c,frozen client token
@@ -323,7 +324,7 @@ src/compat/xp-abi/basemsg.h,BASE_EXIT_VDM_MSG,src/compat/base/base_transport_int
 src/compat/xp-abi/basemsg.h,BASE_GET_NEXT_VDM_COMMAND_MSG,src/common/base-srv/base_command.c,XP supplementary type or API
 src/compat/xp-abi/basemsg.h,BASE_GET_SET_VDM_CUR_DIRS_MSG BASE_GET_VDM_EXIT_CODE_MSG,src/compat/server/server_vdm.c,XP supplementary type or API
 src/compat/xp-abi/basemsg.h,BASE_UPDATE_VDM_ENTRY_MSG,src/ntsrv-exe/service/base_service.c,XP supplementary type or API
-src/compat/xp-abi/basemsg.h,PBASE_API_MSG,test/compat/base/original_server_lifecycle.c,XP supplementary type or API
+src/compat/xp-abi/basemsg.h,PBASE_API_MSG,test/integration/ntsrv/original_server_lifecycle.c,XP supplementary type or API
 src/compat/xp-abi/basemsg.h,PBASE_CHECKVDM_MSG,src/ntsrv-exe/service/base_service.c,XP supplementary type or API
 src/compat/xp-abi/basemsg.h,PBASE_GET_NEXT_VDM_COMMAND_MSG,test/common/base-srv/base_command_test.c,XP supplementary type or API
 src/compat/xp-abi/basemsg.h,_BASE_API_MSG,src/compat/xp-abi/ntcsrmsg.h,XP supplementary type or API

@@ -27,7 +27,7 @@ static lib_u32 *ntcon_exe_test_text_pixels(const kvm_types_window_frame_storage 
     if(!kvm_window_frame_size(&frame->frame,width,height))return NULL;
     pixels=calloc((size_t)*width**height,sizeof(*pixels));
     if(!pixels)return NULL;
-    lib_bool rendered=kvm_window_render_frame(&frame->frame,pixels,*width,*height,&valid,&changed,&context);
+    lib_bool rendered=kvm_window_render_frame(&frame->frame,pixels,*width,*height,&valid,&context,&changed);
     if(lib_window_win32_destroy_surface(&context.masks) || !rendered) {
         free(pixels);return NULL;
     }
@@ -225,7 +225,7 @@ int main(void)
         NTCON_EXE_TEST_CHECK(!ntcon_exe_test_capture_video(&video,frame) && !frame->frame.graphics);
         NTCON_EXE_TEST_CHECK(frame->data.text->text_rows==50 && frame->data.text->font_height==8);
         valid=LIB_FALSE;
-        NTCON_EXE_TEST_CHECK(kvm_window_render_frame(&frame->frame,pixels,640,400,&valid,&changed,NULL));
+        NTCON_EXE_TEST_CHECK(kvm_window_render_frame(&frame->frame,pixels,640,400,&valid,NULL,&changed));
         NTCON_EXE_TEST_CHECK(pixels[399*640+639]==0x123456);
         NTCON_EXE_TEST_CHECK(!compat_console_frontend_video_begin(&video,2,&text));
         style->font_height=33;
@@ -242,7 +242,7 @@ int main(void)
         NTCON_EXE_TEST_CHECK(!compat_console_test_video_data(&video,4,0,payload,text.bytes));
         NTCON_EXE_TEST_CHECK(!ntcon_exe_test_capture_video(&video,frame) && !frame->frame.graphics);
         valid=LIB_FALSE;
-        NTCON_EXE_TEST_CHECK(kvm_window_render_frame(&frame->frame,pixels,640,500,&valid,&changed,NULL));
+        NTCON_EXE_TEST_CHECK(kvm_window_render_frame(&frame->frame,pixels,640,500,&valid,NULL,&changed));
         NTCON_EXE_TEST_CHECK(pixels[19*640+7]==0x123456);
         --text.bytes;
         NTCON_EXE_TEST_CHECK(compat_console_frontend_video_begin(&video,5,&text)==ERROR_INVALID_DATA);
@@ -256,7 +256,7 @@ int main(void)
         NTCON_EXE_TEST_CHECK(!ntcon_exe_test_capture_video(&video,frame) && !frame->frame.graphics);
         NTCON_EXE_TEST_CHECK(frame->data.text->text_rows==50 && frame->data.text->font_height==16);
         valid=LIB_FALSE;
-        NTCON_EXE_TEST_CHECK(kvm_window_render_frame(&frame->frame,pixels,640,800,&valid,&changed,NULL));
+        NTCON_EXE_TEST_CHECK(kvm_window_render_frame(&frame->frame,pixels,640,800,&valid,NULL,&changed));
         NTCON_EXE_TEST_CHECK(pixels[799*640+639]==0x123456);
         free(payload);compat_console_frontend_video_dispose(&video);
         /* The normal native 16-line font plus a per-cell underline must not
@@ -273,7 +273,7 @@ int main(void)
         NTCON_EXE_TEST_CHECK(!compat_console_test_video_data(&video,1,0,payload,text.bytes));
         NTCON_EXE_TEST_CHECK(!ntcon_exe_test_capture_video(&video,frame) && !frame->frame.graphics);
         valid=LIB_FALSE;
-        NTCON_EXE_TEST_CHECK(kvm_window_render_frame(&frame->frame,pixels,640,800,&valid,&changed,NULL));
+        NTCON_EXE_TEST_CHECK(kvm_window_render_frame(&frame->frame,pixels,640,800,&valid,NULL,&changed));
         NTCON_EXE_TEST_CHECK(pixels[799*640+639]==0xabcdef && pixels[799*640+631]==0);
         NTCON_EXE_TEST_CHECK(pixels[798*640+639]==0);
         NTCON_EXE_TEST_CHECK(payload[sizeof(*style)+3999*3]==' ' && style->fonts[0][' '][15]==0);
@@ -333,7 +333,7 @@ int main(void)
         NTCON_EXE_TEST_CHECK(cursors[0].top==32 && cursors[0].bottom==34 &&
             cursors[1].top==62 && cursors[1].bottom==64);
         valid=LIB_FALSE;
-        NTCON_EXE_TEST_CHECK(kvm_window_render_frame(&frame->frame,pixels,width,height,&valid,&changed,NULL));
+        NTCON_EXE_TEST_CHECK(kvm_window_render_frame(&frame->frame,pixels,width,height,&valid,NULL,&changed));
         NTCON_EXE_TEST_CHECK(pixels[63*width+8]==0xffffff && pixels[32*width+8]==0);
         free(payload);compat_console_frontend_video_dispose(&video);
     }

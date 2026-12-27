@@ -10,7 +10,7 @@ import { withTestInputEvent } from './observation/test-input-event.mjs';
 const { PackageRoot, ProcessPackageRoot, Observer, MonitorRpc, LogRoot, Case = 'DOS' } =
     fixtureOptions(['PackageRoot', 'Observer', 'MonitorRpc', 'LogRoot'], ['ProcessPackageRoot', 'Case']);
 const definitions = { DOS: 0, NestedDOS: 0, Native: 3, Native32: 2 };
-const selected = Case === 'All' ? Object.keys(definitions) : [Case];
+const selected = Case === 'All' ? Object.keys(definitions) : Case.split(',');
 assert(selected.every(name => Object.hasOwn(definitions, name)), 'Unknown DIRECT trace case');
 const out = freshEvidence('LogRoot', ['--log-root', path.resolve(repo, LogRoot)]);
 const observer = fs.realpathSync(Observer);
@@ -42,7 +42,7 @@ async function verify(name, log) {
 }
 
 function query(probe, args, log) {
-    const result = spawnSync(probe, args, { windowsHide: true, encoding: 'utf8', timeout: 8000 });
+    const result = spawnSync(probe, [...args, '--id=' + process.pid], { windowsHide: true, encoding: 'utf8', timeout: 8000 });
     if (result.error) throw result.error;
     fs.writeFileSync(path.join(log, 'snapshot.err'), result.stderr);
     return result.status === 0 ? JSON.parse(result.stdout) : null;
@@ -61,20 +61,27 @@ async function observe(name, root, bin, log, gate) {
     const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^(?:MVDM_OBSERVER_|PATH$)/i.test(key)));
     Object.assign(env, { PATH: bin + ';' + path.dirname(host64), MVDM_OBSERVER_PRIVATE_DESKTOP: '1',
         MVDM_OBSERVER_SHORT_HISTORY: '1', MVDM_OBSERVER_INPUT_GATE: gate.name });
+    env.MVDM_OBSERVER_MILESTONE_INPUT = '1';
     const control = new AbortController();
     let stopped = false;
     const running = runOwned(observer, [path.join(bin, 'run16.exe'), root, report, ...target,
-        '--observation-timeout-ms', '20000', '--observe-console-input-text', command], {
+        '--observation-timeout-ms', '20000', '--observe-console-input-text', command,
+        ...(native ? ['--observe-console-line-delay-ms', '1500'] : [])], {
         cwd: root, env, signal: control.signal, timeout: 45000,
         stdout: path.join(log, 'observer.stdout'), stderr: path.join(log, 'observer.stderr')
     }).then(receipt => ({ receipt }), error => ({ error })).finally(() => { stopped = true; });
     try {
         const deadline = Date.now() + 12000;
-        let worker, tree;
+        let worker, tree, targetRow;
         do {
             tree = query(probe, ['--tree-json'], log);
             const candidates = tree?.filter(row => row.category === 2 && row.kind === kind && row.stack === 1);
-            if (candidates?.length === 1) {
+            // A native request contributes to stack depth before its process
+            // is bound. The native task row and DIRECT trace share that binding.
+            if (native && candidates?.length === 1)
+                targetRow = tree.find(row => row.category === 5 && row.kind === kind &&
+                    row.pid > 0 && row.image === candidates[0].image);
+            if (candidates?.length === 1 && (!native || targetRow)) {
                 worker = candidates[0];
                 break;
             }
@@ -94,14 +101,12 @@ async function observe(name, root, bin, log, gate) {
         writeJson(path.join(log, 'trace.json'), trace);
         const nodes = trace?.nodes.filter(row => row.relation === 1) ?? [];
         assert.equal(nodes.length, 1, 'DIRECT trace length differs from its authority stack');
-        const ids = new Set();
-        for (const node of nodes) {
-            assert(node.node && !ids.has(node.node) && node.source === 1 && node.kind === kind && node.image,
-                'Missing, duplicate or misclassified DIRECT source');
-            assert(!node.parent || ids.has(node.parent), 'Parent does not precede its DIRECT child');
-            if (!native) assert.match(node.image, /(?:^|\\)command\.com$/i);
-            ids.add(node.node);
-        }
+        const [node] = nodes;
+        assert(node.node && node.source === 1 && node.kind === kind && node.image,
+            'Missing or misclassified DIRECT source');
+        assert(!node.parent, 'The only DIRECT node must be a root');
+        if (native) assert.equal(node.pid, targetRow.pid, 'DIRECT trace refers to a different process');
+        else assert.match(node.image, /(?:^|\\)command\.com$/i);
         const after = query(probe, ['--tree-json'], log);
         const same = after?.filter(row => row.key === worker.key);
         assert(same?.length === 1 && same[0].stack === 1 && same[0].state === worker.state, 'Read-only query changed stack/state');

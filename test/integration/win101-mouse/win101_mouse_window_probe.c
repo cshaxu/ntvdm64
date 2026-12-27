@@ -16,13 +16,15 @@ int main(int argc,char **argv){
     HDESK desktop;DWORD thread,pid;HMODULE dll;HOOKPROC proc;HHOOK hook;
     HANDLE target,ack;WCHAR event[96];int result=1;FILE *report;
     BOOL console_key=argc==10 && !strcmp(argv[4],"--console-key");
-    BOOL keyboard=argc==10 && (!strcmp(argv[4],"--key") || console_key);
+    BOOL records=argc>=10 && (argc-6)%4==0;
+    BOOL keyboard=records && !strcmp(argv[4],"--key");
+    BOOL mouse=records && !strcmp(argv[4],"--mouse");
     BOOL click=argc==8 && !strcmp(argv[4],"--click");
     BOOL frame=argc==5 && !strcmp(argv[3],"--frame");
-    if(argc!=8 && !keyboard && !frame)return 64;
+    if(argc!=8 && !keyboard && !mouse && !console_key && !frame)return 64;
     wanted=strtoul(argv[1],NULL,10);
     if(strncmp(argv[2],"NTVDMConsoleTest-",17))return 65;
-    report=fopen(argv[frame?4:keyboard?9:7],"w");if(!report)return 66;
+    report=fopen(argv[argc-1],"w");if(!report)return 66;
     desktop=OpenDesktopA(argv[2],0,FALSE,DESKTOP_READOBJECTS|DESKTOP_ENUMERATE|DESKTOP_HOOKCONTROL|DESKTOP_WRITEOBJECTS);
     if(!desktop){fclose(report);return 67;}
     if(!SetThreadDesktop(desktop)){fprintf(report,"set-desktop-error=%lu\n",GetLastError());CloseDesktop(desktop);fclose(report);return 68;}
@@ -75,17 +77,26 @@ int main(int argc,char **argv){
     hook=proc?SetWindowsHookExW(WH_GETMESSAGE,proc,dll,thread):NULL;
     if(!hook){fprintf(report,"hook-error=%lu\n",GetLastError());goto done;}
     swprintf_s(event,96,L"Local\\NTVDM-Mouse-Probe-%lu-%lu-Input",pid,thread);
-    ack=CreateEventW(NULL,TRUE,FALSE,event);
+    /* Auto-reset consumes exactly one acceptance before the next record. */
+    ack=CreateEventW(NULL,FALSE,FALSE,event);
     if(!ack || GetLastError()==ERROR_ALREADY_EXISTS) {if(ack)CloseHandle(ack);goto done;}
     UINT message=keyboard?WM_APP+0x5f2:click?WM_APP+0x5f3:WM_APP+0x5f0;
-    WPARAM value=keyboard?strtoul(argv[6],NULL,0):strtoul(argv[6],NULL,10);
-    LPARAM position=keyboard?(LPARAM)(strtoul(argv[5],NULL,0) |
-        (strtoul(argv[7],NULL,0)<<16) | (strtoul(argv[8],NULL,0)<<24)):
-        click?0:MAKELPARAM((SHORT)strtol(argv[4],NULL,10),(SHORT)strtol(argv[5],NULL,10));
-    if(PostMessageW(window,message,value,position) &&
-       WaitForSingleObject(ack,10000)==WAIT_OBJECT_0)result=0;
-    if(keyboard)fprintf(report,"frontend=%lu thread=%lu sink-accepted=%d scan=%s key=%s down=%s modifiers=%s\n",pid,thread,!result,argv[5],argv[6],argv[7],argv[8]);
-    else fprintf(report,"frontend=%lu thread=%lu sink-accepted=%d dx=%s dy=%s buttons=%s\n",pid,thread,!result,argv[4],argv[5],argv[6]);
+    /* --key scan vk down modifiers or --mouse dx dy buttons pause-ms.
+     * The original three-argument mouse and click forms remain single actions. */
+    for(int i=records?5:4;i<argc-1;i+=4) {
+        char **a=argv+i;
+        WPARAM value=keyboard?strtoul(a[1],NULL,0):strtoul(a[2],NULL,10);
+        LPARAM position=keyboard?(LPARAM)(strtoul(a[0],NULL,0) |
+            (strtoul(a[2],NULL,0)<<16) | (strtoul(a[3],NULL,0)<<24)):
+            click?0:MAKELPARAM((SHORT)strtol(a[0],NULL,10),(SHORT)strtol(a[1],NULL,10));
+        result=!(PostMessageW(window,message,value,position) &&
+            WaitForSingleObject(ack,10000)==WAIT_OBJECT_0);
+        fprintf(report,"frontend=%lu thread=%lu sink-accepted=%d ",pid,thread,!result);
+        if(keyboard)fprintf(report,"scan=%s key=%s down=%s modifiers=%s\n",a[0],a[1],a[2],a[3]);
+        else fprintf(report,"dx=%s dy=%s buttons=%s\n",a[0],a[1],a[2]);
+        if(result)break;
+        if(mouse && strcmp(a[3],"0"))Sleep(strtoul(a[3],NULL,10));
+    }
     CloseHandle(ack);
 done:
     if(hook)UnhookWindowsHookEx(hook);FreeLibrary(dll);CloseHandle(target);CloseDesktop(desktop);fclose(report);return result;

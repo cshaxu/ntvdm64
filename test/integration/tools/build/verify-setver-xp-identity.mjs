@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fixtureOptions, hashFile, repo } from '../../../support/fixture-process.mjs';
-import { readGuestArchiveMember } from '../../observation/guest-archive.mjs';
+import { readGuestArchiveMember } from '../../../support/guest-archive.mjs';
 
 function table(bytes) {
     assert.equal(bytes.toString('ascii', 0, 2), 'MZ');

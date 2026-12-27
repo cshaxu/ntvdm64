@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { temporaryCvid } from './cvid-render.mjs';
+import { renderedCvid } from './cvid-render.mjs';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -21,12 +21,12 @@ const adapted = {
 };
 
 for (const variant of ['original', 'new']) {
-    test('C-VID template round trip: ' + variant, t => {
-        const out = temporaryCvid(variant, fn => t.after(fn));
+    test('C-VID template round trip: ' + variant, async () => {
+        const out = await renderedCvid(variant);
         assert.equal(records.length, 34);
-        assert.deepEqual(fs.readdirSync(out).sort(), records.map(r => r.file).sort());
+        assert.deepEqual([...out.keys()].sort(), records.map(r => r.file).sort());
         for (const { file, xp_blob, post } of records) {
-            const bytes = fs.readFileSync(path.join(out, file));
+            const bytes = out.get(file);
             assert(!bytes.includes(13), file);
             if (variant === 'original') {
                 const blob = createHash('sha1').update('blob ' + bytes.length + '\0').update(bytes);

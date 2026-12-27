@@ -3,6 +3,10 @@
 #include "../xp-abi/basevdm.h"
 #include "../xp-abi/vdmapi.h"
 #include "compat/base/base_transport_interface.h"
+#include "compat/include/mvdm_softpc_worker_exit.h"
+
+static const UINT *compat_base_dos_exit_status;
+void compat_base_bind_dos_exit_status(const UINT *status){compat_base_dos_exit_status=status;}
 
 static BOOL compat_base_worker_result(LONG status)
 {
@@ -57,6 +61,9 @@ BOOL WINAPI GetNextVDMCommand(PVDMINFO info)
 }
 VOID WINAPI ExitVDM(BOOL wow,ULONG task)
 {
+    /* A DOS exit code fits in AL. On a host fault, let process rundown
+       fail unfinished requests instead of acknowledging a normal shell exit. */
+    if(!wow && compat_base_dos_exit_status && *compat_base_dos_exit_status>MAXBYTE)return;
     BASE_EXIT_VDM_MSG msg={.iWowTask=wow?task:0};
     if(wow==OPENNT_WOW_STARTUP_NOOP_EXIT)msg.ConsoleHandle=(HANDLE)(LONG_PTR)-2;
     if(compat_base_worker_result(compat_base_exit(&msg)) && msg.WaitObjectForVDM)CloseHandle(msg.WaitObjectForVDM);

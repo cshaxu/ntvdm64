@@ -152,7 +152,7 @@ void run_mltitask(machine_bytes payload)
         machine_set(cpu, UC_X86_REG_ESP, frame);
         machine_set(cpu, UC_X86_REG_EBX, 0);
         machine_set(cpu, UC_X86_REG_EAX, error);
-        UC(uc_emu_start(cpu, offsets[SCREEN_APPLIED], offsets[ACK], 2000000, 100));
+        machine_execute(cpu, offsets[SCREEN_APPLIED], offsets[ACK], 2, 100);
         CHECK(machine_reg(cpu, UC_X86_REG_EIP) == offsets[ACK] && services.updates == 1);
         CHECK(machine_reg(cpu, UC_X86_REG_ESP) == frame && machine_reg(cpu, UC_X86_REG_EAX) == error);
     }

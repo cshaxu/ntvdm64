@@ -20,8 +20,11 @@ typedef struct {
     BOOL (*pfnUnlockResource)(HANDLE,HANDLE);
     BOOL (*pfnFreeResource)(HANDLE,HANDLE);
 } PFNWOWHANDLERSIN;
-typedef struct {PFNWOWHANDLERSIN callbacks;} State;
-static State *active(void){static State state={{find,load,lock,unlock,release}};return mode?&state:NULL;}
+typedef struct {PFNWOWHANDLERSIN callbacks;} compat_wow_state;
+static compat_wow_state *compat_wow_active(void){
+    static compat_wow_state state={{find,load,lock,unlock,release}};
+    return mode?&state:NULL;
+}
 static HMENU wow_user_load_menu_indirect(const MENUTEMPLATE *bytes)
 {
     CHECK(!strcmp((LPCSTR)bytes,"data"));return mode==4?NULL:CreateMenu();

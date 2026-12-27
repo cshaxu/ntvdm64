@@ -5,7 +5,7 @@ import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { buildOwnedPath, fixtureOptions, hashFile, runOwned } from '../../support/fixture-process.mjs';
 import { assertNoConflictingPackageBroker, packageBinaryRoot, requirePrivateDesktop,
-    retirePhysicalRuntimeUsers, runtimePackageUsers, withPhysicalRuntimeStage } from './runtime-package.mjs';
+    findWorkers, retirePhysicalRuntimeUsers, runtimePackageUsers, withPhysicalRuntimeStage } from './runtime-package.mjs';
 
 const { Observer, WindowObserver, Prefix, PackageRoot, ProcessPackageRoot, GuestRoot, LogRoot,
     PostExitObservationMs = '0', VisibleDesktop = '0', WaitTarget = '0', Guests = 'WINMINE.EXE,SOL.EXE,WRITE.EXE' } =
@@ -33,15 +33,6 @@ const profile = path.join(source, 'SYSTEM.INI');
 const profileHash = hashFile(profile);
 if (!visible) requirePrivateDesktop(observer, prefix + '-environment.txt');
 
-function workerPid(stage, binary) {
-    const image = path.join(binary, 'ntvdm.exe').toLowerCase();
-    for (const line of runtimePackageUsers(observer, stage).split(/\r?\n/).filter(Boolean)) {
-        const [pid, current] = line.split('\t');
-        if (current?.toLowerCase() === image) return pid;
-    }
-    return null;
-}
-
 function snapshot(worker, launcher, binary) {
     const args = visible ? [worker] : [worker, 'NTVDMConsoleTest-' + launcher];
     const result = spawnSync(windowObserver, args, { windowsHide: true, encoding: 'utf8', timeout: 8000, maxBuffer: 4 * 1024 * 1024 });
@@ -55,8 +46,20 @@ function snapshot(worker, launcher, binary) {
     return result.stdout.trimEnd();
 }
 
+function verifyWrite(samples) {
+    const frames = fs.readFileSync(samples, 'utf8').split(/^sample-ms=/m).slice(1);
+    assert.equal(frames.length, 4, 'WRITE requires all four observation samples');
+    // snapshot() checks the worker PID and image on every sample.
+    for (const frame of frames) {
+        assert.match(frame, /^pid=\d+ image=[^\r\n]+ alive=1\r?$/m, 'WRITE worker not alive');
+        for (const name of ['MSWRITE_MENU', 'MSWRITE_DOC', 'MSWRITE_PAGEINFO'])
+            assert.match(frame, new RegExp('^window=[0-9A-Fa-f]+ class=' + name + ' visible=1 text=', 'm'),
+                'WRITE startup missing visible ' + name);
+        assert.doesNotMatch(frame, /The NTVDM CPU has encountered an illegal instruction/i);
+    }
+}
+
 async function observeGuest(stage, binary, guest) {
-    assert.equal(runtimePackageUsers(observer, stage), '', 'Package already in use');
     const stem = prefix + '-' + path.parse(guest).name.toLowerCase();
     const report = stem + '.txt';
     const samples = stem + '-windows.txt';
@@ -85,7 +88,7 @@ async function observeGuest(stage, binary, guest) {
     try {
         let worker;
         while (!done && Date.now() < started + 12000) {
-            worker = workerPid(stage, binary);
+            [worker] = findWorkers(observer, binary);
             if (worker && launcher) break;
             await Promise.race([completed, delay(100)]);
         }
@@ -100,6 +103,7 @@ async function observeGuest(stage, binary, guest) {
         }
         await completed;
         if (failure) throw failure;
+        if (guest === 'WRITE.EXE') verifyWrite(samples);
         const record = fs.readFileSync(report, 'utf8').split(/\r?\n/).filter(line => /^(result|exit)=/.test(line));
         assert(record.some(line => line.startsWith('result=')), 'Missing observation result');
         console.log('OBSERVED ' + guest + ' ' + record.join(' '));
@@ -111,7 +115,7 @@ async function observeGuest(stage, binary, guest) {
     }
 }
 
-const owned = /^O:\\tmp\\n64\\[0-9a-f]$/i.test(source);
+const owned = /^Z:\\ntvdm64\\[0-9a-f]$/i.test(source);
 if (owned) {
     const marker = JSON.parse(fs.readFileSync(path.join(source, '.ntvdm64-test-stage.json'), 'utf8'));
     const stage = { root: source, source: marker.source };
@@ -126,7 +130,10 @@ if (owned) {
     }
 } else {
     for (const guest of guests) {
-        await withPhysicalRuntimeStage(source, observer, (stage, binary) => observeGuest(stage, binary, guest),
+        await withPhysicalRuntimeStage(source, observer, (stage, binary) => {
+            assert.equal(runtimePackageUsers(observer, stage), '', 'Package already in use');
+            return observeGuest(stage, binary, guest);
+        },
             { retireOwnedUsers: true });
     }
 }

@@ -23,7 +23,7 @@ segments:
 dw (code-$$)/16,code_end-code,0x0150,code_end-code
 dw (data-$$)/16,data_end-data,0x0c51,0x4000
 resources: dw 0,0
-resident: db 8,'W31CHECK'
+resident: db 8,'PATCHECK'
 dw 0
 db 0
 modules: dw kernel-imports,user-imports,gdi-imports
@@ -172,10 +172,23 @@ push word [test_dc-data]
 api 2,68
 push word [test_window-data]
 api 2,53
+; In enhanced mode continue into the real grid and editor probes.
+; They own the sole ExitWindows call for this boot.
+cmp byte [continuation-data],0
+je shutdown
+push ds
+push word continuation-data
+push word 1
+api 1,166
+cmp ax,32
+jb fatal
+jmp done
+shutdown:
 push word 0                      ; DWORD reserved
 push word 0
 push word 0                      ; UINT return code
 api 2,7                          ; ExitWindows
+done:
 mov ax,0x4c00
 int 0x21
 fatal:
@@ -204,6 +217,8 @@ times 128-($-boot_name) db 0
 ready_name: db '@W31_READY_PATH@',0
 times 128-($-ready_name) db 0
 static_class: db 'STATIC',0
+continuation: db '@W31_NEXT@',0
+times 128-($-continuation) db 0
 pixel_file: db '@W31_PIXEL_PATH@',0
 times 128-($-pixel_file) db 0
 instance: dw 0

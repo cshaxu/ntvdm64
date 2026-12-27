@@ -181,9 +181,10 @@ async function prepareWitness(o, dest, task, directoryRoot) {
     const out = name => path.join(task, name);
     const binder = path.join(repo, 'build/.ninja/fixtures-x64/win31-probe-paths.exe');
     const packageFile = name => path.join(o.PackageRoot, 'system32', name);
-    await runGuestCommand('prepare-win31-matrix', ['launch', dest, task, o.RuntimeCase.endsWith('1') ? '1' : '0', '0',
+    if(!o.ChainEditors)await runGuestCommand('prepare-win31-matrix', ['launch', dest, task, o.RuntimeCase.endsWith('1') ? '1' : '0', '0',
         o.InitializationFailure ? 'none' : 'pair', o.ExplicitVmd ? '1' : '0'], task, 'prepare-launch.log');
     async function input(file, name) {
+        if(o.ChainEditors)return fs.copyFileSync(file,patch(name),fs.constants.COPYFILE_EXCL);
         await runGuestCommand('prepare-test-inputs', ['-GuestPatch', dest, task, fs.realpathSync(file), name], task, 'input-' + name + '.log');
     }
     async function own(file, args, label) {
@@ -196,6 +197,7 @@ async function prepareWitness(o, dest, task, directoryRoot) {
             '--w386-flags', mode, '--min-memory', '128', '--max-memory', '640'], 'pif-' + name);
     }
     const defines = definitions(o, dosFlags);
+    if (o.ChainEditors) defines.push('-DCHAIN_EDITORS=1');
     if (o.ProductionNative || o.ProductionComspecImage) defines.push('-DPRODUCTION_NATIVE_ONLY=1');
     if (o.GuestCodepage) defines.push('-DGUEST_CODEPAGE=' + o.GuestCodepage);
     if (o.UnreadInputImage) defines.push('-DUNREAD_MODE=' + o.UnreadInputMode);
@@ -277,9 +279,29 @@ async function prepareWitness(o, dest, task, directoryRoot) {
         await pif('REUSE.PIF', 'VM reuse', 'REUSE.COM', patch(''), '0x21002');
         fields.push('@VM_REUSE_PROGRAM@', patch('REUSE.PIF'), '@VM_REUSE_RESULT@', patch('REUSE.BIN'));
     }
-    await buildVmIdentity(out('controller.exe'), 'controller', controller);
-    await own(binder, ['--fields', out('controller.exe'), ...fields], 'bind-controller');
+    const image=out(o.ChainEditors?'grid.exe':'controller.exe');
+    if(o.ChainEditors){
+        controller.push('-DCHAIN_EDITORS=1');
+        fields.push('@W31_BOOT_PATH@',patch('IGBOOT.BIN'),'@W31_READY_PATH@',patch('IGREADY.BIN'));
+        fields.push('@VM_RESIZE_A@',patch('A.PIF'),'@VM_RESIZE_B@',patch('B.PIF'));
+    }
+    await buildVmIdentity(image, 'controller', controller);
+    await own(binder, ['--fields', image, ...fields], 'bind-controller');
     return bindPair;
+}
+
+// Start two real production continuations before the editor VMs on the
+// same private disk. The guest controller waits for their actual retirement.
+export async function prepareEditorGrid(PackageRoot,Observer,dest,win,task) {
+    const build=await buildFixture(['x86','drive-ordered-command'],{stdout:path.join(task,'order-build.log')});
+    assert.equal(build.exit,0,'Native resize witness did not build');
+    const o=validate({PackageRoot,Observer,ProductionNative:true,VisibleResizeRoundTrip:true,
+        OrderedCommandImage:path.join(process.env.NTVDM_TEMP, 'private-drives/ORDER.exe'),ChainEditors:true});
+    const patch=path.join(dest,'PATCH');
+    await prepareWitness(o,dest,task,patch);
+    fs.copyFileSync(path.join(task,'grid.exe'),path.join(win,'VMGRID.EXE'),fs.constants.COPYFILE_EXCL);
+    return ()=>verifyWin31Identity({...o,InstallRoot:dest,OutputRoot:task,
+        DriverImage:path.join(win,'SYSTEM','MLTITASK.386'),UnreadInputMode:undefined});
 }
 
 export async function runWin31Identity(options) {

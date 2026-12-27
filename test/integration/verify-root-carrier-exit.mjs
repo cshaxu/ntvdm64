@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { buildOwnedPath, fixtureOptions, runOwned } from '../support/fixture-process.mjs';
-import { verifiedGuestCommandBanner } from './observation/guest-archive.mjs';
+import { verifiedGuestCommandBanner } from '../support/guest-archive.mjs';
 import { withPhysicalRuntimeStage } from './observation/runtime-package.mjs';
 
 const { Observer, DirectObserver, PackageRoot, ReportPrefix, SelectedCases } =

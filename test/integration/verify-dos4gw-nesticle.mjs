@@ -7,12 +7,11 @@ import { withPhysicalRuntimeStage } from './observation/runtime-package.mjs';
 import { verifyNesticleFrames } from './check-nesticle-frames.mjs';
 
 const { RuntimeRoot, Observer, FixtureRoot, ReportRoot, PifPath, MinimalEnvironment = '1' } =
-    fixtureOptions(['RuntimeRoot', 'Observer', 'FixtureRoot', 'ReportRoot', 'PifPath'], ['MinimalEnvironment']);
+    fixtureOptions(['RuntimeRoot', 'Observer', 'FixtureRoot', 'ReportRoot'], ['PifPath', 'MinimalEnvironment']);
 assert(/^[01]$/.test(MinimalEnvironment), 'Expected --minimal-environment 0 or 1');
 const out = freshEvidence('ReportRoot', ['--report-root', ReportRoot]);
 const observer = fs.realpathSync(Observer);
 const fixture = fs.realpathSync(FixtureRoot);
-const pif = fs.realpathSync(PifPath);
 const pifTool = path.join(repo, 'assets/release/PIF.EXE');
 const winpath = path.join(repo, 'assets/release/WINPATH.EXE');
 const expected = {
@@ -36,6 +35,17 @@ function pifFields(file) {
     }
     return fields;
 }
+function prepareShortcut() {
+    const pif = path.join(out, 'DOS4GW.PIF');
+    const autoexec = path.join(out, 'DOS4GW.NT');
+    fs.writeFileSync(autoexec, '@echo off\r\nPATH ' + fixture + '\\SYSTEM32\r\n', {flag: 'wx'});
+    native(pifTool, ['create', pif, '--title', 'DOS4GW', '--program', path.join(fixture, 'DOS4GW.EXE'),
+        '--directory', fixture, '--arguments', '', '--config', path.resolve(RuntimeRoot, 'SYSTEM32/CONFIG.NT'),
+        '--autoexec', autoexec, '--close-on-exit', '--w386-max-xms', '65535', '--nt31-flags', '1'],
+        'Cannot create DOS4GW fixture shortcut');
+    return pif;
+}
+const pif = PifPath ? fs.realpathSync(PifPath) : prepareShortcut();
 const fields = pifFields(pif);
 assert.equal(fields.PROGRAM?.toLowerCase(), path.join(fixture, 'DOS4GW.EXE').toLowerCase(), 'PIF must select fixture DOS4GW');
 assert.equal(fields.DIRECTORY?.toLowerCase(), fixture.toLowerCase(), 'PIF must select the fixture directory');
@@ -79,6 +89,7 @@ try {
             stderr: path.join(out, 'observer.stderr.txt') });
         writeJson(path.join(out, 'observer-process.json'), { ObserverPid: result.pid, Command: observer,
             Arguments: args, DeadlineSeconds: 45, Exit: result.exit });
+        assert.equal(result.exit, 0, 'NESticle observer failed');
         const content = fs.readFileSync(report, 'utf8');
         const optionalText = name => fs.existsSync(name) ? fs.readFileSync(name, 'utf8') : '';
         assert.doesNotMatch(optionalText(report + '.console.txt'), /DOS\/4GW (fatal )?error|exception 0Dh/i);

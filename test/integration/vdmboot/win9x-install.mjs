@@ -1,3 +1,4 @@
+import { prepareSound, installSound } from './win95-sound.mjs';
 import { prepareLfnPair, pairDone } from './lfn-pair.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -9,15 +10,16 @@ import { fixtureOptions, hashFile, repo, runOwned, withEvidence, writeJson } fro
 import { requirePrivateDesktop, runtimePackageUsers, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
 import { familyMedia, dos622 } from './dos-family.mjs';
 
-const { PackageRoot, Observer, RunRoot, Version, DosRoot, Kit, QualifyingMedia, BootRoot, Himem, SetupArgs, AnswerFile, Installed, LfnPair } =
+const { PackageRoot, Observer, RunRoot, Version, DosRoot, Kit, QualifyingMedia, BootRoot, Himem, SetupArgs, AnswerFile, Installed, LfnPair, SoundInstall } =
     fixtureOptions(['PackageRoot','Observer','RunRoot','Version'],
-        ['DosRoot','Kit','QualifyingMedia','BootRoot','Himem','SetupArgs','AnswerFile','Installed','LfnPair']);
+        ['DosRoot','Kit','QualifyingMedia','BootRoot','Himem','SetupArgs','AnswerFile','Installed','LfnPair','SoundInstall']);
+if(SoundInstall)assert(SoundInstall==='1'&&Installed&&Version==='95'&&!LfnPair);
 assert(['95','98','me'].includes(Version));
 const observer = fs.realpathSync(Observer), tools = path.dirname(observer);
 const release = path.join(repo,'assets/release');
 
 function preparePair(c, base, logs) {
-    assert(Installed && Version==='95' && /^O:\\tmp\\n64\\[0-9a-f]\\BOOT$/i.test(base));
+    assert(Installed && Version==='95' && /^Z:\\ntvdm64\\[0-9a-f]\\BOOT$/i.test(base));
     const system=path.join(c,'WINDOWS','SYSTEM');
     for(const [dir,file] of [['insignia','INSIGNIA.386'],['w9xlfn','W9XLFN.386']])
         fs.copyFileSync(path.join(BootRoot||release,...(BootRoot?[dir]:[]),file),path.join(system,file));
@@ -69,14 +71,18 @@ await withEvidence('win9x',RunRoot,async logs=>{
     await withPhysicalRuntimeStage(fs.realpathSync(PackageRoot),observer,async (stage,bin)=>{
         const cwd=path.join(stage,'BOOT'), c=path.join(cwd,'C');
         fs.mkdirSync(c,{recursive:true});
-        for (const name of ['VDMBOOT.COM','VDMFAT.DLL']) {
+        const addon=name=>{
             const root=BootRoot||release;
             const dir=path.join(root,name.split('.')[0].toLowerCase());
-            const source=path.join(fs.existsSync(dir)?dir:root,name);
+            return path.join(fs.existsSync(dir)?dir:root,name);
+        };
+        for (const name of ['VDMBOOT.COM','VDMFAT.DLL']) {
+            const source=addon(name);
             console.log(name,hashFile(source));
             fs.copyFileSync(source,path.join(cwd,name));
         }
         prepare(c);
+        if(SoundInstall)prepareSound(c,cwd,addon);
         if(LfnPair)preparePair(c,cwd,logs);
         if(LfnPair)writeJson(path.join(logs,'inputs.json'),Object.fromEntries(
             ['A.COM','B.COM','CONFIG.SYS','AUTOEXEC.BAT','MSDOS.SYS','WINDOWS/SYSTEM.INI','WINDOWS/WIN.INI'].map(file=>[file,hashFile(path.join(c,file))])));
@@ -111,6 +117,17 @@ await withEvidence('win9x',RunRoot,async logs=>{
                     if (!pid) continue;
                     writeJson(path.join(logs,'active.json'),{pid,desktop,cwd});
                     console.log(pid,desktop,cwd);
+                }
+                if(SoundInstall) {
+                    await installSound({pid,desktop,c,call,logs,tools,ended:()=>done});
+                    stop.abort();
+                    await task.catch(()=>{});
+                    const installed=path.join(logs,'installed');
+                    fs.cpSync(c,installed,{recursive:true,preserveTimestamps:true});
+                    const ini=path.join(installed,'WINDOWS/WIN.INI');
+                    fs.writeFileSync(ini,fs.readFileSync(ini,'latin1').replace(/^run=control\.exe$/im,'run='),'latin1');
+                    console.log('Prepared Windows 95 Sound Blaster disk. Cold playback still required.');
+                    return;
                 }
                 // The original installer alternates between text and graphics.
                 const screen=path.join(logs,'setup.screen');

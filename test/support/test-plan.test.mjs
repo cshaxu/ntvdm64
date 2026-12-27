@@ -1,13 +1,87 @@
+import { isRuntimeSlot } from '../integration/observation/runtime-package.mjs';
+import { workRoot } from './output-path.mjs';
+import { limitGates } from './gate-budget.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
-import { gatePlan, dispatch } from '../../tools/audit/gate-plan.mjs';
+import { gatePlan, dispatch, tierTimes } from '../../tools/audit/gate-plan.mjs';
 import { passedGates } from '../../tools/audit/retry-gates.mjs';
-import { checkReplay, planCases } from './unit/case-plan.mjs';
-import { ctestPlan, reconcileCTest } from './unit/ctest-plan.mjs';
+import { checkReplay, fixtureSelected, hostFixture, planCases, runCaseLanes, unitIdentities } from './unit/case-plan.mjs';
+import path from 'node:path';
+import { withScratchDirectory } from './fixture-process.mjs';
+import { ctestPlan, reconcileCTest, shareSourceChecks, stageCTest } from './unit/ctest-plan.mjs';
 
 import { verifyWindowedText } from '../integration/ntvdm64-386/windowed-editor-frame.mjs';
 import {compareStartup, verifyStartup} from '../integration/audio-output/startup-levels.mjs';
+
+test('physical runtime slots must be direct hexadecimal children of the configured root', () => {
+    for (const name of ['0', 'a', 'F']) assert(isRuntimeSlot(path.join(workRoot, name)));
+    for (const name of ['', '00', 'g', 'other/0', '../0']) assert(!isRuntimeSlot(path.join(workRoot, name)));
+    assert(!isRuntimeSlot('0'));
+});
+
+test('all lanes share a bounded gate queue through cleanup and failure', async () => {
+    for (const invalid of [0, 1.5, 9, NaN]) assert.throws(() => limitGates(null, invalid));
+    for (const limit of [1, 4, 8]) {
+        let active = 0, peak = 0;
+        const run = limitGates(async id => {
+            peak = Math.max(peak, ++active);
+            try {
+                if (id === 2) throw Error('second');
+            } finally {
+                await Promise.resolve();
+                active--;
+            }
+        }, limit);
+        await Promise.all(Array.from({length: 19}, (_, i) => i === 2 ? assert.rejects(run(i), /second/) : run(i)));
+        assert.equal(peak, limit);
+        assert.equal(active, 0);
+    }
+});
+
+test('ready long consumers precede queued short checks without blocking a free slot', async () => {
+    const order = [];
+    const run = limitGates(name => order.push(name), 1, undefined, name => Number(name.startsWith('desktop')));
+    const setup = run('install');
+    await Promise.all([setup.then(() => run('desktop1')), run('short'), run('other')]);
+    assert.deepEqual(order, ['install', 'desktop1', 'short', 'other']);
+});
+
+test('multi-lane gates reserve their entire width until cleanup', async () => {
+    const width = name => name === 'wide' ? 2 : 1;
+    let active = 0, peak = 0;
+    const run = limitGates(async name => {
+        active += width(name);
+        peak = Math.max(peak, active);
+        await Promise.resolve();
+        active -= width(name);
+    }, 4, width);
+    await Promise.all(['one', 'wide', 'one', 'wide', 'wide'].map(name => run(name)));
+    assert.equal(peak, 4);
+    await assert.rejects(limitGates(null, 1, width)('wide'));
+});
+
+test('CTest writes in the owned tree and reads the original binary', () =>
+    withScratchDirectory('ctest-tree', root => {
+        const cache = path.join(root, 'cache'), work = path.join(root, 'run');
+        const dir = path.join(cache, 'test').replaceAll(path.sep, '/');
+        const staged = path.join(work, 'test').replaceAll(path.sep, '/');
+        const listing = 'CTestTestfile.cmake';
+        fs.mkdirSync(dir, {recursive: true});
+        fs.writeFileSync(path.join(cache, listing), 'subdirs("test")');
+        const entry = 'add_test("test" "' + dir + '/test.exe" "-DTEST_WORK_DIR=' + dir + '")';
+        const owned = 'add_test("file" "app" "<TEST_WORK_DIR:sample>" "<TEST_HOST_FILE>")';
+        fs.writeFileSync(path.join(dir, listing), entry + '\n' + owned);
+        stageCTest(cache, work);
+        const folder = path.join(staged, 'sample'), file = path.join(folder, 'host-file.txt');
+        assert.equal(fs.readFileSync(path.join(staged, listing), 'utf8'),
+            entry.replace('DIR=' + dir, 'DIR=' + staged) + '\nadd_test("file" "app" ' +
+            JSON.stringify(folder) + ' ' + JSON.stringify(file) + ')');
+        assert(fs.statSync(file).isFile());
+        assert.equal(fs.readFileSync(path.join(dir, listing), 'utf8'), entry + '\n' + owned);
+        fs.writeFileSync(path.join(cache, listing), 'subdirs("../escape")');
+        assert.throws(() => stageCTest(cache, path.join(root, 'bad')), /Invalid CTest subdirectory/);
+    }));
 
 test('startup gate accepts gain, rejects gaps, early cutoff, silence and a different contour', () => {
     const track = Array.from({length: 400}, (_, i) => i < 200 ? 0.4 : 0.03);
@@ -20,19 +94,52 @@ test('startup gate accepts gain, rejects gaps, early cutoff, silence and a diffe
 });
 
 const manifest = JSON.parse(fs.readFileSync(new URL('../environment-requirements.json', import.meta.url)));
-const plan = (only, suite = 'Full', skip = false, library = true) =>
-    gatePlan(manifest, suite, only, skip, library);
+const plan = (only, suite = 'Full', skip = false, level = 'large') =>
+    gatePlan(manifest, suite, only, skip, level);
 const pass = Gate => ({ Gate, Status: 'passed', Passed: true });
 
-test('five installed Windows mixed editor gates can run together or separately', () => {
-    const names=['30','31','95','98','me'].map(v=>'win'+v+'-windowed-editors');
-    assert.deepEqual([...plan(names.join(','),'Full',true).planned],names);
-    const full=plan().planned;
-    for(const name of names) {
-        assert.equal(full.has(name),name==='win31-windowed-editors',name);
-        assert.deepEqual(manifest.gates[name],['private-desktop']);
-        assert.deepEqual([...plan(name,'Full',true).planned],[name]);
+test('small, medium and large are nested and only large needs installed 9x data', () => {
+    const select = (level, only) => plan(only, 'Full', false, level).planned;
+    const medium = select('medium'), large = select('large');
+    assert.deepEqual(select('small'), new Set(['unit-tests']));
+    assert.deepEqual(large, new Set(Object.keys(manifest.gates)));
+    assert.deepEqual(new Set(manifest.suites.win9x), new Set([
+        'win95-vdmboot-windowed-editors', 'win98-vdmboot-windowed-editors',
+        'winme-vdmboot-windowed-editors', 'patch-relocation-95'
+    ]));
+    assert.equal(medium.size, 64);
+    const tiers = ['L1','L2','L3','L4','L5'].map(t => plan(t, 'Full', true).planned);
+    assert.deepEqual(tiers.map(t => t.size), [19,19,2,6,4]);
+    for (const name of ['dos-instances','dos-routing','dos-audio','dos-batch','dos-trace','dos-recovery'])
+        assert(tiers[0].has(name));
+    for (const name of manifest.tiers.Host) assert(!tiers.some(tier => tier.has(name)) && medium.has(name));
+    assert(tiers[3].has('dos-vdmboot'));
+    assert.deepEqual(tiers[4], new Set(manifest.suites.win9x));
+    assert.deepEqual(new Set(['unit-tests', ...manifest.tiers.Host, ...tiers.slice(0, 4).flatMap(t => [...t])]), medium);
+    assert.throws(() => plan('L6', 'Full', true));
+    assert.deepEqual(new Set(['unit-tests', ...manifest.tiers.Host, ...tiers.flatMap(t => [...t])]), large);
+    assert(manifest.tiers.Host.includes('library-boundary'));
+    const timed = (Gate, StartMs, PassedIn) => ({ Gate, StartMs, ElapsedMs: 8, CleanupMs: 2, PassedIn });
+    assert.deepEqual(tierTimes(manifest, [timed('rpc', 6), timed('keyb-tsr-exit', 0),
+        timed('dos-guest-state', 20), timed('native-worker', 100, 'attempt-1')]),
+        { L1: { Groups: 2, ActiveMs: 20, SpanMs: 30 }, Host: { Groups: 1, ActiveMs: 10, SpanMs: 10 } });
+    for (const name of ['unit-tests', 'host-contracts', 'dos-guest-state', 'patch-relocation',
+        'dos-vdmboot', 'win3-vdmboot-modes', 'mixed-batch-hooks']) assert(medium.has(name));
+    for (const name of ['win101-ntdos', 'win203-ntdos']) {
+        assert(medium.has(name));
+        assert.deepEqual(manifest.gates[name], ['private-desktop']);
     }
+    for (const name of manifest.suites.win9x) {
+        assert(!medium.has(name) && large.has(name));
+        assert.throws(() => select('medium', name));
+    }
+    assert.deepEqual(new Set([...medium, ...manifest.suites.win9x]), large);
+    assert(medium.has('library-boundary'));
+    assert.throws(() => select('small', 'rpc'));
+    assert.throws(() => select('unknown'));
+    for (const name of ['win30-windowed-editors', 'win31-windowed-editors', 'win95-windowed-editors',
+        'win98-windowed-editors', 'winme-windowed-editors', 'win31-standard', 'dos-install-drivers', 'w9xfat'])
+        assert.throws(() => plan(name));
 });
 
 test('Full requires VDMBOOT mixed editors on enhanced Windows 3.x and Windows 9x', () => {
@@ -41,7 +148,8 @@ test('Full requires VDMBOOT mixed editors on enhanced Windows 3.x and Windows 9x
     assert.deepEqual([...plan(names.join(','), 'Full', true).planned], names);
     for (const name of names) {
         assert(full.has(name), name);
-        assert.deepEqual(manifest.gates[name], ['private-desktop']);
+        assert.deepEqual(manifest.gates[name], name.startsWith('win31-') || manifest.suites.win9x.includes(name)
+            ? ['private-desktop', 'wave-output'] : ['private-desktop']);
         assert.deepEqual([...plan(name, 'Full', true).planned], [name]);
     }
 });
@@ -76,70 +184,197 @@ test('windowed editor requires moved text, three equal glyphs and an intact DOS 
 
 test('delivery default, subsets and explicit alternatives share one gate vocabulary', () => {
     const all = plan().planned;
-    assert.equal(all.size, 59);
+    assert.equal(all.size, 68);
     for (const name of ['wow-window-lifetime', 'wow-messages', 'wow-dde']) assert(all.has(name));
     for (const name of ['native-worker', 'nested-recovery']) assert(plan(undefined, 'Control').planned.has(name));
-    for (const v of ['95', '98', 'me']) assert(all.has('win' + v + '-startup-audio'));
-    assert(all.has('win95-desktop-audio') && !all.has('win95-audio'));
-    assert.deepEqual([...plan('console-17,Win95-Audio').planned], ['Console-17', 'win95-audio', 'unit-tests']);
+    assert.deepEqual([...plan('DOS-Command-Console,Patch-Relocation-95').planned], ['dos-command-console', 'patch-relocation-95', 'unit-tests']);
     assert.deepEqual([...plan('RPC', 'Control').planned], ['rpc', 'unit-tests']);
-    assert.deepEqual([...plan('Window-17', 'Product').planned], ['Window-17', 'unit-tests']);
-    assert.deepEqual([...plan('win95', 'Full', true).planned], ['win95']);
+    assert.deepEqual([...plan('dos-command-window', 'Product').planned], ['dos-command-window', 'unit-tests']);
+    assert.deepEqual([...plan('host-contracts', 'Full', true).planned], ['host-contracts']);
     for (const suite of ['Product', 'Control'])
         for (const name of plan(undefined, suite).planned) assert(all.has(name));
     for (const name of Object.keys(manifest.gates)) assert(plan(name).planned.has(name));
     for (const name of ['', 'bad', 'rpc,RPC', 'rpc,']) assert.throws(() => plan(name));
     assert.throws(() => plan('rpc', 'Product'));
-    assert.throws(() => plan('library-boundary', 'Full', false, false));
+    assert.deepEqual([...plan('library-boundary', 'Full', true).planned], ['library-boundary']);
     assert.throws(() => plan('unit-tests', 'Full', true));
-    assert.deepEqual(plan(undefined, 'Full', true, false).planned,
-        new Set([...all].filter(name => !['unit-tests', 'library-boundary'].includes(name))));
+    assert.deepEqual(plan(undefined, 'Full', true).planned,
+        new Set([...all].filter(name => name !== 'unit-tests')));
 });
 
 test('retry schedules failures and unreached gates once, verifies retained and new receipts together', () => {
-    const previous = { Gates: [pass('rpc'), { Gate: 'win95', Passed: false }] };
+    const previous = { Gates: [pass('rpc'), { Gate: 'patch-relocation-95', Passed: false }] };
     const retained = passedGates(previous, {}, 'first');
-    const planned = plan('rpc,win95').planned;
+    const planned = plan('rpc,patch-relocation-95').planned;
     const run = dispatch(planned, retained);
     assert(!run.wants('rpc', 'native-gui', 'session-isolation'));
     assert(!run.start('rpc') && !run.start('wow-bitmap'));
-    assert(run.start('win95'));
-    assert.throws(() => run.start('win95'));
-    const rows = [...retained.values(), pass('win95')];
+    assert(run.start('patch-relocation-95'));
+    assert.throws(() => run.start('patch-relocation-95'));
+    const rows = [...retained.values(), pass('patch-relocation-95')];
     assert.throws(() => run.verify(rows));
     assert(run.start('unit-tests'));
     assert.throws(() => run.verify(rows));
     assert.throws(() => run.verify([...rows, pass('rpc')]));
     run.verify([...rows, pass('unit-tests')]);
     assert.throws(() => dispatch(new Set(), retained));
-    assert.throws(() => passedGates({ Gates: [...previous.Gates, pass('win95')] }, {}, 'first'));
+    assert.throws(() => passedGates({ Gates: [...previous.Gates, pass('patch-relocation-95')] }, {}, 'first'));
 });
 
 test('native and host identities include architecture and component, replay can be empty', () => {
+    const outer = owner => owner === 'ntcon-exe';
+    for (const kind of ['unit', undefined]) {
+        assert(!hostFixture(kind));
+        assert(fixtureSelected(false, kind, 'ntcon-exe', outer));
+        assert(!fixtureSelected(false, kind, 'compat', outer));
+        assert(!fixtureSelected(true, kind, 'ntcon-exe', outer));
+    }
+    for (const kind of ['host-integration', 'host-reference']) {
+        assert(fixtureSelected(true, kind, 'compat', outer));
+        assert(!fixtureSelected(false, kind, 'ntcon-exe', outer));
+    }
+    for (const kind of ['host-integration', 'host-reference']) assert(hostFixture(kind));
+    for (const typo of ['unt', 'host-integraton', '']) assert.throws(() => hostFixture(typo), /Unknown fixture class/);
     const row = { profile: 'example', case: 'a', architecture: 'x86', component: 'compat', passed: true };
     const verify = planCases([row]);
     verify([row]);
     assert.throws(() => planCases([row, row]));
     for (const change of [{architecture: 'x64'}, {component: 'wrong'}, {passed: false}])
         assert.throws(() => verify([{...row, ...change}]));
+    const primary = {...row, lane: 'native-contracts', cpuProfile: 'spc486'};
+    const replay = {...primary, lane: 'cpu-worker-spc386'};
+    assert.throws(() => unitIdentities([primary, replay]), /Duplicate unit/);
+    unitIdentities([primary, {...replay, cpuProfile: 'spc386'}, {...primary, architecture: 'x64'}]);
     checkReplay({}, []);
     checkReplay({example: ['a']}, [row]);
     assert.throws(() => checkReplay({example: ['a']}, []));
 });
 
-test('CTest selection binds owner and command, parallel JUnit must cover exact registrations', () => {
+test('fixture lanes keep receipt order and drain in-flight cases after failure', async () => {
+    const items = Array.from({length: 12}, (_, i) => i);
+    const rows = [], started = [];
+    const tick = () => new Promise(resolve => setImmediate(resolve));
+    let active = 0, peak = 0;
+    await runCaseLanes(items, i => i % 4, rows, async (i, group) => {
+        peak = Math.max(peak, ++active);
+        if (!i) await tick();
+        else await Promise.resolve();
+        group.push(i);
+        --active;
+    });
+    assert.equal(peak, 4);
+    assert.deepEqual(rows, items);
+    await assert.rejects(runCaseLanes(items, i => i % 2, started, async (i, group) => {
+        if (i === 1) throw new Error('fixture failure');
+        await tick();
+        group.push(i);
+    }), /fixture failure/);
+    assert.deepEqual(started, [0]);
+
+    // Different catalogs share permits. Never overlap a suite.
+    const slot = limitGates(task => task(), 3);
+    const permit = Promise.withResolvers();
+    const blocked = slot(() => permit.promise);
+    const owners = new Set();
+    peak = 0;
+    const catalogs = [[], []];
+    const jobs = catalogs.map((output, catalog) =>
+        runCaseLanes(items, i => i % 3, output, async (i, group) => {
+            const key = catalog * 3 + i % 3;
+            assert(!owners.has(key));
+            owners.add(key);
+            peak = Math.max(peak, owners.size);
+            await tick();
+            owners.delete(key);
+            group.push(i);
+        }, slot));
+    await tick();
+    assert.equal(peak, 2);
+    assert.deepEqual([...owners], [0, 3]);
+    permit.resolve();
+    await Promise.all([...jobs, blocked]);
+    assert.equal(peak, 3);
+    assert.deepEqual(catalogs, [items, items]);
+});
+
+test('CTest selection binds owner and command, parallel JUnit must cover exact registrations', async () => {
+    const labels = {name: 'LABELS', value: ['unit', 'compat']};
     const listing = { backtraceGraph: { files: ['test/compat/CMakeLists.txt'], nodes: [{file: 0}] },
-        tests: ['a', 'b'].map(name => ({name, command: ['fixture', name], backtrace: 0})) };
+        tests: ['compat.vm.a', 'compat.vm.b'].map(name => ({name, command: ['fixture', name], backtrace: 0, properties: [labels]})) };
     const include = owner => owner === 'compat';
     const { registrations, tests } = ctestPlan(listing, include);
     assert.deepEqual(tests, listing.tests);
+    const sourcePlan = (tree, name = 'lib.types-layout') => ({
+        tree, registrations: new Map([[name, 'lib']]), parallel: new Map([[name, 'lib']]),
+        tests: [{name, command: ['cmake.exe', '-DTEST_WORK_DIR=' + tree + '/work', '-P', 'layout.cmake'],
+            properties: [{name: 'WORKING_DIRECTORY', value: tree + '/tests'}]}]
+    });
+    const first = sourcePlan('a'), second = sourcePlan('b');
+    assert.deepEqual(shareSourceChecks(first, second), ['lib.types-layout']);
+    assert(first.registrations.size && !second.registrations.size && !second.parallel.size);
+    for (const change of [
+        p => p.tests[0].command.push('native'),
+        p => p.tests[0].command.splice(1, 0, '-DTEST_IMAGE=other'),
+        p => p.tests[0].properties.push({name: 'TIMEOUT', value: 2}),
+        p => p.registrations.set('lib.types-layout', 'kvm'),
+        p => p.parallel.clear()
+    ]) {
+        const plan = sourcePlan('b');
+        change(plan);
+        assert.deepEqual(shareSourceChecks(first, plan), []);
+        assert.equal(plan.registrations.size, 1);
+    }
+    assert.deepEqual(shareSourceChecks(sourcePlan('a', 'lib.other'), sourcePlan('b', 'lib.other')), []);
+    await withScratchDirectory('dag-check', root => {
+        const name = 'lib.component-dag-unknown-include';
+        function fixture(arch) {
+            const plan = sourcePlan(arch, name);
+            plan.cache = path.join(root, arch);
+            const dir = path.join(plan.cache, 'lib-tests', 'fixtures', 'unknown');
+            const probe = path.join(dir, 'base', 'probe.c');
+            fs.mkdirSync(path.dirname(probe), {recursive: true});
+            fs.writeFileSync(probe, 'probe');
+            plan.tests[0].command.splice(1, 1, '-DLIBRARY_ROOT:PATH=' + dir.replaceAll('\\', '/'), 'verifier', 'expected');
+            return {plan, probe};
+        }
+        const a = fixture('x86'), b = fixture('x64');
+        fs.writeFileSync(b.probe, 'other');
+        assert.deepEqual(shareSourceChecks(a.plan, b.plan), []);
+        fs.writeFileSync(b.probe, 'probe');
+        fs.writeFileSync(b.probe + '.h', '');
+        assert.deepEqual(shareSourceChecks(a.plan, b.plan), []);
+        fs.unlinkSync(b.probe + '.h');
+        assert.deepEqual(shareSourceChecks(a.plan, b.plan), [name]);
+    });
+    assert.throws(() => ctestPlan({...listing, tests: [{...tests[0], name: 'common.vm.a'}]}, include),
+        /does not match owner/);
     assert.throws(() => ctestPlan({...listing, tests: [tests[0], tests[0]]}, include));
     assert.throws(() => ctestPlan(listing, () => false));
-    const xml = '<testsuite tests="2">' + ['b', 'a'].map(name =>
+    const alias = properties => ctestPlan({...listing, tests: [
+        tests[0], {...tests[0], name: 'compat.vm.alias', properties: [labels, ...properties]}
+    ]}, include);
+    assert.throws(() => alias([{name: 'TIMEOUT', value: 30}]), /Duplicate CTest command/);
+    assert.throws(() => alias([{name: 'ENVIRONMENT', value: ['Temp=cache']}]), /overrides owned temp/);
+    assert.equal(alias([{name: 'ENVIRONMENT', value: ['MODE=alt']}]).tests.length, 2);
+    for (const value of [[], ['unit','common'], ['unit','compat','integration']])
+        assert.throws(() => ctestPlan({...listing, tests: [{...tests[0], properties: [{...labels, value}]}]}, include), /labels/);
+    const split = property => ctestPlan({...listing, tests: [
+        tests[0], {...tests[1], properties: [labels, {name: property, value: true}]}
+    ]}, include);
+    const {parallel, serial} = split('RUN_SERIAL');
+    assert.deepEqual([...parallel.keys()], ['compat.vm.a']);
+    assert.deepEqual([...serial.keys()], ['compat.vm.b']);
+    for (const property of ['DEPENDS', 'RESOURCE_LOCK', 'RESOURCE_GROUPS', 'FIXTURES_SETUP', 'FIXTURES_REQUIRED']) {
+        const linked = split(property);
+        assert.equal(linked.parallel.size, 0);
+        assert.deepEqual(linked.serial, registrations);
+    }
+    const xml = '<testsuite tests="2">' + ['compat.vm.b', 'compat.vm.a'].map(name =>
         '<testcase name="' + name + '" time="1.0e-2" status="run"><system-out/></testcase>').join('') + '</testsuite>';
     const read = input => reconcileCTest(input, 'x86', registrations);
     assert.deepEqual(read(xml).map(row => row.elapsedMs), [10, 10]);
-    for (const bad of [xml.slice(0, -1), xml.replace('"b"', '"a"'), xml.replace('"b"', '"c"'),
+    for (const bad of [xml.slice(0, -1), xml.replace('compat.vm.b', 'compat.vm.a'),
+        xml.replace('compat.vm.b', 'compat.vm.c'),
         xml.replace('<testsuite ', '<testsuite failures="1" '),
         xml.replace('1.0e-2', 'NaN'), xml.replace('tests="2"', 'tests="1"'), xml.replace('</testcase>', '')])
         assert.throws(() => read(bad));

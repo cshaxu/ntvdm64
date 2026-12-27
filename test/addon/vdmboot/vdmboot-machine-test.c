@@ -36,10 +36,10 @@ void run_vdmboot(machine_bytes payload)
         machine_put_word(cpu, BASE + 0x16, (uint16_t)cases[i].parent);
         UC(uc_hook_add(cpu, &hook, UC_HOOK_INTR, (void *)(uintptr_t)interrupt, &cases[i], 1, 0));
         /* CMDSVC GETSTARTINFO belongs to NTVDM, not the x86 interpreter. */
-        UC(uc_emu_start(cpu, BASE + 0x100, BASE + 0x100 + bop, 1000000, 10000));
+        machine_execute(cpu, BASE + 0x100, BASE + 0x100 + bop, 1, 10000);
         CHECK(machine_reg(cpu, UC_X86_REG_IP) == 0x100 + bop);
         machine_set(cpu, UC_X86_REG_AL, cases[i].dedicated);
-        UC(uc_emu_start(cpu, BASE + 0x104 + bop, BASE + 0x10000, 1000000, 10000));
+        machine_execute(cpu, BASE + 0x104 + bop, BASE + 0x10000, 1, 10000);
         CHECK(cases[i].reached);
         UC(uc_close(cpu));
     }

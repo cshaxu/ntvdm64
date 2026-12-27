@@ -11,7 +11,7 @@ import { runGuestCommand, runPreparedWindowsDesktop } from '../run-prepared-wind
 const { DosOnly = '0', Run = 'a', BaselineRoot, Observer, InstallSource } = fixtureOptions(
     ['BaselineRoot', 'Observer', 'InstallSource'], ['DosOnly', 'Run']);
 assert(['0','1'].includes(DosOnly) && /^[a-z0-9_-]+$/i.test(Run), 'Invalid DOSONLY or run label');
-const base = path.join(repo, 'build/side-dos-identity');
+const base = path.join(process.env.NTVDM_TEMP, 'side-dos-identity');
 fs.mkdirSync(base, { recursive: true });
 const task = buildOwnedPath(path.join(base, 'dos' + DosOnly + '-' + Run));
 const output = name => path.join(task, name), destination = freshGuestProbePath('31');

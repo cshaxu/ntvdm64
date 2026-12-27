@@ -1,7 +1,7 @@
 #pragma once
 #include "wow_user_failure_interface.h"
 typedef struct compat_wow_task_order_thread Task;
-struct compat_wow_task_order_thread { DWORD id,task,version; Task *next; };
+struct compat_wow_task_order_thread { DWORD id,task,version; Task *next; HOOKPROC idle; };
 
 static BOOL compat_wow_join_input(Task **list, Task *added) {
     Task *first = *list;

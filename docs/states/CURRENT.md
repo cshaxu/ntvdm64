@@ -2,34 +2,101 @@
 
 ## Current Work
 
-**Active: M0 T519 S5** L2 WOW
+**Active: M0 T519 S7** VDMBOOT DOS and Windows 3.x
 
 ## Active Packet
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T519 S5 P1, Ordinary |
+| Identifier Mode | Numeric T519 S7 P17-P20, Ordinary |
 | Candidate Proposal | [Suites](../proposals/proposal-integration-suites-001.md) |
-| Admission And Approval | P16–P19 → S5–S8. |
-| Objective | Audit WOW scheduling. |
-| Non-goals | No Medium run. |
-| Reference Baseline | s4p7b, s4p15n |
-| Files And ABI Surface | Tests and plans only. |
-| Applicable Rules | Eight quality rules. |
-| Verification | Audit first, then L2 only. |
-| Expected Markers | 19 L2 groups. |
-| Asset Needs | temp.ini and caches. |
-| Reporting Requirements | Builds, launches, waits, time. |
-| Stop Conditions | Preserve coverage and isolation. |
-| Exit Criteria | L2 receipts, peak at most four. |
+| Admission And Approval | Owner closed S6 and approved S7 P1-P16 and continued L4 analysis and optimization. |
+| Objective | Explain the 3.0 COMMAND prompt, isolate 3.1 critical stages and challenge 120 s. |
+| Non-goals | No other tiers, product changes or public imports. |
+| Reference Baseline | S6 package 97FC3D3C and configured VDMBOOT fixtures |
+| Files And ABI Surface | L4 tests, fixtures, orchestration and evidence. No product ABI change. |
+| Applicable Rules | SoftPC Corpus and eight quality checks. |
+| Verification | L4 only. Four slots. No coverage reductions. |
+| Expected Markers | Six L4 gate receipts or exact failures. |
+| Asset Needs | temp.ini, fixtures and caches. |
+| Reporting Requirements | Per-group coverage, builds, boots, timings and cost estimates. |
+| Stop Conditions | Report unresolved regressions. |
+| Exit Criteria | Six passing L4 gates including three fresh installations. |
 | Original Owner Request | [Plan](../etc/operations/t519-integration-suites.md) |
-| Similar-Issue Sweep | Mixed cases and inner queues. |
+| Similar-Issue Sweep | DOS families, all Win3 profiles, patch relocation and shared observers. |
+
+[S7 P1 audit](../etc/evidence/t519-s7.md) complete. s7p1a L4 only,
+four slots, 804.123 s. DOS, modes and relocation passed. All three
+enhanced editor runs timed out. P2-P9 complete. s7p9b passed six of six
+in 166.525 seconds including three new installations, 55 outer starts.
+P10-P16 s7p16f passed L4 6/6 in 144.306 s, four slots, 52 outer
+starts. P17-P20 s7p20c passed six L4 gates in 124.522 s including
+4.976 s preparation, peak four, 52 starts. The 140 s target was met.
+120 s and attribution of the intermittent COMMAND flag write remain open.
+L0 and L3 changes await S8 combined verification.
+
+## S6 Closure Record
+
+Owner closed S6 after P14.
+
+[P1-P14](../etc/evidence/t519-s6.md) passed L3 only in s6p14b.
+Four slots. Both original kits installed from ZIP on NTDOS. Per version,
+SETUP, SETVER and two desktop starts. 47.471 seconds for both groups
+combined, 52.698 including preparation. The 30 second challenge remains
+unmet. Combined acceptance remains with S8.
+
+## S5 Closure Record
+
+Owner closed S5. Combined acceptance remains with S8.
+
+P8 deduplicates command cases. P9 shares L1 prerequisites. P10 groups
+original DOS tools. P11 batches shell workloads. P12 consolidates routing.
+P13 groups guest probes by configuration. P14 shares recovery setup.
+P15 verifies counts, assertions, concurrency and timings against s5p7g.
+
+P17 audits shared launches for DOS profiles, interactive shells and recovery.
+
+P18 measures shared L1 startup and teardown costs and removes duplicate test setup.
+
+### S5 Verification
+
+[P2-P4 L2](../etc/evidence/t519-s5.md) s5p4c passed 19/19, 41 additional
+cases, peak four slots, 200.602 s including 7.632 s preparation.
+[P5](../etc/evidence/t519-s5.md#p5-results) s5p5a 19/19, 41/41, 178.198 s.
+[P6](../etc/evidence/t519-s5.md#p6-acceptance) s5p6b 19/19, 41/41, 141.710 s, peak four. Failed s5p6a retained.
+[P7 L1 revisit](../etc/evidence/t519-s5.md#p7-l1-revisit) s5p7c 19/19 in 135.899 s, four slots.
+[Payload consolidation](../etc/evidence/t519-s5.md#p7-guest-workload-consolidation) s5p7e 19/19 in 138.539 s.
+[Reservation order](../etc/evidence/t519-s5.md#p7-reservation-order) s5p7f 19/19 in 125.765 s.
+[Verdict quality](../etc/evidence/t519-s5.md#p7-l1-verdict-quality) s5p7g 19/19 in 146.548 s including 25.352 s preparation, peak four.
+[P8-P15 L1](../etc/evidence/t519-s5.md#p8-p15-l1-execution-and-coverage)
+s5p15e and s5p15f both passed 19/19, four slots. 159 to 133 observed
+roots. Warm 111.084 s including 5.546 s preparation. 90 s target remains
+open. S8 owns combined acceptance.
+
+[P16 L1 wait audit](../etc/evidence/t519-s5.md#p16-l1-wait-audit)
+s5p16a and s5p16b both passed 19/19, peak four. Warm 108.483 s,
+133 observed roots. The 90 s target remains open.
+
+[P17 L1 lifecycle audit](../etc/evidence/t519-s5.md#p17-l1-lifecycle-audit)
+s5p17a-c passed 19/19. Warm 112.937 s, peak four, 129 roots.
+The 90 s target remains open.
+
+[P18 L1 shared startup](../etc/evidence/t519-s5.md#p18-l1-shared-startup)
+s5p18a-c passed 19/19 at peak four, 129 roots. Warm 106.676 s.
+The 90 s target remains open.
 
 ## S4 Closure Record
 
-[Medium](../etc/evidence/t519-s4-medium.md) P7.
-[P15 L1](../etc/evidence/t519-s4-l1.md) 19/19 in 147.698 s, peak 4.
-S8 owns P10 and Medium. S2–S4 code delivery pending.
+[L0](../etc/evidence/t519-s4-medium.md) 1516+74/1590. P32 median 53.428 s, range 50.987–53.732 s.
+P39 d-f median 52.135 s, range 51.942-54.948 s. Process tree 2256 to 1635-1636.
+P43 verified s4p42a-c median 43.098 s, range 42.512-44.960 s. Process tree 1596-1597.
+P47 verified s4p47a-c median 37.131 s, range 36.135-38.250 s. Process tree 1575-1576.
+P51 verified s4p51a-c median 39.342 s, range 36.962-40.561 s. Process tree 1537-1538.
+P55 verified s4p55a-c median 41.096 s, range 40.763-41.344 s. Process tree 1528.
+P59 verified s4p59a-c median 35.165 s, range 35.087-36.136 s. Process tree 1503-1504.
+Four slots including compiler setup. Owner accepted P59 with the 30 s target unmet.
+[P17 L1](../etc/evidence/t519-s4-l1.md) 19/19.
+P10 → S8. Delivery pending.
 
 ## S3 Closure Record
 

@@ -110,6 +110,6 @@ oem_test(raw-disk-boundary-fixture test/mvdm-host/softpc-new/host/src/raw_disk_b
 worker_group(oem-bounded-units
   "oemuni-dbcs-fixture.exe" "oemuni-expand-failure-fixture.exe"
   "oemuni-font-fixture.exe" "oemuni-font-retry-fixture.exe" "oemuni-media-fixture.exe"
-  "oemuni-pif-fault-fixture.exe" "oemuni-pif-parser-fixture.exe")
+  "oemuni-pif-fault-fixture.exe" "oemuni-pif-parser-fixture.exe" "oemuni-pif-caller-fixture.exe")
 get_property(oem_tests GLOBAL PROPERTY oem_tests)
 add_custom_target(oem-tests DEPENDS ${oem_tests})

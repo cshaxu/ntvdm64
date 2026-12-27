@@ -148,7 +148,7 @@ normal Windows shutdown or as a successful witness assertion.
 
 ## Maintained desktop write/rename regressions
 
-The ordinary `/lfn-smoke` invocation in the Full `win95-desktop-audio` gate
+The VDMBOOT Win95 editor gate runs /lfn-smoke on its private C drive. It
 also exercises `win32-io-regression.h` inside the real guest. It creates a
 65,573-byte patterned file, maps it read-only, and writes 65,566 bytes from
 an untouched unaligned mapped source. It then reads back every byte. This
@@ -158,8 +158,8 @@ from API success. Actual-instruction unit tests separately force nested
 calls with different page ranges and verify release order.
 
 The same guest creates SAMPLE~1 with a child, renames it through a temporary
-8.3 name to Sample directory, and reads the child through SAMPLE~1. The host
-gate independently verifies both exact primary/short paths, child bytes,
+8.3 name to Sample directory, and reads the child through both the long
+and short names on the guest volume. The host verifies the long name and child bytes,
 absence of the temporary name, and complete mapped-write contents. LFS.DON
 now has 32 DWORDs: fields28/29 are the regression failure stage/error (zero
 on success), field30 is the copied byte count, field31 is short-path success.

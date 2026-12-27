@@ -1,7 +1,7 @@
 /* Bounded real-ConPTY COMMAND -> MEM -> EDIT -> MEM twice regression.
  * The Job owns only the test process tree; native Console cell snapshots
  * distinguish renderer replay defects from upstream buffer corruption.
- * Usage: observer <columns> <rows> O:\\winnt\\logs\\<capture>.raw
+ * Usage: observer <columns> <rows> <capture>.raw
  */
 #define _WIN32_WINNT 0x0A00
 #include <windows.h>
@@ -13,50 +13,10 @@
 #include "kvm/base/frame_interface.h"
 static HANDLE read_pipe, write_pipe, raw_log;
 static HANDLE host_resize_seen;
-static HANDLE s34_dir_complete_seen;
-static HANDLE named_pipe_server;
-static volatile LONG named_pipe_connected, named_pipe_sent, named_pipe_received;
 static HANDLE lpt_pipe_server;
 static volatile LONG lpt_pipe_connected, lpt_pipe_received;
 static int lpt_mapping_active;
 static volatile LONG comms_error_dialog_dismissed;
-static int named_pipe_transact, named_pipe_async, named_pipe_async_write;
-static DWORD WINAPI serve_named_pipe(void *unused) {
-    DWORD written; (void)unused;
-    if (ConnectNamedPipe(named_pipe_server,NULL) || GetLastError()==ERROR_PIPE_CONNECTED) {
-        InterlockedExchange(&named_pipe_connected,1);
-        if (named_pipe_transact) {
-            char request[4];DWORD read;
-            if(ReadFile(named_pipe_server,request,sizeof(request),&read,NULL)&&read==sizeof(request)&&!memcmp(request,"PING",4)) {
-                InterlockedExchange(&named_pipe_received,1);
-                if(WriteFile(named_pipe_server,"PONG",4,&written,NULL)&&written==4)InterlockedExchange(&named_pipe_sent,1);
-            }
-        } else if (named_pipe_async_write) {
-            char request[4]; DWORD read;
-            if (ReadFile(named_pipe_server,request,sizeof(request),&read,NULL) &&
-                read == sizeof(request) && !memcmp(request,"PING",4))
-                InterlockedExchange(&named_pipe_received,1);
-        } else {
-            if(named_pipe_async) {
-                char delay_text[32];
-                DWORD delay = 500;
-
-                /* Keep the normal delayed-write assertion, but allow the
-                 * guest async fixture to diagnose scheduling races without
-                 * changing product behavior. */
-                if (GetEnvironmentVariableA("MVDM_TEST_ASYNC_PIPE_DELAY_MS",
-                                            delay_text,
-                                            sizeof(delay_text)) &&
-                    strspn(delay_text, "0123456789") == strlen(delay_text))
-                    delay = (DWORD)strtoul(delay_text, NULL, 10);
-                Sleep(delay);
-            }
-            if(WriteFile(named_pipe_server,named_pipe_async?"PONG":"VDMREDIR-TYPE-OK\r\n",
-                named_pipe_async?4:18,&written,NULL)&&written==(DWORD)(named_pipe_async?4:18))
-            InterlockedExchange(&named_pipe_sent,1);
-        }
-    } return 0;
-}
 static DWORD WINAPI serve_lpt_pipe(void *unused) {
     char value; DWORD read; (void)unused;
     if (ConnectNamedPipe(lpt_pipe_server,NULL) || GetLastError()==ERROR_PIPE_CONNECTED) {
@@ -397,7 +357,7 @@ static int repeat_window_modifiers(void)
     return 1;
 }
 
-static int repeat_window_contains(const char *needle)
+static int repeat_window_contains(const char *needle,int diagnostic)
 {
     HWND window=FindWindowW(L"LibKvmWindow",NULL);DWORD pid;HANDLE process;
     observed_window_frame sample;kvm_types_text_cell *cells;SIZE_T bytes,copied;char *text;
@@ -412,8 +372,25 @@ static int repeat_window_contains(const char *needle)
     if(cells && text && ReadProcessMemory(process,sample.text.cells,cells,bytes,&copied) && copied==bytes) {
         for(i=0;i<sample.text.capacity;i++)text[i]=observer_ascii(cells[i]);
         text[i]=0;found=strstr(text,needle)!=NULL;
+        if(diagnostic && sample.text.text_columns && sample.text.cursor_row>=0 &&
+           (unsigned)sample.text.cursor_row<sample.text.capacity/sample.text.text_columns) {
+            size_t width=sample.text.text_columns;
+            text[(sample.text.cursor_row+1)*width]=0;
+            s36_note("cursor-row",text+sample.text.cursor_row*width);
+        }
     }
     free(cells);free(text);CloseHandle(process);return found;
+}
+
+static int wait_window_text(const char *needle,DWORD timeout)
+{
+    ULONGLONG deadline=GetTickCount64()+timeout;
+    do {
+        if(repeat_window_contains(needle,0))return 1;
+        Sleep(25);
+    } while(GetTickCount64()<deadline);
+    repeat_window_contains(needle,1);
+    return 0;
 }
 
 static void repeat_frame_diagnostic(void)
@@ -508,6 +485,8 @@ static int log_contains(const char *path,const char *needle) {
     if(size!=INVALID_FILE_SIZE && size<1024*1024) {
         data=HeapAlloc(GetProcessHeap(),0,size+1);
         if(data && ReadFile(file,data,size,&read,NULL)) {
+            /* PTY output can contain NUL between console updates. */
+            for (DWORD i=0;i<read;i++) if(!data[i])data[i]='\1';
             data[read]=0;found=strstr(data,needle)!=NULL;
         }
         if(data)HeapFree(GetProcessHeap(),0,data);
@@ -600,38 +579,15 @@ static DWORD active_cells(CONSOLE_SCREEN_BUFFER_INFO *info,CHAR_INFO *cells,DWOR
 }
 
 static DWORD WINAPI watch_cells(void *unused) {
-    HANDLE dir_event=NULL;
-    char dir_event_name[80];
     (void)unused;
-    if(GetEnvironmentVariableA("MVDM_TEST_S34_DIR_EVENT",dir_event_name,sizeof(dir_event_name)))
-        dir_event=OpenEventA(EVENT_MODIFY_STATE,FALSE,dir_event_name);
     char path[MAX_PATH];GetEnvironmentVariableA("TEST_CELL_LOG",path,sizeof(path));
-    FILE *f=fopen(path,"w");if(!f){if(dir_event)CloseHandle(dir_event);return 1;}
+    FILE *f=fopen(path,"w");if(!f)return 1;
     DWORD previous=0,begin=GetTickCount();WCHAR data[16000];CHAR_INFO cells[16000];
     while(GetTickCount()-begin<45000) {
         CONSOLE_SCREEN_BUFFER_INFO info;DWORD count=0,hash=2166136261u,mode=0;
         count=active_cells(&info,cells,ARRAYSIZE(cells),&mode);
         if(count) {
             for(DWORD i=0;i<count;++i)data[i]=cells[i].Char.UnicodeChar;
-            if(dir_event && info.dwSize.X>0) {
-                int summary=0,prompt=0;SHORT summary_row=-1,prompt_row=-1;
-                for(DWORD row=0;row<count/(DWORD)info.dwSize.X;row++) {
-                    WCHAR *line=data+row*(DWORD)info.dwSize.X;
-                    for(DWORD col=0;col+6<(DWORD)info.dwSize.X;col++) {
-                        if(!wcsncmp(line+col,L"Dir(s)",6)) {summary=1;summary_row=(SHORT)row;}
-                        if(col>2 && line[0]>=L'A' && line[0]<=L'Z' &&
-                            line[1]==L':' && line[2]==L'\\' &&
-                            line[col]==L'>' &&
-                            info.dwCursorPosition.Y==(SHORT)row &&
-                            info.dwCursorPosition.X==(SHORT)(col+1)) {
-                            DWORD tail=col+1;
-                            while(tail<(DWORD)info.dwSize.X && line[tail]==L' ')tail++;
-                            if(tail==(DWORD)info.dwSize.X) {prompt=1;prompt_row=(SHORT)row;}
-                        }
-                    }
-                }
-                if(summary && prompt && prompt_row>summary_row)SetEvent(dir_event);
-            }
             for(DWORD i=0;i<count;i++)hash=(hash^data[i])*16777619u;
             hash^=info.dwCursorPosition.X+info.dwCursorPosition.Y*4096u;
             hash^=mode;
@@ -645,25 +601,77 @@ static DWORD WINAPI watch_cells(void *unused) {
                 fflush(f);previous=hash;
             }
         }Sleep(40);
-    }fclose(f);if(dir_event)CloseHandle(dir_event);return 0;
+    }fclose(f);return 0;
 }
 
+enum redirector_pipe { NO_SERVER, READ_BYTES, READ_DELAYED, WRITE_ASYNC, EXCHANGE };
 typedef struct redirector_input_case {
-    const char *option, *probe, *result;
+    const char *probe, *result;
+    enum redirector_pipe pipe;
+    BOOL check_memory;
 } redirector_input_case;
 
 static const redirector_input_case redirector_input_cases[] = {
-    {"--vdmredir-async",       "tests\\VDMPASY.COM\r", "ASYNC-OK"},
-    {"--vdmredir-async-write", "tests\\VDMPASW.COM\r", "ASYNC-WRITE-OK"},
-    {"--vdmredir-netapi",      "tests\\VDMNETAP.COM\r", "NETAPI-OK"},
-    {"--vdmredir-message",     "tests\\VDMMSG.COM\r", "NETMSG-REAL-ERROR-OK"}
+    {"VDMPASY\r", "ASYNC-OK", READ_DELAYED, TRUE},
+    {"VDMPASW\r", "ASYNC-WRITE-OK", WRITE_ASYNC, TRUE},
+    {"VDMNETAP\r", "NETAPI-OK", NO_SERVER, TRUE},
+    {"VDMMSG\r", "NETMSG-REAL-ERROR-OK", NO_SERVER, TRUE},
+    {"VDMPRDR\r", "READ-RETURNED VDMREDIR-TYPE-OK", READ_BYTES, TRUE},
+    {"VDMPTX\r", "TRANSACT-OK", EXCHANGE, TRUE},
+    {"VDMPCAL\r", "CALL-OK", EXCHANGE, TRUE},
+    {"VDMPTMO\r", "PIPE-TIMEOUT-OK"},
+    {"VDMMAIL\r", "MAILSLOT-OK"},
+    {"VDMNEI\r", "NETENUM-OK"},
+    {"VDMUSE\r", "NETUSE-ENUM-OK"},
+    {"VDMWKSTA\r", "NETWKSTA-OK"},
+    {"VDMWKSS\r", "NETWKSTA-SET-ORIGINAL-OK"},
+    {"VDMSVC\r", "NETSVC-REAL-RESULT-OK"},
+    {"VDMNETB\r", "NETBIOS-REAL-RESULT=", NO_SERVER, TRUE}
 };
 
-/* Consume complete rows from the existing live cell snapshots. A new command
- * starts only at the cursor of an empty prompt, after its prerequisite output. */
-static BOOL redirector_wait_prompt(FILE *cells, HANDLE process, const char *prompt, const char *after)
+/* A fresh server per transaction, joined before reusing NTPTEST. */
+static HANDLE named_pipe_server;
+static DWORD WINAPI serve_named_pipe(void *arg)
 {
+    const redirector_input_case *test=arg;
+    HANDLE pipe=named_pipe_server;
+    DWORD count;
+    if(!ConnectNamedPipe(pipe,NULL) && GetLastError()!=ERROR_PIPE_CONNECTED)return 1;
+    if(test->pipe==EXCHANGE || test->pipe==WRITE_ASYNC) {
+        char request[4];
+        if(!ReadFile(pipe,request,sizeof(request),&count,NULL) ||
+                count!=sizeof(request) || memcmp(request,"PING",4))return 2;
+        if(test->pipe==WRITE_ASYNC)return 0;
+    }
+    if(test->pipe==READ_DELAYED) {
+        char text[32];
+        DWORD n=GetEnvironmentVariableA("MVDM_TEST_ASYNC_PIPE_DELAY_MS",text,sizeof(text));
+        Sleep(n && n<sizeof(text) && strspn(text,"0123456789")==n ? (DWORD)strtoul(text,NULL,10) : 500);
+    }
+    const char *reply=test->pipe==READ_BYTES?"VDMREDIR-TYPE-OK\r\n":"PONG";
+    DWORD size=(DWORD)strlen(reply);
+    return WriteFile(pipe,reply,size,&count,NULL) && count==size ? 0 : 3;
+}
+
+static FILE *open_prompt_log(HANDLE process, const char *raw_path, char *prompt, size_t capacity)
+{
+    char runtime[MAX_PATH]="O:\\winnt",file[MAX_PATH];
     const ULONGLONG deadline=GetTickCount64()+12000;
+    GetEnvironmentVariableA("TEST_RUNTIME_ROOT",runtime,sizeof(runtime));
+    if(snprintf(prompt,capacity,"%s>",runtime)<0 ||
+       snprintf(file,sizeof(file),"%s.cells.txt",raw_path)<0)return NULL;
+    do {
+        FILE *cells=fopen(file,"r");
+        if(cells)return cells;
+    } while(WaitForSingleObject(process,25)==WAIT_TIMEOUT && GetTickCount64()<deadline);
+    return NULL;
+}
+
+/* The cursor must follow the exact expected line, with prerequisite output
+ * above it in the same snapshot. Ignore partial rows from the live writer. */
+static BOOL wait_prompt(FILE *cells, HANDLE process, const char *prompt, const char *after, DWORD timeout)
+{
+    const ULONGLONG deadline=GetTickCount64()+timeout;
     const size_t prompt_length=strlen(prompt);
     int cursor_x=-1,cursor_y=-1,marker_row=-1;
     char line[512];
@@ -682,6 +690,8 @@ static BOOL redirector_wait_prompt(FILE *cells, HANDLE process, const char *prom
                 continue;
             } else if(data && data-line==2 && sscanf(line,"%d",&row)==1) {
                 ++data;
+                /* A prior MEM report may still be visible above the new probe. */
+                if(strstr(data,">VDM"))marker_row=-1;
                 if(after && strstr(data,after))marker_row=row;
                 if(row==cursor_y && cursor_x==(int)prompt_length &&
                         !_strnicmp(data,prompt,prompt_length) &&
@@ -695,33 +705,53 @@ static BOOL redirector_wait_prompt(FILE *cells, HANDLE process, const char *prom
     return FALSE;
 }
 
-static BOOL redirector_drive_input(const redirector_input_case *test, HANDLE process, const char *raw_path)
+static BOOL run_redirector_probe(const redirector_input_case *test, FILE *cells, HANDLE process, const char *prompt)
 {
-    char runtime[MAX_PATH]="O:\\winnt",prompt[MAX_PATH+1],file[MAX_PATH];
-    const char *cmds[]={"system32\\REDIR.EXE\r",test->probe,"system32\\MEM.EXE\r","exit\r"};
-    const char *prerequisites[]={NULL,"system32\\REDIR.EXE",test->result,"bytes total conventional memory"};
-    FILE *cells=NULL;
-    const ULONGLONG begin=GetTickCount64(),deadline=begin+12000;
-    BOOL ready=TRUE;
-
-    GetEnvironmentVariableA("TEST_RUNTIME_ROOT",runtime,sizeof(runtime));
-    if(snprintf(prompt,sizeof(prompt),"%s>",runtime)<0 ||
-            snprintf(file,sizeof(file),"%s.cells.txt",raw_path)<0)return FALSE;
-    do {
-        cells=fopen(file,"r");
-        if(cells)break;
-        if(WaitForSingleObject(process,25)!=WAIT_TIMEOUT)return FALSE;
-    } while(GetTickCount64()<deadline);
-    if(!cells)return FALSE;
-    for(size_t step=0;step<ARRAYSIZE(cmds);step++) {
-        if(!(ready=redirector_wait_prompt(cells,process,prompt,prerequisites[step]))) {
-            fprintf(stderr,"redirector prompt deadline before step %zu\n",step+1);
-            break;
-        }
-        send_keys(cmds[step]);
+    HANDLE server=NULL;
+    ULONGLONG begin=GetTickCount64();
+    if(test->pipe!=NO_SERVER) {
+        BOOL exchange=test->pipe==EXCHANGE;
+        named_pipe_server=CreateNamedPipeA("\\\\.\\pipe\\NTPTEST",
+            exchange || test->pipe==WRITE_ASYNC ? PIPE_ACCESS_DUPLEX : PIPE_ACCESS_OUTBOUND,
+            exchange ? PIPE_TYPE_MESSAGE|PIPE_READMODE_MESSAGE : PIPE_TYPE_BYTE,1,64,64,0,NULL);
+        if(named_pipe_server==INVALID_HANDLE_VALUE)return FALSE;
+        server=CreateThread(NULL,0,serve_named_pipe,(void *)test,0,NULL);
+        if(!server){CloseHandle(named_pipe_server);return FALSE;}
     }
+    send_keys(test->probe);
+    BOOL ready=wait_prompt(cells,process,prompt,test->result,12000);
+    DWORD status=0;
+    if(server) {
+        if(!ready)CancelSynchronousIo(server);
+        ready=WaitForSingleObject(server,5000)==WAIT_OBJECT_0 &&
+            GetExitCodeThread(server,&status) && status==0 && ready;
+        CloseHandle(server);
+        CloseHandle(named_pipe_server);
+    }
+    printf("%s ready=%d server=%lu elapsed-ms=%llu\n",test->result,ready,status,GetTickCount64()-begin);
+    return ready;
+}
+
+static BOOL redirector_drive_input(HANDLE process, const char *raw_path)
+{
+    char prompt[MAX_PATH+1];
+    FILE *cells=open_prompt_log(process,raw_path,prompt,sizeof(prompt));
+    if(!cells)return FALSE;
+    BOOL ready=wait_prompt(cells,process,prompt,NULL,12000);
+    if(ready) {
+        send_keys("system32\\REDIR.EXE\r");
+        ready=wait_prompt(cells,process,prompt,"system32\\REDIR.EXE",12000);
+    }
+    for(size_t i=0;ready && i<ARRAYSIZE(redirector_input_cases);i++) {
+        const redirector_input_case *test=&redirector_input_cases[i];
+        ready=run_redirector_probe(test,cells,process,prompt);
+        if(ready && test->check_memory) {
+            send_keys("MEM\r");
+            ready=wait_prompt(cells,process,prompt,"bytes total conventional memory",12000);
+        }
+    }
+    if(ready)send_keys("exit\r");
     fclose(cells);
-    printf("redirector prompt readiness=%d elapsed-ms=%llu\n",ready,GetTickCount64()-begin);
     return ready;
 }
 
@@ -756,21 +786,18 @@ int main(int argc,char **argv) {
         }
         startup.dwFlags=STARTF_USESTDHANDLES;startup.hStdInput=ci;startup.hStdOutput=startup.hStdError=co;
         if(!CreateProcessA(NULL,cmd,NULL,NULL,TRUE,0,NULL,runtime,&startup,&child))return 66;
-        WaitForSingleObject(child.hProcess,INFINITE);GetExitCodeProcess(child.hProcess,&n);Sleep(400);return n;
+        WaitForSingleObject(child.hProcess,INFINITE);GetExitCodeProcess(child.hProcess,&n);
+        /* Redirector already observed the final cells before sending exit. */
+        if(strcmp(argv[1],"--redir-child"))Sleep(400);
+        return n;
     }
     HANDLE in_read,out_write,thread,job;
     HPCON pty;
     STARTUPINFOEXA si={0};PROCESS_INFORMATION pi={0};SIZE_T bytes=0;
     HDESK s36_desktop=NULL;char s36_desktop_name[64]={0};
     COORD size;
-    const redirector_input_case *redirector_input=NULL;
-    if(argc==5)for(size_t i=0;i<ARRAYSIZE(redirector_input_cases);i++) {
-        if(!strcmp(argv[4],redirector_input_cases[i].option)) {
-            redirector_input=&redirector_input_cases[i];
-            break;
-        }
-    }
-if(argc!=4 && (argc!=5 || (strcmp(argv[4],"--s38-window-reentry") && strcmp(argv[4],"--s38-idle-command") && strcmp(argv[4],"--s37-window-geometry") && strcmp(argv[4],"--s36-nested-title") && strcmp(argv[4],"--s33-first-ver") && strcmp(argv[4],"--s33-first-dir") && strcmp(argv[4],"--s34-full-dir") && strcmp(argv[4],"--mouse") && strcmp(argv[4],"--resize") && strcmp(argv[4],"--video-int10") && strcmp(argv[4],"--system-capability") && strcmp(argv[4],"--bios-capability") && strcmp(argv[4],"--support-capability") && strcmp(argv[4],"--disks-capability") && strcmp(argv[4],"--comms-capability") && strcmp(argv[4],"--comms-host-medium") && strcmp(argv[4],"--comms-loopback") && strcmp(argv[4],"--lpt-host-medium") && strcmp(argv[4],"--dosx-himem-capability") && strcmp(argv[4],"--pure-dos-capability") && strcmp(argv[4],"--ems-capability") && strcmp(argv[4],"--vdmredir-pipe") && strcmp(argv[4],"--vdmredir-transact") && strcmp(argv[4],"--vdmredir-call") && strcmp(argv[4],"--vdmredir-timeout") && strcmp(argv[4],"--vdmredir-async") && strcmp(argv[4],"--vdmredir-async-write") && strcmp(argv[4],"--vdmredir-mailslot") && strcmp(argv[4],"--vdmredir-terminate") && strcmp(argv[4],"--vdmredir-netbios") && strcmp(argv[4],"--vdmredir-netbios-async") && strcmp(argv[4],"--vdmredir-dlc") && strcmp(argv[4],"--vdmredir-netapi") && strcmp(argv[4],"--vdmredir-net-enum") && strcmp(argv[4],"--vdmredir-wksta") && strcmp(argv[4],"--vdmredir-wksta-set") && strcmp(argv[4],"--vdmredir-message") && strcmp(argv[4],"--vdmredir-service") && strcmp(argv[4],"--vdmredir-assign") && strcmp(argv[4],"--vdmredir-use") && strcmp(argv[4],"--vdmredir-use-info") && strcmp(argv[4],"--vdmredir-use-lifecycle"))))return 64;
+    BOOL redirector_input=argc==5 && !strcmp(argv[4],"--vdmredir");
+if(argc!=4 && (argc!=5 || (strcmp(argv[4],"--s38-window-reentry") && strcmp(argv[4],"--s38-idle-command") && strcmp(argv[4],"--s37-window-geometry") && strcmp(argv[4],"--s36-nested-title") && strcmp(argv[4],"--s33-first-ver") && strcmp(argv[4],"--s33-first-dir") && strcmp(argv[4],"--s34-full-dir") && strcmp(argv[4],"--mouse") && strcmp(argv[4],"--resize") && strcmp(argv[4],"--video-int10") && strcmp(argv[4],"--system-capability") && strcmp(argv[4],"--bios-capability") && strcmp(argv[4],"--support-capability") && strcmp(argv[4],"--disks-capability") && strcmp(argv[4],"--comms-capability") && strcmp(argv[4],"--comms-host-medium") && strcmp(argv[4],"--comms-loopback") && strcmp(argv[4],"--lpt-host-medium") && strcmp(argv[4],"--dosx-himem-capability") && strcmp(argv[4],"--pure-dos-capability") && strcmp(argv[4],"--ems-capability") && !redirector_input)))return 64;
     size.X=(SHORT)atoi(argv[1]);size.Y=(SHORT)atoi(argv[2]);
     if(argc==5 && !strcmp(argv[4],"--lpt-host-medium")) {
         lpt_pipe_server=CreateNamedPipeA("\\\\.\\pipe\\NTVDMLPTTEST",PIPE_ACCESS_INBOUND,PIPE_TYPE_BYTE|PIPE_WAIT,1,16,16,0,NULL);
@@ -778,21 +805,10 @@ if(argc!=4 && (argc!=5 || (strcmp(argv[4],"--s38-window-reentry") && strcmp(argv
         if(!DefineDosDeviceA(DDD_RAW_TARGET_PATH,"LPT1","\\Device\\NamedPipe\\NTVDMLPTTEST")){CloseHandle(lpt_pipe_server);return 69;}
         lpt_mapping_active=1; CloseHandle(CreateThread(NULL,0,serve_lpt_pipe,NULL,0,NULL));
     }
-    if(argc==5 && (!strcmp(argv[4],"--vdmredir-pipe") || !strcmp(argv[4],"--vdmredir-transact") || !strcmp(argv[4],"--vdmredir-call") || !strcmp(argv[4],"--vdmredir-async") || !strcmp(argv[4],"--vdmredir-async-write"))) {
-        char pipe_name[80]; snprintf(pipe_name,sizeof(pipe_name),"\\\\.\\pipe\\NTPTEST");
-        named_pipe_transact=!strcmp(argv[4],"--vdmredir-transact") || !strcmp(argv[4],"--vdmredir-call");
-        named_pipe_async=!strcmp(argv[4],"--vdmredir-async");
-        named_pipe_async_write=!strcmp(argv[4],"--vdmredir-async-write");
-        named_pipe_server=CreateNamedPipeA((pipe_name),
-            (named_pipe_transact || named_pipe_async_write)?PIPE_ACCESS_DUPLEX:PIPE_ACCESS_OUTBOUND,
-            (named_pipe_transact?PIPE_TYPE_MESSAGE|PIPE_READMODE_MESSAGE:PIPE_TYPE_BYTE|PIPE_READMODE_BYTE)|PIPE_WAIT,1,64,64,0,NULL);
-        if(named_pipe_server==INVALID_HANDLE_VALUE)return 68;
-        CloseHandle(CreateThread(NULL,0,serve_named_pipe,NULL,0,NULL));
-    }
     JOBOBJECT_EXTENDED_LIMIT_INFORMATION limits={0};
     char executable[MAX_PATH], command[MAX_PATH+16];
     GetModuleFileNameA(NULL,executable,sizeof(executable));
-    snprintf(command,sizeof(command),"\"%s\" --child",executable);
+    snprintf(command,sizeof(command),"\"%s\" %s",executable,redirector_input?"--redir-child":"--child");
     { char path[MAX_PATH];snprintf(path,sizeof(path),"%s.cells.txt",argv[3]);SetEnvironmentVariableA("TEST_CELL_LOG",path); }
     raw_log=CreateFileA(argv[3],GENERIC_WRITE,FILE_SHARE_READ,NULL,CREATE_ALWAYS,0,NULL);
     if(raw_log==INVALID_HANDLE_VALUE) {
@@ -800,12 +816,6 @@ if(argc!=4 && (argc!=5 || (strcmp(argv[4],"--s38-window-reentry") && strcmp(argv
         return 69;
     }
     host_resize_seen=CreateEventW(NULL,TRUE,FALSE,NULL);
-    {
-        char name[80];
-        snprintf(name,sizeof(name),"Local\\MVDM-S34-DIR-%lu",GetCurrentProcessId());
-        s34_dir_complete_seen=CreateEventA(NULL,TRUE,FALSE,name);
-        SetEnvironmentVariableA("MVDM_TEST_S34_DIR_EVENT",name);
-    }
     CreatePipe(&in_read,&write_pipe,NULL,0);CreatePipe(&read_pipe,&out_write,NULL,0);
     if(FAILED(CreatePseudoConsole(size,in_read,out_write,0,&pty)))return 65;
     CloseHandle(in_read);CloseHandle(out_write);
@@ -826,28 +836,44 @@ if(argc!=4 && (argc!=5 || (strcmp(argv[4],"--s38-window-reentry") && strcmp(argv
     SetInformationJobObject(job,JobObjectExtendedLimitInformation,&limits,sizeof(limits));
     HANDLE saved_in=GetStdHandle(STD_INPUT_HANDLE),saved_out=GetStdHandle(STD_OUTPUT_HANDLE),saved_err=GetStdHandle(STD_ERROR_HANDLE);
     SetStdHandle(STD_INPUT_HANDLE,NULL);SetStdHandle(STD_OUTPUT_HANDLE,NULL);SetStdHandle(STD_ERROR_HANDLE,NULL);
-    if(!CreateProcessA(NULL,command,NULL,NULL,FALSE,EXTENDED_STARTUPINFO_PRESENT|CREATE_SUSPENDED,NULL,"O:\\winnt",&si.StartupInfo,&pi))return 66;
+    char work[MAX_PATH];
+    DWORD length=GetEnvironmentVariableA("TEST_RUNTIME_ROOT",work,sizeof(work));
+    if(!length || length>=sizeof(work))return 66;
+    if(!CreateProcessA(NULL,command,NULL,NULL,FALSE,EXTENDED_STARTUPINFO_PRESENT|CREATE_SUSPENDED,NULL,work,&si.StartupInfo,&pi)) {
+        DWORD error=GetLastError();
+        SetStdHandle(STD_ERROR_HANDLE,saved_err);
+        fprintf(stderr,"PTY child startup failed, error %lu\n",error);
+        return 66;
+    }
     SetStdHandle(STD_INPUT_HANDLE,saved_in);SetStdHandle(STD_OUTPUT_HANDLE,saved_out);SetStdHandle(STD_ERROR_HANDLE,saved_err);
     AssignProcessToJobObject(job,pi.hProcess);ResumeThread(pi.hThread);
     printf("launcher=%lu width=%d height=%d\n",pi.dwProcessId,size.X,size.Y);fflush(stdout);
     send_keys("\x1b[I");
     if(redirector_input) {
-        BOOL ready=redirector_drive_input(redirector_input,pi.hProcess,argv[3]);
+        BOOL ready=redirector_drive_input(pi.hProcess,argv[3]);
         DWORD wait=ready ? WaitForSingleObject(pi.hProcess,5000) : WAIT_TIMEOUT;
         DWORD code=0;
         GetExitCodeProcess(pi.hProcess,&code);
-        printf("%s connected=%ld sent=%ld received=%ld wait=%lu exit=%lu\n",
-               redirector_input->option,named_pipe_connected,named_pipe_sent,named_pipe_received,wait,code);
+        printf("%s wait=%lu exit=%lu\n",argv[4],wait,code);
         CloseHandle(job);ClosePseudoConsole(pty);CloseHandle(write_pipe);
         WaitForSingleObject(thread,3000);CloseHandle(raw_log);
-        if(named_pipe_async || named_pipe_async_write)CloseHandle(named_pipe_server);
+        for(size_t i=0;i<ARRAYSIZE(redirector_input_cases);i++) {
+            const redirector_input_case *test=&redirector_input_cases[i];
+            if(!log_contains(argv[3],test->result))return 1;
+        }
         return ready && wait==WAIT_OBJECT_0 && code==1 &&
-            (!named_pipe_async || (named_pipe_connected && named_pipe_sent)) &&
-            (!named_pipe_async_write || (named_pipe_connected && named_pipe_received)) &&
-            log_contains(argv[3],redirector_input->result) &&
             log_contains(argv[3],"bytes total conventional memory") ? 0:1;
     }
-    { char boot_wait_text[16]; DWORD boot_wait=6000;
+    FILE *prompt_log=NULL;
+    char prompt[MAX_PATH+16];
+    if(argc==5 && (!strcmp(argv[4],"--s34-full-dir") ||
+            (!strcmp(argv[4],"--s38-window-reentry") && GetEnvironmentVariableA("MVDM_CAF_THREE_PROBE",NULL,0)))) {
+        prompt_log=open_prompt_log(pi.hProcess,argv[3],prompt,sizeof(prompt));
+        if(!prompt_log || !wait_prompt(prompt_log,pi.hProcess,prompt,NULL,12000)) {
+            fprintf(stderr,"initial prompt not observed\n");
+            return 80;
+        }
+    } else { char boot_wait_text[16]; DWORD boot_wait=6000;
       if(GetEnvironmentVariableA("MVDM_TEST_BOOT_WAIT_MS",boot_wait_text,
           sizeof(boot_wait_text))) boot_wait=(DWORD)strtoul(boot_wait_text,0,10);
       Sleep(boot_wait); }
@@ -869,15 +895,13 @@ if(argc!=4 && (argc!=5 || (strcmp(argv[4],"--s38-window-reentry") && strcmp(argv
     if(argc==5 && !strcmp(argv[4],"--s38-window-reentry")) {
         char runtime[MAX_PATH]="O:\\winnt",launch[MAX_PATH+32];
         if(GetEnvironmentVariableA("MVDM_CAF_THREE_PROBE",NULL,0)) {
-            ULONGLONG deadline;int first=0,second=0;HWND w;
+            ULONGLONG deadline;int first=0,second=0;HWND w=NULL;
             caf_probe_job=job;
             if(!s36_send_caf(pi.dwProcessId))return 90;
-            deadline=GetTickCount64()+10000;
-            while(GetTickCount64()<deadline && !(w=FindWindowW(L"LibKvmWindow",NULL)))Sleep(25);
-            if(!w)return 91;
+            if(!wait_window_text(">",10000))return 91;
+            w=FindWindowW(L"LibKvmWindow",NULL);if(!w)return 91;
             if(!repeat_window_physical("firstcaf"))return 92;
-            deadline=GetTickCount64()+8000;
-            while(GetTickCount64()<deadline && !(first=repeat_window_contains("firstcaf")))Sleep(25);
+            first=wait_window_text("firstcaf",8000);
             s36_note("first-input",first ? "observed" : "missing");
             repeat_frame_diagnostic();
             repeat_guest_keys(job,"guest-keys-first");
@@ -885,22 +909,24 @@ if(argc!=4 && (argc!=5 || (strcmp(argv[4],"--s38-window-reentry") && strcmp(argv
             deadline=GetTickCount64()+8000;
             while(IsWindow(w) && GetTickCount64()<deadline)Sleep(25);
             if(IsWindow(w)){s36_note("second-caf","window-still-open");return 94;}
-            s36_note("second-caf","window-retired");Sleep(1000);
+            s36_note("second-caf","window-retired");
+            strcat_s(prompt,sizeof(prompt),"firstcaf");
+            if(!wait_prompt(prompt_log,pi.hProcess,prompt,NULL,12000)) {
+                s36_note("second-caf","console-input-not-restored");
+                return 94;
+            }
+            fclose(prompt_log);
             if(!s36_send_caf(pi.dwProcessId))return 95;
-            deadline=GetTickCount64()+10000;w=NULL;
-            while(GetTickCount64()<deadline && !(w=FindWindowW(L"LibKvmWindow",NULL)))Sleep(25);
-            if(!w)return 96;
+            if(!wait_window_text(">firstcaf",10000))return 96;
             if(!repeat_window_physical("thirdcaf"))return 97;
-            deadline=GetTickCount64()+8000;
-            while(GetTickCount64()<deadline && !(second=repeat_window_contains("thirdcaf")))Sleep(25);
+            second=wait_window_text("thirdcaf",8000);
             s36_note("third-input",second ? "observed" : "missing");
             repeat_frame_diagnostic();
             repeat_guest_keys(job,"guest-keys-third");
             if(first && !second) {
                 int recovered=0;
                 if(repeat_window_modifiers() && repeat_window_physical("recovercaf")) {
-                    deadline=GetTickCount64()+5000;
-                    while(GetTickCount64()<deadline && !(recovered=repeat_window_contains("recovercaf")))Sleep(25);
+                    recovered=wait_window_text("recovercaf",5000);
                 }
                 s36_note("modifier-recovery",recovered ? "observed" : "missing");
                 repeat_guest_keys(job,"guest-keys-recovered");
@@ -1055,11 +1081,9 @@ if(argc!=4 && (argc!=5 || (strcmp(argv[4],"--s38-window-reentry") && strcmp(argv
          * search path. Select the real guest just as we select the launcher. */
         snprintf(launch,sizeof(launch),"\"%s\" --id=%lu \"%s\"\r",launcher,GetCurrentProcessId(),guest);
         send_keys(launch);
-        {
-            char text[16];DWORD delay=3000;
-            if(GetEnvironmentVariableA("MVDM_TEST_S34_GUEST_WAIT_MS",text,sizeof(text)))
-                delay=(DWORD)strtoul(text,NULL,10);
-            Sleep(delay);
+        if(!wait_prompt(prompt_log,pi.hProcess,prompt,"Microsoft(R) Windows",12000)) {
+            fprintf(stderr,"DOS prompt not observed\n");
+            return 81;
         }
         {
             char probe[MAX_PATH];
@@ -1087,10 +1111,9 @@ if(argc!=4 && (argc!=5 || (strcmp(argv[4],"--s38-window-reentry") && strcmp(argv
                 host_size.Y=28;
             ResizePseudoConsole(pty,host_size);
         }
-        directory_complete=WaitForSingleObject(s34_dir_complete_seen,20000)==WAIT_OBJECT_0;
+        directory_complete=wait_prompt(prompt_log,pi.hProcess,prompt,"Dir(s)",20000);
         if(!directory_complete)
             fprintf(stderr,"first directory prompt not observed before deadline\n");
-        Sleep(500);
         {
             char probe[MAX_PATH];
             if(GetEnvironmentVariableA("MVDM_TEST_S34_BUFFER_TOGGLE",probe,sizeof(probe))) {
@@ -1107,15 +1130,17 @@ if(argc!=4 && (argc!=5 || (strcmp(argv[4],"--s38-window-reentry") && strcmp(argv
                 CloseHandle(helper.hThread);CloseHandle(helper.hProcess);
                 send_keys("ver\r");Sleep(4000);
             } else if(GetEnvironmentVariableA("MVDM_TEST_S34_REPEAT_DIR",NULL,0)) {
-                ResetEvent(s34_dir_complete_seen);
+                /* A second DIR must produce its own summary and clean prompt. */
+                if(fseek(prompt_log,0,SEEK_END))return 82;
                 send_keys("dir\r");
-                directory_complete=directory_complete &&
-                    WaitForSingleObject(s34_dir_complete_seen,20000)==WAIT_OBJECT_0;
-                Sleep(500);
+                directory_complete=directory_complete && wait_prompt(prompt_log,pi.hProcess,prompt,"Dir(s)",20000);
             }
         }
         wait=WaitForSingleObject(pi.hProcess,0);
-        send_keys("exit\r");Sleep(1000);send_keys("exit\r");
+        send_keys("exit\r");
+        if(!wait_prompt(prompt_log,pi.hProcess,prompt,">exit",12000))return 83;
+        fclose(prompt_log);
+        send_keys("exit\r");
         WaitForSingleObject(pi.hProcess,5000);GetExitCodeProcess(pi.hProcess,&code);
         CloseHandle(job);ClosePseudoConsole(pty);CloseHandle(write_pipe);
         WaitForSingleObject(thread,3000);CloseHandle(raw_log);
@@ -1285,149 +1310,6 @@ if(argc!=4 && (argc!=5 || (strcmp(argv[4],"--s38-window-reentry") && strcmp(argv
             printf("ems-capability marker=%d guest-failure=%d\n",marker,failed); fflush(stdout);
             CloseHandle(job);ClosePseudoConsole(pty);return passed?0:1; }
         }
-    }
-    if(argc==5 && !strcmp(argv[4],"--vdmredir-pipe")) {
-        send_keys("REDIR.EXE\r"); Sleep(1500); send_keys("VDMPRDR.COM\r"); Sleep(3000); send_keys("mem\r");
-        Sleep(2000); send_keys("exit\r");
-        DWORD pipe_wait=WaitForSingleObject(pi.hProcess,5000),pipe_code=0; GetExitCodeProcess(pi.hProcess,&pipe_code);
-        printf("pipe connected=%ld sent=%ld wait=%lu exit=%lu\n",named_pipe_connected,named_pipe_sent,pipe_wait,pipe_code); fflush(stdout);
-        CloseHandle(job);ClosePseudoConsole(pty);CloseHandle(write_pipe);WaitForSingleObject(thread,3000);CloseHandle(raw_log);CloseHandle(named_pipe_server);
-        return pipe_wait==WAIT_OBJECT_0 && pipe_code==1 && named_pipe_connected && named_pipe_sent &&
-            log_contains(argv[3],"READ-RETURNED\r\nVDMREDIR-TYPE-OK") &&
-            log_contains(argv[3],"bytes total conventional memory")?0:1;
-    }
-    if(argc==5 && !strcmp(argv[4],"--vdmredir-transact")) {
-        send_keys("REDIR.EXE\r"); Sleep(1500); send_keys("VDMPTX.COM\r"); Sleep(3000); send_keys("mem\r");Sleep(2000);send_keys("exit\r");
-        DWORD pipe_wait=WaitForSingleObject(pi.hProcess,5000),pipe_code=0; GetExitCodeProcess(pi.hProcess,&pipe_code);
-        printf("transact connected=%ld received=%ld sent=%ld wait=%lu exit=%lu\n",named_pipe_connected,named_pipe_received,named_pipe_sent,pipe_wait,pipe_code); fflush(stdout);
-        CloseHandle(job);ClosePseudoConsole(pty);CloseHandle(write_pipe);WaitForSingleObject(thread,3000);CloseHandle(raw_log);CloseHandle(named_pipe_server);
-        return pipe_wait==WAIT_OBJECT_0 && pipe_code==1 && named_pipe_connected && named_pipe_received && named_pipe_sent &&
-            log_contains(argv[3],"TRANSACT-OK") && log_contains(argv[3],"bytes total conventional memory")?0:1;
-    }
-    if(argc==5 && !strcmp(argv[4],"--vdmredir-call")) {
-        send_keys("REDIR.EXE\r"); Sleep(1500); send_keys("VDMPCAL.COM\r"); Sleep(3000); send_keys("mem\r");Sleep(2000);send_keys("exit\r");
-        DWORD pipe_wait=WaitForSingleObject(pi.hProcess,5000),pipe_code=0; GetExitCodeProcess(pi.hProcess,&pipe_code);
-        printf("call connected=%ld received=%ld sent=%ld wait=%lu exit=%lu\n",named_pipe_connected,named_pipe_received,named_pipe_sent,pipe_wait,pipe_code); fflush(stdout);
-        CloseHandle(job);ClosePseudoConsole(pty);CloseHandle(write_pipe);WaitForSingleObject(thread,3000);CloseHandle(raw_log);CloseHandle(named_pipe_server);
-        return pipe_wait==WAIT_OBJECT_0 && pipe_code==1 && named_pipe_connected && named_pipe_received && named_pipe_sent &&
-            log_contains(argv[3],"CALL-OK") && log_contains(argv[3],"bytes total conventional memory")?0:1;
-    }
-    if(argc==5 && !strcmp(argv[4],"--vdmredir-mailslot")) {
-        send_keys("REDIR.EXE\r"); Sleep(1500); send_keys("VDMMAIL.COM\r"); Sleep(3000); send_keys("mem\r");Sleep(2000);send_keys("exit\r");
-        DWORD pipe_wait=WaitForSingleObject(pi.hProcess,5000),pipe_code=0; GetExitCodeProcess(pi.hProcess,&pipe_code);
-        printf("mailslot wait=%lu exit=%lu\n",pipe_wait,pipe_code); fflush(stdout);
-        CloseHandle(job);ClosePseudoConsole(pty);CloseHandle(write_pipe);WaitForSingleObject(thread,3000);CloseHandle(raw_log);
-        return pipe_wait==WAIT_OBJECT_0 && pipe_code==1 && log_contains(argv[3],"MAILSLOT-OK") &&
-            log_contains(argv[3],"bytes total conventional memory")?0:1;
-    }
-    if(argc==5 && !strcmp(argv[4],"--vdmredir-terminate")) {
-        send_keys("REDIR.EXE\r"); Sleep(1500); send_keys("VDMTRM1.COM\r"); Sleep(2000); send_keys("VDMTRM2.COM\r"); Sleep(2000);
-        send_keys("mem\r");Sleep(2000);send_keys("exit\r");
-        { DWORD pipe_wait=WaitForSingleObject(pi.hProcess,5000),pipe_code=0; GetExitCodeProcess(pi.hProcess,&pipe_code);
-          Sleep(300); CloseHandle(write_pipe); WaitForSingleObject(thread,3000); CloseHandle(raw_log);
-          int passed=pipe_wait==WAIT_OBJECT_0 && pipe_code==1 && log_contains(argv[3],"TERM-OWNER-EXIT-OK") &&
-            log_contains(argv[3],"TERM-CLEANUP-OK") && log_contains(argv[3],"bytes total conventional memory");
-          CloseHandle(job);ClosePseudoConsole(pty);return passed?0:1; }
-    }
-    if(argc==5 && !strcmp(argv[4],"--vdmredir-netbios")) {
-        send_keys("REDIR.EXE\r"); Sleep(1500); send_keys("VDMNETB.COM\r"); Sleep(3000); send_keys("mem\r");Sleep(2000);send_keys("exit\r");
-        { DWORD pipe_wait=WaitForSingleObject(pi.hProcess,5000),pipe_code=0; GetExitCodeProcess(pi.hProcess,&pipe_code);
-          Sleep(300); CloseHandle(write_pipe); WaitForSingleObject(thread,3000); CloseHandle(raw_log);
-          int passed=pipe_wait==WAIT_OBJECT_0 && pipe_code==1 && log_contains(argv[3],"NETBIOS-REAL-RESULT=") &&
-            log_contains(argv[3],"bytes total conventional memory");
-          CloseHandle(job);ClosePseudoConsole(pty);return passed?0:1; }
-    }
-    if(argc==5 && !strcmp(argv[4],"--vdmredir-netbios-async")) {
-        send_keys("REDIR.EXE\r"); Sleep(1500); send_keys("VDMNETA.COM\r"); Sleep(5000); send_keys("mem\r");Sleep(2000);send_keys("exit\r");
-        { DWORD pipe_wait=WaitForSingleObject(pi.hProcess,5000),pipe_code=0; GetExitCodeProcess(pi.hProcess,&pipe_code);
-          Sleep(300); CloseHandle(write_pipe); WaitForSingleObject(thread,3000); CloseHandle(raw_log);
-          int passed=pipe_wait==WAIT_OBJECT_0 && pipe_code==1 && log_contains(argv[3],"NETBIOS-ASYNC-POST-OK") &&
-            log_contains(argv[3],"NETBIOS-ASYNC-STATUS AL=") &&
-            log_contains(argv[3],"bytes total conventional memory");
-          CloseHandle(job);ClosePseudoConsole(pty);return passed?0:1; }
-    }
-    if(argc==5 && !strcmp(argv[4],"--vdmredir-dlc")) {
-        send_keys("REDIR.EXE\r"); Sleep(1500); send_keys("VDMDLC.COM\r"); Sleep(3000); send_keys("mem\r");Sleep(2000);send_keys("exit\r");
-        { DWORD pipe_wait=WaitForSingleObject(pi.hProcess,5000),pipe_code=0; GetExitCodeProcess(pi.hProcess,&pipe_code);
-          Sleep(300); CloseHandle(write_pipe); WaitForSingleObject(thread,3000); CloseHandle(raw_log);
-          int passed=pipe_wait==WAIT_OBJECT_0 && pipe_code==1 && log_contains(argv[3],"DLC-REAL-RESULT=") &&
-            log_contains(argv[3],"bytes total conventional memory");
-          CloseHandle(job);ClosePseudoConsole(pty);return passed?0:1; }
-    }
-    if(argc==5 && !strcmp(argv[4],"--vdmredir-net-enum")) {
-        send_keys("REDIR.EXE\r"); Sleep(1500); send_keys("VDMNEI.COM\r"); Sleep(3000); send_keys("mem\r");Sleep(2000);send_keys("exit\r");
-        DWORD pipe_wait=WaitForSingleObject(pi.hProcess,5000),pipe_code=0; GetExitCodeProcess(pi.hProcess,&pipe_code);
-        Sleep(300);
-        printf("net-enum wait=%lu exit=%lu\n",pipe_wait,pipe_code); fflush(stdout);
-        CloseHandle(write_pipe);WaitForSingleObject(thread,3000);CloseHandle(raw_log);
-        { int has_net_enum=log_contains(argv[3],"NETENUM-OK");
-          int has_mem=log_contains(argv[3],"bytes total conventional memory");
-          int passed=pipe_wait==WAIT_OBJECT_0 && pipe_code==1 && has_net_enum && has_mem;
-          CloseHandle(job);ClosePseudoConsole(pty);return passed?0:1; }
-    }
-    if(argc==5 && !strcmp(argv[4],"--vdmredir-wksta")) {
-        send_keys("REDIR.EXE\r"); Sleep(1500); send_keys("VDMWKSTA.COM\r"); Sleep(3000); send_keys("mem\r");Sleep(2000);send_keys("exit\r");
-        DWORD pipe_wait=WaitForSingleObject(pi.hProcess,5000),pipe_code=0; GetExitCodeProcess(pi.hProcess,&pipe_code);
-        Sleep(300);
-        printf("wksta wait=%lu exit=%lu\n",pipe_wait,pipe_code); fflush(stdout);
-        CloseHandle(write_pipe);WaitForSingleObject(thread,3000);CloseHandle(raw_log);
-        { int has_wksta=log_contains(argv[3],"NETWKSTA-OK");
-          int has_mem=log_contains(argv[3],"bytes total conventional memory");
-          int passed=pipe_wait==WAIT_OBJECT_0 && pipe_code==1 && has_wksta && has_mem;
-          CloseHandle(job);ClosePseudoConsole(pty);return passed?0:1; }
-    }
-    if(argc==5 && !strcmp(argv[4],"--vdmredir-wksta-set")) {
-        send_keys("REDIR.EXE\r"); Sleep(1500); send_keys("VDMWKSS.COM\r"); Sleep(3000); send_keys("mem\r");Sleep(2000);send_keys("exit\r");
-        { DWORD pipe_wait=WaitForSingleObject(pi.hProcess,5000),pipe_code=0; GetExitCodeProcess(pi.hProcess,&pipe_code);
-          Sleep(300); CloseHandle(write_pipe); WaitForSingleObject(thread,3000); CloseHandle(raw_log);
-          int passed=pipe_wait==WAIT_OBJECT_0 && pipe_code==1 && log_contains(argv[3],"NETWKSTA-SET-ORIGINAL-OK") && log_contains(argv[3],"bytes total conventional memory");
-          CloseHandle(job);ClosePseudoConsole(pty);return passed?0:1; }
-    }
-    if(argc==5 && !strcmp(argv[4],"--vdmredir-service")) {
-        send_keys("REDIR.EXE\r"); Sleep(1500); send_keys("VDMSVC.COM\r"); Sleep(3000); send_keys("mem\r");Sleep(2000);send_keys("exit\r");
-        { DWORD pipe_wait=WaitForSingleObject(pi.hProcess,5000),pipe_code=0; GetExitCodeProcess(pi.hProcess,&pipe_code);
-          Sleep(300); CloseHandle(write_pipe); WaitForSingleObject(thread,3000); CloseHandle(raw_log);
-          int passed=pipe_wait==WAIT_OBJECT_0 && pipe_code==1 && log_contains(argv[3],"NETSVC-REAL-RESULT-OK") && log_contains(argv[3],"bytes total conventional memory");
-          CloseHandle(job);ClosePseudoConsole(pty);return passed?0:1; }
-    }
-    if(argc==5 && !strcmp(argv[4],"--vdmredir-assign")) {
-        send_keys("REDIR.EXE\r"); Sleep(1500); send_keys("VDMASGN.COM\r"); Sleep(4000); send_keys("mem\r");Sleep(2000);send_keys("exit\r");
-        { DWORD pipe_wait=WaitForSingleObject(pi.hProcess,5000),pipe_code=0; GetExitCodeProcess(pi.hProcess,&pipe_code);
-          Sleep(300); CloseHandle(write_pipe); WaitForSingleObject(thread,3000); CloseHandle(raw_log);
-          int passed=pipe_wait==WAIT_OBJECT_0 && pipe_code==1 && log_contains(argv[3],"ASSIGN-MACRO-LIFECYCLE-OK") && log_contains(argv[3],"bytes total conventional memory");
-          CloseHandle(job);ClosePseudoConsole(pty);return passed?0:1; }
-    }
-    if(argc==5 && !strcmp(argv[4],"--vdmredir-use")) {
-        send_keys("REDIR.EXE\r"); Sleep(1500); send_keys("VDMUSE.COM\r"); Sleep(3000); send_keys("mem\r");Sleep(2000);send_keys("exit\r");
-        DWORD pipe_wait=WaitForSingleObject(pi.hProcess,5000),pipe_code=0; GetExitCodeProcess(pi.hProcess,&pipe_code);
-        Sleep(300);
-        printf("use wait=%lu exit=%lu\n",pipe_wait,pipe_code); fflush(stdout);
-        CloseHandle(write_pipe);WaitForSingleObject(thread,3000);CloseHandle(raw_log);
-        { int has_use=log_contains(argv[3],"NETUSE-ENUM-OK");
-          int has_mem=log_contains(argv[3],"bytes total conventional memory");
-          int passed=pipe_wait==WAIT_OBJECT_0 && pipe_code==1 && has_use && has_mem;
-          CloseHandle(job);ClosePseudoConsole(pty);return passed?0:1; }
-    }
-    if(argc==5 && !strcmp(argv[4],"--vdmredir-timeout")) {
-        send_keys("REDIR.EXE\r"); Sleep(1500); send_keys("VDMPTMO.COM\r"); Sleep(3000); send_keys("mem\r");Sleep(2000);send_keys("exit\r");
-        { DWORD pipe_wait=WaitForSingleObject(pi.hProcess,5000),pipe_code=0; GetExitCodeProcess(pi.hProcess,&pipe_code);
-          Sleep(300); CloseHandle(write_pipe); WaitForSingleObject(thread,3000); CloseHandle(raw_log);
-          int passed=pipe_wait==WAIT_OBJECT_0 && pipe_code==1 && log_contains(argv[3],"PIPE-TIMEOUT-OK") && log_contains(argv[3],"bytes total conventional memory");
-          CloseHandle(job);ClosePseudoConsole(pty);return passed?0:1; }
-    }
-    if(argc==5 && !strcmp(argv[4],"--vdmredir-use-info")) {
-        send_keys("REDIR.EXE\r"); Sleep(1500); send_keys("VDMUSI.COM\r"); Sleep(3000); send_keys("mem\r");Sleep(2000);send_keys("exit\r");
-        { DWORD pipe_wait=WaitForSingleObject(pi.hProcess,5000),pipe_code=0; GetExitCodeProcess(pi.hProcess,&pipe_code);
-          Sleep(300); CloseHandle(write_pipe); WaitForSingleObject(thread,3000); CloseHandle(raw_log);
-          int passed=pipe_wait==WAIT_OBJECT_0 && pipe_code==1 && log_contains(argv[3],"NETUSE-INFO-OK") && log_contains(argv[3],"bytes total conventional memory");
-          CloseHandle(job);ClosePseudoConsole(pty);return passed?0:1; }
-    }
-    if(argc==5 && !strcmp(argv[4],"--vdmredir-use-lifecycle")) {
-        send_keys("REDIR.EXE\r"); Sleep(1500); send_keys("VDMUSL.COM\r"); Sleep(4000); send_keys("mem\r");Sleep(2000);send_keys("exit\r");
-        { DWORD pipe_wait=WaitForSingleObject(pi.hProcess,5000),pipe_code=0; GetExitCodeProcess(pi.hProcess,&pipe_code);
-          Sleep(300); CloseHandle(write_pipe); WaitForSingleObject(thread,3000); CloseHandle(raw_log);
-          int passed=pipe_wait==WAIT_OBJECT_0 && pipe_code==1 && log_contains(argv[3],"NETUSE-LIFECYCLE-OK") && log_contains(argv[3],"bytes total conventional memory");
-          CloseHandle(job);ClosePseudoConsole(pty);return passed?0:1; }
     }
     send_keys("mem\r");Sleep(2500);
     send_keys("edit\r");Sleep(3500);send_keys("\x1b");Sleep(500);

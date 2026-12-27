@@ -1,9 +1,9 @@
 /* Compile the real provider with one failure seam, confined to this fixture. */
 #include "compat/vm/mvdm_vm_io_interface.h"
-extern HANDLE vm_io_reset_failure;
+extern HANDLE compat_vm_test_reset_failure;
 static BOOL compat_vm_test_reset_ready(HANDLE ready)
 {
-    if (ready == vm_io_reset_failure) {
+    if (ready == compat_vm_test_reset_failure) {
         SetLastError(ERROR_INVALID_HANDLE);
         return FALSE;
     }
@@ -11,5 +11,4 @@ static BOOL compat_vm_test_reset_ready(HANDLE ready)
 }
 #define ResetEvent compat_vm_test_reset_ready
 #include "compat/vm/vm_input.c"
-#include "compat/vm/vm_io.c"
 #undef ResetEvent

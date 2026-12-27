@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { readPe } from '../pe-image.mjs';
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import { buildEnvironment, prepareBuildEnvironments, repo, runOwned, writeJson } from '../fixture-process.mjs';
@@ -9,8 +10,8 @@ export function unitCpuProfile() {
     return profile;
 }
 
-export function unitProductRoot(architecture) {
-    return architecture === 'x86' && unitCpuProfile() === 'spc386'
+export function unitProductRoot(architecture, cpu = unitCpuProfile()) {
+    return architecture === 'x86' && cpu === 'spc386'
         ? 'build/.ninja/msvc-x86-spc386-release'
         : 'build/.ninja/msvc-' + architecture + '-release';
 }
@@ -31,15 +32,15 @@ function cacheText(directory) {
     return fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
 }
 
-export async function buildUnitTargets(architecture, graph, targets, prefix) {
+export async function buildUnitTargets(architecture, graph, targets, prefix, expectedFailures = false) {
     assert(['x86', 'x64'].includes(architecture));
     assert(targets.length && targets.every(target => /^[a-zA-Z0-9_.-]+$/.test(target)));
     targets = [...new Set(targets)];
     const env = await buildEnvironment(architecture);
     const executable = path.join(env.NTVDM_CMAKE_BIN, 'cmake.exe');
-    const invoke = (args, log = prefix) => runOwned(executable, args, {
+    const invoke = (args, log = prefix, tool = executable) => runOwned(tool, args, {
         env, stdout: log + '.stdout', stderr: log + '.stderr', timeout: 600000,
-        onSpawn: pid => writeJson(log + '.owner.json', {pid, executable, args, cwd: repo})
+        onSpawn: pid => writeJson(log + '.owner.json', {pid, executable: tool, args, cwd: repo})
     });
     if (graph === 'fixtures') return invoke([
         '-DFIXTURE_BUILD=' + path.join(repo, 'build/.ninja/fixtures-' + architecture),
@@ -53,7 +54,7 @@ export async function buildUnitTargets(architecture, graph, targets, prefix) {
     const directory = graph === 'controls' ? 'build/.ninja/msvc-x86-release/call-boundaries-native' :
         graph === 'ctest' ? product : path.join(product, graph);
     const cpu = architecture === 'x86' && graph !== 'controls' && unitCpuProfile();
-    const cache = cacheText(directory);
+    let cache = cacheText(directory);
     const parent = cpu && directory !== product ? cacheText(product) : cache;
     if (!fs.existsSync(path.join(repo, directory, 'build.ninja')) || !currentUnitGraph(cache, parent, cpu)) {
         const preset = path.basename(product) + '-ccache';
@@ -61,12 +62,20 @@ export async function buildUnitTargets(architecture, graph, targets, prefix) {
             '-G', 'Ninja', '-DCMAKE_BUILD_TYPE=Release', '-DNTVDM_USE_CCACHE=ON'] : ['--preset', preset];
         const result = await invoke(configure, prefix + '-configure');
         if (result.exit) return result;
+        cache = cacheText(directory);
         if (graph === 'wow32') {
             const producer = await invoke(['--build', '--preset', preset, '--target', 'wow32'], prefix + '-producer');
             if (producer.exit) return producer;
         }
     }
-    return invoke(['--build', directory, '--target', ...targets]);
+    // Run the configured generator directly. Ninja still checks every input
+    // and reruns the pinned CMake on graph changes.
+    const ninja = /^CMAKE_MAKE_PROGRAM:[^=]+=(.+)$/m.exec(cache)?.[1];
+    assert(ninja && path.isAbsolute(ninja) && path.basename(ninja).toLowerCase() === 'ninja.exe');
+    const jobs = env.CMAKE_BUILD_PARALLEL_LEVEL || '1';
+    assert(/^[1-4]$/.test(jobs));
+    return invoke(['-C', directory, '-j', jobs, ...(expectedFailures ? ['-k', '0'] : []), ...targets],
+        prefix, ninja);
 }
 
 export async function buildUnitGroups(selections, output, receipts) {
@@ -98,16 +107,106 @@ export function verifyCpuCompileProfile(ninja, profile) {
 
 // Only x86 worker images can change when the checkpoint switches CPU.
 // Consume the primary selection, including its layer and case filters.
-export function otherCpuCases(selected, manifest, otherCpu, include486) {
+export function workerCpuPlan(selected, manifest, primaryCpu, include486) {
     const images = new Map(manifest.trim().split(/\r?\n/).map(row => row.split('=')));
     const plan = {};
-    for (const item of selected) {
-        if (!item.workerImage || item.architecture !== 'x86') continue;
+    // Both runners reconcile the exact registration order before returning.
+    const profiles = selected.map(item => {
+        if (!item.workerImage || item.architecture !== 'x86') return 'shared';
         const flag = images.get(item.workerImage + '.exe');
         assert(flag === '0' || flag === '1', 'Unclassified worker image: ' + item.workerImage);
-        if (flag === '1' && item.workerImage !== 'ccpu-spc486')
+        if (flag === '0') return 'shared';
+        if (item.workerImage !== 'ccpu-spc486')
             (plan[item.suite ?? item.profile] ??= []).push(item.case);
+        return primaryCpu;
+    });
+    if (include486 && primaryCpu === 'spc386') plan['ccpu-spc486'] = ['ccpu-spc486'];
+    return {plan, profiles};
+}
+
+// Only reviewed x86 unit invocations with profile-independent inputs and
+// assertions. New cases in an existing suite remain dual by default.
+const shareable = new Set([
+    'ccpu-bit-matrix:ccpu-bit-native-oracle:ccpu-bit-native-oracle',
+    'ccpu-debug-context:ccpu-debug-match-test:ccpu-debug-match-test',
+    'ccpu-neg64:ccpu-neg64:ccpu-neg64',
+    'ccpu-neg64:ccpu-neg64:neg64-reject-wrong-oracle',
+    'command-dos-units:cmd-svc-probe:cmd-svc-probe',
+    'command-initialization:command-initialization-fixture:command-initialization-fixture',
+    'command-keyboard-shadow:s45-cmdkeyb-shadow-fixture:s45-cmdkeyb-shadow-fixture',
+    'cpu40-descriptor-domain:cpu40-descriptor-domain-fixture:cpu40-descriptor-domain-fixture',
+    'debugger-segment-notice:debugger-segment-notice-test:debugger-segment-notice-test',
+    'dpmi-swint-selected:dpmi-swint-selected:dpmi-swint-selected',
+    'dpmi-swint-selected:dpmi-swint-selected:hardware-owner',
+    'dpmi-swint-selected:dpmi-swint-selected:monitor-tib-layout',
+    'dpmi-swint-selected:dpmi-swint-selected:pm-fault-failure',
+    'dpmi-swint-selected:dpmi-swint-selected:pm-fault-vector14',
+    'dpmi-swint-selected:dpmi-swint-selected:wow-signature-mode',
+    'fm-service-unit:fm_service_fixture:fm_service_fixture',
+    'host-thread-boundaries:softpc-delay-heartbeat:softpc-delay-heartbeat',
+    'host-thread-boundaries:softpc-ica-lock:softpc-ica-lock',
+    'netlib-packstr:netlib-packstr:result',
+    'niddb-no-retry:niddb-no-retry:niddb-no-retry',
+    'ntsrv-state-units:basesrv-reservation-test:basesrv-reservation-test',
+    'ntsrv-state-units:dos-observation-fixture:dos-observation-fixture',
+    'ntsrv-state-units:native-service-layout-test:native-service-layout-test',
+    'oem-bounded-units:oemuni-pif-caller-fixture:pif-caller',
+    'oem-bounded-units:oemuni-pif-caller-fixture:pif-caller-long',
+    'oem-bounded-units:oemuni-pif-fault-fixture:oemuni-pif-fault-fixture',
+    'oem-bounded-units:oemuni-pif-parser-fixture:oemuni-pif-parser-fixture',
+    'oem-support-unit:oem-support-fixture:oem-support-fixture',
+    'pit2-gate:pit2-gate:pit2-gate',
+    'planar-painter:planar-object:normal',
+    'rap-conversion-unit:rap-conversion-test:rap-conversion-test',
+    'redirector-remote-name:remote-computer-name-test:remote-computer-name-test',
+    'redirector-server-enum:server-enum-test:server-enum-test',
+    'rtl-native-x86:rtl-x86-fixture:rtl-x86-fixture',
+    'run16-broker-bootstrap:run16-broker-bootstrap-test:run16-broker-bootstrap-test',
+    'softpc-provider-boundaries:keycode-object-contract:keycode-boundary',
+    'softpc-provider-units:gfi-object-contract:gfi-object-contract',
+    'softpc-provider-units:ios-object-contract:ios-object-contract',
+    'softpc-provider-units:keycode-object-contract:keycode-object-contract',
+    'softpc-provider-units:niddb-object-contract:niddb-object-contract',
+    'softpc-provider-units:nls-object-contract:nls-object-contract',
+    'softpc-provider-units:qevnt-object-contract:qevnt-object-contract',
+    'softpc-provider-units:umb-object-contract:umb-object-contract',
+    'softpc-provider-units:vdd-object-contract:vdd-object-contract',
+    'softpc-text-video:softpc-text-video-test:softpc-text-video-test',
+    'sound-midi:sound-midi:sound-midi',
+    'vdm-environment-projection:environment-projection-fixture:environment-projection-fixture',
+    'video7-packed-painter:video7-packed-painter:video7-packed-painter',
+    'x87-layout-unit:x87-layout-fixture:x87-layout-fixture',
+    'xms-allocation:xms-allocation-fixture:xms-allocation-fixture',
+    'xms-move:xms-move-fixture:xms-move-fixture'
+]);
+
+// Compare the linked programs after both Ninja builds. Only the PE linker
+// timestamp and the debug directory's copy of it can differ.
+export function comparableWorker(bytes) {
+    const pe = readPe(Buffer.from(bytes));
+    assert(pe.pe32 && pe.machine === 0x14c);
+    const stamp = bytes.readUInt32LE(0x3c) + 8;
+    const {rva, size} = pe.directory(6);
+    if (size !== 28) return bytes;
+    const debug = pe.locate(rva, size).offset + 4;
+    if (bytes.readUInt32LE(stamp) !== bytes.readUInt32LE(debug)) return bytes;
+    pe.bytes.writeUInt32LE(0, stamp);
+    pe.bytes.writeUInt32LE(0, debug);
+    return pe.bytes;
+}
+
+export function shareCpuUnits(catalogs) {
+    const same = new Map();
+    function shared(row) {
+        const {workerImage, architecture} = row;
+        if (architecture !== 'x86' || !shareable.has([row.suite ?? row.profile, workerImage, row.case].join(':')))
+            return false;
+        if (!same.has(workerImage)) {
+            const read = cpu => comparableWorker(fs.readFileSync(path.join(repo,
+                unitProductRoot('x86', cpu), 'worker', workerImage + '.exe')));
+            same.set(workerImage, read('spc386').equals(read('spc486')));
+        }
+        return same.get(workerImage);
     }
-    if (include486 && otherCpu === 'spc486') plan['ccpu-spc486'] = ['ccpu-spc486'];
-    return plan;
+    for (const {timings} of catalogs) timings.shared = timings.selectedCases.filter(shared);
 }

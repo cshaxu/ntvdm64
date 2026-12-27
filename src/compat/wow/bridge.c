@@ -1,6 +1,7 @@
 #include "native_return_interface.h"
 #include "wow_user_session_binding_interface.h"
 #include "wow_user_native_call_interface.h"
+#include "task_input_interface.h"
 
 VOID WINAPI WowOriginalFreeTask(void *);
 VOID WINAPI wow_original_task_retire_async(void);
@@ -8,7 +9,10 @@ VOID WINAPI W32FreeTask(PVOID task) {
     compat_wow_user_runtime_thread *owner = wow_user_runtime_current();
     BOOL nested = owner && owner->resource_cleanup_live;
     __try {
-        if (owner) owner->resource_cleanup_live = TRUE;
+        if (owner) {
+            owner->resource_cleanup_live = TRUE;
+            if (owner->thread) owner->thread->idle = NULL;
+        }
         wow_original_task_retire_async();
         WowOriginalFreeTask(task);
     } __finally {

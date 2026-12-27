@@ -7,7 +7,7 @@
 typedef struct {
     HANDLE input,output;
     compat_console_frontend_video video;
-    ntcon_exe_frontend_session ntvdm_exe_session;
+    ntcon_exe_frontend_session session;
 } frontend_console;
 static BOOL dos_active,text_required;
 static DWORD prepare_error,prepare_calls;
@@ -60,7 +60,7 @@ static DWORD client_apply(frontend_console *c,const compat_console_io_request *q
         break;
     }
     }
-    return apply(s,q,r,&(frontend_base_result){TRUE});
+    return ntcon_exe_apply(s,q,r,&(frontend_base_result){TRUE});
 }
 static DWORD frontend_console_dispatch(frontend_console *c,const compat_console_io_request *q,compat_console_io_reply *r)
 {

@@ -11,8 +11,9 @@ set(CMAKE_C_FLAGS_RELEASE "" CACHE STRING "Explicit addon profile" FORCE)
 set(CMAKE_MSVC_RUNTIME_LIBRARY MultiThreaded)
 set(CMAKE_C_COMPILER_LAUNCHER "${NTVDM_COMPILER_LAUNCHER}")
 find_program(NTVDM_NASM NAMES nasm.exe REQUIRED)
+unset(NTVDM_WLINK CACHE)
 find_program(NTVDM_WLINK NAMES wlink.exe
-  HINTS "${NTVDM_REPO}/build/.tools/openwatcom/binnt64" REQUIRED)
+  HINTS "${NTVDM_WORK}/.tools/openwatcom/binnt64" REQUIRED)
 get_filename_component(wlink_directory "${NTVDM_WLINK}" DIRECTORY)
 set(wlink_dependencies "${NTVDM_WLINK}")
 foreach(filename IN ITEMS wlinkd.dll wlink.lnk)
@@ -256,9 +257,6 @@ add_custom_command(OUTPUT "${CMAKE_BINARY_DIR}/w9xfat-dll/W9XFAT.DLL"
 add_custom_target(w9xfat-dll ALL DEPENDS "${CMAKE_BINARY_DIR}/w9xfat-dll/W9XFAT.DLL")
 addon_binary(w9xfat-sys W9XFAT.SYS "${NTVDM_REPO}/src/addon/win9x-drv/w9xfat/sys/w9xfat.asm")
 add_custom_target(w9xfat DEPENDS w9xfat-sys w9xfat-dll)
-add_custom_target(w9xfat-tests
-  COMMAND cmd.exe /d /c "${NTVDM_REPO}/tools/build/addon/w9xfat-dll/build.cmd" w9xfat-contract
-  DEPENDS w9xfat VERBATIM)
 
 # Independently admitted Unicode VDD; shares the existing driver receipt path.
 set(lfn_vdd_inputs src/addon/win9x-drv/w9xlfn/dll/dem-local.h src/compat/xp-abi/ntioapi.h src/compat/guest-fs/guest_file_nt_interface.h

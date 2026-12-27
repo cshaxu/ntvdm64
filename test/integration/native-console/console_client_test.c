@@ -339,7 +339,7 @@ int main(int argc,char **argv)
     create_transport();
     if(variable_video) {
         int result=variable_video_case();
-        grid_dispose(&frontend.session);
+        ntcon_exe_grid_dispose(&frontend.session);
         CloseHandle(local);CloseHandle(frontend.output);CloseHandle(frontend.input);CloseHandle(frontend.session.wake);
         CloseHandle(video_wait);CloseHandle(stop);CloseHandle(fault_reported);
         return result;
@@ -649,6 +649,38 @@ int main(int argc,char **argv)
     {
         INPUT_RECORD injected[4]={0},received[4];
         CHECK(FlushConsoleInputBuffer(frontend.input));
+        /* A local console cannot exercise the worker transport. Prepend at the
+         * connected client, observe readiness at the owning Console, and read
+         * through the worker after both partial and complete drains. */
+        INPUT_RECORD keys_in[3]={0};
+        for(i=0;i<3;i++) {
+            keys_in[i].EventType=KEY_EVENT;
+            keys_in[i].Event.KeyEvent.wRepeatCount=1;
+            keys_in[i].Event.KeyEvent.bKeyDown=TRUE;
+        }
+        keys_in[0].Event.KeyEvent.uChar.UnicodeChar=L'F';
+        keys_in[1].Event.KeyEvent.uChar.UnicodeChar=L'T';
+        CHECK(WriteConsoleInputW(frontend.input,keys_in+1,1,&count) && count==1);
+        CHECK(WriteConsoleInputVDMW(keys,keys_in,1,&count) && count==1);
+        for(i=0;i<2;i++) {
+            CHECK(WaitForSingleObject(frontend.input,0)==WAIT_OBJECT_0);
+            CHECK(compat_console_read_input(keys,received,1,&count) && count==1);
+            CHECK(!memcmp(received,keys_in+i,sizeof(*received)));
+        }
+        CHECK(WaitForSingleObject(frontend.input,0)==WAIT_TIMEOUT);
+        keys_in[0].Event.KeyEvent=(KEY_EVENT_RECORD){TRUE,1,VK_RETURN,0,{0},LEFT_ALT_PRESSED};
+        keys_in[1].Event.KeyEvent=(KEY_EVENT_RECORD){FALSE,1,VK_RETURN};
+        keys_in[2].Event.KeyEvent.uChar.UnicodeChar=L'K';
+        CHECK(WriteConsoleInputW(frontend.input,keys_in,3,&count) && count==3);
+        for(i=0;i<3;i++) {
+            CHECK(WaitForSingleObject(frontend.input,0)==WAIT_OBJECT_0);
+            CHECK(compat_console_read_input(keys,received,1,&count) && count==1);
+            CHECK(!memcmp(received,keys_in+i,sizeof(*received)));
+        }
+        keys_in[1].Event.KeyEvent=(KEY_EVENT_RECORD){TRUE,1,'A'};
+        CHECK(WriteConsoleInputW(frontend.input,keys_in,2,&count) && count==2);
+        CHECK(compat_console_read_input(keys,received,2,&count) && count==2);
+        CHECK(!memcmp(received,keys_in,2*sizeof(*received)));
         injected[0].EventType=KEY_EVENT;
         injected[0].Event.KeyEvent.bKeyDown=TRUE;
         injected[0].Event.KeyEvent.wRepeatCount=2;
@@ -1053,7 +1085,7 @@ disconnected:
     CHECK(COMPAT_WORKER_HOST_CONTEXT_UNBIND(&owner.host_context)); bound=NULL;
     CHECK(!owner.console_client);
     CHECK(WaitForSingleObject(server_thread,5000)==WAIT_OBJECT_0);
-    grid_dispose(&frontend.session);
+    ntcon_exe_grid_dispose(&frontend.session);
     CloseHandle(server_thread);CloseHandle(stop);CloseHandle(video_wait);CloseHandle(remote);CloseHandle(keys);CloseHandle(local);CloseHandle(frontend.output);CloseHandle(frontend.input);CloseHandle(frontend.session.wake);
     CloseHandle(readiness);CloseHandle(frontend_process);CloseHandle(broker_shutdown);CloseHandle(broker_console_close);
     CloseHandle(fault_reported);

@@ -31,7 +31,7 @@ assert(!VmPair || !StartupOnly, 'VM pair requires its controller');
 assert(!CloseSerialWarning || (!VmPair && !SnapshotMap), 'Serial close requires a standalone startup case');
 assert(!SnapshotAfterPairInput || (VmPair && SnapshotMap), 'Pair-input snapshot requires VmPair and SnapshotMap');
 
-const fixtures = path.join(repo, 'build/private-drives');
+const fixtures = path.join(process.env.NTVDM_TEMP, 'private-drives');
 const observer = path.join(repo, 'build/.ninja/fixtures-x64/console-startup-observer.exe');
 const source = fs.realpathSync(InstallSource);
 const runtime = fs.realpathSync(PackageRoot);

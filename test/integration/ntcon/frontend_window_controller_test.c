@@ -295,10 +295,13 @@ int main(int argc,char **argv)
     si.lpDesktop=desktop;
     CHECK(CreateProcessA(NULL,cmd,NULL,NULL,TRUE,CREATE_NEW_CONSOLE,NULL,NULL,&si,&pi));
     HWND wb=NULL;
-    for(unsigned i=0;i<500 && !wb;i++){
-        wb=FindWindowA(NULL,"Frontend controller B");if(!wb)Sleep(10);
+    DWORD pid;
+    for(unsigned i=0;i<500;i++){
+        wb=FindWindowA(NULL,"Frontend controller B");
+        if(wb && IsWindowVisible(wb) && GetWindowThreadProcessId(wb,&pid) && pid==pi.dwProcessId)break;
+        if(WaitForSingleObject(pi.hProcess,10)!=WAIT_TIMEOUT)break;
     }
-    DWORD pid;CHECK(wb && IsWindowVisible(wb) && GetWindowThreadProcessId(wb,&pid) && pid==pi.dwProcessId);
+    CHECK(wb && IsWindowVisible(wb) && GetWindowThreadProcessId(wb,&pid) && pid==pi.dwProcessId);
     CHECK(!a->broker && !kvm_session_console(a->kvm));
     CHECK(close_request(wa));
     for(unsigned i=0;i<300 && IsWindow(wa);i++)Sleep(10);

@@ -51,6 +51,9 @@ function packagePlan(source, options) {
     }
     const tests = testBesideBinary ? bin : path.join(testInBinary ? bin : '', 'tests', sub || '');
     if (sub) assert(!files.has(tests.toLowerCase()));
+    // Source directories precede their files. Only attached tests can add a new parent.
+    if (testFiles.length && tests && !files.has(tests.toLowerCase()))
+        files.set(tests.toLowerCase(), { name: tests, file: null });
     for (const file of testFiles) {
         if (testBesideBinary) assert(/\.exe$/i.test(file) && ![...images, 'ntmon.exe'].includes(path.basename(file).toLowerCase()));
         attach(tests, file, replaceTestFiles);
@@ -80,7 +83,23 @@ function prune(root, keep, known) {
     for (const { file, key, directory } of names.reverse()) {
         if (keep.has(key)) continue;
         if (directory) fs.rmdirSync(file);
-        else fs.unlinkSync(file);
+        else releaseFile(file);
+    }
+}
+
+// An image section can outlive its last visible process. Wait only on a
+// sharing failure, never relaunch a case or discard a different file.
+function releaseFile(file) {
+    let first;
+    for (let waits = 0; ; ++waits) {
+        try { return fs.unlinkSync(file); }
+        catch (error) {
+            if (waits === 4 || !['EPERM', 'EBUSY'].includes(error.code) || !/\.(exe|dll)$/i.test(file)) throw error;
+            first ??= fs.lstatSync(file, { bigint: true });
+            Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 50 * (waits + 1));
+            const now = fs.lstatSync(file, { bigint: true });
+            assert(now.isFile() && now.nlink === 1n && now.dev === first.dev && now.ino === first.ino);
+        }
     }
 }
 
@@ -92,8 +111,11 @@ function inventory(files) {
 }
 
 function reserve(noUsers) {
-    for (const digit of '0123456789abcdef') {
-        const dir = path.join(shortRoot(), digit);
+    // Reuse our leased files before competing for a newly freed lower slot.
+    const root = shortRoot();
+    const parked = [...slots.keys()].find(dir => slots.get(dir).parked);
+    for (const digit of parked ? path.basename(parked) : '0123456789abcdef') {
+        const dir = path.join(root, digit);
         const cached = slots.get(dir);
         if (cached && !cached.parked) continue;
         const lease = cached?.lease ?? claim(dir, 'runtime');
@@ -128,8 +150,12 @@ export function stagePackage(packageRoot, options, noUsers) {
     try {
         for (const { name, file } of files.values()) {
             const dest = path.join(dir, name);
-            fs.mkdirSync(file ? path.dirname(dest) : dest, { recursive: true });
-            if (file) {
+            if (!file) fs.mkdirSync(dest, { recursive: true });
+            else {
+                // A mapped image can remain write-locked after its process exits.
+                // Keep the existing verified EXE in this lease when it already matches.
+                const expected = options.testBesideBinary && /\.exe$/i.test(name) ? hashFile(file) : null;
+                if (expected && old && fs.existsSync(dest) && hashFile(dest) === expected) continue;
                 try { fs.copyFileSync(file, dest); }
                 catch (error) {
                     // Windows may deny writes to mapped or hidden guest DLLs.
@@ -145,7 +171,7 @@ export function stagePackage(packageRoot, options, noUsers) {
                         } finally { fs.closeSync(fd); }
                     }
                 }
-                if (options.testBesideBinary && /\.exe$/i.test(name)) assert.equal(hashFile(dest), hashFile(file));
+                if (expected) assert.equal(hashFile(dest), expected);
             }
         }
         fs.writeFileSync(path.join(dir, marker), JSON.stringify({
@@ -169,9 +195,18 @@ function discard(dir, state) {
     state.lease.release();
 }
 
-export function parkPackage(dir, remove = false) {
+function activePackage(dir) {
     const state = slots.get(dir);
     assert(state && !state.parked && identity(dir) === state.id, 'Not the staged runtime owner');
+    return state;
+}
+
+export function resetPackage(dir) {
+    prune(dir, new Set([...activePackage(dir).names, marker]));
+}
+
+export function parkPackage(dir, remove = false) {
+    const state = activePackage(dir);
     if (remove) return discard(dir, state);
     prune(dir, state.names);
     state.parked = true;

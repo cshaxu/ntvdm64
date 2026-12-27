@@ -39,10 +39,7 @@ foreach(fixture IN LISTS component_fixtures)
   target_link_libraries(${name} PRIVATE lib-win32-test-providers)
   add_test(NAME ${case} COMMAND ${name})
   set_tests_properties(${case} PROPERTIES TIMEOUT 30)
-  if(fixture STREQUAL "file/identity_test")
-    set_tests_properties(${case} PROPERTIES ENVIRONMENT
-      "TMP=${CMAKE_CURRENT_BINARY_DIR};TEMP=${CMAKE_CURRENT_BINARY_DIR}")
-  elseif(NOT fixture MATCHES "^(pipe|rpc|process-observation|thread)/")
+  if(NOT fixture MATCHES "^(file|pipe|rpc|process-observation|thread)/")
     set_tests_properties(${case} PROPERTIES RUN_SERIAL TRUE)
   endif()
   list(APPEND shared_tests ${name})
@@ -82,5 +79,6 @@ if(CMAKE_C_COMPILER_ID STREQUAL "GNU")
 endif()
 add_custom_target(lib-win32-unit-test-binaries DEPENDS ${shared_tests}
   lib-win32-test-process-hook-late-guard-race)
-add_custom_target(lib-win32-tests DEPENDS lib-win32-unit-test-binaries
+add_custom_target(lib-win32-matrix DEPENDS lib-win32-test-process-hook-payload-direct
   lib-win32-test-process-image-image-machine lib-win32-test-process-hook-cross-payload lib-win32-test-process-hook-cross-helper)
+add_custom_target(lib-win32-tests DEPENDS lib-win32-unit-test-binaries lib-win32-matrix)

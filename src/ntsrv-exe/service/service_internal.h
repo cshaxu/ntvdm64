@@ -113,6 +113,7 @@ struct ntsrv_exe_base_connection {
     BOOL registered_worker;
     BOOL native_worker;
     BOOL native_gui_launcher;
+    BOOL starting_native_text;
     DWORD native_request_type;
     DWORD selected_native_generation;
     uint32_t pending_standard_streams[3];

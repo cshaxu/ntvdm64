@@ -5,18 +5,12 @@ import { buildFixture, fixtureOptions, freshEvidence, hashFile, repo, runOwned, 
 import { logonEnvironmentVariables } from './observation/logon-environment.mjs';
 import { packageBinaryRoot, requirePrivateDesktop, saveRuntimeManifest, withPhysicalRuntimeStage } from './observation/runtime-package.mjs';
 
-const asyncCases = {
-    Completion: [],
-    Cancel: ['-dCANCEL_REQUEST=1'],
-    TaskLoss: ['-dTASK_LOSS=1'],
-    AsyncSelect: ['-dASYNC_SELECT=1'],
-    AsyncSelectTaskLoss: ['-dASYNC_SELECT=1', '-dASYNC_SELECT_TASK_LOSS=1'],
-};
-const { PackageRoot, Observer, BuildRoot, Nasm = 'nasm.exe', Case = 'Fixed', ToolHelpImage } =
-    fixtureOptions(['PackageRoot', 'Observer', 'BuildRoot'], ['Nasm', 'Case', 'ToolHelpImage']);
+const asyncCases = ['Completion', 'Cancel', 'TaskLoss', 'AsyncSelect', 'AsyncSelectTaskLoss'];
+const { PackageRoot, Observer, BuildRoot, Case = 'Fixed', ToolHelpImage } =
+    fixtureOptions(['PackageRoot', 'Observer', 'BuildRoot'], ['Case', 'ToolHelpImage']);
 const toolHelp = ['ToolHelp', 'ToolHelpOriginal'].includes(Case);
 const synchronous = ['Fixed', 'Original'].includes(Case);
-assert(toolHelp || synchronous || Object.hasOwn(asyncCases, Case), 'Unknown Win16 probe case');
+assert(toolHelp || synchronous || asyncCases.includes(Case), 'Unknown Win16 probe case');
 assert(toolHelp || !ToolHelpImage, 'ToolHelpImage only applies to the ToolHelp cases');
 
 function decodeRecords(bytes, signature, names, single = false) {
@@ -85,9 +79,12 @@ const exitFile = path.join(evidence, 'result.exit');
 fs.writeFileSync(exitFile, '1\n', { flag: 'wx' });
 try {
     requirePrivateDesktop(observer, path.join(evidence, 'environment.txt'));
-    const assembled = await runOwned(Nasm, [...(asyncCases[Case] ?? []), '-f', 'bin', '-o', probe,
-        '-l', path.join(evidence, 'probe.lst'), source], { stdout: path.join(evidence, 'assemble.txt'), timeout: 30000 });
+    const assembled = await buildFixture(['x86', toolHelp ? 'win16-probes' : 'win16-controls'],
+        { stdout: path.join(evidence, 'assemble.txt') });
     assert.equal(assembled.exit, 0, 'Win16 probe assembly failed');
+    const cache = path.join(repo, 'build/.ninja/fixtures-x86/guest-probes/win16', toolHelp || synchronous ? stem : Case);
+    fs.copyFileSync(cache + '.EXE', probe, fs.constants.COPYFILE_EXCL);
+    fs.copyFileSync(cache + '.lst', path.join(evidence, 'probe.lst'), fs.constants.COPYFILE_EXCL);
     const testFiles = [probe];
     let environment = process.env;
     if (toolHelp) {

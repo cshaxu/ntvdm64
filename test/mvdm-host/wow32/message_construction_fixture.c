@@ -133,7 +133,6 @@ static BOOL mvdm_host_wow32_test_fixture_native_unlock(HGLOBAL handle){(void)han
 #define GlobalUnlock mvdm_host_wow32_test_fixture_native_unlock
 #define LOG_ALWAYS 0
 #define LOGDEBUG(level,args) ((void)0)
-#ifdef TRANSACTION_GROUP
 #define WOWCLASS_EDIT 4 /* Original walias.h, not a native private class. */
 static BOOL mvdm_host_wow32_test_notification_fault;
 VPVOID FASTCALL stackalloc16(UINT);
@@ -148,7 +147,6 @@ static LRESULT CALLBACK mvdm_host_wow32_test_notification_proc(HWND w,UINT m,WPA
 #define GetStdClassWndProc(c) ((WNDPROC)mvdm_host_wow32_test_notification_proc)
 #undef CallWindowProc
 #define CallWindowProc(fn,w,m,p,l) (fn)(w,m,p,l)
-#endif
 #define WOW32ASSERT(x) ((void)0)
 #define WOW32ASSERTMSG(x,s) ((void)0)
 #undef GetWindowLong
@@ -198,7 +196,6 @@ static void putrect16(VPVOID value,const RECT *rectangle){
 static void putpaintstruct16(VPVOID value,const PAINTSTRUCT *paint){memcpy(mvdm_host_wow32_test_guest_pointer(value),paint,sizeof(*paint));}
 static BOOL FASTCALL WM32CopyData(LPWM32MSGPARAMEX value){(void)value;++mvdm_host_wow32_test_failures;return FALSE;}
 VOID FASTCALL UnThunkCBMsg16(LPMSGPARAMEX);
-#ifdef TRANSACTION_GROUP
 typedef struct {DWORD Proc16;INT iHook;HHOOK hHook;} HOOKSTATEDATA,*LPHOOKSTATEDATA;
 typedef DWORD *PVPVOID;
 #define RET_HOOKPROC 1
@@ -237,8 +234,6 @@ static BOOL CallBack16(INT id,PARM16 *parameters,VPPROC procedure,PVPVOID result
  if(mvdm_host_wow32_test_post_callback_fault)mvdm_host_wow32_test_fault_at=1;
  *result=0;return !mvdm_host_wow32_test_callback_reject;
 }
-#endif
-#ifdef TRANSACTION_GROUP
 static unsigned mvdm_host_wow32_test_dialog_native_calls;
 static BOOL mvdm_host_wow32_test_dialog_native_fault,mvdm_host_wow32_test_dialog_convert_reject;
 BOOL FASTCALL ThunkWMMsg16(LPMSGPARAMEX);
@@ -281,7 +276,6 @@ static BOOL mvdm_host_wow32_test_fixture_isdialog(HWND w,MSG *m){
 }
 #undef IsDialogMessage
 #define IsDialogMessage mvdm_host_wow32_test_fixture_isdialog
-#endif
 #define GetNMHDRextensionSize(p) (++mvdm_host_wow32_test_failures,sizeof(*(p)))
 #ifndef NM_LAST
 
@@ -423,7 +417,6 @@ static void mvdm_host_wow32_test_adjacent_cases(void){
  mvdm_host_wow32_test_expect(WM32WinHelp(&value) && !mvdm_host_wow32_test_owned(),"WINHELP_RELEASE");
 }
 static int mvdm_host_wow32_test_fault_filter(DWORD code){return code==mvdm_host_wow32_test_fault_code ? EXCEPTION_EXECUTE_HANDLER : EXCEPTION_CONTINUE_SEARCH;}
-#ifdef TRANSACTION_GROUP
 static void mvdm_host_wow32_test_heap_transactions(void){
  static const struct {LPFNM32 function;UINT message,count;BOOL line;} cases[]={
   {WM32GetText,WM_GETTEXT,8,FALSE},{WM32GetDlgCode,WM_GETDLGCODE,0,FALSE},
@@ -672,7 +665,6 @@ static void mvdm_host_wow32_test_transaction_group(void){
  mvdm_host_wow32_test_stack_transactions();
  printf("TRANSACTION_GROUP errors=%u heap_families=19 nested=1 global_locks=1 stack=1 cbt=1 guest_proof=0\n",mvdm_host_wow32_test_failures-before);
 }
-#endif
 
 static void mvdm_host_wow32_test_combo_dir_cases(void){
  unsigned mode,before=mvdm_host_wow32_test_failures;MSGPARAMEX value;BOOL trapped;
@@ -703,7 +695,6 @@ static void mvdm_host_wow32_test_combo_dir_cases(void){
  printf("COMBO_DIR modes=4 errors=%u exact_functions=2 guest_proof=0\n",mvdm_host_wow32_test_failures-before);
 }
 
-#ifdef TRANSACTION_GROUP
 static void mvdm_host_wow32_test_reverse_cbt(void){
  HOOKSTATEDATA hook={0};VPVOID key;PCBT_CREATEWND16 packet;volatile BOOL caught=FALSE;
  mvdm_host_wow32_test_reset_case();mvdm_host_wow32_test_dialog_convert_reject=FALSE;
@@ -753,9 +744,7 @@ static void mvdm_host_wow32_test_dialog_transactions(void){
   }
  printf("DIALOG_GROUP errors=%u original_control=0 guest_proof=0\n",mvdm_host_wow32_test_failures-before);
 }
-#endif
 
-#ifdef TRANSACTION_GROUP
 #include "compat/include/wow_window_procedure_entry.h"
 /* Before template conversion, the guest procedure must become a native entry. */
 static BOOL mvdm_host_wow32_test_reject_entry;
@@ -791,15 +780,12 @@ static void mvdm_host_wow32_test_dialog_creation(void){
  }
  printf("DIALOG_CREATION cases=18 errors=%u\n",mvdm_host_wow32_test_failures-before);
 }
-#endif
 int main(void){
  mvdm_host_wow32_test_get_text_cases();mvdm_host_wow32_test_mdi_cases();mvdm_host_wow32_test_map_cases();mvdm_host_wow32_test_adjacent_cases();mvdm_host_wow32_test_reset_case();
  mvdm_host_wow32_test_combo_dir_cases();
-#ifdef TRANSACTION_GROUP
  mvdm_host_wow32_test_dialog_creation();
  mvdm_host_wow32_test_transaction_group();
  mvdm_host_wow32_test_reverse_cbt();mvdm_host_wow32_test_dialog_transactions();mvdm_host_wow32_test_common_dialog_transactions();
-#endif
  printf("MESSAGE_CONSTRUCTION failures=%u scenarios=%u abi=%zu scratch_offset=%zu scratch_slots=%zu parm=%zu\n",
   mvdm_host_wow32_test_failures,mvdm_host_wow32_test_scenarios,sizeof(WM32MSGPARAMEX),offsetof(WM32MSGPARAMEX,dwTmp),
   sizeof(((WM32MSGPARAMEX *)0)->dwTmp)/sizeof(DWORD),sizeof(PARM16));

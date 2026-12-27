@@ -7,18 +7,19 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { scratchDirectory, withEvidence, buildOwnedPath, cmdLine, fixtureOptions, hashFile, repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
 import { findPackageProcess, pinTestProcess, stageProcessRows, stopTestPackageProcess } from '../observation/pinned-test-process.mjs';
 import { inspectPhysicalRuntimeStage, retirePhysicalRuntimeUsers, saveRuntimeManifest, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
+import { prepareProbeBatch } from '../dos/probe-batch.mjs';
 import { observer } from './observe-private-dos.mjs';
 
-const fixtures = path.join(repo, 'build/private-drives');
+const fixtures = path.join(process.env.NTVDM_TEMP, 'private-drives');
 const system = path.join(process.env.SystemRoot, 'System32');
 const command = path.join(system, 'cmd.exe');
 const subst = path.join(system, 'subst.exe');
 const switches = ['SetupSkipScan', 'SetupContinue', 'SetupForceDos', 'NoMapping', 'SkipBuild',
     'InvalidTarget', 'RequireBootCleanup', 'CancelOnReady', 'ForceKill', 'RetainSetup', 'MapRuntimeDrive', 'MirrorRuntimeFiles',
-    'IsolateRawDisks', 'RuntimeCommandOnly', 'ExpectRuntimeDriveRejection', 'NativeLaunchHostPathControl',
+    'IsolateRawDisks', 'RuntimeBootFiles', 'ExpectRuntimeDriveRejection', 'NativeLaunchHostPathControl',
     'NativeLaunchCheck', 'OpenCreateOnly', 'PackageTemp', 'LfnPathCheck', 'LfnFileCheck', 'AddedDriveCheck', 'SubstCheck',
     'PifSearchCheck', 'InvalidSearchItem'];
-const values = ['SetupPayload', 'SetupQualifyingWindows', 'SetupVdd', 'SetupAddon', 'SetupTimeoutMs', 'SetupMedia',
+const values = ['ProbeRoot', 'SetupPayload', 'SetupQualifyingWindows', 'SetupVdd', 'SetupAddon', 'SetupTimeoutMs', 'SetupMedia',
     'SystemTransferProgram', 'SystemTransferSource', 'SubstReleaseGate', 'NativeLaunchSnapshotMap'];
 
 function options(args) {
@@ -68,11 +69,11 @@ function files(root) {
     });
 }
 
-export async function runPrivateDos(input) {
-    const { PackageRoot, SetupPayload, SetupQualifyingWindows, SetupVdd, SetupAddon, SetupMedia, SetupSkipScan,
+export async function runPrivateDos(input, session) {
+    const { PackageRoot, PathBatch, SetupPayload, SetupQualifyingWindows, SetupVdd, SetupAddon, SetupMedia, SetupSkipScan,
         SetupContinue, SetupForceDos, NoMapping, SystemTransferProgram, SystemTransferSource, SubstReleaseGate,
         SkipBuild, InvalidTarget, RequireBootCleanup, CancelOnReady, ForceKill, RetainSetup,
-        MapRuntimeDrive, MirrorRuntimeFiles, IsolateRawDisks, RuntimeCommandOnly, ExpectRuntimeDriveRejection,
+        MapRuntimeDrive, MirrorRuntimeFiles, IsolateRawDisks, RuntimeBootFiles, ExpectRuntimeDriveRejection,
         NativeLaunchHostPathControl, NativeLaunchSnapshotMap, NativeLaunchCheck, OpenCreateOnly, PackageTemp,
         LfnPathCheck, LfnFileCheck, AddedDriveCheck, SubstCheck, PifSearchCheck, InvalidSearchItem } = input;
     const setupTimeout = Number(input.SetupTimeoutMs ?? 30000);
@@ -93,7 +94,7 @@ export async function runPrivateDos(input) {
     assert(!PifSearchCheck || !(NoMapping || InvalidTarget || MapRuntimeDrive || OpenCreateOnly || LfnPathCheck || LfnFileCheck ||
         AddedDriveCheck || SubstCheck), 'PIF search requires standalone mapped case');
     assert(!InvalidSearchItem || PifSearchCheck, 'Invalid search item requires PIF search case');
-    assert(!RuntimeCommandOnly || (MapRuntimeDrive && !MirrorRuntimeFiles), 'COMMAND-only input cannot mirror all runtime files');
+    assert(!RuntimeBootFiles || (MapRuntimeDrive && !MirrorRuntimeFiles), 'Boot media cannot mirror all runtime files');
     assert(!RequireBootCleanup || !(NoMapping || InvalidTarget || PackageTemp), 'Boot cleanup requires valid mapping and default guest temp');
     assert(!CancelOnReady || (SubstCheck && RequireBootCleanup && !ExpectRuntimeDriveRejection), 'Cancel requires SUBST and boot cleanup');
     assert(!ForceKill || CancelOnReady, 'Force kill requires isolated cancellation');
@@ -103,21 +104,21 @@ export async function runPrivateDos(input) {
     assert(!AddedDriveCheck || !(OpenCreateOnly || LfnPathCheck || LfnFileCheck), 'Added-drive case must run separately');
     assert(!SubstCheck || !(AddedDriveCheck || OpenCreateOnly || LfnPathCheck || LfnFileCheck || NoMapping),
         'SUBST requires an isolated mapped run');
-    assert(!(AddedDriveCheck || SubstCheck) || !hostDrive('Z'), 'Guest drive test requires host Z absent');
+    assert(!(AddedDriveCheck || SubstCheck) || !hostDrive('R'), 'Guest drive test requires host R absent');
     assert(!NativeLaunchCheck || !(NoMapping || InvalidTarget || MapRuntimeDrive || SubstCheck || AddedDriveCheck || PifSearchCheck ||
         OpenCreateOnly || LfnPathCheck || LfnFileCheck), 'Native launch requires a standalone mapped case');
     assert(!NativeLaunchCheck || (!fs.existsSync('C:\\HOST.EXE') && !fs.existsSync('C:\\WORK')), 'Native host controls must be absent');
     assert(!NativeLaunchSnapshotMap || NativeLaunchCheck, 'Native snapshot requires NativeLaunchCheck');
     assert(!NativeLaunchHostPathControl || (NativeLaunchCheck && !NativeLaunchSnapshotMap),
         'Host path control requires native launch without snapshot');
-    const probe = [
+    const probe = PathBatch ? 'PATHS.COM' : [
         [SetupMedia, 'DRVSETUP.COM'], [SystemTransferProgram, 'DRVSYS.COM'], [NativeLaunchHostPathControl, 'DRVNHST.COM'],
         [NativeLaunchSnapshotMap, 'DRVNOBS.COM'], [NativeLaunchCheck, 'DRVNAT.COM'], [SubstCheck, 'DRVSUB.COM'],
         [AddedDriveCheck, 'DRVADD.COM'], [LfnFileCheck, 'DRVLFIO.COM'], [LfnPathCheck, 'DRVLFN.COM'], [OpenCreateOnly, 'DRVOPEN.COM']
     ].find(([mode]) => mode)?.[1] ?? 'DRVTEST.COM';
 
     fs.mkdirSync(fixtures, { recursive: true });
-    if (!SetupMedia) return withEvidence('dos', gate && gate + '.output', observe);
+    if (!SetupMedia) return withEvidence('dos', input.OutputRoot ?? (gate && gate + '.output'), observe);
     const output = scratchDirectory('dos');
     try { return await observe(output); }
     finally { fs.writeFileSync(path.join(fixtures, 'latest-dos-run.txt'), output + '\n'); }
@@ -136,14 +137,15 @@ export async function runPrivateDos(input) {
             assert.equal(receipt.exit, 0, 'Fixture command failed: ' + script);
         }
         if (!SkipBuild) await cmdScript('test/integration/private-drives/build-guest.cmd', [], 'build');
-        const probeFile = path.join(fixtures, probe);
+        const probeFile = path.join(input.ProbeRoot ?? fixtures, probe);
         const monitor = path.join(repo, 'build/.ninja/msvc-x64-release/monitor/monitor-rpc-test.exe');
-        const stageOptions = {
-
-            testFiles: [CancelOnReady ? monitor : probeFile], testBesideBinary: Boolean(CancelOnReady), retireOwnedUsers: true
-        };
-
-        return await withPhysicalRuntimeStage(PackageRoot, observer, async (stage, binary) => {
+        // The DOS parent checks each child's complete 0025h status. Separate
+        // receipts prevent a later successful write from masking a missing one.
+        const filesToStage = PathBatch ? prepareProbeBatch(output, probe,
+            ['DRVOPEN.COM', 'DRVTEST.COM', 'DRVLFIO.COM', 'DRVNAT.COM', 'DRVNHST.COM'].map(name => ({
+                file: path.join(input.ProbeRoot, name), exit: 37, args: 'B'
+            })), 'tests\\') : [CancelOnReady ? monitor : probeFile];
+        const execute = async (stage, binary) => {
             const drive = path.join(stage, 'drivec');
             const driveFile = name => path.join(drive, name);
             const has = name => fs.existsSync(driveFile(name));
@@ -165,7 +167,11 @@ export async function runPrivateDos(input) {
             }
             try {
                 if (CancelOnReady) {
-                    await cmdScript('test/integration/private-drives/prepare-cancel.cmd', [stage, probeFile], 'cancel-prepare');
+                    const folder = path.join(stage, 'tests');
+                    fs.mkdirSync(folder);
+                    const stagedProbe = path.join(folder, probe);
+                    fs.copyFileSync(probeFile, stagedProbe, fs.constants.COPYFILE_EXCL);
+                    assert.equal(hashFile(stagedProbe), hashFile(probeFile));
                     record('cancel-client-hash.json', digest(path.join(binary, path.basename(monitor))));
                 }
                 saveRuntimeManifest(stage, out('components.json'));
@@ -180,21 +186,25 @@ export async function runPrivateDos(input) {
                 if (!NoMapping) {
                     const target = InvalidTarget ? path.join(stage, 'missing') : drive;
                     const lines = ['[Drives]', 'C=' + target];
-                    if (AddedDriveCheck) lines.push('Z=' + target);
+                    if (AddedDriveCheck) lines.push('R=' + target);
                     if (MapRuntimeDrive) {
                         const other = path.join(stage, 'driveroot');
                         otherRoot = path.join(other, stage.slice(3));
                         const tests = path.join(otherRoot, 'tests');
                         fs.mkdirSync(tests, { recursive: true });
                         fs.copyFileSync(probeFile, path.join(tests, probe));
-                        if (RuntimeCommandOnly) {
+                        if (RuntimeBootFiles) {
                             const guestSystem = path.join(otherRoot, 'system32');
                             fs.mkdirSync(guestSystem);
-                            const source = path.join(binary, 'COMMAND.COM');
-                            const dest = path.join(guestSystem, 'COMMAND.COM');
-                            fs.copyFileSync(source, dest);
-                            assert.equal(hashFile(dest), hashFile(source), 'COMMAND identity mismatch');
-                            record('runtime-command-copy.json', { source: hashFile(source), copied: hashFile(dest), guestSystem });
+                            const hashes = {};
+                            for (const name of ['NTDOS.SYS', 'COMMAND.COM']) {
+                                const source = path.join(binary, name);
+                                const dest = path.join(guestSystem, name);
+                                fs.copyFileSync(source, dest, fs.constants.COPYFILE_EXCL);
+                                hashes[name] = hashFile(source);
+                                assert.equal(hashFile(dest), hashes[name], name + ' identity mismatch');
+                            }
+                            record('runtime-boot-files.json', hashes);
                         }
                         if (MirrorRuntimeFiles) for (const name of ['system32', 'system', 'softpc', 'SYSTEM.INI']) {
                             const source = path.join(stage, name);
@@ -246,6 +256,7 @@ export async function runPrivateDos(input) {
                 }
                 if (NativeLaunchCheck) {
                     fs.mkdirSync(driveFile('WORK'));
+                    if (PathBatch) fs.mkdirSync(driveFile('WORK/ALT'));
                     fs.copyFileSync(path.join(fixtures, 'HOST.EXE'), driveFile('HOST.EXE'));
                     if (NativeLaunchHostPathControl) {
                         fs.writeFileSync(driveFile('IMAGE.TXT'), driveFile('HOST.EXE'), 'ascii');
@@ -275,8 +286,22 @@ export async function runPrivateDos(input) {
                         .filter(entry => entry.isFile()).map(entry => digest(path.join(sourcePatch, entry.name))));
                 }
                 if (PifSearchCheck) {
-                    await cmdScript('test/integration/private-drives/prepare-search-pif.cmd', [stage], 'pif-prepare');
-                    fs.copyFileSync(path.join(stage, 'tests/DRVSRCH.PIF'), out('DRVSRCH.PIF'));
+                    fs.mkdirSync(driveFile('BIN'));
+                    fs.mkdirSync(driveFile('EMPTY'));
+                    fs.renameSync(path.join(stage, 'tests', probe), driveFile('BIN/' + probe));
+                    const profile = path.join(stage, 'tests/DRVSRCH.PIF');
+                    fs.copyFileSync(input.SearchPif ?? path.join(repo, 'test/integration/observation/fixtures/memory-profile.pif'),
+                        profile, fs.constants.COPYFILE_EXCL);
+                    if (!input.SearchPif) {
+                        const pif = path.join(repo, 'assets/release/PIF.EXE');
+                        const update = await runOwned(pif, ['update', profile, '--program', probe, '--directory', 'C:\\EMPTY',
+                            '--config', path.join(binary, 'config.nt'), '--autoexec', path.join(binary, 'autoexec.nt'),
+                            '--close-on-exit'], { stdout: out('pif-update.log'), timeout: 30000 });
+                        assert.equal(update.exit, 0, 'PIF creation failed');
+                        const show = await runOwned(pif, ['show', profile], { stdout: out('pif-prepare.log'), timeout: 30000 });
+                        assert.equal(show.exit, 0, 'PIF readback failed');
+                    }
+                    fs.copyFileSync(profile, out('DRVSRCH.PIF'));
                     env.PATH = (InvalidSearchItem ? '"C:\\BIN";' : '') + 'C:\\BIN;' + env.PATH;
                     fs.writeFileSync(out('search-path.txt'), env.PATH + '\n');
                 }
@@ -342,11 +367,11 @@ export async function runPrivateDos(input) {
                 }
 
                 let substIsolationObserved = false;
-                let cancelObserved = false;
+                let cancelledPid;
                 if (SubstCheck) {
                     while (!finished && !substIsolationObserved) {
                         if (has('SUBST.ON')) {
-                            assert(!hostDrive('Z'), 'Guest SUBST changed host Z');
+                            assert(!hostDrive('R'), 'Guest SUBST changed host R');
                             if (gate) {
                                 if (!fs.existsSync(gate + '.ready.json')) writeJson(gate + '.ready.json',
                                     { stage, output, ready: new Date().toISOString() });
@@ -371,11 +396,11 @@ export async function runPrivateDos(input) {
                                     if (!ForceKill) fs.writeFileSync(out('cancel.exit'), String(receipt.exit) + '\n');
                                     assert.equal(receipt.exit, 0, 'Worker cancellation failed');
                                     fs.writeFileSync(out('cancel-worker.exit'), String(await pinned.exit()) + '\n');
-                                    cancelObserved = true;
+                                    cancelledPid = worker.pid;
                                 } finally {
                                     await pinned.close();
                                 }
-                            } else fs.writeFileSync(driveFile('SUBST.ACK'), 'host-Z-absent');
+                            } else fs.writeFileSync(driveFile('SUBST.ACK'), 'host-R-absent');
                         }
                         await delay(50);
                     }
@@ -402,7 +427,7 @@ export async function runPrivateDos(input) {
                 if (NativeLaunchCheck) for (const [name, target] of [['EXECSTAT.BIN', 'exec-status.bin'], ['WORK/HOST.OK', 'native-result.txt']]) {
                     if (has(name)) copy(name, target);
                 }
-                if (AddedDriveCheck) assert(!hostDrive('Z'), 'Host Z appeared during mapped test');
+                if (AddedDriveCheck) assert(!hostDrive('R'), 'Host R appeared during mapped test');
                 if (SystemTransferProgram || SetupMedia) for (const name of ['SYSOUT.TXT', 'SYSSTAT.BIN', 'SETUPOUT.TXT',
                     'SETUPSTA.BIN', 'SETUPLOG.TXT', 'DETLOG.TXT', 'INT21.BIN', 'INT13.BIN']) {
                     if (has(name)) copy(name);
@@ -410,8 +435,26 @@ export async function runPrivateDos(input) {
                 const exited = /^result=exited\r?$/m.test(text);
                 const exitIs = code => new RegExp('^exit=0x' + code + '\\r?$', 'mi').test(text);
                 const expected = OpenCreateOnly ? 'DOS-OPEN-CREATE-OK\r\n' : 'DOS-MAP-OK\r\n';
-                let passed = exited && exitIs('00000025') && guestFile && fs.readFileSync(out('guest-result.txt'), 'ascii') === expected;
-                if (CancelOnReady) passed = cancelObserved && workerExitObserved && !guestFile && has('SUBST.ON') && !has('SUBST.ACK') && exited;
+                if (PathBatch) {
+                    for (const file of ['EXECSTAT.BIN', 'CONTROL.BIN']) {
+                        copy(file);
+                        const status = fs.readFileSync(out(file));
+                        assert.equal(status.length, 6);
+                        assert.equal(status.readUInt16LE(2) & 1, 0, file + ' EXEC failed');
+                        assert.equal(status.readUInt16LE(4), 42, file + ' child status');
+                    }
+                    for (const [file, text] of [['CREATE.TXT', 'DOS-OPEN-CREATE-OK'], ['LONG.TXT', 'DOS-MAP-OK'],
+                        ['MAPPED.TXT', 'DOS-MAP-OK'], ['HOSTPATH.TXT', 'DOS-MAP-OK'], ['WORK/ALT/HOST.OK', 'NATIVE-CWD-OK']]) {
+                        copy(file, path.basename(file));
+                        assert.equal(fs.readFileSync(out(path.basename(file)), 'ascii'), text + '\r\n');
+                    }
+                }
+                let passed = exited && exitIs(PathBatch ? '00000000' : '00000025') && guestFile && fs.readFileSync(out('guest-result.txt'), 'ascii') === expected;
+                if (CancelOnReady) {
+                    passed = !!cancelledPid && workerExitObserved && workerText.split(/\r?\n/).includes('pid=' + cancelledPid) &&
+                        !guestFile && has('SUBST.ON') && !has('SUBST.ACK') && exited && exitIs(ForceKill ? '0000042b' : '00000000');
+                    if (ForceKill) passed &&= /^worker-exit=000004c7\r?$/mi.test(workerText);
+                }
                 if (RequireBootCleanup) {
                     const tempExists = has('temp') && fs.statSync(driveFile('temp')).isDirectory();
                     const residual = tempExists ? fs.readdirSync(driveFile('temp')) : [];
@@ -421,9 +464,11 @@ export async function runPrivateDos(input) {
                 }
                 if (NativeLaunchCheck) passed &&= fs.existsSync(out('native-result.txt')) &&
                     fs.readFileSync(out('native-result.txt'), 'ascii') === 'NATIVE-CWD-OK\r\n';
-                if (SubstCheck) passed &&= substIsolationObserved && !hostDrive('Z');
+                if (SubstCheck) passed &&= substIsolationObserved && !hostDrive('R');
                 if (NoMapping) passed = exited && exitIs('0000000a') && !guestFile;
                 if (InvalidTarget || ExpectRuntimeDriveRejection) passed = exited && exitIs('0000042b') && !guestFile;
+                passed &&= completed.receipt.exit === 0;
+                if (InvalidTarget) passed &&= /^worker-exit=00000002\r?$/m.test(workerText);
                 if (ExpectRuntimeDriveRejection) passed &&= workerExitObserved && /^worker-exit=00000032\r?$/m.test(workerText);
                 const result = {
                     setupForceDos: !!SetupForceDos, setupSkipScan: !!SetupSkipScan, setupObserved: !!SetupMedia,
@@ -431,7 +476,7 @@ export async function runPrivateDos(input) {
                     passed, substIsolationObserved, packageTemp: !!PackageTemp, openCreateOnly: !!OpenCreateOnly, probe, pifSearchCheck: !!PifSearchCheck,
                     invalidSearchItem: !!InvalidSearchItem, noMapping: !!NoMapping, invalidTarget: !!InvalidTarget, runtimeDriveMapped: !!MapRuntimeDrive,
                     runtimeDriveRejectionExpected: !!ExpectRuntimeDriveRejection, runtimeFilesMirrored: !!MirrorRuntimeFiles,
-                    runtimeCommandOnly: !!RuntimeCommandOnly, workerExitObserved, observerExit: completed.receipt.exit, guestFile, end: new Date().toISOString()
+                    runtimeBootFiles: !!RuntimeBootFiles, workerExitObserved, observerExit: completed.receipt.exit, guestFile, end: new Date().toISOString()
                 };
                 record('result.json', result);
                 if (SetupPayload) {
@@ -442,8 +487,8 @@ export async function runPrivateDos(input) {
                 else {
                     assert(passed, 'DOS mapping failed: ' + output);
                     if (CancelOnReady) record('cancel-result.json', {
-                        beforeScopeCleanup: true, managedCancel: cancelObserved && !ForceKill, forceKill: !!ForceKill,
-                        workerExited: workerExitObserved, guestCompleted: guestFile, hostZAbsent: !hostDrive('Z')
+                        beforeScopeCleanup: true, managedCancel: !!cancelledPid && !ForceKill, forceKill: !!ForceKill,
+                        workerExited: workerExitObserved, guestCompleted: guestFile, hostRAbsent: !hostDrive('R')
                     });
                     console.log('PASS DOS mapping test assertions: ' + output);
                 }
@@ -469,7 +514,11 @@ export async function runPrivateDos(input) {
                     }
                 }
             }
-        }, stageOptions);
+        };
+        if (session) return session(filesToStage, execute);
+        return withPhysicalRuntimeStage(PackageRoot, observer, execute, {
+            testFiles: filesToStage, testBesideBinary: Boolean(CancelOnReady), retireOwnedUsers: true
+        });
     }
 }
 

@@ -1,3 +1,4 @@
+#include <nt.h>
 #include "common/base-srv/scope_interface.h"
 #include "common/base-srv/frontend_client_interface.h"
 #include "common/protocol/frontend_instance_interface.h"
@@ -9,7 +10,6 @@ static const common_frontend_key forged_frontend={0x7fffffff,0x7fffffff};
 #include <stdio.h>
 #include <stdlib.h>
 #include <wchar.h>
-#include <nt.h>
 #include <ntlpcapi.h>
 #include <ntcsrmsg.h>
 #include <basemsg.h>
@@ -38,7 +38,7 @@ static const common_frontend_key forged_frontend={0x7fffffff,0x7fffffff};
 #define REQUIRE(value) do { if (!(value)) { \
     fprintf(stderr,"FAIL line %d\\n",__LINE__); return 1; } } while (0)
 
-static NTSTATUS get_first_command(CHAR *returnedCommand,ULONG returnedBytes)
+static NTSTATUS get_first_command(CHAR *returnedCommand,USHORT returnedBytes)
 {
     BASE_API_MSG message={0};
     STARTUPINFOA startup={sizeof(startup)};
@@ -454,6 +454,10 @@ static int ntvwm_public_startup(void)
      * one; this alone is not proof of uniqueness during the concurrent launch. */
     REQUIRE(!common_base_srv_client_start_native_worker(COMMON_PROTOCOL_NATIVE_LAUNCH_WIN32_CUI,&worker));
     REQUIRE(WaitForSingleObject(worker,0)==WAIT_TIMEOUT);
+    /* The fixture owns the outer Console. Wait for its return before writing
+     * the witness, just as the public launcher does. */
+    REQUIRE(!common_base_srv_client_wait_frontend_console_restored());
+    REQUIRE(WaitForSingleObject(worker,0)==WAIT_TIMEOUT);
     shutdown=OpenProcess(PROCESS_TERMINATE|SYNCHRONIZE,FALSE,GetProcessId(worker));
     REQUIRE(shutdown && TerminateProcess(shutdown,0));
     REQUIRE(WaitForSingleObject(shutdown,5000)==WAIT_OBJECT_0);
@@ -479,11 +483,12 @@ static int prove_stream_receipt_rundown(void)
     check.fields[0].size=sizeof(command);check.fields[0].data=command;
     REQUIRE(CreatePipe(&reader,&writer,NULL,0));
     /* No receipt can be issued independently or assigned a wait role. */
-    for(unsigned i=0;i<3;i++) {
+    const DWORD expected[] = {ERROR_ACCESS_DENIED, ERROR_INVALID_HANDLE, ERROR_SUCCESS};
+    for(unsigned i=0;i<ARRAYSIZE(expected);i++) {
         check.streams[1]=i==1 ? 1 : 4;
         COMMON_RPC_ASYNC(error,Client_Check,client.binding,client.connection,client.process,
             i ? client.generation : 0,&check,0,&unused,1,&writer,&event,&receipt,&result);
-        REQUIRE(error==(i==2 ? ERROR_SUCCESS : ERROR_INVALID_PARAMETER) && !receipt && !event);
+        REQUIRE(error==expected[i] && !receipt && !event);
     }
     REQUIRE(!result.status && result.state==VDM_NOT_PRESENT);
     REQUIRE(CloseHandle(writer));
@@ -663,7 +668,8 @@ static int rpc_wait_contract(const char *kind)
         keeper_ready=CreateEventA(NULL,TRUE,FALSE,ready_name);
         keeper_release=CreateEventA(NULL,TRUE,FALSE,release_name);
         if(!keeper_ready || !keeper_release || !GetModuleFileNameA(NULL,image,MAX_PATH))goto done;
-        sprintf_s(command,sizeof(command),"\"%s\" --rpc-wait-keeper %s %s",image,ready_name,release_name);
+        sprintf_s(command,sizeof(command),"\"%s\" --rpc-wait-keeper %s %s --id=%lu",
+            image,ready_name,release_name,common_base_srv_broker_run16_id);
         if(!CreateProcessA(NULL,command,NULL,NULL,FALSE,CREATE_NO_WINDOW,NULL,NULL,&startup,&keeper))goto done;
         if(WaitForSingleObject(keeper_ready,5000)!=WAIT_OBJECT_0)goto done;
         common_base_srv_client_disconnect_current();

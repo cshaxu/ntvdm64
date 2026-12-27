@@ -98,6 +98,10 @@ DWORD common_base_srv_client_request_participant_exit(void)
 }
 static BOOL hang_close;
 UINT VdmExitCode;
+void compat_base_bind_dos_exit_status(const UINT *status)
+{
+    CHECK(!status || (!lifecycle_wow && status==&VdmExitCode));
+}
 static void (*loss_callback)(void *);
 static void *loss_context;
 static BOOL expect_loss;

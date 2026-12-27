@@ -279,6 +279,34 @@ to each production call chain before recovering original host code.
   dependency, rejected earlier rungs, smallest new ABI, failure contract,
   focused test and disposition.
 
+## L0 unit correspondence
+
+Treat the unit corpus as the complete set of in-scope contracts. Apply the
+[unit hierarchy](ARCHITECTURE.md#unit-test-hierarchy) and check these properties
+when adding, moving or reviewing a case.
+
+1. Match the production owner, subsystem and platform in the test path,
+   target and registration. Multiple cases may exercise one implementation.
+2. Resolve direct and transitive includes and sources. Only same-owner
+   white-box tests may exercise private implementation details.
+3. Identify the decision or state transition being asserted, including
+   failure and cleanup. Provider assertions belong with the provider.
+4. Keep platform types, OS calls and fault injection at the native boundary.
+5. Apply the same limits to generated sources, fixtures and doubles.
+6. Check compiled objects, link dependencies and options. Share identical
+   inputs without rebuilding or widening a test's access.
+7. Check real composition separately. Record CPU, ABI and resource needs.
+   Count a case once per required variant regardless of scheduling lane.
+   CTest names start with the registering component followed by a dot.
+8. Move tests, fixtures, registrations and negative checks with the behavior.
+   Reconcile before and after selections by identity, documenting renames.
+
+For L0, report the architecture review below as three separate findings on
+dependency direction, responsibility and lifetime, and duplication. Together
+with the other five areas this gives eight findings. Report unverified
+requirements explicitly. A successful checkpoint alone proves execution
+of the selected cases, not complete architectural conformance.
+
 ## Six areas of code review
 
 Apply these checks to production code, tools and tests during design,

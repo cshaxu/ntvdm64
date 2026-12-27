@@ -43,6 +43,50 @@ static int run_on_private_desktop(void)
     fprintf(stderr,"private Console frontend test exit=%lu\n",code);
     return (int)code;
 }
+/* Observe an NTCON native frame through the active Console after manual scrolling. */
+static int check_viewport(ntcon_exe_frontend_session *owner)
+{
+    struct {compat_console_native_frame f;CHAR_INFO cells[80*28];} frame={
+        .f={.state={.width=80,.height=28,.right=79,.bottom=27,.cursor_size=12,.cursor_visible=1,
+            .x=7,.y=8,.pointer_x=-1,.pointer_y=-1,.attribute=7},.rows={0x0fffffff}}};
+    for(unsigned i=0;i<ARRAYSIZE(frame.cells);i++)frame.cells[i]=(CHAR_INFO){.Char.UnicodeChar=L'.',.Attributes=7};
+    compat_console_video_description d={.kind=COMPAT_CONSOLE_VIDEO_NATIVE,.width=80,.height=28,.depth=32,
+        .stride=320,.bytes=sizeof frame};
+    CHECK(!ntcon_exe_test_publish(owner,5,&d,&frame) && !ntcon_exe_test_drain(owner));
+    HANDLE input,raw;
+    CHECK(!ntcon_exe_test_session_console(owner,&input,&raw));
+    CONSOLE_SCREEN_BUFFER_INFO info;
+    CHECK(GetConsoleScreenBufferInfo(raw, &info));
+    COORD extent = {(SHORT)max(info.dwSize.X, 100), (SHORT)max(info.dwSize.Y, 40)};
+    SMALL_RECT view = {3, 4, 62, 23};
+    CHECK(SetConsoleScreenBufferSize(raw, extent));
+    CHECK(SetConsoleWindowInfo(raw, TRUE, &view));
+    CHECK(GetConsoleScreenBufferInfo(raw, &info) && !memcmp(&info.srWindow, &view, sizeof(view)));
+    for (int pass = 0; pass < 3; ++pass) {
+        frame.cells[1].Char.UnicodeChar=(WCHAR)(L'K'+pass);
+        frame.f.state.y=pass?27:8;
+        if (pass == 2) {
+            /* Scroll back manually. A different frame with an unchanged cursor must not undo this. */
+            CHECK(SetConsoleWindowInfo(raw, TRUE, &view));
+            CHECK(GetConsoleScreenBufferInfo(raw, &info) && info.srWindow.Top == 4 && info.dwCursorPosition.Y == 27);
+        }
+        CHECK(!ntcon_exe_test_publish(owner,6+pass,&d,&frame) && !ntcon_exe_test_drain(owner));
+        WCHAR origin, projected;
+        DWORD n;
+        CONSOLE_CURSOR_INFO cursor;
+        CHECK(ReadConsoleOutputCharacterW(raw, &origin, 1, ((COORD){1, 0}), &n) && n == 1);
+        CHECK(ReadConsoleOutputCharacterW(raw, &projected, 1, ((COORD){4, 4}), &n) && n == 1);
+        CHECK(GetConsoleScreenBufferInfo(raw, &info) && GetConsoleCursorInfo(raw, &cursor));
+        COORD pos = info.dwCursorPosition;
+        CHECK(origin == frame.cells[1].Char.UnicodeChar && projected == L'.');
+        CHECK(cursor.bVisible && pos.X == 7 && pos.Y == frame.f.state.y);
+        CHECK(info.srWindow.Left == view.Left && info.srWindow.Top == (pass == 1 ? 8 : 4));
+    }
+    CloseHandle(input);
+    CloseHandle(raw);
+    return 0;
+}
+
 int main(void)
 {
     ntcon_exe_frontend_session *owner=NULL;
@@ -279,6 +323,7 @@ int main(void)
     CHECK(ntcon_exe_test_prepare(owner,(COORD){80,0})==ERROR_INVALID_DATA);
     CHECK(ntcon_exe_test_prepare(owner,(COORD){-1,25})==ERROR_INVALID_DATA);
     CHECK(g->state.width==80 && g->state.height==30);
+    CHECK(!check_viewport(owner));
     ntcon_exe_finish(owner);
     CHECK(!ntcon_exe_frontend_session_destroy(owner));
     puts("PASS: snapshot geometry, native sparse frames, input, titles, errors and payload bounds");

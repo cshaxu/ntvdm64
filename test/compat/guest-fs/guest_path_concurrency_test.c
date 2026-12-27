@@ -12,8 +12,24 @@ typedef struct compat_guest_fs_test_instance {
     compat_guest_fs_path root;
     DWORD identity,switches,pairs,files;
     LONG failure;
-    BOOL split_pair;
 } compat_guest_fs_test_instance;
+
+static BOOL compat_guest_fs_test_same_parent(PCWSTR first, PCWSTR second)
+{
+    PCWSTR a=wcsrchr(first,L'\\'), b=wcsrchr(second,L'\\');
+    return a && b && a-first==b-second && !wcsncmp(first,second,(size_t)(a-first));
+}
+
+/* Force the split-call interleaving before the concurrent readers start. */
+static BOOL compat_guest_fs_test_split_pair(compat_guest_fs_test_instance *state)
+{
+    compat_guest_fs_path x,y;
+    return compat_guest_fs_resolve_pair(state->drives,L"a.dat",&x,NULL,NULL) &&
+        compat_guest_fs_set_directory(state->drives,state->directories[1]) &&
+        compat_guest_fs_resolve_pair(state->drives,L"b.dat",&y,NULL,NULL) &&
+        !compat_guest_fs_test_same_parent(x.physical,y.physical) &&
+        compat_guest_fs_set_directory(state->drives,state->directories[0]);
+}
 
 static DWORD WINAPI compat_guest_fs_test_switch_directory(void *argument)
 {
@@ -39,20 +55,13 @@ static DWORD WINAPI compat_guest_fs_test_use_paths(void *argument)
     for(index=0;index<COMPAT_GUEST_FS_TEST_ITERATIONS;++index){
         compat_guest_fs_path x,y;
         WCHAR *first=x.physical,*second=y.physical;
-        WCHAR *first_name,*second_name;
         HANDLE file=INVALID_HANDLE_VALUE;
         DWORD data[2]={state->identity,index},readback[2]={0},done=0;
         BOOL ok=FALSE;
-        if(state->split_pair){
-            if(!compat_guest_fs_resolve_pair(state->drives,L"a.dat",&x,NULL,NULL))goto finish;
-            Sleep(1); /* Negative control: another directory state may intervene. */
-            if(!compat_guest_fs_resolve_pair(state->drives,L"b.dat",&y,NULL,NULL))goto finish;
-        }else if(!compat_guest_fs_resolve_pair(state->drives,L"a.dat",&x,L"b.dat",&y))goto finish;
+        if(!compat_guest_fs_resolve_pair(state->drives,L"a.dat",&x,L"b.dat",&y))goto finish;
         if(_wcsnicmp(first,state->root.physical,wcslen(state->root.physical)) ||
             _wcsnicmp(second,state->root.physical,wcslen(state->root.physical)))goto finish;
-        first_name=wcsrchr(first,L'\\');second_name=wcsrchr(second,L'\\');
-        if(!first_name || !second_name || first_name-first!=second_name-second ||
-            wcsncmp(first,second,(size_t)(first_name-first))){
+        if(!compat_guest_fs_test_same_parent(first,second)){
             printf("pair-directory-mismatch instance=%lu iteration=%lu\n",state->identity,index);
             goto finish;
         }
@@ -81,7 +90,7 @@ int wmain(int argc,WCHAR **argv)
     WCHAR target[2048],ini[2048],directory[2048],before[32768],after[32768];
     DWORD mask,index,exit_code,result=1,created=0;
     BOOL joined=FALSE;
-    if(argc!=2 && !(argc==3 && !wcscmp(argv[2],L"--split-pair")))return 64;
+    if(argc!=2)return 64;
     if(!GetCurrentDirectoryW(32768,before) || !(mask=GetLogicalDrives()))return 65;
     start=CreateEventW(NULL,TRUE,FALSE,NULL);stop=CreateEventW(NULL,TRUE,FALSE,NULL);
     if(!start || !stop)goto finish;
@@ -91,7 +100,6 @@ int wmain(int argc,WCHAR **argv)
         state->identity=index+1;state->start=start;state->stop=stop;
         state->switched=CreateEventW(NULL,TRUE,FALSE,NULL);
         if(!state->switched)goto finish;
-        state->split_pair=argc==3;
         swprintf_s(target,2048,L"%ls\\instance%lu",argv[1],index);
         swprintf_s(ini,2048,L"%ls\\instance%lu.ini",argv[1],index);
         if(!CreateDirectoryW(target,NULL) || !WritePrivateProfileStringW(L"Drives",L"C",target,ini))goto finish;
@@ -102,7 +110,8 @@ int wmain(int argc,WCHAR **argv)
         }
         if(compat_guest_fs_drives_open(ini,&state->drives) ||
             !compat_guest_fs_set_directory(state->drives,state->directories[0]) ||
-            !compat_guest_fs_resolve(state->drives,L"C:\\",&state->root))goto finish;
+            !compat_guest_fs_resolve(state->drives,L"C:\\",&state->root) ||
+            !compat_guest_fs_test_split_pair(state))goto finish;
         threads[created]=CreateThread(NULL,0,compat_guest_fs_test_switch_directory,state,0,NULL);
         if(!threads[created])goto finish;
         ++created;

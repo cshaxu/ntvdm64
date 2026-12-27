@@ -57,7 +57,7 @@ static uint32_t invoke(uc_engine *cpu, rmm_fixture *fixture, uint32_t entry, uin
     machine_set(cpu, UC_X86_REG_ECX, 0x12345678);
     const uint32_t dx = machine_get(cpu, VM + 8) ? FRAME + 128 : 0x87654321;
     machine_set(cpu, UC_X86_REG_EDX, dx);
-    UC(uc_emu_start(cpu, fixture->symbols[entry], 0x1fffff, 1000000, 10000));
+    machine_execute(cpu, fixture->symbols[entry], 0x1fffff, 1, 10000);
     CHECK(fixture->landing);
     CHECK(machine_reg(cpu, UC_X86_REG_ECX) == 0x12345678);
     CHECK(machine_reg(cpu, UC_X86_REG_EDX) == dx);

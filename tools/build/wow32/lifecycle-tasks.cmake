@@ -14,9 +14,7 @@ target_include_directories(lifecycle-host-task PRIVATE
 target_compile_options(lifecycle-host-task PRIVATE /std:c11 /Gy /W3 /O2)
 target_link_options(lifecycle-host-task PRIVATE /OPT:REF)
 target_link_libraries(lifecycle-host-task PRIVATE user32.lib kernel32.lib)
-foreach(kind IN ITEMS task init-rollback init-notification start-notification native-send native-reply native-nested native-seen native-identity native-foreign native-indirect task-order)
-  add_custom_target(wow-lifecycle-${kind} DEPENDS lifecycle-host-task)
-endforeach()
+add_custom_target(wow-lifecycle-task-order DEPENDS lifecycle-host-task)
 
 block()
   set(lifecycle_flags "${lifecycle_original_flags}")

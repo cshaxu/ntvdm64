@@ -6,11 +6,7 @@ import { buildFixture, buildOwnedPath, fixtureOptions, freshEvidence, repo, runO
 const { BuildRoot, ReportPath, Observer = path.join(repo, 'build/.ninja/fixtures-x64/console-startup-observer.exe') } =
     fixtureOptions(['BuildRoot', 'ReportPath'], ['Observer']);
 const out = freshEvidence('BuildRoot', ['--build-root', BuildRoot]);
-const requested = path.resolve(ReportPath);
-const logParent = fs.realpathSync(path.dirname(requested));
-const packageLogs = ['O:\\winnt\\logs', 'O:\\winnt\\logs2'];
-const report = packageLogs.includes(logParent.toLowerCase()) &&
-    logParent.toLowerCase() === path.dirname(requested).toLowerCase() ? requested : buildOwnedPath(requested);
+const report = buildOwnedPath(ReportPath);
 assert(!fs.existsSync(report), 'Use a fresh report path');
 const build = await buildFixture(['x64', 'ntvwm-modern-edit-mouse'], { stdout: path.join(out, 'build.log') });
 assert.equal(build.exit, 0, 'Modern Edit input fixture build failed');

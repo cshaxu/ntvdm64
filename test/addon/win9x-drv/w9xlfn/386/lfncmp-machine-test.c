@@ -692,7 +692,7 @@ static void verify_completion(uc_engine *cpu, const uint32_t *symbols)
         machine_set(cpu, UC_X86_REG_ESP, stack);
         machine_set(cpu, UC_X86_REG_EBP, CLIENT);
         machine_set(cpu, UC_X86_REG_EAX, 87);
-        UC(uc_emu_start(cpu, symbols[SEARCH_FAILED], symbols[REQUEST_ERROR], 1000000, 200));
+        machine_execute(cpu, symbols[SEARCH_FAILED], symbols[REQUEST_ERROR], 1, 200);
         CHECK(machine_reg(cpu, UC_X86_REG_EIP) == symbols[REQUEST_ERROR]);
         CHECK(machine_reg(cpu, UC_X86_REG_EAX) == 87 && machine_reg(cpu, UC_X86_REG_ESP) == stack);
         CHECK(t.calls == (op == 8 ? 6u : 0u));
@@ -706,7 +706,7 @@ static void verify_completion(uc_engine *cpu, const uint32_t *symbols)
         machine_put(cpu, stack + 32, 0x247);
         machine_put(cpu, stack + 36, stop);
         machine_set(cpu, UC_X86_REG_ESP, stack);
-        UC(uc_emu_start(cpu, symbols[UNLOCK], stop, 1000000, 100));
+        machine_execute(cpu, symbols[UNLOCK], stop, 1, 100);
         CHECK(t.released == 1 && machine_reg(cpu, UC_X86_REG_EIP) == stop);
         CHECK(machine_reg(cpu, UC_X86_REG_ESP) == stack + 40);
         CHECK(machine_reg(cpu, UC_X86_REG_EFLAGS) == 0x247);

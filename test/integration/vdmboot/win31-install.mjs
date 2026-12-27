@@ -3,8 +3,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {hashFile,repo,writeJson} from '../../support/fixture-process.mjs';
 
-export async function install({command,screen,send,shot,tap,key,type,until,shutdown},chinese=false) {
-    await command('C:\\>','cd kit');
+export async function install({command,screen,send,shot,tap,taps,input,type,until,shutdown},chinese=false) {
+    send('cd kit\r');
     await command('C:\\KIT>','setup');
     await command(/Welcome to Setup/,'');
     await command(/Express Setup/,'c',false);
@@ -40,7 +40,7 @@ export async function install({command,screen,send,shot,tap,key,type,until,shutd
     // Install all components, no printer and no search for third-party applications.
     const boxes=(color)=>rgb=>[246,292,322].every(y=>rgb(134,y)===color);
     await dialog('options',35,59,boxes(0));
-    tap(57,32); tap(15,9); tap(57,32); tap(15,9); tap(57,32);
+    taps([57,32],[15,9],[57,32],[15,9],[57,32]);
     await dialog('options-cleared',35,59,boxes(0xffffff));
     enter();
     // A cold directory mount rebuilds the FAT. Let SETUP configure a normal
@@ -50,10 +50,7 @@ export async function install({command,screen,send,shot,tap,key,type,until,shutd
     enter();
     await dialog('change',119,64,rgb=>rgb(206,296)===0 && rgb(407,400)===0xa4c8f0);
     if (chinese) { // No Alt+T accelerator in this edition. Back-tab from Size.
-        key(42,16,1,1);
-        key(15,9,1,1);
-        key(15,9,0,1);
-        key(42,16,0);
+        input('--key',42,16,1,1,15,9,1,1,15,9,0,1,42,16,0,0);
     } else tap(20,84,true);
     await dialog('type',119,64,rgb=>rgb(211,300)===0xa4c8f0);
     tap(80,40);
@@ -79,7 +76,7 @@ export async function install({command,screen,send,shot,tap,key,type,until,shutd
     } else {
         // Save suggested changes separately. Keep the original boot environment.
         await dialog('config',92,98,undefined,160000);
-        tap(80,40); tap(80,40);
+        taps([80,40],[80,40]);
         await dialog('save-later',92,98,rgb=>rgb(138,256)===0);
         enter();
         await dialog('autoexec',140,106,rgb=>rgb(298,192)===0);
@@ -113,5 +110,4 @@ export function finish({c,logs},files) {
     fs.rmSync(kit,{recursive:true});
     assert(!fs.readdirSync(c,{recursive:true}).some(n=>/sftcon\.sys|krnlexec\.sys/i.test(n)));
     writeJson(path.join(logs,'checks.json'),{files,swap:'temporary'});
-    fs.cpSync(c,path.join(logs,'installed'),{recursive:true});
 }

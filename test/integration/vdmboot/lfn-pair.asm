@@ -7,6 +7,43 @@ mov [vm],bx
 mov ax,6601h
 int 21h
 mov [page],bx
+%ifdef VMD_INSTANCE
+; VMD's original mouse instance and callback queries from the live DOS VM.
+push ds
+mov ax,1607h
+mov bx,000ch
+xor cx,cx
+int 2fh
+pop ds
+mov [instance_record],cx
+push ds
+mov ax,1607h
+mov bx,000ch
+mov cx,1
+mov si,0ffffh
+int 2fh
+mov dx,ds
+pop ds
+mov [instance_record+2],ax
+mov [instance_record+4],dx
+mov [instance_record+6],si
+mov dx,instance_file
+xor cx,cx
+mov ah,3ch
+int 21h
+jc failed
+mov bx,ax
+mov dx,instance_record
+mov cx,8
+mov ah,40h
+int 21h
+jc failed
+cmp ax,8
+jne failed
+mov ah,3eh
+int 21h
+jc failed
+%endif
 mov dx,local
 mov ah,3bh
 int 21h
@@ -162,4 +199,8 @@ enddata:
 
 %ifdef PROMPT
 prompt db PROMPT,0
+%ifdef VMD_INSTANCE
+instance_file db PROMPT,'\',SELF,'.VMD',0
+instance_record times 4 dw 0
+%endif
 %endif

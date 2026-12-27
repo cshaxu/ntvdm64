@@ -1,3 +1,72 @@
+%if EDITOR_FULLSCREEN
+editor_roundtrip:
+%if EDITOR_CHECK_SCREEN
+; Require the original window and rectangle after the two real mode switches.
+call .bounds
+push dword [mouse_rect-data]
+push dword [mouse_rect-data+4]
+mov ax,[active-data]
+mov [mouse_delta-data],ax
+%endif
+mov ax,0x8000
+call mouse_input
+call target_prompt
+%if EDITOR_CHECK_SCREEN
+call .bounds
+pop eax
+cmp eax,[mouse_rect-data+4]
+jne fatal
+pop eax
+cmp eax,[mouse_rect-data]
+jne fatal
+ret
+.bounds:
+api 2,60
+cmp ax,[active-data]
+jne fatal
+push ax
+push ds
+push word mouse_rect-data
+api 2,32
+mov ax,[mouse_rect-data+4]
+cmp ax,[mouse_rect-data]
+jle fatal
+mov ax,[mouse_rect-data+6]
+cmp ax,[mouse_rect-data+2]
+jle fatal
+%endif
+ret
+%endif
+%if EDITOR_CHECK_SCREEN && !EDITOR_BOOT9X
+; A prior File/Run DOS box affects the next WINOLDAP cascade. Size both
+; windows before the editors start so the full 25 rows are addressable.
+size_editor:
+push word [active-data]
+push word 8
+push word 8
+push word 624
+push word 368
+push word 1
+api 2,56                        ; MoveWindow
+jmp settle
+; Wait for the real COMMAND.COM to resume the batch before typing EXIT.
+editor_return:
+api 1,29
+mov ax,return_a-data
+cmp word [which-data],title_a-data
+je .open
+mov ax,return_b-data
+.open:
+push ds
+push ax
+push word 0
+api 1,85                        ; _lopen
+cmp ax,-1
+je editor_return
+push ax
+api 1,81                        ; _lclose
+ret
+%endif
 target_prompt:
 call find_prompt
 mov [active-data],ax
@@ -110,6 +179,31 @@ api 2,12
 popad
 ret
 type_events:
+%if EDITOR_FRONTEND_KEYS && EDITOR_CHECK_SCREEN && !EDITOR_BOOT9X
+; Keep menu keys and shortcuts on the individual dispatch path.
+cmp word [si+2],0
+je .individual
+; Bound each packet below the DOS keyboard queue capacity. No packet
+; crosses a type_events call or changes the window receiving input.
+.next:
+xor bx,bx
+.collect:
+lodsw
+test ax,ax
+jz .send
+mov [frontend_keys-data+bx],ax
+add bx,2
+cmp bx,16
+jb .collect
+.send:
+test bx,bx
+jz .done
+call frontend_request_send_keys
+test ax,ax
+jnz .next
+ret
+%endif
+.individual:
 lodsw
 test ax,ax
 jz .done
@@ -153,7 +247,7 @@ call inject_key
 pop si
 pop bp
 call settle
-jmp type_events
+jmp .individual
 .done:
 ret
 %if EDITOR_GUEST_INPUT
@@ -449,6 +543,12 @@ mov [mouse_extent-data],ax
 push word 1
 api 2,179
 mov [mouse_extent-data+2],ax
+%if EDITOR_CHECK_SCREEN && !EDITOR_BOOT9X && !EDITOR_SELECT_MOUSE
+; The first click establishes INT33 coordinates after the fullscreen round trip.
+; Subsequent clicks start at the measured USER cursor.
+cmp byte [mouse_receipt_digit-data],'0'
+jne .position
+%endif
 mov word [mouse_delta-data],0
 mov word [mouse_delta-data+2],0
 mov ax,0xc00                    ; existing Window ENTER
@@ -467,6 +567,7 @@ call settle
 push ds
 push word mouse_actual-data
 api 2,17
+.position:
 mov ax,[mouse_point-data]
 sub ax,[mouse_actual-data]
 mov [mouse_delta-data],ax
@@ -489,6 +590,10 @@ mov [mouse_delta-data],ax
 mov ax,[mouse_point-data+2]
 sub ax,[mouse_actual-data+2]
 mov [mouse_delta-data+2],ax
+%if EDITOR_CHECK_SCREEN && !EDITOR_BOOT9X && !EDITOR_SELECT_MOUSE
+or ax,[mouse_delta-data]
+jz .record
+%endif
 mov ax,0x400
 call mouse_input
 call settle
@@ -497,6 +602,7 @@ mov word [mouse_delta-data+2],0
 push ds
 push word mouse_actual-data
 api 2,17
+.record:
 push ds
 push word mouse_receipt_name-data
 push word 0

@@ -16,7 +16,7 @@ for (let index = 0; index < args.length; ++index) {
     else options.push(args[index], args[++index]);
 }
 const { PackageRoot, OutputRoot, FixtureRoot } = fixtureOptions(['PackageRoot'], ['OutputRoot', 'FixtureRoot'], options);
-const fixtureRoot = FixtureRoot ? buildOwnedPath(FixtureRoot) : path.join(repo, 'build/private-drives');
+const fixtureRoot = FixtureRoot ? buildOwnedPath(FixtureRoot) : path.join(process.env.NTVDM_TEMP, 'private-drives');
 await withEvidence('multivol', OutputRoot, async out => {
 requirePrivateDesktop(observer, path.join(out, 'environment.txt'));
 const missingDll = flags.has('missing');

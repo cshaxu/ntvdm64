@@ -5,7 +5,7 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { buildOwnedPath, fixtureOptions, hashFile, repo } from '../../support/fixture-process.mjs';
-import { CoffObject, DIR32, ExecutableImage, REL32, relocationMask } from './ccpu-link-image.mjs';
+import { CoffObject, DIR32, ExecutableImage, REL32, relocationMask } from '../../support/ccpu-link-image.mjs';
 
 const xpRevision = 'a2f6d7c93aa4f11efc51147566d5961c59a8ef89';
 const ccpu = 'softpc.new/base/ccpu386';
@@ -22,8 +22,8 @@ const sha = data => createHash('sha256').update(data).digest('hex').toUpperCase(
 const numbers = values => [...values].sort((a, b) => a - b);
 const symbolFor = name => '_' + name.toUpperCase();
 const checker = hashFile(fileURLToPath(import.meta.url));
-const parser = hashFile(fileURLToPath(new URL('./ccpu-link-image.mjs', import.meta.url)));
-const peParser = hashFile(fileURLToPath(new URL('./pe-image.mjs', import.meta.url)));
+const parser = hashFile(fileURLToPath(new URL('../../support/ccpu-link-image.mjs', import.meta.url)));
+const peParser = hashFile(fileURLToPath(new URL('../../support/pe-image.mjs', import.meta.url)));
 
 function unique(image, body, mask, label) {
     const matches = image.find(body, mask);

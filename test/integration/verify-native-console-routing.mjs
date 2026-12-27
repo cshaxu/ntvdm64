@@ -14,7 +14,7 @@ const observer = fs.realpathSync(Observer);
 const probe = Probe && fs.realpathSync(Probe);
 requirePrivateDesktop(observer, path.join(out, 'environment.txt'));
 const selected = SelectedCases?.split(',');
-assert(Case === 'root-console' || !selected, 'Case selection is only supported for root-console');
+assert(Case !== 'redirection' || !selected, 'Case selection is only supported for root-console');
 const wants = name => !selected || selected.includes(name);
 const fixtures = [];
 function fixture(value, kind) {
@@ -38,7 +38,7 @@ await withPhysicalRuntimeStage(PackageRoot, observer, async (root, bin) => {
         delete env.MVDM_OBSERVER_OWN_JOB; // Check natural retirement before cleanup.
         await verifyRootConsole({ root, bin, run16, env });
     } else {
-        await verifyRedirection({ bin, run16, system32, env });
+        await verifyRedirection({ run16, system32, env });
     }
 }, { retireOwnedUsers: true, testFiles: fixtures, testBesideBinary: fixtures.length > 0 });
 writeJson(path.join(out, 'result.json'), results);
@@ -66,6 +66,7 @@ async function verifyHostRoot({ root, bin, run16, env }) {
         ['dos-native', [command, '/c', 'HROOT.EXE']],
         ['nested-dos-native', [command, '/c', 'COMMAND.COM', '/c', 'HROOT.EXE']]
     ]) {
+        if (!wants(name)) continue;
         const host = path.join(out, name + '.host.txt');
         const { screen } = await observe(name, run16, cwd, [...args, '--observation-timeout-ms', '20000'],
             { ...env, MVDM_OBSERVER_SHORT_HISTORY: '1', HOST_ROOT_REPORT: host, NtvdmSystemRoot: 'C:\\wrong-root' }, 30000, 0);
@@ -80,20 +81,24 @@ async function verifyHostRoot({ root, bin, run16, env }) {
     }
 }
 
-async function verifyRedirection({ bin, run16, system32, env }) {
+async function verifyRedirection({ run16, system32, env }) {
     const file = path.join(out, 'redirect.txt');
     const pipe = path.join(out, 'pipe.txt');
     const ver = path.join(out, 'ver.txt');
-    const launcher = '"' + run16 + '"';
+    // CMD starts outside RUN16. Use the staged PATH after the absolute launch
+    // and type relative filenames from the isolated evidence directory.
+    // Keep the echoed command on one row so the observer can acknowledge it.
+    Object.assign(env, { PROMPT: '$N:$G', R16: run16, MVDM_OBSERVER_MILESTONE_INPUT: '1' });
+    const launcher = 'run16 --id=' + process.pid;
     const commands = [
-        launcher + ' cmd /d /c echo REDIRECT-ONE > "' + file + '"',
-        launcher + ' cmd /d /c echo APPEND-TWO >> "' + file + '"',
-        launcher + ' cmd /d /c echo PIPE-THREE | findstr PIPE-THREE > "' + pipe + '"',
-        launcher + ' cmd /c ver > "' + ver + '"',
+        '"%R16%" --id=' + process.pid + ' cmd /d /c echo REDIRECT-ONE > "redirect.txt"',
+        launcher + ' cmd /d /c echo APPEND-TWO >> "redirect.txt"',
+        launcher + ' cmd /d /c echo PIPE-THREE | findstr PIPE-THREE > "pipe.txt"',
+        launcher + ' cmd /c ver > "ver.txt"',
         'exit /b 23'
     ];
     const text = commands.join('\r') + '\r';
-    await observe('redirection', path.join(system32, 'cmd.exe'), bin,
+    await observe('redirection', path.join(system32, 'cmd.exe'), out,
         ['/d', '/k', '--observe-console-input-text', text, '--observe-console-line-delay-ms', '1800', '--observation-timeout-ms', '35000'],
         env, 45000 + 100 * text.length + 1800 * commands.length, 23);
     assert.match(fs.readFileSync(file, 'utf8'), /REDIRECT-ONE\s+APPEND-TWO/);
@@ -119,14 +124,18 @@ async function verifyRootConsole({ root, bin, run16, env }) {
         { name: 'history', args: ['cmd.exe', '/d', '/c', 'echo ROOT-HISTORY-OK & exit /b 19'], exit: 19, marker: 'ROOT-HISTORY-OK' },
         { name: 'gui-boundary', args: ['cmd.exe', '/d', '/c', batch('frontend-gui-boundary'), run16, gui, path.join(out, 'gui-output.txt')],
             exit: 37, marker: 'GUI-NO-FRONTEND-CAPABILITY' },
-        { name: 'gui-segments', args: ['cmd.exe', '/d', '/c', batch('frontend-segments'), run16, gui, identity, path.join(out, 'gui-segments.txt')],
+        { name: 'gui-segments', args: ['cmd.exe', '/d', '/c', batch('frontend-segments'), run16, gui, identity,
+            path.join(out, 'gui-segments-output.txt'), String(process.pid)],
             exit: 37, marker: 'GUI-NO-FRONTEND-CAPABILITY' }
     ];
     assert(!selected || selected.every(name => cases.some(test => test.name === name)), 'Unknown root Console case');
     for (const test of cases.filter(test => wants(test.name))) {
         const { name, args, input, exit, marker } = test;
         const observerArgs = ['--observation-timeout-ms', '20000'];
-        if (input) observerArgs.push('--observe-console-input-text', input);
+        if (input) {
+            env.MVDM_OBSERVER_MILESTONE_INPUT = '1';
+            observerArgs.push('--observe-console-input-text', input, '--observe-console-line-delay-ms', '1500');
+        } else delete env.MVDM_OBSERVER_MILESTONE_INPUT;
         const caseEnv = name === 'history' ? { ...env, MVDM_OBSERVER_SHORT_HISTORY: '1' } : env;
         const { screen, fields } = await observe(name, run16, root, [...observerArgs, ...args], caseEnv, 30000 + 100 * (input?.length ?? 0), exit);
         assert(screen.includes(marker), 'Missing visible marker: ' + name);

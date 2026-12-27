@@ -47,7 +47,7 @@ static DWORD ntsrv_exe_serve(void)
 
 int main(int argc,char **argv)
 {
-    RPC_IF_HANDLE api=Server_vdm_service_v83_0_s_ifspec;
+    RPC_IF_HANDLE api=Server_vdm_service_v84_0_s_ifspec;
     if(argc!=2 || !common_base_srv_broker_parse_startup_id(argv[1]))return ERROR_INVALID_PARAMETER;
     if(!common_base_srv_broker_rpc_capture_scope(&ntsrv_exe_rpc_scope))return GetLastError();
     DWORD error=RpcServerUseProtseqEpW((RPC_WSTR)L"ncalrpc",RPC_C_PROTSEQ_MAX_REQS_DEFAULT,

@@ -8,6 +8,8 @@
  */
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
+#include <bcrypt.h>
+#pragma comment(lib,"bcrypt.lib")
 #include <mmsystem.h>
 #include "common/base-srv/scope_interface.h"
 #include <tlhelp32.h>
@@ -1369,6 +1371,7 @@ static BOOL roundtrip_return(const char *install,const char *report_path)
     return fclose(report)==0;
 }
 static BOOL milestone_input;
+static BOOL caps_echo_rejected;
 static unsigned milestone_waits;
 static ULONGLONG milestone_wait_ms;
 
@@ -1400,6 +1403,14 @@ static BOOL wait_input_milestone(HANDLE output, const char *echo,
             (!echo || observer_prompt_echo(&view, echo)) &&
             (!contains || observer_view_contains(&view, contains)) &&
             (!absent || !observer_view_contains(&view, absent))) { completed = TRUE; break; }
+            /* A committed wrong-case line is decisive only after the ordinary
+             * exact matcher rejected it. Partial or stale input must still wait. */
+            if (window && echo && !strcmp(echo, "ver") &&
+                GetEnvironmentVariableA("MVDM_OBSERVER_WINDOW_CAPS_DIAGNOSTIC", NULL, 0) &&
+                observer_prompt_echo(&view, "VER")) {
+                caps_echo_rejected = TRUE;
+                break;
+            }
         }
         /* Observation cadence, not unconditional keyboard/command delay. */
         if (scripted_target_process) {
@@ -1430,6 +1441,8 @@ static BOOL write_console_input_text(HANDLE input, const char *text, DWORD line_
     char echo[OBSERVER_TEXT_COLUMNS + 1] = {0};
     unsigned echoed = 0;
     BOOL observed = milestone_input && line_delay_ms != 0;
+    BOOL typeahead = !line_delay_ms && GetEnvironmentVariableA("MVDM_OBSERVER_TYPEAHEAD",NULL,0);
+    unsigned burst = 0;
     char prefix[64];
     DWORD rounds=report ? GetEnvironmentVariableA("MVDM_OBSERVER_ROUND_PREFIX",prefix,sizeof(prefix)) : 0;
     if(rounds>=sizeof(prefix))return FALSE;
@@ -1513,13 +1526,22 @@ static BOOL write_console_input_text(HANDLE input, const char *text, DWORD line_
         if (observed) {
             if (character == '\r') {
                 BOOL editor = !_stricmp(echo,"edit") || !_stricmp(echo,"edit.com");
+                BOOL native_editor = cursor[1] == '\x11';
+                /* The first-line event below holds a live guest open. Only
+                 * after its release can that command return to the prompt. */
+                BOOL gated = !line && report && GetEnvironmentVariableA(
+                    "MVDM_OBSERVER_AFTER_FIRST_LINE_EVENT",NULL,0);
                 /* Preserve application readiness even for the final line.
                  * Only the final ordinary prompt belongs to the outer wait;
                  * intermediate commands still acknowledge before more input. */
-                if (!echoed || ((cursor[1] || editor) && !wait_input_milestone(output,
-                    editor ? NULL : "", editor ? "Untitled" : NULL, NULL,
-                    !editor))) return FALSE;
+                if (!echoed || ((cursor[1] || editor) && !gated && !wait_input_milestone(output,
+                    editor || native_editor ? NULL : "",
+                    native_editor ? "[UTF-8]" : editor ? "Untitled" : NULL, NULL,
+                    !editor && !native_editor))) return FALSE;
                 echoed = 0; echo[0] = 0;
+            } else if (character == '\x11') {
+                if (!wait_input_milestone(output,"",NULL,NULL,FALSE)) return FALSE;
+                echoed = 1; /* Ctrl+Q returns to CMD without echoing. */
             } else {
                 if (echoed >= OBSERVER_TEXT_COLUMNS || (unsigned char)character < 32) return FALSE;
                 echo[echoed++] = character; echo[echoed] = 0;
@@ -1530,9 +1552,14 @@ static BOOL write_console_input_text(HANDLE input, const char *text, DWORD line_
                     !wait_input_milestone(output,echo,NULL,NULL,FALSE)) return FALSE;
             }
         } else {
-            /* Explicit zero-delay/typeahead and diagnostic sequences retain
-             * their original policy; do not serialize their consumption. */
-            if (!milestone_input || report) Sleep(OBSERVATION_KEY_EVENT_INTERVAL_MS);
+            /* Typeahead sends pairs without waiting for a prompt, including
+             * across worker transitions. Keep a snapshot for every Enter. */
+            if (typeahead) {
+                if (++burst == 2 || character == '\r') {
+                    Sleep(OBSERVATION_KEY_EVENT_INTERVAL_MS);
+                    burst = 0;
+                }
+            } else if (!milestone_input || report) Sleep(OBSERVATION_KEY_EVENT_INTERVAL_MS);
             if (character == '\r' && line_delay_ms) Sleep(line_delay_ms);
         }
         if (character == '\r' && report) {
@@ -1902,7 +1929,12 @@ static int private_desktop_observer(void)
     startup.dwFlags = STARTF_USESHOWWINDOW;
     startup.wShowWindow = SW_HIDE;
     SetEnvironmentVariableA("MVDM_OBSERVER_PRIVATE_DESKTOP", NULL);
-    if (CreateProcessA(NULL, command, NULL, NULL, FALSE, CREATE_NEW_CONSOLE,
+    /* The regular child allocates its own conhost after joining the job.
+     * Only early or externally managed paths skip that allocation. */
+    DWORD flags = GetEnvironmentVariableA("MVDM_OBSERVER_CLIPBOARD_ACCESS_PROBE", NULL, 0) ||
+                  GetEnvironmentVariableA("MVDM_OBSERVER_OWNED_PTY", NULL, 0)
+                  ? CREATE_NEW_CONSOLE : DETACHED_PROCESS;
+    if (CreateProcessA(NULL, command, NULL, NULL, FALSE, flags,
                        NULL, NULL, &startup, &child)) {
         CloseHandle(child.hThread);
         /* The nested private-desktop controller must outlive the bounded
@@ -2100,8 +2132,29 @@ done:
     if(fclose(report)!=0)ok=FALSE;return ok;
 }
 
+/* Match check-nesticle-frames.mjs before sending the next Escape. Ignore
+ * the animated cursor and sample the same unscaled menu glyphs. */
+static BOOL observer_menu_matches(const observed_window_frame *frame,const lib_u32 *pixels,BOOL hidden)
+{
+    static const BYTE menu[]={
+        0x23,0xcc,0x9e,0x02,0xd7,0xf6,0x82,0xbd,0x99,0x63,0xa2,0xe8,0x5a,0x48,0x63,0xc9,
+        0x2c,0x09,0x96,0x7f,0x8b,0x7a,0x6b,0x6f,0xcc,0x1e,0x0d,0x4d,0x75,0xa3,0xee,0xae
+    };
+    BYTE mask[8*160],digest[sizeof(menu)];
+    lib_size scale=frame->graphics.width/320;
+    if(!scale || frame->graphics.width!=scale*320 || frame->graphics.height!=scale*200)return FALSE;
+    for(lib_size y=0;y<8;++y)for(lib_size x=40;x<200;++x) {
+        lib_u32 c=pixels[(y*frame->graphics.stride+x)*scale];
+        BYTE lit=(BYTE)(((c>>16)&255)>120 && ((c>>8)&255)>120 && (c&255)>120);
+        if(hidden && lit)return FALSE;
+        mask[y*160+x-40]=lit;
+    }
+    return hidden || (BCryptHash(BCRYPT_SHA256_ALG_HANDLE,NULL,0,mask,sizeof(mask),digest,sizeof(digest))==0 &&
+        !memcmp(digest,menu,sizeof(menu)));
+}
+
 /* Capture the actual pinned Window graphics frame, never a parked Console. */
-static BOOL observer_capture_window_graphics(const char *prefix,const char *suffix)
+static BOOL observer_capture_window_frame(const char *prefix,const char *suffix,const BOOL *menu_hidden)
 {
     HWND window=find_scripted_window(); DWORD pid=0; HANDLE process=NULL;
     observed_window_frame first,second; lib_u32 *pixels=NULL,*verify;
@@ -2112,6 +2165,7 @@ static BOOL observer_capture_window_graphics(const char *prefix,const char *suff
     if(!observer_window_frame_read(process,window,&first))goto done;
     if(first.frame.text) {
         kvm_types_text_cell *cells=NULL,*check; lib_size text_bytes; BOOL captured=FALSE;
+        if(menu_hidden)goto done;
         if(kvm_base_frame_extent(first.text.text_columns,first.text.text_rows,first.text.stride,
             sizeof(*cells),&text_bytes)!=LIB_STATUS_OK || text_bytes>64u*1024u*1024u ||
             first.text.capacity<text_bytes/sizeof(*cells) || !(cells=malloc(text_bytes*2)))goto done;
@@ -2138,6 +2192,7 @@ static BOOL observer_capture_window_graphics(const char *prefix,const char *suff
         !observer_read_bytes(process,first.graphics.pixels,verify,bytes) ||
         memcmp(pixels,verify,bytes) || !observer_window_frame_read(process,window,&second) ||
         memcmp(&first,&second,sizeof(first)))goto done;
+    if(menu_hidden && !observer_menu_matches(&first,pixels,*menu_hidden))goto done;
     if(snprintf(path,sizeof(path),"%s.%s.ppm",prefix,suffix)<0 || !(out=fopen(path,"wb")))goto done;
     fprintf(out,"P6\n%u %u\n255\n",first.graphics.width,first.graphics.height);
     for(lib_u32 y=0;y<first.graphics.height;++y)for(lib_u32 x=0;x<first.graphics.width;++x) {
@@ -2148,6 +2203,11 @@ static BOOL observer_capture_window_graphics(const char *prefix,const char *suff
 done:
     if(out && fclose(out)!=0)ok=FALSE;
     free(pixels);CloseHandle(process);return ok;
+}
+
+static BOOL observer_capture_window_graphics(const char *prefix,const char *suffix)
+{
+    return observer_capture_window_frame(prefix,suffix,NULL);
 }
 
 /* Opt-in graphics startup witness on the observer's private desktop. Reuse
@@ -2180,11 +2240,11 @@ static BOOL observer_graphics_escape_witness(const char *launcher,const char *re
     keys[1]=keys[0];keys[1].Event.KeyEvent.bKeyDown=FALSE;
     for(phase=0;phase<3;++phase) {
         ULONGLONG deadline;
+        BOOL hidden=phase==1;
         if(phase && !write_window_key_records(keys,2))return FALSE;
-        if(phase)Sleep(500); /* Test input pacing, not a product wait. */
-        deadline=GetTickCount64()+2000;
+        deadline=GetTickCount64()+(phase ? 2500 : 2000);
         do {
-            ok=observer_capture_window_graphics(report,suffixes[phase]);
+            ok=observer_capture_window_frame(report,suffixes[phase],&hidden);
             if(!ok)Sleep(25);
         }while(!ok && GetTickCount64()<deadline);
         if(!ok)return FALSE;
@@ -2362,7 +2422,7 @@ static BOOL owned_test_stage(const WCHAR *directory)
 {
     WCHAR marker[MAX_PATH];
     DWORD attributes;
-    const WCHAR prefix[] = L"O:\\tmp\\n64\\";
+    const WCHAR prefix[] = L"Z:\\ntvdm64\\";
     const size_t length = ARRAYSIZE(prefix) - 1;
     if (wcslen(directory) != length + 1 || _wcsnicmp(directory, prefix, length) ||
             wcsspn(directory + length, L"0123456789abcdefABCDEF") != 1) return FALSE;
@@ -2376,8 +2436,12 @@ static BOOL owned_test_stage(const WCHAR *directory)
 }
 
 /* Test-only broker discovery. Unknown paths remain conflicts for the caller. */
-static int observe_package_processes(const char *root, BOOL retire)
+enum package_query { LIST_USERS, REQUIRE_EMPTY, RETIRE_USERS, FIND_WORKERS, LIST_FRONTENDS };
+
+static int observe_package_processes(const char *root, enum package_query query)
 {
+    BOOL retire = query == RETIRE_USERS;
+    BOOL found = FALSE;
     PROCESSENTRY32W entry;
     HANDLE list = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
     DWORD error;
@@ -2407,6 +2471,8 @@ static int observe_package_processes(const char *root, BOOL retire)
         WCHAR image[32768];
         char utf8[sizeof(image) * 2];
         DWORD size = ARRAYSIZE(image);
+        if (query == LIST_FRONTENDS && _wcsicmp(entry.szExeFile, L"ntcon.exe")) continue;
+        if (query == FIND_WORKERS && _wcsicmp(entry.szExeFile, L"ntvdm.exe")) continue;
         if (!root && _wcsicmp(entry.szExeFile, L"ntsrv.exe")) continue;
         if (retire && _wcsicmp(entry.szExeFile, L"ntsrv.exe") &&
                 _wcsicmp(entry.szExeFile, L"ntvdm.exe") && _wcsicmp(entry.szExeFile, L"ntcon.exe") &&
@@ -2423,6 +2489,12 @@ static int observe_package_processes(const char *root, BOOL retire)
                 (!root || (!_wcsnicmp(image, directory, root_length) && image[root_length] == L'\\'))) {
                 if (!WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS, image, -1, utf8, sizeof(utf8), NULL, NULL))
                     utf8[0] = 0;
+                if (query == FIND_WORKERS && _wcsicmp(image + root_length, L"\\ntvdm.exe")) {
+                    CloseHandle(process);
+                    continue;
+                }
+                found = TRUE;
+                if (query == REQUIRE_EMPTY) failure = TRUE;
                 if (retire) {
                     const WCHAR *name = image + root_length + 1;
                     if (!_wcsnicmp(name, L"system32\\", 9)) name += 9;
@@ -2440,7 +2512,8 @@ static int observe_package_processes(const char *root, BOOL retire)
     } while (Process32NextW(list, &entry));
     error = GetLastError();
     CloseHandle(list);
-    return error == ERROR_NO_MORE_FILES && !failure && !ferror(stdout) ? 0 : 1;
+    if (error != ERROR_NO_MORE_FILES || failure || ferror(stdout)) return 1;
+    return query == FIND_WORKERS && !found ? 2 : 0;
 }
 
 static int observe_worker_module(const char *pid_text, const char *worker, const char *module_path)
@@ -2883,6 +2956,26 @@ static int control_test_input_event(const char *name)
     return result;
 }
 
+static int require_free_instance(const char *id, const char *root)
+{
+    common_base_srv_broker_rpc_scope scope;
+    RPC_WSTR endpoint=NULL;
+    RPC_BINDING_HANDLE binding=NULL;
+    common_base_srv_broker_run16_id=strtoul(id,NULL,10);
+    if(!common_base_srv_broker_run16_id || !common_base_srv_broker_rpc_capture_scope(&scope))return 1;
+    if(RpcStringBindingComposeW(NULL,(RPC_WSTR)L"ncalrpc",NULL,
+        (RPC_WSTR)scope.endpoint,NULL,&endpoint))return 1;
+    RPC_STATUS status=RpcBindingFromStringBindingW(endpoint,&binding);
+    RpcStringFreeW(&endpoint);
+    if(status)return 1;
+    status=RpcMgmtIsServerListening(binding);
+    RpcBindingFree(&binding);
+    if (status == RPC_S_NOT_LISTENING || status == RPC_S_SERVER_UNAVAILABLE)
+        return root ? observe_package_processes(root, REQUIRE_EMPTY) : 0;
+    fprintf(stderr,"Instance %lu RPC status %ld\n",common_base_srv_broker_run16_id,status);
+    return 1;
+}
+
 int main(int argc, char **argv)
 {
     command_exit_capture command_capture = {0};
@@ -2979,25 +3072,14 @@ int main(int argc, char **argv)
     BOOL own_job = FALSE;
     BOOL dedicated_console = FALSE;
 
-    if (argc == 3 && !strcmp(argv[1], "--require-free-instance")) {
-        common_base_srv_broker_rpc_scope scope;
-        RPC_WSTR endpoint=NULL;
-        RPC_BINDING_HANDLE binding=NULL;
-        common_base_srv_broker_run16_id=strtoul(argv[2],NULL,10);
-        if(!common_base_srv_broker_run16_id || !common_base_srv_broker_rpc_capture_scope(&scope))return 1;
-        if(RpcStringBindingComposeW(NULL,(RPC_WSTR)L"ncalrpc",NULL,
-            (RPC_WSTR)scope.endpoint,NULL,&endpoint))return 1;
-        RPC_STATUS status=RpcBindingFromStringBindingW(endpoint,&binding);
-        RpcStringFreeW(&endpoint);
-        if(status)return 1;
-        status=RpcMgmtIsServerListening(binding);
-        RpcBindingFree(&binding);
-        if(status==RPC_S_NOT_LISTENING || status==RPC_S_SERVER_UNAVAILABLE)return 0;
-        fprintf(stderr,"Instance %lu RPC status %ld\n",common_base_srv_broker_run16_id,status);
-        return 1;
+    if (argc == 5 && !strcmp(argv[1], "--retire-package-users") && !strcmp(argv[3], "--verify-empty")) {
+        if (observe_package_processes(argv[2], RETIRE_USERS)) return 1;
+        return require_free_instance(argv[4], argv[2]);
     }
+    if ((argc == 3 || argc == 4) && !strcmp(argv[1], "--require-free-instance"))
+        return require_free_instance(argv[2], argv[3]);
     if (argc == 2 && strcmp(argv[1], "--package-brokers") == 0)
-        return observe_package_processes(NULL, FALSE);
+        return observe_package_processes(NULL, LIST_USERS);
     if ((argc == 6 || argc == 7) && strcmp(argv[1], "--stop-exact-package-process") == 0)
         return stop_exact_package_process(argv[2], argv[3], argv[4], argv[5], argc == 7 ? argv[6] : NULL);
     if ((argc == 4 || argc == 5) && strcmp(argv[1], "--wait-exact-process-exit") == 0)
@@ -3010,12 +3092,34 @@ int main(int argc, char **argv)
         return hold_test_event_group(argv[2], argc - 3, argv + 3);
     if (argc == 3 && strcmp(argv[1], "--control-test-input-event") == 0)
         return control_test_input_event(argv[2]);
+    if (argc == 3 && !strcmp(argv[1], "--find-workers")) {
+        /* Bound a single discovery burst. The caller owns launch completion and deadline. */
+        ULONGLONG end = GetTickCount64() + 500;
+        for (;;) {
+            int status = observe_package_processes(argv[2], FIND_WORKERS);
+            if (status != 2) return status;
+            if (GetTickCount64() >= end) return 0;
+            Sleep(50);
+        }
+    }
+    if (argc == 4 && !strcmp(argv[1], "--watch-frontends")) {
+        HANDLE owner = OpenProcess(SYNCHRONIZE, FALSE, strtoul(argv[3], NULL, 10));
+        DWORD status = WAIT_FAILED;
+        if (!owner) return 1;
+        while (!observe_package_processes(argv[2], LIST_FRONTENDS)) {
+            status = WaitForSingleObject(owner, 100);
+            if (status != WAIT_TIMEOUT) break;
+        }
+        CloseHandle(owner);
+        return status == WAIT_OBJECT_0 ? 0 : 1;
+    }
     if (argc == 3 && strcmp(argv[1], "--package-users") == 0)
-        return observe_package_processes(argv[2], FALSE);
+        return observe_package_processes(argv[2], LIST_USERS);
     if (argc == 5 && strcmp(argv[1], "--observe-worker-module") == 0)
         return observe_worker_module(argv[2], argv[3], argv[4]);
-    if (argc == 3 && strcmp(argv[1], "--retire-package-users") == 0)
-        return observe_package_processes(argv[2], TRUE);
+    if ((argc == 3 || (argc == 4 && !strcmp(argv[3], "--verify-empty"))) && !strcmp(argv[1], "--retire-package-users"))
+        return observe_package_processes(argv[2], RETIRE_USERS) ||
+            (argc == 4 && observe_package_processes(argv[2], REQUIRE_EMPTY));
     if (argc == 8 && strcmp(argv[1], "--hold-test-session") == 0) {
         DWORD pid[3];
         for (unsigned index = 0; index < ARRAYSIZE(pid); ++index) {
@@ -3089,7 +3193,8 @@ int main(int argc, char **argv)
      * CONOUT$ handles but no HWND, which is deliberately not a valid product
      * frontend.  Always detach first, including the ordinary interactive
      * case, so every observation has the same isolated conhost baseline. */
-    if(!GetEnvironmentVariableA("MVDM_OBSERVER_OWNED_PTY",NULL,0)) {
+    BOOL owned_pty = GetEnvironmentVariableA("MVDM_OBSERVER_OWNED_PTY",NULL,0) != 0;
+    if (!owned_pty) {
         (void)FreeConsole();
         if (!AllocConsole()) return 65;
     } else {
@@ -3117,7 +3222,9 @@ int main(int argc, char **argv)
            !SetConsoleMode(input,initial_mode|ENABLE_MOUSE_INPUT))return 66;
     }
 
-    clear_console(output);
+    /* AllocConsole just created an empty buffer. Only the supplied PTY
+     * can have previous output. Input is flushed independently below. */
+    if (owned_pty) clear_console(output);
     /* A private desktop can inherit a 53x15 Console even though Setup's
      * original text UI has choices on rows 16--24.  The opt-in setup fixture
      * establishes a conventional 80x25 surface before the child inherits
@@ -4296,12 +4403,17 @@ managed_close_done: ;
     }
     observation_wait_ms = observation_elapsed_ms >= observation_timeout_ms ? 0u :
         observation_timeout_ms - observation_elapsed_ms;
-    wait_status = WaitForSingleObject(child.hProcess, observation_wait_ms);
+    wait_status = WaitForSingleObject(child.hProcess, caps_echo_rejected ? 0 : observation_wait_ms);
     record_performance("direct-completion", "run16 receipt/exit", 0,
         wait_status == WAIT_OBJECT_0);
     if(mouse_burst_started)mouse_burst_elapsed=(DWORD)(GetTickCount64()-mouse_burst_started);
     capture_process_image(child.dwProcessId, &image_identity);
-    if (wait_status == WAIT_TIMEOUT) {
+    /* The launcher must still be waiting for Enter, within the original
+     * observation budget. Cancel this owned root without reporting a timeout. */
+    if (caps_echo_rejected && observation_wait_ms && wait_status == WAIT_TIMEOUT) {
+        if (!TerminateProcess(child.hProcess, ERROR_CANCELLED) ||
+            WaitForSingleObject(child.hProcess, 1000) != WAIT_OBJECT_0) report_failed = 1;
+    } else if (wait_status == WAIT_TIMEOUT) {
         if(GetEnvironmentVariableA("MVDM_OBSERVER_GRAPHICS_ESCAPE_WITNESS",NULL,0)) {
             char witness[MAX_PATH];FILE *record;
             BOOL ok=observer_graphics_escape_witness(argv[1],argv[3]);
@@ -4371,7 +4483,8 @@ managed_close_done: ;
     if (fopen_s(&report, argv[3], "wb") == 0 && report != NULL) {
         fprintf(report, "container=%s\n", dedicated_console ? "dedicated-console" : "console-owning-nondebug");
         fprintf(report, "pid=%lu\n", (unsigned long)child.dwProcessId);
-        fprintf(report, "result=%s\n", wait_status == WAIT_TIMEOUT ? "timeout" : "exited");
+        fprintf(report, "result=%s\n", wait_status != WAIT_TIMEOUT ? "exited" :
+            caps_echo_rejected && observation_wait_ms ? "input-rejected" : "timeout");
         fprintf(report, "exit=0x%08lx\n", (unsigned long)exit_code);
         if(mouse_burst_started)fprintf(report,"mouse-burst-to-target-exit-ms=%lu\n",mouse_burst_elapsed);
         fprintf(report,"graphics-handshake=%s\n",graphics_handshake ?
@@ -4465,6 +4578,13 @@ managed_close_done: ;
             if (scripted_console_input_next6_marker)
                 fprintf(report, "scripted-console-input-next6-ready=%s\n",
                     scripted_console_input_next6_ready ? "yes" : "no");
+            if (scripted_console_input_remaining_known && scripted_console_input_remaining) {
+                INPUT_RECORD events[32];
+                DWORD count;
+                if (PeekConsoleInputW(input, events, ARRAYSIZE(events), &count))
+                    for (DWORD i = 0; i < count; ++i)
+                        fprintf(report, "remaining-event=%u\n", (unsigned)events[i].EventType);
+            }
             if (scripted_console_input_remaining_known)
                 fprintf(report, "scripted-console-input-remaining=%lu\n",
                         (unsigned long)scripted_console_input_remaining);

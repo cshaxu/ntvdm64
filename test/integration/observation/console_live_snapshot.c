@@ -37,6 +37,37 @@ static BOOL type_setup_keys(const char *text)
     return ok;
 }
 
+/* Observe one complete dialogue on the observer's fixed 80x25 Console.
+ * Each argument pair describes one prompt and its single reply. */
+static int setup_dialog(FILE *log, int count, char **steps)
+{
+    char frame[80*25+1], previous[80*25+1]="";
+    ULONGLONG start=GetTickCount64();
+    for(int i=0;i<count;i+=2) {
+        while(1) {
+            DWORD n;
+            /* NTCON can replace the active screen buffer during startup. */
+            HANDLE current=CreateFileW(L"CONOUT$",GENERIC_READ,FILE_SHARE_READ|FILE_SHARE_WRITE,
+                NULL,OPEN_EXISTING,0,NULL);
+            if(current==INVALID_HANDLE_VALUE)return 1;
+            BOOL ok=ReadConsoleOutputCharacterA(current,frame,sizeof(frame)-1,(COORD){0,0},&n);
+            CloseHandle(current);
+            if(!ok || n!=sizeof(frame)-1) return 1;
+            for(DWORD k=0;k<n;k++)if(!frame[k])frame[k]=' ';
+            frame[n]=0;
+            if(!memcmp(frame,previous,n) && strstr(frame,steps[i])) break;
+            if(memcmp(frame+23*80,previous+23*80,80) && strstr(frame+23*80,"Copying file"))
+                fprintf(log,"%llu %.80s\n",GetTickCount64()-start,frame+23*80);
+            memcpy(previous,frame,n);
+            Sleep(20);
+        }
+        fprintf(log,"step=%d ms=%llu marker=%s\n",i/2,GetTickCount64()-start,steps[i]);
+        for(int row=0;row<25;row++) fprintf(log,"%.80s\n",frame+80*row);
+        if(fflush(log) || !type_setup_keys(steps[i+1])) return 1;
+    }
+    return 0;
+}
+
 int main(int argc,char **argv)
 {
     HANDLE output;
@@ -49,7 +80,8 @@ int main(int argc,char **argv)
     char *end;
     int result=1;
     size_t total,row,column;
-    if(argc!=3 && !(argc==5 && !strcmp(argv[3],"setup-keys")) && (argc!=4 || (strcmp(argv[3],"refresh-last-row") &&
+    BOOL dialog=argc>=6 && !(argc%2) && !strcmp(argv[3],"setup-dialog");
+    if(!dialog && argc!=3 && !(argc==5 && !strcmp(argv[3],"setup-keys")) && (argc!=4 || (strcmp(argv[3],"refresh-last-row") &&
         strcmp(argv[3],"invalidate-last-row") && strcmp(argv[3],"marker-last-row") &&
         strcmp(argv[3],"vt-clear-replay") && strcmp(argv[3],"vt-refresh") &&
         strcmp(argv[3],"vt-erase-prompt-tail") &&
@@ -60,6 +92,12 @@ int main(int argc,char **argv)
     if(!pid || *end)return 64;
     FreeConsole();
     if(!AttachConsole((DWORD)pid))return 65;
+    if(dialog) {
+        if(fopen_s(&report,argv[2],"wb"))return 1;
+        result=setup_dialog(report,argc-4,argv+4);
+        fclose(report);
+        return result;
+    }
     output=CreateFileW(L"CONOUT$",GENERIC_READ|GENERIC_WRITE,FILE_SHARE_READ|FILE_SHARE_WRITE,
         NULL,OPEN_EXISTING,0,NULL);
     if(output==INVALID_HANDLE_VALUE)return 66;

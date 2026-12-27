@@ -35,10 +35,45 @@ NET_API_STATUS WINAPI non_mvdm_rap_test_fixture_net_free(LPVOID p)
 
 NET_API_STATUS WINAPI non_mvdm_rap_test_fixture_use_get(LPCWSTR server, LPCWSTR name, DWORD level, LPBYTE *out)
 {
-    NON_MVDM_RAP_TEST_CHECK(!server && !wcscmp(name, L"X:") && level <= 1);
     ++non_mvdm_rap_test_calls;
+    NON_MVDM_RAP_TEST_CHECK(!server && level <= 1);
+    if (!wcscmp(name, L"MISSING")) return NERR_UseNotFound;
+    NON_MVDM_RAP_TEST_CHECK(!wcscmp(name, L"X:"));
     *out = level ? (LPBYTE)&non_mvdm_rap_test_use1 : (LPBYTE)&non_mvdm_rap_test_use0;
     return 0;
+}
+
+NET_API_STATUS WINAPI non_mvdm_rap_test_fixture_use_del(LPCWSTR server, LPCWSTR name, DWORD force)
+{
+    ++non_mvdm_rap_test_calls;
+    NON_MVDM_RAP_TEST_CHECK(!server);
+    if (!wcscmp(name, L"X:")) {
+        NON_MVDM_RAP_TEST_CHECK(force == USE_LOTS_OF_FORCE);
+        return NERR_Success;
+    }
+    NON_MVDM_RAP_TEST_CHECK(force == USE_NOFORCE);
+    if (!wcscmp(name, L"MISSING")) return NERR_UseNotFound;
+    NON_MVDM_RAP_TEST_CHECK(!wcscmp(name, non_mvdm_rap_test_use1.ui1_remote));
+    return NERR_Success;
+}
+
+static void non_mvdm_rap_test_use_release(void)
+{
+    XS_PARAMETER_HEADER h = {0};
+    BYTE wire[64] = {0xa5};
+    XS_NET_USE_GET_INFO query = {"MISSING", 0, wire, sizeof(wire), 0};
+    XS_NET_USE_DEL remove = {query.UseName, USE_NOFORCE};
+    non_mvdm_rap_test_calls = non_mvdm_rap_test_frees = 0;
+    NON_MVDM_RAP_TEST_CHECK(!XsNetUseGetInfo(&h, &query, REM16_use_info_0, NULL));
+    NON_MVDM_RAP_TEST_CHECK(h.Status == NERR_UseNotFound && !query.BufLen && wire[0] == 0xa5);
+    h.Status = 0;
+    NON_MVDM_RAP_TEST_CHECK(!XsNetUseDel(&h, &remove, NULL, NULL) && h.Status == NERR_UseNotFound);
+    remove.UseName = "\\\\srv\\\x92\x86";
+    NON_MVDM_RAP_TEST_CHECK(!XsNetUseDel(&h, &remove, NULL, NULL) && !h.Status);
+    remove.UseName = "X:";
+    remove.Force = USE_LOTS_OF_FORCE;
+    NON_MVDM_RAP_TEST_CHECK(!XsNetUseDel(&h, &remove, NULL, NULL) && !h.Status);
+    NON_MVDM_RAP_TEST_CHECK(non_mvdm_rap_test_calls == 4 && !non_mvdm_rap_test_frees);
 }
 
 NET_API_STATUS WINAPI non_mvdm_rap_test_fixture_use_add(LPCWSTR server, DWORD level, LPBYTE data, LPDWORD error)
@@ -247,6 +282,7 @@ int main(void)
     non_mvdm_rap_test_use_roundtrip(0);
     non_mvdm_rap_test_use_roundtrip(1);
     non_mvdm_rap_test_use_optional_fields();
+    non_mvdm_rap_test_use_release();
     non_mvdm_rap_test_service_control();
     non_mvdm_rap_test_workstation(0, 82, 76);
     non_mvdm_rap_test_workstation(1, 92, 86);

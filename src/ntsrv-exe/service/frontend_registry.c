@@ -297,12 +297,15 @@ DWORD ntsrv_exe_base_service_worker_io_checkpoint(NTSRV_EXE_ARGS,DWORD reason,DW
     ntsrv_exe_route_t *r=ntsrv_exe_route_for(c);
     if(!r || !r->root)NTSRV_EXE_DONE(ERROR_ACCESS_DENIED);
     if(r->native_worker){
-        if(reason!=COMMON_PROTOCOL_WORKER_IO_CHECKPOINT_COMPLETE)NTSRV_EXE_DONE(ERROR_ACCESS_DENIED);
+        BOOL empty=reason==COMMON_PROTOCOL_WORKER_IO_CHECKPOINT_EMPTY && !request;
+        BOOL occupied=reason==COMMON_PROTOCOL_WORKER_IO_CHECKPOINT_OCCUPIED;
+        if(!empty && !occupied && reason!=COMMON_PROTOCOL_WORKER_IO_CHECKPOINT_COMPLETE)NTSRV_EXE_DONE(ERROR_ACCESS_DENIED);
         DWORD count=0;BOOL found=FALSE;
         NTSRV_EXE_EACH(ntsrv_exe_base_win32_record,item,c->win32records,link)if(!item->completed){
             ++count;if(item->request==request)found=TRUE;
         }
-        if(!found)NTSRV_EXE_DONE(ERROR_INVALID_STATE);
+        if(!empty && !found)NTSRV_EXE_DONE(ERROR_INVALID_STATE);
+        if(occupied || (empty && count))NTSRV_EXE_DONE(0);
         /* The native target may exit while its nested DOS child owns I/O. */
         if(count>1 || r!=r->root->io_route)NTSRV_EXE_DONE(0);
     }else if(reason!=COMMON_PROTOCOL_WORKER_IO_CHECKPOINT_PAUSE || r!=r->root->io_route)NTSRV_EXE_DONE(ERROR_ACCESS_DENIED);

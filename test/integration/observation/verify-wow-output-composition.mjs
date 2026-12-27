@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { hashFile, repo } from '../../support/fixture-process.mjs';
-import { verifyWowRegistration } from './verify-wow32-registration-surface.mjs';
+import { verifyWowRegistration } from '../../support/verify-wow32-registration-surface.mjs';
 
 const { values } = parseArgs({ options: {
     'build-root': { type: 'string', default: 'build/.ninja/msvc-x86-release/wow32' },

@@ -11,8 +11,8 @@ remain separate and unchanged by this experiment.
 
 Sources: [driver](../../../src/addon/win3x-drv/sftcon-sys/sftcon.asm),
 [contract](../../../src/addon/win3x-drv/sftcon-sys/README.md),
-[DOS probe](../../../test/integration/sftcon_probe.asm),
-[current SFTCON verifier](../../../test/integration/verify-sftcon.mjs).
+`test/integration/sftcon_probe.asm` (fe9c5acb87),
+`test/integration/verify-sftcon.mjs` (fe9c5acb87).
 
 The source links above are repository-relative from this evidence directory;
 the source provenance is independent project authorship, with ABI research

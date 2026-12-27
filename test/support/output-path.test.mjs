@@ -2,17 +2,51 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { once } from 'node:events';
-import { buildOwnedPath, checkedPath, claim, scratchDirectory } from './output-path.mjs';
-import { repo, runOwned } from './fixture-process.mjs';
+import { buildOwnedPath, checkedPath, claim, scratchDirectory, shortScratch } from './output-path.mjs';
+import { capturedTool, repo, runOwned, withScratchDirectory } from './fixture-process.mjs';
 import { freshGuestProbePath, guestWindowsPath, removeGuestProbeCopy } from '../integration/prepare-guest-probe-copy.mjs';
-import { stagePackage, parkPackage } from '../integration/observation/stage-package.mjs';
+import { stagePackage, resetPackage, parkPackage } from '../integration/observation/stage-package.mjs';
+
+test('temp.ini rejects missing, redirected and over-budget outputs before creating scratch', () =>
+    withScratchDirectory('quota-check', cwd => {
+        const tools = path.join(cwd, 'tools/build');
+        fs.mkdirSync(tools, { recursive: true });
+        for (const file of ['OutputPath.cmake', 'TempPolicy.cmake'])
+            fs.copyFileSync(path.join(repo, 'tools/build', file), path.join(tools, file));
+        const scratch = path.join(cwd, 'scratch/current');
+        const ini = path.join(cwd, 'temp.ini');
+        const check = (...options) => spawnSync('cmake', [...options, '-P', 'tools/build/OutputPath.cmake'], {
+            cwd, ...capturedTool, encoding: 'utf8', env: { ...process.env, TMP: scratch }
+        });
+        assert.match(check().stderr, /Missing or linked temp.ini/);
+        for (const key of ['../other\nMaxMB=1', 'Z:/ntvdm64\nMaxMB=0', 'Z:/ntvdm64\nMaxMB=1.5', 'Z:/ntvdm64\nMaxMB=1\nMaxMB=2']) {
+            fs.writeFileSync(ini, '[temp]\nPath=' + key + '\n');
+            assert.match(check().stderr, /Bad temp.ini/);
+        }
+        fs.writeFileSync(ini, '[temp]\nPath=Z:/ntvdm64\nMaxMB=1\n');
+        fs.mkdirSync(path.join(cwd, 'build'));
+        const stray = path.join(cwd,'build/stray.log');
+        fs.writeFileSync(stray, 'keep');
+        assert.match(check().stderr, /Non-cache build entry/);
+        fs.unlinkSync(stray);
+        for (const name of ['Fixtures', '.Tools', '.NINJA', '.ccache']) {
+            const file = path.join(shortScratch, name, 'probe');
+            assert.throws(() => checkedPath(file), /Read-only build inputs|Protected inputs/);
+            assert.match(check('-DRECEIPT=' + file).stderr, /Protected input root/);
+        }
+        fs.mkdirSync(path.join(cwd, 'scratch/nested'), { recursive: true });
+        fs.writeFileSync(path.join(cwd, 'scratch/a'), Buffer.alloc(500000));
+        fs.writeFileSync(path.join(cwd, 'scratch/nested/b'), Buffer.alloc(500001));
+        assert.match(check().stderr.replace(/\s+/g, ' '), /1000001 bytes, over 1 MB/);
+        assert(!fs.existsSync(scratch));
+    }));
 
 test('output scope rejects escape, cache pollution, junctions and hard links before writing', async () => {
     const root = scratchDirectory('path-check');
     try {
-        for (const file of ['O:/tmp/other', 'O:/tmp/n64/../other', path.join(repo, 'src/probe'),
+        for (const file of ['O:/tmp/other', 'Z:/ntvdm64/../other', path.join(repo, 'src/probe'),
             path.join(root, 'NUL.txt'), path.join(root, 'result:stream'), path.join(root, 'result.')])
             assert.throws(() => checkedPath(file));
         assert.throws(() => buildOwnedPath(path.join(repo, 'build/.ninja/foreign')));
@@ -45,7 +79,7 @@ test('early Windows installs use fixed names, decimal concurrency and immediate 
     const task = scratchDirectory('early-windows-check');
     try {
         for (const version of ['101', '203', '30', '31']) {
-            const base = path.resolve('O:/tmp/n64/w' + version);
+            const base = path.resolve('Z:/ntvdm64/w' + version);
             const slots = [];
             try {
                 for (let i = 0; i <= (version === '101' ? 10 : 1); i++) {
@@ -124,7 +158,7 @@ test('Win95, Win98 and Me reserve independent C: roots and preserve DOS paths', 
             try {
                 assert.equal(guestWindowsPath(first), 'C:\\WINDOWS');
                 assert.equal(guestWindowsPath(second), 'C:\\WINDOWS');
-                assert.equal(path.dirname(path.dirname(first)).toLowerCase(), 'o:\\tmp\\n64');
+                assert.equal(path.dirname(path.dirname(first)).toLowerCase(), 'z:\\ntvdm64');
                 assert(path.basename(path.dirname(first)).startsWith(name));
                 assert.notEqual(first, second);
                 removeGuestProbeCopy(first, task, win);
@@ -144,14 +178,21 @@ test('a new runtime overwrites matching files in place and drops obsolete inputs
     const options = { runtimeImages: ['run16.exe'] };
     const file = name => path.join(source, name);
     const stage = () => stagePackage(source, options, () => assert.fail('Unexpected pre-existing package in unit test'));
-    let current;
+    let current, sibling;
     try {
         fs.writeFileSync(file('run16.exe'), 'long first payload');
+        sibling = stage();
         fs.writeFileSync(file('obsolete'), 'old');
         current = stage();
         const first = current.root;
         const image = path.join(first, 'run16.exe');
         const id = fs.statSync(image, { bigint: true }).ino;
+        const receipt = path.join(first, '.ntvdm64-test-stage.json');
+        const before = fs.readFileSync(receipt, 'utf8');
+        fs.writeFileSync(path.join(first, 'temporary'), 'first case');
+        resetPackage(first);
+        assert.equal(fs.readFileSync(receipt, 'utf8'), before);
+        assert(!fs.existsSync(path.join(first, 'temporary')));
         fs.writeFileSync(path.join(first, 'temporary'), 'old result');
         // A reader outside the package can outlive its last product user.
         const reader = fs.openSync(image, 'r');
@@ -171,15 +212,27 @@ test('a new runtime overwrites matching files in place and drops obsolete inputs
         assert(!fs.existsSync(path.join(first, 'temporary')));
         parkPackage(first);
         current = null;
-        const copy = fs.copyFileSync;
+        // An earlier slot becomes free while this package remains leased.
+        assert.notEqual(sibling.root, first);
+        parkPackage(sibling.root, true);
+        sibling = null;
+        const { copyFileSync, rmdirSync } = fs;
+        let removed;
         try {
             fs.copyFileSync = () => { throw Error('interrupted package copy'); };
+            fs.rmdirSync = dir => {
+                rmdirSync(dir);
+                // The lease still excludes other processes at this point.
+                assert(!fs.existsSync(dir));
+                removed = dir;
+            };
             assert.throws(stage, /interrupted package copy/);
-        } finally { fs.copyFileSync = copy; }
-        assert(!fs.existsSync(first));
+        } finally { Object.assign(fs, { copyFileSync, rmdirSync }); }
+        assert.equal(removed, first);
         current = stage();
-        assert.equal(current.root, first);
+        assert.equal(fs.readFileSync(path.join(current.root, 'run16.exe'), 'utf8'), 'new');
     } finally {
+        if (sibling) parkPackage(sibling.root, true);
         if (current) parkPackage(current.root);
         fs.rmSync(source, { recursive: true });
     }

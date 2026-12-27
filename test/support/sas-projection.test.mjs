@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
 import { cmake } from './cmake.mjs';
-import { scratchDirectory, repo } from './fixture-process.mjs';
+import { capturedTool, scratchDirectory, repo } from './fixture-process.mjs';
 
 test('SAS test slices follow source edits without reconfiguring Ninja', t => {
     const root = scratchDirectory('sas-slices');
@@ -25,10 +25,12 @@ test('SAS test slices follow source edits without reconfiguring Ninja', t => {
         ...files.map(file => 'ntvdm_sas_projection(' + file + ')'),
         'add_custom_target(slices ALL DEPENDS ' + files.join(' ') + ')'
     ].join('\n'));
-    const run = (...args) => execFileSync(cmake, args, { cwd: root, encoding: 'utf8', stdio: 'pipe' });
-    run('-S', '.', '-B', 'out', '-G', 'Ninja');
-    const build = () => run('--build', 'out');
     const output = file => path.join(root, 'out', file);
+    const options = { cwd: root, encoding: 'utf8', ...capturedTool };
+    execFileSync(cmake, ['-S', '.', '-B', 'out', '-G', 'Ninja'], options);
+    const cache = fs.readFileSync(output('CMakeCache.txt'), 'utf8');
+    const [, ninja] = /^CMAKE_MAKE_PROGRAM:FILEPATH=(.+)$/m.exec(cache);
+    const build = () => execFileSync(ninja, ['-C', 'out', '-j1'], options);
     const stamp = file => fs.statSync(output(file), { bigint: true }).mtimeNs;
     const graph = stamp('build.ninja');
     build();

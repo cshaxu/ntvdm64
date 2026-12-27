@@ -88,7 +88,7 @@ static void inspect(ntcon_exe_frontend_session *frontend,HANDLE source,HANDLE vi
     CHECK(!error);if(error)goto done;
     CHECK(kvm_window_frame_size(&frame->frame,&width,&height));
     pixels=calloc((size_t)width*height,sizeof(*pixels));CHECK(pixels!=NULL);if(!pixels)goto done;
-    CHECK(kvm_window_render_frame(&frame->frame,pixels,width,height,&valid,&changed,&raster));
+    CHECK(kvm_window_render_frame(&frame->frame,pixels,width,height,&valid,&raster,&changed));
     /* A live Unicode frame uses the inherited font without mutating a Console page. */
     struct { compat_console_native_frame frame; CHAR_INFO cells[2000]; } live={
         .frame={.rows={0x1ffffff},.state={.width=80,.height=25,.pointer_x=-1,.pointer_y=-1,
@@ -122,7 +122,7 @@ static void inspect(ntcon_exe_frontend_session *frontend,HANDLE source,HANDLE vi
        frame->frame.text->font_height!=16){CHECK(FALSE);goto done;}
     valid=0;
     memset(pixels,0,width*height*sizeof(*pixels));
-    CHECK(kvm_window_render_frame(&frame->frame,pixels,width,height,&valid,&changed,&raster));
+    CHECK(kvm_window_render_frame(&frame->frame,pixels,width,height,&valid,&raster,&changed));
     for(i=0;i<2000;++i){
         WCHAR ch=cells[i].Char.UnicodeChar;
         WORD a=cells[i].Attributes&255;

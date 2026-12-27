@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { componentSources, verifyComponentSymmetry } from '../../../tools/audit/verify-component-symmetry.mjs';
+import { componentSources, verifyComponentSymmetry as audit } from '../../../tools/audit/verify-component-symmetry.mjs';
 
 // Exercise the real owner inventory and ABI bindings without editing the tree.
 const baseline = componentSources();
+const parsed = new Map();
+const verifyComponentSymmetry = snapshot => audit(snapshot, parsed);
 const files = new Map(baseline);
 const privateFile = 'src/lib-win32/file/detail.h';
 const contract = 'src/lib-win32/file/public_interface.h';
@@ -12,11 +14,21 @@ files.set(privateFile, 'static int lib_win32_file_detail(void);');
 files.set(contract, 'int lib_win32_file_id(void);');
 files.set(consumer, '#include <lib-win32/file/public_interface.h>');
 
-function expectFailure(file, source, fragment) {
-  const snapshot = new Map(files);
-  snapshot.set(file, source);
-  const issues = verifyComponentSymmetry(snapshot);
-  assert.ok(issues.some(issue => issue.includes(fragment)), JSON.stringify({ file, source, fragment, issues }));
+// One snapshot per negative group. Bind each local diagnosis to its own path.
+function testFailures(name, arrange) {
+  test(name, () => {
+    const snapshot = new Map(files);
+    const expected = new Map();
+    arrange((file, source, fragment) => {
+      assert(!expected.has(file), 'Conflicting fixture edits: ' + file);
+      snapshot.set(file, source);
+      expected.set(file, fragment);
+    });
+    const issues = verifyComponentSymmetry(snapshot);
+    for (const [file, fragment] of expected)
+      assert.ok(issues.some(issue => issue.startsWith(fragment) ||
+        issue.startsWith(file + ': ') && issue.includes(fragment)), JSON.stringify({file, fragment, issues}));
+  });
 }
 
 test('current owners, ABI bindings, public users, private tests and exact exclusions', () => {
@@ -27,9 +39,11 @@ test('current owners, ABI bindings, public users, private tests and exact exclus
   snapshot.set('src/lib/foreign.c', '#include "lib-win32/file/detail.h"');
   snapshot.set('tools/build/sample.cmake', 'fixture(example test/lib-win32/file/probe.c)');
   assert.deepEqual(verifyComponentSymmetry(snapshot), []);
+  snapshot.delete(contract);
+  assert.ok(verifyComponentSymmetry(snapshot).includes(consumer + ': unresolved include lib-win32/file/public_interface.h'));
 });
 
-test('owner paths, misplaced tests, casing collisions and filename spelling', () => {
+testFailures('owner paths, misplaced tests, casing collisions and filename spelling', expectFailure => {
   expectFailure('src/lib-win32/no-owner/probe.c', '', 'wrong owner');
   expectFailure('src/lib-win32/file/bad-name.c', '', 'wrong filename');
   expectFailure('src/lib-win32/file/probe_test.c', '', 'misplaced test');
@@ -37,8 +51,8 @@ test('owner paths, misplaced tests, casing collisions and filename spelling', ()
   expectFailure(consumer, '#include "lib-win32/File/detail.h"', 'include casing');
 });
 
-test('wrong module, test prefix and case on C declarations', () => {
-  for (const source of [
+testFailures('wrong module, test prefix and case on C declarations', expectFailure => {
+  for (const [index, source] of [
     'int lib_win32_rpc_detail(void);',
     'static int lib_win32_file_Detail(int i) { return i; }',
     'typedef void (WINAPI *callback)(unsigned);',
@@ -46,25 +60,25 @@ test('wrong module, test prefix and case on C declarations', () => {
     'static int detail[4];',
     'enum { LIB_WIN32_FILE_OK, legacy = 2 };',
     '#define lib_win32_file_wrong(x) (x)',
-  ]) expectFailure(privateFile, source, 'wrong symbol');
+  ].entries()) expectFailure('src/lib-win32/file/detail_' + index + '.h', source, 'wrong symbol');
   expectFailure('test/lib-win32/file/helper.c', 'void lib_win32_file_probe(void);', 'wrong symbol');
 });
 
-test('aliases, relative paths, implementation inclusion and interface wrappers cannot expose private code', () => {
-  for (const source of [
+testFailures('aliases, relative paths, implementation inclusion and interface wrappers cannot expose private code', expectFailure => {
+  for (const [index, source] of [
     '#include "lib-win32/file/detail.h"',
     '#include "../lib-win32/file/./detail.h"',
     '#include <lib-win32/file/identity.c>',
     '#define A B\n#define B "lib-win32/file/detail.h"\n#include A',
     '#include /* comment */ "lib-win32\\file\\detail.h"',
-  ]) expectFailure(consumer, source, 'private include');
+  ].entries()) expectFailure('src/sample/client_' + index + '.c', source, 'private include');
   expectFailure(contract, '#include "detail.h"', 'private include');
   expectFailure(privateFile, '#include "../../sample/client.c"', 'outward include');
-  expectFailure(privateFile, '#include "../../../test/lib-win32/file/identity_test.c"', 'production imports test');
+  expectFailure('src/lib-win32/file/production.h', '#include "../../../test/lib-win32/file/identity_test.c"', 'production imports test');
   expectFailure(consumer, '#include "lib-win32/process-hook/minhook/src/buffer.h"', 'private include');
 });
 
-test('deleted tests, removed registrations and stale ABI exceptions fail', () => {
+testFailures('deleted tests, removed registrations and stale ABI exceptions fail', expectFailure => {
   expectFailure('test/lib-win32/pipe/orphan.c', '', 'missing test registration pipe/orphan');
   expectFailure('tools/build/wow32/crt-tests.cmake', '', 'missing test registration crt-compat/crt_compat_test');
   const missing = new Map(files);
@@ -75,15 +89,15 @@ test('deleted tests, removed registrations and stale ABI exceptions fail', () =>
   expectFailure('src/lib-win32/crt-compat/crt_compat.c', '', 'stale exception sprintf');
 });
 
-test('compat owners use A contracts and reject legacy paths, private exports and unowned declarations', () => {
+testFailures('compat owners use A contracts and reject legacy paths, private exports and unowned declarations', expectFailure => {
   const file = 'src/compat/base/new_role.c';
   const valid = '#include <lib-win32/file/identity_interface.h>\nstatic void compat_base_open(void) {}';
   const snapshot = new Map(files);
   snapshot.set(file, valid);
   assert.deepEqual(verifyComponentSymmetry(snapshot), []);
   expectFailure(file, '#include <lib-win32/file/detail.h>', 'private include');
-  expectFailure(file, 'int compat_vm_wrong_owner(void);', 'missing provider');
-  expectFailure(file, '#include "common/base-srv/base_command_interface.h"', 'outward include');
+  expectFailure('src/compat/base/unbound.c', 'int compat_vm_wrong_owner(void);', 'missing provider');
+  expectFailure('src/compat/base/outer.c', '#include "common/base-srv/base_command_interface.h"', 'outward include');
   expectFailure('src/compat/private/obsolete.h', '', 'wrong owner');
   expectFailure('src/compat/include/legacy.h', '', 'wrong owner');
   expectFailure('src/compat/xp-abi/invented.h', '', 'wrong owner');
@@ -94,23 +108,40 @@ test('compat owners use A contracts and reject legacy paths, private exports and
 
 test('compat cases require native registrations and stable unique CTest identities', () => {
   const cmake = 'test/compat/CMakeLists.txt';
-  expectFailure(cmake, files.get(cmake).replace('compat.vm.text', 'compat.vm.ingress'), 'invalid compat test identity');
-  expectFailure(cmake, files.get(cmake).replace('include(command/path_tests.cmake)', ''), 'missing compat test registration');
-  expectFailure('test/ntvdm-exe/softpc/CMakeLists.txt', '', 'missing test registration worker/mvdm_vm_executor_test.c');
+  // Keep missing and misdirected commands apart: the latter names the former's target.
+  const snapshot = new Map(files);
+  snapshot.set(cmake, files.get(cmake)
+    .replace('compat.vm.text', 'compat.vm.ingress')
+    .replace('add_test(NAME compat.vm.provider COMMAND compat-vm-provider-test)', '') +
+    '\nadd_library(extra OBJECT src/ntvwm-exe/native_text.c ../integration/compat/vm_text_test.c)');
+  const issues = verifyComponentSymmetry(snapshot);
+  for (const owner of ['ntvwm-exe', 'integration'])
+    assert.ok(issues.includes('outer input in compat unit ' + cmake + ': ' + owner), owner);
+  assert.ok(issues.includes('invalid compat test identity compat.vm.ingress'));
+  assert.ok(issues.includes('missing compat test registration compat-vm-provider-test'));
+  snapshot.set(cmake, files.get(cmake)
+    .replace('include(command/path_tests.cmake)', '')
+    .replace('COMMAND compat-worker-termination-test', 'COMMAND compat-vm-provider-test'));
+  const host = 'test/ntvdm-exe/softpc/CMakeLists.txt';
+  snapshot.set(host, '');
+  const missing = verifyComponentSymmetry(snapshot);
+  assert.ok(missing.includes('missing compat test registration'));
+  assert.ok(missing.includes('missing compat test registration compat-worker-termination-test'));
+  assert.ok(missing.some(issue => issue.startsWith('missing host registration test/ntvdm-exe/softpc/mvdm_vm_executor_test.c')));
 });
 
-test('mirror fixture names, profile roots and external bindings are distinct', () => {
+testFailures('mirror fixture names, profile roots and external bindings are distinct', expectFailure => {
   const cpu = 'test/mvdm-host/softpc-new/base/ccpu386/';
   expectFailure(cpu.replace('softpc-new', 'softpc.new') + 'sample.c', '', 'wrong mirror test owner');
   expectFailure(cpu + 'sample-test.c', '', 'wrong mirror test filename');
   expectFailure(cpu + 'sample.c', 'static int count;', 'wrong symbol count');
   expectFailure('test/non-mvdm/ds/netapi/rap/check.c', 'static int helper;', 'wrong symbol helper');
-  expectFailure(cpu + 'sample.c', '#include "ntvdm-exe/session/session.h"', 'outward include');
+  expectFailure(cpu + 'outer.c', '#include "ntvdm-exe/session/session.h"', 'outward include');
   expectFailure(consumer, '#include "test/mvdm-host/dos/dos_service_test.c"', 'private mirror test include');
   expectFailure(cpu + 'ccpu_bios_width_test.c', 'int main(void) {}', 'stale exception');
 });
 
-test('mirror registration includes direct targets, subcases and projected bodies', () => {
+testFailures('mirror registration includes direct targets, subcases and projected bodies', expectFailure => {
   expectFailure('test/mvdm-host/dos/CMakeLists.txt', '', 'missing mirror CTest dos');
   expectFailure('test/non-mvdm/ds/netapi/rap/unregistered.c', '', 'missing mirror test registration');
   const snapshot = new Map(files);
@@ -118,18 +149,18 @@ test('mirror registration includes direct targets, subcases and projected bodies
   assert.ok(verifyComponentSymmetry(snapshot).includes('missing mirror test source test/mvdm-host/dbgdll/segment_notice_test.c'));
 });
 
-test('common requires D ownership, typed interfaces and exact client bindings', () => {
+testFailures('common requires D ownership, typed interfaces and exact client bindings', expectFailure => {
   expectFailure('src/common/base_srv/client.c', '', 'wrong owner');
   expectFailure('src/common/rpc/auth.h', '', 'unclassified common header');
   expectFailure('src/common/rpc/query.c', 'int common_protocol_bad(void);', 'missing provider');
-  expectFailure('src/common/rpc/query.c', '#include "ntvdm-exe/session/session.h"', 'outward include');
+  expectFailure('src/common/rpc/outer.c', '#include "ntvdm-exe/session/session.h"', 'outward include');
   expectFailure(consumer, '#include <common/base-srv/base_rpc_client_internal.h>', 'private include');
-  expectFailure(consumer, '#include "common/base_srv/scope.h"', 'unresolved include');
+  expectFailure('src/sample/missing.c', '#include "common/base_srv/scope.h"', 'unresolved include');
   expectFailure('src/common/rpc/memory_heap.c', '', 'stale exception MIDL_user_allocate');
   expectFailure('test/common/base-srv/client_fixture.h', 'int common_base_srv_unbound(void);', 'missing provider');
 });
 
-test('common fixture profiles and IDL layouts remain synchronized', () => {
+testFailures('common fixture profiles and IDL layouts remain synchronized', expectFailure => {
   expectFailure('test/common/codec/orphan_test.c', '', 'missing common test registration');
   expectFailure('tools/build/worker/units.cmake', '', 'missing common worker test');
   expectFailure('tools/build/native-family/monitor.cmake', '', 'missing native family test');
@@ -138,7 +169,7 @@ test('common fixture profiles and IDL layouts remain synchronized', () => {
   expectFailure('src/common/protocol/service.acf', '', 'invalid service layout import');
 });
 
-test('frontend and worker compose through their own role interfaces only', () => {
+testFailures('frontend and worker compose through their own role interfaces only', expectFailure => {
   const frontend = '#include "frontend-base/service_interface.h"';
   const worker = '#include <worker-base/channel_interface.h>';
   const snapshot = new Map(files);
@@ -155,17 +186,12 @@ test('frontend and worker compose through their own role interfaces only', () =>
   expectFailure('src/common/rpc/call_interface.h', worker, 'invalid role dependency');
   expectFailure('src/ntvwm-exe/roles.c', frontend, 'invalid role dependency');
   expectFailure('src/ntcon-exe/roles.c', worker, 'invalid role dependency');
-  expectFailure('src/ntcon-exe/roles.c', '#define H "frontend-base/channel_internal.h"\n#include H', 'private include');
+  expectFailure('src/ntcon-exe/alias.c', '#define H "frontend-base/channel_internal.h"\n#include H', 'private include');
   expectFailure('src/frontend-base/service_interface.h', '#include "channel_internal.h"', 'private include');
   expectFailure('src/ntvdm-exe/roles.c', '#include "worker-base/connection.h"', 'unresolved include');
 });
 
-test('both role archives retain paired channel tests and distinct service and input cases', () => {
-  const channel = 'src/worker-base/channel_interface.h';
-  expectFailure(channel, files.get(channel).replace('channel_open', 'io_open'), 'missing paired channel operation');
-  const family = 'tools/build/native-family/frontend.cmake';
-  expectFailure(family, files.get(family).replace('family_archive("frontend-base.lib"',
-    'family_archive("frontend-base.lib" "obj/worker-base/channel.obj"'), 'peer object in frontend-base archive');
+testFailures('both role archives retain paired channel tests and distinct service and input cases', expectFailure => {
   expectFailure('src/worker-base/channel.c', 'int frontend_base_channel_open(void);', 'wrong symbol');
   expectFailure('test/frontend-base/channel_test.c', 'static int frontend_base_probe;', 'missing provider');
   expectFailure('test/worker-base/input_watch_join_test.c', '', 'stale exception DeleteCriticalSection');

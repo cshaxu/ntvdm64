@@ -1,0 +1,16 @@
+if(NOT EXISTS "${UNICORN_ARCHIVE}")
+  message(FATAL_ERROR "Supply the pinned Unicorn 2.1.4 Windows x64 SDK archive")
+endif()
+file(SHA256 "${UNICORN_ARCHIVE}" archive_hash)
+if(NOT archive_hash STREQUAL "d7107500c64ce5c168fbff6bef9485b5db1350050036f4cea568650cf8bdbdf5")
+  message(FATAL_ERROR "Unicorn SDK archive differs from the pinned input")
+endif()
+
+if(NOT EXISTS "${sdk}/unicorn/lib/unicorn.lib" OR NOT EXISTS "${sdk}/unicorn/include/unicorn/unicorn.h")
+  file(ARCHIVE_EXTRACT INPUT "${UNICORN_ARCHIVE}" DESTINATION "${sdk}"
+    PATTERNS "unicorn/include/*" "unicorn/lib/unicorn.lib")
+endif()
+file(SHA256 "${sdk}/unicorn/lib/unicorn.lib" library_hash)
+if(NOT library_hash STREQUAL "60a95ffb6572942b7db1f57901d23e664ed22a54a7d92dfcad15fc3e3ef1f724")
+  message(FATAL_ERROR "Cached Unicorn library differs from the pinned archive")
+endif()

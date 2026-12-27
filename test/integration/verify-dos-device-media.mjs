@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { buildFixture, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
-import { copyVerifiedGuestArchiveMembers } from './observation/guest-archive.mjs';
+import { copyVerifiedGuestArchiveMembers } from '../support/guest-archive.mjs';
 import { logonEnvironmentVariables } from './observation/logon-environment.mjs';
 import { requirePrivateDesktop, withPhysicalRuntimeStage } from './observation/runtime-package.mjs';
 
@@ -18,7 +18,7 @@ const environment = await logonEnvironmentVariables(EnvironmentProbe, path.join(
 Object.assign(environment, { MVDM_OBSERVER_PRIVATE_DESKTOP: '1', MVDM_OBSERVER_OWN_JOB: '1' });
 
 if (cases.includes('defaults') && !DefaultsProbe) {
-    const result = await buildFixture(['x86', 'guest-api'], { stdout: path.join(root, 'build.log') });
+    const result = await buildFixture(['x86', 'guest-dos-api'], { stdout: path.join(root, 'build.log') });
     assert.equal(result.exit, 0, 'Default settings probe build failed');
 }
 function ansiProbe() {

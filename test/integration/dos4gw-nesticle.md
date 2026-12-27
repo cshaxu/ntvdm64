@@ -1,7 +1,7 @@
 # DOS4GW / NESticle startup regression
 
 `verify-dos4gw-nesticle.mjs` is mandatory in the Product/Full product gate.
-The default external fixture root is `O:\WINNT`; override
+The default external fixture root is `O:\assets\nesticle`; override
 `-Dos4gwFixtureRoot` and `-Dos4gwPif` when invoking
 `tools/audit/Invoke-ProductVerification.mjs`. Missing or mismatched fixtures
 fail the gate. These external executables are not distributed by this test.
@@ -11,7 +11,9 @@ fail the gate. These external executables are not distributed by this test.
 | DOS4GW.EXE | B8265123AC8A189637448618409EF3ECD2E9F3E1A47062C685A02240F688DEC1 |
 | NESTICLE.EXE | 224E348E1FD5C11B16EF096FF5607C7C57C49D65FA7E4DBBC9B2A5C9C53E832B |
 
-Supply the existing DOS4GW.PIF and its CONFIG/AUTOEXEC files. The PIF must
+By default the harness creates DOS4GW.PIF with the package CONFIG.NT and
+a short PATH in a private DOS4GW.NT. An explicit PIF can supply its own
+CONFIG/AUTOEXEC files. In either case the PIF must
 select DOS4GW.EXE in the fixture directory without preset arguments. The
 runner copies and relocates these configuration files into its owned physical
 stage, records their hashes, and verifies the originals remain unchanged.

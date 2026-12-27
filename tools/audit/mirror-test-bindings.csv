@@ -399,7 +399,7 @@ test/non-mvdm/base/ntos/rtl/rtl_x86_fixture.c,RtlNtStatusToDosErrorNoTeb RtlQuer
 test/non-mvdm/base/win32/client/environment_projection_fixture.c,BaseCreateVDMEnvironment BaseDestroyVDMEnvironment,provider contract,ABI type or API substitution
 test/non-mvdm/ds/netapi/netlib/packstr.c,NetApiBufferFree NetServiceControl,xactsrvp.h,ABI type or API substitution
 test/non-mvdm/ds/netapi/rap/conversion_fixture_binding.h,CP_OEMCP,Windows SDK,Windows SDK feature selection
-test/non-mvdm/ds/netapi/rap/conversion_fixture_binding.h,NetApiBufferFree NetMessageBufferSend NetServiceControl NetUseAdd NetUseGetInfo NetWkstaGetInfo,xactsrvp.h,ABI type or API substitution
+test/non-mvdm/ds/netapi/rap/conversion_fixture_binding.h,NetApiBufferFree NetMessageBufferSend NetServiceControl NetUseAdd NetUseDel NetUseGetInfo NetWkstaGetInfo,xactsrvp.h,ABI type or API substitution
 test/non-mvdm/ds/netapi/xactsrv/enum_oem_binding.h,CP_OEMCP,Windows SDK,Windows SDK feature selection
 test/non-mvdm/ds/netapi/xactsrv/server_enum_fixture_binding.h,NetApiBufferFree NetServerEnum NetUseEnum,xactsrvp.h,ABI type or API substitution
 test/non-mvdm/ds/netapi/xactsrv/server_enum_fixture_binding.h,fixture_server_enum fixture_use_enum,verify-host-object-fixtures.mjs,generated source or external map contract

@@ -12,8 +12,8 @@ All sessions must preserve these boundaries for the
 - `tools/build.cmd` owns the release build from `src/`, including both host
   architectures and addons. It must work without running the test suite.
 - `tools/test.cmd` owns compilation and execution of unit and integration
-  tests, fixture and observer selection, and the Small, task-selected Medium
-  and Large gate sets. Integration uses the matching published package.
+  tests, fixture and observer selection, and the nested Small, Medium and
+  Large gate sets. Integration uses the matching published package.
   Test-only executables stay out of the release.
 - `tools/delivery.cmd` orchestrates those two entries and owns staging,
   backup, publication, package verification, evidence, scoped commit and push.
@@ -24,6 +24,38 @@ All sessions must preserve these boundaries for the
   entries. The plan follows source ownership. Test an outer caller with
   the inner binaries it needs without running the provider's own tests.
   The production build and staging path stays CMD/CMake only.
+
+## Integration test tiers
+
+Assign each integration scenario by the product capability it proves.
+The A–F component layers determine product build scope and L0 unit scope.
+Host and L1–L5 have the same membership at every component layer, including
+the cases inside mixed fixture catalogs. The four imported SoftPC trees supply
+unit and build contracts only. Exercise product behavior through NTVDM64
+consumers. The five integration tiers have the following boundaries.
+
+| Tier | Capability under test | Required execution path |
+| --- | --- | --- |
+| L1 | NTVDM runs DOS programs under NTDOS | Exercise a DOS program on NTDOS and verify its behavior. Include host interactions only when they are part of that DOS scenario. |
+| L2 | NTVDM provides Windows on Windows (WOW) | Run Win16 applications through WOW, including mixed launches that exercise WOW. |
+| L3 | NTDOS supports early Windows | Run Windows 1.01 and 2.03 on NTDOS. |
+| L4 | VDMBOOT supports standalone DOS and Windows 3.x | Boot original MS-DOS 3.30, 5.0, 6.22, 7.0, 7.1 and 8.0 as standalone systems. Run Windows 3.0, 3.1 and Chinese 3.2 on MS-DOS 6.22. Include VDMBOOT coexistence scenarios here. |
+| L5 | VDMBOOT and the Windows 9x add-on drivers support Windows 9x | Run Windows 95, 98 and Me with the respective DOS boot system and required W9X drivers. |
+
+A standalone MS-DOS 7.x or 8.0 boot counts toward L4. L5 requires running
+Windows 9x itself. A Win16 executable running inside a booted Windows system
+exercises that system's tier. L2 specifically exercises NTVDM's WOW path.
+
+Pure host, native process, RPC, package, library and observer checks cannot
+qualify as L1 coverage. Keep their assertions in the applicable unit,
+integration or delivery checks. When a gate combines independent host
+checks and guest scenarios, separate their ownership and timing. Shared
+preparation need only run once. Count each scenario once and retain the
+same assertions in independent and aggregate runs.
+
+Small runs L0. Medium adds L1–L4. Large adds L5. Keep applicable shared
+checks in the aggregate runs and account for their cost separately from
+guest execution. See the [execution rules](EXECUTION.md#mandatory-host-delivery-entry).
 
 ## Addon driver boundary
 
@@ -64,7 +96,7 @@ worker build from its original C2 VDD sources.
 Apply the rule to each source unit under its owning component, including
 when another product compiles it. Check direct, transitive and forced
 headers, generated build prerequisites, and the providers of linked symbols.
-For A and B, the [library boundary check](../../tools/audit/verify-library-build-boundary.mjs)
+The Host [library boundary check](../../tools/audit/verify-library-build-boundary.mjs)
 verifies production compile commands, compiler-recorded headers and build
 prerequisites. Platform SDK and runtime libraries are outside this table.
 
@@ -166,6 +198,11 @@ live under test/integration/tools.
    An archive name, a fixture's directory or a passing runner alone cannot
    establish ownership or coverage. Record the owning assertion before
    removing a duplicate from an outer unit.
+5. Match subcomponent and platform as well as component. A shared binary
+   or a generated fixture grants no extra access to another owner's private
+   state. Keep portable assertions with portable policy and native observations
+   with the binding. Put checks requiring real product peers in integration.
+   Follow [L0 correspondence](CODING.md#l0-unit-correspondence).
 
 ### Cross-image ABI and implementation ownership
 

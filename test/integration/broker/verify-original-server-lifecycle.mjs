@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fixtureOptions, freshEvidence, hashFile, runOwned, writeJson } from '../../support/fixture-process.mjs';
-import { copyVerifiedGuestArchiveMembers } from '../observation/guest-archive.mjs';
+import { copyVerifiedGuestArchiveMembers } from '../../support/guest-archive.mjs';
 
 const { Fixture, BuildRoot } = fixtureOptions(['Fixture', 'BuildRoot']);
 const root = freshEvidence('BuildRoot', ['--build-root', BuildRoot]);

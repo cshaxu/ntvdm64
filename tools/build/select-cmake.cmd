@@ -1,8 +1,5 @@
 @echo off
 rem Keep selection local to the calling build or test process.
-for %%I in ("%~dp0..\..\build\current") do set "TMP=%%~fI"
-set "TEMP=%TMP%"
-set "TMPDIR=%TMP%"
 if defined NTVDM_CMAKE_BIN if exist "%NTVDM_CMAKE_BIN%\cmake.exe" (
   for %%C in (cmake.exe) do if /i "%%~$PATH:C"=="%NTVDM_CMAKE_BIN%\cmake.exe" goto ready
 )
@@ -14,8 +11,17 @@ if not defined NTVDM_CMAKE_BIN (
 )
 set "PATH=%NTVDM_CMAKE_BIN%;%PATH%"
 :ready
-cmake -P "%~dp0OutputPath.cmake"
-if errorlevel 1 exit /b 2
+set "_temp_scope="
+for /f "tokens=2,3" %%S in ('cmake -P "%~dp0OutputPath.cmake"') do (
+  set "_temp_scope=%%S"
+  set "NTVDM_TEMP=%%~fT"
+)
+if not defined _temp_scope exit /b 2
+set "NTVDM_TEMP_SCOPE=%_temp_scope%"
+set "TMP=%NTVDM_TEMP%\current"
+set "TEMP=%TMP%"
+set "TMPDIR=%TMP%"
+set "_temp_scope="
 if "%~1"=="print" echo(%NTVDM_CMAKE_BIN%
 exit /b 0
 :check

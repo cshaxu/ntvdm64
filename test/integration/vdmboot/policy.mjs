@@ -1,8 +1,11 @@
+import { checkedPath } from '../../support/output-path.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 
 export async function verifyPolicy(cwd, bin, observe, prepare, observer) {
+    checkedPath(cwd);
+    checkedPath(bin);
     const config = path.join(bin, 'CONFIG.NT');
     const saved = path.join(cwd, 'SAVED.NT');
     assert.equal(path.dirname(cwd), path.dirname(bin));
@@ -22,7 +25,7 @@ export async function verifyPolicy(cwd, bin, observe, prepare, observer) {
         await prepare(dir);
         fs.copyFileSync(path.join(path.dirname(observer), 'mixed-batch-cui.exe'),
             path.join(dir, 'PTEST.EXE'), fs.constants.COPYFILE_EXCL);
-        fs.writeFileSync(path.join(dir, 'CONFIG.SYS'), 'LASTDRIVE=E\r\nFILES=16\r\nBUFFERS=10\r\n', { flag: 'wx' });
+        fs.writeFileSync(path.join(dir, 'CONFIG.SYS'), 'SWITCHES=/F\r\nLASTDRIVE=E\r\nFILES=16\r\nBUFFERS=10\r\n', { flag: 'wx' });
         fs.writeFileSync(path.join(dir, 'AUTOEXEC.BAT'), [
             '@echo off', 'C:\\PTEST.EXE ' + receipt + ' POLICY 37',
             'if errorlevel 38 goto other', 'if errorlevel 37 goto native',

@@ -131,6 +131,7 @@ DWORD ntvdm_exe_worker_lifecycle_begin(ntvdm_exe_session *s,BOOL text)
     if(!ntvdm_exe_lifecycle.stop)return GetLastError();
     if(text && !(ntvdm_exe_lifecycle.fault=CreateEventW(NULL,TRUE,FALSE,NULL)))return GetLastError();
     compat_command_bind_start(ntvdm_exe_command_start_original,s);
+    if(text)compat_base_bind_dos_exit_status(&VdmExitCode);
     compat_worker_bind_control(&hooks);
     return 0;
 }
@@ -156,6 +157,7 @@ void ntvdm_exe_activate_lifecycle(void)
 void ntvdm_exe_worker_lifecycle_end(void)
 {
     compat_command_bind_start(NULL,NULL);
+    compat_base_bind_dos_exit_status(NULL);
     compat_worker_bind_control(NULL);
     common_base_srv_client_stop_broker_watch();
     worker_base_input_watch_destroy(ntvdm_exe_lifecycle.watch);

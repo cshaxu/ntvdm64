@@ -44,7 +44,7 @@ const guestTemp = () => shortRoot() + path.sep;
 
 export const defaultGuestInstallRoots = Object.freeze({ '30': 'O:/W30', '31': 'O:/W31', '95': 'O:/W95C/WINDOWS', '98': 'O:/W98C/WINDOWS', 'me': 'O:/WMEC/WINDOWS' });
 
-export const mappedInstall = /^O:\\tmp\\n64\\w(?:95|98|me)c[0-9a-z]{0,2}\\WINDOWS$/i;
+export const mappedInstall = /^Z:\\ntvdm64\\w(?:95|98|me)c[0-9a-z]{0,2}\\WINDOWS$/i;
 
 export function guestWindowsPath(install) {
     return mappedInstall.test(install) ? 'C:\\WINDOWS' : install;
@@ -52,7 +52,7 @@ export function guestWindowsPath(install) {
 
 export function mapGuestDrive(stage, install) {
     if (!mappedInstall.test(install)) return;
-    assert.match(stage, /^O:\\tmp\\n64\\[0-9a-f]$/i);
+    assert.match(stage, /^Z:\\ntvdm64\\[0-9a-f]$/i);
     const ini = path.join(stage, 'ntvdm64.ini');
     const drive = path.dirname(install);
     if (!fs.existsSync(ini)) fs.writeFileSync(ini, '[Drives]\r\nC=' + drive + '\r\n', {flag: 'wx'});

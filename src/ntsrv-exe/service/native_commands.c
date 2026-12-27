@@ -90,16 +90,31 @@ static VOID CALLBACK ntsrv_exe_startup_exit(PVOID context,BOOLEAN timed)
     WakeAllConditionVariable(&s->frontend_changed);
     LeaveCriticalSection(&s->lock);
 }
+static BOOL ntsrv_exe_start_pending(ntsrv_exe_peer_t *c)
+{
+    ntsrv_exe_peer_t *other;
+    NTSRV_EXE_SERVICE_EACH_CONNECTION(other,c->service)
+        if(other->starting_native_text && other->console==c->console)return TRUE;
+    return FALSE;
+}
 DWORD ntsrv_exe_base_service_start_native_worker(ntsrv_exe_peer_t *c,DWORD pid,DWORD g,DWORD type,HANDLE *out)
 {
     BOOL text=common_protocol_native_launch_type_is_text(type);
     *out=NULL;
+    ntsrv_exe_service_t *s=c->service;
+    EnterCriticalSection(&s->lock);
+    /* Serialize selection and reservation per console, never the process launch. */
+    while(text && c->console && ntsrv_exe_start_pending(c))
+        if(!SleepConditionVariableCS(&s->frontend_changed,&s->lock,INFINITE))
+            return ntsrv_exe_done(s,GetLastError());
     DWORD error=text ? ntsrv_exe_base_service_select_native_worker(c,pid,g,out) : ERROR_NOT_FOUND;
-    if(!error){c->native_request_type=type;return 0;}
-    if(error!=ERROR_NOT_FOUND)return error;
+    if(!error)c->native_request_type=type;
+    if(error!=ERROR_NOT_FOUND)return ntsrv_exe_done(s,error);
     uint64_t id;
     error=ntsrv_exe_base_service_create_native_reservation(c,pid,g,type,&id);
-    if(error)return error;
+    if(error)return ntsrv_exe_done(s,error);
+    c->starting_native_text=text;
+    LeaveCriticalSection(&s->lock);
     WCHAR path[MAX_PATH],line[MAX_PATH+64];
     STARTUPINFOW startup={sizeof(startup)};
     startup.dwFlags=STARTF_USESHOWWINDOW;
@@ -112,7 +127,6 @@ DWORD ntsrv_exe_base_service_start_native_worker(ntsrv_exe_peer_t *c,DWORD pid,D
             &startup,NULL,NULL,out);
     }
     if(!error){
-        ntsrv_exe_service_t *s=c->service;
         HANDLE wait;
         if(!RegisterWaitForSingleObject(&wait,*out,ntsrv_exe_startup_exit,s,INFINITE,WT_EXECUTEONLYONCE))error=GetLastError();
         else{
@@ -127,6 +141,12 @@ DWORD ntsrv_exe_base_service_start_native_worker(ntsrv_exe_peer_t *c,DWORD pid,D
         if(error){CloseHandle(*out);*out=NULL;}
     }
     if(error)ntsrv_exe_base_service_release_reservation(c,pid,g,id);
+    if(text){
+        EnterCriticalSection(&s->lock);
+        c->starting_native_text=FALSE;
+        WakeAllConditionVariable(&s->frontend_changed);
+        LeaveCriticalSection(&s->lock);
+    }
     return error;
 }
 static void ntsrv_exe_release(ntsrv_exe_record_t *r)

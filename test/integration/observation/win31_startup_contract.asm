@@ -569,14 +569,6 @@ api 1,81
 ret
 .finished:
 %endif
-%ifdef W31_AUDIO
-%if W31_AUDIO = 2
-audio_actions 0,sound
-audio_actions 1,midi
-%else
-audio_actions W31_AUDIO,sound
-%endif
-%endif
 push ds
 push word ready_name-data
 push word 0
@@ -595,6 +587,10 @@ push word [file-data]
 api 1,81                         ; _lclose
 %ifdef W31_EDITOR_ACTIONS
 %include W31_EDITOR_ACTIONS
+%ifdef W31_AUDIO
+audio_actions 0,sound
+audio_actions 1,midi
+%endif
 %endif
 %ifdef W31_EXIT_RETURN_TRACE
 call write_exit_result
@@ -674,9 +670,6 @@ exit_return_name: db W31_INSTALL,'\PATCH\EXITRET.BIN',0
 %endif
 ready_name: db '@W31_READY_PATH@',0
 times 128-($-ready_name) db 0
-%ifdef W95_LFN_SMOKE
-lfn_smoke_done: db W31_INSTALL,'\PATCH\LFS.DON',0
-%endif
 %ifdef W31_PROMPT_CHECK
 prompt_name: db W31_INSTALL,'\DOSCHECK.PIF',0
 %ifdef W31_FULLSCREEN_ROUNDTRIP
@@ -739,12 +732,8 @@ mouse_down: db W31_INSTALL,'\PATCH\MDOWN.BIN',0
 %endif
 %ifdef W31_AUDIO
 audio_data
-%if W31_AUDIO = 2
 audio_files 0,sound,''
 audio_files 1,midi,'M'
-%else
-audio_files W31_AUDIO,sound,''
-%endif
 %endif
 %ifdef W31_MIDI_WARNING
 warning_data

@@ -76,9 +76,11 @@ export function stageProcessRows(root, observerPid = 0) {
     return processRows([root, String(process.pid), String(observerPid)]);
 }
 
-export function testProcessDescendants(pid) {
+export function testProcessDescendants(pid, commandImage) {
     assert(Number.isInteger(pid) && pid > 0, 'Invalid observer PID');
-    return processRows([String(pid), '--descendants']);
+    const args = [String(pid), '--descendants'];
+    if (commandImage) args.push(commandImage);
+    return processRows(args, Boolean(commandImage));
 }
 
 export function processRowsForImage(image, commandFragment = '') {

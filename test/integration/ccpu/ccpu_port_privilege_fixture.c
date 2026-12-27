@@ -2,62 +2,44 @@
 #include <stdio.h>
 #include <stdint.h>
 #include <stdlib.h>
-#include <setjmp.h>
 #include <windows.h>
 #include <insignia.h>
 #include <host_def.h>
 #include <xt.h>
 #include <sas.h>
 #include <ios.h>
-#include "ntvdm-exe/session/session.h"
+#include "ccpu_matrix.h"
 
-extern void sas_init(PHY_ADDR), c_cpu_init(void), phy_w32(IU32, IU32);
+extern void phy_w32(IU32, IU32);
 extern IU32 phy_r32(PHY_ADDR);
-extern NTSTATUS VdmAllocateVirtualMemory(PULONG, ULONG, BOOL);
-extern void host_simulate(void), c_sas_fills(IU32, IU8, IU32);
 extern void c_sas_store(IU32, IU8), c_setCR0(IU32), c_setCR3(IU32);
 extern IU8 c_sas_hw_at(IU32);
 extern void c_setCPL(ISM32), c_setGDT_BASE_LIMIT(IU32, IU16);
 extern IU32 c_getCR0(void);
 extern IU32 c_getEAX(void);
-extern IU32 c_getCR2(void);
-extern IU16 c_getIP(void);
 extern ISM32 c_setCS(IU16);
 extern uintptr_t c_setDS(uint16_t);
-extern void c_setIP(IU16);
 extern void c_setTR_SELECTOR(IU16), c_setTR_BASE_LIMIT_AR(IU32, IU32, IU16);
 
-static jmp_buf boundary;
-static int vector = -1, error_code;
-static IU16 fault_ip;
-static IU32 fault_address;
 static unsigned reads, writes;
 static half_word first;
-BOOL host_exint_hook(IS32 number, IS32 error)
-{
-    vector = number; error_code = error; fault_ip = c_getIP();
-    fault_address = c_getCR2(); longjmp(boundary, 1);
-    return FALSE;
-}
 static void fixture_read(io_addr port, half_word *value)
 { (void)port; ++reads; *value = 0xa5; }
 static void fixture_write(io_addr port, half_word value)
 { (void)port; if (!writes) first = value; ++writes; }
 
-int main(int argc, char **argv)
+static int run_case(char **args, ULONG allocation)
 {
     /* One OUT precedes one IN; D6 FE is the fixture stop BOP. */
     IU8 program[32] = {0xba,0x00,0x22};
     const half_word adapter = IO_MAX_NUMBER_ADAPTORS - 1;
-    ntvdm_exe_session owner;
-    ULONG allocation = 0;
     IU32 directory, old_cr0;
     unsigned i, used = 3, width, port, repeat, fault_offset;
     int form;
-    int scenario = argc == 5 ? atoi(argv[1]) : -1, ring, allowed, ok;
-    width = argc == 5 ? (unsigned)atoi(argv[2]) : 0;
-    form = argc == 5 ? atoi(argv[3]) : -1;
-    repeat = argc == 5 ? (unsigned)atoi(argv[4]) : 3;
+    int scenario = atoi(args[0]), ring, allowed, ok;
+    width = (unsigned)atoi(args[1]);
+    form = atoi(args[2]);
+    repeat = (unsigned)atoi(args[3]);
     if (scenario < 0 || scenario > 10 || (width != 1 && width != 2 && width != 4) ||
             form < 0 || form > 3 || (form == 2 ? repeat > 2 : repeat != 1) ||
             (scenario >= 7 && (form != 2 || repeat != 2))) return 2;
@@ -88,14 +70,12 @@ int main(int argc, char **argv)
                           form == 2 ? (width == 1 ? 0x6c : 0x6d) : (width == 1 ? 0xec : 0xed);
         if (form == 1) program[used++] = (IU8)port;
     }
+    stop_ip = (IU16)(0x8000u + used);
     program[used++] = 0xd6; program[used++] = 0xfe;
-    ntvdm_exe_session_initialize(&owner, 41);
-    if (!ntvdm_exe_session_activate(&owner) || !ntvdm_exe_session_thread_bind(&owner)) return 2;
-    sas_init(0x200000); c_cpu_init(); io_init();
+    reads = writes = first = 0;
+    io_init();
     io_define_inb(adapter, fixture_read); io_define_outb(adapter, fixture_write);
     for (i = 0; i < 4; ++i) io_connect_port((io_addr)(port + i), adapter, IO_READ | IO_WRITE);
-    if (VdmAllocateVirtualMemory(&allocation, 5u * 4096u, TRUE) != 0) return 2;
-    c_sas_fills(allocation, 0, 5u * 4096u);
     directory = allocation;
     phy_w32(directory, (allocation + 3u * 4096u) | 7u);
     for (i = 0; i < 512u; ++i)
@@ -125,7 +105,7 @@ int main(int argc, char **argv)
                               scenario == 5 ? 0x83u : 0x8bu);
     }
     c_setIP(0x8000u);
-    if (!setjmp(boundary)) host_simulate();
+    host_simulate();
     if (scenario == 7 || scenario == 8)
         ok = vector == 14 && error_code == (scenario == 7 ? 7 : 4) &&
              fault_ip == 0x800cu && fault_address == (scenario == 7 ? 0x9100u : 0x9000u) &&
@@ -148,4 +128,9 @@ int main(int argc, char **argv)
     fprintf(stderr, "CCPU_PORT_PRIVILEGE case=%d ring=%d width=%u form=%d repeat=%u vector=%d error=%d ip=%04x reads=%u writes=%u first=%02x result=%d cr2=%08lx\n",
         scenario, ring, width, form, repeat, vector, error_code, fault_ip, reads, writes, first, ok, (unsigned long)fault_address);
     return ok ? 0 : 1;
+}
+
+int main(int argc, char **argv)
+{
+    return run_matrix(argc, argv, 4, 5, run_case);
 }

@@ -1,4 +1,5 @@
 @echo off
+node "%~dp0..\..\support\output-path.mjs" output "%~f1" "%~f2" || exit /b 2
 setlocal
 if not exist "%~1\.private-drives-test-owner" exit /b 2
 set "MODE="

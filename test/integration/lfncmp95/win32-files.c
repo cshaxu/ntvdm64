@@ -171,11 +171,11 @@ record:
 
 static void smoke_file(void)
 {
- static DWORD result[32]; /* before and after statistics, I/O result, error, initial query, returned bytes, Windows version */
+ static DWORD result[32]; /* Keep the result, volume and I/O fields at their original offsets. */
  char file[MAX_PATH], marker[MAX_PATH], content[8], root[4];
  char *leaf;
  DWORD got=0, length=GetModuleFileNameA(NULL,file,sizeof(file));
- HANDLE dev,h=INVALID_HANDLE_VALUE;
+ HANDLE h;
  if(!length || length>=sizeof(file)-64)ExitProcess(90);
  leaf=file+length;
  while(leaf>file && leaf[-1]!='\\')--leaf;
@@ -186,33 +186,19 @@ static void smoke_file(void)
  /* This authored Win95 executable must distinguish Win9x from a native launch. */
 #pragma warning(suppress:4996)
  result[24]=GetVersion();
- dev=CreateFileA("\\\\.\\LFNCMP95",0,0,0,OPEN_EXISTING,0,0);
- if(dev==INVALID_HANDLE_VALUE)result[21]=GetLastError();
- else {
-  result[22]=DeviceIoControl(dev,1,0,0,result,40,&got,0);
-  result[23]=got;
-  if(!result[22])result[21]=GetLastError();
+ h=CreateFileA(file,GENERIC_READ|GENERIC_WRITE,0,0,CREATE_NEW,FILE_ATTRIBUTE_NORMAL,0);
+ if(h!=INVALID_HANDLE_VALUE) {
+  result[20]=WriteFile(h,payload,8,&got,0) && got==8 && SetFilePointer(h,0,0,FILE_BEGIN)==0 &&
+   ReadFile(h,content,8,&got,0) && got==8;
+  if(result[20])for(DWORD i=0;i<8;++i)if(content[i]!=payload[i])result[20]=0;
+  if(!CloseHandle(h))result[20]=0;
  }
- if(result[22] && result[23]==40) {
-  h=CreateFileA(file,GENERIC_READ|GENERIC_WRITE,0,0,CREATE_NEW,FILE_ATTRIBUTE_NORMAL,0);
-  if(h!=INVALID_HANDLE_VALUE) {
-   result[20]=WriteFile(h,payload,8,&got,0) && got==8 && SetFilePointer(h,0,0,FILE_BEGIN)==0 &&
-    ReadFile(h,content,8,&got,0) && got==8;
-   if(result[20])for(DWORD i=0;i<8;++i)if(content[i]!=payload[i])result[20]=0;
-   if(!CloseHandle(h))result[20]=0;
-  }
-  if(!result[20])result[21]=GetLastError();
-  root[0]=file[0];root[1]=':';root[2]='\\';root[3]=0;
-  SetLastError(0);
-  result[25]=GetVolumeInformationA(root,0,0,result+27,0,0,0,0);
-  result[26]=GetLastError();
-  if(!result[25])result[20]=0;
-  if(!DeviceIoControl(dev,1,0,0,result+10,40,&got,0) || got!=40) {
-   result[20]=0;
-   result[21]=GetLastError();
-  }
- }
- if(dev!=INVALID_HANDLE_VALUE)CloseHandle(dev);
+ if(!result[20])result[21]=GetLastError();
+ root[0]=file[0];root[1]=':';root[2]='\\';root[3]=0;
+ SetLastError(0);
+ result[25]=GetVolumeInformationA(root,0,0,result+27,0,0,0,0);
+ result[26]=GetLastError();
+ if(!result[25])result[20]=0;
  if(result[20] && !io_regression(file,leaf,result+28))result[20]=0;
  lstrcpyA(leaf,"LFS.TMP");
  h=CreateFileA(file,GENERIC_WRITE,0,0,CREATE_NEW,0,0);

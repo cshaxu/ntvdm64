@@ -17,8 +17,3 @@ target_compile_options(w9xfat-dll PRIVATE /TC /W4 /WX /wd4191)
 target_link_options(w9xfat-dll PRIVATE /EXPORT:FatInit=_FatInit@0 /EXPORT:FatDispatch=_FatDispatch@0)
 set_target_properties(w9xfat-dll PROPERTIES OUTPUT_NAME W9XFAT
   RUNTIME_OUTPUT_DIRECTORY "${NTVDM_REPO}/build/.ninja/addon/w9xfat-dll")
-add_executable(w9xfat-contract EXCLUDE_FROM_ALL
-  "${NTVDM_REPO}/test/addon/win9x-drv/w9xfat/dll/fat-addon-contract.c")
-set_source_files_properties("${NTVDM_REPO}/test/addon/win9x-drv/w9xfat/dll/fat-addon-contract.c"
-  PROPERTIES OBJECT_DEPENDS "${w9xfat_identity}")
-target_compile_options(w9xfat-contract PRIVATE /TC /W4 /WX /wd4191)

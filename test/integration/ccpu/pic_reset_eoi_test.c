@@ -134,7 +134,8 @@ int main(void)
     fprintf(stderr, "PASS PIC reset distinguishes callback-requeued ownership\n");
 
     initialize_pic(3, 1); /* ICW4 AEOI: no in-service ownership persists. */
-    CHECK((VirtualIca[ICA_MASTER].ica_mode & ICA_AEOI) != 0);
+    /* ica.c stores ICW4 in bits 4..8 of ica_mode. */
+    CHECK((VirtualIca[ICA_MASTER].ica_mode & (0x02 << 4)) != 0);
     reset_counts(); ica_outb(0x20, 0x11);
     CHECK(cancel_count[0] == 0);
     fprintf(stderr, "PASS PIC automatic EOI leaves no stale reset ownership\n");

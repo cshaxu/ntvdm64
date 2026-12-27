@@ -4,7 +4,7 @@ var commandSearch = args.length === 1 && args.Item(0) === "--command-contains";
 if (!commandSearch && args.length !== 3 && args.length !== 2) WScript.Quit(2);
 var commandMarker = commandSearch ? new ActiveXObject("WScript.Shell").Environment("PROCESS").Item("NTVDM_TEST_COMMAND_MARKER").toLowerCase() : "";
 if (commandSearch && !commandMarker) WScript.Quit(2);
-var descendants = args.length === 2 && /^[1-9][0-9]*$/.test(args.Item(0)) && args.Item(1) === "--descendants";
+var descendants = !commandSearch && /^[1-9][0-9]*$/.test(args.Item(0)) && args.Item(1) === "--descendants";
 var includeCommand = commandSearch || (args.length === 3 && args.Item(2) === "--command-line");
 var imageMode = !commandSearch && (args.length === 2 || includeCommand);
 var prefix = args.Item(0).toLowerCase() + "\\";
@@ -12,12 +12,15 @@ var processes = new Enumerator(GetObject("winmgmts:root\\cimv2").ExecQuery(
     "SELECT ProcessId, ParentProcessId, ExecutablePath, CommandLine FROM Win32_Process"));
 if (descendants) {
     var root = Number(args.Item(0));
+    var commandImage = args.length === 3 ? args.Item(2).toLowerCase() : "";
     var children = {};
     for (; !processes.atEnd(); processes.moveNext()) {
         var child = processes.item();
         var parent = child.ParentProcessId;
         if (!children[parent]) children[parent] = [];
-        children[parent].push({pid: child.ProcessId, image: String(child.ExecutablePath || "")});
+        var childImage = String(child.ExecutablePath || "");
+        children[parent].push({pid: child.ProcessId, image: childImage,
+            command: commandImage && childImage.toLowerCase() === commandImage ? String(child.CommandLine || "") : ""});
     }
     var seen = {};
     seen[root] = true;
@@ -30,7 +33,8 @@ if (descendants) {
             if (seen[row.pid]) continue;
             seen[row.pid] = true;
             pending.push(row.pid);
-            WScript.Echo("PID=" + row.pid + " parent=" + parent + " image=" + row.image);
+            WScript.Echo("PID=" + row.pid + " parent=" + parent + " image=" + row.image +
+                (row.command ? "\t" + encodeURIComponent(row.command) : ""));
         }
     }
     WScript.Quit(0);

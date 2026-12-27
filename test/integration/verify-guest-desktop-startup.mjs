@@ -137,7 +137,7 @@ export async function verifyBiosGrid(packageRoot, source, observer, out) {
     await runWin31Identity({ PackageRoot: packageRoot, InstallSource: source, Observer: observer,
         OutputRoot: path.join(out, 'bios-grid'), DriverImage: path.join(release, 'mltitask.386'),
         InstanceDriver: path.join(release, 'insignia.386'), ExplicitVmd: true, ProductionNative: true,
-        OrderedCommandImage: path.join(repo, 'build/private-drives/ORDER.exe'), VisibleResizeRoundTrip: true });
+        OrderedCommandImage: path.join(process.env.NTVDM_TEMP, 'private-drives/ORDER.exe'), VisibleResizeRoundTrip: true });
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

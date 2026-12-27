@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
-import { verifiedGuestCommandBanner } from './observation/guest-archive.mjs';
+import { buildOwnedPath, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
+import { verifiedGuestCommandBanner } from '../support/guest-archive.mjs';
 import { packageBinaryRoot, requirePrivateDesktop, saveRuntimeManifest, verifiedPackageManifest,
     withPhysicalRuntimeStage } from './observation/runtime-package.mjs';
 
@@ -142,7 +142,7 @@ function verifyMouseFrames(prefix, variant) {
 const out = freshEvidence('ReportRoot', ['--report-root', path.resolve(ReportRoot)]);
 const observer = fs.realpathSync(Observer);
 requirePrivateDesktop(observer, path.join(out, 'environment.txt'));
-const source = buildInput(RuntimeRoot);
+const source = buildOwnedPath(RuntimeRoot);
 const diagnostic = diagnosticPackage(source, buildInput(DiagnosticWorker), observer, out);
 const idle = Case === 'Idle';
 const idleBanner = idle && verifiedGuestCommandBanner(path.join(packageBinaryRoot(source), 'COMMAND.COM'), true);

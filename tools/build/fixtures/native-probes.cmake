@@ -95,8 +95,8 @@ else()
       DEPENDS "${CMAKE_BINARY_DIR}/${source}.exe" VERBATIM)
   endforeach()
   add_custom_target(private-mouse-tools DEPENDS "${CMAKE_BINARY_DIR}/mouse-tools/mouse-hook.dll"
-    "${CMAKE_BINARY_DIR}/mouse-tools/probe.exe" "${CMAKE_BINARY_DIR}/mouse-tools/console-snapshot.exe"
-    "${CMAKE_BINARY_DIR}/mouse-tools/surface.exe")
+    "${CMAKE_BINARY_DIR}/mouse-tools/probe.exe" "${CMAKE_BINARY_DIR}/mouse-tools/surface.exe"
+    "${CMAKE_BINARY_DIR}/mouse-tools/console-snapshot.exe")
   list(APPEND probes private-mouse-tools)
 endif()
 add_custom_target(native-payload-probes DEPENDS ${probes})

@@ -1,6 +1,17 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { unitComponentCoverage } from './unit/unit-component-coverage.mjs';
+import fs from 'node:fs';
+import path from 'node:path';
+import { repo, scratchDirectory } from './fixture-process.mjs';
+import { productionPaths, unitComponentCoverage } from './unit/unit-component-coverage.mjs';
+
+test('a production owner without staged files still requires a unit witness', t => {
+    // An empty private index makes the working tree untracked without modifying it.
+    const root = scratchDirectory('coverage-index');
+    t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+    const paths = productionPaths(repo, {...process.env, GIT_INDEX_FILE: path.join(root, 'index')});
+    assert(unitComponentCoverage(paths, []).uncovered.includes('common'));
+});
 
 test('component coverage discovers tracked production owners and requires a passing native unit', () => {
     const tracked = ['src/new-component/target.cmake', 'src/common/unit.c',

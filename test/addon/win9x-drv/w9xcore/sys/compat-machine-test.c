@@ -71,7 +71,7 @@ static void invoke(uc_engine *cpu, uint32_t entry, uint32_t stop, int interrupt_
     machine_set(cpu, UC_X86_REG_CS, 0x2000);
     machine_set(cpu, UC_X86_REG_SP, 0x8000);
     UC(uc_mem_write(cpu, 0x58000, frame, sizeof(frame)));
-    UC(uc_emu_start(cpu, DRIVER + entry, stop, 1000000, 2000));
+    machine_execute(cpu, DRIVER + entry, stop, 1, 2000);
     if (16 * machine_reg(cpu, UC_X86_REG_CS) + machine_reg(cpu, UC_X86_REG_IP) != stop)
         fprintf(stderr, "entry=%x expected=%x got=%x:%x sp=%x\n", entry, stop, machine_reg(cpu, UC_X86_REG_CS), machine_reg(cpu, UC_X86_REG_IP), machine_reg(cpu, UC_X86_REG_SP));
     CHECK(16 * machine_reg(cpu, UC_X86_REG_CS) + machine_reg(cpu, UC_X86_REG_IP) == stop);
@@ -378,7 +378,7 @@ static void verify_logo(machine_bytes payload, const uint32_t *offset)
         machine_set(cpu,UC_X86_REG_CS,0x2000); machine_set(cpu,UC_X86_REG_DS,0x2000);
         machine_set(cpu,UC_X86_REG_SS,0x5000); machine_set(cpu,UC_X86_REG_SP,0x8000);
         machine_put_word(cpu,0x58000,0xff0); machine_set(cpu,UC_X86_REG_EAX,cases[i].actual);
-        UC(uc_emu_start(cpu,DRIVER+offset[LOGO_VALIDATE],DRIVER+0xff0,1000000,2000));
+        machine_execute(cpu,DRIVER+offset[LOGO_VALIDATE],DRIVER+0xff0, 1, 2000);
         CHECK(machine_reg(cpu,UC_X86_REG_IP)==0xff0 && machine_reg(cpu,UC_X86_REG_SP)==0x8002);
         CHECK(!(machine_reg(cpu,UC_X86_REG_EFLAGS)&1)==cases[i].valid);
     }
@@ -394,10 +394,10 @@ static void character_request(uc_engine *cpu, uint32_t ip, uint32_t request)
     machine_set(cpu, UC_X86_REG_CS, 0x70);
     machine_set(cpu, UC_X86_REG_SP, 0x8000);
     machine_put(cpu, 16 * machine_reg(cpu, UC_X86_REG_SS) + 0x8000, 0x30000ff0);
-    UC(uc_emu_start(cpu, BIOS + 0x1ec, RETURN_IP, 1000000, 100));
+    machine_execute(cpu, BIOS + 0x1ec, RETURN_IP, 1, 100);
     machine_set(cpu, UC_X86_REG_CS, 0x70);
     machine_set(cpu, UC_X86_REG_SP, 0x8000);
-    UC(uc_emu_start(cpu, BIOS + ip, RETURN_IP, 1000000, 2000));
+    machine_execute(cpu, BIOS + ip, RETURN_IP, 1, 2000);
     if (machine_reg(cpu, UC_X86_REG_CS) != 0x3000) {
         uc_context *state;
         uint32_t resume = 16 * machine_reg(cpu, UC_X86_REG_CS) + machine_reg(cpu, UC_X86_REG_IP);
@@ -409,7 +409,7 @@ static void character_request(uc_engine *cpu, uint32_t ip, uint32_t request)
         character_request(cpu, 0x1fc, 0x600);
         UC(uc_context_restore(cpu, state));
         UC(uc_context_free(state));
-        UC(uc_emu_start(cpu, resume, RETURN_IP, 1000000, 2000));
+        machine_execute(cpu, resume, RETURN_IP, 1, 2000);
     }
     CHECK(machine_reg(cpu, UC_X86_REG_SP) == 0x8004);
     CHECK((machine_word(cpu, 0x30003 + request) & 0xff00) == 0x100);
@@ -437,7 +437,7 @@ static void verify_character_view(uc_engine *cpu, compat_fixture *f, uint32_t ve
     machine_set(cpu, UC_X86_REG_SP, 0x8000);
     machine_put(cpu, 0x58000, 0x30000ff0);
     machine_put(cpu, BIOS + 0x18, outer);
-    UC(uc_emu_start(cpu, BIOS + 0x1f7, RETURN_IP, 1000000, 2000));
+    machine_execute(cpu, BIOS + 0x1f7, RETURN_IP, 1, 2000);
     CHECK(machine_word(cpu, con + 3) == 0x8103);
     CHECK(machine_word(cpu, con + 18) == 0); /* NTIO reports no bytes completed. */
     machine_put_word(cpu, con + 18, 1);
@@ -635,7 +635,7 @@ void run_compat(machine_bytes payload, machine_bytes offsets, machine_bytes ntio
         UC(uc_mem_read(cpu, BIOS, before, sizeof(before)));
         UC(uc_mem_read(cpu, 0, ivt, sizeof(ivt)));
         UC(uc_hook_add(cpu, &hook, UC_HOOK_INTR, (void *)(uintptr_t)dos_lookup, &context, 1, 0));
-        UC(uc_emu_start(cpu, DRIVER + machine_word(cpu, DRIVER + 8), RETURN_IP, 1000000, 30000));
+        machine_execute(cpu, DRIVER + machine_word(cpu, DRIVER + 8), RETURN_IP, 1, 30000);
         CHECK(machine_reg(cpu, UC_X86_REG_CS) == 0x3000);
         status = machine_word(cpu, REQUEST_HEADER + 3);
         if (which == GOOD) {

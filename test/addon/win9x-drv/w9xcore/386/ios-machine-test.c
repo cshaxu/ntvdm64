@@ -161,21 +161,21 @@ void run_ios(machine_bytes payload)
     memcpy(symbols, payload.data + payload.size - sizeof(symbols), sizeof(symbols));
     cpu = fresh(payload, symbols);
     UC(uc_hook_add(cpu, &hook, UC_HOOK_CODE, (void *)(uintptr_t)trace_instruction, &baseline, 1, 0));
-    UC(uc_emu_start(cpu, symbols[ENTRY], OLD_HANDLER + 1, 1000000, 200));
+    machine_execute(cpu, symbols[ENTRY], OLD_HANDLER + 1, 1, 200);
     CHECK(baseline.reached && baseline.count);
     CHECK(machine_get(cpu, symbols[CALLS]) == 1 && machine_get(cpu, DOS_CACHE) == symbols[TABLE]);
     UC(uc_close(cpu));
 
     cpu = fresh(payload, symbols);
     seed_layout(cpu, RETURN98, HANDLER98, CACHE98, 1);
-    UC(uc_emu_start(cpu, symbols[ENTRY], OLD_HANDLER, 1000000, 400));
+    machine_execute(cpu, symbols[ENTRY], OLD_HANDLER, 1, 400);
     CHECK(machine_reg(cpu, UC_X86_REG_EIP) == OLD_HANDLER);
     CHECK(machine_get(cpu, symbols[CALLS]) == 1 && machine_get(cpu, CACHE98) == symbols[TABLE]);
     UC(uc_close(cpu));
 
     denied_page = DOS_CACHE >> 12;
     cpu = fresh(payload, symbols);
-    UC(uc_emu_start(cpu, symbols[ENTRY], OLD_HANDLER, 1000000, 400));
+    machine_execute(cpu, symbols[ENTRY], OLD_HANDLER, 1, 400);
     CHECK(machine_reg(cpu, UC_X86_REG_EIP) == OLD_HANDLER);
     CHECK(machine_get(cpu, symbols[CALLS]) == 0 && machine_get(cpu, DOS_CACHE) == 0xdeadbeef);
     UC(uc_close(cpu));
@@ -188,7 +188,7 @@ void run_ios(machine_bytes payload)
         run.entry = symbols[ENTRY];
         cpu = fresh(payload, symbols);
         UC(uc_hook_add(cpu, &hook, UC_HOOK_CODE, (void *)(uintptr_t)nested_instruction, &run, 1, 0));
-        UC(uc_emu_start(cpu, symbols[ENTRY], OLD_HANDLER + 1, 1000000, 500));
+        machine_execute(cpu, symbols[ENTRY], OLD_HANDLER + 1, 1, 500);
         CHECK(run.started && !run.nested && run.reached);
         CHECK(machine_get(cpu, symbols[CALLS]) == 1 && machine_get(cpu, DOS_CACHE) == symbols[TABLE]);
         CHECK(machine_get(cpu, symbols[TABLE_SEEN]) == 0xdeadbeef);
@@ -200,14 +200,14 @@ void run_ios(machine_bytes payload)
     cpu = fresh(payload, symbols);
     machine_put(cpu, symbols[CALLS], 1);
     UC(uc_mem_unmap(cpu, 0x120000, 0x10000));
-    UC(uc_emu_start(cpu, symbols[ENTRY], OLD_HANDLER, 1000000, 100));
+    machine_execute(cpu, symbols[ENTRY], OLD_HANDLER, 1, 100);
     CHECK(machine_reg(cpu, UC_X86_REG_EIP) == OLD_HANDLER);
     CHECK(machine_get(cpu, symbols[CALLS]) == 1);
     UC(uc_close(cpu));
 
     cpu = fresh(payload, symbols);
     UC(uc_mem_write(cpu, RETURN - 0x88b, unsupported, sizeof(unsupported)));
-    UC(uc_emu_start(cpu, symbols[ENTRY], OLD_HANDLER, 1000000, 150));
+    machine_execute(cpu, symbols[ENTRY], OLD_HANDLER, 1, 150);
     CHECK(machine_reg(cpu, UC_X86_REG_EIP) == OLD_HANDLER);
     CHECK(machine_get(cpu, symbols[CALLS]) == 0 && machine_get(cpu, DOS_CACHE) == 0xdeadbeef);
     UC(uc_close(cpu));
@@ -219,7 +219,7 @@ void run_ios(machine_bytes payload)
         machine_put(cpu, STACK, STOP);
         machine_set(cpu, UC_X86_REG_EAX, 0);
         UC(uc_hook_add(cpu, &hook, UC_HOOK_INTR, (void *)(uintptr_t)install_service, &run, 1, 0));
-        UC(uc_emu_start(cpu, symbols[CONTROL], STOP, 1000000, 100));
+        machine_execute(cpu, symbols[CONTROL], STOP, 1, 100);
         CHECK(run.called == 1 && machine_reg(cpu, UC_X86_REG_EIP) == STOP);
         CHECK((machine_reg(cpu, UC_X86_REG_EFLAGS) & 1u) == (uint32_t)fail);
         CHECK(machine_get(cpu, symbols[PREVIOUS]) == (fail ? 0u : (uint32_t)OLD_HANDLER));

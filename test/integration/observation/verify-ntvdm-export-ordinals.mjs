@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { readObservationCsv } from './performance-evidence.mjs';
-import { namedExports, readPe } from './pe-image.mjs';
+import { namedExports, readPe } from '../../support/pe-image.mjs';
 
 
 try {

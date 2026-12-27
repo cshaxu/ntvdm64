@@ -127,9 +127,10 @@ failure:
 
 opening_message db 'OPENING', 13, 10
 opening_message_end:
-read_returned_message db 'READ-RETURNED', 13, 10
+; ConPTY may pad complete screen rows. Keep both ordered witnesses on one line.
+read_returned_message db 'READ-RETURNED '
 read_returned_message_end:
-pipe_name db '\\NEKOGP4\PIPE\NTPTEST', 0
+pipe_name db '\\.\PIPE\NTPTEST', 0
 buffer times 64 db 0
 pipe_info times 64 db 0
 handle_info times 8 db 0

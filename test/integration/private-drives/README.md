@@ -86,12 +86,11 @@ records later package-specific DOS, Windows and isolation evidence. Runtime33
 passes mapped native launch, no-map and DOS LFN file controls; these targeted
 results do not establish a Full pass or completed delivery.
 
-`compat-guest-path-concurrency` runs the two-instance, four-thread case in the
-Compat CTest suite. For the optional sensitivity control, run
-`compat-guest-path-concurrency.exe <fresh-build-directory> --split-pair`:
-require exit1 and a `pair-directory-mismatch` marker. That option deliberately
-uses separate resolver calls; it must not be confused with a production failure.
-The fixture checks instance/iteration payloads in real files and joins threads before close.
+`compat.guest-fs.path_concurrency` first resolves two paths separately across
+a deliberate directory change and requires the parent comparison to reject
+that pair. It then runs both instances with four threads, checks each pair
+against the same comparison, reads back real file payloads and joins the
+threads before closing the instances. Both checks run in the Compat CTest suite.
 
 `run-dos.mjs -LfnPathCheck` selects DRVLFN.COM, built by build-guest.cmd.
 It adds real DOS INT 21h/7160h full-path verification after changing guest cwd;
@@ -140,7 +139,7 @@ with the desktop token, then separate fresh directories for `--clone-fail` and
 instances without a guest System_Exit. All four should return 0. These are object fixtures with
 controlled VMM inputs, not actual guest Windows scheduling acceptance.
 
-The default NTVDM unit suite also runs `ntvdm-guest-fs-instances` on x86
+The default NTVDM unit suite also runs `ntvdm-exe.softpc.guest_fs_instances` on x86
 and x64. It checks the worker selector's publication, ownership, error
 and cleanup decisions using controlled NIDDB and mapping providers. The
 original-object and mapped-file comparisons above remain separately runnable.
@@ -197,8 +196,9 @@ Actual OEM and PIF runtime checks still use their guest integration entry.
 
 
 `run-dos.mjs -PackageRoot <package> -SkipBuild -PifSearchCheck`
-uses `prepare-search-pif.cmd` to put DRVTEST.COM only in mapped C:/BIN and launch
+puts DRVTEST.COM only in mapped C:/BIN and launches
 its PIF with C:/EMPTY cwd and C:/BIN in PATH. The stage/tests COM copy is removed.
+L1 creates this PIF once per stage and uses it with two independent PATH inputs.
 Expected guest output/exit remain DOS-MAP-OK / 37; old runtime21 is a retained
 negative control. `oem-boundary.c` now tests actual selected OEM SearchPath
 capacity, file part, CP437 filename and selector failure in addition to its
@@ -277,6 +277,10 @@ through host COMSPEC. `mvdm-command-guest-launch-test.exe` checks bounded
 command composition and exit without an installed guest.
 
 Build-native-launch.cmd prepares DRVNAT.COM and HOST.EXE. run-dos.mjs -NativeLaunchCheck -SkipBuild executes a native image present only in mapped C, checks guest return42 and a native cwd marker before accepting guest37. EXECSTAT.BIN retains AX/FLAGS from DOS EXEC. Host C:/HOST.EXE and C:/WORK must be absent; the runner never supplies original runtime media.
+
+L1 runs both native probes at the end of the mapped-drive batch. Each must
+exit 37 after the native image returns 42, leave its own EXEC status and result,
+and create HOST.OK in the expected mapped directory (WORK or WORK/ALT).
 
 ### Native image handoff control
 

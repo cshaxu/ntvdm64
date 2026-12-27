@@ -27,7 +27,7 @@ assert(/^[01]$/.test(W9xfat) && /^[01]$/.test(NoMapping) && !(W9xfat === '1' && 
     'FATCMP95 requires directory mappings');
 const w9xfat = W9xfat === '1';
 const noMapping = NoMapping === '1';
-const fixtureRoot = path.join(repo, 'build/private-drives');
+const fixtureRoot = path.join(process.env.NTVDM_TEMP, 'private-drives');
 const observer = fs.realpathSync(Observer ?? path.join(repo, 'build/.ninja/fixtures-x64/console-startup-observer.exe'));
 const source = fs.realpathSync(InstallSource);
 const packageRoot = fs.realpathSync(PackageRoot);

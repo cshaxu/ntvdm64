@@ -1,8 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { fixtureOptions, hashBytes } from '../../support/fixture-process.mjs';
+import { hashBytes } from '../../support/fixture-process.mjs';
 
 export function verifyUserProfile(RepositoryRoot, GuestUser) {
     const profile = JSON.parse(fs.readFileSync(path.join(RepositoryRoot, 'docs/etc/evidence/t485-s1/n023-user-guest-exports.json'), 'utf8'));
@@ -60,7 +59,18 @@ export function verifyClientView(root) {
         const source = read(file);
         for (const marker of markers) assert(source.includes(marker), file + ' missing ' + marker);
     }
-    assert.doesNotMatch(read(domainFile), /MVDM_SOFTPC_HANDLE_ENTRY_BYTES|guest_windows\[|page_domain_create_desktop_root/,
+    const owner = read('src/compat/wow/wow_window.c');
+    const cleanup = owner.match(/VOID WINAPI compat_wow_user_class_cleanup\([\s\S]*?^}/m)?.[0];
+    assert(cleanup && cleanup.includes('compat_wow_class **p=&compat_wow_classes;'));
+    assert.match(cleanup, /if\(c->module==module&&UnregisterClassA\(MAKEINTATOM\(c->atom\),module\)\)\{\*p=c->next;free\(c\);\}\s*else p=&c->next;/);
+    assert.doesNotMatch(owner, /ICLS_MAX|atomSysClass\[|restore_procs\[/);
+    const domain = read(domainFile);
+    assert.match(domain, /compat_wow_domain\.guest_teb=compat_wow_domain\.directory\+\(tables\+2\)\*COMPAT_WOW_PAGE_BYTES/);
+    assert.match(domain, /table\[14\]=\(teb<<16\)\|0xfff/);
+    assert.match(domain, /store_dword\(compat_wow_domain\.guest_teb\+0x50,version\)/);
+    assert.match(domain, /mvdm_softpc_wow_page_domain_client_desktop_ready\(void\)\s*\{\s*return compat_wow_softpc_wow_page_domain_active\(\) && compat_wow_domain\.selected &&\s*mvdm_softpc_wow_page_domain_refresh_window\(\(ULONG\)GetDesktopWindow\(\)\)/);
+    assert.match(domain, /window_handle\(USHORT index\)[\s\S]*?if\(w&&!IsWindow\(\(HWND\)full\)\)\{\s*\*p=w->next;\s*free\(w\);\s*full=0;/);
+    assert.doesNotMatch(domain, /MVDM_SOFTPC_HANDLE_ENTRY_BYTES|guest_windows\[|page_domain_create_desktop_root/,
         'XP USER uses thunks and host identities, not copied NT4 window records');
     const sources = fs.readdirSync(path.join(root, 'src'), { recursive: true, withFileTypes: true })
         .filter(entry => entry.isFile() && entry.name.toLowerCase().endsWith('.c'))
@@ -68,11 +78,4 @@ export function verifyClientView(root) {
     const external = sources.filter(file =>
         /mvdm_softpc_wow_page_domain_(?:set|clear)_client_desktop\s*\(/i.test(read(file)));
     assert.deepEqual(external, [], 'Unexpected desktop producers');
-}
-
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-    const { RepositoryRoot, GuestUser } = fixtureOptions(['RepositoryRoot'], ['GuestUser']);
-    verifyClientView(path.resolve(RepositoryRoot));
-    if (GuestUser) verifyUserProfile(RepositoryRoot, GuestUser);
-    console.log('WOW32_CLIENT_VIEW_B1_OK');
 }

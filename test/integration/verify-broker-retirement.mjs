@@ -2,10 +2,10 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { buildOwnedPath, fixtureOptions, hashFile, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
-import { assertNoConflictingPackageBroker, packageBinaryRoot, requirePrivateDesktop, runtimePackageUsers, withPhysicalRuntimeStage } from './observation/runtime-package.mjs';
+import { assertNoConflictingPackageBroker, packageBinaryRoot, requirePrivateDesktop, isRuntimeSlot, runtimePackageUsers, withPhysicalRuntimeStage } from './observation/runtime-package.mjs';
 
-const { Observer, PackageRoot, ProcessPackageRoot, LogRoot, LogPrefix, FullDeadlines, Fixture } =
-    fixtureOptions(['Observer', 'PackageRoot', 'ProcessPackageRoot', 'LogRoot', 'LogPrefix'], ['FullDeadlines', 'Fixture']);
+const { Observer, PackageRoot, ProcessPackageRoot, LogRoot, LogPrefix, FullDeadlines, Fixture, Kind } =
+    fixtureOptions(['Observer', 'PackageRoot', 'ProcessPackageRoot', 'LogRoot', 'LogPrefix'], ['FullDeadlines', 'Fixture', 'Kind']);
 assert.match(LogPrefix, /^[a-z0-9-]+$/i, 'Invalid prefix');
 assert(FullDeadlines === undefined || ['0', '1'].includes(FullDeadlines), 'FullDeadlines must be 0 or 1');
 const full = FullDeadlines === '1';
@@ -16,13 +16,16 @@ const fixture = fs.realpathSync(Fixture ?? path.join(repo, 'build/.ninja/fixture
 const prefix = buildOwnedPath(path.join(LogRoot, LogPrefix));
 const sourceBinary = packageBinaryRoot(source);
 for (const name of ['run16.exe', 'ntcon.exe', 'ntsrv.exe', 'ntvdm.exe', 'ntvwm.exe']) {
-    assert.equal(hashFile(path.join(sourceBinary, name)), hashFile(path.join(launch, name)), 'Candidate mismatch: ' + name);
+    const file = path.join(sourceBinary, name);
+    if (sourceBinary === launch) fs.accessSync(file, fs.constants.R_OK);
+    else assert.equal(hashFile(file), hashFile(path.join(launch, name)), 'Candidate mismatch: ' + name);
 }
 requirePrivateDesktop(observer, prefix + '-environment.txt');
 const rows = [];
 async function verify(stage, binary) {
     assertNoConflictingPackageBroker(observer, path.join(binary, 'ntsrv.exe'));
-    for (const kind of ['dos', 'native']) {
+    assert(!Kind || ['dos', 'native'].includes(Kind));
+    for (const kind of Kind ? [Kind] : ['dos', 'native']) {
         for (const fault of full ? ['worker', 'frontend'] : ['frontend']) {
             const report = prefix + '-' + kind + '-' + fault + '.txt';
             const assertions = report + '.assertions.txt';
@@ -50,7 +53,7 @@ async function verify(stage, binary) {
     }
 }
 
-if (/^O:\\tmp\\n64\\[0-9a-f]$/i.test(source) && fs.lstatSync(path.join(source, '.ntvdm64-test-stage.json')).isFile()) {
+if (isRuntimeSlot(source) && fs.lstatSync(path.join(source, '.ntvdm64-test-stage.json')).isFile()) {
     await verify(source, sourceBinary);
 } else {
     await withPhysicalRuntimeStage(source, observer, verify, { retireOwnedUsers: true });

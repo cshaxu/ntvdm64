@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
+import { buildOwnedPath, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
 import { packageBinaryRoot, requirePrivateDesktop, saveRuntimeManifest, verifiedPackageManifest, withPhysicalRuntimeStage } from './observation/runtime-package.mjs';
 
 function buildInput(input) {
@@ -49,7 +49,7 @@ function verifyFrames(file, launcher) {
 
 const { GuestProbe, Observer, PackageRoot, LogRoot, Receiver } =
     fixtureOptions(['GuestProbe', 'Observer', 'PackageRoot', 'LogRoot'], ['Receiver']);
-const source = buildInput(PackageRoot);
+const source = buildOwnedPath(PackageRoot);
 const probeInput = buildInput(GuestProbe);
 const observer = fs.realpathSync(Observer);
 const receiver = Receiver && buildInput(Receiver);

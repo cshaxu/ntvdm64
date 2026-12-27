@@ -11,7 +11,7 @@ set "output=%~f1"
 set "walk=%output%"
 :within
 for %%I in ("%walk%\..") do set "parent=%%~fI"
-if /i "%parent%"=="%repo%\build" goto prepare
+if /i "%parent%"=="Z:\ntvdm64\current" goto prepare
 if /i "%parent%"=="%walk%" exit /b 2
 set "walk=%parent%"
 goto within

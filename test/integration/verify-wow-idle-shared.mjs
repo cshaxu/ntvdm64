@@ -6,10 +6,10 @@ import { requirePrivateDesktop, saveRuntimeManifest, withPhysicalRuntimeStage } 
 
 const { PackageRoot, Observer, BuildRoot, Case, IdleHost, IdleProbe, PeerProbe, PrebuiltGuestRoot, PrebuiltProbeSha256, PrebuiltPeerSha256, BuildOnly = '0' } =
     fixtureOptions(['PackageRoot', 'Observer', 'BuildRoot', 'Case'], ['IdleHost', 'IdleProbe', 'PeerProbe', 'PrebuiltGuestRoot', 'PrebuiltProbeSha256', 'PrebuiltPeerSha256', 'BuildOnly', 'CompilerDriver', 'Nasm']);
-assert(['cbt', 'dialog', 'shared', 'lifecycle', 'separate'].includes(Case), 'Unknown idle case');
+assert(['cbt', 'dialog', 'shared', 'separate'].includes(Case), 'Unknown idle case');
 const observer = fs.realpathSync(Observer);
 const out = freshEvidence('BuildRoot', ['--build-root', path.resolve(repo, BuildRoot)]);
-const workersCase = ['shared', 'lifecycle', 'separate'].includes(Case);
+const workersCase = ['shared', 'separate'].includes(Case);
 const separate = Case === 'separate';
 const buildOnly = BuildOnly === '1';
 assert(['0', '1'].includes(BuildOnly) && (!buildOnly || workersCase), 'Build-only applies to worker scenarios');
@@ -192,23 +192,20 @@ function verifyWorkerPair(root, tests, native, trace) {
     const idles = Array.from(trace.matchAll(/^(\d+) TaskRetirement .*task=([0-9a-f]{8}) stage=idle-dispatch status=0\r?$/gim));
     const pids = [...new Set(idles.map(match => match[1]))];
     if (separate) return verifySeparateWorkers(native, trace.length, idles, pids, tasks);
-    const lifecycle = Case === 'lifecycle';
     assert(pids.length === 1 && tasks[0].task !== tasks[1].task, 'Expected distinct tasks in the same worker');
-    if (!lifecycle) {
-        assert(tasks[0].cross > 0 && tasks[0].crossTask === tasks[1].task, 'Missing registrar callback executing on peer');
-    }
+    assert(tasks[0].cross > 0 && tasks[0].crossTask === tasks[1].task, 'Missing registrar callback executing on peer');
     const completed = tasks.map(({ task }) => {
         const matches = Array.from(trace.matchAll(new RegExp('^' + pids[0] + ' TaskRetirement .*task=' + task +
             ' stage=complete status=0\\r?$', 'gim')));
         const callbacks = idles.filter(row => row[2].toUpperCase() === task);
         assert(matches.length === 1, 'Missing unique task retirement');
         assert(callbacks.every(row => row.index < matches[0].index), 'Idle callback after retirement');
-        if (!lifecycle) assert(callbacks.length, 'Missing taskman dispatch');
+        assert(callbacks.length, 'Missing taskman dispatch');
         return matches[0].index;
     });
     assert(idles.some(row => row[2].toUpperCase() === tasks[0].task && row.index > completed[1]),
         'Registrar did not idle after peer retirement');
-    return { tasks, worker: Number(pids[0]), survivingIdle: true, lifecycleOnly: lifecycle };
+    return { tasks, worker: Number(pids[0]), survivingIdle: true };
 }
 
 function verifySeparateWorkers(native, traceLength, idles, pids, tasks) {

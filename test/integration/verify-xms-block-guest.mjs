@@ -3,7 +3,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { buildFixture, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
-import { requirePrivateDesktop, runtimePackageUsers, saveRuntimeManifest, withPhysicalRuntimeStage } from './observation/runtime-package.mjs';
+import { prepareProbeBatch, probeScreens } from './dos/probe-batch.mjs';
+import { requirePrivateDesktop, runtimePackageUsers, saveRuntimeManifest } from './observation/runtime-package.mjs';
+import { withDosProbeSession } from './dos/probe-session.mjs';
 
 const { PackageRoot, Observer, OutputRoot, Case = 'Boundaries' } = fixtureOptions(['PackageRoot', 'Observer', 'OutputRoot'], ['Case']);
 const scenarios = { Boundaries: 'XMS-BOUNDARIES-PASS', Existing: 'S35_XMS_ALLOC_MOVE_REALLOC_FREE_A20_OK',
@@ -16,26 +18,34 @@ requirePrivateDesktop(observer, path.join(out, 'environment.txt'));
 assert.equal((await buildFixture(['x86', 'guest-profiles'], { stdout: path.join(out, 'probe-build.log') })).exit, 0, 'XMS probe build failed');
 const results = [];
 const failures = [];
-for (const name of selected) {
-    try { results.push(await runCase(name)); }
-    catch (error) {
-        const evidence = path.join(out, name, 'case-result.json');
-        const receipt = fs.existsSync(evidence) ? JSON.parse(fs.readFileSync(evidence, 'utf8')) : { name };
-        results.push({ ...receipt, passed: false, error: error.message });
-        failures.push(error);
+// The invalid probes terminate the worker. Only the two returning programs share it.
+const groups = Case === 'All' ? [selected.slice(0, 2), ...selected.slice(2).map(name => [name])] : [selected];
+await withDosProbeSession(PackageRoot, observer, async session => {
+    for (const names of groups) {
+        const name = names[0];
+        try { results.push(...await runCase(session, names)); }
+        catch (error) {
+            const evidence = path.join(out, name, 'case-result.json');
+            const receipt = fs.existsSync(evidence) ? JSON.parse(fs.readFileSync(evidence, 'utf8')) : { name };
+            results.push({ ...receipt, passed: false, error: error.message });
+            failures.push(error);
+        }
     }
-}
+});
 writeJson(path.join(out, 'result.json'), results);
 if (failures.length) throw new AggregateError(failures, 'XMS guest verification failed');
 
-async function runCase(name) {
+async function runCase(session, names) {
+    const [name] = names;
     const evidence = path.join(out, name);
     fs.mkdirSync(evidence);
-    const source = path.join(repo, 'build/.ninja/fixtures-x86/guest-probes/profiles', 'XMS-' + name + '.COM');
+    const inputs = names.map(id => ({ file: path.join(repo, 'build/.ninja/fixtures-x86/guest-probes/profiles',
+        'XMS-' + id + '.COM') }));
     const input = path.join(evidence, 'XMSCASE.COM');
-    fs.copyFileSync(source, input, fs.constants.COPYFILE_EXCL);
+    if (names.length === 1) fs.copyFileSync(inputs[0].file, input, fs.constants.COPYFILE_EXCL);
+    const files = names.length === 1 ? [input] : prepareProbeBatch(evidence, 'XMSCASE.COM', inputs);
     const fault = !scenarios[name];
-    const result = await withPhysicalRuntimeStage(PackageRoot, observer, async (root, bin) => {
+    const result = await session(files, async (root, bin) => {
         const manifest = path.join(evidence, 'runtime-manifest.json');
         saveRuntimeManifest(root, manifest);
         const cwd = path.join(root, 'tests');
@@ -63,14 +73,17 @@ async function runCase(name) {
             assert(receipt.exit === 0 && summary.exited && summary.launcherExit === exit,
                 'Wrong launcher result for ' + name);
             if (fault) assert(!screen.includes('XMS-FAULT-RETURNED'), 'Failed transport returned to the guest');
-            else assert(screen.includes(scenarios[name]), 'Missing guest assertions for ' + name);
-            return { ...summary, passed: true };
+            const screens = names.length === 1 ? [screen] : probeScreens(screen, names.length);
+            return names.map((id, i) => {
+                if (!fault) assert(screens[i].includes(scenarios[id]), 'Missing guest assertions for ' + id);
+                return { ...summary, name: id, probeSha256: hashFile(inputs[i].file), passed: true };
+            });
         } finally {
             if (!stopped) control.abort();
             await launch;
         }
-    }, { testFiles: [input], retireOwnedUsers: true });
-    console.log('PASS XMS guest ' + name);
+    });
+    console.log('PASS XMS guest ' + names.join(', '));
     return result;
 }
 

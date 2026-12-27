@@ -1,4 +1,4 @@
-// Binary comparison of the eight W9X images.
+// Compare the VDMBOOT long-name and timer drivers with their published images.
 // JS is used to resolve PE directory RVAs and reject changes outside timestamps.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -8,8 +8,6 @@ import { hashFile, repo } from '../../support/fixture-process.mjs';
 const release = path.join(repo, 'assets/release');
 const manifest = JSON.parse(fs.readFileSync(path.join(release, 'addon-manifest.json'), 'utf8'));
 const targets = new Map([
-    ['w9xcore.sys', 'w9xcore-sys'], ['w9xcore.386', 'w9xcore'],
-    ['w9xfat.sys', 'w9xfat-sys'], ['w9xfat.dll', 'w9xfat-dll'],
     ['w9xlfn.386', 'w9xlfn'], ['w9xlfn.dll', 'w9xlfn-vdd'],
     ['w9xtimer.386', 'w9xtimer'], ['w9xtimer.dll', 'w9xtimer-vdd']
 ]);

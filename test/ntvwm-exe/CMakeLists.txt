@@ -1,0 +1,5 @@
+add_executable(ntvwm-native-text-test native_text_test.c "${CMAKE_SOURCE_DIR}/src/ntvwm-exe/native_text.c")
+target_include_directories(ntvwm-native-text-test PRIVATE "${CMAKE_SOURCE_DIR}/src" "${CMAKE_SOURCE_DIR}/src/compat/xp-abi")
+target_compile_options(ntvwm-native-text-test PRIVATE /W4 /WX)
+target_compile_features(ntvwm-native-text-test PRIVATE c_std_11)
+add_test(NAME ntvwm-exe.native.text COMMAND ntvwm-native-text-test)

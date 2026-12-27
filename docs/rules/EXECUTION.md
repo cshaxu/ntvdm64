@@ -4,9 +4,18 @@
 
 Select the delivery level once for the final change set. Apply the destination and addon exceptions below.
 
-- Small: incremental build, dual-location publication, all in-scope units, commit, push.
-- Medium: Small plus targeted integration tests before commit/push.
-- Large: Small plus full integration tests before commit/push.
+- Small runs the incremental build, publication and all in-scope units before commit and push.
+- Medium adds every integration case independent of Windows 95, 98 and Me.
+- Large adds all Windows 95, 98 and Me cases to Medium, including offline checks that need their system files.
+
+Use one [gate registry](../../test/environment-requirements.json). Each
+retained functional check belongs to the unit checkpoint or a registered
+integration gate. Combine compatible checks within a boot and retire
+duplicates only after proving equivalent assertions. Windows 1.01 and 2.03 run only on NTDOS with PEHOOK16.
+Windows 3.x and 9x run only on VDMBOOT and VDMFAT, without the former
+NTDOS add-on route. Keep native host and
+WOW contracts at their actual boundary. Record missing coverage until
+migration and verification are complete.
 
 Every level runs the selected CPU units on both SPC386 and SPC486. Small does not run integration tests. Existing S-closure requirements
 select Large unless the owner explicitly specifies another level. Publication precedes acceptance tests;
@@ -83,6 +92,7 @@ Agents must review tracked, deleted and new inputs including forced
 headers, generators and test registrations. Use the same from-LAYER
 on all three entries when automatic classification cannot infer the
 correct scope. An explicitly wider scope needs an affected dependency.
+Top-level test/integration/verify-*.mjs runners do not widen a known product scope.
 Shared build or test infrastructure, unknown owners and no working-tree
 delta default to the complete checkpoint. Never narrow an unclassified
 delivery without establishing the affected owners. Addon-only work
@@ -92,10 +102,13 @@ addon artifacts. Keep each staged run bound to one scope.
 The unit boundary applies before compilation and execution. Record
 the selected layer and actual cases. Preserve both CPU profiles for
 selected units. Verify cross-layer integration with real dependencies.
-Large keeps the product integration matrix but omits the A/B-only
-library boundary gate when neither layer is in scope. Select Medium
-gates within scope. Do not claim a scoped receipt as complete coverage
-of omitted layers. This rule supersedes older blanket unit requirements.
+Apply A–F ownership to L0 compilation and unit execution only within the test
+plan. L1–L5, Host and their nested integration and reference cases must not
+consult the unit owner filter. Run every case of a requested tier on a complete
+matching package. Medium includes Host and L1–L4, Large adds L5. Retain
+the same matrix on retry, running only outstanding gates. Build the required
+integration fixtures without pulling in their providers' unit suites.
+Report the L0 scope separately from integration coverage.
 
 ## Host product version by T
 
@@ -135,8 +148,28 @@ steps for observations or decisions that genuinely require a person.
 | Level | Test step after publication |
 | --- | --- |
 | Small | Audited checkpoint for selected layers, including both CPU profiles. |
-| Medium | Same checkpoint plus explicit integration gates selected by Codex. Record why those gates cover this task. |
-| Large (default) | Same checkpoint plus all in-scope Full integration gates. No manual filters. |
+| Medium | Small plus every integration gate except the registry's `win9x` group. |
+| Large (default) | Medium plus the `win9x` group. |
+
+Apply the [integration test tiers](ARCHITECTURE.md#integration-test-tiers)
+by capability under test. Only DOS program scenarios running on NTDOS
+qualify for L1. Account for shared host checks separately without dropping
+them from aggregate coverage. Use L0 for Small and L1 through L5 for
+[independent integration runs](../../test/README.md#test-tiers). Preserve the same gate bodies and prerequisites
+in tier and aggregate runs. Report active time without double-counting overlaps.
+Tier filters cannot qualify a delivery.
+
+Run only the requested tier during tier work. All integration lanes share
+one gate queue, including preflight and cleanup. Default to four slots.
+Reject limits outside 1–8. Hold the integration suite lock across run IDs
+so separate invocations cannot multiply the budget. Do not raise concurrency
+to improve timings.
+
+Delivery takes an unfiltered level. For diagnosis, `tools\test.cmd targeted
+RUN "gate,gate"` filters that same registry against a matching published
+package. Its output cannot satisfy a delivery step. There is no separate
+test track. The `full` action finalizes the selected level. A requirement
+for Full coverage always means Large.
 
 Preserve the level and closure requirements below. Select the level before
 testing. Keep the package, inputs and gate selection fixed across phases.
@@ -209,11 +242,8 @@ paired images from assets/release.
 
 ## Production-file Full checkpoint
 
-The owner's T492 S8 unit-test rule applies to both targeted and Full
-five-step delivery. The test step runs the complete in-scope unit suite
-once, then targeted integration for Medium or full integration for Large. Small
-runs no integration tests. An integration
-selection does not filter the unit suite. Record the unit run's setup, cached
+The test step runs the complete in-scope unit suite once at every level.
+Medium and Large also run their registered integration sets. Record the unit run's setup, cached
 build, execution and total elapsed time. A bounded development retry can
 select affected unit cases, with final delivery requiring the complete selected scope.
 
@@ -221,19 +251,27 @@ Register reusable regression probes under the normal test entry. Use the
 audited unit checkpoint for single-owner assertions, including tool logic
 with synthetic inputs. Exercise real cross-component cases through a named
 integration gate with declared environment needs and a failure receipt.
-Record the covering case when one already exists. Keep exploratory or
-installation-specific diagnostics separate and state any uncovered contract.
+Record the covering case when one already exists. Fold reusable installation
+and diagnostic assertions into the appropriate gate. State any uncovered contract.
 
 Owner update 2026-12-10: SPC486 is the default product CPU configuration.
 All Small, Medium and Large five-step deliveries must run every
 in-scope SoftPC/CCPU CPU unit under both SPC386 and SPC486. The common
-verify-audited-unit-checkpoint entry runs the selected default unit suite,
-then replays only the selected x86 worker cases with profile-dependent
-inputs under the other CPU. Include the SPC486-only case on its own CPU.
-Discover, build and run shared CTest registrations once per architecture.
+verify-audited-unit-checkpoint entry freezes the primary selection and builds
+its worker graph before starting the other CPU. Only selected x86 worker
+cases with profile-dependent inputs run under both CPUs. Include the SPC486-only case on its own CPU.
+Build and discover both CTest architectures. Execute every binary per
+architecture. Share only reviewed Lib/KVM source checks with identical
+owner, command and properties after normalizing owned scratch directories.
+Keep both registrations in the selection digest. Count one execution and
+link the other registration to its successful receipt. Preserve linked sets.
 Run fixed images once each, including both explicit NPX variants. Recheck
 this partition when changing profile inputs or adding a CPU-specific graph.
-Record separate profile receipts and actual worker compile flags. Either
+Record both profiles and actual worker compile flags. A reviewed replay
+may share its primary execution only when the two built images match
+apart from linker and debug timestamps, runtime inputs and assertions
+agree and the primary receipt passes. Keep both identities in the digest.
+Run the second image when equivalence is unproven. Either
 missing or failed required profile fails the checkpoint. An environment
 override cannot omit a profile.
 Keep an explicit SPC386 preset in a separate cache; do not relabel an existing
@@ -288,11 +326,9 @@ completion from source hashes alone.
 ## Installed Windows sources for integration tests
 
 Use the [integration test source table](../../test/README.md#installed-windows-sources)
-for the installed Windows inputs. The default roots are `O:/W30` for Windows
-3.0, `O:/W31` for Windows 3.1, `O:/W95C/WINDOWS` for Windows 95 and
-`O:/W98C/WINDOWS` for Windows 98. Treat
-these installations as read-only. The runners prepare and clean up their own
-working copies under `O:/tmp/n64` and use an independent staged product package.
+for the installed Windows inputs. Treat the disk roots under
+`Z:/ntvdm64/fixtures/vdmboot/` as read-only. The runners prepare and clean up their own
+working copies under `Z:/ntvdm64` and use an independent staged product package.
 
 Record the actual source roots and the product manifest digest in the
 verification evidence. If an expected installation is unavailable, report the
@@ -305,7 +341,7 @@ The installed Windows sources are distinct from the guest payload supplied by
 
 For a rolled-back Medium or Large gate failure with a sealed report,
 use `tools/delivery.cmd [from-LAYER] retry RUN` after diagnosis. Keep
-the original layer, RUN and gate selection. The tool verifies the rollback,
+the original layer, RUN and level. The tool verifies the rollback,
 republishes the identical package and revisits the original suite. Carry
 forward only proven successes. Preserve the archived failures and backups
 under attempt-N until review. Finish with the original full command.
@@ -563,12 +599,25 @@ from checkpoint and closure records when the inputs are unchanged.
 | P delivery | Select the highest applicable level once. Run the union of required checks against one frozen input set. | A coincident checkpoint and closure share a qualifying Full. A new receipt ID alone requires no rebuild. |
 | Retry or closure | Check identities and coverage, join all writers, review and clean owned outputs. | Carry forward successes only under the retry rules. Re-run invalidated, failed and unreached cases. |
 
+Run standalone L0 in the single locked `Z:/ntvdm64/current/standalone-units`
+directory. Preserve pending delivery receipts and rollback inputs. Do not
+overlap two runs on the same mutable build tree. Nested L0 uses its delivery
+directory. Require distinct execution classes for each host fixture. Report
+transfers to host integration separately from execution speedups.
+
 Run the audited unit checkpoint once per delivery. When its complete receipt
 matches the same inputs and both CPU profiles, use --skip-unit-tests 1 with
 Full and reference both receipts together. Missing or partial evidence cannot
 satisfy this condition. Validate gate names before preparing fixtures. Build
-and copy only prerequisites of selected cases. Parallelize independent addon
-and host lanes after support checks. Serialize each mutable graph, publication,
+and copy only prerequisites of selected cases. Run isolated support and addon
+checks alongside the host graph. Wait for both CTest builds and discovery
+before starting host fixture builds. Preserve CTest resource constraints and
+both registration plans. L0 has four slots including any supplementary
+fixture lanes. Grant slots before use and hold them through cleanup.
+The other CPU can run in its own build tree
+once the primary worker selection is available. Compare complete case identities
+when changing scheduling and report wall time separately from overlapping work.
+Serialize each mutable graph, publication,
 guest, exclusive device and desktop resource. Join outstanding work on failure
 before cleanup. A timeout or interrupted lane supplies no success evidence.
 
@@ -878,7 +927,9 @@ Do not create M/T/S/P copies, move old CMake trees, clear valid caches on a
 commit/task switch, or delete/migrate the user's global ccache.
 
 Use Ninja and repository-local ccache for production, tools, all unit and
-integration test C/C++ compilations and their native helpers. Route custom
+integration test C/C++ compilations and their native helpers. Only the
+worker ABI negative compile targets bypass the launcher. They require
+fresh compiler diagnostics on each run and produce no cacheable object. Route custom
 compile steps through the same launcher, with separate compile and link
 actions. Reserve uncached presets for explicit comparison or diagnosis.
 Keep assembler, resource, link and legacy guest-only compiler actions on
@@ -892,31 +943,29 @@ old compiler launchers. Direct cmake --build must obey the same routing;
 statistics explicitly select this repository's cache. Existing source-owner
 generators reuse that configuration, not another preset parser or validator.
 
-All project build and test assets, temporary files and evidence must stay
-under the checkout build tree or O:/tmp/n64. Never create staging directories
-on the host system drive. Bind TMP, TEMP and TMPDIR before launching tools.
-Guest paths inside a private disk are separate from physical host paths.
-Protect build/fixtures as persistent input. It holds read-only VDMBOOT
-baselines and verified local evidence archives. Never target it as output
-or clear it as scratch. Preserve personal installations and installed tools.
-
-The provisioned Open Watcom compiler under build/.tools is also persistent.
-Do not use it to store task output.
+All build, test and gate scripts must admit outputs through the ignored
+[`temp.ini`](../../test/README.md#local-temporary-storage). Only compiler caches
+may reside under build/.ccache and build/.ninja. Reject all other build entries.
+All other local inputs, work files, assets, evidence, TMP, TEMP and TMPDIR use
+the configured Z:/ntvdm64 tree. Count recursive logical bytes against MaxMB
+in decimal MB. Never delete evidence on overflow. Nested processes may reuse
+admission for the same checkout and configuration. Protect fixtures and .tools
+as inputs. Publication and Git retain separate destination checks. Individual
+test files including sparse files must stay within 512,000,000 bytes.
 
 For every build and test round, reuse the same disposable paths wherever
-possible. Default to `build/current/` for repository scratch output and
-`O:/tmp/n64/` for short-path integration work. The shared runtime
+possible. Default to `Z:/ntvdm64/current/` for repository scratch output and
+`Z:/ntvdm64/` for short-path integration work. The shared runtime
 stager uses one hexadecimal character below this root (0 through f).
 COMMAND did not reach a prompt with the longer n100 child on this host.
-Use `w101`, `w203`, `w30` and `w31` under `O:/tmp/n64` for Windows 1.01,
+Use `w101`, `w203`, `w30` and `w31` under `Z:/ntvdm64` for Windows 1.01,
 2.03, 3.0 and 3.1 test installations. Use the unsuffixed name first.
 Only a live reservation permits the next decimal suffix (e.g. `w31`,
 `w311`, `w312`). Reclaim abandoned owned slots before copying. Keep
 setup media, build fixtures and evidence separate from installations.
-For W95C, W98C and WMEC, copy the installed drive under `O:/tmp/n64/`
-using `w95c`, `w98c` or `wmec` and map guest C: to that owned root.
-Keep the guest Windows directory unchanged. Use the private host path in PIF CONFIG
-and AUTOEXEC fields. Never relocate those hives or map to the source.
+For installed VDMBOOT systems, copy the entire boot disk under the
+owned slot in `Z:/ntvdm64/`. Keep the guest Windows directory and
+hives unchanged. Never map or boot the original disk directly.
 Apply the same ownership, reuse and immediate cleanup rules.
 Repeated Windows runs can leave kernel directory handles and associated
 memory resident after exit. Prefer stable subdirectories and filenames
@@ -953,13 +1002,13 @@ Owner clarification 2026-12-13: all integration tests, including targeted
 runs and Full, require short paths for runtime packages and working copies
 of guest installations and media. These are an explicit exception to the
 repository-build-only rule above. Use the shared staging and guest-copy
-helpers to allocate and clean owned directories under `O:/tmp/n64`. Keep
+helpers to allocate and clean owned directories under `Z:/ntvdm64`. Keep
 temporary probes, compiler output, logs and evidence under repository
 `build/`. Do not introduce parallel copies or execute these integration
 fixtures from long repository paths.
 
 Owner clarification 2026-12-14. Every test and diagnostic run must clean
-its own temporary files in both `build/` and `O:/tmp/n64` on success, failure,
+its own temporary files in both `build/` and `Z:/ntvdm64` on success, failure,
 timeout or cancellation. Join owned processes, record only necessary results,
 hashes and failure diagnostics, then remove the run's disposable files and
 marked directories. This includes Windows installation and media copies,

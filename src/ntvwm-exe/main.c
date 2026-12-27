@@ -19,14 +19,14 @@ typedef struct ntvwm_exe_native_membership {
     ntvwm_exe_presentation *presentation;
     worker_base_input_watch *input_watch;
     unsigned users,pending;
-    BOOL presenting;
+    BOOL presenting,residual;
     volatile LONG closing,requested;
 } ntvwm_exe_native_membership;
 
 static DWORD ntvwm_exe_membership_release_io(ntvwm_exe_carrier_t *s)
 {
     ResetEvent(s->admission_ready);
-    s->presenting=FALSE;
+    s->presenting=s->residual=FALSE;
     ntvwm_exe_presentation_close(s->presentation);
     s->presentation=NULL;
     return worker_base_channel_close(&s->pipe,&s->frontend,&s->ready);
@@ -34,12 +34,12 @@ static DWORD ntvwm_exe_membership_release_io(ntvwm_exe_carrier_t *s)
 
 /* Both a direct completion and an ordered handoff use the same drain.
  * Request zero here denotes the pump's release, never a task completion. */
-DWORD ntvwm_exe_end_io(ntvwm_exe_carrier_t *s,DWORD request)
+DWORD ntvwm_exe_end_io(ntvwm_exe_carrier_t *s,DWORD request,BOOL occupied)
 {
     DWORD action=COMMON_PROTOCOL_WORKER_IO_RELEASE;
     EnterCriticalSection(s->lock);
     DWORD status=request ? common_base_srv_client_worker_io_checkpoint(
-        COMMON_PROTOCOL_WORKER_IO_CHECKPOINT_COMPLETE,request,&action) : 0;
+        occupied ? COMMON_PROTOCOL_WORKER_IO_CHECKPOINT_OCCUPIED : COMMON_PROTOCOL_WORKER_IO_CHECKPOINT_COMPLETE,request,&action) : 0;
     BOOL release=action==COMMON_PROTOCOL_WORKER_IO_RELEASE;
     if(!status && release)status=worker_base_input_watch_bind(s->input_watch,NULL);
     if(!status && s->presenting)
@@ -48,6 +48,7 @@ DWORD ntvwm_exe_end_io(ntvwm_exe_carrier_t *s,DWORD request)
     if(request){
         compat_console_ntvwm_trace_error("hide",request,ntvwm_exe_console_hide(s->carrier));
         --s->users;
+        s->residual=!s->users && occupied && !release;
     }
     if(!status && release && s->presentation)status=ntvwm_exe_membership_release_io(s);
     LeaveCriticalSection(s->lock);
@@ -59,7 +60,7 @@ static DWORD ntvwm_exe_consume_input(void *context)
     ntvwm_exe_carrier_t *s=context;
     DWORD accepted,status;
     EnterCriticalSection(s->lock);
-    if(s->presenting && s->users && WaitForSingleObject(s->quit,0)==WAIT_TIMEOUT){
+    if(s->presenting && (s->users || s->residual) && WaitForSingleObject(s->quit,0)==WAIT_TIMEOUT){
         status=ntvwm_exe_presentation_input(s->presentation,GetStdHandle(STD_INPUT_HANDLE),&accepted);
         if(!status)status=compat_console_input_readiness_ack(worker_base_input_watch_readiness(s->input_watch));
     }else status=worker_base_input_watch_bind(s->input_watch,NULL);
@@ -136,7 +137,7 @@ static DWORD ntvwm_exe_presentation_loop(ntvwm_exe_carrier_t *state)
     HANDLE waits[6]={state->console_close,state->shutdown,state->stop_requested,state->quit,state->io_release,state->route_changed};
     for(;;){
         EnterCriticalSection(state->lock);
-        DWORD timeout=state->presenting && state->users ? 20 : INFINITE;
+        DWORD timeout=state->presenting && (state->users || state->residual) ? 20 : INFINITE;
         LeaveCriticalSection(state->lock);
         DWORD wait=WaitForMultipleObjects(6,waits,FALSE,timeout);
         if(wait==WAIT_OBJECT_0 || wait==WAIT_OBJECT_0+1 || wait==WAIT_OBJECT_0+2){
@@ -146,13 +147,20 @@ static DWORD ntvwm_exe_presentation_loop(ntvwm_exe_carrier_t *state)
         if(wait==WAIT_OBJECT_0+3)return 0;
         if(wait==WAIT_FAILED)return GetLastError();
         DWORD error=0;
-        if(wait==WAIT_OBJECT_0+4)error=ntvwm_exe_end_io(state,0);
+        if(wait==WAIT_OBJECT_0+4)error=ntvwm_exe_end_io(state,0,FALSE);
         else{
             EnterCriticalSection(state->lock);
             if(wait==WAIT_OBJECT_0+5 && state->pending && !state->presenting)
                 error=ntvwm_exe_activate(state);
-            if(wait==WAIT_TIMEOUT && state->presenting && state->users)
+            if(wait==WAIT_TIMEOUT && state->presenting && (state->users || state->residual))
                 error=ntvwm_exe_presentation_capture(state->presentation);
+            /* A live Console client can outlast the direct request. Keep its
+             * last frame and obtain the same release decision after detach. */
+            if(!error && state->residual && !state->users && ntvwm_exe_console_quiescent(0,NULL)){
+                DWORD action;
+                error=common_base_srv_client_worker_io_checkpoint(COMMON_PROTOCOL_WORKER_IO_CHECKPOINT_EMPTY,0,&action);
+                if(!error && action==COMMON_PROTOCOL_WORKER_IO_RELEASE)error=ntvwm_exe_end_io(state,0,FALSE);
+            }
             LeaveCriticalSection(state->lock);
             if(wait==WAIT_TIMEOUT && error==ERROR_RETRY)continue;
         }
