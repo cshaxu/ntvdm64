@@ -99,8 +99,8 @@ export function claim(dir, kind) {
                 fs.writeFileSync(temp, JSON.stringify({ dir, kind, ...state }), { flag: 'wx' });
                 fs.renameSync(temp, record);
             },
-            release() {
-                if (fs.existsSync(record)) fs.unlinkSync(record);
+            release(keepReceipt = false) {
+                if (!keepReceipt && fs.existsSync(record)) fs.unlinkSync(record);
                 leases.delete(dir);
                 fs.closeSync(fd);
             }

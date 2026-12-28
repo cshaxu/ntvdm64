@@ -68,6 +68,8 @@ function packagePlan(source, options) {
 
 // Hold the lease across cases. A read handle on any descendant can block a Windows directory rename.
 const slots = new Map();
+const batch = process.env.NTVDM_TEST_STAGE_BATCH;
+delete process.env.NTVDM_TEST_STAGE_BATCH;
 
 // Keep only the reusable input files within a batch. No guest result,
 // mutable installation or prior receipt may become an input to the next case.
@@ -111,10 +113,11 @@ function inventory(files) {
     return names;
 }
 
+const digits = '0123456789abcdef';
 function reserve(noUsers, root = shortRoot()) {
     // Reuse our leased files before competing for a newly freed lower slot.
     const parked = [...slots.keys()].find(dir => path.dirname(dir) === root && slots.get(dir).parked);
-    for (const digit of parked ? path.basename(parked) : '0123456789abcdef') {
+    for (const digit of parked ? path.basename(parked) : digits) {
         const dir = path.join(root, digit);
         const cached = slots.get(dir);
         if (cached && !cached.parked) continue;
@@ -125,7 +128,7 @@ function reserve(noUsers, root = shortRoot()) {
         let verified = false;
         if (fs.existsSync(dir)) {
             assert(old && old.id === identity(dir), 'Unknown runtime slot: ' + dir);
-            if (!cached) verified = noUsers(dir, old.source) === true;
+            if (!cached) verified = noUsers(dir, old.source) === true && !old.batch;
         } else {
             assert(!cached, 'Missing runtime slot: ' + dir);
             fs.mkdirSync(dir);
@@ -185,7 +188,7 @@ export function stagePackage(packageRoot, options, noUsers) {
         lease.release();
         throw error;
     }
-    slots.set(dir, { id, lease, names });
+    slots.set(dir, { id, lease, names, source, slotRoot });
     return { root: dir, source, slotRoot };
 }
 
@@ -213,10 +216,41 @@ export function parkPackage(dir, remove = false) {
     state.parked = true;
 }
 
+// Only quiescent slots may pass between test scripts. The next owner
+// still checks for users and verifies every reused image against its input.
+export function finishStageBatch(batch, checkEmpty) {
+    const root = shortRoot();
+    const errors = [];
+    for (const digit of digits) {
+        const dir = path.join(root, digit);
+        if (slots.has(dir) || !fs.existsSync(dir)) continue;
+        let lease;
+        try {
+            lease = claim(dir, 'runtime');
+            if (!lease) continue;
+            const receipt = lease.previous;
+            if (receipt?.batch !== batch) {
+                lease.release(true);
+                continue;
+            }
+            assert.equal(identity(dir), receipt.id);
+            checkEmpty(dir);
+            discard(dir, { lease, parked: true, names: new Set(receipt.files) });
+        } catch (error) {
+            errors.push(error);
+            lease?.release(true);
+        }
+    }
+    if (errors.length) throw new AggregateError(errors, 'Failed to release parked runtime stages');
+}
+
 process.on('exit', () => {
     for (const [dir, state] of slots) {
         if (!state.parked) continue;
         assert(identity(dir) === state.id);
-        discard(dir, state);
+        if (batch && !state.slotRoot) {
+            state.lease.save({ batch, id: state.id, source: state.source, files: [...state.names] });
+            state.lease.release(true);
+        } else discard(dir, state);
     }
 });

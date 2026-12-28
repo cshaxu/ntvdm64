@@ -120,11 +120,14 @@ const installed = path.join(out, 'installed');
 
 fs.cpSync(assets, path.join(out, 'addons'), { recursive: true });
 fs.writeFileSync(path.join(out, 'addons.txt'), hashFile(path.join(assets, 'addon-manifest.json')));
+const transactions = [];
 function delivery(failure, action = 'verify') {
+    const begin = performance.now();
     fs.writeFileSync(path.join(out, 'built.txt'), hashFile(path.join(pkg, manifestName)));
     const result = spawnSync(cmake, ['-Daction=' + action, '-Dout=' + out.replaceAll('\\', '/'), '-Dimages=' + packageComponents.join(';'),
         '-P', path.join(import.meta.dirname, 'verify-delivery-package.cmake')], { ...capturedTool, encoding: 'utf8' });
     if (result.error) throw result.error;
+    transactions.push({ action, expected: failure?.source ?? 'success', elapsedMs: Math.round(performance.now() - begin) });
     if (!failure) return assert.equal(result.status, 0, result.stderr);
     assert.notEqual(result.status, 0);
     assert.match(result.stderr, failure);
@@ -367,7 +370,7 @@ async function verifyLiveStage(activeStage) {
     }
 }
 finish('layout');
-writeJson(path.join(out, 'result.json'), { passed: true, images: rows.length, phases,
+writeJson(path.join(out, 'result.json'), { passed: true, images: rows.length, phases, transactions,
     malformedManifests: Object.keys(invalidManifests), deliveryRejections: ['missing', 'wrong', 'subset', 'destination'],
     originalLayoutCases: ['structured','flat','selected','hidden','empty','unicode'], liveStageRefused: true });
 console.log('PASS live stage cleanup refusal and owned stage cleanup after exit');

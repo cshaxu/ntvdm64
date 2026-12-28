@@ -1,6 +1,7 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { readLogonEnvironment } from '../../test/integration/observation/logon-environment.mjs';
 import { verifyRedirector } from '../../test/integration/verify-redirector-guest.mjs';
+import { finishStageBatch } from '../../test/integration/observation/stage-package.mjs';
 import { limitGates, runGatePlan } from '../../test/support/gate-budget.mjs';
 import { unitGate } from '../../test/support/unit/verify-audited-unit-checkpoint.mjs';
 import { verifyHostManifest } from '../../test/support/pe-image.mjs';
@@ -123,6 +124,7 @@ const desktop = new AsyncLocalStorage();
 const logons = new Map();
 
 const launches = [];
+const stageBatch = process.pid + '-' + Date.now();
 async function node(relative, args, options = {}, arch) {
     const command = [path.join(repo, relative), ...args];
     const prepared = runner && !options.env;
@@ -130,6 +132,7 @@ async function node(relative, args, options = {}, arch) {
         NTVDM_TEST_FIXTURES: relative.startsWith('test/integration/') ? runner.fixtures : undefined } :
         { ...(options.env ?? process.env) };
     if (desktop.getStore()) env.NTVDM_TEST_DESKTOP = desktop.getStore();
+    if (relative.startsWith('test/integration/')) env.NTVDM_TEST_STAGE_BATCH = stageBatch;
     if (arch) {
         const image = path.join(build, '.ninja/fixtures-' + arch + '/logon-environment.exe');
         const receipt = report('logon-' + arch + '.json');
@@ -1088,7 +1091,11 @@ try {
             '; identical ' + productManifest.manifest.length + '-file package');
     }, stageOptions);
 } finally {
-    writeJson(report('timings.json'), { ...contract, Previous: previous, ElapsedMs: ms(start),
-        PreparationMs: preparationMs, PreparationBreakdownMs: preparationBreakdown,
-        Tiers: tierTimes(manifest, timings, leases), Leases: leases, Launches: launches, Gates: timings });
+    try {
+        if (launches.length) finishStageBatch(stageBatch, root => assert.equal(runtimePackageUsers(observer, root), ''));
+    } finally {
+        writeJson(report('timings.json'), { ...contract, Previous: previous, ElapsedMs: ms(start),
+            PreparationMs: preparationMs, PreparationBreakdownMs: preparationBreakdown,
+            Tiers: tierTimes(manifest, timings, leases), Leases: leases, Launches: launches, Gates: timings });
+    }
 }

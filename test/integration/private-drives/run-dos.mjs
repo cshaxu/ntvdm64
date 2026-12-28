@@ -517,7 +517,8 @@ export async function runPrivateDos(input, session) {
         };
         if (session) return session(filesToStage, execute);
         return withPhysicalRuntimeStage(PackageRoot, observer, execute, {
-            testFiles: filesToStage, testBesideBinary: Boolean(CancelOnReady), retireOwnedUsers: true
+            testFiles: filesToStage, testBesideBinary: Boolean(CancelOnReady), retireOwnedUsers: true,
+            removeOnExit: Boolean(gate)
         });
     }
 }
