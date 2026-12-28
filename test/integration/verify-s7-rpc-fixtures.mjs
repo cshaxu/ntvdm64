@@ -61,7 +61,7 @@ for (const [name, fixture] of Object.entries(cases)) {
     let serviceExit;
     try {
         if (fixture === 'base-client-rpc-first-test.exe') {
-            service = spawn(broker, ['--id=' + process.pid], { stdio: 'ignore' });
+            service = spawn(broker, ['--id=' + process.pid], { stdio: [0, 'ignore', 'ignore'] });
             serviceExit = once(service, 'exit', { signal: AbortSignal.timeout(65000) });
             serviceExit.catch(() => {});
             await once(service, 'spawn');

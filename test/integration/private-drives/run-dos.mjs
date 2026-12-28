@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { spawnSync, privateDesktop, observerJob } from '../../support/integration-process.mjs';
+import { capturedTool, spawnSync, privateDesktop, observerJob } from '../../support/integration-process.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -49,7 +49,7 @@ function hostDrive(letter) {
 }
 
 function currentSubst() {
-    const result = spawnSync(subst, [], { encoding: 'utf8', timeout: 5000 });
+    const result = spawnSync(subst, [], { ...capturedTool, encoding: 'utf8', timeout: 5000 });
     if (result.error) throw result.error;
     assert.equal(result.status, 0, 'Could not query SUBST ownership');
     const entries = new Map();

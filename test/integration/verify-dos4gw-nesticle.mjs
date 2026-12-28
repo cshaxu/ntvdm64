@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { spawnSync, ownedDesktop } from '../support/integration-process.mjs';
+import { capturedTool, spawnSync, ownedDesktop } from '../support/integration-process.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
@@ -22,7 +22,7 @@ const guestFiles = Object.entries(expected).map(([name, hash]) => [path.join(fix
 for (const [file, hash] of guestFiles) assert.equal(hashFile(file), hash, 'Fixture identity mismatch: ' + file);
 
 function native(image, args, failure) {
-    const result = spawnSync(image, args, { encoding: 'utf8', timeout: 10000 });
+    const result = spawnSync(image, args, { ...capturedTool, encoding: 'utf8', timeout: 10000 });
     if (result.error) throw result.error;
     assert.equal(result.status, 0, failure + ': ' + result.stderr.trim());
     return result.stdout;

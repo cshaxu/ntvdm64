@@ -18,7 +18,7 @@ export async function readLogonEnvironment(image, processRecord) {
     }
     const started = new Date().toISOString();
     return new Promise((resolve, reject) => {
-        const child = spawn(executable, [], { stdio: ['ignore', 'pipe', 'ignore'] });
+        const child = spawn(executable, [], { stdio: [0, 'pipe', 'ignore'] });
         const chunks = [];
         let bytes = 0;
         let failure;

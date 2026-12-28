@@ -238,7 +238,7 @@ function rejects(options, source = pkg) {
             assert.equal(fs.readFileSync(image, 'utf8'), text);
             assert(!fs.existsSync(path.join(root, 'obsolete')));
             assert(!fs.existsSync(path.join(root, 'temporary')));
-            if (text === 'new') assert.equal(spawnSync('attrib.exe', ['+H', image]).status, 0);
+            if (text === 'new') assert.equal(spawnSync('attrib.exe', ['+H', image], capturedTool).status, 0);
             fs.writeFileSync(path.join(root, 'temporary'), 'temporary');
         };
         const options = { runtimeImages: ['run16.exe'], slotRoot };
@@ -255,7 +255,7 @@ function rejects(options, source = pkg) {
 for (const name of ['builds', 'logs', 'logs2', 'empty']) fs.mkdirSync(path.join(pkg, name));
 const hidden = path.join(pkg, 'hidden.txt');
 fs.writeFileSync(hidden, 'hidden input');
-const attr = spawnSync('attrib.exe', ['+H', hidden]);
+const attr = spawnSync('attrib.exe', ['+H', hidden], capturedTool);
 assert.equal(attr.status, 0);
 await withStage(pkg, {}, async (root, stage) => {
     assert.deepEqual(read(path.join(root, manifestName)), rows);
@@ -354,7 +354,7 @@ console.log('PASS native peer and adjacent attachments, preserved sources and re
 
 async function verifyLiveStage(activeStage) {
     const executable = path.join(packageBinaryRoot(activeStage.root), 'ntsrv.exe');
-    const child = spawn(executable, ['--id=' + process.pid], { stdio: 'ignore' });
+    const child = spawn(executable, ['--id=' + process.pid], { stdio: [0, 'ignore', 'ignore'] });
     const exit = once(child, 'exit');
     try {
         await once(child, 'spawn');

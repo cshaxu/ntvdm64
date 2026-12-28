@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { spawn, spawnSync } from '../../support/integration-process.mjs';
+import { capturedTool, spawn, spawnSync } from '../../support/integration-process.mjs';
 import { randomUUID } from 'node:crypto';
 import { once } from 'node:events';
 import { createInterface } from 'node:readline';
@@ -64,7 +64,7 @@ async function withTestEvents(observer, suffixes, run) {
 }
 
 function eventOperation(observer, name, suffix, action, timeout) {
-    const result = spawnSync(observer, ['--test-event-operation', name, suffix, action], { timeout });
+    const result = spawnSync(observer, ['--test-event-operation', name, suffix, action], { ...capturedTool, timeout });
     if (result.error) throw result.error;
     assert(result.status === 0 || result.status === 1, 'Named test event operation failed: ' + suffix);
     return result.status === 0;
