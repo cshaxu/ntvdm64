@@ -8,10 +8,10 @@
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T519 S11 P62, Ordinary |
+| Identifier Mode | Numeric T519 S11 P63, Ordinary |
 | Candidate Proposal | [Suites](../proposals/proposal-integration-suites-001.md) |
 | Admission And Approval | Owner approved continuous S11–S16. Requalify from L0, stopping at the earliest failing, over-budget or regressed tier. |
-| Objective | P62 audit the [GU comparison](../etc/evidence/t519-s11.md#p62-gu-coverage-audit) against the eight L1 journeys. S12 is paused. |
+| Objective | P63 Verify directory listings, binary copy and search precedence in the existing COMMAND session. See [coverage audit](../etc/evidence/t519-s11.md#p62-gu-coverage-audit). S12 remains paused. |
 | Non-goals | No wholesale migration of host processes to L0 or L1, production changes, reduced fault coverage or increased concurrency. |
 | Reference Baseline | S11 P61, 29.231 s L0 and 28.021 s L1 standalone. |
 | Files And ABI Surface | Test registry, fixtures, selectors, build graph, timing reports and rules. No product ABI changes. |

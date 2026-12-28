@@ -3,6 +3,7 @@ import { runShellSession, runPair, runRecovery } from '../../test/integration/do
 import { readLogonEnvironment } from '../../test/integration/observation/logon-environment.mjs';
 import { finishStageBatch } from '../../test/integration/observation/stage-package.mjs';
 import { limitGates, runGatePlan } from '../../test/support/gate-budget.mjs';
+import { verifyGuestMedia } from '../../test/integration/observation/verify-guest-media.mjs';
 import { verifyOrdinals } from '../../test/integration/observation/verify-ntvdm-export-ordinals.mjs';
 import { unitGate } from '../../test/support/unit/verify-audited-unit-checkpoint.mjs';
 import { verifyHostManifest } from '../../test/support/pe-image.mjs';
@@ -702,12 +703,12 @@ async function runControlGates(gate) {
 }
 
 // Artifact checks use the immutable delivery once, before guest launches.
-async function checkGuestMedia() {
+function checkGuestMedia() {
     const begin = performance.now();
-    await node('test/integration/observation/verify-guest-media.mjs', [
-        sourceRuntime, path.join(repo, 'assets/winnt-guest-manifest.json'),
-        ...(xp === '1' ? ['h001-h008-package22.csv', 'h032-guest.csv'].map(name => path.join(repo, 'docs/etc/evidence/t485-s1', name)) : [])
-    ], { stdout: report('guest-media.txt') });
+    const receipts = xp === '1' ? ['h001-h008-package22.csv', 'h032-guest.csv'].map(name =>
+        path.join(repo, 'docs/etc/evidence/t485-s1', name)) : [];
+    const result = verifyGuestMedia(sourceRuntime, path.join(repo, 'assets/winnt-guest-manifest.json'), receipts);
+    fs.writeFileSync(report('guest-media.txt'), result + '\n', { flag: 'wx' });
     preparationBreakdown['guest-media'] = ms(begin);
 }
 prepared('inputs');

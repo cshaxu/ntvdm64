@@ -54,9 +54,7 @@ function readGuestReceipts(receipts) {
     return hashes;
 }
 
-try {
-    const [packageRoot, manifestFile, ...receipts] = process.argv.slice(2);
-    assert(packageRoot && manifestFile, 'Usage: verify-guest-media.mjs PACKAGE_ROOT MANIFEST [PACKAGE_RECEIPT ...]');
+export function verifyGuestMedia(packageRoot, manifestFile, receipts) {
     const root = fs.realpathSync(packageRoot);
     const manifest = readJson(manifestFile);
     assert(manifest.schema === 'ntvdm64.guest-archive.v1' && Array.isArray(manifest.files) && manifest.files.length,
@@ -99,8 +97,5 @@ try {
         else ++checked;
     }
     assert(!failures.length, failures.join('\n'));
-    console.log('PASS guest media: ' + checked + ' archive/declared host identities; configuration excluded');
-} catch (error) {
-    console.error('FAIL guest media: ' + error.message);
-    process.exitCode = 1;
+    return 'PASS guest media: ' + checked + ' archive/declared host identities; configuration excluded';
 }

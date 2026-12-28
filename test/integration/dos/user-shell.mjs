@@ -86,6 +86,24 @@ export async function runShellSession(root, bin, observer, out, retire) {
     // The same report task has a match on Console and an empty selection on Window.
     const script = (name, lines) => fs.writeFileSync(path.join(root, name),
         ['@echo off', ...lines, ''].join('\r\n'), { flag: 'wx' });
+    // Exercise a binary stream containing EOF and NUL across a 64 KiB boundary.
+    const source = Buffer.alloc(65539);
+    for (let i = 0; i < source.length; i++) source[i] = i & 255;
+    fs.writeFileSync(path.join(root, 'input.dat'), source, { flag: 'wx' });
+    const search = path.join(root, 'lookup');
+    fs.mkdirSync(search);
+    fs.copyFileSync(path.join(repo, 'assets/test/EXIT37.COM'), path.join(search, 'pick.com'));
+    fs.copyFileSync(path.join(bin, 'MEM.EXE'), path.join(search, 'pick.exe'));
+    script('lookup/pick.bat', ['echo batch>>picked.txt']);
+    script('files.bat', [
+        'md work', 'cd work', 'copy /b ..\\input.dat raw.dat >nul',
+        'dir /b *.dat >..\\first.lst', 'ren raw.dat final.dat',
+        'dir /b *.dat >..\\last.lst', 'copy /b final.dat ..\\copy.dat >nul',
+        'del final.dat', 'cd ..', 'rd work',
+        'pick', 'if errorlevel 38 goto end', 'if not errorlevel 37 goto end',
+        'echo com>picked.txt', 'del lookup\\pick.com',
+        'pick', 'del lookup\\pick.exe', 'pick', ':end'
+    ]);
     script('report.bat', [
         'call select.bat %1 %2',
         'if errorlevel 2 goto end',
@@ -108,6 +126,7 @@ export async function runShellSession(root, bin, observer, out, retire) {
         const report = path.join(out, surface + '.txt');
         const input = { ...env, MVDM_OBSERVER_MILESTONE_INPUT: '1' };
         if (surface === 'window') Object.assign(input, privateDesktop, { MVDM_OBSERVER_WINDOW_INPUT: '1' });
+        else input.PATH = search + ';' + env.PATH;
         const document = surface + '.txt';
         const file = path.join(root, document);
         fs.writeFileSync(file, 'original\r\n', { flag: 'wx' });
@@ -138,7 +157,7 @@ export async function runShellSession(root, bin, observer, out, retire) {
                 const receipt = read(report);
                 assert.match(receipt, /^scripted-console-input=delivered\b/m,
                     ['.game', '.err', '.sound', '.console.txt'].filter(suffix => fs.existsSync(report + suffix))
-                        .map(suffix => read(report + suffix).slice(-900)).join('\n') + receipt.slice(-720));
+                        .map(suffix => read(report + suffix).slice(-2300)).join('\n') + receipt.slice(-720));
             }), audio]);
         } finally {
             controller.abort();
@@ -161,12 +180,18 @@ export async function runShellSession(root, bin, observer, out, retire) {
         starts.push({ surface, root, begin, ms: Date.now() - begin, pid: Number(/^pid=(\d+)/m.exec(receipt)[1]) });
         writeJson(path.join(out, 'starts.json'), starts);
         console.log('COMMAND session', JSON.stringify(starts.at(-1)));
-        const screen = read(report + '.shell.console.txt').replace(/^\[\d+\] ?/gm, '').replace(/\r/g, '');
+        const screen = read(report + (surface === 'console' ? '.line-04.console.txt' : '.shell.console.txt')).replace(/^\[\d+\] ?/gm, '').replace(/\r/g, '');
         assert(screen.includes(banner));
         return screen;
     }
 
-    const consoleText = await session('console', ['cd', 'echo %project%', 'command', 'exit'], 1);
+    const consoleText = await session('console', ['cd', 'echo %project%', 'command', 'exit', 'files'], 1);
+    assert.equal(read(path.join(root, 'first.lst')).toLowerCase(), 'raw.dat\r\n');
+    assert.equal(read(path.join(root, 'last.lst')).toLowerCase(), 'final.dat\r\n');
+    assert(fs.readFileSync(path.join(root, 'copy.dat')).equals(source), 'Binary COPY changed the data');
+    assert(!fs.existsSync(path.join(root, 'work')));
+    assert.equal(read(path.join(root, 'picked.txt')), 'com\r\nbatch\r\n');
+    assert.match(read(path.join(out, 'console.txt.line-05.console.txt')), /bytes total/i);
     assert(consoleText.split('\n').some(line => line.trimEnd().toLowerCase() === root.toLowerCase()));
     assert.match(consoleText, />echo %project%\s+DOSWORK\s+.*>command\b/i);
     assert.equal(consoleText.split(banner).length, 3);
