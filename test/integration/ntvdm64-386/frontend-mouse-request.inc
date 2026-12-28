@@ -83,11 +83,13 @@ cmp ax,bx
 jne fatal
 push word [file-data]
 api 1,81
-%if !EDITOR_BOOT9X
 jmp .read
-%endif
 .wait:
+%if EDITOR_BOOT9X
+call wait_reply
+%else
 call settle
+%endif
 .read:
 push ds
 push word frontend_ack_name-data

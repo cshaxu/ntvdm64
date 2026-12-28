@@ -61,14 +61,14 @@ push word 368
 push word 1
 api 2,56                        ; MoveWindow
 jmp settle
+%endif
+%if EDITOR_CHECK_SCREEN
 ; Wait for the real COMMAND.COM to resume the batch before typing EXIT.
 editor_return:
 mov ax,return_a-data
 cmp word [which-data],title_a-data
 je editor_receipt
 mov ax,return_b-data
-%endif
-%if EDITOR_CHECK_SCREEN
 ; NTCON accepts key edges before COMMAND consumes them. Yield to the
 ; current VM until its batch starts or returns, before switching focus.
 editor_receipt:
@@ -165,11 +165,21 @@ jne activate_prompt
 jne .wait_active
 %endif
 ret
+%if EDITOR_BOOT9X
+; Check pending acknowledgements on the next guest tick. UI transitions
+; still use the full settling interval.
+wait_reply:
+pushad
+mov ax,1
+jmp timer_wait
+%endif
 settle:
 pushad
+mov ax,100
+timer_wait:
 push word 0
 push word 0
-push word 100
+push ax
 push word 0
 push word 0
 api 2,10
@@ -589,9 +599,11 @@ jne .position
 %endif
 mov word [mouse_delta-data],0
 mov word [mouse_delta-data+2],0
+%if !EDITOR_BOOT9X
 mov ax,0xc00                    ; existing Window ENTER
 call mouse_input
 call settle
+%endif
 ; USER may initially draw its pointer at the centre while INT33 starts at 0.
 ; Establish a real input position before using GetCursorPos as a delta origin.
 ; No SetCursorPos/INT33 warp: this is ordinary button-free device movement.
@@ -628,7 +640,7 @@ mov [mouse_delta-data],ax
 mov ax,[mouse_point-data+2]
 sub ax,[mouse_actual-data+2]
 mov [mouse_delta-data+2],ax
-%if EDITOR_CHECK_SCREEN && !EDITOR_BOOT9X && !EDITOR_SELECT_MOUSE
+%if EDITOR_CHECK_SCREEN && !EDITOR_SELECT_MOUSE
 or ax,[mouse_delta-data]
 jz .record
 %endif

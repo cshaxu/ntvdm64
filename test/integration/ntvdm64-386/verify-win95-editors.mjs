@@ -153,8 +153,10 @@ async function bootEditors(stage,binary) {
         if(!boot9x){
             for(const ext of ['RDY','RUN','END'])assert(!fs.existsSync(patch(n+'.'+ext)));
             fs.writeFileSync(patch('R'+n+'.BAT'),'@echo READY>'+n+'.RDY\r\n',{flag:'wx'});
-            fs.writeFileSync(patch('E'+n+'.BAT'),'@echo %1 %2>'+n+'.RUN\r\n@%1 %2\r\n@echo CLOSED>'+n+'.END\r\n',{flag:'wx'});
         }
+        // These PATCH receipts belong to the editor command. The earlier LFN
+        // probe writes its own binary A.END/B.END on the guest C drive.
+        fs.writeFileSync(patch('E'+n+'.BAT'),'@echo %1 %2>'+n+'.RUN\r\n@%1 %2\r\n@echo CLOSED>'+n+'.END\r\n',{flag:'wx'});
         execFileSync(addon('PIF.EXE'),['create',path.join(win,n+'.PIF'),'--title','Prompt probe '+n,
             '--program',shell,'--directory',patch(''),'--arguments',boot9x?'/K C:\\'+n+'.COM':'/K R'+n+'.BAT','--config','','--autoexec','',
             '--close-on-exit','--w386-flags','0x21002','--min-memory','128','--max-memory','640']);
@@ -167,9 +169,12 @@ async function bootEditors(stage,binary) {
     if(updated!==settings)fs.writeFileSync(config,updated,'latin1');
     if(!/^LASTDRIVE=/im.test(settings))fs.appendFileSync(config,'\r\nLASTDRIVE='+required+'\r\n');
     const grid=version==='31'&&await prepareEditorGrid(pkg,observer,dest,win,task);
-    const prompts=boot9x&&version!=='95'?'C:\\WINDOWS\\A.PIF C:\\WINDOWS\\B.PIF':'';
-    fs.writeFileSync(ini,read(ini).replace(/^load=.*/im,'load='+prompts)
-        .replace(/^run=.*/im,boot9x?'run=C:\\WINDOWS\\VMTEST.EXE':'run='),'latin1');
+    // Start observing before the two minimized DOS VMs. Win95 launches
+    // its own prompts after the MIDI/startup rendezvous.
+    const controller='C:\\WINDOWS\\VMTEST.EXE';
+    const load=boot9x&&version!=='95'?controller+' C:\\WINDOWS\\A.PIF C:\\WINDOWS\\B.PIF':'';
+    fs.writeFileSync(ini,read(ini).replace(/^load=.*/im,'load='+load)
+        .replace(/^run=.*/im,'run='+(boot9x&&!load?controller:'')),'latin1');
     writeJson(out('boot.json'),{version,InstallSource,boot:hashFile(addon('VDMBOOT.COM')),fat:hashFile(addon('VDMFAT.DLL')),
         ...(boot9x?{io:hashFile(path.join(c,'IO.SYS')),windows:hashFile(path.join(win,'WIN.COM')),
             timer:hashFile(addon('W9XTIMER.386')),lfn:hashFile(addon('W9XLFN.386'))}:{}),
@@ -195,11 +200,6 @@ async function bootEditors(stage,binary) {
         assert.match(read(log('observer.txt')), /^result=exited\r?$/m,'Guest did not exit');
         preserve(path.join(c,'RETURN.TXT'),out('RETURN.TXT'));
         assert.match(read(out('RETURN.TXT')),/RETURNED/);
-        for(const n of ['A','B']){
-            const command = read(patch(n+'.RUN')).trim().toLowerCase();
-            assert.equal(command,'o:\\winnt\\edit.'+(n==='A'?'exe a.txt':'com b.txt'));
-            assert.equal(read(patch(n+'.END')).trim(),'CLOSED');
-        }
         if(grid)grid();
         verify();
         if(mciAudio)verifyEditorAudio(soundCases);
@@ -278,7 +278,9 @@ async function play(stage,binary,cwd,logos,win3) {
         const rows=runtimePackageUsers(observer,stage).split(/\r?\n/).map(line=>line.split('\t'))
             .filter(([,image])=>image?.toLowerCase()===target);
         assert(rows.length<=1,'Ambiguous editor NTCON');
-        return rows[0]?.[0];
+        const pid=rows[0]?.[0];
+        if(boot9x&&frontend)assert.equal(pid,frontend,'Editor frontend changed');
+        return pid;
     }
     const deadline=performance.now()+timeout+15000;
     try {
@@ -299,7 +301,10 @@ async function play(stage,binary,cwd,logos,win3) {
                 const hook=path.join(frontendRoot,'mouse-hook.dll');
                 const startup=boot9x&&version==='95'&&buttons===0x3004;
                 if(startup)await audio;
-                if(!win3)frontend=findFrontend();
+                // Each input still resolves the window by PID on the private desktop.
+                // Check stage ownership at binding, display and mode boundaries.
+                if(!win3&&(!boot9x||!frontend||(buttons>=0x3000&&buttons<0x4000)||buttons===0x8000))
+                    frontend=findFrontend();
                 assert(frontend,'Expected one owned NTCON for editor input');
                 if(startup){
                     assert.equal(next,1,'Startup rendezvous must precede editor input');
@@ -364,6 +369,7 @@ async function play(stage,binary,cwd,logos,win3) {
                     await verifyEditorFullscreen({probeRoot:frontendRoot,frontend,desktop:desktop(),prefix:log((editor?'block-':'full-')+next),
                         blockingEditor:editor,threadSnapshot:ThreadSnapshot,windowedDos:true,binary,win3:Boolean(win3),
                         seed:matrix?/seedB/:null});
+                    if(boot9x)findFrontend();
                     if(matrix&&!editor){
                         const hwnd=request.readUInt16LE(2);
                         assert(hwnd&&frames.length===2,'Expected an active DOS prompt before text entry');
@@ -396,6 +402,7 @@ async function play(stage,binary,cwd,logos,win3) {
                 for(const ext of ['log','bmp'])fs.rmSync(log('power-off.'+ext),{force:true});
                 const image=await capture('power-off',true);
                 if(image&&matchesSafePowerOff(logos,image)){
+                    if(boot9x)findFrontend();
                     if(mciAudio)await mci;
                     return {audioError:await audio};
                 }
@@ -418,7 +425,17 @@ async function play(stage,binary,cwd,logos,win3) {
     } finally {
         controller.abort();
         await Promise.all([pending,audio,mci]);
-        if(boot9x)writeJson(log('input-timings.json'),inputTimings);
+        if(boot9x){
+            writeJson(log('input-timings.json'),inputTimings);
+            const start=fs.statSync(log('process.json')).mtimeMs;
+            const checkpoints=[log('continuity.json'),...['BOOT','READY','IND','BOUND','PAIR'].map(n=>patch(n+'.BIN')),
+                ...['A.RDY','B.RDY','A.END','B.END'].map(n=>path.join(cwd,'C',n)),
+                log(version==='95'?'key-2.txt':'key-1.txt'),log('power-off.bmp')];
+            writeJson(log('boot-timings.json'),Object.fromEntries(checkpoints.map(file=>{
+                const stamp=fs.statSync(file,{throwIfNoEntry:false})?.mtimeMs;
+                return [path.basename(file),stamp===undefined?null:Math.round(stamp-start)];
+            })));
+        }
     }
 }
 
@@ -458,6 +475,13 @@ function verify(safeOff=false) {
         result.exitWindowsReturn=exit.readUInt16LE()===0xffff?null:exit.readUInt16LE();
         if(safeOff)assert.equal(result.exitWindowsReturn,null,'ExitWindows returned');
         else assert.equal(result.observerExit,'0x00000000','Abnormal editor host exit');
+    }
+    if(VdmbootRoot){
+        for(const n of ['A','B']){
+            const command = read(patch(n+'.RUN')).trim().toLowerCase();
+            assert.equal(command,'o:\\winnt\\edit.'+(n==='A'?'exe a.txt':'com b.txt'));
+            assert.equal(read(patch(n+'.END')).trim(),'CLOSED');
+        }
     }
     if(save)for(const [name,value] of [['A.TXT',readWrite?'aaaseedA':'aaa'],['B.TXT',readWrite?'bbbseedB':'bbb']]){
         const actual=read(patch(name));

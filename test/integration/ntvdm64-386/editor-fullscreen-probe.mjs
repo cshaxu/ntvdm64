@@ -44,18 +44,11 @@ export async function verifyEditorFullscreen({ probeRoot, frontend, desktop, pre
         await key(29,ctrl,0,0);
     }
     async function click(x,y) {
-        if(win3) {
-            // One sink acknowledgement per edge. The next frame proves the click.
-            const output=prefix+'-mouse-'+(++step)+'.txt';
-            assert.equal(await invoke(probe,[frontend,desktop,hook,'--mouse',
-                -4096,-4096,0,40,x,y,0,40,0,0,1,40,0,0,0,0,output],output+'.stdout'),0,output);
-            return;
-        }
-        for (const move of [[-4096,-4096,0],[x,y,0],[0,0,1],[0,0,0]]) {
-            const output=prefix+'-mouse-'+(++step)+'.txt';
-            assert.equal(await invoke(probe,[frontend,desktop,hook,...move,output],output+'.stdout'),0,'Fullscreen mouse delivery failed');
-            await delay(100);
-        }
+        // One acknowledgement per edge. Preserve each profile's click cadence.
+        const output=prefix+'-mouse-'+(++step)+'.txt', pause=win3?40:100;
+        assert.equal(await invoke(probe,[frontend,desktop,hook,'--mouse',
+            -4096,-4096,0,pause,x,y,0,pause,0,0,1,pause,0,0,0,win3?0:pause,output],
+            output+'.stdout'),0,output);
     }
     async function captureFailure(base) {
         for(const [leaf,args] of [['surface.exe',[frontend,desktop,base+'.bmp']],

@@ -1,6 +1,9 @@
 %if EDITOR_BOOT9X
 mv_indicator db 'Indicator',0
 mv_synced db '0'
+indicator_ready db W31_EDITOR_DEST,'\PATCH\IND.BIN',0
+prompts_ready db W31_EDITOR_DEST,'\PATCH\BOUND.BIN',0
+pair_ready db W31_EDITOR_DEST,'\PATCH\PAIR.BIN',0
 %endif
 %if EDITOR_FRONTEND
 frontend_request: times 4 dw 0
@@ -49,7 +52,7 @@ title_b: dw 0
 %if !EDITOR_WINDOWS95
 launch_a: db W31_EDITOR_DEST,'\PATCH\A.PIF',0
 %endif
-%if EDITOR_CHECK_SCREEN && !EDITOR_BOOT9X
+%if EDITOR_CHECK_SCREEN
 prefix_a dw 0x1245,0x1e41,0x3920,0     ; EA <original EDIT command>
 prefix_b dw 0x1245,0x3042,0x3920,0
 ready_a db W31_EDITOR_DEST,'\PATCH\A.RDY',0

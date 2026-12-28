@@ -8,7 +8,7 @@
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T519 S9 P9–P14, Ordinary |
+| Identifier Mode | Numeric T519 S9 P15, Ordinary |
 | Candidate Proposal | [Suites](../proposals/proposal-integration-suites-001.md) |
 | Admission And Approval | Owner closed S8, approved L5 audit, then required configurable paths and a full L0–L5 rerun and permanent isolation of all integration launches. |
 | Objective | Inventory L5 coverage, duplicate work, launch counts and costs before redesign. |
@@ -42,6 +42,11 @@ Me timing analysis and isolated L5 acceptance. Plan tests 18/18.
 Revised t519s9k L5 passed 4/4 in 224.363 s including cleanup.
 The 180 s stretch goal and combined Large 480 s verdict remain open.
 See [timings and limitations](../etc/evidence/t519-s9.md#revised-standalone-l5).
+
+P15 measures Me startup boundaries and removes duplicate L5 observation work.
+P15 passed 4/4 under a private desktop with four slots. Me first
+key 89.751 s, standalone L5 204.802 s including cleanup. The 180 s
+goal and Large verdict are open. See [P15 evidence](../etc/evidence/t519-s9.md#p15-final-l5).
 
 ## S8 Closure Record
 

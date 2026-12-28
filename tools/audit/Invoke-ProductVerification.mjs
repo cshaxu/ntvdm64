@@ -398,8 +398,29 @@ function runVdmBoot(gate, prepareTask) {
 }
 
 function runWindows9x(gate) {
+    const me = editors(gate, 'me', bootDisk('me'));
+    // Separate the two long startup captures without reserving a slot
+    // or blocking 98 through the entire Me editor and shutdown sequence.
+    async function afterMeAudio() {
+        const receipt = report('winme-vdmboot-windowed-editors/runtime/continuity.json');
+        let watcher;
+        try {
+            const captured = new Promise((resolve, reject) => {
+                watcher = fs.watch(log, { recursive: true }, (_, file) => {
+                    if (file && path.join(log, file) === receipt) resolve();
+                }).on('error', reject);
+                if (fs.existsSync(receipt)) resolve();
+            });
+            // A skipped or failed Me gate must also release the dependency.
+            // The outer join owns its verdict.
+            await Promise.race([captured, me.catch(() => {})]);
+        } finally {
+            watcher?.close();
+        }
+    }
     return join([
-        ...['me', '98', '95'].map(v => editors(gate, v, bootDisk(v))),
+        me, editors(gate, '95', bootDisk('95')),
+        editors(gate, '98', bootDisk('98'), { before: afterMeAudio }),
         gate('patch-relocation-95', async () => {
             for (const profile of ['win9x', 'media-win9x']) await addonProfile(profile);
             await relocate('multisz', '--system', systemFile('95', 'SYSTEM.DAT'));

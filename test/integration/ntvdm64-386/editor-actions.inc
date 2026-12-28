@@ -41,7 +41,7 @@ call inject_key
 %endif
 mov dword [wanted_count-data],%1
 %if EDITOR_GUEST_INPUT
-%if EDITOR_CHECK_SCREEN && !EDITOR_BOOT9X
+%if EDITOR_CHECK_SCREEN
 call editor_return
 %else
 call production_wait
@@ -67,7 +67,7 @@ call type_events
 %endif
 mov dword [wanted_count-data],%1
 %if EDITOR_GUEST_INPUT
-%if EDITOR_CHECK_SCREEN && !EDITOR_BOOT9X
+%if EDITOR_CHECK_SCREEN
 call editor_return
 %else
 call production_wait
@@ -82,8 +82,19 @@ call wait_gone
 %if EDITOR_BOOT9X
 ; These three installed desktops register Internat after Progman appears.
 ; Synchronize with the input service before activating either DOS window.
+%macro phase 1
+push ds
+push word %1-data
+push word 0
+api 1,83
+cmp ax,-1
+je fatal
+push ax
+api 1,81
+%endmacro
 %define MV_WAIT_INDICATOR
 %include W9X_INDICATOR
+phase indicator_ready
 %endif
 %if EDITOR_WIN95_FILES
 ; Reuse the observer handshake to finish the startup envelope before
@@ -110,6 +121,9 @@ mov word [which-data],title_a-data
 call find_prompt
 mov word [which-data],title_b-data
 call find_prompt
+%if EDITOR_BOOT9X
+phase prompts_ready
+%endif
 %endif
 ; WIN.INI load starts these applications minimized. Open both before waiting
 ; for DOS input readiness, rather than depending on background scheduling.
@@ -155,6 +169,7 @@ mov ax,pair_a-data
 call editor_receipt
 mov ax,pair_b-data
 call editor_receipt
+phase pair_ready
 %endif
 %if FIRST_DOS_BEFORE_SECOND && MOUSE_MENU
 call alt_file                    ; exercise the same editor after VM switch
@@ -212,7 +227,7 @@ mov si,events_exit-data
 call type_events
 call wait_gone
 %else
-; Both Win3 prompts are bound and activated above. Input still requires focus.
+; Both prompts are bound and activated above. Input still requires focus.
 %if !EDITOR_GUEST_INPUT
 call wait_readers
 %elif !EDITOR_CHECK_SCREEN
@@ -220,36 +235,40 @@ call production_wait
 %endif
 mov word [which-data],title_a-data
 call target_prompt
-%if EDITOR_CHECK_SCREEN && !EDITOR_BOOT9X
+%if EDITOR_CHECK_SCREEN
+%if !EDITOR_BOOT9X
 call size_editor
+%endif
 mov si,prefix_a-data
 call type_events
 %endif
 mov si,events_a-data
 call type_events
-%if EDITOR_CHECK_SCREEN && !EDITOR_BOOT9X
+%if EDITOR_CHECK_SCREEN
 mov ax,start_a-data
 call editor_receipt
 %endif
 %if !FIRST_DOS_BEFORE_SECOND
 mov word [which-data],title_b-data
 call target_prompt
-%if EDITOR_CHECK_SCREEN && !EDITOR_BOOT9X
+%if EDITOR_CHECK_SCREEN
+%if !EDITOR_BOOT9X
 call size_editor
+%endif
 mov si,prefix_b-data
 call type_events
 %endif
 mov si,events_b-data
 call type_events
-%if EDITOR_CHECK_SCREEN && !EDITOR_BOOT9X
+%if EDITOR_CHECK_SCREEN
 mov ax,start_b-data
 call editor_receipt
 %endif
 %endif
-; On Win3 the first frame request waits for the actual editor seed.
+; The first frame request waits for the actual editor seed.
 %if !EDITOR_GUEST_INPUT
 call wait_editors
-%elif !EDITOR_CHECK_SCREEN || EDITOR_BOOT9X
+%elif !EDITOR_CHECK_SCREEN
 call production_wait
 %endif
 %if SAVE_WITNESS
