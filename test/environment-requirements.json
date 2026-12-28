@@ -2,14 +2,14 @@
   "schema": 2,
   "suites": {
     "shared": ["unit-tests"],
-    "Product": ["win16-desktop", "win16-messages", "win16-dde", "win16-controls", "win16-callbacks", "dos-shell"],
-    "Control": ["win16-desktop", "win16-messages", "win16-dde", "win16-controls", "win16-callbacks"],
+    "Product": ["win16-desktop", "win16-media", "win16-lfn", "win16-messages", "win16-dde", "win16-controls", "win16-callbacks", "dos-shell"],
+    "Control": ["win16-desktop", "win16-media", "win16-lfn", "win16-messages", "win16-dde", "win16-controls", "win16-callbacks"],
     "win9x": ["win95-vdmboot-windowed-editors", "win98-vdmboot-windowed-editors", "winme-vdmboot-windowed-editors", "patch-relocation-95"]
   },
   "tiers": {
     "L0": ["unit-tests"],
     "L1": ["dos-shell"],
-    "L2": ["win16-desktop", "win16-messages", "win16-dde", "win16-controls", "win16-callbacks"],
+    "L2": ["win16-desktop", "win16-media", "win16-lfn", "win16-messages", "win16-dde", "win16-controls", "win16-callbacks"],
     "L3": ["win101-ntdos", "win203-ntdos"],
     "L4": ["dos-vdmboot", "win3-vdmboot-modes", "win30-vdmboot-windowed-editors", "win31-vdmboot-windowed-editors", "win32-vdmboot-windowed-editors", "patch-relocation"]
   },
@@ -32,6 +32,8 @@
     "win16-dde": ["private-desktop"],
     "win16-controls": ["private-desktop"],
     "win16-callbacks": ["private-desktop"],
+    "win16-media": ["private-desktop", "wave-output"],
+    "win16-lfn": ["private-desktop"],
     "win16-desktop": ["private-desktop"]
   },
   "capabilityExamples": [

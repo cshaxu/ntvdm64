@@ -548,7 +548,7 @@ try {
             '--package-root', sourceRuntime, ...observerArgs, '--window-observer', WindowObserver,
             '--output-root', report('win16-desktop')
         ]));
-        for (const kind of ['messages', 'dde', 'controls', 'callbacks']) {
+        for (const kind of ['media', 'messages', 'dde', 'controls', 'callbacks', 'lfn']) {
             const name = 'win16-' + kind;
             if (!schedule.wants(name)) continue;
             const dependsOn = [];
@@ -560,10 +560,11 @@ try {
                     assert.equal(result.exit, 0, 'WOW32 OLE peer build failed');
                 }));
             }
-            setupGate(name, () => node(integration + 'win16/messages.mjs', [
+            const script = kind === 'media' || kind === 'lfn' ? 'files' : 'messages';
+            setupGate(name, () => node(integration + 'win16/' + script + '.mjs', [
                 ...sourceArgs, '--output-root', report(name), '--case', kind,
                 ...(kind === 'dde' ? ['--ddeml-image', systemFile('31', 'SYSTEM/DDEML.DLL')] : [])
-            ]), { dependsOn });
+            ]), { width: kind === 'lfn' ? 2 : 1, dependsOn });
         }
 
         await runSetupGates(setupGate, sourceRuntime, prepareTask);
