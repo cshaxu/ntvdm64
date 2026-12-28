@@ -147,7 +147,7 @@ int main(int argc,char **argv)
         ZeroMemory(&a,sizeof(a));
         FRONTEND_BASE_TEST_CHECK(GetModuleFileNameW(NULL,image,MAX_PATH));
         swprintf_s(command,MAX_PATH+32,L"\"%s\" --peer %lu",image,GetCurrentProcessId());
-        FRONTEND_BASE_TEST_CHECK(CreateProcessW(image,command,NULL,NULL,FALSE,CREATE_NO_WINDOW,NULL,NULL,&startup,&process));
+        FRONTEND_BASE_TEST_CHECK(CreateProcessW(image,command,NULL,NULL,FALSE,DETACHED_PROCESS,NULL,NULL,&startup,&process));
         CloseHandle(process.hThread);
         a.input=CreateEventW(NULL,TRUE,FALSE,NULL);FRONTEND_BASE_TEST_CHECK(a.input);
         FRONTEND_BASE_TEST_CHECK(DuplicateHandle(GetCurrentProcess(),process.hProcess,GetCurrentProcess(),&wa,SYNCHRONIZE,FALSE,0));

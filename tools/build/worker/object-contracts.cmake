@@ -8,9 +8,22 @@ function(softpc_contract name directory negative size flags libraries)
   worker_link("${name}-object-contract.exe" "/nologo /out:$out /map:$out.map"
     "kernel32.lib ${libraries}" INPUTS "${object}" ${ARGN})
   worker_group("softpc-${name}" "${name}-object-contract.exe")
-  worker_unit("obj/tests/object-contract/${name}-negative.obj" "${source}"
+  set(rejected "obj/tests/object-contract/${name}-negative.obj")
+  worker_unit("${rejected}" "${source}"
     "${contract_common} ${flags} /D${negative}=${size}")
-  worker_group("softpc-${name}-negative" "obj/tests/object-contract/${name}-negative.obj")
+  # Preserve the fixture's own Windows prefix, including its lean/full choice.
+  # Only the guarded SDK include is reusable. Compile the rejection every time.
+  if(NOT CMAKE_DISABLE_PRECOMPILE_HEADERS)
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${source}")
+    file(READ "${source}" prefix LIMIT 1024)
+    if(prefix MATCHES "^/[*]([^*]|[*][^/])*[*]/[ \t\r\n]+((#define WIN32_LEAN_AND_MEAN[\r\n]+)?#include <windows[.]h>[\r\n]+)")
+      set(header "${CMAKE_CURRENT_BINARY_DIR}/obj/tests/object-contract/${name}-negative.h")
+      file(GENERATE OUTPUT "${header}" CONTENT "${CMAKE_MATCH_2}")
+      string(MAKE_C_IDENTIFIER "unit_${rejected}" unit)
+      target_precompile_headers(${unit} PRIVATE "${header}")
+    endif()
+  endif()
+  worker_group("softpc-${name}-negative" "${rejected}")
   set_property(GLOBAL APPEND PROPERTY softpc_contracts "${CMAKE_BINARY_DIR}/${name}-object-contract.exe")
 endfunction()
 softpc_contract(qevnt softpc-new/base/system MVDM_QEV_EXPECT_HANDLE_BYTES 4

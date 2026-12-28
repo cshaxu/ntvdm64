@@ -21,6 +21,7 @@ test('component coverage discovers tracked production owners and requires a pass
         {component: 'new-component', architecture: 'x86', passed: false},
         {component: 'new-component', architecture: 'host', passed: true},
         {component: 'test-support', architecture: 'host', passed: true},
+        {component: 'tools', architecture: 'host', lane: 'test-tools', passed: true},
         {component: 'new-componet', architecture: 'x86', passed: true}
     ];
     assert.deepEqual(unitComponentCoverage(tracked, cases), {
@@ -28,6 +29,9 @@ test('component coverage discovers tracked production owners and requires a pass
             {name: 'new-component', kind: 'direct', runs: 0}],
         uncovered: ['new-component'], unknown: ['new-componet']
     });
+    assert.deepEqual(unitComponentCoverage(tracked, [
+        {component: 'tools', architecture: 'host', lane: 'test-support', passed: true}
+    ]).unknown, ['tools']);
 });
 
 test('package coverage requires its exact provider witness and keeps original guest external', () => {

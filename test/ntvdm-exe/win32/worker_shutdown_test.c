@@ -85,7 +85,7 @@ static void ntvdm_exe_test_run_case(unsigned mode,DWORD expected,BOOL acknowledg
     NTVDM_EXE_TEST_CHECK(ready);
     if(!ready)goto cleanup;
     swprintf_s(command,MAX_PATH+96,L"\"%s\" --close %u %Iu",image,mode,(ULONG_PTR)closed);
-    NTVDM_EXE_TEST_CHECK(CreateProcessW(image,command,NULL,NULL,TRUE,CREATE_NO_WINDOW,NULL,NULL,&startup,&process));
+    NTVDM_EXE_TEST_CHECK(CreateProcessW(image,command,NULL,NULL,TRUE,DETACHED_PROCESS,NULL,NULL,&startup,&process));
     if(process.hProcess) {
         ntvdm_exe_test_handles[mode].opened=ntvdm_exe_test_handle_count();
         NTVDM_EXE_TEST_CHECK(WaitForSingleObject(process.hProcess,COMMON_PROTOCOL_LIFECYCLE_GRACE_MS+5000)==WAIT_OBJECT_0);

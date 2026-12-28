@@ -19,7 +19,7 @@ export function unitComponentCoverage(paths, cases, include = () => true) {
     const direct = new Map(), witnesses = new Map(), unknown = new Set();
     for (const item of cases) {
         const {component, architecture, lane} = item;
-        if (component === 'tools' && architecture === 'host' && lane === 'test-support') continue;
+        if (component === 'tools' && architecture === 'host' && lane === 'test-tools') continue;
         if (component !== 'test-support' && !owners.has(component)) unknown.add(component);
         if (item.passed !== true || (architecture !== 'x86' && architecture !== 'x64')) continue;
         direct.set(component, (direct.get(component) ?? 0) + 1);

@@ -26,7 +26,7 @@ int main(int argc,char **argv)
     LIB_WIN32_HANDLE_TEST_CHECK(GetModuleFileNameW(NULL,image,MAX_PATH)>0);
     LIB_WIN32_HANDLE_TEST_CHECK(swprintf_s(command,_countof(command),L"\"%ls\" child %llu",image,(unsigned long long)(UINT_PTR)stop)>0);
     startup.cb=sizeof(startup);
-    LIB_WIN32_HANDLE_TEST_CHECK(CreateProcessW(image,command,NULL,NULL,TRUE,CREATE_NO_WINDOW,NULL,NULL,&startup,&child));
+    LIB_WIN32_HANDLE_TEST_CHECK(CreateProcessW(image,command,NULL,NULL,TRUE,DETACHED_PROCESS,NULL,NULL,&startup,&child));
     LIB_WIN32_HANDLE_TEST_CHECK(lib_win32_handle_duplicate(GetCurrentProcess(),source,child.hProcess,&remote)==ERROR_SUCCESS && remote!=NULL);
     LIB_WIN32_HANDLE_TEST_CHECK(DuplicateHandle(child.hProcess,remote,GetCurrentProcess(),&readback,0,FALSE,DUPLICATE_SAME_ACCESS));
     LIB_WIN32_HANDLE_TEST_CHECK(WaitForSingleObject(readback,0)==WAIT_OBJECT_0);CloseHandle(readback);readback=NULL;

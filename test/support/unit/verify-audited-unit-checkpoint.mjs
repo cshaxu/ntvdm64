@@ -164,7 +164,7 @@ async function runUnitCheckpoint(OutputRoot, reserve, write, limit) {
             cases.push(...report.cases.map((item, index) => ({
                 ...item,
                 disposition: item.reused ? 'reused' : 'executed',
-                lane: lane.name === 'native-host' ? (item.profile ? 'native-contracts' : 'host-objects') : lane.group ? support.name : lane.name,
+                lane: lane.name === 'native-host' ? (item.profile ? 'native-contracts' : 'host-objects') : lane.name,
                 cpuProfile: lane.profiles?.[index] ?? lane.cpuProfile ?? 'shared',
                 ...(item.suite === 'w9xfat-provider-unit' ? {images: ['W9XFAT.DLL']} : {})
             })));
@@ -200,7 +200,7 @@ async function runUnitCheckpoint(OutputRoot, reserve, write, limit) {
             save();
         }
     }
-    const [support, , ctest, addon, host, replay] = allLanes;
+    const [, , ctest, addon, host, replay] = allLanes;
     const toolchains = {slots: compilerSlots};
     const jobs = [];
     function add(id, dependsOn, run) {
