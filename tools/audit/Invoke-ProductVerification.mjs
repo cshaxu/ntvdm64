@@ -126,6 +126,7 @@ const logons = new Map();
 const launches = [];
 const stageBatch = process.pid + '-' + Date.now();
 async function node(relative, args, options = {}, arch) {
+    const prepare = performance.now();
     const command = [path.join(repo, relative), ...args];
     const prepared = runner && !options.env;
     const env = prepared ? { ...process.env, ...runner.env,
@@ -139,7 +140,7 @@ async function node(relative, args, options = {}, arch) {
         if (!logons.has(arch)) logons.set(arch, readLogonEnvironment(image, receipt));
         env.NTVDM_TEST_LOGON = JSON.stringify({ receipt, entries: await logons.get(arch) });
     }
-    const row = { Script: relative, StartMs: ms(start) };
+    const row = { Script: relative, StartMs: ms(start), PrepareMs: ms(prepare) };
     launches.push(row);
     try {
         return await run(nodeExe, prepared ? [...runner.args, ...command] : command, { ...options, env, supervise: true });
@@ -1006,12 +1007,16 @@ try {
             console.log((slots ? 'RUN ' : 'QUEUE ') + name);
             const requirements = [...requirementsByGate[name]];
             const begin = performance.now();
-            let status = 'failed', failure = null, environmentFailure = null, entered = false;
+            let status = 'failed', failure = null, environmentFailure = null, entered = false, preflightMs = 0;
             try {
                 const shared = requirements.includes('private-desktop');
                 const desktopOnly = shared && requirements.length === 1;
                 const file = desktopOnly ? 'private-desktop.environment.txt' : name + '.environment.txt';
-                if (!desktopOnly && name !== 'unit-tests') await lease(() => preflight(requirements, file), 'preflight');
+                if (!desktopOnly && name !== 'unit-tests') await lease(async () => {
+                    const since = performance.now();
+                    try { await preflight(requirements, file); }
+                    finally { preflightMs = ms(since); }
+                }, 'preflight');
                 entered = true;
                 await desktop.run(shared ? report(file) : undefined, perform);
                 status = 'passed';
@@ -1034,7 +1039,7 @@ try {
                 } finally {
                     timings.push({ Gate: name, Slots: slots, StartMs: Math.round(begin - start), ElapsedMs: Math.round(cleanup - begin), CleanupMs: ms(cleanup),
                         Passed: cleaned && status === 'passed', Status: cleaned ? status : 'cleanup-failed',
-                        EnvironmentRequirements: requirements, Failure: failure, EnvironmentFailure: environmentFailure });
+                        PreflightMs: preflightMs, EnvironmentRequirements: requirements, Failure: failure, EnvironmentFailure: environmentFailure });
                     writeJson(report('completed-gates.json'), timings);
                 }
             }

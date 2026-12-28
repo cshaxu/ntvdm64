@@ -2409,21 +2409,25 @@ static int observe_environment(const char *flags_text, const char *path)
         typedef UINT (WINAPI *count_fn)(void);
         typedef MMRESULT (WINAPI *caps_fn)(UINT_PTR, LPWAVEOUTCAPSW, UINT);
         HMODULE mm = LoadLibraryW(L"winmm.dll");
-        count_fn wave = mm ? (count_fn)GetProcAddress(mm, "waveOutGetNumDevs") : NULL;
-        count_fn midi = mm ? (count_fn)GetProcAddress(mm, "midiOutGetNumDevs") : NULL;
-        caps_fn caps = mm ? (caps_fn)GetProcAddress(mm, "waveOutGetDevCapsW") : NULL;
-        UINT i, count = wave ? wave() : 0, compatible = 0;
-        for (i = 0; caps && i < count; ++i) {
-            WAVEOUTCAPSW wc;
-            if (caps(i, &wc, sizeof(wc)) == MMSYSERR_NOERROR &&
-                    (wc.dwFormats & (WAVE_FORMAT_1M08 | WAVE_FORMAT_4M08)) ==
-                    (WAVE_FORMAT_1M08 | WAVE_FORMAT_4M08)) ++compatible;
+        if (flags & 8) {
+            count_fn wave = mm ? (count_fn)GetProcAddress(mm, "waveOutGetNumDevs") : NULL;
+            caps_fn caps = mm ? (caps_fn)GetProcAddress(mm, "waveOutGetDevCapsW") : NULL;
+            UINT i, count = wave ? wave() : 0, compatible = 0;
+            for (i = 0; caps && i < count; ++i) {
+                WAVEOUTCAPSW wc;
+                if (caps(i, &wc, sizeof(wc)) == MMSYSERR_NOERROR &&
+                        (wc.dwFormats & (WAVE_FORMAT_1M08 | WAVE_FORMAT_4M08)) ==
+                        (WAVE_FORMAT_1M08 | WAVE_FORMAT_4M08)) ++compatible;
+            }
+            fprintf(report, "wave-devices=%u compatible-wave-devices=%u\n", count, compatible);
+            if (!compatible) missing |= 8;
         }
-        fprintf(report, "wave-devices=%u compatible-wave-devices=%u\n", count, compatible);
-        if ((flags & 8) && !compatible) missing |= 8;
-        count = midi ? midi() : 0;
-        fprintf(report, "midi-devices=%u\n", count);
-        if ((flags & 16) && !count) missing |= 16;
+        if (flags & 16) {
+            count_fn midi = mm ? (count_fn)GetProcAddress(mm, "midiOutGetNumDevs") : NULL;
+            UINT count = midi ? midi() : 0;
+            fprintf(report, "midi-devices=%u\n", count);
+            if (!count) missing |= 16;
+        }
         if (mm) FreeLibrary(mm);
     }
     fprintf(report, "missing=%lu result=%s\n", missing,
