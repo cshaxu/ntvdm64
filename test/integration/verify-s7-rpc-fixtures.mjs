@@ -44,7 +44,9 @@ function casePackage(name, image) {
 }
 
 const rows = [];
-const inspected = new Set();
+// The observer matches every image below root, including all three private
+// variants. Each serial case leaves the entire stage empty for the next.
+assert.equal(runtimePackageUsers(observer, root), '', 'Existing package user; no test ownership');
 for (const [name, fixture] of Object.entries(cases)) {
     const started = performance.now();
     const report = prefix + '-' + name + '.txt';
@@ -52,12 +54,6 @@ for (const [name, fixture] of Object.entries(cases)) {
     const directory = casePackage(name, fixture);
     const image = path.join(directory, fixture);
     const broker = path.join(directory, 'ntsrv.exe');
-    const packageRoot = path.dirname(directory);
-    // The prior run proves quiescence before releasing this private stage.
-    if (!inspected.has(packageRoot)) {
-        assert.equal(runtimePackageUsers(observer, packageRoot), '', 'Existing package user; no test ownership');
-        inspected.add(packageRoot);
-    }
 
     let service;
     let serviceExit;
@@ -93,7 +89,7 @@ for (const [name, fixture] of Object.entries(cases)) {
             await serviceExit;
         }
         const end = Date.now() + 12000;
-        while (runtimePackageUsers(observer, packageRoot)) {
+        while (runtimePackageUsers(observer, root)) {
             assert(Date.now() < end, 'Package processes still active: ' + name);
             await delay(250);
         }

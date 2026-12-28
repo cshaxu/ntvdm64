@@ -48,6 +48,7 @@ test/ntvdm-exe/softpc/guest_fs_instances_test.c,NIDDB_Allocate_Instance_Data NID
 test/ntvdm-exe/softpc/presentation_startup.c.in,StreamIoSwitchOn,src/ntvdm-exe/softpc/mvdm_standalone_worker.c,projected startup state
 test/ntvdm-exe/softpc/v7_pointer_binding_test.c,EGA_planes paint_v7ptr clear_v7ptr,src/ntvdm-exe/softpc/v7_pointer_binding.c,V7 plane and paint slots
 test/ntvdm-exe/win32/worker_lifecycle_test.c,CNTRL_PUSHEXIT host_applClose ExitProcess VDMForWOW CntrlHandlerState ExitVDM,test/support/worker_lifecycle_fixture.h,projected control state and exit doubles
+test/ntvdm-exe/win32/console_close_fixture.c,WaitForSingleObject,src/ntvdm-exe/win32/worker_lifecycle.c,validate the console close deadline before waiting on the hung callback
 test/ntvdm-exe/win32/worker_shutdown_test.c,WaitForSingleObject CloseHandle TerminateProcess VdmExitCode session_thread_unbind CntrlHandler TerminateVDM,src/ntvdm-exe/win32/worker_lifecycle.c,projected shutdown callbacks and validated join deadline
 test/ntvdm-exe/win32/wow_hard_error_request_fixture.c,DialogBoxParamW SetWindowLongPtrW SetWindowTextW SetDlgItemTextW GetDlgItem ShowWindow SendMessageW SetFocus,src/ntvdm-exe/win32/wow_hard_error_dialog.c,Win32 dialog doubles
 test/ntvwm-exe/native_input_geometry_test.c,CreateFileW GetConsoleScreenBufferInfo CloseHandle,src/ntvwm-exe/presentation.c,Win32 viewport doubles

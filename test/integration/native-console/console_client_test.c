@@ -4,6 +4,7 @@
  * stubbed; both I/O implementations and Console operations are real. */
 #define FIXTURE_USE_HOST_CONTEXT
 #include "../../support/worker_lifecycle_fixture.h"
+BOOL ntvdm_exe_test_hung_callback(void) { return hang_close; }
 #include "ntvdm-exe/win32/console_client.h"
 #include "compat/console/console_activation_interface.h"
 #include "compat/console/console_endpoint_interface.h"

@@ -20,7 +20,7 @@ export const transportCases = [
     { name: 'console-client-test', family: worker, suffix: 'broken-video', arg: '--broken-video',
         witness: 'asynchronous video failure reports to service without local worker exit' },
     { name: 'console-client-test', family: worker, suffix: 'close-hang', arg: '--close-hang',
-        exit: 'c000013a', witness: 'original-shape close callback' },
+        exit: 'c000013a', witness: 'original-shape close callback PASS close join timed out' },
     { name: 'frontend-text-handoff-test', family: frontend, pattern: /^FRONTEND-TEXT-HANDOFF checks=[1-9]\d* failures=0\b/m },
     { name: 'frontend-window-keyboard-test', family: frontend, arg: '--cooked' },
     { name: 'frontend-window-controller-test', family: frontend },
