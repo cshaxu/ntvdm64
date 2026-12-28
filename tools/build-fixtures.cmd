@@ -354,7 +354,6 @@ if "%TARGET%"=="window-contracts" call "%~dp0build\bootstrap.cmd"
 if "%TARGET%"=="window-contracts" if errorlevel 1 exit /b %errorlevel%
 call "%~dp0build\msvc.cmd" %~1 "%NTVDM_VSDEVCMD%"
 if errorlevel 1 exit /b %errorlevel%
-for %%I in (wow_capture_native_control wow-message-external wow-message-cross wow-message-pending) do if "%TARGET%"=="%%I" goto message_native
 if "%TARGET%"=="ccpu-header-selection" goto worker_existing
 if "%TARGET%"=="win101-control-fixtures" goto worker_existing
 if "%TARGET%"=="monitor-rpc-test.exe" (
@@ -482,11 +481,6 @@ exit /b %errorlevel%
 :service_target
 cmake --build "%NTVDM_ROOT%\build\.ninja\msvc-x64-release\service" --target %TARGET%
 exit /b %errorlevel%
-:message_native
-call :product_graph %~1 outer
-if not "%errorlevel%"=="0" exit /b %errorlevel%
-cmake --build "%NTVDM_ROOT%\build\.ninja\msvc-%~1-release" --target %TARGET%
-exit /b %errorlevel%
 :lifecycle
 if not exist "%NTVDM_ROOT%\build\.ninja\msvc-x86-release\wow32\CMakeCache.txt" (
   call "%NTVDM_ROOT%\tools\build.cmd" x86
@@ -506,7 +500,7 @@ pushd "%NTVDM_ROOT%"
 if errorlevel 1 exit /b %errorlevel%
 cmake -DPRESET=msvc-%~1-release-ccache -P tools/build/ConfigureProduct.cmake
 rem Direct child builds need the parent Ninja regeneration check first.
-if "%errorlevel%"=="0" if not "%~2"=="outer" cmake --build --preset msvc-%~1-release-ccache --target build.ninja
+if "%errorlevel%"=="0" cmake --build --preset msvc-%~1-release-ccache --target build.ninja
 set "result=%errorlevel%"
 popd
 exit /b %result%

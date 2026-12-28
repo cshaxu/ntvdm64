@@ -8,13 +8,13 @@
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T519 S12 P9, Ordinary |
+| Identifier Mode | Numeric T519 S12 P10, Ordinary |
 | Candidate Proposal | [Suites](../proposals/proposal-integration-suites-001.md) |
 | Admission And Approval | Owner approved continuous S11–S16. Requalify from L0, stopping at the earliest failing, over-budget or regressed tier. |
-| Objective | Restore shared WOW activation semantics using the existing native call boundary. Reproduce the wait and qualify shared input, return and isolation. |
-| Non-goals | No wholesale migration of host processes to L0 or L1, production edits beyond the approved size-neutral compat fix, reduced fault coverage or increased concurrency. |
+| Objective | Validate native interoperation, message delivery, DDE, controls and callbacks on isolated desktops. |
+| Non-goals | No wholesale migration of host processes to L0 or L1, production edits beyond the size-neutral compat fix and preservation of the Win16 exit result on nested wait, reduced fault coverage or increased concurrency. |
 | Reference Baseline | S11 P70, 22.601 s L0 and 26.700 s L1 standalone. |
-| Files And ABI Surface | Test registry, fixtures, selectors, build graph, timing reports and rules. No product ABI changes. |
+| Files And ABI Surface | Test registry, fixtures, selectors, build graph, timing reports, NTSRV frontend restoration and rules. No product ABI changes. |
 | Applicable Rules | SoftPC Corpus, eight quality checks, scoped L0, four shared slots and private desktops. |
 | Verification | Compare discovered faults, retained assertions and prerequisites across standalone, combined and Large selections. |
 | Expected Markers | No independent Host tier. Every retained fault has a named owner. No duplicate launches or hidden setup. |

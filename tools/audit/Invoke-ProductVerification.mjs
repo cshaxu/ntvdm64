@@ -15,7 +15,7 @@ import { execFileSync } from '../../test/support/integration-process.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { performance } from 'node:perf_hooks';
-import { prepareSuiteDesktop, buildEnvironment, buildRunnerOptions, prepareBuildEnvironments, cmdLine, fixtureReceipt, fixtureOptions, freshEvidence, withScratchDirectory, hashFile, repo, runOwned, writeJson } from '../../test/support/fixture-process.mjs';
+import { buildFixture, prepareSuiteDesktop, buildEnvironment, buildRunnerOptions, prepareBuildEnvironments, cmdLine, fixtureReceipt, fixtureOptions, freshEvidence, withScratchDirectory, hashFile, repo, runOwned, writeJson } from '../../test/support/fixture-process.mjs';
 import { headlessRun } from '../build/headless-run.mjs';
 import { packageBinaryRoot, retirePhysicalRuntimeUsers, runtimePackageUsers, verifiedPackageManifest,
     withPhysicalRuntimeStage } from '../../test/integration/observation/runtime-package.mjs';
@@ -100,7 +100,7 @@ async function run(file, args, { env, stdout, timeout = 300000, windowsVerbatimA
     });
     if (process.env.NTVDM_TRACE_ENTRY && supervise && fs.existsSync(output))
         for (const row of text(output).split(/\r?\n/))
-            if (/^\w+\.(log|txt) worker \d+ ms \d+$/.test(row)) console.log(row);
+            if (/^[\w. -]+ ms \d+$/.test(row)) console.log(row);
     if (supervise && result.exit === 124) throw Error('Command deadline: ' + path.basename(file) + ' (see ' + output + ')');
     if (result.exit !== 0) {
         // Standalone runs reclaim command files. Preserve the assertion in
@@ -548,6 +548,24 @@ try {
             '--package-root', sourceRuntime, ...observerArgs, '--window-observer', WindowObserver,
             '--output-root', report('win16-desktop')
         ]));
+        for (const kind of ['messages', 'dde', 'controls', 'callbacks']) {
+            const name = 'win16-' + kind;
+            if (!schedule.wants(name)) continue;
+            const dependsOn = [];
+            if (kind === 'controls') {
+                dependsOn.push(prepareTask('L2', 'prepare-win16-ole', async () => {
+                    const provider = path.join(build, '.ninja/msvc-x86-release/wow32');
+                    const result = await buildFixture(['x86', 'win16-ole-peer', provider],
+                        { stdout: report('prepare-win16-ole.log') });
+                    assert.equal(result.exit, 0, 'WOW32 OLE peer build failed');
+                }));
+            }
+            setupGate(name, () => node(integration + 'win16/messages.mjs', [
+                ...sourceArgs, '--output-root', report(name), '--case', kind,
+                ...(kind === 'dde' ? ['--ddeml-image', systemFile('31', 'SYSTEM/DDEML.DLL')] : [])
+            ]), { dependsOn });
+        }
+
         await runSetupGates(setupGate, sourceRuntime, prepareTask);
         assert.deepEqual(new Set(jobs.map(job => job.id).filter(id => planned.has(id))),
             new Set([...planned].filter(id => !retained.has(id))), 'Incomplete task registration');

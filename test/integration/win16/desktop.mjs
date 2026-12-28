@@ -1,3 +1,4 @@
+import { runInterop } from './interop.mjs';
 import { writeDocument } from './write.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -74,4 +75,5 @@ await withPhysicalRuntimeStage(PackageRoot, observer, async (cwd, bin) => {
         await session.launcherExited();
         checkRetirement(path.join(cwd, 'tests', 'CDLPROBE.BIN'), pid);
     });
+    await runInterop({cwd, bin, env, observer, out, tool});
 }, {testFiles: [out(sibling)], retireOwnedUsers: true});

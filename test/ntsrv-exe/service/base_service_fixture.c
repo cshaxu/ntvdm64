@@ -68,6 +68,10 @@ int ntsrv_exe_test_parent_resume_origin(void)
     NTSRV_EXE_TEST_ORIGIN_CHECK(ntsrv_exe_service_worker_root(parent)==root->frontend.key.instance && ntsrv_exe_service_root_has_worker(root));
     NTSRV_EXE_TEST_ORIGIN_CHECK(ntsrv_exe_service_prepare_parent_resume(caller,root->frontend.key.instance,&required)==ERROR_INVALID_STATE);
     caller->dos_completion_read=TRUE;
+    caller->wow=TRUE;
+    NTSRV_EXE_TEST_ORIGIN_CHECK(!ntsrv_exe_base_service_wait_frontend_console_restored(caller,children[1].dwProcessId,cg));
+    NTSRV_EXE_TEST_ORIGIN_CHECK(!caller->selected_native_generation && caller->dos_completion_read);
+    caller->wow=FALSE;
     NTSRV_EXE_TEST_ORIGIN_CHECK(ntsrv_exe_service_prepare_parent_resume(caller,root->frontend.key.instance+1,&required)==ERROR_INVALID_STATE);
     NTSRV_EXE_TEST_ORIGIN_CHECK(!ntsrv_exe_service_prepare_parent_resume(caller,root->frontend.key.instance,&required) && required);
     NTSRV_EXE_TEST_ORIGIN_CHECK(caller->selected_native_generation==pg);

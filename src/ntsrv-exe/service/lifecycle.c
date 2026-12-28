@@ -374,7 +374,7 @@ DWORD ntsrv_exe_base_service_wait_frontend_console_restored(NTSRV_EXE_ARGS){
     if(!f || c->frontend_return_complete)NTSRV_EXE_DONE(0);
     if(f->native.creator_generation!=gen){
         ntsrv_exe_peer_t *parent=ntsrv_exe_service_connection_by_generation(s,c->execution_worker_generation);
-        if(!c->dos_completion_read || !parent || !parent->native_worker || !parent->native_inflight)NTSRV_EXE_DONE(0);
+        if(c->wow || !c->dos_completion_read || !parent || !parent->native_worker || !parent->native_inflight)NTSRV_EXE_DONE(0);
         /* Submit waits for the parent carrier's presentation acknowledgment.
          * Only a private capability copy may outlive the locked root lookup. */
         HANDLE cap=NULL,target=NULL,receipt=NULL;

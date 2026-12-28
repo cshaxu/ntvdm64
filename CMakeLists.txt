@@ -21,7 +21,6 @@ endif()
 # FORCE also clears an old launcher when a non-cache preset is selected.
 set(CMAKE_C_COMPILER_LAUNCHER "${NTVDM_COMPILER_LAUNCHER}" CACHE STRING "Repository-local optional cache" FORCE)
 set(CMAKE_MSVC_RUNTIME_LIBRARY MultiThreaded)
-include(test/integration/setup/wow-message-probes.cmake)
 enable_testing()
 add_subdirectory(test/lib-win32 shared-tests EXCLUDE_FROM_ALL)
 include(tools/build/SharedKvm.cmake)

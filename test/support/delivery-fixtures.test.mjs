@@ -51,10 +51,10 @@ test('delivery fixture graphs contain only outstanding consumers and share overl
         x64: ['console-startup-observer', 'drive-pe-return', 'audio-output-observer', 'private-mouse-tools']});
     assert.deepEqual(plan(...early, 'win3-vdmboot-modes').x64,
         ['console-startup-observer', 'drive-pe-return', 'private-mouse-tools']);
-    const desktop = {x86: ['wow-desktop'], x64: ['observation-tools']};
+    const desktop = {x86: ['wow-desktop'], x64: ['observation-tools', 'mixed-batch-cui']};
     assert.deepEqual(plan('win16-desktop'), desktop);
     assert.deepEqual(plan('dos-shell', 'win16-desktop'), {x86: desktop.x86,
-        x64: ['observation-tools', 'audio-output-observer']});
+        x64: ['observation-tools', 'audio-output-observer', 'mixed-batch-cui']});
     assert.deepEqual(plan('dos-vdmboot'), {x86: ['mixed-batch-cui'],
         x64: ['console-startup-observer', 'worker-window-snapshot', 'mixed-batch-cui', 'console-live-snapshot']});
     assert.deepEqual(plan('dos-vdmboot', 'win16-desktop', 'dos-shell'), {

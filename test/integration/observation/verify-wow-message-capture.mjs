@@ -44,7 +44,7 @@ async function verifyArchitecture(arch) {
     const configured = await buildFixture([arch, 'wow_capture_native_control'], { stdout: path.join(out, 'build-' + arch + '.out') });
     steps.push({ name: 'build-' + arch, ...configured });
     assert.equal(configured.exit, 0, 'Native probe build failed');
-    const build = path.join(repo, 'build/.ninja', 'msvc-' + arch + '-release');
+    const build = path.join(repo, 'build/.ninja', 'fixtures-' + arch);
     const cache = path.join(build, 'CMakeCache.txt');
     const ninja = fs.readFileSync(cache, 'utf8').match(/^CMAKE_MAKE_PROGRAM:[^=]+=(.+)\r?$/m)?.[1].trim();
     assert(ninja, 'Configured Ninja path missing');

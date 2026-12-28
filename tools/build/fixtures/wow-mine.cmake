@@ -41,7 +41,10 @@ foreach(rounds RANGE 1 32)
     DEPENDS "${source}" "${NTVDM_NASM}" VERBATIM)
   list(APPEND outputs "${root}/dialog-${rounds}.exe" "${root}/dialog-${rounds}.lst")
 endforeach()
-add_custom_target(wow-desktop DEPENDS wow-mine-host wow-multi-dialog wow-sol-options wow-write-lifecycle "${root}/dialog-1.exe")
+add_custom_target(wow-desktop DEPENDS wow-mine-host wow-multi-dialog wow-sol-options wow-write-lifecycle
+  "${root}/dialog-1.exe" "${CMAKE_BINARY_DIR}/guest-probes/win16/WOACALL.EXE"
+  "${CMAKE_BINARY_DIR}/guest-probes/forcedos/DUAL.EXE" "${CMAKE_BINARY_DIR}/guest-probes/generic-normal/GENHOST.DLL"
+  forcedos-parent mixed-batch-cui)
 function(generic_host directory define exported)
   file(MAKE_DIRECTORY "${directory}")
   set(source "${NTVDM_REPO}/test/integration/observation/wow_generic_callback_probe.c")

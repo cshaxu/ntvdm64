@@ -376,6 +376,7 @@ target_include_directories(wow-control-draw-resources_objects PRIVATE "${NTVDM_R
 set_property(TARGET wow-control-draw-resources_objects PROPERTY FIXTURE_LIBRARIES "user32.lib;gdi32.lib")
 include(win16-probes.cmake)
 include(win16-message.cmake)
+include("${NTVDM_REPO}/test/integration/setup/wow-message-probes.cmake")
 include(win16-shell.cmake)
 include(wow-clipboard.cmake)
 set(host_cpu_endian_test test/mvdm-host/softpc-new/host/inc/host_cpu_endian_test.c)
