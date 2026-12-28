@@ -5,7 +5,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { buildOwnedPath, fixtureOptions, hashFile, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
 import { verifiedGuestCommandBanner } from '../support/guest-archive.mjs';
-import { assertNoConflictingPackageBroker, packageBinaryRoot, retirePhysicalRuntimeUsers,
+import { packageBinaryRoot, withRetirementBatch,
     isRuntimeSlot, runtimePackageUsers, saveRuntimeManifest, verifiedPackageManifest, withPhysicalRuntimeStage } from './observation/runtime-package.mjs';
 import { assertTypeaheadWitness } from '../support/typeahead-witness.mjs';
 import { mergeConsoleTextSnapshots } from '../../tools/audit/Merge-ConsoleTextSnapshots.mjs';
@@ -285,7 +285,7 @@ export async function verifyCommandExitStatus({ WindowRecovery, Observer, Packag
             'Diagnostic frontend identity differs from the supplied package');
     }
     const rows = [];
-    async function verify(root, stageBinary, receipt) {
+    async function verify(root, stageBinary, retire) {
         const tests = path.join(root, 'tests');
         fs.mkdirSync(tests, { recursive: true });
         assert.equal(fs.realpathSync(tests).toLowerCase(), tests.toLowerCase(), 'Test directory is linked');
@@ -345,7 +345,7 @@ export async function verifyCommandExitStatus({ WindowRecovery, Observer, Packag
                     console.log('PASS ' + caseData.name + ': ' + observed.Actual);
                 } finally {
                     const cleanup = Date.now();
-                    retirePhysicalRuntimeUsers(receipt, observer);
+                    await retire();
                     if (observed) observed.CleanupMs = Date.now() - cleanup;
                 }
             }
@@ -359,12 +359,11 @@ export async function verifyCommandExitStatus({ WindowRecovery, Observer, Packag
             assert(fs.lstatSync(owner).isFile(), 'Require an owned physical runtime');
             if (ManifestPath) saveRuntimeManifest(source, ManifestPath);
             else verifiedPackageManifest(source);
-            assertNoConflictingPackageBroker(observer, path.join(binary, 'ntsrv.exe'), process.pid, true);
-            await verify(source, binary, { root: source, source: JSON.parse(readText(owner)).source });
+            await withRetirementBatch({ root: source, source: JSON.parse(readText(owner)).source }, observer,
+                retire => verify(source, binary, retire));
         } else {
             assert(!ownedConsole, 'Owned Console input requires its already staged runtime');
-            await withPhysicalRuntimeStage(source, observer, (root, stagedBinary) => verify(root, stagedBinary, { root, source }),
-                { retireOwnedUsers: true });
+            await withPhysicalRuntimeStage(source, observer, verify, { retireOwnedUsers: true, serialRetirement: true });
         }
     } finally {
         writeJson(prefix + '-summary.json', rows);

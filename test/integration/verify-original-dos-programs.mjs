@@ -5,7 +5,7 @@ import path from 'node:path';
 import { buildFixture, fixtureOptions, freshEvidence, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
 import { copyVerifiedGuestArchiveMembers } from '../support/guest-archive.mjs';
 import { logonEnvironmentVariables } from './observation/logon-environment.mjs';
-import { withPhysicalRuntimeStage, retirePhysicalRuntimeUsers } from './observation/runtime-package.mjs';
+import { withPhysicalRuntimeStage } from './observation/runtime-package.mjs';
 
 const { PackageRoot, Observer, EnvironmentProbe, LogRoot } =
     fixtureOptions(['PackageRoot', 'Observer', 'EnvironmentProbe', 'LogRoot']);
@@ -77,12 +77,11 @@ for (const target of ['guest-forcedos', 'guest-video-int10', 'guest-command']) {
     assert.equal(build.exit, 0, 'Authored DOS fixture build failed: ' + target);
 }
 
-await withPhysicalRuntimeStage(PackageRoot, observer, async (root, binary) => {
+await withPhysicalRuntimeStage(PackageRoot, observer, async (root, binary, retire) => {
     const files = ['COMMAND.COM', 'KB16.COM', 'KEYBOARD.SYS', 'NLSFUNC.EXE', 'COUNTRY.SYS', 'FORCEDOS.EXE', 'WIN.COM', 'GRAFTABL.COM'];
     const media = copyVerifiedGuestArchiveMembers(binary, files.map(name => ['WINNT/SYSTEM32/' + name, name]));
     writeJson(path.join(out, 'guest-media.json'), media);
     {
-        const stage = { root, source: PackageRoot };
         fs.copyFileSync(path.join(repo, 'build/.ninja/fixtures-x86/guest-probes/command/TSR.COM'),
             path.join(root, 'TSR.COM'), fs.constants.COPYFILE_EXCL);
         const probe = path.join(root, 'VIDTST.COM');
@@ -98,11 +97,11 @@ await withPhysicalRuntimeStage(PackageRoot, observer, async (root, binary) => {
         for (const marker of ['VVVV', 'S23I', 'S23_INT10_WRITER_OK'])
             assert(screen.includes(marker), 'Missing BIOS or DOS output: ' + marker);
         console.log('PASS 80x25 and 80x50 DOS and BIOS TAB, CR/LF, wrap and scroll');
-        retirePhysicalRuntimeUsers(stage, observer, true);
+        await retire(true);
         await verifyResident(root, binary, 'KB16', 'KB16.COM', 'KEYBOARD.SYS');
-        retirePhysicalRuntimeUsers(stage, observer, true);
+        await retire(true);
         await verifyResident(root, binary, 'NLSFUNC', 'NLSFUNC.EXE', 'COUNTRY.SYS');
-        retirePhysicalRuntimeUsers(stage, observer, true);
+        await retire(true);
     }
     await verifyXpTools(root, binary);
-}, { testFiles: [gui] });
+}, { serialRetirement: true, testFiles: [gui] });

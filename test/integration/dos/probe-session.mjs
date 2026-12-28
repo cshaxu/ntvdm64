@@ -3,18 +3,17 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { checkedPath } from '../../support/output-path.mjs';
 import { resetPackage } from '../observation/stage-package.mjs';
-import { retirePhysicalRuntimeUsers,
-    withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
+import { withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
 
 // Only cases with an immutable system profile can share a package. Each case
 // still starts its own processes and gets fresh inputs and guest output.
 export function withDosProbeSession(source, observer, run) {
-    return withPhysicalRuntimeStage(source, observer, (root, binary) => {
+    return withPhysicalRuntimeStage(source, observer, (root, binary, retire) => {
         const tests = path.join(root, 'tests');
         let first = true;
         return run(async (files, execute) => {
             if (!first) {
-                retirePhysicalRuntimeUsers({ root, source }, observer, true);
+                await retire(true);
                 resetPackage(root);
             }
             first = false;
@@ -26,5 +25,5 @@ export function withDosProbeSession(source, observer, run) {
             }
             return execute(root, binary);
         }, binary);
-    }, { retireOwnedUsers: true });
+    }, { retireOwnedUsers: true, serialRetirement: true });
 }

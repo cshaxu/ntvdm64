@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { setTimeout as delay } from 'node:timers/promises';
 import { assertBatchJournal } from '../support/batch-journal.mjs';
 import { buildOwnedPath, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
-import { inspectPhysicalRuntimeStage, requirePrivateDesktop, retirePhysicalRuntimeUsers, findWorkers,
+import { requirePrivateDesktop, findWorkers,
     saveRuntimeManifest, withPhysicalRuntimeStage } from './observation/runtime-package.mjs';
 import { withTestEventGroup, withTestInputEvent } from './observation/test-input-event.mjs';
 
@@ -87,8 +87,7 @@ function expectedJournal(kind, id, first, second) {
 const minesWindow = /^window=\S+ class=Minesweeper visible=1 text=Minesweeper\r?$|^window-utf16=\S+ visible=1 class=(626B96F7|00C900A800C000D7|004D0069006E00650073007700650065007000650072) text=\1\r?$/m;
 const results = [];
 try {
-    await withPhysicalRuntimeStage(source, observer, async (runtime, binary) => {
-        const stage = inspectPhysicalRuntimeStage(runtime);
+    await withPhysicalRuntimeStage(source, observer, async (runtime, binary, retire) => {
         const launcher = path.join(binary, 'run16.exe');
         saveRuntimeManifest(runtime, out('stage-manifest.json'));
         const fixture = path.join(runtime, 'tests/S7');
@@ -264,7 +263,7 @@ try {
                     try {
                         for (const { key, trace } of scripts)
                             if (fs.existsSync(trace)) fs.copyFileSync(trace, out(key + '-journal.txt'));
-                        retirePhysicalRuntimeUsers(stage, observer);
+                        await retire();
                         fs.rmSync(dir, { recursive: true });
                     } finally {
                         for (const { name, folder } of scripts) results.push({ Shell: shell, Mode: mode, Kind: name,
@@ -278,7 +277,7 @@ try {
             else await run('', '');
         }
         for (const { Name, Sha256 } of identity) assert.equal(hashFile(path.join(binary, Name)), Sha256, 'Runtime changed: ' + Name);
-    }, { retireOwnedUsers: true });
+    }, { retireOwnedUsers: true, serialRetirement: true });
 } finally {
     writeJson(out('results.json'), results);
 }

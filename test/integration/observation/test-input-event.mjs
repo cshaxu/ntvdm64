@@ -17,34 +17,42 @@ export function withTestEventGroup(observer, suffixes, run) {
 async function withTestEvents(observer, suffixes, run) {
     const name = 'Local\\NtvTestInput-' + randomUUID().replaceAll('-', '');
     const args = suffixes.length ? ['--hold-test-event-group', name, ...suffixes] : ['--control-test-input-event', name];
+    let released = false;
+    return withObserverController(observer, args, send => run({
+        name,
+        async release() {
+            if (released) return;
+            await send('1', 'released');
+            released = true;
+        }
+    }), () => released || suffixes.length);
+}
+
+export async function withObserverController(observer, args, run, requireSuccess = () => true, readyTimeout = 5000) {
     const child = spawn(observer, args, {
-        stdio: ['pipe', 'pipe', 'ignore']
+        // Inherit the suite's diagnostic stream instead of allocating
+        // another hidden Console for a controller with three private handles.
+        stdio: ['pipe', 'pipe', 2]
     });
     const output = createInterface({ input: child.stdout });
     const completion = once(child, 'close').then(([exit]) => ({ exit }), error => ({ error }));
-    let released = false;
     child.stdin.on('error', () => {
         // An early controller exit is reported through the line or completion check.
     });
-    const waitLine = async expected => {
+    const waitLine = async (expected, timeout) => {
         const result = await Promise.race([
-            once(output, 'line', { signal: AbortSignal.timeout(5000) }).then(([line]) => ({ line })),
+            once(output, 'line', { signal: AbortSignal.timeout(timeout) }).then(([line]) => ({ line })),
             completion
         ]);
         if (result.error) throw result.error;
-        assert.equal(result.line, expected, 'Input event controller did not confirm ' + expected);
+        assert.equal(result.line, expected, args[0] + ' did not confirm ' + expected);
     };
     try {
-        await waitLine('ready');
-        return await run({
-            name,
-            async release() {
-                if (released) return;
-                const result = waitLine('released');
-                child.stdin.write('1');
-                await result;
-                released = true;
-            }
+        await waitLine('ready', readyTimeout);
+        return await run((command, expected, timeout = 5000) => {
+            const result = waitLine(expected, timeout);
+            child.stdin.write(command);
+            return result;
         });
     } finally {
         child.stdin.end();
@@ -56,10 +64,10 @@ async function withTestEvents(observer, suffixes, run) {
         if (!done) {
             child.kill();
             await completion;
-            throw new Error('Input event controller did not retire');
+            throw new Error(args[0] + ' did not retire');
         }
         if (done.error) throw done.error;
-        if (released || suffixes.length) assert.equal(done.exit, 0, 'Input event controller failed after release');
+        if (requireSuccess()) assert.equal(done.exit, 0, args[0] + ' failed');
     }
 }
 

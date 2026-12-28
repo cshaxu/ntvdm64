@@ -2453,11 +2453,11 @@ static BOOL owned_test_stage(const WCHAR *directory)
 }
 
 /* Test-only broker discovery. Unknown paths remain conflicts for the caller. */
-enum package_query { LIST_USERS, REQUIRE_EMPTY, RETIRE_USERS, FIND_WORKERS, LIST_FRONTENDS };
+enum package_query { LIST_USERS, REQUIRE_EMPTY, RETIRE_USERS, RETIRE_BATCH, FIND_WORKERS, LIST_FRONTENDS };
 
 static int observe_package_processes(const char *root, enum package_query query)
 {
-    BOOL retire = query == RETIRE_USERS;
+    BOOL retire = query == RETIRE_USERS || query == RETIRE_BATCH;
     BOOL found = FALSE;
     PROCESSENTRY32W entry;
     HANDLE list = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
@@ -2522,7 +2522,7 @@ static int observe_package_processes(const char *root, enum package_query query)
                         if (WaitForSingleObject(process, 5000) != WAIT_OBJECT_0) failure = TRUE;
                     }
                 }
-                printf("%lu\t%s\n", entry.th32ProcessID, utf8);
+                if (query != RETIRE_BATCH) printf("%lu\t%s\n", entry.th32ProcessID, utf8);
             } else if (!root) printf("%lu\t\n", entry.th32ProcessID);
         }
         CloseHandle(process);
@@ -2993,6 +2993,23 @@ static int require_free_instance(const char *id, const char *root)
     return 1;
 }
 
+/* Only the observer process is shared. A request always reopens the
+ * stage, enumerates live users and verifies a fresh empty snapshot. */
+static int retirement_batch(const char *id, const char *root)
+{
+    int action;
+    if (require_free_instance(id, root)) return 1;
+    puts("ready");
+    while (!fflush(stdout) && (action = getchar()) != EOF) {
+        if (action != 'R' && action != 'I') return 64;
+        if (observe_package_processes(root, RETIRE_BATCH)) return 1;
+        if (action == 'I' ? require_free_instance(id, root) :
+                observe_package_processes(root, REQUIRE_EMPTY)) return 1;
+        puts("empty");
+    }
+    return ferror(stdin) || ferror(stdout);
+}
+
 int main(int argc, char **argv)
 {
     command_exit_capture command_capture = {0};
@@ -3090,6 +3107,8 @@ int main(int argc, char **argv)
     BOOL dedicated_console = FALSE;
     char launch_desktop[MAX_PATH];
 
+    if (argc == 4 && !strcmp(argv[1], "--retirement-batch"))
+        return retirement_batch(argv[2], argv[3]);
     if (argc == 5 && !strcmp(argv[1], "--retire-package-users") && !strcmp(argv[3], "--verify-empty")) {
         if (observe_package_processes(argv[2], RETIRE_USERS)) return 1;
         return require_free_instance(argv[4], argv[2]);

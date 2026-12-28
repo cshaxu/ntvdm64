@@ -1,6 +1,7 @@
 import { checkedPath, workRoot } from '../../support/output-path.mjs';
 import assert from 'node:assert/strict';
 import { stagePackage, parkPackage } from './stage-package.mjs';
+import { withObserverController } from './test-input-event.mjs';
 import { capturedTool, spawnSync } from '../../support/integration-process.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -176,21 +177,41 @@ export async function withReadOnlyRuntime(packageRoot, observer, run) {
     return result;
 }
 
+export function withRetirementBatch(stage, observer, run) {
+    verifyRuntimeStage(stage);
+    return withObserverController(observer, ['--retirement-batch', String(process.pid), stage.root], send =>
+        run((checkInstance = false) => {
+            verifyRuntimeStage(stage);
+            return send(checkInstance ? 'I' : 'R', 'empty', 25000);
+        }), undefined, 10000);
+}
+
 export async function withPhysicalRuntimeStage(packageRoot, observer, run, options) {
     const stage = stagePhysicalRuntime(packageRoot, options);
     const binary = packageBinaryRoot(stage.root);
     const liveUsers = () => runtimePackageUsers(observer, stage.root);
-    let owned = false;
+    let owned = false, retiredInBatch = false;
     try {
+        if (options?.serialRetirement) {
+            return await withRetirementBatch(stage, observer, async retire => {
+                owned = true;
+                const result = await run(stage.root, binary, retire);
+                if (options.retireOwnedUsers) {
+                    await retire();
+                    retiredInBatch = true;
+                }
+                return result;
+            });
+        }
         assertNoConflictingPackageBroker(observer, path.join(binary, 'ntsrv.exe'), process.pid, true, stage.slotRoot);
         owned = true;
         return await run(stage.root, binary);
     } finally {
         verifyRuntimeStage(stage);
-        if (owned && options?.retireOwnedUsers) {
+        if (!retiredInBatch && owned && options?.retireOwnedUsers) {
             const retired = stopVerifiedStageUsers(stage.root, observer);
             if (retired) console.log('Retired owned runtime processes:\n' + retired);
-        } else {
+        } else if (!retiredInBatch) {
             const deadline = Date.now() + 5000;
             let remaining = liveUsers();
             while (remaining) {
