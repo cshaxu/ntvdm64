@@ -34,7 +34,9 @@ start:
     xor bh, bh
     int 10h
 
-    call visible_delay
+    mov bp, 1
+    mov di, (10h * 80 + 3ch) * 2
+    call check_run
 
     ; Scroll that exact rectangle up by one row, preserving the original
     ; BIOS service's source-selected text/video memory path.
@@ -44,7 +46,11 @@ start:
     mov dx, 103fh
     int 10h
 
-    call visible_delay
+    mov bp, 2
+    mov di, (0fh * 80 + 3ch) * 2
+    call check_run
+    cmp word [es:(10h * 80 + 3ch) * 2], 1f20h
+    jne failed
 
     ; A post-scroll marker emitted through the original video teletype path
     ; proves that the observed Console cells are not merely DOS stdout.
@@ -63,8 +69,6 @@ start:
     int 10h
     loop .write_marker
 
-    call visible_delay
-
     mov dx, completion
     mov ah, 09h
     int 21h
@@ -75,19 +79,16 @@ completion db 13,10,'S23_INT10_WRITER_OK$'
 video_marker db 'S23I'
 video_marker_end:
 
-; Give the independently sampled Console a chance to capture each state
-; without calling a host sleep or changing the production video path.
-visible_delay:
-    push cx
-    mov cx, 20h
-.outer:
-    push cx
-    mov cx, 0ffffh
-.inner:
-    loop .inner
-    pop cx
-    loop .outer
-    pop cx
+; Inspect each state synchronously. The scrolled run and teletype
+; marker remain visible together in the final Console snapshot.
+check_run:
+    mov ax, 0b800h
+    mov es, ax
+    mov ax, 1f56h
+    mov cx, 4
+    cld
+    repe scasw
+    jne failed
     ret
 
 ; The cooked DOS path expands HT, BIOS teletype writes glyph 09h.

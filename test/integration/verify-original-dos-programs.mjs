@@ -94,7 +94,9 @@ await withPhysicalRuntimeStage(PackageRoot, observer, async (root, binary) => {
         const lines = fs.readFileSync(log, 'utf8').split(/\r?\n/);
         assert(result.exit === 0 && lines.includes('result=exited') && lines.includes('exit=0x00000000'),
             'DOS/BIOS text probe failed: ' + lines.find(line => line.startsWith('exit=')));
-        assert.match(fs.readFileSync(log + '.console.txt', 'utf8'), /S23_INT10_WRITER_OK/);
+        const screen = fs.readFileSync(log + '.console.txt', 'utf8');
+        for (const marker of ['VVVV', 'S23I', 'S23_INT10_WRITER_OK'])
+            assert(screen.includes(marker), 'Missing BIOS or DOS output: ' + marker);
         console.log('PASS 80x25 and 80x50 DOS and BIOS TAB, CR/LF, wrap and scroll');
         retirePhysicalRuntimeUsers(stage, observer, true);
         await verifyResident(root, binary, 'KB16', 'KB16.COM', 'KEYBOARD.SYS');
