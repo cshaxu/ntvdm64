@@ -60,7 +60,7 @@ elseif(ADDON_GRAPH)
   if(FIXTURE_TARGET STREQUAL "unit-inputs")
     set(unit_addon TRUE)
     # The same four COM fixtures run under Unicorn and the guest CPU.
-    set(FIXTURE_TARGET all mouse101-M101TEST.COM mouse30-M31TEST.COM mouse30-M31REENT.COM mouse30-M31PM.COM)
+    set(FIXTURE_TARGET all addon-cli-units mouse101-M101TEST.COM mouse30-M31TEST.COM mouse30-M31REENT.COM mouse30-M31PM.COM)
   endif()
 elseif(FIXTURE_TARGET MATCHES "^wow-lifecycle-(task-order|window-borrow)$")
   set(source "${CMAKE_CURRENT_LIST_DIR}/wow32")

@@ -65,8 +65,7 @@ async function runUnitCheckpoint(OutputRoot, reserve, write, limit) {
         for (const { file } of [...manifest.drivers, ...manifest.utilities])
             addonImages.set(file.toLowerCase(), { image: file, units: [] });
     }
-    const sourcePaths = productionPaths(repo);
-    assert(sourcePaths.some(file => file.startsWith('src/')), 'No production sources discovered');
+    let sourcePaths;
     let preparationMs = Math.round(performance.now() - start);
 
     function save(final = false) {
@@ -76,7 +75,7 @@ async function runUnitCheckpoint(OutputRoot, reserve, write, limit) {
             cpuProfile, cpuProfiles: [cpuProfile, otherCpu], suites: stage,
             passed: false, elapsedMs: Math.round(performance.now() - start)
         };
-        if (!final && !stage.some(lane => lane.status === 'failed')) {
+        if (!final && (!sourcePaths || !stage.some(lane => lane.status === 'failed'))) {
             writeJson(receipt, progress);
             return;
         }
@@ -218,6 +217,15 @@ async function runUnitCheckpoint(OutputRoot, reserve, write, limit) {
         log(JSON.stringify({toolchains}));
         return runner;
     }));
+
+    // Only the final coverage verdict consumes the checkout inventory.
+    // Prefer jobs that unlock more graph nodes when both fit.
+    add('unit-owners', [], () => reserve('unit-owners', 1, async () => {
+        const begin = performance.now();
+        sourcePaths = await productionPaths(repo);
+        assert(sourcePaths.some(file => file.startsWith('src/')), 'No production sources discovered');
+        preparationMs += Math.round(performance.now() - begin);
+    }, Number.MAX_SAFE_INTEGER));
 
     // CTest owns root configuration. Once built, its tests read independent
     // images. The alternate CPU uses only its own x86 worker build directory.

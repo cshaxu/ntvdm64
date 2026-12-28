@@ -19,6 +19,16 @@ endif()
 # declaration/linkage warnings. Keep signature C4113 fatal, as the negative
 # pointer tests require, while excluding only these known header diagnostics.
 set(abi_checks "/WX /wd4005 /wd4201 /wd4273 /wd4028")
+# Precompile only the forced NT header. Each rejection keeps its own
+# definitions and compiles the original declarations and bad pointer live.
+set(abi_header "${NTVDM_REPO}/src/compat/xp-abi/nt.h")
+set(rejected_profile "${cpu_profile}")
+if(NOT CMAKE_DISABLE_PRECOMPILE_HEADERS)
+  string(REPLACE "/FI \"${abi_header}\"" "" rejected_profile "${cpu_profile}")
+  if(rejected_profile MATCHES "/FI")
+    set(rejected_profile "${cpu_profile}")
+  endif()
+endif()
 foreach(pair IN ITEMS "ccpu-neg64|ccpu_neg64_test|CCPU_NEG64_WRONG_ABI"
     "ccpu-leaf|ccpu_leaf_declarations|CPU_LEAF_ABI_NEGATIVE")
   string(REPLACE "|" ";" parts "${pair}")
@@ -28,7 +38,11 @@ foreach(pair IN ITEMS "ccpu-neg64|ccpu_neg64_test|CCPU_NEG64_WRONG_ABI"
   worker_unit("obj/tests/${name}.obj" "${NTVDM_REPO}/test/mvdm-host/softpc-new/base/ccpu386/${source}.c"
     "${cpu_profile} /O2 ${abi_checks}")
   worker_unit("obj/tests/${name}-negative.obj" "${NTVDM_REPO}/test/mvdm-host/softpc-new/base/ccpu386/${source}.c"
-    "${cpu_profile} /O2 ${abi_checks} /D${negative}=1")
+    "${rejected_profile} /O2 ${abi_checks} /D${negative}=1")
+  if(NOT rejected_profile STREQUAL cpu_profile)
+    string(MAKE_C_IDENTIFIER "unit_obj/tests/${name}-negative.obj" unit)
+    target_precompile_headers(${unit} PRIVATE "${abi_header}")
+  endif()
   worker_group("${name}-negative" "obj/tests/${name}-negative.obj")
 endforeach()
 worker_link("ccpu-neg64.exe" "/nologo /machine:x86 /subsystem:console /out:$out /map:$out.map"

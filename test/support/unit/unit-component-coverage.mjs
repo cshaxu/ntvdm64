@@ -1,8 +1,9 @@
-import { execFileSync } from 'node:child_process';
+import { execFile } from '../integration-process.mjs';
 
-export function productionPaths(cwd, env = process.env) {
-    return execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard', '--', 'src/'],
-        {cwd, env, encoding: 'utf8', windowsHide: true}).split('\0');
+export async function productionPaths(cwd, env = process.env) {
+    const {stdout} = await execFile('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard', '--', 'src/'],
+        {cwd, env, encoding: 'utf8'});
+    return stdout.split('\0');
 }
 
 const packageProviders = new Map([

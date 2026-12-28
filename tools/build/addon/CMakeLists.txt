@@ -109,6 +109,18 @@ foreach(id IN ITEMS cab grp hash ini lnk pif szdd winpath reg locale winlogo)
   add_custom_target(${id} ALL DEPENDS "${directory}/${id}.exe")
 endforeach()
 
+# Test-only links use the same /MT object as each utility. Only the harness
+# supplies main; the unmodified product wmain remains callable per vector.
+add_library(addon-cli-driver OBJECT EXCLUDE_FROM_ALL "${NTVDM_REPO}/test/addon/tools-exe/cli_batch.c")
+target_compile_options(addon-cli-driver PRIVATE /TC /std:c11 /W4 /WX)
+foreach(id IN ITEMS locale winlogo)
+  add_executable(${id}-cases EXCLUDE_FROM_ALL $<TARGET_OBJECTS:addon-cli-driver>)
+  set_property(TARGET ${id}-cases PROPERTY LINKER_LANGUAGE C)
+  target_link_libraries(${id}-cases PRIVATE ${id}_object shell32)
+  target_link_options(${id}-cases PRIVATE /ENTRY:mainCRTStartup)
+endforeach()
+add_custom_target(addon-cli-units DEPENDS locale-cases winlogo-cases)
+
 function(guest_assembly source)
   if(source MATCHES "/src/addon/")
     file(STRINGS "${source}" first LIMIT_COUNT 1)
