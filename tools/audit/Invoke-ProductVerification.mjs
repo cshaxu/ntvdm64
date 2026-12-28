@@ -3,6 +3,7 @@ import { readLogonEnvironment } from '../../test/integration/observation/logon-e
 import { verifyRedirector } from '../../test/integration/verify-redirector-guest.mjs';
 import { finishStageBatch } from '../../test/integration/observation/stage-package.mjs';
 import { limitGates, runGatePlan } from '../../test/support/gate-budget.mjs';
+import { verifyOrdinals } from '../../test/integration/observation/verify-ntvdm-export-ordinals.mjs';
 import { unitGate } from '../../test/support/unit/verify-audited-unit-checkpoint.mjs';
 import { verifyHostManifest } from '../../test/support/pe-image.mjs';
 import { buildUnitTargets, unitProductRoot } from '../../test/support/unit/unit-targets.mjs';
@@ -162,9 +163,10 @@ async function preflight(requirements, file) {
 }
 
 const groups = fixturePlan(schedule, needGuest && !options.GuestFixture);
-async function prepareFixtures() {
+const prepare = limitGates(task => task(), gateLimit);
+async function prepareFixtures(extra = []) {
     const inputs = {};
-    await join(Object.entries(groups).map(async ([arch, targets]) => {
+    await join([...extra, ...Object.entries(groups).map(([arch, targets]) => prepare(async () => {
         if (!targets.length) return;
         const result = await buildUnitTargets(arch, 'fixtures', targets, report('prepare-' + arch));
         assert.equal(result.exit, 0, 'Guest fixture preparation failed: ' + arch);
@@ -172,7 +174,7 @@ async function prepareFixtures() {
             const receipt = fixtureReceipt(arch, target, result);
             if (receipt) inputs[arch + '/' + target] = receipt;
         }
-    }));
+    }))]);
     return inputs;
 }
 
@@ -196,13 +198,15 @@ async function prepareDelivery() {
         runner = { args: [], env: {} };
     } else runner = await buildRunnerOptions();
     prepared('toolchains');
-    if (!earlyOnly && !schedule.only(...manifest.tiers.L4)) {
+    const extra = [];
+    if (!earlyOnly && !schedule.only(...manifest.tiers.L4)) extra.push(prepare(async () => {
+        const begin = performance.now();
         await batch('tools/build/bootstrap.cmd', [], { env: await buildEnvironment('x64') });
         assert(fs.existsSync(path.join(build, '.ninja/build-tools/prepare-test-inputs.cmd')), 'Guest input copier missing');
         process.env.NTVDM_TEST_INPUTS_READY = '1';
-        prepared('bootstrap');
-    }
-    const inputs = await prepareFixtures();
+        preparationBreakdown.bootstrap = ms(begin);
+    }));
+    const inputs = await prepareFixtures(extra);
     writeJson(report('fixtures.json'), inputs);
     runner.fixtures = JSON.stringify(inputs);
     const observers = groups.x64.includes('observation-tools') ? [options.Observer, WindowObserver, TerminalObserver] :
@@ -226,12 +230,13 @@ if (wants('nested-recovery')) workerTargets.push('ntvwm-surviving-client-test.ex
 if (wants('dos-guest-state')) workerTargets.push('ntvwm-geometry-handoff-probe.exe');
 if (wants('dos-redirector-netapi')) workerTargets.push('remote-provider-test.exe');
 if (needVersions) serviceTargets.push('version-negatives');
-const prepareGraph = limitGates(async (arch, graph, targets) => {
+const prepareGraph = (arch, graph, targets) => prepare(async () => {
     if (!targets.length) return;
     const result = await buildUnitTargets(arch, graph, targets, report('prepare-' + graph + '-' + arch));
     assert.equal(result.exit, 0, 'Fixture build failed: ' + graph);
-}, gateLimit);
+});
 await join([
+    prepare(checkGuestMedia),
     prepareGraph('x86', 'worker', [...new Set(workerTargets)]),
     prepareGraph('x64', 'service', serviceTargets),
     prepareGraph('x64', 'frontend', [...(transport.frontend ?? []), ...(wants('native-worker') ? ['native-vt-fidelity.exe'] : [])]),
@@ -277,10 +282,21 @@ for (const [key, name] of nativeOptions) {
     precedingNative = options[key];
 }
 
-function verifyPackage(root) {
+function verifyPackage(root, checkExports = false) {
     const binary = packageBinaryRoot(root);
     const published = verifiedPackageManifest(root, (name, bytes) => {
         if (name === 'ntvdm.exe') verifyHostManifest(bytes, name);
+        if (checkExports && (name === 'ntvdm.exe' || name === 'wow32.dll')) {
+            const begin = performance.now();
+            const key = name.split('.')[0];
+            const retired = key === 'ntvdm' ?
+                '15,17,18,155,156,157,158,159,160,161,162,165,167,169,171,172,173,175,177,178,179,181,182,183,184,186,189,190,191,192,194,195,196,199,200,275,311,312,313,314,315,316,317,318,319,320,321,322,323' :
+                '1,4,5,6,7,8,9,10,11,12,13,14,15,16,17,20,21,22,23,24';
+            const contract = path.join(repo, 'src', name.replace('.', '-'), 'export_ordinals.csv');
+            const receipt = verifyOrdinals(path.join(binary, name), bytes, contract, retired);
+            fs.writeFileSync(report(key + '-export-ordinals.txt'), receipt, {flag: 'wx'});
+            preparationBreakdown[key + '-export-ordinals'] = ms(begin);
+        }
         const machine = name === 'nthook64.dll' || native.has(name) ? 0x8664 : 0x14c;
         assert.equal(bytes.readUInt16LE(bytes.readUInt32LE(60) + 4), machine, 'Wrong runtime machine: ' + name);
     });
@@ -923,36 +939,19 @@ async function runControlGates(gate, runtime, binary, controlled) {
 }
 
 // Artifact checks use the immutable delivery once, before guest launches.
-async function checkArtifacts() {
-    const binary = packageBinaryRoot(sourceRuntime);
-    const check = limitGates(async (name, verify) => {
-        const begin = performance.now();
-        await verify();
-        preparationBreakdown[name] = ms(begin);
-    }, gateLimit);
-    const runtime = sourceRuntime;
-    await join([
-        check('guest-media', () => node('test/integration/observation/verify-guest-media.mjs', [
-            runtime, path.join(repo, 'assets/winnt-guest-manifest.json'),
-            ...(xp === '1' ? ['h001-h008-package22.csv', 'h032-guest.csv'].map(name => path.join(repo, 'docs/etc/evidence/t485-s1', name)) : [])
-        ], { stdout: report('guest-media.txt') })),
-        check('ntvdm-export-ordinals', async () => {
-            const verifier = 'test/integration/observation/verify-ntvdm-export-ordinals.mjs';
-            await node(verifier, [
-                path.join(binary, 'ntvdm.exe'), path.join(repo, 'src/ntvdm-exe/export_ordinals.csv'), '15,17,18,155,156,157,158,159,160,161,162,165,167,169,171,172,173,175,177,178,179,181,182,183,184,186,189,190,191,192,194,195,196,199,200,275,311,312,313,314,315,316,317,318,319,320,321,322,323'
-            ], { stdout: report('ntvdm-export-ordinals.txt') });
-            await node(verifier, [
-                path.join(binary, 'WOW32.DLL'), path.join(repo, 'src/wow32-dll/export_ordinals.csv'),
-                '1,4,5,6,7,8,9,10,11,12,13,14,15,16,17,20,21,22,23,24'
-            ], { stdout: report('wow32-export-ordinals.txt') });
-        })
-    ]);
+async function checkGuestMedia() {
+    const begin = performance.now();
+    await node('test/integration/observation/verify-guest-media.mjs', [
+        sourceRuntime, path.join(repo, 'assets/winnt-guest-manifest.json'),
+        ...(xp === '1' ? ['h001-h008-package22.csv', 'h032-guest.csv'].map(name => path.join(repo, 'docs/etc/evidence/t485-s1', name)) : [])
+    ], { stdout: report('guest-media.txt') });
+    preparationBreakdown['guest-media'] = ms(begin);
 }
 prepared('inputs');
-await checkArtifacts();
-const preparationMs = ms(start);
+let preparationMs = ms(start);
 try {
-    const productManifest = verifyPackage(sourceRuntime);
+    const productManifest = verifyPackage(sourceRuntime, true);
+    preparationMs = ms(start);
     writeJson(report('runtime-manifest.json'), productManifest.manifest);
     await withPhysicalRuntimeStage(sourceRuntime, observer, async (runtime, binary) => {
         const controlInputs = recordIsolatedInputs(runtime, 'control-lane-manifest.json', productManifest.published);
