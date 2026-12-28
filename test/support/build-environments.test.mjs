@@ -1,5 +1,4 @@
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -10,14 +9,14 @@ test('owned children retain local temporary paths and replace foreign ones', asy
         assert.throws(() => fixtureOptions([key], [], ['-' + key, repo]), /outside build/);
     await withScratchDirectory('temp-env', async dir => {
         for (const candidate of [repo, dir, shortRoot()]) {
-            const stdout = path.join(dir, 'probe.txt');
+            const capture = {};
             const env = { ...process.env, TEMP: candidate, TMP: candidate, TMPDIR: repo };
             const child = await runOwned(process.execPath, ['-e',
                 'console.log(JSON.stringify([process.env.TMP,process.env.TEMP,process.env.TMPDIR]))'],
-                { stdout, env, overwrite: true });
+                { capture, env });
             assert.equal(child.exit, 0);
             const expected = candidate === repo ? path.join(process.env.NTVDM_TEMP, 'current') : candidate;
-            assert.deepEqual(JSON.parse(fs.readFileSync(stdout)), [expected, expected, expected]);
+            assert.deepEqual(JSON.parse(capture.stdout), [expected, expected, expected]);
         }
     });
 });

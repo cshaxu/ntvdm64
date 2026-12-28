@@ -16,10 +16,10 @@ export async function buildMachine(archive, out) {
         { env, stdout: path.join(out, 'build.txt'),
             stderr: path.join(out, 'build.stderr'), timeout: 180000 });
     assert.equal(build.exit, 0, 'Machine fixture build failed: ' + path.join(out, 'build.txt'));
-    return build;
+    return { ...build, sdkArchiveSha256: hashFile(archive), fixtureSha256: hashFile(machine) };
 }
 
-export async function runMachine({ Case, Driver, Listing, kernels, samples, original, originalHash, out, archive, build }) {
+export async function runMachine({ Case, Driver, Listing, kernels, samples, original, originalHash, out, build }) {
     const payload = Driver ? fs.realpathSync(Driver) : path.join(machineBuild, Case + '.bin');
     const listing = Listing && fs.realpathSync(Listing);
     const source = Case === 'krnl' && path.join(repo, 'src/addon/win3x-win95-drv/krnlexec-sys/krnlexec.asm');
@@ -56,10 +56,11 @@ export async function runMachine({ Case, Driver, Listing, kernels, samples, orig
             delete row.inputIndex;
         }
     }
-    const receipt = { case: Case, sdkArchiveSha256: hashFile(archive),
-        fixtureSha256: hashFile(machine), payloadSha256: hashFile(payload), originalSha256: originalHash || ntio?.sha256,
+    const { sdkArchiveSha256, fixtureSha256, ...invocation } = build;
+    const receipt = { case: Case, sdkArchiveSha256, fixtureSha256,
+        payloadSha256: hashFile(payload), originalSha256: originalHash || ntio?.sha256,
         listingSha256: listing ? hashFile(listing) : undefined,
-        provenance, build, execution, result: details ?? result };
+        provenance, build: invocation, execution, result: details ?? result };
     writeJson(path.join(out, 'receipt.json'), receipt);
     return receipt;
 }

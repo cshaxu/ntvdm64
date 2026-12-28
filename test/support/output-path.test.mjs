@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { spawn, spawnSync } from 'node:child_process';
 import { once } from 'node:events';
 import { buildOwnedPath, checkedPath, claim, scratchDirectory, shortScratch } from './output-path.mjs';
@@ -10,10 +11,11 @@ import { freshGuestProbePath, guestWindowsPath, removeGuestProbeCopy } from '../
 import { stagePackage, resetPackage, parkPackage } from '../integration/observation/stage-package.mjs';
 
 test('temp.ini rejects missing, redirected and over-budget outputs before creating scratch', () =>
-    withScratchDirectory('quota-check', cwd => {
+    withScratchDirectory('quota-check', async root => {
+        const cwd = path.join(root, 'checkout');
         const tools = path.join(cwd, 'tools/build');
         fs.mkdirSync(tools, { recursive: true });
-        for (const file of ['OutputPath.cmake', 'TempPolicy.cmake'])
+        for (const file of ['OutputPath.cmake', 'TempPolicy.cmake', 'TempPolicy.mjs'])
             fs.copyFileSync(path.join(repo, 'tools/build', file), path.join(tools, file));
         const scratch = path.join(cwd, 'scratch/current');
         const ini = path.join(cwd, 'temp.ini');
@@ -25,19 +27,14 @@ test('temp.ini rejects missing, redirected and over-budget outputs before creati
             fs.writeFileSync(ini, '[temp]\nPath=' + key + '\n');
             assert.match(check().stderr, /Bad temp.ini/);
         }
-const other = path.join(cwd, 'alternate (1)+', 'nested');
-        fs.copyFileSync(path.join(repo, 'tools/build/TempPolicy.mjs'), path.join(tools, 'TempPolicy.mjs'));
+        const other = path.join(root, 'alternate (1)+', 'nested');
         const setRoot = root => fs.writeFileSync(ini, '[temp]\nPath=' + root + '\nMaxMB=1\n');
-        const fixture = path.join(cwd, 'checkout');
-        fs.mkdirSync(fixture);
-        fs.cpSync(path.join(cwd,'tools'), path.join(fixture, 'tools'), { recursive: true });
-        fs.writeFileSync(path.join(fixture, 'temp.ini'), '[temp]\nPath=' + other + '\nMaxMB=1\n');
-        for (const [program, args] of [['cmake', ['-P', 'tools/build/OutputPath.cmake']],
-            [process.execPath, ['--input-type=module', '-e', "import {workRoot} from './tools/build/TempPolicy.mjs';console.log(workRoot)"]]]) {
-            const result = spawnSync(program, args, { cwd: fixture, ...capturedTool, encoding: 'utf8' });
-            assert.equal(result.status, 0, result.stderr);
-            assert(result.stdout.replaceAll('/', '\\').trim().endsWith(other));
-        }
+        setRoot(other);
+        const result = check();
+        assert.equal(result.status, 0, result.stderr);
+        assert(result.stdout.replaceAll('/', '\\').trim().endsWith(other));
+        const { workRoot } = await import(pathToFileURL(path.join(tools, 'TempPolicy.mjs')));
+        assert.equal(workRoot, other);
         setRoot(shortScratch);
         fs.mkdirSync(path.join(cwd, 'build'));
         const stray = path.join(cwd,'build/stray.log');

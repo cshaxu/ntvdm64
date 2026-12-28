@@ -25,17 +25,21 @@ assert(fs.existsSync(machineArchive),
     'Provide the pinned Unicorn test SDK at ' + machineArchive + ' or set NTVDM_UNIT_UNICORN_ARCHIVE');
 const preparationMs = Math.round(performance.now() - start);
 const buildStart = performance.now();
+async function checkExit(file, args, timeout, label, env) {
+    const capture = {};
+    const result = await runOwned(file, args, { capture, timeout, env });
+    assert.equal(result.exit, 0, label + '\n' + capture.stdout + capture.stderr);
+}
+
 await prepareBuildEnvironments(['x64', 'x86']);
 for (const target of ['unit-inputs', 'vdmfat-contract', 'w9xlfn-contract', 'w9xtimer-counter-test']) {
     const product = target === 'unit-inputs';
     const env = await buildEnvironment(product ? 'x64' : 'x86');
     const graph = product ? 'addon' : 'addon-' + target.split('-')[0] + '-x86';
-    const build = await runOwned(path.join(env.NTVDM_CMAKE_BIN, 'cmake.exe'),
+    await checkExit(path.join(env.NTVDM_CMAKE_BIN, 'cmake.exe'),
         ['-DFIXTURE_BUILD=' + path.join(repo, 'build/.ninja', graph), '-DFIXTURE_TARGET=' + target,
             ...(product ? ['-DADDON_GRAPH=ON'] : []), '-P', 'tools/build/BuildFixtureGraph.cmake'],
-        { env, stdout: path.join(output, target + '.build.log'), stderr: path.join(output, target + '.build.err'),
-            timeout: 180000 });
-    assert.equal(build.exit, 0, 'Addon fixture build failed: ' + target + ' in ' + output);
+        180000, 'Addon fixture build failed: ' + target, env);
 }
 const compatBuild = path.join(repo, 'build/.ninja/addon/w9xcore-sys');
 const archive = fs.realpathSync(machineArchive);
@@ -70,15 +74,11 @@ async function verifyToolsAndVdds() {
             fs.writeFileSync(path.join(volume, file), bytes, { flag: 'wx' });
         const alias = volume + '-alias';
         fs.symlinkSync(volume, alias, 'junction');
-        let vddRun;
         try {
-            vddRun = await runOwned(vdmfat, [vdd, volume, version, alias], {
-                stdout: volume + '.log', stderr: volume + '.err', timeout: 30000
-            });
+            await checkExit(vdmfat, [vdd, volume, version, alias], 30000, 'VDMFAT layout or writeback failed: ' + volume);
         } finally {
             fs.unlinkSync(alias);
         }
-        assert.equal(vddRun.exit, 0, 'VDMFAT layout or writeback failed: ' + volume);
         // Only the explicit host edit and the committed 13-byte tail may survive unload.
         data[0] = 0x48;
         data.fill(0xa5, 71 * 512);
@@ -93,20 +93,14 @@ async function verifyToolsAndVdds() {
     const lfnStart = performance.now();
     const lfnRoot = path.join(output, 'w9xlfn-\u6d4b\u8bd5');
     fs.mkdirSync(lfnRoot);
-    const lfnRun = await runOwned(lfn, ['--unit', lfnRoot], {
-        stdout: path.join(output, 'w9xlfn-vdd.log'), stderr: path.join(output, 'w9xlfn-vdd.err'), timeout: 30000
-    });
-    assert.equal(lfnRun.exit, 0, 'LFNCMP95 request unit failed: ' + output);
+    await checkExit(lfn, ['--unit', lfnRoot], 30000, 'LFNCMP95 request unit failed: ' + lfnRoot);
     cases.push({ name: 'w9xlfn-vdd-request', component: 'addon', architecture: 'x86', passed: true,
         images: ['W9XLFN.DLL'], elapsedMs: Math.round(performance.now() - lfnStart),
         inputs: [{ id: 'w9xlfn-contract', sha256: hashFile(lfn) }] });
 
     const timer = path.join(repo, 'build/.ninja/addon-w9xtimer-x86/w9xtimer-contract.exe');
     const timerStarted = performance.now();
-    const timerRun = await runOwned(timer, [path.join(repo, 'build/.ninja/addon/w9xtimer-vdd/W9XTIMER.DLL')], {
-        stdout: path.join(output, 'w9xtimer-vdd.log'), stderr: path.join(output, 'w9xtimer-vdd.err'), timeout: 30000
-    });
-    assert.equal(timerRun.exit, 0, 'TMRCMP98 unit failed');
+    await checkExit(timer, [path.join(repo, 'build/.ninja/addon/w9xtimer-vdd/W9XTIMER.DLL')], 30000, 'TMRCMP98 unit failed');
     cases.push({ name: 'w9xtimer-vdd-clock', component: 'addon', architecture: 'x86', passed: true,
         images: ['W9XTIMER.DLL'], elapsedMs: Math.round(performance.now() - timerStarted), inputs: [{ id: 'w9xtimer-contract', sha256: hashFile(timer) }] });
 
@@ -154,7 +148,7 @@ async function verifyInstructions() {
     for (const [name, image] of [['compat', 'w9xcore.sys'], ['ios', 'w9xcore.386']]) {
         const started = performance.now();
         const out = freshEvidence('OutputRoot', ['--output-root', path.join(output, name + '-instructions')]);
-        const receipt = await runMachine({ Case: name, archive, out, build,
+        const receipt = await runMachine({ Case: name, out, build,
             Driver: name === 'compat' && path.join(compatBuild, image),
             Listing: name === 'compat' && path.join(compatBuild, 'w9xcore-sys.lst') });
         cases.push({ name: name + '-instructions', component: 'addon', architecture: 'x64', passed: true,
@@ -163,7 +157,7 @@ async function verifyInstructions() {
                 { id: 'payload', sha256: receipt.payloadSha256 }] });
     }
 
-    const fixtureSha256 = hashFile(machine);
+    const { fixtureSha256 } = build;
     const payloads = [];
     function add(name, mode, image, payload, marker) {
         payloads.push({name, mode, image, payload, marker});

@@ -42,18 +42,20 @@ test('standalone and nested test lifetimes, retry and final delivery cleanup', (
                 assert.match(blocked.stderr, /integration-suite/);
             }`);
         const units = path.join(cwd, 'scratch/current/standalone-units');
-        for (const fail of [false, true]) {
-            const result = run('small', false, fail);
-            assert.equal(result.status, fail ? 1 : 0, result.stderr);
-            if (fail) assert.match(result.stderr, /Test failed \(7\)/);
-            assert(!fs.existsSync(units));
-            assert(!fs.existsSync(at('')));
-        }
+        const rejectedSmall = run('small', false, true);
+        assert.equal(rejectedSmall.status, 1, rejectedSmall.stderr);
+        assert.match(rejectedSmall.stderr, /Test failed \(7\)/);
+        assert(!fs.existsSync(units));
+        assert(!fs.existsSync(at('')));
+        // L0 normalizes to small. Exercise successful standalone teardown
+        // with another delivery pending and prove it did not allocate a slot.
         write(at('run.txt'), 'pending');
         write(at('backup/0'), 'original');
         const independent = run('L0');
         assert.equal(independent.status, 0, independent.stderr);
+        assert.match(independent.stdout, /"selection":"small"/);
         assert(!fs.existsSync(units));
+        assert.deepEqual(fs.readdirSync(path.dirname(slot)).filter(name => name.startsWith('delivery-')), ['delivery-0']);
         assert.equal(fs.readFileSync(at('backup/0'), 'utf8'), 'original');
         assert.equal(fs.readFileSync(at('run.txt'), 'utf8'), 'pending');
         write(at('run.txt'), 'sample');
