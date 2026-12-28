@@ -2,18 +2,18 @@
 
 ## Current Work
 
-**Active: M0 T519 S11** Reconcile normal DOS coverage before S12
+**Active: M0 T519 S12** Audit WOW and Win16 user journeys
 
 ## Active Packet
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T519 S11 P69, Ordinary |
+| Identifier Mode | Numeric T519 S12 P1, Ordinary |
 | Candidate Proposal | [Suites](../proposals/proposal-integration-suites-001.md) |
 | Admission And Approval | Owner approved continuous S11–S16. Requalify from L0, stopping at the earliest failing, over-budget or regressed tier. |
-| Objective | P69 Verify a DOS file round trip under code page 936 in the same Window session. See [coverage audit](../etc/evidence/t519-s11.md#p62-gu-coverage-audit). S12 remains paused. |
+| Objective | Review L2 execution owners, remove redundant preparation and verify standalone and combined timings on private desktops. |
 | Non-goals | No wholesale migration of host processes to L0 or L1, production changes, reduced fault coverage or increased concurrency. |
-| Reference Baseline | S11 P61, 29.231 s L0 and 28.021 s L1 standalone. |
+| Reference Baseline | S11 P70, 22.601 s L0 and 26.700 s L1 standalone. |
 | Files And ABI Surface | Test registry, fixtures, selectors, build graph, timing reports and rules. No product ABI changes. |
 | Applicable Rules | SoftPC Corpus, eight quality checks, scoped L0, four shared slots and private desktops. |
 | Verification | Compare discovered faults, retained assertions and prerequisites across standalone, combined and Large selections. |
@@ -25,11 +25,9 @@
 | Original Owner Request | [Plan](../etc/operations/t519-integration-suites.md#s10-shared-host-coverage) |
 | Similar-Issue Sweep | Native references, excluded unit cases, nested fixture launches and shared delivery checks. |
 
-## S11 Timing Record
+## S11 Closure Record
 
-[Eight journeys](../etc/evidence/t519-s11.md) qualified in 28.021 s.
-The combined L0 and L1 command took 53.412 s with queue startup in 3.722 s.
-The revised 30 s standalone L1 limit leaves 1.979 s of margin. Timing passed. Coverage remains open.
+[Eight journeys](../etc/evidence/t519-s11.md) passed in 26.700 s. Full L0 took 22.601 s and the joint prefix 47.696 s. Host names retain system OEM semantics. No equivalence claim for the archived GU edge cases.
 
 ## S10 Closure Record
 

@@ -17,7 +17,7 @@ Only .ccache and .ninja persist in build. Never write test output to source inst
 | S8 | Reconcile host-only and mixed checks from S4 P10. Run the complete Medium selection on one candidate, including L0 and Host once. Verify delivery, timing and cleanup. |
 | S9 | Closed by owner with [Win95 and timing defects](../evidence/t519-s9.md#p21-dependency-ready-dispatch). |
 | S10 | Closed. [Full L0](../evidence/t519-s10.md) including setup and cleanup within 30 s. Host assertions follow their real execution owners. |
-| S11 | L1 NTDOS applications and mixed host journeys within 30 s including startup and cleanup. |
+| S11 | Closed. L1 NTDOS applications and mixed host journeys within 30 s including startup and cleanup. |
 | S12 | L2 WOW and Win16 within 120 s. |
 | S13 | L3 Windows 1.01 and 2.03 installations on NTDOS within 120 s. |
 | S14 | L4 native DOS and Windows 3.x on VDMBOOT within 120 s. |
