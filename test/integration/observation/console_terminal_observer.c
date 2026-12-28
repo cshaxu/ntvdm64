@@ -478,21 +478,30 @@ done:
     free(image);
 }
 
-static int log_contains(const char *path,const char *needle) {
-    HANDLE file; DWORD size,read; char *data; int found=0;
+static char *read_terminal_log(const char *path) {
+    HANDLE file; DWORD size,read; char *data=NULL;
     file=CreateFileA(path,GENERIC_READ,FILE_SHARE_READ|FILE_SHARE_WRITE,NULL,OPEN_EXISTING,0,NULL);
-    if(file==INVALID_HANDLE_VALUE)return 0;
+    if(file==INVALID_HANDLE_VALUE)return NULL;
     size=GetFileSize(file,NULL);
     if(size!=INVALID_FILE_SIZE && size<1024*1024) {
         data=HeapAlloc(GetProcessHeap(),0,size+1);
-        if(data && ReadFile(file,data,size,&read,NULL)) {
+        if(data && ReadFile(file,data,size,&read,NULL) && read==size) {
             /* PTY output can contain NUL between console updates. */
             for (DWORD i=0;i<read;i++) if(!data[i])data[i]='\1';
-            data[read]=0;found=strstr(data,needle)!=NULL;
+            data[read]=0;
+        } else if(data) {
+            HeapFree(GetProcessHeap(),0,data);
+            data=NULL;
         }
-        if(data)HeapFree(GetProcessHeap(),0,data);
     }
-    CloseHandle(file);return found;
+    CloseHandle(file);return data;
+}
+static int log_contains(const char *path,const char *needle) {
+    char *data=read_terminal_log(path);
+    if(!data)return 0;
+    int found=strstr(data,needle)!=NULL;
+    HeapFree(GetProcessHeap(),0,data);
+    return found;
 }
 /* The first physical page containing the command output must still contain
  * the caller's banner.  NTCON may now project a 28-row DOS page into a
@@ -863,12 +872,13 @@ if(argc!=4 && (argc!=5 || (strcmp(argv[4],"--s38-window-reentry") && strcmp(argv
         printf("%s wait=%lu exit=%lu\n",argv[4],wait,code);
         CloseHandle(job);ClosePseudoConsole(pty);CloseHandle(write_pipe);
         WaitForSingleObject(thread,3000);CloseHandle(raw_log);
-        for(size_t i=0;i<ARRAYSIZE(redirector_input_cases);i++) {
-            const redirector_input_case *test=&redirector_input_cases[i];
-            if(!log_contains(argv[3],test->result))return 1;
-        }
-        return ready && wait==WAIT_OBJECT_0 && code==1 &&
-            log_contains(argv[3],"bytes total conventional memory") ? 0:1;
+        char *data=read_terminal_log(argv[3]);
+        if(!data)return 1;
+        for(size_t i=0;i<ARRAYSIZE(redirector_input_cases);i++)
+            if(!strstr(data,redirector_input_cases[i].result))ready=FALSE;
+        if(!strstr(data,"bytes total conventional memory"))ready=FALSE;
+        HeapFree(GetProcessHeap(),0,data);
+        return ready && wait==WAIT_OBJECT_0 && code==1 ? 0:1;
     }
     FILE *prompt_log=NULL;
     char prompt[MAX_PATH+16];

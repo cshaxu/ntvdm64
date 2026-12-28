@@ -1,4 +1,4 @@
-import { privateDesktop } from '../support/integration-process.mjs';
+import { hiddenStartup, privateDesktop } from '../support/integration-process.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -32,7 +32,7 @@ async function verify(stage, binary) {
             const report = prefix + '-' + kind + '-' + fault + '.txt';
             const assertions = report + '.assertions.txt';
             assert(!fs.existsSync(report) && !fs.existsSync(assertions), 'Require fresh evidence');
-            const env = { ...process.env, ...privateDesktop, MVDM_LIFETIME_RESULT: assertions,
+            const env = { ...process.env, ...privateDesktop, ...hiddenStartup, MVDM_LIFETIME_RESULT: assertions,
                 MVDM_RETIREMENT_OBSERVER: observer, MVDM_RETIREMENT_REPORT: report };
             delete env.MVDM_OBSERVER_OWN_JOB;
             const result = await runOwned(fixture, ['--broker-retirement', kind, fault, full ? '1' : '0'], {

@@ -16,6 +16,13 @@ const observer = fs.realpathSync(Observer);
 const assets = path.join(repo, 'assets/release');
 const tool = path.join(repo, 'build/.ninja/build-tools/ntvdm-stage.exe');
 const manifestTool = path.join(repo, 'tools/build/native/package-manifest.cmake');
+const phases = {};
+let start = performance.now();
+function finish(name) {
+    const now = performance.now();
+    phases[name] = Math.round(now - start);
+    start = now;
+}
 const native = (...args) => {
     const validation = args[0] === '--manifest';
     const manifestRows = path.join(out, 'manifest.rows');
@@ -55,6 +62,7 @@ for (const kind of ['empty', 'signature', 'offset', 'magic']) {
 assert.notEqual(native('--machine', 'arm64', invalid).status, 0);
 assert.notEqual(native('--machine', 'x86', path.join(out, 'missing.exe')).status, 0);
 console.log('PASS machine and malformed images');
+finish('machine');
 
 const manifest = path.join(assets, 'release-manifest.json');
 const baseline = fs.readFileSync(manifest, 'utf8').replace(/^\uFEFF/, '');
@@ -92,6 +100,7 @@ for (const [name, value] of Object.entries(invalidManifests)) {
     assert.equal(result.stdout, '', 'Malformed manifest emitted rows: ' + name);
 }
 console.log('PASS manifest fields, supported component sets, BOM and malformed manifests');
+finish('manifest');
 
 const pkg = path.join(out, 'package');
 const system = path.join(pkg, 'system32');
@@ -167,6 +176,7 @@ try {
 }
 console.log('PASS independent rollback after repository commit');
 console.log('PASS complete delivery, missing image, wrong image, partial manifest and destination mismatch');
+finish('delivery');
 const read = file => JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, ''));
 async function withStage(source, options, check) {
     const stage = stagePhysicalRuntime(source, options);
@@ -231,6 +241,7 @@ function rejects(options, source = pkg) {
         } else await withStage(sample, options, check);
     }
     console.log('PASS concurrent slot, killed owner, same file ID, truncation and obsolete file removal');
+    finish('owner');
 
 }
 
@@ -257,6 +268,13 @@ await withStage(pkg, {}, async (root, stage) => {
     await verifyLiveStage(stage);
 });
 console.log('PASS unchanged physical copies and source hashes');
+finish('fullAndLive');
+// The layout cases need only the smallest supported manifest, including
+// the five real marker images and WOW32.DLL for the collision checks.
+const layout = rows.filter(row => packageComponents.slice(0, 10).includes(row.Name));
+assert.equal(layout.length, 10);
+for (const row of rows) if (!layout.includes(row)) fs.unlinkSync(path.join(system, row.Name));
+writeJson(path.join(pkg, manifestName), layout);
 const test = path.join(out, 'probe.bin');
 fs.writeFileSync(test, Buffer.from([0, 1, 127, 255]));
 const assertCopy = file => assert.equal(hashFile(file), hashFile(test));
@@ -293,7 +311,7 @@ const peer = path.join(out, 'test-peer.dll');
 fs.writeFileSync(peer, Buffer.from([1, 2, 3, 4]));
 // The private system32 directory doubles as the flat package.
 for (const source of [pkg, system]) {
-    if (source === system) fs.copyFileSync(manifest, path.join(system, manifestName));
+    if (source === system) fs.copyFileSync(path.join(pkg, manifestName), path.join(system, manifestName));
     await withStage(source, { nativePeers: [peer], testInBinary: true, testSubdirectory: 'INPUTS', testFiles: [test] }, root => {
         const binary = packageBinaryRoot(root);
         if (source === system) {
@@ -348,7 +366,8 @@ async function verifyLiveStage(activeStage) {
         await exit;
     }
 }
-writeJson(path.join(out, 'result.json'), { passed: true, images: rows.length,
+finish('layout');
+writeJson(path.join(out, 'result.json'), { passed: true, images: rows.length, phases,
     malformedManifests: Object.keys(invalidManifests), deliveryRejections: ['missing', 'wrong', 'subset', 'destination'],
     originalLayoutCases: ['structured','flat','selected','hidden','empty','unicode'], liveStageRefused: true });
 console.log('PASS live stage cleanup refusal and owned stage cleanup after exit');

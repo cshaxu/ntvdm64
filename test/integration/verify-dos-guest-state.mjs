@@ -167,11 +167,12 @@ async function testCase(session, row, out) {
     await session(testFiles, async (stage, binary) => {
         const tests = path.join(stage, 'tests');
         const image = path.join(tests, name);
+        const sources = testFiles.map(file => ({ file, sha256: hashFile(file) }));
         if (row.cases?.some(item => item.suite === 'pic')) {
             const inputs = [path.join(repo, 'test/integration/observation/pic_reset_eoi_guest.asm'),
                 path.join(cache, 'cpu-integration/PICIRQ.COM'), observer];
             writeJson(path.join(out, 'guest-inputs.json'), inputs.map(file => ({ file, sha256: hashFile(file) })));
-            for (const file of testFiles) assert.equal(hashFile(path.join(tests, path.basename(file))), hashFile(file));
+            for (const {file, sha256} of sources) assert.equal(hashFile(path.join(tests, path.basename(file))), sha256);
         }
         const args = [path.join(binary, 'run16.exe'), row.cwd === 'stage' ? stage : tests, report];
         if (row.wait) args.push('--wait');
@@ -189,7 +190,7 @@ async function testCase(session, row, out) {
             assert(!fs.existsSync(path.join(tests, 'D38IO.TMP')), 'Guest test file must initially be absent');
         }
         saveRuntimeManifest(stage, path.join(out, 'manifest.json'));
-        writeJson(path.join(out, 'inputs.json'), testFiles.map(file => ({ file, sha256: hashFile(file) })));
+        writeJson(path.join(out, 'inputs.json'), sources);
         const owner = new AbortController();
         const running = runOwned(observer, args, { cwd: stage, env, timeout: limit + 15000, signal: owner.signal,
             stdout: report + '.stdout', stderr: report + '.stderr' });

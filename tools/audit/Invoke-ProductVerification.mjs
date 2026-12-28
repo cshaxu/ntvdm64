@@ -14,7 +14,7 @@ import { execFileSync, privateDesktop } from '../../test/support/integration-pro
 import fs from 'node:fs';
 import path from 'node:path';
 import { performance } from 'node:perf_hooks';
-import { prepareSuiteDesktop, buildEnvironment, buildRunnerOptions, prepareBuildEnvironments, cmdLine, fixtureReceipt, fixtureOptions, freshEvidence, withScratchDirectory, hashBytes, hashFile, repo, runOwned, writeJson } from '../../test/support/fixture-process.mjs';
+import { prepareSuiteDesktop, buildEnvironment, buildRunnerOptions, prepareBuildEnvironments, cmdLine, fixtureReceipt, fixtureOptions, freshEvidence, withScratchDirectory, hashFile, repo, runOwned, writeJson } from '../../test/support/fixture-process.mjs';
 import { headlessRun } from '../build/headless-run.mjs';
 import { packageBinaryRoot, retirePhysicalRuntimeUsers, runtimePackageUsers, verifiedPackageManifest,
     withPhysicalRuntimeStage } from '../../test/integration/observation/runtime-package.mjs';
@@ -275,7 +275,12 @@ for (const [key, name] of nativeOptions) {
 
 function verifyPackage(root) {
     const binary = packageBinaryRoot(root);
-    const rows = new Map(verifiedPackageManifest(root).map(row => [row.name.toLowerCase(), row]));
+    const published = verifiedPackageManifest(root, (name, bytes) => {
+        if (name === 'ntvdm.exe') verifyHostManifest(bytes, name);
+        const machine = name === 'nthook64.dll' || native.has(name) ? 0x8664 : 0x14c;
+        assert.equal(bytes.readUInt16LE(bytes.readUInt32LE(60) + 4), machine, 'Wrong runtime machine: ' + name);
+    });
+    const rows = new Map(published.map(row => [row.name.toLowerCase(), row]));
     const names = ['run16.exe', 'ntsrv.exe', 'ntcon.exe', 'ntvdm.exe', 'ntvwm.exe', 'ntmon.exe', 'WOW32.DLL', 'VDMREDIR.DLL'];
     function matchCache(name, input = path.join(cache, name)) {
         const row = rows.get(name.toLowerCase());
@@ -283,7 +288,6 @@ function verifyPackage(root) {
         assert.equal(hashFile(input), row.sha256.toUpperCase(), 'Build cache/manifest input mismatch: ' + name);
     }
     for (const name of names) matchCache(name, native.get(name));
-    verifyHostManifest(fs.readFileSync(path.join(binary, 'ntvdm.exe')), 'ntvdm.exe');
     if (fs.existsSync(path.join(cache, 'nthook32.dll'))) {
         matchCache('nthook32.dll');
         names.push('nthook32.dll');
@@ -300,13 +304,11 @@ function verifyPackage(root) {
             names.push(name);
         }
     }
-    return names.map(name => {
-        const file = path.join(binary, name);
-        const bytes = fs.readFileSync(file);
-        const machine = name === 'nthook64.dll' || native.has(name) ? 0x8664 : 0x14c;
-        assert.equal(bytes.readUInt16LE(bytes.readUInt32LE(60) + 4), machine, 'Wrong runtime machine: ' + name);
-        return { Name: name, Sha256: hashBytes(bytes), Machine: machine };
+    const manifest = names.map(Name => {
+        const row = rows.get(Name.toLowerCase());
+        return { Name, Sha256: row.sha256, Machine: row.machine };
     });
+    return { published, manifest };
 }
 
 const bootDisk = version => path.join(process.env.NTVDM_TEMP, 'fixtures', 'vdmboot', version);
@@ -541,10 +543,10 @@ function controlledEnvironment(binary) {
     return env;
 }
 
-async function runIsolatedProductGates(gate, next) {
+async function runIsolatedProductGates(gate, published, next) {
     if (Suite === 'Control' || !wants('dos-command-console', 'dos-command-window')) return next();
     await withPhysicalRuntimeStage(sourceRuntime, observer, async (runtime, binary) => {
-        const rows = recordIsolatedInputs(runtime, 'product-lane-manifest.json');
+        const rows = recordIsolatedInputs(runtime, 'product-lane-manifest.json', published);
         const stage = {root: runtime, source: sourceRuntime};
         await runProductGates((name, perform, options) => gate(name, perform, stage, options), runtime, binary, controlledEnvironment(binary));
         await next();
@@ -552,8 +554,7 @@ async function runIsolatedProductGates(gate, next) {
     }, {retireOwnedUsers: true});
 }
 
-function recordIsolatedInputs(runtime, evidence) {
-    const published = verifiedPackageManifest(sourceRuntime);
+function recordIsolatedInputs(runtime, evidence, published) {
     const rows = verifiedPackageManifest(runtime);
     assert.deepEqual(rows, published, 'Parallel stage differs from the published package');
     assert.notEqual(fs.realpathSync(runtime), sourceRuntime, 'Private lane reused writable release directory');
@@ -949,9 +950,9 @@ await checkArtifacts();
 const preparationMs = ms(start);
 try {
     const productManifest = verifyPackage(sourceRuntime);
-    writeJson(report('runtime-manifest.json'), productManifest);
+    writeJson(report('runtime-manifest.json'), productManifest.manifest);
     await withPhysicalRuntimeStage(sourceRuntime, observer, async (runtime, binary) => {
-        const controlInputs = recordIsolatedInputs(runtime, 'control-lane-manifest.json');
+        const controlInputs = recordIsolatedInputs(runtime, 'control-lane-manifest.json', productManifest.published);
         const stage = { root: runtime, source: sourceRuntime };
         const controlled = controlledEnvironment(binary);
 
@@ -1048,7 +1049,7 @@ try {
         async function withRpc(next) {
             if (!wants('dos-instances')) return next();
             await withPhysicalRuntimeStage(sourceRuntime, observer, async (runtime, binary) => {
-                const inputs = recordIsolatedInputs(runtime, 'rpc-lane-manifest.json');
+                const inputs = recordIsolatedInputs(runtime, 'rpc-lane-manifest.json', productManifest.published);
                 const controlled = controlledEnvironment(binary);
                 setupGate('dos-instances', async () => {
                     await node('test/integration/tools/audit/Verify-ProductVersions.mjs', [
@@ -1067,7 +1068,7 @@ try {
                 assert.deepEqual(verifiedPackageManifest(runtime), inputs, 'RPC stage changed');
             }, stageOptions);
         }
-        await runIsolatedProductGates(gate, () => withRpc(async () => {
+        await runIsolatedProductGates(gate, productManifest.published, () => withRpc(async () => {
             await join([runSetupGates(setupGate, sourceRuntime, prepareTask), runControlGates(gate, runtime, binary, controlled),
                 runGuestControls(setupGate), runWowControls(setupGate), runWowFrontiers(setupGate),
                 runWowGates(setupGate), runIndependentControlGates(setupGate, stage, binary, controlled)]);
@@ -1085,7 +1086,7 @@ try {
         schedule.verify(timings);
         console.log('PASS ' + (requested.length ? 'targeted gates only (not complete ' + Suite + ')' :
             skipUnits ? 'Full integration gates, units omitted' : Suite + ' selected gates') +
-            '; identical ' + productManifest.length + '-file package');
+            '; identical ' + productManifest.manifest.length + '-file package');
     }, stageOptions);
 } finally {
     writeJson(report('timings.json'), { ...contract, Previous: previous, ElapsedMs: ms(start),

@@ -62,6 +62,25 @@ static BOOL isolated(void)
         && private_desktop(desktop) && object_is(desktop, name);
 }
 
+static void report_thread(DWORD id)
+{
+    WCHAR name[128] = L"?", path[MAX_PATH] = L"?";
+    DWORD bytes, length = ARRAYSIZE(path);
+    HDESK desktop = GetThreadDesktop(id);
+    if (desktop) GetUserObjectInformationW(desktop, UOI_NAME, name, sizeof(name), &bytes);
+    HANDLE thread = OpenThread(THREAD_QUERY_LIMITED_INFORMATION, FALSE, id);
+    DWORD pid = thread ? GetProcessIdOfThread(thread) : 0;
+    if (thread) CloseHandle(thread);
+    HANDLE process = pid ? OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, pid) : NULL;
+    BOOL member = FALSE;
+    if (process) {
+        if (IsProcessInJob(process, job, &member) && member)
+            QueryFullProcessImageNameW(process, 0, path, &length);
+        CloseHandle(process);
+    }
+    fwprintf(stderr, L"thread=%lu desktop=%ls pid=%lu member=%d image=%ls\n", id, name, pid, member, path);
+}
+
 // Observe only window-show events on the launcher's desktop. Never read text
 // or interfere with another job. The private desktop is the isolation boundary.
 static void CALLBACK shown(HWINEVENTHOOK hook, DWORD event, HWND window, LONG object,
@@ -84,6 +103,10 @@ static void CALLBACK shown(HWINEVENTHOOK hook, DWORD event, HWND window, LONG ob
     CloseHandle(process);
     if (!ours || escaped) return;
     escaped = TRUE;
+    if (!negative) {
+        report_thread(owner);
+        if (thread != owner) report_thread(thread);
+    }
     GetClassNameW(window, type, ARRAYSIZE(type));
     if (!negative) fwprintf(stderr, L"Integration window escaped: time=%lu pid=%lu hwnd=%p class=%ls image=%ls eventThread=%lu ownerThread=%lu visible=%d queryError=%lu\n",
              when, pid, window, type, image, thread, owner, IsWindowVisible(window), query_error);

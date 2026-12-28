@@ -5,7 +5,7 @@ import { capturedTool, spawnSync } from '../../support/integration-process.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
-import { cmdLine, desktopReport, hashFile, repo, runOwned } from '../../support/fixture-process.mjs';
+import { cmdLine, desktopReport, hashBytes, hashFile, repo, runOwned } from '../../support/fixture-process.mjs';
 import { packageComponents as components, readPackageManifest } from '../../support/package-manifest.mjs';
 
 export function packageBinaryRoot(root) {
@@ -15,7 +15,7 @@ export function packageBinaryRoot(root) {
     return system;
 }
 
-export function verifiedPackageManifest(root) {
+export function verifiedPackageManifest(root, inspect) {
     const system = packageBinaryRoot(root);
     const manifest = readPackageManifest(path.join(root, 'product-system32-manifest.json'));
     assert.equal(manifest.length, components.length);
@@ -24,8 +24,10 @@ export function verifiedPackageManifest(root) {
         assert(row, 'Missing package component: ' + name);
         const image = path.join(system, name);
         assert(!fs.lstatSync(image).isSymbolicLink(), 'Redirected package image: ' + name);
-        const sha256 = hashFile(image);
+        const bytes = fs.readFileSync(image);
+        const sha256 = hashBytes(bytes);
         assert.equal(sha256, row.Sha256.toUpperCase(), 'Package component hash mismatch: ' + name);
+        inspect?.(name.toLowerCase(), bytes);
         return { name: row.Name, machine: row.Machine, sha256 };
     });
 }

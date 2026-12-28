@@ -500,13 +500,15 @@ int wmain(int argc,WCHAR **argv)
     }
     if(argc==2 && !wcscmp(argv[1],L"--worker-loss-park")) {
         HANDLE control;
-        if(WaitForSingleObject(root,11000)!=WAIT_TIMEOUT) {
-            puts("FAIL live worker root expired");goto done;
+        HANDLE live[]={root,worker};
+        if(WaitForMultipleObjects(ARRAYSIZE(live),live,FALSE,11000)!=WAIT_TIMEOUT) {
+            puts("FAIL parked root or live worker expired");goto done;
         }
         control=OpenProcess(PROCESS_TERMINATE|SYNCHRONIZE,FALSE,GetProcessId(worker));
         if(!control)goto done;
         if(!TerminateProcess(control,123)){CloseHandle(control);goto done;}
-        WaitForSingleObject(control,5000);CloseHandle(control);
+        DWORD stopped=WaitForSingleObject(control,5000);CloseHandle(control);
+        if(stopped!=WAIT_OBJECT_0){puts("FAIL worker did not stop");goto done;}
         if(WaitForSingleObject(root,11000)!=WAIT_TIMEOUT) {
             puts("FAIL worker loss armed an unapproved root expiry");goto done;
         }
