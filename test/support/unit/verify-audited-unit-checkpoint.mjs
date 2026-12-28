@@ -5,6 +5,7 @@ import { includesOwner, scope, unitLayer } from './layers.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { format } from 'node:util';
+import { cpus } from 'node:os';
 import fs from 'node:fs';
 import path from 'node:path';
 import { buildRunnerOptions, fixtureOptions, freshEvidence, prepareSuiteDesktop, repo, runOwned, writeJson } from '../fixture-process.mjs';
@@ -22,7 +23,14 @@ export function unitGate(root, limit, write = console.log) {
         run: submit => runUnitCheckpoint(root, (id, slots, run, priority) => submit({ id, slots, run, priority }), write, limit) };
 }
 
+function hostTime() {
+    const totals = {user: 0, sys: 0, idle: 0, irq: 0};
+    for (const {times} of cpus()) for (const key of Object.keys(totals)) totals[key] += times[key];
+    return totals;
+}
+
 async function runUnitCheckpoint(OutputRoot, reserve, write, limit) {
+    const before = hostTime();
     const compilerSlots = Math.min(2, limit);
     const start = performance.now();
     const log = (...args) => write(format(...args));
@@ -124,14 +132,15 @@ async function runUnitCheckpoint(OutputRoot, reserve, write, limit) {
         status.status = 'running';
         save();
         try {
+            const capture = {};
             const processResult = await runOwned(executable, args, {
-                stdout: root + '.stdout', stderr: root + '.stderr', timeout: 600000,
+                capture, timeout: 600000,
                 env: {...process.env, ...runner?.env, CMAKE_BUILD_PARALLEL_LEVEL: String(status.slots),
                     NTVDM_UNIT_CPU_PROFILE: lane.cpuProfile ?? cpuProfile},
                 onMessage, onSpawn: pid => writeJson(root + '.owner.json', {pid, executable, args, cwd: repo})
             });
             if (processResult.exit !== 0) {
-                process.stderr.write(fs.readFileSync(root + '.stderr'));
+                process.stderr.write(capture.stdout + capture.stderr);
                 assert.fail('Unit checkpoint lane failed: ' + lane.name + ' exit=' + processResult.exit);
             }
             const report = JSON.parse(fs.readFileSync(path.join(root, lane.report), 'utf8'));
@@ -235,13 +244,15 @@ async function runUnitCheckpoint(OutputRoot, reserve, write, limit) {
     if (matrix) add('library-matrix', [ctest.name], () =>
         reserve('library-matrix', 1, async () => {
             const prefix = path.join(out, 'ctest', 'library-matrix');
+            const capture = {};
             matrix.startMs = Math.round(performance.now() - start);
             const result = await runOwned(process.execPath, [
                 'test/lib-win32/verify_matrix.mjs',
                 '--x86', path.join(repo, unitProductRoot('x86'), 'shared-tests'),
                 '--x64', path.join(repo, unitProductRoot('x64'), 'shared-tests'),
                 '--log-root', prefix, '--skip-unit-direct', '1'
-            ], { stdout: prefix + '.stdout', stderr: prefix + '.stderr', timeout: 900000 });
+            ], { capture, timeout: 900000 });
+            if (result.exit !== 0) process.stderr.write(capture.stdout + capture.stderr);
             matrix.elapsedMs = Math.round(performance.now() - start) - matrix.startMs;
             matrix.exit = result.exit;
             log(JSON.stringify({matrix}));
@@ -269,6 +280,9 @@ async function runUnitCheckpoint(OutputRoot, reserve, write, limit) {
         add('grant-' + name, name === 'replay' ? ['selected', replay.name] : ['selected'],
             message => grant(name, message));
     await runGraph(jobs, (node, ...inputs) => node.run(...inputs));
+    const hostMs = hostTime();
+    for (const key of Object.keys(hostMs)) hostMs[key] -= before[key];
+    log(JSON.stringify({hostMs}));
 
     const laneOrder = new Map(lanes.map(({name}, index) => [name, index]));
     for (const name of ['native-contracts', 'host-objects']) laneOrder.set(name, laneOrder.get('native-host'));

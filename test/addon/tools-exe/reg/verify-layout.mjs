@@ -2,9 +2,11 @@ import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { capturedTool, fixtureOptions, freshEvidence, hashFile } from '../../../support/fixture-process.mjs';
+import { fixtureOptions, freshEvidence, hashFile } from '../../../support/fixture-process.mjs';
+import { cliOptions } from '../cli.mjs';
 
 export async function registry(argv, remaining) {
+    const capturedTool = cliOptions();
     const [mode, ...args] = argv;
     const checks = new Map([
         ['hash', [hashBuckets, 'Regdat']],

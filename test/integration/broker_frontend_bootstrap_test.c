@@ -340,7 +340,8 @@ static int result_worker(void)
         receipt=CreateEventW(NULL,TRUE,FALSE,NULL);
         if(!receipt)error=GetLastError();
     }
-    if(!error && !CreateProcessW(packet.fields[0].data,packet.fields[1].data,NULL,NULL,FALSE,CREATE_SUSPENDED,
+    /* This target supplies a process handle and exit code, never interactive I/O. */
+    if(!error && !CreateProcessW(packet.fields[0].data,packet.fields[1].data,NULL,NULL,FALSE,CREATE_SUSPENDED|CREATE_NO_WINDOW,
         NULL,NULL,&startup,&target))error=GetLastError();
     if(!error)error=common_base_srv_client_bind_native_target(request,target.hProcess,receipt);
     if(!error && ResumeThread(target.hThread)==(DWORD)-1)error=GetLastError();

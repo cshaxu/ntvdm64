@@ -376,6 +376,9 @@ export async function buildFixture(args, options) {
         { env: await buildEnvironment(args[0]), ...options, windowsVerbatimArguments: true, timeout: 300000 });
 }
 
+// Per-runner totals, including simultaneous launches. Neither command lines
+// nor environment values belong in the timing receipt.
+export const ownedTimes = {starts: 0, spawnMs: 0, lifetimeMs: 0, drainMs: 0};
 export async function runOwned(file, args, {
     stdin, stdout, stderr, capture, overwrite = false, timeout = 60000, cwd = repo, windowsVerbatimArguments = false, env = process.env, signal, onSpawn, onMessage
 }) {
@@ -415,18 +418,24 @@ export async function runOwned(file, args, {
     let errorOutput;
     let input;
     let child;
+    let spawned, exited;
     try {
         if (capture) errorOutput = 'pipe';
         else if (stderr !== undefined) errorOutput = fs.openSync(stderr, flags);
         if (stdin !== undefined) input = fs.openSync(stdin, 'r');
         if (env.TMP !== scratch || env.TEMP !== scratch || env.TMPDIR !== scratch)
             env = { ...env, ...tempPaths(env) };
+        const begin = performance.now();
         child = spawn(file, args, {
             cwd, env, windowsVerbatimArguments,
             // The L0 parent supplies a null stdin. Reuse the descriptor when
             // capturing both streams so Windows need not create a new console.
             stdio: [input ?? (capture ? 0 : 'ignore'), output, errorOutput ?? output, ...(onMessage ? ['ipc'] : [])]
         });
+        spawned = performance.now();
+        ++ownedTimes.starts;
+        ownedTimes.spawnMs += spawned - begin;
+        child.once('exit', () => { exited = performance.now(); });
     } finally {
         if (input !== undefined) fs.closeSync(input);
         if (!capture) fs.closeSync(output);
@@ -462,6 +471,10 @@ export async function runOwned(file, args, {
             reject(error);
         });
         child.once('close', (exit, exitSignal) => {
+            if (exited) {
+                ownedTimes.lifetimeMs += exited - spawned;
+                ownedTimes.drainMs += performance.now() - exited;
+            }
             clear();
             if (failure || exitSignal || exit === null) {
                 reject(failure ?? new Error('Owned process interrupted: ' + file));

@@ -8,6 +8,7 @@ import test from 'node:test';
 import { gatePlan, dispatch, tierTimes } from '../../tools/audit/gate-plan.mjs';
 import { passedGates } from '../../tools/audit/retry-gates.mjs';
 import { checkReplay, fixtureSelected, hostFixture, planCases, runCaseLanes, unitIdentities } from './unit/case-plan.mjs';
+import { unitPriority } from './unit/layers.mjs';
 import path from 'node:path';
 import { repo, withScratchDirectory } from './fixture-process.mjs';
 import { ctestPlan, prepareCTestDirectories, reconcileCTest, reuseSourceProof, shareSourceChecks,
@@ -412,6 +413,8 @@ test('native and host identities include architecture and component, replay can 
 });
 
 test('fixture lanes keep receipt order and drain in-flight cases after failure', async () => {
+    assert(unitPriority(0, 0) < unitPriority(1, 100));
+    assert(unitPriority(1, 10) < unitPriority(1, 1));
     const items = Array.from({length: 12}, (_, i) => i);
     const rows = [], started = [];
     const tick = () => new Promise(resolve => setImmediate(resolve));

@@ -1,12 +1,11 @@
 import { verifyHostManifest } from '../pe-image.mjs';
 import { fixtureSelected, hostFixture, planCases, runCaseLanes } from './case-plan.mjs';
-import { includesOwner, unitLayer } from './layers.mjs';
+import { includesOwner, unitLayer, unitPriority } from './layers.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildEnvironment, cmdLine, fixtureOptions, freshEvidence, hashBytes, hashFile, repo, runOwned, writeJson } from '../fixture-process.mjs';
-import { proofKey, loadProof, saveProof } from './proof.mjs';
+import { cmdLine, fixtureOptions, freshEvidence, hashBytes, hashFile, repo, runOwned, writeJson } from '../fixture-process.mjs';
 import { x87Cases } from './ccpu-x87-cases.mjs';
 import { cpuExecution, cpuMatrix } from './ccpu-execution.mjs';
 import { buildUnitGroups, buildUnitTargets, unitCpuProfile, unitProductRoot } from './unit-targets.mjs';
@@ -685,31 +684,6 @@ const buildGraph = profile => profile.cache === 'msvc-x86-release/call-boundarie
     : profile.cache === 'msvc-x86-release/wow32' ? 'wow32' : profile.worker ? 'worker' : 'fixtures';
 const duration = tick => Math.round(performance.now() - tick);
 
-// Only the two generated /E probes have no header, response-file, linker
-// or compiler-cache dependency. A changed command goes back to Ninja.
-async function modeswKey(cache, arch, diagnostics) {
-    const env = await buildEnvironment(arch);
-    if (env.CL || env._CL_) return;
-    const config = path.join(cache, 'CMakeCache.txt');
-    const settings = fs.readFileSync(config, 'utf8');
-    const compiler = /^CMAKE_C_COMPILER:[^=]+=(.+)$/m.exec(settings)?.[1];
-    const ninja = /^CMAKE_MAKE_PROGRAM:[^=]+=(.+)$/m.exec(settings)?.[1];
-    if (!compiler || !ninja || !path.isAbsolute(compiler) || !path.isAbsolute(ninja)) return;
-    const graph = path.join(cache, 'build.ninja');
-    const rules = fs.readFileSync(graph, 'utf8').replaceAll('\\', '/');
-    const sources = [1, 2].map(i => path.join(cache, 'generated', 'modesw-guard-' + i + '.c'));
-    for (const source of sources) {
-        if (!fs.existsSync(source) || /#(?!line |if |else\b|error |endif\b)|%:|\\\r?\n/.test(fs.readFileSync(source, 'utf8'))) return;
-        const command = '"' + compiler.replaceAll('\\', '/') + '" /nologo /TC /E /D_X86_ ' + source.replaceAll('\\', '/');
-        if (!rules.includes('&& ' + command + '"')) return;
-    }
-    return proofKey('native-modesw-rejections', {arch, diagnostics, lang: env.VSLANG}, [
-        import.meta.filename, 'test/support/unit/unit-targets.mjs', 'test/mvdm-host/dpmi32/verify_modesw_guards.mjs',
-        'src/mvdm-host/dpmi32/modesw.c', 'tools/build/worker/object-contracts.cmake',
-        config, graph, path.join(cache, 'CMakeFiles/rules.ninja'), ninja, path.dirname(compiler), ...sources
-    ]);
-}
-
 async function runProfile(name, profile, destination, frozen, timings, ObjectPath) {
     // L0 inspects its own receipts. Named probes and integrations retain their file contract.
     function record(file, data) {
@@ -745,15 +719,9 @@ async function runProfile(name, profile, destination, frozen, timings, ObjectPat
             const prefix = path.join(out, 'rejected');
             const started = performance.now();
             const checks = targets.map(target => ({input: target, fault: 'missing ' + rejected[target]}));
-            const key = timings.evidence && profile.audit === verifyModeswGuards
-                ? await modeswKey(cache, arch, checks) : undefined;
-            const previous = loadProof(key);
-            let output = previous?.output;
-            if (!previous) {
-                const result = await buildUnitTargets(arch, graph, targets, prefix, true);
-                assert.notEqual(result.exit, 0, name + ' negative build succeeded');
-                output = fs.readFileSync(prefix + '.stdout', 'utf8') + fs.readFileSync(prefix + '.stderr', 'utf8');
-            }
+            const result = await buildUnitTargets(arch, graph, targets, prefix, true);
+            assert.notEqual(result.exit, 0, name + ' negative build succeeded');
+            const output = fs.readFileSync(prefix + '.stdout', 'utf8') + fs.readFileSync(prefix + '.stderr', 'utf8');
             const failures = output.split(/^FAILED: /m).slice(1);
             assert.equal(failures.length, targets.length, 'Unexpected failure count: ' + name);
             for (const target of targets) {
@@ -761,9 +729,7 @@ async function runProfile(name, profile, destination, frozen, timings, ObjectPat
                 assert(index >= 0, target + ' missing rejection: ' + rejected[target]);
                 failures.splice(index, 1);
             }
-            if (key && !previous) saveProof(key, {output});
-            timings.rejections.push({name, arch, targets, checks, elapsedMs: duration(started),
-                proofKey: key, reused: previous ? true : undefined});
+            timings.rejections.push({name, arch, targets, checks, elapsedMs: duration(started)});
         }
         if (profile.map) {
             const file = path.join(cache, profile.map.file);
@@ -828,7 +794,7 @@ async function runProfile(name, profile, destination, frozen, timings, ObjectPat
             if (profile.evidence && capture) record(path.join(out, label + '.streams'), capture);
             const result = await runOwned(image, args, {
                 cwd: profile.inOutput ? out : repo,
-                env: verify.env ?? profile.environment?.(out, verify),
+                env: verify.env ?? profile.environment?.(out, verify) ?? timings.env,
                 stdout, stderr, capture,
                 timeout: verify.timeout ?? profile.timeout
             });
@@ -842,7 +808,7 @@ async function runProfile(name, profile, destination, frozen, timings, ObjectPat
             if (profile.evidence) record(path.join(out, label + '.process.json'), { image, args, timeout: verify.timeout ?? profile.timeout, ...result });
             if (verify.recordExit || (profile.evidence && !timings.evidence)) fs.writeFileSync(path.join(out, label + '.exit'), String(result.exit) + '\n');
             const text = capture ? capture.stdout + (stderr ? '' : capture.stderr) : fs.readFileSync(stdout, 'utf8');
-            process.stdout.write(text);
+            if (!timings.evidence) process.stdout.write(text);
             if (result.exit !== expectedExit) {
                 const error = capture?.stderr ?? (stderr ? fs.readFileSync(stderr, 'utf8') : '');
                 assert.fail(verify.image + ' exit ' + result.exit + ', expected ' + expectedExit +
@@ -882,8 +848,10 @@ async function runProfile(name, profile, destination, frozen, timings, ObjectPat
     }
     if (profile.report) record(path.join(destination, 'registration.json'), profile.report());
     if (profile.evidence) record(path.join(destination, 'result.json'), { passed: true, scope: profile.note ?? name });
-    if (profile.note) console.log(profile.note);
-    console.log('PASS ' + name);
+    if (!timings.evidence) {
+        if (profile.note) console.log(profile.note);
+        console.log('PASS ' + name);
+    }
 }
 
 function userDeclarations(cache, out) {
@@ -989,13 +957,16 @@ export function prepareNative({ Suite, OutputRoot, Architecture, Only, plan, Obj
                     assert(!profile.cases.length || profile.inOutput, name + ' needs a private working directory');
                     return 'build:' + buildGraph(profile);
                 }
-                return profile.inOutput ? name : null;
+                // Unit profiles have separate receipts and inputs. Only the
+                // negative probes above share a writable build graph.
+                return name;
             };
+            const env = managed && !integration ? {...process.env} : undefined;
             await runCaseLanes(names, separate, timings.cases, async (name, cases) => {
                 const destination = names.length > 1 ? path.join(output, name) : output;
                 if ((!managed || integration) && destination !== output) fs.mkdirSync(destination);
                 const {profile, frozen} = runs.get(name);
-                const local = {cases, processes: 0, shared: timings.shared, rejections: timings.rejections};
+                const local = {cases, processes: 0, shared: timings.shared, rejections: timings.rejections, env};
                 if (managed && !integration) {
                     timings.evidence ??= {};
                     local.evidence = timings.evidence[name] = {};
@@ -1004,9 +975,10 @@ export function prepareNative({ Suite, OutputRoot, Architecture, Only, plan, Obj
                 timings.processes += local.processes;
             }, schedule, name => {
                 const {profile} = runs.get(name);
-                return profile.cases.length
+                const layer = profile.cases.length
                     ? Math.min(...profile.cases.map(item => unitLayer(item.component ?? profile.component)))
                     : unitLayer(profile.component);
+                return unitPriority(layer, profile.cases.length);
             });
             if (managed) planCases(timings.selectedCases.filter(row => !timings.shared?.includes(row)))(timings.cases);
         } finally {

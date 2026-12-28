@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fixtureOptions, freshEvidence, runOwned, writeJson } from '../../../support/fixture-process.mjs';
+import { fixtureOptions, freshEvidence } from '../../../support/fixture-process.mjs';
+import { cli } from '../cli.mjs';
 import { bitmap, stream } from './fixture.mjs';
 
 export async function winlogo(argv, remaining) {
+    const invoke = cli(remaining, 10000);
     const { Tool, Output } = fixtureOptions(['Tool', 'Output'], [], argv);
     const out = freshEvidence('Output', ['--output', Output]), rows = [];
     const source = path.join(out, 'source.io');
@@ -12,13 +14,12 @@ export async function winlogo(argv, remaining) {
         const output = path.join(out, name + '.bmp');
         fs.writeFileSync(source, input);
         if (existing) fs.writeFileSync(output, existing);
-        const capture = {};
-        const r = await runOwned(Tool, [source, output], {capture, timeout: remaining(10000)});
-        assert.equal(r.exit === 0, Boolean(expected), name + ': ' + capture.stderr);
+        const { exit, stderr } = await invoke(Tool, [source, output]);
+        assert.equal(exit === 0, Boolean(expected), name + ': ' + stderr);
         assert.deepEqual(fs.readFileSync(source), input, 'Input changed: ' + name);
         if (expected || existing) assert.deepEqual(fs.readFileSync(output), expected ?? existing, name);
         else assert(!fs.existsSync(output), 'Failed extraction left output: ' + name);
-        rows.push({name, exit:r.exit});
+        rows.push({name, exit});
     }
     const image = bitmap(), padded = bitmap(2);
     for (const distance of [0, 1, 65, 321]) {
@@ -57,12 +58,11 @@ export async function winlogo(argv, remaining) {
         ['partial', image.subarray(0, 129077), 2], ['missing', null, 1]]) {
         const input = path.join(out, name + '.sys');
         if (bytes) fs.writeFileSync(input, bytes);
-        const capture = {};
-        const r = await runOwned(Tool, ['--bitmap', input], {capture, timeout: remaining(10000)});
-        assert.equal(r.exit, exit, name + ': ' + capture.stderr);
+        const result = await invoke(Tool, ['--bitmap', input]);
+        assert.equal(result.exit, exit, name + ': ' + result.stderr);
         if (bytes) assert.deepEqual(fs.readFileSync(input), bytes);
-        rows.push({name, exit:r.exit});
+        rows.push({name, exit:result.exit});
     }
-    writeJson(path.join(out, 'result.json'), {passed:true, cases:rows});
     console.log('PASS WINLOGO extraction and rejection: ' + rows.length + ' cases');
+    return { cases: rows };
 }

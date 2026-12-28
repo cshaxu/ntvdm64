@@ -31,24 +31,26 @@ static BOOL isolated(void)
 static void CALLBACK shown(HWINEVENTHOOK hook, DWORD event, HWND window, LONG object,
                            LONG child, DWORD thread, DWORD when)
 {
-    DWORD pid;
+    DWORD pid, owner, query_error = 0;
     BOOL ours = FALSE;
     HANDLE process;
     WCHAR type[128] = L"?";
-    (void)hook; (void)event; (void)thread;
-    if (object != OBJID_WINDOW || child || !GetWindowThreadProcessId(window, &pid)) return;
+    (void)hook; (void)event;
+    if (object != OBJID_WINDOW || child) return;
+    owner = GetWindowThreadProcessId(window, &pid);
+    if (!owner) return;
     process = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, pid);
     if (!process) return;
     IsProcessInJob(process, job, &ours);
     WCHAR image[MAX_PATH] = L"?";
     DWORD length = ARRAYSIZE(image);
-    if (ours) QueryFullProcessImageNameW(process, 0, image, &length);
+    if (ours && !QueryFullProcessImageNameW(process, 0, image, &length)) query_error = GetLastError();
     CloseHandle(process);
     if (!ours || escaped) return;
     escaped = TRUE;
     GetClassNameW(window, type, ARRAYSIZE(type));
-    if (!negative) fwprintf(stderr, L"Integration window escaped: time=%lu pid=%lu hwnd=%p class=%ls image=%ls\n",
-             when, pid, window, type, image);
+    if (!negative) fwprintf(stderr, L"Integration window escaped: time=%lu pid=%lu hwnd=%p class=%ls image=%ls eventThread=%lu ownerThread=%lu visible=%d queryError=%lu\n",
+             when, pid, window, type, image, thread, owner, IsWindowVisible(window), query_error);
     TerminateJobObject(job, 125);
 }
 
@@ -151,6 +153,12 @@ int wmain(int argc, wchar_t **argv)
                        NULL, NULL, &start, &child)) {
         if (AssignProcessToJobObject(job, child.hProcess) && ResumeThread(child.hThread) != (DWORD)-1) {
             status = supervise(child.hProcess);
+            if (GetEnvironmentVariableW(L"NTVDM_TRACE_ENTRY", NULL, 0) && argv[1] && wcscmp(argv[1], argv[0])) {
+                JOBOBJECT_BASIC_ACCOUNTING_INFORMATION totals;
+                if (QueryInformationJobObject(job, JobObjectBasicAccountingInformation, &totals, sizeof(totals), NULL))
+                    printf("{\"suiteJob\":{\"processes\":%lu,\"userMs\":%lld,\"kernelMs\":%lld}}\n",
+                        totals.TotalProcesses, totals.TotalUserTime.QuadPart / 10000, totals.TotalKernelTime.QuadPart / 10000);
+            }
         } else TerminateProcess(child.hProcess, 125);
         CloseHandle(child.hThread);
         CloseHandle(child.hProcess);

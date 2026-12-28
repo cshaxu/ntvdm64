@@ -125,6 +125,8 @@ static int run_broker_retirement(BOOL native,BOOL worker_fault,BOOL full)
     ready=CreateEventW(NULL,TRUE,FALSE,event_name);
     if(!ready || GetLastError()==ERROR_ALREADY_EXISTS ||
        !SetEnvironmentVariableW(L"MVDM_OBSERVER_PROMPT_EVENT",event_name))goto cleanup;
+    startup.dwFlags=STARTF_USESHOWWINDOW;
+    startup.wShowWindow=SW_HIDE;
     length=GetFullPathNameW(L"system32",ARRAYSIZE(binary),binary,NULL);
     if(!length || length>=ARRAYSIZE(binary) ||
        swprintf_s(command,ARRAYSIZE(command),L"\"%ls\" \"%ls\\run16.exe\" \"%ls\" \"%ls\" --id=%lu %ls --observation-timeout-ms 30000",

@@ -2,9 +2,11 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { capturedTool, fixtureOptions, freshEvidence } from '../../../support/fixture-process.mjs';
+import { fixtureOptions, freshEvidence } from '../../../support/fixture-process.mjs';
+import { cliOptions } from '../cli.mjs';
 
 export async function iniChecks(argv, remaining) {
+    const capturedTool = cliOptions();
     const options = fixtureOptions(['Tool', 'Out'], [], argv);
     const tool = fs.realpathSync(options.Tool);
     const out = freshEvidence('Out', ['--out', options.Out]);

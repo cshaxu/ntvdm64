@@ -647,7 +647,7 @@ static void run_case(unsigned mode,unsigned round,enum source_case scenario)
         DWORD length=GetModuleFileNameW(NULL,image,MAX_PATH);
         CHECK(length && length<MAX_PATH);
         CHECK(swprintf_s(command,MAX_PATH+32,L"\"%s\" --worker-wait",image)>0);
-        CHECK(CreateProcessW(image,command,NULL,NULL,FALSE,CREATE_SUSPENDED,
+        CHECK(CreateProcessW(image,command,NULL,NULL,FALSE,CREATE_SUSPENDED|CREATE_NO_WINDOW,
             NULL,NULL,&startup,&child));
         CHECK(DuplicateHandle(GetCurrentProcess(),child.hProcess,GetCurrentProcess(),
             &worker,SYNCHRONIZE,FALSE,0));

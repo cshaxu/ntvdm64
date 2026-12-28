@@ -65,7 +65,11 @@ function loadManifest(repo, manifest) {
     return JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, ''));
 }
 
-export function clearBuildOutput({ target = [], ownershipManifest, inventory = false, checkResidual = false,
+export function clearBuildOutput(options) {
+    return prepareBuildCleanup(options)();
+}
+
+export function prepareBuildCleanup({ target = [], ownershipManifest, inventory = false, checkResidual = false,
     tasksExited = false, apply = false } = {}) {
     const repo = target.length && target.every(t => t.startsWith('build/.ninja/')) ? repository : workspace;
     const build = path.join(repo, repo === repository ? 'build' : 'current');
@@ -78,7 +82,7 @@ export function clearBuildOutput({ target = [], ownershipManifest, inventory = f
         });
         const residue = rows.filter(row => !row.Persistent);
         if (checkResidual && residue.length) throw new Error('Non-cache build residue: ' + residue.map(row => row.Path).join(', '));
-        return rows;
+        return () => rows;
     }
     if (checkResidual) throw new Error('Residual inspection does not accept deletion targets');
     if (inventory && apply) throw new Error('Inventory cannot delete');
@@ -135,7 +139,7 @@ export function clearBuildOutput({ target = [], ownershipManifest, inventory = f
         plans.set(lower, { Path: canonical, Owner: owner.owner, Files: count, Bytes: bytes,
             InventorySha256: inventoryHash, Applied: apply });
     }
-    if (apply) {
+    return () => {
         // Recheck the whole set before the first removal. The caller owns
         // quiescence. Remove only inventoried entries, with children first.
         for (const { file, directory, size, ticks } of snapshots) {
@@ -148,8 +152,8 @@ export function clearBuildOutput({ target = [], ownershipManifest, inventory = f
             if (directory) fs.rmdirSync(file);
             else fs.unlinkSync(file);
         }
-    }
-    return [...reviewRequired, ...plans.values()];
+        return [...reviewRequired, ...plans.values()];
+    };
 }
 
 function parseArguments(args) {

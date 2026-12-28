@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../../../support/fixture-process.mjs';
+import { fixtureOptions, freshEvidence, hashFile, repo } from '../../../support/fixture-process.mjs';
+import { cli } from '../cli.mjs';
 
 export async function cab(argv, remaining) {
+    const invoke = cli(remaining, 30000);
     const { Cab, Output } = fixtureOptions(['Output'], ['Cab'], argv);
     const cab = fs.realpathSync(Cab ?? path.join(repo, 'build/.ninja/addon/cab/cab.exe'));
     const out = freshEvidence('Output', ['--output', Output]);
@@ -25,10 +27,9 @@ export async function cab(argv, remaining) {
     fs.writeFileSync(replacement, 'generic replacement fixture');
     const steps = [];
     async function run(name, args, success = true) {
-        const capture = {};
-        const result = await runOwned(cab, args, { timeout: remaining(30000), capture });
-        steps.push({ name, exit: result.exit, expectedSuccess: success });
-        assert.equal(result.exit === 0, success, 'Unexpected CAB exit: ' + name + ' (' + result.exit + '): ' + capture.stderr);
+        const { exit, stderr } = await invoke(cab, args);
+        steps.push({ name, exit, expectedSuccess: success });
+        assert.equal(exit === 0, success, 'Unexpected CAB exit: ' + name + ' (' + exit + '): ' + stderr);
     }
     function sameFiles(root, namesToSources) {
         for (const [name, source] of Object.entries(namesToSources)) {
@@ -125,6 +126,6 @@ export async function cab(argv, remaining) {
         ['nested-directory', ['pack', loc('nested'), loc('nested-output')]]
     ]) await run(name, arguments_, false);
     sameFiles(loc('extracted'), originals);
-    writeJson(loc('result.json'), { passed: true, cabinets, longChainCabinets: longCount, toolSha256: hashFile(cab), steps });
     console.log('PASS generic cabinet operations (' + steps.length + ' commands)');
+    return { cabinets, longChainCabinets: longCount, steps };
 }

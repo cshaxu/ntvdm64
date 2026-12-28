@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
+import { fixtureOptions, freshEvidence, hashFile, repo } from '../../support/fixture-process.mjs';
+import { cli } from './cli.mjs';
 
 export async function utilities(argv, remaining) {
+    const invoke = cli(remaining, 30000);
     const { Suite, BuildRoot, Pif, Hash, ReleaseRoot, Szdd } = fixtureOptions(['Suite', 'BuildRoot'], ['Pif', 'Hash', 'ReleaseRoot', 'Szdd'], argv);
     assert(['pif-hash', 'pif-root', 'szdd', 'all'].includes(Suite), 'Unknown patch utility suite');
     const root = freshEvidence('BuildRoot', ['--build-root', BuildRoot]);
@@ -13,11 +15,10 @@ export async function utilities(argv, remaining) {
     const results = [];
 
     async function run(name, executable, args, reject = false) {
-        const capture = {};
-        const run = await runOwned(executable, args, { capture, timeout: remaining(30000) });
-        assert.equal(run.exit === 0, !reject, 'Unexpected exit for ' + name + ': ' + capture.stderr);
-        results.push({ name, exit: run.exit });
-        return capture.stdout.trim();
+        const { exit, stdout, stderr } = await invoke(executable, args);
+        assert.equal(exit === 0, !reject, 'Unexpected exit for ' + name + ': ' + stderr);
+        results.push({ name, exit });
+        return stdout.trim();
     }
     async function view(name, file, expected) {
         const lines = (await run(name, pif, ['show', file])).split(/\r?\n/);
@@ -150,6 +151,6 @@ export async function utilities(argv, remaining) {
         await run('szdd-missing', szdd, [path.join(root, 'absent.bin'), missing], true);
         assert(!fs.existsSync(missing));
     }
-    writeJson(path.join(root, 'result.json'), { suite: Suite, cases: results });
     console.log('PASS patch utility ' + Suite);
+    return { suite: Suite, cases: results };
 }

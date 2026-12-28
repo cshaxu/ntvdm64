@@ -3,7 +3,7 @@ import { checkReplay } from './case-plan.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fixtureOptions, freshEvidence, writeJson } from '../fixture-process.mjs';
+import { fixtureOptions, freshEvidence, ownedTimes, writeJson } from '../fixture-process.mjs';
 import { buildUnitGroups, shareCpuUnits, unitCpuProfile } from './unit-targets.mjs';
 import { prepareNative } from './verify-native-contracts.mjs';
 import { prepareHost } from './verify-host-object-fixtures.mjs';
@@ -18,6 +18,11 @@ const host = prepareHost({Suite, OutputRoot: path.join(output, 'host'), plan});
 if (plan) checkReplay(plan, [...native.timings.selectedCases, ...host.timings.selectedCases]);
 const builds = [];
 const executionMs = {};
+let busy = 0;
+function account(job, phase) {
+    if (job.priority === -1 || phase === 'ready') return;
+    busy += (phase === 'start' ? -1 : 1) * (performance.now() - start);
+}
 const preparationMs = Math.round(performance.now() - start);
 try {
     await buildUnitGroups([...native.targets, ...host.targets], output, builds);
@@ -52,7 +57,7 @@ try {
         }
     }
     if (Suite === 'audited-units' || Suite === 'cpu-units') {
-        await runGatePlan([{id: 'native-host', tier: 'L0', group: true, run: runCatalogs}], scheduled ? 4 : 1);
+        await runGatePlan([{id: 'native-host', tier: 'L0', group: true, run: runCatalogs}], scheduled ? 4 : 1, account);
     } else {
         await run('native', native);
         await run('host', host);
@@ -64,6 +69,8 @@ try {
         cpuProfile: unitCpuProfile(), cpuInputs: host.timings.cpuInputs,
         builds, preparationMs, elapsedMs: Math.round(performance.now() - start),
         byCatalog: executionMs, rejections: native.timings.rejections,
+        slotUsage: busy ? [{occupiedMs: Math.round(busy),
+            ...Object.fromEntries(Object.entries(ownedTimes).map(([k,v]) => [k, Math.round(v)]))}] : undefined,
         processes: native.timings.processes + host.timings.processes,
         shared: combined('shared'), cases: combined('cases'), selectedCases: combined('selectedCases'),
         outsideSelection: combined('outsideSelection'), compileOnly: native.timings.compileOnly

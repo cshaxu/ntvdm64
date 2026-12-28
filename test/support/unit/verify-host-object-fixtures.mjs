@@ -1,6 +1,6 @@
 import { serviceScenarioGroups, serviceFixtureCases } from './ntsrv-cases.mjs';
 import { fixtureSelected, hostFixture, planCases, runCaseLanes } from './case-plan.mjs';
-import { includesOwner, unitLayer } from './layers.mjs';
+import { includesOwner, unitLayer, unitPriority } from './layers.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -133,6 +133,7 @@ const profiles = {
             { source: 'test/ntvwm-exe/ntvwm_close_events_test.c' })]
     },
     'worker-lifecycle': {
+        independentProcesses: true,
         worker: true, target: 'worker-lifecycle-test.exe', unitComponent: 'ntvdm-exe',
         after: ['src/ntvdm-exe/win32/worker_lifecycle.c', 'test/support/worker_lifecycle_fixture.h'],
         cases: [
@@ -223,6 +224,9 @@ const profiles = {
         ]
     },
     'ntsrv-scenarios': {
+        // Each existing service process owns PID-scoped objects. Keep every
+        // in-process scenario batch intact, but lend slots between batches.
+        independentProcesses: true,
         arches: ['x64'], productGraph: { x64: 'service' }, unitComponent: 'ntsrv-exe', timeout: 45000,
         after: ['test/ntsrv-exe/service/base_service_fixture.c', 'test/ntsrv-exe/service/join_fixture.h'],
         executions(cases) {
@@ -1219,11 +1223,14 @@ const component = (profile, item) => item.unitComponent ?? profile.unitComponent
 const productGraph = (profile, arch) => profile.productGraph?.[arch] ?? (profile.worker ? 'worker' : undefined);
 const duration = tick => Math.round(performance.now() - tick);
 
-function hashes(files) {
-    return [...new Set(files)].map(relative => {
-        const file = path.resolve(repo, relative);
-        return { path: file, sha256: hashFile(file) };
-    });
+function digest(file, cache) {
+    if (!cache) return hashFile(file);
+    if (!cache.has(file)) cache.set(file, hashFile(file));
+    return cache.get(file);
+}
+function hashes(files, cache) {
+    return [...new Set(files.map(file => path.resolve(repo, file)))].map(file =>
+        ({path: file, sha256: digest(file, cache)}));
 }
 function checkFrozen(files) {
     for (const file of files) assert.equal(hashFile(file.path), file.sha256, 'Input drift: ' + file.path);
@@ -1257,9 +1264,10 @@ async function runSuite({name, profile, arch, separate, frozen}, root, WorkerBui
         inputs.push(...source.sources.filter(({ object }) =>
             object.startsWith('obj/tests/redirector/')).map(({ path }) => path));
     }
-    const after = [...(timings.runner ?? hashes([runner])), ...hashes(inputs)];
+    const after = hashes([runner, ...inputs], timings.built);
     if (!timings.unit) writeJson(path.join(out, 'inputs.json'), [...frozen, ...after]);
     const runs = [];
+    const env = profile.env ? {...timings.env, ...profile.env} : timings.env;
     const logical = profile.executions && new Map(profile.cases.map(item => [item.name ?? item.image, item]));
     function contract(item, args) {
         const expected = item.markers.map(String);
@@ -1270,13 +1278,13 @@ async function runSuite({name, profile, arch, separate, frozen}, root, WorkerBui
                 ...expected.map(marker => 'missing ' + marker)].join(' | ')
         };
     }
-    const identities = new Map();
-    function identity(file) {
-        if (!timings.unit) return hashFile(file);
-        if (!identities.has(file)) identities.set(file, hashFile(file));
-        return identities.get(file);
+    // Only reuse a pre-run identity if the suite checks it again after execution.
+    const identities = timings.unit ? new Map() : undefined;
+    if (identities) {
+        for (const file of frozen) identities.set(file.path, file.sha256);
+        if (profile.freezeAfterBuild) for (const file of after) identities.set(file.path, file.sha256);
     }
-    for (const item of profile.executions?.(profile.cases) ?? profile.cases) {
+    for (const item of profile.batch ?? profile.executions?.(profile.cases) ?? profile.cases) {
         const origin = path.resolve(repo, cache, item.image + '.exe');
         const imageDirectory = typeof item.copy === 'string' ? path.join(out, item.copy) : out;
         const image = item.copy ? path.join(imageDirectory, path.basename(origin)) : origin;
@@ -1292,8 +1300,8 @@ async function runSuite({name, profile, arch, separate, frozen}, root, WorkerBui
         const label = item.name ?? item.image;
         if (shared.has(label)) continue;
         const capture = timings.unit ? {} : undefined;
-        const stdout = path.join(out, label + '.stdout.txt');
-        const stderr = path.join(out, label + '.stderr.txt');
+        const stdout = capture ? undefined : path.join(out, label + '.stdout.txt');
+        const stderr = capture ? undefined : path.join(out, label + '.stderr.txt');
         // BaseCheckVDM accepts a DOS cwd of at most 64 bytes. Keep logs in out.
         const cwd = item.shortCwd ? scratchDirectory('bc', shortScratch) : out;
         let result, args;
@@ -1303,7 +1311,8 @@ async function runSuite({name, profile, arch, separate, frozen}, root, WorkerBui
             if (item.subdirectory) fs.mkdirSync(work, { recursive: true });
             args = item.args?.(work) ?? [];
             result = await runOwned(image, args, { cwd: work, stdout, stderr, capture,
-                timeout: item.timeout ?? profile.timeout ?? 10000, env: { ...process.env, ...profile.env, ...(item.localTemp ? { TEMP: out, TMP: out } : {}) } });
+                timeout: item.timeout ?? profile.timeout ?? 10000,
+                env: item.localTemp ? {...env, TEMP: out, TMP: out} : env });
         } finally {
             if (item.shortCwd) fs.rmSync(cwd, { recursive: true });
         }
@@ -1316,14 +1325,15 @@ async function runSuite({name, profile, arch, separate, frozen}, root, WorkerBui
         const witness = output + error;
         if (result.exit !== timing.expectedExit)
             assert.fail(`${name} unexpected exit: ${label} (${result.exit}, expected ${timing.expectedExit})\n${witness.slice(-4096)}`);
+        let folded;
         for (const marker of item.markers) {
-            if (typeof marker === 'string') assert(witness.toLowerCase().includes(marker.toLowerCase()), 'Missing witness: ' + marker);
+            if (typeof marker === 'string') assert((folded ??= witness.toLowerCase()).includes(marker.toLowerCase()), 'Missing witness: ' + marker);
             else assert.match(witness, marker);
         }
         item.check?.(witness);
         const source = item.source && path.resolve(repo, item.source);
-        const sources = source ? [{path: source, sha256: identity(source)}] : [];
-        runs.push({ ...result, name: label, image, sha256: item.copy ? hashFile(image) : identity(image), sources });
+        const sources = source ? [{path: source, sha256: digest(source, identities)}] : [];
+        runs.push({ ...result, name: label, image, sha256: item.copy ? hashFile(image) : digest(image, identities), sources });
         if (item.measurements) {
             const measurements = item.measurements(output, error);
             timings.cases.pop();
@@ -1332,14 +1342,14 @@ async function runSuite({name, profile, arch, separate, frozen}, root, WorkerBui
                 timings.cases.push({...timing, ...row, ...contract(selected, selected.args()), passed: true});
             }
         } else timing.passed = true;
-        if (output) process.stdout.write(output);
+        if (output && !timings.unit) process.stdout.write(output);
     }
     checkFrozen(frozen);
     if (profile.freezeAfterBuild) checkFrozen(after);
     const row = { suite: name, architecture: arch, exit: 0, runs };
     if (timings.unit) row.inputs = [...frozen, ...after];
     else writeJson(path.join(out, 'result.json'), row);
-    console.log('PASS ' + name + ' ' + arch);
+    if (!timings.unit) console.log('PASS ' + name + ' ' + arch);
     return row;
 }
 
@@ -1365,6 +1375,8 @@ export function prepareHost({ Suite, OutputRoot, Architecture, BuildRoot, Worker
     const rows = [];
     const timings = { cpuProfile: unitCpuProfile(), builds: [], cases: [] };
     const start = performance.now();
+    const unit = managed && !integration;
+    const beforeBuild = unit ? new Map() : undefined;
     const selections = names.flatMap(name => {
         const entireProfile = profiles[name];
         const cases = managed ? entireProfile.cases.filter(item =>
@@ -1379,7 +1391,7 @@ export function prepareHost({ Suite, OutputRoot, Architecture, BuildRoot, Worker
         const arches = plan ? ['x86'] : Architecture ? [Architecture] : profile.arches ?? ['x86'];
         return arches.map(arch => ({name, profile, targets: profile.binding && arch === 'x86' ? [name + '.exe'] : targets,
             arch, separate: arches.length > 1,
-            frozen: hashes((profile.before ?? (() => []))(arch))}));
+            frozen: hashes(profile.before?.(arch) ?? [], beforeBuild)}));
     });
     if (managed) {
         timings.selectedCases = selections.flatMap(({name, profile, arch}) => profile.cases.map(item => ({
@@ -1413,24 +1425,39 @@ export function prepareHost({ Suite, OutputRoot, Architecture, BuildRoot, Worker
             if (managed && selections.length) {
                 const ninja = fs.readFileSync(path.join(repo, worker, 'build.ninja'));
                 // A linked worker can still use the process console instead of NTCON.
-                const rules = ninja.toString().split(/^build /m);
+                const text = ninja.toString();
+                const rules = text.split(/^build /m);
                 for (const [name, define] of [['nt_hosts', 'MVDM_OPEN_CONSOLE'],
                     ['nt_graph', 'MVDM_GRAPHICS_CONSOLE'], ['nt_mem', 'CCPU_HOST_ALLOCATOR']]) {
                     const rule = rules.find(text => text.startsWith('CMakeFiles\\unit_obj_host_' + name + '_obj.dir\\'));
                     const flags = /^  FLAGS = (.*)$/m.exec(rule ?? '')?.[1];
                     assert(flags?.split(' ').includes('/D' + define), name + ' missing /D' + define);
                 }
-                timings.cpuInputs = {worker, flags: verifyCpuCompileProfile(ninja.toString(), unitCpuProfile()),
+                timings.cpuInputs = {worker, flags: verifyCpuCompileProfile(text, unitCpuProfile()),
                     ninjaSha256: hashBytes(ninja)};
             }
-            const unit = managed && !integration;
-            const runnerInputs = unit ? hashes([runner]) : undefined;
-            // Keep both architectures on the same suite resource.
-            await runCaseLanes(selections, run => schedule && run.name, timings.cases, async (run, cases, i) => {
-                const root = names.length > 1 ? path.join(destination, run.name) : destination;
+            // Share the completed build's inputs across both architectures for this job only.
+            const built = unit ? new Map() : undefined;
+            const runnerInputs = unit ? hashes([runner], built) : undefined;
+            const env = {...process.env};
+            const jobs = selections.flatMap(run => {
+                const {profile} = run;
+                if (!schedule || !profile.independentProcesses) return [run];
+                // Only process-local fixtures with no files in the working
+                // directory opt in. Each row keeps its own result and lease.
+                assert(!profile.artifacts && !profile.cases.some(item =>
+                    item.copy || item.artifacts || item.localTemp || item.subdirectory));
+                return (profile.executions?.(profile.cases) ?? profile.cases).map(item =>
+                    ({...run, profile: {...profile, batch: [item]}}));
+            });
+            // Other suites retain the same resource for both architectures.
+            await runCaseLanes(jobs, run => schedule && (run.profile.batch ?? run.name), timings.cases, async (run, cases, i) => {
+                const root = jobs.length > 1 ? path.join(destination, run.name) : destination;
                 if (!unit && root !== destination && !fs.existsSync(root)) fs.mkdirSync(root);
-                rows[i] = await runSuite(run, root, WorkerBuild, {builds: timings.builds, cases, shared: timings.shared, unit, runner: runnerInputs});
-            }, schedule, ({profile}) => Math.min(...profile.cases.map(item => unitLayer(component(profile, item)))));
+                rows[i] = await runSuite(run, root, WorkerBuild, {builds: timings.builds, cases, shared: timings.shared, unit, built, env});
+            }, schedule, ({profile}) => unitPriority(
+                Math.min(...profile.cases.map(item => unitLayer(component(profile, item)))),
+                profile.batch ? 1 : profile.cases.length));
             if (unit) checkFrozen(runnerInputs);
             timings.processes = rows.reduce((sum, row) => sum + row.runs.length, 0);
             if (managed) planCases(timings.selectedCases.filter(row => !timings.shared?.includes(row)))(timings.cases);

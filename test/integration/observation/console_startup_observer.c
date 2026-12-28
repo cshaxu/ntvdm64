@@ -1547,10 +1547,10 @@ static BOOL write_console_input_text(HANDLE input, const char *text, DWORD line_
             } else {
                 if (echoed >= OBSERVER_TEXT_COLUMNS || (unsigned char)character < 32) return FALSE;
                 echo[echoed++] = character; echo[echoed] = 0;
-                /* At most four characters outstanding; acknowledge their
+                /* Keep each burst below the DOS keyboard buffer capacity. Check
                  * actual full echo before another chunk or Enter. Missing
                  * keys fail the test, never re-inject/retry to conceal loss. */
-                if ((echoed % 4 == 0 || cursor[1] == '\r' || cursor[1] == '\n' || !cursor[1]) &&
+                if ((echoed % 8 == 0 || cursor[1] == '\r' || cursor[1] == '\n' || !cursor[1]) &&
                     !wait_input_milestone(output,echo,NULL,NULL,FALSE)) return FALSE;
             }
         } else {
@@ -1756,26 +1756,36 @@ static BOOL wait_for_console_prompt(HANDLE output, DWORD timeout_ms,
      * short ConHost viewport can scroll past that row after the CR/LF. */
     BOOL fullscreen=marker && !strcmp(marker,"S14_DOS_FULLSCREEN_READY") &&
         GetEnvironmentVariableA("MVDM_OBSERVER_FULLSCREEN_READY",NULL,0);
+    CPINFO encoding;
+    BOOL single_byte=GetCPInfo(GetConsoleOutputCP(),&encoding) && encoding.MaxCharSize==1;
     do {
         CONSOLE_SCREEN_BUFFER_INFO info;
-        char row[1025]; DWORD count=0; SHORT y;
+        char page[32769]; DWORD count=0; SHORT y;
         BOOL opened=FALSE;
         HANDLE current=observer_open_active_output(output,&opened);
         if(GetConsoleScreenBufferInfo(current,&info) && info.dwSize.X>2 &&
-           info.dwSize.X<(SHORT)sizeof(row)) {
+           info.dwSize.X<=1024) {
             /* COMMAND can paint its prompt before the public Console cursor
              * settles on that row.  Identify the same drive-qualified prompt
              * in the visible buffer instead of treating cursor timing as a
              * guest readiness contract. */
-            for(y=fullscreen?0:info.srWindow.Top;y<=(fullscreen?info.dwSize.Y-1:info.srWindow.Bottom);y++) {
+            SHORT bottom=fullscreen?(SHORT)(info.dwSize.Y-1):info.srWindow.Bottom;
+            DWORD width=info.dwSize.X;
+            for(y=fullscreen?0:info.srWindow.Top;y<=bottom;) {
                 COORD pos={0,y};
-                if(ReadConsoleOutputCharacterA(current,row,info.dwSize.X,pos,&count) &&
-                   count==(DWORD)info.dwSize.X) {
-                    row[count]='\0';
-                    if(console_row_has_marker(row,count,marker)) {
+                DWORD rows=single_byte?min((DWORD)(bottom-y+1),(DWORD)(sizeof(page)-1)/width):1;
+                y+=(SHORT)rows;
+                if(!ReadConsoleOutputCharacterA(current,page,rows*width,pos,&count) ||
+                   count!=rows*width)continue;
+                page[count]='\0';
+                for(DWORD i=0;i<count;i+=width) {
+                    char next=page[i+width];
+                    page[i+width]='\0';
+                    if(console_row_has_marker(page+i,width,marker)) {
                         if(opened)CloseHandle(current);
                         return TRUE;
                     }
+                    page[i+width]=next;
                 }
             }
         }

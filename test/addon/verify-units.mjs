@@ -113,19 +113,20 @@ async function verifyToolsAndVdds() {
             assert(left > 0, name + ' group timeout');
             return Math.min(limit, left);
         }
+        let details;
         try {
-            await check([...args, outputOption, reportRoot], remaining);
+            details = await check(outputOption ? [...args, outputOption, reportRoot] : args, remaining);
             remaining();
         } catch (cause) {
             throw new Error('Addon unit failed: ' + reportRoot, {cause});
         }
-        cases.push({ name, component: 'addon', architecture: 'x64', passed: true,
+        cases.push({ name, component: 'addon', architecture: 'x64', passed: true, details,
             images: providers.map(id => id + '.exe'), elapsedMs: Math.round(performance.now() - started),
             inputs: providers.map(id => ({ id, sha256: hashFile(exe(id)) })) });
     }
 
     await verify('winlogo', ['winlogo'], winlogo, ['--tool', exe('winlogo')], '--output');
-    await verify('locale', ['locale'], locale, ['--tool', exe('locale')], '--output');
+    await verify('locale', ['locale'], locale, ['--tool', exe('locale')]);
     await verify('cab', ['cab'], cab, ['--cab', exe('cab')], '--output');
     for (const name of ['grp', 'lnk', 'pif'])
         await verify(name, [name], formats, [name, '--tool', exe(name)], '--out');

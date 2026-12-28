@@ -11,6 +11,7 @@ if "%first:~0,5%"=="from-" (
   set "NTVDM_LAYER_ARG=%~1"
   shift /1
 )
+set "first="
 if "%~2"=="" goto usage
 if not "%~4"=="" goto usage
 pushd "%~dp0.."

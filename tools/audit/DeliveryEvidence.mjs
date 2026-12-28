@@ -4,7 +4,7 @@ import { once } from 'node:events';
 import fs from 'node:fs';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
-import { clearBuildOutput, workspace } from '../build/Clear-BuildOutput.mjs';
+import { clearBuildOutput, prepareBuildCleanup, workspace } from '../build/Clear-BuildOutput.mjs';
 
 const [, , action, root, digest, level, status, cmake] = process.argv;
 const key = path.relative(workspace, root).replaceAll(path.sep, '/');
@@ -39,21 +39,14 @@ const started = performance.now();
 const quota = standalone && cmake && once(spawn(cmake,
     ['-DFINAL_CHECK=ON', '-DCONCURRENT_INVENTORY=ON', '-P', 'tools/build/TempPolicy.cmake'],
     { windowsHide: true, stdio: 'inherit' }), 'close');
-let rows, inventoryMs;
-try {
-    rows = clearBuildOutput({ target, inventory: true });
-    inventoryMs = Math.round(performance.now() - started);
-} finally {
-    if (quota) {
-        const [exit] = await quota;
-        assert.equal(exit, 0, 'Final storage check failed');
-        console.log(JSON.stringify({quotaAndInventoryMs: Math.round(performance.now() - started)}));
+function review() {
+    const rows = clearBuildOutput({ target, inventory: true });
+    const inventoryMs = Math.round(performance.now() - started);
+    const summary = rows.pop();
+    if (action === 'inspect') {
+        console.log(JSON.stringify({summary, review: rows}, null, 2));
+        return;
     }
-}
-const summary = rows.pop();
-if (action === 'inspect') {
-    console.log(JSON.stringify({summary, review: rows}, null, 2));
-} else {
     if (!automatic) {
         assert.equal(action, 'clean');
         assert.equal(summary.InventorySha256, digest, 'Review the current inventory first');
@@ -81,8 +74,25 @@ if (action === 'inspect') {
         targets: [{path: target[0], owner: root, inventorySha256: summary.InventorySha256, reason}],
         reviewedFiles: rows.map(row => ({path: row.Path, sha256: row.Sha256, reason}))
     };
+    return {inventoryMs, apply: prepareBuildCleanup({target, ownershipManifest, tasksExited: true, apply: true})};
+}
+
+// Finish both read-only walks while the quota scan runs. Deletion still
+// requires a successful scan and a final recheck of every member.
+let plan;
+try {
+    plan = review();
+} finally {
+    if (quota) {
+        const [exit] = await quota;
+        assert.equal(exit, 0, 'Final storage check failed');
+        console.log(JSON.stringify({quotaAndInventoryMs: Math.round(performance.now() - started)}));
+    }
+}
+if (plan) {
+    const {inventoryMs, apply} = plan;
     const cleanup = performance.now();
-    const result = clearBuildOutput({target, ownershipManifest, tasksExited: true, apply: true});
+    const result = apply();
     console.log(result);
     if (standalone) console.log(JSON.stringify({inventoryMs, cleanupMs: Math.round(performance.now() - cleanup)}));
     assert(!fs.existsSync(directory), 'Residual output: ' + directory);

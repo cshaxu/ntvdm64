@@ -60,7 +60,8 @@ function packagePlan(source, options) {
     }
     const binaries = runtimeImages.map(name => {
         const row = files.get(path.join(bin, name).toLowerCase());
-        return { name, sha256: hashFile(row.file) };
+        row.sha256 ??= hashFile(row.file);
+        return { name, sha256: row.sha256 };
     });
     return { files, binaries };
 }
@@ -148,13 +149,13 @@ export function stagePackage(packageRoot, options, noUsers) {
     prune(dir, names, verified ? undefined : old?.names ?? new Set(old?.files));
     lease.save({ id, source, files: [...names, marker] });
     try {
-        for (const { name, file } of files.values()) {
+        for (const { name, file, sha256 } of files.values()) {
             const dest = path.join(dir, name);
             if (!file) fs.mkdirSync(dest, { recursive: true });
             else {
                 // A parked slot owns its image files exclusively. Keep identical
                 // binaries without rewriting mapped pages or trusting timestamps.
-                const expected = (old || options.testBesideBinary) && /\.(exe|dll)$/i.test(name) ? hashFile(file) : null;
+                const expected = (old || options.testBesideBinary) && /\.(exe|dll)$/i.test(name) ? sha256 ?? hashFile(file) : null;
                 if (expected && old && fs.existsSync(dest) && hashFile(dest) === expected) continue;
                 try { fs.copyFileSync(file, dest); }
                 catch (error) {

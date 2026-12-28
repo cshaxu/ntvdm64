@@ -1,19 +1,20 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fixtureOptions, freshEvidence, repo, runOwned, writeJson } from '../../../support/fixture-process.mjs';
+import { fixtureOptions, freshEvidence, repo } from '../../../support/fixture-process.mjs';
+import { cli } from '../cli.mjs';
 
 export async function winpath(argv, remaining) {
+    const invoke = cli(remaining, 30000);
     const { OutputRoot, Tool } = fixtureOptions(['OutputRoot', 'Tool'], [], argv);
     const out = freshEvidence('OutputRoot', ['--output-root', path.resolve(repo, OutputRoot)]);
     const tool = fs.realpathSync(Tool);
     const cases = [];
     async function call(name, args, success) {
-        const log = path.join(out, name + '.log');
-        const result = await runOwned(tool, args, { stdout: log, timeout: remaining(30000) });
-        assert.equal(result.exit === 0, success, 'Unexpected tool result: ' + log);
-        cases.push({ name, exit: result.exit });
-        return fs.readFileSync(log, 'utf8');
+        const { exit, stdout, stderr } = await invoke(tool, args);
+        assert.equal(exit === 0, success, 'Unexpected tool result: ' + name + '\n' + stdout + stderr);
+        cases.push({ name, exit });
+        return stdout;
     }
     const input = path.join(out, 'text.input'), output = path.join(out, 'text.output');
     const text = ';!%&<>\r\n\r\npath=o:\\old\\SYSTEM\nother=O:\\OLDSUFFIX\r\n\xff\0o:\\OLD';
@@ -45,6 +46,6 @@ export async function winpath(argv, remaining) {
     }
     fs.unlinkSync(ini);
     await call('discover-missing', ['discover', '31', fixture], false);
-    writeJson(path.join(out, 'result.json'), { result: 'pass', cases });
     console.log('PASS WINPATH literal relocation, discovery and refusal controls');
+    return { result: 'pass', cases };
 }
