@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { runOwned, writeJson } from '../../support/fixture-process.mjs';
+import { repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
 import { verifiedGuestCommandBanner } from '../../support/guest-archive.mjs';
-import { privateDesktop } from '../../support/integration-process.mjs';
+import { execFileSync, privateDesktop } from '../../support/integration-process.mjs';
 const read = file => fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, '');
 
 export async function runShellSession(root, bin, observer, out, retire) {
@@ -11,6 +11,8 @@ export async function runShellSession(root, bin, observer, out, retire) {
     const banner = verifiedGuestCommandBanner(path.join(bin, 'COMMAND.COM'));
     const starts = [];
     const launcher = path.join(bin, 'run16.exe');
+    execFileSync('nasm', ['-f', 'bin', '-o', path.join(root, 'pages.com'),
+        path.join(repo, 'test/integration/dos/pages.asm')]);
     const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^MVDM_OBSERVER_/i.test(key)));
     env.PATH = bin + ';' + path.join(env.SystemRoot, 'System32');
     env.PROJECT = 'DOSWORK';
@@ -44,8 +46,9 @@ export async function runShellSession(root, bin, observer, out, retire) {
         fs.writeFileSync(file, 'original\r\n', { flag: 'wx' });
         commands.push('report ' + surface + (surface === 'console' ? ' sole' : ' pane'));
         commands.push('send ' + surface);
+        if (surface === 'window') commands.push('pages');
         const begin = Date.now();
-        const result = await runOwned(observer, [launcher, root, report, 'COMMAND.COM',
+        const result = await runOwned(observer, [launcher, root, report, surface === 'window' ? 'pages.pif' : 'COMMAND.COM',
             '--observe-console-input-text', [...commands, ''].join('\r'), '--edit-document', document,
             '--observation-timeout-ms', '20000'],
             { cwd: root, env: input, timeout: 55000, stdout: report + '.out', stderr: report + '.err' });
@@ -79,9 +82,15 @@ export async function runShellSession(root, bin, observer, out, retire) {
     assert.equal(consoleText.split(banner).length, 3);
     assert.equal(consoleText.match(/>exit\b/gi)?.length, 1);
     await retire();
+    const profile = path.join(root, 'pages.pif');
+    execFileSync(path.join(repo, 'assets/release/PIF.EXE'), ['create', profile, '--title', 'Pages',
+        '--program', path.join(bin, 'COMMAND.COM'), '--directory', root, '--arguments', '',
+        '--config', path.join(bin, 'CONFIG.NT'), '--autoexec', path.join(bin, 'AUTOEXEC.NT'),
+        '--w386-max-ems', '4096', '--w386-max-xms', '8192', '--close-on-exit']);
     const windowText = await session('window', ['missing', 'ver'], 1);
     assert.match(windowText, />missing\s+'missing' is not recognized as an internal or external command[^]*>ver\s+Microsoft Windows \[Version/i);
     assert.equal(windowText.match(/is not recognized/gi)?.length, 1);
+    assert.match(windowText, /1040 KiB verified/);
 
     script('memory.cmd', [
         'echo before-%PROCESSOR_ARCHITECTURE%',
