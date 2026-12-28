@@ -71,6 +71,7 @@ test('delivery fixture graphs contain only outstanding consumers and share overl
     assert.deepEqual(plan('dos-vdmboot', 'native-worker', 'dos-shell'), {
         x86: ['native-vt-producer', 'native-host-root-probe', 'mixed-batch-cui'],
         x64: ['observation-tools', 'native-vt-producer', 'audio-output-observer', 'mixed-batch-cui', 'console-live-snapshot']});
+    assert.deepEqual(plan('wow-frontiers', 'nested-recovery').x86, ['wow-mine-probes', 'wow-multi-dialog']);
     assert.deepEqual(plan('nested-recovery').x86, ['wow-mine-host']);
     assert(!plan('nested-recovery', 'wow-guest-controls').x86.includes('wow-mine-host'));
     assert.deepEqual(plan('wow-guest-controls', 'wow-ole-descriptors', 'mixed-batch-hooks'), {

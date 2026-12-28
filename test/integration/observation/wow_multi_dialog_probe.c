@@ -121,6 +121,8 @@ int main(int argc, char **argv)
     HANDLE process; HDESK desktop; DWORD_PTR reply; ULONGLONG until, start, visible;
     unsigned round, rounds = 1;
     BOOL private_desktop;
+    BOOL keep = argc == 7 && !strcmp(argv[6], "--keep-open");
+    if (keep) --argc;
     if (argc < 4 || argc > 6 || (argc == 6 && strcmp(argv[5], "-") &&
             strncmp(argv[5], "NTVDMConsoleTest-", 17))) return 2;
     private_desktop = argc == 6 && strcmp(argv[5], "-");
@@ -223,6 +225,6 @@ int main(int argc, char **argv)
         printf("close-recovery-ms=%llu\n",(unsigned long long)(GetTickCount64()-visible));
         puts("PASS menu dialog and parent recovery");
     }
-    if (!PostMessageW(main_window,WM_CLOSE,0,0)) return 9;
+    if (!keep && !PostMessageW(main_window,WM_CLOSE,0,0)) return 9;
     CloseHandle(process); return 0;
 }

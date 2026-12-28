@@ -7,7 +7,7 @@ import { requirePrivateDesktop, saveRuntimeManifest, withPhysicalRuntimeStage } 
 import { withMineObserver } from './observation/wow-mine-session.mjs';
 
 const flags = ['VisibleDesktop', 'StartupOnly', 'RetiringSibling', 'CbtSibling', 'ExceptionSibling', 'StartupFailureSibling', 'ShellExceptionSibling'];
-const values = ['CommonDialogRounds', 'ShellExceptionResponse', 'CallbackAbortPhase', 'StartupDiagnosticManifest',
+const values = ['WindowObserver', 'CommonDialogRounds', 'ShellExceptionResponse', 'CallbackAbortPhase', 'StartupDiagnosticManifest',
     'PrebuiltStartupProbe', 'PrebuiltStartupProbeSha256', 'Nasm', 'RuntimeImages'];
 const named = [];
 const opts = {};
@@ -84,7 +84,11 @@ async function prepare(label, args) {
         { stdout: out(label + '.log'), stderr: out(label + '.err'), windowsVerbatimArguments: true, timeout: 60000 });
     assert.equal(copied.exit, 0, 'Input preparation failed: ' + label);
 }
-await prepare('prepare-host', [path.join(cache, 'wow-mine-host.exe'), 'probe.exe']);
+if (config.WindowObserver) {
+    assert(RetiringSibling && !VisibleDesktop);
+    const dialog = await buildFixture(['x86', 'wow-multi-dialog'], { stdout: out('compile-dialog.txt') });
+    assert.equal(dialog.exit, 0, 'Menu observer build failed');
+}
 let name, siblingSource;
 const testFiles = [];
 if (siblings) {
@@ -263,12 +267,25 @@ await withPhysicalRuntimeStage(PackageRoot, observer, async (runtime, binary) =>
             const { worker, pid, desktop } = session;
             receipt('observer.pid', pid);
             if (StartupOnly) receipt('startup-result.txt', 'PASS launcher returned successfully before gameplay or close input');
+            if (config.WindowObserver) {
+                const custom = await runOwned(path.join(cache, 'wow-multi-dialog.exe'),
+                    [String(worker), 'winmine', out('custom.txt'), '1', desktop, '--keep-open'],
+                    { cwd: runtime, env, stdout: out('custom-process.txt'), timeout });
+                assert.equal(custom.exit, 0, 'Custom dialog failed');
+                assert.equal(read('custom.txt').match(/^PASS menu dialog and parent recovery$/gm)?.length, 1);
+                const sample = await runOwned(fs.realpathSync(config.WindowObserver), [String(worker), desktop],
+                    { cwd: runtime, env, stdout: out('windows.txt'), timeout: 8000 });
+                assert.equal(sample.exit, 0, 'Window observation failed');
+                const windows = read('windows.txt').toLowerCase();
+                assert(windows.startsWith('pid=' + worker + ' image=' + path.join(binary, 'ntvdm.exe').toLowerCase() + ' alive=1'));
+                assert(!/open-desktop-error=|enumeration-error=/.test(windows));
+            }
             const probeArgs = [String(worker), desktop, out('mine'), '0'];
             if (siblings) probeArgs.push(path.join(binary, 'run16.exe'), path.join(runtime, 'tests', name + '.EXE'), String(process.pid));
             if (ShellExceptionSibling && response === 'ignore') probeArgs.push('exception-ignore');
             else if (ExceptionSibling || ShellExceptionSibling) probeArgs.push('exception');
             if (StartupFailureSibling) probeArgs.push(out('startup-identity.txt'));
-            const gameplay = await runOwned(out('probe.exe'), probeArgs, {
+            const gameplay = await runOwned(path.join(cache, 'wow-mine-host.exe'), probeArgs, {
                 cwd: runtime, env, stdout: out('probe.txt'), timeout: timeout + 25000
             });
             for (const [selected, file, dest] of [[RetiringSibling, 'CDLPROBE.BIN', 'sibling-report.partial.bin'],

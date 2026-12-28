@@ -109,7 +109,8 @@ export function fixturePlan({wants, integrationOnly}) {
         x86.push('guest-early', 'drive-pe-return');
         x64.push('drive-pe-return');
     }
-    if (wants('nested-recovery') && !wants('wow-guest-controls')) x86.push('wow-mine-host');
+    if (wants('wow-frontiers') && !wants('wow-guest-controls')) x86.push('wow-mine-probes', 'wow-multi-dialog');
+    if (wants('nested-recovery') && !wants('wow-guest-controls', 'wow-frontiers')) x86.push('wow-mine-host');
     if (wants('native-worker')) {
         x86.push('native-vt-producer');
         x64.push('native-vt-producer');

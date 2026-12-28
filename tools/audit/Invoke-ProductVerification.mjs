@@ -483,7 +483,10 @@ async function runWowFrontiers(gate) {
         // One physical stage and observer per application. The parent
         // waits without occupying a slot, including on a one-slot run.
         await join(Object.keys(signatures).map(guest => lease(() =>
-            withPhysicalRuntimeStage(sourceRuntime, observer, (root, bin) =>
+            guest === 'winmine' ? node(integration + 'verify-wow-mine-gameplay.mjs', [
+                ...sourceArgs, '--retiring-sibling', '--compiler-driver', path.join(repo, 'tools/build/msvc.cmd'),
+                '--window-observer', WindowObserver, '--build-root', report('wow-winmine')
+            ]) : withPhysicalRuntimeStage(sourceRuntime, observer, (root, bin) =>
                 node('test/integration/observation/observe-wow-frontiers.mjs', [
                     ...observerArgs, '--window-observer', WindowObserver, '--prefix', 'wow-restored',
                     '--package-root', root, '--guests', guest + '.EXE', '--log-root', log, '--wait-target', '1'
@@ -492,13 +495,15 @@ async function runWowFrontiers(gate) {
         const retained = JSON.parse(text(path.join(repo,
             'docs/etc/evidence/t492-s1/s3-wow-native-capture-and-frontiers.json'))).frontiers;
         for (const [guest, pattern] of Object.entries(signatures)) {
-            const current = text(report('wow-restored-' + guest + '-windows.txt')).split('sample-ms=').at(-1);
-            const outcome = text(report('wow-restored-' + guest + '.txt'));
+            const interactive = guest === 'winmine';
+            const current = text(report(interactive ? 'wow-winmine/windows.txt' : 'wow-restored-' + guest + '-windows.txt')).split('sample-ms=').at(-1);
+            const outcome = text(report(interactive ? 'wow-winmine/observer.txt' : 'wow-restored-' + guest + '.txt'));
             const saved = retained.filter(row => row.name === guest);
             assert(saved.length === 1 && pattern.test(saved[0].signature) && saved[0].alive === true,
                 'Invalid retained WOW baseline: ' + guest);
             assert(current.includes(saved[0].signature) && current.includes('alive=1'), 'WOW frontier changed: ' + guest);
-            assert(outcome.includes('result=' + saved[0].observerResult) &&
+            if (interactive) assert(outcome.includes('result=exited') && outcome.includes('exit=0x00000000'));
+            else assert(outcome.includes('result=' + saved[0].observerResult) &&
                 outcome.includes('exit=' + saved[0].observerCode), 'WOW observation changed: ' + guest);
             for (const root of baselineRoots ?? []) {
                 const baseline = ['wow-restored-', 'closure-wow-r001-', 'wow-'].map(prefix =>
@@ -508,7 +513,7 @@ async function runWowFrontiers(gate) {
                 assert(signature && current.includes(signature) && current.includes('alive=1'), 'WOW frontier changed: ' + guest);
                 const prior = text(baseline.replace(/-windows\.txt$/, '.txt'));
                 for (const marker of ['result=timeout', 'exit=0x53504354']) {
-                    assert(prior.includes(marker) && outcome.includes(marker), 'WOW observation changed: ' + guest);
+                    assert(prior.includes(marker) && (interactive || outcome.includes(marker)), 'WOW observation changed: ' + guest);
                 }
             }
         }
@@ -670,10 +675,6 @@ async function runWowGates(gate) {
             await node(integration + 'verify-win16-shell-hook-probe.mjs', [
                 ...sourceArgs, '--case', 'hook', '--build-root', report('wow-cbt')
             ], {}, 'x64');
-            await node(integration + 'verify-wow-mine-gameplay.mjs', [
-                ...sourceArgs, '--retiring-sibling', '--compiler-driver', path.join(repo, 'tools/build/msvc.cmd'),
-                '--build-root', report('wow-retiring-sibling')
-            ]);
         }),
         gate('wow-ole-descriptors', () => node(integration + 'verify-win16-shell-hook-probe.mjs', [
             ...sourceArgs, '--case', 'ole-descriptors', '--build-root', report('wow-ole-descriptors'),

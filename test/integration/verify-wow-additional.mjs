@@ -33,8 +33,8 @@ for (const name of ['shell', 'word', 'caret', 'keyboard'])
     schedule(name, 'win16-shell-hook-probe', ['--case', name]);
 schedule('hook-cleanup', 'win16-shell-hook-probe', ['--case', 'hook', '--leave-hook-installed']);
 schedule('sol', 'wow-app-interaction', ['--case', 'sol']);
-for (const mode of ['notepad', 'progman', 'winmine', 'calc-arithmetic', 'write']) {
-    const source = ['winmine', 'write'].includes(mode) ? PackageRoot : WindowsRoot;
+for (const mode of ['notepad', 'progman', 'calc-arithmetic', 'write']) {
+    const source = mode === 'write' ? PackageRoot : WindowsRoot;
     schedule(mode, 'wow-app-interaction', [
         '--case', 'dialog', '--mode', mode, '--guest', path.join(source, mode.split('-')[0] + '.EXE'),
         ...(mode === 'calc-arithmetic' ? ['--rounds', '2'] : [])
