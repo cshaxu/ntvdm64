@@ -67,7 +67,7 @@ static void report(const char *text)
 }
 
 extern void c_setCPL(int), c_setIOPL(int), c_setIF(int);
-extern void c_setESP(ULONG);
+extern void c_setESP(ULONG), c_setEAX(ULONG);
 extern uint32_t c_getEIP(void);
 extern void ica_outb(uint32_t, unsigned char), ica_hw_interrupt(uint32_t,uint32_t,int);
 extern long VdmInstallFaultHandler(void *), VdmInstallHardwareIntHandler(void *);
@@ -110,7 +110,7 @@ static int restored_debug_execution(void) {
     CopyMemory(c_GetPhyAdd(0xf1000),program,sizeof(program));
     c_setGDT_BASE_LIMIT(0x1000,sizeof(gdt)-1);c_setPE(1);c_setCPL(3);
     c_setCS(0x1b);c_setSS(0x23);c_setDS(0x23);c_setSP(0x800);
-    c_setBX(0);c_setEIP(0x1000);test_fault=frame_fault_eip=0;
+    c_setEAX(0);c_setBX(0);c_setEIP(0x1000);test_fault=frame_fault_eip=0;
     if(test_case==109 || test_case==111 || test_case==117) registers[5]=1;
     if(test_case==111) c_setRF(1);
     ccpu_restore_debug_context(registers,test_case==110);
@@ -189,7 +189,6 @@ static int dpmi_remapped_code_page(void) {
     extern LDT_ENTRY *Ldt;
     extern USHORT DosxRmCodeSelector;
     extern BOOL DpmiEmulateInstruction(void), DpmiFaultHandler(ULONG, ULONG);
-    extern void c_setEAX(ULONG);
     if (cr_case) { mode=(test_case & 1) ? 95 : 93; negative=test_case>=152 && !cr_write; }
     if (negative && !cr_case) mode=test_case==104 ? 93 : test_case==105 ? 94 : 95;
     c_cpu_init(); c_setEAX(0);
@@ -349,7 +348,7 @@ extern USHORT CurrentAppFlags;
 extern BOOL DpmiSwIntHandler(ULONG);
 extern BOOL host_swint_hook(long);
 extern long VdmInstallSoftwareIntHandler(void *);
-extern void c_setVM(int), c_setEAX(ULONG), c_setEBP(ULONG), c_setEBX(ULONG);
+extern void c_setVM(int), c_setEBP(ULONG), c_setEBX(ULONG);
 extern USHORT c_getCS(void), c_getSS(void), c_getSP(void);
 extern void INTx(ULONG);
 extern void ZFRSRVD(ULONG);
@@ -428,6 +427,7 @@ static int protected_fault_decline_cpu(void) {
     c_setIOPL(test_case==149 ? 0 : 3); c_setIF(1); c_setIP(0x1000); c_setBX(0); c_setEAX(1);
     Ldt=(LDT_ENTRY *)c_GetPhyAdd(0x3000); ZeroMemory(Ldt,8);
     DpmiFaultHandlers[0].cs=0;
+    *(USHORT *)c_GetPhyAdd(0x7fe)=0; /* Require this fault to save IF. */
     VdmInstallFaultHandler((void *)DpmiFaultHandler);
     c_cpu_simulate(); VdmInstallFaultHandler(NULL);
     ok=c_getBX()==0xbeef && c_getSP()==0x7fa &&
@@ -535,7 +535,7 @@ static int protected_cursor_copy_loop(void) {
     *c_GetPhyAdd(paged ? 0x9020 : 0x630)=0x7e;
     c_setGDT_BASE_LIMIT(paged ? 0x3000 : 0x1000,sizeof(gdt)-1);c_setPE(1);c_setCPL(3);
     c_setCS(0x1b);c_setSS(0x23);c_setDS(0x23);c_setES(0x23);c_setFS(0x2b);
-    c_setSP(0x800);CCPU_GR[6]=0x500;CCPU_GR[7]=destination;c_setIP(0x1000);
+    c_setSP(0x800);c_setEAX(0);CCPU_GR[6]=0x500;CCPU_GR[7]=destination;c_setIP(0x1000);
     if(paged){c_setCR3(0x4000);c_setPG(1);}
     test_fault=frame_fault_eip=0;VdmInstallFaultHandler((void *)cursor_copy_fault);
     c_cpu_simulate();VdmInstallFaultHandler(NULL);if(paged)c_setPG(0);
@@ -1589,7 +1589,14 @@ static int protected_bios_read(unsigned width)
 typedef int (*monitor_probe)(void);
 
 static monitor_probe repeatable_probe(int id) {
+    if (id>=109 && id<=112) return restored_debug_execution;
+    if (id>=113 && id<=115) return broadcast_debug_execution;
+    if (id==148 || id==149) return protected_fault_decline_cpu;
     if (id>=160 && id<=167) return v86_explicit_software_int;
+    if (id>=168 && id<=172) return protected_monitor_ownership;
+    if (id>=173 && id<=176) return protected_cursor_copy_loop;
+    if (id>=177 && id<=180) return dpmi_completed_instruction;
+    if (id>=189 && id<=191) return dpmi_scalar_matrix;
     if ((id>=93 && id<=101) || (id>=104 && id<=106) ||
         (id>=150 && id<=153) || id==155 || id==156) return dpmi_remapped_code_page;
     return NULL;
@@ -1629,25 +1636,19 @@ int main(int argc, char **argv) {
     }
     if (argc!=2) return 5;
     if(test_case==192 || test_case==193) ok=protected_bios_read(test_case==192 ? 2 : 4);
-    else if(test_case==189 || test_case==190) ok=dpmi_scalar_matrix();
     else if(test_case==188) ok=dpmi_int31_return_frame();
     else if(test_case==187) ok=dpmi_shared_stack_frame() && dpmi_callback_flags();
     else if(test_case==186) ok=dosx_bios_selector();
     else if(test_case==185) ok=dpmi_ownership_rejection();
     else if(test_case==183) ok=dpmi_irq_boundary();
     else if(test_case==182) ok=dpmi_decode_boundaries();
-    else if(test_case==181 || test_case==191) ok=dpmi_scalar_matrix();
-    else if(test_case>=177 && test_case<=180) ok=dpmi_completed_instruction();
-    else if(test_case>=173 && test_case<=176) ok=protected_cursor_copy_loop();
-    else if(test_case>=168 && test_case<=172) ok=protected_monitor_ownership();
-    else if(test_case==148 || test_case==149) ok=protected_fault_decline_cpu();
+    else if(test_case==181) ok=dpmi_scalar_matrix();
     else if(test_case==107 || test_case==108) ok=dpmi_faulting_decode_page();
     else if(test_case==145) ok=v86_a20_word_ram_control();
     else if(test_case==146) ok=vdd_sas_unbound_control();
     else if(test_case==154) ok=dpmi_remapped_decode_fallback();
     else if(test_case==102 || test_case==103) ok=monitor_v86_mode_boundary();
-    else if(test_case>=113 && test_case<=115) ok=broadcast_debug_execution();
-    else if((test_case>=109 && test_case<=112) || test_case==117) ok=restored_debug_execution();
+    else if(test_case==117) ok=restored_debug_execution();
     else return 5;
     return ok ? 0 : 1;
 }

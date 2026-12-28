@@ -544,7 +544,9 @@ const profiles = {
         after: ['test/integration/ccpu/ccpu_monitor_boundary_fixture.c'],
         executions(cases) {
             // Only adjacent variants with the same reset contract can share a VM.
-            const batches = [range(93, 101), range(104, 106), range(150, 153), [155, 156], range(160, 167)];
+            const batches = [range(93, 101), range(104, 106), range(109, 112), range(113, 115),
+                [148, 149], range(150, 153), [155, 156], range(160, 167), range(168, 172),
+                range(173, 176), range(177, 180), range(189, 191)];
             const id = item => Number(item.args()[0]);
             const key = item => batches.find(batch => batch.includes(id(item))) ?? item;
             return Array.from(Map.groupBy(cases, key), ([, group]) => {
@@ -560,7 +562,7 @@ const profiles = {
                             assert.equal(Number(rows[3 * i + 1]), n);
                             const witness = rows[3 * i];
                             for (const marker of item.markers) assert(witness.includes(marker), witness);
-                            if (n >= 160) assert(witness.includes(
+                            if (n >= 160 && n <= 167) assert(witness.includes(
                                 'V86_EXPLICIT_SWINT case=' + n + ' pass=1 vector=' + (3 + n % 2)), witness);
                             return {case: item.name, elapsedMs: Number(rows[3 * i + 2]) / 1000};
                         });

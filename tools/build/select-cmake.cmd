@@ -29,12 +29,13 @@ if "%~1"=="print" echo(%NTVDM_CMAKE_BIN%
 exit /b 0
 :check
 if not exist "%~dp1ctest.exe" exit /b 1
+rem Capture both version banners in one command interpreter.
 set "candidate="
-for /f "tokens=1-3" %%A in ('""%~1" --version"') do if "%%A %%B %%C"=="cmake version 4.4.1" set "candidate=1"
-if not defined candidate exit /b 1
-set "candidate="
-for /f "tokens=1-3" %%A in ('""%~dp1ctest.exe" --version"') do if "%%A %%B %%C"=="ctest version 4.4.1" set "candidate=1"
-if not defined candidate exit /b 1
+for /f "tokens=1-3" %%A in ('""%~1" --version && "%~dp1ctest.exe" --version"') do (
+  if "%%A %%B %%C"=="cmake version 4.4.1" set "candidate=1"
+  if "%%A %%B %%C"=="ctest version 4.4.1" if defined candidate set "candidate=pair"
+)
+if not "%candidate%"=="pair" exit /b 1
 set "candidate="
 for %%B in ("%~dp1.") do set "NTVDM_CMAKE_BIN=%%~fB"
 exit /b 0
