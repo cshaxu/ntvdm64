@@ -17,8 +17,8 @@ const nativeVer = 'Microsoft Windows [Version';
 const resolutionFailure = 'is not recognized as an internal or external command';
 const exitSevenBytes = Buffer.concat([Buffer.from('ba0c01b409cd21b8074ccd21', 'hex'), Buffer.from('S10_GUEST_SEVEN$')]);
 const fixtures = {
-    'STREAM.CMD': '@echo off\r\necho S10_STDOUT\r\necho S10_STDERR 1>&2\r\n',
-    'EOF.CMD': '@echo off\r\necho S10_EOF\r\nmore <nul\r\nexit /b 37\r\n',
+    'STREAM.CMD': '@echo off\r\necho S10_STDOUT\r\necho S10_STDERR 1>&2\r\n' +
+        'echo S10_EOF\r\nmore <nul\r\necho S10_AFTER_READ\r\nexit /b 37\r\n',
     'D7.CMD': '@echo off\r\necho S10_DIRECT_SEVEN\r\nexit /b 7\r\n',
 };
 
@@ -33,8 +33,8 @@ function commandCases(root, banner) {
         // Same command, bypassing COMMAND.COM. Only the direct route returns 7.
         // This noninteractive control never selects a Window input route.
         { name: 'direct-seven', args: ['cmd.exe', '/c', test('D7.CMD')], code: 7, markers: ['S10_DIRECT_SEVEN'] },
-        { name: 'native-streams', args: invokeNative('STREAM.CMD'), code: 0, markers: ['S10_STDOUT', 'S10_STDERR'] },
-        { name: 'native-eof', args: invokeNative('EOF.CMD'), code: 0, markers: ['S10_EOF'] },
+        { name: 'native-streams', args: invokeNative('STREAM.CMD'), code: 0,
+            markers: ['S10_STDOUT', 'S10_STDERR', 'S10_EOF', 'S10_AFTER_READ'] },
         { name: 'mem', text: 'mem\rexit\r', code: 1, markers: [mem] },
         { name: 'nested-empty', text: 'command\rexit\rexit\r', lineDelay: 1000, code: 1, markers: [banner], count: 2 },
         // After both nested shells return, exercise two consecutive MEMs in the
@@ -129,6 +129,7 @@ function checkConsole(caseData, report, window) {
     }
     if (caseData.name === 'native-streams') {
         for (const marker of caseData.markers) assert.equal(screen.split(marker).length, 2, 'Duplicate or missing native stream marker');
+        assert(screen.indexOf('S10_EOF') < screen.indexOf('S10_AFTER_READ'), 'Missing return from redirected input');
     }
 }
 

@@ -172,6 +172,7 @@ static BOOL WINAPI record_console_control(DWORD event)
 #define PRIVATE_DESKTOP_OBSERVER_TIMEOUT_MS (OBSERVATION_TIMEOUT_MAX_MS + 30000u)
 #define OBSERVATION_INPUT_READY_TIMEOUT_MS 20000u
 #define OBSERVATION_KEY_EVENT_INTERVAL_MS 100u
+#define TYPEAHEAD_PAIR_INTERVAL_MS 50u
 #define OBSERVATION_KEY_DRAIN_TIMEOUT_MS 1500u
 #define OBSERVATION_TIMEOUT_EXIT 0x53504354u
 #define OBSERVATION_STACK_WORDS 16u
@@ -1558,7 +1559,7 @@ static BOOL write_console_input_text(HANDLE input, const char *text, DWORD line_
              * across worker transitions. Keep a snapshot for every Enter. */
             if (typeahead) {
                 if (++burst == 2 || character == '\r') {
-                    Sleep(OBSERVATION_KEY_EVENT_INTERVAL_MS);
+                    Sleep(TYPEAHEAD_PAIR_INTERVAL_MS);
                     burst = 0;
                 }
             } else if (!rounds && (!milestone_input || report)) Sleep(OBSERVATION_KEY_EVENT_INTERVAL_MS);
