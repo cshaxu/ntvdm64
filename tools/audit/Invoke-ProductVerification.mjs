@@ -888,11 +888,11 @@ async function runControlGates(gate, runtime, binary, controlled) {
             '--prepared-inputs', report('transport-inputs.json')
         ], { timeout: 480000 });
     }
-    async function reentry(program) {
+    async function reentry() {
         for (const close of ['0', '1']) {
             await node(integration + 'verify-console-source-handoff.mjs', [
                 '--package-root', sourceRuntime, '--observer', TerminalObserver, '--package-observer', observer,
-                '--program', program, '--window-close-control', close, '--log-root', report('console-reentry-' + program + '-' + close)
+                '--window-close-control', close, '--log-root', report('console-reentry-' + close)
             ], { timeout: 260000 });
         }
     }
@@ -907,8 +907,7 @@ async function runControlGates(gate, runtime, binary, controlled) {
             lease(() => node(integration + 'observation/verify-native-payload-checks.mjs',
                 ['--suite', suite, '--evidence-root', report(suite)], { timeout: 360000 }), suite)),
         lease(async () => {
-            await reentry('cmd.exe');
-            await reentry('COMMAND.COM');
+            await reentry();
             await node(integration + 'verify-broker-io-handoff.mjs', [
                 ...observerArgs, '--runtime-root', sourceRuntime, '--report-prefix', report('handoff'), '--case', 'nested-window',
                 '--window-owned-console', windowOwned, '--guest-path', sys + ';' + win

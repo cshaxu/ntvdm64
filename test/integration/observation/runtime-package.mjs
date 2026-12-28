@@ -195,8 +195,9 @@ export async function withPhysicalRuntimeStage(packageRoot, observer, run, optio
 }
 
 export function saveRuntimeManifest(root, output) {
-    verifiedPackageManifest(root);
+    const rows = verifiedPackageManifest(root);
     fs.copyFileSync(path.join(root, 'product-system32-manifest.json'), output, fs.constants.COPYFILE_EXCL);
+    return rows;
 }
 
 export function reuseDesktopPreflight(mask) {

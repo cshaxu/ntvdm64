@@ -1,4 +1,4 @@
-import { ownedDesktop } from '../support/integration-process.mjs';
+import { observerJob } from '../support/integration-process.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -182,7 +182,7 @@ async function testCase(session, row, out) {
         const limit = row.limit ?? 60000;
         args.push('--observation-timeout-ms', String(limit));
         const env = { ...process.env, PATH: binary + ';' + path.join(process.env.SystemRoot, 'System32'),
-            ...ownedDesktop,
+            ...observerJob,
             MVDM_OBSERVER_INITIAL_GEOMETRY: '80,30' };
         if (row.profileInput) env.MVDM_OBSERVER_MILESTONE_INPUT = '1';
         if (suite === 'int21') {

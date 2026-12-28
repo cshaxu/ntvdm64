@@ -97,7 +97,10 @@ static DWORD child(PCWSTR mode,PCWSTR next,PCWSTR final)
         WCHAR self[MAX_PATH],current[MAX_PATH],temporary[MAX_PATH]={0},legacy[MAX_PATH]={0};
         WCHAR long_directory[1024]={0},long_legacy[1024]={0};unsigned long_segments=0;
         WCHAR command[256]=L"legacy.com";
-        STARTUPINFOW local_startup={sizeof(local_startup)};
+        /* A GUI parent has no console to inherit. Keep the request flags
+         * intact and hide the fixture's implicit console at creation. */
+        STARTUPINFOW local_startup={.cb=sizeof(local_startup),.dwFlags=STARTF_USESHOWWINDOW,.wShowWindow=SW_HIDE};
+        STARTUPINFOA ansi_startup={.cb=sizeof(ansi_startup),.dwFlags=STARTF_USESHOWWINDOW,.wShowWindow=SW_HIDE};
         PROCESS_INFORMATION local_process={0};
         DWORD result=ERROR_INVALID_DATA;
         static const BYTE dos_program[]={0xcd,0x20};
@@ -149,7 +152,6 @@ static DWORD child(PCWSTR mode,PCWSTR next,PCWSTR final)
         }
         if(!result) {
             char ansi_application[MAX_PATH*2],ansi_command[256];
-            STARTUPINFOA ansi_startup={sizeof(ansi_startup)};
             if(!WideCharToMultiByte(CP_ACP,WC_NO_BEST_FIT_CHARS,legacy,-1,
                 ansi_application,ARRAYSIZE(ansi_application),NULL,NULL) ||
                !WideCharToMultiByte(CP_ACP,WC_NO_BEST_FIT_CHARS,
@@ -171,11 +173,10 @@ static DWORD child(PCWSTR mode,PCWSTR next,PCWSTR final)
             BOOL created;
             if(variant) {
                 char application_a[MAX_PATH*2],command_a[]="custom /separate";
-                STARTUPINFOA startup_a={sizeof(startup_a)};
                 if(!WideCharToMultiByte(CP_ACP,0,legacy,-1,application_a,
                     ARRAYSIZE(application_a),NULL,NULL)) {result=GetLastError();break;}
                 created=CreateProcessA(application_a,command_a,NULL,NULL,FALSE,
-                    CREATE_SEPARATE_WOW_VDM,NULL,NULL,&startup_a,&local_process);
+                    CREATE_SEPARATE_WOW_VDM,NULL,NULL,&ansi_startup,&local_process);
             } else {
                 wcscpy_s(command,ARRAYSIZE(command),L"custom /separate");
                 created=CreateProcessW(legacy,command,NULL,NULL,FALSE,

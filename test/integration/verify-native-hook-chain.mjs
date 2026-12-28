@@ -19,11 +19,12 @@ const reader = WindowObserver && fs.realpathSync(WindowObserver);
 requirePrivateDesktop(observer, path.join(out, 'environment.txt'));
 const results = await withPhysicalRuntimeStage(RuntimeRoot, observer, async (root, bin) => {
     const stage = inspectPhysicalRuntimeStage(root);
-    saveRuntimeManifest(root, path.join(out, 'runtime-manifest.json'));
+    const verified = saveRuntimeManifest(root, path.join(out, 'runtime-manifest.json'));
     const manifest = ['run16.exe', 'ntsrv.exe', 'ntcon.exe', 'ntvdm.exe', 'ntvwm.exe', 'ntmon.exe',
         'WOW32.DLL', 'VDMREDIR.DLL', 'nthook32.dll'];
     if (NativeMachine === 'AMD64' || fs.existsSync(path.join(bin, 'nthook64.dll'))) manifest.push('nthook64.dll');
-    const inputs = manifest.map(name => ({ name, sha256: hashFile(path.join(bin, name)) }));
+    const inputs = manifest.map(name => ({ name,
+        sha256: verified.find(row => row.name.toLowerCase() === name.toLowerCase()).sha256 }));
     writeJson(path.join(out, 'package.json'), inputs);
     const windir = process.env.SystemRoot;
     const wide = NativeMachine === 'AMD64';

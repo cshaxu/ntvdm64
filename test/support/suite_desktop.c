@@ -19,6 +19,7 @@ static DWORD WINAPI count_images(void *port)
         L"ntcon.exe", L"ntvdm.exe", L"ntvwm.exe"
     };
     DWORD counts[ARRAYSIZE(names)] = {0}, other = 0, seen = 0, message;
+    struct { DWORD tick, id; WCHAR image[64]; } recent[32];
     ULONG_PTR key;
     OVERLAPPED *pid;
     while (GetQueuedCompletionStatus(port, &message, &key, &pid, INFINITE) && key) {
@@ -35,9 +36,20 @@ static DWORD WINAPI count_images(void *port)
             while (i < ARRAYSIZE(names) && _wcsicmp(names[i], name ? name + 1 : path)) ++i;
             if (i == ARRAYSIZE(names)) ++other;
             else ++counts[i];
+            DWORD at = seen % ARRAYSIZE(recent);
+            recent[at].tick = GetTickCount();
+            recent[at].id = (DWORD)(ULONG_PTR)pid;
+            wcsncpy_s(recent[at].image, ARRAYSIZE(recent[at].image), name ? name + 1 : path, _TRUNCATE);
             ++seen;
         }
         CloseHandle(process);
+    }
+    if (escaped && !negative) {
+        for (DWORD i = min(seen, ARRAYSIZE(recent)); i; --i) {
+            DWORD at = (seen - i) % ARRAYSIZE(recent);
+            fwprintf(stderr, L"job start tick=%lu pid=%lu image=%ls\n",
+                     recent[at].tick, recent[at].id, recent[at].image);
+        }
     }
     printf("{\"jobImages\":{\"identified\":%lu,\"other\":%lu", seen, other);
     for (DWORD i = 0; i < ARRAYSIZE(names); ++i) printf(",\"%ls\":%lu", names[i], counts[i]);

@@ -1326,13 +1326,14 @@ int main(int argc,char **argv)
     if(argc==3 && !strcmp(argv[1],"--private-desktop-full"))return run_private_desktop(argv[2],"--private-full");
     if(argc==3 && !strcmp(argv[1],"--cursor-projection"))return run_private_desktop(argv[2],"--cursor-child");
     BOOL cursor_only=argc==3 && !strcmp(argv[1],"--cursor-child");
+    BOOL stop_only=argc==2 && !strcmp(argv[1],"--stop-join");
+    input_output_only=(argc==2 || argc==3) && !strcmp(argv[1],"--input-output");
     if(source_matrix)CHECK(ImmDisableIME((DWORD)-1));
     if(cursor_only || source_matrix) {
         CHECK(!fopen_s(&private_report,argv[2],"w") && private_report);
         setvbuf(private_report,NULL,_IONBF,0);
     }
-    if(private_report ||
-        (argc==2 && !strcmp(argv[1],"--stop-join"))) {
+    if(private_report || stop_only) {
         /* This child owns a hidden Console. Establish a small raster font on
          * its canonical buffer before derived buffers inherit it: private
          * desktops otherwise inherit user font/DPI and can expose only58x15.
@@ -1384,7 +1385,9 @@ int main(int argc,char **argv)
         fprintf(private_report,"PASS %u source handoffs\n",completed);
     }
     CHECK(!ntcon_exe_frontend_session_create(&test_frontend));
-    test_transactions();
+    /* Full and fault-injection runs own the transaction checks. Stop opens
+     * its own channel and Ctrl+C/Break prepares its own 80x25 grid. */
+    if(!stop_only && !input_output_only)test_transactions();
 #ifdef NTCON_FRAME_FAILURE_TEST
     test_projection_failure_pipe(FALSE);
     test_projection_failure_pipe(TRUE);
@@ -1395,7 +1398,7 @@ int main(int argc,char **argv)
         if(private_report)fclose(private_report);
         return 0;
     }
-    if(argc==2 && !strcmp(argv[1],"--stop-join")) {
+    if(stop_only) {
         frontend_base_service scope={0};
         ntcon_exe_frontend_session *channel;
         compat_console_io_request request={0};HANDLE worker,stop_thread;
@@ -1435,7 +1438,6 @@ int main(int argc,char **argv)
     test_frontend->grid.cells[0].Char.UnicodeChar='K';
     test_frontend->grid.state.x=1;test_frontend->grid.state.y=0;
     ntcon_exe_finish(test_frontend);
-    input_output_only=(argc==2 || argc==3) && !strcmp(argv[1],"--input-output");
     if(input_output_only || (argc==2 && !strcmp(argv[1],"--present-barrier"))){
         if(argc==3)CHECK(!fopen_s(&private_report,argv[2],"w") && private_report);
         run_case(input_output_only,0,SOURCE_NONE);

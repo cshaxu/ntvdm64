@@ -93,6 +93,19 @@ jmp start
     pop edx
 %endmacro
 
+; Count in EDI between DOS reads. Branch directly to the diagnostic for
+; the failing form instead of recording it before every instruction.
+%macro CHECK_RESULT 2
+    cmp eax,[expected]
+    jne %1
+    cmp ebx,[rhs_saved]
+    jne %1
+    xor dx,[si+12]
+    and dx,0x08d5
+    jnz %2
+    inc edi
+%endmacro
+
 %macro RUN 7
 ; phase,filename,width,mnemonic,carry,unary,records
     mov byte [phase],%1
@@ -121,15 +134,14 @@ jmp start
     test dx,dx
     jnz failed
     mov si,buffer
+    mov edi,[total_ops]
 %%record:
-    ; check verifies EBX and leaves ECX intact. Restore just EAX and
+    ; CHECK_RESULT verifies EBX and leaves ECX intact. Restore just EAX and
     ; the narrow forms' tag flags. INSTRUCTION seeds CF for every form.
-    mov byte [form],1
     PREPARE %3
     INSTRUCTION %4,%3,1,%6,%5
-    call check
+    CHECK_RESULT value1,flags1
 
-    mov byte [form],2
     mov eax,[lhs_saved]
 %if %3 != 32
     test ecx,ecx
@@ -138,17 +150,15 @@ jmp start
     mov byte [scratch-1],0x69
     mov byte [scratch+4],0x96
     INSTRUCTION %4,%3,2,%6,%5
-    mov byte [reason],'G'
     cmp eax,[lhs_saved]
-    jne failed
+    jne guard2
     cmp byte [scratch-1],0x69
-    jne failed
+    jne guard2
     cmp byte [scratch+4],0x96
-    jne failed
+    jne guard2
     mov eax,[scratch]
-    call check
+    CHECK_RESULT value2,flags2
 
-    mov byte [form],3
     mov eax,[lhs_saved]
 %if %3 != 32
     test ecx,ecx
@@ -161,32 +171,33 @@ jmp start
     mov [scratch],ebx
 %endif
     INSTRUCTION %4,%3,3,%6,%5
-    mov byte [reason],'G'
 %if %6
     cmp eax,[lhs_saved]
-    jne failed
+    jne guard3
     cmp byte [scratch],0x69
-    jne failed
+    jne guard3
     cmp byte [scratch+5],0x96
-    jne failed
+    jne guard3
     mov eax,[scratch+1]
 %else
     mov ecx,[scratch]
     cmp ecx,[rhs_saved]
-    jne failed
+    jne guard3
 %endif
-    call check
+    CHECK_RESULT value3,flags3
     inc dword [total_records]
     inc dword [ordinal]
-    dec dword [remaining]
     add si,14
     sub bp,14
-    cmp dword [remaining],0
-    je %%done
+    dec dword [remaining]
+    je %%chunk_done
     test bp,bp
     jnz %%record
-    jmp %%read
-%%done:
+%%chunk_done:
+    mov [total_ops],edi
+    mov byte [form],3
+    cmp dword [remaining],0
+    jne %%read
     mov byte [reason],'E'
     test bp,bp
     jnz failed
@@ -274,22 +285,20 @@ start:
     mov ax,0x4c00
     int 0x21
 
-check:
-    cmp eax,[expected]
-    jne .value
-    cmp ebx,[rhs_saved]
-    jne .value
-    xor dx,[si+12]
-    and dx,0x08d5
-    jnz .flags
-    inc dword [total_ops]
-    ret
-.value:
-    mov byte [reason],'V'
+%macro REPORT 2
+    mov byte [form],%1
+    mov byte [reason],%2
     jmp failed
-.flags:
-    mov byte [reason],'F'
-    jmp failed
+%endmacro
+value1: REPORT 1,'V'
+value2: REPORT 2,'V'
+value3: REPORT 3,'V'
+flags1: REPORT 1,'F'
+flags2: REPORT 2,'F'
+flags3: REPORT 3,'F'
+guard2: REPORT 2,'G'
+guard3: REPORT 3,'G'
+
 print:
     mov ah,9
     int 0x21

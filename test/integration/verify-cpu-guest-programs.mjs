@@ -1,4 +1,4 @@
-import { ownedDesktop } from '../support/integration-process.mjs';
+import { observerJob } from '../support/integration-process.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -194,7 +194,7 @@ try {
         saveHashes(out, 'runtime-inputs', snapshot(fs.readdirSync(binary).filter(name => runtimeNames.has(name.toLowerCase()))
             .map(name => path.join(binary, name))));
         const env = await logonEnvironmentVariables(environmentExe, path.join(out, 'environment-process.json'));
-        Object.assign(env, { TEMP: stage, TMP: stage, TMPDIR: stage, ...ownedDesktop });
+        Object.assign(env, { TEMP: stage, TMP: stage, TMPDIR: stage, ...observerJob });
         csv(path.join(out, 'environment-shape.csv'), ['name', 'characters'],
             Object.entries(env).map(([name, value]) => [name, name.length + value.length + 2]));
         const context = { oracle, aluInputs, tests, profile, binary, env };
