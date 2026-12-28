@@ -909,12 +909,10 @@ async function runControlGates(gate, runtime, binary, controlled) {
         ], { timeout: 480000 });
     }
     async function reentry() {
-        for (const close of ['0', '1']) {
-            await node(integration + 'verify-console-source-handoff.mjs', [
-                '--package-root', sourceRuntime, '--observer', TerminalObserver, '--package-observer', observer,
-                '--window-close-control', close, '--log-root', report('console-reentry-' + close)
-            ], { timeout: 260000 });
-        }
+        await node(integration + 'verify-console-source-handoff.mjs', [
+            '--package-root', sourceRuntime, '--observer', TerminalObserver, '--package-observer', observer,
+            '--window-close-control', 'both', '--log-root', report('console-reentry')
+        ], { timeout: 520000 });
     }
     const game = gate('dos4gw-nesticle', () => node(integration + 'verify-dos4gw-nesticle.mjs', [
         ...observerArgs, '--runtime-root', sourceRuntime, '--fixture-root', Dos4gwFixtureRoot, ...(Dos4gwPif ? ['--pif-path', Dos4gwPif] : []),

@@ -31,7 +31,10 @@ async function verify(Case, report) {
     if (cooked) {
         env.MVDM_OBSERVER_MILESTONE_INPUT = '1';
         env.PATH = binary + ';' + path.join(process.env.SystemRoot, 'System32');
-        const input = [launcher + ' command', 'mem', 'exit', launcher + ' cmd /c ver', launcher + ' command',
+        // CMD still launches the quoted absolute image and the same instance.
+        // The number of typed keys no longer depends on the staging path.
+        env.R16 = launcher;
+        const input = ['%R16% command', 'mem', 'exit', '%R16% cmd /c ver', '%R16% command',
             'mem', 'exit', 'exit /b 19', ''].join('\r');
         args.push('/k', '--observe-console-input-text', input, '--observe-console-line-delay-ms', '1',
             '--observation-timeout-ms', '40000');
