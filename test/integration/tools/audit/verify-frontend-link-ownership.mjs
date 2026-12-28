@@ -112,7 +112,7 @@ for (const [root, target, owner] of products) {
     }
     const foreign = owner === 'ntcon-exe' ? 'run16-exe' : 'ntcon-exe';
     for (const [source, failure] of [
-        ['test/integration/ntsrv/base_service_fixture.c', /Test provider/],
+        ['test/ntsrv-exe/service/base_service_fixture.c', /Test provider/],
         ['src/' + foreign + '/private.c', /Private provider/]
     ]) {
         const altered = new Map(graph);

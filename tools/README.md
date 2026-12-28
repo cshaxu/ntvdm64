@@ -52,9 +52,10 @@ current inner products and produces required missing prerequisites.
 D/E/F omit addon compilation and addon unit runs. Delivery validates
 the existing addon set. A through C2 retain addon coverage for shared
 inputs. The all scope also covers tool and test-support units.
-The layer selects L0 units only within each suite. Medium runs Host and
+The layer selects L0 units only within each suite. Medium runs
 L1–L4 at every layer. Large also runs L5. A standalone L1–L5 selects its entire
-tier without L0. The library boundary and lib-win32 matrix belong to Host.
+tier without L0. L0 owns the lib-win32 matrix. The dual-architecture
+product build checks the actual library dependency graphs and NTCON map.
 
 ## Host delivery
 
@@ -136,12 +137,21 @@ runs the checkpoint and just those two registered gates. Quote lists in CMD.
 This filter cannot qualify a delivery. Missing fixtures block the affected
 gate. See the [registry](../test/environment-requirements.json).
 
-Small prepares the x86 and x64 build environments in the unit checkpoint.
-Medium and Large use the verification process for that preparation and
-the shared fixture prerequisites. Test runners inherit compressed changes
+All suites prepare x86 and x64 compiler search paths before building the
+private desktop launcher. For the default native toolset, both existing
+fixture graphs must match the installed compiler, resource compiler and
+Ninja. Missing graphs, explicit toolchain selection or an ambiguous SDK
+use the VS setup scripts. No environment is cached on disk.
+Test runners inherit compressed changes
 through a Node preload. Only build subprocesses receive the active
 compiler environment. Keep private guest environments separate. Start a
 new run after changing the toolset. See [MSVC reuse](../docs/etc/evidence/t510-s3.md#p8-share-msvc-activation-within-a-test-run).
+
+Measure Small from command invocation through return, including cleanup.
+Set `NTVDM_TRACE_ENTRY=1` to see times for tool selection, initial storage
+checks and layer selection. The compiler setup, desktop build and checks,
+unit checkpoint, final storage check, inventory and cleanup have separate
+timings. The checkpoint includes the one-slot lib-win32 matrix after CTest.
 
 The delivery runner groups fixed guest prerequisites by architecture
 using gate-plan.mjs. See Full/prepare-x86.owner.json, Full/prepare-x64.owner.json
@@ -161,8 +171,8 @@ per-utility lists in the manifest. A changed or missing input stops publication.
 
 The host unit lane includes the XP subset matcher, pinned declaration
 checks and synthetic library boundary cases. Medium and Large
-include `library-boundary`, `wow-controls`, `wow-window-borrow` and
-`wow-bitmap` for production dependencies, x86 WOW controls, window
+include `wow-controls`, `wow-window-borrow` and
+`wow-bitmap` for x86 WOW controls, window
 ownership and the native bitmap thunk.
 `Full/wow-controls/result.json` records each executable's exit and SHA-256.
 `Full/wow-bitmap/binding-run.txt` records the GDI pixel checks. The bitmap
@@ -284,8 +294,8 @@ session lifecycle and the shared-binding DLL fixtures. The existing
 `-Architecture` defaults to x86 and also supports x64.
 
 `build-fixtures.cmd x86 console-contracts` uses the worker's current providers;
-`presentation-font` supports x86/x64. `node test/integration/observation/verify-console-contracts.mjs --output-root <fresh-build-path>`
-runs native input/text checks on an owned private desktop and font snapshots.
+`presentation-font` supports x86/x64. L1 runs native input, handoff and both
+frame-codepage checks on the private desktop through `verify-frontend-transport-contracts.mjs`.
 
 `build-fixtures.cmd x86|x64 package-resources` produces package-layout,
 firmware rejection, media-path and WOW initial-environment fixtures.

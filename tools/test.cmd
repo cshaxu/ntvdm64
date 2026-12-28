@@ -1,13 +1,21 @@
 @echo off
 setlocal EnableExtensions DisableDelayedExpansion
-call "%~dp0build\select-layer.cmd" "%~1"
+if defined NTVDM_TRACE_ENTRY echo entry-start %time%
+call "%~dp0build\select-cmake.cmd" binaries
 if errorlevel 1 exit /b 2
-if "%~1"=="%NTVDM_LAYER_ARG%" if defined NTVDM_LAYER_ARG shift /1
+if defined NTVDM_TRACE_ENTRY echo entry-cmake %time%
+set "NTVDM_LAYER_ARG="
+set "NTVDM_SKIP_ADDONS="
+set "first=%~1"
+if "%first:~0,5%"=="from-" (
+  set "NTVDM_LAYER_ARG=%~1"
+  shift /1
+)
 if "%~2"=="" goto usage
 if not "%~4"=="" goto usage
 pushd "%~dp0.."
 if errorlevel 1 exit /b 2
-cmake "-DLEVEL=%~1" "-DRUN=%~2" "-DGATES=%~3" -P tools/build/Test.cmake
+cmake "-DTEST_SCOPE=%NTVDM_LAYER_ARG%" "-DLEVEL=%~1" "-DRUN=%~2" "-DGATES=%~3" -P tools/build/Test.cmake
 set "result=%errorlevel%"
 popd
 exit /b %result%

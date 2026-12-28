@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
 import { cmake } from './cmake.mjs';
+import { ninja as selectedNinja } from './unit/proof.mjs';
 import { capturedTool, scratchDirectory, repo } from './fixture-process.mjs';
 
 test('SAS test slices follow source edits without reconfiguring Ninja', t => {
@@ -27,10 +28,11 @@ test('SAS test slices follow source edits without reconfiguring Ninja', t => {
     ].join('\n'));
     const output = file => path.join(root, 'out', file);
     const options = { cwd: root, encoding: 'utf8', ...capturedTool };
-    execFileSync(cmake, ['-S', '.', '-B', 'out', '-G', 'Ninja'], options);
+    const tool = selectedNinja ? ['-DCMAKE_MAKE_PROGRAM:FILEPATH=' + selectedNinja] : [];
+    execFileSync(cmake, ['-S', '.', '-B', 'out', '-G', 'Ninja', ...tool], options);
     const cache = fs.readFileSync(output('CMakeCache.txt'), 'utf8');
     const [, ninja] = /^CMAKE_MAKE_PROGRAM:FILEPATH=(.+)$/m.exec(cache);
-    const build = () => execFileSync(ninja, ['-C', 'out', '-j1'], options);
+    const build = (...targets) => execFileSync(ninja, ['-C', 'out', '-j1', ...targets], options);
     const stamp = file => fs.statSync(output(file), { bigint: true }).mtimeNs;
     const graph = stamp('build.ninja');
     build();
@@ -44,16 +46,19 @@ test('SAS test slices follow source edits without reconfiguring Ninja', t => {
         createHash('sha256').update(unrelated, 'latin1').digest('hex'));
     assert.match(build(), /no work to do/);
     const anchor = 'int ccpu_guest_memory_acquire(';
+    // Only this projection owns the anchor. The initial, unrelated edit
+    // and recovery builds above and below exercise the complete graph.
+    const coordination = files[2];
     change(original.replace(anchor, anchor + ' /* selected */'));
-    build();
-    for (const file of files.slice(2)) assert.match(fs.readFileSync(output(file), 'utf8'), /selected/);
+    build(coordination);
+    assert.match(fs.readFileSync(output(coordination), 'utf8'), /selected/);
     change(original.replace(anchor, ''));
-    assert.throws(build, error => /Missing or ambiguous projection start/.test(error.stdout));
+    assert.throws(() => build(coordination), error => /Missing or ambiguous projection start/.test(error.stdout));
     change('\n' + original);
     fs.unlinkSync(output('original_bios_width.h'));
     build();
     assert.equal(stamp('build.ninja'), graph);
     assert.ok(fs.existsSync(output('original_bios_width.h')));
     const line = original.split(anchor)[0].split('\n').length + 1;
-    assert.ok(fs.readFileSync(output(files[2]), 'utf8').includes('#line ' + line + ' '));
+    assert.ok(fs.readFileSync(output(coordination), 'utf8').includes('#line ' + line + ' '));
 });

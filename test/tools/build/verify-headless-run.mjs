@@ -64,7 +64,11 @@ if (mode === 'stdin') {
         const witness = path.join(out, scenario + '.pid');
         const argv = ['parent', witness, scenario];
         if (scenario === 'direct') argv.push(...argumentList);
-        const child = start(argv, scenario === 'timeout' ? 2500 : 10000);
+        // The deadline is the injected fault. The witness and teardown
+        // deadlines remain independent and the descendant sleeps for 30 s.
+        const deadline = scenario === 'timeout' ? 1000 : 10000;
+        const started = performance.now();
+        const child = start(argv, deadline);
         let pid;
         try {
             await until(() => fs.existsSync(witness) && fs.statSync(witness).size > 0);
@@ -79,7 +83,10 @@ if (mode === 'stdin') {
                 assert.deepEqual(JSON.parse(status.stdout), { cwd: out, args: argumentList });
                 assert.match(status.stderr, /standard-error-witness/);
                 console.log('PASS argument vector, current directory, stdout/stderr and exit 77');
-            } else if (scenario === 'timeout') assert.equal(status.code, 124);
+            } else if (scenario === 'timeout') {
+                assert.equal(status.code, 124);
+                assert(performance.now() - started >= deadline, 'Supervisor returned before the deadline');
+            }
             await until(() => !alive(pid));
             console.log('PASS descendant cleanup after ' + scenario);
         } finally {

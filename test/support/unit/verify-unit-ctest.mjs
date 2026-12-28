@@ -1,11 +1,13 @@
-import { ctestPlan, reconcileCTest, shareSourceChecks, stageCTest } from './ctest-plan.mjs';
+import { ctestPlan, prepareCTestDirectories, reconcileCTest, reuseSourceProof, shareSourceChecks,
+    sourceProofInputs, sourceTrees, stageCTest } from './ctest-plan.mjs';
+import { loadProof, proofKey, saveProof } from './proof.mjs';
 import { includesOwner, scope } from './layers.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fixtureOptions, freshEvidence, prepareBuildEnvironments, repo, runOwned, writeJson } from '../fixture-process.mjs';
 import { buildUnitTargets, unitProductRoot } from './unit-targets.mjs';
-import { ctest } from '../cmake.mjs';
+import { cmake, ctest } from '../cmake.mjs';
 
 const started = performance.now();
 const { OutputRoot, Jobs = '1' } = fixtureOptions(['OutputRoot'], ['Jobs']);
@@ -17,7 +19,7 @@ const cases = [];
 const slotUsage = [];
 let shared = [];
 let discoveryMs = 0, executionStart;
-await prepareBuildEnvironments(architectures);
+await prepareBuildEnvironments(architectures, Math.min(architectures.length, Number(Jobs)));
 const preparationMs = Math.round(performance.now() - started);
 const phaseMs = phase => phases.filter(row => row.phase === phase).reduce((sum, row) => sum + row.elapsedMs, 0);
 
@@ -68,7 +70,19 @@ async function invoke(architecture, phase, args, temp) {
 }
 
 const targets = [scope === 'all' ? 'unit-test-binaries' : 'unit-test-from-' + scope];
+if (includesOwner('lib-win32')) targets.push('lib-win32-matrix');
 const plans = [];
+function testFault(name, command) {
+    const contract = name.replaceAll('_', ' ');
+    const count = command.find(arg => arg.startsWith('-DFAULT_COUNT='));
+    if (count) return contract + ': normal completion or injected lifetime failure (' + count.split('=')[1] + ' sites)';
+    if (command.at(-2) === '-P') {
+        if (/selftest|forbidden|component-dag-.*include|test-registration/.test(name))
+            return contract + ': invalid fixture accepted or required rejection diagnostic lost';
+        return contract + ': source membership, layout or dependency policy violation';
+    }
+    return contract + ': native assertion failure, timeout or abnormal exit';
+}
 for (const architecture of architectures) {
     const built = await run(architecture, 'build', prefix =>
         buildUnitTargets(architecture, 'ctest', targets, prefix));
@@ -88,9 +102,8 @@ async function discover(architecture) {
     assert.equal(await invoke(architecture, 'discover', [...selection, '--show-only=json-v1'], temp), 0, 'CTest discovery failed');
     const listing = JSON.parse(fs.readFileSync(path.join(output, architecture + '-discover.stdout'), 'utf8'));
     const { tests, registrations, parallel, serial } = ctestPlan(listing, includesOwner);
-    writeJson(path.join(output, architecture + '-plan.json'), tests.map(({ name, command }) =>
-        ({ name, component: registrations.get(name), command })));
-    return {tree, cache, tests, architecture, temp, selection, registrations, parallel, serial};
+    return {tree, cache, tests, architecture, temp, selection, registrations, parallel, serial,
+        discovered: listing.tests.length};
 }
 // Independent trees use only the two slots already reserved by the parent.
 // Join both children even on failure. Source sharing requires x86 first.
@@ -103,15 +116,26 @@ if (Number(Jobs) === 1) {
     if (errors.length) throw new AggregateError(errors, 'CTest discovery failed');
     plans.push(...results.map(row => row.value));
 }
-discoveryMs = Math.round(performance.now() - discoveryStart);
 shared = shareSourceChecks(...plans);
+const inputs = sourceProofInputs(plans[0], shared, cmake);
+const digest = inputs && proofKey('ctest-shared-source', {generator: 'Ninja', inputs},
+    [...sourceTrees, import.meta.filename, 'test/support/unit/ctest-plan.mjs']);
+const reused = reuseSourceProof(plans[0], shared, digest, loadProof(digest));
+cases.push(...reused);
+for (const plan of plans) prepareCTestDirectories(plan);
+discoveryMs = Math.round(performance.now() - discoveryStart);
 
-async function execute({architecture, temp, selection, tests}, registrations, jobs, suffix = '') {
+async function execute({architecture, temp, selection, tests, discovered}, registrations, jobs, suffix = '') {
     if (!registrations.size) return;
     const prefix = path.join(output, architecture + suffix);
     const list = prefix + '-selected.txt', receipt = prefix + '.xml';
-    fs.writeFileSync(list, [...registrations.keys()].join('\n') + '\n');
-    const result = await invoke(architecture, 'test' + suffix, [...selection, '--tests-from-file', list,
+    // Both passes use the same immutable staged registration tree and label filter.
+    const filter = [];
+    if (registrations.size !== discovered) {
+        fs.writeFileSync(list, [...registrations.keys()].join('\n') + '\n');
+        filter.push('--tests-from-file', list);
+    }
+    const result = await invoke(architecture, 'test' + suffix, [...selection, ...filter,
         '--output-on-failure', '--no-tests=error', '--parallel', String(jobs), '--output-junit', receipt], temp);
     const receipts = reconcileCTest(fs.readFileSync(receipt, 'utf8'), architecture, registrations);
     cases.push(...receipts);
@@ -144,7 +168,18 @@ try {
         if (failures.length) throw new AggregateError(failures.map(result => result.reason), 'CTest unit cases failed');
         for (const plan of plans) await execute(plan, plan.serial, Jobs, '-serial');
     }
+    if (digest && !reused.length && shared.every(name =>
+        cases.some(row => row.architecture === 'x86' && row.name === name && row.passed))) {
+        saveProof(digest, {proofKey: digest, names: shared});
+    }
 } finally {
+    for (const row of cases) {
+        const plan = plans.find(p => p.architecture === row.architecture);
+        const {command} = plan.tests.find(t => t.name === row.name);
+        row.input = command;
+        row.fault = testFault(row.name, command);
+        if (digest && shared.includes(row.name)) row.proofKey = digest;
+    }
     cases.sort((a, b) => architectures.indexOf(a.architecture) - architectures.indexOf(b.architecture));
     record();
 }

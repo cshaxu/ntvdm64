@@ -12,7 +12,7 @@ const { PackageRoot, BuildRoot, Observer, Case: selection = 'forced', Ansi: vari
     NativeParent = path.join(cache, '../forcedos-parent.exe'),
     GenericHostDll = path.join(cache, 'generic-normal/GENHOST.DLL') } =
     fixtureOptions(['PackageRoot', 'BuildRoot', 'Observer'], ['Case', 'Ansi', 'NativeParent', 'GenericHostDll']);
-const groups = { dos: ['forced', 'nested'], host: ['native'], wow: ['normal', 'sequence'] };
+const groups = { dos: ['forced', 'nested', 'native'], wow: ['normal', 'sequence'] };
 const grouped = Object.hasOwn(groups, selection);
 assert(grouped || Object.values(groups).flat().includes(selection), 'Unknown ForceDOS case');
 assert(/^[01]$/.test(variant), 'Ansi must be 0 or 1');

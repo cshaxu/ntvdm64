@@ -16,12 +16,11 @@ test('standalone and nested test lifetimes, retry and final delivery cleanup', (
             fs.mkdirSync(path.dirname(name), { recursive: true });
             fs.writeFileSync(name, value);
         }
-        write(path.join(cwd, 'temp.ini'), fs.readFileSync(path.join(repo, 'temp.ini')));
-        for (const file of ['build/DeliveryRoot.cmake', 'build/OutputPath.cmake', 'build/TempPolicy.cmake', 'build/TempPolicy.mjs', 'build/Test.cmake', 'build/LayerScope.cmake',
-            'build/Clear-BuildOutput.mjs', 'audit/DeliveryEvidence.mjs']) {
-            const relative = 'tools/' + file;
-            write(path.join(cwd, relative), fs.readFileSync(path.join(repo, relative)));
-        }
+        for (const dir of ['tools/build', 'tools/audit']) fs.mkdirSync(path.join(cwd, dir), { recursive: true });
+        for (const file of ['temp.ini', 'tools/build/DeliveryRoot.cmake', 'tools/build/OutputPath.cmake',
+            'tools/build/TempPolicy.cmake', 'tools/build/TempPolicy.mjs', 'tools/build/Test.cmake',
+            'tools/build/Clear-BuildOutput.mjs', 'tools/audit/DeliveryEvidence.mjs'])
+            fs.copyFileSync(path.join(repo, file), path.join(cwd, file));
         const run = (level, nested = false, fail = false, only = '') => spawnSync(cmake,
             ['-DRUN=sample', '-DLEVEL=' + level, '-DGATES=' + only, '-P', 'tools/build/Test.cmake'],
             { cwd, encoding: 'utf8', ...capturedTool, env: { ...process.env,
@@ -31,7 +30,17 @@ test('standalone and nested test lifetimes, retry and final delivery cleanup', (
             fs.mkdirSync(root, {recursive:true});
             fs.writeFileSync(root + '/checkpoint.json', '{"passed":true,"cases":[]}');
             if (process.env.FAIL_FIXTURE) process.exitCode = 7;`;
-        write(path.join(cwd, 'test/support/unit/verify-audited-unit-checkpoint.mjs'), fixture);
+        // A nested L0 and a standalone L0 own different output locks but share the suite lock.
+        write(path.join(cwd, 'test/support/unit/verify-audited-unit-checkpoint.mjs'), fixture + `
+            import assert from 'node:assert/strict';
+            import { spawnSync } from 'node:child_process';
+            if (process.env.NTVDM_DELIVERY_TEST_ROOT) {
+                const blocked = spawnSync(${JSON.stringify(cmake)},
+                    ['-DLEVEL=L0', '-DRUN=other', '-P', 'tools/build/Test.cmake'],
+                    { encoding: 'utf8', windowsHide: true, env: { ...process.env, NTVDM_DELIVERY_TEST_ROOT: '' } });
+                assert.equal(blocked.status, 1, blocked.stderr);
+                assert.match(blocked.stderr, /integration-suite/);
+            }`);
         const units = path.join(cwd, 'scratch/current/standalone-units');
         for (const fail of [false, true]) {
             const result = run('small', false, fail);
@@ -42,18 +51,6 @@ test('standalone and nested test lifetimes, retry and final delivery cleanup', (
         }
         write(at('run.txt'), 'pending');
         write(at('backup/0'), 'original');
-        // A different run ID must not let a second suite bypass the shared budget.
-        write(path.join(cwd, 'busy.cmake'), [
-            'unset(ENV{NTVDM_DELIVERY_TEST_ROOT})',
-            'file(LOCK "scratch/current/locks/integration-suite.lock" GUARD PROCESS TIMEOUT 0)',
-            'execute_process(COMMAND "${CMAKE_COMMAND}" -DLEVEL=L0 -DRUN=other -P tools/build/Test.cmake',
-            '  RESULT_VARIABLE status ERROR_VARIABLE message)',
-            'if(status EQUAL 0 OR NOT message MATCHES "integration-suite")',
-            '  message(FATAL_ERROR "Unexpected second suite: ${message}")',
-            'endif()'
-        ].join('\n'));
-        const blocked = spawnSync(cmake, ['-P', 'busy.cmake'], {cwd, ...capturedTool, encoding: 'utf8'});
-        assert.equal(blocked.status, 0, blocked.stderr);
         const independent = run('L0');
         assert.equal(independent.status, 0, independent.stderr);
         assert(!fs.existsSync(units));
@@ -67,19 +64,19 @@ test('standalone and nested test lifetimes, retry and final delivery cleanup', (
             const value = key => process.argv[process.argv.indexOf(key) + 1];
             assert.equal(value('--level'), targeted ? 'large' : level);
             assert.equal(process.argv.includes('--only-gates'), targeted);
-            if (targeted) assert.equal(value('--only-gates'), level === 'L2' ? 'L2' : 'rpc,host-contracts');
+            if (targeted) assert.equal(value('--only-gates'), level === 'L2' ? 'L2' : 'dos-instances,wow-guest-controls');
             assert.equal(process.argv.includes('--skip-unit-tests'), level === 'L2');
         ` + fixture.replace('--output-root', '--log-root').replace('checkpoint.json', 'timings.json'));
         const failed = run('large', false, true);
         assert.match(failed.stderr, /Test failed \(7\)/);
         assert(!fs.existsSync(at('Full')));
         for (const level of ['large', 'medium', 'targeted', 'L2']) {
-            const result = run(level, false, false, level === 'targeted' ? 'rpc,host-contracts' : '');
+            const result = run(level, false, false, level === 'targeted' ? 'dos-instances,wow-guest-controls' : '');
             assert.equal(result.status, 0, result.stderr);
             assert(!fs.existsSync(at('Full')));
         }
         for (const level of ['small', 'medium', 'large', 'targeted'])
-            assert.notEqual(run(level, true, false, 'rpc').status, 0);
+            assert.notEqual(run(level, true, false, 'dos-instances').status, 0);
         assert.notEqual(run('targeted').status, 0);
         assert.equal(fs.readFileSync(at('backup/0'), 'utf8'), 'original');
         const nested = run('small', true);

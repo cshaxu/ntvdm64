@@ -1,53 +1,40 @@
 {
   "schema": 2,
   "suites": {
-    "shared": [
-      "unit-tests", "console-input-batch", "ntvdm-export-ordinals"
-    ],
-    "Product": [
-      "guest-media", "wow-frontiers", "dos-command-console", "dos-command-window", "Console-native",
-      "Window-native"
-    ],
+    "shared": ["unit-tests"],
+    "Product": ["wow-frontiers", "dos-command-console", "dos-command-window"],
     "Control": [
-      "rpc", "native-worker", "nested-recovery", "native-monitor", "ntvdmd-live",
-      "dos-redirector-netapi", "dos-guest-state", "native-gui", "version-negatives", "strict-dir",
-      "modern-edit-return", "cooked-return", "rapid-relaunch", "interactive-relaunch", "session-isolation",
-      "retirement-wiring", "keyb-tsr-exit", "nested-window-handoff", "dos4gw-nesticle", "dos-instances",
-      "dos-routing", "dos-recovery", "dos-batch", "dos-trace", "host-tools",
-      "host-retirement", "host-handoff", "host-batch", "wow-routing", "wow-forcedos"
+      "native-worker", "nested-recovery", "native-monitor", "ntvdmd-live",
+      "dos-redirector-netapi", "dos-guest-state", "strict-dir", "modern-edit-return",
+      "cooked-return", "rapid-relaunch", "retirement-wiring", "keyb-tsr-exit",
+      "nested-window-handoff", "dos4gw-nesticle", "dos-instances", "dos-routing",
+      "dos-recovery", "dos-batch", "dos-trace", "wow-routing",
+      "wow-forcedos"
     ],
     "win9x": [
       "win95-vdmboot-windowed-editors", "win98-vdmboot-windowed-editors", "winme-vdmboot-windowed-editors", "patch-relocation-95"
     ]
   },
   "tiers": {
-    "L0": [
-      "unit-tests"
-    ],
+    "L0": ["unit-tests"],
     "L1": [
-      "dos-redirector-netapi", "dos-guest-state", "keyb-tsr-exit", "dos4gw-nesticle", "dos-command-console",
-      "dos-command-window", "ntvdmd-live", "strict-dir", "modern-edit-return", "cooked-return",
-      "rapid-relaunch", "retirement-wiring", "nested-window-handoff", "dos-instances", "dos-audio",
-      "dos-routing", "dos-recovery", "dos-batch", "dos-trace"
+      "dos-redirector-netapi", "dos-guest-state", "keyb-tsr-exit", "dos4gw-nesticle",
+      "dos-command-console", "dos-command-window", "ntvdmd-live", "strict-dir",
+      "modern-edit-return", "cooked-return", "rapid-relaunch", "retirement-wiring",
+      "nested-window-handoff", "dos-instances", "dos-audio", "dos-routing",
+      "dos-recovery", "dos-batch", "dos-trace"
     ],
     "L2": [
-      "guest-audio", "guest-lfn", "mixed-batch-hooks", "native-worker", "native-monitor",
-      "nested-recovery", "wow-window-lifetime", "wow-messages", "wow-dde", "wow-ole-descriptors",
-      "wow-guest-controls", "wow-native-launch", "wow-sol-options", "wow-controls", "wow-window-borrow",
-      "wow-bitmap", "wow-frontiers", "wow-routing", "wow-forcedos"
+      "guest-audio", "guest-lfn", "mixed-batch-hooks", "native-worker",
+      "native-monitor", "nested-recovery", "wow-window-lifetime", "wow-messages",
+      "wow-dde", "wow-ole-descriptors", "wow-guest-controls", "wow-native-launch",
+      "wow-sol-options", "wow-controls", "wow-window-borrow", "wow-bitmap",
+      "wow-frontiers", "wow-routing", "wow-forcedos"
     ],
-    "L3": [
-      "win101-ntdos", "win203-ntdos"
-    ],
+    "L3": ["win101-ntdos", "win203-ntdos"],
     "L4": [
-      "dos-vdmboot", "win3-vdmboot-modes", "win30-vdmboot-windowed-editors", "win31-vdmboot-windowed-editors", "win32-vdmboot-windowed-editors",
-      "patch-relocation"
-    ],
-    "Host": [
-      "guest-media", "host-contracts", "package-stage", "library-boundary", "console-input-batch",
-      "ntvdm-export-ordinals", "native-gui", "version-negatives", "interactive-relaunch", "session-isolation",
-      "rpc", "Console-native", "Window-native", "host-tools", "host-retirement",
-      "host-handoff", "host-batch"
+      "dos-vdmboot", "win3-vdmboot-modes", "win30-vdmboot-windowed-editors", "win31-vdmboot-windowed-editors",
+      "win32-vdmboot-windowed-editors", "patch-relocation"
     ]
   },
   "gates": {
@@ -57,15 +44,8 @@
     "dos-recovery": ["private-desktop"],
     "dos-batch": ["private-desktop"],
     "dos-trace": ["private-desktop"],
-    "Console-native": ["private-desktop"],
-    "Window-native": ["private-desktop"],
-    "host-tools": ["private-desktop"],
-    "host-retirement": ["private-desktop"],
-    "host-handoff": ["private-desktop"],
-    "host-batch": ["private-desktop"],
     "wow-routing": ["private-desktop"],
     "wow-forcedos": ["private-desktop"],
-
     "dos-vdmboot": ["private-desktop"],
     "win101-ntdos": ["private-desktop"],
     "win203-ntdos": ["private-desktop"],
@@ -76,9 +56,6 @@
     "win95-vdmboot-windowed-editors": ["private-desktop", "wave-output", "midi-output"],
     "win98-vdmboot-windowed-editors": ["private-desktop", "wave-output"],
     "winme-vdmboot-windowed-editors": ["private-desktop", "wave-output"],
-    "guest-media": [],
-    "host-contracts": [],
-    "package-stage": [],
     "guest-lfn": ["private-desktop"],
     "guest-audio": ["private-desktop", "wave-output", "midi-output"],
     "wow-window-lifetime": ["private-desktop"],
@@ -89,16 +66,12 @@
     "wow-native-launch": ["private-desktop"],
     "wow-sol-options": ["private-desktop"],
     "unit-tests": [],
-    "library-boundary": [],
     "wow-controls": ["private-desktop"],
     "wow-window-borrow": ["private-desktop"],
     "wow-bitmap": ["private-desktop"],
-    "console-input-batch": ["private-desktop"],
-    "ntvdm-export-ordinals": [],
     "wow-frontiers": ["private-desktop"],
     "dos-command-console": ["private-desktop"],
     "dos-command-window": ["private-desktop"],
-    "rpc": ["private-desktop"],
     "native-monitor": ["private-desktop"],
     "ntvdmd-live": ["private-desktop"],
     "dos-redirector-netapi": ["private-desktop"],
@@ -108,24 +81,40 @@
     "mixed-batch-hooks": ["private-desktop"],
     "native-worker": ["private-desktop"],
     "nested-recovery": ["private-desktop"],
-    "native-gui": ["private-desktop"],
-    "version-negatives": [],
     "strict-dir": ["private-desktop"],
     "modern-edit-return": ["private-desktop"],
     "cooked-return": ["private-desktop"],
     "rapid-relaunch": ["private-desktop"],
-    "interactive-relaunch": ["private-desktop"],
-    "session-isolation": ["private-desktop"],
     "retirement-wiring": ["private-desktop"],
     "keyb-tsr-exit": ["private-desktop"],
     "nested-window-handoff": ["private-desktop"],
     "dos4gw-nesticle": ["private-desktop"]
   },
   "capabilityExamples": [
-    {"scope":"Private-desktop observer GUI, DOS console, mouse, keyboard, CAF, fullscreen, focus and window tests", "requirements":["private-desktop"], "condition":"A private desktop is not an active input desktop; no blanket RDP requirement."},
-    {"scope":"Shared-desktop or actual system pointer/foreground input tests", "requirements":["input-desktop"], "condition":"Includes GetCursorPos/SetCursorPos/SendInput and explicitly selected shared interactive modes."},
-    {"scope":"verify-wow-clipboard-transfer.mjs --shared-clipboard and real delayed-rendering clipboard tests", "requirements":["input-desktop","clipboard"], "condition":"Private-desktop rejection/contract tests intentionally do not require Clipboard access."},
-    {"scope":"verify-win16-shell-hook-probe.mjs media/dosaudio and audio_output_observer", "requirements":["wave-output"], "condition":"MIDI playback additionally needs midi-output; the audio witness uses the default render mix format and Windows process loopback (build 20348 or newer) for the private guest worker."},
-    {"scope":"Pure unit, source/ABI, manifest, build and configuration-generation tests", "requirements":[], "condition":"No active-desktop requirement unless the test explicitly invokes an interactive provider."}
+    {
+      "scope": "Private-desktop observer GUI, DOS console, mouse, keyboard, CAF, fullscreen, focus and window tests",
+      "requirements": ["private-desktop"],
+      "condition": "A private desktop is not an active input desktop; no blanket RDP requirement."
+    },
+    {
+      "scope": "Shared-desktop or actual system pointer/foreground input tests",
+      "requirements": ["input-desktop"],
+      "condition": "Includes GetCursorPos/SetCursorPos/SendInput and explicitly selected shared interactive modes."
+    },
+    {
+      "scope": "verify-wow-clipboard-transfer.mjs --shared-clipboard and real delayed-rendering clipboard tests",
+      "requirements": ["input-desktop", "clipboard"],
+      "condition": "Private-desktop rejection/contract tests intentionally do not require Clipboard access."
+    },
+    {
+      "scope": "verify-win16-shell-hook-probe.mjs media/dosaudio and audio_output_observer",
+      "requirements": ["wave-output"],
+      "condition": "MIDI playback additionally needs midi-output; the audio witness uses the default render mix format and Windows process loopback (build 20348 or newer) for the private guest worker."
+    },
+    {
+      "scope": "Pure unit, source/ABI, manifest, build and configuration-generation tests",
+      "requirements": [],
+      "condition": "No active-desktop requirement unless the test explicitly invokes an interactive provider."
+    }
   ]
 }

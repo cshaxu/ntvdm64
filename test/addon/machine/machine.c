@@ -91,7 +91,7 @@ void machine_call32(uc_engine *cpu, uint32_t entry)
     CHECK(machine_reg(cpu, UC_X86_REG_ESP) == stack + 4);
 }
 
-int wmain(int argc, wchar_t **argv)
+static void run_case(int argc, wchar_t **argv)
 {
     machine_bytes payload, original = {0};
     CHECK(argc >= 3);
@@ -135,5 +135,21 @@ int wmain(int argc, wchar_t **argv)
     else run_ios(payload);
     lib_release(original.data);
     lib_release(payload.data);
+}
+
+int wmain(int argc, wchar_t **argv)
+{
+    if (argc > 1 && !wcscmp(argv[1], L"--batch")) {
+        LARGE_INTEGER frequency, start, end;
+        CHECK(argc >= 4 && argc % 2 == 0 && QueryPerformanceFrequency(&frequency));
+        for (int i = 2; i < argc; i += 2) {
+            /* Each case opens a new guest. Only the host executable and SDK are shared. */
+            wchar_t *args[] = {argv[0], argv[i], argv[i + 1], NULL};
+            CHECK(QueryPerformanceCounter(&start));
+            run_case(3, args);
+            CHECK(QueryPerformanceCounter(&end));
+            printf("\t%lld\n", (end.QuadPart - start.QuadPart) * 1000 / frequency.QuadPart);
+        }
+    } else run_case(argc, argv);
     return 0;
 }

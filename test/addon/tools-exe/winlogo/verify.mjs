@@ -7,8 +7,9 @@ import { bitmap, stream } from './fixture.mjs';
 export async function winlogo(argv, remaining) {
     const { Tool, Output } = fixtureOptions(['Tool', 'Output'], [], argv);
     const out = freshEvidence('Output', ['--output', Output]), rows = [];
+    const source = path.join(out, 'source.io');
     async function check(name, input, expected, existing) {
-        const source = path.join(out, name + '.io'), output = path.join(out, name + '.bmp');
+        const output = path.join(out, name + '.bmp');
         fs.writeFileSync(source, input);
         if (existing) fs.writeFileSync(output, existing);
         const capture = {};
@@ -19,18 +20,19 @@ export async function winlogo(argv, remaining) {
         else assert(!fs.existsSync(output), 'Failed extraction left output: ' + name);
         rows.push({name, exit:r.exit});
     }
+    const image = bitmap(), padded = bitmap(2);
     for (const distance of [0, 1, 65, 321]) {
-        const b = bitmap(distance ? 2 : 0);
+        const b = distance ? padded : image;
         await check('distance-' + distance, stream(b, distance, true), b);
     }
-    const good = stream(bitmap()), marker = Buffer.from('keep');
+    const good = stream(image), marker = Buffer.from('keep');
     await check('existing-output', good, null, marker);
     // Split the BMP header across two independently compressed records.
-    const cm = stream(Buffer.concat([Buffer.alloc(49144), bitmap(), Buffer.alloc(12)]), 1, false, true);
-    await check('cm-spanning', cm, bitmap());
-    await check('cm-raw-prefix', Buffer.concat([Buffer.from([67,77,0,2,0,42,43]), cm.subarray(2)]), bitmap());
+    const cm = stream(Buffer.concat([Buffer.alloc(49144), image, Buffer.alloc(12)]), 1, false, true);
+    await check('cm-spanning', cm, image);
+    await check('cm-raw-prefix', Buffer.concat([Buffer.from([67,77,0,2,0,42,43]), cm.subarray(2)]), image);
     await check('cm-truncated', cm.subarray(0, -1));
-    await check('cm-ambiguous', stream(Buffer.concat([bitmap(), bitmap()]), 1, false, true));
+    await check('cm-ambiguous', stream(Buffer.concat([image, image]), 1, false, true));
     await check('mixed-duplicate', Buffer.concat([good, cm]));
     const corrupt = Buffer.from(cm);
     corrupt[10] = 2;
@@ -44,15 +46,15 @@ export async function winlogo(argv, remaining) {
     await check('duplicate', Buffer.concat([good, good]));
     for (const [name, offset, value] of [['width',18,321],['compression',30,1],['small-bfsize',2,129077],
         ['large-bfsize',2,129079],['offset',10,1079],['image-size',34,127999],['colors',46,257]]) {
-        const b = bitmap(); b.writeUInt32LE(value, offset); await check(name, stream(b));
+        const b = Buffer.from(image); b.writeUInt32LE(value, offset); await check(name, stream(b));
     }
     const bad = Buffer.from(good), ds = bad.indexOf('DS');
     bad[ds + 4] = 0; // A zero-distance backreference cannot precede any output.
     await check('zero-distance', bad);
     const invalidExtent = Buffer.from(good); invalidExtent.writeUInt16LE(0xffff, ds - 4);
     await check('invalid-block-extent', invalidExtent);
-    for (const [name, bytes, exit] of [['me', bitmap(), 0], ['padded', bitmap(2), 0],
-        ['partial', bitmap().subarray(0, 129077), 2], ['missing', null, 1]]) {
+    for (const [name, bytes, exit] of [['me', image, 0], ['padded', padded, 0],
+        ['partial', image.subarray(0, 129077), 2], ['missing', null, 1]]) {
         const input = path.join(out, name + '.sys');
         if (bytes) fs.writeFileSync(input, bytes);
         const capture = {};

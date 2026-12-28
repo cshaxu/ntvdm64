@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 
-const tiers = ['L0', 'L1', 'L2', 'L3', 'L4', 'L5', 'Host'];
+const tiers = ['L0', 'L1', 'L2', 'L3', 'L4', 'L5'];
 
 function pool(limit, planned, observe) {
     const maximum = planned ? 4 : 8;
@@ -17,7 +17,8 @@ function pool(limit, planned, observe) {
     }
     function dispatch() {
         pending = undefined;
-        if (planned) waiting.sort((a, b) => a.level - b.level || a.order - b.order);
+        if (planned) waiting.sort((a, b) => a.level - b.level || a.order - b.order ||
+            (a.priority ?? 0) - (b.priority ?? 0));
         while (free && waiting.length) {
             const index = waiting.findIndex(job => job.slots <= free && !held.has(job.resource));
             if (index < 0) break;
@@ -28,11 +29,11 @@ function pool(limit, planned, observe) {
         }
     }
     return async job => {
-        const { slots, resource, level, order } = job;
+        const { slots, resource, level, order, priority } = job;
         assert(Number.isInteger(slots) && slots >= 1 && slots <= limit);
         observe?.(job, 'ready');
         await new Promise(start => {
-            waiting.push({ slots, resource, level, order, start });
+            waiting.push({ slots, resource, level, order, priority, start });
             request();
         });
         let owns = Boolean(resource);
@@ -76,6 +77,10 @@ function topology(jobs) {
         if (node.dependencies) return node;
         assert(!node.visiting, 'Dependency cycle at ' + id);
         node.visiting = true;
+        if (node.milestone) {
+            assert(!node.dependsOn.length && node.milestone.ready, 'Invalid milestone: ' + id);
+            node.producer = visit(node.milestone.from);
+        }
         node.dependencies = node.dependsOn.map(visit);
         ordered.push(node);
         return node;
@@ -104,10 +109,24 @@ async function group(node, reserve) {
 
 export async function runGatePlan(jobs, limit = 4, observe) {
     const reserve = pool(limit, true, observe);
+    return runGraph(jobs, node => node.group ? group(node, reserve) : reserve(node));
+}
+
+// Subgraphs share the enclosing gate's leases. A coordinator waiting for
+// a build milestone never occupies a slot.
+export async function runGraph(jobs, execute) {
     const ordered = topology(jobs);
     for (const node of ordered) {
-        node.done = Promise.all(node.dependencies.map(dep => dep.done))
-            .then(() => node.group ? group(node, reserve) : reserve(node));
+        if (node.producer) {
+            // A producer can publish a result before its own tests finish.
+            // Failure or exit without the result must unblock every waiter.
+            node.done = Promise.race([node.milestone.ready, node.producer.done.then(() => {
+                throw Error('Missing milestone: ' + node.id);
+            })]);
+        } else {
+            node.done = Promise.all(node.dependencies.map(dep => dep.done))
+                .then(inputs => execute(node, ...inputs));
+        }
     }
     const results = await Promise.allSettled(ordered.map(node => node.done));
     const errors = new Set(results.filter(r => r.status === 'rejected').map(r => r.reason));

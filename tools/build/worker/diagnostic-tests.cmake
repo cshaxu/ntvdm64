@@ -169,6 +169,5 @@ get_property(images GLOBAL PROPERTY diagnostic_images)
 add_custom_target(worker-diagnostics DEPENDS ${images})
 
 add_custom_target(win101-control-fixtures DEPENDS
-  "${CMAKE_BINARY_DIR}/frontend-request-client-test.exe"
   "${CMAKE_BINARY_DIR}/broker-frontend-bootstrap-test.exe"
   "${CMAKE_BINARY_DIR}/native-gui-startup-probe.exe")

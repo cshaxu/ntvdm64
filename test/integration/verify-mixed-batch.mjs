@@ -26,8 +26,8 @@ for (let index = 0; index < argv.length; ++index) {
         named.push(option, values.join(','));
     } else named.push(option, argv[++index]);
 }
-const input = fixtureOptions(['RuntimeRoot', 'Observer', 'Probe32', 'Probe64', 'GuestFixture', 'LogRoot'],
-    ['Gui32', 'Gui64', 'PifBuilder', 'WindowObserver', 'Cases', 'Shells', 'Modes'], named);
+const input = fixtureOptions(['RuntimeRoot', 'Observer', 'Probe64', 'LogRoot'],
+    ['Probe32', 'GuestFixture', 'Gui32', 'Gui64', 'PifBuilder', 'WindowObserver', 'Cases', 'Shells', 'Modes'], named);
 function selection(text, allowed, fallback = allowed) {
     const selected = text === undefined ? fallback : text.split(',').map(value => allowed.find(item =>
         item.toLowerCase() === value.toLowerCase()));
@@ -49,18 +49,21 @@ const pif = input.PifBuilder ?? path.join(repo, 'assets/release/PIF.EXE');
 assert(!cases.includes('Wow') || reader, 'WOW BAT needs actual private-desktop window observation');
 requirePrivateDesktop(observer, out('environment.txt'));
 
-assert.equal(machine(input.Probe32), 0x14c);
+const dos = cases.includes('Mixed') || cases.includes('Search');
+const cui32 = dos || cases.includes('Native');
+if (cui32) assert.equal(machine(input.Probe32), 0x14c);
 assert.equal(machine(input.Probe64), 0x8664);
 if (cases.includes('Native')) {
     assert(input.Gui32 && input.Gui64, 'Native requires both GUI probe widths');
     assert.equal(machine(input.Gui32), 0x14c);
     assert.equal(machine(input.Gui64), 0x8664);
 }
-const templates = Object.fromEntries(['mixed_batch.bat', 'mixed_batch_child.bat', 'mixed_batch_native.bat',
-    'mixed_batch_search.bat', 'mixed_batch_wow.bat'].map(name => [name,
-    read(path.join(repo, 'test/integration/mixed-batch', name))]));
-writeJson(out('inputs.json'), { ObserverHash: hashFile(observer), Probe32Hash: hashFile(input.Probe32),
-    Probe64Hash: hashFile(input.Probe64), GuestHash: hashFile(input.GuestFixture), Typeahead: typeahead, Templates: templates });
+const batchFile = name => name === 'Mixed' ? 'mixed_batch.bat' : 'mixed_batch_' + name.toLowerCase() + '.bat';
+const files = cases.map(batchFile);
+if (cases.includes('Mixed')) files.push('mixed_batch_child.bat');
+const templates = Object.fromEntries(files.map(name => [name, read(path.join(repo, 'test/integration/mixed-batch', name))]));
+writeJson(out('inputs.json'), { ObserverHash: hashFile(observer), Probe32Hash: cui32 ? hashFile(input.Probe32) : null,
+    Probe64Hash: hashFile(input.Probe64), GuestHash: dos ? hashFile(input.GuestFixture) : null, Typeahead: typeahead, Templates: templates });
 writeJson(out('harness.json'), { RunnerHash: hashFile(fileURLToPath(import.meta.url)),
     CheckerHash: hashFile(fileURLToPath(new URL('../support/batch-journal.mjs', import.meta.url))),
     Gui32Hash: input.Gui32 ? hashFile(input.Gui32) : null, Gui64Hash: input.Gui64 ? hashFile(input.Gui64) : null,
@@ -90,7 +93,10 @@ try {
         saveRuntimeManifest(runtime, out('stage-manifest.json'));
         const fixture = path.join(runtime, 'tests/S7');
         fs.mkdirSync(fixture, { recursive: true });
-        const authored = { 'P32.EXE': input.Probe32, 'P64.EXE': input.Probe64, 'G7.COM': input.GuestFixture, 'PICK.EXE': input.Probe32 };
+        const authored = { 'P64.EXE': input.Probe64 };
+        if (cui32) authored['P32.EXE'] = input.Probe32;
+        if (dos) authored['G7.COM'] = input.GuestFixture;
+        if (cases.includes('Search')) authored['PICK.EXE'] = input.Probe32;
         if (cases.includes('Native')) Object.assign(authored, { 'G32.EXE': input.Gui32, 'G64.EXE': input.Gui64 });
         for (const [name, file] of Object.entries(authored)) fs.copyFileSync(file, path.join(fixture, name));
         const member = name => path.join(fixture, name);
@@ -165,7 +171,7 @@ try {
                         // a new command context. CMD additionally carries 19 across prompts.
                         const previous = shell !== 'COMMAND' && name === 'Search' && group.length > 1
                             ? '@if errorlevel 20 goto fail\r\n@if not errorlevel 19 goto fail\r\n' : '';
-                        writeBatch(name === 'Mixed' ? 'mixed_batch.bat' : 'mixed_batch_' + name.toLowerCase() + '.bat', main, previous);
+                        writeBatch(batchFile(name), main, previous);
                         if (name === 'Mixed') writeBatch('mixed_batch_child.bat', values.CHILD);
                     }
                     const native = shell !== 'COMMAND';

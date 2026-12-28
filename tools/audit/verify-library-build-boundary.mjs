@@ -60,7 +60,14 @@ export function verifyBoundary(graph, products, ninja = readNinja) {
     };
     const adapterIncludes = ['include', 'xp-abi', 'wow'].map(name => canonical(path.join(src, 'compat', name)));
     const read = (tool, targets) => ninja(directory, tool, targets).replaceAll('\\', '/').split(/\r?\n/);
-    const resolve = value => canonical(path.resolve(directory, value.trim().replace(/^"|"$/g, '')));
+    // Compiler dependency lists repeat the same SDK headers for each object.
+    // Re-evaluate permissions for every owner, cache paths only within this graph.
+    const resolved = new Map();
+    function resolve(value) {
+        if (!resolved.has(value))
+            resolved.set(value, canonical(path.resolve(directory, value.trim().replace(/^"|"$/g, ''))));
+        return resolved.get(value);
+    }
 
     const commands = read('commands', products);
     const shared = arch === 'x64' && component !== 'win32';

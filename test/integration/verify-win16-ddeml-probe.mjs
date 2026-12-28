@@ -8,38 +8,26 @@ import { buildFixture, fixtureOptions, freshEvidence, hashFile, repo, runOwned, 
 import { saveRuntimeManifest, withPhysicalRuntimeStage } from './observation/runtime-package.mjs';
 import { logonEnvironmentVariables } from './observation/logon-environment.mjs';
 
-const { PackageRoot, Observer, BuildRoot, DdemlImage, ExpectedDdemlSha256, Case = 'init',
-    SelfCallbackControl = '0', WindowWordControl = '0' } = fixtureOptions(
-    ['PackageRoot', 'Observer', 'BuildRoot', 'DdemlImage', 'ExpectedDdemlSha256'], ['Case', 'SelfCallbackControl', 'WindowWordControl']);
-const kind = Case.toLowerCase();
-const register = kind === 'register';
-assert(register || kind === 'init', 'Unknown DDEML probe case');
-for (const flag of [SelfCallbackControl, WindowWordControl]) assert(flag === '0' || (register && flag === '1'), 'Callback/window controls require register');
-const self = SelfCallbackControl === '1';
-const words = WindowWordControl === '1';
+const { PackageRoot, Observer, BuildRoot, DdemlImage, ExpectedDdemlSha256 } =
+    fixtureOptions(['PackageRoot', 'Observer', 'BuildRoot', 'DdemlImage', 'ExpectedDdemlSha256']);
 const expectedHash = ExpectedDdemlSha256.toUpperCase();
 assert.match(expectedHash, /^[A-F0-9]{64}$/);
 const dll = fs.realpathSync(DdemlImage);
 const observer = fs.realpathSync(Observer);
 assert.equal(hashFile(dll), expectedHash, 'Original DDEML input differs');
-const out = freshEvidence('BuildRoot', ['--build-root', BuildRoot]);
-const file = name => path.join(out, name);
-const probe = register ? 'DDREG' : 'DDINIT';
-const variant = (words ? 'DDWORD' : probe) + (self ? '-self' : '');
-const prepared = file('prepared');
-const guestImage = path.join(prepared, probe + '.EXE');
-const source = path.join(repo, 'test/integration/observation', 'win16_ddeml_' + (words ? 'window_word' : kind) + '_probe.asm');
+const root = freshEvidence('BuildRoot', ['--build-root', BuildRoot]);
+const shared = name => path.join(root, name);
 const cache = path.join(repo, 'build/.ninja/fixtures-x86/guest-probes/win16');
 const userenv = path.join(repo, 'build/.ninja/fixtures-x64/logon-environment.exe');
 const witnessNames = ['DPRE.BIN', 'DPOST.BIN', 'DSTAGE.BIN', 'DINIT.BIN', 'DREG.BIN'];
 
 function receipt(name, inputs) {
     const csv = item => '"' + item.replaceAll('"', '""') + '"';
-    fs.writeFileSync(file(name), ['"Algorithm","Hash","Path"', ...inputs.map(input =>
+    fs.writeFileSync(name, ['"Algorithm","Hash","Path"', ...inputs.map(input =>
         ['SHA256', hashFile(input), input].map(csv).join(',')), ''].join('\n'));
 }
 
-async function run(name, executable, args, timeout, env) {
+async function run(file, name, executable, args, timeout, env) {
     const started = await runOwned(executable, args, {
         stdout: file(name + '.out'), stderr: file(name + '.err'), timeout, env,
         onSpawn: pid => writeJson(file(name + '.process.json'), {
@@ -50,7 +38,7 @@ async function run(name, executable, args, timeout, env) {
     assert.equal(started.exit, 0, name + ' failed');
 }
 
-function validate() {
+function validate(file, register, self, words) {
     const record = fs.readFileSync(file(register ? 'DREG.BIN' : 'DINIT.BIN'));
     const pathOffset = register ? 40 : 26;
     assert.equal(record.length, pathOffset + 260, 'Invalid DDEML guest receipt length');
@@ -81,52 +69,67 @@ function validate() {
         'DDEML registration lifecycle differs');
 }
 
-try {
-    const script = fileURLToPath(import.meta.url);
-    const assembler = recordProbeTools(out);
-    const built = await buildFixture(['x86', 'win16-probes'], { stdout: file('assemble.out'), stderr: file('assemble.err') });
-    assert.equal(built.exit, 0, 'DDEML guest probe build failed');
-    fs.mkdirSync(prepared);
-    copyProbeInputs(prepared, [path.join(cache, variant + '.EXE'), probe + '.EXE', dll, 'DDEML.DLL']);
-    receipt('inputs.csv', [source, script, observer, assembler, guestImage, dll]);
-    const reader = await buildFixture(['x64', 'logon-environment'], { stdout: file('environment-build.out'), stderr: file('environment-build.err') });
-    assert.equal(reader.exit, 0, 'Current-token environment probe build failed');
-    receipt('environment-inputs.csv', [userenv, path.join(repo, 'test/integration/observation/logon-environment.mjs')]);
-    const user = await logonEnvironmentVariables(userenv, file('environment-process.json'));
-    await withPhysicalRuntimeStage(PackageRoot, observer, async (stage, binary) => {
-        const tests = path.join(stage, 'tests');
-        saveRuntimeManifest(stage, file('manifest.json'));
-        receipt('runtime-inputs.csv', fs.readdirSync(binary, { withFileTypes: true }).filter(entry => entry.isFile())
-            .map(entry => path.join(binary, entry.name)));
-        const env = { ...user, TEMP: stage, TMP: stage, ...privateDesktop,
-            MVDM_WOW_DISPATCH_TRACE_PATH: file('dispatch.txt'), MVDM_WOW_WINDOW_TRACE_PATH: file('windows.txt') };
-        try {
-            await run('observer', observer, [path.join(binary, 'run16.exe'), tests, file('observer.txt'), '--wait',
-                path.join(tests, probe + '.EXE'), '--observation-timeout-ms', '45000'], 55000, env);
-        } finally {
-            for (const witness of witnessNames) {
-                const input = path.join(tests, witness);
-                if (fs.existsSync(input)) fs.copyFileSync(input, file(witness));
+const script = fileURLToPath(import.meta.url);
+const assembler = recordProbeTools(root);
+const built = await buildFixture(['x86', 'win16-probes'], { stdout: shared('assemble.out'), stderr: shared('assemble.err') });
+assert.equal(built.exit, 0, 'DDEML guest probe build failed');
+const reader = await buildFixture(['x64', 'logon-environment'], { stdout: shared('environment-build.out'), stderr: shared('environment-build.err') });
+assert.equal(reader.exit, 0, 'Current-token environment probe build failed');
+receipt(shared('environment-inputs.csv'), [userenv, path.join(repo, 'test/integration/observation/logon-environment.mjs')]);
+const user = await logonEnvironmentVariables(userenv, shared('environment-process.json'));
+
+// Share immutable inputs only. Each case starts with a fresh worker and witnesses.
+for (const variant of ['DDINIT', 'DDREG', 'DDREG-self', 'DDWORD', 'DDWORD-self']) {
+    const register = variant !== 'DDINIT';
+    const words = variant.startsWith('DDWORD');
+    const self = variant.endsWith('-self');
+    const probe = register ? 'DDREG' : 'DDINIT';
+    const kind = words ? 'window_word' : register ? 'register' : 'init';
+    const source = path.join(repo, 'test/integration/observation', 'win16_ddeml_' + kind + '_probe.asm');
+    const out = shared(variant);
+    fs.mkdirSync(out);
+    const file = name => path.join(out, name);
+    const prepared = file('prepared');
+    const guestImage = path.join(prepared, probe + '.EXE');
+    try {
+        fs.mkdirSync(prepared);
+        copyProbeInputs(prepared, [path.join(cache, variant + '.EXE'), probe + '.EXE', dll, 'DDEML.DLL']);
+        receipt(file('inputs.csv'), [source, script, observer, assembler, guestImage, dll]);
+        await withPhysicalRuntimeStage(PackageRoot, observer, async (stage, binary) => {
+            const tests = path.join(stage, 'tests');
+            saveRuntimeManifest(stage, file('manifest.json'));
+            receipt(file('runtime-inputs.csv'), fs.readdirSync(binary, { withFileTypes: true }).filter(entry => entry.isFile())
+                .map(entry => path.join(binary, entry.name)));
+            const env = { ...user, TEMP: stage, TMP: stage, ...privateDesktop,
+                MVDM_WOW_DISPATCH_TRACE_PATH: file('dispatch.txt'), MVDM_WOW_WINDOW_TRACE_PATH: file('windows.txt') };
+            try {
+                await run(file, 'observer', observer, [path.join(binary, 'run16.exe'), tests, file('observer.txt'), '--wait',
+                    path.join(tests, probe + '.EXE'), '--observation-timeout-ms', '45000'], 55000, env);
+            } finally {
+                for (const witness of witnessNames) {
+                    const input = path.join(tests, witness);
+                    if (fs.existsSync(input)) fs.copyFileSync(input, file(witness));
+                }
             }
-        }
-        if (words) {
-            const pre = fs.readFileSync(file('DPRE.BIN'));
-            assert.equal(pre.length, 300, 'Invalid pre-registration receipt');
-            assert.equal(pre.toString('ascii', 0, 4), 'DDR1', 'Invalid pre-registration signature');
-            const row = { window: pre.readUInt16LE(32), windowWord: pre.readUInt16LE(34), instance: pre.readUInt32LE(10) };
-            writeJson(file('window-word.json'), row);
-            assert(row.window && row.windowWord && row.windowWord === (row.instance & 0xffff),
-                'DMGClass window word must contain the low word of the live DDEML instance');
-        }
-        const observed = fs.readFileSync(file('observer.txt'), 'utf8');
-        assert.match(observed, /^result=exited\r?$/m, 'Guest/launcher did not exit');
-        assert.match(observed, /^exit=0x00000000\r?$/m, 'Guest/launcher exit was nonzero');
-        validate();
-    }, { testFiles: [guestImage, path.join(prepared, 'DDEML.DLL')], retireOwnedUsers: true });
-    fs.writeFileSync(file('exit.txt'), '0\n');
-    console.log('PASS DDEML ' + variant);
-} catch (error) {
-    fs.writeFileSync(file('failure.txt'), error.stack + '\n');
-    fs.writeFileSync(file('exit.txt'), '1\n');
-    throw error;
+            if (words) {
+                const pre = fs.readFileSync(file('DPRE.BIN'));
+                assert.equal(pre.length, 300, 'Invalid pre-registration receipt');
+                assert.equal(pre.toString('ascii', 0, 4), 'DDR1', 'Invalid pre-registration signature');
+                const row = { window: pre.readUInt16LE(32), windowWord: pre.readUInt16LE(34), instance: pre.readUInt32LE(10) };
+                writeJson(file('window-word.json'), row);
+                assert(row.window && row.windowWord && row.windowWord === (row.instance & 0xffff),
+                    'DMGClass window word must contain the low word of the live DDEML instance');
+            }
+            const observed = fs.readFileSync(file('observer.txt'), 'utf8');
+            assert.match(observed, /^result=exited\r?$/m, 'Guest/launcher did not exit');
+            assert.match(observed, /^exit=0x00000000\r?$/m, 'Guest/launcher exit was nonzero');
+            validate(file, register, self, words);
+        }, { testFiles: [guestImage, path.join(prepared, 'DDEML.DLL')], retireOwnedUsers: true });
+        fs.writeFileSync(file('exit.txt'), '0\n');
+        console.log('PASS DDEML ' + variant);
+    } catch (error) {
+        fs.writeFileSync(file('failure.txt'), error.stack + '\n');
+        fs.writeFileSync(file('exit.txt'), '1\n');
+        throw error;
+    }
 }

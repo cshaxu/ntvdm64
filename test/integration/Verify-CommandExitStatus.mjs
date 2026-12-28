@@ -30,6 +30,9 @@ function commandCases(root, banner) {
         { name: 'native-zero', text: 'ver\rexit\r', code: 0, markers: [nativeVer] },
         { name: 'missing', text: 'missing\rver\rexit\r', code: 0, markers: [resolutionFailure, nativeVer], expectedGuestError: true },
         { name: 'native-seven', args: invokeNative('D7.CMD'), code: 0, markers: ['S10_DIRECT_SEVEN'] },
+        // Same command, bypassing COMMAND.COM. Only the direct route returns 7.
+        // This noninteractive control never selects a Window input route.
+        { name: 'direct-seven', args: ['cmd.exe', '/c', test('D7.CMD')], code: 7, markers: ['S10_DIRECT_SEVEN'] },
         { name: 'native-streams', args: invokeNative('STREAM.CMD'), code: 0, markers: ['S10_STDOUT', 'S10_STDERR'] },
         { name: 'native-eof', args: invokeNative('EOF.CMD'), code: 0, markers: ['S10_EOF'] },
         { name: 'mem', text: 'mem\rexit\r', code: 1, markers: [mem] },
@@ -42,7 +45,6 @@ function commandCases(root, banner) {
         { name: 'command-c', args: ['COMMAND.COM', '/c', 'ver'], code: 0, markers: [dosVer] },
         { name: 'guest-seven', args: [test('G7.COM')], code: 7, markers: ['S10_GUEST_SEVEN'] },
         { name: 'command-c-mem', args: ['COMMAND.COM', '/c', 'MEM.EXE'], code: 0, markers: [mem] },
-        { name: 'direct-seven', supplemental: true, args: ['cmd.exe', '/c', test('D7.CMD')], code: 7, markers: ['S10_DIRECT_SEVEN'] },
         { name: 'edit', edit: true, code: 1, markers: [mem] },
         { name: 'nested-mem-typeahead', supplemental: true, text: 'command\rcommand\rmem\rexit\rmem\rexit\rmem\rexit\r',
             lineDelay: 0, code: 1, markers: [mem], witnesses: ['mem', 'mem', 'mem'], witnessLines: [3, 5, 7] },

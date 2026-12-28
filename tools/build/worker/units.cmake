@@ -115,7 +115,7 @@ worker_group("broker-owners" "base-srv-client.lib" "base-srv-server.lib" "base-s
 worker_unit("obj/tests/base_reservation_test.obj" "${NTVDM_REPO}/test/ntsrv-exe/service/base_reservation_test.c" "${profile_43}")
 worker_link("basesrv-reservation-test.exe" "/nologo /out:$out" "advapi32.lib libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib"
   INPUTS "obj/tests/base_reservation_test.obj" "base-srv-bindings.lib" "common-base-srv-bindings.lib" "broker-transport.lib" "common-base-srv-transport.lib" "common-root.lib" "common-rpc.lib" "lib-rpc.lib" "lib-pipe.lib" "lib-process-observation.lib" "lib-file.lib" "common-codec.lib" "common-console.lib" "lib-process-launch.lib" "lib-handle.lib")
-worker_unit("obj/tests/base_service_reservation_test.obj" "${NTVDM_REPO}/test/integration/ntsrv/base_service_reservation_test.c" "${profile_44}")
+worker_unit("obj/tests/base_service_reservation_test.obj" "${NTVDM_REPO}/test/ntsrv-exe/service/base_service_reservation_test.c" "${profile_44}")
 worker_unit("obj/tests/system_classifier.obj" "${NTVDM_REPO}/test/nthook-dll/system_classifier_test.c" "${profile_61}")
 worker_link("system-classifier-test.exe" "/nologo /out:$out" "ntdll.lib kernel32.lib user32.lib advapi32.lib legacy_stdio_definitions.lib libcmt.lib libvcruntime.lib libucrt.lib"
   INPUTS "obj/tests/system_classifier.obj" "obj/nthook32/classification.obj" "obj/common/native_image.obj")
@@ -132,7 +132,7 @@ worker_unit("obj/tests/original_server_lifecycle.obj" "${NTVDM_REPO}/test/integr
 worker_link("original-server-lifecycle-test.exe" "/nologo /out:$out" "onecore.lib ntdll.lib kernel32.lib user32.lib advapi32.lib legacy_stdio_definitions.lib libcmt.lib libvcruntime.lib libucrt.lib"
   INPUTS "obj/tests/original_server_lifecycle.obj" "base-srv-server.lib" "base-srv-client.lib" "base-srv-bindings.lib" "common-base-srv-bindings.lib" "broker-transport.lib" "common-base-srv-transport.lib" "common-root.lib" "common-rpc.lib" "lib-rpc.lib" "lib-pipe.lib" "lib-process-observation.lib" "lib-file.lib" "common-codec.lib" "common-console.lib" "lib-process-observation.lib" "lib-process-launch.lib" "lib-handle.lib")
 worker_group("broker-original-fixtures" "system-classifier-test.exe" "original-server-lifecycle-test.exe")
-worker_unit("obj/tests/base_service_fixture.obj" "${NTVDM_REPO}/test/integration/ntsrv/base_service_fixture.c" "${profile_44}")
+worker_unit("obj/tests/base_service_fixture.obj" "${NTVDM_REPO}/test/ntsrv-exe/service/base_service_fixture.c" "${profile_44}")
 worker_link("basesrv-service-reservation-test.exe" "/nologo /out:$out" "ntdll.lib kernel32.lib pathcch.lib user32.lib advapi32.lib legacy_stdio_definitions.lib libcmt.lib libvcruntime.lib libucrt.lib"
   INPUTS "obj/tests/base_service_reservation_test.obj" "obj/tests/base_service_fixture.obj" "base-srv-server.lib" "base-srv-bindings.lib" "common-base-srv-bindings.lib" "broker-transport.lib" "common-base-srv-transport.lib" "common-root.lib" "common-rpc.lib" "lib-rpc.lib" "lib-pipe.lib" "lib-process-observation.lib" "lib-file.lib" "common-codec.lib" "common-console.lib" "lib-process-observation.lib" "lib-process-launch.lib" "lib-handle.lib")
 worker_unit("obj/tests/native_observation_fixture.obj" "${NTVDM_REPO}/test/integration/ntsrv/native_observation_fixture.c" "${profile_44}")
@@ -249,8 +249,8 @@ worker_archive("common-rpc.lib"
 worker_unit("obj/tests/common_management.obj" "${NTVDM_REPO}/test/common/rpc/management_test.c" "${profile_49}" "obj/basesrv/service.h")
 worker_link("common-rpc-management-test.exe" "/nologo /subsystem:console /out:$out" "rpcrt4.lib ntdll.lib kernel32.lib user32.lib advapi32.lib legacy_stdio_definitions.lib libcmt.lib libvcruntime.lib libucrt.lib"
   INPUTS "obj/tests/common_management.obj" "common-rpc.lib" "lib-rpc.lib")
-worker_unit("obj/tests/rpc_interface_query.obj" "${NTVDM_REPO}/test/integration/broker/interface_query_test.c" "${profile_49}")
-worker_link("rpc-interface-query-test.exe" "/nologo /subsystem:console /out:$out" "rpcrt4.lib ntdll.lib kernel32.lib user32.lib advapi32.lib legacy_stdio_definitions.lib libcmt.lib libvcruntime.lib libucrt.lib"
+worker_unit("obj/tests/rpc_interface_query.obj" "${NTVDM_REPO}/test/common/rpc/interface_query_test.c" "${profile_49}")
+worker_link("common-rpc-interface-query-test.exe" "/nologo /subsystem:console /out:$out" "rpcrt4.lib ntdll.lib kernel32.lib user32.lib advapi32.lib legacy_stdio_definitions.lib libcmt.lib libvcruntime.lib libucrt.lib"
   INPUTS "obj/tests/rpc_interface_query.obj" "common-rpc.lib" "lib-rpc.lib")
 worker_unit("obj/common/native_command.obj" "${NTVDM_REPO}/src/common/base-srv/native_command.c" "${profile_49}" "obj/basesrv/service.h")
 worker_unit("obj/common/worker_control.obj" "${NTVDM_REPO}/src/common/base-srv/worker_control.c" "${profile_49}" "obj/basesrv/service.h")
@@ -263,7 +263,10 @@ worker_link("common-base-srv-frontend-client-test.exe" "/nologo /subsystem:conso
 worker_unit("obj/tests/common_native_command.obj" "${NTVDM_REPO}/test/common/base-srv/native_command_test.c" "${profile_49}" "obj/basesrv/service.h")
 worker_link("common-base-srv-native-command-test.exe" "/nologo /subsystem:console /out:$out" "rpcrt4.lib ntdll.lib kernel32.lib user32.lib advapi32.lib legacy_stdio_definitions.lib libcmt.lib libvcruntime.lib libucrt.lib"
   INPUTS "obj/tests/common_native_command.obj" "common-rpc.lib" "lib-rpc.lib")
-worker_group("common-rpc-unit-fixtures" "common-base-srv-frontend-client-test.exe" "common-rpc-management-test.exe"
+worker_unit("obj/tests/common_native_submit.obj" "${NTVDM_REPO}/test/common/base-srv/native_submit_test.c" "${profile_49}" "obj/basesrv/service.h")
+worker_link("common-base-srv-native-submit-test.exe" "/nologo /subsystem:console /opt:ref /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib user32.lib gdi32.lib"
+  INPUTS "obj/tests/common_native_submit.obj" "obj/common/native_submit.obj" "lib-file.lib" "common-codec.lib")
+worker_group("common-rpc-unit-fixtures" "common-base-srv-native-submit-test.exe" "common-base-srv-frontend-client-test.exe" "common-rpc-management-test.exe" "common-rpc-interface-query-test.exe"
   "common-base-srv-native-command-test.exe" "common-base-srv-worker-control-test.exe")
 worker_unit("obj/run16/admission.obj" "${NTVDM_REPO}/src/run16-exe/admission.c" "${profile_49} /Gy")
 worker_unit("obj/tests/run16_launch_options.obj" "${NTVDM_REPO}/test/run16-exe/run16_launch_options_test.c" "${profile_49}")
@@ -436,9 +439,6 @@ worker_link("ntvwm-close-test.exe" "/nologo /subsystem:console /entry:wmainCRTSt
 worker_unit("obj/tests/ntvwm_close_events.obj" "${NTVDM_REPO}/test/ntvwm-exe/ntvwm_close_events_test.c" "${profile_64}")
 worker_link("ntvwm-close-events-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib user32.lib gdi32.lib"
   INPUTS "obj/tests/ntvwm_close_events.obj" "obj/ntvwm/native_publication.obj" "common-console.lib" "lib-pipe.lib" "lib-process-observation.lib")
-worker_unit("obj/tests/frontend_request_client.obj" "${NTVDM_REPO}/test/integration/native-console/frontend_request_client_test.c" "${profile_49}")
-worker_link("frontend-request-client-test.exe" "/nologo /opt:ref /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib user32.lib gdi32.lib"
-  INPUTS "obj/tests/frontend_request_client.obj" "obj/common/native_submit.obj" "obj/ntvwm/native_process.obj" "lib-pipe.lib" "lib-process-observation.lib" "lib-file.lib" "common-codec.lib" "common-console.lib" "lib-process-launch.lib")
 worker_unit("obj/tests/frontend_gui_boundary.obj" "${NTVDM_REPO}/test/integration/native-console/frontend_gui_boundary_test.c" "${profile_49}")
 worker_link("frontend-gui-boundary-test.exe" "/nologo /subsystem:windows /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib"
   INPUTS "obj/tests/frontend_gui_boundary.obj")

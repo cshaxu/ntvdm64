@@ -164,6 +164,10 @@ async function verifyInstructions() {
     }
 
     const fixtureSha256 = hashFile(machine);
+    const payloads = [];
+    function add(name, mode, image, payload, marker) {
+        payloads.push({name, mode, image, payload, marker});
+    }
     for (const [name, family, file, marker] of [
         ['mouse-real', 'mouse101', 'M101TEST.COM', 'MOUSE101-MOCK-36-PASS'],
         ['mouse-reflector', 'mouse30', 'M31TEST.COM', 'M31MOCK:PASS 68 checks'],
@@ -171,12 +175,12 @@ async function verifyInstructions() {
         ['mouse-previous-owner', 'mouse30', 'M31PM.COM', 'M31PM:PASS 71 checks']
     ]) {
         const payload = path.join(repo, 'build/.ninja/addon', family + '-' + file, file);
-        await verifyMachinePayload(name, 'mouse', 'MOUSE.DRV', payload, 'fixture exit=0 ' + marker);
+        add(name, 'mouse', 'MOUSE.DRV', payload, 'fixture exit=0 ' + marker);
     }
     for (const [id, target] of [['w9xfat', 'w9xfat-sys'], ['sftcon', 'sftcon']]) {
         const name = id.toUpperCase();
         const payload = path.join(repo, 'build/.ninja/addon', target, name + '.SYS');
-        await verifyMachinePayload(id + '-device-request', id, name + '.SYS', payload,
+        add(id + '-device-request', id, name + '.SYS', payload,
             'PASS ' + name + ' DOS request, duplicate refusal and initialization');
     }
     for (const [id, mode, image, marker] of [
@@ -192,31 +196,76 @@ async function verifyInstructions() {
         ['pdb', 'pdb-unit', 'w9xcore.386', 'PASS PDBCMP95 PSP chain, cache layouts, rejection and flag preservation'],
         ['krnl', 'krnl-unit', 'KRNLEXEC.SYS', 'PASS KRNLEXEC recognizes the bounded kernel NE contract and rejects six mutations']
     ]) {
-        await verifyMachinePayload(id + '-instructions', mode, image, path.join(machineBuild, id + '.bin'), marker);
+        add(id + '-instructions', mode, image, path.join(machineBuild, id + '.bin'), marker);
     }
 
-    async function verifyMachinePayload(name, mode, image, payload, marker) {
-        const capture = {};
-        const started = performance.now();
-        const execution = await runOwned(machine, [mode, payload], { capture, timeout: 20000 });
-        assert.equal(execution.exit, 0, 'Addon payload instruction unit failed: ' + name + ': ' + capture.stderr);
-        assert.equal(capture.stdout.trim(), marker);
+    add('vdmboot-admission', 'vdmboot', 'VDMBOOT.COM',
+        path.join(repo, 'build/.ninja/addon/vdmboot/VDMBOOT.COM'),
+        'PASS VDMBOOT dedicated worker and root COMMAND before UMB');
+    add('nlsset-instructions', 'nlsset', 'NLSSET.COM',
+        path.join(repo, 'build/.ninja/addon/nlsset/NLSSET.COM'),
+        'PASS NLSSET two arguments, provider failures and readback');
+    const capture = {};
+    const args = payloads.flatMap(({mode, payload}) => [mode, payload]);
+    const execution = await runOwned(machine, ['--batch', ...args], { capture, timeout: 20000 });
+    assert.equal(execution.exit, 0, capture.stdout + capture.stderr);
+    const rows = capture.stdout.split(/\t(\d+)\r?\n/);
+    assert.equal(rows.pop(), '');
+    assert.equal(rows.length, payloads.length * 2);
+    for (const [i, {name, image, payload, marker}] of payloads.entries()) {
+        assert.equal(rows[2 * i].trim(), marker, name);
         cases.push({ name, component: 'addon', architecture: 'x64', passed: true,
-            images: [image], elapsedMs: Math.round(performance.now() - started),
+            images: [image], elapsedMs: Number(rows[2 * i + 1]),
             inputs: [{ id: 'machine-fixture', sha256: fixtureSha256 },
                 { id: 'payload', sha256: hashFile(payload) }] });
     }
-
-    await verifyMachinePayload('vdmboot-admission', 'vdmboot', 'VDMBOOT.COM',
-        path.join(repo, 'build/.ninja/addon/vdmboot/VDMBOOT.COM'),
-        'PASS VDMBOOT dedicated worker and root COMMAND before UMB');
-    await verifyMachinePayload('nlsset-instructions', 'nlsset', 'NLSSET.COM',
-        path.join(repo, 'build/.ninja/addon/nlsset/NLSSET.COM'),
-        'PASS NLSSET two arguments, provider failures and readback');
     return cases;
 }
 
 const cases = [...await verifyToolsAndVdds(), ...await verifyInstructions()];
+
+// All rows execute native code against files or a fresh machine. An unchanged
+// image hash identifies the input but cannot replace the runtime witness.
+const scenarios = {
+    'vdmfat-mount-and-bpb': ['DOS 3.30/6.22 BPBs, alias and tail write', 'incorrect layout, stale bytes or uncommitted writes'],
+    'w9xlfn-vdd-request': ['Unicode directory and VDD requests', 'LFN request ABI or JFT handling mismatch'],
+    'w9xtimer-vdd-clock': ['live counter DLL', 'incorrect clock conversion'],
+    winlogo: ['DS/CM records and raw bitmaps', 'bad reconstruction or acceptance of corrupt images'],
+    locale: ['LCIDs and malformed codes', 'wrong country or output on rejection'],
+    cab: ['spanning, local and 69-volume cabinets', 'wrong member bytes or invalid replacement accepted'],
+    grp: ['Program Manager groups', 'group record or edit corruption'],
+    lnk: ['shell link records', 'invalid link accepted or fields lost'],
+    pif: ['PIF records and code pages', 'incorrect field encoding or structural validation'],
+    ini: ['line endings, occurrences, DBCS and comma sections', 'lossy mutation or incorrect lookup'],
+    'reg-shared-values': ['shared hive strings', 'editing one reference corrupts another'],
+    'reg-creg': ['small CREG hive', 'incorrect cell or value updates'],
+    'pif-hash': ['creation, legacy flags, memory limits and digest vectors', 'wrong PIF bytes, checksum or file digest'],
+    'pif-root': ['relocated PIF and invalid options', 'partial relocation or mutation after rejection'],
+    szdd: ['boundary lengths and existing outputs', 'expand round trip mismatch or overwrite'],
+    winpath: ['literal paths and Win3.1 PROGMAN.INI variants', 'incorrect replacement, DBCS discovery or conflict acceptance'],
+    'compat-instructions': ['real-mode image, listing offsets and NTIO', 'DOS driver initialization, vector or request failure'],
+    'ios-instructions': ['IOS instruction image', 'invalid IOS initialization or service dispatch'],
+    'mouse-real': ['M101TEST.COM', 'real-mode mouse dispatch failure'],
+    'mouse-reflector': ['M31TEST.COM', 'mouse reflection mismatch'],
+    'mouse-reentry': ['M31REENT.COM', 'nested mouse callback corruption'],
+    'mouse-previous-owner': ['M31PM.COM', 'previous mouse owner not restored'],
+    'w9xfat-device-request': ['W9XFAT.SYS requests', 'invalid initialization or duplicate device acceptance'],
+    'sftcon-device-request': ['SFTCON.SYS requests', 'invalid initialization or duplicate device acceptance'],
+    'pehook-instructions': ['PEHOOK16 classification and launch vectors', 'wrong target, parameters or refusal'],
+    'insignia-instructions': ['mouse query and VM registration', 'incorrect response or registration lifetime'],
+    'mltitask-instructions': ['generation, admission and notification vectors', 'stale VM admitted or wait status lost'],
+    'tmrcmp-instructions': ['timer setup and rollback', 'epoch or register corruption'],
+    'lfncmp-instructions': ['INT 21h and volume/source buffers', 'wrong routing or buffer ownership'],
+    'jft-instructions': ['DOS migration and PSP handles', 'allocation or lifecycle rollback failure'],
+    'lfnjft-instructions': ['exit token and predecessor chain', 'wrong VM identity or client restoration'],
+    'rmm-instructions': ['adapter views, caller and VM pairs', 'invalid pairing, chaining or bounds'],
+    'core-instructions': ['reservation, hook ordering and partial initialization', 'bad diagnostics or rollback'],
+    'pdb-instructions': ['PSP chain and cache layouts', 'invalid acceptance or flag corruption'],
+    'krnl-instructions': ['kernel NE image and six mutations', 'invalid NE contract accepted'],
+    'vdmboot-admission': ['worker and COMMAND before UMB', 'incorrect boot admission'],
+    'nlsset-instructions': ['argument pairs and provider failures', 'wrong argument handling or readback']
+};
+for (const row of cases) [row.input, row.fault] = scenarios[row.name];
 
 const elapsedMs = Math.round(performance.now() - start);
 writeJson(path.join(output, 'result.json'), {

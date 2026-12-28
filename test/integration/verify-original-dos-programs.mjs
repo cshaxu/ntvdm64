@@ -7,9 +7,8 @@ import { copyVerifiedGuestArchiveMembers } from '../support/guest-archive.mjs';
 import { logonEnvironmentVariables } from './observation/logon-environment.mjs';
 import { withPhysicalRuntimeStage, retirePhysicalRuntimeUsers } from './observation/runtime-package.mjs';
 
-const { PackageRoot, Observer, EnvironmentProbe, LogRoot, Scope } =
-    fixtureOptions(['PackageRoot', 'Observer', 'EnvironmentProbe', 'LogRoot', 'Scope']);
-assert(['dos', 'host'].includes(Scope));
+const { PackageRoot, Observer, EnvironmentProbe, LogRoot } =
+    fixtureOptions(['PackageRoot', 'Observer', 'EnvironmentProbe', 'LogRoot']);
 const out = freshEvidence('LogRoot', ['--log-root', LogRoot]);
 const observer = fs.realpathSync(Observer);
 const env = await logonEnvironmentVariables(EnvironmentProbe, path.join(out, 'environment-process.json'));
@@ -26,9 +25,8 @@ async function verifyXpTools(root, binary) {
             output: /Active Code Page: [0-9]+/i },
         { name: 'graftabl-set', image: 'GRAFTABL.COM', args: ['437'], exit: '00000000',
             output: /Active Code Page: 437\b/i }
-    ].filter(row => (row.name === 'forcedos') === (Scope === 'dos'));
-    if (Scope === 'dos')
-        fs.copyFileSync(path.join(repo, 'build/.ninja/fixtures-x86/guest-probes/forcedos/DUAL.EXE'), dual,
+    ];
+    fs.copyFileSync(path.join(repo, 'build/.ninja/fixtures-x86/guest-probes/forcedos/DUAL.EXE'), dual,
             fs.constants.COPYFILE_EXCL);
     const results = [];
     for (const { name, image, args, exit, output } of cases) {
@@ -68,18 +66,16 @@ async function verifyResident(root, binary, Program, program, data) {
     console.log('PASS archive ' + Program + ' installs, returns to COMMAND and exits 0');
 }
 
-const dos = Scope === 'dos';
-for (const target of dos ? ['guest-forcedos', 'guest-video-int10', 'guest-command'] : ['guest-forcedos']) {
+for (const target of ['guest-forcedos', 'guest-video-int10', 'guest-command']) {
     const build = await buildFixture(['x86', target], { stdout: path.join(out, target + '.log') });
     assert.equal(build.exit, 0, 'Authored DOS fixture build failed: ' + target);
 }
 
 await withPhysicalRuntimeStage(PackageRoot, observer, async (root, binary) => {
-    const files = dos ? ['COMMAND.COM', 'KB16.COM', 'KEYBOARD.SYS', 'NLSFUNC.EXE', 'COUNTRY.SYS', 'FORCEDOS.EXE'] :
-        ['WIN.COM', 'GRAFTABL.COM'];
+    const files = ['COMMAND.COM', 'KB16.COM', 'KEYBOARD.SYS', 'NLSFUNC.EXE', 'COUNTRY.SYS', 'FORCEDOS.EXE', 'WIN.COM', 'GRAFTABL.COM'];
     const media = copyVerifiedGuestArchiveMembers(binary, files.map(name => ['WINNT/SYSTEM32/' + name, name]));
     writeJson(path.join(out, 'guest-media.json'), media);
-    if (dos) {
+    {
         const stage = { root, source: PackageRoot };
         fs.copyFileSync(path.join(repo, 'build/.ninja/fixtures-x86/guest-probes/command/TSR.COM'),
             path.join(root, 'TSR.COM'), fs.constants.COPYFILE_EXCL);

@@ -2,7 +2,6 @@
 #include <windows.h>
 #include <stdio.h>
 #include <string.h>
-#include "common/base-srv/base_rpc_client_interface.h"
 #include "conapi.h"
 #include "compat/include/host_context.h"
 #include "compat/console/console_mouse_interface.h"
@@ -26,17 +25,6 @@ static BOOL compat_console_test_batch_read(HANDLE h,PINPUT_RECORD out,DWORD capa
 #include "../../../src/compat/console/pc_input.c"
 DWORD compat_console_test_batch_mouse_capacity(mvdm_mouse_bridge *state)
 { (void)state;return compat_console_test_mouse_capacity; }
-/* No frontend is bound by this controlled-queue fixture. */
-void common_base_srv_client_set_command_binding(common_base_srv_console_activate ready,
-    struct compat_console_activation *context)
-{ (void)ready;(void)context; }
-DWORD common_base_srv_client_wait_frontend(HANDLE *p,HANDLE *s,DWORD *g,HANDLE *r)
-{ (void)p;(void)s;(void)g;(void)r;return ERROR_NOT_SUPPORTED; }
-DWORD common_base_srv_client_worker_frontend_capability(HANDLE *capability)
-{ *capability=NULL;return ERROR_NOT_SUPPORTED; }
-DWORD common_base_srv_client_acquire_console_context(HANDLE frontend,HANDLE *capability)
-{ (void)frontend;*capability=NULL;return ERROR_NOT_SUPPORTED; }
-BOOL CntrlHandler(ULONG type) { (void)type;return FALSE; }
 #define COMPAT_CONSOLE_TEST_CHECK(x) do { if(!(x)) { printf("FAIL line=%d error=%lu\n",__LINE__,GetLastError());return 1; } } while(0)
 static int compat_console_test_verify_registration(void)
 {

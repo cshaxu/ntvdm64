@@ -104,16 +104,22 @@ static INPUT_RECORD console_key(WORD vk,WORD scan,BOOL down,DWORD control)
     return record;
 }
 
-static void test_console_source_owner_handoff(void)
+enum source_case {
+    SOURCE_NONE, SOURCE_OWNER, SOURCE_RETURNED, SOURCE_REPEAT, SOURCE_LATE,
+    SOURCE_LATE_UNREAD, SOURCE_LATE_NEUTRAL, SOURCE_NO_RETURN, SOURCE_SINGLE_READ,
+    SOURCE_WINDOW_OWNER, SOURCE_IDENTICAL, SOURCE_SUBSET, SOURCE_MIXED, SOURCE_CONSUMED, SOURCE_UNREAD
+};
+
+static void test_console_source_owner_handoff(enum source_case scenario)
 {
     HANDLE input,output;DWORD written,count,i,down=0,up=0;
-    BOOL single=GetEnvironmentVariableW(L"MVDM_TEST_SOURCE_SINGLE_READ",NULL,0)!=0;
-    BOOL repeat=single || GetEnvironmentVariableW(L"MVDM_TEST_SOURCE_REPEAT_RETURN",NULL,0)!=0;
-    BOOL late_unread=GetEnvironmentVariableW(L"MVDM_TEST_SOURCE_LATE_UNREAD",NULL,0)!=0;
-    BOOL late_neutral=GetEnvironmentVariableW(L"MVDM_TEST_SOURCE_LATE_NEUTRAL",NULL,0)!=0;
-    BOOL no_return=GetEnvironmentVariableW(L"MVDM_TEST_SOURCE_NO_RETURN",NULL,0)!=0;
-    BOOL late=late_unread || late_neutral || GetEnvironmentVariableW(L"MVDM_TEST_SOURCE_LATE_RETURN",NULL,0)!=0;
-    BOOL returned=repeat || late || GetEnvironmentVariableW(L"MVDM_TEST_SOURCE_RETURNED",NULL,0)!=0;
+    BOOL single=scenario==SOURCE_SINGLE_READ;
+    BOOL repeat=single || scenario==SOURCE_REPEAT;
+    BOOL late_unread=scenario==SOURCE_LATE_UNREAD;
+    BOOL late_neutral=scenario==SOURCE_LATE_NEUTRAL;
+    BOOL no_return=scenario==SOURCE_NO_RETURN;
+    BOOL late=late_unread || late_neutral || scenario==SOURCE_LATE;
+    BOOL returned=repeat || late || scenario==SOURCE_RETURNED;
     INPUT_RECORD key=console_key(VK_CONTROL,0x1d,TRUE,LEFT_CTRL_PRESSED),records[16];compat_console_frontend_video video={0};
     compat_console_video_description description={4,2,4,8,8,{0}};
     BYTE pixels[8]={0};HWND window=NULL;ULONGLONG deadline;
@@ -615,7 +621,7 @@ static void verify_dos_input_queue(ntcon_exe_frontend_session *channel)
             "PASS real Console Ctrl+C/Break reaches the active copied input queue as complete key gestures\n");
     puts("PASS DOS input growth, atomic prepend/order, partial drain/readiness, overflow preservation and shared native-channel handoff");
 }
-static void run_case(unsigned mode,unsigned round)
+static void run_case(unsigned mode,unsigned round,enum source_case scenario)
 {
     frontend_base_service scope={0};
     ntcon_exe_frontend_session *channel;
@@ -667,8 +673,8 @@ static void run_case(unsigned mode,unsigned round)
     if(mode==0 && round<4) {
         compat_console_video_description description={4,2,4,8,8,{0}};
         HWND window=NULL;DWORD window_pid;ULONGLONG deadline;
-        BOOL source_handoff=round==0 && GetEnvironmentVariableW(L"MVDM_TEST_SOURCE_HANDOFF",NULL,0);
-        BOOL source_unread=source_handoff && GetEnvironmentVariableW(L"MVDM_TEST_SOURCE_UNREAD",NULL,0);
+        BOOL source_handoff=scenario==SOURCE_CONSUMED || scenario==SOURCE_UNREAD;
+        BOOL source_unread=scenario==SOURCE_UNREAD;
         if(source_handoff) {
             DWORD both=LEFT_CTRL_PRESSED|LEFT_ALT_PRESSED,written,count,i,downs=0;
             INPUT_RECORD keys[]={console_key(VK_CONTROL,0x1d,TRUE,LEFT_CTRL_PRESSED),
@@ -1292,6 +1298,7 @@ int main(int argc,char **argv)
 {
     unsigned round,mode;DWORD before=0,after;
     CONSOLE_CURSOR_INFO original_cursor={0};
+    BOOL source_matrix=argc==3 && !strcmp(argv[1],"--private-full");
 #ifdef NTCON_FRAME_FAILURE_TEST
     if(argc==2 && !strcmp(argv[1],"--restore-failures"))return test_restore_failures();
     if(argc==2 && !strcmp(argv[1],"--present-cancellation"))return test_present_cancellation();
@@ -1306,19 +1313,11 @@ int main(int argc,char **argv)
         if(private_report)fclose(private_report);
         return result;
     }
-    if(argc==2 && !strcmp(argv[1],"--graphics-handoff")) {
-        CHECK(!ntcon_exe_frontend_session_create(&test_frontend));
-        test_window_source_owner_handoff();
-        CHECK(!ntcon_exe_frontend_session_destroy(test_frontend));
-        puts("PASS graphics handoff preserves HWND, releases held input, and clears on text or park");
-        return 0;
-    }
-    if(argc==3 && !strcmp(argv[1],"--private-desktop"))return run_private_desktop(argv[2],"--geometry-child");
     if(argc==3 && !strcmp(argv[1],"--private-desktop-full"))return run_private_desktop(argv[2],"--private-full");
     if(argc==3 && !strcmp(argv[1],"--cursor-projection"))return run_private_desktop(argv[2],"--cursor-child");
     BOOL cursor_only=argc==3 && !strcmp(argv[1],"--cursor-child");
-    if(argc==3 && !strcmp(argv[1],"--private-full"))CHECK(ImmDisableIME((DWORD)-1));
-    if(cursor_only || (argc==3 && !strcmp(argv[1],"--private-full"))) {
+    if(source_matrix)CHECK(ImmDisableIME((DWORD)-1));
+    if(cursor_only || source_matrix) {
         CHECK(!fopen_s(&private_report,argv[2],"w") && private_report);
         setvbuf(private_report,NULL,_IONBF,0);
     }
@@ -1347,40 +1346,40 @@ int main(int argc,char **argv)
     if(argc==2 && !strcmp(argv[1],"--worker-wait")) {Sleep(INFINITE);return 0;}
     read_entered=CreateEventW(NULL,TRUE,FALSE,NULL);CHECK(read_entered);
     CHECK(GetConsoleCursorInfo(GetStdHandle(STD_OUTPUT_HANDLE),&original_cursor));
+    if(source_matrix) {
+        unsigned completed=0;
+        for(enum source_case scenario=SOURCE_OWNER;scenario<=SOURCE_UNREAD;++scenario) {
+            fprintf(private_report,"source handoff case=%d\n",scenario);
+            CHECK(FlushConsoleInputBuffer(GetStdHandle(STD_INPUT_HANDLE)));
+            CHECK(!ntcon_exe_frontend_session_create(&test_frontend));
+            switch(scenario) {
+            case SOURCE_WINDOW_OWNER:test_window_source_owner_handoff();break;
+            case SOURCE_IDENTICAL:test_identical_keys();break;
+            case SOURCE_SUBSET:test_noncontiguous_return();break;
+            case SOURCE_MIXED:test_input_mixed_source_return();break;
+            case SOURCE_CONSUMED:case SOURCE_UNREAD:
+                CHECK(!ntcon_exe_test_attach(test_frontend));
+                CHECK(!ntcon_exe_test_prepare(test_frontend,(COORD){80,25}));
+                test_frontend->grid.cells[0].Char.UnicodeChar='K';
+                ntcon_exe_finish(test_frontend);
+                run_case(0,0,scenario);
+                break;
+            default:test_console_source_owner_handoff(scenario);break;
+            }
+            CHECK(!ntcon_exe_frontend_session_destroy(test_frontend));
+            CHECK(ResetEvent(read_entered));
+            ++completed;
+        }
+        CHECK(FlushConsoleInputBuffer(GetStdHandle(STD_INPUT_HANDLE)));
+        fprintf(private_report,"PASS %u source handoffs\n",completed);
+    }
     CHECK(!ntcon_exe_frontend_session_create(&test_frontend));
-    if(GetEnvironmentVariableW(L"MVDM_TEST_SOURCE_OWNER",NULL,0))
-        test_console_source_owner_handoff();
-    if(GetEnvironmentVariableW(L"MVDM_TEST_SOURCE_WINDOW_OWNER",NULL,0))
-        test_window_source_owner_handoff();
-    if(GetEnvironmentVariableW(L"MVDM_TEST_IDENTICAL_KEYS",NULL,0))
-        test_identical_keys();
-    if(GetEnvironmentVariableW(L"MVDM_TEST_RETURN_SUBSET",NULL,0))
-        test_noncontiguous_return();
-    if(GetEnvironmentVariableW(L"MVDM_TEST_INPUT_MIXED_SOURCES",NULL,0))
-        test_input_mixed_source_return();
-    BOOL source_only=FALSE;
-    const WCHAR *flags[]={L"MVDM_TEST_SOURCE_OWNER",L"MVDM_TEST_SOURCE_WINDOW_OWNER",L"MVDM_TEST_IDENTICAL_KEYS",
-        L"MVDM_TEST_RETURN_SUBSET",L"MVDM_TEST_INPUT_MIXED_SOURCES"};
-    for(unsigned i=0;i<ARRAYSIZE(flags);i++)if(GetEnvironmentVariableW(flags[i],NULL,0))source_only=TRUE;
-    if(GetEnvironmentVariableW(L"MVDM_TEST_SOURCE_HANDOFF",NULL,0)){
-        CHECK(!ntcon_exe_test_attach(test_frontend));
-        CHECK(!ntcon_exe_test_prepare(test_frontend,(COORD){80,25}));
-        test_frontend->grid.cells[0].Char.UnicodeChar='K';
-        ntcon_exe_finish(test_frontend);
-        run_case(0,0);
-        source_only=TRUE;
-    }
-    if(source_only){
-        CHECK(!ntcon_exe_frontend_session_destroy(test_frontend));CloseHandle(read_entered);
-        if(private_report)fclose(private_report);
-        return 0;
-    }
     test_transactions();
 #ifdef NTCON_FRAME_FAILURE_TEST
     test_projection_failure_pipe(FALSE);
     test_projection_failure_pipe(TRUE);
 #endif
-    if(cursor_only || (argc==3 && !strcmp(argv[1],"--geometry-child"))){
+    if(cursor_only){
         CHECK(!ntcon_exe_frontend_session_destroy(test_frontend));
         CloseHandle(read_entered);
         if(private_report)fclose(private_report);
@@ -1429,13 +1428,13 @@ int main(int argc,char **argv)
     input_output_only=(argc==2 || argc==3) && !strcmp(argv[1],"--input-output");
     if(input_output_only || (argc==2 && !strcmp(argv[1],"--present-barrier"))){
         if(argc==3)CHECK(!fopen_s(&private_report,argv[2],"w") && private_report);
-        run_case(input_output_only,0);
+        run_case(input_output_only,0,SOURCE_NONE);
         CHECK(!ntcon_exe_frontend_session_destroy(test_frontend));CloseHandle(read_entered);
         if(private_report)fclose(private_report);
         return 0;
     }
-    for(mode=0;mode<6;++mode)run_case(mode,0);
-    run_case(6,0);run_case(6,1);
+    for(mode=0;mode<6;++mode)run_case(mode,0,SOURCE_NONE);
+    run_case(6,0,SOURCE_NONE);run_case(6,1,SOURCE_NONE);
     wait_initial_window_resources();
     DWORD initial;
     CHECK(GetProcessHandleCount(GetCurrentProcess(),&initial));
@@ -1443,7 +1442,7 @@ int main(int argc,char **argv)
      * Measure all rounds for growth and the final four for exact balance. */
     for(round=1;round<=16;++round){
         if(round==13)CHECK(GetProcessHandleCount(GetCurrentProcess(),&before));
-        for(mode=0;mode<6;++mode)run_case(mode,round);
+        for(mode=0;mode<6;++mode)run_case(mode,round,SOURCE_NONE);
     }
     wait_initial_window_resources();
     CHECK(GetProcessHandleCount(GetCurrentProcess(),&after));

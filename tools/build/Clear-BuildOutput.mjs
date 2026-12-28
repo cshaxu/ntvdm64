@@ -33,26 +33,26 @@ function exactTarget(repo, relative) {
     if (persistent.has(cache) || (cache === '.ninja' && parts.length === 2)) {
         throw new Error('Persistent cache refused: ' + relative);
     }
-    let current = repo;
+    let current = repo, stat;
     for (const part of parts) {
         current = path.join(current, part);
-        const stat = inspected(current);
+        stat = inspected(current);
         if (cache === '.ninja' && stat.isDirectory() &&
             ['build.ninja', 'CMakeCache.txt'].some(name => fs.existsSync(path.join(current, name)))) {
             throw new Error('Configured Ninja cache refused: ' + relative);
         }
     }
-    return current;
+    return { current, stat };
 }
 
-function inspectTree(file, visit) {
-    const stat = inspected(file);
+function inspectTree(file, key, visit, stat = inspected(file)) {
     const name = path.basename(file).toLowerCase();
     if (['.git', '.hg', '.svn'].includes(name) || path.extname(name) === '.git') {
         throw new Error('Version-control data refused: ' + file);
     }
-    visit(file, stat);
-    if (stat.isDirectory()) for (const child of fs.readdirSync(file)) inspectTree(path.join(file, child), visit);
+    visit(file, stat, key, name);
+    if (stat.isDirectory()) for (const child of fs.readdirSync(file))
+        inspectTree(path.join(file, child), key + '/' + child, visit);
 }
 
 function loadManifest(repo, manifest) {
@@ -95,7 +95,8 @@ export function clearBuildOutput({ target = [], ownershipManifest, inventory = f
     const snapshots = [];
     const reviewRequired = [];
     for (const relative of target) {
-        const absolute = exactTarget(repo, relative);
+        // exactTarget checks every ancestor and the root of this traversal.
+        const { current: absolute, stat: rootStat } = exactTarget(repo, relative);
         const canonical = keyFor(repo, absolute);
         const lower = canonical.toLowerCase();
         for (const key of plans.keys())
@@ -108,15 +109,13 @@ export function clearBuildOutput({ target = [], ownershipManifest, inventory = f
         let bytes = 0;
         let count = 0;
         const members = [];
-        inspectTree(absolute, (file, stat) => {
-            const key = keyFor(repo, file);
+        inspectTree(absolute, canonical, (file, stat, key, name) => {
             const directory = stat.isDirectory();
             const ticks = windowsTicks(stat);
             if (apply) snapshots.push({ file, directory, size: stat.size, ticks });
             members.push(directory ? 'D' + key : 'F' + key + '\t' + stat.size + '\t' + ticks);
             if (directory) return;
-            const name = path.basename(file);
-            if (!generated.has(path.extname(name).slice(1).toLowerCase()) ||
+            if (!generated.has(path.extname(name).slice(1)) ||
                 /^(command|krnl386|krnl286|win386|user|gdi|winmine|sol|write|ntdos|ntio)\./i.test(name)) {
                 const digest = sha256(fs.readFileSync(file));
                 if (inventory) reviewRequired.push({ Path: key, Kind: 'ReviewRequired', Bytes: Number(stat.size), Sha256: digest });
@@ -128,7 +127,7 @@ export function clearBuildOutput({ target = [], ownershipManifest, inventory = f
             }
             bytes += Number(stat.size);
             ++count;
-        });
+        }, rootStat);
         const inventoryHash = sha256(members.sort().join('\n'));
         if (apply && owner.inventorySha256?.toUpperCase() !== inventoryHash) {
             throw new Error('Unreviewed tree membership or metadata changed: ' + canonical);

@@ -103,12 +103,13 @@ The unit boundary applies before compilation and execution. Record
 the selected layer and actual cases. Preserve both CPU profiles for
 selected units. Verify cross-layer integration with real dependencies.
 Apply A–F ownership to L0 compilation and unit execution only within the test
-plan. L1–L5, Host and their nested integration and reference cases must not
+plan. L1–L5 and their nested integration and reference cases must not
 consult the unit owner filter. Run every case of a requested tier on a complete
-matching package. Medium adds L1–L4, Large adds L5. During migration both
-include all outstanding legacy Host gates once. Do not add new Host gates.
-Retire each after recording its fault coverage and replacement or proven
-duplication. Do not run cross-component basic checks in L0. Retain
+matching package. Medium adds L1–L4, Large adds L5. Explicit tier unions
+must select exactly the same gates. No independent Host class is allowed.
+Use owner units for basic behavior. Before adding an outer scenario,
+check inner tiers for the same fault, input, path and verdict. Record
+the distinct assertion or reuse the existing witness. Retain
 the same matrix on retry, running only outstanding gates. Build the required
 integration fixtures without pulling in their providers' unit suites.
 Report the L0 scope separately from integration coverage.
@@ -162,8 +163,16 @@ them from aggregate coverage. Use L0 for Small and L1 through L5 for
 in tier and aggregate runs. Report active time without double-counting overlaps.
 Tier filters cannot qualify a delivery.
 
-Run only the requested tiers during tier work. L0 through L5 and shared
-host checks use one queue with four slots, including child work and cleanup.
+During tier optimization start at L0. Advance only after the current tier
+passes alone and the full prefix from L0 through that tier passes together.
+Check every included tier against its budget and last accepted performance.
+On any failure, overrun or regression, return to the earliest affected
+tier. Freeze later work until the prefix qualifies again. Compare the same
+coverage and clock, recording preparation and cleanup separately.
+
+Run only the requested tiers during tier work. Selection changes only the
+jobs admitted to one queue. Standalone L0 and combined suites use the same
+unit job, dependency scheduler and four slots, including child work and cleanup.
 Reject suite limits outside 1–4. Validate the selected graph before dispatch.
 Declare producer dependencies within the owning tier. A failed producer
 blocks its consumers. An exclusive resource is a lease, not a dependency.
@@ -644,8 +653,9 @@ matches the same inputs and both CPU profiles, use --skip-unit-tests 1 with
 Full and reference both receipts together. Missing or partial evidence cannot
 satisfy this condition. Validate gate names before preparing fixtures. Build
 and copy only prerequisites of selected cases. Run isolated support and addon
-checks alongside the host graph. Wait for both CTest builds and discovery
-before starting host fixture builds. Preserve CTest resource constraints and
+checks alongside the host graph. Release host builds when both CTest builds
+have succeeded. Discovery reads the independent staged registrations.
+Preserve CTest resource constraints and
 both registration plans. L0 has four slots including any supplementary
 fixture lanes. Grant slots before use and hold them through cleanup.
 The other CPU can run in its own build tree
@@ -654,6 +664,16 @@ when changing scheduling and report wall time separately from overlapping work.
 Serialize each mutable graph, publication,
 guest, exclusive device and desktop resource. Join outstanding work on failure
 before cleanup. A timeout or interrupted lane supplies no success evidence.
+
+Within L0 admit owners in A through F order from the selected scope.
+Only ready nodes compete for slots. Validate build and selection milestones
+in the dependency graph. An earlier blocked task cannot hold a slot or
+force a barrier. Count selected identities, executions, incremental proofs
+and cross-architecture aliases separately. A pure check may reuse only
+a successful proof keyed by its complete input content and membership,
+tool and rule identities, relevant environment and arguments. Missing or
+unverifiable dependencies require real execution. Never infer a lifecycle,
+timing or native execution result from a matching build or file hash.
 
 Use the outstanding gate set for fixed fixture selection. Prepare each
 architecture once per delivery and bind reuse to the successful producer

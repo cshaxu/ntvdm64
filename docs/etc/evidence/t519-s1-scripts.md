@@ -130,7 +130,7 @@ f157be230b 下逐目录列出 test/integration 中的 373 个受控脚本文件�
 | 文件 | 初步处置 | 直引 |
 | --- | --- | --- |
 | [service-fixture-cases.mjs](../../../test/integration/ntsrv/service-fixture-cases.mjs) | 配套 |  |
-| [verify-service-fixtures.mjs](../../../test/integration/ntsrv/verify-service-fixtures.mjs) | 中候选 | 是 |
+| `verify-service-fixtures.mjs`（[S10 合并](t519-s10.md)） | 中候选 | 是 |
 
 ## test/integration/ntvdm64-386
 
@@ -193,18 +193,18 @@ f157be230b 下逐目录列出 test/integration 中的 373 个受控脚本文件�
 | [verify-ccpu-linked-image.mjs](../../../test/integration/observation/verify-ccpu-linked-image.mjs) | 专项 |  |
 | [verify-cleanup-identity.mjs](../../../test/integration/observation/verify-cleanup-identity.mjs) | 工具 |  |
 | [verify-command-performance.mjs](../../../test/integration/observation/verify-command-performance.mjs) | 专项 |  |
-| [verify-console-contracts.mjs](../../../test/integration/observation/verify-console-contracts.mjs) | 中候选 |  |
-| [verify-console-input-batch.mjs](../../../test/integration/observation/verify-console-input-batch.mjs) | 中候选 | 是 |
+| `verify-console-contracts.mjs`（[S10 合并](t519-s10.md)） | 中候选 |  |
+| `verify-console-input-batch.mjs`（[S10 合并](t519-s10.md)） | 中候选 | 是 |
 | `test/integration/observation/verify-cpu-contracts.mjs` (fe9c5acb87) | 工具 |  |
 | [verify-dos-identity-pair.mjs](../../../test/integration/observation/verify-dos-identity-pair.mjs) | 中候选 |  |
 | [verify-dos-source-contracts.mjs](../../../test/integration/observation/verify-dos-source-contracts.mjs) | 工具 |  |
 | [verify-guest-media.mjs](../../../test/integration/observation/verify-guest-media.mjs) | 中候选 | 是 |
-| [verify-input-source-handoff.mjs](../../../test/integration/observation/verify-input-source-handoff.mjs) | 中候选 |  |
+| `verify-input-source-handoff.mjs`（[S10 合并](t519-s10.md)） | 中候选 |  |
 | [verify-media-owner.mjs](../../../test/integration/observation/verify-media-owner.mjs) | 工具 |  |
 | [verify-native-acquisition-interval.mjs](../../../test/integration/observation/verify-native-acquisition-interval.mjs) | 中候选 |  |
 | [verify-native-console-reference.mjs](../../../test/integration/observation/verify-native-console-reference.mjs) | 专项 |  |
 | [verify-native-fixture-exceptions.mjs](../../../test/integration/observation/verify-native-fixture-exceptions.mjs) | 中候选 |  |
-| [verify-native-frontend.mjs](../../../test/integration/observation/verify-native-frontend.mjs) | 中候选 |  |
+| `verify-native-frontend.mjs`（[S10 合并](t519-s10.md)） | 中候选 |  |
 | [verify-native-launcher-abi.mjs](../../../test/integration/observation/verify-native-launcher-abi.mjs) | 中候选 |  |
 | [verify-native-observers.mjs](../../../test/integration/observation/verify-native-observers.mjs) | 对账 |  |
 | [verify-native-payload-checks.mjs](../../../test/integration/observation/verify-native-payload-checks.mjs) | 中候选 |  |

@@ -1,4 +1,4 @@
-import { limitGates } from '../gate-budget.mjs';
+import { runGatePlan } from '../gate-budget.mjs';
 import { checkReplay } from './case-plan.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -10,7 +10,7 @@ import { prepareHost } from './verify-host-object-fixtures.mjs';
 
 const start = performance.now();
 const { Suite, OutputRoot, CpuPlan } = fixtureOptions(['Suite', 'OutputRoot'], ['CpuPlan']);
-assert(['audited-units', 'cpu-units', 'host-integration'].includes(Suite));
+assert(['audited-units', 'cpu-units', 'L1', 'L2'].includes(Suite));
 const output = freshEvidence('OutputRoot', ['--output-root', OutputRoot]);
 const plan = CpuPlan && JSON.parse(fs.readFileSync(CpuPlan, 'utf8'));
 const native = prepareNative({Suite, OutputRoot: path.join(output, 'native'), plan});
@@ -23,30 +23,36 @@ try {
     await buildUnitGroups([...native.targets, ...host.targets], output, builds);
     if (Suite === 'cpu-units') shareCpuUnits([native, host]);
     const scheduled = Suite === 'audited-units' && process.send;
-    const schedule = scheduled ? limitGates(task => task(), 4) : undefined;
-    if (scheduled) {
-        const grants = new Map();
-        // Hold the three additional slots until the parent has retired
-        // the previous user, including the alternate CPU's entire build.
-        for (const name of ['host', 'independent', 'replay']) {
-            const grant = Promise.withResolvers();
-            grants.set(name, grant);
-            schedule(() => grant.promise);
-        }
-        process.on('message', name => grants.get(name).resolve());
-        process.send([...native.timings.selectedCases, ...host.timings.selectedCases]);
-    }
-    async function run(name, job) {
+    async function run(name, job, schedule) {
         const begin = performance.now();
         await job.execute(undefined, schedule);
         executionMs[name] = Math.round(performance.now() - begin);
     }
-    if (Suite === 'audited-units') {
-        const results = await Promise.allSettled([
-            run('host', host), run('native', native)
-        ]);
-        const errors = results.filter(row => row.status === 'rejected').map(row => row.reason);
-        if (errors.length) throw new AggregateError(errors, 'Native or host fixture failure');
+    async function runCatalogs(submit) {
+        const grants = new Map();
+        try {
+            if (scheduled) {
+                // Start with one lease. Each parent grant releases one hold.
+                for (const name of ['host', 'independent', 'replay']) {
+                    const grant = Promise.withResolvers();
+                    grants.set(name, grant);
+                    submit({priority: -1, run: () => grant.promise});
+                }
+                process.on('message', name => grants.get(name).resolve());
+                process.send([...native.timings.selectedCases, ...host.timings.selectedCases]);
+            }
+            const results = await Promise.allSettled([
+                run('host', host, submit), run('native', native, submit)
+            ]);
+            const errors = results.filter(row => row.status === 'rejected').map(row => row.reason);
+            if (errors.length) throw new AggregateError(errors, 'Native or host fixture failure');
+        } finally {
+            // Scoped runs can finish before the outer queue lends any slots.
+            for (const grant of grants.values()) grant.resolve();
+        }
+    }
+    if (Suite === 'audited-units' || Suite === 'cpu-units') {
+        await runGatePlan([{id: 'native-host', tier: 'L0', group: true, run: runCatalogs}], scheduled ? 4 : 1);
     } else {
         await run('native', native);
         await run('host', host);

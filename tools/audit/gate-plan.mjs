@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { rpcFixtureCases } from '../../test/integration/ntsrv/service-fixture-cases.mjs';
 
 export function testTiers({ gates, suites, tiers }) {
+    assert.deepEqual(Object.keys(tiers).sort(), ['L0','L1','L2','L3','L4']);
+    assert.deepEqual(tiers.L0, ['unit-tests']);
     const groups = { ...tiers, L5: suites.win9x };
     assert.deepEqual(Object.values(groups).flat().sort(), Object.keys(gates).sort(), 'Each gate needs exactly one tier');
     return groups;
@@ -80,9 +82,9 @@ export function dispatch(planned, retained) {
 
 // Only fixed delivery inputs. Parameterized graphs retain their own builds.
 export function controlPlan(wants) {
-    const images = new Set(wants('rpc') ? Object.values(rpcFixtureCases) : []);
-    if (wants('native-gui')) images.add('native-gui-startup-probe.exe');
-    const monitor = images.delete('monitor-rpc-test.exe') || wants('native-gui', 'session-isolation', 'native-monitor', 'dos-trace');
+    const images = new Set(wants('dos-instances') ? Object.values(rpcFixtureCases) : []);
+    if (wants('native-worker')) images.add('native-gui-startup-probe.exe');
+    const monitor = images.delete('monitor-rpc-test.exe') || wants('native-worker', 'native-monitor', 'dos-trace');
     return { controls: [...images], needMonitor: monitor };
 }
 
@@ -94,12 +96,10 @@ export function fixturePlan({wants, only}, guestCommand) {
     const bootOnly = only(...desktops, 'dos-vdmboot', 'win3-vdmboot-modes', ...editors3x, 'patch-relocation');
     const x86 = [], x64 = [bootOnly ? 'console-startup-observer' : 'observation-tools'];
     if (bootOnly && wants('dos-vdmboot')) x64.push('worker-window-snapshot');
-    if (wants('console-input-batch')) x86.push('console-input-batch');
     if (wants('dos-redirector-netapi')) x86.push('guest-redir');
-    if (wants('host-retirement')) x64.push('frontend-lifetime');
-    else if (wants('retirement-wiring')) x64.push('NOIOLIFE');
+    if (wants('retirement-wiring')) x64.push('frontend-lifetime');
     if (wants('keyb-tsr-exit')) x86.push('guest-video-int10');
-    if (wants('keyb-tsr-exit','host-tools','wow-forcedos')) x86.push('guest-forcedos');
+    if (wants('keyb-tsr-exit','wow-forcedos')) x86.push('guest-forcedos');
     if (wants('dos-vdmboot')) x86.push('guest-vdmboot');
     if (wants(...editors3x)) x86.push('guest-win3-box');
     if (wants('win3-vdmboot-modes')) x86.push('win3-modes');
@@ -134,17 +134,17 @@ export function fixturePlan({wants, only}, guestCommand) {
         x64.push('tabstop-reader');
     }
     if (wants('wow-sol-options')) x86.push('wow-sol-options');
-    if (wants('wow-messages', 'wow-dde', 'guest-audio', 'guest-lfn', 'dos-guest-state', 'modern-edit-return', 'ntvdmd-live', 'host-tools', 'dos-audio',
+    if (wants('wow-messages', 'wow-dde', 'guest-audio', 'guest-lfn', 'dos-guest-state', 'modern-edit-return', 'ntvdmd-live', 'dos-audio',
         'wow-ole-descriptors', 'wow-window-lifetime', 'wow-native-launch', 'wow-guest-controls', 'keyb-tsr-exit')) x64.push('logon-environment');
     if (wants(...editors3x, ...editors9x)) x64.push('win31-probe-paths');
     if (wants('guest-audio', 'dos-audio', 'win31-vdmboot-windowed-editors', ...editors9x)) x64.push('audio-output-observer');
-    if (wants('host-handoff', 'host-batch')) {
+    if (wants('nested-window-handoff', 'dos-batch')) {
         for (const targets of [x86, x64]) targets.push('native-payload-probes');
     } else {
         if (wants('dos-routing', 'native-worker')) x86.push('native-host-root-probe');
         if (wants('dos-routing')) x86.push('native-guest-output');
-        if (wants('mixed-batch-hooks', 'dos-batch', 'dos-vdmboot'))
-            for (const targets of [x86, x64]) targets.push('mixed-batch-cui');
+        if (wants('dos-vdmboot')) x86.push('mixed-batch-cui');
+        if (wants('mixed-batch-hooks', 'dos-vdmboot')) x64.push('mixed-batch-cui');
         if (early || wants('patch-relocation', 'win3-vdmboot-modes', ...editors3x, ...editors9x))
             x64.push('private-mouse-tools');
         else if (wants('dos-vdmboot')) x64.push('console-live-snapshot');

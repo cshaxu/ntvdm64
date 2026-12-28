@@ -20,6 +20,8 @@ if "%~1"=="" (
   rem The x64 graph just checked the shared native build tools.
   call :architecture x86 default "-DBOOTSTRAPPED=ON"
   if errorlevel 1 exit /b
+  node "%NTVDM_ROOT%\tools\audit\verify-library-build-boundary.mjs"
+  if errorlevel 1 exit /b
   if not defined NTVDM_SKIP_ADDONS call "%~dp0build-addon.cmd" all
   if errorlevel 1 exit /b
   goto finish

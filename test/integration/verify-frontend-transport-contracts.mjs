@@ -14,7 +14,7 @@ const cases = [
     { name: 'console-frontend-test', family: worker, suffix: 'x86', witness: 'snapshot geometry' },
     { name: 'native-console-capture-test', family: worker, witness: 'native Console presentation' },
     { name: 'console-channel-lifetime-test', family: frontend, arg: '--private-desktop-full',
-        pattern: /^channel handles before=(\d+) after=\1\r?$[\s\S]*^PASS private Console handoff fixture\r?$/m, timeout: 120000 },
+        pattern: /^PASS 14 source handoffs\r?$[\s\S]*^channel handles before=(\d+) after=\1\r?$[\s\S]*^PASS private Console handoff fixture\r?$/m, timeout: 120000 },
     { name: 'console-client-test', family: worker, suffix: 'variable', arg: '--variable-video',
         witness: 'PASS variable records' },
     { name: 'console-client-test', family: worker, suffix: 'normal', exit: '00000049', witness: 'original-shape close callback' },

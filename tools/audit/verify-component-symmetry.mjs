@@ -70,7 +70,7 @@ const edges = {
   'test/integration/observation/ntvdm_command_client_diagnostic.c': ['src/common/base-srv/base_rpc_client_launch.c'],
   // Integration-only fault injection at the actual production call site.
   'test/integration/ntsrv/original_server_lifecycle.c': ['src/compat/base/launch_worker.c'],
-  'test/integration/console-input-batch/console_input_batch_test.c': ['src/compat/console/pc_input.c'],
+  'test/compat/console/console_input_batch_test.c': ['src/compat/console/pc_input.c'],
   'test/integration/observation/setup_raw_guard.c': ['src/compat/guest-fs/guest_fs.c'],
   'test/compat/console/publication_join_test.c': ['test/support/thread_join_fixture.h'],
   'test/integration/observation/win31_console_api_trace.c': [vendor + 'src/buffer.h'],
@@ -444,7 +444,8 @@ function commonRegistrations(files, failures) {
   const worker = build('worker/units.cmake');
   const standalone = build('fixtures/CMakeLists.txt');
   const tests = new Set(['native-hook/packet', 'codec/native_launch', 'base-srv/base_command',
-    'base-srv/frontend_client', 'base-srv/native_command', 'base-srv/worker_control', 'rpc/management']);
+    'base-srv/frontend_client', 'base-srv/native_command', 'base-srv/native_submit', 'base-srv/worker_control',
+    'rpc/management', 'rpc/interface_query']);
   for (const module of common) {
     if (![...files.keys()].some(file => file.startsWith('src/common/' + module + '/') && file.endsWith('_interface.h')))
       failures.push('missing common interface ' + module);

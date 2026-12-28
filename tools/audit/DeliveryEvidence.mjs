@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
 import fs from 'node:fs';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { clearBuildOutput, workspace } from '../build/Clear-BuildOutput.mjs';
 
-const [, , action, root, digest, level, status] = process.argv;
+const [, , action, root, digest, level, status, cmake] = process.argv;
 const key = path.relative(workspace, root).replaceAll(path.sep, '/');
 assert.equal(path.resolve(root).toLowerCase(), path.resolve(workspace, key).toLowerCase());
 const standalone = action === 'standalone';
@@ -34,8 +36,20 @@ if (automatic) {
     }
 }
 const started = performance.now();
-const rows = clearBuildOutput({ target, inventory: true });
-const inventoryMs = Math.round(performance.now() - started);
+const quota = standalone && cmake && once(spawn(cmake,
+    ['-DFINAL_CHECK=ON', '-DCONCURRENT_INVENTORY=ON', '-P', 'tools/build/TempPolicy.cmake'],
+    { windowsHide: true, stdio: 'inherit' }), 'close');
+let rows, inventoryMs;
+try {
+    rows = clearBuildOutput({ target, inventory: true });
+    inventoryMs = Math.round(performance.now() - started);
+} finally {
+    if (quota) {
+        const [exit] = await quota;
+        assert.equal(exit, 0, 'Final storage check failed');
+        console.log(JSON.stringify({quotaAndInventoryMs: Math.round(performance.now() - started)}));
+    }
+}
 const summary = rows.pop();
 if (action === 'inspect') {
     console.log(JSON.stringify({summary, review: rows}, null, 2));
@@ -51,8 +65,9 @@ if (action === 'inspect') {
         const receipt = createHash('sha256').update(report).digest('hex');
         if (!standalone) {
             assert.equal(read('passed.txt'), selection + ' ' + receipt);
-            assert.match(read('synchronized.txt'), /^[0-9a-f]{40}$/);
-            console.log(read('synchronized.txt'), read('built.txt'), read('addons.txt'), read('times.txt'));
+            const synchronized = read('synchronized.txt');
+            assert.match(synchronized, /^[0-9a-f]{40}$/);
+            console.log(synchronized, read('built.txt'), read('addons.txt'), read('times.txt'));
         }
         console.log(JSON.stringify({run: digest, selection, receipt, elapsed: result.ElapsedMs ?? result.elapsedMs,
             tiers: result.Tiers, gates: result.Gates?.map(g => [g.Gate, g.Passed, g.ElapsedMs]), cases: result.cases?.length}));

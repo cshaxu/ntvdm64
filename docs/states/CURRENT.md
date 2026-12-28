@@ -2,15 +2,15 @@
 
 ## Current Work
 
-**Active: M0 T519 S10** Retire separate Host coverage
+**Active: M0 T519 S11** Qualify L1 on NTDOS
 
 ## Active Packet
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T519 S10 P1, Ordinary |
+| Identifier Mode | Numeric T519 S11 P1, Ordinary |
 | Candidate Proposal | [Suites](../proposals/proposal-integration-suites-001.md) |
-| Admission And Approval | Owner closed S9 with defects and admitted S10. Keep L0 unit-only and eliminate redundant cross-component execution. |
+| Admission And Approval | Owner approved continuous S11–S16. Requalify from L0, stopping at the earliest failing, over-budget or regressed tier. |
 | Objective | Replace basic Host checks with component units or remove proven duplicates. Use real L1–L5 workloads for integration effects. Retire the separate Host category. |
 | Non-goals | No wholesale migration of host processes to L0 or L1, production changes, reduced fault coverage or increased concurrency. |
 | Reference Baseline | 4e9e910946, 17 Host groups, 278.512 slot seconds in run g. |
@@ -21,11 +21,17 @@
 | Asset Needs | Configured temp.ini root, unchanged package and guest inputs. |
 | Reporting Requirements | Per-group disposition, starts, builds, slot seconds, elapsed time and unresolved gaps. |
 | Stop Conditions | Flag unmatched faults before removing their only witness. Keep known failures visible. |
-| Exit Criteria | Prove coverage parity, enforce the new classification and report against unchanged tier and 480 s budgets. |
+| Exit Criteria | Qualify L1 and the prior prefix under the updated tier budgets. |
 | Original Owner Request | [Plan](../etc/operations/t519-integration-suites.md#s10-shared-host-coverage) |
 | Similar-Issue Sweep | Native references, excluded unit cases, nested fixture launches and shared delivery checks. |
 
-P1 maps the [17 groups](../etc/operations/t519-integration-suites.md#s10-shared-host-coverage).
+## S10 Closure Record
+
+S10 closed under the owner's full command limit. [Full L0](../etc/evidence/t519-s10.md)
+passed three times in 26.349–28.076 s. S11 owns the L1 share of the
+[17 groups](../etc/operations/t519-integration-suites.md#s10-shared-host-coverage).
+Require the entire L1 command within 120 s and L0 within 30 s. Preserve
+the earlier prefix and return to the first regression before advancing.
 The current status exceeds the normal size target while retaining earlier closure records.
 
 ## S9 Closure Record

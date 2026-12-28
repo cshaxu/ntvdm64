@@ -44,14 +44,20 @@ function casePackage(name, image) {
 }
 
 const rows = [];
+const inspected = new Set();
 for (const [name, fixture] of Object.entries(cases)) {
+    const started = performance.now();
     const report = prefix + '-' + name + '.txt';
     assert(!fs.existsSync(report), 'Require fresh evidence: ' + report);
     const directory = casePackage(name, fixture);
     const image = path.join(directory, fixture);
     const broker = path.join(directory, 'ntsrv.exe');
     const packageRoot = path.dirname(directory);
-    assert.equal(runtimePackageUsers(observer, packageRoot), '', 'Existing package user; no test ownership');
+    // The prior run proves quiescence before releasing this private stage.
+    if (!inspected.has(packageRoot)) {
+        assert.equal(runtimePackageUsers(observer, packageRoot), '', 'Existing package user; no test ownership');
+        inspected.add(packageRoot);
+    }
 
     let service;
     let serviceExit;
@@ -62,12 +68,10 @@ for (const [name, fixture] of Object.entries(cases)) {
             serviceExit = once(service, 'exit', { signal: AbortSignal.timeout(65000) });
             serviceExit.catch(() => {});
             await once(service, 'spawn');
-            // Allow service startup. The fixture must independently authenticate Connect.
-            await delay(200);
         }
         const wait = name.startsWith('rpc-wait-') && name.slice('rpc-wait-'.length);
         const mode = wait ? ['--rpc-wait', wait] :
-            (['client', 'bootstrap', 'monitor-rpc'].includes(name) ? [] : ['--' + name]);
+            (['bootstrap', 'monitor-rpc'].includes(name) ? [] : ['--' + name]);
         if (service) mode.push('--id=' + process.pid);
         const result = await runOwned(observer, [image, directory, report, ...mode, '--observation-timeout-ms', '45000'], {
             timeout: 55000, env, stdout: report + '.observer.txt'
@@ -77,8 +81,11 @@ for (const [name, fixture] of Object.entries(cases)) {
         assert(lines.includes('result=exited') && lines.includes('exit=0x00000000'), 'Fixture did not exit zero: ' + name);
         const screen = fs.readFileSync(report + '.console.txt', 'utf8');
         if (wait) assert(screen.includes('PASS RPC wait contract: ' + wait), 'Missing wait witness: ' + wait);
-        else assert.match(screen, /PASS/i, 'Missing fixture witness: ' + name);
-        rows.push({ name, exit: result.exit, imageSha256: hashFile(image) });
+        else if (name === 'worker-loss-park') {
+            assert(screen.includes('PASS workerless root remains parked beyond the removed expiry'));
+            assert(screen.includes('PASS live worker and subsequent worker loss preserve parked frontend without an expiry'));
+        } else assert.match(screen, /PASS/i, 'Missing fixture witness: ' + name);
+        rows.push({ name, exit: result.exit, imageSha256: hashFile(image), observerStarts: 1, externalServiceStarts: Number(!!service) });
         console.log('PASS ' + name + ' actual fixture exit zero and assertion output');
     } finally {
         if (service?.pid) {
@@ -91,5 +98,6 @@ for (const [name, fixture] of Object.entries(cases)) {
             await delay(250);
         }
     }
+    rows.at(-1).elapsedMs = Math.round(performance.now() - started);
 }
 writeJson(prefix + '-results.json', rows);

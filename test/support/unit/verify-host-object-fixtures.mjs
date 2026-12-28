@@ -1,5 +1,6 @@
+import { serviceScenarioGroups, serviceFixtureCases } from './ntsrv-cases.mjs';
 import { fixtureSelected, hostFixture, planCases, runCaseLanes } from './case-plan.mjs';
-import { includesOwner } from './layers.mjs';
+import { includesOwner, unitLayer } from './layers.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -43,6 +44,14 @@ const mappedCodeMarkers = Object.fromEntries([
     [[106], 'handled=0 eip=00000fff']
 ].flatMap(([cases, marker]) => cases.map(number => [number, ['DPMI_REMAPPED_CODE ' + marker]])));
 const profiles = {
+    // Issue the real RPC deadline probes while the other slots have work.
+    'common-rpc-interface-query': {
+        unitComponent: 'common',
+        worker: true, target: 'common-rpc-interface-query-test.exe', timeout: 30000,
+        cases: [one('common-rpc-interface-query-test', [/RPC-INTERFACE-QUERY checks=\d+ failures=0 allocations=0/], {
+            source: 'test/common/rpc/interface_query_test.c'
+        })]
+    },
     // Start the real shutdown grace period before the short suites.
     'worker-shutdown': {
         worker: true, unitComponent: 'ntvdm-exe', target: 'worker-shutdown-test.exe',
@@ -144,6 +153,12 @@ const profiles = {
             name, exit, args: () => ['--' + name], source: 'test/ntvdm-exe/win32/worker_lifecycle_test.c'
         }))
     },
+    'console-input-batch': {
+        unitComponent: 'compat',
+        cases: [one('console-input-batch', ['PASS registration', 'BATCH-PRESSURE', 'BATCH-MOUSE',
+            'BATCH-RELATIVE', 'BATCH-SCANLESS-TEXT', 'BATCH-KEY expansion', 'BATCH-KEY identical'],
+            {source: 'test/compat/console/console_input_batch_test.c'})]
+    },
     'console-graphics-publication': {
         arches: ['x86', 'x64'], unitComponent: 'compat',
         cases: [one('console-graphics-publication', ['PASS graphics source: host flush publishes a valid unselected software-VGA DIB'],
@@ -205,6 +220,38 @@ const profiles = {
                 { source: 'test/ntsrv-exe/service/dos_observation_fixture.c' }),
             one('native-service-layout-test', [/PASS (32|64)-bit native CSR layouts; typed Check\/Get/],
                 { source: 'test/ntsrv-exe/service/native_service_layout_test.c' })
+        ]
+    },
+    'ntsrv-scenarios': {
+        arches: ['x64'], productGraph: { x64: 'service' }, unitComponent: 'ntsrv-exe', timeout: 45000,
+        after: ['test/ntsrv-exe/service/base_service_fixture.c', 'test/ntsrv-exe/service/join_fixture.h'],
+        executions(cases) {
+            const selected = new Map(cases.map(item => [item.name, item]));
+            return [cases[0], ...serviceScenarioGroups.map(group => {
+                if (!Array.isArray(group)) return selected.get(group);
+                return {
+                    ...selected.get(group[0]), args: () => ['--batch', ...group.map(name => '--' + name)],
+                    measurements(output) {
+                        const rows = [...output.matchAll(/^scenario=--(\S+) ms=(\d+)\r?$/gm)];
+                        assert.equal(rows.length, group.length);
+                        let start = 0;
+                        return group.map((name, i) => {
+                            assert.equal(rows[i][1], name);
+                            assert.match(output.slice(start, rows[i].index), /\bPASS\b/, name);
+                            start = rows[i].index + rows[i][0].length;
+                            return {case: name, elapsedMs: Number(rows[i][2])};
+                        });
+                    }
+                };
+            })];
+        },
+        cases: [
+            one('worker-wait-test', ['WORKER-WAIT-PASS lifetimes=16 cancellations=16'],
+                { source: 'test/ntsrv-exe/service/worker_wait_test.c' }),
+            ...serviceFixtureCases.map(name => one('basesrv-service-reservation-test', [/\bPASS\b/], {
+                name, source: 'test/ntsrv-exe/service/base_service_reservation_test.c',
+                args: () => name === 'default' ? [] : ['--' + name]
+            }))
         ]
     },
     'ntsrv-cleanup-units': {
@@ -1045,6 +1092,9 @@ const profiles = {
             one('common-rpc-management-test', [/common-management: \d+ checks, 0 failures/], {
                 source: 'test/common/rpc/management_test.c'
             }),
+            one('common-base-srv-native-submit-test', ['PASS client-only RPC submission'], {
+                source: 'test/common/base-srv/native_submit_test.c', timeout: 45000
+            }),
             one('common-base-srv-native-command-test', [/COMMON-NATIVE-RPC checks=\d+ failures=0/], {
                 source: 'test/common/base-srv/native_command_test.c'
             }),
@@ -1052,13 +1102,6 @@ const profiles = {
                 source: 'test/common/base-srv/worker_control_test.c'
             })
         ]
-    },
-    'rpc-interface-query': {
-        integrationComponent: 'common',
-        worker: true, target: 'rpc-interface-query-test.exe', timeout: 30000,
-        cases: [one('rpc-interface-query-test', [/RPC-INTERFACE-QUERY checks=\d+ failures=0 allocations=0/], {
-            source: 'test/integration/broker/interface_query_test.c', kind: 'host-integration'
-        })]
     },
     'host-cpu-endian-default': {
         unitComponent: 'mvdm-host', arches: ['x86', 'x64'],
@@ -1186,8 +1229,14 @@ function checkFrozen(files) {
     for (const file of files) assert.equal(hashFile(file.path), file.sha256, 'Input drift: ' + file.path);
 }
 async function runSuite({name, profile, arch, separate, frozen}, root, WorkerBuild, timings) {
-    const out = separate ? path.join(root, arch) : root;
-    if (out !== root) fs.mkdirSync(out);
+    const out = separate ? timings.unit ? root + '-' + arch : path.join(root, arch) : root;
+    const shared = new Set(timings.shared?.filter(row => row.suite === name).map(row => row.case));
+    const artifacts = new Set([...(profile.artifacts ?? []), ...profile.cases.flatMap(item => item.artifacts ?? [])]);
+    if (timings.unit) {
+        // Fully aliased CPU suites still check their inputs but never need a cwd.
+        if (artifacts.size || profile.cases.some(item => item.copy || !shared.has(item.name ?? item.image)))
+            fs.mkdirSync(out, {recursive: true});
+    } else if (out !== root) fs.mkdirSync(out);
     const product = productGraph(profile, arch);
     const cache = (profile.prebuilt || profile.workerBuild) && WorkerBuild ? fs.realpathSync(WorkerBuild)
         : product ? unitProductRoot(arch) + '/' + product : 'build/.ninja/fixtures-' + arch;
@@ -1198,9 +1247,8 @@ async function runSuite({name, profile, arch, separate, frozen}, root, WorkerBui
         timings.builds.push({ architecture: arch, targets: [name], elapsedMs: duration(begin), ...build });
         assert.equal(build.exit, 0, 'Build failed: ' + name + '/' + arch);
     }
-    const artifacts = new Set([...(profile.artifacts ?? []), ...profile.cases.flatMap(item => item.artifacts ?? [])]);
     for (const artifact of artifacts) fs.copyFileSync(path.resolve(repo, cache, artifact), path.join(out, artifact));
-    const inputs = [runner, ...(profile.after ?? []), ...Array.from(artifacts, file => path.resolve(repo, cache, file))];
+    const inputs = [...(profile.after ?? []), ...Array.from(artifacts, file => path.resolve(repo, cache, file))];
     if (profile.binding && arch === 'x86') inputs.push(cache + '/obj/compat/' + profile.binding + '.obj');
     if (name === 'command-redirection') inputs.push(path.resolve(repo, cache, 'obj/command/cmdredir.obj'));
     if (name === 'guest-memory') inputs.push(cache + '/guest-memory-coordination.c', cache + '/dem-handle-io.inc', 'src/mvdm-host/dos/dem/demhndl.c');
@@ -1209,9 +1257,25 @@ async function runSuite({name, profile, arch, separate, frozen}, root, WorkerBui
         inputs.push(...source.sources.filter(({ object }) =>
             object.startsWith('obj/tests/redirector/')).map(({ path }) => path));
     }
-    const after = hashes(inputs);
+    const after = [...(timings.runner ?? hashes([runner])), ...hashes(inputs)];
     if (!timings.unit) writeJson(path.join(out, 'inputs.json'), [...frozen, ...after]);
     const runs = [];
+    const logical = profile.executions && new Map(profile.cases.map(item => [item.name ?? item.image, item]));
+    function contract(item, args) {
+        const expected = item.markers.map(String);
+        if (item.check) expected.push(item.check.name || 'custom check');
+        return {
+            input: [item.image, ...args, item.source].filter(value => value != null).join(' '),
+            fault: [name + '/' + (item.name ?? item.image), 'exit != ' + (item.exit ?? 0),
+                ...expected.map(marker => 'missing ' + marker)].join(' | ')
+        };
+    }
+    const identities = new Map();
+    function identity(file) {
+        if (!timings.unit) return hashFile(file);
+        if (!identities.has(file)) identities.set(file, hashFile(file));
+        return identities.get(file);
+    }
     for (const item of profile.executions?.(profile.cases) ?? profile.cases) {
         const origin = path.resolve(repo, cache, item.image + '.exe');
         const imageDirectory = typeof item.copy === 'string' ? path.join(out, item.copy) : out;
@@ -1226,24 +1290,25 @@ async function runSuite({name, profile, arch, separate, frozen}, root, WorkerBui
             for (const owner of item.map ?? []) assert.match(map, owner, 'Link owner missing: ' + item.image);
         }
         const label = item.name ?? item.image;
-        if (timings.shared?.some(row => row.suite === name && row.case === label)) continue;
+        if (shared.has(label)) continue;
         const capture = timings.unit ? {} : undefined;
         const stdout = path.join(out, label + '.stdout.txt');
         const stderr = path.join(out, label + '.stderr.txt');
         // BaseCheckVDM accepts a DOS cwd of at most 64 bytes. Keep logs in out.
         const cwd = item.shortCwd ? scratchDirectory('bc', shortScratch) : out;
-        let result;
+        let result, args;
         const begin = performance.now();
         try {
             const work = item.subdirectory ? path.join(cwd, item.subdirectory) : cwd;
             if (item.subdirectory) fs.mkdirSync(work, { recursive: true });
-            const args = item.args?.(work) ?? [];
+            args = item.args?.(work) ?? [];
             result = await runOwned(image, args, { cwd: work, stdout, stderr, capture,
                 timeout: item.timeout ?? profile.timeout ?? 10000, env: { ...process.env, ...profile.env, ...(item.localTemp ? { TEMP: out, TMP: out } : {}) } });
         } finally {
             if (item.shortCwd) fs.rmSync(cwd, { recursive: true });
         }
         const timing = { suite: name, case: label, architecture: arch, component: component(profile, item),
+            ...contract(item, args),
             elapsedMs: duration(begin), exit: result.exit, expectedExit: item.exit ?? 0, passed: false };
         timings.cases.push(timing);
         const output = capture?.stdout ?? fs.readFileSync(stdout, 'utf8');
@@ -1256,12 +1321,16 @@ async function runSuite({name, profile, arch, separate, frozen}, root, WorkerBui
             else assert.match(witness, marker);
         }
         item.check?.(witness);
-        const sources = item.source ? hashes([item.source]) : [];
-        runs.push({ ...result, name: label, image, sha256: hashFile(image), sources });
+        const source = item.source && path.resolve(repo, item.source);
+        const sources = source ? [{path: source, sha256: identity(source)}] : [];
+        runs.push({ ...result, name: label, image, sha256: item.copy ? hashFile(image) : identity(image), sources });
         if (item.measurements) {
             const measurements = item.measurements(output, error);
             timings.cases.pop();
-            for (const row of measurements) timings.cases.push({...timing, ...row, passed: true});
+            for (const row of measurements) {
+                const selected = logical.get(row.case);
+                timings.cases.push({...timing, ...row, ...contract(selected, selected.args()), passed: true});
+            }
         } else timing.passed = true;
         if (output) process.stdout.write(output);
     }
@@ -1277,7 +1346,7 @@ async function runSuite({name, profile, arch, separate, frozen}, root, WorkerBui
 export function prepareHost({ Suite, OutputRoot, Architecture, BuildRoot, WorkerBuild, plan }) {
     const requested = [...new Set(Suite.split(',').map(name =>
         name === 'redirector-capacity' ? 'redirector-guest-copy' : name))];
-    const integration = Suite === 'host-integration';
+    const integration = Suite === 'L1' || Suite === 'L2';
     const cpuUnits = Suite === 'cpu-units' || (integration && Boolean(plan));
     const managed = Suite === 'audited-units' || cpuUnits || integration;
     assert(managed || Suite === 'all' || Suite === 'redirector-family' || requested.every(name => Object.hasOwn(profiles, name)),
@@ -1290,7 +1359,7 @@ export function prepareHost({ Suite, OutputRoot, Architecture, BuildRoot, Worker
         : Suite === 'guest-memory' ? path.join(process.env.NTVDM_TEMP,'current/M0-T430/S6/lease') : undefined;
     assert(!(OutputRoot && BuildRoot) && (OutputRoot || BuildRoot || defaultRoot), 'Expected a fresh output root');
     assert.equal(cpuUnits, Boolean(plan), 'CPU replay requires the primary selection');
-    const names = managed ? plan ? Object.keys(plan).filter(name => Object.hasOwn(profiles, name)) : Object.keys(profiles)
+    const names = Suite === 'L2' ? [] : managed ? plan ? Object.keys(plan).filter(name => Object.hasOwn(profiles, name)) : Object.keys(profiles)
         : Suite === 'all' ? Object.keys(profiles) : Suite === 'redirector-family' ? family : requested;
     const destination = freshEvidence('OutputRoot', ['--output-root', path.resolve(repo, OutputRoot ?? BuildRoot ?? defaultRoot)]);
     const rows = [];
@@ -1341,7 +1410,7 @@ export function prepareHost({ Suite, OutputRoot, Architecture, BuildRoot, Worker
     async function execute(build, schedule) {
         try {
             if (!WorkerBuild && build) await build(targets, destination, timings.builds);
-            if (managed) {
+            if (managed && selections.length) {
                 const ninja = fs.readFileSync(path.join(repo, worker, 'build.ninja'));
                 // A linked worker can still use the process console instead of NTCON.
                 const rules = ninja.toString().split(/^build /m);
@@ -1354,12 +1423,15 @@ export function prepareHost({ Suite, OutputRoot, Architecture, BuildRoot, Worker
                 timings.cpuInputs = {worker, flags: verifyCpuCompileProfile(ninja.toString(), unitCpuProfile()),
                     ninjaSha256: hashBytes(ninja)};
             }
-            // Each suite owns its directory. Both architectures must use it in order.
+            const unit = managed && !integration;
+            const runnerInputs = unit ? hashes([runner]) : undefined;
+            // Keep both architectures on the same suite resource.
             await runCaseLanes(selections, run => schedule && run.name, timings.cases, async (run, cases, i) => {
                 const root = names.length > 1 ? path.join(destination, run.name) : destination;
-                if (root !== destination && !fs.existsSync(root)) fs.mkdirSync(root);
-                rows[i] = await runSuite(run, root, WorkerBuild, {builds: timings.builds, cases, shared: timings.shared, unit: managed && !integration});
-            }, schedule);
+                if (!unit && root !== destination && !fs.existsSync(root)) fs.mkdirSync(root);
+                rows[i] = await runSuite(run, root, WorkerBuild, {builds: timings.builds, cases, shared: timings.shared, unit, runner: runnerInputs});
+            }, schedule, ({profile}) => Math.min(...profile.cases.map(item => unitLayer(component(profile, item)))));
+            if (unit) checkFrozen(runnerInputs);
             timings.processes = rows.reduce((sum, row) => sum + row.runs.length, 0);
             if (managed) planCases(timings.selectedCases.filter(row => !timings.shared?.includes(row)))(timings.cases);
         } finally {

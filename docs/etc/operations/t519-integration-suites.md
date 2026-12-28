@@ -16,8 +16,17 @@ Only .ccache and .ninja persist in build. Never write test output to source inst
 | S7 | L4 VDMBOOT and VDMFAT with DOS 3.30, 5.0, 6.22, 7.0, 7.1 and 8.0 and DOS 6.22 with Windows 3.0, 3.1 and Chinese 3.2. |
 | S8 | Reconcile host-only and mixed checks from S4 P10. Run the complete Medium selection on one candidate, including L0 and Host once. Verify delivery, timing and cleanup. |
 | S9 | Closed by owner with [Win95 and timing defects](../evidence/t519-s9.md#p21-dependency-ready-dispatch). |
-| S10 | Audit all 17 Host groups by assertion, remove duplicate work, retire the Host tier and prove selection parity. |
-| S11 | Former S6. Consolidate compatible boots, reconcile all retained cases and verify nested suites, timing, cleanup and final delivery. |
+| S10 | Closed. [Full L0](../evidence/t519-s10.md) including setup and cleanup within 30 s. Host assertions follow their real execution owners. |
+| S11 | L1 NTDOS applications and mixed host journeys within 120 s. |
+| S12 | L2 WOW and Win16 within 120 s. |
+| S13 | L3 Windows 1.01 and 2.03 installations on NTDOS within 120 s. |
+| S14 | L4 native DOS and Windows 3.x on VDMBOOT within 120 s. |
+| S15 | L5 Windows 95, 98 and Me on VDMBOOT within 240 s. Reconcile S9 failures. |
+| S16 | Reconcile coverage and actual dynamic Large within 480 s. Complete delivery. |
+
+Count each entire command including common preparation and cleanup. Preserve
+the prior tiers at each step. The final measurement uses a single graph with
+four shared slots and private desktops. Never sum standalone commands.
 
 The owner superseded the S1 proposal to restore NTDOS add-on runs and
 retain separate diagnostics. Only Windows 1.01 and 2.03 retain NTDOS and PEHOOK16.

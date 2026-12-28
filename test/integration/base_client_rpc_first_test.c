@@ -162,6 +162,18 @@ static int admitted_vdm_child(void)
     return 0;
 }
 
+/* The observer and service launch together. Only endpoint startup can lag.
+ * Never repeat an admitted call or suppress a version/authentication error. */
+static DWORD connect_started_service(BOOL execution)
+{
+    ULONGLONG deadline=GetTickCount64()+COMMON_PROTOCOL_LIFECYCLE_GRACE_MS;
+    for(;;) {
+        DWORD status=execution ? common_base_srv_connect_execution(INFINITE) : common_base_srv_client_connect_current();
+        if(status!=RPC_S_SERVER_UNAVAILABLE || GetTickCount64()>=deadline)return status;
+        Sleep(10);
+    }
+}
+
 static int admitted_vdm_parent(unsigned io_fault)
 {
     BASE_API_MSG message={0};STARTUPINFOA startup={sizeof(startup)};
@@ -174,7 +186,7 @@ static int admitted_vdm_parent(unsigned io_fault)
     REQUIRE(SetEnvironmentVariableW(L"NTVDM_RPC_TEST_IO_FAULT",io_fault==2 ? L"2" : io_fault ? L"1" : NULL));
     const compat_base_transport *unbound;
     REQUIRE(compat_base_client(&unbound)==STATUS_PORT_DISCONNECTED && !unbound);
-    REQUIRE(!common_base_srv_connect_execution(INFINITE));
+    REQUIRE(!connect_started_service(TRUE));
     REQUIRE(!common_base_srv_client_start_frontend((uint64_t)(UINT_PTR)GetConsoleWindow(),TRUE,
         &root,&capability,&restored));
     message.u.CheckVDM.ConsoleHandle=(HANDLE)1;
@@ -254,7 +266,7 @@ static int frontend_root_parent(void)
     char executable[MAX_PATH],command[MAX_PATH+64],text[32];
     STARTUPINFOA startup={sizeof(startup)};
     PROCESS_INFORMATION child={0};
-    REQUIRE(common_base_srv_client_connect_current()==ERROR_SUCCESS);
+    REQUIRE(connect_started_service(FALSE)==ERROR_SUCCESS);
     REQUIRE(!common_base_srv_client_start_frontend((uint64_t)(UINT_PTR)GetConsoleWindow(),TRUE,
         &frontend,&capability,&restored));
     root_pid=GetProcessId(frontend);REQUIRE(root_pid && root_pid!=GetCurrentProcessId());
@@ -408,7 +420,7 @@ static int ntvwm_public_startup(void)
     STARTUPINFOW startup={sizeof(startup)};
     WCHAR image[MAX_PATH],native[MAX_PATH],line[MAX_PATH*2+80],value[32];
     DWORD index,wait,code;
-    REQUIRE(!common_base_srv_client_connect_current());
+    REQUIRE(!connect_started_service(FALSE));
     {
         HANDLE root=NULL,restored=NULL;
         REQUIRE(!common_base_srv_client_start_frontend((uint64_t)(UINT_PTR)GetConsoleWindow(),TRUE,
@@ -508,7 +520,7 @@ static int ntvwm_execution_rpc(void)
     WCHAR *environment;
     HANDLE worker=NULL;DWORD error=0,code=0,index;
     HANDLE capability=NULL;
-    REQUIRE(!common_base_srv_client_connect_current());
+    REQUIRE(!connect_started_service(FALSE));
     REQUIRE(!compat_base_image_path("ntvwm.exe",image));
     REQUIRE(swprintf_s(command,ARRAYSIZE(command),L"\"%ls\"",image)>0);
     {
@@ -651,7 +663,7 @@ static int rpc_wait_contract(const char *kind)
     if(strcmp(kind,"reply") && strcmp(kind,"connect") && strcmp(kind,"disconnect") &&
         !bootstrap && !loss)return 2;
     if(!suspend || !resume)goto done;
-    error=common_base_srv_connect_execution(INFINITE);
+    error=connect_started_service(TRUE);
     if(error) {
         fprintf(stderr,"RPC wait %s: initial connect error %lu\n",kind,error);
         goto done;
@@ -756,11 +768,6 @@ int main(int argc,char **argv)
         name=wcsrchr(executable,L'\\');
         if(name && !_wcsicmp(name+1,L"ntvdm.exe"))return admitted_vdm_child();
     }
-    SetLastError(ERROR_RETRY);
-    REQUIRE(compat_base_is_console_handle((HANDLE)(ULONG_PTR)0x7u));
-    REQUIRE(!compat_base_is_console_handle((HANDLE)(ULONG_PTR)0x10000007u));
-    REQUIRE(GetLastError() == ERROR_RETRY);
-    if(argc==2 && !lstrcmpA(argv[1],"--console-handle-contract")) return 0;
     if(argc==2 && !lstrcmpA(argv[1],"--admitted-vdm"))return admitted_vdm_parent(FALSE);
     if(argc==2 && !lstrcmpA(argv[1],"--frontend-io-fault"))return admitted_vdm_parent(TRUE);
     if(argc==2 && !lstrcmpA(argv[1],"--worker-console-exit"))return admitted_vdm_parent(2);

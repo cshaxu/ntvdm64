@@ -12,17 +12,15 @@ set_property(TARGET console-graphics-publication_objects PROPERTY COMPILE_OPTION
 target_include_directories(console-graphics-publication_objects PRIVATE "${NTVDM_REPO}/src/compat/include")
 set_property(TARGET console-graphics-publication_objects PROPERTY FIXTURE_LIBRARIES gdi32.lib)
 if(NTVDM_ARCH STREQUAL "x86")
-  set_source_files_properties("${NTVDM_REPO}/test/integration/console-input-batch/console_input_batch_test.c" PROPERTIES COMPILE_OPTIONS /std:c11)
-  fixture(console-input-batch LINK test/integration/console-input-batch/console_input_batch_test.c
-    test/integration/console-input-batch/console_input_batch_stubs.c src/compat/console/keyboard.c
+  set_source_files_properties("${NTVDM_REPO}/test/compat/console/console_input_batch_test.c" PROPERTIES COMPILE_OPTIONS /std:c11)
+  fixture(console-input-batch LINK test/compat/console/console_input_batch_test.c
+    src/compat/console/keyboard.c
     src/compat/console/mouse_binding.c src/compat/console/mouse.c src/compat/console/transport.c
     src/compat/console/console_file.c src/compat/console/text_io.c
     src/compat/console/console_win32.c src/compat/console/console_window.c src/compat/console/vga.c
-    src/lib-win32/pipe/pipe_transfer.c src/lib-win32/handle/duplicate.c
-    src/ntvdm-exe/win32/console_client.c src/compat/console/dib.c
+    src/lib-win32/pipe/pipe_transfer.c src/compat/console/dib.c
     src/compat/console/display.c src/compat/console/publication.c
-    src/compat/console/input_transport.c src/worker-base/input_watch.c
-    @resource_session @resource_context @resource_lease)
+    @resource_context)
   target_compile_options(console-input-batch_objects PRIVATE /O2 /Gy)
   target_include_directories(console-input-batch_objects PRIVATE "${NTVDM_REPO}/src/compat/include")
   set_property(TARGET console-input-batch_objects PROPERTY FIXTURE_LIBRARIES "user32.lib;gdi32.lib;onecore.lib")

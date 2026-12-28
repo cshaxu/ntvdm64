@@ -477,12 +477,11 @@ int wmain(int argc,WCHAR **argv)
     /* Reacquire the same root: its shared restoration event resets. The old
      * invocation's confirmation above must not depend on root process exit. */
     if(WaitForSingleObject(root,0)!=WAIT_TIMEOUT){puts("FAIL return killed resident frontend");goto done;}
-    if(argc==2 && !wcscmp(argv[1],L"--workerless-park")) {
+    if(argc==2 && !wcscmp(argv[1],L"--worker-loss-park")) {
         if(WaitForSingleObject(root,11000)!=WAIT_TIMEOUT) {
             puts("FAIL live workerless root expired");goto done;
         }
         puts("PASS workerless root remains parked beyond the removed expiry");
-        failed=0;goto done;
     }
     error=common_base_srv_client_start_native_worker(COMMON_PROTOCOL_NATIVE_LAUNCH_WIN32_CUI,&worker);
     if(error || !worker || parent_pid(GetProcessId(worker))!=broker.dwProcessId) {

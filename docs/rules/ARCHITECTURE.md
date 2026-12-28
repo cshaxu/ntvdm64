@@ -53,8 +53,13 @@ A standalone MS-DOS 7.x or 8.0 boot counts toward L4. L5 requires running
 Windows 9x itself. A Win16 executable running inside a booted Windows system
 exercises that system's tier. L2 specifically exercises NTVDM's WOW path.
 
-Pure host, native process, RPC, package, library and observer checks cannot
-qualify as L1 coverage. Check artifact integrity once at the applicable
+L0 tests a single component's decisions and state with controlled inputs.
+Do not launch an interacting product stack to test basic functions.
+First look for the same fault and verdict in a real guest journey.
+Record genuinely distinct transport, process death and desktop effects
+with their consuming tier, outside the count of guest programs. A native
+probe alone cannot qualify as NTDOS coverage.
+Check artifact integrity once at the applicable
 build or delivery boundary. Remove duplicate execution after documenting
 equivalent fault detection. When a gate combines independent host
 checks and guest scenarios, separate their ownership and timing. Shared
@@ -71,8 +76,8 @@ guest programs or inferring tier dependencies. A waiting parent does not
 reserve execution slots. Release each reservation after its own cleanup.
 
 Small runs L0. Medium adds L1–L4. Large adds L5. Account for preparation
-separately. The remaining legacy Host inventory is transitional and
-must not grow. See the [execution rules](EXECUTION.md#mandatory-host-delivery-entry).
+separately. L0 through L5 exhaust the registry. See the
+[execution rules](EXECUTION.md#mandatory-host-delivery-entry).
 
 ## Addon driver boundary
 
@@ -113,7 +118,8 @@ worker build from its original C2 VDD sources.
 Apply the rule to each source unit under its owning component, including
 when another product compiles it. Check direct, transitive and forced
 headers, generated build prerequisites, and the providers of linked symbols.
-The Host [library boundary check](../../tools/audit/verify-library-build-boundary.mjs)
+The dual-architecture product build runs the
+[library boundary check](../../tools/audit/verify-library-build-boundary.mjs). It
 verifies production compile commands, compiler-recorded headers and build
 prerequisites. Platform SDK and runtime libraries are outside this table.
 

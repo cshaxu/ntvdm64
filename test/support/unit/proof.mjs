@@ -1,0 +1,77 @@
+import { createHash } from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+import { cmake, ctest } from '../cmake.mjs';
+import { checkedPath, current } from '../output-path.mjs';
+
+// Only deterministic checks with a declared input closure may opt in.
+// Hash content and membership. Timestamps alone cannot qualify a hit.
+const repo = path.resolve(import.meta.dirname, '../../..');
+const digest = bytes => createHash('sha256').update(bytes).digest('hex');
+const files = new Map();
+const store = path.join(current, 'unit-proofs');
+export const ninja = [process.cwd(), ...process.env.PATH.split(path.delimiter)]
+    .map(dir => path.resolve(dir, 'ninja.exe')).find(file => fs.existsSync(file));
+let tools;
+
+function fingerprint(roots) {
+    const hash = createHash('sha256');
+    function visit(file) {
+        const stat = fs.lstatSync(file);
+        if (stat.isSymbolicLink()) throw Error('Linked input');
+        hash.update(JSON.stringify(file));
+        if (stat.isDirectory()) {
+            hash.update('D');
+            for (const name of fs.readdirSync(file).sort()) visit(path.join(file, name));
+        } else {
+            if (!stat.isFile()) throw Error('Unsupported input');
+            hash.update('F' + digest(fs.readFileSync(file)));
+        }
+    }
+    for (const root of roots) {
+        const absolute = path.resolve(repo, root);
+        if (fs.realpathSync.native(absolute).toLowerCase() !== absolute.toLowerCase()) throw Error('Redirected input');
+        visit(absolute);
+    }
+    return hash.digest('hex');
+}
+
+export function proofKey(domain, details, roots) {
+    try {
+        if (!roots.length || !domain || !details) return;
+        if (!tools) {
+            tools = fingerprint([process.execPath, cmake, ctest, ninja, import.meta.filename,
+                'temp.ini', 'test/support/fixture-process.mjs', 'test/support/unit/layers.mjs']);
+        }
+        // The desktop name contains the launcher's PID. These checks never
+        // read UI state. Do not persist the values of environment variables.
+        const env = Object.keys(process.env).sort().filter(name =>
+            !['NTVDM_SUITE_DESKTOP', 'CODEX_TOOL_CALL_ID', 'BROWSER_USE_ACCESS_EXECUTOR_ID'].includes(name))
+            .map(name => [name, process.env[name]]);
+        const key = digest(JSON.stringify([domain, tools, process.arch, process.execArgv,
+            process.cwd(), env, details, fingerprint(roots)]));
+        files.set(key, path.join(store, digest(domain) + '.json'));
+        return key;
+    } catch {
+        return undefined;
+    }
+}
+
+export function loadProof(key) {
+    if (!files.has(key)) return;
+    try {
+        const proof = JSON.parse(fs.readFileSync(checkedPath(files.get(key)), 'utf8'));
+        if (proof.key === key && proof.hash === digest(JSON.stringify([key, proof.data]))) return proof.data;
+    } catch {
+        // Missing, partial or invalid evidence forces normal execution.
+    }
+}
+
+export function saveProof(key, data) {
+    if (!files.has(key)) return;
+    checkedPath(store, {mkdir: true});
+    const file = checkedPath(files.get(key));
+    const hash = digest(JSON.stringify([key, data]));
+    // Suite lock and distinct domains give each file a single writer.
+    fs.writeFileSync(file, JSON.stringify({key, hash, data}));
+}

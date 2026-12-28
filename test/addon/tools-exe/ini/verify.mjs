@@ -76,15 +76,16 @@ export async function iniChecks(argv, remaining) {
         check(replaced, original.replace('live.drv', 'new.drv'));
         ini([source, deleted, 'delete', 'boot', 'mouse.drv']);
         check(deleted, comment);
-        const onlyComment = fixture('comment-only-' + name, comment);
-        ini(['get', onlyComment, 'boot', 'mouse.drv'], 2);
+        // Deleting the active entry produced the exact comment-only input.
+        ini(['get', deleted, 'boot', 'mouse.drv'], 2);
         for (const operation of ['set', 'delete']) {
             const candidate = at('comment-only-' + name + '-' + operation);
-            const args = [onlyComment, candidate, operation, 'boot', 'mouse.drv'];
+            const args = [deleted, candidate, operation, 'boot', 'mouse.drv'];
             if (operation === 'set') args.push('new.drv');
             ini(args, 2);
             assert(!fs.existsSync(candidate));
         }
+        check(deleted, comment);
         check(source, original);
     }
 

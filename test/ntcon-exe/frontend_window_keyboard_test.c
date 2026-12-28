@@ -29,7 +29,7 @@ static void ntcon_exe_test_translate(ntcon_exe_frontend_session *s,kvm_types_inp
     assert(!ntcon_exe_input_event(s,e,TRUE,layout,mods));
     *count=ntcon_exe_test_keys(s,records);
 }
-static void ntcon_exe_test_returned_dos_tests(BOOL cooked)
+static void ntcon_exe_test_returned_dos_tests(void)
 {
     ntcon_exe_frontend_session s={0};
     ntcon_exe_test_open_input(&s);
@@ -56,7 +56,7 @@ static void ntcon_exe_test_returned_dos_tests(BOOL cooked)
         assert(records[2*i].Event.KeyEvent.uChar.UnicodeChar==characters[i]);
         assert(!records[2*i+1].Event.KeyEvent.bKeyDown);
     }
-    if(cooked) {
+    {
         HANDLE console=CreateFileW(L"CONIN$",GENERIC_READ|GENERIC_WRITE,
             FILE_SHARE_READ|FILE_SHARE_WRITE,NULL,OPEN_EXISTING,0,NULL);
         DWORD mode=0,written,read;WCHAR text[16];
@@ -73,7 +73,7 @@ static void ntcon_exe_test_returned_dos_tests(BOOL cooked)
     puts("PASS DOS-dispatched records retain one physical make/break and native cooked typeahead characters");
 }
 
-static void ntcon_exe_test_native_tests(BOOL cooked)
+static void ntcon_exe_test_native_tests(void)
 {
     ntcon_exe_frontend_session state={0};ntcon_exe_test_open_input(&state);
     kvm_types_input_event event={0};INPUT_RECORD records[16],line[4];
@@ -125,7 +125,7 @@ static void ntcon_exe_test_native_tests(BOOL cooked)
         puts("PASS noncomposing dead key retains character-only prefix and one physical trailing key");
         puts("PASS Windows dead-key composition and retirement discard without injecting a space");
     }
-    if(cooked) {
+    {
         HANDLE input=CreateFileW(L"CONIN$",GENERIC_READ|GENERIC_WRITE,
             FILE_SHARE_READ|FILE_SHARE_WRITE,NULL,OPEN_EXISTING,0,NULL);
         DWORD mode=0,read;WCHAR text[16];
@@ -415,10 +415,9 @@ static void ntcon_exe_test_transitions(void)
 int main(int argc,char **argv)
 {
     if(argc==2){
-        BOOL cooked=!strcmp(argv[1],"--cooked");
-        if(!cooked && strcmp(argv[1],"--host-layout"))return 2;
-        ntcon_exe_test_native_tests(cooked);
-        ntcon_exe_test_returned_dos_tests(cooked);
+        if(strcmp(argv[1],"--cooked"))return 2;
+        ntcon_exe_test_native_tests();
+        ntcon_exe_test_returned_dos_tests();
         return 0;
     }
     if(argc!=1)return 2;

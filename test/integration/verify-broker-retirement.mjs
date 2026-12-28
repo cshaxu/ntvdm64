@@ -9,7 +9,7 @@ const { Observer, PackageRoot, ProcessPackageRoot, LogRoot, LogPrefix, FullDeadl
     fixtureOptions(['Observer', 'PackageRoot', 'ProcessPackageRoot', 'LogRoot', 'LogPrefix'], ['FullDeadlines', 'Fixture', 'Kind']);
 assert.match(LogPrefix, /^[a-z0-9-]+$/i, 'Invalid prefix');
 assert(FullDeadlines === undefined || ['0', '1'].includes(FullDeadlines), 'FullDeadlines must be 0 or 1');
-const full = FullDeadlines === '1';
+const nativeFull = FullDeadlines === '1';
 const observer = fs.realpathSync(Observer);
 const source = fs.realpathSync(ProcessPackageRoot);
 const launch = packageBinaryRoot(fs.realpathSync(PackageRoot));
@@ -27,6 +27,7 @@ async function verify(stage, binary) {
     assertNoConflictingPackageBroker(observer, path.join(binary, 'ntsrv.exe'));
     assert(!Kind || ['dos', 'native'].includes(Kind));
     for (const kind of Kind ? [Kind] : ['dos', 'native']) {
+        const full = kind === 'dos' || nativeFull;
         for (const fault of full ? ['worker', 'frontend'] : ['frontend']) {
             const report = prefix + '-' + kind + '-' + fault + '.txt';
             const assertions = report + '.assertions.txt';
@@ -59,4 +60,4 @@ if (isRuntimeSlot(source) && fs.lstatSync(path.join(source, '.ntvdm64-test-stage
 } else {
     await withPhysicalRuntimeStage(source, observer, verify, { retireOwnedUsers: true });
 }
-writeJson(prefix + '-results.json', { full, fixtureSha256: hashFile(fixture), rows });
+writeJson(prefix + '-results.json', { nativeFull, fixtureSha256: hashFile(fixture), rows });

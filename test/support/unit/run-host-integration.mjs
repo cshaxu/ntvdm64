@@ -1,16 +1,19 @@
+import '../integration-desktop.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { buildRunnerOptions, freshEvidence, repo, runOwned, writeJson } from '../fixture-process.mjs';
+import { buildRunnerOptions, fixtureOptions, freshEvidence, repo, runOwned, writeJson } from '../fixture-process.mjs';
 import { workerCpuPlan, unitCpuProfile, unitProductRoot } from './unit-targets.mjs';
 
-const root = freshEvidence('OutputRoot');
+const { Tier, OutputRoot } = fixtureOptions(['Tier', 'OutputRoot']);
+assert(['L1', 'L2'].includes(Tier));
+const root = freshEvidence('OutputRoot', ['--output-root', OutputRoot]);
 const runner = await buildRunnerOptions(1);
 const primary = unitCpuProfile();
 const secondary = primary === 'spc486' ? 'spc386' : 'spc486';
 async function run(cpu, plan) {
     const output = path.join(root, cpu);
-    const args = ['test/support/unit/verify-native-host.mjs', '--suite', 'host-integration', '--output-root', output];
+    const args = ['test/support/unit/verify-native-host.mjs', '--suite', Tier, '--output-root', output];
     if (plan) {
         const file = path.join(root, 'cpu-plan.json');
         writeJson(file, plan);

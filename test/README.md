@@ -114,6 +114,14 @@ host checks. A blocked task holds no slot. Independent work may overlap.
 See `dependencies.json` for producers and `timings.json` for actual leases.
 Shared Lib/KVM have no standalone integration suite. The MSVC archive
 link check is an A-layer build prerequisite. NTCON exercises the viewport.
+L0 orders owners from A through F and dispatches by dependency readiness.
+The full selection includes the shared Lib and KVM checks. Inspect
+`current/unit-coverage.json` under the configured temporary root for the
+latest full unit identities, inputs, fault checks and dispositions.
+Only audited deterministic checks can consume `current/unit-proofs`.
+Missing or changed inputs trigger real execution. The coverage report
+itself cannot authorize reuse.
+
 L0 builds and discovers both CTest architectures. Each binary runs on its own
 architecture. Audited Lib/KVM source checks share one successful execution
 only when the owner, command and properties agree after scratch relocation.
@@ -416,8 +424,8 @@ for capability ownership. L1 covers DOS programs on NTDOS, L2 NTVDM WOW,
 L3 early Windows on NTDOS, L4 standalone DOS and Windows 3.x on VDMBOOT,
 and L5 Windows 9x on VDMBOOT with the W9X drivers.
 
-Shared host checks run once in Medium and Large under Host. L1 selects
-only NTDOS behavior, including DOS legs of mixed chains. L2 owns WOW
+Package checks run once during preparation. Component units run in L0.
+L1 owns NTDOS and its launch, isolation and lifetime boundaries. L2 owns WOW
 and the inseparable DOS/WOW scenarios. Fixture preparation follows the
 selected gates. See the [L1 inventory](../docs/etc/evidence/t519-s4-l1.md).
 
@@ -459,8 +467,7 @@ diagnose a failure. Do not maintain a second standalone acceptance list.
 | Gate | Evidence |
 | --- | --- |
 | Unit checkpoint | Component contracts, format parsers, build and delivery infrastructure, positive and negative compilation |
-| host-contracts | Cross-component native fixtures and CPU-dependent host behavior |
-| rpc | Real RPC clients, service scenarios, independent service instances, worker selection and frontend retirement |
+| dos-instances | Real RPC clients, version refusal, independent service instances and worker selection |
 | nested-window-handoff | Native presentation, input ownership, transfer and return, worker shutdown and nested Window interaction |
 | dos-guest-state | DOS API, device, memory, display and interrupt behavior |
 | dos-redirector-netapi | Guest redirector and local asynchronous pipe operations |

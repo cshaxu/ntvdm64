@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { run } from 'node:test';
+import { createHash } from 'node:crypto';
+import { loadProof, proofKey, saveProof } from './proof.mjs';
 import { fixtureOptions, freshEvidence, repo, writeJson } from '../fixture-process.mjs';
 
 const start = performance.now();
@@ -13,28 +15,95 @@ const suffix = Group === 'support' ? '.test.mjs' : '.mjs';
 const files = fs.readdirSync(dir, {recursive: true}).filter(name => name.endsWith(suffix))
     .sort().map(name => path.join(dir, name));
 assert(files.length, 'Empty test group: ' + Group);
-const known = new Set(files);
-const pending = new Set(known);
-const prepare = performance.now();
+const pending = new Set(files);
 const cases = [];
-for await (const { type, data } of run({ files, isolation: 'none' })) {
+const sourceOf = file => path.relative(repo, file).replaceAll('\\', '/');
+const inputs = {
+    'batch-journal': 'ordered batch journal rows and invalid row variants',
+    'build-environments': 'owned child, failed setup and inherited x86/x64 environment deltas',
+    'cvid-local-storage': '34 rendered C-VID bodies and mutated frame definitions',
+    'cvid-templates': 'original and new C-VID projections, XP blobs and SAS callback registrations',
+    'delivery-cleanup': 'real standalone and nested delivery trees, owner locks and retry receipts',
+    'delivery-fixtures': 'fixture catalog, output identities and observer locations',
+    'delivery-retry': 'prior gate receipts and package, layer or selection changes',
+    'delivery-timing': 'synthetic gate intervals, retry chains and incomplete receipts',
+    'layer-scope': 'CMake changed-owner selection and invalid narrowing',
+    'output-path': 'temp.ini, private runtime directories, alias and killed-owner probes',
+    'safe-power-off': 'LOGOS.SYS and NTCON surface pixels',
+    'sas-projection': 'isolated Ninja graph, source edits, invalid anchor and deleted output',
+    'test-plan': 'gate plans, admission and cleanup traces, guest witnesses and CTest receipts',
+    'typeahead-witness': 'ordered MEM screen pages and mutated snapshots',
+    'unit-component-coverage': 'staged providers, production owners and guest exclusions',
+    'unit-targets': 'compiler objects, CPU manifests and CMake graph metadata',
+    'win9x-cpu': 'Win9x version, VMM32 format and CPU profile matrix',
+    'wow-callback-correlation': 'nested callback trace and mismatched events',
+    'xp-declaration-lines': 'XP declaration bytes, PIF packing and register setters',
+    'console_text_snapshots_test': 'scrolling, repeated text and extending prompts',
+    'verify-component-symmetry': 'current component inventory, bindings and mutated registration snapshots',
+    'verify-host-mirror-diffs': 'synthetic XP reference, exclusion witnesses and edit coordinates',
+    'verify-library-build-boundary': 'actual source membership and simulated Ninja input and link maps',
+    'verify-headless-run': 'real supervisor, standard streams and descendant process lifetimes'
+};
+const proofs = [];
+function certify(domain, sources, dependencies, details = {}) {
+    const selected = files.filter(file => sources.includes(sourceOf(file)));
+    if (selected.length !== sources.length) return;
+    const key = proofKey(domain, details, [import.meta.filename, ...selected, ...dependencies]);
+    if (!key) return;
+    const rows = loadProof(key);
+    if (Array.isArray(rows) && sources.every(source => rows.some(row => row.source === source)) &&
+        rows.every(row => row.passed && row.proofKey === key && sources.includes(row.source))) {
+        for (const file of selected) pending.delete(file);
+        for (const row of rows) cases.push({...row, elapsedMs: 0, reused: true});
+    } else proofs.push({key, sources});
+}
+if (Group === 'support') {
+    const sas = 'src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c';
+    const helpers = ['test/support/cmake.mjs', 'test/support/output-path.mjs', 'tools/build/TempPolicy.mjs',
+        'test/support/integration-process.mjs', 'test/support/integration-desktop.mjs', 'test/support/gate-budget.mjs'];
+    certify('support-sas', ['test/support/sas-projection.test.mjs'],
+        [...helpers, sas, 'tools/build/SourceProjection.cmake', 'tools/build/SasProjection.cmake'],
+        { device: fs.statSync(out).dev });
+    certify('support-cvid', ['test/support/cvid-local-storage.test.mjs', 'test/support/cvid-templates.test.mjs'],
+        [...helpers, sas, 'test/support/cvid-render.mjs', 'tools/mvdm-templates/render.cmake',
+            'src/mvdm-templates/original/cvidc', 'src/mvdm-templates/new/cvidc', 'docs/etc/evidence/t495-s14-p5-result.json']);
+} else {
+    // Re-read the actual inventory and validate the binding ledgers on every run.
+    // The negative fixtures mutate only this in-memory source map.
+    const { componentSources } = await import('../../../tools/audit/verify-component-symmetry.mjs');
+    const digest = createHash('sha256');
+    for (const entry of componentSources()) digest.update(JSON.stringify(entry));
+    certify('tools-symmetry', ['test/tools/audit/verify-component-symmetry.mjs'],
+        ['tools/audit/verify-component-symmetry.mjs', ...fs.readdirSync(path.join(repo, 'tools/audit'))
+            .filter(name => name.endsWith('.csv')).map(name => 'tools/audit/' + name)],
+        { inventory: digest.digest('hex') });
+}
+const prepare = performance.now();
+const selected = new Set(pending);
+for await (const { type, data } of run({ files: [...selected], isolation: 'none' })) {
     if (type !== 'test:pass' && type !== 'test:fail') continue;
     const file = data.file && path.resolve(data.file);
-    assert(known.has(file), 'Unexpected unit file: ' + file);
+    assert(selected.has(file), 'Unexpected unit file: ' + file);
     pending.delete(file);
+    const source = sourceOf(file);
+    const proof = proofs.find(item => item.sources.includes(source));
     cases.push({
         component: Group === 'support' ? 'test-support' : 'tools',
         architecture: 'host', name: data.name,
-        source: file ? path.relative(repo, file).replaceAll('\\', '/') : null,
+        source, fault: data.name, input: inputs[path.basename(file).replace(/(?:\.test)?\.mjs$/, '')] ?? source,
+        proofKey: proof?.key,
         elapsedMs: Math.round(data.details?.duration_ms ?? 0),
         passed: type === 'test:pass' && !data.skip && !data.todo
     });
     if (type === 'test:fail') console.error(data.details?.error ?? data.name);
 }
 const executionMs = Math.round(performance.now() - prepare);
+const order = new Map(files.map((file, index) => [sourceOf(file), index]));
+cases.sort((a, b) => order.get(a.source) - order.get(b.source));
 writeJson(path.join(out, 'result.json'), {
     cases, preparationMs: Math.round(prepare - start), buildMs: 0, executionMs
 });
 assert(!pending.size, 'Unit files without receipts: ' + [...pending].join(', '));
 assert(cases.every(item => item.passed && item.component),
     'Test-support unit failed, skipped, or ran outside the selected files');
+for (const { key, sources } of proofs) saveProof(key, cases.filter(row => sources.includes(row.source)));

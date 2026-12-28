@@ -3,9 +3,13 @@
 /* Observe the real close in the child. Parent handle counts cannot see it. */
 static BOOL ntvdm_exe_test_close_thread(HANDLE thread);
 static BOOL ntvdm_exe_test_terminate(HANDLE process, UINT code);
+enum { NTVDM_EXE_TEST_GRACE_MS = 500 };
+static DWORD ntvdm_exe_test_join(HANDLE thread, DWORD timeout);
+#define WaitForSingleObject ntvdm_exe_test_join
 #define CloseHandle ntvdm_exe_test_close_thread
 #define TerminateProcess ntvdm_exe_test_terminate
 #include "worker-close.inc"
+#undef WaitForSingleObject
 #undef TerminateProcess
 #undef CloseHandle
 #include <stdio.h>
@@ -16,6 +20,18 @@ static unsigned ntvdm_exe_test_checks,ntvdm_exe_test_failures;
 static HANDLE ntvdm_exe_test_observed;
 static unsigned ntvdm_exe_test_scenario;
 static unsigned ntvdm_exe_test_closed_threads;
+static unsigned ntvdm_exe_test_joins;
+
+static DWORD ntvdm_exe_test_join(HANDLE thread, DWORD timeout)
+{
+    if (timeout != 5000u || timeout != COMMON_PROTOCOL_LIFECYCLE_GRACE_MS)
+        ExitProcess(ERROR_INVALID_PARAMETER);
+    DWORD result = WaitForSingleObject(thread, NTVDM_EXE_TEST_GRACE_MS);
+    if (result != (ntvdm_exe_test_scenario == 2 ? WAIT_TIMEOUT : WAIT_OBJECT_0))
+        ExitProcess(ERROR_INVALID_STATE);
+    ++ntvdm_exe_test_joins;
+    return result;
+}
 
 static BOOL ntvdm_exe_test_close_thread(HANDLE thread)
 {
@@ -30,7 +46,8 @@ static BOOL ntvdm_exe_test_close_thread(HANDLE thread)
 static BOOL ntvdm_exe_test_terminate(HANDLE process, UINT code)
 {
     unsigned expected = ntvdm_exe_test_scenario <= 2 ? 1u : 0u;
-    return TerminateProcess(process, ntvdm_exe_test_closed_threads == expected ? code : ERROR_INVALID_STATE);
+    return TerminateProcess(process, ntvdm_exe_test_joins == expected &&
+        ntvdm_exe_test_closed_threads == expected ? code : ERROR_INVALID_STATE);
 }
 
 UINT VdmExitCode;
@@ -72,7 +89,7 @@ static void ntvdm_exe_test_run_case(unsigned mode,DWORD expected,BOOL acknowledg
     if(process.hProcess) {
         ntvdm_exe_test_handles[mode].opened=ntvdm_exe_test_handle_count();
         NTVDM_EXE_TEST_CHECK(WaitForSingleObject(process.hProcess,COMMON_PROTOCOL_LIFECYCLE_GRACE_MS+5000)==WAIT_OBJECT_0);
-        if(mode==2)NTVDM_EXE_TEST_CHECK(GetTickCount64()-start>=COMMON_PROTOCOL_LIFECYCLE_GRACE_MS-50);
+        if(mode==2)NTVDM_EXE_TEST_CHECK(GetTickCount64()-start>=NTVDM_EXE_TEST_GRACE_MS-50);
         NTVDM_EXE_TEST_CHECK(GetExitCodeProcess(process.hProcess,&result) && result==expected);
         NTVDM_EXE_TEST_CHECK(WaitForSingleObject(closed,0)==(acknowledge ? WAIT_OBJECT_0 : WAIT_TIMEOUT));
         if(result==STILL_ACTIVE) {

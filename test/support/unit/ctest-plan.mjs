@@ -9,13 +9,19 @@ import { repo } from '../fixture-process.mjs';
 export function stageCTest(cache, destination) {
     const slash = value => value.replaceAll(path.sep, '/');
     const prefix = slash(cache) + '/';
-    const prepared = new Set();
     function stage(folder) {
         const name = path.join(folder, 'CTestTestfile.cmake');
         const file = path.join(cache, name);
-        if (folder && !fs.existsSync(file)) return;
+        if (folder && !fs.existsSync(file)) return false;
+        // Compiler-only subgraphs have generated CTest files too. Walk
+        // children first so an empty parent cannot hide a live descendant.
+        const listing = fs.readFileSync(file, 'utf8').replace(/^subdirs\("([^"]+)"\)$/gm, (entry, child) => {
+            assert(child.split('/').every(part => /^[\w.-]+$/.test(part) && part !== '..'), 'Invalid CTest subdirectory');
+            return stage(path.join(folder, child)) ? entry : '';
+        });
+        if (folder && !listing.replace(/^#.*$/gm, '').trim()) return false;
         fs.mkdirSync(path.join(destination, folder), {recursive: true});
-        const text = fs.readFileSync(file, 'utf8').replace(
+        const text = listing.replace(
             /(WORKING_DIRECTORY\s+"|-D(?:TEST_WORK_DIR|KVM_NAMING_ROOT)=)([^"]+)/g,
             (entry, key, value) => {
                 if (!value.startsWith(prefix)) {
@@ -25,10 +31,10 @@ export function stageCTest(cache, destination) {
                 const relative = value.slice(prefix.length);
                 assert(!relative.split('/').includes('..'), 'Invalid CTest output');
                 const dir = path.join(destination, relative);
-                if (!prepared.has(dir)) {
+                // The execution plan selects the actual private working
+                // directories after discovery. Script fixtures are arguments.
+                if (key.startsWith('-D') && dir !== path.join(destination, folder))
                     fs.mkdirSync(dir, {recursive: true});
-                    prepared.add(dir);
-                }
                 return key + slash(dir);
             }).replace(/"<TEST_WORK_DIR:([\w-]+)>"( "<TEST_HOST_FILE>")?/g, (_, id, witness) => {
                 const dir = path.join(destination, folder, id);
@@ -42,12 +48,22 @@ export function stageCTest(cache, destination) {
                 return args.map(value => JSON.stringify(value)).join(' ');
             });
         fs.writeFileSync(path.join(destination, name), text, {flag: 'wx'});
-        for (const [, child] of text.matchAll(/^subdirs\("([^"]+)"\)/gm)) {
-            assert(child.split('/').every(part => /^[\w.-]+$/.test(part) && part !== '..'), 'Invalid CTest subdirectory');
-            stage(path.join(folder, child));
-        }
+        return true;
     }
     stage('');
+}
+
+export function prepareCTestDirectories({tree, tests, registrations}) {
+    const directories = new Set();
+    for (const {name, properties} of tests) {
+        if (!registrations.has(name)) continue;
+        const cwd = properties.find(p => p.name === 'WORKING_DIRECTORY')?.value;
+        if (!cwd) continue;
+        const directory = path.resolve(cwd);
+        assert(directory === tree || directory.startsWith(tree + path.sep), 'Unexpected CTest workspace: ' + cwd);
+        directories.add(directory);
+    }
+    for (const directory of directories) fs.mkdirSync(directory, {recursive: true});
 }
 
 export function ctestPlan({ tests, backtraceGraph: { files, nodes } }, includesOwner) {
@@ -163,6 +179,52 @@ export function shareSourceChecks(first, second) {
         shared.push(name);
     }
     return shared;
+}
+
+// Only the audited CMake source checks shared by both architectures are
+// eligible. Lifetime scripts also use -P but execute a native program.
+export const sourceTrees = ['src/lib', 'test/lib', 'src/kvm', 'test/kvm'];
+export function sourceProofInputs(plan, shared, cmake) {
+    if (!shared.length) return;
+    const insideSource = file => path.isAbsolute(file) && sourceTrees.some(root =>
+        path.resolve(file) === path.join(repo, root) || path.resolve(file).startsWith(path.join(repo, root) + path.sep));
+    const inputs = [];
+    for (const test of plan.tests) {
+        const {name, command, properties} = test;
+        if (!shared.includes(name)) continue;
+        if (!(sourceChecks.has(name) || dagInputs.has(name)) || !plan.parallel.has(name) ||
+            path.resolve(command[0]).toLowerCase() !== path.resolve(cmake).toLowerCase() ||
+            command.at(-2) !== '-P' || !insideSource(command.at(-1)) ||
+            properties.some(p => p.name.startsWith('ENVIRONMENT'))) return;
+        for (const arg of command.slice(1, -2)) {
+            if (dagInputs.has(name) && arg === command[1]) continue; // sourceKey checks and reads this fixture
+            if (/^-D(TEST_LAYER=(lib|kvm)|LIBRARY_EXPECTED_ERROR:STRING=.*)$/.test(arg)) continue;
+            const pathArg = /^-D([A-Z_]+)(?::PATH|:FILEPATH)?=(.+)$/.exec(arg);
+            if (!pathArg) return;
+            const [, field, value] = pathArg;
+            if (field === 'KVM_NAMING_ROOT' && path.resolve(value) === repo) continue;
+            if (field === 'TEST_WORK_DIR' || field === 'KVM_NAMING_ROOT') {
+                if (!path.resolve(value).startsWith(plan.tree + path.sep)) return;
+            } else if (!insideSource(value)) return;
+        }
+        const key = sourceKey(plan, test);
+        if (!key) return;
+        inputs.push([name, key]);
+    }
+    if (inputs.length === shared.length) return inputs;
+}
+
+export function reuseSourceProof(plan, names, digest, proof) {
+    if (!digest || !names.length || proof?.proofKey !== digest || !Array.isArray(proof.names) ||
+        proof.names.length !== names.length || !names.every((name, i) => proof.names[i] === name &&
+            plan.parallel.has(name) && plan.registrations.has(name))) return [];
+    return names.map(name => {
+        const component = plan.registrations.get(name);
+        plan.parallel.delete(name);
+        plan.registrations.delete(name);
+        return {architecture: plan.architecture, component, name, elapsedMs: 0, passed: true,
+            proofKey: digest, reused: true};
+    });
 }
 
 // Match the JUnit dialect written by the pinned CTest. Case order varies with -j.

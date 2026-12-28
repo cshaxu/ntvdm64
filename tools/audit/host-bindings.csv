@@ -48,7 +48,7 @@ test/ntvdm-exe/softpc/guest_fs_instances_test.c,NIDDB_Allocate_Instance_Data NID
 test/ntvdm-exe/softpc/presentation_startup.c.in,StreamIoSwitchOn,src/ntvdm-exe/softpc/mvdm_standalone_worker.c,projected startup state
 test/ntvdm-exe/softpc/v7_pointer_binding_test.c,EGA_planes paint_v7ptr clear_v7ptr,src/ntvdm-exe/softpc/v7_pointer_binding.c,V7 plane and paint slots
 test/ntvdm-exe/win32/worker_lifecycle_test.c,CNTRL_PUSHEXIT host_applClose ExitProcess VDMForWOW CntrlHandlerState ExitVDM,test/support/worker_lifecycle_fixture.h,projected control state and exit doubles
-test/ntvdm-exe/win32/worker_shutdown_test.c,CloseHandle TerminateProcess VdmExitCode session_thread_unbind CntrlHandler TerminateVDM,src/ntvdm-exe/win32/worker_lifecycle.c,projected shutdown callbacks
+test/ntvdm-exe/win32/worker_shutdown_test.c,WaitForSingleObject CloseHandle TerminateProcess VdmExitCode session_thread_unbind CntrlHandler TerminateVDM,src/ntvdm-exe/win32/worker_lifecycle.c,projected shutdown callbacks and validated join deadline
 test/ntvdm-exe/win32/wow_hard_error_request_fixture.c,DialogBoxParamW SetWindowLongPtrW SetWindowTextW SetDlgItemTextW GetDlgItem ShowWindow SendMessageW SetFocus,src/ntvdm-exe/win32/wow_hard_error_dialog.c,Win32 dialog doubles
 test/ntvwm-exe/native_input_geometry_test.c,CreateFileW GetConsoleScreenBufferInfo CloseHandle,src/ntvwm-exe/presentation.c,Win32 viewport doubles
 test/ntvwm-exe/native_join_test.c,WaitForMultipleObjects HeapAlloc CreateEventW CreateThread EnterCriticalSection LeaveCriticalSection DeleteCriticalSection,tools/build/fixtures/thread-tests.cmake,Win32 thread and lock doubles
@@ -61,3 +61,5 @@ test/wow32-dll/wow_dll_entry_boolean_fixture.c,DllMain W32DllInitialize,src/mvdm
 test/wow32-dll/wow_dll_loader_provider.c,W32DllInitialize,src/mvdm-host/wow32,WOW DLL initialization mock
 test/wow32-dll/wow_dll_loader_provider.c,test_set_event,test/wow32-dll/wow_dll_loader_fixture.c,decorated test export
 test/wow32-dll/wow_task_close_result_fixture.c,W32HungAppNotifyThread,src/wow32-dll/wow_task_termination.c,WOW close and thread doubles
+test/ntsrv-exe/service/worker_wait_test.c,EnterCriticalSection RegisterWaitForSingleObject UnregisterWaitEx,src/ntsrv-exe/service/worker_registry.c,worker wait observation seams
+test/ntsrv-exe/service/base_service_reservation_test.c,ntsrv_exe_base_service_register_frontend_root,src/ntsrv-exe/service/lifecycle.c,frontend admission fixture

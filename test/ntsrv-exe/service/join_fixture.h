@@ -1,5 +1,5 @@
 #pragma once
-static DWORD fixture_join(ntsrv_exe_base_connection *caller,DWORD pid,DWORD generation,HANDLE root,HANDLE execution)
+static DWORD ntsrv_exe_test_join(ntsrv_exe_base_connection *caller,DWORD pid,DWORD generation,HANDLE root,HANDLE execution)
 {
     HANDLE receipt=NULL;
     DWORD owner=0;

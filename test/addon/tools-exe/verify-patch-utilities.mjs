@@ -58,13 +58,13 @@ export async function utilities(argv, remaining) {
         assert.equal(bytes.readUInt16LE(nt + 140), 1);
         for (const [offset, name] of [[12, 'CONFIG.NT'], [76, 'AUTOEXEC.NT']])
             assert.equal(bytes.toString('ascii', nt + offset, bytes.indexOf(0, nt + offset)), 'C:\\PATCH\\' + name);
-        bytes[10] ^= 1;
-        fs.writeFileSync(tampered, bytes);
+        const corrupted = Buffer.from(bytes);
+        corrupted[10] ^= 1;
+        fs.writeFileSync(tampered, corrupted);
         await run('pif-invalid', pif, ['show', invalid], true);
         await run('pif-tampered', pif, ['show', tampered], true);
-        const legacyBytes = fs.readFileSync(sample);
-        legacyBytes[1] = 0;
-        fs.writeFileSync(legacy, legacyBytes);
+        bytes[1] = 0;
+        fs.writeFileSync(legacy, bytes);
         await run('pif-legacy-show', pif, ['show', legacy]);
         await run('pif-legacy-update', pif, ['update', legacy, '--title', 'Legacy']);
         assert.equal(fs.readFileSync(legacy)[1], 0);
@@ -92,7 +92,6 @@ export async function utilities(argv, remaining) {
         for (const [index, title] of titles.entries()) {
             const plain = path.join(root, 'plain-' + index + '.pif');
             const memory = path.join(root, 'memory-' + index + '.pif');
-            const updated = path.join(root, 'updated-' + index + '.pif');
             const fields = ['--title', title, '--program', 'O:\\tmp\\FIXTURE\\PATCH\\A.COM', '--directory', 'O:\\tmp\\FIXTURE\\PATCH',
                 '--arguments', '', '--config', '', '--autoexec', '', '--close-on-exit', '--w386-flags', '0x21002'];
             await run('pif-memory-plain-' + index, pif, ['create', plain, ...fields]);
@@ -107,10 +106,9 @@ export async function utilities(argv, remaining) {
             expected[1] = expected.subarray(2, standardEnd).reduce((sum, value) => (sum + value) & 255, 0);
             await run('pif-memory-create-' + index, pif, ['create', memory, ...fields, ...memoryArgs]);
             assert.deepEqual(fs.readFileSync(memory), expected);
-            fs.copyFileSync(plain, updated);
-            await run('pif-memory-update-' + index, pif, ['update', updated, ...memoryArgs]);
+            await run('pif-memory-update-' + index, pif, ['update', plain, ...memoryArgs]);
             if (zeroChecksum) expected[1] = 0;
-            assert.deepEqual(fs.readFileSync(updated), expected);
+            assert.deepEqual(fs.readFileSync(plain), expected);
             await view('pif-memory-show-' + index, memory, ['STANDARD.MAXMEM_KB=640', 'STANDARD.MINMEM_KB=128',
                 'W386.MAXMEM_KB=640', 'W386.MINMEM_KB=128']);
             last = memory;
