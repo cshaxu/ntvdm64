@@ -11,15 +11,19 @@ const { PackageRoot, Observer, EnvironmentProbe, LogRoot } =
     fixtureOptions(['PackageRoot', 'Observer', 'EnvironmentProbe', 'LogRoot']);
 const out = freshEvidence('LogRoot', ['--log-root', LogRoot]);
 const observer = fs.realpathSync(Observer);
+const gui = path.join(repo, 'build/.ninja/msvc-x86-release/worker/native-gui-startup-probe.exe');
 const env = await logonEnvironmentVariables(EnvironmentProbe, path.join(out, 'environment-process.json'));
 Object.assign(env, observerJob);
 
 async function verifyXpTools(root, binary) {
     const dual = path.join(root, 'DUAL.EXE');
+    const marker = path.join(root, 'WINFWD.OK');
     const cases = [
         { name: 'forcedos', image: 'FORCEDOS.EXE', args: [dual], exit: '00000035', output: /FORCEDOS_STUB_MARKER/ },
+        // WIN.COM is a GUI launcher. A console child would implicitly allocate
+        // a new terminal. Verify switch removal, argument forwarding and exit.
         { name: 'win-forward', image: 'WIN.COM',
-            args: ['/r', path.join(process.env.SystemRoot, 'System32/cmd.exe'), '/d', '/c', 'exit', '37'],
+            args: ['/r', path.join(root, 'tests', path.basename(gui)), '--mark', marker],
             exit: '00000025' },
         { name: 'graftabl-status', image: 'GRAFTABL.COM', args: ['/STATUS'], exit: '00000000',
             output: /Active Code Page: [0-9]+/i },
@@ -40,6 +44,7 @@ async function verifyXpTools(root, binary) {
             'Wrong direct completion for ' + name + ' observer=' + result.exit +
             ' expected=' + exit + ' ' + lines.filter(line => /^(exit|result)=/.test(line)).join(' '));
         if (output) assert.match(fs.readFileSync(report + '.console.txt', 'utf8'), output);
+        if (name === 'win-forward') assert.equal(fs.readFileSync(marker, 'utf8'), 'S9-GUI-TARGET-EXECUTED');
         results.push({ name, exit });
         console.log('PASS archive ' + name + ' exit=0x' + exit);
     }
@@ -98,4 +103,4 @@ await withPhysicalRuntimeStage(PackageRoot, observer, async (root, binary) => {
         retirePhysicalRuntimeUsers(stage, observer, true);
     }
     await verifyXpTools(root, binary);
-});
+}, { testFiles: [gui] });

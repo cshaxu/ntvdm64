@@ -27,7 +27,7 @@ export function ensureDesktop(suite = false, buildEnv, inherited, limit = 1) {
             process.exit(child.status ?? 1);
         }
         // check_console verifies isolation before allocating its console.
-        if (!suite) execFileSync(launcher, ['--verify'], { windowsHide: true });
+        if (!suite) execFileSync(launcher, ['--verify'], { windowsHide: true, stdio: [0, 'pipe', 'pipe'] });
         if (suite) {
             const options = { windowsHide: true, timeout: 10000 };
             execFileSync(launcher, ['--check-console'], options);

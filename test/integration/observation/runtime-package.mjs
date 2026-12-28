@@ -41,15 +41,30 @@ export function stageSystem32(inputs, log, { prepared = false } = {}) {
     });
 }
 
+// Account only for synchronous observer calls, never the guest's lifetime.
+const costs = process.env.NTVDM_TRACE_ENTRY === 'images' && new Map();
+if (costs) process.once('exit', () => {
+    if (costs.size) console.log('stage-cost ' + JSON.stringify(Object.fromEntries(costs)));
+});
+
+function observeStage(observer, args, timeout = 10000) {
+    const start = costs && performance.now();
+    const result = spawnSync(observer, args, { ...capturedTool, encoding: 'utf8', timeout });
+    if (costs) {
+        const [count, ms] = costs.get(args[0]) ?? [0, 0];
+        costs.set(args[0], [count + 1, ms + Math.round(performance.now() - start)]);
+    }
+    if (result.error) throw result.error;
+    return result;
+}
+
 export function assertNoConflictingPackageBroker(observer, broker, id = process.pid, requireEmpty = false, slotRoot) {
     const bin = path.dirname(broker);
     const root = path.basename(bin).toLowerCase() === 'system32' ? path.dirname(bin) : bin;
     if (fs.existsSync(path.join(root, runtimeStageMarker))) inspectPhysicalRuntimeStage(root, slotRoot);
     else verifiedPackageManifest(root);
     assert(Number.isInteger(id) && id > 0 && id <= 0xffffffff);
-    const result = spawnSync(observer, ['--require-free-instance', String(id), ...(requireEmpty ? [root] : [])],
-        { ...capturedTool, encoding: 'utf8', timeout: 10000 });
-    if (result.error) throw result.error;
+    const result = observeStage(observer, ['--require-free-instance', String(id), ...(requireEmpty ? [root] : [])]);
     assert.equal(result.status, 0, 'Occupied instance or stage: ' + id + ' ' + result.stdout);
 }
 
@@ -105,10 +120,7 @@ export function inspectPhysicalRuntimeStage(root, slotRoot) {
 }
 
 function queryUsers(observer, mode, root) {
-    const observed = spawnSync(observer, [mode, root], {
-        ...capturedTool, encoding: 'utf8', timeout: 10000
-    });
-    if (observed.error) throw observed.error;
+    const observed = observeStage(observer, [mode, root]);
     assert.equal(observed.status, 0, 'Package user observation failed');
     return observed.stdout.trim();
 }
@@ -131,10 +143,7 @@ export function runtimeWorkerPid(observer, stage) {
 function stopVerifiedStageUsers(root, observer, checkInstance = false) {
     const args = ['--retire-package-users', root, '--verify-empty'];
     if (checkInstance) args.push(String(process.pid));
-    const retirement = spawnSync(observer, args, {
-        ...capturedTool, encoding: 'utf8', timeout: 25000
-    });
-    if (retirement.error) throw retirement.error;
+    const retirement = observeStage(observer, args, 25000);
     assert.equal(retirement.status, 0, 'Owned runtime retirement failed: ' + root);
     return retirement.stdout.trim();
 }
@@ -212,10 +221,7 @@ export function reuseDesktopPreflight(mask) {
 
 export function requirePrivateDesktop(observer, report) {
     if (reuseDesktopPreflight(1)) return;
-    const result = spawnSync(observer, ['--environment-check', '1', report], {
-        ...capturedTool, encoding: 'utf8', timeout: 10000
-    });
-    if (result.error) throw result.error;
+    const result = observeStage(observer, ['--environment-check', '1', report]);
     if (result.status === 42) throw new Error('ENVIRONMENT_BLOCKED [private-desktop]: inspect ' + report);
     assert.equal(result.status, 0, 'Private desktop environment check failed: ' + report);
 }

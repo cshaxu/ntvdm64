@@ -220,7 +220,7 @@ const workerTargets = [...controls, ...(transport.worker ?? [])], serviceTargets
 if (wants('dos-instances')) workerTargets.push('package-rpc-client');
 if (wants('ntvdmd-live')) workerTargets.push('ntvdm-export-live-vdd.dll');
 if (wants('native-worker')) workerTargets.push('frontend-gui-boundary-test.exe', 'broker-frontend-bootstrap-test.exe');
-if (wants('native-monitor', 'dos-recovery')) workerTargets.push('native-gui-startup-probe.exe');
+if (wants('native-monitor', 'dos-recovery', 'keyb-tsr-exit')) workerTargets.push('native-gui-startup-probe.exe');
 if (wants('dos-recovery')) workerTargets.push('frontend-chain-cui.exe', 'frontend-chain-input.exe');
 if (wants('nested-recovery')) workerTargets.push('ntvwm-surviving-client-test.exe');
 if (wants('dos-guest-state')) workerTargets.push('ntvwm-geometry-handoff-probe.exe');
