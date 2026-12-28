@@ -147,7 +147,8 @@ try {
                     const key = [shell, mode, name].join('-');
                     const folder = combined && name === 'Native' ? file('N') : dir;
                     if (folder !== dir) fs.mkdirSync(folder);
-                    const main = local ? member(name[0] + '.BAT') : path.join(folder, 'MAIN.BAT');
+                    const base = combined && name !== 'Search' ? runtime : fixture;
+                    const main = local ? path.join(base, name[0] + '.BAT') : path.join(folder, 'MAIN.BAT');
                     return { name, key, caseId: key + '-' + id, folder, main, trace: path.join(folder, name + '.TXT'),
                         stdout: path.join(folder, 'N32.OUT'), stderr: path.join(folder, 'N32.ERR') };
                 });

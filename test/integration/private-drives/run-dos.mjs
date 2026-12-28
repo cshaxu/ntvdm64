@@ -5,8 +5,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { setTimeout as delay } from 'node:timers/promises';
 import { scratchDirectory, withEvidence, buildOwnedPath, cmdLine, fixtureOptions, hashFile, repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
-import { findPackageProcess, pinTestProcess, stageProcessRows, stopTestPackageProcess } from '../observation/pinned-test-process.mjs';
-import { inspectPhysicalRuntimeStage, retirePhysicalRuntimeUsers, saveRuntimeManifest, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
+import { pinTestProcess, stageProcessRows, stopTestPackageProcess } from '../observation/pinned-test-process.mjs';
+import { exactWorker, inspectPhysicalRuntimeStage, retirePhysicalRuntimeUsers, saveRuntimeManifest, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
 import { prepareProbeBatch } from '../dos/probe-batch.mjs';
 import { observer } from './observe-private-dos.mjs';
 
@@ -159,9 +159,6 @@ export async function runPrivateDos(input, session) {
             let watcher;
             let child;
             const control = new AbortController();
-            async function exactWorker() {
-                return findPackageProcess(stageProcessRows(stage), binary, 'ntvdm.exe');
-            }
             async function retire() {
                 retirePhysicalRuntimeUsers(inspectPhysicalRuntimeStage(stage), observer);
             }
@@ -349,7 +346,7 @@ export async function runPrivateDos(input, session) {
                         assert(!finished && Date.now() < deadline, 'Native EXEC witness unavailable before snapshot');
                         await delay(50);
                     }
-                    assert.equal(await sample(await exactWorker(), NativeLaunchSnapshotMap, 'native-snapshot'), 0);
+                    assert.equal(await sample(exactWorker(observer, binary), NativeLaunchSnapshotMap, 'native-snapshot'), 0);
                     fs.writeFileSync(driveFile('NATIVE.ACK'), 'done');
                 }
                 const setupMap = path.join(PackageRoot, 'system32/ntvdm.exe.map');
@@ -382,7 +379,7 @@ export async function runPrivateDos(input, session) {
                             }
                             substIsolationObserved = true;
                             if (CancelOnReady) {
-                                const worker = await exactWorker();
+                                const worker = exactWorker(observer, binary);
                                 const pinned = await pinTestProcess(observer, worker.pid, worker.image, out('cancel-handle.txt'));
                                 try {
                                     assert(!has('RESULT.TXT'), 'Guest completed before cancellation');

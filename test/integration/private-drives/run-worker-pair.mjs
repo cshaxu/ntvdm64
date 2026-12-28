@@ -4,7 +4,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { setTimeout as delay } from 'node:timers/promises';
 import { fixtureOptions, freshEvidence, runOwned, writeJson } from '../../support/fixture-process.mjs';
-import { findPackageProcess, pinTestProcess, stageProcessRows } from '../observation/pinned-test-process.mjs';
+import { pinTestProcess } from '../observation/pinned-test-process.mjs';
+import { exactWorker } from '../observation/runtime-package.mjs';
 import { observer } from './observe-private-dos.mjs';
 
 const { PackageRoot, OutputRoot, ProbeRoot } = fixtureOptions(['PackageRoot', 'OutputRoot'], ['ProbeRoot']);
@@ -41,7 +42,7 @@ try {
     }
     for (const item of cases) {
         Object.assign(item, read(item.gate + '.ready.json'));
-        const row = findPackageProcess(stageProcessRows(item.stage), path.join(item.stage, 'system32'), 'ntvdm.exe');
+        const row = exactWorker(observer, path.join(item.stage, 'system32'));
         item.worker = await pinTestProcess(observer, row.pid, row.image, path.join(evidence, item.id + '.worker.txt'));
         assert(!fs.existsSync(path.join(item.stage, 'drivec/RESULT.TXT')), 'Worker completed before release');
         item.run16Id = read(path.join(item.output, 'instance.json')).run16Id;

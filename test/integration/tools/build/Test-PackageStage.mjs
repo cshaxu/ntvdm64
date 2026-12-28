@@ -61,7 +61,7 @@ for (const kind of ['empty', 'signature', 'offset', 'magic']) {
     fs.writeFileSync(invalid, kind === 'empty' ? Buffer.alloc(0) : bytes);
     assert.notEqual(native('--machine', 'x86', invalid).status, 0, kind);
 }
-assert.notEqual(native('--machine', 'arm64', invalid).status, 0);
+assert.equal(native('--machine', 'arm64', path.join(assets, 'ntvdm.exe')).status, 87);
 assert.notEqual(native('--machine', 'x86', path.join(out, 'missing.exe')).status, 0);
 console.log('PASS machine and malformed images');
 finish('machine');
@@ -102,6 +102,7 @@ for (const [name, value] of Object.entries(invalidManifests)) {
     const result = native('--manifest', trial);
     assert.notEqual(result.status, 0, name);
     assert.equal(result.stdout, '', 'Malformed manifest emitted rows: ' + name);
+    assert(!fs.existsSync(path.join(out, 'manifest.rows')), 'Malformed manifest wrote rows: ' + name);
 }
 console.log('PASS manifest fields, supported component sets, BOM and malformed manifests');
 finish('manifest');

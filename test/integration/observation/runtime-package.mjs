@@ -143,6 +143,12 @@ export function findWorkers(observer, binary) {
     return users ? users.split(/\r?\n/).map(line => line.split('\t')[0]) : [];
 }
 
+export function exactWorker(observer, binary) {
+    const workers = findWorkers(observer, binary);
+    assert.equal(workers.length, 1, 'Expected exactly one staged ntvdm.exe');
+    return { pid: Number(workers[0]), image: path.join(binary, 'ntvdm.exe') };
+}
+
 export function runtimeWorkerPid(observer, stage) {
     const workers = runtimePackageUsers(observer, stage).split(/\r?\n/).filter(line => /\\ntvdm\.exe$/i.test(line));
     assert(workers.length <= 1, 'Ambiguous guest worker in private stage');

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { spawnSync } from '../../support/integration-process.mjs';
+import { capturedTool, spawnSync } from '../../support/integration-process.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
@@ -98,7 +98,7 @@ export function processCommandRowsForImage(image) {
 
 function processRows(args, includeCommand = false, env = process.env) {
     const result = spawnSync('cscript.exe', ['//nologo', path.join(repo, 'test/integration/observation/find-guest-copy-users.js'), ...args],
-        { env, encoding: 'utf8', timeout: 10000 });
+        { ...capturedTool, env, encoding: 'utf8', timeout: 10000 });
     if (result.error) throw result.error;
     assert.equal(result.status, 0, 'Test process query failed');
     return result.stdout.trim().split(/\r?\n/).filter(Boolean).map(line => {
