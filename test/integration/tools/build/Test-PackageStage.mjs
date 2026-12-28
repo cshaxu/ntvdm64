@@ -16,6 +16,8 @@ const observer = fs.realpathSync(Observer);
 const assets = path.join(repo, 'assets/release');
 const tool = path.join(repo, 'build/.ninja/build-tools/ntvdm-stage.exe');
 const manifestTool = path.join(repo, 'tools/build/native/package-manifest.cmake');
+const deliveryTool = path.join(import.meta.dirname, 'verify-delivery-package.cmake');
+const fixtureRoot = '-Dout=' + out.replaceAll('\\', '/');
 const phases = {};
 let start = performance.now();
 function finish(name) {
@@ -73,11 +75,13 @@ for (const row of rows) assert(lines.includes([row.Name, row.Machine, row.Sha256
 const trial = path.join(out, 'manifest.json');
 for (const omit of [['VCDEX.DLL', 'NTVDMD.DLL', 'VJOY.DLL'], ['NTVDMD.DLL', 'VJOY.DLL'], ['VJOY.DLL']]) {
     const subset = rows.filter(row => !omit.includes(row.Name));
-    writeJson(trial, subset);
-    assert.equal(success('--manifest', trial).split(/\r?\n/).length, subset.length);
+    writeJson(path.join(out, 'manifest-' + subset.length + '.json'), subset);
 }
-fs.writeFileSync(trial, '\uFEFF' + baseline);
-assert.equal(success('--manifest', trial).split(/\r?\n/).length, rows.length);
+fs.writeFileSync(path.join(out, 'manifest-13.json'), '\uFEFF' + baseline);
+const supported = spawnSync(cmake, ['-Daction=supported', fixtureRoot, '-P', deliveryTool],
+    { ...capturedTool, encoding: 'utf8', timeout: 10000 });
+if (supported.error) throw supported.error;
+assert.equal(supported.status, 0, supported.stderr);
 const invalidManifests = {
     duplicate: baseline.replaceAll('"Name":', '"Name":"run16.exe","Name":'),
     unknown: baseline.replaceAll('"Name":', '"Unknown":'),
@@ -118,14 +122,24 @@ for (const { Name, Machine } of rows) {
 }
 const installed = path.join(out, 'installed');
 
-fs.cpSync(assets, path.join(out, 'addons'), { recursive: true });
-fs.writeFileSync(path.join(out, 'addons.txt'), hashFile(path.join(assets, 'addon-manifest.json')));
+const repository = path.join(out, 'repository');
+const addons = path.join(out, 'addons');
+fs.cpSync(assets, repository, { recursive: true });
+fs.mkdirSync(addons);
+const addonManifest = path.join(assets, 'addon-manifest.json');
+const {drivers, utilities} = JSON.parse(fs.readFileSync(addonManifest, 'utf8'));
+for (const {file} of [...drivers, ...utilities]) {
+    assert.match(file, /^[a-zA-Z0-9_-]+[.][a-zA-Z0-9]+$/);
+    fs.copyFileSync(path.join(assets, file), path.join(addons, file), fs.constants.COPYFILE_EXCL);
+}
+fs.copyFileSync(addonManifest, path.join(addons, 'addon-manifest.json'));
+fs.writeFileSync(path.join(out, 'addons.txt'), hashFile(addonManifest));
 const transactions = [];
 function delivery(failure, action = 'verify') {
     const begin = performance.now();
     fs.writeFileSync(path.join(out, 'built.txt'), hashFile(path.join(pkg, manifestName)));
-    const result = spawnSync(cmake, ['-Daction=' + action, '-Dout=' + out.replaceAll('\\', '/'), '-Dimages=' + packageComponents.join(';'),
-        '-P', path.join(import.meta.dirname, 'verify-delivery-package.cmake')], { ...capturedTool, encoding: 'utf8' });
+    const result = spawnSync(cmake, ['-Daction=' + action, fixtureRoot, '-Dimages=' + packageComponents.join(';'),
+        '-P', deliveryTool], { ...capturedTool, encoding: 'utf8' });
     if (result.error) throw result.error;
     transactions.push({ action, expected: failure?.source ?? 'success', elapsedMs: Math.round(performance.now() - begin) });
     if (!failure) return assert.equal(result.status, 0, result.stderr);
@@ -150,7 +164,12 @@ fs.appendFileSync(path.join(installed, 'system32/ntsrv.exe'), 'changed');
 delivery(/Hash mismatch/);
 // Force the second runtime write to fail after the repository committed.
 const [first, second] = rows.map(row => row.Name);
-const staged = path.join(out,'addons',first);
+const staged = path.join(repository, first);
+const addon = path.join(repository, drivers[0].file);
+const candidate = hashFile(path.join(addons, drivers[0].file));
+fs.appendFileSync(addon, 'previous addon');
+const priorAddon = hashFile(addon);
+assert.notEqual(priorAddon, candidate);
 const local = path.join(installed,'system32',first);
 fs.appendFileSync(staged,'previous repository');
 fs.appendFileSync(local,'previous');
@@ -163,6 +182,7 @@ assert.equal(fs.readFileSync(occupied, 'utf8'), 'unrelated');
 assert(!fs.existsSync(local + '.ntvdm64-next'));
 assert(!fs.existsSync(staged + '.ntvdm64-next'));
 assert.equal(hashFile(staged),hashFile(path.join(system,first)));
+assert.equal(hashFile(addon), candidate);
 assert.equal(hashFile(local),previous);
 assert.equal(hashFile(path.join(out, 'backup/0')), priorRepository);
 // A sibling hard link must keep the committed bytes when rollback replaces the name.
@@ -171,6 +191,8 @@ fs.linkSync(staged, committed);
 try {
     delivery(null, 'restore');
     assert.equal(hashFile(staged), priorRepository);
+    assert.equal(hashFile(addon), priorAddon);
+    assert.equal(hashFile(path.join(addons, drivers[0].file)), candidate);
     assert.equal(hashFile(committed), hashFile(path.join(system, first)));
     assert.equal(hashFile(path.join(out, 'backup/0')), priorRepository);
     assert(!fs.existsSync(staged + '.ntvdm64-next'));
