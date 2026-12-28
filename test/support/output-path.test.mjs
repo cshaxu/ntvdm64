@@ -234,6 +234,13 @@ test('a new runtime overwrites matching files in place and drops obsolete inputs
         let removed;
         try {
             fs.copyFileSync = () => { throw Error('interrupted package copy'); };
+            current = stage();
+            assert.equal(current.root, first);
+            assert.equal(fs.statSync(image, { bigint: true }).ino, id);
+            parkPackage(first);
+            current = null;
+            // An equal-size, changed image must still take the write path.
+            fs.writeFileSync(image, 'old');
             fs.rmdirSync = dir => {
                 rmdirSync(dir);
                 // The lease still excludes other processes at this point.

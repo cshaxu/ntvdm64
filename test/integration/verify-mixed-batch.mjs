@@ -119,14 +119,21 @@ try {
         Object.assign(baseEnv, { PATH: binary + ';' + path.join(windir, 'System32'), ...ownedDesktop,
             MVDM_OBSERVER_SHORT_HISTORY: '1' });
 
-        // Mixed preserves the starting directory and PATH. Search changes both,
-        // so run it last. Typeahead needs a fresh shell for each burst.
+        // Native starts in system32 and leaves PATH alone. Mixed needs the
+        // fixture directory. Search changes PATH and must run last.
         const pair = !typeahead && cases.includes('Mixed') && cases.includes('Search');
-        const groups = cases.filter(kind => !pair || kind !== 'Search')
-            .map(kind => pair && kind === 'Mixed' ? ['Mixed', 'Search'] : [kind]);
-        for (const mode of modes) for (const shell of shells) for (const group of groups) {
+        function* groups(shell) {
+            const native = shell !== 'COMMAND' && cases.includes('Native');
+            for (const name of cases) {
+                if (name === 'Native' && (!native || pair)) continue;
+                if (pair && name === 'Search') continue;
+                if (pair && name === 'Mixed') yield native ? ['Native', 'Mixed', 'Search'] : ['Mixed', 'Search'];
+                else yield [name];
+            }
+        }
+        for (const mode of modes) for (const shell of shells) for (const group of groups(shell)) {
             const kind = group[0];
-            if (kind === 'Native' && shell === 'COMMAND') continue; // START belongs to native CMD.
+            const combined = kind === 'Native' && group.length > 1;
             const run = async (event, event2, windowGate) => {
                 const id = randomUUID().slice(0, 8);
                 const label = [shell, mode, ...group].join('-');
@@ -134,18 +141,21 @@ try {
                 fs.mkdirSync(dir);
                 const file = name => path.join(dir, name);
                 // Start outside the case directory so Search still exercises CD and PATH.
-                const local = !typeahead && (kind === 'Mixed' || kind === 'Search');
-                const cwd = local ? fixture : binary;
+                const local = !typeahead && (group.includes('Mixed') || kind === 'Search');
+                const cwd = local && !combined ? fixture : binary;
                 const report = out(label + '.txt');
                 const scripts = group.map(name => {
                     const key = [shell, mode, name].join('-');
-                    return { name, key, caseId: key + '-' + id, trace: file(name + '.TXT'),
-                        main: local ? member(name[0] + '.BAT') : file('MAIN.BAT') };
+                    const folder = combined && name === 'Native' ? file('N') : dir;
+                    if (folder !== dir) fs.mkdirSync(folder);
+                    const main = local && name !== 'Native' ? member(name[0] + '.BAT') : path.join(folder, 'MAIN.BAT');
+                    return { name, key, caseId: key + '-' + id, folder, main, trace: path.join(folder, name + '.TXT'),
+                        stdout: path.join(folder, 'N32.OUT'), stderr: path.join(folder, 'N32.ERR') };
                 });
                 const values = { DOS: guest, N32: member('P32.EXE'), N64: member('P64.EXE'),
-                    N32OUT: file('N32.OUT'), N32ERR: file('N32.ERR'), CHILD: file('CHILD.BAT'), FIXTURE: fixture, BINARY: binary,
+                    CHILD: file('CHILD.BAT'), FIXTURE: fixture, BINARY: binary,
                     WINMINE: path.join(runtime, 'WINMINE.EXE'), GUI32: member('G32.EXE'), GUI64: member('G64.EXE'),
-                    EVENT: event, EVENT2: event2, INPUT: file('INPUT.TXT'), RUN16: launcher, MISSING: file('NOMISS.EXE'),
+                    EVENT: event, EVENT2: event2, RUN16: launcher,
                     DIR: dir, PIF: file('G7.PIF') };
                 const started = Date.now();
                 let passed = false;
@@ -157,9 +167,9 @@ try {
                         });
                         fs.writeFileSync(target, prefix + content.replace(/\r?\n/g, '\r\n'), 'ascii');
                     }
-                    for (const { name, caseId, trace, main } of scripts) {
-                        values.CASE = caseId;
-                        values.TRACE = trace;
+                    for (const { name, caseId, trace, main, folder, stdout, stderr } of scripts) {
+                        Object.assign(values, { CASE: caseId, TRACE: trace, N32OUT: stdout, N32ERR: stderr,
+                            INPUT: path.join(folder, 'INPUT.TXT'), MISSING: path.join(folder, 'NOMISS.EXE') });
                         if (name === 'Search') {
                             fs.copyFileSync(input.GuestFixture, file('DUAL.COM'));
                             fs.copyFileSync(input.Probe32, file('DUAL.EXE'));
@@ -167,11 +177,12 @@ try {
                             fs.writeFileSync(file('FIND.BAT'), '@echo off\r\necho FOUND:' + caseId + '>>' + trace + '\r\n', 'ascii');
                             fs.copyFileSync(member('SEARCH.PIF'), values.PIF);
                         }
-                        // COMMAND checks 19 inside Mixed (RC64). Its next BAT starts
-                        // a new command context. CMD additionally carries 19 across prompts.
-                        const previous = shell !== 'COMMAND' && name === 'Search' && group.length > 1
+                        // Check the preceding CMD result before CD can change it.
+                        // COMMAND checks 19 inside Mixed, not across prompts.
+                        const previous = shell !== 'COMMAND' && name !== kind
                             ? '@if errorlevel 20 goto fail\r\n@if not errorlevel 19 goto fail\r\n' : '';
-                        writeBatch(batchFile(name), main, previous);
+                        const enter = combined && name === 'Mixed' ? '@cd /d "' + fixture + '" || goto fail\r\n' : '';
+                        writeBatch(batchFile(name), main, previous + enter);
                         if (name === 'Mixed') writeBatch('mixed_batch_child.bat', values.CHILD);
                     }
                     const native = shell !== 'COMMAND';
@@ -186,7 +197,8 @@ try {
                     }
                     if (!typeahead) env.MVDM_OBSERVER_MILESTONE_INPUT = '1';
                     if (mode === 'Window') env.MVDM_OBSERVER_WINDOW_INPUT = '1';
-                    const commands = scripts.map(({ main }) => local ? path.basename(main) : main);
+                    const commands = scripts.map(({ name, main }) =>
+                        local && (!combined || name === 'Search') ? path.basename(main) : main);
                     const args = [launcher, cwd, report, target, ...(native ? ['/d'] : []),
                         '--observe-console-input-text', commands.join('\r') + '\rexit\r', '--observation-timeout-ms', '45000'];
                     if (typeahead) args.push('--observe-console-line-delay-ms', '0');
@@ -231,7 +243,7 @@ try {
                     }
                     const exit = shell === 'COMMAND' ? kind === 'Wow' ? '00000000' : '00000001' : '00000013';
                     assert.match(result, new RegExp('^exit=0x' + exit + '\\r?$', 'm'), 'Wrong root completion');
-                    for (const { name, key, caseId, trace } of scripts) {
+                    for (const { name, key, caseId, trace, stdout, stderr } of scripts) {
                         const expected = expectedJournal(name, caseId, event, event2);
                         writeJson(out(key + '-expected.json'), expected);
                         const lines = read(trace).replace(/^\uFEFF/, '').split(/\r\n|\n|\r/);
@@ -239,8 +251,8 @@ try {
                         assertBatchJournal(lines, expected);
                         if (name === 'Mixed' || name === 'Native') {
                             const step = name === 'Mixed' ? 'N32' : 'IN32';
-                            assert(read(values.N32OUT).includes('S7-NATIVE-32:' + step + ':' + caseId + ':'));
-                            assert(read(values.N32ERR).includes('S7-STDERR-32:' + step + ':' + caseId), 'Wrong native stderr');
+                            assert(read(stdout).includes('S7-NATIVE-32:' + step + ':' + caseId + ':'));
+                            assert(read(stderr).includes('S7-STDERR-32:' + step + ':' + caseId), 'Wrong native stderr');
                         }
                     }
                     passed = true;
@@ -252,8 +264,8 @@ try {
                         retirePhysicalRuntimeUsers(stage, observer);
                         fs.rmSync(dir, { recursive: true });
                     } finally {
-                        for (const { name } of scripts) results.push({ Shell: shell, Mode: mode, Kind: name,
-                            RunId: id, Passed: passed, Report: label + '.txt', ElapsedMs: name === kind ? Date.now() - started : 0, Fixture: dir });
+                        for (const { name, folder } of scripts) results.push({ Shell: shell, Mode: mode, Kind: name,
+                            RunId: id, Passed: passed, Report: label + '.txt', ElapsedMs: name === kind ? Date.now() - started : 0, Fixture: folder });
                     }
                 }
             };

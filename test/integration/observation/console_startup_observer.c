@@ -1561,7 +1561,7 @@ static BOOL write_console_input_text(HANDLE input, const char *text, DWORD line_
                     Sleep(OBSERVATION_KEY_EVENT_INTERVAL_MS);
                     burst = 0;
                 }
-            } else if (!milestone_input || report) Sleep(OBSERVATION_KEY_EVENT_INTERVAL_MS);
+            } else if (!rounds && (!milestone_input || report)) Sleep(OBSERVATION_KEY_EVENT_INTERVAL_MS);
             if (character == '\r' && line_delay_ms) Sleep(line_delay_ms);
         }
         if (character == '\r' && report) {

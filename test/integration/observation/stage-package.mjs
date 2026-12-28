@@ -152,9 +152,9 @@ export function stagePackage(packageRoot, options, noUsers) {
             const dest = path.join(dir, name);
             if (!file) fs.mkdirSync(dest, { recursive: true });
             else {
-                // A mapped image can remain write-locked after its process exits.
-                // Keep the existing verified EXE in this lease when it already matches.
-                const expected = options.testBesideBinary && /\.exe$/i.test(name) ? hashFile(file) : null;
+                // A parked slot owns its image files exclusively. Keep identical
+                // binaries without rewriting mapped pages or trusting timestamps.
+                const expected = (old || options.testBesideBinary) && /\.(exe|dll)$/i.test(name) ? hashFile(file) : null;
                 if (expected && old && fs.existsSync(dest) && hashFile(dest) === expected) continue;
                 try { fs.copyFileSync(file, dest); }
                 catch (error) {
