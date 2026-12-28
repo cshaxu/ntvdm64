@@ -67,8 +67,8 @@ export async function runRecovery(root, bin, observer, out) {
     const next = path.join(out, 'reopened.txt');
     const reopened = await launch(next, 'cd\rexit\r', { MVDM_OBSERVER_MILESTONE_INPUT: '1' });
     assert.equal(reopened.exit, 0, read(next + '.err'));
-    assert.match(read(next), /^result=exited\r?$/m);
     const screen = read(next + '.console.txt').replace(/^\[\d+\] ?/gm, '');
+    assert.match(read(next), /^result=exited\r?$/m, screen);
     assert.match(screen, />cd\s+.*\s+.*>exit/i);
     assert(screen.split(/\r?\n/).some(line => line.trimEnd().toLowerCase() === root.toLowerCase()), screen);
     console.log('DOS recovery', Date.now() - start);
@@ -132,7 +132,7 @@ export async function runShellSession(root, bin, observer, out, retire) {
         fs.writeFileSync(file, 'original\r\n', { flag: 'wx' });
         commands.push('report ' + surface + (surface === 'console' ? ' sole' : ' pane'));
         commands.push('send ' + surface);
-        if (surface === 'window') commands.push('pages');
+        if (surface === 'window') commands.push('command /c locale.bat', 'pages');
         const begin = Date.now();
         const controller = new AbortController();
         const { signal } = controller;
@@ -198,13 +198,28 @@ export async function runShellSession(root, bin, observer, out, retire) {
     assert.equal(consoleText.match(/>exit\b/gi)?.length, 1);
     await retire();
     const profile = path.join(root, 'pages.pif');
+    const startup = path.join(root, 'pages.nt');
+    fs.copyFileSync(path.join(bin, 'AUTOEXEC.NT'), startup);
+    fs.appendFileSync(startup, '\r\n%SystemRoot%\\system32\\kb16.com US,437,%SystemRoot%\\system32\\keyboard.sys\r\n' +
+        '%SystemRoot%\\system32\\nlsfunc.exe %SystemRoot%\\system32\\country.sys\r\n');
+    fs.copyFileSync(path.join(repo, 'assets/release/NLSSET.COM'), path.join(root, 'NLSSET.COM'));
+    fs.copyFileSync(path.join(repo, 'assets/test/DBCS.COM'), path.join(root, 'DBCS.COM'));
+    script('locale.bat', [
+        'share.exe', 'if errorlevel 1 goto end', 'echo share>locale.ok',
+        'nlsset 86 936', 'if errorlevel 1 goto end', 'echo 936>>locale.ok',
+        'dbcs', 'if errorlevel 1 goto end', 'echo dbcs>>locale.ok',
+        'nlsset 1 437', 'if errorlevel 1 goto end',
+        'echo 437>>locale.ok', ':end'
+    ]);
     execFileSync(path.join(repo, 'assets/release/PIF.EXE'), ['create', profile, '--title', 'Pages',
         '--program', path.join(bin, 'COMMAND.COM'), '--directory', root, '--arguments', '',
-        '--config', path.join(bin, 'CONFIG.NT'), '--autoexec', path.join(bin, 'AUTOEXEC.NT'),
+        '--config', path.join(bin, 'CONFIG.NT'), '--autoexec', startup,
         '--w386-max-ems', '4096', '--w386-max-xms', '8192', '--close-on-exit']);
     const windowText = await session('window', ['missing', 'ver'], 1);
     assert.match(windowText, />missing\s+'missing' is not recognized as an internal or external command[^]*>ver\s+Microsoft Windows \[Version/i);
     assert.equal(windowText.match(/is not recognized/gi)?.length, 1);
+    const locale = path.join(root, 'locale.ok');
+    assert.equal(fs.existsSync(locale) && read(locale), 'share\r\n936\r\ndbcs\r\n437\r\n', windowText);
     assert.match(windowText, /1040 KiB verified/);
 
     script('memory.cmd', [
