@@ -191,6 +191,7 @@ try {
                     const target = native && shell === 'CMD64' && machine(launcher) === 0x14c
                         ? path.join(windir, 'Sysnative/cmd.exe') : native ? command : path.join(binary, 'COMMAND.COM');
                     const env = { ...baseEnv };
+                    if (process.env.NTVDM_TRACE_ENTRY === 'images') env.MVDM_OBSERVER_PERFORMANCE = '1';
                     if (windowGate) {
                         env.MVDM_OBSERVER_POST_EXIT_MS = '5000';
                         env.MVDM_OBSERVER_POST_EXIT_GATE = windowGate.name;

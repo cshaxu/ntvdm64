@@ -319,7 +319,9 @@ export async function verifyCommandExitStatus({ WindowRecovery, Observer, Packag
                 const budget = Math.max(caseData.timeout ?? 0, timeout);
                 args.push('--observation-timeout-ms', String(budget));
                 const childEnv = { ...env, PATH: stageBinary + ';' + path.join(process.env.SystemRoot, 'System32'),
-                    MVDM_BASESRV_TRACE_PATH: report + '.broker.log', MVDM_OBSERVER_INITIAL_GEOMETRY: '80,30' };
+                    MVDM_OBSERVER_INITIAL_GEOMETRY: '80,30' };
+                if (caseData.legacyBrokerTrace) childEnv.MVDM_BASESRV_TRACE_PATH = report + '.broker.log';
+                if (process.env.NTVDM_TRACE_ENTRY === 'images') childEnv.MVDM_OBSERVER_PERFORMANCE = '1';
                 if (!window && !graphics) delete childEnv.MVDM_OBSERVER_PRIVATE_DESKTOP;
                 if (caseData.waitFrontend) delete childEnv.MVDM_OBSERVER_MILESTONE_INPUT;
                 delete childEnv.MVDM_TEST_FRAME_REPORT;

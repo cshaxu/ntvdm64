@@ -41,7 +41,8 @@ static DWORD enter_window(ntcon_exe_frontend_session *s)
 static int keyboard(ntcon_exe_frontend_session *s,INPUT_RECORD *records,DWORD count)
 {
     DWORD n=0;
-    for(unsigned i=0;i<300 && n<count;i++){
+    ULONGLONG deadline=GetTickCount64()+3000;
+    while(n<count){
         compat_console_io_input data[16];
         compat_console_io_request q={.operation=COMPAT_CONSOLE_IO_READ_INPUT,.state.count=ARRAYSIZE(data)};
         compat_console_io_reply r={.data=(BYTE *)data};
@@ -51,7 +52,10 @@ static int keyboard(ntcon_exe_frontend_session *s,INPUT_RECORD *records,DWORD co
             records[n]=(INPUT_RECORD){KEY_EVENT};
             memcpy(&records[n++].Event,&data[j].event,sizeof(data[j].event));
         }
-        if(n<count)Sleep(10);
+        if(n<count){
+            ULONGLONG now=GetTickCount64();
+            CHECK(now<deadline && WaitForSingleObject(s->input_ready,(DWORD)(deadline-now))==WAIT_OBJECT_0);
+        }
     }
     CHECK(n==count);return 0;
 }
