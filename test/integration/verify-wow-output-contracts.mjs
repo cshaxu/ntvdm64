@@ -1,3 +1,4 @@
+import { ownedDesktop } from '../support/integration-process.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -27,7 +28,7 @@ await withPhysicalRuntimeStage(PackageRoot, observer, async (runtime, binary) =>
         launcher, tests, report, '--wait', path.join(tests, path.basename(guest)), '--observation-timeout-ms', '40000'
     ], {
         stdout: path.join(output, 'gdi-observer.txt'), timeout: 60000,
-        env: { ...process.env, MVDM_OBSERVER_PRIVATE_DESKTOP: '1', MVDM_OBSERVER_OWN_JOB: '1' }
+        env: { ...process.env, ...ownedDesktop }
     });
     assert.equal(result.exit, 0, 'GDI startup observer failed');
     const lines = fs.readFileSync(report, 'utf8').split(/\r?\n/);

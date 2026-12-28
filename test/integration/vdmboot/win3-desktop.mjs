@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { execFileSync } from '../../support/integration-process.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
@@ -9,7 +9,7 @@ import { prepareMiniVga, verifyPixels } from '../verify-win31-patinvert.mjs';
 
 export async function observeWin3({phase,logs,observer,stage,getDesktop,action,done}) {
     const tools = path.dirname(observer), file = path.join(logs,phase+'.screen');
-    const call = (exe, args) => execFileSync(path.join(tools,exe+'.exe'),args,{windowsHide:true,timeout:5000});
+    const call = (exe, args) => execFileSync(path.join(tools,exe+'.exe'),args,{timeout:5000});
     let pid,desktop;
     async function until(label, ready,ms=30000,interval=80) {
         const deadline = Date.now()+ms;
@@ -22,8 +22,8 @@ export async function observeWin3({phase,logs,observer,stage,getDesktop,action,d
         }
         throw Error(label);
     }
-    function screen() {
-        call('console-live-snapshot',[pid,file]);
+    function screen(...options) {
+        call('console-live-snapshot',[pid,file,...options]);
         return fs.readFileSync(file,'utf8').replace(/^\d+\|/gm,'').trim();
     }
     function send(keys) { call('console-live-snapshot',[pid,file,'setup-keys',keys]); }
@@ -66,7 +66,7 @@ export async function observeWin3({phase,logs,observer,stage,getDesktop,action,d
         await until('DOS prompt',()=>{
             desktop=getDesktop();
             pid ??= runtimePackageUsers(observer,stage).split(/\r?\n/).find(l=>/\\ntcon.exe$/i.test(l))?.split('\t')[0];
-            return pid && (prompt=screen()).endsWith('C:\\>');
+            return pid && (prompt=screen('viewport')).endsWith('C:\\>');
         });
         // The first instruction consumes this verified prompt, with no second snapshot.
         assert.match(prompt,/MS-DOS Version 6\.22/i);
@@ -75,7 +75,7 @@ export async function observeWin3({phase,logs,observer,stage,getDesktop,action,d
         return pid;
     } catch(error) {
         if (!done() && pid) {
-            try { screen(); } catch {}
+            try { call('console-live-snapshot',[pid,file+'.failure','viewport']); } catch {}
             try { shot(phase+'-failure'); } catch {}
         }
         throw error;

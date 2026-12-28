@@ -2,6 +2,7 @@
  * Test whether a pending cooked read retains its original echo buffer after
  * SetConsoleActiveScreenBuffer. This is NOT a product reproducer. */
 #include <windows.h>
+#include "observer-desktop.h"
 #include <stdio.h>
 
 typedef struct read_context {
@@ -49,6 +50,9 @@ int main(int argc, char **argv)
     FILE *report;
     DWORD mode, wait;
     WCHAR first_q, second_q, second_r;
+    char target[MAX_PATH];
+    if (!observer_desktop_path(GetThreadDesktop(GetCurrentThreadId()), target) ||
+        !observer_hidden_start()) return 65;
     if ((argc != 2 && argc != 3) || fopen_s(&report, argv[1], "w")) return 64;
     FreeConsole();
     if (!AllocConsole()) return 65;

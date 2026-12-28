@@ -1,3 +1,4 @@
+import { ownedDesktop } from '../../support/integration-process.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -62,7 +63,7 @@ await withEvidence('win3', RunRoot, async logs => {
                 'VDMBOOT.COM',c,'--dedicated-console','--observation-timeout-ms','420000'],{
                 cwd, stdout:report+'.out', stderr:report+'.err', timeout:435000, signal:stop.signal,
                 onSpawn:id => desktop='NTVDMConsoleTest-'+id,
-                env:{...process.env,MVDM_OBSERVER_PRIVATE_DESKTOP:'1',MVDM_OBSERVER_OWN_JOB:'1',
+                env:{...process.env,...ownedDesktop,
                      MVDM_OBSERVER_SERIAL_NTVDM:path.join(bin,'ntvdm.exe')}
             }).finally(()=>done=true);
             try {

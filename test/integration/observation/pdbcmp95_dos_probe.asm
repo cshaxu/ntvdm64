@@ -218,7 +218,8 @@ ret
 %define PDB_DIR 'C:\'
 paired db PDB_DIR,ROLE,'.PRG',0
 %else
-%define PDB_DIR 'Z:\ntvdm64\p95\PATCH\'
+%defstr PDB_ROOT %!NTVDM_TEMP
+%define PDB_DIR PDB_ROOT,'\p95\PATCH\'
 %endif
 running db PDB_DIR,ROLE,'.RUN',0
 peer db PDB_DIR,PEER,'.RUN',0

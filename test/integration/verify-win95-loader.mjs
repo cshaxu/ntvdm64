@@ -1,3 +1,4 @@
+import { privateDesktop } from '../support/integration-process.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -107,7 +108,7 @@ async function prepareMenu() {
 async function observe(stage, binary) {
     saveRuntimeManifest(stage, path.join(out, 'runtime-manifest.json'));
     const report = path.join(out, 'observer.txt');
-    const env = { ...process.env, MVDM_OBSERVER_PRIVATE_DESKTOP: '1',
+    const env = { ...process.env, ...privateDesktop,
         MVDM_OBSERVER_SERIAL_NTVDM: path.join(binary, 'ntvdm.exe'),
         PATH: binary + ';' + path.join(process.env.SystemRoot, 'System32'),
         TEMP: path.join(patch, 'TEMP'), TMP: path.join(patch, 'TEMP') };

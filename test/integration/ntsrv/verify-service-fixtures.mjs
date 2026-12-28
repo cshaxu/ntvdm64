@@ -1,3 +1,4 @@
+import { ownedDesktop } from '../../support/integration-process.mjs';
 import { serviceFixtureCases } from './service-fixture-cases.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -12,7 +13,7 @@ const observer = fs.realpathSync(Observer);
 const fixture = fs.realpathSync(Fixture);
 const log = freshEvidence('LogRoot', ['--log-root', LogRoot]);
 const cases = FailureProbe === '1' ? ['runner-failure'] : serviceFixtureCases;
-const env = { ...process.env, MVDM_OBSERVER_PRIVATE_DESKTOP: '1', MVDM_OBSERVER_OWN_JOB: '1' };
+const env = { ...process.env, ...ownedDesktop };
 const started = performance.now();
 const rows = cases.map(Case => ({ Case, Result: 'NOT_RUN' }));
 let next = 0;

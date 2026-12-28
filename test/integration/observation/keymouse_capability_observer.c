@@ -5,6 +5,7 @@
  */
 #define _WIN32_WINNT 0x0600
 #include <windows.h>
+#include "observer-desktop.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -283,6 +284,7 @@ int main(int argc, char **argv)
     HANDLE job = NULL, output = INVALID_HANDLE_VALUE;
     const char *launcher, *runtime, *guest, *report;
     char command[MAX_PATH + 32];
+    char target[MAX_PATH];
     int command_length;
     BOOL passed = FALSE;
     BOOL captured_capability = FALSE;
@@ -308,6 +310,8 @@ int main(int argc, char **argv)
     }
     command_length = snprintf(command, sizeof(command), "\"%s\" --id=%lu COMMAND.COM", launcher, GetCurrentProcessId());
     if (command_length < 0 || command_length >= sizeof(command)) return 64;
+    if (!observer_desktop_path(GetThreadDesktop(GetCurrentThreadId()), target)) return 65;
+    startup.lpDesktop = target;
     startup.dwFlags = STARTF_USESHOWWINDOW;
     startup.wShowWindow = SW_HIDE;
     job = CreateJobObjectA(NULL, NULL);

@@ -1,3 +1,4 @@
+import { privateDesktop } from '../support/integration-process.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -48,7 +49,7 @@ async function runCase(stage, bin, name, gate) {
     const prompt = report + '.pre-input-console.txt.console.txt';
     saveRuntimeManifest(stage, log('manifest.json'));
     const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^MVDM_OBSERVER_/i.test(key)));
-    Object.assign(env, { PATH: bin + ';' + system, TEMP: stage, TMP: stage, MVDM_OBSERVER_PRIVATE_DESKTOP: '1',
+    Object.assign(env, { PATH: bin + ';' + system, TEMP: stage, TMP: stage, ...privateDesktop,
         MVDM_OBSERVER_SHORT_HISTORY: '1' });
     const controlEnv = { ...env, MVDM_OBSERVER_INPUT_GATE: gate.name };
     if (test.endRoot || test.retainWorker || test.inputWithDos) controlEnv.MVDM_OBSERVER_POST_EXIT_MS = '5000';

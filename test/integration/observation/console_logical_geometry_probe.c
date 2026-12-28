@@ -3,6 +3,7 @@
  * asserted as successful merely because the Console API returned success. */
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
+#include "observer-desktop.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -51,7 +52,9 @@ int main(int argc,char **argv)
         desktop=CreateDesktopA(name,NULL,NULL,0,GENERIC_ALL,NULL);if(!desktop)return 91;
         if(!GetModuleFileNameA(NULL,image,sizeof(image)))return 92;
         sprintf_s(command,sizeof(command),"\"%s\" \"%s\" child",image,argv[1]);
-        startup.lpDesktop=name;startup.dwFlags=STARTF_USESHOWWINDOW;startup.wShowWindow=SW_HIDE;
+        char target[MAX_PATH];
+        if(!observer_desktop_path(desktop,target)){CloseDesktop(desktop);return 91;}
+        startup.lpDesktop=target;startup.dwFlags=STARTF_USESHOWWINDOW;startup.wShowWindow=SW_HIDE;
         if(CreateProcessA(NULL,command,NULL,NULL,FALSE,CREATE_NEW_CONSOLE,NULL,NULL,&startup,&child)) {
             if(WaitForSingleObject(child.hProcess,15000)==WAIT_OBJECT_0)GetExitCodeProcess(child.hProcess,&code);
             else {TerminateProcess(child.hProcess,93);WaitForSingleObject(child.hProcess,1000);}

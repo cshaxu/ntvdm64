@@ -1,3 +1,4 @@
+import { privateDesktop, observerJob } from '../support/integration-process.mjs';
 import { machine } from '../support/pe-image.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -36,13 +37,13 @@ await withReadOnlyRuntime(runtime, observer, async (stage, binary) => {
     const env = Object.fromEntries(Object.entries(process.env).filter(([key]) =>
         !/^MVDM_OBSERVER_/i.test(key) && !(GuestPath && /^path$/i.test(key))));
     Object.assign(env, { MVDM_OBSERVER_SHORT_HISTORY: '1', MVDM_OBSERVER_MILESTONE_INPUT: '1',
-        MVDM_OBSERVER_OWN_JOB: '1', NTVDM_BOOTSTRAP_TRACE: prefix + '.bootstrap.txt',
+        ...observerJob, NTVDM_BOOTSTRAP_TRACE: prefix + '.bootstrap.txt',
         NTVWM_GEOMETRY_ERROR_LOG: prefix + '.native-errors.txt' });
     if (GuestPath) env.PATH = GuestPath;
     if (ownedConsole) {
         env.MVDM_OBSERVER_CAF_OWNED_CONSOLE = '1';
         env.MVDM_OBSERVER_CAF_OUTER_COMMAND = '"' + launcher + '"';
-    } else env.MVDM_OBSERVER_PRIVATE_DESKTOP = '1';
+    } else Object.assign(env, privateDesktop);
     if (window) env.MVDM_OBSERVER_WINDOW_INPUT = '1';
     const child = '.\\run16.exe --id=4294967295 .\\COMMAND.COM';
     const input = Case === 'native' ? 'exit /b 23\r' : [

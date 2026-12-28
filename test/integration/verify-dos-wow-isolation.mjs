@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { spawnSync, privateDesktop } from '../support/integration-process.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
@@ -22,7 +22,7 @@ export async function verifyDosWowIsolation({ stage, binary, observer, reader, e
     const launcher = path.join(binary, 'run16.exe');
     const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !/^(?:MVDM_OBSERVER_|PATH$|TMP$|TEMP$)/i.test(name)));
     Object.assign(env, { TEMP: stage, TMP: stage, PATH: binary + ';' + path.join(process.env.SystemRoot, 'System32'),
-        MVDM_OBSERVER_PRIVATE_DESKTOP: '1' });
+        ...privateDesktop });
     if (whileRunning) env.MVDM_OBSERVER_MILESTONE_INPUT = '1';
 
     await withTestInputEvent(observer, async gate => {
@@ -46,7 +46,7 @@ export async function verifyDosWowIsolation({ stage, binary, observer, reader, e
         }
         function snapshot(pid) {
             const sample = spawnSync(reader, [String(pid), 'NTVDMConsoleTest-' + observerPid], {
-                windowsHide: true, encoding: 'utf8', timeout: 5000
+                encoding: 'utf8', timeout: 5000
             });
             if (sample.error) throw sample.error;
             lastWindows += sample.stdout + sample.stderr;

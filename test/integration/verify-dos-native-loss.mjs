@@ -1,3 +1,4 @@
+import { privateDesktop } from '../support/integration-process.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -139,7 +140,7 @@ async function runCase(stage, bin, name, gate) {
 
 const system = path.join(process.env.SystemRoot, 'System32');
 const environment = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^MVDM_OBSERVER_/i.test(key)));
-Object.assign(environment, { MVDM_OBSERVER_PRIVATE_DESKTOP: '1', MVDM_OBSERVER_SHORT_HISTORY: '1' });
+Object.assign(environment, { ...privateDesktop, MVDM_OBSERVER_SHORT_HISTORY: '1' });
 const results = [];
 await withDosProbeSession(PackageRoot, observer, async session => {
     for (const name of Case ? [Case] : cases) {

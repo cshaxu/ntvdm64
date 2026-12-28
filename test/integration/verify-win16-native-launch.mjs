@@ -1,3 +1,4 @@
+import { privateDesktop } from '../support/integration-process.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -37,7 +38,7 @@ try {
             path.join(tests, 'WOACALL.EXE'), '--observation-timeout-ms', '40000'], {
             stdout: path.join(out, 'observer.stdout'), stderr: path.join(out, 'observer.stderr'), timeout: 45000,
             env: { ...env, TEMP: runtime, TMP: runtime, PATH: binary + ';' + path.join(process.env.SystemRoot, 'System32'),
-                MVDM_OBSERVER_PRIVATE_DESKTOP: '1' }
+                ...privateDesktop }
         });
         writeJson(path.join(out, 'observer-process.json'), run);
         assert.equal(run.exit, 0, 'WinExec observer failed');

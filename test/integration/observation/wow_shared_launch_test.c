@@ -2,6 +2,7 @@
  * No keyboard/mouse injection and no switch of the user's desktop. */
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
+#include "observer-desktop.h"
 #include <stdio.h>
 #include <wchar.h>
 #include <string.h>
@@ -136,6 +137,8 @@ static BOOL launch_first(const WCHAR *root,BOOL wait_first,const WCHAR *caller,
         if(!n || n>=MAX_PATH || !r || r>=MAX_PATH ||
             GetFileAttributesW(caller_report)!=INVALID_FILE_ATTRIBUTES) return FALSE;
         startup.lpDesktop=desktop;
+        startup.dwFlags=STARTF_USESHOWWINDOW;
+        startup.wShowWindow=SW_HIDE;
         /* This observer is already placed on our private desktop. Do not let
          * it create a second desktop that hides the WINMINE assertion. */
         if(!SetEnvironmentVariableW(L"MVDM_OBSERVER_PRIVATE_DESKTOP",NULL)) return FALSE;
@@ -201,7 +204,7 @@ done:
 
 int wmain(int argc,WCHAR **argv)
 {
-    WCHAR desktop_name[80],expected[MAX_PATH],actual[MAX_PATH];
+    WCHAR desktop_name[MAX_PATH],expected[MAX_PATH],actual[MAX_PATH];
     HDESK desktop=NULL;
     PROCESS_INFORMATION broker={0},first={0},second={0};
     HANDLE worker=NULL,suspended_thread=NULL,input_gate=NULL;
@@ -221,10 +224,11 @@ int wmain(int argc,WCHAR **argv)
          wcscmp(argv[4],L"--batch") && wcscmp(argv[4],L"--dos-c") &&
          wcscmp(argv[4],L"--dos-input")))) return 87;
     REQUIRE(SetEnvironmentVariableW(L"SystemRoot",argv[1]));
-    swprintf_s(desktop_name,80,L"NTVDMWowLaunch-%lu",GetCurrentProcessId());
+    swprintf_s(desktop_name,ARRAYSIZE(desktop_name),L"NTVDMWowLaunch-%lu",GetCurrentProcessId());
     desktop=CreateDesktopW(desktop_name,NULL,NULL,0,DESKTOP_CREATEWINDOW |
         DESKTOP_ENUMERATE | DESKTOP_READOBJECTS | DESKTOP_WRITEOBJECTS,NULL);
     REQUIRE(desktop);
+    REQUIRE(observer_desktop_path_w(desktop,desktop_name));
     if(argc==5 && !wcscmp(argv[4],L"--dos-input") &&
         !GetEnvironmentVariableW(L"WOW_TEST_UNGATED_INPUT",NULL,0)) {
         REQUIRE(SetEnvironmentVariableW(L"MVDM_OBSERVER_WAIT_PROMPT_AFTER_FIRST_LINE",L"1"));

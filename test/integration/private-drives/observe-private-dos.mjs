@@ -1,3 +1,4 @@
+import { ownedDesktop } from '../../support/integration-process.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -19,7 +20,7 @@ export async function observeDos(stage, binary, log, guest, { args: guestArgs = 
     const result = await runOwned(observer, args, {
         stdout: path.join(log, 'observer.log'), stderr: path.join(log, 'observer.err'), timeout: 45000,
         env: { ...process.env, PATH: binary + ';' + path.join(process.env.SystemRoot, 'System32'),
-            MVDM_OBSERVER_PRIVATE_DESKTOP: '1', MVDM_OBSERVER_OWN_JOB: '1', ...environment }
+            ...ownedDesktop, ...environment }
     });
     writeJson(path.join(log, 'run.json'), { ...result, arguments: args });
     assert.equal(result.exit, 0, 'Version or volume observer failed: ' + report);

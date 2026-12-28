@@ -149,6 +149,7 @@ static int run_on_private_desktop(void)
     if(!GetModuleFileNameA(NULL,image,sizeof(image))) { CloseDesktop(desktop);return (int)GetLastError(); }
     sprintf_s(command,sizeof(command),"\"%s\"",image);
     start.lpDesktop=name;
+    start.dwFlags=STARTF_USESHOWWINDOW;start.wShowWindow=SW_HIDE;
     if(CreateProcessA(NULL,command,NULL,NULL,FALSE,CREATE_NEW_CONSOLE,NULL,NULL,&start,&child)) {
         if(WaitForSingleObject(child.hProcess,120000)==WAIT_OBJECT_0)
             GetExitCodeProcess(child.hProcess,&code);
@@ -293,6 +294,7 @@ int main(int argc,char **argv)
     sprintf_s(cmd,sizeof(cmd),"\"%s\" %llu",image,(unsigned long long)(uintptr_t)stop);
     STARTUPINFOA si={sizeof(si)};PROCESS_INFORMATION pi;
     si.lpDesktop=desktop;
+    si.dwFlags=STARTF_USESHOWWINDOW;si.wShowWindow=SW_HIDE;
     CHECK(CreateProcessA(NULL,cmd,NULL,NULL,TRUE,CREATE_NEW_CONSOLE,NULL,NULL,&si,&pi));
     HWND wb=NULL;
     DWORD pid;

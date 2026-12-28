@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, ownedDesktop } from '../../support/integration-process.mjs';
 import { setTimeout as delay } from 'node:timers/promises';
 import { fixtureOptions, hashFile, repo, runOwned, withEvidence } from '../../support/fixture-process.mjs';
 import { withPhysicalRuntimeStage, runtimePackageUsers, requirePrivateDesktop } from '../observation/runtime-package.mjs';
@@ -37,7 +37,7 @@ await withEvidence('setup101', RunRoot, async logs => {
         const task = runOwned(observer, [path.join(bin, 'run16.exe'), cwd, report, '--id=' + process.pid,
             'VDMBOOT.COM', drive, '--dedicated-console', '--observation-timeout-ms', '45000'], {
             cwd, stdout: report + '.out', stderr: report + '.err', timeout: 60000,
-            env: { ...process.env, MVDM_OBSERVER_PRIVATE_DESKTOP: '1', MVDM_OBSERVER_OWN_JOB: '1',
+            env: { ...process.env, ...ownedDesktop,
                 MVDM_OBSERVER_SERIAL_NTVDM: path.join(bin, 'ntvdm.exe') }
         }).finally(() => done = true);
         try {
@@ -47,11 +47,11 @@ await withEvidence('setup101', RunRoot, async logs => {
                 if (!row) continue;
                 const pid = row.split('\t')[0];
                 const screen = path.join(logs, 'step' + step + '.txt');
-                execFileSync(snapshot, [pid, screen], { windowsHide: true });
+                execFileSync(snapshot, [pid, screen]);
                 const text = fs.readFileSync(screen, 'utf8').replace(/^\d+\|/gm, '').trim();
                 const [ready, keys] = actions[step];
                 if (!ready.test(text)) continue;
-                execFileSync(snapshot, [pid, screen, 'setup-keys', keys], { windowsHide: true });
+                execFileSync(snapshot, [pid, screen, 'setup-keys', keys]);
                 step++;
             }
         } finally {

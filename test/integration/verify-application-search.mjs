@@ -1,3 +1,4 @@
+import { privateDesktop } from '../support/integration-process.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -90,7 +91,7 @@ async function handoff(stage, binary) {
         const report = path.join(out, name + '.txt');
         const identity = path.join(out, name + '.image.txt');
         const env = { ...baseEnv, PATH: path.join(process.env.SystemRoot, 'System32'), SEARCH_IDENTITY_REPORT: identity,
-            MVDM_OBSERVER_PRIVATE_DESKTOP: '1', MVDM_OBSERVER_SHORT_HISTORY: '1' };
+            ...privateDesktop, MVDM_OBSERVER_SHORT_HISTORY: '1' };
         const result = await runOwned(observer, [path.join(binary, 'run16.exe'), tests, report,
             path.join(binary, 'COMMAND.COM'), '/c', ...args, '--observation-timeout-ms', '20000'], {
             cwd: tests, env, timeout: 30000, stdout: report + '.stdout', stderr: report + '.stderr'

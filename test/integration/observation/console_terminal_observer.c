@@ -5,6 +5,7 @@
  */
 #define _WIN32_WINNT 0x0A00
 #include <windows.h>
+#include "observer-desktop.h"
 #include <tlhelp32.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -756,10 +757,13 @@ static BOOL redirector_drive_input(HANDLE process, const char *raw_path)
 }
 
 int main(int argc,char **argv) {
+    char target[MAX_PATH];
+    if(!observer_desktop_path(GetThreadDesktop(GetCurrentThreadId()),target))return 79;
     if(argc==2) {
         SECURITY_ATTRIBUTES sa={sizeof(sa),NULL,TRUE};DWORD mode=0,n;
         HANDLE ci=CreateFileA("CONIN$",GENERIC_READ|GENERIC_WRITE,FILE_SHARE_READ|FILE_SHARE_WRITE,&sa,OPEN_EXISTING,0,NULL);
         HANDLE co=CreateFileA("CONOUT$",GENERIC_READ|GENERIC_WRITE,FILE_SHARE_READ|FILE_SHARE_WRITE,&sa,OPEN_EXISTING,0,NULL);
+        if(ci==INVALID_HANDLE_VALUE || co==INVALID_HANDLE_VALUE)return 66;
         char msg[128];snprintf(msg,sizeof(msg),"PTY child console input=%d output=%d\r\n",GetConsoleMode(ci,&mode),GetConsoleMode(co,&mode));WriteFile(co,msg,(DWORD)strlen(msg),&n,NULL);
         SetStdHandle(STD_INPUT_HANDLE,ci);SetStdHandle(STD_OUTPUT_HANDLE,co);SetStdHandle(STD_ERROR_HANDLE,co);
         CloseHandle(CreateThread(NULL,0,watch_cells,NULL,0,NULL));
@@ -785,6 +789,7 @@ int main(int argc,char **argv) {
             WriteFile(co,launch,(DWORD)strlen(launch),&n,NULL);
         }
         startup.dwFlags=STARTF_USESTDHANDLES;startup.hStdInput=ci;startup.hStdOutput=startup.hStdError=co;
+        startup.lpDesktop=target;
         if(!CreateProcessA(NULL,cmd,NULL,NULL,TRUE,0,NULL,runtime,&startup,&child))return 66;
         WaitForSingleObject(child.hProcess,INFINITE);GetExitCodeProcess(child.hProcess,&n);
         /* Redirector already observed the final cells before sending exit. */
@@ -830,8 +835,9 @@ if(argc!=4 && (argc!=5 || (strcmp(argv[4],"--s38-window-reentry") && strcmp(argv
         snprintf(s36_desktop_name,sizeof(s36_desktop_name),"NTVDMConsoleTest-S36-%lu",GetCurrentProcessId());
         s36_desktop=CreateDesktopA(s36_desktop_name,NULL,NULL,0,GENERIC_ALL,NULL);
         if(!s36_desktop || !SetThreadDesktop(s36_desktop))return 79;
-        si.StartupInfo.lpDesktop=s36_desktop_name;
+        if(!observer_desktop_path(s36_desktop,target))return 79;
     }
+    si.StartupInfo.lpDesktop=target;
     job=CreateJobObjectA(NULL,NULL); limits.BasicLimitInformation.LimitFlags=JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
     SetInformationJobObject(job,JobObjectExtendedLimitInformation,&limits,sizeof(limits));
     HANDLE saved_in=GetStdHandle(STD_INPUT_HANDLE),saved_out=GetStdHandle(STD_OUTPUT_HANDLE),saved_err=GetStdHandle(STD_ERROR_HANDLE);

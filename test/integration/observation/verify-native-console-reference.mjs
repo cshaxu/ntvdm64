@@ -1,3 +1,4 @@
+import { ownedDesktop } from '../../support/integration-process.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -31,7 +32,7 @@ const built = await buildFixture(['x86', 'native-payload-probes'], { stdout: pat
 assert.equal(built.exit, 0, 'Native console reference fixtures failed to build');
 const fixtures = path.join(repo, 'build/.ninja/fixtures-x86');
 const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^(MVDM_OBSERVER_|COMSPEC$)/i.test(key)));
-Object.assign(env, { MVDM_OBSERVER_PRIVATE_DESKTOP: '1', MVDM_OBSERVER_OWN_JOB: '1',
+Object.assign(env, { ...ownedDesktop,
     COMSPEC: path.join(process.env.SystemRoot, 'System32/cmd.exe') });
 const results = [];
 for (const selected of Case === 'All' ? Object.keys(cases) : [Case]) {

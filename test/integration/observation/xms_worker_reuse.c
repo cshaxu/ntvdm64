@@ -30,7 +30,9 @@ int main(int argc, char **argv)
     char launcher[MAX_PATH], worker_path[MAX_PATH], command[MAX_PATH + 64];
     FILE *log;
     HANDLE previous = NULL;
-    DWORD previous_id = 0, iteration;
+    DWORD previous_id = 0, iteration, member;
+    /* A detached parent cannot witness reuse on its own console. */
+    if (!GetConsoleProcessList(&member, 1)) return 1;
     if (argc != 3 || fopen_s(&log, argv[2], "wx")) return 1;
     if (sprintf_s(launcher, sizeof(launcher), "%s\\run16.exe", argv[1]) < 0 ||
         sprintf_s(worker_path, sizeof(worker_path), "%s\\ntvdm.exe", argv[1]) < 0) return 2;

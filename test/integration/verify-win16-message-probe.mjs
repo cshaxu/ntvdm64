@@ -1,3 +1,4 @@
+import { privateDesktop } from '../support/integration-process.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -125,7 +126,7 @@ async function run() {
         recordInputs(out('runtime-inputs.csv'), ['run16.exe','ntsrv.exe','ntcon.exe','ntvdm.exe','ntvwm.exe','ntmon.exe','WOW32.DLL',
             'VDMREDIR.DLL','nthook32.dll','nthook64.dll','KRNL386.EXE','USER.EXE','GDI.EXE'].map(name => path.join(binary,name)));
         json('profile.json', { machine:'x86', cpu:'original SoftPC CCPU40', guest:'original package with independent NE probes' });
-        const env = { ...logon, TEMP:stage, TMP:stage, MVDM_OBSERVER_PRIVATE_DESKTOP:'1',
+        const env = { ...logon, TEMP:stage, TMP:stage, ...privateDesktop,
             MVDM_WOW_WINDOW_TRACE_PATH:out('lifetime.txt') };
         if (transaction) {
             env.MVDM_TEST_MESSAGE_TRANSACTION = out('transaction');

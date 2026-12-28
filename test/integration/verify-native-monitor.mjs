@@ -1,3 +1,4 @@
+import { ownedDesktop, hiddenStartup } from '../support/integration-process.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -23,7 +24,7 @@ for (const mode of Mode === 'both' ? ['console', 'window'] : [Mode]) {
         assert(image.toString('ascii', 0, 2) === 'MZ' && image.readUInt32LE(pe) === 0x4550);
         assert.equal(image.readUInt16LE(pe + 4), ExpectedKind === 'WIN64' ? 0x8664 : 0x14c, 'Wrong monitor machine');
         const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^MVDM_OBSERVER_/i.test(key)));
-        Object.assign(env, { MVDM_OBSERVER_PRIVATE_DESKTOP: '1', MVDM_OBSERVER_OWN_JOB: '1', MVDM_OBSERVER_BUFFER_COLUMNS: '120' });
+        Object.assign(env, { ...ownedDesktop, MVDM_OBSERVER_BUFFER_COLUMNS: '120' });
         if (mode === 'window') env.MVDM_OBSERVER_WINDOW_INPUT = '1';
         const args = [path.join(binary, 'run16.exe'), root, report, '--observation-timeout-ms', '15000',
             '--observe-console-input-marker', ExpectedKind, '--observe-console-input-text', '\x1b', monitor, '--id=' + process.pid];
@@ -61,7 +62,7 @@ if (Mode !== 'window') {
     const fixture = path.resolve(repo, unitProductRoot('x64'), 'monitor', name);
     await withPhysicalRuntimeStage(PackageRoot, observer, async (root, binary) => {
         const report = prefix + '.txt', started = performance.now();
-        const env = { ...process.env, MVDM_OBSERVER_PRIVATE_DESKTOP: '1', MVDM_OBSERVER_OWN_JOB: '1' };
+        const env = { ...process.env, ...ownedDesktop };
         const result = await runOwned(observer, [path.join(binary, 'run16.exe'), root, report,
             '--observation-timeout-ms', '15000', path.join(binary, name), '--id=' + process.pid, prefix], {
             cwd: root, env,
@@ -73,7 +74,8 @@ if (Mode !== 'window') {
         writeJson(prefix + '.json', { fixture: hashFile(fixture), elapsedMs: Math.round(performance.now() - started) });
         const log = path.join(out, 'session.txt');
         const standalone = await runOwned(observer, [path.join(path.dirname(fixture), session), root, log,
-            '--observation-timeout-ms', '55000', binary], { cwd: root, env, timeout: 65000,
+            '--observation-timeout-ms', '55000', binary], { cwd: root,
+            env: { ...env, ...hiddenStartup }, timeout: 65000,
             stdout: log + '.stdout', stderr: log + '.stderr' });
         assert.equal(standalone.exit, 0);
         assert.match(fs.readFileSync(log, 'utf8'), /^exit=0x00000000\r?$/m);

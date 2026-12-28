@@ -4,6 +4,7 @@
  * The child and all its descendants belong to a kill-on-close test Job. */
 #define _WIN32_WINNT 0x0A00
 #include <windows.h>
+#include "observer-desktop.h"
 #include <stdio.h>
 
 static HANDLE output_pipe, capture;
@@ -26,6 +27,9 @@ int main(int argc,char **argv)
     char command[4096],client[2048],system[MAX_PATH],path[MAX_PATH];DWORD result=1,wait,written;
     BOOL explicit_host=argc==5;
     if(argc!=4 && argc!=5)return 64;
+    char target[MAX_PATH];
+    if(!observer_desktop_path(GetThreadDesktop(GetCurrentThreadId()),target))return 65;
+    startup.StartupInfo.lpDesktop=target;
     snprintf(path,sizeof(path),"%s.pty.raw",argv[3]);
     capture=CreateFileA(path,GENERIC_WRITE,FILE_SHARE_READ,NULL,CREATE_NEW,0,NULL);
     if(capture==INVALID_HANDLE_VALUE)return 65;

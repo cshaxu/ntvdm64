@@ -1,3 +1,4 @@
+import { privateDesktop } from '../../support/integration-process.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -19,7 +20,7 @@ export async function captureNtmonLiveView({ Probe, Observer, WorkerId, OutputRo
     }
     const result = await runOwned(observer, [probe, path.dirname(probe), report, String(WorkerId), prefix,
         '--observation-timeout-ms', '10000'], { cwd: path.dirname(probe), stdout: report + '.stdout', timeout: 15000,
-        env: { ...process.env, MVDM_OBSERVER_PRIVATE_DESKTOP: '1' } });
+        env: { ...process.env, ...privateDesktop } });
     const status = fs.readFileSync(report, 'utf8').split(/\r?\n/);
     assert(result.exit === 0 && status.includes('result=exited') && status.includes('exit=0x00000000') &&
         fs.readFileSync(report + '.console.txt', 'utf8').includes('PASS live NTSRV'), 'Live NTMON rendering failed');

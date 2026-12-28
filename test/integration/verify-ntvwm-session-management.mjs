@@ -1,3 +1,5 @@
+import { privateDesktop } from '../support/integration-process.mjs';
+import { shortSlot } from '../support/output-path.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -26,7 +28,7 @@ async function runSessions(root, binary) {
     const monitor = path.join(binary, path.basename(inputMonitor));
     const launcher = path.join(binary, 'run16.exe');
     const env = { ...process.env, PATH: binary + ';' + path.join(process.env.SystemRoot, 'System32'),
-        MVDM_OBSERVER_PRIVATE_DESKTOP: '1' };
+        ...privateDesktop };
     for (const key of ['MVDM_OBSERVER_OWN_JOB', 'MVDM_OBSERVER_HOLD_INPUT', 'MVDM_OBSERVER_INPUT_GATE', 'MVDM_OBSERVER_WINDOW_INPUT']) {
         delete env[key];
     }
@@ -221,7 +223,7 @@ async function runSessions(root, binary) {
     }
 }
 
-if (/^Z:\\ntvdm64\\[0-9a-f]$/i.test(source)) {
+if (shortSlot.test(source)) {
     const stage = inspectPhysicalRuntimeStage(source);
     const sibling = path.join(physical, path.basename(inputMonitor));
     const broker = path.join(physical, 'ntsrv.exe');

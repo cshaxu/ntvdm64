@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, privateDesktop } from '../../support/integration-process.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { buildEnvironment, cmdLine, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
@@ -37,7 +37,7 @@ const sources = ['src/mvdm-host/wow32', 'src/compat', 'test/compat', 'test/wow32
 
 function gitFiles(flags) {
     return execFileSync('git.exe', ['-C', repo, 'ls-files', '-z', ...flags, '--', ...sources], {
-        encoding: 'utf8', windowsHide: true, timeout: 30000, maxBuffer: 16 * 1024 * 1024
+        encoding: 'utf8', timeout: 30000, maxBuffer: 16 * 1024 * 1024
     }).split('\0').filter(Boolean);
 }
 
@@ -75,7 +75,7 @@ try {
         'wow_control_fnid_fixture', 'wow_native_controls_fixture',
         'wow_def_window_bits_fixture', 'wow_original_dde_free_fixture'
     ];
-    const env = { ...process.env, MVDM_OBSERVER_PRIVATE_DESKTOP: '1' };
+    const env = { ...process.env, ...privateDesktop };
     for (const name of cases) {
         const binary = path.join(defaultCache, 'bin', name + '.exe');
         const observed = await runOwned(binary, [], {

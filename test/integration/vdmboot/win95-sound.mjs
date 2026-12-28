@@ -23,7 +23,6 @@ export function prepareSound(c,base,addon) {
         fs.writeFileSync(name,bytes.replace(pattern,value),'latin1');
     };
     edit('SYSTEM.INI',/^device=INSIGNIA\.386$/im,'device=W9XTIMER.386\r\ndevice=W9XLFN.386\r\ndevice=INSIGNIA.386');
-    fs.appendFileSync(path.join(c,'CONFIG.SYS'),'\r\nLASTDRIVE=O\r\n');
     edit('WIN.INI',/^run=$/im,'run=control.exe');
 }
 

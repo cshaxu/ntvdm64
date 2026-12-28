@@ -860,7 +860,9 @@ mov [start+2], cx
 ; reading the key, while A is blocked. Both read back after the second CD.
 %macro change_directory 0
 %ifdef WIN95_LFN_PAIR
-mov dl,14                         ; O: is outside the fixed CDS table
+mov dl,[test_directory]
+and dl,0dfh
+sub dl,'A'
 mov ah,0eh
 int 21h
 %endif
@@ -997,6 +999,7 @@ inc word [pair_errors]
 .notification:
 %ifdef DIRECTORY_PAIR
 mov dl, [test_directory]
+and dl, 0dfh
 sub dl, 'A'-1
 mov si, actual_directory
 mov ah, 0x47
@@ -1008,6 +1011,12 @@ inc word [pair_errors]
 ; each directory before either VM started. Never supply an absolute path.
 mov al, [test_directory]
 mov [relative_name], al
+%ifdef WIN95_LFN_PAIR
+mov [lfn_missing], al
+mov [lfn_long], al
+mov [lfn_space], al
+mov [lfn_chinese], al
+%endif
 mov dx, relative_name
 mov ax, 0x3d00
 int 0x21
@@ -1077,7 +1086,7 @@ mov ah,19h
 int 21h
 mov [lfn_drive+1],al
 call lfn_set
-; Append the same long basename to the bound absolute O: directory.
+; Append the same long basename to the bound absolute directory.
 push ds
 pop es
 cld
@@ -1225,10 +1234,10 @@ mov byte [ds:bp+3],0
 add bp,4
 ret
 orig21: dd 0
-lfn_missing: db 'O:Filename Missing.txt',0
-lfn_long: db 'O:FilenameBeyond83.txt',0
-lfn_space: db 'O:Directory check.txt',0
-lfn_chinese: db 'O:',0d6h,0d0h,0ceh,0c4h,' filename.txt',0 ; CP936
+lfn_missing: db '?:Filename Missing.txt',0
+lfn_long: db '?:FilenameBeyond83.txt',0
+lfn_space: db '?:Directory check.txt',0
+lfn_chinese: db '?:',0d6h,0d0h,0ceh,0c4h,' filename.txt',0 ; CP936
 %endif
 api: dd 0
 result:

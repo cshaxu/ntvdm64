@@ -148,6 +148,14 @@ mov word [which-data],title_a-data
 call target_prompt
 mov word [which-data],title_b-data
 call target_prompt
+%if EDITOR_CHECK_SCREEN && EDITOR_BOOT9X
+; A visible prompt window does not mean COMMAND has regained input from
+; its /K program. Both VMs publish their receipt after changing drive.
+mov ax,pair_a-data
+call editor_receipt
+mov ax,pair_b-data
+call editor_receipt
+%endif
 %if FIRST_DOS_BEFORE_SECOND && MOUSE_MENU
 call alt_file                    ; exercise the same editor after VM switch
 mov dword [wanted_count-data],3
@@ -284,6 +292,20 @@ mov si,events_esc-data
 call type_events
 %if EDITOR_GUEST_INPUT
 %if EDITOR_FULLSCREEN
+%if EDITOR_CHECK_SCREEN && EDITOR_WIN95_FILES
+; Place the second editor before taking the reference rectangle. Win95's
+; default cascade puts Exit below the reachable DOS mouse range.
+push word [active-data]
+push word 0
+push word 8
+push word 8
+push word 0
+push word 0
+push word 0x15                   ; NOSIZE | NOZORDER | NOACTIVATE
+api 2,232                        ; SetWindowPos
+test ax,ax
+jz fatal
+%endif
 call editor_roundtrip
 %endif
 %if EDITOR_CHECK_SCREEN
@@ -343,14 +365,6 @@ push word 0
 api 1,166
 cmp ax,32
 jb fatal
-.wait_lfn:
-api 1,29
-push ds
-push word lfn_done-data
-push word 0
-api 1,85
-cmp ax,-1
-je .wait_lfn
-push ax
-api 1,81
+mov ax,lfn_done-data
+call editor_receipt
 %endif

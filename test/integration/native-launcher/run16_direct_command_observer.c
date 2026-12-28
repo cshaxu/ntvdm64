@@ -226,6 +226,8 @@ int wmain(int argc, WCHAR **argv)
         swprintf_s(command, ARRAYSIZE(command), L"\"%ls\" --id=%lu %ls", image,GetCurrentProcessId(),target) < 0) {
         fclose(report); return 64;
     }
+    startup.dwFlags = STARTF_USESHOWWINDOW;
+    startup.wShowWindow = SW_HIDE;
     if (!direct_environment(argv[1], environment, ARRAYSIZE(environment)) ||
         !CreateProcessW(NULL, command, NULL, NULL, FALSE, CREATE_NEW_CONSOLE | CREATE_UNICODE_ENVIRONMENT,
                         environment, argv[1], &startup, &child)) {

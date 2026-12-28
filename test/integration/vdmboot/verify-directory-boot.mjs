@@ -2,7 +2,7 @@ import { familyMedia, dos622 as media } from './dos-family.mjs';
 import { verifyPolicy } from './policy.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { spawnSync } from 'node:child_process';
+import { spawnSync, ownedDesktop } from '../../support/integration-process.mjs';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { fixtureOptions, hashFile, repo, runOwned, withEvidence } from '../../support/fixture-process.mjs';
@@ -414,7 +414,7 @@ await withEvidence('vdmboot', RunRoot, async logs => {
                 '--id=' + process.pid, ...args, ...(dedicated ? ['--dedicated-console'] : []),
                 '--observation-timeout-ms', '30000'], {
                 cwd, stdout: report + '.out', stderr: report + '.err', timeout: 45000,
-                env: { ...process.env, MVDM_OBSERVER_PRIVATE_DESKTOP: '1', MVDM_OBSERVER_OWN_JOB: '1',
+                env: { ...process.env, ...ownedDesktop,
                     MVDM_OBSERVER_SERIAL_NTVDM: path.join(bin, 'ntvdm.exe') }
             });
             if (name === 'first') {
@@ -428,9 +428,9 @@ await withEvidence('vdmboot', RunRoot, async logs => {
                     const frontend = runtimePackageUsers(observer, stage).split(/\r?\n/)
                         .find(row => /\\ntcon.exe$/i.test(row))?.split('\t')[0];
                     if (!frontend) continue;
-                    const result = spawnSync(snapshot, [frontend, screen], {timeout:5000, windowsHide:true});
+                    const result = spawnSync(snapshot, [frontend, screen], {timeout:5000});
                     if (result.status !== 0 || !/XP-QBASIC-EXEC-OK/.test(read(screen))) continue;
-                    spawnSync(snapshot, [frontend, screen, 'setup-keys', '\r'], {timeout:5000, windowsHide:true});
+                    spawnSync(snapshot, [frontend, screen, 'setup-keys', '\r'], {timeout:5000});
                     break;
                 }
             }

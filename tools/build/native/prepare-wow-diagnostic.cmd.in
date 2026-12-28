@@ -17,15 +17,7 @@ if not "%~3"=="" set "worker=%~f3"
 if not "%~4"=="" set "wow=%~f4"
 set "diagnostic="
 if not "%~5"=="" set "diagnostic=%~f5"
-set "walk=%output%"
-:within
-for %%I in ("%walk%\..") do set "parent=%%~fI"
-if /i "%parent%"=="Z:\ntvdm64\current" goto validate
-if /i "%parent%"=="%walk%" exit /b 2
-set "walk=%parent%"
-goto within
-:validate
-"@NTVDM_STAGE_NODE@" "%repo%\test\support\output-path.mjs" build "%output%" || exit /b 2
+"@NTVDM_STAGE_NODE@" "%repo%\test\support\output-path.mjs" current "%output%" || exit /b 2
 if exist "%output%" exit /b 2
 if defined worker if not exist "%worker%\ntvdm.exe.map" exit /b 2
 if defined wow if not exist "%wow%\wow32.dll.map" exit /b 2

@@ -8,6 +8,8 @@
  */
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
+#include "observer-desktop.h"
+#include "observer-temp.h"
 #include <bcrypt.h>
 #pragma comment(lib,"bcrypt.lib")
 #include <mmsystem.h>
@@ -1907,6 +1909,7 @@ static BOOL CALLBACK ignore_test_serial_warning(HWND window, LPARAM context)
 static int private_desktop_observer(void)
 {
     char name[64];
+    char target[MAX_PATH];
     char *command;
     HDESK desktop;
     STARTUPINFOA startup = { sizeof(startup) };
@@ -1919,9 +1922,10 @@ static int private_desktop_observer(void)
     sprintf_s(name, sizeof(name), "NTVDMConsoleTest-%lu", GetCurrentProcessId());
     desktop = CreateDesktopA(name, NULL, NULL, 0, GENERIC_ALL, NULL);
     if (!desktop) return 69;
+    if (!observer_desktop_path(desktop, target)) { CloseDesktop(desktop); return 69; }
     command = _strdup(GetCommandLineA());
     if (!command) { CloseDesktop(desktop); return 69; }
-    startup.lpDesktop = name;
+    startup.lpDesktop = target;
     /* Give the disposable Console a stable initial title, independent of
      * build-path spelling. Title-specific fixtures set their own explicit
      * titles after this baseline; no user's Console is changed. */
@@ -2422,10 +2426,8 @@ static BOOL owned_test_stage(const WCHAR *directory)
 {
     WCHAR marker[MAX_PATH];
     DWORD attributes;
-    const WCHAR prefix[] = L"Z:\\ntvdm64\\";
-    const size_t length = ARRAYSIZE(prefix) - 1;
-    if (wcslen(directory) != length + 1 || _wcsnicmp(directory, prefix, length) ||
-            wcsspn(directory + length, L"0123456789abcdefABCDEF") != 1) return FALSE;
+    if (!observer_stage_path(directory, L"") ||
+        wcslen(directory) + ARRAYSIZE(L"\\.ntvdm64-test-stage.json") > ARRAYSIZE(marker)) return FALSE;
     attributes = GetFileAttributesW(directory);
     if (attributes == INVALID_FILE_ATTRIBUTES || !(attributes & FILE_ATTRIBUTE_DIRECTORY) ||
             (attributes & FILE_ATTRIBUTE_REPARSE_POINT) ||
@@ -3071,6 +3073,7 @@ int main(int argc, char **argv)
     int report_failed = 0;
     BOOL own_job = FALSE;
     BOOL dedicated_console = FALSE;
+    char launch_desktop[MAX_PATH];
 
     if (argc == 5 && !strcmp(argv[1], "--retire-package-users") && !strcmp(argv[3], "--verify-empty")) {
         if (observe_package_processes(argv[2], RETIRE_USERS)) return 1;
@@ -3194,7 +3197,10 @@ int main(int argc, char **argv)
      * frontend.  Always detach first, including the ordinary interactive
      * case, so every observation has the same isolated conhost baseline. */
     BOOL owned_pty = GetEnvironmentVariableA("MVDM_OBSERVER_OWNED_PTY",NULL,0) != 0;
+    if (!observer_desktop_path(GetThreadDesktop(GetCurrentThreadId()), launch_desktop)) return 69;
+    startup.lpDesktop = launch_desktop;
     if (!owned_pty) {
+        if (!observer_hidden_start()) return 69;
         (void)FreeConsole();
         if (!AllocConsole()) return 65;
     } else {
@@ -3318,9 +3324,12 @@ int main(int argc, char **argv)
         char show[16];
         DWORD count=GetEnvironmentVariableA("MVDM_OBSERVER_STARTUP_SHOW",show,sizeof(show));
         if(count) {
-            if(count>=sizeof(show) || (strcmp(show,"normal") && strcmp(show,"minimized")))return 64;
+            if(count>=sizeof(show))return 64;
+            if(!strcmp(show,"hidden"))startup.wShowWindow = SW_HIDE;
+            else if(!strcmp(show,"normal"))startup.wShowWindow = SW_SHOWNORMAL;
+            else if(!strcmp(show,"minimized"))startup.wShowWindow = SW_SHOWMINIMIZED;
+            else return 64;
             startup.dwFlags |= STARTF_USESHOWWINDOW;
-            startup.wShowWindow = !strcmp(show,"normal") ? SW_SHOWNORMAL : SW_SHOWMINIMIZED;
         }
     }
     {
@@ -3649,10 +3658,25 @@ int main(int argc, char **argv)
         if(!GetConsoleScreenBufferInfo(output,&info) || !GetCurrentConsoleFontEx(output,FALSE,&font))return 93;
         snprintf(path,sizeof(path),"%s.initial-console.txt",argv[3]);initial=fopen(path,"w");
         if(!initial)return 70;
-        fprintf(initial,"console-window=%p\n",(void *)GetConsoleWindow());
+        HWND window = GetConsoleWindow();
+        fprintf(initial,"console-window=%p\n",(void *)window);
+        fprintf(initial,"launch-desktop=%s dedicated=%d pty=%d\n",launch_desktop,dedicated_console,owned_pty);
         {
             DWORD host_pid=0,length=MAX_PATH;char host_path[MAX_PATH]={0};HANDLE host_process;
-            GetWindowThreadProcessId(GetConsoleWindow(),&host_pid);
+            DWORD thread = GetWindowThreadProcessId(window,&host_pid);
+            /* A pseudoconsole may only have a message-queue HWND. Its host
+             * is not the local display, so check the observer desktop above. */
+            if (!owned_pty) {
+                char actual[MAX_PATH], type[128];
+                if (!thread || !observer_desktop_path(GetThreadDesktop(thread), actual) ||
+                    !GetClassNameA(window, type, sizeof(type))) {
+                    fclose(initial);
+                    return 69;
+                }
+                fprintf(initial,"console-desktop=%s thread=%lu class=%s visible=%d tick=%llu\n",
+                        actual,thread,type,IsWindowVisible(window),GetTickCount64());
+                if (strcmp(launch_desktop, actual)) { fclose(initial); return 69; }
+            }
             host_process=OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION,FALSE,host_pid);
             if(host_process){QueryFullProcessImageNameA(host_process,0,host_path,&length);CloseHandle(host_process);}
             fprintf(initial,"observer-pid=%lu console-window-owner-pid=%lu console-window-owner=%s\n",GetCurrentProcessId(),host_pid,host_path);
@@ -3665,7 +3689,11 @@ int main(int argc, char **argv)
     /* Joining the launcher's Console changes its initial ownership decision.
        In this mode observe only process completion, with no inherited I/O. */
     if (dedicated_console) {
-        startup.dwFlags &= ~STARTF_USESTDHANDLES;
+        /* A new CUI without an explicit hidden launch can delegate its
+         * presentation to a terminal outside this window station. */
+        if ((startup.dwFlags & STARTF_USESHOWWINDOW) && startup.wShowWindow != SW_HIDE) return 64;
+        startup.dwFlags = STARTF_USESHOWWINDOW;
+        startup.wShowWindow = SW_HIDE;
         startup.hStdInput = startup.hStdOutput = startup.hStdError = NULL;
     }
     if (!CreateProcessA(NULL, command_line, NULL, NULL, !dedicated_console,

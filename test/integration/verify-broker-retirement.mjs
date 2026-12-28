@@ -1,3 +1,4 @@
+import { privateDesktop } from '../support/integration-process.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -31,7 +32,7 @@ async function verify(stage, binary) {
             const assertions = report + '.assertions.txt';
             assert(!fs.existsSync(report) && !fs.existsSync(assertions), 'Require fresh evidence');
             assert.equal(runtimePackageUsers(observer, stage), '', 'Existing stage user; no test ownership');
-            const env = { ...process.env, MVDM_OBSERVER_PRIVATE_DESKTOP: '1', MVDM_LIFETIME_RESULT: assertions,
+            const env = { ...process.env, ...privateDesktop, MVDM_LIFETIME_RESULT: assertions,
                 MVDM_RETIREMENT_OBSERVER: observer, MVDM_RETIREMENT_REPORT: report };
             delete env.MVDM_OBSERVER_OWN_JOB;
             const result = await runOwned(fixture, ['--broker-retirement', kind, fault, full ? '1' : '0'], {

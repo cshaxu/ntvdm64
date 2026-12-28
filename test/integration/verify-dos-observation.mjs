@@ -1,3 +1,4 @@
+import { privateDesktop } from '../support/integration-process.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -58,7 +59,7 @@ async function observe(stage, binary) {
     const abort = new AbortController();
     let ended = false;
     const launched = runOwned(observer, [path.join(binary, 'run16.exe'), fixture, report, ...target,
-        '--observation-timeout-ms', '20000'], { env: { ...process.env, MVDM_OBSERVER_PRIVATE_DESKTOP: '1' },
+        '--observation-timeout-ms', '20000'], { env: { ...process.env, ...privateDesktop },
         cwd: fixture, stdout: report + '.stdout', timeout: 25000, signal: abort.signal
     }).then(receipt => ({ receipt }), error => ({ error })).finally(() => { ended = true; });
     const childIndex = Case === 'Exclusions' ? 4 : 1;

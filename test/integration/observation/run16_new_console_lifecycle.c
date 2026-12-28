@@ -3,6 +3,7 @@
  * Compare with console_startup_observer's retained-parent cases. */
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
+#include "observer-desktop.h"
 #include <tlhelp32.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -147,7 +148,7 @@ static void timeout_threads(FILE *report, const child_watch *watch)
 
 int wmain(int argc, WCHAR **argv)
 {
-    WCHAR desktop_name[64], command[2048];
+    WCHAR desktop_name[MAX_PATH], command[2048];
     STARTUPINFOW startup = { sizeof(startup) };
     PROCESS_INFORMATION child = { 0 };
     child_watch watches[8] = { 0 };
@@ -185,6 +186,9 @@ int wmain(int argc, WCHAR **argv)
     swprintf_s(desktop_name, ARRAYSIZE(desktop_name), L"NTVDMLifecycle-%lu", GetCurrentProcessId());
     desktop = CreateDesktopW(desktop_name, NULL, NULL, 0, GENERIC_ALL, NULL);
     if (!desktop) { fclose(report); return 66; }
+    if (!observer_desktop_path_w(desktop, desktop_name)) {
+        CloseDesktop(desktop); fclose(report); return 66;
+    }
     if (swprintf_s(command, ARRAYSIZE(command), L"\"%s\\run16.exe\" --id=%lu %s", argv[1], GetCurrentProcessId(), argv[2]) < 0) {
         CloseDesktop(desktop); fclose(report); return 64;
     }

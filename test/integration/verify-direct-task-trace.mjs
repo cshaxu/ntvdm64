@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { spawnSync, privateDesktop } from '../support/integration-process.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
@@ -42,7 +42,7 @@ async function verify(name, log) {
 }
 
 function query(probe, args, log) {
-    const result = spawnSync(probe, [...args, '--id=' + process.pid], { windowsHide: true, encoding: 'utf8', timeout: 8000 });
+    const result = spawnSync(probe, [...args, '--id=' + process.pid], { encoding: 'utf8', timeout: 8000 });
     if (result.error) throw result.error;
     fs.writeFileSync(path.join(log, 'snapshot.err'), result.stderr);
     return result.status === 0 ? JSON.parse(result.stdout) : null;
@@ -59,7 +59,7 @@ async function observe(name, root, bin, log, gate) {
     if (name === 'NestedDOS') target.push('/c', 'system32\\COMMAND.COM');
     const report = path.join(log, 'observer.txt');
     const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^(?:MVDM_OBSERVER_|PATH$)/i.test(key)));
-    Object.assign(env, { PATH: bin + ';' + path.dirname(host64), MVDM_OBSERVER_PRIVATE_DESKTOP: '1',
+    Object.assign(env, { PATH: bin + ';' + path.dirname(host64), ...privateDesktop,
         MVDM_OBSERVER_SHORT_HISTORY: '1', MVDM_OBSERVER_INPUT_GATE: gate.name });
     env.MVDM_OBSERVER_MILESTONE_INPUT = '1';
     const control = new AbortController();

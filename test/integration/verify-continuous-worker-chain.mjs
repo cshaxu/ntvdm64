@@ -1,3 +1,4 @@
+import { privateDesktop } from '../support/integration-process.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -39,7 +40,7 @@ await withPhysicalRuntimeStage(PackageRoot, observer, async (runtime, binary) =>
         kinds: cases, binary, tests, evidence: out, events
     });
     writeJson(evidence('inputs.json'), [...files, probe, launcher, brokerImage].map(file => ({ file, sha256: hashFile(file) })));
-    const env = { ...process.env, MVDM_OBSERVER_PRIVATE_DESKTOP: '1', MVDM_OBSERVER_SHORT_HISTORY: '1',
+    const env = { ...process.env, ...privateDesktop, MVDM_OBSERVER_SHORT_HISTORY: '1',
         TEMP: runtime, TMP: runtime };
     delete env.MVDM_OBSERVER_OWN_JOB;
     const launched = await runOwned(observer, [launcher, tests, report, '--observation-timeout-ms', '60000',

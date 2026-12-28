@@ -1,3 +1,4 @@
+import { privateDesktop } from '../support/integration-process.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -34,7 +35,7 @@ for (const mode of ['default', 'wait']) {
         const unload = prefix + '-unload.txt';
         const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^(MVDM_OBSERVER_|PATH$|TEMP$|TMP$)/i.test(key)));
         Object.assign(env, { TEMP: stage, TMP: stage, PATH: binary + ';' + path.join(process.env.SystemRoot, 'System32'),
-            MVDM_OBSERVER_PRIVATE_DESKTOP: '1', MVDM_TEST_WOW_ATTACH_MARKER: attach, MVDM_TEST_WOW_UNLOAD_MARKER: unload });
+            ...privateDesktop, MVDM_TEST_WOW_ATTACH_MARKER: attach, MVDM_TEST_WOW_UNLOAD_MARKER: unload });
         const args = [path.join(binary, 'run16.exe'), stage, report];
         if (mode === 'wait') args.push('--wait');
         args.push(path.join(stage, 'SOL.EXE'), '--observation-timeout-ms', '40000');

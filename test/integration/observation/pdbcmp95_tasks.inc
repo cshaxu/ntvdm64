@@ -1,3 +1,4 @@
+%defstr PDB_ROOT %!NTVDM_TEMP
 push bp
 mov bp,sp
 sub sp,4
@@ -54,11 +55,11 @@ api 1,81
 mov sp,bp
 pop bp
 jmp .pdb_after
-.pdb_a: db 'Z:\ntvdm64\p95\PATCH\PDBA.COM',0
-.pdb_b: db 'Z:\ntvdm64\p95\PATCH\PDBB.COM',0
-.pdb_a_end: db 'Z:\ntvdm64\p95\PATCH\A.END',0
-.pdb_b_end: db 'Z:\ntvdm64\p95\PATCH\B.END',0
-.pdb_launch: db 'Z:\ntvdm64\p95\PATCH\PDBEXEC.BIN',0
+.pdb_a: db PDB_ROOT,'\p95\PATCH\PDBA.COM',0
+.pdb_b: db PDB_ROOT,'\p95\PATCH\PDBB.COM',0
+.pdb_a_end: db PDB_ROOT,'\p95\PATCH\A.END',0
+.pdb_b_end: db PDB_ROOT,'\p95\PATCH\B.END',0
+.pdb_launch: db PDB_ROOT,'\p95\PATCH\PDBEXEC.BIN',0
 .pdb_after:
 ; Read-only TSROBS diagnostics, authored witness.
 push bp
@@ -115,7 +116,7 @@ pop ds
 mov sp,bp
 pop bp
 jmp .tsr_end
-.tsr_path: db 'Z:\ntvdm64\p95\PATCH\PDBCACHE.BIN',0
+.tsr_path: db PDB_ROOT,'\p95\PATCH\PDBCACHE.BIN',0
 .tsr_end:
 
 ; Read-only TSROBS diagnostics, authored witness.
@@ -173,5 +174,5 @@ pop ds
 mov sp,bp
 pop bp
 jmp .ops_end
-.ops_path: db 'Z:\ntvdm64\p95\PATCH\PDBOPS.BIN',0
+.ops_path: db PDB_ROOT,'\p95\PATCH\PDBOPS.BIN',0
 .ops_end:

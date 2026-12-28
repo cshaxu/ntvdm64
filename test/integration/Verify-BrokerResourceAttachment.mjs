@@ -1,7 +1,7 @@
 import { checkedPath } from '../support/output-path.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
-import {spawn, spawnSync} from 'node:child_process';
+import {spawn, spawnSync} from '../support/integration-process.mjs';
 // Runtime/assertion runner only. Build first with the CMD/native target.
 const [binaryRoot, outputRoot] = process.argv.slice(2);
 if (!binaryRoot || !outputRoot) throw Error('Pass native resource-tests directory and fresh output root');
@@ -25,7 +25,7 @@ for (const name of ['resource-server.exe', 'resource-client.exe']) {
 }
 function launchServer(endpoint, downstream) {
 const server = spawn(path.join(binaries, 'resource-server.exe'), [endpoint, ...(downstream ? [downstream] : [])],
-    {cwd: build, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe']});
+    {cwd: build, stdio: ['ignore', 'pipe', 'pipe']});
 const serverDone = new Promise(resolve => server.once('close', code => resolve(code)));
 let stdout = '', stderr = '';
 server.stdout.on('data', data => stdout += data);
@@ -69,7 +69,7 @@ try {
     const result = spawnSync(path.join(binaries, 'resource-client.exe'),
         [endpoint, path.join(build, `${endpoint}.tmp`), ...(mode.endsWith('readonly') ? ['readonly'] :
             mode === 'unavailable' ? ['unavailable'] : mode === 'wrong-peer' ? ['denied', String(process.pid)] : mode.startsWith('wrong-') ? ['denied'] : mode === 'low-auth' ? ['low-auth'] : [])],
-        {cwd: build, windowsHide: true, encoding: 'utf8', timeout: 15000});
+        {cwd: build, encoding: 'utf8', timeout: 15000});
     const record = {clientPid: result.pid, serverPid: relay.server.pid, targetPid: target?.server.pid,
         clientStatus: result.status, clientOutput: result.stdout,
         clientError: result.stderr, spawnError: result.error?.message};

@@ -5,7 +5,7 @@ static BOOL io_regression(char *path, char *leaf, DWORD *result)
  enum { source_size = 65573, copy_size = source_size - 7 };
  static BYTE block[4096];
  HANDLE source=INVALID_HANDLE_VALUE, target=INVALID_HANDLE_VALUE, mapping=0;
- BYTE *view=0; DWORD i, offset, count, got, error=0, stage=1;
+ BYTE *view=0; DWORD i, offset, count, got, attributes, error=0, stage=1;
  char original[MAX_PATH], temporary[MAX_PATH], destination[MAX_PATH];
  BOOL passed=FALSE;
  lstrcpyA(leaf,"LFRSRC.BIN");
@@ -84,8 +84,14 @@ static BOOL io_regression(char *path, char *leaf, DWORD *result)
  if(DeleteFileA(path)){SetLastError(ERROR_INVALID_DATA);goto done;}
  if(GetLastError()!=ERROR_FILE_NOT_FOUND)goto done;
  stage=10;
+ /* Local Win95 VFAT enumerates files only. The mapped provider separately
+  * rejects an opened directory with ACCESS_DENIED in vdd-contract.c. */
+ attributes=GetFileAttributesA(destination);
+ if(attributes==INVALID_FILE_ATTRIBUTES || !(attributes&FILE_ATTRIBUTE_DIRECTORY))goto done;
+ SetLastError(ERROR_SUCCESS);
  if(DeleteFileA(destination)){SetLastError(ERROR_INVALID_DATA);goto done;}
- if(GetLastError()!=ERROR_ACCESS_DENIED)goto done;
+ if(GetLastError()!=ERROR_FILE_NOT_FOUND)goto done;
+ if(GetFileAttributesA(destination)!=attributes){SetLastError(ERROR_INVALID_DATA);goto done;}
  result[3]=1;passed=TRUE;
 done:
  error=passed?0:GetLastError();

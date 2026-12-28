@@ -1,3 +1,4 @@
+import { privateDesktop } from '../support/integration-process.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -52,7 +53,7 @@ async function runCase(session, names) {
         const report = path.join(evidence, 'observer.txt');
         const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^(?:MVDM_OBSERVER_|PATH$)/i.test(key)));
         Object.assign(env, { PATH: bin + ';' + path.join(process.env.SystemRoot, 'System32'),
-            MVDM_OBSERVER_PRIVATE_DESKTOP: '1', MVDM_OBSERVER_INITIAL_GEOMETRY: '80,30' });
+            ...privateDesktop, MVDM_OBSERVER_INITIAL_GEOMETRY: '80,30' });
         const control = new AbortController();
         let stopped = false;
         const launch = runOwned(observer, [path.join(bin, 'run16.exe'), cwd, report, '--wait', path.join(cwd, 'XMSCASE.COM'),

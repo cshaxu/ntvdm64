@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import {execFileSync} from 'node:child_process';
+import {execFileSync} from '../../support/integration-process.mjs';
 import {hashFile} from '../../support/fixture-process.mjs';
 
 import {install,finish} from './win31-install.mjs';
@@ -16,7 +16,7 @@ export default async function ({c,logs,boot}) {
     const files = {};
     for (const n of ['KRNL286.EXE','KRNL386.EXE','WIN386.EXE']) {
         const expanded=path.join(logs,n);
-        execFileSync('expand.exe',[path.join(kit,n.slice(0,-1)+'_'),expanded],{windowsHide:true});
+        execFileSync('expand.exe',[path.join(kit,n.slice(0,-1)+'_'),expanded]);
         files[n]=hashFile(path.join(system,n));
         assert.equal(files[n],hashFile(expanded),n);
         fs.unlinkSync(expanded);

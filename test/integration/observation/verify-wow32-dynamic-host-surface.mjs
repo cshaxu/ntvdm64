@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { execFileSync } from '../../support/integration-process.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fixtureOptions } from '../../support/fixture-process.mjs';
@@ -13,7 +13,7 @@ assert(system, 'Missing SystemRoot');
 const systemX86 = path.join(system, process.env.ProgramFiles?.endsWith('(x86)') || process.env['ProgramFiles(x86)']
     ? 'SysWOW64' : 'System32');
 const exports = file => execFileSync(Dumpbin ?? 'dumpbin.exe', ['/exports', path.join(systemX86, file)],
-    { encoding: 'utf8', windowsHide: true, timeout: 30000 });
+    { encoding: 'utf8', timeout: 30000 });
 function checkNames(file, names) {
     const observed = new Set(Array.from(exports(file).matchAll(/^\s*\d+\s+\S+\s+\S+\s+(\S+)/gm), match => match[1].toLowerCase()));
     assert.deepEqual(names.filter(name => !observed.has(name.toLowerCase())), [], file + ' missing named exports');

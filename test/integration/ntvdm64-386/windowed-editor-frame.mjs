@@ -55,7 +55,8 @@ export function verifyWindowedText(before,after,kind) {
     assert(x>0&&y>0&&(!after||(x===after.x&&y===after.y))&&a.width===b.width&&a.height===b.height,
         'Expected stable windowed client geometry: '+kind);
     const dos=kind==='dos';
-    for(let w=5;w<=12;w++){
+    // A compact 80-column DOS client can be 320 pixels wide.
+    for(let w=dos?4:5;w<=12;w++){
         // EDIT.EXE has a line number gutter. EDIT.COM has a one-cell border.
         for(let left=x+(dos?0:2)*w;left<=x+(dos?2:7)*w;left++){
             if(left+8*w>b.width)continue;

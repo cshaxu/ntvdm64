@@ -1,3 +1,4 @@
+import { privateDesktop } from '../support/integration-process.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -37,7 +38,7 @@ const result = await withPhysicalRuntimeStage(PackageRoot, observer, async (root
     }
     const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^(?:MVDM_OBSERVER_|MVDM_WOW_SOL_OPTIONS_NO_DEBUG$|PATH$|TEMP$|TMP$)/i.test(key)));
     Object.assign(env, { TEMP: root, TMP: root, PATH: bin + ';' + path.join(process.env.SystemRoot, 'System32') });
-    if (!visible) env.MVDM_OBSERVER_PRIVATE_DESKTOP = '1';
+    if (!visible) Object.assign(env, privateDesktop);
     if (Case === 'dialog') {
         if (CaptureFault !== '1') env.MVDM_WOW_SOL_OPTIONS_NO_DEBUG = '1';
         for (const [key, name] of [

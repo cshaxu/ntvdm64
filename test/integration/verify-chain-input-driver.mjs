@@ -1,3 +1,4 @@
+import { ownedDesktop } from '../support/integration-process.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -11,7 +12,7 @@ const driver = fs.realpathSync(Driver);
 requirePrivateDesktop(observer, path.join(out, 'environment.txt'));
 
 const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^MVDM_OBSERVER_/i.test(key)));
-Object.assign(env, { MVDM_OBSERVER_PRIVATE_DESKTOP: '1', MVDM_OBSERVER_OWN_JOB: '1' });
+Object.assign(env, ownedDesktop);
 const results = [];
 for (const name of ['selftest', 'selftest-missing']) {
     const report = path.join(out, name + '.txt');

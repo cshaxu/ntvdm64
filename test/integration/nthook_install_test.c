@@ -248,6 +248,7 @@ native_identity_done:
     }
     WCHAR image[MAX_PATH],command[2*MAX_PATH];PROCESS_INFORMATION process={0};
     STARTUPINFOW startup={sizeof(startup)};
+    DWORD creation=CREATE_SUSPENDED;
     GetModuleFileNameW(NULL,image,MAX_PATH);
     WCHAR application[MAX_PATH];wcscpy_s(application,ARRAYSIZE(application),image);
     swprintf_s(command,ARRAYSIZE(command),L"\"%ls\" grandchild",image);
@@ -304,6 +305,9 @@ native_identity_done:
         swprintf_s(command,ARRAYSIZE(command),L"\"%ls\" /d /s /c \"\"%ls\" grandchild\"",application,image);
     } else if(!wcscmp(mode,L"gui-to-cui") || !wcscmp(mode,L"cui-to-gui")) {
         WCHAR *slash=wcsrchr(application,L'\\');
+        // This compatibility probe needs no terminal. A GUI parent has no
+        // console to inherit, so prevent terminal allocation at creation.
+        if(!wcscmp(mode,L"gui-to-cui"))creation|=CREATE_NO_WINDOW;
         wcscpy_s(slash+1,MAX_PATH-(slash+1-application),
             !wcscmp(mode,L"gui-to-cui") ? L"nthook-install-test.exe" : L"nthook-gui-test.exe");
         swprintf_s(command,ARRAYSIZE(command),L"\"%ls\" %ls",application,
@@ -314,7 +318,7 @@ native_identity_done:
         if(!WideCharToMultiByte(CP_ACP,0,application,-1,ansi_image,sizeof(ansi_image),NULL,NULL) ||
            !WideCharToMultiByte(CP_ACP,0,command,-1,ansi_command,sizeof(ansi_command),NULL,NULL))return 20;
         if(!CreateProcessA(ansi_image,ansi_command,NULL,NULL,FALSE,CREATE_SUSPENDED,NULL,NULL,&ansi_startup,&process))return 16;
-    } else if(!CreateProcessW(application,command,NULL,NULL,FALSE,CREATE_SUSPENDED,NULL,NULL,&startup,&process))return 16;
+    } else if(!CreateProcessW(application,command,NULL,NULL,FALSE,creation,NULL,NULL,&startup,&process))return 16;
     if(WaitForSingleObject(process.hProcess,0)!=WAIT_TIMEOUT)return 17;
     ResumeThread(process.hThread);CloseHandle(process.hThread);
     DWORD result=18;

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { execFileSync } from 'node:child_process';
+import { execFileSync } from '../../support/integration-process.mjs';
 import { hashFile, repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
 
 const groups = {
@@ -75,7 +75,7 @@ export async function verifyWin31Profiles({ c, logs, boot, addon, installed }) {
             const image = witness.toUpperCase() + '.EXE';
             fs.copyFileSync(path.join(repo, 'build/.ninja/fixtures-x86/guest-probes/win31-matrix', image), guest('PATCH/' + image));
             execFileSync(addon('INI.EXE'), [guest('WIN.INI'), log('WIN.INI'), 'set', 'windows', 'run',
-                'C:\\WINDOWS\\PATCH\\' + image], {windowsHide:true, timeout:30000});
+                'C:\\WINDOWS\\PATCH\\' + image], {timeout:30000});
             fs.copyFileSync(log('WIN.INI'), guest('WIN.INI'));
             fs.writeFileSync(guest('PROGMAN.INI'), '');
             assert.equal(fs.statSync(guest('PROGMAN.INI')).size, 0);

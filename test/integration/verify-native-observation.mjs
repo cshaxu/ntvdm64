@@ -1,3 +1,4 @@
+import { privateDesktop, observerJob } from '../support/integration-process.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -63,12 +64,12 @@ await withPhysicalRuntimeStage(input.RuntimeRoot, observer, (stage, binary) => w
     const signaled = (suffix, timeout = 0) => waitTestEvent(observer, group, suffix, timeout);
     const hostModes = { ShortChild: 'host-fast', SuspendedChild: 'host-suspended', Concurrent: 'host-concurrent', CmdNested: 'host-cmd' };
     const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !/^MVDM_OBSERVER_/i.test(name)));
-    env.MVDM_OBSERVER_PRIVATE_DESKTOP = '1';
+    Object.assign(env, privateDesktop);
     const control = new AbortController();
     let finished = false;
     const observed = runOwned(observer, [image, stage, report, hostModes[selected] ?? 'host', group + '-ready',
         group + '-root', group + '-child', journal, '--observation-timeout-ms', '20000'], {
-        cwd: stage, env: { ...env, MVDM_OBSERVER_OWN_JOB: '1' }, stdout: out('observer.log'), stderr: out('observer.err'),
+        cwd: stage, env: { ...env, ...observerJob }, stdout: out('observer.log'), stderr: out('observer.err'),
         signal: control.signal, timeout: 30000
     }).then(receipt => ({ receipt }), error => ({ error })).finally(() => { finished = true; });
     let pinnedChild;

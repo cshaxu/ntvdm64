@@ -1,3 +1,4 @@
+import { ownedDesktop } from '../../../support/integration-process.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -35,7 +36,7 @@ export async function installEarlyWindows(version,stage,bin,observer,logs,win) {
     fs.writeFileSync(answer,win+'\r\n\r\n');
     // SETUP.CMD calls RUN16 for Setup and SETVER. Keep the launcher beside COMMAND.COM.
     fs.writeFileSync(wrapper,[
-        '@echo off','setlocal','set MVDM_OBSERVER_PRIVATE_DESKTOP=1','set MVDM_OBSERVER_OWN_JOB=1',
+        '@echo off','setlocal',...Object.entries(ownedDesktop).map(([key, value]) => 'set '+key+'='+value),
         'set MVDM_OBSERVER_INITIAL_GEOMETRY=80,25','set MVDM_OBSERVER_INITIAL_EXACT_BUFFER=1',
         'set TAG=install','if /i "%~nx1"=="SETVER.EXE" set TAG=setver',
         '"'+observer+'" "%~dp0run16.exe" "%CD%" "'+report+'.%TAG%" --id='+process.pid+' %* --observation-timeout-ms 90000',

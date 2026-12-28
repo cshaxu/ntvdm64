@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { execFileSync } from '../../support/integration-process.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
@@ -19,7 +19,7 @@ const revision = 'a2f6d7c93aa4f11efc51147566d5961c59a8ef89';
 const source = 'Source/XPSP1/NT/windows/core/ntuser/client/client.c';
 const read = file => fs.readFileSync(file, 'utf8');
 const original = execFileSync('git', ['-C', values['xp-root'], 'cat-file', 'blob', revision + ':' + source],
-    { encoding: 'utf8', windowsHide: true, timeout: 30000 });
+    { encoding: 'utf8', timeout: 30000 });
 const start = original.indexOf('ULONG_PTR UserRegisterWowHandlers(');
 const end = original.indexOf('return (ULONG_PTR)&gSharedInfo;', start);
 assert(start >= 0 && end > start, 'XP registration boundaries missing');

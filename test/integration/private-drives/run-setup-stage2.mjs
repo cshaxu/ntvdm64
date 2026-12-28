@@ -1,3 +1,4 @@
+import { ownedDesktop } from '../../support/integration-process.mjs';
 import {retireCopiedDrivers} from '../setup/stage-win9x.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -93,7 +94,7 @@ export async function runSetupStage2(input, { signal } = {}) {
         const bootIni = path.join(windows, 'WIN.INI');
         const retire = () => retirePhysicalRuntimeUsers(inspectPhysicalRuntimeStage(stage), observer);
         const copyTo = (folder, name, target) => fs.copyFileSync(path.join(folder, name), path.join(target, name));
-        const env = { ...process.env, MVDM_OBSERVER_PRIVATE_DESKTOP: '1', MVDM_OBSERVER_OWN_JOB: '1' };
+        const env = { ...process.env, ...ownedDesktop };
         for (const property of Object.keys(env)) if (property.toUpperCase() === 'PATH') delete env[property];
         env.PATH = bin + ';' + path.dirname(command);
         const assertFiles = (folder, names) => {

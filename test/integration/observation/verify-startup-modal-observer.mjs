@@ -1,3 +1,4 @@
+import { privateDesktop } from '../../support/integration-process.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -8,7 +9,7 @@ const observer = fs.realpathSync(Observer), fixture = fs.realpathSync(Fixture);
 const report = buildOwnedPath(Report);
 assert(!fs.existsSync(report) && !fs.existsSync(report + '.timeout-live.txt'), 'Existing modal evidence');
 const result = await runOwned(observer, [fixture, path.dirname(fixture), report, '--observation-timeout-ms', '10000'], {
-    env: { ...process.env, MVDM_OBSERVER_PRIVATE_DESKTOP: '1' }, timeout: 30000,
+    env: { ...process.env, ...privateDesktop }, timeout: 30000,
     stdout: report + '.stdout.txt', stderr: report + '.stderr.txt'
 });
 assert.equal(result.exit, 0, 'Observer failed');

@@ -5,21 +5,18 @@ import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 
+import { shortScratch, stamp, workRoot } from '../../tools/build/TempPolicy.mjs';
+export { shortScratch, workRoot };
+
 const repo = path.resolve(fileURLToPath(new URL('../../', import.meta.url)));
-const ini = path.join(repo, 'temp.ini');
-assert(fs.lstatSync(ini).isFile(), 'Expected a regular temp.ini');
-const policy = fs.readFileSync(ini, 'utf8').replaceAll('\r\n','\n').replaceAll('\\','/');
-const fields = /^\[temp\]\nPath=(Z:\/ntvdm64)\nMaxMB=([1-9]\d*)\n?$/.exec(policy);
-assert(fields && Number.isSafeInteger(Number(fields[2])*1000000), 'Invalid temp.ini');
-const stamp = createHash('sha256').update(repo.replaceAll('\\','/') + '\n' + policy).digest('hex');
 if (process.env.NTVDM_TEMP_SCOPE !== stamp) {
     execFileSync('cmake', ['-P', path.join(repo, 'tools/build/TempPolicy.cmake')], { windowsHide: true });
     process.env.NTVDM_TEMP_SCOPE = stamp;
 }
 const build = path.join(repo,'build');
-export const shortScratch = fields[1];
 const short = path.resolve(shortScratch);
-export const workRoot = underneath(short,repo) ? path.join(repo,'scratch') : short;
+export const shortPattern = short.replace(/[.*+?^$(){}|[\]\\]/g, '\\$&');
+export const shortSlot = new RegExp('^' + shortPattern + '\\\\[0-9a-f]$', 'i');
 export const current = path.join(workRoot, 'current');
 process.env.NTVDM_TEMP = workRoot;
 const leases = new Map();
@@ -27,6 +24,7 @@ for (const key of ['TEMP','TMP','TMPDIR']) {
     const dir = process.env[key];
     if (!dir || !underneath(workRoot,dir)) process.env[key] = current;
 }
+
 
 function underneath(base, file) {
     const rel = path.relative(base, file);
@@ -169,10 +167,10 @@ function cleanTree(dir) {
 // The generated CMD launchers use this same check before their first write.
 if (process.argv[1] && !path.relative(process.argv[1], fileURLToPath(import.meta.url))) {
     const [mode, root, owner] = process.argv.slice(2);
-    assert(['build', 'guest', 'output', 'create'].includes(mode));
+    assert(['build', 'current', 'guest', 'output', 'create'].includes(mode));
     if (owner) checkedPath(owner, { buildOnly: true });
-    if (mode === 'build') {
-        checkedPath(root, { buildOnly: true, cache: true });
+    if (mode === 'build' || mode === 'current') {
+        checkedPath(root, { buildOnly: true, cache: mode === 'build' });
         assert(path.relative(current, root));
     } else if (mode === 'output') {
         const dir = checkedPath(root);

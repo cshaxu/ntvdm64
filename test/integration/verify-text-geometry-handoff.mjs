@@ -1,3 +1,4 @@
+import { privateDesktop } from '../support/integration-process.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -44,7 +45,7 @@ async function verify(rows, root, bin) {
     for (const { copy, sha256 } of inputs) assert.equal(hashFile(path.join(fixtures, path.basename(copy))), sha256);
     const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^(?:MVDM_OBSERVER_|PATH$)/i.test(key)));
     Object.assign(env, { PATH: bin + ';' + path.join(process.env.SystemRoot, 'System32'),
-        MVDM_OBSERVER_PRIVATE_DESKTOP: '1', MVDM_OBSERVER_INITIAL_GEOMETRY: '80,25', MVDM_OBSERVER_BUFFER_COLUMNS: '200' });
+        ...privateDesktop, MVDM_OBSERVER_INITIAL_GEOMETRY: '80,25', MVDM_OBSERVER_BUFFER_COLUMNS: '200' });
     const report = path.join(evidence, 'observer.txt');
     const native = path.join(evidence, 'fixture.txt');
     const run16 = path.join(bin, 'run16.exe');

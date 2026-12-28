@@ -14,6 +14,20 @@ import { ctestPlan, reconcileCTest, shareSourceChecks, stageCTest } from './unit
 import { verifyWindowedText } from '../integration/ntvdm64-386/windowed-editor-frame.mjs';
 import {compareStartup, verifyStartup} from '../integration/audio-output/startup-levels.mjs';
 
+test('integration scripts launch helpers only through isolated test support', () => {
+    const root = path.resolve(import.meta.dirname, '../integration');
+    const scripts = fs.readdirSync(root, { recursive: true });
+    const dispatcher = '../../tools/audit/Invoke-ProductVerification.mjs';
+    for (const file of [...scripts, dispatcher, '../support/fixture-process.mjs']) {
+        if (!/\.[cm]?js$/i.test(file)) continue;
+        const source = fs.readFileSync(path.join(root, file), 'utf8');
+        assert.doesNotMatch(source, /['"`](?:node:)?child_process['"`]/, file + ' must use integration-process.mjs');
+        assert.doesNotMatch(source, /windowsHide\s*:/, file + ' must use the shared startup policy');
+        assert.doesNotMatch(source, /MVDM_OBSERVER_(?:PRIVATE_DESKTOP|OWN_JOB|STARTUP_SHOW)['"]?\s*(?::|=(?!=))/,
+            file + ' must use the shared observer settings');
+    }
+});
+
 test('physical runtime slots must be direct hexadecimal children of the configured root', () => {
     for (const name of ['0', 'a', 'F']) assert(isRuntimeSlot(path.join(workRoot, name)));
     for (const name of ['', '00', 'g', 'other/0', '../0']) assert(!isRuntimeSlot(path.join(workRoot, name)));
@@ -178,7 +192,7 @@ test('Full requires VDMBOOT mixed editors on enhanced Windows 3.x and Windows 9x
 });
 
 test('windowed editor requires moved text, three equal glyphs and an intact DOS border', () => {
-    const frame=(text,rule='solid')=>{
+    const frame=(text,rule='solid',width=8)=>{
         const b=Buffer.alloc(54+160*80*4);
         b.write('BM');
         b.writeUInt32LE(54,10);
@@ -191,7 +205,7 @@ test('windowed editor requires moved text, three equal glyphs and an intact DOS 
             if(rule==='solid'||x%16<8)mark(x,16); // broken two-cell glyphs in DBCS mode
         }
         for(let i=0;i<text.length;i++)
-            for(let y=0;y<6;y++)if(text.charCodeAt(i)&(1<<y))mark(13+i*8,24+y);
+            for(let y=0;y<6;y++)if(text.charCodeAt(i)&(1<<y))mark(5+(i+1)*width,24+y);
         return {x:4,y:4,file:b};
     };
     const before=frame('seedB'), after=frame('bbbseedB');
@@ -199,6 +213,11 @@ test('windowed editor requires moved text, three equal glyphs and an intact DOS 
     assert.equal(verifyWindowedText(frame(''),null,'dos'),false);
     assert.equal(verifyWindowedText(frame('seedB','broken'),null,'dos'),false);
     assert.equal(verifyWindowedText(before,after,'dos').cellWidth,8);
+    const compact=(text,rule)=>frame(text,rule,4);
+    assert.equal(verifyWindowedText(compact('seedB'),null,'dos'),true);
+    assert.equal(verifyWindowedText(compact('seedB'),compact('bbbseedB'),'dos').cellWidth,4);
+    assert.equal(verifyWindowedText(compact('seedB','broken'),null,'dos'),false);
+    assert.throws(()=>verifyWindowedText(compact('seedB'),compact('bcbseedB'),'dos'));
     for(const wrong of [before,frame(''),frame('bcbseedB'),frame('bbbseedB','absent'),{...after,x:0}])
         assert.throws(()=>verifyWindowedText(before,wrong,'dos'));
     assert.throws(()=>verifyWindowedText(before,frame('bbbseedB','broken'),'dos'),/Broken DOS editor top border/);

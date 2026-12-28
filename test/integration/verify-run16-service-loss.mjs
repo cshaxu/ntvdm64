@@ -1,3 +1,4 @@
+import { privateDesktop } from '../support/integration-process.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -42,7 +43,7 @@ function untilDeadline(operation, deadline, message) {
 
 await withPhysicalRuntimeStage(input.PackageRoot, observer, async (stage, binary) => {
     saveRuntimeManifest(stage, out('stage-manifest.json'));
-    const env = { ...process.env, TEMP: stage, TMP: stage, MVDM_OBSERVER_PRIVATE_DESKTOP: '1' };
+    const env = { ...process.env, TEMP: stage, TMP: stage, ...privateDesktop };
     for (const name of Object.keys(env)) if (name.toUpperCase() === 'PATH') delete env[name];
     env.PATH = binary + ';' + path.dirname(cmd);
     const launcher = path.join(binary, 'run16.exe');

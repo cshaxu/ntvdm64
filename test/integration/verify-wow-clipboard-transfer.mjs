@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { spawnSync, privateDesktop } from '../support/integration-process.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -40,7 +40,7 @@ const kind = ownerExit ? 'exit' : callbackReturn ? 'return' : 'normal';
 try {
     if (shared) {
         const result = spawnSync(observer, ['--environment-check', '6', at('environment.txt')],
-            { windowsHide: true, timeout: 10000 });
+            { timeout: 10000 });
         if (result.error) throw result.error;
         assert.notEqual(result.status, 42, 'ENVIRONMENT_BLOCKED [input-desktop, clipboard]: ' + at('environment.txt'));
         assert.equal(result.status, 0, 'Shared Clipboard environment check failed');
@@ -101,7 +101,7 @@ async function observe(runtime, binary) {
         MVDM_WOW_DISPATCH_TRACE_PATH: at('dispatch-trace.txt'),
         MVDM_WOW_CLIPBOARD_BRIDGE_TRACE_PATH: at('native-bridge-trace.txt')
     });
-    if (!shared) env.MVDM_OBSERVER_PRIVATE_DESKTOP = '1';
+    if (!shared) Object.assign(env, privateDesktop);
     const cwd = path.join(runtime, 'tests');
     const arguments_ = [path.join(binary, 'run16.exe'), cwd, at('observer.txt'), '--wait',
         path.join(cwd, 'CLIPPRB.EXE'), '--observation-timeout-ms', '10000'];

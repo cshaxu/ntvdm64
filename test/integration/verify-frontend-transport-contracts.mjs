@@ -1,3 +1,4 @@
+import { ownedDesktop, hiddenStartup } from '../support/integration-process.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -26,9 +27,9 @@ const cases = [
     { name: 'frontend-text-handoff-test', family: frontend, pattern: /^FRONTEND-TEXT-HANDOFF checks=[1-9]\d* failures=0\b/m },
     { name: 'frontend-window-keyboard-test', family: frontend, arg: '--cooked' },
     { name: 'frontend-window-controller-test', family: frontend },
-    { name: 'console-input-contract', family: worker, timeout: 15000 },
+    { name: 'console-input-contract', family: worker, timeout: 15000, allocatesConsole: true },
     ...[worker, frontend].map(family => ({
-        name: 'frontend-frame-codepage-test', family, suffix: family === worker ? 'x86' : 'x64',
+        name: 'frontend-frame-codepage-test', family, suffix: family === worker ? 'x86' : 'x64', allocatesConsole: true,
         pattern: /^FRAME-CODEPAGE checks=[1-9]\d* failures=0 production-import=yes repeated-frame=yes$/m
     })),
     { name: 'console-frame-failure-test', family: frontend, suffix: 'restore', arg: '--restore-failures',
@@ -40,7 +41,7 @@ const cases = [
     // GenerateConsoleCtrlEvent targets all Console members, including an attached observer.
     { name: 'console-channel-lifetime-test', family: frontend, suffix: 'input-output', arg: '--input-output',
         dedicated: true, pattern: /^PASS real Console Ctrl\+C\/Break reaches the active copied input queue as complete key gestures\r?$/m },
-    { name: 'console-channel-lifetime-test', family: frontend, suffix: 'management', arg: '--management-return',
+    { name: 'console-channel-lifetime-test', family: frontend, suffix: 'management', arg: '--management-return', allocatesConsole: true,
         pattern: /^PASS management return restores mode, closes CAI, rejects late owner\/video and permits terminal disposal\r?$/m },
     { name: 'monitor-layout-test', family: 'msvc-x64-release/monitor', witness: 'monitor input-mode restoration cases=6' }
 ];
@@ -87,7 +88,8 @@ for (const test of selected) {
             ...(test.arg ? [test.arg] : []), ...(test.pattern ? [output] : []),
         ], {
             timeout: Math.max(60000, timeout + 20000), stdout: report + '.observer.txt',
-            env: { ...process.env, MVDM_OBSERVER_PRIVATE_DESKTOP: '1', MVDM_OBSERVER_OWN_JOB: '1' }
+            env: { ...process.env, ...ownedDesktop,
+                ...(test.allocatesConsole && hiddenStartup) }
         });
         assert.equal(result.exit, 0, 'Observer failed; see ' + report);
         const lines = fs.readFileSync(report, 'utf8').split(/\r?\n/);

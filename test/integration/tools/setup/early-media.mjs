@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { execFileSync } from '../../../support/integration-process.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { hashFile, repo } from '../../../support/fixture-process.mjs';
@@ -14,12 +14,12 @@ export function prepareEarlyMedia(version, dir) {
     const archive = path.join(repo, 'assets/setups', folder + '.zip');
     const tool = path.join(repo, 'tools', 'win' + version + '-setup');
     const patch = (command, target) => execFileSync(process.env.ComSpec, ['/d', '/c', command + '.CMD'], {
-        cwd: tool, input: target + '\r\n\r\n', windowsHide: true, timeout: 60000
+        cwd: tool, input: target + '\r\n\r\n', timeout: 60000
     });
     const work = fs.mkdtempSync(path.join(path.dirname(media), 'media-'));
     try {
         const source = path.join(work, folder), kit = path.join(work, 'kit'), restored = path.join(work, 'restored');
-        execFileSync('tar.exe', ['-xf', archive, '--', folder], { cwd: work, windowsHide: true, timeout: 15000 });
+        execFileSync('tar.exe', ['-xf', archive, '--', folder], { cwd: work, timeout: 15000 });
         const before = inventory(source);
         assert(before['setup.exe'] && before['mouse.drv']);
         fs.cpSync(source, kit, { recursive: true });

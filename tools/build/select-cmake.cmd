@@ -12,7 +12,7 @@ if not defined NTVDM_CMAKE_BIN (
 set "PATH=%NTVDM_CMAKE_BIN%;%PATH%"
 :ready
 set "_temp_scope="
-for /f "tokens=2,3" %%S in ('cmake -P "%~dp0OutputPath.cmake"') do (
+for /f "tokens=2,*" %%S in ('cmake -P "%~dp0OutputPath.cmake"') do (
   set "_temp_scope=%%S"
   set "NTVDM_TEMP=%%~fT"
 )

@@ -1,6 +1,6 @@
 import { machine } from '../support/pe-image.mjs';
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { spawnSync, privateDesktop } from '../support/integration-process.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
@@ -31,7 +31,7 @@ const results = await withPhysicalRuntimeStage(RuntimeRoot, observer, async (roo
     const run16 = path.join(bin, 'run16.exe');
     if (wide && machine(run16) === 0x14c) cmd = path.join(windir, 'Sysnative', 'cmd.exe');
     const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^(?:MVDM_OBSERVER_|PATH$)/i.test(key)));
-    Object.assign(env, { PATH: bin + ';' + path.join(windir, 'System32'), MVDM_OBSERVER_PRIVATE_DESKTOP: '1',
+    Object.assign(env, { PATH: bin + ';' + path.join(windir, 'System32'), ...privateDesktop,
         MVDM_OBSERVER_SHORT_HISTORY: '1' });
     const ver = 'MS-DOS Version 5.00.500';
     const mem = 'bytes total conventional memory';
@@ -114,7 +114,7 @@ async function verifyWinMine(root, bin, run16, cmd, env) {
                 assert.equal(workers.length, 1, 'Expected one owned WOW worker');
                 const [pid] = workers;
                 const sample = spawnSync(reader, [pid, 'NTVDMConsoleTest-' + observerPid], {
-                    windowsHide: true, encoding: 'utf8', timeout: 8000
+                    encoding: 'utf8', timeout: 8000
                 });
                 if (sample.error) throw sample.error;
                 fs.appendFileSync(report, sample.stdout + sample.stderr);

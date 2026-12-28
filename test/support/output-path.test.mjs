@@ -21,11 +21,24 @@ test('temp.ini rejects missing, redirected and over-budget outputs before creati
             cwd, ...capturedTool, encoding: 'utf8', env: { ...process.env, TMP: scratch }
         });
         assert.match(check().stderr, /Missing or linked temp.ini/);
-        for (const key of ['../other\nMaxMB=1', 'Z:/ntvdm64\nMaxMB=0', 'Z:/ntvdm64\nMaxMB=1.5', 'Z:/ntvdm64\nMaxMB=1\nMaxMB=2']) {
+        for (const key of ['../other\nMaxMB=1', shortScratch + '\nMaxMB=0', shortScratch + '\nMaxMB=1.5', shortScratch + '\nMaxMB=1\nMaxMB=2', shortScratch + '/../bad\nMaxMB=1']) {
             fs.writeFileSync(ini, '[temp]\nPath=' + key + '\n');
             assert.match(check().stderr, /Bad temp.ini/);
         }
-        fs.writeFileSync(ini, '[temp]\nPath=Z:/ntvdm64\nMaxMB=1\n');
+const other = path.join(cwd, 'alternate (1)+', 'nested');
+        fs.copyFileSync(path.join(repo, 'tools/build/TempPolicy.mjs'), path.join(tools, 'TempPolicy.mjs'));
+        const setRoot = root => fs.writeFileSync(ini, '[temp]\nPath=' + root + '\nMaxMB=1\n');
+        const fixture = path.join(cwd, 'checkout');
+        fs.mkdirSync(fixture);
+        fs.cpSync(path.join(cwd,'tools'), path.join(fixture, 'tools'), { recursive: true });
+        fs.writeFileSync(path.join(fixture, 'temp.ini'), '[temp]\nPath=' + other + '\nMaxMB=1\n');
+        for (const [program, args] of [['cmake', ['-P', 'tools/build/OutputPath.cmake']],
+            [process.execPath, ['--input-type=module', '-e', "import {workRoot} from './tools/build/TempPolicy.mjs';console.log(workRoot)"]]]) {
+            const result = spawnSync(program, args, { cwd: fixture, ...capturedTool, encoding: 'utf8' });
+            assert.equal(result.status, 0, result.stderr);
+            assert(result.stdout.replaceAll('/', '\\').trim().endsWith(other));
+        }
+        setRoot(shortScratch);
         fs.mkdirSync(path.join(cwd, 'build'));
         const stray = path.join(cwd,'build/stray.log');
         fs.writeFileSync(stray, 'keep');
@@ -46,7 +59,7 @@ test('temp.ini rejects missing, redirected and over-budget outputs before creati
 test('output scope rejects escape, cache pollution, junctions and hard links before writing', async () => {
     const root = scratchDirectory('path-check');
     try {
-        for (const file of ['O:/tmp/other', 'Z:/ntvdm64/../other', path.join(repo, 'src/probe'),
+        for (const file of [path.parse(shortScratch).root, path.join(shortScratch,'../other'), path.join(repo, 'src/probe'),
             path.join(root, 'NUL.txt'), path.join(root, 'result:stream'), path.join(root, 'result.')])
             assert.throws(() => checkedPath(file));
         assert.throws(() => buildOwnedPath(path.join(repo, 'build/.ninja/foreign')));
@@ -79,7 +92,7 @@ test('early Windows installs use fixed names, decimal concurrency and immediate 
     const task = scratchDirectory('early-windows-check');
     try {
         for (const version of ['101', '203', '30', '31']) {
-            const base = path.resolve('Z:/ntvdm64/w' + version);
+            const base = path.resolve(shortScratch, 'w' + version);
             const slots = [];
             try {
                 for (let i = 0; i <= (version === '101' ? 10 : 1); i++) {
@@ -158,7 +171,7 @@ test('Win95, Win98 and Me reserve independent C: roots and preserve DOS paths', 
             try {
                 assert.equal(guestWindowsPath(first), 'C:\\WINDOWS');
                 assert.equal(guestWindowsPath(second), 'C:\\WINDOWS');
-                assert.equal(path.dirname(path.dirname(first)).toLowerCase(), 'z:\\ntvdm64');
+                assert.equal(path.dirname(path.dirname(first)).toLowerCase(), path.resolve(shortScratch).toLowerCase());
                 assert(path.basename(path.dirname(first)).startsWith(name));
                 assert.notEqual(first, second);
                 removeGuestProbeCopy(first, task, win);

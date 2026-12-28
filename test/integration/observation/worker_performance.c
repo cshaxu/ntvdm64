@@ -1,7 +1,7 @@
 #include "worker_performance.h"
 #include <stdio.h>
 #include <stdlib.h>
-#define TEST_FALLBACK_PREFIX "Z:\\ntvdm64\\ntvdm64-worker-performance\\trace"
+#define TEST_FALLBACK_SUFFIX "\\ntvdm64-worker-performance\\trace"
 #define TEST_FALLBACK_SNAPSHOT_MS 5000
 #define SAMPLE_LIMIT 8192
 typedef struct sample { const char *phase;LONGLONG tick,duration;DWORD count,error; } sample;
@@ -30,12 +30,11 @@ static BOOL CALLBACK initialize(PINIT_ONCE init,PVOID context,PVOID *result)
      * broker's VDM environment contains arbitrary host test variables. */
     if(!enabled) {
         char sentinel[MAX_PATH];
-        if(sprintf_s(sentinel,sizeof(sentinel),"%s.enable",
-            TEST_FALLBACK_PREFIX)>=0 &&
-           GetFileAttributesA(sentinel)!=INVALID_FILE_ATTRIBUTES) {
-            strcpy_s(prefix,ARRAYSIZE(prefix),TEST_FALLBACK_PREFIX);
-            enabled=TRUE;
-        }
+        length=GetEnvironmentVariableA("NTVDM_TEMP",prefix,MAX_PATH);
+        if(length && length+sizeof(TEST_FALLBACK_SUFFIX ".enable")<=MAX_PATH &&
+           strcat_s(prefix,ARRAYSIZE(prefix),TEST_FALLBACK_SUFFIX)==0 &&
+           sprintf_s(sentinel,sizeof(sentinel),"%s.enable",prefix)>=0 &&
+           GetFileAttributesA(sentinel)!=INVALID_FILE_ATTRIBUTES) enabled=TRUE;
     }
     QueryPerformanceFrequency(&value);frequency=value.QuadPart;
     QueryPerformanceCounter(&value);origin=value.QuadPart;

@@ -1,6 +1,7 @@
 /* Test-only restricted installation guard. Never link into a product image. */
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
+#include "observer-temp.h"
 #include <winternl.h>
 #include <wchar.h>
 #include <stddef.h>
@@ -10,7 +11,6 @@
 #ifndef GUARD_TARGET1
 #define GUARD_TARGET1 L"O:\\win101"
 #define GUARD_TARGET2 L"O:\\win101t"
-#define GUARD_MEDIA L"Z:\\ntvdm64\\w101m"
 #endif
 typedef NTSTATUS (NTAPI *CreateFn)(PHANDLE,ACCESS_MASK,POBJECT_ATTRIBUTES,PIO_STATUS_BLOCK,PLARGE_INTEGER,ULONG,ULONG,ULONG,ULONG,PVOID,ULONG);
 typedef NTSTATUS (NTAPI *OpenFn)(PHANDLE,ACCESS_MASK,POBJECT_ATTRIBUTES,PIO_STATUS_BLOCK,ULONG,ULONG);
@@ -104,10 +104,17 @@ static void __cdecl initialize_guard(void) {
     if(!env || !expected)ExitProcess(127);
     n=GetEnvironmentVariableW(L"WIN101_GUARD_ROOT",env,CAP);if(!n || n>=CAP)ExitProcess(127);normalize(env,root);
     while(wcslen(root)>3 && root[wcslen(root)-1]==L'\\')root[wcslen(root)-1]=0;
-    if(!root[0] || !prefix(root,L"Z:\\ntvdm64\\current\\"))ExitProcess(127);
+    if(!observer_current_path(root))ExitProcess(127);
     n=GetEnvironmentVariableW(L"WIN101_GUARD_TARGET",env,CAP);if(n){if(n>=CAP)ExitProcess(127);normalize(env,install_target);normalize(GUARD_TARGET1,expected);if(_wcsicmp(install_target,expected)){normalize(GUARD_TARGET2,expected);if(_wcsicmp(install_target,expected))ExitProcess(127);}}
-    n=GetEnvironmentVariableW(L"WIN101_GUARD_STAGE",env,CAP);if(n){if(n>=CAP)ExitProcess(127);normalize(env,stage_target);if(!prefix(stage_target,L"Z:\\ntvdm64\\") || wcslen(stage_target)!=wcslen(L"Z:\\ntvdm64\\0") || wcscpy_s(expected,CAP,stage_target) || !append(expected,L"\\.ntvdm64-test-stage.json") || GetFileAttributesW(expected)==INVALID_FILE_ATTRIBUTES)ExitProcess(127);}
-    n=GetEnvironmentVariableW(L"WIN101_GUARD_MEDIA",env,CAP);if(n){if(n>=CAP)ExitProcess(127);normalize(env,media_target);normalize(GUARD_MEDIA,expected);if(_wcsicmp(media_target,expected))ExitProcess(127);}
+    n=GetEnvironmentVariableW(L"WIN101_GUARD_STAGE",env,CAP);if(n){if(n>=CAP)ExitProcess(127);normalize(env,stage_target);if(!observer_stage_path(stage_target,L"") || wcscpy_s(expected,CAP,stage_target) || !append(expected,L"\\.ntvdm64-test-stage.json") || GetFileAttributesW(expected)==INVALID_FILE_ATTRIBUTES)ExitProcess(127);}
+    n=GetEnvironmentVariableW(L"WIN101_GUARD_MEDIA",env,CAP);if(n){if(n>=CAP)ExitProcess(127);normalize(env,media_target);
+#ifdef GUARD_MEDIA
+        normalize(GUARD_MEDIA,expected);if(_wcsicmp(media_target,expected))ExitProcess(127);
+#else
+        const WCHAR *child=observer_temp_child(media_target);
+        if(!child || _wcsicmp(child,L"w101m"))ExitProcess(127);
+#endif
+    }
     nt=GetModuleHandleW(L"ntdll.dll");real_create=(CreateFn)GetProcAddress(nt,"NtCreateFile");real_open=(OpenFn)GetProcAddress(nt,"NtOpenFile");real_write=(WriteFn)GetProcAddress(nt,"NtWriteFile");real_set=(SetFn)GetProcAddress(nt,"NtSetInformationFile");
     if(!real_create || !real_open || !real_write || !real_set || wcscpy_s(expected,CAP,root) || !append(expected,L"\\install-writes.txt"))ExitProcess(127);
     log_handle=CreateFileW(expected,FILE_APPEND_DATA,FILE_SHARE_READ|FILE_SHARE_WRITE,NULL,OPEN_ALWAYS,0,NULL);if(log_handle==INVALID_HANDLE_VALUE)ExitProcess(127);

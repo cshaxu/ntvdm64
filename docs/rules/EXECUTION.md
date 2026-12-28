@@ -352,8 +352,8 @@ completion from source hashes alone.
 
 Use the [integration test source table](../../test/README.md#installed-windows-sources)
 for the installed Windows inputs. Treat the disk roots under
-`Z:/ntvdm64/fixtures/vdmboot/` as read-only. The runners prepare and clean up their own
-working copies under `Z:/ntvdm64` and use an independent staged product package.
+`<temp-root>/fixtures/vdmboot/` as read-only. The runners prepare and clean up their own
+working copies under `<temp-root>` and use an independent staged product package.
 
 Record the actual source roots and the product manifest digest in the
 verification evidence. If an expected installation is unavailable, report the
@@ -624,7 +624,7 @@ from checkpoint and closure records when the inputs are unchanged.
 | P delivery | Select the highest applicable level once. Run the union of required checks against one frozen input set. | A coincident checkpoint and closure share a qualifying Full. A new receipt ID alone requires no rebuild. |
 | Retry or closure | Check identities and coverage, join all writers, review and clean owned outputs. | Carry forward successes only under the retry rules. Re-run invalidated, failed and unreached cases. |
 
-Run standalone L0 in the single locked `Z:/ntvdm64/current/standalone-units`
+Run standalone L0 in the single locked `<temp-root>/current/standalone-units`
 directory. Preserve pending delivery receipts and rollback inputs. Do not
 overlap two runs on the same mutable build tree. Nested L0 uses its delivery
 directory. Require distinct execution classes for each host fixture. Report
@@ -690,6 +690,20 @@ failure. Tests must not create or depend on `subst` drive mappings. Explicit
 fixture cleanup is not evidence of normal retirement.
 
 ### Private-desktop test token
+
+Every integration launch (full, individual layer, direct case or retry)
+must enter a private, non-interactive desktop before starting the scheduler,
+observers, console helpers or guests. Verify the inherited desktop in a
+child process. Fail closed on isolation failure. Never switch the user's
+desktop, fall back to Default or rely on hiding windows alone. A case may
+create a further private desktop. The launcher owns descendant cleanup.
+Require a private desktop verified by actual name and UOI_IO clear.
+Keep the original window station for keyboard layouts and GDI. Request hidden console creation before allocation.
+Keep GUI presentation assertions inside the private station. Require
+the dedicated console, reallocated console and negative event tests
+before dispatch. A detected job-owned show on the launch desktop stops
+the job. No display, focus, input or terminal-preference changes on the
+user desktop are allowed.
 
 Tests that create a private desktop are valid only when their checked-in
 runner is launched from a desktop-capable, medium-integrity modern `pwsh`
@@ -972,24 +986,27 @@ All build, test and gate scripts must admit outputs through the ignored
 [`temp.ini`](../../test/README.md#local-temporary-storage). Only compiler caches
 may reside under build/.ccache and build/.ninja. Reject all other build entries.
 All other local inputs, work files, assets, evidence, TMP, TEMP and TMPDIR use
-the configured Z:/ntvdm64 tree. Count recursive logical bytes against MaxMB
+the configured tree. Use the Path field as the sole temporary root for
+builds, test runners, observers, guest payloads and cleanup. Do not pin the
+drive or directory name. Distinguish mapped guest drives and product
+installation paths from scratch paths. Count recursive logical bytes against MaxMB
 in decimal MB. Never delete evidence on overflow. Nested processes may reuse
 admission for the same checkout and configuration. Protect fixtures and .tools
 as inputs. Publication and Git retain separate destination checks. Individual
 test files including sparse files must stay within 512,000,000 bytes.
 
 For every build and test round, reuse the same disposable paths wherever
-possible. Default to `Z:/ntvdm64/current/` for repository scratch output and
-`Z:/ntvdm64/` for short-path integration work. The shared runtime
+possible. Default to `<temp-root>/current/` for repository scratch output and
+`<temp-root>/` for short-path integration work. The shared runtime
 stager uses one hexadecimal character below this root (0 through f).
 COMMAND did not reach a prompt with the longer n100 child on this host.
-Use `w101`, `w203`, `w30` and `w31` under `Z:/ntvdm64` for Windows 1.01,
+Use `w101`, `w203`, `w30` and `w31` under `<temp-root>` for Windows 1.01,
 2.03, 3.0 and 3.1 test installations. Use the unsuffixed name first.
 Only a live reservation permits the next decimal suffix (e.g. `w31`,
 `w311`, `w312`). Reclaim abandoned owned slots before copying. Keep
 setup media, build fixtures and evidence separate from installations.
 For installed VDMBOOT systems, copy the entire boot disk under the
-owned slot in `Z:/ntvdm64/`. Keep the guest Windows directory and
+owned slot in `<temp-root>/`. Keep the guest Windows directory and
 hives unchanged. Never map or boot the original disk directly.
 Apply the same ownership, reuse and immediate cleanup rules.
 Repeated Windows runs can leave kernel directory handles and associated
@@ -1027,13 +1044,13 @@ Owner clarification 2026-12-13: all integration tests, including targeted
 runs and Full, require short paths for runtime packages and working copies
 of guest installations and media. These are an explicit exception to the
 repository-build-only rule above. Use the shared staging and guest-copy
-helpers to allocate and clean owned directories under `Z:/ntvdm64`. Keep
+helpers to allocate and clean owned directories under `<temp-root>`. Keep
 temporary probes, compiler output, logs and evidence under repository
 `build/`. Do not introduce parallel copies or execute these integration
 fixtures from long repository paths.
 
 Owner clarification 2026-12-14. Every test and diagnostic run must clean
-its own temporary files in both `build/` and `Z:/ntvdm64` on success, failure,
+its own temporary files under `<temp-root>` on success, failure,
 timeout or cancellation. Join owned processes, record only necessary results,
 hashes and failure diagnostics, then remove the run's disposable files and
 marked directories. This includes Windows installation and media copies,

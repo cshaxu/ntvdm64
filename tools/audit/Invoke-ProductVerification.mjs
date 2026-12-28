@@ -1,3 +1,4 @@
+import { ensureDesktop } from '../../test/support/integration-desktop.mjs';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { readLogonEnvironment } from '../../test/integration/observation/logon-environment.mjs';
 import { limitGates } from '../../test/support/gate-budget.mjs';
@@ -7,7 +8,7 @@ import { gatePlan, testTiers, tierTimes, dispatch, fixturePlan, controlPlan } fr
 import { passedGates } from './retry-gates.mjs';
 import assert from 'node:assert/strict';
 import { scope } from '../../test/support/unit/layers.mjs';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, privateDesktop } from '../../test/support/integration-process.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { performance } from 'node:perf_hooks';
@@ -15,6 +16,11 @@ import { buildEnvironment, buildRunnerOptions, prepareBuildEnvironments, cmdLine
 import { headlessRun } from '../build/headless-run.mjs';
 import { packageBinaryRoot, retirePhysicalRuntimeUsers, runtimePackageUsers, verifiedPackageManifest,
     withPhysicalRuntimeStage } from '../../test/integration/observation/runtime-package.mjs';
+ensureDesktop(true);
+const witness = headlessRun(path.join(repo, 'build/.ninja/fixtures-x64/suite-desktop.exe'), ['--verify'], 10000);
+execFileSync(witness.executable, witness.args);
+console.error('Verified private desktop, console, dedicated, implicit, negative and supervised child',
+    process.env.NTVDM_SUITE_DESKTOP);
 const options = fixtureOptions(['RuntimeRoot', 'BuildCache', 'Observer', 'LogRoot'], [
     'Suite', 'PrepareDelivery', 'Level', 'OnlyGates',
     'GuestFixture', 'XpGuestMedia', 'Dos4gwFixtureRoot', 'Dos4gwPif', 'WindowObserver', 'TerminalObserver',
@@ -51,7 +57,7 @@ const sys = path.join(win, 'System32');
 function whereApplication(file) {
     if (file.includes('/') || file.includes('\\')) return fs.realpathSync(file);
     const resolver = path.join(sys, 'where.exe');
-    const results = execFileSync(resolver, [file], { encoding: 'utf8', windowsHide: true, timeout: 5000 });
+    const results = execFileSync(resolver, [file], { encoding: 'utf8', timeout: 5000 });
     const binary = results.split(/\r?\n/).find(name => /\.exe$/i.test(name));
     assert(binary, 'Cannot locate executable: ' + file);
     return fs.realpathSync(binary);
@@ -510,7 +516,7 @@ async function runProductGates(gate, runtime, binary, controlled) {
 }
 
 function controlledEnvironment(binary) {
-    const env = { ...process.env, PATH: binary + ';' + sys, MVDM_OBSERVER_PRIVATE_DESKTOP: '1' };
+    const env = { ...process.env, PATH: binary + ';' + sys, ...privateDesktop };
     for (const key of ['MVDM_OBSERVER_MILESTONE_INPUT', 'MVDM_OBSERVER_WINDOW_INPUT', 'MVDM_OBSERVER_SHORT_HISTORY']) delete env[key];
     return env;
 }

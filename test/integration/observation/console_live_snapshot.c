@@ -80,8 +80,10 @@ int main(int argc,char **argv)
     char *end;
     int result=1;
     size_t total,row,column;
+    BOOL viewport=argc==4 && !strcmp(argv[3],"viewport");
+    SMALL_RECT area;
     BOOL dialog=argc>=6 && !(argc%2) && !strcmp(argv[3],"setup-dialog");
-    if(!dialog && argc!=3 && !(argc==5 && !strcmp(argv[3],"setup-keys")) && (argc!=4 || (strcmp(argv[3],"refresh-last-row") &&
+    if(!dialog && !viewport && argc!=3 && !(argc==5 && !strcmp(argv[3],"setup-keys")) && (argc!=4 || (strcmp(argv[3],"refresh-last-row") &&
         strcmp(argv[3],"invalidate-last-row") && strcmp(argv[3],"marker-last-row") &&
         strcmp(argv[3],"vt-clear-replay") && strcmp(argv[3],"vt-refresh") &&
         strcmp(argv[3],"vt-erase-prompt-tail") &&
@@ -103,13 +105,16 @@ int main(int argc,char **argv)
     if(output==INVALID_HANDLE_VALUE)return 66;
     if(!GetConsoleScreenBufferInfo(output,&info) ||
         info.dwSize.X<=0 || info.dwSize.Y<=0)goto done;
-    total=(size_t)info.dwSize.X*(size_t)info.dwSize.Y;
+    // Before KVM selects its screen the inherited buffer can include thousands
+    // of scrollback rows. The initial prompt is a visible-screen assertion.
+    area=viewport ? info.srWindow : (SMALL_RECT){0,0,info.dwSize.X-1,info.dwSize.Y-1};
+    total=(size_t)info.dwSize.X*(size_t)(area.Bottom-area.Top+1);
     if(total>1000000 || total>SIZE_MAX/sizeof(WCHAR))goto done;
     cells=(WCHAR *)calloc(total,sizeof(*cells));
     members=(DWORD *)calloc(1024,sizeof(*members));
     if(!cells || !members)goto done;
     count=GetConsoleProcessList(members,1024);
-    if(!ReadConsoleOutputCharacterW(output,cells,(DWORD)total,(COORD){0,0},&read) ||
+    if(!ReadConsoleOutputCharacterW(output,cells,(DWORD)total,(COORD){0,area.Top},&read) ||
         read!=total)goto done;
     if(fopen_s(&report,argv[2],"wb") || !report)goto done;
     fprintf(report,"buffer=%d,%d window=%d,%d,%d,%d cursor=%d,%d members=%lu console-window-visible=%d\n",
@@ -119,10 +124,10 @@ int main(int argc,char **argv)
         IsWindowVisible(GetConsoleWindow())!=FALSE);
     for(row=0;row<count && row<1024;++row)
         fprintf(report,"member=%lu\n",(unsigned long)members[row]);
-    for(row=0;row<(size_t)info.dwSize.Y;++row) {
+    for(row=area.Top;row<=(size_t)area.Bottom;++row) {
         fprintf(report,"%04zu|",row);
-        for(column=0;column<(size_t)info.dwSize.X;++column) {
-            WCHAR c=cells[row*(size_t)info.dwSize.X+column];
+        for(column=area.Left;column<=(size_t)area.Right;++column) {
+            WCHAR c=cells[(row-area.Top)*(size_t)info.dwSize.X+column];
             fputc(c>=32 && c<127 ? (int)c : ' ',report);
         }
         fputc('\n',report);
@@ -197,7 +202,7 @@ int main(int argc,char **argv)
         SetConsoleMode(output,mode);
         free(all);
         fprintf(report,"vt-clear-replay=1\n");
-    } else if(argc==4) {
+    } else if(argc==4 && !viewport) {
         COORD span={info.dwSize.X,1},origin={0,0};
         SMALL_RECT rect={0,info.dwSize.Y-1,info.dwSize.X-1,info.dwSize.Y-1};
         CHAR_INFO *temporary=NULL;

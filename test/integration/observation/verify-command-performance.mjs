@@ -1,3 +1,4 @@
+import { privateDesktop } from '../../support/integration-process.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -32,7 +33,7 @@ await performanceRun('command-perf', 'ReportRoot', ReportRoot, measureSuite);
 
 async function measureSuite(output) {
 requirePrivateDesktop(observer, path.join(output, 'environment.txt'));
-const env = { ...process.env, MVDM_OBSERVER_PRIVATE_DESKTOP: '1', MVDM_OBSERVER_MILESTONE_INPUT: '1' };
+const env = { ...process.env, ...privateDesktop, MVDM_OBSERVER_MILESTONE_INPUT: '1' };
 for (const variable of ['MVDM_OBSERVER_SHORT_HISTORY', 'MVDM_OBSERVER_WINDOW_INPUT', 'MVDM_OBSERVER_PERFORMANCE']) delete env[variable];
 if (compare) {
     delete env.MVDM_TEST_WORKER_PERFORMANCE;

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
+import { spawn } from '../../support/integration-process.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -18,7 +18,7 @@ export async function readLogonEnvironment(image, processRecord) {
     }
     const started = new Date().toISOString();
     return new Promise((resolve, reject) => {
-        const child = spawn(executable, [], { windowsHide: true, stdio: ['ignore', 'pipe', 'ignore'] });
+        const child = spawn(executable, [], { stdio: ['ignore', 'pipe', 'ignore'] });
         const chunks = [];
         let bytes = 0;
         let failure;

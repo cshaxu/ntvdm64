@@ -1,5 +1,6 @@
+import { shortSlot } from '../support/output-path.mjs';
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { spawnSync, ownedDesktop } from '../support/integration-process.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
@@ -12,12 +13,12 @@ const owner = fs.realpathSync(options.PackageRoot);
 const prefix = buildOwnedPath(options.ReportPrefix);
 assert(options.FullDeadlines === undefined || ['0', '1'].includes(options.FullDeadlines), 'FullDeadlines must be 0 or 1');
 const full = options.FullDeadlines === '1';
-const physical = /^Z:\\ntvdm64\\[0-9a-f]$/i.test(owner) &&
+const physical = shortSlot.test(owner) &&
     fs.lstatSync(path.join(owner, '.ntvdm64-test-stage.json')).isFile();
 requirePrivateDesktop(observer, prefix + '-environment.txt');
 
 function checkedObserver(args) {
-    const result = spawnSync(observer, args, { windowsHide: true, encoding: 'utf8', timeout: 15000 });
+    const result = spawnSync(observer, args, { encoding: 'utf8', timeout: 15000 });
     if (result.error) throw result.error;
     assert.equal(result.status, 0, 'Package observation failed: ' + args[0]);
     return result.stdout.trim();
@@ -38,7 +39,7 @@ async function run(stage, binary, launch = stage) {
         try {
             const result = await runOwned(observer, [image, launch, report, ...args, '--observation-timeout-ms', '35000'], {
                 timeout: 45000, stdout: report + '.observer.txt',
-                env: { ...process.env, MVDM_OBSERVER_PRIVATE_DESKTOP: '1', MVDM_OBSERVER_OWN_JOB: '1' }
+                env: { ...process.env, ...ownedDesktop }
             });
             assert.equal(result.exit, 0, 'Observer failed: ' + name);
             const lines = fs.readFileSync(report, 'utf8').split(/\r?\n/);
@@ -48,7 +49,7 @@ async function run(stage, binary, launch = stage) {
             rows.push({ name, expectedExit: expected, markers });
             console.log('PASS GUI ' + name + ' ' + expected);
         } finally {
-            if (/^Z:\\ntvdm64\\[0-9a-f]$/i.test(stage) && checkedObserver(['--package-users', stage])) {
+            if (shortSlot.test(stage) && checkedObserver(['--package-users', stage])) {
                 checkedObserver(['--retire-package-users', stage]);
             }
             const deadline = Date.now() + 12000;

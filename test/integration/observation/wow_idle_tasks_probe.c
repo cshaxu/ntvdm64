@@ -11,10 +11,11 @@ int main(int argc, char **argv)
     STARTUPINFOA start = {0};
     char command[2048], launcher[MAX_PATH], *slash;
     FILE *log = NULL;
-    DWORD status, waited;
+    DWORD status, waited, member;
     unsigned i;
     int result = 1;
-    if (argc != 5 || fopen_s(&log, argv[3], "wb")) return 2;
+    /* The shared launch below requires the observer's existing Console. */
+    if (argc != 5 || !GetConsoleProcessList(&member, 1) || fopen_s(&log, argv[3], "wb")) return 2;
     if (strcpy_s(launcher, sizeof(launcher), argv[4]) ||
         !(slash = strrchr(launcher, '\\'))) { fclose(log); return 2; }
     if (strcpy_s(slash+1, sizeof(launcher)-(size_t)(slash+1-launcher), "run16.exe")) {

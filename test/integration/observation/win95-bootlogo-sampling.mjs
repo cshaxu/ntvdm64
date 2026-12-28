@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { spawnSync } from '../../support/integration-process.mjs';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import { writeJson } from '../../support/fixture-process.mjs';
@@ -53,7 +53,7 @@ export function bootLogoSampler(executable, at) {
 
     return (pid, worker, prefix) => {
         const sample = spawnSync(executable, [String(pid), worker, requestPath],
-            { windowsHide: true, timeout: 10000, maxBuffer: 70 * 1024 * 1024 });
+            { timeout: 10000, maxBuffer: 70 * 1024 * 1024 });
         if (sample.error) throw sample.error;
         if (sample.status !== 0) {
             fs.writeFileSync(prefix + '.capture.txt', 'Sampler exit ' + sample.status + '\n');

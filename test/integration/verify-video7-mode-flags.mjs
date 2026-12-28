@@ -1,3 +1,4 @@
+import { ownedDesktop } from '../support/integration-process.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -34,7 +35,7 @@ await withPhysicalRuntimeStage(RuntimeRoot, observer, async (root, binary) => {
     const report = path.join(out, 'observer.txt');
     const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^(MVDM_OBSERVER_|PATH$)/i.test(key)));
     Object.assign(env, { PATH: binary + ';' + path.join(process.env.SystemRoot, 'System32'),
-        MVDM_OBSERVER_PRIVATE_DESKTOP: '1', MVDM_OBSERVER_OWN_JOB: '1' });
+        ...ownedDesktop });
     const args = [path.join(binary, 'run16.exe'), root, report, '--wait', path.join(binary, 'COMMAND.COM'),
         '/c', path.join(root, 'tests', path.basename(files.at(-1))), '--observation-timeout-ms', '90000'];
     const result = await runOwned(observer, args, { cwd: root, env, timeout: 100000,

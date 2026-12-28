@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { spawnSync, ownedDesktop } from '../support/integration-process.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
@@ -22,7 +22,7 @@ const guestFiles = Object.entries(expected).map(([name, hash]) => [path.join(fix
 for (const [file, hash] of guestFiles) assert.equal(hashFile(file), hash, 'Fixture identity mismatch: ' + file);
 
 function native(image, args, failure) {
-    const result = spawnSync(image, args, { encoding: 'utf8', windowsHide: true, timeout: 10000 });
+    const result = spawnSync(image, args, { encoding: 'utf8', timeout: 10000 });
     if (result.error) throw result.error;
     assert.equal(result.status, 0, failure + ': ' + result.stderr.trim());
     return result.stdout;
@@ -85,10 +85,9 @@ await withPhysicalRuntimeStage(RuntimeRoot, observer, async (root, binary) => {
             .filter(name => process.env[name]).map(name => [name, process.env[name]])) : { ...process.env };
         if (MinimalEnvironment === '1') env.PATH = binary + ';' + path.join(process.env.SystemRoot, 'System32');
         Object.assign(env, {
-            MVDM_OBSERVER_PRIVATE_DESKTOP: '1',
+            ...ownedDesktop,
             MVDM_OBSERVER_SHORT_HISTORY: '1',
-            MVDM_OBSERVER_GRAPHICS_ESCAPE_WITNESS: '1',
-            MVDM_OBSERVER_OWN_JOB: '1'
+            MVDM_OBSERVER_GRAPHICS_ESCAPE_WITNESS: '1'
         });
         const report = path.join(out, 'nesticle.txt');
         const args = [path.join(binary, 'run16.exe'), root, report, target, 'NESTICLE.EXE',

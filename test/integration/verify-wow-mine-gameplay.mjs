@@ -1,3 +1,4 @@
+import { privateDesktop } from '../support/integration-process.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -247,7 +248,7 @@ await withPhysicalRuntimeStage(PackageRoot, observer, async (runtime, binary) =>
     const env = Object.fromEntries(Object.entries(process.env).filter(([key]) =>
         !/^(?:PATH|TEMP|TMP|MVDM_OBSERVER_PRIVATE_DESKTOP|MVDM_WOW_WINDOW_TRACE_PATH|MVDM_WOW_REGISTRATION_TRACE_PATH|MVDM_TEST_STARTUP_IDENTITY|MVDM_TEST_SHELL_EXCEPTION|MVDM_TEST_CALLBACK_ABORT)$/i.test(key)));
     Object.assign(env, { TEMP: runtime, TMP: runtime, PATH: binary + ';' + path.join(process.env.SystemRoot, 'System32') });
-    if (!VisibleDesktop) env.MVDM_OBSERVER_PRIVATE_DESKTOP = '1';
+    if (!VisibleDesktop) Object.assign(env, privateDesktop);
     if (siblings) env.MVDM_WOW_WINDOW_TRACE_PATH = out('lifetime.txt');
     if (StartupFailureSibling) {
         env.MVDM_WOW_REGISTRATION_TRACE_PATH = out('registration.txt');

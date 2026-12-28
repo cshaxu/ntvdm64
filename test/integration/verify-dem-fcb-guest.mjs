@@ -1,3 +1,4 @@
+import { ownedDesktop } from '../support/integration-process.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -20,7 +21,7 @@ await withPhysicalRuntimeStage(RuntimeRoot, observer, async (root, binary) => {
     for (const input of inputs) assert.equal(hashFile(path.join(guest, input.name)), input.sha256);
     const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^(MVDM_OBSERVER_|PATH$)/i.test(key)));
     Object.assign(env, { PATH: binary + ';' + path.join(process.env.SystemRoot, 'System32'),
-        MVDM_OBSERVER_PRIVATE_DESKTOP: '1', MVDM_OBSERVER_OWN_JOB: '1', MVDM_OBSERVER_MILESTONE_INPUT: '1' });
+        ...ownedDesktop, MVDM_OBSERVER_MILESTONE_INPUT: '1' });
     const report = path.join(out, 'guest.txt');
     const args = [path.join(binary, 'run16.exe'), guest, report, '--wait',
         path.join(guest, 'FCBTEST.COM'), '--observation-timeout-ms', '20000'];

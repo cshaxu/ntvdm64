@@ -1,16 +1,14 @@
 /* Run from an x86 MSVC development environment. Generated source/objects and
- * results are confined to the repository build root. No production rewrite. */
+ * results stay under the configured temporary root. No production rewrite. */
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
-const cp = require('node:child_process');
+const cp = require('../../support/integration-process.mjs');
+const { buildOwnedPath, current } = require('../../support/output-path.mjs');
 const root = path.resolve(__dirname, '../../..');
 if (!process.argv[2] || (process.argv[3] && process.argv[3] !== 'guest'))
     throw new Error('Expected a build output directory for the guest coordinate diagnostic');
-const output = path.resolve(root, process.argv[2]);
-const relative = path.relative(path.join(root, 'build'), output);
-if (!relative || relative.startsWith('..') || path.isAbsolute(relative))
-    throw new Error('Expected a test-specific directory below repository build');
+const output = buildOwnedPath(path.resolve(current, process.argv[2]));
 const sourcePath = path.join(root, 'src/mvdm-host/softpc.new/host/src/nt_mouse.c');
 const bytes = fs.readFileSync(sourcePath);
 const source = bytes.toString('utf8');

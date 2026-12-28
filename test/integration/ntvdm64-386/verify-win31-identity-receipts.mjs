@@ -1,3 +1,4 @@
+import { shortPattern } from '../../support/output-path.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -30,7 +31,7 @@ export function verifyWin31Identity({
     ReentrantCommand, NestedRedirect, DirectoryRoot, DirectoryPair, UnreadInputMode, GuestResumeOrder, NativeHostDirectoryRoot
 }) {
     const install = fs.realpathSync(InstallRoot);
-    const owned=ChainEditors?/^Z:\\ntvdm64\\[0-9a-f]\\E$/i:/^Z:\\ntvdm64\\[a-z0-9_.-]+$/i;
+    const owned=ChainEditors?new RegExp(String.raw`^${shortPattern}\\[0-9a-f]\\E$`, 'i'):new RegExp(String.raw`^${shortPattern}\\[a-z0-9_.-]+$`, 'i');
     assert(owned.test(install), 'Expected an isolated Win31 guest copy');
     const task = buildOwnedPath(OutputRoot);
     const patch = name => path.join(install, 'PATCH', name);

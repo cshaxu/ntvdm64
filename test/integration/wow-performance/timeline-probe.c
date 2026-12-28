@@ -692,13 +692,12 @@ static int run_private_probe(const char *runtime)
     if (strlen(runtime) + (strlen(research_guest)+1) > sizeof(sol)) return 21;
     strcpy_s(sol, sizeof(sol), runtime); strcat_s(sol, sizeof(sol), research_guest);
     sprintf_s(command, sizeof(command), "\"%s\" --id=%lu --wait \"%s\"", run16, GetCurrentProcessId(), sol);
-    /* The child owns a private desktop, so it may create the real visible
-     * application window there.  SW_HIDE is inherited by the WOW child and
-     * would prevent the very Options dialog this probe is meant to witness. */
+    /* Only the WOW window needs to be visible on the private desktop.
+     * Suppress the launcher's console without hiding the Options dialog. */
     startup.dwFlags = STARTF_USESHOWWINDOW;
     startup.wShowWindow = SW_SHOWNORMAL;
     timeline_event("launch_requested",NULL,0);
-    if (!CreateProcessA(run16, command, NULL, NULL, FALSE, CREATE_NEW_CONSOLE,
+    if (!CreateProcessA(run16, command, NULL, NULL, FALSE, CREATE_NO_WINDOW,
             NULL, runtime, &startup, &launcher)) {
         printf("SOL options: launch failed error=%lu\n", GetLastError());
         return 21;

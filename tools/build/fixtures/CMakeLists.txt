@@ -127,6 +127,11 @@ include(wow-latency.cmake)
 include(wow-ui-probes.cmake)
 include(media-owner.cmake)
 include(win95-probes.cmake)
+if(NTVDM_ARCH STREQUAL "x64")
+  fixture(suite-desktop LINK test/support/suite_desktop.c)
+  target_compile_options(suite-desktop_objects PRIVATE /WX)
+  set_property(TARGET suite-desktop_objects PROPERTY FIXTURE_LIBRARIES user32.lib)
+endif()
 set(observer_targets)
 foreach(pair IN ITEMS "console-startup-observer|test/integration/observation/console_startup_observer"
     "wow-exception-observer|test/integration/observation/wow_exception_observer"

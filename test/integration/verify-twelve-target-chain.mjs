@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { spawnSync, privateDesktop } from '../support/integration-process.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
@@ -50,7 +50,7 @@ for (const Case of selected) {
         const gui = path.join(binary, 'GTEST.EXE');
         const { launcher, plan, stages, expected } = prepareFrontendChain({ kinds, binary, tests, evidence,
             events: EventsPath, gui, stem: Case + '-' });
-        const env = { ...process.env, MVDM_OBSERVER_PRIVATE_DESKTOP: '1', TEMP: runtime, TMP: runtime };
+        const env = { ...process.env, ...privateDesktop, TEMP: runtime, TMP: runtime };
         delete env.MVDM_OBSERVER_OWN_JOB;
         const result = await runOwned(observer, [launcher, runtime, report, '--observation-timeout-ms', '60000', '--wait', gui, plan, '1'],
             { env, timeout: 75000, stdout: report + '.stdout', stderr: report + '.stderr' });
@@ -102,7 +102,7 @@ for (const Case of selected) {
         const frontends = new Set(owners.map(row => row[0]));
         const observerQuery = spawnSync(path.join(process.env.SystemRoot, 'System32/cscript.exe'), [
             '//NoLogo', path.join(repo, 'test/integration/observation/find-guest-copy-users.js'), runtime, String(process.pid), String(process.ppid)
-        ], { windowsHide: true, encoding: 'utf8', timeout: 10000 });
+        ], { encoding: 'utf8', timeout: 10000 });
         if (observerQuery.error) throw observerQuery.error;
         assert.equal(observerQuery.status, 0, 'Could not check for native frontend helpers');
         for (const line of observerQuery.stdout.trim().split(/\r?\n/).filter(Boolean)) {

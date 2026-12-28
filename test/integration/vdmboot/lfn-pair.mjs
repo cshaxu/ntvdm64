@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { execFileSync } from 'node:child_process';
+import { execFileSync } from '../../support/integration-process.mjs';
 import { buildFixture, repo, writeJson } from '../../support/fixture-process.mjs';
 
 export function prepareLfnPair(c, base, prompt, mouse=false) {

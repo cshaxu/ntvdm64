@@ -1,3 +1,4 @@
+import { ownedDesktop } from '../support/integration-process.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -42,7 +43,7 @@ for (const [name, variant] of Object.entries(variants)) {
                 [path.join(binary, 'run16.exe'), tests, report, '--wait', guest, '--observation-timeout-ms', '30000'], {
                     stdout: report + '.stdout', stderr: report + '.stderr', timeout: 40000,
                     env: { ...process.env, TEMP: stage, TMP: stage, PATH: binary + ';' + path.join(process.env.SystemRoot, 'System32'),
-                        MVDM_OBSERVER_PRIVATE_DESKTOP: '1', MVDM_OBSERVER_OWN_JOB: '1' }
+                        ...ownedDesktop }
                 });
             assert.equal(result.exit, 0, 'PrintDlg observer failed');
             assert.match(fs.readFileSync(report, 'utf8'), /^result=exited\r?$/m, 'PrintDlg probe did not complete');

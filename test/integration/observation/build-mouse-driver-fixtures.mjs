@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { spawnSync } from '../../support/integration-process.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { cmdLine, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
@@ -43,7 +43,7 @@ assert.deepEqual(audit.segments.map(segment => segment.flags), [0x0140, 0x0041])
 assert.deepEqual(audit.imports, []);
 assert.deepEqual(audit.entries.map(entry => [entry.ordinal, entry.segment]), [[1, 1], [2, 1], [3, 1], [4, 1], [8, 1]]);
 assert(audit.residentNames.some(row => row.name === 'WEP' && row.ordinal === 8), 'Missing cleanup export');
-const assembler = spawnSync('nasm.exe', ['-v'], { encoding: 'utf8', windowsHide: true, timeout: 10000 });
+const assembler = spawnSync('nasm.exe', ['-v'], { encoding: 'utf8', timeout: 10000 });
 if (assembler.error) throw assembler.error;
 assert.equal(assembler.status, 0, 'NASM version query failed');
 const source = path.join(repo, 'src/addon/mouse-drv/mouse.asm');

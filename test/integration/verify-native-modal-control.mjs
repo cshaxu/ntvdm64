@@ -1,3 +1,4 @@
+import { ownedDesktop } from '../support/integration-process.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -25,7 +26,7 @@ writeJson(path.join(out, 'inputs.json'), inputs);
 const report = path.join(out, 'observer.txt');
 const cancel = new AbortController();
 const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^MVDM_OBSERVER_/i.test(key)));
-Object.assign(env, { MVDM_OBSERVER_PRIVATE_DESKTOP: '1', MVDM_OBSERVER_OWN_JOB: '1' });
+Object.assign(env, ownedDesktop);
 let completed = false;
 let observerPid;
 const watching = runOwned(observer, [image, out, report, '--observation-timeout-ms', '60000'], {

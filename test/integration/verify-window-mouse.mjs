@@ -1,3 +1,4 @@
+import { ownedDesktop } from '../support/integration-process.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -41,7 +42,7 @@ async function verify({ name, file, marker, text, hook: useHook, burst, retire }
         saveRuntimeManifest(root, path.join(evidence, 'runtime-manifest.json'));
         const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^(?:MVDM_OBSERVER_|PATH$)/i.test(key)));
         Object.assign(env, { PATH: bin + ';' + path.join(process.env.SystemRoot, 'System32'),
-            MVDM_OBSERVER_PRIVATE_DESKTOP: '1', MVDM_OBSERVER_OWN_JOB: '1' });
+            ...ownedDesktop });
         if (text) Object.assign(env, { MVDM_OBSERVER_WINDOW_INPUT: '1', MVDM_OBSERVER_TEXT_CURSOR: '1' });
         if (useHook) env.MVDM_OBSERVER_MOUSE_HOOK = hook;
         if (burst) env.MVDM_OBSERVER_MOUSE_BURST = String(burst);

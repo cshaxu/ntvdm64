@@ -79,6 +79,10 @@ welcome_title: db EDITOR_WELCOME_BYTES,0
 boot_prompt_0 db 'C:\WINDOWS\A.PIF',0
 boot_prompt_1 db 'C:\WINDOWS\B.PIF',0
 %endif
+%if EDITOR_CHECK_SCREEN && EDITOR_BOOT9X
+pair_a db 'C:\A.END',0
+pair_b db 'C:\B.END',0
+%endif
 %if EDITOR_WIN95_FILES
 lfn_command db 'C:\LFN\LFNTEST.EXE /lfn-smoke',0
 lfn_done db 'C:\LFN\LFS.DON',0

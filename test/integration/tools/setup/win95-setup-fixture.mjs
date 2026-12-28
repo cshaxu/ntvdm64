@@ -10,7 +10,7 @@ export async function withShortSetupStage(run) {
     try {
         return await run(stage);
     } finally {
-        assert.equal(path.dirname(fs.realpathSync(stage)).toLowerCase(), scratch.toLowerCase(), 'Stage outside Z:/ntvdm64');
+        assert.equal(path.dirname(fs.realpathSync(stage)).toLowerCase(), scratch.toLowerCase(), 'Stage outside configured scratch root');
         fs.rmSync(stage, { recursive: true });
     }
 }

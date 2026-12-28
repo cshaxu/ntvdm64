@@ -1,3 +1,4 @@
+import { ownedDesktop } from '../support/integration-process.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -21,7 +22,7 @@ fs.copyFileSync(path.join(repo, 'build/.ninja/fixtures-x86/guest-probes/win16-co
 await withPhysicalRuntimeStage(PackageRoot, observer, async (stage, binary) => {
     const tests = path.join(stage, 'tests');
     const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^MVDM_OBSERVER_/i.test(key)));
-    Object.assign(env, { MVDM_OBSERVER_PRIVATE_DESKTOP: '1', MVDM_OBSERVER_OWN_JOB: '1', NtvdmSystemRoot: path.join(stage, 'wrong-root') });
+    Object.assign(env, { ...ownedDesktop, NtvdmSystemRoot: path.join(stage, 'wrong-root') });
     const report = artifact('observer.txt');
     const controller = new AbortController();
     let observerPid, ended = false;

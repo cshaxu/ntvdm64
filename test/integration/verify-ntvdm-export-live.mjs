@@ -1,3 +1,4 @@
+import { privateDesktop } from '../support/integration-process.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -33,7 +34,7 @@ await withPhysicalRuntimeStage(PackageRoot, observer, async (stage, binary) => {
     const trace = path.join(out, 'trace.txt');
     const env = Object.fromEntries(Object.entries(environment).filter(([key]) => !/^(PATH$|TEMP$|TMP$|MVDM_OBSERVER_)/i.test(key)));
     Object.assign(env, { TEMP: stage, TMP: stage, PATH: binary + ';' + path.join(process.env.SystemRoot, 'System32'),
-        MVDM_OBSERVER_PRIVATE_DESKTOP: '1', NTVDM_EXPORT_TEST_TRACE: trace });
+        ...privateDesktop, NTVDM_EXPORT_TEST_TRACE: trace });
     const attempt = await runOwned(observer, [path.join(binary, 'run16.exe'), stage, report, '--wait',
         path.join(binary, 'MEM.EXE'), '--observation-timeout-ms', '40000'],
         { env, stdout: path.join(out, 'observer.stdout'), stderr: path.join(out, 'observer.stderr'), timeout: 45000 });

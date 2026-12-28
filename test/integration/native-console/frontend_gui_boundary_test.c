@@ -22,7 +22,8 @@ int WINAPI WinMain(HINSTANCE instance,HINSTANCE previous,LPSTR command,int show)
             &security,OPEN_EXISTING,0,NULL);
         DWORD result;
         if(input==INVALID_HANDLE_VALUE)return 93;
-        startup.dwFlags=STARTF_USESTDHANDLES;startup.hStdInput=input;
+        startup.dwFlags=STARTF_USESTDHANDLES|STARTF_USESHOWWINDOW;
+        startup.wShowWindow=SW_HIDE;startup.hStdInput=input;
         startup.hStdOutput=GetStdHandle(STD_OUTPUT_HANDLE);startup.hStdError=startup.hStdOutput;
         if(!CreateProcessA(NULL,command,NULL,NULL,TRUE,0,NULL,NULL,&startup,&child)){
             CloseHandle(input);return 94;

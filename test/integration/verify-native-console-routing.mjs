@@ -1,3 +1,4 @@
+import { ownedDesktop } from '../support/integration-process.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -30,7 +31,7 @@ await withPhysicalRuntimeStage(PackageRoot, observer, async (root, bin) => {
     saveRuntimeManifest(root, path.join(out, 'runtime-manifest.json'));
     const system32 = path.join(process.env.SystemRoot, 'System32');
     const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^(MVDM_OBSERVER_|PATH$|NtvdmSystemRoot$|HOST_ROOT_REPORT$)/i.test(key)));
-    Object.assign(env, { PATH: bin + ';' + system32, MVDM_OBSERVER_PRIVATE_DESKTOP: '1', MVDM_OBSERVER_OWN_JOB: '1' });
+    Object.assign(env, { PATH: bin + ';' + system32, ...ownedDesktop });
     const run16 = path.join(bin, 'run16.exe');
     if (Case === 'host-root') {
         await verifyHostRoot({ root, bin, run16, env });

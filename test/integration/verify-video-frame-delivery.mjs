@@ -1,3 +1,4 @@
+import { ownedDesktop } from '../support/integration-process.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -68,7 +69,7 @@ await withPhysicalRuntimeStage(receiver ? receiverPackage(source, receiver, evid
     const env = Object.fromEntries(Object.entries(process.env)
         .filter(([key]) => !/^(MVDM_OBSERVER_|MVDM_TEST_FRAME_REPORT$|PATH$)/i.test(key)));
     Object.assign(env, { PATH: binary + ';' + path.join(process.env.SystemRoot, 'System32'),
-        MVDM_OBSERVER_PRIVATE_DESKTOP: '1', MVDM_OBSERVER_OWN_JOB: '1' });
+        ...ownedDesktop });
     if (receiver) env.MVDM_TEST_FRAME_REPORT = frames;
     const args = [path.join(binary, 'run16.exe'), stage, report, probe, '--observation-timeout-ms', '20000'];
     const result = await runOwned(observer, args, { cwd: stage, env, timeout: 30000,

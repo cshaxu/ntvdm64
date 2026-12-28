@@ -1,3 +1,4 @@
+import { privateDesktop } from '../../support/integration-process.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
@@ -94,7 +95,7 @@ export async function observeWin31Enhanced(options) {
     return withPhysicalRuntimeStage(PackageRoot, observer, async (stage, binary) => {
         saveRuntimeManifest(stage, at('runtime-manifest.json'));
         const pagedMap = paged && bindPagedMap(stage, map, GuestWorkerInput);
-        const env = { ...process.env, MVDM_OBSERVER_PRIVATE_DESKTOP: '1' };
+        const env = { ...process.env, ...privateDesktop };
         const report = at('observation.txt');
         const control = new AbortController();
         const pins = new Map();

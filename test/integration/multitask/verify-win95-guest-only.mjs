@@ -1,3 +1,4 @@
+import { ownedDesktop } from '../../support/integration-process.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -65,8 +66,8 @@ try {
     const result = await withPhysicalRuntimeStage(PackageRoot, observer, async (stage, binary) => {
         mapGuestDrive(stage, install);
         const env = { ...process.env, PATH: binary + ';' + path.join(process.env.SystemRoot, 'System32') + ';' + process.env.SystemRoot,
-            TEMP: patch('TEMP'), TMP: patch('TEMP'), MVDM_OBSERVER_PRIVATE_DESKTOP: '1',
-            MVDM_OBSERVER_SERIAL_NTVDM: path.join(binary, 'ntvdm.exe'), MVDM_OBSERVER_OWN_JOB: '1' };
+            TEMP: patch('TEMP'), TMP: patch('TEMP'), ...ownedDesktop,
+            MVDM_OBSERVER_SERIAL_NTVDM: path.join(binary, 'ntvdm.exe') };
         const controller = new AbortController();
         let ended = false;
         const pending = runOwned(observer, [path.join(process.env.SystemRoot, 'System32/cmd.exe'), install, log('observer.txt'),

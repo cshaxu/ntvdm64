@@ -1,3 +1,4 @@
+import { privateDesktop, hiddenStartup } from '../../support/integration-process.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -23,7 +24,7 @@ async function verify(name, architecture, component, image, assertions) {
     const sha256 = hashFile(exe);
     const result = await runOwned(observer, args, {
         stdout: path.join(root, name + '.observer.stdout'), stderr: path.join(root, name + '.observer.stderr'),
-        env: { ...process.env, MVDM_OBSERVER_PRIVATE_DESKTOP: '1' }, timeout: 60000
+        env: { ...process.env, ...privateDesktop, ...hiddenStartup }, timeout: 60000
     });
     assert.equal(result.exit, 0, 'Observer failed: ' + name);
     const lines = fs.readFileSync(report, 'utf8').split(/\r?\n/);

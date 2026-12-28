@@ -264,7 +264,8 @@ int wmain(int argc, wchar_t **argv)
 
     ZeroMemory(&startup,sizeof(startup));
     startup.cb=sizeof(startup);
-    startup.dwFlags=STARTF_USESTDHANDLES;
+    startup.dwFlags=STARTF_USESTDHANDLES | STARTF_USESHOWWINDOW;
+    startup.wShowWindow=SW_HIDE;
     startup.hStdInput=GetStdHandle(STD_INPUT_HANDLE);
     startup.hStdOutput=GetStdHandle(STD_OUTPUT_HANDLE);
     startup.hStdError=GetStdHandle(STD_ERROR_HANDLE);

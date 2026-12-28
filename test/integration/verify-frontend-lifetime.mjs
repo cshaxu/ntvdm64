@@ -1,3 +1,4 @@
+import { privateDesktop } from '../support/integration-process.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -35,7 +36,7 @@ for (const name of cases) {
         const logs = path.join(stage, 'logs');
         fs.mkdirSync(logs);
         saveRuntimeManifest(stage, report + '.manifest.json');
-        const env = { ...process.env, MVDM_OBSERVER_PRIVATE_DESKTOP: '1', MVDM_LIFETIME_RESULT: assertions };
+        const env = { ...process.env, ...privateDesktop, MVDM_LIFETIME_RESULT: assertions };
         delete env.MVDM_OBSERVER_OWN_JOB;
         delete env.MVDM_LIFETIME_WINDOW;
         if (window) env.MVDM_LIFETIME_WINDOW = '1';

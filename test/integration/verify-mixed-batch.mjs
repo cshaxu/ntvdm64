@@ -1,6 +1,6 @@
 import { machine } from '../support/pe-image.mjs';
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { spawnSync, ownedDesktop } from '../support/integration-process.mjs';
 import { randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -110,8 +110,8 @@ try {
         writeJson(out('package.json'), identity);
         const windir = process.env.SystemRoot;
         const baseEnv = Object.fromEntries(Object.entries(process.env).filter(([name]) => !/^(?:MVDM_OBSERVER_|PATH$)/i.test(name)));
-        Object.assign(baseEnv, { PATH: binary + ';' + path.join(windir, 'System32'), MVDM_OBSERVER_PRIVATE_DESKTOP: '1',
-            MVDM_OBSERVER_SHORT_HISTORY: '1', MVDM_OBSERVER_OWN_JOB: '1' });
+        Object.assign(baseEnv, { PATH: binary + ';' + path.join(windir, 'System32'), ...ownedDesktop,
+            MVDM_OBSERVER_SHORT_HISTORY: '1' });
 
         // Mixed preserves the starting directory and PATH. Search changes both,
         // so run it last. Typeahead needs a fresh shell for each burst.
@@ -197,7 +197,7 @@ try {
                             while (!done && Date.now() < scanDeadline && !minesWindow.test(wowWindows)) {
                                 if (observerPid) for (const pid of findWorkers(observer, binary)) {
                                     const snap = spawnSync(reader, [pid, 'NTVDMConsoleTest-' + observerPid], {
-                                        windowsHide: true, encoding: 'utf8', timeout: 5000
+                                        encoding: 'utf8', timeout: 5000
                                     });
                                     if (snap.error) throw snap.error;
                                     if (snap.status === 0) wowWindows += snap.stdout + '\n';

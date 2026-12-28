@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { execFileSync } from '../../support/integration-process.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fixtureOptions, freshEvidence, hashFile, writeJson } from '../../support/fixture-process.mjs';
@@ -54,7 +54,7 @@ for (let index = 0; index < count; ++index) {
     const bits = flags & 0x2000 ? 32 : 16;
     fs.writeFileSync(binary, data);
     const listing = execFileSync(Ndisasm, ['-b', String(bits), binary],
-        { windowsHide: true, timeout: 30000, maxBuffer: 32 * 1024 * 1024 });
+        { timeout: 30000, maxBuffer: 32 * 1024 * 1024 });
     fs.writeFileSync(path.join(output, 'object-' + object + '.asm'), listing);
     const needle = 'Unsupported MS-DOS';
     const found = data.indexOf(needle);

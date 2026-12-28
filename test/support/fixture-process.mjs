@@ -1,6 +1,6 @@
-import { execFile, spawn, spawnSync } from 'node:child_process';
+import { execFile, spawn, spawnSync } from './integration-process.mjs';
+export { capturedTool } from './integration-process.mjs';
 import { deflateRawSync, inflateRawSync } from 'node:zlib';
-import { promisify } from 'node:util';
 import { limitGates } from './gate-budget.mjs';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
@@ -10,9 +10,6 @@ import { current, workRoot, buildOwnedPath, checkedPath, withScratchDirectory } 
 export { current, workRoot, buildOwnedPath, withScratchDirectory, scratchDirectory, shortRoot, shortScratch } from './output-path.mjs';
 
 export const repo = path.resolve(fileURLToPath(new URL('../../', import.meta.url)));
-
-// Non-interactive tools reuse the runner's stdin and capture both output streams.
-export const capturedTool = { stdio: [0, 'pipe', 'pipe'], windowsHide: true };
 
 // Direct Node probes and explicit logon environments can bypass the CMD entry.
 const scratch = checkedPath(current, { mkdir: true });
@@ -144,12 +141,12 @@ export async function buildEnvironment(arch, setup = setupScript()) {
         if (process.env.NTVDM_CMAKE_BIN && process.env.NTVDM_TEMP_SCOPE && process.env.TEMP === scratch)
             args.push('prepared');
         const command = 'call ' + cmdLine(script, args).slice(1, -1) + ' >nul && set';
-        toolchains.set(key, promisify(execFile)(process.env.ComSpec || 'cmd.exe',
+        toolchains.set(key, execFile(process.env.ComSpec || 'cmd.exe',
             ['/d', '/u', '/v:off', '/c', command], {
                 cwd: repo, encoding: 'utf16le', windowsVerbatimArguments: true,
                 // VsDevCmd otherwise starts a detached PowerShell per architecture.
                 env: {...process.env, VSCMD_SKIP_SENDTELEMETRY: '1'},
-                windowsHide: true, timeout: 120000
+                timeout: 120000
             }).then(({ stdout }) => {
                 const env = {};
                 for (const row of stdout.split('\r\n')) {
@@ -351,7 +348,7 @@ export async function runOwned(file, args, {
         if (env.TMP !== scratch || env.TEMP !== scratch || env.TMPDIR !== scratch)
             env = { ...env, ...tempPaths(env) };
         child = spawn(file, args, {
-            cwd, env, windowsHide: true, windowsVerbatimArguments,
+            cwd, env, windowsVerbatimArguments,
             // The L0 parent supplies a null stdin. Reuse the descriptor when
             // capturing both streams so Windows need not create a new console.
             stdio: [input ?? (capture ? 0 : 'ignore'), output, errorOutput ?? output, ...(onMessage ? ['ipc'] : [])]
@@ -372,7 +369,7 @@ export async function runOwned(file, args, {
         const stop = error => {
             if (child.exitCode !== null || child.signalCode !== null || !child.pid) return;
             failure = error;
-            const stop = spawnSync('taskkill.exe', ['/pid', String(child.pid), '/t', '/f'], { windowsHide: true, timeout: 10000 });
+            const stop = spawnSync('taskkill.exe', ['/pid', String(child.pid), '/t', '/f'], { timeout: 10000 });
             if (stop.status !== 0 && child.exitCode === null) child.kill();
         };
         const timer = setTimeout(() => stop(new Error('Owned process deadline: ' + file)), timeout);

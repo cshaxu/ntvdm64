@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { spawnSync } from '../../support/integration-process.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fixtureOptions, hashFile, repo } from '../../support/fixture-process.mjs';
@@ -52,7 +52,7 @@ for (const name of names) {
         .filter(entry => entry.isFile() && entry.name.toLowerCase() === name + '.c.obj');
     assert.equal(candidates.length, 1, 'Expected one CMake object for ' + target);
     const image = path.join(candidates[0].parentPath, candidates[0].name);
-    const result = spawnSync(dumpbin, ['/symbols', image], { windowsHide: true, encoding: 'utf8', timeout: 15000 });
+    const result = spawnSync(dumpbin, ['/symbols', image], { encoding: 'utf8', timeout: 15000 });
     if (result.error) throw result.error;
     assert.equal(result.status, 0, 'Unable to inspect ' + image);
     const defined = new Set();

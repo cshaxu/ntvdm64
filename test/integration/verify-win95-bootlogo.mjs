@@ -1,3 +1,4 @@
+import { privateDesktop } from '../support/integration-process.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -105,7 +106,7 @@ async function observe(stage, binary) {
     const worker = path.join(binary, 'ntvdm.exe');
     const workerSha256 = hashFile(worker);
     fs.writeFileSync(at('current-worker.sha256'), workerSha256 + '\n');
-    const env = { ...process.env, MVDM_OBSERVER_PRIVATE_DESKTOP: '1', MVDM_OBSERVER_SERIAL_NTVDM: worker,
+    const env = { ...process.env, ...privateDesktop, MVDM_OBSERVER_SERIAL_NTVDM: worker,
         PATH: binary + ';' + path.join(process.env.SystemRoot, 'System32') + ';' + process.env.SystemRoot,
         TEMP: path.join(patch, 'TEMP'), TMP: path.join(patch, 'TEMP') };
     delete env.MVDM_OBSERVER_OWN_JOB;

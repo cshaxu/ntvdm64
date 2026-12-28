@@ -1,3 +1,4 @@
+import { ownedDesktop } from '../support/integration-process.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -23,7 +24,7 @@ for (const [control, expected] of [['c', 0], ['break', 1]]) {
             '--observation-timeout-ms', '20000', '--observe-console-input-text', 'ver\rmem\rexit\r'], {
             cwd: root, timeout: 30000, stdout: report + '.observer.stdout.txt', stderr: report + '.observer.stderr.txt',
             env: { ...process.env, PATH: binary + ';' + path.join(process.env.SystemRoot, 'System32'),
-                MVDM_OBSERVER_PRIVATE_DESKTOP: '1', MVDM_OBSERVER_OWN_JOB: '1', MVDM_OBSERVER_SEND_CONTROL: control }
+                ...ownedDesktop, MVDM_OBSERVER_SEND_CONTROL: control }
         });
         assert.equal(result.exit, 0, 'Control observer failed: ' + control);
         assert.equal(fs.readFileSync(report + '.generated-control.txt', 'utf8').trim(), 'generated-control=' + expected);

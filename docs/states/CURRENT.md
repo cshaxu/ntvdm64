@@ -2,41 +2,46 @@
 
 ## Current Work
 
-**Active: M0 T519 S8** Combined Medium verification
+**Active: M0 T519 S9** Windows 9x L5 audit
 
 ## Active Packet
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T519 S8 P16, Ordinary |
+| Identifier Mode | Numeric T519 S9 P8, Ordinary |
 | Candidate Proposal | [Suites](../proposals/proposal-integration-suites-001.md) |
-| Admission And Approval | Owner authorized autonomous tier optimization and shared scheduling under four slots. Every P ends clean. |
-| Objective | Advance ready serialized control work within the four-slot queue. |
-| Non-goals | No L5, guest, product source or shared library edits. |
-| Reference Baseline | 9fec902cd3, t519s8d and t519s8b |
-| Files And ABI Surface | Test observers, scheduling, fixtures and documentation. |
+| Admission And Approval | Owner closed S8, approved L5 audit, then required configurable paths and a full L0–L5 rerun and permanent isolation of all integration launches. |
+| Objective | Inventory L5 coverage, duplicate work, launch counts and costs before redesign. |
+| Non-goals | No product changes, reduced coverage or increased concurrency. |
+| Reference Baseline | e4f8206dd4, four slots, configured storage. |
+| Files And ABI Surface | Build, test and cleanup path contracts, docs and receipts. |
 | Applicable Rules | SoftPC Corpus and eight quality checks. |
-| Verification | One Medium candidate with L0, Host and L1 through L4. |
-| Expected Markers | All selected gates and existing observation boundaries. |
+| Verification | Standalone L5 baseline, then unfiltered Large after path fixes. |
+| Expected Markers | Three VDMBOOT editor gates and the relocation gate. |
 | Asset Needs | temp.ini, fixtures and caches. |
 | Reporting Requirements | Tier timings, concurrency, coverage and cleanup. |
 | Stop Conditions | Report unresolved regressions. |
-| Exit Criteria | Verified Medium delivery, remote agreement and empty repository-wide Git status after each P commit. |
+| Exit Criteria | Account for coverage, elapsed times, reuse constraints and planned changes. |
 | Original Owner Request | [Plan](../etc/operations/t519-integration-suites.md) |
-| Similar-Issue Sweep | UI observation, compiler initialization, desktop and logon probes. |
+| Similar-Issue Sweep | Repeated preparation, guest launches, media checks and resource serialization. |
 
-## S8 Verification
+## S9 Audit and path correction
 
-[P7–P15](../etc/evidence/t519-s8.md) t519s8d passed 64/64 Medium gates in
-514.477 s with four slots, 1,518 unit runs and 96 measured reservations.
-[P16](../etc/evidence/t519-s8.md#p16-serialized-control-work) t519s8e
-passed 64/64 in 473.237 s, including 1,518 unit runs. Four slots maximum.
-S8 remains open for owner review.
+[Baseline and plan](../etc/evidence/t519-s9.md). Only the offline gate passed
+on t519s9a. P2 fixes temporary path selection before further optimization.
+The owner admitted P3–P8 together for permanent desktop isolation.
+P3 owns entry, P4 helper creation, P5 real consoles, P6 event supervision,
+P7 permanent checks and P8 the four-slot unfiltered acceptance.
+P8 Large t519s9j completed 68/68 including one retained failure and its
+same-input retry. The owner requires subsequent scheduling in L0 to L5
+order with idle capacity available to later tiers. Target spans are
+120 seconds each for L1, L2 and L4, and 240 seconds for L5.
 
-[P1-P4](../etc/evidence/t519-s8.md) t519s8b passed all 64 Medium gates
-in 533.381 s under the four-slot budget. L0 included 1,517 runs. S7
-closed. This covers the combined acceptance deferred from S4 through S7.
-L5 remains outside this packet.
+## S8 Closure Record
+
+[Owner closed S8](../etc/evidence/t519-s8.md) at e4f8206dd4.
+Medium passed 64/64 in 473.237 s, 1,518 L0 cases and four slots.
+Verified origin/main and clean worktree after delivery.
 
 ## S7 Closure Record
 

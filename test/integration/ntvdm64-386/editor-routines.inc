@@ -67,6 +67,8 @@ mov ax,return_a-data
 cmp word [which-data],title_a-data
 je editor_receipt
 mov ax,return_b-data
+%endif
+%if EDITOR_CHECK_SCREEN
 ; NTCON accepts key edges before COMMAND consumes them. Yield to the
 ; current VM until its batch starts or returns, before switching focus.
 editor_receipt:

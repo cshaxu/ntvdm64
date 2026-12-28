@@ -1,3 +1,4 @@
+import { ownedDesktop } from '../support/integration-process.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -38,7 +39,7 @@ for (const name of Case === 'all' ? Object.keys(cases) : [Case]) {
         saveRuntimeManifest(stage, path.join(out, name + '-manifest.json'));
         const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^(MVDM_OBSERVER_|PATH$)/i.test(key)));
         Object.assign(env, { PATH: binary + ';' + path.join(process.env.SystemRoot, 'System32'),
-            MVDM_OBSERVER_PRIVATE_DESKTOP: '1', MVDM_OBSERVER_OWN_JOB: '1' });
+            ...ownedDesktop });
         const result = await runOwned(observer, [path.join(binary, 'run16.exe'), stage, report, fixture,
             '--observation-timeout-ms', '10000'], { cwd: stage, env, timeout: 20000,
             stdout: report + '.stdout', stderr: report + '.stderr' });

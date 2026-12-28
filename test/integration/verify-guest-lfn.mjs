@@ -1,3 +1,4 @@
+import { privateDesktop } from '../support/integration-process.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -15,7 +16,7 @@ const build = await buildFixture(['x86', 'guest-lfn'], { stdout: path.join(out, 
 assert.equal(build.exit, 0, 'LFN fixture assembly failed');
 const env = await logonEnvironmentVariables(path.join(repo, 'build/.ninja/fixtures-x64/logon-environment.exe'),
     path.join(out, 'environment-process.json'));
-env.MVDM_OBSERVER_PRIVATE_DESKTOP = '1';
+Object.assign(env, privateDesktop);
 
 const results = [];
 try {

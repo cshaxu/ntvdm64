@@ -1,3 +1,4 @@
+import { privateDesktop } from '../support/integration-process.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -91,7 +92,7 @@ for (const selected of Case === 'all' ? Object.keys(guests) : [Case]) {
             timeout: 45000, stdout: path.join(destination, 'observer.stdout'), stderr: path.join(destination, 'observer.stderr'),
             env: { ...process.env, TEMP: runtime, TMP: runtime,
                 ...(selected === 'controls' ? { MVDM_WOW_WINDOW_TRACE_PATH: trace } : {}),
-                PATH: binary + ';' + path.join(process.env.SystemRoot, 'System32'), MVDM_OBSERVER_PRIVATE_DESKTOP: '1' }
+                PATH: binary + ';' + path.join(process.env.SystemRoot, 'System32'), ...privateDesktop }
         });
         writeJson(path.join(destination, 'observer-process.json'), result);
         let lifetime = '';

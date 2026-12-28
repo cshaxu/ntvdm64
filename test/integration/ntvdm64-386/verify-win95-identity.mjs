@@ -1,3 +1,5 @@
+import { ownedDesktop } from '../../support/integration-process.mjs';
+import { shortPattern, current } from '../../support/output-path.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -88,7 +90,7 @@ async function prepare(){
                 '@VM_ROLE@',role,'@VM_A_RESULT@',patch('A.BIN')];
             if(lfnPair){
                 const dir=lfnDirectory(role);
-                assert.match(dir,/^Z:\\ntvdm64\\w95c[0-9a-z]{0,2}\\LFN[AB]$/i);
+                assert.match(dir,new RegExp(String.raw`^${shortPattern}\\w95c[0-9a-z]{0,2}\\LFN[AB]$`, 'i'));
                 fs.mkdirSync(dir);
                 for(const [index,name] of lfnNames.entries())
                     fs.writeFileSync(path.join(dir,name),Buffer.of(role.charCodeAt(0)+2*index),{flag:'wx'});
@@ -140,8 +142,8 @@ async function observe(stage,binary){
         'PROCESSOR_IDENTIFIER','OS','PSEXECUTIONPOLICYPREFERENCE']);
     const env=Object.fromEntries(Object.entries(process.env).filter(([key])=>keep.has(key.toUpperCase())));
     const host=process.env.SystemRoot, report=runtime('observer.txt');
-    Object.assign(env,{PATH:patch('')+';'+binary+';'+path.join(host,'System32')+';'+host,TEMP:'Z:\\ntvdm64',TMP:'Z:\\ntvdm64',
-        MVDM_OBSERVER_PRIVATE_DESKTOP:'1',MVDM_OBSERVER_OWN_JOB:'1',
+    Object.assign(env,{PATH:patch('')+';'+binary+';'+path.join(host,'System32')+';'+host,TEMP:current,TMP:current,
+        ...ownedDesktop,
         MVDM_OBSERVER_SERIAL_NTVDM:path.join(binary,'ntvdm.exe')});
     if(comspec){
         for(const key of Object.keys(env))if(key.toUpperCase()==='COMSPEC')delete env[key];
@@ -217,14 +219,14 @@ function verify(){
     if(lfnPair){
         assert.equal(exit,'00000000');
         for(const row of pair){
-            assert.equal(row.directory.toUpperCase(),lfnDirectory(row.name).slice(3).toUpperCase());
+            const dir=lfnDirectory(row.name);
+            assert.equal(row.directory.toUpperCase(),dir.slice(3).toUpperCase());
             assert.equal(row.owner,row.name.charCodeAt(0));
-            assert.deepEqual(row.drives,[14,2]);
+            assert.deepEqual(row.drives,[dir.toUpperCase().charCodeAt(0)-65,2]);
             assert.equal(row.missing.carry,1);
             assert.equal(row.missing.ax,2);
             assert.equal(row.update.carry,0);
             assert.equal(row.update.byte,row.owner);
-            const dir=lfnDirectory(row.name);
             assert.deepEqual(read(path.join(dir,lfnNames[3])),Buffer.of(row.owner));
             assert.deepEqual(read(path.join(dir,'\u2553\u2568\u256c\u2500 filename.txt')),Buffer.of(row.owner+23));
             const indices=[1,0,1,2,3,0,1,2,3,1,1];

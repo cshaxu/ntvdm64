@@ -1,3 +1,4 @@
+import { privateDesktop } from '../../support/integration-process.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -142,7 +143,7 @@ async function sessionIsolation(roots, output, kind) {
     const system = path.join(process.env.SystemRoot, 'System32');
     env.PATH = system;
     env.TEMP = env.TMP = fs.realpathSync(options.TempRoot);
-    env.MVDM_OBSERVER_PRIVATE_DESKTOP = env.MVDM_OBSERVER_SHORT_HISTORY = '1';
+    Object.assign(env, privateDesktop, { MVDM_OBSERVER_SHORT_HISTORY: '1' });
     return useProcesses(output, async launch => {
         const sessions = roots.map((root, i) => {
             const name = 'session-' + i, binary = binaries[i];
@@ -207,7 +208,7 @@ async function lifecycle() {
 
             const system = path.join(process.env.SystemRoot, 'System32');
             const env = { ...process.env, PATH: binary + ';' + system,
-                TEMP: stage, TMP: stage, MVDM_OBSERVER_PRIVATE_DESKTOP: '1', MVDM_OBSERVER_SHORT_HISTORY: '1' };
+                TEMP: stage, TMP: stage, ...privateDesktop, MVDM_OBSERVER_SHORT_HISTORY: '1' };
             for (const key of ['MVDM_OBSERVER_OWN_JOB', 'MVDM_OBSERVER_WINDOW_INPUT',
                 'MVDM_OBSERVER_HOLD_INPUT', 'MVDM_OBSERVER_INPUT_GATE']) delete env[key];
             function observe(name, target, gate) {

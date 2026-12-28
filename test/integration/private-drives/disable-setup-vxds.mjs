@@ -1,5 +1,6 @@
+import { shortPattern } from '../../support/output-path.mjs';
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { spawnSync } from '../../support/integration-process.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -10,7 +11,7 @@ import { inspectPhysicalRuntimeStage } from '../observation/runtime-package.mjs'
 const ini = path.join(repo, 'assets/release/INI.EXE');
 
 function execute(args) {
-    const result = spawnSync(ini, args, { windowsHide: true, encoding: 'latin1', timeout: 10000 });
+    const result = spawnSync(ini, args, { encoding: 'latin1', timeout: 10000 });
     if (result.error) throw result.error;
     assert.equal(result.status, 0, 'INI editor failed: ' + result.stderr.trim());
     return result.stdout;
@@ -28,7 +29,7 @@ export function disableSetupVxds(patch, evidence, packageProfile, disabled) {
     assert.equal(path.basename(physical).toUpperCase(), 'PATCH', 'Expected staged guest PATCH directory');
     const relative = path.relative(output, physical);
     if (path.isAbsolute(relative) || relative.startsWith('..')) {
-        const stage = /^(Z:\\ntvdm64\\[0-9a-f])\\drivec\\windows\\patch$/i.exec(physical)?.[1];
+        const stage = new RegExp(String.raw`^(${shortPattern}\\[0-9a-f])\\drivec\\windows\\patch$`, 'i').exec(physical)?.[1];
         assert(stage, 'Expected test-owned Win95 fixture or runtime stage');
         inspectPhysicalRuntimeStage(stage);
     }

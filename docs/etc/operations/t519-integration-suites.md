@@ -194,3 +194,21 @@ share one contract and ship together in one reviewed commit.
 P16 advance the serialized Host and DOS control chains based on the
 t519s8d queue trace. Preserve private tier ordering, the exclusive control
 runtime, and all four slots. Verify Medium and compare the serial tail.
+
+## S9 Windows 9x
+
+P1 audits all L5 registrations and unscheduled Windows 9x checks.
+Measure standalone L5, count builds and guest launches, and assess
+consolidation against the eight quality rules. Preserve the four-slot
+ceiling, layer ownership, coverage, timeouts and guest baselines.
+
+P2 owner amendment. Remove machine-specific temporary paths from build,
+cleanup, test and guest contracts. Preserve real installation paths. Run
+Large with four slots and no retained gates. See [evidence](../evidence/t519-s9.md).
+
+Every integration launch (full, individual layer, direct case or retry)
+must enter a private, non-interactive desktop before starting the scheduler,
+observers, console helpers or guests. Verify the inherited desktop in a
+child process. Fail closed on isolation failure. Never switch the user's
+desktop, fall back to Default or rely on hiding windows alone. A case may
+create a further private desktop. The launcher owns descendant cleanup.

@@ -1,7 +1,7 @@
 import { checkedPath } from '../../../support/output-path.mjs';
 import { cmake } from '../../../support/cmake.mjs';
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { spawnSync } from '../../../support/integration-process.mjs';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -15,7 +15,7 @@ fs.mkdirSync(out);
 const tool = name => path.join(repo, 'tools/build/native', name);
 const sha = file => createHash('sha256').update(fs.readFileSync(file)).digest('hex');
 function run(command, args, expected) {
-    const result = spawnSync(command, args, { encoding: 'utf8', timeout: 30000, windowsHide: true });
+    const result = spawnSync(command, args, { encoding: 'utf8', timeout: 30000 });
     if (result.error) throw result.error;
     assert.equal(result.status, expected, result.stdout + result.stderr);
     return result.stdout;

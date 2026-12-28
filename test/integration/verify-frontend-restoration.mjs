@@ -1,3 +1,4 @@
+import { ownedDesktop } from '../support/integration-process.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -25,7 +26,7 @@ const inputs = [observer, image].map(file => ({ file, sha256: hashFile(file) }))
 writeJson(report + '.inputs.json', inputs);
 const result = await runOwned(observer,
     [image, path.dirname(image), report, '--observation-timeout-ms', '30000', '--restore-failures'], {
-        env: { ...process.env, MVDM_OBSERVER_PRIVATE_DESKTOP: '1', MVDM_OBSERVER_OWN_JOB: '1' },
+        env: { ...process.env, ...ownedDesktop },
         stdout: report + '.stdout.txt', stderr: report + '.stderr.txt', timeout: 40000
     });
 assert.equal(result.exit, 0, 'Restoration observer failed');

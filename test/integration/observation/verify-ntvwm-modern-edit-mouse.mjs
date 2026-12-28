@@ -1,3 +1,4 @@
+import { ownedDesktop } from '../../support/integration-process.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -15,7 +16,7 @@ const observation = path.join(out, 'observer.txt');
 const result = await runOwned(fs.realpathSync(Observer), [fixture, path.dirname(fixture), observation, report,
     '--observation-timeout-ms', '20000'], {
     stdout: path.join(out, 'run.stdout'), stderr: path.join(out, 'run.stderr'), timeout: 30000,
-    env: { ...process.env, MVDM_OBSERVER_PRIVATE_DESKTOP: '1', MVDM_OBSERVER_OWN_JOB: '1',
+    env: { ...process.env, ...ownedDesktop,
         MVDM_OBSERVER_INITIAL_GEOMETRY: '80,30' }
 });
 writeJson(path.join(out, 'run.json'), result);

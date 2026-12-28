@@ -249,9 +249,19 @@ int wmain(int argc, WCHAR **argv)
     }
     if (!record(report, L"ENTER", stage, kinds[stage-1], owner, generation, 0, 0)) return 88;
     if (stage < stages) {
+        DWORD flags = 0;
         swprintf_s(section, ARRAYSIZE(section), L"%u", stage + 1);
         if (!GetPrivateProfileStringW(section, L"command", L"", command, ARRAYSIZE(command), argv[1])) return 89;
-        if (!CreateProcessW(NULL, command, NULL, NULL, TRUE, 0, NULL, NULL, &startup, &child)) {
+        if (window) {
+            /* GUI parents have no Console for run16 to inherit. Keep GUI
+             * targets visible and give text targets a real hidden Console. */
+            if (kinds[stage] == L'G') flags = CREATE_NO_WINDOW;
+            else {
+                startup.dwFlags = STARTF_USESHOWWINDOW;
+                startup.wShowWindow = SW_HIDE;
+            }
+        }
+        if (!CreateProcessW(NULL, command, NULL, NULL, TRUE, flags, NULL, NULL, &startup, &child)) {
             record(report, L"LAUNCH-FAIL", stage, kinds[stage-1], owner, generation, 0, GetLastError()); return 90;
         }
         child_pid = child.dwProcessId; CloseHandle(child.hThread);

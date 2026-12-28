@@ -1,3 +1,4 @@
+import { ownedDesktop } from '../support/integration-process.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -21,7 +22,7 @@ await withPhysicalRuntimeStage(PackageRoot, observer, async (runtime, binary) =>
     verifyTaskCleanupStage(runtime, files);
     const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^(MVDM_OBSERVER_|PATH$)/i.test(key)));
     Object.assign(env, { PATH: binary + ';' + path.join(process.env.SystemRoot, 'System32'),
-        MVDM_OBSERVER_PRIVATE_DESKTOP: '1', MVDM_OBSERVER_OWN_JOB: '1',
+        ...ownedDesktop,
         MVDM_OBSERVER_MILESTONE_INPUT: '1', MVDM_OBSERVER_SHORT_HISTORY: '1' });
     const result = await runOwned(observer, [path.join(binary, 'run16.exe'), runtime, report, path.join(binary, 'COMMAND.COM'),
         '/c', path.join(runtime, 'tests/S6PROBE.COM'), '--observation-timeout-ms', '25000'], {

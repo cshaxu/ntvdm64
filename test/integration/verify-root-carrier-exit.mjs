@@ -1,3 +1,4 @@
+import { ownedDesktop } from '../support/integration-process.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -40,8 +41,7 @@ await withPhysicalRuntimeStage(PackageRoot, observer, async (root, binary) => {
         env.PATH = binary + ';' + path.join(process.env.SystemRoot, 'System32');
         let args;
         if (inner) {
-            env.MVDM_OBSERVER_PRIVATE_DESKTOP = '1';
-            env.MVDM_OBSERVER_OWN_JOB = '1';
+            Object.assign(env, ownedDesktop);
             const [[firstMarker, firstCommand], [secondMarker, secondCommand]] = steps;
             args = [path.join(binary, 'run16.exe'), root, report, 'cmd.exe', '/d',
                 '--observe-console-input-escaped', 'run16.exe ' + inner + '\\r',

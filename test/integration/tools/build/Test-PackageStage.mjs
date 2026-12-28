@@ -3,7 +3,7 @@ import { packageComponents, readPackageManifest } from '../../../support/package
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { spawn, spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from '../../../support/integration-process.mjs';
 import { once } from 'node:events';
 import { setTimeout as delay } from 'node:timers/promises';
 import { fixtureOptions, freshEvidence, hashFile, repo, writeJson } from '../../../support/fixture-process.mjs';
@@ -22,7 +22,7 @@ const native = (...args) => {
     if (validation) fs.rmSync(manifestRows, { force: true });
     const result = spawnSync(validation ? cmake : tool,
         validation ? ['-DINPUT=' + args[1], '-DOUTPUT=' + manifestRows, '-P', manifestTool] : args,
-        { encoding: 'utf8', windowsHide: true, timeout: 10000 });
+        { encoding: 'utf8', timeout: 10000 });
     if (result.error) throw result.error;
     if (validation && result.status === 0) result.stdout = fs.readFileSync(manifestRows, 'utf8');
     return result;
@@ -113,7 +113,7 @@ fs.writeFileSync(path.join(out, 'addons.txt'), hashFile(path.join(assets, 'addon
 function delivery(failure, action = 'verify') {
     fs.writeFileSync(path.join(out, 'built.txt'), hashFile(path.join(pkg, manifestName)));
     const result = spawnSync(cmake, ['-Daction=' + action, '-Dout=' + out.replaceAll('\\', '/'), '-Dimages=' + packageComponents.join(';'),
-        '-P', path.join(import.meta.dirname, 'verify-delivery-package.cmake')], { encoding: 'utf8', windowsHide: true });
+        '-P', path.join(import.meta.dirname, 'verify-delivery-package.cmake')], { encoding: 'utf8' });
     if (result.error) throw result.error;
     if (!failure) return assert.equal(result.status, 0, result.stderr);
     assert.notEqual(result.status, 0);
@@ -195,7 +195,7 @@ function rejects(options, source = pkg) {
     const abandoned = spawn(process.execPath, ['--input-type=module', '-e',
         "import {stagePhysicalRuntime} from '" + runtimeModule + "';" +
         "process.on('message',()=>{});process.send(stagePhysicalRuntime(process.argv[1],{runtimeImages:['run16.exe']}));", sample],
-    { windowsHide: true, stdio: ['ignore', 'ignore', 'inherit', 'ipc'] });
+    { stdio: ['ignore', 'ignore', 'inherit', 'ipc'] });
     const dead = once(abandoned, 'exit');
     let first, fileId;
     try {
@@ -217,7 +217,7 @@ function rejects(options, source = pkg) {
             assert.equal(fs.readFileSync(image, 'utf8'), text);
             assert(!fs.existsSync(path.join(root, 'obsolete')));
             assert(!fs.existsSync(path.join(root, 'temporary')));
-            if (text === 'new') assert.equal(spawnSync('attrib.exe', ['+H', image], { windowsHide: true }).status, 0);
+            if (text === 'new') assert.equal(spawnSync('attrib.exe', ['+H', image]).status, 0);
             fs.writeFileSync(path.join(root, 'temporary'), 'temporary');
         };
         const options = { runtimeImages: ['run16.exe'] };
@@ -242,7 +242,7 @@ console.log('PASS unchanged physical copies and source hashes');
 for (const name of ['builds', 'logs', 'logs2', 'empty']) fs.mkdirSync(path.join(pkg, name));
 const hidden = path.join(pkg, 'hidden.txt');
 fs.writeFileSync(hidden, 'hidden input');
-const attr = spawnSync('attrib.exe', ['+H', hidden], { windowsHide: true });
+const attr = spawnSync('attrib.exe', ['+H', hidden]);
 assert.equal(attr.status, 0);
 withStage(pkg, {}, (root, stage) => {
     for (const name of ['builds', 'logs', 'logs2']) assert(!fs.existsSync(path.join(root, name)));
@@ -331,13 +331,13 @@ console.log('PASS native peer and adjacent attachments, preserved sources and re
 
 const activeStage = stagePhysicalRuntime(pkg, {});
 const executable = path.join(packageBinaryRoot(activeStage.root), 'ntsrv.exe');
-const child = spawn(executable, ['--id=' + process.pid], { windowsHide: true, stdio: 'ignore' });
+const child = spawn(executable, ['--id=' + process.pid], { stdio: 'ignore' });
 const exit = once(child, 'exit');
 try {
     await once(child, 'spawn');
     const until = Date.now() + 5000;
     do {
-        const result = spawnSync(observer, ['--package-users', activeStage.root], { encoding: 'utf8', windowsHide: true, timeout: 2000 });
+        const result = spawnSync(observer, ['--package-users', activeStage.root], { encoding: 'utf8', timeout: 2000 });
         assert.equal(result.status, 0);
         if (result.stdout.startsWith(String(child.pid) + '\t')) break;
         assert(child.exitCode === null && Date.now() < until, 'Native observer did not see live staged broker');

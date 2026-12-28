@@ -1,3 +1,4 @@
+import { ownedDesktop } from '../../support/integration-process.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -31,7 +32,7 @@ for (const kib of [15360, 49152]) {
             '--observation-timeout-ms', '30000'], { cwd: stage, timeout: 45000,
             stdout: path.join(log, 'observer.log'), stderr: path.join(log, 'observer.err'),
             env: { ...process.env, PATH: bin + ';' + path.join(process.env.SystemRoot, 'System32'),
-                MVDM_OBSERVER_PRIVATE_DESKTOP: '1', MVDM_OBSERVER_OWN_JOB: '1' } });
+                ...ownedDesktop } });
         assert.equal(result.exit, 0);
         assert.match(fs.readFileSync(report, 'utf8'), /^exit=0x00000000\r?$/m);
         const data = fs.readFileSync(path.join(drive, 'XMS.BIN'));

@@ -1,3 +1,4 @@
+import { ownedDesktop } from '../support/integration-process.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -103,7 +104,7 @@ async function verify(name, out) {
         saveRuntimeManifest(stage, path.join(out, 'manifest.json'));
         const trace = path.join(out, 'registry.log');
         const env = { ...process.env, PATH: binary + ';' + path.join(process.env.SystemRoot, 'System32'),
-            MVDM_OBSERVER_PRIVATE_DESKTOP: '1', MVDM_OBSERVER_OWN_JOB: '1', NTVDM_SHADOW_REGISTRY_TRACE: trace };
+            ...ownedDesktop, NTVDM_SHADOW_REGISTRY_TRACE: trace };
         if (name === 'Keyboard') {
             env.PATH += ';' + process.env.SystemRoot;
             await keyboard(stage, binary, out, env);

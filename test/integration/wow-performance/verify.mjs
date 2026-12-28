@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { spawnSync } from '../../support/integration-process.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
@@ -49,7 +49,7 @@ for (const [index, item] of chosen.entries()) {
     let error;
     try {
         const checked = spawnSync(observer, ['--environment-check', visible ? '2' : '1', at('environment.txt')],
-            { windowsHide: true, timeout: 10000 });
+            { timeout: 10000 });
         if (checked.error) throw checked.error;
         assert.notEqual(checked.status, 42, 'ENVIRONMENT_BLOCKED: ' + at('environment.txt'));
         assert.equal(checked.status, 0, 'Performance environment preflight failed');

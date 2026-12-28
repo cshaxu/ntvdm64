@@ -1,3 +1,4 @@
+import { ownedDesktop } from '../support/integration-process.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -165,7 +166,7 @@ for (const variant of idle ? ['command', 'edit'] : [Case]) {
         const report = prefix + '.txt';
         const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^(MVDM_OBSERVER_|PATH$)/i.test(key)));
         Object.assign(env, { PATH: binary + ';' + path.join(process.env.SystemRoot, 'System32'),
-            MVDM_OBSERVER_PRIVATE_DESKTOP: '1', MVDM_OBSERVER_OWN_JOB: '1', MVDM_TEST_CONSOLE_WIRE_PATH: prefix });
+            ...ownedDesktop, MVDM_TEST_CONSOLE_WIRE_PATH: prefix });
         const window = !idle || Display === 'Window';
         if (window) env.MVDM_OBSERVER_WINDOW_INPUT = '1';
         if (!idle) Object.assign(env, { MVDM_OBSERVER_INITIAL_GEOMETRY: '80,30', MVDM_OBSERVER_TEXT_CURSOR: '1' });

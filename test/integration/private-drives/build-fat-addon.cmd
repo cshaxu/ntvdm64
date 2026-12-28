@@ -1,6 +1,7 @@
 @echo off
-setlocal DisableDelayedExpansion
-set "fixtures=Z:\ntvdm64\private-drives\setup-addon"
+setlocal EnableExtensions DisableDelayedExpansion
+call "%~dp0..\..\..\tools\build\select-cmake.cmd" || exit /b 2
+set "fixtures=%NTVDM_TEMP%\private-drives\setup-addon"
 if not "%~1"=="" set "fixtures=%~1\setup-addon"
 node test\support\output-path.mjs output "%fixtures%"
 if errorlevel 1 exit /b 1

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { spawn, spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from '../../support/integration-process.mjs';
 import { randomUUID } from 'node:crypto';
 import { once } from 'node:events';
 import { createInterface } from 'node:readline';
@@ -18,7 +18,7 @@ async function withTestEvents(observer, suffixes, run) {
     const name = 'Local\\NtvTestInput-' + randomUUID().replaceAll('-', '');
     const args = suffixes.length ? ['--hold-test-event-group', name, ...suffixes] : ['--control-test-input-event', name];
     const child = spawn(observer, args, {
-        windowsHide: true, stdio: ['pipe', 'pipe', 'ignore']
+        stdio: ['pipe', 'pipe', 'ignore']
     });
     const output = createInterface({ input: child.stdout });
     const completion = once(child, 'close').then(([exit]) => ({ exit }), error => ({ error }));
@@ -64,7 +64,7 @@ async function withTestEvents(observer, suffixes, run) {
 }
 
 function eventOperation(observer, name, suffix, action, timeout) {
-    const result = spawnSync(observer, ['--test-event-operation', name, suffix, action], { windowsHide: true, timeout });
+    const result = spawnSync(observer, ['--test-event-operation', name, suffix, action], { timeout });
     if (result.error) throw result.error;
     assert(result.status === 0 || result.status === 1, 'Named test event operation failed: ' + suffix);
     return result.status === 0;

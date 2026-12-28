@@ -1,3 +1,4 @@
+import { ownedDesktop } from '../support/integration-process.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -32,7 +33,7 @@ function environment(root, bin) {
         !/^(?:MVDM_OBSERVER_|MVDM_TEST_DIRECT_CMD$|TEST_RUNTIME_ROOT$|MVDM_TEST_INITIAL_COMMAND$|PATH$|TEMP$|TMP$)/i.test(key)));
     const system = process.env.SystemRoot;
     Object.assign(env, { PATH: bin + ';' + path.join(system, 'System32') + ';' + system, TEMP: root, TMP: root,
-        MVDM_OBSERVER_PRIVATE_DESKTOP: '1', MVDM_OBSERVER_OWN_JOB: '1' });
+        ...ownedDesktop });
     return env;
 }
 

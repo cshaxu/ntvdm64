@@ -1,3 +1,5 @@
+import { privateDesktop } from '../support/integration-process.mjs';
+import { shortPattern, current } from '../support/output-path.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -32,7 +34,7 @@ export async function runPreparedWindowsDesktop({ PackageRoot, InstallRoot, Obse
     const observer = fs.realpathSync(Observer);
     const packageRoot = fs.realpathSync(PackageRoot);
     const mapped = Windows95 && mappedInstall.test(install);
-    assert(mapped || /^Z:\\ntvdm64\\[a-z0-9_.-]+$/i.test(install), 'Require a dedicated short Windows installation copy');
+    assert(mapped || new RegExp(String.raw`^${shortPattern}\\[a-z0-9_.-]+$`, 'i').test(install), 'Require a dedicated short Windows installation copy');
     const guest = guestWindowsPath(install);
     const guestPatch = path.join(guest, 'PATCH');
     const patch = path.join(install, 'PATCH');
@@ -101,7 +103,7 @@ export async function runPreparedWindowsDesktop({ PackageRoot, InstallRoot, Obse
             const hostPath = [binary, path.join(process.env.SystemRoot, 'System32'), process.env.SystemRoot];
             if (Windows95) hostPath.unshift(patch);
             const env = { ...ObserverEnvironment, PATH: hostPath.join(';'),
-                TEMP: 'Z:\\ntvdm64', TMP: 'Z:\\ntvdm64', MVDM_OBSERVER_PRIVATE_DESKTOP: '1', MVDM_OBSERVER_SHORT_HISTORY: '1' };
+                TEMP: current, TMP: current, ...privateDesktop, MVDM_OBSERVER_SHORT_HISTORY: '1' };
             for (const key of ['MVDM_OBSERVER_OWN_JOB', 'MVDM_OBSERVER_MILESTONE_INPUT', 'MVDM_OBSERVER_WINDOW_INPUT',
                 'MVDM_OBSERVER_FULLSCREEN_READY', 'MVDM_OBSERVER_PROMPT_PAIR', 'MVDM_OBSERVER_FULLSCREEN_ROUNDTRIP']) delete env[key];
             delete env.MVDM_OBSERVER_SERIAL_NTVDM;

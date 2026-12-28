@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { buildFixture, cmdLine, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
+import { shortScratch, buildFixture, cmdLine, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
 
 const { Binder, WindowsTemplate, DosTemplate, OutputRoot } = fixtureOptions(['Binder', 'WindowsTemplate', 'DosTemplate', 'OutputRoot']);
 const binder = fs.realpathSync(Binder);
@@ -9,7 +9,7 @@ const out = freshEvidence('OutputRoot', ['--output-root', path.resolve(repo, Out
 const at = file => path.join(out, file);
 const win = at('W.EXE'), dos = at('D.COM');
 const originalWin = fs.readFileSync(WindowsTemplate), originalDos = fs.readFileSync(DosTemplate);
-const directory = 'O:\\tmp\\W31TEST\\PATCH';
+const directory = path.join(shortScratch, 'W31TEST', 'PATCH');
 const guestPath = name => directory + '\\' + name;
 const sourceFiles = [binder, path.resolve(WindowsTemplate), path.resolve(DosTemplate)];
 const inputHashes = sourceFiles.map(hashFile);
@@ -81,7 +81,7 @@ const variants = ['', '-DREUSE=1', '-DSHUTDOWN_WITNESS=1', '-DPRODUCTION_GUEST_I
 for (const [index, defines] of [...variants, null].entries()) {
     const name = defines === null ? 'editor' : 'controller-' + index;
     const file = at(name + '.exe');
-    if (defines === null) await build(name, 'build-win95-editor.cmd', [file, 'O:\\tmp\\W31TEST', '', '']);
+    if (defines === null) await build(name, 'build-win95-editor.cmd', [file, path.dirname(directory), '', '']);
     else await build(name, 'build-vm-identity.cmd', [file, 'controller', defines]);
     const original = fs.readFileSync(file);
     const fields = Array.from(original.toString('latin1').matchAll(/@(VM|W31)_[A-Z_]+@/g),

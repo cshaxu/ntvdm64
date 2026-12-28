@@ -1,3 +1,4 @@
+import { ownedDesktop } from '../support/integration-process.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -88,7 +89,7 @@ async function observe(stage, binary) {
     const args = [path.join(binary, 'run16.exe'), Case === 'prebuilt-cbt' ? stage : tests, report, '--wait',
         path.join(tests, path.basename(exe)), '--observation-timeout-ms', String(limit)];
     const env = { ...process.env, TEMP: stage, TMP: stage, PATH: binary + ';' + path.join(process.env.SystemRoot, 'System32'),
-        MVDM_OBSERVER_PRIVATE_DESKTOP: '1', MVDM_OBSERVER_OWN_JOB: '1' };
+        ...ownedDesktop };
     if (Case === 'prebuilt-cbt') env.MVDM_WOW_WINDOW_TRACE_PATH = path.join(out, 'windows.txt');
     const inputFiles = [...testFiles, ...['run16.exe', 'ntvdm.exe', 'WOW32.DLL'].map(name => path.join(binary, name))];
     if (Case === 'discovery') {

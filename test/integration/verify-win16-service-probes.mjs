@@ -1,3 +1,4 @@
+import { ownedDesktop } from '../support/integration-process.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -109,7 +110,7 @@ try {
             ...runtimeNames.map(name => path.join(binary, name))].map(file => ({ file, sha256: hashFile(file) })));
         const env = Object.fromEntries(Object.entries(environment).filter(([key]) => !/^(MVDM_OBSERVER_|PATH$|TEMP$|TMP$)/i.test(key)));
         Object.assign(env, { PATH: binary + ';' + path.join(process.env.SystemRoot, 'System32'),
-            TEMP: stage, TMP: stage, MVDM_OBSERVER_PRIVATE_DESKTOP: '1', MVDM_OBSERVER_OWN_JOB: '1' });
+            TEMP: stage, TMP: stage, ...ownedDesktop });
         const args = [path.join(binary, 'run16.exe'), tests, report, '--wait', path.join(tests, stem + '.EXE'),
             '--observation-timeout-ms', '40000'];
         try {

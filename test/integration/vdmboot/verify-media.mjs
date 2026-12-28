@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { execFileSync } from 'node:child_process';
+import { execFileSync } from '../../support/integration-process.mjs';
 import { freshEvidence, fixtureOptions, hashFile, repo } from '../../support/fixture-process.mjs';
 import { inventory } from '../tools/setup/media-inventory.mjs';
 
@@ -134,7 +134,7 @@ export function prepareWin3Media(version, cwd, c) {
         version === '32' ? "[IO.File]::Copy((Join-Path $pwd.Path 'pwin32/HIMEM.SYS'),$env:HIMEM)" :
             "$dos=[IO.Compression.ZipFile]::OpenRead($env:DOS_ZIP);" +
             "try { [IO.Compression.ZipFileExtensions]::ExtractToFile($dos.GetEntry('pwin32/HIMEM.SYS'),$env:HIMEM) } finally { $dos.Dispose() }"
-    ].join(';')], {cwd, windowsHide:true, env:{...process.env,
+    ].join(';')], {cwd, env:{...process.env,
         KIT_ZIP:path.join(repo,'assets/setups',name+'.zip'),
         DOS_ZIP:path.join(repo,'assets/setups/pwin32.zip'), HIMEM:path.join(c,'HIMEM.SYS')}});
     mark('extract');

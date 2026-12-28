@@ -1,3 +1,4 @@
+import { ownedDesktop } from '../support/integration-process.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -36,7 +37,7 @@ if (buildOnly) {
         const env = Object.fromEntries(Object.entries(process.env).filter(([key]) =>
             !/^(?:MVDM_OBSERVER_|MVDM_WOW_WINDOW_TRACE_PATH$|PATH$|TEMP$|TMP$)/i.test(key)));
         Object.assign(env, { TEMP: root, TMP: root, PATH: bin + ';' + path.join(process.env.SystemRoot, 'System32'),
-            MVDM_OBSERVER_PRIVATE_DESKTOP: '1', MVDM_OBSERVER_OWN_JOB: '1', MVDM_WOW_WINDOW_TRACE_PATH: trace });
+            ...ownedDesktop, MVDM_WOW_WINDOW_TRACE_PATH: trace });
         if (workersCase) env.MVDM_WOW_DISPATCH_TRACE_PATH = path.join(out, 'dispatch.txt');
         const target = separate ? [path.join(bin, 'run16.exe'), tests, report, '--wait', host] : [host, tests, report];
         const args = [...target, idle, peer, native, ...(separate ? [trace] : []), path.join(bin, 'ntvdm.exe'),

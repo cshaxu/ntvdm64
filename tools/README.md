@@ -1,5 +1,9 @@
 # Tools
 
+Integration runs, including direct cases and retries, use the suite-desktop
+fixture automatically. Desktop verification failure stops the run. All UI
+stays on the isolated desktop, including visible-mode observers.
+
 Tool source and operator scripts live here. Generated objects, listings,
 logs and probes belong under repository build/. Independently compiled
 add-on utilities and drivers are published once under assets/release, with
@@ -39,7 +43,7 @@ tools\test.cmd from-E small probe1
 tools\delivery.cmd from-E build delivery1
 tools\delivery.cmd from-E publish delivery1
 tools\delivery.cmd from-E test delivery1 small
-tools\delivery.cmd from-E full delivery1 build\example.review small
+tools\delivery.cmd from-E full delivery1 "%TEMP_ROOT%\example.review" small
 ~~~
 
 Choose one route. Do not repeat a checkpoint for a staged delivery.
@@ -57,7 +61,7 @@ tier without L0. The library boundary and lib-win32 matrix belong to Host.
 Follow the [mandatory levels](../docs/rules/EXECUTION.md#mandatory-host-delivery-entry).
 Use a fresh lowercase run ID. The runners resolve each ID from `run.txt`
 across stages. Only a concurrent lock can advance the slot number.
-Standalone Small and L0 use one locked `Z:/ntvdm64/current/standalone-units`
+Standalone Small and L0 use one locked `<temp-root>/current/standalone-units`
 directory, released after the run. A pending delivery keeps its own slot
 and rollback files. Nested Small stays in the enclosing delivery.
 Successful full delivery prints receipt hashes and timings, then reclaims
@@ -65,10 +69,10 @@ its slot under lock after remote verification. Save that output. Staged
 build, publication and test outputs remain pending until finalization.
 Review and clean interrupted evidence before reusing its slot. An interrupted
 reservation containing only a valid run marker can be reclaimed directly. Existing
-`Z:/ntvdm64/delivery-ID/` runs remain addressable by ID. Use `Z:\ntvdm64` for
+`<temp-root>/delivery-ID/` runs remain addressable by ID. Use `<temp-root>` for
 short integration copies. Runtime slots use a single hexadecimal digit, starting at
-`Z:\ntvdm64\0`, to keep the DOS system path short.
-Use `w101`, `w203`, `w30` and `w31` under `Z:/ntvdm64` for Windows 1.01,
+`<temp-root>\0`, to keep the DOS system path short.
+Use `w101`, `w203`, `w30` and `w31` under `<temp-root>` for Windows 1.01,
 2.03, 3.0 and 3.1 test installations. Use the unsuffixed name first.
 Only a live reservation permits the next decimal suffix (e.g. `w31`,
 `w311`, `w312`). Reclaim abandoned owned slots before copying. Keep
@@ -76,8 +80,9 @@ setup media, build fixtures and evidence separate from installations.
 Boot [installed Windows disks](../test/README.md#installed-windows-sources)
 through VDMBOOT and VDMFAT from owned copies. The guest keeps
 `C:\WINDOWS` and the original hive paths.
+Here `%TEMP_ROOT%` denotes the path configured in temp.ini.
 Remove owned copies after the last user exits. From the repository root, first review the
-release set and write a UTF-8 file under build/, for example `build\example.review`:
+release set and write a UTF-8 file under the configured temporary root, for example `"%TEMP_ROOT%\example.review"`:
 
 ```text
 Fix the selected component
@@ -92,7 +97,7 @@ per line, including evidence and changed authorities. Use forward slashes.
 Review those files too. Keep the paths unstaged. The list is data.
 
 ```bat
-tools\delivery.cmd full example build\example.review large
+tools\delivery.cmd full example "%TEMP_ROOT%\example.review" large
 ```
 
 This builds, publishes, tests, commits and pushes. Large is the default.
@@ -102,7 +107,7 @@ For staged review, use this sequence instead, with a new ID:
 tools\delivery.cmd build review1
 tools\delivery.cmd publish review1
 tools\delivery.cmd test review1 large
-tools\delivery.cmd full review1 build\example.review large
+tools\delivery.cmd full review1 "%TEMP_ROOT%\example.review" large
 ```
 
 The last command checks completed phases and resumes. Use the same level
@@ -170,7 +175,7 @@ The wow-guest-controls gate runs CTLPROBE on a private desktop. It checks
 Win16 control messages, guest Edit memory, Undo/Redo and task retirement.
 Research-only fixture switches stay opt-in.
 
-Use the printed `Z:/ntvdm64/current/delivery-N/` path for inputs, package, backup, times.txt, Full results
+Use the printed `<temp-root>/current/delivery-N/` path for inputs, package, backup, times.txt, Full results
 and synchronization. Publication normally verifies the host at O:\WINNT and assets/release.
 If the existing stage tool detects a Windows sharing violation opening an
 installed image for write without changing it, the run records that path in
@@ -197,7 +202,7 @@ diagnose the cause, then use the original layer and delivery ID. For example
 
 ```cmd
 tools\delivery.cmd from-B retry example
-tools\delivery.cmd from-B full example build\example.review large
+tools\delivery.cmd from-B full example "%TEMP_ROOT%\example.review" large
 ```
 
 Full/plan.json lists planned, retained and scheduled gates before fixture
@@ -242,7 +247,7 @@ or recompilation of original Microsoft guests; apply the
 
 ## Engineering tools
 
-Run `node tools/audit/DeliveryTiming.mjs Z:/ntvdm64/current/delivery-N` for an offline
+Run `node tools/audit/DeliveryTiming.mjs <temp-root>/current/delivery-N` for an offline
 JSON breakdown of recorded steps, gate overlap and unit lanes. A compact
 archive with receipts at its root also works. Read each attempt separately.
 Retained passes do not add elapsed work. Missing Full wall time stays null.

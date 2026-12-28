@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { spawnSync } from 'node:child_process';
+import { spawnSync, privateDesktop } from '../support/integration-process.mjs';
 import { fileURLToPath } from 'node:url';
 import { buildFixture, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
 import { logonEnvironmentVariables } from './observation/logon-environment.mjs';
@@ -82,7 +82,7 @@ try {
         assert.equal(build.exit, 0, target + ' build failed');
     }
     const where = spawnSync(path.join(process.env.SystemRoot, 'System32/where.exe'), ['nasm.exe'],
-        { encoding: 'utf8', timeout: 5000, windowsHide: true });
+        { encoding: 'utf8', timeout: 5000 });
     assert.equal(where.status, 0, 'NASM identity unavailable');
     const assembler = where.stdout.trim().split(/\r?\n/)[0];
     const cache = path.join(repo, 'build/.ninja/fixtures-x86/guest-probes/win16');
@@ -109,7 +109,7 @@ try {
             fs.copyFileSync(original, local);
             assert.equal(hashFile(local), hashFile(original), 'App-local MMSYSTEM differs');
         }
-        const env = { ...captured, TEMP: runtime, TMP: runtime, MVDM_OBSERVER_PRIVATE_DESKTOP: '1',
+        const env = { ...captured, TEMP: runtime, TMP: runtime, ...privateDesktop,
             MVDM_WOW_DISPATCH_TRACE_PATH: pathAt('dispatch.txt'),
             MVDM_WOW_WINDOW_TRACE_PATH: pathAt('windows.txt') };
         writeJson(pathAt('environment-shape.json'), Object.entries(env).map(([name, value]) => ({ name, characters: name.length + value.length + 2 })));

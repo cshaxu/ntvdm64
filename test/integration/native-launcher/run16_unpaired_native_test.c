@@ -59,6 +59,7 @@ int wmain(int argc,WCHAR **argv)
         CHECK(target_pid);*target_pid=0;
         CHECK(swprintf_s(command,2048,L"\"%s\" --id=%lu \"%s\" %s %s %s %s",
             launcher,GetCurrentProcessId(),image,round==2 ? L"--descendant" : L"--target",ready_name,release_name,pid_name)>0);
+        startup.dwFlags=STARTF_USESHOWWINDOW;startup.wShowWindow=SW_HIDE;
         CHECK(CreateProcessW(launcher,command,NULL,NULL,FALSE,0,NULL,root,&startup,&child));
         CloseHandle(child.hThread);
         CHECK(WaitForSingleObject(ready,10000)==WAIT_OBJECT_0 && *target_pid);

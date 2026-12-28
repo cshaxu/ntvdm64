@@ -1,3 +1,4 @@
+import { ownedDesktop } from '../support/integration-process.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -12,7 +13,7 @@ assert(['dos', 'host'].includes(Scope));
 const out = freshEvidence('LogRoot', ['--log-root', LogRoot]);
 const observer = fs.realpathSync(Observer);
 const env = await logonEnvironmentVariables(EnvironmentProbe, path.join(out, 'environment-process.json'));
-Object.assign(env, { MVDM_OBSERVER_PRIVATE_DESKTOP: '1', MVDM_OBSERVER_OWN_JOB: '1' });
+Object.assign(env, ownedDesktop);
 
 async function verifyXpTools(root, binary) {
     const dual = path.join(root, 'DUAL.EXE');

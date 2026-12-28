@@ -118,6 +118,8 @@ static int check_case(const wchar_t *launcher, const wchar_t *image,
     if (swprintf_s(command, _countof(command), L"\"%ls\" --id=%lu %ls \"%ls\" --target %ls",
         launcher, GetCurrentProcessId(), prefix_options, image, prefix) < 0) goto done;
     if(caller==4) {
+        startup.dwFlags=STARTF_USESHOWWINDOW;
+        startup.wShowWindow=SW_HIDE;
         /* The normal contract sends a new DOS command after GUI completion.
          * Retain the old ahead-of-time input reproducer explicitly; it tests
          * ConPTY-owned unread input, not direct GUI wait completion. */

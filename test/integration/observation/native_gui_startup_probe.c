@@ -57,7 +57,7 @@ static BOOL carrier_has_ended(HANDLE target,DWORD pid)
 static BOOL observe_gui_survival(PCWSTR image,PCWSTR launcher,BOOL full,BOOL management)
 {
     WCHAR stem[64],name[128],line[MAX_PATH*2+128],actual[MAX_PATH];
-    STARTUPINFOW startup={sizeof(startup)};
+    STARTUPINFOW startup={.cb=sizeof(startup),.dwFlags=STARTF_USESHOWWINDOW,.wShowWindow=SW_HIDE};
     PROCESS_INFORMATION launch={0};
     HANDLE ready=NULL,release=NULL,map=NULL,target=NULL;
     DWORD *pid=NULL,code,chars;
@@ -136,7 +136,7 @@ static int run_probe(PWSTR command)
     }
     if(command && !lstrcmpW(command,L"--spawn-text")) {
         WCHAR image[MAX_PATH],line[MAX_PATH+100];
-        STARTUPINFOW startup={sizeof(startup)};PROCESS_INFORMATION process={0};
+        STARTUPINFOW startup={.cb=sizeof(startup),.dwFlags=STARTF_USESHOWWINDOW,.wShowWindow=SW_HIDE};PROCESS_INFORMATION process={0};
         DWORD code=0;BOOL completed;
         if(compat_base_image_path("run16.exe",image))return 96;
         if(swprintf_s(line,ARRAYSIZE(line),L"\"%ls\" cmd /d /c exit /b 29",image)<0)return 98;

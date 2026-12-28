@@ -1,3 +1,4 @@
+import { privateDesktop, hiddenStartup } from '../support/integration-process.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -32,7 +33,8 @@ async function run(name, image, args = [], { expected = 0, timeout = 60000, patt
     const cwd = path.dirname(image);
     const result = await runOwned(observer ?? image, observer ? [image, cwd, report, ...args, '--observation-timeout-ms', '60000'] : args, {
         cwd, stdout, stderr: path.join(output, name + '.stderr'), timeout,
-        env: observer ? { ...process.env, MVDM_OBSERVER_PRIVATE_DESKTOP: '1' } : process.env
+        env: observer ? { ...process.env, ...privateDesktop,
+            ...(args.includes('--input-return') && hiddenStartup) } : process.env
     });
     results.push({ name, image, sha256: hashFile(image), expected, ...result });
     writeJson(path.join(output, 'results.json'), results);

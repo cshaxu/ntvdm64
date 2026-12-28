@@ -1,3 +1,4 @@
+import { privateDesktop } from '../support/integration-process.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -34,7 +35,7 @@ await withPhysicalRuntimeStage(PackageRoot, observer, (stage, binary) =>
         const guiImage = path.join(binary, path.basename(guiSource));
         const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !/^(?:MVDM_OBSERVER_|PATH$)/i.test(name)));
         Object.assign(env, { PATH: binary + ';' + path.join(process.env.SystemRoot, 'System32'),
-            MVDM_OBSERVER_PRIVATE_DESKTOP: '1', MVDM_OBSERVER_SHORT_HISTORY: '1', MVDM_OBSERVER_MILESTONE_INPUT: '1' });
+            ...privateDesktop, MVDM_OBSERVER_SHORT_HISTORY: '1', MVDM_OBSERVER_MILESTONE_INPUT: '1' });
         const running = [];
         const pins = [];
         const controller = new AbortController();

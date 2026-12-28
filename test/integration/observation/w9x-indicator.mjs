@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { execFileSync } from '../../support/integration-process.mjs';
 import path from 'node:path';
 
 // Check the offline guest Run key. An installed but disabled Internat must not block shutdown.
@@ -8,7 +8,7 @@ export function startsIndicator(destination, release) {
     const decode = hex => Buffer.from(hex, 'hex').toString('latin1').replace(/\0+$/, '');
     for (let cursor = 0; ; ) {
         const page = execFileSync(path.join(release, 'reg.exe'), ['list', hive, String(cursor), '256'],
-            { windowsHide: true, timeout: 30000, encoding: 'ascii' }).trimEnd().split(/\r?\n/);
+            { timeout: 30000, encoding: 'ascii' }).trimEnd().split(/\r?\n/);
         assert(page.shift().startsWith('HIVE\t'));
         const [marker, next] = page.pop().split('\t');
         assert.equal(marker, 'NEXT');

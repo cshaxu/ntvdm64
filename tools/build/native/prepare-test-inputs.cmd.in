@@ -8,13 +8,7 @@ set "guest="
 if /i "%~1"=="-GuestPatch" goto guest
 if /i "%~1"=="-GuestRoot" goto guest
 set "output=%~f1"
-set "walk=%output%"
-:within
-for %%I in ("%walk%\..") do set "parent=%%~fI"
-if /i "%parent%"=="Z:\ntvdm64\current" goto prepare
-if /i "%parent%"=="%walk%" exit /b 2
-set "walk=%parent%"
-goto within
+goto prepare
 :guest
 set "install=%~f2"
 set "owner=%~f3"
@@ -35,7 +29,7 @@ shift
 shift
 goto next
 :prepare
-"@NTVDM_STAGE_NODE@" "%repo%\test\support\output-path.mjs" build "%output%" || exit /b 2
+"@NTVDM_STAGE_NODE@" "%repo%\test\support\output-path.mjs" current "%output%" || exit /b 2
 if not exist "%output%\" mkdir "%output%"
 if not exist "%output%\" exit /b 1
 shift

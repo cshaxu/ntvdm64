@@ -2,7 +2,7 @@ import { cmake } from '../../../support/cmake.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { spawnSync } from 'node:child_process';
+import { spawnSync } from '../../../support/integration-process.mjs';
 import { clearBuildOutput } from '../../../../tools/build/Clear-BuildOutput.mjs';
 import { scratchDirectory, hashFile, repo } from '../../../support/fixture-process.mjs';
 
@@ -37,7 +37,7 @@ fs.rmdirSync(other);
 
 const resolveRun = (id, action, expected) => {
     const result = spawnSync(cmake, ['-DRUN=' + id, '-DACTION=' + action, '-P',
-        path.join(repo, 'tools/build/DeliveryRoot.cmake')], { cwd: scratch, encoding: 'utf8', windowsHide: true });
+        path.join(repo, 'tools/build/DeliveryRoot.cmake')], { cwd: scratch, encoding: 'utf8' });
     assert.equal(result.status, 0, result.stderr);
     check(result.stdout.includes(id + ' output: ' + expected), action + ' resolves ' + id + ' to ' + expected);
 };
@@ -49,7 +49,7 @@ check(fs.readFileSync(path.join(original,'run.txt'),'utf8') === 'one', 'standalo
 const receipt = path.join(original, 'published.txt');
 fs.writeFileSync(receipt, 'preserve');
 const conflict = spawnSync(cmake, ['-DRUN=next', '-DACTION=build', '-P',
-    path.join(repo, 'tools/build/DeliveryRoot.cmake')], { cwd: scratch, encoding: 'utf8', windowsHide: true });
+    path.join(repo, 'tools/build/DeliveryRoot.cmake')], { cwd: scratch, encoding: 'utf8' });
 check(conflict.status !== 0 && /Preserve occupied/.test(conflict.stderr) && fs.readFileSync(receipt, 'utf8') === 'preserve',
     'unreviewed publication blocks reuse without spilling to another slot');
 fs.unlinkSync(receipt);
@@ -112,11 +112,11 @@ if (!cleanupOnly) {
     assert(!fs.existsSync(tree), 'Policy fixture prefix already exists');
     const foreign = path.join(scratch, 'foreign-cache');
     const env = { ...process.env, CCACHE_DIR: foreign, CCACHE_TEMPDIR: path.join(foreign, 'tmp'), CCACHE_MAXSIZE: '1M' };
-    const ccache = spawnSync('where.exe', ['ccache.exe'], { encoding: 'utf8', windowsHide: true });
+    const ccache = spawnSync('where.exe', ['ccache.exe'], { encoding: 'utf8' });
     assert.equal(ccache.status, 0, 'Missing ccache.exe');
     const executable = ccache.stdout.trim().split(/\r?\n/)[0];
     const configure = (output, ...options) => spawnSync(cmake, ['-DNTVDM_BINARY_DIR=' + output,
-        ...options, '-P', policy], { env, encoding: 'utf8', windowsHide: true });
+        ...options, '-P', policy], { env, encoding: 'utf8' });
     const enabled = ['-DNTVDM_USE_CCACHE=ON', '-DNTVDM_CCACHE_EXECUTABLE=' + executable];
     try {
         const rejected = configure(path.join(scratch, 'outside-ninja'));
@@ -148,7 +148,7 @@ if (!cleanupOnly) {
     const cache = path.join(repo, 'build/.ninja/dos-observation-contract');
     const compile = (name, value) => spawnSync(cmake, ['-DFIXTURE_BUILD=' + cache,
         '-DFIXTURE_TARGET=' + name, ...(value === undefined ? [] : ['-DPROBE_VALUE=' + value]), '-P', path.join(repo, 'tools/build/BuildFixtureGraph.cmake')],
-        { encoding: 'utf8', windowsHide: true, timeout: 30000 });
+        { encoding: 'utf8', timeout: 30000 });
     const serial = path.join(cache, 'guest-probes/serial-discovery/S45VCD.COM');
     const remote = path.join(cache, 'guest-probes/remote/RAPTEST.COM');
     const serialBuild = compile('serial-discovery', 511);

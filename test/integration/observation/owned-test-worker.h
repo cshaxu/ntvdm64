@@ -2,6 +2,7 @@
 #ifndef NTVDM_TEST_OWNED_WORKER_H
 #define NTVDM_TEST_OWNED_WORKER_H
 #include <windows.h>
+#include "observer-temp.h"
 #include <tlhelp32.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -11,13 +12,11 @@
 static BOOL test_worker_path(const wchar_t *file)
 {
     wchar_t marker[MAX_PATH];
-    const wchar_t prefix[] = L"Z:\\ntvdm64\\";
-    const size_t length = _countof(prefix) - 1;
-    const size_t stage_length = length + 1;
+    const wchar_t suffix[] = L"\\system32\\ntvdm.exe";
     DWORD attributes;
-    if (_wcsnicmp(file, prefix, length) || wcslen(file) < stage_length ||
-        wcsspn(file + length, L"0123456789ABCDEFabcdef") != 1 ||
-        _wcsicmp(file + stage_length, L"\\system32\\ntvdm.exe")) return FALSE;
+    if (!observer_stage_path(file, suffix)) return FALSE;
+    const size_t stage_length = wcslen(file) - wcslen(suffix);
+    if (stage_length + _countof(L"\\.ntvdm64-test-stage.json") > _countof(marker)) return FALSE;
     swprintf_s(marker, _countof(marker), L"%.*ls\\.ntvdm64-test-stage.json", (int)stage_length, file);
     attributes = GetFileAttributesW(marker);
     return attributes != INVALID_FILE_ATTRIBUTES &&

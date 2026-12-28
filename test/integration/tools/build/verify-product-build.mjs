@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { execFileSync } from '../../../support/integration-process.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { buildFixture, fixtureOptions, freshEvidence, hashFile, repo, runOwned } from '../../../support/fixture-process.mjs';
@@ -32,10 +32,10 @@ function softpcProfile() {
         const ninja = /^CMAKE_MAKE_PROGRAM:[^=]+=(.+)$/m.exec(cache)?.[1].trim();
         assert(ninja, 'Missing Ninja executable in ' + build);
         const commands = execFileSync(ninja, ['-t', 'commands', target], {
-            cwd: build, encoding: 'utf8', timeout: 30000, windowsHide: true, maxBuffer: 64 * 1024 * 1024
+            cwd: build, encoding: 'utf8', timeout: 30000, maxBuffer: 64 * 1024 * 1024
         });
         const query = file => execFileSync(ninja, ['-t', 'query', file],
-            { cwd: build, encoding: 'utf8', timeout: 10000, windowsHide: true });
+            { cwd: build, encoding: 'utf8', timeout: 10000 });
         for (const command of commands.split(/\r?\n/)) {
             if (!/\bcl\.exe"?\s+(?:[/\-]\w|@)/i.test(command)) continue;
             const match = /("[^"]+\.(?:c|cpp|cxx)"|\S+\.(?:c|cpp|cxx))\s*$/i.exec(command);

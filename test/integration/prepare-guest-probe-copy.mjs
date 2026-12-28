@@ -1,8 +1,8 @@
 import { withPhysicalRuntimeStage } from './observation/runtime-package.mjs';
 import {retireCopiedDrivers} from './setup/stage-win9x.mjs';
 import assert from 'node:assert/strict';
-import { claim, identity } from '../support/output-path.mjs';
-import { spawnSync } from 'node:child_process';
+import { claim, identity, shortPattern, shortSlot } from '../support/output-path.mjs';
+import { spawnSync } from '../support/integration-process.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -13,7 +13,7 @@ const targets = ['PATCH/MLTITASK.386', 'PATCH/INSIGNIA.386', 'PATCH/INTS.386', '
 
 function discoverRoot(version, root, evidence) {
     const result = spawnSync(winpath, ['discover', version, root], {
-        windowsHide: true, encoding: 'utf8', timeout: 30000,
+        encoding: 'utf8', timeout: 30000,
     });
     if (result.error) throw result.error;
     if (evidence) fs.writeFileSync(evidence, result.stdout + result.stderr, { flag: 'wx' });
@@ -44,7 +44,7 @@ const guestTemp = () => shortRoot() + path.sep;
 
 export const defaultGuestInstallRoots = Object.freeze({ '30': 'O:/W30', '31': 'O:/W31', '95': 'O:/W95C/WINDOWS', '98': 'O:/W98C/WINDOWS', 'me': 'O:/WMEC/WINDOWS' });
 
-export const mappedInstall = /^Z:\\ntvdm64\\w(?:95|98|me)c[0-9a-z]{0,2}\\WINDOWS$/i;
+export const mappedInstall = new RegExp(String.raw`^${shortPattern}\\w(?:95|98|me)c[0-9a-z]{0,2}\\WINDOWS$`, 'i');
 
 export function guestWindowsPath(install) {
     return mappedInstall.test(install) ? 'C:\\WINDOWS' : install;
@@ -52,7 +52,7 @@ export function guestWindowsPath(install) {
 
 export function mapGuestDrive(stage, install) {
     if (!mappedInstall.test(install)) return;
-    assert.match(stage, /^Z:\\ntvdm64\\[0-9a-f]$/i);
+    assert.match(stage, shortSlot);
     const ini = path.join(stage, 'ntvdm64.ini');
     const drive = path.dirname(install);
     if (!fs.existsSync(ini)) fs.writeFileSync(ini, '[Drives]\r\nC=' + drive + '\r\n', {flag: 'wx'});
@@ -187,7 +187,7 @@ export function removeGuestProbeCopy(destination, task, source) {
     checkOwner();
     const users = spawnSync(path.join(process.env.SystemRoot, 'System32/cscript.exe'),
         ['//NoLogo', path.join(repo, 'test/integration/observation/find-guest-copy-users.js'), root, String(process.pid), String(process.ppid)],
-        { encoding: 'utf8', windowsHide: true, timeout: 10000 });
+        { encoding: 'utf8', timeout: 10000 });
     if (users.error) throw users.error;
     assert.equal(users.status, 0, 'Guest process lookup failed: ' + users.stderr.trim());
     assert(!users.stdout.trim(), 'Guest copy is still in use: ' + users.stdout.trim());

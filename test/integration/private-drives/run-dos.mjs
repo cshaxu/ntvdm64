@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { spawnSync, privateDesktop, observerJob } from '../../support/integration-process.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -49,7 +49,7 @@ function hostDrive(letter) {
 }
 
 function currentSubst() {
-    const result = spawnSync(subst, [], { windowsHide: true, encoding: 'utf8', timeout: 5000 });
+    const result = spawnSync(subst, [], { encoding: 'utf8', timeout: 5000 });
     if (result.error) throw result.error;
     assert.equal(result.status, 0, 'Could not query SUBST ownership');
     const entries = new Map();
@@ -150,7 +150,7 @@ export async function runPrivateDos(input, session) {
             const driveFile = name => path.join(drive, name);
             const has = name => fs.existsSync(driveFile(name));
             const copy = (name, to = name) => fs.copyFileSync(driveFile(name), out(to));
-            const env = { ...process.env, MVDM_OBSERVER_PRIVATE_DESKTOP: '1' };
+            const env = { ...process.env, ...privateDesktop };
             for (const name of Object.keys(env)) if (name.toUpperCase() === 'PATH') delete env[name];
             env.PATH = binary + ';' + system;
             let otherRoot;
@@ -266,7 +266,7 @@ export async function runPrivateDos(input, session) {
                 }
                 let sourcePatch;
                 if (SetupPayload) {
-                    env.MVDM_OBSERVER_OWN_JOB = '1';
+                    Object.assign(env, observerJob);
                     assert.equal(fs.realpathSync(SetupPayload).toLowerCase(), fs.realpathSync(path.join(repo, 'assets/release')).toLowerCase(), 'APPLY uses assets/release');
                     fs.writeFileSync(out('apply.input.txt'), driveFile('SETUPIN') + '\r\n');
                     await cmdScript('tools/win95-setup/APPLY.CMD', [], 'apply', 120000, out('apply.input.txt'));

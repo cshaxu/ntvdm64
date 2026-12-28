@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { execFileSync } from '../../../support/integration-process.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -50,7 +50,7 @@ assert.deepEqual(providers.map(file => file.split('/src/compat/')[1]).sort(),
 const dependencies = new Map();
 let current;
 const records = execFileSync('ninja', ['-C', root, '-t', 'deps'], {
-    encoding: 'utf8', windowsHide: true, maxBuffer: 64 * 1024 * 1024
+    encoding: 'utf8', maxBuffer: 64 * 1024 * 1024
 });
 for (const row of records.replaceAll('\\', '/').split(/\r?\n/)) {
     if (!row.startsWith(' ')) {

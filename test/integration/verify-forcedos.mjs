@@ -1,3 +1,4 @@
+import { privateDesktop } from '../support/integration-process.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -41,7 +42,7 @@ async function observe(mode, ansi, out, stage, binary) {
     const report = path.join(out, 'observer.txt');
     const guest = path.join(tests, 'GENPROBE.BIN');
     const env = { ...process.env, TEMP: stage, TMP: stage, PATH: binary + ';' + path.join(process.env.SystemRoot, 'System32'),
-        MVDM_OBSERVER_PRIVATE_DESKTOP: '1' };
+        ...privateDesktop };
     saveRuntimeManifest(stage, path.join(out, 'manifest.json'));
     const result = await runOwned(observer, [path.join(binary, 'run16.exe'), tests, report, '--wait',
         path.join(tests, 'PARENT.EXE'), target, flags, output, api, '--observation-timeout-ms', '30000'],

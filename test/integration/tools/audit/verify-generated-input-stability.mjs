@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { spawnSync } from '../../../support/integration-process.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fixtureOptions, hashFile, repo } from '../../../support/fixture-process.mjs';
@@ -45,7 +45,7 @@ for (let iteration = 0; iteration < 2; ++iteration) {
     for (const [file, wanted] of before) assert.deepEqual(fingerprint(file), wanted, 'Unchanged file rewritten: ' + file);
     for (const [directory, ...names] of products) {
         const plan = spawnSync(NinjaExecutable, ['-C', path.join(native, directory), '-n', ...names], {
-            cwd: repo, encoding: 'utf8', windowsHide: true
+            cwd: repo, encoding: 'utf8'
         });
         if (plan.error) throw plan.error;
         assert.equal(plan.status, 0, plan.stderr);

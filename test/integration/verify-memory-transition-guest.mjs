@@ -1,3 +1,4 @@
+import { privateDesktop } from '../support/integration-process.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -126,7 +127,7 @@ async function run(session, names, out, dosOnly) {
         else if (name !== 'ems-call') args.push('/c', image);
         args.push('--observation-timeout-ms', '25000');
         const env = { ...baseEnv, PATH: binary + ';' + baseEnv.PATH, TEMP: stage, TMP: stage,
-            MVDM_OBSERVER_PRIVATE_DESKTOP: '1', MVDM_OBSERVER_INITIAL_GEOMETRY: batch ? '80,50' : '80,30' };
+            ...privateDesktop, MVDM_OBSERVER_INITIAL_GEOMETRY: batch ? '80,50' : '80,30' };
         if (tsr) env.MVDM_OBSERVER_MILESTONE_INPUT = '1';
         const result = await runOwned(observer, args, { env, stdout: report + '.stdout', stderr: report + '.stderr', timeout: 35000 });
         writeJson(path.join(out, 'observer-process.json'), result);

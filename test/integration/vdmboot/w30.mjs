@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { execFileSync } from 'node:child_process';
+import { execFileSync } from '../../support/integration-process.mjs';
 import { hashFile, repo } from '../../support/fixture-process.mjs';
 
 function verifyInstallation(c, logs) {
@@ -19,7 +19,7 @@ function verifyInstallation(c, logs) {
         assert.equal(hashFile(path.join(system, file)), hashFile(path.join(repo,'assets/release',file)),file);
     for (const file of ['KERNEL.EXE','KRNL286.EXE','KRNL386.EXE','WIN386.EXE','DOSX.EXE']) {
         const original = path.join(logs, file);
-        execFileSync('expand.exe',[path.join(kit,file),original],{windowsHide:true});
+        execFileSync('expand.exe',[path.join(kit,file),original]);
         assert.equal(hashFile(path.join(system,file)),hashFile(original),file);
         fs.unlinkSync(original);
     }

@@ -33,6 +33,7 @@ static int run_on_private_desktop(void)
     if(!GetModuleFileNameA(NULL,image,sizeof(image))) { CloseDesktop(desktop);return (int)GetLastError(); }
     sprintf_s(command,sizeof(command),"\"%s\"",image);
     start.lpDesktop=name;
+    start.dwFlags=STARTF_USESHOWWINDOW;start.wShowWindow=SW_HIDE;
     if(CreateProcessA(NULL,command,NULL,NULL,FALSE,CREATE_NEW_CONSOLE,NULL,NULL,&start,&child)) {
         if(WaitForSingleObject(child.hProcess,120000)==WAIT_OBJECT_0)
             GetExitCodeProcess(child.hProcess,&code);

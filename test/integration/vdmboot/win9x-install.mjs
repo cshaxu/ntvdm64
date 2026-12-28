@@ -1,10 +1,11 @@
+import { shortPattern } from '../../support/output-path.mjs';
 import { prepareSound, installSound } from './win95-sound.mjs';
 import { prepareLfnPair, pairDone } from './lfn-pair.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, ownedDesktop } from '../../support/integration-process.mjs';
 import { setTimeout as delay } from 'node:timers/promises';
 import { fixtureOptions, hashFile, repo, runOwned, withEvidence, writeJson } from '../../support/fixture-process.mjs';
 import { requirePrivateDesktop, runtimePackageUsers, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
@@ -19,7 +20,7 @@ const observer = fs.realpathSync(Observer), tools = path.dirname(observer);
 const release = path.join(repo,'assets/release');
 
 function preparePair(c, base, logs) {
-    assert(Installed && Version==='95' && /^Z:\\ntvdm64\\[0-9a-f]\\BOOT$/i.test(base));
+    assert(Installed && Version==='95' && new RegExp(String.raw`^${shortPattern}\\[0-9a-f]\\BOOT$`, 'i').test(base));
     const system=path.join(c,'WINDOWS','SYSTEM');
     for(const [dir,file] of [['insignia','INSIGNIA.386'],['w9xlfn','W9XLFN.386']])
         fs.copyFileSync(path.join(BootRoot||release,...(BootRoot?[dir]:[]),file),path.join(system,file));
@@ -34,7 +35,6 @@ function preparePair(c, base, logs) {
     if(!/^device=W9XLFN\.386\r?$/im.test(fs.readFileSync(path.join(c,'WINDOWS/SYSTEM.INI'),'latin1')))
         update('WINDOWS/SYSTEM.INI',/^device=MLTITASK\.386\r?$/im,'device=MLTITASK.386\r\ndevice=W9XLFN.386\r');
     update('WINDOWS/WIN.INI',/^run=\r?$/im,'run=C:\\A.COM C:\\B.COM\r');
-    fs.appendFileSync(path.join(c,'CONFIG.SYS'),'\r\nLASTDRIVE=O\r\n');
     prepareLfnPair(c,base);
 }
 
@@ -82,6 +82,7 @@ await withEvidence('win9x',RunRoot,async logs=>{
             fs.copyFileSync(source,path.join(cwd,name));
         }
         prepare(c);
+        if(SoundInstall||LfnPair)fs.appendFileSync(path.join(c,'CONFIG.SYS'),'\r\nLASTDRIVE='+cwd[0].toUpperCase()+'\r\n');
         if(SoundInstall)prepareSound(c,cwd,addon);
         if(LfnPair)preparePair(c,cwd,logs);
         if(LfnPair)writeJson(path.join(logs,'inputs.json'),Object.fromEntries(
@@ -98,11 +99,11 @@ await withEvidence('win9x',RunRoot,async logs=>{
             'VDMBOOT.COM',c,'--dedicated-console','--observation-timeout-ms','7200000'],{
             cwd,signal:stop.signal,stdout:report+'.out',stderr:report+'.err',timeout:7215000,
             onSpawn:id=>desktop='NTVDMConsoleTest-'+id,
-            env:{...process.env,MVDM_OBSERVER_PRIVATE_DESKTOP:'1',MVDM_OBSERVER_OWN_JOB:'1',
+            env:{...process.env,...ownedDesktop,
                 MVDM_OBSERVER_SERIAL_NTVDM:path.join(bin,'ntvdm.exe')}
         }).finally(()=>done=true);
         const call=(exe,args)=>execFileSync(path.join(tools,exe+'.exe'),args,
-            {windowsHide:true,stdio:'pipe',timeout:5000});
+            {stdio:'pipe',timeout:5000});
         try {
             while (!done) {
                 await delay(1000);

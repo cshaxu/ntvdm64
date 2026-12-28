@@ -1,3 +1,4 @@
+import { ownedDesktop } from '../../support/integration-process.mjs';
 import {selectWin9xCpu} from '../setup/win9x-cpu.mjs';
 import {stageWin9x} from '../setup/stage-win9x.mjs';
 import fs from 'node:fs';
@@ -46,7 +47,7 @@ await withWin9xRuntime(fs.realpathSync(PackageRoot),observer,source,out,run,asyn
  fs.writeFileSync(wrapper,'@echo off\r\nchcp 936 >nul\r\ncall "'+path.join(patch,'WIN.CMD')+'"\r\nexit /b %errorlevel%\r\n','ascii');
  writeJson(path.join(out,'inputs.json'),{source,dependencies,images,compatSha256,lfn:['w9xlfn.386','W9XLFN.DLL'].map(n=>({name:n,sha256:hashFile(path.join(patch,n))})),witness:hashFile(path.join(drive,'JFTLIFE.EXE')),stage,win});
  saveRuntimeManifest(stage,path.join(out,'runtime-manifest.json'));
- const env={SystemRoot:process.env.SystemRoot,ComSpec:process.env.ComSpec,WINDIR:process.env.SystemRoot,PATH:[binary,patch,path.join(process.env.SystemRoot,'System32')].join(';'),TEMP:out,TMP:out,MVDM_OBSERVER_PRIVATE_DESKTOP:'1',MVDM_OBSERVER_OWN_JOB:'1',MVDM_OBSERVER_SERIAL_NTVDM:path.join(binary,'ntvdm.exe')};
+ const env={SystemRoot:process.env.SystemRoot,ComSpec:process.env.ComSpec,WINDIR:process.env.SystemRoot,PATH:[binary,patch,path.join(process.env.SystemRoot,'System32')].join(';'),TEMP:out,TMP:out,...ownedDesktop,MVDM_OBSERVER_SERIAL_NTVDM:path.join(binary,'ntvdm.exe')};
  const args=[process.env.ComSpec,win,path.join(out,'observer.txt'),'/d','/s','/c',wrapper,'--observation-timeout-ms','180000','--observe-console-input-marker','DOSONLY [0=host commands, 1=guest DOS] (default 0):','--observe-console-input-escaped','\\r','--observe-console-input-next-marker','Registry Repair Results','--observe-console-input-next-escaped','\\r'];
  const controller=new AbortController();let finished=false,observed=false;
  const running=runOwned(observer,args,{env,timeout:200000,signal:controller.signal,onSpawn:pid=>writeJson(path.join(out,'run.json'),{pid,args}),stdout:path.join(out,'observer.log'),stderr:path.join(out,'observer.err')}).then(result=>({result}),error=>({error})).finally(()=>{finished=true;});

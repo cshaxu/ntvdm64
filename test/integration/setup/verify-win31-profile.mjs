@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { buildFixture, freshEvidence, hashFile, repo, writeJson } from '../../support/fixture-process.mjs';
+import { shortScratch, buildFixture, freshEvidence, hashFile, repo, writeJson } from '../../support/fixture-process.mjs';
 
 const root = freshEvidence('OutputRoot');
 const names = ['SCHED.COM', 'FULLKEY.COM', 'RUNA.COM', 'RUNB.COM', 'PROMPT.EXE', 'PAIR.EXE', 'SCHEDULE.EXE', 'INTERACT.EXE'];
 const profiles = [];
-for (const [index, install] of ['O:\\tmp\\W31TEST', 'O:\\tmp\\W95 TEST'].entries()) {
+for (const [index, install] of [path.join(shortScratch, 'W31TEST'), path.join(shortScratch, 'W95 TEST')].entries()) {
     const log = path.join(root, 'build-' + index + '.log');
     const args = ['x86', 'win31-profile', install];
     assert.equal((await buildFixture(args, { stdout: log })).exit, 0, 'Profile build failed: ' + log);

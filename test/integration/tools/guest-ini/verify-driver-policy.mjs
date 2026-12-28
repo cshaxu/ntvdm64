@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { spawnSync } from '../../../support/integration-process.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { cmdLine, fixtureOptions, freshEvidence, repo } from '../../../support/fixture-process.mjs';
@@ -26,7 +26,7 @@ function drivers(source, name, action, selection, status = 0) {
     const args = [source, output, tool, action, 'O:\\fixture', selection];
     const result = spawnSync(process.env.ComSpec || 'cmd.exe',
         ['/d', '/v:off', '/s', '/c', cmdLine(policy, args)],
-        { timeout: 30000, windowsHide: true, windowsVerbatimArguments: true });
+        { timeout: 30000, windowsVerbatimArguments: true });
     if (result.error) throw result.error;
     assert.equal(result.status, status, [policy, ...args, result.stderr].join(' '));
     return output;

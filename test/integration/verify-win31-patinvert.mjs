@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { execFileSync } from 'node:child_process';
+import { execFileSync } from '../support/integration-process.mjs';
 import { hashFile, repo, writeJson } from '../support/fixture-process.mjs';
 
 // Only the isolated DOS disk gets the Mini-Windows VGA variant.
@@ -10,7 +10,7 @@ export function prepareMiniVga(windows, logs, ini) {
     assert.equal(hashFile(input), '53312ED013BDA513C74E33659F4EE7D1B4F2B1CF1A06AED672432A8FBC4A820A');
     fs.copyFileSync(input, path.join(windows, 'SYSTEM/VGAMINI.DRV'), fs.constants.COPYFILE_EXCL);
     const before = path.join(windows, 'SYSTEM.INI'), after = path.join(logs, 'mini-system.ini');
-    execFileSync(ini, [before, after, 'set', 'boot', 'display.drv', 'VGAMINI.DRV'], {windowsHide:true, timeout:30000});
+    execFileSync(ini, [before, after, 'set', 'boot', 'display.drv', 'VGAMINI.DRV'], {timeout:30000});
     fs.copyFileSync(after, before);
 }
 

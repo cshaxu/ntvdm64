@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { performance } from 'node:perf_hooks';
 import { setTimeout as delay } from 'node:timers/promises';
-import { execFileSync } from "node:child_process";
+import { execFileSync, ownedDesktop } from "../../support/integration-process.mjs";
 import { buildOwnedPath, cmdLine, fixtureOptions, hashFile, repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
 import { compareStartup, referenceLevels, verifyStartup } from '../audio-output/startup-levels.mjs';
 import { reuseDesktopPreflight, requirePrivateDesktop, runtimeWorkerPid, runtimePackageUsers, saveRuntimeManifest, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
@@ -128,11 +128,10 @@ async function bootEditors(stage,binary) {
             fs.copyFileSync(addon(id+'.386'),path.join(driverDir,id+'.386'));
         }
         if(version==='95'){
-            const ini=path.join(win,'SYSTEM.INI'), config=path.join(c,'CONFIG.SYS');
+            const ini=path.join(win,'SYSTEM.INI');
             const base=read(ini).replace(/^device=W9X(?:TIMER|LFN)\.386\r?\n/gim,'');
             fs.writeFileSync(ini,base.replace(/^device=INSIGNIA\.386\r?$/im,
                 'device=W9XTIMER.386\r\ndevice=W9XLFN.386\r\ndevice=INSIGNIA.386\r'),'latin1');
-            if(!/^LASTDRIVE=O\r?$/im.test(read(config)))fs.appendFileSync(config,'\r\nLASTDRIVE=O\r\n');
         }
         if(version==='me'){
             // The DBT47 research disk has two obsolete probe commands. Never send output back to it.
@@ -161,7 +160,12 @@ async function bootEditors(stage,binary) {
             '--close-on-exit','--w386-flags','0x21002','--min-memory','128','--max-memory','640']);
     }
     const config=path.join(c,'CONFIG.SYS'), ini=path.join(win,'WIN.INI');
-    if(!boot9x)fs.writeFileSync(config,read(config).replace(/LASTDRIVE=C/i,'LASTDRIVE='+dest[0].toUpperCase()),'latin1');
+    // The DOS prompts use the staged PATCH directory and the installed O:\WINNT editors.
+    const drive=dest[0].toUpperCase(), required=drive>'O'?drive:'O';
+    const settings=read(config);
+    const updated=settings.replace(/^LASTDRIVE=([A-Z])/gim,(line,letter)=>letter.toUpperCase()<required?'LASTDRIVE='+required:line);
+    if(updated!==settings)fs.writeFileSync(config,updated,'latin1');
+    if(!/^LASTDRIVE=/im.test(settings))fs.appendFileSync(config,'\r\nLASTDRIVE='+required+'\r\n');
     const grid=version==='31'&&await prepareEditorGrid(pkg,observer,dest,win,task);
     const prompts=boot9x&&version!=='95'?'C:\\WINDOWS\\A.PIF C:\\WINDOWS\\B.PIF':'';
     fs.writeFileSync(ini,read(ini).replace(/^load=.*/im,'load='+prompts)
@@ -240,7 +244,7 @@ async function play(stage,binary,cwd,logos,win3) {
         MVDM_COMPLETION_COUNT:patch('DONE.BIN'),MVDM_PROMPT_READERS:patch('READERS.BIN'),
         MVDM_SCREEN_TRACE:out('screens.txt'),MVDM_EDITORS_READY:patch('EDITORS.BIN'),
         MVDM_REAL_COMMAND:'1',MVDM_CONTINUATION_TRACE:out('trace.txt'),
-        MVDM_OBSERVER_SERIAL_NTVDM:path.join(binary,'ntvdm.exe'),MVDM_OBSERVER_PRIVATE_DESKTOP:'1',MVDM_OBSERVER_OWN_JOB:'1'});
+        MVDM_OBSERVER_SERIAL_NTVDM:path.join(binary,'ntvdm.exe'),...ownedDesktop});
     if(guestInput) env.MVDM_OBSERVER_CAPTURE_WINDOW='1';
     const timeout=boot9x?480000:win3?720000:matrix?300000:fullscreen||keyboard?180000:90000, report=log('observer.txt');
     const controller=new AbortController();

@@ -1,3 +1,4 @@
+import { ownedDesktop } from '../support/integration-process.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -29,7 +30,7 @@ await withPhysicalRuntimeStage(PackageRoot, observer, async (root, binary) => {
     const env = Object.fromEntries(Object.entries(process.env).filter(([key]) =>
         !/^(MVDM_OBSERVER_|PATH$|MVDM_S34_TRACE_PATH$)/i.test(key)));
     Object.assign(env, { PATH: [binary, path.join(process.env.SystemRoot, 'System32'), process.env.SystemRoot].join(';'),
-        MVDM_OBSERVER_PRIVATE_DESKTOP: '1', MVDM_OBSERVER_OWN_JOB: '1' });
+        ...ownedDesktop });
     if (TraceHandoff === '1') env.MVDM_S34_TRACE_PATH = path.join(out, 'handoff.txt');
     const report = path.join(out, 'observer.txt');
     try {

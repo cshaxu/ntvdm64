@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, privateDesktop } from '../support/integration-process.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -87,7 +87,7 @@ try {
     assert.equal(integrity, 'S-1-16-8192', 'Require desktop-capable medium token');
     const script = fileURLToPath(import.meta.url);
     writeJson(file('runner-context.json'), { pid: process.pid, host: process.execPath, integrity, script_sha256: hashFile(script) });
-    const assembler = execFileSync('where.exe', ['nasm.exe'], { windowsHide: true, encoding: 'utf8', timeout: 10000 }).split(/\r?\n/)[0];
+    const assembler = execFileSync('where.exe', ['nasm.exe'], { encoding: 'utf8', timeout: 10000 }).split(/\r?\n/)[0];
     const built = await buildFixture(['x86', 'win16-probes'], { stdout: file('assemble.out'), stderr: file('assemble.err') });
     assert.equal(built.exit, 0, 'DDEML guest probe build failed');
     await run('prepare', cmd, ['/d', '/v:off', '/s', '/c', cmdLine(path.join(repo, 'test/integration/setup/prepare-test-inputs.cmd'),
@@ -102,7 +102,7 @@ try {
         saveRuntimeManifest(stage, file('manifest.json'));
         receipt('runtime-inputs.csv', fs.readdirSync(binary, { withFileTypes: true }).filter(entry => entry.isFile())
             .map(entry => path.join(binary, entry.name)));
-        const env = { ...user, TEMP: stage, TMP: stage, MVDM_OBSERVER_PRIVATE_DESKTOP: '1',
+        const env = { ...user, TEMP: stage, TMP: stage, ...privateDesktop,
             MVDM_WOW_DISPATCH_TRACE_PATH: file('dispatch.txt'), MVDM_WOW_WINDOW_TRACE_PATH: file('windows.txt') };
         try {
             await run('observer', observer, [path.join(binary, 'run16.exe'), tests, file('observer.txt'), '--wait',

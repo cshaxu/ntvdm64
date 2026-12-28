@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { execFileSync } from 'node:child_process';
+import { execFileSync } from '../../support/integration-process.mjs';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { buildOwnedPath, fixtureOptions, hashFile, repo } from '../../support/fixture-process.mjs';
@@ -180,7 +180,7 @@ function sourceIdentity(stem) {
     const file = ccpu + '/' + stem + '.c';
     const source = fs.readFileSync(path.join(repo, 'src/mvdm-host', file));
     const original = execFileSync('git', ['-C', XpRoot ?? 'O:/repos.external/winxpscodes', 'cat-file', 'blob',
-        xpRevision + ':Source/XPSP1/NT/base/mvdm/' + file], { windowsHide: true, timeout: 10000 });
+        xpRevision + ':Source/XPSP1/NT/base/mvdm/' + file], { timeout: 10000 });
     let expected = original;
     if (stem === 'lidt' || stem === 'sidt') {
         const old = '#else\n   (op1)\n   IU32 op1[2];\n#endif';

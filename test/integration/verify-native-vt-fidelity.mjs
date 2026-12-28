@@ -1,3 +1,4 @@
+import { ownedDesktop } from '../support/integration-process.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -11,7 +12,7 @@ requirePrivateDesktop(observer, path.join(out, 'environment.txt'));
 const scratch = path.join(out, 'tmp');
 fs.mkdirSync(scratch);
 const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^(MVDM_OBSERVER_|TEMP$|TMP$)/i.test(key)));
-Object.assign(env, { TEMP: scratch, TMP: scratch, MVDM_OBSERVER_PRIVATE_DESKTOP: '1', MVDM_OBSERVER_OWN_JOB: '1' });
+Object.assign(env, { TEMP: scratch, TMP: scratch, ...ownedDesktop });
 const logs = (name, timeout) => ({ env, timeout, stdout: path.join(out, name + '.stdout'), stderr: path.join(out, name + '.stderr') });
 
 const builds = [];

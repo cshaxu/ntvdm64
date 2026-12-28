@@ -1,12 +1,15 @@
 @echo off
-setlocal
+setlocal EnableExtensions DisableDelayedExpansion
+call "%~dp0..\..\..\tools\build\select-cmake.cmd" || exit /b 2
+set "fixtures=%NTVDM_TEMP%\private-drives"
+node "%~dp0..\..\support\output-path.mjs" output "%fixtures%" || exit /b 2
 call tools\build-fixtures.cmd x86 drive-retire
 if errorlevel 1 exit /b %errorlevel%
-nasm -f obj test\integration\ntvdm64-386\retire-vm.asm -o Z:\ntvdm64\private-drives\retire.obj
+nasm -f obj test\integration\ntvdm64-386\retire-vm.asm -o "%fixtures%\retire.obj"
 if errorlevel 1 exit /b %errorlevel%
-copy /y test\integration\private-drives\retire-vm.lnk Z:\ntvdm64\private-drives\retire.lnk >nul
+copy /y test\integration\private-drives\retire-vm.lnk "%fixtures%\retire.lnk" >nul
 if errorlevel 1 exit /b %errorlevel%
-pushd Z:\ntvdm64\private-drives
+pushd "%fixtures%" || exit /b 2
 ..\.tools\openwatcom\binnt64\wlink.exe @retire.lnk
 set "retire_build_result=%errorlevel%"
 popd

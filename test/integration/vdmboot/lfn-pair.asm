@@ -61,7 +61,8 @@ mov dx,peer
 mov ax,4300h
 int 21h
 jc .wait
-mov dl,14
+%substr base_drive BASE 1
+mov dl,(base_drive & 0dfh)-'A'
 mov ah,0eh
 int 21h
 mov di,results
@@ -112,7 +113,8 @@ mov dx,prompt
 mov ah,3bh
 int 21h
 jc failed
-mov dl,14
+%substr prompt_drive PROMPT 1
+mov dl,(prompt_drive & 0dfh)-'A'
 mov ah,0eh
 int 21h
 %endif
@@ -181,14 +183,14 @@ done db 'C:\',SELF,'.END',0
 local db 'C:\V',SELF,0
 remote db BASE,'\V',SELF,0
 bare db 'Directory check.txt',0
-f0 db 'O:OWN.TXT',0
-f1 db 'O:FilenameBeyond83.txt',0
-f2 db 'O:Directory check.txt',0
+f0 db base_drive,':OWN.TXT',0
+f1 db base_drive,':FilenameBeyond83.txt',0
+f2 db base_drive,':Directory check.txt',0
 f3 db BASE,'\V',SELF,'\Directory check.txt',0
-f4 db 'O:',0d6h,0d0h,0ceh,0c4h,' filename.txt',0
-f5 db 'O:Long Subdirectory\Directory check.txt',0
+f4 db base_drive,':',0d6h,0d0h,0ceh,0c4h,' filename.txt',0
+f5 db base_drive,':Long Subdirectory\Directory check.txt',0
 f6 db 'C:Directory check.txt',0
-missing db 'O:Filename Missing.txt',0
+missing db base_drive,':Filename Missing.txt',0
 owner db SELF
 vm dw 0
 page dw 0

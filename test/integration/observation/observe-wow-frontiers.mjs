@@ -1,5 +1,6 @@
+import { shortSlot } from '../../support/output-path.mjs';
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { spawnSync, privateDesktop, observerJob } from '../../support/integration-process.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
@@ -35,7 +36,7 @@ if (!visible) requirePrivateDesktop(observer, prefix + '-environment.txt');
 
 function snapshot(worker, launcher, binary) {
     const args = visible ? [worker] : [worker, 'NTVDMConsoleTest-' + launcher];
-    const result = spawnSync(windowObserver, args, { windowsHide: true, encoding: 'utf8', timeout: 8000, maxBuffer: 4 * 1024 * 1024 });
+    const result = spawnSync(windowObserver, args, { encoding: 'utf8', timeout: 8000, maxBuffer: 4 * 1024 * 1024 });
     if (result.error) throw result.error;
     assert.equal(result.status, 0, 'Window observation failed');
     const expectedImage = path.join(binary, 'ntvdm.exe').toLowerCase();
@@ -69,8 +70,8 @@ async function observeGuest(stage, binary, guest) {
     const env = { ...process.env, PATH: binary + ';' + path.join(process.env.SystemRoot, 'System32') };
     delete env.MVDM_OBSERVER_PRIVATE_DESKTOP;
     delete env.MVDM_OBSERVER_POST_EXIT_MS;
-    if (!visible) env.MVDM_OBSERVER_PRIVATE_DESKTOP = '1';
-    env.MVDM_OBSERVER_OWN_JOB = '1';
+    if (!visible) Object.assign(env, privateDesktop);
+    Object.assign(env, observerJob);
     if (Number(PostExitObservationMs)) env.MVDM_OBSERVER_POST_EXIT_MS = PostExitObservationMs;
     const args = [path.join(binary, 'run16.exe'), stage, report];
     if (WaitTarget === '1') args.push('--wait');
@@ -115,7 +116,7 @@ async function observeGuest(stage, binary, guest) {
     }
 }
 
-const owned = /^Z:\\ntvdm64\\[0-9a-f]$/i.test(source);
+const owned = shortSlot.test(source);
 if (owned) {
     const marker = JSON.parse(fs.readFileSync(path.join(source, '.ntvdm64-test-stage.json'), 'utf8'));
     const stage = { root: source, source: marker.source };

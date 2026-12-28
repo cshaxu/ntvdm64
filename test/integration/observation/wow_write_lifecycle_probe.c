@@ -1,6 +1,7 @@
 /* Private-desktop WRITE edit, save, close and restart witness. */
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
+#include "observer-desktop.h"
 #include <tlhelp32.h>
 #include <stdio.h>
 #include <wchar.h>
@@ -175,7 +176,9 @@ static BOOL run_write_round(HDESK desktop, LPCWSTR desktop_name,
     startup.lpDesktop = (LPWSTR)desktop_name;
     ZeroMemory(&process, sizeof(process));
     launch = GetTickCount64();
-    if (!CreateProcessW(image, command, NULL, NULL, FALSE, 0, NULL, runtime,
+    /* This controller may be unattached. Suppress only the CUI launcher
+     * console, leaving WRITE's actual window show state untouched. */
+    if (!CreateProcessW(image, command, NULL, NULL, FALSE, CREATE_NO_WINDOW, NULL, runtime,
             &startup, &process)) return FALSE;
     CloseHandle(process.hThread);
     deadline = GetTickCount64() + 20000;
@@ -216,7 +219,7 @@ done:
 
 int wmain(int argc, WCHAR **argv)
 {
-    WCHAR desktop_name[96];
+    WCHAR desktop_name[MAX_PATH];
     HDESK desktop;
     BOOL result;
     if (argc != 2 || !argv[1][0] ||
@@ -225,7 +228,8 @@ int wmain(int argc, WCHAR **argv)
         return ERROR_INVALID_PARAMETER;
     desktop = CreateDesktopW(desktop_name, NULL, NULL, 0, GENERIC_ALL, NULL);
     if (!desktop) return (int)GetLastError();
-    result = run_write_round(desktop, desktop_name, argv[1], 1) &&
+    result = observer_desktop_path_w(desktop, desktop_name) &&
+        run_write_round(desktop, desktop_name, argv[1], 1) &&
         run_write_round(desktop, desktop_name, argv[1], 2);
     CloseDesktop(desktop);
     return result ? 0 : 1;

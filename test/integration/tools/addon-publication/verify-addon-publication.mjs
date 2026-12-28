@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
+import { spawn } from '../../../support/integration-process.mjs';
 import { once } from 'node:events';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -171,7 +171,7 @@ const lockBuild = await buildFixture(['x64', 'addon-publication-file-lock'], { s
 assert.equal(lockBuild.exit, 0, 'Native file lock fixture failed to build');
 const locker = path.join(repo, 'build/.ninja/fixtures-x64/addon-publication-file-lock.exe');
 async function withReadLock(file, action) {
-    const child = spawn(locker, [file], { windowsHide: true, stdio: ['pipe','pipe','ignore'] });
+    const child = spawn(locker, [file], { stdio: ['pipe','pipe','ignore'] });
     const closed = once(child, 'close');
     let timer;
     try {

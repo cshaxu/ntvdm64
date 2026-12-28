@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
+import { spawn, ownedDesktop } from '../support/integration-process.mjs';
 import { rpcFixtureCases as cases } from './ntsrv/service-fixture-cases.mjs';
 import { once } from 'node:events';
 import fs from 'node:fs';
@@ -55,10 +55,10 @@ for (const [name, fixture] of Object.entries(cases)) {
 
     let service;
     let serviceExit;
-    const env = { ...process.env, MVDM_OBSERVER_PRIVATE_DESKTOP: '1', MVDM_OBSERVER_OWN_JOB: '1' };
+    const env = { ...process.env, ...ownedDesktop };
     try {
         if (fixture === 'base-client-rpc-first-test.exe') {
-            service = spawn(broker, ['--id=' + process.pid], { windowsHide: true, stdio: 'ignore' });
+            service = spawn(broker, ['--id=' + process.pid], { stdio: 'ignore' });
             serviceExit = once(service, 'exit', { signal: AbortSignal.timeout(65000) });
             serviceExit.catch(() => {});
             await once(service, 'spawn');

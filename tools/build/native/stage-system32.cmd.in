@@ -1,6 +1,7 @@
 @echo off
 setlocal EnableExtensions DisableDelayedExpansion
 set "repo=@NTVDM_STAGE_REPO@"
+call "%repo%\tools\build\select-cmake.cmd" || exit /b 2
 set "build=%repo%\build"
 for %%N in (BaselineRoot BuildCache Wow32 OutputRoot Vcdex NativeHook NativeHook64 NativeFrontend NativeMonitor NativeLauncher NativeService NativeWorker DiagnosticNtvdm) do set "%%N="
 set "owned="
@@ -169,7 +170,7 @@ for %%I in ("%~1") do set "walk=%%~fI"
 :walk
 for %%I in ("%walk%\..") do set "parent=%%~fI"
 if /i "%parent%"=="%build%\.ninja" exit /b 0
-if /i "%parent%"=="Z:\ntvdm64\current" exit /b 0
+if /i "%parent%"=="%NTVDM_TEMP%\current" exit /b 0
 if /i "%parent%"=="%walk%" exit /b 1
 set "walk=%parent%"
 goto walk

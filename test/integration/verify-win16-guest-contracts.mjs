@@ -1,3 +1,4 @@
+import { ownedDesktop } from '../support/integration-process.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -120,7 +121,7 @@ try {
         writeJson(file('inputs.json'), hashes);
 
         const env = { ...process.env, TEMP: stage, TMP: stage, PATH: binary + ';' + path.join(process.env.SystemRoot, 'System32'),
-            MVDM_OBSERVER_PRIVATE_DESKTOP: '1', MVDM_OBSERVER_OWN_JOB: '1' };
+            ...ownedDesktop };
         if (trace) env.MVDM_WOW_WINDOW_TRACE_PATH = file('lifetime.txt');
         const observedArgs = [path.join(binary, 'run16.exe'), tests, file('observer.txt'), '--wait', path.join(tests, image + '.EXE'),
             '--observation-timeout-ms', name === 'print' ? '40000' : '30000'];

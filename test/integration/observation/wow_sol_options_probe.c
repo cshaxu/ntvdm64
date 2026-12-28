@@ -3,6 +3,7 @@
  * replacement dialog. */
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
+#include "observer-desktop.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -474,6 +475,7 @@ static int probe_active_sol(DWORD pid, HDESK desktop)
  * probe: no foreground activation, SendInput or guest modification. */
 static int run_private_probe(const char *runtime)
 {
+    char target[MAX_PATH];
     char run16[MAX_PATH], sol[MAX_PATH], command[2 * MAX_PATH + 64];
     STARTUPINFOA startup = { sizeof(startup) };
     PROCESS_INFORMATION launcher = {0};
@@ -488,12 +490,12 @@ static int run_private_probe(const char *runtime)
     if (strlen(runtime) + sizeof("\\SOL.EXE") > sizeof(sol)) return 21;
     strcpy_s(sol, sizeof(sol), runtime); strcat_s(sol, sizeof(sol), "\\SOL.EXE");
     sprintf_s(command, sizeof(command), "\"%s\" --id=%lu --wait \"%s\"", run16, GetCurrentProcessId(), sol);
-    /* The child owns a private desktop, so it may create the real visible
-     * application window there.  SW_HIDE is inherited by the WOW child and
-     * would prevent the very Options dialog this probe is meant to witness. */
+    /* SW_SHOWNORMAL is for the WOW application window only. */
     startup.dwFlags = STARTF_USESHOWWINDOW;
     startup.wShowWindow = SW_SHOWNORMAL;
-    if (!CreateProcessA(run16, command, NULL, NULL, FALSE, CREATE_NEW_CONSOLE,
+    if (!observer_desktop_path(desktop, target)) return 21;
+    startup.lpDesktop = target;
+    if (!CreateProcessA(run16, command, NULL, NULL, FALSE, CREATE_NO_WINDOW,
             NULL, runtime, &startup, &launcher)) {
         printf("SOL options: launch failed error=%lu\n", GetLastError());
         return 21;
@@ -605,6 +607,7 @@ static int attach_existing_sol(const char *report, DWORD selected_pid, unsigned 
 
 static int launch_private_probe(const char *runtime, const char *report)
 {
+    char target[MAX_PATH];
     char self[MAX_PATH], desktop_name[96], command[3 * MAX_PATH + 96];
     STARTUPINFOA startup = { sizeof(startup) };
     PROCESS_INFORMATION child = {0};
@@ -617,7 +620,8 @@ static int launch_private_probe(const char *runtime, const char *report)
     if (!desktop) return 25;
     sprintf_s(command, sizeof(command), "\"%s\" child \"%s\" \"%s\"",
         self, runtime, report);
-    startup.lpDesktop = desktop_name;
+    if (!observer_desktop_path(desktop, target)) { CloseDesktop(desktop); return 25; }
+    startup.lpDesktop = target;
     startup.dwFlags = STARTF_USESHOWWINDOW;
     startup.wShowWindow = SW_HIDE;
     if (CreateProcessA(self, command, NULL, NULL, FALSE, CREATE_NEW_CONSOLE,

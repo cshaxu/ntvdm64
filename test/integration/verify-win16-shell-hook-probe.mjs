@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { spawnSync, privateDesktop } from '../support/integration-process.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -59,7 +59,7 @@ if (kind === 'ole-descriptors') {
     const args = [path.join(repo, 'test/integration/verify-guest-audio-output.mjs'), '--package-root', PackageRoot,
         '--observer', Observer, '--build-root', BuildRoot, '--case', kind];
     if (DebugObserver) args.push('--debug-observer', DebugObserver);
-    const result = spawnSync(Node, args, { stdio: 'inherit', windowsHide: true });
+    const result = spawnSync(Node, args, { stdio: 'inherit' });
     if (result.error) throw result.error;
     assert.equal(result.status, 0, 'Guest audio check failed');
 } else await run(kind, clip, ole, BuildRoot);
@@ -149,7 +149,7 @@ async function run(kind, clip, ole, destination) {
             recordInputs(out('runtime-inputs.csv'), fs.readdirSync(binary, { withFileTypes: true })
                 .filter(item => item.isFile()).map(item => path.join(binary, item.name)));
             const env = { ...logon, TEMP: stage, TMP: stage, S44_VDD_TRACE_PATH: out('vdd.txt'),
-                MVDM_OBSERVER_PRIVATE_DESKTOP: '1', MVDM_WOW_WINDOW_TRACE_PATH: out('windows.txt') };
+                ...privateDesktop, MVDM_WOW_WINDOW_TRACE_PATH: out('windows.txt') };
             writeObservationCsv(out('environment-shape.csv'), Object.entries(env).map(([name, value]) =>
                 ({ name, characters: name.length + value.length + 2 })));
             const tests = path.join(stage, 'tests');

@@ -1,6 +1,6 @@
 import { checkedPath } from '../../../support/output-path.mjs';
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { spawnSync } from '../../../support/integration-process.mjs';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -18,7 +18,7 @@ function cmdArgument(value) {
 function checkDestination(entry, destination, code, logfile) {
     const command = '"' + [entry, destination].map(cmdArgument).join(' ') + '"';
     const result = spawnSync(process.env.ComSpec || 'cmd.exe', ['/d', '/v:off', '/s', '/c', command], {
-        cwd: repo, windowsHide: true, windowsVerbatimArguments: true
+        cwd: repo, windowsVerbatimArguments: true
     });
     if (result.error) throw result.error;
     const output = Buffer.concat([result.stdout, result.stderr]);
@@ -28,7 +28,7 @@ function checkDestination(entry, destination, code, logfile) {
 }
 
 function tar(...args) {
-    const result = spawnSync('tar.exe', args, { cwd: repo, windowsHide: true, maxBuffer: 32 * 1024 * 1024 });
+    const result = spawnSync('tar.exe', args, { cwd: repo, maxBuffer: 32 * 1024 * 1024 });
     if (result.error) throw result.error;
     assert.equal(result.status, 0, result.stderr.toString());
     return result.stdout;

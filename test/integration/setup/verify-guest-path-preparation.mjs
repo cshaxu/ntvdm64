@@ -5,9 +5,9 @@ import { shortRoot, cmdLine, fixtureOptions, freshEvidence, hashFile, repo, runO
 
 const { OutputRoot, Destination = path.join(shortRoot(), 'gpr') } = fixtureOptions(['OutputRoot'], ['Destination']);
 const root = freshEvidence('OutputRoot', ['--output-root', path.resolve(repo, OutputRoot)]);
-const dest = path.resolve(Destination);
-assert.equal(path.dirname(dest).toLowerCase(), 'z:\\ntvdm64');
-assert.equal(fs.realpathSync(path.dirname(dest)).toLowerCase(), 'z:\\ntvdm64');
+const dest = path.resolve(Destination), expectedRoot = shortRoot().toLowerCase();
+assert.equal(path.dirname(dest).toLowerCase(), expectedRoot);
+assert.equal(fs.realpathSync(path.dirname(dest)).toLowerCase(), expectedRoot);
 assert(!fs.existsSync(dest), 'Guest probe directory already exists');
 const source = 'O:/w31';
 const ini = path.join(dest, 'test.ini');

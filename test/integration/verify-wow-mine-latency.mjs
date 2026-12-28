@@ -1,3 +1,4 @@
+import { privateDesktop, observerJob } from '../support/integration-process.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -116,8 +117,8 @@ async function observe({ name, stage, bin, logon, latency, sampler, word }) {
     fs.mkdirSync(out);
     const report = path.join(out, 'observer.txt');
     const env = { ...logon };
-    if (installed) env.MVDM_OBSERVER_OWN_JOB = '1';
-    if (name === 'private') env.MVDM_OBSERVER_PRIVATE_DESKTOP = '1';
+    if (installed) Object.assign(env, observerJob);
+    if (name === 'private') Object.assign(env, privateDesktop);
     const prefix = path.join(out, 'mine');
     const owned = new AbortController();
     const processes = [];

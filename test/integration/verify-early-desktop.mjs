@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { gzipSync } from 'node:zlib';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, ownedDesktop } from '../support/integration-process.mjs';
 import { setTimeout as delay } from 'node:timers/promises';
 import { fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
 import { installEarlyWindows } from './tools/setup/early-install.mjs';
@@ -20,7 +20,7 @@ const probes={};
 function call(exe,args) {
     const name=path.basename(exe);
     probes[name]=(probes[name]??0)+1;
-    return execFileSync(path.join(tools,exe+'.exe'),args,{windowsHide:true,timeout:5000});
+    return execFileSync(path.join(tools,exe+'.exe'),args,{timeout:5000});
 }
 requirePrivateDesktop(observer, path.join(logs,'environment.txt'));
 
@@ -65,7 +65,7 @@ function prepareProfile(win,bin) {
     for (const program of ['XPROOF.EXE','YPROOF.EXE']) {
         const name = at(path.parse(program).name+'.PIF');
         execFileSync(path.join(release,'PIF.EXE'),['create',name,'--title',program,'--program',at(program),
-            '--directory',win,'--arguments','','--config',config,'--autoexec',auto,'--close-on-exit'],{windowsHide:true});
+            '--directory',win,'--arguments','','--config',config,'--autoexec',auto,'--close-on-exit']);
     }
     return {win,launcher,pif,receipt,receipt64,marker,config};
 }
@@ -80,7 +80,7 @@ async function exercise(stage,bin,deny,{win,launcher,pif,receipt,receipt64,marke
         cwd:win,stdout:report+'.out',stderr:report+'.err',timeout:135000,signal:stop.signal,
         onSpawn:id=>desktop='NTVDMConsoleTest-'+id,
         env:{...process.env,PATH:bin+';'+path.join(process.env.SystemRoot,'System32'),
-            MVDM_OBSERVER_PRIVATE_DESKTOP:'1',MVDM_OBSERVER_OWN_JOB:'1',MVDM_OBSERVER_SERIAL_NTVDM:path.join(bin,'ntvdm.exe')}
+            ...ownedDesktop,MVDM_OBSERVER_SERIAL_NTVDM:path.join(bin,'ntvdm.exe')}
     });
     const settled = task.then(()=>done=true,()=>done=true);
     async function until(label, ready, interval=180) {

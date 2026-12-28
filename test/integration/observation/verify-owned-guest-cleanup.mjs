@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { spawn, spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from '../../support/integration-process.mjs';
 import { once } from 'node:events';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -83,7 +83,7 @@ try {
     results.push('Wrong owner, linked evidence, Git data and junction rejected');
 
     child = spawn(process.execPath, ['-e', 'process.stdin.resume()', path.join(target, 'busy')], {
-        windowsHide: true, stdio: ['pipe', 'ignore', 'ignore']
+        stdio: ['pipe', 'ignore', 'ignore']
     });
     childExit = once(child, 'close');
     await once(child, 'spawn');
@@ -134,12 +134,12 @@ const attemptCopy = () => spawnSync(process.execPath, ['--input-type=module', '-
         fs.writeFileSync(path.join(task, 'interrupted-drive'), drive);
         process.exit(0);
     });
-`, disk, task], {windowsHide: true, encoding: 'utf8', timeout: 30000});
+`, disk, task], {encoding: 'utf8', timeout: 30000});
 const interrupted = attemptCopy();
 assert.equal(interrupted.status, 0, interrupted.stderr);
 const drive = fs.readFileSync(path.join(task, 'interrupted-drive'), 'utf8');
 const busy = spawn(process.execPath, ['-e', 'process.stdin.resume()', path.join(drive, 'partial')],
-    {windowsHide: true, stdio: ['pipe', 'ignore', 'ignore']});
+    {stdio: ['pipe', 'ignore', 'ignore']});
 const closed = once(busy, 'close');
 try {
     await once(busy, 'spawn');

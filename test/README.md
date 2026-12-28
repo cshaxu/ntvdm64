@@ -1,5 +1,13 @@
 # Test scope and dependencies
 
+Integration runs, including direct cases and retries, use the suite-desktop
+fixture automatically. Desktop verification failure stops the run. All UI
+stays on the isolated desktop, including visible-mode observers.
+Use support/integration-process.mjs for ordinary tools. Do not import
+child_process directly in integration scripts. The test-plan unit checks
+this boundary. Real console probes must bind their station and desktop
+and validate the allocated HWND. Never use a user-visible negative case.
+
 Tests are classified by what they establish, not the number of components or
 processes they touch. Auxiliary files are not extra test cases.
 
@@ -9,11 +17,15 @@ including sparse files. Use in-memory sizes for larger offsets.
 ## Local temporary storage
 
 Create an untracked `temp.ini` at the checkout root before the first build.
-Use these keys in order. The budget counts all files under Path in decimal MB.
+Use these keys in order. The example is illustrative. Throughout the guides,
+`<temp-root>` denotes the local Path entry. Choose a dedicated absolute
+Windows directory outside the checkout. Nested paths are allowed. Use a short
+DOS-addressable directory for guest runs. Changing Path does not migrate
+existing read-only fixtures or tools. Provision them before running tests. The budget counts all files under Path in decimal MB.
 
 ```ini
 [temp]
-Path=Z:\ntvdm64
+Path=D:\work\scratch
 MaxMB=10240
 ```
 
@@ -154,7 +166,7 @@ and observers are stimulus/measurement dependencies, not substitute providers.
 
 ### Installed Windows sources
 
-Read-only installed disks live under `Z:/ntvdm64/fixtures/vdmboot/`. Select the
+Read-only installed disks live under `<temp-root>/fixtures/vdmboot/`. Select the
 disk root containing DOS and WINDOWS. Never boot the source in place.
 For Windows 3.x and 9x the test stages private copies with the release VDMBOOT.COM, VDMFAT.DLL,
 INSIGNIA.386 and MLTITASK.386. The 9x copies also receive their matching
@@ -201,7 +213,7 @@ separately. A successful case writes `editor-result.json`. Inspect
 `failure.txt`, `runtime/observer.txt`, stall captures and the original-file
 hash receipt on failure. The matrix does not certify a full OS shutdown.
 
-All runtime slots are under `Z:/ntvdm64/`, named 0 through f.
+All runtime slots are under `<temp-root>/`, named 0 through f.
 Use the private BOOT/C subdirectory as guest drive C. Keep the source
 and logs separate. Join owned processes and remove the copies on both
 success and failure after retaining concise evidence.
@@ -214,7 +226,7 @@ Only live owners justify extra slots. Recover abandoned slots by checking
 their ownership records and directory IDs. Refuse ambiguous contents.
 Windows test runners use an exclusive delete-on-close handle for liveness
 and an atomically replaced JSON receipt for recovery. A receipt alone
-does not indicate a live owner. Keep both under Z:/ntvdm64/current.
+does not indicate a live owner. Keep both under <temp-root>/current.
 The Win31 LocalDirectoryControl diagnostic requires a physical system-drive
 witness and is disabled. Mapped guest drives do not exercise that control.
 Keep the source paths and product manifest digest with the results.
@@ -452,10 +464,10 @@ diagnose a failure. Do not maintain a second standalone acceptance list.
 | patch-relocation | Real 3.x registry and groups, early and 3.x source media round trips |
 | patch-relocation-95 | 9x hives and shell links, 9x media round trips |
 
-Use immutable installation inputs under `Z:/ntvdm64/fixtures/media/`. Medium
+Use immutable installation inputs under `<temp-root>/fixtures/media/`. Medium
 reads ewin101, ewin203, ewin30, ewin31 and pwin32. Large also reads
 pwin95, pwin98 and pwinme. Keep the driver and configuration inputs for
-the Windows 3.1 playback checks in `Z:/ntvdm64/fixtures/vdmboot/audio31/`.
+the Windows 3.1 playback checks in `<temp-root>/fixtures/vdmboot/audio31/`.
 Media patch round trips and runtime checks on installed disks have distinct
 assertions. Neither certifies a fresh installation.
 

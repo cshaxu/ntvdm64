@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 
 export function productionPaths(cwd, env = process.env) {
     return execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard', '--', 'src/'],
-        {cwd, env, encoding: 'utf8'}).split('\0');
+        {cwd, env, encoding: 'utf8', windowsHide: true}).split('\0');
 }
 
 const packageProviders = new Map([

@@ -1,3 +1,4 @@
+import { ownedDesktop } from '../support/integration-process.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -15,7 +16,7 @@ export async function verifyDlc(root, binary, input, observer, out) {
     assert.equal(hashFile(probe), hashFile(input), 'Staged DLC probe differs');
     const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^(MVDM_OBSERVER_|PATH$)/i.test(key)));
     Object.assign(env, { TEMP: root, TMP: root, PATH: binary + ';' + path.join(process.env.SystemRoot, 'System32'),
-        MVDM_OBSERVER_PRIVATE_DESKTOP: '1', MVDM_OBSERVER_OWN_JOB: '1' });
+        ...ownedDesktop });
     const report = path.join(out, 'observer.txt');
     const result = await runOwned(observer, [path.join(binary, 'run16.exe'), tests, report, '--wait', probe,
         '--observation-timeout-ms', '30000'], { cwd: tests, env, timeout: 35000,

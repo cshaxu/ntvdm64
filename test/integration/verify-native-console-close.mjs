@@ -1,3 +1,4 @@
+import { privateDesktop } from '../support/integration-process.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -35,7 +36,7 @@ async function check(stage, binary, layout) {
     return withTestInputEvent(observer, async gate => {
         const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^MVDM_OBSERVER_/i.test(key)));
         Object.assign(env, { PATH: binary + ';' + system, TEMP: stage, TMP: stage,
-            MVDM_OBSERVER_PRIVATE_DESKTOP: '1', MVDM_OBSERVER_SHORT_HISTORY: '1',
+            ...privateDesktop, MVDM_OBSERVER_SHORT_HISTORY: '1',
             MVDM_OBSERVER_INPUT_GATE: gate.name, MVDM_OBSERVER_CLOSE_CONSOLE: '1',
             MVDM_OBSERVER_RECORD_CONTROL: '1' });
         let observerPid, finished = false;

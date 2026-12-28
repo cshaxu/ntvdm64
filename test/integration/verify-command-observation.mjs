@@ -1,3 +1,4 @@
+import { privateDesktop } from '../support/integration-process.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -14,7 +15,7 @@ if (Case === 'cold-start') assert.match(LogPrefix ?? '', /^[a-z0-9-]+$/i, 'Cold 
 const out = freshEvidence('LogRoot', ['--log-root', path.resolve(LogRoot)]);
 const observer = fs.realpathSync(Observer);
 requirePrivateDesktop(observer, path.join(out, 'environment.txt'));
-const env = { ...process.env, MVDM_OBSERVER_PRIVATE_DESKTOP: '1' };
+const env = { ...process.env, ...privateDesktop };
 
 const results = [];
 // Every launch retires its own processes before the next case, including

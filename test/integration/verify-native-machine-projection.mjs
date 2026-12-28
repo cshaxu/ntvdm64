@@ -1,3 +1,4 @@
+import { privateDesktop, observerJob } from '../support/integration-process.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -86,8 +87,8 @@ await withPhysicalRuntimeStage(RuntimeRoot, observer, async (stage, binary) => {
         const deadline = reentry ? 25000 : 20000;
         const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !/^(?:MVDM_OBSERVER_|PATH$)/i.test(name)));
         Object.assign(env, { PATH: binary + ';' + path.join(process.env.SystemRoot, 'System32'),
-            MVDM_OBSERVER_PRIVATE_DESKTOP: '1', MVDM_OBSERVER_SHORT_HISTORY: '1' });
-        if (!gui) env.MVDM_OBSERVER_OWN_JOB = '1';
+            ...privateDesktop, MVDM_OBSERVER_SHORT_HISTORY: '1' });
+        if (!gui) Object.assign(env, observerJob);
         const argv = gui ? [image, group.slice('Local\\'.length)] : reentry ? reentryCommand(group) : shellArgs;
         let finished = false;
         let pinnedGui;

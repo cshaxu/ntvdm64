@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { execFileSync } from '../../support/integration-process.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
@@ -17,7 +17,7 @@ const tool = values.dumpbin && fs.realpathSync(values.dumpbin);
 assert(!boundary || tool, 'Frontend boundary verification requires Dumpbin');
 const graphDir = path.dirname(graph);
 const capture = (file, args) => execFileSync(file, args,
-    { cwd: graphDir, windowsHide: true, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, timeout: 45000 });
+    { cwd: graphDir, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, timeout: 45000 });
 const objects = [];
 const sources = new Map();
 for (const entry of JSON.parse(capture('ninja.exe', ['-f', path.basename(graph), '-t', 'compdb']))) {

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { spawnSync } from '../../../support/integration-process.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { scratchDirectory, shortScratch, cmdLine, fixtureOptions, freshEvidence, hashFile, repo } from '../../../support/fixture-process.mjs';
@@ -24,7 +24,7 @@ const at = name => path.join(out, name);
 const read = file => fs.readFileSync(file);
 
 function execute(image, args, { succeeds = true, exit, ...settings } = {}) {
-    const result = spawnSync(image, args.map(String), { timeout: 60000, windowsHide: true, ...settings });
+    const result = spawnSync(image, args.map(String), { timeout: 60000, ...settings });
     if (result.error) throw result.error;
     assert(Number.isInteger(result.status) && result.status >= 0 && result.status <= 255,
         'Command did not exit normally: ' + image + ' (' + result.status + ')');

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { spawnSync } from 'node:child_process';
+import { spawnSync, privateDesktop } from '../support/integration-process.mjs';
 import { setTimeout as delay } from 'node:timers/promises';
 import { buildFixture, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
 import { logonEnvironmentVariables } from './observation/logon-environment.mjs';
@@ -21,7 +21,7 @@ const root = freshEvidence('BuildRoot', ['--build-root', BuildRoot]);
 const casePath = name => Case === 'all' ? path.join(root, name) : root;
 const debuggerImage = DebugObserver ? fs.realpathSync(DebugObserver) : undefined;
 
-const token = spawnSync('whoami.exe', ['/groups', '/fo', 'csv', '/nh'], { windowsHide: true, encoding: 'utf8', timeout: 10000 });
+const token = spawnSync('whoami.exe', ['/groups', '/fo', 'csv', '/nh'], { encoding: 'utf8', timeout: 10000 });
 assert(!token.error && token.status === 0 && /\bS-1-16-8192\b/.test(token.stdout), 'Require desktop-capable medium token');
 writeJson(path.join(root, 'runner-context.json'), { pid: process.pid, integrity: 'S-1-16-8192' });
 
@@ -115,7 +115,7 @@ async function observeAudio(name, item) {
             writeJson(path.join(out, 'guest-library.json'), { sha256: hashFile(local) });
             fs.writeFileSync(path.join(tests, 'T478.WAV'), pcmWave());
         }
-        const env = { ...baseEnv, TEMP: stage, TMP: stage, MVDM_OBSERVER_PRIVATE_DESKTOP: '1',
+        const env = { ...baseEnv, TEMP: stage, TMP: stage, ...privateDesktop,
             MVDM_WOW_WINDOW_TRACE_PATH: path.join(out, 'windows.txt') };
         writeJson(path.join(out, 'environment-shape.json'), Object.entries(env).map(([name, value]) => ({
             name, characters: name.length + value.length + 2

@@ -1,6 +1,7 @@
 // Test-only Console text interception. Original calls/results remain unchanged.
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
+#include "observer-temp.h"
 #include <stdio.h>
 #include "../../../src/lib-win32/process-hook/startup_hooks_interface.h"
 #ifdef WIN31_CONSOLE_FIXTURE
@@ -24,7 +25,7 @@ static BOOL WINAPI observed_write(HANDLE output,const VOID *buffer,DWORD length,
 static void __cdecl initialize_trace(void) {
     wchar_t path[32768];DWORD count=GetEnvironmentVariableW(L"WIN31_CONSOLE_TRACE",path,32768);
     if(!count)return;
-    if(count>=32768 || _wcsnicmp(path,L"Z:\\ntvdm64\\current\\",sizeof(L"Z:\\ntvdm64\\current\\")/sizeof(WCHAR)-1) || wcsstr(path,L"\\..\\"))ExitProcess(127);
+    if(count>=32768 || !observer_current_path(path))ExitProcess(127);
     log_handle=CreateFileW(path,FILE_APPEND_DATA,FILE_SHARE_READ|FILE_SHARE_WRITE,NULL,OPEN_ALWAYS,0,NULL);
     if(log_handle==INVALID_HANDLE_VALUE)ExitProcess(127);
     InitializeCriticalSection(&log_lock);

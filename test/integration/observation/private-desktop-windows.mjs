@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { spawnSync } from '../../support/integration-process.mjs';
 import path from 'node:path';
 import { buildFixture, repo } from '../../support/fixture-process.mjs';
 import { testProcessDescendants } from './pinned-test-process.mjs';
@@ -16,7 +16,7 @@ export function readPrivateDesktopWindows(inspector, owner, actions = 0, descend
     const desktop = 'NTVDMConsoleTest-' + owner;
     const processes = [owner, ...(descendants ?? testProcessDescendants(owner).map(row => row.pid))];
     const result = spawnSync(inspector, [desktop, String(actions), ...processes.map(String)], {
-        encoding: 'utf8', windowsHide: true, timeout: 10000
+        encoding: 'utf8', timeout: 10000
     });
     if (result.error) throw result.error;
     // The observer can still be creating the desktop or can have just closed it.

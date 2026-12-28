@@ -1,3 +1,4 @@
+import { privateDesktop } from '../support/integration-process.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -65,7 +66,7 @@ await withPhysicalRuntimeStage(input.PackageRoot, observer, async (runtime, bina
     const start = (name, command, trace, gate, text) => {
         const report = log(name + '.txt');
         const observerArgs = [path.join(binary, 'run16.exe'), runtime, report, '--observation-timeout-ms', '20000'];
-        const env = { ...process.env, MVDM_OBSERVER_PRIVATE_DESKTOP: '1', S44_VDD_TRACE_PATH: trace };
+        const env = { ...process.env, ...privateDesktop, S44_VDD_TRACE_PATH: trace };
         delete env.MVDM_OBSERVER_INPUT_GATE;
         if (gate) {
             env.MVDM_OBSERVER_INPUT_GATE = gate.name;
