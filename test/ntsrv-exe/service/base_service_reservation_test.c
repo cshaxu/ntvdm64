@@ -169,7 +169,7 @@ static int ntsrv_exe_test_management_frontend_close(void)
     ntsrv_exe_test_frontend_close actor={0};
     NTSRV_EXE_TEST_CHECK(service && capability && GetModuleFileNameA(NULL,image,MAX_PATH));
     sprintf_s(command,sizeof(command),"\"%s\" --reservation-child",image);
-    NTSRV_EXE_TEST_CHECK(CreateProcessA(NULL,command,NULL,NULL,FALSE,CREATE_SUSPENDED|CREATE_NO_WINDOW,
+    NTSRV_EXE_TEST_CHECK(CreateProcessA(NULL,command,NULL,NULL,FALSE,CREATE_SUSPENDED|DETACHED_PROCESS,
         NULL,NULL,&startup,&child));
     NTSRV_EXE_TEST_CHECK(!ntsrv_exe_base_service_connect(service,child.hProcess,&root,&generation));
     NTSRV_EXE_TEST_CHECK(!ntsrv_exe_base_service_register_frontend_root(root,child.dwProcessId,generation,capability));
@@ -248,7 +248,7 @@ static int ntsrv_exe_test_frontend_completion_barrier(void)
     char image[MAX_PATH],command[MAX_PATH+32];ntsrv_exe_test_frontend_completion_call call={0};
     NTSRV_EXE_TEST_CHECK(service && self && capability && GetModuleFileNameA(NULL,image,MAX_PATH));
     sprintf_s(command,sizeof(command),"\"%s\" --reservation-child",image);
-    NTSRV_EXE_TEST_CHECK(CreateProcessA(NULL,command,NULL,NULL,FALSE,CREATE_SUSPENDED|CREATE_NO_WINDOW,
+    NTSRV_EXE_TEST_CHECK(CreateProcessA(NULL,command,NULL,NULL,FALSE,CREATE_SUSPENDED|DETACHED_PROCESS,
         NULL,NULL,&startup,&child));
     NTSRV_EXE_TEST_CHECK(!ntsrv_exe_base_service_connect(service,self,&caller,&generation));
     NTSRV_EXE_TEST_CHECK(!ntsrv_exe_base_service_connect(service,child.hProcess,&root,&root_generation));
@@ -323,9 +323,9 @@ static int ntsrv_exe_test_management_frontend_close_ordering(unsigned phase,unsi
     ULONGLONG before;
     NTSRV_EXE_TEST_CHECK(service && capability && GetModuleFileNameA(NULL,image,MAX_PATH));
     sprintf_s(command,sizeof(command),"\"%s\" --reservation-child",image);
-    NTSRV_EXE_TEST_CHECK(CreateProcessA(NULL,command,NULL,NULL,FALSE,CREATE_SUSPENDED|CREATE_NO_WINDOW,
+    NTSRV_EXE_TEST_CHECK(CreateProcessA(NULL,command,NULL,NULL,FALSE,CREATE_SUSPENDED|DETACHED_PROCESS,
         NULL,NULL,&startup,&root_child));
-    NTSRV_EXE_TEST_CHECK(CreateProcessA(NULL,command,NULL,NULL,FALSE,CREATE_SUSPENDED|CREATE_NO_WINDOW,
+    NTSRV_EXE_TEST_CHECK(CreateProcessA(NULL,command,NULL,NULL,FALSE,CREATE_SUSPENDED|DETACHED_PROCESS,
         NULL,NULL,&startup,&worker_child));
     NTSRV_EXE_TEST_CHECK(!ntsrv_exe_base_service_connect(service,root_child.hProcess,&root,&root_generation));
     NTSRV_EXE_TEST_CHECK(!ntsrv_exe_base_service_connect(service,worker_child.hProcess,&worker,&worker_generation));
@@ -549,7 +549,7 @@ static int ntsrv_exe_test_detached_reservation(ntsrv_exe_base_service *service,H
         DWORD worker_generation=0;
         NTSRV_EXE_TEST_CHECK(GetModuleFileNameA(NULL,child_command,MAX_PATH));
         strcat_s(child_command,sizeof(child_command)," --reservation-child");
-        NTSRV_EXE_TEST_CHECK(CreateProcessA(NULL,child_command,NULL,NULL,FALSE,CREATE_SUSPENDED|CREATE_NO_WINDOW,NULL,NULL,&startup,&child));
+        NTSRV_EXE_TEST_CHECK(CreateProcessA(NULL,child_command,NULL,NULL,FALSE,CREATE_SUSPENDED|DETACHED_PROCESS,NULL,NULL,&startup,&child));
         NTSRV_EXE_TEST_CHECK(!ntsrv_exe_base_service_prepare_worker(connection,GetCurrentProcessId(),generation,reservation,child.hProcess));
         NTSRV_EXE_TEST_CHECK(ntsrv_exe_base_service_retain_command_worker(connection,GetCurrentProcessId(),generation,&selected)==ERROR_NOT_READY && !selected);
         NTSRV_EXE_TEST_CHECK(!ntsrv_exe_base_service_update(connection,GetCurrentProcessId(),generation,
@@ -644,7 +644,7 @@ static int ntsrv_exe_test_frontend_console_identity(void)
     NTSRV_EXE_TEST_CHECK(!ntsrv_exe_base_service_connect(service,self,&root,&root_generation));
     NTSRV_EXE_TEST_CHECK(GetModuleFileNameA(NULL,image,MAX_PATH));
     sprintf_s(command,sizeof(command),"\"%s\" --reservation-child",image);
-    NTSRV_EXE_TEST_CHECK(CreateProcessA(NULL,command,NULL,NULL,FALSE,CREATE_NO_WINDOW,
+    NTSRV_EXE_TEST_CHECK(CreateProcessA(NULL,command,NULL,NULL,FALSE,DETACHED_PROCESS,
         NULL,NULL,&startup,&child));
     NTSRV_EXE_TEST_CHECK(!ntsrv_exe_base_service_connect(service,child.hProcess,&launcher,&launcher_generation));
     NTSRV_EXE_TEST_CHECK(ntsrv_exe_base_service_report_console_members(launcher,child.dwProcessId,launcher_generation,
@@ -666,7 +666,7 @@ static int ntsrv_exe_test_frontend_console_identity(void)
     ntsrv_exe_base_connection *other=NULL;
     DWORD generation,members[]={member,child.dwProcessId};
     sprintf_s(command,sizeof(command),"\"%s\" --reservation-child",image);
-    NTSRV_EXE_TEST_CHECK(CreateProcessA(NULL,command,NULL,NULL,FALSE,CREATE_NO_WINDOW,NULL,NULL,&startup,&peer));
+    NTSRV_EXE_TEST_CHECK(CreateProcessA(NULL,command,NULL,NULL,FALSE,DETACHED_PROCESS,NULL,NULL,&startup,&peer));
     NTSRV_EXE_TEST_CHECK(!ntsrv_exe_base_service_connect(service,peer.hProcess,&other,&generation));
     EnterCriticalSection(&service->lock);
     launcher->registered_worker=other->registered_worker=TRUE;
@@ -760,7 +760,7 @@ static int ntsrv_exe_test_frontend_authority(void)
             phase>=4 ? 0 : 1234,&create,&selected,&selected_cap,&selected_restored) && create);
         NTSRV_EXE_TEST_CHECK(GetModuleFileNameA(NULL,image,MAX_PATH));
         sprintf_s(command,sizeof(command),"\"%s\" --reservation-child",image);
-        NTSRV_EXE_TEST_CHECK(CreateProcessA(NULL,command,NULL,NULL,FALSE,CREATE_SUSPENDED|CREATE_NO_WINDOW,
+        NTSRV_EXE_TEST_CHECK(CreateProcessA(NULL,command,NULL,NULL,FALSE,CREATE_SUSPENDED|DETACHED_PROCESS,
             NULL,NULL,&startup,&child));
         NTSRV_EXE_TEST_CHECK(!ntsrv_exe_base_service_connect(service,child.hProcess,&root,&root_generation));
         NTSRV_EXE_TEST_CHECK(!ntsrv_exe_broker_frontend_admit(launcher,GetCurrentProcessId(),launcher_generation,
@@ -825,7 +825,7 @@ static int ntsrv_exe_test_frontend_authority(void)
                 capability,NULL,&retained,&retained_generation));CloseHandle(retained);
             NTSRV_EXE_TEST_CHECK(!ntsrv_exe_base_service_create_native_reservation(launcher,GetCurrentProcessId(),launcher_generation,
                 NTSRV_EXE_TEST_NATIVE_CUI_TYPE,&reservation));
-            NTSRV_EXE_TEST_CHECK(CreateProcessA(NULL,command,NULL,NULL,FALSE,CREATE_SUSPENDED|CREATE_NO_WINDOW,
+            NTSRV_EXE_TEST_CHECK(CreateProcessA(NULL,command,NULL,NULL,FALSE,CREATE_SUSPENDED|DETACHED_PROCESS,
                 NULL,NULL,&startup,&backend));
             NTSRV_EXE_TEST_CHECK(!ntsrv_exe_base_service_prepare_worker(launcher,GetCurrentProcessId(),launcher_generation,reservation,backend.hProcess));
             NTSRV_EXE_TEST_CHECK(!ntsrv_exe_base_service_connect(service,backend.hProcess,&worker,&worker_generation));
@@ -962,7 +962,7 @@ static int ntsrv_exe_test_frontend_notification(BOOL baseline)
         1234,&create,&selected,&selected_cap,&selected_restored) && create);
     NTSRV_EXE_TEST_CHECK(GetModuleFileNameA(NULL,image,MAX_PATH));
     sprintf_s(command,sizeof(command),"\"%s\" --reservation-child",image);
-    NTSRV_EXE_TEST_CHECK(CreateProcessA(NULL,command,NULL,NULL,FALSE,CREATE_SUSPENDED|CREATE_NO_WINDOW,
+    NTSRV_EXE_TEST_CHECK(CreateProcessA(NULL,command,NULL,NULL,FALSE,CREATE_SUSPENDED|DETACHED_PROCESS,
         NULL,NULL,&startup,&child));
     NTSRV_EXE_TEST_CHECK(!ntsrv_exe_base_service_connect(service,child.hProcess,&root,&root_generation));
     NTSRV_EXE_TEST_CHECK(!ntsrv_exe_broker_frontend_admit(launcher,GetCurrentProcessId(),generation,
@@ -980,7 +980,7 @@ static int ntsrv_exe_test_frontend_notification(BOOL baseline)
         NTSRV_EXE_TEST_CHECK(verified_generation==root_generation);CloseHandle(retained);
         NTSRV_EXE_TEST_CHECK(!ntsrv_exe_base_service_create_native_reservation(launcher,GetCurrentProcessId(),generation,
             NTSRV_EXE_TEST_NATIVE_CUI_TYPE,&reservation));
-        NTSRV_EXE_TEST_CHECK(CreateProcessA(NULL,command,NULL,NULL,FALSE,CREATE_SUSPENDED|CREATE_NO_WINDOW,
+        NTSRV_EXE_TEST_CHECK(CreateProcessA(NULL,command,NULL,NULL,FALSE,CREATE_SUSPENDED|DETACHED_PROCESS,
             NULL,NULL,&startup,&backend));
         NTSRV_EXE_TEST_CHECK(!ntsrv_exe_base_service_prepare_worker(launcher,GetCurrentProcessId(),generation,reservation,backend.hProcess));
         NTSRV_EXE_TEST_CHECK(!ntsrv_exe_base_service_connect(service,backend.hProcess,&backend_connection,&backend_generation));
@@ -1257,7 +1257,7 @@ static int ntsrv_exe_test_scenario(int argc,char **argv)
         NTSRV_EXE_TEST_CHECK(initial_capability && GetModuleFileNameA(NULL,command,MAX_PATH));
         {char executable[MAX_PATH];strcpy_s(executable,MAX_PATH,command);
             sprintf_s(command,sizeof(command),"\"%s\" --reservation-child",executable);}
-        NTSRV_EXE_TEST_CHECK(CreateProcessA(NULL,command,NULL,NULL,FALSE,CREATE_SUSPENDED|CREATE_NO_WINDOW,
+        NTSRV_EXE_TEST_CHECK(CreateProcessA(NULL,command,NULL,NULL,FALSE,CREATE_SUSPENDED|DETACHED_PROCESS,
             NULL,NULL,&startup,&initial_process));
         NTSRV_EXE_TEST_CHECK(!ntsrv_exe_base_service_connect(service,initial_process.hProcess,
             &initial_root,&initial_generation));
@@ -1286,7 +1286,7 @@ static int ntsrv_exe_test_scenario(int argc,char **argv)
         NTSRV_EXE_TEST_CHECK(GetModuleFileNameA(NULL,command,MAX_PATH));
         {char executable[MAX_PATH];strcpy_s(executable,MAX_PATH,command);
             sprintf_s(command,sizeof(command),"\"%s\" --reservation-child",executable);}
-        NTSRV_EXE_TEST_CHECK(CreateProcessA(NULL,command,NULL,NULL,FALSE,CREATE_SUSPENDED|CREATE_NO_WINDOW,
+        NTSRV_EXE_TEST_CHECK(CreateProcessA(NULL,command,NULL,NULL,FALSE,CREATE_SUSPENDED|DETACHED_PROCESS,
             NULL,NULL,&startup,&child));
         NTSRV_EXE_TEST_CHECK(!ntsrv_exe_base_service_prepare_worker(launcher,GetCurrentProcessId(),launcherGeneration,
             reservation,child.hProcess));
@@ -1611,7 +1611,7 @@ static int ntsrv_exe_test_scenario(int argc,char **argv)
         NTSRV_EXE_TEST_CHECK(GetModuleFileNameA(NULL,command,MAX_PATH));
         {char executable[MAX_PATH];strcpy_s(executable,MAX_PATH,command);
             sprintf_s(command,sizeof(command),"\"%s\" --reservation-child",executable);}
-        NTSRV_EXE_TEST_CHECK(CreateProcessA(NULL,command,NULL,NULL,FALSE,CREATE_NO_WINDOW,NULL,NULL,&startup,&child));
+        NTSRV_EXE_TEST_CHECK(CreateProcessA(NULL,command,NULL,NULL,FALSE,DETACHED_PROCESS,NULL,NULL,&startup,&child));
         CloseHandle(child.hThread);
         NTSRV_EXE_TEST_CHECK(!ntsrv_exe_base_service_connect(service,self,&launcher,&launcherGeneration));
         NTSRV_EXE_TEST_CHECK(!ntsrv_exe_base_service_connect(service,child.hProcess,&worker,&workerGeneration));
@@ -1647,7 +1647,7 @@ static int ntsrv_exe_test_scenario(int argc,char **argv)
         NTSRV_EXE_TEST_CHECK(self && GetModuleFileNameA(NULL,command,MAX_PATH));
         { char executable[MAX_PATH];strcpy_s(executable,MAX_PATH,command);
           sprintf_s(command,sizeof(command),"\"%s\" --reservation-child",executable); }
-        NTSRV_EXE_TEST_CHECK(CreateProcessA(NULL,command,NULL,NULL,FALSE,CREATE_NO_WINDOW,NULL,NULL,&startup,&child));
+        NTSRV_EXE_TEST_CHECK(CreateProcessA(NULL,command,NULL,NULL,FALSE,DETACHED_PROCESS,NULL,NULL,&startup,&child));
         CloseHandle(child.hThread);
         NTSRV_EXE_TEST_CHECK(!ntsrv_exe_base_service_connect(service,self,&launcher,&launcherGeneration));
         NTSRV_EXE_TEST_CHECK(!ntsrv_exe_base_service_connect(service,child.hProcess,&later,&laterGeneration));
@@ -1661,7 +1661,7 @@ static int ntsrv_exe_test_scenario(int argc,char **argv)
             NTSRV_EXE_TEST_CHECK(generation==laterGeneration);CloseHandle(retained);}
         NTSRV_EXE_TEST_CHECK(!ntsrv_exe_base_service_create_native_reservation(launcher,GetCurrentProcessId(),launcherGeneration,
             NTSRV_EXE_TEST_NATIVE_CUI_TYPE,&reservation));
-        NTSRV_EXE_TEST_CHECK(CreateProcessA(NULL,command,NULL,NULL,FALSE,CREATE_SUSPENDED|CREATE_NO_WINDOW,NULL,NULL,&startup,&laterChild));
+        NTSRV_EXE_TEST_CHECK(CreateProcessA(NULL,command,NULL,NULL,FALSE,CREATE_SUSPENDED|DETACHED_PROCESS,NULL,NULL,&startup,&laterChild));
         NTSRV_EXE_TEST_CHECK(!ntsrv_exe_base_service_prepare_worker(launcher,GetCurrentProcessId(),launcherGeneration,reservation,laterChild.hProcess));
         NTSRV_EXE_TEST_CHECK(!ntsrv_exe_base_service_connect(service,laterChild.hProcess,&worker,&workerGeneration));
         /* The copied command seam does not invent an I/O association. Admit
@@ -1777,7 +1777,7 @@ static int ntsrv_exe_test_scenario(int argc,char **argv)
         NTSRV_EXE_TEST_CHECK(GetModuleFileNameA(NULL,command,MAX_PATH));
         { char executable[MAX_PATH];strcpy_s(executable,MAX_PATH,command);
           sprintf_s(command,sizeof(command),"\"%s\" --reservation-child",executable); }
-        NTSRV_EXE_TEST_CHECK(CreateProcessA(NULL,command,NULL,NULL,FALSE,CREATE_NO_WINDOW,NULL,NULL,&startup,&child));
+        NTSRV_EXE_TEST_CHECK(CreateProcessA(NULL,command,NULL,NULL,FALSE,DETACHED_PROCESS,NULL,NULL,&startup,&child));
         CloseHandle(child.hThread);child.hThread=NULL;
         NTSRV_EXE_TEST_CHECK(ntsrv_exe_base_service_connect(service,self,&launcher,&launcherGeneration)==ERROR_SUCCESS);
         NTSRV_EXE_TEST_CHECK(ntsrv_exe_base_service_connect(service,child.hProcess,&later,&laterGeneration)==ERROR_SUCCESS);
@@ -1917,7 +1917,7 @@ static int ntsrv_exe_test_scenario(int argc,char **argv)
         task,&reservation)==ERROR_SUCCESS);
     NTSRV_EXE_TEST_CHECK(GetModuleFileNameA(NULL,command,MAX_PATH));
     strcat_s(command,sizeof(command)," --reservation-child");
-    NTSRV_EXE_TEST_CHECK(CreateProcessA(NULL,command,NULL,NULL,FALSE,CREATE_SUSPENDED|CREATE_NO_WINDOW,NULL,NULL,&startup,&child));
+    NTSRV_EXE_TEST_CHECK(CreateProcessA(NULL,command,NULL,NULL,FALSE,CREATE_SUSPENDED|DETACHED_PROCESS,NULL,NULL,&startup,&child));
     NTSRV_EXE_TEST_CHECK(ntsrv_exe_base_service_prepare_worker(launcher,GetCurrentProcessId(),launcherGeneration,
         reservation,child.hProcess)==ERROR_SUCCESS);
     /* Match the original launcher ordering: Check publishes the record,
@@ -2059,7 +2059,7 @@ static int ntsrv_exe_test_scenario(int argc,char **argv)
         NTSRV_EXE_TEST_CHECK(GetModuleFileNameA(NULL,command,MAX_PATH));
         { char executable[MAX_PATH];strcpy_s(executable,MAX_PATH,command);
           sprintf_s(command,sizeof(command),"\"%s\" --reservation-child",executable); }
-        NTSRV_EXE_TEST_CHECK(CreateProcessA(NULL,command,NULL,NULL,FALSE,CREATE_NO_WINDOW,NULL,NULL,&startup,&rootProcess));
+        NTSRV_EXE_TEST_CHECK(CreateProcessA(NULL,command,NULL,NULL,FALSE,DETACHED_PROCESS,NULL,NULL,&startup,&rootProcess));
         NTSRV_EXE_TEST_CHECK(ntsrv_exe_base_service_connect(service,rootProcess.hProcess,&rootConnection,&rootGeneration)==ERROR_SUCCESS);
         /* Use the actual caller-created-root admission. Console association
          * is established separately by the root's authenticated sample. */
@@ -2415,7 +2415,7 @@ static int ntsrv_exe_test_scenario(int argc,char **argv)
 
     /* A same-Console launch may now use the original ready record: CheckDOS
      * signals the actual worker wait and the second-time Get consumes it. */
-    NTSRV_EXE_TEST_CHECK(CreateProcessA(NULL,command,NULL,NULL,FALSE,CREATE_SUSPENDED|CREATE_NO_WINDOW,NULL,NULL,&startup,&laterChild));
+    NTSRV_EXE_TEST_CHECK(CreateProcessA(NULL,command,NULL,NULL,FALSE,CREATE_SUSPENDED|DETACHED_PROCESS,NULL,NULL,&startup,&laterChild));
     NTSRV_EXE_TEST_CHECK(ntsrv_exe_base_service_connect(service,laterChild.hProcess,&later,&laterGeneration)==ERROR_SUCCESS);
     {
         DWORD members[2]={laterChild.dwProcessId,child.dwProcessId};

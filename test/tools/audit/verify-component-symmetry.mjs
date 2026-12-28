@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { componentSources, verifyComponentSymmetry as audit } from '../../../tools/audit/verify-component-symmetry.mjs';
+import { verifyComponentSymmetry as audit } from '../../../tools/audit/verify-component-symmetry.mjs';
+import { snapshot as baseline } from '../../support/unit/component-snapshot.mjs';
 
 // Exercise the real owner inventory and ABI bindings without editing the tree.
-const baseline = componentSources();
 const parsed = new Map();
 const verifyComponentSymmetry = snapshot => audit(snapshot, parsed);
 const files = new Map(baseline);

@@ -1,12 +1,9 @@
-import { checkedPath, withScratchDirectory } from '../../support/output-path.mjs';
-import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
-import { headlessRun } from '../../../tools/build/headless-run.mjs';
 
 const script = fileURLToPath(import.meta.url);
 const [mode, target, ...args] = process.argv.slice(2);
@@ -24,6 +21,7 @@ if (mode === 'stdin') {
     for await (const chunk of process.stdin) chunks.push(chunk);
     process.stdout.write(Buffer.concat(chunks));
 } else if (mode === 'descendant') {
+    const { checkedPath } = await import('../../support/output-path.mjs');
     fs.writeFileSync(checkedPath(target), String(process.pid), { flag: 'wx' });
     await delay(30000);
 } else if (mode === 'parent') {
@@ -35,7 +33,15 @@ if (mode === 'stdin') {
         child.unref();
         process.exitCode = 77;
     } else await delay(30000);
-} else test('headless-run arguments, streams, exit status and descendant cleanup', () => withScratchDirectory('headless', async out => {
+} else {
+    const { test } = await import('node:test');
+    const { withScratchDirectory } = await import('../../support/output-path.mjs');
+    const { headlessRun } = await import('../../../tools/build/headless-run.mjs');
+    test('headless-run arguments, streams, exit status and descendant cleanup',
+        () => withScratchDirectory('headless', out => checkSupervisor(out, headlessRun)));
+}
+
+async function checkSupervisor(out, headlessRun) {
     function start(argv, timeout, input) {
         const command = headlessRun(process.execPath, [script, ...argv], timeout);
         const processHandle = spawn(command.executable, command.args, { cwd: out, windowsHide: true });
@@ -97,4 +103,4 @@ if (mode === 'stdin') {
             }
         }
     }
-}));
+}
