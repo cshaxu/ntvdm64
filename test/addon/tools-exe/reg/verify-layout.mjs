@@ -3,7 +3,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fixtureOptions, freshEvidence, hashFile } from '../../../support/fixture-process.mjs';
-import { cliOptions } from '../cli.mjs';
+import { cliCases, cliOptions } from '../cli.mjs';
 
 export async function registry(argv, remaining) {
     const capturedTool = cliOptions();
@@ -192,7 +192,7 @@ export async function registry(argv, remaining) {
         console.log('PASS SHCC shared values, node-table growth, string reuse, free chain and owner validation');
     }
 
-    function verifyFlags(data) {
+    async function verifyFlags(data) {
         const source = at('flags.dat'), output = at('flags-new.dat'), restored = at('restored.dat');
         const original = Buffer.from(data);
         original.writeUInt16LE(0x0060, 18);
@@ -209,11 +209,14 @@ export async function registry(argv, remaining) {
         assert.deepEqual(read(source), original);
 
         const refused = at('invalid-flags.dat');
-        for (const mask of ['0x04', '0x44', '0x10000', '-1', '0x', '0x1z', '40']) {
-            assert.equal(spawnSync(reg, ['flags', source, refused, '--clear', mask], {timeout: remaining(), ...capturedTool}).status, 64, mask);
-        }
-        assert.equal(spawnSync(reg, ['flags', source, refused, '--reset', '0x40'], {timeout: remaining(), ...capturedTool}).status, 64);
-        assert.equal(spawnSync(reg, ['flags', source, refused, '--set', '0x4'], {timeout: remaining(), ...capturedTool}).status, 64);
+        const invalid = ['0x04', '0x44', '0x10000', '-1', '0x', '0x1z', '40'].map(mask => ['--clear', mask]);
+        invalid.push(['--reset', '0x40'], ['--set', '0x4']);
+        const vectors = invalid.map((args, index) => ({ args: ['flags', source, refused, ...args], direct: index === 0 }));
+        const driverSha256 = await cliCases(reg, vectors, remaining, 90000);
+        const cases = vectors.map(({args, direct, result: {exit, elapsedMs}}) => {
+            assert.equal(exit, 64, args.join(' '));
+            return { flags: args.slice(3), direct, exit, elapsedMs };
+        });
         original.writeUInt16LE(0x0064, 18);
         updateChecksum(original, 0, 32, 12);
         fs.writeFileSync(source, original);
@@ -228,9 +231,10 @@ export async function registry(argv, remaining) {
         assert.equal(spawnSync(reg, ['flags', source, refused, '--set', '0x10'], {timeout: remaining(), ...capturedTool}).status, 1);
         assert(!fs.existsSync(refused));
         console.log('PASS CREG header flags, checksum, protected bits and output preservation');
+        return { driverSha256, cases };
     }
 
-    function smallCreg() {
+    async function smallCreg() {
         const block = 120, blockSize = 256, entry = block + 32;
         const data = Buffer.alloc(block + blockSize);
         data.write('CREG');
@@ -272,7 +276,7 @@ export async function registry(argv, remaining) {
         data.writeUInt32LE(blockSize - free, block + 16);
         updateChecksum(data, block, blockSize, block + 28);
 
-        verifyFlags(data);
+        const flags = await verifyFlags(data);
         const source = at('demo.dat'), candidate = at('changed.dat'), refused = at('refused.dat');
         fs.writeFileSync(source, data);
         const rows = list(source, 10);
@@ -294,6 +298,7 @@ export async function registry(argv, remaining) {
         assert(!fs.existsSync(refused));
         assert.deepEqual(read(source), data);
         console.log('PASS synthetic CREG navigation, typed values, pagination, batch update and stale identity refusal');
+        return { flags };
     }
 
     function verifyTransactions() {
@@ -457,7 +462,7 @@ export async function registry(argv, remaining) {
         console.log('PASS WINPATH discovery from PROGMAN.INI');
     }
 
-    check();
+    return check();
 }
 
 if (import.meta.main) await registry(process.argv.slice(2), ms => ms);

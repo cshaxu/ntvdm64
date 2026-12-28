@@ -957,6 +957,15 @@ export function prepareNative({ Suite, OutputRoot, Architecture, Only, plan, Obj
     if (managed) {
         assert(integration || cpuUnits || selectedCases.length, 'No audited native units were selected');
         timings.selectedCases = selectedCases;
+        // One x86 worker graph, one keep-going build. Each negative target
+        // must still match its own compiler failure exactly once.
+        if (runs.has('modesw-guards') && runs.has('ccpu-abi')) {
+            const abi = runs.get('ccpu-abi').profile;
+            const guards = runs.get('modesw-guards').profile;
+            const checks = [guards.audit, abi.audit];
+            abi.audit = () => Object.assign({}, ...checks.map(check => check()));
+            delete guards.audit;
+        }
     }
 
     timings.preparationMs = duration(start);

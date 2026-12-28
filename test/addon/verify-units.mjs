@@ -107,7 +107,7 @@ async function verifyToolsAndVdds() {
     async function verify(name, providers, check, args, outputOption) {
         const reportRoot = path.join(output, name);
         const started = performance.now();
-        // Keep the group deadline while exercising each product CLI in its own process.
+        // The group deadline also bounds per-vector watchdogs in the test drivers.
         function remaining(limit = 90000) {
             const left = Math.ceil(90000 - (performance.now() - started));
             assert(left > 0, name + ' group timeout');

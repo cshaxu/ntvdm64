@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fixtureOptions, freshEvidence, hashFile, repo } from '../../support/fixture-process.mjs';
-import { cli } from './cli.mjs';
+import { cli, cliCases } from './cli.mjs';
 
 export async function utilities(argv, remaining) {
     const invoke = cli(remaining, 30000);
@@ -13,6 +13,15 @@ export async function utilities(argv, remaining) {
     const pif = fs.realpathSync(Pif ?? path.join(release, 'PIF.EXE'));
     const hash = fs.realpathSync(Hash ?? path.join(release, 'HASH.EXE'));
     const results = [];
+    const drivers = {};
+
+    async function matrix(executable, vectors) {
+        drivers[path.basename(executable)] = await cliCases(executable, vectors, remaining, 30000);
+        for (const { name, direct, reject, result: { exit, stderr, elapsedMs } } of vectors) {
+            assert.equal(exit === 0, !reject, 'Unexpected exit for ' + name + ': ' + stderr);
+            results.push({ name, direct, exit, elapsedMs });
+        }
+    }
 
     async function run(name, executable, args, reject = false) {
         const { exit, stdout, stderr } = await invoke(executable, args);
@@ -21,7 +30,10 @@ export async function utilities(argv, remaining) {
         return stdout.trim();
     }
     async function view(name, file, expected) {
-        const lines = (await run(name, pif, ['show', file])).split(/\r?\n/);
+        checkFields(await run(name, pif, ['show', file]), expected);
+    }
+    function checkFields(text, expected) {
+        const lines = text.split(/\r?\n/);
         for (const field of expected) assert(lines.includes(field), 'Missing ' + field);
     }
     function pifFields(title, program = 'COMMAND.COM', directory = 'C:\\DOS', args = '/P', profile = 'C:\\PATCH') {
@@ -89,13 +101,19 @@ export async function utilities(argv, remaining) {
         }
         const memoryArgs = ['--min-memory', '128', '--max-memory', '640'];
         const titles = ['VM identity A', 'VM reuse', 'Prompt probe B', 'Guest DOS', 'Scheduling prompt'];
-        let last;
-        for (const [index, title] of titles.entries()) {
+        const samples = titles.map((title, index) => {
             const plain = path.join(root, 'plain-' + index + '.pif');
             const memory = path.join(root, 'memory-' + index + '.pif');
             const fields = ['--title', title, '--program', 'O:\\tmp\\FIXTURE\\PATCH\\A.COM', '--directory', 'O:\\tmp\\FIXTURE\\PATCH',
                 '--arguments', '', '--config', '', '--autoexec', '', '--close-on-exit', '--w386-flags', '0x21002'];
-            await run('pif-memory-plain-' + index, pif, ['create', plain, ...fields]);
+            return { plain, memory, fields, index, direct: index === 0 };
+        });
+        await matrix(pif, samples.flatMap(({plain, memory, fields, index, direct}) => [
+            { name: 'pif-memory-plain-' + index, args: ['create', plain, ...fields], direct },
+            { name: 'pif-memory-create-' + index, args: ['create', memory, ...fields, ...memoryArgs], direct }
+        ]));
+        for (const sample of samples) {
+            const { plain, memory } = sample;
             const expected = fs.readFileSync(plain);
             const zeroChecksum = expected[1] === 0;
             const standardEnd = expected.indexOf('MICROSOFT PIFEX');
@@ -105,15 +123,21 @@ export async function utilities(argv, remaining) {
             for (const offset of [32, body]) expected.writeUInt16LE(640, offset);
             for (const offset of [34, body + 2]) expected.writeUInt16LE(128, offset);
             expected[1] = expected.subarray(2, standardEnd).reduce((sum, value) => (sum + value) & 255, 0);
-            await run('pif-memory-create-' + index, pif, ['create', memory, ...fields, ...memoryArgs]);
             assert.deepEqual(fs.readFileSync(memory), expected);
-            await run('pif-memory-update-' + index, pif, ['update', plain, ...memoryArgs]);
             if (zeroChecksum) expected[1] = 0;
-            assert.deepEqual(fs.readFileSync(plain), expected);
-            await view('pif-memory-show-' + index, memory, ['STANDARD.MAXMEM_KB=640', 'STANDARD.MINMEM_KB=128',
-                'W386.MAXMEM_KB=640', 'W386.MINMEM_KB=128']);
-            last = memory;
+            sample.expected = expected;
         }
+        const checks = samples.flatMap(({plain, memory, index, direct}) => [
+            { name: 'pif-memory-update-' + index, args: ['update', plain, ...memoryArgs], direct },
+            { name: 'pif-memory-show-' + index, args: ['show', memory], direct }
+        ]);
+        await matrix(pif, checks);
+        for (const {plain, index, expected} of samples) {
+            assert.deepEqual(fs.readFileSync(plain), expected);
+            checkFields(checks[index * 2 + 1].result.stdout, ['STANDARD.MAXMEM_KB=640', 'STANDARD.MINMEM_KB=128',
+                'W386.MAXMEM_KB=640', 'W386.MINMEM_KB=128']);
+        }
+        const last = samples.at(-1).memory;
         for (const [index, args] of [['--min-memory', '65536'], ['--max-memory', '-1'], ['--min-memory','bad'], ['--max-memory']].entries()) {
             await rejectUnchanged('pif-memory-invalid-' + index, last, ['update', last, ...args]);
         }
@@ -135,22 +159,26 @@ export async function utilities(argv, remaining) {
     if (Suite === 'szdd' || Suite === 'all') {
         const szdd = fs.realpathSync(Szdd ?? path.join(release, 'SZDD.EXE'));
         const expand = path.join(process.env.SystemRoot, 'System32/expand.exe');
-        for (const length of [0, 1, 7, 8, 9, 1025]) {
+        const samples = [0, 1, 7, 8, 9, 1025].map(length => {
             const file = path.join(root, length + '.bin');
             const packed = path.join(root, length + '.bi_');
-            const expanded = path.join(root, length + '.expanded');
             fs.writeFileSync(file, Buffer.from(Array.from({length}, (_, index) => (index * 37) % 256)));
-            await run('szdd-' + length, szdd, [file, packed]);
+            return { length, args: [file, packed], direct: length === 9 };
+        });
+        await matrix(szdd, samples.map(sample => ({ ...sample, name: 'szdd-' + sample.length })));
+        for (const sample of samples) {
+            const {length, args: [file, packed]} = sample;
+            const expanded = path.join(root, length + '.expanded');
             await run('expand-' + length, expand, [packed, expanded]);
             assert.equal(hashFile(expanded), hashFile(file));
-            const before = hashFile(packed);
-            await run('szdd-existing-' + length, szdd, [file, packed], true);
-            assert.equal(hashFile(packed), before);
+            sample.before = hashFile(packed);
         }
+        await matrix(szdd, samples.map(sample => ({ ...sample, name: 'szdd-existing-' + sample.length, reject: true })));
+        for (const {args: [, packed], before} of samples) assert.equal(hashFile(packed), before);
         const missing = path.join(root, 'missing.bi_');
         await run('szdd-missing', szdd, [path.join(root, 'absent.bin'), missing], true);
         assert(!fs.existsSync(missing));
     }
     console.log('PASS patch utility ' + Suite);
-    return { suite: Suite, cases: results };
+    return { suite: Suite, cases: results, drivers };
 }

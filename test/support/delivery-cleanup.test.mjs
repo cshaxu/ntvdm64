@@ -19,7 +19,7 @@ test('standalone and nested test lifetimes, retry and final delivery cleanup', (
         for (const dir of ['tools/build', 'tools/audit']) fs.mkdirSync(path.join(cwd, dir), { recursive: true });
         for (const file of ['temp.ini', 'tools/build/DeliveryRoot.cmake', 'tools/build/OutputPath.cmake',
             'tools/build/TempPolicy.cmake', 'tools/build/TempPolicy.mjs', 'tools/build/Test.cmake',
-            'tools/build/Clear-BuildOutput.mjs', 'tools/audit/DeliveryEvidence.mjs'])
+            'tools/build/TestSelection.cmake', 'tools/build/Clear-BuildOutput.mjs', 'tools/audit/DeliveryEvidence.mjs'])
             fs.copyFileSync(path.join(repo, file), path.join(cwd, file));
         const run = (level, nested = false, fail = false, only = '') => spawnSync(cmake,
             ['-DRUN=sample', '-DLEVEL=' + level, '-DGATES=' + only, '-P', 'tools/build/Test.cmake'],
@@ -77,15 +77,27 @@ test('standalone and nested test lifetimes, retry and final delivery cleanup', (
             assert.equal(result.status, 0, result.stderr);
             assert(!fs.existsSync(at('Full')));
         }
-        function refused(result, pattern) {
-            assert.notEqual(result.status, 0);
-            assert.match(result.stderr.replace(/\s+/g, ' '), pattern);
-        }
-        for (const level of ['small', 'medium', 'large'])
-            refused(run(level, true, false, 'dos-instances'), /Only standalone targeted checks accept a gate list/);
-        const standalone = /Targeted checks require an explicit standalone gate list/;
-        refused(run('targeted', true, false, 'dos-instances'), standalone);
-        refused(run('targeted'), standalone);
+        // Exercise the shared fatal exit with a real nested request. The
+        // remaining invalid selections have no output or lock lifetime.
+        const refused = run('targeted', true, false, 'dos-instances');
+        assert.equal(refused.status, 1, refused.stderr);
+        assert.match(refused.stderr.replace(/\s+/g, ' '), /Targeted checks require an explicit standalone gate list/);
+        write(path.join(cwd, 'refusals.cmake'), `
+            cmake_minimum_required(VERSION 4.4.1)
+            include(tools/build/TestSelection.cmake)
+            foreach(level IN ITEMS small medium large)
+              select_test_gates("\${level}" dos-instances "\${slot}")
+              if(NOT selection_error STREQUAL "Only standalone targeted checks accept a gate list")
+                message(FATAL_ERROR "Unexpected gate list acceptance for \${level}")
+              endif()
+            endforeach()
+            select_test_gates(targeted "" "")
+            if(NOT selection_error STREQUAL "Targeted checks require an explicit standalone gate list")
+              message(FATAL_ERROR "Unexpected empty gate list acceptance")
+            endif()`);
+        const refusals = spawnSync(cmake, ['-Dslot=' + slot, '-P', 'refusals.cmake'],
+            { cwd, encoding: 'utf8', ...capturedTool });
+        assert.equal(refusals.status, 0, refusals.stderr);
         assert.equal(fs.readFileSync(at('backup/0'), 'utf8'), 'original');
         const nested = run('small', true);
         assert.equal(nested.status, 0, nested.stderr);

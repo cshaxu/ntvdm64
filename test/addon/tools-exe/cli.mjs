@@ -16,9 +16,9 @@ export function cli(remaining, limit) {
 }
 
 // Boundary vectors still launch the real EXE. The other vectors exercise
-// its linked object with separate 10 s watchdogs inside the group deadline.
-export async function cliCases(tool, vectors, remaining) {
-    const invoke = cli(remaining, 10000);
+// its linked object with separate watchdogs inside the group deadline.
+export async function cliCases(tool, vectors, remaining, limit = 10000) {
+    const invoke = cli(remaining, limit);
     const batch = [];
     for (const item of vectors) {
         if (!item.direct) { batch.push(item); continue; }
@@ -27,10 +27,8 @@ export async function cliCases(tool, vectors, remaining) {
         item.result.elapsedMs = performance.now() - start;
     }
     const driver = path.resolve(path.dirname(tool), '..', path.parse(tool).name + '-cases.exe');
-    const width = batch[0].args.length;
-    assert(batch.every(item => item.args.length === width));
     const capture = {};
-    const { exit } = await runOwned(driver, [String(width), ...batch.flatMap(item => item.args)],
+    const { exit } = await runOwned(driver, [String(limit), ...batch.flatMap(({args}) => [String(args.length), ...args])],
         { capture, timeout: remaining() });
     assert.equal(exit, 0, driver + '\n' + capture.stdout + capture.stderr);
     const parts = capture.stdout.split(/\t(\d+)\t(\d+)\t(\d+\.\d+)\r?\n/);
@@ -40,7 +38,7 @@ export async function cliCases(tool, vectors, remaining) {
         const offset = 4 * index;
         assert.equal(Number(parts[offset + 1]), index);
         const elapsedMs = Number(parts[offset + 3]);
-        assert(elapsedMs < 10000, 'Addon CLI deadline: ' + item.args.join(' '));
+        assert(elapsedMs < limit, 'Addon CLI deadline: ' + item.args.join(' '));
         item.result = { stdout: parts[offset], stderr: capture.stderr, exit: Number(parts[offset + 2]), elapsedMs };
     }
     return hashFile(driver);
