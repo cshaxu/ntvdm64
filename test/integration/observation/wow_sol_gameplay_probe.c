@@ -150,18 +150,14 @@ static BOOL wait_waste_cleared(HANDLE process, int x, DWORD empty)
     EnumDesktopWindows(GetThreadDesktop(GetCurrentThreadId()),report_window,0);
     return FALSE;
 }
-int main(int argc,char **argv)
+int probe_active_sol(DWORD pid, HDESK desktop);
+int play_sol(DWORD worker, HDESK desktop, const char *prefix)
 {
-    HANDLE process; HDESK desktop; RECT rect; DWORD_PTR reply;
+    HANDLE process; RECT rect; DWORD_PTR reply;
     ULONGLONG deadline; DWORD initial, dealt, waste, drawn, empty_waste; int gap;
-    BOOL inherited_desktop;
-    if(argc!=4 || (strcmp(argv[2],"-") && strncmp(argv[2],"NTVDMConsoleTest-",17)))return 2;
-    inherited_desktop=!strcmp(argv[2],"-");
-    owner_pid=strtoul(argv[1],NULL,10);
+    owner_pid=worker;
     process=OpenProcess(SYNCHRONIZE|PROCESS_QUERY_LIMITED_INFORMATION,FALSE,owner_pid);
-    desktop=inherited_desktop ? GetThreadDesktop(GetCurrentThreadId()) :
-        OpenDesktopA(argv[2],0,FALSE,DESKTOP_READOBJECTS|DESKTOP_WRITEOBJECTS|DESKTOP_ENUMERATE);
-    if(!process || !desktop || (!inherited_desktop && !SetThreadDesktop(desktop)))return 3;
+    if(!process)return 3;
     deadline=GetTickCount64()+10000;
     do {EnumDesktopWindows(desktop,find_game,0);if(game)break;Sleep(25);}
     while(GetTickCount64()<deadline && WaitForSingleObject(process,0)==WAIT_TIMEOUT);
@@ -198,7 +194,7 @@ int main(int argc,char **argv)
             AreDpiAwarenessContextsEqual(GetThreadDpiAwarenessContext(),
                 GetWindowDpiAwarenessContext(game)));
         if (geometry == 1) {
-            (void)capture(game,argv[3],"geometry-limited");
+            (void)capture(game,prefix,"geometry-limited");
             if(!wait_deal_ready(process)) {
                 puts("partial-startup-not-ready");
                 return 4;
@@ -219,10 +215,10 @@ int main(int argc,char **argv)
                 return 4;
             }
             puts("PARTIAL SOL startup and window close; full gameplay UNVERIFIED: geometry matches host max tracking size");
-            CloseHandle(process);if(!inherited_desktop)CloseDesktop(desktop);return 77;
+            CloseHandle(process);return 77;
         }
         if (geometry != 0) {
-            (void)capture(game,argv[3],"geometry-failure");
+            (void)capture(game,prefix,"geometry-failure");
             return 4;
         }
     }
@@ -230,8 +226,8 @@ int main(int argc,char **argv)
     /* Sample the tableau, excluding the status child and non-client menu. */
     if(!wait_deal_ready(process) ||
        !wait_pixels(process,0,120,rect.right,rect.bottom-144,0,FALSE,"ready",&initial) ||
-       !capture(game,argv[3],"before")) {
-        (void)capture(game,argv[3],"ready-failure");return 5;
+       !capture(game,prefix,"before")) {
+        (void)capture(game,prefix,"ready-failure");return 5;
     }
     /* A random redeal need not differ. First dirty the game through ordinary
      * stock input; Deal must clear that waste even if its seed repeats. */
@@ -239,17 +235,29 @@ int main(int argc,char **argv)
     if(!empty_waste || !PostMessageW(game,WM_LBUTTONDOWN,MK_LBUTTON,MAKELPARAM(gap+30,40)) ||
        !PostMessageW(game,WM_LBUTTONUP,0,MAKELPARAM(gap+30,40)) ||
        !wait_pixels(process,2*gap+71,20,71,70,empty_waste,TRUE,"pre-deal-draw",&waste) ||
-       !capture(game,argv[3],"pre-deal-draw"))return 5;
+       !capture(game,prefix,"pre-deal-draw"))return 5;
+    if (probe_active_sol(worker,desktop)) { EnumDesktopWindows(desktop,report_window,0);return 11; }
+    /* Drag the exposed card across empty felt and release it at its source. */
+    {
+        int x=2*gap+71+60;
+        DWORD moved, felt=region_hash(game,x+30,20,70,70);
+        if(!felt || !PostMessageW(game,WM_LBUTTONDOWN,MK_LBUTTON,MAKELPARAM(x,40)) ||
+           !PostMessageW(game,WM_MOUSEMOVE,MK_LBUTTON,MAKELPARAM(x+85,40)) ||
+           !wait_pixels(process,x+30,20,70,70,felt,TRUE,"drag",&moved) ||
+           !PostMessageW(game,WM_MOUSEMOVE,MK_LBUTTON,MAKELPARAM(x,40)) ||
+           !PostMessageW(game,WM_LBUTTONUP,0,MAKELPARAM(x,40)) ||
+           !wait_waste_cleared(process,2*gap+71,waste))return 10;
+    }
     if(!PostMessageW(game,WM_COMMAND,1000,0) ||
        !wait_waste_cleared(process,2*gap+71,empty_waste) ||
        !wait_pixels(process,0,120,rect.right,rect.bottom-144,0,FALSE,"deal",&dealt) ||
-       !capture(game,argv[3],"deal"))return 6;
+       !capture(game,prefix,"deal"))return 6;
     printf("deal-tableau same=%d old=%08lx new=%08lx not_a_randomness_assertion=1\n",initial==dealt,initial,dealt);
     waste=region_hash(game,2*gap+71,20,71,70);
     if(!waste || !PostMessageW(game,WM_LBUTTONDOWN,MK_LBUTTON,MAKELPARAM(gap+30,40)) ||
        !PostMessageW(game,WM_LBUTTONUP,0,MAKELPARAM(gap+30,40)) ||
        !wait_pixels(process,2*gap+71,20,71,70,waste,TRUE,"draw-stock",&drawn) ||
-       !capture(game,argv[3],"draw"))return 7;
+       !capture(game,prefix,"draw"))return 7;
     if(!PostMessageW(game,WM_CLOSE,0,0))return 8;
     deadline=GetTickCount64()+10000;
     while(game && GetTickCount64()<deadline) {
@@ -271,5 +279,5 @@ int main(int argc,char **argv)
         return 9;
     }
     puts("PASS SOL stock draw, Deal cleared nonempty waste, redealt tableau present, second stock draw and normal owned window close");
-    CloseHandle(process);if(!inherited_desktop)CloseDesktop(desktop);return 0;
+    CloseHandle(process);return 0;
 }

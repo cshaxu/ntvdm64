@@ -1,18 +1,17 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { runShellSession, runPair, runRecovery } from '../../test/integration/dos/user-shell.mjs';
-import { readLogonEnvironment } from '../../test/integration/observation/logon-environment.mjs';
 import { finishStageBatch } from '../../test/integration/observation/stage-package.mjs';
 import { limitGates, runGatePlan } from '../../test/support/gate-budget.mjs';
 import { verifyGuestMedia } from '../../test/integration/observation/verify-guest-media.mjs';
 import { verifyOrdinals } from '../../test/integration/observation/verify-ntvdm-export-ordinals.mjs';
 import { unitGate } from '../../test/support/unit/verify-audited-unit-checkpoint.mjs';
 import { verifyHostManifest } from '../../test/support/pe-image.mjs';
-import { buildUnitTargets, unitProductRoot } from '../../test/support/unit/unit-targets.mjs';
-import { gatePlan, testTiers, tierTimes, dispatch, fixturePlan, controlPlan } from './gate-plan.mjs';
+import { buildUnitTargets } from '../../test/support/unit/unit-targets.mjs';
+import { gatePlan, testTiers, tierTimes, dispatch, fixturePlan } from './gate-plan.mjs';
 import { passedGates } from './retry-gates.mjs';
 import assert from 'node:assert/strict';
 import { scope } from '../../test/support/unit/layers.mjs';
-import { execFileSync, privateDesktop } from '../../test/support/integration-process.mjs';
+import { execFileSync } from '../../test/support/integration-process.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { performance } from 'node:perf_hooks';
@@ -42,7 +41,6 @@ const xp = options.XpGuestMedia ?? '0';
 const leases = [];
 const fullDeadlines = options.FullDeadlines ?? '0';
 const windowOwned = options.WindowOwnedConsole ?? '0';
-const baselineRoots = options.WowBaselineRoots?.split(';');
 const manifest = JSON.parse(fs.readFileSync(path.join(repo, 'test/environment-requirements.json'), 'utf8'));
 const requirementsByGate = manifest.gates;
 const { requested, planned } = gatePlan(manifest, Suite, options.OnlyGates, skipUnits, Level);
@@ -79,7 +77,6 @@ const retained = prior ? passedGates(JSON.parse(text(prior)), contract, previous
 const timings = [...retained.values()];
 const schedule = dispatch(planned, retained);
 const { wants } = schedule;
-const { controls, needMonitor } = controlPlan(wants);
 writeJson(report('plan.json'), { ...contract, Planned: [...planned], Retained: [...retained.keys()],
     Scheduled: [...planned].filter(name => wants(name)) });
 
@@ -101,6 +98,9 @@ async function run(file, args, { env, stdout, timeout = 300000, windowsVerbatimA
     const result = await runOwned(command.executable, command.args, {
         env, stdout: output, timeout: supervise ? timeout + 10000 : timeout, windowsVerbatimArguments
     });
+    if (process.env.NTVDM_TRACE_ENTRY && supervise && fs.existsSync(output))
+        for (const row of text(output).split(/\r?\n/))
+            if (/^\w+\.(log|txt) worker \d+ ms \d+$/.test(row)) console.log(row);
     if (supervise && result.exit === 124) throw Error('Command deadline: ' + path.basename(file) + ' (see ' + output + ')');
     if (result.exit !== 0) {
         // Standalone runs reclaim command files. Preserve the assertion in
@@ -120,11 +120,10 @@ async function batch(relative, args, options = {}) {
 // Share prerequisites only inside one verification run. Keep the actual desktop, process
 // environment and observer job private to each invocation.
 const desktop = new AsyncLocalStorage();
-const logons = new Map();
 
 const launches = [];
 const stageBatch = process.pid + '-' + Date.now();
-async function node(relative, args, options = {}, arch) {
+async function node(relative, args, options = {}) {
     const prepare = performance.now();
     const command = [path.join(repo, relative), ...args];
     const prepared = runner && !options.env;
@@ -133,12 +132,6 @@ async function node(relative, args, options = {}, arch) {
         { ...(options.env ?? process.env) };
     if (desktop.getStore()) env.NTVDM_TEST_DESKTOP = desktop.getStore();
     if (relative.startsWith('test/integration/')) env.NTVDM_TEST_STAGE_BATCH = stageBatch;
-    if (arch) {
-        const image = path.join(build, '.ninja/fixtures-' + arch + '/logon-environment.exe');
-        const receipt = report('logon-' + arch + '.json');
-        if (!logons.has(arch)) logons.set(arch, readLogonEnvironment(image, receipt));
-        env.NTVDM_TEST_LOGON = JSON.stringify({ receipt, entries: await logons.get(arch) });
-    }
     const row = { Script: relative, StartMs: ms(start), PrepareMs: ms(prepare) };
     launches.push(row);
     try {
@@ -162,16 +155,6 @@ async function preflight(requirements, file) {
 
 const groups = fixturePlan(schedule);
 const prepare = limitGates(task => task(), gateLimit);
-// Each build graph has one writer. Only control peers go into the staged package.
-const workerTargets = [...controls];
-if (wants('native-worker')) workerTargets.push('frontend-gui-boundary-test.exe', 'broker-frontend-bootstrap-test.exe');
-if (wants('native-monitor')) workerTargets.push('native-gui-startup-probe.exe');
-if (wants('nested-recovery')) workerTargets.push('ntvwm-surviving-client-test.exe');
-const prepareGraph = (arch, graph, targets) => prepare(async () => {
-    if (!targets.length) return;
-    const result = await buildUnitTargets(arch, graph, targets, report('prepare-' + graph + '-' + arch));
-    assert.equal(result.exit, 0, 'Fixture build failed: ' + graph);
-});
 async function prepareFixtures(extra = []) {
     const inputs = {};
     await join([...extra, ...Object.entries(groups).map(([arch, targets]) => prepare(async () => {
@@ -183,11 +166,7 @@ async function prepareFixtures(extra = []) {
             if (receipt) inputs[arch + '/' + target] = receipt;
         }
     })),
-        prepare(checkGuestMedia),
-        prepareGraph('x86', 'worker', [...new Set(workerTargets)]),
-        prepareGraph('x64', 'frontend', wants('native-worker') ? ['native-vt-fidelity.exe'] : []),
-        prepareGraph('x64', 'launcher', wants('native-worker') ? ['run16-image-classification-test.exe'] : []),
-        prepareGraph('x64', 'monitor', needMonitor ? ['monitor-rpc-test.exe'] : [])
+        prepare(checkGuestMedia)
     ]);
     return inputs;
 }
@@ -203,7 +182,7 @@ function prepared(stage) {
 async function prepareDelivery() {
     assert.equal(insideBuild(cache), path.join(path.dirname(log), 'cache'), 'Require the delivery cache beside its log');
     prepared('plan');
-    const earlyOnly = schedule.integrationOnly(...manifest.tiers.L3, ...manifest.tiers.L1);
+    const earlyOnly = schedule.integrationOnly(...manifest.tiers.L3, ...manifest.tiers.L2, ...manifest.tiers.L1);
     let runner;
     if (earlyOnly) {
         // Early desktops and the shell need only the selected fixture graph.
@@ -212,7 +191,7 @@ async function prepareDelivery() {
     } else runner = await buildRunnerOptions();
     prepared('toolchains');
     const extra = [];
-    if (!schedule.integrationOnly(...manifest.tiers.L3, ...manifest.tiers.L4, ...manifest.tiers.L1)) extra.push(prepare(async () => {
+    if (!schedule.integrationOnly(...manifest.tiers.L3, ...manifest.tiers.L4, ...manifest.tiers.L2, ...manifest.tiers.L1)) extra.push(prepare(async () => {
         const begin = performance.now();
         await batch('tools/build/bootstrap.cmd', [], { env: await buildEnvironment('x64') });
         assert(fs.existsSync(path.join(build, '.ninja/build-tools/prepare-test-inputs.cmd')), 'Guest input copier missing');
@@ -231,28 +210,7 @@ async function prepareDelivery() {
 const runner = options.PrepareDelivery === '1' ? await prepareDelivery() : null;
 if (!runner) await prepareFixtures();
 prepared('fixtures');
-const peers = wants('wow-messages') ? ['wow-message-external', 'wow-message-cross', 'wow-message-pending'] : [];
-if (peers.length) await join(['x86', 'x64'].map(arch => prepareGraph(arch, 'ctest', peers)));
-prepared('graphs');
 const observer = fs.realpathSync(options.Observer);
-if (Suite !== 'Control' && wants('wow-frontiers')) assert(WindowObserver, 'WOW requires Window observer');
-const monitorRpc = needMonitor && insideBuild(options.MonitorRpc ??
-    path.join(build, '.ninja/msvc-x64-release/monitor/monitor-rpc-test.exe'));
-const stageOptions = { retireOwnedUsers: true };
-if (needMonitor) {
-    const name = 'monitor-rpc-test.exe';
-    let monitor = monitorRpc;
-    if (path.basename(monitor) !== name) {
-        const root = report('control-inputs');
-        await batch('test/integration/setup/prepare-test-inputs.cmd', [root, monitor, name],
-            runner ? { env: { NTVDM_TEST_INPUTS_READY: '1' } } : {});
-        monitor = path.join(root, name);
-    }
-    stageOptions.testFiles = [...controls.map(file => path.join(repo, unitProductRoot('x86'), 'worker', file)), monitor];
-    stageOptions.testBesideBinary = true;
-    stageOptions.replaceTestFiles = true;
-}
-
 const nativeOptions = [
     ['NativeWorker', 'ntvwm.exe'], ['NativeFrontend', 'ntcon.exe'], ['NativeMonitor', 'ntmon.exe'],
     ['NativeLauncher', 'run16.exe'], ['NativeService', 'ntsrv.exe']
@@ -324,8 +282,7 @@ const sourceArgs = ['--package-root', sourceRuntime, ...observerArgs];
 
 async function runSetupGates(gate, runtime, prepareTask) {
     if (Suite !== 'Full') return;
-    await join([runEarlyWindows(gate), runVdmBoot(gate, prepareTask), runWindows9x(gate),
-        runAudioGates(gate), runStorageGates(gate)]);
+    await join([runEarlyWindows(gate), runVdmBoot(gate, prepareTask), runWindows9x(gate)]);
 }
 
 async function join(tasks) {
@@ -459,73 +416,6 @@ const addonProfile = profile => node('test/addon/verify-integration.mjs', [
     ...(profile.startsWith('media-') ? ['--media-root', path.join(process.env.NTVDM_TEMP, 'fixtures/media')] : [])
 ], { timeout: 600000 });
 
-async function runStorageGates(gate) {
-    await gate('guest-lfn', async () => {
-        await node(integration + 'verify-guest-lfn.mjs', [...sourceArgs, '--build-root', report('guest-lfn')], {}, 'x64');
-    });
-}
-
-async function runAudioGates(gate) {
-    await gate('guest-audio', async () => {
-        await node(integration + 'verify-guest-audio-output.mjs', [...sourceArgs, '--case', 'media', '--build-root', report('audio-output')], {}, 'x64');
-        await node(integration + 'verify-win16-multimedia-timer-probe.mjs', [...sourceArgs, '--build-root', report('audio-timer')], {}, 'x64');
-    });
-}
-
-async function runWowFrontiers(gate) {
-    if (Suite === 'Control') return;
-    await gate('wow-frontiers', async lease => {
-        const signatures = {
-            winmine: /visible=1 class=(?:00C900A800C000D7 text=00C900A800C000D7|004D0069006E00650073007700650065007000650072 text=004D0069006E00650073007700650065007000650072)/,
-            sol: /visible=1 class=(?:005300740061007400690063 text=(?:00C400DA00B400E600B200BB00B900BB|004F007500740020006F00660020006D0065006D006F00720079)|0053006F006C006900740061006900720065 text=0053006F006C006900740061006900720065)/,
-            write: /visible=1 class=(?:005300740061007400690063 text=004E006F0074[0-9A-F]+|004D005300570052004900540045005F004D0045004E0055 text=005700720069007400650020002D002000280055006E007400690074006C006500640029)/
-        };
-        // One physical stage and observer per application. The parent
-        // waits without occupying a slot, including on a one-slot run.
-        await join(Object.keys(signatures).map(guest => lease(() =>
-            guest === 'winmine' ? node(integration + 'verify-wow-mine-gameplay.mjs', [
-                ...sourceArgs, '--retiring-sibling', '--compiler-driver', path.join(repo, 'tools/build/msvc.cmd'),
-                '--window-observer', WindowObserver, '--build-root', report('wow-winmine')
-            ]) : withPhysicalRuntimeStage(sourceRuntime, observer, (root, bin) =>
-                node('test/integration/observation/observe-wow-frontiers.mjs', [
-                    ...observerArgs, '--window-observer', WindowObserver, '--prefix', 'wow-restored',
-                    '--package-root', root, '--guests', guest + '.EXE', '--log-root', log, '--wait-target', '1'
-                ], { env: { ...controlledEnvironment(bin), MVDM_OBSERVER_SHORT_HISTORY: '1' }, timeout: 480000 }),
-            { retireOwnedUsers: true }), guest)));
-        const retained = JSON.parse(text(path.join(repo,
-            'docs/etc/evidence/t492-s1/s3-wow-native-capture-and-frontiers.json'))).frontiers;
-        for (const [guest, pattern] of Object.entries(signatures)) {
-            const interactive = guest === 'winmine';
-            const current = text(report(interactive ? 'wow-winmine/windows.txt' : 'wow-restored-' + guest + '-windows.txt')).split('sample-ms=').at(-1);
-            const outcome = text(report(interactive ? 'wow-winmine/observer.txt' : 'wow-restored-' + guest + '.txt'));
-            const saved = retained.filter(row => row.name === guest);
-            assert(saved.length === 1 && pattern.test(saved[0].signature) && saved[0].alive === true,
-                'Invalid retained WOW baseline: ' + guest);
-            assert(current.includes(saved[0].signature) && current.includes('alive=1'), 'WOW frontier changed: ' + guest);
-            if (interactive) assert(outcome.includes('result=exited') && outcome.includes('exit=0x00000000'));
-            else assert(outcome.includes('result=' + saved[0].observerResult) &&
-                outcome.includes('exit=' + saved[0].observerCode), 'WOW observation changed: ' + guest);
-            for (const root of baselineRoots ?? []) {
-                const baseline = ['wow-restored-', 'closure-wow-r001-', 'wow-'].map(prefix =>
-                    path.join(root, prefix + guest + '-windows.txt')).find(file => fs.existsSync(file));
-                assert(baseline, 'Missing WOW baseline for ' + guest + ' in ' + root);
-                const signature = pattern.exec(text(baseline))?.[0];
-                assert(signature && current.includes(signature) && current.includes('alive=1'), 'WOW frontier changed: ' + guest);
-                const prior = text(baseline.replace(/-windows\.txt$/, '.txt'));
-                for (const marker of ['result=timeout', 'exit=0x53504354']) {
-                    assert(prior.includes(marker) && (interactive || outcome.includes(marker)), 'WOW observation changed: ' + guest);
-                }
-            }
-        }
-    }, { group: true });
-}
-
-function controlledEnvironment(binary) {
-    const env = { ...process.env, PATH: binary + ';' + sys, ...privateDesktop };
-    for (const key of ['MVDM_OBSERVER_MILESTONE_INPUT', 'MVDM_OBSERVER_WINDOW_INPUT', 'MVDM_OBSERVER_SHORT_HISTORY']) delete env[key];
-    return env;
-}
-
 function recordIsolatedInputs(runtime, evidence, published) {
     const rows = verifiedPackageManifest(runtime);
     assert.deepEqual(rows, published, 'Parallel stage differs from the published package');
@@ -534,173 +424,8 @@ function recordIsolatedInputs(runtime, evidence, published) {
     return rows;
 }
 
-async function runIndependentControlGates(gate, stage, binary, controlled) {
-    if (Suite === 'Product') return;
-    const worker = path.join(build, '.ninja/msvc-x86-release/worker');
-    const fixtures = path.join(build, '.ninja/fixtures-x86');
-    const runtimeArgs = ['--runtime-root', sourceRuntime, ...observerArgs];
-    const runtime = stage.root;
-    // Only the staged peer uses the control package. Release it on retirement.
-    function paired(name, id, peer, independent) {
-        gate(name, lease => join([
-            lease(async () => {
-                try { await peer(); } finally { retireStage(stage); }
-            }, id, 1, 'control-runtime'),
-            lease(independent, name)
-        ]), { group: true });
-    }
-    async function routing() {
-        await join([paired('native-worker', 'gui', () => node(integration + 'verify-native-gui-routing.mjs', [
-                ...observerArgs, '--package-root', runtime, '--report-prefix', report('gui'),
-                '--full-deadlines', fullDeadlines, '--monitor-rpc', monitorRpc
-            ], { env: controlled }), async () => {
-            await node(integration + 'verify-component-fixtures.mjs', [
-                ...observerArgs, '--suite', 'native-worker', '--release-root', sourceRuntime, '--output-root', report('native-worker')
-            ], { stdout: report('native-worker.txt'), timeout: 300000 });
-            await run(path.join(build, '.ninja/msvc-x64-release/launcher/run16-image-classification-test.exe'),
-                ['System32/notepad.exe', 'SysWOW64/cmd.exe', 'System32/kernel32.dll', 'System32/cmd.exe'].map(file => path.join(win, file)),
-                { stdout: report('run16-image-classification.txt'), supervise: true });
-            await node(integration + 'verify-native-vt-fidelity.mjs', [
-                ...observerArgs, '--build-root', report('native-vt'), '--verifier', path.join(build, '.ninja/msvc-x64-release/frontend/native-vt-fidelity.exe')
-            ]);
-            for (const [mode, ...probes] of [
-                ['host-root', '--probe', path.join(fixtures, 'native-host-root-probe.exe')],
-                ['redirection'],
-                ['root-console', '--gui-probe', path.join(worker, 'frontend-gui-boundary-test.exe'),
-                    '--identity-probe', path.join(worker, 'broker-frontend-bootstrap-test.exe')]
-            ]) await node(integration + 'verify-native-console-routing.mjs', [
-                ...sourceArgs, '--case', mode, '--output-root', report('native-' + mode), ...probes,
-                ...(mode === 'host-root' ? ['--selected-cases', 'direct'] : [])
-            ], { timeout: 420000 });
-        }),
-        gate('wow-routing', async () => {
-            for (const machine of ['I386', 'AMD64']) await node(integration + 'verify-native-hook-chain.mjs', [
-                ...runtimeArgs, '--native-machine', machine, '--scope', 'wow', '--window-observer', WindowObserver, '--log-root', report('wow-hooks-' + machine)
-            ], { timeout: 600000 });
-        })]);
-    }
-    async function recovery() {
-        await gate('nested-recovery', async () => {
-            await node(integration + 'verify-native-console-close.mjs', [...sourceArgs, '--output-root', report('native-close')]);
-            for (const kind of ['native', 'wow']) await node(integration + 'verify-run16-service-loss.mjs', [
-                ...sourceArgs, '--kind', kind, '--require-carrier-cleanup', '--build-root', report('run16-loss-' + kind),
-                ...(kind === 'wow' ? ['--readiness-probe', path.join(fixtures, 'wow-mine-host.exe')] : [])
-            ]);
-            await node(integration + 'verify-native-surviving-client.mjs', [
-                ...sourceArgs, '--log-root', log, '--xp-guest-media', xp,
-                '--native-survivor-fixture', path.join(worker, 'ntvwm-surviving-client-test.exe')
-            ], { env: controlledEnvironment(packageBinaryRoot(sourceRuntime)), timeout: 600000 });
-        });
-    }
-    await join([
-        routing(),
-        recovery(),
-        paired('native-monitor', 'session', () => node(integration + 'verify-ntvwm-session-management.mjs', [
-                ...observerArgs, '--package-root', runtime, '--process-package-root', runtime,
-                '--log-root', log, '--monitor-rpc', path.join(binary, 'monitor-rpc-test.exe'),
-                '--log-prefix', 'isolation', '--two-sessions', '1'
-            ], { env: { ...controlled, MVDM_OBSERVER_SHORT_HISTORY: '1' } }), async () => {
-            await node(integration + 'verify-native-monitor.mjs', [
-                ...sourceArgs, '--log-prefix', 'ntmon', '--log-root', report('native-monitor'), '--mode', 'both',
-                '--expected-kind', native.has('ntmon.exe') ? 'WIN64' : 'WIN32'
-            ]);
-            await node(integration + 'verify-monitor-tree-integration.mjs', [
-                ...sourceArgs, '--monitor-rpc', monitorRpc, '--log-root', report('monitor-tree')
-            ]);
-            await node(integration + 'verify-direct-task-trace.mjs', [
-                ...sourceArgs, '--monitor-rpc', monitorRpc, '--case', 'Native,Native32', '--log-root', report('direct-trace')
-            ]);
-            for (const machine of ['I386', 'AMD64']) await node(integration + 'verify-native-machine-projection.mjs', [
-                ...runtimeArgs, '--monitor-client', monitorRpc, '--native-machine', machine, '--reentry',
-                '--worker-machine', native.has('ntvwm.exe') ? 'AMD64' : 'I386', '--log-root', report('machine-reentry-' + machine)
-            ]);
-        }),
-        (async () => {
-            if (Suite === 'Full') {
-                await gate('wow-window-borrow', () => node('test/integration/observation/verify-wow-task-lifecycle.mjs',
-                    ['--case', 'window-borrow', '--build-root', report('wow-window-borrow')],
-                    { stdout: report('wow-window-borrow.txt'), timeout: 900000 }), { resource: 'native-graphs' });
-                await gate('wow-bitmap', () => node('test/support/unit/verify-native-contracts.mjs',
-                    ['--suite', 'wow-bitmap', '--only', 'binding-run', '--output-root', report('wow-bitmap')],
-                    { stdout: report('wow-bitmap.txt'), timeout: 420000 }));
-            }
-        })()
-    ]);
-}
-
 function retireStage(stage) {
     if (runtimePackageUsers(observer, stage.root)) retirePhysicalRuntimeUsers(stage, observer);
-}
-
-async function runWowControls(gate) {
-    if (Suite !== 'Full') return;
-    await gate('wow-guest-controls', async lease => {
-        await join([lease(() => node('test/support/unit/run-host-integration.mjs',
-            ['--tier', 'L2', '--output-root', report('L2-contracts')], { timeout: 900000 }), 'L2-contracts', 1, 'native-graphs'),
-        lease(() => node(integration + 'verify-wow-guest-api.mjs', [
-            ...sourceArgs, '--case', 'all', '--output-root', report('wow-guest-controls')
-        ], { timeout: 900000 }), 'api'),
-        ...['ui', 'services'].map(lane => lease(() => node(integration + 'verify-wow-additional.mjs', [
-            ...sourceArgs, '--lane', lane, '--build-root', report('wow-additional-' + lane), '--windows-root', systemFile('31', ''),
-            '--provider-build-root', path.join(build, '.ninja/msvc-x86-release/wow32')
-        ], { timeout: 900000 }, 'x64'), lane))]);
-    }, { group: true });
-}
-
-async function runWowGates(gate) {
-    if (Suite !== 'Full') return;
-    await join([
-        gate('wow-messages', () => node(integration + 'verify-wow-external-native.mjs', [
-            ...sourceArgs, '--manifest-path', path.join(sourceRuntime, 'product-system32-manifest.json'),
-            '--build-root', report('wow-messages')
-        ], { timeout: 3600000 }, 'x64')),
-        gate('wow-dde', async () => {
-            for (const loss of [false, true]) await node(integration + 'verify-win16-message-probe.mjs', [
-                ...sourceArgs, '--thread-client-view', '--structured-payloads', '--classic-dde',
-                ...(loss ? ['--classic-dde-task-loss'] : []), '--build-root', report(loss ? 'wow-dde-loss' : 'wow-dde')
-            ], {}, 'x64');
-            await node(integration + 'verify-win16-ddeml-probe.mjs', [
-                ...sourceArgs, '--ddeml-image', systemFile('31', 'SYSTEM/DDEML.DLL'),
-                '--expected-ddeml-sha256', '6D86DE3A979AB3F4EEAC37EBFD8F43B33F7DC80E50EDE7112903E41DA77FC95B',
-                '--build-root', report('wow-ddeml')
-            ], {}, 'x64');
-        }),
-        gate('wow-window-lifetime', async () => {
-            await node(integration + 'observation/verify-wow-creation-boundaries.mjs', [
-                '--case', 'all', '--build-root', report('wow-creation')
-            ], { timeout: 900000 });
-            await node(integration + 'observation/verify-wow-task-lifecycle.mjs', [
-                '--case', 'task-order', '--build-root', report('wow-task-order')
-            ], { timeout: 900000 });
-            await node(integration + 'verify-win16-shell-hook-probe.mjs', [
-                ...sourceArgs, '--case', 'hook', '--build-root', report('wow-cbt')
-            ], {}, 'x64');
-        }),
-        gate('wow-ole-descriptors', () => node(integration + 'verify-win16-shell-hook-probe.mjs', [
-            ...sourceArgs, '--case', 'ole-descriptors', '--build-root', report('wow-ole-descriptors'),
-            '--provider-build-root', path.join(build, '.ninja/msvc-x86-release/wow32')
-        ], { timeout: 1200000 }, 'x64')),
-        gate('wow-sol-options', () => node(integration + 'verify-wow-sol-options.mjs', [
-            ...sourceArgs, '--build-root', report('sol-options'), '--no-trace', '1'
-        ])),
-        gate('wow-native-launch', () => node(integration + 'verify-win16-native-launch.mjs', [
-            ...sourceArgs, '--build-root', report('wow-native-launch')
-        ], {}, 'x64')),
-    ]);
-}
-
-async function runControlGates(gate) {
-    if (Suite === 'Product') return;
-    await join([
-        gate('mixed-batch-hooks', () => node(integration + 'verify-mixed-batch.mjs', [
-            ...observerArgs, '--runtime-root', sourceRuntime,
-            '--probe64', path.join(build, '.ninja/fixtures-x64/mixed-batch-cui.exe'),
-            '--window-observer', WindowObserver, '--cases', 'Wow', '--log-root', report('mixed-batch-hooks')
-        ])),
-        gate('wow-forcedos', () => node(integration + 'verify-forcedos.mjs', [
-            ...sourceArgs, '--case', 'wow', '--build-root', report('forcedos-wow')
-        ]))
-    ]);
 }
 
 // Artifact checks use the immutable delivery once, before guest launches.
@@ -721,7 +446,6 @@ try {
     await withPhysicalRuntimeStage(sourceRuntime, observer, async (runtime, binary) => {
         const controlInputs = recordIsolatedInputs(runtime, 'control-lane-manifest.json', productManifest.published);
         const stage = { root: runtime, source: sourceRuntime };
-        const controlled = controlledEnvironment(binary);
 
         const owners = new Map(Object.entries(testTiers(manifest)).flatMap(([tier, names]) =>
             names.map(name => [name, tier])));
@@ -820,9 +544,11 @@ try {
             await lease(() => runPair(runtime, binary, observer, out), 'dos-pair', 2);
             await lease(() => runRecovery(runtime, binary, observer, out), 'dos-recovery');
         }, stage, { group: true });
-        await join([runSetupGates(setupGate, sourceRuntime, prepareTask), runControlGates(setupGate),
-            runWowControls(setupGate), runWowFrontiers(setupGate), runWowGates(setupGate),
-            runIndependentControlGates(setupGate, stage, binary, controlled)]);
+        setupGate('win16-desktop', () => node(integration + 'win16/desktop.mjs', [
+            '--package-root', sourceRuntime, ...observerArgs, '--window-observer', WindowObserver,
+            '--output-root', report('win16-desktop')
+        ]));
+        await runSetupGates(setupGate, sourceRuntime, prepareTask);
         assert.deepEqual(new Set(jobs.map(job => job.id).filter(id => planned.has(id))),
             new Set([...planned].filter(id => !retained.has(id))), 'Incomplete task registration');
         if (requirementsByGate['unit-tests'].length && jobs.some(({id}) => id === 'unit-tests'))
@@ -838,7 +564,7 @@ try {
         console.log('PASS ' + (requested.length ? 'targeted gates only (not complete ' + Suite + ')' :
             skipUnits ? 'Full integration gates, units omitted' : Suite + ' selected gates') +
             '; identical ' + productManifest.manifest.length + '-file package');
-    }, stageOptions);
+    }, { retireOwnedUsers: true });
 } finally {
     try {
         if (launches.length) finishStageBatch(stageBatch, root => assert.equal(runtimePackageUsers(observer, root), ''));

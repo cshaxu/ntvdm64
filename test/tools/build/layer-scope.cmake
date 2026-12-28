@@ -36,6 +36,6 @@ if(NOT "${selected}" STREQUAL "${owners_F}")
 endif()
 # Integration test sources must not widen a known product scope.
 check(F src/ntcon-exe/view.c test/integration/dos/user-shell.mjs)
-check(F src/ntcon-exe/view.c test/integration/verify-wow-guest-api.mjs)
+check(F src/ntcon-exe/view.c test/integration/win16/desktop.mjs)
 check(all src/ntcon-exe/view.c test/integration/observation/runtime-package.mjs)
 check(all src/ntcon-exe/view.c test/integration/observation/console_terminal_observer.c)

@@ -2,32 +2,19 @@
   "schema": 2,
   "suites": {
     "shared": ["unit-tests"],
-    "Product": ["wow-frontiers", "dos-shell"],
-    "Control": ["native-worker", "nested-recovery", "native-monitor", "wow-routing", "wow-forcedos"],
-    "win9x": [
-      "win95-vdmboot-windowed-editors", "win98-vdmboot-windowed-editors", "winme-vdmboot-windowed-editors", "patch-relocation-95"
-    ]
+    "Product": ["win16-desktop", "dos-shell"],
+    "Control": ["win16-desktop"],
+    "win9x": ["win95-vdmboot-windowed-editors", "win98-vdmboot-windowed-editors", "winme-vdmboot-windowed-editors", "patch-relocation-95"]
   },
   "tiers": {
     "L0": ["unit-tests"],
     "L1": ["dos-shell"],
-    "L2": [
-      "guest-audio", "guest-lfn", "mixed-batch-hooks", "native-worker",
-      "native-monitor", "nested-recovery", "wow-window-lifetime", "wow-messages",
-      "wow-dde", "wow-ole-descriptors", "wow-guest-controls", "wow-native-launch",
-      "wow-sol-options", "wow-window-borrow", "wow-bitmap",
-      "wow-frontiers", "wow-routing", "wow-forcedos"
-    ],
+    "L2": ["win16-desktop"],
     "L3": ["win101-ntdos", "win203-ntdos"],
-    "L4": [
-      "dos-vdmboot", "win3-vdmboot-modes", "win30-vdmboot-windowed-editors", "win31-vdmboot-windowed-editors",
-      "win32-vdmboot-windowed-editors", "patch-relocation"
-    ]
+    "L4": ["dos-vdmboot", "win3-vdmboot-modes", "win30-vdmboot-windowed-editors", "win31-vdmboot-windowed-editors", "win32-vdmboot-windowed-editors", "patch-relocation"]
   },
   "gates": {
     "dos-shell": ["private-desktop"],
-    "wow-routing": ["private-desktop"],
-    "wow-forcedos": ["private-desktop"],
     "dos-vdmboot": ["private-desktop"],
     "win101-ntdos": ["private-desktop"],
     "win203-ntdos": ["private-desktop"],
@@ -38,25 +25,10 @@
     "win95-vdmboot-windowed-editors": ["private-desktop", "wave-output", "midi-output"],
     "win98-vdmboot-windowed-editors": ["private-desktop", "wave-output"],
     "winme-vdmboot-windowed-editors": ["private-desktop", "wave-output"],
-    "guest-lfn": ["private-desktop"],
-    "guest-audio": ["private-desktop", "wave-output", "midi-output"],
-    "wow-window-lifetime": ["private-desktop"],
-    "wow-messages": ["private-desktop"],
-    "wow-dde": ["private-desktop"],
-    "wow-ole-descriptors": ["private-desktop"],
-    "wow-guest-controls": ["private-desktop"],
-    "wow-native-launch": ["private-desktop"],
-    "wow-sol-options": ["private-desktop"],
     "unit-tests": [],
-    "wow-window-borrow": ["private-desktop"],
-    "wow-bitmap": ["private-desktop"],
-    "wow-frontiers": ["private-desktop"],
-    "native-monitor": ["private-desktop"],
     "patch-relocation": [],
     "patch-relocation-95": [],
-    "mixed-batch-hooks": ["private-desktop"],
-    "native-worker": ["private-desktop"],
-    "nested-recovery": ["private-desktop"]
+    "win16-desktop": ["private-desktop"]
   },
   "capabilityExamples": [
     {
@@ -75,7 +47,7 @@
       "condition": "Private-desktop rejection/contract tests intentionally do not require Clipboard access."
     },
     {
-      "scope": "verify-win16-shell-hook-probe.mjs media and audio_output_observer",
+      "scope": "Win16 media and audio_output_observer",
       "requirements": ["wave-output"],
       "condition": "MIDI playback additionally needs midi-output; the audio witness uses the default render mix format and Windows process loopback (build 20348 or newer) for the private guest worker."
     },

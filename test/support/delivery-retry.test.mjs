@@ -10,7 +10,7 @@ const previous = { ...contract, Gates: [
 
 test('delivery retry carries only proven passes and preserves their original source', () => {
     const ok = passedGates(previous, contract, 'attempt-1');
-    assert.deepEqual(['unit-tests', 'patch-relocation-95', 'guest-lfn'].filter(name => !ok.has(name)), ['patch-relocation-95', 'guest-lfn']);
+    assert.deepEqual(['unit-tests', 'patch-relocation-95', 'win16-desktop'].filter(name => !ok.has(name)), ['patch-relocation-95', 'win16-desktop']);
     const again = { ...contract, Gates: [...ok.values(), previous.Gates[1]] };
     assert.equal(passedGates(again, contract, 'attempt-2').get('unit-tests').PassedIn, 'attempt-1');
 });

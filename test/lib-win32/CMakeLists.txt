@@ -10,6 +10,7 @@ add_subdirectory(process-hook process-hook/portable)
 
 add_library(lib-win32-test-providers STATIC
   "${ROOT}/src/lib-win32/file/identity.c"
+  "${ROOT}/src/lib-win32/file/native_path.c"
   "${ROOT}/src/lib-win32/handle/duplicate.c"
   "${ROOT}/src/lib-win32/pipe/pipe_pair.c"
   "${ROOT}/src/lib-win32/pipe/pipe_transfer.c"

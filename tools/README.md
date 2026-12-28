@@ -170,18 +170,11 @@ distinct utility input before the existing transaction. Keep the full
 per-utility lists in the manifest. A changed or missing input stops publication.
 
 The host unit lane includes the XP subset matcher, pinned declaration
-checks and synthetic library boundary cases. Native WOW control checks run once in the L0 controls graph, including
-private desktop and reentrant destruction checks. Medium and Large
-include `wow-window-borrow` and `wow-bitmap` for window ownership and the native bitmap thunk.
-`Full/wow-bitmap/binding-run.txt` records the GDI pixel checks. The bitmap
-failure case runs separately in the unit lane.
-The wow-ole-descriptors gate runs both registered formats on a private
-desktop. It checks conversion via the package-matched WOW32 map and
-Win16 rejection ownership without opening the user's clipboard.
-
-The wow-guest-controls gate runs CTLPROBE on a private desktop. It checks
-Win16 control messages, guest Edit memory, Undo/Redo and task retirement.
-Research-only fixture switches stay opt-in.
+checks and synthetic library boundary cases. Native WOW control checks run
+once in the L0 controls graph, including private desktop and reentrant
+destruction checks. The L2 Win16 application coverage is being rebuilt
+around `win16-desktop` on the private suite desktop. Use `tools\test.cmd L2 ID`
+for that selection.
 
 Use the printed `<temp-root>/current/delivery-N/` path for inputs, package, backup, times.txt, Full results
 and synchronization. Publication normally verifies the host at O:\WINNT and assets/release.

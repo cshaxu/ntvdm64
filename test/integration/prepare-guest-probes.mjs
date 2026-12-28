@@ -18,7 +18,7 @@ if (mode === 'win16') {
     assert(names.includes(probe), 'Unknown Win16 probe: ' + Name);
     assert(/^[A-Za-z0-9_-]+\.lst$/i.test(Listing), 'Expected a listing filename');
 }
-if (mode === 'wow-app') assert(['sol-gameplay', 'sol-options', 'write-lifecycle'].includes(Name), 'Unknown WOW probe: ' + Name);
+if (mode === 'wow-app') assert(['sol-options', 'write-lifecycle'].includes(Name), 'Unknown WOW probe: ' + Name);
 const arch = mode === 'win31' ? 'x64' : 'x86';
 const target = mode === 'wow-app' ? 'wow-' + Name
     : mode === 'win16' ? (probe === 'DISCOVER' ? 'win16-discovery' : 'win16-probes')

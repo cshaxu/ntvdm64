@@ -66,14 +66,14 @@ test('standalone and nested test lifetimes, retry and final delivery cleanup', (
             const value = key => process.argv[process.argv.indexOf(key) + 1];
             assert.equal(value('--level'), targeted ? 'large' : level);
             assert.equal(process.argv.includes('--only-gates'), targeted);
-            if (targeted) assert.equal(value('--only-gates'), level === 'L2' ? 'L2' : 'dos-shell,wow-guest-controls');
+            if (targeted) assert.equal(value('--only-gates'), level === 'L2' ? 'L2' : 'dos-shell,win16-desktop');
             assert.equal(process.argv.includes('--skip-unit-tests'), level === 'L2');
         ` + fixture.replace('--output-root', '--log-root').replace('checkpoint.json', 'timings.json'));
         const failed = run('large', false, true);
         assert.match(failed.stderr, /Test failed \(7\)/);
         assert(!fs.existsSync(at('Full')));
         for (const level of ['large', 'medium', 'targeted', 'L2']) {
-            const result = run(level, false, false, level === 'targeted' ? 'dos-shell,wow-guest-controls' : '');
+            const result = run(level, false, false, level === 'targeted' ? 'dos-shell,win16-desktop' : '');
             assert.equal(result.status, 0, result.stderr);
             assert(!fs.existsSync(at('Full')));
         }

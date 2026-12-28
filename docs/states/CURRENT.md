@@ -8,10 +8,10 @@
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T519 S12 P5, Ordinary |
+| Identifier Mode | Numeric T519 S12 P6, Ordinary |
 | Candidate Proposal | [Suites](../proposals/proposal-integration-suites-001.md) |
 | Admission And Approval | Owner approved continuous S11–S16. Requalify from L0, stopping at the earliest failing, over-budget or regressed tier. |
-| Objective | Use one live WINMINE session for Custom, window identity, sibling retirement, board interaction and normal exit. |
+| Objective | Retire all previous L2 runners. Recover internal witnesses in L0 and rebuild the Win16 desktop from normal user journeys. P6 covers the first two paths only. See [results and gaps](../etc/evidence/t519-s12.md#p6-desktop-restart). |
 | Non-goals | No wholesale migration of host processes to L0 or L1, production changes, reduced fault coverage or increased concurrency. |
 | Reference Baseline | S11 P70, 22.601 s L0 and 26.700 s L1 standalone. |
 | Files And ABI Surface | Test registry, fixtures, selectors, build graph, timing reports and rules. No product ABI changes. |
@@ -20,8 +20,8 @@
 | Expected Markers | No independent Host tier. Every retained fault has a named owner. No duplicate launches or hidden setup. |
 | Asset Needs | Configured temp.ini root, unchanged package and guest inputs. |
 | Reporting Requirements | Per-group disposition, starts, builds, slot seconds, elapsed time and unresolved gaps. |
-| Stop Conditions | Flag unmatched faults before removing their only witness. Keep known failures visible. |
-| Exit Criteria | Startup within 4 s, L0 and L1 each within 30 s and L2 within 120 s including cleanup. |
+| Stop Conditions | Track displaced coverage until reconciled. Do not qualify an incomplete tier or run retired owners. |
+| Exit Criteria | Startup within 4 s, L0 and L1 each within 30 s and L2 within 120 s including cleanup, targeting 30 s for all eight journeys. |
 | Original Owner Request | [Plan](../etc/operations/t519-integration-suites.md#s10-shared-host-coverage) |
 | Similar-Issue Sweep | Native references, excluded unit cases, nested fixture launches and shared delivery checks. |
 

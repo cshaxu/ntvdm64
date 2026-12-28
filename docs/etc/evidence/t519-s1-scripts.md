@@ -172,7 +172,7 @@ f157be230b 下逐目录列出 test/integration 中的 373 个受控脚本文件�
 | [ne-image.mjs](../../../test/integration/observation/ne-image.mjs) | 配套 |  |
 | [observe-ccpu-header-selection.mjs](../../../test/integration/observation/observe-ccpu-header-selection.mjs) | 配套 |  |
 | [observe-win31-enhanced.mjs](../../../test/integration/observation/observe-win31-enhanced.mjs) | 配套 |  |
-| [observe-wow-frontiers.mjs](../../../test/integration/observation/observe-wow-frontiers.mjs) | 中候选 | 是 |
+| `ed8cc08592:test/integration/observation/observe-wow-frontiers.mjs` | 中候选 | 是 |
 | [pe-image.mjs](../../../test/support/pe-image.mjs) | 配套 | 是 |
 | [performance-evidence.mjs](../../../test/integration/observation/performance-evidence.mjs) | 专项 |  |
 | [pinned-test-process.mjs](../../../test/integration/observation/pinned-test-process.mjs) | 配套 |  |
@@ -225,7 +225,7 @@ f157be230b 下逐目录列出 test/integration 中的 373 个受控脚本文件�
 | [verify-wow-cleanup-bounds.mjs](../../../test/integration/observation/verify-wow-cleanup-bounds.mjs) | 中候选 |  |
 | `verify-wow-client-view-translation-contract.mjs` (fe9c5acb871d) | 中候选 |  |
 | verify-wow-control-boundaries.mjs (retired in [S12 P3](t519-s12.md#p3-ownership-check)) | 中候选 | 是 |
-| [verify-wow-creation-boundaries.mjs](../../../test/integration/observation/verify-wow-creation-boundaries.mjs) | 中候选 |  |
+| `ed8cc08592:test/integration/observation/verify-wow-creation-boundaries.mjs` | 中候选 |  |
 | [verify-wow-diagnostic-stage.mjs](../../../test/integration/observation/verify-wow-diagnostic-stage.mjs) | 中候选 |  |
 | [verify-wow-menus.mjs](../../../test/integration/observation/verify-wow-menus.mjs) | 中候选 |  |
 | [verify-wow-message-capture.mjs](../../../test/integration/observation/verify-wow-message-capture.mjs) | 中候选 |  |
@@ -235,11 +235,11 @@ f157be230b 下逐目录列出 test/integration 中的 373 个受控脚本文件�
 | [verify-wow-output-composition.mjs](../../../test/integration/observation/verify-wow-output-composition.mjs) | 中候选 |  |
 | [verify-wow-print-provider.mjs](../../../test/integration/observation/verify-wow-print-provider.mjs) | 专项 |  |
 | `verify-wow-receipts.mjs` (fe9c5acb871d) | 配套 |  |
-| [verify-wow-reply-payload.mjs](../../../test/integration/observation/verify-wow-reply-payload.mjs) | 中候选 |  |
+| `ed8cc08592:test/integration/observation/verify-wow-reply-payload.mjs` | 中候选 |  |
 | `verify-wow-selected-fixtures.mjs` (fe9c5acb871d) | 中候选 |  |
 | [verify-wow-spool-profile.mjs](../../../test/integration/observation/verify-wow-spool-profile.mjs) | 专项 |  |
 | `verify-wow-task-host.mjs` (fe9c5acb871d) | 中候选 |  |
-| [verify-wow-task-lifecycle.mjs](../../../test/integration/observation/verify-wow-task-lifecycle.mjs) | 中候选 | 是 |
+| `ed8cc08592:test/integration/observation/verify-wow-task-lifecycle.mjs` | 中候选 | 是 |
 | [verify-wow-user-callback-abi.mjs](../../../test/integration/observation/verify-wow-user-callback-abi.mjs) | 中候选 |  |
 | [verify-wow32-client-view-gap.mjs](../../../test/integration/observation/verify-wow32-client-view-gap.mjs) | 专项 |  |
 | [verify-wow32-dynamic-host-surface.mjs](../../../test/integration/observation/verify-wow32-dynamic-host-surface.mjs) | 中候选 |  |
@@ -434,13 +434,13 @@ f157be230b 下逐目录列出 test/integration 中的 373 个受控脚本文件�
 | [verify-chain-input-driver.mjs](../../../test/integration/verify-chain-input-driver.mjs) | 对账 |  |
 | `03b1253c4c:test/integration/verify-command-native-edit-return.mjs` | 中候选 | 是 |
 | `03b1253c4c:test/integration/verify-command-observation.mjs` | 中候选 |  |
-| [verify-component-fixtures.mjs](../../../test/integration/verify-component-fixtures.mjs) | 拆分 | 是 |
+| `ed8cc08592:test/integration/verify-component-fixtures.mjs` | 拆分 | 是 |
 | [verify-console-caf-return.mjs](../../../test/integration/verify-console-caf-return.mjs) | 中候选 |  |
 | `03b1253c4c:test/integration/verify-console-source-handoff.mjs` | 中候选 |  |
 | `03b1253c4c:test/integration/verify-continuous-worker-chain.mjs` | 中候选 |  |
 | `03b1253c4c:test/integration/verify-cpu-guest-programs.mjs` | 中候选 |  |
 | `03b1253c4c:test/integration/verify-dem-fcb-guest.mjs` | 中候选 |  |
-| [verify-direct-task-trace.mjs](../../../test/integration/verify-direct-task-trace.mjs) | 中候选 |  |
+| `ed8cc08592:test/integration/verify-direct-task-trace.mjs` | 中候选 |  |
 | `03b1253c4c:test/integration/verify-dlc-provider-boundary.mjs` | 中候选 |  |
 | `03b1253c4c:test/integration/verify-dos-command-continuation.mjs` | 中候选 |  |
 | `03b1253c4c:test/integration/verify-dos-device-media.mjs` | 中候选 |  |
@@ -451,39 +451,39 @@ f157be230b 下逐目录列出 test/integration 中的 373 个受控脚本文件�
 | [verify-dos-wow-isolation.mjs](../../../test/integration/verify-dos-wow-isolation.mjs) | 中候选 |  |
 | `03b1253c4c:test/integration/verify-dos4gw-nesticle.mjs` | 中候选 | 是 |
 | `03b1253c4c:test/integration/verify-dpmi-prebuilt-cleanup.mjs` | 中候选 |  |
-| [verify-forcedos.mjs](../../../test/integration/verify-forcedos.mjs) | 中候选 |  |
+| `ed8cc08592:test/integration/verify-forcedos.mjs` | 中候选 |  |
 | `03b1253c4c:test/integration/verify-frontend-lifetime.mjs` | 中候选 |  |
 | `03b1253c4c:test/integration/verify-frontend-relaunch.mjs` | 中候选 | 是 |
 | [verify-frontend-restoration.mjs](../../../test/integration/verify-frontend-restoration.mjs) | 中候选 |  |
 | `03b1253c4c:test/integration/verify-frontend-transport-contracts.mjs` | 拆分 | 是 |
-| [verify-guest-audio-output.mjs](../../../test/integration/verify-guest-audio-output.mjs) | 中候选 | 是 |
+| `ed8cc08592:test/integration/verify-guest-audio-output.mjs` | 中候选 | 是 |
 | [verify-guest-desktop-startup.mjs](../../../test/integration/verify-guest-desktop-startup.mjs) | 拆分 | 是 |
-| [verify-guest-lfn.mjs](../../../test/integration/verify-guest-lfn.mjs) | 中候选 | 是 |
+| `ed8cc08592:test/integration/verify-guest-lfn.mjs` | 中候选 | 是 |
 | `verify-guest-windows-audio.mjs` (fe9c5acb87) | 拆分 | 是 |
 | `03b1253c4c:test/integration/verify-memory-transition-guest.mjs` | 中候选 |  |
 | [verify-missing-hook-dll.mjs](../../../test/integration/verify-missing-hook-dll.mjs) | 中候选 |  |
-| [verify-mixed-batch.mjs](../../../test/integration/verify-mixed-batch.mjs) | 拆分 | 是 |
-| [verify-monitor-tree-integration.mjs](../../../test/integration/verify-monitor-tree-integration.mjs) | 中候选 |  |
-| [verify-native-console-close.mjs](../../../test/integration/verify-native-console-close.mjs) | 中候选 |  |
-| [verify-native-console-routing.mjs](../../../test/integration/verify-native-console-routing.mjs) | 中候选 |  |
+| `ed8cc08592:test/integration/verify-mixed-batch.mjs` | 拆分 | 是 |
+| `ed8cc08592:test/integration/verify-monitor-tree-integration.mjs` | 中候选 |  |
+| `ed8cc08592:test/integration/verify-native-console-close.mjs` | 中候选 |  |
+| `ed8cc08592:test/integration/verify-native-console-routing.mjs` | 中候选 |  |
 | `03b1253c4c:test/integration/verify-native-guest-output.mjs` | 中候选 |  |
-| [verify-native-gui-routing.mjs](../../../test/integration/verify-native-gui-routing.mjs) | 中候选 | 是 |
-| [verify-native-hook-chain.mjs](../../../test/integration/verify-native-hook-chain.mjs) | 中候选 |  |
-| [verify-native-machine-projection.mjs](../../../test/integration/verify-native-machine-projection.mjs) | 中候选 |  |
+| `ed8cc08592:test/integration/verify-native-gui-routing.mjs` | 中候选 | 是 |
+| `ed8cc08592:test/integration/verify-native-hook-chain.mjs` | 中候选 |  |
+| `ed8cc08592:test/integration/verify-native-machine-projection.mjs` | 中候选 |  |
 | [verify-native-modal-control.mjs](../../../test/integration/verify-native-modal-control.mjs) | 中候选 |  |
-| [verify-native-monitor.mjs](../../../test/integration/verify-native-monitor.mjs) | 中候选 | 是 |
+| `ed8cc08592:test/integration/verify-native-monitor.mjs` | 中候选 | 是 |
 | [verify-native-observation.mjs](../../../test/integration/verify-native-observation.mjs) | 中候选 |  |
-| [verify-native-vt-fidelity.mjs](../../../test/integration/verify-native-vt-fidelity.mjs) | 中候选 |  |
+| `ed8cc08592:test/integration/verify-native-vt-fidelity.mjs` | 中候选 |  |
 | [verify-nested-broker-lifecycle.mjs](../../../test/integration/verify-nested-broker-lifecycle.mjs) | 中候选 |  |
 | `03b1253c4c:test/integration/verify-ntvdm-export-live.mjs` | 中候选 | 是 |
 | [verify-ntvwm-carrier.mjs](../../../test/integration/verify-ntvwm-carrier.mjs) | 中候选 |  |
-| [verify-ntvwm-session-management.mjs](../../../test/integration/verify-ntvwm-session-management.mjs) | 中候选 | 是 |
+| `ed8cc08592:test/integration/verify-ntvwm-session-management.mjs` | 中候选 | 是 |
 | `03b1253c4c:test/integration/verify-original-dos-programs.mjs` | 拆分 | 是 |
 | 原 verify-pic-reset-eoi.mjs，S5 P13 并入 `03b1253c4c:test/integration/verify-dos-guest-state.mjs` | 中候选 |  |
 | `03b1253c4c:test/integration/verify-redirector-guest.mjs` | 拆分 | 是 |
 | [verify-root-carrier-exit.mjs](../../../test/integration/verify-root-carrier-exit.mjs) | 中候选 |  |
 | [verify-run16-dos-control.mjs](../../../test/integration/verify-run16-dos-control.mjs) | 中候选 |  |
-| [verify-run16-service-loss.mjs](../../../test/integration/verify-run16-service-loss.mjs) | 中候选 |  |
+| `ed8cc08592:test/integration/verify-run16-service-loss.mjs` | 中候选 |  |
 | [verify-s44-vdd-shadow.mjs](../../../test/integration/verify-s44-vdd-shadow.mjs) | 中候选 |  |
 | `03b1253c4c:test/integration/verify-s7-rpc-fixtures.mjs` | 拆分 | 是 |
 | `test/integration/verify-sftcon.mjs` (fe9c5acb87) | 拆分 | 是 |
@@ -495,16 +495,16 @@ f157be230b 下逐目录列出 test/integration 中的 373 个受控脚本文件�
 | [verify-video-frame-delivery.mjs](../../../test/integration/verify-video-frame-delivery.mjs) | 中候选 |  |
 | `03b1253c4c:test/integration/verify-video7-mode-flags.mjs` | 中候选 |  |
 | [verify-win101-mouse-driver-guest.mjs](../../../test/integration/verify-win101-mouse-driver-guest.mjs) | 中候选 |  |
-| [verify-win16-boundary-probes.mjs](../../../test/integration/verify-win16-boundary-probes.mjs) | 中候选 |  |
-| [verify-win16-ddeml-probe.mjs](../../../test/integration/verify-win16-ddeml-probe.mjs) | 中候选 | 是 |
-| [verify-win16-directory-probe.mjs](../../../test/integration/verify-win16-directory-probe.mjs) | 中候选 |  |
-| [verify-win16-guest-contracts.mjs](../../../test/integration/verify-win16-guest-contracts.mjs) | 中候选 |  |
-| [verify-win16-message-probe.mjs](../../../test/integration/verify-win16-message-probe.mjs) | 中候选 | 是 |
-| [verify-win16-multimedia-timer-probe.mjs](../../../test/integration/verify-win16-multimedia-timer-probe.mjs) | 中候选 | 是 |
-| [verify-win16-native-launch.mjs](../../../test/integration/verify-win16-native-launch.mjs) | 中候选 | 是 |
-| [verify-win16-printdlg.mjs](../../../test/integration/verify-win16-printdlg.mjs) | 专项 |  |
-| [verify-win16-service-probes.mjs](../../../test/integration/verify-win16-service-probes.mjs) | 中候选 |  |
-| [verify-win16-shell-hook-probe.mjs](../../../test/integration/verify-win16-shell-hook-probe.mjs) | 中候选 | 是 |
+| `ed8cc08592:test/integration/verify-win16-boundary-probes.mjs` | 中候选 |  |
+| `ed8cc08592:test/integration/verify-win16-ddeml-probe.mjs` | 中候选 | 是 |
+| `ed8cc08592:test/integration/verify-win16-directory-probe.mjs` | 中候选 |  |
+| `ed8cc08592:test/integration/verify-win16-guest-contracts.mjs` | 中候选 |  |
+| `ed8cc08592:test/integration/verify-win16-message-probe.mjs` | 中候选 | 是 |
+| `ed8cc08592:test/integration/verify-win16-multimedia-timer-probe.mjs` | 中候选 | 是 |
+| `ed8cc08592:test/integration/verify-win16-native-launch.mjs` | 中候选 | 是 |
+| `ed8cc08592:test/integration/verify-win16-printdlg.mjs` | 专项 |  |
+| `ed8cc08592:test/integration/verify-win16-service-probes.mjs` | 中候选 |  |
+| `ed8cc08592:test/integration/verify-win16-shell-hook-probe.mjs` | 中候选 | 是 |
 | [verify-win31-groups.mjs](../../../test/integration/verify-win31-groups.mjs) | 中候选 |  |
 | [verify-win31-mouse-mocks.mjs](../../../test/integration/verify-win31-mouse-mocks.mjs) | 中候选 |  |
 | [verify-win31-patinvert.mjs](../../../test/integration/verify-win31-patinvert.mjs) | 中候选 |  |
@@ -512,23 +512,23 @@ f157be230b 下逐目录列出 test/integration 中的 373 个受控脚本文件�
 | [verify-win95-loader.mjs](../../../test/integration/verify-win95-loader.mjs) | 专项 |  |
 | [verify-win95-rmm.mjs](../../../test/integration/verify-win95-rmm.mjs) | 大增量 |  |
 | `03b1253c4c:test/integration/verify-window-mouse.mjs` | 中候选 |  |
-| [verify-wow-app-interaction.mjs](../../../test/integration/verify-wow-app-interaction.mjs) | 中候选 |  |
+| `ed8cc08592:test/integration/verify-wow-app-interaction.mjs` | 中候选 |  |
 | [verify-wow-clipboard-transfer.mjs](../../../test/integration/verify-wow-clipboard-transfer.mjs) | 专项 |  |
 | [verify-wow-diagnostic-cost.mjs](../../../test/integration/verify-wow-diagnostic-cost.mjs) | 专项 |  |
-| [verify-wow-edit-tabstop-guest.mjs](../../../test/integration/verify-wow-edit-tabstop-guest.mjs) | 中候选 |  |
-| [verify-wow-external-native.mjs](../../../test/integration/verify-wow-external-native.mjs) | 中候选 | 是 |
-| [verify-wow-guest-api.mjs](../../../test/integration/verify-wow-guest-api.mjs) | 中候选 | 是 |
-| [verify-wow-host-attach-failure.mjs](../../../test/integration/verify-wow-host-attach-failure.mjs) | 中候选 |  |
-| [verify-wow-idle-shared.mjs](../../../test/integration/verify-wow-idle-shared.mjs) | 中候选 |  |
+| `ed8cc08592:test/integration/verify-wow-edit-tabstop-guest.mjs` | 中候选 |  |
+| `ed8cc08592:test/integration/verify-wow-external-native.mjs` | 中候选 | 是 |
+| `ed8cc08592:test/integration/verify-wow-guest-api.mjs` | 中候选 | 是 |
+| `ed8cc08592:test/integration/verify-wow-host-attach-failure.mjs` | 中候选 |  |
+| `ed8cc08592:test/integration/verify-wow-idle-shared.mjs` | 中候选 |  |
 | [verify-wow-logon-gameplay.mjs](../../../test/integration/verify-wow-logon-gameplay.mjs) | 专项 |  |
-| [verify-wow-mine-gameplay.mjs](../../../test/integration/verify-wow-mine-gameplay.mjs) | 中候选 | 是 |
+| `ed8cc08592:test/integration/verify-wow-mine-gameplay.mjs` | 中候选 | 是 |
 | [verify-wow-mine-latency.mjs](../../../test/integration/verify-wow-mine-latency.mjs) | 专项 |  |
 | [verify-wow-observer-cost.mjs](../../../test/integration/verify-wow-observer-cost.mjs) | 专项 |  |
-| [verify-wow-output-contracts.mjs](../../../test/integration/verify-wow-output-contracts.mjs) | 中候选 |  |
+| `ed8cc08592:test/integration/verify-wow-output-contracts.mjs` | 中候选 |  |
 | [verify-wow-paired-callback-cost.mjs](../../../test/integration/verify-wow-paired-callback-cost.mjs) | 专项 |  |
 | [verify-wow-paired-latency.mjs](../../../test/integration/verify-wow-paired-latency.mjs) | 专项 |  |
-| [verify-wow-sol-options.mjs](../../../test/integration/verify-wow-sol-options.mjs) | 中候选 | 是 |
-| [verify-wow-write-lifecycle.mjs](../../../test/integration/verify-wow-write-lifecycle.mjs) | 中候选 |  |
+| `ed8cc08592:test/integration/verify-wow-sol-options.mjs` | 中候选 | 是 |
+| `ed8cc08592:test/integration/verify-wow-write-lifecycle.mjs` | 中候选 |  |
 | `03b1253c4c:test/integration/verify-xms-block-guest.mjs` | 中候选 |  |
 
 ## test/integration/wow-performance

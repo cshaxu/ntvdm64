@@ -175,8 +175,8 @@ for %%I in (win31-startup win31-external win31-patinvert win95-rmm) do if "%TARG
 for %%I in (win31-matrix interrupt-observer guest-api guest-dos-api guest-profiles guest-forcedos guest-memory-transition) do if "%TARGET%"=="%%I" set "SELECTED=1"
 rem W31CHECK and W31DOS are NASM flat binaries, independent of the host tool architecture.
 for %%I in (interrupt-observer guest-api guest-dos-api guest-profiles guest-forcedos guest-memory-transition) do if "%TARGET%"=="%%I" if not "%~1"=="x86" exit /b 2
-for %%I in (wow-sol-gameplay wow-sol-options wow-write-lifecycle) do if "%TARGET%"=="%%I" set "SELECTED=1"
-for %%I in (wow-sol-gameplay wow-sol-options wow-write-lifecycle) do if "%TARGET%"=="%%I" if not "%~1"=="x86" exit /b 2
+for %%I in (wow-sol-options wow-write-lifecycle) do if "%TARGET%"=="%%I" set "SELECTED=1"
+for %%I in (wow-sol-options wow-write-lifecycle) do if "%TARGET%"=="%%I" if not "%~1"=="x86" exit /b 2
 for %%I in (wow-multi-dialog wow-observer-probes) do if "%TARGET%"=="%%I" set "SELECTED=1"
 for %%I in (wow-multi-dialog wow-observer-probes) do if "%TARGET%"=="%%I" if not "%~1"=="x86" exit /b 2
 if "%TARGET%"=="native-vt-producer" set "SELECTED=1"

@@ -26,7 +26,7 @@ function(select_scope request result)
   layer_owners(A known)
   foreach(file IN LISTS ARGN)
     if(file MATCHES "^docs/|^assets/release/|[.]md$" OR
-        file MATCHES "^test/integration/([Vv]erify-[^/]+|dos/[^/]+)[.]mjs$")
+        file MATCHES "^test/integration/([Vv]erify-[^/]+|(dos|win16)/[^/]+)[.]mjs$")
       continue()
     endif()
     if(file MATCHES "^(src|test)/([^/]+)/")

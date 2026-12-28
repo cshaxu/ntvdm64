@@ -1,0 +1,75 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fixtureOptions, freshEvidence, repo, runOwned } from '../../support/fixture-process.mjs';
+import { privateDesktop } from '../../support/integration-process.mjs';
+import { withMineObserver } from '../observation/wow-mine-session.mjs';
+import { withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
+
+const { PackageRoot, Observer, WindowObserver, OutputRoot } =
+    fixtureOptions(['PackageRoot', 'Observer', 'WindowObserver', 'OutputRoot']);
+const root = freshEvidence('OutputRoot', ['--output-root', OutputRoot]);
+const out = file => path.join(root, file);
+const read = file => fs.readFileSync(out(file), 'utf8');
+const observer = fs.realpathSync(Observer);
+const tool = name => path.join(repo, 'build/.ninja/fixtures-x86', name);
+const sibling = 'CDLPROBE.EXE';
+fs.copyFileSync(tool('guest-probes/mine/dialog-1.exe'), out(sibling), fs.constants.COPYFILE_EXCL);
+
+function checkRetirement(file, worker) {
+    const bytes = fs.readFileSync(file);
+    assert.equal(bytes.length, 4 * 24);
+    const records = Array.from({length: 4}, (_, i) => {
+        const start = i * 24;
+        assert.equal(bytes.toString('ascii', start, start + 4), 'CDL2');
+        const words = Array.from({length: 10}, (_, n) => bytes.readUInt16LE(start + 4 + n * 2));
+        assert.equal(words[1], 0, 'Common dialog reported an error');
+        return words;
+    });
+    assert.deepEqual(records.map(r => r[0]), [0, 1, 1, 2]);
+    assert.deepEqual(records[2].slice(2, 5), [1, 1, 1]);
+    assert.deepEqual(records[2].slice(8), [1, 0], 'Dialog was not destroyed');
+    const last = records[3];
+    assert.deepEqual(last.slice(2, 6), [2, 1, 2, 1]);
+    assert(last[6] && last[7]);
+    const task = last[6].toString(16).padStart(8, '0');
+    const match = new RegExp('^' + worker + ' TaskRetirement .*task=' + task + ' stage=complete status=0$', 'gim');
+    assert.equal(read('lifetime.txt').match(match)?.length, 1, 'Expected one retirement in the live worker');
+}
+
+await withPhysicalRuntimeStage(PackageRoot, observer, async (cwd, bin) => {
+    const env = { ...process.env, ...privateDesktop, TEMP: cwd, TMP: cwd,
+        PATH: bin + ';' + path.join(process.env.SystemRoot, 'System32'), MVDM_WOW_WINDOW_TRACE_PATH: out('lifetime.txt') };
+    const target = path.join(cwd, 'WINMINE.EXE');
+    await withMineObserver(observer, cwd, bin, out('launcher.txt'), {env, target, timeout: 90000}, async session => {
+        const pid = String(session.worker), desktop = session.desktop, id = String(process.pid);
+        async function probe(name, exe, args) {
+            const start = performance.now();
+            const result = await runOwned(exe, args, {cwd, env, stdout: out(name), timeout: 60000});
+            const body = read(name);
+            assert.equal(result.exit, 0, name + ' failed: ' + body.trim().replace(/\s+/g, ' ').slice(-410));
+            const owner = body.match(/^Solitaire ready pid=(\d+)/m)?.[1] ?? pid;
+            console.log(name, 'worker', owner, 'ms', Math.round(performance.now() - start));
+            return body;
+        }
+
+        await probe('menu.log', tool('wow-multi-dialog.exe'), [pid, 'winmine', out('custom.txt'), '1', desktop, '--keep-open']);
+        assert.equal(read('custom.txt').match(/^PASS menu dialog and parent recovery$/gm)?.length, 1);
+        const windows = await probe('windows.txt', fs.realpathSync(WindowObserver), [pid, desktop]);
+        assert(windows.toLowerCase().startsWith('pid=' + pid + ' image=' + path.join(bin, 'ntvdm.exe').toLowerCase() + ' alive=1'));
+        assert(!/open-desktop-error=|enumeration-error=/.test(windows));
+        const baseline = JSON.parse(fs.readFileSync(path.join(repo,
+            'docs/etc/evidence/t492-s1/s3-wow-native-capture-and-frontiers.json'), 'utf8')).frontiers;
+        assert(windows.includes(baseline.find(item => item.name === 'winmine').signature));
+
+        const sol = await probe('sol.log', tool('wow-sol-options.exe'), ['session', cwd, pid, desktop, out('sol')]);
+        assert.notEqual(sol.match(/^Solitaire ready pid=(\d+)/m)[1], pid);
+        assert.match(sol, /PASS SOL Options command, modal dialog, close and parent recovery/);
+        assert.match(sol, /PASS SOL stock draw, Deal cleared nonempty waste/);
+        const game = await probe('mine.log', tool('wow-mine-host.exe'), [pid, desktop, out('mine'), '0',
+            path.join(bin, 'run16.exe'), path.join(cwd, 'tests', sibling), id]);
+        assert.match(game, /PASS flag changed cell\+counter, F2 restored covered cell, left click changed cell/);
+        await session.launcherExited();
+        checkRetirement(path.join(cwd, 'tests', 'CDLPROBE.BIN'), pid);
+    });
+}, {testFiles: [out(sibling)], retireOwnedUsers: true});

@@ -23,7 +23,7 @@ about every native GDI failure buffer.
 ## Evidence and limits
 
 [Host fixture](../../../test/integration/wow-class/wow_font_output_test.c) and
-[extracting runner](../../../test/integration/verify-wow-output-contracts.mjs)
+extracting runner (`ed8cc08592:test/integration/verify-wow-output-contracts.mjs`)
 compile three exact thunk bodies and original argument declarations with x86
 MSVC /W4 /WX. Guest pointer/handle translation and pair conversion are explicit
 seams; GDI is real except the zero-return kerning provider control. The selected
@@ -35,7 +35,7 @@ Font-data success/size query, glyph metrics/bitmap/size query and kerning size
 query retain their observed outputs and returns.
 
 The [independent Win16 witness](../../../test/integration/wow_kerning_guest.asm)
-and [isolated runner](../../../test/integration/verify-wow-guest-api.mjs)
+and isolated runner (`ed8cc08592:test/integration/verify-wow-guest-api.mjs`)
 exercise real GDI16 ordinal 332 through WOW32, native GDI and the original
 six-byte KERNINGPAIR16 converter. It creates a DC/font, requests 123 pairs,
 checks the 120 result and the final three sentinel entries, restores selection,

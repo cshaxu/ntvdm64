@@ -53,11 +53,9 @@ VDMBOOT inputs. Use the [shared test levels](../docs/rules/EXECUTION.md#mandator
 ## Scripted setup
 
 Follow the [execution rule](../docs/rules/EXECUTION.md#mandatory-host-delivery-entry).
-Runners supply repeatable fixture setup and cleanup. The WOW controls
-runner sets the existing MVDM_OBSERVER_PRIVATE_DESKTOP flag for its
-children and checks the button focus probe's private_desktop=1 marker.
-The probe owns the Win32 desktop handle. No foreground desktop switch
-or manual focus preparation is required.
+Runners supply repeatable fixture setup and cleanup. The suite launches
+integration tasks on a private desktop. No foreground switch or manual
+focus preparation is required.
 
 A direct Small run releases its fresh slot. Direct Medium, Large and
 diagnostic runs remove only their Full directory and preserve the pending publication.
@@ -260,21 +258,13 @@ separately through the staged runtime package.
 
 A few examples of the distinction:
 
-- `integration/ntsrv/verify-service-fixtures.mjs`: the 50 unique service scenarios
-  previously split between this runner and the Console-close runner share one
-  scheduler slot. Each runs in a fresh process on the private suite desktop
-  with its own 45-second deadline, exit code and stdout assertion. The receipt
-  distinguishes failed and unexecuted cases. Guest acceptance runs separately.
 - `integration/dos/user-shell.mjs` runs the current NTDOS interactive journey.
 - `integration/monitor_rpc_test.c`: actual NTSRV/Run16 management RPC and task
   lifecycle, built as the unchanged `monitor-rpc-test.exe` integration fixture.
-- `integration/verify-wow-guest-api.mjs --case palette`: actual Win16 GDI caller and report.
+- L2 is being rebuilt around `win16-desktop` for interactive Win16 applications.
 - `integration/observation/verify-dos-identity-pair.mjs`: a diagnostic run
   reproducer of the still-unresolved identity defect, not a passing gate.
 
-`integration/verify-wow-guest-api.mjs` shares assembly, runtime staging,
-observer lifetime and cleanup across the palette, kerning, embedding and
-controls cases. Each case checks its own guest receipt.
 `integration/observation/runtime-package.mjs` provides package staging and cleanup for
 Node runners. Windows 3.x and 9x use VDMBOOT for scheduling
 and mouse checks. The S44 witness runs through
@@ -282,14 +272,7 @@ and mouse checks. The S44 witness runs through
 `--vdd` and `--log-root`. Select `--case startup|memory|terminate|multiline`
 or `--worker-loss` for worker replacement. Run the read-only component integrity
 check with `integration/observation/verify-cleanup-identity.mjs --output-root <fresh-build-path>`.
-`integration/verify-run16-service-loss.mjs` checks a native CMD/PING or WOW
-WinMine request using `--kind native|wow`. The WOW case requires `--readiness-probe`
-from the `wow-mine-host` fixture. Use `--require-carrier-cleanup` to verify
-natural carrier and native descendant retirement before containment.
-and verify an independent DOS command afterward.
-`node test/integration/verify-native-console-close.mjs --package-root <package>
---output-root <fresh-build-path>` checks the native close event and each
-process exit in the direct and nested Console layouts.
+
 `node test/integration/verify-nested-broker-lifecycle.mjs --package-root
 <package> --output-root <fresh-build-path> --case normal,broker` runs the
 nested lifecycle diagnostics. The `--case` list can also select
@@ -303,17 +286,7 @@ The `integration/verify-dos-wow-isolation.mjs` runner uses the existing
 console observer and worker window snapshot to prove DOS recovery after a
 separate WOW worker stops. Supply `--observer`, `--window-reader`,
 `--package-root`, `--build-root` and `--log-prefix`.
-`integration/verify-mixed-batch.mjs` accepts `--cases Mixed,Search,Native,Wow`
-with `--shells COMMAND,CMD32,CMD64` and `--modes Console,Window`.
-Use the authored CUI and GUI probes, G7.COM, and the worker window snapshot for WOW.
 
-`integration/verify-native-machine-projection.mjs` checks authenticated
-I386/AMD64 direct CMD and detached GUI projection. Use `--reentry` to check
-an opposite-width child and its resumed parent in the same native worker,
-or `--gui-target` with a matching authored PE fixture. The
-`integration/verify-monitor-tree-integration.mjs` runner holds DOS, native CMD,
-WOW and detached GUI identities in one private package and checks independent
-retirement using the actual management client.
 The `ntmon-layout-logic` unit profile checks NTMON formatting and selection
 with controlled snapshots. The same `monitor-layout-test.exe` without
 arguments checks the actual Console layout and input-mode restoration.
@@ -354,8 +327,7 @@ Its timing receipt lists pending reviews, host integration and compile-only
 selections separately. DDE conversion runs through `wow-dde`; the file
 contracts target covers only file behavior.
 Use `--suite wow-output-contracts` for the embedding, fax and font output
-component fixtures. The Win16 GDI witness runs independently through
-`test/integration/verify-wow-output-contracts.mjs`.
+component fixtures.
 
 ## Basic acceptance and selective execution
 
@@ -473,7 +445,7 @@ diagnose a failure. Do not maintain a second standalone acceptance list.
 | --- | --- |
 | Unit checkpoint | Component contracts, format parsers, build and delivery infrastructure, positive and negative compilation |
 | dos-shell | Interactive COMMAND on Console and Window, directory and environment, recovery and exit |
-| wow-guest-controls | Win16 applications using the native WOW subsystem |
+| win16-desktop | Native WOW application scenarios under reconstruction in L2 |
 | patch-relocation | Real 3.x registry and groups, early and 3.x source media round trips |
 | patch-relocation-95 | 9x hives and shell links, 9x media round trips |
 

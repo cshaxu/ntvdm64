@@ -37,7 +37,7 @@ values. This S corrects new legacy writes, not old overlays by migration.
 ## Focused evidence
 
 [Provider/owner fixture](../../../test/compat/wow/wow_embedding_root_test.c)
-and [runner](../../../test/integration/verify-wow-output-contracts.mjs) compile
+and runner (`ed8cc08592:test/integration/verify-wow-output-contracts.mjs`) compile
 the actual parent provider and exact original all-key/parser bodies. The
 product-path seam points only to a fresh build-owned file, created with
 CREATE_NEW. The all-key callback records keys rather than writing native
@@ -64,7 +64,7 @@ object passes populated close, shutdown, stale rejection and non-reuse.
 Mock parent exports are explicit; this is not a guest execution claim.
 
 The [independent Win16 witness](../../../test/integration/wow_embedding_guest.asm)
-and [isolated runner](../../../test/integration/verify-wow-guest-api.mjs)
+and isolated runner (`ed8cc08592:test/integration/verify-wow-guest-api.mjs`)
 wait beyond the original two-second freshness window and call genuine KERNEL
 GetProfileString for all embedding keys. The previous S23 package reaches
 phase 1 and times out inside that call. Root/string-only candidate reaches

@@ -16,7 +16,7 @@ separate. These observations support several hypotheses, not one proven cause.
 1. **Runtime isolation.** Reproduce the main Sol options collision with
    concurrent private packages. Trace requested and actual package IDs,
    broker lifetime and ownership from creation through cleanup. Compare
-   [Sol](../../test/integration/verify-wow-sol-options.mjs) with
+   Sol (`ed8cc08592:test/integration/verify-wow-sol-options.mjs`) with
    [runtime staging](../../test/integration/observation/runtime-package.mjs)
    and the live VDD case. Distinguish equal identities from an unreadable
    identity during exit. Verify independent runs coexist while real conflicts

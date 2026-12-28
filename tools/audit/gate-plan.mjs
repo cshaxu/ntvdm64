@@ -85,12 +85,6 @@ export function dispatch(planned, retained) {
     };
 }
 
-// Only fixed delivery inputs. Parameterized graphs retain their own builds.
-export function controlPlan(wants) {
-    return { controls: wants('native-worker') ? ['native-gui-startup-probe.exe'] : [],
-        needMonitor: wants('native-worker', 'native-monitor') };
-}
-
 const editors = versions => versions.map(v => 'win' + v + '-vdmboot-windowed-editors');
 const editors3x = editors(['30', '31', '32']);
 const editors9x = editors(['95', '98', 'me']);
@@ -99,7 +93,6 @@ export function fixturePlan({wants, integrationOnly}) {
     const bootOnly = integrationOnly('dos-shell', ...desktops, 'dos-vdmboot', 'win3-vdmboot-modes', ...editors3x, 'patch-relocation');
     const x86 = [], x64 = [bootOnly ? 'console-startup-observer' : 'observation-tools'];
     if (bootOnly && wants('dos-vdmboot')) x64.push('worker-window-snapshot');
-    if (wants('wow-forcedos')) x86.push('guest-forcedos');
     if (wants('win3-vdmboot-modes')) x86.push('win3-modes');
     else if (wants('win31-vdmboot-windowed-editors')) x86.push('win3-pixel');
     if (wants('win31-vdmboot-windowed-editors')) x86.push('drive-ordered-command');
@@ -109,31 +102,11 @@ export function fixturePlan({wants, integrationOnly}) {
         x86.push('guest-early', 'drive-pe-return');
         x64.push('drive-pe-return');
     }
-    if (wants('wow-frontiers') && !wants('wow-guest-controls')) x86.push('wow-mine-probes', 'wow-multi-dialog');
-    if (wants('nested-recovery') && !wants('wow-guest-controls', 'wow-frontiers')) x86.push('wow-mine-host');
-    if (wants('native-worker')) {
-        x86.push('native-vt-producer');
-        x64.push('native-vt-producer');
-    }
-    if (wants('guest-lfn')) x86.push('guest-lfn');
-    if (wants('guest-audio', 'wow-window-lifetime', 'wow-ole-descriptors', 'wow-guest-controls')) x86.push('win16-shell-probes');
-    if (wants('wow-messages')) x86.push('win16-message-guest-6', 'win16-message-guest-70', 'win16-message-guest-134',
-        'win16-message-31', 'win16-message-38', 'win16-message-262', 'wow-reply-payload');
-    if (wants('wow-dde')) x86.push('win16-message-518', 'win16-message-1542');
-    if (wants('wow-dde', 'wow-guest-controls', 'guest-audio')) x86.push('win16-probes');
-    if (wants('wow-guest-controls')) {
-        x86.push('guest-api', 'win16-controls', 'win16-discovery', 'wow-generic-normal', 'wow-generic-mismatch',
-            'wow-idle-probes', 'wow-mine-probes', 'wow-multi-dialog', 'wow-sol-gameplay', 'wow-write-lifecycle');
-        x64.push('tabstop-reader');
-    }
-    if (wants('wow-sol-options')) x86.push('wow-sol-options');
-    if (wants('wow-messages', 'wow-dde', 'guest-audio', 'guest-lfn',
-        'wow-ole-descriptors', 'wow-window-lifetime', 'wow-native-launch', 'wow-guest-controls')) x64.push('logon-environment');
+    if (wants('win16-desktop')) x86.push('wow-desktop');
     if (wants(...editors3x, ...editors9x)) x64.push('win31-probe-paths');
-    if (wants('dos-shell', 'guest-audio', 'win31-vdmboot-windowed-editors', ...editors9x)) x64.push('audio-output-observer');
-    if (wants('native-worker')) x86.push('native-host-root-probe');
+    if (wants('dos-shell', 'win31-vdmboot-windowed-editors', ...editors9x)) x64.push('audio-output-observer');
     if (wants('dos-vdmboot')) x86.push('mixed-batch-cui');
-    if (wants('mixed-batch-hooks', 'dos-vdmboot')) x64.push('mixed-batch-cui');
+    if (wants('dos-vdmboot')) x64.push('mixed-batch-cui');
     if (early || wants('patch-relocation', 'win3-vdmboot-modes', ...editors3x, ...editors9x))
         x64.push('private-mouse-tools');
     else if (wants('dos-vdmboot')) x64.push('console-live-snapshot');

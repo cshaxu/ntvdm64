@@ -337,10 +337,10 @@ shared slots. Keep private desktops and the existing L2 selector.
 | Step | User outcome | Roots | Candidate sources to reconcile |
 |---|---|---:|---|
 | 1 | Open WINMINE, flag, reset, uncover, verify visible board | 1 | wow-frontiers, wow-window-lifetime |
-| 2 | Drag a card and change SOL options in the live desktop | 0 | wow-sol-options, wow-bitmap, wow-frontiers |
+| 2 | Drag a card and toggle SOL options on the live desktop | 1 | wow-sol-options, wow-bitmap, wow-frontiers |
 | 3 | Edit WRITE, use clipboard and font, save, close and reopen the document | 0 | wow-frontiers, wow-controls, wow-guest-controls, guest-lfn |
 | 4 | Switch among live applications and close a sibling while another responds | 0 | wow-window-borrow, wow-window-lifetime, wow-routing |
-| 5 | Start an independent VM and prove separate ownership | 1 | wow-forcedos, wow-routing, native-monitor |
+| 5 | Verify independent ownership using the second root from step 2 | 0 | wow-forcedos, wow-routing, native-monitor |
 | 6 | Launch across Win16 and native boundaries in both directions and exchange data | 2 | mixed-batch-hooks, wow-messages, wow-dde, wow-ole-descriptors, wow-native-launch, native-worker |
 | 7 | Play audio and use normal files during a live session | 0 | guest-audio, guest-lfn |
 | 8 | Lose a client or worker, observe survivors and successfully restart | 2 | nested-recovery, native-monitor, native-worker, wow-dde |
@@ -353,9 +353,10 @@ A zero does not waive any operation. Do not count a timeout as evidence
 of successful interaction.
 
 P3 checks actual L0 witnesses and L1 overlap for all nineteen owners.
-P4 defines the shared harness and measurement. P5 through P12 implement
-the rows in order. P13 reconciles process costs and remaining assertions.
-P14 checks the prefix and standalone gates. Replace each old owner once
-its unique checks have a verified home. Never schedule two owners for
+P4 defines the shared harness and measurement. P5 tested reuse. P6
+archives the old runners and rebuilds steps 1 and 2. SOL uses the
+independent instance budget from step 5. P7 through P12 cover steps
+3 through 8, including shared-worker interaction and ownership. P13 reconciles process costs and remaining assertions.
+P14 checks the prefix and standalone gates. Keep displaced checks on the reconciliation ledger until verified. Never schedule two owners for
 one check. Preserve live session, loss, architecture and isolation
 differences that a unit assertion cannot exercise.

@@ -281,17 +281,17 @@ test('small, medium and large are nested and only large needs installed 9x data'
     assert.deepEqual(new Set(['unit-tests', ...tiers.flatMap(t => [...t])]), large);
 
     const timed = (Gate, StartMs, PassedIn) => ({ Gate, StartMs, ElapsedMs: 8, CleanupMs: 2, PassedIn });
-    assert.deepEqual(tierTimes(manifest, [timed('dos-shell', 6), timed('wow-window-borrow', 0),
-        timed('wow-messages', 20), timed('native-worker', 100, 'attempt-1')]),
-        { L1: { Groups: 1, ActiveMs: 10, SpanMs: 10 }, L2: { Groups: 2, ActiveMs: 20, SpanMs: 30 } });
+    assert.deepEqual(tierTimes(manifest, [timed('dos-shell', 6), timed('win101-ntdos', 0),
+        timed('win203-ntdos', 20), timed('win16-desktop', 100, 'attempt-1')]),
+        { L1: { Groups: 1, ActiveMs: 10, SpanMs: 10 }, L3: { Groups: 2, ActiveMs: 20, SpanMs: 30 } });
     // Count the prerequisite and the two leaves, never their waiting parent.
     assert.deepEqual(tierTimes(manifest, [timed('win3-vdmboot-modes', 0)], [
         { Tier: 'L4', ReadyMs: 1, StartMs: 2, ReleasedMs: 5, Slots: 1 },
         { Tier: 'L4', ReadyMs: 5, StartMs: 10, ReleasedMs: 15, Slots: 2 },
         { Tier: 'L4', ReadyMs: 5, StartMs: 11, ReleasedMs: 14, Slots: 1 }
     ]), { L4: { Groups: 1, ActiveMs: 8, SpanMs: 13, SlotMs: 16, QueueMs: 12 } });
-    for (const name of ['unit-tests', 'dos-shell', 'wow-messages', 'patch-relocation',
-        'dos-vdmboot', 'win3-vdmboot-modes', 'mixed-batch-hooks']) assert(medium.has(name));
+    for (const name of ['unit-tests', 'dos-shell', 'win16-desktop', 'patch-relocation',
+        'dos-vdmboot', 'win3-vdmboot-modes', 'win101-ntdos']) assert(medium.has(name));
     for (const name of ['win101-ntdos', 'win203-ntdos']) {
         assert(medium.has(name));
         assert.deepEqual(manifest.gates[name], ['private-desktop']);
@@ -359,10 +359,12 @@ test('windowed editor requires moved text, three equal glyphs and an intact DOS 
 test('delivery default, subsets and explicit alternatives share one gate vocabulary', () => {
     const all = plan().planned;
     assert.deepEqual(all, new Set(Object.keys(manifest.gates)));
-    for (const name of ['wow-window-lifetime', 'wow-messages', 'wow-dde']) assert(all.has(name));
-    for (const name of ['native-worker', 'nested-recovery']) assert(plan(undefined, 'Control').planned.has(name));
+    assert(all.has('win16-desktop'));
+    assert(plan(undefined, 'Control').planned.has('win16-desktop'));
+    for (const name of ['wow-frontiers', 'wow-guest-controls', 'native-worker', 'native-monitor'])
+        assert.throws(() => plan(name));
     assert.deepEqual([...plan('DOS-SHELL,Patch-Relocation-95').planned], ['dos-shell', 'patch-relocation-95', 'unit-tests']);
-    assert.deepEqual([...plan('NATIVE-MONITOR', 'Control').planned], ['native-monitor', 'unit-tests']);
+    assert.deepEqual([...plan('WIN16-DESKTOP', 'Control').planned], ['win16-desktop', 'unit-tests']);
     assert.deepEqual([...plan('dos-shell', 'Product').planned], ['dos-shell', 'unit-tests']);
     assert.throws(() => plan('host-contracts', 'Full', true));
     for (const suite of ['Product', 'Control'])
@@ -382,7 +384,7 @@ test('retry schedules failures and unreached gates once, verifies retained and n
     const planned = plan('dos-shell,patch-relocation-95').planned;
     const run = dispatch(planned, retained);
     assert(!run.wants('dos-shell', 'native-gui', 'session-isolation'));
-    assert(!run.start('dos-shell') && !run.start('wow-bitmap'));
+    assert(!run.start('dos-shell') && !run.start('win16-desktop'));
     assert(run.start('patch-relocation-95'));
     assert.throws(() => run.start('patch-relocation-95'));
     const rows = [...retained.values(), pass('patch-relocation-95')];

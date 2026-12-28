@@ -266,9 +266,9 @@ const profiles = {
             ...['wow_callback_abort_fixture', 'wow_original_callback_frame_fixture',
                 'wow_public_callback_rejection_fixture'].map(stem => 'test/mvdm-host/wow32/' + stem + '.c')],
         cases: [
-            { image: 'extension-extension', name: 'extension', args: ['--verify'], testKind: 'host-integration',
+            { image: 'extension-extension', name: 'extension', args: ['--verify'], testKind: 'unit',
                 marker: /WOW_NATIVE_EXTENSION_BOUNDARY errors=0 .*unwind=1 reject=1 result_error=1 native_loader=1 tid32_native_sync=1 mm_private_exports=11/ },
-            { image: 'extension-mm-body', name: 'mm-body', args: ['--verify'], testKind: 'host-integration',
+            { image: 'extension-mm-body', name: 'mm-body', args: ['--verify'], testKind: 'unit',
                 marker: /WOW_ORIGINAL_MM_EXTENSION errors=0 actual_body=1 five_args=1 directory_order=1 zero_target=1 exception=1 tid32_through_original=1/ },
             { image: 'extension-rejection', name: 'rejection', args: ['--verify'],
                 component: 'mvdm-host', testKind: 'unit', unitTarget: 'wow-extension-rejection',
@@ -300,7 +300,7 @@ const profiles = {
             { image: 'wow-bitmap-call', name: 'bitmap-run', testKind: 'unit',
                 marker: /WOW_BITMAP_CALL_ORDER errors=0 output=2/ },
             { image: 'wow-cursor-resource', name: 'cursor-resource-binding',
-                component: 'compat', testKind: 'host-integration',
+                component: 'compat', testKind: 'unit',
                 markers: [/WOW_CURSOR_RESOURCE_BOUNDARY_OK/, /stock_shared=1/, /invalid_resource_refused=1/],
                 count: [/^icon=.*created=1/gm, 6] }
         ]
@@ -329,11 +329,27 @@ const profiles = {
             ]
         }))
     },
+    'wow-creation': {
+        cache: 'msvc-x86-release/wow32', testKind: 'unit', timeout: 30000,
+        cases: [
+            { image: 'creation-hook', component: 'mvdm-host', unitTarget: 'wow-creation-hook',
+                marker: /^WOW_HOOK_CONTEXT errors=0 nested=1 exception=1$/m },
+            ...[true, false].map(native => ({
+                image: 'creation-idle', component: 'mvdm-host', unitTarget: 'wow-creation-idle',
+                name: native ? 'idle-native' : 'idle-logic', args: native ? [] : ['--logic-only'],
+                marker: new RegExp('^WOW_IDLE_REGISTRATION errors=0 task_cleanup=1 async_retire=1 native=' + Number(native) + '$', 'm')
+            })),
+            { image: 'creation-common-dialog', component: 'compat', unitTarget: 'wow-creation-common-dialog',
+                marker: /^WOW_COMMDLG_EXIT_GUARD errors=0 nested=1 exception=1 denied=3 fatal_edges=3 destruction_paths=2$/m },
+            { image: 'creation-menu', component: 'compat', unitTarget: 'wow-creation-menu',
+                marker: /^WOW_CREATION_MENU errors=0 loads=5 unlocks=3 frees=4$/m }
+        ]
+    },
     'wow-bitmap': {
-        component: 'mvdm-host', testKind: 'host-integration',
+        component: 'mvdm-host', testKind: 'unit',
         cache: 'msvc-x86-release/wow32', evidence: true, inOutput: true, timeout: 60000,
         cases: [
-            { image: 'bitmap-binding', name: 'binding-run', separateGate: true, markers: [/WOW_BITMAP_BINDING_OK/,
+            { image: 'bitmap-binding', name: 'binding-run', unitTarget: 'bitmap-binding.exe', markers: [/WOW_BITMAP_BINDING_OK/,
                 /WOW_BITMAP_PADDED_ROWS_OK width=3 height=2 stride=12 pixels=6/,
                 /XP_RESOURCE_COLOR_OK rgb32=0 bitfields=3 explicit=7 minimum=1x1/,
                 /WOW_BITMAP_THUNK_NATIVE_CHAIN_OK bytes=98304 pixels=2 rejected=1 leaks=0/] },
@@ -434,10 +450,10 @@ const profiles = {
         ]
     },
     'wow-output-contracts': {
-        component: 'mvdm-host',
+        component: 'mvdm-host', testKind: 'unit',
         cases: ['embedding_root', 'fax_failure', 'font_output'].map(name => ({
             image: 'wow-output-' + name, name, artifacts: { 'NTVDM.REG': null },
-            testKind: name === 'fax_failure' ? 'unit' : 'host-integration'
+            component: name === 'embedding_root' ? 'compat' : 'mvdm-host'
         })),
         inOutput: true, evidence: true, timeout: 10000,
         environment: out => ({ ...process.env, T478_EMBEDDING_ROOT: out })
