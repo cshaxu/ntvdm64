@@ -16,10 +16,10 @@ import { verifyModeswGuards } from '../../mvdm-host/dpmi32/verify_modesw_guards.
 import { verifyWowRegistration } from '../verify-wow32-registration-surface.mjs';
 
 const observation = 'test/integration/observation/';
-function controlUnit(component, binary, marker) {
+function controlUnit(component, binary, ...markers) {
     return {
         component, testKind: 'unit', cache: 'msvc-x86-release/call-boundaries-native',
-        cases: [{ image: 'bin/' + binary, name: 'body', marker }]
+        cases: [{ image: 'bin/' + binary, name: 'body', markers }]
     };
 }
 
@@ -33,7 +33,23 @@ const profiles = {
     'dialog-creation-entry-unit':
         controlUnit('compat', 'wow_dialog_creation_entry_fixture', /dialog-creation-entry failures=0/),
     'dialog-keyboard-boundary':
-        controlUnit('compat', 'wow_dialog_keyboard_entry_fixture', /dialog-keyboard-entry failures=0/),
+        controlUnit('compat', 'wow_dialog_keyboard_entry_fixture', /dialog-keyboard-entry failures=0/, /^private_desktop=1$/m),
+    'native-control-units': {
+        component: 'compat', testKind: 'unit', cache: 'msvc-x86-release/call-boundaries-native',
+        targets: ['original-getset-boundary', 'native-control-boundary', 'original-string-boundaries',
+            'original-mnemonic-drawing-boundaries', 'original-state-drawing-boundaries',
+            'dialog-native-owner-research', 'button-focus-research', 'call-boundaries'],
+        cases: [
+            ...['dialog_getset_fixture', 'native_controls_fixture', 'control_string_fixture',
+                'text_measure_failure_fixture', 'mnemonic_drawing_fixture', 'control_draw_state_fixture',
+                'dialog_native_owner_probe'].map(name => ({
+                image: 'bin/wow_' + name, name, marker: new RegExp('^PASS wow_' + name + '$', 'm')
+            })),
+            { image: 'bin/wow_edit_call_fixture', name: 'edit-call', marker: /^PASS legacy & reentrant destroy$/m },
+            { image: 'bin/wow_button_focus_service_probe', name: 'button-focus', env: { ...process.env, MVDM_OBSERVER_PRIVATE_DESKTOP: '1' },
+                markers: [/^private_desktop=1$/m, /^button_focus_service failures=0$/m] }
+        ]
+    },
     'control-fnid-boundary':
         controlUnit('wow32-dll', 'wow_control_fnid_fixture', /WOW_CONTROL_CLASS errors=0 native_atoms=1/),
     'crt-runtime-unit': {

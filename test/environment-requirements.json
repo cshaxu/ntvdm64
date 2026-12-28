@@ -15,7 +15,7 @@
       "guest-audio", "guest-lfn", "mixed-batch-hooks", "native-worker",
       "native-monitor", "nested-recovery", "wow-window-lifetime", "wow-messages",
       "wow-dde", "wow-ole-descriptors", "wow-guest-controls", "wow-native-launch",
-      "wow-sol-options", "wow-controls", "wow-window-borrow", "wow-bitmap",
+      "wow-sol-options", "wow-window-borrow", "wow-bitmap",
       "wow-frontiers", "wow-routing", "wow-forcedos"
     ],
     "L3": ["win101-ntdos", "win203-ntdos"],
@@ -48,7 +48,6 @@
     "wow-native-launch": ["private-desktop"],
     "wow-sol-options": ["private-desktop"],
     "unit-tests": [],
-    "wow-controls": ["private-desktop"],
     "wow-window-borrow": ["private-desktop"],
     "wow-bitmap": ["private-desktop"],
     "wow-frontiers": ["private-desktop"],

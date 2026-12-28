@@ -170,11 +170,9 @@ distinct utility input before the existing transaction. Keep the full
 per-utility lists in the manifest. A changed or missing input stops publication.
 
 The host unit lane includes the XP subset matcher, pinned declaration
-checks and synthetic library boundary cases. Medium and Large
-include `wow-controls`, `wow-window-borrow` and
-`wow-bitmap` for x86 WOW controls, window
-ownership and the native bitmap thunk.
-`Full/wow-controls/result.json` records each executable's exit and SHA-256.
+checks and synthetic library boundary cases. Native WOW control checks run once in the L0 controls graph, including
+private desktop and reentrant destruction checks. Medium and Large
+include `wow-window-borrow` and `wow-bitmap` for window ownership and the native bitmap thunk.
 `Full/wow-bitmap/binding-run.txt` records the GDI pixel checks. The bitmap
 failure case runs separately in the unit lane.
 The wow-ole-descriptors gate runs both registered formats on a private

@@ -224,7 +224,7 @@ f157be230b 下逐目录列出 test/integration 中的 373 个受控脚本文件�
 | [verify-win95-setup-stage.mjs](../../../test/integration/observation/verify-win95-setup-stage.mjs) | 专项 |  |
 | [verify-wow-cleanup-bounds.mjs](../../../test/integration/observation/verify-wow-cleanup-bounds.mjs) | 中候选 |  |
 | `verify-wow-client-view-translation-contract.mjs` (fe9c5acb871d) | 中候选 |  |
-| [verify-wow-control-boundaries.mjs](../../../test/integration/observation/verify-wow-control-boundaries.mjs) | 中候选 | 是 |
+| verify-wow-control-boundaries.mjs (retired in [S12 P3](t519-s12.md#p3-ownership-check)) | 中候选 | 是 |
 | [verify-wow-creation-boundaries.mjs](../../../test/integration/observation/verify-wow-creation-boundaries.mjs) | 中候选 |  |
 | [verify-wow-diagnostic-stage.mjs](../../../test/integration/observation/verify-wow-diagnostic-stage.mjs) | 中候选 |  |
 | [verify-wow-menus.mjs](../../../test/integration/observation/verify-wow-menus.mjs) | 中候选 |  |

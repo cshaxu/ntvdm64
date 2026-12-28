@@ -94,8 +94,8 @@ context through WOW64 APIs when the observer is x64. This is test-only memory
 observation, not a production protocol or extra product/helper.
 
 `tools/build-fixtures.cmd x86 wow-controls` builds the explicit native WOW
-control graph. The observation runner retains runtime assertions and research
-selection; it delegates all binary production to that CMD entry.
+control graph. The L0 native contract runner owns the control assertions and builds
+selected targets in this same graph.
 
 `tools/build-fixtures.cmd x86 worker-diagnostics` builds the former environment,
 COMMAND, thread-exit and DPMI trace variants under the worker cache's

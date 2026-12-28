@@ -281,7 +281,7 @@ test('small, medium and large are nested and only large needs installed 9x data'
     assert.deepEqual(new Set(['unit-tests', ...tiers.flatMap(t => [...t])]), large);
 
     const timed = (Gate, StartMs, PassedIn) => ({ Gate, StartMs, ElapsedMs: 8, CleanupMs: 2, PassedIn });
-    assert.deepEqual(tierTimes(manifest, [timed('dos-shell', 6), timed('wow-controls', 0),
+    assert.deepEqual(tierTimes(manifest, [timed('dos-shell', 6), timed('wow-window-borrow', 0),
         timed('wow-messages', 20), timed('native-worker', 100, 'attempt-1')]),
         { L1: { Groups: 1, ActiveMs: 10, SpanMs: 10 }, L2: { Groups: 2, ActiveMs: 20, SpanMs: 30 } });
     // Count the prerequisite and the two leaves, never their waiting parent.

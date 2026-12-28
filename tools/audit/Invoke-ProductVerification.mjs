@@ -610,8 +610,6 @@ async function runIndependentControlGates(gate, stage, binary, controlled) {
         }),
         (async () => {
             if (Suite === 'Full') {
-                await gate('wow-controls', () => node('test/integration/observation/verify-wow-control-boundaries.mjs',
-                    ['--evidence-root', report('wow-controls')], { stdout: report('wow-controls.txt'), timeout: 900000 }));
                 await gate('wow-window-borrow', () => node('test/integration/observation/verify-wow-task-lifecycle.mjs',
                     ['--case', 'window-borrow', '--build-root', report('wow-window-borrow')],
                     { stdout: report('wow-window-borrow.txt'), timeout: 900000 }), { resource: 'native-graphs' });
