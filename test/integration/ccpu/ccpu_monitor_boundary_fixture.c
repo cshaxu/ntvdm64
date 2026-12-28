@@ -192,7 +192,11 @@ static int dpmi_remapped_code_page(void) {
     extern void c_setEAX(ULONG);
     if (cr_case) { mode=(test_case & 1) ? 95 : 93; negative=test_case>=152 && !cr_write; }
     if (negative && !cr_case) mode=test_case==104 ? 93 : test_case==105 ? 94 : 95;
-    c_cpu_init(); *(uint32_t *)(ldt+0x18)=0x0000ffffu; *(uint32_t *)(ldt+0x1c)=0x0000fa0fu;
+    c_cpu_init(); c_setEAX(0);
+    ZeroMemory(c_GetPhyAdd(0x6000),3);
+    *c_GetPhyAdd(0xf0fff)=0;
+    ZeroMemory(c_GetPhyAdd(0xf1000),3);
+    *(uint32_t *)(ldt+0x18)=0x0000ffffu; *(uint32_t *)(ldt+0x1c)=0x0000fa0fu;
     *(uint32_t *)(ldt+0x20)=0x0000ffffu; *(uint32_t *)(ldt+0x24)=0x0000f300u;
     if (test_case==98) *(USHORT *)(ldt+0x18)=0x1000; /* Last legal byte is the GS operand. */
     CopyMemory(c_GetPhyAdd(TestDosxLdt),ldt,sizeof(ldt)); ZeroMemory(c_GetPhyAdd(0x4000),0x2000);
@@ -442,6 +446,7 @@ static int v86_explicit_software_int(void) {
     BOOL ok; char line[100];
     c_cpu_init(); c_setPE(1); c_setVM(1); c_setCPL(3);
     c_setCS(0x100); c_setSS(0x200); c_setSP(0x800); c_setIP(0x100);
+    c_setEFLAGS(c_getEFLAGS() & ~0x800u);
     c_setIOPL(3); code[1]=(unsigned char)vector;
     if(test_case==164 || test_case==165) c_setIOPL(0);
     if(test_case>=162) {
@@ -459,6 +464,7 @@ static int v86_explicit_software_int(void) {
     if(test_case>=164) VdmInstallFaultHandler((void *)v86_unadmitted_fault_probe);
     c_cpu_simulate(); VdmInstallFaultHandler(NULL); VdmInstallSoftwareIntHandler(NULL);
     ok=test_fault==0 && test_irq==vector && c_getCS()==0x100 && c_getSP()==0x800;
+    c_setPG(0);
     wsprintfA(line,"V86_EXPLICIT_SWINT case=%d pass=%d vector=%lu\n",test_case,ok,test_irq);
     report(line); return ok;
 }
@@ -1580,6 +1586,15 @@ static int protected_bios_read(unsigned width)
         value == (width == 2 ? 0x5678 : 0x12345678);
 }
 
+typedef int (*monitor_probe)(void);
+
+static monitor_probe repeatable_probe(int id) {
+    if (id>=160 && id<=167) return v86_explicit_software_int;
+    if ((id>=93 && id<=101) || (id>=104 && id<=106) ||
+        (id>=150 && id<=153) || id==155 || id==156) return dpmi_remapped_code_page;
+    return NULL;
+}
+
 int main(int argc, char **argv) {
     ntvdm_exe_session owner;
     int ok;
@@ -1594,6 +1609,25 @@ int main(int argc, char **argv) {
     sas_init(test_case==186 ? 0x800000 : 0x200000);
     if (!ntvdm_exe_session_guest_memory_begin(&owner)) return 4;
     setup_vga_globals();c_cpu_init();
+    if (repeatable_probe(test_case)) {
+        monitor_probe probe=repeatable_probe(test_case);
+        LARGE_INTEGER frequency, start, end;
+        int i;
+        QueryPerformanceFrequency(&frequency);
+        for (i=1; i<argc; ++i) {
+            char line[80];
+            test_case=atoi(argv[i]);
+            if (repeatable_probe(test_case)!=probe) return 5;
+            QueryPerformanceCounter(&start);
+            if (!probe()) return 1;
+            QueryPerformanceCounter(&end);
+            wsprintfA(line,"pass=%d us=%lu\n",test_case,
+                (ULONG)((end.QuadPart-start.QuadPart)*1000000/frequency.QuadPart));
+            report(line);
+        }
+        return 0;
+    }
+    if (argc!=2) return 5;
     if(test_case==192 || test_case==193) ok=protected_bios_read(test_case==192 ? 2 : 4);
     else if(test_case==189 || test_case==190) ok=dpmi_scalar_matrix();
     else if(test_case==188) ok=dpmi_int31_return_frame();
@@ -1607,12 +1641,10 @@ int main(int argc, char **argv) {
     else if(test_case>=173 && test_case<=176) ok=protected_cursor_copy_loop();
     else if(test_case>=168 && test_case<=172) ok=protected_monitor_ownership();
     else if(test_case==148 || test_case==149) ok=protected_fault_decline_cpu();
-    else if(test_case>=160 && test_case<=167) ok=v86_explicit_software_int();
     else if(test_case==107 || test_case==108) ok=dpmi_faulting_decode_page();
     else if(test_case==145) ok=v86_a20_word_ram_control();
     else if(test_case==146) ok=vdd_sas_unbound_control();
     else if(test_case==154) ok=dpmi_remapped_decode_fallback();
-    else if((test_case>=93 && test_case<=101) || (test_case>=104 && test_case<=106) || (test_case>=150 && test_case<=153) || test_case==155 || test_case==156) ok=dpmi_remapped_code_page();
     else if(test_case==102 || test_case==103) ok=monitor_v86_mode_boundary();
     else if(test_case>=113 && test_case<=115) ok=broadcast_debug_execution();
     else if((test_case>=109 && test_case<=112) || test_case==117) ok=restored_debug_execution();

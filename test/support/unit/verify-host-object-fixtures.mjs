@@ -542,6 +542,32 @@ const profiles = {
         worker: true, prebuilt: true,
         kind: 'host-integration',
         after: ['test/integration/ccpu/ccpu_monitor_boundary_fixture.c'],
+        executions(cases) {
+            // Only adjacent variants with the same reset contract can share a VM.
+            const batches = [range(93, 101), range(104, 106), range(150, 153), [155, 156], range(160, 167)];
+            const id = item => Number(item.args()[0]);
+            const key = item => batches.find(batch => batch.includes(id(item))) ?? item;
+            return Array.from(Map.groupBy(cases, key), ([, group]) => {
+                if (group.length === 1) return group[0];
+                return one(group[0].image, [], {
+                    name: group[0].name + '-through-' + id(group.at(-1)),
+                    args: () => group.flatMap(item => item.args()),
+                    measurements(output, error) {
+                        const rows = error.split(/^pass=(\d+) us=(\d+)\r?\n/gm);
+                        assert.equal(rows.length, 3 * group.length + 1, error);
+                        return group.map((item, i) => {
+                            const n = id(item);
+                            assert.equal(Number(rows[3 * i + 1]), n);
+                            const witness = rows[3 * i];
+                            for (const marker of item.markers) assert(witness.includes(marker), witness);
+                            if (n >= 160) assert(witness.includes(
+                                'V86_EXPLICIT_SWINT case=' + n + ' pass=1 vector=' + (3 + n % 2)), witness);
+                            return {case: item.name, elapsedMs: Number(rows[3 * i + 2]) / 1000};
+                        });
+                    }
+                });
+            });
+        },
         cases: [...range(93, 106), ...range(109, 115), 117, ...range(148, 156),
             ...range(160, 183), ...range(185, 191)]
             .map(number => one('ccpu-monitor-boundary-test', mappedCodeMarkers[number] ?? [],
