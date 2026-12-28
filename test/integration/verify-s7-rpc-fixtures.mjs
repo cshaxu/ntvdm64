@@ -49,7 +49,13 @@ delete env.MVDM_OBSERVER_PRIVATE_DESKTOP;
 // The observer matches every image below root, including all three private
 // variants. Each serial case leaves the entire stage empty for the next.
 assert.equal(runtimePackageUsers(observer, root), '', 'Existing package user; no test ownership');
+// Each call disconnects and joins its threads. Loss ends the shared
+// service. Bootstrap cancellation still runs in a fresh process.
+const waits = ['reply', 'connect', 'disconnect', 'loss'].map(kind => 'rpc-wait-' + kind);
+for (const name of waits) assert.equal(cases[name], 'base-client-rpc-first-test.exe');
 for (const [name, fixture] of Object.entries(cases)) {
+    if (waits.includes(name) && name !== waits[0]) continue;
+    const batch = name === waits[0] ? waits : [name];
     const started = performance.now();
     const report = prefix + '-' + name + '.txt';
     assert(!fs.existsSync(report), 'Require fresh evidence: ' + report);
@@ -67,7 +73,7 @@ for (const [name, fixture] of Object.entries(cases)) {
             await once(service, 'spawn');
         }
         const wait = name.startsWith('rpc-wait-') && name.slice('rpc-wait-'.length);
-        const mode = wait ? ['--rpc-wait', wait] :
+        const mode = wait ? ['--rpc-wait', ...batch.map(item => item.slice('rpc-wait-'.length))] :
             (['bootstrap', 'monitor-rpc'].includes(name) ? [] : ['--' + name]);
         if (service) mode.push('--id=' + process.pid);
         const result = await runOwned(observer, [image, directory, report, ...mode, '--observation-timeout-ms', '45000'], {
@@ -77,13 +83,18 @@ for (const [name, fixture] of Object.entries(cases)) {
         const lines = fs.readFileSync(report, 'utf8').split(/\r?\n/);
         assert(lines.includes('result=exited') && lines.includes('exit=0x00000000'), 'Fixture did not exit zero: ' + name);
         const screen = fs.readFileSync(report + '.console.txt', 'utf8');
-        if (wait) assert(screen.includes('PASS RPC wait contract: ' + wait), 'Missing wait witness: ' + wait);
+        const timings = [...screen.matchAll(/PASS RPC wait contract: (\w+) (\d+) ms/g)];
+        if (wait) assert.deepEqual(timings.map(match => 'rpc-wait-' + match[1]), batch);
         else if (name === 'worker-loss-park') {
             assert(screen.includes('PASS workerless root remains parked beyond the removed expiry'));
             assert(screen.includes('PASS live worker and subsequent worker loss preserve parked frontend without an expiry'));
         } else assert.match(screen, /PASS/i, 'Missing fixture witness: ' + name);
-        rows.push({ name, exit: result.exit, imageSha256: hashFile(image), observerStarts: 1, externalServiceStarts: Number(!!service) });
-        console.log('PASS ' + name + ' actual fixture exit zero and assertion output');
+        const imageSha256 = hashFile(image);
+        for (const [index, item] of batch.entries()) {
+            rows.push({ name: item, exit: result.exit, imageSha256, observerStarts: Number(!index),
+                externalServiceStarts: Number(!index && !!service), elapsedMs: wait ? Number(timings[index][2]) : 0 });
+            console.log('PASS ' + item + ' actual fixture exit zero and assertion output');
+        }
     } finally {
         if (service?.pid) {
             if (service.exitCode === null && service.signalCode === null) service.kill();
@@ -95,6 +106,7 @@ for (const [name, fixture] of Object.entries(cases)) {
             await delay(250);
         }
     }
-    rows.at(-1).elapsedMs = Math.round(performance.now() - started);
+    const group = rows.slice(-batch.length);
+    group[0].elapsedMs += Math.round(performance.now() - started) - group.reduce((sum, row) => sum + row.elapsedMs, 0);
 }
 writeJson(prefix + '-results.json', rows);

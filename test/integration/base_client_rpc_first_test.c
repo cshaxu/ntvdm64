@@ -784,7 +784,7 @@ static int rpc_wait_contract(const char *kind)
             common_base_srv_client_disconnect_current(); /* Idempotent local cleanup. */
         }
     }
-    printf("PASS RPC wait contract: %s\n",kind);result=0;
+    result=0;
 done:
     if(paused && resume(control)<0)result=1;
     if(thread) {
@@ -831,7 +831,15 @@ int main(int argc,char **argv)
     if (argc==2 && !lstrcmpA(argv[1],"--native-worker-startup")) return ntvwm_execution_rpc();
     if (argc==2 && !lstrcmpA(argv[1],"--ntvwm-execution")) return ntvwm_execution_rpc();
     if (argc==2 && !lstrcmpA(argv[1],"--ntvwm-public-startup")) return ntvwm_public_startup();
-    if (argc==3 && !lstrcmpA(argv[1],"--rpc-wait"))return rpc_wait_contract(argv[2]);
+    if (argc>=3 && !lstrcmpA(argv[1],"--rpc-wait")) {
+        for(int i=2;i<argc;++i) {
+            ULONGLONG start=GetTickCount64();
+            int status=rpc_wait_contract(argv[i]);
+            if(status)return status;
+            printf("PASS RPC wait contract: %s %llu ms\n",argv[i],GetTickCount64()-start);
+        }
+        return 0;
+    }
     if (argc==4 && !lstrcmpA(argv[1],"--rpc-wait-keeper"))return rpc_wait_keeper(argv[2],argv[3]);
     if (argc==2 && !lstrcmpA(argv[1],"--frontend-root-parent")) return frontend_root_parent();
     if (argc==2 && !lstrcmpA(argv[1],"--frontend-root-child")) return frontend_root_child(FALSE);
