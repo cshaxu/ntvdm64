@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import {stageDos,observeDos} from '../private-drives/observe-private-dos.mjs';
+import { packageComponents } from '../../support/package-manifest.mjs';
 import {fixtureOptions,freshEvidence,repo,runOwned,hashFile,writeJson} from '../../support/fixture-process.mjs';
 const {PackageRoot, OutputRoot, Query} = fixtureOptions(['PackageRoot','OutputRoot'],['Query']);
 const out=freshEvidence('OutputRoot',['--output-root',OutputRoot]);
@@ -38,6 +39,7 @@ function batch(cases) {
     return [...lines, ':end', ''].join('\r\n');
 }
 
+const hostImages = new Set(packageComponents.map(name => name.toLowerCase()));
 const results = [];
 for (const [profile, cases] of Object.entries(profiles)) {
     const log = path.join(out, profile);
@@ -56,11 +58,13 @@ for (const [profile, cases] of Object.entries(profiles)) {
         if (profile === 'dosonly') fs.appendFileSync(path.join(binary, 'CONFIG.NT'), '\r\ndosonly\r\n');
         fs.writeFileSync(c + '/RUN.BAT', batch(cases));
         for (const n of ['SYSTEM','SYSTEM32','SYSTEM.INI','tests'])
-            if (fs.existsSync(stage + '/' + n)) fs.cpSync(stage + '/' + n, back + '/' + n, {recursive:true});
+            if (fs.existsSync(stage + '/' + n)) fs.cpSync(stage + '/' + n, back + '/' + n, {
+                recursive: true, filter: file => n !== 'SYSTEM32' || !hostImages.has(path.basename(file).toLowerCase())
+            });
         const drives = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(n =>
             n + '=' + path.win32.normalize(n === 'C' ? c : n === stage[0].toUpperCase() ? mirror : empty));
         fs.writeFileSync(stage + '/ntvdm64.ini', ['[Drives]', ...drives, ''].join('\r\n'));
-        await observeDos(stage, binary, log, 'COMMAND.COM', {args:['/c','C:\\RUN.BAT']});
+        await observeDos(stage, binary, log, 'COMMAND.COM', {args:['/c','C:\\RUN.BAT'], forceDos:false});
         const completed = fs.readFileSync(c + '/CASES.TXT', 'ascii').trim().split(/\s+/);
         assert.deepEqual(completed, cases.map(([name]) => name));
         assert(!fs.existsSync(c + '/NLS.BIN'), 'Failure continued into successor');

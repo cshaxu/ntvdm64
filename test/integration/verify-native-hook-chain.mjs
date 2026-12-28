@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
-import { inspectPhysicalRuntimeStage, requirePrivateDesktop, retirePhysicalRuntimeUsers, findWorkers,
+import { requirePrivateDesktop, findWorkers,
     saveRuntimeManifest, withPhysicalRuntimeStage } from './observation/runtime-package.mjs';
 
 const { RuntimeRoot, Observer, LogRoot, WindowObserver, Scope = 'all', NativeMachine = 'I386' } =
@@ -17,8 +17,7 @@ const observer = fs.realpathSync(Observer);
 assert(['all','dos','wow'].includes(Scope) && (Scope !== 'wow' || WindowObserver));
 const reader = WindowObserver && fs.realpathSync(WindowObserver);
 requirePrivateDesktop(observer, path.join(out, 'environment.txt'));
-const results = await withPhysicalRuntimeStage(RuntimeRoot, observer, async (root, bin) => {
-    const stage = inspectPhysicalRuntimeStage(root);
+const results = await withPhysicalRuntimeStage(RuntimeRoot, observer, async (root, bin, retire) => {
     const verified = saveRuntimeManifest(root, path.join(out, 'runtime-manifest.json'));
     const manifest = ['run16.exe', 'ntsrv.exe', 'ntcon.exe', 'ntvdm.exe', 'ntvwm.exe', 'ntmon.exe',
         'WOW32.DLL', 'VDMREDIR.DLL', 'nthook32.dll'];
@@ -51,33 +50,32 @@ const results = await withPhysicalRuntimeStage(RuntimeRoot, observer, async (roo
     ];
     const results = [];
     for (const group of Scope === 'wow' ? [] : groups) {
+        if (results.length) await retire();
         const name = group[0][0];
         const command = group.map(step => step[1]).join(' && ');
         const expected = group.flatMap(step => step.slice(2));
         const interactive = name === 'interactive-mem';
         const args = interactive ? ['--observe-console-input-text', command, '--observe-console-line-delay-ms', '1000'] : ['/c', command];
-        try {
-            const result = await observe(root, run16, cmd, name, args,
-                interactive ? { ...env, MVDM_OBSERVER_MILESTONE_INPUT: '1' } : env);
-            const { record, screen } = readObservation(name, result);
-            if (interactive) assert(record.some(line => line.startsWith('scripted-console-input=delivered')), 'Interactive input missing');
-            // An echoed ">echo MEM-INTERACTIVE-RETURN" is not the parent's output.
-            const lines = screen.split(/\r?\n/).map(line => line.replace(/^\[\d+\]\s*/, '').trimEnd());
-            const outputs = lines.map(line => /^\d+ bytes total conventional memory$/.test(line) ? mem : line)
-                .filter(line => line === ver || line === mem || expected.includes(line));
-            assert.deepEqual(outputs, expected, 'Missing, duplicate or misordered output: ' + name);
-            const report = name + '.txt';
-            for (const [step, , marker, after] of group) results.push({ name: step, marker, after, report, launcherExit: 0 });
-            console.log('PASS ' + NativeMachine + ' hook chain ' + group.map(step => step[0]).join(', '));
-        } finally {
-            retirePhysicalRuntimeUsers(stage, observer);
-        }
+        const result = await observe(root, run16, cmd, name, args,
+            interactive ? { ...env, MVDM_OBSERVER_MILESTONE_INPUT: '1' } : env);
+        const { record, screen } = readObservation(name, result);
+        if (interactive) assert(record.some(line => line.startsWith('scripted-console-input=delivered')), 'Interactive input missing');
+        // An echoed ">echo MEM-INTERACTIVE-RETURN" is not the parent's output.
+        const lines = screen.split(/\r?\n/).map(line => line.replace(/^\[\d+\]\s*/, '').trimEnd());
+        const outputs = lines.map(line => /^\d+ bytes total conventional memory$/.test(line) ? mem : line)
+            .filter(line => line === ver || line === mem || expected.includes(line));
+        assert.deepEqual(outputs, expected, 'Missing, duplicate or misordered output: ' + name);
+        const report = name + '.txt';
+        for (const [step, , marker, after] of group) results.push({ name: step, marker, after, report, launcherExit: 0 });
+        console.log('PASS ' + NativeMachine + ' hook chain ' + group.map(step => step[0]).join(', '));
     }
-    if (reader && Scope !== 'dos') results.push(await withTestInputEvent(observer,
-        gate => verifyWinMine(root, bin, run16, cmd, env, gate)));
+    if (reader && Scope !== 'dos') {
+        if (results.length) await retire();
+        results.push(await withTestInputEvent(observer, gate => verifyWinMine(root, bin, run16, cmd, env, gate)));
+    }
     for (const { name, sha256 } of inputs) assert.equal(hashFile(path.join(bin, name)), sha256, 'Runtime binary changed: ' + name);
     return results;
-}, { retireOwnedUsers: true });
+}, { retireOwnedUsers: true, serialRetirement: true });
 writeJson(path.join(out, 'result.json'), { machine: NativeMachine, results });
 
 

@@ -104,7 +104,8 @@ await withPhysicalRuntimeStage(RuntimeRoot, observer, async (root, binary) => {
         assert.doesNotMatch(live, /^window pid=\d+ visible=1 class=#32770\b/m, 'A visible error or modal dialog remains');
         assert.match(content, /^result=timeout\r?$/m);
         assert.match(live, /^window pid=\d+ visible=1 class=LibKvmWindow\b/m, 'Expected a live graphics window');
-        assert.match(optionalText(report + '.graphics-witness.txt'), /capture-and-input=pass/, 'Graphics capture or scoped Escape input failed');
+        const witness = optionalText(report + '.graphics-witness.txt');
+        assert.match(witness, /capture-and-input=pass/, 'Graphics capture or scoped Escape input failed: ' + witness.trim());
         fs.writeFileSync(path.join(out, 'frame-check.txt'), verifyNesticleFrames(report) + '\n');
         console.log('PASS DOS4GW NESticle renders its menu and responds to Escape');
     } finally {

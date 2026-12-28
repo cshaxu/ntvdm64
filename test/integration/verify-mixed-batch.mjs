@@ -1,6 +1,6 @@
 import { machine } from '../support/pe-image.mjs';
 import assert from 'node:assert/strict';
-import { spawnSync, ownedDesktop } from '../support/integration-process.mjs';
+import { spawnSync, ownedDesktop, observerJob } from '../support/integration-process.mjs';
 import { randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -115,7 +115,7 @@ try {
         writeJson(out('package.json'), identity);
         const windir = process.env.SystemRoot;
         const baseEnv = Object.fromEntries(Object.entries(process.env).filter(([name]) => !/^(?:MVDM_OBSERVER_|PATH$)/i.test(name)));
-        Object.assign(baseEnv, { PATH: binary + ';' + path.join(windir, 'System32'), ...ownedDesktop,
+        Object.assign(baseEnv, { PATH: binary + ';' + path.join(windir, 'System32'),
             MVDM_OBSERVER_SHORT_HISTORY: '1' });
 
         // Native starts in system32 and leaves PATH alone. Mixed needs the
@@ -189,7 +189,7 @@ try {
                     if (native) assert.equal(machine(command), shell === 'CMD64' ? 0x8664 : 0x14c, 'Real CMD image machine mismatch');
                     const target = native && shell === 'CMD64' && machine(launcher) === 0x14c
                         ? path.join(windir, 'Sysnative/cmd.exe') : native ? command : path.join(binary, 'COMMAND.COM');
-                    const env = { ...baseEnv };
+                    const env = { ...baseEnv, ...(mode === 'Console' && kind !== 'Wow' ? observerJob : ownedDesktop) };
                     if (process.env.NTVDM_TRACE_ENTRY === 'images') env.MVDM_OBSERVER_PERFORMANCE = '1';
                     if (windowGate) {
                         env.MVDM_OBSERVER_POST_EXIT_MS = '5000';
