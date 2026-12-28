@@ -22,7 +22,7 @@ test('RPC runs each service alias once and prepares all actual peer images', () 
 });
 
 test('delivery fixture graphs contain only outstanding consumers and share overlapping targets', () => {
-    assert.deepEqual(plan('dos-shell'), {x86: [], x64: ['console-startup-observer']});
+    assert.deepEqual(plan('dos-shell'), {x86: [], x64: ['console-startup-observer', 'audio-output-observer']});
     assert.deepEqual(plan(), {x86: [], x64: ['observation-tools']});
     for (const v of ['30', '32'])
         assert.deepEqual(plan('win' + v + '-vdmboot-windowed-editors').x64,
@@ -32,7 +32,10 @@ test('delivery fixture graphs contain only outstanding consumers and share overl
     for (const v of ['95', '98', 'me'])
         assert.deepEqual(plan('win' + v + '-vdmboot-windowed-editors').x64,
             ['observation-tools', 'win31-probe-paths', 'audio-output-observer', 'private-mouse-tools']);
-    assert.deepEqual(plan('dos-shell', 'wow-forcedos'), plan('wow-forcedos'));
+    for (const gate of ['wow-forcedos', 'nested-recovery']) {
+        const alone = plan(gate);
+        assert.deepEqual(plan('dos-shell', gate), {...alone, x64: [...alone.x64, 'audio-output-observer']});
+    }
     assert.deepEqual(plan('patch-relocation').x64, ['console-startup-observer', 'private-mouse-tools']);
     assert.deepEqual(plan('win3-vdmboot-modes'),
         {x86: ['win3-modes'], x64: ['console-startup-observer', 'private-mouse-tools']});
@@ -50,19 +53,19 @@ test('delivery fixture graphs contain only outstanding consumers and share overl
     for (const gates of [[early[0]], [early[1]], early])
         assert.deepEqual(plan(...gates), {x86: ['guest-early', 'drive-pe-return'],
             x64: ['console-startup-observer', 'drive-pe-return', 'private-mouse-tools']});
-    assert.deepEqual(plan(...early, 'dos-shell'), plan(...early));
+    assert.deepEqual(plan(...early, 'dos-shell'), {x86: plan(...early).x86,
+        x64: ['console-startup-observer', 'drive-pe-return', 'audio-output-observer', 'private-mouse-tools']});
     assert.deepEqual(plan(...early, 'win3-vdmboot-modes').x64,
         ['console-startup-observer', 'drive-pe-return', 'private-mouse-tools']);
-    assert.deepEqual(plan('dos-shell', 'mixed-batch-hooks'), {x86: [], x64: ['observation-tools', 'mixed-batch-cui']});
+    assert.deepEqual(plan('dos-shell', 'mixed-batch-hooks'), {x86: [], x64: ['observation-tools', 'audio-output-observer', 'mixed-batch-cui']});
     assert.deepEqual(plan('native-worker'), {x86: ['native-vt-producer', 'native-host-root-probe'],
         x64: ['observation-tools', 'native-vt-producer']});
     assert.deepEqual(plan('dos-vdmboot'), {x86: ['guest-vdmboot', 'mixed-batch-cui'],
         x64: ['console-startup-observer', 'worker-window-snapshot', 'mixed-batch-cui', 'console-live-snapshot']});
     assert.deepEqual(plan('dos-vdmboot', 'native-worker', 'dos-shell'), {
         x86: ['guest-vdmboot', 'native-vt-producer', 'native-host-root-probe', 'mixed-batch-cui'],
-        x64: ['observation-tools', 'native-vt-producer', 'mixed-batch-cui', 'console-live-snapshot']});
+        x64: ['observation-tools', 'native-vt-producer', 'audio-output-observer', 'mixed-batch-cui', 'console-live-snapshot']});
     assert.deepEqual(plan('nested-recovery').x86, ['wow-mine-host']);
-    assert.deepEqual(plan('dos-shell', 'nested-recovery'), plan('nested-recovery'));
     assert(!plan('nested-recovery', 'wow-guest-controls').x86.includes('wow-mine-host'));
     assert.deepEqual(plan('wow-guest-controls', 'wow-ole-descriptors', 'mixed-batch-hooks'), {
         x86: ['win16-shell-probes', 'win16-probes', 'guest-api', 'win16-controls', 'win16-discovery', 'wow-generic-normal',

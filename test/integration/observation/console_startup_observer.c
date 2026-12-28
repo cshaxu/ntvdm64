@@ -3031,6 +3031,65 @@ static int retirement_batch(const char *id, const char *root)
     return ferror(stdin) || ferror(stdout);
 }
 
+static BOOL game_tiles(HANDLE process, HWND window, unsigned player, FILE *trace)
+{
+    ULONGLONG deadline = GetTickCount64() + OBSERVATION_INPUT_READY_TIMEOUT_MS;
+    lib_u32 colors[3] = {0};
+    lib_size width = 0, height = 0;
+    do {
+        observed_window_frame frame;
+        if (observer_window_frame_read(process, window, &frame) && frame.frame.graphics) {
+            width = frame.graphics.width;
+            height = frame.graphics.height;
+            lib_size sx = width / 320, sy = height / 200;
+            if (!sx || !sy || width != 320 * sx || height != 200 * sy) {
+                Sleep(16);
+                continue;
+            }
+            for (unsigned i = 0; i < 3; ++i) {
+                lib_size offset = 100 * frame.graphics.stride * sy + (120 + 32 * i) * sx;
+                if (offset >= frame.graphics.capacity ||
+                    !observer_read_bytes(process, (const lib_u32 *)frame.graphics.pixels + offset,
+                        &colors[i], sizeof(lib_u32))) {
+                    fprintf(trace, "game read failure %lu\n", GetLastError());
+                    return FALSE;
+                }
+                /* Mode 13h palette channels have six significant bits. */
+                colors[i] &= 0xfcfcfc;
+            }
+            if (colors[0] == (player == 0 ? 0xfcfcfcu : 0) &&
+                colors[1] == (player == 1 ? 0xfcfcfcu : 0) &&
+                colors[2] == (player == 2 ? 0x54fc54u : 0xfcfc54u)) return TRUE;
+        }
+        Sleep(16);
+    } while (GetTickCount64() < deadline);
+    fprintf(trace, "game stage %u %zux%zu colors %lx %lx %lx\n", player, (size_t)width, (size_t)height,
+        (unsigned long)colors[0], (unsigned long)colors[1], (unsigned long)colors[2]);
+    return FALSE;
+}
+
+static BOOL play_game(HANDLE input, HANDLE output, const char *report)
+{
+    char path[MAX_PATH];
+    snprintf(path, sizeof(path), "%s.game", report);
+    FILE *trace = fopen(path, "w");
+    if (!trace) return FALSE;
+    BOOL sent = write_console_input_text(input, "match.com\r", 1, output, NULL);
+    BOOL graphics = sent && wait_roundtrip_surface(TRUE);
+    fprintf(trace, "sent=%d graphics=%d pid=%lu\n", sent, graphics, scripted_window_frontend);
+    HWND window = find_scripted_window();
+    HANDLE process = OpenProcess(PROCESS_VM_READ | SYNCHRONIZE, FALSE, scripted_window_frontend);
+    BOOL won = graphics && process && game_tiles(process, window, 1, trace) &&
+        roundtrip_key('A') && game_tiles(process, window, 0, trace) &&
+        roundtrip_key('D') && game_tiles(process, window, 1, trace) &&
+        roundtrip_key('D') && game_tiles(process, window, 2, trace);
+    if (process) CloseHandle(process);
+    fprintf(trace, "won=%d\n", won);
+    fclose(trace);
+    return won && roundtrip_key(VK_ESCAPE) && wait_roundtrip_surface(FALSE) &&
+        wait_input_milestone(output, "", NULL, NULL, FALSE);
+}
+
 static BOOL edit_document(HANDLE input, HANDLE output, const char *report, const char *document)
 {
     char path[MAX_PATH], command[64];
@@ -3078,6 +3137,7 @@ static BOOL edit_document(HANDLE input, HANDLE output, const char *report, const
         wait_input_milestone(output, NULL, "Yes", "Exit", FALSE) &&
         write_console_input_text(input, "\r", 0, output, NULL) &&
         wait_input_milestone(output, "", NULL, NULL, FALSE) &&
+        (!scripted_window_frontend || play_game(input, output, report)) &&
         write_console_input_text(input, "mem\rexit\r", 1, output, NULL);
 }
 

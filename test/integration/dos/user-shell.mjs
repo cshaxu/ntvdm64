@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { setTimeout as delay } from 'node:timers/promises';
+import { exactWorker } from '../observation/runtime-package.mjs';
 import { repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
 import { verifiedGuestCommandBanner } from '../../support/guest-archive.mjs';
 import { execFileSync, privateDesktop } from '../../support/integration-process.mjs';
@@ -11,8 +13,9 @@ export async function runShellSession(root, bin, observer, out, retire) {
     const banner = verifiedGuestCommandBanner(path.join(bin, 'COMMAND.COM'));
     const starts = [];
     const launcher = path.join(bin, 'run16.exe');
-    execFileSync('nasm', ['-f', 'bin', '-o', path.join(root, 'pages.com'),
-        path.join(repo, 'test/integration/dos/pages.asm')]);
+    for (const file of ['pages', 'match'])
+        execFileSync('nasm', ['-f', 'bin', '-o', path.join(root, file + '.com'),
+            path.join(repo, 'test/integration/dos', file + '.asm')]);
     const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^MVDM_OBSERVER_/i.test(key)));
     env.PATH = bin + ';' + path.join(env.SystemRoot, 'System32');
     env.PROJECT = 'DOSWORK';
@@ -48,11 +51,35 @@ export async function runShellSession(root, bin, observer, out, retire) {
         commands.push('send ' + surface);
         if (surface === 'window') commands.push('pages');
         const begin = Date.now();
-        const result = await runOwned(observer, [launcher, root, report, surface === 'window' ? 'pages.pif' : 'COMMAND.COM',
+        const controller = new AbortController();
+        const { signal } = controller;
+        const guest = runOwned(observer, [launcher, root, report, surface === 'window' ? 'pages.pif' : 'COMMAND.COM',
             '--observe-console-input-text', [...commands, ''].join('\r'), '--edit-document', document,
             '--observation-timeout-ms', '20000'],
-            { cwd: root, env: input, timeout: 55000, stdout: report + '.out', stderr: report + '.err' });
-        assert.equal(result.exit, 0, surface + ' ' + read(report + '.err').slice(-2000));
+            { cwd: root, env: input, timeout: 55000, stdout: report + '.out', stderr: report + '.err', signal });
+        async function sound() {
+            if (surface !== 'window') return;
+            while (!fs.existsSync(report + '.line-01.console.txt')) await delay(25, undefined, { signal });
+            const { pid } = exactWorker(observer, bin);
+            const log = report + '.sound';
+            const audio = await runOwned(path.join(path.dirname(observer), 'audio-output-observer.exe'),
+                [log + '.ready', String(pid)], { stdout: log, stderr: log + '.err', timeout: 70000, signal });
+            assert.equal(audio.exit, 0, read(log).slice(-600));
+            assert.match(read(log), /result=PASS .*tones=2/);
+        }
+        const audio = sound();
+        try {
+            await Promise.all([guest.then(result => {
+                assert.equal(result.exit, 0, surface + ' ' + read(report + '.err').slice(-2000));
+                const receipt = read(report);
+                assert.match(receipt, /^scripted-console-input=delivered\b/m,
+                    ['.game', '.err', '.sound', '.console.txt'].filter(suffix => fs.existsSync(report + suffix))
+                        .map(suffix => read(report + suffix).slice(-900)).join('\n') + receipt.slice(-720));
+            }), audio]);
+        } finally {
+            controller.abort();
+            await Promise.allSettled([guest, audio]);
+        }
         assert.equal(read(file), 'notesoriginal\r\n', read(report + '.err').slice(-2200));
         assert.equal(read(path.join(root, surface + '.out')),
             surface === 'console' ? 'console DOSWORK\r\nmatched\r\n' : 'empty\r\n');
@@ -62,11 +89,10 @@ export async function runShellSession(root, bin, observer, out, retire) {
         assert.equal(read(path.join(root, surface + '.win')), 'DOSWORK\r\nreturned\r\n');
         const receipt = read(report);
         assert.match(receipt, /^result=exited\r?$/m);
-        assert.match(receipt, /^scripted-console-input=delivered\b/m);
         assert.equal(Number(/^exit=(0x[0-9a-f]+)/im.exec(receipt)?.[1]), status);
         const keys = /^window-key-message-count=(\d+) window-enter-count=(\d+)/m.exec(receipt);
         assert.equal(Number(keys[1]) > 0, surface === 'window');
-        assert.equal(Number(keys[2]), surface === 'window' ? commands.length + 4 : 0);
+        assert.equal(Number(keys[2]), surface === 'window' ? commands.length + 5 : 0);
         assert.match(receipt, /^window-key-failure=none error=0 /m);
         starts.push({ surface, root, begin, ms: Date.now() - begin, pid: Number(/^pid=(\d+)/m.exec(receipt)[1]) });
         writeJson(path.join(out, 'starts.json'), starts);

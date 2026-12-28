@@ -129,7 +129,7 @@ export function fixturePlan({wants, only}) {
     if (wants('wow-messages', 'wow-dde', 'guest-audio', 'guest-lfn',
         'wow-ole-descriptors', 'wow-window-lifetime', 'wow-native-launch', 'wow-guest-controls')) x64.push('logon-environment');
     if (wants(...editors3x, ...editors9x)) x64.push('win31-probe-paths');
-    if (wants('guest-audio', 'win31-vdmboot-windowed-editors', ...editors9x)) x64.push('audio-output-observer');
+    if (wants('dos-shell', 'guest-audio', 'win31-vdmboot-windowed-editors', ...editors9x)) x64.push('audio-output-observer');
     if (wants('native-worker')) x86.push('native-host-root-probe');
     if (wants('dos-vdmboot')) x86.push('mixed-batch-cui');
     if (wants('mixed-batch-hooks', 'dos-vdmboot')) x64.push('mixed-batch-cui');
