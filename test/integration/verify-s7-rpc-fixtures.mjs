@@ -4,9 +4,9 @@ import { rpcFixtureCases as cases } from './ntsrv/service-fixture-cases.mjs';
 import { once } from 'node:events';
 import fs from 'node:fs';
 import path from 'node:path';
-import { setTimeout as delay } from 'node:timers/promises';
+import { withObserverController } from './observation/test-input-event.mjs';
 import { buildOwnedPath, fixtureOptions, hashFile, runOwned, writeJson } from '../support/fixture-process.mjs';
-import { inspectPhysicalRuntimeStage, requirePrivateDesktop, runtimePackageUsers, verifiedPackageManifest }
+import { inspectPhysicalRuntimeStage, requirePrivateDesktop, verifiedPackageManifest }
     from './observation/runtime-package.mjs';
 
 const { Observer, PackageRoot, ReportPrefix } = fixtureOptions(['Observer', 'PackageRoot', 'ReportPrefix'], []);
@@ -48,13 +48,11 @@ const env = { ...process.env, ...observerJob };
 delete env.MVDM_OBSERVER_PRIVATE_DESKTOP;
 // The observer matches every image below root, including all three private
 // variants. Each serial case leaves the entire stage empty for the next.
-assert.equal(runtimePackageUsers(observer, root), '', 'Existing package user; no test ownership');
 // Each call disconnects and joins its threads. Loss ends the shared
 // service. Bootstrap cancellation still runs in a fresh process.
 const waits = ['reply', 'connect', 'disconnect', 'loss'].map(kind => 'rpc-wait-' + kind);
 for (const name of waits) assert.equal(cases[name], 'base-client-rpc-first-test.exe');
-for (const [name, fixture] of Object.entries(cases)) {
-    if (waits.includes(name) && name !== waits[0]) continue;
+async function runCase(send, name, fixture) {
     const batch = name === waits[0] ? waits : [name];
     const started = performance.now();
     const report = prefix + '-' + name + '.txt';
@@ -100,13 +98,16 @@ for (const [name, fixture] of Object.entries(cases)) {
             if (service.exitCode === null && service.signalCode === null) service.kill();
             await serviceExit;
         }
-        const end = Date.now() + 12000;
-        while (runtimePackageUsers(observer, root)) {
-            assert(Date.now() < end, 'Package processes still active: ' + name);
-            await delay(250);
-        }
+        // Wait for natural exit only, including children of the private variants.
+        await send('W', 'empty', 15000).catch(cause => {
+            throw new Error('Package exit observation failed: ' + name, { cause });
+        });
     }
     const group = rows.slice(-batch.length);
     group[0].elapsedMs += Math.round(performance.now() - started) - group.reduce((sum, row) => sum + row.elapsedMs, 0);
 }
+await withObserverController(observer, ['--retirement-batch', String(process.pid), root], async send => {
+    for (const [name, fixture] of Object.entries(cases))
+        if (!waits.includes(name) || name === waits[0]) await runCase(send, name, fixture);
+}, undefined, 10000);
 writeJson(prefix + '-results.json', rows);

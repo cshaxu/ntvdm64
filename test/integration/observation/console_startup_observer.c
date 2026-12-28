@@ -2453,7 +2453,7 @@ static BOOL owned_test_stage(const WCHAR *directory)
 }
 
 /* Test-only broker discovery. Unknown paths remain conflicts for the caller. */
-enum package_query { LIST_USERS, REQUIRE_EMPTY, RETIRE_USERS, RETIRE_BATCH, FIND_WORKERS, LIST_FRONTENDS };
+enum package_query { LIST_USERS, REQUIRE_EMPTY, CHECK_BUSY, RETIRE_USERS, RETIRE_BATCH, FIND_WORKERS, LIST_FRONTENDS };
 
 static int observe_package_processes(const char *root, enum package_query query)
 {
@@ -2522,7 +2522,7 @@ static int observe_package_processes(const char *root, enum package_query query)
                         if (WaitForSingleObject(process, 5000) != WAIT_OBJECT_0) failure = TRUE;
                     }
                 }
-                if (query != RETIRE_BATCH) printf("%lu\t%s\n", entry.th32ProcessID, utf8);
+                if (query != RETIRE_BATCH && query != CHECK_BUSY) printf("%lu\t%s\n", entry.th32ProcessID, utf8);
             } else if (!root) printf("%lu\t\n", entry.th32ProcessID);
         }
         CloseHandle(process);
@@ -2530,6 +2530,7 @@ static int observe_package_processes(const char *root, enum package_query query)
     error = GetLastError();
     CloseHandle(list);
     if (error != ERROR_NO_MORE_FILES || failure || ferror(stdout)) return 1;
+    if (query == CHECK_BUSY && found) return 2;
     return query == FIND_WORKERS && !found ? 2 : 0;
 }
 
@@ -3001,6 +3002,17 @@ static int retirement_batch(const char *id, const char *root)
     if (require_free_instance(id, root)) return 1;
     puts("ready");
     while (!fflush(stdout) && (action = getchar()) != EOF) {
+        if (action == 'W') {
+            ULONGLONG deadline = GetTickCount64() + 12000;
+            int status;
+            while ((status = observe_package_processes(root, CHECK_BUSY)) == 2) {
+                if (GetTickCount64() >= deadline) return 1;
+                Sleep(250);
+            }
+            if (status) return 1;
+            puts("empty");
+            continue;
+        }
         if (action != 'R' && action != 'I') return 64;
         if (observe_package_processes(root, RETIRE_BATCH)) return 1;
         if (action == 'I' ? require_free_instance(id, root) :

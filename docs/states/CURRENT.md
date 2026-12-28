@@ -8,10 +8,10 @@
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T519 S11 P38, Ordinary |
+| Identifier Mode | Numeric T519 S11 P39, Ordinary |
 | Candidate Proposal | [Suites](../proposals/proposal-integration-suites-001.md) |
 | Admission And Approval | Owner approved continuous S11–S16. Requalify from L0, stopping at the earliest failing, over-budget or regressed tier. |
-| Objective | Reduce [L1 launch costs](../etc/evidence/t519-s11.md) from 132.806 s. Retain desktop supervision and recheck L0. |
+| Objective | Reduce [L1 launch costs](../etc/evidence/t519-s11.md) from 133.439 s. Retain desktop supervision and recheck L0. |
 | Non-goals | No wholesale migration of host processes to L0 or L1, production changes, reduced fault coverage or increased concurrency. |
 | Reference Baseline | ea27dca61f, L1 19 groups in 196.877 s including setup and cleanup. |
 | Files And ABI Surface | Test registry, fixtures, selectors, build graph, timing reports and rules. No product ABI changes. |
