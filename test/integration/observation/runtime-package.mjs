@@ -6,7 +6,7 @@ import { capturedTool, spawnSync } from '../../support/integration-process.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
-import { cmdLine, desktopReport, hashBytes, hashFile, repo, runOwned } from '../../support/fixture-process.mjs';
+import { cmdLine, desktopReport, hashBytes, hashFile, ownedTimes, repo, runOwned } from '../../support/fixture-process.mjs';
 import { packageComponents as components, readPackageManifest } from '../../support/package-manifest.mjs';
 
 export function packageBinaryRoot(root) {
@@ -44,9 +44,17 @@ export function stageSystem32(inputs, log, { prepared = false } = {}) {
 
 // Account only for synchronous observer calls, never the guest's lifetime.
 const costs = process.env.NTVDM_TRACE_ENTRY === 'images' && new Map();
-if (costs) process.once('exit', () => {
-    if (costs.size) console.log('stage-cost ' + JSON.stringify(Object.fromEntries(costs)));
-});
+if (costs) {
+    const loadedMs = Math.round(performance.now());
+    process.once('exit', () => {
+        if (costs.size) console.log('stage-cost ' + JSON.stringify(Object.fromEntries(costs)));
+        if (desktopReport && process.argv[1]) {
+            const { user, system } = process.cpuUsage();
+            console.log('runner-cost ' + JSON.stringify({ script: path.basename(process.argv[1]), loadedMs,
+                elapsedMs: Math.round(performance.now()), cpuMs: Math.round((user + system) / 1000), ...ownedTimes }));
+        }
+    });
+}
 
 function observeStage(observer, args, timeout = 10000) {
     const start = costs && performance.now();

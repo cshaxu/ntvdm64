@@ -71,8 +71,8 @@ jmp start
 %endif
 %endif
 %endif
-    pushfd
-    pop edx
+    pushf
+    pop dx
 %endmacro
 
 ; Count in EDI between DOS reads. Branch directly to the diagnostic for

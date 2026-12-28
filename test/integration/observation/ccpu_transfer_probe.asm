@@ -9,10 +9,10 @@ jmp start
     popfd
 %endmacro
 %macro FLAGS_CHECK 0
-    pushfd
-    pop edx
-    xor edx,[flags]
-    and edx,0x0cd5
+    pushf
+    pop dx
+    xor dx,[flags]
+    test dx,0x0cd5
     jnz failed
 %endmacro
 

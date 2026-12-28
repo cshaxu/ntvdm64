@@ -133,7 +133,7 @@ async function runGroup(group, context) {
     const cases = group.map(item => prepareCase(item, context, sharedInputs));
     const single = cases.length === 1;
     const { root, exit } = cases[0];
-    const alu = cases.some(item => item.alu);
+    const alu = cases.find(item => item.alu);
     const target = path.join(tests, 'E30.COM');
     if (single) fs.copyFileSync(cases[0].file, target, fs.constants.COPYFILE_EXCL);
     const files = single ? [target] : prepareProbeBatch(tests, 'E30.COM', cases);
@@ -151,7 +151,11 @@ async function runGroup(group, context) {
     unchanged(common, 'Shared CPU probe inputs changed');
     cases.forEach((item, i) => verify(item, outputs[i]));
     for (const file of files) fs.unlinkSync(file);
-    if (alu) fs.unlinkSync(path.join(tests, 'ADD8.BIN'));
+    if (alu) {
+        const staged = path.join(tests, 'ADD8.BIN');
+        assert.equal(hashFile(staged), alu.data[0][1], 'Staged ADD8 oracle changed');
+        fs.unlinkSync(staged);
+    }
 }
 
 function verify({ workload, negative, failMarker, markers, data, inputs, root }, text) {
