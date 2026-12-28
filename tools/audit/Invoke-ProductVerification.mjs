@@ -162,6 +162,16 @@ async function preflight(requirements, file) {
 
 const groups = fixturePlan(schedule);
 const prepare = limitGates(task => task(), gateLimit);
+// Each build graph has one writer. Only control peers go into the staged package.
+const workerTargets = [...controls];
+if (wants('native-worker')) workerTargets.push('frontend-gui-boundary-test.exe', 'broker-frontend-bootstrap-test.exe');
+if (wants('native-monitor')) workerTargets.push('native-gui-startup-probe.exe');
+if (wants('nested-recovery')) workerTargets.push('ntvwm-surviving-client-test.exe');
+const prepareGraph = (arch, graph, targets) => prepare(async () => {
+    if (!targets.length) return;
+    const result = await buildUnitTargets(arch, graph, targets, report('prepare-' + graph + '-' + arch));
+    assert.equal(result.exit, 0, 'Fixture build failed: ' + graph);
+});
 async function prepareFixtures(extra = []) {
     const inputs = {};
     await join([...extra, ...Object.entries(groups).map(([arch, targets]) => prepare(async () => {
@@ -172,7 +182,13 @@ async function prepareFixtures(extra = []) {
             const receipt = fixtureReceipt(arch, target, result);
             if (receipt) inputs[arch + '/' + target] = receipt;
         }
-    }))]);
+    })),
+        prepare(checkGuestMedia),
+        prepareGraph('x86', 'worker', [...new Set(workerTargets)]),
+        prepareGraph('x64', 'frontend', wants('native-worker') ? ['native-vt-fidelity.exe'] : []),
+        prepareGraph('x64', 'launcher', wants('native-worker') ? ['run16-image-classification-test.exe'] : []),
+        prepareGraph('x64', 'monitor', needMonitor ? ['monitor-rpc-test.exe'] : [])
+    ]);
     return inputs;
 }
 
@@ -215,23 +231,6 @@ async function prepareDelivery() {
 const runner = options.PrepareDelivery === '1' ? await prepareDelivery() : null;
 if (!runner) await prepareFixtures();
 prepared('fixtures');
-// Each build graph has one writer. Only control peers go into the staged package.
-const workerTargets = [...controls];
-if (wants('native-worker')) workerTargets.push('frontend-gui-boundary-test.exe', 'broker-frontend-bootstrap-test.exe');
-if (wants('native-monitor')) workerTargets.push('native-gui-startup-probe.exe');
-if (wants('nested-recovery')) workerTargets.push('ntvwm-surviving-client-test.exe');
-const prepareGraph = (arch, graph, targets) => prepare(async () => {
-    if (!targets.length) return;
-    const result = await buildUnitTargets(arch, graph, targets, report('prepare-' + graph + '-' + arch));
-    assert.equal(result.exit, 0, 'Fixture build failed: ' + graph);
-});
-await join([
-    prepare(checkGuestMedia),
-    prepareGraph('x86', 'worker', [...new Set(workerTargets)]),
-    prepareGraph('x64', 'frontend', wants('native-worker') ? ['native-vt-fidelity.exe'] : []),
-    prepareGraph('x64', 'launcher', wants('native-worker') ? ['run16-image-classification-test.exe'] : []),
-    prepareGraph('x64', 'monitor', needMonitor ? ['monitor-rpc-test.exe'] : [])
-]);
 const peers = wants('wow-messages') ? ['wow-message-external', 'wow-message-cross', 'wow-message-pending'] : [];
 if (peers.length) await join(['x86', 'x64'].map(arch => prepareGraph(arch, 'ctest', peers)));
 prepared('graphs');
@@ -241,12 +240,15 @@ const monitorRpc = needMonitor && insideBuild(options.MonitorRpc ??
     path.join(build, '.ninja/msvc-x64-release/monitor/monitor-rpc-test.exe'));
 const stageOptions = { retireOwnedUsers: true };
 if (needMonitor) {
-    const inputPairs = controls.flatMap(name => [path.join(repo, unitProductRoot('x86'), 'worker', name), name]);
-    inputPairs.push(monitorRpc, 'monitor-rpc-test.exe');
-    const inputRoot = report('control-inputs');
-    await batch('test/integration/setup/prepare-test-inputs.cmd', [inputRoot, ...inputPairs],
-        runner ? { env: { NTVDM_TEST_INPUTS_READY: '1' } } : {});
-    stageOptions.testFiles = inputPairs.filter((_value, index) => index % 2 === 1).map(name => path.join(inputRoot, name));
+    const name = 'monitor-rpc-test.exe';
+    let monitor = monitorRpc;
+    if (path.basename(monitor) !== name) {
+        const root = report('control-inputs');
+        await batch('test/integration/setup/prepare-test-inputs.cmd', [root, monitor, name],
+            runner ? { env: { NTVDM_TEST_INPUTS_READY: '1' } } : {});
+        monitor = path.join(root, name);
+    }
+    stageOptions.testFiles = [...controls.map(file => path.join(repo, unitProductRoot('x86'), 'worker', file)), monitor];
     stageOptions.testBesideBinary = true;
     stageOptions.replaceTestFiles = true;
 }
@@ -840,6 +842,13 @@ try {
     try {
         if (launches.length) finishStageBatch(stageBatch, root => assert.equal(runtimePackageUsers(observer, root), ''));
     } finally {
+        if (process.env.NTVDM_TRACE_ENTRY) {
+            console.log('preparation-ms', JSON.stringify(preparationBreakdown));
+            for (const row of leases)
+                console.log('lease-ms', row.Gate, row.Task, row.Slots, row.StartMs - row.ReadyMs, row.ReleasedMs - row.StartMs);
+            for (const row of launches)
+                console.log('script-ms', row.Script, row.PrepareMs, row.ElapsedMs);
+        }
         writeJson(report('timings.json'), { ...contract, Previous: previous, ElapsedMs: ms(start),
             PreparationMs: preparationMs, PreparationBreakdownMs: preparationBreakdown,
             Tiers: tierTimes(manifest, timings, leases), Leases: leases, Launches: launches, Gates: timings });
