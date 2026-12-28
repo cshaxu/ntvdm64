@@ -264,6 +264,8 @@ const shared = new Map([
         'console-prepend-native.exe', 'frontend-capability-inheritance.exe', 'wow-console-native.exe',
         'native-guest-output.exe', 'native-guest-output.bat', 'unpaired-cui.exe', 'unpaired-gui.exe']],
     ['x64/native-payload-probes', [...nativePayloads, 'console-handoff-pty.exe', ...mouseTools]],
+    ['x64/window-contracts', ['native-window-sizing.exe', 'ntvwm-carrier-guard.exe',
+        'ntvwm-close-priority.exe', 'ntvwm-console-state.exe', 'ntvwm-palette-geometry.exe']],
     ['x64/guest-tree-copy', ['../build-tools/guest-tree-copy.exe']],
     ['x64/serial-port-mask', ['serial-port-mask.exe']],
     ['x64/logon-environment', ['logon-environment.exe']],

@@ -8,6 +8,7 @@ import { buildUnitTargets, unitProductRoot } from '../../test/support/unit/unit-
 import { gatePlan, testTiers, tierTimes, dispatch, fixturePlan, controlPlan } from './gate-plan.mjs';
 import { passedGates } from './retry-gates.mjs';
 import assert from 'node:assert/strict';
+import { transportInputs, transportTargets } from '../../test/integration/frontend-transport-cases.mjs';
 import { scope } from '../../test/support/unit/layers.mjs';
 import { execFileSync, privateDesktop } from '../../test/support/integration-process.mjs';
 import fs from 'node:fs';
@@ -210,7 +211,8 @@ const runner = options.PrepareDelivery === '1' ? await prepareDelivery() : null;
 if (!runner) await prepareFixtures();
 prepared('fixtures');
 // Each build graph has one writer. Only control peers go into the staged package.
-const workerTargets = [...controls], serviceTargets = [];
+const transport = wants('nested-window-handoff') ? transportTargets : {};
+const workerTargets = [...controls, ...(transport.worker ?? [])], serviceTargets = [];
 if (wants('dos-instances')) workerTargets.push('package-rpc-client');
 if (wants('ntvdmd-live')) workerTargets.push('ntvdm-export-live-vdd.dll');
 if (wants('native-worker')) workerTargets.push('frontend-gui-boundary-test.exe', 'broker-frontend-bootstrap-test.exe');
@@ -228,10 +230,11 @@ const prepareGraph = limitGates(async (arch, graph, targets) => {
 await join([
     prepareGraph('x86', 'worker', [...new Set(workerTargets)]),
     prepareGraph('x64', 'service', serviceTargets),
-    prepareGraph('x64', 'frontend', wants('native-worker') ? ['native-vt-fidelity.exe'] : []),
+    prepareGraph('x64', 'frontend', [...(transport.frontend ?? []), ...(wants('native-worker') ? ['native-vt-fidelity.exe'] : [])]),
     prepareGraph('x64', 'launcher', wants('native-worker') ? ['run16-image-classification-test.exe'] : []),
-    prepareGraph('x64', 'monitor', needMonitor || wants('dos-guest-state') ? ['monitor-rpc-test.exe'] : [])
+    prepareGraph('x64', 'monitor', [...(transport.monitor ?? []), ...(needMonitor || wants('dos-guest-state') ? ['monitor-rpc-test.exe'] : [])])
 ]);
+if (transport.worker) writeJson(report('transport-inputs.json'), transportInputs());
 const peers = wants('wow-messages') ? ['wow-message-external', 'wow-message-cross', 'wow-message-pending'] : [];
 if (peers.length) await join(['x86', 'x64'].map(arch => prepareGraph(arch, 'ctest', peers)));
 prepared('graphs');
@@ -851,18 +854,18 @@ async function runControlGates(gate, runtime, binary, controlled) {
 
     // The shared control stage is exclusive. Each tier owns its own sequence.
     const control = (name, run) => gate(name, run, undefined);
-    async function dosControls() {
-        await control('strict-dir', () => run(TerminalObserver, ['80', '30', report('strict-dir.txt'), '--s34-full-dir'], {
+    function dosControls() {
+        control('strict-dir', () => run(TerminalObserver, ['80', '30', report('strict-dir.txt'), '--s34-full-dir'], {
             env: { ...env, TEST_RUNTIME_ROOT: runtime, MVDM_TEST_DIRECT_CMD: '1', MVDM_TEST_S34_REPEAT_DIR: '1' }
         }));
-        await control('modern-edit-return', () => node(integration + 'verify-command-native-edit-return.mjs', [
+        control('modern-edit-return', () => node(integration + 'verify-command-native-edit-return.mjs', [
             ...boundArgs, '--report-path', report('modern-edit.txt'), '--logon-environment', '1'
         ], { env: { ...env, PATH: process.env.PATH, NTVDM_TEST_FIXTURES: runner?.fixtures } }, 'x64'));
-        await control('retirement-wiring', () => node(integration + 'verify-broker-retirement.mjs', [
+        control('retirement-wiring', () => node(integration + 'verify-broker-retirement.mjs', [
             ...ownedArgs, '--log-prefix', 'retirement-wiring', '--full-deadlines', fullDeadlines
         ], { env, timeout: 480000 }));
         for (const name of ['cooked-return', 'rapid-relaunch'])
-            await control(name, () => node(integration + 'verify-frontend-relaunch.mjs', [
+            control(name, () => node(integration + 'verify-frontend-relaunch.mjs', [
                 '--case', name, ...boundArgs, '--report-path', report(name + '.txt')
             ], { env }));
     }
@@ -880,11 +883,9 @@ async function runControlGates(gate, runtime, binary, controlled) {
     }
     async function handoff() {
         await node(integration + 'verify-frontend-transport-contracts.mjs', [
-            ...observerArgs, '--log-root', report('window-controls'), '--log-prefix', 'window'
+            ...observerArgs, '--log-root', report('window-controls'), '--log-prefix', 'window',
+            '--prepared-inputs', report('transport-inputs.json')
         ], { timeout: 480000 });
-        for (const suite of ['native-payload-probes', 'window-contracts'])
-            await node(integration + 'observation/verify-native-payload-checks.mjs',
-                ['--suite', suite, '--evidence-root', report(suite)], { timeout: 360000 });
     }
     async function reentry(program) {
         for (const close of ['0', '1']) {
@@ -900,7 +901,10 @@ async function runControlGates(gate, runtime, binary, controlled) {
     ], { env }), null);
     // Nested handoff leases independent stages from the source package.
     const nested = gate('nested-window-handoff', lease => join([
-        lease(handoff, 'transport', 1, 'native-graphs'),
+        lease(handoff, 'transport'),
+        ...['native-payload-probes', 'window-contracts'].map(suite =>
+            lease(() => node(integration + 'observation/verify-native-payload-checks.mjs',
+                ['--suite', suite, '--evidence-root', report(suite)], { timeout: 360000 }), suite)),
         lease(async () => {
             await reentry('cmd.exe');
             await reentry('COMMAND.COM');
@@ -928,8 +932,6 @@ async function checkArtifacts() {
             runtime, path.join(repo, 'assets/winnt-guest-manifest.json'),
             ...(xp === '1' ? ['h001-h008-package22.csv', 'h032-guest.csv'].map(name => path.join(repo, 'docs/etc/evidence/t485-s1', name)) : [])
         ], { stdout: report('guest-media.txt') })),
-        check('package-stage', () => node('test/integration/tools/build/Test-PackageStage.mjs',
-            [...observerArgs, '--build-root', report('package-stage')])),
         check('ntvdm-export-ordinals', async () => {
             const verifier = 'test/integration/observation/verify-ntvdm-export-ordinals.mjs';
             await node(verifier, [
@@ -968,6 +970,12 @@ try {
             jobs.push({tier, id, run, dependsOn});
             return id;
         }
+        // Delivery recovery uses its own disposable package. No guest consumes it.
+        const integrationTier = Object.entries(testTiers(manifest)).find(([tier, names]) =>
+            tier !== 'L0' && names.some(name => planned.has(name)));
+        if (integrationTier) prepareTask(integrationTier[0], 'package-stage', () =>
+            node('test/integration/tools/build/Test-PackageStage.mjs',
+                [...observerArgs, '--build-root', report('package-stage')]));
         function gate(name, perform, gateStage = stage, options = {}) {
             if (!schedule.start(name)) return;
             const { dependsOn = [], group, width = 1 } = options;

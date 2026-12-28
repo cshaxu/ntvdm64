@@ -75,11 +75,13 @@ test('delivery fixture graphs contain only outstanding consumers and share overl
     assert.deepEqual(plan('dos-vdmboot'), {x86: ['guest-vdmboot', 'mixed-batch-cui'],
         x64: ['console-startup-observer', 'worker-window-snapshot', 'mixed-batch-cui', 'console-live-snapshot']});
     const consumers = ['dos-batch', 'nested-window-handoff'];
-    for (const gate of consumers) assert.deepEqual(plan(gate), native);
-    assert.deepEqual(plan(...consumers), native);
+    const handoff = {...native, x64: [...native.x64, 'window-contracts']};
+    assert.deepEqual(plan('dos-batch'), native);
+    assert.deepEqual(plan('nested-window-handoff'), handoff);
+    assert.deepEqual(plan(...consumers), handoff);
     assert.deepEqual(plan('dos-vdmboot', 'native-worker', ...consumers), {
         x86: ['guest-vdmboot', 'native-vt-producer', 'native-payload-probes'],
-        x64: ['observation-tools', 'native-vt-producer', 'native-payload-probes']});
+        x64: ['observation-tools', 'native-vt-producer', 'native-payload-probes', 'window-contracts']});
     assert.deepEqual(plan('nested-recovery').x86, ['wow-mine-host']);
     assert.deepEqual(plan('dos-recovery').x86, ['guest-command']);
     assert(!plan('nested-recovery', 'wow-guest-controls').x86.includes('wow-mine-host'));

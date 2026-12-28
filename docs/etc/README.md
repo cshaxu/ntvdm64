@@ -15,6 +15,7 @@ S10 tracks [tier qualification](evidence/t519-s10.md),
 [service and RPC cases](evidence/t519-s10-rpc.md),
 [contracts and handoff](evidence/t519-s10-contracts.md) and
 [cross-tier comparisons](evidence/t519-s10-outer.md).
+S11 records [NTDOS integration costs](evidence/t519-s11.md).
 [Integration audit](evidence/t519-s1.md), [registered gates](evidence/t519-s1-gates.md),
 [script inventory](evidence/t519-s1-scripts.md) and [native definitions](evidence/t519-s1-outside.md).
 

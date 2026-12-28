@@ -27,8 +27,48 @@ static const common_frontend_key forged_frontend={0x7fffffff,0x7fffffff};
 #include "common/protocol/frontend_lifecycle_interface.h"
 #include "common/rpc/management_interface.h"
 #include "common/protocol/management_interface.h"
-#include "common/base-srv/base_rpc_client_internal.h"
+#include <rpcasync.h>
+
+/* Observe the actual Windows wait after the async stub has returned. Only
+ * the thread issuing the suspended-service probe has a pending witness. */
+typedef struct rpc_wait_test {
+    HANDLE entered;
+    const char *kind;
+    DWORD error;
+    BOOL pending;
+} rpc_wait_test;
+static __declspec(thread) rpc_wait_test *rpc_wait_probe;
+
+static void rpc_wait_observe(HANDLE event,DWORD timeout,BOOL watching_server)
+{
+    rpc_wait_test *test=rpc_wait_probe;
+    if(!test)return;
+    rpc_wait_probe=NULL;
+    test->pending=timeout==INFINITE && watching_server==(!strcmp(test->kind,"disconnect")) &&
+        WaitForSingleObject(event,0)==WAIT_TIMEOUT;
+    SetEvent(test->entered);
+}
+
+static DWORD rpc_wait_single(HANDLE event,DWORD timeout)
+{
+    rpc_wait_observe(event,timeout,FALSE);
+    return WaitForSingleObject(event,timeout);
+}
+
+static DWORD rpc_wait_multiple(DWORD count,const HANDLE *events,BOOL all,DWORD timeout)
+{
+    if(count==2 && !all)rpc_wait_observe(events[1],timeout,TRUE);
+    return WaitForMultipleObjects(count,events,all,timeout);
+}
+
+#define WaitForSingleObject rpc_wait_single
+#define WaitForMultipleObjects rpc_wait_multiple
 #include "lib-win32/rpc/async_call_interface.h"
+#undef WaitForMultipleObjects
+#undef WaitForSingleObject
+#include "common/base-srv/base_rpc_client_internal.h"
+#include "common/base-srv/base_rpc_client_core.c"
+#include "common/base-srv/base_rpc_client_launch.c"
 #include "../support/rpc_async_test.h"
 #include <stddef.h>
 
@@ -604,12 +644,6 @@ static int ntvwm_execution_rpc(void)
 
 /* Real RPC waits: elapsed time is not a failure except during explicitly
  * bounded service bootstrap. Fault injection is confined to the test service. */
-typedef struct rpc_wait_test {
-    HANDLE entered;
-    const char *kind;
-    DWORD error;
-} rpc_wait_test;
-
 static DWORD first_vdm_query(void)
 {
     ULONG first;
@@ -625,7 +659,7 @@ static DWORD first_vdm_query(void)
 static DWORD WINAPI rpc_wait_call(void *context)
 {
     rpc_wait_test *test=context;
-    SetEvent(test->entered);
+    rpc_wait_probe=test;
     if(!strcmp(test->kind,"connect"))test->error=common_base_srv_connect_execution(INFINITE);
     else if(!strcmp(test->kind,"disconnect")) {
         common_base_srv_client_disconnect_current();
@@ -699,10 +733,10 @@ static int rpc_wait_contract(const char *kind)
         test.kind=kind;test.entered=CreateEventW(NULL,TRUE,FALSE,NULL);
         if(!test.entered)goto done;
         thread=CreateThread(NULL,0,rpc_wait_call,&test,0,NULL);if(!thread)goto done;
-        if(WaitForSingleObject(test.entered,5000)!=WAIT_OBJECT_0)goto done;
-        /* Cross the removed ten-second policy for ordinary calls, not merely
-         * a short scheduling delay. Loss needs only an outstanding call. */
-        if(WaitForSingleObject(thread,loss ? 100 : 11000)!=WAIT_TIMEOUT)goto done;
+        if(WaitForSingleObject(test.entered,5000)!=WAIT_OBJECT_0 || !test.pending)goto done;
+        /* Each call proved an outstanding INFINITE wait. Also cross the old
+         * ten-second expiry end to end on the broker-aware disconnect. */
+        if(WaitForSingleObject(thread,!strcmp(kind,"disconnect") ? 11000 : 0)!=WAIT_TIMEOUT)goto done;
         if(loss) {
             if(!TerminateProcess(control,ERROR_CANCELLED) ||
                 WaitForSingleObject(server,5000)!=WAIT_OBJECT_0)goto done;

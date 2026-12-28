@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { hashFile } from '../../support/fixture-process.mjs';
-import { guestArchive, listGuestArchiveMembers, readVerifiedGuestArchiveMember } from '../../support/guest-archive.mjs';
+import { guestArchive, listGuestArchiveMembers, readGuestArchiveMember } from '../../support/guest-archive.mjs';
+import { createHash } from 'node:crypto';
 import { readObservationCsv } from './performance-evidence.mjs';
 
 const configurable = new Set(['system.ini', 'system32/autoexec.nt', 'system32/config.nt']);
@@ -25,7 +26,17 @@ function verifyArchive(manifest) {
     const keys = new Set(members.map(member => member.toLowerCase()));
     assert(members.length === declared.size && keys.size === members.length &&
         [...keys].every(key => declared.has(key)), 'Guest archive membership mismatch');
-    for (const member of members) readVerifiedGuestArchiveMember(member, declared.get(member.toLowerCase()));
+    // tar streams regular files in archive order. Verify every declared boundary.
+    const contents = readGuestArchiveMember('*');
+    let offset = 0;
+    for (const member of members) {
+        const row = declared.get(member.toLowerCase());
+        const end = offset + row.bytes;
+        assert(end <= contents.length && createHash('sha256').update(contents.subarray(offset, end))
+            .digest('hex') === row.sha256.toLowerCase(), 'Guest identity mismatch: ' + member);
+        offset = end;
+    }
+    assert.equal(offset, contents.length);
 }
 
 function readGuestReceipts(receipts) {

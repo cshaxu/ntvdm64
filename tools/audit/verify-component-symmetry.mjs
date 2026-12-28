@@ -66,7 +66,8 @@ const edges = {
   'test/mvdm-host/softpc-new/base/ccpu386/guest_memory_coordination_test.c': [
     'src/ntvdm-exe/softpc/mvdm_softpc_guest_memory.h'],
   // Integration doubles exercise the internal client connection and launch mapping.
-  'test/integration/base_client_rpc_first_test.c': ['src/common/base-srv/base_rpc_client_internal.h'],
+  'test/integration/base_client_rpc_first_test.c': ['src/common/base-srv/base_rpc_client_internal.h',
+    'src/common/base-srv/base_rpc_client_core.c', 'src/common/base-srv/base_rpc_client_launch.c'],
   'test/integration/observation/ntvdm_command_client_diagnostic.c': ['src/common/base-srv/base_rpc_client_launch.c'],
   // Integration-only fault injection at the actual production call site.
   'test/integration/ntsrv/original_server_lifecycle.c': ['src/compat/base/launch_worker.c'],

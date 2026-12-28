@@ -140,6 +140,7 @@ export function fixturePlan({wants, only}, guestCommand) {
     if (wants('guest-audio', 'dos-audio', 'win31-vdmboot-windowed-editors', ...editors9x)) x64.push('audio-output-observer');
     if (wants('nested-window-handoff', 'dos-batch')) {
         for (const targets of [x86, x64]) targets.push('native-payload-probes');
+        if (wants('nested-window-handoff')) x64.push('window-contracts');
     } else {
         if (wants('dos-routing', 'native-worker')) x86.push('native-host-root-probe');
         if (wants('dos-routing')) x86.push('native-guest-output');

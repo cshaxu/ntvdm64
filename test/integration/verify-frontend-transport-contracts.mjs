@@ -3,51 +3,12 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { buildOwnedPath, fixtureOptions, hashFile, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
-import { buildUnitGroups, unitProductRoot } from '../support/unit/unit-targets.mjs';
+import { buildUnitGroups } from '../support/unit/unit-targets.mjs';
 import { requirePrivateDesktop } from './observation/runtime-package.mjs';
+import { transportCases, transportInputs, transportTargets } from './frontend-transport-cases.mjs';
 
-const frontend = 'msvc-x64-release/frontend';
-const worker = path.basename(unitProductRoot('x86')) + '/worker';
-// Native component contracts. Nonzero expected exits identify close branches.
-const cases = [
-    { name: 'console-frontend-test', family: frontend, witness: 'snapshot geometry' },
-    { name: 'console-frontend-test', family: worker, suffix: 'x86', witness: 'snapshot geometry' },
-    { name: 'native-console-capture-test', family: worker, witness: 'native Console presentation' },
-    { name: 'console-channel-lifetime-test', family: frontend, arg: '--private-desktop-full',
-        pattern: /^PASS 14 source handoffs\r?$[\s\S]*^channel handles before=(\d+) after=\1\r?$[\s\S]*^PASS private Console handoff fixture\r?$/m, timeout: 120000 },
-    { name: 'console-client-test', family: worker, suffix: 'variable', arg: '--variable-video',
-        witness: 'PASS variable records' },
-    { name: 'console-client-test', family: worker, suffix: 'normal', exit: '00000049', witness: 'original-shape close callback' },
-    { name: 'console-client-test', family: worker, suffix: 'broken', arg: '--broken-pipe',
-        witness: 'native error and idle frontend loss' },
-    { name: 'console-client-test', family: worker, suffix: 'broken-video', arg: '--broken-video',
-        witness: 'asynchronous video failure reports to service without local worker exit' },
-    { name: 'console-client-test', family: worker, suffix: 'close-hang', arg: '--close-hang',
-        exit: 'c000013a', witness: 'original-shape close callback' },
-    { name: 'frontend-text-handoff-test', family: frontend, pattern: /^FRONTEND-TEXT-HANDOFF checks=[1-9]\d* failures=0\b/m },
-    { name: 'frontend-window-keyboard-test', family: frontend, arg: '--cooked' },
-    { name: 'frontend-window-controller-test', family: frontend },
-    { name: 'console-input-contract', family: worker, timeout: 15000, allocatesConsole: true },
-    ...[worker, frontend].map(family => ({
-        name: 'frontend-frame-codepage-test', family, suffix: family === worker ? 'x86' : 'x64', allocatesConsole: true,
-        pattern: /^FRAME-CODEPAGE checks=[1-9]\d* failures=0 production-import=yes repeated-frame=yes$/m
-    })),
-    { name: 'console-frame-failure-test', family: frontend, suffix: 'restore', arg: '--restore-failures',
-        consolePattern: /PASS restoration API faults/ },
-    { name: 'console-frame-failure-test', family: frontend, suffix: 'cancel', arg: '--present-cancellation',
-        witness: 'presentation barrier stops' },
-    { name: 'console-channel-lifetime-test', family: frontend, suffix: 'stop', arg: '--stop-join',
-        witness: 'stopped channel retains borrowed storage' },
-    // GenerateConsoleCtrlEvent targets all Console members, including an attached observer.
-    { name: 'console-channel-lifetime-test', family: frontend, suffix: 'input-output', arg: '--input-output',
-        dedicated: true, pattern: /^PASS real Console Ctrl\+C\/Break reaches the active copied input queue as complete key gestures\r?$/m },
-    { name: 'console-channel-lifetime-test', family: frontend, suffix: 'management', arg: '--management-return', allocatesConsole: true,
-        pattern: /^PASS management return restores mode, closes CAI, rejects late owner\/video and permits terminal disposal\r?$/m },
-    { name: 'monitor-layout-test', family: 'msvc-x64-release/monitor', witness: 'monitor input-mode restoration cases=6' }
-];
-
-const { Observer, LogRoot, LogPrefix, BuildRoot } =
-    fixtureOptions(['Observer', 'LogRoot', 'LogPrefix'], ['BuildRoot']);
+const { Observer, LogRoot, LogPrefix, BuildRoot, PreparedInputs } =
+    fixtureOptions(['Observer', 'LogRoot', 'LogPrefix'], ['BuildRoot', 'PreparedInputs']);
 const observer = fs.realpathSync(Observer);
 const logs = buildOwnedPath(LogRoot);
 assert.match(LogPrefix, /^[a-z0-9-]+$/i, 'Invalid log prefix');
@@ -55,23 +16,22 @@ const builds = fs.realpathSync(BuildRoot ?? path.join(repo, 'build/.ninja'));
 const buildRelative = path.relative(fs.realpathSync(path.join(repo, 'build')), builds);
 assert(buildRelative && !path.isAbsolute(buildRelative) && buildRelative.split(path.sep)[0] !== '..', 'Use a repository build cache');
 
-const selected = cases.map(test => ({
+const selected = transportCases.map(test => ({
     ...test, image: path.join(builds, test.family, test.name + '.exe')
 }));
 fs.mkdirSync(logs);
 requirePrivateDesktop(observer, path.join(logs, 'environment.txt'));
-// Explicit alternate trees are caller-supplied frozen inputs. For the
-// working cache request only selected targets, including private test objects.
-if (builds === fs.realpathSync(path.join(repo, 'build/.ninja'))) {
-    const targets = selected.map(({family, name}) => ({
-        architecture: family === worker ? 'x86' : 'x64',
-        graph: path.basename(family),
-        target: name + '.exe'
-    }));
+// Standalone callers build the same targets as the shared preparation pass.
+// Alternate trees are caller-supplied frozen inputs.
+if (!PreparedInputs && builds === fs.realpathSync(path.join(repo, 'build/.ninja'))) {
+    const targets = Object.entries(transportTargets).flatMap(([graph, names]) =>
+        names.map(target => ({ architecture: graph === 'worker' ? 'x86' : 'x64', graph, target })));
     await buildUnitGroups(targets, logs, []);
 }
-const inputs = [...new Set([observer, ...selected.map(test => test.image)])]
-    .map(file => ({ path: file, sha256: hashFile(file) }));
+const inputs = transportInputs(builds);
+if (PreparedInputs) assert.deepEqual(inputs, JSON.parse(fs.readFileSync(buildOwnedPath(PreparedInputs), 'utf8')),
+    'Prepared transport inputs changed');
+inputs.unshift({ path: observer, sha256: hashFile(observer) });
 writeJson(path.join(logs, 'inputs.json'), inputs);
 
 const outcomes = [];
