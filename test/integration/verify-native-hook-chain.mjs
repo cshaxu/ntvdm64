@@ -33,22 +33,21 @@ const results = await withPhysicalRuntimeStage(RuntimeRoot, observer, async (roo
     const run16 = path.join(bin, 'run16.exe');
     if (wide && machine(run16) === 0x14c) cmd = path.join(windir, 'Sysnative', 'cmd.exe');
     const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^(?:MVDM_OBSERVER_|PATH$)/i.test(key)));
-    Object.assign(env, { PATH: bin + ';' + path.join(windir, 'System32'), ...privateDesktop,
+    Object.assign(env, { PATH: bin + ';' + path.join(windir, 'System32'),
         MVDM_OBSERVER_SHORT_HISTORY: '1' });
     const ver = 'MS-DOS Version 5.00.500';
     const mem = 'bytes total conventional memory';
     const cd = 'cd /d ' + bin;
-    // One VER and one MEM fit on a DOS page. Require each child to succeed
+    // Keep one MEM per page. Require each child to succeed
     // before CMD can emit its own return witness or launch the next child.
     const absolute = bin + '\\command.com /c ver';
     const groups = [
         [['absolute', absolute, ver], ['parent-return', 'echo HOOK-PARENT-RETURN', 'HOOK-PARENT-RETURN'],
-            ['absolute-mem', bin + '\\MEM.EXE', mem]],
+            ['absolute-mem', bin + '\\MEM.EXE', mem], ['explicit-launcher', run16 + ' ' + absolute, ver]],
         [['bare', cd + ' && command.com /c ver', ver], ['bare-mem-extension', 'MEM.EXE', mem]],
         [['bare-command-stem', cd + ' && command /c ver', ver], ['bare-mem-stem', 'mem', mem],
             ['mem-parent-return', 'echo MEM-PARENT-RETURN', 'MEM-PARENT-RETURN']],
-        [['interactive-mem', cd + '\rmem\recho MEM-INTERACTIVE-RETURN\rexit\r', mem, 'MEM-INTERACTIVE-RETURN']],
-        [['explicit-launcher', run16 + ' ' + absolute, ver]]
+        [['interactive-mem', cd + '\rmem\recho MEM-INTERACTIVE-RETURN\rexit\r', mem, 'MEM-INTERACTIVE-RETURN']]
     ];
     const results = [];
     for (const group of Scope === 'wow' ? [] : groups) {
@@ -104,7 +103,7 @@ async function verifyWinMine(root, bin, run16, cmd, env, gate) {
     const target = path.join(root, 'WINMINE.EXE');
     assert(fs.statSync(target).isFile());
     const running = observe(root, run16, cmd, 'winmine', ['/c', target + ' & echo HOOK-WOW-STARTED'],
-        { ...env, MVDM_OBSERVER_POST_EXIT_MS: '5000', MVDM_OBSERVER_POST_EXIT_GATE: gate.name }, {
+        { ...env, ...privateDesktop, MVDM_OBSERVER_POST_EXIT_MS: '5000', MVDM_OBSERVER_POST_EXIT_GATE: gate.name }, {
             signal: controller.signal, onSpawn: pid => { observerPid = pid; }
         }).then(receipt => ({ receipt }), error => ({ error })).finally(() => { done = true; });
     try {

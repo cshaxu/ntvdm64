@@ -121,7 +121,8 @@ function prepareCase([workload, negative], { oracle, aluInputs, tests }) {
     const inputs = snapshot([runner, path.join(sourceDir, source), program, observer, pifPreparation, environmentExe,
         path.join(sourceDir, 'logon-environment.mjs'), ...(alu ? [oracle] : [])]);
     saveHashes(root, 'inputs', inputs);
-    for (const [, , file] of data) fs.copyFileSync(file, path.join(tests, path.basename(file)), fs.constants.COPYFILE_EXCL);
+    // Only ADD8 differs between the negative and positive batches.
+    if (alu) fs.copyFileSync(data[0][2], path.join(tests, 'ADD8.BIN'), fs.constants.COPYFILE_EXCL);
     return { root, workload, negative, file: program, exit: Number(negative), alu, data, inputs, markers, failMarker };
 }
 
@@ -147,7 +148,7 @@ async function runGroup(group, context) {
     unchanged(hashes, 'Memory profile or guest changed');
     cases.forEach((item, i) => verify(item, outputs[i]));
     for (const file of files) fs.unlinkSync(file);
-    for (const { data } of cases) for (const [, , file] of data) fs.unlinkSync(path.join(tests, path.basename(file)));
+    if (alu) fs.unlinkSync(path.join(tests, 'ADD8.BIN'));
 }
 
 function verify({ workload, negative, failMarker, markers, data, inputs, root }, text) {
@@ -198,6 +199,11 @@ try {
         csv(path.join(out, 'environment-shape.csv'), ['name', 'characters'],
             Object.entries(env).map(([name, value]) => [name, name.length + value.length + 2]));
         const context = { oracle, aluInputs, tests, profile, binary, env };
+        const shared = aluInputs.slice(1).map(([algorithm, hash, file]) => {
+            const copy = path.join(tests, path.basename(file));
+            fs.copyFileSync(file, copy, fs.constants.COPYFILE_EXCL);
+            return [algorithm, hash, copy];
+        });
         // The ALU summary fits alongside the other CPU receipts. Its negative
         // batch uses a different ADD8.BIN. RTC entry leaves the BIOS busy flag set.
         const groups = all ? [
@@ -208,7 +214,10 @@ try {
                 .map(name => [name, false])
         ] : [cases];
         assert.deepEqual(groups.flat().sort(), [...cases].sort(), 'Workload coverage changed');
-        for (const group of groups) await runGroup(group, context);
+        for (const group of groups) {
+            await runGroup(group, context);
+            if (group.some(([name]) => name === 'Alu')) unchanged(shared, 'Staged oracle changed');
+        }
     });
     writeJson(path.join(out, 'suite.json'), { passed: cases.map(([workload, negative]) => ({ workload, negative })) });
     fs.writeFileSync(path.join(out, 'exit.txt'), '0\n');

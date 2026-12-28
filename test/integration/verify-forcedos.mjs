@@ -42,7 +42,7 @@ async function observe(mode, ansi, out, stage, binary) {
     const report = path.join(out, 'observer.txt');
     const guest = path.join(tests, 'GENPROBE.BIN');
     const env = { ...process.env, TEMP: stage, TMP: stage, PATH: binary + ';' + path.join(process.env.SystemRoot, 'System32'),
-        ...privateDesktop };
+        ...(mode === 'sequence' || mode === 'normal' ? privateDesktop : {}) };
     saveRuntimeManifest(stage, path.join(out, 'manifest.json'));
     const result = await runOwned(observer, [path.join(binary, 'run16.exe'), tests, report, '--wait',
         path.join(tests, 'PARENT.EXE'), target, flags, output, api, '--observation-timeout-ms', '30000'],
@@ -79,10 +79,12 @@ async function observe(mode, ansi, out, stage, binary) {
 await withDosProbeSession(source, observer, async session => {
     for (const mode of grouped ? groups[selection] : [selection]) {
         const variants = !grouped ? [variant] : mode === 'sequence' ? ['0'] : ['0', '1'];
+        let inputs;
         for (const ansi of variants) {
             const out = grouped ? path.join(root, mode + '-' + ansi) : root;
             if (grouped) fs.mkdirSync(out);
-            await session(inputsFor(out, mode === 'nested'), (stage, binary) => observe(mode, ansi, out, stage, binary));
+            inputs ??= inputsFor(out, mode === 'nested');
+            await session(inputs, (stage, binary) => observe(mode, ansi, out, stage, binary));
             const witness = 'PASS ForceDOS ' + mode;
             fs.writeFileSync(path.join(out, 'result.txt'), witness + '\n');
             console.log(witness);
