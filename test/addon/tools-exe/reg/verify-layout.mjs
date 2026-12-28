@@ -146,20 +146,23 @@ export async function registry(argv, remaining) {
             assert.deepEqual(listing.at(-1), ['NEXT', 'END']);
             return listing.slice(1, -1);
         }
-        const values = file => rows(file).map(row => Buffer.from(row[5], 'hex').toString());
-        const namedValues = file => rows(file).map(row => [Buffer.from(row[3], 'hex').toString(), Buffer.from(row[5], 'hex').toString()]);
+        const values = entries => entries.map(row => Buffer.from(row[5], 'hex').toString());
+        const namedValues = entries => entries.map(row => [Buffer.from(row[3], 'hex').toString(), Buffer.from(row[5], 'hex').toString()]);
         const source = at('source.dat'), split = at('split.dat'), merged = at('merged.dat'), cleared = at('cleared.dat');
         const before = fixture(nodes, Buffer.from('\x09\0a\x0b\0b\x0d\0common'));
         fs.writeFileSync(source, before);
-        assert.deepEqual(namedValues(source), [['a', 'common'], ['b', 'common']]);
-        batch(source, split, [[rows(source)[0], Buffer.from('changed')]]);
-        assert.deepEqual(values(split), ['changed', 'common']);
+        const initial = rows(source);
+        assert.deepEqual(namedValues(initial), [['a', 'common'], ['b', 'common']]);
+        batch(source, split, [[initial[0], Buffer.from('changed')]]);
+        const separated = rows(split);
+        assert.deepEqual(values(separated), ['changed', 'common']);
         assert.equal(read(split).readUInt32LE(16), 8);
-        batch(split, merged, [[rows(split)[1], Buffer.from('changed')]]);
-        assert.deepEqual(values(merged), ['changed', 'changed']);
+        batch(split, merged, [[separated[1], Buffer.from('changed')]]);
+        const joined = rows(merged);
+        assert.deepEqual(values(joined), ['changed', 'changed']);
         assert.equal(read(merged).readUInt16LE(30), 6);
-        batch(merged, cleared, [[rows(merged)[0], Buffer.alloc(0)]]);
-        assert.deepEqual(namedValues(cleared), [['b', 'changed']]);
+        batch(merged, cleared, [[joined[0], Buffer.alloc(0)]]);
+        assert.deepEqual(namedValues(rows(cleared)), [['b', 'changed']]);
         assert.deepEqual(read(source), before);
 
         assert.equal(spawnSync(reg, ['flags', source], {timeout: remaining(), ...capturedTool}).status, 1, 'SHCC has no CREG flags');
@@ -172,13 +175,13 @@ export async function registry(argv, remaining) {
         assert.equal(first[1], '0');
         assert.equal(first[3], '');
         batch(root, rootEdited, [[first, Buffer.from('root only')]]);
-        assert.deepEqual(values(rootEdited), ['root only', 'common', 'common']);
+        assert.deepEqual(values(rows(rootEdited)), ['root only', 'common', 'common']);
 
         const large = at('large.dat'), compact = at('compact.dat');
         nodes[6] = [1,2,60000,8];
         fs.writeFileSync(large, fixture(nodes, Buffer.from('\x09\0a\x0b\0b\x0d\0' + 'a'.repeat(60000))));
         batch(large, compact, rows(large).map((row, i) => [row, Buffer.alloc(4000, i === 0 ? 'x' : 'y')]));
-        assert.deepEqual(values(compact), ['x'.repeat(4000), 'y'.repeat(4000)]);
+        assert.deepEqual(values(rows(compact)), ['x'.repeat(4000), 'y'.repeat(4000)]);
         assert(fs.statSync(compact).size < 9000);
 
         const owner = at('bad-owner.dat');

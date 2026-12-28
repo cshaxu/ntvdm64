@@ -9,6 +9,42 @@
 static HANDLE job;
 static BOOL escaped, negative;
 
+// Count only this job's starts. Never hold a process open across its exit
+// or delay the desktop's window-event pump to wait for a notification.
+static DWORD WINAPI count_images(void *port)
+{
+    static const WCHAR *const names[] = {
+        L"conhost.exe", L"console-startup-observer.exe", L"suite-desktop.exe",
+        L"node.exe", L"cmd.exe", L"cmake.exe", L"run16.exe", L"ntsrv.exe",
+        L"ntcon.exe", L"ntvdm.exe", L"ntvwm.exe"
+    };
+    DWORD counts[ARRAYSIZE(names)] = {0}, other = 0, seen = 0, message;
+    ULONG_PTR key;
+    OVERLAPPED *pid;
+    while (GetQueuedCompletionStatus(port, &message, &key, &pid, INFINITE) && key) {
+        if (message != JOB_OBJECT_MSG_NEW_PROCESS) continue;
+        HANDLE process = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, (DWORD)(ULONG_PTR)pid);
+        if (!process) continue;
+        WCHAR path[MAX_PATH];
+        DWORD length = ARRAYSIZE(path);
+        BOOL ours = FALSE;
+        if (IsProcessInJob(process, job, &ours) && ours &&
+            QueryFullProcessImageNameW(process, 0, path, &length)) {
+            const WCHAR *name = wcsrchr(path, L'\\');
+            DWORD i = 0;
+            while (i < ARRAYSIZE(names) && _wcsicmp(names[i], name ? name + 1 : path)) ++i;
+            if (i == ARRAYSIZE(names)) ++other;
+            else ++counts[i];
+            ++seen;
+        }
+        CloseHandle(process);
+    }
+    printf("{\"jobImages\":{\"identified\":%lu,\"other\":%lu", seen, other);
+    for (DWORD i = 0; i < ARRAYSIZE(names); ++i) printf(",\"%ls\":%lu", names[i], counts[i]);
+    puts("}}");
+    return 0;
+}
+
 static BOOL object_is(HANDLE object, const WCHAR *name)
 {
     WCHAR actual[128];
@@ -129,6 +165,18 @@ int wmain(int argc, wchar_t **argv)
                            WINEVENT_OUTOFCONTEXT | WINEVENT_SKIPOWNPROCESS);
     if (!hook) { fwprintf(stderr,L"Monitor error %lu\n",GetLastError()); return 125; }
     job = CreateJobObjectW(NULL, NULL);
+    WCHAR trace[16] = {0};
+    HANDLE reader = NULL;
+    JOBOBJECT_ASSOCIATE_COMPLETION_PORT port = {0};
+    if (job && wcscmp(argv[1], argv[0]) &&
+        GetEnvironmentVariableW(L"NTVDM_TRACE_ENTRY", trace, ARRAYSIZE(trace)) == 6 &&
+        !wcscmp(trace, L"images")) {
+        port.CompletionKey = job;
+        port.CompletionPort = CreateIoCompletionPort(INVALID_HANDLE_VALUE, NULL, 0, 1);
+        if (port.CompletionPort && SetInformationJobObject(job, JobObjectAssociateCompletionPortInformation,
+                &port, sizeof(port)))
+            reader = CreateThread(NULL, 0, count_images, port.CompletionPort, 0, NULL);
+    }
     limits.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
     if (negative) {
         if (!GetUserObjectInformationW(GetThreadDesktop(GetCurrentThreadId()), UOI_NAME,
@@ -164,6 +212,15 @@ int wmain(int argc, wchar_t **argv)
         CloseHandle(child.hProcess);
     }
     if (negative) status = escaped ? 0 : 125;
+    if (reader) {
+        if (!PostQueuedCompletionStatus(port.CompletionPort, 0, 0, NULL)) {
+            CloseHandle(port.CompletionPort);
+            port.CompletionPort = NULL;
+        }
+        WaitForSingleObject(reader, INFINITE);
+        CloseHandle(reader);
+    }
+    if (port.CompletionPort) CloseHandle(port.CompletionPort);
     if (job) CloseHandle(job);
     UnhookWinEvent(hook);
     CloseDesktop(desktop);

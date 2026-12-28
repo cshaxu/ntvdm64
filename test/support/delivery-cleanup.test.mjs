@@ -77,9 +77,15 @@ test('standalone and nested test lifetimes, retry and final delivery cleanup', (
             assert.equal(result.status, 0, result.stderr);
             assert(!fs.existsSync(at('Full')));
         }
-        for (const level of ['small', 'medium', 'large', 'targeted'])
-            assert.notEqual(run(level, true, false, 'dos-instances').status, 0);
-        assert.notEqual(run('targeted').status, 0);
+        function refused(result, pattern) {
+            assert.notEqual(result.status, 0);
+            assert.match(result.stderr.replace(/\s+/g, ' '), pattern);
+        }
+        for (const level of ['small', 'medium', 'large'])
+            refused(run(level, true, false, 'dos-instances'), /Only standalone targeted checks accept a gate list/);
+        const standalone = /Targeted checks require an explicit standalone gate list/;
+        refused(run('targeted', true, false, 'dos-instances'), standalone);
+        refused(run('targeted'), standalone);
         assert.equal(fs.readFileSync(at('backup/0'), 'utf8'), 'original');
         const nested = run('small', true);
         assert.equal(nested.status, 0, nested.stderr);

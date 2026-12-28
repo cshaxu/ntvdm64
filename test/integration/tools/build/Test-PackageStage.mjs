@@ -3,7 +3,7 @@ import { packageComponents, readPackageManifest } from '../../../support/package
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { spawn, spawnSync } from '../../../support/integration-process.mjs';
+import { capturedTool, spawn, spawnSync } from '../../../support/integration-process.mjs';
 import { once } from 'node:events';
 import { setTimeout as delay } from 'node:timers/promises';
 import { fixtureOptions, freshEvidence, hashFile, repo, writeJson } from '../../../support/fixture-process.mjs';
@@ -22,7 +22,7 @@ const native = (...args) => {
     if (validation) fs.rmSync(manifestRows, { force: true });
     const result = spawnSync(validation ? cmake : tool,
         validation ? ['-DINPUT=' + args[1], '-DOUTPUT=' + manifestRows, '-P', manifestTool] : args,
-        { encoding: 'utf8', timeout: 10000 });
+        { ...capturedTool, encoding: 'utf8', timeout: 10000 });
     if (result.error) throw result.error;
     if (validation && result.status === 0) result.stdout = fs.readFileSync(manifestRows, 'utf8');
     return result;
@@ -114,7 +114,7 @@ fs.writeFileSync(path.join(out, 'addons.txt'), hashFile(path.join(assets, 'addon
 function delivery(failure, action = 'verify') {
     fs.writeFileSync(path.join(out, 'built.txt'), hashFile(path.join(pkg, manifestName)));
     const result = spawnSync(cmake, ['-Daction=' + action, '-Dout=' + out.replaceAll('\\', '/'), '-Dimages=' + packageComponents.join(';'),
-        '-P', path.join(import.meta.dirname, 'verify-delivery-package.cmake')], { encoding: 'utf8' });
+        '-P', path.join(import.meta.dirname, 'verify-delivery-package.cmake')], { ...capturedTool, encoding: 'utf8' });
     if (result.error) throw result.error;
     if (!failure) return assert.equal(result.status, 0, result.stderr);
     assert.notEqual(result.status, 0);
@@ -335,7 +335,7 @@ async function verifyLiveStage(activeStage) {
         await once(child, 'spawn');
         const until = Date.now() + 5000;
         do {
-            const result = spawnSync(observer, ['--package-users', activeStage.root], { encoding: 'utf8', timeout: 2000 });
+            const result = spawnSync(observer, ['--package-users', activeStage.root], { ...capturedTool, encoding: 'utf8', timeout: 2000 });
             assert.equal(result.status, 0);
             if (result.stdout.startsWith(String(child.pid) + '\t')) break;
             assert(child.exitCode === null && Date.now() < until, 'Native observer did not see live staged broker');

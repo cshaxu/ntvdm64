@@ -1,7 +1,7 @@
 import { checkedPath, workRoot } from '../../support/output-path.mjs';
 import assert from 'node:assert/strict';
 import { stagePackage, parkPackage } from './stage-package.mjs';
-import { spawnSync } from '../../support/integration-process.mjs';
+import { capturedTool, spawnSync } from '../../support/integration-process.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
@@ -46,7 +46,7 @@ export function assertNoConflictingPackageBroker(observer, broker, id = process.
     else verifiedPackageManifest(root);
     assert(Number.isInteger(id) && id > 0 && id <= 0xffffffff);
     const result = spawnSync(observer, ['--require-free-instance', String(id), ...(requireEmpty ? [root] : [])],
-        { encoding: 'utf8', timeout: 10000 });
+        { ...capturedTool, encoding: 'utf8', timeout: 10000 });
     if (result.error) throw result.error;
     assert.equal(result.status, 0, 'Occupied instance or stage: ' + id + ' ' + result.stdout);
 }
@@ -104,7 +104,7 @@ export function inspectPhysicalRuntimeStage(root, slotRoot) {
 
 function queryUsers(observer, mode, root) {
     const observed = spawnSync(observer, [mode, root], {
-        encoding: 'utf8', timeout: 10000
+        ...capturedTool, encoding: 'utf8', timeout: 10000
     });
     if (observed.error) throw observed.error;
     assert.equal(observed.status, 0, 'Package user observation failed');
@@ -130,7 +130,7 @@ function stopVerifiedStageUsers(root, observer, checkInstance = false) {
     const args = ['--retire-package-users', root, '--verify-empty'];
     if (checkInstance) args.push(String(process.pid));
     const retirement = spawnSync(observer, args, {
-        encoding: 'utf8', timeout: 25000
+        ...capturedTool, encoding: 'utf8', timeout: 25000
     });
     if (retirement.error) throw retirement.error;
     assert.equal(retirement.status, 0, 'Owned runtime retirement failed: ' + root);
@@ -210,7 +210,7 @@ export function reuseDesktopPreflight(mask) {
 export function requirePrivateDesktop(observer, report) {
     if (reuseDesktopPreflight(1)) return;
     const result = spawnSync(observer, ['--environment-check', '1', report], {
-        encoding: 'utf8', timeout: 10000
+        ...capturedTool, encoding: 'utf8', timeout: 10000
     });
     if (result.error) throw result.error;
     if (result.status === 42) throw new Error('ENVIRONMENT_BLOCKED [private-desktop]: inspect ' + report);

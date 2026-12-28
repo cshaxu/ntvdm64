@@ -22,11 +22,15 @@ Only .ccache and .ninja persist in build. Never write test output to source inst
 | S13 | L3 Windows 1.01 and 2.03 installations on NTDOS within 120 s. |
 | S14 | L4 native DOS and Windows 3.x on VDMBOOT within 120 s. |
 | S15 | L5 Windows 95, 98 and Me on VDMBOOT within 240 s. Reconcile S9 failures. |
-| S16 | Reconcile coverage and actual dynamic Large within 480 s. Complete delivery. |
+| S16 | Reconcile coverage and actual dynamic Large within 360 s. Complete delivery. |
 
 Count each entire command including common preparation and cleanup. Preserve
 the prior tiers at each step. The final measurement uses a single graph with
 four shared slots and private desktops. Never sum standalone commands.
+Before closing each stage, audit the cost of each remaining launch,
+wait and preparation step. Record why further changes would lose a
+required observation or fail to reduce work. Return to the earliest
+regressed tier before starting the next one.
 
 The owner superseded the S1 proposal to restore NTDOS add-on runs and
 retain separate diagnostics. Only Windows 1.01 and 2.03 retain NTDOS and PEHOOK16.
@@ -227,9 +231,11 @@ P9–P14. Dispatch ready work in L0 through L5 order. Later tiers use
 spare capacity only. Keep one definition for standalone and combined
 execution, four slots including nested work and no repeated verification.
 Measure from the first lease to release of the last one, including gaps.
-L0 targets about 30 seconds, L1 through L4 each at most 120 (aim 60)
-and L5 at most 240 (aim 180). Large including preparation, Host and
-cleanup must take at most 480 seconds. Keep all original assertions.
+Use lease spans for diagnosis. Each full standalone command includes
+preparation and cleanup. L0 must finish within 30 seconds, L1 through
+L4 each within 120 (aim 60) and L5 within 240 (aim 180). The complete
+dynamic build and test run must take at most 360 seconds. Keep all
+original assertions.
 
 P21 uses a shared four-slot queue with explicit data dependencies.
 Earlier layers take precedence among ready tasks. Unavailable resources

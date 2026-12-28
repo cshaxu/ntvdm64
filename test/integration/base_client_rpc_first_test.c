@@ -37,6 +37,8 @@ typedef struct rpc_wait_test {
     DWORD error;
     BOOL pending;
     DWORD bootstrap_budget;
+    DWORD broker_pid;
+    DWORD wake;
 } rpc_wait_test;
 static __declspec(thread) rpc_wait_test *rpc_wait_probe;
 
@@ -68,8 +70,12 @@ static DWORD rpc_wait_single(HANDLE event,DWORD timeout)
 
 static DWORD rpc_wait_multiple(DWORD count,const HANDLE *events,BOOL all,DWORD timeout)
 {
-    if(count==2 && !all)rpc_wait_observe(events[1],timeout,TRUE);
-    return WaitForMultipleObjects(count,events,all,timeout);
+    rpc_wait_test *test=rpc_wait_probe;
+    if(!test || count!=2 || all)return WaitForMultipleObjects(count,events,all,timeout);
+    BOOL watching=GetProcessId(events[0])==test->broker_pid && WaitForSingleObject(events[0],0)==WAIT_TIMEOUT;
+    rpc_wait_observe(events[1],watching ? timeout : 0,TRUE);
+    test->wake=WaitForMultipleObjects(count,events,all,timeout);
+    return test->wake;
 }
 
 #define WaitForSingleObject rpc_wait_single
@@ -745,13 +751,13 @@ static int rpc_wait_contract(const char *kind)
             error!=ERROR_TIMEOUT || elapsed<450 || elapsed>3500 ||
             WaitForSingleObject(server,0)!=WAIT_TIMEOUT)goto done;
     } else {
-        test.kind=kind;test.entered=CreateEventW(NULL,TRUE,FALSE,NULL);
+        test.kind=kind;test.broker_pid=GetProcessId(server);
+        test.entered=CreateEventW(NULL,TRUE,FALSE,NULL);
         if(!test.entered)goto done;
         thread=CreateThread(NULL,0,rpc_wait_call,&test,0,NULL);if(!thread)goto done;
         if(WaitForSingleObject(test.entered,5000)!=WAIT_OBJECT_0 || !test.pending)goto done;
-        /* Each call proved an outstanding INFINITE wait. Also cross the old
-         * ten-second expiry end to end on the broker-aware disconnect. */
-        if(WaitForSingleObject(thread,!strcmp(kind,"disconnect") ? 11000 : 0)!=WAIT_TIMEOUT)goto done;
+        /* The stub already returned and the real wait requested INFINITE. */
+        if(WaitForSingleObject(thread,0)!=WAIT_TIMEOUT)goto done;
         if(loss) {
             if(!TerminateProcess(control,ERROR_CANCELLED) ||
                 WaitForSingleObject(server,5000)!=WAIT_OBJECT_0)goto done;
@@ -773,6 +779,7 @@ static int rpc_wait_contract(const char *kind)
         if(!loss && strcmp(kind,"disconnect") && first_vdm_query())goto done;
         if(!strcmp(kind,"disconnect")) {
             HANDLE unexpected=NULL;
+            if(test.wake!=WAIT_OBJECT_0+1 || WaitForSingleObject(server,0)!=WAIT_TIMEOUT)goto done;
             if(common_base_srv_client_broker_process(&unexpected)!=ERROR_INVALID_STATE || unexpected)goto done;
             common_base_srv_client_disconnect_current(); /* Idempotent local cleanup. */
         }

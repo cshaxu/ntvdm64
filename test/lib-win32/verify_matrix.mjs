@@ -8,15 +8,17 @@ const { X86, X64, LogRoot, SkipUnitDirect = '0' } =
 assert(/^[01]$/.test(SkipUnitDirect));
 const trees = { x86: fs.realpathSync(X86), x64: fs.realpathSync(X64) };
 const logs = freshEvidence('LogRoot', ['--log-root', LogRoot]);
+const receipts = [];
 
 async function run(label, image, args) {
-    const stdout = path.join(logs, label + '.stdout');
+    const capture = {};
     const result = await runOwned(image, args, {
-        cwd: path.dirname(image), stdout, stderr: path.join(logs, label + '.stderr'), timeout: 60000
+        cwd: path.dirname(image), capture, timeout: 60000
     });
-    writeJson(path.join(logs, label + '.process.json'), { image, args, ...result });
+    receipts.push({ label, image, args, ...result, ...capture });
+    if (result.exit !== 0) writeJson(path.join(logs, 'processes.json'), receipts);
     assert.equal(result.exit, 0, label + ' failed; see ' + logs);
-    process.stdout.write(fs.readFileSync(stdout, 'utf8'));
+    process.stdout.write(capture.stdout);
 }
 
 for (const [from, source] of Object.entries(trees)) {
@@ -34,5 +36,6 @@ for (const [from, source] of Object.entries(trees)) {
 }
 const x64Direct = path.join(trees.x64, 'lib-win32-test-process-hook-payload-direct.exe');
 await run('low-exhaustion', x64Direct, [x64Direct, '--exhaust-low']);
+writeJson(path.join(logs, 'processes.json'), receipts);
 console.log('PASS shared matrix: machine access, ' + (SkipUnitDirect === '1' ? 'two cross-bitness' : 'four') +
     ' direct pairs, four helper/staging pairs, two rejections, low-address exhaustion');

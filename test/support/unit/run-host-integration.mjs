@@ -22,7 +22,11 @@ async function run(cpu, plan) {
     const result = await runOwned(process.execPath, [...runner.args, ...args], {
         env: {...process.env, ...runner.env, NTVDM_UNIT_CPU_PROFILE: cpu},
         stdout: output + '.stdout', stderr: output + '.stderr', timeout: 600000 });
-    assert.equal(result.exit, 0, 'Host integration failed, see ' + output + '.stderr');
+    if (result.exit !== 0) {
+        const error = fs.readFileSync(output + '.stderr', 'utf8').match(/^(?:\w*Error\b|FAIL\b)[^\r\n]*/m);
+        assert.fail('Host integration failed ' + cpu + ' exit=' + result.exit + ' ' +
+            (error?.[0].slice(0, 360) ?? output + '.stderr'));
+    }
     const report = JSON.parse(fs.readFileSync(path.join(output, 'timings.json'), 'utf8'));
     assert(report.cases.length, 'Empty host integration selection');
     console.log('PASS host integration ' + cpu + ' runs=' + report.cases.length);

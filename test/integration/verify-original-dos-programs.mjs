@@ -37,7 +37,8 @@ async function verifyXpTools(root, binary) {
         });
         const lines = fs.readFileSync(report, 'utf8').split(/\r?\n/);
         assert(result.exit === 0 && lines.includes('result=exited') && lines.includes('exit=0x' + exit),
-            'Wrong direct completion for ' + name);
+            'Wrong direct completion for ' + name + ' observer=' + result.exit +
+            ' expected=' + exit + ' ' + lines.filter(line => /^(exit|result)=/.test(line)).join(' '));
         if (output) assert.match(fs.readFileSync(report + '.console.txt', 'utf8'), output);
         results.push({ name, exit });
         console.log('PASS archive ' + name + ' exit=0x' + exit);

@@ -107,6 +107,24 @@ const profiles = {
         component: 'compat', testKind: 'unit',
         architectures: ['x86', 'x64'], evidence: true, inOutput: true, timeout: 20000,
         frozenInputs: ['src/compat/worker/mvdm_softpc_observation.c', 'test/compat/worker/softpc_observer_error_test.c'],
+        executions(cases) {
+            if (cases.length < 2) return cases;
+            return [{
+                image: cases[0].image, args: cases.flatMap(item => item.args),
+                artifacts: Object.assign({}, ...cases.map(item => item.artifacts)),
+                measurements(witness) {
+                    const lines = witness.trimEnd().split(/\r?\n/);
+                    assert.equal(lines.length, cases.length);
+                    return cases.map(({ name, marker }, index) => {
+                        const line = lines[index];
+                        assert.match(line, marker);
+                        const [, mode, micros] = line.match(/ mode=(\S+) us=(\d+)$/) ?? [];
+                        assert.equal(mode, name);
+                        return { case: name, elapsedMs: Number(micros) / 1000 };
+                    });
+                }
+            }];
+        },
         cases: ['disabled', 'long', 'missing', 'enabled'].map(mode => {
             const trace = mode === 'missing' ? 'absent/trace.txt' : mode + '.trace';
             return { image: 'softpc-observer-error', name: mode, args: [trace, mode],

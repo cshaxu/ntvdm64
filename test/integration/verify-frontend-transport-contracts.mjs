@@ -68,7 +68,13 @@ for (const test of selected) {
         console.log('PASS ' + name + ' expected exit ' + expected);
     } catch (error) {
         outcomes.push({ name, expected, result: 'fail', error: error.message, elapsedMs: Math.round(performance.now() - started) });
-        console.error('FAIL ' + name + ' ' + error.message);
+        const facts = [];
+        for (const file of [report, test.pattern ? output : report + '.console.txt']) {
+            if (!fs.existsSync(file)) continue;
+            const lines = fs.readFileSync(file, 'utf8').split(/\r?\n/);
+            facts.push(...lines.filter(line => /^(result|exit)=|FAIL|handles|round=/.test(line)).slice(-6));
+        }
+        console.error('FAIL ' + name + ' ' + error.message + ' ' + facts.join(' '));
     }
 }
 for (const input of inputs) assert.equal(hashFile(input.path), input.sha256, 'Input drift: ' + input.path);

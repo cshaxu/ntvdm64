@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { spawnSync, privateDesktop } from '../support/integration-process.mjs';
+import { capturedTool, spawnSync, privateDesktop } from '../support/integration-process.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
@@ -42,7 +42,7 @@ async function verify(name, log) {
 }
 
 function query(probe, args, log) {
-    const result = spawnSync(probe, [...args, '--id=' + process.pid], { encoding: 'utf8', timeout: 8000 });
+    const result = spawnSync(probe, [...args, '--id=' + process.pid], { ...capturedTool, encoding: 'utf8', timeout: 8000 });
     if (result.error) throw result.error;
     fs.writeFileSync(path.join(log, 'snapshot.err'), result.stderr);
     return result.status === 0 ? JSON.parse(result.stdout) : null;

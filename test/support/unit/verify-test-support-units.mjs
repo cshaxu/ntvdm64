@@ -72,7 +72,10 @@ if (Group === 'support') {
     // The negative fixtures mutate only this in-memory source map.
     const { componentSources } = await import('../../../tools/audit/verify-component-symmetry.mjs');
     const digest = createHash('sha256');
-    for (const entry of componentSources()) digest.update(JSON.stringify(entry));
+    for (const [name, content] of componentSources()) {
+        // Length prefixes keep adjacent entries distinct without escaping the entire corpus.
+        digest.update(name.length + ':').update(name).update(content.length + ':').update(content);
+    }
     certify('tools-symmetry', ['test/tools/audit/verify-component-symmetry.mjs'],
         ['tools/audit/verify-component-symmetry.mjs', ...fs.readdirSync(path.join(repo, 'tools/audit'))
             .filter(name => name.endsWith('.csv')).map(name => 'tools/audit/' + name)],

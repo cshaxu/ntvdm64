@@ -3,20 +3,36 @@
 #include <stdio.h>
 #include <string.h>
 #include "compat/worker/mvdm_softpc_observation_interface.h"
-int main(int argc, char **argv)
+
+static int compat_worker_test_check_mode(const char *trace, const char *mode)
 {
     char long_path[MAX_PATH + 32];
     const char *path;
-    if (argc != 3) return 2;
     memset(long_path, 'x', sizeof(long_path) - 1);
     long_path[sizeof(long_path) - 1] = 0;
-    path = !strcmp(argv[2], "disabled") ? NULL :
-        (!strcmp(argv[2], "long") ? long_path : argv[1]);
+    path = !strcmp(mode, "disabled") ? NULL :
+        (!strcmp(mode, "long") ? long_path : trace);
     if (!SetEnvironmentVariableA("MVDM_S41_DPMI_MODE_REPORT_PATH", path) &&
         (path || GetLastError() != ERROR_ENVVAR_NOT_FOUND)) return 2;
     SetLastError(10004);
     compat_worker_report_dpmi_mode_state("fixture", 1, 2, 3, 4, 5, 6);
     if (GetLastError() != 10004) return 1;
-    puts("OBSERVER_LAST_ERROR result=0");
+    return 0;
+}
+
+int main(int argc, char **argv)
+{
+    LARGE_INTEGER frequency, start, stop;
+    if (argc < 3 || !(argc & 1)) return 2;
+    QueryPerformanceFrequency(&frequency);
+    for (int i = 1; i < argc; i += 2) {
+        QueryPerformanceCounter(&start);
+        int result = compat_worker_test_check_mode(argv[i], argv[i + 1]);
+        if (result) return result;
+        QueryPerformanceCounter(&stop);
+        if (argc == 3) puts("OBSERVER_LAST_ERROR result=0");
+        else printf("OBSERVER_LAST_ERROR result=0 mode=%s us=%lld\n", argv[i + 1],
+            (stop.QuadPart - start.QuadPart) * 1000000 / frequency.QuadPart);
+    }
     return 0;
 }
