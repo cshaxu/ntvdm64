@@ -109,7 +109,13 @@ async function run(file, args, { env, stdout, timeout = 300000, windowsVerbatimA
         env, stdout: output, timeout: supervise ? timeout + 10000 : timeout, windowsVerbatimArguments
     });
     if (supervise && result.exit === 124) throw Error('Command deadline: ' + path.basename(file) + ' (see ' + output + ')');
-    assert.equal(result.exit, 0, 'Command failed: ' + path.basename(file) + ' (see ' + output + ')');
+    if (result.exit !== 0) {
+        // Standalone runs reclaim command files. Preserve the assertion in
+        // the gate receipt without echoing arbitrary guest output.
+        const reason = fs.readFileSync(output, 'utf8').match(/^(?:\w*Error\b|FAIL\b)[^\r\n]*/m);
+        throw Error('Command failed: ' + path.basename(file) + ' exit ' + result.exit +
+            ' (see ' + output + ')' + (reason ? '\n' + reason[0].slice(0, 512) : ''));
+    }
 }
 
 async function batch(relative, args, options = {}) {
@@ -410,19 +416,18 @@ function runWindows9x(gate) {
     // or blocking 98 through the entire Me editor and shutdown sequence.
     async function afterMeAudio() {
         const receipt = report('winme-vdmboot-windowed-editors/runtime/continuity.json');
-        let watcher;
+        // The suite tree receives unrelated bursts and recursive change
+        // notifications can be lost. Observe only the durable capture receipt.
+        const { promise: captured, resolve } = Promise.withResolvers();
+        const ready = stat => { if (stat.size) resolve(); };
         try {
-            const captured = new Promise((resolve, reject) => {
-                watcher = fs.watch(log, { recursive: true }, (_, file) => {
-                    if (file && path.join(log, file) === receipt) resolve();
-                }).on('error', reject);
-                if (fs.existsSync(receipt)) resolve();
-            });
+            fs.watchFile(receipt, { interval: 250 }, ready);
+            if (fs.statSync(receipt, { throwIfNoEntry: false })?.size) return;
             // A skipped or failed Me gate must also release the dependency.
             // The outer join owns its verdict.
             await Promise.race([captured, me.catch(() => {})]);
         } finally {
-            watcher?.close();
+            fs.unwatchFile(receipt, ready);
         }
     }
     return join([

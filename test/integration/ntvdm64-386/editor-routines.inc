@@ -258,10 +258,15 @@ call activate_prompt
 %if EDITOR_FRONTEND_KEYS && EDITOR_CHECK_SCREEN
 ; Pair the edges of one command character only. COMMAND needs time to
 ; consume each one, and the foreground window may change in between.
+; EXIT can destroy the prompt on Enter down. Deliver both edges before
+; waiting for its HWND to disappear, with no second frontend request.
+cmp si,events_exit_end-data
+je .pair
 cmp si,events_exit-data
 jae .edge
 cmp bp,0x1c0d
 je .edge
+.pair:
 mov [frontend_keys-data],bp
 mov bx,2
 call frontend_request_send_keys
