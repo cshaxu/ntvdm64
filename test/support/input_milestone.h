@@ -75,7 +75,7 @@ done:
         output = CreateFileA("CONOUT$", GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE,
                              NULL, OPEN_EXISTING, 0, NULL);
         if (output == INVALID_HANDLE_VALUE) return FALSE;
-        DWORD error = observer_console_snapshot(output, &info, &cells, &count);
+        DWORD error = observer_console_rows(output, TRUE, &info, &cells, &count);
         CloseHandle(output);
         if (error) return FALSE;
         view->columns = (unsigned)(info.srWindow.Right - info.srWindow.Left + 1);
@@ -87,7 +87,7 @@ done:
         view->cursor_row = info.dwCursorPosition.Y - info.srWindow.Top;
         for (y = 0; y < view->rows; ++y)
             memcpy(view->cells + y * view->columns,
-                cells + (y + info.srWindow.Top) * info.dwSize.X + info.srWindow.Left,
+                cells + y * info.dwSize.X + info.srWindow.Left,
                 view->columns);
         free(cells); return TRUE;
     }

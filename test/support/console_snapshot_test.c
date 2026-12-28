@@ -18,11 +18,17 @@ static BOOL fake_info(HANDLE output,CONSOLE_SCREEN_BUFFER_INFO *info)
     if(scenario==7)info->dwSize.X=0;
     if(scenario==8)info->dwSize.X=info->dwSize.Y=SHRT_MAX;
     info->srWindow.Right=info->dwSize.X-1;
-    info->srWindow.Bottom=1;++geometry_calls;return TRUE;
+    info->srWindow.Bottom=1;
+    if(scenario==9){
+        info->dwSize.Y=9001;
+        info->srWindow.Top=77;info->srWindow.Bottom=78;
+    }
+    ++geometry_calls;return TRUE;
 }
 static BOOL fake_read(HANDLE output,LPSTR text,DWORD count,COORD start,LPDWORD read)
 {
-    (void)output;(void)start;++reads;
+    (void)output;++reads;
+    if(scenario==9 && (start.Y!=77 || count!=240))return FALSE;
     if(scenario==4){SetLastError(ERROR_ACCESS_DENIED);return FALSE;}
     memset(text,content(),count);*read=scenario==3 ? count-1 : count;return TRUE;
 }
@@ -57,6 +63,15 @@ int main(void)
             CHECK(!text && !count && !reads);
         }
     }
-    puts("PASS console snapshot: nine stable, retry, failed and invalid geometry cases");
+    {
+        CONSOLE_SCREEN_BUFFER_INFO info;
+        char *text=NULL;
+        DWORD count;
+        scenario=9;reads=0;
+        CHECK(!observer_console_rows(NULL,TRUE,&info,&text,&count));
+        CHECK(reads==2 && count==240 && info.dwSize.Y==9001 && info.srWindow.Top==77);
+        free(text);
+    }
+    puts("PASS console snapshot: nine stable, retry, failed and invalid geometry cases plus scrolled viewport");
     return 0;
 }

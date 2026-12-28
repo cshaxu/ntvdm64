@@ -1,6 +1,7 @@
 import { ensureDesktop } from '../../test/support/integration-desktop.mjs';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { readLogonEnvironment } from '../../test/integration/observation/logon-environment.mjs';
+import { verifyRedirector } from '../../test/integration/verify-redirector-guest.mjs';
 import { limitGates } from '../../test/support/gate-budget.mjs';
 import { verifyHostManifest } from '../../test/support/pe-image.mjs';
 import { buildUnitTargets, unitProductRoot } from '../../test/support/unit/unit-targets.mjs';
@@ -539,7 +540,8 @@ async function runProductGates(gate, runtime, binary, controlled) {
                     planned.has('dos-recovery') ? ['--window-recovery', '1'] : []),
                 '--xp-guest-media', xp, ...(nativeOnly ? ['--cases','direct-seven'] : mode === 'Window' ? [] : ['--guest-fixture-path', guestFixture])
             ], { env, timeout: 480000 });
-        }, { resource: 'product-runtime', priority: nativeOnly ? 2 : 20 });
+        // Window follows Console on this runtime. Rank the remaining chain.
+        }, { resource: 'product-runtime', priority: nativeOnly ? 2 : mode === 'Console' ? 32 : 12 });
     })));
 }
 
@@ -697,7 +699,7 @@ async function runIndependentControlGates(gate) {
         (async () => {
             await gate('dos-trace', () => node(integration + 'verify-direct-task-trace.mjs', [
                 ...sourceArgs, '--monitor-rpc', monitorRpc, '--case', 'DOS,NestedDOS', '--log-root', report('dos-trace')
-            ]));
+            ]), { priority: 9 });
             await gate('ntvdmd-live', async () => {
                 const fixture = 'ntvdm-export-live-vdd.dll';
                 await node(integration + 'verify-ntvdm-export-live.mjs', [...sourceArgs,
@@ -712,15 +714,14 @@ async function runGuestControls(gate) {
     if (Suite === 'Product') return;
     const worker = path.join(repo, unitProductRoot('x86'), 'worker');
     const profiles = path.join(build, '.ninja/fixtures-x86/guest-probes/profiles');
-    const width = Math.min(2, gateLimit);
-    const redirector = gate('dos-redirector-netapi', async () => {
+    const redirector = gate('dos-redirector-netapi', async lease => {
         assert(TerminalObserver, 'Redirector gate requires the retained Terminal observer');
-        await node(integration + 'verify-redirector-guest.mjs', [
-            ...sourceArgs, '--guest-probes', path.join(profiles, '../redir'), '--case', 'all', '--slots', String(width),
-            '--provider', path.join(worker, 'remote-provider-test.exe'),
-            '--terminal-observer', TerminalObserver, '--output-root', report('dos-redirector-netapi')
-        ], { timeout: 1260000 });
-    }, { width, priority: 71 });
+        await verifyRedirector({
+            PackageRoot: sourceRuntime, Observer: observer, TerminalObserver, Case: 'all',
+            GuestProbes: path.join(profiles, '../redir'), Provider: path.join(worker, 'remote-provider-test.exe'),
+            OutputRoot: report('dos-redirector-netapi')
+        }, lease);
+    }, { group: true, priority: 71 });
     const state = gate('dos-guest-state', async lease => {
         const runtimeArgs = ['--runtime-root', sourceRuntime, ...observerArgs];
         await runDosLanes(lease, {
@@ -887,7 +888,7 @@ async function runControlGates(gate, runtime, binary, controlled) {
             await node(integration + 'verify-forcedos.mjs', [
                 ...sourceArgs, '--case', scope, '--build-root', report('forcedos-' + scope)
             ]);
-        }, null);
+        }, null, { priority: scope === 'dos' ? 15 : 0 });
     }
     function handoff() {
         // These probes share native build graphs but own their desktops and stages.
@@ -917,7 +918,7 @@ async function runControlGates(gate, runtime, binary, controlled) {
     const game = gate('dos4gw-nesticle', () => node(integration + 'verify-dos4gw-nesticle.mjs', [
         ...observerArgs, '--runtime-root', sourceRuntime, '--fixture-root', Dos4gwFixtureRoot, ...(Dos4gwPif ? ['--pif-path', Dos4gwPif] : []),
         '--report-root', report('dos4gw-nesticle')
-    ], { env }), null);
+    ], { env }), null, { priority: 18 });
     // Nested handoff leases independent stages from the source package.
     const nested = gate('nested-window-handoff', async () => {
         await reentry('COMMAND.COM');
@@ -925,7 +926,7 @@ async function runControlGates(gate, runtime, binary, controlled) {
             ...observerArgs, '--runtime-root', sourceRuntime, '--report-prefix', report('handoff'), '--case', 'nested-window',
             '--window-owned-console', windowOwned, '--guest-path', sys + ';' + win
         ], { env });
-    }, null);
+    }, null, { priority: 10 });
     await join([transfer, game, nested, dosControls(), hostControls(),
         programs('keyb-tsr-exit', 'dos'), programs('host-tools', 'host'), programs('wow-forcedos', 'wow')]);
 }
@@ -1073,7 +1074,7 @@ try {
                 'fresh-stage', ...observerArgs, '--package-root', runtime, '--temp-root', runtime,
                 '--rpc-probe', path.join(build, '.ninja/msvc-x86-release/worker/package-rpc-client.exe'),
                 '--output-root', report('rpc-instances')
-            ], { stdout: report('rpc-instances.txt') }), { resource: 'rpc-runtime', priority: 4 })]);
+            ], { stdout: report('rpc-instances.txt') }), { resource: 'rpc-runtime', priority: 70, width: Math.min(2, gateLimit) })]);
             assert.deepEqual(verifiedPackageManifest(runtime), inputs, 'RPC stage changed');
         }, stageOptions);
         });
