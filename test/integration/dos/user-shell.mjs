@@ -10,6 +10,20 @@ export async function runShellSession(root, bin, observer, out, retire) {
     fs.mkdirSync(out);
     const banner = verifiedGuestCommandBanner(path.join(bin, 'COMMAND.COM'));
     const starts = [];
+    // The same report task has a match on Console and an empty selection on Window.
+    const batch = (name, lines) => fs.writeFileSync(path.join(root, name + '.bat'),
+        ['@echo off', ...lines, ''].join('\r\n'), { flag: 'wx' });
+    batch('report', [
+        'call select.bat %1 %2',
+        'if errorlevel 2 goto end',
+        'if errorlevel 1 goto empty',
+        '>>%1.out echo matched',
+        'goto end',
+        ':empty',
+        '>>%1.out echo empty',
+        ':end'
+    ]);
+    batch('select', ['echo %1 %project%|find "%2" >%1.out']);
     async function session(surface, commands, status) {
         const report = path.join(out, surface + '.txt');
         const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^MVDM_OBSERVER_/i.test(key)));
@@ -20,6 +34,7 @@ export async function runShellSession(root, bin, observer, out, retire) {
         const document = surface + '.txt';
         const file = path.join(root, document);
         fs.writeFileSync(file, 'original\r\n', { flag: 'wx' });
+        commands.push('report ' + surface + (surface === 'console' ? ' sole' : ' pane'));
         const begin = Date.now();
         const result = await runOwned(observer, [path.join(bin, 'run16.exe'), root, report, 'COMMAND.COM',
             '--observe-console-input-text', [...commands, ''].join('\r'), '--edit-document', document,
@@ -27,6 +42,8 @@ export async function runShellSession(root, bin, observer, out, retire) {
             { cwd: root, env, timeout: 55000, stdout: report + '.out', stderr: report + '.err' });
         assert.equal(result.exit, 0, surface + ' ' + read(report + '.err').slice(-2000));
         assert.equal(read(file), 'notesoriginal\r\n', read(report + '.err').slice(-2200));
+        assert.equal(read(path.join(root, surface + '.out')),
+            surface === 'console' ? 'console DOSWORK\r\nmatched\r\n' : 'empty\r\n');
         const final = read(report + '.console.txt');
         assert.match(final, /bytes total/i);
         assert.match(final, />exit\b/i);
