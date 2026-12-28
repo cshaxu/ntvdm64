@@ -73,7 +73,12 @@ async function observe(name, root, bin, log, gate) {
     try {
         const deadline = Date.now() + 12000;
         let worker, tree, targetRow;
+        const snapshot = report + '.pre-input-console.txt.console.txt';
         do {
+            if (!fs.existsSync(snapshot) && !stopped) {
+                await delay(50);
+                continue;
+            }
             tree = query(probe, ['--tree-json'], log);
             const candidates = tree?.filter(row => row.category === 2 && row.kind === kind && row.stack === 1);
             // A native request contributes to stack depth before its process

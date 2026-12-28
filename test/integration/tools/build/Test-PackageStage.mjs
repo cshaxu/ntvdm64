@@ -43,8 +43,9 @@ for (const [arch, wrong, name] of [['x86', 'x64', 'ntvdm.exe'], ['x64', 'x86', '
     assert.equal(hashFile(input), hash);
 }
 const invalid = path.join(out, 'invalid.exe');
+const originalImage = fs.readFileSync(path.join(assets, 'ntvdm.exe'));
 for (const kind of ['empty', 'signature', 'offset', 'magic']) {
-    const bytes = fs.readFileSync(path.join(assets, 'ntvdm.exe'));
+    const bytes = Buffer.from(originalImage);
     if (kind === 'signature') bytes[0] = 0;
     if (kind === 'offset') bytes.writeInt32LE(0x7fffffff, 60);
     if (kind === 'magic') bytes.writeUInt16LE(0, bytes.readUInt32LE(60) + 24);
@@ -167,9 +168,9 @@ try {
 console.log('PASS independent rollback after repository commit');
 console.log('PASS complete delivery, missing image, wrong image, partial manifest and destination mismatch');
 const read = file => JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, ''));
-function withStage(source, options, check) {
+async function withStage(source, options, check) {
     const stage = stagePhysicalRuntime(source, options);
-    try { check(stage.root, stage); }
+    try { await check(stage.root, stage); }
     finally { removePhysicalRuntimeStage(stage, observer); }
     assert(!fs.existsSync(stage.root), 'Retired stage still visible');
 }
@@ -205,7 +206,7 @@ function rejects(options, source = pkg) {
         [first] = await Promise.race([once(abandoned, 'message'), dead.then(() => { throw Error('Early stage exit'); })]);
         fileId = fs.statSync(path.join(first.root, 'run16.exe'), { bigint: true }).ino;
         fs.writeFileSync(path.join(first.root, 'temporary'), 'left by interrupted guest');
-        withStage(sample, { runtimeImages: ['run16.exe'], slotRoot }, root => assert.notEqual(root, first.root));
+        await withStage(sample, { runtimeImages: ['run16.exe'], slotRoot }, root => assert.notEqual(root, first.root));
     } finally {
         if (abandoned.exitCode === null && abandoned.signalCode === null) abandoned.kill();
         await dead;
@@ -227,7 +228,7 @@ function rejects(options, source = pkg) {
         if (text === 'new') {
             await withPhysicalRuntimeStage(sample, observer, check, options);
             assert(!fs.existsSync(path.join(first.root, 'temporary')));
-        } else withStage(sample, options, check);
+        } else await withStage(sample, options, check);
     }
     console.log('PASS concurrent slot, killed owner, same file ID, truncation and obsolete file removal');
 
@@ -238,7 +239,7 @@ const hidden = path.join(pkg, 'hidden.txt');
 fs.writeFileSync(hidden, 'hidden input');
 const attr = spawnSync('attrib.exe', ['+H', hidden]);
 assert.equal(attr.status, 0);
-withStage(pkg, {}, (root, stage) => {
+await withStage(pkg, {}, async (root, stage) => {
     assert.deepEqual(read(path.join(root, manifestName)), rows);
     for (const row of rows) {
         assert.equal(hashFile(path.join(root, row.RelativePath)), row.Sha256);
@@ -253,32 +254,29 @@ withStage(pkg, {}, (root, stage) => {
     assert.equal(marker.binaries.length, 5);
     assert(Number.isFinite(Date.parse(marker.createdUtc)));
     assert.throws(() => removePhysicalRuntimeStage({ ...stage, source: out }, observer), /owner mismatch/);
+    await verifyLiveStage(stage);
 });
 console.log('PASS unchanged physical copies and source hashes');
 const test = path.join(out, 'probe.bin');
 fs.writeFileSync(test, Buffer.from([0, 1, 127, 255]));
 const assertCopy = file => assert.equal(hashFile(file), hashFile(test));
-withStage(pkg, { runtimeImages: ['ntsrv.exe'], topLevelNames: ['system32', 'system32', manifestName],
+await withStage(pkg, { runtimeImages: ['ntsrv.exe'], topLevelNames: ['system32', 'system32', manifestName],
     testFiles: [test] }, root => {
     assertCopy(path.join(root, 'tests/probe.bin'));
     assert(!fs.existsSync(path.join(root, 'hidden.txt')));
     assert.deepEqual(read(path.join(root, markerName)).binaries.map(row => row.name), ['ntsrv.exe']);
 });
 for (const name of ['..', '../system32', 'logs', '*', 'absent']) rejects({ topLevelNames: [name] });
-const flat = path.join(out, 'flat');
-fs.mkdirSync(flat);
-for (const row of rows) fs.copyFileSync(path.join(system, row.Name), path.join(flat, row.Name));
-fs.copyFileSync(manifest, path.join(flat, manifestName));
 fs.copyFileSync(path.join(system, 'run16.exe'), path.join(pkg, 'run16.exe'));
 try { rejects({}); } finally { fs.unlinkSync(path.join(pkg, 'run16.exe')); }
 const unicode = path.join(out, '测试 source');
 fs.mkdirSync(unicode);
 fs.copyFileSync(path.join(system, 'run16.exe'), path.join(unicode, 'run16.exe'));
-withStage(unicode, { runtimeImages: ['run16.exe'] }, root => {
+await withStage(unicode, { runtimeImages: ['run16.exe'] }, root => {
     assert.equal(read(path.join(root, markerName)).source, fs.realpathSync(unicode));
 });
 for (const invalid of [path.join(out, 'missing.bin'), out, path.join(assets, 'PIF.EXE')]) rejects({ testFiles: [invalid] });
-withStage(pkg, { testFiles: [test], testSubdirectory: 'DFCB01' }, root => {
+await withStage(pkg, { testFiles: [test], testSubdirectory: 'DFCB01' }, root => {
     assertCopy(path.join(root, 'tests/DFCB01/probe.bin'));
     assert(!fs.existsSync(path.join(root, 'tests/probe.bin')));
 });
@@ -293,10 +291,12 @@ rejects({ testFiles: [test], testSubdirectory: 'DFCB01' });
 assert.equal(fs.readFileSync(keep, 'utf8'), 'preserve');
 const peer = path.join(out, 'test-peer.dll');
 fs.writeFileSync(peer, Buffer.from([1, 2, 3, 4]));
-for (const source of [pkg, flat]) {
-    withStage(source, { nativePeers: [peer], testInBinary: true, testSubdirectory: 'INPUTS', testFiles: [test] }, root => {
+// The private system32 directory doubles as the flat package.
+for (const source of [pkg, system]) {
+    if (source === system) fs.copyFileSync(manifest, path.join(system, manifestName));
+    await withStage(source, { nativePeers: [peer], testInBinary: true, testSubdirectory: 'INPUTS', testFiles: [test] }, root => {
         const binary = packageBinaryRoot(root);
-        if (source === flat) {
+        if (source === system) {
             assert(!fs.existsSync(path.join(root, 'system32')));
             assert.equal(read(path.join(root, markerName)).binaries.length, 5);
         }
@@ -306,6 +306,7 @@ for (const source of [pkg, flat]) {
         if (binary !== root) assert(!fs.existsSync(path.join(root, 'tests/INPUTS/probe.bin')));
     });
 }
+fs.unlinkSync(path.join(system, manifestName));
 console.log('PASS selected, hidden, empty, flat and UTF-8 stages and mixed-layout rejection');
 rejects({ testInBinary: true });
 console.log('PASS fixtures and subdirectory placement, owner, traversal and collision rejection');
@@ -316,7 +317,7 @@ for (const invalid of [test, path.join(out, 'missing.dll'), out, path.join(asset
 const bound = path.join(out, 'bound-monitor.exe');
 fs.copyFileSync(path.join(assets, 'ntmon.exe'), bound);
 const boundHash = hashFile(bound);
-withStage(pkg, { testFiles: [bound], testBesideBinary: true }, root => {
+await withStage(pkg, { testFiles: [bound], testBesideBinary: true }, root => {
     const binary = packageBinaryRoot(root);
     assert.equal(hashFile(path.join(binary, 'bound-monitor.exe')), boundHash);
     assert.equal(hashFile(path.join(binary, 'ntsrv.exe')), hashFile(path.join(system, 'ntsrv.exe')));
@@ -326,26 +327,26 @@ for (const options of [{}, { testFiles: [invalid], testInBinary: true },
     { testFiles: [path.join(out, 'run16.exe')], replaceTestFiles: true }]) rejects({ ...options, testBesideBinary: true });
 console.log('PASS native peer and adjacent attachments, preserved sources and rejection controls');
 
-const activeStage = stagePhysicalRuntime(pkg, {});
-const executable = path.join(packageBinaryRoot(activeStage.root), 'ntsrv.exe');
-const child = spawn(executable, ['--id=' + process.pid], { stdio: 'ignore' });
-const exit = once(child, 'exit');
-try {
-    await once(child, 'spawn');
-    const until = Date.now() + 5000;
-    do {
-        const result = spawnSync(observer, ['--package-users', activeStage.root], { encoding: 'utf8', timeout: 2000 });
-        assert.equal(result.status, 0);
-        if (result.stdout.startsWith(String(child.pid) + '\t')) break;
-        assert(child.exitCode === null && Date.now() < until, 'Native observer did not see live staged broker');
-        await delay(50);
-    } while (true);
-    assert.throws(() => removePhysicalRuntimeStage(activeStage, observer), /still has running processes/);
-    assert(fs.existsSync(executable), 'Live stage was mutated');
-} finally {
-    if (child.exitCode === null && child.signalCode === null) child.kill();
-    await exit;
-    removePhysicalRuntimeStage(activeStage, observer);
+async function verifyLiveStage(activeStage) {
+    const executable = path.join(packageBinaryRoot(activeStage.root), 'ntsrv.exe');
+    const child = spawn(executable, ['--id=' + process.pid], { stdio: 'ignore' });
+    const exit = once(child, 'exit');
+    try {
+        await once(child, 'spawn');
+        const until = Date.now() + 5000;
+        do {
+            const result = spawnSync(observer, ['--package-users', activeStage.root], { encoding: 'utf8', timeout: 2000 });
+            assert.equal(result.status, 0);
+            if (result.stdout.startsWith(String(child.pid) + '\t')) break;
+            assert(child.exitCode === null && Date.now() < until, 'Native observer did not see live staged broker');
+            await delay(50);
+        } while (true);
+        assert.throws(() => removePhysicalRuntimeStage(activeStage, observer), /still has running processes/);
+        assert(fs.existsSync(executable), 'Live stage was mutated');
+    } finally {
+        if (child.exitCode === null && child.signalCode === null) child.kill();
+        await exit;
+    }
 }
 writeJson(path.join(out, 'result.json'), { passed: true, images: rows.length,
     malformedManifests: Object.keys(invalidManifests), deliveryRejections: ['missing', 'wrong', 'subset', 'destination'],

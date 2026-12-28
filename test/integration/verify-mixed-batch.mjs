@@ -269,9 +269,8 @@ try {
                     }
                 }
             };
-            const suffixes = ['R', 'G', 'D'];
-            if (kind === 'Native') await withTestEventGroup(observer, suffixes, first =>
-                withTestEventGroup(observer, suffixes, second => run(first, second)));
+            if (kind === 'Native') await withTestEventGroup(observer,
+                ['R', 'G', 'D', '2-R', '2-G', '2-D'], first => run(first, first + '-2'));
             else if (kind === 'Wow') await withTestInputEvent(observer, gate => run('', '', gate));
             else await run('', '');
         }

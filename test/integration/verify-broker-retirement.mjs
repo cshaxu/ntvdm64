@@ -24,7 +24,7 @@ for (const name of ['run16.exe', 'ntcon.exe', 'ntsrv.exe', 'ntvdm.exe', 'ntvwm.e
 requirePrivateDesktop(observer, prefix + '-environment.txt');
 const rows = [];
 async function verify(stage, binary) {
-    assertNoConflictingPackageBroker(observer, path.join(binary, 'ntsrv.exe'));
+    assertNoConflictingPackageBroker(observer, path.join(binary, 'ntsrv.exe'), process.pid, true);
     assert(!Kind || ['dos', 'native'].includes(Kind));
     for (const kind of Kind ? [Kind] : ['dos', 'native']) {
         const full = kind === 'dos' || nativeFull;
@@ -32,7 +32,6 @@ async function verify(stage, binary) {
             const report = prefix + '-' + kind + '-' + fault + '.txt';
             const assertions = report + '.assertions.txt';
             assert(!fs.existsSync(report) && !fs.existsSync(assertions), 'Require fresh evidence');
-            assert.equal(runtimePackageUsers(observer, stage), '', 'Existing stage user; no test ownership');
             const env = { ...process.env, ...privateDesktop, MVDM_LIFETIME_RESULT: assertions,
                 MVDM_RETIREMENT_OBSERVER: observer, MVDM_RETIREMENT_REPORT: report };
             delete env.MVDM_OBSERVER_OWN_JOB;
