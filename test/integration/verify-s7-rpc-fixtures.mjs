@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { spawn, ownedDesktop } from '../support/integration-process.mjs';
+import { spawn, observerJob } from '../support/integration-process.mjs';
 import { rpcFixtureCases as cases } from './ntsrv/service-fixture-cases.mjs';
 import { once } from 'node:events';
 import fs from 'node:fs';
@@ -44,6 +44,8 @@ function casePackage(name, image) {
 }
 
 const rows = [];
+const env = { ...process.env, ...observerJob };
+delete env.MVDM_OBSERVER_PRIVATE_DESKTOP;
 // The observer matches every image below root, including all three private
 // variants. Each serial case leaves the entire stage empty for the next.
 assert.equal(runtimePackageUsers(observer, root), '', 'Existing package user; no test ownership');
@@ -57,7 +59,6 @@ for (const [name, fixture] of Object.entries(cases)) {
 
     let service;
     let serviceExit;
-    const env = { ...process.env, ...ownedDesktop };
     try {
         if (fixture === 'base-client-rpc-first-test.exe') {
             service = spawn(broker, ['--id=' + process.pid], { stdio: 'ignore' });

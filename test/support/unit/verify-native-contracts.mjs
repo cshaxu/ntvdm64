@@ -966,6 +966,20 @@ export function prepareNative({ Suite, OutputRoot, Architecture, Only, plan, Obj
             abi.audit = () => Object.assign({}, ...checks.map(check => check()));
             delete guards.audit;
         }
+        // CRT link failures and WOW capacity rejection share the x86 WOW graph.
+        // Keep the compile-only profile's input receipt in its own directory.
+        const wow = 'wow-user-declarations';
+        if (runs.has('crt-runtime-unit') && runs.has(wow)) {
+            const crt = runs.get('crt-runtime-unit').profile;
+            const declarations = runs.get(wow).profile;
+            const checkCrt = crt.audit;
+            crt.audit = (cache, out) => {
+                const inputs = path.join(output, wow);
+                fs.mkdirSync(inputs);
+                return { ...checkCrt(cache, out), ...declarations.audit(cache, inputs) };
+            };
+            runs.delete(wow);
+        }
     }
 
     timings.preparationMs = duration(start);

@@ -23,9 +23,11 @@ test('temp.ini rejects missing, redirected and over-budget outputs before creati
             cwd, ...capturedTool, encoding: 'utf8', env: { ...process.env, TMP: scratch }
         });
         assert.match(check().stderr, /Missing or linked temp.ini/);
-        for (const key of ['../other\nMaxMB=1', shortScratch + '\nMaxMB=0', shortScratch + '\nMaxMB=1.5', shortScratch + '\nMaxMB=1\nMaxMB=2', shortScratch + '/../bad\nMaxMB=1']) {
+        for (const key of ['../other\nMaxMB=1', shortScratch + '/../bad\nMaxMB=1']) {
             fs.writeFileSync(ini, '[temp]\nPath=' + key + '\n');
-            assert.match(check().stderr, /Bad temp.ini/);
+            const invalid = check();
+            assert.equal(invalid.status, 1, invalid.stderr);
+            assert.match(invalid.stderr, /Bad temp.ini/);
         }
         const other = path.join(root, 'alternate (1)+', 'nested');
         const setRoot = root => fs.writeFileSync(ini, '[temp]\nPath=' + root + '\nMaxMB=1\n');
@@ -36,6 +38,21 @@ test('temp.ini rejects missing, redirected and over-budget outputs before creati
         const { workRoot } = await import(pathToFileURL(path.join(tools, 'TempPolicy.mjs')));
         assert.equal(workRoot, other);
         setRoot(shortScratch);
+        // Exercise all malformed quotas with the same parser. The CLI cases
+        // above cover both fatal exits for invalid syntax and unsafe paths.
+        fs.writeFileSync(path.join(cwd, 'quotas.cmake'), `
+            cmake_minimum_required(VERSION 4.4.1)
+            include(tools/build/TempPolicy.cmake)
+            set(root "\${NTVDM_TEMP}")
+            foreach(limit IN ITEMS "0" "1.5" "1\\nMaxMB=2")
+              file(WRITE bad.ini "[temp]\\nPath=\${root}\\nMaxMB=\${limit}\\n")
+              parse_temp_config(bad.ini)
+              if(NOT NTVDM_TEMP STREQUAL "")
+                message(FATAL_ERROR "Invalid quota accepted: \${limit}")
+              endif()
+            endforeach()`);
+        const quotas = spawnSync('cmake', ['-P', 'quotas.cmake'], { cwd, ...capturedTool, encoding: 'utf8' });
+        assert.equal(quotas.status, 0, quotas.stderr);
         fs.mkdirSync(path.join(cwd, 'build'));
         const stray = path.join(cwd,'build/stray.log');
         fs.writeFileSync(stray, 'keep');

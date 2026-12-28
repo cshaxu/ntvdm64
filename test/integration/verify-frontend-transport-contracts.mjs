@@ -1,4 +1,4 @@
-import { ownedDesktop, hiddenStartup } from '../support/integration-process.mjs';
+import { observerJob, privateDesktop, hiddenStartup } from '../support/integration-process.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -35,6 +35,8 @@ inputs.unshift({ path: observer, sha256: hashFile(observer) });
 writeJson(path.join(logs, 'inputs.json'), inputs);
 
 const outcomes = [];
+const env = { ...process.env, ...observerJob };
+delete env.MVDM_OBSERVER_PRIVATE_DESKTOP;
 for (const test of selected) {
     const name = test.name + (test.suffix ? '-' + test.suffix : '');
     const report = path.join(logs, LogPrefix + '-' + name + '.txt');
@@ -49,7 +51,7 @@ for (const test of selected) {
             ...(test.arg ? [test.arg] : []), ...(test.pattern ? [output] : []),
         ], {
             timeout: Math.max(60000, timeout + 20000), stdout: report + '.observer.txt',
-            env: { ...process.env, ...ownedDesktop,
+            env: { ...env, ...(test.privateDesktop && privateDesktop),
                 ...(test.allocatesConsole && hiddenStartup) }
         });
         assert.equal(result.exit, 0, 'Observer failed; see ' + report);

@@ -1,4 +1,4 @@
-import { ownedDesktop } from '../support/integration-process.mjs';
+import { observerJob } from '../support/integration-process.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -16,7 +16,7 @@ const root = freshEvidence('LogRoot', ['--log-root', path.resolve(repo, LogRoot)
 const observer = fs.realpathSync(Observer);
 requirePrivateDesktop(observer, path.join(root, 'environment.txt'));
 const environment = await logonEnvironmentVariables(EnvironmentProbe, path.join(root, 'environment-process.json'));
-Object.assign(environment, ownedDesktop);
+Object.assign(environment, observerJob);
 
 if (cases.includes('defaults') && !DefaultsProbe) {
     const result = await buildFixture(['x86', 'guest-dos-api'], { stdout: path.join(root, 'build.log') });

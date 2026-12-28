@@ -7,8 +7,8 @@ const frontend = 'msvc-x64-release/frontend';
 const worker = path.basename(unitProductRoot('x86')) + '/worker';
 // Native component contracts. Nonzero expected exits identify close branches.
 export const transportCases = [
-    { name: 'console-frontend-test', family: frontend, witness: 'snapshot geometry' },
-    { name: 'console-frontend-test', family: worker, suffix: 'x86', witness: 'snapshot geometry' },
+    { name: 'console-frontend-test', family: frontend, privateDesktop: true, witness: 'snapshot geometry' },
+    { name: 'console-frontend-test', family: worker, suffix: 'x86', privateDesktop: true, witness: 'snapshot geometry' },
     { name: 'native-console-capture-test', family: worker, witness: 'native Console presentation' },
     { name: 'console-channel-lifetime-test', family: frontend, arg: '--private-desktop-full',
         pattern: /^PASS 14 source handoffs\r?$[\s\S]*^channel handles before=(\d+) after=\1\r?$[\s\S]*^PASS private Console handoff fixture\r?$/m, timeout: 120000 },
@@ -23,7 +23,7 @@ export const transportCases = [
         exit: 'c000013a', witness: 'original-shape close callback PASS close join timed out' },
     { name: 'frontend-text-handoff-test', family: frontend, pattern: /^FRONTEND-TEXT-HANDOFF checks=[1-9]\d* failures=0\b/m },
     { name: 'frontend-window-keyboard-test', family: frontend, arg: '--cooked' },
-    { name: 'frontend-window-controller-test', family: frontend },
+    { name: 'frontend-window-controller-test', family: frontend, privateDesktop: true },
     { name: 'console-input-contract', family: worker, timeout: 15000, allocatesConsole: true },
     ...[worker, frontend].map(family => ({
         name: 'frontend-frame-codepage-test', family, suffix: family === worker ? 'x86' : 'x64', allocatesConsole: true,
@@ -38,7 +38,7 @@ export const transportCases = [
     // GenerateConsoleCtrlEvent targets all Console members, including an attached observer.
     { name: 'console-channel-lifetime-test', family: frontend, suffix: 'input-output', arg: '--input-output',
         dedicated: true, pattern: /^PASS real Console Ctrl\+C\/Break reaches the active copied input queue as complete key gestures\r?$/m },
-    { name: 'console-channel-lifetime-test', family: frontend, suffix: 'management', arg: '--management-return', allocatesConsole: true,
+    { name: 'console-channel-lifetime-test', family: frontend, suffix: 'management', arg: '--management-return', allocatesConsole: true, privateDesktop: true,
         pattern: /^PASS management return restores mode, closes CAI, rejects late owner\/video and permits terminal disposal\r?$/m },
     { name: 'monitor-layout-test', family: 'msvc-x64-release/monitor', witness: 'monitor input-mode restoration cases=6' }
 ];

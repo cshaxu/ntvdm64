@@ -43,7 +43,7 @@ await withReadOnlyRuntime(runtime, observer, async (stage, binary) => {
     if (ownedConsole) {
         env.MVDM_OBSERVER_CAF_OWNED_CONSOLE = '1';
         env.MVDM_OBSERVER_CAF_OUTER_COMMAND = '"' + launcher + '"';
-    } else Object.assign(env, privateDesktop);
+    } else if (window) Object.assign(env, privateDesktop);
     if (window) env.MVDM_OBSERVER_WINDOW_INPUT = '1';
     const child = '.\\run16.exe --id=4294967295 .\\COMMAND.COM';
     const input = Case === 'native' ? 'exit /b 23\r' : [

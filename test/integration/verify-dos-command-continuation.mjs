@@ -1,4 +1,4 @@
-import { ownedDesktop } from '../support/integration-process.mjs';
+import { observerJob, ownedDesktop } from '../support/integration-process.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -61,7 +61,7 @@ await withPhysicalRuntimeStage(PackageRoot, observer, async (stage, binary) => {
 
         const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^(MVDM_OBSERVER_|PATH$)/i.test(key)));
         Object.assign(env, { PATH: (gui ? tests + ';' : '') + binary + ';' + path.join(process.env.SystemRoot, 'System32'),
-            ...ownedDesktop, MVDM_OBSERVER_MILESTONE_INPUT: '1',
+            ...(gui ? ownedDesktop : observerJob), MVDM_OBSERVER_MILESTONE_INPUT: '1',
             MVDM_OBSERVER_SHORT_HISTORY: '1' });
         const result = await runOwned(observer, args, { cwd: stage, env, timeout: name === 'native-gui' ? 30000 : 50000,
             stdout: path.join(evidence, 'observer.stdout'), stderr: path.join(evidence, 'observer.stderr') });

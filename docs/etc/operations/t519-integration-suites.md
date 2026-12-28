@@ -237,6 +237,10 @@ L4 each within 120 (aim 60) and L5 within 240 (aim 180). The complete
 dynamic build and test run must take at most 360 seconds. Keep all
 original assertions.
 
+Measure each required selection once per candidate. Accept a passing
+measurement within budget immediately. Repeat only a failed or over-budget
+measurement. Recheck affected earlier layers before advancing.
+
 P21 uses a shared four-slot queue with explicit data dependencies.
 Earlier layers take precedence among ready tasks. Unavailable resources
 do not block other ready tasks. Do not introduce cross-tier dependencies.

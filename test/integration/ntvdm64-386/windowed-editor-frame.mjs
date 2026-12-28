@@ -68,10 +68,13 @@ export function verifyWindowedText(before,after,kind) {
                     return bits;
                 };
                 if(!after){
-                    const cells=Array.from({length:8},(_,i)=>glyph(a,i));
-                    if(cells[1]===cells[2]&&new Set(cells.slice(0,5)).size===4&&
-                        cells.slice(0,5).every(g=>g.includes('#')&&g.includes('.'))&&
-                        cells.slice(5).every(g=>!g.includes('#'))&&
+                    const first=glyph(a,0);
+                    if(!first.includes('#')||!first.includes('.'))continue;
+                    const e=glyph(a,1);
+                    if(e!==glyph(a,2))continue;
+                    const seed=[first,e,glyph(a,3),glyph(a,4)];
+                    if(new Set(seed).size===4&&seed.every(g=>g.includes('#')&&g.includes('.'))&&
+                        [5,6,7].every(i=>!glyph(a,i).includes('#'))&&
                         (!dos||dosRule(a,a,left,y,top,w)))return true;
                     continue;
                 }
