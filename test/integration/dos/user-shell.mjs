@@ -85,7 +85,7 @@ export async function runShellSession(root, bin, observer, out, retire) {
     env.PROJECT = 'DOSWORK';
     // The same report task has a match on Console and an empty selection on Window.
     const script = (name, lines) => fs.writeFileSync(path.join(root, name),
-        ['@echo off', ...lines, ''].join('\r\n'), { flag: 'wx' });
+        ['@echo off', ...lines, ''].join('\r\n'), { flag: 'wx', encoding: 'latin1' });
     // Exercise a binary stream containing EOF and NUL across a 64 KiB boundary.
     const source = Buffer.alloc(65539);
     for (let i = 0; i < source.length; i++) source[i] = i & 255;
@@ -223,10 +223,14 @@ export async function runShellSession(root, bin, observer, out, retire) {
         '%SystemRoot%\\system32\\nlsfunc.exe %SystemRoot%\\system32\\country.sys\r\n');
     fs.copyFileSync(path.join(repo, 'assets/release/NLSSET.COM'), path.join(root, 'NLSSET.COM'));
     fs.copyFileSync(path.join(repo, 'assets/test/DBCS.COM'), path.join(root, 'DBCS.COM'));
+    const guestName = '\xd6\xd0\xce\xc4.dat'; // 中文.dat in CP936
     script('locale.bat', [
         'share.exe', 'if errorlevel 1 goto end', 'echo share>locale.ok',
         'nlsset 86 936', 'if errorlevel 1 goto end', 'echo 936>>locale.ok',
         'dbcs', 'if errorlevel 1 goto end', 'echo dbcs>>locale.ok',
+        'copy /b input.dat ' + guestName + ' >nul',
+        'dir /b ' + guestName + ' >name.lst',
+        'copy /b ' + guestName + ' result.dat >nul',
         'nlsset 1 437', 'if errorlevel 1 goto end',
         'echo 437>>locale.ok', ':end'
     ]);
@@ -240,6 +244,10 @@ export async function runShellSession(root, bin, observer, out, retire) {
     const locale = path.join(root, 'locale.ok');
     assert.equal(fs.existsSync(locale) && read(locale), 'share\r\n936\r\ndbcs\r\n437\r\n', windowText);
     assert.match(windowText, /1040 KiB verified/);
+    // DBCS.COM independently requires active 936 and system OEM 437.
+    assert(fs.readFileSync(path.join(root, '╓╨╬─.DAT')).equals(source));
+    assert.equal(fs.readFileSync(path.join(root, 'name.lst'), 'latin1'), guestName.slice(0, 4) + '.DAT\r\n');
+    assert(fs.readFileSync(path.join(root, 'result.dat')).equals(source));
 
     script('memory.cmd', [
         'echo before-%PROCESSOR_ARCHITECTURE%',
