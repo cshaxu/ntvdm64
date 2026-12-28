@@ -27,7 +27,7 @@ await withPhysicalRuntimeStage(RuntimeRoot, observer, async root => {
     }
     if (Case === 'cold-start') {
         for (let iteration = 1; iteration <= iterations; ++iteration) {
-            for (const name of ['direct-mem', 'mem', 'native-zero']) {
+            for (const name of ['direct-mem', 'mem', 'shell']) {
                 results.push(...await observe(LogPrefix + '-' + iteration + '-' + name, name));
             }
         }
@@ -71,7 +71,7 @@ await withPhysicalRuntimeStage(RuntimeRoot, observer, async root => {
         Object.assign(env, { MVDM_OBSERVER_WINDOW_INPUT: '1', MVDM_OBSERVER_MILESTONE_INPUT: '1' });
         delete env.MVDM_OBSERVER_SHORT_HISTORY;
         delete env.MVDM_OBSERVER_WINDOW_CAPS_DIAGNOSTIC;
-        results.push(...await observe('window', 'caps-negative,native-zero'));
+        results.push(...await observe('window', 'caps-negative,shell'));
     }
 }, { retireOwnedUsers: true });
 writeJson(path.join(out, 'results.json'), results);

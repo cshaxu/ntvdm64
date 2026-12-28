@@ -36,6 +36,18 @@ static DWORD WINAPI count_images(void *port)
             while (i < ARRAYSIZE(names) && _wcsicmp(names[i], name ? name + 1 : path)) ++i;
             if (i == ARRAYSIZE(names)) ++other;
             else ++counts[i];
+            // Match worker starts to an isolated runtime and its observer interval.
+            if (name && (!_wcsicmp(name, L"\\run16.exe") || !_wcsicmp(name, L"\\ntvdm.exe") ||
+                         !_wcsicmp(name, L"\\ntvwm.exe"))) {
+                FILETIME start, end, kernel, user;
+                if (GetProcessTimes(process, &start, &end, &kernel, &user)) {
+                    ULARGE_INTEGER stamp;
+                    stamp.LowPart = start.dwLowDateTime;
+                    stamp.HighPart = start.dwHighDateTime;
+                    printf("job-image %llu %lu %ls\n", stamp.QuadPart / 10000 - 11644473600000ULL,
+                           (DWORD)(ULONG_PTR)pid, path);
+                }
+            }
             DWORD at = seen % ARRAYSIZE(recent);
             recent[at].tick = GetTickCount();
             recent[at].id = (DWORD)(ULONG_PTR)pid;

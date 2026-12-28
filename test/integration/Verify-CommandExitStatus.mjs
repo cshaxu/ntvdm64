@@ -5,6 +5,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { buildOwnedPath, fixtureOptions, hashFile, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
 import { verifiedGuestCommandBanner } from '../support/guest-archive.mjs';
+import { shellSession } from './dos/shell-session.mjs';
 import { packageBinaryRoot, withRetirementBatch,
     isRuntimeSlot, runtimePackageUsers, saveRuntimeManifest, verifiedPackageManifest, withPhysicalRuntimeStage } from './observation/runtime-package.mjs';
 import { assertTypeaheadWitness } from '../support/typeahead-witness.mjs';
@@ -14,7 +15,6 @@ const readText = file => fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, '');
 const mem = 'bytes total conventional memory';
 const dosVer = 'MS-DOS Version';
 const nativeVer = 'Microsoft Windows [Version';
-const resolutionFailure = 'is not recognized as an internal or external command';
 const exitSevenBytes = Buffer.concat([Buffer.from('ba0c01b409cd21b8074ccd21', 'hex'), Buffer.from('S10_GUEST_SEVEN$')]);
 const fixtures = {
     'STREAM.CMD': '@echo off\r\necho S10_STDOUT\r\necho S10_STDERR 1>&2\r\n' +
@@ -22,14 +22,13 @@ const fixtures = {
     'D7.CMD': '@echo off\r\necho S10_DIRECT_SEVEN\r\nexit /b 7\r\n',
 };
 
-function commandCases(root, banner) {
+function commandCases(root, banner, window) {
     const test = file => path.join(root, 'tests', file);
     const invokeNative = file => ['COMMAND.COM', '/c', 'cmd', '/c', test(file)];
     return [
         { name: 'empty', text: 'exit\r', code: 0, markers: [banner], count: 1 },
         { name: 'caps-negative', supplemental: true, text: 'ver\rexit\r', code: 'input-rejected' },
-        { name: 'native-zero', text: 'ver\rexit\r', code: 0, markers: [nativeVer] },
-        { name: 'missing', text: 'missing\rver\rexit\r', code: 0, markers: [resolutionFailure, nativeVer], expectedGuestError: true },
+        shellSession(root, banner, window),
         { name: 'native-seven', args: invokeNative('D7.CMD'), code: 0, markers: ['S10_DIRECT_SEVEN'] },
         // Same command, bypassing COMMAND.COM. Only the direct route returns 7.
         // This noninteractive control never selects a Window input route.
@@ -37,9 +36,6 @@ function commandCases(root, banner) {
         { name: 'native-streams', args: invokeNative('STREAM.CMD'), code: 0,
             markers: ['S10_STDOUT', 'S10_STDERR', 'S10_EOF', 'S10_AFTER_READ'] },
         { name: 'mem', text: 'mem\rexit\r', code: 1, markers: [mem] },
-        // Keep the cold missing-command path independent of DOS built-ins.
-        { name: 'nested-empty', text: 'cd\recho %project%\rcommand\rexit\rexit\r', lineDelay: 1000,
-            variables: { PROJECT: 'DOSWORK' }, exact: [root, 'DOSWORK'], code: 1, markers: [banner], count: 2 },
         // After both nested shells return, exercise two consecutive MEMs in the
         // root shell. The separate single-MEM case still covers a cold exit.
         { name: 'nested-mem', text: 'command\rcommand\rmem\rexit\rmem\rexit\rmem\rmem\rexit\r', lineDelay: 1000,
@@ -116,7 +112,7 @@ function checkConsole(caseData, report, window) {
     const plain = stripRows(screen);
     const failures = plain.match(/badcommandorfilename|isnotrecognizedasaninternalorexternalcommand/gi);
     assert.equal(failures?.length ?? 0, caseData.expectedGuestError ? 1 : 0, 'Command failures: ' + caseData.name);
-    if (caseData.expectedGuestError) assert.match(plain, />missing'missing'isnotrecognizedasaninternalorexternalcommand.*>verMicrosoftWindows\[Version/i);
+    caseData.verify?.(plain);
     for (const marker of caseData.markers) {
         assert(plain.toLowerCase().includes(markerKey(marker).toLowerCase()), 'Missing Console marker: ' + caseData.name + ' ' + marker);
     }
@@ -270,7 +266,7 @@ export async function verifyCommandExitStatus({ WindowRecovery, Observer, Packag
         'Window input requires the exact launcher of an explicitly owned Console');
     }
     const banner = verifiedGuestCommandBanner(path.join(binary, 'COMMAND.COM'), XpGuestMedia === '1');
-    const known = commandCases(source, banner).map(entry => entry.name);
+    const known = commandCases(source, banner, window).map(entry => entry.name);
     assert(!selection || (new Set(selection).size === selection.length && selection.every(name => known.includes(name))),
         'Unknown or duplicate ordinary command case');
     const hasGuest = selection ? selection.includes('guest-seven') : !window;
@@ -301,7 +297,7 @@ export async function verifyCommandExitStatus({ WindowRecovery, Observer, Packag
         const generated = [];
         const inputs = { ...fixtures, 'MEM2.CMD': '@run16 MEM.EXE\r\n@run16 MEM.EXE\r\n', ...extra, ...(program ? { 'G7.COM': program } : {}) };
         // Without injected input the observer never switches to Window.
-        const selected = commandCases(root, banner).filter(item => selection ? selection.includes(item.name) :
+        const selected = commandCases(root, banner, window).filter(item => selection ? selection.includes(item.name) :
             item.name === 'caps-negative' ? window && WindowRecovery === '1' :
             !item.supplemental && (!window || item.text || item.edit));
         try {
@@ -349,7 +345,7 @@ export async function verifyCommandExitStatus({ WindowRecovery, Observer, Packag
                         assert(identities.length === 1 && owner && identities[0][1] !== owner[1], 'Expected one independent diagnostic frontend');
                     }
                     observed = { Case: caseData.name, Expected: caseData.code, Actual: checkResult(caseData, report, window, budget, graphicsHandshake),
-                        Report: report, BodyMs: Date.now() - started, CleanupMs: 0 };
+                        Report: report, Root: root, StartedMs: started, BodyMs: Date.now() - started, CleanupMs: 0 };
                     if (document) assert.equal(fs.readFileSync(document, 'ascii'), 'notes\r\n', 'EDIT saved document');
                     rows.push(observed);
                     console.log('PASS ' + caseData.name + ': ' + observed.Actual);
