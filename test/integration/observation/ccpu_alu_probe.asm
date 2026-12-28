@@ -3,24 +3,6 @@ bits 16
 org 100h
 jmp start
 
-%macro PREPARE 1
-    mov eax,[si]
-    mov ebx,[si+4]
-    mov ecx,[si+8]
-%if %1 == 8
-    or eax,0xa55ac300
-    or ebx,0x5aa53c00
-    or ecx,0xa55ac300
-%elif %1 == 16
-    or eax,0xa55a0000
-    or ebx,0x5aa50000
-    or ecx,0xa55a0000
-%endif
-    mov [expected],ecx
-    mov [lhs_saved],eax
-    mov [rhs_saved],ebx
-%endmacro
-
 %macro INSTRUCTION 5
 ; mnemonic,width,form,unary,incoming CF
 %if %5
@@ -96,9 +78,9 @@ jmp start
 ; Count in EDI between DOS reads. Branch directly to the diagnostic for
 ; the failing form instead of recording it before every instruction.
 %macro CHECK_RESULT 2
-    cmp eax,[expected]
+    cmp eax,ecx
     jne %1
-    cmp ebx,[rhs_saved]
+    cmp ebx,[si+4]
     jne %1
     xor dx,[si+12]
     and dx,0x08d5
@@ -127,22 +109,34 @@ jmp start
     jc failed
     test ax,ax
     jz failed
-    mov bp,ax
+    mov [chunk_end],ax
+    add word [chunk_end],buffer
     xor dx,dx
     mov cx,14
     div cx
     test dx,dx
     jnz failed
+    movzx eax,ax
+    cmp eax,[remaining]
+    ja failed
+    sub [remaining],eax
+    mov [chunk],eax
     mov si,buffer
     mov edi,[total_ops]
 %%record:
-    ; CHECK_RESULT verifies EBX and leaves ECX intact. Restore just EAX and
-    ; the narrow forms' tag flags. INSTRUCTION seeds CF for every form.
-    PREPARE %3
+    ; Native records include the high-bit guards. Hold the original LHS
+    ; and expected value in registers across all three forms.
+    mov ebp,[si]
+    mov eax,ebp
+    mov ebx,[si+4]
+    mov ecx,[si+8]
+%if %3 != 32
+    test ecx,ecx
+%endif
     INSTRUCTION %4,%3,1,%6,%5
     CHECK_RESULT value1,flags1
 
-    mov eax,[lhs_saved]
+    mov eax,ebp
 %if %3 != 32
     test ecx,ecx
 %endif
@@ -150,7 +144,7 @@ jmp start
     mov byte [scratch-1],0x69
     mov byte [scratch+4],0x96
     INSTRUCTION %4,%3,2,%6,%5
-    cmp eax,[lhs_saved]
+    cmp eax,ebp
     jne guard2
     cmp byte [scratch-1],0x69
     jne guard2
@@ -159,7 +153,7 @@ jmp start
     mov eax,[scratch]
     CHECK_RESULT value2,flags2
 
-    mov eax,[lhs_saved]
+    mov eax,ebp
 %if %3 != 32
     test ecx,ecx
 %endif
@@ -172,7 +166,7 @@ jmp start
 %endif
     INSTRUCTION %4,%3,3,%6,%5
 %if %6
-    cmp eax,[lhs_saved]
+    cmp eax,ebp
     jne guard3
     cmp byte [scratch],0x69
     jne guard3
@@ -180,27 +174,21 @@ jmp start
     jne guard3
     mov eax,[scratch+1]
 %else
-    mov ecx,[scratch]
-    cmp ecx,[rhs_saved]
+    cmp [scratch],ebx
     jne guard3
 %endif
     CHECK_RESULT value3,flags3
-    inc dword [total_records]
-    inc dword [ordinal]
     add si,14
-    sub bp,14
-    dec dword [remaining]
-    je %%chunk_done
-    test bp,bp
-    jnz %%record
-%%chunk_done:
+    cmp si,[chunk_end]
+    jb %%record
+    mov eax,[chunk]
+    add [total_records],eax
+    add [ordinal],eax
     mov [total_ops],edi
     mov byte [form],3
     cmp dword [remaining],0
     jne %%read
     mov byte [reason],'E'
-    test bp,bp
-    jnz failed
     mov bx,[handle]
     mov cx,1
     mov dx,eof_byte
@@ -288,7 +276,7 @@ start:
 %macro REPORT 2
     mov byte [form],%1
     mov byte [reason],%2
-    jmp failed
+    jmp record_error
 %endmacro
 value1: REPORT 1,'V'
 value2: REPORT 2,'V'
@@ -298,6 +286,15 @@ flags2: REPORT 2,'F'
 flags3: REPORT 3,'F'
 guard2: REPORT 2,'G'
 guard3: REPORT 3,'G'
+
+record_error:
+    mov ax,si
+    sub ax,buffer
+    xor dx,dx
+    mov cx,14
+    div cx
+    add [ordinal],ax
+    jmp failed
 
 print:
     mov ah,9
@@ -356,9 +353,8 @@ remaining dd 0
 ordinal dd 0
 total_records dd 0
 total_ops dd 0
-expected dd 0
-lhs_saved dd 0
-rhs_saved dd 0
+chunk dd 0
+chunk_end dw 0
 guard db 0
 align 4,db 0
 scratch times 6 db 0

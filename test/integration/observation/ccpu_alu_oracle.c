@@ -84,6 +84,13 @@ static int record(FILE *file, const struct variant *v, unsigned width,
     uint32_t result;
     uint16_t flags;
     native(v->op,width,v->carry,lhs,rhs,&result,&flags);
+    /* Tag unused register bits after computing the independent native result. */
+    if (width != 32) {
+        uint32_t tag = width == 8 ? 0xa55ac300u : 0xa55a0000u;
+        lhs |= tag;
+        result |= tag;
+        rhs |= width == 8 ? 0x5aa53c00u : 0x5aa50000u;
+    }
     put32(bytes,lhs); put32(bytes+4,rhs); put32(bytes+8,result);
     bytes[12]=(unsigned char)flags; bytes[13]=(unsigned char)(flags>>8);
     return fwrite(bytes,1,sizeof bytes,file)==sizeof bytes;

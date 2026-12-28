@@ -17,7 +17,6 @@ jmp start
 %endmacro
 
 %macro NOT_WIDTH 3
-    mov byte [phase],1
     mov eax,[left]
     mov ebx,eax
     xor ebx,%3
@@ -29,7 +28,7 @@ jmp start
     FLAGS_CHECK
     cmp eax,ebx
     jne failed
-    inc dword [checks]
+    inc ecx
 %assign offset 0
 %rep 2
     mov eax,[left]
@@ -47,20 +46,19 @@ jmp start
     jne failed
     cmp byte [scratch+offset+4],0x96
     jne failed
-    inc dword [checks]
+    inc ecx
 %assign offset offset+1
 %endrep
 %endmacro
 
 %macro EXCHANGE_WIDTH 4
-    mov byte [phase],2
     mov eax,[left]
     mov ebx,[right]
-    mov ecx,eax
-    xor ecx,ebx
-    and ecx,%4
-    xor eax,ecx
-    xor ebx,ecx
+    mov esi,eax
+    xor esi,ebx
+    and esi,%4
+    xor eax,esi
+    xor ebx,esi
     mov [expected_left],eax
     mov [expected_right],ebx
     mov eax,[left]
@@ -72,7 +70,7 @@ jmp start
     jne failed
     cmp ebx,[expected_right]
     jne failed
-    inc dword [checks]
+    inc ecx
 
 %assign offset 0
 %rep 2
@@ -88,14 +86,14 @@ jmp start
     jne failed
     cmp ebx,[right]
     jne failed
-    mov ecx,[scratch+offset]
-    cmp ecx,[expected_right]
+    mov esi,[scratch+offset]
+    cmp esi,[expected_right]
     jne failed
     cmp byte [scratch+offset-1],0x69
     jne failed
     cmp byte [scratch+offset+4],0x96
     jne failed
-    inc dword [checks]
+    inc ecx
 %assign offset offset+1
 %endrep
 
@@ -105,7 +103,7 @@ jmp start
     FLAGS_CHECK
     cmp eax,[left]
     jne failed
-    inc dword [checks]
+    inc ecx
 %endmacro
 
 start:
@@ -116,6 +114,7 @@ start:
     pop eax
     and eax,~0x0cd5
     mov [flag_base],eax
+    xor ecx,ecx
     mov byte [round],2
 .round:
     xor edi,edi
@@ -129,9 +128,11 @@ start:
     mov [left],eax
     not eax
     mov [right],eax
+    mov byte [phase],1
     NOT_WIDTH al,byte,0xff
     NOT_WIDTH ax,word,0xffff
     NOT_WIDTH eax,dword,0xffffffff
+    mov byte [phase],2
     EXCHANGE_WIDTH al,bl,byte,0xff
     EXCHANGE_WIDTH ax,bx,word,0xffff
     EXCHANGE_WIDTH eax,ebx,dword,0xffffffff
@@ -154,7 +155,7 @@ start:
     FLAGS_CHECK
     cmp eax,ebp
     jne failed
-    inc dword [checks]
+    inc ecx
 
     mov ebp,ebx
     add ebp,esi
@@ -166,7 +167,7 @@ start:
     FLAGS_CHECK
     cmp eax,ebp
     jne failed
-    inc dword [checks]
+    inc ecx
 
     mov ebp,esi
     shl ebp,2
@@ -182,7 +183,7 @@ start:
     FLAGS_CHECK
     cmp eax,ebp
     jne failed
-    inc dword [checks]
+    inc ecx
 
     mov eax,[left]
     FLAGS_START
@@ -194,7 +195,7 @@ start:
     jne failed
     cmp esi,[lea_index]
     jne failed
-    inc dword [checks]
+    inc ecx
 
     inc edi
     cmp edi,65536
@@ -203,7 +204,7 @@ start:
     dec byte [round]
     jnz .round
     cld
-    cmp dword [checks],3276800
+    cmp ecx,3276800
     jne failed
     mov dx,success
     mov ah,9
@@ -233,7 +234,6 @@ expected_left dd 0
 expected_right dd 0
 address32 dd 0
 lea_index dd 0
-checks dd 0
 guard db 0
 align 4,db 0
 scratch times 6 db 0
