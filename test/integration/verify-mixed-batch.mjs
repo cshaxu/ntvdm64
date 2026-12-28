@@ -148,7 +148,7 @@ try {
                     const key = [shell, mode, name].join('-');
                     const folder = combined && name === 'Native' ? file('N') : dir;
                     if (folder !== dir) fs.mkdirSync(folder);
-                    const main = local && name !== 'Native' ? member(name[0] + '.BAT') : path.join(folder, 'MAIN.BAT');
+                    const main = local ? member(name[0] + '.BAT') : path.join(folder, 'MAIN.BAT');
                     return { name, key, caseId: key + '-' + id, folder, main, trace: path.join(folder, name + '.TXT'),
                         stdout: path.join(folder, 'N32.OUT'), stderr: path.join(folder, 'N32.ERR') };
                 });
@@ -198,8 +198,10 @@ try {
                     }
                     if (!typeahead) env.MVDM_OBSERVER_MILESTONE_INPUT = '1';
                     if (mode === 'Window') env.MVDM_OBSERVER_WINDOW_INPUT = '1';
+                    // Mixed changes CMD's directory before Search. Keep the typed
+                    // paths independent of the length of the configured temp root.
                     const commands = scripts.map(({ name, main }) =>
-                        local && (!combined || name === 'Search') ? path.basename(main) : main);
+                        local ? path.relative(name === 'Search' ? fixture : cwd, main) : main);
                     const args = [launcher, cwd, report, target, ...(native ? ['/d'] : []),
                         '--observe-console-input-text', commands.join('\r') + '\rexit\r', '--observation-timeout-ms', '45000'];
                     if (typeahead) args.push('--observe-console-line-delay-ms', '0');
