@@ -28,9 +28,9 @@ worker_link("ems-rollback.exe" "/nologo /out:$out" "kernel32.lib" INPUTS "obj/te
 worker_group(ems-rollback "ems-rollback.exe")
 
 worker_unit("obj/tests/sound_dma_physical_fixture.obj"
-  "${NTVDM_REPO}/test/integration/audio/sound_dma_physical_fixture.c" "${profile_1} /I\"${NTVDM_REPO}/src\" /std:c11")
+  "${NTVDM_REPO}/test/mvdm-host/softpc-new/host/src/sound_dma_physical_fixture.c" "${profile_1} /I\"${NTVDM_REPO}/src\" /std:c11")
 worker_unit("obj/tests/sound_dma_production.obj"
-  "${NTVDM_REPO}/src/mvdm-host/softpc.new/host/src/nt_sbdsp.c" "${profile_1} /FI\"${NTVDM_REPO}/test/integration/audio/sound_dma_boundary.h\"")
+  "${NTVDM_REPO}/src/mvdm-host/softpc.new/host/src/nt_sbdsp.c" "${profile_1} /FI\"${NTVDM_REPO}/test/mvdm-host/softpc-new/host/src/sound_dma_boundary.h\"")
 worker_link("sound-dma-physical.exe" "/nologo /OPT:REF /force:multiple /out:$out /map:$out.map"
   "kernel32.lib user32.lib gdi32.lib advapi32.lib ntdll.lib rpcrt4.lib shell32.lib ole32.lib"
   INPUTS "obj/tests/sound_dma_physical_fixture.obj" "obj/tests/sound_dma_production.obj" "obj/compat/pcm.obj"

@@ -478,10 +478,10 @@ const profiles = {
         after: [host + 'nt_emm.c']
     },
     'sound-dma-physical': {
-        worker: true, kind: 'host-integration', integrationComponent: 'mvdm-host',
+        worker: true, unitComponent: 'mvdm-host',
         cases: [one('sound-dma-physical', ['PASS 12 real DSP/CCPU transfers; SIGIO backpressure'],
-            { source: 'test/integration/audio/sound_dma_physical_fixture.c' })],
-        after: [host + 'nt_sbdsp.c', host + 'stubs.c', 'src/compat/worker/pcm.c', 'src/compat/include/sb_pcm.h', 'test/integration/audio/sound_dma_boundary.h']
+            { source: 'test/mvdm-host/softpc-new/host/src/sound_dma_physical_fixture.c' })],
+        after: [host + 'nt_sbdsp.c', host + 'stubs.c', 'src/compat/worker/pcm.c', 'src/compat/include/sb_pcm.h', 'test/mvdm-host/softpc-new/host/src/sound_dma_boundary.h']
     },
     'pit2-gate': {
         worker: true, unitComponent: 'mvdm-host',

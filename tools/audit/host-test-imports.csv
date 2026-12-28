@@ -1,5 +1,5 @@
 file,provider,reason
-test/integration/audio/sound_dma_physical_fixture.c,src/ntvdm-exe/session/session.h,component integration
+test/mvdm-host/softpc-new/host/src/sound_dma_physical_fixture.c,src/ntvdm-exe/session/session.h,unit guest memory lease
 test/integration/base_client_rpc_first_test.c,src/ntvwm-exe/next_command.h,component integration
 test/integration/broker/ntsrv_idle_client.c,src/ntsrv-exe/transport/rpc_security.h,component integration
 test/integration/broker/package_identity_test.c,src/ntsrv-exe/transport/rpc_security.h,component integration

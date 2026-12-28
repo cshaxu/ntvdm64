@@ -69,8 +69,8 @@ int main(void)
     COMMON_RPC_TEST_CHECK(handles_before==handles_after);
     InterlockedExchange(&common_rpc_test_mode,2);start=GetTickCount64();
     /* Exercise two disjoint client budgets against the same blocked RPC. */
-    COMMON_RPC_TEST_CHECK(common_rpc_classify_interface(binding,&expected,start+1500)==ERROR_TIMEOUT);
-    elapsed=GetTickCount64()-start;COMMON_RPC_TEST_CHECK(elapsed>=1400 && elapsed<2500);
+    COMMON_RPC_TEST_CHECK(common_rpc_classify_interface(binding,&expected,start+800)==ERROR_TIMEOUT);
+    elapsed=GetTickCount64()-start;COMMON_RPC_TEST_CHECK(elapsed>=750 && elapsed<1800);
     printf("deadline elapsed=%llu handles-before=%lu after=%lu\n",elapsed,handles_before,handles_after);
     InterlockedExchange(&common_rpc_test_mode,0);
     COMMON_RPC_TEST_CHECK(SetEvent(common_rpc_test_release));
@@ -80,8 +80,8 @@ int main(void)
     COMMON_RPC_TEST_CHECK(RpcServerRegisterIf(&iface,NULL,NULL)==RPC_S_OK);
     InterlockedExchange(&common_rpc_test_mode,3);start=GetTickCount64();
     /* The caller has already spent most of its budget before diagnosis. */
-    COMMON_RPC_TEST_CHECK(common_rpc_classify_interface(binding,&expected,start+400)==ERROR_TIMEOUT);
-    elapsed=GetTickCount64()-start;COMMON_RPC_TEST_CHECK(elapsed>=350 && elapsed<1300);
+    COMMON_RPC_TEST_CHECK(common_rpc_classify_interface(binding,&expected,start+200)==ERROR_TIMEOUT);
+    elapsed=GetTickCount64()-start;COMMON_RPC_TEST_CHECK(elapsed>=160 && elapsed<700);
     printf("remaining-budget elapsed=%llu\n",elapsed);
 done:
     COMMON_RPC_TEST_CHECK(SetEvent(common_rpc_test_release));

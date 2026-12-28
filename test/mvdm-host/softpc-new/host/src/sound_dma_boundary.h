@@ -1,0 +1,7 @@
+/* Observe the real DSP IRQ and MIDI boundaries. */
+#define ica_hw_interrupt mvdm_host_host_test_sound_interrupt
+#define host_DelayHwInterrupt mvdm_host_host_test_sound_delay
+#define ica_clear_int mvdm_host_host_test_sound_clear_interrupt
+#define RegisterEOIHook mvdm_host_host_test_sound_register
+#define RemoveEOIHook mvdm_host_host_test_sound_remove
+#define BufferDspMidi mvdm_host_host_test_sound_midi

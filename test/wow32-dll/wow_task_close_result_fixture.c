@@ -98,6 +98,10 @@ int main(int argc,char **argv)
     wow32_dll_test_ticket_reopened = CreateEventW(NULL, FALSE, FALSE, NULL);
     if (!wow32_dll_test_handler_started || !wow32_dll_test_handler_release || !wow32_dll_test_ticket_reopened) return 1;
 
+    if(argc>1) {
+        wow32_dll_test_cleanup_complete=CreateEventW(NULL,FALSE,FALSE,NULL);
+        if(!wow32_dll_test_cleanup_complete)return 4;
+    }
     /* Both tickets resolve to the same guest identity. The starter must
      * reopen only its ticket, even if another close request is waiting. */
     InterlockedExchange(&wow32_dll_test_handler_result, ERROR_CANCELLED);
@@ -110,6 +114,7 @@ int main(int argc,char **argv)
         W32TerminateTaskTicket(wow32_dll_test_second_ticket) != ERROR_BUSY ||
         !SetEvent(wow32_dll_test_handler_release) ||
         WaitForSingleObject(wow32_dll_test_ticket_reopened, 5000) != WAIT_OBJECT_0 ||
+        (argc>1 && WaitForSingleObject(wow32_dll_test_cleanup_complete,5000)!=WAIT_OBJECT_0) ||
         wow32_dll_test_calls != 1 || wow32_dll_test_reopened_ticket != wow32_dll_test_first_ticket)
         return 2;
 
@@ -117,14 +122,13 @@ int main(int argc,char **argv)
     if (W32TerminateTaskTicket(wow32_dll_test_second_ticket) ||
         WaitForSingleObject(wow32_dll_test_handler_started, 5000) != WAIT_OBJECT_0 ||
         !SetEvent(wow32_dll_test_handler_release) ||
-        WaitForSingleObject(wow32_dll_test_ticket_reopened, 500) != WAIT_TIMEOUT || wow32_dll_test_calls != 1)
+        (argc>1 && WaitForSingleObject(wow32_dll_test_cleanup_complete,5000)!=WAIT_OBJECT_0) ||
+        WaitForSingleObject(wow32_dll_test_ticket_reopened, argc>1 ? 0 : 500) != WAIT_TIMEOUT || wow32_dll_test_calls != 1)
         return 3;
 
     if(argc>1) {
         LONG old_calls,i;
         (void)argv;
-        wow32_dll_test_cleanup_complete=CreateEventW(NULL,FALSE,FALSE,NULL);
-        if(!wow32_dll_test_cleanup_complete)return 4;
         /* Diagnostic builds wrap API boundaries; the ordinary executable
          * above still links the untouched production object. */
         for(i=2;i<=3;++i) {
