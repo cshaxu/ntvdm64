@@ -241,14 +241,27 @@ export async function runShellSession(root, bin, observer, out, retire) {
         await retire();
         const report = path.join(out, arch + '.txt');
         const begin = Date.now();
+        const interactive = arch === 'AMD64';
+        const args = interactive ? ['/k', '--observe-console-input-text',
+            'memory.cmd\recho status=%errorlevel%\rcommand.com\rcd\rexit\recho resumed\rexit /b 37\r',
+            '--observe-console-line-delay-ms', '1'] : ['/c', 'memory.cmd'];
         const result = await runOwned(observer, [launcher, root, report, '--wait',
-            path.join(env.SystemRoot, folder, 'cmd.exe'), '/d', '/c', 'memory.cmd',
+            path.join(env.SystemRoot, folder, 'cmd.exe'), '/d', ...args,
             '--observation-timeout-ms', '20000'],
-            { cwd: root, env, timeout: 55000, stdout: report + '.out', stderr: report + '.err' });
-        const screen = read(report + '.console.txt');
+            { cwd: root, env: interactive ? { ...env, MVDM_OBSERVER_MILESTONE_INPUT: '1' } : env,
+                timeout: 55000, stdout: report + '.out', stderr: report + '.err' });
+        const screen = read(report + (interactive ? '.line-01.console.txt' : '.console.txt'));
         assert.equal(result.exit, 0, screen);
         assert.match(read(report), /^exit=0x0*25\b/im, screen);
         assert.match(screen, new RegExp('before-' + arch + '[^]*bytes total[^]*after-' + arch, 'i'));
+        if (interactive) {
+            const snapshot = n => read(report + '.line-0' + n + '.console.txt').replace(/^\[\d+\] ?/gm, '');
+            assert.match(snapshot(2), />echo status=%errorlevel%\s+status=37\b/i);
+            assert(snapshot(3).includes(banner), snapshot(3));
+            assert(snapshot(4).split(/\r?\n/).some(line => line.trimEnd().toLowerCase() === root.toLowerCase()), snapshot(4));
+            assert.match(snapshot(6), />exit\s+.*>echo resumed\s+resumed\s+.*>\s*$/i);
+            assert.match(read(report), /^scripted-console-input=delivered\b/m);
+        }
         console.log('CMD session', arch, Date.now() - begin);
     }
 }
