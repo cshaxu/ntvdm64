@@ -53,6 +53,27 @@ export async function runPair(root, bin, observer, out) {
     }
 }
 
+export async function runRecovery(root, bin, observer, out) {
+    const start = Date.now();
+    const env = shellEnvironment(bin);
+    const launch = (report, input, options) => runOwned(observer, [path.join(bin, 'run16.exe'),
+        root, report, 'COMMAND.COM', '--observe-console-input-text', input, '--observation-timeout-ms', '20000'],
+        { cwd: root, env: { ...env, ...options }, timeout: 45000, stdout: report + '.out', stderr: report + '.err' });
+    const closed = path.join(out, 'closed.txt');
+    const stopped = await launch(closed, 'exit\r', { ...privateDesktop, MVDM_OBSERVER_CLOSE_CONSOLE: '1' });
+    assert.equal(stopped.exit >>> 0, 0xc000013a, read(closed + '.err'));
+    const banner = verifiedGuestCommandBanner(path.join(bin, 'COMMAND.COM'));
+    assert(read(closed + '.pre-input-console.txt.console.txt').includes(banner));
+    const next = path.join(out, 'reopened.txt');
+    const reopened = await launch(next, 'cd\rexit\r', { MVDM_OBSERVER_MILESTONE_INPUT: '1' });
+    assert.equal(reopened.exit, 0, read(next + '.err'));
+    assert.match(read(next), /^result=exited\r?$/m);
+    const screen = read(next + '.console.txt').replace(/^\[\d+\] ?/gm, '');
+    assert.match(screen, />cd\s+.*\s+.*>exit/i);
+    assert(screen.split(/\r?\n/).some(line => line.trimEnd().toLowerCase() === root.toLowerCase()), screen);
+    console.log('DOS recovery', Date.now() - start);
+}
+
 export async function runShellSession(root, bin, observer, out, retire) {
     fs.mkdirSync(out);
     const banner = verifiedGuestCommandBanner(path.join(bin, 'COMMAND.COM'));

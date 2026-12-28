@@ -1,5 +1,5 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
-import { runShellSession, runPair } from '../../test/integration/dos/user-shell.mjs';
+import { runShellSession, runPair, runRecovery } from '../../test/integration/dos/user-shell.mjs';
 import { readLogonEnvironment } from '../../test/integration/observation/logon-environment.mjs';
 import { finishStageBatch } from '../../test/integration/observation/stage-package.mjs';
 import { limitGates, runGatePlan } from '../../test/support/gate-budget.mjs';
@@ -813,6 +813,7 @@ try {
             const out = report('dos-shell');
             await lease(() => runShellSession(runtime, binary, observer, out, () => retireStage(stage)));
             await lease(() => runPair(runtime, binary, observer, out), 'dos-pair', 2);
+            await lease(() => runRecovery(runtime, binary, observer, out), 'dos-recovery');
         }, stage, { group: true });
         await join([runSetupGates(setupGate, sourceRuntime, prepareTask), runControlGates(setupGate),
             runWowControls(setupGate), runWowFrontiers(setupGate), runWowGates(setupGate),
