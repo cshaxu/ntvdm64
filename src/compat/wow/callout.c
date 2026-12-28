@@ -13,13 +13,11 @@ BOOL WINAPI compat_wow_user_native_call_begin(compat_wow_user_native_call *scope
 BOOL WINAPI compat_wow_restore_task_version(void);
 BOOL WINAPI compat_wow_user_enter_task(compat_wow_user_runtime_thread *thread) {
     if (!wow_user_runtime_enter(thread)) return FALSE;
-    BOOL restored = compat_wow_restore_task_version();
-    if (!restored) {
-        DWORD cause = GetLastError();
-        if (!wow_user_runtime_leave(thread)) compat_wow_user_native_call_failed("rollback",GetLastError());
-        SetLastError(cause);
-    }
-    return restored;
+    if (compat_wow_restore_task_version()) return TRUE;
+    DWORD cause = GetLastError();
+    if (!wow_user_runtime_leave(thread)) compat_wow_user_native_call_failed("rollback",GetLastError());
+    SetLastError(cause);
+    return FALSE;
 }
 BOOL WINAPI compat_wow_user_native_call_end(compat_wow_user_native_call *scope) {
     compat_wow_user_runtime_thread *owner = wow_user_runtime_current();

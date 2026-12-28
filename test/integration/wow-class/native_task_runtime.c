@@ -13,6 +13,7 @@
 static DWORD version, last_task, reports, bound;
 static BOOL reject_first, fail_version;
 static volatile LONG checks;
+static BOOL showed, focused;
 #define REQUIRE(x) do { InterlockedIncrement(&checks); if(!(x)){fprintf(stderr,"%s:%d %s error=%lu\n",__FILE__,__LINE__,#x,GetLastError());exit(1);} } while(0)
 
 BOOL WINAPI wow_original_separate_launch(void){return FALSE;}
@@ -74,7 +75,9 @@ static LRESULT CALLBACK receive(HWND w,UINT m,WPARAM wp,LPARAM lp)
         SetLastError(0x1234);
         return 117;
     }
-    if(m==WM_DESTROY){
+    if(m==WM_SHOWWINDOW && wp) showed=TRUE;
+    if(m==WM_SETFOCUS) focused=TRUE;
+    if(m==WM_DESTROY || m==WM_SHOWWINDOW || m==WM_SETFOCUS){
         compat_wow_user_runtime_thread *t=wow_user_runtime_current();
         REQUIRE(t&&!t->exclusive_held&&t->call);
     }
@@ -103,6 +106,14 @@ static void callouts(compat_wow_user_runtime_thread *t)
         REQUIRE(t->exclusive_held==held && !t->call);
         if(held)REQUIRE(wow_user_runtime_leave(t));
     }
+    HWND popup=CreateWindowW(cls.lpszClassName,NULL,WS_POPUP,0,0,8,8,NULL,NULL,cls.hInstance,NULL);
+    REQUIRE(popup&&compat_wow_user_enter_task(t));
+    REQUIRE(!ShowWindow(popup,SW_SHOWNOACTIVATE));
+    REQUIRE(showed&&IsWindowVisible(popup)&&t->exclusive_held&&!t->call);
+    (void)SetFocus(popup);
+    REQUIRE(focused&&GetFocus()==popup&&t->exclusive_held&&!t->call);
+    REQUIRE(ShowWindow(popup,SW_HIDE));
+    REQUIRE(DestroyWindow(popup)&&wow_user_runtime_leave(t));
     cross_task(t,w);
     for(int via_close=0;via_close<=1;via_close++){
         HWND other=CreateWindowW(cls.lpszClassName,NULL,0,0,0,0,0,HWND_MESSAGE,NULL,cls.hInstance,NULL);

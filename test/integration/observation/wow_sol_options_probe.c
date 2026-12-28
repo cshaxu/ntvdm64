@@ -19,7 +19,7 @@ static BOOL CALLBACK find_game(HWND window, LPARAM unused)
     DWORD pid = 0;
     (void)unused;
     GetWindowThreadProcessId(window, &pid);
-    if (pid != owner_pid && IsWindowVisible(window) &&
+    if (pid == owner_pid && IsWindowVisible(window) &&
         GetClassNameW(window, name, ARRAYSIZE(name)) &&
         !wcscmp(name, L"Solitaire")) {
         owner_pid = pid;
@@ -237,7 +237,7 @@ int probe_active_sol(DWORD pid, HDESK desktop)
 
 int play_sol(DWORD worker, HDESK desktop, const char *prefix);
 
-static int run_private_probe(const char *runtime, DWORD worker, const char *prefix)
+static int run_private_probe(const char *runtime, DWORD instance, DWORD worker, const char *prefix)
 {
     char target[MAX_PATH];
     char run16[MAX_PATH], sol[MAX_PATH], command[2 * MAX_PATH + 64];
@@ -253,7 +253,7 @@ static int run_private_probe(const char *runtime, DWORD worker, const char *pref
     strcat_s(run16, sizeof(run16), "\\system32\\run16.exe");
     if (strlen(runtime) + sizeof("\\SOL.EXE") > sizeof(sol)) return 21;
     strcpy_s(sol, sizeof(sol), runtime); strcat_s(sol, sizeof(sol), "\\SOL.EXE");
-    sprintf_s(command, sizeof(command), "\"%s\" --id=%lu --wait \"%s\"", run16, GetCurrentProcessId(), sol);
+    sprintf_s(command, sizeof(command), "\"%s\" --id=%lu --wait \"%s\"", run16, instance, sol);
     /* SW_SHOWNORMAL is for the WOW application window only. */
     startup.dwFlags = STARTF_USESHOWWINDOW;
     startup.wShowWindow = SW_SHOWNORMAL;
@@ -273,7 +273,7 @@ static int run_private_probe(const char *runtime, DWORD worker, const char *pref
         if (WaitForSingleObject(launcher.hProcess, 0) != WAIT_TIMEOUT) break;
         Sleep(25);
     } while (GetTickCount64() < deadline);
-    if (!game_window || !owner_pid || owner_pid == worker) {
+    if (!game_window || !owner_pid || owner_pid != worker) {
         GetExitCodeProcess(launcher.hProcess, &code);
         printf("SOL options: no owned Solitaire window launcher=%lu\n", code);
         result = 22;
@@ -302,12 +302,12 @@ static int run_private_probe(const char *runtime, DWORD worker, const char *pref
 
 int main(int argc, char **argv)
 {
-    if (argc == 6 && !strcmp(argv[1], "session")) {
+    if (argc == 7 && !strcmp(argv[1], "session")) {
         DWORD worker = strtoul(argv[3], NULL, 10);
         if (!worker || strncmp(argv[4], "NTVDMConsoleTest-", 17)) return 2;
         HDESK desk = OpenDesktopA(argv[4], 0, FALSE, DESKTOP_READOBJECTS | DESKTOP_WRITEOBJECTS | DESKTOP_ENUMERATE);
         if (!desk || !SetThreadDesktop(desk)) return 3;
-        return run_private_probe(argv[2], worker, argv[5]);
+        return run_private_probe(argv[2], strtoul(argv[6],NULL,10), worker, argv[5]);
     }
     return 2;
 }

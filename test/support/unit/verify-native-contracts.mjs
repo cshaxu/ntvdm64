@@ -329,6 +329,13 @@ const profiles = {
             ]
         }))
     },
+    'wow-lifecycle-task-order': {
+        component: 'compat', testKind: 'unit', cache: 'msvc-x86-release/wow32',
+        cases: [{image: 'lifecycle-host-task', markers: [
+            /^WOW_TASK_PAIR sent_only=1 quit=39 survivor=7$/m,
+            /^WOW_HOST_TASK checks=\d+ reports=2 task=7 version=778$/m
+        ]}]
+    },
     'wow-creation': {
         cache: 'msvc-x86-release/wow32', testKind: 'unit', timeout: 30000,
         cases: [

@@ -15,8 +15,3 @@ target_compile_options(lifecycle-host-task PRIVATE /std:c11 /Gy /W3 /O2)
 target_link_options(lifecycle-host-task PRIVATE /OPT:REF)
 target_link_libraries(lifecycle-host-task PRIVATE user32.lib kernel32.lib)
 add_custom_target(wow-lifecycle-task-order DEPENDS lifecycle-host-task)
-
-block()
-  set(lifecycle_flags "${lifecycle_original_flags}")
-  wow_lifecycle_case(original-hook-cleanup wow_original_hook_cleanup_fixture.c)
-endblock()

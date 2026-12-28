@@ -4,28 +4,30 @@
 
 /* Exact production wrappers with lower services controlled. This proves the
  * seven typed scope boundaries, not native USER or real guest scheduling. */
-typedef struct compat_wow_user_native_call {
-    unsigned prior;
-} compat_wow_user_native_call;
+#include "../../../src/compat/wow/wow_user_native_call_interface.h"
+static compat_wow_user_native_call *compat_wow_test_current;
 static unsigned compat_wow_test_errors, compat_wow_test_depth, compat_wow_test_starts, compat_wow_test_ends, compat_wow_test_leaves, compat_wow_test_mode, compat_wow_test_rejected, compat_wow_test_end_failed;
 static HWND compat_wow_test_expected_owner = (HWND)0x1234, compat_wow_test_expected_return = (HWND)0x5678;
 static void compat_wow_test_check(BOOL condition, const char *name)
 { if (!condition) { ++compat_wow_test_errors; printf("FAIL %s\n", name); } }
-static BOOL WINAPI compat_wow_user_native_call_begin(compat_wow_user_native_call *call)
+BOOL WINAPI compat_wow_user_native_call_begin(compat_wow_user_native_call *call)
 {
     ++compat_wow_test_starts;
     if (compat_wow_test_rejected) { SetLastError(9001); return FALSE; }
-    call->prior = compat_wow_test_depth++;
+    call->previous = compat_wow_test_current;
+    compat_wow_test_current = call;
+    ++compat_wow_test_depth;
     SetLastError(9002);
     return TRUE;
 }
-static BOOL WINAPI compat_wow_user_native_call_end(compat_wow_user_native_call *call)
+BOOL WINAPI compat_wow_user_native_call_end(compat_wow_user_native_call *call)
 {
-    ++compat_wow_test_ends; compat_wow_test_check(compat_wow_test_depth == call->prior + 1, "nested LIFO");
-    compat_wow_test_depth = call->prior;
+    ++compat_wow_test_ends; compat_wow_test_check(compat_wow_test_depth && compat_wow_test_current == call, "nested LIFO");
+    compat_wow_test_current = call->previous;
+    --compat_wow_test_depth;
     SetLastError(9003); return !compat_wow_test_end_failed;
 }
-__declspec(noreturn) static void WINAPI compat_wow_user_native_call_failed(const char *where, DWORD error)
+__declspec(noreturn) void WINAPI compat_wow_user_native_call_failed(const char *where, DWORD error)
 {
     compat_wow_test_check(lstrcmpA(where, "common-dialog-return") == 0 && error == 9003,
         "terminal end failure");

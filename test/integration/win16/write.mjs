@@ -23,7 +23,7 @@ export async function writeDocument({probe, tool, cwd, id, pid, desktop}) {
     const log = await probe('write.log', tool('wow-write-lifecycle.exe'), [cwd, id, pid, desktop]);
     const owners = [...log.matchAll(/^WRITE worker=(\d+) reopen=([01]) closed=1\r?$/gm)];
     assert.deepEqual(owners.map(m => m[2]), ['0', '1']);
-    assert(owners.every(m => m[1] !== pid && +m[1] > 0));
+    assert(owners.every(m => m[1] === pid && +m[1] > 0));
     const bytes = fs.readFileSync(path.join(cwd, 'JOURNEY.WRI'));
     const end = bytes.readUInt32LE(14);
     const page = Math.ceil(end / 128) * 128;

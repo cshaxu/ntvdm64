@@ -49,7 +49,7 @@ await withPhysicalRuntimeStage(PackageRoot, observer, async (cwd, bin) => {
             const result = await runOwned(exe, args, {cwd, env, stdout: out(name), timeout: 60000});
             const body = read(name);
             assert.equal(result.exit, 0, name + ' failed: ' + body.trim().replace(/\s+/g, ' ').slice(-410));
-            const owner = body.match(/^Solitaire ready pid=(\d+)/m)?.[1] ?? pid;
+            const owner = body.match(/^(?:Solitaire ready pid|WRITE worker)=(\d+)/m)?.[1] ?? pid;
             console.log(name, 'worker', owner, 'ms', Math.round(performance.now() - start));
             return body;
         }
@@ -64,8 +64,8 @@ await withPhysicalRuntimeStage(PackageRoot, observer, async (cwd, bin) => {
         assert(windows.includes(baseline.find(item => item.name === 'winmine').signature));
 
         await writeDocument({probe, tool, cwd, id, pid, desktop});
-        const sol = await probe('sol.log', tool('wow-sol-options.exe'), ['session', cwd, pid, desktop, out('sol')]);
-        assert.notEqual(sol.match(/^Solitaire ready pid=(\d+)/m)[1], pid);
+        const sol = await probe('sol.log', tool('wow-sol-options.exe'), ['session', cwd, pid, desktop, out('sol'), id]);
+        assert.equal(sol.match(/^Solitaire ready pid=(\d+)/m)[1], pid);
         assert.match(sol, /PASS SOL Options command, modal dialog, close and parent recovery/);
         assert.match(sol, /PASS SOL stock draw, Deal cleared nonempty waste/);
         const game = await probe('mine.log', tool('wow-mine-host.exe'), [pid, desktop, out('mine'), '0',

@@ -8,11 +8,11 @@
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T519 S12 P8, Ordinary |
+| Identifier Mode | Numeric T519 S12 P9, Ordinary |
 | Candidate Proposal | [Suites](../proposals/proposal-integration-suites-001.md) |
 | Admission And Approval | Owner approved continuous S11–S16. Requalify from L0, stopping at the earliest failing, over-budget or regressed tier. |
-| Objective | Exercise a real WRITE edit, font change, save, reopen and resave on the Win16 desktop. Keep live shared activation failures visible. |
-| Non-goals | No wholesale migration of host processes to L0 or L1, production changes, reduced fault coverage or increased concurrency. |
+| Objective | Restore shared WOW activation semantics using the existing native call boundary. Reproduce the wait and qualify shared input, return and isolation. |
+| Non-goals | No wholesale migration of host processes to L0 or L1, production edits beyond the approved size-neutral compat fix, reduced fault coverage or increased concurrency. |
 | Reference Baseline | S11 P70, 22.601 s L0 and 26.700 s L1 standalone. |
 | Files And ABI Surface | Test registry, fixtures, selectors, build graph, timing reports and rules. No product ABI changes. |
 | Applicable Rules | SoftPC Corpus, eight quality checks, scoped L0, four shared slots and private desktops. |

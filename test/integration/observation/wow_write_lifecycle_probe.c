@@ -7,8 +7,7 @@
 #include "observer-desktop.h"
 
 typedef struct {
-    DWORD pid, mine;
-    LPCWSTR image;
+    DWORD pid;
     HWND main, document, page, save;
 } write_ui;
 
@@ -29,19 +28,9 @@ static BOOL CALLBACK top(HWND w, LPARAM context)
     WCHAR name[64], title[128];
     DWORD pid;
     GetWindowThreadProcessId(w, &pid);
-    if (pid == ui->mine || (ui->pid && ui->pid != pid) || !IsWindowVisible(w) ||
+    if (ui->pid != pid || !IsWindowVisible(w) ||
         !GetClassNameW(w, name, ARRAYSIZE(name))) return TRUE;
     if (!wcscmp(name, L"MSWRITE_MENU")) {
-        if (!ui->pid) {
-            WCHAR path[MAX_PATH];
-            DWORD length = ARRAYSIZE(path);
-            HANDLE p = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, pid);
-            if (!p) return TRUE;
-            BOOL owned = QueryFullProcessImageNameW(p, 0, path, &length) && !_wcsicmp(path, ui->image);
-            CloseHandle(p);
-            if (!owned) return TRUE;
-            ui->pid = pid;
-        }
         ui->main = w;
         EnumChildWindows(w, child, context);
     } else if (!wcscmp(name, L"#32770") &&
@@ -71,7 +60,7 @@ static BOOL ready(HDESK desktop, HANDLE launcher, write_ui *ui, BOOL saving, BOO
     WCHAR title[128];
     do {
         if (WaitForSingleObject(launcher, 0) != WAIT_TIMEOUT) break;
-        write_ui current = {ui->pid, ui->mine, ui->image};
+        write_ui current = {ui->pid};
         EnumDesktopWindows(desktop, top, (LPARAM)&current);
         if (current.pid) ui->pid = current.pid;
         if (saving) {
@@ -131,15 +120,14 @@ static BOOL write_note(HDESK desktop, HANDLE launcher, write_ui *view, LPCWSTR f
 
 int wmain(int argc, WCHAR **argv)
 {
-    WCHAR image[MAX_PATH], file[MAX_PATH], target[MAX_PATH], worker_image[MAX_PATH];
+    WCHAR image[MAX_PATH], file[MAX_PATH], target[MAX_PATH];
     if (argc != 5 || wcsncmp(argv[4], L"NTVDMConsoleTest-", 17)) return 2;
     DWORD instance = wcstoul(argv[2], NULL, 10), worker = wcstoul(argv[3], NULL, 10);
     HDESK desktop = OpenDesktopW(argv[4], 0, FALSE,
         DESKTOP_READOBJECTS | DESKTOP_WRITEOBJECTS | DESKTOP_ENUMERATE);
     if (!instance || !worker || !desktop || !SetThreadDesktop(desktop) ||
         !observer_desktop_path_w(desktop, target)) return 3;
-    if (swprintf_s(worker_image, ARRAYSIZE(worker_image), L"%ls\\system32\\ntvdm.exe", argv[1]) < 0 ||
-        swprintf_s(image, ARRAYSIZE(image), L"%ls\\system32\\run16.exe", argv[1]) < 0 ||
+    if (swprintf_s(image, ARRAYSIZE(image), L"%ls\\system32\\run16.exe", argv[1]) < 0 ||
         swprintf_s(file, ARRAYSIZE(file), L"%ls\\JOURNEY.WRI", argv[1]) < 0 ||
         GetFileAttributesW(file) != INVALID_FILE_ATTRIBUTES) return 4;
     for (int round = 0; round < 2; round++) {
@@ -148,11 +136,11 @@ int wmain(int argc, WCHAR **argv)
         PROCESS_INFORMATION launch;
         start.lpDesktop = target;
         if (swprintf_s(command, ARRAYSIZE(command), L"\"%ls\" --id=%lu --wait \"%ls\\WRITE.EXE\"%ls%ls",
-                       image, GetCurrentProcessId(), argv[1], round ? L" " : L"", round ? file : L"") < 0 ||
+                       image, instance, argv[1], round ? L" " : L"", round ? file : L"") < 0 ||
             !CreateProcessW(image, command, NULL, NULL, FALSE, CREATE_NO_WINDOW,
                             NULL, argv[1], &start, &launch)) return 5;
         CloseHandle(launch.hThread);
-        write_ui view = {0, worker, worker_image};
+        write_ui view = {worker};
         BOOL done = write_note(desktop, launch.hProcess, &view, file, round);
         if (!done) EnumDesktopWindows(desktop, diagnose, (LPARAM)view.pid);
         CloseHandle(launch.hProcess);

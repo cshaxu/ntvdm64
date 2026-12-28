@@ -231,6 +231,8 @@ src/compat/wow/class_info_interface.h,GetClassInfo,src/mvdm-host/inc/wowcmpat.h,
 src/compat/wow/commdlg.c,WCD32DialogProc WCD32FindReplaceDialogProc WCD32PrintSetupDialogProc,src/mvdm-host/wow32/wcommdlg.c,frozen client token
 src/compat/wow/creator_wait_interface.h,WaitForMultipleObjects,src/mvdm-host/softpc.new/host/src/nt_com.c,frozen client token
 src/compat/wow/destroy_interface.h,DestroyWindow,src/mvdm-host/wow32/wudlg.c,frozen client token
+src/compat/wow/destroy_interface.h,ShowWindow,src/mvdm-host/wow32/wuwind.c,frozen client token
+src/compat/wow/destroy_interface.h,SetFocus,src/mvdm-host/wow32/wow.it,frozen client token
 src/compat/wow/dispatch.c,CallBack16,src/mvdm-host/wow32/walias.c,frozen client token
 src/compat/wow/dispatch.c,DllMain wow_original_thunk_capture wow_original_thunk_frame wow_original_thunk_restore,src/mvdm-host/wow32/wow32.c,frozen client token
 src/compat/wow/dispatch.c,W32DllInitialize,src/mvdm-host/wow32/sources.inc,frozen client token

@@ -1,4 +1,3 @@
-#include <windows.h>
 #include "wow_task_entry_interface.h"
 #include "../include/wow_user_thunk_scope.h"
 #include "wow_common_dialog_callback_interface.h"

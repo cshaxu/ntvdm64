@@ -1,5 +1,4 @@
 #include "owner_interface.h"
-#include "wow_user_native_call_interface.h"
 #include "native_return_interface.h"
 void WINAPI compat_wow_idle_before_wait(void);
 static BOOL WINAPI compat_wow_get_msg(LPMSG msg,HWND w,UINT lo,UINT hi)

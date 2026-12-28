@@ -1,6 +1,5 @@
 #include "native_return_interface.h"
 #include "wow_user_session_binding_interface.h"
-#include "wow_user_native_call_interface.h"
 #include "task_input_interface.h"
 
 VOID WINAPI WowOriginalFreeTask(void *);
