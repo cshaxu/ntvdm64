@@ -425,6 +425,11 @@ L3 early Windows on NTDOS, L4 standalone DOS and Windows 3.x on VDMBOOT,
 and L5 Windows 9x on VDMBOOT with the W9X drivers.
 
 Package checks run once during preparation. Component units run in L0.
+L1 requires user-supplied DOS4GW.EXE and NESTICLE.EXE under
+`NTVDM_DOS4GW_ROOT` (default `O:/assets/nesticle`). Only isolated copies
+run. The protected-mode program prints its own help and returns to DOS.
+No game image is needed.
+
 L1 owns NTDOS and its launch, isolation and lifetime boundaries. L2 owns WOW
 and the inseparable DOS/WOW scenarios. Fixture preparation follows the
 selected gates. See the [ordered rebuild](../docs/etc/operations/t519-integration-suites.md#s11-ordered-user-journeys).

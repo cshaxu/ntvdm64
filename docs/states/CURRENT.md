@@ -8,10 +8,10 @@
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T519 S11 P66, Ordinary |
+| Identifier Mode | Numeric T519 S11 P67, Ordinary |
 | Candidate Proposal | [Suites](../proposals/proposal-integration-suites-001.md) |
 | Admission And Approval | Owner approved continuous S11–S16. Requalify from L0, stopping at the earliest failing, over-budget or regressed tier. |
-| Objective | P66 Verify interactive CMD ownership after two successive DOS launches in the same native session. See [coverage audit](../etc/evidence/t519-s11.md#p62-gu-coverage-audit). S12 remains paused. |
+| Objective | P67 Exercise the original DOS/4GW loader and protected-mode application help in the existing COMMAND session. See [coverage audit](../etc/evidence/t519-s11.md#p62-gu-coverage-audit). S12 remains paused. |
 | Non-goals | No wholesale migration of host processes to L0 or L1, production changes, reduced fault coverage or increased concurrency. |
 | Reference Baseline | S11 P61, 29.231 s L0 and 28.021 s L1 standalone. |
 | Files And ABI Surface | Test registry, fixtures, selectors, build graph, timing reports and rules. No product ABI changes. |

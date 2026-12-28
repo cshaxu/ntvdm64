@@ -95,7 +95,11 @@ export async function runShellSession(root, bin, observer, out, retire) {
     fs.copyFileSync(path.join(repo, 'assets/test/EXIT37.COM'), path.join(search, 'pick.com'));
     fs.copyFileSync(path.join(bin, 'MEM.EXE'), path.join(search, 'pick.exe'));
     script('lookup/pick.bat', ['echo batch>>picked.txt']);
+    const extender = process.env.NTVDM_DOS4GW_ROOT || 'O:/assets/nesticle';
+    for (const image of ['DOS4GW.EXE', 'NESTICLE.EXE'])
+        fs.copyFileSync(path.join(extender, image), path.join(root, image));
     script('files.bat', [
+        'dos4gw.exe NESTICLE.EXE -h >options.txt',
         'md work', 'cd work', 'copy /b ..\\input.dat raw.dat >nul',
         'dir /b *.dat >..\\first.lst', 'ren raw.dat final.dat',
         'dir /b *.dat >..\\last.lst', 'copy /b final.dat ..\\copy.dat >nul',
@@ -132,7 +136,13 @@ export async function runShellSession(root, bin, observer, out, retire) {
         const report = path.join(out, surface + '.txt');
         const input = { ...env, MVDM_OBSERVER_MILESTONE_INPUT: '1' };
         if (surface === 'window') Object.assign(input, privateDesktop, { MVDM_OBSERVER_WINDOW_INPUT: '1' });
-        else input.PATH = search + ';' + env.PATH;
+        else {
+            // DOS/4GW's runtime cannot copy a full developer shell environment (R6009).
+            for (const key of Object.keys(input))
+                if (!/^(SystemRoot|WINDIR|COMSPEC|TEMP|TMP|PROJECT|MVDM_OBSERVER_MILESTONE_INPUT)$/i.test(key))
+                    delete input[key];
+            input.PATH = search + ';' + env.PATH;
+        }
         const document = surface + '.txt';
         const file = path.join(root, document);
         fs.writeFileSync(file, 'original\r\n', { flag: 'wx' });
@@ -200,6 +210,7 @@ export async function runShellSession(root, bin, observer, out, retire) {
     assert.match(read(path.join(root, 'picked.mem')), /bytes total/i);
     assert(consoleText.split('\n').some(line => line.trimEnd().toLowerCase() === root.toLowerCase()));
     const streams = read(path.join(out, 'console.txt.shell.console.txt')).replace(/^\[\d+\] ?/gm, '');
+    assert.match(read(path.join(root, 'options.txt')), /disablelfn/i, streams);
     assert.match(streams, /report started\s+no rows\s+reading input\s+report ended/i);
     assert.match(consoleText, />echo %project%\s+DOSWORK\s+.*>command\b/i);
     assert.equal(consoleText.split(banner).length, 3);
