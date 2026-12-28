@@ -8,7 +8,7 @@
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T519 S11 P41, Ordinary |
+| Identifier Mode | Numeric T519 S11 P42, Ordinary |
 | Candidate Proposal | [Suites](../proposals/proposal-integration-suites-001.md) |
 | Admission And Approval | Owner approved continuous S11–S16. Requalify from L0, stopping at the earliest failing, over-budget or regressed tier. |
 | Objective | Reduce [L1 launch costs](../etc/evidence/t519-s11.md) from 132.029 s. Retain desktop supervision and recheck L0. |
