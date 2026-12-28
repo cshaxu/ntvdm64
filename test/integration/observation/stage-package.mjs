@@ -110,10 +110,9 @@ function inventory(files) {
     return names;
 }
 
-function reserve(noUsers) {
+function reserve(noUsers, root = shortRoot()) {
     // Reuse our leased files before competing for a newly freed lower slot.
-    const root = shortRoot();
-    const parked = [...slots.keys()].find(dir => slots.get(dir).parked);
+    const parked = [...slots.keys()].find(dir => path.dirname(dir) === root && slots.get(dir).parked);
     for (const digit of parked ? path.basename(parked) : '0123456789abcdef') {
         const dir = path.join(root, digit);
         const cached = slots.get(dir);
@@ -141,7 +140,8 @@ export function stagePackage(packageRoot, options, noUsers) {
     const source = input(packageRoot);
     assert(path.relative(path.join(repo, 'build'), source), 'Do not stage the entire build tree');
     const { files, binaries } = packagePlan(source, options);
-    const { dir, lease, old, verified } = reserve(noUsers);
+    const slotRoot = options.slotRoot && checkedPath(options.slotRoot, { buildOnly: true });
+    const { dir, lease, old, verified } = reserve(noUsers, slotRoot);
     const names = inventory(files);
     const id = identity(dir);
     // Only an intact receipt plus a quiescent runtime can own guest-created results.
@@ -185,7 +185,7 @@ export function stagePackage(packageRoot, options, noUsers) {
         throw error;
     }
     slots.set(dir, { id, lease, names });
-    return { root: dir, source };
+    return { root: dir, source, slotRoot };
 }
 
 function discard(dir, state) {

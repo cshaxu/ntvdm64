@@ -13,5 +13,6 @@ popd
 exit /b %result%
 :usage
 echo Usage: tools\test.cmd [from-LAYER] small^|medium^|large^|L0..L5 RUN 1>&2
+echo        tools\test.cmd [from-LAYER] "L0,L1" RUN 1>&2
 echo        tools\test.cmd [from-LAYER] targeted RUN "gate,gate" 1>&2
 exit /b 2

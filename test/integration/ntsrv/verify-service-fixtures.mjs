@@ -1,53 +1,43 @@
-import { ownedDesktop } from '../../support/integration-process.mjs';
 import { serviceFixtureCases } from './service-fixture-cases.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fixtureOptions, freshEvidence, hashFile, runOwned, writeJson } from '../../support/fixture-process.mjs';
 
-const { Observer, Fixture, LogRoot, Concurrency = '4', FailureProbe = '0' } =
-    fixtureOptions(['Observer', 'Fixture', 'LogRoot'], ['Concurrency', 'FailureProbe']);
-assert.match(Concurrency, /^[1-4]$/, 'Concurrency must be 1-4');
+const { Fixture, LogRoot, FailureProbe = '0' } = fixtureOptions(['Fixture', 'LogRoot'], ['FailureProbe']);
 assert.match(FailureProbe, /^[01]$/, 'FailureProbe must be 0 or 1');
-const observer = fs.realpathSync(Observer);
 const fixture = fs.realpathSync(Fixture);
 const log = freshEvidence('LogRoot', ['--log-root', LogRoot]);
 const cases = FailureProbe === '1' ? ['runner-failure'] : serviceFixtureCases;
-const env = { ...process.env, ...ownedDesktop };
 const started = performance.now();
 const rows = cases.map(Case => ({ Case, Result: 'NOT_RUN' }));
-let next = 0;
-let failure;
 
-async function runCases() {
-    while (!failure && next < cases.length) {
-        const index = next++;
-        const name = cases[index];
-        const report = path.join(log, name + '.txt');
-        const mode = name === 'default' ? [] : ['--' + name];
+// One scheduler slot. Each scenario gets a fresh process on the verified
+// suite desktop. The fixture reports its assertions directly through stdout.
+try {
+    for (const row of rows) {
+        const name = row.Case;
+        const stdout = path.join(log, name + '.stdout.txt');
         const launched = performance.now();
+        row.Result = 'FAIL';
         try {
-            const result = await runOwned(observer,
-                [fixture, path.dirname(fixture), report, ...mode, '--observation-timeout-ms', '45000'],
-                { timeout: 55000, env, stdout: report + '.stdout.txt', stderr: report + '.stderr.txt' });
-            const receipt = fs.readFileSync(report, 'utf8').split(/\r?\n/);
-            const screen = fs.readFileSync(report + '.console.txt', 'utf8');
-            rows[index] = { Case: name, ElapsedMs: Math.round(performance.now() - launched), Result: 'FAIL',
-                ObserverExit: result.exit, Receipt: receipt.find(line => line.startsWith('exit=')) };
-            assert(result.exit === 0 && receipt.includes('result=exited') && receipt.includes('exit=0x00000000') &&
-                screen.includes('PASS'), 'Fixture assertion/actual exit failed: ' + name);
-            rows[index].Result = 'PASS';
+            row.Process = await runOwned(fixture, name === 'default' ? [] : ['--' + name], {
+                cwd: path.dirname(fixture), timeout: 45000, stdout, stderr: path.join(log, name + '.stderr.txt')
+            });
+            assert.equal(row.Process.exit, 0, 'Fixture failed: ' + name);
+            assert.match(fs.readFileSync(stdout, 'utf8'), /\bPASS\b/, 'Missing assertion output: ' + name);
+            row.Result = 'PASS';
         } catch (error) {
-            rows[index] = { ...rows[index], Result: 'FAIL',
-                ElapsedMs: Math.round(performance.now() - launched), Error: error.message };
-            failure ??= error;
+            row.Error = error.message;
+            throw error;
+        } finally {
+            row.ElapsedMs = Math.round(performance.now() - launched);
         }
     }
+} finally {
+    writeJson(path.join(log, 'timings.json'), {
+        Concurrency: 1, ElapsedMs: Math.round(performance.now() - started),
+        FixtureHash: hashFile(fixture), Cases: rows
+    });
 }
-await Promise.all(Array.from({ length: Math.min(Number(Concurrency), cases.length) }, runCases));
-writeJson(path.join(log, 'timings.json'), {
-    Concurrency: Number(Concurrency), ElapsedMs: Math.round(performance.now() - started), ObserverHash: hashFile(observer),
-    FixtureHash: hashFile(fixture), Cases: rows
-});
-if (failure) throw failure;
 console.log('PASS ' + cases.length + ' service fixture assertions');

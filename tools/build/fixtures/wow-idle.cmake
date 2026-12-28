@@ -35,4 +35,14 @@ foreach(mode IN ITEMS separate shared)
     list(APPEND outputs "${root}/${name}.EXE" "${root}/${role}.lst")
   endforeach()
 endforeach()
-add_custom_target(wow-idle-probes DEPENDS wow-idle-hosts ${outputs})
+guest_probe(idle CDLPROBE.EXE win16_common_dialog_probe.asm -DCOMMON_DIALOG_ROUNDS=16 -DCOMMON_DIALOG_IDENTITIES=1)
+set(root "${CMAKE_BINARY_DIR}/guest-probes/idle")
+set(source "${NTVDM_REPO}/test/integration/observation/wow_common_dialog_identity.c")
+add_custom_command(OUTPUT "${root}/CDLHOST.DLL" "${root}/dialog.lib"
+  COMMAND ${NTVDM_COMPILER_LAUNCHER} "${CMAKE_C_COMPILER}" /nologo /c /D_WINDLL /O2 /MT "${source}" "/Fo${root}/dialog.obj"
+  COMMAND "${CMAKE_C_COMPILER}" /nologo /LD /MT "${root}/dialog.obj" /link user32.lib "/OUT:${root}/CDLHOST.DLL" "/IMPLIB:${root}/dialog.lib"
+    /EXPORT:CommonDialogIdentity=_CommonDialogIdentity@4
+  DEPENDS "${source}" "${CMAKE_C_COMPILER}"
+  BYPRODUCTS "${root}/dialog.obj" "${root}/dialog.exp"
+  WORKING_DIRECTORY "${root}" VERBATIM)
+add_custom_target(wow-idle-probes DEPENDS wow-idle-hosts ${outputs} "${root}/CDLPROBE.EXE" "${root}/CDLHOST.DLL" "${root}/dialog.lib")

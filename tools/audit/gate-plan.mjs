@@ -43,9 +43,10 @@ export function gatePlan(manifest, suite, only, skipUnits, level = 'large') {
         suite === 'Full' ? names : suites.shared.concat(suites[suite]));
     if (level === 'medium') for (const name of suites.win9x) available.delete(name);
     if (skipUnits) available.delete('unit-tests');
-    if (/^L[1-5]$/.test(only)) {
-        assert(skipUnits && suite === 'Full' && level === 'large');
-        only = tiers[only].join(',');
+    if (/^L[0-5](,L[0-5])*$/.test(only)) {
+        const selected = only.split(',').sort();
+        assert(skipUnits === !selected.includes('L0') && suite === 'Full' && level === 'large');
+        only = selected.flatMap(tier => tiers[tier]).join(',');
     }
     const requested = only?.split(',').map(name => canonical.get(name.toLowerCase())) ?? [];
     assert(new Set(requested).size === requested.length && requested.every(name => available.has(name)),

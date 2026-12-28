@@ -188,7 +188,8 @@ test('Win95, Win98 and Me reserve independent C: roots and preserve DOS paths', 
 
 test('a new runtime overwrites matching files in place and drops obsolete inputs', () => {
     const source = scratchDirectory('overwrite-check');
-    const options = { runtimeImages: ['run16.exe'] };
+    const slotRoot = scratchDirectory('overwrite-slots');
+    const options = { runtimeImages: ['run16.exe'], slotRoot };
     const file = name => path.join(source, name);
     const stage = () => stagePackage(source, options, () => assert.fail('Unexpected pre-existing package in unit test'));
     let current, sibling;
@@ -246,7 +247,8 @@ test('a new runtime overwrites matching files in place and drops obsolete inputs
         assert.equal(fs.readFileSync(path.join(current.root, 'run16.exe'), 'utf8'), 'new');
     } finally {
         if (sibling) parkPackage(sibling.root, true);
-        if (current) parkPackage(current.root);
+        if (current) parkPackage(current.root, true);
+        fs.rmdirSync(slotRoot);
         fs.rmSync(source, { recursive: true });
     }
 });

@@ -248,7 +248,8 @@ native_identity_done:
     }
     WCHAR image[MAX_PATH],command[2*MAX_PATH];PROCESS_INFORMATION process={0};
     STARTUPINFOW startup={sizeof(startup)};
-    DWORD creation=CREATE_SUSPENDED;
+    // These fixture processes only report through exit codes and pipes.
+    DWORD creation=CREATE_SUSPENDED|CREATE_NO_WINDOW;
     GetModuleFileNameW(NULL,image,MAX_PATH);
     WCHAR application[MAX_PATH];wcscpy_s(application,ARRAYSIZE(application),image);
     swprintf_s(command,ARRAYSIZE(command),L"\"%ls\" grandchild",image);
@@ -275,7 +276,7 @@ native_identity_done:
         swprintf_s(command,ARRAYSIZE(command),L"\"%ls\" attributes-leaf",image);
         BOOL initialized=extended.lpAttributeList && InitializeProcThreadAttributeList(extended.lpAttributeList,1,0,&bytes);
         BOOL created=initialized && UpdateProcThreadAttribute(extended.lpAttributeList,0,PROC_THREAD_ATTRIBUTE_HANDLE_LIST,list,sizeof(list),NULL,NULL) &&
-            CreateProcessW(image,command,NULL,NULL,TRUE,CREATE_SUSPENDED|CREATE_UNICODE_ENVIRONMENT|EXTENDED_STARTUPINFO_PRESENT,
+            CreateProcessW(image,command,NULL,NULL,TRUE,creation|CREATE_UNICODE_ENVIRONMENT|EXTENDED_STARTUPINFO_PRESENT,
                 environment,windows,&extended.StartupInfo,&process);
         if(initialized)DeleteProcThreadAttributeList(extended.lpAttributeList);
         if(extended.lpAttributeList)HeapFree(GetProcessHeap(),0,extended.lpAttributeList);
@@ -305,9 +306,6 @@ native_identity_done:
         swprintf_s(command,ARRAYSIZE(command),L"\"%ls\" /d /s /c \"\"%ls\" grandchild\"",application,image);
     } else if(!wcscmp(mode,L"gui-to-cui") || !wcscmp(mode,L"cui-to-gui")) {
         WCHAR *slash=wcsrchr(application,L'\\');
-        // This compatibility probe needs no terminal. A GUI parent has no
-        // console to inherit, so prevent terminal allocation at creation.
-        if(!wcscmp(mode,L"gui-to-cui"))creation|=CREATE_NO_WINDOW;
         wcscpy_s(slash+1,MAX_PATH-(slash+1-application),
             !wcscmp(mode,L"gui-to-cui") ? L"nthook-install-test.exe" : L"nthook-gui-test.exe");
         swprintf_s(command,ARRAYSIZE(command),L"\"%ls\" %ls",application,
@@ -317,7 +315,7 @@ native_identity_done:
         char ansi_image[MAX_PATH*2],ansi_command[MAX_PATH*4];STARTUPINFOA ansi_startup={sizeof(ansi_startup)};
         if(!WideCharToMultiByte(CP_ACP,0,application,-1,ansi_image,sizeof(ansi_image),NULL,NULL) ||
            !WideCharToMultiByte(CP_ACP,0,command,-1,ansi_command,sizeof(ansi_command),NULL,NULL))return 20;
-        if(!CreateProcessA(ansi_image,ansi_command,NULL,NULL,FALSE,CREATE_SUSPENDED,NULL,NULL,&ansi_startup,&process))return 16;
+        if(!CreateProcessA(ansi_image,ansi_command,NULL,NULL,FALSE,creation,NULL,NULL,&ansi_startup,&process))return 16;
     } else if(!CreateProcessW(application,command,NULL,NULL,FALSE,creation,NULL,NULL,&startup,&process))return 16;
     if(WaitForSingleObject(process.hProcess,0)!=WAIT_TIMEOUT)return 17;
     ResumeThread(process.hThread);CloseHandle(process.hThread);
@@ -330,7 +328,7 @@ static DWORD run(PCWSTR image,PCWSTR mode,common_native_hook_context *context,DW
 {
     WCHAR command[2*MAX_PATH];PROCESS_INFORMATION process={0};STARTUPINFOW startup={sizeof(startup)};
     swprintf_s(command,ARRAYSIZE(command),L"\"%ls\" %ls",image,mode);
-    check(CreateProcessW(image,command,NULL,NULL,FALSE,CREATE_SUSPENDED,NULL,NULL,&startup,&process),"create suspended no-inherit child");
+    check(CreateProcessW(image,command,NULL,NULL,FALSE,CREATE_SUSPENDED|CREATE_NO_WINDOW,NULL,NULL,&startup,&process),"create suspended no-inherit child");
     common_native_hook_context fixture=*context;
     if(install_mode==COMMON_PROTOCOL_NATIVE_HOOK_LAUNCHER)wcscpy_s(fixture.launcher,ARRAYSIZE(fixture.launcher),image);
     DWORD error=common_native_hook_install(process.hProcess,&fixture,install_mode),result=MAXDWORD;
@@ -374,7 +372,7 @@ static void helper_failures(PCWSTR image,const common_native_hook_context *conte
     for(helper_fault=0;helper_fault<3;++helper_fault) {
         STARTUPINFOW startup={sizeof(startup)};PROCESS_INFORMATION target={0};
         WCHAR command[MAX_PATH+32];swprintf_s(command,ARRAYSIZE(command),L"\"%ls\" grandchild",image);
-        check(CreateProcessW(image,command,NULL,NULL,FALSE,CREATE_SUSPENDED,NULL,NULL,&startup,&target),
+        check(CreateProcessW(image,command,NULL,NULL,FALSE,CREATE_SUSPENDED|CREATE_NO_WINDOW,NULL,NULL,&startup,&target),
             "create exact suspended target for installer failure");
         fault_target=target.hProcess;fault_helper=NULL;
         ULONGLONG started=GetTickCount64();
@@ -426,7 +424,7 @@ static void malformed(PCWSTR image,const common_native_hook_context *context,uns
     }
     WCHAR command[2*MAX_PATH];STARTUPINFOW startup={sizeof(startup)};PROCESS_INFORMATION process={0};
     swprintf_s(command,ARRAYSIZE(command),L"\"%ls\" invalid",image);
-    check(CreateProcessW(image,command,NULL,NULL,FALSE,CREATE_SUSPENDED,NULL,NULL,&startup,&process),"malformed context isolated suspended child");
+    check(CreateProcessW(image,command,NULL,NULL,FALSE,CREATE_SUSPENDED|CREATE_NO_WINDOW,NULL,NULL,&startup,&process),"malformed context isolated suspended child");
     check(lib_win32_process_hook_payload_write(process.hProcess,data,bytes)==ERROR_SUCCESS,"copy malformed fixture payload");
     check(ResumeThread(process.hThread)==1,"resume malformed fixture");
     DWORD wait=WaitForSingleObject(process.hProcess,10000),result=MAXDWORD;

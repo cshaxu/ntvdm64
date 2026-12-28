@@ -16,7 +16,8 @@ Only .ccache and .ninja persist in build. Never write test output to source inst
 | S7 | L4 VDMBOOT and VDMFAT with DOS 3.30, 5.0, 6.22, 7.0, 7.1 and 8.0 and DOS 6.22 with Windows 3.0, 3.1 and Chinese 3.2. |
 | S8 | Reconcile host-only and mixed checks from S4 P10. Run the complete Medium selection on one candidate, including L0 and Host once. Verify delivery, timing and cleanup. |
 | S9 | Former S5. L5 adds all Windows 95, 98 and Me cases including retained installation checks. Reconcile input, screen, audio, filesystem and restart assertions under VDMBOOT. |
-| S10 | Former S6. Consolidate compatible boots, reconcile all retained cases and verify nested suites, timing, cleanup and final delivery. |
+| S10 | Audit all 17 Host groups by assertion, remove duplicate work, retire the Host tier and prove selection parity. |
+| S11 | Former S6. Consolidate compatible boots, reconcile all retained cases and verify nested suites, timing, cleanup and final delivery. |
 
 The owner superseded the S1 proposal to restore NTDOS add-on runs and
 retain separate diagnostics. Only Windows 1.01 and 2.03 retain NTDOS and PEHOOK16.
@@ -220,3 +221,21 @@ Measure from the first lease to release of the last one, including gaps.
 L0 targets about 30 seconds, L1 through L4 each at most 120 (aim 60)
 and L5 at most 240 (aim 180). Large including preparation, Host and
 cleanup must take at most 480 seconds. Keep all original assertions.
+
+P21 uses a shared four-slot queue with explicit data dependencies.
+Earlier layers take precedence among ready tasks. Unavailable resources
+do not block other ready tasks. Do not introduce cross-tier dependencies.
+
+## S10 Shared host coverage
+
+Compare each old assertion, independently detected fault, environment
+and execution path against L0 through L5. Record its owner and evidence
+before removing any duplicate. Split RPC, host contracts and handoff
+first. Keep real disconnects, process deaths, package rejection and
+desktop transfers observable. Check native reference value and unit
+exclusions. Consolidate compatible preparation and launches.
+
+Reconcile manifests, prerequisites, scheduling, reports and architecture
+rules. Test standalone, combined and Large selection parity and prevent
+reintroduction of a separate Host tier. Report builds, starts, slot
+seconds and elapsed cost per group under the existing S9 limits.

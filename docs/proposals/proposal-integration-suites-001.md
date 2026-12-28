@@ -7,3 +7,7 @@ layer selector and exact failure evidence. Keep every retained test in a suite.
 Use NTDOS for Windows 1.01 and 2.03. Use VDMBOOT for Windows 3.x and 9x. Require demonstrated equivalent
 assertions before merging coverage. Keep personal assets and default
 instances outside test ownership. See the [work plan](../etc/operations/t519-integration-suites.md).
+
+After S9 audit the seventeen shared Host groups against L0 through L5.
+Retire the Host selection only after every distinct fault has a tested
+owner. Require equivalent explicit tier selection and Large coverage.

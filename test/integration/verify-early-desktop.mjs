@@ -110,6 +110,14 @@ async function exercise(stage,bin,deny,{win,launcher,pif,receipt,receipt64,marke
     function tap(scan,vk) {
         input('--key',[scan,vk,1,0],[scan,vk,0,0]);
     }
+    async function enter() {
+        if (early) return tap(28,13);
+        // Executive 2.03 needs a real key stroke. Sink acceptance alone
+        // does not acknowledge guest processing of the make event.
+        input('--key',[28,13,1,0]);
+        await delay(80);
+        input('--key',[28,13,0,0]);
+    }
     function screen(name,match) {
         const bmp=report+name+'.bmp';
         return until('Executive screen not ready: '+bmp,async ()=>{
@@ -184,16 +192,16 @@ async function exercise(stage,bin,deny,{win,launcher,pif,receipt,receipt64,marke
         });
         const readyMs=Date.now()-start;
         await select(45,'X','.keyboard');
-        tap(28,13);
+        await enter();
         // 1.01 can return to PATCH after DOSONLY refusal. Never confirm an empty Run field.
         if (!await expect(1,'.returned')) await select(45,'X','.reselect');
         await runSelected();
         await expect(2,'.after-run');
         await select(21,'Y','.native64');
-        tap(28,13);
+        await enter();
         await expect(1,'.after-native64','Y');
         await select(16,'Q','.selected');
-        tap(28,13);
+        await enter();
         await until('NE exit probe missing',()=>fs.existsSync(marker));
         assert.equal((await task).exit,0);
         const status=fs.readFileSync(report,'utf8');

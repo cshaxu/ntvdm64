@@ -56,8 +56,12 @@ export async function installEarlyWindows(version,stage,bin,observer,logs,win) {
         let pid;
         while(!done && !pid) {
             await delay(50);
-            if (fs.existsSync(report+'.install'))
+            // The observer creates the receipt exclusively before publishing its PID.
+            try {
                 pid=fs.readFileSync(report+'.install','utf8').match(/^pid=(\d+)/m)?.[1];
+            } catch (error) {
+                if (error.code!=='ENOENT' && error.code!=='EBUSY') throw error;
+            }
         }
         assert(pid,'Setup launcher did not start');
         const actions=report+'.actions';

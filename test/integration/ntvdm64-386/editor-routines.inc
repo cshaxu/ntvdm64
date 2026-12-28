@@ -216,8 +216,8 @@ type_events:
 ; Keep menu keys and shortcuts on the individual dispatch path.
 cmp word [si+2],0
 je .individual
-; Bound each packet below the DOS keyboard queue capacity. No packet
-; crosses a type_events call or changes the window receiving input.
+; Two four-key packets still fit the DOS keyboard queue if COMMAND
+; is resuming after /K. Yield after acceptance even on a fast reply.
 .next:
 xor bx,bx
 .collect:
@@ -226,12 +226,13 @@ test ax,ax
 jz .send
 mov [frontend_keys-data+bx],ax
 add bx,2
-cmp bx,16
+cmp bx,8
 jb .collect
 .send:
 test bx,bx
 jz .done
 call frontend_request_send_keys
+call wait_reply
 test ax,ax
 jnz .next
 ret

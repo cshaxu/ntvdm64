@@ -1,5 +1,4 @@
-// One catalogue for bounded service scenarios. Native Console/window cases
-// run under the existing private-desktop observer. Not guest acceptance.
+// Service state scenarios run in separate processes on the suite desktop.
 export const serviceFixtureCases = Object.freeze([
     'frontend-chains',
     'frontend-instances',

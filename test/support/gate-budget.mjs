@@ -1,53 +1,115 @@
 import assert from 'node:assert/strict';
 
-const levels = { L0: 0, L1: 1, L2: 2, L3: 3, L4: 4, L5: 5 };
+const tiers = ['L0', 'L1', 'L2', 'L3', 'L4', 'L5', 'Host'];
 
-// Reserve all lanes before starting a group. Release them only after cleanup.
-export function limitGates(execute, limit = 4, width = () => 1, priority, resource, tier) {
-    const maximum = tier ? 4 : 8;
+function pool(limit, planned, observe) {
+    const maximum = planned ? 4 : 8;
     assert(Number.isInteger(limit) && limit >= 1 && limit <= maximum, `Gate limit must be 1..${maximum}`);
     const waiting = [];
     const held = new Set();
     let free = limit;
     let pending;
-    function defer() {
-        pending ??= setImmediate(() => {
-            pending = undefined;
-            dispatch();
-        });
+    function request() {
+        // All promise continuations, including newly unblocked children,
+        // must enter this turn's ready queue before selecting the next job.
+        if (planned) pending ??= setImmediate(dispatch);
+        else dispatch();
     }
     function dispatch() {
-        if (tier || priority) waiting.sort((a, b) => a.level - b.level || b.rank - a.rank);
-        // Each suite is finite. Fill holes with ready work in stable priority order.
+        pending = undefined;
+        if (planned) waiting.sort((a, b) => a.level - b.level || a.order - b.order);
         while (free && waiting.length) {
-            const index = waiting.findIndex(job => job.slots <= free && !held.has(job.key));
+            const index = waiting.findIndex(job => job.slots <= free && !held.has(job.resource));
             if (index < 0) break;
-            const [{ slots, key, start }] = waiting.splice(index, 1);
+            const [{ slots, resource, start }] = waiting.splice(index, 1);
             free -= slots;
-            if (key) held.add(key);
+            if (resource) held.add(resource);
             start();
         }
     }
-    return async (...args) => {
-        const slots = width(args[0]), key = resource?.(args[0]);
+    return async job => {
+        const { slots, resource, level, order } = job;
         assert(Number.isInteger(slots) && slots >= 1 && slots <= limit);
+        observe?.(job, 'ready');
         await new Promise(start => {
-            const level = levels[tier?.(args[0])] ?? 6;
-            waiting.push({ slots, key, start, level, rank: priority?.(args[0]) ?? 0 });
-            // Include all ready tiers from this turn before assigning the first slot.
-            if (tier) defer();
-            else dispatch();
+            waiting.push({ slots, resource, level, order, start });
+            request();
         });
+        let owns = Boolean(resource);
+        function releaseResource() {
+            if (!owns) return;
+            owns = false;
+            held.delete(resource);
+            if (waiting.length) request();
+        }
         try {
-            return await execute(...args);
+            observe?.(job, 'start');
+            return await job.run(releaseResource);
         } finally {
-            if (key) held.delete(key);
             free += slots;
-            // Let dependants of this completion enter the ready queue first.
-            if (waiting.length) {
-                if (tier || priority) defer();
-                else dispatch();
-            }
+            if (owns) releaseResource();
+            else if (waiting.length) request();
+            observe?.(job, 'finish');
         }
     };
+}
+
+export function limitGates(execute, limit = 4, width = () => 1) {
+    const reserve = pool(limit, false);
+    return (...args) => reserve({ slots: width(args[0]), run: () => execute(...args) });
+}
+
+// Validate the entire graph before starting work. Only data edges affect
+// readiness. Tier and declaration order break ties between ready jobs.
+function topology(jobs) {
+    const nodes = new Map();
+    const ordered = [];
+    for (const job of jobs) {
+        const level = tiers.indexOf(job.tier);
+        assert(level >= 0, 'Unknown tier: ' + job.tier);
+        assert(job.id && !nodes.has(job.id), 'Missing or duplicate job id: ' + job.id);
+        nodes.set(job.id, { dependsOn: [], ...job, slots: job.slots ?? 1, level, order: nodes.size });
+    }
+    function visit(id) {
+        const node = nodes.get(id);
+        assert(node, 'Missing dependency: ' + id);
+        if (node.dependencies) return node;
+        assert(!node.visiting, 'Dependency cycle at ' + id);
+        node.visiting = true;
+        node.dependencies = node.dependsOn.map(visit);
+        ordered.push(node);
+        return node;
+    }
+    for (const id of nodes.keys()) visit(id);
+    return ordered;
+}
+
+// Coordinators never reserve a slot while waiting for their own children.
+// Even if the first failure breaks a join, drain every submitted lease.
+async function group(node, reserve) {
+    const children = [];
+    function submit(child) {
+        const index = children.length;
+        const task = reserve({ id: node.id + '/' + index, ...child, slots: child.slots ?? 1,
+            parent: node.id, index, tier: node.tier, level: node.level, order: node.order });
+        children.push(task);
+        return task;
+    }
+    try {
+        return await node.run(submit);
+    } finally {
+        await Promise.allSettled(children);
+    }
+}
+
+export async function runGatePlan(jobs, limit = 4, observe) {
+    const reserve = pool(limit, true, observe);
+    const ordered = topology(jobs);
+    for (const node of ordered) {
+        node.done = Promise.all(node.dependencies.map(dep => dep.done))
+            .then(() => node.group ? group(node, reserve) : reserve(node));
+    }
+    const results = await Promise.allSettled(ordered.map(node => node.done));
+    const errors = new Set(results.filter(r => r.status === 'rejected').map(r => r.reason));
+    if (errors.size) throw new AggregateError(errors, [...errors].map(error => error.message).join('\n'));
 }

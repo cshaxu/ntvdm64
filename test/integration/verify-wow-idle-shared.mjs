@@ -17,6 +17,7 @@ assert(['0', '1'].includes(BuildOnly) && (!buildOnly || workersCase), 'Build-onl
 if (!buildOnly) requirePrivateDesktop(observer, path.join(out, 'environment.txt'));
 const cache = path.join(repo, 'build/.ninja/fixtures-x86');
 const cbt = Case === 'cbt';
+const identities = Case === 'dialog' && !PeerProbe;
 const peerName = workersCase ? 'IDLPEER' : cbt ? 'CBTPROB' : 'CDLPROBE';
 const files = workersCase ? await prepareWorkers() : await prepareSibling();
 if (buildOnly) {
@@ -54,7 +55,7 @@ if (buildOnly) {
         }
         assert(hostTrace.includes('peer-exited registrar-still-running') && hostTrace.includes('result=0 error=0'), 'Missing overlap/exit evidence');
         const registrar = checkpoint(root, tests, 'IDLPROBE', 22);
-        const bytes = checkpoint(root, tests, peerName, cbt ? 0 : 24);
+        const bytes = checkpoint(root, tests, peerName, cbt ? 0 : identities ? 28 : 24);
         const row = registrar.subarray(registrar.length - 22);
         assert.equal(row.toString('ascii', 0, 4), 'IDL1');
         assert.deepEqual(words(row, 4, 2), [2, 0]);
@@ -63,7 +64,9 @@ if (buildOnly) {
         const task = row.readUInt16LE(14);
         assert(task > 0);
         const peerTask = cbt ? verifyCbt(bytes) : verifyDialog(bytes);
-        return { case: Case, inputs: files, observer: observed, ...verifyRetirement(fs.readFileSync(trace, 'utf8'), task, peerTask) };
+        const retirement = verifyRetirement(fs.readFileSync(trace, 'utf8'), task, peerTask);
+        if (identities) verifyIdentities(bytes, checkpoint(root, tests, 'CDLID', 64), retirement.worker);
+        return { case: Case, inputs: files, observer: observed, ...retirement };
     }, { testFiles: files.map(row => row.file), retireOwnedUsers: true });
     writeJson(path.join(out, 'result.json'), result);
     console.log('PASS ' + Case + ' worker/task retirement and surviving idle callback');
@@ -71,18 +74,20 @@ if (buildOnly) {
 
 
 async function prepareSibling() {
-    const peerFixture = cbt ? 'guest-probes/shell/CBTPROB.EXE' : 'guest-probes/mine/dialog-16.exe';
+    const peerFixture = cbt ? 'guest-probes/shell/CBTPROB.EXE' : 'guest-probes/idle/CDLPROBE.EXE';
     const peerHash = cbt ? 'C133EEF5D498F91D2C06B80DB83DEA480129D2CECD24DFFC516141EBD8E4A7B6' :
+        identities ? 'A5CEDF1EBCB004CCA8D20F249925D3BA8033624348762FC6BAE76C910FFC70C8' :
         '406D84F9E4EA04CD269045B354E95C47A342C986E0400A2C4F6A58DC818D3A02';
-    if (!IdleHost || !IdleProbe) await build('wow-idle-probes');
-    if (!PeerProbe) await build(cbt ? 'win16-shell-probes' : 'wow-mine-probes');
+    if (!IdleHost || !IdleProbe || identities) await build('wow-idle-probes');
+    if (cbt && !PeerProbe) await build('win16-shell-probes');
 
     return [
         stageInput('IDLEHOST.EXE', IdleHost, 'wow-idle-tasks.exe',
             IdleHost && '8723024DF07355208DFE42D3251920A6687247A32CD65C9530A3FDEC2E533929'),
         stageInput('IDLPROBE.EXE', IdleProbe, 'guest-probes/idle/shared/IDLPROBE.EXE',
             'D8A2B4374D399691F6B968F22F1C52AD51C67E6200D26DFA28A2AF64F34D0E71'),
-        stageInput(peerName + '.EXE', PeerProbe, peerFixture, peerHash)
+        stageInput(peerName + '.EXE', PeerProbe, peerFixture, peerHash),
+        ...(identities ? [stageInput('CDLHOST.DLL', null, 'guest-probes/idle/CDLHOST.DLL')] : [])
     ];
 }
 
@@ -113,12 +118,46 @@ function words(buffer, offset, count) {
 }
 
 function verifyDialog(bytes) {
-    const row = bytes.subarray(bytes.length - 24);
-    assert.equal(row.toString('ascii', 0, 4), 'CDL2');
+    const row = bytes.subarray(identities ? -28 : -24);
+    assert.equal(row.toString('ascii', 0, 4), identities ? 'CDL3' : 'CDL2');
     assert.deepEqual(words(row, 4, 6), [2, 0, 17, 16, 17, 1]);
     const task = row.readUInt16LE(16);
     assert(task > 0);
     return task;
+}
+
+// USER16 can resolve the same low word to a new HWND generation. Require
+// native evidence of destruction even when the guest reports IsWindow=TRUE.
+function verifyIdentities(bytes, records, worker) {
+    assert.equal(bytes.length, 19 * 28); // initial, owner, 16 closes, final live dialog
+    assert.equal(records.length, 32 * 64);
+    const task = bytes.readUInt16LE(16), thread = records.readUInt32LE(32);
+    assert(thread > 0);
+    let reused = 0;
+    for (let round = 1; round <= 16; ++round) {
+        const row = bytes.subarray((round + 1) * 28);
+        assert.equal(row.toString('ascii', 0, 4), 'CDL3');
+        assert.deepEqual(words(row, 4, 7), [1, 0, round, round, round, 0, task]);
+        const [handle, destroyed, live] = words(row, 18, 3);
+        assert(handle && destroyed);
+        const operation = live ? 3 : 2;
+        const pair = (round - 1) * 128;
+        const record = offset => Array.from({ length: 12 }, (_, i) => records.readUInt32LE(offset + i * 4));
+        const before = record(pair), after = record(pair + 64);
+        assert.equal(before[3] & 0xffff, handle);
+        assert(before[6]);
+        assert.deepEqual(before, [0x31444943, 1, handle, before[3], 0, 0, before[6], worker, thread, thread, worker, 0x447a0001]);
+        assert.deepEqual(after.slice(0, 6), [0x31444943, operation, handle, after[3], before[3], 0]);
+        assert.deepEqual(after.slice(7, 9), [worker, thread]);
+        assert.equal(after[11], 0x447a0000 | operation);
+        if (live) {
+            assert((after[3] & 0xffff) === handle && after[3] !== before[3] && after[6]);
+            ++reused;
+        }
+        assert.deepEqual(words(row, 24, 2), [round, reused]);
+    }
+    assert.equal(bytes.readUInt16LE(18 * 28 + 16), task);
+    assert.deepEqual(words(bytes, 18 * 28 + 24, 2), [16, reused]);
 }
 
 function verifyCbt(bytes) {

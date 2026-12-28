@@ -108,6 +108,10 @@ for component paths, allowed dependencies and assertion ownership.
 Use `tools\test.cmd small ID` or `tools\test.cmd L0 ID` for the selected unit scope.
 For example, `from-F` selects only F units. It cannot remove integration
 cases from a tier or from Medium or Large. Standalone L1–L5 skip L0.
+Use `tools\test.cmd "L0,L1" ID` to select several tiers for diagnosis.
+The shared four-slot queue admits ready tasks in L0–L5 order, then shared
+host checks. A blocked task holds no slot. Independent work may overlap.
+See `dependencies.json` for producers and `timings.json` for actual leases.
 Shared Lib/KVM have no standalone integration suite. The MSVC archive
 link check is an A-layer build prerequisite. NTCON exercises the viewport.
 L0 builds and discovers both CTest architectures. Each binary runs on its own
@@ -129,8 +133,7 @@ and the test-tool self-tests under `test/support`. Each self-test runs once
 in the host Node process and is reported separately from x86/x64 product
 coverage. The checkpoint records phase times, component totals, slow cases
 and the explicit classification of excluded cases. Product verification runs
-the same unit suite once before its integration gates. `--only-gates`
-selects the integration scope and leaves the unit selection intact.
+the same unit suite once through the shared queue when L0 is selected.
 
 ## Setup tool integration tests
 
@@ -239,9 +242,10 @@ separately through the staged runtime package.
 A few examples of the distinction:
 
 - `integration/ntsrv/verify-service-fixtures.mjs`: the 50 unique service scenarios
-  formerly selected across this runner and the Console-close runner. Uses the
-  private-desktop observer for native Console/window subcases; this is not
-  real guest acceptance. Its receipt distinguishes failed and unexecuted cases.
+  previously split between this runner and the Console-close runner share one
+  scheduler slot. Each runs in a fresh process on the private suite desktop
+  with its own 45-second deadline, exit code and stdout assertion. The receipt
+  distinguishes failed and unexecuted cases. Guest acceptance runs separately.
 - `integration/verify-frontend-transport-contracts.mjs`
   includes the Console callback, hung-callback and pipe-error contracts. The
   service runner covers service state.

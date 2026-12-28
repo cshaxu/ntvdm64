@@ -159,9 +159,15 @@ them from aggregate coverage. Use L0 for Small and L1 through L5 for
 in tier and aggregate runs. Report active time without double-counting overlaps.
 Tier filters cannot qualify a delivery.
 
-Run only the requested tier during tier work. All integration lanes share
-one gate queue, including preflight and cleanup. Default to four slots.
-Reject limits outside 1–8. Hold the integration suite lock across run IDs
+Run only the requested tiers during tier work. L0 through L5 and shared
+host checks use one queue with four slots, including child work and cleanup.
+Reject suite limits outside 1–4. Validate the selected graph before dispatch.
+Declare producer dependencies within the owning tier. A failed producer
+blocks its consumers. An exclusive resource is a lease, not a dependency.
+Dispatch ready work by tier then registration order. Skip blocked work and
+fill idle slots without a completion barrier between tiers. Coordinators
+waiting for children hold no slots. Record ready, start and release times.
+Hold the integration suite lock across run IDs
 so separate invocations cannot multiply the budget. Do not raise concurrency
 to improve timings.
 
@@ -681,8 +687,8 @@ timeout or a reason to declare it passed. A new build/test may not start
 against the same mutable build root until the prior owned run has completed or
 been explicitly stopped and recorded.
 
-In-process service fixtures without the global BaseSrv endpoint may run with
-bounded concurrency through test/integration/ntsrv/verify-service-fixtures.mjs.
+In-process service fixtures run serially in their RPC slot through
+test/integration/ntsrv/verify-service-fixtures.mjs.
 Real-package RPC/frontend/session scenarios must remain serial. A runner must
 propagate actual fixture/assertion failures, enforce per-case time budgets,
 clean only its pinned owned processes, and restore its environment even on

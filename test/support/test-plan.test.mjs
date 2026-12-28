@@ -1,6 +1,6 @@
 import { isRuntimeSlot } from '../integration/observation/runtime-package.mjs';
 import { workRoot } from './output-path.mjs';
-import { limitGates } from './gate-budget.mjs';
+import { limitGates, runGatePlan } from './gate-budget.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
@@ -53,58 +53,95 @@ test('all lanes share a bounded gate queue through cleanup and failure', async (
     }
 });
 
-test('ready long consumers precede queued short checks without blocking a free slot', async () => {
+test('topological readiness preserves registration order within a tier', async () => {
     const order = [];
-    const run = limitGates(name => order.push(name), 1, undefined, name => Number(name.startsWith('desktop')));
-    const setup = run('install');
-    await Promise.all([setup.then(() => run('desktop1')), run('short'), run('other')]);
+    const task = (id, ...dependsOn) => ({ id, tier: 'L4', dependsOn, run: () => order.push(id) });
+    const phases = [];
+    await runGatePlan([task('desktop1', 'install'), task('install'), task('short'), task('other')], 1,
+        (job, phase) => phases.push(job.id + ':' + phase));
     assert.deepEqual(order, ['install', 'desktop1', 'short', 'other']);
+    assert.deepEqual(phases.slice(0, 6), ['install:ready', 'short:ready', 'other:ready',
+        'install:start', 'install:finish', 'desktop1:ready']);
+    await assert.rejects(runGatePlan([task('unused'), task('cycle', 'loop'), task('loop', 'cycle')]), /cycle/);
+    await assert.rejects(runGatePlan([task('unused'), task('child', 'absent')]), /Missing dependency/);
+    await assert.rejects(runGatePlan([task('dup'), task('dup')]), /duplicate/);
+    assert.equal(order.length, 4, 'An invalid plan must launch nothing');
 });
 
-test('tier scheduling batches ready leases and gives released slots to newly ready dependants', async () => {
-    const tier = job => job.tier;
-    assert.throws(() => limitGates(null, 5, undefined, undefined, undefined, tier));
+test('ready children share the same four slots and inherit tier order', async () => {
+    await assert.rejects(runGatePlan([], 5));
     const order = [];
-    const run = limitGates(job => order.push(job.name), 1, undefined, job => job.priority, undefined, tier);
-    const queued = ['L5', 'L4', 'L3', 'L2', 'L1', 'L0'].map((level, i) =>
-        run({name: level, tier: level, priority: 10 - i}));
-    queued.push(queued[5].then(() => run({name: 'ready', tier: 'L1', priority: 7})));
-    await Promise.all(queued);
-    assert.deepEqual(order, ['L0', 'ready', 'L1', 'L2', 'L3', 'L4', 'L5']);
+    const jobs = ['Host', 'L5', 'L4', 'L3', 'L2', 'L1', 'L0'].map(tier => ({
+        id: tier, tier, group: true, async run(submit) {
+            await Promise.resolve();
+            assert.equal(await submit({ id: 'same', run: () => tier }), tier);
+        }
+    }));
+    await runGatePlan(jobs, 1, (job, phase) => {
+        if (phase === 'start') order.push(job.parent);
+    });
+    assert.deepEqual(order, ['L0', 'L1', 'L2', 'L3', 'L4', 'L5', 'Host']);
 });
 
 test('later tiers borrow only spare slots while earlier leases wait for width or cleanup', async () => {
     const order = [];
-    const run = limitGates(async job => {
-        order.push(job.name);
-        if (job.name === 'owner') {
+    const task = (id, tier, slots, resource) => ({ id, tier, slots, resource, async run() {
+        order.push(id);
+        if (id === 'owner') {
             await Promise.resolve();
             order.push('cleanup');
         }
-    }, 4, job => job.width, undefined, job => job.resource, job => job.tier);
-    await Promise.all([
-        run({name: 'spare', tier: 'L2', width: 1}),
-        run({name: 'owner', tier: 'L1', width: 3, resource: 'audio'}),
-        run({name: 'wide', tier: 'L1', width: 2}),
-        run({name: 'next', tier: 'L1', width: 1, resource: 'audio'}),
-        run({name: 'later', tier: 'L2', width: 1})
+    } });
+    await runGatePlan([
+        task('spare', 'L2', 1),
+        task('owner', 'L1', 3, 'audio'),
+        task('wide', 'L1', 2),
+        task('next', 'L1', 1, 'audio'),
+        task('later', 'L2', 1)
     ]);
     assert.deepEqual(order, ['owner', 'spare', 'cleanup', 'wide', 'next', 'later']);
 });
 
-test('free slots backfill both width and exclusive resource conflicts until cleanup', async () => {
+test('failed work blocks only dependants and releases resources after cleanup', async () => {
     const order = [];
-    const run = limitGates(async name => {
-        order.push(name);
-        if (name === 'owner') {
+    const task = (id, options) => ({ id, tier: 'L1', ...options, async run() {
+        order.push(id);
+        if (id === 'owner') {
             await Promise.resolve();
             order.push('cleanup');
             throw Error('owner failed');
         }
-    }, 2, name => name === 'wide' ? 2 : 1, undefined,
-    name => ['owner', 'next'].includes(name) ? 'audio' : undefined);
-    await Promise.all([assert.rejects(run('owner'), /owner failed/), run('next'), run('wide'), run('other')]);
+    } });
+    await assert.rejects(runGatePlan([
+        task('owner', { resource: 'audio' }), task('next', { resource: 'audio' }),
+        task('wide', { slots: 2 }), task('other'), task('child', { dependsOn: ['owner', 'other'] }),
+        task('grandchild', { dependsOn: ['child'] })
+    ], 2), /owner failed/);
     assert.deepEqual(order, ['owner', 'other', 'cleanup', 'next', 'wide']);
+});
+
+test('early resource handoff keeps the slot and cannot unlock a later owner', async () => {
+    const order = [];
+    const second = Promise.withResolvers(), finish = Promise.withResolvers();
+    const shared = { tier: 'L5', resource: 'capture' };
+    await runGatePlan([
+        { ...shared, id: 'first', async run(release) {
+            release();
+            await second.promise;
+            release();
+            order.push('first done');
+        } },
+        { ...shared, id: 'second', async run() {
+            second.resolve();
+            order.push('second');
+            await finish.promise;
+            order.push('second done');
+        } },
+        { ...shared, id: 'third', run: () => order.push('third') },
+        { tier: 'L5', id: 'short', run() {} },
+        { tier: 'L5', id: 'other', run() { order.push('other'); finish.resolve(); } }
+    ], 2);
+    assert.deepEqual(order, ['second', 'first done', 'other', 'second done', 'third']);
 });
 
 test('multi-lane gates reserve their entire width until cleanup', async () => {
@@ -169,6 +206,11 @@ test('small, medium and large are nested and only large needs installed 9x data'
     ]));
     assert.equal(medium.size, 64);
     const tiers = ['L1','L2','L3','L4','L5'].map(t => plan(t, 'Full', true).planned);
+    assert.deepEqual(plan('L1,L0').requested, ['unit-tests', ...tiers[0]]);
+    assert.deepEqual(plan('L2,L5', 'Full', true).requested, [...tiers[1], ...tiers[4]]);
+    assert.throws(() => plan('L0,L1', 'Full', true));
+    assert.throws(() => plan('L1,L1', 'Full', true));
+    assert.throws(() => plan('L1,rpc'));
     assert.deepEqual(tiers.map(t => t.size), [19,19,2,6,4]);
     for (const name of ['dos-instances','dos-routing','dos-audio','dos-batch','dos-trace','dos-recovery'])
         assert(tiers[0].has(name));

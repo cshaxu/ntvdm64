@@ -246,6 +246,7 @@ const shared = new Map([
     ['x86/wow-multi-dialog', ['wow-multi-dialog.exe']],
     ...['wow-sol-gameplay', 'wow-sol-options', 'wow-write-lifecycle'].map(name => ['x86/' + name, [name + '.exe']]),
     ['x86/wow-idle-probes', ['wow-idle-workers.exe', 'wow-idle-tasks.exe',
+        ...probes('idle', ['CDLPROBE.EXE', 'CDLHOST.DLL']),
         ...['separate', 'shared'].flatMap(mode => probes('idle/' + mode, ['IDLPROBE.EXE', 'IDLPEER.EXE', 'first.lst', 'peer.lst']))]],
     ...['normal', 'mismatch'].map(mode => ['x86/wow-generic-' + mode,
         ['guest-probes/mine/generic.exe', 'guest-probes/generic-' + mode + '/GENHOST.DLL']]),

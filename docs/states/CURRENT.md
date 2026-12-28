@@ -8,7 +8,7 @@
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T519 S9 P20, Ordinary |
+| Identifier Mode | Numeric T519 S9 P21, Ordinary |
 | Candidate Proposal | [Suites](../proposals/proposal-integration-suites-001.md) |
 | Admission And Approval | Owner closed S8, approved L5 audit, then required configurable paths and a full L0–L5 rerun and permanent isolation of all integration launches. |
 | Objective | Inventory L5 coverage, duplicate work, launch counts and costs before redesign. |
@@ -57,6 +57,8 @@ P18 L4 passed 6/6 in 119.065 s including preparation and cleanup.
 P19 L1 19/19 in 117.468 s and L3 2/2 in 60.864 s. L0 passed but missed its target at 84.382 s.
 
 P20 L5 passed 4/4 in 220.048 s. The 180 s stretch and combined budget remain open.
+
+P21 One shared four-slot queue. Large 67/68 in 646.770 s. Win95 Prompt B failed, L4 and the total budget remain open. Next S10 audits the seventeen Host groups before S11 reconciliation.
 
 ## S8 Closure Record
 

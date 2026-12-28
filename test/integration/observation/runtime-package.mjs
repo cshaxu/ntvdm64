@@ -1,4 +1,4 @@
-import { workRoot } from '../../support/output-path.mjs';
+import { checkedPath, workRoot } from '../../support/output-path.mjs';
 import assert from 'node:assert/strict';
 import { stagePackage, parkPackage } from './stage-package.mjs';
 import { spawnSync } from '../../support/integration-process.mjs';
@@ -39,10 +39,10 @@ export function stageSystem32(inputs, log, { prepared = false } = {}) {
     });
 }
 
-export function assertNoConflictingPackageBroker(observer, broker, id = process.pid, requireEmpty = false) {
+export function assertNoConflictingPackageBroker(observer, broker, id = process.pid, requireEmpty = false, slotRoot) {
     const bin = path.dirname(broker);
     const root = path.basename(bin).toLowerCase() === 'system32' ? path.dirname(bin) : bin;
-    if (fs.existsSync(path.join(root, runtimeStageMarker))) inspectPhysicalRuntimeStage(root);
+    if (fs.existsSync(path.join(root, runtimeStageMarker))) inspectPhysicalRuntimeStage(root, slotRoot);
     else verifiedPackageManifest(root);
     assert(Number.isInteger(id) && id > 0 && id <= 0xffffffff);
     const result = spawnSync(observer, ['--require-free-instance', String(id), ...(requireEmpty ? [root] : [])],
@@ -59,8 +59,9 @@ export function invokeRuntimeCmd(script, args, timeout = 120000) {
     return result;
 }
 
-export function isRuntimeSlot(root) {
-    return path.isAbsolute(root) && /^[0-9a-f]$/i.test(path.relative(workRoot, root));
+export function isRuntimeSlot(root, slotRoot) {
+    const base = slotRoot ? checkedPath(slotRoot, { buildOnly: true }) : workRoot;
+    return path.isAbsolute(root) && /^[0-9a-f]$/i.test(path.relative(base, root));
 }
 
 const runtimeStageMarker = '.ntvdm64-test-stage.json';
@@ -70,18 +71,18 @@ export function stagePhysicalRuntime(packageRoot, options = {}) {
     return stagePackage(packageRoot, options, (root, source) => {
         assertNoStageUsers(root, observer);
         if (!source || !fs.existsSync(path.join(root, runtimeStageMarker))) return false;
-        verifyRuntimeStage({ root, source });
+        verifyRuntimeStage({ root, source, slotRoot: options.slotRoot });
         return true;
     });
 }
 
-function stageMarker(root) {
-    assert(isRuntimeSlot(root), 'Refuse to remove a non-stage path');
+function stageMarker(root, slotRoot) {
+    assert(isRuntimeSlot(root, slotRoot), 'Refuse to remove a non-stage path');
     assert(fs.realpathSync(root).toLowerCase() === root.toLowerCase(), 'Linked runtime stage');
     return JSON.parse(fs.readFileSync(path.join(root, runtimeStageMarker), 'utf8'));
 }
 
-function verifyRuntimeStage({ root, source }, marker = stageMarker(root)) {
+function verifyRuntimeStage({ root, source, slotRoot }, marker = stageMarker(root, slotRoot)) {
     assert(marker.schema === 1 && marker.source === source && Array.isArray(marker.binaries) && marker.binaries.length,
         'Runtime stage owner mismatch');
     const binary = packageBinaryRoot(root);
@@ -93,10 +94,10 @@ function verifyRuntimeStage({ root, source }, marker = stageMarker(root)) {
     }
 }
 
-export function inspectPhysicalRuntimeStage(root) {
+export function inspectPhysicalRuntimeStage(root, slotRoot) {
     const physical = fs.realpathSync(root);
-    const marker = stageMarker(physical);
-    const stage = { root: physical, source: marker.source };
+    const marker = stageMarker(physical, slotRoot);
+    const stage = { root: physical, source: marker.source, slotRoot };
     verifyRuntimeStage(stage, marker);
     return stage;
 }
@@ -170,7 +171,7 @@ export async function withPhysicalRuntimeStage(packageRoot, observer, run, optio
     const liveUsers = () => runtimePackageUsers(observer, stage.root);
     let owned = false;
     try {
-        assertNoConflictingPackageBroker(observer, path.join(binary, 'ntsrv.exe'), process.pid, true);
+        assertNoConflictingPackageBroker(observer, path.join(binary, 'ntsrv.exe'), process.pid, true, stage.slotRoot);
         owned = true;
         return await run(stage.root, binary);
     } finally {

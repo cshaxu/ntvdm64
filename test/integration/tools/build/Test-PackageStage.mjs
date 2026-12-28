@@ -186,6 +186,9 @@ function rejects(options, source = pkg) {
 {
     // Two batches run through the real runtime entry. The first owner dies
     // before cleanup. The next batch must reclaim that slot, not skip it.
+    // The abandoned slot must not be claimed by an unrelated live guest.
+    const slotRoot = path.join(out, 'slots');
+    fs.mkdirSync(slotRoot);
     const sample = path.join(out, 'restage');
     fs.mkdirSync(sample);
     const payload = path.join(sample, 'run16.exe');
@@ -194,7 +197,7 @@ function rejects(options, source = pkg) {
     const runtimeModule = new URL('../../observation/runtime-package.mjs', import.meta.url).href;
     const abandoned = spawn(process.execPath, ['--input-type=module', '-e',
         "import {stagePhysicalRuntime} from '" + runtimeModule + "';" +
-        "process.on('message',()=>{});process.send(stagePhysicalRuntime(process.argv[1],{runtimeImages:['run16.exe']}));", sample],
+        "process.on('message',()=>{});process.send(stagePhysicalRuntime(process.argv[1],{runtimeImages:['run16.exe'],slotRoot:process.argv[2]}));", sample, slotRoot],
     { stdio: ['ignore', 'ignore', 'inherit', 'ipc'] });
     const dead = once(abandoned, 'exit');
     let first, fileId;
@@ -202,7 +205,7 @@ function rejects(options, source = pkg) {
         [first] = await Promise.race([once(abandoned, 'message'), dead.then(() => { throw Error('Early stage exit'); })]);
         fileId = fs.statSync(path.join(first.root, 'run16.exe'), { bigint: true }).ino;
         fs.writeFileSync(path.join(first.root, 'temporary'), 'left by interrupted guest');
-        withStage(sample, { runtimeImages: ['run16.exe'] }, root => assert.notEqual(root, first.root));
+        withStage(sample, { runtimeImages: ['run16.exe'], slotRoot }, root => assert.notEqual(root, first.root));
     } finally {
         if (abandoned.exitCode === null && abandoned.signalCode === null) abandoned.kill();
         await dead;
@@ -220,7 +223,7 @@ function rejects(options, source = pkg) {
             if (text === 'new') assert.equal(spawnSync('attrib.exe', ['+H', image]).status, 0);
             fs.writeFileSync(path.join(root, 'temporary'), 'temporary');
         };
-        const options = { runtimeImages: ['run16.exe'] };
+        const options = { runtimeImages: ['run16.exe'], slotRoot };
         if (text === 'new') {
             await withPhysicalRuntimeStage(sample, observer, check, options);
             assert(!fs.existsSync(path.join(first.root, 'temporary')));
