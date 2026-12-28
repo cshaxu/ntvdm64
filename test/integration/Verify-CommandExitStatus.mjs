@@ -320,6 +320,8 @@ export async function verifyCommandExitStatus({ WindowRecovery, Observer, Packag
                     if (caseData.inputMarker) args.push('--observe-console-input-marker', caseData.inputMarker);
                     if (caseData.lineDelay !== undefined) args.push('--observe-console-line-delay-ms', String(caseData.lineDelay));
                 }
+                const document = caseData.edit && !window && path.join(root, 'notes.txt');
+                if (document) assert(!fs.existsSync(document), 'EDIT requires a new document');
                 if (caseData.edit) args.push('--observe-console-edit-return');
                 const budget = Math.max(caseData.timeout ?? 0, timeout);
                 args.push('--observation-timeout-ms', String(budget));
@@ -348,11 +350,13 @@ export async function verifyCommandExitStatus({ WindowRecovery, Observer, Packag
                     }
                     observed = { Case: caseData.name, Expected: caseData.code, Actual: checkResult(caseData, report, window, budget, graphicsHandshake),
                         Report: report, BodyMs: Date.now() - started, CleanupMs: 0 };
+                    if (document) assert.equal(fs.readFileSync(document, 'ascii'), 'notes\r\n', 'EDIT saved document');
                     rows.push(observed);
                     console.log('PASS ' + caseData.name + ': ' + observed.Actual);
                 } finally {
                     const cleanup = Date.now();
                     await retire();
+                    if (document) fs.rmSync(document, { force: true });
                     if (observed) observed.CleanupMs = Date.now() - cleanup;
                 }
             }

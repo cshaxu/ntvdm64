@@ -4413,6 +4413,24 @@ managed_close_done: ;
                     milestone_input && scripted_window_frontend &&
                     window_mouse_probe(argv[1],argv[3],TRUE);
             }
+            /* Console edits a new document. Window still exercises clean exit. */
+            if (!scripted_window_frontend) {
+                /* Click File in EDIT's 80-column menu, dismiss it, then
+                 * exercise the independent Alt-F path to save on exit. */
+                INPUT_RECORD click[3] = {0};
+                click[0].EventType = MOUSE_EVENT;
+                click[0].Event.MouseEvent.dwMousePosition.X = 4;
+                click[1] = click[2] = click[0];
+                click[0].Event.MouseEvent.dwEventFlags = MOUSE_MOVED;
+                click[1].Event.MouseEvent.dwButtonState = FROM_LEFT_1ST_BUTTON_PRESSED;
+                scripted_console_input_delivered = scripted_console_input_delivered &&
+                    write_console_input_text(input, "notes", 0, output, NULL) &&
+                    wait_input_milestone(output, NULL, "notes", NULL, FALSE) &&
+                    WriteConsoleInputA(input, click, ARRAYSIZE(click), &written) && written == ARRAYSIZE(click) &&
+                    wait_input_milestone(output, NULL, "Exit", NULL, FALSE) &&
+                    write_console_input_text(input, "\x1b", 0, output, NULL) &&
+                    wait_input_milestone(output, NULL, "notes", "Exit", FALSE);
+            }
             menu[0].EventType = KEY_EVENT;
             menu[0].Event.KeyEvent.bKeyDown = TRUE;
             menu[0].Event.KeyEvent.wRepeatCount = 1;
@@ -4456,6 +4474,12 @@ managed_close_done: ;
             } else Sleep(500);
             scripted_console_input_delivered = scripted_console_input_delivered &&
                 write_console_input_text(input, "x", 0, output, NULL);
+            if (!scripted_window_frontend)
+                scripted_console_input_delivered = scripted_console_input_delivered &&
+                    wait_input_milestone(output, NULL, "Yes", "Exit", FALSE) &&
+                    write_console_input_text(input, "\r", 0, output, NULL) &&
+                    wait_input_milestone(output, NULL, "File Name:", "Exit", FALSE) &&
+                    write_console_input_text(input, "notes.txt\r", 0, output, NULL);
             if (milestone_input) {
                 scripted_console_input_delivered = scripted_console_input_delivered &&
                     wait_input_milestone(output,"",NULL,NULL,FALSE);
