@@ -164,11 +164,12 @@ Each selected file must register at least one passing Node test. Keep shared
 helpers under `test/support`. Tool integration tests and their fixtures,
 including package staging, live under `test/integration/tools`.
 
-Check instance selection, staging and broker ownership through the
-registered integration gates. The package-stage probe covers missing
-broker images, retired and active PIDs, a failed second enumeration and
-private broker cleanup. Keep any assertions awaiting migration visible
-in the [suite plan](../docs/etc/operations/t519-integration-suites.md).
+L0 discovers two package tests in `tools/build`. The publication test
+checks manifests, images and rollback on copies. Reuse its successful
+receipt only for identical inputs. The staging test always exercises
+disposable files, a simulated list of package users and a released lease
+with an abandoned receipt. Integration runs still check actual users
+before retiring their own stages. They do not replay release failures.
 
 `integration/` owns entrypoints that actually start the selected product,
 exercise real RPC/worker/frontend/guest behavior and inspect its output or

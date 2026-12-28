@@ -168,9 +168,13 @@ function assertNoStageUsers(root, observer) {
 }
 
 export function removePhysicalRuntimeStage(stage, observer) {
+    releaseRuntimeStage(stage, root => runtimePackageUsers(observer, root), true);
+}
+
+export function releaseRuntimeStage(stage, users, remove) {
     verifyRuntimeStage(stage);
-    assertNoStageUsers(stage.root, observer);
-    parkPackage(stage.root, true);
+    assert.equal(users(stage.root), '', 'Test stage still has running processes');
+    parkPackage(stage.root, remove);
 }
 
 export function retirePhysicalRuntimeUsers(stage, observer, checkInstance = false) {

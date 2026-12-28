@@ -75,11 +75,6 @@ foreach(layer IN LISTS layers)
     endif()
   endforeach()
 endforeach()
-if(NTVDM_ARCHITECTURE STREQUAL "x86")
-  add_executable(ccpu-alu-oracle EXCLUDE_FROM_ALL test/integration/observation/ccpu_alu_oracle.c)
-  target_compile_options(ccpu-alu-oracle PRIVATE /W4 /WX)
-  target_compile_definitions(ccpu-alu-oracle PRIVATE _CRT_SECURE_NO_WARNINGS)
-endif()
 
 # Stable subtrees own their source composition and native build targets.
 # Bootstrap fixed data transformers with native tools, before legacy graph

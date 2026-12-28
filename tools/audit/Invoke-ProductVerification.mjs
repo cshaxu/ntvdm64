@@ -736,12 +736,6 @@ try {
             jobs.push({tier, id, run, dependsOn});
             return id;
         }
-        // Delivery recovery uses its own disposable package. No guest consumes it.
-        const integrationTier = Object.entries(testTiers(manifest)).find(([tier, names]) =>
-            tier !== 'L0' && names.some(name => planned.has(name)));
-        if (integrationTier) prepareTask(integrationTier[0], 'package-stage', () =>
-            node('test/integration/tools/build/Test-PackageStage.mjs',
-                [...observerArgs, '--build-root', report('package-stage')]));
         function gate(name, perform, gateStage = stage, options = {}) {
             if (!schedule.start(name)) return;
             const { dependsOn = [], group, width = 1 } = options;

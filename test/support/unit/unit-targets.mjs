@@ -44,6 +44,8 @@ export async function buildUnitTargets(architecture, graph, targets, prefix, exp
             env, capture, timeout: 600000,
             onSpawn: pid => writeJson(log + '.owner.json', {pid, executable: tool, args, cwd: repo})
         });
+        if (result.exit && !expectedFailures)
+            process.stderr.write(capture.stdout + capture.stderr);
         if (result.exit || expectedFailures) {
             for (const stream of ['stdout', 'stderr'])
                 fs.writeFileSync(log + '.' + stream, capture[stream], {flag: 'wx'});

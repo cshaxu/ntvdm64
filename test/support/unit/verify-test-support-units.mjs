@@ -40,6 +40,8 @@ const inputs = {
     'xp-declaration-lines': 'XP declaration bytes, PIF packing and register setters',
     'console_text_snapshots_test': 'scrolling, repeated text and extending prompts',
     'verify-component-symmetry': 'current component inventory, bindings and mutated registration snapshots',
+    'verify-package-stage': 'staged ownership, layout, recovered leases and simulated process occupancy',
+    'verify-publication': 'manifest and image validation, independent publication transactions and rollback',
     'verify-host-mirror-diffs': 'synthetic XP reference, exclusion witnesses and edit coordinates',
     'verify-library-build-boundary': 'actual source membership and simulated Ninja input and link maps',
     'verify-headless-run': 'real supervisor, standard streams and descendant process lifetimes'
@@ -68,6 +70,15 @@ if (Group === 'support') {
         [...helpers, sas, 'test/support/cvid-render.mjs', 'tools/mvdm-templates/render.cmake',
             'src/mvdm-templates/original/cvidc', 'src/mvdm-templates/new/cvidc', 'docs/etc/evidence/t495-s14-p5-result.json']);
 } else {
+    // Synthetic faults use copies. Live slot ownership and real release validation always run.
+    certify('tools-publication', ['test/tools/build/verify-publication.mjs'], [
+        'assets/release', 'test/tools/build/verify-delivery-package.cmake',
+        'tools/build/native', 'tools/build/BuildFixtureGraph.cmake', 'tools/build/DeliveryPackage.cmake',
+        'tools/build/OutputPath.cmake', 'tools/build/TempPolicy.cmake', 'tools/build/TempPolicy.mjs',
+        'build/.ninja/build-tools/ntvdm-stage.exe', 'test/support/package-manifest.mjs',
+        'test/support/output-path.mjs', 'test/support/cmake.mjs', 'test/support/integration-process.mjs',
+        'test/support/integration-desktop.mjs', 'test/support/gate-budget.mjs'
+    ]);
     // Re-read the actual inventory and validate the binding ledgers on every run.
     // The negative fixtures mutate only this in-memory source map.
     const { snapshot } = await import('./component-snapshot.mjs');

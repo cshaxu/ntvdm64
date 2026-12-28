@@ -185,8 +185,6 @@ for %%I in (wow-sol-gameplay wow-sol-options wow-write-lifecycle) do if "%TARGET
 for %%I in (wow-sol-gameplay wow-sol-options wow-write-lifecycle) do if "%TARGET%"=="%%I" if not "%~1"=="x86" exit /b 2
 for %%I in (wow-multi-dialog wow-observer-probes) do if "%TARGET%"=="%%I" set "SELECTED=1"
 for %%I in (wow-multi-dialog wow-observer-probes) do if "%TARGET%"=="%%I" if not "%~1"=="x86" exit /b 2
-if "%TARGET%"=="ccpu-alu-oracle" set "SELECTED=1"
-if "%TARGET%"=="ccpu-alu-oracle" if not "%~1"=="x86" exit /b 2
 if "%TARGET%"=="native-vt-producer" set "SELECTED=1"
 if "%TARGET%"=="native-vt-verifier" if "%~1"=="x64" set "SELECTED=1"
 if "%TARGET%"=="guest-tree-copy" if "%~1"=="x64" set "SELECTED=1"

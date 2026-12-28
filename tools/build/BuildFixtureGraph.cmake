@@ -66,7 +66,7 @@ elseif(FIXTURE_TARGET MATCHES "^wow-lifecycle-(task-order|window-borrow)$")
   set(source "${CMAKE_CURRENT_LIST_DIR}/wow32")
   set(options "-DNTVDM_REPO=${checkout}" "-DNTVDM_PARENT_IMPORT_LIBRARY=${cache}/msvc-x86-release/worker/ntvdm.lib"
     -DNTVDM_LIFECYCLE_FIXTURES=ON)
-elseif(FIXTURE_TARGET STREQUAL "all" OR FIXTURE_TARGET STREQUAL "guest-tree-copy")
+elseif(FIXTURE_TARGET MATCHES "^(all|guest-tree-copy|ntvdm-stage)$")
   set(source "${CMAKE_CURRENT_LIST_DIR}/native")
   find_program(stage_node node REQUIRED)
   set(options "-DNTVDM_STAGE_NODE:FILEPATH=${stage_node}")
