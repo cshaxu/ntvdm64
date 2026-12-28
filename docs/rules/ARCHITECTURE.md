@@ -29,7 +29,14 @@ All sessions must preserve these boundaries for the
 
 Assign each integration scenario by the product capability it proves.
 The A–F component layers determine product build scope and L0 unit scope.
-Host and L1–L5 have the same membership at every component layer, including
+L0 contains unit tests only. Verify basic behavior within the owning
+component using controlled inputs and collaborators. Do not launch a
+product chain to check a basic function. A fixture that starts several
+product components does not become a unit test by changing its label.
+Use existing guest workloads to observe interactions. Require an
+independent fault and an observable assertion before adding execution.
+
+L1–L5 have the same membership at every component layer, including
 the cases inside mixed fixture catalogs. The four imported SoftPC trees supply
 unit and build contracts only. Exercise product behavior through NTVDM64
 consumers. The five integration tiers have the following boundaries.
@@ -47,8 +54,9 @@ Windows 9x itself. A Win16 executable running inside a booted Windows system
 exercises that system's tier. L2 specifically exercises NTVDM's WOW path.
 
 Pure host, native process, RPC, package, library and observer checks cannot
-qualify as L1 coverage. Keep their assertions in the applicable unit,
-integration or delivery checks. When a gate combines independent host
+qualify as L1 coverage. Check artifact integrity once at the applicable
+build or delivery boundary. Remove duplicate execution after documenting
+equivalent fault detection. When a gate combines independent host
 checks and guest scenarios, separate their ownership and timing. Shared
 preparation need only run once. Count each scenario once and retain the
 same assertions in independent and aggregate runs.
@@ -62,9 +70,9 @@ ready tasks from declared costs and resources without naming individual
 guest programs or inferring tier dependencies. A waiting parent does not
 reserve execution slots. Release each reservation after its own cleanup.
 
-Small runs L0. Medium adds L1–L4. Large adds L5. Keep applicable shared
-checks in the aggregate runs and account for their cost separately from
-guest execution. See the [execution rules](EXECUTION.md#mandatory-host-delivery-entry).
+Small runs L0. Medium adds L1–L4. Large adds L5. Account for preparation
+separately. The remaining legacy Host inventory is transitional and
+must not grow. See the [execution rules](EXECUTION.md#mandatory-host-delivery-entry).
 
 ## Addon driver boundary
 

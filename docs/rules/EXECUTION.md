@@ -105,7 +105,10 @@ selected units. Verify cross-layer integration with real dependencies.
 Apply A–F ownership to L0 compilation and unit execution only within the test
 plan. L1–L5, Host and their nested integration and reference cases must not
 consult the unit owner filter. Run every case of a requested tier on a complete
-matching package. Medium includes Host and L1–L4, Large adds L5. Retain
+matching package. Medium adds L1–L4, Large adds L5. During migration both
+include all outstanding legacy Host gates once. Do not add new Host gates.
+Retire each after recording its fault coverage and replacement or proven
+duplication. Do not run cross-component basic checks in L0. Retain
 the same matrix on retry, running only outstanding gates. Build the required
 integration fixtures without pulling in their providers' unit suites.
 Report the L0 scope separately from integration coverage.

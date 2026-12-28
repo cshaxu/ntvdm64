@@ -15,7 +15,7 @@ Only .ccache and .ninja persist in build. Never write test output to source inst
 | S6 | Closed after P14. L3 NTDOS with Windows 1.01 and 2.03. Preserve PEHOOK16, input, native handoff and exit. |
 | S7 | L4 VDMBOOT and VDMFAT with DOS 3.30, 5.0, 6.22, 7.0, 7.1 and 8.0 and DOS 6.22 with Windows 3.0, 3.1 and Chinese 3.2. |
 | S8 | Reconcile host-only and mixed checks from S4 P10. Run the complete Medium selection on one candidate, including L0 and Host once. Verify delivery, timing and cleanup. |
-| S9 | Former S5. L5 adds all Windows 95, 98 and Me cases including retained installation checks. Reconcile input, screen, audio, filesystem and restart assertions under VDMBOOT. |
+| S9 | Closed by owner with [Win95 and timing defects](../evidence/t519-s9.md#p21-dependency-ready-dispatch). |
 | S10 | Audit all 17 Host groups by assertion, remove duplicate work, retire the Host tier and prove selection parity. |
 | S11 | Former S6. Consolidate compatible boots, reconcile all retained cases and verify nested suites, timing, cleanup and final delivery. |
 
@@ -227,6 +227,28 @@ Earlier layers take precedence among ready tasks. Unavailable resources
 do not block other ready tasks. Do not introduce cross-tier dependencies.
 
 ## S10 Shared host coverage
+
+P1 admission inventory from the registry and run g. These are audit
+directions. No deletion is credited yet. L0 remains component units only.
+Prefer deleting an execution when its distinct faults already have tests.
+Otherwise isolate the basic assertion at its owner. For interactions,
+check an existing real guest journey before extending its observations.
+
+| Legacy groups | First comparison |
+| --- | --- |
+| rpc | Separate 50 service scenarios, worker waits and 21 RPC scenarios. Isolate state transitions. Compare actual loss and wait behavior with L1 lifecycle receipts. |
+| host-contracts | Reverse-map the 107 integration and five native reference exclusions. Verify which references still provide independent verdicts. |
+| host-handoff | Distinguish transport units from real desktop transfer, close and restoration in L1 and L2. |
+| Console-native, Window-native | Compare direct-seven once per distinct environment. Preserve the different indirect COMMAND return. |
+| host-batch, host-tools, interactive-relaunch | Compare command parsing and error units with L1 batch, tools and relaunch outcomes. |
+| native-gui, host-retirement, session-isolation | Compare wait, worker loss and sibling survival with actual mixed L1 and L2 launches. |
+| console-input-batch, version-negatives, library-boundary | Isolate input conversion, version decisions and machine contracts. Check real rejection paths separately from static rules. |
+| guest-media, package-stage, ntvdm-export-ordinals | Assign package and image checks to build or preparation once. Preserve ownership, rollback, ABI holes and failure protection. |
+
+P2–P4 audit the three highest-cost groups and replace basic checks.
+P5 reconciles the remaining native scenarios. P6 consolidates package
+and environment prerequisites. P7 removes the Host selector and tests
+selection parity. P8 measures the final matrix and publishes the ledger.
 
 Compare each old assertion, independently detected fault, environment
 and execution path against L0 through L5. Record its owner and evidence

@@ -2,63 +2,40 @@
 
 ## Current Work
 
-**Active: M0 T519 S9** Windows 9x L5 audit
+**Active: M0 T519 S10** Retire separate Host coverage
 
 ## Active Packet
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T519 S9 P21, Ordinary |
+| Identifier Mode | Numeric T519 S10 P1, Ordinary |
 | Candidate Proposal | [Suites](../proposals/proposal-integration-suites-001.md) |
-| Admission And Approval | Owner closed S8, approved L5 audit, then required configurable paths and a full L0–L5 rerun and permanent isolation of all integration launches. |
-| Objective | Inventory L5 coverage, duplicate work, launch counts and costs before redesign. |
-| Non-goals | No product changes, reduced coverage or increased concurrency. |
-| Reference Baseline | e4f8206dd4, four slots, configured storage. |
-| Files And ABI Surface | Build, test and cleanup path contracts, docs and receipts. |
-| Applicable Rules | SoftPC Corpus and eight quality checks. |
-| Verification | Standalone L5 baseline, then unfiltered Large after path fixes. |
-| Expected Markers | Three VDMBOOT editor gates and the relocation gate. |
-| Asset Needs | temp.ini, fixtures and caches. |
-| Reporting Requirements | Tier timings, concurrency, coverage and cleanup. |
-| Stop Conditions | Report unresolved regressions. |
-| Exit Criteria | Account for coverage, elapsed times, reuse constraints and planned changes. |
-| Original Owner Request | [Plan](../etc/operations/t519-integration-suites.md) |
-| Similar-Issue Sweep | Repeated preparation, guest launches, media checks and resource serialization. |
+| Admission And Approval | Owner closed S9 with defects and admitted S10. Keep L0 unit-only and eliminate redundant cross-component execution. |
+| Objective | Replace basic Host checks with component units or remove proven duplicates. Use real L1–L5 workloads for integration effects. Retire the separate Host category. |
+| Non-goals | No wholesale migration of host processes to L0 or L1, production changes, reduced fault coverage or increased concurrency. |
+| Reference Baseline | 4e9e910946, 17 Host groups, 278.512 slot seconds in run g. |
+| Files And ABI Surface | Test registry, fixtures, selectors, build graph, timing reports and rules. No product ABI changes. |
+| Applicable Rules | SoftPC Corpus, eight quality checks, scoped L0, four shared slots and private desktops. |
+| Verification | Compare discovered faults, retained assertions and prerequisites across standalone, combined and Large selections. |
+| Expected Markers | No independent Host tier. Every retained fault has a named owner. No duplicate launches or hidden setup. |
+| Asset Needs | Configured temp.ini root, unchanged package and guest inputs. |
+| Reporting Requirements | Per-group disposition, starts, builds, slot seconds, elapsed time and unresolved gaps. |
+| Stop Conditions | Flag unmatched faults before removing their only witness. Keep known failures visible. |
+| Exit Criteria | Prove coverage parity, enforce the new classification and report against unchanged tier and 480 s budgets. |
+| Original Owner Request | [Plan](../etc/operations/t519-integration-suites.md#s10-shared-host-coverage) |
+| Similar-Issue Sweep | Native references, excluded unit cases, nested fixture launches and shared delivery checks. |
 
-## S9 Audit and path correction
+P1 maps the [17 groups](../etc/operations/t519-integration-suites.md#s10-shared-host-coverage).
+The current status exceeds the normal size target while retaining earlier closure records.
 
-[Baseline and plan](../etc/evidence/t519-s9.md). Only the offline gate passed
-on t519s9a. P2 fixes temporary path selection before further optimization.
-The owner admitted P3–P8 together for permanent desktop isolation.
-P3 owns entry, P4 helper creation, P5 real consoles, P6 event supervision,
-P7 permanent checks and P8 the four-slot unfiltered acceptance.
-P8 Large t519s9j completed 68/68 including one retained failure and its
-same-input retry. The owner requires subsequent scheduling in L0 to L5
-order with idle capacity available to later tiers. Target spans are
-120 seconds each for L1 through L4 (aim 60), about 30 seconds for L0
-and 240 seconds for L5 (aim 180). Large must finish within 480 seconds.
-P9–P14 implement tier ordering, resource boundaries, input batching,
-Me timing analysis and isolated L5 acceptance. Plan tests 18/18.
-Revised t519s9k L5 passed 4/4 in 224.363 s including cleanup.
-The 180 s stretch goal and combined Large 480 s verdict remain open.
-See [timings and limitations](../etc/evidence/t519-s9.md#revised-standalone-l5).
+## S9 Closure Record
 
-P15 measures Me startup boundaries and removes duplicate L5 observation work.
-P15 passed 4/4 under a private desktop with four slots. Me first
-key 89.751 s, standalone L5 204.802 s including cleanup. The 180 s
-goal and Large verdict are open. See [P15 evidence](../etc/evidence/t519-s9.md#p15-final-l5).
-
-P16 L2 129.292 s and L4 137.950 s passed coverage but exceeded budget.
-
-P17 WOW 19/19 passed in 116.230 s including the isolated launcher and cleanup.
-
-P18 L4 passed 6/6 in 119.065 s including preparation and cleanup.
-
-P19 L1 19/19 in 117.468 s and L3 2/2 in 60.864 s. L0 passed but missed its target at 84.382 s.
-
-P20 L5 passed 4/4 in 220.048 s. The 180 s stretch and combined budget remain open.
-
-P21 One shared four-slot queue. Large 67/68 in 646.770 s. Win95 Prompt B failed, L4 and the total budget remain open. Next S10 audits the seventeen Host groups before S11 reconciliation.
+[Owner closed S9](../etc/evidence/t519-s9.md) with defects at 4e9e910946.
+Large passed
+67/68 in 646.770 s. L4 took 141.625 s. L5 took 260.880 s and failed
+Win95 Prompt B on EXIT, also reproduced alone. The publication was
+rolled back. Neither the failure nor the timing overruns are waived
+for future acceptance.
 
 ## S8 Closure Record
 
