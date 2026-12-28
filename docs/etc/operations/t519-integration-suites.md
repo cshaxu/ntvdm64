@@ -325,3 +325,37 @@ Never schedule both owners. Maintain one L1 selector and scheduler.
 
 Reconcile the L1 inventory against these outcomes and requalify L0 and
 the combined prefix before advancing. Keep delivery checks visible.
+
+## S12 Win16 journeys
+
+P2 starts with an empty design budget. Numbers are proposed additional
+root lifetimes. Charge each shared start once. Separate executable
+invocations inside a lifetime still count. The order below tracks design
+and review. The scheduler releases ready work by dependencies in four
+shared slots. Keep private desktops and the existing L2 selector.
+
+| Step | User outcome | Roots | Candidate sources to reconcile |
+|---|---|---:|---|
+| 1 | Open WINMINE, flag, reset, uncover, verify visible board | 1 | wow-frontiers, wow-window-lifetime |
+| 2 | Drag a card and change SOL options in the live desktop | 0 | wow-sol-options, wow-bitmap, wow-frontiers |
+| 3 | Edit WRITE, use clipboard and font, save, close and reopen the document | 0 | wow-frontiers, wow-controls, wow-guest-controls, guest-lfn |
+| 4 | Switch among live applications and close a sibling while another responds | 0 | wow-window-borrow, wow-window-lifetime, wow-routing |
+| 5 | Start an independent VM and prove separate ownership | 1 | wow-forcedos, wow-routing, native-monitor |
+| 6 | Launch across Win16 and native boundaries in both directions and exchange data | 2 | mixed-batch-hooks, wow-messages, wow-dde, wow-ole-descriptors, wow-native-launch, native-worker |
+| 7 | Play audio and use normal files during a live session | 0 | guest-audio, guest-lfn |
+| 8 | Lose a client or worker, observe survivors and successfully restart | 2 | nested-recovery, native-monitor, native-worker, wow-dde |
+
+Initial limits for engineering estimates are six roots, eight NTVDM,
+twenty RUN16, twenty-five observer launches and two hundred processes
+overall. Before increasing a budget, name the distinct observable outcome
+and why an existing session cannot provide it. Verify VM reuse by PID.
+A zero does not waive any operation. Do not count a timeout as evidence
+of successful interaction.
+
+P3 checks actual L0 witnesses and L1 overlap for all nineteen owners.
+P4 defines the shared harness and measurement. P5 through P12 implement
+the rows in order. P13 reconciles process costs and remaining assertions.
+P14 checks the prefix and standalone gates. Replace each old owner once
+its unique checks have a verified home. Never schedule two owners for
+one check. Preserve live session, loss, architecture and isolation
+differences that a unit assertion cannot exercise.

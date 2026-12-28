@@ -8,10 +8,10 @@
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T519 S12 P1, Ordinary |
+| Identifier Mode | Numeric T519 S12 P2, Ordinary |
 | Candidate Proposal | [Suites](../proposals/proposal-integration-suites-001.md) |
 | Admission And Approval | Owner approved continuous S11–S16. Requalify from L0, stopping at the earliest failing, over-budget or regressed tier. |
-| Objective | Review L2 execution owners, remove redundant preparation and verify standalone and combined timings on private desktops. |
+| Objective | Design L2 from normal Win16 journeys with a 30 s full-command stretch goal. Audit each displaced assertion before replacing its owner. |
 | Non-goals | No wholesale migration of host processes to L0 or L1, production changes, reduced fault coverage or increased concurrency. |
 | Reference Baseline | S11 P70, 22.601 s L0 and 26.700 s L1 standalone. |
 | Files And ABI Surface | Test registry, fixtures, selectors, build graph, timing reports and rules. No product ABI changes. |
