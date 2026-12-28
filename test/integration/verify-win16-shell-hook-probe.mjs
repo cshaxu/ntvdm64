@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync, privateDesktop } from '../support/integration-process.mjs';
+import { recordProbeTools } from './observation/win16-inputs.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -21,10 +22,10 @@ for (let index = 0; index < argv.length; index++) {
         flags.add(flag);
     } else opts.push(arg, argv[++index]);
 }
-const { PackageRoot, Observer, BuildRoot, Case = 'hook', ClipboardFormat, DebugObserver, ProviderBuildRoot,
+const { PackageRoot, Observer, BuildRoot, Case = 'hook', ClipboardFormat, DebugObserver, ProviderBuildRoot, LaneTools,
     OpticalDrive = '5', ExpectedOpticalFrames = '0', Node = process.execPath } = fixtureOptions(
     ['PackageRoot', 'Observer', 'BuildRoot'], ['Case', 'ClipboardFormat', 'DebugObserver', 'ProviderBuildRoot',
-        'OpticalDrive', 'ExpectedOpticalFrames', 'CompilerEnvironment', 'Node'], opts);
+        'OpticalDrive', 'ExpectedOpticalFrames', 'CompilerEnvironment', 'Node', 'LaneTools'], opts);
 const kind = Case.toLowerCase(), clip = Number(ClipboardFormat ?? 15), drive = Number(OpticalDrive);
 const frames = Number(ExpectedOpticalFrames);
 const leave = flags.has('LeaveHookInstalled'), ole = flags.has('OleRoundtrip'), noMedia = flags.has('OpticalNoMedia');
@@ -96,17 +97,11 @@ async function run(kind, clip, ole, destination) {
     };
     requirePrivateDesktop(observer, out('environment.txt'));
     try {
-        const token = await own('token', 'whoami.exe', ['/groups', '/fo', 'csv', '/nh'], 15000);
-        const integrity = /\bS-1-16-\d+\b/.exec(fs.readFileSync(out('token.out'), 'utf8'))?.[0];
-        assert(token.exit === 0 && integrity === 'S-1-16-8192', 'Require desktop-capable medium token');
         const runner = fileURLToPath(import.meta.url);
-        writeJson(out('runner-context.json'), { pid: process.pid, host: process.execPath, integrity, script_sha256: hashFile(runner) });
+        const assembler = recordProbeTools(root, LaneTools);
         if (!built.size) await prepareBuildEnvironments(['x86', 'x64']);
         await compile('assemble', 'x86', 'win16-shell-probes');
         await compile('environment-build', 'x64', 'logon-environment');
-        const nasm = await own('assembler', 'where.exe', ['nasm.exe'], 10000);
-        assert.equal(nasm.exit, 0, 'NASM path unavailable');
-        const assembler = fs.readFileSync(out('assembler.out'), 'utf8').split(/\r?\n/)[0];
         copy(path.join(cache, selected), out(program));
         recordInputs(out('inputs.csv'), [fixture(source), runner, observer, assembler, out(program), environment, fixture('logon-environment.mjs')]);
         const testFiles = [out(program)], nativePeers = [];

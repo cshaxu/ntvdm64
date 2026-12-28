@@ -1,4 +1,5 @@
 import { machine } from '../support/pe-image.mjs';
+import { withTestInputEvent } from './observation/test-input-event.mjs';
 import assert from 'node:assert/strict';
 import { spawnSync, privateDesktop } from '../support/integration-process.mjs';
 import fs from 'node:fs';
@@ -72,7 +73,8 @@ const results = await withPhysicalRuntimeStage(RuntimeRoot, observer, async (roo
             retirePhysicalRuntimeUsers(stage, observer);
         }
     }
-    if (reader && Scope !== 'dos') results.push(await verifyWinMine(root, bin, run16, cmd, env));
+    if (reader && Scope !== 'dos') results.push(await withTestInputEvent(observer,
+        gate => verifyWinMine(root, bin, run16, cmd, env, gate)));
     for (const { name, sha256 } of inputs) assert.equal(hashFile(path.join(bin, name)), sha256, 'Runtime binary changed: ' + name);
     return results;
 }, { retireOwnedUsers: true });
@@ -93,7 +95,7 @@ function readObservation(name, receipt) {
     return { record, screen: fs.readFileSync(report + '.console.txt', 'utf8') };
 }
 
-async function verifyWinMine(root, bin, run16, cmd, env) {
+async function verifyWinMine(root, bin, run16, cmd, env, gate) {
     const report = path.join(out, 'winmine-windows.txt');
     const pattern = /^window=\S+ class=Minesweeper visible=1 text=Minesweeper\r?$|^window-utf16=\S+ visible=1 class=(626B96F7|00C900A800C000D7|004D0069006E00650073007700650065007000650072) text=\1\r?$/m;
     const controller = new AbortController();
@@ -101,7 +103,7 @@ async function verifyWinMine(root, bin, run16, cmd, env) {
     const target = path.join(root, 'WINMINE.EXE');
     assert(fs.statSync(target).isFile());
     const running = observe(root, run16, cmd, 'winmine', ['/c', target + ' & echo HOOK-WOW-STARTED'],
-        { ...env, MVDM_OBSERVER_POST_EXIT_MS: '5000' }, {
+        { ...env, MVDM_OBSERVER_POST_EXIT_MS: '5000', MVDM_OBSERVER_POST_EXIT_GATE: gate.name }, {
             signal: controller.signal, onSpawn: pid => { observerPid = pid; }
         }).then(receipt => ({ receipt }), error => ({ error })).finally(() => { done = true; });
     try {
@@ -122,7 +124,10 @@ async function verifyWinMine(root, bin, run16, cmd, env) {
                 assert(sample.stdout.toLowerCase().startsWith('pid=' + pid + ' image=' + workerPath + ' alive='),
                     'WOW snapshot did not describe the owned worker');
                 signature = sample.stdout.match(pattern)?.[0].trim();
-                if (signature) break;
+                if (signature) {
+                    await gate.release();
+                    break;
+                }
             }
             await Promise.race([running, delay(200)]);
         }

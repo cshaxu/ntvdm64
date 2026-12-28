@@ -16,6 +16,14 @@ import { buildEnvironment, buildRunnerOptions, prepareBuildEnvironments, cmdLine
 import { headlessRun } from '../build/headless-run.mjs';
 import { packageBinaryRoot, retirePhysicalRuntimeUsers, runtimePackageUsers, verifiedPackageManifest,
     withPhysicalRuntimeStage } from '../../test/integration/observation/runtime-package.mjs';
+const gateLimit = Number(process.env.NTVDM_GATE_LIMIT ?? 4);
+assert(Number.isInteger(gateLimit) && gateLimit >= 1 && gateLimit <= 4, 'Suite requires 1..4 slots');
+// Bootstrap the desktop fixture with the same two build environments as
+// the isolated verifier. Only the builder receives live compiler variables.
+if (!process.env.NTVDM_SUITE_DESKTOP) {
+    const prepared = await buildRunnerOptions(Math.min(2, gateLimit));
+    ensureDesktop(true, await buildEnvironment('x64'), prepared.env);
+}
 ensureDesktop(true);
 const witness = headlessRun(path.join(repo, 'build/.ninja/fixtures-x64/suite-desktop.exe'), ['--verify'], 10000);
 execFileSync(witness.executable, witness.args);
@@ -35,8 +43,6 @@ for (const opt of ['PrepareDelivery', 'XpGuestMedia', 'FullDeadlines', 'WindowOw
 const skipUnits = options.SkipUnitTests === '1';
 assert(!skipUnits || Suite === 'Full', 'Skipping units requires the Full integration suite');
 const xp = options.XpGuestMedia ?? '0';
-const gateLimit = Number(process.env.NTVDM_GATE_LIMIT ?? 4);
-assert(Number.isInteger(gateLimit) && gateLimit >= 1 && gateLimit <= 4, 'Suite requires 1..4 slots');
 const leases = [];
 const fullDeadlines = options.FullDeadlines ?? '0';
 const windowOwned = options.WindowOwnedConsole ?? '0';
@@ -772,13 +778,13 @@ async function runGuestControls(gate) {
 async function runWowControls(gate) {
     if (Suite !== 'Full') return;
     await gate('wow-guest-controls', async lease => {
-        await lease(() => node(integration + 'verify-wow-guest-api.mjs', [
+        await join([lease(() => node(integration + 'verify-wow-guest-api.mjs', [
             ...sourceArgs, '--case', 'all', '--output-root', report('wow-guest-controls')
-        ], { timeout: 900000 }), 'api');
-        await join(['ui', 'services'].map(lane => lease(() => node(integration + 'verify-wow-additional.mjs', [
+        ], { timeout: 900000 }), 'api', 1, 12),
+        ...['ui', 'services'].map(lane => lease(() => node(integration + 'verify-wow-additional.mjs', [
             ...sourceArgs, '--lane', lane, '--build-root', report('wow-additional-' + lane), '--windows-root', systemFile('31', ''),
             '--provider-build-root', path.join(build, '.ninja/msvc-x86-release/wow32')
-        ], { timeout: 900000 }, 'x64'), lane, 1, 72)));
+        ], { timeout: 900000 }, 'x64'), lane, 1, 72))]);
     }, { group: true, priority: 86 });
 }
 
@@ -788,7 +794,7 @@ async function runWowGates(gate) {
         gate('wow-messages', () => node(integration + 'verify-wow-external-native.mjs', [
             ...sourceArgs, '--manifest-path', path.join(sourceRuntime, 'product-system32-manifest.json'),
             '--build-root', report('wow-messages')
-        ], { timeout: 3600000 }, 'x64')),
+        ], { timeout: 3600000 }, 'x64'), { priority: 30 }),
         gate('wow-dde', async () => {
             for (const loss of [false, true]) await node(integration + 'verify-win16-message-probe.mjs', [
                 ...sourceArgs, '--thread-client-view', '--structured-payloads', '--classic-dde',
@@ -801,7 +807,7 @@ async function runWowGates(gate) {
                 '--case', name, '--self-callback-control', String(self), '--window-word-control', String(words),
                 '--build-root', report(`wow-ddeml-${name}-${self}-${words}`)
             ], {}, 'x64');
-        }),
+        }, { priority: 20 }),
         gate('wow-window-lifetime', async () => {
             await node(integration + 'observation/verify-wow-creation-boundaries.mjs', [
                 '--case', 'all', '--build-root', report('wow-creation')

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import path from 'node:path';
+import { probeTools } from './observation/win16-inputs.mjs';
 import { fixtureOptions, freshEvidence, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
 
 const { PackageRoot, Observer, BuildRoot, WindowsRoot, ProviderBuildRoot, Lane } =
@@ -47,10 +48,13 @@ for (const name of ['cbt', 'dialog', 'shared', 'separate'])
 // probes serial, overlap independent timer, service and idle witnesses only.
 const services = new Set(['win16-service-probes', 'win16-multimedia-timer-probe', 'wow-idle-shared']);
 const rows = [];
+let tools;
 try {
     for (const { name, script, args, outputOption } of plan) {
         if (services.has(script) !== (Lane === 'services')) continue;
         const stdout = path.join(out, name + '.log');
+        if (script === 'win16-shell-hook-probe' || script === 'win16-multimedia-timer-probe')
+            args.push('--lane-tools', tools ??= JSON.stringify(probeTools()));
         const result = await runOwned(process.execPath, [
             path.join(repo, 'test/integration/verify-' + script + '.mjs'),
             '--package-root', PackageRoot, '--observer', Observer, outputOption, path.join(out, name), ...args

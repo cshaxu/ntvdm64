@@ -1,14 +1,15 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { spawnSync, privateDesktop } from '../support/integration-process.mjs';
+import { privateDesktop } from '../support/integration-process.mjs';
+import { recordProbeTools } from './observation/win16-inputs.mjs';
 import { fileURLToPath } from 'node:url';
 import { buildFixture, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
 import { logonEnvironmentVariables } from './observation/logon-environment.mjs';
 import { requirePrivateDesktop, saveRuntimeManifest, withPhysicalRuntimeStage } from './observation/runtime-package.mjs';
 
 const flags = ['LoadOnly', 'MciOle', 'OleServer', 'AppLocalMmsystem', 'NoTimer', 'UserTimer'];
-const options = fixtureOptions(['PackageRoot', 'Observer', 'BuildRoot'], [...flags, 'DebugObserver']);
+const options = fixtureOptions(['PackageRoot', 'Observer', 'BuildRoot'], [...flags, 'DebugObserver', 'LaneTools']);
 for (const flag of flags) assert(options[flag] === undefined || ['0', '1'].includes(options[flag]), flag + ' requires 0 or 1');
 const [loadOnly, mciOle, oleServer, appLocal, noTimer, userTimer] = flags.map(flag => options[flag] === '1');
 assert(!userTimer || !flags.slice(0, -1).some(flag => options[flag] === '1'), 'USER timer is a separate mode');
@@ -70,21 +71,12 @@ function checkMultimedia(bytes, runtime, binary) {
 }
 try {
     requirePrivateDesktop(observer, pathAt('environment.txt'));
-    const token = await runOwned(path.join(process.env.SystemRoot, 'System32/whoami.exe'), ['/groups', '/fo', 'csv', '/nh'],
-        { stdout: pathAt('token.out'), stderr: pathAt('token.err'), timeout: 15000 });
-    assert.equal(token.exit, 0);
-    const integrity = /S-1-16-\d+/.exec(fs.readFileSync(pathAt('token.out'), 'utf8'))?.[0];
-    assert.equal(integrity, 'S-1-16-8192', 'Require desktop-capable medium token');
-    writeJson(pathAt('runner-context.json'), { pid: process.pid, host: process.execPath, integrity });
+    const assembler = recordProbeTools(root, options.LaneTools);
     for (const [arch, target] of [['x86', 'win16-probes'], ['x64', 'logon-environment']]) {
         const build = await buildFixture([arch, target], { stdout: pathAt(target + '.log'), stderr: pathAt(target + '.err') });
         writeJson(pathAt(target + '.process.json'), build);
         assert.equal(build.exit, 0, target + ' build failed');
     }
-    const where = spawnSync(path.join(process.env.SystemRoot, 'System32/where.exe'), ['nasm.exe'],
-        { encoding: 'utf8', timeout: 5000 });
-    assert.equal(where.status, 0, 'NASM identity unavailable');
-    const assembler = where.stdout.trim().split(/\r?\n/)[0];
     const cache = path.join(repo, 'build/.ninja/fixtures-x86/guest-probes/win16');
     fs.copyFileSync(path.join(cache, variant + '.EXE'), pathAt(probe + '.EXE'));
     const input = [path.join(observation, userTimer ? 'win16_timer_probe.asm' : 'win16_multimedia_timer_probe.asm'),

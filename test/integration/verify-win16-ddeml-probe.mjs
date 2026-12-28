@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
-import { execFileSync, privateDesktop } from '../support/integration-process.mjs';
+import { privateDesktop } from '../support/integration-process.mjs';
+import { copyProbeInputs, recordProbeTools } from './observation/win16-inputs.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildFixture, cmdLine, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
+import { buildFixture, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
 import { saveRuntimeManifest, withPhysicalRuntimeStage } from './observation/runtime-package.mjs';
 import { logonEnvironmentVariables } from './observation/logon-environment.mjs';
 
@@ -23,7 +24,6 @@ const observer = fs.realpathSync(Observer);
 assert.equal(hashFile(dll), expectedHash, 'Original DDEML input differs');
 const out = freshEvidence('BuildRoot', ['--build-root', BuildRoot]);
 const file = name => path.join(out, name);
-const cmd = process.env.ComSpec || 'cmd.exe';
 const probe = register ? 'DDREG' : 'DDINIT';
 const variant = (words ? 'DDWORD' : probe) + (self ? '-self' : '');
 const prepared = file('prepared');
@@ -39,9 +39,9 @@ function receipt(name, inputs) {
         ['SHA256', hashFile(input), input].map(csv).join(',')), ''].join('\n'));
 }
 
-async function run(name, executable, args, timeout, env, verbatim = false) {
+async function run(name, executable, args, timeout, env) {
     const started = await runOwned(executable, args, {
-        stdout: file(name + '.out'), stderr: file(name + '.err'), timeout, env, windowsVerbatimArguments: verbatim,
+        stdout: file(name + '.out'), stderr: file(name + '.err'), timeout, env,
         onSpawn: pid => writeJson(file(name + '.process.json'), {
             pid, start: new Date().toISOString(), arguments: args, timeoutSeconds: timeout / 1000
         })
@@ -82,16 +82,12 @@ function validate() {
 }
 
 try {
-    await run('token', 'whoami.exe', ['/groups', '/fo', 'csv', '/nh'], 15000);
-    const integrity = /S-1-16-\d+/.exec(fs.readFileSync(file('token.out'), 'utf8'))?.[0];
-    assert.equal(integrity, 'S-1-16-8192', 'Require desktop-capable medium token');
     const script = fileURLToPath(import.meta.url);
-    writeJson(file('runner-context.json'), { pid: process.pid, host: process.execPath, integrity, script_sha256: hashFile(script) });
-    const assembler = execFileSync('where.exe', ['nasm.exe'], { encoding: 'utf8', timeout: 10000 }).split(/\r?\n/)[0];
+    const assembler = recordProbeTools(out);
     const built = await buildFixture(['x86', 'win16-probes'], { stdout: file('assemble.out'), stderr: file('assemble.err') });
     assert.equal(built.exit, 0, 'DDEML guest probe build failed');
-    await run('prepare', cmd, ['/d', '/v:off', '/s', '/c', cmdLine(path.join(repo, 'test/integration/setup/prepare-test-inputs.cmd'),
-        [prepared, path.join(cache, variant + '.EXE'), probe + '.EXE', dll, 'DDEML.DLL'])], 120000, process.env, true);
+    fs.mkdirSync(prepared);
+    copyProbeInputs(prepared, [path.join(cache, variant + '.EXE'), probe + '.EXE', dll, 'DDEML.DLL']);
     receipt('inputs.csv', [source, script, observer, assembler, guestImage, dll]);
     const reader = await buildFixture(['x64', 'logon-environment'], { stdout: file('environment-build.out'), stderr: file('environment-build.err') });
     assert.equal(reader.exit, 0, 'Current-token environment probe build failed');

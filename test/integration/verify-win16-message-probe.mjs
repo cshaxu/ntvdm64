@@ -1,4 +1,5 @@
 import { privateDesktop } from '../support/integration-process.mjs';
+import { copyProbeInputs } from './observation/win16-inputs.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -89,7 +90,7 @@ async function run() {
     await compile('build', 'x86', NativeHost ? 'win16-message-guest' : 'win16-message', String(mask));
     await compile('environment-build', 'x64', 'logon-environment');
     const cache = path.join(repo, 'build/.ninja/fixtures-x86/guest-probes/message', String(mask));
-    const copy = [root, ...['MSGSEND.EXE','MSGRECV.EXE','SEND.lst','RECV.lst'].flatMap(name => [path.join(cache,name),name])];
+    const copy = ['MSGSEND.EXE','MSGRECV.EXE','SEND.lst','RECV.lst'].flatMap(name => [path.join(cache,name),name]);
     const names = ['MSGSEND.EXE','MSGRECV.EXE','MSGHOST.DLL'];
     if (NativeHost) {
         copy.push(stableImage(NativeHost), 'MSGHOST.DLL');
@@ -108,7 +109,7 @@ async function run() {
             externalBits = machine === 0x14c ? 32 : 64;
         }
     } else copy.push(path.join(cache, 'MSGHOST.DLL'), 'MSGHOST.DLL', path.join(cache, 'MSGHOST.lib'), 'MSGHOST.lib');
-    await command('prepare', 'test/integration/setup/prepare-test-inputs.cmd', copy);
+    copyProbeInputs(root, copy);
     recordInputs(out('probe-inputs.csv'), [fixture('win16_message_probe.asm'), fixture('wow_message_peer.c'),
         fileURLToPath(import.meta.url), ...names.slice(0,3).map(out)]);
     if (reply) recordInputs(out('reply-source-inputs.csv'), [fixture('wow_reply_payload_lifetime.h'), fixture('verify-wow-reply-payload.mjs')]);
