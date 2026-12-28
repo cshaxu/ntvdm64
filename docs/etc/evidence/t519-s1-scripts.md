@@ -266,7 +266,7 @@ f157be230b 下逐目录列出 test/integration 中的 373 个受控脚本文件�
 | [build-guest.cmd](../../../test/integration/private-drives/build-guest.cmd) | 配套 |  |
 | `03b1253c4c:test/integration/private-drives/build-native-launch.cmd` | 配套 |  |
 | [build-native-pair.cmd](../../../test/integration/private-drives/build-native-pair.cmd) | 配套 |  |
-| [build-nested-map.cmd](../../../test/integration/private-drives/build-nested-map.cmd) | 配套 |  |
+| `build-nested-map.cmd`（已退役，见 [NESTCHK.COM 源码](../../../src/addon/test/private-drives/nested-map.asm)） | 配套 |  |
 | [build-niddb-drives.cmd](../../../test/integration/private-drives/build-niddb-drives.cmd) | 配套 |  |
 | [build-niddb-selector.cmd](../../../test/integration/private-drives/build-niddb-selector.cmd) | 配套 |  |
 | [build-ordered-command.cmd](../../../test/integration/private-drives/build-ordered-command.cmd) | 配套 |  |
