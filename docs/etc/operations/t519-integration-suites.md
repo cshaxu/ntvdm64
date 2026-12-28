@@ -280,3 +280,26 @@ Reconcile manifests, prerequisites, scheduling, reports and architecture
 rules. Test standalone, combined and Large selection parity and prevent
 reintroduction of a separate Host tier. Report builds, starts, slot
 seconds and elapsed cost per group under the existing S9 limits.
+
+## S11 ordered user journeys
+
+Work in the following order. Each packet records the previous entry points,
+observable outcomes, launch boundaries and measured cost. The order governs
+review and commits. Runtime dispatch still uses the shared four slots, real
+dependencies and isolated desktops. Do not introduce scenario dependencies
+solely to force this order. Attach unusual checks to the normal journey
+when possible. Identify any unmatched behavior before retiring a fixture.
+
+| Packet | User journey | Observable outcomes |
+| --- | --- | --- |
+| P47 | Start COMMAND.COM | Working directory, inherited environment, keyboard echo, display, command recovery and exit |
+| P48 | Use MEM and EDIT | Memory report, file contents, keyboard and mouse input, restored screen |
+| P49 | Run batch files | Arguments, redirected streams, pipes, nested calls and error levels |
+| P50 | Call Windows programs from DOS and return | Parent and child tasks, shared display and completion |
+| P51 | Run large DOS programs | DPMI execution and memory lifetime, XMS and EMS use |
+| P52 | Play a graphical game | VGA frame, audio, input and text restoration |
+| P53 | Use concurrent DOS sessions | Instance identity, independent exit and cleanup |
+| P54 | Interrupt a program | Close, loss, recovery and continued use |
+
+Reconcile the L1 inventory against these outcomes and requalify L0 and
+the combined prefix before advancing. Keep delivery checks visible.

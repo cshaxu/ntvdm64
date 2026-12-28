@@ -21,9 +21,9 @@ const results = [];
 // Every launch retires its own processes before the next case, including
 // the expected Caps rejection. Only the immutable package is shared.
 await withPhysicalRuntimeStage(RuntimeRoot, observer, async root => {
-    function observe(prefix, name, options = env, ExpectCapsRejection = false) {
+    function observe(prefix, name) {
         return verifyCommandExitStatus({ Observer: observer, PackageRoot: root, LogRoot: out,
-            LogPrefix: prefix, Cases: name, ExpectCapsRejection, env: options, ManifestPath: path.join(out, prefix + '.manifest.json') });
+            LogPrefix: prefix, Cases: name, env, ManifestPath: path.join(out, prefix + '.manifest.json') });
     }
     if (Case === 'cold-start') {
         for (let iteration = 1; iteration <= iterations; ++iteration) {
@@ -71,27 +71,7 @@ await withPhysicalRuntimeStage(RuntimeRoot, observer, async root => {
         Object.assign(env, { MVDM_OBSERVER_WINDOW_INPUT: '1', MVDM_OBSERVER_MILESTONE_INPUT: '1' });
         delete env.MVDM_OBSERVER_SHORT_HISTORY;
         delete env.MVDM_OBSERVER_WINDOW_CAPS_DIAGNOSTIC;
-        for (const mode of ['caps-negative', 'normal']) {
-            const negative = mode === 'caps-negative';
-            const options = { ...env };
-            if (negative) options.MVDM_OBSERVER_WINDOW_CAPS_DIAGNOSTIC = '1';
-            await observe(mode, 'native-zero', options, negative);
-            const report = path.join(out, mode + '-native-zero.txt');
-            const record = fs.readFileSync(report, 'utf8');
-            const screen = fs.readFileSync(report + '.console.txt', 'utf8');
-            if (negative) {
-                assert(/^timeout-ms=20000\r?$/m.test(record) && /^scripted-console-input=failed\r?$/m.test(record) &&
-                    /^milestone-input=1 milestone-waits=1 /m.test(record) &&
-                    /^window-key-message-count=6 window-enter-count=0\r?$/m.test(record) &&
-                    /^window-key-failure=none error=0 /m.test(record) &&
-                    /^\[\d+\] [A-Za-z]:\\[^>\r\n]*>VER\s*$/m.test(screen), 'Wrong Caps was accepted before Enter');
-            } else {
-                assert(/^window-key-message-count=\d+ window-enter-count=2\r?$/m.test(record) &&
-                    /^scripted-console-input=delivered\r?$/m.test(record), 'Normal Window input did not produce two Enter events');
-            }
-            results.push({ mode, report, enterEvents: negative ? 0 : 2, input: negative ? 'rejected' : 'delivered' });
-            console.log('PASS ' + mode + ' Window input');
-        }
+        results.push(...await observe('window', 'caps-negative,native-zero'));
     }
 }, { retireOwnedUsers: true });
 writeJson(path.join(out, 'results.json'), results);

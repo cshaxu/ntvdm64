@@ -79,6 +79,8 @@ const retained = prior ? passedGates(JSON.parse(text(prior)), contract, previous
 const timings = [...retained.values()];
 const schedule = dispatch(planned, retained);
 const { wants } = schedule;
+const windowStartupRecovery = Suite === 'Full' && windowOwned !== '1' && InputPolicy === 'Observed' &&
+    planned.has('dos-command-window') && planned.has('dos-recovery');
 const needGuest = wants('dos-command-console', 'dos-batch', 'dos-recovery', 'keyb-tsr-exit');
 const needVersions = wants('dos-instances');
 const { controls, needMonitor } = controlPlan(wants);
@@ -549,8 +551,7 @@ async function runProductGates(gate, runtime, binary, controlled) {
             if (InputPolicy === 'Observed') env.MVDM_OBSERVER_MILESTONE_INPUT = '1';
             return node('test/integration/Verify-CommandExitStatus.mjs', [
                 ...observerArgs, '--package-root', runtime, '--process-package-root', runtime, '--log-root', log, '--log-prefix', name,
-                ...(mode === 'Window' && windowOwned !== '1' && InputPolicy === 'Observed' &&
-                    planned.has('dos-recovery') ? ['--window-recovery', '1'] : []),
+                ...(mode === 'Window' && windowStartupRecovery ? ['--window-recovery', '1'] : []),
                 '--xp-guest-media', xp, ...(mode === 'Window' ? [] : ['--guest-fixture-path', guestFixture])
             ], { env, timeout: 480000 });
         }, { resource: 'product-runtime' });
@@ -671,7 +672,7 @@ async function runIndependentControlGates(gate, stage, binary, controlled) {
                     ...observerArgs, '--runtime-root', sourceRuntime, '--report-prefix', report('native-chain'),
                     '--case', 'native-native-dos', '--native-machine', 'AMD64'
                 ]),
-                window: observe('window-input')
+                ...(!windowStartupRecovery && { window: observe('window-input') })
             });
         }, { group: true })]);
         function controller(cases, prefix) {

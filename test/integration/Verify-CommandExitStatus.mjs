@@ -27,6 +27,7 @@ function commandCases(root, banner) {
     const invokeNative = file => ['COMMAND.COM', '/c', 'cmd', '/c', test(file)];
     return [
         { name: 'empty', text: 'exit\r', code: 0, markers: [banner], count: 1 },
+        { name: 'caps-negative', supplemental: true, text: 'ver\rexit\r', code: 'input-rejected' },
         { name: 'native-zero', text: 'ver\rexit\r', code: 0, markers: [nativeVer] },
         { name: 'missing', text: 'missing\rver\rexit\r', code: 0, markers: [resolutionFailure, nativeVer], expectedGuestError: true },
         { name: 'native-seven', args: invokeNative('D7.CMD'), code: 0, markers: ['S10_DIRECT_SEVEN'] },
@@ -36,7 +37,9 @@ function commandCases(root, banner) {
         { name: 'native-streams', args: invokeNative('STREAM.CMD'), code: 0,
             markers: ['S10_STDOUT', 'S10_STDERR', 'S10_EOF', 'S10_AFTER_READ'] },
         { name: 'mem', text: 'mem\rexit\r', code: 1, markers: [mem] },
-        { name: 'nested-empty', text: 'command\rexit\rexit\r', lineDelay: 1000, code: 1, markers: [banner], count: 2 },
+        // Keep the cold missing-command path independent of DOS built-ins.
+        { name: 'nested-empty', text: 'cd\recho %project%\rcommand\rexit\rexit\r', lineDelay: 1000,
+            variables: { PROJECT: 'DOSWORK' }, exact: [root, 'DOSWORK'], code: 1, markers: [banner], count: 2 },
         // After both nested shells return, exercise two consecutive MEMs in the
         // root shell. The separate single-MEM case still covers a cold exit.
         { name: 'nested-mem', text: 'command\rcommand\rmem\rexit\rmem\rexit\rmem\rmem\rexit\r', lineDelay: 1000,
@@ -144,6 +147,12 @@ function checkResult(caseData, report, window, timeout, graphicsHandshake) {
     if (caseData.code === 'input-rejected') {
         assert.equal(fields.result, 'input-rejected', 'Expected a live prompt with a rejected echo');
         assert.equal(fields.exit, '0x000004c7', 'Expected observer cancellation after rejection');
+        assert(window && fields['timeout-ms'] === '20000' && input === 'failed' &&
+            /^1 milestone-waits=1 /.test(fields['milestone-input']) &&
+            fields['window-key-message-count'] === '6 window-enter-count=0' &&
+            /^none error=0 /.test(fields['window-key-failure']) &&
+            /^\[\d+\] [A-Za-z]:\\[^>\r\n]*>VER\s*$/m.test(readText(report + '.console.txt')),
+            'Wrong Caps was accepted before Enter');
         return fields.result;
     }
     if (fields.result === 'timeout') {
@@ -234,7 +243,7 @@ async function runCaseObserver(observer, args, options, root, binary, report, ca
 }
 
 export async function verifyCommandExitStatus({ WindowRecovery, Observer, PackageRoot, ProcessPackageRoot, LogRoot, LogPrefix,
-    Cases, ExpectCapsRejection = false, GuestFixturePath, VideoGuestFixturePath, NativeSurvivorFixture, FrontendObserver, ManifestPath, ObservationTimeoutMs = '20000', XpGuestMedia = '0', env = process.env }) {
+    Cases, GuestFixturePath, VideoGuestFixturePath, NativeSurvivorFixture, FrontendObserver, ManifestPath, ObservationTimeoutMs = '20000', XpGuestMedia = '0', env = process.env }) {
     assert.match(LogPrefix, /^[a-z0-9-]+$/i, 'Invalid report prefix');
     const timeout = Number(ObservationTimeoutMs);
     assert(Number.isInteger(timeout) && timeout >= 1000 && timeout <= 60000, 'Invalid observation timeout');
@@ -293,12 +302,8 @@ export async function verifyCommandExitStatus({ WindowRecovery, Observer, Packag
         const inputs = { ...fixtures, 'MEM2.CMD': '@run16 MEM.EXE\r\n@run16 MEM.EXE\r\n', ...extra, ...(program ? { 'G7.COM': program } : {}) };
         // Without injected input the observer never switches to Window.
         const selected = commandCases(root, banner).filter(item => selection ? selection.includes(item.name) :
-            !item.supplemental && (!window || item.text || item.edit) &&
-            !(WindowRecovery === '1' && item.name === 'native-zero'));
-        if (ExpectCapsRejection) {
-            assert(window && Cases === 'native-zero');
-            selected[0].code = 'input-rejected';
-        }
+            item.name === 'caps-negative' ? window && WindowRecovery === '1' :
+            !item.supplemental && (!window || item.text || item.edit));
         try {
             for (const [file, bytes] of Object.entries(inputs)) {
                 const destination = path.join(tests, file);
@@ -318,8 +323,10 @@ export async function verifyCommandExitStatus({ WindowRecovery, Observer, Packag
                 if (caseData.edit) args.push('--observe-console-edit-return');
                 const budget = Math.max(caseData.timeout ?? 0, timeout);
                 args.push('--observation-timeout-ms', String(budget));
-                const childEnv = { ...env, PATH: stageBinary + ';' + path.join(process.env.SystemRoot, 'System32'),
+                const childEnv = { ...env, ...caseData.variables, PATH: stageBinary + ';' + path.join(process.env.SystemRoot, 'System32'),
                     MVDM_OBSERVER_INITIAL_GEOMETRY: '80,30' };
+                if (caseData.name === 'caps-negative') childEnv.MVDM_OBSERVER_WINDOW_CAPS_DIAGNOSTIC = '1';
+                else delete childEnv.MVDM_OBSERVER_WINDOW_CAPS_DIAGNOSTIC;
                 if (caseData.legacyBrokerTrace) childEnv.MVDM_BASESRV_TRACE_PATH = report + '.broker.log';
                 if (process.env.NTVDM_TRACE_ENTRY === 'images') childEnv.MVDM_OBSERVER_PERFORMANCE = '1';
                 if (!window && !graphics) delete childEnv.MVDM_OBSERVER_PRIVATE_DESKTOP;
