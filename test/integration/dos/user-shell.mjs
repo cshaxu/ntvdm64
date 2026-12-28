@@ -17,23 +17,31 @@ export async function runShellSession(root, bin, observer, out, retire) {
         env.PROJECT = 'DOSWORK';
         env.MVDM_OBSERVER_MILESTONE_INPUT = '1';
         if (surface === 'window') Object.assign(env, privateDesktop, { MVDM_OBSERVER_WINDOW_INPUT: '1' });
+        const document = surface + '.txt';
+        const file = path.join(root, document);
+        fs.writeFileSync(file, 'original\r\n', { flag: 'wx' });
         const begin = Date.now();
         const result = await runOwned(observer, [path.join(bin, 'run16.exe'), root, report, 'COMMAND.COM',
-            '--observe-console-input-text', [...commands, 'exit', ''].join('\r'), '--observation-timeout-ms', '20000'],
+            '--observe-console-input-text', [...commands, ''].join('\r'), '--edit-document', document,
+            '--observation-timeout-ms', '20000'],
             { cwd: root, env, timeout: 55000, stdout: report + '.out', stderr: report + '.err' });
-        assert.equal(result.exit, 0, surface);
+        assert.equal(result.exit, 0, surface + ' ' + read(report + '.err').slice(-2000));
+        assert.equal(read(file), 'notesoriginal\r\n', read(report + '.err').slice(-2200));
+        const final = read(report + '.console.txt');
+        assert.match(final, /bytes total/i);
+        assert.match(final, />exit\b/i);
         const receipt = read(report);
         assert.match(receipt, /^result=exited\r?$/m);
         assert.match(receipt, /^scripted-console-input=delivered\b/m);
         assert.equal(Number(/^exit=(0x[0-9a-f]+)/im.exec(receipt)?.[1]), status);
         const keys = /^window-key-message-count=(\d+) window-enter-count=(\d+)/m.exec(receipt);
         assert.equal(Number(keys[1]) > 0, surface === 'window');
-        assert.equal(Number(keys[2]), surface === 'window' ? commands.length + 1 : 0);
+        assert.equal(Number(keys[2]), surface === 'window' ? commands.length + 4 : 0);
         assert.match(receipt, /^window-key-failure=none error=0 /m);
         starts.push({ surface, root, begin, ms: Date.now() - begin, pid: Number(/^pid=(\d+)/m.exec(receipt)[1]) });
         writeJson(path.join(out, 'starts.json'), starts);
         console.log('COMMAND session', JSON.stringify(starts.at(-1)));
-        const screen = read(report + '.console.txt').replace(/^\[\d+\] ?/gm, '').replace(/\r/g, '');
+        const screen = read(report + '.shell.console.txt').replace(/^\[\d+\] ?/gm, '').replace(/\r/g, '');
         assert(screen.includes(banner));
         return screen;
     }
@@ -42,9 +50,9 @@ export async function runShellSession(root, bin, observer, out, retire) {
     assert(consoleText.split('\n').some(line => line.trimEnd().toLowerCase() === root.toLowerCase()));
     assert.match(consoleText, />echo %project%\s+DOSWORK\s+.*>command\b/i);
     assert.equal(consoleText.split(banner).length, 3);
-    assert.equal(consoleText.match(/>exit\b/gi)?.length, 2);
+    assert.equal(consoleText.match(/>exit\b/gi)?.length, 1);
     await retire();
-    const windowText = await session('window', ['missing', 'ver'], 0);
+    const windowText = await session('window', ['missing', 'ver'], 1);
     assert.match(windowText, />missing\s+'missing' is not recognized as an internal or external command[^]*>ver\s+Microsoft Windows \[Version/i);
     assert.equal(windowText.match(/is not recognized/gi)?.length, 1);
 }

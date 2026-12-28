@@ -3031,6 +3031,56 @@ static int retirement_batch(const char *id, const char *root)
     return ferror(stdin) || ferror(stdout);
 }
 
+static BOOL edit_document(HANDLE input, HANDLE output, const char *report, const char *document)
+{
+    char path[MAX_PATH], command[64];
+    INPUT_RECORD alt[2] = {0};
+    DWORD written;
+    if (!wait_input_milestone(output, "", NULL, NULL, FALSE)) return FALSE;
+    snprintf(path, sizeof(path), "%s.shell", report);
+    write_console_snapshot(output, path);
+    snprintf(command, sizeof(command), "edit.com %s\r", document);
+    if (!write_console_input_text(input, command, 1, output, NULL) ||
+        !wait_input_milestone(output, NULL, "original", NULL, FALSE)) return FALSE;
+    ULONGLONG ready = GetTickCount64();
+    if (!write_console_input_text(input, "notes", 0, output, NULL) ||
+        !wait_input_milestone(output, NULL, "notesoriginal", NULL, FALSE)) return FALSE;
+
+    if (scripted_window_frontend) {
+        alt[0].EventType = KEY_EVENT;
+        alt[0].Event.KeyEvent = (KEY_EVENT_RECORD){TRUE, 1, VK_MENU, 0x38, {0}, NUMLOCK_ON | LEFT_ALT_PRESSED};
+        alt[1] = alt[0];
+        alt[1].Event.KeyEvent.bKeyDown = FALSE;
+        alt[1].Event.KeyEvent.dwControlKeyState = NUMLOCK_ON;
+        if (!write_window_key_records(alt, 2) ||
+            !write_console_input_text(input, "f", 0, output, NULL)) return FALSE;
+    } else {
+        /* One physical click on File. Only EDIT opening the menu proves delivery. */
+        CONSOLE_SCREEN_BUFFER_INFO view;
+        INPUT_RECORD mouse = {0};
+        /* nt_event.c discards the first 110 * (2 + 1) ms after a mode change. */
+        ULONGLONG elapsed = GetTickCount64() - ready;
+        if (elapsed < 350) Sleep((DWORD)(350 - elapsed));
+        if (!GetConsoleScreenBufferInfo(output, &view)) return FALSE;
+        mouse.EventType = MOUSE_EVENT;
+        mouse.Event.MouseEvent.dwMousePosition = (COORD){(SHORT)(view.srWindow.Left + 4), view.srWindow.Top};
+        mouse.Event.MouseEvent.dwEventFlags = MOUSE_MOVED;
+        if (!WriteConsoleInputA(input, &mouse, 1, &written) || written != 1) return FALSE;
+        mouse.Event.MouseEvent.dwEventFlags = 0;
+        mouse.Event.MouseEvent.dwButtonState = FROM_LEFT_1ST_BUTTON_PRESSED;
+        if (!WriteConsoleInputA(input, &mouse, 1, &written) || written != 1) return FALSE;
+        BOOL opened = wait_input_milestone(output, NULL, "Exit", NULL, FALSE);
+        mouse.Event.MouseEvent.dwButtonState = 0;
+        if (!WriteConsoleInputA(input, &mouse, 1, &written) || written != 1 || !opened) return FALSE;
+    }
+    return wait_input_milestone(output, NULL, "Exit", NULL, FALSE) &&
+        write_console_input_text(input, "x", 0, output, NULL) &&
+        wait_input_milestone(output, NULL, "Yes", "Exit", FALSE) &&
+        write_console_input_text(input, "\r", 0, output, NULL) &&
+        wait_input_milestone(output, "", NULL, NULL, FALSE) &&
+        write_console_input_text(input, "mem\rexit\r", 1, output, NULL);
+}
+
 int main(int argc, char **argv)
 {
     command_exit_capture command_capture = {0};
@@ -3052,7 +3102,7 @@ int main(int argc, char **argv)
     char timed_fault_text[256] = { 0 };
     BOOL have_timed_fault_text = FALSE;
     BOOL scripted_console_input = FALSE;
-    BOOL observe_edit_return = FALSE;
+    const char *document = NULL;
     BOOL observe_console_mouse_mode = FALSE;
     BOOL observed_console_mouse_mode = FALSE;
     DWORD observed_console_input_mode = 0u;
@@ -3576,12 +3626,9 @@ int main(int argc, char **argv)
                     scripted_console_line_delay_ms = (DWORD)parsed_timeout_ms;
                     continue;
                 }
-                if (strcmp(argv[argument_index], "--observe-console-edit-return") == 0) {
-                    scripted_console_input = TRUE;
-                    observe_edit_return = TRUE;
-                    scripted_console_input_text = "edit.com\r";
-                    scripted_console_input_sequence = "edit-escape-alt-f-x-mem-exit";
-                    scripted_console_line_delay_ms = 1500;
+                if (strcmp(argv[argument_index], "--edit-document") == 0) {
+                    if (++argument_index >= argc) return 68;
+                    document = argv[argument_index];
                     continue;
                 }
                 if (strcmp(argv[argument_index], "--observe-console-input") == 0) {
@@ -4057,7 +4104,6 @@ managed_close_done: ;
     }
     if(GetEnvironmentVariableA("MVDM_OBSERVER_MOUSE_HOOK",NULL,0) &&
         !GetEnvironmentVariableA("MVDM_OBSERVER_MOUSE_STAGE",NULL,0) &&
-        !GetEnvironmentVariableA("MVDM_OBSERVER_EDIT_MOUSE_BURST",NULL,0) &&
         !window_mouse_probe(argv[1],argv[3],FALSE))report_failed=1;
     {
         char ready_path[MAX_PATH];
@@ -4168,9 +4214,10 @@ managed_close_done: ;
                 scripted_console_input_delivered = console_screen_fingerprint(output,
                     &scripted_console_screen_after_input);
             if (scripted_console_input_delivered) {
-                if (observe_edit_return) record_performance("edit-submit", "edit.com", 0, TRUE);
                 scripted_console_input_delivered = write_console_input_text(input,scripted_console_input_text,
                     scripted_console_line_delay_ms,output,argv[3]);
+                if (scripted_console_input_delivered && document)
+                    scripted_console_input_delivered = edit_document(input, output, argv[3], document);
             }
             if (scripted_console_input_delivered &&
                 GetEnvironmentVariableA("MVDM_OBSERVER_PROMPT_PAIR",NULL,0)) {
@@ -4382,114 +4429,6 @@ managed_close_done: ;
     if (observe_console_mouse_mode) {
         observed_console_mouse_mode = wait_for_console_mouse_mode(input,
             &observed_console_input_mode, OBSERVATION_INPUT_READY_TIMEOUT_MS);
-    }
-    if (observe_edit_return && scripted_console_input_delivered) {
-        INPUT_RECORD menu[4] = {0};
-        DWORD written = 0, key_index;
-        char edit_snapshot[MAX_PATH];
-        /* Window retires the Raw Console. Observe EDIT on the active surface. */
-        BOOL ready;
-        if (scripted_window_frontend) {
-            ready = wait_input_milestone(output, NULL, "Welcome to the MS-DOS Editor", NULL, FALSE);
-        } else {
-            observed_console_mouse_mode = wait_for_console_mouse_mode(input,
-                &observed_console_input_mode, OBSERVATION_INPUT_READY_TIMEOUT_MS);
-            record_performance("edit-mouse-mode", "Console mode only", 0, observed_console_mouse_mode);
-            ready = observed_console_mouse_mode;
-        }
-        if (ready) {
-            snprintf(edit_snapshot, sizeof(edit_snapshot), "%s.edit.txt", argv[3]);
-            write_console_snapshot(output, edit_snapshot);
-            scripted_console_input_delivered = write_console_input_text(input, "\x1b", 0, output, NULL);
-            if (milestone_input) {
-                scripted_console_input_delivered = scripted_console_input_delivered &&
-                    wait_input_milestone(output,NULL,"Untitled","Welcome to",FALSE);
-            } else Sleep(500);
-            if(GetEnvironmentVariableA("MVDM_OBSERVER_EDIT_MOUSE_BURST",NULL,0)) {
-                /* No timer guesses at EDIT readiness; preserve the ordinary
-                 * menu/MEM/completion assertions after the continuous burst.
-                 * The hook ACK proves sink acceptance, not guest consumption. */
-                scripted_console_input_delivered=scripted_console_input_delivered &&
-                    milestone_input && scripted_window_frontend &&
-                    window_mouse_probe(argv[1],argv[3],TRUE);
-            }
-            /* Console edits a new document. Window still exercises clean exit. */
-            if (!scripted_window_frontend) {
-                /* Click File in EDIT's 80-column menu, dismiss it, then
-                 * exercise the independent Alt-F path to save on exit. */
-                INPUT_RECORD click[3] = {0};
-                click[0].EventType = MOUSE_EVENT;
-                click[0].Event.MouseEvent.dwMousePosition.X = 4;
-                click[1] = click[2] = click[0];
-                click[0].Event.MouseEvent.dwEventFlags = MOUSE_MOVED;
-                click[1].Event.MouseEvent.dwButtonState = FROM_LEFT_1ST_BUTTON_PRESSED;
-                scripted_console_input_delivered = scripted_console_input_delivered &&
-                    write_console_input_text(input, "notes", 0, output, NULL) &&
-                    wait_input_milestone(output, NULL, "notes", NULL, FALSE) &&
-                    WriteConsoleInputA(input, click, ARRAYSIZE(click), &written) && written == ARRAYSIZE(click) &&
-                    wait_input_milestone(output, NULL, "Exit", NULL, FALSE) &&
-                    write_console_input_text(input, "\x1b", 0, output, NULL) &&
-                    wait_input_milestone(output, NULL, "notes", "Exit", FALSE);
-            }
-            menu[0].EventType = KEY_EVENT;
-            menu[0].Event.KeyEvent.bKeyDown = TRUE;
-            menu[0].Event.KeyEvent.wRepeatCount = 1;
-            menu[0].Event.KeyEvent.wVirtualKeyCode = VK_MENU;
-            menu[0].Event.KeyEvent.wVirtualScanCode = 0x38;
-            menu[0].Event.KeyEvent.dwControlKeyState = NUMLOCK_ON | LEFT_ALT_PRESSED;
-            menu[1] = menu[0];
-            menu[1].Event.KeyEvent.wVirtualKeyCode = 'F';
-            menu[1].Event.KeyEvent.wVirtualScanCode = 0x21;
-            menu[1].Event.KeyEvent.uChar.AsciiChar = 'f';
-            menu[2] = menu[1];
-            menu[2].Event.KeyEvent.bKeyDown = FALSE;
-            menu[3] = menu[0];
-            menu[3].Event.KeyEvent.bKeyDown = FALSE;
-            menu[3].Event.KeyEvent.dwControlKeyState = NUMLOCK_ON;
-            if(scripted_window_frontend) {
-                /* EDIT advertises bare ALT to activate menus. Tap it, then
-                 * choose File, without fabricating UI-thread chord state.
-                 * Keep the separate Console Alt-F path below. */
-                INPUT_RECORD alt[2]={0};
-                alt[0].EventType=KEY_EVENT;
-                alt[0].Event.KeyEvent.bKeyDown=TRUE;
-                alt[0].Event.KeyEvent.wRepeatCount=1;
-                alt[0].Event.KeyEvent.wVirtualKeyCode=VK_MENU;
-                alt[0].Event.KeyEvent.wVirtualScanCode=0x38;
-                alt[1]=alt[0];alt[1].Event.KeyEvent.bKeyDown=FALSE;
-                scripted_console_input_delivered=scripted_console_input_delivered &&
-                    write_window_key_records(alt,ARRAYSIZE(alt));
-                if (!milestone_input) Sleep(500);
-                scripted_console_input_delivered=scripted_console_input_delivered &&
-                    write_console_input_text(input,"f",0,output,NULL);
-            } else for (key_index = 0; key_index < ARRAYSIZE(menu); ++key_index) {
-                scripted_console_input_delivered = scripted_console_input_delivered &&
-                    WriteConsoleInputA(input, &menu[key_index], 1, &written) && written == 1;
-                if (!milestone_input) Sleep(OBSERVATION_KEY_EVENT_INTERVAL_MS);
-            }
-            if (milestone_input) {
-                /* File menu, not a completed WriteConsoleInput call. */
-                scripted_console_input_delivered = scripted_console_input_delivered &&
-                    wait_input_milestone(output,NULL,"Exit",NULL,FALSE);
-            } else Sleep(500);
-            scripted_console_input_delivered = scripted_console_input_delivered &&
-                write_console_input_text(input, "x", 0, output, NULL);
-            if (!scripted_window_frontend)
-                scripted_console_input_delivered = scripted_console_input_delivered &&
-                    wait_input_milestone(output, NULL, "Yes", "Exit", FALSE) &&
-                    write_console_input_text(input, "\r", 0, output, NULL) &&
-                    wait_input_milestone(output, NULL, "File Name:", "Exit", FALSE) &&
-                    write_console_input_text(input, "notes.txt\r", 0, output, NULL);
-            if (milestone_input) {
-                scripted_console_input_delivered = scripted_console_input_delivered &&
-                    wait_input_milestone(output,"",NULL,NULL,FALSE);
-            } else Sleep(1500);
-            scripted_console_input_delivered = scripted_console_input_delivered &&
-                write_console_input_text(input,
-                    GetEnvironmentVariableA("MVDM_OBSERVER_SHORT_HISTORY",NULL,0) ?
-                    "mem\rmem\rmem\rmem\rexit\r" : "mem\rexit\r",
-                    1500, output, argv[3]);
-        } else scripted_console_input_delivered = FALSE;
     }
     if (observe_console_mouse_input) {
         observed_console_mouse_input_ready = wait_for_console_mouse_mode(input,
