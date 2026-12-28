@@ -102,7 +102,7 @@ export async function runShellSession(root, bin, observer, out, retire) {
         'del final.dat', 'cd ..', 'rd work',
         'pick', 'if errorlevel 38 goto end', 'if not errorlevel 37 goto end',
         'echo com>picked.txt', 'del lookup\\pick.com',
-        'pick', 'del lookup\\pick.exe', 'pick', ':end'
+        'pick >picked.mem', 'del lookup\\pick.exe', 'pick', ':end'
     ]);
     script('report.bat', [
         'call select.bat %1 %2',
@@ -115,7 +115,13 @@ export async function runShellSession(root, bin, observer, out, retire) {
         ':end'
     ]);
     script('select.bat', ['echo %1 %project%|find "%2" >%1.out']);
-    script('host.cmd', ['>%1.win echo %project%', 'exit /b 23']);
+    script('host.cmd', [
+        '>%1.win echo %project%',
+        'if "%1"=="window" goto done',
+        'echo report started', 'echo no rows 1>&2', 'echo reading input',
+        'more <nul', 'echo report ended',
+        ':done', 'exit /b 23'
+    ]);
     script('send.bat', [
         'cmd.exe /d /c host.cmd %1',
         'if errorlevel 24 goto end',
@@ -185,14 +191,16 @@ export async function runShellSession(root, bin, observer, out, retire) {
         return screen;
     }
 
-    const consoleText = await session('console', ['cd', 'echo %project%', 'command', 'exit', 'files'], 1);
+    const consoleText = await session('console', ['cd', 'echo %project%', 'command', 'exit', 'command /c files.bat'], 1);
     assert.equal(read(path.join(root, 'first.lst')).toLowerCase(), 'raw.dat\r\n');
     assert.equal(read(path.join(root, 'last.lst')).toLowerCase(), 'final.dat\r\n');
     assert(fs.readFileSync(path.join(root, 'copy.dat')).equals(source), 'Binary COPY changed the data');
     assert(!fs.existsSync(path.join(root, 'work')));
     assert.equal(read(path.join(root, 'picked.txt')), 'com\r\nbatch\r\n');
-    assert.match(read(path.join(out, 'console.txt.line-05.console.txt')), /bytes total/i);
+    assert.match(read(path.join(root, 'picked.mem')), /bytes total/i);
     assert(consoleText.split('\n').some(line => line.trimEnd().toLowerCase() === root.toLowerCase()));
+    const streams = read(path.join(out, 'console.txt.shell.console.txt')).replace(/^\[\d+\] ?/gm, '');
+    assert.match(streams, /report started\s+no rows\s+reading input\s+report ended/i);
     assert.match(consoleText, />echo %project%\s+DOSWORK\s+.*>command\b/i);
     assert.equal(consoleText.split(banner).length, 3);
     assert.equal(consoleText.match(/>exit\b/gi)?.length, 1);
