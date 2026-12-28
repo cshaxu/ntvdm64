@@ -192,10 +192,12 @@ export async function withPhysicalRuntimeStage(packageRoot, observer, run, optio
     const liveUsers = () => runtimePackageUsers(observer, stage.root);
     let owned = false, retiredInBatch = false;
     try {
-        if (options?.serialRetirement) {
+        // One observer checks admission and retirement even for a single
+        // launch. Each command still takes a fresh process snapshot.
+        if (options?.retireOwnedUsers || options?.serialRetirement) {
             return await withRetirementBatch(stage, observer, async retire => {
                 owned = true;
-                const result = await run(stage.root, binary, retire);
+                const result = await run(stage.root, binary, options.serialRetirement ? retire : undefined);
                 if (options.retireOwnedUsers) {
                     await retire();
                     retiredInBatch = true;
