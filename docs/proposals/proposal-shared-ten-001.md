@@ -1,6 +1,6 @@
 # SoftPC shared components and their consumers
 
-First [queue](../states/QUEUE.md) candidate. Admission through
+[Queue](../states/QUEUE.md) candidate. Admission through
 [Current](../states/CURRENT.md) only. Pin the then-current reviewed SoftPC
 commit. Check source policy, upstream relative paths and the diff against
 the current four trees. Import src and test together, byte for byte, for

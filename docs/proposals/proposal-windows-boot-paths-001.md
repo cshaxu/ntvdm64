@@ -1,6 +1,6 @@
 # Windows boot paths and original Setup
 
-Second [queue](../states/QUEUE.md) candidate. [Current](../states/CURRENT.md)
+[Queue](../states/QUEUE.md) candidate. [Current](../states/CURRENT.md)
 controls admission. Carry forward the [T518 record](../history/m0-t518-closure.md)
 and its [installation gaps](../etc/evidence/t518-s10.md).
 

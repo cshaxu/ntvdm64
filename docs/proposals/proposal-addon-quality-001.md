@@ -1,6 +1,6 @@
 # Add-on driver quality, architecture and source/test ownership review
 
-The third [queue](../states/QUEUE.md) candidate includes the
+This [queue](../states/QUEUE.md) candidate includes the
 [former ownership proposal](../history/m0-t516-addon-symmetry-merged.md).
 Only [Current](../states/CURRENT.md) admits work. Inventory the complete
 add-on tree once, review ownership alongside each surviving driver in
