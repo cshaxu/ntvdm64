@@ -99,7 +99,7 @@ async function aluData(root, oracle) {
     return snapshot(files);
 }
 
-function prepareCase([workload, negative], { oracle, aluInputs, tests }) {
+function prepareCase([workload, negative], { oracle, aluInputs, tests }, common) {
     const root = all ? path.join(out, workload + (negative ? '-negative' : '')) : out;
     if (all) fs.mkdirSync(root);
     const [source, markers, failMarker] = profiles[workload];
@@ -118,9 +118,8 @@ function prepareCase([workload, negative], { oracle, aluInputs, tests }) {
         ?? 'cpu-integration/' + variant + '.COM';
     const program = path.join(root, 'EMSPROBE.COM');
     fs.copyFileSync(path.join(native, 'guest-probes', input), program);
-    const inputs = snapshot([runner, path.join(sourceDir, source), program, observer, pifPreparation, environmentExe,
-        path.join(sourceDir, 'logon-environment.mjs'), ...(alu ? [oracle] : [])]);
-    saveHashes(root, 'inputs', inputs);
+    const inputs = snapshot([path.join(sourceDir, source), program, ...(alu ? [oracle] : [])]);
+    saveHashes(root, 'inputs', [...common, ...inputs]);
     // Only ADD8 differs between the negative and positive batches.
     if (alu) fs.copyFileSync(data[0][2], path.join(tests, 'ADD8.BIN'), fs.constants.COPYFILE_EXCL);
     return { root, workload, negative, file: program, exit: Number(negative), alu, data, inputs, markers, failMarker };
@@ -128,7 +127,10 @@ function prepareCase([workload, negative], { oracle, aluInputs, tests }) {
 
 async function runGroup(group, context) {
     const { profile, tests, binary, env } = context;
-    const cases = group.map(item => prepareCase(item, context));
+    const common = snapshot([runner, observer, environmentExe, path.join(sourceDir, 'logon-environment.mjs')]);
+    // The profile already tracks the preparation script through every launch.
+    const sharedInputs = [...common, profile.find(([, , file]) => file === pifPreparation)];
+    const cases = group.map(item => prepareCase(item, context, sharedInputs));
     const single = cases.length === 1;
     const { root, exit } = cases[0];
     const alu = cases.some(item => item.alu);
@@ -146,6 +148,7 @@ async function runGroup(group, context) {
         'Guest did not exit with expected status: ' + report);
     const outputs = single ? [screen] : probeScreens(screen, cases.length);
     unchanged(hashes, 'Memory profile or guest changed');
+    unchanged(common, 'Shared CPU probe inputs changed');
     cases.forEach((item, i) => verify(item, outputs[i]));
     for (const file of files) fs.unlinkSync(file);
     if (alu) fs.unlinkSync(path.join(tests, 'ADD8.BIN'));

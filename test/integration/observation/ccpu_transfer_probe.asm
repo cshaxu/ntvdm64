@@ -59,16 +59,16 @@ jmp start
     and esi,%4
     xor eax,esi
     xor ebx,esi
-    mov [expected_left],eax
-    mov [expected_right],ebx
+    mov ebp,eax
+    mov esi,ebx
     mov eax,[left]
     mov ebx,[right]
     FLAGS_START
     xchg %1,%2
     FLAGS_CHECK
-    cmp eax,[expected_left]
+    cmp eax,ebp
     jne failed
-    cmp ebx,[expected_right]
+    cmp ebx,esi
     jne failed
     inc ecx
 
@@ -82,12 +82,11 @@ jmp start
     FLAGS_START
     xchg %1,%3 [scratch+offset]
     FLAGS_CHECK
-    cmp eax,[expected_left]
+    cmp eax,ebp
     jne failed
     cmp ebx,[right]
     jne failed
-    mov esi,[scratch+offset]
-    cmp esi,[expected_right]
+    cmp [scratch+offset],esi
     jne failed
     cmp byte [scratch+offset-1],0x69
     jne failed
@@ -230,8 +229,6 @@ flag_base dd 0
 flags dd 0
 left dd 0
 right dd 0
-expected_left dd 0
-expected_right dd 0
 address32 dd 0
 lea_index dd 0
 guard db 0

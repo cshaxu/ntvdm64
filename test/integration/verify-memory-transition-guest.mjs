@@ -110,12 +110,15 @@ async function run(session, names, out, dosOnly) {
     const expected = tsr ? [...markers, 'S38_TSR_RETURN_STATUS_' + status + '_OK'] : markers;
     const { files, sourceInputs, probe, cleanup } = batch ? prepareBatch(names, out) : prepareInputs(name, out, source, tsr);
     const restored = await session(files, async (stage, binary) => {
-        saveRuntimeManifest(stage, path.join(out, 'stage-manifest.json'));
+        const manifest = saveRuntimeManifest(stage, path.join(out, 'stage-manifest.json'));
         if (cleanup) verifyTaskCleanupStage(stage, cleanup);
         const image = path.join(stage, 'tests', probe);
         const product = ['run16.exe', 'ntsrv.exe', 'ntvdm.exe', 'ntvwm.exe', 'ntcon.exe', 'ntmon.exe', 'WOW32.DLL', 'VDMREDIR.DLL']
             .map(name => path.join(binary, name));
-        const hashes = product.map(hashFile);
+        const hashes = product.map(file => {
+            const name = path.basename(file).toLowerCase();
+            return manifest.find(row => row.name.toLowerCase() === name).sha256;
+        });
         writeJson(path.join(out, 'package.json'), product.map((file, index) => ({ file, sha256: hashes[index] })));
         writeJson(path.join(out, 'guest-identity.json'), [...sourceInputs, ...files, image, observer,
             path.join(binary, 'DOSX.EXE'), path.join(binary, 'HIMEM.SYS')].map(file => ({ file, sha256: hashFile(file) })));
