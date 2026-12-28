@@ -3,7 +3,7 @@ import { readLogonEnvironment } from '../../test/integration/observation/logon-e
 import { limitGates } from '../../test/support/gate-budget.mjs';
 import { verifyHostManifest } from '../../test/support/pe-image.mjs';
 import { buildUnitTargets, unitProductRoot } from '../../test/support/unit/unit-targets.mjs';
-import { gatePlan, tierTimes, dispatch, fixturePlan, controlPlan } from './gate-plan.mjs';
+import { gatePlan, testTiers, tierTimes, dispatch, fixturePlan, controlPlan } from './gate-plan.mjs';
 import { passedGates } from './retry-gates.mjs';
 import assert from 'node:assert/strict';
 import { scope } from '../../test/support/unit/layers.mjs';
@@ -30,8 +30,7 @@ const skipUnits = options.SkipUnitTests === '1';
 assert(!skipUnits || Suite === 'Full', 'Skipping units requires the Full integration suite');
 const xp = options.XpGuestMedia ?? '0';
 const gateLimit = Number(process.env.NTVDM_GATE_LIMIT ?? 4);
-const gateWidth = name => name === 'unit-tests' ? Math.min(4, gateLimit) :
-    ['dos-guest-state', 'dos-recovery', 'wow-guest-controls', 'win101-ntdos', 'win203-ntdos'].includes(name) ? Math.min(2, gateLimit) : 1;
+const leases = [];
 const fullDeadlines = options.FullDeadlines ?? '0';
 const windowOwned = options.WindowOwnedConsole ?? '0';
 const baselineRoots = options.WowBaselineRoots?.split(';');
@@ -298,18 +297,14 @@ const integration = 'test/integration/';
 const observerArgs = ['--observer', observer];
 const sourceArgs = ['--package-root', sourceRuntime, ...observerArgs];
 
-const win3Versions = ['31', '30', '32'];
-const installLog = v => report('win' + v + '-install');
-const installedWin3 = v => path.join(installLog(v), 'installed');
-
-async function runSetupGates(gate, runtime) {
+async function runSetupGates(gate, runtime, prepareTask) {
     if (Suite !== 'Control' && wants('guest-media')) await gate('guest-media', () => node('test/integration/observation/verify-guest-media.mjs', [
         runtime, path.join(repo, 'assets/winnt-guest-manifest.json'),
         ...(xp === '1' ? ['h001-h008-package22.csv', 'h032-guest.csv'].map(name => path.join(repo, 'docs/etc/evidence/t485-s1', name)) : [])
-    ], { stdout: report('guest-media.txt') }));
-    if (Suite !== 'Full') return runGuestControls(gate);
-    // Private instances, disks and desktops. Only the desktop lane owns audio.
-    await join([runDesktopGates(gate), runStorageGates(gate), runGuestControls(gate)]);
+    ], { stdout: report('guest-media.txt') }), { priority: 116 });
+    if (Suite !== 'Full') return;
+    await join([runEarlyWindows(gate), runVdmBoot(gate, prepareTask), runWindows9x(gate),
+        runAudioGates(gate), runStorageGates(gate)]);
 }
 
 async function join(tasks) {
@@ -318,19 +313,16 @@ async function join(tasks) {
     if (errors.length) throw new AggregateError(errors, errors.map(error => error.message).join('\n'));
 }
 
-async function runDesktopGates(gate) {
-    const dos = ['dos-vdmboot', () => node(integration + 'vdmboot/verify-directory-boot.mjs', [
-            '--system32-root', sourceRuntime, ...observerArgs, '--window-reader', WindowObserver,
-            '--boot-root', release, '--dos-root', bootDisk('dos622'), '--dos330-root', bootDisk('dos330'),
-            '--dos-family-root', bootDisk('dos'), '--run-root', report('dos-vdmboot')
-    ], { timeout: 900000 })];
-    function earlyDesktop(v) {
+function runEarlyWindows(gate) {
+    // Real installation and script contracts have separate media, outputs and leases.
+    return join(['101', '203'].map(v => {
         const name = 'win' + v + '-ntdos';
-        return [name, () => runLanes(name, [
-            () => node(integration + 'verify-early-desktop.mjs', [
+        const priority = v === '101' ? 51 : 24;
+        return gate(name, lease => join([
+            lease(() => node(integration + 'verify-early-desktop.mjs', [
                 ...sourceArgs, '--version', v, '--output-root', report(name)
-            ], { timeout: 300000 }),
-            () => withScratchDirectory('setup' + v, async scratch => {
+            ], { timeout: 300000 }), 'desktop', 1, priority),
+            lease(() => withScratchDirectory('setup' + v, async scratch => {
                 const dir = path.join(scratch, 'r');
                 try {
                     await node(integration + 'tools/setup/verify-early-windows-setup.mjs', [
@@ -339,50 +331,100 @@ async function runDesktopGates(gate) {
                 } finally {
                     if (fs.existsSync(dir)) fs.renameSync(dir, report(name + '-setup'));
                 }
-            })
-        ])];
-    }
-    const modesGate = ['win3-vdmboot-modes', async dispatch => {
-        const profiles = [['31', 's'], ['32', 's'], ['31', 's-vga'], ['30', 'r'], ['30', 's']];
-        const modes = [];
-        await join(profiles.map(([v, mode], index) => dispatch(async () => {
+            }), 'scripts', 1, 7)
+        ]), { group: true, priority });
+    }));
+}
+
+function runVdmBoot(gate, prepareTask) {
+    // Only selected consumers request installation. Even a retry owns fresh images.
+    const win3Versions = ['31', '30', '32'];
+    const installs = new Map();
+    const installLog = v => report('win' + v + '-install');
+    const installed = v => path.join(installLog(v), 'installed');
+    function install(v) {
+        if (!installs.has(v)) installs.set(v, prepareTask('L4', 'install-' + v, async () => {
             const begin = performance.now();
             await node(integration + 'vdmboot/verify-win3.mjs', [
-                ...sourceArgs, '--boot-root', release, '--installed', installedWin3(v), '--version', v, '--mode', mode,
-                '--run-root', report('win' + v + '-' + mode)
-            ], { timeout: 300000 });
-            modes.push({ Version: v, Mode: mode, StartMs: Math.round(begin - start), ElapsedMs: ms(begin) });
-        }, index)));
-        writeJson(report('win3-vdmboot-modes.json'), modes.sort((a, b) => a.StartMs - b.StartMs));
-    }];
-    function editors(v) {
-        const name = 'win' + v + '-vdmboot-windowed-editors';
-        return [name, () => node(integration + 'ntvdm64-386/verify-win95-editors.mjs', [
-            ...sourceArgs, '--install-source', win3Versions.includes(v) ? installedWin3(v) : bootDisk(v), '--output-root', report(name), '--editor-version', v,
-            '--vdmboot-root', release, '--fullscreen-transitions',
-            ...(['95', '98', 'me'].includes(v) ? ['--startup-audio'] : []),
-            ...(['31', '95'].includes(v) ? ['--mci-audio'] : []),
-            '--driver-image', path.join(release, 'MLTITASK.386'), '--instance-driver', path.join(release, 'INSIGNIA.386'),
-            '--guest-user-input', '--save-witness', '--read-write-witness', '--frontend-keyboard',
-            '--frontend-mouse-probe-root', path.join(build, '.ninja/fixtures-x64/mouse-tools'),
-            ...(v === '95' ? ['--dismiss-welcome-title-hex', 'bbb6d3ad'] :
-                v === '98' ? ['--dismiss-welcome-title-hex', 'bbb6d3adbdf8c8eb2057696e646f7773203938'] : [])
-        ], { timeout: 900000 })];
+                ...sourceArgs, '--boot-root', release, '--version', v,
+                '--dos-root', bootDisk('dos622'), '--run-root', installLog(v)
+            ], { timeout: 600000 });
+            writeJson(report('install-' + v + '.json'), { StartMs: Math.round(begin - start), ElapsedMs: ms(begin) });
+        }, v === '30' ? 83 : 110));
+        return installs.get(v);
     }
-    async function windows(jobs) {
-        const failures = [];
-        for (const [name, run] of jobs) {
-            try { await gate(name, run); }
-            catch (error) { failures.push(name + ': ' + error.message); }
-        }
-        if (failures.length) throw Error(failures.join('\n'));
+
+    async function modes(lease) {
+        const profiles = [['31', 's', 18], ['32', 's', 9], ['31', 's-vga', 7], ['30', 'r', 6], ['30', 's', 6]];
+        const rows = [];
+        await join(profiles.map(async ([v, mode, priority]) => {
+            await install(v);
+            const label = 'win' + v + '-' + mode;
+            await lease(async () => {
+                const begin = performance.now();
+                await node(integration + 'vdmboot/verify-win3.mjs', [
+                    ...sourceArgs, '--boot-root', release, '--installed', installed(v), '--version', v, '--mode', mode,
+                    '--run-root', report(label)
+                ], { timeout: 300000 });
+                rows.push({ Version: v, Mode: mode, StartMs: Math.round(begin - start), ElapsedMs: ms(begin) });
+            }, label, 1, priority);
+        }));
+        writeJson(report('win3-vdmboot-modes.json'), rows.sort((a, b) => a.StartMs - b.StartMs));
     }
-    // These chains express prerequisites. All gates share one bounded queue.
-    const early = gate(...earlyDesktop('101'));
-    const playback = ['31', '95', '98', 'me'].map(editors);
-    await join([gate(...dos), join([runAudioGates(gate), early]).then(() => windows(playback)),
-        gate(...modesGate), gate(...editors('32')), gate(...editors('30')), gate(...earlyDesktop('203'))]);
+
+    return join([
+        ...win3Versions.map(v => editors(gate, v, installed(v), {
+            before: () => install(v), priority: v === '32' ? 37 : 47
+        })),
+        gate('dos-vdmboot', () => node(integration + 'vdmboot/verify-directory-boot.mjs', [
+            '--system32-root', sourceRuntime, ...observerArgs, '--window-reader', WindowObserver,
+            '--boot-root', release, '--dos-root', bootDisk('dos622'), '--dos330-root', bootDisk('dos330'),
+            '--dos-family-root', bootDisk('dos'), '--run-root', report('dos-vdmboot')
+        ], { timeout: 900000 }), { priority: 77 }),
+        gate('win3-vdmboot-modes', modes, { group: true, priority: 18 }),
+        gate('patch-relocation', async () => {
+            await addonProfile('medium');
+            await relocate('link');
+            await relocate('ini', '--grp', report('addon-medium/MAIN.GRP'));
+        }, { before: () => join([install('31'), install('30')]), priority: 20 })
+    ]);
 }
+
+function runWindows9x(gate) {
+    return join([
+        ...['95', '98', 'me'].map(v => editors(gate, v, bootDisk(v))),
+        gate('patch-relocation-95', async () => {
+            for (const profile of ['win9x', 'media-win9x']) await addonProfile(profile);
+            await relocate('multisz', '--system', systemFile('95', 'SYSTEM.DAT'));
+            await relocate('links9x', '--win95', systemFile('95', ''), '--win98', systemFile('98', ''), '--win-me', systemFile('me', ''));
+            await node('test/addon/win9x-drv/verify-baseline.mjs', []);
+        })
+    ]);
+}
+
+function editors(gate, v, source, options) {
+    const name = 'win' + v + '-vdmboot-windowed-editors';
+    return gate(name, () => node(integration + 'ntvdm64-386/verify-win95-editors.mjs', [
+        ...sourceArgs, '--install-source', source, '--output-root', report(name), '--editor-version', v,
+        '--vdmboot-root', release, '--fullscreen-transitions',
+        ...(['95', '98', 'me'].includes(v) ? ['--startup-audio'] : []),
+        ...(['31', '95'].includes(v) ? ['--mci-audio'] : []),
+        '--driver-image', path.join(release, 'MLTITASK.386'), '--instance-driver', path.join(release, 'INSIGNIA.386'),
+        '--guest-user-input', '--save-witness', '--read-write-witness', '--frontend-keyboard',
+        '--frontend-mouse-probe-root', path.join(build, '.ninja/fixtures-x64/mouse-tools'),
+        ...(v === '95' ? ['--dismiss-welcome-title-hex', 'bbb6d3ad'] :
+            v === '98' ? ['--dismiss-welcome-title-hex', 'bbb6d3adbdf8c8eb2057696e646f7773203938'] : [])
+    ], { timeout: 900000 }), options);
+}
+
+const relocate = (kind, ...args) => node(integration + 'tools/win-path/verify-relocation.mjs', [
+    kind, '--bin', release, '--out', report('relocate-' + kind), ...args
+]);
+const addonProfile = profile => node('test/addon/verify-integration.mjs', [
+    '--profile', profile, '--output-root', report('addon-' + profile),
+    ...(profile === 'medium' ? ['--installed-root', log] : []),
+    ...(profile.startsWith('media-') ? ['--media-root', path.join(process.env.NTVDM_TEMP, 'fixtures/media')] : [])
+], { timeout: 600000 });
 
 async function runStorageGates(gate) {
     await gate('guest-lfn', async () => {
@@ -391,16 +433,16 @@ async function runStorageGates(gate) {
 }
 
 async function runAudioGates(gate) {
-    // These cases observe one host audio endpoint and must not overlap each other.
-    await gate('dos-audio', () => node(integration + 'verify-guest-audio-output.mjs',
-        [...sourceArgs, '--case', 'dosaudio', '--build-root', report('dos-audio')], {}, 'x64'));
-    await gate('guest-audio', async () => {
+    // The endpoint is exclusive, but neither tier consumes the other's result.
+    await join([gate('dos-audio', () => node(integration + 'verify-guest-audio-output.mjs',
+        [...sourceArgs, '--case', 'dosaudio', '--build-root', report('dos-audio')], {}, 'x64')),
+    gate('guest-audio', async () => {
         await node(integration + 'verify-guest-audio-output.mjs', [...sourceArgs, '--case', 'media', '--build-root', report('audio-output')], {}, 'x64');
         await node(integration + 'verify-win16-multimedia-timer-probe.mjs', [...sourceArgs, '--build-root', report('audio-timer')], {}, 'x64');
-    });
+    })]);
 }
 
-async function runProductGates(gate, runtime, binary, controlled) {
+async function runWowFrontiers(gate) {
     if (Suite === 'Control') return;
     await gate('wow-frontiers', async lease => {
         const signatures = {
@@ -416,7 +458,7 @@ async function runProductGates(gate, runtime, binary, controlled) {
                     ...observerArgs, '--window-observer', WindowObserver, '--prefix', 'wow-restored',
                     '--package-root', root, '--guests', guest + '.EXE', '--log-root', log, '--wait-target', '1'
                 ], { env: { ...controlledEnvironment(bin), MVDM_OBSERVER_SHORT_HISTORY: '1' }, timeout: 480000 }),
-            { retireOwnedUsers: true }))));
+            { retireOwnedUsers: true }), guest)));
         const retained = JSON.parse(text(path.join(repo,
             'docs/etc/evidence/t492-s1/s3-wow-native-capture-and-frontiers.json'))).frontiers;
         for (const [guest, pattern] of Object.entries(signatures)) {
@@ -440,11 +482,13 @@ async function runProductGates(gate, runtime, binary, controlled) {
                 }
             }
         }
-    });
-    for (const mode of ['Console', 'Window']) {
-        for (const nativeOnly of [false, true]) {
+    }, { group: true, priority: 22 });
+}
+
+async function runProductGates(gate, runtime, binary, controlled) {
+    await join(['Console', 'Window'].flatMap(mode => [false, true].map(nativeOnly => {
         const name = nativeOnly ? mode + '-native' : 'dos-command-' + mode.toLowerCase();
-        await gate(name, () => {
+        return gate(name, () => {
             const env = { ...controlled };
             if (mode === 'Window') {
                 env.MVDM_OBSERVER_WINDOW_INPUT = '1';
@@ -461,9 +505,8 @@ async function runProductGates(gate, runtime, binary, controlled) {
                     planned.has('dos-recovery') ? ['--window-recovery', '1'] : []),
                 '--xp-guest-media', xp, ...(nativeOnly ? ['--cases','direct-seven'] : mode === 'Window' ? [] : ['--guest-fixture-path', guestFixture])
             ], { env, timeout: 480000 });
-        });
-        }
-    }
+        }, { resource: 'product-runtime', priority: nativeOnly ? 2 : 20 });
+    })));
 }
 
 function controlledEnvironment(binary) {
@@ -473,11 +516,11 @@ function controlledEnvironment(binary) {
 }
 
 async function runIsolatedProductGates(gate) {
-    if (Suite === 'Control' || !wants('wow-frontiers', 'dos-command-console', 'dos-command-window', 'Console-native', 'Window-native')) return;
+    if (Suite === 'Control' || !wants('dos-command-console', 'dos-command-window', 'Console-native', 'Window-native')) return;
     await withPhysicalRuntimeStage(sourceRuntime, observer, async (runtime, binary) => {
         const rows = recordIsolatedInputs(runtime, 'product-lane-manifest.json');
         const stage = {root: runtime, source: sourceRuntime};
-        await runProductGates((name, perform) => gate(name, perform, stage), runtime, binary, controlledEnvironment(binary));
+        await runProductGates((name, perform, options) => gate(name, perform, stage, options), runtime, binary, controlledEnvironment(binary));
         assert.deepEqual(verifiedPackageManifest(runtime), rows, 'Parallel product stage changed');
     }, {retireOwnedUsers: true});
 }
@@ -491,11 +534,12 @@ function recordIsolatedInputs(runtime, evidence) {
     return rows;
 }
 
-// Separate packages, longest jobs first. Each lane takes the next free job.
-async function runLanes(name, jobs) {
-    const pending = jobs.values();
-    await join(Array.from({ length: gateWidth(name) }, async () => {
-        for (const runJob of pending) await runJob();
+// A DOS group owns at most two independent guests. Return each lease before
+// taking the next job, including when one lane reaches the end first.
+async function runDosLanes(lease, jobs) {
+    const pending = Object.entries(jobs).values();
+    await join(Array.from({ length: Math.min(2, gateLimit) }, async () => {
+        for (const [name, run] of pending) await lease(run, name);
     }));
 }
 
@@ -507,7 +551,7 @@ async function runIndependentControlGates(gate) {
     // Each group leases its own package, instance, desktop and logs.
     // Its graph inputs are complete before these processes can start.
     async function routing() {
-        await gate('native-worker', async () => {
+        await join([gate('native-worker', async () => {
             await node(integration + 'verify-component-fixtures.mjs', [
                 ...observerArgs, '--suite', 'native-worker', '--release-root', sourceRuntime, '--output-root', report('native-worker')
             ], { stdout: report('native-worker.txt'), timeout: 300000 });
@@ -526,8 +570,8 @@ async function runIndependentControlGates(gate) {
                 ...sourceArgs, '--case', mode, '--output-root', report('native-' + mode), ...probes,
                 ...(mode === 'host-root' ? ['--selected-cases', 'direct'] : [])
             ], { timeout: 420000 });
-        });
-        await gate('dos-routing', async () => {
+        }, { priority: 38 }),
+        gate('dos-routing', async () => {
             await node(integration + 'verify-native-console-routing.mjs', [
                 ...sourceArgs, '--case', 'host-root', '--probe', path.join(fixtures, 'native-host-root-probe.exe'),
                 '--selected-cases', 'dos-native,nested-dos-native', '--output-root', report('dos-host-root')
@@ -536,8 +580,8 @@ async function runIndependentControlGates(gate) {
                 ...sourceArgs, '--fixture-root', fixtures, '--build-root', report('native-guest-output')
             ]);
             await hookChain('dos');
-        });
-        await gate('wow-routing', () => hookChain('wow'));
+        }, { priority: 22 }),
+        gate('wow-routing', () => hookChain('wow'), { priority: 16 })]);
         async function hookChain(scope) {
             for (const machine of ['I386', 'AMD64']) await node(integration + 'verify-native-hook-chain.mjs', [
                 ...runtimeArgs, '--native-machine', machine, '--scope', scope, '--window-observer', WindowObserver, '--log-root', report(scope + '-hooks-' + machine)
@@ -545,38 +589,38 @@ async function runIndependentControlGates(gate) {
         }
     }
     async function recovery() {
-        await gate('nested-recovery', async () => {
+        await join([gate('nested-recovery', async () => {
             await node(integration + 'verify-native-console-close.mjs', [...sourceArgs, '--output-root', report('native-close')]);
             for (const kind of ['native', 'wow']) await node(integration + 'verify-run16-service-loss.mjs', [
                 ...sourceArgs, '--kind', kind, '--require-carrier-cleanup', '--build-root', report('run16-loss-' + kind),
                 ...(kind === 'wow' ? ['--readiness-probe', path.join(fixtures, 'wow-mine-host.exe')] : [])
             ]);
             await controller('native-surviving-client', 'survivor');
-        });
-        await gate('dos-recovery', async () => {
+        }, { priority: 18 }),
+        gate('dos-recovery', async lease => {
             const observe = mode => () => node(integration + 'verify-command-observation.mjs', [
                 ...runtimeArgs, '--case', mode, '--log-root', report('command-' + mode)
             ], { timeout: 420000 });
-            await runLanes('dos-recovery', [
-                observe('typeahead'),
-                () => controller(['dos-native-returns', 'native-root-frontend', 'native-cmd-dos-repeat',
+            await runDosLanes(lease, {
+                typeahead: observe('typeahead'),
+                controller: () => controller(['dos-native-returns', 'native-root-frontend', 'native-cmd-dos-repeat',
                     'frontend-chain-a', 'frontend-chain-b'].join(','), 'controller'),
-                () => node(integration + 'verify-dos-native-loss.mjs', [
+                loss: () => node(integration + 'verify-dos-native-loss.mjs', [
                     ...sourceArgs, '--output-root', report('nested-recovery')
                 ], { stdout: report('nested-recovery.txt'), timeout: 300000 }),
-                () => node(integration + 'verify-continuous-worker-chain.mjs', [
+                continuous: () => node(integration + 'verify-continuous-worker-chain.mjs', [
                     ...sourceArgs, '--build-root', worker, '--log-prefix', 'chain', '--log-root', report('continuous')
                 ]),
-                () => node(integration + 'verify-dos-command-continuation.mjs', [
+                continuation: () => node(integration + 'verify-dos-command-continuation.mjs', [
                     ...sourceArgs, '--fixture-root', path.join(fixtures, 'guest-probes/command'), '--build-root', report('continuation')
                 ]),
-                () => node(integration + 'verify-broker-io-handoff.mjs', [
+                handoff: () => node(integration + 'verify-broker-io-handoff.mjs', [
                     ...observerArgs, '--runtime-root', sourceRuntime, '--report-prefix', report('native-chain'),
                     '--case', 'native-native-dos', '--native-machine', 'AMD64'
                 ]),
-                observe('window-input')
-            ]);
-        });
+                window: observe('window-input')
+            });
+        }, { group: true, priority: 35 })]);
         function controller(cases, prefix) {
             return node(integration + 'Verify-CommandExitStatus.mjs', [
                 ...sourceArgs, '--log-root', log, '--log-prefix', prefix, '--xp-guest-media', xp, '--cases', cases,
@@ -603,18 +647,20 @@ async function runIndependentControlGates(gate) {
                 ...runtimeArgs, '--monitor-client', monitorRpc, '--native-machine', machine, '--reentry',
                 '--worker-machine', native.has('ntvwm.exe') ? 'AMD64' : 'I386', '--log-root', report('machine-reentry-' + machine)
             ]);
-        }),
+        }, { priority: 26 }),
         (async () => {
             if (Suite === 'Full') {
                 await gate('wow-controls', () => node('test/integration/observation/verify-wow-control-boundaries.mjs',
                     ['--evidence-root', report('wow-controls')], { stdout: report('wow-controls.txt'), timeout: 900000 }));
                 await gate('wow-window-borrow', () => node('test/integration/observation/verify-wow-task-lifecycle.mjs',
                     ['--case', 'window-borrow', '--build-root', report('wow-window-borrow')],
-                    { stdout: report('wow-window-borrow.txt'), timeout: 900000 }));
+                    { stdout: report('wow-window-borrow.txt'), timeout: 900000 }), { resource: 'native-graphs' });
                 await gate('wow-bitmap', () => node('test/support/unit/verify-native-contracts.mjs',
                     ['--suite', 'wow-bitmap', '--only', 'binding-run', '--output-root', report('wow-bitmap')],
                     { stdout: report('wow-bitmap.txt'), timeout: 420000 }));
             }
+        })(),
+        (async () => {
             await gate('dos-trace', () => node(integration + 'verify-direct-task-trace.mjs', [
                 ...sourceArgs, '--monitor-rpc', monitorRpc, '--case', 'DOS,NestedDOS', '--log-root', report('dos-trace')
             ]));
@@ -628,108 +674,84 @@ async function runIndependentControlGates(gate) {
     ]);
 }
 
-async function runRelocation(gate) {
-    if (Suite !== 'Full') return;
-    const relocate = (kind, ...args) => node(integration + 'tools/win-path/verify-relocation.mjs', [
-        kind, '--bin', release, '--out', report('relocate-' + kind), ...args
-    ]);
-    const addon = profile => node('test/addon/verify-integration.mjs', [
-        '--profile', profile, '--output-root', report('addon-' + profile),
-        ...(profile === 'medium' ? ['--installed-root', log] : []),
-        ...(profile.startsWith('media-') ? ['--media-root', path.join(process.env.NTVDM_TEMP, 'fixtures/media')] : [])
-    ], { timeout: 600000 });
-    await gate('patch-relocation', async () => {
-        await addon('medium');
-        await relocate('link');
-        await relocate('ini', '--grp', report('addon-medium/MAIN.GRP'));
-    });
-    await gate('patch-relocation-95', async () => {
-        for (const profile of ['win9x', 'media-win9x']) await addon(profile);
-        await relocate('multisz', '--system', systemFile('95', 'SYSTEM.DAT'));
-        await relocate('links9x', '--win95', systemFile('95', ''), '--win98', systemFile('98', ''), '--win-me', systemFile('me', ''));
-        await node('test/addon/win9x-drv/verify-baseline.mjs', []);
-    });
-}
-
 async function runGuestControls(gate) {
     if (Suite === 'Product') return;
     const worker = path.join(repo, unitProductRoot('x86'), 'worker');
     const profiles = path.join(build, '.ninja/fixtures-x86/guest-probes/profiles');
-    const redirector = wants('dos-redirector-netapi') && gate('dos-redirector-netapi', async () => {
+    const width = Math.min(2, gateLimit);
+    const redirector = gate('dos-redirector-netapi', async () => {
         assert(TerminalObserver, 'Redirector gate requires the retained Terminal observer');
         await node(integration + 'verify-redirector-guest.mjs', [
-            ...sourceArgs, '--guest-probes', path.join(profiles, '../redir'), '--case', 'all',
+            ...sourceArgs, '--guest-probes', path.join(profiles, '../redir'), '--case', 'all', '--slots', String(width),
             '--provider', path.join(worker, 'remote-provider-test.exe'),
             '--terminal-observer', TerminalObserver, '--output-root', report('dos-redirector-netapi')
         ], { timeout: 1260000 });
-    });
-    const state = gate('dos-guest-state', async () => {
+    }, { width, priority: 71 });
+    const state = gate('dos-guest-state', async lease => {
         const runtimeArgs = ['--runtime-root', sourceRuntime, ...observerArgs];
-        await runLanes('dos-guest-state', [
-            () => node(integration + 'private-drives/verify-dos.mjs', [
+        await runDosLanes(lease, {
+            privateDrives: () => node(integration + 'private-drives/verify-dos.mjs', [
                 '--package-root', sourceRuntime, '--probe-root', profiles, '--output-root', report('dos-private')
             ], { timeout: 900000 }),
-            () => node(integration + 'verify-cpu-guest-programs.mjs', [
+            cpu: () => node(integration + 'verify-cpu-guest-programs.mjs', [
                 ...sourceArgs, '--workload', 'All', '--build-root', report('cpu-guest')
             ], { timeout: 900000 }, 'x64'),
-            () => node(integration + 'verify-dos-guest-state.mjs', [
+            state: () => node(integration + 'verify-dos-guest-state.mjs', [
                 '--package-root', sourceRuntime, ...observerArgs,
                 '--suite', 'all', '--output-root', report('dos-guest-state')
             ]),
-            () => node(integration + 'verify-text-geometry-handoff.mjs', [
+            geometry: () => node(integration + 'verify-text-geometry-handoff.mjs', [
                 ...sourceArgs, '--native-probe', path.join(worker, 'ntvwm-geometry-handoff-probe.exe'),
                 '--guest-probe', path.join(profiles, 'GRID.COM'), '--log-root', report('dos-grid-handoff')
             ], { timeout: 420000 }),
-            () => node(integration + 'verify-memory-transition-guest.mjs', [
+            memory: () => node(integration + 'verify-memory-transition-guest.mjs', [
                 ...runtimeArgs, '--case', 'all', '--build-root', report('memory-transition')
             ], { timeout: 900000 }, 'x86'),
-            () => node(integration + 'nls/verify.mjs', [
+            nls: () => node(integration + 'nls/verify.mjs', [
                 '--package-root', sourceRuntime, '--query', path.join(profiles, 'QUERY.COM'), '--output-root', report('dos-nls')
             ], { timeout: 480000 }),
-            () => node(integration + 'verify-dos-device-media.mjs', [
+            devices: () => node(integration + 'verify-dos-device-media.mjs', [
                 ...sourceArgs, '--environment-probe', path.join(build, '.ninja/fixtures-x86/logon-environment.exe'),
                 '--cases', 'share,ansi-absent,ansi-loaded,defaults', '--log-root', report('dos-device-media')
             ], {}, 'x86'),
-            () => node(integration + 'verify-xms-block-guest.mjs', [
+            xms: () => node(integration + 'verify-xms-block-guest.mjs', [
                 ...sourceArgs, '--case', 'All', '--output-root', report('xms-block')
             ]),
-            () => node(integration + 'verify-video7-mode-flags.mjs', [
+            video: () => node(integration + 'verify-video7-mode-flags.mjs', [
                 '--runtime-root', sourceRuntime, '--observer-path', observer, '--all-modes', 'both', '--output-root', report('video7')
             ]),
-            () => node(integration + 'verify-dem-fcb-guest.mjs', [...runtimeArgs, '--output-root', report('dem-fcb')])
-        ]);
-    });
-    const mixed = (async () => {
-        if (redirector) await redirector;
-        for (const [name, cases] of [['dos-batch', 'Mixed,Search'], ['host-batch', 'Native'], ['mixed-batch-hooks', 'Wow']]) {
-            if (!wants(name)) continue;
-            await gate(name, () => node(integration + 'verify-mixed-batch.mjs', [
-                ...observerArgs, '--runtime-root', sourceRuntime, '--guest-fixture', guestFixture,
-                '--probe32', path.join(build, '.ninja/fixtures-x86/mixed-batch-cui.exe'),
-                '--probe64', path.join(build, '.ninja/fixtures-x64/mixed-batch-cui.exe'),
-                ...(cases === 'Native' ? [
-                    '--gui32', path.join(build, '.ninja/fixtures-x86/mixed-batch-gui.exe'),
-                    '--gui64', path.join(build, '.ninja/fixtures-x64/mixed-batch-gui.exe')
-                ] : []),
-                '--window-observer', WindowObserver,
-                '--cases', cases, '--log-root', report(name)
-            ]));
-        }
-    })();
-    await join([state, mixed]);
+            fcb: () => node(integration + 'verify-dem-fcb-guest.mjs', [...runtimeArgs, '--output-root', report('dem-fcb')])
+        });
+    }, { group: true, priority: 44 });
+    // Only the DOS batch has the L1 prerequisite. Each suite owns its stage.
+    function batchGate(name, cases, priority) {
+        return gate(name, () => node(integration + 'verify-mixed-batch.mjs', [
+            ...observerArgs, '--runtime-root', sourceRuntime, '--guest-fixture', guestFixture,
+            '--probe32', path.join(build, '.ninja/fixtures-x86/mixed-batch-cui.exe'),
+            '--probe64', path.join(build, '.ninja/fixtures-x64/mixed-batch-cui.exe'),
+            ...(cases === 'Native' ? [
+                '--gui32', path.join(build, '.ninja/fixtures-x86/mixed-batch-gui.exe'),
+                '--gui64', path.join(build, '.ninja/fixtures-x64/mixed-batch-gui.exe')
+            ] : []),
+            '--window-observer', WindowObserver,
+            '--cases', cases, '--log-root', report(name)
+        ]), { priority });
+    }
+    await join([state, redirector.then(() => batchGate('dos-batch', 'Mixed,Search', 22)),
+        batchGate('host-batch', 'Native', 13), batchGate('mixed-batch-hooks', 'Wow', 15)]);
 }
 
 async function runWowControls(gate) {
     if (Suite !== 'Full') return;
-    await gate('wow-guest-controls', async () => {
-        await node(integration + 'verify-wow-guest-api.mjs', [
+    await gate('wow-guest-controls', async lease => {
+        await lease(() => node(integration + 'verify-wow-guest-api.mjs', [
             ...sourceArgs, '--case', 'all', '--output-root', report('wow-guest-controls')
-        ], { timeout: 900000 });
-        await node(integration + 'verify-wow-additional.mjs', [
-            ...sourceArgs, '--slots', String(gateWidth('wow-guest-controls')), '--build-root', report('wow-additional'), '--windows-root', systemFile('31', ''),
+        ], { timeout: 900000 }), 'api');
+        await join(['ui', 'services'].map(lane => lease(() => node(integration + 'verify-wow-additional.mjs', [
+            ...sourceArgs, '--lane', lane, '--build-root', report('wow-additional-' + lane), '--windows-root', systemFile('31', ''),
             '--provider-build-root', path.join(build, '.ninja/msvc-x86-release/wow32')
-        ], { timeout: 900000 }, 'x64');
-    });
+        ], { timeout: 900000 }, 'x64'), lane, 1, 72)));
+    }, { group: true, priority: 86 });
 }
 
 async function runWowGates(gate) {
@@ -785,49 +807,55 @@ async function runControlGates(gate, runtime, binary, controlled) {
     const boundArgs = [...observerArgs, '--package-root', runtime];
     const ownedArgs = [...boundArgs, '--process-package-root', runtime, '--log-root', log];
     const env = { ...controlled, MVDM_OBSERVER_SHORT_HISTORY: '1' };
-    if (wants('version-negatives')) await gate('version-negatives', () => node('test/integration/tools/audit/Verify-ProductVersions.mjs', [
-        '--build-root', report('version-negative'), '--log-root', report('version-negative/logs'), '--runtime', runtime
-    ], { env }));
     if (!TerminalObserver && wants('strict-dir')) throw Error('Control gate requires the retained Terminal observer');
-    await gate('strict-dir', () => run(TerminalObserver, ['80', '30', report('strict-dir.txt'), '--s34-full-dir'], {
-        env: { ...env, TEST_RUNTIME_ROOT: runtime, MVDM_TEST_DIRECT_CMD: '1', MVDM_TEST_S34_REPEAT_DIR: '1' }
-    }));
-    // Restrict the observer's PATH to its private package and System32.
-    await gate('modern-edit-return', () => node(integration + 'verify-command-native-edit-return.mjs', [
-        ...boundArgs, '--report-path', report('modern-edit.txt'), '--logon-environment', '1'
-    ], { env: { ...env, PATH: process.env.PATH, NTVDM_TEST_FIXTURES: runner?.fixtures } }, 'x64'));
-    async function relaunch() {
-        // Run the long natural-exit checks first. The shorter relaunch
-        // witnesses then fill the tail alongside the independent stages.
-        for (const [kind, name] of [['dos','retirement-wiring'], ['native','host-retirement']]) {
-            await gate(name, () => node(integration + 'verify-broker-retirement.mjs', [
-                ...ownedArgs, '--kind', kind, '--log-prefix', name, '--full-deadlines', kind === 'dos' ? '1' : fullDeadlines
-            ], { env, timeout: 480000 }));
-        }
-        for (const [name, output] of [['cooked-return', 'cooked-return.txt'], ['rapid-relaunch', 'rapid.txt'], ['interactive-relaunch', 'interactive.txt']]) {
-            await gate(name, () => node(integration + 'verify-frontend-relaunch.mjs', ['--case', name, ...boundArgs, '--report-path', report(output)], { env }));
-        }
+
+    // The shared control stage is exclusive. Each tier owns its own sequence.
+    function retirement(name, kind) {
+        return gate(name, () => node(integration + 'verify-broker-retirement.mjs', [
+            ...ownedArgs, '--kind', kind, '--log-prefix', name, '--full-deadlines', kind === 'dos' ? '1' : fullDeadlines
+        ], { env, timeout: 480000 }));
+    }
+    function relaunch(name, output) {
+        return gate(name, () => node(integration + 'verify-frontend-relaunch.mjs', [
+            '--case', name, ...boundArgs, '--report-path', report(output)
+        ], { env }));
+    }
+    async function dosControls() {
+        await gate('strict-dir', () => run(TerminalObserver, ['80', '30', report('strict-dir.txt'), '--s34-full-dir'], {
+            env: { ...env, TEST_RUNTIME_ROOT: runtime, MVDM_TEST_DIRECT_CMD: '1', MVDM_TEST_S34_REPEAT_DIR: '1' }
+        }));
+        await gate('modern-edit-return', () => node(integration + 'verify-command-native-edit-return.mjs', [
+            ...boundArgs, '--report-path', report('modern-edit.txt'), '--logon-environment', '1'
+        ], { env: { ...env, PATH: process.env.PATH, NTVDM_TEST_FIXTURES: runner?.fixtures } }, 'x64'));
+        await retirement('retirement-wiring', 'dos');
+        await relaunch('cooked-return', 'cooked-return.txt');
+        await relaunch('rapid-relaunch', 'rapid.txt');
+    }
+    async function hostControls() {
+        if (wants('version-negatives')) await gate('version-negatives', () => node('test/integration/tools/audit/Verify-ProductVersions.mjs', [
+            '--build-root', report('version-negative'), '--log-root', report('version-negative/logs'), '--runtime', runtime
+        ], { env }));
+        await retirement('host-retirement', 'native');
+        await relaunch('interactive-relaunch', 'interactive.txt');
         await gate('session-isolation', () => node(integration + 'verify-ntvwm-session-management.mjs', [
             ...ownedArgs, '--monitor-rpc', path.join(binary, 'monitor-rpc-test.exe'), '--log-prefix', 'isolation', '--two-sessions', '1'
         ], { env }));
-        await handoff();
     }
-    async function keyboard() {
-        for (const [name, scope] of [['keyb-tsr-exit', 'dos'], ['host-tools', 'host'], ['wow-forcedos', 'wow']]) {
-            await gate(name, async () => {
-                if (scope !== 'wow') await node(integration + 'verify-original-dos-programs.mjs', [
-                    ...sourceArgs, '--scope', scope,
-                    '--environment-probe', path.join(build, '.ninja/fixtures-x64/logon-environment.exe'),
-                    '--log-root', report(scope + '-xp-tools')
-                ], { env: { ...env, NTVDM_TEST_FIXTURES: runner?.fixtures } }, scope === 'dos' ? 'x64' : undefined);
-                await node(integration + 'verify-forcedos.mjs', [
-                    ...sourceArgs, '--case', scope, '--build-root', report('forcedos-' + scope)
-                ]);
-            }, null);
-        }
+    function programs(name, scope) {
+        return gate(name, async () => {
+            if (scope !== 'wow') await node(integration + 'verify-original-dos-programs.mjs', [
+                ...sourceArgs, '--scope', scope,
+                '--environment-probe', path.join(build, '.ninja/fixtures-x64/logon-environment.exe'),
+                '--log-root', report(scope + '-xp-tools')
+            ], { env: { ...env, NTVDM_TEST_FIXTURES: runner?.fixtures } }, 'x64');
+            await node(integration + 'verify-forcedos.mjs', [
+                ...sourceArgs, '--case', scope, '--build-root', report('forcedos-' + scope)
+            ]);
+        }, null);
     }
-    async function handoff() {
-        await gate('host-handoff', async () => {
+    function handoff() {
+        // These probes share native build graphs but own their desktops and stages.
+        return gate('host-handoff', async () => {
             await node(integration + 'verify-frontend-transport-contracts.mjs', [
                 ...observerArgs,
                 '--log-root', report('window-controls'), '--log-prefix', 'window'
@@ -839,7 +867,7 @@ async function runControlGates(gate, runtime, binary, controlled) {
                     ['--suite', suite, '--evidence-root', report(suite)], { timeout: 360000 });
             }
             await reentry('cmd.exe');
-        });
+        }, null, { resource: 'native-graphs', priority: 42 });
     }
     async function reentry(program) {
         for (const close of ['0', '1']) {
@@ -849,12 +877,11 @@ async function runControlGates(gate, runtime, binary, controlled) {
             ], { timeout: 260000 });
         }
     }
-    const controls = relaunch();
+    const transfer = handoff();
     const game = gate('dos4gw-nesticle', () => node(integration + 'verify-dos4gw-nesticle.mjs', [
         ...observerArgs, '--runtime-root', sourceRuntime, '--fixture-root', Dos4gwFixtureRoot, ...(Dos4gwPif ? ['--pif-path', Dos4gwPif] : []),
         '--report-root', report('dos4gw-nesticle')
     ], { env }), null);
-    const programs = keyboard();
     // Nested handoff leases independent stages from the source package.
     const nested = gate('nested-window-handoff', async () => {
         await reentry('COMMAND.COM');
@@ -863,7 +890,8 @@ async function runControlGates(gate, runtime, binary, controlled) {
             '--window-owned-console', windowOwned, '--guest-path', sys + ';' + win
         ], { env });
     }, null);
-    await join([controls, game, programs, nested]);
+    await join([transfer, game, nested, dosControls(), hostControls(),
+        programs('keyb-tsr-exit', 'dos'), programs('host-tools', 'host'), programs('wow-forcedos', 'wow')]);
 }
 
 prepared('inputs');
@@ -876,47 +904,35 @@ try {
         const stage = { root: runtime, source: sourceRuntime };
         const controlled = controlledEnvironment(binary);
 
-        // Long desktop consumers take precedence over a waiting relocation
-        // check. Never hold a free slot for a dependency that is not ready.
-        const enqueue = limitGates((name, run) => run(), gateLimit, gateWidth,
-            wants(...manifest.tiers.L4) ? name =>
-                Number(name === 'win3-vdmboot-modes' || /^win3[012]-vdmboot-windowed-editors$/.test(name)) : undefined);
-        // A prerequisite owns a slot only while running. A partial retry
-        // builds its own images instead of trusting another run's files.
-        const installs = new Map();
-        function install(v) {
-            if (!installs.has(v)) installs.set(v, enqueue('install-' + v, async () => {
-                const begin = performance.now();
-                await node(integration + 'vdmboot/verify-win3.mjs', [
-                    ...sourceArgs, '--boot-root', release, '--version', v,
-                    '--dos-root', bootDisk('dos622'), '--run-root', installLog(v)
-                ], { timeout: 600000 });
-                writeJson(report('install-' + v + '.json'), { StartMs: Math.round(begin - start), ElapsedMs: ms(begin) });
-            }));
-            return installs.get(v);
+        const owners = new Map(Object.entries(testTiers(manifest)).flatMap(([tier, names]) =>
+            names.map(name => [name, tier])));
+        const enqueue = limitGates(async (job, run) => {
+            job.StartMs = ms(start);
+            try { return await run(); }
+            finally {
+                job.ReleasedMs = ms(start);
+                leases.push(job);
+            }
+        }, gateLimit, job => job.Slots, job => job.Priority, job => job.Resource);
+        function reserve(Tier, Gate, Resource, priority) {
+            return (run, Task = Gate, Slots = 1, Priority = priority) =>
+                enqueue({ Tier, Gate, Task, Slots, Priority, Resource, ReadyMs: ms(start) }, run);
         }
-        async function gate(name, perform, gateStage = stage) {
+        function prepareTask(tier, label, run, priority = 0) {
+            return reserve(tier, label, undefined, priority)(run);
+        }
+        async function gate(name, perform, gateStage = stage, options = {}) {
             if (!schedule.start(name)) return;
-            const versions = name === 'win3-vdmboot-modes' ? win3Versions :
-                name === 'patch-relocation' ? ['31', '30'] :
-                win3Versions.filter(v => name === 'win' + v + '-vdmboot-windowed-editors');
-            if (versions.length === 1) await install(versions[0]);
-            else if (versions.length) await join(versions.map(install));
-            // Each profile owns its own disk. Queue the work, never a parent
-            // waiting for its children (a one-slot run must also progress).
-            if (name === 'wow-frontiers') {
-                const lease = run => enqueue(name, run);
-                return executeGate(name, () => perform(lease), null, lease);
-            }
-            if (name === 'win3-vdmboot-modes') {
-                // The long 3.1 profile leads. Short profiles yield to relocation.
-                const lease = (run, index = 0) => enqueue(index ? 'win3-mode' : name, run);
-                return executeGate(name, () => perform(lease), gateStage, lease);
-            }
-            await enqueue(name, () => executeGate(name, perform, gateStage));
+            const { before, group, priority = 0, width = 1 } = options;
+            if (before) await before();
+            const resource = requirementsByGate[name].includes('wave-output') ? 'playback' :
+                options.resource ?? (gateStage === stage ? 'control-runtime' : undefined);
+            const lease = reserve(owners.get(name), name, resource, priority);
+            if (group) return executeGate(name, () => perform(lease), gateStage, 0, lease);
+            return lease(() => executeGate(name, perform, gateStage, width), name, width);
         }
 
-        async function executeGate(name, perform, gateStage, lease = run => run()) {
+        async function executeGate(name, perform, gateStage, slots, lease = run => run()) {
             console.log('RUN ' + name);
             const requirements = [...requirementsByGate[name]];
             const begin = performance.now();
@@ -925,8 +941,8 @@ try {
                 const shared = requirements.includes('private-desktop') && !manifest.suites.win9x.includes(name);
                 const desktopOnly = shared && requirements.length === 1;
                 const file = desktopOnly ? 'private-desktop.environment.txt' : name + '.environment.txt';
-                if (desktopOnly) await lease(() => desktopReady ??= preflight(requirements, file));
-                else await lease(() => preflight(requirements, file));
+                if (desktopOnly) await (desktopReady ?? lease(() => desktopReady ??= preflight(requirements, file), 'desktop'));
+                else await lease(() => preflight(requirements, file), 'preflight');
                 entered = true;
                 await desktop.run(shared ? report(file) : undefined, perform);
                 status = 'passed';
@@ -949,7 +965,7 @@ try {
                     });
                     cleaned = true;
                 } finally {
-                    timings.push({ Gate: name, Slots: gateWidth(name), StartMs: Math.round(begin - start), ElapsedMs: Math.round(cleanup - begin), CleanupMs: ms(cleanup),
+                    timings.push({ Gate: name, Slots: slots, StartMs: Math.round(begin - start), ElapsedMs: Math.round(cleanup - begin), CleanupMs: ms(cleanup),
                         Passed: cleaned && status === 'passed', Status: cleaned ? status : 'cleanup-failed',
                         EnvironmentRequirements: requirements, Failure: failure, EnvironmentFailure: environmentFailure });
                     writeJson(report('completed-gates.json'), timings);
@@ -961,7 +977,7 @@ try {
         async function controls() {
             if (wants('console-input-batch')) await gate('console-input-batch', () => node('test/integration/observation/verify-console-input-batch.mjs', [
                 '--build-root', report('console-input-batch'), '--log-path', report('console-input-batch/run.log')
-            ], { stdout: report('console-input-batch.txt') }));
+            ], { stdout: report('console-input-batch.txt') }), stage, { priority: 76 });
             if (wants('ntvdm-export-ordinals')) await gate('ntvdm-export-ordinals', async () => {
                 const verifier = 'test/integration/observation/verify-ntvdm-export-ordinals.mjs';
                 await node(verifier, [
@@ -971,33 +987,33 @@ try {
                     path.join(binary, 'WOW32.DLL'), path.join(repo, 'src/wow32-dll/export_ordinals.csv'),
                     '1,4,5,6,7,8,9,10,11,12,13,14,15,16,17,20,21,22,23,24'
                 ], { stdout: report('wow32-export-ordinals.txt') });
-            });
+            }, stage, { priority: 75 });
             await runControlGates(gate, runtime, binary, controlled);
         }
 
         // Setup reads the immutable publication. Product and control own separate packages.
-        const setupGate = (name, perform) => gate(name, perform, null);
+        const setupGate = (name, perform, options) => gate(name, perform, null, options);
         // Units use the compiler trees, never the staged control runtime.
         // Keep later shared compiler graph consumers behind that barrier.
         function hostContracts() {
             return setupGate('host-contracts', async () => {
                 await node('test/support/unit/run-host-integration.mjs', ['--output-root', report('host-contracts')], { timeout: 900000 });
-            });
+            }, { resource: 'native-graphs', priority: 56 });
         }
         const units = setupGate('unit-tests', () => node('test/support/unit/verify-audited-unit-checkpoint.mjs', [
             '--output-root', report('unit-tests')
-        ], { stdout: report('unit-tests.txt'), timeout: 600000 }));
+        ], { stdout: report('unit-tests.txt'), timeout: 600000 }), { width: Math.min(4, gateLimit) });
         // The GUI startup witness has a fixed ten-second child wait.
         // Queue this cold launch before the remaining guest gates.
         const gui = gate('native-gui', () => node(integration + 'verify-native-gui-routing.mjs', [
             ...observerArgs, '--package-root', runtime, '--report-prefix', report('gui'), '--full-deadlines', fullDeadlines, ...(monitorRpc ? ['--monitor-rpc', monitorRpc] : [])
-        ], { env: controlled }));
+        ], { env: controlled }), stage, { priority: 170 });
         const rpc = gui.then(async () => {
             if (!wants('rpc','dos-instances')) return;
             await withPhysicalRuntimeStage(sourceRuntime, observer, async (runtime, binary) => {
             const inputs = recordIsolatedInputs(runtime, 'rpc-lane-manifest.json');
             const controlled = controlledEnvironment(binary);
-            await setupGate('rpc', async () => {
+            await join([setupGate('rpc', async () => {
             const service = path.join(build, '.ninja/msvc-x64-release/service');
             await run(path.join(service, 'worker-wait-test.exe'), [], { stdout: report('worker-wait.txt') });
             await node(integration + 'ntsrv/verify-service-fixtures.mjs', [
@@ -1007,21 +1023,21 @@ try {
             await node(integration + 'verify-s7-rpc-fixtures.mjs', [
                 ...observerArgs, '--package-root', binary, '--report-prefix', report('rpc')
             ], { env: controlled });
-            });
-            await setupGate('dos-instances', () => node(integration + 'broker/verify-broker-packages.mjs', [
+            }, { resource: 'rpc-runtime', priority: 104 }),
+            setupGate('dos-instances', () => node(integration + 'broker/verify-broker-packages.mjs', [
                 'fresh-stage', ...observerArgs, '--package-root', runtime, '--temp-root', runtime,
                 '--rpc-probe', path.join(build, '.ninja/msvc-x86-release/worker/package-rpc-client.exe'),
                 '--output-root', report('rpc-instances')
-            ], { stdout: report('rpc-instances.txt') }));
+            ], { stdout: report('rpc-instances.txt') }), { resource: 'rpc-runtime', priority: 4 })]);
             assert.deepEqual(verifiedPackageManifest(runtime), inputs, 'RPC stage changed');
         }, stageOptions);
         });
         // Relocation reads immutable install files and uses only its own output.
         await join([
-            gui.then(() => join([runSetupGates(setupGate, sourceRuntime), runRelocation(setupGate), controls()])),
-            units.then(() => join([runWowControls(setupGate), runIsolatedProductGates(gate),
+            gui.then(() => join([runSetupGates(setupGate, sourceRuntime, prepareTask), controls()])),
+            units.then(() => join([runGuestControls(setupGate), runWowControls(setupGate), runWowFrontiers(setupGate), runIsolatedProductGates(gate),
                 runIndependentControlGates(setupGate), runWowGates(setupGate)])),
-            join([units, rpc]).then(hostContracts)
+            rpc, units.then(hostContracts)
         ]);
         // Shared integration owns the MIDI endpoint and both CTest build trees.
         // Package reclamation checks require no competing runtime leases.
@@ -1047,5 +1063,5 @@ try {
 } finally {
     writeJson(report('timings.json'), { ...contract, Previous: previous, ElapsedMs: ms(start),
         PreparationMs: preparationMs, PreparationBreakdownMs: preparationBreakdown,
-        Tiers: tierTimes(manifest, timings), Gates: timings });
+        Tiers: tierTimes(manifest, timings, leases), Leases: leases, Gates: timings });
 }

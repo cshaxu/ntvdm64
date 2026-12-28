@@ -182,3 +182,11 @@ release mixed shell observation on visible window confirmation.
 P4 run Medium, reconcile all groups, report timing and verify delivery.
 P5 remove unreachable lifecycle build commands after the shared graph returns.
 P6 require a clean worktree after every P commit under the execution rules.
+
+P7 measure queue and execution intervals. P8 share a bounded, resource-aware
+queue. P9 split early Windows reservations. P10 release each Win3 profile
+after its own installation. P11 serialize shared playback only. P12 budget
+DOS and WOW branches. P13 release independent Host work. P14 prioritize
+ready chains across tiers. P15 verify complete Medium against t519s8b,
+including solo tier selection and failure cleanup. The scheduling changes
+share one contract and ship together in one reviewed commit.

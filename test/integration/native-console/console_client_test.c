@@ -154,10 +154,11 @@ static DWORD WINAPI serve(void *unused)
     while (transfer(FALSE,&request,COMPAT_CONSOLE_IO_REQUEST_HEADER_BYTES)) {
         BOOL video_part,video_final=FALSE;
         if(request.data) { HeapFree(GetProcessHeap(),0,(void *)request.data);request.data=NULL; }
-        if (WaitForSingleObject(stop,0)==WAIT_OBJECT_0) break;
         CHECK(request.bytes<=COMPAT_CONSOLE_IO_MAX_DATA_BYTES);
         if(request.bytes) { request.data=HeapAlloc(GetProcessHeap(),0,request.bytes);CHECK(request.data); }
         CHECK(!request.bytes || transfer(FALSE,(void *)request.data,request.bytes));
+        /* Break on the reply, never race the write of the video descriptor. */
+        if (WaitForSingleObject(stop,0)==WAIT_OBJECT_0) break;
         video_part=request.operation==COMPAT_CONSOLE_IO_VIDEO_DATA;
         if(video_part && frontend.video.pending && request.state.mode==frontend.video.pending_serial &&
             request.state.count==frontend.video.received && request.bytes==

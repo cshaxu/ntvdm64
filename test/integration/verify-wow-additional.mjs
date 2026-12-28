@@ -1,11 +1,10 @@
 import assert from 'node:assert/strict';
 import path from 'node:path';
-import { runCaseLanes } from '../support/unit/case-plan.mjs';
 import { fixtureOptions, freshEvidence, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
 
-const { PackageRoot, Observer, BuildRoot, WindowsRoot, ProviderBuildRoot, Slots = '1' } =
-    fixtureOptions(['PackageRoot', 'Observer', 'BuildRoot', 'WindowsRoot', 'ProviderBuildRoot'], ['Slots']);
-assert(['1', '2'].includes(Slots));
+const { PackageRoot, Observer, BuildRoot, WindowsRoot, ProviderBuildRoot, Lane } =
+    fixtureOptions(['PackageRoot', 'Observer', 'BuildRoot', 'WindowsRoot', 'ProviderBuildRoot', 'Lane']);
+assert(['ui', 'services'].includes(Lane));
 const out = freshEvidence('BuildRoot', ['--build-root', BuildRoot]);
 const plan = [];
 function schedule(name, script, args = [], outputOption = '--build-root') {
@@ -49,16 +48,17 @@ for (const name of ['cbt', 'dialog', 'shared', 'separate'])
 const services = new Set(['win16-service-probes', 'win16-multimedia-timer-probe', 'wow-idle-shared']);
 const rows = [];
 try {
-    await runCaseLanes(plan, item => Slots === '2' && services.has(item.script), rows, async ({ name, script, args, outputOption }, batch) => {
+    for (const { name, script, args, outputOption } of plan) {
+        if (services.has(script) !== (Lane === 'services')) continue;
         const stdout = path.join(out, name + '.log');
         const result = await runOwned(process.execPath, [
             path.join(repo, 'test/integration/verify-' + script + '.mjs'),
             '--package-root', PackageRoot, '--observer', Observer, outputOption, path.join(out, name), ...args
         ], { stdout, timeout: 450000 });
-        batch.push({ name, ...result });
+        rows.push({ name, ...result });
         assert.equal(result.exit, 0, name + ' failed, see ' + stdout);
         console.log('PASS WOW ' + name);
-    });
+    }
 } finally {
     writeJson(path.join(out, 'results.json'), rows);
 }

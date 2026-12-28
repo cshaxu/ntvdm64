@@ -47,6 +47,21 @@ test('ready long consumers precede queued short checks without blocking a free s
     assert.deepEqual(order, ['install', 'desktop1', 'short', 'other']);
 });
 
+test('free slots backfill both width and exclusive resource conflicts until cleanup', async () => {
+    const order = [];
+    const run = limitGates(async name => {
+        order.push(name);
+        if (name === 'owner') {
+            await Promise.resolve();
+            order.push('cleanup');
+            throw Error('owner failed');
+        }
+    }, 2, name => name === 'wide' ? 2 : 1, undefined,
+    name => ['owner', 'next'].includes(name) ? 'audio' : undefined);
+    await Promise.all([assert.rejects(run('owner'), /owner failed/), run('next'), run('wide'), run('other')]);
+    assert.deepEqual(order, ['owner', 'other', 'cleanup', 'next', 'wide']);
+});
+
 test('multi-lane gates reserve their entire width until cleanup', async () => {
     const width = name => name === 'wide' ? 2 : 1;
     let active = 0, peak = 0;
@@ -123,6 +138,12 @@ test('small, medium and large are nested and only large needs installed 9x data'
     assert.deepEqual(tierTimes(manifest, [timed('rpc', 6), timed('keyb-tsr-exit', 0),
         timed('dos-guest-state', 20), timed('native-worker', 100, 'attempt-1')]),
         { L1: { Groups: 2, ActiveMs: 20, SpanMs: 30 }, Host: { Groups: 1, ActiveMs: 10, SpanMs: 10 } });
+    // Count the prerequisite and the two leaves, never their waiting parent.
+    assert.deepEqual(tierTimes(manifest, [timed('win3-vdmboot-modes', 0)], [
+        { Tier: 'L4', ReadyMs: 1, StartMs: 2, ReleasedMs: 5, Slots: 1 },
+        { Tier: 'L4', ReadyMs: 5, StartMs: 10, ReleasedMs: 15, Slots: 2 },
+        { Tier: 'L4', ReadyMs: 5, StartMs: 11, ReleasedMs: 14, Slots: 1 }
+    ]), { L4: { Groups: 1, ActiveMs: 8, SpanMs: 13, SlotMs: 16, QueueMs: 12 } });
     for (const name of ['unit-tests', 'host-contracts', 'dos-guest-state', 'patch-relocation',
         'dos-vdmboot', 'win3-vdmboot-modes', 'mixed-batch-hooks']) assert(medium.has(name));
     for (const name of ['win101-ntdos', 'win203-ntdos']) {

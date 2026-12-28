@@ -53,6 +53,15 @@ checks and guest scenarios, separate their ownership and timing. Shared
 preparation need only run once. Count each scenario once and retain the
 same assertions in independent and aggregate runs.
 
+Each tier owns its payloads, prerequisites, resource requests, cleanup
+and verdicts. Use the same implementation alone and in a combined suite.
+Do not depend on another tier's private gates, order or mutable state.
+The shared executor composes selected work and owns common preparation,
+the slot budget, exclusive resource leases and reporting. It schedules
+ready tasks from declared costs and resources without naming individual
+guest programs or inferring tier dependencies. A waiting parent does not
+reserve execution slots. Release each reservation after its own cleanup.
+
 Small runs L0. Medium adds L1–L4. Large adds L5. Keep applicable shared
 checks in the aggregate runs and account for their cost separately from
 guest execution. See the [execution rules](EXECUTION.md#mandatory-host-delivery-entry).

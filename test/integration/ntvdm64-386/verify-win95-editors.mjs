@@ -152,11 +152,12 @@ async function bootEditors(stage,binary) {
     for(const n of ['A','B']){
         fs.writeFileSync(patch(n+'.TXT'),'seed'+n);
         if(!boot9x){
-            assert(!fs.existsSync(patch(n+'.RUN')) && !fs.existsSync(patch(n+'.END')));
+            for(const ext of ['RDY','RUN','END'])assert(!fs.existsSync(patch(n+'.'+ext)));
+            fs.writeFileSync(patch('R'+n+'.BAT'),'@echo READY>'+n+'.RDY\r\n',{flag:'wx'});
             fs.writeFileSync(patch('E'+n+'.BAT'),'@echo %1 %2>'+n+'.RUN\r\n@%1 %2\r\n@echo CLOSED>'+n+'.END\r\n',{flag:'wx'});
         }
         execFileSync(addon('PIF.EXE'),['create',path.join(win,n+'.PIF'),'--title','Prompt probe '+n,
-            '--program',shell,'--directory',patch(''),'--arguments',boot9x?'/K C:\\'+n+'.COM':'','--config','','--autoexec','',
+            '--program',shell,'--directory',patch(''),'--arguments',boot9x?'/K C:\\'+n+'.COM':'/K R'+n+'.BAT','--config','','--autoexec','',
             '--close-on-exit','--w386-flags','0x21002','--min-memory','128','--max-memory','640']);
     }
     const config=path.join(c,'CONFIG.SYS'), ini=path.join(win,'WIN.INI');

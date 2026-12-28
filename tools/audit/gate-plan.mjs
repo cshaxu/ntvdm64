@@ -7,18 +7,26 @@ export function testTiers({ gates, suites, tiers }) {
     return groups;
 }
 
-export function tierTimes(manifest, rows) {
+export function tierTimes(manifest, rows, leases) {
     const result = {};
     for (const [tier, names] of Object.entries(testTiers(manifest))) {
-        const runs = rows.filter(r => names.includes(r.Gate) && !r.PassedIn).sort((a,b) => a.StartMs - b.StartMs);
-        if (!runs.length) continue;
-        let end = 0, active = 0;
-        for (const r of runs) {
-            const stop = r.StartMs + r.ElapsedMs + r.CleanupMs;
-            active += Math.max(0, stop - Math.max(end, r.StartMs));
-            end = Math.max(end, stop);
+        const groups = rows.filter(r => names.includes(r.Gate) && !r.PassedIn);
+        if (!groups.length) continue;
+        const jobs = leases ? leases.filter(job => job.Tier === tier) : groups.map(row => ({
+            StartMs: row.StartMs, ReleasedMs: row.StartMs + row.ElapsedMs + row.CleanupMs
+        }));
+        jobs.sort((a, b) => a.StartMs - b.StartMs);
+        let end = 0, active = 0, slots = 0, queued = 0;
+        for (const job of jobs) {
+            active += Math.max(0, job.ReleasedMs - Math.max(end, job.StartMs));
+            end = Math.max(end, job.ReleasedMs);
+            if (leases) {
+                slots += job.Slots * (job.ReleasedMs - job.StartMs);
+                queued += job.StartMs - job.ReadyMs;
+            }
         }
-        result[tier] = { Groups: runs.length, ActiveMs: active, SpanMs: end - runs[0].StartMs };
+        result[tier] = { Groups: groups.length, ActiveMs: active, SpanMs: end - (jobs[0]?.StartMs ?? 0),
+            ...(leases && { SlotMs: slots, QueueMs: queued }) };
     }
     return result;
 }

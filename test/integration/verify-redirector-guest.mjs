@@ -1,13 +1,15 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { limitGates } from '../support/gate-budget.mjs';
 import { buildFixture, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
 import { withDosProbeSession } from './dos/probe-session.mjs';
 import { verifyDlc } from './verify-dlc-provider-boundary.mjs';
 import { requirePrivateDesktop, runtimePackageUsers, saveRuntimeManifest } from './observation/runtime-package.mjs';
 
-const { PackageRoot, Observer, TerminalObserver, GuestProbes, Provider, OutputRoot, Case, ExpectedEnumStatus } =
-    fixtureOptions(['PackageRoot', 'Observer', 'OutputRoot', 'Case'], ['TerminalObserver', 'GuestProbes', 'Provider', 'ExpectedEnumStatus']);
+const { PackageRoot, Observer, TerminalObserver, GuestProbes, Provider, OutputRoot, Case, ExpectedEnumStatus, Slots = '1' } =
+    fixtureOptions(['PackageRoot', 'Observer', 'OutputRoot', 'Case'], ['TerminalObserver', 'GuestProbes', 'Provider', 'ExpectedEnumStatus', 'Slots']);
+assert(['1', '2'].includes(Slots));
 assert(['remote', 'guest-boundary', 'all'].includes(Case), 'Select remote, guest-boundary or all');
 const out = freshEvidence('OutputRoot', ['--output-root', path.resolve(repo, OutputRoot)]);
 const observer = fs.realpathSync(Observer);
@@ -44,10 +46,11 @@ async function verifyRemote(remote) {
     const provider = Provider ? fs.realpathSync(Provider) : path.join(repo, 'build/.ninja/msvc-x86-release/worker/remote-provider-test.exe');
     const output = path.join(remote, 'provider.txt');
     const probe = path.join(redir, 'RAPTEST.COM');
-    // Start the same native reference early. Guest stages stay serial and both branches drain on failure.
+    // Both probes drain on failure. A single-slot run must also execute both.
+    const probeSlot = limitGates(run => run(), Number(Slots));
     const pair = await Promise.allSettled([
-        runOwned(provider, ['--native-enum'], {cwd:remote, timeout:120000, stdout:output, stderr:path.join(remote, 'provider.stderr')}),
-        withDosProbeSession(PackageRoot, observer, session => verifyGuests(session, probe, remote))
+        probeSlot(() => runOwned(provider, ['--native-enum'], {cwd:remote, timeout:120000, stdout:output, stderr:path.join(remote, 'provider.stderr')})),
+        probeSlot(() => withDosProbeSession(PackageRoot, observer, session => verifyGuests(session, probe, remote)))
     ]);
     const [native, {result, guestStatus}] = pair.map(item => {
         if (item.status === 'rejected') throw item.reason;

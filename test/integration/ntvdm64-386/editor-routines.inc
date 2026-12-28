@@ -41,6 +41,18 @@ ret
 ; A prior File/Run DOS box affects the next WINOLDAP cascade. Size both
 ; windows before the editors start so the full 25 rows are addressable.
 size_editor:
+; A PIF window can exist before COMMAND has run its startup command.
+mov ax,ready_a-data
+cmp word [which-data],title_a-data
+je .wait_shell
+mov ax,ready_b-data
+.wait_shell:
+call editor_receipt
+api 2,60
+cmp ax,[active-data]
+je .resize
+call activate_prompt
+.resize:
 push word [active-data]
 push word 8
 push word 8
