@@ -165,14 +165,12 @@ jne activate_prompt
 jne .wait_active
 %endif
 ret
-%if EDITOR_BOOT9X
 ; Check pending acknowledgements on the next guest tick. UI transitions
 ; still use the full settling interval.
 wait_reply:
 pushad
 mov ax,1
 jmp timer_wait
-%endif
 settle:
 pushad
 mov ax,100
@@ -213,6 +211,8 @@ popad
 ret
 type_events:
 %if EDITOR_FRONTEND_KEYS && EDITOR_CHECK_SCREEN && !EDITOR_BOOT9X
+; NTCON has acknowledged the edge. Yield once before sending the next.
+%define EDGE_YIELD wait_reply
 ; Keep menu keys and shortcuts on the individual dispatch path.
 cmp word [si+2],0
 je .individual
@@ -235,6 +235,9 @@ call frontend_request_send_keys
 test ax,ax
 jnz .next
 ret
+%endif
+%ifndef EDGE_YIELD
+%define EDGE_YIELD settle
 %endif
 .individual:
 lodsw
@@ -283,7 +286,7 @@ mov bx,bp
 shr bx,8
 and bx,0x7f
 call inject_key
-call settle
+call EDGE_YIELD
 mov ah,2
 call inject_key
 test bp,0x8000
@@ -294,7 +297,8 @@ call inject_key
 .released:
 pop si
 pop bp
-call settle
+call EDGE_YIELD
+%undef EDGE_YIELD
 jmp .individual
 .done:
 ret
@@ -591,18 +595,11 @@ mov [mouse_extent-data],ax
 push word 1
 api 2,179
 mov [mouse_extent-data+2],ax
-%if EDITOR_CHECK_SCREEN && !EDITOR_BOOT9X && !EDITOR_SELECT_MOUSE
+%if EDITOR_CHECK_SCREEN && !EDITOR_BOOT9X
 ; The first click establishes INT33 coordinates after the fullscreen round trip.
 ; Subsequent clicks start at the measured USER cursor.
 cmp byte [mouse_receipt_digit-data],'0'
 jne .position
-%endif
-mov word [mouse_delta-data],0
-mov word [mouse_delta-data+2],0
-%if !EDITOR_BOOT9X
-mov ax,0xc00                    ; existing Window ENTER
-call mouse_input
-call settle
 %endif
 ; USER may initially draw its pointer at the centre while INT33 starts at 0.
 ; Establish a real input position before using GetCursorPos as a delta origin.
@@ -640,7 +637,7 @@ mov [mouse_delta-data],ax
 mov ax,[mouse_point-data+2]
 sub ax,[mouse_actual-data+2]
 mov [mouse_delta-data+2],ax
-%if EDITOR_CHECK_SCREEN && !EDITOR_SELECT_MOUSE
+%if EDITOR_CHECK_SCREEN
 or ax,[mouse_delta-data]
 jz .record
 %endif
@@ -676,7 +673,9 @@ call settle
 mov ax,0x400                    ; left up
 call mouse_input
 call settle
+%if EDITOR_BOOT9X || !EDITOR_CHECK_SCREEN
 call settle
+%endif
 pop es
 pop ds
 popad

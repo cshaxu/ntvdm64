@@ -393,7 +393,7 @@ async function play(stage,binary,cwd,logos,win3) {
                 }
                 sequence=next;
                 const acknowledged=performance.now();
-                if(boot9x)inputTimings.push({sequence,buttons,batchKeys:batch?dx/2:0,
+                if(boot9x||win3)inputTimings.push({sequence,buttons,batchKeys:batch?dx/2:0,
                     requestGapMs:Math.round(received-last),serviceMs:Math.round(acknowledged-received)});
                 last=acknowledged;
                 stalled=false;
@@ -425,8 +425,8 @@ async function play(stage,binary,cwd,logos,win3) {
     } finally {
         controller.abort();
         await Promise.all([pending,audio,mci]);
+        if(boot9x||win3)writeJson(log('input-timings.json'),inputTimings);
         if(boot9x){
-            writeJson(log('input-timings.json'),inputTimings);
             const start=fs.statSync(log('process.json')).mtimeMs;
             const checkpoints=[log('continuity.json'),...['BOOT','READY','IND','BOUND','PAIR'].map(n=>patch(n+'.BIN')),
                 ...['A.RDY','B.RDY','A.END','B.END'].map(n=>path.join(cwd,'C',n)),

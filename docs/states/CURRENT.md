@@ -8,7 +8,7 @@
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T519 S9 P17, Ordinary |
+| Identifier Mode | Numeric T519 S9 P18, Ordinary |
 | Candidate Proposal | [Suites](../proposals/proposal-integration-suites-001.md) |
 | Admission And Approval | Owner closed S8, approved L5 audit, then required configurable paths and a full L0–L5 rerun and permanent isolation of all integration launches. |
 | Objective | Inventory L5 coverage, duplicate work, launch counts and costs before redesign. |
@@ -51,6 +51,8 @@ goal and Large verdict are open. See [P15 evidence](../etc/evidence/t519-s9.md#p
 P16 L2 129.292 s and L4 137.950 s passed coverage but exceeded budget.
 
 P17 WOW 19/19 passed in 116.230 s including the isolated launcher and cleanup.
+
+P18 L4 passed 6/6 in 119.065 s including preparation and cleanup.
 
 ## S8 Closure Record
 

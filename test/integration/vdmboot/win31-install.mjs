@@ -15,8 +15,11 @@ export async function install({command,screen,send,shot,tap,taps,input,type,unti
         return /ENTER=Continue/.test(text) && (target=/^[ \t]*([a-z]:\\[^\r\n]+)$/im.exec(text));
     });
     const old=target[1].trim();
-    if (old.toUpperCase()!=='C:\\WINDOWS') send('\b'.repeat(old.length)+'c:\\windows');
-    await command(/^[ \t]*C:\\WINDOWS\s*$/im,'');
+    if (old.toUpperCase()==='C:\\WINDOWS') send('\r');
+    else {
+        send('\b'.repeat(old.length)+'c:\\windows');
+        await command(/^[ \t]*C:\\WINDOWS\s*$/im,'');
+    }
     await until('Video 7 and PS/2',()=>{
         const text=screen();
         return /Video 7 512K, 640x480 256 colors\s+Mouse:\s+Microsoft, or IBM PS\/2[\s\S]*No Changes:/.test(text)
@@ -46,8 +49,7 @@ export async function install({command,screen,send,shot,tap,taps,input,type,unti
     // A cold directory mount rebuilds the FAT. Let SETUP configure a normal
     // paging file instead of binding a permanent swap file to physical sectors.
     await dialog('virtual-memory',119,64);
-    tap(15,9);
-    enter();
+    taps([15,9],[28,13]);
     await dialog('change',119,64,rgb=>rgb(206,296)===0 && rgb(407,400)===0xa4c8f0);
     if (chinese) { // No Alt+T accelerator in this edition. Back-tab from Size.
         input('--key',42,16,1,1,15,9,1,1,15,9,0,1,42,16,0,0);

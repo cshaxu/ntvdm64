@@ -295,6 +295,12 @@ call editor_frame
 call alt_file
 mov word [mouse_half_row-data],9
 call mouse_cell
+%elif EDITOR_FRONTEND_KEYS && EDITOR_CHECK_SCREEN && !EDITOR_BOOT9X
+; Send Ctrl-S as one chord, as for Ctrl-Q. The frontend checks each edge.
+mov word [frontend_keys-data],0x4000 | 0x1f53
+mov bx,2
+call frontend_request_send_keys
+call settle
 %else
 mov ax,0x111
 mov bx,0x1d

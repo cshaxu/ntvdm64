@@ -11,14 +11,15 @@ export async function observeWin3({phase,logs,observer,stage,getDesktop,action,d
     const tools = path.dirname(observer), file = path.join(logs,phase+'.screen');
     const call = (exe, args) => execFileSync(path.join(tools,exe+'.exe'),args,{timeout:5000});
     let pid,desktop;
-    async function until(label, ready,ms=30000,interval=80) {
+    async function until(label, ready,ms=30000) {
         const deadline = Date.now()+ms;
+        let interval = 80;
         // Fast dialog transitions need a single sample. During long SETUP
         // file copies, back off instead of spawning a bitmap reader at 5 Hz.
         while (!done() && Date.now()<deadline) {
-            if (interval) await delay(Math.min(interval, Math.max(0,deadline-Date.now())));
             if (ready()) return;
-            interval = Math.min(interval*2 || 80, ms > 60000 ? 720 : 180);
+            await delay(Math.min(interval, Math.max(0,deadline-Date.now())));
+            interval = Math.min(interval*2, ms > 60000 ? 720 : 180);
         }
         throw Error(label);
     }
@@ -164,12 +165,12 @@ export default async function ({ c, logs, boot, mode, version, editor, addon }) 
             await until('File menu',()=>{
                 const rgb=frame(name+'menu');
                 return mini ? rgb(88,100)===0xa8 : rgb(210,109)>=0xfcfcfc;
-            },30000,0);
+            });
             tap(19,82);
             await until('Run dialog',()=>{
                 const rgb=frame(name+'dialog');
                 return mini ? rgb(300,160)===0 : rgb(310,112)===0xa4c8f0;
-            },30000,0);
+            });
             if (name==='TASK.BAT' && version!=='31') return type('\\'+name);
             type('\\'+name,false);
             // ExitWindows or a 3.1 DOS box can remove the window before Enter-up.

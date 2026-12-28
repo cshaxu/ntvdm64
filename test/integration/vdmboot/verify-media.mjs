@@ -70,10 +70,12 @@ function verifyMedia(name, source, root, product, destination, mark) {
     const work = fs.mkdtempSync(path.join(root, 'media-'));
     const kit = path.join(work, 'kit');
     const moved = destination ?? path.join(work, 'other');
-    const restored = path.join(work, 'restored');
+    // Relocation vacates both the original staging and output names.
+    const restored = win3(name) ? kit : path.join(work, 'restored');
     try {
         prepare(product, name, 'apply', source, kit);
         fs.renameSync(kit, moved);
+        assert(!fs.existsSync(kit) && !fs.existsSync(kit + '.staging'));
         mark?.('apply');
         const files = inventory(moved);
         for (const file of ['setup.exe','command.com']) assert.equal(files[file], before[file]);
