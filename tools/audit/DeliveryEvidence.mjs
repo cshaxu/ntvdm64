@@ -39,14 +39,10 @@ const started = performance.now();
 const quota = standalone && cmake && once(spawn(cmake,
     ['-DFINAL_CHECK=ON', '-DCONCURRENT_INVENTORY=ON', '-P', 'tools/build/TempPolicy.cmake'],
     { windowsHide: true, stdio: 'inherit' }), 'close');
-function review() {
-    const rows = clearBuildOutput({ target, inventory: true });
-    const inventoryMs = Math.round(performance.now() - started);
+let inventoryMs;
+function review(rows) {
+    inventoryMs = Math.round(performance.now() - started);
     const summary = rows.pop();
-    if (action === 'inspect') {
-        console.log(JSON.stringify({summary, review: rows}, null, 2));
-        return;
-    }
     if (!automatic) {
         assert.equal(action, 'clean');
         assert.equal(summary.InventorySha256, digest, 'Review the current inventory first');
@@ -70,18 +66,22 @@ function review() {
     else if (!standalone && fs.existsSync(root + '/backup'))
         assert(fs.existsSync(root + '/synchronized.txt'), 'Keep rollback copies until delivery completes');
     const reason = automatic ? 'Completed locked run ' + digest : 'Operator reviewed exact delivery inventory';
-    const ownershipManifest = {
+    return {
         targets: [{path: target[0], owner: root, inventorySha256: summary.InventorySha256, reason}],
         reviewedFiles: rows.map(row => ({path: row.Path, sha256: row.Sha256, reason}))
     };
-    return {inventoryMs, apply: prepareBuildCleanup({target, ownershipManifest, tasksExited: true, apply: true})};
 }
 
-// Finish both read-only walks while the quota scan runs. Deletion still
+// Review a single inventory while the quota scan runs. Deletion still
 // requires a successful scan and a final recheck of every member.
 let plan;
 try {
-    plan = review();
+    if (action === 'inspect') {
+        const rows = clearBuildOutput({ target, inventory: true });
+        console.log(JSON.stringify({summary: rows.pop(), review: rows}, null, 2));
+    } else {
+        plan = prepareBuildCleanup({target, ownershipManifest: review, tasksExited: true, apply: true});
+    }
 } finally {
     if (quota) {
         const [exit] = await quota;
@@ -90,9 +90,8 @@ try {
     }
 }
 if (plan) {
-    const {inventoryMs, apply} = plan;
     const cleanup = performance.now();
-    const result = apply();
+    const result = plan();
     console.log(result);
     if (standalone) console.log(JSON.stringify({inventoryMs, cleanupMs: Math.round(performance.now() - cleanup)}));
     assert(!fs.existsSync(directory), 'Residual output: ' + directory);

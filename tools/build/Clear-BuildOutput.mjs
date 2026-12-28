@@ -50,8 +50,9 @@ function inspectTree(file, key, visit, stat = inspected(file)) {
     if (['.git', '.hg', '.svn'].includes(name) || path.extname(name) === '.git') {
         throw new Error('Version-control data refused: ' + file);
     }
-    visit(file, stat, key, name);
-    if (stat.isDirectory()) for (const child of fs.readdirSync(file))
+    const children = stat.isDirectory() ? fs.readdirSync(file) : undefined;
+    visit(file, stat, key, name, children);
+    if (children) for (const child of children)
         inspectTree(path.join(file, child), key + '/' + child, visit);
 }
 
@@ -88,13 +89,6 @@ export function prepareBuildCleanup({ target = [], ownershipManifest, inventory 
     if (inventory && apply) throw new Error('Inventory cannot delete');
     if (apply && !tasksExited) throw new Error('Inspect and join target owners first, then explicitly attest --tasks-exited');
     if (!ownershipManifest && !inventory) throw new Error('A reviewed exact-target ownership manifest is required');
-    const manifest = inventory ? undefined : loadManifest(repo, ownershipManifest);
-    const reviews = new Map();
-    for (const entry of manifest?.reviewedFiles ?? []) {
-        const key = entry.path.toLowerCase();
-        if (reviews.has(key)) throw new Error('Duplicate file review: ' + entry.path);
-        reviews.set(key, entry);
-    }
     const plans = new Map();
     const snapshots = [];
     const reviewRequired = [];
@@ -106,45 +100,61 @@ export function prepareBuildCleanup({ target = [], ownershipManifest, inventory 
         for (const key of plans.keys())
             if (key === lower || key.startsWith(lower + '/') || lower.startsWith(key + '/'))
                 throw new Error('Duplicate/overlapping targets refused');
-        const owners = inventory ? [{ owner: 'unverified', reason: 'read-only inventory' }]
-            : manifest.targets.filter(entry => entry.path.toLowerCase() === lower);
-        if (owners.length !== 1 || !owners[0].owner || !owners[0].reason) throw new Error('Unknown ownership: ' + canonical);
-        const [owner] = owners;
         let bytes = 0;
         let count = 0;
         const members = [];
-        inspectTree(absolute, canonical, (file, stat, key, name) => {
+        inspectTree(absolute, canonical, (file, stat, key, name, children) => {
             const directory = stat.isDirectory();
             const ticks = windowsTicks(stat);
-            if (apply) snapshots.push({ file, directory, size: stat.size, ticks });
+            const item = { file, directory, children, size: stat.size, ticks, ino: stat.ino, dev: stat.dev };
+            if (apply) snapshots.push(item);
             members.push(directory ? 'D' + key : 'F' + key + '\t' + stat.size + '\t' + ticks);
             if (directory) return;
             if (!generated.has(path.extname(name).slice(1)) ||
                 /^(command|krnl386|krnl286|win386|user|gdi|winmine|sol|write|ntdos|ntio)\./i.test(name)) {
                 const digest = sha256(fs.readFileSync(file));
-                if (inventory) reviewRequired.push({ Path: key, Kind: 'ReviewRequired', Bytes: Number(stat.size), Sha256: digest });
-                else {
-                    const review = reviews.get(key.toLowerCase());
-                    if (!review?.reason || digest !== review.sha256?.toUpperCase())
-                        throw new Error('Configuration/media/unknown content needs exact hash review: ' + key);
-                }
+                item.digest = digest;
+                reviewRequired.push({ Path: key, Kind: 'ReviewRequired', Bytes: Number(stat.size), Sha256: digest });
             }
             bytes += Number(stat.size);
             ++count;
         }, rootStat);
         const inventoryHash = sha256(members.sort().join('\n'));
-        if (apply && owner.inventorySha256?.toUpperCase() !== inventoryHash) {
-            throw new Error('Unreviewed tree membership or metadata changed: ' + canonical);
-        }
-        plans.set(lower, { Path: canonical, Owner: owner.owner, Files: count, Bytes: bytes,
+        plans.set(lower, { Path: canonical, Owner: 'unverified', Files: count, Bytes: bytes,
             InventorySha256: inventoryHash, Applied: apply });
+    }
+    const rows = [...reviewRequired, ...plans.values()];
+    if (inventory) return () => rows;
+    const manifest = typeof ownershipManifest === 'function'
+        ? ownershipManifest(rows.map(row => ({ ...row }))) : loadManifest(repo, ownershipManifest);
+    for (const [key, plan] of plans) {
+        const owners = manifest.targets.filter(entry => entry.path.toLowerCase() === key);
+        if (owners.length !== 1 || !owners[0].owner || !owners[0].reason) throw new Error('Unknown ownership: ' + plan.Path);
+        plan.Owner = owners[0].owner;
+        if (apply && owners[0].inventorySha256?.toUpperCase() !== plan.InventorySha256)
+            throw new Error('Unreviewed tree membership or metadata changed: ' + plan.Path);
+    }
+    const reviews = new Map();
+    for (const entry of manifest?.reviewedFiles ?? []) {
+        const key = entry.path.toLowerCase();
+        if (reviews.has(key)) throw new Error('Duplicate file review: ' + entry.path);
+        reviews.set(key, entry);
+    }
+    for (const row of reviewRequired) {
+        const review = reviews.get(row.Path.toLowerCase());
+        if (!review?.reason || row.Sha256 !== review.sha256?.toUpperCase())
+            throw new Error('Configuration/media/unknown content needs exact hash review: ' + row.Path);
     }
     return () => {
         // Recheck the whole set before the first removal. The caller owns
         // quiescence. Remove only inventoried entries, with children first.
-        for (const { file, directory, size, ticks } of snapshots) {
+        if (apply) for (const relative of target) exactTarget(repo, relative);
+        for (const { file, directory, size, ticks, ino, dev, digest, children } of snapshots) {
             const stat = inspected(file);
-            if (directory !== stat.isDirectory() || (!directory && size !== stat.size) || windowsTicks(stat) !== ticks) {
+            if (ino !== stat.ino || dev !== stat.dev || directory !== stat.isDirectory() ||
+                (!directory && size !== stat.size) || windowsTicks(stat) !== ticks ||
+                (children && JSON.stringify(fs.readdirSync(file)) !== JSON.stringify(children)) ||
+                (digest && sha256(fs.readFileSync(file)) !== digest)) {
                 throw new Error('Target changed during preflight: ' + file);
             }
         }
@@ -152,7 +162,7 @@ export function prepareBuildCleanup({ target = [], ownershipManifest, inventory 
             if (directory) fs.rmdirSync(file);
             else fs.unlinkSync(file);
         }
-        return [...reviewRequired, ...plans.values()];
+        return [...plans.values()];
     };
 }
 

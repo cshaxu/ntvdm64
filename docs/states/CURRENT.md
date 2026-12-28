@@ -8,7 +8,7 @@
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T519 S11 P10, Ordinary |
+| Identifier Mode | Numeric T519 S11 P11, Ordinary |
 | Candidate Proposal | [Suites](../proposals/proposal-integration-suites-001.md) |
 | Admission And Approval | Owner approved continuous S11–S16. Requalify from L0, stopping at the earliest failing, over-budget or regressed tier. |
 | Objective | Restore full L0 within 30 s before investigating the [L1 failures and costs](../etc/evidence/t519-s11.md). |

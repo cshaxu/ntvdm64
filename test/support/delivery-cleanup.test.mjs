@@ -117,6 +117,32 @@ test('standalone and nested test lifetimes, retry and final delivery cleanup', (
         fs.linkSync(at('backup/0'), at('Full/alias'));
         try { await rejected('linked', /Hard link refused/); }
         finally { fs.unlinkSync(at('Full/alias')); }
+        const { prepareBuildCleanup } = await import(pathToFileURL(path.join(cwd, 'tools/build/Clear-BuildOutput.mjs')));
+        const backup = at('backup/0');
+        const frozen = file => fs.utimesSync(file, 1700000000, 1700000000);
+        const prepare = () => prepareBuildCleanup({
+            target: ['current/delivery-0'], tasksExited: true, apply: true,
+            ownershipManifest(rows) {
+                const summary = rows.pop();
+                return {
+                    targets: [{path: summary.Path, inventorySha256: summary.InventorySha256, owner: slot, reason: 'test'}],
+                    reviewedFiles: rows.map(row => ({path: row.Path, sha256: row.Sha256, reason: 'test'}))
+                };
+            }
+        });
+        frozen(backup);
+        const beforeRewrite = prepare();
+        write(backup, 'replaced');
+        frozen(backup);
+        assert.throws(beforeRewrite, /Target changed during preflight/);
+        write(backup, 'original');
+        frozen(at('backup'));
+        const beforeAddition = prepare();
+        write(at('backup/new'), 'unexpected');
+        frozen(at('backup'));
+        assert.throws(beforeAddition, /Target changed during preflight/);
+        assert.equal(fs.readFileSync(report, 'utf8').trim(), '{"passed":true,"cases":[]}');
+        fs.unlinkSync(at('backup/new'));
         // This checkout-relative namesake is outside the configured workspace.
         const namesake = path.join(cwd, 'current/delivery-0/run.txt');
         write(namesake, 'unrelated');
