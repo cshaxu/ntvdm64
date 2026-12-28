@@ -522,8 +522,7 @@ async function runProductGates(gate, runtime, binary, controlled) {
         const name = 'dos-command-' + mode.toLowerCase();
         return gate(name, () => {
             const env = { ...controlled };
-            if (mode === 'Console') delete env.MVDM_OBSERVER_PRIVATE_DESKTOP;
-            else {
+            if (mode === 'Window') {
                 env.MVDM_OBSERVER_WINDOW_INPUT = '1';
                 if (windowOwned === '1') {
                     delete env.MVDM_OBSERVER_PRIVATE_DESKTOP;

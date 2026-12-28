@@ -1,4 +1,3 @@
-import { privateDesktop } from '../support/integration-process.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -24,7 +23,8 @@ async function verify(Case, report) {
     const launcher = '"' + path.join(binary, 'run16.exe') + '" --id=' + process.pid;
     const interactive = Case === 'interactive-relaunch';
     const cooked = Case === 'cooked-return';
-    const env = { ...process.env, ...privateDesktop };
+    const env = { ...process.env };
+    delete env.MVDM_OBSERVER_PRIVATE_DESKTOP;
     const shell = path.join(process.env.WINDIR, 'System32/cmd.exe');
     const args = [shell, interactive ? root : binary, report, '/d'];
     const read = suffix => fs.readFileSync(report + suffix, 'utf8');
