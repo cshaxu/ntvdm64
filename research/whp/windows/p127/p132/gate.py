@@ -5,26 +5,28 @@ b=Path("build/p132")
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def load(p):return json.loads(p.read_text(encoding="utf-8-sig"))
 def write(p,obj):p.write_text(json.dumps(obj,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
-for pack in ['pkg','tracepkg']:
+current_run='--p133' in sys.argv
+for pack in (['pkg'] if current_run else ['pkg','tracepkg']):
  paths=b/pack
  for r in load(paths/'product-system32-manifest.json'):
   assert sha(paths/r['RelativePath']).upper()==r['Sha256']
- assert sha(paths/'system32/W9XFAT.DLL')==sha(Path('build/p131/w9xfat.dll'))==sha(b/'addon/W9XFAT.DLL')
-obs=[]
-for n,failure in [('rootME',True),('splitME',False)]:
- d=root/n
- raw=(d/'w9xfat.log.raw').read_bytes()
- assert len(raw)==520*(3 if failure else 2)
- for j in range(len(raw)//520):
-  buf,lba=struct.unpack_from('<II',raw,j*520)
-  addr=(buf>>16)*16+(buf&65535)
-  guest=(d/('FAT%d.RAW'%(j+1))).read_bytes()
-  disk=raw[j*520+8:j*520+520]
-  first=next((k for k,x in enumerate(zip(disk,guest)) if x[0]!=x[1]),None)
-  assert len(guest)==512 and addr%4096==3904 and first==(192 if failure else None)
-  if j==0:assert disk.find(b'MARKER  TXT')==256 and guest.find(b'MARKER  TXT')==(-1 if failure else 256)
-  obs.append(dict(run=n,address=hex(addr),lba=lba,boundary=4096-addr%4096,firstMismatch=first,vddMarker=disk.find(b'MARKER  TXT'),guestMarker=guest.find(b'MARKER  TXT'),vddSha256=hashlib.sha256(disk).hexdigest(),guestSha256=sha(d/('FAT%d.RAW'%(j+1)))))
-write(b/'split.json',obs)
+ assert sha(paths/'system32/W9XFAT.DLL')==sha(Path('build/p124/w9xfat.dll' if current_run else 'build/p131/w9xfat.dll'))==sha(b/'addon/W9XFAT.DLL')
+if not current_run:
+ obs=[]
+ for n,failure in [('rootME',True),('splitME',False)]:
+  d=root/n
+  raw=(d/'w9xfat.log.raw').read_bytes()
+  assert len(raw)==520*(3 if failure else 2)
+  for j in range(len(raw)//520):
+   buf,lba=struct.unpack_from('<II',raw,j*520)
+   addr=(buf>>16)*16+(buf&65535)
+   guest=(d/('FAT%d.RAW'%(j+1))).read_bytes()
+   disk=raw[j*520+8:j*520+520]
+   first=next((k for k,x in enumerate(zip(disk,guest)) if x[0]!=x[1]),None)
+   assert len(guest)==512 and addr%4096==3904 and first==(192 if failure else None)
+   if j==0:assert disk.find(b'MARKER  TXT')==256 and guest.find(b'MARKER  TXT')==(-1 if failure else 256)
+   obs.append(dict(run=n,address=hex(addr),lba=lba,boundary=4096-addr%4096,firstMismatch=first,vddMarker=disk.find(b'MARKER  TXT'),guestMarker=guest.find(b'MARKER  TXT'),vddSha256=hashlib.sha256(disk).hexdigest(),guestSha256=sha(d/('FAT%d.RAW'%(j+1)))))
+ write(b/'split.json',obs)
 records=[json.loads(l) for l in (root/'results.jsonl').read_text().splitlines()]
 from collections import Counter
 assert all(c==1 for c in Counter(r['name'] for r in records).values())
@@ -45,6 +47,26 @@ for v in ('95','98','ME'):
   assert t.count(b'engine whp')==1 and not any(k in t for k in (b'engine ccpu',b'divide at ',b'\nstop ',b'\nAV ')),n
   assert row['os']==v
   current=dict(detail=row['observed'],cpuSha256=sha(root/(n+'.cpu')),elapsedSec=float(row['total_sec']),timerMask=t.count(b'timer-only '),loopSamples=t.count(b'spin '))
+  if current_run:
+   assert row['scenario']==dict(disk='fat' if v=='95' else 'diagfat',qc='start',qa='timed-api',qu='mouse',qf='combo' if v=='95' else 'mpu')[scenario]
+   events=[x.decode() for x in t.splitlines() if x.startswith(b'clock ')]
+   if v!='95':
+    assert len(events)==3,(n,events)
+    ip=events[0].split()[2]
+    assert events[0]=='clock arm '+ip+' count 100000'
+    assert events[1].startswith('clock enter '+ip+' ecx 100000 ') and events[1].endswith('map 8000')
+    assert events[2]=='clock irq 50 at '+ip+' ecx 100000'
+   current['events']=events
+   if scenario in ('qa','qu'):
+    fault=load(d/'fault-check.json')
+    assert not fault['changed'] and fault['before']==fault['after']
+    current['faults']=fault
+   if scenario=='qa':
+    assert load(d/'runtime-manifest.json')==load(b/'pkg/product-system32-manifest.json')
+    current['synchronization']={k:load(d/'timing.json')[k] for k in ('indicator','initialIndicator')}
+   if scenario=='qu':
+    assert load(d/'result.json')['Multitask']=='1'
+    current['indicator']=load(d/'result.json')['waitIndicator']
   if scenario=='disk':
    a=load(d/'result.json')
    assert a['passed'] and a['guestFile'] and a['normalExit'] and not a['knownExitOne']

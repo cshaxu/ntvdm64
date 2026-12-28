@@ -13,9 +13,13 @@ def idle():
  for slot in ('w95c7','w98c7','wmec7','d','e','f'):
   if os.path.lexists(Path('O:/tmp/n64')/slot):raise RuntimeError('occupied slot: '+slot)
 idle()
-history=[json.loads(r) for r in (root/'results.jsonl').read_text().splitlines()]
-if not history or history[-1]['exit'] or history[-1]['whp']!=1 or history[-1]['ccpu']:raise RuntimeError('Previous batch not cleanly completed')
-print('Exclusive lease. Last completed case:',history[-1]['name'],flush=True)
+single='--single-package' in sys.argv
+if single:sys.argv.remove('--single-package')
+logfile=root/'results.jsonl'
+history=[json.loads(r) for r in logfile.read_text().splitlines()] if logfile.is_file() else []
+if history or not single:
+ if not history or history[-1]['exit'] or history[-1]['whp']!=1 or history[-1]['ccpu']:raise RuntimeError('Previous batch not cleanly completed')
+ print('Exclusive lease. Last completed case:',history[-1]['name'],flush=True)
 obs=Path('build/.ninja/fixtures-x64/console-startup-observer.exe').resolve()
 for arg in sys.argv[1:]:
  idle()
@@ -27,7 +31,7 @@ for arg in sys.argv[1:]:
  out=root/name
  assert not out.exists() and not (root/(name+'.log')).exists()
  assert shutil.disk_usage(root).free-sum(f.stat().st_size for f in src.rglob('*') if f.is_file())-100*1024**2>275*1024**3
- args=['--package-root',Path('build/p132').resolve()/('tracepkg' if case=='diagfat' else 'pkg'),'--output-root',out]
+ args=['--package-root',Path('build/p132').resolve()/('tracepkg' if case=='diagfat' and not single else 'pkg'),'--output-root',out]
  if case=='start':
   runner='verify-startup-audio'
   args+=['--observer',obs,'--install-root',src]

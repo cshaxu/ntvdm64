@@ -1,0 +1,16 @@
+run	os	scenario	status	total_sec	whp_activations	observed
+disk98	98	diagfat	PASS	121.6	1	P128 APM 5307h BX=1 CX=3 C/D read and write, 0 resets hwnd=0124 exit 0
+diskME	ME	diagfat	PASS	99.09	1	P128 APM 5307h BX=1 CX=3 C/D read and write, 0 resets hwnd=012c exit 0
+disk95	95	fat	PASS	78.32	1	hwnd=00a8 exit 0 WIN95 PM C=80 D=81 FILE=FAT BOOT=PRIVATE
+qc95	95	start	PASS	29.4	1	source/captured 6050/6060ms cosine 0.999948, no dips, capture only
+qc98	98	start	PASS	48.69	1	source/captured 7820/7780ms cosine 0.964311, no dips, capture only
+qcME	ME	start	PASS	33.48	1	source/captured 5460/5520ms cosine 0.998026, no dips, capture only
+qf95	95	combo	PASS	132.69	1	hwnd=00a8 exit 0 fullscreen twice, same window WAV+MIDI, IOS, PDB, RMM, instance, LFN 65566 bytes
+qf98	98	mpu	PASS	169.95	1	hwnd=0124 exit 0 fullscreen twice, same window WAV+MIDI, IOS, PDB, RMM, instance, LFN 65566 bytes
+qfME	ME	mpu	PASS	161.16	1	hwnd=012c exit 0 fullscreen twice, same window WAV+MIDI, IOS, PDB, RMM, instance, LFN 65566 bytes
+qa98	98	timed-api	PASS	77.61	1	version 4.10 Unicode root + LFN + exact bytes launch-to-receipt 37.973s receipt-to-return 20.782s exit 0
+quME	ME	mouse	PASS	102.12	1	hwnd=012c exit 0 MT=1 up/down/up
+qu98	98	mouse	PASS	128.31	1	hwnd=0124 exit 0 MT=1 up/down/up
+qa95	95	timed-api	PASS	49.67	1	version 4.00 Unicode root + LFN + exact bytes launch-to-receipt 14.529s receipt-to-return 19.885s exit 0
+qaME	ME	timed-api	PASS	49.05	1	version 4.90 Unicode root + LFN + exact bytes launch-to-receipt 18.332s receipt-to-return 12.864s exit 0
+qu95	95	mouse	PASS	89.58	1	hwnd=00a8 exit 0 MT=1 up/down/up

@@ -42,7 +42,31 @@
 sample before,0,0
 sample pressed,8000h,1
 sample released,0,1
+; Keep the original transition receipts. Exercise a responsive desktop after
+; release for the same five guest seconds used by the audio fixture.
+api 2,13                         ; GetTickCount
+mov [release_tick-data],ax
+.settle:
+api 1,29                         ; Yield
+api 2,13
+sub ax,[release_tick-data]
+cmp ax,5000
+jb .settle
+push ds
+push word class_name-data
+push word 0
+push word 0
+api 2,50                         ; FindWindow("Progman", NULL)
+cmp ax,[hwnd-data]
+jne fatal
+push ax
+push word 0
+push word 0
+push word 0
+push word 0
+api 2,111                        ; SendMessage(WM_NULL)
 %else
+release_tick: dw 0
 mv_indicator db 'Indicator',0
 mv_synced db '0'
 initial: dd 0

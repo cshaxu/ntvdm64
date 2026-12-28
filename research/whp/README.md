@@ -2,9 +2,11 @@
 
 This independent branch records the CPU30 monitor prototype, the CPU40 interface trials,
 and a single experimental x64 NTVDM with both CCPU40 and WHP. See [backend selection and
-limitations](cpu40-dual/README.md), [P124 desktop and application results](windows/p124/README.md)
-and [the subsequent Windows 9x matrix](windows/p127/README.md). The last matrix is
-incomplete, with **12 of 15** cases accepted.
+limitations](cpu40-dual/README.md), [P124 desktop and application results](windows/p124/README.md),
+[the earlier 12/15 result](windows/p127/README.md) and the
+[P133 Windows 9x matrix](windows/p133/README.md). P133 recorded **15 of 15**
+on the supplied installed copies. The remaining limits include immediate
+shutdown races and the incomplete historical 98 exit trace.
 
 ## Rebuild the research binaries
 
@@ -21,17 +23,17 @@ python research\whp\check.py --probes
 
 The first command runs configure, worker and companions in order and runs the
 34 VGA plane assertion groups. Outputs in `build/p124` include the experimental
-NTVDM, NTVDMD, RUN16 and three x64 VDDs. This is a build checkpoint with
+NTVDM, NTVDMD, RUN16 and three x64 VDDs. The earlier P124 build has its own
 [recorded sizes and SHA-256](clean-build.tsv). Linker timestamps and build paths
 may change PE hashes. The six NASM probes were identical to the originals.
 The clean build did not repeat the historical guest runs. Use a fresh instance
 and the experimental launcher with `--cpu=whp` or `--cpu=ccpu40` first.
 
 `python research/whp/check.py` verifies saved observations without a build,
-a running guest or any private install. It checks the three recorded failures
-explicitly. It cannot qualify a new binary. Earlier stage scripts below are
+a running guest or any private install. It checks both the three historical failures
+and the new measurements. It cannot qualify a new binary. Earlier stage scripts below are
 historical snapshots with stage-specific build paths. The build entry point above
-reconstructs the P124 dual backend in this checkout. Projected sources, original
+builds the P124 dual backend with P133 timing in this checkout. Projected sources, original
 disks, hives, screenshots, binaries and temporary build trees are excluded.
 Tracked MVDM mirror files are unchanged. The build projections still contain
 x64 adaptations.
