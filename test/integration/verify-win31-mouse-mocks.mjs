@@ -48,7 +48,7 @@ for (const name of Case === 'all' ? Object.keys(cases) : [Case]) {
         assert(result.exit === 0 && observed.includes('result=exited') && observed.includes('exit=0x00000000') &&
             screen.includes(marker), 'Guest mouse probe did not complete: ' + name);
         const row = { name, role, fixtureSha256, checks, completed: true, exitCode: 0,
-            source: 'test/integration/observation/' + source };
+            source: 'src/addon/test/observation/' + source };
         writeJson(path.join(out, verdict), row);
         results.push(row);
         console.log(marker);

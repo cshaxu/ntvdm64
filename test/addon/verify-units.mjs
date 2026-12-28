@@ -163,13 +163,13 @@ async function verifyInstructions() {
     function add(name, mode, image, payload, marker) {
         payloads.push({name, mode, image, payload, marker});
     }
-    for (const [name, family, file, marker] of [
-        ['mouse-real', 'mouse101', 'M101TEST.COM', 'MOUSE101-MOCK-36-PASS'],
-        ['mouse-reflector', 'mouse30', 'M31TEST.COM', 'M31MOCK:PASS 68 checks'],
-        ['mouse-reentry', 'mouse30', 'M31REENT.COM', 'M31REENT:PASS 73 checks'],
-        ['mouse-previous-owner', 'mouse30', 'M31PM.COM', 'M31PM:PASS 71 checks']
+    for (const [name, file, marker] of [
+        ['mouse-real', 'M101TEST.COM', 'MOUSE101-MOCK-36-PASS'],
+        ['mouse-reflector', 'M31TEST.COM', 'M31MOCK:PASS 68 checks'],
+        ['mouse-reentry', 'M31REENT.COM', 'M31REENT:PASS 73 checks'],
+        ['mouse-previous-owner', 'M31PM.COM', 'M31PM:PASS 71 checks']
     ]) {
-        const payload = path.join(repo, 'build/.ninja/addon', family + '-' + file, file);
+        const payload = path.join(repo, 'assets/test', file);
         add(name, 'mouse', 'MOUSE.DRV', payload, 'fixture exit=0 ' + marker);
     }
     for (const [id, target] of [['w9xfat', 'w9xfat-sys'], ['sftcon', 'sftcon']]) {

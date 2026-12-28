@@ -6,7 +6,7 @@ import { observeDos, stageDos } from './observe-private-dos.mjs';
 const { PackageRoot, Driver, Logo95, Logo98, LogoMe, OutputRoot, Probe } =
     fixtureOptions(['PackageRoot', 'Driver', 'Logo95', 'Logo98', 'OutputRoot'], ['LogoMe', 'Probe']);
 const out = freshEvidence('OutputRoot', ['--output-root', OutputRoot]);
-const probe = Probe ? path.resolve(Probe) : path.join(repo, 'build/.ninja/addon/w9xcore-sys-logo-tests/LOGOTEST.COM');
+const probe = Probe ? path.resolve(Probe) : path.join(repo, 'assets/test/LOGOTEST.COM');
 const cases = [];
 for (const [name, input, valid] of [
     ['win95', fs.readFileSync(Logo95), true], ['win98', fs.readFileSync(Logo98), true],
@@ -22,9 +22,9 @@ for (const [name, input, valid] of [
         fs.copyFileSync(Driver, path.join(drive, 'W9XCORE.SYS'));
         const exec = name === 'exec';
         if (exec) {
-            const child = Buffer.from([0xb8, 0, 0x4c, 0xcd, 0x21]); // DOS exit 0
+            const child = path.join(repo, 'assets/test/ZERO.COM');
             fs.mkdirSync(path.join(drive, 'WINDOWS'));
-            for (const file of ['WIN.COM', 'WINDOWS/WIN.COM']) fs.writeFileSync(path.join(drive, file), child);
+            for (const file of ['WIN.COM', 'WINDOWS/WIN.COM']) fs.copyFileSync(child, path.join(drive, file));
         }
         fs.appendFileSync(path.join(binary, 'CONFIG.NT'), '\r\ndevice=C:\\W9XCORE.SYS /ROOT=C:\\WINDOWS /LOGO=C:\\LOGO.SYS\r\n');
         await observeDos(stage, binary, log, 'LOGOTEST.COM', { args: exec ? ['exec'] : [] });

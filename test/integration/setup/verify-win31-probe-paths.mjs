@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { shortScratch, buildFixture, cmdLine, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
+import { buildVmIdentity } from '../ntvdm64-386/build-vm-identity.mjs';
+import { shortScratch, cmdLine, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
 
 const { Binder, WindowsTemplate, DosTemplate, OutputRoot } = fixtureOptions(['Binder', 'WindowsTemplate', 'DosTemplate', 'OutputRoot']);
 const binder = fs.realpathSync(Binder);
@@ -98,7 +99,7 @@ const nativeCommand = 'C:\\Windows\\System32\\cmd.exe /c "echo READY>' + guestPa
 const orderCommand = guestPath('ORDER.EXE') + ' T479-test A\r';
 for (const [index, defines] of [...dosVariants, '-DRETIRE_COMMAND=1'].entries()) {
     const name = 'identity-' + index, file = at(name + '.com');
-    await build(name, 'build-vm-identity.cmd', [file, index === dosVariants.length ? 'retirement' : 'dos', defines]);
+    await buildVmIdentity(file, index === dosVariants.length ? 'retirement' : 'dos', defines ? defines.split(';') : []);
     const original = fs.readFileSync(file);
     const markers = Array.from(original.toString('latin1').matchAll(/@VM_[A-Z_]+@/g), row => row[0]);
     assert(markers.length, 'Missing COM template fields: ' + name);
@@ -137,10 +138,8 @@ for (const [name, args] of [
         guestPath('A.BIN'), ...args], false, [output]);
 }
 
-const produced = await buildFixture(['x86', 'win95-guest-only'], { stdout: at('win95-build.log') });
-assert.equal(produced.exit, 0, 'Win95 guest fixtures failed to build');
 for (const name of ['ONLY', 'REJECT']) {
-    const template = path.join(repo, 'build/.ninja/fixtures-x86/guest-probes/win95-guest-only', name + '.COM');
+    const template = path.join(repo, 'assets/test', name + '.COM');
     const file = at('win95-' + name + '.COM'), original = fs.readFileSync(template);
     const fields = [['@OUTPUT@', guestPath('ONLY.BIN')]];
     if (name === 'REJECT') fields.push(['@NATIVE@', guestPath('NATIVE.EXE')]);

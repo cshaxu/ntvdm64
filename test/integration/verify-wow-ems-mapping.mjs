@@ -12,7 +12,6 @@ const out = freshEvidence('BuildRoot', ['--build-root', BuildRoot]);
 const observer = fs.realpathSync(Observer);
 const runner = fileURLToPath(import.meta.url);
 const sourceDir = path.join(repo, 'test/integration/observation');
-const native = path.join(repo, 'build/.ninja/fixtures-x86');
 const pifPreparation = path.join(repo, 'test/integration/setup/prepare-memory-pif.cmd');
 const environmentExe = path.join(repo, 'build/.ninja/fixtures-x64/logon-environment.exe');
 async function prepare(architecture, target) {
@@ -55,7 +54,6 @@ try {
     assert.equal(label, 'S-1-16-8192', 'Expected desktop-capable medium token');
     writeJson(path.join(out, 'runner-context.json'), { parent_pid: process.pid, host_path: process.execPath,
         integrity_sid: label, token_class: 'medium', script_sha256: hashFile(runner), private_desktop: true });
-    await prepare('x86', 'wow-ems');
     await prepare('x64', 'logon-environment');
     await withPhysicalRuntimeStage(PackageRoot, observer, async (stage, binary) => {
         const tests = path.join(stage, 'tests');
@@ -73,9 +71,9 @@ try {
             Object.entries(env).map(([name, value]) => [name, name.length + value.length + 2]));
 
         const program = path.join(out, 'EMSPROBE.COM');
-        fs.copyFileSync(path.join(native, 'guest-probes/wow-ems/Mapping.COM'), program);
+        fs.copyFileSync(path.join(repo, 'assets/test/MAPPING.COM'), program);
         const inputs = snapshot([runner, observer, environmentExe, path.join(sourceDir, 'logon-environment.mjs'),
-            path.join(sourceDir, 'ems_mapping_probe.asm'), program]);
+            path.join(repo, 'src/addon/test/observation/ems_mapping_probe.asm'), program]);
         saveHashes(out, 'inputs', [...inputs, profile.find(([, , file]) => file === pifPreparation)]);
         const target = path.join(tests, 'E30.COM');
         fs.copyFileSync(program, target, fs.constants.COPYFILE_EXCL);

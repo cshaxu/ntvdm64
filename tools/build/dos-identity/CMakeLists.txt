@@ -34,11 +34,6 @@ add_custom_command(OUTPUT "${CMAKE_BINARY_DIR}/controller.exe"
   COMMAND "${NASM}" -f bin "-DW31_INSTALL='${DOS_IDENTITY_DEST}'"
     "${CMAKE_BINARY_DIR}/controller.asm" -o "${CMAKE_BINARY_DIR}/controller.exe"
   DEPENDS "${CMAKE_BINARY_DIR}/controller.asm" "${NASM}" VERBATIM)
-foreach(role IN ITEMS A B)
-  add_custom_command(OUTPUT "${CMAKE_BINARY_DIR}/${role}.COM"
-    COMMAND "${NASM}" -f bin "-DW31_INSTALL='${DOS_IDENTITY_DEST}'" "-DROLE='${role}'"
-      "${repo}/test/integration/observation/dos_identity_child.asm" -o "${CMAKE_BINARY_DIR}/${role}.COM"
-    DEPENDS "${repo}/test/integration/observation/dos_identity_child.asm" "${NASM}" VERBATIM)
-endforeach()
-add_custom_target(identity ALL DEPENDS "${CMAKE_BINARY_DIR}/controller.exe"
-  "${CMAKE_BINARY_DIR}/A.COM" "${CMAKE_BINARY_DIR}/B.COM")
+include("../StageDos.cmake")
+stage_dos(children "${DOS_IDENTITY_DEST}" "${CMAKE_BINARY_DIR}" A.COM B.COM)
+add_custom_target(identity ALL DEPENDS "${CMAKE_BINARY_DIR}/controller.exe" ${children})

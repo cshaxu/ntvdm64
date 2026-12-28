@@ -73,8 +73,8 @@ async function run(kind, clip, ole, destination) {
     const cache = path.join(repo, 'build/.ninja/fixtures-x86/guest-probes/shell');
     const [program, source] = cases[kind];
     const reportName = path.parse(program).name + '.BIN';
-    const selected = kind === 'optical' ? 'CDPROBE-' + drive + '.COM' :
-        kind === 'clipreject' ? 'CLIPREJ-' + clip + (ole ? '-ole' : '') + '.EXE' :
+    const dos = program.endsWith('.COM');
+    const selected = kind === 'clipreject' ? 'CLIPREJ-' + clip + (ole ? '-ole' : '') + '.EXE' :
         leave ? 'CBTPROB-stay.EXE' : program;
     const environment = path.join(repo, 'build/.ninja/fixtures-x64/logon-environment.exe');
     const own = (label, file, args, timeout, env) => runOwned(file, args, {
@@ -98,12 +98,13 @@ async function run(kind, clip, ole, destination) {
     requirePrivateDesktop(observer, out('environment.txt'));
     try {
         const runner = fileURLToPath(import.meta.url);
-        const assembler = recordProbeTools(root, LaneTools);
-        if (!built.size) await prepareBuildEnvironments(['x86', 'x64']);
-        await compile('assemble', 'x86', 'win16-shell-probes');
+        const tools = dos ? [] : [recordProbeTools(root, LaneTools)];
+        if (!built.size) await prepareBuildEnvironments(dos ? ['x64'] : ['x86', 'x64']);
+        if (!dos) await compile('assemble', 'x86', 'win16-shell-probes');
         await compile('environment-build', 'x64', 'logon-environment');
-        copy(path.join(cache, selected), out(program));
-        recordInputs(out('inputs.csv'), [fixture(source), runner, observer, assembler, out(program), environment, fixture('logon-environment.mjs')]);
+        copy(path.join(dos ? path.join(repo, 'assets/test') : cache, selected), out(program));
+        recordInputs(out('inputs.csv'), [dos ? path.join(repo, 'src/addon/test/observation', source) : fixture(source),
+            runner, observer, ...tools, out(program), environment, fixture('logon-environment.mjs')]);
         const testFiles = [out(program)], nativePeers = [];
         if (kind === 'shell') {
             copy(path.join(cache, 'SHLCHILD.EXE'), out('SHLCHILD.EXE'));
@@ -149,7 +150,8 @@ async function run(kind, clip, ole, destination) {
                 ({ name, characters: name.length + value.length + 2 })));
             const tests = path.join(stage, 'tests');
             let file = observer, args = [path.join(binary, 'run16.exe'), tests, out('observer.txt'), '--wait',
-                path.join(tests, program), '--observation-timeout-ms', '45000'];
+                path.join(tests, program), ...(kind === 'optical' ? [String.fromCharCode(65 + drive)] : []),
+                '--observation-timeout-ms', '45000'];
             if (DebugObserver) {
                 file = fs.realpathSync(DebugObserver);
                 recordInputs(out('debugger-inputs.csv'), [file, fixture('wow_exception_observer.c')]);

@@ -40,10 +40,10 @@ test('delivery fixture graphs contain only outstanding consumers and share overl
     assert.deepEqual(plan('win3-vdmboot-modes'),
         {x86: ['win3-modes'], x64: ['console-startup-observer', 'private-mouse-tools']});
     assert.deepEqual(plan('win31-vdmboot-windowed-editors').x86,
-        ['guest-win3-box', 'win3-pixel', 'drive-ordered-command']);
-    assert.deepEqual(plan('win30-vdmboot-windowed-editors', 'win32-vdmboot-windowed-editors').x86, ['guest-win3-box']);
+        ['win3-pixel', 'drive-ordered-command']);
+    assert.deepEqual(plan('win30-vdmboot-windowed-editors', 'win32-vdmboot-windowed-editors').x86, []);
     assert.deepEqual(plan('win3-vdmboot-modes', 'win31-vdmboot-windowed-editors', 'dos-vdmboot'), {
-        x86: ['guest-vdmboot', 'guest-win3-box', 'win3-modes', 'drive-ordered-command', 'mixed-batch-cui'],
+        x86: ['win3-modes', 'drive-ordered-command', 'mixed-batch-cui'],
         x64: ['console-startup-observer', 'worker-window-snapshot', 'win31-probe-paths', 'audio-output-observer',
             'mixed-batch-cui', 'private-mouse-tools']
     });
@@ -60,10 +60,10 @@ test('delivery fixture graphs contain only outstanding consumers and share overl
     assert.deepEqual(plan('dos-shell', 'mixed-batch-hooks'), {x86: [], x64: ['observation-tools', 'audio-output-observer', 'mixed-batch-cui']});
     assert.deepEqual(plan('native-worker'), {x86: ['native-vt-producer', 'native-host-root-probe'],
         x64: ['observation-tools', 'native-vt-producer']});
-    assert.deepEqual(plan('dos-vdmboot'), {x86: ['guest-vdmboot', 'mixed-batch-cui'],
+    assert.deepEqual(plan('dos-vdmboot'), {x86: ['mixed-batch-cui'],
         x64: ['console-startup-observer', 'worker-window-snapshot', 'mixed-batch-cui', 'console-live-snapshot']});
     assert.deepEqual(plan('dos-vdmboot', 'native-worker', 'dos-shell'), {
-        x86: ['guest-vdmboot', 'native-vt-producer', 'native-host-root-probe', 'mixed-batch-cui'],
+        x86: ['native-vt-producer', 'native-host-root-probe', 'mixed-batch-cui'],
         x64: ['observation-tools', 'native-vt-producer', 'audio-output-observer', 'mixed-batch-cui', 'console-live-snapshot']});
     assert.deepEqual(plan('nested-recovery').x86, ['wow-mine-host']);
     assert(!plan('nested-recovery', 'wow-guest-controls').x86.includes('wow-mine-host'));

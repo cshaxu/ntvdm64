@@ -69,12 +69,6 @@ foreach(kind IN ITEMS loader menu dos_restart bootlogo lfncmp95 lfnapi jft pdb m
     add_custom_target(win95-jft DEPENDS "${output}/${image}.EXE")
   elseif(kind STREQUAL "pdb")
     target_compile_options(win95_pdb_object PRIVATE /W4 /WX)
-    guest_probe(win95-pdb PDBA.COM pdbcmp95_dos_probe.asm
-      -DPDB_PAIR=1 -DPDB_YIELDS=8 -DROLE=65 -DPEER=66)
-    guest_probe(win95-pdb PDBB.COM pdbcmp95_dos_probe.asm
-      -DPDB_PAIR=1 -DPDB_YIELDS=8 -DROLE=66 -DPEER=65)
-    get_property(pair GLOBAL PROPERTY guest_win95-pdb)
-    list(APPEND win95_images ${pair})
   endif()
   list(APPEND win95_images "${output}/${image}.EXE")
 endforeach()

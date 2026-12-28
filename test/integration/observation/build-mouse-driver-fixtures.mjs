@@ -27,7 +27,8 @@ for (const family of Family === 'all' ? Object.keys(families) : [Family]) {
     writeJson(log + '.json', { ...result, command });
     assert.equal(result.exit, 0, target + ' fixture build failed');
     for (const name of families[family]) {
-        const image = path.join(cache, target + '-' + name, name);
+        const image = name.endsWith('.COM') ? path.join(repo, 'assets/test', name)
+            : path.join(cache, target + '-' + name, name);
         fs.copyFileSync(image, path.join(build, name), fs.constants.COPYFILE_EXCL);
         inputs.push({ name, sha256: hashFile(image) });
     }
@@ -53,4 +54,4 @@ writeJson(path.join(build, 'build.json'), {
     families: Family, source, sourceSha256: hashFile(source), assemblerVersion: assembler.stdout.trim(),
     driver, driverSha256: audit.sha256, inputs, contract: audit
 });
-console.log('PASS unified mouse driver NE contract and ' + inputs.length + ' guest fixture builds');
+console.log('PASS unified mouse driver NE contract and ' + inputs.length + ' guest fixtures');

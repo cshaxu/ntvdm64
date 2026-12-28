@@ -117,7 +117,7 @@ export default async function ({ c, logs, boot, mode, version, editor, addon }) 
         fs.writeFileSync(at('CHECK.EXE'),desktop,{flag:'wx'});
     }
     if (mode==='3') {
-        fs.copyFileSync(path.join(repo,'build/.ninja/fixtures-x86/guest-probes/vdmboot/VX.COM'),at('VX.COM'));
+        fs.copyFileSync(path.join(repo,'assets/test/VX.COM'),at('VX.COM'));
         fs.writeFileSync(at('TASK.BAT'),'@echo off\r\nC:\\VX.COM\r\nif errorlevel 1 goto fail\r\nver >C:\\BOX.TXT\r\n:fail\r\n',{flag:'wx'});
     }
     assert(!fs.existsSync(at('BOX.TXT')));
@@ -128,7 +128,7 @@ export default async function ({ c, logs, boot, mode, version, editor, addon }) 
     let prelude = '';
     if (context) {
         // The callback owns its mock interrupt vectors and restores them in DOS.
-        const image = path.join(repo,'build/.ninja/fixtures-x86/guest-probes/win31-matrix/M31CTX.COM');
+        const image = path.join(repo,'assets/test/M31CTX.COM');
         fs.copyFileSync(image,at('M31CTX.COM'),fs.constants.COPYFILE_EXCL);
         assert(!fs.existsSync(at('M31CTX.TXT')));
         prelude = 'M31CTX.COM >M31CTX.TXT\r\nif not errorlevel 1 echo PASS>>M31CTX.TXT\r\n';

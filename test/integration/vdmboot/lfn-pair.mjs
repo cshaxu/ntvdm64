@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { execFileSync } from '../../support/integration-process.mjs';
 import { buildFixture, repo, writeJson } from '../../support/fixture-process.mjs';
 
 export function prepareLfnPair(c, base, prompt, mouse=false) {
@@ -17,8 +16,15 @@ export function prepareLfnPair(c, base, prompt, mouse=false) {
         ['OWN.TXT','FilenameBeyond83.txt','Directory check.txt','中文 filename.txt','Long Subdirectory/Directory check.txt']
             .forEach((file,i)=>fs.writeFileSync(path.join(remote,file),Buffer.of(value+2*i)));
         fs.writeFileSync(path.join(local,'Directory check.txt'),Buffer.of(value+10));
-        execFileSync('nasm',['-f','bin',"-DSELF='"+role+"'","-DPEER='"+(role==='A'?'B':'A')+"'",
-            "-DBASE='"+base+"'",...(mouse?['-DVMD_INSTANCE']:[]),...(prompt?["-DPROMPT='"+prompt+"'"]:[]),'-o',path.join(c,role+'.COM'),path.join(repo,'test/integration/vdmboot/lfn-pair.asm')]);
+        const paths = [remote, path.join(remote, 'Directory check.txt'), prompt ?? '',
+            mouse ? path.join(prompt, role + '.VMD') : ''];
+        const data = Buffer.alloc(128 * paths.length);
+        paths.forEach((value, i) => {
+            assert(Buffer.byteLength(value) < 128, 'LFN path too long: ' + value);
+            data.write(value, i * 128);
+        });
+        fs.writeFileSync(path.join(c, role + '.LFN'), data, { flag: 'wx' });
+        fs.copyFileSync(path.join(repo, 'assets/test/LFN' + role + '.COM'), path.join(c, role + '.COM'));
     }
 }
 

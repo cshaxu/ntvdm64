@@ -14,6 +14,7 @@ cmake --build "%ROOT%\build\.ninja\dos-identity"
 if errorlevel 1 exit /b %errorlevel%
 mkdir "%OUTPUT%"
 if errorlevel 1 exit /b %errorlevel%
+rem The graph stages fixed A.COM and B.COM assets and assembles only controller.exe.
 for %%F in (controller.exe A.COM B.COM) do (
   copy /b "%ROOT%\build\.ninja\dos-identity\%%F" "%OUTPUT%\%%F" >nul
   if errorlevel 1 exit /b 1

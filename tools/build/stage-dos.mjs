@@ -1,0 +1,31 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { checkedPath } from '../../test/support/output-path.mjs';
+
+// Only the fixed installation prefix and its NUL-terminated suffix are data.
+// Keep each slot's extent so the COM's instruction and data offsets stay fixed.
+const prefix = '@'.repeat(100);
+export function stageDos(install, directory, name) {
+    assert(/^[a-z]:[\\/][a-z0-9_ .:\\/-]+$/i.test(install) && install.length <= prefix.length,
+        'Invalid DOS installation prefix');
+    assert(/^[a-z0-9_-]+\.com$/i.test(name));
+    const image = fs.readFileSync(path.join(import.meta.dirname, '../../assets/test', name));
+    let at = image.indexOf(prefix);
+    assert(at >= 0, 'Missing installation prefix in ' + name);
+    while (at >= 0) {
+        const end = image.indexOf(0, at + prefix.length);
+        assert(end >= 0);
+        image.write(install, at, 'ascii');
+        image.copyWithin(at + install.length, at + prefix.length, end);
+        image.fill(0, end - prefix.length + install.length, end);
+        at = image.indexOf(prefix, end + 1);
+    }
+    fs.writeFileSync(checkedPath(path.join(directory, name), { cache: true }), image);
+}
+
+if (import.meta.main) {
+    const [install, directory, ...names] = process.argv.slice(2);
+    assert(names.length);
+    for (const name of names) stageDos(install, directory, name);
+}

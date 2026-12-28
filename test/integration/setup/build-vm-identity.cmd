@@ -1,7 +1,7 @@
 @echo off
 setlocal EnableExtensions DisableDelayedExpansion
 if not "%~4"=="" exit /b 2
-if not "%~2"=="dos" if not "%~2"=="retirement" if not "%~2"=="reuse" if not "%~2"=="controller" exit /b 2
+if not "%~2"=="controller" exit /b 2
 for %%I in ("%~dp0..\..\..") do set "ROOT=%%~fI"
 set "OUTPUT=%~f1"
 if exist "%OUTPUT%" exit /b 2

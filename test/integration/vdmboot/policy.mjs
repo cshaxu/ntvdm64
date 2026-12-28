@@ -2,6 +2,7 @@ import { checkedPath } from '../../support/output-path.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { repo } from '../../support/fixture-process.mjs';
 
 export async function verifyPolicy(cwd, bin, observe, prepare, observer) {
     checkedPath(cwd);
@@ -11,10 +12,7 @@ export async function verifyPolicy(cwd, bin, observe, prepare, observer) {
     assert.equal(path.dirname(cwd), path.dirname(bin));
     assert(fs.lstatSync(config).isFile() && !fs.existsSync(saved));
     const original = fs.readFileSync(config);
-    // Query the lower DOS before takeover. BP=SI=0, INT 21h AX=5307h,
-    // INT 21h AH=4Ch with AL=40+policy. Carry fails with 255.
-    fs.writeFileSync(path.join(cwd, 'POLICY.COM'),
-        Buffer.from('31ed31f6b80753cd2172040428eb02b0ffb44ccd21', 'hex'), { flag: 'wx' });
+    fs.copyFileSync(path.join(repo, 'assets/test/POLICY.COM'), path.join(cwd, 'POLICY.COM'), fs.constants.COPYFILE_EXCL);
 
     async function check(deny) {
         const name = deny ? 'deny' : 'allow';

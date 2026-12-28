@@ -7,7 +7,7 @@ import { observer, stageDos } from './observe-private-dos.mjs';
 
 const { PackageRoot, Driver, OutputRoot } = fixtureOptions(['PackageRoot', 'Driver', 'OutputRoot']);
 const out = freshEvidence('OutputRoot', ['--output-root', OutputRoot]);
-const probe = path.join(repo, 'build/.ninja/addon/w9xcore-sys-xms-test/XMS.COM');
+const probe = path.join(repo, 'assets/test/XMS.COM');
 for (const kib of [15360, 49152]) {
     const log = path.join(out, String(kib));
     fs.mkdirSync(log);

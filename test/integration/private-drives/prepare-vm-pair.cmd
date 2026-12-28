@@ -2,9 +2,9 @@
 node "%~dp0..\..\support\output-path.mjs" output "%~f1" "%~f2" || exit /b 2
 setlocal
 if not exist "%~1\.private-drives-test-owner" exit /b 2
-set "MODE="
-if "%~3"=="native" set "MODE=-DPAIR_NATIVE"
-if "%~6"=="host" set "MODE=%MODE% -DPAIR_HOST"
+set "MODE=VM"
+if "%~3"=="native" set "MODE=VMN"
+if "%~6"=="host" set "MODE=%MODE%H"
 set "PARENT="
 if "%~4"=="exec" set "PARENT=-DPAIR_EXEC_PARENT"
 set "DOSMODE="
@@ -27,17 +27,20 @@ set "FLAGS="
 for /f "usebackq tokens=1,2 delims==" %%A in ("%~2\pair-pif.txt") do if "%%A"=="W386.FLAGS" set "FLAGS=%%B"
 if not defined FLAGS exit /b 1
 set /a "FLAGS=(FLAGS & ~8) | 2" >nul
+set "PARENT_FILES="
+if defined PARENT set "PARENT_FILES=VMPA.COM VMPB.COM"
+node tools\build\stage-dos.mjs "%~1" "%~2\pair" "%MODE%A.COM" "%MODE%B.COM" %PARENT_FILES% || exit /b 1
 for %%R in (A B) do (
- nasm -f bin %MODE% "-DW31_INSTALL='%~1'" "-DROLE='%%R'" test\integration\private-drives\vm_pair.asm -o "%~2\pair\%%R.COM"
- if errorlevel 1 exit /b 1
  if defined PARENT (
-  copy /b /y "%~2\pair\%%R.COM" "%~2\pair\%%RAPP.COM" >nul
+  copy /b /y "%~2\pair\%MODE%%%R.COM" "%~2\pair\%%RAPP.COM" >nul
   if errorlevel 1 exit /b 1
   copy /b /y "%~2\pair\%%RAPP.COM" "%~1\%%RAPP.COM" >nul
   if errorlevel 1 exit /b 1
-  nasm -f bin "-DW31_INSTALL='%~1'" "-DROLE='%%R'" test\integration\private-drives\vm_parent.asm -o "%~2\pair\%%R.COM"
-  if errorlevel 1 exit /b 1
+  copy /b /y "%~2\pair\VMP%%R.COM" "%~2\pair\%%R.COM" >nul
+ ) else (
+  copy /b /y "%~2\pair\%MODE%%%R.COM" "%~2\pair\%%R.COM" >nul
  )
+ if errorlevel 1 exit /b 1
  copy /b /y "%~2\pair\%%R.COM" "%~1\%%R.COM" >nul
  if errorlevel 1 exit /b 1
  >"%~1\%%R.BAT" echo @echo off

@@ -349,7 +349,7 @@ strict restoration ordering. The runner checks the actual backing paths and
 copies CWD-A.OK/CWD-B.OK into the result directory. These are explicit test
 inputs, not automatic guest startup media or product directory compensation.
 
-Nested mapped-file witness: build-nested-map.cmd assembles NESTCHK.COM.
+The nested mapped-file witness uses `assets/test/NESTCHK.COM` directly.
 The diagnostic identity runner accepts -NestedCommand -NestedMapImage <COM>
 -NestedMapRoot <backing directory> with a vm-continuation diagnostic package.
 The caller supplies NESTED.TXT containing exactly NESTED-MAP and configures guest

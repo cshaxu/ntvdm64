@@ -13,9 +13,8 @@ export async function runShellSession(root, bin, observer, out, retire) {
     const banner = verifiedGuestCommandBanner(path.join(bin, 'COMMAND.COM'));
     const starts = [];
     const launcher = path.join(bin, 'run16.exe');
-    for (const file of ['pages', 'match'])
-        execFileSync('nasm', ['-f', 'bin', '-o', path.join(root, file + '.com'),
-            path.join(repo, 'test/integration/dos', file + '.asm')]);
+    for (const file of ['MATCH.COM', 'PAGES.COM'])
+        fs.copyFileSync(path.join(repo, 'assets/test', file), path.join(root, file));
     const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^MVDM_OBSERVER_/i.test(key)));
     env.PATH = bin + ';' + path.join(env.SystemRoot, 'System32');
     env.PROJECT = 'DOSWORK';

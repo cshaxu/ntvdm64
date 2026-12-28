@@ -31,7 +31,7 @@ await withEvidence('setup101', RunRoot, async logs => {
             fs.copyFileSync(path.join(DosRoot, file), path.join(drive, file));
         fs.writeFileSync(path.join(drive, 'CONFIG.SYS'), 'FILES=16\r\nBUFFERS=8\r\n');
         fs.writeFileSync(path.join(drive, 'AUTOEXEC.BAT'), '@echo off\r\nprompt $p$g\r\necho on\r\n');
-        fs.writeFileSync(path.join(drive, 'END.COM'), Buffer.from('b40dcd21b80753bb0100b90300cd15cd19', 'hex'));
+        fs.copyFileSync(path.join(repo, 'assets/test/END.COM'), path.join(drive, 'END.COM'));
         fs.cpSync(Kit, path.join(drive, 'KIT'), { recursive: true });
         let done = false, step = 0;
         const task = runOwned(observer, [path.join(bin, 'run16.exe'), cwd, report, '--id=' + process.pid,

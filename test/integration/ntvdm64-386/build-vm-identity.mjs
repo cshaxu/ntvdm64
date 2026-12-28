@@ -3,10 +3,27 @@ import path from 'node:path';
 import fs from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { buildOwnedPath, cmdLine, repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
+import inputs from '../../../src/addon/test/ntvdm64-386/inputs.mjs';
+
+// NASM flag order is immaterial for independent feature switches.
+function identityTemplate(kind, defines) {
+    const source = 'ntvdm64-386/dos-' + (kind === 'dos' ? 'identity' : kind) + '.asm';
+    let flags = [...defines].sort().join(' ');
+    // These two aliases produce byte-identical images.
+    if (flags === '-DCONTINUATION=1 -DORDERED_COMMAND=1 -DREAL_COMMAND=1')
+        flags = '-DCONTINUATION=1 -DCUSTOM_COMMAND=1 -DREAL_COMMAND=1';
+    if (flags === '-DCONTINUATION=1 -DNESTED_COMMAND=1 -DNESTED_MAP_MISSING=1 -DREAL_COMMAND=1')
+        flags = '-DCONTINUATION=1 -DNESTED_COMMAND=1 -DREAL_COMMAND=1';
+    for (const [file, [asm, ...args]] of Object.entries(inputs))
+        if (asm === source && args.sort().join(' ') === flags) return path.join(repo, 'assets/test', file);
+    throw Error('Missing precompiled ' + kind + ' identity image for ' + flags);
+}
 
 export async function buildVmIdentity(output, kind, defines = []) {
     const image = buildOwnedPath(output);
     assert(['dos', 'retirement', 'reuse', 'controller'].includes(kind), 'Unknown VM identity probe');
+    if (kind !== 'controller')
+        return fs.copyFileSync(identityTemplate(kind, defines), image, fs.constants.COPYFILE_EXCL);
     const cmd = cmdLine(path.join(repo, 'test/integration/setup/build-vm-identity.cmd'), [image, kind, defines.join(';')]);
     const receipt = await runOwned(process.env.ComSpec || 'cmd.exe', ['/d', '/v:off', '/s', '/c', cmd], {
         stdout: image + '.build.stdout.txt', stderr: image + '.build.stderr.txt',

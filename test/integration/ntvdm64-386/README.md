@@ -1,6 +1,6 @@
 # Win3.1 guest bridge integration witnesses
 
-`verify-win31-identity.mjs` builds independently authored DOS/Win16 probes,
+`verify-win31-identity.mjs` stages DOS probes from `assets/test`, builds the Win16 controller,
 copies the installation, installs the candidate add-on into that copy and
 uses the existing private-desktop runtime matrix. The original installation
 is inventoried with hidden/system files and checked unchanged afterward.

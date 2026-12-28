@@ -23,7 +23,8 @@ const media330 = {
     'MSDOS.SYS': '09CD823F8817C87406FBFC3AAB49E39421E3EA90F815FF6D934A586AEEB56DCB',
     'COMMAND.COM': '1619D4E38E14CA649818A7BE9C15D181964FF8D59693CB5A7D98FFDE9A1811A7'
 };
-const fixture = name => path.join(repo, 'build/.ninja/fixtures-x86/guest-probes/vdmboot', name);
+const fixture = name => path.join(repo, 'assets/test', name);
+const stageCom = (folder, file) => fs.copyFileSync(fixture(file), path.join(folder, file), fs.constants.COPYFILE_EXCL);
 const read = file => fs.readFileSync(file, 'utf8').trim();
 const write = (file, data) => fs.writeFileSync(file, data, { flag: 'wx' });
 const batch = (...lines) => ['@echo off', ...lines, ''].join('\r\n');
@@ -37,7 +38,7 @@ function prepareDrive(root, drive, files, probe) {
     }
     if (probe) fs.copyFileSync(probe, path.join(drive, 'CHECK.COM'));
     // Flush the DOS cache then request BIOS power off. INT 19h must fail distinctly.
-    write(path.join(drive, 'END.COM'), Buffer.from('b40dcd21b80753bb0100b90300cd15cd19', 'hex'));
+    stageCom(drive, 'END.COM');
 }
 
 async function smallVolume(cwd, probe, logs, observe) {
@@ -92,7 +93,7 @@ async function native(cwd, logs, observe, peer) {
                 fs.copyFileSync(fixture, path.join(dir, image), fs.constants.COPYFILE_EXCL);
             }
             fs.copyFileSync(probe, path.join(dir, 'NATIVE.COM'));
-            write(path.join(dir, 'CHILD.COM'), Buffer.from('b80b4ccd21', 'hex'));
+            stageCom(dir, 'CHILD.COM');
             const expected = [];
             function args(step, bits, code) {
                 const id = label + '-' + step;
@@ -184,8 +185,7 @@ async function verifyFamily(cwd, logs, observe) {
             prepareDrive(path.join(DosFamilyRoot, version, 'extras', 'baselines', 'targets'), drive, files);
             if (label === 'C800') {
                 write(path.join(drive, 'CONFIG.SYS'), 'LASTDRIVE=Z\r\nFILES=40\r\nBUFFERS=10\r\nSHELL=C:\\KERNEL8.COM\r\n');
-                fs.copyFileSync(fixture('KERNEL8.COM'), path.join(drive, 'KERNEL8.COM'),
-                    fs.constants.COPYFILE_EXCL);
+                stageCom(drive, 'KERNEL8.COM');
                 for (const [name, file] of [[label, 'BOOT1.BIN'], [label + '-cold', 'BOOT2.BIN']]) {
                     assert(!fs.existsSync(path.join(drive, file)));
                     await observe(name, ['VDMBOOT.COM', drive], 0);
@@ -349,8 +349,7 @@ async function persist(drive, observe) {
     const data = Buffer.alloc(32768 + 777);
     for (let i = 0; i < data.length; ++i) data[i] = (i * 43 + (i >> 9)) & 255;
     write(path.join(drive, 'SEED.BIN'), data);
-    fs.copyFileSync(fixture('MOVE.COM'), path.join(drive, 'MOVE.COM'),
-        fs.constants.COPYFILE_EXCL);
+    stageCom(drive, 'MOVE.COM');
     fs.writeFileSync(path.join(drive, 'AUTOEXEC.BAT'), batch(
         'if exist C:\\KEPT\\SAVE.BIN goto read', 'md C:\\TEMP',
         'copy /b C:\\SEED.BIN C:\\TEMP\\WORK.BIN', 'C:\\MOVE.COM', 'C:\\ABORT.COM',
@@ -396,7 +395,7 @@ await withEvidence('vdmboot', RunRoot, async logs => {
             'OPEN "C:\\QBTEST.OUT" FOR OUTPUT AS #1', 'PRINT #1, value$ + "-OK"', 'CLOSE #1',
             'PRINT "XP-QBASIC-EXEC-OK"', 'SYSTEM', ''
         ].join('\r\n'));
-        write(path.join(drive, 'ABORT.COM'), Buffer.from('cd19', 'hex'));
+        stageCom(drive, 'ABORT.COM');
         write(path.join(drive, 'CONFIG.SYS'), quick622 + 'FILES=40\r\nBUFFERS=10\r\nLASTDRIVE=Z\r\n');
         const payload = ['ver >C:\\VER.TXT', 'C:\\CHECK.COM',
             'if errorlevel 1 goto fail', 'if exist ' + drive + '\\CHECK.COM goto fail',
@@ -453,7 +452,7 @@ await withEvidence('vdmboot', RunRoot, async logs => {
             await observe('missing-root', ['VDMBOOT.COM', path.join(cwd, 'MISSING')], 18);
             write(path.join(cwd, 'CHILD.BAT'), batch('VDMBOOT.COM ' + drive, 'if errorlevel 33 goto done',
                 'if errorlevel 32 echo REFUSED>CHILD.TXT', ':done', 'ZERO.COM'));
-            write(path.join(cwd, 'ZERO.COM'), Buffer.from('b8004ccd21', 'hex'));
+            stageCom(cwd, 'ZERO.COM');
             await observe('nested', ['COMMAND.COM', '/c', path.join(cwd, 'CHILD.BAT')], 0);
             assert.equal(read(path.join(cwd, 'CHILD.TXT')), 'REFUSED');
             for (const name of ['first', 'second']) {
@@ -477,7 +476,7 @@ await withEvidence('vdmboot', RunRoot, async logs => {
             fs.writeFileSync(path.join(drive, 'AUTOEXEC.BAT'), batch('C:\\ABORT.COM'));
             await observe('abort', ['VDMBOOT.COM', drive], 34);
             await persist(drive, observe);
-            write(path.join(cwd, 'EXIT37.COM'), Buffer.from('b8254ccd21', 'hex'));
+            stageCom(cwd, 'EXIT37.COM');
             await observe('ordinary-dos', ['EXIT37.COM'], 37);
 
             await verifyFamily(cwd, logs, observe);

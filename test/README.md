@@ -14,6 +14,16 @@ processes they touch. Auxiliary files are not extra test cases.
 Each test file must fit within 512 MB (512,000,000 bytes of logical length),
 including sparse files. Use in-memory sizes for larger offsets.
 
+## DOS test payloads
+
+Use the prepared COM images in `assets/test`. Keep the source and
+assembly options in `src/addon/test`. When changing a payload or an
+included source, refresh the affected images once and commit them with
+the change. For example, run `node src/addon/test/refresh.mjs MATCH.COM`.
+Tests only copy the selected images and supply their runtime data. Never
+assemble these images in a fixture, unit, delivery or integration run.
+Leave original DOS media, release drivers and host observers separate.
+
 ## Local temporary storage
 
 Create an untracked `temp.ini` at the checkout root before the first build.

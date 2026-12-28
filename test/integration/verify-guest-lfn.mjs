@@ -37,7 +37,7 @@ try {
         }
         try {
             for (const kind of ['COM', 'EXE']) {
-                const probe = path.join(repo, 'build/.ninja/fixtures-x86/guest-probes/lfn', 'LFNTEST.' + kind);
+                const probe = path.join(repo, kind === 'COM' ? 'assets/test' : 'build/.ninja/fixtures-x86/guest-probes/lfn', 'LFNTEST.' + kind);
                 const work = path.join(runtime, 'tests', 'LFN' + kind);
                 const evidence = path.join(out, kind);
                 fs.mkdirSync(work, { recursive: true });
@@ -46,7 +46,7 @@ try {
                 fs.copyFileSync(probe, image);
                 saveRuntimeManifest(runtime, path.join(evidence, 'manifest.json'));
                 writeJson(path.join(evidence, 'inputs.json'), [probe, fileURLToPath(import.meta.url),
-                    path.join(repo, 'test/integration/observation/guest_lfn_probe.asm')].map(file => ({ file, sha256: hashFile(file) })));
+                    path.join(repo, 'src/addon/test/observation/guest_lfn_probe.asm')].map(file => ({ file, sha256: hashFile(file) })));
                 const log = path.join(evidence, 'observer.txt');
                 const guest = { kind, work, evidence, log, ready: path.join(work, 'READY.BIN'), completed: false };
                 guest.run = runOwned(observer, [path.join(binary, 'run16.exe'), work, log,

@@ -41,7 +41,7 @@ await withEvidence('win3', RunRoot, async logs => {
             prepareWin3Media(Version, cwd, c);
             fs.writeFileSync(path.join(c,'CONFIG.SYS'),'SWITCHES=/W /F\r\nDEVICE=C:\\HIMEM.SYS /MACHINE:1\r\nFILES=40\r\nBUFFERS=10\r\nLASTDRIVE=C\r\n');
             fs.writeFileSync(path.join(c,'AUTOEXEC.BAT'),'@echo off\r\nset TEMP=C:\\TEMP\r\npath C:\\;C:\\WINDOWS\r\nver\r\nprompt $p$g\r\n');
-            fs.writeFileSync(path.join(c,'END.COM'),Buffer.from('b40dcd21b80753bb0100b90300cd15cd19','hex'));
+            fs.copyFileSync(path.join(repo,'assets/test/END.COM'),path.join(c,'END.COM'));
         }
         try {
             await exercise({c,logs,boot,version:Version,mode:Mode,addon});

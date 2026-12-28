@@ -51,9 +51,9 @@ try {
         await runGuestCommand('prepare-test-inputs', ['-GuestPatch', install, out, image, 'NATIVE.EXE'], out, 'native-stage.log');
         writeJson(log('native-image.json'), { sha256: hashFile(patch('NATIVE.EXE')), expectedDosExit: 1 });
     }
-    assert.equal((await buildFixture(['x86', 'win95-guest-only'], { stdout: log('witness-build.log') })).exit, 0);
-    const cache = path.join(repo, 'build/.ninja/fixtures-x86');
-    const template = path.join(cache, 'guest-probes/win95-guest-only', RejectNativeImage ? 'REJECT.COM' : 'ONLY.COM');
+    assert.equal((await buildFixture(['x64', 'win31-probe-paths'], { stdout: log('witness-build.log') })).exit, 0);
+    const cache = path.join(repo, 'build/.ninja/fixtures-x64');
+    const template = path.join(repo, 'assets/test', RejectNativeImage ? 'REJECT.COM' : 'ONLY.COM');
     await runGuestCommand('prepare-test-inputs', ['-GuestPatch', install, out, template, 'ONLY.COM'], out, 'witness-stage.log');
     const fields = ['--fields', patch('ONLY.COM'), '@OUTPUT@', patch('ONLY.BIN')];
     if (RejectNativeImage) fields.push('@NATIVE@', patch('NATIVE.EXE'));

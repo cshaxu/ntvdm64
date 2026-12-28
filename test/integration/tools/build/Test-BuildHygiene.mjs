@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from '../../../support/integration-process.mjs';
 import { clearBuildOutput } from '../../../../tools/build/Clear-BuildOutput.mjs';
+import { stageDos } from '../../../../tools/build/stage-dos.mjs';
 import { scratchDirectory, hashFile, repo } from '../../../support/fixture-process.mjs';
 
 const args = process.argv.slice(2);
@@ -144,22 +145,24 @@ if (!cleanupOnly) {
     }
     check(!fs.existsSync(tree), 'temporary policy prefix is removed');
 
-    // Keep the contract's compiler cache separate from in-use guest fixtures.
-    const cache = path.join(repo, 'build/.ninja/dos-observation-contract');
-    const compile = (name, value) => spawnSync(cmake, ['-DFIXTURE_BUILD=' + cache,
-        '-DFIXTURE_TARGET=' + name, ...(value === undefined ? [] : ['-DPROBE_VALUE=' + value]), '-P', path.join(repo, 'tools/build/BuildFixtureGraph.cmake')],
-        { encoding: 'utf8', timeout: 30000 });
-    const serial = path.join(cache, 'guest-probes/serial-discovery/S45VCD.COM');
-    const remote = path.join(cache, 'guest-probes/remote/RAPTEST.COM');
-    const serialBuild = compile('serial-discovery', 511);
-    check(serialBuild.status === 0, 'serial observation builds at the mask limit ' + serialBuild.stderr);
-    const serialTime = fs.statSync(serial, { bigint: true }).mtimeNs;
-    const remoteBuild = compile('guest-remote');
-    check(remoteBuild.status === 0 && fs.statSync(remote).size > 0, 'remote observation builds ' + remoteBuild.stderr);
-    const repeat = compile('serial-discovery', 511);
-    check(repeat.status === 0 && !repeat.stdout.includes('Configuring done') &&
-        fs.statSync(serial, { bigint: true }).mtimeNs === serialTime &&
-        !fs.existsSync(path.join(cache, 'CMakeCache.txt')), 'alternating probes preserve independent NASM graphs');
+    // DOS observations are assets. Varying a guest path must only affect the staged copy.
+    const name = 'FULLKEY.COM', original = path.join(repo, 'assets/test', name);
+    const image = fs.readFileSync(original);
+    const output = path.join(scratch, name);
+    const limit = 'D:\\' + 'W'.repeat(97);
+    try {
+        stageDos(limit, scratch, name);
+        check(fs.readFileSync(output).includes(limit + '\\PATCH\\FULL.RUN\0'),
+            'DOS template accepts the full install slot');
+        const short = 'D:\\WIN';
+        stageDos(short, scratch, name);
+        check(fs.readFileSync(output).includes(short + '\\PATCH\\FULL.RUN\0'),
+            'shorter installation keeps the DOS filename and terminator');
+        const last = fs.readFileSync(output);
+        assert.throws(() => stageDos(limit + 'X', scratch, name), /Invalid DOS installation prefix/);
+        check(last.equals(fs.readFileSync(output)) &&
+            image.equals(fs.readFileSync(original)), 'overflow leaves both DOS images unchanged');
+    } finally { fs.rmSync(output, { force: true }); }
 }
 
 fs.rmdirSync(scratch);

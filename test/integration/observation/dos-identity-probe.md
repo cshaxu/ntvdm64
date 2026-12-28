@@ -15,7 +15,8 @@ claim that instrumentation has zero timing or translation-cache effect.
   retains separate event snapshots for each run. Shared build targets still
   require serial execution.
 - `test/integration/setup/build-dos-identity.cmd <fresh-repo-build-directory> <guest-install>`
-  builds controller.exe, A.COM and B.COM using native CMake/NASM targets. The
+  builds controller.exe and fills the guest paths in staged copies of
+  A.COM and B.COM from assets/test. The
   CMD producer accepts no existing output directory and changes no original
   guest. Execute builds and tests as owned background runs.
 - Run `node test/integration/observation/verify-dos-identity-pair.mjs` with `--baseline-root`

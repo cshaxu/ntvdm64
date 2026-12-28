@@ -252,10 +252,8 @@ const mouseTools = ['mouse-tools/mouse-hook.dll', 'mouse-tools/probe.exe', 'mous
     'mouse-tools/console-snapshot.exe'];
 const shared = new Map([
     ['x86/guest-early', probes('early', ['WTIME.EXE'])],
-    ['x86/guest-vdmboot', probes('vdmboot', ['CHECK.COM', 'MOVE.COM', 'KERNEL8.COM', 'NATIVE.COM', 'PROBE.COM'])],
-    ['x86/guest-win3-box', probes('vdmboot', ['VX.COM'])],
     ['x86/win3-pixel', probes('win31-matrix', ['PATINV.EXE'])],
-    ['x86/win3-modes', probes('win31-matrix', ['W31CHECK.EXE', 'M31CTX.COM', 'PROFILE.EXE', 'DDE.EXE', 'PATINV.EXE'])],
+    ['x86/win3-modes', probes('win31-matrix', ['W31CHECK.EXE', 'PROFILE.EXE', 'DDE.EXE', 'PATINV.EXE'])],
     ['x64/win31-probe-paths', ['win31-probe-paths.exe']],
     ['x86/drive-pe-return', [path.join(workRoot, 'private-drives/XPROOF.exe')]],
     ['x64/drive-pe-return', [path.join(workRoot, 'private-drives/YPROOF.exe')]],
@@ -268,12 +266,11 @@ const shared = new Map([
         'ntvwm-close-priority.exe', 'ntvwm-console-state.exe', 'ntvwm-palette-geometry.exe']],
     ['x64/guest-tree-copy', ['../build-tools/guest-tree-copy.exe']],
     ['x64/logon-environment', ['logon-environment.exe']],
-    ['x86/wow-ems', probes('wow-ems', ['Mapping.COM'])],
     ['x64/audio-output-observer', ['audio-output-observer.exe']],
     ...['x86', 'x64'].map(arch => [arch + '/native-vt-producer', ['native-vt-producer.exe']]),
     ['x86/guest-forcedos', ['guest-probes/forcedos/DUAL.EXE', 'guest-probes/forcedos/PARENT.EXE',
         'forcedos-parent.exe', 'guest-probes/generic-normal/GENHOST.DLL']],
-    ['x86/guest-lfn', probes('lfn', ['LFNTEST.COM', 'LFNTEST.EXE'])],
+    ['x86/guest-lfn', probes('lfn', ['LFNTEST.EXE'])],
     ['x86/drive-ordered-command', [path.join(workRoot, 'private-drives/ORDER.exe')]],
     ['x86/win95-lfncmp95', ['win95-lfncmp95/LFNTEST.EXE']],
     ['x64/tabstop-reader', ['tabstop-reader.exe']],
@@ -303,7 +300,7 @@ const shared = new Map([
         ...probes('mine', ['generic', 'fault', 'shell', 'shell-ignore', 'shell-abort', 'shell-ignore-abort', 'child',
             ...Array.from({ length: 32 }, (_, i) => 'dialog-' + (i + 1))].flatMap(name => [name + '.exe', name + '.lst']))]],
     ['x86/win16-shell-probes', probes('shell', ['SHLPROBE.EXE', 'SHLCHILD.EXE', 'WORDPROB.EXE',
-        'CBTPROB.EXE', 'CBTPROB-stay.EXE', 'CARETPRB.EXE', 'CARHOST.DLL', 'KEYPROBE.EXE', 'S44BOP.COM',
+        'CBTPROB.EXE', 'CBTPROB-stay.EXE', 'CARETPRB.EXE', 'CARHOST.DLL', 'KEYPROBE.EXE',
         'MEDPROBE.EXE', 'CLIPREJ-49153.EXE', 'CLIPREJ-49154.EXE', 'CLIPREJ-49153-ole.EXE',
         'CLIPREJ-49154-ole.EXE'])]
 ]);

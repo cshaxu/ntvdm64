@@ -43,7 +43,7 @@ if (mode === 'wow-app') {
     const cache = path.join(repo, 'build/.ninja/fixtures-x64/guest-probes/win31-matrix');
     const windows = WindowsProbeImage ?? path.join(cache, 'W31CHECK.EXE');
     const copy = cmdLine(path.join(repo, 'test/integration/setup/prepare-test-inputs.cmd'),
-        [out, windows, 'W31CHECK.EXE', path.join(cache, 'W31DOS.COM'), 'W31DOS.COM']);
+        [out, windows, 'W31CHECK.EXE', path.join(repo, 'assets/test/W31DOS.COM'), 'W31DOS.COM']);
     const copied = await runOwned(process.env.ComSpec || 'cmd.exe', ['/d', '/v:off', '/s', '/c', copy], {
         stdout: path.join(out, 'prepared-inputs.txt'), stderr: path.join(out, 'prepared-inputs.stderr.txt'),
         windowsVerbatimArguments: true, timeout: 10000

@@ -58,10 +58,11 @@ carry `build.sha256` and `build.inputs.json`, binding output identity to source
 and tool hashes. The configure-time `source-inputs.json` is not a build receipt.
 The `w9xcore-sys-control` target builds the no-logo control separately.
 
-`mouse101-tests` and `mouse30-tests` build independently authored probe
-programs, separately from release targets. Existing observation runners invoke
-these targets and check NE structure; their assertion languages are not build
-dependencies. No original Microsoft guest is rebuilt.
+The mouse fixtures use the current driver and prebuilt DOS probes.
+`mouse30-tests` also prepares the Windows NE probes. The test-only
+sources in [test](test/) produce [DOS test assets](../../assets/test/)
+outside the product graph. Follow the [refresh instructions](../../test/README.md#dos-test-payloads)
+when changing them or the mouse source they include.
 
 Publish through `tools/publish-addons.cmd`. The canonical
 assets/release/addon-manifest.json owns source paths, output hashes and driver

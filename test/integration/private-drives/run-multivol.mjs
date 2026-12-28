@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { withEvidence, buildOwnedPath, fixtureOptions, hashFile, repo, writeJson } from '../../support/fixture-process.mjs';
+import { withEvidence, fixtureOptions, hashFile, repo, writeJson } from '../../support/fixture-process.mjs';
 import { observeDos, observer, stageDos } from './observe-private-dos.mjs';
 import { requirePrivateDesktop, saveRuntimeManifest } from '../observation/runtime-package.mjs';
 
@@ -15,14 +15,13 @@ for (let index = 0; index < args.length; ++index) {
     if (kind) flags.add(kind);
     else options.push(args[index], args[++index]);
 }
-const { PackageRoot, OutputRoot, FixtureRoot } = fixtureOptions(['PackageRoot'], ['OutputRoot', 'FixtureRoot'], options);
-const fixtureRoot = FixtureRoot ? buildOwnedPath(FixtureRoot) : path.join(process.env.NTVDM_TEMP, 'private-drives');
+const { PackageRoot, OutputRoot } = fixtureOptions(['PackageRoot'], ['OutputRoot'], options);
 await withEvidence('multivol', OutputRoot, async out => {
 requirePrivateDesktop(observer, path.join(out, 'environment.txt'));
 const missingDll = flags.has('missing');
 const duplicateDriver = flags.has('duplicate');
 const probeName = missingDll ? 'MULTINOD.COM' : 'MULTIDOS.COM';
-const probe = path.join(fixtureRoot, 'setup-addon', probeName);
+const probe = path.join(repo, 'assets/test', probeName);
 const driver = path.join(repo, 'assets/release/W9XFAT.SYS');
 const provider = path.join(repo, 'assets/release/W9XFAT.DLL');
 writeJson(path.join(out, 'inputs.json'), [driver, provider, probe].map(file => ({ path: file, sha256: hashFile(file) })));

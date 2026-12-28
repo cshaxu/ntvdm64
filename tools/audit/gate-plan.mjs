@@ -98,8 +98,6 @@ export function fixturePlan({wants, only}) {
     const x86 = [], x64 = [bootOnly ? 'console-startup-observer' : 'observation-tools'];
     if (bootOnly && wants('dos-vdmboot')) x64.push('worker-window-snapshot');
     if (wants('wow-forcedos')) x86.push('guest-forcedos');
-    if (wants('dos-vdmboot')) x86.push('guest-vdmboot');
-    if (wants(...editors3x)) x86.push('guest-win3-box');
     if (wants('win3-vdmboot-modes')) x86.push('win3-modes');
     else if (wants('win31-vdmboot-windowed-editors')) x86.push('win3-pixel');
     if (wants('win31-vdmboot-windowed-editors')) x86.push('drive-ordered-command');

@@ -12,6 +12,7 @@ import { observer } from './observe-private-dos.mjs';
 const assets = path.join(repo, 'assets/release');
 const tools = path.join(repo, 'tools');
 const inputs = path.join(process.env.NTVDM_TEMP, 'private-drives/setup-addon');
+const probes = path.join(repo, 'assets/test');
 const command = path.join(process.env.SystemRoot, 'System32/cmd.exe');
 const modes = ['EarlyCompat', 'IgnoreSerialWarnings', 'ManualWitness', 'PackageProfile', 'SourcePackage', 'Relaunch', 'SetverControl'];
 const named = ['CompatDriver', 'WitnessExe', 'ExtraVxd', 'ExtraVdd', 'OutputRoot', 'DosMode', 'TimeoutMs'];
@@ -49,7 +50,8 @@ export async function runSetupStage2(input, { signal } = {}) {
     const source = fs.realpathSync(InstalledRoot);
     assert(fs.statSync(path.join(source, 'WINDOWS/WIN.COM')).isFile(), 'Requires a retained C drive with Windows installed');
     const probe = SetverControl ? 'SETTEST.COM' : Relaunch ? 'AGAIN95.COM' : CompatDriver ? 'DIRECT.COM' : 'BOOT95.COM';
-    for (const name of [probe, 'DESKTOP.EXE']) assert(fs.statSync(path.join(inputs, name)).size > 0, 'Missing fixture: ' + name);
+    for (const file of [path.join(probes, probe), path.join(inputs, 'DESKTOP.EXE')])
+        assert(fs.statSync(file).size > 0, 'Missing fixture: ' + file);
     const evidence = path.join(process.env.NTVDM_TEMP, 'private-drives');
     fs.mkdirSync(evidence, { recursive: true });
     const output = OutputRoot ? buildOwnedPath(OutputRoot) : scratchDirectory('stage2');
@@ -122,10 +124,10 @@ export async function runSetupStage2(input, { signal } = {}) {
                 for (const name of ['INIT95.COM', 'SETVER.EXE']) fs.rmSync(path.join(patch, name), { force: true });
                 names = names.filter(name => name !== 'SETVER.EXE');
             } else {
-                copyTo(inputs, 'INIT95.COM', patch);
+                copyTo(probes, 'INIT95.COM', patch);
                 names.push('INIT95.COM');
             }
-            copyTo(inputs, probe, patch);
+            copyTo(probes, probe, patch);
             json('addons.json', [...names, probe].map(name => ({ name, sha256: hashFile(path.join(patch, name)) })));
             if (!CompatDriver) {
                 const versions = SetverControl ? ['WIN.COM', 'VMM32.VXD', 'WININIT.EXE', 'SETTEST.COM'] : ['WIN.COM', 'VMM32.VXD'];
@@ -294,7 +296,7 @@ export async function runSetupStage2(input, { signal } = {}) {
             retire();
             if (fs.existsSync(drive)) await copyGuest(drive, out('retained-drivec'), 'file-metadata');
         }
-    }, { testFiles: [path.join(inputs, probe)], retireOwnedUsers: true, removeOnExit: true });
+    }, { testFiles: [path.join(probes, probe)], retireOwnedUsers: true, removeOnExit: true });
     json('cleanup.json', { stageRemoved: !fs.existsSync(stageRoot), scopeStopped: true, completionNotInferred: true });
     return output;
 }
