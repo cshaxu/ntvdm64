@@ -8,6 +8,51 @@ import { verifiedGuestCommandBanner } from '../../support/guest-archive.mjs';
 import { execFileSync, privateDesktop } from '../../support/integration-process.mjs';
 const read = file => fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, '');
 
+function shellEnvironment(bin) {
+    const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^MVDM_OBSERVER_/i.test(key)));
+    env.PATH = bin + ';' + path.join(env.SystemRoot, 'System32');
+    return env;
+}
+
+export async function runPair(root, bin, observer, out) {
+    const start = Date.now();
+    const left = path.join(out, 'left.txt'), right = path.join(out, 'right.txt');
+    const stop = new AbortController();
+    let first;
+    async function shell(name, report, peer) {
+        const directory = path.join(root, name);
+        fs.mkdirSync(directory);
+        const env = shellEnvironment(bin);
+        env.MVDM_OBSERVER_MILESTONE_INPUT = '1';
+        if (peer) env.MVDM_OBSERVER_PEER_REPORT = peer;
+        const result = await runOwned(observer, [path.join(bin, 'run16.exe'), root, report, 'COMMAND.COM',
+            '--observe-console-input-text', 'cd ' + name + '\rcd\rexit\r',
+            '--observation-timeout-ms', '30000', '--observe-run16-id', String(peer ? process.pid : first)],
+            { cwd: root, env, timeout: 45000, stdout: report + '.out', stderr: report + '.err',
+                signal: stop.signal, onSpawn(pid) { if (peer) first = pid; } });
+        const text = read(report);
+        assert.equal(result.exit, 0, text.slice(-800));
+        assert.match(text, /^result=exited\r?$/m);
+        assert.match(text, /^scripted-console-input=delivered\b/m);
+        const screen = read(report + '.console.txt').replace(/^\[\d+\] ?/gm, '');
+        assert(screen.split(/\r?\n/).some(line => line.trimEnd().toLowerCase() === directory.toLowerCase()), screen);
+        return Number(/^pid=(\d+)/m.exec(text)[1]);
+    }
+    const a = shell('left', left, right);
+    const b = (async () => {
+        while (!first || !fs.existsSync(left + '.line-01.console.txt')) await delay(25, undefined, { signal: stop.signal });
+        return shell('right', right);
+    })();
+    try {
+        const [one, two] = await Promise.all([a, b]);
+        assert.notEqual(one, two);
+        console.log('DOS pair', one, two, Date.now() - start);
+    } finally {
+        stop.abort();
+        await Promise.allSettled([a, b]);
+    }
+}
+
 export async function runShellSession(root, bin, observer, out, retire) {
     fs.mkdirSync(out);
     const banner = verifiedGuestCommandBanner(path.join(bin, 'COMMAND.COM'));
@@ -15,8 +60,7 @@ export async function runShellSession(root, bin, observer, out, retire) {
     const launcher = path.join(bin, 'run16.exe');
     for (const file of ['MATCH.COM', 'PAGES.COM'])
         fs.copyFileSync(path.join(repo, 'assets/test', file), path.join(root, file));
-    const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^MVDM_OBSERVER_/i.test(key)));
-    env.PATH = bin + ';' + path.join(env.SystemRoot, 'System32');
+    const env = shellEnvironment(bin);
     env.PROJECT = 'DOSWORK';
     // The same report task has a match on Console and an empty selection on Window.
     const script = (name, lines) => fs.writeFileSync(path.join(root, name),

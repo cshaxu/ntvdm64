@@ -1570,7 +1570,9 @@ static BOOL write_console_input_text(HANDLE input, const char *text, DWORD line_
             snprintf(path, sizeof(path), "%s.line-%02u", report, ++line);
             write_console_snapshot(output, path);
             if(line==1) {
-                char event_name[160];
+                char event_name[160], peer[MAX_PATH];
+                DWORD pending=GetEnvironmentVariableA("MVDM_OBSERVER_PEER_REPORT",peer,sizeof(peer));
+                if(pending && (pending>=sizeof(peer) || !wait_for_report_marker_after(peer,"result=exited",0,20000)))return FALSE;
                 DWORD named=GetEnvironmentVariableA("MVDM_OBSERVER_AFTER_FIRST_LINE_EVENT",
                     event_name,sizeof(event_name));
                 if(named || GetEnvironmentVariableA("MVDM_OBSERVER_WAIT_PROMPT_AFTER_FIRST_LINE",NULL,0)) {

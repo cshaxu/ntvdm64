@@ -1,5 +1,5 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
-import { runShellSession } from '../../test/integration/dos/user-shell.mjs';
+import { runShellSession, runPair } from '../../test/integration/dos/user-shell.mjs';
 import { readLogonEnvironment } from '../../test/integration/observation/logon-environment.mjs';
 import { finishStageBatch } from '../../test/integration/observation/stage-package.mjs';
 import { limitGates, runGatePlan } from '../../test/support/gate-budget.mjs';
@@ -809,7 +809,11 @@ try {
                 line => fs.appendFileSync(report('unit-tests.txt'), line + '\n'));
             jobs.push({ ...units, run: submit => executeGate(units.id, () => units.run(submit), null, 0) });
         }
-        gate('dos-shell', () => runShellSession(runtime, binary, observer, report('dos-shell'), () => retireStage(stage)));
+        gate('dos-shell', async lease => {
+            const out = report('dos-shell');
+            await lease(() => runShellSession(runtime, binary, observer, out, () => retireStage(stage)));
+            await lease(() => runPair(runtime, binary, observer, out), 'dos-pair', 2);
+        }, stage, { group: true });
         await join([runSetupGates(setupGate, sourceRuntime, prepareTask), runControlGates(setupGate),
             runWowControls(setupGate), runWowFrontiers(setupGate), runWowGates(setupGate),
             runIndependentControlGates(setupGate, stage, binary, controlled)]);
