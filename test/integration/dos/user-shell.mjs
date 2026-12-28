@@ -10,10 +10,14 @@ export async function runShellSession(root, bin, observer, out, retire) {
     fs.mkdirSync(out);
     const banner = verifiedGuestCommandBanner(path.join(bin, 'COMMAND.COM'));
     const starts = [];
+    const launcher = path.join(bin, 'run16.exe');
+    const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^MVDM_OBSERVER_/i.test(key)));
+    env.PATH = bin + ';' + path.join(env.SystemRoot, 'System32');
+    env.PROJECT = 'DOSWORK';
     // The same report task has a match on Console and an empty selection on Window.
-    const batch = (name, lines) => fs.writeFileSync(path.join(root, name + '.bat'),
+    const script = (name, lines) => fs.writeFileSync(path.join(root, name),
         ['@echo off', ...lines, ''].join('\r\n'), { flag: 'wx' });
-    batch('report', [
+    script('report.bat', [
         'call select.bat %1 %2',
         'if errorlevel 2 goto end',
         'if errorlevel 1 goto empty',
@@ -23,23 +27,28 @@ export async function runShellSession(root, bin, observer, out, retire) {
         '>>%1.out echo empty',
         ':end'
     ]);
-    batch('select', ['echo %1 %project%|find "%2" >%1.out']);
+    script('select.bat', ['echo %1 %project%|find "%2" >%1.out']);
+    script('host.cmd', ['>%1.win echo %project%', 'exit /b 23']);
+    script('send.bat', [
+        'cmd.exe /d /c host.cmd %1',
+        'if errorlevel 24 goto end',
+        'if errorlevel 23 >>%1.win echo returned',
+        ':end'
+    ]);
     async function session(surface, commands, status) {
         const report = path.join(out, surface + '.txt');
-        const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^MVDM_OBSERVER_/i.test(key)));
-        env.PATH = bin + ';' + path.join(env.SystemRoot, 'System32');
-        env.PROJECT = 'DOSWORK';
-        env.MVDM_OBSERVER_MILESTONE_INPUT = '1';
-        if (surface === 'window') Object.assign(env, privateDesktop, { MVDM_OBSERVER_WINDOW_INPUT: '1' });
+        const input = { ...env, MVDM_OBSERVER_MILESTONE_INPUT: '1' };
+        if (surface === 'window') Object.assign(input, privateDesktop, { MVDM_OBSERVER_WINDOW_INPUT: '1' });
         const document = surface + '.txt';
         const file = path.join(root, document);
         fs.writeFileSync(file, 'original\r\n', { flag: 'wx' });
         commands.push('report ' + surface + (surface === 'console' ? ' sole' : ' pane'));
+        commands.push('send ' + surface);
         const begin = Date.now();
-        const result = await runOwned(observer, [path.join(bin, 'run16.exe'), root, report, 'COMMAND.COM',
+        const result = await runOwned(observer, [launcher, root, report, 'COMMAND.COM',
             '--observe-console-input-text', [...commands, ''].join('\r'), '--edit-document', document,
             '--observation-timeout-ms', '20000'],
-            { cwd: root, env, timeout: 55000, stdout: report + '.out', stderr: report + '.err' });
+            { cwd: root, env: input, timeout: 55000, stdout: report + '.out', stderr: report + '.err' });
         assert.equal(result.exit, 0, surface + ' ' + read(report + '.err').slice(-2000));
         assert.equal(read(file), 'notesoriginal\r\n', read(report + '.err').slice(-2200));
         assert.equal(read(path.join(root, surface + '.out')),
@@ -47,6 +56,7 @@ export async function runShellSession(root, bin, observer, out, retire) {
         const final = read(report + '.console.txt');
         assert.match(final, /bytes total/i);
         assert.match(final, />exit\b/i);
+        assert.equal(read(path.join(root, surface + '.win')), 'DOSWORK\r\nreturned\r\n');
         const receipt = read(report);
         assert.match(receipt, /^result=exited\r?$/m);
         assert.match(receipt, /^scripted-console-input=delivered\b/m);
@@ -72,4 +82,26 @@ export async function runShellSession(root, bin, observer, out, retire) {
     const windowText = await session('window', ['missing', 'ver'], 1);
     assert.match(windowText, />missing\s+'missing' is not recognized as an internal or external command[^]*>ver\s+Microsoft Windows \[Version/i);
     assert.equal(windowText.match(/is not recognized/gi)?.length, 1);
+
+    script('memory.cmd', [
+        'echo before-%PROCESSOR_ARCHITECTURE%',
+        'mem.exe',
+        'if errorlevel 1 exit /b 1',
+        'echo after-%PROCESSOR_ARCHITECTURE%',
+        'exit /b 37'
+    ]);
+    for (const [folder, arch] of [['SysWOW64', 'x86'], ['System32', 'AMD64']]) {
+        await retire();
+        const report = path.join(out, arch + '.txt');
+        const begin = Date.now();
+        const result = await runOwned(observer, [launcher, root, report, '--wait',
+            path.join(env.SystemRoot, folder, 'cmd.exe'), '/d', '/c', 'memory.cmd',
+            '--observation-timeout-ms', '20000'],
+            { cwd: root, env, timeout: 55000, stdout: report + '.out', stderr: report + '.err' });
+        const screen = read(report + '.console.txt');
+        assert.equal(result.exit, 0, screen);
+        assert.match(read(report), /^exit=0x0*25\b/im, screen);
+        assert.match(screen, new RegExp('before-' + arch + '[^]*bytes total[^]*after-' + arch, 'i'));
+        console.log('CMD session', arch, Date.now() - begin);
+    }
 }
