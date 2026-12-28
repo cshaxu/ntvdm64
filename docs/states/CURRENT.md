@@ -8,12 +8,12 @@
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T519 S8 P7–P15, Ordinary |
+| Identifier Mode | Numeric T519 S8 P16, Ordinary |
 | Candidate Proposal | [Suites](../proposals/proposal-integration-suites-001.md) |
 | Admission And Approval | Owner authorized autonomous tier optimization and shared scheduling under four slots. Every P ends clean. |
-| Objective | Optimize independent test payloads, tiers and Medium without exposing tier internals. |
+| Objective | Advance ready serialized control work within the four-slot queue. |
 | Non-goals | No L5, guest, product source or shared library edits. |
-| Reference Baseline | S8 cb56529dd0, t519s8b and separate S7 tier receipts |
+| Reference Baseline | 9fec902cd3, t519s8d and t519s8b |
 | Files And ABI Surface | Test observers, scheduling, fixtures and documentation. |
 | Applicable Rules | SoftPC Corpus and eight quality checks. |
 | Verification | One Medium candidate with L0, Host and L1 through L4. |
@@ -29,7 +29,9 @@
 
 [P7–P15](../etc/evidence/t519-s8.md) t519s8d passed 64/64 Medium gates in
 514.477 s with four slots, 1,518 unit runs and 96 measured reservations.
-The control runtime still queues behind independent jobs.
+[P16](../etc/evidence/t519-s8.md#p16-serialized-control-work) t519s8e
+passed 64/64 in 473.237 s, including 1,518 unit runs. Four slots maximum.
+S8 remains open for owner review.
 
 [P1-P4](../etc/evidence/t519-s8.md) t519s8b passed all 64 Medium gates
 in 533.381 s under the four-slot budget. L0 included 1,517 runs. S7

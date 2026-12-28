@@ -190,3 +190,7 @@ DOS and WOW branches. P13 release independent Host work. P14 prioritize
 ready chains across tiers. P15 verify complete Medium against t519s8b,
 including solo tier selection and failure cleanup. The scheduling changes
 share one contract and ship together in one reviewed commit.
+
+P16 advance the serialized Host and DOS control chains based on the
+t519s8d queue trace. Preserve private tier ordering, the exclusive control
+runtime, and all four slots. Verify Medium and compare the serial tail.

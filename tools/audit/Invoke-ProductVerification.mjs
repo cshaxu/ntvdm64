@@ -810,21 +810,23 @@ async function runControlGates(gate, runtime, binary, controlled) {
     if (!TerminalObserver && wants('strict-dir')) throw Error('Control gate requires the retained Terminal observer');
 
     // The shared control stage is exclusive. Each tier owns its own sequence.
+    // Rank the serialized chain by its combined cost, not its shortest member.
+    const control = (name, run) => gate(name, run, undefined, { priority: 52 });
     function retirement(name, kind) {
-        return gate(name, () => node(integration + 'verify-broker-retirement.mjs', [
+        return control(name, () => node(integration + 'verify-broker-retirement.mjs', [
             ...ownedArgs, '--kind', kind, '--log-prefix', name, '--full-deadlines', kind === 'dos' ? '1' : fullDeadlines
         ], { env, timeout: 480000 }));
     }
     function relaunch(name, output) {
-        return gate(name, () => node(integration + 'verify-frontend-relaunch.mjs', [
+        return control(name, () => node(integration + 'verify-frontend-relaunch.mjs', [
             '--case', name, ...boundArgs, '--report-path', report(output)
         ], { env }));
     }
     async function dosControls() {
-        await gate('strict-dir', () => run(TerminalObserver, ['80', '30', report('strict-dir.txt'), '--s34-full-dir'], {
+        await control('strict-dir', () => run(TerminalObserver, ['80', '30', report('strict-dir.txt'), '--s34-full-dir'], {
             env: { ...env, TEST_RUNTIME_ROOT: runtime, MVDM_TEST_DIRECT_CMD: '1', MVDM_TEST_S34_REPEAT_DIR: '1' }
         }));
-        await gate('modern-edit-return', () => node(integration + 'verify-command-native-edit-return.mjs', [
+        await control('modern-edit-return', () => node(integration + 'verify-command-native-edit-return.mjs', [
             ...boundArgs, '--report-path', report('modern-edit.txt'), '--logon-environment', '1'
         ], { env: { ...env, PATH: process.env.PATH, NTVDM_TEST_FIXTURES: runner?.fixtures } }, 'x64'));
         await retirement('retirement-wiring', 'dos');
@@ -832,12 +834,12 @@ async function runControlGates(gate, runtime, binary, controlled) {
         await relaunch('rapid-relaunch', 'rapid.txt');
     }
     async function hostControls() {
-        if (wants('version-negatives')) await gate('version-negatives', () => node('test/integration/tools/audit/Verify-ProductVersions.mjs', [
+        if (wants('version-negatives')) await control('version-negatives', () => node('test/integration/tools/audit/Verify-ProductVersions.mjs', [
             '--build-root', report('version-negative'), '--log-root', report('version-negative/logs'), '--runtime', runtime
         ], { env }));
         await retirement('host-retirement', 'native');
         await relaunch('interactive-relaunch', 'interactive.txt');
-        await gate('session-isolation', () => node(integration + 'verify-ntvwm-session-management.mjs', [
+        await control('session-isolation', () => node(integration + 'verify-ntvwm-session-management.mjs', [
             ...ownedArgs, '--monitor-rpc', path.join(binary, 'monitor-rpc-test.exe'), '--log-prefix', 'isolation', '--two-sessions', '1'
         ], { env }));
     }
