@@ -1263,13 +1263,18 @@ function hashes(files, cache) {
 function checkFrozen(files) {
     for (const file of files) assert.equal(hashFile(file.path), file.sha256, 'Input drift: ' + file.path);
 }
-async function runSuite({name, profile, arch, separate, frozen}, root, WorkerBuild, timings) {
+async function runSuite({name, profile, arch, separate, frozen, group}, root, WorkerBuild, timings) {
     const out = separate ? timings.unit ? root + '-' + arch : path.join(root, arch) : root;
     const shared = new Set(timings.shared?.filter(row => row.suite === name).map(row => row.case));
     const artifacts = new Set([...(profile.artifacts ?? []), ...profile.cases.flatMap(item => item.artifacts ?? [])]);
     if (timings.unit) {
         // Fully aliased CPU suites still check their inputs but never need a cwd.
-        if (artifacts.size || profile.cases.some(item => item.copy || !shared.has(item.name ?? item.image)))
+        if (group) {
+            if (!group.identities) {
+                fs.mkdirSync(out, {recursive: true});
+                group.identities = new Map();
+            }
+        } else if (artifacts.size || profile.cases.some(item => item.copy || !shared.has(item.name ?? item.image)))
             fs.mkdirSync(out, {recursive: true});
     } else if (out !== root) fs.mkdirSync(out);
     const product = productGraph(profile, arch);
@@ -1307,7 +1312,7 @@ async function runSuite({name, profile, arch, separate, frozen}, root, WorkerBui
         };
     }
     // Only reuse a pre-run identity if the suite checks it again after execution.
-    const identities = timings.unit ? new Map() : undefined;
+    const identities = timings.unit ? group?.identities ?? new Map() : undefined;
     if (identities) {
         for (const file of frozen) identities.set(file.path, file.sha256);
         if (profile.freezeAfterBuild) for (const file of after) identities.set(file.path, file.sha256);
@@ -1470,11 +1475,12 @@ export function prepareHost({ Suite, OutputRoot, Architecture, BuildRoot, Worker
             const env = {...process.env};
             const jobs = selections.flatMap(run => {
                 const {profile} = run;
-                if (!schedule || !profile.independentProcesses) return [run];
+                if (!unit || !schedule || !profile.independentProcesses) return [run];
                 // Only process-local fixtures with no files in the working
                 // directory opt in. Each row keeps its own result and lease.
                 assert(!profile.artifacts && !profile.cases.some(item =>
                     item.copy || item.artifacts || item.localTemp || item.subdirectory));
+                run.group = {};
                 return (profile.executions?.(profile.cases) ?? profile.cases).map(item =>
                     ({...run, profile: {...profile, batch: [item]}}));
             });
@@ -1486,6 +1492,9 @@ export function prepareHost({ Suite, OutputRoot, Architecture, BuildRoot, Worker
             }, schedule, ({profile}) => unitPriority(
                 Math.min(...profile.cases.map(item => unitLayer(component(profile, item)))),
                 profile.batch ? 1 : profile.cases.length));
+            for (const { group } of selections) {
+                if (group) checkFrozen(Array.from(group.identities, ([path, sha256]) => ({path, sha256})));
+            }
             if (unit) checkFrozen(runnerInputs);
             timings.processes = rows.reduce((sum, row) => sum + row.runs.length, 0);
             if (managed) planCases(timings.selectedCases.filter(row => !timings.shared?.includes(row)))(timings.cases);

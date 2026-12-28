@@ -300,13 +300,13 @@ not measured limits. Count child processes even inside an existing session.
 | Step | Old | New | User action and observable result | Starts | Session |
 | --- | --- | --- | --- | --- | --- |
 | 1 | P47 | P51 | Start COMMAND.COM, check directory, inherited value, echo, recover from a typo and exit | 2/2/2/0/2 | One Console and one Window input route |
-| 2 | P48 | P53 | Read MEM, edit and save a file with keyboard and mouse, return to the prompt and check bytes | 0/0/0/0/0 | Both shells from 1 |
-| 3 | P49 | P54 | Pass arguments to a child batch, pipe and redirect data, check file contents and error levels | 0/0/0/0/0 | In-process DOS commands in 1 |
-| 4 | P50 | P55 | Start Windows programs from DOS, call DOS from 32/64-bit CMD and return with output and status | 2/4/2/4/2 | Two CMD roots of different widths and two outbound calls from 1 |
-| 5 | P51 | P56 | Run a large DOS program, use DPMI, XMS and EMS, check memory after exit | 0/0/0/0/0 | After ordinary commands in 1 |
-| 6 | P52 | P57 | Play a graphical game, verify visible VGA output, sound and controls, return to text | 0/0/0/0/0 | Last interactive action in 1 |
-| 7 | P53 | P58 | Use two independent DOS sessions, change directories, close one, keep the other usable | 2/2/2/0/2 | Two deliberately overlapping roots with separate state |
-| 8 | P54 | P59 | Interrupt a program, close the session and reopen to work again | 2/2/2/0/2 | One interrupted root and one fresh launch |
+| 2 | P48 | P54 | Read MEM, edit and save a file with keyboard and mouse, return to the prompt and check bytes | 0/0/0/0/0 | Both shells from 1 |
+| 3 | P49 | P55 | Pass arguments to a child batch, pipe and redirect data, check file contents and error levels | 0/0/0/0/0 | In-process DOS commands in 1 |
+| 4 | P50 | P56 | Start Windows programs from DOS, call DOS from 32/64-bit CMD and return with output and status | 2/4/2/4/2 | Two CMD roots of different widths and two outbound calls from 1 |
+| 5 | P51 | P57 | Run a large DOS program, use DPMI, XMS and EMS, check memory after exit | 0/0/0/0/0 | After ordinary commands in 1 |
+| 6 | P52 | P58 | Play a graphical game, verify visible VGA output, sound and controls, return to text | 0/0/0/0/0 | Last interactive action in 1 |
+| 7 | P53 | P59 | Use two independent DOS sessions, change directories, close one, keep the other usable | 2/2/2/0/2 | Two deliberately overlapping roots with separate state |
+| 8 | P54 | P60 | Interrupt a program, close the session and reopen to work again | 2/2/2/0/2 | One interrupted root and one fresh launch |
 
 Initial total 8/10/8/4/8. Initial incremental estimates in seconds for
 steps 1–8 are 2–4, 3–5, 2–4, 6–12, 3–6, 10–18, 4–8 and 3–6.
@@ -319,6 +319,7 @@ requires them. Record the reason and update the budget before adding one.
 On each step report actual starts, timing, replaced assertions and gaps.
 P50 is historical. P51 retires all previous L1 owners before step 1.
 P52 separates publication fault tests from guest sessions and restores layer selection.
+P53 shares per-suite inputs in the two process-isolated L0 groups.
 Only the rebuilt paths are runnable. Partial runs cannot qualify L1.
 Never schedule both owners. Maintain one L1 selector and scheduler.
 
