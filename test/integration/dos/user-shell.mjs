@@ -79,7 +79,7 @@ export async function runShellSession(root, bin, observer, out, retire) {
     const banner = verifiedGuestCommandBanner(path.join(bin, 'COMMAND.COM'));
     const starts = [];
     const launcher = path.join(bin, 'run16.exe');
-    for (const file of ['MATCH.COM', 'PAGES.COM'])
+    for (const file of ['MATCH.COM', 'PAGES.COM', 'WKSTA.COM'])
         fs.copyFileSync(path.join(repo, 'assets/test', file), path.join(root, file));
     const env = shellEnvironment(bin);
     env.PROJECT = 'DOSWORK';
@@ -99,6 +99,7 @@ export async function runShellSession(root, bin, observer, out, retire) {
     for (const image of ['DOS4GW.EXE', 'NESTICLE.EXE'])
         fs.copyFileSync(path.join(extender, image), path.join(root, image));
     script('files.bat', [
+        'wksta.com >network.txt', 'if errorlevel 1 goto end',
         'dos4gw.exe NESTICLE.EXE -h >options.txt',
         'md work', 'cd work', 'copy /b ..\\input.dat raw.dat >nul',
         'dir /b *.dat >..\\first.lst', 'ren raw.dat final.dat',
@@ -210,6 +211,7 @@ export async function runShellSession(root, bin, observer, out, retire) {
     assert.match(read(path.join(root, 'picked.mem')), /bytes total/i);
     assert(consoleText.split('\n').some(line => line.trimEnd().toLowerCase() === root.toLowerCase()));
     const streams = read(path.join(out, 'console.txt.shell.console.txt')).replace(/^\[\d+\] ?/gm, '');
+    assert.equal(read(path.join(root, 'network.txt')), 'LAN Manager 2.1\r\n');
     assert.match(read(path.join(root, 'options.txt')), /disablelfn/i, streams);
     assert.match(streams, /report started\s+no rows\s+reading input\s+report ended/i);
     assert.match(consoleText, />echo %project%\s+DOSWORK\s+.*>command\b/i);
@@ -267,13 +269,15 @@ export async function runShellSession(root, bin, observer, out, retire) {
         const result = await runOwned(observer, [launcher, root, report, '--wait',
             path.join(env.SystemRoot, folder, 'cmd.exe'), '/d', ...args,
             '--observation-timeout-ms', '20000'],
-            { cwd: root, env: interactive ? { ...env, MVDM_OBSERVER_MILESTONE_INPUT: '1' } : env,
+            { cwd: root, env: interactive ? { ...env, ...privateDesktop, MVDM_OBSERVER_MILESTONE_INPUT: '1',
+                MVDM_OBSERVER_WINDOW_INPUT: '1' } : env,
                 timeout: 55000, stdout: report + '.out', stderr: report + '.err' });
         const screen = read(report + (interactive ? '.line-01.console.txt' : '.console.txt'));
         assert.equal(result.exit, 0, screen);
         assert.match(read(report), /^exit=0x0*25\b/im, screen);
         assert.match(screen, new RegExp('before-' + arch + '[^]*bytes total[^]*after-' + arch, 'i'));
         if (interactive) {
+            assert.match(read(report), /^window-key-message-count=[1-9]\d* window-enter-count=7\b/m);
             const snapshot = n => read(report + '.line-0' + n + '.console.txt').replace(/^\[\d+\] ?/gm, '');
             assert.match(snapshot(2), />echo status=%errorlevel%\s+status=37\b/i);
             assert(snapshot(3).includes(banner), snapshot(3));
