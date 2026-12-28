@@ -38,10 +38,18 @@ export async function buildUnitTargets(architecture, graph, targets, prefix, exp
     targets = [...new Set(targets)];
     const env = await buildEnvironment(architecture);
     const executable = path.join(env.NTVDM_CMAKE_BIN, 'cmake.exe');
-    const invoke = (args, log = prefix, tool = executable) => runOwned(tool, args, {
-        env, stdout: log + '.stdout', stderr: log + '.stderr', timeout: 600000,
-        onSpawn: pid => writeJson(log + '.owner.json', {pid, executable: tool, args, cwd: repo})
-    });
+    const invoke = async (args, log = prefix, tool = executable) => {
+        const capture = {};
+        const result = await runOwned(tool, args, {
+            env, capture, timeout: 600000,
+            onSpawn: pid => writeJson(log + '.owner.json', {pid, executable: tool, args, cwd: repo})
+        });
+        if (result.exit || expectedFailures) {
+            for (const stream of ['stdout', 'stderr'])
+                fs.writeFileSync(log + '.' + stream, capture[stream], {flag: 'wx'});
+        }
+        return result;
+    };
     if (graph === 'fixtures') return invoke([
         '-DFIXTURE_BUILD=' + path.join(repo, 'build/.ninja/fixtures-' + architecture),
         '-DFIXTURE_TARGET=' + targets.join(';'), '-DNTVDM_ARCH=' + architecture,

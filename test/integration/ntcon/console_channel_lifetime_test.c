@@ -7,7 +7,7 @@
 
 
 static const common_frontend_key fixture_frontend={7,11};
-static HANDLE read_entered,peer,held_dispatch,release_dispatch;
+static HANDLE read_entered,partial_frame,peer,held_dispatch,release_dispatch;
 static FILE *private_report;
 static ntcon_exe_frontend_session *test_frontend;
 static DWORD expected_request;
@@ -31,7 +31,12 @@ static DWORD observed_dispatch(void *io,const frontend_base_cancel *cancel,
         CHECK(WaitForSingleObject(release_dispatch,5000)==WAIT_OBJECT_0);
     }
     if(q->operation==COMPAT_CONSOLE_IO_READ_INPUT)SetEvent(read_entered);
-    return ntcon_exe_dispatch(io,cancel,q,r,result);
+    DWORD error=ntcon_exe_dispatch(io,cancel,q,r,result);
+    if(partial_frame && q->sequence==3 && q->operation==COMPAT_CONSOLE_IO_VIDEO_DATA) {
+        CHECK(!error && !result->terminal_error && !result->reply);
+        CHECK(SetEvent(partial_frame));
+    }
+    return error;
 }
 static ntcon_exe_frontend_session *open_test_channel(frontend_base_service *scope,HANDLE worker)
 {
@@ -633,6 +638,9 @@ static void run_case(unsigned mode,unsigned round,enum source_case scenario)
     expected_request=1+round*6+mode;
     request.data=request_data;reply.data=reply_data;
     CHECK(ResetEvent(read_entered));
+    if(mode==0 && round<4) {
+        partial_frame=CreateEventW(NULL,TRUE,FALSE,NULL);CHECK(partial_frame);
+    }
     if(mode==4) {
         STARTUPINFOW startup={sizeof(startup)};
         WCHAR image[MAX_PATH],command[MAX_PATH+32];
@@ -705,19 +713,20 @@ static void run_case(unsigned mode,unsigned round,enum source_case scenario)
         peer_request(&request);
         /* Non-final frame parts have no reply. The final part below is the
          * sole acknowledgement for the complete frame. */
-        Sleep(100);CHECK(!FindWindowW(L"LibKvmWindow",NULL));
+        CHECK(WaitForSingleObject(partial_frame,5000)==WAIT_OBJECT_0);
+        CHECK(!FindWindowW(L"LibKvmWindow",NULL));
         { DWORD available=0;
           CHECK(PeekNamedPipe(peer,NULL,0,NULL,&available,NULL) && !available); }
         request.sequence=4;request.state.count=4;
         peer_request(&request);
-        peer_io(FALSE,&reply,(DWORD)offsetof(compat_console_io_reply,data));CHECK(reply.result);
+        peer_io(FALSE,&reply,(DWORD)offsetof(compat_console_io_reply,data));CHECK(reply.result && reply.sequence==4);
         /* Final native-CUI release must not acknowledge the frame merely
          * because its channel accepted VIDEO_DATA. PRESENT_BARRIER returns
          * only after the presentation thread has committed this serial. */
         request.sequence=5;request.operation=COMPAT_CONSOLE_IO_PRESENT_BARRIER;
         request.state=(compat_console_io_state){0};request.state.mode=1;request.bytes=0;
         peer_request(&request);
-        peer_io(FALSE,&reply,(DWORD)offsetof(compat_console_io_reply,data));CHECK(reply.result);
+        peer_io(FALSE,&reply,(DWORD)offsetof(compat_console_io_reply,data));CHECK(reply.result && reply.sequence==5);
         window=FindWindowW(L"LibKvmWindow",NULL);
         CHECK(window && GetWindowThreadProcessId(window,&window_pid) && window_pid==GetCurrentProcessId());
         if(source_handoff) {
@@ -1044,6 +1053,7 @@ static void run_case(unsigned mode,unsigned round,enum source_case scenario)
     CHECK(GetExitCodeThread(thread,&exit_code) && exit_code!=STILL_ACTIVE && exit_code!=0);
     CHECK(WaitForSingleObject(ready,0)==WAIT_OBJECT_0);
     CloseHandle(thread);CloseHandle(ready);
+    if(partial_frame) {CHECK(CloseHandle(partial_frame));partial_frame=NULL;}
     if(child.hProcess) {CloseHandle(child.hThread);CloseHandle(child.hProcess);}
     if(peer) {CloseHandle(peer);peer=NULL;}
     if(mode==4) { DWORD handles;

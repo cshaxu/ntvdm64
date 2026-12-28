@@ -60,13 +60,17 @@ async function run(architecture, phase, execute) {
     }
 }
 
-async function invoke(architecture, phase, args, temp) {
-    return run(architecture, phase, prefix => runOwned(ctest, args, {
-        // Nested registration probes need a real graph, not a second VS solution.
-        env: {...process.env, CMAKE_GENERATOR: 'Ninja', TEMP: temp, TMP: temp, TMPDIR: temp},
-        stdout: prefix + '.stdout', stderr: prefix + '.stderr', timeout: 600000,
-        onSpawn: pid => writeJson(prefix + '.owner.json', {pid, executable: ctest, args, cwd: repo})
-    }));
+async function invoke(architecture, phase, args, temp, capture = {}) {
+    return run(architecture, phase, async prefix => {
+        const result = await runOwned(ctest, args, {
+            // Nested registration probes use a real Ninja graph.
+            env: {...process.env, CMAKE_GENERATOR: 'Ninja', TEMP: temp, TMP: temp, TMPDIR: temp},
+            capture, timeout: 600000,
+            onSpawn: pid => writeJson(prefix + '.owner.json', {pid, executable: ctest, args, cwd: repo})
+        });
+        if (result.exit) process.stderr.write(capture.stdout + capture.stderr);
+        return result;
+    });
 }
 
 const targets = [scope === 'all' ? 'unit-test-binaries' : 'unit-test-from-' + scope];
@@ -99,8 +103,9 @@ async function discover(architecture) {
         '--test-dir', tree,
         '-LE', 'integration'
     ];
-    assert.equal(await invoke(architecture, 'discover', [...selection, '--show-only=json-v1'], temp), 0, 'CTest discovery failed');
-    const listing = JSON.parse(fs.readFileSync(path.join(output, architecture + '-discover.stdout'), 'utf8'));
+    const capture = {};
+    assert.equal(await invoke(architecture, 'discover', [...selection, '--show-only=json-v1'], temp, capture), 0, 'CTest discovery failed');
+    const listing = JSON.parse(capture.stdout);
     const { tests, registrations, parallel, serial } = ctestPlan(listing, includesOwner);
     return {tree, cache, tests, architecture, temp, selection, registrations, parallel, serial,
         discovered: listing.tests.length};

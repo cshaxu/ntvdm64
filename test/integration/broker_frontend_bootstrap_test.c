@@ -182,9 +182,12 @@ static DWORD native_worker_result(HANDLE worker,HANDLE capability,BOOL completed
 done:
     /* Fixture cleanup only; never a product target/tree termination policy. */
     if(target){
-        if(WaitForSingleObject(target,5000)!=WAIT_OBJECT_0) {
+        /* The unfinished case deliberately started CMD /K and killed its
+         * worker. No command will ask that private shell to exit. */
+        if(WaitForSingleObject(target,completed ? 5000 : 0)!=WAIT_OBJECT_0) {
             HANDLE cleanup=OpenProcess(PROCESS_TERMINATE,FALSE,GetProcessId(target));
             if(cleanup){TerminateProcess(cleanup,ERROR_CANCELLED);CloseHandle(cleanup);}
+            if(WaitForSingleObject(target,5000)!=WAIT_OBJECT_0 && !error)error=ERROR_TIMEOUT;
         }
         CloseHandle(target);
     }

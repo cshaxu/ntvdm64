@@ -41,6 +41,7 @@ for (const test of selected) {
     const output = report + '.checks.txt';
     const timeout = test.timeout ?? 30000;
     const expected = test.exit ?? '00000000';
+    const started = performance.now();
     try {
         const result = await runOwned(observer, [
             test.image, path.dirname(test.image), report, '--observation-timeout-ms', String(timeout),
@@ -63,10 +64,10 @@ for (const test of selected) {
             const cells = screen.replace(/^\[\d+\] /gm, '').replace(/\s/g, '');
             assert(/PASS/i.test(screen) && cells.includes(test.witness.replace(/\s/g, '')), 'Missing console witness');
         }
-        outcomes.push({ name, expected, observerExit: result.exit, result: 'pass' });
+        outcomes.push({ name, expected, observerExit: result.exit, result: 'pass', elapsedMs: Math.round(performance.now() - started) });
         console.log('PASS ' + name + ' expected exit ' + expected);
     } catch (error) {
-        outcomes.push({ name, expected, result: 'fail', error: error.message });
+        outcomes.push({ name, expected, result: 'fail', error: error.message, elapsedMs: Math.round(performance.now() - started) });
         console.error('FAIL ' + name + ' ' + error.message);
     }
 }

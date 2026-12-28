@@ -36,13 +36,14 @@ typedef struct rpc_wait_test {
     const char *kind;
     DWORD error;
     BOOL pending;
+    DWORD bootstrap_budget;
 } rpc_wait_test;
 static __declspec(thread) rpc_wait_test *rpc_wait_probe;
 
 static void rpc_wait_observe(HANDLE event,DWORD timeout,BOOL watching_server)
 {
     rpc_wait_test *test=rpc_wait_probe;
-    if(!test)return;
+    if(!test || !test->entered)return;
     rpc_wait_probe=NULL;
     test->pending=timeout==INFINITE && watching_server==(!strcmp(test->kind,"disconnect")) &&
         WaitForSingleObject(event,0)==WAIT_TIMEOUT;
@@ -51,6 +52,16 @@ static void rpc_wait_observe(HANDLE event,DWORD timeout,BOOL watching_server)
 
 static DWORD rpc_wait_single(HANDLE event,DWORD timeout)
 {
+    /* The synchronous bootstrap probe runs on its caller. Verify the
+     * original remaining budget before exercising real RPC cancellation
+     * with a shorter wait. The subsequent cancellation drain is untouched. */
+    if(rpc_wait_probe && !rpc_wait_probe->entered) {
+        rpc_wait_test *test=rpc_wait_probe;
+        rpc_wait_probe=NULL;
+        test->bootstrap_budget=timeout;
+        test->pending=WaitForSingleObject(event,0)==WAIT_TIMEOUT;
+        return WaitForSingleObject(event,500);
+    }
     rpc_wait_observe(event,timeout,FALSE);
     return WaitForSingleObject(event,timeout);
 }
@@ -723,11 +734,15 @@ static int rpc_wait_contract(const char *kind)
     if(suspend(control)<0)goto done;
     paused=TRUE;
     if(bootstrap) {
+        rpc_wait_probe=&test;
         began=GetTickCount64();
         error=common_base_srv_client_connect_current_timeout(COMMON_PROTOCOL_LIFECYCLE_GRACE_MS);
         elapsed=GetTickCount64()-began;
-        printf("bootstrap error=%lu elapsed=%llu\n",error,(unsigned long long)elapsed);
-        if(error!=ERROR_TIMEOUT || elapsed<4500 || elapsed>8000 ||
+        rpc_wait_probe=NULL;
+        printf("bootstrap error=%lu budget=%lu elapsed=%llu\n",error,test.bootstrap_budget,(unsigned long long)elapsed);
+        if(COMMON_PROTOCOL_LIFECYCLE_GRACE_MS!=5000 || !test.pending ||
+            test.bootstrap_budget<4500 || test.bootstrap_budget>5000 ||
+            error!=ERROR_TIMEOUT || elapsed<450 || elapsed>3500 ||
             WaitForSingleObject(server,0)!=WAIT_TIMEOUT)goto done;
     } else {
         test.kind=kind;test.entered=CreateEventW(NULL,TRUE,FALSE,NULL);
