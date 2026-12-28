@@ -207,6 +207,7 @@ function rejects(options, source = pkg) {
     fs.mkdirSync(sample);
     const payload = path.join(sample, 'run16.exe');
     fs.writeFileSync(payload, 'long first payload');
+    fs.writeFileSync(path.join(sample, 'guest.com'), 'input');
     fs.writeFileSync(path.join(sample, 'obsolete'), 'obsolete');
     const runtimeModule = new URL('../../observation/runtime-package.mjs', import.meta.url).href;
     const abandoned = spawn(process.execPath, ['--input-type=module', '-e',
@@ -230,6 +231,9 @@ function rejects(options, source = pkg) {
         const check = root => {
             assert.equal(root, first.root);
             const image = path.join(root, 'run16.exe');
+            const guest = path.join(root, 'guest.com');
+            assert.equal(fs.readFileSync(guest, 'utf8'), 'input');
+            if (text === 'new') fs.writeFileSync(guest, 'dirty');
             assert.equal(fs.statSync(image, { bigint: true }).ino, fileId);
             assert.equal(fs.readFileSync(image, 'utf8'), text);
             assert(!fs.existsSync(path.join(root, 'obsolete')));

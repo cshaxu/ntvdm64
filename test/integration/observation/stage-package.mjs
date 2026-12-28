@@ -156,9 +156,9 @@ export function stagePackage(packageRoot, options, noUsers) {
             const dest = path.join(dir, name);
             if (!file) fs.mkdirSync(dest, { recursive: true });
             else {
-                // A parked slot owns its image files exclusively. Keep identical
-                // binaries without rewriting mapped pages or trusting timestamps.
-                const expected = (old || options.testBesideBinary) && /\.(exe|dll)$/i.test(name) ? sha256 ?? hashFile(file) : null;
+                // Compare guest media too. Always refresh configuration and logs.
+                const image = /\.(exe|dll|com|sys|drv|hlp|cpi|mod|pro)$/i.test(name);
+                const expected = (old || options.testBesideBinary) && image ? sha256 ?? hashFile(file) : null;
                 if (expected && old && fs.existsSync(dest) && hashFile(dest) === expected) continue;
                 try { fs.copyFileSync(file, dest); }
                 catch (error) {
