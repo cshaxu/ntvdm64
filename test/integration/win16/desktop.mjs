@@ -1,3 +1,4 @@
+import { writeDocument } from './write.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -62,6 +63,7 @@ await withPhysicalRuntimeStage(PackageRoot, observer, async (cwd, bin) => {
             'docs/etc/evidence/t492-s1/s3-wow-native-capture-and-frontiers.json'), 'utf8')).frontiers;
         assert(windows.includes(baseline.find(item => item.name === 'winmine').signature));
 
+        await writeDocument({probe, tool, cwd, id, pid, desktop});
         const sol = await probe('sol.log', tool('wow-sol-options.exe'), ['session', cwd, pid, desktop, out('sol')]);
         assert.notEqual(sol.match(/^Solitaire ready pid=(\d+)/m)[1], pid);
         assert.match(sol, /PASS SOL Options command, modal dialog, close and parent recovery/);

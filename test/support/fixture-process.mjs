@@ -289,7 +289,7 @@ const shared = new Map([
     ['x86/win16-probes', [...win16Files, ...probes('win16', ['DDINIT.EXE', 'DDREG.EXE', 'DDREG-self.EXE',
         'DDWORD.EXE', 'DDWORD-self.EXE', 'MMTPROBE.DLL', 'MMTPROB.EXE', 'TMRPROBE.EXE', 'MMTPROB-load.EXE',
         'MMTPROB-mciole.EXE', 'MMTPROB-olesvr.EXE', 'MMTPROB-no-timer.EXE'])]],
-    ['x86/wow-desktop', ['wow-mine-host.exe', 'wow-multi-dialog.exe', 'wow-sol-options.exe', 'guest-probes/mine/dialog-1.exe']],
+    ['x86/wow-desktop', ['wow-mine-host.exe', 'wow-multi-dialog.exe', 'wow-sol-options.exe', 'wow-write-lifecycle.exe', 'guest-probes/mine/dialog-1.exe']],
     ['x86/wow-multi-dialog', ['wow-multi-dialog.exe']],
     ...['wow-sol-options', 'wow-write-lifecycle'].map(name => ['x86/' + name, [name + '.exe']]),
     ['x86/wow-idle-probes', ['wow-idle-workers.exe', 'wow-idle-tasks.exe',

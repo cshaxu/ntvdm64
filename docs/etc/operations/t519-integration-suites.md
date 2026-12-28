@@ -355,8 +355,8 @@ of successful interaction.
 P3 checks actual L0 witnesses and L1 overlap for all nineteen owners.
 P4 defines the shared harness and measurement. P5 tested reuse. P6
 archives the old runners and rebuilds steps 1 and 2. SOL uses the
-independent instance budget from step 5. P7 through P12 cover steps
-3 through 8, including shared-worker interaction and ownership. P13 reconciles process costs and remaining assertions.
+independent instance budget from step 5. P7 supplements L1. P8 handles WRITE. P9 covers shared and independent
+application lifetimes. P10 through P12 cover steps 6 through 8, including shared-worker interaction and ownership. P13 reconciles process costs and remaining assertions.
 P14 checks the prefix and standalone gates. Keep displaced checks on the reconciliation ledger until verified. Never schedule two owners for
 one check. Preserve live session, loss, architecture and isolation
 differences that a unit assertion cannot exercise.

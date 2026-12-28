@@ -8,10 +8,10 @@
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T519 S12 P7, Ordinary |
+| Identifier Mode | Numeric T519 S12 P8, Ordinary |
 | Candidate Proposal | [Suites](../proposals/proposal-integration-suites-001.md) |
 | Admission And Approval | Owner approved continuous S11–S16. Requalify from L0, stopping at the earliest failing, over-budget or regressed tier. |
-| Objective | P7 supplements L1 with DOS text geometry, local workstation lookup and Window return to CMD. Requalify L0 and L1 before resuming WRITE. See [results and gaps](../etc/evidence/t519-s12.md#p6-desktop-restart). |
+| Objective | Exercise a real WRITE edit, font change, save, reopen and resave on the Win16 desktop. Keep live shared activation failures visible. |
 | Non-goals | No wholesale migration of host processes to L0 or L1, production changes, reduced fault coverage or increased concurrency. |
 | Reference Baseline | S11 P70, 22.601 s L0 and 26.700 s L1 standalone. |
 | Files And ABI Surface | Test registry, fixtures, selectors, build graph, timing reports and rules. No product ABI changes. |
