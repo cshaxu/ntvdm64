@@ -2,28 +2,15 @@
   "schema": 2,
   "suites": {
     "shared": ["unit-tests"],
-    "Product": ["wow-frontiers", "dos-command-console", "dos-command-window"],
-    "Control": [
-      "native-worker", "nested-recovery", "native-monitor", "ntvdmd-live",
-      "dos-redirector-netapi", "dos-guest-state", "strict-dir", "modern-edit-return",
-      "cooked-return", "rapid-relaunch", "retirement-wiring", "keyb-tsr-exit",
-      "nested-window-handoff", "dos4gw-nesticle", "dos-instances", "dos-routing",
-      "dos-recovery", "dos-batch", "dos-trace", "wow-routing",
-      "wow-forcedos"
-    ],
+    "Product": ["wow-frontiers", "dos-shell"],
+    "Control": ["native-worker", "nested-recovery", "native-monitor", "wow-routing", "wow-forcedos"],
     "win9x": [
       "win95-vdmboot-windowed-editors", "win98-vdmboot-windowed-editors", "winme-vdmboot-windowed-editors", "patch-relocation-95"
     ]
   },
   "tiers": {
     "L0": ["unit-tests"],
-    "L1": [
-      "dos-redirector-netapi", "dos-guest-state", "keyb-tsr-exit", "dos4gw-nesticle",
-      "dos-command-console", "dos-command-window", "ntvdmd-live", "strict-dir",
-      "modern-edit-return", "cooked-return", "rapid-relaunch", "retirement-wiring",
-      "nested-window-handoff", "dos-instances", "dos-audio", "dos-routing",
-      "dos-recovery", "dos-batch", "dos-trace"
-    ],
+    "L1": ["dos-shell"],
     "L2": [
       "guest-audio", "guest-lfn", "mixed-batch-hooks", "native-worker",
       "native-monitor", "nested-recovery", "wow-window-lifetime", "wow-messages",
@@ -38,12 +25,7 @@
     ]
   },
   "gates": {
-    "dos-instances": ["private-desktop"],
-    "dos-audio": ["private-desktop", "wave-output"],
-    "dos-routing": ["private-desktop"],
-    "dos-recovery": ["private-desktop"],
-    "dos-batch": ["private-desktop"],
-    "dos-trace": ["private-desktop"],
+    "dos-shell": ["private-desktop"],
     "wow-routing": ["private-desktop"],
     "wow-forcedos": ["private-desktop"],
     "dos-vdmboot": ["private-desktop"],
@@ -70,25 +52,12 @@
     "wow-window-borrow": ["private-desktop"],
     "wow-bitmap": ["private-desktop"],
     "wow-frontiers": ["private-desktop"],
-    "dos-command-console": ["private-desktop"],
-    "dos-command-window": ["private-desktop"],
     "native-monitor": ["private-desktop"],
-    "ntvdmd-live": ["private-desktop"],
-    "dos-redirector-netapi": ["private-desktop"],
-    "dos-guest-state": ["private-desktop"],
     "patch-relocation": [],
     "patch-relocation-95": [],
     "mixed-batch-hooks": ["private-desktop"],
     "native-worker": ["private-desktop"],
-    "nested-recovery": ["private-desktop"],
-    "strict-dir": ["private-desktop"],
-    "modern-edit-return": ["private-desktop"],
-    "cooked-return": ["private-desktop"],
-    "rapid-relaunch": ["private-desktop"],
-    "retirement-wiring": ["private-desktop"],
-    "keyb-tsr-exit": ["private-desktop"],
-    "nested-window-handoff": ["private-desktop"],
-    "dos4gw-nesticle": ["private-desktop"]
+    "nested-recovery": ["private-desktop"]
   },
   "capabilityExamples": [
     {
@@ -107,7 +76,7 @@
       "condition": "Private-desktop rejection/contract tests intentionally do not require Clipboard access."
     },
     {
-      "scope": "verify-win16-shell-hook-probe.mjs media/dosaudio and audio_output_observer",
+      "scope": "verify-win16-shell-hook-probe.mjs media and audio_output_observer",
       "requirements": ["wave-output"],
       "condition": "MIDI playback additionally needs midi-output; the audio witness uses the default render mix format and Windows process loopback (build 20348 or newer) for the private guest worker."
     },

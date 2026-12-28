@@ -66,27 +66,27 @@ test('standalone and nested test lifetimes, retry and final delivery cleanup', (
             const value = key => process.argv[process.argv.indexOf(key) + 1];
             assert.equal(value('--level'), targeted ? 'large' : level);
             assert.equal(process.argv.includes('--only-gates'), targeted);
-            if (targeted) assert.equal(value('--only-gates'), level === 'L2' ? 'L2' : 'dos-instances,wow-guest-controls');
+            if (targeted) assert.equal(value('--only-gates'), level === 'L2' ? 'L2' : 'dos-shell,wow-guest-controls');
             assert.equal(process.argv.includes('--skip-unit-tests'), level === 'L2');
         ` + fixture.replace('--output-root', '--log-root').replace('checkpoint.json', 'timings.json'));
         const failed = run('large', false, true);
         assert.match(failed.stderr, /Test failed \(7\)/);
         assert(!fs.existsSync(at('Full')));
         for (const level of ['large', 'medium', 'targeted', 'L2']) {
-            const result = run(level, false, false, level === 'targeted' ? 'dos-instances,wow-guest-controls' : '');
+            const result = run(level, false, false, level === 'targeted' ? 'dos-shell,wow-guest-controls' : '');
             assert.equal(result.status, 0, result.stderr);
             assert(!fs.existsSync(at('Full')));
         }
         // Exercise the shared fatal exit with a real nested request. The
         // remaining invalid selections have no output or lock lifetime.
-        const refused = run('targeted', true, false, 'dos-instances');
+        const refused = run('targeted', true, false, 'dos-shell');
         assert.equal(refused.status, 1, refused.stderr);
         assert.match(refused.stderr.replace(/\s+/g, ' '), /Targeted checks require an explicit standalone gate list/);
         write(path.join(cwd, 'refusals.cmake'), `
             cmake_minimum_required(VERSION 4.4.1)
             include(tools/build/TestSelection.cmake)
             foreach(level IN ITEMS small medium large)
-              select_test_gates("\${level}" dos-instances "\${slot}")
+              select_test_gates("\${level}" dos-shell "\${slot}")
               if(NOT selection_error STREQUAL "Only standalone targeted checks accept a gate list")
                 message(FATAL_ERROR "Unexpected gate list acceptance for \${level}")
               endif()

@@ -21,7 +21,7 @@ f157be230b 下逐目录列出 test/integration 中的 373 个受控脚本文件�
 | 文件 | 初步处置 | 直引 |
 | --- | --- | --- |
 | [Verify-BrokerResourceAttachment.mjs](../../../test/integration/Verify-BrokerResourceAttachment.mjs) | 中候选 |  |
-| [Verify-CommandExitStatus.mjs](../../../test/integration/Verify-CommandExitStatus.mjs) | 中候选 | 是 |
+| `03b1253c4c:test/integration/Verify-CommandExitStatus.mjs` | 中候选 | 是 |
 
 ## test/integration/addon
 
@@ -40,32 +40,32 @@ f157be230b 下逐目录列出 test/integration 中的 373 个受控脚本文件�
 
 | 文件 | 初步处置 | 直引 |
 | --- | --- | --- |
-| [verify-broker-packages.mjs](../../../test/integration/broker/verify-broker-packages.mjs) | 中候选 | 是 |
+| `03b1253c4c:test/integration/broker/verify-broker-packages.mjs` | 中候选 | 是 |
 | [verify-original-server-lifecycle.mjs](../../../test/integration/broker/verify-original-server-lifecycle.mjs) | 对账 |  |
 
 ## test/integration
 
 | 文件 | 初步处置 | 直引 |
 | --- | --- | --- |
-| [check-nesticle-frames.mjs](../../../test/integration/check-nesticle-frames.mjs) | 配套 |  |
+| `03b1253c4c:test/integration/check-nesticle-frames.mjs` | 配套 |  |
 
 ## test/integration/dos
 
 | 文件 | 初步处置 | 直引 |
 | --- | --- | --- |
-| [dos-native-dos-loss.bat](../../../test/integration/dos/dos-native-dos-loss.bat) | 配套 |  |
-| [dos-native-loss.bat](../../../test/integration/dos/dos-native-loss.bat) | 配套 |  |
-| [dos-nonzero-continue.bat](../../../test/integration/dos/dos-nonzero-continue.bat) | 配套 |  |
-| [dos-nonzero-native.bat](../../../test/integration/dos/dos-nonzero-native.bat) | 配套 |  |
-| [dos-observation-resume.bat](../../../test/integration/dos/dos-observation-resume.bat) | 配套 |  |
+| `03b1253c4c:test/integration/dos/dos-native-dos-loss.bat` | 配套 |  |
+| `03b1253c4c:test/integration/dos/dos-native-loss.bat` | 配套 |  |
+| `03b1253c4c:test/integration/dos/dos-nonzero-continue.bat` | 配套 |  |
+| `03b1253c4c:test/integration/dos/dos-nonzero-native.bat` | 配套 |  |
+| `03b1253c4c:test/integration/dos/dos-observation-resume.bat` | 配套 |  |
 
 ## test/integration/dpmi
 
 | 文件 | 初步处置 | 直引 |
 | --- | --- | --- |
-| [dpmi_debug_lifetime.bat](../../../test/integration/dpmi/dpmi_debug_lifetime.bat) | 配套 |  |
-| [dpmi_pm_lifetime.bat](../../../test/integration/dpmi/dpmi_pm_lifetime.bat) | 配套 |  |
-| [dpmi_tsr_lifetime.bat](../../../test/integration/dpmi/dpmi_tsr_lifetime.bat) | 配套 |  |
+| `03b1253c4c:test/integration/dpmi/dpmi_debug_lifetime.bat` | 配套 |  |
+| `03b1253c4c:test/integration/dpmi/dpmi_pm_lifetime.bat` | 配套 |  |
+| `03b1253c4c:test/integration/dpmi/dpmi_tsr_lifetime.bat` | 配套 |  |
 
 ## test/integration
 
@@ -116,20 +116,20 @@ f157be230b 下逐目录列出 test/integration 中的 373 个受控脚本文件�
 | [frontend-gui-boundary.cmd](../../../test/integration/native-console/frontend-gui-boundary.cmd) | 配套 |  |
 | [frontend-segments.cmd](../../../test/integration/native-console/frontend-segments.cmd) | 配套 |  |
 | [native-console-nested.cmd](../../../test/integration/native-console/native-console-nested.cmd) | 配套 |  |
-| [native_guest_output.bat](../../../test/integration/native-console/native_guest_output.bat) | 配套 |  |
+| `03b1253c4c:test/integration/native-console/native_guest_output.bat` | 配套 |  |
 
 ## test/integration/nls
 
 | 文件 | 初步处置 | 直引 |
 | --- | --- | --- |
 | [run-windows.mjs](../../../test/integration/nls/run-windows.mjs) | 拆分 |  |
-| [verify.mjs](../../../test/integration/nls/verify.mjs) | 中候选 |  |
+| `03b1253c4c:test/integration/nls/verify.mjs` | 中候选 |  |
 
 ## test/integration/ntsrv
 
 | 文件 | 初步处置 | 直引 |
 | --- | --- | --- |
-| [service-fixture-cases.mjs](../../../test/integration/ntsrv/service-fixture-cases.mjs) | 配套 |  |
+| `03b1253c4c:test/integration/ntsrv/service-fixture-cases.mjs` | 配套 |  |
 | `verify-service-fixtures.mjs`（[S10 合并](t519-s10.md)） | 中候选 | 是 |
 
 ## test/integration/ntvdm64-386
@@ -192,12 +192,12 @@ f157be230b 下逐目录列出 test/integration 中的 373 个受控脚本文件�
 | `test/integration/observation/verify-ccpu-execution-fixtures.mjs` (fe9c5acb87) | 工具 |  |
 | [verify-ccpu-linked-image.mjs](../../../test/integration/observation/verify-ccpu-linked-image.mjs) | 专项 |  |
 | [verify-cleanup-identity.mjs](../../../test/integration/observation/verify-cleanup-identity.mjs) | 工具 |  |
-| [verify-command-performance.mjs](../../../test/integration/observation/verify-command-performance.mjs) | 专项 |  |
+| `03b1253c4c:test/integration/observation/verify-command-performance.mjs` | 专项 |  |
 | `verify-console-contracts.mjs`（[S10 合并](t519-s10.md)） | 中候选 |  |
 | `verify-console-input-batch.mjs`（[S10 合并](t519-s10.md)） | 中候选 | 是 |
 | `test/integration/observation/verify-cpu-contracts.mjs` (fe9c5acb87) | 工具 |  |
 | [verify-dos-identity-pair.mjs](../../../test/integration/observation/verify-dos-identity-pair.mjs) | 中候选 |  |
-| [verify-dos-source-contracts.mjs](../../../test/integration/observation/verify-dos-source-contracts.mjs) | 工具 |  |
+| `03b1253c4c:test/integration/observation/verify-dos-source-contracts.mjs` | 工具 |  |
 | [verify-guest-media.mjs](../../../test/integration/observation/verify-guest-media.mjs) | 中候选 | 是 |
 | `verify-input-source-handoff.mjs`（[S10 合并](t519-s10.md)） | 中候选 |  |
 | [verify-media-owner.mjs](../../../test/integration/observation/verify-media-owner.mjs) | 工具 |  |
@@ -207,7 +207,7 @@ f157be230b 下逐目录列出 test/integration 中的 373 个受控脚本文件�
 | `verify-native-frontend.mjs`（[S10 合并](t519-s10.md)） | 中候选 |  |
 | [verify-native-launcher-abi.mjs](../../../test/integration/observation/verify-native-launcher-abi.mjs) | 中候选 |  |
 | [verify-native-observers.mjs](../../../test/integration/observation/verify-native-observers.mjs) | 对账 |  |
-| [verify-native-payload-checks.mjs](../../../test/integration/observation/verify-native-payload-checks.mjs) | 中候选 |  |
+| `03b1253c4c:test/integration/observation/verify-native-payload-checks.mjs` | 中候选 |  |
 | [verify-ntvdm-export-ordinals.mjs](../../../test/integration/observation/verify-ntvdm-export-ordinals.mjs) | 中候选 | 是 |
 | [verify-ntvwm-modern-edit-mouse.mjs](../../../test/integration/observation/verify-ntvwm-modern-edit-mouse.mjs) | 中候选 |  |
 | [verify-owned-guest-cleanup.mjs](../../../test/integration/observation/verify-owned-guest-cleanup.mjs) | 工具 |  |
@@ -247,7 +247,7 @@ f157be230b 下逐目录列出 test/integration 中的 373 个受控脚本文件�
 | [w9x-indicator.mjs](../../../test/integration/observation/w9x-indicator.mjs) | 配套 |  |
 | [win95-bootlogo-sampling.mjs](../../../test/integration/observation/win95-bootlogo-sampling.mjs) | 配套 |  |
 | [wow-mine-session.mjs](../../../test/integration/observation/wow-mine-session.mjs) | 配套 |  |
-| [xms_repeat.bat](../../../test/integration/observation/xms_repeat.bat) | 配套 |  |
+| `03b1253c4c:test/integration/observation/xms_repeat.bat` | 配套 |  |
 
 ## test/integration
 
@@ -264,7 +264,7 @@ f157be230b 下逐目录列出 test/integration 中的 373 个受控脚本文件�
 | [build-fat-addon.cmd](../../../test/integration/private-drives/build-fat-addon.cmd) | 配套 | 是 |
 | [build-guest-paths.cmd](../../../test/integration/private-drives/build-guest-paths.cmd) | 配套 |  |
 | [build-guest.cmd](../../../test/integration/private-drives/build-guest.cmd) | 配套 |  |
-| [build-native-launch.cmd](../../../test/integration/private-drives/build-native-launch.cmd) | 配套 |  |
+| `03b1253c4c:test/integration/private-drives/build-native-launch.cmd` | 配套 |  |
 | [build-native-pair.cmd](../../../test/integration/private-drives/build-native-pair.cmd) | 配套 |  |
 | [build-nested-map.cmd](../../../test/integration/private-drives/build-nested-map.cmd) | 配套 |  |
 | [build-niddb-drives.cmd](../../../test/integration/private-drives/build-niddb-drives.cmd) | 配套 |  |
@@ -286,12 +286,12 @@ f157be230b 下逐目录列出 test/integration 中的 373 个受控脚本文件�
 | [prepare-vm-pair.cmd](../../../test/integration/private-drives/prepare-vm-pair.cmd) | 配套 |  |
 | [run-bootlogo.mjs](../../../test/integration/private-drives/run-bootlogo.mjs) | 大增量 |  |
 | [run-dos-version.mjs](../../../test/integration/private-drives/run-dos-version.mjs) | 中候选 | 是 |
-| [run-dos.mjs](../../../test/integration/private-drives/run-dos.mjs) | 中候选 |  |
+| `03b1253c4c:test/integration/private-drives/run-dos.mjs` | 中候选 |  |
 | [run-multivol.mjs](../../../test/integration/private-drives/run-multivol.mjs) | 中候选 | 是 |
 | [run-setup-stage2.mjs](../../../test/integration/private-drives/run-setup-stage2.mjs) | 专项 |  |
 | [run-win31.mjs](../../../test/integration/private-drives/run-win31.mjs) | 中候选 |  |
 | [run-win95.mjs](../../../test/integration/private-drives/run-win95.mjs) | 大增量 | 是 |
-| [run-worker-pair.mjs](../../../test/integration/private-drives/run-worker-pair.mjs) | 中候选 |  |
+| `03b1253c4c:test/integration/private-drives/run-worker-pair.mjs` | 中候选 |  |
 | [run-xms.mjs](../../../test/integration/private-drives/run-xms.mjs) | 中候选 | 是 |
 | [verify-mouse-click-order.mjs](../../../test/integration/private-drives/verify-mouse-click-order.mjs) | 大增量 |  |
 
@@ -306,7 +306,7 @@ f157be230b 下逐目录列出 test/integration 中的 373 个受控脚本文件�
 | 文件 | 初步处置 | 直引 |
 | --- | --- | --- |
 | [build-dos-identity.cmd](../../../test/integration/setup/build-dos-identity.cmd) | 配套 |  |
-| [build-memory-probes.cmd](../../../test/integration/setup/build-memory-probes.cmd) | 配套 |  |
+| `03b1253c4c:test/integration/setup/build-memory-probes.cmd` | 配套 |  |
 | [build-vm-identity.cmd](../../../test/integration/setup/build-vm-identity.cmd) | 配套 |  |
 | [build-win31-editor.cmd](../../../test/integration/setup/build-win31-editor.cmd) | 配套 |  |
 | [build-win95-editor.cmd](../../../test/integration/setup/build-win95-editor.cmd) | 配套 |  |
@@ -429,44 +429,44 @@ f157be230b 下逐目录列出 test/integration 中的 373 个受控脚本文件�
 | 文件 | 初步处置 | 直引 |
 | --- | --- | --- |
 | [verify-application-search.mjs](../../../test/integration/verify-application-search.mjs) | 中候选 |  |
-| [verify-broker-io-handoff.mjs](../../../test/integration/verify-broker-io-handoff.mjs) | 中候选 | 是 |
-| [verify-broker-retirement.mjs](../../../test/integration/verify-broker-retirement.mjs) | 中候选 | 是 |
+| `03b1253c4c:test/integration/verify-broker-io-handoff.mjs` | 中候选 | 是 |
+| `03b1253c4c:test/integration/verify-broker-retirement.mjs` | 中候选 | 是 |
 | [verify-chain-input-driver.mjs](../../../test/integration/verify-chain-input-driver.mjs) | 对账 |  |
-| [verify-command-native-edit-return.mjs](../../../test/integration/verify-command-native-edit-return.mjs) | 中候选 | 是 |
-| [verify-command-observation.mjs](../../../test/integration/verify-command-observation.mjs) | 中候选 |  |
+| `03b1253c4c:test/integration/verify-command-native-edit-return.mjs` | 中候选 | 是 |
+| `03b1253c4c:test/integration/verify-command-observation.mjs` | 中候选 |  |
 | [verify-component-fixtures.mjs](../../../test/integration/verify-component-fixtures.mjs) | 拆分 | 是 |
 | [verify-console-caf-return.mjs](../../../test/integration/verify-console-caf-return.mjs) | 中候选 |  |
-| [verify-console-source-handoff.mjs](../../../test/integration/verify-console-source-handoff.mjs) | 中候选 |  |
-| [verify-continuous-worker-chain.mjs](../../../test/integration/verify-continuous-worker-chain.mjs) | 中候选 |  |
-| [verify-cpu-guest-programs.mjs](../../../test/integration/verify-cpu-guest-programs.mjs) | 中候选 |  |
-| [verify-dem-fcb-guest.mjs](../../../test/integration/verify-dem-fcb-guest.mjs) | 中候选 |  |
+| `03b1253c4c:test/integration/verify-console-source-handoff.mjs` | 中候选 |  |
+| `03b1253c4c:test/integration/verify-continuous-worker-chain.mjs` | 中候选 |  |
+| `03b1253c4c:test/integration/verify-cpu-guest-programs.mjs` | 中候选 |  |
+| `03b1253c4c:test/integration/verify-dem-fcb-guest.mjs` | 中候选 |  |
 | [verify-direct-task-trace.mjs](../../../test/integration/verify-direct-task-trace.mjs) | 中候选 |  |
-| [verify-dlc-provider-boundary.mjs](../../../test/integration/verify-dlc-provider-boundary.mjs) | 中候选 |  |
-| [verify-dos-command-continuation.mjs](../../../test/integration/verify-dos-command-continuation.mjs) | 中候选 |  |
-| [verify-dos-device-media.mjs](../../../test/integration/verify-dos-device-media.mjs) | 中候选 |  |
-| [verify-dos-frame-publication.mjs](../../../test/integration/verify-dos-frame-publication.mjs) | 中候选 |  |
-| [verify-dos-guest-state.mjs](../../../test/integration/verify-dos-guest-state.mjs) | 拆分 | 是 |
-| [verify-dos-native-loss.mjs](../../../test/integration/verify-dos-native-loss.mjs) | 中候选 | 是 |
-| [verify-dos-observation.mjs](../../../test/integration/verify-dos-observation.mjs) | 中候选 |  |
+| `03b1253c4c:test/integration/verify-dlc-provider-boundary.mjs` | 中候选 |  |
+| `03b1253c4c:test/integration/verify-dos-command-continuation.mjs` | 中候选 |  |
+| `03b1253c4c:test/integration/verify-dos-device-media.mjs` | 中候选 |  |
+| `03b1253c4c:test/integration/verify-dos-frame-publication.mjs` | 中候选 |  |
+| `03b1253c4c:test/integration/verify-dos-guest-state.mjs` | 拆分 | 是 |
+| `03b1253c4c:test/integration/verify-dos-native-loss.mjs` | 中候选 | 是 |
+| `03b1253c4c:test/integration/verify-dos-observation.mjs` | 中候选 |  |
 | [verify-dos-wow-isolation.mjs](../../../test/integration/verify-dos-wow-isolation.mjs) | 中候选 |  |
-| [verify-dos4gw-nesticle.mjs](../../../test/integration/verify-dos4gw-nesticle.mjs) | 中候选 | 是 |
-| [verify-dpmi-prebuilt-cleanup.mjs](../../../test/integration/verify-dpmi-prebuilt-cleanup.mjs) | 中候选 |  |
+| `03b1253c4c:test/integration/verify-dos4gw-nesticle.mjs` | 中候选 | 是 |
+| `03b1253c4c:test/integration/verify-dpmi-prebuilt-cleanup.mjs` | 中候选 |  |
 | [verify-forcedos.mjs](../../../test/integration/verify-forcedos.mjs) | 中候选 |  |
-| [verify-frontend-lifetime.mjs](../../../test/integration/verify-frontend-lifetime.mjs) | 中候选 |  |
-| [verify-frontend-relaunch.mjs](../../../test/integration/verify-frontend-relaunch.mjs) | 中候选 | 是 |
+| `03b1253c4c:test/integration/verify-frontend-lifetime.mjs` | 中候选 |  |
+| `03b1253c4c:test/integration/verify-frontend-relaunch.mjs` | 中候选 | 是 |
 | [verify-frontend-restoration.mjs](../../../test/integration/verify-frontend-restoration.mjs) | 中候选 |  |
-| [verify-frontend-transport-contracts.mjs](../../../test/integration/verify-frontend-transport-contracts.mjs) | 拆分 | 是 |
+| `03b1253c4c:test/integration/verify-frontend-transport-contracts.mjs` | 拆分 | 是 |
 | [verify-guest-audio-output.mjs](../../../test/integration/verify-guest-audio-output.mjs) | 中候选 | 是 |
 | [verify-guest-desktop-startup.mjs](../../../test/integration/verify-guest-desktop-startup.mjs) | 拆分 | 是 |
 | [verify-guest-lfn.mjs](../../../test/integration/verify-guest-lfn.mjs) | 中候选 | 是 |
 | `verify-guest-windows-audio.mjs` (fe9c5acb87) | 拆分 | 是 |
-| [verify-memory-transition-guest.mjs](../../../test/integration/verify-memory-transition-guest.mjs) | 中候选 |  |
+| `03b1253c4c:test/integration/verify-memory-transition-guest.mjs` | 中候选 |  |
 | [verify-missing-hook-dll.mjs](../../../test/integration/verify-missing-hook-dll.mjs) | 中候选 |  |
 | [verify-mixed-batch.mjs](../../../test/integration/verify-mixed-batch.mjs) | 拆分 | 是 |
 | [verify-monitor-tree-integration.mjs](../../../test/integration/verify-monitor-tree-integration.mjs) | 中候选 |  |
 | [verify-native-console-close.mjs](../../../test/integration/verify-native-console-close.mjs) | 中候选 |  |
 | [verify-native-console-routing.mjs](../../../test/integration/verify-native-console-routing.mjs) | 中候选 |  |
-| [verify-native-guest-output.mjs](../../../test/integration/verify-native-guest-output.mjs) | 中候选 |  |
+| `03b1253c4c:test/integration/verify-native-guest-output.mjs` | 中候选 |  |
 | [verify-native-gui-routing.mjs](../../../test/integration/verify-native-gui-routing.mjs) | 中候选 | 是 |
 | [verify-native-hook-chain.mjs](../../../test/integration/verify-native-hook-chain.mjs) | 中候选 |  |
 | [verify-native-machine-projection.mjs](../../../test/integration/verify-native-machine-projection.mjs) | 中候选 |  |
@@ -475,25 +475,25 @@ f157be230b 下逐目录列出 test/integration 中的 373 个受控脚本文件�
 | [verify-native-observation.mjs](../../../test/integration/verify-native-observation.mjs) | 中候选 |  |
 | [verify-native-vt-fidelity.mjs](../../../test/integration/verify-native-vt-fidelity.mjs) | 中候选 |  |
 | [verify-nested-broker-lifecycle.mjs](../../../test/integration/verify-nested-broker-lifecycle.mjs) | 中候选 |  |
-| [verify-ntvdm-export-live.mjs](../../../test/integration/verify-ntvdm-export-live.mjs) | 中候选 | 是 |
+| `03b1253c4c:test/integration/verify-ntvdm-export-live.mjs` | 中候选 | 是 |
 | [verify-ntvwm-carrier.mjs](../../../test/integration/verify-ntvwm-carrier.mjs) | 中候选 |  |
 | [verify-ntvwm-session-management.mjs](../../../test/integration/verify-ntvwm-session-management.mjs) | 中候选 | 是 |
-| [verify-original-dos-programs.mjs](../../../test/integration/verify-original-dos-programs.mjs) | 拆分 | 是 |
-| 原 verify-pic-reset-eoi.mjs，S5 P13 并入 [verify-dos-guest-state.mjs](../../../test/integration/verify-dos-guest-state.mjs) | 中候选 |  |
-| [verify-redirector-guest.mjs](../../../test/integration/verify-redirector-guest.mjs) | 拆分 | 是 |
+| `03b1253c4c:test/integration/verify-original-dos-programs.mjs` | 拆分 | 是 |
+| 原 verify-pic-reset-eoi.mjs，S5 P13 并入 `03b1253c4c:test/integration/verify-dos-guest-state.mjs` | 中候选 |  |
+| `03b1253c4c:test/integration/verify-redirector-guest.mjs` | 拆分 | 是 |
 | [verify-root-carrier-exit.mjs](../../../test/integration/verify-root-carrier-exit.mjs) | 中候选 |  |
 | [verify-run16-dos-control.mjs](../../../test/integration/verify-run16-dos-control.mjs) | 中候选 |  |
 | [verify-run16-service-loss.mjs](../../../test/integration/verify-run16-service-loss.mjs) | 中候选 |  |
 | [verify-s44-vdd-shadow.mjs](../../../test/integration/verify-s44-vdd-shadow.mjs) | 中候选 |  |
-| [verify-s7-rpc-fixtures.mjs](../../../test/integration/verify-s7-rpc-fixtures.mjs) | 拆分 | 是 |
+| `03b1253c4c:test/integration/verify-s7-rpc-fixtures.mjs` | 拆分 | 是 |
 | `test/integration/verify-sftcon.mjs` (fe9c5acb87) | 拆分 | 是 |
 | [verify-shadow-readers.mjs](../../../test/integration/verify-shadow-readers.mjs) | 中候选 |  |
 | `verify-shared-kvm.mjs` | [S4 P18 退役](t519-s4-medium.md) | 否 |
 | `verify-startup-audio.mjs` (fe9c5acb87) | 大增量 | 是 |
-| [verify-text-geometry-handoff.mjs](../../../test/integration/verify-text-geometry-handoff.mjs) | 中候选 |  |
+| `03b1253c4c:test/integration/verify-text-geometry-handoff.mjs` | 中候选 |  |
 | [verify-twelve-target-chain.mjs](../../../test/integration/verify-twelve-target-chain.mjs) | 中候选 |  |
 | [verify-video-frame-delivery.mjs](../../../test/integration/verify-video-frame-delivery.mjs) | 中候选 |  |
-| [verify-video7-mode-flags.mjs](../../../test/integration/verify-video7-mode-flags.mjs) | 中候选 |  |
+| `03b1253c4c:test/integration/verify-video7-mode-flags.mjs` | 中候选 |  |
 | [verify-win101-mouse-driver-guest.mjs](../../../test/integration/verify-win101-mouse-driver-guest.mjs) | 中候选 |  |
 | [verify-win16-boundary-probes.mjs](../../../test/integration/verify-win16-boundary-probes.mjs) | 中候选 |  |
 | [verify-win16-ddeml-probe.mjs](../../../test/integration/verify-win16-ddeml-probe.mjs) | 中候选 | 是 |
@@ -511,7 +511,7 @@ f157be230b 下逐目录列出 test/integration 中的 373 个受控脚本文件�
 | [verify-win95-bootlogo.mjs](../../../test/integration/verify-win95-bootlogo.mjs) | 大增量 |  |
 | [verify-win95-loader.mjs](../../../test/integration/verify-win95-loader.mjs) | 专项 |  |
 | [verify-win95-rmm.mjs](../../../test/integration/verify-win95-rmm.mjs) | 大增量 |  |
-| [verify-window-mouse.mjs](../../../test/integration/verify-window-mouse.mjs) | 中候选 |  |
+| `03b1253c4c:test/integration/verify-window-mouse.mjs` | 中候选 |  |
 | [verify-wow-app-interaction.mjs](../../../test/integration/verify-wow-app-interaction.mjs) | 中候选 |  |
 | [verify-wow-clipboard-transfer.mjs](../../../test/integration/verify-wow-clipboard-transfer.mjs) | 专项 |  |
 | [verify-wow-diagnostic-cost.mjs](../../../test/integration/verify-wow-diagnostic-cost.mjs) | 专项 |  |
@@ -529,7 +529,7 @@ f157be230b 下逐目录列出 test/integration 中的 373 个受控脚本文件�
 | [verify-wow-paired-latency.mjs](../../../test/integration/verify-wow-paired-latency.mjs) | 专项 |  |
 | [verify-wow-sol-options.mjs](../../../test/integration/verify-wow-sol-options.mjs) | 中候选 | 是 |
 | [verify-wow-write-lifecycle.mjs](../../../test/integration/verify-wow-write-lifecycle.mjs) | 中候选 |  |
-| [verify-xms-block-guest.mjs](../../../test/integration/verify-xms-block-guest.mjs) | 中候选 |  |
+| `03b1253c4c:test/integration/verify-xms-block-guest.mjs` | 中候选 |  |
 
 ## test/integration/wow-performance
 

@@ -19,7 +19,7 @@ const compiler = fs.realpathSync(CompilerDriver);
 const sequence = ['baseline', 'composed', 'composed-repeat', 'baseline-repeat'];
 const environments = ['normal', 'normal-sampled', 'private'];
 const latency = path.join(here, 'verify-wow-mine-latency.mjs');
-const ems = path.join(here, 'verify-cpu-guest-programs.mjs');
+const ems = path.join(here, 'verify-wow-ems-mapping.mjs');
 const release = path.join(repo, 'assets/release');
 const manifest = path.join(release, 'release-manifest.json');
 const prepare = path.join(repo, 'build/.ninja/build-tools/prepare-wow-diagnostic.cmd');
@@ -49,7 +49,7 @@ try {
         fs.mkdirSync(at(name + '-inputs'));
         recordInputs(at(name + '-inputs/images.csv'), images.map(image => path.join(binary, image)));
         const shared = ['--package-root', packageRoot, '--observer', observer];
-        await owned(name + '-ems', process.execPath, [ems, '--workload', 'Mapping', ...shared,
+        await owned(name + '-ems', process.execPath, [ems, ...shared,
             '--build-root', at(name + '-ems')], 180000);
         await owned(name, process.execPath, [latency, ...shared, '--compiler-driver', compiler,
             '--build-root', at(name), '--worker-map', path.join(sourceRoot, 'ntvdm.exe.map'),

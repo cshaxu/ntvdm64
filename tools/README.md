@@ -294,8 +294,8 @@ session lifecycle and the shared-binding DLL fixtures. The existing
 `-Architecture` defaults to x86 and also supports x64.
 
 `build-fixtures.cmd x86 console-contracts` uses the worker's current providers;
-`presentation-font` supports x86/x64. L1 runs native input, handoff and both
-frame-codepage checks on the private desktop through `verify-frontend-transport-contracts.mjs`.
+`presentation-font` supports x86/x64. The L1 selector uses the active
+DOS journey registry on the private desktop.
 
 `build-fixtures.cmd x86|x64 package-resources` produces package-layout,
 firmware rejection, media-path and WOW initial-environment fixtures.

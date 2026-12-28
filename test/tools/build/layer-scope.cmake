@@ -35,5 +35,5 @@ if(NOT "${selected}" STREQUAL "${owners_F}")
   message(FATAL_ERROR "F unit selection includes inner owners or omits F")
 endif()
 # Integration test sources must not widen a known product scope.
-check(F src/ntcon-exe/view.c test/integration/verify-frontend-transport-contracts.mjs)
+check(F src/ntcon-exe/view.c test/integration/dos/user-shell.mjs)
 check(all src/ntcon-exe/view.c test/integration/observation/console_terminal_observer.c)

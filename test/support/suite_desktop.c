@@ -46,6 +46,7 @@ static DWORD WINAPI count_images(void *port)
                     stamp.HighPart = start.dwHighDateTime;
                     printf("job-image %llu %lu %ls\n", stamp.QuadPart / 10000 - 11644473600000ULL,
                            (DWORD)(ULONG_PTR)pid, path);
+                    fflush(stdout);
                 }
             }
             DWORD at = seen % ARRAYSIZE(recent);

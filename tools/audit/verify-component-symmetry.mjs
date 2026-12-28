@@ -592,7 +592,6 @@ function legacyNames(files, failures, candidates) {
     'src/compat/xp-abi/vdmapi.h': [noop],
     'src/compat/base/launch_worker.c': [noop],
     'tools/audit/compat-bindings.csv': [start, spawn, noop],
-    'test/integration/observation/verify-dos-source-contracts.mjs': [spawn],
     'test/integration/thread_start_session_fixture.c': [spawn, spawn],
     'test/support/guest-archive.mjs': ['openNtCommandHash', 'openNtCommandHash'],
     'test/integration/tools/build/verify-product-build.mjs': ['OPENNT_ADAPTER_NT_ALERT_THREAD'],

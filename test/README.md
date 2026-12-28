@@ -254,12 +254,9 @@ A few examples of the distinction:
   scheduler slot. Each runs in a fresh process on the private suite desktop
   with its own 45-second deadline, exit code and stdout assertion. The receipt
   distinguishes failed and unexecuted cases. Guest acceptance runs separately.
-- `integration/verify-frontend-transport-contracts.mjs`
-  includes the Console callback, hung-callback and pipe-error contracts. The
-  service runner covers service state.
+- `integration/dos/user-shell.mjs` runs the current NTDOS interactive journey.
 - `integration/monitor_rpc_test.c`: actual NTSRV/Run16 management RPC and task
   lifecycle, built as the unchanged `monitor-rpc-test.exe` integration fixture.
-- `integration/verify-s7-rpc-fixtures.mjs`: actual package RPC and participants.
 - `integration/verify-wow-guest-api.mjs --case palette`: actual Win16 GDI caller and report.
 - `integration/observation/verify-dos-identity-pair.mjs`: a diagnostic run
   reproducer of the still-unresolved identity defect, not a passing gate.
@@ -278,18 +275,10 @@ check with `integration/observation/verify-cleanup-identity.mjs --output-root <f
 WinMine request using `--kind native|wow`. The WOW case requires `--readiness-probe`
 from the `wow-mine-host` fixture. Use `--require-carrier-cleanup` to verify
 natural carrier and native descendant retirement before containment.
-`node test/integration/broker/verify-broker-packages.mjs lifecycle --package-root <package>
---output-root <fresh-build-path>` checks two live DOS sessions, duplicate
-broker rejection, an isolated worker interruption, and natural broker restart.
-Use `--fault launcher|frontend|broker` to select another direct interruption
 and verify an independent DOS command afterward.
 `node test/integration/verify-native-console-close.mjs --package-root <package>
 --output-root <fresh-build-path>` checks the native close event and each
 process exit in the direct and nested Console layouts.
-`node test/integration/verify-dos-native-loss.mjs --package-root <package>
---output-root <fresh-build-path>` checks DOS and native CMD exits in five
-layouts. Use the x64 `wow_message_observer` build target and optionally select a
-single layout with `--case`.
 `node test/integration/verify-nested-broker-lifecycle.mjs --package-root
 <package> --output-root <fresh-build-path> --case normal,broker` runs the
 nested lifecycle diagnostics. The `--case` list can also select
@@ -427,7 +416,7 @@ and L5 Windows 9x on VDMBOOT with the W9X drivers.
 Package checks run once during preparation. Component units run in L0.
 L1 owns NTDOS and its launch, isolation and lifetime boundaries. L2 owns WOW
 and the inseparable DOS/WOW scenarios. Fixture preparation follows the
-selected gates. See the [L1 inventory](../docs/etc/evidence/t519-s4-l1.md).
+selected gates. See the [ordered rebuild](../docs/etc/operations/t519-integration-suites.md#s11-ordered-user-journeys).
 
 The [registry](environment-requirements.json) assigns each gate once.
 Medium combines L0–L4, Large combines L0–L5. Per-tier ActiveMs merges
@@ -467,10 +456,7 @@ diagnose a failure. Do not maintain a second standalone acceptance list.
 | Gate | Evidence |
 | --- | --- |
 | Unit checkpoint | Component contracts, format parsers, build and delivery infrastructure, positive and negative compilation |
-| dos-instances | Real RPC clients, version refusal, independent service instances and worker selection |
-| nested-window-handoff | Native presentation, input ownership, transfer and return, worker shutdown and nested Window interaction |
-| dos-guest-state | DOS API, device, memory, display and interrupt behavior |
-| dos-redirector-netapi | Guest redirector and local asynchronous pipe operations |
+| dos-shell | Interactive COMMAND on Console and Window, directory and environment, recovery and exit |
 | wow-guest-controls | Win16 applications using the native WOW subsystem |
 | patch-relocation | Real 3.x registry and groups, early and 3.x source media round trips |
 | patch-relocation-95 | 9x hives and shell links, 9x media round trips |

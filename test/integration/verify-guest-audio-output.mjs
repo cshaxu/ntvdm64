@@ -11,9 +11,8 @@ const { PackageRoot, Observer, BuildRoot, Case = 'all', DebugObserver } =
     fixtureOptions(['PackageRoot', 'Observer', 'BuildRoot'], ['Case', 'DebugObserver']);
 const variants = {
     media: { file: 'MEDPROBE.EXE', source: 'win16_media_probe.asm', environment: '25', group: 'shell', target: 'win16-shell-probes' },
-    dosaudio: { file: 'SBAUDIO.COM', source: 'dos_audio_probe.asm', environment: '9', group: 'dos-audio', target: 'guest-dos-audio' }
 };
-assert(Case === 'all' || Object.hasOwn(variants, Case), 'Expected media, dosaudio or all');
+assert(Case === 'all' || Object.hasOwn(variants, Case), 'Expected media or all');
 const selected = Case === 'all' ? Object.entries(variants) : [[Case, variants[Case]]];
 const observer = fs.realpathSync(Observer);
 const runtime = fs.realpathSync(PackageRoot);

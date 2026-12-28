@@ -262,31 +262,18 @@ const shared = new Map([
     ['x64/private-mouse-tools', mouseTools],
     ['x86/native-payload-probes', [...nativePayloads,
         'console-prepend-native.exe', 'frontend-capability-inheritance.exe', 'wow-console-native.exe',
-        'native-guest-output.exe', 'native-guest-output.bat', 'unpaired-cui.exe', 'unpaired-gui.exe']],
+        'unpaired-cui.exe', 'unpaired-gui.exe']],
     ['x64/native-payload-probes', [...nativePayloads, 'console-handoff-pty.exe', ...mouseTools]],
     ['x64/window-contracts', ['native-window-sizing.exe', 'ntvwm-carrier-guard.exe',
         'ntvwm-close-priority.exe', 'ntvwm-console-state.exe', 'ntvwm-palette-geometry.exe']],
     ['x64/guest-tree-copy', ['../build-tools/guest-tree-copy.exe']],
-    ['x64/serial-port-mask', ['serial-port-mask.exe']],
     ['x64/logon-environment', ['logon-environment.exe']],
+    ['x86/wow-ems', probes('wow-ems', ['Mapping.COM'])],
     ['x64/audio-output-observer', ['audio-output-observer.exe']],
     ...['x86', 'x64'].map(arch => [arch + '/native-vt-producer', ['native-vt-producer.exe']]),
     ['x86/guest-forcedos', ['guest-probes/forcedos/DUAL.EXE', 'guest-probes/forcedos/PARENT.EXE',
         'forcedos-parent.exe', 'guest-probes/generic-normal/GENHOST.DLL']],
-    ['x86/guest-command', probes('command', ['G7.COM', 'S2EXIT7.COM', 'TSR.COM', 'S2NZ.BAT', 'S2NN.BAT'])],
-    ['x86/guest-video-int10', ['guest-probes/video-int10/VIDTST.COM']],
-    ['x86/guest-dos-audio', ['guest-probes/dos-audio/SBAUDIO.COM']],
     ['x86/guest-lfn', probes('lfn', ['LFNTEST.COM', 'LFNTEST.EXE'])],
-    ['x86/ccpu-alu-oracle', ['ccpu-alu-oracle.exe']],
-    ['x86/cpu-guest-probes', [
-        'guest-probes/system/SYSTST.COM', 'guest-probes/disks/D28.COM',
-        ...probes('cpu-integration', [
-            ...['Transfer', 'SignFlags', 'Control', 'BiosDispatch', 'DummyInt', 'VideoInvalid']
-                .flatMap(name => [name, name + '-negative']),
-            'SystemDevices-negative', 'DiskReset-negative', 'Alu', 'BitMemory', 'Mapping', 'CallReturn',
-            'RtcEntry', 'RtcAlarm', 'SlaveBios', 'PICIRQ', 'BATCH'
-        ].map(name => name + '.COM'))
-    ]],
     ['x86/drive-ordered-command', [path.join(workRoot, 'private-drives/ORDER.exe')]],
     ['x86/win95-lfncmp95', ['win95-lfncmp95/LFNTEST.EXE']],
     ['x64/tabstop-reader', ['tabstop-reader.exe']],
@@ -297,17 +284,6 @@ const shared = new Map([
         if (!prebuiltPeer) files.push('MSGHOST.DLL', 'MSGHOST.lib');
         return ['x86/win16-message' + (prebuiltPeer ? '-guest-' : '-') + mask, probes('message/' + mask, files)];
     }),
-    ['x86/guest-dos-api', probes('api', [
-        'FCBTEST.COM', 'O37.COM', 'MSTATE.COM', 'VDDIO.COM', 'CURSOR.COM', 'MCTEXT.COM', 'MCROUTE.COM',
-        'MCCOUNT.COM', 'MCVIDEO.COM', 'WMS7.COM', 'DEFAULTS.COM', 'AAA.TST', 'BBB.TST', 'CCC.TST'
-    ])],
-    ['x86/guest-profiles', probes('profiles', [
-        'DEM-NoDelete.COM', 'DEM-NoPressure.COM', 'DEM-Deleted.COM', 'WATCH.COM', 'LIFE.COM',
-        'LIFEFREE.COM', 'INT21-low.COM', 'INT21-high.COM', 'FATAL16.COM', 'FATAL32.COM',
-        'XMS-Boundaries.COM', 'XMS-Existing.COM', 'XMS-InvalidRange.COM', 'XMS-InvalidDescriptor.COM',
-        'VIDEO7-default.COM', 'VIDEO7-all.COM', 'GRID.COM', 'QUERY.COM', 'DRVTEST.COM', 'DRVOPEN.COM',
-        'DRVLFIO.COM', 'DRVADD.COM', 'DRVSUB.COM', 'DRVNAT.COM', 'DRVNHST.COM'
-    ])],
     ['x86/guest-api', probes('api', ['CTLPROBE.EXE', 'KERNTEST.EXE', 'PALTEST.EXE', 'EMBTEST.EXE', 'TABTEST.EXE'])],
     ['x86/win16-controls', [...probes('win16-controls', ['DIRP.EXE', 'GDIPROBE.EXE']),
         ...probes('win16', ['WSKPROBE', 'Completion', 'Cancel', 'TaskLoss', 'AsyncSelect', 'AsyncSelectTaskLoss']

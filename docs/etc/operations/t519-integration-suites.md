@@ -299,14 +299,14 @@ not measured limits. Count child processes even inside an existing session.
 
 | Step | Old | New | User action and observable result | Starts | Session |
 | --- | --- | --- | --- | --- | --- |
-| 1 | P47 | P50 | Start COMMAND.COM, check directory, inherited value, echo, recover from a typo and exit | 2/2/2/0/2 | One Console and one Window input route |
-| 2 | P48 | P51 | Read MEM, edit and save a file with keyboard and mouse, return to the prompt and check bytes | 0/0/0/0/0 | Both shells from 1 |
-| 3 | P49 | P52 | Pass arguments to a child batch, pipe and redirect data, check file contents and error levels | 0/0/0/0/0 | In-process DOS commands in 1 |
-| 4 | P50 | P53 | Start Windows programs from DOS, call DOS from 32/64-bit CMD and return with output and status | 2/4/2/4/2 | Two CMD roots of different widths and two outbound calls from 1 |
-| 5 | P51 | P54 | Run a large DOS program, use DPMI, XMS and EMS, check memory after exit | 0/0/0/0/0 | After ordinary commands in 1 |
-| 6 | P52 | P55 | Play a graphical game, verify visible VGA output, sound and controls, return to text | 0/0/0/0/0 | Last interactive action in 1 |
-| 7 | P53 | P56 | Use two independent DOS sessions, change directories, close one, keep the other usable | 2/2/2/0/2 | Two deliberately overlapping roots with separate state |
-| 8 | P54 | P57 | Interrupt a program, close the session and reopen to work again | 2/2/2/0/2 | One interrupted root and one fresh launch |
+| 1 | P47 | P51 | Start COMMAND.COM, check directory, inherited value, echo, recover from a typo and exit | 2/2/2/0/2 | One Console and one Window input route |
+| 2 | P48 | P52 | Read MEM, edit and save a file with keyboard and mouse, return to the prompt and check bytes | 0/0/0/0/0 | Both shells from 1 |
+| 3 | P49 | P53 | Pass arguments to a child batch, pipe and redirect data, check file contents and error levels | 0/0/0/0/0 | In-process DOS commands in 1 |
+| 4 | P50 | P54 | Start Windows programs from DOS, call DOS from 32/64-bit CMD and return with output and status | 2/4/2/4/2 | Two CMD roots of different widths and two outbound calls from 1 |
+| 5 | P51 | P55 | Run a large DOS program, use DPMI, XMS and EMS, check memory after exit | 0/0/0/0/0 | After ordinary commands in 1 |
+| 6 | P52 | P56 | Play a graphical game, verify visible VGA output, sound and controls, return to text | 0/0/0/0/0 | Last interactive action in 1 |
+| 7 | P53 | P57 | Use two independent DOS sessions, change directories, close one, keep the other usable | 2/2/2/0/2 | Two deliberately overlapping roots with separate state |
+| 8 | P54 | P58 | Interrupt a program, close the session and reopen to work again | 2/2/2/0/2 | One interrupted root and one fresh launch |
 
 Initial total 8/10/8/4/8. Initial incremental estimates in seconds for
 steps 1–8 are 2–4, 3–5, 2–4, 6–12, 3–6, 10–18, 4–8 and 3–6.
@@ -317,7 +317,8 @@ its exit. An action borrows a session only when it leaves subsequent
 actions usable. Include separate cold starts where an observable contract
 requires them. Record the reason and update the budget before adding one.
 On each step report actual starts, timing, replaced assertions and gaps.
-Keep the old owner until replacement is verified, then switch in place.
+P50 is historical. P51 retires all previous L1 owners before step 1.
+Only the rebuilt paths are runnable. Partial runs cannot qualify L1.
 Never schedule both owners. Maintain one L1 selector and scheduler.
 
 Reconcile the L1 inventory against these outcomes and requalify L0 and
