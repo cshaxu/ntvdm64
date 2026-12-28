@@ -32,26 +32,38 @@ function dwords(file, sig, count) {
     return Array.from({ length: count }, (_, i) => b.readUInt32LE(4 * i + 4));
 }
 
-// Each sender gets an empty short directory. A nested observer job prevents
-// the previous task's native DLL or outstanding callback reaching another case.
+// Reuse the suite desktop and service within a group. A second desktop
+// isolates the classic DDE window classes and the two process controls.
 function session(stage, bin) {
+    const launcher = path.join(bin, 'run16.exe');
     return async (label, files, program, args = []) => {
         const work = path.join(stage, 'tests', label);
         fs.mkdirSync(work, { recursive: true });
         const file = name => path.join(work, name);
         for (const [name, src] of Object.entries(files)) copy(src, file(name));
         const report = out(label + '.txt');
-        const trace = out(label + '.trace');
-        const started = performance.now();
-        const result = await runOwned(observer, [path.join(bin, 'run16.exe'), work, report,
-            '--wait', file(program), ...args.map(a => a.startsWith('@') ? file(a.slice(1)) : a),
-            '--observation-timeout-ms', '60000', ...(label === 'CTLPROBE' ? [] : ['--observer-own-job'])], {
+        const isolated = ['cross', 'nonblock', 'dde', 'loss'].includes(label);
+        const trace = out(isolated ? label + '.trace' : 'tasks.trace');
+        const begin = fs.statSync(trace, {throwIfNoEntry: false})?.size ?? 0;
+        const options = {
             cwd: work, timeout: 70000, stdout: report + '.out', stderr: report + '.err',
-            env: { ...process.env, ...privateDesktop, MVDM_WOW_WINDOW_TRACE_PATH: trace,
+            env: { ...process.env, MVDM_WOW_WINDOW_TRACE_PATH: trace,
                 PATH: bin + ';' + path.join(process.env.SystemRoot, 'System32') }
-        });
+        };
+        const started = performance.now();
+        let result;
+        if (isolated) {
+            Object.assign(options.env, privateDesktop);
+            result = await runOwned(observer, [launcher, work, report, '--wait', file(program),
+                ...args.map(a => a.startsWith('@') ? file(a.slice(1)) : a),
+                '--observation-timeout-ms', '60000', '--observer-own-job'], options);
+        } else {
+            result = await runOwned(launcher, ['--wait', file(program)], options);
+        }
         console.log(label, 'ms', Math.round(performance.now() - started));
-        assert.equal(result.exit, 0, label + ' observer failed');
+        const records = () => fs.existsSync(trace) ? fs.readFileSync(trace).subarray(begin).toString() : '';
+        assert.equal(result.exit, 0, label + ' exit ' + result.exit);
+        if (!isolated) return {file, trace: records};
         const observed = text(report);
         assert.match(observed, /^result=exited\r?$/m);
         if (label === 'nonblock') {
@@ -59,7 +71,7 @@ function session(stage, bin) {
             return;
         }
         assert.match(observed, /^exit=0x00000000\r?$/mi);
-        return { file, trace };
+        return { file, trace: records };
     };
 }
 
@@ -70,7 +82,7 @@ function retirement(task, pid) {
 }
 
 function checkRetirement(trace, task, pid) {
-    assert.equal(text(trace).match(retirement(task, pid))?.length, 1, 'Expected one retirement for ' + task);
+    assert.equal(trace().match(retirement(task, pid))?.length, 1, 'Expected one retirement for ' + task);
 }
 
 const variants = {
@@ -211,7 +223,7 @@ async function messages(run, bin) {
             assertWowReplyPayload(fs.readFileSync(report), { native: true, timeout: flag === '--timeout' });
         }
     }
-    for (const label of ['local', 'x86', 'x64', 'cross', 'pending', 'nonblock', 'lifetime', 'proc32', 'create'])
+    for (const label of ['cross', 'nonblock', 'local', 'x86', 'x64', 'pending', 'lifetime', 'proc32', 'create'])
         await exchange(run, bin, label);
 }
 
@@ -272,7 +284,7 @@ async function controls(run, bin) {
                 }
             }
             const until = performance.now() + 10000;
-            while (performance.now() < until && (!fs.existsSync(trace) || !text(trace).match(retirement(task))))
+            while (performance.now() < until && (!trace().match(retirement(task))))
                 await delay(50);
             checkRetirement(trace, task);
         } else if (name === 'EMBTEST') {

@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { hashFile, runOwned } from '../../support/fixture-process.mjs';
+import { fixtureOptions, freshEvidence, hashFile, repo, runOwned } from '../../support/fixture-process.mjs';
+import { privateDesktop } from '../../support/integration-process.mjs';
+import { withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
 import { machine } from '../../support/pe-image.mjs';
 import { assertBatchJournal } from '../../support/batch-journal.mjs';
 
@@ -21,7 +23,13 @@ function callbacks(file) {
 // Each CMD width must actually launch a Win16 program. Keep the return
 // trip through WINOLDAP, the alternate DOS route and the batch tail in
 // that same invocation. Distinct folders prevent stale receipts.
-export async function runInterop({cwd, bin, env, observer, out, tool}) {
+const { PackageRoot, Observer, OutputRoot } = fixtureOptions(['PackageRoot', 'Observer', 'OutputRoot']);
+const root = freshEvidence('OutputRoot', ['--output-root', OutputRoot]);
+const out = file => path.join(root, file);
+const observer = fs.realpathSync(Observer);
+const tool = file => path.join(repo, 'build/.ninja/fixtures-x86', file);
+await withPhysicalRuntimeStage(PackageRoot, observer, async (cwd, bin) => {
+    const env = { ...process.env, ...privateDesktop, PATH: bin + ';' + path.join(process.env.SystemRoot, 'System32') };
     const launcher = path.join(bin, 'run16.exe');
     for (const [bits, system, arch] of [[32, 'SysWOW64', 'x86'], [64, 'System32', 'AMD64']]) {
         const start = performance.now();
@@ -88,4 +96,4 @@ export async function runInterop({cwd, bin, env, observer, out, tool}) {
         callbacks(file('GENPROBE.BIN'));
         console.log('Win16 interop', arch, 'ms', Math.round(performance.now() - start));
     }
-}
+}, {retireOwnedUsers: true});

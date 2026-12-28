@@ -100,7 +100,7 @@ async function run(file, args, { env, stdout, timeout = 300000, windowsVerbatimA
     });
     if (process.env.NTVDM_TRACE_ENTRY && supervise && fs.existsSync(output))
         for (const row of text(output).split(/\r?\n/))
-            if (/^[\w. -]+ ms \d+$/.test(row)) console.log(row);
+            if (/^[\w. -]+ ms \d+$/.test(row) || row.startsWith('WOW recovery {')) console.log(row);
     if (supervise && result.exit === 124) throw Error('Command deadline: ' + path.basename(file) + ' (see ' + output + ')');
     if (result.exit !== 0) {
         // Standalone runs reclaim command files. Preserve the assertion in
@@ -544,10 +544,14 @@ try {
             await lease(() => runPair(runtime, binary, observer, out), 'dos-pair', 2);
             await lease(() => runRecovery(runtime, binary, observer, out), 'dos-recovery');
         }, stage, { group: true });
-        setupGate('win16-desktop', () => node(integration + 'win16/desktop.mjs', [
-            '--package-root', sourceRuntime, ...observerArgs, '--window-observer', WindowObserver,
-            '--output-root', report('win16-desktop')
-        ]));
+        setupGate('win16-desktop', async lease => {
+            await lease(() => node(integration + 'win16/desktop.mjs', [
+                ...sourceArgs, '--window-observer', WindowObserver, '--output-root', report('win16-desktop')
+            ]), 'win16-recovery', 3);
+            await lease(() => node(integration + 'win16/interop.mjs', [
+                ...sourceArgs, '--output-root', report('win16-interop')
+            ]), 'win16-interop');
+        }, {group: true});
         for (const kind of ['media', 'messages', 'dde', 'controls', 'callbacks', 'lfn']) {
             const name = 'win16-' + kind;
             if (!schedule.wants(name)) continue;

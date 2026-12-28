@@ -1,4 +1,4 @@
-import { runInterop } from './interop.mjs';
+import { recoverDesktop } from './recovery.mjs';
 import { writeDocument } from './write.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -69,11 +69,11 @@ await withPhysicalRuntimeStage(PackageRoot, observer, async (cwd, bin) => {
         assert.equal(sol.match(/^Solitaire ready pid=(\d+)/m)[1], pid);
         assert.match(sol, /PASS SOL Options command, modal dialog, close and parent recovery/);
         assert.match(sol, /PASS SOL stock draw, Deal cleared nonempty waste/);
+        await recoverDesktop({cwd, bin, observer, tool, out, env, session});
         const game = await probe('mine.log', tool('wow-mine-host.exe'), [pid, desktop, out('mine'), '0',
             path.join(bin, 'run16.exe'), path.join(cwd, 'tests', sibling), id]);
         assert.match(game, /PASS flag changed cell\+counter, F2 restored covered cell, left click changed cell/);
         await session.launcherExited();
         checkRetirement(path.join(cwd, 'tests', 'CDLPROBE.BIN'), pid);
     });
-    await runInterop({cwd, bin, env, observer, out, tool});
 }, {testFiles: [out(sibling)], retireOwnedUsers: true});
