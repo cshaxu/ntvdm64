@@ -290,16 +290,30 @@ dependencies and isolated desktops. Do not introduce scenario dependencies
 solely to force this order. Attach unusual checks to the normal journey
 when possible. Identify any unmatched behavior before retiring a fixture.
 
-| Packet | User journey | Observable outcomes |
-| --- | --- | --- |
-| P47 | Start COMMAND.COM | Working directory, inherited environment, keyboard echo, display, command recovery and exit |
-| P48 | Use MEM and EDIT | Memory report, file contents, keyboard and mouse input, restored screen |
-| P49 | Run batch files | Arguments, redirected streams, pipes, nested calls and error levels |
-| P50 | Call Windows programs from DOS and return | Parent and child tasks, shared display and completion |
-| P51 | Run large DOS programs | DPMI execution and memory lifetime, XMS and EMS use |
-| P52 | Play a graphical game | VGA frame, audio, input and text restoration |
-| P53 | Use concurrent DOS sessions | Instance identity, independent exit and cleanup |
-| P54 | Interrupt a program | Close, loss, recovery and continued use |
+P49 restarts design with an empty inventory. P47 and P48 supply historical
+observations only. The old column maps the previous plan, including items
+never implemented. Start budgets count additional root sessions, run16,
+NTVDM, NTVWM and observer processes in that order. They are hypotheses,
+not measured limits. Count child processes even inside an existing session.
+
+| Step | Old | New | User action and observable result | Starts | Session |
+| --- | --- | --- | --- | --- | --- |
+| 1 | P47 | P50 | Start COMMAND.COM, check directory, inherited value, echo, recover from a typo and exit | 2/2/2/0/2 | One Console and one Window input route |
+| 2 | P48 | P51 | Read MEM, edit and save a file with keyboard and mouse, return to the prompt and check bytes | 0/0/0/0/0 | Both shells from 1 |
+| 3 | P49 | P52 | Pass arguments to a child batch, pipe and redirect data, check file contents and error levels | 0/0/0/0/0 | In-process DOS commands in 1 |
+| 4 | P50 | P53 | Start Windows programs from DOS, call DOS from 32/64-bit CMD and return with output and status | 2/4/2/4/2 | Two CMD roots of different widths and two outbound calls from 1 |
+| 5 | P51 | P54 | Run a large DOS program, use DPMI, XMS and EMS, check memory after exit | 0/0/0/0/0 | After ordinary commands in 1 |
+| 6 | P52 | P55 | Play a graphical game, verify visible VGA output, sound and controls, return to text | 0/0/0/0/0 | Last interactive action in 1 |
+| 7 | P53 | P56 | Use two independent DOS sessions, change directories, close one, keep the other usable | 2/2/2/0/2 | Two deliberately overlapping roots with separate state |
+| 8 | P54 | P57 | Interrupt a program, close the session and reopen to work again | 2/2/2/0/2 | One interrupted root and one fresh launch |
+
+Initial total 8/10/8/4/8. One owner runs each shared session, including
+its exit. An action borrows a session only when it leaves subsequent
+actions usable. Include separate cold starts where an observable contract
+requires them. Record the reason and update the budget before adding one.
+On each step report actual starts, timing, replaced assertions and gaps.
+Keep the old owner until replacement is verified, then switch in place.
+Never schedule both owners. Maintain one L1 selector and scheduler.
 
 Reconcile the L1 inventory against these outcomes and requalify L0 and
 the combined prefix before advancing. Keep delivery checks visible.
