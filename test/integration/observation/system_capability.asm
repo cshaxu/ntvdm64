@@ -12,13 +12,20 @@ start:
     mov ah, 00h
     int 1ah
     mov [tick_low], dx
+    ; Stop when IRQ0 advances the BIOS tick. Keep the original maximum
+    ; instruction budget and confirm the result through INT 1Ah below.
+    mov ax, 40h
+    mov es, ax
     mov bp, 96
 .wait_tick:
     mov cx, 0ffffh
 .spin:
     loop .spin
+    cmp dx, [es:6ch]
+    jne .read_tick
     dec bp
     jnz .wait_tick
+.read_tick:
     mov ah, 00h
     int 1ah
     cmp dx, [tick_low]
@@ -36,8 +43,8 @@ start:
 %endif
 
     ; Exercise the selected original RTC periodic queue: preserve register B,
-    ; enable only PIE, wait under ordinary guest execution, then acknowledge
-    ; register C and restore B.  C_PF|C_IRQF proves the provider published a
+    ; enable PIE and sample register C after each guest workload block.
+    ; The periodic flag proves the provider published a
     ; real periodic event instead of merely exposing CMOS storage.
     ; Re-publish the current rate through the original REG_A write path.
     ; `rtc_period_mSeconds` is derived there rather than from CMOS storage.
@@ -65,11 +72,14 @@ start:
     mov cx, 0ffffh
 .rtc_spin:
     loop .rtc_spin
-    dec bp
-    jnz .wait_rtc
     mov al, 0ch
     out 70h, al
     in al, 71h
+    test al, 40h
+    jnz .restore_rtc
+    dec bp
+    jnz .wait_rtc
+.restore_rtc:
     mov [cmos_c], al
     mov al, 0bh
     out 70h, al
