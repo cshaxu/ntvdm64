@@ -242,6 +242,21 @@ cmp ax,[active-data]
 je .send
 call activate_prompt
 .send:
+%if EDITOR_FRONTEND_KEYS && EDITOR_CHECK_SCREEN
+; Pair the edges of one command character only. COMMAND needs time to
+; consume each one, and the foreground window may change in between.
+cmp si,events_exit-data
+jae .edge
+cmp bp,0x1c0d
+je .edge
+mov [frontend_keys-data],bp
+mov bx,2
+call frontend_request_send_keys
+pop si
+pop bp
+jmp .individual
+.edge:
+%endif
 %endif
 xor si,si
 xor di,di

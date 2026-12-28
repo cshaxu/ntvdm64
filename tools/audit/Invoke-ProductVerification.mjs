@@ -36,6 +36,7 @@ const skipUnits = options.SkipUnitTests === '1';
 assert(!skipUnits || Suite === 'Full', 'Skipping units requires the Full integration suite');
 const xp = options.XpGuestMedia ?? '0';
 const gateLimit = Number(process.env.NTVDM_GATE_LIMIT ?? 4);
+assert(Number.isInteger(gateLimit) && gateLimit >= 1 && gateLimit <= 4, 'Suite requires 1..4 slots');
 const leases = [];
 const fullDeadlines = options.FullDeadlines ?? '0';
 const windowOwned = options.WindowOwnedConsole ?? '0';
@@ -398,7 +399,7 @@ function runVdmBoot(gate, prepareTask) {
 
 function runWindows9x(gate) {
     return join([
-        ...['95', '98', 'me'].map(v => editors(gate, v, bootDisk(v))),
+        ...['me', '98', '95'].map(v => editors(gate, v, bootDisk(v))),
         gate('patch-relocation-95', async () => {
             for (const profile of ['win9x', 'media-win9x']) await addonProfile(profile);
             await relocate('multisz', '--system', systemFile('95', 'SYSTEM.DAT'));
@@ -921,7 +922,10 @@ try {
                 job.ReleasedMs = ms(start);
                 leases.push(job);
             }
-        }, gateLimit, job => job.Slots, job => job.Priority, job => job.Resource);
+        }, gateLimit, job => job.Slots, job => job.Priority, job => job.Resource,
+        // Host bootstrap releases the selected tiers. Other independent Host
+        // checks can fill capacity once numbered work has been dispatched.
+        job => job.Gate === 'native-gui' || job.Gate === 'guest-media' ? 'L1' : job.Tier);
         function reserve(Tier, Gate, Resource, priority) {
             return (run, Task = Gate, Slots = 1, Priority = priority) =>
                 enqueue({ Tier, Gate, Task, Slots, Priority, Resource, ReadyMs: ms(start) }, run);
@@ -933,7 +937,13 @@ try {
             if (!schedule.start(name)) return;
             const { before, group, priority = 0, width = 1 } = options;
             if (before) await before();
-            const resource = requirementsByGate[name].includes('wave-output') ? 'playback' :
+            // Win9x startup measurements use per-worker WASAPI process loopback.
+            // Neither a shared endpoint nor its existence check requires a suite lock.
+            // Keep MIDI and the legacy sound checks exclusive.
+            const required = requirementsByGate[name];
+            const exclusive = required.includes('midi-output') ||
+                (required.includes('wave-output') && owners.get(name) !== 'L5');
+            const resource = exclusive ? 'playback' :
                 options.resource ?? (gateStage === stage ? 'control-runtime' : undefined);
             const lease = reserve(owners.get(name), name, resource, priority);
             if (group) return executeGate(name, () => perform(lease), gateStage, 0, lease);
@@ -946,7 +956,7 @@ try {
             const begin = performance.now();
             let status = 'failed', failure = null, environmentFailure = null, entered = false;
             try {
-                const shared = requirements.includes('private-desktop') && !manifest.suites.win9x.includes(name);
+                const shared = requirements.includes('private-desktop');
                 const desktopOnly = shared && requirements.length === 1;
                 const file = desktopOnly ? 'private-desktop.environment.txt' : name + '.environment.txt';
                 if (desktopOnly) await (desktopReady ?? lease(() => desktopReady ??= preflight(requirements, file), 'desktop'));

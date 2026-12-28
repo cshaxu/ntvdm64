@@ -215,7 +215,7 @@ call wait_gone
 ; Both Win3 prompts are bound and activated above. Input still requires focus.
 %if !EDITOR_GUEST_INPUT
 call wait_readers
-%elif !EDITOR_CHECK_SCREEN || EDITOR_BOOT9X
+%elif !EDITOR_CHECK_SCREEN
 call production_wait
 %endif
 mov word [which-data],title_a-data

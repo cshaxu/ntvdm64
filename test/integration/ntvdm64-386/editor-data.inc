@@ -4,7 +4,7 @@ mv_synced db '0'
 %endif
 %if EDITOR_FRONTEND
 frontend_request: times 4 dw 0
-%if EDITOR_FRONTEND_KEYS && EDITOR_CHECK_SCREEN && !EDITOR_BOOT9X
+%if EDITOR_FRONTEND_KEYS && EDITOR_CHECK_SCREEN
 frontend_keys: times 8 dw 0
 %endif
 frontend_ack: dw 0

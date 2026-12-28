@@ -271,6 +271,7 @@ async function play(stage,binary,cwd,logos,win3) {
         return image;
     }
     let frontend, last=performance.now(), stalled=false;
+    const inputTimings=[];
     const desktop=()=>'NTVDMConsoleTest-'+observerPid;
     function findFrontend() {
         const target=path.join(binary,'ntcon.exe').toLowerCase();
@@ -292,8 +293,9 @@ async function play(stage,binary,cwd,logos,win3) {
             if(observerPid&&request?.length>=8&&request.readUInt16LE()===sequence+1){
                 const next=sequence+1, dx=request.readInt16LE(2), dy=request.readInt16LE(4), buttons=request.readUInt16LE(6);
                 const batch=buttons===0x5000;
-                if(batch)assert(win3 && dx>0 && dx<=16 && dx%2===0);
+                if(batch)assert((win3||boot9x) && dx>0 && dx<=16 && dx%2===0);
                 if(request.length!==(batch?8+dx:8)){await delay(20);continue;}
+                const received=performance.now();
                 const hook=path.join(frontendRoot,'mouse-hook.dll');
                 const startup=boot9x&&version==='95'&&buttons===0x3004;
                 if(startup)await audio;
@@ -384,7 +386,10 @@ async function play(stage,binary,cwd,logos,win3) {
                     }
                 }
                 sequence=next;
-                last=performance.now();
+                const acknowledged=performance.now();
+                if(boot9x)inputTimings.push({sequence,buttons,batchKeys:batch?dx/2:0,
+                    requestGapMs:Math.round(received-last),serviceMs:Math.round(acknowledged-received)});
+                last=acknowledged;
                 stalled=false;
             } else if(logos&&frontend&&fs.existsSync(patch('EXITRET.BIN'))){
                 // ExitWindows switches modes before displaying the installed safe-to-switch-off image.
@@ -413,6 +418,7 @@ async function play(stage,binary,cwd,logos,win3) {
     } finally {
         controller.abort();
         await Promise.all([pending,audio,mci]);
+        if(boot9x)writeJson(log('input-timings.json'),inputTimings);
     }
 }
 
@@ -490,8 +496,8 @@ if(VdmbootRoot){
             stdout:log('environment.stdout'),timeout:15000
         });
         assert.equal(preflight.exit,0,'Windows audio environment unavailable');
-        writeJson(log('audio-inputs.json'),{originals,before});
     }
+    if(startupAudio||mciAudio)writeJson(log('audio-inputs.json'),{originals,before});
     try {await withPhysicalRuntimeStage(pkg,observer,bootEditors,{retireOwnedUsers:true});}
     finally {assert.deepEqual(originals.map(file=>hashFile(file)),before,'Source installation changed');}
     console.log('PASS VDMBOOT '+family+' windowed mixed editors');

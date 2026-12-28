@@ -61,6 +61,37 @@ test('ready long consumers precede queued short checks without blocking a free s
     assert.deepEqual(order, ['install', 'desktop1', 'short', 'other']);
 });
 
+test('tier scheduling batches ready leases and gives released slots to newly ready dependants', async () => {
+    const tier = job => job.tier;
+    assert.throws(() => limitGates(null, 5, undefined, undefined, undefined, tier));
+    const order = [];
+    const run = limitGates(job => order.push(job.name), 1, undefined, job => job.priority, undefined, tier);
+    const queued = ['L5', 'L4', 'L3', 'L2', 'L1', 'L0'].map((level, i) =>
+        run({name: level, tier: level, priority: 10 - i}));
+    queued.push(queued[5].then(() => run({name: 'ready', tier: 'L1', priority: 7})));
+    await Promise.all(queued);
+    assert.deepEqual(order, ['L0', 'ready', 'L1', 'L2', 'L3', 'L4', 'L5']);
+});
+
+test('later tiers borrow only spare slots while earlier leases wait for width or cleanup', async () => {
+    const order = [];
+    const run = limitGates(async job => {
+        order.push(job.name);
+        if (job.name === 'owner') {
+            await Promise.resolve();
+            order.push('cleanup');
+        }
+    }, 4, job => job.width, undefined, job => job.resource, job => job.tier);
+    await Promise.all([
+        run({name: 'spare', tier: 'L2', width: 1}),
+        run({name: 'owner', tier: 'L1', width: 3, resource: 'audio'}),
+        run({name: 'wide', tier: 'L1', width: 2}),
+        run({name: 'next', tier: 'L1', width: 1, resource: 'audio'}),
+        run({name: 'later', tier: 'L2', width: 1})
+    ]);
+    assert.deepEqual(order, ['owner', 'spare', 'cleanup', 'wide', 'next', 'later']);
+});
+
 test('free slots backfill both width and exclusive resource conflicts until cleanup', async () => {
     const order = [];
     const run = limitGates(async name => {
@@ -185,7 +216,7 @@ test('Full requires VDMBOOT mixed editors on enhanced Windows 3.x and Windows 9x
         assert(full.has(name), name);
         const expected = ['private-desktop'];
         if (name.startsWith('win31-') || manifest.suites.win9x.includes(name)) expected.push('wave-output');
-        if (name.startsWith('win31-')) expected.push('midi-output');
+        if (name.startsWith('win31-') || name.startsWith('win95-')) expected.push('midi-output');
         assert.deepEqual(manifest.gates[name], expected, name);
         assert.deepEqual([...plan(name, 'Full', true).planned], [name]);
     }

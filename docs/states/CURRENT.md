@@ -8,7 +8,7 @@
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T519 S9 P8, Ordinary |
+| Identifier Mode | Numeric T519 S9 P9–P14, Ordinary |
 | Candidate Proposal | [Suites](../proposals/proposal-integration-suites-001.md) |
 | Admission And Approval | Owner closed S8, approved L5 audit, then required configurable paths and a full L0–L5 rerun and permanent isolation of all integration launches. |
 | Objective | Inventory L5 coverage, duplicate work, launch counts and costs before redesign. |
@@ -35,7 +35,13 @@ P7 permanent checks and P8 the four-slot unfiltered acceptance.
 P8 Large t519s9j completed 68/68 including one retained failure and its
 same-input retry. The owner requires subsequent scheduling in L0 to L5
 order with idle capacity available to later tiers. Target spans are
-120 seconds each for L1, L2 and L4, and 240 seconds for L5.
+120 seconds each for L1 through L4 (aim 60), about 30 seconds for L0
+and 240 seconds for L5 (aim 180). Large must finish within 480 seconds.
+P9–P14 implement tier ordering, resource boundaries, input batching,
+Me timing analysis and isolated L5 acceptance. Plan tests 18/18.
+Revised t519s9k L5 passed 4/4 in 224.363 s including cleanup.
+The 180 s stretch goal and combined Large 480 s verdict remain open.
+See [timings and limitations](../etc/evidence/t519-s9.md#revised-standalone-l5).
 
 ## S8 Closure Record
 

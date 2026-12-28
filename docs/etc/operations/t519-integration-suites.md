@@ -212,3 +212,11 @@ observers, console helpers or guests. Verify the inherited desktop in a
 child process. Fail closed on isolation failure. Never switch the user's
 desktop, fall back to Default or rely on hiding windows alone. A case may
 create a further private desktop. The launcher owns descendant cleanup.
+
+P9–P14. Dispatch ready work in L0 through L5 order. Later tiers use
+spare capacity only. Keep one definition for standalone and combined
+execution, four slots including nested work and no repeated verification.
+Measure from the first lease to release of the last one, including gaps.
+L0 targets about 30 seconds, L1 through L4 each at most 120 (aim 60)
+and L5 at most 240 (aim 180). Large including preparation, Host and
+cleanup must take at most 480 seconds. Keep all original assertions.

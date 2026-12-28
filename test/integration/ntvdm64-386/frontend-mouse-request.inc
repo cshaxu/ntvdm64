@@ -20,7 +20,7 @@ call mouse_input
 popad
 ret
 %endif
-%if EDITOR_FRONTEND_KEYS && EDITOR_CHECK_SCREEN && !EDITOR_BOOT9X
+%if EDITOR_FRONTEND_KEYS && EDITOR_CHECK_SCREEN
 frontend_request_send_keys:
 pushad
 mov [frontend_request-data+2],bx
