@@ -186,7 +186,7 @@ function prepared(stage) {
 async function prepareDelivery() {
     assert.equal(insideBuild(cache), path.join(path.dirname(log), 'cache'), 'Require the delivery cache beside its log');
     prepared('plan');
-    const earlyOnly = schedule.only(...manifest.tiers.L3, ...manifest.tiers.L1);
+    const earlyOnly = schedule.integrationOnly(...manifest.tiers.L3, ...manifest.tiers.L1);
     let runner;
     if (earlyOnly) {
         // Early desktops and the shell need only the selected fixture graph.
@@ -195,11 +195,11 @@ async function prepareDelivery() {
     } else runner = await buildRunnerOptions();
     prepared('toolchains');
     const extra = [];
-    if (!schedule.only(...manifest.tiers.L3, ...manifest.tiers.L4, ...manifest.tiers.L1)) extra.push(prepare(async () => {
+    if (!schedule.integrationOnly(...manifest.tiers.L3, ...manifest.tiers.L4, ...manifest.tiers.L1)) extra.push(prepare(async () => {
         const begin = performance.now();
         await batch('tools/build/bootstrap.cmd', [], { env: await buildEnvironment('x64') });
         assert(fs.existsSync(path.join(build, '.ninja/build-tools/prepare-test-inputs.cmd')), 'Guest input copier missing');
-        process.env.NTVDM_TEST_INPUTS_READY = '1';
+        runner.env.NTVDM_TEST_INPUTS_READY = '1';
         preparationBreakdown.bootstrap = ms(begin);
     }));
     const inputs = await prepareFixtures(extra);
@@ -806,7 +806,10 @@ try {
 
         if (schedule.start('unit-tests')) {
             const units = unitGate(report('unit-tests'), gateLimit,
-                line => fs.appendFileSync(report('unit-tests.txt'), line + '\n'));
+                line => {
+                    if (process.env.NTVDM_TRACE_ENTRY) console.log(line);
+                    fs.appendFileSync(report('unit-tests.txt'), line + '\n');
+                });
             jobs.push({ ...units, run: submit => executeGate(units.id, () => units.run(submit), null, 0) });
         }
         gate('dos-shell', async lease => {
@@ -820,7 +823,8 @@ try {
             runIndependentControlGates(setupGate, stage, binary, controlled)]);
         assert.deepEqual(new Set(jobs.map(job => job.id).filter(id => planned.has(id))),
             new Set([...planned].filter(id => !retained.has(id))), 'Incomplete task registration');
-        if (jobs.some(({id}) => id === 'unit-tests')) await preflight(requirementsByGate['unit-tests'], 'unit-tests.environment.txt');
+        if (requirementsByGate['unit-tests'].length && jobs.some(({id}) => id === 'unit-tests'))
+            await preflight(requirementsByGate['unit-tests'], 'unit-tests.environment.txt');
         if (jobs.some(({id}) => requirementsByGate[id]?.includes('private-desktop')))
             await preflight(['private-desktop'], 'private-desktop.environment.txt');
         writeJson(report('dependencies.json'), jobs.map(({id, tier, dependsOn, resource, slots, group}) =>

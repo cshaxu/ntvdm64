@@ -108,6 +108,7 @@ async function group(node, reserve) {
 }
 
 export async function runGatePlan(jobs, limit = 4, observe) {
+    if (process.env.NTVDM_TRACE_ENTRY) console.log('queue-ready', Date.now());
     const reserve = pool(limit, true, observe);
     return runGraph(jobs, node => node.group ? group(node, reserve) : reserve(node));
 }

@@ -17,7 +17,7 @@ Only .ccache and .ninja persist in build. Never write test output to source inst
 | S8 | Reconcile host-only and mixed checks from S4 P10. Run the complete Medium selection on one candidate, including L0 and Host once. Verify delivery, timing and cleanup. |
 | S9 | Closed by owner with [Win95 and timing defects](../evidence/t519-s9.md#p21-dependency-ready-dispatch). |
 | S10 | Closed. [Full L0](../evidence/t519-s10.md) including setup and cleanup within 30 s. Host assertions follow their real execution owners. |
-| S11 | L1 NTDOS applications and mixed host journeys within 60 s, aiming for 45 s. |
+| S11 | L1 NTDOS applications and mixed host journeys within 45 s including startup and cleanup. |
 | S12 | L2 WOW and Win16 within 120 s. |
 | S13 | L3 Windows 1.01 and 2.03 installations on NTDOS within 120 s. |
 | S14 | L4 native DOS and Windows 3.x on VDMBOOT within 120 s. |
@@ -232,8 +232,9 @@ spare capacity only. Keep one definition for standalone and combined
 execution, four slots including nested work and no repeated verification.
 Measure from the first lease to release of the last one, including gaps.
 Use lease spans for diagnosis. Each full standalone command includes
-preparation and cleanup. L0 must finish within 30 seconds, L1 within
-60 (aim 45), L2 through
+preparation and cleanup. Allow at most 4 seconds from entry until the
+queue and environment are ready. L0 must finish within 30 seconds, L1 within
+45, L2 through
 L4 each within 120 (aim 60) and L5 within 240 (aim 180). The complete
 dynamic build and test run must take at most 360 seconds. Keep all
 original assertions.
@@ -311,7 +312,7 @@ not measured limits. Count child processes even inside an existing session.
 Initial total 8/10/8/4/8. Initial incremental estimates in seconds for
 steps 1–8 are 2–4, 3–5, 2–4, 6–12, 3–6, 10–18, 4–8 and 3–6.
 Measure the actual warm L1 command including setup and cleanup. The
-hard limit is 60 seconds, the optimization target 45. Do not add the
+hard limit is 45 seconds. Do not add the
 estimates to claim a pass. One owner runs each shared session, including
 its exit. An action borrows a session only when it leaves subsequent
 actions usable. Include separate cold starts where an observable contract

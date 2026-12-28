@@ -23,6 +23,12 @@ test('RPC runs each service alias once and prepares all actual peer images', () 
 
 test('delivery fixture graphs contain only outstanding consumers and share overlapping targets', () => {
     assert.deepEqual(plan('dos-shell'), {x86: [], x64: ['console-startup-observer', 'audio-output-observer']});
+    for (const gates of [['dos-shell'], ['dos-shell', 'win101-ntdos'], ['dos-vdmboot'], ['wow-messages']]) {
+        const selected = dispatch(new Set(['unit-tests', ...gates]), new Map());
+        assert.deepEqual(fixturePlan(selected), plan(...gates));
+        assert.equal(selected.integrationOnly('dos-shell', 'win101-ntdos'), gates.includes('dos-shell'));
+        assert(!selected.only(...gates));
+    }
     assert.deepEqual(plan(), {x86: [], x64: ['observation-tools']});
     for (const v of ['30', '32'])
         assert.deepEqual(plan('win' + v + '-vdmboot-windowed-editors').x64,

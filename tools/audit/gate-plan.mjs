@@ -64,9 +64,11 @@ export function gatePlan(manifest, suite, only, skipUnits, level = 'large') {
 export function dispatch(planned, retained) {
     const pending = new Set(planned);
     for (const name of retained.keys()) assert(pending.delete(name), 'Unplanned retained gate: ' + name);
+    const only = (...names) => pending.size > 0 && [...pending].every(name => names.includes(name));
     return {
         wants: (...names) => names.some(name => pending.has(name)),
-        only: (...names) => pending.size > 0 && [...pending].every(name => names.includes(name)),
+        only,
+        integrationOnly: (...names) => only('unit-tests', ...names),
         start(name) {
             if (!planned.has(name) || retained.has(name)) return false;
             assert(pending.delete(name), 'Repeated gate: ' + name);
@@ -92,9 +94,9 @@ export function controlPlan(wants) {
 const editors = versions => versions.map(v => 'win' + v + '-vdmboot-windowed-editors');
 const editors3x = editors(['30', '31', '32']);
 const editors9x = editors(['95', '98', 'me']);
-export function fixturePlan({wants, only}) {
+export function fixturePlan({wants, integrationOnly}) {
     const desktops = ['win101-ntdos', 'win203-ntdos'];
-    const bootOnly = only('dos-shell', ...desktops, 'dos-vdmboot', 'win3-vdmboot-modes', ...editors3x, 'patch-relocation');
+    const bootOnly = integrationOnly('dos-shell', ...desktops, 'dos-vdmboot', 'win3-vdmboot-modes', ...editors3x, 'patch-relocation');
     const x86 = [], x64 = [bootOnly ? 'console-startup-observer' : 'observation-tools'];
     if (bootOnly && wants('dos-vdmboot')) x64.push('worker-window-snapshot');
     if (wants('wow-forcedos')) x86.push('guest-forcedos');
