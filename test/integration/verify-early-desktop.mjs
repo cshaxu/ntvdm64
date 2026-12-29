@@ -6,8 +6,9 @@ import { gzipSync } from 'node:zlib';
 import { execFileSync, ownedDesktop } from '../support/integration-process.mjs';
 import { setTimeout as delay } from 'node:timers/promises';
 import { fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
+import { withObserverController } from './observation/test-input-event.mjs';
 import { installEarlyWindows } from './tools/setup/early-install.mjs';
-import { withPhysicalRuntimeStage, retirePhysicalRuntimeUsers, saveRuntimeManifest, runtimePackageUsers, requirePrivateDesktop } from './observation/runtime-package.mjs';
+import { withPhysicalRuntimeStage, saveRuntimeManifest, runtimePackageUsers, requirePrivateDesktop } from './observation/runtime-package.mjs';
 
 const { PackageRoot, Observer, Version, OutputRoot } = fixtureOptions(['PackageRoot','Observer','Version','OutputRoot']);
 assert(['101','203'].includes(Version));
@@ -72,7 +73,8 @@ function prepareProfile(win,bin) {
 
 async function exercise(stage,bin,deny,{win,launcher,pif,receipt,receipt64,marker}) {
     const report = path.join(logs,deny?'deny':'allow');
-    let desktop,pid,done=false;
+    const frame=report+'.frame.bmp';
+    let desktop,pid,capture,readyMs,done=false;
     const stop = new AbortController();
     const start = Date.now();
     const task = runOwned(observer,[launcher,win,report,'--id='+process.pid,pif,
@@ -83,13 +85,16 @@ async function exercise(stage,bin,deny,{win,launcher,pif,receipt,receipt64,marke
             ...ownedDesktop,MVDM_OBSERVER_SERIAL_NTVDM:path.join(bin,'ntvdm.exe')}
     });
     const settled = task.then(()=>done=true,()=>done=true);
-    async function until(label, ready, interval=180) {
+    async function until(label, ready, interval=40) {
         const deadline=Date.now()+24000;
         while (!done && Date.now()<deadline) {
+            if (await ready()) return;
             await delay(interval);
+        }
+        if (done) {
+            await task;
             if (await ready()) return;
         }
-        if (done) await task;
         throw Error(label);
     }
     let sequence=0;
@@ -121,16 +126,14 @@ async function exercise(stage,bin,deny,{win,launcher,pif,receipt,receipt64,marke
     function screen(name,match) {
         const bmp=report+name+'.bmp';
         return until('Executive screen not ready: '+bmp,async ()=>{
-            pid ??= runtimePackageUsers(observer,stage).split(/\r?\n/).find(l=>/\\ntcon.exe$/i.test(l))?.split('\t')[0];
-            if (!pid) return false;
-            fs.rmSync(bmp,{force:true});
-            try { call('mouse-tools/surface',[pid,desktop,bmp]); }
-            catch (e) { if (e.status===1) return false; throw e; }
-            const b=fs.readFileSync(bmp);
+            fs.rmSync(frame,{force:true});
+            await capture('S','done');
+            if (!fs.existsSync(frame)) return false;
+            const b=fs.readFileSync(frame);
             if (b.length!==54+640*(early?350:480)*4) return false;
             if (!await match((x,y)=>b.readUInt32LE(54+(640*y+x)*4)&0xf0f0f0,b)) return false;
             fs.writeFileSync(bmp+'.gz',gzipSync(b,{level:1}),{flag:'wx'});
-            fs.unlinkSync(bmp);
+            fs.unlinkSync(frame);
             return true;
         });
     }
@@ -174,7 +177,8 @@ async function exercise(stage,bin,deny,{win,launcher,pif,receipt,receipt64,marke
     // Row 12 distinguishes active Executive from Run in both modes. The left side can change on 2.03.
     const header = b => b.subarray(54+(640*12+320)*4,54+(640*12+560)*4);
     let executive;
-    try {
+    async function interact(send) {
+        capture=send;
         let restored=false;
         await screen('',async (pixel,b)=>{
             let white=0;
@@ -190,7 +194,7 @@ async function exercise(stage,bin,deny,{win,launcher,pif,receipt,receipt64,marke
             executive=Buffer.from(header(b));
             return true;
         });
-        const readyMs=Date.now()-start;
+        readyMs=Date.now()-start;
         await select(45,'X','.keyboard');
         await enter();
         // 1.01 can return to PATCH after DOSONLY refusal. Never confirm an empty Run field.
@@ -202,6 +206,15 @@ async function exercise(stage,bin,deny,{win,launcher,pif,receipt,receipt64,marke
         await expect(1,'.after-native64','Y');
         await select(16,'Q','.selected');
         await enter();
+    }
+    try {
+        await until('NTCON missing',()=>{
+            pid=runtimePackageUsers(observer,stage).split(/\r?\n/).find(l=>/\\ntcon.exe$/i.test(l))?.split('\t')[0];
+            return pid;
+        },100);
+        probes.surface=(probes.surface??0)+1;
+        await withObserverController(path.join(tools,'mouse-tools/surface.exe'),
+            [pid,desktop,frame,'--batch'],interact);
         await until('NE exit probe missing',()=>fs.existsSync(marker));
         assert.equal((await task).exit,0);
         const status=fs.readFileSync(report,'utf8');
@@ -227,10 +240,11 @@ async function exercise(stage,bin,deny,{win,launcher,pif,receipt,receipt64,marke
     } finally {
         if(!done) stop.abort();
         await settled;
+        fs.rmSync(frame,{force:true});
     }
 }
 
-await withPhysicalRuntimeStage(source, observer, async (stage,bin)=>{
+await withPhysicalRuntimeStage(source, observer, async (stage,bin,retire)=>{
     saveRuntimeManifest(stage,path.join(logs,'runtime-manifest.json'));
     const win=path.join(stage,'W'+Version);
     const start=Date.now();
@@ -238,7 +252,7 @@ await withPhysicalRuntimeStage(source, observer, async (stage,bin)=>{
     const profile=prepareProfile(win,bin);
     writeJson(path.join(logs,'install.json'),{Version,prepareAndInstallMs:Date.now()-start});
     for (const deny of [false,true]) {
-        retirePhysicalRuntimeUsers({root:stage,source},observer,true);
+        await retire(true);
         if (deny) {
             for (const file of [profile.receipt,profile.receipt64,profile.marker]) fs.unlinkSync(file);
             fs.appendFileSync(profile.config,'\r\ndosonly\r\n');
@@ -246,4 +260,4 @@ await withPhysicalRuntimeStage(source, observer, async (stage,bin)=>{
         await exercise(stage,bin,deny,profile);
     }
     writeJson(path.join(logs,'probes.json'),probes);
-},{retireOwnedUsers:true});
+},{retireOwnedUsers:true,serialRetirement:true});

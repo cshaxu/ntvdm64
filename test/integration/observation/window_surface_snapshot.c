@@ -7,6 +7,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "lib/window/win32/context.h"
+static BOOL batch;
 static DWORD wanted;
 static const char *output;
 static int result=1;
@@ -23,7 +24,7 @@ static BOOL CALLBACK visit(HWND window,LPARAM unused) {
     ULONG_PTR address=(ULONG_PTR)GetWindowLongPtrA(window,GWLP_USERDATA);
     if(!address || !ReadProcessMemory(process,(void*)address,snapshot,sizeof(*snapshot),&got) || got!=sizeof(*snapshot))goto done;
     context=&snapshot->surface;
-    printf("pid=%lu non-atomic=1 callback-context=%p width=%u height=%u context=%p pixels=%p\n",
+    fprintf(batch ? stderr : stdout,"pid=%lu non-atomic=1 callback-context=%p width=%u height=%u context=%p pixels=%p\n",
         pid,snapshot->context,context->width,context->height,(void*)address,(void*)context->pixels);
     if(!context->pixels || !context->width || !context->height || context->width>4096 || context->height>4096)goto done;
     size=context->width*context->height*4;pixels=malloc(size);if(!pixels)goto done;
@@ -37,16 +38,30 @@ static BOOL CALLBACK visit(HWND window,LPARAM unused) {
             BOOL ok=WriteFile(file,&header,sizeof(header),&written,NULL)&&written==sizeof(header);
             ok=ok&&WriteFile(file,&info,sizeof(info),&written,NULL)&&written==sizeof(info);
             ok=ok&&WriteFile(file,pixels,size,&written,NULL)&&written==size;
-            CloseHandle(file);if(ok)result=0;
+            CloseHandle(file);if(ok)result=0;else if(batch)DeleteFileA(output);
         }
     }
     free(pixels);
 done:free(snapshot);CloseHandle(process);return TRUE;
 }
 int main(int argc,char **argv) {
-    if(argc!=4 || !(wanted=strtoul(argv[1],NULL,10)))return 64;
+    batch=argc==5 && !strcmp(argv[4],"--batch");
+    if((argc!=4 && !batch) || !(wanted=strtoul(argv[1],NULL,10)))return 64;
     output=argv[3];
     HDESK desktop=OpenDesktopA(argv[2],0,FALSE,DESKTOP_READOBJECTS|DESKTOP_ENUMERATE);
     if(!desktop)return 65;
-    EnumDesktopWindows(desktop,visit,0);CloseDesktop(desktop);return result;
+    if(batch) {
+        puts("ready");
+        fflush(stdout);
+        int request;
+        while((request=getchar())=='S') {
+            result=1;
+            EnumDesktopWindows(desktop,visit,0);
+            puts("done");
+            fflush(stdout);
+        }
+        result=request==EOF && !ferror(stdin)?0:64;
+    } else EnumDesktopWindows(desktop,visit,0);
+    CloseDesktop(desktop);
+    return result;
 }

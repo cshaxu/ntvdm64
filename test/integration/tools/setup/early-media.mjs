@@ -18,17 +18,17 @@ export function prepareEarlyMedia(version, dir) {
     });
     const work = fs.mkdtempSync(path.join(path.dirname(media), 'media-'));
     try {
-        const source = path.join(work, folder), kit = path.join(work, 'kit'), restored = path.join(work, 'restored');
+        const kit = path.join(work, folder), restored = path.join(work, 'restored');
+        const original = hashFile(archive);
         execFileSync('tar.exe', ['-xf', archive, '--', folder], { cwd: work, timeout: 15000 });
-        const before = inventory(source);
+        const before = inventory(kit);
         assert(before['setup.exe'] && before['mouse.drv']);
-        fs.cpSync(source, kit, { recursive: true });
         patch('APPLY', kit);
         const once = inventory(kit);
         patch('APPLY', kit);
-        assert.deepEqual(inventory(kit), once);
         fs.renameSync(kit, media);
         const files = inventory(media);
+        assert.deepEqual(files, once);
         const additions = ['mouse.drv', 'mouse.drv.bak', 'patch',
             ...['setup.cmd','win.cmd','ph16hlpr.cmd','pehook16.exe','pif.exe','setver.exe','hash.exe','ini.exe']
                 .map(file => path.join('patch', file))];
@@ -42,7 +42,7 @@ export function prepareEarlyMedia(version, dir) {
         fs.cpSync(media, restored, { recursive: true });
         patch('UNAPPLY', restored);
         assert.deepEqual(inventory(restored), before);
-        assert.deepEqual(inventory(source), before);
+        assert.equal(hashFile(archive), original);
         return media;
     } finally {
         fs.rmSync(work, { recursive: true, force: true });
