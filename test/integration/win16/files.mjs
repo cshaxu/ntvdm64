@@ -17,6 +17,13 @@ async function application(bin, work, name, report, signal) {
     const start = performance.now();
     const log = evidence(report + '.txt');
     const env = { ...process.env, ...privateDesktop, PATH: bin + ';' + path.join(process.env.SystemRoot, 'System32') };
+    if (report !== 'playback' && !report.startsWith('lfn-')) {
+        const run = await runOwned(path.join(bin, 'run16.exe'), ['--wait', path.join(work, name)],
+            {cwd: work, env, timeout: 55000, stdout: log + '.out', stderr: log + '.err'});
+        assert.equal(run.exit, 0, report);
+        console.log(report, 'ms', Math.round(performance.now() - start));
+        return;
+    }
     const result = await runOwned(observer, [path.join(bin, 'run16.exe'), work, log, '--wait',
         path.join(work, name), '--observation-timeout-ms', '45000'], {
         cwd: work, env, signal, timeout: 55000, stdout: log + '.out', stderr: log + '.err'
@@ -156,8 +163,8 @@ function checkTimer(result, mode, stage, bin) {
     const [timer, before, stop, settled, final, bad] = Array.from({ length: 6 }, (_, i) => result.readUInt16LE(4 + 2 * i));
     const end = result.indexOf(0, 16);
     assert(end >= 16);
-    if (mode === 'no-timer') return assert(!(timer || before || stop || final || bad));
-    if (mode === 'local' || mode === 'periodic') return assert(timer && before >= 17 && !stop && final === settled && !bad);
+    if (mode === 'no-timer') return assert(!(timer || before || stop || final || bad), [mode,timer,before,stop,settled,final,bad].join(' '));
+    if (mode === 'local' || mode === 'periodic') return assert(timer && before >= 17 && !stop && final === settled && !bad, [mode,timer,before,stop,settled,final,bad].join(' '));
     assert(timer >= 32 && before >= 32);
     if (mode === 'load') return;
     const ole = mode === 'olesvr';
@@ -166,7 +173,7 @@ function checkTimer(result, mode, stage, bin) {
     assert(!bad && (ole ? settled === 0x1001 && stop === 18 : stop === 7 && !final));
 }
 
-async function media(stage, bin) {
+async function media(stage, bin, retire) {
     const original = path.join(stage, 'system/MMSYSTEM.DLL');
     const work = path.join(stage, 'tests');
     fs.mkdirSync(work, { recursive: true });
@@ -182,10 +189,11 @@ async function media(stage, bin) {
         copy(probe('win16/' + name + suffix + '.EXE'), path.join(dir, name + '.EXE'));
         if (mode !== 'user') copy(probe('win16/MMTPROBE.DLL'), path.join(dir, 'MMTPROBE.DLL'));
         if (mode === 'local') copy(original, path.join(dir, 'MMSYSTEM.DLL'));
+        if (mode === 'local' || mode === 'no-timer') await retire();
         await application(bin, dir, name + '.EXE', mode);
         checkTimer(fs.readFileSync(path.join(dir, name + '.BIN')), mode, stage, bin);
     }
 }
 
 assert(['media', 'lfn'].includes(Case));
-await withPhysicalRuntimeStage(PackageRoot, observer, Case === 'lfn' ? filenames : media, { retireOwnedUsers: true });
+await withPhysicalRuntimeStage(PackageRoot, observer, Case === 'lfn' ? filenames : media, { retireOwnedUsers: true, serialRetirement: true });

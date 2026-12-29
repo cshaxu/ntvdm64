@@ -197,6 +197,10 @@ int main(int argc, char **argv)
             GetMenuState(GetMenu(main_window), command_id, MF_BYCOMMAND),
             GetWindowThreadProcessId(main_window, NULL));
         start=GetTickCount64();
+        if (!wcscmp(needle, L"New")) {
+            /* Wait for the menu owner to dispatch after the frame appears. */
+            if (!SendMessageTimeoutW(main_window, WM_NULL, 0, 0, SMTO_ABORTIFHUNG, 10000, &reply)) return 5;
+        }
         if (!PostMessageW(main_window, WM_COMMAND, command_id, 0)) return 5;
         until=GetTickCount64()+30000;
         do { dialog_window=NULL; EnumDesktopWindows(desktop, find_dialog, 0); if(dialog_window) break; Sleep(25); }

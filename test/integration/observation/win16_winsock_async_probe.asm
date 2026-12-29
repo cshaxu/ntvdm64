@@ -135,6 +135,15 @@ push word 16
 api 3,2                          ; WINSOCK bind
 test ax,ax
 jnz bad
+; Query the ephemeral loopback port before sending to ourselves.
+push word [socket-data]
+push ds
+push word address-data
+push ds
+push word address_length-data
+api 3,6                          ; WINSOCK getsockname
+test ax,ax
+jnz bad
 mov word [phase-data],12
 push word [socket-data]
 push word [window-data]
@@ -375,13 +384,27 @@ dd 0
 dw classname-data,0
 message: times 18 db 0
 hostname: db 'localhost',0
-classname: db 'T467_WINSOCK_ASYNC',0
+;; Task loss deliberately skips deregistration. Each application owns
+;; its own class even when the Win16 worker survives that exit.
+classname: db 'WSK_'
+%ifdef ASYNC_SELECT_TASK_LOSS
+db 'SelectLoss',0
+%elifdef ASYNC_SELECT
+db 'Select',0
+%elifdef TASK_LOSS
+db 'TaskLoss',0
+%elifdef CANCEL_REQUEST
+db 'Cancel',0
+%else
+db 'Completion',0
+%endif
 title: db 'Winsock async witness',0
 filename: db 'WSKASYNC.BIN',0
 buffer: times 512 db 0
 wsadata: times 512 db 0
 socket: dw 0xffff
-address: dw 2,0xbb9c
+address_length: dw 16
+address: dw 2,0
 db 127,0,0,1
 times 8 db 0
 payload: db 0x41

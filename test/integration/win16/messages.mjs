@@ -1,3 +1,6 @@
+import { services } from './services.mjs';
+import { documents } from './documents.mjs';
+import { separateIdle } from './idle.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -8,8 +11,8 @@ import { assertWowReplyPayload } from '../../support/wow-reply-payload.mjs';
 import { withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
 import { verifyUserProfile } from '../observation/verify-wow32-client-view-gap.mjs';
 
-const { PackageRoot, Observer, OutputRoot, Case, DdemlImage } =
-    fixtureOptions(['PackageRoot', 'Observer', 'OutputRoot', 'Case'], ['DdemlImage']);
+const { PackageRoot, Observer, OutputRoot, Case, DdemlImage, WindowsRoot } =
+    fixtureOptions(['PackageRoot', 'Observer', 'OutputRoot', 'Case'], ['DdemlImage', 'WindowsRoot']);
 const root = freshEvidence('OutputRoot', ['--output-root', OutputRoot]);
 const out = file => path.join(root, file);
 const observer = fs.realpathSync(Observer);
@@ -52,13 +55,14 @@ function session(stage, bin) {
         };
         const started = performance.now();
         let result;
+        const params = args.map(a => a.startsWith('@') ? file(a.slice(1)) : a);
         if (isolated) {
             Object.assign(options.env, privateDesktop);
             result = await runOwned(observer, [launcher, work, report, '--wait', file(program),
-                ...args.map(a => a.startsWith('@') ? file(a.slice(1)) : a),
+                ...params,
                 '--observation-timeout-ms', '60000', '--observer-own-job'], options);
         } else {
-            result = await runOwned(launcher, ['--wait', file(program)], options);
+            result = await runOwned(launcher, ['--wait', file(program), ...params], options);
         }
         console.log(label, 'ms', Math.round(performance.now() - started));
         const records = () => fs.existsSync(trace) ? fs.readFileSync(trace).subarray(begin).toString() : '';
@@ -307,7 +311,8 @@ async function controls(run, bin) {
     }
 }
 
-async function callbacks(run) {
+async function callbacks(run, bin) {
+    await services(run, bin, guest);
     const shell = async (name, source = name, peers = {}) => {
         const exe = name + '.EXE';
         const { file } = await run(source.slice(-8), { [exe]: guest('shell/' + source + '.EXE'), ...peers }, exe);
@@ -362,7 +367,11 @@ async function callbacks(run) {
     assert([...bytes(126, 4), ...bytes(142, 2)].every(v => v === 165));
 }
 
-const cases = { messages, dde, controls, callbacks };
+const tool = name => path.join(cache, 'fixtures-x86', name);
+const cases = { messages, dde, controls, callbacks,
+    documents: (_, bin, stage) => documents({stage, bin, observer, out, tool, windows: WindowsRoot}),
+    idle: (run, bin) => separateIdle(run, bin, guest, tool('wow-idle-workers.exe'), out('tasks.trace'))
+};
 assert(Object.hasOwn(cases, Case));
 const provider = path.join(cache, 'msvc-x86-release/wow32');
 const nativePeers = [];
@@ -372,5 +381,5 @@ if (Case === 'controls') {
 if (Case === 'callbacks') nativePeers.push(guest('shell/CARHOST.DLL'));
 await withPhysicalRuntimeStage(PackageRoot, observer, async (stage, bin) => {
     if (Case === 'controls') assert.equal(hashFile(path.join(bin, 'WOW32.DLL')), hashFile(path.join(provider, 'wow32.dll')));
-    await cases[Case](session(stage, bin), bin);
+    await cases[Case](session(stage, bin), bin, stage);
 }, { retireOwnedUsers: true, nativePeers });

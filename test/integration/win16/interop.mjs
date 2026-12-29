@@ -42,12 +42,9 @@ await withPhysicalRuntimeStage(PackageRoot, observer, async (cwd, bin) => {
             assert.equal(hashFile(path.join(bin, 'WINOLDAP.MOD')), '506718E946B08B485E637DCCD62BD786B242618045DFD2F51E8FD6DE830A29DD');
             copy(tool('guest-probes/win16/WOACALL.EXE'), 'WOACALL.EXE');
             const receipt = out('winexec.txt');
-            const result = await runOwned(observer, [launcher, dir, receipt, '--wait', file('WOACALL.EXE'),
-                '--observation-timeout-ms', '40000'], {cwd: dir, env, stdout: receipt + '.out', timeout: 45000});
+            const result = await runOwned(launcher, ['--wait', file('WOACALL.EXE')],
+                {cwd: dir, env, stdout: receipt + '.out', timeout: 45000});
             assert.equal(result.exit, 0);
-            const status = fs.readFileSync(receipt, 'utf8');
-            assert.match(status, /^result=exited\r?$/m);
-            assert.match(status, /^exit=0x00000000\r?$/m);
             const launch = fs.readFileSync(file('RESULT.BIN'));
             assert.equal(launch.length, 8);
             assert.equal(launch.toString('ascii', 0, 4), 'WOA1');

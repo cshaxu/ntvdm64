@@ -5,7 +5,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { runOwned } from '../../support/fixture-process.mjs';
 import { privateDesktop } from '../../support/integration-process.mjs';
 import { assertNoConflictingPackageBroker } from '../observation/runtime-package.mjs';
-import { pinTestProcess, stopTestPackageProcess, testProcessDescendants } from '../observation/pinned-test-process.mjs';
+import { pinTestProcess, stopTestPackageProcess } from '../observation/pinned-test-process.mjs';
 
 // Call while the first desktop is still live, before its normal game actions.
 // The disposable instance uses that observer's PID, never the user's instance.
@@ -54,7 +54,12 @@ export async function recoverDesktop({cwd, bin, observer, tool, out, env, sessio
         const deadline = performance.now() + 10000;
         do {
             if (client.pid) {
-                const rows = testProcessDescendants(client.pid);
+                const capture = {};
+                const query = await runOwned(observer, ['--test-children', String(client.pid)],
+                    {cwd, capture, timeout: 10000, signal: controller.signal});
+                assert.equal(query.exit, 0);
+                const rows = [...capture.stdout.matchAll(/^(\d+) (\d+) (.+)$/gm)]
+                    .map(([, pid, parent, image]) => ({pid: +pid, parent: +parent, image}));
                 function child(file, parent) {
                     const found = rows.filter(r => r.image.toLowerCase() === file.toLowerCase() &&
                         (!parent || r.parent === parent.pid));
@@ -96,8 +101,7 @@ export async function recoverDesktop({cwd, bin, observer, tool, out, env, sessio
         assert.notEqual(initial.worker.pid, session.worker);
         // The finite child is only a live descendant. Never wait for its natural timeout.
         const native = launch('native', [system('cmd'), '/d', '/c', 'ping -n 30 127.0.0.1 >nul']);
-        await drive(wow, initial.worker, false);
-        const live = await tree(wow, true);
+        const [live] = await Promise.all([tree(wow, true), drive(wow, initial.worker, false)]);
         assert.deepEqual(live.worker, initial.worker);
         assert.deepEqual(live.service, initial.service);
         for (const [name, row] of Object.entries(live))

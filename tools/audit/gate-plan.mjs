@@ -90,7 +90,7 @@ const editors3x = editors(['30', '31', '32']);
 const editors9x = editors(['95', '98', 'me']);
 export function fixturePlan({wants, integrationOnly}) {
     const desktops = ['win101-ntdos', 'win203-ntdos'];
-    const bootOnly = integrationOnly('dos-shell', ...desktops, 'win16-messages', 'win16-dde', 'win16-controls', 'win16-callbacks', 'win16-media', 'win16-lfn', 'dos-vdmboot', 'win3-vdmboot-modes', ...editors3x, 'patch-relocation');
+    const bootOnly = integrationOnly('dos-shell', ...desktops, 'win16-messages', 'win16-dde', 'win16-controls', 'win16-callbacks', 'win16-media', 'win16-lfn', 'win16-documents', 'win16-idle', 'dos-vdmboot', 'win3-vdmboot-modes', ...editors3x, 'patch-relocation');
     const x86 = [], x64 = [bootOnly ? 'console-startup-observer' : 'observation-tools'];
     if (bootOnly && wants('dos-vdmboot')) x64.push('worker-window-snapshot');
     if (wants('win3-vdmboot-modes')) x86.push('win3-modes');
@@ -111,8 +111,11 @@ export function fixturePlan({wants, integrationOnly}) {
     }
     if (wants('win16-dde')) x86.push('win16-message-518', 'win16-message-1542');
     if (wants('win16-controls')) x86.push('guest-api');
+    if (wants('win16-documents', 'win16-idle')) x86.push('wow-idle-clients');
+    if (wants('win16-documents')) x86.push('wow-multi-dialog');
+    if (wants('win16-documents', 'win16-callbacks')) x86.push('win16-controls');
     if (wants('win16-lfn')) x86.push('guest-lfn');
-    if (wants('win16-dde', 'win16-media')) x86.push('win16-probes');
+    if (wants('win16-dde', 'win16-media', 'win16-documents', 'win16-callbacks')) x86.push('win16-probes');
     if (wants('win16-controls', 'win16-callbacks', 'win16-media')) x86.push('win16-shell-probes');
     if (wants(...editors3x, ...editors9x)) x64.push('win31-probe-paths');
     if (wants('dos-shell', 'win16-media', 'win31-vdmboot-windowed-editors', ...editors9x)) x64.push('audio-output-observer');

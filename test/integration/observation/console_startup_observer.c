@@ -2466,6 +2466,36 @@ static BOOL owned_test_stage(const WCHAR *directory)
 /* Test-only broker discovery. Unknown paths remain conflicts for the caller. */
 enum package_query { LIST_USERS, REQUIRE_EMPTY, CHECK_BUSY, RETIRE_USERS, RETIRE_BATCH, FIND_WORKERS, LIST_FRONTENDS };
 
+/* Read one test launcher's tree without serial WMI queries.  Only open
+ * descendants. The caller still pins each exact image before fault injection. */
+static int report_test_children(DWORD parent, HANDLE list, unsigned depth)
+{
+    PROCESSENTRY32W row = {0};
+    DWORD children[32], count = 0;
+    row.dwSize = sizeof(row);
+    if (!parent || depth > 12 || !Process32FirstW(list, &row)) return 1;
+    do {
+        if (row.th32ParentProcessID == parent && row.th32ProcessID != GetCurrentProcessId()) {
+            if (count == ARRAYSIZE(children)) return 1;
+            children[count++] = row.th32ProcessID;
+        }
+    } while (Process32NextW(list, &row));
+    if (GetLastError() != ERROR_NO_MORE_FILES) return 1;
+    for (DWORD i = 0; i < count; ++i) {
+        WCHAR file[MAX_PATH];
+        char utf8[MAX_PATH * 4];
+        DWORD length = ARRAYSIZE(file);
+        HANDLE child = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, children[i]);
+        if (!child) continue;
+        if (QueryFullProcessImageNameW(child, 0, file, &length) &&
+            WideCharToMultiByte(CP_UTF8, 0, file, -1, utf8, sizeof(utf8), NULL, NULL))
+            printf("%lu %lu %s\n", children[i], parent, utf8);
+        CloseHandle(child);
+        if (report_test_children(children[i], list, depth + 1)) return 1;
+    }
+    return 0;
+}
+
 static int observe_package_processes(const char *root, enum package_query query)
 {
     BOOL retire = query == RETIRE_USERS || query == RETIRE_BATCH;
@@ -3240,6 +3270,13 @@ int main(int argc, char **argv)
     BOOL dedicated_console = FALSE;
     char launch_desktop[MAX_PATH];
 
+    if (argc == 3 && !strcmp(argv[1], "--test-children")) {
+        HANDLE list = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
+        if (list == INVALID_HANDLE_VALUE) return 1;
+        int status = report_test_children(strtoul(argv[2], NULL, 10), list, 0);
+        CloseHandle(list);
+        return status;
+    }
     if (argc == 4 && !strcmp(argv[1], "--retirement-batch"))
         return retirement_batch(argv[2], argv[3]);
     if (argc == 5 && !strcmp(argv[1], "--retire-package-users") && !strcmp(argv[3], "--verify-empty")) {

@@ -14,6 +14,7 @@ import { verifyCrtCompat } from '../../lib-win32/crt-compat/verify_crt_compat.mj
 import { verifyDemSourceContracts } from '../../mvdm-host/dos/verify_dem_source_contracts.mjs';
 import { verifyModeswGuards } from '../../mvdm-host/dpmi32/verify_modesw_guards.mjs';
 import { verifyWowRegistration } from '../verify-wow32-registration-surface.mjs';
+import { verifyMenuWitnesses } from '../../integration/observation/verify-wow-menus.mjs';
 
 const observation = 'test/integration/observation/';
 function controlUnit(component, binary, ...markers) {
@@ -167,8 +168,7 @@ const profiles = {
             marker: /^WOW_MODULE_ALIAS_BOUNDS_AND_LIFETIME_OK\r\n$/ }]
     },
     'wow-callback-abort-ccpu': {
-        component: 'mvdm-host',
-        testKind: 'host-integration',
+        component: 'mvdm-host', testKind: 'unit',
         worker: true, evidence: true, inOutput: true, timeout: 180000,
         frozenInputs: ['c_main.c', 'c_xtrn.c', 'ntthread.c'].map(file => 'src/mvdm-host/softpc.new/base/ccpu386/' + file),
         generatedInputs: ['wow-callback-abort-ccpu.exe.map'],
@@ -178,13 +178,12 @@ const profiles = {
             /\s_c_cpu_simulate\s+[^\r\n]+c_main\.obj/
         ] },
         cases: [{ image: 'wow-callback-abort-ccpu', name: 'frames', args: ['--frames'],
-            testKind: 'unit', component: 'mvdm-host', unitTarget: 'wow-callback-abort-ccpu.exe',
             marker: /CCPU_FRAMES_OK nested=1 consumed=1 reuse=1 last-error=1/ },
             { image: 'wow-callback-abort-ccpu', name: 'verify', args: ['--verify'],
             markers: [/CCPU_INTERFACE_OK/, /CCPU_CONTROL_OK/], count: [/CCPU_ABORT_OK thread=/g, 3] }]
     },
     'wow-dispatch-exception': {
-        component: 'mvdm-host', testKind: 'host-integration',
+        component: 'mvdm-host', testKind: 'unit',
         cache: 'msvc-x86-release/wow32', evidence: true, inOutput: true, timeout: 30000,
         generatedInputs: ['dispatch/original-wndproc.inc', 'wow-dispatch-exception.exe.map'],
         map: { file: 'wow-dispatch-exception.exe.map',
@@ -210,8 +209,7 @@ const profiles = {
         ]
     },
     'native-input-contracts': {
-        component: 'compat',
-        testKind: 'host-integration',
+        component: 'compat', testKind: 'unit',
         cache: 'msvc-x86-release/wow32', evidence: true, inOutput: true, timeout: 60000,
         generatedPaths: ['input-membership-object.txt'],
         frozenInputs: ['test/integration/wow-host/wow_input_lifetime_fixture.c',
@@ -226,7 +224,6 @@ const profiles = {
             { image: 'wow_native_input_focus_fixture', name: 'focus', args: ['--verify'], timeout: 30000,
                 marker: /WOW_NATIVE_INPUT_FOCUS errors=0 private_desktop=1 capture=1 callbacks=0/ },
             { image: 'wow_input_membership_fixture', name: 'membership-original', args: ['--verify'], timeout: 30000,
-                component: 'compat', testKind: 'unit', unitTarget: 'wow_input_membership_fixture.exe',
                 marker: /WOW_INPUT_MEMBERSHIP errors=0 idempotent=1 rollback=1 rejoin=1/ },
             { image: 'wow_input_lifetime_fixture', name: 'membership', args: ['--verify'], markerOnStderr: true,
                 markers: [/INPUT_NATIVE_CONTROL private_caret=1 before_group=1/,
@@ -237,7 +234,7 @@ const profiles = {
         note: 'Supplementary private-desktop caret and attachment fixture with a controlled failure seam.'
     },
     'wow-native-query': {
-        component: 'mvdm-host', testKind: 'host-reference',
+        component: 'mvdm-host', testKind: 'unit',
         target: 'wow-native-references', cache: 'msvc-x86-release/wow32', evidence: true, inOutput: true, timeout: 30000,
         frozenInputs: [observation + 'wow_native_query_contract.c'],
         generatedInputs: ['native-query-objects.txt', 'msvc-x86.cmd'],
@@ -245,7 +242,7 @@ const profiles = {
             marker: /WOW_NATIVE_QUERY_CONTRACT checks=\d+ errors=0 rows=8/, check: verifyWowQueryBindings }]
     },
     'wow-native-queue-order': {
-        component: 'non-mvdm', testKind: 'host-reference',
+        component: 'non-mvdm', testKind: 'unit',
         target: 'wow-native-references', cache: 'msvc-x86-release/wow32', evidence: true, inOutput: true, timeout: 30000,
         frozenInputs: [observation + 'wow_native_queue_order_reference.c'],
         cases: [{ image: 'native-queue', name: 'body', copyAs: 'reference.exe', requireX86: true, markers: [
@@ -313,7 +310,7 @@ const profiles = {
             marker: /WOW_CURSOR_RESOURCE_ROUTE_PASS memory=2 named=2 rejected=2 provider_failure=2/ }]
     },
     'wow-shell-callback': {
-        component: 'compat', testKind: 'host-integration',
+        component: 'compat', testKind: 'unit',
         cache: 'msvc-x86-release/wow32', evidence: true, inOutput: true, timeout: 30000,
         frozenInputs: ['src/compat/wow/wow_shell_callback.c', 'test/compat/wow/shell_scope_fixture.c',
             observation + 'wow_shell_callback_probe.c'],
@@ -333,8 +330,32 @@ const profiles = {
         component: 'compat', testKind: 'unit', cache: 'msvc-x86-release/wow32',
         cases: [{image: 'lifecycle-host-task', markers: [
             /^WOW_TASK_PAIR sent_only=1 quit=39 survivor=7$/m,
-            /^WOW_HOST_TASK checks=\d+ reports=2 task=7 version=778$/m
+            /^WOW_HOST_TASK checks=[1-9]\d* reports=2 task=7 version=778$/m
         ]}]
+    },
+    'wow-lifecycle-window-borrow': {
+        component: 'compat', testKind: 'unit', cache: 'msvc-x86-release/wow32', inOutput: true, timeout: 60000,
+        prerequisites: [{graph: 'worker', target: 'wow-lifecycle-real-inputs'}],
+        cases: [
+            ...['first', 'next'].flatMap(page => [1, 2, 3, 4].map(step => ({
+                image: 'wow-window-entry-scale', name: page + '-' + step,
+                args: ['1024', String(step), ...(page === 'next' ? ['next'] : [])],
+                marker: /^ENTRY count=1024 .*code_bytes=16384 /m
+            }))),
+            { image: 'lifecycle-original-hook-cleanup', markerOnStderr: true,
+                marker: /^WOW_ORIGINAL_HOOK_CLEANUP errors=0 removed=1 foreign_preserved=1 failed_unhook_cleared=1 reusable=1$/m },
+            ...['window-borrow', 'menu-resource', 'menu-cleanup', 'process-retirement', 'retirement-lock'].map(kind => ({
+                image: 'lifecycle-' + kind, markerOnStderr: true,
+                check: (_, __, text) => verifyMenuWitnesses(kind, pattern => text.split(/\r?\n/).some(line => pattern.test(line))),
+                markers: kind === 'window-borrow' ? [
+                    /^WOW_USER_THUNK_SCOPE errors=0 calls=4 exception=1$/m,
+                    /^WOW_TYPED_CLASS_EXTRA_AND_PREDECESSOR errors=0$/m,
+                    /^WOW_TYPED_PROCEDURE_CALLERS errors=0 actual_wu32=4 guest_ffff=1 setters=4 getters=4$/m,
+                    ...['PAGE_DOMAIN_LIFECYCLE', 'NATIVE_CLASS', 'CLASS_DISPATCH', 'HWND_REUSE', 'NATIVE_DIALOG',
+                        'NATIVE_GRAPH', 'CALLBACK_BORROWS'].map(label => new RegExp('^WOW_' + label + '_OK$', 'm'))
+                ] : []
+            }))
+        ]
     },
     'wow-creation': {
         cache: 'msvc-x86-release/wow32', testKind: 'unit', timeout: 30000,
@@ -478,16 +499,13 @@ const profiles = {
         inOutput: true, timeout: 10000
     },
     'wow-font-contracts': {
-        component: 'compat',
-        testKind: 'host-integration',
+        component: 'compat', testKind: 'unit',
         cases: ['glyph', 'etm', 'etm-native', 'tracking', 'tracking-search'].map(name => ({
-            image: 'wow-font-' + name, name,
-            testKind: ['etm', 'tracking'].includes(name) ? 'unit' : 'host-integration'
+            image: 'wow-font-' + name, name
         }))
     },
     'wow-metafile-host': {
-        component: 'mvdm-host',
-        testKind: 'host-integration',
+        component: 'mvdm-host', testKind: 'unit', inOutput: true,
         cases: [{ image: 'wow-metafile-host', name: 'result', outputs: ['roundtrip.wmf'], marker: /WOW_METAFILE_PUBLIC_HOST_OK/i }]
     },
     'wow-start-glass-forwarding': {
@@ -640,7 +658,7 @@ const profiles = {
         cases: [
             { image: 'wow-common-dialog-boundary', name: 'body', testKind: 'unit',
                 marker: /COMMON_DIALOG_BOUNDARIES errors=0 leaves=7 scenarios=42 guest_proof=0/i },
-            { image: 'wow-common-dialog-reference', name: 'native-reference', copyAs: 'native.exe', testKind: 'host-reference',
+            { image: 'wow-common-dialog-reference', name: 'native-reference', copyAs: 'native.exe', testKind: 'unit',
                 marker: /NATIVE_COMMDLG_REFERENCE_RESULT errors=0 modes=2/i }
         ],
         frozenInputs: ['src/compat/wow/native_return_interface.h', 'src/compat/wow/commdlg.c', 'test/compat/wow/common_dialog_calls_fixture.c',
@@ -667,7 +685,7 @@ const profiles = {
         evidence: true, inOutput: true, timeout: 30000
     },
     'wow-winsock-provider': {
-        component: 'mvdm-host', testKind: 'host-reference',
+        component: 'mvdm-host', testKind: 'unit',
         cases: [{ image: 'wow-winsock-provider', name: 'probe', copyAs: 'probe.exe', markerOnStderr: true,
             marker: /WINSOCK_PROVIDER result=0 stage=restore hook calls=[1-9]\d* foreign=0 outside_blocking=0 cancel=0 error=0/i }],
         identityInputs: ['test/integration/observation/wow_winsock_provider_probe.c',
@@ -888,7 +906,7 @@ async function runProfile(name, profile, destination, frozen, timings, ObjectPat
                 } else assert(!fs.existsSync(artifact), 'Unexpected fixture artifact: ' + leaf);
             }
             if (verify.lineCount) assert.equal([...text.matchAll(/^case=/gm)].length, verify.lineCount, 'Incomplete converter results');
-            await verify.check?.(cache, out);
+            await verify.check?.(cache, out, witness);
             if (verify.measurements) {
                 const rows = verify.measurements(witness);
                 timings.cases.pop();
@@ -984,6 +1002,8 @@ export function prepareNative({ Suite, OutputRoot, Architecture, Only, plan, Obj
             ? profile.cases.map(item => item.unitTarget ?? item.image)
             : profile.targets ?? [profile.target ?? name];
         for (const architecture of profile.architectures ?? ['x86']) {
+            for (const prerequisite of profile.prerequisites ?? [])
+                targets.unshift({architecture, ...prerequisite});
             for (const target of buildTargets)
                 targets.push({architecture, graph: buildGraph(profile), target});
             if (managed) {

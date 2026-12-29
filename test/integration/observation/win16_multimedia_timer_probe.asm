@@ -181,7 +181,15 @@ call far [stop_ptr-data]
 %endif
 mov [stop_result-data],ax
 call snapshot
+; Drain callbacks in flight for five 20 ms periods. Keep the full
+; 750 ms quiet window after this sample and the timer-free control.
+%ifdef NO_TIMER
 call wait_interval
+%else
+mov word [interval-data],100
+call wait_interval
+mov word [interval-data],750
+%endif
 call far [query_ptr-data]
 mov [settled-data],ax
 call snapshot
@@ -240,7 +248,7 @@ mov [tick-data],ax
 api 1,29
 call far [time_ptr-data]
 sub ax,[tick-data]
-cmp ax,750
+cmp ax,[interval-data]
 jb .loop
 ret
 %endif
@@ -269,6 +277,7 @@ stop_ptr: dd 0
 query_ptr: dd 0
 time_ptr: dd 0
 tick: dw 0
+interval: dw 750
 file: dw 0
 filename: db 'MMTPROB.BIN',0
 %ifdef MCIOLE

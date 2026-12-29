@@ -6,10 +6,10 @@ import { runOwned } from '../../support/fixture-process.mjs';
 import { runtimePackageUsers } from './runtime-package.mjs';
 
 export async function withMineObserver(observer, stage, binary, report, options, run) {
-    const { env, target, startupOnly, inheritedDesktop, timeout, ownedJob, onSpawn } = options;
+    const { env, target, startupOnly, inheritedDesktop, timeout, ownedJob, onSpawn, instance } = options;
     const controller = new AbortController();
     const args = [path.join(binary, 'run16.exe'), stage, report, ...(startupOnly ? [] : ['--wait']),
-        target, '--observation-timeout-ms', String(timeout), ...(ownedJob ? ['--observer-own-job'] : [])];
+        target, '--observation-timeout-ms', String(timeout), ...(instance ? ['--observe-run16-id', String(instance)] : []), ...(ownedJob ? ['--observer-own-job'] : [])];
     let pid;
     let finished = false;
     const completion = runOwned(observer, args, {

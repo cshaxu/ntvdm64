@@ -38,7 +38,7 @@ static DWORD WINAPI count_images(void *port)
             else ++counts[i];
             // Match worker starts to an isolated runtime and its observer interval.
             if (name && (!_wcsicmp(name, L"\\run16.exe") || !_wcsicmp(name, L"\\ntvdm.exe") ||
-                         !_wcsicmp(name, L"\\ntvwm.exe"))) {
+                         !_wcsicmp(name, L"\\ntsrv.exe") || !_wcsicmp(name, L"\\ntvwm.exe"))) {
                 FILETIME start, end, kernel, user;
                 if (GetProcessTimes(process, &start, &end, &kernel, &user)) {
                     ULARGE_INTEGER stamp;

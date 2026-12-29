@@ -81,7 +81,7 @@ pop ds
 mov word [phase-data],1
 push word 0
 push word 0
-push word 400
+push word 55                  ; one DOS clock tick per sample
 push word 0
 push word 0
 api 5                         ; SetTimer: bound the otherwise idle wait

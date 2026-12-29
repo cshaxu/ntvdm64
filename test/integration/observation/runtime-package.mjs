@@ -195,9 +195,9 @@ export async function withReadOnlyRuntime(packageRoot, observer, run) {
     return result;
 }
 
-export function withRetirementBatch(stage, observer, run) {
+export function withRetirementBatch(stage, observer, run, instance = process.pid) {
     verifyRuntimeStage(stage);
-    return withObserverController(observer, ['--retirement-batch', String(process.pid), stage.root], send =>
+    return withObserverController(observer, ['--retirement-batch', String(instance), stage.root], send =>
         run((checkInstance = false) => {
             verifyRuntimeStage(stage);
             return send(checkInstance ? 'I' : 'R', 'empty', 25000);
@@ -221,7 +221,7 @@ export async function withPhysicalRuntimeStage(packageRoot, observer, run, optio
                     retiredInBatch = true;
                 }
                 return result;
-            });
+            }, options.instance);
         }
         assertNoConflictingPackageBroker(observer, path.join(binary, 'ntsrv.exe'), process.pid, true, stage.slotRoot);
         owned = true;

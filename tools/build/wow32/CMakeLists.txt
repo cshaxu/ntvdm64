@@ -184,6 +184,4 @@ include(window-entry-tests.cmake)
 include(creation-tests.cmake)
 include(lifecycle-tasks.cmake)
 
-if(NTVDM_LIFECYCLE_FIXTURES)
-  include(lifecycle-tests.cmake)
-endif()
+include(lifecycle-tests.cmake)

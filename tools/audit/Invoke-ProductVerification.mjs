@@ -1,3 +1,4 @@
+import { runDesktop } from '../../test/integration/win16/desktop.mjs';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { runShellSession, runPair, runRecovery } from '../../test/integration/dos/user-shell.mjs';
 import { finishStageBatch } from '../../test/integration/observation/stage-package.mjs';
@@ -545,14 +546,12 @@ try {
             await lease(() => runRecovery(runtime, binary, observer, out), 'dos-recovery');
         }, stage, { group: true });
         setupGate('win16-desktop', async lease => {
-            await lease(() => node(integration + 'win16/desktop.mjs', [
-                ...sourceArgs, '--window-observer', WindowObserver, '--output-root', report('win16-desktop')
-            ]), 'win16-recovery', 3);
+            await runDesktop(lease, sourceRuntime, observer, WindowObserver, report('win16-desktop'));
             await lease(() => node(integration + 'win16/interop.mjs', [
                 ...sourceArgs, '--output-root', report('win16-interop')
             ]), 'win16-interop');
         }, {group: true});
-        for (const kind of ['media', 'messages', 'dde', 'controls', 'callbacks', 'lfn']) {
+        for (const kind of ['media', 'messages', 'documents', 'dde', 'controls', 'callbacks', 'lfn', 'idle']) {
             const name = 'win16-' + kind;
             if (!schedule.wants(name)) continue;
             const dependsOn = [];
@@ -567,8 +566,9 @@ try {
             const script = kind === 'media' || kind === 'lfn' ? 'files' : 'messages';
             setupGate(name, () => node(integration + 'win16/' + script + '.mjs', [
                 ...sourceArgs, '--output-root', report(name), '--case', kind,
+                ...(kind === 'documents' ? ['--windows-root', systemFile('31', '')] : []),
                 ...(kind === 'dde' ? ['--ddeml-image', systemFile('31', 'SYSTEM/DDEML.DLL')] : [])
-            ]), { width: kind === 'lfn' ? 2 : 1, dependsOn });
+            ]), { width: kind === 'lfn' || kind === 'idle' ? 2 : 1, dependsOn });
         }
 
         await runSetupGates(setupGate, sourceRuntime, prepareTask);

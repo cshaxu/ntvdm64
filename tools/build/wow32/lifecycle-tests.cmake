@@ -1,5 +1,7 @@
-# Consume the build-fixtures.cmd worker receipts. Do not launch a nested worker build.
+# Consume the worker graph once. The unit planner builds these inputs before WOW.
 get_filename_component(lifecycle_worker "${NTVDM_PARENT_IMPORT_LIBRARY}" DIRECTORY)
+file(STRINGS "${lifecycle_worker}/lifecycle-real-inputs.txt" worker_inputs)
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${lifecycle_worker}/lifecycle-real-inputs.txt")
 set(lifecycle_flags "${adapter_cflags} /I \"${NTVDM_REPO}/src/wow32-dll\"")
 set(lifecycle_original_flags "${lifecycle_flags}")
 wow_unit(lifecycle_native_imports "${NTVDM_REPO}/test/integration/wow-class/wow_worker_native_imports.asm" "")
@@ -29,8 +31,6 @@ function(wow_lifecycle_case kind source)
   wow_unit(${fixture} "${NTVDM_REPO}/test/integration/wow-class/${source}" "${lifecycle_flags}")
   set_property(TARGET ${fixture} PROPERTY EXCLUDE_FROM_ALL TRUE)
   set(output "${CMAKE_BINARY_DIR}/lifecycle-${kind}.exe")
-  file(STRINGS "${lifecycle_worker}/lifecycle-real-inputs.txt" worker_inputs)
-  set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${lifecycle_worker}/lifecycle-real-inputs.txt")
   set(lifecycle_direct "$<TARGET_OBJECTS:${fixture}>" ${ARGN})
   set(provider lifecycle_provider)
   list(APPEND lifecycle_direct
