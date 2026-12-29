@@ -111,7 +111,8 @@ export async function modes({ c, logs, boot, version, mode, addon }) {
     const win = file => disk('WINDOWS/' + file);
     const mini = mode === 's-vga';
     const profiles = version === '31' && mode === 's';
-    const selector = mini ? 's' : mode;
+    const paired = version === '30';
+    const selector = paired || mini ? 's' : mode;
     if (mini) {
         assert.equal(version, '31');
         const vga = path.join(process.env.NTVDM_TEMP, 'fixtures/media/pwin32/VGA.DRV');
@@ -131,23 +132,38 @@ export async function modes({ c, logs, boot, version, mode, addon }) {
         batch.push('M31CTX.COM >M31CTX.TXT', 'if not errorlevel 1 echo PASS>>M31CTX.TXT');
     }
     assert(!fs.existsSync(disk('RETURN.TXT')) && !fs.existsSync(disk('BOX.TXT')));
+    if (paired) {
+        assert.equal(mode, 'r-s');
+        assert(!fs.existsSync(disk('REAL.BIN')));
+        batch.push('cd \\windows', 'win /r', 'cd \\windows', 'ren C:\\READY.BIN REAL.BIN',
+            'del C:\\BOOT.BIN', 'copy PROGMAN.INI C:\\REAL.INI >nul',
+            'echo REAL-EXIT', 'pause >nul');
+    }
     batch.push('cd \\windows', 'win /' + selector, 'echo RETURNED>C:\\RETURN.TXT');
     if (profiles) batch.push('cd \\windows', ...restarts(win, addon));
     create(disk('RUN.BAT'), [...batch, 'C:\\END.COM', ''].join('\r\n'));
     await boot('desktop', async ui => {
         ui.send('run.bat\r');
+        if (paired) {
+            await runCheck(ui, version);
+            await ui.until('real mode exit', () => ui.screen().includes('REAL-EXIT'));
+            ui.send('\r');
+        }
         await runCheck(ui, version, mini);
     });
     assert.equal(text(disk('RETURN.TXT')).trim(), 'RETURNED');
     assert(!fs.existsSync(win('WIN386.SWP')));
-    const groups = text(win('PROGMAN.INI'));
-    assert(!groups.includes('\0'));
-    assert.equal(groups.match(/^Group\d+=.*\.GRP\s*$/gim)?.length, version === '30' ? 3 : 4);
+    for (const file of paired ? [disk('REAL.INI'), win('PROGMAN.INI')] : [win('PROGMAN.INI')]) {
+        const groups = text(file);
+        assert(!groups.includes('\0'));
+        assert.equal(groups.match(/^Group\d+=.*\.GRP\s*$/gim)?.length, paired ? 3 : 4);
+    }
+    if (paired) writeJson(path.join(logs, 'real.json'), readReady(disk('REAL.BIN'), 'r'));
     const ready = readReady(disk('READY.BIN'), selector);
     if (profiles) {
         assert.deepEqual(text(disk('M31CTX.TXT')).trim().split(/\r?\n/), ['M31CTX:PRESERVED-ALL-32BIT-GPRS', 'PASS']);
         checkSessions(win, logs, addon);
     }
     if (version === '31') verifyPixels(disk('PIXELS.BIN'), logs, mini ? 'standard-mini-vga' : 'standard-installed', ready.flags);
-    writeJson(path.join(logs, 'result.json'), { version, mode, ...ready });
+    writeJson(path.join(logs, 'result.json'), { version, mode: paired ? selector : mode, ...ready });
 }

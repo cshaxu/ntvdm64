@@ -18,23 +18,22 @@ function executable(ctx, d) {
     d.copy(path.join(path.dirname(ctx.observer), 'mixed-batch-cui.exe'), 'APP.EXE');
 }
 
-async function pinned(ctx, action) {
-    const worker = await pinTestProcess(ctx.observer, runtimeWorkerPid(ctx.observer, ctx.stage),
+async function pinned(ctx, action, pid = runtimeWorkerPid(ctx.observer, ctx.stage)) {
+    const worker = await pinTestProcess(ctx.observer, pid,
         path.join(ctx.bin, 'ntvdm.exe'), ctx.log('worker.txt'));
     try { await action(worker); }
     finally { await worker.close(); }
 }
 
 // The guest polls a redirected sibling. Never write into a mounted disk.
-async function hold(ctx, disk, tag, action, owner = false) {
+async function hold(ctx, disk, tag, action) {
     const { home, launch, enter, waitFor } = ctx;
     const go = home.file('GO.TXT');
     assert(!fs.existsSync(go) && !disk.has('READY') && !disk.has('ACK'));
-    await launch(tag, ['VDMBOOT.COM', disk.root], owner ? 35 : 0, {
-        live: !owner,
+    await launch(tag, ['VDMBOOT.COM', disk.root], 35, {
         async interact(alive) {
             try {
-                if (owner) await enter(alive);
+                await enter(alive);
                 await waitFor(alive, function ready() { return disk.has('READY') && disk.read('READY') === 'YES'; });
                 await action();
                 assert(alive() && !disk.has('ACK'));
@@ -91,7 +90,7 @@ export async function ownership(ctx, peer) {
         assert.equal(Number(runtimeWorkerPid(observer, stage)), proc.pid);
         await peer(other);
         assert.equal(Number(runtimeWorkerPid(observer, stage)), proc.pid);
-    }), true);
+    }));
     check('one');
     const saved = d.file('KEPT/SAVE.BIN');
     assert(!d.has('TEMP'));
@@ -149,45 +148,43 @@ export async function recovery(ctx) {
     const d = volume(ctx, 'RECOVER', 'E');
     executable(ctx, d);
     const receipt = home.file('RUN.TXT');
-    await withTestEventGroup(observer, ['R', 'G', 'D'], async (name, signal) => {
-        d.lines('AUTOEXEC.BAT', '@echo off', 'APP.EXE ' + receipt + ' X hold ' + name, 'END.COM');
-        await launch('loss', ['VDMBOOT.COM', d.root], 1223, {
-            async interact() {
-                try {
-                    assert(waitTestEvent(observer, name, 'R', 15000));
-                    assert.equal(home.read('RUN.TXT'), 'X|bits=64|arg=' + name + '|hook=1');
-                    await pinned(ctx, async proc => {
-                        const stopped = await stopTestPackageProcess(observer, stage, 'worker', proc, log('stop.txt'));
-                        assert.equal(stopped.exit, 0);
-                        assert.equal(await proc.exit(), 1223);
-                    });
-                } finally { await signal('G'); }
-            }
-        });
-        assert(waitTestEvent(observer, name, 'D', 10000));
-        assert.equal(home.read('RUN.TXT').split(/\r?\n/).at(-1), 'GEND:X');
-    });
-    // This same limited-drive disk is the unrestricted DOSONLY control.
-    d.lines('AUTOEXEC.BAT', '@echo off', 'APP.EXE ' + receipt + ' NEXT 37',
-        'if errorlevel 38 goto end', 'if errorlevel 37 echo OK>PASS', ':end', 'END.COM');
-    const pif = home.file('NEXT.PIF');
-    home.copy(path.join(repo, 'test/integration/observation/fixtures/standard-profile.pif'), 'NEXT.PIF');
-    const result = await runOwned(path.join(repo, 'assets/release/PIF.EXE'), ['update', pif,
-        '--directory', home.root, '--program', home.file('VDMBOOT.COM'), '--arguments', d.root, '--close-on-exit'],
-        { stdout: log('pif-update.txt'), timeout: 10000 });
-    assert.equal(result.exit, 0);
-    await launch('pif', [pif], 0);
-    assert.equal(d.read('PASS'), 'OK');
-    assert.equal(home.read('RUN.TXT').split(/\r?\n/).at(-1), 'NEXT|bits=64|arg=|hook=1');
-
-    const c = volume(ctx, 'MIX');
-    c.lines('AUTOEXEC.BAT', '@echo off', 'CHECK.COM', 'if errorlevel 1 goto fail', 'cd ' + home.root,
-        ...barrier(home), 'END.COM', ':fail', 'ABORT.COM');
     await verifyDosWowIsolation({ stage, binary: bin, observer, reader: ctx.reader, evidence: ctx.evidence,
-        prefix: 'mixed' }, ({ dos, wow, frontend, workerPids }) =>
-        hold(ctx, c, 'coexist', () => {
-            const active = workerPids();
-            assert(dos.alive() && wow.alive() && frontend.alive());
-            assert(active.length === 3 && active.includes(dos.pid) && active.includes(wow.pid));
-        }));
+        prefix: 'mixed' }, async ({ dos, wow, frontend, workerPids }) => {
+        await withTestEventGroup(observer, ['R', 'G', 'D'], async (name, signal) => {
+            d.lines('AUTOEXEC.BAT', '@echo off', 'APP.EXE ' + receipt + ' X hold ' + name, 'END.COM');
+            await launch('loss', ['VDMBOOT.COM', d.root], 1223, {
+                live: true,
+                async interact() {
+                    try {
+                        assert(waitTestEvent(observer, name, 'R', 15000));
+                        assert.equal(home.read('RUN.TXT'), 'X|bits=64|arg=' + name + '|hook=1');
+                        assert(dos.alive() && wow.alive() && frontend.alive());
+                        const active = workerPids();
+                        assert(active.length === 3 && active.includes(dos.pid) && active.includes(wow.pid));
+                        const victim = active.find(pid => pid !== dos.pid && pid !== wow.pid);
+                        await pinned(ctx, async proc => {
+                            const stopped = await stopTestPackageProcess(observer, stage, 'worker', proc, log('stop.txt'));
+                            assert.equal(stopped.exit, 0);
+                            assert.equal(await proc.exit(), 1223);
+                        }, victim);
+                    } finally { await signal('G'); }
+                }
+            });
+            assert(waitTestEvent(observer, name, 'D', 10000));
+            assert.equal(home.read('RUN.TXT').split(/\r?\n/).at(-1), 'GEND:X');
+        });
+        assert.deepEqual(new Set(workerPids()), new Set([dos.pid, wow.pid]));
+        // This same limited-drive disk is the unrestricted DOSONLY control.
+        d.lines('AUTOEXEC.BAT', '@echo off', 'APP.EXE ' + receipt + ' NEXT 37',
+            'if errorlevel 38 goto end', 'if errorlevel 37 echo OK>PASS', ':end', 'END.COM');
+        const pif = home.file('NEXT.PIF');
+        home.copy(path.join(repo, 'test/integration/observation/fixtures/standard-profile.pif'), 'NEXT.PIF');
+        const result = await runOwned(path.join(repo, 'assets/release/PIF.EXE'), ['update', pif,
+            '--directory', home.root, '--program', home.file('VDMBOOT.COM'), '--arguments', d.root, '--close-on-exit'],
+            { stdout: log('pif-update.txt'), timeout: 10000 });
+        assert.equal(result.exit, 0);
+        await launch('pif', [pif], 0, { live: true });
+        assert.equal(d.read('PASS'), 'OK');
+        assert.equal(home.read('RUN.TXT').split(/\r?\n/).at(-1), 'NEXT|bits=64|arg=|hook=1');
+    });
 }

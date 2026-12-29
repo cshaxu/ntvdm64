@@ -82,8 +82,7 @@ async function launch({ c, win, dest, patch }, play) {
 
     async function start(ui) {
         ui.send('editors.bat\r');
-        await ui.until('VGA desktop', async () => (await ui.shot('initial')).length >= 640 * 350 * 4);
-        if (auto) return;
+        if (auto) return ui.until('VGA desktop', async () => (await ui.shot('initial')).length >= 640 * 350 * 4);
         await runCheck(ui, version);
         swapBytes = fs.statSync(swap).size;
         assert(swapBytes > 0);

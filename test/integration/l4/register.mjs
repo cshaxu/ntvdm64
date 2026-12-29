@@ -5,7 +5,7 @@ import { dosJourneys } from '../vdmboot/dos-family.mjs';
 import { prepareImage } from './image.mjs';
 
 const systems = [
-    {version:'30', modes:['r','s']},
+    {version:'30', modes:['r-s']},
     {version:'31', modes:['s','s-vga']},
     {version:'32', modes:['s']}
 ];

@@ -55,7 +55,7 @@ export async function verifyEditorFullscreen({ probeRoot, frontend, desktop, pre
     }
     async function click(x,y) {
         // The frontend acknowledges injection before the DOS mouse polls the button.
-        if(send)return send('--mouse',-4096,-4096,0,100,x,y,0,100,0,0,1,100,0,0,0,0);
+        if(send)return send('--mouse',-4096,-4096,0,40,x,y,0,40,0,0,1,55,0,0,0,0);
         const output=prefix+'-mouse-'+(++step)+'.txt', pause=100;
         assert.equal(await invoke(probe,[frontend,desktop,hook,'--mouse',
             -4096,-4096,0,pause,x,y,0,pause,0,0,1,pause,0,0,0,win3?0:pause,output],
