@@ -19,6 +19,7 @@ S11 records [NTDOS integration costs](evidence/t519-s11.md).
 S12 records [WOW integration costs](evidence/t519-s12.md).
 S13 records [tier independence and early Windows](evidence/t519-s13.md).
 S14 records [VDMBOOT journeys](evidence/t519-s14.md).
+S15 records [Windows 9x costs](evidence/t519-s15.md).
 [Integration audit](evidence/t519-s1.md), [registered gates](evidence/t519-s1-gates.md),
 [script inventory](evidence/t519-s1-scripts.md) and [native definitions](evidence/t519-s1-outside.md).
 
