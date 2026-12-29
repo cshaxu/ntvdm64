@@ -5,19 +5,15 @@ import { fixtureOptions, repo, runOwned } from '../../support/fixture-process.mj
 import { ownedDesktop } from '../../support/integration-process.mjs';
 import { withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
 
-const { PackageRoot, Observer, OutputRoot, FullDeadlines, Surface } =
-    fixtureOptions(['PackageRoot', 'Observer', 'OutputRoot', 'FullDeadlines', 'Surface']);
-const out = leaf => path.join(OutputRoot, leaf);
 const build = (...parts) => path.join(repo, 'build/.ninja', ...parts);
 const fixture = (arch, file) => build('fixtures-' + arch, file + '.exe');
 const read = name => fs.readFileSync(name, 'utf8');
-const env = { ...process.env, ...ownedDesktop };
-fs.mkdirSync(OutputRoot);
 
-async function observe(name, image, cwd, args, code = 0, options = env) {
-    const log = out(name + '.txt');
+
+async function observe(observer, output, name, image, cwd, args, code = 0, options = { ...process.env, ...ownedDesktop }) {
+    const log = path.join(output, name + '.txt');
     const start = Date.now();
-    const result = await runOwned(Observer, [image, cwd, log, ...args, '--observation-timeout-ms', '60000'],
+    const result = await runOwned(observer, [image, cwd, log, ...args, '--observation-timeout-ms', '60000'],
         { cwd, env: options, timeout: 90000, stdout: log + '.out', stderr: log + '.err' });
     const record = read(log);
     assert.equal(result.exit, 0, record);
@@ -29,31 +25,39 @@ async function observe(name, image, cwd, args, code = 0, options = env) {
 
 // Compare both producer widths to the Windows console, including split writes,
 // complete frames, native and VGA projection, and byte-exact file/pipe output.
-if (Surface === 'projection') {
-    const report = out('palette');
-    await observe('vt', build('msvc-x64-release/frontend/native-vt-fidelity.exe'), OutputRoot,
-        [report, fixture('x86', 'native-vt-producer'), fixture('x64', 'native-vt-producer')]);
-    for (const suffix of ['', '.x64']) assert.match(read(report + suffix), /^RESULT checks=[1-9]\d* failures=0\r?$/m);
-    // Input return needs a fresh queue after geometry generated resize events.
-    for (const [name, ...args] of [['presentation'], ['return', '--input-return']]) {
-        const receipt = out(name + '.result');
-        await observe(name, build('msvc-x64-release/worker/ntvwm-presentation-test.exe'), OutputRoot,
-            [receipt, ...args, '--dedicated-console']);
-        assert.match(read(receipt), /^NTVWM-PRESENTATION checks=[1-9]\d* failures=0 /m);
+export async function projectTerminal(observer, output, name) {
+    const report = path.join(output, 'palette');
+    if (name === 'vt') {
+        await observe(observer, output, name, build('msvc-x64-release/frontend/native-vt-fidelity.exe'), output,
+            [report, fixture('x86', 'native-vt-producer'), fixture('x64', 'native-vt-producer')]);
+        for (const suffix of ['', '.x64']) assert.match(read(report + suffix), /^RESULT checks=[1-9]\d* failures=0\r?$/m);
+        return;
     }
-} else await bridge();
+    // Geometry and input return require independent Console queues.
+    assert(name === 'presentation' || name === 'return');
+    const receipt = path.join(output, name + '.result');
+    const args = name === 'return' ? ['--input-return'] : [];
+    await observe(observer, output, name, build('msvc-x64-release/worker/ntvwm-presentation-test.exe'), output,
+        [receipt, ...args, '--dedicated-console']);
+    assert.match(read(receipt), /^NTVWM-PRESENTATION checks=[1-9]\d* failures=0 /m);
+}
 
-async function bridge() {
-    assert.equal(Surface, 'bridge');
+if (import.meta.main) {
+    const { PackageRoot, Observer, OutputRoot, FullDeadlines } =
+        fixtureOptions(['PackageRoot', 'Observer', 'OutputRoot', 'FullDeadlines']);
+    fs.mkdirSync(OutputRoot);
+    const out = leaf => path.join(OutputRoot, leaf);
     const peers = ['native-gui-startup-probe', 'frontend-gui-boundary-test', 'broker-frontend-bootstrap-test'];
     const testFiles = peers.map(name => build('msvc-x86-release/worker', name + '.exe'));
+    testFiles.push(build('msvc-x64-release/monitor/monitor-rpc-test.exe'));
     await withPhysicalRuntimeStage(PackageRoot, Observer, async (root, bin) => {
         const image = name => path.join(bin, name + '.exe');
         const launcher = image('run16');
         const gui = image(peers[0]);
+        const env = { ...process.env, ...ownedDesktop };
         const settings = { ...env, PATH: bin + ';' + path.join(env.SystemRoot, 'System32') };
         async function launch(name, args, code, vars = {}, target = launcher) {
-            const log = await observe(name, target, root, args, code, { ...settings, ...vars });
+            const log = await observe(Observer, OutputRoot, name, target, root, args, code, { ...settings, ...vars });
             const screen = read(log + '.console.txt');
             assert.doesNotMatch(screen, /not recognized as an internal|Bad command or filename/i);
             return screen;
@@ -79,7 +83,7 @@ async function bridge() {
         // own result when released. The explicit wait path returns that code.
         const full = FullDeadlines === '1';
         const resident = await launch('survival', [full ? '--survival-full' : '--survival'], 0, {}, gui);
-        assert(resident.includes('PASS GUI-SURVIVAL-EXIT-37') && resident.includes('PASS GUI-RESIDENCY-' + (full ? 'True' : 'False')));
+        assert(resident.includes('PASS GUI-READONLY') && resident.includes('PASS GUI-SURVIVAL-EXIT-37') && resident.includes('PASS GUI-RESIDENCY-' + (full ? 'True' : 'False')));
         assert.match(history, /GUI-RETURN-37/);
         assert.equal(history.match(/GUI-NO-FRONTEND-CAPABILITY/g)?.length, 4);
         const [before, inner, after] = ['BEFORE', 'INNER', 'AFTER'].map(label => {

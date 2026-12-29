@@ -285,17 +285,18 @@ int main(int argc,char **argv)
     BOOL empty=argc==2 && !_stricmp(argv[1],"--empty");
     BOOL tree=argc==2 && !_stricmp(argv[1],"--tree-json");
     BOOL trace=argc==3 && !_stricmp(argv[1],"--trace-json");
+    BOOL gui_check=argc==3 && !_stricmp(argv[1],"--check-gui");
     BOOL node_close=argc==4 && !_stricmp(argv[1],"--close-node");
     BOOL wow_task_close=argc==2 && !_stricmp(argv[1],"--close-wow-task");
     BOOL wow_task_close_index=argc==3 && !_stricmp(argv[1],"--close-wow-task-index");
     ULONG wow_task_index=wow_task_close_index ? strtoul(argv[2],NULL,10) : 0;
-    ULONG selected_category=node_close ? strtoul(argv[2],NULL,10) : COMMON_PROTOCOL_MANAGEMENT_WORKER;
-    BOOL existing=trace || tree || node_close || wow_task_close || wow_task_close_index ||
+    ULONG selected_category=gui_check ? COMMON_PROTOCOL_MANAGEMENT_GUI_TARGET : node_close ? strtoul(argv[2],NULL,10) : COMMON_PROTOCOL_MANAGEMENT_WORKER;
+    BOOL existing=trace || tree || gui_check || node_close || wow_task_close || wow_task_close_index ||
         (argc>=2 && (!_stricmp(argv[1],"--existing") || !_stricmp(argv[1],"--terminate")));
     BOOL terminate=(argc==2 || argc==3) && !_stricmp(argv[1],"--terminate");
-    DWORD selected_pid=node_close ? strtoul(argv[3],NULL,10) : terminate && argc==3 ? strtoul(argv[2],NULL,10) : 0;
+    DWORD selected_pid=gui_check ? strtoul(argv[2],NULL,10) : node_close ? strtoul(argv[3],NULL,10) : terminate && argc==3 ? strtoul(argv[2],NULL,10) : 0;
     ULONG index;
-    if (argc!=1 && !empty && !existing) { fputs("usage: monitor-rpc-test [--empty|--existing|--tree-json|--terminate [pid]|--close-node category pid|--close-wow-task|--close-wow-task-index index]\n",stderr); return 2; }
+    if (argc!=1 && !empty && !existing) { fputs("usage: monitor-rpc-test [--empty|--existing|--tree-json|--terminate [pid]|--check-gui pid|--close-node category pid|--close-wow-task|--close-wow-task-index index]\n",stderr); return 2; }
     CHECK(common_base_srv_broker_rpc_capture_scope(&scope));
     if (!existing) {
         CHECK(!compat_base_image_path("ntsrv.exe",path));
@@ -350,7 +351,7 @@ int main(int argc,char **argv)
                 (unsigned long)entries[index].process_id,(unsigned long)entries[index].task,
                 (unsigned long)entries[index].kind,(unsigned long)entries[index].state,
                 entries[index].image);
-        if (terminate || node_close || wow_task_close || wow_task_close_index) {
+        if (terminate || gui_check || node_close || wow_task_close || wow_task_close_index) {
             ULONG selected=0;
             if(wow_task_close || wow_task_close_index) {
                 ULONG tasks=0; BOOL selected_task=FALSE;
@@ -375,10 +376,17 @@ int main(int argc,char **argv)
                 CHECK(workers==1);
             }
             error=common_rpc_close_management_node(&management,&entries[selected].key);
-            if(error)fprintf(stderr,"TerminateWorker pid=%lu error=%lu\n",
-                (unsigned long)entries[selected].process_id,(unsigned long)error);
-            CHECK(error==ERROR_SUCCESS);
-            puts("PASS: authenticated DTASKMGR RPC accepted selected live node close");
+            if(gui_check) {
+                const DTASKMGR_WORKER *row=&entries[selected];
+                CHECK(!row->actions && !row->depth && !row->parent.instance && !row->parent.category &&
+                      !row->parent.generation && !row->parent.object);
+                CHECK(error==ERROR_NOT_SUPPORTED);
+            } else {
+                if(error)fprintf(stderr,"TerminateWorker pid=%lu error=%lu\n",
+                    (unsigned long)entries[selected].process_id,(unsigned long)error);
+                CHECK(error==ERROR_SUCCESS);
+                puts("PASS: authenticated DTASKMGR RPC accepted selected live node close");
+            }
         }
         MIDL_user_free(entries); RpcBindingFree(&binding); CloseHandle(self);
         puts("PASS: authenticated DTASKMGR RPC sees at least one live worker");

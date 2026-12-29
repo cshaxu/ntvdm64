@@ -134,7 +134,13 @@ static DWORD WINAPI exercise(void *desktop)
     sample(&peers[2],'F'); sample(&peers[3],0); CHECK(peers[3].caret == peers[2].witness.windows['F'-'A']);
     CHECK(compat_wow_join_input(&head,&members[1]));
     CHECK(compat_wow_leave_input(&head,&members[3]));
-    sample(&peers[1],'G');sample(&peers[2],0);
+    /* Both remaining USER queues must dispatch after the middle link
+       changes. A kernel event alone can wake a peer before it pumps. */
+    CHECK(SendMessageTimeoutW(peers[1].witness.windows['E'-'A'],WM_NULL,0,0,SMTO_BLOCK,5000,NULL));
+    CHECK(SendMessageTimeoutW(peers[2].witness.windows['F'-'A'],WM_NULL,0,0,SMTO_BLOCK,5000,NULL));
+    sample(&peers[1],'G');
+    CHECK(peers[1].caret==peers[1].witness.windows['G'-'A']);
+    sample(&peers[2],0);
     CHECK(peers[2].caret==peers[1].witness.windows['G'-'A']);
     CHECK(compat_wow_leave_input(&head,&members[1])&&compat_wow_leave_input(&head,&members[2]));
     CHECK(!head&&attaches-detaches==(fail_native?1:0));

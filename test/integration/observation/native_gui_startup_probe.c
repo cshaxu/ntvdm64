@@ -54,7 +54,7 @@ static BOOL carrier_has_ended(HANDLE target,DWORD pid)
     return ended;
 }
 
-static BOOL observe_gui_survival(PCWSTR image,PCWSTR launcher,BOOL full,BOOL management)
+static BOOL observe_gui_survival(PCWSTR image,PCWSTR launcher,BOOL full)
 {
     WCHAR stem[64],name[128],line[MAX_PATH*2+128],actual[MAX_PATH];
     STARTUPINFOW startup={.cb=sizeof(startup),.dwFlags=STARTF_USESHOWWINDOW,.wShowWindow=SW_HIDE};
@@ -74,7 +74,7 @@ static BOOL observe_gui_survival(PCWSTR image,PCWSTR launcher,BOOL full,BOOL man
     if(!map || GetLastError()==ERROR_ALREADY_EXISTS)goto cleanup;
     pid=MapViewOfFile(map,FILE_MAP_READ,0,0,sizeof(*pid));
     if(!pid)goto cleanup;
-    for(unsigned iteration=0;iteration<(management?1u:2u);++iteration){
+    for(unsigned iteration=0;iteration<2;++iteration){
         if(!ResetEvent(ready) || !ResetEvent(release) ||
            swprintf_s(line,ARRAYSIZE(line),L"\"%ls\" --id=%lu \"%ls\" %ls",launcher,GetCurrentProcessId(),image,stem)<0 ||
            !CreateProcessW(launcher,line,NULL,NULL,FALSE,0,NULL,NULL,&startup,&launch))goto cleanup;
@@ -86,6 +86,17 @@ static BOOL observe_gui_survival(PCWSTR image,PCWSTR launcher,BOOL full,BOOL man
         chars=ARRAYSIZE(actual);
         if(!target || !QueryFullProcessImageNameW(target,0,actual,&chars) || _wcsicmp(actual,image) ||
            !carrier_has_ended(target,*pid))goto cleanup;
+        if(!iteration){
+            WCHAR monitor[MAX_PATH];
+            CloseHandle(launch.hProcess);
+            launch.hProcess=NULL;
+            if(compat_base_image_path("monitor-rpc-test.exe",monitor) ||
+               swprintf_s(line,ARRAYSIZE(line),L"\"%ls\" --check-gui %lu --id=%lu",monitor,*pid,GetCurrentProcessId())<0 ||
+               !CreateProcessW(monitor,line,NULL,NULL,FALSE,CREATE_NO_WINDOW,NULL,NULL,&startup,&launch))goto cleanup;
+            CloseHandle(launch.hThread);
+            if(WaitForSingleObject(launch.hProcess,18000)!=WAIT_OBJECT_0 ||
+               !GetExitCodeProcess(launch.hProcess,&code) || code)goto cleanup;
+        }
         if(WaitForSingleObject(target,full && !iteration?11000:0)!=WAIT_TIMEOUT ||
            !SetEvent(release) || WaitForSingleObject(target,10000)!=WAIT_OBJECT_0 ||
            !GetExitCodeProcess(target,&code) || code!=37)goto cleanup;
@@ -107,15 +118,15 @@ cleanup:
 static int run_survival_control(PCWSTR option)
 {
     WCHAR image[MAX_PATH],launcher[MAX_PATH];
-    BOOL full=!wcscmp(option,L"--survival-full"),management=!wcscmp(option,L"--survival-management");
+    BOOL full=!wcscmp(option,L"--survival-full");
     const char *marker;
     HANDLE output;
     DWORD written,bytes;
     if(!GetModuleFileNameW(NULL,image,ARRAYSIZE(image)))return 106;
-    if(compat_base_image_path("run16.exe",launcher) || !observe_gui_survival(image,launcher,full,management))return 107;
-    marker=management?"PASS GUI-ONLY-MANAGEMENT-CLOSE\r\n":full?
-        "PASS GUI-SURVIVAL-EXIT-37\r\nPASS GUI-RESIDENCY-True\r\n":
-        "PASS GUI-SURVIVAL-EXIT-37\r\nPASS GUI-RESIDENCY-False\r\n";
+    if(compat_base_image_path("run16.exe",launcher) || !observe_gui_survival(image,launcher,full))return 107;
+    marker=full?
+        "PASS GUI-READONLY\r\nPASS GUI-SURVIVAL-EXIT-37\r\nPASS GUI-RESIDENCY-True\r\n":
+        "PASS GUI-READONLY\r\nPASS GUI-SURVIVAL-EXIT-37\r\nPASS GUI-RESIDENCY-False\r\n";
     if(!AttachConsole(ATTACH_PARENT_PROCESS) && GetLastError()!=ERROR_ACCESS_DENIED)return 108;
     output=GetStdHandle(STD_OUTPUT_HANDLE);
     bytes=(DWORD)strlen(marker);
@@ -124,8 +135,7 @@ static int run_survival_control(PCWSTR option)
 
 static int run_probe(PWSTR command)
 {
-    if(command && (!wcscmp(command,L"--survival") || !wcscmp(command,L"--survival-full") ||
-       !wcscmp(command,L"--survival-management")))return run_survival_control(command);
+    if(command && (!wcscmp(command,L"--survival") || !wcscmp(command,L"--survival-full")))return run_survival_control(command);
     if(command && !wcsncmp(command,L"--mark ",7)) {
         static const char marker[]="S9-GUI-TARGET-EXECUTED";
         HANDLE file=CreateFileW(command+7,GENERIC_WRITE,0,NULL,CREATE_NEW,FILE_ATTRIBUTE_NORMAL,NULL);

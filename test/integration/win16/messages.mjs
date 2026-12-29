@@ -99,7 +99,11 @@ function task(file, receiver, mask) {
     const phases = receiver ? [0, 5, 6] : mask === 1542 ? [0, 1, 2, 3] : [0, 1, 2, 3, 4, 6];
     const bytes = fs.readFileSync(file(receiver ? 'MSGRECV.BIN' : 'MSGSEND.BIN'));
     const stride = 4 + count * 2;
-    assert.equal(bytes.length, stride * phases.length);
+    if (bytes.length !== stride * phases.length) {
+        const records = Array.from({length: Math.floor(bytes.length / stride)}, (_, i) =>
+            words(bytes, i * stride + 4, 3).map(value => value.toString(16)).join('/'));
+        assert.fail(`mask=${mask} receiver=${receiver} bytes=${bytes.length}/${stride * phases.length} role/phase/error=${records}`);
+    }
     const rows = phases.map((phase, i) => {
         const offset = stride * i;
         assert.equal(bytes.toString('ascii', offset, offset + 4), signature);

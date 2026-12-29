@@ -54,11 +54,13 @@ async function runRecovery(root, bin, observer, out) {
 
 if (import.meta.main) {
     const { PackageRoot, Observer, OutputRoot, Surface } = fixtureOptions(['PackageRoot', 'Observer', 'OutputRoot', 'Surface']);
-    assert(['window', 'console', 'recovery'].includes(Surface));
+    assert(['window', 'console'].includes(Surface));
     fs.mkdirSync(OutputRoot);
-    const session = Surface === 'recovery' ? runRecovery : runShellSession;
     await withPhysicalRuntimeStage(PackageRoot, Observer,
-        (root, bin) => session(root, bin, Observer, OutputRoot, Surface),
+        async (root, bin) => {
+            await runShellSession(root, bin, Observer, OutputRoot, Surface);
+            if (Surface === 'console') await runRecovery(root, bin, Observer, OutputRoot);
+        },
         { retireOwnedUsers: true });
 }
 

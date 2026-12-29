@@ -3,8 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { runOwned } from '../../support/fixture-process.mjs';
-import { unitProductRoot } from '../../support/unit/unit-targets.mjs';
-import { waitTestEvent, withObserverController, withTestEventGroup } from '../observation/test-input-event.mjs';
+import { withObserverController } from '../observation/test-input-event.mjs';
 import { privateDesktop } from '../../support/integration-process.mjs';
 import { assertNoConflictingPackageBroker } from '../observation/runtime-package.mjs';
 import { pinTestProcess, stopTestPackageProcess } from '../observation/pinned-test-process.mjs';
@@ -84,13 +83,10 @@ export async function recoverDesktop({cwd, bin, observer, tool, out, env, sessio
         assert.fail('Missing owned live subtree for ' + client.report);
     }
 
-    async function manage(id, command, args = [], refused = false) {
+    async function manage(id, command, args = []) {
         const capture = {};
         const result = await runOwned(monitor, [command, ...args.map(String), '--id=' + id], {...options, capture, timeout: 18000});
-        if (refused) {
-            assert.notEqual(result.exit, 0);
-            assert.match(capture.stderr, new RegExp('^TerminateWorker pid=' + args[1] + ' error=50\\r?$', 'm'));
-        } else assert.equal(result.exit, 0, command + ' ' + capture.stderr + capture.stdout);
+        assert.equal(result.exit, 0, command + ' ' + capture.stderr + capture.stdout);
         return capture.stdout;
     }
     const snapshot = async () => JSON.parse(await manage(instance, '--tree-json'));
@@ -106,26 +102,8 @@ export async function recoverDesktop({cwd, bin, observer, tool, out, env, sessio
         assert.fail('Expected live projection for ' + client.report);
     }
 
-    // Each short-lived sibling uses the slot later occupied by the carrier.
-    // A GUI is read-only, a DOS root is closable, and the mixed tree survives both operations.
-    async function siblings() {
-        await withTestEventGroup(observer, ['ready', 'release'], async (group, signal) => {
-            const gui = path.resolve(unitProductRoot('x86'), 'worker', 'native-gui-startup-probe.exe');
-            const client = launch('gui', [gui, group.slice('Local\\'.length)]);
-            let pin;
-            try {
-                await returned(client, 0);
-                assert(waitTestEvent(observer, group, 'ready', 12000));
-                const {row} = await projected(client, r => r.category === 4);
-                assert(row.depth === 0 && row.actions === 0 && /^0+:0:0:0+$/.test(row.parent));
-                pin = await pinTestProcess(observer, row.pid, gui, report('gui-pin'));
-                await manage(instance, '--close-node', [4, row.pid], true);
-                assert(pin.alive());
-            } finally {
-                await signal('release');
-                if (pin) try { assert.equal(await pin.exit(), 37); } finally { await pin.close(); }
-            }
-        });
+    // Closing the DOS root must not retire the same service's live WOW worker.
+    async function closeDosPeer() {
         const dos = launch('dos', [path.join(bin, 'COMMAND.COM')]);
         const {rows, row} = await projected(dos, r => r.category === 2 && r.kind === 0 && r.depth === 1);
         const root = rows.find(r => r.category === 1 && r.key === row.parent);
@@ -158,7 +136,7 @@ export async function recoverDesktop({cwd, bin, observer, tool, out, env, sessio
         const wow = launch('wow', mine);
         const initial = await tree(wow, false);
         assert.notEqual(initial.worker.pid, session.worker);
-        const ready = await Promise.allSettled([siblings(), drive(wow, initial.worker, false)]);
+        const ready = await Promise.allSettled([closeDosPeer(), drive(wow, initial.worker, false)]);
         for (const step of ready) if (step.status === 'rejected') throw step.reason;
         // The finite child is only a live descendant. Never wait for its natural timeout.
         const native = launch('native', [system('cmd'), '/d', '/c', 'ping -n 30 127.0.0.1 >nul']);
