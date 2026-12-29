@@ -73,9 +73,10 @@ function restarts(win, addon) {
                 bytes.write(folder, at + prefix.indexOf('PATCH'), 'ascii');
             create(win(folder + file), bytes);
         }
-        commands.push('copy ' + folder + '.INI WIN.INI >nul', 'type nul >PROGMAN.INI', 'win /' + mode,
-            'cd \\windows',
-            'copy PROGMAN.INI ' + folder + ' >nul', 'echo RETURNED>' + folder + '\\EXIT.TXT');
+        commands.push('copy ' + folder + '.INI WIN.INI >nul', 'type nul >PROGMAN.INI',
+            'echo START>' + folder + '\\START.TXT', 'win /' + mode,
+            'echo RETURNED>C:\\WINDOWS\\' + folder + '\\EXIT.TXT', 'cd \\windows',
+            'copy PROGMAN.INI ' + folder + ' >nul');
     }
     return [...commands, 'copy GROUPS.SAV PROGMAN.INI >nul', 'copy WINDOWS.SAV WIN.INI >nul'];
 }
@@ -192,7 +193,11 @@ export async function modes({ c, logs, boot, version, mode, addon, chain=false }
             const groups = disk(modeName + '.INI');
             await ui.until(marker, () => fs.existsSync(groups) && ui.screen().includes(marker));
             checkpoint('mini return');
-            ui.send('\r');
+            if (profiles) {
+                // Keep the same Window across the four subsequent boots.
+                await ui.selectWindow(frame => frame.includes(marker));
+                await ui.tap(28, 131073);
+            } else ui.send('\r');
         }
         await runCheck(ui, version);
         checkpoint('installed File Run');
@@ -226,6 +231,7 @@ export async function modes({ c, logs, boot, version, mode, addon, chain=false }
             mark('installed', fs.statSync(disk('RETURN.TXT')).birthtimeMs);
             for (const [task, folder] of sessions) {
                 const created = file => fs.statSync(win(folder + '/' + file)).birthtimeMs;
+                mark(folder + ' prepare', created('START.TXT'));
                 mark(folder + ' boot', created('BOOT.BIN'));
                 mark(folder + ' probe', created(task === 'PROFILE' ? 'APITEST.BIN' : 'DDE.BIN'));
                 mark(folder + ' exit', created('EXIT.TXT'));

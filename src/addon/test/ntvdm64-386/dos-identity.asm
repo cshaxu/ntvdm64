@@ -880,7 +880,23 @@ jne .peer
 %ifdef DIRECTORY_PAIR
 change_directory
 %endif
+%ifdef CHAIN_EDITORS
+; Publish only a closed, complete identity. B can run between CREATE and WRITE.
+push ds
+pop es
+mov si, pair_ready
+mov di, pair_temp
+cld
+.copy_name:
+lodsb
+stosb
+test al, al
+jnz .copy_name
+mov byte [di-2], 0x24 ; PAIR.KE$
+mov dx, pair_temp
+%else
 mov dx, pair_ready
+%endif
 xor cx, cx
 mov ah, 0x3c
 int 0x21
@@ -896,6 +912,15 @@ jne .pair_error
 mov ah, 0x3e
 int 0x21
 jc .pair_error
+%ifdef CHAIN_EDITORS
+push ds
+pop es
+mov dx, pair_temp
+mov di, pair_ready
+mov ah, 0x56
+int 0x21
+jc .pair_error
+%endif
 mov ax, 2
 call far [api]
 jc .pair_error
@@ -1726,6 +1751,9 @@ output: db '@VM_IDENTITY_RESULT@',0
 times 128-($-output) db 0
 pair_ready: db '@VM_PAIR_READY@',0
 times 128-($-pair_ready) db 0
+%ifdef CHAIN_EDITORS
+pair_temp: times 128 db 0
+%endif
 %ifdef WIN95_ORDERED_PROOF
 peer_result_path: db '@VM_A_RESULT@',0
 times 128-($-peer_result_path) db 0

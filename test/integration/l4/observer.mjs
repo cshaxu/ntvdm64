@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
+import { runOwned } from '../../support/fixture-process.mjs';
 import { execFileSync } from '../../support/integration-process.mjs';
 import { withObserverController } from '../observation/test-input-event.mjs';
 import { windowRecords, withWindowInput } from '../observation/window-input.mjs';
@@ -64,6 +65,19 @@ export async function observeWin3({observer,frontendPid,getDesktop,done,phase,lo
     await withWindowInput(bin,pid,desktop,name(phase+'-events'),(submit,readFrame)=>
         withObserverController(camera,[pid,desktop,surface,'--batch'],async capture=>{
             const input=windowRecords(submit);
+            async function selectWindow(matches) {
+                const tools = path.join(bin, 'mouse-tools');
+                for (const down of [1, 0]) {
+                    const record = name('select-' + down + '.txt');
+                    const key = await runOwned(path.join(tools, 'probe.exe'), [pid, desktop,
+                        path.join(tools, 'mouse-hook.dll'), '--console-key', 23, 73, down, 3, record].map(String),
+                        { stdout: record + '.out', timeout: 10000 });
+                    assert.equal(key.exit, 0);
+                }
+                const frame = name('windowed-prompt.txt');
+                await until('windowed DOS screen', async () => await readFrame(frame) === 0 &&
+                    matches(fs.readFileSync(frame, 'latin1')));
+            }
             async function shot(label) {
                 const dest=name(label+'.bmp');
                 assert.equal(path.dirname(dest),logs);
@@ -73,7 +87,7 @@ export async function observeWin3({observer,frontendPid,getDesktop,done,phase,lo
                 return fs.readFileSync(dest);
             }
             try {
-                await action({until,send,command,screen:consoleOp,shot,input,pid,desktop,readFrame,...keyboard(input)});
+                await action({until,send,command,screen:consoleOp,shot,input,selectWindow,...keyboard(input)});
                 if(exercise) await exercise(pid,input,async label=>{
                     assert((await shot(label)).length,label);
                     return name(label+'.bmp');
