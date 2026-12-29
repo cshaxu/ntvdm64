@@ -96,6 +96,7 @@ static BOOL CALLBACK find_dialog(HWND window, LPARAM unused)
     GetWindowThreadProcessId(window, &pid);
     if (pid != owner_pid || !IsWindowVisible(window) || window == main_window ||
         !GetClassNameW(window, cls, ARRAYSIZE(cls)) || wcscmp(cls, L"#32770")) return TRUE;
+    if (GetWindowThreadProcessId(window,NULL) != GetWindowThreadProcessId(main_window,NULL)) return TRUE;
     dialog_window = window;
     return FALSE;
 }
@@ -202,7 +203,9 @@ int main(int argc, char **argv)
         do { dialog_window=NULL; EnumDesktopWindows(desktop, find_dialog, 0); if(dialog_window) break; Sleep(25); }
         while (GetTickCount64()<until && WaitForSingleObject(process,0)==WAIT_TIMEOUT);
         if (!dialog_window) {
-            puts("FAIL dialog not observed");
+            puts("dialog not observed");
+            printf("responsive=%d\n",!!SendMessageTimeoutW(main_window,WM_NULL,0,0,SMTO_ABORTIFHUNG,2000,&reply));
+            EnumChildWindows(main_window,report_child,0);
             report_process_state(process);
             EnumDesktopWindows(desktop, report_owned_window, 0);
             report_stalled_worker(owner_pid);

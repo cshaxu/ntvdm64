@@ -1,7 +1,25 @@
-// Offline only. Never use timing records to decide which tests passed.
+// Timing qualification is separate from functional test outcomes.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+
+// Standalone qualification uses CMD's local clock (hundredths) and the
+// queue-ready timestamp. A run may cross midnight.
+export function tierBudgets(clock, ready, checkpoint, tiers = {}) {
+    const match = /^\s*(\d{1,2}):(\d\d):(\d\d)[.,](\d\d)$/.exec(clock);
+    assert(match && Number.isSafeInteger(ready), 'Missing test entry or queue timestamp');
+    const [, h, m, s, cs] = match.map(Number);
+    const start = new Date(ready);
+    start.setHours(h, m, s, cs * 10);
+    if (start.getTime() > ready) start.setDate(start.getDate() - 1);
+    const measured = { base: ready - start.getTime() };
+    if (checkpoint || tiers.L0) measured.L0 = checkpoint?.elapsedMs;
+    for (const tier of ['L1', 'L2']) if (tiers[tier]) measured[tier] = tiers[tier].ActiveMs;
+    const limits = { base: 4000, L0: 25000, L1: 10000, L2: 20000 };
+    const failed = Object.keys(measured).filter(key =>
+        !Number.isSafeInteger(measured[key]) || measured[key] < 0 || measured[key] > limits[key]);
+    return { measured, limits, failed };
+}
 
 function duration(value) {
     assert(Number.isSafeInteger(value) && value >= 0, 'Invalid timing value ' + value);

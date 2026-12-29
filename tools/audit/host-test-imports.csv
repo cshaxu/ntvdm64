@@ -47,7 +47,6 @@ test/integration/native-console/ntvwm_carrier_guard_test.c,src/ntvwm-exe/console
 test/integration/native-console/ntvwm_close_priority_test.c,src/ntvwm-exe/main.c,white-box implementation
 test/integration/native-console/ntvwm_close_test.c,src/ntvwm-exe/console_state.h,component integration
 test/integration/native-console/ntvwm_console_state_test.c,src/ntvwm-exe/console_state.h,component integration
-test/integration/native-console/ntvwm_execution_lifetime_test.c,src/ntvwm-exe/execution.h,component integration
 test/integration/native-console/ntvwm_modern_edit_mouse_test.c,src/ntvwm-exe/console_state.h,component integration
 test/integration/native-console/ntvwm_native_colour_probe.c,src/ntvwm-exe/native_text.h,component integration
 test/integration/native-console/ntvwm_palette_geometry_test.c,src/ntvwm-exe/console_state.c,white-box implementation

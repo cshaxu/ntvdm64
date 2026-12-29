@@ -4,7 +4,6 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import '../../support/integration-desktop.mjs';
-import { privateDesktop } from '../../support/integration-process.mjs';
 import { checkGuestDirectory } from '../../support/output-path.mjs';
 import { hashFile, runOwned } from '../../support/fixture-process.mjs';
 import { withMineObserver } from '../observation/wow-mine-session.mjs';
@@ -90,31 +89,31 @@ export async function documents({stage, bin, observer, out, tool, windows}) {
         const text = fs.readFileSync(report, 'utf8');
         if (result.exit) {
             const thread = text.match(/thread=(\d+)/)?.[1];
-            const stack = text.split('stalled-thread=' + thread + ' ')[1]?.split('stalled-thread=')[0];
-            const frames = stack?.match(/fault-module=\S+ .*?rva=\w+/g)?.slice(0, 9);
-            console.error('Error ' + mode, frames?.join(' ').replace(/base=.*?rva=/g, '+'));
+            const stacks = text.split('stalled-thread=').slice(1).map(part => {
+                const frames = Array.from(part.matchAll(/fault-module=(\S+) .*?rva=([a-f0-9]+)/gi), m => m[1].split('.')[0]+':'+m[2]);
+                return part.split(' ')[0] + '=' + frames.filter(x => /ntvdm|wow32/i.test(x)).join(',');
+            });
+            console.error('FAIL ' + mode, thread, stacks.filter(x=>!x.endsWith('=')).join(' '),text.split(/\r?\n/).filter(x=>/^(initial|child|responsive|dialog|command-state)/.test(x)).join(' '));
         }
         assert.equal(result.exit, 0, mode + ' ' + text.split(/\r?\n/).filter(v => !v.includes('visible=0')).join(' ').slice(0, 440));
         const hits = [...text.matchAll(/^PASS menu dialog and parent recovery\r?$/gm)];
         assert.equal(hits.length, 1);
+        if (mode === 'progman') {
+            assert.match(text, /^main-title=Program Manager /m);
+            assert.match(text, /^dialog hwnd=\S+ title=(?:Program Group Properties|New Program Object)\r?$/m);
+        }
         if (mode === 'calc-arithmetic') {
             const half = text.search(/^PASS calculator 1\/2 = 0\.5\r?$/m);
             assert(half >= 0 && half < hits[0].index);
         }
     }
 
-    // The shell owns its desktop. Exit before opening the document VM.
-    await withMineObserver(observer, stage, bin, out('progman-launcher.txt'),
-        {env: {...env, ...privateDesktop}, ownedJob: true,
-            target: file('PROGMAN.EXE'), timeout: 90000},
-        ({worker, desktop}) => menu(worker, 'progman', desktop));
-
     await withMineObserver(observer, stage, bin, out('calc-launcher.txt'),
         { env, inheritedDesktop: true, target: file('CALC.EXE'), timeout: 180000 }, async ({ worker, launcherExited }) => {
         await menu(worker, 'calc', '-', true);
-        for (const stem of [...assembly, 'NOTEPAD']) {
+        for (const stem of ['PROGMAN', ...assembly, 'NOTEPAD']) {
             const begin = performance.now();
-            const interactive = stem === 'NOTEPAD';
+            const interactive = stem === 'NOTEPAD' || stem === 'PROGMAN';
             const launcher = path.join(bin, 'run16.exe');
             const receipt = out(stem + '.launch');
             const args = ['--wait', file(stem + '.EXE')];
@@ -124,7 +123,7 @@ export async function documents({stage, bin, observer, out, tool, windows}) {
                 { cwd: work, env, signal: stop.signal, stdout: out(stem + '.out'), stderr: out(stem + '.err'), timeout: 95000 });
             let launch;
             try {
-                [launch] = await Promise.all([job, interactive && menu(worker, 'notepad')]);
+                [launch] = await Promise.all([job, interactive && menu(worker, stem.toLowerCase())]);
             } finally {
                 stop.abort();
                 await Promise.allSettled([job]);

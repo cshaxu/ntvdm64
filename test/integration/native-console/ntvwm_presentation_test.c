@@ -816,11 +816,13 @@ done:
 }
 int wmain(int argc,WCHAR **argv)
 {
-    unsigned mode;BOOL capture_only;
+    unsigned mode;
     if((argc!=2 && argc!=3) || _wfopen_s(&log_file,argv[1],L"wx"))return 2;
     setvbuf(log_file,NULL,_IONBF,0);
-    capture_only=argc==3 && !wcscmp(argv[2],L"--capture-only");
-    if(!capture_only) {
+    if(argc==3) {
+        if(wcscmp(argv[2],L"--input-return"))return 2;
+        run_case(16);
+    } else {
     {
         compat_console_io_input wire={0},saved;INPUT_RECORD record;
         compat_console_frame_mouse_input frame;
@@ -868,42 +870,6 @@ int wmain(int argc,WCHAR **argv)
         CHECK(GetHandleInformation(borrowed,&flags));
         CloseHandle(borrowed);
     }
-    }
-    if(capture_only) {
-        /* Background verification has no inherited terminal Console. The
-         * capture contract needs a private real buffer, not a mocked screen. */
-        if(!GetConsoleWindow()) {
-            /* ConPTY has Console handles but no HWND; detach it before
-             * allocating the isolated buffer used by this observer. */
-            CHECK(FreeConsole());
-            CHECK(AllocConsole());
-            ShowWindow(GetConsoleWindow(),SW_HIDE);
-        }
-        /* Keep the idle-sample contract runnable without unrelated input
-         * geometry cases. It still uses the production named-pipe peer and
-         * a real Console screen buffer. */
-        run_case(6);
-    } else if(argc==3) {
-        HANDLE input;
-        /* Run on an observer-owned private desktop. A real, otherwise empty
-         * Console is required: the production member guard must not be mocked. */
-        if(!wcscmp(argv[2],L"--title-not-ready")) {
-            /* Keep S14's rejected-publication witness independent from the
-             * historical multi-mode geometry fixture. */
-            run_case(21);
-        } else if(wcscmp(argv[2],L"--input-return"))return 2;
-        else {
-        CHECK(FreeConsole());CHECK(AllocConsole());
-        ShowWindow(GetConsoleWindow(),SW_HIDE);
-        /* AllocConsole can retain inherited STARTF_USESTDHANDLES values. */
-        input=CreateFileW(L"CONIN$",GENERIC_READ|GENERIC_WRITE,
-            FILE_SHARE_READ|FILE_SHARE_WRITE,NULL,OPEN_EXISTING,0,NULL);
-        CHECK(input!=INVALID_HANDLE_VALUE);
-        CHECK(SetStdHandle(STD_INPUT_HANDLE,input));
-        run_case(16);
-        if(input!=INVALID_HANDLE_VALUE)CloseHandle(input);
-        }
-    } else {
         /* The geometry cases generate asynchronous WINDOW_BUFFER_SIZE_EVENTs.
          * Verify exact injected-input order before changing Console geometry;
          * do not weaken the queue-count assertions or wait out the event. */

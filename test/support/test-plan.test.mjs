@@ -593,3 +593,11 @@ test('CTest selection binds owner and command, parallel JUnit must cover exact r
     for (const element of ['failure', 'error', 'skipped'])
         assert(!read(xml.replace('<system-out/>', '<' + element + '/>'))[0].passed);
 });
+
+test('a waiting wide request cannot be starved by repeated backfill', async () => {
+    const order = [];
+    const task = (id, slots) => ({ id, tier: 'L2', slots, run() { order.push(id); } });
+    await runGatePlan([task('owner', 2), task('wide', 3), task('first', 1),
+        task('second', 1), task('third', 1)]);
+    assert.deepEqual(order, ['owner', 'first', 'wide', 'second', 'third']);
+});

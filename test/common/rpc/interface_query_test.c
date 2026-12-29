@@ -14,6 +14,31 @@ void *__RPC_USER MIDL_user_allocate(size_t bytes)
 {void *ptr=malloc(bytes);if(ptr)InterlockedIncrement(&common_rpc_test_allocations);return ptr;}
 void __RPC_USER MIDL_user_free(void *ptr)
 {if(ptr){InterlockedDecrement(&common_rpc_test_allocations);free(ptr);}}
+/* RPCRT4 also owns server and thread-pool handles in this process.
+ * Observe only the real completion events owned by the client. */
+static HANDLE common_rpc_test_event;
+static unsigned common_rpc_test_created;
+static HANDLE common_rpc_test_create(LPSECURITY_ATTRIBUTES sa,BOOL manual,BOOL initial,LPCWSTR name)
+{
+    COMMON_RPC_TEST_CHECK(!common_rpc_test_event);
+    common_rpc_test_event=CreateEventW(sa,manual,initial,name);
+    if(common_rpc_test_event)++common_rpc_test_created;
+    return common_rpc_test_event;
+}
+static BOOL common_rpc_test_close(HANDLE event)
+{
+    COMMON_RPC_TEST_CHECK(event && event==common_rpc_test_event);
+    BOOL closed=CloseHandle(event);
+    COMMON_RPC_TEST_CHECK(closed);
+    if(closed)common_rpc_test_event=NULL;
+    return closed;
+}
+#define CreateEventW common_rpc_test_create
+#define CloseHandle common_rpc_test_close
+#include "common/rpc/interface_query.c"
+#undef CloseHandle
+#undef CreateEventW
+
 static int RPC_ENTRY common_rpc_test_authorize(RPC_BINDING_HANDLE binding,unsigned long op,RPC_STATUS *status)
 {
     LONG action=InterlockedCompareExchange(&common_rpc_test_mode,0,0);
@@ -29,7 +54,7 @@ int main(void)
     RPC_BINDING_HANDLE binding=NULL;
     RPC_WSTR text=NULL;
     WCHAR endpoint[80];
-    DWORD error,handles_before=0,handles_after=0,index;
+    DWORD error,before,index;
     ULONGLONG start,elapsed;
     common_rpc_test_release=CreateEventW(NULL,TRUE,FALSE,NULL);
     if(!common_rpc_test_release)return 1;
@@ -62,16 +87,17 @@ int main(void)
     COMMON_RPC_TEST_CHECK(common_rpc_classify_interface(binding,&expected,GetTickCount64()-1)==ERROR_TIMEOUT);
     COMMON_RPC_TEST_CHECK((DWORD)InterlockedCompareExchange(&common_rpc_test_calls,0,0)==index);
     InterlockedExchange(&common_rpc_test_mode,0);
-    GetProcessHandleCount(GetCurrentProcess(),&handles_before);
-    for(index=0;index<16;++index)
+    before=common_rpc_test_created;
+    for(index=0;index<16;++index){
         COMMON_RPC_TEST_CHECK(common_rpc_classify_interface(binding,&expected,GetTickCount64()+10000)==ERROR_REVISION_MISMATCH);
-    GetProcessHandleCount(GetCurrentProcess(),&handles_after);
-    COMMON_RPC_TEST_CHECK(handles_before==handles_after);
+        COMMON_RPC_TEST_CHECK(!common_rpc_test_event && !common_rpc_test_allocations);
+    }
+    COMMON_RPC_TEST_CHECK(common_rpc_test_created-before==16);
     InterlockedExchange(&common_rpc_test_mode,2);start=GetTickCount64();
     /* Exercise two disjoint client budgets against the same blocked RPC. */
     COMMON_RPC_TEST_CHECK(common_rpc_classify_interface(binding,&expected,start+800)==ERROR_TIMEOUT);
     elapsed=GetTickCount64()-start;COMMON_RPC_TEST_CHECK(elapsed>=750 && elapsed<1800);
-    printf("deadline elapsed=%llu handles-before=%lu after=%lu\n",elapsed,handles_before,handles_after);
+    printf("deadline elapsed=%llu\n",elapsed);
     InterlockedExchange(&common_rpc_test_mode,0);
     COMMON_RPC_TEST_CHECK(SetEvent(common_rpc_test_release));
     COMMON_RPC_TEST_CHECK(RpcServerUnregisterIf(&iface,NULL,TRUE)==RPC_S_OK);
@@ -85,6 +111,7 @@ int main(void)
     printf("remaining-budget elapsed=%llu\n",elapsed);
 done:
     COMMON_RPC_TEST_CHECK(SetEvent(common_rpc_test_release));
+    COMMON_RPC_TEST_CHECK(!common_rpc_test_event);
     if(binding)RpcBindingFree(&binding);
     RpcMgmtStopServerListening(NULL);RpcMgmtWaitServerListen();
     RpcServerUnregisterIf(NULL,NULL,TRUE);

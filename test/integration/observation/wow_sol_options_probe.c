@@ -4,6 +4,7 @@
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include "observer-desktop.h"
+#include "window_signature.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -278,10 +279,12 @@ static int run_private_probe(const char *runtime, DWORD instance, DWORD worker, 
         printf("SOL options: no owned Solitaire window launcher=%lu\n", code);
         result = 22;
     } else {
-        WCHAR caption[128];
-        if (!GetWindowTextW(game_window, caption, ARRAYSIZE(caption)) ||
+        WCHAR name[64], caption[128];
+        if (!GetClassNameW(game_window, name, ARRAYSIZE(name)) ||
+            !GetWindowTextW(game_window, caption, ARRAYSIZE(caption)) ||
             wcscmp(caption, L"Solitaire")) result = 23;
         else {
+            window_signature(game_window, name, caption);
             printf("Solitaire ready pid=%lu hwnd=%p\n", owner_pid, game_window);
             result = play_sol(owner_pid, desktop, prefix);
         }

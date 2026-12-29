@@ -1000,8 +1000,14 @@ const profiles = {
     'ntmon-layout-logic': {
         unitComponent: 'ntmon-exe', arches: ['x86', 'x64'],
         productGraph: {x86: 'worker', x64: 'monitor'}, target: 'monitor-layout-test.exe',
-        cases: [one('monitor-layout-test', ['PASS monitor logic'], {
+        cases: [one('monitor-layout-test', ['PASS monitor logic','PASS monitor input-mode restoration cases=6 ESC/read-failure/wait-failure'], {
             args: () => ['--logic'], source: 'test/ntmon-exe/monitor_layout_test.c'
+        })]
+    },
+    'ntvwm-execution-lifetime': {
+        worker: true, unitComponent: 'ntvwm-exe', arches: ['x64'], target: 'ntvwm-execution-lifetime-test.exe',
+        cases: [one('ntvwm-execution-lifetime-test', [/^NTVWM-REQUEST-LIFETIME checks=[1-9]\d* failures=0 /m], {
+            source: 'test/ntvwm-exe/execution_lifetime_test.c'
         })]
     },
     'ntvwm-next-command': {

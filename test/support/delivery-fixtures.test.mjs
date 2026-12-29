@@ -16,7 +16,7 @@ test('RPC runs each service alias once', () => {
 });
 
 test('delivery fixture graphs contain only outstanding consumers and share overlapping targets', () => {
-    assert.deepEqual(plan('dos-shell'), {x86: [], x64: ['console-startup-observer', 'audio-output-observer']});
+    assert.deepEqual(plan('dos-shell'), {x86: ['native-vt-producer'], x64: ['console-startup-observer', 'audio-output-observer', 'native-vt-producer', 'native-host-root-probe']});
     for (const gates of [['dos-shell'], ['dos-shell', 'win101-ntdos'], ['dos-vdmboot'], ['win16-desktop']]) {
         const selected = dispatch(new Set(['unit-tests', ...gates]), new Map());
         assert.deepEqual(fixturePlan(selected), plan(...gates));
@@ -47,19 +47,19 @@ test('delivery fixture graphs contain only outstanding consumers and share overl
     for (const gates of [[early[0]], [early[1]], early])
         assert.deepEqual(plan(...gates), {x86: ['guest-early', 'drive-pe-return'],
             x64: ['console-startup-observer', 'drive-pe-return', 'private-mouse-tools']});
-    assert.deepEqual(plan(...early, 'dos-shell'), {x86: plan(...early).x86,
-        x64: ['console-startup-observer', 'drive-pe-return', 'audio-output-observer', 'private-mouse-tools']});
+    assert.deepEqual(plan(...early, 'dos-shell'), {x86: [...plan(...early).x86, 'native-vt-producer'],
+        x64: ['console-startup-observer', 'drive-pe-return', 'audio-output-observer', 'native-vt-producer', 'native-host-root-probe', 'private-mouse-tools']});
     assert.deepEqual(plan(...early, 'win3-vdmboot-modes').x64,
         ['console-startup-observer', 'drive-pe-return', 'private-mouse-tools']);
     const desktop = {x86: ['wow-desktop'], x64: ['observation-tools', 'mixed-batch-cui']};
     assert.deepEqual(plan('win16-desktop'), desktop);
-    assert.deepEqual(plan('dos-shell', 'win16-desktop'), {x86: desktop.x86,
-        x64: ['observation-tools', 'audio-output-observer', 'mixed-batch-cui']});
+    assert.deepEqual(plan('dos-shell', 'win16-desktop'), {x86: [...desktop.x86, 'native-vt-producer'],
+        x64: ['observation-tools', 'audio-output-observer', 'native-vt-producer', 'native-host-root-probe', 'mixed-batch-cui']});
     assert.deepEqual(plan('dos-vdmboot'), {x86: ['mixed-batch-cui'],
         x64: ['console-startup-observer', 'worker-window-snapshot', 'mixed-batch-cui', 'console-live-snapshot']});
     assert.deepEqual(plan('dos-vdmboot', 'win16-desktop', 'dos-shell'), {
-        x86: ['wow-desktop', 'mixed-batch-cui'],
-        x64: ['observation-tools', 'audio-output-observer', 'mixed-batch-cui', 'console-live-snapshot']});
+        x86: ['wow-desktop', 'native-vt-producer', 'mixed-batch-cui'],
+        x64: ['observation-tools', 'audio-output-observer', 'native-vt-producer', 'native-host-root-probe', 'mixed-batch-cui', 'console-live-snapshot']});
     assert.deepEqual(fixturePlan(dispatch(new Set(['dos-shell']), new Map([['dos-shell', true]]))), plan());
     assert.throws(() => fixtureReceipt('x64', 'logon-environment', {exit: 1}));
     assert.equal(fixtureReceipt('x86', 'win31-profile', {exit: 0}), undefined);

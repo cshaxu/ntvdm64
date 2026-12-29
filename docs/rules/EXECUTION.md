@@ -166,6 +166,12 @@ Tier filters cannot qualify a delivery.
 During tier optimization start at L0. Advance only after the current tier
 passes alone and the full prefix from L0 through that tier passes together.
 Check every included tier against its budget and last accepted performance.
+For warm qualification, allow at most 4 s from test command entry until the
+queue and environment are ready. Enforce pure L0 at 25 s (unit checkpoint),
+L1 at 10 s and L2 at 20 s (active lease union per tier). Apply each limit
+independently, including in combined runs. Exclude startup and final cleanup
+from pure times and report complete command time separately. A budget miss
+fails qualification after cleanup. It must never cut short a test.
 On any failure, overrun or regression, return to the earliest affected
 tier. Freeze later work until the prefix qualifies again. Compare the same
 coverage and clock, recording preparation and cleanup separately.
@@ -381,6 +387,13 @@ The installed Windows sources are distinct from the guest payload supplied by
 `assets/winnt.zip` and from the two product publication destinations.
 
 ## Full retry scope
+
+For a live, uncommitted publication, a test-only edit invalidates test
+evidence without rolling back or republishing. Resume test or full with the
+same RUN, revision, scope and level. Verify the staged and published bytes,
+retain old evidence separately and rerun the selection. Check mixed worker
+graph edits against all staged host binaries. A changed production input,
+unknown input or mid-run edit cannot authorize a stale pass.
 
 For a rolled-back Medium or Large gate failure with a sealed report,
 use `tools/delivery.cmd [from-LAYER] retry RUN` after diagnosis. Keep

@@ -59,18 +59,27 @@ export async function runDesktop(lease, PackageRoot, observer, WindowObserver, m
                 }
 
                 async function interact() {
+                    const baseline = JSON.parse(fs.readFileSync(path.join(repo,
+                        'docs/etc/evidence/t492-s1/s3-wow-native-capture-and-frontiers.json'), 'utf8')).frontiers;
+                    function signature(name, output) {
+                        const saved = baseline.filter(row => row.name === name);
+                        assert.equal(saved.length, 1);
+                        assert.equal(saved[0].alive, true);
+                        assert.match(saved[0].signature, /^visible=1 class=[0-9A-F]+ text=[0-9A-F]+$/);
+                        assert(output.split(/\r?\n/).some(line => line.startsWith('window-utf16=') &&
+                            line.endsWith(' ' + saved[0].signature)), 'Changed WOW window signature: ' + name);
+                    }
                     await probe('menu.log', tool('wow-multi-dialog.exe'), [pid, 'winmine', out('custom.txt'), '1', desktop, '--keep-open']);
                     assert.equal(read('custom.txt').match(/^PASS menu dialog and parent recovery$/gm)?.length, 1);
                     const windows = await probe('windows.txt', fs.realpathSync(WindowObserver), [pid, desktop]);
                     assert(windows.toLowerCase().startsWith('pid=' + pid + ' image=' + path.join(bin, 'ntvdm.exe').toLowerCase() + ' alive=1'));
                     assert(!/open-desktop-error=|enumeration-error=/.test(windows));
-                    const baseline = JSON.parse(fs.readFileSync(path.join(repo,
-                        'docs/etc/evidence/t492-s1/s3-wow-native-capture-and-frontiers.json'), 'utf8')).frontiers;
-                    assert(windows.includes(baseline.find(item => item.name === 'winmine').signature));
+                    signature('winmine', windows);
 
-                    await writeDocument({probe, tool, cwd, id, pid, desktop});
+                    signature('write', await writeDocument({probe, tool, cwd, id, pid, desktop}));
                     const sol = await probe('sol.log', tool('wow-sol-options.exe'), ['session', cwd, pid, desktop, out('sol'), id]);
                     assert.equal(sol.match(/^Solitaire ready pid=(\d+)/m)[1], pid);
+                    signature('sol', sol);
                     assert.match(sol, /PASS SOL Options command, modal dialog, close and parent recovery/);
                     assert.match(sol, /PASS SOL stock draw, Deal cleared nonempty waste/);
                 }

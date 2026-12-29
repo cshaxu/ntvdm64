@@ -19,16 +19,19 @@ test('standalone and nested test lifetimes, retry and final delivery cleanup', (
         for (const dir of ['tools/build', 'tools/audit']) fs.mkdirSync(path.join(cwd, dir), { recursive: true });
         for (const file of ['temp.ini', 'tools/build/DeliveryRoot.cmake', 'tools/build/OutputPath.cmake',
             'tools/build/TempPolicy.cmake', 'tools/build/TempPolicy.mjs', 'tools/build/Test.cmake',
-            'tools/build/TestSelection.cmake', 'tools/build/Clear-BuildOutput.mjs', 'tools/audit/DeliveryEvidence.mjs'])
+            'tools/build/TestSelection.cmake', 'tools/build/Clear-BuildOutput.mjs', 'tools/audit/DeliveryEvidence.mjs',
+            'tools/audit/DeliveryTiming.mjs'])
             fs.copyFileSync(path.join(repo, file), path.join(cwd, file));
         const run = (level, nested = false, fail = false, only = '') => spawnSync(cmake,
-            ['-DRUN=sample', '-DLEVEL=' + level, '-DGATES=' + only, '-P', 'tools/build/Test.cmake'],
+            ['-DRUN=sample', '-DLEVEL=' + level, '-DGATES=' + only,
+                ...(level === 'L0' ? ['-DENTRY_CLOCK=09:00:00.00'] : []), '-P', 'tools/build/Test.cmake'],
             { cwd, encoding: 'utf8', ...capturedTool, env: { ...process.env,
                 NTVDM_DELIVERY_TEST_ROOT: nested ? slot : '', TEST_LEVEL: level, FAIL_FIXTURE: fail ? '1' : '' } });
         const fixture = `import fs from 'node:fs';
             const root = process.argv[process.argv.indexOf('--output-root') + 1];
             fs.mkdirSync(root, {recursive:true});
-            fs.writeFileSync(root + '/checkpoint.json', '{"passed":true,"cases":[]}');
+            fs.writeFileSync(root + '/checkpoint.json', JSON.stringify({passed:true, cases:[],
+                ...(process.env.TEST_LEVEL === 'L0' && {queueReadyMs: new Date(2026, 0, 2, 9, 0, 4).getTime(), elapsedMs: 25000})}));
             if (process.env.FAIL_FIXTURE) process.exitCode = 7;`;
         // A nested L0 and a standalone L0 own different output locks but share the suite lock.
         write(path.join(cwd, 'test/support/unit/verify-audited-unit-checkpoint.mjs'), fixture + `
@@ -54,6 +57,7 @@ test('standalone and nested test lifetimes, retry and final delivery cleanup', (
         const independent = run('L0');
         assert.equal(independent.status, 0, independent.stderr);
         assert.match(independent.stdout, /"selection":"small"/);
+        assert.match(independent.stdout, /"measured":\{"base":4000,"L0":25000\}/);
         assert(!fs.existsSync(units));
         assert.deepEqual(fs.readdirSync(path.dirname(slot)).filter(name => name.startsWith('delivery-')), ['delivery-0']);
         assert.equal(fs.readFileSync(at('backup/0'), 'utf8'), 'original');
@@ -200,4 +204,50 @@ test('only explicit outputs survive a probe for a downstream reader', () =>
             });
             assert.equal(fs.existsSync(file), Boolean(dest));
         }
+    }));
+
+test('test changes invalidate results without replacing published files', () =>
+    withScratchDirectory('delivery-inputs', async cwd => {
+        const module = path.join(repo, 'tools/build/DeliveryRetry.cmake').replaceAll('\\', '/');
+        fs.writeFileSync(path.join(cwd, 'refresh.cmake'), `
+cmake_minimum_required(VERSION 4.4.1)
+include("${module}")
+set(original "head\\nlayer=all\\nsrc/main.c abc\\ntest/a.c abc")
+function(check state expected)
+  delivery_delta("\${original}" "\${state}" actual)
+  if(NOT actual STREQUAL expected)
+    message(FATAL_ERROR "Expected \${expected}, got \${actual}")
+  endif()
+endfunction()
+check("head\\nlayer=all\\nsrc/main.c abc" tests)
+check("\${original}\\ntest/b.c abc" tests)
+check("\${original}\\ntools/build/worker/units.cmake abc" graph)
+check("\${original}\\nsrc/new.c abc" product)
+check("\${original}\\nunknown abc" product)
+check("other\\nlayer=all\\nsrc/main.c abc" product)
+check("head\\nlayer=F\\nsrc/main.c abc" product)
+check("head\\nlayer=all\\nsrc/main.c def" product)
+set(NTVDM_WORK .)
+set(out slot)
+set(LEVEL small)
+set(report slot/Full/unit-tests/checkpoint.json)
+file(MAKE_DIRECTORY current/locks slot/Full/unit-tests slot/backup)
+file(WRITE slot/inputs.txt "\${original}")
+file(WRITE slot/published.txt "live")
+file(WRITE slot/backup/index.txt "original")
+file(WRITE slot/level.txt "small")
+file(WRITE "\${report}" "old")
+file(SHA256 "\${report}" digest)
+file(WRITE slot/passed.txt "small \${digest}")
+refresh_tests("changed")
+`);
+        const result = spawnSync(cmake, ['-P', 'refresh.cmake'], {cwd, windowsHide: true, encoding: 'utf8'});
+        assert.equal(result.status, 0, result.stderr);
+        const read = p => fs.readFileSync(path.join(cwd, 'slot', p), 'utf8');
+        assert.equal(read('published.txt'), 'live');
+        assert.equal(read('backup/index.txt'), 'original');
+        assert.equal(read('inputs.txt'), 'changed');
+        assert.equal(read('attempt-1/Full/unit-tests/checkpoint.json'), 'old');
+        assert.match(read('attempt-1/passed.txt'), /^small [a-f0-9]{64}$/);
+        for (const p of ['passed.txt', 'Full', 'level.txt']) assert(!fs.existsSync(path.join(cwd, 'slot', p)));
     }));

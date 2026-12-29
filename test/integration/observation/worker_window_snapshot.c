@@ -5,6 +5,7 @@
 #include <tlhelp32.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include "window_signature.h"
 
 static BOOL CALLBACK control(HWND window,LPARAM unused)
 {
@@ -16,16 +17,7 @@ static BOOL CALLBACK control(HWND window,LPARAM unused)
         SMTO_ABORTIFHUNG|SMTO_BLOCK,200,&copied);
     wprintf(L"window=%p class=%s visible=%d text=%s\n",window,kind,
         IsWindowVisible(window),text);
-    /* ASCII witnesses preserve localized class/text identity through any
-     * observer pipe code page; the readable line above remains unchanged. */
-    {
-        const WCHAR *cursor;
-        wprintf(L"window-utf16=%p visible=%d class=",window,IsWindowVisible(window));
-        for(cursor=kind;*cursor;++cursor)wprintf(L"%04X",(unsigned)*cursor);
-        wprintf(L" text=");
-        for(cursor=text;*cursor;++cursor)wprintf(L"%04X",(unsigned)*cursor);
-        wprintf(L"\n");
-    }
+    window_signature(window,kind,text);
     {
         RECT outer={0},client={0};
         BOOL outer_ok=GetWindowRect(window,&outer),client_ok=GetClientRect(window,&client);

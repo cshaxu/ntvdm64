@@ -5,6 +5,18 @@ import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { repo, runOwned } from '../../support/fixture-process.mjs';
 
+export async function checkCarrier(rows, worker, trace, snapshot) {
+    assert.equal(worker.stack, 1);
+    const {nodes} = JSON.parse(await trace(worker.pid));
+    const matches = nodes.filter(row => row.relation === 1);
+    assert.equal(matches.length, 1);
+    const [node] = matches;
+    assert(node.node && !node.parent && node.image && node.source === 1 && node.kind === worker.kind);
+    assert(rows.some(row => row.category === 5 && row.kind === worker.kind && row.pid === node.pid && row.image === worker.image));
+    const after = (await snapshot()).find(row => row.key === worker.key);
+    assert(after && after.stack === 1 && after.state === worker.state);
+}
+
 export async function pinTestProcess(observer, pid, image, log, { watchMs } = {}) {
     assert(/^[1-9]\d*$/.test(String(pid)), 'Invalid test process PID');
     assert(watchMs === undefined || (Number.isInteger(watchMs) && watchMs > 0 && watchMs <= 1230000),

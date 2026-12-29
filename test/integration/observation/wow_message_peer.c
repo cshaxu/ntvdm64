@@ -263,16 +263,23 @@ BOOL WINAPI DllMain(HINSTANCE instance, DWORD reason, PVOID reserved)
 }
 #endif
 
-#ifdef M4_COPYDATA_PROC32
+#if defined(M4_COPYDATA_PROC32) || defined(CLASSIC_DDE)
 static void check_at(BOOL condition,int line)
 {
     if(!condition){
         DWORD error=GetLastError(),written;char record[256];int length;HANDLE output;
         InterlockedIncrement(&errors);
+#ifdef CLASSIC_DDE
+        length=_snprintf_s(record,sizeof(record),_TRUNCATE,
+            "line=%d error=%lu tid=%lu sender=%lu peer=%lu payload=%p ack=%ld released=%ld retired=%ld\r\n",
+            line,error,GetCurrentThreadId(),sender_thread,peer_thread_id,
+            (PVOID)dde_payload,dde_ack,dde_released,dde_retired);
+#else
         length=_snprintf_s(record,sizeof(record),_TRUNCATE,
             "line=%d tid=%lu sender=%lu peer=%lu sender_hwnd=%p peer_hwnd=%p structures=%ld fresh=%ld borrowed=%ld\r\n",
             line,GetCurrentThreadId(),sender_thread,peer_thread_id,
             (PVOID)sender_window,(PVOID)peer_window,structure_received,proc32_fresh,proc32_borrowed);
+#endif
         output=CreateFileA("MSGPEER-FAIL.txt",FILE_APPEND_DATA,FILE_SHARE_READ|FILE_SHARE_WRITE,NULL,OPEN_ALWAYS,FILE_ATTRIBUTE_NORMAL,NULL);
         if(output!=INVALID_HANDLE_VALUE){if(length>0)WriteFile(output,record,(DWORD)length,&written,NULL);CloseHandle(output);}
         SetLastError(error);
@@ -948,7 +955,7 @@ initiate_fail:
     }
     if (operation == 14) {
         DWORD_PTR value=0;
-        if(GetCurrentThreadId()!=sender_thread || !dde_payload || !dde_ack_event) return 0;
+        if(GetCurrentThreadId()!=sender_thread || !dde_payload || !dde_ack_event) {check(FALSE);return 0;}
         check(WaitForSingleObject(dde_ack_event,5000)==WAIT_OBJECT_0 && dde_ack==1);
         check(GlobalFree(dde_payload)==NULL);dde_payload=NULL;InterlockedIncrement(&dde_released);
         check(SendMessageTimeoutA(sender_window,0x486,0,0,

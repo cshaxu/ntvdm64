@@ -104,6 +104,11 @@ function task(file, receiver, mask) {
         const offset = stride * i;
         assert.equal(bytes.toString('ascii', offset, offset + 4), signature);
         const row = words(bytes, offset + 4, count);
+        if (row[2]) {
+            const peer = file('MSGPEER-FAIL.txt');
+            const reason = fs.existsSync(peer) ? text(peer).trim().replace(/\s+/g, ' ').slice(0, 256) : '';
+            assert.fail(`mask=${mask} role=${row[0]} phase=${row[1]} error=0x${row[2].toString(16)} extra=${row.slice(20)} ${reason}`);
+        }
         assert.deepEqual(row.slice(0, 3), [Number(receiver), phase, 0]);
         const version = receiver ? 0x300 : 0x30a;
         assert.deepEqual(row.slice(15, 17), [version, version]);
@@ -351,5 +356,9 @@ if (Case === 'controls') {
 if (Case === 'callbacks') nativePeers.push(guest('shell/CARHOST.DLL'));
 await withPhysicalRuntimeStage(PackageRoot, observer, async (stage, bin) => {
     if (Case === 'controls') assert.equal(hashFile(path.join(bin, 'WOW32.DLL')), hashFile(path.join(provider, 'wow32.dll')));
-    await cases[Case](session(stage, bin), bin, stage);
+    try { await cases[Case](session(stage, bin), bin, stage); }
+    catch (error) {
+        console.error('FAIL', Case, error.stack.replace(/\r?\n/g, ' ').slice(0,480));
+        throw error;
+    }
 }, { retireOwnedUsers: true, nativePeers });

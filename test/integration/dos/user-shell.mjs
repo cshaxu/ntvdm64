@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
+import { checkCarrier, pinTestProcess } from '../observation/pinned-test-process.mjs';
+import { signalTestEvent, withTestEventGroup } from '../observation/test-input-event.mjs';
 import { exactWorker, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
 import { fixtureOptions, repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
 import { verifiedGuestCommandBanner } from '../../support/guest-archive.mjs';
@@ -19,43 +21,14 @@ function shellEnvironment(bin) {
     return env;
 }
 
-export async function runPair(root, bin, observer, out) {
-    const start = Date.now();
-    const left = path.join(out, 'left.txt'), right = path.join(out, 'right.txt');
-    const stop = new AbortController();
-    let first;
-    async function shell(name, report, peer) {
-        const directory = path.join(root, name);
-        fs.mkdirSync(directory);
-        const env = shellEnvironment(bin);
-        env.MVDM_OBSERVER_MILESTONE_INPUT = '1';
-        if (peer) env.MVDM_OBSERVER_PEER_REPORT = peer;
-        const result = await runOwned(observer, [path.join(bin, 'run16.exe'), root, report, 'COMMAND.COM',
-            '--observe-console-input-text', 'cd ' + name + '\rcd\rexit\r',
-            '--observation-timeout-ms', '30000', '--observe-run16-id', String(peer ? process.pid : first)],
-            { cwd: root, env, timeout: 45000, stdout: report + '.out', stderr: report + '.err',
-                signal: stop.signal, onSpawn(pid) { if (peer) first = pid; } });
-        const text = read(report);
-        assert.equal(result.exit, 0, text.slice(-800));
-        assert.match(text, /^result=exited\r?$/m);
-        assert.match(text, /^scripted-console-input=delivered\b/m);
-        const screen = read(report + '.console.txt').replace(/^\[\d+\] ?/gm, '');
-        assert(screen.split(/\r?\n/).some(line => line.trimEnd().toLowerCase() === directory.toLowerCase()), screen);
-        return Number(/^pid=(\d+)/m.exec(text)[1]);
-    }
-    const a = shell('left', left, right);
-    const b = (async () => {
-        while (!first || !fs.existsSync(left + '.line-01.console.txt')) await delay(25, undefined, { signal: stop.signal });
-        return shell('right', right);
-    })();
-    try {
-        const [one, two] = await Promise.all([a, b]);
-        assert.notEqual(one, two);
-        console.log('DOS pair', one, two, Date.now() - start);
-    } finally {
-        stop.abort();
-        await Promise.allSettled([a, b]);
-    }
+// Both real shells must be live before either starts its final editor.
+export function checkPair(out) {
+    const [a,b] = ['console','window'].map(surface =>
+        JSON.parse(read(path.join(out, surface, 'starts.json')))[0]);
+    assert.notEqual(a.instance,b.instance);
+    assert.notEqual(a.pid,b.pid);
+    assert.notEqual(a.root,b.root);
+    assert(Math.max(a.ready,b.ready)<Math.min(a.finished,b.finished), 'No simultaneous DOS prompts');
 }
 
 export async function runRecovery(root, bin, observer, out) {
@@ -101,7 +74,9 @@ async function runShellSession(root, bin, observer, out, surface) {
     for (let i = 0; i < source.length; i++) source[i] = i & 255;
     fs.writeFileSync(path.join(root, 'input.dat'), source, { flag: 'wx' });
     const search = path.join(root, 'lookup');
+    fs.mkdirSync(path.join(root, surface));
     script(root, 'report.bat', [
+        'cd %1', 'cd >..\\cwd.txt', 'cd ..',
         'call select.bat %1 %2',
         'if errorlevel 2 goto end',
         'if errorlevel 1 goto empty',
@@ -186,7 +161,10 @@ async function runShellSession(root, bin, observer, out, surface) {
         assert.equal(Number(keys[1]) > 0, surface === 'window');
         assert.equal(Number(keys[2]), surface === 'window' ? commands.length + 5 : 0);
         assert.match(receipt, /^window-key-failure=none error=0 /m);
-        const start = { surface, root, begin, ms: Date.now() - begin, pid: Number(/^pid=(\d+)/m.exec(receipt)[1]) };
+        assert.equal(read(path.join(root, 'cwd.txt')).trim().toLowerCase(), path.join(root,surface).toLowerCase());
+        const start = { surface, root, instance: process.pid,
+            ready: fs.statSync(report + '.line-01.console.txt').mtimeMs,
+            finished: fs.statSync(report + '.shell.console.txt').mtimeMs, begin, ms: Date.now() - begin, pid: Number(/^pid=(\d+)/m.exec(receipt)[1]) };
         writeJson(path.join(out, 'starts.json'), [start]);
         console.log('COMMAND session', JSON.stringify(start));
         const screen = read(report + (surface === 'console' ? '.line-04.console.txt' : '.shell.console.txt')).replace(/^\[\d+\] ?/gm, '').replace(/\r/g, '');
@@ -264,11 +242,87 @@ async function runShellSession(root, bin, observer, out, surface) {
     assert(fs.readFileSync(path.join(root, 'result.dat')).equals(source));
 }
 
-export async function runNative(root, bin, observer, out, retire) {
+async function nestedCmd(cwd, bin, observer, out, monitor, run) {
+    const report = name => path.join(out, 'cmd-' + name + '.txt');
+    const image = name => path.join(bin, name + '.exe');
+    const system = name => path.join(process.env.SystemRoot, 'System32', name + '.exe');
+    async function query(...args) {
+        const capture = {};
+        const result = await runOwned(monitor, [...args, '--id=' + process.pid], {capture, timeout: 18000});
+        assert.equal(result.exit, 0, capture.stderr);
+        return capture.stdout;
+    }
+    const snapshot = async () => JSON.parse(await query('--tree-json'));
+    const phases = ['leaf', 'inner', 'outer'];
+    return withTestEventGroup(observer, phases, async group => {
+        const cmd32 = path.join(process.env.SystemRoot, 'SysWOW64', 'cmd.exe');
+        const batch = name => path.join(cwd, name + '.cmd');
+        for (const [i, name] of phases.entries()) fs.writeFileSync(batch(name), [
+            '@echo off',
+            ...(i ? ['"' + image('run16') + '" "' + (i === 1 ? cmd32 : system('cmd')) + '" /d /c "' + batch(phases[i - 1]) + '"',
+                'if errorlevel 1 exit /b 81'] : []),
+            'echo ' + name + '>' + report(name),
+            '"' + observer + '" --test-event-operation ' + group + ' ' + name + ' 25000',
+            'if errorlevel 1 exit /b 82', 'echo TREE-' + name + '-OK', 'exit /b ' + (i === 2 ? 23 : 0), ''
+        ].join('\r\n'), {encoding: 'ascii', flag: 'wx'});
+        let ended = false;
+        const job = run().finally(() => { ended = true; });
+        // Observe early failures while waiting for the first phase. The same job is awaited below.
+        job.catch(() => {});
+        let pin;
+        try {
+            for (const [i, name] of phases.entries()) {
+                const deadline = performance.now() + 12000;
+                while (!ended && !fs.existsSync(report(name)) && performance.now() < deadline) await delay(25);
+                assert(fs.existsSync(report(name)), 'Missing CMD phase ' + name);
+                const rows = await snapshot();
+                const native = rows.filter(r => r.category === 2 && [2, 3].includes(r.kind));
+                assert.equal(native.length, 1);
+                const [carrier] = native;
+                assert.equal(carrier.kind, i === 1 ? 3 : 2);
+                assert(carrier.depth === 1 && /^cmd\.exe$/i.test(path.basename(carrier.image)));
+                pin ??= await pinTestProcess(observer, carrier.pid, image('ntvwm'), report('cmd32-worker'));
+                assert(pin.alive() && pin.pid === carrier.pid);
+                if (name === 'outer') await checkCarrier(rows, carrier, pid => query('--trace-json', String(pid)), snapshot);
+                signalTestEvent(observer, group, name);
+            }
+            return await job;
+        } finally {
+            await pin?.close();
+            await Promise.allSettled([job]);
+        }
+    });
+}
+
+export async function runNative(root, bin, observer, out, retire, monitor) {
     const launcher = path.join(bin, 'run16.exe');
     const env = shellEnvironment(bin);
     const banner = verifiedGuestCommandBanner(path.join(bin, 'COMMAND.COM'));
+    // A redirected invocation from the outer CMD must not acquire a
+    // console or expand the pipeline inside the child. Keep one shell.
+    const redirect = path.join(out, 'redirect.txt');
+    script(root, 'streams.cmd', [
+        'run16 --id=' + process.pid + ' cmd /d /c echo REDIRECT-ONE > redirect.txt',
+        'run16 --id=' + process.pid + ' cmd /d /c echo APPEND-TWO >> redirect.txt',
+        'run16 --id=' + process.pid + ' cmd /d /c echo PIPE-THREE | findstr PIPE-THREE > pipe.txt',
+        'run16 --id=' + process.pid + ' cmd /d /c ver > ver.txt',
+        'exit /b 23'
+    ]);
+    const streams = await runOwned(observer, [path.join(env.SystemRoot, 'System32', 'cmd.exe'), root,
+        redirect, '/d', '/c', 'streams.cmd', '--observation-timeout-ms', '35000'],
+        { cwd: root, env, timeout: 55000, stdout: redirect + '.out', stderr: redirect + '.err' });
+    assert.equal(streams.exit, 0);
+    assert.match(read(redirect), /^exit=0x00000017\r?$/m);
+    assert.match(read(path.join(root, 'redirect.txt')), /REDIRECT-ONE\s+APPEND-TWO/);
+    assert.equal(read(path.join(root, 'pipe.txt')).trim(), 'PIPE-THREE');
+    assert.match(read(path.join(root, 'ver.txt')), /Microsoft Windows \[Version/);
     script(root, 'memory.cmd', [
+        'if "%PROCESSOR_ARCHITECTURE%"=="AMD64" goto wide',
+        'call outer.cmd', 'if not "%errorlevel%"=="23" exit /b 92', 'goto memory',
+        ':wide',
+        'call "' + path.join(repo, 'test/integration/native-console/native-console-nested.cmd') + '" "' + launcher + '"',
+        'if not "%errorlevel%"=="23" exit /b 91',
+        ':memory',
         'echo before-%PROCESSOR_ARCHITECTURE%',
         'mem.exe',
         'if errorlevel 1 exit /b 1',
@@ -276,27 +330,32 @@ export async function runNative(root, bin, observer, out, retire) {
         'exit /b 37'
     ]);
     for (const [folder, arch] of [['SysWOW64', 'x86'], ['System32', 'AMD64']]) {
-        await retire();
+        if (arch === 'AMD64') await retire();
         const report = path.join(out, arch + '.txt');
         const begin = Date.now();
         const interactive = arch === 'AMD64';
         const args = interactive ? ['/k', '--observe-console-input-text',
-            'memory.cmd\recho status=%errorlevel%\rcommand.com\rcd\rexit\recho resumed\rexit /b 37\r',
+            'memory.cmd\recho status=%errorlevel%\rcommand.com\rcd\rexit\recho resumed\rrun16 cmd.exe /d\recho INNER-OK\rexit /b 37\recho OUTER=%errorlevel%\rexit /b 37\r',
             '--observe-console-line-delay-ms', '1'] : ['/c', 'memory.cmd'];
-        const result = await runOwned(observer, [launcher, root, report, '--wait',
+        const run = () => runOwned(observer, [launcher, root, report, '--wait',
             path.join(env.SystemRoot, folder, 'cmd.exe'), '/d', ...args,
             '--observation-timeout-ms', '20000'],
             { cwd: root, env: interactive ? { ...env, ...privateDesktop, MVDM_OBSERVER_MILESTONE_INPUT: '1',
                 MVDM_OBSERVER_WINDOW_INPUT: '1' } : env,
                 timeout: 55000, stdout: report + '.out', stderr: report + '.err' });
+        const result = interactive ? await run() : await nestedCmd(root, bin, observer, out, monitor, run);
         const screen = read(report + (interactive ? '.line-01.console.txt' : '.console.txt'));
         assert.equal(result.exit, 0, screen);
         assert.match(read(report), /^exit=0x0*25\b/im, screen);
         assert.match(screen, new RegExp('before-' + arch + '[^]*bytes total[^]*after-' + arch, 'i'));
+        if (!interactive) assert.match(screen, /TREE-leaf-OK[^]*TREE-inner-OK[^]*TREE-outer-OK/);
         if (interactive) {
-            assert.match(read(report), /^window-key-message-count=[1-9]\d* window-enter-count=7\b/m);
-            const snapshot = n => read(report + '.line-0' + n + '.console.txt').replace(/^\[\d+\] ?/gm, '');
+            assert.match(read(report), /^window-key-message-count=[1-9]\d* window-enter-count=11\b/m);
+            const snapshot = n => read(report + '.line-' + String(n).padStart(2, '0') + '.console.txt').replace(/^\[\d+\] ?/gm, '');
+            assert.match(screen, /INNER-NATIVE-RETURNED/);
             assert.match(snapshot(2), />echo status=%errorlevel%\s+status=37\b/i);
+            assert.match(snapshot(8), />echo INNER-OK\s+INNER-OK\b/i);
+            assert.match(snapshot(10), />echo OUTER=%errorlevel%\s+OUTER=37\b/i);
             assert(snapshot(3).includes(banner), snapshot(3));
             assert(snapshot(4).split(/\r?\n/).some(line => line.trimEnd().toLowerCase() === root.toLowerCase()), snapshot(4));
             assert.match(snapshot(6), />exit\s+.*>echo resumed\s+resumed\s+.*>\s*$/i);

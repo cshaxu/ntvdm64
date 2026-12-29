@@ -20,8 +20,17 @@ function pool(limit, planned, observe) {
         if (planned) waiting.sort((a, b) => a.level - b.level || a.order - b.order ||
             (a.priority ?? 0) - (b.priority ?? 0));
         while (free && waiting.length) {
-            const index = waiting.findIndex(job => job.slots <= free && !held.has(job.resource));
+            // Backfill once, then let releases accumulate for the oldest
+            // ready wide request. Resource waiters cannot reserve capacity.
+            let index = -1;
+            for (const [i, job] of waiting.entries()) {
+                if (held.has(job.resource)) continue;
+                if (job.slots <= free) { index = i; break; }
+                if (planned && job.bypassed) break;
+            }
             if (index < 0) break;
+            if (planned) for (let i = 0; i < index; ++i)
+                if (!held.has(waiting[i].resource)) waiting[i].bypassed = true;
             const [{ slots, resource, start }] = waiting.splice(index, 1);
             free -= slots;
             if (resource) held.add(resource);

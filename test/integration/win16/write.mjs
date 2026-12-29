@@ -35,4 +35,5 @@ export async function writeDocument({probe, tool, cwd, id, pid, desktop}) {
     const normal = halfPoints(formatting, 128 + text.indexOf('Note'));
     const enlarged = halfPoints(formatting, 128 + text.indexOf('Title'));
     assert(enlarged > normal, 'Character > Enlarge Font did not survive reopen: ' + [normal, enlarged]);
+    return log;
 }

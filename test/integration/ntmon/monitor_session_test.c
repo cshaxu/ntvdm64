@@ -1,26 +1,37 @@
-/* Actual standalone NTMON and package NTSRV, in a test-owned hidden Console.
- * No renderer replacement, arbitrary process lookup or desktop activation. */
+/* Observe the mixed WOW recovery session from a separate hidden Console. */
 #include <windows.h>
-#include "compat/base/process_path_interface.h"
 #include <stdio.h>
-#include <psapi.h>
+#include <stdlib.h>
 #include <wchar.h>
+#include <io.h>
 #define REQUIRE(x) do{if(!(x)){fprintf(stderr,"FAIL line=%u error=%lu\n",(unsigned)__LINE__,GetLastError());result=1;goto done;}}while(0)
-static BOOL start_sibling(const WCHAR *directory,const WCHAR *name,DWORD flags,PROCESS_INFORMATION *child,HANDLE input,HANDLE output)
+static BOOL key(HANDLE input,WORD code)
 {
-    WCHAR path[MAX_PATH],command[MAX_PATH+32];
-    STARTUPINFOW start={sizeof(start)};
-    if(swprintf_s(path,MAX_PATH,L"%ls\\%ls",directory,name)<0)return FALSE;
-    start.dwFlags=STARTF_USESHOWWINDOW;start.wShowWindow=SW_HIDE;
-    if(input && output){start.dwFlags|=STARTF_USESTDHANDLES;start.hStdInput=input;start.hStdOutput=output;start.hStdError=output;}
-    if(swprintf_s(command,ARRAYSIZE(command),L"\"%ls\" --id=%lu",path,GetCurrentProcessId())<0)return FALSE;
-    return CreateProcessW(path,command,NULL,NULL,input && output,flags,NULL,NULL,&start,child);
+    INPUT_RECORD pair[2]={0};DWORD written;
+    pair[0].EventType=KEY_EVENT;
+    KEY_EVENT_RECORD *event=&pair[0].Event.KeyEvent;
+    event->bKeyDown=TRUE;event->wRepeatCount=1;event->wVirtualKeyCode=code;
+    event->wVirtualScanCode=(WORD)MapVirtualKeyW(code,MAPVK_VK_TO_VSC);
+    if(code==VK_ESCAPE)event->uChar.UnicodeChar=27;
+    pair[1]=pair[0];pair[1].Event.KeyEvent.bKeyDown=FALSE;
+    return WriteConsoleInputW(input,pair,2,&written) && written==2;
+}
+static BOOL announce(const char *stage,char expected)
+{
+    char command;
+    puts(stage);fflush(stdout);
+    return _read(_fileno(stdin),&command,1)==1 && command==expected;
 }
 static BOOL contains(HANDLE output,const WCHAR *needle)
 {
-    WCHAR text[80*25+1];DWORD count;
-    if(!ReadConsoleOutputCharacterW(output,text,80*25,(COORD){0,0},&count))return FALSE;
-    text[count]=0;return wcsstr(text,needle)!=NULL;
+    /* NTMON paints an 80-column rectangle. Leave the host's scrollback
+     * dimensions alone and read that rectangle even on a wider buffer. */
+    CHAR_INFO cells[80*25];WCHAR text[80*25+1];
+    SMALL_RECT area={0,0,79,24};
+    if(!ReadConsoleOutputW(output,cells,(COORD){80,25},(COORD){0,0},&area) ||
+       area.Right!=79 || area.Bottom!=24)return FALSE;
+    for(unsigned n=0;n<ARRAYSIZE(cells);++n)text[n]=cells[n].Char.UnicodeChar;
+    text[ARRAYSIZE(cells)]=0;return wcsstr(text,needle)!=NULL;
 }
 static BOOL wait_text(HANDLE output,HANDLE monitor,const WCHAR *text)
 {
@@ -41,68 +52,46 @@ static BOOL stop_child(PROCESS_INFORMATION *child)
 }
 int wmain(int argc,WCHAR **argv)
 {
-    PROCESS_INFORMATION monitor={0},server={0};
+    PROCESS_INFORMATION monitor={0};
+    STARTUPINFOW start={sizeof(start)};
     HANDLE output=INVALID_HANDLE_VALUE,input=INVALID_HANDLE_VALUE;
-    CONSOLE_FONT_INFOEX font={sizeof(font)};
-    INPUT_RECORD records[2]={0};DWORD written,code,input_mode,restored_mode;
+    DWORD code,input_mode,restored_mode;
     int result=0;
-    WCHAR directory[MAX_PATH];
+    WCHAR command[MAX_PATH+32];
     SECURITY_ATTRIBUTES inherit={sizeof(inherit),NULL,TRUE};
     BOOL allocated=AllocConsole();
-    REQUIRE(argc==1 || argc==2);
-    if(argc==2)REQUIRE(!wcscpy_s(directory,MAX_PATH,argv[1]));
-    else REQUIRE(!compat_base_image_path(NULL,directory));
+    REQUIRE(argc==4 && _wtoi(argv[2])>0 && _wtoi(argv[3])>0);
     output=CreateFileW(L"CONOUT$",GENERIC_READ|GENERIC_WRITE,FILE_SHARE_READ|FILE_SHARE_WRITE,&inherit,OPEN_EXISTING,0,NULL);
     input=CreateFileW(L"CONIN$",GENERIC_READ|GENERIC_WRITE,FILE_SHARE_READ|FILE_SHARE_WRITE,&inherit,OPEN_EXISTING,0,NULL);
     REQUIRE(output!=INVALID_HANDLE_VALUE && input!=INVALID_HANDLE_VALUE);
-    font.dwFontSize.X=4;font.dwFontSize.Y=6;wcscpy_s(font.FaceName,LF_FACESIZE,L"Terminal");
-    REQUIRE(SetCurrentConsoleFontEx(output,FALSE,&font));
-    REQUIRE(SetConsoleWindowInfo(output,TRUE,&(SMALL_RECT){0,0,0,0}));
-    REQUIRE(SetConsoleCursorPosition(output,(COORD){0,0}));
-    REQUIRE(SetConsoleScreenBufferSize(output,(COORD){80,25}));
     REQUIRE(FlushConsoleInputBuffer(input));
     REQUIRE(GetConsoleMode(input,&input_mode));
     input_mode&=~ENABLE_WINDOW_INPUT;
     REQUIRE(SetConsoleMode(input,input_mode));
-    LARGE_INTEGER freq,start,paint,key,end;
-    QueryPerformanceFrequency(&freq);
-    QueryPerformanceCounter(&start);
-    REQUIRE(start_sibling(directory,L"ntmon.exe",0,&monitor,input,output));
-    REQUIRE(wait_text(output,monitor.hProcess,L"BaseSrv not connected"));
-    QueryPerformanceCounter(&paint);
+    REQUIRE(swprintf_s(command,ARRAYSIZE(command),L"\"%ls\" --id=%ls",argv[1],argv[2])>0);
+    start.dwFlags=STARTF_USESHOWWINDOW|STARTF_USESTDHANDLES;start.wShowWindow=SW_HIDE;
+    start.hStdInput=input;start.hStdOutput=start.hStdError=output;
+    REQUIRE(CreateProcessW(argv[1],command,NULL,NULL,TRUE,0,NULL,NULL,&start,&monitor));
+    REQUIRE(wait_text(output,monitor.hProcess,L"WIN64"));
     REQUIRE(contains(output,L"NTVDM Task Monitor") && contains(output,L"UP/DOWN=Select Task DEL=End Task ESC=EXIT"));
-    REQUIRE(start_sibling(directory,L"ntsrv.exe",CREATE_NO_WINDOW,&server,NULL,NULL));
-    REQUIRE(wait_text(output,monitor.hProcess,L"Ready"));
-    REQUIRE(contains(output,L"No active tasks."));
-    REQUIRE(stop_child(&server));
+    REQUIRE(contains(output,L"CONSOLE") && contains(output,L"WIN16") && !contains(output,L"UNBOUND") && !contains(output,L"MEMBERS="));
+    for(int i=0;i<_wtoi(argv[3]);++i)REQUIRE(key(input,VK_DOWN));
+    REQUIRE(key(input,VK_RETURN) && wait_text(output,monitor.hProcess,L"WORKER TASKS"));
+    REQUIRE(contains(output,L"METHOD") && contains(output,L"TYPE") && contains(output,L"ELAPSED") && contains(output,L"DIRECT"));
+    REQUIRE(key(input,VK_DELETE));
+    REQUIRE(announce("ready",'L'));
+    /* Leaving detail requests an immediate snapshot of the now-lost service. */
+    REQUIRE(key(input,VK_ESCAPE));
     REQUIRE(wait_text(output,monitor.hProcess,L"BaseSrv not connected"));
-    REQUIRE(WaitForSingleObject(monitor.hProcess,0)==WAIT_TIMEOUT);
-    REQUIRE(start_sibling(directory,L"ntsrv.exe",CREATE_NO_WINDOW,&server,NULL,NULL));
-    REQUIRE(wait_text(output,monitor.hProcess,L"Ready"));
-    records[0].EventType=KEY_EVENT;records[0].Event.KeyEvent.bKeyDown=TRUE;
-    records[0].Event.KeyEvent.wRepeatCount=1;records[0].Event.KeyEvent.wVirtualKeyCode=VK_ESCAPE;
-    records[0].Event.KeyEvent.wVirtualScanCode=1;records[0].Event.KeyEvent.uChar.UnicodeChar=27;
-    records[1]=records[0];records[1].Event.KeyEvent.bKeyDown=FALSE;
-    DWORD handles;
-    PROCESS_MEMORY_COUNTERS memory={sizeof(memory)};
-    REQUIRE(GetProcessHandleCount(monitor.hProcess,&handles));
-    REQUIRE(K32GetProcessMemoryInfo(monitor.hProcess,&memory,sizeof(memory)));
-    QueryPerformanceCounter(&key);
-    REQUIRE(WriteConsoleInputW(input,records,2,&written) && written==2);
+    REQUIRE(announce("lost",'R'));
+    REQUIRE(wait_text(output,monitor.hProcess,L"WIN16") && contains(output,L"Ready"));
+    REQUIRE(key(input,VK_ESCAPE));
     REQUIRE(WaitForSingleObject(monitor.hProcess,10000)==WAIT_OBJECT_0);
-    QueryPerformanceCounter(&end);
-    FILETIME creation,exit_time;
-    ULARGE_INTEGER kernel,user;
-    REQUIRE(GetProcessTimes(monitor.hProcess,&creation,&exit_time,(FILETIME *)&kernel,(FILETIME *)&user));
-    printf("metrics %.2f %.2f %.2f %zu %lu\n",(paint.QuadPart-start.QuadPart)*1000.0/freq.QuadPart,
-        (end.QuadPart-key.QuadPart)*1000.0/freq.QuadPart,(kernel.QuadPart+user.QuadPart)/10000.0,memory.WorkingSetSize/1024,handles);
     REQUIRE(GetExitCodeProcess(monitor.hProcess,&code) && code==0);
     REQUIRE(GetConsoleMode(input,&restored_mode) && restored_mode==input_mode);
-    puts("PASS monitor restores exact input mode after ESC");
-    puts("PASS actual standalone native monitor: exact title/footer, disconnected survival, package broker connect/loss/restart, ESC exit0");
+    puts("restored");fflush(stdout);
 done:
     if(!stop_child(&monitor))result=1;
-    if(!stop_child(&server))result=1;
     if(input!=INVALID_HANDLE_VALUE)CloseHandle(input);
     if(output!=INVALID_HANDLE_VALUE)CloseHandle(output);
     if(allocated)FreeConsole();

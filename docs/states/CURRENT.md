@@ -8,10 +8,10 @@
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T519 S12 P19, Ordinary |
+| Identifier Mode | Numeric T519 S12 P20, Ordinary |
 | Candidate Proposal | [Suites](../proposals/proposal-integration-suites-001.md) |
 | Admission And Approval | Owner approved continuous S11–S16. Requalify from L0, stopping at the earliest failing, over-budget or regressed tier. |
-| Objective | Reduce Native Host launch and wait costs and archive verified historical evidence before measuring full L0. |
+| Objective | Reconcile 19 retired L2 groups, restore unique L0-L2 witnesses and resolve same-desktop Program Manager and Calculator interaction. Preserve live packages across test-only revisions. |
 | Non-goals | No wholesale migration of host processes to L0 or L1, production edits beyond the size-neutral compat fix and preservation of the Win16 exit result on nested wait, reduced fault coverage or increased concurrency. |
 | Reference Baseline | S11 P70, 22.601 s L0 and 26.700 s L1 standalone. |
 | Files And ABI Surface | Test registry, fixtures, selectors, build graph, timing reports, NTSRV frontend restoration and rules. No product ABI changes. |
@@ -21,7 +21,7 @@
 | Asset Needs | Configured temp.ini root, unchanged package and guest inputs. |
 | Reporting Requirements | Per-group disposition, starts, builds, slot seconds, elapsed time and unresolved gaps. |
 | Stop Conditions | Track displaced coverage until reconciled. Do not qualify an incomplete tier or run retired owners. |
-| Exit Criteria | Startup within 4 s, L0 and L1 each within 30 s and L2 at most 20 s active (target 15), 25 s including startup and cleanup. |
+| Exit Criteria | Startup within 4 s. Pure L0 within 25 s, L1 within 10 s and L2 within 20 s (target 15). Complete commands within 30 s for L0 and L1 and 25 s for L2. |
 | Original Owner Request | [Plan](../etc/operations/t519-integration-suites.md#s10-shared-host-coverage) |
 | Similar-Issue Sweep | Native references, excluded unit cases, nested fixture launches and shared delivery checks. |
 
@@ -34,7 +34,7 @@
 S10 closed under the owner's full command limit. [Full L0](../etc/evidence/t519-s10.md)
 passed three times in 26.349–28.076 s. S11 owns the L1 share of the
 [17 groups](../etc/operations/t519-integration-suites.md#s10-shared-host-coverage).
-Allow 30 s each for the full L0 and L1 commands. Queue and environment startup must fit 4 s. Preserve
+Apply the current [tier budgets](../rules/EXECUTION.md) and preserve
 the earlier prefix and return to the first regression before advancing.
 The current status exceeds the normal size target while retaining earlier closure records.
 

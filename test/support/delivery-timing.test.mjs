@@ -1,6 +1,17 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { deliveryTiming, gateTiming, summarize, unitTiming } from '../../tools/audit/DeliveryTiming.mjs';
+import { deliveryTiming, gateTiming, summarize, tierBudgets, unitTiming } from '../../tools/audit/DeliveryTiming.mjs';
+
+test('pure tier budgets are inclusive and exclude queued time and cleanup', () => {
+    const ready = new Date(2026, 0, 2, 0, 0, 3).getTime();
+    const tiers = { L0: { ActiveMs: 26000 }, L1: { ActiveMs: 10000, SpanMs: 16000 }, L2: { ActiveMs: 20000 } };
+    assert.deepEqual(tierBudgets('23:59:59.00', ready, {elapsedMs: 25000}, tiers).failed, []);
+    assert.deepEqual(tierBudgets('23:59:58,99', ready, {elapsedMs: 25001},
+        { L1: { ActiveMs: 10001 }, L2: { ActiveMs: 20001 } }).failed, ['base', 'L0', 'L1', 'L2']);
+    assert.deepEqual(tierBudgets(' 0:00:00.00', ready, null, { L1: tiers.L1 }).measured,
+        { base: 3000, L1: 10000 });
+    assert.deepEqual(tierBudgets('00:00:00.00', ready, null, tiers).failed, ['L0']);
+});
 
 const gate = (Gate, StartMs, ElapsedMs, CleanupMs = 0) =>
     ({ Gate, StartMs, ElapsedMs, CleanupMs, Passed: true });

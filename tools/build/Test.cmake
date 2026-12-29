@@ -1,4 +1,5 @@
 cmake_minimum_required(VERSION 4.4.1)
+unset(ENV{NTVDM_ENTRY_CLOCK})
 string(TOUPPER "${LEVEL}" tier)
 if(tier MATCHES "^L[0-5](,L[0-5])*$")
   if(NOT "${GATES}" STREQUAL "" OR NOT "$ENV{NTVDM_DELIVERY_TEST_ROOT}" STREQUAL "")
@@ -61,7 +62,10 @@ function(run_suite)
     message(STATUS "Final storage check: ${budget_ms} ms")
   endif()
   if(NOT "$ENV{NTVDM_DELIVERY_TEST_ROOT}" STREQUAL out)
-    execute_process(COMMAND node tools/audit/DeliveryEvidence.mjs standalone "${out}" "${RUN}" "${LEVEL}" "${status}" ${inventory_args}
+    if(tier MATCHES "^L[0-5](,L[0-5])*$" OR NOT LEVEL STREQUAL "targeted")
+      set(budget_start "${ENTRY_CLOCK}")
+    endif()
+    execute_process(COMMAND node tools/audit/DeliveryEvidence.mjs standalone "${out}" "${RUN}" "${LEVEL}" "${status}" "${inventory_args}" "${budget_start}"
       COMMAND_ERROR_IS_FATAL ANY)
   endif()
   if(NOT status STREQUAL "0")

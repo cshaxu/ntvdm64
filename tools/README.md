@@ -148,6 +148,10 @@ compiler environment. Keep private guest environments separate. Start a
 new run after changing the toolset. See [MSVC reuse](../docs/etc/evidence/t510-s3.md#p8-share-msvc-activation-within-a-test-run).
 
 Measure Small from command invocation through return, including cleanup.
+Standalone tier and suite runs via `tools/test.cmd` report `tierBudgetMs`.
+Allow 4 s for queue readiness, 25 s for the L0 checkpoint and 10 s and 20 s
+for L1 and L2 active time respectively. These limits apply independently.
+An overrun returns failure after cleanup. Named gate probes do not qualify a tier.
 Set `NTVDM_TRACE_ENTRY=1` to see times for tool selection, initial storage
 checks and layer selection. The compiler setup, desktop build and checks,
 unit checkpoint, final storage check, inventory and cleanup have separate
@@ -189,8 +193,12 @@ If an entire installed runtime disappears after a verified publication,
 use tools/delivery.cmd restore-runtime RUN before rollback. The command
 requires the matching release, runtime receipt and guest archive. It
 refuses an existing installation and publishes only guest and host files.
-If a run stopped after publication without a final receipt (including
-a change of inputs during testing), use `tools/delivery.cmd rollback RUN`.
+After test-only edits use the same `test RUN LEVEL` or `full RUN REVIEW LEVEL`.
+The runner verifies publication hashes and preserves the package and backups.
+It archives stale test receipts under attempt-N and runs the selected suite
+again. Mixed worker graph changes require matching all 13 incremental host
+outputs. Production changes still require a fresh build. If abandoning an
+interrupted publication without a final receipt, use `tools/delivery.cmd rollback RUN`.
 The script verifies the entire current publication and backup index before
 restoring the previous package under the delivery lock. A changed destination,
 missing backup or final receipt blocks ordinary recovery. If supplementary

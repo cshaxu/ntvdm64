@@ -5,8 +5,10 @@ import fs from 'node:fs';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { clearBuildOutput, prepareBuildCleanup, workspace } from '../build/Clear-BuildOutput.mjs';
+import { tierBudgets } from './DeliveryTiming.mjs';
 
-const [, , action, root, digest, level, status, cmake] = process.argv;
+const [, , action, root, digest, level, status, cmake, clock] = process.argv;
+let budget;
 const key = path.relative(workspace, root).replaceAll(path.sep, '/');
 assert.equal(path.resolve(root).toLowerCase(), path.resolve(workspace, key).toLowerCase());
 const standalone = action === 'standalone';
@@ -51,6 +53,12 @@ function review(rows) {
         const selection = standalone ? level : read('level.txt');
         const report = fs.readFileSync(root + (selection === 'small' ? '/Full/unit-tests/checkpoint.json' : '/Full/timings.json'));
         const result = JSON.parse(report);
+        if (standalone && clock) {
+            const units = selection === 'small' ? result : result.Tiers?.L0
+                ? JSON.parse(fs.readFileSync(root + '/Full/unit-tests/checkpoint.json', 'utf8')) : null;
+            budget = tierBudgets(clock, result.QueueReadyMs ?? result.queueReadyMs, units, result.Tiers);
+            console.log(JSON.stringify({tierBudgetMs: budget}));
+        }
         const receipt = createHash('sha256').update(report).digest('hex');
         if (!standalone) {
             assert.equal(read('passed.txt'), selection + ' ' + receipt);
@@ -95,4 +103,5 @@ if (plan) {
     console.log(result);
     if (standalone) console.log(JSON.stringify({inventoryMs, cleanupMs: Math.round(performance.now() - cleanup)}));
     assert(!fs.existsSync(directory), 'Residual output: ' + directory);
+    if (budget?.failed.length) assert.fail('Test budget exceeded: ' + budget.failed.join(', '));
 }

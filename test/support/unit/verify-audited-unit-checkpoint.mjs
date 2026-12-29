@@ -30,6 +30,7 @@ function hostTime() {
 }
 
 async function runUnitCheckpoint(OutputRoot, reserve, write, limit) {
+    const queueReadyMs = Date.now();
     const before = hostTime();
     const compilerSlots = Math.min(2, limit);
     const start = performance.now();
@@ -71,7 +72,7 @@ async function runUnitCheckpoint(OutputRoot, reserve, write, limit) {
     function save(final = false) {
         const receipt = path.join(out, 'checkpoint.json');
         const progress = {
-            scope: 'audited-unit-checkpoint', fromLayer: scope, toolchains, matrix,
+            scope: 'audited-unit-checkpoint', fromLayer: scope, toolchains, matrix, queueReadyMs,
             cpuProfile, cpuProfiles: [cpuProfile, otherCpu], suites: stage,
             passed: false, elapsedMs: Math.round(performance.now() - start)
         };

@@ -119,6 +119,10 @@ export function fixturePlan({wants, integrationOnly}) {
     if (wants('win16-controls', 'win16-callbacks', 'win16-media')) x86.push('win16-shell-probes');
     if (wants(...editors3x, ...editors9x)) x64.push('win31-probe-paths');
     if (wants('dos-shell', 'win16-media', 'win31-vdmboot-windowed-editors', ...editors9x)) x64.push('audio-output-observer');
+    if (wants('dos-shell')) {
+        x86.push('native-vt-producer');
+        x64.push('native-vt-producer', 'native-host-root-probe');
+    }
     if (wants('dos-vdmboot')) x86.push('mixed-batch-cui');
     if (wants('dos-vdmboot', 'win16-desktop')) x64.push('mixed-batch-cui');
     if (early || wants('patch-relocation', 'win3-vdmboot-modes', ...editors3x, ...editors9x))

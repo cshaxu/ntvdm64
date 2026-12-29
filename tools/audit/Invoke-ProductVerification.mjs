@@ -1,7 +1,7 @@
 import { nativeMessages } from '../../test/integration/win16/native-messages.mjs';
 import { runDesktop } from '../../test/integration/win16/desktop.mjs';
 import { AsyncLocalStorage } from 'node:async_hooks';
-import { runNative, runPair, runRecovery } from '../../test/integration/dos/user-shell.mjs';
+import { runNative, checkPair, runRecovery } from '../../test/integration/dos/user-shell.mjs';
 import { finishStageBatch } from '../../test/integration/observation/stage-package.mjs';
 import { limitGates, runGatePlan } from '../../test/support/gate-budget.mjs';
 import { verifyGuestMedia } from '../../test/integration/observation/verify-guest-media.mjs';
@@ -41,7 +41,6 @@ const skipUnits = options.SkipUnitTests === '1';
 assert(!skipUnits || Suite === 'Full', 'Skipping units requires the Full integration suite');
 const xp = options.XpGuestMedia ?? '0';
 const leases = [];
-const fullDeadlines = options.FullDeadlines ?? '0';
 const windowOwned = options.WindowOwnedConsole ?? '0';
 const manifest = JSON.parse(fs.readFileSync(path.join(repo, 'test/environment-requirements.json'), 'utf8'));
 const requirementsByGate = manifest.gates;
@@ -77,6 +76,7 @@ const prior = options.PreviousReport;
 const previous = prior && { Attempt: path.basename(path.dirname(path.dirname(prior))), Sha256: hashFile(prior) };
 const retained = prior ? passedGates(JSON.parse(text(prior)), contract, previous.Attempt) : new Map();
 const timings = [...retained.values()];
+let queueReadyMs;
 const schedule = dispatch(planned, retained);
 const { wants } = schedule;
 writeJson(report('plan.json'), { ...contract, Planned: [...planned], Retained: [...retained.keys()],
@@ -193,10 +193,22 @@ async function prepareDelivery() {
     } else runner = await buildRunnerOptions();
     prepared('toolchains');
     const extra = [];
-    if (schedule.wants('win16-desktop')) extra.push(prepare(async () => {
-        const result = await buildUnitTargets('x64', 'monitor', ['monitor-rpc-test.exe'], report('prepare-management'));
-        assert.equal(result.exit, 0, 'Monitor client build failed');
-    }));
+    function graph(arch, name, targets) {
+        extra.push(prepare(async () => {
+            const result = await buildUnitTargets(arch, name, targets, report('prepare-' + arch + '-' + name));
+            assert.equal(result.exit, 0, 'Fixture build failed: ' + name);
+        }));
+    }
+    if (schedule.wants('win16-desktop', 'dos-shell')) graph('x64', 'monitor',
+        schedule.wants('win16-desktop') ? ['monitor-rpc-test.exe', 'monitor-session-test.exe'] : ['monitor-rpc-test.exe']);
+    const peers = [];
+    if (schedule.wants('win16-desktop', 'dos-shell')) peers.push('native-gui-startup-probe.exe');
+    if (schedule.wants('dos-shell')) peers.push('frontend-gui-boundary-test.exe', 'broker-frontend-bootstrap-test.exe');
+    if (schedule.wants('dos-shell')) {
+        graph('x64', 'frontend', ['native-vt-fidelity.exe']);
+        graph('x64', 'worker', ['ntvwm-presentation-test.exe']);
+    }
+    if (peers.length) graph('x86', 'worker', peers);
     if (!schedule.integrationOnly(...manifest.tiers.L3, ...manifest.tiers.L4, ...manifest.tiers.L2, ...manifest.tiers.L1)) extra.push(prepare(async () => {
         const begin = performance.now();
         await batch('tools/build/bootstrap.cmd', [], { env: await buildEnvironment('x64') });
@@ -552,12 +564,14 @@ try {
             const surface = name => lease(() => node(integration + 'dos/user-shell.mjs', [
                 ...sourceArgs, '--surface', name, '--output-root', path.join(out, name)
             ]), 'dos-' + name, 1, null);
-            async function control() {
-                await lease(() => runPair(runtime, binary, observer, out), 'dos-pair', 2, 'control-runtime');
-                await lease(() => runRecovery(runtime, binary, observer, out), 'dos-recovery', 1, 'control-runtime');
-                await lease(() => runNative(runtime, binary, observer, out, () => retireStage(stage)), 'dos-native', 1, 'control-runtime');
-            }
-            await join([surface('console'), surface('window'), control()]);
+            await join([surface('console'), surface('window'),
+                lease(() => runNative(runtime, binary, observer, out, () => retireStage(stage), insideBuild(options.MonitorRpc)), 'dos-native', 1, 'control-runtime'),
+                ...['bridge', 'projection'].map(name => lease(() => node(integration + 'dos/terminals.mjs', [
+                    ...sourceArgs, '--surface', name, '--output-root', path.join(out, name),
+                    '--full-deadlines', options.FullDeadlines ?? '0'
+                ]), 'dos-' + name, 1, null)),
+                lease(() => runRecovery(runtime, binary, observer, out), 'dos-recovery', 1, 'control-runtime')]);
+            checkPair(out);
         }, stage, { group: true });
         setupGate('win16-desktop', lease => join([
             runDesktop(lease, sourceRuntime, observer, WindowObserver, insideBuild(options.MonitorRpc), report('win16-desktop')),
@@ -600,6 +614,7 @@ try {
             await preflight(['private-desktop'], 'private-desktop.environment.txt');
         writeJson(report('dependencies.json'), jobs.map(({id, tier, dependsOn, resource, slots, group}) =>
             ({id, tier, dependsOn, resource, slots, group})));
+        queueReadyMs = Date.now();
         await runGatePlan(jobs, gateLimit, observe);
         assert.deepEqual(verifiedPackageManifest(runtime), controlInputs, 'Parallel control stage changed');
         assert.deepEqual(verifyPackage(sourceRuntime), productManifest, 'Published runtime changed');
@@ -619,7 +634,7 @@ try {
             for (const row of launches)
                 console.log('script-ms', row.Script, row.PrepareMs, row.ElapsedMs);
         }
-        writeJson(report('timings.json'), { ...contract, Previous: previous, ElapsedMs: ms(start),
+        writeJson(report('timings.json'), { ...contract, Previous: previous, QueueReadyMs: queueReadyMs, ElapsedMs: ms(start),
             PreparationMs: preparationMs, PreparationBreakdownMs: preparationBreakdown,
             Tiers: tierTimes(manifest, timings, leases), Leases: leases, Launches: launches, Gates: timings });
     }

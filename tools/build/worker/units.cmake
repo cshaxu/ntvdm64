@@ -249,7 +249,7 @@ worker_archive("common-rpc.lib"
 worker_unit("obj/tests/common_management.obj" "${NTVDM_REPO}/test/common/rpc/management_test.c" "${profile_49}" "obj/basesrv/service.h")
 worker_link("common-rpc-management-test.exe" "/nologo /subsystem:console /out:$out" "rpcrt4.lib ntdll.lib kernel32.lib user32.lib advapi32.lib legacy_stdio_definitions.lib libcmt.lib libvcruntime.lib libucrt.lib"
   INPUTS "obj/tests/common_management.obj" "common-rpc.lib" "lib-rpc.lib")
-worker_unit("obj/tests/rpc_interface_query.obj" "${NTVDM_REPO}/test/common/rpc/interface_query_test.c" "${profile_49}")
+worker_unit("obj/tests/rpc_interface_query.obj" "${NTVDM_REPO}/test/common/rpc/interface_query_test.c" "${profile_49}" "obj/basesrv/rpc_management.h")
 worker_link("common-rpc-interface-query-test.exe" "/nologo /subsystem:console /out:$out" "rpcrt4.lib ntdll.lib kernel32.lib user32.lib advapi32.lib legacy_stdio_definitions.lib libcmt.lib libvcruntime.lib libucrt.lib"
   INPUTS "obj/tests/rpc_interface_query.obj" "common-rpc.lib" "lib-rpc.lib")
 worker_unit("obj/common/native_command.obj" "${NTVDM_REPO}/src/common/base-srv/native_command.c" "${profile_49}" "obj/basesrv/service.h")
@@ -422,9 +422,9 @@ worker_link("ntvwm-presentation-test.exe" "/nologo /out:$out" "libcmt.lib libvcr
 worker_unit("obj/tests/frontend_text_handoff.obj" "${NTVDM_REPO}/test/integration/ntcon/frontend_text_handoff_test.c" "${profile_57}")
 worker_link("frontend-text-handoff-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib user32.lib gdi32.lib"
   INPUTS "obj/tests/frontend_text_handoff.obj" "frontend-base.lib" "obj/compat/display.obj")
-worker_unit("obj/tests/ntvwm_execution_lifetime.obj" "${NTVDM_REPO}/test/integration/native-console/ntvwm_execution_lifetime_test.c" "${profile_49}")
+worker_unit("obj/tests/ntvwm_execution_lifetime.obj" "${NTVDM_REPO}/test/ntvwm-exe/execution_lifetime_test.c" "${profile_49}")
 worker_link("ntvwm-execution-lifetime-test.exe" "/nologo /subsystem:console /entry:wmainCRTStartup /opt:ref /out:$out /map:$out.map" "rpcrt4.lib ntdll.lib kernel32.lib shell32.lib user32.lib gdi32.lib advapi32.lib legacy_stdio_definitions.lib"
-  INPUTS "obj/tests/ntvwm_execution_lifetime.obj" "obj/ntvwm/execution.obj" "common-base-srv-transport.lib" "obj/ntvwm/native_process.obj" "common-codec.lib" "common-native-hook-installer.lib" "common-native-hook-context.lib" "lib-process-launch.lib" "lib-process-hook.lib" "lib-file.lib" "lib-process-image.lib" "lib-handle.lib"
+  INPUTS "obj/tests/ntvwm_execution_lifetime.obj" "obj/ntvwm/execution.obj" "common-base-srv-transport.lib" "obj/ntvwm/native_process.obj" "common-codec.lib" "lib-process-launch.lib" "lib-file.lib" "lib-process-image.lib" "lib-handle.lib"
   DEPENDS "nthook32.dll" "run16.exe")
 worker_unit("obj/tests/ntsrv_native_job_tracker.obj" "${NTVDM_REPO}/test/ntsrv-exe/native_job_tracker_test.c" "${profile_49}")
 worker_unit("obj/tests/native_job_tracker_research.obj" "${NTVDM_REPO}/test/ntsrv-exe/native_job_tracker_research.c" "${profile_49}")

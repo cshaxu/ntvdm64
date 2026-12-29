@@ -5,19 +5,28 @@
 #include <stdlib.h>
 #include <wchar.h>
 #include "observer-desktop.h"
+#include "window_signature.h"
 
 typedef struct {
     DWORD pid;
     HWND main, document, page, save;
+    BOOL cpu_error;
 } write_ui;
 
 static BOOL CALLBACK child(HWND w, LPARAM context)
 {
     write_ui *ui = (write_ui *)context;
     WCHAR name[64];
-    if (IsWindowVisible(w) && GetClassNameW(w, name, ARRAYSIZE(name))) {
-        if (!wcscmp(name, L"MSWRITE_DOC")) ui->document = w;
-        if (!wcscmp(name, L"MSWRITE_PAGEINFO")) ui->page = w;
+    DWORD pid;
+    if (GetWindowThreadProcessId(w, &pid) && pid == ui->pid &&
+        IsWindowVisible(w) && GetClassNameW(w, name, ARRAYSIZE(name))) {
+        if (!wcscmp(name, L"MSWRITE_DOC") && IsChild(ui->main, w)) ui->document = w;
+        if (!wcscmp(name, L"MSWRITE_PAGEINFO") && IsChild(ui->main, w)) ui->page = w;
+        if (!_wcsicmp(name, L"Static")) {
+            WCHAR text[256];
+            if (GetWindowTextW(w, text, ARRAYSIZE(text)) &&
+                wcsstr(text, L"The NTVDM CPU has encountered an illegal instruction")) ui->cpu_error = TRUE;
+        }
     }
     return TRUE;
 }
@@ -33,9 +42,11 @@ static BOOL CALLBACK top(HWND w, LPARAM context)
     if (!wcscmp(name, L"MSWRITE_MENU")) {
         ui->main = w;
         EnumChildWindows(w, child, context);
-    } else if (!wcscmp(name, L"#32770") &&
-               GetWindowTextW(w, title, ARRAYSIZE(title)) && !wcscmp(title, L"Save As"))
-        ui->save = w;
+    } else if (!wcscmp(name, L"#32770")) {
+        if (GetWindowTextW(w, title, ARRAYSIZE(title)) && !wcscmp(title, L"Save As"))
+            ui->save = w;
+        else EnumChildWindows(w, child, context);
+    }
     return TRUE;
 }
 
@@ -54,6 +65,11 @@ static BOOL CALLBACK diagnose(HWND w, LPARAM context)
     return TRUE;
 }
 
+static BOOL same_document(const write_ui *before, const write_ui *after)
+{
+    return before->main == after->main && before->document == after->document && before->page == after->page;
+}
+
 static BOOL ready(HDESK desktop, HANDLE launcher, write_ui *ui, BOOL saving, BOOL reopen)
 {
     ULONGLONG deadline = GetTickCount64() + (saving ? 15000 : 20000);
@@ -61,10 +77,10 @@ static BOOL ready(HDESK desktop, HANDLE launcher, write_ui *ui, BOOL saving, BOO
     do {
         if (WaitForSingleObject(launcher, 0) != WAIT_TIMEOUT) break;
         write_ui current = {ui->pid};
-        EnumDesktopWindows(desktop, top, (LPARAM)&current);
-        if (current.pid) ui->pid = current.pid;
+        if (!EnumDesktopWindows(desktop, top, (LPARAM)&current) || current.cpu_error) return FALSE;
         if (saving) {
-            if (current.save && GetDlgItem(current.save, 1152) && GetDlgItem(current.save, IDOK)) {
+            if (current.save && GetDlgItem(current.save, 1152) && GetDlgItem(current.save, IDOK) &&
+                same_document(ui, &current)) {
                 ui->save = current.save;
                 return TRUE;
             }
@@ -72,6 +88,11 @@ static BOOL ready(HDESK desktop, HANDLE launcher, write_ui *ui, BOOL saving, BOO
                    GetWindowTextW(current.main, title, ARRAYSIZE(title)) &&
                    (reopen ? wcsstr(_wcsupr(title), L"JOURNEY") != NULL :
                              !wcscmp(title, L"Write - (Untitled)"))) {
+            if (!reopen) {
+                WCHAR name[64];
+                if (!GetClassNameW(current.main, name, ARRAYSIZE(name))) return FALSE;
+                window_signature(current.main, name, title);
+            }
             *ui = current;
             return TRUE;
         }
@@ -113,7 +134,11 @@ static BOOL write_note(HDESK desktop, HANDLE launcher, write_ui *view, LPCWSTR f
             Sleep(25);
         }
     }
-    return PostMessageW(ui.main, WM_CLOSE, 0, 0) &&
+    /* Check the very same document after Save As and again on reopen. */
+    write_ui saved = {ui.pid};
+    return EnumDesktopWindows(desktop, top, (LPARAM)&saved) && !saved.cpu_error &&
+           same_document(&ui, &saved) &&
+           PostMessageW(ui.main, WM_CLOSE, 0, 0) &&
            WaitForSingleObject(launcher, 20000) == WAIT_OBJECT_0 &&
            GetExitCodeProcess(launcher, &status) && !status && !IsWindow(ui.main);
 }

@@ -230,11 +230,11 @@ create a further private desktop. The launcher owns descendant cleanup.
 P9–P14. Dispatch ready work in L0 through L5 order. Later tiers use
 spare capacity only. Keep one definition for standalone and combined
 execution, four slots including nested work and no repeated verification.
-Measure from the first lease to release of the last one, including gaps.
-Use lease spans for diagnosis. Each full standalone command includes
-preparation and cleanup. Allow at most 4 seconds from entry until the
-queue and environment are ready. L0 and L1 must each finish within
-30 seconds. L2 through L4 each have 120 seconds (aim 60). L5 has 240 (aim 180). The complete
+Use lease spans including gaps for diagnosis. Apply the [execution rules](../../rules/EXECUTION.md)
+to standalone and combined runs. Startup has 4 seconds. Pure L0 checkpoint,
+L1 active time and L2 active time have separate limits of 25, 10 and 20 seconds.
+Complete standalone commands include preparation and cleanup. L0 and L1 have
+30 seconds each, L2 has 25, L3 and L4 each have 120 (aim 60) and L5 has 240 (aim 180). The complete
 dynamic build and test run must take at most 360 seconds. Keep all
 original assertions.
 
@@ -311,7 +311,7 @@ not measured limits. Count child processes even inside an existing session.
 Initial total 8/10/8/4/8. Initial incremental estimates in seconds for
 steps 1–8 are 2–4, 3–5, 2–4, 6–12, 3–6, 10–18, 4–8 and 3–6.
 Measure the actual warm L1 command including setup and cleanup. The
-hard limit is 30 seconds. Do not add the
+hard limit is 30 seconds and active L1 must fit 10 seconds. Do not add the
 estimates to claim a pass. One owner runs each shared session, including
 its exit. An action borrows a session only when it leaves subsequent
 actions usable. Include separate cold starts where an observable contract

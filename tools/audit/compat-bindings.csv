@@ -250,7 +250,7 @@ src/compat/wow/handlers.c,wow_original_separate_launch,src/mvdm-host/wow32/wkman
 src/compat/wow/hard_error.c,wow_raise_hard_error,src/mvdm-host/softpc.new/host/src/nt_error.c,frozen client token
 src/compat/wow/messages_interface.h,DefWindowProc SendMessage,src/mvdm-host/inc/wowcmpat.h,frozen client token
 src/compat/wow/messages_interface.h,GetMessage,src/mvdm-host/wow32/wdde.h,frozen client token
-src/compat/wow/messages_interface.h,WaitMessage,src/mvdm-host/wow32/wumsg.c,frozen client token
+src/compat/wow/messages_interface.h,WaitMessage DefFrameProc,src/mvdm-host/wow32/wumsg.c,frozen client token
 src/compat/wow/owner_interface.h,FindWindow,src/mvdm-host/softpc.new/host/src/config.c,frozen client token
 src/compat/wow/owner_interface.h,GetWindowThreadProcessId,src/mvdm-host/softpc.new/host/src/nt_error.c,frozen client token
 src/compat/wow/owner_interface.h,SetWindowLongA SetWindowWord,src/mvdm-host/wow32/wuwind.c,frozen client token

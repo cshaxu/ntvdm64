@@ -115,10 +115,11 @@ static void callouts(compat_wow_user_runtime_thread *t)
     REQUIRE(ShowWindow(popup,SW_HIDE));
     REQUIRE(DestroyWindow(popup)&&wow_user_runtime_leave(t));
     cross_task(t,w);
-    for(int via_close=0;via_close<=1;via_close++){
+    for(int via_close=0;via_close<=2;via_close++){
         HWND other=CreateWindowW(cls.lpszClassName,NULL,0,0,0,0,0,HWND_MESSAGE,NULL,cls.hInstance,NULL);
         REQUIRE(other&&compat_wow_user_enter_task(t));
-        if(via_close)REQUIRE(!DefWindowProc(other,WM_CLOSE,0,0));
+        if(via_close==2)REQUIRE(!DefFrameProc(other,NULL,WM_CLOSE,0,0));
+        else if(via_close)REQUIRE(!DefWindowProc(other,WM_CLOSE,0,0));
         else REQUIRE(DestroyWindow(other));
         REQUIRE(!IsWindow(other)&&t->exclusive_held&&!t->call&&wow_user_runtime_leave(t));
     }
