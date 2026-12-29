@@ -73,9 +73,14 @@ mov ax,return_b-data
 ; NTCON accepts key edges before COMMAND consumes them. Yield to the
 ; current VM until its batch starts or returns, before switching focus.
 editor_receipt:
+%ifdef WIN_VERSION
+jmp .check
+%endif
+.pending:
 push ax
 api 1,29
 pop ax
+.check:
 push ax
 push ds
 push ax
@@ -85,7 +90,7 @@ cmp ax,-1
 pop dx
 jne .found
 mov ax,dx
-jmp editor_receipt
+jmp .pending
 .found:
 push ax
 api 1,81                        ; _lclose
@@ -469,12 +474,17 @@ popad
 ret
 %endif
 wait_gone:
+%ifdef WIN_VERSION
+jmp .check
+%endif
+.pending:
 api 1,29
+.check:
 mov bx,[which-data]
 push word [bx]
 api 2,47                        ; IsWindow, titles change while DOS runs
 test ax,ax
-jnz wait_gone
+jnz .pending
 ret
 wait_readers:
 mov dword [wanted_count-data],2

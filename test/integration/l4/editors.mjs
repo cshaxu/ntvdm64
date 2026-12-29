@@ -33,12 +33,12 @@ function prepare({ c, win, addon, patch, InstallSource }) {
 }
 
 // On 3.0 COMMAND opens the document. On 3.1/3.2 the controller types
-// EA A.TXT or EB B.TXT at the foreground prompt after the VM is ready.
+// EA A or EB B at the foreground prompt after the VM is ready.
 function prompt(patch, id) {
     for (const suffix of ['RDY', 'RUN', 'END']) assert(!fs.existsSync(patch(id + '.' + suffix)));
     const native = id === 'A';
     const startup = native ? ['@C:\\VX.COM', '@if not errorlevel 1 ver >C:\\BOX.TXT'] : [];
-    const command = 'O:\\WINNT\\EDIT.' + (native ? 'EXE ' : 'COM ') + (auto ? id + '.TXT' : '%1');
+    const command = 'O:\\WINNT\\EDIT.' + (native ? 'EXE ' : 'COM ') + (auto ? id + '.TXT' : '%1.TXT');
     const edit = ['@echo ' + command + '>' + id + '.RUN', '@' + command, '@echo CLOSED>' + id + '.END'];
     const file = 'E' + id + '.BAT';
     if (auto) {

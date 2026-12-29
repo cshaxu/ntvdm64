@@ -275,8 +275,10 @@ call target_prompt
 %if !EDITOR_BOOT9X
 call size_editor
 %endif
+%ifndef WIN_VERSION
 mov si,prefix_a-data
 call type_events
+%endif
 %endif
 mov si,events_a-data
 call type_events
@@ -291,8 +293,10 @@ call target_prompt
 %if !EDITOR_BOOT9X
 call size_editor
 %endif
+%ifndef WIN_VERSION
 mov si,prefix_b-data
 call type_events
+%endif
 %endif
 mov si,events_b-data
 call type_events

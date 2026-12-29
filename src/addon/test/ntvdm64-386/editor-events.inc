@@ -7,9 +7,9 @@
 %endif
 %ifdef WIN_VERSION
 %ifndef EDITOR_BATCH
-; Type the file argument into each prompt, e.g. EA A.TXT.
-events_a: dw 0x1e41,0x34be,0x1454,0x2d58,0x1454,0x1c0d,0
-events_b: dw 0x3042,0x34be,0x1454,0x2d58,0x1454,0x1c0d,0
+; Pass the document stem in one five-key command, including Enter.
+events_a: dw 0x1245,0x1e41,0x3920,0x1e41,0x1c0d,0
+events_b: dw 0x1245,0x3042,0x3920,0x3042,0x1c0d,0
 %endif
 %else
 %if EDITOR_GUEST_ONLY
