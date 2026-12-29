@@ -8,11 +8,11 @@
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T519 S17 P22, Ordinary |
+| Identifier Mode | Numeric T519 S17 P23, Ordinary |
 | Candidate Proposal | [Suites](../proposals/proposal-integration-suites-001.md) |
 | Original Owner Request | [L4](../etc/evidence/t519-s17.md) |
 | Admission And Approval | Owner required temporary backup and a new L4 from an empty directory. |
-| Objective | Warm pure L4 ≤30 s. Derive complete limits from shared overhead. Measure cold separately including original installations. |
+| Objective | Warm pure L4 ≤30 s. Derive complete limits from shared overhead. Measure cold separately including original installations. P23–P30 cover input ownership, toolchains, media, build graph, standalone package, failures, permanent checks and empty-root L0–L4. |
 | Non-goals | No host, DOS, driver or original setup changes. No increased concurrency. |
 | Reference Baseline | [S14](../etc/evidence/t519-s14.md) and [S16](../etc/evidence/t519-s16.md). |
 | Files And ABI Surface | L4 registration, media tools, tests, payloads, timing policy and evidence. No product ABI change. |

@@ -1055,7 +1055,8 @@ generators reuse that configuration, not another preset parser or validator.
 All build, test and gate scripts must admit outputs through the ignored
 [`temp.ini`](../../test/README.md#local-temporary-storage). Only compiler caches
 may reside under build/.ccache and build/.ninja. Reject all other build entries.
-All other local inputs, work files, assets, evidence, TMP, TEMP and TMPDIR use
+Keep permanent offline dependencies under ignored assets/toolchains and owner media under assets/setups.
+No irreplaceable input may live only in scratch. All work files, evidence, TMP, TEMP and TMPDIR use
 the configured tree. Use the Path field as the sole temporary root for
 builds, test runners, observers, guest payloads and cleanup. Do not pin the
 drive or directory name. Distinguish mapped guest drives and product
