@@ -94,19 +94,23 @@ async function run(stage, bin, _, empty, frontend) {
         }
         assert.fail('No guest response: ' + condition.name);
     }
-    async function enter(alive) {
+    async function enter(alive, disk) {
         const tool = path.join(path.dirname(observer), 'console-live-snapshot.exe');
         const screen = log('basic.screen');
-        let pid;
+        let pid, snapshots = 0;
         await waitFor(alive, async function basic() {
+            // QBASIC closes USER.OUT before it prints the on-screen witness.
+            if (!disk.has('USER.OUT')) return false;
             if (!Number(pid)) pid = await frontend();
             if (!Number(pid)) return false;
+            snapshots++;
             const args = [String(pid), screen];
             if (spawnSync(tool, args, { timeout: 5000 }).status !== 0 ||
                 !fs.readFileSync(screen, 'utf8').includes('XP-QBASIC-EXEC-OK')) return false;
             assert.equal(spawnSync(tool, [...args, 'setup-keys', '\r'], { timeout: 5000 }).status, 0);
             return true;
         }, 30000);
+        console.log('QBASIC snapshots', snapshots);
     }
     const session = { stage, bin, observer, home, disk, launch, waitFor, enter, log,
         reader: input.WindowReader, evidence: input.RunRoot };

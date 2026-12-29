@@ -33,7 +33,7 @@ async function hold(ctx, disk, tag, action) {
     await launch(tag, ['VDMBOOT.COM', disk.root], 35, {
         async interact(alive) {
             try {
-                await enter(alive);
+                await enter(alive, disk);
                 await waitFor(alive, function ready() { return disk.has('READY') && disk.read('READY') === 'YES'; });
                 await action();
                 assert(alive() && !disk.has('ACK'));

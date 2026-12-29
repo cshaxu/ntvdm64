@@ -62,7 +62,10 @@ export async function verifyDosWowIsolation({ stage, binary, observer, reader, e
             let wow;
             let signature;
             while (!finished && Date.now() < deadline) {
-                if (observerPid) for (const pid of workerPids()) {
+                // The DOS shell and its WOW child must coexist before a
+                // window can establish the isolation witness.
+                const candidates = observerPid ? workerPids() : [];
+                if (candidates.length >= 2) for (const pid of candidates) {
                     const sample = snapshot(pid);
                     if (!sample) continue;
                     fs.writeFileSync(report + '.wow-windows.txt', sample.text);
