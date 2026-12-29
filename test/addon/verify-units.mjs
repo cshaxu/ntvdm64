@@ -21,7 +21,7 @@ const output = freshEvidence('OutputRoot', ['--output-root', OutputRoot]);
 const exe = name => path.join(repo, 'build/.ninja/addon', name, name + '.exe');
 const sdkName = 'unicorn-2.1.4-cp37-abi3-win_amd64.whl';
 const machineArchive = process.env.NTVDM_UNIT_UNICORN_ARCHIVE ??
-    path.join(process.env.NTVDM_TEMP, '.tools/unicorn', sdkName);
+    path.join(repo, 'assets/toolchains/unicorn', sdkName);
 assert(fs.existsSync(machineArchive),
     'Provide the pinned Unicorn test SDK at ' + machineArchive + ' or set NTVDM_UNIT_UNICORN_ARCHIVE');
 const preparationMs = Math.round(performance.now() - start);

@@ -3,6 +3,8 @@
 # published binaries in assets/release.
 /build/
 /temp.ini
+/assets/toolchains/
+/assets/setups/dos/
 
 # Owner-provided original Windows media for L3 and L4, never release output.
 /assets/setups/ewin101.zip

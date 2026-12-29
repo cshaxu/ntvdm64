@@ -41,7 +41,9 @@ MaxMB=10240
 
 Only build/.ccache and build/.ninja may contain persistent compiler caches.
 Use Path/current for delivery and logs, Path/fixtures for read-only baselines,
-Path/.tools for provisioned tools and Path for short guest slots. Missing or
+and Path for short guest slots. Keep OpenWatcom (openwatcom/binnt64), the
+pinned Unicorn wheel (unicorn) and headless-run under ignored assets/toolchains.
+Install the latter with cmake -P tools/build/InstallHeadlessRun.cmake. Missing or
 invalid settings, non-cache build entries and over-budget trees fail the gate.
 Checks at script boundaries are not a filesystem quota. Never delete evidence
 just to meet the limit.

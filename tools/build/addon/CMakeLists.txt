@@ -13,7 +13,7 @@ set(CMAKE_C_COMPILER_LAUNCHER "${NTVDM_COMPILER_LAUNCHER}")
 find_program(NTVDM_NASM NAMES nasm.exe REQUIRED)
 unset(NTVDM_WLINK CACHE)
 find_program(NTVDM_WLINK NAMES wlink.exe
-  HINTS "${NTVDM_WORK}/.tools/openwatcom/binnt64" REQUIRED)
+  HINTS "${NTVDM_REPO}/assets/toolchains/openwatcom/binnt64" REQUIRED)
 get_filename_component(wlink_directory "${NTVDM_WLINK}" DIRECTORY)
 set(wlink_dependencies "${NTVDM_WLINK}")
 foreach(filename IN ITEMS wlinkd.dll wlink.lnk)

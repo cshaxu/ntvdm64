@@ -1,9 +1,8 @@
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { workRoot } from '../../test/support/output-path.mjs';
 
-const cached = path.join(workRoot, '.tools/headless-run/v2.0.0/headless-run.exe');
+const cached = path.resolve(import.meta.dirname, '../../assets/toolchains/headless-run/v2.0.0/headless-run.exe');
 const digest = 'e3758a557a20fcfce2d7555f624ba76c4e233eaac059212235c875ce23d5d0d8';
 
 export function headlessRun(file, args, timeout) {

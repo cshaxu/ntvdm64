@@ -88,7 +88,7 @@ if(unit_addon)
   file(GLOB_RECURSE inputs LIST_DIRECTORIES FALSE "${checkout}/src/addon/*" "${source}/*"
     "${checkout}/test/addon/*.c" "${checkout}/test/addon/*.h" "${checkout}/test/addon/*.asm")
   find_program(assembler nasm.exe REQUIRED)
-  find_program(linker wlink.exe HINTS "${NTVDM_WORK}/.tools/openwatcom/binnt64" REQUIRED)
+  find_program(linker wlink.exe HINTS "${checkout}/assets/toolchains/openwatcom/binnt64" REQUIRED)
   get_filename_component(bin "${linker}" DIRECTORY)
   get_filename_component(msvc "${compiler}" DIRECTORY)
   foreach(input IN ITEMS ${inputs} "${checkout}/assets/release/addon-manifest.json"
