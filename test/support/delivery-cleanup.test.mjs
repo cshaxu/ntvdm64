@@ -19,11 +19,11 @@ test('standalone and nested test lifetimes, retry and final delivery cleanup', (
         for (const dir of ['tools/build', 'tools/audit']) fs.mkdirSync(path.join(cwd, dir), { recursive: true });
         for (const file of ['temp.ini', 'tools/build/DeliveryRoot.cmake', 'tools/build/OutputPath.cmake',
             'tools/build/TempPolicy.cmake', 'tools/build/TempPolicy.mjs', 'tools/build/Test.cmake',
-            'tools/build/TestSelection.cmake', 'tools/build/Clear-BuildOutput.mjs', 'tools/audit/DeliveryEvidence.mjs',
+            'tools/build/DeliveryPackage.cmake', 'tools/build/TestSelection.cmake', 'tools/build/Clear-BuildOutput.mjs', 'tools/audit/DeliveryEvidence.mjs',
             'tools/audit/DeliveryTiming.mjs'])
             fs.copyFileSync(path.join(repo, file), path.join(cwd, file));
-        const run = (level, nested = false, fail = false, only = '') => spawnSync(cmake,
-            ['-DRUN=sample', '-DLEVEL=' + level, '-DGATES=' + only,
+        const run = (level, nested = false, fail = false, only = '', id = 'sample') => spawnSync(cmake,
+            ['-DRUN=' + id, '-DLEVEL=' + level, '-DGATES=' + only,
                 ...(level === 'L0' ? ['-DENTRY_CLOCK=' + new Date().toTimeString().slice(0,8) + '.00'] : []), '-P', 'tools/build/Test.cmake'],
             { cwd, encoding: 'utf8', ...capturedTool, env: { ...process.env,
                 NTVDM_DELIVERY_TEST_ROOT: nested ? slot : '', TEST_LEVEL: level, FAIL_FIXTURE: fail ? '1' : '' } });
@@ -71,8 +71,21 @@ test('standalone and nested test lifetimes, retry and final delivery cleanup', (
             assert.equal(value('--level'), 'large');
             assert.equal(process.argv.includes('--only-gates'), targeted);
             if (targeted) assert.equal(value('--only-gates'), 'L2');
+            if (value('--runtime-root').endsWith('/standalone-tests/package')) {
+                const bin = value('--runtime-root') + '/system32/';
+                assert(fs.existsSync(bin + 'COMMAND.COM'));
+                assert.equal(fs.readdirSync(value('--build-cache')).length, 13);
+                assert.deepEqual(fs.readFileSync(value('--native-launcher')), fs.readFileSync(bin + 'run16.exe'));
+            }
             assert.equal(process.argv.includes('--skip-unit-tests'), targeted);
         ` + fixture.replace('--output-root', '--log-root').replace('checkpoint.json', 'timings.json'));
+        // The release alone must suffice before any delivery has been built.
+        for (const name of ['release', 'winnt.zip', 'winnt-guest-manifest.json'])
+            fs.cpSync(path.join(repo, 'assets', name), path.join(cwd, 'assets', name), {recursive: true});
+        const standalone = run('large', false, false, '', '');
+        assert.equal(standalone.status, 0, standalone.stderr);
+        assert(!fs.existsSync(path.join(path.dirname(slot), 'standalone-tests')));
+        assert.equal(fs.readFileSync(at('backup/0'), 'utf8'), 'original');
         const failed = run('large', false, true);
         assert.match(failed.stderr, /Test failed \(7\)/);
         assert(!fs.existsSync(at('Full')));
