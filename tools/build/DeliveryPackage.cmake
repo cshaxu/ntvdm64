@@ -1,3 +1,25 @@
+set(images NTVDMD.DLL VCDEX.DLL VDMREDIR.DLL VJOY.DLL WOW32.DLL ntcon.exe
+  nthook32.dll nthook64.dll ntmon.exe ntsrv.exe ntvdm.exe ntvwm.exe run16.exe)
+
+# No delivery identity or publication is synthesized for standalone tests.
+function(stage_release_test)
+  set(release assets/release)
+  file(READ assets/winnt-guest-manifest.json media)
+  string(JSON expected GET "${media}" archive_sha256)
+  require_hash(assets/winnt.zip "${expected}")
+  file(SHA256 "${release}/release-manifest.json" stamp)
+  require_hash("${release}/product-system32-manifest.json" "${stamp}")
+  addon_names("${release}" addons)
+  file(ARCHIVE_EXTRACT INPUT assets/winnt.zip DESTINATION "${out}")
+  file(RENAME "${out}/WINNT" "${out}/package" NO_REPLACE)
+  file(COPY "${release}/product-system32-manifest.json" DESTINATION "${out}/package")
+  file(COPY "${release}/nthook32-LICENSE.txt" DESTINATION "${out}/package/system32")
+  foreach(name IN LISTS images)
+    file(COPY "${release}/${name}" DESTINATION "${out}/cache")
+    file(COPY "${out}/cache/${name}" DESTINATION "${out}/package/system32")
+  endforeach()
+endfunction()
+
 function(require_hash file expected)
   file(SHA256 "${file}" actual)
   string(TOLOWER "${expected}" expected)

@@ -1,5 +1,9 @@
 cmake_minimum_required(VERSION 4.4.1)
 unset(ENV{NTVDM_ENTRY_CLOCK})
+if(RUN STREQUAL "" AND "$ENV{NTVDM_DELIVERY_TEST_ROOT}" STREQUAL "" AND NOT LEVEL STREQUAL "targeted")
+  set(RUN standalone)
+  set(test_release TRUE)
+endif()
 string(TOUPPER "${LEVEL}" tier)
 if(tier MATCHES "^L[0-5](,L[0-5])*$")
   if(NOT "${GATES}" STREQUAL "" OR NOT "$ENV{NTVDM_DELIVERY_TEST_ROOT}" STREQUAL "")
@@ -91,13 +95,22 @@ if(EXISTS "${out}/retry-source.txt")
 endif()
 set(x64 "${cache}/msvc-x64-release")
 set(obs "${cache}/fixtures-x64")
-if(NOT EXISTS "${out}/published.txt" OR EXISTS "${out}/failed.txt")
+if(test_release)
+  include("${CMAKE_CURRENT_LIST_DIR}/DeliveryPackage.cmake")
+  stage_release_test()
+  set(bin "${out}/cache")
+  set(native_args --native-hook64 "${bin}/nthook64.dll" --native-worker "${bin}/ntvwm.exe"
+    --native-frontend "${bin}/ntcon.exe" --native-monitor "${bin}/ntmon.exe"
+    --native-launcher "${bin}/run16.exe" --native-service "${bin}/ntsrv.exe")
+elseif(NOT EXISTS "${out}/published.txt" OR EXISTS "${out}/failed.txt")
   message(FATAL_ERROR "Publish the matching delivery first")
+else()
+  set(native_args --native-hook64 "${x64}/hook/nthook64.dll" --native-worker "${x64}/worker/ntvwm.exe"
+  --native-frontend "${x64}/frontend/ntcon.exe" --native-monitor "${x64}/monitor/ntmon.exe"
+  --native-launcher "${x64}/launcher/run16.exe" --native-service "${x64}/service/ntsrv.exe")
 endif()
 run_suite(tools/audit/Invoke-ProductVerification.mjs --suite Full --prepare-delivery 1 ${selection}
   --runtime-root "${out}/package" --build-cache "${out}/cache" --log-root "${out}/Full"
   --observer "${obs}/console-startup-observer.exe" --window-observer "${obs}/worker-window-snapshot.exe"
   --terminal-observer "${obs}/terminal-observer.exe" --monitor-rpc "${x64}/monitor/monitor-rpc-test.exe"
-  --native-hook64 "${x64}/hook/nthook64.dll" --native-worker "${x64}/worker/ntvwm.exe"
-  --native-frontend "${x64}/frontend/ntcon.exe" --native-monitor "${x64}/monitor/ntmon.exe"
-  --native-launcher "${x64}/launcher/run16.exe" --native-service "${x64}/service/ntsrv.exe")
+  ${native_args})

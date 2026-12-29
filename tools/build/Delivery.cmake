@@ -14,8 +14,7 @@ set(pkg "${out}/package")
 set(installed O:/WINNT)
 set(release assets/release)
 set(manifest product-system32-manifest.json)
-set(images NTVDMD.DLL VCDEX.DLL VDMREDIR.DLL VJOY.DLL WOW32.DLL ntcon.exe
-  nthook32.dll nthook64.dll ntmon.exe ntsrv.exe ntvdm.exe ntvwm.exe run16.exe)
+
 file(REAL_PATH "." repo)
 
 if(ACTION MATCHES "^(inspect|clean)$")

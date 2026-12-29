@@ -12,16 +12,18 @@ let timing;
 const key = path.relative(workspace, root).replaceAll(path.sep, '/');
 assert.equal(path.resolve(root).toLowerCase(), path.resolve(workspace, key).toLowerCase());
 const standalone = action === 'standalone';
-if (key === 'current/standalone-units') assert(standalone && level === 'small');
+const releaseTest = key === 'current/standalone-tests';
+if (releaseTest) assert(standalone && level !== 'small' && digest === 'standalone');
+else if (key === 'current/standalone-units') assert(standalone && level === 'small');
 else assert.match(key, /^current\/delivery-[0-9]+$/);
 const automatic = standalone || action === 'finish';
-const target = [standalone && level !== 'small' ? key + '/Full' : key];
+const target = [standalone && !releaseTest && level !== 'small' ? key + '/Full' : key];
 const directory = path.join(workspace, target[0]);
 const read = name => fs.readFileSync(root + '/' + name, 'utf8').trim();
 if (automatic) {
     if (standalone) assert(['small','medium','large','targeted'].includes(level) && status, 'Missing test outcome');
     assert.equal(read('run.txt'), digest);
-    if (standalone && level !== 'small') {
+    if (standalone && !releaseTest && level !== 'small') {
         assert(fs.existsSync(root + '/published.txt'));
         for (const marker of ['passed', 'failed', 'synchronized'])
             assert(!fs.existsSync(root + '/' + marker + '.txt'), 'Protected delivery: ' + root);
@@ -29,6 +31,7 @@ if (automatic) {
     }
     if (target[0] === key) {
         const allowed = new Set(['run.txt', 'Full']);
+        if (releaseTest) for (const name of ['cache','package']) allowed.add(name);
         if (!standalone) for (const name of [
             'addons','backup','cache','package','addons.txt','built.txt','inputs.txt','level.txt',
             'passed.txt','paths.txt','published.txt','subject.txt','synchronized.txt','times.txt','retry-source.txt'

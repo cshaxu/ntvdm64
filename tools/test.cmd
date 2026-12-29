@@ -13,7 +13,7 @@ if "%first:~0,5%"=="from-" (
   shift /1
 )
 set "first="
-if "%~2"=="" goto usage
+if "%~1"=="" goto usage
 if not "%~4"=="" goto usage
 pushd "%~dp0.."
 if errorlevel 1 exit /b 2
@@ -22,7 +22,7 @@ set "result=%errorlevel%"
 popd
 exit /b %result%
 :usage
-echo Usage: tools\test.cmd [from-LAYER] small^|medium^|large^|L0..L5 RUN 1>&2
-echo        tools\test.cmd [from-LAYER] "L0,L1" RUN 1>&2
+echo Usage: tools\test.cmd [from-LAYER] small^|medium^|large^|L0..L5 [RUN] 1>&2
+echo        tools\test.cmd [from-LAYER] "L0,L1" [RUN] 1>&2
 echo        tools\test.cmd [from-LAYER] targeted RUN "gate,gate" 1>&2
 exit /b 2

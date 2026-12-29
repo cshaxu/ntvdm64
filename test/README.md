@@ -39,6 +39,11 @@ Path=D:\work\scratch
 MaxMB=10240
 ```
 
+Run `tools\test.cmd "L0,L1,L2,L3,L4"` without a run ID to use assets/release
+and the pinned WINNT archive. This stages a private runtime, uses the ordinary
+queue and removes the stage. An explicit run ID selects a published delivery.
+Neither entry publishes to the installed system.
+
 Only build/.ccache and build/.ninja may contain persistent compiler caches.
 Use Path/current for delivery and logs, Path/fixtures for read-only baselines,
 and Path for short guest slots. Keep OpenWatcom (openwatcom/binnt64), the
