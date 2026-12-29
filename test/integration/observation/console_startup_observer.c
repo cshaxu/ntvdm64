@@ -3372,8 +3372,7 @@ int main(int argc, char **argv)
     DWORD post_exit_observation_ms = 0;
     unsigned long parsed_timeout_ms;
     char *timeout_parse_end;
-    /* The staged helper and its arguments may each carry an absolute path. */
-    char command_line[MAX_PATH * 8];
+    static char command_line[32768]; /* CreateProcess command line, including NUL. */
     char exception_report_path[MAX_PATH];
     char previous_exception_report_path[MAX_PATH];
     char main_return_report_path[MAX_PATH];
