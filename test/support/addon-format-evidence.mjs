@@ -15,3 +15,10 @@ export function shellLinkPrefix(bytes) {
     if (flags & 2) offset += bytes.readUInt32LE(offset);
     return bytes.subarray(76, offset);
 }
+
+export function systemRoot(rows) {
+    const row = rows.find(row => Buffer.from(row[3], 'hex').toString('latin1').toLowerCase() ===
+        'software\\microsoft\\windows\\currentversion' && Buffer.from(row[4], 'hex').toString('latin1').toLowerCase() === 'systemroot');
+    assert(row, 'Missing Win95 SystemRoot');
+    return Buffer.from(row[5], 'hex').toString('latin1').replace(/\0+$/, '');
+}

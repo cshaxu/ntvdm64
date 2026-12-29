@@ -8,10 +8,10 @@
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T519 S15 P2, Ordinary |
+| Identifier Mode | Numeric T519 S15 P3, Ordinary |
 | Candidate Proposal | [Suites](../proposals/proposal-integration-suites-001.md) |
 | Admission And Approval | Owner approved consecutive tier qualification. |
-| Objective | Reduce repeated observer work. See [baseline](../etc/evidence/t519-s15.md). |
+| Objective | Qualify the earlier prefix and Large after observer consolidation. See [baseline](../etc/evidence/t519-s15.md). |
 | Non-goals | No changes to hosts, guest systems or public components. |
 | Reference Baseline | t519s14k Large, L5 active 218.738 s. |
 | Files And ABI Surface | VDMBOOT integration journeys and shared observers. No ABI changes. |

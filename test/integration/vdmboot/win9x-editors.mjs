@@ -78,7 +78,7 @@ function timings({cwd,patch}) {
     const start=fs.statSync(log('process.json')).mtimeMs;
     const checkpoints=[log('continuity.json'),...['BOOT','READY','IND','BOUND','PAIR'].map(n=>patch(n+'.BIN')),
         ...['A.RDY','B.RDY','A.END','B.END'].map(n=>path.join(cwd,'C',n)),
-        log(version==='95'?'key-2.txt':'key-1.txt'),log('power-off.bmp')];
+        log('editor.input-1.txt'),log('power-off.bmp')];
     writeJson(log('boot-timings.json'),Object.fromEntries(checkpoints.map(file=>{
         const stamp=fs.statSync(file,{throwIfNoEntry:false})?.mtimeMs;
         return [path.basename(file),stamp===undefined?null:Math.round(stamp-start)];
@@ -93,12 +93,16 @@ async function launch({c,patch},play) {
     const ready=fs.readFileSync(patch('READY.BIN'));
     assert(ready.readUInt32LE(4)&8,'Expected enhanced mode');
     assert(ready.readUInt16LE(8),'Missing desktop window');
-    if(version==='95'&&process.env.NTVDM_TEST_PCM_TRACE==='1'){
+    if(version==='95'){
         const phases=fs.readFileSync(patch('VMEXIT.BIN'));
         assert.equal(phases.length,120);
         for(let i=0;i<10;i++){
             assert.equal(phases.readUInt16LE(12*i),i+1);
             assert.notEqual(phases.readUInt16LE(12*i+8),0xffff);
+        }
+        for(const start of [0,48]){
+            assert.equal(phases.readUInt16LE(start+26), phases.readUInt16LE(start+14)+1);
+            assert.equal(phases.readUInt16LE(start+46),0,'Prompt HWND still present after retirement');
         }
     }
     if(version==='95')verifyWin95Files(patch(''),path.join(c,'LFN'),task);

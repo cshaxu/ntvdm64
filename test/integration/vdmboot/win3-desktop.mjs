@@ -1,4 +1,4 @@
-import { withWindowInput } from '../observation/window-input.mjs';
+import { withWindowInput, windowRecords } from '../observation/window-input.mjs';
 import { withObserverController } from '../observation/test-input-event.mjs';
 import assert from 'node:assert/strict';
 import { execFileSync } from '../../support/integration-process.mjs';
@@ -47,7 +47,7 @@ export async function observeWin3({phase,logs,observer,stage,getDesktop,action,d
         send(keys+(enter?'\r':''));
     }
     const frame=path.join(logs,phase+'-capture.bmp');
-    let capture, submit, samples=0;
+    let capture, input, samples=0;
     async function shot(name) {
         const bmp=path.join(logs,name+'.bmp');
         assert.equal(path.dirname(bmp),logs);
@@ -57,12 +57,6 @@ export async function observeWin3({phase,logs,observer,stage,getDesktop,action,d
         if(!fs.existsSync(frame))return Buffer.alloc(0);
         fs.renameSync(frame,bmp);
         return fs.readFileSync(bmp);
-    }
-    async function input(kind,...args) {
-        assert.equal(args.length%4,0);
-        // A probe command carries up to 16 edges. Split between complete keystrokes.
-        const records=Array.from({length:args.length/4},(_,i)=>args.slice(i*4,i*4+4));
-        for(let i=0;i<records.length;i+=16)await submit(kind,...records.slice(i,i+16));
     }
     function stroke(scan,vk,mod=0) { return [scan,vk,1,mod,scan,vk,0,mod]; }
     const taps = (...keys)=>input('--key',...keys.flatMap(([scan,vk])=>stroke(scan,vk)));
@@ -93,7 +87,7 @@ export async function observeWin3({phase,logs,observer,stage,getDesktop,action,d
         const totals=await withWindowInput(tools,pid,desktop,path.join(logs,phase+'-input'),sendInput=>
             withObserverController(path.join(tools,'mouse-tools/surface.exe'),[pid,desktop,frame,'--batch'],async take=>{
                 capture=take;
-                submit=sendInput;
+                input=windowRecords(sendInput);
                 await action({command,dialogue,screen,send,shot,tap,taps,input,type,until,shutdown,desktop,pid,call});
                 if(exercise)await exercise(pid,input);
             }));

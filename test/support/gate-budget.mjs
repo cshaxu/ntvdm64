@@ -7,6 +7,8 @@ function pool(limit, planned, observe) {
     assert(Number.isInteger(limit) && limit >= 1 && limit <= maximum, `Gate limit must be 1..${maximum}`);
     const waiting = [];
     const held = new Set();
+    // A task may finish collecting input before its exclusive consumer exits.
+    const blocked = job => held.has(job.resource) || held.has(job.lifetimeResource);
     let free = limit;
     let pending;
     function request() {
@@ -24,25 +26,27 @@ function pool(limit, planned, observe) {
             // ready wide request. Resource waiters cannot reserve capacity.
             let index = -1;
             for (const [i, job] of waiting.entries()) {
-                if (held.has(job.resource)) continue;
+                if (blocked(job)) continue;
                 if (job.slots <= free) { index = i; break; }
                 if (planned && job.bypassed) break;
             }
             if (index < 0) break;
             if (planned) for (let i = 0; i < index; ++i)
-                if (!held.has(waiting[i].resource)) waiting[i].bypassed = true;
-            const [{ slots, resource, start }] = waiting.splice(index, 1);
+                if (!blocked(waiting[i])) waiting[i].bypassed = true;
+            const [{ slots, resource, lifetimeResource, start }] = waiting.splice(index, 1);
             free -= slots;
             if (resource) held.add(resource);
+            if (lifetimeResource) held.add(lifetimeResource);
             start();
         }
     }
     return async job => {
-        const { slots, resource, level, order, priority } = job;
+        const { slots, resource, lifetimeResource, level, order, priority } = job;
         assert(Number.isInteger(slots) && slots >= 1 && slots <= limit);
+        assert(!lifetimeResource || lifetimeResource !== resource);
         observe?.(job, 'ready');
         await new Promise(start => {
-            waiting.push({ slots, resource, level, order, priority, start });
+            waiting.push({ slots, resource, lifetimeResource, level, order, priority, start });
             request();
         });
         let owns = Boolean(resource);
@@ -65,6 +69,7 @@ function pool(limit, planned, observe) {
             return await job.run(releaseResource, releaseSlot);
         } finally {
             free += remaining;
+            if (lifetimeResource) held.delete(lifetimeResource);
             if (owns) releaseResource();
             else if (waiting.length) request();
             observe?.(job, 'finish');

@@ -351,7 +351,7 @@ try {
         const end = ms(start);
         leases.push({
             Tier: job.tier, Gate: job.parent ?? job.id, Task: job.id, Slots: job.slots,
-            Resource: job.resource, ReadyMs: job.ready, StartMs: job.start, ReleasedMs: end
+            Resource: job.resource, LifetimeResource: job.lifetimeResource, ReadyMs: job.ready, StartMs: job.start, ReleasedMs: end
         });
         if (phase === 'resize') job.ready = job.start = end;
     }
@@ -366,10 +366,10 @@ try {
         const required = requirementsByGate[name];
         const exclusive = required.includes('midi-output') ||
             (required.includes('wave-output') && !['L2', 'L5'].includes(owners.get(name)));
-        const resource = exclusive ? 'playback' :
-            options.resource;
+        const lifetimeResource = exclusive && options.resource ? 'playback' : undefined;
+        const resource = options.resource ?? (exclusive ? 'playback' : undefined);
         const tier = owners.get(name);
-        jobs.push({ id: name, tier, dependsOn, group, slots: group ? 0 : width, resource, run(token) {
+        jobs.push({ id: name, tier, dependsOn, group, slots: group ? 0 : width, resource, lifetimeResource, run(token) {
             if (!group) return executeGate(name, () => perform(token), width);
             const lease = (run, id = name, slots = 1, lock = resource, priority = 0) => {
                 const context = desktop.getStore();

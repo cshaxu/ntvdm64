@@ -173,6 +173,20 @@ test('early resource handoff keeps the slot and cannot unlock a later owner', as
     assert.deepEqual(order, ['second', 'first done', 'other', 'second done', 'third']);
 });
 
+test('capture handoff keeps playback until the original task exits', async () => {
+    const order = [], ready = Promise.withResolvers();
+    await runGatePlan([
+        { id: 'owner', tier: 'L5', resource: 'capture', lifetimeResource: 'playback', async run(release) {
+            release();
+            await ready.promise;
+            order.push('owner exits');
+        } },
+        { id: 'music', tier: 'L5', resource: 'playback', run() { order.push('music'); } },
+        { id: 'next', tier: 'L5', resource: 'capture', run() { order.push('capture'); ready.resolve(); } }
+    ], 3);
+    assert.deepEqual(order, ['capture', 'owner exits', 'music']);
+});
+
 test('retired lanes admit ready work while cleanup keeps its final slot and resource', async () => {
     const started = Promise.withResolvers();
     const order = [];

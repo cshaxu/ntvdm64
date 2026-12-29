@@ -7,6 +7,7 @@ import { execFileSync, ownedDesktop } from "../../support/integration-process.mj
 import { buildOwnedPath, cmdLine, fixtureOptions, hashFile, repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
 import { reuseDesktopPreflight, runtimePackageUsers, saveRuntimeManifest, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
 import { buildMouseTools } from '../multitask/windows-scheduling.mjs';
+import { withWindowInput, windowRecords } from '../observation/window-input.mjs';
 import { verifyWindowedText } from './windowed-editor-frame.mjs';
 import { prepareEditorAudio, observeEditorAudio, verifyEditorAudio } from './editor-audio.mjs';
 import { verifyEditorFullscreen } from './editor-fullscreen-probe.mjs';
@@ -212,7 +213,7 @@ async function play(disk,{observe,safePowerOff}) {
     }
     const deadline=performance.now()+timeout+15000;
     async function dispatch(send) {
-        last=performance.now();
+        last??=performance.now();
         while(!done&&performance.now()<deadline) {
             let request;
             try {request=fs.readFileSync(patch('MREQ.BIN'));}
@@ -222,6 +223,17 @@ async function play(disk,{observe,safePowerOff}) {
                 const batch=buttons===0x5000;
                 if(batch)assert(dx>0 && dx<=16 && dx%2===0);
                 if(request.length!==(batch?8+dx:8)){await delay(20);continue;}
+                if(!send){
+                    // The first complete request pins the 9x frontend. The
+                    // guest cannot replace this request before MACK.
+                    frontend=findFrontend();
+                    assert(frontend,'Missing editor frontend');
+                    let outcome;
+                    await withWindowInput(path.dirname(frontendRoot),frontend,desktop(),log('editor'),async submit=>{
+                        outcome=await dispatch(windowRecords(submit));
+                    });
+                    return outcome;
+                }
                 const received=performance.now();
                 const hook=path.join(frontendRoot,'mouse-hook.dll');
                 const startup=disk.startupBarrier&&buttons===0x3004;
@@ -239,8 +251,7 @@ async function play(disk,{observe,safePowerOff}) {
                     await checkFrame(frames,buttons,dx,dy,disk.paintTimeout,capture,log);
                 } else if(buttons&0x4000){
                     const keys=keyEdges(request,batch,dx,dy,buttons);
-                    if(send)await send('--key',...keys);
-                    else await input([frontend,desktop(),hook,'--key',...keys,log('key-'+next+'.txt')],'key-'+next);
+                    await send('--key',...keys);
                 } else if([0x2000,0x2001,0x8000].includes(buttons)){
                     const editor=buttons===0x8000?undefined:buttons===0x2000?'Native':'Dos';
                     await verifyEditorFullscreen({probeRoot:frontendRoot,frontend,desktop:desktop(),prefix:log((editor?'block-':'full-')+next),
@@ -254,8 +265,7 @@ async function play(disk,{observe,safePowerOff}) {
                         writeJson(log('fullscreen.json'),roundtrips);
                     }
                 } else {
-                    if(send)await send('--mouse',dx,dy,buttons,0);
-                    else await input([frontend,desktop(),hook,dx,dy,buttons,log('mouse-'+next+'.txt')],'mouse-'+next);
+                    await send('--mouse',dx,dy,buttons,0);
                 }
                 await acknowledge(patch,next,deadline);
                 sequence=next;

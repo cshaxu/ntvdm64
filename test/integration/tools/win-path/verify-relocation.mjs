@@ -3,7 +3,7 @@ import { spawnSync } from '../../../support/integration-process.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { scratchDirectory, shortScratch, cmdLine, fixtureOptions, freshEvidence, hashFile, repo } from '../../../support/fixture-process.mjs';
-import { shellLinkFields, shellLinkPrefix } from '../../../support/addon-format-evidence.mjs';
+import { systemRoot, shellLinkFields, shellLinkPrefix } from '../../../support/addon-format-evidence.mjs';
 
 const [mode, ...arguments_] = process.argv.slice(2);
 const cases = new Map([
@@ -11,7 +11,7 @@ const cases = new Map([
     ['links9x', { run: links9x, required: ['Win95', 'Win98', 'WinMe'] }],
     ['ini', { run: iniFiles, required: ['Grp'], optional: ['Version'] }],
     ['win30', { run: win30, required: ['Source'] }],
-    ['multisz', { run: multisz, required: ['System'] }],
+    ['multisz', { run: multisz, required: ['System'], optional: ['RootProof'] }],
     ['registry', { run: shccRegistry, required: ['Regdat'] }],
     ['packages', { run: packages, required: ['Win31Fixture', 'Win95Source'], optional: ['Win30Fixture'] }]
 ]);
@@ -210,13 +210,6 @@ function readRegistryRows(reg, hive, limit, onePage = false, options = []) {
     }
 }
 
-function systemRoot(rows) {
-    const row = rows.find(row => Buffer.from(row[3], 'hex').toString('latin1').toLowerCase() ===
-        'software\\microsoft\\windows\\currentversion' && Buffer.from(row[4], 'hex').toString('latin1').toLowerCase() === 'systemroot');
-    assert(row, 'Missing Win95 SystemRoot');
-    return Buffer.from(row[5], 'hex').toString('latin1').replace(/\0+$/, '');
-}
-
 function multisz() {
     const system = options.System;
     const reg = path.join(binaries, 'reg.exe');
@@ -239,7 +232,9 @@ function multisz() {
     const rootHive = at('SYSTEM.DAT');
     fs.copyFileSync(system, rootHive);
     const before = hashFile(rootHive);
-    const expected = systemRoot(readRegistryRows(reg, rootHive, 256));
+    const proof = options.RootProof && JSON.parse(options.RootProof);
+    if (proof) assert.equal(proof.sha256, before);
+    const expected = proof ? proof.root : systemRoot(readRegistryRows(reg, rootHive, 256));
     assert.equal(tool('winpath', 'discover', '95', out).toString('latin1').trimEnd(), 'OLD_ROOT=' + expected);
     assert.equal(hashFile(rootHive), before);
     execute(path.join(binaries, 'winpath.exe'), ['discover', '95', at('absent')], { succeeds: false });

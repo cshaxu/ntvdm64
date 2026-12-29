@@ -3,6 +3,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fixtureOptions, freshEvidence, hashFile } from '../../../support/fixture-process.mjs';
+import { systemRoot } from '../../../support/addon-format-evidence.mjs';
 import { cliCases, cliOptions } from '../cli.mjs';
 
 export async function registry(argv, remaining) {
@@ -340,11 +341,13 @@ export async function registry(argv, remaining) {
         const sources = options.Win31 ? [['shcc', options.Win31]] : [];
         if (options.Win95) for (const hive of ['system', 'user'])
             sources.push([hive, path.join(options.Win95, hive.toUpperCase() + '.DAT')]);
+        let rootProof;
         for (const [label, source] of sources) {
             const rows = pages(source, 256);
             assert.deepEqual(pages(source, 17), rows);
             assert(rows.length && rows.every(row => row[3]), 'Missing registry key');
             const before = hashFile(source);
+            if (label === 'system') rootProof = { sha256: before, root: systemRoot(rows) };
             const updates = [];
             if (label === 'shcc') {
                 const groups = new Map();
@@ -412,6 +415,7 @@ export async function registry(argv, remaining) {
             assert.equal(hashFile(source), before);
             console.log('PASS ' + label + ' ' + rows.length + ' values; pagination, batch and rejection cases');
         }
+        return rootProof;
     }
 
     function verifyMalformed() {

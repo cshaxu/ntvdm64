@@ -26,9 +26,10 @@ async function check(name, verify, args) {
         assert(left > 0, name + ' deadline');
         return Math.min(left, limit);
     }
-    await verify([...args, '--out', path.join(out, name)], remaining);
+    const result = await verify([...args, '--out', path.join(out, name)], remaining);
     remaining();
     cases.push({ name, exit: 0, elapsedMs: Math.round(performance.now() - start) });
+    return result;
 }
 const reg = (mode, ...args) => check('reg-' + mode, registry, [mode, '--reg', tool('REG'), ...args]);
 const relocate = (mode, ...args) => run('relocate-' + mode, 'integration/tools/win-path/verify-relocation.mjs',
@@ -56,7 +57,8 @@ try {
             await relocate('registry', '--regdat', hive);
         } else {
             await reg('space', '--system', hive);
-            await reg('batch', '--win95', out);
+            const proof = await reg('batch', '--win95', out);
+            await relocate('multisz', '--system', hive, '--root-proof', JSON.stringify(proof));
             await reg('malformed', '--system', hive);
         }
         assert.deepEqual(inputs.map(file => hashFile(path.join(system, file))), original);

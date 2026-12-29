@@ -25,3 +25,13 @@ export function withWindowInput(tools, pid, desktop, report, run) {
         return totals;
     });
 }
+
+// Guest requests use flat groups of four fields. Keep one acknowledgement
+// per record, including any modifiers around an eight-character request.
+export function windowRecords(submit) {
+    return async (kind,...args) => {
+        assert(args.length && args.length % 4 === 0);
+        const records = Array.from({length: args.length/4}, (_, i) => args.slice(i*4,i*4+4));
+        for (let i=0; i<records.length; i+=16) await submit(kind,...records.slice(i,i+16));
+    };
+}
