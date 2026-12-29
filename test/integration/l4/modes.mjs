@@ -52,23 +52,29 @@ export async function runCheck({ until, input, tap, type, shot }, version, mini 
 }
 
 // Each restart must observe empty groups and a private set of receipts.
-const sessions = [['PROFILE', 'APIS3', '3'], ['DDE', 'DDEST', 's'], ['DDE', 'DDEEN', '3']];
+const sessions = [['DDE', 'DDEST', 's'], ['DDE', 'DDEEN', '3'], ['PROFILE', 'APIS3', '3']];
 function restarts(win, addon) {
     assert(!fs.existsSync(win('PTEST.INI')));
-    assert(!fs.existsSync(win('RUNTEST.EXE')) && !fs.existsSync(win('RUNTEST.INI')));
-    iniSet(addon, win('WIN.INI'), win('RUNTEST.INI'), 'windows', 'run', 'C:\\WINDOWS\\RUNTEST.EXE');
+    const template = win('RUNTEST.INI');
+    assert(!fs.existsSync(template));
+    iniSet(addon, win('WIN.INI'), template, 'windows', 'run', 'C:\\WINDOWS\\PATCH.EXE');
+    const startup = fs.readFileSync(template);
     const commands = ['copy PROGMAN.INI GROUPS.SAV >nul', 'copy WIN.INI WINDOWS.SAV >nul'];
     for (const [task, folder, mode] of sessions) {
         fs.mkdirSync(win(folder));
-        const probe = fs.readFileSync(image(task + '.EXE'));
-        const prefix = 'C:\\WINDOWS\\PATCH\\';
-        assert(probe.includes(prefix));
-        for (let at = probe.indexOf(prefix); at >= 0; at = probe.indexOf(prefix, at + prefix.length))
-            probe.write(folder, at + prefix.indexOf('PATCH'), 'ascii');
-        create(win(folder + '.EXE'), probe);
-        commands.push('copy RUNTEST.INI WIN.INI >nul', 'ren ' + folder + '.EXE RUNTEST.EXE',
-            'type nul >PROGMAN.INI', 'win /' + mode,
-            'cd \\windows', 'ren RUNTEST.EXE ' + folder + '.EXE',
+        // Both fixtures have the same fixed-width path slot.
+        for (const [file, source, suffix] of [
+            ['.INI', startup, '.EXE'], ['.EXE', fs.readFileSync(image(task + '.EXE')), '\\']
+        ]) {
+            const bytes = Buffer.from(source);
+            const prefix = 'C:\\WINDOWS\\PATCH' + suffix;
+            assert(folder.length === 5 && bytes.includes(prefix));
+            for (let at = bytes.indexOf(prefix); at >= 0; at = bytes.indexOf(prefix, at + prefix.length))
+                bytes.write(folder, at + prefix.indexOf('PATCH'), 'ascii');
+            create(win(folder + file), bytes);
+        }
+        commands.push('copy ' + folder + '.INI WIN.INI >nul', 'type nul >PROGMAN.INI', 'win /' + mode,
+            'cd \\windows',
             'copy PROGMAN.INI ' + folder + ' >nul', 'echo RETURNED>' + folder + '\\EXIT.TXT');
     }
     return [...commands, 'copy GROUPS.SAV PROGMAN.INI >nul', 'copy WINDOWS.SAV WIN.INI >nul'];
@@ -218,10 +224,11 @@ export async function modes({ c, logs, boot, version, mode, addon, chain=false }
             };
             mark('mini', fs.statSync(disk('MINI.INI')).birthtimeMs);
             mark('installed', fs.statSync(disk('RETURN.TXT')).birthtimeMs);
-            for (const [, folder] of sessions) {
+            for (const [task, folder] of sessions) {
                 const created = file => fs.statSync(win(folder + '/' + file)).birthtimeMs;
                 mark(folder + ' boot', created('BOOT.BIN'));
-                mark(folder + ' run', created('EXIT.TXT'));
+                mark(folder + ' probe', created(task === 'PROFILE' ? 'APITEST.BIN' : 'DDE.BIN'));
+                mark(folder + ' exit', created('EXIT.TXT'));
             }
             mark('teardown', returned);
             mark('validation', Date.now());
