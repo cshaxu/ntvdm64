@@ -84,7 +84,9 @@ if(unit_addon)
   # Check membership and bytes even when source timestamps have been restored.
   # Ninja still owns regeneration and all compile/link dependencies.
   include("${CMAKE_CURRENT_LIST_DIR}/VerifySharedImport.cmake")
-  file(GLOB_RECURSE inputs LIST_DIRECTORIES FALSE "${checkout}/src/addon/*" "${checkout}/test/addon/*" "${source}/*")
+  # JS runners consume the artifacts without configuring or compiling them.
+  file(GLOB_RECURSE inputs LIST_DIRECTORIES FALSE "${checkout}/src/addon/*" "${source}/*"
+    "${checkout}/test/addon/*.c" "${checkout}/test/addon/*.h" "${checkout}/test/addon/*.asm")
   find_program(assembler nasm.exe REQUIRED)
   find_program(linker wlink.exe HINTS "${NTVDM_WORK}/.tools/openwatcom/binnt64" REQUIRED)
   get_filename_component(bin "${linker}" DIRECTORY)

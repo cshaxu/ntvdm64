@@ -150,6 +150,11 @@ async function runUnitCheckpoint(OutputRoot, reserve, write, limit) {
                 architectures.includes(item.architecture) && Number.isFinite(item.elapsedMs)),
             'Unit checkpoint lane has missing or failed case receipts: ' + lane.name);
             if (lane === ctest) {
+                if (process.env.NTVDM_TRACE_ENTRY) {
+                    const slow = report.cases.filter(row => !row.reused).sort((a,b) => b.elapsedMs - a.elapsedMs)
+                        .slice(0, 10).map(({architecture, name, elapsedMs}) => [architecture, name, elapsedMs]);
+                    log(JSON.stringify({ctestCosts: report.components, slow}));
+                }
                 for (const name of report.shared) {
                     const original = report.cases.find(row => row.name === name && row.architecture === 'x86');
                     assert(original, 'Missing source check receipt: ' + name);

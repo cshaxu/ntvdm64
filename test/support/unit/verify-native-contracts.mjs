@@ -968,7 +968,8 @@ async function runProfile(name, profile, destination, frozen, timings, ObjectPat
                 }
             } else receipt.passed = true;
         }
-        for (const [file, hash] of Object.entries({ ...frozen, ...frozenGenerated })) {
+        // Shared unit sources are rechecked once after every reader has exited.
+        for (const [file, hash] of Object.entries(timings.evidence ? frozenGenerated : { ...frozen, ...frozenGenerated })) {
             assert.equal(hashFile(file), hash, 'Fixture input changed: ' + file);
         }
     }
@@ -1131,6 +1132,8 @@ export function prepareNative({ Suite, OutputRoot, Architecture, Only, plan, Obj
                     : unitLayer(profile.component);
                 return unitPriority(layer, profile.cases.length);
             });
+            if (managed && !integration) for (const [file, hash] of frozenInputs)
+                assert.equal(hashFile(file), hash, 'Fixture input changed: ' + file);
             if (managed) planCases(timings.selectedCases.filter(row => !timings.shared?.includes(row)))(timings.cases);
         } finally {
             writeJson(path.join(output, 'timings.json'), { ...timings, elapsedMs: duration(start) });

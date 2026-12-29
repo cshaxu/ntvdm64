@@ -10,6 +10,9 @@ const repository = path.resolve(fileURLToPath(new URL('../../', import.meta.url)
 const persistent = new Set(['.tools', 'fixtures', 'locks']);
 const generated = new Set('obj o lib a pdb map res ilk exp tlog log txt json jsonl csv tsv xml html png jpg bmp etl dmp ninja cmd bat ps1 mjs js py c h cpp def rsp exe dll manifest err out'.split(' '));
 const sha256 = input => createHash('sha256').update(input).digest('hex').toUpperCase();
+// A verified zero-length regular file has exactly one possible content digest.
+const emptyDigest = sha256('');
+const fileDigest = (file, stat) => stat.size === 0n ? emptyDigest : sha256(fs.readFileSync(file));
 const windowsTicks = stat => stat.mtimeNs / 100n + 621355968000000000n;
 const keyFor = (root, file) => path.relative(root, file).replaceAll(path.sep, '/');
 
@@ -122,8 +125,9 @@ export function prepareBuildCleanup({ target = [], ownershipManifest, inventory 
             if (directory) return;
             if (!generated.has(path.extname(name).slice(1)) ||
                 /^(command|krnl386|krnl286|win386|user|gdi|winmine|sol|write|ntdos|ntio)\./i.test(name)) {
-                if (standalone) inspected(file, stat);
-                const digest = sha256(fs.readFileSync(file));
+                // Empty files need no first-pass read. All leaves still require canonical recheck.
+                if (standalone && stat.size) inspected(file, stat);
+                const digest = fileDigest(file, stat);
                 item.digest = digest;
                 reviewRequired.push({ Path: key, Kind: 'ReviewRequired', Bytes: Number(stat.size), Sha256: digest });
             }
@@ -160,7 +164,7 @@ export function prepareBuildCleanup({ target = [], ownershipManifest, inventory 
         if (ino !== stat.ino || dev !== stat.dev || directory !== stat.isDirectory() ||
             (!directory && size !== stat.size) || windowsTicks(stat) !== ticks ||
             (children && JSON.stringify(fs.readdirSync(file)) !== JSON.stringify(children)) ||
-            (digest && (currentDigest ?? sha256(fs.readFileSync(file))) !== digest)) {
+            (digest && (currentDigest ?? fileDigest(file, stat)) !== digest)) {
             throw new Error('Target changed during preflight: ' + file);
         }
     }
@@ -184,7 +188,7 @@ export function prepareBuildCleanup({ target = [], ownershipManifest, inventory 
         await eachFile(4, async row => {
             const stat = await fs.promises.lstat(row.file, { bigint: true });
             inspected(row.file, stat, await fs.promises.realpath(row.file));
-            recheck(row, stat, row.digest && sha256(await fs.promises.readFile(row.file)));
+            recheck(row, stat, row.digest && (stat.size === 0n ? emptyDigest : sha256(await fs.promises.readFile(row.file))));
         });
         await eachFile(4, row => fs.promises.unlink(row.file));
         for (const row of snapshots.reverse()) if (row.directory) fs.rmdirSync(row.file);

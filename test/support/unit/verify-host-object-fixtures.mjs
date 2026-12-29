@@ -1388,8 +1388,11 @@ async function runSuite({name, profile, arch, separate, frozen, group}, root, Wo
         } else timing.passed = true;
         if (output && !timings.unit) process.stdout.write(output);
     }
-    checkFrozen(frozen);
-    if (profile.freezeAfterBuild) checkFrozen(after);
+    // Grouped readers share identities until their final lease completes.
+    if (!group) {
+        checkFrozen(frozen);
+        if (profile.freezeAfterBuild) checkFrozen(after);
+    }
     const row = { suite: name, architecture: arch, exit: 0, runs };
     if (timings.unit) row.inputs = [...frozen, ...after];
     else writeJson(path.join(out, 'result.json'), row);

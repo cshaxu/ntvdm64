@@ -8,7 +8,7 @@
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T519 S14 P4, Ordinary |
+| Identifier Mode | Numeric T519 S14 P5, Ordinary |
 | Candidate Proposal | [Suites](../proposals/proposal-integration-suites-001.md) |
 | Admission And Approval | Owner approved consecutive tier qualification. |
 | Objective | Qualify L4 with the earlier layers. See [audit](../etc/evidence/t519-s14.md). |

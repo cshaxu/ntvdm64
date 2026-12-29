@@ -165,6 +165,13 @@ test('standalone and nested test lifetimes, retry and final delivery cleanup', (
         frozen(backup);
         await assert.rejects(prepare()(true, () => { throw Error('quota refused'); }), /quota refused/);
         assert.equal(fs.readFileSync(backup, 'utf8'), 'original');
+        const empty = at('backup/empty.stdout');
+        write(empty, '');
+        const beforeGrowth = prepare();
+        write(empty, 'new diagnostic');
+        await assert.rejects(async () => beforeGrowth(true), /Target changed during preflight/);
+        assert.equal(fs.readFileSync(empty, 'utf8'), 'new diagnostic');
+        fs.unlinkSync(empty);
         const beforeRewrite = prepare();
         write(backup, 'replaced');
         frozen(backup);
