@@ -17,6 +17,7 @@ S10 tracks [tier qualification](evidence/t519-s10.md),
 [cross-tier comparisons](evidence/t519-s10-outer.md).
 S11 records [NTDOS integration costs](evidence/t519-s11.md).
 S12 records [WOW integration costs](evidence/t519-s12.md).
+S13 records [tier independence and early Windows](evidence/t519-s13.md).
 [Integration audit](evidence/t519-s1.md), [registered gates](evidence/t519-s1-gates.md),
 [script inventory](evidence/t519-s1-scripts.md) and [native definitions](evidence/t519-s1-outside.md).
 

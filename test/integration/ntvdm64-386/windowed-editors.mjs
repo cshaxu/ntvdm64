@@ -1,0 +1,348 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { performance } from 'node:perf_hooks';
+import { setTimeout as delay } from 'node:timers/promises';
+import { execFileSync, ownedDesktop } from "../../support/integration-process.mjs";
+import { buildOwnedPath, cmdLine, fixtureOptions, hashFile, repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
+import { reuseDesktopPreflight, runtimePackageUsers, saveRuntimeManifest, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
+import { buildMouseTools } from '../multitask/windows-scheduling.mjs';
+import { verifyWindowedText } from './windowed-editor-frame.mjs';
+import { prepareEditorAudio, observeEditorAudio, verifyEditorAudio } from './editor-audio.mjs';
+import { verifyEditorFullscreen } from './editor-fullscreen-probe.mjs';
+
+export function editorFixture(versions) {
+    const {DriverImage,InstanceDriver,PackageRoot,InstallSource,Observer,OutputRoot,
+        FrontendMouseProbeRoot,VdmbootRoot,EditorVersion:version}=fixtureOptions([
+        'DriverImage','InstanceDriver','PackageRoot','InstallSource','Observer','OutputRoot',
+        'FrontendMouseProbeRoot','VdmbootRoot','EditorVersion']);
+    assert(versions.includes(version),'Unsupported editor version');
+    const task=buildOwnedPath(OutputRoot), out=file=>path.join(task,file);
+    const flat=fs.existsSync(path.join(VdmbootRoot,'VDMBOOT.COM'));
+    return {InstallSource, version, task, out, log:file=>out('runtime/'+file),
+        addon:file=>path.join(VdmbootRoot,flat?'':path.parse(file).name.toLowerCase(),file),
+        drivers:[['INSIGNIA.386',InstanceDriver],['MLTITASK.386',DriverImage]],
+        observer:fs.realpathSync(Observer),pkg:fs.realpathSync(PackageRoot),
+        frontendRoot:path.resolve(FrontendMouseProbeRoot)};
+}
+
+const endpoint=path.join(repo,'build/.ninja/fixtures-x64/audio-output-observer.exe');
+const read=file=>fs.readFileSync(file,'latin1');
+const preserve=(file,target)=>fs.copyFileSync(file,target,fs.constants.COPYFILE_EXCL);
+const inputKeys=new Map([[13,131073],[8,131074],[27,196609],[9,196610],[16,196611],[17,196612],[18,196613],[186,59],[190,46],[220,92]]);
+const modifiers=new Map([[16,4],[17,1],[18,2]]);
+
+async function buildController({out,dest,patch,features,welcome='',task,mciAudio}){
+    await buildMouseTools(task);
+    features=['CHECK_SCREEN','SAVE_WITNESS','GUEST_INPUT','FULLSCREEN','FRONTEND','FRONTEND_KEYS',...features];
+    if(mciAudio)features.push('MCI');
+    const controller=out('controller.exe'), builder=path.join(repo,'test/integration/setup/build-win95-editor.cmd');
+    const args=[controller,dest,features.join(';'),welcome];
+    const receipt=await runOwned(process.env.ComSpec||'cmd.exe',['/d','/v:off','/s','/c',cmdLine(builder,args)],{
+        stdout:out('controller-build.stdout.txt'),stderr:out('controller-build.stderr.txt'),windowsVerbatimArguments:true,timeout:300000,
+        onSpawn:pid=>writeJson(out('controller-build.process.json'),{pid,start:new Date().toISOString(),arguments:args})
+    });
+    fs.writeFileSync(out('controller-build.exit.txt'),receipt.exit+'\n');
+    assert.equal(receipt.exit,0,'Editor controller build failed');
+    const bound=await runOwned(path.join(repo,'build/.ninja/fixtures-x64/win31-probe-paths.exe'),
+        ['--fields',controller,'@W31_BOOT_PATH@',patch('BOOT.BIN'),'@W31_READY_PATH@',patch('READY.BIN')],
+        {stdout:out('controller-paths.log'),timeout:10000});
+    assert.equal(bound.exit,0,'Controller path binding failed');
+}
+
+async function bootEditors(profile,stage,binary) {
+    const {InstallSource,version,out,log,addon,shell,drivers,mciAudio,audioSource}=profile;
+    const cwd=path.join(stage,'BOOT'), c=path.join(cwd,'C'), win=path.join(c,'WINDOWS');
+    const dest=path.join(stage,'E'), patch=file=>path.join(dest,'PATCH',file);
+    const disk={...profile,stage,binary,cwd,c,win,dest,patch};
+    fs.mkdirSync(patch(''),{recursive:true});
+    fs.cpSync(InstallSource,c,{recursive:true});
+    for(const f of ['VDMBOOT.COM','VDMFAT.DLL'])preserve(addon(f),path.join(cwd,f));
+    const identity=await profile.prepare(disk);
+    await buildController(disk);
+    if(mciAudio)disk.soundCases=await prepareEditorAudio(dest,win,log,audioSource);
+    preserve(out('controller.exe'),path.join(win,'VMTEST.EXE'));
+    for(const n of ['A','B']){
+        fs.writeFileSync(patch(n+'.TXT'),'seed'+n);
+        const args=profile.prompt(patch,n);
+        // These PATCH receipts belong to the editor command. The earlier LFN
+        // probe writes its own binary A.END/B.END on the guest C drive.
+        fs.writeFileSync(patch('E'+n+'.BAT'),'@echo %1 %2>'+n+'.RUN\r\n@%1 %2\r\n@echo CLOSED>'+n+'.END\r\n',{flag:'wx'});
+        execFileSync(addon('PIF.EXE'),['create',path.join(win,n+'.PIF'),'--title','Prompt probe '+n,
+            '--program',shell,'--directory',patch(''),'--arguments',args,'--config','','--autoexec','',
+            '--close-on-exit','--w386-flags','0x21002','--min-memory','128','--max-memory','640']);
+    }
+    const config=path.join(c,'CONFIG.SYS'), ini=path.join(win,'WIN.INI');
+    // The DOS prompts use the staged PATCH directory and the installed O:\WINNT editors.
+    const drive=dest[0].toUpperCase(), required=drive>'O'?drive:'O';
+    const settings=read(config);
+    const updated=settings.replace(/^LASTDRIVE=([A-Z])/gim,(line,letter)=>letter.toUpperCase()<required?'LASTDRIVE='+required:line);
+    if(updated!==settings)fs.writeFileSync(config,updated,'latin1');
+    if(!/^LASTDRIVE=/im.test(settings))fs.appendFileSync(config,'\r\nLASTDRIVE='+required+'\r\n');
+    const {load='',run=''}=profile.startup;
+    fs.writeFileSync(ini,read(ini).replace(/^load=.*/im,'load='+load).replace(/^run=.*/im,'run='+run),'latin1');
+    writeJson(out('boot.json'),{version,InstallSource,boot:hashFile(addon('VDMBOOT.COM')),fat:hashFile(addon('VDMFAT.DLL')),
+        ...identity,command:hashFile(path.join(c,shell.slice(3))),instance:hashFile(drivers[0][1]),multitask:hashFile(drivers[1][1])});
+    try {
+        const {result,audioError}=await profile.launch(disk,callbacks=>play(disk,callbacks));
+        verify(disk,result);
+        if(mciAudio)verifyEditorAudio(disk.soundCases);
+        if(audioError)throw audioError;
+    } finally {
+        if(mciAudio)for(const file of ['MCI.BIN','MMCI.BIN','MIDIDEV.BIN','MIDIACK.BIN']){
+            const receipt=path.join(dest,file);
+            if(fs.existsSync(receipt))preserve(receipt,out(file));
+        }
+        profile.collect?.(disk);
+        fs.cpSync(patch(''),out('witness'),{recursive:true});
+    }
+}
+
+async function checkFrame(frames,buttons,dx,dy,paintTimeout,capture,log) {
+    assert.equal(buttons,0x3000+frames.length,'Out-of-order display checkpoint');
+    const label=['native-before','native-after','dos-before','dos-after'][frames.length];
+    const frame={x:dx,y:dy}, until=performance.now()+paintTimeout;
+    const kind=frames.length<2?'native':'dos';
+    for(let sample=0;;sample++){
+        frame.file=await capture(label+'-'+sample);
+        if(buttons&1){
+            try {verifyWindowedText(frames.at(-1),frame,kind);break;}
+            catch(error){if(error.code!=='ERR_ASSERTION')throw error;}
+        } else if(verifyWindowedText(frame,null,kind))break;
+        // No further input until the requested client has actually painted.
+        if(performance.now()>=until){
+            assert.fail('Missing editor paint at '+label+' in '+frame.file);
+        }
+        await delay(80);
+    }
+    frames.push(frame);
+    writeJson(log('frames.json'),frames);
+}
+
+function keyboard() {
+    let keyModifiers=0;
+    return function keyEdges(request,batch,dx,dy,buttons) {
+        const keys=[];
+        function edge(scan,vk,down) {
+            assert(inputKeys.has(vk)||(vk>=48&&vk<=57)||(vk>=65&&vk<=90)||vk===32,'Unsupported fixture key '+vk);
+            const bit=modifiers.get(vk)??0;
+            keyModifiers=down?keyModifiers|bit:keyModifiers&~bit;
+            keys.push(scan,inputKeys.get(vk)??vk,down,keyModifiers);
+        }
+        if(batch){
+            for(let i=8;i<request.length;i+=2){
+                const word=request.readUInt16LE(i);
+                if(word&0x4000)edge(29,17,1);
+                if(word&0x8000)edge(42,16,1);
+                edge((word>>8)&63,word&255,1);
+                edge((word>>8)&63,word&255,0);
+                if(word&0x8000)edge(42,16,0);
+                if(word&0x4000)edge(29,17,0);
+            }
+        }else edge(dx,dy,buttons&1);
+        return keys;
+    };
+}
+
+async function acknowledge(patch,next,deadline) {
+    const ack=Buffer.alloc(2);
+    ack.writeUInt16LE(next);
+    fs.writeFileSync(patch('MACK.NEW'),ack);
+    // The reader briefly owns MACK.BIN. Never deliver the input twice.
+    const until=Math.min(deadline,performance.now()+1000);
+    for(;;){
+        try {fs.renameSync(patch('MACK.NEW'),patch('MACK.BIN'));break;}
+        catch(error){
+            if(!['EPERM','EBUSY'].includes(error.code)||performance.now()>=until)throw error;
+            await delay(15);
+        }
+    }
+}
+
+async function play(disk,{observe,safePowerOff}) {
+    const {stage,binary,cwd,log,out,patch,observer,frontendRoot,timeout,mciAudio,soundCases,
+        captureStartup,menu}=disk;
+    saveRuntimeManifest(stage,log('manifest.json'));
+    const keep=new Set(['SYSTEMROOT','WINDIR','COMSPEC','PATHEXT','SYSTEMDRIVE','NUMBER_OF_PROCESSORS',
+        'PROCESSOR_ARCHITECTURE','PROCESSOR_IDENTIFIER','OS','PSEXECUTIONPOLICYPREFERENCE']);
+    const env=Object.fromEntries(Object.entries(process.env).filter(([key])=>keep.has(key.toUpperCase())));
+    const system=process.env.SystemRoot;
+    Object.assign(env,{PATH:binary+';'+path.join(system,'System32')+';'+system,TEMP:process.env.NTVDM_TEMP,TMP:process.env.NTVDM_TEMP,
+        MVDM_COMPLETION_COUNT:patch('DONE.BIN'),MVDM_PROMPT_READERS:patch('READERS.BIN'),
+        MVDM_SCREEN_TRACE:out('screens.txt'),MVDM_EDITORS_READY:patch('EDITORS.BIN'),
+        MVDM_REAL_COMMAND:'1',MVDM_CONTINUATION_TRACE:out('trace.txt'),
+        MVDM_OBSERVER_SERIAL_NTVDM:path.join(binary,'ntvdm.exe'),...ownedDesktop});
+    env.MVDM_OBSERVER_CAPTURE_WINDOW='1';
+    const report=log('observer.txt');
+    const controller=new AbortController();
+    let done=false, observerPid;
+    const launch=['--id='+process.pid,'VDMBOOT.COM',path.join(cwd,'C'),'--dedicated-console'];
+    const pending=runOwned(observer,[path.join(binary,'run16.exe'),cwd,report,...launch,'--observation-timeout-ms',String(timeout)],{
+        cwd,env,stdout:report+'.stdout',stderr:report+'.stderr',timeout:timeout+15000,signal:controller.signal,
+        onSpawn:pid=>{observerPid=pid;writeJson(log('process.json'),{pid,start:new Date().toISOString(),stage});}
+    }).then(result=>({result}),error=>({error})).finally(()=>{done=true;});
+    const audio=captureStartup?.(disk,endpoint,controller.signal).then(()=>null,error=>error);
+    const mci=mciAudio&&observeEditorAudio(soundCases,observer,timeout,stage,endpoint,controller.signal);
+    const input=async(args,label)=>{
+        const result=await runOwned(path.join(frontendRoot,'probe.exe'),args.map(String),{stdout:log(label+'.stdout'),timeout:10000});
+        assert.equal(result.exit,0,'Frontend editor input failed: '+label);
+    };
+    const keyEdges=keyboard();
+    let sequence=0;
+    const frames=[], roundtrips=[];
+    async function capture(label, switching=false) {
+        const image=log(label+'.bmp');
+        const shot=await runOwned(path.join(frontendRoot,'surface.exe'),[frontend,desktop(),image],
+            {stdout:log(label+'.log'),timeout:10000});
+        if(switching&&shot.exit===1)return; // NTCON can have no window during the mode change.
+        assert.equal(shot.exit,0,'Cannot capture windowed editor: '+label);
+        return image;
+    }
+    let frontend, last=performance.now(), stalled=false;
+    const inputTimings=[];
+    const desktop=()=>'NTVDMConsoleTest-'+observerPid;
+    function findFrontend() {
+        const target=path.join(binary,'ntcon.exe').toLowerCase();
+        const rows=runtimePackageUsers(observer,stage).split(/\r?\n/).map(line=>line.split('\t'))
+            .filter(([,image])=>image?.toLowerCase()===target);
+        assert(rows.length<=1,'Ambiguous editor NTCON');
+        const pid=rows[0]?.[0];
+        if(!observe&&frontend)assert.equal(pid,frontend,'Editor frontend changed');
+        return pid;
+    }
+    const deadline=performance.now()+timeout+15000;
+    try {
+        if(observe){
+            frontend=await observe({logs:out('runtime'),observer,stage,getDesktop:desktop,done:()=>done});
+            last=performance.now();
+        }
+        while(!done&&performance.now()<deadline) {
+            let request;
+            try {request=fs.readFileSync(patch('MREQ.BIN'));}
+            catch(error) {if(!['ENOENT','EBUSY','EPERM','EACCES'].includes(error.code)) throw error;}
+            if(observerPid&&request?.length>=8&&request.readUInt16LE()===sequence+1){
+                const next=sequence+1, dx=request.readInt16LE(2), dy=request.readInt16LE(4), buttons=request.readUInt16LE(6);
+                const batch=buttons===0x5000;
+                if(batch)assert(dx>0 && dx<=16 && dx%2===0);
+                if(request.length!==(batch?8+dx:8)){await delay(20);continue;}
+                const received=performance.now();
+                const hook=path.join(frontendRoot,'mouse-hook.dll');
+                const startup=disk.startupBarrier&&buttons===0x3004;
+                if(startup)await audio;
+                // Each input still resolves the window by PID on the private desktop.
+                // Check stage ownership at binding, display and mode boundaries.
+                if(!observe&&(!frontend||(buttons>=0x3000&&buttons<0x4000)||buttons===0x8000))
+                    frontend=findFrontend();
+                assert(frontend,'Expected one owned NTCON for editor input');
+                if(startup){
+                    assert.equal(next,1,'Startup rendezvous must precede editor input');
+                }else if(menu && (buttons===0x3005 || buttons===0x3006)){
+                    await menu({buttons,dx,dy,next,capture,input,frontend,desktop,hook,log});
+                }else if(buttons>=0x3000&&buttons<=0x3003){
+                    await checkFrame(frames,buttons,dx,dy,disk.paintTimeout,capture,log);
+                } else if(buttons&0x4000){
+                    const keys=keyEdges(request,batch,dx,dy,buttons);
+                    await input([frontend,desktop(),hook,'--key',...keys,log('key-'+next+'.txt')],'key-'+next);
+                } else if([0x2000,0x2001,0x8000].includes(buttons)){
+                    const editor=buttons===0x8000?undefined:buttons===0x2000?'Native':'Dos';
+                    await verifyEditorFullscreen({probeRoot:frontendRoot,frontend,desktop:desktop(),prefix:log((editor?'block-':'full-')+next),
+                        blockingEditor:editor,windowedDos:true,binary,win3:Boolean(observe),
+                        seed:/seedB/});
+                    if(!observe)findFrontend();
+                    if(!editor){
+                        const hwnd=request.readUInt16LE(2);
+                        assert(hwnd&&frames.length===2,'Expected an active DOS prompt before text entry');
+                        roundtrips.push(hwnd);
+                        writeJson(log('fullscreen.json'),roundtrips);
+                    }
+                } else {
+                    await input([frontend,desktop(),hook,dx,dy,buttons,log('mouse-'+next+'.txt')],'mouse-'+next);
+                }
+                await acknowledge(patch,next,deadline);
+                sequence=next;
+                const acknowledged=performance.now();
+                inputTimings.push({sequence,buttons,batchKeys:batch?dx/2:0,
+                    requestGapMs:Math.round(received-last),serviceMs:Math.round(acknowledged-received)});
+                last=acknowledged;
+                stalled=false;
+            } else if(safePowerOff&&frontend&&fs.existsSync(patch('EXITRET.BIN'))){
+                // ExitWindows switches modes before displaying the installed safe-to-switch-off image.
+                for(const ext of ['log','bmp'])fs.rmSync(log('power-off.'+ext),{force:true});
+                const image=await capture('power-off',true);
+                if(image&&safePowerOff(image)){
+                    findFrontend();
+                    if(mciAudio)await mci;
+                    return {audioError:await audio};
+                }
+                await delay(1000);
+            } else if(!stalled&&performance.now()-last>30000){
+                stalled=true;
+                if(!observe)frontend=findFrontend();
+                if(frontend)await capture('stall-'+sequence).catch(error=>fs.writeFileSync(log('stall-'+sequence+'.txt'),error.message));
+            }
+            if(!done) await delay(20);
+        }
+        assert(done,'Owned editor observer deadline');
+        const completion=await pending;
+        if(completion.error) throw completion.error;
+        fs.writeFileSync(log('observer.exit'),completion.result.exit+'\n');
+        if(observe){
+            assert.equal(completion.result.exit,0);
+            assert.match(read(report),/^exit=0x00000000$/m);
+        }
+    } finally {
+        controller.abort();
+        await Promise.all([pending,audio,mci]);
+        writeJson(log('input-timings.json'),inputTimings);
+        disk.timings?.(disk);
+    }
+}
+
+function verify({patch,log,out,version,mouseCount},result) {
+    Object.assign(result,{family:'Win'+version,dosonly:0,instanceDriver:true,multitask:1,
+        editors:['EDIT.EXE','EDIT.COM'],guestUserInput:true,frontendMouse:true,
+        fullscreenTransitions:true,frontendKeyboard:true,mouseMenu:true,saveVerified:true,readWriteVerified:true,
+        normalShutdownProved:true});
+    for(const n of ['A','B']){
+        const command = read(patch(n+'.RUN')).trim().toLowerCase();
+        assert.equal(command,'o:\\winnt\\edit.'+(n==='A'?'exe a.txt':'com b.txt'));
+        assert.equal(read(patch(n+'.END')).trim(),'CLOSED');
+    }
+    for(const [name,value] of [['A.TXT','aaaseedA'],['B.TXT','bbbseedB']]){
+        const actual=read(patch(name));
+        assert(actual===value||actual===value+'\r\n','Wrong saved contents: '+name);
+        preserve(patch(name),out(name));
+    }
+    const receipts=fs.readdirSync(patch(''),{withFileTypes:true}).filter(entry=>entry.isFile()&&/^MOUSE.*\.BIN$/i.test(entry.name))
+        .map(entry=>entry.name);
+    assert.equal(receipts.length,mouseCount,'Mouse receipt count mismatch');
+    result.mouseReceipts=receipts.length;
+    for(const name of receipts){
+        const bytes=fs.readFileSync(patch(name));
+        assert.equal(bytes.length,78,'Invalid mouse receipt');
+        assert(Math.abs(bytes.readInt16LE(8)-bytes.readInt16LE(12))<=3 &&
+            Math.abs(bytes.readInt16LE(10)-bytes.readInt16LE(14))<=4,'Mouse missed editor target: '+name);
+    }
+    const frames=JSON.parse(read(log('frames.json')));
+    assert.equal(frames.length,4,'Missing windowed editor snapshots');
+    assert.equal(JSON.parse(read(log('fullscreen.json'))).length,1,'Missing DOS editor fullscreen round trips');
+    result.display=['native','dos'].map((kind,i)=>verifyWindowedText(frames[2*i],frames[2*i+1],kind));
+    writeJson(out('editor-result.json'),result);
+}
+
+export async function runEditors(profile) {
+    const {pkg,observer,task,out,log,version,mciAudio,captureStartup,originals=[]}=profile;
+    fs.mkdirSync(task,{recursive:true});
+    fs.mkdirSync(out('runtime'));
+    const before=originals.map(file=>hashFile(file));
+    if((captureStartup||mciAudio)&&!reuseDesktopPreflight(mciAudio?25:9)){
+        const preflight=await runOwned(observer,['--environment-check',mciAudio?'25':'9',log('environment.txt')],{
+            stdout:log('environment.stdout'),timeout:15000
+        });
+        assert.equal(preflight.exit,0,'Windows audio environment unavailable');
+    }
+    if(captureStartup||mciAudio)writeJson(log('audio-inputs.json'),{originals,before});
+    try {await withPhysicalRuntimeStage(pkg,observer,(stage,binary)=>bootEditors(profile,stage,binary),{retireOwnedUsers:true});}
+    finally {assert.deepEqual(originals.map(file=>hashFile(file)),before,'Source installation changed');}
+    console.log('PASS VDMBOOT Win'+version+' windowed mixed editors');
+}

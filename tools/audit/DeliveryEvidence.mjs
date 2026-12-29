@@ -8,7 +8,7 @@ import { clearBuildOutput, prepareBuildCleanup, workspace } from '../build/Clear
 import { tierBudgets } from './DeliveryTiming.mjs';
 
 const [, , action, root, digest, level, status, cmake, clock] = process.argv;
-let budget;
+let timing;
 const key = path.relative(workspace, root).replaceAll(path.sep, '/');
 assert.equal(path.resolve(root).toLowerCase(), path.resolve(workspace, key).toLowerCase());
 const standalone = action === 'standalone';
@@ -56,8 +56,8 @@ function review(rows) {
         if (standalone && clock) {
             const units = selection === 'small' ? result : result.Tiers?.L0
                 ? JSON.parse(fs.readFileSync(root + '/Full/unit-tests/checkpoint.json', 'utf8')) : null;
-            budget = tierBudgets(clock, result.QueueReadyMs ?? result.queueReadyMs, units, result.Tiers);
-            console.log(JSON.stringify({tierBudgetMs: budget}));
+            timing = () => tierBudgets(clock, result.QueueReadyMs ?? result.queueReadyMs, units, result.Tiers,
+                Date.now(), result.Leases);
         }
         const receipt = createHash('sha256').update(report).digest('hex');
         if (!standalone) {
@@ -82,26 +82,32 @@ function review(rows) {
 
 // Review a single inventory while the quota scan runs. Deletion still
 // requires a successful scan and a final recheck of every member.
-let plan;
+let result, cleanup;
+async function permit() {
+    const [exit] = await quota;
+    assert.equal(exit, 0, 'Final storage check failed');
+    console.log(JSON.stringify({quotaAndReviewMs: Math.round(performance.now() - started)}));
+    cleanup = performance.now();
+}
 try {
     if (action === 'inspect') {
         const rows = clearBuildOutput({ target, inventory: true });
         console.log(JSON.stringify({summary: rows.pop(), review: rows}, null, 2));
     } else {
-        plan = prepareBuildCleanup({target, ownershipManifest: review, tasksExited: true, apply: true});
+        const plan = prepareBuildCleanup({target, standalone, ownershipManifest: review, tasksExited: true, apply: true});
+        cleanup = performance.now();
+        result = await plan(standalone, quota ? permit : undefined);
     }
 } finally {
-    if (quota) {
-        const [exit] = await quota;
-        assert.equal(exit, 0, 'Final storage check failed');
-        console.log(JSON.stringify({quotaAndInventoryMs: Math.round(performance.now() - started)}));
-    }
+    if (quota) await quota;
 }
-if (plan) {
-    const cleanup = performance.now();
-    const result = plan();
+if (result) {
     console.log(result);
     if (standalone) console.log(JSON.stringify({inventoryMs, cleanupMs: Math.round(performance.now() - cleanup)}));
     assert(!fs.existsSync(directory), 'Residual output: ' + directory);
-    if (budget?.failed.length) assert.fail('Test budget exceeded: ' + budget.failed.join(', '));
+    if (timing) {
+        const budget = timing();
+        console.log(JSON.stringify({tierBudgetMs: budget}));
+        if (budget.failed.length) assert.fail('Test budget exceeded: ' + budget.failed.join(', '));
+    }
 }

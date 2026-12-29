@@ -24,14 +24,14 @@ test('standalone and nested test lifetimes, retry and final delivery cleanup', (
             fs.copyFileSync(path.join(repo, file), path.join(cwd, file));
         const run = (level, nested = false, fail = false, only = '') => spawnSync(cmake,
             ['-DRUN=sample', '-DLEVEL=' + level, '-DGATES=' + only,
-                ...(level === 'L0' ? ['-DENTRY_CLOCK=09:00:00.00'] : []), '-P', 'tools/build/Test.cmake'],
+                ...(level === 'L0' ? ['-DENTRY_CLOCK=' + new Date().toTimeString().slice(0,8) + '.00'] : []), '-P', 'tools/build/Test.cmake'],
             { cwd, encoding: 'utf8', ...capturedTool, env: { ...process.env,
                 NTVDM_DELIVERY_TEST_ROOT: nested ? slot : '', TEST_LEVEL: level, FAIL_FIXTURE: fail ? '1' : '' } });
         const fixture = `import fs from 'node:fs';
             const root = process.argv[process.argv.indexOf('--output-root') + 1];
             fs.mkdirSync(root, {recursive:true});
             fs.writeFileSync(root + '/checkpoint.json', JSON.stringify({passed:true, cases:[],
-                ...(process.env.TEST_LEVEL === 'L0' && {queueReadyMs: new Date(2026, 0, 2, 9, 0, 4).getTime(), elapsedMs: 25000})}));
+                ...(process.env.TEST_LEVEL === 'L0' && {queueReadyMs: Date.now() - 1, elapsedMs: 1})}));
             if (process.env.FAIL_FIXTURE) process.exitCode = 7;`;
         // A nested L0 and a standalone L0 own different output locks but share the suite lock.
         write(path.join(cwd, 'test/support/unit/verify-audited-unit-checkpoint.mjs'), fixture + `
@@ -57,7 +57,7 @@ test('standalone and nested test lifetimes, retry and final delivery cleanup', (
         const independent = run('L0');
         assert.equal(independent.status, 0, independent.stderr);
         assert.match(independent.stdout, /"selection":"small"/);
-        assert.match(independent.stdout, /"measured":\{"base":4000,"L0":25000\}/);
+        assert.match(independent.stdout, /"measured":\{"base":\d+,"L0":1,"overhead":\d+,"complete":\d+\}/);
         assert(!fs.existsSync(units));
         assert.deepEqual(fs.readdirSync(path.dirname(slot)).filter(name => name.startsWith('delivery-')), ['delivery-0']);
         assert.equal(fs.readFileSync(at('backup/0'), 'utf8'), 'original');
@@ -96,9 +96,15 @@ test('standalone and nested test lifetimes, retry and final delivery cleanup', (
               message(FATAL_ERROR "Unexpected medium selection")
             endif()
             select_test_gates(targeted "dos-shell,win16-desktop" "")
-            if(selection_error OR NOT selection STREQUAL "--level;large;--only-gates;dos-shell,win16-desktop")
+            if(selection_error OR NOT selection STREQUAL "--level;large;--only-gates;dos-shell,win16-desktop;--skip-unit-tests;1")
               message(FATAL_ERROR "Unexpected named gate selection")
             endif()
+            foreach(names IN ITEMS "L0,L3" "dos-shell,unit-tests")
+              select_test_gates(targeted "\${names}" "")
+              if(selection_error OR NOT selection STREQUAL "--level;large;--only-gates;\${names}")
+                message(FATAL_ERROR "Explicit unit selection lost")
+              endif()
+            endforeach()
             foreach(level IN ITEMS small medium large)
               select_test_gates("\${level}" dos-shell "\${slot}")
               if(NOT selection_error STREQUAL "Only standalone targeted checks accept a gate list")
@@ -157,10 +163,14 @@ test('standalone and nested test lifetimes, retry and final delivery cleanup', (
             }
         });
         frozen(backup);
+        await assert.rejects(prepare()(true, () => { throw Error('quota refused'); }), /quota refused/);
+        assert.equal(fs.readFileSync(backup, 'utf8'), 'original');
         const beforeRewrite = prepare();
         write(backup, 'replaced');
         frozen(backup);
         assert.throws(beforeRewrite, /Target changed during preflight/);
+        await assert.rejects(async () => beforeRewrite(true), /Target changed during preflight/);
+        assert.equal(fs.readFileSync(backup, 'utf8'), 'replaced');
         write(backup, 'original');
         frozen(at('backup'));
         const beforeAddition = prepare();

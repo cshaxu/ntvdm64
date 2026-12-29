@@ -2,15 +2,26 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { deliveryTiming, gateTiming, summarize, tierBudgets, unitTiming } from '../../tools/audit/DeliveryTiming.mjs';
 
-test('pure tier budgets are inclusive and exclude queued time and cleanup', () => {
+test('warm command budgets include cleanup once across midnight', () => {
     const ready = new Date(2026, 0, 2, 0, 0, 3).getTime();
-    const tiers = { L0: { ActiveMs: 26000 }, L1: { ActiveMs: 10000, SpanMs: 16000 }, L2: { ActiveMs: 20000 } };
-    assert.deepEqual(tierBudgets('23:59:59.00', ready, {elapsedMs: 25000}, tiers).failed, []);
-    assert.deepEqual(tierBudgets('23:59:58,99', ready, {elapsedMs: 25001},
-        { L1: { ActiveMs: 10001 }, L2: { ActiveMs: 20001 } }).failed, ['base', 'L0', 'L1', 'L2']);
-    assert.deepEqual(tierBudgets(' 0:00:00.00', ready, null, { L1: tiers.L1 }).measured,
-        { base: 3000, L1: 10000 });
-    assert.deepEqual(tierBudgets('00:00:00.00', ready, null, tiers).failed, ['L0']);
+    const clock = '23:59:59.00';
+    const measure = (tier, active, tail = 1000) => tierBudgets(clock, ready,
+        tier === 'L0' ? { elapsedMs: active } : null, tier === 'L0' ? {} : { [tier]: { ActiveMs: active } },
+        ready + active + tail);
+    for (const [i, ms] of [25000,10000,20000,20000,115000,235000].entries()) {
+        const tier = 'L' + i;
+        assert.deepEqual(measure(tier, ms).failed, []);
+        assert.deepEqual(measure(tier, ms+1).failed, [tier, 'complete']);
+        assert.deepEqual(measure(tier, ms-1, 1001).failed, ['overhead']);
+    }
+    const tiers = { L0: {ActiveMs: 9000}, L1: {ActiveMs: 10000} };
+    const jobs = [{Tier:'L1',StartMs:5000,ReleasedMs:15000},{Tier:'L0',StartMs:0,ReleasedMs:9000}];
+    const joint = tierBudgets(clock, ready, {elapsedMs:9000}, tiers, ready+16000, jobs);
+    assert.deepEqual(joint.measured, {base:4000,L0:9000,L1:10000,overhead:5000});
+    assert.deepEqual(tierBudgets('23:59:58,99', ready, {elapsedMs:9000}, tiers, ready+15000, jobs).failed,['base']);
+    assert.throws(() => tierBudgets(clock,ready,null,tiers,ready+16000,jobs));
+    assert.throws(() => tierBudgets(clock,ready,{elapsedMs:9000},tiers,ready+16000));
+    assert.throws(() => tierBudgets(clock,ready,{elapsedMs:9000},tiers));
 });
 
 const gate = (Gate, StartMs, ElapsedMs, CleanupMs = 0) =>

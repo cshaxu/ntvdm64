@@ -86,7 +86,7 @@ f157be230b 下逐目录列出 test/integration 中的 373 个受控脚本文件�
 
 | 文件 | 初步处置 | 直引 |
 | --- | --- | --- |
-| [verify-early-desktop.mjs](../../../test/integration/verify-early-desktop.mjs) | 中全套，合并原 measure-early-desktop.mjs |  |
+| [verify-early-desktop.mjs](../../../test/integration/early-windows/desktop.mjs) | 中全套，合并原 measure-early-desktop.mjs |  |
 
 ## test/integration/mixed-batch
 
@@ -144,7 +144,7 @@ f157be230b 下逐目录列出 test/integration 中的 373 个受控脚本文件�
 | [verify-win31-editors.mjs](../../../test/integration/ntvdm64-386/verify-win31-editors.mjs) | 中候选 |  |
 | [verify-win31-identity-receipts.mjs](../../../test/integration/ntvdm64-386/verify-win31-identity-receipts.mjs) | 对账 |  |
 | [verify-win31-identity.mjs](../../../test/integration/ntvdm64-386/verify-win31-identity.mjs) | 中候选 |  |
-| [verify-win95-editors.mjs](../../../test/integration/ntvdm64-386/verify-win95-editors.mjs) | 拆分 | 是 |
+| [verify-win95-editors.mjs](../../../test/integration/ntvdm64-386/windowed-editors.mjs) | 拆分 | 是 |
 | [verify-win95-identity.mjs](../../../test/integration/ntvdm64-386/verify-win95-identity.mjs) | 大增量 |  |
 | [vm-identity-receipts.mjs](../../../test/integration/ntvdm64-386/vm-identity-receipts.mjs) | 配套 |  |
 | [win31-lifecycle-watch.mjs](../../../test/integration/ntvdm64-386/win31-lifecycle-watch.mjs) | 配套 |  |
@@ -388,7 +388,7 @@ f157be230b 下逐目录列出 test/integration 中的 373 个受控脚本文件�
 | 文件 | 初步处置 | 直引 |
 | --- | --- | --- |
 | [setup-profile-fixture.mjs](../../../test/integration/tools/setup/setup-profile-fixture.mjs) | 工具 |  |
-| [verify-early-windows-setup.mjs](../../../test/integration/tools/setup/verify-early-windows-setup.mjs) | 工具 |  |
+| [verify-early-windows-setup.mjs](../../../test/integration/early-windows/setup-contracts.mjs) | 工具 |  |
 | [verify-setup-artwork.mjs](../../../test/integration/tools/setup/verify-setup-artwork.mjs) | 工具 |  |
 | [verify-setup-profile.mjs](../../../test/integration/tools/setup/verify-setup-profile.mjs) | 工具 |  |
 | [verify-setup-workflow.mjs](../../../test/integration/tools/setup/verify-setup-workflow.mjs) | 工具 |  |

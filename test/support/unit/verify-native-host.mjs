@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fixtureOptions, freshEvidence, ownedTimes, writeJson } from '../fixture-process.mjs';
-import { buildUnitGroups, shareCpuUnits, unitCpuProfile } from './unit-targets.mjs';
+import { buildUnitGroups, shareCpuUnits } from './unit-targets.mjs';
+import { unitCpuProfile } from '../build-targets.mjs';
 import { prepareNative } from './verify-native-contracts.mjs';
 import { prepareHost } from './verify-host-object-fixtures.mjs';
 

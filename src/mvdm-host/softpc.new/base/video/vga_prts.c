@@ -2461,6 +2461,13 @@ GLOBAL VOID  vga_ipstat1_inb IFN2(io_addr,port,half_word *,value)
    else if (cycles < IPSTAT1_STATE_1)
    {
        *value = 0x04;
+       /* SoftPC text DE cadence: two active reads, one blank. Keep VS timed. */
+       if (is_it_text())
+       {
+           SAVED ULONG phase = 0;
+           phase = (phase + 1) % 3;
+           cycles = IPSTAT1_STATE_0 + phase;
+       }
        if (((cycles - IPSTAT1_STATE_0) % 3) == 0)
            *value |= 0x01;
        input_status_register_zero.as_bfld.crt_interrupt = 0;   /* = !VS */

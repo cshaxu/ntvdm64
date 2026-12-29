@@ -5,7 +5,23 @@ import path from 'node:path';
 
 // Standalone qualification uses CMD's local clock (hundredths) and the
 // queue-ready timestamp. A run may cross midnight.
-export function tierBudgets(clock, ready, checkpoint, tiers = {}) {
+const activeLimits = { L0: 25000, L1: 10000, L2: 20000, L3: 20000, L4: 115000, L5: 235000 };
+
+function activeUnion(leases, selected) {
+    assert(leases?.length, 'Missing joint leases');
+    let end = 0, elapsed = 0;
+    const seen = new Set();
+    for (const {Tier, StartMs, ReleasedMs} of [...leases].sort((a,b) => a.StartMs - b.StartMs)) {
+        assert(duration(ReleasedMs) >= duration(StartMs), 'Reversed lease');
+        elapsed += Math.max(0, ReleasedMs - Math.max(end, StartMs));
+        end = Math.max(end, ReleasedMs);
+        seen.add(Tier);
+    }
+    assert.deepEqual(seen, new Set(selected), 'Incomplete tier leases');
+    return elapsed;
+}
+
+export function tierBudgets(clock, ready, checkpoint, tiers = {}, finished, leases) {
     const match = /^\s*(\d{1,2}):(\d\d):(\d\d)[.,](\d\d)$/.exec(clock);
     assert(match && Number.isSafeInteger(ready), 'Missing test entry or queue timestamp');
     const [, h, m, s, cs] = match.map(Number);
@@ -13,9 +29,23 @@ export function tierBudgets(clock, ready, checkpoint, tiers = {}) {
     start.setHours(h, m, s, cs * 10);
     if (start.getTime() > ready) start.setDate(start.getDate() - 1);
     const measured = { base: ready - start.getTime() };
-    if (checkpoint || tiers.L0) measured.L0 = checkpoint?.elapsedMs;
-    for (const tier of ['L1', 'L2']) if (tiers[tier]) measured[tier] = tiers[tier].ActiveMs;
-    const limits = { base: 4000, L0: 25000, L1: 10000, L2: 20000 };
+    const selected = Object.keys(tiers);
+    if (checkpoint && !selected.includes('L0')) selected.unshift('L0');
+    assert(selected.length && Number.isSafeInteger(finished) && finished >= ready, 'Missing timing data');
+    const limits = { base: 4000, ...activeLimits, overhead: 5000 };
+    for (const tier of selected) {
+        assert(Object.hasOwn(activeLimits, tier), 'Unknown tier ' + tier);
+        measured[tier] = duration(tier === 'L0' ? checkpoint?.elapsedMs : tiers[tier].ActiveMs);
+    }
+    const complete = finished - start.getTime();
+    const solo = selected.length === 1;
+    const active = solo ? measured[selected[0]] : activeUnion(leases, selected);
+    measured.overhead = complete - active;
+    assert(measured.overhead >= measured.base, 'Inconsistent execution intervals');
+    if (solo || selected.length === Object.keys(activeLimits).length) {
+        measured.complete = complete;
+        limits.complete = solo ? activeLimits[selected[0]] + limits.overhead : 480000;
+    }
     const failed = Object.keys(measured).filter(key =>
         !Number.isSafeInteger(measured[key]) || measured[key] < 0 || measured[key] > limits[key]);
     return { measured, limits, failed };

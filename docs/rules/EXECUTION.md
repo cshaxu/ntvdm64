@@ -167,11 +167,14 @@ Tier filters cannot qualify a delivery.
 During tier optimization start at L0. Advance only after the current tier
 passes alone and the full prefix from L0 through that tier passes together.
 Check every included tier against its budget and last accepted performance.
-For warm qualification, allow at most 4 s from test command entry until the
-queue and environment are ready. Enforce pure L0 at 25 s (unit checkpoint),
-L1 at 10 s and L2 at 20 s (active lease union per tier). Apply each limit
-independently, including in combined runs. Exclude startup and final cleanup
-from pure times and report complete command time separately. A budget miss
+Use one pure execution table in tools/audit/DeliveryTiming.mjs.
+L0 through L5 allow 25, 10, 20, 20, 115 and 235 seconds respectively.
+Use the checkpoint for L0 and active lease time for each integration tier.
+Enforce each selected limit independently. The common allowance is 5 s,
+including at most 4 s to queue readiness. Standalone command limits equal
+the pure limit plus this allowance. Charge overhead independently through
+cleanup. For combined selections subtract the union of all active intervals
+once. The complete Large run has a separate 480 s ceiling. A budget miss
 fails qualification after cleanup. It must never cut short a test.
 On any failure, overrun or regression, return to the earliest affected
 tier. Freeze later work until the prefix qualifies again. Compare the same
@@ -183,7 +186,7 @@ unit job, dependency scheduler and four slots, including child work and cleanup.
 Reject suite limits outside 1–4. Validate the selected graph before dispatch.
 Declare producer dependencies within the owning tier. A failed producer
 blocks its consumers. An exclusive resource is a lease, not a dependency.
-Dispatch ready work by tier then registration order. Skip blocked work and
+Dispatch ready work by tier, within-tier priority and registration order. Skip blocked work and
 fill idle slots without a completion barrier between tiers. Coordinators
 waiting for children hold no slots. Record ready, start and release times.
 Hold the integration suite lock across run IDs

@@ -66,6 +66,16 @@ checks and guest scenarios, separate their ownership and timing. Shared
 preparation need only run once. Count each scenario once and retain the
 same assertions in independent and aggregate runs.
 
+L0 unit cases target src components. Keep installation script contracts
+with the consuming integration tier, including failure and recovery.
+For L3, run the installed PATCH\WIN.CMD on NTDOS for both normal and
+DOSONLY boots. Do not bypass the launcher by opening its PIF directly.
+
+The common entry loads only selected tier registrations with outstanding
+gates. Share test infrastructure without importing another tier's private
+scenarios. L4 and L5 share the enhanced-mode editor interaction protocol
+while each owns startup, system configuration, and exit verification.
+
 Each tier owns its payloads, prerequisites, resource requests, cleanup
 and verdicts. Use the same implementation alone and in a combined suite.
 Do not depend on another tier's private gates, order or mutable state.

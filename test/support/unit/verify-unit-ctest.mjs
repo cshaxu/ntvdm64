@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fixtureOptions, freshEvidence, prepareBuildEnvironments, repo, runOwned, writeJson } from '../fixture-process.mjs';
-import { buildUnitTargets, unitProductRoot } from './unit-targets.mjs';
+import { buildUnitTargets, unitProductRoot } from '../build-targets.mjs';
 import { cmake, ctest } from '../cmake.mjs';
 
 const started = performance.now();

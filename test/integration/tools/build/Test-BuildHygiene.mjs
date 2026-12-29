@@ -53,6 +53,15 @@ const conflict = spawnSync(cmake, ['-DRUN=next', '-DACTION=build', '-P',
     path.join(repo, 'tools/build/DeliveryRoot.cmake')], { cwd: scratch, encoding: 'utf8' });
 check(conflict.status !== 0 && /Preserve occupied/.test(conflict.stderr) && fs.readFileSync(receipt, 'utf8') === 'preserve',
     'unreviewed publication blocks reuse without spilling to another slot');
+const backup = path.join(original,'backup');
+fs.mkdirSync(backup);
+fs.writeFileSync(path.join(backup,'index.txt'), 'original');
+resolveRun('candidate', 'build', original.replace('delivery-0','delivery-1'));
+resolveRun('one', 'test', original);
+assert.equal(fs.readFileSync(receipt,'utf8'), 'preserve');
+assert.equal(fs.readFileSync(path.join(backup,'index.txt'),'utf8'), 'original');
+fs.unlinkSync(path.join(backup,'index.txt'));
+fs.rmdirSync(backup);
 fs.unlinkSync(receipt);
 fs.unlinkSync(path.join(original, 'run.txt'));
 fs.rmdirSync(path.join(original));

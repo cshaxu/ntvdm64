@@ -10,7 +10,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { buildRunnerOptions, fixtureOptions, freshEvidence, prepareSuiteDesktop, repo, runOwned, writeJson } from '../fixture-process.mjs';
 import { productionPaths, unitComponentCoverage } from './unit-component-coverage.mjs';
-import { workerCpuPlan, unitCpuProfile, unitProductRoot } from './unit-targets.mjs';
+import { workerCpuPlan } from './unit-targets.mjs';
+import { unitCpuProfile, unitProductRoot } from '../build-targets.mjs';
 
 if (import.meta.main) {
     const { OutputRoot } = fixtureOptions(['OutputRoot']);

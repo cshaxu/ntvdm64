@@ -27,8 +27,8 @@ test('integration scripts launch helpers only through isolated test support', ()
         const owner = file.split(path.sep)[0];
         for (const [, specifier] of source.matchAll(/(?:from\s+|import\s*\(?\s*)['"](\.[^'"]+)['"]/g)) {
             const target = path.relative(root, path.resolve(root, path.dirname(file), specifier)).split(path.sep)[0];
-            if (target === 'dos' || target === 'win16')
-                assert(owner === target || file === dispatcher, file + ' imports private ' + target + ' scenario');
+            if (['dos', 'win16', 'early-windows', 'vdmboot'].includes(target))
+                assert.equal(owner, target, file + ' imports private ' + target + ' scenario');
         }
         if (owner === 'win16') assert.doesNotMatch(source, /--trace-json|\bcheckCarrier\b/, file + ' must leave NTVWM tracing to L1');
         assert.doesNotMatch(source, /['"`](?:node:)?child_process['"`]/, file + ' must use integration-process.mjs');
@@ -105,6 +105,11 @@ test('ready children share the same four slots and inherit tier order', async ()
         await Promise.all([fallback, blocked, owner('A', 0)]);
     }}], 1);
     assert.deepEqual(started, ['A', 'B', 'A-dependent', 'F']);
+    const paired = [];
+    await runGatePlan(['first','second'].map(id => ({id, tier:'L3', group:true,
+        run: submit => Promise.all([0,1].map(priority => submit({priority, run: () => paired.push(id+priority)})))
+    })), 2);
+    assert.deepEqual(paired, ['first0','second0','first1','second1']);
 });
 
 test('later tiers borrow only spare slots while earlier leases wait for width or cleanup', async () => {

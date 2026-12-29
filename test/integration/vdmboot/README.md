@@ -100,14 +100,6 @@ from the same root using a PIF and check status 37.
 With RunRoot, failures retain a directory listing, available guest receipts
 and observer logs. System files remain outside the evidence.
 
-## Early media
-
-Windows 1.01 and 2.03 use NTDOS exclusively. The medium suite checks
-their separate reversible media kits, installation orchestration and
-installed Executive on a private desktop. See the [test plan](../../README.md#installed-windows-sources).
-The [T518 experiments](../../../docs/etc/evidence/t518-s8.md) used
-a retired boot adapter and do not establish current product behavior.
-
 ## Windows 3.x on DOS 6.22
 
 The medium and large suites prepare the [installation](../../../tools/win3x-setup/README.md)

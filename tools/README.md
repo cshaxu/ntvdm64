@@ -149,8 +149,7 @@ new run after changing the toolset. See [MSVC reuse](../docs/etc/evidence/t510-s
 
 Measure Small from command invocation through return, including cleanup.
 Standalone tier and suite runs via `tools/test.cmd` report `tierBudgetMs`.
-Allow 4 s for queue readiness, 25 s for the L0 checkpoint and 10 s and 20 s
-for L1 and L2 active time respectively. These limits apply independently.
+Use the [execution budgets](../docs/rules/EXECUTION.md) for pure work and common overhead.
 An overrun returns failure after cleanup. Named gate probes do not qualify a tier.
 Set `NTVDM_TRACE_ENTRY=1` to see times for tool selection, initial storage
 checks and layer selection. The compiler setup, desktop build and checks,

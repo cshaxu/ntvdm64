@@ -197,6 +197,30 @@ int cvidc_cursor_checks(void)
 extern void vga_seq_mem_mode(io_addr, half_word);
 extern void vga_gc_mode(io_addr, half_word);
 extern void vga_crtc_outb(io_addr, half_word);
+extern void vga_ipstat1_inb(io_addr, half_word *);
+/* Drive the linked port handler without timing a busy loop on the host. */
+static ULONG scan_tick;
+ULONG GetPerfCounter(void) { return scan_tick; }
+static unsigned check_status_port(void)
+{
+    static const struct { unsigned tick, text, graphics; } samples[] = {
+        {0,5,5}, {24,5,5}, {25,4,5}, {25,4,5}, {25,5,5},
+        {26,4,4}, {26,4,4}, {26,5,4}, {100,5,5}, {124,5,5},
+        {125,13,13}, {135,13,13}, {136,5,5}
+    };
+    unsigned i, errors = 0;
+    half_word status;
+    for (i = 0; i < sizeof(samples)/sizeof(samples[0]); ++i) {
+        scan_tick = 1000 + samples[i].tick;
+        EGA_GRAPH.display_state.as_byte = 0x80;
+        vga_ipstat1_inb(0x3da, &status);
+        if (status != samples[i].text) ++errors;
+        EGA_GRAPH.display_state.as_byte = 0;
+        vga_ipstat1_inb(0x3da, &status);
+        if (status != samples[i].graphics) ++errors;
+    }
+    return errors;
+}
 static void quiet_fonts(void) {}
 static DISPLAY_MODE paint_mode;
 static void capture_paint(DISPLAY_MODE mode, int height) { (void)height; paint_mode = mode; }
@@ -204,7 +228,7 @@ int cvidc_vga_select_checks(void)
 {
     VIDEOFUNCS video = {0}, *saved = working_video_funcs;
     IU8 adapter = video_adapter;
-    unsigned edge, errors = 0;
+    unsigned edge, errors = check_status_port();
     video.update_fonts = quiet_fonts;
     video.set_paint = capture_paint;
     working_video_funcs = &video;

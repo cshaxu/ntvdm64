@@ -2,10 +2,12 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import fs from 'node:fs';
 import path from 'node:path';
-import {dispatch, fixturePlan} from '../../tools/audit/gate-plan.mjs';
+import {dispatch, fixturePlan as selectFixtures} from '../../tools/audit/gate-plan.mjs';
 import {serviceFixtureCases} from './unit/ntsrv-cases.mjs';
 import {fixtureReceipt, repo, verifyFixtureReceipt} from './fixture-process.mjs';
 
+const registry = JSON.parse(fs.readFileSync(new URL('../environment-requirements.json', import.meta.url)));
+const fixturePlan = selection => selectFixtures(selection, registry);
 const plan = (...gates) => fixturePlan(dispatch(new Set(gates), new Map()));
 
 test('RPC runs each service alias once', () => {

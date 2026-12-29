@@ -13,13 +13,19 @@ const sha256 = input => createHash('sha256').update(input).digest('hex').toUpper
 const windowsTicks = stat => stat.mtimeNs / 100n + 621355968000000000n;
 const keyFor = (root, file) => path.relative(root, file).replaceAll(path.sep, '/');
 
-function inspected(file) {
-    const stat = fs.lstatSync(file, { bigint: true });
-    if (stat.isSymbolicLink() || fs.realpathSync.native(file).toLowerCase() !== file.toLowerCase()) {
+function checkEntry(file, stat) {
+    if (stat.isSymbolicLink()) {
         throw new Error('Link/junction refused: ' + file);
     }
     if (stat.isFile() && stat.nlink !== 1n) throw new Error('Hard link refused: ' + file);
     if (!stat.isFile() && !stat.isDirectory()) throw new Error('Unsupported filesystem entry: ' + file);
+    return stat;
+}
+
+function inspected(file, stat = fs.lstatSync(file, { bigint: true }), real) {
+    checkEntry(file, stat);
+    if ((real ?? fs.realpathSync.native(file)).toLowerCase() !== file.toLowerCase())
+        throw new Error('Link/junction refused: ' + file);
     return stat;
 }
 
@@ -45,15 +51,19 @@ function exactTarget(repo, relative) {
     return { current, stat };
 }
 
-function inspectTree(file, key, visit, stat = inspected(file)) {
+function inspectTree(file, key, visit, stat = fs.lstatSync(file, { bigint: true }), deferLeaves = false) {
     const name = path.basename(file).toLowerCase();
     if (['.git', '.hg', '.svn'].includes(name) || path.extname(name) === '.git') {
         throw new Error('Version-control data refused: ' + file);
     }
+    // Standalone generated leaves are only counted here. Check canonical
+    // paths before reading content or deleting, including deferred leaves.
+    if (deferLeaves && stat.isFile()) checkEntry(file, stat);
+    else inspected(file, stat);
     const children = stat.isDirectory() ? fs.readdirSync(file) : undefined;
     visit(file, stat, key, name, children);
     if (children) for (const child of children)
-        inspectTree(path.join(file, child), key + '/' + child, visit);
+        inspectTree(path.join(file, child), key + '/' + child, visit, undefined, deferLeaves);
 }
 
 function loadManifest(repo, manifest) {
@@ -71,7 +81,7 @@ export function clearBuildOutput(options) {
 }
 
 export function prepareBuildCleanup({ target = [], ownershipManifest, inventory = false, checkResidual = false,
-    tasksExited = false, apply = false } = {}) {
+    tasksExited = false, apply = false, standalone = false } = {}) {
     const repo = target.length && target.every(t => t.startsWith('build/.ninja/')) ? repository : workspace;
     const build = path.join(repo, repo === repository ? 'build' : 'current');
     if (!fs.existsSync(build) && !target.length) return [];
@@ -112,13 +122,14 @@ export function prepareBuildCleanup({ target = [], ownershipManifest, inventory 
             if (directory) return;
             if (!generated.has(path.extname(name).slice(1)) ||
                 /^(command|krnl386|krnl286|win386|user|gdi|winmine|sol|write|ntdos|ntio)\./i.test(name)) {
+                if (standalone) inspected(file, stat);
                 const digest = sha256(fs.readFileSync(file));
                 item.digest = digest;
                 reviewRequired.push({ Path: key, Kind: 'ReviewRequired', Bytes: Number(stat.size), Sha256: digest });
             }
             bytes += Number(stat.size);
             ++count;
-        }, rootStat);
+        }, rootStat, standalone && apply);
         const inventoryHash = sha256(members.sort().join('\n'));
         plans.set(lower, { Path: canonical, Owner: 'unverified', Files: count, Bytes: bytes,
             InventorySha256: inventoryHash, Applied: apply });
@@ -145,24 +156,50 @@ export function prepareBuildCleanup({ target = [], ownershipManifest, inventory 
         if (!review?.reason || row.Sha256 !== review.sha256?.toUpperCase())
             throw new Error('Configuration/media/unknown content needs exact hash review: ' + row.Path);
     }
-    return () => {
-        // Recheck the whole set before the first removal. The caller owns
-        // quiescence. Remove only inventoried entries, with children first.
-        if (apply) for (const relative of target) exactTarget(repo, relative);
-        for (const { file, directory, size, ticks, ino, dev, digest, children } of snapshots) {
-            const stat = inspected(file);
-            if (ino !== stat.ino || dev !== stat.dev || directory !== stat.isDirectory() ||
-                (!directory && size !== stat.size) || windowsTicks(stat) !== ticks ||
-                (children && JSON.stringify(fs.readdirSync(file)) !== JSON.stringify(children)) ||
-                (digest && sha256(fs.readFileSync(file)) !== digest)) {
-                throw new Error('Target changed during preflight: ' + file);
-            }
+    function recheck({ file, directory, size, ticks, ino, dev, digest, children }, stat) {
+        if (ino !== stat.ino || dev !== stat.dev || directory !== stat.isDirectory() ||
+            (!directory && size !== stat.size) || windowsTicks(stat) !== ticks ||
+            (children && JSON.stringify(fs.readdirSync(file)) !== JSON.stringify(children)) ||
+            (digest && sha256(fs.readFileSync(file)) !== digest)) {
+            throw new Error('Target changed during preflight: ' + file);
         }
+    }
+    function remove() {
         for (const { file, directory } of snapshots.reverse()) {
             if (directory) fs.rmdirSync(file);
             else fs.unlinkSync(file);
         }
         return [...plans.values()];
+    }
+    async function eachFile(width, action) {
+        const files = snapshots.filter(row => !row.directory).values();
+        async function worker() {
+            for (const row of files) await action(row);
+        }
+        const results = await Promise.allSettled(Array.from({length: width}, worker));
+        for (const result of results) if (result.status === 'rejected') throw result.reason;
+    }
+    async function cleanupFiles(permit) {
+        if (permit) await permit();
+        await eachFile(4, async row => {
+            const stat = fs.lstatSync(row.file, { bigint: true });
+            recheck(row, inspected(row.file, stat, await fs.promises.realpath(row.file)));
+        });
+        await eachFile(4, row => fs.promises.unlink(row.file));
+        for (const row of snapshots.reverse()) if (row.directory) fs.rmdirSync(row.file);
+        return [...plans.values()];
+    }
+    return (parallel = false, permit) => {
+        // Recheck the whole set before the first removal. The caller owns
+        // quiescence. Remove only inventoried entries, with children first.
+        if (apply) for (const relative of target) exactTarget(repo, relative);
+        if (parallel) {
+            // Validate all parents before opening any leaf concurrently.
+            for (const row of snapshots) if (row.directory) recheck(row, inspected(row.file));
+            return cleanupFiles(permit);
+        }
+        for (const row of snapshots) recheck(row, inspected(row.file));
+        return remove();
     };
 }
 

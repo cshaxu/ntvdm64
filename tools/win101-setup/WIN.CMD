@@ -6,7 +6,8 @@ set "PATCH=%~dp0"
 for %%F in (WIN.COM WIN100.BIN WIN100.OVL) do if not exist "%ROOT%\%%F" (echo Missing %%F.& exit /b 2)
 for %%F in (PIF.EXE SETVER.EXE) do if not exist "%PATCH%%%F" (echo Missing %%F.& exit /b 2)
 set "DOSMODE=0"
-where run16 >nul 2>nul || (echo run16.exe must be available through PATH.& exit /b 2)
+if not defined RUN16 for /f "delims=" %%I in ('where run16.exe') do if not defined RUN16 set "RUN16=%%I"
+if not defined RUN16 (echo run16.exe must be available through PATH.& exit /b 2)
 set /p "DOSMODE=DOSONLY [0=host commands, 1=guest DOS] (default 0): "
 if not "%DOSMODE%"=="0" if not "%DOSMODE%"=="1" (echo Choose 0 or 1.& exit /b 4)
 rem Windows 1.01 has no enhanced-mode VxD loader.
@@ -34,8 +35,6 @@ if not "%RESULT%"=="0" exit /b %RESULT%
 set "TEMP=%PATCH%TEMP"
 set "TMP=%TEMP%"
 if not exist "%TEMP%\" mkdir "%TEMP%" || exit /b 4
-set "RUN16="
-for /f "delims=" %%I in ('where run16.exe') do if not defined RUN16 set "RUN16=%%I"
 if exist "%PATCH%ph16hlpr.cmd" call "%PATCH%ph16hlpr.cmd" "%ROOT%" "%RUN16%" refresh || exit /b 5
 set "PATH=%ROOT%;%SystemRoot%\system32"
 pushd "%ROOT%" || exit /b 3

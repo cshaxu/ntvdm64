@@ -9726,3 +9726,4 @@ X15083,src/mvdm-host/softpc.new/host/src/nt_sbmid.c,replace,772,807,1,1,owner-ap
 X15084,src/mvdm-host/softpc.new/host/src/nt_sbmid.c,insert,781,816,0,4,owner-approved-repair,T517 S2. Reinstate an omitted channel status only when the output context changed. See t517-s2.md.
 X15085,src/mvdm-host/softpc.new/host/src/nt_sbmid.c,replace,811,850,1,2,owner-approved-repair,T517 S2. Clear the output running context on long messages and submit exact payload lengths. See t517-s2.md.
 X15086,src/mvdm-host/softpc.new/host/src/nt_sbmid.c,delete,819,859,1,0,owner-approved-repair,T517 S2. Continue draining pending work when free headers remain. See t517-s2.md.
+X15087,src/mvdm-host/softpc.new/base/video/vga_prts.c,insert,2543,2464,0,7,owner-approved-repair,T519 S13. Pace text display enable by read during active scan. See t519-s13.md.

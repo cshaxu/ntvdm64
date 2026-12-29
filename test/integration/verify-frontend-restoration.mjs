@@ -9,7 +9,7 @@ const { Observer, Fixture, Report } = fixtureOptions(['Observer', 'Report'], ['F
 const observer = fs.realpathSync(Observer);
 const report = buildOwnedPath(Report);
 if (!Fixture) {
-    const { buildUnitTargets } = await import('../support/unit/unit-targets.mjs');
+    const { buildUnitTargets } = await import('../support/build-targets.mjs');
     const built = await buildUnitTargets('x64', 'frontend', ['console-frame-failure-test.exe'], report + '.build');
     assert.equal(built.exit, 0, 'Restoration fixture build failed');
 }

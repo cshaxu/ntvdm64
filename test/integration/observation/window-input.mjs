@@ -1,0 +1,27 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { withObserverController } from './test-input-event.mjs';
+
+export function withWindowInput(tools, pid, desktop, report, run) {
+    const dir = path.join(tools, 'mouse-tools');
+    const args = [String(pid), desktop, path.join(dir, 'mouse-hook.dll'), '--batch', report];
+    const accepted = new RegExp('^frontend=' + pid + ' thread=\\d+ sink-accepted=1 ');
+    return withObserverController(path.join(dir, 'probe.exe'), args, async send => {
+        const totals = {commands: 0, records: 0};
+        await run(async (kind, ...records) => {
+            const proof = report + '.input-' + (totals.records + 1) + '.txt';
+            await send([kind, ...records.flat()].join(' ') + '\n', 'done');
+            const rows = fs.readFileSync(proof, 'utf8').trimEnd().split(/\r?\n/);
+            assert.equal(rows.length, records.length);
+            const fields = kind === '--key' ? ['scan', 'key', 'down', 'modifiers'] : ['dx', 'dy', 'buttons'];
+            for (const [index, row] of rows.entries()) {
+                assert.match(row, accepted);
+                assert.equal(row.replace(accepted, ''), fields.map((field, i) => field + '=' + records[index][i]).join(' '));
+            }
+            totals.commands++;
+            totals.records += records.length;
+        });
+        return totals;
+    });
+}

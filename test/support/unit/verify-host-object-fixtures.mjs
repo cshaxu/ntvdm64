@@ -8,7 +8,8 @@ import { fileURLToPath } from 'node:url';
 import { scratchDirectory, shortScratch, buildFixture, fixtureOptions, freshEvidence, hashBytes, hashFile, repo, runOwned, writeJson } from '../fixture-process.mjs';
 import { copyVerifiedGuestArchiveMembers } from '../guest-archive.mjs';
 import { CoffObject } from '../ccpu-link-image.mjs';
-import { buildUnitGroups, unitCpuProfile, unitProductRoot, verifyCpuCompileProfile } from './unit-targets.mjs';
+import { buildUnitGroups, verifyCpuCompileProfile } from './unit-targets.mjs';
+import { unitCpuProfile, unitProductRoot } from '../build-targets.mjs';
 import { assertWowMessageWitness, wowMessageSources } from '../wow-message-witness.mjs';
 
 const worker = unitProductRoot('x86') + '/worker';

@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
-import { execFileSync } from '../../../support/integration-process.mjs';
+import { execFileSync } from '../../support/integration-process.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
-import { hashFile, repo } from '../../../support/fixture-process.mjs';
-import { inventory } from './media-inventory.mjs';
-import { checkedPath } from '../../../support/output-path.mjs';
+import { hashFile, repo } from '../../support/fixture-process.mjs';
+import { inventory } from '../tools/setup/media-inventory.mjs';
+import { checkedPath } from '../../support/output-path.mjs';
 
 export function prepareEarlyMedia(version, dir) {
     assert(['101', '203'].includes(version));
@@ -18,7 +18,7 @@ export function prepareEarlyMedia(version, dir) {
     });
     const work = fs.mkdtempSync(path.join(path.dirname(media), 'media-'));
     try {
-        const kit = path.join(work, folder), restored = path.join(work, 'restored');
+        const kit = path.join(work, folder);
         const original = hashFile(archive);
         execFileSync('tar.exe', ['-xf', archive, '--', folder], { cwd: work, timeout: 15000 });
         const before = inventory(kit);
@@ -39,11 +39,12 @@ export function prepareEarlyMedia(version, dir) {
         assert.equal(files[path.join('patch', 'setup.cmd')], hashFile(path.join(tool, 'SETUP.CMD')));
         for (const file of ['setup.exe','command.com','setup.cmd','win.cmd','setup.pif','autoexec.bat','config.sys'])
             assert.equal(files[file], before[file]);
-        fs.cpSync(media, restored, { recursive: true });
-        patch('UNAPPLY', restored);
-        assert.deepEqual(inventory(restored), before);
+        // Exercise reversal on the actual install media after SETUP has exited.
         assert.equal(hashFile(archive), original);
-        return media;
+        return () => {
+            patch('UNAPPLY', media);
+            assert.deepEqual(inventory(media), before);
+        };
     } finally {
         fs.rmSync(work, { recursive: true, force: true });
     }

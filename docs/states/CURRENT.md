@@ -8,22 +8,24 @@
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T519 S13 P1, Ordinary |
+| Identifier Mode | Numeric T519 S13 P3, Ordinary |
 | Candidate Proposal | [Suites](../proposals/proposal-integration-suites-001.md) |
-| Admission And Approval | Owner requested L3 review and a plan before implementation. |
-| Objective | Design independent Windows 1.01 and 2.03 journeys from ZIP to installed desktop and exit. |
-| Non-goals | No VDMBOOT, preinstalled baselines, product changes, concurrency increase or removal of distinct fault checks. |
+| Admission And Approval | Owner approved the seven L3 and shared infrastructure changes together. P2 is included in verification. |
+| Objective | Run both fresh installations through installed WIN.CMD. Load only selected tiers. Share the enhanced mode editor protocol. |
+| Non-goals | No VDMBOOT in L3, preinstalled baselines, product changes beyond the approved VGA text cadence, concurrency increase or removal of distinct fault checks. |
 | Reference Baseline | S12 P24 Large L3 and S6 P14. |
-| Files And ABI Surface | Review setup, desktop harness and fixture graph. No ABI changes. |
+| Files And ABI Surface | Installation launch scripts, observers, test registrations and fixture graph. No ABI changes. |
 | Applicable Rules | SoftPC Corpus, eight quality rules, isolated desktops, four shared slots and dependency scheduling. |
-| Verification | Inspect Large receipts, real and simulated launches and L0 overlap. |
+| Verification | Qualify L0 through L3 independently and in combined runs. Exercise both consumers of the shared editor flow. |
 | Expected Markers | Separate actual behavior from launcher simulations. Budget each independent start. |
 | Asset Needs | Existing ewin101 and ewin203 ZIPs, configured temp.ini root. |
 | Reporting Requirements | Per-version timings, duplication, proposed ownership, constraints and forecast. |
-| Stop Conditions | Present the plan before implementing P2. Stop at the first failed or regressed prefix. |
-| Exit Criteria | P1 delivers the plan. S13 requires all earlier limits and L3 complete within 120 s. |
+| Stop Conditions | Stop at the first failed or over-budget prefix. |
+| Exit Criteria | Meet preceding limits and L3 pure 20 s. Shared overhead 5 s includes entry up to 4 s. Derive each complete limit by addition. |
 | Original Owner Request | [Plan](../etc/operations/t519-integration-suites.md#s13-early-windows-journeys) |
 | Similar-Issue Sweep | Compare both setup wrappers, real desktop entry, PIF flags, media integrity and controller lifetimes. |
+
+[S13 measurements](../etc/evidence/t519-s13.md) cover tier loading and the installed launcher.
 
 ## S12 Closure Record
 

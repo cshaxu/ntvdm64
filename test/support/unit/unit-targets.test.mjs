@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {comparableWorker, currentUnitGraph, workerCpuPlan, unitCpuProfile, unitProductRoot, verifyCpuCompileProfile} from './unit-targets.mjs';
+import { comparableWorker, workerCpuPlan, verifyCpuCompileProfile } from './unit-targets.mjs';
+import { currentUnitGraph, unitCpuProfile, unitProductRoot } from '../build-targets.mjs';
 
 test('CPU default is SPC486; explicit SPC386 keeps a separate worker tree', () => {
     const previous = process.env.NTVDM_UNIT_CPU_PROFILE;

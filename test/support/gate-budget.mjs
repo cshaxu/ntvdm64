@@ -17,8 +17,8 @@ function pool(limit, planned, observe) {
     }
     function dispatch() {
         pending = undefined;
-        if (planned) waiting.sort((a, b) => a.level - b.level || a.order - b.order ||
-            (a.priority ?? 0) - (b.priority ?? 0));
+        if (planned) waiting.sort((a, b) => a.level - b.level ||
+            (a.priority ?? 0) - (b.priority ?? 0) || a.order - b.order);
         while (free && waiting.length) {
             // Backfill once, then let releases accumulate for the oldest
             // ready wide request. Resource waiters cannot reserve capacity.
@@ -78,7 +78,7 @@ export function limitGates(execute, limit = 4, width = () => 1) {
 }
 
 // Validate the entire graph before starting work. Only data edges affect
-// readiness. Tier and declaration order break ties between ready jobs.
+// readiness. Tier, priority and declaration order break ties between ready jobs.
 function topology(jobs) {
     const nodes = new Map();
     const ordered = [];

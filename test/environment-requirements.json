@@ -6,6 +6,57 @@
     "Control": ["win16-desktop", "win16-media", "win16-lfn", "win16-documents", "win16-idle", "win16-messages", "win16-controls"],
     "win9x": ["win95-vdmboot-windowed-editors", "win98-vdmboot-windowed-editors", "winme-vdmboot-windowed-editors", "patch-relocation-95"]
   },
+  "fixtures": {
+    "x86": {
+      "win3-modes": ["win3-vdmboot-modes"],
+      "win3-pixel": ["win31-vdmboot-windowed-editors"],
+      "drive-ordered-command": ["win31-vdmboot-windowed-editors"],
+      "win95-lfncmp95": ["win95-vdmboot-windowed-editors"],
+      "guest-early": ["win101-ntdos", "win203-ntdos"],
+      "drive-pe-return": ["win101-ntdos", "win203-ntdos"],
+      "wow-desktop": ["win16-desktop"],
+      "wow-message-external": ["win16-messages"],
+      "wow-message-cross": ["win16-messages"],
+      "wow-message-pending": ["win16-messages"],
+      "win16-message-guest-6": ["win16-messages"],
+      "win16-message-guest-70": ["win16-messages"],
+      "win16-message-guest-134": ["win16-messages"],
+      "win16-message-31": ["win16-messages"],
+      "win16-message-294": ["win16-messages"],
+      "win16-message-518": ["win16-messages"],
+      "win16-message-1542": ["win16-messages"],
+      "guest-api": ["win16-controls"],
+      "wow-idle-clients": ["win16-documents", "win16-idle"],
+      "wow-multi-dialog": ["win16-documents"],
+      "win16-controls": ["win16-controls", "win16-documents"],
+      "guest-lfn": ["win16-lfn"],
+      "win16-probes": ["win16-messages", "win16-controls", "win16-media", "win16-documents"],
+      "win16-shell-probes": ["win16-controls", "win16-media"],
+      "native-vt-producer": ["dos-shell"],
+      "mixed-batch-cui": ["dos-vdmboot"]
+    },
+    "x64": {
+      "worker-window-snapshot": ["dos-vdmboot"],
+      "drive-pe-return": ["win101-ntdos", "win203-ntdos"],
+      "wow-message-external": ["win16-messages"],
+      "wow-message-cross": ["win16-messages"],
+      "win31-probe-paths": ["win30-vdmboot-windowed-editors", "win31-vdmboot-windowed-editors", "win32-vdmboot-windowed-editors", "win95-vdmboot-windowed-editors", "win98-vdmboot-windowed-editors", "winme-vdmboot-windowed-editors"],
+      "audio-output-observer": ["dos-shell", "win31-vdmboot-windowed-editors", "win95-vdmboot-windowed-editors", "win98-vdmboot-windowed-editors", "winme-vdmboot-windowed-editors", "win16-media"],
+      "native-vt-producer": ["dos-shell"],
+      "native-host-root-probe": ["dos-shell"],
+      "mixed-batch-cui": ["dos-vdmboot", "win16-desktop"],
+      "private-mouse-tools": ["win101-ntdos", "win203-ntdos", "win3-vdmboot-modes", "win30-vdmboot-windowed-editors", "win31-vdmboot-windowed-editors", "win32-vdmboot-windowed-editors", "win95-vdmboot-windowed-editors", "win98-vdmboot-windowed-editors", "winme-vdmboot-windowed-editors", "patch-relocation"],
+      "console-live-snapshot": ["dos-vdmboot"]
+    },
+    "fullObserver": ["win95-vdmboot-windowed-editors", "win98-vdmboot-windowed-editors", "winme-vdmboot-windowed-editors", "patch-relocation-95", "win16-desktop"]
+  },
+  "entries": {
+    "L1": "dos/register",
+    "L2": "win16/register",
+    "L3": "early-windows/register",
+    "L4": "vdmboot/register-win3",
+    "L5": "vdmboot/register-win9x"
+  },
   "tiers": {
     "L0": ["unit-tests"],
     "L1": ["dos-shell"],

@@ -12,8 +12,8 @@ static BOOL CALLBACK find(HWND w,LPARAM unused){
     GetWindowThreadProcessId(w,&pid);GetClassNameA(w,name,sizeof(name));
     if(pid==wanted && !strcmp(name,"LibKvmWindow")){window=w;return FALSE;}return TRUE;
 }
-int main(int argc,char **argv){
-    HDESK desktop;DWORD thread,pid;HMODULE dll;HOOKPROC proc;HHOOK hook;
+static int probe(HDESK desktop,int argc,char **argv){
+    DWORD thread,pid;HMODULE dll;HOOKPROC proc;HHOOK hook;
     HANDLE target,ack;WCHAR event[96];int result=1;FILE *report;
     BOOL console_key=argc==10 && !strcmp(argv[4],"--console-key");
     BOOL records=argc>=10 && (argc-6)%4==0;
@@ -22,19 +22,15 @@ int main(int argc,char **argv){
     BOOL click=argc==8 && !strcmp(argv[4],"--click");
     BOOL frame=argc==5 && !strcmp(argv[3],"--frame");
     if(argc!=8 && !keyboard && !mouse && !console_key && !frame)return 64;
-    wanted=strtoul(argv[1],NULL,10);
-    if(strncmp(argv[2],"NTVDMConsoleTest-",17))return 65;
     report=fopen(argv[argc-1],"w");if(!report)return 66;
-    desktop=OpenDesktopA(argv[2],0,FALSE,DESKTOP_READOBJECTS|DESKTOP_ENUMERATE|DESKTOP_HOOKCONTROL|DESKTOP_WRITEOBJECTS);
-    if(!desktop){fclose(report);return 67;}
-    if(!SetThreadDesktop(desktop)){fprintf(report,"set-desktop-error=%lu\n",GetLastError());CloseDesktop(desktop);fclose(report);return 68;}
+    window=NULL;
     if(!EnumDesktopWindows(desktop,find,0) && !window && !console_key){
         fprintf(report,"enum-desktop-error=%lu\n",GetLastError());
-        CloseDesktop(desktop);fclose(report);return 68;
+        fclose(report);return 68;
     }
     if(!window && !console_key){
         fprintf(report,"frontend=%lu awaiting-window=1\n",wanted);
-        CloseDesktop(desktop);fclose(report);return 71;
+        fclose(report);return 71;
     }
     thread=window?GetWindowThreadProcessId(window,&pid):0;pid=wanted;
     target=OpenProcess(SYNCHRONIZE|PROCESS_QUERY_LIMITED_INFORMATION|(frame?PROCESS_VM_READ:0),FALSE,pid);
@@ -53,7 +49,7 @@ int main(int argc,char **argv){
         result=con!=INVALID_HANDLE_VALUE && WriteConsoleInputW(con,&input,1,&written) && written==1?0:73;
         fprintf(report,"console-key-delivered=%d scan=%u key=%u\n",!result,input.Event.KeyEvent.wVirtualScanCode,input.Event.KeyEvent.wVirtualKeyCode);
         if(con!=INVALID_HANDLE_VALUE)CloseHandle(con);FreeConsole();
-        CloseHandle(target);CloseDesktop(desktop);fclose(report);return result;
+        CloseHandle(target);fclose(report);return result;
     }
     if(frame){
         observed_window_frame sample;
@@ -70,7 +66,7 @@ int main(int argc,char **argv){
                 }free(cells);
             }
         }
-        CloseHandle(target);CloseDesktop(desktop);fclose(report);return result;
+        CloseHandle(target);fclose(report);return result;
     }
     dll=LoadLibraryA(argv[3]);if(!dll){CloseHandle(target);fclose(report);return 70;}
     proc=(HOOKPROC)GetProcAddress(dll,"MouseInputHook");
@@ -99,5 +95,43 @@ int main(int argc,char **argv){
     }
     CloseHandle(ack);
 done:
-    if(hook)UnhookWindowsHookEx(hook);FreeLibrary(dll);CloseHandle(target);CloseDesktop(desktop);fclose(report);return result;
+    if(hook)UnhookWindowsHookEx(hook);FreeLibrary(dll);CloseHandle(target);fclose(report);return result;
+}
+
+/* Keep only the desktop across commands. A shell-out may replace the window. */
+static int batch(HDESK desktop,char **argv){
+    char line[1024],proof[MAX_PATH],*args[70]={argv[0],argv[1],argv[2],argv[3]};
+    unsigned first=1;
+    puts("ready");fflush(stdout);
+    while(fgets(line,sizeof(line),stdin)){
+        int count=4;
+        char *next=NULL;
+        if(!strchr(line,'\n'))return 64;
+        for(char *word=strtok_s(line," \r\n",&next);word;word=strtok_s(NULL," \r\n",&next)){
+            if(count>=(int)_countof(args)-1)return 64;
+            args[count++]=word;
+        }
+        if(count<9 || (count-5)%4 || (strcmp(args[4],"--key") && strcmp(args[4],"--mouse")))return 64;
+        if(_snprintf_s(proof,sizeof(proof),_TRUNCATE,"%s.input-%u.txt",argv[5],first)<0)return 66;
+        args[count]=proof;
+        int result=probe(desktop,count+1,args);
+        if(result)return result;
+        first+=(count-5)/4;
+        puts("done");fflush(stdout);
+    }
+    return ferror(stdin)?64:0;
+}
+
+int main(int argc,char **argv){
+    if(argc<5)return 64;
+    wanted=strtoul(argv[1],NULL,10);
+    if(strncmp(argv[2],"NTVDMConsoleTest-",17))return 65;
+    HDESK original=GetThreadDesktop(GetCurrentThreadId());
+    HDESK desktop=OpenDesktopA(argv[2],0,FALSE,DESKTOP_READOBJECTS|DESKTOP_ENUMERATE|DESKTOP_HOOKCONTROL|DESKTOP_WRITEOBJECTS);
+    if(!desktop)return 67;
+    if(!SetThreadDesktop(desktop)){CloseDesktop(desktop);return 68;}
+    int result=argc==6 && !strcmp(argv[4],"--batch")?batch(desktop,argv):probe(desktop,argc,argv);
+    SetThreadDesktop(original);
+    CloseDesktop(desktop);
+    return result;
 }

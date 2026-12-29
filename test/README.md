@@ -153,7 +153,7 @@ the same unit suite once through the shared queue when L0 is selected.
 
 ## Setup tool integration tests
 
-For Windows 1.01 and 2.03 run the [media and installation tests](integration/vdmboot/README.md#early-media).
+For Windows 1.01 and 2.03 run the [media and installation tests](integration/early-windows/README.md).
 The media check runs the restored CMD tools. The setup contract test uses a launcher stand-in.
 
 For Windows 3.x use [media restoration and real guest installation](integration/vdmboot/README.md#windows-3x-on-dos-622).
@@ -195,7 +195,7 @@ long filename and timer drivers.
 | Directory | System | First required by |
 | --- | --- | --- |
 | `dos622`, `dos330`, `dos` | DOS reference and family inputs | Medium, `dos-vdmboot` |
-| `assets/setups/ewin101.zip`, `assets/setups/ewin203.zip` | L3 extracts each kit in its own temp.ini stage, runs APPLY.CMD and PATCH/SETUP.CMD on NTDOS, removes the kit and boots the installed PATCH/WIN.PIF twice for PE32, PE32+, File/Run, DOSONLY and NE shutdown. | Medium, `win101-ntdos` and `win203-ntdos` |
+| `assets/setups/ewin101.zip`, `assets/setups/ewin203.zip` | L3 extracts each kit in its own temp.ini stage, runs APPLY.CMD and PATCH/SETUP.CMD on NTDOS, removes the kit and runs the installed PATCH/WIN.CMD twice for PE32, PE32+, File/Run, DOSONLY and NE shutdown. | Medium, `win101-ntdos` and `win203-ntdos` |
 | `30`, `31`, `32` | Windows 3.0, 3.1 and Chinese 3.2 on DOS 6.22 | Medium, `win3-vdmboot-modes` and the three editor gates |
 | `95`, `98`, `me` | Chinese Windows 95, 98 and Me | Large, the three 9x editor gates |
 

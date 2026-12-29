@@ -9,7 +9,8 @@ import { fileURLToPath } from 'node:url';
 import { buildEnvironment, fixtureOptions, freshEvidence, hashBytes, hashFile, repo, runOwned, writeJson } from '../fixture-process.mjs';
 import { x87Cases } from './ccpu-x87-cases.mjs';
 import { cpuExecution, cpuMatrix } from './ccpu-execution.mjs';
-import { buildUnitGroups, buildUnitTargets, unitCpuProfile, unitProductRoot } from './unit-targets.mjs';
+import { buildUnitGroups } from './unit-targets.mjs';
+import { buildUnitTargets, unitCpuProfile, unitProductRoot } from '../build-targets.mjs';
 
 import { verifyCrtCompat } from '../../lib-win32/crt-compat/verify_crt_compat.mjs';
 import { verifyDemSourceContracts } from '../../mvdm-host/dos/verify_dem_source_contracts.mjs';

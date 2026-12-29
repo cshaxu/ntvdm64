@@ -102,7 +102,15 @@ export async function recoverDesktop({cwd, bin, observer, tool, out, env, sessio
 
     // Closing the DOS root must not retire the same service's live WOW worker.
     async function closeDosPeer() {
-        const dos = launch('dos', [path.join(bin, 'COMMAND.COM')]);
+        // Registration precedes guest readiness. Close a live DOS peer
+        // after it has run a command, never a worker still starting up.
+        const ready = path.join(cwd, 'PEER.OK');
+        assert(!fs.existsSync(ready));
+        fs.writeFileSync(path.join(cwd, 'PEER.BAT'), '@echo READY>PEER.OK\r\n@pause\r\n', {flag: 'wx'});
+        const dos = launch('dos', [path.join(bin, 'COMMAND.COM'), '/c', 'PEER.BAT']);
+        const deadline = performance.now() + 12000;
+        while (!dos.ended && !fs.existsSync(ready) && performance.now() < deadline) await delay(35);
+        assert(fs.existsSync(ready), 'DOS peer did not reach the batch');
         const {rows, row} = await projected(dos, r => r.category === 2 && r.kind === 0 && r.depth === 1);
         const root = rows.find(r => r.category === 1 && r.key === row.parent);
         assert(root && root.actions);
@@ -110,6 +118,7 @@ export async function recoverDesktop({cwd, bin, observer, tool, out, env, sessio
         try {
             pins.push(await pinTestProcess(observer, root.pid, image('ntcon'), report('dos-console')));
             pins.push(await pinTestProcess(observer, row.pid, image('ntvdm'), report('dos-worker')));
+            assert.equal(fs.readFileSync(ready, 'ascii').trim(), 'READY');
             assert.match(await manage(instance, '--close-node', [1, root.pid]), /accepted selected live node close/);
             assert.deepEqual(await Promise.all(pins.map(p => p.exit())), [0, 255]);
             await returned(dos, 0);

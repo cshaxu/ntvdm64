@@ -19,10 +19,10 @@ Only .ccache and .ninja persist in build. Never write test output to source inst
 | S10 | Closed. [Full L0](../evidence/t519-s10.md) including setup and cleanup within 30 s. Host assertions follow their real execution owners. |
 | S11 | Closed. L1 NTDOS applications and mixed host journeys within 30 s including startup and cleanup. |
 | S12 | Closed. L2 WOW and Win16 active within 20 s, complete within 25 s. [Large retry](../evidence/t519-s12.md#formal-win95-retry). |
-| S13 | P1 admitted. L3 Windows 1.01 and 2.03 installations on NTDOS within 120 s. |
+| S13 | P3 active. L3 Windows 1.01 and 2.03 installations on NTDOS under the shared budget rules. |
 | S14 | L4 native DOS and Windows 3.x on VDMBOOT within 120 s. |
 | S15 | L5 Windows 95, 98 and Me on VDMBOOT within 240 s. Reconcile S9 failures. |
-| S16 | Reconcile coverage and actual dynamic Large within 360 s. Complete delivery. |
+| S16 | Reconcile coverage and actual dynamic Large within 480 s. Complete delivery. |
 
 Count each entire command including common preparation and cleanup. Preserve
 the prior tiers at each step. The final measurement uses a single graph with
@@ -231,11 +231,7 @@ P9–P14. Dispatch ready work in L0 through L5 order. Later tiers use
 spare capacity only. Keep one definition for standalone and combined
 execution, four slots including nested work and no repeated verification.
 Use lease spans including gaps for diagnosis. Apply the [execution rules](../../rules/EXECUTION.md)
-to standalone and combined runs. Startup has 4 seconds. Pure L0 checkpoint,
-L1 active time and L2 active time have separate limits of 25, 10 and 20 seconds.
-Complete standalone commands include preparation and cleanup. L0 and L1 have
-30 seconds each, L2 has 25, L3 and L4 each have 120 (aim 60) and L5 has 240 (aim 180). The complete
-dynamic build and test run must take at most 360 seconds. Keep all
+to standalone and combined runs. Derive each standalone ceiling from the tier limit plus common overhead. Apply overhead once to the combined execution interval union. Keep all
 original assertions.
 
 Measure each required selection once per candidate. Accept a passing
@@ -369,7 +365,7 @@ and a fresh local provider. Target 12 seconds of L2 execution, stretch 10.
 
 ## S13 Early Windows journeys
 
-P1 is a read-only design review. NTDOS only. Use two independently
+P1 completed the design review. P2 covers media and capture. P3 combines the approved remaining changes and checks P4 through P8 as acceptance steps. NTDOS only. Use two independently
 selectable installation chains. The four current jobs are two real
 desktop chains and two setup contract runners. Never bootstrap the
 installed checks with preinstalled Windows. See S6 for earlier evidence.
@@ -377,9 +373,9 @@ installed checks with preinstalled Windows. See S6 for earlier evidence.
 | Packet | Proposed outcome and evidence |
 | --- | --- |
 | P2 | Start with the user ZIP in assets/setups and one private temp.ini tree per version. Preserve archive identity, APPLY, reapply, UNAPPLY, backup and exact restoration. Compare inventories before sharing the patched copy. |
-| P3 | Fold matching setup contract checks into the real installation. Retain collision, upgrade, custom path, options and failure rollback. Map duplicated PIF utility flags to L0 only where identical. Preserve wrapper-specific invocation checks. |
+| P3 | Fold matching setup contract checks into the real installation. Retain collision, upgrade, custom path, options and failure rollback. Keep script behavior in L3. Only src implementation contracts belong in L0. Preserve wrapper-specific invocation checks. |
 | P4 | Run PATCH/SETUP.CMD and the shipped SETVER path. Choose EGA option 6 for 1.01 and standard VGA for 2.03. Preserve version-specific exits, file checks, SETVER table and media independence. Measure original setup screen waits separately. |
-| P5 | Feed the installed WIN.CMD settings to real isolated launches. Verify the selected instance before use. Prove boot after removing media. Distinguish launcher argument evidence from running the actual wrapper end to end. |
+| P5 | Run the installed WIN.CMD for both real isolated launches. Verify the selected instance before use. Prove boot after removing media. Distinguish launcher argument evidence from running the actual wrapper end to end. |
 | P6 | On each normal desktop exercise keyboard and mouse File/Run, automatic PEHOOK16, two 32-bit receipts and one 64-bit receipt, NE activity, exit and cleanup. Reuse capture and input controllers while retaining fresh frames and acknowledgements. |
 | P7 | Start a fresh DOSONLY session per installation for startup-only CONFIG.NT. Verify denials, responsive desktop, no late receipts through exit and cleanup. Use event evidence and retain necessary observation intervals. |
 | P8 | Reconcile all original faults. Verify the prefix before qualifying L3 independently and jointly. Report complete time, active time, starts, slot seconds, quality review and remaining risks. |

@@ -85,47 +85,17 @@ export function dispatch(planned, retained) {
     };
 }
 
-const editors = versions => versions.map(v => 'win' + v + '-vdmboot-windowed-editors');
-const editors3x = editors(['30', '31', '32']);
-const editors9x = editors(['95', '98', 'me']);
-export function fixturePlan({wants, integrationOnly}) {
-    const desktops = ['win101-ntdos', 'win203-ntdos'];
-    const bootOnly = integrationOnly('dos-shell', ...desktops, 'win16-messages', 'win16-controls', 'win16-media', 'win16-lfn', 'win16-documents', 'win16-idle', 'dos-vdmboot', 'win3-vdmboot-modes', ...editors3x, 'patch-relocation');
-    const x86 = [], x64 = [bootOnly ? 'console-startup-observer' : 'observation-tools'];
-    if (bootOnly && wants('dos-vdmboot')) x64.push('worker-window-snapshot');
-    if (wants('win3-vdmboot-modes')) x86.push('win3-modes');
-    else if (wants('win31-vdmboot-windowed-editors')) x86.push('win3-pixel');
-    if (wants('win31-vdmboot-windowed-editors')) x86.push('drive-ordered-command');
-    if (wants('win95-vdmboot-windowed-editors')) x86.push('win95-lfncmp95');
-    const early = wants(...desktops);
-    if (early) {
-        x86.push('guest-early', 'drive-pe-return');
-        x64.push('drive-pe-return');
-    }
-    if (wants('win16-desktop')) x86.push('wow-desktop');
-    if (wants('win16-messages')) {
-        const native = ['wow-message-external', 'wow-message-cross'];
-        x86.push(...native, 'wow-message-pending', ...[6, 70, 134].map(m => 'win16-message-guest-' + m),
-            ...[31, 294, 518, 1542].map(m => 'win16-message-' + m));
-        x64.push(...native);
-    }
-    if (wants('win16-controls')) x86.push('guest-api');
-    if (wants('win16-documents', 'win16-idle')) x86.push('wow-idle-clients');
-    if (wants('win16-documents')) x86.push('wow-multi-dialog');
-    if (wants('win16-documents', 'win16-controls')) x86.push('win16-controls');
-    if (wants('win16-lfn')) x86.push('guest-lfn');
-    if (wants('win16-messages', 'win16-media', 'win16-documents', 'win16-controls')) x86.push('win16-probes');
-    if (wants('win16-controls', 'win16-media')) x86.push('win16-shell-probes');
-    if (wants(...editors3x, ...editors9x)) x64.push('win31-probe-paths');
-    if (wants('dos-shell', 'win16-media', 'win31-vdmboot-windowed-editors', ...editors9x)) x64.push('audio-output-observer');
-    if (wants('dos-shell')) {
-        x86.push('native-vt-producer');
-        x64.push('native-vt-producer', 'native-host-root-probe');
-    }
-    if (wants('dos-vdmboot')) x86.push('mixed-batch-cui');
-    if (wants('dos-vdmboot', 'win16-desktop')) x64.push('mixed-batch-cui');
-    if (early || wants('patch-relocation', 'win3-vdmboot-modes', ...editors3x, ...editors9x))
-        x64.push('private-mouse-tools');
-    else if (wants('dos-vdmboot')) x64.push('console-live-snapshot');
-    return {x86, x64};
+// The registry maps build targets to their actual consumers. Subsumed
+// targets and tools shared by several layers need only one receipt.
+export function fixturePlan({wants, only}, {fixtures}) {
+    const targets = arch => Object.keys(fixtures[arch]).filter(t => wants(...fixtures[arch][t]));
+    const full = wants(...fixtures.fullObserver) || !only(...Object.values(fixtures.x86).flat(),
+        ...Object.values(fixtures.x64).flat(), 'unit-tests');
+    const x86 = targets('x86'), x64 = targets('x64');
+    const covered = new Set();
+    if (full) covered.add('worker-window-snapshot');
+    if (x86.includes('win3-modes')) covered.add('win3-pixel');
+    if (x64.includes('private-mouse-tools')) covered.add('console-live-snapshot');
+    x64.unshift(full ? 'observation-tools' : 'console-startup-observer');
+    return {x86: x86.filter(t => !covered.has(t)), x64: x64.filter(t => !covered.has(t))};
 }

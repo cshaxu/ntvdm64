@@ -1,10 +1,10 @@
-import { ownedDesktop } from '../../../support/integration-process.mjs';
+import { ownedDesktop } from '../../support/integration-process.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import {setTimeout as delay} from 'node:timers/promises';
-import {runOwned} from '../../../support/fixture-process.mjs';
-import {prepareEarlyMedia} from './early-media.mjs';
+import {runOwned} from '../../support/fixture-process.mjs';
+import {prepareEarlyMedia} from './media.mjs';
 
 function dialogue(version,win) {
     const directory=['C:\\WINDOWS','\b'.repeat(10)+win.toLowerCase()+'\r'];
@@ -27,30 +27,46 @@ function dialogue(version,win) {
     ];
 }
 
-export async function installEarlyWindows(version,stage,bin,observer,logs,win) {
-    const media=prepareEarlyMedia(version,path.join(stage,'EWIN'+version));
-    const snapshot=path.join(path.dirname(observer),'mouse-tools/console-snapshot.exe');
+// Both installed and setup scripts resolve COMMAND.COM beside the launcher.
+// Observe the actual arguments they choose on our private instance.
+export async function runScript(bin,observer,report,cwd,signal,{setup,answer}) {
     const wrapper=path.join(bin,'L3RUN.CMD');
-    const report=path.join(logs,'setup');
-    const answer=report+'.input';
-    fs.writeFileSync(answer,win+'\r\n\r\n');
-    // SETUP.CMD calls RUN16 for Setup and SETVER. Keep the launcher beside COMMAND.COM.
+    const stdin=report+'.input';
+    fs.writeFileSync(stdin,answer+'\r\n');
+    const options=setup?'--observation-timeout-ms 90000':'--dedicated-console --observation-timeout-ms 120000';
+    // 2.03 clears the inherited environment before calling RUN16.
+    // Apply the shared observer settings at that final boundary.
+    const mode=setup?{MVDM_OBSERVER_INITIAL_GEOMETRY:'80,25',MVDM_OBSERVER_INITIAL_EXACT_BUFFER:'1'}:
+        {MVDM_OBSERVER_SERIAL_NTVDM:path.join(bin,'ntvdm.exe')};
     fs.writeFileSync(wrapper,[
-        '@echo off','setlocal',...Object.entries(ownedDesktop).map(([key, value]) => 'set '+key+'='+value),
-        'set MVDM_OBSERVER_INITIAL_GEOMETRY=80,25','set MVDM_OBSERVER_INITIAL_EXACT_BUFFER=1',
-        'set TAG=install','if /i "%~nx1"=="SETVER.EXE" set TAG=setver',
-        '"'+observer+'" "%~dp0run16.exe" "%CD%" "'+report+'.%TAG%" --id='+process.pid+' %* --observation-timeout-ms 90000',
+        '@echo off','setlocal',
+        ...Object.entries({...ownedDesktop,...mode}).map(([key,value])=>'set "' + key + '=' + value + '"'),
+        'set "TAG='+(setup?'.install':'')+'"',
+        'if /i "%~nx1"=="SETVER.EXE" set TAG=.setver',
+        '"'+observer+'" "%~dp0run16.exe" "%CD%" "'+report+'%TAG%" --id='+process.pid+' %* '+options,
         'if errorlevel 1 exit /b 70',
         'set RESULT=70',
-        'for /f "usebackq tokens=1,2 delims==" %%A in ("'+report+'.%TAG%") do if "%%A"=="exit" set /a RESULT=%%B >nul',
+        'for /f "usebackq tokens=1,2 delims==" %%A in ("'+report+'%TAG%") do if "%%A"=="exit" set /a RESULT=%%B >nul',
         'exit /b %RESULT%',''
-    ].join('\r\n'));
+    ].join('\r\n'),{flag:'wx'});
+    try {
+        return await runOwned(process.env.ComSpec,['/d','/c',setup?'PATCH\\SETUP.CMD':'PATCH\\WIN.CMD'],{
+            cwd,stdin,stdout:report+'.out',stderr:report+'.err',signal,timeout:setup?120000:135000,
+            env:{...process.env,RUN16:wrapper}
+        });
+    } finally {
+        fs.unlinkSync(wrapper);
+    }
+}
+
+export async function installEarlyWindows(version,stage,bin,observer,logs,win) {
+    const media=path.join(stage,'EWIN'+version);
+    const restore=prepareEarlyMedia(version,media);
+    const snapshot=path.join(path.dirname(observer),'mouse-tools/console-snapshot.exe');
+    const report=path.join(logs,'setup');
     const stop=new AbortController();
     let done=false;
-    const task=runOwned(process.env.ComSpec,['/d','/c','PATCH\\SETUP.CMD'],{
-        cwd:media,stdin:answer,stdout:report+'.out',stderr:report+'.err',signal:stop.signal,
-        timeout:120000,env:{...process.env,RUN16:wrapper}
-    });
+    const task=runScript(bin,observer,report,media,stop.signal,{setup:true,answer:win+'\r\n'});
     const settled=task.then(()=>done=true,()=>done=true);
     try {
         let pid;
@@ -73,12 +89,12 @@ export async function installEarlyWindows(version,stage,bin,observer,logs,win) {
         if(version==='203') assert.match(fs.readFileSync(actions,'latin1'),
             /No Change\s+IBM \(or 100% compatible\) VGA \(Video Graphics Array\)\s+US keyboard\s+Microsoft Mouse \(Bus or Serial\)/);
         verifyInstall(report,version,win,(await task).exit);
+        restore();
         fs.rmSync(media,{recursive:true});
         return launches;
     } finally {
         if(!done) stop.abort();
         await settled;
-        fs.unlinkSync(wrapper);
     }
 }
 

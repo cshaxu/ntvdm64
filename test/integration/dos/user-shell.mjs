@@ -117,9 +117,13 @@ async function runShellSession(root, bin, observer, out, surface) {
         const document = surface + '.txt';
         const file = path.join(root, document);
         fs.writeFileSync(file, 'original\r\n', { flag: 'wx' });
-        commands.push('report ' + surface + (surface === 'console' ? ' sole' : ' pane'));
-        commands.push('send ' + surface);
-        if (surface === 'window') commands.push('command /c locale.bat', 'pages');
+        if (surface === 'window') {
+            // The four operations have file and screen witnesses. They need
+            // one interactive prompt, not three extra round trips for echo.
+            script(root, 'work.bat', ['call report window pane', 'call send window',
+                'command /c locale.bat', 'pages']);
+            commands.push('work');
+        } else commands.push('report console sole', 'send console');
         const begin = Date.now();
         const controller = new AbortController();
         const { signal } = controller;

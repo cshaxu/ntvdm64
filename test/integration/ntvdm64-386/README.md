@@ -277,8 +277,10 @@ not DBCS or guest-runtime codepage-switch acceptance.
 
 ## Shared enhanced-mode editor gate
 
-The scheduled entry for 30, 31, 32, 95, 98 and me is
-`verify-win95-editors.mjs` with `--editor-version`, `--vdmboot-root`
+L4 selects [Windows 3.x](../vdmboot/win3-editors.mjs) and L5 selects
+[Windows 9x](../vdmboot/win9x-editors.mjs). Each owns its configuration,
+startup and exit verdict. Both use [the shared editor protocol](windowed-editors.mjs)
+with `--editor-version`, `--vdmboot-root`
 and `--install-source` pointing to the full installed DOS disk. See the
 [VDMBOOT test instructions](../vdmboot/README.md) and the common delivery
 plan. The installed COMMAND.COM runs in two windows with the current
@@ -299,12 +301,12 @@ old NTDOS RMM, IOS, PDB and protected-mode LFN service counters have
 no provider on this boot path. The DOS V86 filename probe and guest
 Win32 filesystem results are independent.
 
-`--mci-audio` on 3.1 and 95 exercises two WAV and two MIDI rounds through
+The 3.1 and 95 profiles exercise two WAV and two MIDI rounds through
 the same controller after both prompt windows close. Run these cases
 serially with real audio checks. The guest writes ordered MCI records,
 the endpoint observer checks both tone frequencies, and both must pass.
 Windows 95 also needs its independent startup envelope. Supply the six
-original Windows 3.1 driver inputs in `build/fixtures/vdmboot/audio31`
+original Windows 3.1 driver inputs in `fixtures/vdmboot/audio31` under the configured temporary root
 from the licensed installation's SYSTEM directory. They are SNDBLST2.DRV,
 VSBD.386, VADLIBD.386, MSADLIB.DRV, MPU401.DRV and MIDIMAP.CFG. Only
 the disposable guest copy receives the driver registrations.

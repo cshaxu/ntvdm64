@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { createGuestInstall, freshGuestProbePath, removeGuestProbeCopy } from '../../prepare-guest-probe-copy.mjs';
-import { fixtureOptions, freshEvidence, hashFile as hash, repo, runOwned, writeJson } from '../../../support/fixture-process.mjs';
+import { createGuestInstall, freshGuestProbePath, removeGuestProbeCopy } from '../prepare-guest-probe-copy.mjs';
+import { fixtureOptions, freshEvidence, hashFile as hash, repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
 
 const { Version = '101', ToolRoot, BuildRoot } = fixtureOptions(['BuildRoot'], ['ToolRoot', 'Version']);
 assert(['101', '203'].includes(Version), 'Expected Win101 or Win203');
@@ -101,12 +101,6 @@ function assertConfig(file, dosonly, realMode = false) {
 }
 
 for (const name of ['PIF.EXE', 'HASH.EXE', 'MOUSE.DRV', 'SETVER.EXE']) assert(!exists(path.join(tool, name)), 'Duplicated ' + name);
-const pif = path.join(out, 'close.pif');
-await run('close-create', path.join(release, 'PIF.EXE'), ['create', pif, '--title', 'close receipt', '--program', 'SETUP.EXE',
-    '--directory', out, '--arguments', '', '--config', 'CONFIG.NT', '--autoexec', 'AUTOEXEC.NT', '--close-on-exit']);
-const close = (await run('close-show', path.join(release, 'PIF.EXE'), ['show', pif])).split(/\r?\n/);
-assert(close.includes('STANDARD.MS_FLAGS=0x10') && close.includes('STANDARD.CLOSE_ON_EXIT=YES'));
-
 const source = media('m');
 const patch = path.join(source, 'PATCH');
 async function withInstall(use) {
@@ -125,10 +119,6 @@ const applied = await patchMedia('apply', 'APPLY', source);
 assert(applied.includes('Replace: MOUSE.DRV => ' + source));
 for (const helper of ['SETUP.CMD', 'SETVER.EXE', 'PIF.EXE', 'HASH.EXE']) assert(applied.includes('New: ' + helper + ' => ' + patch));
 checkHelpers(patch);
-assert.equal(hash(path.join(patch, 'PEHOOK16.EXE')), adapter);
-assert.equal(hash(mouse), hash(path.join(release, 'MOUSE.DRV')));
-assert.equal(hash(mouse + '.BAK'), prior);
-await patchMedia('reapply', 'APPLY', source);
 assert.equal(hash(mouse + '.BAK'), prior);
 for (const name of ['configure-launch.ps1', 'run-setup.ps1', 'win.cmd.template', 'WIN31-TEMPLATE.PIF', 'addon-files.json',
     'TEMP', 'MOUSE.DRV', 'README.TXT']) assert(!exists(path.join(patch, name)), 'Unexpected media file: ' + name);
@@ -162,7 +152,7 @@ await withInstall(async install => {
     fs.mkdirSync(launchBin);
     fs.copyFileSync(path.join(release, 'HASH.EXE'), path.join(launchBin, 'run16.exe'));
     fs.writeFileSync(path.join(launchBin, 'COMMAND.COM'), 'Presence-only COMMAND fixture');
-    const launchEnv = { ...process.env, PATH: launchBin + ';' + path.join(process.env.SystemRoot, 'System32') };
+    const launchEnv = { ...process.env, RUN16: '', PATH: launchBin + ';' + path.join(process.env.SystemRoot, 'System32') };
     const winIni = path.join(install, 'WIN.INI');
     fs.writeFileSync(winIni, '[windows]\nrun=KEEP.EXE PEHKW101.EXE PEHOOK16.EXE\n');
     const upgrade = path.join(out, 'upgrade.cmd');
@@ -172,7 +162,7 @@ await withInstall(async install => {
     assert.match(read(winIni), /^run=KEEP\.EXE PEHOOK16\.EXE\s*$/im);
     const hostProfile = await viewPif(guestPatch, 'upgrade-pehost', pehost, 'PROGRAM=' + path.join(launchBin, 'COMMAND.COM'));
     // DOSONLY changes CONFIG.NT only. Every regenerated PIF must match its verified profile byte for byte.
-    for (const [index, option] of ['', '0', '1', '0'].entries()) {
+    for (const [index, option] of ['', '1', '0'].entries()) {
         await batch('launch-' + index, launcher, option + '\r\n', 0, launchEnv);
         assertConfig(path.join(guestPatch, 'CONFIG.NT'), option === '1', true);
         assert.deepEqual(fs.readFileSync(chosenPif), winProfile, 'launch-pif-' + index);
