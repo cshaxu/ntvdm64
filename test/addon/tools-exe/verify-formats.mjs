@@ -3,7 +3,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fixtureOptions, freshEvidence } from '../../support/fixture-process.mjs';
-import { cliOptions } from './cli.mjs';
+import { cliCases, cliOptions } from './cli.mjs';
 import { shellLinkFields, shellLinkPrefix } from '../../support/addon-format-evidence.mjs';
 
 export async function formats(argv, remaining) {
@@ -44,7 +44,22 @@ export async function formats(argv, remaining) {
         return bytes;
     }
 
-    function groups() {
+    let driverSha256;
+    const command = (...args) => ({ args: args.map(String) });
+    const rejected = (...args) => ({ ...command(...args), reject: true });
+    async function batch(vectors) {
+        // Real installation media uses the installed executable, without a test driver.
+        if (options.Source) return vectors.map(({args, reject}) => run(args, !reject).toString());
+        driverSha256 = await cliCases(exe, vectors, remaining, 20000);
+        return vectors.map(({ args, result, reject }) => {
+            const { exit, stderr, stdout } = result;
+            assert(exit >= 0 && exit <= 255 && (exit === 0) === !reject,
+                [exit, ...args, stderr].join(' '));
+            return stdout;
+        });
+    }
+
+    async function groups() {
         const source = options.Source ? read(options.Source) : groupFixture();
         const file = at('test.grp');
         fs.writeFileSync(file, source);
@@ -79,9 +94,11 @@ export async function formats(argv, remaining) {
         tagged.writeUInt16LE((-checksum(tagged)) & 65535, 4);
         const tags = at('tags.grp');
         fs.writeFileSync(tags, tagged);
-        assert.equal(field('get', tags, 1, 'directory'), 'C:\\OLD\\WORK');
-        run(['set', tags, 1, 'directory', 'D:\\NEW']);
-        assert.equal(field('get', tags, 1, 'directory'), 'D:\\NEW');
+        const [oldDir, , newDir] = await batch([
+            command('get', tags, 1, 'directory'), command('set', tags, 1, 'directory', 'D:\\NEW'), command('get', tags, 1, 'directory')
+        ]);
+        assert.equal(oldDir.trim(), 'C:\\OLD\\WORK');
+        assert.equal(newDir.trim(), 'D:\\NEW');
         const changed = read(tags);
         assert(changed.includes(unknown));
         assert.equal(checksum(changed), 0);
@@ -90,20 +107,22 @@ export async function formats(argv, remaining) {
         malformed.writeUInt16LE(0xffff, malformed.readUInt16LE(0x22) + 20);
         const invalid = at('bad-command.grp');
         fs.writeFileSync(invalid, malformed);
-        run(['get', invalid, 1, 'program'], false);
-        run(['set', invalid, 1, 'program', 'x'], false);
+        await batch([rejected('get', invalid, 1, 'program'), rejected('set', invalid, 1, 'program', 'x')]);
         assert.deepEqual(read(invalid), malformed);
 
         const empty = Buffer.from(source);
         empty.fill(0, 0x22, 0x22 + 2 * count);
         const emptyFile = at('empty.grp');
         fs.writeFileSync(emptyFile, empty);
-        assert.equal(Number(field('count', emptyFile)), count);
-        assert.equal(run(['show', emptyFile]).length, 0);
-        for (const key of ['name', 'program', 'icon', 'directory']) {
-            assert.equal(field('get', emptyFile, 1, key), '');
-            run(['set', emptyFile, 1, key, 'x'], false);
-        }
+        const [slots, show, ...fields] = await batch([
+            command('count', emptyFile), command('show', emptyFile),
+            ...['name', 'program', 'icon', 'directory'].flatMap(key => [
+                command('get', emptyFile, 1, key), rejected('set', emptyFile, 1, key, 'x')
+            ])
+        ]);
+        assert.equal(Number(slots), count);
+        assert.equal(show.length, 0);
+        for (let i = 0; i < fields.length; i += 2) assert.equal(fields[i].trim(), '');
         assert.deepEqual(read(emptyFile), empty);
         if (count > 1) {
             const sparse = Buffer.from(source);
@@ -137,7 +156,7 @@ export async function formats(argv, remaining) {
         return image;
     }
 
-    function linkRecords() {
+    async function linkRecords() {
         const show = file => shellLinkFields(run(['show', file, '--codepage', '936']));
         const assertBytes = (file, before) => assert(read(file).equals(before), 'Unexpected write: ' + file);
         const link = at('sample.lnk');
@@ -169,14 +188,18 @@ export async function formats(argv, remaining) {
         assert.equal(show(split).TARGET, app);
         console.log('PASS Local-base and path-suffix combination');
 
-        for (const [index, bad] of [good.subarray(0, 30), Buffer.from('junk'),
-            Buffer.concat([good.subarray(0, 76), Buffer.from([255, 255]), good.subarray(78)])].entries()) {
+        const broken = [good.subarray(0, 30), Buffer.from('junk'),
+            Buffer.concat([good.subarray(0, 76), Buffer.from([255, 255]), good.subarray(78)])];
+        const files = broken.map((bad, index) => {
             const file = at('bad-' + index + '.lnk');
             fs.writeFileSync(file, bad);
-            run(['show', file, '--codepage', '936'], false);
-            run(['update', file, '--target', target, '--codepage', '936'], false);
-            assertBytes(file, bad);
-        }
+            return file;
+        });
+        await batch(files.flatMap(file => [
+            rejected('show', file, '--codepage', '936'),
+            rejected('update', file, '--target', target, '--codepage', '936')
+        ]));
+        files.forEach((file, index) => assertBytes(file, broken[index]));
         console.log('PASS Malformed header and offset rejection without writes');
 
         const opaque = at('opaque.lnk');
@@ -196,8 +219,8 @@ export async function formats(argv, remaining) {
         console.log('PASS Lossy encoding rejected');
     }
 
-    function links() {
-        linkRecords();
+    async function links() {
+        await linkRecords();
         const link = at('test.lnk');
         run(['create', link, '--target', 'C:\\OLD\\APP.EXE', '--directory', 'C:\\OLD', '--description', 'before']);
         const before = read(link);
@@ -211,7 +234,7 @@ export async function formats(argv, remaining) {
         console.log('PASS unchanged target structure on unrelated edit; target edit rebuilds identity');
     }
 
-    function pifs() {
+    async function pifs() {
         const record = execFileSync(path.join(process.env.SystemRoot, 'System32/reg.exe'),
             ['query', 'HKLM\\SYSTEM\\CurrentControlSet\\Control\\Nls\\CodePage', '/v', 'OEMCP'], { encoding: 'ascii', ...capturedTool, timeout: remaining() });
         const match = /^\s+OEMCP\s+REG_SZ\s+(\d+)\s*$/m.exec(record);
@@ -235,17 +258,20 @@ export async function formats(argv, remaining) {
         run(['update', file, '--arguments', '--codepage']);
         assert(get(file).includes('ARGUMENTS=--codepage'));
         const cp936 = ['--codepage', 936];
-        run(['create', chinese, ...defaults('中文'), ...cp936]);
-        assert(get(chinese, ...cp936).includes('TITLE=中文'));
-        run(['update', chinese, '--title', '修改', ...cp936]);
-        assert(get(chinese, ...cp936).includes('TITLE=修改'));
+        const [, initial, , updated] = await batch([
+            command('create', chinese, ...defaults('中文'), ...cp936), command('show', chinese, ...cp936),
+            command('update', chinese, '--title', '修改', ...cp936), command('show', chinese, ...cp936)
+        ]);
+        assert(initial.split(/\r?\n/).includes('TITLE=中文'));
+        assert(updated.split(/\r?\n/).includes('TITLE=修改'));
         const before = read(chinese);
         run(['update', chinese, '--title', '🙂', ...cp936], false);
         assert.deepEqual(read(chinese), before);
         console.log('PASS PIF OEM code page ' + oem + ' and CP936 roundtrip, literal option value and unrepresentable write rejection');
     }
 
-    check();
+    await check();
+    return { driverSha256 };
 }
 
 if (import.meta.main) await formats(process.argv.slice(2), ms => ms);

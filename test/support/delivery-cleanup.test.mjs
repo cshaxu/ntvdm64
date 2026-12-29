@@ -62,18 +62,20 @@ test('standalone and nested test lifetimes, retry and final delivery cleanup', (
         write(at('published.txt'), 'published');
         write(path.join(cwd, 'tools/audit/Invoke-ProductVerification.mjs'), `
             import assert from 'node:assert/strict';
-            const level = process.env.TEST_LEVEL, targeted = level === 'targeted' || level === 'L2';
+            const targeted = process.env.TEST_LEVEL === 'L2';
             const value = key => process.argv[process.argv.indexOf(key) + 1];
-            assert.equal(value('--level'), targeted ? 'large' : level);
+            assert.equal(value('--level'), 'large');
             assert.equal(process.argv.includes('--only-gates'), targeted);
-            if (targeted) assert.equal(value('--only-gates'), level === 'L2' ? 'L2' : 'dos-shell,win16-desktop');
-            assert.equal(process.argv.includes('--skip-unit-tests'), level === 'L2');
+            if (targeted) assert.equal(value('--only-gates'), 'L2');
+            assert.equal(process.argv.includes('--skip-unit-tests'), targeted);
         ` + fixture.replace('--output-root', '--log-root').replace('checkpoint.json', 'timings.json'));
         const failed = run('large', false, true);
         assert.match(failed.stderr, /Test failed \(7\)/);
         assert(!fs.existsSync(at('Full')));
-        for (const level of ['large', 'medium', 'targeted', 'L2']) {
-            const result = run(level, false, false, level === 'targeted' ? 'dos-shell,win16-desktop' : '');
+        // One full lifecycle per cleanup branch. Gate-list permutations below
+        // exercise the same selector without launching another fake suite.
+        for (const level of ['large', 'L2']) {
+            const result = run(level);
             assert.equal(result.status, 0, result.stderr);
             assert(!fs.existsSync(at('Full')));
         }
@@ -82,9 +84,17 @@ test('standalone and nested test lifetimes, retry and final delivery cleanup', (
         const refused = run('targeted', true, false, 'dos-shell');
         assert.equal(refused.status, 1, refused.stderr);
         assert.match(refused.stderr.replace(/\s+/g, ' '), /Targeted checks require an explicit standalone gate list/);
-        write(path.join(cwd, 'refusals.cmake'), `
+        write(path.join(cwd, 'selection.cmake'), `
             cmake_minimum_required(VERSION 4.4.1)
             include(tools/build/TestSelection.cmake)
+            select_test_gates(medium "" "")
+            if(selection_error OR NOT selection STREQUAL "--level;medium")
+              message(FATAL_ERROR "Unexpected medium selection")
+            endif()
+            select_test_gates(targeted "dos-shell,win16-desktop" "")
+            if(selection_error OR NOT selection STREQUAL "--level;large;--only-gates;dos-shell,win16-desktop")
+              message(FATAL_ERROR "Unexpected named gate selection")
+            endif()
             foreach(level IN ITEMS small medium large)
               select_test_gates("\${level}" dos-shell "\${slot}")
               if(NOT selection_error STREQUAL "Only standalone targeted checks accept a gate list")
@@ -95,7 +105,7 @@ test('standalone and nested test lifetimes, retry and final delivery cleanup', (
             if(NOT selection_error STREQUAL "Targeted checks require an explicit standalone gate list")
               message(FATAL_ERROR "Unexpected empty gate list acceptance")
             endif()`);
-        const refusals = spawnSync(cmake, ['-Dslot=' + slot, '-P', 'refusals.cmake'],
+        const refusals = spawnSync(cmake, ['-Dslot=' + slot, '-P', 'selection.cmake'],
             { cwd, encoding: 'utf8', ...capturedTool });
         assert.equal(refusals.status, 0, refusals.stderr);
         assert.equal(fs.readFileSync(at('backup/0'), 'utf8'), 'original');

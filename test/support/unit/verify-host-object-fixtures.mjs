@@ -43,6 +43,7 @@ const mappedCodeMarkers = Object.fromEntries([
     [[104, 105], 'handled=0 eip=00001000'],
     [[106], 'handled=0 eip=00000fff']
 ].flatMap(([cases, marker]) => cases.map(number => [number, ['DPMI_REMAPPED_CODE ' + marker]])));
+const classifierMembers = new Map();
 const profiles = {
     // Issue the real RPC deadline probes while the other slots have work.
     'common-rpc-interface-query': {
@@ -1174,7 +1175,7 @@ const profiles = {
                     ['WINNT/SYSTEM32/COMMAND.COM', 'COMMAND.COM'],
                     ['WINNT/EDIT.COM', 'EDIT.COM'],
                     ['WINNT/WRITE.EXE', 'WRITE.EXE']
-                ]).map(item => item.path);
+                ], classifierMembers).map(item => item.path);
             }
         })],
         after: ['src/nthook-dll/hook_classification.c',

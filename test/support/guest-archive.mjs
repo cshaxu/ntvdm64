@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { hashFile, repo } from './fixture-process.mjs';
+import { capturedTool, hashFile, repo } from './fixture-process.mjs';
 
 const manifestPath = path.join(repo, 'assets/winnt-guest-manifest.json');
 export const guestArchive = path.join(repo, 'assets/winnt.zip');
@@ -26,7 +26,7 @@ export function verifiedGuestCommandBanner(command, requireXp = false) {
 
 export function listGuestArchiveMembers() {
     const result = spawnSync('tar.exe', ['-tf', guestArchive],
-        { encoding: 'utf8', windowsHide: true, timeout: 15000 });
+        { encoding: 'utf8', ...capturedTool, timeout: 15000 });
     if (result.error) throw result.error;
     assert.equal(result.status, 0, 'Could not list guest archive members');
     return result.stdout.split(/\r?\n/).filter(member => member && !member.endsWith('/'));
@@ -34,20 +34,19 @@ export function listGuestArchiveMembers() {
 
 export function readGuestArchiveMember(member) {
     const extracted = spawnSync('tar.exe', ['-xOf', guestArchive, '--', member],
-        { windowsHide: true, maxBuffer: 32 * 1024 * 1024, timeout: 15000 });
+        { ...capturedTool, maxBuffer: 32 * 1024 * 1024, timeout: 15000 });
     if (extracted.error) throw extracted.error;
     assert.equal(extracted.status, 0, 'Could not extract declared guest: ' + member);
     return extracted.stdout;
 }
 
-export function readVerifiedGuestArchiveMember(member, row) {
-    const bytes = readGuestArchiveMember(member);
+export function readVerifiedGuestArchiveMember(member, row, bytes = readGuestArchiveMember(member)) {
     const sha256 = createHash('sha256').update(bytes).digest('hex').toUpperCase();
     assert(sha256 === row.sha256.toUpperCase() && bytes.length === row.bytes, 'Guest identity mismatch: ' + member);
     return { bytes, sha256 };
 }
 
-export function copyVerifiedGuestArchiveMembers(destination, members) {
+export function copyVerifiedGuestArchiveMembers(destination, members, verified) {
     const declared = manifest();
     assert.equal(hashFile(guestArchive), declared.archive_sha256.toUpperCase(), 'Guest archive hash mismatch');
     const rows = [...declared.files, ...declared.archive_only];
@@ -72,7 +71,11 @@ export function copyVerifiedGuestArchiveMembers(destination, members) {
             assert(!stat || (!stat.isSymbolicLink() && fs.realpathSync(current).toLowerCase() === current.toLowerCase()),
                 'Linked guest target: ' + target);
         }
-        const { bytes, sha256 } = readVerifiedGuestArchiveMember(member, matches[0]);
+        // Reuse extraction only within a caller-owned batch. Each destination
+        // still has its own verified archive, manifest and private file.
+        const archiveKey = declared.archive_sha256 + ':' + member;
+        const { bytes, sha256 } = readVerifiedGuestArchiveMember(member, matches[0], verified?.get(archiveKey));
+        verified?.set(archiveKey, bytes);
         return { source: 'assets/winnt.zip:' + member, target, path: file, sha256, bytes };
     });
     return files.map(({ bytes, ...row }) => {

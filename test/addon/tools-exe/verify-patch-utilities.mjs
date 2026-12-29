@@ -40,10 +40,15 @@ export async function utilities(argv, remaining) {
         return ['--title', title, '--program', directory + '\\' + program, '--directory', directory, '--arguments', args,
             '--config', profile + '\\CONFIG.NT', '--autoexec', profile + '\\AUTOEXEC.NT'];
     }
-    async function rejectUnchanged(name, image, args) {
-        const before = hashFile(image);
-        await run(name, pif, args, true);
-        assert.equal(hashFile(image), before, 'Rejected operation changed ' + path.basename(image));
+    async function rejectUpdates(file, prefix, options) {
+        const before = hashFile(file);
+        const vectors = options.map((args, index) => {
+            const copy = path.join(root, prefix + index + '.pif');
+            fs.copyFileSync(file, copy, fs.constants.COPYFILE_EXCL);
+            return { name: prefix + index, args: ['update', copy, ...args], reject: true, direct: index === 0 };
+        });
+        await matrix(pif, vectors);
+        for (const {args: [, copy]} of vectors) assert.equal(hashFile(copy), before, copy);
     }
 
     if (Suite === 'pif-hash' || Suite === 'all') {
@@ -74,12 +79,14 @@ export async function utilities(argv, remaining) {
         const corrupted = Buffer.from(bytes);
         corrupted[10] ^= 1;
         fs.writeFileSync(tampered, corrupted);
-        await run('pif-invalid', pif, ['show', invalid], true);
-        await run('pif-tampered', pif, ['show', tampered], true);
         bytes[1] = 0;
         fs.writeFileSync(legacy, bytes);
-        await run('pif-legacy-show', pif, ['show', legacy]);
-        await run('pif-legacy-update', pif, ['update', legacy, '--title', 'Legacy']);
+        await matrix(pif, [
+            { name: 'pif-invalid', args: ['show', invalid], reject: true },
+            { name: 'pif-tampered', args: ['show', tampered], reject: true },
+            { name: 'pif-legacy-show', args: ['show', legacy] },
+            { name: 'pif-legacy-update', args: ['update', legacy, '--title', 'Legacy'] }
+        ]);
         assert.equal(fs.readFileSync(legacy)[1], 0);
         const digest = await run('hash', hash, [sample]);
         assert.match(digest, /^[0-9A-F]{64}$/);
@@ -137,10 +144,7 @@ export async function utilities(argv, remaining) {
             checkFields(checks[index * 2 + 1].result.stdout, ['STANDARD.MAXMEM_KB=640', 'STANDARD.MINMEM_KB=128',
                 'W386.MAXMEM_KB=640', 'W386.MINMEM_KB=128']);
         }
-        const last = samples.at(-1).memory;
-        for (const [index, args] of [['--min-memory', '65536'], ['--max-memory', '-1'], ['--min-memory','bad'], ['--max-memory']].entries()) {
-            await rejectUnchanged('pif-memory-invalid-' + index, last, ['update', last, ...args]);
-        }
+        await rejectUpdates(samples.at(-1).memory, 'pif-memory-invalid-', [['--min-memory', '65536'], ['--max-memory', '-1'], ['--min-memory','bad'], ['--max-memory']]);
         await run('pif-legacy-memory', pif, ['update', legacy, ...memoryArgs]);
         assert.equal(fs.readFileSync(legacy)[1], 0);
     }
@@ -151,10 +155,10 @@ export async function utilities(argv, remaining) {
             '--config', 'C:\\NEW\\CONFIG.NT', '--autoexec', 'C:\\NEW\\AUTOEXEC.NT']);
         await view('pif-show-root', file, ['PROGRAM=C:\\NEW\\WIN.COM', 'DIRECTORY=C:\\NEW', 'CONFIG=C:\\NEW\\CONFIG.NT',
             'AUTOEXEC=C:\\NEW\\AUTOEXEC.NT']);
-        await rejectUnchanged('pif-show-bad-option', file, ['show', file, '--unknown']);
-        for (const [index, args] of [['--progam', 'bad'], ['--program'], ['--program', 'one', '--program', 'two']].entries()) {
-            await rejectUnchanged('pif-update-bad-option-' + index, file, ['update', file, ...args]);
-        }
+        const before = hashFile(file);
+        await run('pif-show-bad-option', pif, ['show', file, '--unknown'], true);
+        assert.equal(hashFile(file), before);
+        await rejectUpdates(file, 'pif-update-bad-option-', [['--progam', 'bad'], ['--program'], ['--program', 'one', '--program', 'two']]);
     }
     if (Suite === 'szdd' || Suite === 'all') {
         const szdd = fs.realpathSync(Szdd ?? path.join(release, 'SZDD.EXE'));

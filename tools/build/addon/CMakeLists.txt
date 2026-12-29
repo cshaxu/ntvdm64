@@ -113,7 +113,7 @@ endforeach()
 # supplies main; the unmodified product wmain remains callable per vector.
 add_library(addon-cli-driver OBJECT EXCLUDE_FROM_ALL "${NTVDM_REPO}/test/addon/tools-exe/cli_batch.c")
 target_compile_options(addon-cli-driver PRIVATE /TC /std:c11 /W4 /WX)
-foreach(id IN ITEMS locale winlogo pif szdd reg)
+foreach(id IN ITEMS locale winlogo pif szdd reg grp lnk)
   add_executable(${id}-cases EXCLUDE_FROM_ALL $<TARGET_OBJECTS:addon-cli-driver>)
   set_property(TARGET ${id}-cases PROPERTY LINKER_LANGUAGE C)
   target_link_libraries(${id}-cases PRIVATE ${id}_object shell32)
