@@ -79,7 +79,7 @@ endif()
 # and cache. Ninja tracks included CMake files and regenerates as necessary.
 set(cache "${FIXTURE_BUILD}/CMakeCache.txt")
 set(stamp "${FIXTURE_BUILD}/fixture-config.sha256")
-string(SHA256 signature "${source}|${options}|${compiler}|${CMAKE_COMMAND}|${CMAKE_VERSION}|$ENV{WindowsSDKVersion}|$ENV{VCToolsVersion}")
+string(SHA256 signature "${NTVDM_WORK}|${source}|${options}|${compiler}|${CMAKE_COMMAND}|${CMAKE_VERSION}|$ENV{WindowsSDKVersion}|$ENV{VCToolsVersion}")
 if(unit_addon)
   # Check membership and bytes even when source timestamps have been restored.
   # Ninja still owns regeneration and all compile/link dependencies.
