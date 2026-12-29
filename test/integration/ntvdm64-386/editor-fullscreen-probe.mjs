@@ -141,7 +141,8 @@ export async function verifyEditorFullscreen({ probeRoot, frontend, desktop, pre
         } else await click(40,4);
         // EDIT paints the labels before it accepts the mouse release. The New
         // item's help replaces "Enter=Display Menu" when selection is ready.
-        const ready=win3?/Removes currently loaded file from memory/i:menu;
+        // The help line and menu body can repaint in separate frames.
+        const ready=win3?/^(?=[\s\S]*Removes currently loaded file from memory)[\s\S]*(?:Save As|New File)/i:menu;
         const text=await frame('text','menu'+round,ready,win3 && send && seed?deadline-performance.now():5000);
         assert.match(text,menu,'Mouse click did not open fullscreen editor File menu: '+text);
         if(send)await send('--key',1,escape,1,0,1,escape,0,0);

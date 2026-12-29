@@ -117,7 +117,7 @@ async function checkFrame(frames,buttons,dx,dy,paintTimeout,capture,log,win3) {
     for(let sample=0;;sample++){
         frame.file=await capture(label+'-'+sample);
         if(buttons&1){
-            try {verifyWindowedText(frames.at(-1),frame,kind);break;}
+            try {frame.match=verifyWindowedText(frames.at(-1),frame,kind);break;}
             catch(error){if(error.code!=='ERR_ASSERTION')throw error;reason=error.message;}
         } else if(verifyWindowedText(frame,null,kind))break;
         // No further input until the requested client has actually painted.
@@ -327,7 +327,7 @@ async function play(disk,{observe,safePowerOff}) {
         fs.watch(patch(''),{signal:controller.signal},(_,name)=>{
             if(!name||name.toUpperCase()==='MREQ.BIN')wake?.();
         });
-        await observe({logs:out('runtime'),observer,stage,getDesktop:desktop,done:()=>done,
+        await observe({logs:out('runtime'),observer,frontendPid:disk.frontendPid,getDesktop:desktop,done:()=>done,
             exercise(pid,...args){frontend=pid;return dispatch(...args);}});
     } finally {
         controller.abort();
@@ -371,7 +371,11 @@ function verify({patch,log,out,version,mouseCount},result) {
     const frames=JSON.parse(read(log('frames.json')));
     assert.equal(frames.length,4,'Missing windowed editor snapshots');
     assert.equal(JSON.parse(read(log('fullscreen.json'))).length,1,'Missing DOS editor fullscreen round trips');
-    result.display=['native','dos'].map((kind,i)=>verifyWindowedText(frames[2*i],frames[2*i+1],kind));
+    result.display=['native','dos'].map((kind,i)=>{
+        const {match}=frames[2*i+1];
+        assert.equal(match.kind,kind);
+        return match;
+    });
     writeJson(out('editor-result.json'),result);
 }
 
@@ -387,7 +391,7 @@ export async function runEditors(profile) {
         assert.equal(preflight.exit,0,'Windows audio environment unavailable');
     }
     if(captureStartup||mciAudio)writeJson(log('audio-inputs.json'),{originals,before});
-    try {await withPhysicalRuntimeStage(pkg,observer,(stage,binary)=>bootEditors(profile,stage,binary),{retireOwnedUsers:true});}
+    try {await withPhysicalRuntimeStage(pkg,observer,(stage,binary,_retire,_empty,frontendPid)=>bootEditors({...profile,frontendPid},stage,binary),{retireOwnedUsers:true});}
     finally {assert.deepEqual(originals.map(file=>hashFile(file)),before,'Source installation changed');}
     console.log('PASS VDMBOOT Win'+version+' windowed mixed editors');
 }

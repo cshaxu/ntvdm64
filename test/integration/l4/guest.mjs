@@ -13,7 +13,7 @@ assert(['30','31','32'].includes(version));
 assert(source ? mode && !args.DosRoot : args.DosRoot && !mode);
 const addon=leaf=>path.join(args.BootRoot,leaf);
 
-async function session(logs,stage,bin) {
+async function session(logs,stage,bin,frontendPid) {
     const cwd=path.join(stage,'BOOT'), c=path.join(cwd,'C');
     fs.mkdirSync(c,{recursive:true});
     for(const file of ['VDMBOOT.COM','VDMFAT.DLL']) fs.copyFileSync(addon(file),path.join(cwd,file));
@@ -28,7 +28,7 @@ async function session(logs,stage,bin) {
             onSpawn:pid=>desktop='NTVDMConsoleTest-'+pid
         }).finally(()=>finished=true);
         try {
-            await observeWin3({observer,stage,phase,logs,action,getDesktop:()=>desktop,done:()=>finished});
+            await observeWin3({observer,frontendPid,phase,logs,action,getDesktop:()=>desktop,done:()=>finished});
             assert.equal((await task).exit,0);
             assert.match(fs.readFileSync(report,'ascii'),/^exit=0x00000000$/m);
         } finally {
@@ -51,6 +51,6 @@ async function session(logs,stage,bin) {
 
 await withEvidence('win3-session',args.RunRoot,async logs=>{
     requirePrivateDesktop(observer,path.join(logs,'environment.txt'));
-    await withPhysicalRuntimeStage(args.PackageRoot,observer,(root,bin)=>session(logs,root,bin),
+    await withPhysicalRuntimeStage(args.PackageRoot,observer,(root,bin,_retire,_empty,frontendPid)=>session(logs,root,bin,frontendPid),
         {retireOwnedUsers:true});
 });

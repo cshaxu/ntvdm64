@@ -40,7 +40,7 @@ export async function runCheck({ until, input, tap, type, shot }, version, mini 
         return frame.length === 640 * 480 * 4 + 54 &&
             matches((x, y) => frame.readUInt32LE((640 * y + x) * 4 + 54) & 0xffffff);
     }, label === 'desktop' ? 60000 : 30000);
-    const click = (x, y) => input('--mouse', -1000, -1000, 0, 40, x, y, 0, 40, 0, 0, 1, 40, 0, 0, 0, 0);
+    const click = (x, y) => input('--mouse', -1000, -1000, 0, 0, x, y, 0, 0, 0, 0, 1, 40, 0, 0, 0, 0);
     await wait('desktop', rgb => rgb(mini ? 68 : 64, 48) === 0 && rgb(150, 57) === (mini ? 0xa8 : 0xa4c8f0));
     await click(90, 79);
     await wait('file', rgb => mini ? rgb(88, 100) === 0xa8 : rgb(210, 109) >= 0xfcfcfc);

@@ -3,7 +3,6 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { execFileSync } from '../../support/integration-process.mjs';
-import { runtimePackageUsers } from '../observation/runtime-package.mjs';
 import { withObserverController } from '../observation/test-input-event.mjs';
 import { windowRecords, withWindowInput } from '../observation/window-input.mjs';
 
@@ -27,7 +26,7 @@ function keyboard(input) {
     return {tap,type,taps:(...pairs)=>keys(...pairs.map(pair=>stroke(...pair)))};
 }
 
-export async function observeWin3({observer,stage,getDesktop,done,phase,logs,action,exercise}) {
+export async function observeWin3({observer,frontendPid,getDesktop,done,phase,logs,action,exercise}) {
     const bin = path.dirname(observer);
     const name = leaf => path.join(logs,leaf);
     const consoleTool = path.join(bin,'console-live-snapshot.exe');
@@ -52,9 +51,9 @@ export async function observeWin3({observer,stage,getDesktop,done,phase,logs,act
             ? consoleOp().endsWith(condition) : condition.test(consoleOp()));
         send(command+'\r');
     };
-    await until('DOS 6.22 prompt',()=>{
-        pid ??= runtimePackageUsers(observer,stage).split(/\r?\n/).find(row=>/\\ntcon\.exe$/i.test(row))?.split('\t')[0];
-        if(!pid) return false;
+    await until('DOS 6.22 prompt',async ()=>{
+        if(!pid || pid==='0') pid=await frontendPid();
+        if(pid==='0') return false;
         const screen=consoleOp('viewport');
         if(!screen.endsWith('C:\\>')) return false;
         assert.match(screen,/MS-DOS Version 6\.22/i);
