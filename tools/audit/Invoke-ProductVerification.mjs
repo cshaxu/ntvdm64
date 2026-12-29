@@ -1,6 +1,6 @@
 import { runDesktop } from '../../test/integration/win16/desktop.mjs';
 import { AsyncLocalStorage } from 'node:async_hooks';
-import { runShellSession, runPair, runRecovery } from '../../test/integration/dos/user-shell.mjs';
+import { runNative, runPair, runRecovery } from '../../test/integration/dos/user-shell.mjs';
 import { finishStageBatch } from '../../test/integration/observation/stage-package.mjs';
 import { limitGates, runGatePlan } from '../../test/support/gate-budget.mjs';
 import { verifyGuestMedia } from '../../test/integration/observation/verify-guest-media.mjs';
@@ -545,9 +545,17 @@ try {
         }
         gate('dos-shell', async lease => {
             const out = report('dos-shell');
-            await lease(() => runShellSession(runtime, binary, observer, out, () => retireStage(stage)));
-            await lease(() => runPair(runtime, binary, observer, out), 'dos-pair', 2);
-            await lease(() => runRecovery(runtime, binary, observer, out), 'dos-recovery');
+            fs.mkdirSync(out);
+            // Each surface owns its stage and ID. Only Window consumes playback.
+            const surface = name => lease(() => node(integration + 'dos/user-shell.mjs', [
+                ...sourceArgs, '--surface', name, '--output-root', path.join(out, name)
+            ]), 'dos-' + name, 1, name === 'window' ? 'playback' : null);
+            async function control() {
+                await lease(() => runPair(runtime, binary, observer, out), 'dos-pair', 2, 'control-runtime');
+                await lease(() => runRecovery(runtime, binary, observer, out), 'dos-recovery', 1, 'control-runtime');
+                await lease(() => runNative(runtime, binary, observer, out, () => retireStage(stage)), 'dos-native', 1, 'control-runtime');
+            }
+            await join([surface('console'), surface('window'), control()]);
         }, stage, { group: true });
         setupGate('win16-desktop', async lease => {
             await runDesktop(lease, sourceRuntime, observer, WindowObserver, insideBuild(options.MonitorRpc), report('win16-desktop'));

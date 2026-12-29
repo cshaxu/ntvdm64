@@ -2,11 +2,16 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
-import { exactWorker } from '../observation/runtime-package.mjs';
-import { repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
+import { exactWorker, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
+import { fixtureOptions, repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
 import { verifiedGuestCommandBanner } from '../../support/guest-archive.mjs';
 import { execFileSync, privateDesktop } from '../../support/integration-process.mjs';
 const read = file => fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, '');
+
+function script(root, name, lines) {
+    fs.writeFileSync(path.join(root, name),
+        ['@echo off', ...lines, ''].join('\r\n'), { flag: 'wx', encoding: 'latin1' });
+}
 
 function shellEnvironment(bin) {
     const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^MVDM_OBSERVER_/i.test(key)));
@@ -74,42 +79,29 @@ export async function runRecovery(root, bin, observer, out) {
     console.log('DOS recovery', Date.now() - start);
 }
 
-export async function runShellSession(root, bin, observer, out, retire) {
+if (import.meta.main) {
+    const { PackageRoot, Observer, OutputRoot, Surface } = fixtureOptions(['PackageRoot', 'Observer', 'OutputRoot', 'Surface']);
+    assert(['window', 'console'].includes(Surface));
+    await withPhysicalRuntimeStage(PackageRoot, Observer,
+        (root, bin) => runShellSession(root, bin, Observer, OutputRoot, Surface),
+        { retireOwnedUsers: true });
+}
+
+async function runShellSession(root, bin, observer, out, surface) {
     fs.mkdirSync(out);
     const banner = verifiedGuestCommandBanner(path.join(bin, 'COMMAND.COM'));
-    const starts = [];
     const launcher = path.join(bin, 'run16.exe');
-    for (const file of ['MATCH.COM', 'PAGES.COM', 'WKSTA.COM'])
+    for (const file of surface === 'window' ? ['MATCH.COM', 'PAGES.COM'] : ['WKSTA.COM'])
         fs.copyFileSync(path.join(repo, 'assets/test', file), path.join(root, file));
     const env = shellEnvironment(bin);
     env.PROJECT = 'DOSWORK';
     // The same report task has a match on Console and an empty selection on Window.
-    const script = (name, lines) => fs.writeFileSync(path.join(root, name),
-        ['@echo off', ...lines, ''].join('\r\n'), { flag: 'wx', encoding: 'latin1' });
     // Exercise a binary stream containing EOF and NUL across a 64 KiB boundary.
     const source = Buffer.alloc(65539);
     for (let i = 0; i < source.length; i++) source[i] = i & 255;
     fs.writeFileSync(path.join(root, 'input.dat'), source, { flag: 'wx' });
     const search = path.join(root, 'lookup');
-    fs.mkdirSync(search);
-    fs.copyFileSync(path.join(repo, 'assets/test/EXIT37.COM'), path.join(search, 'pick.com'));
-    fs.copyFileSync(path.join(bin, 'MEM.EXE'), path.join(search, 'pick.exe'));
-    script('lookup/pick.bat', ['echo batch>>picked.txt']);
-    const extender = process.env.NTVDM_DOS4GW_ROOT || 'O:/assets/nesticle';
-    for (const image of ['DOS4GW.EXE', 'NESTICLE.EXE'])
-        fs.copyFileSync(path.join(extender, image), path.join(root, image));
-    script('files.bat', [
-        'wksta.com >network.txt', 'if errorlevel 1 goto end',
-        'dos4gw.exe NESTICLE.EXE -h >options.txt',
-        'md work', 'cd work', 'copy /b ..\\input.dat raw.dat >nul',
-        'dir /b *.dat >..\\first.lst', 'ren raw.dat final.dat',
-        'dir /b *.dat >..\\last.lst', 'copy /b final.dat ..\\copy.dat >nul',
-        'del final.dat', 'cd ..', 'rd work',
-        'pick', 'if errorlevel 38 goto end', 'if not errorlevel 37 goto end',
-        'echo com>picked.txt', 'del lookup\\pick.com',
-        'pick >picked.mem', 'del lookup\\pick.exe', 'pick', ':end'
-    ]);
-    script('report.bat', [
+    script(root, 'report.bat', [
         'call select.bat %1 %2',
         'if errorlevel 2 goto end',
         'if errorlevel 1 goto empty',
@@ -119,21 +111,21 @@ export async function runShellSession(root, bin, observer, out, retire) {
         '>>%1.out echo empty',
         ':end'
     ]);
-    script('select.bat', ['echo %1 %project%|find "%2" >%1.out']);
-    script('host.cmd', [
+    script(root, 'select.bat', ['echo %1 %project%|find "%2" >%1.out']);
+    script(root, 'host.cmd', [
         '>%1.win echo %project%',
         'if "%1"=="window" goto done',
         'echo report started', 'echo no rows 1>&2', 'echo reading input',
         'more <nul', 'echo report ended',
         ':done', 'exit /b 23'
     ]);
-    script('send.bat', [
+    script(root, 'send.bat', [
         'cmd.exe /d /c host.cmd %1',
         'if errorlevel 24 goto end',
         'if errorlevel 23 >>%1.win echo returned',
         ':end'
     ]);
-    async function session(surface, commands, status) {
+    async function session(commands) {
         const report = path.join(out, surface + '.txt');
         const input = { ...env, MVDM_OBSERVER_MILESTONE_INPUT: '1' };
         if (surface === 'window') Object.assign(input, privateDesktop, { MVDM_OBSERVER_WINDOW_INPUT: '1' });
@@ -189,35 +181,55 @@ export async function runShellSession(root, bin, observer, out, retire) {
         assert.equal(read(path.join(root, surface + '.win')), 'DOSWORK\r\nreturned\r\n');
         const receipt = read(report);
         assert.match(receipt, /^result=exited\r?$/m);
-        assert.equal(Number(/^exit=(0x[0-9a-f]+)/im.exec(receipt)?.[1]), status);
+        assert.equal(Number(/^exit=(0x[0-9a-f]+)/im.exec(receipt)?.[1]), 1);
         const keys = /^window-key-message-count=(\d+) window-enter-count=(\d+)/m.exec(receipt);
         assert.equal(Number(keys[1]) > 0, surface === 'window');
         assert.equal(Number(keys[2]), surface === 'window' ? commands.length + 5 : 0);
         assert.match(receipt, /^window-key-failure=none error=0 /m);
-        starts.push({ surface, root, begin, ms: Date.now() - begin, pid: Number(/^pid=(\d+)/m.exec(receipt)[1]) });
-        writeJson(path.join(out, 'starts.json'), starts);
-        console.log('COMMAND session', JSON.stringify(starts.at(-1)));
+        const start = { surface, root, begin, ms: Date.now() - begin, pid: Number(/^pid=(\d+)/m.exec(receipt)[1]) };
+        writeJson(path.join(out, 'starts.json'), [start]);
+        console.log('COMMAND session', JSON.stringify(start));
         const screen = read(report + (surface === 'console' ? '.line-04.console.txt' : '.shell.console.txt')).replace(/^\[\d+\] ?/gm, '').replace(/\r/g, '');
         assert(screen.includes(banner));
         return screen;
     }
 
-    const consoleText = await session('console', ['cd', 'echo %project%', 'command', 'exit', 'command /c files.bat'], 1);
-    assert.equal(read(path.join(root, 'first.lst')).toLowerCase(), 'raw.dat\r\n');
-    assert.equal(read(path.join(root, 'last.lst')).toLowerCase(), 'final.dat\r\n');
-    assert(fs.readFileSync(path.join(root, 'copy.dat')).equals(source), 'Binary COPY changed the data');
-    assert(!fs.existsSync(path.join(root, 'work')));
-    assert.equal(read(path.join(root, 'picked.txt')), 'com\r\nbatch\r\n');
-    assert.match(read(path.join(root, 'picked.mem')), /bytes total/i);
-    assert(consoleText.split('\n').some(line => line.trimEnd().toLowerCase() === root.toLowerCase()));
-    const streams = read(path.join(out, 'console.txt.shell.console.txt')).replace(/^\[\d+\] ?/gm, '');
-    assert.equal(read(path.join(root, 'network.txt')), 'LAN Manager 2.1\r\n');
-    assert.match(read(path.join(root, 'options.txt')), /disablelfn/i, streams);
-    assert.match(streams, /report started\s+no rows\s+reading input\s+report ended/i);
-    assert.match(consoleText, />echo %project%\s+DOSWORK\s+.*>command\b/i);
-    assert.equal(consoleText.split(banner).length, 3);
-    assert.equal(consoleText.match(/>exit\b/gi)?.length, 1);
-    await retire();
+    if (surface === 'console') {
+        fs.mkdirSync(search);
+        fs.copyFileSync(path.join(repo, 'assets/test/EXIT37.COM'), path.join(search, 'pick.com'));
+        fs.copyFileSync(path.join(bin, 'MEM.EXE'), path.join(search, 'pick.exe'));
+        script(root, 'lookup/pick.bat', ['echo batch>>picked.txt']);
+        const extender = process.env.NTVDM_DOS4GW_ROOT || 'O:/assets/nesticle';
+        for (const image of ['DOS4GW.EXE', 'NESTICLE.EXE'])
+            fs.copyFileSync(path.join(extender, image), path.join(root, image));
+        script(root, 'files.bat', [
+            'wksta.com >network.txt', 'if errorlevel 1 goto end',
+            'dos4gw.exe NESTICLE.EXE -h >options.txt',
+            'md work', 'cd work', 'copy /b ..\\input.dat raw.dat >nul',
+            'dir /b *.dat >..\\first.lst', 'ren raw.dat final.dat',
+            'dir /b *.dat >..\\last.lst', 'copy /b final.dat ..\\copy.dat >nul',
+            'del final.dat', 'cd ..', 'rd work',
+            'pick', 'if errorlevel 38 goto end', 'if not errorlevel 37 goto end',
+            'echo com>picked.txt', 'del lookup\\pick.com',
+            'pick >picked.mem', 'del lookup\\pick.exe', 'pick', ':end'
+        ]);
+        const consoleText = await session(['cd', 'echo %project%', 'command', 'exit', 'command /c files.bat']);
+        assert.equal(read(path.join(root, 'first.lst')).toLowerCase(), 'raw.dat\r\n');
+        assert.equal(read(path.join(root, 'last.lst')).toLowerCase(), 'final.dat\r\n');
+        assert(fs.readFileSync(path.join(root, 'copy.dat')).equals(source), 'Binary COPY changed the data');
+        assert(!fs.existsSync(path.join(root, 'work')));
+        assert.equal(read(path.join(root, 'picked.txt')), 'com\r\nbatch\r\n');
+        assert.match(read(path.join(root, 'picked.mem')), /bytes total/i);
+        assert(consoleText.split('\n').some(line => line.trimEnd().toLowerCase() === root.toLowerCase()));
+        const streams = read(path.join(out, 'console.txt.shell.console.txt')).replace(/^\[\d+\] ?/gm, '');
+        assert.equal(read(path.join(root, 'network.txt')), 'LAN Manager 2.1\r\n');
+        assert.match(read(path.join(root, 'options.txt')), /disablelfn/i, streams);
+        assert.match(streams, /report started\s+no rows\s+reading input\s+report ended/i);
+        assert.match(consoleText, />echo %project%\s+DOSWORK\s+.*>command\b/i);
+        assert.equal(consoleText.split(banner).length, 3);
+        assert.equal(consoleText.match(/>exit\b/gi)?.length, 1);
+        return;
+    }
     const profile = path.join(root, 'pages.pif');
     const startup = path.join(root, 'pages.nt');
     fs.copyFileSync(path.join(bin, 'AUTOEXEC.NT'), startup);
@@ -226,7 +238,7 @@ export async function runShellSession(root, bin, observer, out, retire) {
     fs.copyFileSync(path.join(repo, 'assets/release/NLSSET.COM'), path.join(root, 'NLSSET.COM'));
     fs.copyFileSync(path.join(repo, 'assets/test/DBCS.COM'), path.join(root, 'DBCS.COM'));
     const guestName = '\xd6\xd0\xce\xc4.dat'; // 中文.dat in CP936
-    script('locale.bat', [
+    script(root, 'locale.bat', [
         'share.exe', 'if errorlevel 1 goto end', 'echo share>locale.ok',
         'nlsset 86 936', 'if errorlevel 1 goto end', 'echo 936>>locale.ok',
         'dbcs', 'if errorlevel 1 goto end', 'echo dbcs>>locale.ok',
@@ -240,7 +252,7 @@ export async function runShellSession(root, bin, observer, out, retire) {
         '--program', path.join(bin, 'COMMAND.COM'), '--directory', root, '--arguments', '',
         '--config', path.join(bin, 'CONFIG.NT'), '--autoexec', startup,
         '--w386-max-ems', '4096', '--w386-max-xms', '8192', '--close-on-exit']);
-    const windowText = await session('window', ['missing', 'ver'], 1);
+    const windowText = await session(['missing', 'ver']);
     assert.match(windowText, />missing\s+'missing' is not recognized as an internal or external command[^]*>ver\s+Microsoft Windows \[Version/i);
     assert.equal(windowText.match(/is not recognized/gi)?.length, 1);
     const locale = path.join(root, 'locale.ok');
@@ -250,8 +262,13 @@ export async function runShellSession(root, bin, observer, out, retire) {
     assert(fs.readFileSync(path.join(root, '╓╨╬─.DAT')).equals(source));
     assert.equal(fs.readFileSync(path.join(root, 'name.lst'), 'latin1'), guestName.slice(0, 4) + '.DAT\r\n');
     assert(fs.readFileSync(path.join(root, 'result.dat')).equals(source));
+}
 
-    script('memory.cmd', [
+export async function runNative(root, bin, observer, out, retire) {
+    const launcher = path.join(bin, 'run16.exe');
+    const env = shellEnvironment(bin);
+    const banner = verifiedGuestCommandBanner(path.join(bin, 'COMMAND.COM'));
+    script(root, 'memory.cmd', [
         'echo before-%PROCESSOR_ARCHITECTURE%',
         'mem.exe',
         'if errorlevel 1 exit /b 1',
