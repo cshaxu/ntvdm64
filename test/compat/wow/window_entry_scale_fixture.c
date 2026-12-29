@@ -3,6 +3,7 @@
 #include <windows.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include "wow_window_procedure_entry.h"
 #define WOW_WINDOW_PROC_TAG 0xc0000000u
 static volatile LONG compat_wow_test_operations, compat_wow_test_allocations, compat_wow_test_protections, compat_wow_test_flushes, compat_wow_test_committed;
@@ -85,14 +86,14 @@ static DWORD WINAPI compat_wow_test_concurrent(void *unused)
     }
     return 0;
 }
-int __cdecl main(int argc, char **argv)
+static int compat_wow_test_vector(ULONG count, int step, BOOL next)
 {
     ULONG i, round;
     HANDLE threads[8];
     LARGE_INTEGER frequency, start, end;
     wow_window_dispatch_target target={WOW_WINDOW_PROC_TAG,compat_wow_test_callback,TRUE}, decoded;
-    if (argc >= 3) {
-        if (argc == 4) {
+    if (step) {
+        if (next) {
             for (i=0;i<256;++i) {
                 target.procedure=WOW_WINDOW_PROC_TAG|i;
                 if (!wow_window_entry_for_guest(&target)) return 13;
@@ -101,12 +102,12 @@ int __cdecl main(int argc, char **argv)
         }
         LONG before=compat_wow_test_committed;
         compat_wow_page *prior=compat_wow_pages;
-        compat_wow_test_fail_at=compat_wow_test_operations+atoi(argv[2]);
+        compat_wow_test_fail_at=compat_wow_test_operations+step;
         if (wow_window_entry_for_guest(&target) || GetLastError()!=ERROR_NOT_ENOUGH_MEMORY) return 3;
         if (compat_wow_test_operations!=compat_wow_test_fail_at || compat_wow_test_committed!=before || compat_wow_pages!=prior) return 17;
         compat_wow_test_fail_at=0;
     }
-    compat_wow_test_targets=argc>1 ? (ULONG)atoi(argv[1]) : 1024;
+    compat_wow_test_targets=count;
     if (!compat_wow_test_targets || compat_wow_test_targets>1024) return 4;
     QueryPerformanceFrequency(&frequency); QueryPerformanceCounter(&start);
     /* Concurrent creation exercises the miss/deduplication path too. */
@@ -141,6 +142,39 @@ int __cdecl main(int argc, char **argv)
         QueryPerformanceCounter(&end);
         printf("QUERY count=%lu round=%lu pairs=20000 us=%.3f\n",compat_wow_test_targets,round,
             1e6*(double)(end.QuadPart-start.QuadPart)/(double)frequency.QuadPart);
+    }
+    return 0;
+}
+int __cdecl main(int argc, char **argv)
+{
+    LARGE_INTEGER frequency, start, end;
+    ULONG count=argc>1 ? (ULONG)atoi(argv[1]) : 1024;
+    if (argc<4 || strcmp(argv[2],"--batch"))
+        return compat_wow_test_vector(count,argc>=3 ? atoi(argv[2]) : 0,argc==4);
+    QueryPerformanceFrequency(&frequency);
+    for (int i=3;i<argc;++i) {
+        BOOL next=!strncmp(argv[i],"next-",5);
+        if (!next && strncmp(argv[i],"first-",6)) return 4;
+        const char *step=argv[i]+(next ? 5 : 6);
+        if (*step<'1' || *step>'4' || step[1]) return 4;
+        QueryPerformanceCounter(&start);
+        int result=compat_wow_test_vector(count,*step-'0',next);
+        if (result) return result;
+        /* All eight callers have joined. Drop every reference before freeing their pages. */
+        compat_wow_test_saved_entry=NULL;
+        ZeroMemory(compat_wow_test_procedures,sizeof(compat_wow_test_procedures));
+        ZeroMemory(compat_wow_cache,sizeof(compat_wow_cache));
+        while (compat_wow_pages) {
+            compat_wow_page *page=compat_wow_pages;
+            compat_wow_pages=page->older;
+            if (!compat_wow_test_release_code(page->base,0,MEM_RELEASE) ||
+                !HeapFree(GetProcessHeap(),0,page)) return 18;
+        }
+        if (compat_wow_test_committed) return 19;
+        compat_wow_test_operations=compat_wow_test_allocations=0;
+        compat_wow_test_protections=compat_wow_test_flushes=0;
+        QueryPerformanceCounter(&end);
+        printf("VECTOR %s us=%.0f\n",argv[i],1e6*(double)(end.QuadPart-start.QuadPart)/(double)frequency.QuadPart);
     }
     return 0;
 }

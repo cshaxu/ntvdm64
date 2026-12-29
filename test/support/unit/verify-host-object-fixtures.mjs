@@ -234,8 +234,10 @@ const profiles = {
             const selected = new Map(cases.map(item => [item.name, item]));
             return [cases[0], ...serviceScenarioGroups.map(group => {
                 if (!Array.isArray(group)) return selected.get(group);
+                const modes = [...new Set(group.flatMap(name => selected.get(name).args()))];
                 return {
-                    ...selected.get(group[0]), args: () => ['--batch', ...group.map(name => '--' + name)],
+                    ...selected.get(group[0]),
+                    args: () => modes.length === 1 ? modes : ['--batch', ...modes],
                     measurements(output) {
                         const rows = [...output.matchAll(/^scenario=--(\S+) ms=(\d+)\r?$/gm)];
                         assert.equal(rows.length, group.length);
@@ -255,7 +257,8 @@ const profiles = {
                 { source: 'test/ntsrv-exe/service/worker_wait_test.c' }),
             ...serviceFixtureCases.map(name => one('basesrv-service-reservation-test', [/\bPASS\b/], {
                 name, source: 'test/ntsrv-exe/service/base_service_reservation_test.c',
-                args: () => name === 'default' ? [] : ['--' + name]
+                args: () => name === 'default' ? [] :
+                    ['--' + (name === 'wow-start-late-query' ? 'frontend-wait' : name)]
             }))
         ]
     },

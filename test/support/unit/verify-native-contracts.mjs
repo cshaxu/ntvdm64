@@ -336,6 +336,24 @@ const profiles = {
     'wow-lifecycle-window-borrow': {
         component: 'compat', testKind: 'unit', cache: 'msvc-x86-release/wow32', inOutput: true, timeout: 60000,
         prerequisites: [{graph: 'worker', target: 'wow-lifecycle-real-inputs'}],
+        executions(cases) {
+            const entries = cases.filter(item => item.image === 'wow-window-entry-scale');
+            if (entries.length < 2) return cases;
+            return [{
+                image: entries[0].image, args: [entries[0].args[0], '--batch', ...entries.map(item => item.name)],
+                measurements(witness) {
+                    const rows = [...witness.matchAll(/^VECTOR (\S+) us=(\d+)\r?$/gm)];
+                    assert.equal(rows.length, entries.length);
+                    let cursor = 0;
+                    return rows.map((row, i) => {
+                        assert.equal(row[1], entries[i].name);
+                        assert.match(witness.slice(cursor, row.index), entries[i].marker);
+                        cursor = row.index + row[0].length;
+                        return {case: row[1], elapsedMs: Number(row[2]) / 1000};
+                    });
+                }
+            }, ...cases.filter(item => item.image !== entries[0].image)];
+        },
         cases: [
             ...['first', 'next'].flatMap(page => [1, 2, 3, 4].map(step => ({
                 image: 'wow-window-entry-scale', name: page + '-' + step,

@@ -47,6 +47,26 @@ static DWORD ntsrv_exe_test_take_native_fixture(ntsrv_exe_base_connection *conne
 
 #define NTSRV_EXE_TEST_CHECK(value) do { if (!(value)) { fprintf(stderr,"FAIL %d\\n",__LINE__);return 1; } } while (0)
 
+/* A signalled process does not imply completion of its registered wait.
+ * The worker exit callback removes the watch and wakes frontend_changed
+ * under this lock. Join one worker or drain all watches before shutdown. */
+static BOOL ntsrv_exe_test_wait_retirement(ntsrv_exe_base_service *service,DWORD generation)
+{
+    ULONGLONG deadline=GetTickCount64()+5000;
+    BOOL retired;
+    EnterCriticalSection(&service->lock);
+    for(;;) {
+        retired=generation ? !ntsrv_exe_service_find_worker_watch(service,generation)
+                           : IsListEmpty(&service->worker_watches);
+        ULONGLONG now=GetTickCount64();
+        if(retired || now>=deadline)break;
+        if(!SleepConditionVariableCS(&service->frontend_changed,&service->lock,(DWORD)(deadline-now))
+            && GetLastError()!=ERROR_TIMEOUT)break;
+    }
+    LeaveCriticalSection(&service->lock);
+    return retired;
+}
+
 /* This in-process fixture is the trusted service producer, not an RPC client.
  * Seed the same exact-object admission used by StartFrontend. Keep real
  * ungranted registration coverage in the broker bootstrap RPC fixture. */
@@ -623,7 +643,7 @@ static int ntsrv_exe_test_detached_reservation(ntsrv_exe_base_service *service,H
         puts("PASS new-Console original process completion authorizes only the registered live worker");
     }
     NTSRV_EXE_TEST_CHECK(ntsrv_exe_base_service_disconnect(connection)==ERROR_SUCCESS);
-    { DWORD deadline=GetTickCount()+5000;while(!ntsrv_exe_base_service_is_empty(service) && (LONG)(deadline-GetTickCount())>0)Sleep(10); }
+    NTSRV_EXE_TEST_CHECK(ntsrv_exe_test_wait_retirement(service,0));
     NTSRV_EXE_TEST_CHECK(ntsrv_exe_base_service_is_empty(service));
     return 0;
 }
@@ -1130,6 +1150,8 @@ static DWORD ntsrv_exe_test_snapshot_worker(ntsrv_exe_base_service *service,uint
 }
 static int ntsrv_exe_test_scenario(int argc,char **argv)
 {
+    BOOL waiting_frontend=argc==2 && !strcmp(argv[1],"--frontend-wait");
+    ULONGLONG phase=GetTickCount64();
     uint64_t direct;
     ntsrv_exe_base_service *service=NULL;
     ntsrv_exe_base_connection *launcher=NULL,*worker=NULL,*later=NULL,*wowWorker=NULL;
@@ -1222,7 +1244,7 @@ static int ntsrv_exe_test_scenario(int argc,char **argv)
             "--completed-worker-exit",
             "--unfinished-worker-exit",
             "--management-terminate","--launcher-exit-survival","--launcher-disconnect-survival",
-            "--completion-rundown-race","--wow-start-late-query",
+            "--completion-rundown-race",
             "--console-identity"
         };
         size_t index;
@@ -1589,8 +1611,7 @@ static int ntsrv_exe_test_scenario(int argc,char **argv)
         NTSRV_EXE_TEST_CHECK(WaitForSingleObject(child.hProcess,5000)==WAIT_OBJECT_0);
         NTSRV_EXE_TEST_CHECK(!ntsrv_exe_base_service_disconnect(worker));worker=NULL;
         NTSRV_EXE_TEST_CHECK(!initial_root);
-        {DWORD deadline=GetTickCount()+5000;
-            while(!ntsrv_exe_base_service_is_empty(service) && (LONG)(deadline-GetTickCount())>0)Sleep(10);}
+        NTSRV_EXE_TEST_CHECK(ntsrv_exe_test_wait_retirement(service,0));
         NTSRV_EXE_TEST_CHECK(!ntsrv_exe_test_snapshot_worker(service,&managementEpoch,&workerInfo,&workerInfoCount));
         NTSRV_EXE_TEST_CHECK(!workerInfoCount && !DOSHead && !BaseSrvFindSharedWowBySequence(wowGeneration) && ntsrv_exe_base_service_is_empty(service));
         {
@@ -1753,8 +1774,7 @@ static int ntsrv_exe_test_scenario(int argc,char **argv)
         NTSRV_EXE_TEST_CHECK(WaitForSingleObject(child.hProcess,0)==WAIT_TIMEOUT);
         NTSRV_EXE_TEST_CHECK(TerminateProcess(child.hProcess,0) && WaitForSingleObject(child.hProcess,5000)==WAIT_OBJECT_0);
         NTSRV_EXE_TEST_CHECK(TerminateProcess(laterChild.hProcess,0) && WaitForSingleObject(laterChild.hProcess,5000)==WAIT_OBJECT_0);
-        {DWORD deadline=GetTickCount()+5000;
-            while(!ntsrv_exe_base_service_is_empty(service) && (LONG)(deadline-GetTickCount())>0)Sleep(10);}
+        NTSRV_EXE_TEST_CHECK(ntsrv_exe_test_wait_retirement(service,0));
         NTSRV_EXE_TEST_CHECK(ntsrv_exe_base_service_is_empty(service) && ntsrv_exe_base_service_stop(service));
         CloseHandle(laterChild.hProcess);CloseHandle(laterChild.hThread);
         CloseHandle(child.hProcess);CloseHandle(self);CloseHandle(capability);CloseHandle(wrong);CloseHandle(expected);
@@ -2574,8 +2594,7 @@ static int ntsrv_exe_test_scenario(int argc,char **argv)
         CloseHandle(laterChild.hThread);CloseHandle(laterChild.hProcess);
         CloseHandle(child.hThread);CloseHandle(child.hProcess);CloseHandle(self);
         /* Process signalling precedes completion of its registered rundown. */
-        { ULONGLONG deadline=GetTickCount64()+5000;
-          while (!ntsrv_exe_base_service_is_empty(service) && GetTickCount64()<deadline) Sleep(1); }
+        NTSRV_EXE_TEST_CHECK(ntsrv_exe_test_wait_retirement(service,0));
         NTSRV_EXE_TEST_CHECK(ntsrv_exe_base_service_is_empty(service));
         NTSRV_EXE_TEST_CHECK(ntsrv_exe_base_service_stop(service));
         NTSRV_EXE_TEST_CHECK(wake==WAIT_OBJECT_0);
@@ -2608,7 +2627,6 @@ static int ntsrv_exe_test_scenario(int argc,char **argv)
         common_base_srv_release_get_command(&getAnswer);
         NTSRV_EXE_TEST_CHECK(WaitForSingleObject(laterParentEvent,0)==WAIT_OBJECT_0);
         if (workerLoss) {
-            ULONGLONG deadline=GetTickCount64()+5000;
             if (workerExit) {
                 BOOL closeWait=FALSE;
                 NTSRV_EXE_TEST_CHECK(!ntsrv_exe_base_service_exit(worker,child.dwProcessId,workerGeneration,FALSE,0,&closeWait));
@@ -2619,11 +2637,11 @@ static int ntsrv_exe_test_scenario(int argc,char **argv)
             }
             NTSRV_EXE_TEST_CHECK(TerminateProcess(child.hProcess,91));
             NTSRV_EXE_TEST_CHECK(WaitForSingleObject(child.hProcess,5000)==WAIT_OBJECT_0);
-            do {
+            (void)BaseSrvDOSWorkerWaitPending(console,&recordExists);
+            if(recordExists) {
+                NTSRV_EXE_TEST_CHECK(ntsrv_exe_test_wait_retirement(service,workerGeneration));
                 (void)BaseSrvDOSWorkerWaitPending(console,&recordExists);
-                if (!recordExists) break;
-                Sleep(1);
-            } while (GetTickCount64()<deadline);
+            }
             NTSRV_EXE_TEST_CHECK(!recordExists);
             /* A different receipt must not consume the completed reply. */
             NTSRV_EXE_TEST_CHECK(ntsrv_exe_base_service_exit_code(later,laterChild.dwProcessId,laterGeneration,
@@ -2669,8 +2687,7 @@ static int ntsrv_exe_test_scenario(int argc,char **argv)
         NTSRV_EXE_TEST_CHECK(ntsrv_exe_base_service_disconnect(launcher)==ERROR_SUCCESS);launcher=NULL;
         CloseHandle(laterChild.hThread);CloseHandle(laterChild.hProcess);
         CloseHandle(child.hThread);CloseHandle(child.hProcess);CloseHandle(self);
-        { ULONGLONG deadline=GetTickCount64()+5000;
-          while (!ntsrv_exe_base_service_is_empty(service) && GetTickCount64()<deadline) Sleep(1); }
+        NTSRV_EXE_TEST_CHECK(ntsrv_exe_test_wait_retirement(service,0));
         NTSRV_EXE_TEST_CHECK(ntsrv_exe_base_service_is_empty(service));
         NTSRV_EXE_TEST_CHECK(ntsrv_exe_base_service_stop(service));
         if (workerLoss) {
@@ -2781,10 +2798,7 @@ static int ntsrv_exe_test_scenario(int argc,char **argv)
         TerminateProcess(laterChild.hProcess,0);WaitForSingleObject(laterChild.hProcess,5000);
         CloseHandle(laterChild.hThread);CloseHandle(laterChild.hProcess);
         CloseHandle(child.hThread);CloseHandle(child.hProcess);CloseHandle(self);
-        /* Task completion now precedes fixture-induced worker termination.
-         * Process signalling alone does not join the broker exit callback. */
-        { ULONGLONG deadline=GetTickCount64()+5000;
-          while (!ntsrv_exe_base_service_is_empty(service) && GetTickCount64()<deadline) Sleep(1); }
+        NTSRV_EXE_TEST_CHECK(ntsrv_exe_test_wait_retirement(service,0));
         NTSRV_EXE_TEST_CHECK(ntsrv_exe_base_service_is_empty(service));
         NTSRV_EXE_TEST_CHECK(ntsrv_exe_base_service_stop(service));
         if (race) puts("PASS: competing original task completion and launcher rundown preserve completion event and live worker");
@@ -2823,6 +2837,12 @@ static int ntsrv_exe_test_scenario(int argc,char **argv)
     TerminateProcess(laterChild.hProcess,0);WaitForSingleObject(laterChild.hProcess,INFINITE);
     CloseHandle(laterChild.hThread);CloseHandle(laterChild.hProcess);laterChild.hThread=laterChild.hProcess=NULL;
 
+    /* The waiting frontend already reaches WOW without a prior startup
+     * query. Keep the two witnesses separate in this one live service. */
+    if(waiting_frontend) {
+        printf("scenario=--frontend-wait ms=%llu\n",GetTickCount64()-phase);
+        phase=GetTickCount64();
+    }
     /* The worker learns WOW from its launcher reservation.  This retains the
      * original -1 Console sentinel for sequence publication and ExitVDM;
      * it is not inferred from a worker-supplied request bit. */
@@ -3128,7 +3148,7 @@ static int ntsrv_exe_test_scenario(int argc,char **argv)
     NTSRV_EXE_TEST_CHECK(ntsrv_exe_base_service_release_reservation(launcher,GetCurrentProcessId(),launcherGeneration,wowReservation)==ERROR_SUCCESS);
     TerminateProcess(wowChild.hProcess,0);WaitForSingleObject(wowChild.hProcess,INFINITE);
     CloseHandle(wowChild.hThread);CloseHandle(wowChild.hProcess);wowChild.hThread=wowChild.hProcess=NULL;
-    Sleep(100);
+    NTSRV_EXE_TEST_CHECK(ntsrv_exe_test_wait_retirement(service,wowGeneration));
     /* Launcher dies after Check/Prepare but before worker Connect. Exercise
      * the same Disconnect entry used by real RPC rundown, including original
      * UndoCreation and termination of the still-suspended, unclaimed child. */
@@ -3153,6 +3173,7 @@ static int ntsrv_exe_test_scenario(int argc,char **argv)
     if (laterChild.hThread) CloseHandle(laterChild.hThread);
     if (laterChild.hProcess) CloseHandle(laterChild.hProcess);
     puts("PASS: original Check/Update/Get/ExitVDM lifecycle completes through authenticated worker binding");
+    if(waiting_frontend)printf("scenario=--wow-start-late-query ms=%llu\n",GetTickCount64()-phase);
     return 0;
 }
 

@@ -223,7 +223,7 @@ cleanup:
     if(target.hProcess){TerminateProcess(target.hProcess,ERROR_CANCELLED);WaitForSingleObject(target.hProcess,5000);}
     if(service){EnterCriticalSection(&service->lock);ntsrv_exe_service_prune_gui_records(service);LeaveCriticalSection(&service->lock);}
     if(worker)ntsrv_exe_base_service_disconnect(worker);
-    if(service)ntsrv_exe_base_service_stop(service);
+    if(service && !ntsrv_exe_base_service_stop(service))result=1;
     if(receipt)CloseHandle(receipt);
     if(target.hThread)CloseHandle(target.hThread);if(target.hProcess)CloseHandle(target.hProcess);
     if(carrier.hProcess){TerminateProcess(carrier.hProcess,ERROR_CANCELLED);WaitForSingleObject(carrier.hProcess,5000);}
@@ -708,7 +708,7 @@ cleanup:
         }
     }
     if(root)ntsrv_exe_base_service_disconnect(root);
-    if(service)ntsrv_exe_base_service_stop(service);
+    if(service && !ntsrv_exe_base_service_stop(service))result=1;
     if(!result)puts("PASS broker I/O authority: acquisition cannot evict; admitted handoff waits for both close acknowledgements; parent cannot reacquire without resume grant");
     return result;
 #undef NTSRV_EXE_TEST_IO_CHECK

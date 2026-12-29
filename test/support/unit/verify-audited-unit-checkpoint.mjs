@@ -179,6 +179,14 @@ async function runUnitCheckpoint(OutputRoot, reserve, write, limit) {
             status.runs = status.selected - status.reused;
             status.processes = report.processes;
             status.byCatalog = report.byCatalog;
+            if (lane === host && process.env.NTVDM_TRACE_ENTRY) {
+                const groups = Map.groupBy(report.cases, row => row.profile ?? row.suite);
+                const nativeCases = Array.from(groups, ([name, rows]) => ({
+                    name, count: rows.length, ms: Math.round(sum(rows, row => row.elapsedMs + (row.checkMs ?? 0)))
+                })).sort((a, b) => b.ms - a.ms);
+                log(JSON.stringify({nativeCases, graphs: report.builds.map(({architecture, graph, elapsedMs}) =>
+                    [architecture, graph, elapsedMs])}));
+            }
             status.rejections = report.rejections;
             status.slotUsage = report.slotUsage;
             status.cpuProfile = lane === host ? cpuProfile : lane.cpuProfile ?? 'shared';
