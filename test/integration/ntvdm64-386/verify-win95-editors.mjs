@@ -188,6 +188,14 @@ async function bootEditors(stage,binary) {
             const ready=fs.readFileSync(patch('READY.BIN'));
             assert(ready.readUInt32LE(4)&8,'Expected enhanced mode');
             assert(ready.readUInt16LE(8),'Missing desktop window');
+            if(version==='95'&&process.env.NTVDM_TEST_PCM_TRACE==='1'){
+                const phases=fs.readFileSync(patch('VMEXIT.BIN'));
+                assert.equal(phases.length,120);
+                for(let i=0;i<10;i++){
+                    assert.equal(phases.readUInt16LE(12*i),i+1);
+                    assert.notEqual(phases.readUInt16LE(12*i+8),0xffff);
+                }
+            }
             verify(true);
             if(version==='95')verifyWin95Files(patch(''),path.join(c,'LFN'),task);
             if(mciAudio)verifyEditorAudio(soundCases);
@@ -215,6 +223,21 @@ async function bootEditors(stage,binary) {
     }
 }
 
+function queueEvidence(stage) {
+    if(version!=='95'||process.env.NTVDM_TEST_PCM_TRACE!=='1')return process.env;
+    const exe=path.join(repo,'build/.ninja/msvc-x86-release/worker/ntvdm.exe');
+    const map=read(exe+'.map');
+    const base=parseInt(map.match(/Preferred load address is ([\da-f]+)/i)[1],16);
+    const offsets=new Map(Array.from(map.matchAll(/^ \w+:\w+\s+_(\w+)\s+([\da-f]+)\s/gmi),
+        ([,name,address])=>[name,parseInt(address,16)-base]));
+    const names=['DspTransferSize','StartingDmaAddr','VirtualIca','SbInterrupt','DspTransferBuffer','WaveFormat','bDspPaused'];
+    assert.equal(hashFile(exe),hashFile(path.join(stage,'system32/ntvdm.exe')));
+    for(const [i,key] of ['DspTransferQueued','DspPcm','DspTransferStatus'].entries())
+        assert.equal(offsets.get(key)-offsets.get('DspTransferSize'),[4,8,32][i]);
+    const rvas=names.map(name=>offsets.get(name).toString(16)).join(' ');
+    return {...process.env,NTVDM_TEST_PCM_RVAS:rvas};
+}
+
 async function captureStartup(stage, signal) {
     let pid;
     for(let i=0;i<120&&!pid;i++){
@@ -223,14 +246,17 @@ async function captureStartup(stage, signal) {
     }
     assert(pid,'No private audio worker');
     const result=await runOwned(endpoint,[log('audio-ready.txt'),pid,'--startup'],{
-        stdout:log('levels.log'),stderr:log('levels.err'),timeout:180000,signal
+        env:queueEvidence(stage),stdout:log('levels.log'),stderr:log('levels.err'),timeout:180000,signal
     });
     assert.equal(result.exit,0,'Startup waveform capture failed');
     const media=path.join(InstallSource,'WINDOWS/MEDIA/The Microsoft Sound.wav');
-    const levels=[...read(log('levels.log')).matchAll(/^rms ([\d.]+)/gm)].map(m=>Number(m[1]));
+    const captured=read(log('levels.log'));
+    const levels=[...captured.matchAll(/^rms ([\d.]+)/gm)].map(m=>Number(m[1]));
     const receipt=compareStartup(referenceLevels(fs.readFileSync(media)),levels);
     writeJson(log('continuity.json'),receipt);
     verifyStartup(receipt);
+    if(version==='95'&&process.env.NTVDM_TEST_PCM_TRACE==='1')
+        assert(/^queue \d+ \d+ /m.test(captured),'No worker PCM samples captured');
 }
 
 async function play(stage,binary,cwd,logos,win3) {

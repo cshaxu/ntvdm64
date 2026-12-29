@@ -2,28 +2,36 @@
 
 ## Current Work
 
-**Active: M0 T519 S12** Audit WOW and Win16 user journeys
+**Active: M0 T519 S13** Early Windows on NTDOS
 
 ## Active Packet
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T519 S12 P23, Ordinary |
+| Identifier Mode | Numeric T519 S13 P1, Ordinary |
 | Candidate Proposal | [Suites](../proposals/proposal-integration-suites-001.md) |
-| Admission And Approval | Owner approved continuous S11–S16. Requalify from L0, stopping at the earliest failing, over-budget or regressed tier. |
-| Objective | Consolidate WOW user scenarios, isolate native message controls in L0 and verify standalone and joint timing. |
-| Non-goals | No wholesale migration of host processes to L0 or L1, production edits beyond the size-neutral compat fix and preservation of the Win16 exit result on nested wait, reduced fault coverage or increased concurrency. |
-| Reference Baseline | S11 P70, 22.601 s L0 and 26.700 s L1 standalone. |
-| Files And ABI Surface | Test registry, fixtures, selectors, build graph, timing reports, NTSRV frontend restoration and rules. No product ABI changes. |
-| Applicable Rules | SoftPC Corpus, eight quality checks, scoped L0, four shared slots and private desktops. |
-| Verification | Compare discovered faults, retained assertions and prerequisites across standalone, combined and Large selections. |
-| Expected Markers | No independent Host tier. Every retained fault has a named owner. No duplicate launches or hidden setup. |
-| Asset Needs | Configured temp.ini root, unchanged package and guest inputs. |
-| Reporting Requirements | Per-group disposition, starts, builds, slot seconds, elapsed time and unresolved gaps. |
-| Stop Conditions | Track displaced coverage until reconciled. Do not qualify an incomplete tier or run retired owners. |
-| Exit Criteria | Startup within 4 s. Pure L0 within 25 s, L1 within 10 s and L2 within 20 s (target 12, stretch 10). Complete commands within 30 s for L0 and L1 and 25 s for L2. |
-| Original Owner Request | [Plan](../etc/operations/t519-integration-suites.md#s10-shared-host-coverage) |
-| Similar-Issue Sweep | Native references, excluded unit cases, nested fixture launches and shared delivery checks. |
+| Admission And Approval | Owner requested L3 review and a plan before implementation. |
+| Objective | Design independent Windows 1.01 and 2.03 journeys from ZIP to installed desktop and exit. |
+| Non-goals | No VDMBOOT, preinstalled baselines, product changes, concurrency increase or removal of distinct fault checks. |
+| Reference Baseline | S12 P24 Large L3 and S6 P14. |
+| Files And ABI Surface | Review setup, desktop harness and fixture graph. No ABI changes. |
+| Applicable Rules | SoftPC Corpus, eight quality rules, isolated desktops, four shared slots and dependency scheduling. |
+| Verification | Inspect Large receipts, real and simulated launches and L0 overlap. |
+| Expected Markers | Separate actual behavior from launcher simulations. Budget each independent start. |
+| Asset Needs | Existing ewin101 and ewin203 ZIPs, configured temp.ini root. |
+| Reporting Requirements | Per-version timings, duplication, proposed ownership, constraints and forecast. |
+| Stop Conditions | Present the plan before implementing P2. Stop at the first failed or regressed prefix. |
+| Exit Criteria | P1 delivers the plan. S13 requires all earlier limits and L3 complete within 120 s. |
+| Original Owner Request | [Plan](../etc/operations/t519-integration-suites.md#s13-early-windows-journeys) |
+| Similar-Issue Sweep | Compare both setup wrappers, real desktop entry, PIF flags, media integrity and controller lifetimes. |
+
+## S12 Closure Record
+
+[WOW evidence](../etc/evidence/t519-s12.md) reconciles 19 groups and the
+eight quality rules. P24 isolates task-loss DDE. Standalone L2 took
+19.713 s including 15.096 s active. The hot prefix took 53.673 s.
+Reviewed Win95 retry passed. Large covers 21 groups including 20 prior
+passes. Both intermittent observations are tracked in [TODO](TODO.md).
 
 ## S11 Closure Record
 

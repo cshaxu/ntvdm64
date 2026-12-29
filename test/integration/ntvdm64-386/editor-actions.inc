@@ -1,6 +1,20 @@
 %ifndef FIRST_DOS_BEFORE_SECOND
 %define FIRST_DOS_BEFORE_SECOND 0
 %endif
+%macro exit_prompt 0
+%if EDITOR_WIN95_FILES
+call exit_sample                ; 1/5 COMMAND resumed the batch
+%endif
+mov si,events_exit-data
+call type_events
+%if EDITOR_WIN95_FILES
+call exit_sample                ; 3/7 frontend accepted Enter
+%endif
+call wait_gone
+%if EDITOR_WIN95_FILES
+call exit_sample                ; 4/8 HWND gone
+%endif
+%endmacro
 %macro close_native 1
 mov word [which-data],title_a-data
 call target_prompt
@@ -49,9 +63,7 @@ call production_wait
 %else
 call wait_complete
 %endif
-mov si,events_exit-data
-call type_events
-call wait_gone
+exit_prompt
 %endmacro
 %macro close_dos 1
 mov word [which-data],title_b-data
@@ -75,9 +87,7 @@ call production_wait
 %else
 call wait_complete
 %endif
-mov si,events_exit-data
-call type_events
-call wait_gone
+exit_prompt
 %endmacro
 %if EDITOR_BOOT9X
 ; These three installed desktops register Internat after Progman appears.
@@ -391,5 +401,7 @@ api 1,166
 cmp ax,32
 jb fatal
 mov ax,lfn_done-data
+call exit_sample                ; 9 LFNSMOKE launched
 call editor_receipt
+call exit_sample                ; 10 LFS.DON readable
 %endif

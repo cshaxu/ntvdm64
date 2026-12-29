@@ -206,10 +206,14 @@ async function exchange(run, bin, label) {
     }
 }
 
-async function messages(run, bin) {
+async function messages(run, bin, stage, retire) {
     for (const label of ['nonblock', 'cross', 'x86', 'x64', 'pending', 'lifetime', 'create'])
         await exchange(run, bin, label);
-    for (const label of ['dde', 'loss']) await exchange(run, bin, label);
+    await exchange(run, bin, 'dde');
+    // Queued INITIATE can leave a WOW initiator keyed by a recycled HWND16.
+    // Start the task-loss witness with an independent conversation table.
+    await retire();
+    await exchange(run, bin, 'loss');
     const image = '6D86DE3A979AB3F4EEAC37EBFD8F43B33F7DC80E50EDE7112903E41DA77FC95B';
     assert.equal(hashFile(DdemlImage).toUpperCase(), image);
     const variants = ['DDINIT', 'DDWORD', 'DDWORD-self'];
@@ -351,11 +355,11 @@ if (Case === 'controls') {
     nativePeers.push(path.join(cache, 'fixtures-x86-ole/guest-probes/shell/OLEHOST.DLL'));
     nativePeers.push(guest('shell/CARHOST.DLL'));
 }
-await withPhysicalRuntimeStage(PackageRoot, observer, async (stage, bin) => {
+await withPhysicalRuntimeStage(PackageRoot, observer, async (stage, bin, retire) => {
     if (Case === 'controls') assert.equal(hashFile(path.join(bin, 'WOW32.DLL')), hashFile(path.join(provider, 'wow32.dll')));
-    try { await cases[Case](session(stage, bin), bin, stage); }
+    try { await cases[Case](session(stage, bin), bin, stage, retire); }
     catch (error) {
         console.error('FAIL', Case, error.stack.replace(/\r?\n/g, ' ').slice(0,480));
         throw error;
     }
-}, { retireOwnedUsers: true, nativePeers });
+}, { retireOwnedUsers: true, serialRetirement: Case === 'messages', nativePeers });

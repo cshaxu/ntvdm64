@@ -87,6 +87,10 @@ pair_a db 'C:\A.END',0
 pair_b db 'C:\B.END',0
 %endif
 %if EDITOR_WIN95_FILES
+exit_path db W31_EDITOR_DEST,'\PATCH\VMEXIT.BIN',0
+exit_api dd 0
+exit_phase dw 0
+exit_samples times 10*12 db 0
 lfn_command db 'C:\LFN\LFNTEST.EXE /lfn-smoke',0
 lfn_done db 'C:\LFN\LFS.DON',0
 %endif

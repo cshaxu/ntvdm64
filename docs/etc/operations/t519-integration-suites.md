@@ -18,8 +18,8 @@ Only .ccache and .ninja persist in build. Never write test output to source inst
 | S9 | Closed by owner with [Win95 and timing defects](../evidence/t519-s9.md#p21-dependency-ready-dispatch). |
 | S10 | Closed. [Full L0](../evidence/t519-s10.md) including setup and cleanup within 30 s. Host assertions follow their real execution owners. |
 | S11 | Closed. L1 NTDOS applications and mixed host journeys within 30 s including startup and cleanup. |
-| S12 | L2 WOW and Win16 within 120 s. |
-| S13 | L3 Windows 1.01 and 2.03 installations on NTDOS within 120 s. |
+| S12 | Closed. L2 WOW and Win16 active within 20 s, complete within 25 s. [Large retry](../evidence/t519-s12.md#formal-win95-retry). |
+| S13 | P1 admitted. L3 Windows 1.01 and 2.03 installations on NTDOS within 120 s. |
 | S14 | L4 native DOS and Windows 3.x on VDMBOOT within 120 s. |
 | S15 | L5 Windows 95, 98 and Me on VDMBOOT within 240 s. Reconcile S9 failures. |
 | S16 | Reconcile coverage and actual dynamic Large within 360 s. Complete delivery. |
@@ -366,3 +366,45 @@ L0. L2 shares one runtime for message exchange and DDE and another for
 controls and callbacks. Media uses independent playback and provider
 leases. Keep the full timer-free observation before periodic delivery
 and a fresh local provider. Target 12 seconds of L2 execution, stretch 10.
+
+## S13 Early Windows journeys
+
+P1 is a read-only design review. NTDOS only. Use two independently
+selectable installation chains. The four current jobs are two real
+desktop chains and two setup contract runners. Never bootstrap the
+installed checks with preinstalled Windows. See S6 for earlier evidence.
+
+| Packet | Proposed outcome and evidence |
+| --- | --- |
+| P2 | Start with the user ZIP in assets/setups and one private temp.ini tree per version. Preserve archive identity, APPLY, reapply, UNAPPLY, backup and exact restoration. Compare inventories before sharing the patched copy. |
+| P3 | Fold matching setup contract checks into the real installation. Retain collision, upgrade, custom path, options and failure rollback. Map duplicated PIF utility flags to L0 only where identical. Preserve wrapper-specific invocation checks. |
+| P4 | Run PATCH/SETUP.CMD and the shipped SETVER path. Choose EGA option 6 for 1.01 and standard VGA for 2.03. Preserve version-specific exits, file checks, SETVER table and media independence. Measure original setup screen waits separately. |
+| P5 | Feed the installed WIN.CMD settings to real isolated launches. Verify the selected instance before use. Prove boot after removing media. Distinguish launcher argument evidence from running the actual wrapper end to end. |
+| P6 | On each normal desktop exercise keyboard and mouse File/Run, automatic PEHOOK16, two 32-bit receipts and one 64-bit receipt, NE activity, exit and cleanup. Reuse capture and input controllers while retaining fresh frames and acknowledgements. |
+| P7 | Start a fresh DOSONLY session per installation for startup-only CONFIG.NT. Verify denials, responsive desktop, no late receipts through exit and cleanup. Use event evidence and retain necessary observation intervals. |
+| P8 | Reconcile all original faults. Verify the prefix before qualifying L3 independently and jointly. Report complete time, active time, starts, slot seconds, quality review and remaining risks. |
+
+Starting budgets per version are four root RUN16 launches (SETUP,
+SETVER, normal, DOSONLY), one extraction and at most five observer
+processes. Explore three observers only if capture and input retain
+independent evidence. Children of PEHOOK16 count separately. Target
+one or fewer extra media copies and four inventories per version
+instead of two and six. Keep a separate copy if setup mutates its input.
+Share immutable tools through dependencies. No fixed dispatch order,
+new VM, VDMBOOT path or extra slots.
+
+P24a measured 48.604 s active and 86.392 slot seconds. Preparation
+and install, normal and denied were 34.082/6.733/6.856 for 1.01 and
+7.312/7.177/7.697 for 2.03. Historical setup analysis identifies
+03DAh polling during screen output as a cost inside original 1.01.
+Estimate 42–49 s active and 45–54 s complete, with a 50 s optimization
+goal and a 120 s limit. No claim of a 30 s installation. Timing labels
+include different preparation and cleanup boundaries.
+
+P24b confirms 48.337 s active and 83.924 slot seconds. For 1.01
+the three intervals were 33.790/6.784/6.781 s and for 2.03 they were
+6.384/7.299/7.544 s. The probe receipts count 1+25+17 and 1+26+24
+controller, capture and input launches. The latter two call execFileSync
+for every command. Retaining all 51 captures and 41 input commands
+while holding ten controllers across both chains could remove 84 starts.
+Exclude the four desktop launcher observers from this comparison.

@@ -16,6 +16,7 @@
 #include <stdio.h>
 #include <math.h>
 #include <string.h>
+#include "startup_queue.h"
 
 /* Diagnostic only: locate the dominant band without changing acceptance. */
 static void report_spectrum(const double *values, unsigned count, DWORD rate)
@@ -119,19 +120,26 @@ static HRESULT startup_levels(IAudioCaptureClient *capture, WAVEFORMATEX *format
     BYTE *data;
     double energy=0;
     BOOL active=FALSE;
+    UINT64 first=0;
+    LARGE_INTEGER frequency, readTime;
+    QueryPerformanceFrequency(&frequency);
+    printf("capture rate=%lu qpc_hz=%lld\n",format->nSamplesPerSec,frequency.QuadPart);
     while(GetTickCount64()<end) {
+        queue_sample();
+        UINT64 device=0, qpc=0;
+        UINT32 zeros=0;
         HRESULT hr=IAudioCaptureClient_GetNextPacketSize(capture,&packet);
         if(FAILED(hr)) return hr;
         if(!packet) { Sleep(4); continue; }
-        hr=IAudioCaptureClient_GetBuffer(capture,&data,&frames,&flags,NULL,NULL);
+        hr=IAudioCaptureClient_GetBuffer(capture,&data,&frames,&flags,&device,&qpc);
         if(FAILED(hr)) return hr;
-        if(active && (flags&AUDCLNT_BUFFERFLAGS_DATA_DISCONTINUITY)) {
-            IAudioCaptureClient_ReleaseBuffer(capture,frames);
-            return E_FAIL;
-        }
-        for(UINT32 i=0;i<frames;i++) {
-            double value=(flags&AUDCLNT_BUFFERFLAGS_SILENT)?0:
+        QueryPerformanceCounter(&readTime);
+        BOOL broken=active && (flags&AUDCLNT_BUFFERFLAGS_DATA_DISCONTINUITY);
+        BOOL silent=(flags&AUDCLNT_BUFFERFLAGS_SILENT)!=0;
+        for(UINT32 i=0;!broken && i<frames;i++) {
+            double value=silent?0:
                 sample(data+i*format->nBlockAlign,format->wBitsPerSample,floating);
+            if(!silent && value==0) ++zeros;
             energy+=value*value;
             if(++n==format->nSamplesPerSec/100) {
                 double rms=sqrt(energy/n);
@@ -143,7 +151,13 @@ static HRESULT startup_levels(IAudioCaptureClient *capture, WAVEFORMATEX *format
             }
         }
         hr=IAudioCaptureClient_ReleaseBuffer(capture,frames);
+        /* first indexes the same frame stream as the 10 ms RMS windows.
+         * Count real first-channel zeros separately from flagged silence. */
+        printf("packet first=%llu frames=%u device=%llu qpc100ns=%llu read=%lld flags=0x%lx zero=%u\n",
+               first,frames,device,qpc,readTime.QuadPart,flags,zeros);
+        if(broken) return E_FAIL;
         if(FAILED(hr)) return hr;
+        first+=frames;
         if(quiet>=100) return S_OK;
     }
     return HRESULT_FROM_WIN32(ERROR_TIMEOUT);
@@ -183,7 +197,8 @@ int wmain(int argc, wchar_t **argv)
         pid=wcstoul(argv[2],&end,10);
         if(!pid || *end) return 2;
     }
-    setvbuf(stdout,NULL,_IONBF,0);
+    if(startup) setvbuf(stdout,NULL,_IOFBF,65536);
+    else setvbuf(stdout,NULL,_IONBF,0);
     hr=CoInitializeEx(NULL,COINIT_MULTITHREADED);
     if(FAILED(hr)) goto done;
     initialized=TRUE;
@@ -232,7 +247,10 @@ int wmain(int argc, wchar_t **argv)
             format->nSamplesPerSec,format->nChannels,format->wBitsPerSample);
     fclose(ready); ready=NULL;
     if(startup) {
+        queue_open(pid);
         hr=startup_levels(capture,format,floating);
+        queue_close();
+        fflush(stdout);
         result=FAILED(hr);
         goto done;
     }

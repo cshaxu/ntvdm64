@@ -268,6 +268,12 @@ jae .edge
 cmp bp,0x1c0d
 je .edge
 .pair:
+%if EDITOR_WIN95_FILES
+cmp si,events_exit_end-data
+jne .pair_ready
+call exit_sample                ; 2/6 just before EXIT Enter
+.pair_ready:
+%endif
 mov [frontend_keys-data],bp
 mov bx,2
 call frontend_request_send_keys
@@ -363,6 +369,73 @@ cmp eax,[wanted_count-data]
 jb wait_complete
 jne fatal
 ret
+%if EDITOR_WIN95_FILES
+; Compare the two prompt lifetimes without waiting for VM retirement.
+; Each closed snapshot retains the valid prefix if a later stage stalls.
+exit_sample:
+pushad
+push es
+mov ax,[exit_phase-data]
+cmp ax,10
+jae fatal
+imul si,ax,12
+add si,exit_samples-data
+inc ax
+mov [exit_phase-data],ax
+mov [si],ax
+mov ax,[frontend_request-data]
+mov [si+2],ax
+mov bx,[which-data]
+mov ax,[bx]
+mov [si+4],ax
+api 2,60                       ; GetActiveWindow
+mov [si+6],ax
+push word [si+4]
+api 2,47                       ; IsWindow
+mov [si+10],ax
+mov word [si+8],-1
+push ds
+push si
+xor di,di
+mov es,di
+mov ax,0x1684
+mov bx,0x7f80
+int 0x2f
+pop si
+pop ds
+mov [exit_api-data],di
+mov [exit_api+2-data],es
+mov ax,es
+or ax,di
+jz .save
+mov ax,4                       ; MLTITASK retail live VM count
+push ds
+push si
+call far [exit_api-data]
+pop si
+pop ds
+jc .save
+mov [si+8],ax
+.save:
+pop es
+push ds
+push word exit_path-data
+push word 0
+api 1,83                       ; _lcreat
+cmp ax,-1
+je fatal
+push ax
+push ax
+push ds
+push word exit_samples-data
+push word 120
+api 1,86                       ; _lwrite
+cmp ax,120
+jne fatal
+api 1,81                       ; _lclose
+popad
+ret
+%endif
 wait_gone:
 api 1,29
 mov bx,[which-data]

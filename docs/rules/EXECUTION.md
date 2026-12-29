@@ -406,6 +406,19 @@ Never edit a receipt, pass a narrower selection or retry until green.
 Missing or changed inputs, incomplete reports and rollback conflicts
 require investigation before a new delivery.
 
+For a single outstanding Large gate, the owner may explicitly authorize
+a reviewed observation change confined to that gate. Use
+`tools/delivery.cmd retry RUN review-file` only after checking that
+passed gates retain their verified behavior. Supply the prior retry
+seal on line one, the sole failed gate on line two and each additional
+relative path and its lowercase SHA256 separated by one space on
+subsequent lines. The script requires all original inputs, the full
+gate roster and a verified rollback. It accepts only reviewed additions
+to the integration test input list and the two delivery retry scripts.
+Archive the original input list and review alongside the failed report.
+No production, ABI, assertion relaxation or cross-gate behavior change
+qualifies. The ordinary retry still requires identical inputs.
+
 Interactive tests must declare their actual environment capabilities in
 test/environment-requirements.json and the applicable entrypoint. Reuse the
 shared native observer preflight for private/input desktop access, real
