@@ -32,11 +32,12 @@ function cacheText(directory) {
     return fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
 }
 
-export async function buildUnitTargets(architecture, graph, targets, prefix, expectedFailures = false) {
+export async function buildUnitTargets(architecture, graph, targets, prefix, expectedFailures = false, slots) {
     assert(['x86', 'x64'].includes(architecture));
     assert(targets.length && targets.every(target => /^[a-zA-Z0-9_.-]+$/.test(target)));
     targets = [...new Set(targets)];
-    const env = await buildEnvironment(architecture);
+    const env = { ...await buildEnvironment(architecture) };
+    if (slots) env.CMAKE_BUILD_PARALLEL_LEVEL = String(slots);
     const executable = path.join(env.NTVDM_CMAKE_BIN, 'cmake.exe');
     const invoke = async (args, log = prefix, tool = executable) => {
         const capture = {};
@@ -88,7 +89,7 @@ export async function buildUnitTargets(architecture, graph, targets, prefix, exp
         prefix, ninja);
 }
 
-export async function buildUnitGroups(selections, output, receipts) {
+export async function buildUnitGroups(selections, output, receipts, workerReady) {
     const groups = new Map();
     for (const {architecture, graph, target} of selections) {
         const key = architecture + '-' + graph;
@@ -97,13 +98,22 @@ export async function buildUnitGroups(selections, output, receipts) {
     }
     let started = performance.now();
     await prepareBuildEnvironments([...groups.values()].map(group => group.architecture));
-    for (const [key, {architecture, graph, targets}] of groups) {
-        const result = await buildUnitTargets(architecture, graph, [...targets], path.join(output, key + '-build'));
+    // The other CPU reads only the primary worker manifest and its x86 images.
+    // Publish them as one dependency before unrelated frontend and WOW graphs.
+    async function build(key, slots) {
+        const {architecture, graph, targets} = groups.get(key);
+        const result = await buildUnitTargets(architecture, graph, [...targets], path.join(output, key + '-build'), false, slots);
         receipts.push({architecture, graph, targets: [...targets],
             elapsedMs: Math.round(performance.now() - started), ...result});
         assert.equal(result.exit, 0, 'Fixture build failed: ' + key);
         started = performance.now();
     }
+    if (groups.has('x86-worker')) {
+        await build('x86-worker');
+        groups.delete('x86-worker');
+    }
+    const granted = workerReady?.();
+    for (const key of groups.keys()) await build(key, granted?.());
 }
 
 export function verifyCpuCompileProfile(ninja, profile) {

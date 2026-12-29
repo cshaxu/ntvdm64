@@ -21,7 +21,7 @@ let shared = [];
 let discoveryMs = 0, executionStart;
 await prepareBuildEnvironments(architectures, Math.min(architectures.length, Number(Jobs)));
 const preparationMs = Math.round(performance.now() - started);
-const phaseMs = phase => phases.filter(row => row.phase === phase).reduce((sum, row) => sum + row.elapsedMs, 0);
+let buildMs = 0;
 
 function componentTimings() {
     const groups = new Map();
@@ -38,7 +38,7 @@ function componentTimings() {
 
 const record = () => writeJson(path.join(output, 'result.json'), {
     preparationMs,
-    buildMs: phaseMs('build'),
+    buildMs,
     discoveryMs,
     executionMs: executionStart === undefined ? 0 : Math.round(performance.now() - executionStart),
     elapsedMs: Math.round(performance.now() - started),
@@ -87,11 +87,26 @@ function testFault(name, command) {
     }
     return contract + ': native assertion failure, timeout or abnormal exit';
 }
-for (const architecture of architectures) {
-    const built = await run(architecture, 'build', prefix =>
-        buildUnitTargets(architecture, 'ctest', targets, prefix));
-    assert.equal(built, 0, 'CTest fixture build failed: ' + architecture);
+// Both graphs are independent. Keep one Ninja job per reserved slot and
+// drain both children before reporting a failure. Source sharing needs x86 first.
+async function eachArchitecture(task) {
+    if (Number(Jobs) === 1) {
+        const rows = [];
+        for (const arch of architectures) rows.push(await task(arch));
+        return rows;
+    }
+    const results = await Promise.allSettled(architectures.map(task));
+    const errors = results.filter(row => row.status === 'rejected').map(row => row.reason);
+    if (errors.length) throw new AggregateError(errors, 'CTest ' + task.name + ' failed');
+    return results.map(row => row.value);
 }
+const buildStart = performance.now();
+await eachArchitecture(async function build(architecture) {
+    const built = await run(architecture, 'build', prefix =>
+        buildUnitTargets(architecture, 'ctest', targets, prefix, false, 1));
+    assert.equal(built, 0, 'CTest fixture build failed: ' + architecture);
+});
+buildMs = Math.round(performance.now() - buildStart);
 process.send?.('built');
 async function discover(architecture) {
     const temp = path.join(output, architecture + '-tmp');
@@ -110,17 +125,8 @@ async function discover(architecture) {
     return {tree, cache, tests, architecture, temp, selection, registrations, parallel, serial,
         discovered: listing.tests.length};
 }
-// Independent trees use only the two slots already reserved by the parent.
-// Join both children even on failure. Source sharing requires x86 first.
 const discoveryStart = performance.now();
-if (Number(Jobs) === 1) {
-    for (const arch of architectures) plans.push(await discover(arch));
-} else {
-    const results = await Promise.allSettled(architectures.map(discover));
-    const errors = results.filter(row => row.status === 'rejected').map(row => row.reason);
-    if (errors.length) throw new AggregateError(errors, 'CTest discovery failed');
-    plans.push(...results.map(row => row.value));
-}
+plans.push(...await eachArchitecture(discover));
 shared = shareSourceChecks(...plans);
 const inputs = sourceProofInputs(plans[0], shared, cmake);
 const digest = inputs && proofKey('ctest-shared-source', {generator: 'Ninja', inputs},

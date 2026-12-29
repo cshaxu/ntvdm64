@@ -43,10 +43,10 @@ export function proofKey(domain, details, roots) {
             tools = fingerprint([process.execPath, cmake, ctest, ninja, import.meta.filename,
                 'temp.ini', 'test/support/fixture-process.mjs', 'test/support/unit/layers.mjs']);
         }
-        // The desktop name contains the launcher's PID. These checks never
-        // read UI state. Do not persist the values of environment variables.
+        // Per-launch identifiers and optional suite timing output do not
+        // affect these deterministic checks. Hash all other environment inputs.
         const env = Object.keys(process.env).sort().filter(name =>
-            !['NTVDM_SUITE_DESKTOP', 'CODEX_TOOL_CALL_ID', 'BROWSER_USE_ACCESS_EXECUTOR_ID'].includes(name))
+            !['NTVDM_TRACE_ENTRY', 'NTVDM_SUITE_DESKTOP', 'CODEX_TOOL_CALL_ID', 'BROWSER_USE_ACCESS_EXECUTOR_ID'].includes(name))
             .map(name => [name, process.env[name]]);
         const key = digest(JSON.stringify([domain, tools, process.arch, process.execArgv,
             process.cwd(), env, details, fingerprint(roots)]));

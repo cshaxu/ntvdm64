@@ -25,27 +25,28 @@ function account(job, phase) {
 }
 const preparationMs = Math.round(performance.now() - start);
 try {
-    await buildUnitGroups([...native.targets, ...host.targets], output, builds);
-    if (Suite === 'cpu-units') shareCpuUnits([native, host]);
     const scheduled = Suite === 'audited-units' && process.send;
+    const grants = new Map();
+    function workerReady() {
+        for (const name of ['host', 'independent', 'replay']) grants.set(name, Promise.withResolvers());
+        process.on('message', name => {
+            grants.get(name).resolve();
+            grants.delete(name);
+        });
+        process.send([...native.timings.selectedCases, ...host.timings.selectedCases]);
+        return () => 4 - grants.size;
+    }
+    await buildUnitGroups([...native.targets, ...host.targets], output, builds, scheduled ? workerReady : undefined);
+    if (Suite === 'cpu-units') shareCpuUnits([native, host]);
     async function run(name, job, schedule) {
         const begin = performance.now();
         await job.execute(undefined, schedule);
         executionMs[name] = Math.round(performance.now() - begin);
     }
     async function runCatalogs(submit) {
-        const grants = new Map();
         try {
-            if (scheduled) {
-                // Start with one lease. Each parent grant releases one hold.
-                for (const name of ['host', 'independent', 'replay']) {
-                    const grant = Promise.withResolvers();
-                    grants.set(name, grant);
-                    submit({priority: -1, run: () => grant.promise});
-                }
-                process.on('message', name => grants.get(name).resolve());
-                process.send([...native.timings.selectedCases, ...host.timings.selectedCases]);
-            }
+            // Grants can arrive during preparation. Never borrow a slot before its grant.
+            for (const grant of grants.values()) submit({priority: -1, run: () => grant.promise});
             const results = await Promise.allSettled([
                 run('host', host, submit), run('native', native, submit)
             ]);
