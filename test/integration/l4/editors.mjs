@@ -133,12 +133,24 @@ await runEditors({
                 {throwIfNoEntry:false});
             if (stat) report(file,stat.mtimeMs-start);
         }
+        const totals=new Map();
         let elapsed=0;
         for (const {buttons,requestGapMs,serviceMs} of events) {
+            const name=buttons===0x8000?'fullscreen':buttons===0x3007||buttons<0x2000?'mouse':
+                buttons>=0x4000?'keyboard':'frame';
+            const total=totals.get(name)??{count:0,service:0,gap:0};
+            total.count++;
+            total.service+=serviceMs;
+            if(elapsed)total.gap+=requestGapMs;
+            totals.set(name,total);
             elapsed+=requestGapMs;
             if (buttons>=0x3000 && buttons<=0x3003 || buttons===0x8000)
                 report('request '+buttons.toString(16),elapsed);
             elapsed+=serviceMs;
+        }
+        for(const [name,{count,service,gap}] of totals) {
+            report(name+' '+count+' service',service);
+            report(name+' '+count+' prior gap',gap);
         }
         report('last reply',elapsed);
         report('end',Date.now()-start);

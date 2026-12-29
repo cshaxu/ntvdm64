@@ -84,7 +84,11 @@ ret
 target_prompt:
 call find_prompt
 mov [active-data],ax
+%ifdef WIN_VERSION
+jmp ensure_editor_focus
+%else
 jmp activate_prompt
+%endif
 find_prompt:
 mov bx,[which-data]
 mov ax,[bx]
@@ -153,11 +157,16 @@ push word [active-data]
 api 2,45                        ; bring another task's window to the top
 push word [active-data]
 api 2,59
+%ifdef WIN_VERSION
+api 1,29                        ; yield to the recipient before checking focus
+jmp .check
+%endif
 .wait_active:
 call settle
 %if EDITOR_DISMISS
 call dismiss_welcome
 %endif
+.check:
 api 2,60                        ; do not claim delivery to an inactive prompt
 cmp ax,[active-data]
 %if EDITOR_BOOT9X
