@@ -109,12 +109,12 @@ function checkSessions(win, logs, addon) {
 export async function modes({ c, logs, boot, version, mode, addon }) {
     const disk = file => path.join(c, file);
     const win = file => disk('WINDOWS/' + file);
-    const mini = mode === 's-vga';
     const profiles = version === '31' && mode === 's';
     const paired = version === '30';
-    const selector = paired || mini ? 's' : mode;
-    if (mini) {
-        assert.equal(version, '31');
+    const selector = paired ? 's' : mode;
+    if (profiles) {
+        for (const name of ['SYSTEM', 'PROGMAN', 'WIN'])
+            fs.copyFileSync(win(name + '.INI'), win(name + '.ORG'), fs.constants.COPYFILE_EXCL);
         const vga = path.join(process.env.NTVDM_TEMP, 'fixtures/media/pwin32/VGA.DRV');
         assert.equal(hashFile(vga), '53312ED013BDA513C74E33659F4EE7D1B4F2B1CF1A06AED672432A8FBC4A820A');
         fs.copyFileSync(vga, win('SYSTEM/VGAMINI.DRV'), fs.constants.COPYFILE_EXCL);
@@ -139,21 +139,29 @@ export async function modes({ c, logs, boot, version, mode, addon }) {
             'del C:\\BOOT.BIN', 'copy PROGMAN.INI C:\\REAL.INI >nul',
             'echo REAL-EXIT', 'pause >nul');
     }
+    if (profiles) {
+        for (const name of ['MINI.BIN', 'MINIPIX.BIN', 'MINI.INI']) assert(!fs.existsSync(disk(name)));
+        batch.push('cd \\windows', 'win /s', 'cd \\windows', 'ren C:\\READY.BIN MINI.BIN',
+            'ren C:\\PIXELS.BIN MINIPIX.BIN', 'del C:\\BOOT.BIN', 'copy PROGMAN.INI C:\\MINI.INI >nul',
+            ...['SYSTEM', 'PROGMAN', 'WIN'].map(name => 'copy ' + name + '.ORG ' + name + '.INI >nul'),
+            'echo MINI-EXIT', 'pause >nul');
+    }
     batch.push('cd \\windows', 'win /' + selector, 'echo RETURNED>C:\\RETURN.TXT');
     if (profiles) batch.push('cd \\windows', ...restarts(win, addon));
     create(disk('RUN.BAT'), [...batch, 'C:\\END.COM', ''].join('\r\n'));
     await boot('desktop', async ui => {
         ui.send('run.bat\r');
-        if (paired) {
-            await runCheck(ui, version);
-            await ui.until('real mode exit', () => ui.screen().includes('REAL-EXIT'));
+        if (paired || profiles) {
+            await runCheck(ui, version, profiles);
+            const marker = paired ? 'REAL-EXIT' : 'MINI-EXIT';
+            await ui.until(marker, () => ui.screen().includes(marker));
             ui.send('\r');
         }
-        await runCheck(ui, version, mini);
+        await runCheck(ui, version);
     });
     assert.equal(text(disk('RETURN.TXT')).trim(), 'RETURNED');
     assert(!fs.existsSync(win('WIN386.SWP')));
-    for (const file of paired ? [disk('REAL.INI'), win('PROGMAN.INI')] : [win('PROGMAN.INI')]) {
+    for (const file of [win('PROGMAN.INI'), ...(paired ? [disk('REAL.INI')] : profiles ? [disk('MINI.INI')] : [])]) {
         const groups = text(file);
         assert(!groups.includes('\0'));
         assert.equal(groups.match(/^Group\d+=.*\.GRP\s*$/gim)?.length, paired ? 3 : 4);
@@ -162,8 +170,14 @@ export async function modes({ c, logs, boot, version, mode, addon }) {
     const ready = readReady(disk('READY.BIN'), selector);
     if (profiles) {
         assert.deepEqual(text(disk('M31CTX.TXT')).trim().split(/\r?\n/), ['M31CTX:PRESERVED-ALL-32BIT-GPRS', 'PASS']);
+        const mini = readReady(disk('MINI.BIN'), 's');
+        const miniLogs = path.join(logs, 'mini');
+        fs.mkdirSync(miniLogs);
+        verifyPixels(disk('MINIPIX.BIN'), miniLogs, 'standard-mini-vga', mini.flags);
+        writeJson(path.join(miniLogs, 'result.json'), mini);
+        for (const name of ['SYSTEM', 'WIN']) assert.equal(hashFile(win(name + '.INI')), hashFile(win(name + '.ORG')));
         checkSessions(win, logs, addon);
     }
-    if (version === '31') verifyPixels(disk('PIXELS.BIN'), logs, mini ? 'standard-mini-vga' : 'standard-installed', ready.flags);
+    if (version === '31') verifyPixels(disk('PIXELS.BIN'), logs, 'standard-installed', ready.flags);
     writeJson(path.join(logs, 'result.json'), { version, mode: paired ? selector : mode, ...ready });
 }

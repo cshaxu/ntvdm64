@@ -5,7 +5,7 @@ import { prepareImage } from './image.mjs';
 
 const systems = [
     {version:'30', modes:['r-s'], migration:'win30'},
-    {version:'31', modes:['s','s-vga'], migration:'registry'},
+    {version:'31', modes:['s'], migration:'registry'},
     {version:'32', modes:['s']}
 ];
 

@@ -142,7 +142,14 @@ export async function verifyEditorFullscreen({ probeRoot, frontend, desktop, pre
             await key(1,escape,1,0);
             await key(1,escape,0,0);
         }
-        if(seed)await frame('text','resumed'+round,seed);
+        if(win3 && seed) {
+            // The seed remains visible behind the open menu. Do not switch
+            // modes until Escape has returned control to the document.
+            const resumed=await frame('text','dismiss'+round,/Enter=Display Menu|Press ALT to activate menus/i);
+            if(/Enter=Display Menu/i.test(resumed)) await tap(1,escape);
+            const document=await frame('text','resumed'+round,/Press ALT to activate menus/i);
+            assert.match(document,seed);
+        } else if(seed)await frame('text','resumed'+round,seed);
         await chord();
         await frame('graphics','window'+round);
     }
