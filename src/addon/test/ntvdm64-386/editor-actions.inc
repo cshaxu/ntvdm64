@@ -113,7 +113,15 @@ mov ax,0x3004
 call mouse_input
 %endif
 %if EDITOR_WIN95_FILES || (EDITOR_CHECK_SCREEN && !EDITOR_BOOT9X)
-; On Windows 3.x File/Run has already exercised a separate DOS box.
+%ifdef EDITOR_PLAY_MCI
+; Run both MCI sequences in the same enhanced-mode session as the editors.
+push ds
+push word audio_task-data
+push word 0
+api 1,166
+cmp ax,32
+jb fatal
+%endif
 %assign i 0
 %rep 2
 push ds
@@ -398,6 +406,10 @@ close_native 2
 close_native 1
 close_dos 2
 %endif
+%endif
+%ifdef EDITOR_PLAY_MCI
+mov ax,audio_done-data
+call editor_receipt
 %endif
 
 %if EDITOR_WIN95_FILES

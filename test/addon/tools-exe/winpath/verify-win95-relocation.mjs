@@ -12,7 +12,8 @@ export async function winpath(argv, remaining) {
     const cases = [];
     async function call(name, args, success) {
         const { exit, stdout, stderr } = await invoke(tool, args);
-        assert.equal(exit === 0, success, 'Unexpected tool result: ' + name + '\n' + stdout + stderr);
+        const expected = success ? 0 : args[0] === 'discover' ? 2 : 1;
+        assert.equal(exit, expected, 'Unexpected tool result: ' + name + '\n' + stdout + stderr);
         cases.push({ name, exit });
         return stdout;
     }
@@ -20,10 +21,13 @@ export async function winpath(argv, remaining) {
     const text = ';!%&<>\r\n\r\npath=o:\\old\\SYSTEM\nother=O:\\OLDSUFFIX\r\n\xff\0o:\\OLD';
     fs.writeFileSync(input, text, 'latin1');
     await call('literal-text', ['replace-text', input, output, 'O:\\OLD', 'Q:\\LongerRoot'], true);
-    assert(fs.readFileSync(output).equals(Buffer.from(text.replace(/O:\\OLD/gi, 'Q:\\LongerRoot'), 'latin1')));
+    const expected = Buffer.from(text.replace(/O:\\OLD/gi, 'Q:\\LongerRoot'), 'latin1');
+    assert.deepEqual(fs.readFileSync(output), expected);
     const invalid = path.join(out, 'invalid-output');
     await call('missing-input', ['replace-text', path.join(out, 'missing'), invalid, 'O:\\OLD', 'Q:\\NEW'], false);
     assert(!fs.existsSync(invalid));
+    await call('preserve-output', ['replace-text', path.join(out, 'missing'), output, 'O:\\OLD', 'Q:\\NEW'], false);
+    assert.deepEqual(fs.readFileSync(output), expected);
     const fixture = path.join(out, 'win31');
     fs.mkdirSync(fixture);
     fs.writeFileSync(path.join(fixture, 'MAIN.GRP'), '');

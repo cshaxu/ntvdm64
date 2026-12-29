@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { buildFixture, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
 import { requirePrivateDesktop } from '../observation/runtime-package.mjs';
+import { verifyWin31Groups } from '../verify-win31-groups.mjs';
 import { freshGuestProbePath, prepareGuestProbeCopy, removeGuestProbeCopy } from '../prepare-guest-probe-copy.mjs';
 import { runGuestCommand, runPreparedWindowsDesktop } from '../run-prepared-windows-desktop.mjs';
 import { buildMouseTools, createWindowsMouseWitness, watchWindowsScheduling } from './windows-scheduling.mjs';
@@ -79,8 +80,7 @@ async function verifyInstall(install, task, multitask) {
     const hashes = managed.map(name => hashFile(path.join(install, name)));
     await runGuestCommand('select-guest-launch', [install, task, '31', '0', '1', 'install'], task, 'prepare.log');
     assert.deepEqual(managed.map(name => hashFile(path.join(install, name))), hashes, 'Profile changed an original guest image');
-    await checkedRun(process.execPath, [path.join(repo, 'test/integration/verify-win31-groups.mjs'),
-        '--suite', 'profile', '--install-root', install, '--build-root', log('program-groups')], log('program-groups.log'));
+    await verifyWin31Groups(install, release('GRP.EXE'), log('program-groups'), 120000);
     assert(!fs.existsSync(pif) && !fs.existsSync(patched('EXEC.TXT')), 'Prompt fixture already exists');
     const mouse = ['MREADY.BIN', 'MDOWN.BIN'];
 

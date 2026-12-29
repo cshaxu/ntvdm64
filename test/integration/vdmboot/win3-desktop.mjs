@@ -89,12 +89,15 @@ export async function observeWin3({phase,logs,observer,stage,getDesktop,action,d
             send(action);
             return pid;
         }
-        const totals=await withWindowInput(tools,pid,desktop,path.join(logs,phase+'-input'),sendInput=>
+        const totals=await withWindowInput(tools,pid,desktop,path.join(logs,phase+'-input'),(sendInput,readFrame)=>
             withObserverController(path.join(tools,'mouse-tools/surface.exe'),[pid,desktop,frame,'--batch'],async take=>{
                 capture=take;
                 input=windowRecords(sendInput);
                 await action({command,dialogue,screen,send,shot,tap,taps,input,type,until,shutdown,desktop,pid,call});
-                if(exercise)await exercise(pid,input);
+                if(exercise)await exercise(pid,input,async name=>{
+                    assert((await shot(name)).length,'Missing editor frame '+name);
+                    return path.join(logs,name+'.bmp');
+                },readFrame);
             }));
         console.log('Win3 observers',phase,{samples,...totals});
         return pid;
@@ -123,7 +126,7 @@ export default async function ({ c, logs, boot, mode, version, editor, addon }) 
         // The editor controller embeds the same W31C startup/ExitWindows contract.
         fs.copyFileSync(editor.image,at('CHECK.EXE'),fs.constants.COPYFILE_EXCL);
     } else {
-        const desktop = fs.readFileSync(path.join(repo,'build/.ninja/fixtures-x86/guest-probes/win31-matrix',
+        const desktop = fs.readFileSync(path.join(repo,'assets/test',
             version==='31'?'PATINV.EXE':'W31CHECK.EXE'));
         if (version === '30') desktop.writeUInt16LE(0x0300, desktop.readUInt32LE(0x3c)+0x3e);
         const fields = {BOOT_PATH:'C:\\BOOT.BIN',READY_PATH:'C:\\READY.BIN'};
@@ -142,7 +145,6 @@ export default async function ({ c, logs, boot, mode, version, editor, addon }) 
     }
     if (mode==='3') {
         fs.copyFileSync(path.join(repo,'assets/test/VX.COM'),at('VX.COM'));
-        fs.writeFileSync(at('TASK.BAT'),'@echo off\r\nC:\\VX.COM\r\nif errorlevel 1 goto fail\r\nver >C:\\BOX.TXT\r\n:fail\r\n',{flag:'wx'});
     }
     assert(!fs.existsSync(at('BOX.TXT')));
     // The visible console may still contain the prompt preceding WIN.
@@ -193,21 +195,13 @@ export default async function ({ c, logs, boot, mode, version, editor, addon }) 
                 const rgb=await frame(name+'dialog');
                 return mini ? rgb(300,160)===0 : rgb(310,112)===0xa4c8f0;
             });
-            if (name==='TASK.BAT' && version!=='31') return type('\\'+name);
             await type('\\'+name,false);
-            // ExitWindows or a 3.1 DOS box can remove the window before Enter-up.
+            // ExitWindows can remove the window before Enter-up.
             // The OK button acts on release, so the complete click is delivered.
             if (version==='30') await click(232,188);
             else if (version==='31') await click(423,144);
             else await click(465,152);
         };
-        if (mode==='3') {
-            await run('TASK.BAT');
-            await until('DOS box returned',async()=>{
-                const rgb=await frame('task');
-                return fs.existsSync(at('BOX.TXT')) && rgb(64,48)===0 && rgb(150,57)===0xa4c8f0;
-            },60000);
-        }
         await run('CHECK.EXE');
     });
     assert.equal(fs.readFileSync(at('RETURN.TXT'),'ascii').trim(),'RETURNED');

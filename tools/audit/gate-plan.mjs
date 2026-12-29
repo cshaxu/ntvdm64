@@ -94,7 +94,6 @@ export function fixturePlan({wants, only}, {fixtures}) {
     const x86 = targets('x86'), x64 = targets('x64');
     const covered = new Set();
     if (full) covered.add('worker-window-snapshot');
-    if (x86.includes('win3-modes')) covered.add('win3-pixel');
     if (x64.includes('private-mouse-tools')) covered.add('console-live-snapshot');
     x64.unshift(full ? 'observation-tools' : 'console-startup-observer');
     return {x86: x86.filter(t => !covered.has(t)), x64: x64.filter(t => !covered.has(t))};

@@ -83,6 +83,11 @@ cmp ax,bx
 jne fatal
 push word [file-data]
 api 1,81
+%ifdef WIN_VERSION
+; Let the native input endpoint service this request while the guest
+; dispatches messages. A late acknowledgement still blocks on a timer.
+api 1,29
+%endif
 jmp .read
 .wait:
 ; Poll for acknowledgement only. The sender yields after acceptance.

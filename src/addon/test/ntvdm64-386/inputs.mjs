@@ -1,6 +1,16 @@
 // Precompiled combinations shared by the fixture selector and the manual refresh.
 const install = "-DW31_INSTALL='" + '@'.repeat(100) + "'";
 const inputs = {
+    'W31CHECK.EXE': ['ntvdm64-386/win31_startup_contract.asm', '-Isrc/addon/test/ntvdm64-386/'],
+    'PROFILE.EXE': ['ntvdm64-386/win31_empty_profile_probe.asm', '-Isrc/addon/test/ntvdm64-386/'],
+    'DDE.EXE': ['ntvdm64-386/win31_progman_dde_probe.asm', '-Isrc/addon/test/ntvdm64-386/'],
+    'PATINV.EXE': ['ntvdm64-386/win31_patinvert_probe.asm', '-Isrc/addon/test/ntvdm64-386/'],
+    'GRID31.EXE': ['ntvdm64-386/win31-identity.asm', '-DCHAIN_EDITORS=1'],
+    'MIDIOK.EXE': ['ntvdm64-386/win31_startup_contract.asm',
+        install, '-DW31_MIDI_WARNING', '-Isrc/addon/test/ntvdm64-386/'],
+    'PLAY31.EXE': ['ntvdm64-386/win31_startup_contract.asm',
+        install, '-DW31_AUDIO=2', '-DW31_AUDIO_TASK', '-DEDITOR_BOOT9X=0', '-Isrc/addon/test/ntvdm64-386/'],
+    'AUDIO.MID': ['ntvdm64-386/midi_tones.asm'],
     'JFTMIG.COM': ['lfncmp95/jft-migration.asm'],
     'ONLY.COM': ['multitask/win95-guest-only.asm'],
     'REJECT.COM': ['multitask/win95-guest-only.asm', '-DREJECT_NATIVE=1'],
@@ -22,6 +32,10 @@ const inputs = {
     'OBS95.COM': ['private-drives/setup-observer.asm'],
     'INIT95.COM': ['private-drives/version-wrapper-control.asm'],
 };
+
+for (const version of ['30', '31', '32'])
+    inputs['VM' + version + '.EXE'] = ['ntvdm64-386/editor.asm', install, '-DWIN_VERSION=' + version,
+        '-Isrc/addon/test/ntvdm64-386/'];
 
 for (const role of ['A', 'B']) {
     const args = [install, "-DROLE='" + role + "'"];

@@ -38,7 +38,7 @@ try {
     const waitIndicator = startsIndicator(install, release(''));
     const compiled = await runOwned('nasm.exe', ['-f', 'bin', '-DW31_INSTALL="' + guest + '"',
         ...(waitIndicator ? ['-DMV_WAIT_INDICATOR'] : []), '-DW31_EDITOR_ACTIONS="w9x-mouse.inc"', '-DW31_EDITOR_DATA="w9x-mouse.inc"',
-        'win31_startup_contract.asm', '-o', image], { cwd: import.meta.dirname, stdout: log('assemble.log'), stderr: log('assemble.err') });
+        path.join(repo,'src/addon/test/ntvdm64-386/win31_startup_contract.asm'), '-o', image], { cwd: import.meta.dirname, stdout: log('assemble.log'), stderr: log('assemble.err') });
     assert.equal(compiled.exit, 0, 'Mouse witness assembly failed');
     const files = ['MREADY.BIN', 'MDOWN.BIN', 'MUP.BIN'];
     for (const name of files) assert(!fs.existsSync(patch(name)), 'Stale receipt ' + name);

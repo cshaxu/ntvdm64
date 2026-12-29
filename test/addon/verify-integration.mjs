@@ -1,4 +1,3 @@
-import { formats } from './tools-exe/verify-formats.mjs';
 import { registry } from './tools-exe/reg/verify-layout.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -43,17 +42,12 @@ try {
     } else {
         assert(!MediaRoot && ['medium', 'win9x'].includes(Profile));
         const medium = Profile === 'medium';
-        const system = medium ? path.join(InstalledRoot, 'win31-install', 'installed', 'WINDOWS') : path.join(process.env.NTVDM_TEMP, 'fixtures/vdmboot/95/WINDOWS');
-        const inputs = medium ? ['REG.DAT', 'MAIN.GRP'] : ['SYSTEM.DAT', 'USER.DAT'];
+        const system = medium ? path.join(InstalledRoot, 'WINDOWS') : path.join(process.env.NTVDM_TEMP, 'fixtures/vdmboot/95/WINDOWS');
+        const inputs = medium ? ['REG.DAT'] : ['SYSTEM.DAT', 'USER.DAT'];
         const original = inputs.map(file => hashFile(path.join(system, file)));
         for (const file of inputs) fs.copyFileSync(path.join(system, file), path.join(out, file));
         const hive = path.join(out, inputs[0]);
         if (medium) {
-            await check('grp', formats,
-                ['grp', '--tool', tool('GRP'), '--source', path.join(out, 'MAIN.GRP')]);
-            await reg('hash', '--regdat', hive);
-            await reg('batch', '--win31', hive);
-            await reg('malformed', '--win31', hive);
             await relocate('registry', '--regdat', hive);
         } else {
             await reg('space', '--system', hive);

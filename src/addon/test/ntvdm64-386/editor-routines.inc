@@ -38,8 +38,7 @@ jle fatal
 ret
 %endif
 %if EDITOR_CHECK_SCREEN && !EDITOR_BOOT9X
-; A prior File/Run DOS box affects the next WINOLDAP cascade. Size both
-; windows before the editors start so the full 25 rows are addressable.
+; Size both windows before the editors start so all 25 rows are addressable.
 size_editor:
 push word [active-data]
 push word 8
@@ -153,15 +152,21 @@ jne activate_prompt
 jne .wait_active
 %endif
 ret
-; Check pending acknowledgements on the next guest tick. UI transitions
-; still use the full settling interval.
+; The Win3 editor checks receipts and focus after each guest tick.
+; Other profiles keep their original UI settling interval.
 wait_reply:
+%ifndef WIN_VERSION
 pushad
 mov ax,1
 jmp timer_wait
+%endif
 settle:
 pushad
+%ifdef WIN_VERSION
+mov ax,1
+%else
 mov ax,100
+%endif
 timer_wait:
 push word 0
 push word 0
@@ -217,7 +222,13 @@ jb .collect
 test bx,bx
 jz .done
 call frontend_request_send_keys
+%ifdef WIN_VERSION
+push ax
+api 1,29                       ; Yield after the acknowledged packet
+pop ax
+%else
 call wait_reply
+%endif
 test ax,ax
 jnz .next
 ret
@@ -551,7 +562,9 @@ mov ax,0x212
 mov bx,0x38
 call inject_key
 call settle
+%ifndef WIN_VERSION
 call settle
+%endif
 ret
 
 %endif
@@ -714,6 +727,16 @@ push ds
 push word mouse_actual-data
 api 2,17
 .record:
+%ifdef WIN_VERSION
+; Staging shortens the installation prefix within its fixed storage.
+mov bx,mouse_receipt_name-data
+.end_name:
+inc bx
+cmp byte [bx],0
+jne .end_name
+mov al,[mouse_receipt_digit-data]
+mov [bx-5],al
+%endif
 push ds
 push word mouse_receipt_name-data
 push word 0

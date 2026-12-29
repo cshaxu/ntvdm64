@@ -5,9 +5,7 @@ get_property(early_outputs GLOBAL PROPERTY guest_early)
 add_custom_target(guest-early DEPENDS ${early_outputs})
 
 guest_probe(win31-matrix W31CHECK.EXE win31_startup_contract.asm)
-guest_probe(win31-matrix PROFILE.EXE ../win31_empty_profile_probe.asm)
-guest_probe(win31-matrix DDE.EXE ../win31_progman_dde_probe.asm)
-guest_probe(win31-matrix PATINV.EXE ../win31_patinvert_probe.asm)
+guest_probe(win31-matrix PATINV.EXE ../../../src/addon/test/ntvdm64-386/win31_patinvert_probe.asm)
 guest_probe(win31-matrix RMMCHECK.EXE win31_startup_contract.asm
   "-DW31_EDITOR_ACTIONS=\"${NTVDM_REPO}/test/integration/rmmcompat-witness.inc\"")
 add_custom_command(OUTPUT "${CMAKE_BINARY_DIR}/guest-probes/win31-matrix/RMMCHECK.EXE" APPEND
@@ -15,9 +13,6 @@ add_custom_command(OUTPUT "${CMAKE_BINARY_DIR}/guest-probes/win31-matrix/RMMCHEC
 get_property(win31_outputs GLOBAL PROPERTY guest_win31-matrix)
 add_custom_target(win31-matrix DEPENDS ${win31_outputs})
 set(matrix "${CMAKE_BINARY_DIR}/guest-probes/win31-matrix")
-add_custom_target(win3-pixel DEPENDS "${matrix}/PATINV.EXE")
-add_custom_target(win3-modes DEPENDS "${matrix}/W31CHECK.EXE"
-  "${matrix}/PROFILE.EXE" "${matrix}/DDE.EXE" win3-pixel)
 add_custom_target(win31-startup DEPENDS "${matrix}/W31CHECK.EXE" win31-probe-paths)
 add_custom_target(win31-external DEPENDS win31-probe-paths)
 add_custom_target(win31-patinvert DEPENDS "${matrix}/PATINV.EXE" win31-probe-paths)

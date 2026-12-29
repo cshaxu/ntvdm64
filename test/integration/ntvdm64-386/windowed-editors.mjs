@@ -33,7 +33,7 @@ const preserve=(file,target)=>fs.copyFileSync(file,target,fs.constants.COPYFILE_
 const inputKeys=new Map([[13,131073],[8,131074],[27,196609],[9,196610],[16,196611],[17,196612],[18,196613],[186,59],[190,46],[220,92]]);
 const modifiers=new Map([[16,4],[17,1],[18,2]]);
 
-async function buildController({out,dest,patch,features,welcome='',task,mciAudio}){
+async function buildController({out,dest,features,welcome='',task,mciAudio}){
     await buildMouseTools(task);
     features=['CHECK_SCREEN','SAVE_WITNESS','GUEST_INPUT','FULLSCREEN','FRONTEND','FRONTEND_KEYS',...features];
     if(mciAudio)features.push('MCI');
@@ -45,6 +45,12 @@ async function buildController({out,dest,patch,features,welcome='',task,mciAudio
     });
     fs.writeFileSync(out('controller-build.exit.txt'),receipt.exit+'\n');
     assert.equal(receipt.exit,0,'Editor controller build failed');
+}
+
+async function stageController(disk) {
+    const {out,dest,patch}=disk, controller=out('controller.exe');
+    if(disk.controller)fs.writeFileSync(controller,disk.controller(dest),{flag:'wx'});
+    else await buildController(disk);
     const bound=await runOwned(path.join(repo,'build/.ninja/fixtures-x64/win31-probe-paths.exe'),
         ['--fields',controller,'@W31_BOOT_PATH@',patch('BOOT.BIN'),'@W31_READY_PATH@',patch('READY.BIN')],
         {stdout:out('controller-paths.log'),timeout:10000});
@@ -60,7 +66,7 @@ async function bootEditors(profile,stage,binary) {
     fs.cpSync(InstallSource,c,{recursive:true});
     for(const f of ['VDMBOOT.COM','VDMFAT.DLL'])preserve(addon(f),path.join(cwd,f));
     const identity=await profile.prepare(disk);
-    await buildController(disk);
+    await stageController(disk);
     if(mciAudio)disk.soundCases=await prepareEditorAudio(dest,win,log,audioSource);
     preserve(out('controller.exe'),path.join(win,'VMTEST.EXE'));
     for(const n of ['A','B']){
@@ -68,7 +74,8 @@ async function bootEditors(profile,stage,binary) {
         const args=profile.prompt(patch,n);
         // These PATCH receipts belong to the editor command. The earlier LFN
         // probe writes its own binary A.END/B.END on the guest C drive.
-        fs.writeFileSync(patch('E'+n+'.BAT'),'@echo %1 %2>'+n+'.RUN\r\n@%1 %2\r\n@echo CLOSED>'+n+'.END\r\n',{flag:'wx'});
+        const invoke=profile.controller?'O:\\WINNT\\EDIT.'+(n==='A'?'EXE':'COM')+' %1':'%1 %2';
+        fs.writeFileSync(patch('E'+n+'.BAT'),'@echo '+invoke+'>'+n+'.RUN\r\n@'+invoke+'\r\n@echo CLOSED>'+n+'.END\r\n',{flag:'wx'});
         execFileSync(addon('PIF.EXE'),['create',path.join(win,n+'.PIF'),'--title','Prompt probe '+n,
             '--program',shell,'--directory',patch(''),'--arguments',args,'--config','','--autoexec','',
             '--close-on-exit','--w386-flags','0x21002','--min-memory','128','--max-memory','640']);
@@ -184,14 +191,10 @@ async function play(disk,{observe,safePowerOff}) {
     }).then(result=>({result}),error=>({error})).finally(()=>{done=true;});
     const audio=captureStartup?.(disk,endpoint,controller.signal).then(()=>null,error=>error);
     const mci=mciAudio&&observeEditorAudio(soundCases,observer,timeout,stage,endpoint,controller.signal);
-    const input=async(args,label)=>{
-        const result=await runOwned(path.join(frontendRoot,'probe.exe'),args.map(String),{stdout:log(label+'.stdout'),timeout:10000});
-        assert.equal(result.exit,0,'Frontend editor input failed: '+label);
-    };
     const keyEdges=keyboard();
     let sequence=0;
     const frames=[], roundtrips=[];
-    async function capture(label, switching=false) {
+    async function snapshot(label, switching=false) {
         const image=log(label+'.bmp');
         const shot=await runOwned(path.join(frontendRoot,'surface.exe'),[frontend,desktop(),image],
             {stdout:log(label+'.log'),timeout:10000});
@@ -212,7 +215,7 @@ async function play(disk,{observe,safePowerOff}) {
         return pid;
     }
     const deadline=performance.now()+timeout+15000;
-    async function dispatch(send) {
+    async function dispatch(send,capture=snapshot,readFrame) {
         last??=performance.now();
         while(!done&&performance.now()<deadline) {
             let request;
@@ -235,7 +238,6 @@ async function play(disk,{observe,safePowerOff}) {
                     return outcome;
                 }
                 const received=performance.now();
-                const hook=path.join(frontendRoot,'mouse-hook.dll');
                 const startup=disk.startupBarrier&&buttons===0x3004;
                 if(startup)await audio;
                 // Each input still resolves the window by PID on the private desktop.
@@ -246,7 +248,7 @@ async function play(disk,{observe,safePowerOff}) {
                 if(startup){
                     assert.equal(next,1,'Startup rendezvous must precede editor input');
                 }else if(menu && (buttons===0x3005 || buttons===0x3006)){
-                    await menu({buttons,dx,dy,next,capture,input,frontend,desktop,hook,log});
+                    await menu({buttons,dx,dy,next,capture,send});
                 }else if(buttons>=0x3000&&buttons<=0x3003){
                     await checkFrame(frames,buttons,dx,dy,disk.paintTimeout,capture,log);
                 } else if(buttons&0x4000){
@@ -255,7 +257,7 @@ async function play(disk,{observe,safePowerOff}) {
                 } else if([0x2000,0x2001,0x8000].includes(buttons)){
                     const editor=buttons===0x8000?undefined:buttons===0x2000?'Native':'Dos';
                     await verifyEditorFullscreen({probeRoot:frontendRoot,frontend,desktop:desktop(),prefix:log((editor?'block-':'full-')+next),
-                        blockingEditor:editor,windowedDos:true,binary,win3:Boolean(observe),
+                        blockingEditor:editor,windowedDos:true,binary,win3:Boolean(observe),send:observe&&send,readFrame,
                         seed:/seedB/});
                     if(!observe)findFrontend();
                     if(!editor){
@@ -303,7 +305,7 @@ async function play(disk,{observe,safePowerOff}) {
     try {
         if(!observe)return await dispatch();
         await observe({logs:out('runtime'),observer,stage,getDesktop:desktop,done:()=>done,
-            exercise(pid,send){frontend=pid;return dispatch(send);}});
+            exercise(pid,...args){frontend=pid;return dispatch(...args);}});
     } finally {
         controller.abort();
         await Promise.all([pending,audio,mci]);

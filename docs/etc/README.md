@@ -21,6 +21,7 @@ S13 records [tier independence and early Windows](evidence/t519-s13.md).
 S14 records [VDMBOOT journeys](evidence/t519-s14.md).
 S15 records [Windows 9x costs](evidence/t519-s15.md).
 S16 records [dynamic Large qualification](evidence/t519-s16.md).
+S17 tracks [L4 user journeys](evidence/t519-s17.md).
 [Integration audit](evidence/t519-s1.md), [registered gates](evidence/t519-s1-gates.md),
 [script inventory](evidence/t519-s1-scripts.md) and [native definitions](evidence/t519-s1-outside.md).
 

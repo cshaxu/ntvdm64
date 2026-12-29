@@ -10,17 +10,13 @@ export async function registry(argv, remaining) {
     const capturedTool = cliOptions();
     const [mode, ...args] = argv;
     const checks = new Map([
-        ['hash', [hashBuckets, 'Regdat']],
         ['space', [freeSpace, 'System']], ['shared', [sharedStrings]], ['creg', [smallCreg]],
-        ['batch', [verifyTransactions, 'Win31', 'Win95']],
-        ['malformed', [verifyMalformed, 'Win31', 'System']]
+        ['batch', [verifyTransactions, 'Win95']],
+        ['malformed', [verifyMalformed, 'System']]
     ]);
-    assert(checks.has(mode), 'Expected hash, space, shared, creg, batch or malformed');
+    assert(checks.has(mode), 'Expected space, shared, creg, batch or malformed');
     const [check, ...required] = checks.get(mode);
-    const split = mode === 'batch' || mode === 'malformed';
-    const options = fixtureOptions(['Reg', 'Out', ...(split ? [] : required)],
-        split ? [...required, ...(mode === 'malformed' ? ['Winpath'] : [])] : [], args);
-    if (split) assert(required.some(field => options[field]), 'Supply at least one input for ' + mode);
+    const options = fixtureOptions(['Reg', 'Out', ...required], [], args);
     const reg = fs.realpathSync(options.Reg);
     const output = freshEvidence('Out', ['--out', options.Out]);
     const at = name => path.join(output, name);
@@ -48,8 +44,7 @@ export async function registry(argv, remaining) {
         data.writeUInt32LE(-sum >>> 0, sumOffset);
     }
 
-    function hashBuckets() {
-        const source = options.Regdat;
+    function hashBuckets(source) {
         const first = list(source, 1, '--codepage', 932)[1];
         const names = [
             ['long', Buffer.from('prefix-' + 'a'.repeat(39) + '-tail'), 932],
@@ -131,17 +126,41 @@ export async function registry(argv, remaining) {
         console.log('PASS CREG full-size block reuses and extends its trailing free entry');
     }
 
-    function sharedStrings() {
-        const nodes = [[0,2,0,0], [4,0,0,0], [3,0,4,6], [0,0,5,6], [5,1,1,2], [6,1,1,5], [1,2,6,8]];
-        function fixture(table, heap) {
-            const data = Buffer.alloc(32 + table.length * 8 + heap.length);
-            data.write('SHCC3.10', 'ascii');
-            [32, 32, table.length, 32 + table.length * 8, heap.length].forEach((word, i) => data.writeUInt32LE(word, 8 + i * 4));
-            data.writeUInt16LE(1, 28);
-            table.forEach((node, i) => node.forEach((word, j) => data.writeUInt16LE(word, 32 + i * 8 + j * 2)));
-            heap.copy(data, 32 + table.length * 8);
-            return data;
+    function fixture(table, heap, buckets = 1) {
+        const data = Buffer.alloc(32 + table.length * 8 + heap.length);
+        data.write('SHCC3.10', 'ascii');
+        [32, 32, table.length, 32 + table.length * 8, heap.length].forEach((word, i) => data.writeUInt32LE(word, 8 + i * 4));
+        data.writeUInt16LE(buckets, 28);
+        table.forEach((node, i) => node.forEach((word, j) => data.writeUInt16LE(word, 32 + i * 8 + j * 2)));
+        heap.copy(data, 32 + table.length * 8);
+        return data;
+    }
+
+    // Cross both 17- and 29-row page boundaries. Two keys share a value,
+    // so changing either must leave the other key's value intact.
+    function pagedHive() {
+        const buckets = 13, count = 31;
+        const table = Array.from({length: buckets + 1}, (_, i) => [i,0,0,0]);
+        const heap = [];
+        function string(text, refs = 1) {
+            const bytes = Buffer.from(text);
+            const bucket = 1 + bytes.reduce((sum, byte) => sum + byte, 0) % buckets;
+            const id = table.length;
+            table.push([table[bucket][0], refs, bytes.length, heap.length + 2]);
+            table[bucket][0] = id;
+            heap.push(id * 2 + 1, 0, ...bytes);
+            return id;
         }
+        const common = string('SHARED', 2);
+        for (let i = count - 1; i >= 0; --i) {
+            const name = string('K' + i), value = i < 2 ? common : string('V' + i);
+            table[0][1] = table.push([table[0][1], 0, name, value]) - 1;
+        }
+        return fixture(table, Buffer.from(heap), buckets);
+    }
+
+    async function sharedStrings() {
+        const nodes = [[0,2,0,0], [4,0,0,0], [3,0,4,6], [0,0,5,6], [5,1,1,2], [6,1,1,5], [1,2,6,8]];
         function rows(file) {
             const listing = list(file, 10);
             assert.deepEqual(listing.at(-1), ['NEXT', 'END']);
@@ -191,6 +210,11 @@ export async function registry(argv, remaining) {
         fs.writeFileSync(owner, bad);
         assert.throws(() => list(owner, 1), error => error.status === 1);
         console.log('PASS SHCC shared values, node-table growth, string reuse, free chain and owner validation');
+        const paged = at('paged.dat');
+        fs.writeFileSync(paged, pagedHive());
+        hashBuckets(paged);
+        verifyTransactions(paged);
+        return verifyMalformed(paged);
     }
 
     async function verifyFlags(data) {
@@ -302,7 +326,7 @@ export async function registry(argv, remaining) {
         return { flags };
     }
 
-    function verifyTransactions() {
+    function verifyTransactions(shcc) {
         const parse = (file, start, size) => run('list', file, start, size).trimEnd().split(/\r?\n/)
             .map(line => line.split('\t'));
         function pages(file, limit) {
@@ -338,7 +362,7 @@ export async function registry(argv, remaining) {
             return counts;
         };
         const expectsFailure = (callback, status = 1) => assert.throws(callback, error => error.status === status);
-        const sources = options.Win31 ? [['shcc', options.Win31]] : [];
+        const sources = shcc ? [['shcc', shcc]] : [];
         if (options.Win95) for (const hive of ['system', 'user'])
             sources.push([hive, path.join(options.Win95, hive.toUpperCase() + '.DAT')]);
         let rootProof;
@@ -418,7 +442,7 @@ export async function registry(argv, remaining) {
         return rootProof;
     }
 
-    function verifyMalformed() {
+    async function verifyMalformed(shcc) {
         const spawn = (tool, args) => {
             const result = spawnSync(tool, args, { timeout: remaining(10000), ...capturedTool });
             if (result.error) throw result.error;
@@ -429,7 +453,7 @@ export async function registry(argv, remaining) {
             entropy = (entropy * 48271) % 2147483647;
             return entropy % limit;
         };
-        for (const [label, source] of [['shcc', options.Win31], ['creg', options.System]]) {
+        for (const [label, source] of [['shcc', shcc], ['creg', options.System]]) {
             if (!source) {
                 // Keep CREG's original deterministic corpus when SHCC ran in the medium suite.
                 if (label === 'shcc') for (let i = 0; i < 20 + 15 * (1 + 2 + 3 + 4) * 2; ++i) next(1);
@@ -440,30 +464,28 @@ export async function registry(argv, remaining) {
             const listing = () => spawn(reg, ['list', file, '0', '1']);
             fs.writeFileSync(file, original);
             assert.equal(listing().status, 0, 'Valid small input failed: ' + label);
+            const vectors = [];
             for (let index = 0; index < 80; ++index) {
                 const bytes = Buffer.from(original);
                 if (index >= 20) {
                     for (let flip = 0; flip < 1 + index % 4; ++flip) bytes[next(bytes.length)] ^= 1 << next(8);
                 }
-                fs.writeFileSync(file, index < 20 ? bytes.subarray(0, next(bytes.length)) : bytes);
+                const input = shcc ? at('bad-' + index + '.dat') : file;
+                fs.writeFileSync(input, index < 20 ? bytes.subarray(0, next(bytes.length)) : bytes);
+                if (shcc) {
+                    vectors.push({args: ['list', input, '0', '1']});
+                    continue;
+                }
                 const result = listing();
                 assert([0, 1].includes(result.status), label + ' input ' + index + ' returned ' + result.status);
             }
+            if (shcc) {
+                const driverSha256 = await cliCases(reg, vectors, remaining);
+                for (const {args, result} of vectors) assert([0, 1].includes(result.exit), args[1]);
+                return { driverSha256, malformed: vectors.length };
+            }
             console.log('PASS ' + label + ' valid input and 80 malformed inputs');
         }
-        if (!options.Win31) return;
-        const winpath = options.Winpath ?? path.join(path.dirname(reg), 'WINPATH.EXE');
-        const directory = at('discovery');
-        fs.mkdirSync(directory);
-        fs.writeFileSync(path.join(directory, 'MAIN.GRP'), '');
-        const ini = path.join(directory, 'PROGMAN.INI');
-        const prefix = Buffer.from('[Groups]\r\nGroup1=O:\\OLD\\MAIN.GRP\r\n');
-        const discover = () => spawn(winpath, ['discover', '31', directory]);
-        fs.writeFileSync(ini, prefix);
-        const small = discover();
-        assert.equal(small.status, 0);
-        assert.match(small.stdout.toString('ascii'), /OLD_ROOT=O:\\OLD/);
-        console.log('PASS WINPATH discovery from PROGMAN.INI');
     }
 
     return check();

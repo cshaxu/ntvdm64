@@ -252,8 +252,6 @@ const mouseTools = ['mouse-tools/mouse-hook.dll', 'mouse-tools/probe.exe', 'mous
     'mouse-tools/console-snapshot.exe'];
 const shared = new Map([
     ['x86/guest-early', probes('early', ['WTIME.EXE'])],
-    ['x86/win3-pixel', probes('win31-matrix', ['PATINV.EXE'])],
-    ['x86/win3-modes', probes('win31-matrix', ['W31CHECK.EXE', 'PROFILE.EXE', 'DDE.EXE', 'PATINV.EXE'])],
     ['x64/win31-probe-paths', ['win31-probe-paths.exe']],
     ['x86/drive-pe-return', [path.join(workRoot, 'private-drives/XPROOF.exe')]],
     ['x64/drive-pe-return', [path.join(workRoot, 'private-drives/YPROOF.exe')]],

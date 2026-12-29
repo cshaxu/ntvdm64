@@ -8,8 +8,6 @@
   },
   "fixtures": {
     "x86": {
-      "win3-modes": ["win3-vdmboot-modes"],
-      "win3-pixel": ["win31-vdmboot-windowed-editors"],
       "drive-ordered-command": ["win31-vdmboot-windowed-editors"],
       "win95-lfncmp95": ["win95-vdmboot-windowed-editors"],
       "guest-early": ["win101-ntdos", "win203-ntdos"],

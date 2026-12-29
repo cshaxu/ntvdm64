@@ -10,12 +10,22 @@ const enter=131073, escape=196609, ctrl=196612, alt=196613;
 const consoleKeys=new Map([[enter,13],[escape,27],[196611,16],[ctrl,17],[alt,18]]);
 
 export async function verifyEditorFullscreen({ probeRoot, frontend, desktop, prefix, blockingEditor,
-    threadSnapshot, windowedDos, binary, seed, win3 }) {
+    threadSnapshot, windowedDos, binary, seed, win3, send, readFrame }) {
     const probe=path.join(probeRoot,'probe.exe'), hook=path.join(probeRoot,'mouse-hook.dll');
     let step=0;
     const invoke=async(file,args,log,overwrite=false)=>
         (await runOwned(file,args.map(String),{stdout:log,timeout:10000,overwrite})).exit;
     async function key(scan,value,down,mods,console=false) {
+        // Alt+Enter can replace the window between any two records. Reuse
+        // the controller but resolve the destination afresh for each one.
+        if(send && !console) {
+            try { return await send('--key',scan,value,down,mods); }
+            catch(error) {
+                if(error.code!=='NO_WINDOW')throw error;
+                console=true;
+                value=consoleKeys.get(value)??value;
+            }
+        }
         const output=prefix+'-key-'+(++step)+'.txt';
         const args=[frontend,desktop,hook,console?'--console-key':'--key',scan,value,down,mods,output];
         let exit=await invoke(probe,args,output+'.stdout');
@@ -45,6 +55,7 @@ export async function verifyEditorFullscreen({ probeRoot, frontend, desktop, pre
     }
     async function click(x,y) {
         // The frontend acknowledges injection before the DOS mouse polls the button.
+        if(send)return send('--mouse',-4096,-4096,0,100,x,y,0,100,0,0,1,100,0,0,0,0);
         const output=prefix+'-mouse-'+(++step)+'.txt', pause=100;
         assert.equal(await invoke(probe,[frontend,desktop,hook,'--mouse',
             -4096,-4096,0,pause,x,y,0,pause,0,0,1,pause,0,0,0,win3?0:pause,output],
@@ -64,11 +75,12 @@ export async function verifyEditorFullscreen({ probeRoot, frontend, desktop, pre
         if(threadSnapshot) for(const row of rows.filter(row=>path.basename(row.image).toLowerCase()==='ntvdm.exe'))
             await invoke(threadSnapshot,[row.pid],base+'-worker-'+row.pid+'.txt');
     }
-    async function frame(kind,suffix,pattern) {
-        const base=prefix+'-'+suffix, until=performance.now()+10000;
+    async function frame(kind,suffix,pattern,timeout=10000) {
+        const base=prefix+'-'+suffix, until=performance.now()+timeout;
         let caf=false;
         do {
-            const result=await invoke(probe,[frontend,desktop,'--frame',base+'.txt'],base+'.stdout',true);
+            const result=readFrame?await readFrame(base+'.txt'):
+                await invoke(probe,[frontend,desktop,'--frame',base+'.txt'],base+'.stdout',true);
             if(result===0) {
                 const text=fs.readFileSync(base+'.txt','utf8');
                 if(text.startsWith(kind)&&(!pattern||pattern.test(text))) return text;
@@ -120,17 +132,16 @@ export async function verifyEditorFullscreen({ probeRoot, frontend, desktop, pre
                 await frame('text','document'+round,/Press ALT to activate menus/i);
         }
         await click(40,4);
-        const until=performance.now()+5000;
-        let text;
-        do {
-            text=await frame('text','menu'+round);
-            if(menu.test(text)) break;
-            await delay(50);
-        } while(performance.now()<until);
-        if (!menu.test(text)) await captureFailure(prefix+'-menu-failure'+round);
+        // EDIT paints the labels before it accepts the mouse release. The New
+        // item's help replaces "Enter=Display Menu" when selection is ready.
+        const ready=win3?/Removes currently loaded file from memory/i:menu;
+        const text=await frame('text','menu'+round,ready,5000);
         assert.match(text,menu,'Mouse click did not open fullscreen editor File menu: '+text);
-        await key(1,escape,1,0);
-        await key(1,escape,0,0);
+        if(send)await send('--key',1,escape,1,0,1,escape,0,0);
+        else{
+            await key(1,escape,1,0);
+            await key(1,escape,0,0);
+        }
         if(seed)await frame('text','resumed'+round,seed);
         await chord();
         await frame('graphics','window'+round);

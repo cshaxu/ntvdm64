@@ -25,3 +25,8 @@ export const familyMedia = [
         'COMMAND.COM': '1A098DD8A6B8D2BC288E199AD73DA46A4CEA1E23E5D2882691F277DD4ABE0ECE'
     }]
 ];
+
+export const dosJourneys = [
+    ...['330', '622', ...familyMedia.map(([, label]) => label.slice(1))].sort(),
+    'owner', 'recovery', 'policy'
+];

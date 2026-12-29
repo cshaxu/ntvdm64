@@ -12,7 +12,7 @@ export async function formats(argv, remaining) {
     const cases = new Map([['grp', groups], ['lnk', links], ['pif', pifs]]);
     assert(cases.has(mode), 'Expected grp, lnk or pif');
     const check = cases.get(mode);
-    const options = fixtureOptions(['Tool', 'Out'], mode === 'grp' ? ['Source'] : [], args);
+    const options = fixtureOptions(['Tool', 'Out'], [], args);
     const exe = fs.realpathSync(options.Tool);
     const out = freshEvidence('Out', ['--out', options.Out]);
     const at = name => path.join(out, name);
@@ -48,8 +48,6 @@ export async function formats(argv, remaining) {
     const command = (...args) => ({ args: args.map(String) });
     const rejected = (...args) => ({ ...command(...args), reject: true });
     async function batch(vectors) {
-        // Real installation media uses the installed executable, without a test driver.
-        if (options.Source) return vectors.map(({args, reject}) => run(args, !reject).toString());
         driverSha256 = await cliCases(exe, vectors, remaining, 20000);
         return vectors.map(({ args, result, reject }) => {
             const { exit, stderr, stdout } = result;
@@ -60,7 +58,7 @@ export async function formats(argv, remaining) {
     }
 
     async function groups() {
-        const source = options.Source ? read(options.Source) : groupFixture();
+        const source = groupFixture();
         const file = at('test.grp');
         fs.writeFileSync(file, source);
         const count = Number(field('count', file));
@@ -76,6 +74,8 @@ export async function formats(argv, remaining) {
         assert.equal(field('get', file, 1, 'program'), 'C:\\NEW\\EXAMPLE.EXE');
         const after = read(file);
         assert.equal(checksum(after), 0);
+        assert(after.readUInt16LE(6) > before.readUInt16LE(6));
+        assert.equal(after.readUInt16LE(6), after.length, 'Tagless group acquired extra data');
         for (const [index, key] of [[count + 1, 'program'], [1, 'bogus']]) {
             run(['set', file, index, key, 'x'], false);
             assert.deepEqual(read(file), after);
@@ -89,17 +89,23 @@ export async function formats(argv, remaining) {
         assert.equal(source.readUInt16LE(6), source.length, 'Expected a tagless fixture');
         const directory = Buffer.from('C:\\OLD\\WORK\0');
         const unknown = Buffer.concat([tag(0x8123, 0, 9), Buffer.from('XYZ')]);
-        const tagged = Buffer.concat([source, tag(0x8101, 0, 6 + directory.length), directory, unknown, tag(0xffff, 0xffff, 0)]);
+        const signature = Buffer.concat([tag(0x8000, 0xffff, 10), Buffer.from('PMCC')]);
+        const tagged = Buffer.concat([source, signature, tag(0x8101, 0, 6 + directory.length), directory, unknown, tag(0xffff, 0xffff, 0)]);
         tagged.writeUInt16LE(0, 4);
         tagged.writeUInt16LE((-checksum(tagged)) & 65535, 4);
         const tags = at('tags.grp');
         fs.writeFileSync(tags, tagged);
-        const [oldDir, , newDir] = await batch([
-            command('get', tags, 1, 'directory'), command('set', tags, 1, 'directory', 'D:\\NEW'), command('get', tags, 1, 'directory')
+        const [oldDir, , newDir, , newProgram] = await batch([
+            command('get', tags, 1, 'directory'), command('set', tags, 1, 'directory', 'D:\\NEW'), command('get', tags, 1, 'directory'),
+            command('set', tags, 1, 'program', 'D:\\LONGER\\WINFILE.EXE'), command('get', tags, 1, 'program')
         ]);
         assert.equal(oldDir.trim(), 'C:\\OLD\\WORK');
         assert.equal(newDir.trim(), 'D:\\NEW');
+        assert.equal(newProgram.trim(), 'D:\\LONGER\\WINFILE.EXE');
         const changed = read(tags);
+        const start = changed.readUInt16LE(6);
+        assert(start > source.length);
+        assert.deepEqual(changed.subarray(start, start + signature.length), signature);
         assert(changed.includes(unknown));
         assert.equal(checksum(changed), 0);
 
@@ -107,7 +113,9 @@ export async function formats(argv, remaining) {
         malformed.writeUInt16LE(0xffff, malformed.readUInt16LE(0x22) + 20);
         const invalid = at('bad-command.grp');
         fs.writeFileSync(invalid, malformed);
-        await batch([rejected('get', invalid, 1, 'program'), rejected('set', invalid, 1, 'program', 'x')]);
+        const badMagic = at('bad-magic.grp');
+        fs.writeFileSync(badMagic, Buffer.from(changed).fill(0, 0, 1));
+        await batch([rejected('show', badMagic), rejected('get', invalid, 1, 'program'), rejected('set', invalid, 1, 'program', 'x')]);
         assert.deepEqual(read(invalid), malformed);
 
         const empty = Buffer.from(source);

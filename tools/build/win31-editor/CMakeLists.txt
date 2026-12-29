@@ -53,7 +53,7 @@ endif()
 if(NOT IS_ABSOLUTE "${EDITOR_DEST}" OR EDITOR_DEST MATCHES "['\"\r\n]")
   message(FATAL_ERROR "Expected an absolute editor installation path")
 endif()
-set(editor "${repo}/test/integration/ntvdm64-386")
+set(editor "${repo}/src/addon/test/ntvdm64-386")
 set(actions "${editor}/editor-actions.inc")
 if(EDITOR_WINDOWS95)
   set(actions "${editor}/editor-win95-actions.inc")
@@ -63,13 +63,13 @@ foreach(name IN ITEMS production-key production-mouse welcome text-child blockin
   list(APPEND extra "${editor}/editor-${name}.inc")
 endforeach()
 if(EDITOR_MCI)
-  list(APPEND extra "${repo}/test/integration/observation/win31_audio.inc")
+  list(APPEND extra "${repo}/src/addon/test/ntvdm64-386/win31_audio.inc")
 endif()
 configure_file(config.inc.in config.inc @ONLY NEWLINE_STYLE LF)
 add_custom_command(OUTPUT "${CMAKE_BINARY_DIR}/controller.exe"
-  COMMAND "${NASM}" -f bin -I "${repo}/test/integration/observation/" -p "${CMAKE_BINARY_DIR}/config.inc"
-    -o "${CMAKE_BINARY_DIR}/controller.exe" "${repo}/test/integration/observation/win31_startup_contract.asm"
-  DEPENDS "${CMAKE_BINARY_DIR}/config.inc" "${repo}/test/integration/observation/win31_startup_contract.asm"
+  COMMAND "${NASM}" -f bin -I "${repo}/src/addon/test/ntvdm64-386/" -p "${CMAKE_BINARY_DIR}/config.inc"
+    -o "${CMAKE_BINARY_DIR}/controller.exe" "${repo}/src/addon/test/ntvdm64-386/win31_startup_contract.asm"
+  DEPENDS "${CMAKE_BINARY_DIR}/config.inc" "${repo}/src/addon/test/ntvdm64-386/win31_startup_contract.asm"
     "${editor}/editor-actions.inc" "${editor}/editor-routines.inc"
     "${editor}/editor-events.inc" "${editor}/editor-data.inc"
     "${editor}/frontend-mouse-request.inc" ${extra} "${NASM}" VERBATIM)

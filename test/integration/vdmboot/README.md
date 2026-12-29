@@ -10,8 +10,9 @@ Omit RunRoot for automatic evidence cleanup. The test pins the three
 original files from the [DBT58 sample](../../../docs/etc/evidence/t518-s1.md)
 by SHA-256. Supply IO.SYS, MSDOS.SYS and COMMAND.COM separately.
 It writes configuration, probes and results only in owned copies.
-The NEC DOS
-3.30 case runs first. It must boot and reopen its own directory, write
+The suite leases an isolated stage per journey from the common queue.
+The six kernel versions, owner, policy and recovery run independently.
+The NEC DOS 3.30 case must boot and reopen its own directory, write
 its version and pass the disk probe twice. Both systems check INT 13h
 geometry, disk capacity, a nine-sector read across the resident transfer
 page, the BPB and FAT signature, and DOS-reported cluster and free space.
@@ -20,8 +21,9 @@ The following session and redirected-drive checks run on 6.22.
 The observer runs on a private desktop. Check refusal in a shared console under
 both the original name and a different name. For dedicated launches `--dedicated-console`
 creates a separate console without inheriting observer handles.
-Check missing argument, invalid root and nested COMMAND rejection, then
-boot twice from the same directory. Both successful launches give run16
+Check the invalid root independently. A single dedicated COMMAND checks
+the lower execution policy, missing argument and nested PSP rejection.
+The owner reopens its directory. Both successful launches give run16
 its own console. No application name selects the worker policy.
 Each boot must produce the DOS version,
 a fresh marker after the BIOS probe and a distinct token read through DEM.
@@ -40,14 +42,16 @@ resets DOS buffers and requests a warm reboot through INT 19h with
 0040:0072h set to 1234h. The caller requires status 35 and checks the
 host file after exit. A fresh launch, with no host edits between boots,
 must read the metadata, clear the read-only attribute, copy the bytes back
-and delete the file and directory. Both a power-off (0) and a warm-start
+and delete the file and directory, then issue the setup keyboard reboot
+request (35). Both a power-off (0) and a warm-start
 request (35) require successful volume synchronization and VDD release.
 
 For contention, wait for the first guest's READY file and pin its worker
 before launching another copy on the same root. The contender must return
 18 while the original worker remains alive. Release the owner through DEM,
 check its acknowledgement on C and reopen the root for another distinct
-acknowledgement. An ordinary DOS guest must still return 37 afterward.
+acknowledgement. An ordinary DOS guest must still return 37 after the
+6.22 abort.
 
 Finally, use the [DOS and WOW isolation case](../verify-dos-wow-isolation.mjs)
 to hold COMMAND and WinMine in the same service instance. Require three
@@ -55,22 +59,24 @@ simultaneous workers during boot. After boot exits, check the two original
 workers, frontend and WOW window, then run the usual WOW loss and DOS
 recovery checks.
 
-Supply both optional media roots above for the full six-version run.
-The family phase uses the original v5.0, v7.00.950, v7.10.1998 and
-v8.00.3000 media after the standard checks. Each version
+Supply both DOS media roots for the full six-version run.
+The family cases use the original v5.0, v7.00.950, v7.10.1998 and
+v8.00.3000 media. Each version
 uses the three SHA-256 pinned files under its own extras/baselines/targets
 in a fresh drive. All four require two zero exits, readback on cold boot
 and unchanged system files. The first three require the matching VER
-and a unique marker. Collect all failures before reporting the matrix.
+and a unique marker on an unconfigured first boot. The configured
+second boot reads that marker before the EXEC and redirector checks.
 
-DOS 8 OAK has a separate kernel test. The original CONFIG.SYS SHELL=
+DOS 8 OAK uses the original CONFIG.SYS SHELL=
 facility starts KERNEL8.COM instead of COMMAND.COM. It checks DOS 8.00,
 VM 1 and execution mode 3, writes a binary receipt and reads it after
-cold boot. The unmodified interpreter requests a restart in that mode.
+cold boot. That shell executes NATIVE.COM on first boot and PROBE.COM
+on remount. The unmodified interpreter requests a restart in that mode.
 This case cannot certify the shell, AUTOEXEC.BAT, or Windows Me.
 
-With both roots, the redirection phase boots each original kernel and runs
-redirect.asm. The 112-byte
+Each original kernel runs PROBE.COM from src/addon/test/vdmboot/probe.asm.
+The 112-byte
 receipts record table layout, interrupt vectors, memory services, code
 page, mouse status, the redirected current directory and file results.
 DOS 8 uses SHELL= and rejects record reads with invalid function.
@@ -80,9 +86,11 @@ The standard run includes two dedicated 6.22 guests using different
 current directories on the same host volume. Both must read their own GO.TXT via drive-relative paths.
 
 On five versions one batch runs native EXEC and redirection before
-powering down. DOS 8 needs separate SHELL= launches. The batch first
+powering down. The batch first
 resolves a native image via PATH and checks ERRORLEVEL 23. All six
-run NATIVE.COM, including DOS 8 via SHELL=. The probe executes
+run NATIVE.COM, including DOS 8 via SHELL=. After startup, this text
+application sets standard BIOS mode 03h on DOS 7 and 8 before EXEC.
+The probe executes
 an absolute x86 image and relative x64 image and reads each result
 twice via DOS 4Dh. A real DOS child returning 11 must supersede an
 unread native 44. Check the host receipts for bitness, order, quoted
@@ -95,7 +103,7 @@ published PIF.EXE and the observation standard profile. It verifies
 DOSONLY on a disposable NTDOS configuration and limits LASTDRIVE to E.
 The held-child check waits for the native
 receipt, terminates only the pinned dedicated test worker, then relaunches
-from the same root using a PIF and check status 37.
+from the same root using a PIF and checks status 37.
 
 With RunRoot, failures retain a directory listing, available guest receipts
 and observer logs. System files remain outside the evidence.
@@ -104,11 +112,16 @@ and observer logs. System files remain outside the evidence.
 
 The medium and large suites prepare the [installation](../../../tools/win3x-setup/README.md)
 kits from assets/setups/ewin30.zip, ewin31.zip and pwin32.zip in the
-configured temporary root. Each ZIP is unpacked for one real installation.
+configured temporary root. On a miss each ZIP is unpacked for one real installation.
 All three use HIMEM 3.07 from pwin32.zip. APPLY, relocation, rejection
 and exact UNAPPLY checks precede installation from the verified kit.
-The fixture plan supplies the
-observers and win31-matrix dependencies. SETUP runs in a fresh DOS 6.22
+The fixture plan supplies observers. Guest programs are built separately
+from src/addon/test and staged from assets/test. The suite verifies
+installation inputs and every installed file before reusing a tree in
+current/win3-proofs. SETUP and the media checks must pass before publication.
+A changed package, setup test, disk, driver, media or installed file
+invalidates the proof. Mode and editor results are never cached.
+SETUP runs in a fresh DOS 6.22
 FAT tree. The installed copy runs without KIT. Each incompatible mode
 gets its own cold copy. Standard and enhanced modes cover all three
 versions. Real mode covers 3.0 and Mini VGA covers 3.1. The enhanced

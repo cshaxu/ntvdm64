@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { repo } from '../../support/fixture-process.mjs';
 
-export async function verifyPolicy(cwd, bin, observe, prepare, observer) {
+export async function verifyPolicy(cwd, bin, observe, prepare, observer, drive) {
     checkedPath(cwd);
     checkedPath(bin);
     const config = path.join(bin, 'CONFIG.NT');
@@ -13,10 +13,24 @@ export async function verifyPolicy(cwd, bin, observe, prepare, observer) {
     assert(fs.lstatSync(config).isFile() && !fs.existsSync(saved));
     const original = fs.readFileSync(config);
     fs.copyFileSync(path.join(repo, 'assets/test/POLICY.COM'), path.join(cwd, 'POLICY.COM'), fs.constants.COPYFILE_EXCL);
+    fs.copyFileSync(path.join(repo, 'assets/test/ZERO.COM'), path.join(cwd, 'ZERO.COM'), fs.constants.COPYFILE_EXCL);
 
     async function check(deny) {
         const name = deny ? 'deny' : 'allow';
-        await observe(name + '-ntdos', ['POLICY.COM'], deny ? 41 : 40);
+        if (deny) await observe(name + '-ntdos', ['POLICY.COM'], 41);
+        else {
+            // Invalid arguments fail before admission. Use the same real
+            // COMMAND to verify the lower policy, missing path and child PSP.
+            const child = path.join(cwd, 'CHILD.BAT');
+            fs.writeFileSync(child, ['@echo off',
+                'POLICY.COM', 'if errorlevel 41 goto done', 'if not errorlevel 40 goto done',
+                'VDMBOOT.COM', 'if errorlevel 8 goto done', 'if not errorlevel 7 goto done',
+                'VDMBOOT.COM ' + drive, 'if errorlevel 33 goto done',
+                'if errorlevel 32 echo REFUSED>CHILD.TXT', ':done', 'ZERO.COM', ''
+            ].join('\r\n'), { flag: 'wx' });
+            await observe('nested', ['COMMAND.COM', '/c', child], 0);
+            assert.equal(fs.readFileSync(path.join(cwd, 'CHILD.TXT'), 'ascii').trim(), 'REFUSED');
+        }
         const dir = path.join(cwd, name.toUpperCase());
         const receipt = path.join(cwd, name.toUpperCase() + '.OUT');
         assert(!fs.existsSync(receipt));

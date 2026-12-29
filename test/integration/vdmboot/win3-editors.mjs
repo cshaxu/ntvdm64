@@ -4,6 +4,7 @@ import path from 'node:path';
 import { performance } from 'node:perf_hooks';
 import { setTimeout as delay } from 'node:timers/promises';
 import { hashFile } from '../../support/fixture-process.mjs';
+import { bindInstall } from '../../../tools/build/stage-dos.mjs';
 import { requirePrivateDesktop } from '../observation/runtime-package.mjs';
 import { fileMenuState, guardProgramGroups } from '../ntvdm64-386/windowed-editor-frame.mjs';
 import { prepareEditorGrid } from '../ntvdm64-386/verify-win31-identity.mjs';
@@ -22,11 +23,13 @@ function prepare({win,drivers}) {
 
 function prompt(patch,n) {
     for(const ext of ['RDY','RUN','END'])assert(!fs.existsSync(patch(n+'.'+ext)));
-    fs.writeFileSync(patch('R'+n+'.BAT'),'@echo READY>'+n+'.RDY\r\n',{flag:'wx'});
+    // Verify both VxDs in the first editor VM before declaring it ready.
+    const probe=n==='A'?'@C:\\VX.COM\r\n@if not errorlevel 1 ver >C:\\BOX.TXT\r\n':'';
+    fs.writeFileSync(patch('R'+n+'.BAT'),probe+'@echo READY>'+n+'.RDY\r\n',{flag:'wx'});
     return '/K R'+n+'.BAT';
 }
 
-async function menu({buttons,dx,dy,next,capture,input,frontend,desktop,hook,log}) {
+async function menu({buttons,dx,dy,next,capture,send}) {
     // An accepted Escape does not prove that EDIT has repainted.
     const opening=buttons===0x3005, until=performance.now()+3000;
     let heading=false;
@@ -37,8 +40,7 @@ async function menu({buttons,dx,dy,next,capture,input,frontend,desktop,hook,log}
         // Escape can leave File selected in menu-bar navigation.
         if(!opening && state==='heading' && !heading){
             heading=true;
-            await input([frontend,desktop(),hook,'--key',1,196609,1,0,1,196609,0,0,
-                log('menu-bar.txt')],'menu-bar');
+            await send('--key',1,196609,1,0,1,196609,0,0);
         }
         assert(performance.now()<until,'Missing File menu transition in '+frame.file);
         await delay(80);
@@ -61,6 +63,6 @@ async function launch({c,dest,win,patch},play) {
 }
 
 await runEditors({...fixture,prepare,launch,prompt,startup:{},shell:'C:\\COMMAND.COM',
-    features:version==='30'?['WIN30','SELECT_MOUSE']:[],menu:version==='30'&&menu,
+    controller:dest=>bindInstall(dest,'VM'+version+'.EXE'),menu:version==='30'&&menu,
     mciAudio:version==='31',audioSource:path.join(process.env.NTVDM_TEMP,'fixtures/vdmboot/audio31'),
     mouseCount:6,timeout:720000,paintTimeout:3000});

@@ -5,6 +5,16 @@ org 100h
 
     mov al,[80h]
     mov [tail_length],al
+    ; DOS 7 and 8 can display a graphical splash. Enter standard 80-column
+    ; text mode before running text applications in those sessions.
+    xor bx,bx
+    mov ax,3306h
+    int 21h
+    cmp bl,7
+    jb text
+    mov ax,3
+    int 10h
+text:
     mov sp,stack_top
     mov bx,(stack_top-$$+10fh)/16
     mov ah,4ah

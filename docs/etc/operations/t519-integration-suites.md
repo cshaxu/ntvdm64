@@ -23,6 +23,7 @@ Only .ccache and .ninja persist in build. Never write test output to source inst
 | S14 | Closed P7. L4 native DOS and Windows 3.x on VDMBOOT within 120 s. |
 | S15 | Closed P4. L5 Windows 95, 98 and Me on VDMBOOT within 240 s. Reconcile S9 failures. |
 | S16 | Closed P1. [Dynamic Large](../evidence/t519-s16.md) qualified in 427.932 s including build and publication. |
+| S17 | Active. Rebuild L4 with six DOS journeys, verified install reuse, actual Win3 modes and dual editors. Hot active ≤30 s. Measure cold independently. |
 
 Count each entire command including common preparation and cleanup. Preserve
 the prior tiers at each step. The final measurement uses a single graph with

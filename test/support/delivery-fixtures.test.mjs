@@ -36,12 +36,12 @@ test('delivery fixture graphs contain only outstanding consumers and share overl
             ['observation-tools', 'win31-probe-paths', 'audio-output-observer', 'private-mouse-tools']);
     assert.deepEqual(plan('patch-relocation').x64, ['console-startup-observer', 'private-mouse-tools']);
     assert.deepEqual(plan('win3-vdmboot-modes'),
-        {x86: ['win3-modes'], x64: ['console-startup-observer', 'private-mouse-tools']});
+        {x86: [], x64: ['console-startup-observer', 'private-mouse-tools']});
     assert.deepEqual(plan('win31-vdmboot-windowed-editors').x86,
-        ['win3-pixel', 'drive-ordered-command']);
+        ['drive-ordered-command']);
     assert.deepEqual(plan('win30-vdmboot-windowed-editors', 'win32-vdmboot-windowed-editors').x86, []);
     assert.deepEqual(plan('win3-vdmboot-modes', 'win31-vdmboot-windowed-editors', 'dos-vdmboot'), {
-        x86: ['win3-modes', 'drive-ordered-command', 'mixed-batch-cui'],
+        x86: ['drive-ordered-command', 'mixed-batch-cui'],
         x64: ['console-startup-observer', 'worker-window-snapshot', 'win31-probe-paths', 'audio-output-observer',
             'mixed-batch-cui', 'private-mouse-tools']
     });

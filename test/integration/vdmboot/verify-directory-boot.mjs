@@ -1,4 +1,4 @@
-import { familyMedia, dos622 as media } from './dos-family.mjs';
+import { dosJourneys, familyMedia, dos622 as media } from './dos-family.mjs';
 import { verifyPolicy } from './policy.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -8,11 +8,11 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { fixtureOptions, hashFile, repo, runOwned, withEvidence } from '../../support/fixture-process.mjs';
 import { signalTestEvent, waitTestEvent, withTestEventGroup } from '../observation/test-input-event.mjs';
 import { pinTestProcess, stopTestPackageProcess } from '../observation/pinned-test-process.mjs';
-import { requirePrivateDesktop, runtimePackageUsers, runtimeWorkerPid, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
+import { requirePrivateDesktop, runtimeWorkerPid, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
 import { verifyDosWowIsolation } from '../verify-dos-wow-isolation.mjs';
 
-const { System32Root, BootRoot, DosRoot, Dos330Root, DosFamilyRoot, Observer, RunRoot, WindowReader } =
-    fixtureOptions(['System32Root', 'BootRoot', 'DosRoot', 'Observer', 'Dos330Root', 'DosFamilyRoot'], ['RunRoot', 'WindowReader']);
+const { System32Root, BootRoot, DosRoot, Dos330Root, DosFamilyRoot, Observer, RunRoot, WindowReader, Journey } =
+    fixtureOptions(['System32Root', 'BootRoot', 'DosRoot', 'Observer', 'Dos330Root', 'DosFamilyRoot'], ['RunRoot', 'WindowReader', 'Journey']);
 const source = fs.realpathSync(System32Root);
 const pkg = /^system32$/i.test(path.basename(source)) ? path.dirname(source) : source;
 const observer = fs.realpathSync(Observer);
@@ -41,111 +41,130 @@ function prepareDrive(root, drive, files, probe) {
     stageCom(drive, 'END.COM');
 }
 
-async function smallVolume(cwd, probe, logs, observe) {
-    const drive = path.join(cwd, 'C330');
-    prepareDrive(Dos330Root, drive, media330, probe);
-    write(path.join(drive, 'CONFIG.SYS'), 'FILES=16\r\nBUFFERS=8\r\nLASTDRIVE=Z\r\n');
-    write(path.join(drive, 'AUTOEXEC.BAT'), batch('ver >C:\\VER.TXT', 'C:\\CHECK.COM',
-        'if errorlevel 1 goto done', 'echo PASSED>C:\\DONE.TXT', ':done', 'C:\\END.COM'));
+const quick622 = 'SWITCHES=/F\r\n'; // Skip the DOS startup-key delay on generated 6.22 disks.
+const versions = new Map([['330', [null, 'C330', media330]],
+    ...familyMedia.map(row => [row[1].slice(1), row])]);
+
+function unchanged(drive, files) {
+    for (const [file, hash] of Object.entries(files))
+        assert.equal(hashFile(path.join(drive, file)), hash, 'Guest system file changed ' + file);
+}
+
+// The version receipt is produced on an original unconfigured boot for
+// 5.0 and 7.x. Carry the mounted volume into the configured EXEC session.
+async function firstBoot(dir, logs, observe, label) {
+    const small = label === 'C330';
+    const boot = ['VDMBOOT.COM', dir];
+    const config = path.join(dir, 'CONFIG.SYS');
+    const auto = path.join(dir, 'AUTOEXEC.BAT');
+    const check = ['ver >C:\\VER.TXT', 'C:\\CHECK.COM', 'if errorlevel 1 goto done',
+        'echo PASSED>C:\\DONE.TXT', ':done'];
+    if (small) {
+        stageCom(dir, 'CHECK.COM');
+        write(config, 'FILES=16\r\nBUFFERS=8\r\nLASTDRIVE=Z\r\n');
+    }
+    const commands = small ? check : ['ver >C:\\VER.TXT', 'echo ' + label + '>C:\\MARK.TXT'];
+    write(auto, batch(...commands, 'C:\\END.COM'));
+    await observe(label, boot, 0);
+    const ver = read(path.join(dir, 'VER.TXT'));
+    if (small) {
+        assert.equal(ver, 'MS-DOS Version 3.30');
+        assert.equal(read(path.join(dir, 'DONE.TXT')), 'PASSED');
+        for (const file of ['VER.TXT', 'DONE.TXT'])
+            fs.renameSync(path.join(dir, file), path.join(logs, label + '-' + file));
+        return check;
+    }
+    assert(ver.includes({ C500: '5.00', C700: '4.00.950', C710: '4.10.1998' }[label]), ver);
+    assert.equal(read(path.join(dir, 'MARK.TXT')), label);
+    assert(!fs.existsSync(path.join(dir, 'READ.TXT')));
+    return ['type C:\\MARK.TXT >C:\\READ.TXT'];
+}
+
+async function native(cwd, logs, observe, [version, label, files], peer) {
+    const name = peer ? 'peer' : 'native-' + label;
+    const dir = path.join(cwd, 'N' + label.slice(1));
+    const receipt = path.join(cwd, label + '.TXT');
+    const shell = label === 'C800';
+    const root = version ? path.join(DosFamilyRoot, version, 'extras', 'baselines', 'targets')
+        : (peer ? DosRoot : Dos330Root);
+    prepareDrive(root, dir, files);
     try {
-        for (const name of ['small', 'small-reopen']) {
-            await observe(name, ['VDMBOOT.COM', drive], 0);
-            assert.equal(read(path.join(drive, 'VER.TXT')), 'MS-DOS Version 3.30');
-            assert.equal(read(path.join(drive, 'DONE.TXT')), 'PASSED');
-            for (const file of ['VER.TXT', 'DONE.TXT'])
-                fs.renameSync(path.join(drive, file), path.join(logs, name + '-' + file));
+        // The 6.22 peer must read through the redirector before any EXEC.
+        const prelude = peer ? ['cd ' + peer, 'type ' + peer[0] + ':GO.TXT >C:\\ACK.TXT']
+            : shell ? [] : await firstBoot(dir, logs, observe, label);
+        const sibling = path.join(cwd, 'D' + label.slice(1));
+        fs.mkdirSync(path.join(sibling, 'SUB'), { recursive: true });
+        write(path.join(sibling, 'DATA.TXT'), label);
+        stageCom(dir, 'PROBE.COM');
+        write(path.join(dir, 'PROBE.TXT'), sibling);
+        fs.mkdirSync(path.join(dir, 'BIN'));
+        fs.mkdirSync(path.join(dir, 'APP'));
+        for (const [arch, image] of [['x86', 'APP/Native App.exe'], ['x64', 'BIN/P64.EXE']]) {
+            const fixture = path.join(path.dirname(observer), '..', 'fixtures-' + arch, 'mixed-batch-cui.exe');
+            fs.copyFileSync(fixture, path.join(dir, image), fs.constants.COPYFILE_EXCL);
         }
-        for (const [file, hash] of Object.entries(media330))
-            assert.equal(hashFile(path.join(drive, file)), hash, 'Guest system file changed ' + file);
+        stageCom(dir, 'NATIVE.COM');
+        stageCom(dir, 'CHILD.COM');
+        const expected = [];
+        function args(step, bits, code) {
+            const id = label + '-' + step;
+            expected.push(id + '|bits=' + bits + '|arg=two words|hook=1');
+            return ' ' + receipt + ' ' + id + ' ' + code + ' "two words"';
+        }
+        if (label !== 'C330') {
+            write(path.join(dir, 'CONFIG.SYS'), (peer ? quick622 : '') + 'LASTDRIVE=Z\r\nFILES=16\r\nBUFFERS=10\r\n'
+                + (shell ? 'SHELL=C:\\KERNEL8.COM\r\n' : ''));
+        }
+        if (shell) stageCom(dir, 'KERNEL8.COM');
+        else {
+            fs.writeFileSync(path.join(dir, 'AUTOEXEC.BAT'), batch(...prelude, 'path C:\\BIN', 'RUNME.BAT'));
+            write(path.join(dir, 'RUNME.BAT'), batch('P64' + args('path', 64, 23),
+                'if errorlevel 24 goto probe', 'if errorlevel 23 echo PASSED>C:\\BATCH.TXT',
+                ':probe', 'C:\\NATIVE.COM RETURN', 'C:\\PROBE.COM', 'C:\\END.COM'));
+        }
+        const tails = Buffer.alloc(512);
+        [args('first', 32, 37), args('discard', 64, 44), '', args('last', 64, 92)].forEach((tail, index) => {
+            assert(tail.length <= 126);
+            tails[index * 128] = tail.length;
+            tails.write(tail + '\r', index * 128 + 1, 'ascii');
+        });
+        write(path.join(dir, 'TAILS.BIN'), tails);
+        const start = Date.now();
+        try {
+            await observe(name, ['VDMBOOT.COM', dir], 0);
+        } finally {
+            for (const file of [receipt, path.join(dir, 'STATUS.BIN'), path.join(dir, 'BATCH.TXT')])
+                if (fs.existsSync(file)) write(path.join(logs, name + '-' + path.basename(file)), fs.readFileSync(file));
+        }
+        const times = fs.statSync(receipt);
+        console.log(name, 'native span ms', Math.round(times.mtimeMs - times.birthtimeMs));
+        console.log(name, 'return ms', Math.round(Date.now() - times.mtimeMs));
+        if (peer) assert.equal(read(path.join(dir, 'ACK.TXT')), 'peer');
+        const status = fs.readFileSync(path.join(dir, 'STATUS.BIN'));
+        console.log(name, status.toString('hex'), fs.existsSync(receipt) ? read(receipt) : 'no native receipt');
+        assert.equal(status.length, 36);
+        console.log(name, 'first receipt ms', Math.round(times.birthtimeMs - start));
+        console.log(name, 'BIOS ticks for first/discard/DOS child/last',
+            [20,24,28,32].map(offset => status.readInt32LE(offset)));
+        assert.deepEqual(status.subarray(0,20), Buffer.from([0,0, 37,0, 0,0, 0,0, 0,0, 11,0, 0,0, 0,0, 92,0, 0,0]), name);
+        assert.deepEqual(read(receipt).split(/\r?\n/), expected, name);
+        if (!shell) assert.equal(read(path.join(dir, 'BATCH.TXT')), 'PASSED');
+        if (shell) {
+            const identity = Buffer.from([8, 0, 1, 0, 3]);
+            assert.deepEqual(fs.readFileSync(path.join(dir, 'BOOT1.BIN')), identity);
+            assert(!fs.existsSync(path.join(dir, 'BOOT2.BIN')));
+            await observe('redirect-' + label, ['VDMBOOT.COM', dir], 0);
+            assert.deepEqual(fs.readFileSync(path.join(dir, 'BOOT2.BIN')), identity);
+        } else if (label === 'C330') {
+            assert.equal(read(path.join(dir, 'VER.TXT')), 'MS-DOS Version 3.30');
+            assert.equal(read(path.join(dir, 'DONE.TXT')), 'PASSED');
+        } else if (!peer) assert.equal(read(path.join(dir, 'READ.TXT')), label);
+        checkRedirect(dir, sibling, label, shell, logs);
+        unchanged(dir, files);
     } catch (error) {
-        saveFailure(cwd, drive, logs);
+        saveFailure(cwd, dir, logs);
         throw error;
     }
-}
-
-const quick622 = 'SWITCHES=/F\r\n'; // Skip the DOS startup-key delay on generated 6.22 disks.
-const kernels = [[null, 'C330', media330], ...familyMedia];
-function kernelRoot(version, label) {
-    return version ? path.join(DosFamilyRoot, version, 'extras', 'baselines', 'targets')
-        : (label === 'C330' ? Dos330Root : DosRoot);
-}
-
-async function native(cwd, logs, observe, peer) {
-    const probe = fixture('NATIVE.COM');
-    const redirect = fixture('PROBE.COM');
-    const failures = [];
-    for (const [version, label, files] of peer ? [[null, 'C622', media]] : kernels) {
-        const name = peer ? 'peer' : 'native-' + label;
-        const dir = path.join(cwd, 'N' + label.slice(1));
-        const receipt = path.join(cwd, label + '.TXT');
-        const shell = label === 'C800' ? 'SHELL=C:\\NATIVE.COM\r\n' : '';
-        try {
-            prepareDrive(kernelRoot(version, label), dir, files);
-            const sibling = path.join(cwd, 'D' + label.slice(1));
-            fs.mkdirSync(path.join(sibling, 'SUB'), { recursive: true });
-            write(path.join(sibling, 'DATA.TXT'), label);
-            fs.copyFileSync(redirect, path.join(dir, 'PROBE.COM'));
-            write(path.join(dir, 'PROBE.TXT'), sibling);
-            fs.mkdirSync(path.join(dir, 'BIN'));
-            fs.mkdirSync(path.join(dir, 'APP'));
-            for (const [arch, image] of [['x86', 'APP/Native App.exe'], ['x64', 'BIN/P64.EXE']]) {
-                const fixture = path.join(path.dirname(observer), '..', 'fixtures-' + arch, 'mixed-batch-cui.exe');
-                fs.copyFileSync(fixture, path.join(dir, image), fs.constants.COPYFILE_EXCL);
-            }
-            fs.copyFileSync(probe, path.join(dir, 'NATIVE.COM'));
-            stageCom(dir, 'CHILD.COM');
-            const expected = [];
-            function args(step, bits, code) {
-                const id = label + '-' + step;
-                expected.push(id + '|bits=' + bits + '|arg=two words|hook=1');
-                return ' ' + receipt + ' ' + id + ' ' + code + ' "two words"';
-            }
-            write(path.join(dir, 'CONFIG.SYS'), (peer ? quick622 : '') + 'LASTDRIVE=Z\r\nFILES=16\r\nBUFFERS=10\r\n' + shell);
-            if (!shell) {
-                // The 6.22 peer must use only internal commands before its
-                // first redirected read. A preceding EXEC could mask a late hook.
-                const prelude = peer ? ['cd ' + peer, 'type ' + peer[0] + ':GO.TXT >C:\\ACK.TXT'] : [];
-                write(path.join(dir, 'AUTOEXEC.BAT'), batch(...prelude, 'path C:\\BIN', 'RUNME.BAT'));
-                write(path.join(dir, 'RUNME.BAT'), batch('P64' + args('path', 64, 23),
-                    'if errorlevel 24 goto probe', 'if errorlevel 23 echo PASSED>C:\\BATCH.TXT',
-                    ':probe', 'C:\\NATIVE.COM RETURN', 'C:\\PROBE.COM', 'C:\\END.COM'));
-            }
-            const tails = Buffer.alloc(512);
-            [args('first', 32, 37), args('discard', 64, 44), '', args('last', 64, 92)].forEach((tail, index) => {
-                assert(tail.length <= 126);
-                tails[index * 128] = tail.length;
-                tails.write(tail + '\r', index * 128 + 1, 'ascii');
-            });
-            write(path.join(dir, 'TAILS.BIN'), tails);
-            const start = Date.now();
-            try {
-                await observe(name, ['VDMBOOT.COM', dir], 0);
-            } finally {
-                for (const file of [receipt, path.join(dir, 'STATUS.BIN'), path.join(dir, 'BATCH.TXT')])
-                    if (fs.existsSync(file)) write(path.join(logs, name + '-' + path.basename(file)), fs.readFileSync(file));
-            }
-            const times = fs.statSync(receipt);
-            console.log(name, 'first native / last native / completed (ms)',
-                Math.round(times.birthtimeMs - start), Math.round(times.mtimeMs - start), Date.now() - start);
-            if (peer) assert.equal(read(path.join(dir, 'ACK.TXT')), 'peer');
-            const status = fs.readFileSync(path.join(dir, 'STATUS.BIN'));
-            console.log(name, status.toString('hex'), fs.existsSync(receipt) ? read(receipt) : 'no native receipt');
-            assert.equal(status.length, 36);
-            console.log(name, 'BIOS ticks for first/discard/DOS child/last',
-                [20,24,28,32].map(offset => status.readInt32LE(offset)));
-            assert.deepEqual(status.subarray(0,20), Buffer.from([0,0, 37,0, 0,0, 0,0, 0,0, 11,0, 0,0, 0,0, 92,0, 0,0]), name);
-            assert.deepEqual(read(receipt).split(/\r?\n/), expected, name);
-            if (!shell) assert.equal(read(path.join(dir, 'BATCH.TXT')), 'PASSED');
-            // DOS 8 cannot dispatch a batch. Both probes must be the boot shell there.
-            if (shell) {
-                fs.writeFileSync(path.join(dir, 'CONFIG.SYS'), 'LASTDRIVE=Z\r\nFILES=16\r\nBUFFERS=10\r\nSHELL=C:\\PROBE.COM\r\n');
-                await observe('redirect-' + label, ['VDMBOOT.COM', dir], 0);
-            }
-            checkRedirect(dir, sibling, label, shell, logs);
-            for (const [file, hash] of Object.entries(files)) assert.equal(hashFile(path.join(dir, file)), hash);
-        } catch (error) { failures.push(error); }
-    }
-    if (failures.length) throw new AggregateError(failures, 'DOS native launch and redirector');
 }
 
 function checkRedirect(dir, sibling, label, shell, logs) {
@@ -173,54 +192,6 @@ function checkRedirect(dir, sibling, label, shell, logs) {
     if (shell) assert.equal(result.readUInt32LE(42), 1);
     else assert.equal(result.toString('ascii', 42, 46), label);
     assert.equal(result.toString('ascii', 46).split('\0')[0], sibling.slice(3).toUpperCase());
-}
-
-async function verifyFamily(cwd, logs, observe) {
-    const failures = [];
-    for (const [version, label, files] of familyMedia) {
-        const drive = path.join(cwd, label);
-        const evidence = path.join(logs, label);
-        fs.mkdirSync(evidence);
-        try {
-            prepareDrive(path.join(DosFamilyRoot, version, 'extras', 'baselines', 'targets'), drive, files);
-            if (label === 'C800') {
-                write(path.join(drive, 'CONFIG.SYS'), 'LASTDRIVE=Z\r\nFILES=40\r\nBUFFERS=10\r\nSHELL=C:\\KERNEL8.COM\r\n');
-                stageCom(drive, 'KERNEL8.COM');
-                for (const [name, file] of [[label, 'BOOT1.BIN'], [label + '-cold', 'BOOT2.BIN']]) {
-                    assert(!fs.existsSync(path.join(drive, file)));
-                    await observe(name, ['VDMBOOT.COM', drive], 0);
-                    const data = fs.readFileSync(path.join(drive, file));
-                    write(path.join(evidence, file), data);
-                    console.log('DOS 8 kernel/VM/mode', data);
-                    assert.deepEqual(data, Buffer.from([8, 0, 1, 0, 3]));
-                }
-                for (const [name, hash] of Object.entries(files))
-                    assert.equal(hashFile(path.join(drive, name)), hash);
-                continue;
-            }
-            write(path.join(drive, 'AUTOEXEC.BAT'), batch(
-                'if exist C:\\MARK.TXT goto read', 'ver >C:\\VER.TXT', 'echo ' + label + '>C:\\MARK.TXT',
-                'C:\\END.COM', ':read', 'type C:\\MARK.TXT >C:\\READ.TXT', 'C:\\END.COM'));
-            const boot = ['VDMBOOT.COM', drive];
-            await observe(label, boot, 0);
-            const ver = read(path.join(drive, 'VER.TXT'));
-            console.log(version, ver);
-            const expected = { C500: '5.00', C700: '4.00.950', C710: '4.10.1998' };
-            assert(ver.includes(expected[label]), 'Unexpected VER ' + ver);
-            assert.equal(read(path.join(drive, 'MARK.TXT')), label);
-            assert(!fs.existsSync(path.join(drive, 'READ.TXT')));
-            await observe(label + '-cold', boot, 0);
-            assert.equal(read(path.join(drive, 'READ.TXT')), label);
-            for (const [name, hash] of Object.entries(files))
-                assert.equal(hashFile(path.join(drive, name)), hash, 'Guest system file changed ' + name);
-            for (const name of ['VER.TXT', 'MARK.TXT', 'READ.TXT'])
-                fs.copyFileSync(path.join(drive, name), path.join(evidence, name), fs.constants.COPYFILE_EXCL);
-        } catch (error) {
-            failures.push(new Error(version + ': ' + error.message, { cause: error }));
-            saveFailure(cwd, drive, evidence);
-        }
-    }
-    if (failures.length) throw new AggregateError(failures, 'DOS family boot failed');
 }
 
 function saveFailure(cwd, drive, logs) {
@@ -328,7 +299,7 @@ async function verifyOwner(stage, bin, logs, drive, observe, payload) {
             await observe('contender', boot, 18);
             assert(worker.alive(), 'Contender displaced the owner');
             assert.equal(runtimeWorkerPid(observer, stage), pid);
-            await native(cwd, logs, observe, sub);
+            await native(cwd, logs, observe, [null, 'C622', media], sub);
             assert.equal(runtimeWorkerPid(observer, stage), pid);
         } finally { await worker.close(); }
     }, payload);
@@ -354,7 +325,7 @@ async function persist(drive, observe) {
         'if exist C:\\KEPT\\SAVE.BIN goto read', 'md C:\\TEMP',
         'copy /b C:\\SEED.BIN C:\\TEMP\\WORK.BIN', 'C:\\MOVE.COM', 'C:\\ABORT.COM',
         ':read', 'C:\\MOVE.COM READ', 'copy /b C:\\KEPT\\SAVE.BIN C:\\RESULT.BIN',
-        'del C:\\KEPT\\SAVE.BIN', 'rd C:\\KEPT', 'C:\\END.COM'));
+        'del C:\\KEPT\\SAVE.BIN', 'rd C:\\KEPT', 'C:\\MOVE.COM SETUP', 'C:\\ABORT.COM'));
     const boot = ['VDMBOOT.COM', drive];
     await observe('warm-reboot', boot, 35);
     const saved = path.join(drive, 'KEPT', 'SAVE.BIN');
@@ -364,20 +335,76 @@ async function persist(drive, observe) {
     const stat = fs.statSync(saved);
     assert.equal(stat.mode & 0o222, 0, 'Missing DOS read-only attribute');
     assert.equal(stat.mtimeMs, new Date(2020, 0, 2, 12, 34, 56).getTime());
-    await observe('cold-read', boot, 0);
-    fs.writeFileSync(path.join(drive, 'AUTOEXEC.BAT'), batch('C:\\MOVE.COM SETUP', 'C:\\ABORT.COM'));
-    await observe('setup-reboot', boot, 35);
+    await observe('cold-read-setup-reboot', boot, 35);
     assert.deepEqual(fs.readFileSync(path.join(drive, 'RESULT.BIN')), data);
     assert(!fs.existsSync(path.dirname(saved)), 'Directory remained after RD');
+}
+
+async function owner(stage, bin, cwd, drive, logs, observe) {
+    for (const name of ['QBASIC.EXE', 'QBASIC.HLP'])
+        fs.copyFileSync(path.join(stage, name), path.join(drive, name), fs.constants.COPYFILE_EXCL);
+    write(path.join(drive, 'QBTEST.IN'), 'XP-QBASIC-READ-WRITE\r\n');
+    write(path.join(drive, 'QBTEST.BAS'), [
+        'OPEN "C:\\QBTEST.IN" FOR INPUT AS #1', 'LINE INPUT #1, value$', 'CLOSE #1',
+        'OPEN "C:\\QBTEST.OUT" FOR OUTPUT AS #1', 'PRINT #1, value$ + "-OK"', 'CLOSE #1',
+        'PRINT "XP-QBASIC-EXEC-OK"', 'SYSTEM', ''
+    ].join('\r\n'));
+    const payload = ['ver >C:\\VER.TXT', 'C:\\CHECK.COM',
+        'if errorlevel 1 goto fail', 'if exist ' + drive + '\\CHECK.COM goto fail',
+        'echo NO>' + drive + '\\ALIAS.TXT', 'type ' + cwd + '\\TOKEN.TXT >C:\\DEM.TXT',
+        'md ' + cwd + '\\PROBE', 'cd ' + cwd + '\\PROBE', 'if errorlevel 1 goto fail',
+        'copy /b C:\\DEM.TXT ' + cwd + '\\PROBE\\OUT.TXT',
+        'ren ' + cwd + '\\PROBE\\OUT.TXT BACK.TXT', 'copy /b ' + cwd[0] + ':BACK.TXT C:\\BACK.TXT',
+        'del ' + cwd + '\\PROBE\\BACK.TXT', 'cd ' + cwd, 'rd ' + cwd + '\\PROBE',
+        'if exist C:\\QBTEST.OUT goto passed', 'C:\\QBASIC.EXE /RUN C:\\QBTEST.BAS',
+        'if errorlevel 1 goto fail', 'pause', ':passed', 'echo PASSED>C:\\DONE.TXT'];
+    for (const name of ['first', 'second']) {
+        const token = path.join(cwd, 'TOKEN.TXT');
+        write(token, name + '\r\n');
+        if (name === 'first') {
+            await verifyOwner(stage, bin, logs, drive, observe, payload);
+            assert.match(read(path.join(logs, name + '.txt.screen')), /XP-QBASIC-EXEC-OK/);
+        } else await reopen(drive, logs, observe);
+        assert.equal(fs.readFileSync(path.join(drive, 'QBTEST.OUT'), 'ascii'), 'XP-QBASIC-READ-WRITE-OK\r\n');
+        assert.equal(read(path.join(drive, 'VER.TXT')), 'MS-DOS Version 6.22');
+        assert.equal(read(path.join(drive, 'DONE.TXT')), 'PASSED');
+        assert.equal(read(path.join(drive, 'DEM.TXT')), name);
+        assert.equal(read(path.join(drive, 'BACK.TXT')), name);
+        assert(!fs.existsSync(path.join(cwd, 'PROBE')));
+        assert(!fs.existsSync(path.join(drive, 'ALIAS.TXT')), 'DEM wrote into the mounted volume');
+        for (const file of ['VER.TXT', 'DONE.TXT', 'DEM.TXT', 'BACK.TXT'])
+            fs.renameSync(path.join(drive, file), path.join(logs, name + '-' + file));
+        fs.unlinkSync(token);
+    }
+}
+
+async function admission(cwd, drive, bin, observe) {
+    fs.copyFileSync(path.join(cwd, 'VDMBOOT.COM'), path.join(cwd, 'OTHER.COM'), fs.constants.COPYFILE_EXCL);
+    await observe('shared', ['VDMBOOT.COM', drive], 32, false);
+    await observe('shared-renamed', ['OTHER.COM', drive], 32, false);
+    await observe('missing-root', ['VDMBOOT.COM', path.join(cwd, 'MISSING')], 18);
+    await verifyPolicy(cwd, bin, observe, dir => prepareDrive(DosRoot, dir, media), observer, drive);
+}
+
+async function recovery(stage, bin, cwd, drive, logs, observe) {
+    await callerLoss(stage, cwd, bin, logs, observe);
+    // The coexistence observer keeps its broker alive across worker loss.
+    // End this session at the owned stage retirement boundary.
+    await verifyDosWowIsolation({ stage, binary: bin, observer, reader, evidence: logs, prefix: 'isolation' },
+        ({ dos, wow, frontend, workerPids }) => heldBoot('coexist', logs, drive, observe, async () => {
+            const live = workerPids();
+            assert(dos.alive() && wow.alive() && frontend.alive());
+            assert(live.length === 3 && live.includes(dos.pid) && live.includes(wow.pid));
+            write(path.join(logs, 'coexist-workers.txt'), live.join('\n') + '\n');
+        }));
 }
 
 await withEvidence('vdmboot', RunRoot, async logs => {
     requirePrivateDesktop(observer, path.join(logs, 'environment.txt'));
     const probe = fixture('CHECK.COM');
 
-    await withPhysicalRuntimeStage(pkg, observer, async (stage, bin, _retire, requireEmpty) => {
+    await withPhysicalRuntimeStage(pkg, observer, async (stage, bin, _retire, requireEmpty, frontendPid) => {
         const cwd = path.join(stage, 'BOOT');
-        const drive = path.join(cwd, 'C');
         fs.mkdirSync(cwd);
         for (const name of ['VDMBOOT.COM', 'VDMFAT.DLL']) {
             const flat = path.join(BootRoot, name);
@@ -385,29 +412,8 @@ await withEvidence('vdmboot', RunRoot, async logs => {
             fs.copyFileSync(file, path.join(cwd, name), fs.constants.COPYFILE_EXCL);
             console.log(name, hashFile(path.join(cwd, name)));
         }
-        await smallVolume(cwd, probe, logs, observe);
-        prepareDrive(DosRoot, drive, media, probe);
-        for (const name of ['QBASIC.EXE', 'QBASIC.HLP'])
-            fs.copyFileSync(path.join(stage, name), path.join(drive, name), fs.constants.COPYFILE_EXCL);
-        write(path.join(drive, 'QBTEST.IN'), 'XP-QBASIC-READ-WRITE\r\n');
-        write(path.join(drive, 'QBTEST.BAS'), [
-            'OPEN "C:\\QBTEST.IN" FOR INPUT AS #1', 'LINE INPUT #1, value$', 'CLOSE #1',
-            'OPEN "C:\\QBTEST.OUT" FOR OUTPUT AS #1', 'PRINT #1, value$ + "-OK"', 'CLOSE #1',
-            'PRINT "XP-QBASIC-EXEC-OK"', 'SYSTEM', ''
-        ].join('\r\n'));
-        stageCom(drive, 'ABORT.COM');
-        write(path.join(drive, 'CONFIG.SYS'), quick622 + 'FILES=40\r\nBUFFERS=10\r\nLASTDRIVE=Z\r\n');
-        const payload = ['ver >C:\\VER.TXT', 'C:\\CHECK.COM',
-            'if errorlevel 1 goto fail', 'if exist ' + drive + '\\CHECK.COM goto fail',
-            'echo NO>' + drive + '\\ALIAS.TXT', 'type ' + cwd + '\\TOKEN.TXT >C:\\DEM.TXT',
-            'md ' + cwd + '\\PROBE', 'cd ' + cwd + '\\PROBE', 'if errorlevel 1 goto fail',
-            'copy /b C:\\DEM.TXT ' + cwd + '\\PROBE\\OUT.TXT',
-            'ren ' + cwd + '\\PROBE\\OUT.TXT BACK.TXT', 'copy /b ' + cwd[0] + ':BACK.TXT C:\\BACK.TXT',
-            'del ' + cwd + '\\PROBE\\BACK.TXT', 'cd ' + cwd, 'rd ' + cwd + '\\PROBE',
-            'if exist C:\\QBTEST.OUT goto passed', 'C:\\QBASIC.EXE /RUN C:\\QBTEST.BAS',
-            'if errorlevel 1 goto fail', 'pause', ':passed', 'echo PASSED>C:\\DONE.TXT'];
-
         async function observe(name, args, expected, dedicated = true) {
+            const start = performance.now();
             const report = path.join(logs, name + '.txt');
             const capture = {};
             const pending = runOwned(observer, [path.join(bin, 'run16.exe'), cwd, report,
@@ -425,9 +431,8 @@ await withEvidence('vdmboot', RunRoot, async logs => {
                 pending.then(() => finished = true, () => finished = true);
                 while (!finished && Date.now() < deadline) {
                     await delay(120);
-                    frontend ??= runtimePackageUsers(observer, stage).split(/\r?\n/)
-                        .find(row => /\\ntcon.exe$/i.test(row))?.split('\t')[0];
-                    if (!frontend) continue;
+                    if (!frontend || frontend === '0') frontend = await frontendPid();
+                    if (frontend === '0') continue;
                     const result = spawnSync(snapshot, [frontend, screen], {timeout:5000});
                     if (result.status !== 0 || !/XP-QBASIC-EXEC-OK/.test(read(screen))) continue;
                     spawnSync(snapshot, [frontend, screen, 'setup-keys', '\r'], {timeout:5000});
@@ -445,63 +450,38 @@ await withEvidence('vdmboot', RunRoot, async logs => {
             assert.equal(Number(/^exit=(0x[\da-f]+)$/im.exec(text)?.[1]), expected, report);
             if (name !== 'contender' && name !== 'coexist' && name !== 'peer')
                 await requireEmpty();
-            console.log(name, 'launcher exit', expected);
+            console.log(name, 'launch ms', Math.round(performance.now() - start));
         }
 
-        try {
-            fs.copyFileSync(path.join(cwd, 'VDMBOOT.COM'), path.join(cwd, 'OTHER.COM'), fs.constants.COPYFILE_EXCL);
-            await observe('shared', ['VDMBOOT.COM', drive], 32, false);
-            await observe('shared-renamed', ['OTHER.COM', drive], 32, false);
-            await observe('missing-argument', ['VDMBOOT.COM'], 7);
-            await observe('missing-root', ['VDMBOOT.COM', path.join(cwd, 'MISSING')], 18);
-            write(path.join(cwd, 'CHILD.BAT'), batch('VDMBOOT.COM ' + drive, 'if errorlevel 33 goto done',
-                'if errorlevel 32 echo REFUSED>CHILD.TXT', ':done', 'ZERO.COM'));
-            stageCom(cwd, 'ZERO.COM');
-            await observe('nested', ['COMMAND.COM', '/c', path.join(cwd, 'CHILD.BAT')], 0);
-            assert.equal(read(path.join(cwd, 'CHILD.TXT')), 'REFUSED');
-            for (const name of ['first', 'second']) {
-                const token = path.join(cwd, 'TOKEN.TXT');
-                write(token, name + '\r\n');
-                if (name === 'first') {
-                    await verifyOwner(stage, bin, logs, drive, observe, payload);
-                    assert.match(read(path.join(logs, name + '.txt.screen')), /XP-QBASIC-EXEC-OK/);
-                } else await reopen(drive, logs, observe);
-                assert.equal(fs.readFileSync(path.join(drive, 'QBTEST.OUT'), 'ascii'), 'XP-QBASIC-READ-WRITE-OK\r\n');
-                assert.equal(read(path.join(drive, 'VER.TXT')), 'MS-DOS Version 6.22');
-                assert.equal(read(path.join(drive, 'DONE.TXT')), 'PASSED');
-                assert.equal(read(path.join(drive, 'DEM.TXT')), name);
-                assert.equal(read(path.join(drive, 'BACK.TXT')), name);
-                assert(!fs.existsSync(path.join(cwd, 'PROBE')));
-                assert(!fs.existsSync(path.join(drive, 'ALIAS.TXT')), 'DEM wrote into the mounted volume');
-                for (const file of ['VER.TXT', 'DONE.TXT', 'DEM.TXT', 'BACK.TXT'])
-                    fs.renameSync(path.join(drive, file), path.join(logs, name + '-' + file));
-                fs.unlinkSync(token);
+        const selected = Journey ? [Journey] : dosJourneys;
+        for (const id of selected) {
+            assert(dosJourneys.includes(id), 'Unknown VDMBOOT journey ' + id);
+            if (versions.has(id)) {
+                await native(cwd, logs, observe, versions.get(id));
+                continue;
             }
-            fs.writeFileSync(path.join(drive, 'AUTOEXEC.BAT'), batch('C:\\ABORT.COM'));
-            await observe('abort', ['VDMBOOT.COM', drive], 34);
-            await persist(drive, observe);
-            stageCom(cwd, 'EXIT37.COM');
-            await observe('ordinary-dos', ['EXIT37.COM'], 37);
-
-            await verifyFamily(cwd, logs, observe);
-            await verifyPolicy(cwd, bin, observe, dir => prepareDrive(DosRoot, dir, media), observer);
-            await callerLoss(stage, cwd, bin, logs, observe);
-            await native(cwd, logs, observe);
-
-            // The coexistence observer keeps its broker alive across worker loss.
-            // End this session at the owned stage retirement boundary.
-            await verifyDosWowIsolation({ stage, binary: bin, observer, reader, evidence: logs, prefix: 'isolation' },
-                ({ dos, wow, frontend, workerPids }) => heldBoot('coexist', logs, drive, observe, async () => {
-                    const live = workerPids();
-                    assert(dos.alive() && wow.alive() && frontend.alive());
-                    assert(live.length === 3 && live.includes(dos.pid) && live.includes(wow.pid));
-                    write(path.join(logs, 'coexist-workers.txt'), live.join('\n') + '\n');
-                }));
-            for (const [file, hash] of Object.entries(media))
-                assert.equal(hashFile(path.join(drive, file)), hash, 'Guest system file changed ' + file);
-        } catch (error) {
-            saveFailure(cwd, drive, logs);
-            throw error;
+            const volume = path.join(cwd, 'C' + id.toUpperCase());
+            prepareDrive(DosRoot, volume, media, probe);
+            stageCom(volume, 'ABORT.COM');
+            write(path.join(volume, 'CONFIG.SYS'), quick622 + 'FILES=40\r\nBUFFERS=10\r\nLASTDRIVE=Z\r\n');
+            try {
+                switch (id) {
+                case 'policy': await admission(cwd, volume, bin, observe); break;
+                case 'owner': await owner(stage, bin, cwd, volume, logs, observe); break;
+                case 'recovery': await recovery(stage, bin, cwd, volume, logs, observe); break;
+                case '622':
+                    await persist(volume, observe);
+                    fs.writeFileSync(path.join(volume, 'AUTOEXEC.BAT'), batch('C:\\ABORT.COM'));
+                    await observe('abort', ['VDMBOOT.COM', volume], 34);
+                    stageCom(cwd, 'EXIT37.COM');
+                    await observe('ordinary-dos', ['EXIT37.COM'], 37);
+                    break;
+                }
+                unchanged(volume, media);
+            } catch (error) {
+                saveFailure(cwd, volume, logs);
+                throw error;
+            }
         }
     }, { retireOwnedUsers: true });
 });

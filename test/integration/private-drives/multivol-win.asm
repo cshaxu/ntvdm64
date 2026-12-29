@@ -3,4 +3,4 @@
 %define EDITOR_WINDOWS95 1
 %define W31_EDITOR_ACTIONS "test/integration/private-drives/multivol-win-actions.inc"
 %define W31_EDITOR_DATA "test/integration/private-drives/multivol-win-data.inc"
-%include "test/integration/observation/win31_startup_contract.asm"
+%include "src/addon/test/ntvdm64-386/win31_startup_contract.asm"

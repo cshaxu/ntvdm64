@@ -59,7 +59,7 @@ rd /s /q "%WORK%"
 exit /b %RC%
 
 :prepare
-copy /b "%SRC%\*" . >nul || exit /b 3
+"%SystemRoot%\System32\xcopy.exe" "%SRC%\*" . /H /Y /Q >nul || exit /b 3
 mkdir PATCH || exit /b 3
 if defined RESTORE goto undo
 for %%F in (%EDIT%) do ren %%F %%F.BAK || exit /b 3

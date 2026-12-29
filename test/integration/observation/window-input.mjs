@@ -9,9 +9,17 @@ export function withWindowInput(tools, pid, desktop, report, run) {
     const accepted = new RegExp('^frontend=' + pid + ' thread=\\d+ sink-accepted=1 ');
     return withObserverController(path.join(dir, 'probe.exe'), args, async send => {
         const totals = {commands: 0, records: 0};
+        async function frame(file) {
+            const status = await send('--frame\n', /^frame \d+$/);
+            const exit = Number(status.slice(6));
+            if (exit === 0) fs.renameSync(report + '.frame.txt', file);
+            return exit;
+        }
         await run(async (kind, ...records) => {
             const proof = report + '.input-' + (totals.records + 1) + '.txt';
-            await send([kind, ...records.flat()].join(' ') + '\n', 'done');
+            const response = await send([kind, ...records.flat()].join(' ') + '\n', /^(done|awaiting-window)$/);
+            if (response === 'awaiting-window')
+                throw Object.assign(new Error('Frontend has no KVM window'), {code: 'NO_WINDOW'});
             const rows = fs.readFileSync(proof, 'utf8').trimEnd().split(/\r?\n/);
             assert.equal(rows.length, records.length);
             const fields = kind === '--key' ? ['scan', 'key', 'down', 'modifiers'] : ['dx', 'dy', 'buttons'];
@@ -21,7 +29,7 @@ export function withWindowInput(tools, pid, desktop, report, run) {
             }
             totals.commands++;
             totals.records += records.length;
-        });
+        }, frame);
         return totals;
     });
 }

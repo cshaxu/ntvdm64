@@ -2,16 +2,20 @@
 find_program(NTVDM_NASM NAMES nasm.exe REQUIRED)
 set(guest_probe_root "${CMAKE_BINARY_DIR}")
 function(guest_probe group filename source)
-  set(input "${NTVDM_REPO}/test/integration/observation/${source}")
+  set(origin "${NTVDM_REPO}/test/integration/observation")
+  if(source STREQUAL "win31_startup_contract.asm" OR source STREQUAL "midi_tones.asm")
+    set(origin "${NTVDM_REPO}/src/addon/test/ntvdm64-386")
+  endif()
+  set(input "${origin}/${source}")
   set(directory "${guest_probe_root}/guest-probes/${group}")
   set(output "${directory}/${filename}")
   set(includes)
   if(source STREQUAL "win31_startup_contract.asm")
-    list(APPEND includes "${NTVDM_REPO}/test/integration/observation/win31_audio.inc" "${NTVDM_REPO}/test/integration/observation/win31_midi_warning.inc")
+    list(APPEND includes "${origin}/win31_audio.inc" "${origin}/win31_midi_warning.inc")
   endif()
   file(MAKE_DIRECTORY "${directory}")
   add_custom_command(OUTPUT "${output}"
-    COMMAND "${NTVDM_NASM}" -f bin -I "${NTVDM_REPO}/test/integration/observation/" ${ARGN} -o "${output}" "${input}"
+    COMMAND "${NTVDM_NASM}" -f bin -I "${origin}/" ${ARGN} -o "${output}" "${input}"
     DEPENDS "${input}" "${NTVDM_NASM}" ${includes} VERBATIM)
   set_property(GLOBAL APPEND PROPERTY "guest_${group}" "${output}")
   set_property(GLOBAL APPEND PROPERTY guest_outputs "${output}")

@@ -26,7 +26,7 @@
 %endmacro
 
 %macro audio_actions 2
- ; On 3.1 the editor pair has already finished. Wait only for the recorder.
+ ; On 3.1 wait only for the recorder.
 %if EDITOR_BOOT9X
  ; Keep the Win9x startup sound settling interval.
  api 2,13

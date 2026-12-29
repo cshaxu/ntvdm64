@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {buildFixture, hashFile, repo, writeJson} from '../../support/fixture-process.mjs';
 import {observeEndpoint, readOperations} from '../audio-output/mci.mjs';
+import {bindInstall} from '../../../tools/build/stage-dos.mjs';
 
 const drivers=['SNDBLST2.DRV','VSBD.386','VADLIBD.386','MSADLIB.DRV','MPU401.DRV','MIDIMAP.CFG'];
 
@@ -22,15 +23,22 @@ function configure31(win,source,log) {
 export async function prepareEditorAudio(dest,win,log,source) {
     if(source)configure31(win,source,log);
     else fs.writeFileSync(path.join(dest,'MIDIPORT.CMD'),'set probe port 0','ascii');
-    const stdout=log('audio-build.txt');
-    const result=await buildFixture(['x86','win31-audio',dest],{stdout});
-    assert.equal(result.exit,0,'MCI fixtures did not build');
-    const cache=/^NTVDM_PROFILE_BIN=(.+)\r?$/m.exec(fs.readFileSync(stdout,'utf8'))?.[1].trim();
-    assert(cache,'Missing guest audio fixture output');
-    const media={'AUDIO.WAV':path.join(repo,'test/integration/win95-sound/TADA.WAV'),
-        'AUDIO.MID':path.join(cache,'AUDIO.MID'),'MIDIOK.EXE':path.join(cache,'MIDIOK.EXE')};
-    for(const [name,file] of Object.entries(media))fs.copyFileSync(file,path.join(dest,name));
-    writeJson(log('mci-inputs.json'),Object.fromEntries(Object.entries(media).map(([name,file])=>[name,hashFile(file)])));
+    const at=name=>path.join(dest,name);
+    if(source){
+        fs.copyFileSync(path.join(repo,'assets/test/AUDIO.MID'),at('AUDIO.MID'));
+        for(const image of ['PLAY31.EXE','MIDIOK.EXE'])
+            fs.writeFileSync(at(image),bindInstall(dest,image),{flag:'wx'});
+    }else{
+        const stdout=log('audio-build.txt');
+        const result=await buildFixture(['x86','win31-audio',dest],{stdout});
+        assert.equal(result.exit,0,'MCI fixtures did not build');
+        const cache=/^NTVDM_PROFILE_BIN=(.+)\r?$/m.exec(fs.readFileSync(stdout,'utf8'))?.[1].trim();
+        assert(cache,'Missing guest audio fixture output');
+        for(const name of ['AUDIO.MID','MIDIOK.EXE'])fs.copyFileSync(path.join(cache,name),at(name));
+    }
+    fs.copyFileSync(path.join(repo,'test/integration/win95-sound/TADA.WAV'),at('AUDIO.WAV'));
+    writeJson(log('mci-inputs.json'),Object.fromEntries(
+        ['AUDIO.WAV','AUDIO.MID','MIDIOK.EXE'].map(name=>[name,hashFile(at(name))])));
     return ['wav','midi'].map(kind=>{
         const prefix=kind==='wav'?'':'M', evidence=log(kind);
         fs.mkdirSync(evidence);

@@ -1,3 +1,7 @@
+%ifdef EDITOR_PLAY_MCI
+audio_task: db W31_EDITOR_DEST,'\PLAY31.EXE',0
+audio_done: db W31_EDITOR_DEST,'\MIDIACK.END',0
+%endif
 %if EDITOR_BOOT9X
 mv_indicator db 'Indicator',0
 mv_synced db '0'
@@ -25,9 +29,14 @@ vmd_query_error: dw 0
 mouse_scroll: times 2 dw 0
 mouse_delta: times 2 dw 0
 mouse_extent: times 2 dw 0
+%ifdef WIN_VERSION
+mouse_receipt_name: db W31_EDITOR_DEST,'\PATCH\MOUSE0.BIN',0
+mouse_receipt_digit: db '0'
+%else
 mouse_receipt_name: db W31_EDITOR_DEST,'\PATCH\MOUSE'
 mouse_receipt_digit: db '0'
 db '.BIN',0
+%endif
 timer_id: dw 0
 timer_msg: times 18 db 0
 completed_count: dd 0
@@ -53,7 +62,7 @@ title_b: dw 0
 launch_a: db W31_EDITOR_DEST,'\PATCH\A.PIF',0
 %endif
 %if EDITOR_CHECK_SCREEN
-prefix_a dw 0x1245,0x1e41,0x3920,0     ; EA <original EDIT command>
+prefix_a dw 0x1245,0x1e41,0x3920,0     ; EA and EB are real DOS editor batches
 prefix_b dw 0x1245,0x3042,0x3920,0
 ready_a db W31_EDITOR_DEST,'\PATCH\A.RDY',0
 ready_b db W31_EDITOR_DEST,'\PATCH\B.RDY',0

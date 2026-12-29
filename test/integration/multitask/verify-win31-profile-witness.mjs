@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from '../../support/integration-process.mjs';
 import { hashFile, repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
+import { verifyWin31Groups } from '../verify-win31-groups.mjs';
 
 const groups = {
     'DDEMAIN.GRP': 'WINFILE.EXE',
@@ -53,13 +54,7 @@ export async function verifyWin31Profiles({ c, logs, boot, addon, installed }) {
         .map(name => path.join(installed, 'WINDOWS', name));
     const hashes = originals.map(hashFile);
     try {
-        for (const suite of ['profile', 'format']) {
-            const args = [path.join(repo, 'test/integration/verify-win31-groups.mjs'), '--suite', suite,
-                suite === 'profile' ? '--install-root' : '--fixture-root', win, '--grp', grp,
-                '--build-root', path.join(logs, 'groups-' + suite)];
-            const result = await runOwned(process.execPath, args, {stdout:path.join(logs, 'groups-' + suite + '.txt'), timeout:60000});
-            assert.equal(result.exit, 0, 'Program Manager groups: ' + suite);
-        }
+        await verifyWin31Groups(win, grp, path.join(logs, 'groups-profile'), 60000);
         for (const [witness, mode] of [['profile', '3'], ['dde', 's'], ['dde', '3']]) {
             const phase = witness + '-' + mode;
             const out = path.join(logs, phase);
@@ -73,7 +68,7 @@ export async function verifyWin31Profiles({ c, logs, boot, addon, installed }) {
             assert(!fs.existsSync(guest('PTEST.INI')) || witness !== 'profile');
             fs.mkdirSync(guest('PATCH'));
             const image = witness.toUpperCase() + '.EXE';
-            fs.copyFileSync(path.join(repo, 'build/.ninja/fixtures-x86/guest-probes/win31-matrix', image), guest('PATCH/' + image));
+            fs.copyFileSync(path.join(repo, 'assets/test', image), guest('PATCH/' + image));
             execFileSync(addon('INI.EXE'), [guest('WIN.INI'), log('WIN.INI'), 'set', 'windows', 'run',
                 'C:\\WINDOWS\\PATCH\\' + image], {timeout:30000});
             fs.copyFileSync(log('WIN.INI'), guest('WIN.INI'));

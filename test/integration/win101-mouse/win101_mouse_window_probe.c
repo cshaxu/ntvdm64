@@ -107,6 +107,13 @@ static int batch(HDESK desktop,char **argv){
         int count=4;
         char *next=NULL;
         if(!strchr(line,'\n'))return 64;
+        if(!strcmp(line,"--frame\n")){
+            if(_snprintf_s(proof,sizeof(proof),_TRUNCATE,"%s.frame.txt",argv[5])<0)return 66;
+            char *sample[]={argv[0],argv[1],argv[2],"--frame",proof};
+            printf("frame %d\n",probe(desktop,5,sample));
+            fflush(stdout);
+            continue;
+        }
         for(char *word=strtok_s(line," \r\n",&next);word;word=strtok_s(NULL," \r\n",&next)){
             if(count>=(int)_countof(args)-1)return 64;
             args[count++]=word;
@@ -115,6 +122,10 @@ static int batch(HDESK desktop,char **argv){
         if(_snprintf_s(proof,sizeof(proof),_TRUNCATE,"%s.input-%u.txt",argv[5],first)<0)return 66;
         args[count]=proof;
         int result=probe(desktop,count+1,args);
+        if(result==71){
+            puts("awaiting-window");fflush(stdout);
+            continue;
+        }
         if(result)return result;
         first+=(count-5)/4;
         puts("done");fflush(stdout);

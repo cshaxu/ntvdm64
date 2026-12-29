@@ -137,23 +137,6 @@ function relocateIniFiles(out) {
     sources.set('TEST.PIF', read(at('TEST.PIF')));
     sources.set('MAIN.GRP', read(at('MAIN.GRP')));
 
-    const input = at('source.bin'), output = at('replacement.bin');
-    const prefix = Buffer.from('C:\\OLD\r\n');
-    const replaceText = ['replace-text', input, output, 'C:\\OLD', 'C:\\NEW'];
-    fs.writeFileSync(input, prefix);
-    tool('winpath', ...replaceText);
-    assert.deepEqual(read(output), Buffer.from('C:\\NEW\r\n'));
-    fs.unlinkSync(output);
-    const preserved = Buffer.from('preserve existing output');
-    const winpath = path.join(binaries, 'winpath.exe');
-    fs.unlinkSync(input);
-    execute(winpath, replaceText, { exit: 1 });
-    assert(!fs.existsSync(output));
-    fs.writeFileSync(output, preserved);
-    execute(winpath, replaceText, { exit: 1 });
-    assert.deepEqual(read(output), preserved);
-    fs.unlinkSync(output);
-
     tool('winpath', 'apply', version, out, '--codepage', 1252);
     assert.equal(read(at('PROGMAN.INI')).toString(), sources.get('PROGMAN.INI').toString().replace('C:\\OLD', () => out));
     const system = sources.get('SYSTEM.INI').toString().replace('"C:\\OLD\\program.exe"', () => '"' + out + '\\program.exe"')
@@ -167,14 +150,14 @@ function relocateIniFiles(out) {
     const live = Object.fromEntries([...sources.keys()].map(name => [name, hashFile(at(name))]));
     const saved = read(journal);
     fs.writeFileSync(journal, saved.subarray(0, -1));
-    execute(winpath, ['undo', version, out], { exit: 1 });
+    execute(path.join(binaries, 'winpath.exe'), ['undo', version, out], { exit: 1 });
     for (const [name, hash] of Object.entries(live)) assert.equal(hashFile(at(name)), hash);
     fs.writeFileSync(journal, saved);
     tool('winpath', 'undo', version, out, '--codepage', 1252);
     for (const [name, data] of sources) assert.deepEqual(read(at(name)), data);
     assert(!fs.existsSync(at('.WINPATH')));
     console.log('PASS WINPATH ' + version + ' INI occurrences, comments, mixed endings, link fields and exact undo');
-    console.log('PASS missing input and truncated journal rejection, existing-output and input preservation');
+    console.log('PASS truncated journal rejection and input preservation');
 }
 
 function win30() {

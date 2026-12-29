@@ -2,8 +2,28 @@
 
 ## Current Work
 
-**No active M/T/S packet.** T519 S16 is closed.
-T519 remains open. All scheduled tiers have qualified.
+**Active: M0 T519 S17** L4 user journeys, Ordinary Mode.
+
+## Active Packet
+
+| Field | Value |
+| --- | --- |
+| Identifier Mode | Numeric T519 S17 P1, Ordinary |
+| Candidate Proposal | [Suites](../proposals/proposal-integration-suites-001.md) |
+| Original Owner Request | [L4](../etc/evidence/t519-s17.md) |
+| Admission And Approval | Owner approved a first-principles rebuild and minimizing both hot and cold execution. |
+| Objective | Warm pure L4 ≤30 s. Derive complete limits from shared overhead. Measure cold separately including original installations. |
+| Non-goals | No host, DOS, driver or original setup changes. No increased concurrency. |
+| Reference Baseline | [S14](../etc/evidence/t519-s14.md) and [S16](../etc/evidence/t519-s16.md). |
+| Files And ABI Surface | L4 registration, media tools, tests, payloads, timing policy and evidence. No product ABI change. |
+| Applicable Rules | Execution, architecture, coding, documentation and source policy. |
+| Verification | Isolated four-slot topological queue. Cold then hot L4, earlier tier regression review, combined prefix and Large at qualification. |
+| Expected Markers | Fresh installs or authenticated equivalent inputs, six DOS families, actual modes, enhanced editors and tool receipts. |
+| Asset Needs | Owner ZIPs, DOS media, released package, configured temp root. |
+| Reporting Requirements | Wall and slot time, starts, cold costs and cache proofs. |
+| Stop Conditions | Ownership uncertainty, coverage loss or production change. |
+| Exit Criteria | Budget and coverage evidence, cleanup, clean pushed tree. |
+| Similar-Issue Sweep | Redundant installs, repeated preparation, L0 tool contracts, cross-tier imports and stale or partial cache entries. |
 
 ## S16 Closure Record
 

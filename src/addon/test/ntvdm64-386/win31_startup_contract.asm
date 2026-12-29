@@ -104,6 +104,13 @@ jz fatal
 %ifdef W31_MIDI_WARNING
 warning_actions
 %endif
+%ifdef W31_AUDIO_TASK
+; Background MCI playback has no Program Manager or desktop exit duties.
+audio_actions 0,sound
+audio_actions 1,midi
+mov ax,0x4c00
+int 0x21
+%endif
 api 1,132                        ; GetWinFlags
 mov [flags-data],ax
 mov [flags+2-data],dx

@@ -281,11 +281,10 @@ async function prepareWitness(o, dest, task, directoryRoot) {
     }
     const image=out(o.ChainEditors?'grid.exe':'controller.exe');
     if(o.ChainEditors){
-        controller.push('-DCHAIN_EDITORS=1');
+        fs.copyFileSync(path.join(repo,'assets/test/GRID31.EXE'),image,fs.constants.COPYFILE_EXCL);
         fields.push('@W31_BOOT_PATH@',patch('IGBOOT.BIN'),'@W31_READY_PATH@',patch('IGREADY.BIN'));
         fields.push('@VM_RESIZE_A@',patch('A.PIF'),'@VM_RESIZE_B@',patch('B.PIF'));
-    }
-    await buildVmIdentity(image, 'controller', controller);
+    } else await buildVmIdentity(image, 'controller', controller);
     await own(binder, ['--fields', image, ...fields], 'bind-controller');
     return bindPair;
 }
