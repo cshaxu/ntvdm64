@@ -4,7 +4,7 @@ import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { fixtureOptions, freshEvidence, hashFile, repo, runOwned } from '../../support/fixture-process.mjs';
 import { privateDesktop } from '../../support/integration-process.mjs';
-import { runtimeWorkerPid, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
+import { findWorkers, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
 
 const { PackageRoot, Observer, OutputRoot, Case } = fixtureOptions(['PackageRoot', 'Observer', 'OutputRoot', 'Case']);
 const observer = fs.realpathSync(Observer);
@@ -17,9 +17,9 @@ async function application(bin, work, name, report, signal) {
     const start = performance.now();
     const log = evidence(report + '.txt');
     const env = { ...process.env, ...privateDesktop, PATH: bin + ';' + path.join(process.env.SystemRoot, 'System32') };
-    if (report !== 'playback' && !report.startsWith('lfn-')) {
+    if (report !== 'playback' && report !== 'lfn-COM') {
         const run = await runOwned(path.join(bin, 'run16.exe'), ['--wait', path.join(work, name)],
-            {cwd: work, env, timeout: 55000, stdout: log + '.out', stderr: log + '.err'});
+            {cwd: work, env, signal, timeout: 55000, stdout: log + '.out', stderr: log + '.err'});
         assert.equal(run.exit, 0, report);
         console.log(report, 'ms', Math.round(performance.now() - start));
         return;
@@ -118,20 +118,21 @@ function checkWave(bytes) {
     assert(bytes.readUInt32LE(114) === 0 && bytes.readUInt32LE(118) === 0 && word(122));
 }
 
-async function hear(stage, bin, work) {
+async function hear(bin, work) {
     const controller = new AbortController();
     const { signal } = controller;
     const guest = application(bin, work, 'MEDPROBE.EXE', 'playback', signal);
     const audio = (async () => {
-        let pid;
+        let workers;
         const end = performance.now() + 30000;
-        while (!(pid = runtimeWorkerPid(observer, stage))) {
+        while (!(workers = findWorkers(observer, bin)).length) {
             assert(performance.now() < end, 'No owned audio worker');
             await delay(20, undefined, { signal });
         }
+        assert.equal(workers.length, 1, 'Ambiguous guest worker in private stage');
         const log = evidence('tones.txt');
         const result = await runOwned(path.join(path.dirname(observer), 'audio-output-observer.exe'),
-            [log + '.ready', pid], { signal, stdout: log, stderr: log + '.err', timeout: 65000 });
+            [log + '.ready', workers[0]], { signal, stdout: log, stderr: log + '.err', timeout: 65000 });
         assert.equal(result.exit, 0, 'Audio observer failed');
         assert.match(fs.readFileSync(log, 'utf8'), /result=PASS .*tones=2/);
     })();
@@ -158,15 +159,18 @@ function checkTimer(result, mode, stage, bin) {
         assert.deepEqual(Array.from({ length: 7 }, (_, i) => result.readUInt16LE(52 + 2 * i)), [1, 1, 2, 1, 1, 2, 2]);
         return;
     }
+    if (mode === 'no-timer') {
+        assert.equal(result.length, 288);
+        assert.deepEqual(result.subarray(276), Buffer.alloc(12), 'Callback before timer start');
+        result = result.subarray(0, 276);
+    }
     assert.equal(result.length, 276);
     assert.equal(result.toString('ascii', 0, 4), 'MMT1');
     const [timer, before, stop, settled, final, bad] = Array.from({ length: 6 }, (_, i) => result.readUInt16LE(4 + 2 * i));
     const end = result.indexOf(0, 16);
     assert(end >= 16);
-    if (mode === 'no-timer') return assert(!(timer || before || stop || final || bad), [mode,timer,before,stop,settled,final,bad].join(' '));
-    if (mode === 'local' || mode === 'periodic') return assert(timer && before >= 17 && !stop && final === settled && !bad, [mode,timer,before,stop,settled,final,bad].join(' '));
+    if (mode === 'local' || mode === 'no-timer') return assert(timer && before >= 17 && !stop && final === settled && !bad, [mode,timer,before,stop,settled,final,bad].join(' '));
     assert(timer >= 32 && before >= 32);
-    if (mode === 'load') return;
     const ole = mode === 'olesvr';
     const original = ole ? path.join(stage, 'system/OLESVR.DLL') : path.join(bin, 'MCIOLE16.DLL');
     assert.equal(hashFile(result.toString('ascii', 16, end)), hashFile(original));
@@ -177,23 +181,28 @@ async function media(stage, bin, retire) {
     const original = path.join(stage, 'system/MMSYSTEM.DLL');
     const work = path.join(stage, 'tests');
     fs.mkdirSync(work, { recursive: true });
-    copy(probe('shell/MEDPROBE.EXE'), path.join(work, 'MEDPROBE.EXE'));
-    copy(original, path.join(work, 'MMSYSTEM.DLL'));
-    fs.writeFileSync(path.join(work, 'T478.WAV'), wave(), { flag: 'wx' });
-    await hear(stage, bin, work);
-    for (const mode of ['periodic', 'user', 'mciole', 'olesvr', 'load', 'no-timer', 'local']) {
+    if (Case === 'media') {
+        copy(probe('shell/MEDPROBE.EXE'), path.join(work, 'MEDPROBE.EXE'));
+        copy(original, path.join(work, 'MMSYSTEM.DLL'));
+        fs.writeFileSync(path.join(work, 'T478.WAV'), wave(), { flag: 'wx' });
+        await hear(bin, work);
+    }
+    const modes = Case === 'media' ? ['local', 'user', 'mciole', 'olesvr'] : ['no-timer'];
+    for (const mode of modes) {
         const name = mode === 'user' ? 'TMRPROBE' : 'MMTPROB';
-        const suffix = ['periodic', 'user', 'local'].includes(mode) ? '' : '-' + mode;
+        const suffix = ['user', 'local'].includes(mode) ? '' : '-' + mode;
         const dir = path.join(work, mode === 'no-timer' ? 'idle' : mode);
         fs.mkdirSync(dir);
         copy(probe('win16/' + name + suffix + '.EXE'), path.join(dir, name + '.EXE'));
         if (mode !== 'user') copy(probe('win16/MMTPROBE.DLL'), path.join(dir, 'MMTPROBE.DLL'));
-        if (mode === 'local') copy(original, path.join(dir, 'MMSYSTEM.DLL'));
-        if (mode === 'local' || mode === 'no-timer') await retire();
+        if (mode === 'local') {
+            await retire();
+            copy(original, path.join(dir, 'MMSYSTEM.DLL'));
+        }
         await application(bin, dir, name + '.EXE', mode);
         checkTimer(fs.readFileSync(path.join(dir, name + '.BIN')), mode, stage, bin);
     }
 }
 
-assert(['media', 'lfn'].includes(Case));
+assert(['media', 'providers', 'lfn'].includes(Case));
 await withPhysicalRuntimeStage(PackageRoot, observer, Case === 'lfn' ? filenames : media, { retireOwnedUsers: true, serialRetirement: true });

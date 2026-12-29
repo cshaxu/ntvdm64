@@ -8,10 +8,10 @@
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T519 S12 P22, Ordinary |
+| Identifier Mode | Numeric T519 S12 P23, Ordinary |
 | Candidate Proposal | [Suites](../proposals/proposal-integration-suites-001.md) |
 | Admission And Approval | Owner approved continuous S11–S16. Requalify from L0, stopping at the earliest failing, over-budget or regressed tier. |
-| Objective | Reuse L1 GUI lifetime for management refusal, preserve mixed WOW peer isolation and verify timing. |
+| Objective | Consolidate WOW user scenarios, isolate native message controls in L0 and verify standalone and joint timing. |
 | Non-goals | No wholesale migration of host processes to L0 or L1, production edits beyond the size-neutral compat fix and preservation of the Win16 exit result on nested wait, reduced fault coverage or increased concurrency. |
 | Reference Baseline | S11 P70, 22.601 s L0 and 26.700 s L1 standalone. |
 | Files And ABI Surface | Test registry, fixtures, selectors, build graph, timing reports, NTSRV frontend restoration and rules. No product ABI changes. |
@@ -21,7 +21,7 @@
 | Asset Needs | Configured temp.ini root, unchanged package and guest inputs. |
 | Reporting Requirements | Per-group disposition, starts, builds, slot seconds, elapsed time and unresolved gaps. |
 | Stop Conditions | Track displaced coverage until reconciled. Do not qualify an incomplete tier or run retired owners. |
-| Exit Criteria | Startup within 4 s. Pure L0 within 25 s, L1 within 10 s and L2 within 20 s (target 15). Complete commands within 30 s for L0 and L1 and 25 s for L2. |
+| Exit Criteria | Startup within 4 s. Pure L0 within 25 s, L1 within 10 s and L2 within 20 s (target 12, stretch 10). Complete commands within 30 s for L0 and L1 and 25 s for L2. |
 | Original Owner Request | [Plan](../etc/operations/t519-integration-suites.md#s10-shared-host-coverage) |
 | Similar-Issue Sweep | Native references, excluded unit cases, nested fixture launches and shared delivery checks. |
 

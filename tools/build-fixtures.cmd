@@ -217,7 +217,8 @@ for %%I in (wow-idle-hosts wow-idle-probes) do if "%TARGET%"=="%%I" set "SELECTE
 for %%I in (wow-idle-hosts wow-idle-probes) do if "%TARGET%"=="%%I" if not "%~1"=="x86" exit /b 2
 if "%TARGET%"=="wow-file-cache" set "SELECTED=1"
 if "%TARGET%"=="wow-file-cache" if not "%~1"=="x86" exit /b 2
-for %%I in (wow_capture_native_control wow-message-external wow-message-cross wow-message-pending) do if "%TARGET%"=="%%I" set "SELECTED=1"
+for %%I in (wow_capture_native_control wow_pending_native_control wow-message-external wow-message-cross wow-message-pending) do if "%TARGET%"=="%%I" set "SELECTED=1"
+if "%TARGET%"=="wow-message-pending" if not "%~1"=="x86" exit /b 2
 if "%TARGET%"=="wow-edit-contracts" set "SELECTED=1"
 if "%TARGET%"=="wow-edit-contracts" if not "%~1"=="x86" exit /b 2
 if "%TARGET%"=="wow-clipboard-probes" set "SELECTED=1"

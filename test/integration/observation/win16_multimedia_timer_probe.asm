@@ -55,6 +55,8 @@ call snapshot
 push ds
 push word mm_name-data
 api 1,95
+cmp ax,32
+jb fatal
 mov [timer-data],ax
 push ax
 push ds
@@ -66,6 +68,8 @@ call snapshot
 push ds
 push word dll_name-data
 api 1,95
+cmp ax,32
+jb fatal
 mov [before-data],ax
 mov word [stop_result-data],3
 call snapshot
@@ -159,10 +163,18 @@ mov [time_ptr+2-data],dx
 or ax,dx
 jz fatal
 %ifdef NO_TIMER
-xor ax,ax
-%else
-call far [start_ptr-data]
+; Capture three full negative windows on the fresh default provider
+; before starting the periodic callback in this same module.
+%assign sample 0
+%rep 3
+call wait_interval
+call far [query_ptr-data]
+mov [quiet-data+4*sample],ax
+mov [quiet-data+4*sample+2],dx
+%assign sample sample+1
+%endrep
 %endif
+call far [start_ptr-data]
 mov [timer-data],ax
 mov word [stop_result-data],10
 call snapshot
@@ -174,22 +186,14 @@ mov [before-data],ax
 mov [bad-data],dx
 mov word [stop_result-data],12
 call snapshot
-%ifdef NO_TIMER
-xor ax,ax
-%else
 call far [stop_ptr-data]
-%endif
 mov [stop_result-data],ax
 call snapshot
 ; Drain callbacks in flight for five 20 ms periods. Keep the full
 ; 750 ms quiet window after this sample and the timer-free control.
-%ifdef NO_TIMER
-call wait_interval
-%else
 mov word [interval-data],100
 call wait_interval
 mov word [interval-data],750
-%endif
 call far [query_ptr-data]
 mov [settled-data],ax
 call snapshot
@@ -271,6 +275,9 @@ settled: dw 0
 final_count: dw 0
 bad: dw 0
 module_path: times 260 db 0
+%ifdef NO_TIMER
+quiet: times 3 dd 0xffffffff
+%endif
 report_end:
 start_ptr: dd 0
 stop_ptr: dd 0

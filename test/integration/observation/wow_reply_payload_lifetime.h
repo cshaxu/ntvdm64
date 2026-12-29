@@ -53,9 +53,11 @@ static BOOL reply_payload_send(reply_payload_lifetime *p, HWND receiver, HWND se
     p->sender_window=(DWORD)(ULONG_PTR)sender;
     p->receiver_window=(DWORD)(ULONG_PTR)receiver;
     SetLastError(ERROR_SUCCESS);
+    /* The receiver waits for sender return. This input induces ERROR_TIMEOUT;
+     * the harness still enforces entry, liveness and payload protection. */
     sent=SendMessageTimeoutA(receiver,WM_COPYDATA,(WPARAM)sender,(LPARAM)p->page,
         p->timeout ? SMTO_BLOCK|SMTO_ERRORONEXIT : SMTO_ABORTIFHUNG|SMTO_ERRORONEXIT,
-        p->timeout ? 1000 : 5000,&result);
+        p->timeout ? 200 : 5000,&result);
     p->send_error=GetLastError(); p->send_status=(DWORD)sent;
     p->result=(DWORD)result;
     InterlockedExchange(&p->sender_returned,1); /* API returned, not API success. */

@@ -2466,7 +2466,7 @@ enum package_query { LIST_USERS, REQUIRE_EMPTY, CHECK_BUSY, RETIRE_USERS, RETIRE
 
 /* Read one test launcher's tree without serial WMI queries.  Only open
  * descendants. The caller still pins each exact image before fault injection. */
-static int report_test_children(DWORD parent, HANDLE list, unsigned depth)
+static int report_test_children(DWORD parent, HANDLE list, unsigned depth, const char *target, BOOL *ready)
 {
     PROCESSENTRY32W row = {0};
     DWORD children[32], count = 0;
@@ -2486,10 +2486,12 @@ static int report_test_children(DWORD parent, HANDLE list, unsigned depth)
         HANDLE child = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, children[i]);
         if (!child) continue;
         if (QueryFullProcessImageNameW(child, 0, file, &length) &&
-            WideCharToMultiByte(CP_UTF8, 0, file, -1, utf8, sizeof(utf8), NULL, NULL))
+            WideCharToMultiByte(CP_UTF8, 0, file, -1, utf8, sizeof(utf8), NULL, NULL)) {
             printf("%lu %lu %s\n", children[i], parent, utf8);
+            if (!_stricmp(utf8, target)) *ready = TRUE;
+        }
         CloseHandle(child);
-        if (report_test_children(children[i], list, depth + 1)) return 1;
+        if (report_test_children(children[i], list, depth + 1, target, ready)) return 1;
     }
     return 0;
 }
@@ -3278,12 +3280,20 @@ int main(int argc, char **argv)
     BOOL dedicated_console = FALSE;
     char launch_desktop[MAX_PATH];
 
-    if (argc == 3 && !strcmp(argv[1], "--test-children")) {
-        HANDLE list = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
-        if (list == INVALID_HANDLE_VALUE) return 1;
-        int status = report_test_children(strtoul(argv[2], NULL, 10), list, 0);
-        CloseHandle(list);
-        return status;
+    if (argc == 4 && !strcmp(argv[1], "--test-children")) {
+        DWORD root = strtoul(argv[2], NULL, 10);
+        ULONGLONG deadline = GetTickCount64() + 10000;
+        do {
+            BOOL ready = FALSE;
+            HANDLE list = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
+            if (list == INVALID_HANDLE_VALUE) return 1;
+            puts("snapshot");
+            int status = report_test_children(root, list, 0, argv[3], &ready);
+            CloseHandle(list);
+            if (status || ready) return status;
+            Sleep(30);
+        } while (GetTickCount64() < deadline);
+        return 1;
     }
     if (argc == 4 && !strcmp(argv[1], "--retirement-batch"))
         return retirement_batch(argv[2], argv[3]);

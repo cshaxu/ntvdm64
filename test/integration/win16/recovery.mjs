@@ -28,13 +28,14 @@ export async function recoverDesktop({cwd, bin, observer, tool, out, env, sessio
     assertNoConflictingPackageBroker(observer, image('ntsrv'), instance);
 
     function launch(name, args) {
-        const client = {report: report(name)};
+        const {promise, resolve} = Promise.withResolvers();
+        const client = {report: report(name), started: promise};
         // Do not put the guest in a kill-on-close observer job. The service
         // loss itself must retire both workers and the native process tree.
         client.done = runOwned(observer, [image('run16'), cwd, client.report, ...args,
             '--observation-timeout-ms', '30000', '--observe-run16-id', String(instance)], {
             ...options, stdout: client.report + '.out', timeout: 36000,
-            onSpawn(pid) { client.pid = pid; }
+            onSpawn(pid) { client.pid = pid; resolve(pid); }
         }).then(receipt => ({receipt}), error => ({error})).finally(() => { client.ended = true; });
         launches.push(client);
         return client;
@@ -52,34 +53,31 @@ export async function recoverDesktop({cwd, bin, observer, tool, out, env, sessio
     // Start at the observer we launched. Never select a service by filename,
     // machine-wide instance number, or first matching process in the stage.
     async function tree(client, native) {
-        const deadline = performance.now() + 10000;
-        do {
-            if (client.pid) {
-                const capture = {};
-                const query = await runOwned(observer, ['--test-children', String(client.pid)],
-                    {cwd, capture, timeout: 10000, signal: controller.signal});
-                assert.equal(query.exit, 0);
-                const rows = [...capture.stdout.matchAll(/^(\d+) (\d+) (.+)$/gm)]
-                    .map(([, pid, parent, image]) => ({pid: +pid, parent: +parent, image}));
-                function child(file, parent) {
-                    const found = rows.filter(r => r.image.toLowerCase() === file.toLowerCase() &&
-                        (!parent || r.parent === parent.pid));
-                    assert(found.length <= 1, 'Ambiguous test child ' + file);
-                    return found[0];
-                }
-                const launcher = child(image('run16'));
-                const service = launcher && child(image('ntsrv'), launcher);
-                const worker = service && child(image('ntvdm'), service);
-                if (worker && !native) return {service, worker};
-                if (worker) {
-                    const carrier = child(image('ntvwm'), service);
-                    const shell = carrier && child(system('cmd'), carrier);
-                    const descendant = shell && child(system('ping'), shell);
-                    if (descendant) return {service, worker, carrier, shell, descendant};
-                }
-            }
-            await delay(30);
-        } while (!client.ended && performance.now() < deadline);
+        assert(await Promise.race([client.started, client.done.then(() => false)]), client.report);
+        const capture = {};
+        const target = native ? system('ping') : image('ntvdm');
+        const query = await runOwned(observer, ['--test-children', String(client.pid), target],
+            {cwd, capture, timeout: 12000, signal: controller.signal});
+        assert.equal(query.exit, 0);
+        const last = capture.stdout.split(/^snapshot\r?$/m).at(-1);
+        const rows = [...last.matchAll(/^(\d+) (\d+) (.+)$/gm)]
+            .map(([, pid, parent, image]) => ({pid: +pid, parent: +parent, image}));
+        function child(file, parent) {
+            const found = rows.filter(r => r.image.toLowerCase() === file.toLowerCase() &&
+                (!parent || r.parent === parent.pid));
+            assert(found.length <= 1, 'Ambiguous test child ' + file);
+            return found[0];
+        }
+        const launcher = child(image('run16'));
+        const service = launcher && child(image('ntsrv'), launcher);
+        const worker = service && child(image('ntvdm'), service);
+        if (worker && !native) return {service, worker};
+        if (worker) {
+            const carrier = child(image('ntvwm'), service);
+            const shell = carrier && child(system('cmd'), carrier);
+            const descendant = shell && child(system('ping'), shell);
+            if (descendant) return {service, worker, carrier, shell, descendant};
+        }
         assert.fail('Missing owned live subtree for ' + client.report);
     }
 

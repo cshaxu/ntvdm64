@@ -275,15 +275,15 @@ const shared = new Map([
     ['x86/win95-lfncmp95', ['win95-lfncmp95/LFNTEST.EXE']],
     ['x64/tabstop-reader', ['tabstop-reader.exe']],
     ['x86/wow-reply-payload', ['wow-reply-payload.exe']],
-    ['x86/wow-message-external', ['message-probes/MSGPEER.exe', 'message-probes/MSGHOST.dll', 'message-probes/MSGHOSTLOCAL.dll']],
-    ['x86/wow-message-cross', ['message-probes/MSGHOSTCROSS.dll', 'message-probes/MSGHOSTLOCAL.dll']],
-    ['x86/wow-message-pending', ['message-probes/MSGDEATH.exe', 'message-probes/MSGHOST_pending.dll',
-        'message-probes/MSGHOST_nonblock.dll', 'message-probes/MSGHOSTLOCAL.dll']],
+    ['x86/wow-message-external', ['message-probes/MSGPEER.exe', 'message-probes/MSGHOST.dll']],
+    ['x86/wow-message-cross', ['message-probes/MSGHOSTCROSS.dll']],
+    ['x86/wow-message-pending', ['message-probes/MSGHOST_pending.dll',
+        'message-probes/MSGHOST_nonblock.dll']],
     ['x64/wow-message-external', ['message-probes/MSGPEER.exe']],
     ['x64/wow-message-cross', ['message-probes/MSGXHOST.exe']],
-    ['x64/wow-message-pending', ['message-probes/MSGDEATH.exe']],
     ...['x86', 'x64'].map(arch => [arch + '/wow_capture_native_control', ['message-probes/MSGCAPTURE.exe']]),
-    ...[6, 70, 134, 31, 38, 262, 518, 1542].map(mask => {
+    ...['x86', 'x64'].map(arch => [arch + '/wow_pending_native_control', ['message-probes/MSGDEATH.exe']]),
+    ...[6, 70, 134, 31, 294, 518, 1542].map(mask => {
         const files = ['MSGSEND.EXE', 'MSGRECV.EXE', 'SEND.lst', 'RECV.lst'];
         const prebuiltPeer = [6, 70, 134].includes(mask);
         if (!prebuiltPeer) files.push('MSGHOST.DLL', 'MSGHOST.lib');
@@ -294,8 +294,8 @@ const shared = new Map([
         ...probes('win16', ['WSKPROBE', 'Completion', 'Cancel', 'TaskLoss', 'AsyncSelect', 'AsyncSelectTaskLoss']
             .flatMap(name => [name + '.EXE', name + '.lst']))]],
     ['x86/win16-discovery', ['wow-discovery-peer.exe', ...win16Files]],
-    ['x86/win16-probes', [...win16Files, ...probes('win16', ['DDINIT.EXE', 'DDREG.EXE', 'DDREG-self.EXE',
-        'DDWORD.EXE', 'DDWORD-self.EXE', 'MMTPROBE.DLL', 'MMTPROB.EXE', 'TMRPROBE.EXE', 'MMTPROB-load.EXE',
+    ['x86/win16-probes', [...win16Files, ...probes('win16', ['DDINIT.EXE',
+        'DDWORD.EXE', 'DDWORD-self.EXE', 'MMTPROBE.DLL', 'MMTPROB.EXE', 'TMRPROBE.EXE',
         'MMTPROB-mciole.EXE', 'MMTPROB-olesvr.EXE', 'MMTPROB-no-timer.EXE'])]],
     ['x86/wow-desktop', ['wow-mine-host.exe', 'wow-multi-dialog.exe', 'wow-sol-options.exe', 'wow-write-lifecycle.exe',
         'guest-probes/mine/dialog-1.exe', 'forcedos-parent.exe', 'mixed-batch-cui.exe', 'guest-probes/win16/WOACALL.EXE',

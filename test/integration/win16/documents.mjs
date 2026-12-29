@@ -115,21 +115,28 @@ export async function documents({stage, bin, observer, out, tool, windows}) {
             const begin = performance.now();
             const interactive = stem === 'NOTEPAD' || stem === 'PROGMAN';
             const launcher = path.join(bin, 'run16.exe');
-            const receipt = out(stem + '.launch');
             const args = ['--wait', file(stem + '.EXE')];
-            const stop = new AbortController();
-            const job = runOwned(interactive ? observer : launcher, interactive ?
-                [launcher, work, receipt, ...args, '--observation-timeout-ms', '90000'] : args,
-                { cwd: work, env, signal: stop.signal, stdout: out(stem + '.out'), stderr: out(stem + '.err'), timeout: 95000 });
-            let launch;
-            try {
-                [launch] = await Promise.all([job, interactive && menu(worker, stem.toLowerCase())]);
-            } finally {
-                stop.abort();
-                await Promise.allSettled([job]);
+            const options = { cwd: work, env, stdout: out(stem + '.out'), stderr: out(stem + '.err'), timeout: 95000 };
+            if (interactive) {
+                // Use a visible guest on the inherited private desktop. The Node
+                // launcher hides child windows and File/New then has no target.
+                const receipt = out(stem + '.launch');
+                const stop = new AbortController();
+                const job = runOwned(observer, [launcher, work, receipt, ...args,
+                    '--observation-timeout-ms', '90000'], {...options, signal: stop.signal});
+                try {
+                    const [launch] = await Promise.all([job, menu(worker, stem.toLowerCase())]);
+                    assert.equal(launch.exit, 0, stem);
+                    const record = fs.readFileSync(receipt, 'utf8');
+                    assert.match(record, /^result=exited\r?$/m);
+                    assert.match(record, /^exit=0x00000000\r?$/m);
+                } finally {
+                    stop.abort();
+                    await Promise.allSettled([job]);
+                }
+            } else {
+                assert.equal((await runOwned(launcher, args, options)).exit, 0, stem);
             }
-            assert.equal(launch.exit, 0, stem);
-            if (interactive) assert.match(fs.readFileSync(receipt, 'utf8'), /^exit=0x00000000\r?$/m);
             console.log(stem, 'ms', Math.round(performance.now() - begin));
         }
         await sharedIdle({cwd: stage, bin, env, out, tool, session: {worker}});

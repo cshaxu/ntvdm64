@@ -10,7 +10,7 @@ endif()
 # One graph for structured messages, cross-worker, pending and classic DDE.
 # Each variant owns its output directory. Keep the requested extra mask for
 # guest source contract checks using other feature combinations.
-set(masks 6 70 134 31 38 262 518 1542 "${NTVDM_MESSAGE_MASK}")
+set(masks 6 70 134 31 294 518 1542 "${NTVDM_MESSAGE_MASK}")
 list(REMOVE_DUPLICATES masks)
 foreach(NTVDM_MESSAGE_MASK IN LISTS masks)
   set(features EXTENSION_WITNESS THREAD_CLIENT_VIEW M4_STRUCTURES M4_REPLY_PAYLOAD

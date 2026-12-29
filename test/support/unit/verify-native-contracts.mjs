@@ -1,4 +1,5 @@
 import { verifyHostManifest } from '../pe-image.mjs';
+import { assertWowReplyPayload } from '../wow-reply-payload.mjs';
 import { fixtureSelected, hostFixture, planCases, runCaseLanes } from './case-plan.mjs';
 import { includesOwner, unitLayer, unitPriority } from './layers.mjs';
 import assert from 'node:assert/strict';
@@ -660,6 +661,33 @@ const profiles = {
             ...(name.startsWith('conversion') ? { lineCount: name === 'conversion16' ? 56 : 48 } : {}) })),
         evidence: true, inOutput: true, timeout: 30000
     },
+    'wow-pending-native': {
+        component: 'mvdm-host', testKind: 'unit', architectures: ['x86', 'x64'],
+        target: 'wow_pending_native_control', timeout: 30000,
+        cases: [{ image: 'message-probes/MSGDEATH', name: 'destroy', check(cache, out, text, arch) {
+            const bits = arch === 'x86' ? 32 : 64;
+            for (const locality of ['same', 'cross'])
+                assert.match(text, new RegExp('^case=' + locality + ' bits=' + bits +
+                    ' status=1 error=0 result=447A007C destroyed=1\\r?$', 'm'));
+        } }]
+    },
+    'wow-reply-payload': {
+        component: 'mvdm-host', testKind: 'unit', inOutput: true, timeout: 30000,
+        cases: ['reply', 'timeout', 'bad-reply'].map(name => ({
+            image: 'wow-reply-payload', name, expectedExit: name === 'bad-reply' ? 1 : 0,
+            args: [name + '.bin', ...(name === 'reply' ? [] : ['--' + name])],
+            check(cache, out) {
+                const bytes = fs.readFileSync(path.join(out, name + '.bin'));
+                if (name !== 'bad-reply')
+                    return assertWowReplyPayload(bytes, { native: true, timeout: name === 'timeout' });
+                assert.equal(bytes.length, 84);
+                assert.equal(bytes.toString('ascii', 0, 4), 'RPLY');
+                assert(bytes.readUInt32LE(4));
+                assert.deepEqual([28, 32, 40].map(o => bytes.readUInt32LE(o)), [0x447a0052, 0, 1]);
+                assert.throws(() => assertWowReplyPayload(bytes, { native: true }));
+            }
+        }))
+    },
     'wow-copydata-lifetime': {
         component: 'mvdm-host', testKind: 'unit',
         cases: [{ image: 'wow-copydata-lifetime', name: 'body', markers: [
@@ -926,7 +954,7 @@ async function runProfile(name, profile, destination, frozen, timings, ObjectPat
             if (verify.lineCount) assert.equal([...text.matchAll(/^case=/gm)].length, verify.lineCount, 'Incomplete converter results');
             if (verify.check) {
                 const checkStart = performance.now();
-                await verify.check(cache, out, witness);
+                await verify.check(cache, out, witness, arch);
                 receipt.checkMs = duration(checkStart);
             }
             if (verify.measurements) {

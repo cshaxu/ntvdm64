@@ -1,4 +1,3 @@
-import { nativeMessages } from '../../test/integration/win16/native-messages.mjs';
 import { runDesktop } from '../../test/integration/win16/desktop.mjs';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { projectTerminal } from '../../test/integration/dos/terminals.mjs';
@@ -578,7 +577,7 @@ try {
                     ...sourceArgs, '--output-root', report('win16-interop')
             ]), 'win16-interop')
         ]), {group: true});
-        for (const kind of ['media', 'messages', 'documents', 'dde', 'controls', 'callbacks', 'lfn', 'idle']) {
+        for (const kind of ['media', 'messages', 'documents', 'controls', 'lfn', 'idle']) {
             const name = 'win16-' + kind;
             if (!schedule.wants(name)) continue;
             const dependsOn = [];
@@ -591,17 +590,18 @@ try {
                 }));
             }
             const script = kind === 'media' || kind === 'lfn' ? 'files' : 'messages';
-            const verify = () => node(integration + 'win16/' + script + '.mjs', [
-                ...sourceArgs, '--output-root', report(name), '--case', kind,
+            const verify = (mode = kind) => node(integration + 'win16/' + script + '.mjs', [
+                ...sourceArgs, '--output-root', report('win16-' + mode), '--case', mode,
                 ...(kind === 'documents' ? ['--windows-root', systemFile('31', '')] : []),
-                ...(kind === 'dde' ? ['--ddeml-image', systemFile('31', 'SYSTEM/DDEML.DLL')] : [])
+                ...(kind === 'messages' ? ['--ddeml-image', systemFile('31', 'SYSTEM/DDEML.DLL')] : [])
             ]);
-            if (kind === 'messages') {
+            if (kind === 'media') {
+                // Provider identity needs a fresh process. No dependency on playback.
                 setupGate(name, lease => join([
-                    lease(verify),
-                    lease(() => nativeMessages(report('win16-native-messages')), 'win16-native-messages')
+                    lease(() => verify()),
+                    lease(() => verify('providers'), 'win16-providers')
                 ]), { group: true });
-            } else setupGate(name, verify, { width: kind === 'lfn' || kind === 'idle' ? 2 : 1, dependsOn });
+            } else setupGate(name, () => verify(), { width: kind === 'lfn' || kind === 'idle' ? 2 : 1, dependsOn });
         }
 
         await runSetupGates(setupGate, sourceRuntime, prepareTask);

@@ -360,3 +360,9 @@ application lifetimes. P10 through P12 cover steps 6 through 8, including shared
 P14 checks the prefix and standalone gates. Keep displaced checks on the reconciliation ledger until verified. Never schedule two owners for
 one check. Preserve live session, loss, architecture and isolation
 differences that a unit assertion cannot exercise.
+
+P23 assigns Windows-only message destruction and COPYDATA controls to
+L0. L2 shares one runtime for message exchange and DDE and another for
+controls and callbacks. Media uses independent playback and provider
+leases. Keep the full timer-free observation before periodic delivery
+and a fresh local provider. Target 12 seconds of L2 execution, stretch 10.

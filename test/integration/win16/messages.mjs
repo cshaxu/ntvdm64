@@ -85,17 +85,17 @@ function checkRetirement(trace, task, pid) {
 }
 
 const variants = {
-    local: [6, 'MSGHOSTLOCAL.dll'], x86: [6, 'MSGHOST.dll'], x64: [6, 'MSGHOST.dll'],
+    x86: [6, 'MSGHOST.dll'], x64: [6, 'MSGHOST.dll'],
     cross: [70, 'MSGHOSTCROSS.dll'], pending: [134, 'MSGHOST_pending.dll'],
-    nonblock: [134, 'MSGHOST_nonblock.dll'], lifetime: [31], proc32: [38], create: [262],
+    nonblock: [134, 'MSGHOST_nonblock.dll'], lifetime: [31], create: [294],
     dde: [518], loss: [1542]
 };
 
 // Every guest writes a typed phase stream, including the client version
 // actually seen by USER16 while its peer is alive in the same process.
 function task(file, receiver, mask) {
-    const signature = ({ 70: 'MSG7', 134: 'MSG8', 262: 'MSG9' })[mask] ?? 'MSG6';
-    const count = 20 + (({ 70: 3, 134: 2, 262: 7, 518: 7, 1542: 10 })[mask] ?? 0);
+    const signature = ({ 70: 'MSG7', 134: 'MSG8', 294: 'MSG9' })[mask] ?? 'MSG6';
+    const count = 20 + (({ 70: 3, 134: 2, 294: 7, 518: 7, 1542: 10 })[mask] ?? 0);
     const phases = receiver ? [0, 5, 6] : mask === 1542 ? [0, 1, 2, 3] : [0, 1, 2, 3, 4, 6];
     const bytes = fs.readFileSync(file(receiver ? 'MSGRECV.BIN' : 'MSGSEND.BIN'));
     const stride = 4 + count * 2;
@@ -166,7 +166,7 @@ async function exchange(run, bin, label) {
     if (label === 'nonblock') return;
     const { file, trace } = result;
     const s = task(file, false, mask), r = task(file, true, mask);
-    const tail = external ? 2 : ({ 70: 1, 38: 2, 518: 4, 1542: 5 })[mask] ?? 0;
+    const tail = external ? 2 : ({ 70: 1, 294: 2, 518: 4, 1542: 5 })[mask] ?? 0;
     const [errors, pid, tx, rx, thread, ...effects] = dwords(file('MSGHOST.BIN'), 'NMSG', 12 + tail);
     assert(!errors && pid && tx && rx && thread && new Set([tx, rx, thread]).size === 3);
     assert.deepEqual(effects.slice(0, 7), [4, 1, 1, 1, 0, 0, 6]);
@@ -175,8 +175,9 @@ async function exchange(run, bin, label) {
     assert(s.id !== r.id && s.peer === r.id);
     for (const client of [s, r]) checkRetirement(trace, client.id, pid);
     if (external) assert(extra[0] && extra[0] !== pid && extra[1] === (label === 'x86' ? 32 : 64));
-    if (label === 'proc32') assert.deepEqual(extra, [1, 1]);
     if (label === 'create') {
+        // This local pair checks both fresh and borrowed native procedures before construction.
+        assert.deepEqual(extra, [1, 1]);
         assert.deepEqual(s.extra, [3, 3, 1, 1, 3, 1, 1]);
         assert.equal(r.extra[0], 0);
     }
@@ -206,15 +207,12 @@ async function exchange(run, bin, label) {
 }
 
 async function messages(run, bin) {
-    for (const label of ['nonblock', 'cross', 'local', 'x86', 'x64', 'pending', 'lifetime', 'proc32', 'create'])
+    for (const label of ['nonblock', 'cross', 'x86', 'x64', 'pending', 'lifetime', 'create'])
         await exchange(run, bin, label);
-}
-
-async function dde(run, bin) {
     for (const label of ['dde', 'loss']) await exchange(run, bin, label);
     const image = '6D86DE3A979AB3F4EEAC37EBFD8F43B33F7DC80E50EDE7112903E41DA77FC95B';
     assert.equal(hashFile(DdemlImage).toUpperCase(), image);
-    const variants = ['DDINIT', 'DDREG', 'DDREG-self', 'DDWORD', 'DDWORD-self'];
+    const variants = ['DDINIT', 'DDWORD', 'DDWORD-self'];
     for (const [i, variant] of variants.entries()) {
         const register = i !== 0;
         const name = register ? 'DDREG.EXE' : 'DDINIT.EXE';
@@ -235,11 +233,9 @@ async function dde(run, bin) {
         assert.deepEqual(words(bytes, 30, 5), [2 + self, 1 + self, 2 + self, 0x80a2, 0x80d2]);
         assert(!bytes.readUInt16LE(8) && [10, 14, 18, 22].every(o => bytes.readUInt32LE(o)));
         assert(words(bytes, 26, 2).every(Boolean));
-        if (variant.startsWith('DDWORD')) {
-            const pre = packet(file('DPRE.BIN'), 'DDR1', 300);
-            assert(pre.readUInt16LE(32) && pre.readUInt16LE(34));
-            assert.equal(pre.readUInt16LE(34), pre.readUInt16LE(10));
-        }
+        const pre = packet(file('DPRE.BIN'), 'DDR1', 300);
+        assert(pre.readUInt16LE(32) && pre.readUInt16LE(34));
+        assert.equal(pre.readUInt16LE(34), pre.readUInt16LE(10));
     }
 }
 
@@ -288,9 +284,6 @@ async function controls(run, bin) {
         assert.deepEqual(values.slice(1, 4), [ole ? 15 : 0, 1, 0]);
         assert(values.slice(4).every(Boolean));
     }
-}
-
-async function callbacks(run, bin) {
     await services(run, bin, guest);
     const shell = async (name, source = name, peers = {}) => {
         const exe = name + '.EXE';
@@ -347,7 +340,7 @@ async function callbacks(run, bin) {
 }
 
 const tool = name => path.join(cache, 'fixtures-x86', name);
-const cases = { messages, dde, controls, callbacks,
+const cases = { messages, controls,
     documents: (_, bin, stage) => documents({stage, bin, observer, out, tool, windows: WindowsRoot}),
     idle: (run, bin) => separateIdle(run, bin, guest, tool('wow-idle-workers.exe'), out('tasks.trace'))
 };
@@ -356,8 +349,8 @@ const provider = path.join(cache, 'msvc-x86-release/wow32');
 const nativePeers = [];
 if (Case === 'controls') {
     nativePeers.push(path.join(cache, 'fixtures-x86-ole/guest-probes/shell/OLEHOST.DLL'));
+    nativePeers.push(guest('shell/CARHOST.DLL'));
 }
-if (Case === 'callbacks') nativePeers.push(guest('shell/CARHOST.DLL'));
 await withPhysicalRuntimeStage(PackageRoot, observer, async (stage, bin) => {
     if (Case === 'controls') assert.equal(hashFile(path.join(bin, 'WOW32.DLL')), hashFile(path.join(provider, 'wow32.dll')));
     try { await cases[Case](session(stage, bin), bin, stage); }

@@ -31,16 +31,11 @@ if(NTVDM_ARCH STREQUAL "x86")
     /EXPORT:CommonDialogIdentity=_CommonDialogIdentity@4)
   set_target_properties(wow_common_dialog_identity_host PROPERTIES OUTPUT_NAME CDLHOST)
   set_target_properties(wow_common_dialog_identity_control PROPERTIES OUTPUT_NAME CDLCONTROL)
-  foreach(mode IN ITEMS pending nonblock construction)
+  foreach(mode IN ITEMS pending nonblock)
     add_library(wow_message_${mode}_host SHARED EXCLUDE_FROM_ALL
       "${NTVDM_REPO}/test/integration/observation/wow_message_peer.c")
     target_compile_definitions(wow_message_${mode}_host PRIVATE
-      M4_STRUCTURES _CRT_SECURE_NO_WARNINGS)
-    if(mode STREQUAL "construction")
-      target_compile_definitions(wow_message_${mode}_host PRIVATE MESSAGE_CONSTRUCTION)
-    else()
-      target_compile_definitions(wow_message_${mode}_host PRIVATE MESSAGE_PENDING_SEND)
-    endif()
+      M4_STRUCTURES MESSAGE_PENDING_SEND _CRT_SECURE_NO_WARNINGS)
     if(mode STREQUAL "nonblock")
       target_compile_definitions(wow_message_${mode}_host PRIVATE MESSAGE_NONBLOCK_CONTROL)
     endif()
@@ -61,16 +56,6 @@ if(NTVDM_ARCH STREQUAL "x86")
   target_link_libraries(wow_message_cross_host PRIVATE user32)
   set_target_properties(wow_message_cross_host PROPERTIES
     OUTPUT_NAME MSGHOSTCROSS RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/message-probes")
-  add_library(wow_message_host_structured SHARED EXCLUDE_FROM_ALL
-    "${NTVDM_REPO}/test/integration/observation/wow_message_peer.c")
-  target_compile_definitions(wow_message_host_structured PRIVATE
-    M4_STRUCTURES _CRT_SECURE_NO_WARNINGS)
-  target_compile_options(wow_message_host_structured PRIVATE /O2 /W4 /WX)
-  target_link_options(wow_message_host_structured PRIVATE
-    /EXPORT:MessagePeer=_MessagePeer@4 /EXPORT:MessageExtension=_MessageExtension@12)
-  target_link_libraries(wow_message_host_structured PRIVATE user32)
-  set_target_properties(wow_message_host_structured PROPERTIES
-    OUTPUT_NAME MSGHOSTLOCAL RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/message-probes")
   add_library(wow_message_external_host SHARED EXCLUDE_FROM_ALL
     "${NTVDM_REPO}/test/integration/observation/wow_message_peer.c")
   target_compile_definitions(wow_message_external_host PRIVATE
@@ -104,13 +89,10 @@ set_target_properties(wow_cross_worker_probe PROPERTIES
 # Whole native peer groups used by the external-message integration runner.
 if(NTVDM_ARCH STREQUAL "x86")
   add_custom_target(wow-message-external DEPENDS wow_message_external_peer
-    wow_message_external_host wow_message_host_structured)
-  add_custom_target(wow-message-cross DEPENDS wow_message_cross_host
-    wow_message_host_structured)
-  add_custom_target(wow-message-pending DEPENDS wow_pending_native_control
-    wow_message_pending_host wow_message_nonblock_host wow_message_host_structured)
+    wow_message_external_host)
+  add_custom_target(wow-message-cross DEPENDS wow_message_cross_host)
+  add_custom_target(wow-message-pending DEPENDS wow_message_pending_host wow_message_nonblock_host)
 else()
   add_custom_target(wow-message-external DEPENDS wow_message_external_peer)
   add_custom_target(wow-message-cross DEPENDS wow_cross_worker_probe)
-  add_custom_target(wow-message-pending DEPENDS wow_pending_native_control)
 endif()
