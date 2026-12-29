@@ -1,12 +1,11 @@
-import path from 'node:path';
 import { writeJson } from '../../support/fixture-process.mjs';
 import { bootTools } from '../vdmboot/register-shared.mjs';
 import { dosJourneys } from '../vdmboot/dos-family.mjs';
 import { prepareImage } from './image.mjs';
 
 const systems = [
-    {version:'30', modes:['r-s']},
-    {version:'31', modes:['s','s-vga']},
+    {version:'30', modes:['r-s'], migration:'win30'},
+    {version:'31', modes:['s','s-vga'], migration:'registry'},
     {version:'32', modes:['s']}
 ];
 
@@ -20,25 +19,23 @@ export function register(context) {
     const task=(id,run,dependencies=[])=>prepareTask('L4',id,run,dependencies);
     // Declare all producers before expanding their readers. No cross-version barrier.
     const images=[];
-    for(const {version:v,modes:variants} of systems) {
+    for(const {version:v,modes:variants,migration} of systems) {
         const edit=wants('win'+v+'-vdmboot-windowed-editors');
-        if(!edit && !modes && !(paths && v!=='32')) continue;
+        if(!edit && !modes && !(paths && migration)) continue;
         const guest=(id,...args)=>node('test/integration/l4/guest.mjs',[...sourceArgs,'--boot-root',release,
             '--version',v,'--run-root',report(id),...args],{timeout:600000});
         const image=prepareImage(context,v,guest,relocate);
         const dependency=prepareTask('L4','install-'+v,image.ensure,[],image.check);
-        images.push({v,variants,edit,guest,image,dependency});
+        images.push({v,variants,edit,guest,image,dependency,migration});
     }
-    for(const {v,variants,edit,guest,image,dependency} of images) {
+    for(const {v,variants,edit,guest,image,dependency,migration} of images) {
         if(edit) work.push(editors(gate,v,image.disk,{dependsOn:[dependency]}));
         if(modes) for(const mode of variants) {
             const id='win'+v+'-'+mode;
             modes.push(task(id,()=>desktop.run(report('private-desktop.environment.txt'),
                 ()=>guest(id,'--installed',image.disk,'--mode',mode)),[dependency]));
         }
-        if(paths && v==='30') paths.push(dependency);
-        if(paths && v==='31') paths.push(task('registry',()=>relocate('registry','--source',
-            path.join(image.disk,'WINDOWS')),[dependency]));
+        if(paths && migration) paths.push(task(migration,()=>image.migrate(migration),[dependency]));
     }
     if(wants('dos-vdmboot')) {
         const common=['--system32-root',context.sourceRuntime,...context.observerArgs,

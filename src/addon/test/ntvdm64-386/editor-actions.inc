@@ -327,6 +327,9 @@ call editor_roundtrip
 %if EDITOR_CHECK_SCREEN
 mov ax,0x3000
 call editor_frame
+%ifdef WIN_VERSION
+call ensure_editor_focus
+%endif
 %endif
 mov si,events_text_a-data
 call type_events
@@ -389,6 +392,9 @@ call type_events
 %endif
 mov ax,0x3002
 call editor_frame
+%ifdef WIN_VERSION
+call ensure_editor_focus
+%endif
 %endif
 mov si,events_text_b-data
 call type_events

@@ -131,6 +131,16 @@ api 2,262                       ; GW_HWNDNEXT
 jmp .next
 .found:
 ret
+%ifdef WIN_VERSION
+; Seed capture yields to the other VM. Check the recipient before typing.
+ensure_editor_focus:
+api 2,60
+cmp ax,[active-data]
+je .ready
+jmp activate_prompt
+.ready:
+ret
+%endif
 activate_prompt:
 mov ax,[active-data]
 push ax

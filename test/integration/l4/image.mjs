@@ -33,10 +33,6 @@ function fingerprint({release,bootDisk,sourceRuntime,observer},v) {
     add(import.meta.dirname,'image.mjs','guest.mjs','observer.mjs','setup.mjs','../vdmboot/verify-media.mjs',
         '../tools/setup/media-inventory.mjs','../observation/window-input.mjs','../observation/test-input-event.mjs',
         '../observation/runtime-package.mjs','../../support/fixture-process.mjs','../../support/integration-process.mjs');
-    if(v==='30') {
-        add(release,'WINPATH.EXE','REG.EXE','LNK.EXE','GRP.EXE','PIF.EXE');
-        add(import.meta.dirname,'../tools/win-path/verify-relocation.mjs');
-    }
     return digest([process.version,process.arch,diskHash(sourceRuntime),...Array.from(sources,f=>[f,hashFile(f)])]);
 }
 
@@ -46,7 +42,28 @@ export function prepareImage(context,v,guest,relocate) {
     const dir=checkedPath(path.join(current,'win3-proofs',v),{mkdir:true});
     const disk=checkedPath(path.join(dir,'installed'));
     const proof=checkedPath(path.join(dir,'proof.json'));
-    let contents,owner;
+    let contents,owner,fresh;
+    // Installation migration reads a verified, immutable tree. A tool-only
+    // change must rerun migration without invalidating the retail installation.
+    async function migrate(kind) {
+        const stamp=checkedPath(path.join(dir,'relocation.json'));
+        const inputs=()=>digest([kind,contents,owner,process.version,process.arch,dir,
+            ...['WINPATH','REG','LNK','GRP','PIF','INI'].map(tool=>hashFile(path.join(context.release,tool+'.EXE'))),
+            ...['register.mjs','../vdmboot/register-shared.mjs','../tools/win-path/verify-relocation.mjs',
+                '../../support/fixture-process.mjs','../../support/output-path.mjs','../../support/addon-format-evidence.mjs',
+                '../../support/integration-process.mjs'].map(file=>hashFile(path.resolve(import.meta.dirname,file)))]);
+        const key=inputs();
+        const reuse=!fresh && fs.existsSync(stamp) && fs.readFileSync(stamp,'utf8')===JSON.stringify({key},null,2)+'\n';
+        if(!reuse) {
+            if(fs.existsSync(stamp)) fs.unlinkSync(stamp);
+            await relocate(kind,'--source',path.join(disk,'WINDOWS'));
+            assert.equal(inputs(),key,'Changed relocation inputs');
+            check();
+            writeJson(stamp,{key});
+        }
+        writeJson(context.report('migration-'+v+'.json'),{kind,key,reuse});
+        console.log('L4 migration',v,reuse?'verified':'executed');
+    }
     const check=()=>{
         assert.equal(identity(checkedPath(disk)),owner);
         assert.equal(diskHash(disk),contents,'Installation was modified by a reader');
@@ -54,7 +71,7 @@ export function prepareImage(context,v,guest,relocate) {
     async function ensure() {
         const started=performance.now(), inputs=fingerprint(context,v);
         const id='setup-'+v;
-        let fresh=true;
+        fresh=true;
         if(fs.existsSync(disk)) {
             owner=identity(disk);
             contents=diskHash(disk);
@@ -65,7 +82,6 @@ export function prepareImage(context,v,guest,relocate) {
         if(fresh) {
             await guest(id,'--dos-root',context.bootDisk('dos622'));
             const candidate=checkedPath(path.join(context.report(id),'disk'));
-            if(v==='30') await relocate('win30','--source',path.join(candidate,'WINDOWS'));
             assert.equal(fingerprint(context,v),inputs,'Changed SETUP inputs');
             contents=diskHash(candidate);
             owner=identity(candidate);
@@ -76,5 +92,5 @@ export function prepareImage(context,v,guest,relocate) {
         writeJson(context.report(id+'.json'),{fresh,elapsed,inputs,contents});
         console.log('L4 setup',v,fresh?'installed':'verified',elapsed);
     }
-    return {disk,ensure,check};
+    return {disk,ensure,check,migrate};
 }
