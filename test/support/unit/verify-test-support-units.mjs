@@ -7,6 +7,14 @@ import { loadProof, proofKey, saveProof } from './proof.mjs';
 import { fixtureOptions, freshEvidence, repo, writeJson } from '../fixture-process.mjs';
 
 const start = performance.now();
+const byCatalog = process.env.NTVDM_TRACE_ENTRY ? {} : undefined;
+let previous = start;
+function phase(name) {
+    if (!byCatalog) return;
+    const now = performance.now();
+    byCatalog[name] = Math.round(now - previous);
+    previous = now;
+}
 const { OutputRoot, Group } = fixtureOptions(['OutputRoot', 'Group']);
 const out = freshEvidence('OutputRoot', ['--output-root', path.resolve(repo, OutputRoot)]);
 assert(Group === 'support' || Group === 'tools');
@@ -59,6 +67,7 @@ function certify(domain, sources, dependencies, details = {}) {
         for (const row of rows) cases.push({...row, elapsedMs: 0, reused: true});
     } else proofs.push({key, sources});
 }
+phase('discovery');
 if (Group === 'support') {
     const sas = 'src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c';
     const helpers = ['test/support/cmake.mjs', 'test/support/output-path.mjs', 'tools/build/TempPolicy.mjs',
@@ -66,9 +75,11 @@ if (Group === 'support') {
     certify('support-sas', ['test/support/sas-projection.test.mjs'],
         [...helpers, sas, 'tools/build/SourceProjection.cmake', 'tools/build/SasProjection.cmake'],
         { device: fs.statSync(out).dev });
+    phase('sasProof');
     certify('support-cvid', ['test/support/cvid-local-storage.test.mjs', 'test/support/cvid-templates.test.mjs'],
         [...helpers, sas, 'test/support/cvid-render.mjs', 'tools/mvdm-templates/render.cmake',
             'src/mvdm-templates/original/cvidc', 'src/mvdm-templates/new/cvidc', 'docs/etc/evidence/t495-s14-p5-result.json']);
+    phase('cvidProof');
 } else {
     // Synthetic faults use copies. Live slot ownership and real release validation always run.
     certify('tools-publication', ['test/tools/build/verify-publication.mjs'], [
@@ -79,18 +90,22 @@ if (Group === 'support') {
         'test/support/output-path.mjs', 'test/support/cmake.mjs', 'test/support/integration-process.mjs',
         'test/support/integration-desktop.mjs', 'test/support/gate-budget.mjs'
     ]);
+    phase('publicationProof');
     // Re-read the actual inventory and validate the binding ledgers on every run.
     // The negative fixtures mutate only this in-memory source map.
     const { snapshot } = await import('./component-snapshot.mjs');
+    phase('componentSnapshot');
     const digest = createHash('sha256');
     for (const [name, content] of snapshot) {
         // Length prefixes keep adjacent entries distinct without escaping the entire corpus.
         digest.update(name.length + ':').update(name).update(content.length + ':').update(content);
     }
+    phase('componentDigest');
     certify('tools-symmetry', ['test/tools/audit/verify-component-symmetry.mjs'],
         ['test/support/unit/component-snapshot.mjs', 'tools/audit/verify-component-symmetry.mjs', ...fs.readdirSync(path.join(repo, 'tools/audit'))
             .filter(name => name.endsWith('.csv')).map(name => 'tools/audit/' + name)],
         { inventory: digest.digest('hex') });
+    phase('symmetryProof');
 }
 const prepare = performance.now();
 const selected = new Set(pending);
@@ -101,12 +116,14 @@ for await (const { type, data } of run({ files: [...selected], isolation: 'none'
     pending.delete(file);
     const source = sourceOf(file);
     const proof = proofs.find(item => item.sources.includes(source));
+    const elapsedMs = Math.round(data.details?.duration_ms ?? 0);
+    if (byCatalog) byCatalog[source] = (byCatalog[source] ?? 0) + elapsedMs;
     cases.push({
         component: Group === 'support' ? 'test-support' : 'tools',
         architecture: 'host', name: data.name,
         source, fault: data.name, input: inputs[path.basename(file).replace(/(?:\.test)?\.mjs$/, '')] ?? source,
         proofKey: proof?.key,
-        elapsedMs: Math.round(data.details?.duration_ms ?? 0),
+        elapsedMs,
         passed: type === 'test:pass' && !data.skip && !data.todo
     });
     if (type === 'test:fail') console.error(data.details?.error ?? data.name);
@@ -115,7 +132,7 @@ const executionMs = Math.round(performance.now() - prepare);
 const order = new Map(files.map((file, index) => [sourceOf(file), index]));
 cases.sort((a, b) => order.get(a.source) - order.get(b.source));
 writeJson(path.join(out, 'result.json'), {
-    cases, preparationMs: Math.round(prepare - start), buildMs: 0, executionMs
+    cases, byCatalog, preparationMs: Math.round(prepare - start), buildMs: 0, executionMs
 });
 assert(!pending.size, 'Unit files without receipts: ' + [...pending].join(', '));
 assert(cases.every(item => item.passed && item.component),

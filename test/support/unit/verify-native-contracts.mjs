@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { cmdLine, fixtureOptions, freshEvidence, hashBytes, hashFile, repo, runOwned, writeJson } from '../fixture-process.mjs';
+import { buildEnvironment, fixtureOptions, freshEvidence, hashBytes, hashFile, repo, runOwned, writeJson } from '../fixture-process.mjs';
 import { x87Cases } from './ccpu-x87-cases.mjs';
 import { cpuExecution, cpuMatrix } from './ccpu-execution.mjs';
 import { buildUnitGroups, buildUnitTargets, unitCpuProfile, unitProductRoot } from './unit-targets.mjs';
@@ -237,7 +237,7 @@ const profiles = {
         component: 'mvdm-host', testKind: 'unit',
         target: 'wow-native-references', cache: 'msvc-x86-release/wow32', evidence: true, inOutput: true, timeout: 30000,
         frozenInputs: [observation + 'wow_native_query_contract.c'],
-        generatedInputs: ['native-query-objects.txt', 'msvc-x86.cmd'],
+        generatedInputs: ['native-query-objects.txt'],
         cases: [{ image: 'native-query', copyAs: 'probe.exe', requireX86: true,
             marker: /WOW_NATIVE_QUERY_CONTRACT checks=\d+ errors=0 rows=8/, check: verifyWowQueryBindings }]
     },
@@ -741,10 +741,10 @@ async function verifyWowQueryBindings(cache, out) {
     assert(objects.length && objects.every(file => fs.statSync(file).isFile()), 'Selected WOW object references missing');
     const inputs = snapshot(objects);
     writeJson(path.join(out, 'query-objects.json'), inputs);
-    const command = cmdLine(path.join(cache, 'msvc-x86.cmd'), ['dumpbin.exe', '/symbols', ...objects]);
+    const env = await buildEnvironment('x86');
+    const tool = path.join(env.VCToolsInstallDir, 'bin', 'Host' + env.VSCMD_ARG_HOST_ARCH, 'x86', 'dumpbin.exe');
     const stdout = path.join(out, 'product-symbols.txt');
-    const symbols = await runOwned(process.env.ComSpec || 'cmd.exe', ['/d', '/v:off', '/s', '/c', command],
-        { stdout, windowsVerbatimArguments: true, timeout: 30000 });
+    const symbols = await runOwned(tool, ['/symbols', ...objects], { env, stdout, timeout: 30000 });
     assert.equal(symbols.exit, 0, 'Current product symbol read failed');
     const text = fs.readFileSync(stdout, 'utf8');
     for (const name of ['GetClientRect', 'GetWindowRect', 'GetClassNameA', 'GetPropA', 'SetPropA', 'RemovePropA',
@@ -906,7 +906,11 @@ async function runProfile(name, profile, destination, frozen, timings, ObjectPat
                 } else assert(!fs.existsSync(artifact), 'Unexpected fixture artifact: ' + leaf);
             }
             if (verify.lineCount) assert.equal([...text.matchAll(/^case=/gm)].length, verify.lineCount, 'Incomplete converter results');
-            await verify.check?.(cache, out, witness);
+            if (verify.check) {
+                const checkStart = performance.now();
+                await verify.check(cache, out, witness);
+                receipt.checkMs = duration(checkStart);
+            }
             if (verify.measurements) {
                 const rows = verify.measurements(witness);
                 timings.cases.pop();

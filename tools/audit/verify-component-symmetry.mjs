@@ -105,13 +105,16 @@ function ledger(name, header) {
   });
 }
 const fixed = new Map();
+// Multiple fixed headers can belong to the same mirror translation unit.
+const consumers = new Map();
 for (const [file, module, consumer] of ledger('compat-interfaces', 'file,module,consumer')) {
   if (!compat.has(module) || fixed.has(file) || !/^src\/compat\/(?:include|xp-abi)\//.test(file))
     throw Error('Invalid fixed header ' + file);
   fixed.set(file, module);
-  const input = readFileSync(root + consumer, 'utf8');
-  if (!input.toLowerCase().includes(path.basename(file).toLowerCase())) throw Error('Stale header consumer ' + consumer);
+  if (!consumers.has(consumer)) consumers.set(consumer, readFileSync(root + consumer, 'utf8').toLowerCase());
+  if (!consumers.get(consumer).includes(path.basename(file).toLowerCase())) throw Error('Stale header consumer ' + consumer);
 }
+consumers.clear();
 const reserved = new Map();
 for (const [file, provider, reason] of ledger('host-test-imports', 'file,provider,reason')) {
   if (!file.startsWith('test/') || !hostFile.test(file) && !hostFile.test(provider) || edges[file]?.includes(provider))
