@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
-import { checkCarrier, pinTestProcess } from '../observation/pinned-test-process.mjs';
-import { signalTestEvent, withTestEventGroup } from '../observation/test-input-event.mjs';
+import { pinTestProcess } from '../observation/pinned-test-process.mjs';
+import { withTestEventGroup } from '../observation/test-input-event.mjs';
 import { exactWorker, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
 import { fixtureOptions, repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
 import { verifiedGuestCommandBanner } from '../../support/guest-archive.mjs';
@@ -31,7 +31,7 @@ export function checkPair(out) {
     assert(Math.max(a.ready,b.ready)<Math.min(a.finished,b.finished), 'No simultaneous DOS prompts');
 }
 
-export async function runRecovery(root, bin, observer, out) {
+async function runRecovery(root, bin, observer, out) {
     const start = Date.now();
     const env = shellEnvironment(bin);
     const launch = (report, input, options) => runOwned(observer, [path.join(bin, 'run16.exe'),
@@ -54,14 +54,15 @@ export async function runRecovery(root, bin, observer, out) {
 
 if (import.meta.main) {
     const { PackageRoot, Observer, OutputRoot, Surface } = fixtureOptions(['PackageRoot', 'Observer', 'OutputRoot', 'Surface']);
-    assert(['window', 'console'].includes(Surface));
+    assert(['window', 'console', 'recovery'].includes(Surface));
+    fs.mkdirSync(OutputRoot);
+    const session = Surface === 'recovery' ? runRecovery : runShellSession;
     await withPhysicalRuntimeStage(PackageRoot, Observer,
-        (root, bin) => runShellSession(root, bin, Observer, OutputRoot, Surface),
+        (root, bin) => session(root, bin, Observer, OutputRoot, Surface),
         { retireOwnedUsers: true });
 }
 
 async function runShellSession(root, bin, observer, out, surface) {
-    fs.mkdirSync(out);
     const banner = verifiedGuestCommandBanner(path.join(bin, 'COMMAND.COM'));
     const launcher = path.join(bin, 'run16.exe');
     for (const file of surface === 'window' ? ['MATCH.COM', 'PAGES.COM'] : ['WKSTA.COM'])
@@ -242,7 +243,19 @@ async function runShellSession(root, bin, observer, out, surface) {
     assert(fs.readFileSync(path.join(root, 'result.dat')).equals(source));
 }
 
-async function nestedCmd(cwd, bin, observer, out, monitor, run) {
+async function checkCarrier(rows, worker, trace, snapshot) {
+    assert.equal(worker.stack, 1);
+    const {nodes} = JSON.parse(await trace(worker.pid));
+    const matches = nodes.filter(row => row.relation === 1);
+    assert.equal(matches.length, 1);
+    const [node] = matches;
+    assert(node.node && !node.parent && node.image && node.source === 1 && node.kind === worker.kind);
+    assert(rows.some(row => row.category === 5 && row.kind === worker.kind && row.pid === node.pid && row.image === worker.image));
+    const after = (await snapshot()).find(row => row.key === worker.key);
+    assert(after && after.stack === 1 && after.state === worker.state);
+}
+
+async function observeCmd(cwd, bin, observer, out, monitor, run, wide) {
     const report = name => path.join(out, 'cmd-' + name + '.txt');
     const image = name => path.join(bin, name + '.exe');
     const system = name => path.join(process.env.SystemRoot, 'System32', name + '.exe');
@@ -253,8 +266,8 @@ async function nestedCmd(cwd, bin, observer, out, monitor, run) {
         return capture.stdout;
     }
     const snapshot = async () => JSON.parse(await query('--tree-json'));
-    const phases = ['leaf', 'inner', 'outer'];
-    return withTestEventGroup(observer, phases, async group => {
+    const phases = wide ? ['wide'] : ['leaf', 'inner', 'outer'];
+    return withTestEventGroup(observer, phases, async (group, signal) => {
         const cmd32 = path.join(process.env.SystemRoot, 'SysWOW64', 'cmd.exe');
         const batch = name => path.join(cwd, name + '.cmd');
         for (const [i, name] of phases.entries()) fs.writeFileSync(batch(name), [
@@ -279,12 +292,12 @@ async function nestedCmd(cwd, bin, observer, out, monitor, run) {
                 const native = rows.filter(r => r.category === 2 && [2, 3].includes(r.kind));
                 assert.equal(native.length, 1);
                 const [carrier] = native;
-                assert.equal(carrier.kind, i === 1 ? 3 : 2);
+                assert.equal(carrier.kind, wide || i === 1 ? 3 : 2);
                 assert(carrier.depth === 1 && /^cmd\.exe$/i.test(path.basename(carrier.image)));
-                pin ??= await pinTestProcess(observer, carrier.pid, image('ntvwm'), report('cmd32-worker'));
+                pin ??= await pinTestProcess(observer, carrier.pid, image('ntvwm'), report(wide ? 'cmd64-worker' : 'cmd32-worker'));
                 assert(pin.alive() && pin.pid === carrier.pid);
-                if (name === 'outer') await checkCarrier(rows, carrier, pid => query('--trace-json', String(pid)), snapshot);
-                signalTestEvent(observer, group, name);
+                if (wide || name === 'outer') await checkCarrier(rows, carrier, pid => query('--trace-json', String(pid)), snapshot);
+                await signal(name);
             }
             return await job;
         } finally {
@@ -319,7 +332,7 @@ export async function runNative(root, bin, observer, out, retire, monitor) {
     script(root, 'memory.cmd', [
         'if "%PROCESSOR_ARCHITECTURE%"=="AMD64" goto wide',
         'call outer.cmd', 'if not "%errorlevel%"=="23" exit /b 92', 'goto memory',
-        ':wide',
+        ':wide', 'call wide.cmd', 'if errorlevel 1 exit /b 93',
         'call "' + path.join(repo, 'test/integration/native-console/native-console-nested.cmd') + '" "' + launcher + '"',
         'if not "%errorlevel%"=="23" exit /b 91',
         ':memory',
@@ -343,7 +356,7 @@ export async function runNative(root, bin, observer, out, retire, monitor) {
             { cwd: root, env: interactive ? { ...env, ...privateDesktop, MVDM_OBSERVER_MILESTONE_INPUT: '1',
                 MVDM_OBSERVER_WINDOW_INPUT: '1' } : env,
                 timeout: 55000, stdout: report + '.out', stderr: report + '.err' });
-        const result = interactive ? await run() : await nestedCmd(root, bin, observer, out, monitor, run);
+        const result = await observeCmd(root, bin, observer, out, monitor, run, interactive);
         const screen = read(report + (interactive ? '.line-01.console.txt' : '.console.txt'));
         assert.equal(result.exit, 0, screen);
         assert.match(read(report), /^exit=0x0*25\b/im, screen);

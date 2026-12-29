@@ -8,10 +8,10 @@
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T519 S12 P20, Ordinary |
+| Identifier Mode | Numeric T519 S12 P21, Ordinary |
 | Candidate Proposal | [Suites](../proposals/proposal-integration-suites-001.md) |
 | Admission And Approval | Owner approved continuous S11–S16. Requalify from L0, stopping at the earliest failing, over-budget or regressed tier. |
-| Objective | Reconcile 19 retired L2 groups, restore unique L0-L2 witnesses and resolve same-desktop Program Manager and Calculator interaction. Preserve live packages across test-only revisions. |
+| Objective | Give L1 sole ownership of NTVWM integration, keep WOW recovery independent and verify budgets. |
 | Non-goals | No wholesale migration of host processes to L0 or L1, production edits beyond the size-neutral compat fix and preservation of the Win16 exit result on nested wait, reduced fault coverage or increased concurrency. |
 | Reference Baseline | S11 P70, 22.601 s L0 and 26.700 s L1 standalone. |
 | Files And ABI Surface | Test registry, fixtures, selectors, build graph, timing reports, NTSRV frontend restoration and rules. No product ABI changes. |

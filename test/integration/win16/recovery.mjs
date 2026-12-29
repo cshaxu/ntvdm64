@@ -4,10 +4,10 @@ import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { runOwned } from '../../support/fixture-process.mjs';
 import { unitProductRoot } from '../../support/unit/unit-targets.mjs';
-import { signalTestEvent, waitTestEvent, withObserverController, withTestEventGroup } from '../observation/test-input-event.mjs';
+import { waitTestEvent, withObserverController, withTestEventGroup } from '../observation/test-input-event.mjs';
 import { privateDesktop } from '../../support/integration-process.mjs';
 import { assertNoConflictingPackageBroker } from '../observation/runtime-package.mjs';
-import { checkCarrier, pinTestProcess, stopTestPackageProcess } from '../observation/pinned-test-process.mjs';
+import { pinTestProcess, stopTestPackageProcess } from '../observation/pinned-test-process.mjs';
 
 // Call while the first desktop is still live, before its normal game actions.
 // The disposable instance uses that observer's PID, never the user's instance.
@@ -109,7 +109,7 @@ export async function recoverDesktop({cwd, bin, observer, tool, out, env, sessio
     // Each short-lived sibling uses the slot later occupied by the carrier.
     // A GUI is read-only, a DOS root is closable, and the mixed tree survives both operations.
     async function siblings() {
-        await withTestEventGroup(observer, ['ready', 'release'], async group => {
+        await withTestEventGroup(observer, ['ready', 'release'], async (group, signal) => {
             const gui = path.resolve(unitProductRoot('x86'), 'worker', 'native-gui-startup-probe.exe');
             const client = launch('gui', [gui, group.slice('Local\\'.length)]);
             let pin;
@@ -122,7 +122,7 @@ export async function recoverDesktop({cwd, bin, observer, tool, out, env, sessio
                 await manage(instance, '--close-node', [4, row.pid], true);
                 assert(pin.alive());
             } finally {
-                signalTestEvent(observer, group, 'release');
+                await signal('release');
                 if (pin) try { assert.equal(await pin.exit(), 37); } finally { await pin.close(); }
             }
         });
@@ -175,13 +175,11 @@ export async function recoverDesktop({cwd, bin, observer, tool, out, env, sessio
         assert(!mixed.some(row => row.pid === session.worker));
         assert(mixed.some(row => row.category === 3 && /winmine/i.test(row.image)), JSON.stringify(mixed));
         const carrier = mixed.findIndex(row => row.category === 2 && row.pid === live.carrier.pid);
-        assert(mixed[carrier].kind === 3 && mixed[carrier].depth === 1);
         const wowNode = mixed.find(row => row.category === 2 && row.pid === live.worker.pid);
         assert(wowNode.kind === 1 && !wowNode.depth);
         for (const row of mixed.filter(r => r.category === 3)) {
             assert(!row.pid && row.depth === 1 && row.parent === wowNode.key && row.actions <= 1 && row.image);
         }
-        await checkCarrier(mixed, mixed[carrier], pid => manage(instance, '--trace-json', [pid]), snapshot);
         // All handles must refer to the same live tree before service loss.
         // Drain every waiter so a partial failure still closes every pin.
         const pins = await Promise.allSettled(Object.entries(live).map(([name, row]) =>

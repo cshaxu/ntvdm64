@@ -11,7 +11,7 @@ export function withTestInputEvent(observer, run) {
 
 export function withTestEventGroup(observer, suffixes, run) {
     assert(suffixes.length, 'Expected named test event suffixes');
-    return withTestEvents(observer, suffixes, ({ name }) => run(name));
+    return withTestEvents(observer, suffixes, ({ name, signal }) => run(name, signal));
 }
 
 async function withTestEvents(observer, suffixes, run) {
@@ -20,6 +20,11 @@ async function withTestEvents(observer, suffixes, run) {
     let released = false;
     return withObserverController(observer, args, send => run({
         name,
+        signal(suffix) {
+            const index = suffixes.indexOf(suffix);
+            assert(index >= 0);
+            return send(String(index), 'released');
+        },
         async release() {
             if (released) return;
             await send('1', 'released');

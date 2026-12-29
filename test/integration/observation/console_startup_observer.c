@@ -2985,7 +2985,17 @@ static int hold_test_event_group(const char *base, int count, char **suffixes)
     }
     puts("ready");
     fflush(stdout);
-    result = getchar() == EOF ? 0 : 2;
+    for (;;) {
+        int command = getchar();
+        if (command == EOF) {
+            result = 0;
+            break;
+        }
+        int index = command - '0';
+        if (index < 0 || index >= count || !SetEvent(events[index])) goto done;
+        puts("released");
+        fflush(stdout);
+    }
 done:
     for (int i = 0; i < count; ++i) if (events[i]) CloseHandle(events[i]);
     return result;

@@ -1,7 +1,7 @@
 import { nativeMessages } from '../../test/integration/win16/native-messages.mjs';
 import { runDesktop } from '../../test/integration/win16/desktop.mjs';
 import { AsyncLocalStorage } from 'node:async_hooks';
-import { runNative, checkPair, runRecovery } from '../../test/integration/dos/user-shell.mjs';
+import { runNative, checkPair } from '../../test/integration/dos/user-shell.mjs';
 import { finishStageBatch } from '../../test/integration/observation/stage-package.mjs';
 import { limitGates, runGatePlan } from '../../test/support/gate-budget.mjs';
 import { verifyGuestMedia } from '../../test/integration/observation/verify-guest-media.mjs';
@@ -443,7 +443,7 @@ function recordIsolatedInputs(runtime, evidence, published) {
 }
 
 function retireStage(stage) {
-    if (runtimePackageUsers(observer, stage.root)) retirePhysicalRuntimeUsers(stage, observer);
+    retirePhysicalRuntimeUsers(stage, observer);
 }
 
 // Artifact checks use the immutable delivery once, before guest launches.
@@ -570,7 +570,7 @@ try {
                     ...sourceArgs, '--surface', name, '--output-root', path.join(out, name),
                     '--full-deadlines', options.FullDeadlines ?? '0'
                 ]), 'dos-' + name, 1, null)),
-                lease(() => runRecovery(runtime, binary, observer, out), 'dos-recovery', 1, 'control-runtime')]);
+                surface('recovery')]);
             checkPair(out);
         }, stage, { group: true });
         setupGate('win16-desktop', lease => join([

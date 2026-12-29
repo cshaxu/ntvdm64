@@ -24,6 +24,13 @@ test('integration scripts launch helpers only through isolated test support', ()
     for (const file of [...scripts, dispatcher, '../support/fixture-process.mjs']) {
         if (!/\.[cm]?js$/i.test(file)) continue;
         const source = fs.readFileSync(path.join(root, file), 'utf8');
+        const owner = file.split(path.sep)[0];
+        for (const [, specifier] of source.matchAll(/(?:from\s+|import\s*\(?\s*)['"](\.[^'"]+)['"]/g)) {
+            const target = path.relative(root, path.resolve(root, path.dirname(file), specifier)).split(path.sep)[0];
+            if (target === 'dos' || target === 'win16')
+                assert(owner === target || file === dispatcher, file + ' imports private ' + target + ' scenario');
+        }
+        if (owner === 'win16') assert.doesNotMatch(source, /--trace-json|\bcheckCarrier\b/, file + ' must leave NTVWM tracing to L1');
         assert.doesNotMatch(source, /['"`](?:node:)?child_process['"`]/, file + ' must use integration-process.mjs');
         assert.doesNotMatch(source, /windowsHide\s*:/, file + ' must use the shared startup policy');
         assert.doesNotMatch(source, /MVDM_OBSERVER_(?:PRIVATE_DESKTOP|OWN_JOB|STARTUP_SHOW)['"]?\s*(?::|=(?!=))/,

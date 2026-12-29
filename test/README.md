@@ -402,7 +402,7 @@ L1 requires user-supplied DOS4GW.EXE and NESTICLE.EXE under
 run. The protected-mode program prints its own help and returns to DOS.
 No game image is needed.
 
-L1 owns NTDOS and its launch, isolation and lifetime boundaries. L2 owns WOW
+L1 owns NTDOS and separately owns all live NTVWM checks. L2 owns WOW
 and the inseparable DOS/WOW scenarios. Fixture preparation follows the
 selected gates. See the [ordered rebuild](../docs/etc/operations/t519-integration-suites.md#s11-ordered-user-journeys).
 
@@ -444,7 +444,7 @@ diagnose a failure. Do not maintain a second standalone acceptance list.
 | Gate | Evidence |
 | --- | --- |
 | Unit checkpoint | Component contracts, format parsers, build and delivery infrastructure, positive and negative compilation |
-| dos-shell | Interactive COMMAND on Console and Window, directory and environment, recovery and exit |
+| dos-shell | Interactive COMMAND on Console and Window, directory and environment, recovery and exit. Separate NTVWM terminal, GUI, x86 and x64 carrier checks |
 | win16-desktop | Native WOW application scenarios under reconstruction in L2 |
 | patch-relocation | Real 3.x registry and groups, early and 3.x source media round trips |
 | patch-relocation-95 | 9x hives and shell links, 9x media round trips |

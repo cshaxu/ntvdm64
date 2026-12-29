@@ -156,9 +156,10 @@ steps for observations or decisions that genuinely require a person.
 | Large (default) | Medium plus the `win9x` group. |
 
 Apply the [integration test tiers](ARCHITECTURE.md#integration-test-tiers)
-by capability under test. Only DOS program scenarios running on NTDOS
-qualify for L1. Account for shared host checks separately without dropping
-them from aggregate coverage. Use L0 for Small and L1 through L5 for
+by capability under test. Account separately for NTDOS and real NTVWM
+checks within L1. Only L1 validates live native carriers. L2 can involve a
+native peer for a WOW outcome. Keep both tiers independent of each other’s
+private scripts and assertions. Use L0 for Small and L1 through L5 for
 [independent integration runs](../../test/README.md#test-tiers). Preserve the same gate bodies and prerequisites
 in tier and aggregate runs. Report active time without double-counting overlaps.
 Tier filters cannot qualify a delivery.
