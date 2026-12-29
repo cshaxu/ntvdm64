@@ -55,6 +55,8 @@ export async function runCheck({ until, input, tap, type, shot }, version, mini 
 const sessions = [['PROFILE', 'APIS3', '3'], ['DDE', 'DDEST', 's'], ['DDE', 'DDEEN', '3']];
 function restarts(win, addon) {
     assert(!fs.existsSync(win('PTEST.INI')));
+    assert(!fs.existsSync(win('RUNTEST.EXE')) && !fs.existsSync(win('RUNTEST.INI')));
+    iniSet(addon, win('WIN.INI'), win('RUNTEST.INI'), 'windows', 'run', 'C:\\WINDOWS\\RUNTEST.EXE');
     const commands = ['copy PROGMAN.INI GROUPS.SAV >nul', 'copy WIN.INI WINDOWS.SAV >nul'];
     for (const [task, folder, mode] of sessions) {
         fs.mkdirSync(win(folder));
@@ -64,14 +66,16 @@ function restarts(win, addon) {
         for (let at = probe.indexOf(prefix); at >= 0; at = probe.indexOf(prefix, at + prefix.length))
             probe.write(folder, at + prefix.indexOf('PATCH'), 'ascii');
         create(win(folder + '.EXE'), probe);
-        iniSet(addon, win('WIN.INI'), win(folder + '.INI'), 'windows', 'run', 'C:\\WINDOWS\\' + folder + '.EXE');
-        commands.push('copy ' + folder + '.INI WIN.INI >nul', 'type nul >PROGMAN.INI', 'win /' + mode,
-            'cd \\windows', 'copy PROGMAN.INI ' + folder + ' >nul', 'echo RETURNED>' + folder + '\\EXIT.TXT');
+        commands.push('copy RUNTEST.INI WIN.INI >nul', 'ren ' + folder + '.EXE RUNTEST.EXE',
+            'type nul >PROGMAN.INI', 'win /' + mode,
+            'cd \\windows', 'ren RUNTEST.EXE ' + folder + '.EXE',
+            'copy PROGMAN.INI ' + folder + ' >nul', 'echo RETURNED>' + folder + '\\EXIT.TXT');
     }
     return [...commands, 'copy GROUPS.SAV PROGMAN.INI >nul', 'copy WINDOWS.SAV WIN.INI >nul'];
 }
 
 function checkSessions(win, logs, addon) {
+    const parsed = new Map();
     for (const [task, folder, mode] of sessions) {
         const at = name => win(folder + '/' + name);
         assert.equal(text(at('EXIT.TXT')).trim(), 'RETURNED');
@@ -97,7 +101,12 @@ function checkSessions(win, logs, addon) {
             for (const [name, item] of Object.entries({ MAIN: 'WINFILE', ACC: 'NOTEPAD', GAME: 'WINMINE', START: '' })) {
                 const file = 'DDE' + name + '.GRP';
                 assert(entries.includes('C:\\WINDOWS\\' + folder + '\\' + file), file);
-                const listing = execFileSync(addon('GRP.EXE'), ['show', at(file)], { timeout: 15000 });
+                const bytes = fs.readFileSync(at(file));
+                if (!parsed.get(file)?.bytes.equals(bytes)) {
+                    const listing = execFileSync(addon('GRP.EXE'), ['show', at(file)], { timeout: 15000 });
+                    parsed.set(file, { bytes, listing });
+                }
+                const { listing } = parsed.get(file);
                 if (item) assert(listing.toString().toUpperCase().split(/\r?\n/).some(line => line.trimEnd().endsWith(item + '.EXE')), item);
             }
         }
@@ -157,6 +166,7 @@ export async function modes({ c, logs, boot, version, mode, addon, chain=false }
             'copy VMTEST.EXE C:\\CHECK.EXE >nul', 'cd \\', 'echo STANDARD-EXIT', ':failed');
     } else batch.push('C:\\END.COM');
     create(disk('RUN.BAT'), [...batch, ''].join('\r\n'));
+    const start = Date.now();
     await boot('desktop', async ui => {
         ui.send('run.bat\r');
         if (paired || profiles) {
@@ -184,7 +194,24 @@ export async function modes({ c, logs, boot, version, mode, addon, chain=false }
         verifyPixels(disk('MINIPIX.BIN'), miniLogs, 'standard-mini-vga', mini.flags);
         writeJson(path.join(miniLogs, 'result.json'), mini);
         for (const name of ['SYSTEM', 'WIN']) assert.equal(hashFile(win(name + '.INI')), hashFile(win(name + '.ORG')));
+        const returned = Date.now();
         checkSessions(win, logs, addon);
+        if (process.env.NTVDM_TRACE_ENTRY) {
+            let previous = start;
+            const mark = (label, end) => {
+                console.log('Win31 modes ' + label + ' ms ' + Math.round(end - previous));
+                previous = end;
+            };
+            mark('mini', fs.statSync(disk('MINI.INI')).birthtimeMs);
+            mark('installed', fs.statSync(disk('RETURN.TXT')).birthtimeMs);
+            for (const [, folder] of sessions) {
+                const created = file => fs.statSync(win(folder + '/' + file)).birthtimeMs;
+                mark(folder + ' boot', created('BOOT.BIN'));
+                mark(folder + ' run', created('EXIT.TXT'));
+            }
+            mark('teardown', returned);
+            mark('validation', Date.now());
+        }
     }
     if (version === '31') verifyPixels(disk('PIXELS.BIN'), logs, 'standard-installed', ready.flags);
     writeJson(path.join(logs, 'result.json'), { version, mode: paired ? selector : mode, ...ready });
