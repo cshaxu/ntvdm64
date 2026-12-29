@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { bindInstall } from '../../../tools/build/stage-dos.mjs';
-import { hashFile, repo, writeJson } from '../../support/fixture-process.mjs';
+import { hashFile, repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
 import { prepareEditorGrid } from '../ntvdm64-386/verify-win31-identity.mjs';
 import { guardProgramGroups, fileMenuState } from '../ntvdm64-386/windowed-editor-frame.mjs';
 import { editorFixture, runEditors } from '../ntvdm64-386/windowed-editors.mjs';
@@ -81,7 +81,19 @@ async function launch({ c, win, dest, patch }, play) {
     } else fs.copyFileSync(path.join(win, 'VMTEST.EXE'), disk('CHECK.EXE'), exclusive);
 
     async function start(ui) {
-        ui.send('editors.bat\r');
+        const {pid,desktop,readFrame}=ui;
+        // Select Window during text boot, before graphics takes over the display.
+        for(const down of [1,0]){
+            const probe=path.join(suite.frontendRoot,'probe.exe');
+            const record=log('select-'+down+'.txt');
+            const key=await runOwned(probe,[pid,desktop,path.join(suite.frontendRoot,'mouse-hook.dll'),'--console-key',23,73,down,3,record].map(String),
+                {stdout:record+'.out',timeout:10000});
+            assert.equal(key.exit,0);
+        }
+        const frame=log('console.txt');
+        await ui.until('windowed command prompt',async()=> await readFrame(frame)===0 &&
+            fs.readFileSync(frame,'latin1').trimEnd().endsWith('C:\\>'));
+        await ui.type('EDITORS.BAT');
         if (auto) return ui.until('VGA desktop', async () => (await ui.shot('initial')).length >= 640 * 350 * 4);
         await runCheck(ui, version);
         swapBytes = fs.statSync(swap).size;

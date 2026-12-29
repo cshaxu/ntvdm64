@@ -754,10 +754,16 @@ jne fatal
 push word [file-data]
 api 1,81
 inc byte [mouse_receipt_digit-data]
+%ifdef WIN_VERSION
+; One acknowledged click after the cursor position witness. The frontend
+; submits both records and holds the button across a DOS mouse poll.
+mov ax,0x3007
+%else
 mov ax,0x401                    ; left down
 call mouse_input
 call settle
 mov ax,0x400                    ; left up
+%endif
 call mouse_input
 call settle
 %if EDITOR_BOOT9X || !EDITOR_CHECK_SCREEN

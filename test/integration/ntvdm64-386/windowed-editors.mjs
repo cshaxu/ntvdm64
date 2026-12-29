@@ -257,6 +257,10 @@ async function play(disk,{observe,safePowerOff}) {
                 assert(frontend,'Expected one owned NTCON for editor input');
                 if(startup){
                     assert.equal(next,1,'Startup rendezvous must precede editor input');
+                }else if(observe && buttons===0x3007){
+                    assert.equal(dx,0);
+                    assert.equal(dy,0);
+                    await send('--mouse',0,0,1,55,0,0,0,0);
                 }else if(menu && (buttons===0x3005 || buttons===0x3006)){
                     await menu({buttons,dx,dy,next,capture,send});
                 }else if(buttons>=0x3000&&buttons<=0x3003){
@@ -323,6 +327,12 @@ async function play(disk,{observe,safePowerOff}) {
         controller.abort();
         await Promise.all([pending,audio,mci]);
         writeJson(log('input-timings.json'),inputTimings);
+        if(observe && process.env.NTVDM_TRACE_ENTRY) {
+            const service = inputTimings.reduce((sum,event)=>sum+event.serviceMs,0);
+            const gap = inputTimings.reduce((sum,event)=>sum+event.requestGapMs,0);
+            console.log('editor-ms',disk.version,inputTimings.length,inputTimings[0]?.requestGapMs,gap,service,
+                inputTimings.find(event=>event.buttons===0x8000)?.serviceMs);
+        }
         disk.timings?.(disk);
     }
 }

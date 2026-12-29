@@ -74,7 +74,7 @@ export async function observeWin3({observer,stage,getDesktop,done,phase,logs,act
                 return fs.readFileSync(dest);
             }
             try {
-                await action({until,send,command,screen:consoleOp,shot,input,...keyboard(input)});
+                await action({until,send,command,screen:consoleOp,shot,input,pid,desktop,readFrame,...keyboard(input)});
                 if(exercise) await exercise(pid,input,async label=>{
                     assert((await shot(label)).length,label);
                     return name(label+'.bmp');
