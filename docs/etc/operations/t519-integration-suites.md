@@ -416,3 +416,10 @@ and verified cold remounts. P4 restores L0 after the first prefix miss.
 P5 qualifies the L0 through L3 prefix. P6 resolves the L4 critical path
 and shared overhead before final qualification.
 Keep real setup, desktop interactions, version-specific modes and returns.
+
+## S15 Windows 9x
+
+P1 qualify independent L5 and audit the S14 Large evidence. P2 assess
+Me startup, guest handoff and the shared audio device. P3 eliminate
+redundant preparation and observation, then verify earlier budgets.
+Keep independent original systems, input, sound and shutdown assertions.

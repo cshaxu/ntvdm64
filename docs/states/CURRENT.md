@@ -2,28 +2,34 @@
 
 ## Current Work
 
-**Active: M0 T519 S14** VDMBOOT DOS and Windows 3.x
+**Active: M0 T519 S15** Windows 9x
 
 ## Active Packet
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T519 S14 P7, Ordinary |
+| Identifier Mode | Numeric T519 S15 P1, Ordinary |
 | Candidate Proposal | [Suites](../proposals/proposal-integration-suites-001.md) |
 | Admission And Approval | Owner approved consecutive tier qualification. |
-| Objective | Qualify the final combined delivery. See [audit](../etc/evidence/t519-s14.md). |
+| Objective | Qualify L5 and audit the Me critical path. |
 | Non-goals | No changes to hosts, guest systems or public components. |
-| Reference Baseline | t519s13k Large, L4 active 128.533 s. |
+| Reference Baseline | t519s14k Large, L5 active 218.738 s. |
 | Files And ABI Surface | VDMBOOT integration journeys and shared observers. No ABI changes. |
 | Applicable Rules | Eight quality rules, four slots, dependency scheduling, isolated desktops. |
-| Verification | Independent L4 and L0 through L4 prefix. |
-| Expected Markers | DOS cold receipts, real installations, enhanced editor and return receipts. |
+| Verification | Independent L5 and joint Large. |
+| Expected Markers | Windows 95, 98 and Me audio, editors, input and shutdown. |
 | Asset Needs | Configured private fixtures and setup archives. |
 | Reporting Requirements | Group, launch, active, wall and slot costs. |
 | Stop Conditions | Return to the earliest missed tier. |
-| Exit Criteria | L4 active within 115 s and earlier tiers within budget. |
-| Original Owner Request | [Plan](../etc/operations/t519-integration-suites.md#s14-vdmboot-journeys) |
-| Similar-Issue Sweep | Distinguish real disk persistence from repeated setup. |
+| Exit Criteria | L5 active within 235 s and earlier tiers within budget. |
+| Original Owner Request | [Plan](../etc/operations/t519-integration-suites.md#s15-windows-9x) |
+| Similar-Issue Sweep | Separate guest readiness from artificial waits. |
+
+## S14 Closure Record
+
+[VDMBOOT](../etc/evidence/t519-s14.md) qualified independent L4 at
+107.529 s active and 111.198 s complete. Prefix passed. t519s14k
+Large passed 21 groups including all Windows 9x versions.
 
 ## S13 Closure Record
 
