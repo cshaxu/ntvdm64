@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fixtureOptions, freshEvidence } from '../../../support/fixture-process.mjs';
-import { cliOptions } from '../cli.mjs';
+import { fixtureOptions, freshEvidence, hashFile } from '../../../support/fixture-process.mjs';
+import { cliCases, cliOptions } from '../cli.mjs';
 
 export async function iniChecks(argv, remaining) {
     const capturedTool = cliOptions();
@@ -23,6 +23,16 @@ export async function iniChecks(argv, remaining) {
         return result.stdout;
     }
 
+    let driverSha256;
+    async function batch(commands) {
+        const vectors = commands.map(({args, status = 0}) => ({args: args.map(String), status}));
+        driverSha256 = await cliCases(tool, vectors, remaining, 30000);
+        for (const {args, result, status} of vectors)
+            assert.equal(result.exit, status, [tool, ...args, result.stderr].join(' '));
+        count += vectors.length;
+        return vectors.map(({result}) => result.stdout);
+    }
+
     function check(file, expected, encoding = 'latin1') {
         assert.deepEqual(read(file), Buffer.from(expected, encoding), file);
     }
@@ -38,28 +48,32 @@ export async function iniChecks(argv, remaining) {
             'other=unchanged', '[386Enh]', 'device=one.386', '; device=two.386', '[tail]', 'z=last'].join(newline);
         const name = 'newline-' + Buffer.from(newline).toString('hex');
         const source = fixture(name, original);
-        for (const value of ['', 'wfwnet.drv']) {
-            const target = at(name + (value ? '-network' : '-empty'));
-            ini([source, target, 'set', 'BOOT', 'network.drv', value, '--codepage', 1252]);
+        const edits = ['', 'wfwnet.drv'].map(value =>
+            ({value, target: at(name + (value ? '-network' : '-empty'))}));
+        const second = at(name + '-second'), uncomment = at(name + '-uncomment');
+        const deleted = at(name + '-delete'), appended = at(name + '-append');
+        const appendedResult = original.replace('[386Enh]' + newline, '[386Enh]' + newline + 'device=*vmd' + newline);
+        const replies = await batch([
+            ...edits.flatMap(({value, target}) => [
+                {args: [source, target, 'set', 'BOOT', 'network.drv', value, '--codepage', 1252]},
+                {args: ['get', target, 'boot', 'network.drv', '--codepage', 1252]}
+            ]),
+            {args: ['list', source, '--codepage', 1252]},
+            {args: [source, second, 'set', '386Enh', 'device', 'new.386', '--occurrence', 2]},
+            {args: [second, uncomment, 'uncomment', '386Enh', 'device', '--occurrence', 2]},
+            {args: [source, deleted, 'delete', '386Enh', 'device', '--occurrence', 1]},
+            {args: [source, appended, 'append', '386Enh', 'device', '*vmd']}
+        ]);
+        for (const [index, {value, target}] of edits.entries()) {
             check(target, original.replace('old.drv', value));
-            assert.equal(ini(['get', target, 'boot', 'network.drv', '--codepage', 1252]).toString(), value);
+            assert.equal(replies[index * 2 + 1], value);
         }
-        const listing = ini(['list', source, '--codepage', 1252]).toString();
+        const listing = replies[edits.length * 2];
         assert(listing.includes('1\tactive\t386Enh\tdevice\tone.386\n'));
         assert(listing.includes('2\tcommented\t386Enh\tdevice\ttwo.386\n'));
-
-        const second = at(name + '-second');
-        ini([source, second, 'set', '386Enh', 'device', 'new.386', '--occurrence', 2]);
         check(second, original.replace('two.386', 'new.386'));
-        const uncomment = at(name + '-uncomment');
-        ini([second, uncomment, 'uncomment', '386Enh', 'device', '--occurrence', 2]);
         check(uncomment, original.replace('; device=two.386', ' device=new.386'));
-        const deleted = at(name + '-delete');
-        ini([source, deleted, 'delete', '386Enh', 'device', '--occurrence', 1]);
         check(deleted, original.replace('device=one.386' + newline, ''));
-        const appended = at(name + '-append');
-        const appendedResult = original.replace('[386Enh]' + newline, '[386Enh]' + newline + 'device=*vmd' + newline);
-        ini([source, appended, 'append', '386Enh', 'device', '*vmd']);
         check(appended, appendedResult);
         check(source, original);
         ini([source, appended, 'set', 'boot', 'network.drv', 'new'], 1);
@@ -71,22 +85,25 @@ export async function iniChecks(argv, remaining) {
         const comment = '[boot]\r\n' + marker + 'mouse.drv=backup.drv\r\n';
         const original = comment + 'mouse.drv=live.drv\r\n';
         const source = fixture('active-' + name, original);
-        assert.equal(ini(['get', source, 'boot', 'mouse.drv']).toString(), 'live.drv');
-        assert.equal(ini(['get', source, 'boot', 'mouse.drv', '--occurrence', 1]).toString(), 'backup.drv');
         const replaced = at(name + '-set'), deleted = at(name + '-delete');
-        ini([source, replaced, 'set', 'boot', 'mouse.drv', 'new.drv']);
+        const set = at('comment-only-' + name + '-set'), remove = at('comment-only-' + name + '-delete');
+        const [active, backup] = await batch([
+            {args: ['get', source, 'boot', 'mouse.drv']},
+            {args: ['get', source, 'boot', 'mouse.drv', '--occurrence', 1]},
+            {args: [source, replaced, 'set', 'boot', 'mouse.drv', 'new.drv']},
+            {args: [source, deleted, 'delete', 'boot', 'mouse.drv']}
+        ]);
+        assert.equal(active, 'live.drv');
+        assert.equal(backup, 'backup.drv');
         check(replaced, original.replace('live.drv', 'new.drv'));
-        ini([source, deleted, 'delete', 'boot', 'mouse.drv']);
         check(deleted, comment);
-        // Deleting the active entry produced the exact comment-only input.
-        ini(['get', deleted, 'boot', 'mouse.drv'], 2);
-        for (const operation of ['set', 'delete']) {
-            const candidate = at('comment-only-' + name + '-' + operation);
-            const args = [deleted, candidate, operation, 'boot', 'mouse.drv'];
-            if (operation === 'set') args.push('new.drv');
-            ini(args, 2);
-            assert(!fs.existsSync(candidate));
-        }
+        await batch([
+            {args: ['get', deleted, 'boot', 'mouse.drv'], status: 2},
+            {args: [deleted, set, 'set', 'boot', 'mouse.drv', 'new.drv'], status: 2},
+            {args: [deleted, remove, 'delete', 'boot', 'mouse.drv'], status: 2}
+        ]);
+        assert(!fs.existsSync(set));
+        assert(!fs.existsSync(remove));
         check(deleted, comment);
         check(source, original);
     }
@@ -99,10 +116,12 @@ export async function iniChecks(argv, remaining) {
         ['missing-section', '[t]\nx=1'],
         ['utf16', Buffer.from('\ufeff[s]\nx=1', 'utf16le')]
     ];
+    await batch(rejected.map(([name, bytes]) => ({
+        args: [fixture(name, bytes), at(name + '.candidate'), 'set', 's', 'x', 'new'], status: 2
+    })));
     for (const [name, bytes] of rejected) {
-        const source = fixture(name, bytes);
+        const source = at(name + '.ini');
         const target = at(name + '.candidate');
-        ini([source, target, 'set', 's', 'x', 'new'], 2);
         assert(!fs.existsSync(target));
         check(source, bytes);
     }
@@ -158,4 +177,5 @@ export async function iniChecks(argv, remaining) {
     assert.equal(ini(['list', table, '--comma-section', 'unused']).length, 0);
     ini(['list', fixture('bad-comma', '[Items]\nx=2'), ...comma], 2);
     console.log('PASS ' + count + ' native INI checks');
+    return {driverSha256, moduleSha256: hashFile(path.resolve(path.dirname(tool), '..', 'ini-vector.dll'))};
 }

@@ -7,7 +7,7 @@
 #define COMPAT_GUEST_FS_TEST_ITERATIONS 256u
 typedef struct compat_guest_fs_test_instance {
     compat_guest_fs_drives *drives;
-    HANDLE start,stop,switched;
+    HANDLE start,stop,request,switched;
     WCHAR directories[2][32];
     compat_guest_fs_path root;
     DWORD identity,switches,pairs,files;
@@ -35,22 +35,30 @@ static DWORD WINAPI compat_guest_fs_test_switch_directory(void *argument)
 {
     compat_guest_fs_test_instance *state=argument;
     if(WaitForSingleObject(state->start,10000)!=WAIT_OBJECT_0)return 1;
-    while(WaitForSingleObject(state->stop,0)==WAIT_TIMEOUT){
-        if(!compat_guest_fs_set_directory(state->drives,
-            state->directories[state->switches&1u])){
-            InterlockedExchange(&state->failure,1);return 2;
-        }
-        ++state->switches;
-        if(state->switches==1 && !SetEvent(state->switched))return 4;
+    HANDLE events[]={state->stop,state->request};
+    for(;;){
+        DWORD ready=WaitForMultipleObjects(2,events,FALSE,INFINITE);
+        if(ready==WAIT_OBJECT_0)return 0;
+        if(ready!=WAIT_OBJECT_0+1)return 1;
+        /* Race each resolve, not the file I/O that follows it. */
+        do{
+            if(!compat_guest_fs_set_directory(state->drives,state->directories[state->switches&1u])){
+                InterlockedExchange(&state->failure,1);return 2;
+            }
+            ++state->switches;
+            if(ready==WAIT_OBJECT_0+1 && !SetEvent(state->switched))return 4;
+            ready=WaitForMultipleObjects(2,events,FALSE,0);
+        }while(ready==WAIT_TIMEOUT);
+        if(ready==WAIT_OBJECT_0)return 0;
+        if(ready!=WAIT_OBJECT_0+1 || !SetEvent(state->switched))return 4;
     }
-    return 0;
 }
 
 static DWORD WINAPI compat_guest_fs_test_use_paths(void *argument)
 {
     compat_guest_fs_test_instance *state=argument;
     DWORD index;
-    if(WaitForSingleObject(state->switched,10000)!=WAIT_OBJECT_0 ||
+    if(WaitForSingleObject(state->start,10000)!=WAIT_OBJECT_0 ||
         WaitForSingleObject(state->stop,0)!=WAIT_TIMEOUT)return 1;
     for(index=0;index<COMPAT_GUEST_FS_TEST_ITERATIONS;++index){
         compat_guest_fs_path x,y;
@@ -58,7 +66,9 @@ static DWORD WINAPI compat_guest_fs_test_use_paths(void *argument)
         HANDLE file=INVALID_HANDLE_VALUE;
         DWORD data[2]={state->identity,index},readback[2]={0},done=0;
         BOOL ok=FALSE;
-        if(!compat_guest_fs_resolve_pair(state->drives,L"a.dat",&x,L"b.dat",&y))goto finish;
+        if(!SetEvent(state->request) || WaitForSingleObject(state->switched,10000)!=WAIT_OBJECT_0)goto finish;
+        BOOL resolved=compat_guest_fs_resolve_pair(state->drives,L"a.dat",&x,L"b.dat",&y);
+        if(!SetEvent(state->request) || WaitForSingleObject(state->switched,10000)!=WAIT_OBJECT_0 || !resolved)goto finish;
         if(_wcsnicmp(first,state->root.physical,wcslen(state->root.physical)) ||
             _wcsnicmp(second,state->root.physical,wcslen(state->root.physical)))goto finish;
         if(!compat_guest_fs_test_same_parent(first,second)){
@@ -98,8 +108,9 @@ int wmain(int argc,WCHAR **argv)
         compat_guest_fs_test_instance *state=&states[index];
         unsigned side;
         state->identity=index+1;state->start=start;state->stop=stop;
-        state->switched=CreateEventW(NULL,TRUE,FALSE,NULL);
-        if(!state->switched)goto finish;
+        state->request=CreateEventW(NULL,FALSE,FALSE,NULL);
+        state->switched=CreateEventW(NULL,FALSE,FALSE,NULL);
+        if(!state->request || !state->switched)goto finish;
         swprintf_s(target,2048,L"%ls\\instance%lu",argv[1],index);
         swprintf_s(ini,2048,L"%ls\\instance%lu.ini",argv[1],index);
         if(!CreateDirectoryW(target,NULL) || !WritePrivateProfileStringW(L"Drives",L"C",target,ini))goto finish;
@@ -128,7 +139,7 @@ int wmain(int argc,WCHAR **argv)
         compat_guest_fs_test_instance *state=&states[index];
         printf("instance=%lu switches=%lu pairs=%lu files=%lu failure=%ld\n",
             state->identity,state->switches,state->pairs,state->files,state->failure);
-        if(!state->switches || state->pairs!=COMPAT_GUEST_FS_TEST_ITERATIONS || state->files!=COMPAT_GUEST_FS_TEST_ITERATIONS || state->failure)goto finish;
+        if(state->switches<COMPAT_GUEST_FS_TEST_ITERATIONS || state->pairs!=COMPAT_GUEST_FS_TEST_ITERATIONS || state->files!=COMPAT_GUEST_FS_TEST_ITERATIONS || state->failure)goto finish;
     }
     for(index=0;index<created;++index){
         if(!GetExitCodeThread(threads[index],&exit_code) || exit_code)goto finish;
@@ -145,6 +156,7 @@ finish:
     }
     for(index=0;index<created;++index)CloseHandle(threads[index]);
     for(index=0;index<2;++index){
+        if(states[index].request)CloseHandle(states[index].request);
         if(states[index].switched)CloseHandle(states[index].switched);
         compat_guest_fs_drives_close(states[index].drives);
     }

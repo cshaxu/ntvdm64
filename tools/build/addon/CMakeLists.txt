@@ -123,7 +123,18 @@ foreach(id IN ITEMS locale winlogo pif szdd reg grp lnk)
   target_link_options(${id}-cases PRIVATE /ENTRY:mainCRTStartup)
   list(APPEND cli_cases ${id}-cases)
 endforeach()
-add_custom_target(addon-cli-units DEPENDS ${cli_cases})
+# INI retains parser state for its process lifetime. Give each test vector
+# a fresh module while using the identical product object.
+add_library(ini-vector MODULE EXCLUDE_FROM_ALL $<TARGET_OBJECTS:ini_object>)
+set_property(TARGET ini-vector PROPERTY LINKER_LANGUAGE C)
+target_link_libraries(ini-vector PRIVATE lib-storage lib-base)
+target_link_options(ini-vector PRIVATE /EXPORT:wmain)
+add_executable(ini-cases EXCLUDE_FROM_ALL $<TARGET_OBJECTS:addon-cli-driver>
+  "${NTVDM_REPO}/test/addon/tools-exe/ini/ini_case.c")
+target_compile_options(ini-cases PRIVATE /TC /std:c11 /W4 /WX)
+target_link_libraries(ini-cases PRIVATE shell32)
+add_dependencies(ini-cases ini-vector)
+add_custom_target(addon-cli-units DEPENDS ini-cases ${cli_cases})
 
 function(guest_assembly source)
   if(source MATCHES "/src/addon/")
