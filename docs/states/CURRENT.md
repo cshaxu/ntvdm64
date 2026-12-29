@@ -8,12 +8,12 @@
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T519 S13 P3, Ordinary |
+| Identifier Mode | Numeric T519 S13 P9, Ordinary |
 | Candidate Proposal | [Suites](../proposals/proposal-integration-suites-001.md) |
 | Admission And Approval | Owner approved the seven L3 and shared infrastructure changes together. P2 is included in verification. |
-| Objective | Run both fresh installations through installed WIN.CMD. Load only selected tiers. Share the enhanced mode editor protocol. |
+| Objective | Restore L0 proof reuse across delivery slots, then requalify the early Windows prefix. |
 | Non-goals | No VDMBOOT in L3, preinstalled baselines, product changes beyond the approved VGA text cadence, concurrency increase or removal of distinct fault checks. |
-| Reference Baseline | S12 P24 Large L3 and S6 P14. |
+| Reference Baseline | S13 P3 and t519s13k Large with one Win98 retry. |
 | Files And ABI Surface | Installation launch scripts, observers, test registrations and fixture graph. No ABI changes. |
 | Applicable Rules | SoftPC Corpus, eight quality rules, isolated desktops, four shared slots and dependency scheduling. |
 | Verification | Qualify L0 through L3 independently and in combined runs. Exercise both consumers of the shared editor flow. |

@@ -7,6 +7,7 @@ distinguishes these from work already owned by a queued proposal.
 
 | Priority | Debt | Admission path |
 | --- | --- | --- |
+| P2 | Win98 startup samples were 220 ms short in [S13 Large](../etc/evidence/t519-s13.md#large-delivery-t519s13k). | S15. Correlate packet timestamp gaps with playback and capture under shared load. Keep all three audio assertions. |
 | P2 | NTVDM access violation during DOS peer closure in L2 p13zj. The worker was registered without guest readiness proof. | Capture a stack if it recurs. Application event b181f878-dc50-49f1-9e1a-a604368972c9 reports ntdll.dll+0x4f4d9. Preserve the 255 exit requirement and distinguish early closure from the live-peer test. |
 | P2 | Win95 startup audio intermittently stalls or drops. The observed 515 ms delay near a DMA boundary and 30 ms in-block insertion may have different causes. | S15. On recurrence compare the [P26 control](../etc/evidence/t519-s12.md#formal-win95-retry) with packet flags, source changes and outstanding headers. Preserve duration, contour and dropout assertions. |
 | P2 | Win95 Prompt probe B sometimes reports an illegal operation after EXIT request 130. EDIT.COM already saved and returned. | S15. Keep [P28 phases](../etc/evidence/t519-s12.md#formal-win95-retry) and the guest fault screen. Correlate window removal, VM count and LFN entry. The [S13 private desktop](../etc/evidence/t519-s13.md#shared-consumers-and-independent-selection) reported invalid instruction at FFFF:0032 with no interrupt service. Obtain registers and identify the failing context in S15. |

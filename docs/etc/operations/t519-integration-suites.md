@@ -19,7 +19,7 @@ Only .ccache and .ninja persist in build. Never write test output to source inst
 | S10 | Closed. [Full L0](../evidence/t519-s10.md) including setup and cleanup within 30 s. Host assertions follow their real execution owners. |
 | S11 | Closed. L1 NTDOS applications and mixed host journeys within 30 s including startup and cleanup. |
 | S12 | Closed. L2 WOW and Win16 active within 20 s, complete within 25 s. [Large retry](../evidence/t519-s12.md#formal-win95-retry). |
-| S13 | P3 active. L3 Windows 1.01 and 2.03 installations on NTDOS under the shared budget rules. |
+| S13 | P9 active. L3 Windows 1.01 and 2.03 installations on NTDOS under the shared budget rules. |
 | S14 | L4 native DOS and Windows 3.x on VDMBOOT within 120 s. |
 | S15 | L5 Windows 95, 98 and Me on VDMBOOT within 240 s. Reconcile S9 failures. |
 | S16 | Reconcile coverage and actual dynamic Large within 480 s. Complete delivery. |
@@ -379,6 +379,8 @@ installed checks with preinstalled Windows. See S6 for earlier evidence.
 | P6 | On each normal desktop exercise keyboard and mouse File/Run, automatic PEHOOK16, two 32-bit receipts and one 64-bit receipt, NE activity, exit and cleanup. Reuse capture and input controllers while retaining fresh frames and acknowledgements. |
 | P7 | Start a fresh DOSONLY session per installation for startup-only CONFIG.NT. Verify denials, responsive desktop, no late receipts through exit and cleanup. Use event evidence and retain necessary observation intervals. |
 | P8 | Reconcile all original faults. Verify the prefix before qualifying L3 independently and jointly. Report complete time, active time, starts, slot seconds, quality review and remaining risks. |
+
+P9 follows the sealed Large delivery. Audit proof identity and requalify the L0 through L3 prefix before advancing.
 
 Starting budgets per version are four root RUN16 launches (SETUP,
 SETVER, normal, DOSONLY), one extraction and at most five observer
