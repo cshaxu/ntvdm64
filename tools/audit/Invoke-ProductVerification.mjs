@@ -153,24 +153,32 @@ const layers = await Promise.all(active.filter(tier => tier !== 'L0').map(tier =
     import('../../test/integration/' + manifest.entries[tier] + '.mjs')));
 const groups = fixturePlan(schedule, manifest);
 const prepare = limitGates(task => task(), gateLimit);
-async function prepareFixtures(extra = []) {
+async function prepareFixtures(builds = [], extra = []) {
     const inputs = {};
-    await join([...Object.entries(groups).map(([arch, targets]) => prepare(async () => {
-        if (!targets.length) return;
-        const result = await buildUnitTargets(arch, 'fixtures', targets, report('prepare-' + arch));
-        assert.equal(result.exit, 0, 'Guest fixture preparation failed: ' + arch);
-        for (const target of targets) {
+    for (const [arch, targets] of Object.entries(groups))
+        if (targets.length) builds.push({arch, name: 'fixtures', targets});
+    // Start wider graphs while all slots are available. Only actual selections
+    // influence the order, and each graph still has a single Ninja writer.
+    builds.sort((a,b) => b.targets.length - a.targets.length);
+    const queued = performance.now();
+    await join([...builds.map(({arch, name, targets}) => prepare(async () => {
+        const key = name === 'fixtures' ? arch : arch + '-' + name;
+        const begin = performance.now();
+        const result = await buildUnitTargets(arch, name, targets, report('prepare-' + key));
+        preparationBreakdown[key] = { wait: Math.round(begin - queued), build: ms(begin) };
+        assert.equal(result.exit, 0, 'Fixture preparation failed: ' + key);
+        if (name === 'fixtures') for (const target of targets) {
             const receipt = fixtureReceipt(arch, target, result);
             if (receipt) inputs[arch + '/' + target] = receipt;
         }
     })),
         prepare(() => run(path.join(repo, 'build/.ninja/fixtures-x64/suite-desktop.exe'),
             ['--verify'], {supervise: true, timeout: 10000})),
-        // Yield to the already admitted build processes before synchronous tar reads.
+        ...extra.map(task => prepare(task)),
         prepare(async () => {
             await new Promise(resolve => setImmediate(resolve));
             checkGuestMedia();
-        }), ...extra.map(task => prepare(task))
+        })
     ]);
     console.error('Verified private desktop, console, dedicated, implicit, negative and supervised child',
         process.env.NTVDM_SUITE_DESKTOP);
@@ -196,20 +204,17 @@ async function prepareDelivery() {
         runner = { args: [], env: {} };
     } else runner = await buildRunnerOptions();
     prepared('toolchains');
-    const extra = [];
-    function graph(arch, name, targets) {
-        extra.push(async () => {
-            const result = await buildUnitTargets(arch, name, targets, report('prepare-' + arch + '-' + name));
-            assert.equal(result.exit, 0, 'Fixture build failed: ' + name);
-        });
-    }
+    const extra = [], graphs = [];
     const builds = new Map();
     for (const layer of layers) layer.prepare?.(wants, (arch, name, ...targets) => {
         const key = arch + '/' + name;
         if (!builds.has(key)) builds.set(key, new Set());
         for (const target of targets) builds.get(key).add(target);
     });
-    for (const [key, targets] of builds) graph(...key.split('/'), [...targets]);
+    for (const [key, targets] of builds) {
+        const [arch, name] = key.split('/');
+        graphs.push({arch, name, targets: [...targets]});
+    }
     if (active.includes('L5')) extra.push(async () => {
         const begin = performance.now();
         await batch('tools/build/bootstrap.cmd', [], { env: await buildEnvironment('x64') });
@@ -217,7 +222,7 @@ async function prepareDelivery() {
         runner.env.NTVDM_TEST_INPUTS_READY = '1';
         preparationBreakdown.bootstrap = ms(begin);
     });
-    const inputs = await prepareFixtures(extra);
+    const inputs = await prepareFixtures(graphs, extra);
     writeJson(report('fixtures.json'), inputs);
     runner.fixtures = JSON.stringify(inputs);
     const observers = groups.x64.includes('observation-tools') ? [options.Observer, WindowObserver, TerminalObserver] :

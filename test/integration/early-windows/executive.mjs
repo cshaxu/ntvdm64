@@ -47,7 +47,18 @@ export async function exerciseExecutive({early,report,frame,capture,input,until,
     function tap(scan,vk) {
         return input('--key',[scan,vk,1,0],[scan,vk,0,0]);
     }
+    // Keep each refused launch under observation until the next commit
+    // (Enter or File/Run OK). Selecting an entry cannot launch it.
+    let refusal;
+    async function finishRefusal() {
+        if (!refusal) return;
+        const remaining=refusal.deadline-performance.now();
+        if (remaining>0) await delay(Math.ceil(remaining));
+        assert(!fs.existsSync(refusal.file));
+        refusal=undefined;
+    }
     async function enter() {
+        await finishRefusal();
         if (early) return tap(28,13);
         // Executive 2.03 needs a real key stroke. Sink acceptance alone
         // does not acknowledge guest processing of the make event.
@@ -67,13 +78,14 @@ export async function exerciseExecutive({early,report,frame,capture,input,until,
     async function runSelected() {
         // NTVDM discards mouse records for 110 * (2 + 1) ms on a
         // graphics transition. The first repainted frame can precede that
-        // deadline. DOSONLY already observed the full refusal interval.
+        // deadline. DOSONLY first observes half its refusal interval.
         // The stable-list check already covers part of this interval.
         const remaining=mouseReady-performance.now();
         if (!deny && remaining>0) await delay(Math.ceil(remaining));
         await input('--mouse',[early?-298:6,early?-151:-409,0,150],[0,0,1,150],[10,16,1,150],[0,0,0,0]);
         await screen('.run',pixel=>glyph(early,pixel,early?103:115,early?81:112,'X'));
         // Confirm File/Run with the mouse, as opposed to the first keyboard launch.
+        await finishRefusal();
         await input('--mouse',[early?138:145,early?74:129,0,0],[0,0,1,120],[0,0,0,0]);
     }
     async function expect(count,name,letter='X') {
@@ -103,9 +115,8 @@ export async function exerciseExecutive({early,report,frame,capture,input,until,
             return stable && (early || deny || performance.now()-unchangedSince>=180);
         });
         if (deny) {
-            const remaining=deadline-performance.now();
-            if (remaining>0) await delay(Math.ceil(remaining));
             assert(!fs.existsSync(file));
+            refusal={deadline,file};
         }
         return selectedTarget;
     }

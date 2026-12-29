@@ -2462,7 +2462,7 @@ static BOOL owned_test_stage(const WCHAR *directory)
 }
 
 /* Test-only broker discovery. Unknown paths remain conflicts for the caller. */
-enum package_query { LIST_USERS, REQUIRE_EMPTY, CHECK_BUSY, RETIRE_USERS, RETIRE_BATCH, FIND_WORKERS, LIST_FRONTENDS };
+enum package_query { LIST_USERS, REQUIRE_EMPTY, CHECK_BUSY, RETIRE_USERS, RETIRE_BATCH, FIND_WORKERS, LIST_FRONTENDS, FIRST_FRONTEND };
 
 /* Read one test launcher's tree without serial WMI queries.  Only open
  * descendants. The caller still pins each exact image before fault injection. */
@@ -2529,7 +2529,7 @@ static int observe_package_processes(const char *root, enum package_query query)
         WCHAR image[32768];
         char utf8[sizeof(image) * 2];
         DWORD size = ARRAYSIZE(image);
-        if (query == LIST_FRONTENDS && _wcsicmp(entry.szExeFile, L"ntcon.exe")) continue;
+        if ((query == LIST_FRONTENDS || query == FIRST_FRONTEND) && _wcsicmp(entry.szExeFile, L"ntcon.exe")) continue;
         if (query == FIND_WORKERS && _wcsicmp(entry.szExeFile, L"ntvdm.exe")) continue;
         if (!root && _wcsicmp(entry.szExeFile, L"ntsrv.exe")) continue;
         if (retire && _wcsicmp(entry.szExeFile, L"ntsrv.exe") &&
@@ -2551,6 +2551,12 @@ static int observe_package_processes(const char *root, enum package_query query)
                     CloseHandle(process);
                     continue;
                 }
+                if (query == FIRST_FRONTEND) {
+                    printf("%lu\n", entry.th32ProcessID);
+                    CloseHandle(process);
+                    CloseHandle(list);
+                    return ferror(stdout) ? 1 : 0;
+                }
                 found = TRUE;
                 if (query == REQUIRE_EMPTY) failure = TRUE;
                 if (retire) {
@@ -2571,6 +2577,7 @@ static int observe_package_processes(const char *root, enum package_query query)
     error = GetLastError();
     CloseHandle(list);
     if (error != ERROR_NO_MORE_FILES || failure || ferror(stdout)) return 1;
+    if (query == FIRST_FRONTEND) puts("0");
     if (query == CHECK_BUSY && found) return 2;
     return query == FIND_WORKERS && !found ? 2 : 0;
 }
@@ -3053,6 +3060,10 @@ static int retirement_batch(const char *id, const char *root)
     if (require_free_instance(id, root)) return 1;
     puts("ready");
     while (!fflush(stdout) && (action = getchar()) != EOF) {
+        if (action == 'F') {
+            if (observe_package_processes(root, FIRST_FRONTEND)) return 1;
+            continue;
+        }
         if (action == 'W') {
             ULONGLONG deadline = GetTickCount64() + 12000;
             int status;

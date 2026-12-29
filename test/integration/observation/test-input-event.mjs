@@ -50,6 +50,10 @@ export async function withObserverController(observer, args, run, requireSuccess
             completion
         ]);
         if (result.error) throw result.error;
+        if (expected instanceof RegExp) {
+            assert.match(result.line, expected);
+            return result.line;
+        }
         assert.equal(result.line, expected, args[0] + ' did not confirm ' + expected);
     };
     try {

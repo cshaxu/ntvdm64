@@ -9,7 +9,7 @@ import { withObserverController } from '../observation/test-input-event.mjs';
 import { installEarlyWindows, runScript } from './install.mjs';
 import { withWindowInput } from '../observation/window-input.mjs';
 import { exerciseExecutive } from './executive.mjs';
-import { withPhysicalRuntimeStage, saveRuntimeManifest, runtimePackageUsers, requirePrivateDesktop } from '../observation/runtime-package.mjs';
+import { withPhysicalRuntimeStage, saveRuntimeManifest, requirePrivateDesktop } from '../observation/runtime-package.mjs';
 
 const { PackageRoot, Observer, Version, OutputRoot } = fixtureOptions(['PackageRoot','Observer','Version','OutputRoot']);
 assert(['101','203'].includes(Version));
@@ -57,11 +57,16 @@ function verifyExit({receipt,receipt64,marker,config},report,deny,start,readyMs,
     }
     const init = fs.statSync(marker).mtimeMs;
     assert(start<=init && init<=Date.now());
+    if (process.env.NTVDM_TRACE_ENTRY) {
+        const phase=deny?'deny':'allow';
+        console.log(Version,phase,'ready ms',readyMs);
+        console.log(Version,phase,'session ms',Date.now()-start);
+    }
     writeJson(report+'.json',{Version,deny,readyMs,inputs:records,exited:true,
         observerToInitAppMs:init-start,initAppToObserverExitMs:Date.now()-init});
 }
 
-async function exercise(stage,bin,deny,profile) {
+async function exercise(frontendPid,bin,deny,profile) {
     const report=path.join(logs,deny?'deny':'allow');
     const frame=report+'.frame.bmp';
     const stop=new AbortController();
@@ -82,9 +87,9 @@ async function exercise(stage,bin,deny,profile) {
         throw Error(label);
     }
     try {
-        await until('NTCON missing',()=>{
-            pid=runtimePackageUsers(observer,stage).split(/\r?\n/).find(l=>/\\ntcon.exe$/i.test(l))?.split('\t')[0];
-            return pid;
+        await until('NTCON missing',async ()=>{
+            pid=await frontendPid();
+            return pid!=='0';
         },100);
         // WIN.CMD starts the observer indirectly. Use its recorded private desktop.
         const initial=fs.readFileSync(report+'.initial-console.txt','utf8');
@@ -101,7 +106,7 @@ async function exercise(stage,bin,deny,profile) {
         assert.equal((await task).exit,0);
         verifyExit(profile,report,deny,start,readyMs,records);
     } catch(error) {
-        if(pid && desktop && !done) {
+        if(pid && pid!=='0' && desktop && !done) {
             try { execFileSync(path.join(tools,'mouse-tools/surface.exe'),[pid,desktop,report+'.failure.bmp'],{timeout:5000}); } catch {}
         }
         throw error;
@@ -112,19 +117,20 @@ async function exercise(stage,bin,deny,profile) {
     }
 }
 
-await withPhysicalRuntimeStage(source, observer, async (stage,bin,retire)=>{
+await withPhysicalRuntimeStage(source, observer, async (stage,bin,retire,_,frontendPid)=>{
     saveRuntimeManifest(stage,path.join(logs,'runtime-manifest.json'));
     const win=path.join(stage,'W'+Version);
     const start=Date.now();
     probes.console=await installEarlyWindows(Version,stage,bin,observer,logs,win);
     const profile=prepareProfile(win);
+    if (process.env.NTVDM_TRACE_ENTRY) console.log(Version,'install ms',Date.now()-start);
     writeJson(path.join(logs,'install.json'),{Version,prepareAndInstallMs:Date.now()-start});
     for (const deny of [false,true]) {
         await retire(true);
         if (deny) {
             for (const file of [profile.receipt,profile.receipt64,profile.marker]) fs.unlinkSync(file);
         }
-        await exercise(stage,bin,deny,profile);
+        await exercise(frontendPid,bin,deny,profile);
     }
     writeJson(path.join(logs,'probes.json'),probes);
 },{retireOwnedUsers:true,serialRetirement:true});
