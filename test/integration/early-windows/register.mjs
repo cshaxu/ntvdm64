@@ -17,8 +17,11 @@ export function register({ setupGate: gate, join, node, integration, sourceArgs,
                     await node(integration + 'early-windows/setup-contracts.mjs', [
                         '--version', v, '--build-root', dir
                     ]);
-                } finally {
+                    // Keep the verified scene results. Only a failure needs the mock media.
+                    fs.renameSync(path.join(dir, 'result.json'), report(name + '-setup.json'));
+                } catch (error) {
                     if (fs.existsSync(dir)) fs.renameSync(dir, report(name + '-setup'));
+                    throw error;
                 }
             }), 'scripts', 1, undefined, 1)
         ]), { group: true });
