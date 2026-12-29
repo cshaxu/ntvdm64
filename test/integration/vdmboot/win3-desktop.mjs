@@ -30,6 +30,15 @@ export async function observeWin3({phase,logs,observer,stage,getDesktop,action,d
         return fs.readFileSync(file,'utf8').replace(/^\d+\|/gm,'').trim();
     }
     function send(keys) { call('console-live-snapshot',[pid,file,'setup-keys',keys]); }
+    function dialogue(...steps) {
+        const log=file+'.dialog';
+        execFileSync(path.join(tools,'console-live-snapshot.exe'),
+            [pid,log,'setup-dialog',...steps.flat()],{timeout:30000*steps.length});
+        const receipts=[...fs.readFileSync(log,'latin1').matchAll(/^step=(\d+) ms=(\d+) marker=/gm)];
+        assert.equal(receipts.length,steps.length);
+        for(const [i,row] of receipts.entries())
+            assert(Number(row[2])-(i?Number(receipts[i-1][2]):0)<30000,steps[i][0]);
+    }
     async function command(prompt,keys,enter=true) {
         await until(prompt,()=>{
             const text=screen();
@@ -85,7 +94,7 @@ export async function observeWin3({phase,logs,observer,stage,getDesktop,action,d
             withObserverController(path.join(tools,'mouse-tools/surface.exe'),[pid,desktop,frame,'--batch'],async take=>{
                 capture=take;
                 submit=sendInput;
-                await action({command,screen,send,shot,tap,taps,input,type,until,shutdown,desktop,pid,call});
+                await action({command,dialogue,screen,send,shot,tap,taps,input,type,until,shutdown,desktop,pid,call});
                 if(exercise)await exercise(pid,input);
             }));
         console.log('Win3 observers',phase,{samples,...totals});

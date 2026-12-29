@@ -249,6 +249,7 @@ function multisz() {
 function shccRegistry() {
     const reg = path.join(binaries, 'reg.exe');
     const source = path.resolve(options.Regdat);
+    const samples = new Map();
     for (const version of ['30', '31', '32', 'cp932', 'cp936']) {
         const dbcs = version.startsWith('cp');
         const codepage = dbcs ? Number(version.slice(2)) : 1252;
@@ -271,7 +272,10 @@ function shccRegistry() {
             assert.deepEqual(old.toString('latin1').trimEnd(), 'OLD_ROOT=' + seed.toString('latin1'));
         }
 
-        const selected = readRegistryRows(reg, source, 256, false, args).slice(0, codepage === 932 ? 2 : 1);
+        // Only the input sample is shared. Check every row of each migrated hive below.
+        if (!samples.has(codepage))
+            samples.set(codepage, readRegistryRows(reg, source, codepage === 932 ? 2 : 1, true, args));
+        const selected = samples.get(codepage);
         assert.equal(selected.length, codepage === 932 ? 2 : 1, 'Missing source values');
         const suffix = dbcs ? '\\RUN.EXE' : '\\PROGRAM.EXE /x';
         const values = [Buffer.concat([seed, Buffer.from(suffix)])];

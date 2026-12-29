@@ -3064,8 +3064,9 @@ static int retirement_batch(const char *id, const char *root)
             puts("empty");
             continue;
         }
-        if (action != 'R' && action != 'I') return 64;
-        if (observe_package_processes(root, RETIRE_BATCH)) return 1;
+        if (action != 'R' && action != 'I' && action != 'E') return 64;
+        /* E must detect a leaked process before retirement can hide it. */
+        if (action != 'E' && observe_package_processes(root, RETIRE_BATCH)) return 1;
         if (action == 'I' ? require_free_instance(id, root) :
                 observe_package_processes(root, REQUIRE_EMPTY)) return 1;
         puts("empty");

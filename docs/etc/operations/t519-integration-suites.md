@@ -20,7 +20,7 @@ Only .ccache and .ninja persist in build. Never write test output to source inst
 | S11 | Closed. L1 NTDOS applications and mixed host journeys within 30 s including startup and cleanup. |
 | S12 | Closed. L2 WOW and Win16 active within 20 s, complete within 25 s. [Large retry](../evidence/t519-s12.md#formal-win95-retry). |
 | S13 | Closed P9. L3 Windows 1.01 and 2.03 installations on NTDOS under the shared budget rules. |
-| S14 | Active P1. L4 native DOS and Windows 3.x on VDMBOOT within 120 s. |
+| S14 | Active P4. L4 native DOS and Windows 3.x on VDMBOOT within 120 s. |
 | S15 | L5 Windows 95, 98 and Me on VDMBOOT within 240 s. Reconcile S9 failures. |
 | S16 | Reconcile coverage and actual dynamic Large within 480 s. Complete delivery. |
 

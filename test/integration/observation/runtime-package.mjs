@@ -201,7 +201,7 @@ export function withRetirementBatch(stage, observer, run, instance = process.pid
         run((checkInstance = false) => {
             verifyRuntimeStage(stage);
             return send(checkInstance ? 'I' : 'R', 'empty', 25000);
-        }), undefined, 10000);
+        }, () => send('E', 'empty', 25000)), undefined, 10000);
 }
 
 export async function withPhysicalRuntimeStage(packageRoot, observer, run, options) {
@@ -213,9 +213,9 @@ export async function withPhysicalRuntimeStage(packageRoot, observer, run, optio
         // One observer checks admission and retirement even for a single
         // launch. Each command still takes a fresh process snapshot.
         if (options?.retireOwnedUsers || options?.serialRetirement) {
-            return await withRetirementBatch(stage, observer, async retire => {
+            return await withRetirementBatch(stage, observer, async (retire, requireEmpty) => {
                 owned = true;
-                const result = await run(stage.root, binary, options.serialRetirement ? retire : undefined);
+                const result = await run(stage.root, binary, options.serialRetirement ? retire : undefined, requireEmpty);
                 if (options.retireOwnedUsers) {
                     await retire();
                     retiredInBatch = true;

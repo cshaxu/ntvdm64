@@ -3,11 +3,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {hashFile,repo,writeJson} from '../../support/fixture-process.mjs';
 
-export async function install({command,screen,send,shot,tap,taps,input,type,until,shutdown},chinese=false) {
+export async function install({command,dialogue,screen,send,shot,tap,taps,input,type,until,shutdown},chinese=false) {
     send('cd kit\r');
     await command('C:\\KIT>','setup');
-    await command(/Welcome to Setup/,'');
-    await command(/Express Setup/,'c',false);
+    dialogue(['Welcome to Setup','\r'],['Express Setup','c']);
     // SETUP can propose an existing Windows installation. Never upgrade it.
     let target;
     await until('Setup destination',()=>{

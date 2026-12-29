@@ -48,7 +48,7 @@ export default async function({ c, logs, boot }) {
     const startup = ['CONFIG.SYS', 'AUTOEXEC.BAT', 'IO.SYS', 'MSDOS.SYS', 'COMMAND.COM'];
     const bootFiles = () => startup.map(file => hashFile(path.join(c, file)));
     const before = bootFiles();
-    await boot('install', async ({ command, send, until, tap, taps, shot, shutdown, screen }) => {
+    await boot('install', async ({ command, send, until, tap, taps, shot, screen }) => {
         const dialog = (name, ready) => until(name,async()=>{
             const b=await shot(name);
             return b.length === 1228854 && ready(b);
@@ -75,9 +75,10 @@ export default async function({ c, logs, boot }) {
         await tap(15, 9);
         await tap(57, 32);
         await command('C:\\WINDOWS>', 'type progman.ini');
-        await until('DOS return', () => /type progman\.ini[\s\S]*C:\\WINDOWS>$/i.test(screen()));
-        fs.writeFileSync(path.join(logs, 'groups.txt'), screen());
-        await shutdown('C:\\WINDOWS>');
+        let groups;
+        await until('DOS return', () => /type progman\.ini[\s\S]*C:\\WINDOWS>$/i.test(groups=screen()));
+        fs.writeFileSync(path.join(logs, 'groups.txt'), groups);
+        send('c:\\end.com\r');
     });
     assert.deepEqual(bootFiles(), before);
     verifyInstallation(c, logs);

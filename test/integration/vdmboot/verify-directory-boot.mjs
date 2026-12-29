@@ -375,7 +375,7 @@ await withEvidence('vdmboot', RunRoot, async logs => {
     requirePrivateDesktop(observer, path.join(logs, 'environment.txt'));
     const probe = fixture('CHECK.COM');
 
-    await withPhysicalRuntimeStage(pkg, observer, async (stage, bin) => {
+    await withPhysicalRuntimeStage(pkg, observer, async (stage, bin, _retire, requireEmpty) => {
         const cwd = path.join(stage, 'BOOT');
         const drive = path.join(cwd, 'C');
         fs.mkdirSync(cwd);
@@ -420,11 +420,11 @@ await withEvidence('vdmboot', RunRoot, async logs => {
                 const snapshot = path.join(path.dirname(observer), 'console-live-snapshot.exe');
                 const screen = report + '.screen';
                 const deadline = Date.now() + 30000;
-                let finished = false;
+                let finished = false, frontend;
                 pending.then(() => finished = true, () => finished = true);
                 while (!finished && Date.now() < deadline) {
                     await delay(120);
-                    const frontend = runtimePackageUsers(observer, stage).split(/\r?\n/)
+                    frontend ??= runtimePackageUsers(observer, stage).split(/\r?\n/)
                         .find(row => /\\ntcon.exe$/i.test(row))?.split('\t')[0];
                     if (!frontend) continue;
                     const result = spawnSync(snapshot, [frontend, screen], {timeout:5000});
@@ -440,7 +440,7 @@ await withEvidence('vdmboot', RunRoot, async logs => {
             assert.match(text, /^result=exited$/m, report);
             assert.equal(Number(/^exit=(0x[\da-f]+)$/im.exec(text)?.[1]), expected, report);
             if (name !== 'contender' && name !== 'coexist' && name !== 'peer')
-                assert.equal(runtimePackageUsers(observer, stage), '', 'Stage users after ' + name);
+                await requireEmpty();
             console.log(name, 'launcher exit', expected);
         }
 
@@ -499,5 +499,5 @@ await withEvidence('vdmboot', RunRoot, async logs => {
             saveFailure(cwd, drive, logs);
             throw error;
         }
-    }, { retireOwnedUsers: true, removeOnExit: true });
+    }, { retireOwnedUsers: true });
 });

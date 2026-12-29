@@ -142,7 +142,7 @@ export function prepareWin3Media(version, cwd, c) {
     mark('extract');
     verifyMedia(name, source, cwd, repo, path.join(c, 'KIT'), mark);
     mark('cleanup');
-    console.log(name, 'media ms', JSON.stringify(durations));
+    for (const [phase, ms] of Object.entries(durations)) console.log(name, phase, 'ms', ms);
 }
 
 if (import.meta.main) {

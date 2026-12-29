@@ -1,3 +1,5 @@
+import { formats } from './tools-exe/verify-formats.mjs';
+import { registry } from './tools-exe/reg/verify-layout.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -7,7 +9,6 @@ const { Profile, OutputRoot, MediaRoot, InstalledRoot } = fixtureOptions(['Profi
 const out = freshEvidence('OutputRoot', ['--output-root', OutputRoot]);
 const bin = path.join(repo, 'assets/release');
 const tool = name => path.join(bin, name + '.EXE');
-const windows = version => path.join(InstalledRoot, 'win' + version + '-install', 'installed', 'WINDOWS');
 const cases = [];
 async function run(name, script, args, option = '--out') {
     const root = path.join(out, name);
@@ -18,8 +19,18 @@ async function run(name, script, args, option = '--out') {
     assert.equal(result.exit, 0, name + ' failed; see ' + root + '.err');
     console.log(fs.readFileSync(root + '.log', 'utf8').trimEnd());
 }
-const reg = (mode, ...args) => run('reg-' + mode, 'addon/tools-exe/reg/verify-layout.mjs',
-    [mode, '--reg', tool('REG'), ...args]);
+async function check(name, verify, args) {
+    const start = performance.now();
+    function remaining(limit = 300000) {
+        const left = 300000 - Math.floor(performance.now() - start);
+        assert(left > 0, name + ' deadline');
+        return Math.min(left, limit);
+    }
+    await verify([...args, '--out', path.join(out, name)], remaining);
+    remaining();
+    cases.push({ name, exit: 0, elapsedMs: Math.round(performance.now() - start) });
+}
+const reg = (mode, ...args) => check('reg-' + mode, registry, [mode, '--reg', tool('REG'), ...args]);
 const relocate = (mode, ...args) => run('relocate-' + mode, 'integration/tools/win-path/verify-relocation.mjs',
     [mode, '--bin', bin, ...args]);
 
@@ -31,19 +42,18 @@ try {
     } else {
         assert(!MediaRoot && ['medium', 'win9x'].includes(Profile));
         const medium = Profile === 'medium';
-        const system = medium ? windows('31') : path.join(process.env.NTVDM_TEMP, 'fixtures/vdmboot/95/WINDOWS');
+        const system = medium ? path.join(InstalledRoot, 'win31-install', 'installed', 'WINDOWS') : path.join(process.env.NTVDM_TEMP, 'fixtures/vdmboot/95/WINDOWS');
         const inputs = medium ? ['REG.DAT', 'MAIN.GRP'] : ['SYSTEM.DAT', 'USER.DAT'];
         const original = inputs.map(file => hashFile(path.join(system, file)));
         for (const file of inputs) fs.copyFileSync(path.join(system, file), path.join(out, file));
         const hive = path.join(out, inputs[0]);
         if (medium) {
-            await run('grp', 'addon/tools-exe/verify-formats.mjs',
+            await check('grp', formats,
                 ['grp', '--tool', tool('GRP'), '--source', path.join(out, 'MAIN.GRP')]);
             await reg('hash', '--regdat', hive);
             await reg('batch', '--win31', hive);
             await reg('malformed', '--win31', hive);
             await relocate('registry', '--regdat', hive);
-            await relocate('win30', '--source', windows('30'));
         } else {
             await reg('space', '--system', hive);
             await reg('batch', '--win95', out);

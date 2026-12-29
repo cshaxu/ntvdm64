@@ -47,14 +47,23 @@ export function register(context) {
             }), [install(v)]));
         }
     }
+    const relocation = [];
+    if (wants('patch-relocation')) {
+        relocation.push(
+            prepareTask('L4', 'relocate-link', () => relocate('link')),
+            prepareTask('L4', 'relocate-win30', () => relocate('win30', '--source',
+                path.join(installed('30'), 'WINDOWS')), [install('30')]),
+            prepareTask('L4', 'relocate-win31', async () => {
+                await addonProfile('medium');
+                await relocate('ini', '--grp', report('addon-medium/MAIN.GRP'));
+            }, [install('31')])
+        );
+    }
     return join([
         ...consumers,
         gate('win3-vdmboot-modes', () => writeJson(report('win3-vdmboot-modes.json'),
             rows.sort((a, b) => a.StartMs - b.StartMs)), { dependsOn: modes }),
-        gate('patch-relocation', async () => {
-            await addonProfile('medium');
-            await relocate('link');
-            await relocate('ini', '--grp', report('addon-medium/MAIN.GRP'));
-        }, { dependsOn: wants('patch-relocation') ? [install('31'), install('30')] : [] })
+        gate('patch-relocation', () => writeJson(report('patch-relocation.json'), relocation),
+            { dependsOn: relocation })
     ]);
 }
