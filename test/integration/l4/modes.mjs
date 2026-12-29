@@ -167,15 +167,29 @@ export async function modes({ c, logs, boot, version, mode, addon, chain=false }
     } else batch.push('C:\\END.COM');
     create(disk('RUN.BAT'), [...batch, ''].join('\r\n'));
     const start = Date.now();
+    const trace = profiles && process.env.NTVDM_TRACE_ENTRY;
+    let last = start;
+    function checkpoint(label) {
+        if (!trace) return;
+        const now = Date.now();
+        console.log('Win31 desktop ' + label + ' ms ' + (now - last));
+        last = now;
+    }
     await boot('desktop', async ui => {
+        checkpoint('DOS prompt');
         ui.send('run.bat\r');
         if (paired || profiles) {
             await runCheck(ui, version, profiles);
-            const marker = paired ? 'REAL-EXIT' : 'MINI-EXIT';
-            await ui.until(marker, () => ui.screen().includes(marker));
+            checkpoint('mini File Run');
+            const modeName = paired ? 'REAL' : 'MINI';
+            const marker = modeName + '-EXIT';
+            const groups = disk(modeName + '.INI');
+            await ui.until(marker, () => fs.existsSync(groups) && ui.screen().includes(marker));
+            checkpoint('mini return');
             ui.send('\r');
         }
         await runCheck(ui, version);
+        checkpoint('installed File Run');
     });
     assert.equal(text(disk(chain?'STD.TXT':'RETURN.TXT')).trim(), 'RETURNED');
     assert(!fs.existsSync(win('WIN386.SWP')));
@@ -196,7 +210,7 @@ export async function modes({ c, logs, boot, version, mode, addon, chain=false }
         for (const name of ['SYSTEM', 'WIN']) assert.equal(hashFile(win(name + '.INI')), hashFile(win(name + '.ORG')));
         const returned = Date.now();
         checkSessions(win, logs, addon);
-        if (process.env.NTVDM_TRACE_ENTRY) {
+        if (trace) {
             let previous = start;
             const mark = (label, end) => {
                 console.log('Win31 modes ' + label + ' ms ' + Math.round(end - previous));
