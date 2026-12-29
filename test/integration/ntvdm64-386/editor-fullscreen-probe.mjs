@@ -44,8 +44,8 @@ export async function verifyEditorFullscreen({ probeRoot, frontend, desktop, pre
         await key(29,ctrl,0,0);
     }
     async function click(x,y) {
-        // One acknowledgement per edge. Preserve each profile's click cadence.
-        const output=prefix+'-mouse-'+(++step)+'.txt', pause=win3?40:100;
+        // The frontend acknowledges injection before the DOS mouse polls the button.
+        const output=prefix+'-mouse-'+(++step)+'.txt', pause=100;
         assert.equal(await invoke(probe,[frontend,desktop,hook,'--mouse',
             -4096,-4096,0,pause,x,y,0,pause,0,0,1,pause,0,0,0,win3?0:pause,output],
             output+'.stdout'),0,output);
@@ -127,7 +127,8 @@ export async function verifyEditorFullscreen({ probeRoot, frontend, desktop, pre
             if(menu.test(text)) break;
             await delay(50);
         } while(performance.now()<until);
-        assert.match(text,menu,'Mouse click did not open fullscreen editor File menu');
+        if (!menu.test(text)) await captureFailure(prefix+'-menu-failure'+round);
+        assert.match(text,menu,'Mouse click did not open fullscreen editor File menu: '+text);
         await key(1,escape,1,0);
         await key(1,escape,0,0);
         if(seed)await frame('text','resumed'+round,seed);

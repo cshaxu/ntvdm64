@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import { prepareBuildEnvironments, repo } from '../fixture-process.mjs';
 
-import { buildUnitTargets, unitProductRoot } from '../build-targets.mjs';
+import { buildUnitTargets, mergeFixtureProducers, unitProductRoot } from '../build-targets.mjs';
 
 export async function buildUnitGroups(selections, output, receipts, workerReady) {
     const groups = new Map();
@@ -13,14 +13,15 @@ export async function buildUnitGroups(selections, output, receipts, workerReady)
         if (!groups.has(key)) groups.set(key, {architecture, graph, targets: new Set()});
         groups.get(key).targets.add(target);
     }
+    mergeFixtureProducers(groups);
     let started = performance.now();
     await prepareBuildEnvironments([...groups.values()].map(group => group.architecture));
     // The other CPU reads only the primary worker manifest and its x86 images.
     // Publish them as one dependency before unrelated frontend and WOW graphs.
     async function build(key, slots) {
-        const {architecture, graph, targets} = groups.get(key);
-        const result = await buildUnitTargets(architecture, graph, [...targets], path.join(output, key + '-build'), false, slots);
-        receipts.push({architecture, graph, targets: [...targets],
+        const {architecture, graph, targets, producers} = groups.get(key);
+        const result = await buildUnitTargets(architecture, graph, [...targets], path.join(output, key + '-build'), false, slots, producers);
+        receipts.push({architecture, graph, targets: [...targets], producers,
             elapsedMs: Math.round(performance.now() - started), ...result});
         assert.equal(result.exit, 0, 'Fixture build failed: ' + key);
         started = performance.now();

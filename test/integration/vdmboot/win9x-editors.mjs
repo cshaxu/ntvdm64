@@ -129,5 +129,5 @@ await runEditors({...fixture,prepare,launch,collect,timings,captureStartup,
     startup:version==='95'?{run:controller}:{load:controller+' C:\\WINDOWS\\A.PIF C:\\WINDOWS\\B.PIF'},
     welcome:({95:'bbb6d3ad',98:'bbb6d3adbdf8c8eb2057696e646f7773203938'})[version],
     shell:'C:\\WINDOWS\\COMMAND.COM',prompt:(_,n)=>'/K C:\\'+n+'.COM',
-    features:['BOOT9X','CHILD_GEOMETRY',...(version==='95'?['WIN95_FILES']:[])],
+    features:['BOOT9X','CHILD_GEOMETRY',...(version==='95'?['WIN95_FILES','DOS_FIRST']:[])],
     mciAudio:version==='95',startupBarrier:version==='95',mouseCount:7,timeout:480000,paintTimeout:10000});

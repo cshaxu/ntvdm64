@@ -2,28 +2,33 @@
 
 ## Current Work
 
-**Active: M0 T519 S15** Windows 9x
+**Active: M0 T519 S16** Dynamic Large
 
 ## Active Packet
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T519 S15 P4, Ordinary |
+| Identifier Mode | Numeric T519 S16 P1, Ordinary |
 | Candidate Proposal | [Suites](../proposals/proposal-integration-suites-001.md) |
 | Admission And Approval | Owner approved consecutive tier qualification. |
-| Objective | Resolve L0 and L4 timing misses before qualification. See [baseline](../etc/evidence/t519-s15.md). |
+| Objective | Verify all hot tiers jointly and the continuous 480 second ceiling. See [baseline](../etc/evidence/t519-s15.md). |
 | Non-goals | No changes to hosts, guest systems or public components. |
-| Reference Baseline | t519s14k Large, L5 active 218.738 s. |
+| Reference Baseline | t519s15n, cold L0 missed by 202 ms. |
 | Files And ABI Surface | VDMBOOT integration journeys and shared observers. No ABI changes. |
 | Applicable Rules | Eight quality rules, four slots, dependency scheduling, isolated desktops. |
-| Verification | Independent L5 and joint Large. |
+| Verification | Continuous cached build, publication and Large. |
 | Expected Markers | Windows 95, 98 and Me audio, editors, input and shutdown. |
 | Asset Needs | Configured private fixtures and setup archives. |
 | Reporting Requirements | Group, launch, active, wall and slot costs. |
 | Stop Conditions | Return to the earliest missed tier. |
-| Exit Criteria | L5 active within 235 s and earlier tiers within budget. |
-| Original Owner Request | [Plan](../etc/operations/t519-integration-suites.md#s15-windows-9x) |
+| Exit Criteria | All tier and shared budgets met in one run. |
+| Original Owner Request | [Plan](../etc/operations/t519-integration-suites.md#s16-dynamic-large) |
 | Similar-Issue Sweep | Separate guest readiness from artificial waits. |
+
+## S15 Closure Record
+
+[Windows 9x](../etc/evidence/t519-s15.md) passed independently and in
+t519s15n. Original Win95 A-first retirement remains in [TODO](TODO.md).
 
 ## S14 Closure Record
 

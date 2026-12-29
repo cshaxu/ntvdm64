@@ -390,7 +390,8 @@ mov si,events_s-data
 call type_events
 %endif
 %endif
-%if FIRST_DOS
+; A DOS-first journey closes the foreground editor before returning to A.
+%if FIRST_DOS || EDITOR_DOS_FIRST
 close_dos 1
 close_native 2
 %else

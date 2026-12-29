@@ -20,9 +20,9 @@ Only .ccache and .ninja persist in build. Never write test output to source inst
 | S11 | Closed. L1 NTDOS applications and mixed host journeys within 30 s including startup and cleanup. |
 | S12 | Closed. L2 WOW and Win16 active within 20 s, complete within 25 s. [Large retry](../evidence/t519-s12.md#formal-win95-retry). |
 | S13 | Closed P9. L3 Windows 1.01 and 2.03 installations on NTDOS under the shared budget rules. |
-| S14 | Active P6. L4 native DOS and Windows 3.x on VDMBOOT within 120 s. |
-| S15 | L5 Windows 95, 98 and Me on VDMBOOT within 240 s. Reconcile S9 failures. |
-| S16 | Reconcile coverage and actual dynamic Large within 480 s. Complete delivery. |
+| S14 | Closed P7. L4 native DOS and Windows 3.x on VDMBOOT within 120 s. |
+| S15 | Closed P4. L5 Windows 95, 98 and Me on VDMBOOT within 240 s. Reconcile S9 failures. |
+| S16 | Active P1. Reconcile coverage and actual dynamic Large within 480 s. Complete delivery. |
 
 Count each entire command including common preparation and cleanup. Preserve
 the prior tiers at each step. The final measurement uses a single graph with
@@ -423,3 +423,10 @@ P1 qualify independent L5 and audit the S14 Large evidence. P2 assess
 Me startup, guest handoff and the shared audio device. P3 eliminate
 redundant preparation and observation, then verify earlier budgets.
 Keep independent original systems, input, sound and shutdown assertions.
+
+P4 qualified the hot tiers after the cold miss. See [evidence](../evidence/t519-s15.md).
+
+## S16 Dynamic Large
+
+P1 require continuous build, publication and the hot graph within 480 s.
+Check independent limits and actual overlap before closing.

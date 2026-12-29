@@ -81,7 +81,7 @@ export async function verifyWin31Profiles({ c, logs, boot, addon, installed }) {
             assert.equal(fs.statSync(guest('PROGMAN.INI')).size, 0);
             fs.writeFileSync(path.join(c, 'PROBE.BAT'), '@echo off\r\ncd \\windows\r\nwin /' + mode +
                 '\r\necho RETURNED>C:\\WINDOWS\\PATCH\\EXIT.TXT\r\nC:\\END.COM\r\n');
-            await boot(phase, ({send}) => send('probe.bat\r'));
+            await boot(phase, 'probe.bat\r');
             assert.equal(read('PATCH/EXIT.TXT').toString('ascii').trim(), 'RETURNED');
             assert.equal(read('PATCH/BOOT.BIN').length, 0);
             const ready = read('PATCH/READY.BIN');

@@ -84,6 +84,11 @@ export async function observeWin3({phase,logs,observer,stage,getDesktop,action,d
         // The first instruction consumes this verified prompt, with no second snapshot.
         assert.match(prompt,/MS-DOS Version 6\.22/i);
         console.log(phase,pid,desktop,stage);
+        if (typeof action === 'string') {
+            assert(!exercise);
+            send(action);
+            return pid;
+        }
         const totals=await withWindowInput(tools,pid,desktop,path.join(logs,phase+'-input'),sendInput=>
             withObserverController(path.join(tools,'mouse-tools/surface.exe'),[pid,desktop,frame,'--batch'],async take=>{
                 capture=take;

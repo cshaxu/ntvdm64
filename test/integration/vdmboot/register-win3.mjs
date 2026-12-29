@@ -70,10 +70,9 @@ export function register(context) {
             prepareTask('L4', 'relocate-link', () => relocate('link')),
             prepareTask('L4', 'relocate-win30', () => relocate('win30', '--source',
                 path.join(installed('30'), 'WINDOWS')), [install('30')]),
-            prepareTask('L4', 'relocate-win31', async () => {
-                await addonProfile('medium');
-                await relocate('ini', '--grp', report('addon-medium/MAIN.GRP'));
-            }, [install('31')])
+            prepareTask('L4', 'relocate-win31', () => addonProfile('medium'), [install('31')]),
+            prepareTask('L4', 'relocate-ini', () => relocate('ini', '--grp',
+                path.join(installed('31'), 'WINDOWS', 'MAIN.GRP')), [install('31')])
         );
     }
     return join([

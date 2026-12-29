@@ -31,7 +31,26 @@ function cacheText(directory) {
     return fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
 }
 
-export async function buildUnitTargets(architecture, graph, targets, prefix, expectedFailures = false, slots) {
+// Submit base binding producers and their unit targets to Ninja together.
+// Leave unconfigured graphs to the normal preset path.
+export function mergeFixtureProducers(groups) {
+    const fixtures = groups.get('x64-fixtures');
+    if (!fixtures) return;
+    for (const role of ['service', 'launcher']) {
+        const key = 'x64-' + role;
+        const group = groups.get(key);
+        if (!group) continue;
+        const dir = path.join(unitProductRoot('x64'), role);
+        const cache = cacheText(dir);
+        if (!fs.existsSync(path.join(repo, dir, 'build.ninja')) || !currentUnitGraph(cache, cache)) continue;
+        const names = [...group.targets];
+        assert(names.every(name => /^[a-zA-Z0-9_][a-zA-Z0-9_.-]*$/.test(name)));
+        (fixtures.producers ??= []).push('-Dproducer_' + role + '=' + names.join(';'));
+        groups.delete(key);
+    }
+}
+
+export async function buildUnitTargets(architecture, graph, targets, prefix, expectedFailures = false, slots, producers = []) {
     assert(['x86', 'x64'].includes(architecture));
     assert(targets.length && targets.every(target => /^[a-zA-Z0-9_.-]+$/.test(target)));
     targets = [...new Set(targets)];
@@ -54,7 +73,7 @@ export async function buildUnitTargets(architecture, graph, targets, prefix, exp
     };
     if (graph === 'fixtures') return invoke([
         '-DFIXTURE_BUILD=' + path.join(repo, 'build/.ninja/fixtures-' + architecture),
-        '-DFIXTURE_TARGET=' + targets.join(';'), '-DNTVDM_ARCH=' + architecture,
+        '-DFIXTURE_TARGET=' + targets.join(';'), '-DNTVDM_ARCH=' + architecture, ...producers,
         '-P', 'tools/build/BuildFixtureGraph.cmake'
     ]);
     const product = unitProductRoot(architecture);

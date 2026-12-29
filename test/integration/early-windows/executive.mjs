@@ -74,11 +74,12 @@ export async function exerciseExecutive({early,report,frame,capture,input,until,
         try { await screen(name,pixel=>selected(early,pixel,letter)); }
         finally { await input('--key',[scan,vk,0,0]); }
     }
+    const mouseGuard=350;
     let mouseReady;
     async function runSelected() {
         // NTVDM discards mouse records for 110 * (2 + 1) ms on a
         // graphics transition. The first repainted frame can precede that
-        // deadline. DOSONLY first observes half its refusal interval.
+        // deadline. DOSONLY already observes the transition before reading.
         // The stable-list check already covers part of this interval.
         const remaining=mouseReady-performance.now();
         if (!deny && remaining>0) await delay(Math.ceil(remaining));
@@ -100,7 +101,9 @@ export async function exerciseExecutive({early,report,frame,capture,input,until,
         // The PE writes before COMMAND returns. Wait for Executive to finish refreshing its list.
         // File/Run may clear the selection on 1.01. Only the right caption strip is invariant.
         let previous, unchangedSince, selectedTarget=false;
-        if (deny) await delay(refusalMs/2);
+        // Start preparing the File/Run gesture once mouse input is live.
+        // Keep the full refusal deadline before committing the next launch.
+        if (deny) await delay(count===1 && letter==='X' ? mouseGuard : refusalMs/2);
         await screen(name,(pixel,b)=>{
             const current=header(b).equals(executive);
             // The title can reappear before the directory finishes repainting.
@@ -109,7 +112,7 @@ export async function exerciseExecutive({early,report,frame,capture,input,until,
             // Require a complete repaint across multiple input polls on 2.03.
             const stable=current && previous?.equals(list);
             if (!stable) unchangedSince=performance.now();
-            mouseReady=unchangedSince+350;
+            mouseReady=unchangedSince+mouseGuard;
             previous=current ? list : undefined;
             selectedTarget=selected(early,pixel,letter);
             return stable && (early || deny || performance.now()-unchangedSince>=180);
