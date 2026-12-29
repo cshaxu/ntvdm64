@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { remounts } from '../vdmboot/dos-family.mjs';
+import { remounts } from './journeys.mjs';
 
 // Version as reported by COMMAND and by INT 21h AH=30h.
 const kernels = {

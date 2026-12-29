@@ -9,7 +9,7 @@ import { execFileSync, ownedDesktop } from '../../support/integration-process.mj
 import { setTimeout as delay } from 'node:timers/promises';
 import { fixtureOptions, hashFile, repo, runOwned, withEvidence, writeJson } from '../../support/fixture-process.mjs';
 import { requirePrivateDesktop, runtimePackageUsers, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
-import { familyMedia, dos622 } from './dos-family.mjs';
+import { familyMedia, dos622 } from '../boot-media/kernels.mjs';
 
 const { PackageRoot, Observer, RunRoot, Version, DosRoot, Kit, QualifyingMedia, BootRoot, Himem, SetupArgs, AnswerFile, Installed, LfnPair, SoundInstall } =
     fixtureOptions(['PackageRoot','Observer','RunRoot','Version'],

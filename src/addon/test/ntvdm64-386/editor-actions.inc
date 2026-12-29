@@ -117,6 +117,16 @@ call mouse_input
 %if EDITOR_WIN95_FILES || (EDITOR_CHECK_SCREEN && !EDITOR_BOOT9X)
 %assign i 0
 %rep 2
+%ifdef EDITOR_BATCH
+%if i = 1
+; Windows 3.0 runs EDIT directly from /K. Bind A before launching B.
+mov word [which-data],title_a-data
+call target_prompt
+call size_editor
+mov ax,start_a-data
+call editor_receipt
+%endif
+%endif
 push ds
 push word boot_prompt_%[i]-data
 push word 7
@@ -139,15 +149,11 @@ phase prompts_ready
 %ifdef EDITOR_BATCH
 ; Enter the two real /K sessions in turn. Each batch launches its own
 ; editor; readiness comes from the RUN record and the first painted frame.
-%macro open_editor 1
-mov word [which-data],title_%1-data
+mov word [which-data],title_b-data
 call target_prompt
 call size_editor
-mov ax,start_%1-data
+mov ax,start_b-data
 call editor_receipt
-%endmacro
-open_editor a
-open_editor b
 %else
 ; WIN.INI load starts these applications minimized. Open both before waiting
 ; for DOS input readiness, rather than depending on background scheduling.

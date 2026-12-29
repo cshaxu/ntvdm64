@@ -1,4 +1,4 @@
-import { bootTools } from './register-shared.mjs';
+import { bootTools } from '../boot-media/register-shared.mjs';
 export function register(context) {
     const { setupGate: gate, join, node, bootDisk, systemFile } = context;
     const { editors, relocate, addonProfile } = bootTools(context, 'vdmboot/win9x-editors');

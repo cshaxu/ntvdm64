@@ -4,7 +4,7 @@ import path from 'node:path';
 import { execFileSync } from '../../support/integration-process.mjs';
 import { hashFile, repo, writeJson } from '../../support/fixture-process.mjs';
 import { audioDrivers } from '../ntvdm64-386/editor-audio.mjs';
-import { prepareWin3Media } from '../vdmboot/verify-media.mjs';
+import { prepareWin3Media } from '../boot-media/verify-media.mjs';
 
 const enter=[28,13], tab=[15,9], space=[57,32], down=[80,40];
 const omit=[space,tab,space,tab,space];

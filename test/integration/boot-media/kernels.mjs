@@ -25,14 +25,3 @@ export const familyMedia = [
         'COMMAND.COM': '1A098DD8A6B8D2BC288E199AD73DA46A4CEA1E23E5D2882691F277DD4ABE0ECE'
     }]
 ];
-
-// Share only the runtime package. Each version boots its own writable disk.
-export const remounts = ['330', '710'];
-export const dosCases = {
-    remount: remounts,
-    applications: familyMedia.map(([, label]) => label.slice(1)).filter(v => !remounts.includes(v)),
-    ownership: ['622'],
-    recovery: ['recovery'],
-    policy: ['policy']
-};
-export const dosJourneys = Object.keys(dosCases);

@@ -409,12 +409,12 @@ f157be230b 下逐目录列出 test/integration 中的 373 个受控脚本文件�
 
 | 文件 | 初步处置 | 直引 |
 | --- | --- | --- |
-| [dos-family.mjs](../../../test/integration/vdmboot/dos-family.mjs) | 配套 |  |
+| [dos-family.mjs](../../../test/integration/l4/journeys.mjs) | 配套 |  |
 | [lfn-pair.mjs](../../../test/integration/vdmboot/lfn-pair.mjs) | 配套 |  |
 | [observe-setup101.mjs](../../../test/integration/vdmboot/observe-setup101.mjs) | 专项 |  |
 | `policy.mjs` | 配套 |  |
 | `verify-directory-boot.mjs` | 中候选 |  |
-| [verify-media.mjs](../../../test/integration/vdmboot/verify-media.mjs) | 拆分 |  |
+| [verify-media.mjs](../../../test/integration/boot-media/verify-media.mjs) | 拆分 |  |
 | `test/integration/vdmboot/verify-pe-return.mjs` at fe9c5acb87 | 中候选 |  |
 | `verify-win3.mjs` | 中候选 |  |
 | `w30.mjs` | 配套 |  |

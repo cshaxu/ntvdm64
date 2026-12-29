@@ -159,7 +159,6 @@ export async function recoverDesktop({cwd, bin, observer, tool, out, env, sessio
         assert(primary.some(row => row.category === 2 && row.pid === session.worker));
         assert(!mixed.some(row => row.pid === session.worker));
         assert(mixed.some(row => row.category === 3 && /winmine/i.test(row.image)), JSON.stringify(mixed));
-        const carrier = mixed.findIndex(row => row.category === 2 && row.pid === live.carrier.pid);
         const wowNode = mixed.find(row => row.category === 2 && row.pid === live.worker.pid);
         assert(wowNode.kind === 1 && !wowNode.depth);
         for (const row of mixed.filter(r => r.category === 3)) {
@@ -173,7 +172,7 @@ export async function recoverDesktop({cwd, bin, observer, tool, out, env, sessio
         for (const pin of pins) if (pin.status === 'rejected') throw pin.reason;
         assert(!wow.ended && !native.ended && held.every(pin => pin.alive()));
         await withObserverController(path.join(path.dirname(monitor), 'monitor-session-test.exe'),
-            [image('ntmon'), String(instance), String(carrier)], async send => {
+            [image('ntmon'), String(instance), String(live.carrier.pid)], async send => {
                 const loss = performance.now();
                 const service = held.find(pin => pin.pid === live.service.pid);
                 const injected = await stopTestPackageProcess(observer, cwd, 'broker', service, report('stop'));

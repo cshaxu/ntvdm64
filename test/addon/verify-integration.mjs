@@ -37,7 +37,7 @@ const relocate = (mode, ...args) => run('relocate-' + mode, 'integration/tools/w
 try {
     if (Profile === 'media-win9x') {
         assert(MediaRoot);
-        await run(Profile, 'integration/vdmboot/verify-media.mjs',
+        await run(Profile, 'integration/boot-media/verify-media.mjs',
             ['--media-root', MediaRoot], '--run-root');
     } else {
         assert(!MediaRoot && Profile === 'win9x');

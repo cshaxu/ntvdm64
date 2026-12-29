@@ -1,6 +1,6 @@
 import { writeJson } from '../../support/fixture-process.mjs';
-import { bootTools } from '../vdmboot/register-shared.mjs';
-import { dosJourneys } from '../vdmboot/dos-family.mjs';
+import { bootTools } from '../boot-media/register-shared.mjs';
+import { dosJourneys } from './journeys.mjs';
 import { prepareImage } from './image.mjs';
 
 const systems = [

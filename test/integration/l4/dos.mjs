@@ -5,7 +5,8 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { fixtureOptions, hashFile, repo, runOwned, withEvidence } from '../../support/fixture-process.mjs';
 import { ownedDesktop, spawnSync } from '../../support/integration-process.mjs';
 import { requirePrivateDesktop, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
-import { dos622, dosCases, familyMedia } from '../vdmboot/dos-family.mjs';
+import { dos622, familyMedia } from '../boot-media/kernels.mjs';
+import { dosCases } from './journeys.mjs';
 import { applications } from './dos-user.mjs';
 import { ownership, policy, recovery } from './dos-lifecycle.mjs';
 

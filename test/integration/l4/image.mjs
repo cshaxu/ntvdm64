@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { hashBytes, hashFile, repo, writeJson } from '../../support/fixture-process.mjs';
 import { current, checkedPath, identity } from '../../support/output-path.mjs';
-import { win3Archive } from '../vdmboot/verify-media.mjs';
+import { win3Archive } from '../boot-media/verify-media.mjs';
 import { drivers } from './setup.mjs';
 
 const kernel = path.join(repo,'assets/setups/dos/622');
@@ -32,7 +32,7 @@ function fingerprint({release,sourceRuntime,observer},v) {
     add(path.dirname(observer),'console-live-snapshot.exe','mouse-tools/surface.exe','mouse-tools/probe.exe',
         'mouse-tools/mouse-hook.dll');
     add(release,...drivers,'HASH.EXE','INI.EXE','SZDD.EXE','VDMBOOT.COM','VDMFAT.DLL');
-    add(import.meta.dirname,'image.mjs','guest.mjs','observer.mjs','setup.mjs','../ntvdm64-386/editor-audio.mjs','../vdmboot/verify-media.mjs',
+    add(import.meta.dirname,'image.mjs','guest.mjs','observer.mjs','setup.mjs','../ntvdm64-386/editor-audio.mjs','../boot-media/verify-media.mjs',
         '../tools/setup/media-inventory.mjs','../observation/window-input.mjs','../observation/test-input-event.mjs',
         '../observation/runtime-package.mjs','../../support/fixture-process.mjs','../../support/integration-process.mjs');
     return digest([process.version,process.arch,diskHash(sourceRuntime),...Array.from(sources,f=>[f,hashFile(f)])]);
@@ -51,7 +51,7 @@ export function prepareImage(context,v,guest,relocate) {
         const stamp=checkedPath(path.join(dir,'relocation.json'));
         const inputs=()=>digest([kind,contents,owner,process.version,process.arch,dir,
             ...['WINPATH','REG','LNK','GRP','PIF','INI'].map(tool=>hashFile(path.join(context.release,tool+'.EXE'))),
-            ...['register.mjs','../vdmboot/register-shared.mjs','../tools/win-path/verify-relocation.mjs',
+            ...['register.mjs','../boot-media/register-shared.mjs','../tools/win-path/verify-relocation.mjs',
                 '../../support/fixture-process.mjs','../../support/output-path.mjs','../../support/addon-format-evidence.mjs',
                 '../../support/integration-process.mjs'].map(file=>hashFile(path.resolve(import.meta.dirname,file)))]);
         const key=inputs();
