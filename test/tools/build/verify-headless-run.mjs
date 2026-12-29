@@ -16,11 +16,7 @@ async function until(check, timeout = 5000) {
     }
 }
 
-if (mode === 'stdin') {
-    const chunks = [];
-    for await (const chunk of process.stdin) chunks.push(chunk);
-    process.stdout.write(Buffer.concat(chunks));
-} else if (mode === 'descendant') {
+if (mode === 'descendant') {
     const { checkedPath } = await import('../../support/output-path.mjs');
     fs.writeFileSync(checkedPath(target), String(process.pid), { flag: 'wx' });
     await delay(30000);
@@ -28,7 +24,9 @@ if (mode === 'stdin') {
     const child = spawn(process.execPath, [script, 'descendant', target], { stdio: 'ignore', windowsHide: true });
     await until(() => fs.existsSync(target));
     if (args[0] === 'direct') {
-        console.log(JSON.stringify({ cwd: process.cwd(), args: args.slice(1) }));
+        const chunks = [];
+        for await (const chunk of process.stdin) chunks.push(chunk);
+        console.log(JSON.stringify({ cwd: process.cwd(), args: args.slice(1), input: Buffer.concat(chunks).toString() }));
         console.error('standard-error-witness');
         child.unref();
         process.exitCode = 77;
@@ -62,10 +60,6 @@ async function checkSupervisor(out, headlessRun) {
     }
     const argumentList = ['', 'a b', 'a"b', 'trailing path\\', '鼠标'];
     const input = 'standard-input-witness\n';
-    const echoed = await start(['stdin'], 5000, input).done;
-    assert.equal(echoed.code, 0);
-    assert.equal(echoed.stdout, input);
-    console.log('PASS standard input forwarding');
     for (const scenario of ['direct', 'timeout', 'forced']) {
         const witness = path.join(out, scenario + '.pid');
         const argv = ['parent', witness, scenario];
@@ -74,7 +68,7 @@ async function checkSupervisor(out, headlessRun) {
         // deadlines remain independent and the descendant sleeps for 30 s.
         const deadline = scenario === 'timeout' ? 1000 : 10000;
         const started = performance.now();
-        const child = start(argv, deadline);
+        const child = start(argv, deadline, scenario === 'direct' ? input : undefined);
         let pid;
         try {
             await until(() => fs.existsSync(witness) && fs.statSync(witness).size > 0);
@@ -86,7 +80,8 @@ async function checkSupervisor(out, headlessRun) {
             const status = await child.done;
             if (scenario === 'direct') {
                 assert.equal(status.code, 77);
-                assert.deepEqual(JSON.parse(status.stdout), { cwd: out, args: argumentList });
+                assert.deepEqual(JSON.parse(status.stdout), { cwd: out, args: argumentList, input });
+                console.log('PASS standard input forwarding');
                 assert.match(status.stderr, /standard-error-witness/);
                 console.log('PASS argument vector, current directory, stdout/stderr and exit 77');
             } else if (scenario === 'timeout') {

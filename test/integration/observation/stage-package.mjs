@@ -218,29 +218,29 @@ export function parkPackage(dir, remove = false) {
 
 // Only quiescent slots may pass between test scripts. The next owner
 // still checks for users and verifies every reused image against its input.
-export function finishStageBatch(batch, checkEmpty) {
+export async function finishStageBatch(batch, schedule, checkEmpty) {
     const root = shortRoot();
-    const errors = [];
-    for (const digit of digits) {
+    const results = await Promise.allSettled([...digits].map(digit => schedule(async () => {
         const dir = path.join(root, digit);
-        if (slots.has(dir) || !fs.existsSync(dir)) continue;
+        if (slots.has(dir) || !fs.existsSync(dir)) return;
         let lease;
         try {
             lease = claim(dir, 'runtime');
-            if (!lease) continue;
+            if (!lease) return;
             const receipt = lease.previous;
             if (receipt?.batch !== batch) {
                 lease.release(true);
-                continue;
+                return;
             }
             assert.equal(identity(dir), receipt.id);
-            checkEmpty(dir);
+            await checkEmpty(dir);
             discard(dir, { lease, parked: true, names: new Set(receipt.files) });
         } catch (error) {
-            errors.push(error);
             lease?.release(true);
+            throw error;
         }
-    }
+    })));
+    const errors = results.filter(row => row.status === 'rejected').map(row => row.reason);
     if (errors.length) throw new AggregateError(errors, 'Failed to release parked runtime stages');
 }
 

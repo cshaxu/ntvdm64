@@ -69,7 +69,8 @@ function(check_temp_usage root maximum)
   # /XJ excludes junctions. /SL counts links without following their targets.
   set(threads 4)
   if(CONCURRENT_INVENTORY)
-    set(threads 2)
+    # Standalone inventory is serial until the quota reader exits.
+    set(threads 3)
   endif()
   execute_process(COMMAND "$ENV{SystemRoot}/System32/robocopy.exe"
     "${root}" "${root}/.quota-enumeration" /L /E /XJ /SL /BYTES /NFL /NDL /NJH /R:0 /W:0 /NP /MT:${threads}

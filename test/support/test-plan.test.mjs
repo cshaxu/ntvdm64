@@ -225,6 +225,14 @@ test('CTest writes in the owned tree and reads the original binary', () =>
         assert.match(original, /^[a-f0-9]{64}$/);
         saveProof(original, {passed: true});
         assert.deepEqual(loadProof(key()), {passed: true});
+        const slot = process.env.NTVDM_DELIVERY_TEST_ROOT;
+        try {
+            process.env.NTVDM_DELIVERY_TEST_ROOT = work;
+            assert.deepEqual(loadProof(key()), {passed: true});
+        } finally {
+            if (slot === undefined) delete process.env.NTVDM_DELIVERY_TEST_ROOT;
+            else process.env.NTVDM_DELIVERY_TEST_ROOT = slot;
+        }
         assert.equal(loadProof(key('B')), undefined);
         const extra = path.join(cache, 'added.txt');
         fs.writeFileSync(extra, 'A');

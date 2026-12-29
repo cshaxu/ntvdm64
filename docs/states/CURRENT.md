@@ -2,30 +2,35 @@
 
 ## Current Work
 
-**Active: M0 T519 S13** Early Windows on NTDOS
+**Active: M0 T519 S14** VDMBOOT DOS and Windows 3.x
 
 ## Active Packet
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T519 S13 P9, Ordinary |
+| Identifier Mode | Numeric T519 S14 P1, Ordinary |
 | Candidate Proposal | [Suites](../proposals/proposal-integration-suites-001.md) |
-| Admission And Approval | Owner approved the seven L3 and shared infrastructure changes together. P2 is included in verification. |
-| Objective | Restore L0 proof reuse across delivery slots, then requalify the early Windows prefix. |
-| Non-goals | No VDMBOOT in L3, preinstalled baselines, product changes beyond the approved VGA text cadence, concurrency increase or removal of distinct fault checks. |
-| Reference Baseline | S13 P3 and t519s13k Large with one Win98 retry. |
-| Files And ABI Surface | Installation launch scripts, observers, test registrations and fixture graph. No ABI changes. |
-| Applicable Rules | SoftPC Corpus, eight quality rules, isolated desktops, four shared slots and dependency scheduling. |
-| Verification | Qualify L0 through L3 independently and in combined runs. Exercise both consumers of the shared editor flow. |
-| Expected Markers | Separate actual behavior from launcher simulations. Budget each independent start. |
-| Asset Needs | Existing ewin101 and ewin203 ZIPs, configured temp.ini root. |
-| Reporting Requirements | Per-version timings, duplication, proposed ownership, constraints and forecast. |
-| Stop Conditions | Stop at the first failed or over-budget prefix. |
-| Exit Criteria | Meet preceding limits and L3 pure 20 s. Shared overhead 5 s includes entry up to 4 s. Derive each complete limit by addition. |
-| Original Owner Request | [Plan](../etc/operations/t519-integration-suites.md#s13-early-windows-journeys) |
-| Similar-Issue Sweep | Compare both setup wrappers, real desktop entry, PIF flags, media integrity and controller lifetimes. |
+| Admission And Approval | Owner approved consecutive tier qualification. |
+| Objective | Audit L4 installation, repeated launches and DOS cold remounts. |
+| Non-goals | No changes to hosts, guest systems or public components. |
+| Reference Baseline | t519s13k Large, L4 active 128.533 s. |
+| Files And ABI Surface | VDMBOOT integration journeys and shared observers. No ABI changes. |
+| Applicable Rules | Eight quality rules, four slots, dependency scheduling, isolated desktops. |
+| Verification | Independent L4 and L0 through L4 prefix. |
+| Expected Markers | DOS cold receipts, real installations, enhanced editor and return receipts. |
+| Asset Needs | Configured private fixtures and setup archives. |
+| Reporting Requirements | Group, launch, active, wall and slot costs. |
+| Stop Conditions | Return to the earliest missed tier. |
+| Exit Criteria | L4 active within 115 s and earlier tiers within budget. |
+| Original Owner Request | [Plan](../etc/operations/t519-integration-suites.md#s14-vdmboot-journeys) |
+| Similar-Issue Sweep | Distinguish real disk persistence from repeated setup. |
 
-[S13 measurements](../etc/evidence/t519-s13.md) cover tier loading and the installed launcher.
+## S13 Closure Record
+
+[Early Windows](../etc/evidence/t519-s13.md) covers the shipped launchers,
+isolated tiers, P9 warm prefix and Large t519s13k including Win98 retry.
+L3 independent 19.591 s active and 23.951 s complete. Joint overhead
+4.847 s. No production change since that Large.
 
 ## S12 Closure Record
 

@@ -63,11 +63,14 @@ export async function exerciseExecutive({early,report,frame,capture,input,until,
         try { await screen(name,pixel=>selected(early,pixel,letter)); }
         finally { await input('--key',[scan,vk,0,0]); }
     }
+    let mouseReady;
     async function runSelected() {
         // NTVDM discards mouse records for 110 * (2 + 1) ms on a
         // graphics transition. The first repainted frame can precede that
         // deadline. DOSONLY already observed the full refusal interval.
-        if (!deny) await delay(350);
+        // The stable-list check already covers part of this interval.
+        const remaining=mouseReady-performance.now();
+        if (!deny && remaining>0) await delay(Math.ceil(remaining));
         await input('--mouse',[early?-298:6,early?-151:-409,0,150],[0,0,1,150],[10,16,1,150],[0,0,0,0]);
         await screen('.run',pixel=>glyph(early,pixel,early?103:115,early?81:112,'X'));
         // Confirm File/Run with the mouse, as opposed to the first keyboard launch.
@@ -94,6 +97,7 @@ export async function exerciseExecutive({early,report,frame,capture,input,until,
             // Require a complete repaint across multiple input polls on 2.03.
             const stable=current && previous?.equals(list);
             if (!stable) unchangedSince=performance.now();
+            mouseReady=unchangedSince+350;
             previous=current ? list : undefined;
             selectedTarget=selected(early,pixel,letter);
             return stable && (early || deny || performance.now()-unchangedSince>=180);
@@ -109,7 +113,7 @@ export async function exerciseExecutive({early,report,frame,capture,input,until,
     const header = b => b.subarray(54+(640*12+320)*4,54+(640*12+560)*4);
     let executive;
     async function openExecutive() {
-        let restored=false;
+        let restored=false, initial;
         await screen('',async (pixel,b)=>{
             let white=0;
             for(let i=54;i<b.length;i+=64) if ((b.readUInt32LE(i)&0xf0f0f0)===0xf0f0f0) white++;
@@ -121,6 +125,14 @@ export async function exerciseExecutive({early,report,frame,capture,input,until,
                 await input('--mouse',[-640,480,0,180],[22,-33,0,180],[0,0,1,0],[0,0,0,0],[0,0,1,0],[0,0,0,0]);
             }
             if (white<=4000 || !selected(early,pixel,'P')) return false;
+            // The minimized icon can expand across several repaints.
+            // Establish the reference only after the title and list agree.
+            if (!early) {
+                const visible=b.subarray(54,54+640*280*4);
+                const stable=initial?.equals(visible);
+                initial=visible;
+                if (!stable) return false;
+            }
             executive=Buffer.from(header(b));
             return true;
         });

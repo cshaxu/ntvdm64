@@ -8,13 +8,13 @@ import { buildUnitTargets } from '../../test/support/build-targets.mjs';
 import { gatePlan, testTiers, tierTimes, dispatch, fixturePlan } from './gate-plan.mjs';
 import { passedGates } from './retry-gates.mjs';
 import assert from 'node:assert/strict';
-import { execFileSync } from '../../test/support/integration-process.mjs';
+import { execFile, execFileSync } from '../../test/support/integration-process.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { performance } from 'node:perf_hooks';
 import { prepareSuiteDesktop, buildEnvironment, buildRunnerOptions, prepareBuildEnvironments, cmdLine, fixtureReceipt, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../../test/support/fixture-process.mjs';
 import { headlessRun } from '../build/headless-run.mjs';
-import { packageBinaryRoot, runtimePackageUsers, verifiedPackageManifest,
+import { packageBinaryRoot, verifiedPackageManifest,
     withPhysicalRuntimeStage } from '../../test/integration/observation/runtime-package.mjs';
 const scope = process.env.NTVDM_LAYER_SCOPE || 'all';
 const gateLimit = await prepareSuiteDesktop();
@@ -166,7 +166,11 @@ async function prepareFixtures(extra = []) {
     })),
         prepare(() => run(path.join(repo, 'build/.ninja/fixtures-x64/suite-desktop.exe'),
             ['--verify'], {supervise: true, timeout: 10000})),
-        ...extra.map(task => prepare(task)), prepare(checkGuestMedia)
+        // Yield to the already admitted build processes before synchronous tar reads.
+        prepare(async () => {
+            await new Promise(resolve => setImmediate(resolve));
+            checkGuestMedia();
+        }), ...extra.map(task => prepare(task))
     ]);
     console.error('Verified private desktop, console, dedicated, implicit, negative and supervised child',
         process.env.NTVDM_SUITE_DESKTOP);
@@ -441,7 +445,10 @@ try {
         '; identical ' + productManifest.manifest.length + '-file package');
 } finally {
     try {
-        if (launches.length) finishStageBatch(stageBatch, root => assert.equal(runtimePackageUsers(observer, root), ''));
+        if (launches.length) await finishStageBatch(stageBatch, prepare, async root => {
+            const result = await execFile(observer, ['--package-users', root], {timeout: 10000});
+            assert.equal(result.stdout.trim(), '', 'Active runtime users in ' + root);
+        });
     } finally {
         if (process.env.NTVDM_TRACE_ENTRY) {
             console.log('preparation-ms', JSON.stringify(preparationBreakdown));

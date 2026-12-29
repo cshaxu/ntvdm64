@@ -19,8 +19,8 @@ Only .ccache and .ninja persist in build. Never write test output to source inst
 | S10 | Closed. [Full L0](../evidence/t519-s10.md) including setup and cleanup within 30 s. Host assertions follow their real execution owners. |
 | S11 | Closed. L1 NTDOS applications and mixed host journeys within 30 s including startup and cleanup. |
 | S12 | Closed. L2 WOW and Win16 active within 20 s, complete within 25 s. [Large retry](../evidence/t519-s12.md#formal-win95-retry). |
-| S13 | P9 active. L3 Windows 1.01 and 2.03 installations on NTDOS under the shared budget rules. |
-| S14 | L4 native DOS and Windows 3.x on VDMBOOT within 120 s. |
+| S13 | Closed P9. L3 Windows 1.01 and 2.03 installations on NTDOS under the shared budget rules. |
+| S14 | Active P1. L4 native DOS and Windows 3.x on VDMBOOT within 120 s. |
 | S15 | L5 Windows 95, 98 and Me on VDMBOOT within 240 s. Reconcile S9 failures. |
 | S16 | Reconcile coverage and actual dynamic Large within 480 s. Complete delivery. |
 
@@ -406,3 +406,11 @@ controller, capture and input launches. The latter two call execFileSync
 for every command. Retaining all 51 captures and 41 input commands
 while holding ten controllers across both chains could remove 84 starts.
 Exclude the four desktop launcher observers from this comparison.
+
+## S14 VDMBOOT journeys
+
+P1 measures L4 and reviews cold boot coverage, install state and the
+enhanced editor handoff. P2 reuses existing input and frame observers
+across Windows 3.x setup steps. P3 reconciles independent DOS profiles
+and verified cold remounts. P4 qualifies standalone L4 and the prefix.
+Keep real setup, desktop interactions, version-specific modes and returns.

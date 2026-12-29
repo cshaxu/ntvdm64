@@ -156,11 +156,11 @@ export function prepareBuildCleanup({ target = [], ownershipManifest, inventory 
         if (!review?.reason || row.Sha256 !== review.sha256?.toUpperCase())
             throw new Error('Configuration/media/unknown content needs exact hash review: ' + row.Path);
     }
-    function recheck({ file, directory, size, ticks, ino, dev, digest, children }, stat) {
+    function recheck({ file, directory, size, ticks, ino, dev, digest, children }, stat, currentDigest) {
         if (ino !== stat.ino || dev !== stat.dev || directory !== stat.isDirectory() ||
             (!directory && size !== stat.size) || windowsTicks(stat) !== ticks ||
             (children && JSON.stringify(fs.readdirSync(file)) !== JSON.stringify(children)) ||
-            (digest && sha256(fs.readFileSync(file)) !== digest)) {
+            (digest && (currentDigest ?? sha256(fs.readFileSync(file))) !== digest)) {
             throw new Error('Target changed during preflight: ' + file);
         }
     }
@@ -182,8 +182,9 @@ export function prepareBuildCleanup({ target = [], ownershipManifest, inventory 
     async function cleanupFiles(permit) {
         if (permit) await permit();
         await eachFile(4, async row => {
-            const stat = fs.lstatSync(row.file, { bigint: true });
-            recheck(row, inspected(row.file, stat, await fs.promises.realpath(row.file)));
+            const stat = await fs.promises.lstat(row.file, { bigint: true });
+            inspected(row.file, stat, await fs.promises.realpath(row.file));
+            recheck(row, stat, row.digest && sha256(await fs.promises.readFile(row.file)));
         });
         await eachFile(4, row => fs.promises.unlink(row.file));
         for (const row of snapshots.reverse()) if (row.directory) fs.rmdirSync(row.file);
