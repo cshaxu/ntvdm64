@@ -570,12 +570,19 @@ ret
 check_selection:
 call mouse_cell
 call selection_title
+je .selected
+call settle
+call selection_title
 jne fatal
+.selected:
 mov si,events_esc-data
 call type_events
+call selection_title
+jne .closed
 call settle
 call selection_title
 je fatal
+.closed:
 ret
 %endif
 alt_file:
@@ -743,6 +750,18 @@ sub ax,[mouse_actual-data+2]
 mov [mouse_delta-data+2],ax
 mov ax,0x400
 call mouse_input
+%ifdef WIN_VERSION
+; Acknowledgement can arrive after USER has already applied the movement.
+push ds
+push word mouse_actual-data
+api 2,17
+mov eax,[mouse_actual-data]
+cmp eax,[mouse_point-data]
+jne .pending
+mov dword [mouse_delta-data],0
+jmp .record
+.pending:
+%endif
 call settle
 mov word [mouse_delta-data],0
 mov word [mouse_delta-data+2],0
@@ -808,7 +827,9 @@ call settle
 mov ax,0x400                    ; left up
 %endif
 call mouse_input
+%if !EDITOR_SELECT_MOUSE
 call settle
+%endif
 %if EDITOR_BOOT9X || !EDITOR_CHECK_SCREEN
 call settle
 %endif
