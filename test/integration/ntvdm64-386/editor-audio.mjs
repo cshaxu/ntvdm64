@@ -5,14 +5,14 @@ import {buildFixture, hashFile, repo, writeJson} from '../../support/fixture-pro
 import {observeEndpoint, readOperations} from '../audio-output/mci.mjs';
 import {bindInstall} from '../../../tools/build/stage-dos.mjs';
 
-const drivers=['SNDBLST2.DRV','VSBD.386','VADLIBD.386','MSADLIB.DRV','MPU401.DRV','MIDIMAP.CFG'];
+export const audioDrivers=['SNDBLST2.DRV','VSBD.386','VADLIBD.386','MSADLIB.DRV','MPU401.DRV','MIDIMAP.CFG'];
 
 // Licensed driver files reside with the other local fixtures. Keep the
 // original DOS disk and its Program Manager installation untouched.
 function configure31(win,source,log) {
-    for(const file of drivers)fs.copyFileSync(path.join(source,file),path.join(win,'SYSTEM',file));
+    for(const file of audioDrivers)fs.copyFileSync(path.join(source,file),path.join(win,'SYSTEM',file));
     writeJson(log('sound-driver-inputs.json'),Object.fromEntries(
-        drivers.map(file=>[file,hashFile(path.join(source,file))])));
+        audioDrivers.map(file=>[file,hashFile(path.join(source,file))])));
     const ini=path.join(win,'SYSTEM.INI');
     const settings=fs.readFileSync(ini,'latin1')
         .replace(/^\[386Enh\]/im,'$&\r\ndevice=vsbd.386\r\ndevice=vadlibd.386')

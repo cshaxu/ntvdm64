@@ -196,9 +196,9 @@ long filename and timer drivers.
 
 | Directory | System | First required by |
 | --- | --- | --- |
-| `dos622`, `dos330`, `dos` | DOS reference and family inputs | Medium, `dos-vdmboot` |
+|  `assets/setups/dos/{330,500,622,700,710,800}` (IO.SYS, MSDOS.SYS, COMMAND.COM) | DOS reference and family inputs | Medium, `dos-vdmboot` |
 | `assets/setups/ewin101.zip`, `assets/setups/ewin203.zip` | L3 extracts each kit in its own temp.ini stage, runs APPLY.CMD and PATCH/SETUP.CMD on NTDOS, removes the kit and runs the installed PATCH/WIN.CMD twice for PE32, PE32+, File/Run, DOSONLY and NE shutdown. | Medium, `win101-ntdos` and `win203-ntdos` |
-| `30`, `31`, `32` | Windows 3.0, 3.1 and Chinese 3.2 on DOS 6.22 | Medium, `win3-vdmboot-modes` and the three editor gates |
+| `assets/setups/{ewin30,ewin31,pwin32}.zip` | Windows 3.0, 3.1 and Chinese 3.2 on DOS 6.22 | Medium, `win3-vdmboot-modes` and the three editor gates |
 | `95`, `98`, `me` | Chinese Windows 95, 98 and Me | Large, the three 9x editor gates |
 
 The 1.01 and 2.03 gates load PEHOOK16.EXE in a private installation copy
@@ -451,10 +451,8 @@ diagnose a failure. Do not maintain a second standalone acceptance list.
 | patch-relocation | Real 3.x registry and groups, early and 3.x source media round trips |
 | patch-relocation-95 | 9x hives and shell links, 9x media round trips |
 
-Use immutable installation inputs under `<temp-root>/fixtures/media/`. Medium
-reads ewin101, ewin203, ewin30, ewin31 and pwin32. Large also reads
-pwin95, pwin98 and pwinme. Keep the driver and configuration inputs for
-the Windows 3.1 playback checks in `<temp-root>/fixtures/vdmboot/audio31/`.
+Medium uses the owner ZIPs above and assets/setups/MIDIMAP.CFG from the configured installation.
+Large also reads pwin95, pwin98 and pwinme from `<temp-root>/fixtures/media/`.
 Media patch round trips and runtime checks on installed disks have distinct
 assertions. Neither certifies a fresh installation.
 

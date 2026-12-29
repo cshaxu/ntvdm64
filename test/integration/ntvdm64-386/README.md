@@ -305,10 +305,8 @@ The 3.1 and 95 profiles exercise two WAV and two MIDI rounds through
 the same controller after both prompt windows close. Run these cases
 serially with real audio checks. The guest writes ordered MCI records,
 the endpoint observer checks both tone frequencies, and both must pass.
-Windows 95 also needs its independent startup envelope. Supply the six
-original Windows 3.1 driver inputs in `fixtures/vdmboot/audio31` under the configured temporary root
-from the licensed installation's SYSTEM directory. They are SNDBLST2.DRV,
-VSBD.386, VADLIBD.386, MSADLIB.DRV, MPU401.DRV and MIDIMAP.CFG. Only
+Windows 95 also needs its independent startup envelope. Extract SNDBLST2.DRV, VSBD.386, VADLIBD.386, MSADLIB.DRV and MPU401.DRV
+from ewin31.zip. Supply the configured installation's MIDIMAP.CFG in assets/setups. Only
 the disposable guest copy receives the driver registrations.
 
 ## Historical trace contracts

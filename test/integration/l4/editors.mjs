@@ -165,6 +165,6 @@ await runEditors({
     }, shell: 'C:\\COMMAND.COM',
     controller: directory => bindInstall(directory, 'VM' + version + '.EXE'),
     startup: auto ? { run: 'C:\\CHECK.EXE' } : {}, menu: auto && menu,
-    mciAudio: multimedia, audioSource: path.join(process.env.NTVDM_TEMP, 'fixtures/vdmboot/audio31'),
+    mciAudio: multimedia, audioSource: path.join(suite.InstallSource,'AUDIO31'),
     mouseCount: 6, paintTimeout: 3000, timeout: 720000
 });

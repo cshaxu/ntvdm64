@@ -131,7 +131,7 @@ export async function modes({ c, logs, boot, version, mode, addon, chain=false }
     if (profiles) {
         for (const name of ['SYSTEM', 'PROGMAN', 'WIN'])
             fs.copyFileSync(win(name + '.INI'), win(name + '.ORG'), fs.constants.COPYFILE_EXCL);
-        const vga = path.join(process.env.NTVDM_TEMP, 'fixtures/media/pwin32/VGA.DRV');
+        const vga = disk('VGAMINI.DRV');
         assert.equal(hashFile(vga), '53312ED013BDA513C74E33659F4EE7D1B4F2B1CF1A06AED672432A8FBC4A820A');
         fs.copyFileSync(vga, win('SYSTEM/VGAMINI.DRV'), fs.constants.COPYFILE_EXCL);
         const config = path.join(logs, 'mini.ini');

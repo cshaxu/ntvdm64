@@ -141,9 +141,9 @@ export function prepareWin3Media(version, cwd, c) {
         '[IO.Compression.ZipFile]::ExtractToDirectory($env:KIT_ZIP,$pwd.Path)',
         version === '32' ? "[IO.File]::Copy((Join-Path $pwd.Path 'pwin32/HIMEM.SYS'),$env:HIMEM)" :
             "$dos=[IO.Compression.ZipFile]::OpenRead($env:DOS_ZIP);" +
-            "try { [IO.Compression.ZipFileExtensions]::ExtractToFile($dos.GetEntry('pwin32/HIMEM.SYS'),$env:HIMEM) } finally { $dos.Dispose() }"
+            "try { [IO.Compression.ZipFileExtensions]::ExtractToFile($dos.GetEntry('pwin32/HIMEM.SYS'),$env:HIMEM); if ($env:MINI_VGA) { [IO.Compression.ZipFileExtensions]::ExtractToFile($dos.GetEntry('pwin32/VGA.DRV'),$env:MINI_VGA) } } finally { $dos.Dispose() }"
     ].join(';')], {cwd, env:{...process.env,
-        KIT_ZIP:archive,
+        KIT_ZIP:archive, MINI_VGA:version==='31'?path.join(c,'VGAMINI.DRV'):'',
         DOS_ZIP:win3Archive('32'), HIMEM:path.join(c,'HIMEM.SYS')}});
     mark('extract');
     verifyMedia(name, source, cwd, repo, path.join(c, 'KIT'), mark);

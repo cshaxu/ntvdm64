@@ -10,7 +10,7 @@ const systems = [
 ];
 
 export function register(context) {
-    const {setupGate,prepareTask,join,report,wants,node,desktop,release,bootDisk,sourceArgs}=context;
+    const {setupGate,prepareTask,join,report,wants,node,desktop,release,sourceArgs}=context;
     const {editors,relocate}=bootTools(context,'l4/editors');
     const gate=setupGate;
     const work=[];
@@ -44,8 +44,7 @@ export function register(context) {
     }
     if(wants('dos-vdmboot')) {
         const common=['--system32-root',context.sourceRuntime,...context.observerArgs,
-            '--window-reader',context.WindowObserver,'--boot-root',release,
-            '--dos-root',bootDisk('dos622'),'--dos330-root',bootDisk('dos330'),'--dos-family-root',bootDisk('dos')];
+            '--window-reader',context.WindowObserver,'--boot-root',release];
         work.push(gate('dos-vdmboot',lease=>join(dosJourneys.map(id=>lease(
             ()=>node('test/integration/l4/dos.mjs',[...common,'--journey',id,'--run-root',report('disk-'+id)],
                 {timeout:900000}),'dos-'+id))),{group:true}));

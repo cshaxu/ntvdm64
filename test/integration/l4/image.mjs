@@ -6,6 +6,7 @@ import { current, checkedPath, identity } from '../../support/output-path.mjs';
 import { win3Archive } from '../vdmboot/verify-media.mjs';
 import { drivers } from './setup.mjs';
 
+const kernel = path.join(repo,'assets/setups/dos/622');
 const digest = data=>hashBytes(Buffer.from(JSON.stringify(data)));
 
 function diskHash(root) {
@@ -22,15 +23,16 @@ function diskHash(root) {
     return digest(files.sort(([a],[b])=>a<b?-1:a>b?1:0));
 }
 
-function fingerprint({release,bootDisk,sourceRuntime,observer},v) {
+function fingerprint({release,sourceRuntime,observer},v) {
     const sources=new Set([win3Archive(v),win3Archive('32'),observer]);
     const add=(base,...leaves)=>leaves.forEach(leaf=>sources.add(path.resolve(base,leaf)));
-    add(bootDisk('dos622'),'IO.SYS','MSDOS.SYS','COMMAND.COM');
+    if (v === '31') add(repo,'assets/setups/MIDIMAP.CFG');
+    add(kernel,'IO.SYS','MSDOS.SYS','COMMAND.COM');
     add(repo,'assets/test/END.COM','tools/win3x-setup/APPLY.CMD','tools/win3x-setup/UNAPPLY.CMD');
     add(path.dirname(observer),'console-live-snapshot.exe','mouse-tools/surface.exe','mouse-tools/probe.exe',
         'mouse-tools/mouse-hook.dll');
     add(release,...drivers,'HASH.EXE','INI.EXE','SZDD.EXE','VDMBOOT.COM','VDMFAT.DLL');
-    add(import.meta.dirname,'image.mjs','guest.mjs','observer.mjs','setup.mjs','../vdmboot/verify-media.mjs',
+    add(import.meta.dirname,'image.mjs','guest.mjs','observer.mjs','setup.mjs','../ntvdm64-386/editor-audio.mjs','../vdmboot/verify-media.mjs',
         '../tools/setup/media-inventory.mjs','../observation/window-input.mjs','../observation/test-input-event.mjs',
         '../observation/runtime-package.mjs','../../support/fixture-process.mjs','../../support/integration-process.mjs');
     return digest([process.version,process.arch,diskHash(sourceRuntime),...Array.from(sources,f=>[f,hashFile(f)])]);
@@ -80,7 +82,7 @@ export function prepareImage(context,v,guest,relocate) {
             if(fresh) fs.renameSync(disk,checkedPath(context.report(id+'-stale')));
         }
         if(fresh) {
-            await guest(id,'--dos-root',context.bootDisk('dos622'));
+            await guest(id,'--dos-root',kernel);
             const candidate=checkedPath(path.join(context.report(id),'disk'));
             assert.equal(fingerprint(context,v),inputs,'Changed SETUP inputs');
             contents=diskHash(candidate);

@@ -10,19 +10,19 @@ import { applications } from './dos-user.mjs';
 import { ownership, policy, recovery } from './dos-lifecycle.mjs';
 
 const input = fixtureOptions(['System32Root', 'Observer', 'WindowReader', 'BootRoot',
-    'DosRoot', 'Dos330Root', 'DosFamilyRoot', 'Journey', 'RunRoot']);
+    'Journey', 'RunRoot']);
 const { Journey: journey, Observer: observer } = input;
 assert(Object.hasOwn(dosCases, journey));
 assert.equal(path.basename(input.WindowReader).toLowerCase(), 'worker-window-snapshot.exe');
 const sources = new Map([
-    ['330', [input.Dos330Root, {
+    ['330', [path.join(repo,'assets/setups/dos/330'), {
         'IO.SYS': '72409F20FE41E7DE729E5961DB8D634D85D69E3682ACE37317D0C5078A9000BF',
         'MSDOS.SYS': '09CD823F8817C87406FBFC3AAB49E39421E3EA90F815FF6D934A586AEEB56DCB',
         'COMMAND.COM': '1619D4E38E14CA649818A7BE9C15D181964FF8D59693CB5A7D98FFDE9A1811A7'
     }]],
-    ['622', [input.DosRoot, dos622]],
-    ...familyMedia.map(([ver, label, hashes]) =>
-        [label.substring(1), [path.join(input.DosFamilyRoot, ver, 'extras/baselines/targets'), hashes]])
+    ['622', [path.join(repo,'assets/setups/dos/622'), dos622]],
+    ...familyMedia.map(([, label, hashes]) =>
+        [label.substring(1), [path.join(repo,'assets/setups/dos',label.slice(1)), hashes]])
 ]);
 
 function files(root) {

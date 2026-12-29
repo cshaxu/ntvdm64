@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from '../../support/integration-process.mjs';
 import { hashFile, repo, writeJson } from '../../support/fixture-process.mjs';
+import { audioDrivers } from '../ntvdm64-386/editor-audio.mjs';
 import { prepareWin3Media } from '../vdmboot/verify-media.mjs';
 
 const enter=[28,13], tab=[15,9], space=[57,32], down=[80,40];
@@ -165,5 +166,12 @@ export async function install({c,logs,boot,version,addon,dos}) {
     }
     assert(!fs.readdirSync(c,{recursive:true}).some(file=>/sftcon\.sys|krnlexec\.sys/i.test(file)));
     writeJson(path.join(logs,'installation.json'),receipt);
+    if (version === '31') {
+        const audio = path.join(c,'AUDIO31');
+        fs.mkdirSync(audio);
+        for (const name of audioDrivers)
+            if (name === 'MIDIMAP.CFG') fs.copyFileSync(path.join(repo,'assets/setups',name),path.join(audio,name));
+            else execFileSync('expand.exe',[path.join(kit,name.slice(0,-1)+'_'),path.join(audio,name)]);
+    }
     fs.rmSync(kit,{recursive:true});
 }
