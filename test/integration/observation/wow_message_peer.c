@@ -25,6 +25,11 @@ static HANDLE peer_thread;
 static HANDLE peer_ready;
 static HWND peer_window;
 #ifdef CLASSIC_DDE
+#define MSG_CLASS "T449_MSG_"
+#else
+#define MSG_CLASS "T447_MSG_"
+#endif
+#ifdef CLASSIC_DDE
 static HANDLE dde_ack_event;
 static HANDLE dde_reverse_event;
 static HANDLE dde_initiate_event;
@@ -465,7 +470,7 @@ static LRESULT CALLBACK peer_proc(HWND window, UINT message, WPARAM wp, LPARAM l
     case 0x485:
         check(SendMessageTimeoutA(receiver_window,0x47d,0,0,
             SMTO_ERRORONEXIT,5000,&value)!=0 && HIWORD(value)==0x447a);
-        death_window=FindWindowA("T447_MSG_RECV","T447 death target");
+        death_window=FindWindowA(MSG_CLASS "RECV","T447 death target");
         check(death_window!=NULL && LOWORD((DWORD_PTR)death_window)==LOWORD(value));
         check(GetWindowThreadProcessId(death_window,&death_owner)==receiver_thread &&
             death_owner==GetCurrentProcessId());
@@ -525,7 +530,7 @@ static DWORD WINAPI peer_main(PVOID argument)
     peer_thread_id = GetCurrentThreadId();
     cls.lpfnWndProc = peer_proc;
     cls.hInstance = peer_module;
-    cls.lpszClassName = "T447_MSG_NATIVE";
+    cls.lpszClassName = MSG_CLASS "NATIVE";
     if (!RegisterClassA(&cls)) {
         InterlockedIncrement(&errors);
         SetEvent(peer_ready);
@@ -561,7 +566,7 @@ int main(int argc, char **argv)
     sender_thread = GetWindowThreadProcessId(sender_window, &owner);
     if (!sender_thread || owner != strtoul(argv[3], NULL, 10) ||
             owner == GetCurrentProcessId()) return 3;
-    receiver_window = FindWindowA("T447_MSG_RECV", NULL);
+    receiver_window = FindWindowA(MSG_CLASS "RECV", NULL);
     receiver_thread = GetWindowThreadProcessId(receiver_window, &written);
     if (!receiver_thread || written != owner) return 4;
     ready = OpenEventA(EVENT_MODIFY_STATE, FALSE, argv[1]);
@@ -678,7 +683,7 @@ DWORD WINAPI MessagePeer(DWORD operation)
 #endif
     if (operation == 0) {
         if (peer_thread || peer_ready) return 0;
-        sender_window = FindWindowA("T447_MSG_SEND", NULL);
+        sender_window = FindWindowA(MSG_CLASS "SEND", NULL);
         if (!sender_window) return 0;
         sender_thread = GetWindowThreadProcessId(sender_window, &owner);
         if (owner != GetCurrentProcessId() || sender_thread != GetCurrentThreadId())
@@ -705,7 +710,7 @@ DWORD WINAPI MessagePeer(DWORD operation)
             peer_thread=process.hProcess; peer_process_id=process.dwProcessId;
             check(CloseHandle(process.hThread));
             if (WaitForSingleObject(peer_ready,5000)!=WAIT_OBJECT_0) return 0;
-            peer_window=FindWindowA("T447_MSG_NATIVE",NULL);
+            peer_window=FindWindowA(MSG_CLASS "NATIVE",NULL);
             peer_thread_id=GetWindowThreadProcessId(peer_window,&owner);
             check(owner==peer_process_id && owner!=GetCurrentProcessId());
         }
@@ -720,7 +725,7 @@ DWORD WINAPI MessagePeer(DWORD operation)
         return errors ? 0 : 0x447a0001;
     }
     if (operation == 1) {
-        receiver_window = FindWindowA("T447_MSG_RECV", NULL);
+        receiver_window = FindWindowA(MSG_CLASS "RECV", NULL);
         if (!peer_thread || !receiver_window) return 0;
         receiver_thread = GetWindowThreadProcessId(receiver_window, &owner);
 #ifdef MESSAGE_CROSS_WORKER

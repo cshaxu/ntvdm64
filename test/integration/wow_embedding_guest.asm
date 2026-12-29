@@ -56,15 +56,17 @@ push word filename-data
 push word 0
 api 1,83
 mov [file-data],ax
-; Let the original two-second embedding freshness window expire.
-api 2,13
-mov [start-data],ax
-.wait:
-api 1,29
-api 2,13
-sub ax,[start-data]
+; First embedding query in a fresh WOW process. mapembed.c starts its
+; timestamp at zero, so only the first ticks after boot/wrap can be fresh.
+.check:
+api 2,13                        ; GetTickCount, DX:AX
+test dx,dx
+jnz .expired
 cmp ax,2100
-jb .wait
+jae .expired
+api 1,29
+jmp .check
+.expired:
 mov word [phase-data],1
 call report_now
 push ds
@@ -239,7 +241,6 @@ result: dw 0
 reserved: dw 0
 report_end:
 file: dw -1
-start: dw 0
 key_handle: dd 0
 registry_size: dd 32
 key_name: db 'T478S24Fixture',0

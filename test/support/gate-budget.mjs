@@ -43,11 +43,19 @@ function pool(limit, planned, observe) {
             held.delete(resource);
             if (waiting.length) request();
         }
+        let remaining = slots;
+        function releaseSlot() {
+            assert(remaining > 1, 'Keep the last slot until task cleanup');
+            observe?.(job, 'resize');
+            job.slots = --remaining;
+            free++;
+            if (waiting.length) request();
+        }
         try {
             observe?.(job, 'start');
-            return await job.run(releaseResource);
+            return await job.run(releaseResource, releaseSlot);
         } finally {
-            free += slots;
+            free += remaining;
             if (owns) releaseResource();
             else if (waiting.length) request();
             observe?.(job, 'finish');

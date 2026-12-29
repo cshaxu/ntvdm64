@@ -3,7 +3,6 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { runOwned } from '../../support/fixture-process.mjs';
-import { runtimePackageUsers } from './runtime-package.mjs';
 
 export async function withMineObserver(observer, stage, binary, report, options, run) {
     const { env, target, startupOnly, inheritedDesktop, timeout, ownedJob, onSpawn, instance } = options;
@@ -29,7 +28,10 @@ export async function withMineObserver(observer, stage, binary, report, options,
         const deadline = Date.now() + 12000;
         let worker;
         do {
-            const rows = runtimePackageUsers(observer, stage).split(/\r?\n/).map(line => line.split('\t'))
+            const capture = {};
+            const query = await runOwned(observer, ['--package-users', stage], {capture, timeout: 10000});
+            assert.equal(query.exit, 0, 'Package user observation failed');
+            const rows = capture.stdout.split(/\r?\n/).map(line => line.split('\t'))
                 .filter(([, current]) => current?.toLowerCase() === image);
             assert(rows.length <= 1, 'Expected one staged WinMine worker');
             if (pid && rows.length) {

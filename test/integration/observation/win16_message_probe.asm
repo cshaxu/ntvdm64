@@ -2057,16 +2057,22 @@ dd 0
 dw 0,0,0,0,0,0
 dd 0
 dw classname-data,0
+; Classic DDE and regular peers may share a desktop, never a lookup name.
+%ifdef CLASSIC_DDE
+%define MSG_CLASS 'T449_MSG_'
+%else
+%define MSG_CLASS 'T447_MSG_'
+%endif
 %ifdef RECEIVER
-classname: db 'T447_MSG_RECV',0
+classname: db MSG_CLASS,'RECV',0
 filename: db 'MSGRECV.BIN',0
 %else
-classname: db 'T447_MSG_SEND',0
+classname: db MSG_CLASS,'SEND',0
 filename: db 'MSGSEND.BIN',0
 %endif
 caption: db 'Message witness',0
-peerclass: db 'T447_MSG_RECV',0
-nativeclass: db 'T447_MSG_NATIVE',0
+peerclass: db MSG_CLASS,'RECV',0
+nativeclass: db MSG_CLASS,'NATIVE',0
 childname: db 'MSGRECV.EXE',0
 guest_text: db 'Guest text',0
 library: db 'MSGHOST.DLL',0

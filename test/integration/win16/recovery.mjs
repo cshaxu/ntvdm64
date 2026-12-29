@@ -9,7 +9,7 @@ import { pinTestProcess, stopTestPackageProcess } from '../observation/pinned-te
 
 // Call while the first desktop is still live, before its normal game actions.
 // The disposable instance uses that observer's PID, never the user's instance.
-export async function recoverDesktop({cwd, bin, observer, tool, out, env, session, monitor, survivor}) {
+export async function recoverDesktop({cwd, bin, observer, tool, out, env, session, monitor, survivor, releaseSlot}) {
     const started = performance.now();
     const instance = session.pid;
     assert(instance > 0 && instance !== process.pid);
@@ -120,8 +120,12 @@ export async function recoverDesktop({cwd, bin, observer, tool, out, env, sessio
         assert(primary.some(row => row.category === 2 && row.pid === session.worker));
         assert(!mixed.some(row => row.pid === session.worker));
         assert(mixed.some(row => row.category === 3 && /winmine/i.test(row.image)), JSON.stringify(mixed));
-        for (const [name, row] of Object.entries(live))
-            held.push(await pinTestProcess(observer, row.pid, row.image, report('pin-' + name)));
+        // All handles must refer to the same live tree before service loss.
+        // Drain every waiter so a partial failure still closes every pin.
+        const pins = await Promise.allSettled(Object.entries(live).map(([name, row]) =>
+            pinTestProcess(observer, row.pid, row.image, report('pin-' + name))));
+        for (const pin of pins) if (pin.status === 'fulfilled') held.push(pin.value);
+        for (const pin of pins) if (pin.status === 'rejected') throw pin.reason;
         assert(!wow.ended && !native.ended && held.every(pin => pin.alive()));
         const loss = performance.now();
         const service = held.find(pin => pin.pid === live.service.pid);
@@ -135,6 +139,7 @@ export async function recoverDesktop({cwd, bin, observer, tool, out, env, sessio
             null, {signal: controller.signal}).then(() => assert.fail('Service loss did not retire its clients within 10 s'))]);
         const elapsed = Math.round(performance.now() - loss);
 
+        releaseSlot(); // Both clients exited. Only one restarts.
         const next = launch('restart', mine);
         const fresh = await tree(next, false);
         assert.notEqual(fresh.worker.pid, session.worker);

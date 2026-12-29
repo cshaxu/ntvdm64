@@ -320,7 +320,7 @@ f157be230b 下逐目录列出 test/integration 中的 373 个受控脚本文件�
 | [prepare-guest-witness.cmd](../../../test/integration/setup/prepare-guest-witness.cmd) | 配套 |  |
 | [prepare-keyboard-test.cmd](../../../test/integration/setup/prepare-keyboard-test.cmd) | 配套 |  |
 | [prepare-memory-pif.cmd](../../../test/integration/setup/prepare-memory-pif.cmd) | 配套 |  |
-| [prepare-progman-test.cmd](../../../test/integration/setup/prepare-progman-test.cmd) | 配套 |  |
+| prepare-progman-test.cmd (retired S12 P16, [current owner](../../../test/integration/win16/documents.mjs)) | 配套 |  |
 | [prepare-test-inputs.cmd](../../../test/integration/setup/prepare-test-inputs.cmd) | 配套 | 是 |
 | [prepare-win31-editors.cmd](../../../test/integration/setup/prepare-win31-editors.cmd) | 配套 |  |
 | [prepare-win31-matrix.cmd](../../../test/integration/setup/prepare-win31-matrix.cmd) | 配套 |  |

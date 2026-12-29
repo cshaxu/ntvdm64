@@ -1,3 +1,4 @@
+import { nativeMessages } from '../../test/integration/win16/native-messages.mjs';
 import { runDesktop } from '../../test/integration/win16/desktop.mjs';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { runNative, runPair, runRecovery } from '../../test/integration/dos/user-shell.mjs';
@@ -458,10 +459,13 @@ try {
         function observe(job, phase) {
             if (phase === 'ready') job.ready = ms(start);
             if (phase === 'start') job.start = ms(start);
-            if (phase === 'finish') leases.push({
+            if (phase === 'ready' || phase === 'start') return;
+            const end = ms(start);
+            leases.push({
                 Tier: job.tier, Gate: job.parent ?? job.id, Task: job.id, Slots: job.slots,
-                Resource: job.resource, ReadyMs: job.ready, StartMs: job.start, ReleasedMs: ms(start)
+                Resource: job.resource, ReadyMs: job.ready, StartMs: job.start, ReleasedMs: end
             });
+            if (phase === 'resize') job.ready = job.start = end;
         }
         function prepareTask(tier, id, run, dependsOn = []) {
             jobs.push({tier, id, run, dependsOn});
@@ -470,12 +474,10 @@ try {
         function gate(name, perform, gateStage = stage, options = {}) {
             if (!schedule.start(name)) return;
             const { dependsOn = [], group, width = 1 } = options;
-            // Win9x startup measurements use per-worker WASAPI process loopback.
-            // Neither a shared endpoint nor its existence check requires a suite lock.
-            // Keep MIDI and the legacy sound checks exclusive.
+            // DOS, WOW and Win9x capture only their worker's process tree.
             const required = requirementsByGate[name];
             const exclusive = required.includes('midi-output') ||
-                (required.includes('wave-output') && owners.get(name) !== 'L5');
+                (required.includes('wave-output') && !['L2', 'L5'].includes(owners.get(name)));
             const resource = exclusive ? 'playback' :
                 options.resource ?? (gateStage === stage ? 'control-runtime' : undefined);
             const tier = owners.get(name);
@@ -483,7 +485,7 @@ try {
                 if (!group) return executeGate(name, () => perform(token), gateStage, width);
                 const lease = (run, id = name, slots = 1, lock = resource) => {
                     const context = desktop.getStore();
-                    return token({id, slots, resource: lock, run: () => desktop.run(context, run)});
+                    return token({id, slots, resource: lock, run: (_, releaseSlot) => desktop.run(context, run, releaseSlot)});
                 };
                 return executeGate(name, () => perform(lease), gateStage, 0, lease);
             }});
@@ -549,7 +551,7 @@ try {
             // Each surface owns its stage and ID. Only Window consumes playback.
             const surface = name => lease(() => node(integration + 'dos/user-shell.mjs', [
                 ...sourceArgs, '--surface', name, '--output-root', path.join(out, name)
-            ]), 'dos-' + name, 1, name === 'window' ? 'playback' : null);
+            ]), 'dos-' + name, 1, null);
             async function control() {
                 await lease(() => runPair(runtime, binary, observer, out), 'dos-pair', 2, 'control-runtime');
                 await lease(() => runRecovery(runtime, binary, observer, out), 'dos-recovery', 1, 'control-runtime');
@@ -557,12 +559,12 @@ try {
             }
             await join([surface('console'), surface('window'), control()]);
         }, stage, { group: true });
-        setupGate('win16-desktop', async lease => {
-            await runDesktop(lease, sourceRuntime, observer, WindowObserver, insideBuild(options.MonitorRpc), report('win16-desktop'));
-            await lease(() => node(integration + 'win16/interop.mjs', [
-                ...sourceArgs, '--output-root', report('win16-interop')
-            ]), 'win16-interop');
-        }, {group: true});
+        setupGate('win16-desktop', lease => join([
+            runDesktop(lease, sourceRuntime, observer, WindowObserver, insideBuild(options.MonitorRpc), report('win16-desktop')),
+            lease(() => node(integration + 'win16/interop.mjs', [
+                    ...sourceArgs, '--output-root', report('win16-interop')
+            ]), 'win16-interop')
+        ]), {group: true});
         for (const kind of ['media', 'messages', 'documents', 'dde', 'controls', 'callbacks', 'lfn', 'idle']) {
             const name = 'win16-' + kind;
             if (!schedule.wants(name)) continue;
@@ -576,11 +578,17 @@ try {
                 }));
             }
             const script = kind === 'media' || kind === 'lfn' ? 'files' : 'messages';
-            setupGate(name, () => node(integration + 'win16/' + script + '.mjs', [
+            const verify = () => node(integration + 'win16/' + script + '.mjs', [
                 ...sourceArgs, '--output-root', report(name), '--case', kind,
                 ...(kind === 'documents' ? ['--windows-root', systemFile('31', '')] : []),
                 ...(kind === 'dde' ? ['--ddeml-image', systemFile('31', 'SYSTEM/DDEML.DLL')] : [])
-            ]), { width: kind === 'lfn' || kind === 'idle' ? 2 : 1, dependsOn });
+            ]);
+            if (kind === 'messages') {
+                setupGate(name, lease => join([
+                    lease(verify),
+                    lease(() => nativeMessages(report('win16-native-messages')), 'win16-native-messages')
+                ]), { group: true });
+            } else setupGate(name, verify, { width: kind === 'lfn' || kind === 'idle' ? 2 : 1, dependsOn });
         }
 
         await runSetupGates(setupGate, sourceRuntime, prepareTask);

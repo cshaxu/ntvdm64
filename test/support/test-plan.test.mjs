@@ -161,6 +161,24 @@ test('early resource handoff keeps the slot and cannot unlock a later owner', as
     assert.deepEqual(order, ['second', 'first done', 'other', 'second done', 'third']);
 });
 
+test('retired lanes admit ready work while cleanup keeps its final slot and resource', async () => {
+    const started = Promise.withResolvers();
+    const order = [];
+    await runGatePlan([
+        {id: 'owner', tier: 'L2', slots: 3, resource: 'stage', async run(_, release) {
+            release();
+            assert.deepEqual(order, []);
+            release();
+            await started.promise;
+            assert.throws(release, /last slot/);
+            order.push('cleanup');
+        }},
+        {id: 'blocked', tier: 'L2', resource: 'stage', run() { order.push('blocked'); }},
+        {id: 'ready', tier: 'L2', slots: 3, run() { order.push('ready'); started.resolve(); }}
+    ]);
+    assert.deepEqual(order, ['ready', 'cleanup', 'blocked']);
+});
+
 test('multi-lane gates reserve their entire width until cleanup', async () => {
     const width = name => name === 'wide' ? 2 : 1;
     let active = 0, peak = 0;

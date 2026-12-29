@@ -5,7 +5,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import '../../support/integration-desktop.mjs';
 import { privateDesktop } from '../../support/integration-process.mjs';
-import { cmdLine, hashFile, repo, runOwned } from '../../support/fixture-process.mjs';
+import { checkGuestDirectory } from '../../support/output-path.mjs';
+import { hashFile, runOwned } from '../../support/fixture-process.mjs';
 import { withMineObserver } from '../observation/wow-mine-session.mjs';
 
 function checkDocuments(file, stage, trace, pid) {
@@ -70,9 +71,16 @@ export async function documents({stage, bin, observer, out, tool, windows}) {
     }
     for (const name of ['CALC.EXE', 'NOTEPAD.EXE', 'PROGMAN.EXE']) copy(path.join(windows, name), name);
     assert.equal(hashFile(file('CALC.EXE')), '09B5E717589598B9DF943A690A78B5F5F0A586468CF08BEB8CED58623C49BCC7');
-    const groups = cmdLine(path.join(repo, 'test/integration/setup/prepare-progman-test.cmd'), [stage, windows]);
-    assert.equal((await runOwned(process.env.ComSpec, ['/d', '/v:off', '/s', '/c', groups],
-        { windowsVerbatimArguments: true, stdout: out('groups.txt') })).exit, 0);
+    checkGuestDirectory(stage);
+    assert(/^[a-z0-9_-]+$/i.test(path.basename(stage)));
+    assert(fs.existsSync(path.join(stage, '.ntvdm64-test-stage.json')));
+    const settings = ['[Settings]', 'Window=64 48 576 384 1', 'Order= 1 2 3 4', '', '[Groups]'];
+    for (const [i, group] of ['MAIN', 'ACCESSOR', 'GAMES', 'STARTUP'].entries()) {
+        const target = path.join(stage, group + '.GRP');
+        fs.copyFileSync(path.join(windows, group + '.GRP'), target, fs.constants.COPYFILE_EXCL);
+        settings.push('Group' + (i + 1) + '=' + target);
+    }
+    fs.writeFileSync(path.join(stage, 'PROGMAN.INI'), settings.join('\r\n') + '\r\n', {flag: 'wx'});
 
     async function menu(worker, mode, desktop = "-", keep = false) {
         const report = out(mode + '.txt');

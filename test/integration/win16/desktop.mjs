@@ -42,7 +42,7 @@ export async function runDesktop(lease, PackageRoot, observer, WindowObserver, m
 
     // One survivor plus the two clients affected by service loss. Exercise
     // the survivor during that loss, then prove the same board still works.
-    await lease(() => withPhysicalRuntimeStage(PackageRoot, observer, async (cwd, bin) => {
+    await lease(releaseSlot => withPhysicalRuntimeStage(PackageRoot, observer, async (cwd, bin) => {
             const env = { ...process.env, ...privateDesktop, TEMP: cwd, TMP: cwd,
                 PATH: bin + ';' + path.join(process.env.SystemRoot, 'System32'), MVDM_WOW_WINDOW_TRACE_PATH: out('lifetime.txt') };
             const target = path.join(cwd, 'WINMINE.EXE');
@@ -75,7 +75,7 @@ export async function runDesktop(lease, PackageRoot, observer, WindowObserver, m
                     assert.match(sol, /PASS SOL stock draw, Deal cleared nonempty waste/);
                 }
                 const results = await Promise.allSettled([
-                    recoverDesktop({cwd, bin, observer, tool, out, env, session, monitor, survivor: instance}),
+                    recoverDesktop({cwd, bin, observer, tool, out, env, session, monitor, survivor: instance, releaseSlot}).then(releaseSlot),
                     interact()
                 ]);
                 for (const result of results) if (result.status === 'rejected') throw result.reason;

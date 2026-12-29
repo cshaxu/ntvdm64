@@ -178,11 +178,15 @@ if (process.argv[1] && !path.relative(process.argv[1], fileURLToPath(import.meta
     } else if (mode === 'create') {
         assert.equal(path.dirname(checkedPath(root)).toLowerCase(), short.toLowerCase());
     } else {
-        const install = path.basename(root).toLowerCase() === 'patch' ? path.dirname(root) : root;
-        checkedPath(root);
-        assert(path.dirname(install).toLowerCase() === short.toLowerCase() ||
-            /^w(?:95|98|me)c[0-9a-z]{0,2}\\WINDOWS$/i.test(path.relative(short, install)), 'Invalid guest install');
-        for (const file of fs.readdirSync(root, { withFileTypes: true }))
-            assert(!file.isSymbolicLink() && (!file.isFile() || fs.lstatSync(path.join(root, file.name)).nlink === 1));
+        checkGuestDirectory(root);
     }
+}
+
+export function checkGuestDirectory(root) {
+    const install = path.basename(root).toLowerCase() === 'patch' ? path.dirname(root) : root;
+    checkedPath(root);
+    assert(path.dirname(install).toLowerCase() === short.toLowerCase() ||
+        /^w(?:95|98|me)c[0-9a-z]{0,2}\\WINDOWS$/i.test(path.relative(short, install)), 'Invalid guest install');
+    for (const file of fs.readdirSync(root, { withFileTypes: true }))
+        assert(!file.isSymbolicLink() && (!file.isFile() || fs.lstatSync(path.join(root, file.name)).nlink === 1));
 }

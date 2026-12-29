@@ -35,8 +35,8 @@ function dwords(file, sig, count) {
     return Array.from({ length: count }, (_, i) => b.readUInt32LE(4 * i + 4));
 }
 
-// Reuse the suite desktop and service within a group. A second desktop
-// isolates the classic DDE window classes and the two process controls.
+// Only the expected reverse-callback failure needs a disposable job.
+// Run it before opening the shared service on the suite desktop.
 function session(stage, bin) {
     const launcher = path.join(bin, 'run16.exe');
     return async (label, files, program, args = []) => {
@@ -45,7 +45,7 @@ function session(stage, bin) {
         const file = name => path.join(work, name);
         for (const [name, src] of Object.entries(files)) copy(src, file(name));
         const report = out(label + '.txt');
-        const isolated = ['cross', 'nonblock', 'dde', 'loss'].includes(label);
+        const isolated = label === 'nonblock';
         const trace = out(isolated ? label + '.trace' : 'tasks.trace');
         const begin = fs.statSync(trace, {throwIfNoEntry: false})?.size ?? 0;
         const options = {
@@ -70,12 +70,7 @@ function session(stage, bin) {
         if (!isolated) return {file, trace: records};
         const observed = text(report);
         assert.match(observed, /^result=exited\r?$/m);
-        if (label === 'nonblock') {
-            assert.match(text(file('MSGPEER-FAIL.txt')), /FAIL reverse callback before blocked send returned/);
-            return;
-        }
-        assert.match(observed, /^exit=0x00000000\r?$/mi);
-        return { file, trace: records };
+        assert.match(text(file('MSGPEER-FAIL.txt')), /FAIL reverse callback before blocked send returned/);
     };
 }
 
@@ -202,32 +197,7 @@ async function exchange(run, bin, label) {
 }
 
 async function messages(run, bin) {
-    for (const arch of ['x86', 'x64']) {
-        const capture = {};
-        const result = await runOwned(peer('MSGDEATH.exe', arch), [], { cwd: root, capture, timeout: 30000 });
-        assert.equal(result.exit, 0);
-        for (const locality of ['same', 'cross']) {
-            assert.match(capture.stdout, new RegExp('^case=' + locality + ' bits=' + (arch === 'x86' ? 32 : 64) +
-                ' status=1 error=0 result=447A007C destroyed=1\\r?$', 'm'));
-        }
-    }
-    for (const flag of ['', '--timeout', '--bad-reply']) {
-        const report = out('payload' + flag + '.bin');
-        const native = path.join(cache, 'fixtures-x86/wow-reply-payload.exe');
-        const result = await runOwned(native, flag ? [report, flag] : [report],
-            { cwd: root, timeout: 30000, stdout: report + '.log' });
-        if (flag === '--bad-reply') {
-            assert.equal(result.exit, 1);
-            const bytes = packet(report, 'RPLY', 84);
-            assert(bytes.readUInt32LE(4));
-            assert.deepEqual([28, 32, 40].map(o => bytes.readUInt32LE(o)), [0x447a0052, 0, 1]);
-            assert.throws(() => assertWowReplyPayload(bytes, { native: true }));
-        } else {
-            assert.equal(result.exit, 0);
-            assertWowReplyPayload(fs.readFileSync(report), { native: true, timeout: flag === '--timeout' });
-        }
-    }
-    for (const label of ['cross', 'nonblock', 'local', 'x86', 'x64', 'pending', 'lifetime', 'proc32', 'create'])
+    for (const label of ['nonblock', 'cross', 'local', 'x86', 'x64', 'pending', 'lifetime', 'proc32', 'create'])
         await exchange(run, bin, label);
 }
 
