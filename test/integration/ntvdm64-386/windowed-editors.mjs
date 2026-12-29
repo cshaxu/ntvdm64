@@ -211,11 +211,8 @@ async function play(disk,{observe,safePowerOff}) {
         return pid;
     }
     const deadline=performance.now()+timeout+15000;
-    try {
-        if(observe){
-            frontend=await observe({logs:out('runtime'),observer,stage,getDesktop:desktop,done:()=>done});
-            last=performance.now();
-        }
+    async function dispatch(send) {
+        last=performance.now();
         while(!done&&performance.now()<deadline) {
             let request;
             try {request=fs.readFileSync(patch('MREQ.BIN'));}
@@ -242,7 +239,8 @@ async function play(disk,{observe,safePowerOff}) {
                     await checkFrame(frames,buttons,dx,dy,disk.paintTimeout,capture,log);
                 } else if(buttons&0x4000){
                     const keys=keyEdges(request,batch,dx,dy,buttons);
-                    await input([frontend,desktop(),hook,'--key',...keys,log('key-'+next+'.txt')],'key-'+next);
+                    if(send)await send('--key',...keys);
+                    else await input([frontend,desktop(),hook,'--key',...keys,log('key-'+next+'.txt')],'key-'+next);
                 } else if([0x2000,0x2001,0x8000].includes(buttons)){
                     const editor=buttons===0x8000?undefined:buttons===0x2000?'Native':'Dos';
                     await verifyEditorFullscreen({probeRoot:frontendRoot,frontend,desktop:desktop(),prefix:log((editor?'block-':'full-')+next),
@@ -256,7 +254,8 @@ async function play(disk,{observe,safePowerOff}) {
                         writeJson(log('fullscreen.json'),roundtrips);
                     }
                 } else {
-                    await input([frontend,desktop(),hook,dx,dy,buttons,log('mouse-'+next+'.txt')],'mouse-'+next);
+                    if(send)await send('--mouse',dx,dy,buttons,0);
+                    else await input([frontend,desktop(),hook,dx,dy,buttons,log('mouse-'+next+'.txt')],'mouse-'+next);
                 }
                 await acknowledge(patch,next,deadline);
                 sequence=next;
@@ -290,6 +289,11 @@ async function play(disk,{observe,safePowerOff}) {
             assert.equal(completion.result.exit,0);
             assert.match(read(report),/^exit=0x00000000$/m);
         }
+    }
+    try {
+        if(!observe)return await dispatch();
+        await observe({logs:out('runtime'),observer,stage,getDesktop:desktop,done:()=>done,
+            exercise(pid,send){frontend=pid;return dispatch(send);}});
     } finally {
         controller.abort();
         await Promise.all([pending,audio,mci]);

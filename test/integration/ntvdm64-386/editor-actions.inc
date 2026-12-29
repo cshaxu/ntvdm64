@@ -172,6 +172,13 @@ mov word [which-data],title_a-data
 call target_prompt
 mov word [which-data],title_b-data
 call target_prompt
+%if EDITOR_CHECK_SCREEN && !EDITOR_BOOT9X
+; Both /K commands can still acquire focus. Finish them before selecting A.
+mov ax,ready_b-data
+call editor_receipt
+mov ax,ready_a-data
+call editor_receipt
+%endif
 %if EDITOR_CHECK_SCREEN && EDITOR_BOOT9X
 ; A visible prompt window does not mean COMMAND has regained input from
 ; its /K program. Both VMs publish their receipt after changing drive.

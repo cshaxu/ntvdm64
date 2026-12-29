@@ -85,14 +85,7 @@ push word [file-data]
 api 1,81
 jmp .read
 .wait:
-%if !EDITOR_BOOT9X
-; A key accepted by NTCON can still be queued for the DOS VM.
-cmp word [frontend_request-data+6],0x4000
-jb .reply
-call settle
-jmp .read
-.reply:
-%endif
+; Poll for acknowledgement only. The sender yields after acceptance.
 call wait_reply
 .read:
 push ds

@@ -1,3 +1,5 @@
+import { withWindowInput } from '../observation/window-input.mjs';
+import { withObserverController } from '../observation/test-input-event.mjs';
 import assert from 'node:assert/strict';
 import { execFileSync } from '../../support/integration-process.mjs';
 import fs from 'node:fs';
@@ -7,7 +9,7 @@ import { repo } from '../../support/fixture-process.mjs';
 import { runtimePackageUsers } from '../observation/runtime-package.mjs';
 import { prepareMiniVga, verifyPixels } from '../verify-win31-patinvert.mjs';
 
-export async function observeWin3({phase,logs,observer,stage,getDesktop,action,done}) {
+export async function observeWin3({phase,logs,observer,stage,getDesktop,action,done,exercise}) {
     const tools = path.dirname(observer), file = path.join(logs,phase+'.screen');
     const call = (exe, args) => execFileSync(path.join(tools,exe+'.exe'),args,{timeout:5000});
     let pid,desktop;
@@ -17,7 +19,7 @@ export async function observeWin3({phase,logs,observer,stage,getDesktop,action,d
         // Fast dialog transitions need a single sample. During long SETUP
         // file copies, back off instead of spawning a bitmap reader at 5 Hz.
         while (!done() && Date.now()<deadline) {
-            if (ready()) return;
+            if (await ready()) return;
             await delay(Math.min(interval, Math.max(0,deadline-Date.now())));
             interval = Math.min(interval*2, ms > 60000 ? 720 : 180);
         }
@@ -35,22 +37,29 @@ export async function observeWin3({phase,logs,observer,stage,getDesktop,action,d
         });
         send(keys+(enter?'\r':''));
     }
-    function shot(name) {
+    const frame=path.join(logs,phase+'-capture.bmp');
+    let capture, submit, samples=0;
+    async function shot(name) {
         const bmp=path.join(logs,name+'.bmp');
         assert.equal(path.dirname(bmp),logs);
-        fs.rmSync(bmp,{force:true});
-        call('mouse-tools/surface',[pid,desktop,bmp]);
+        fs.rmSync(frame,{force:true});
+        await capture('S','done');
+        samples++;
+        if(!fs.existsSync(frame))return Buffer.alloc(0);
+        fs.renameSync(frame,bmp);
         return fs.readFileSync(bmp);
     }
-    function input(...args) {
-        call('mouse-tools/probe',[pid,desktop,path.join(tools,'mouse-tools/mouse-hook.dll'),
-            ...args.map(String),path.join(logs,'input.txt')]);
+    async function input(kind,...args) {
+        assert.equal(args.length%4,0);
+        // A probe command carries up to 16 edges. Split between complete keystrokes.
+        const records=Array.from({length:args.length/4},(_,i)=>args.slice(i*4,i*4+4));
+        for(let i=0;i<records.length;i+=16)await submit(kind,...records.slice(i,i+16));
     }
     function stroke(scan,vk,mod=0) { return [scan,vk,1,mod,scan,vk,0,mod]; }
     const taps = (...keys)=>input('--key',...keys.flatMap(([scan,vk])=>stroke(scan,vk)));
     function tap(scan,vk,alt=false) {
-        if (alt) input('--key',56,18,1,2,...stroke(scan,vk,2),56,18,0,0);
-        else input('--key',...stroke(scan,vk));
+        if (alt) return input('--key',56,18,1,2,...stroke(scan,vk,2),56,18,0,0);
+        return input('--key',...stroke(scan,vk));
     }
     function type(text,enter=true) {
         const keys=[];
@@ -59,7 +68,7 @@ export async function observeWin3({phase,logs,observer,stage,getDesktop,action,d
             keys.push(...stroke(scan,ch==='\\'?220:ch==='.'?190:ch.charCodeAt(0)));
         }
         if (enter) keys.push(...stroke(28,13));
-        input('--key',...keys);
+        return input('--key',...keys);
     }
     const shutdown = prompt=>command(prompt,'c:\\end.com');
     try {
@@ -72,12 +81,19 @@ export async function observeWin3({phase,logs,observer,stage,getDesktop,action,d
         // The first instruction consumes this verified prompt, with no second snapshot.
         assert.match(prompt,/MS-DOS Version 6\.22/i);
         console.log(phase,pid,desktop,stage);
-        await action({command,screen,send,shot,tap,taps,input,type,until,shutdown,desktop,pid,call});
+        const totals=await withWindowInput(tools,pid,desktop,path.join(logs,phase+'-input'),sendInput=>
+            withObserverController(path.join(tools,'mouse-tools/surface.exe'),[pid,desktop,frame,'--batch'],async take=>{
+                capture=take;
+                submit=sendInput;
+                await action({command,screen,send,shot,tap,taps,input,type,until,shutdown,desktop,pid,call});
+                if(exercise)await exercise(pid,input);
+            }));
+        console.log('Win3 observers',phase,{samples,...totals});
         return pid;
     } catch(error) {
         if (!done() && pid) {
             try { call('console-live-snapshot',[pid,file+'.failure','viewport']); } catch {}
-            try { shot(phase+'-failure'); } catch {}
+            try { call('mouse-tools/surface',[pid,desktop,path.join(logs,phase+'-failure.bmp')]); } catch {}
         }
         throw error;
     }
@@ -137,19 +153,17 @@ export default async function ({ c, logs, boot, mode, version, editor, addon }) 
         '\r\necho RETURNED>C:\\RETURN.TXT\r\nC:\\END.COM\r\n',{flag:'wx'});
     await boot('desktop',async ({send,screen,shot,tap,input,type,until})=>{
         send('run.bat\r');
-        await until('Windows graphics',()=>{
-            try { return shot('initial').length>=640*350*4; } catch {return false;}
+        await until('Windows graphics',async()=>{
+            return (await shot('initial')).length>=640*350*4;
         });
-        function frame(name) {
-            try {
-                const b=shot(name);
-                if (b.length===54+640*480*4)
-                    return (x,y)=>b.readUInt32LE(54+4*(640*y+x)) & 0xffffff;
-            } catch { screen(); }
+        async function frame(name) {
+            const b=await shot(name);
+            if (b.length===54+640*480*4)
+                return (x,y)=>b.readUInt32LE(54+4*(640*y+x)) & 0xffffff;
             return ()=>null;
         }
-        await until('Program Manager',()=>{
-            const rgb=frame('desktop');
+        await until('Program Manager',async()=>{
+            const rgb=await frame('desktop');
             return mini ? rgb(68,48)===0 && rgb(150,57)===0x0000a8
                         : rgb(64,48)===0 && rgb(150,57)===0xa4c8f0;
         },60000);
@@ -161,28 +175,28 @@ export default async function ({ c, logs, boot, mode, version, editor, addon }) 
         // guest paint at focus boundaries before sending the next batch.
         const click=(x,y)=>input('--mouse',-1000,-1000,0,40,x,y,0,40,0,0,1,40,0,0,0,0);
         const run=async(name)=>{
-            click(90,79);
-            await until('File menu',()=>{
-                const rgb=frame(name+'menu');
+            await click(90,79);
+            await until('File menu',async()=>{
+                const rgb=await frame(name+'menu');
                 return mini ? rgb(88,100)===0xa8 : rgb(210,109)>=0xfcfcfc;
             });
-            tap(19,82);
-            await until('Run dialog',()=>{
-                const rgb=frame(name+'dialog');
+            await tap(19,82);
+            await until('Run dialog',async()=>{
+                const rgb=await frame(name+'dialog');
                 return mini ? rgb(300,160)===0 : rgb(310,112)===0xa4c8f0;
             });
             if (name==='TASK.BAT' && version!=='31') return type('\\'+name);
-            type('\\'+name,false);
+            await type('\\'+name,false);
             // ExitWindows or a 3.1 DOS box can remove the window before Enter-up.
             // The OK button acts on release, so the complete click is delivered.
-            if (version==='30') click(232,188);
-            else if (version==='31') click(423,144);
-            else click(465,152);
+            if (version==='30') await click(232,188);
+            else if (version==='31') await click(423,144);
+            else await click(465,152);
         };
         if (mode==='3') {
             await run('TASK.BAT');
-            await until('DOS box returned',()=>{
-                const rgb=frame('task');
+            await until('DOS box returned',async()=>{
+                const rgb=await frame('task');
                 return fs.existsSync(at('BOX.TXT')) && rgb(64,48)===0 && rgb(150,57)===0xa4c8f0;
             },60000);
         }

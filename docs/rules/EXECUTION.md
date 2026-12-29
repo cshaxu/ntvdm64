@@ -234,6 +234,17 @@ case and stop once answered. An owner stop cancels optional work immediately.
 Keep mandatory delivery gates, their assertions and required repetitions intact.
 Reuse eligible receipts under the rules below.
 
+## Scratch cleanup before S closure
+
+Account for the S's own paths under the configured temporary root, including
+exploratory runs outside delivery slots. After all consumers exit, remove
+disposable copies, probes and intermediate outputs using verified ownership.
+Recheck the paths and record remaining counts, reasons and release conditions
+in the S evidence. Preserve active or rollback inputs, reusable fixtures,
+required receipts and explicitly retained investigations. Do not create an
+archive of disposable files or infer ownership from a directory name.
+A clean Git status alone cannot establish scratch cleanup.
+
 ## Clean worktree after every P commit
 
 Every P commit must leave the entire worktree clean, including test,

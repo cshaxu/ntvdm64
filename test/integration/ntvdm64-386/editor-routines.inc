@@ -41,18 +41,6 @@ ret
 ; A prior File/Run DOS box affects the next WINOLDAP cascade. Size both
 ; windows before the editors start so the full 25 rows are addressable.
 size_editor:
-; A PIF window can exist before COMMAND has run its startup command.
-mov ax,ready_a-data
-cmp word [which-data],title_a-data
-je .wait_shell
-mov ax,ready_b-data
-.wait_shell:
-call editor_receipt
-api 2,60
-cmp ax,[active-data]
-je .resize
-call activate_prompt
-.resize:
 push word [active-data]
 push word 8
 push word 8
@@ -60,7 +48,7 @@ push word 624
 push word 368
 push word 1
 api 2,56                        ; MoveWindow
-jmp settle
+jmp activate_prompt             ; confirm focus after resizing
 %endif
 %if EDITOR_CHECK_SCREEN
 ; Wait for the real COMMAND.COM to resume the batch before typing EXIT.
@@ -213,9 +201,6 @@ type_events:
 %if EDITOR_FRONTEND_KEYS && EDITOR_CHECK_SCREEN && !EDITOR_BOOT9X
 ; NTCON has acknowledged the edge. Yield once before sending the next.
 %define EDGE_YIELD wait_reply
-; Keep menu keys and shortcuts on the individual dispatch path.
-cmp word [si+2],0
-je .individual
 ; Two four-key packets still fit the DOS keyboard queue if COMMAND
 ; is resuming after /K. Yield after acceptance even on a fast reply.
 .next:

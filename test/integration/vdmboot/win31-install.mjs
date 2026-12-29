@@ -28,67 +28,66 @@ export async function install({command,screen,send,shot,tap,taps,input,type,unti
     send('\r');
 
     // Identify the 640x480 Setup dialog by its top-left frame, title and body.
-    const dialog = (name,x,y,check=()=>true,ms) => until(name,()=>{
-        let b;
-        try { b=shot(name); } catch { return false; }
+    const dialog = (name,x,y,check=()=>true,ms) => until(name,async()=>{
+        const b=await shot(name);
         if (b.length!==54+640*480*4) return false;
         const rgb=(a,d)=>b.readUInt32LE(54+4*(640*d+a))&0xffffff;
         return rgb(x,y)===0 && rgb(x+35,y+11)===0xa4c8f0 && rgb(x+35,y+34)===0xffffff && check(rgb);
     },ms);
     const enter=()=>tap(28,13);
     await dialog('name',133,chinese?61:74,undefined,90000);
-    type('TEST');
+    await type('TEST');
     await dialog('confirm',79,99);
-    enter();
+    await enter();
     // Install all components, no printer and no search for third-party applications.
     const boxes=(color)=>rgb=>[246,292,322].every(y=>rgb(134,y)===color);
     await dialog('options',35,59,boxes(0));
-    taps([57,32],[15,9],[57,32],[15,9],[57,32]);
+    await taps([57,32],[15,9],[57,32],[15,9],[57,32]);
     await dialog('options-cleared',35,59,boxes(0xffffff));
-    enter();
+    await enter();
     // A cold directory mount rebuilds the FAT. Let SETUP configure a normal
     // paging file instead of binding a permanent swap file to physical sectors.
     await dialog('virtual-memory',119,64);
-    taps([15,9],[28,13]);
+    await taps([15,9],[28,13]);
     await dialog('change',119,64,rgb=>rgb(206,296)===0 && rgb(407,400)===0xa4c8f0);
     if (chinese) { // No Alt+T accelerator in this edition. Back-tab from Size.
-        input('--key',42,16,1,1,15,9,1,1,15,9,0,1,42,16,0,0);
-    } else tap(20,84,true);
+        await input('--key',42,16,1,1,15,9,1,1,15,9,0,1,42,16,0,0);
+    } else await tap(20,84,true);
     await dialog('type',119,64,rgb=>rgb(211,300)===0xa4c8f0);
-    tap(80,40);
+    await tap(80,40);
     await dialog('choices',119,64,rgb=>rgb(216,322)===0xa4c8f0);
-    tap(80,40);
-    enter();
+    await tap(80,40);
+    await enter();
     await dialog('temporary',chinese?157:135,172);
-    enter();
+    await enter();
     if (chinese) {
         // Accept the new boot configuration inside the disposable DOS tree.
         await dialog('config',55,86,undefined,160000);
-        enter();
+        await enter();
         await dialog('configured',115,132);
-        enter();
+        await enter();
         // Program Manager has the same top-left pixels. Require the Skip
         // button and Setup backdrop before sending its mnemonic.
         await dialog('tutorial',73,90,rgb=>rgb(414,179)===0 && rgb(50,100)===0x0000cb);
-        tap(31,83,true);
+        await tap(31,83,true);
         await dialog('return-to-dos',103,57);
-        tap(15,9);
+        await tap(15,9);
         await dialog('dos-selected',103,57,rgb=>rgb(365,280)===0);
-        enter();
+        await enter();
     } else {
         // Save suggested changes separately. Keep the original boot environment.
         await dialog('config',92,98,undefined,160000);
-        taps([80,40],[80,40]);
+        await taps([80,40],[80,40]);
         await dialog('save-later',92,98,rgb=>rgb(138,256)===0);
-        enter();
+        await enter();
         await dialog('autoexec',140,106,rgb=>rgb(298,192)===0);
-        enter();
+        await enter();
         await dialog('configsys',140,106,rgb=>rgb(298,192)===0xffffff);
-        enter();
+        await enter();
         await dialog('tutorial',103,101);
-        tap(31,83,true);
+        await tap(31,83,true);
         await dialog('return-to-dos',129,86);
-        enter();
+        await enter();
     }
     await shutdown('C:\\WINDOWS>');
 }
