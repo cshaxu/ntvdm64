@@ -74,8 +74,8 @@ async function bootEditors(profile,stage,binary) {
         const args=profile.prompt(patch,n);
         // These PATCH receipts belong to the editor command. The earlier LFN
         // probe writes its own binary A.END/B.END on the guest C drive.
-        const invoke=profile.controller?'O:\\WINNT\\EDIT.'+(n==='A'?'EXE':'COM')+' %1':'%1 %2';
-        fs.writeFileSync(patch('E'+n+'.BAT'),'@echo '+invoke+'>'+n+'.RUN\r\n@'+invoke+'\r\n@echo CLOSED>'+n+'.END\r\n',{flag:'wx'});
+        if(!profile.controller)
+            fs.writeFileSync(patch('E'+n+'.BAT'),'@echo %1 %2>'+n+'.RUN\r\n@%1 %2\r\n@echo CLOSED>'+n+'.END\r\n',{flag:'wx'});
         execFileSync(addon('PIF.EXE'),['create',path.join(win,n+'.PIF'),'--title','Prompt probe '+n,
             '--program',shell,'--directory',patch(''),'--arguments',args,'--config','','--autoexec','',
             '--close-on-exit','--w386-flags','0x21002','--min-memory','128','--max-memory','640']);
@@ -215,6 +215,16 @@ async function play(disk,{observe,safePowerOff}) {
         return pid;
     }
     const deadline=performance.now()+timeout+15000;
+    // Read the guest's sequenced request on publication, with a timer for
+    // partial writes and filesystems that coalesce directory notifications.
+    let wake;
+    function waitRequest(){
+        return new Promise(resolve=>{
+            const timer=setTimeout(ready,100);
+            function ready(){clearTimeout(timer);wake=undefined;resolve();}
+            wake=ready;
+        });
+    }
     async function dispatch(send,capture=snapshot,readFrame) {
         last??=performance.now();
         while(!done&&performance.now()<deadline) {
@@ -291,7 +301,7 @@ async function play(disk,{observe,safePowerOff}) {
                 if(!observe)frontend=findFrontend();
                 if(frontend)await capture('stall-'+sequence).catch(error=>fs.writeFileSync(log('stall-'+sequence+'.txt'),error.message));
             }
-            if(!done) await delay(20);
+            if(!done) await (observe?waitRequest():delay(20));
         }
         assert(done,'Owned editor observer deadline');
         const completion=await pending;
@@ -304,6 +314,9 @@ async function play(disk,{observe,safePowerOff}) {
     }
     try {
         if(!observe)return await dispatch();
+        fs.watch(patch(''),{signal:controller.signal},(_,name)=>{
+            if(!name||name.toUpperCase()==='MREQ.BIN')wake?.();
+        });
         await observe({logs:out('runtime'),observer,stage,getDesktop:desktop,done:()=>done,
             exercise(pid,...args){frontend=pid;return dispatch(...args);}});
     } finally {

@@ -33,6 +33,8 @@ export function installation(v, tree, { sourceRuntime, observer, release, bootDi
     function inputs() {
         const files = [
             win3Archive(v), win3Archive('32'), observer,
+            ...(v === '30' ? [path.join(import.meta.dirname,'../tools/win-path/verify-relocation.mjs'),
+                ...['WINPATH','PIF','GRP','LNK','REG'].map(n => path.join(release,n+'.EXE'))] : []),
             ...['console-live-snapshot.exe','mouse-tools/surface.exe','mouse-tools/probe.exe',
                 'mouse-tools/mouse-hook.dll'].map(n => path.join(tools, n)),
             ...['IO.SYS','MSDOS.SYS','COMMAND.COM'].map(n => path.join(bootDisk('dos622'), n)),
@@ -40,7 +42,7 @@ export function installation(v, tree, { sourceRuntime, observer, release, bootDi
                 'HASH.EXE','INI.EXE','SZDD.EXE'].map(n => path.join(release, n)),
             path.join(repo, 'assets/test/END.COM'),
             ...['APPLY.CMD','UNAPPLY.CMD'].map(n => path.join(repo, 'tools/win3x-setup', n)),
-            ...['installation.mjs','verify-win3.mjs','verify-media.mjs','win3-desktop.mjs',
+            ...['installation.mjs','verify-win3.mjs','verify-media.mjs','win3-observer.mjs',
                 'w' + v + '.mjs','../observation/window-input.mjs','../observation/test-input-event.mjs',
                 '../observation/runtime-package.mjs', '../tools/setup/media-inventory.mjs',
                 '../../support/fixture-process.mjs', '../../support/integration-process.mjs', ...(v === '30' ? [] : ['win31-install.mjs'])]

@@ -50,37 +50,42 @@ function unchanged(drive, files) {
         assert.equal(hashFile(path.join(drive, file)), hash, 'Guest system file changed ' + file);
 }
 
-// The version receipt is produced on an original unconfigured boot for
-// 5.0 and 7.x. Carry the mounted volume into the configured EXEC session.
-async function firstBoot(dir, logs, observe, label) {
-    const small = label === 'C330';
-    const boot = ['VDMBOOT.COM', dir];
-    const config = path.join(dir, 'CONFIG.SYS');
+// One normal session per kernel. The compact NEC disk and packed IO.SYS
+// get a true remount. DOS 6.22 reboots its ordinary disk during ownership.
+const expectedVersion = {
+    C330: 'MS-DOS Version 3.30', C500: '5.00', C622: 'MS-DOS Version 6.22',
+    C700: '4.00.950', C710: '4.10.1998'
+};
+
+async function commandSession(dir, label, peer, pathArgs, observe) {
+    const compact = label === 'C330';
+    const packed = label === 'C710';
     const auto = path.join(dir, 'AUTOEXEC.BAT');
-    const check = ['ver >C:\\VER.TXT', 'C:\\CHECK.COM', 'if errorlevel 1 goto done',
-        'echo PASSED>C:\\DONE.TXT', ':done'];
-    if (small) {
+    const boot = ['VDMBOOT.COM', dir];
+    const check = compact ? ['C:\\CHECK.COM', 'if errorlevel 1 goto fail'] : [];
+    if (compact) {
         stageCom(dir, 'CHECK.COM');
-        write(config, 'FILES=16\r\nBUFFERS=8\r\nLASTDRIVE=Z\r\n');
+        write(path.join(dir, 'CONFIG.SYS'), 'FILES=16\r\nBUFFERS=8\r\nLASTDRIVE=Z\r\n');
     }
-    const commands = small ? check : ['ver >C:\\VER.TXT', 'echo ' + label + '>C:\\MARK.TXT'];
-    write(auto, batch(...commands, 'C:\\END.COM'));
-    await observe(label, boot, 0);
-    const ver = read(path.join(dir, 'VER.TXT'));
-    if (small) {
-        assert.equal(ver, 'MS-DOS Version 3.30');
-        assert.equal(read(path.join(dir, 'DONE.TXT')), 'PASSED');
-        for (const file of ['VER.TXT', 'DONE.TXT'])
-            fs.renameSync(path.join(dir, file), path.join(logs, label + '-' + file));
-        return check;
+    if (compact || packed) {
+        // Keep a real default startup with no CONFIG.SYS on a packed disk.
+        write(auto, batch('ver >C:\\BASE.TXT', ...check, 'echo ' + label + '>C:\\MARK.TXT',
+            ':fail', 'C:\\END.COM'));
+        await observe(label + '-mount', boot, 0);
+        assert(read(path.join(dir, 'BASE.TXT')).includes(expectedVersion[label]));
+        assert.equal(read(path.join(dir, 'MARK.TXT')), label);
+        fs.unlinkSync(auto);
     }
-    assert(ver.includes({ C500: '5.00', C700: '4.00.950', C710: '4.10.1998' }[label]), ver);
-    assert.equal(read(path.join(dir, 'MARK.TXT')), label);
-    assert(!fs.existsSync(path.join(dir, 'READ.TXT')));
-    return ['type C:\\MARK.TXT >C:\\READ.TXT'];
+    const start = peer ? ['cd ' + peer, 'type ' + peer[0] + ':GO.TXT >C:\\ACK.TXT'] : [];
+    write(auto, batch(...start, 'ver >C:\\VER.TXT', ...check,
+        ...(!compact && !packed ? ['echo ' + label + '>C:\\MARK.TXT'] : []),
+        'type C:\\MARK.TXT >C:\\READ.TXT', 'path C:\\BIN', 'RUNME.BAT', ':fail', 'C:\\END.COM'));
+    write(path.join(dir, 'RUNME.BAT'), batch('P64' + pathArgs,
+        'if errorlevel 24 goto fail', 'if not errorlevel 23 goto fail',
+        'echo PASSED>C:\\BATCH.TXT', 'C:\\NATIVE.COM', 'C:\\PROBE.COM', ':fail', 'C:\\END.COM'));
 }
 
-async function native(cwd, logs, observe, [version, label, files], peer) {
+async function userSession(cwd, logs, observe, [version, label, files], peer) {
     const name = peer ? 'peer' : 'native-' + label;
     const dir = path.join(cwd, 'N' + label.slice(1));
     const receipt = path.join(cwd, label + '.TXT');
@@ -89,9 +94,6 @@ async function native(cwd, logs, observe, [version, label, files], peer) {
         : (peer ? DosRoot : Dos330Root);
     prepareDrive(root, dir, files);
     try {
-        // The 6.22 peer must read through the redirector before any EXEC.
-        const prelude = peer ? ['cd ' + peer, 'type ' + peer[0] + ':GO.TXT >C:\\ACK.TXT']
-            : shell ? [] : await firstBoot(dir, logs, observe, label);
         const sibling = path.join(cwd, 'D' + label.slice(1));
         fs.mkdirSync(path.join(sibling, 'SUB'), { recursive: true });
         write(path.join(sibling, 'DATA.TXT'), label);
@@ -111,17 +113,11 @@ async function native(cwd, logs, observe, [version, label, files], peer) {
             expected.push(id + '|bits=' + bits + '|arg=two words|hook=1');
             return ' ' + receipt + ' ' + id + ' ' + code + ' "two words"';
         }
-        if (label !== 'C330') {
+        if (shell) stageCom(dir, 'KERNEL8.COM');
+        else await commandSession(dir, label, peer, args('path', 64, 23), observe);
+        if (label !== 'C330')
             write(path.join(dir, 'CONFIG.SYS'), (peer ? quick622 : '') + 'LASTDRIVE=Z\r\nFILES=16\r\nBUFFERS=10\r\n'
                 + (shell ? 'SHELL=C:\\KERNEL8.COM\r\n' : ''));
-        }
-        if (shell) stageCom(dir, 'KERNEL8.COM');
-        else {
-            fs.writeFileSync(path.join(dir, 'AUTOEXEC.BAT'), batch(...prelude, 'path C:\\BIN', 'RUNME.BAT'));
-            write(path.join(dir, 'RUNME.BAT'), batch('P64' + args('path', 64, 23),
-                'if errorlevel 24 goto probe', 'if errorlevel 23 echo PASSED>C:\\BATCH.TXT',
-                ':probe', 'C:\\NATIVE.COM RETURN', 'C:\\PROBE.COM', 'C:\\END.COM'));
-        }
         const tails = Buffer.alloc(512);
         [args('first', 32, 37), args('discard', 64, 44), '', args('last', 64, 92)].forEach((tail, index) => {
             assert(tail.length <= 126);
@@ -148,17 +144,14 @@ async function native(cwd, logs, observe, [version, label, files], peer) {
             [20,24,28,32].map(offset => status.readInt32LE(offset)));
         assert.deepEqual(status.subarray(0,20), Buffer.from([0,0, 37,0, 0,0, 0,0, 0,0, 11,0, 0,0, 0,0, 92,0, 0,0]), name);
         assert.deepEqual(read(receipt).split(/\r?\n/), expected, name);
-        if (!shell) assert.equal(read(path.join(dir, 'BATCH.TXT')), 'PASSED');
         if (shell) {
-            const identity = Buffer.from([8, 0, 1, 0, 3]);
-            assert.deepEqual(fs.readFileSync(path.join(dir, 'BOOT1.BIN')), identity);
-            assert(!fs.existsSync(path.join(dir, 'BOOT2.BIN')));
-            await observe('redirect-' + label, ['VDMBOOT.COM', dir], 0);
-            assert.deepEqual(fs.readFileSync(path.join(dir, 'BOOT2.BIN')), identity);
-        } else if (label === 'C330') {
-            assert.equal(read(path.join(dir, 'VER.TXT')), 'MS-DOS Version 3.30');
-            assert.equal(read(path.join(dir, 'DONE.TXT')), 'PASSED');
-        } else if (!peer) assert.equal(read(path.join(dir, 'READ.TXT')), label);
+            assert.deepEqual(fs.readFileSync(path.join(dir, 'VERSION.BIN')), Buffer.from([8, 0, 1, 0, 3]));
+        } else {
+            assert(read(path.join(dir, 'VER.TXT')).includes(expectedVersion[label]), name);
+            assert.equal(read(path.join(dir, 'MARK.TXT')), label);
+            assert.equal(read(path.join(dir, 'READ.TXT')), label);
+            assert.equal(read(path.join(dir, 'BATCH.TXT')), 'PASSED');
+        }
         checkRedirect(dir, sibling, label, shell, logs);
         unchanged(dir, files);
     } catch (error) {
@@ -216,13 +209,19 @@ async function heldBoot(name, logs, drive, observe, during, payload) {
     // DOS owns C while mounted. Release it through a distinct redirected file.
     const prelude = payload ? [...payload, 'cd ' + path.dirname(go), 'if errorlevel 1 goto fail']
         : ['C:\\CHECK.COM', 'if errorlevel 1 goto fail'];
+    const finish = payload ? [
+        'if exist C:\\KEPT\\SAVE.BIN goto read', 'md C:\\TEMP',
+        'copy /b C:\\SEED.BIN C:\\TEMP\\WORK.BIN', 'C:\\MOVE.COM', 'goto fail',
+        ':read', 'C:\\MOVE.COM READ', 'copy /b C:\\KEPT\\SAVE.BIN C:\\RESULT.BIN',
+        'del C:\\KEPT\\SAVE.BIN', 'rd C:\\KEPT', 'C:\\MOVE.COM SETUP'
+    ] : ['C:\\END.COM'];
     fs.writeFileSync(path.join(drive, 'AUTOEXEC.BAT'), batch(...prelude,
         'echo READY>C:\\READY.TXT',
-        'C:\\CHECK.COM ' + go, 'if not exist ' + go + ' goto fail', 'type ' + (payload ? go[0] + ':GO.TXT' : go) + ' >C:\\ACK.TXT', 'C:\\END.COM', ':fail', 'C:\\ABORT.COM'));
+        'C:\\CHECK.COM ' + go, 'if not exist ' + go + ' goto fail', 'type ' + (payload ? go[0] + ':GO.TXT' : go) + ' >C:\\ACK.TXT', ...finish, ':fail', 'C:\\ABORT.COM'));
     assert(!fs.existsSync(ready) && !fs.existsSync(ack) && !fs.existsSync(go));
     let finished = false;
     const failures = [];
-    const owner = observe(name, boot, 0).then(() => null, error => error).finally(() => { finished = true; });
+    const owner = observe(name, boot, payload ? 35 : 0).then(() => null, error => error).finally(() => { finished = true; });
     try {
         const deadline = Date.now() + 15000;
         while (!finished) {
@@ -241,8 +240,8 @@ async function heldBoot(name, logs, drive, observe, during, payload) {
     if (failures.length === 1) throw failures[0];
     if (failures.length) throw new AggregateError(failures, 'Concurrent boot failed');
     assert.equal(read(ack), name);
-    fs.renameSync(ack, path.join(logs, name + '-ack.txt'));
-    fs.renameSync(ready, path.join(logs, name + '-ready.txt'));
+    fs.copyFileSync(ack, path.join(logs, name + '-ack.txt'));
+    fs.copyFileSync(ready, path.join(logs, name + '-ready.txt'));
     fs.unlinkSync(go);
 }
 
@@ -299,7 +298,7 @@ async function verifyOwner(stage, bin, logs, drive, observe, payload) {
             await observe('contender', boot, 18);
             assert(worker.alive(), 'Contender displaced the owner');
             assert.equal(runtimeWorkerPid(observer, stage), pid);
-            await native(cwd, logs, observe, [null, 'C622', media], sub);
+            await userSession(cwd, logs, observe, [null, 'C622', media], sub);
             assert.equal(runtimeWorkerPid(observer, stage), pid);
         } finally { await worker.close(); }
     }, payload);
@@ -309,38 +308,21 @@ async function reopen(drive, logs, observe) {
     const go = path.join(path.dirname(drive), 'GO.TXT');
     const ack = path.join(drive, 'ACK.TXT');
     write(go, 'REOPEN\r\n');
-    await observe('second', ['VDMBOOT.COM', drive], 0);
+    await observe('cold-read-setup-reboot', ['VDMBOOT.COM', drive], 35);
     assert.equal(read(ack), 'REOPEN');
     fs.renameSync(ack, path.join(logs, 'reopen-ack.txt'));
     fs.renameSync(path.join(drive, 'READY.TXT'), path.join(logs, 'reopen-ready.txt'));
     fs.unlinkSync(go);
 }
 
-async function persist(drive, observe) {
+async function owner(stage, bin, cwd, drive, logs, observe) {
+    // The owner carries the same mounted volume across two real reboots.
+    // Between boots only the external redirected files may change.
     const data = Buffer.alloc(32768 + 777);
     for (let i = 0; i < data.length; ++i) data[i] = (i * 43 + (i >> 9)) & 255;
     write(path.join(drive, 'SEED.BIN'), data);
     stageCom(drive, 'MOVE.COM');
-    fs.writeFileSync(path.join(drive, 'AUTOEXEC.BAT'), batch(
-        'if exist C:\\KEPT\\SAVE.BIN goto read', 'md C:\\TEMP',
-        'copy /b C:\\SEED.BIN C:\\TEMP\\WORK.BIN', 'C:\\MOVE.COM', 'C:\\ABORT.COM',
-        ':read', 'C:\\MOVE.COM READ', 'copy /b C:\\KEPT\\SAVE.BIN C:\\RESULT.BIN',
-        'del C:\\KEPT\\SAVE.BIN', 'rd C:\\KEPT', 'C:\\MOVE.COM SETUP', 'C:\\ABORT.COM'));
-    const boot = ['VDMBOOT.COM', drive];
-    await observe('warm-reboot', boot, 35);
     const saved = path.join(drive, 'KEPT', 'SAVE.BIN');
-    assert(!fs.existsSync(path.join(drive, 'TEMP')));
-    assert.deepEqual(fs.readdirSync(path.dirname(saved)), ['SAVE.BIN']);
-    assert.deepEqual(fs.readFileSync(saved), data);
-    const stat = fs.statSync(saved);
-    assert.equal(stat.mode & 0o222, 0, 'Missing DOS read-only attribute');
-    assert.equal(stat.mtimeMs, new Date(2020, 0, 2, 12, 34, 56).getTime());
-    await observe('cold-read-setup-reboot', boot, 35);
-    assert.deepEqual(fs.readFileSync(path.join(drive, 'RESULT.BIN')), data);
-    assert(!fs.existsSync(path.dirname(saved)), 'Directory remained after RD');
-}
-
-async function owner(stage, bin, cwd, drive, logs, observe) {
     for (const name of ['QBASIC.EXE', 'QBASIC.HLP'])
         fs.copyFileSync(path.join(stage, name), path.join(drive, name), fs.constants.COPYFILE_EXCL);
     write(path.join(drive, 'QBTEST.IN'), 'XP-QBASIC-READ-WRITE\r\n');
@@ -364,7 +346,17 @@ async function owner(stage, bin, cwd, drive, logs, observe) {
         if (name === 'first') {
             await verifyOwner(stage, bin, logs, drive, observe, payload);
             assert.match(read(path.join(logs, name + '.txt.screen')), /XP-QBASIC-EXEC-OK/);
-        } else await reopen(drive, logs, observe);
+            assert(!fs.existsSync(path.join(drive, 'TEMP')));
+            assert.deepEqual(fs.readdirSync(path.dirname(saved)), ['SAVE.BIN']);
+            assert.deepEqual(fs.readFileSync(saved), data);
+            const stat = fs.statSync(saved);
+            assert.equal(stat.mode & 0o222, 0, 'Missing DOS read-only attribute');
+            assert.equal(stat.mtimeMs, new Date(2020, 0, 2, 12, 34, 56).getTime());
+        } else {
+            await reopen(drive, logs, observe);
+            assert.deepEqual(fs.readFileSync(path.join(drive, 'RESULT.BIN')), data);
+            assert(!fs.existsSync(path.dirname(saved)), 'Directory remained after RD');
+        }
         assert.equal(fs.readFileSync(path.join(drive, 'QBTEST.OUT'), 'ascii'), 'XP-QBASIC-READ-WRITE-OK\r\n');
         assert.equal(read(path.join(drive, 'VER.TXT')), 'MS-DOS Version 6.22');
         assert.equal(read(path.join(drive, 'DONE.TXT')), 'PASSED');
@@ -373,7 +365,7 @@ async function owner(stage, bin, cwd, drive, logs, observe) {
         assert(!fs.existsSync(path.join(cwd, 'PROBE')));
         assert(!fs.existsSync(path.join(drive, 'ALIAS.TXT')), 'DEM wrote into the mounted volume');
         for (const file of ['VER.TXT', 'DONE.TXT', 'DEM.TXT', 'BACK.TXT'])
-            fs.renameSync(path.join(drive, file), path.join(logs, name + '-' + file));
+            fs.copyFileSync(path.join(drive, file), path.join(logs, name + '-' + file));
         fs.unlinkSync(token);
     }
 }
@@ -457,7 +449,7 @@ await withEvidence('vdmboot', RunRoot, async logs => {
         for (const id of selected) {
             assert(dosJourneys.includes(id), 'Unknown VDMBOOT journey ' + id);
             if (versions.has(id)) {
-                await native(cwd, logs, observe, versions.get(id));
+                await userSession(cwd, logs, observe, versions.get(id));
                 continue;
             }
             const volume = path.join(cwd, 'C' + id.toUpperCase());
@@ -467,10 +459,9 @@ await withEvidence('vdmboot', RunRoot, async logs => {
             try {
                 switch (id) {
                 case 'policy': await admission(cwd, volume, bin, observe); break;
-                case 'owner': await owner(stage, bin, cwd, volume, logs, observe); break;
                 case 'recovery': await recovery(stage, bin, cwd, volume, logs, observe); break;
                 case '622':
-                    await persist(volume, observe);
+                    await owner(stage, bin, cwd, volume, logs, observe);
                     fs.writeFileSync(path.join(volume, 'AUTOEXEC.BAT'), batch('C:\\ABORT.COM'));
                     await observe('abort', ['VDMBOOT.COM', volume], 34);
                     stageCom(cwd, 'EXIT37.COM');

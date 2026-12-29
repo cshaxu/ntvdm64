@@ -3,6 +3,7 @@
 %if WIN_VERSION = 30
     %define W31_EXPECTED_VERSION 0x0300
     %define EDITOR_SELECT_MOUSE 1
+    %define EDITOR_BATCH 1
 %else
     %define EDITOR_SELECT_MOUSE 0
 %endif

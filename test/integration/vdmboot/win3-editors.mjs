@@ -8,7 +8,8 @@ import { bindInstall } from '../../../tools/build/stage-dos.mjs';
 import { requirePrivateDesktop } from '../observation/runtime-package.mjs';
 import { fileMenuState, guardProgramGroups } from '../ntvdm64-386/windowed-editor-frame.mjs';
 import { prepareEditorGrid } from '../ntvdm64-386/verify-win31-identity.mjs';
-import win3Desktop, { observeWin3 } from './win3-desktop.mjs';
+import win3Desktop from './win3-desktop.mjs';
+import { observeWin3 } from './win3-observer.mjs';
 import { editorFixture, runEditors } from '../ntvdm64-386/windowed-editors.mjs';
 
 const fixture=editorFixture(['30','31','32']);
@@ -23,10 +24,15 @@ function prepare({win,drivers}) {
 
 function prompt(patch,n) {
     for(const ext of ['RDY','RUN','END'])assert(!fs.existsSync(patch(n+'.'+ext)));
-    // Verify both VxDs in the first editor VM before declaring it ready.
+    // The first editor session also checks the installed VxDs.
     const probe=n==='A'?'@C:\\VX.COM\r\n@if not errorlevel 1 ver >C:\\BOX.TXT\r\n':'';
-    fs.writeFileSync(patch('R'+n+'.BAT'),probe+'@echo READY>'+n+'.RDY\r\n',{flag:'wx'});
-    return '/K R'+n+'.BAT';
+    // 3.1 and 3.2 require a ready foreground prompt before starting EDIT.
+    const batch=version==='30';
+    const command='O:\\WINNT\\EDIT.'+(n==='A'?'EXE ':'COM ')+(batch?n+'.TXT':'%1');
+    fs.writeFileSync(patch('E'+n+'.BAT'),(batch?probe:'')+'@echo '+command+'>'+n+'.RUN\r\n@'+command+
+        '\r\n@echo CLOSED>'+n+'.END\r\n'+(batch?'@exit\r\n':''),{flag:'wx'});
+    if(!batch)fs.writeFileSync(patch('R'+n+'.BAT'),probe+'@echo READY>'+n+'.RDY\r\n',{flag:'wx'});
+    return '/K '+(batch?'E':'R')+n+'.BAT';
 }
 
 async function menu({buttons,dx,dy,next,capture,send}) {
@@ -62,7 +68,7 @@ async function launch({c,dest,win,patch},play) {
     return {result:{observerExit}};
 }
 
-await runEditors({...fixture,prepare,launch,prompt,startup:{},shell:'C:\\COMMAND.COM',
+await runEditors({...fixture,prepare,launch,prompt,startup:version==='30'?{run:'C:\\CHECK.EXE'}:{},shell:'C:\\COMMAND.COM',
     controller:dest=>bindInstall(dest,'VM'+version+'.EXE'),menu:version==='30'&&menu,
     mciAudio:version==='31',audioSource:path.join(process.env.NTVDM_TEMP,'fixtures/vdmboot/audio31'),
     mouseCount:6,timeout:720000,paintTimeout:3000});

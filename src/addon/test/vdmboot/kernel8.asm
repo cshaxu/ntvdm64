@@ -1,5 +1,5 @@
-; DOS 8 has no usable batch interpreter here. Its test shell runs the
-; native program on first boot and the redirector on cold remount.
+; DOS 8 has no usable batch interpreter here. Run the same text
+; applications as the COMMAND versions under one real shell.
 cpu 386
 bits 16
 org 100h
@@ -20,11 +20,24 @@ org 100h
     xor dx,dx
     int 2fh
     mov [mode],dl
-    mov dx,first
-    mov ax,3d00h
+    mov dx,receipt
+    xor cx,cx
+    mov ah,5bh
     int 21h
-    jc create
+    jc fail
     mov bx,ax
+    mov cx,5
+    mov dx,version
+    mov ah,40h
+    int 21h
+    jc fail
+    cmp ax,cx
+    jne fail
+    xor cx,cx
+    xor dx,dx
+    mov ax,4200h
+    int 21h
+    jc fail
     mov cx,5
     mov dx,received
     mov ah,3fh
@@ -39,42 +52,31 @@ org 100h
     mov ah,3eh
     int 21h
     jc fail
-    mov dx,second
-    mov word [program],redirect
-create:
-    xor cx,cx
-    mov ah,5bh
-    int 21h
-    jc fail
-    mov bx,ax
-    mov cx,5
-    mov dx,version
-    mov ah,40h
-    int 21h
-    jc fail
-    cmp ax,cx
-    jne fail
-    mov ah,3eh
-    int 21h
-    jc fail
     mov ah,0dh
     int 21h
     mov [args+4],ds
     mov [args+8],ds
     mov [args+12],ds
-    mov dx,[program]
+    mov dx,native
     mov bx,args
     mov ax,4b00h
-    int 21h                     ; both children power off independently
+    int 21h
+    jc fail
+    mov ah,4dh
+    int 21h
+    test ax,ax
+    jnz fail
+    mov dx,redirect
+    mov bx,args
+    mov ax,4b00h
+    int 21h                     ; PROBE.COM powers off
 fail:
     int 18h
-first db 'C:\BOOT1.BIN',0
-second db 'C:\BOOT2.BIN',0
+receipt db 'C:\VERSION.BIN',0
 version dw 0
 vm dw 0
 mode db 0
 received times 5 db 0
-program dw native
 native db 'C:\NATIVE.COM',0
 redirect db 'C:\PROBE.COM',0
 args dw 0,tail,0,5ch,0,6ch,0

@@ -2,17 +2,16 @@ import assert from 'node:assert/strict';
 import { spawnSync } from '../../../support/integration-process.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
-import { scratchDirectory, shortScratch, cmdLine, fixtureOptions, freshEvidence, hashFile, repo } from '../../../support/fixture-process.mjs';
+import { withScratchDirectory, shortScratch, cmdLine, fixtureOptions, freshEvidence, hashFile, repo } from '../../../support/fixture-process.mjs';
 import { systemRoot, shellLinkFields, shellLinkPrefix } from '../../../support/addon-format-evidence.mjs';
 
 const [mode, ...arguments_] = process.argv.slice(2);
 const cases = new Map([
     ['link', { run: links, required: [] }],
     ['links9x', { run: links9x, required: ['Win95', 'Win98', 'WinMe'] }],
-    ['ini', { run: iniFiles, required: ['Grp'], optional: ['Version'] }],
     ['win30', { run: win30, required: ['Source'] }],
     ['multisz', { run: multisz, required: ['System'], optional: ['RootProof'] }],
-    ['registry', { run: shccRegistry, required: ['Regdat'] }],
+    ['registry', { run: shccRegistry, required: ['Source'] }],
     ['packages', { run: packages, required: ['Win31Fixture', 'Win95Source'], optional: ['Win30Fixture'] }]
 ]);
 const spec = cases.get(mode);
@@ -49,25 +48,19 @@ function snapshot(root) {
 
 function links() {
     const target = at('TEST.LNK');
-    tool('lnk', 'create', target, '--target', 'C:\\OTHER\\APP.EXE', '--directory', 'C:\\OLD\\DIR',
-        '--icon', 'C:\\OLDish\\ICON.ICO', '--description', 'preserve', '--arguments', 'argument');
+    tool('lnk', 'create', target, '--target', 'C:\\OTHER\\APP.EXE', '--directory', 'C:\\ÄLD\\DIR',
+        '--icon', 'C:\\ÄLDish\\ICON.ICO', '--description', 'preserve', '--arguments', 'argument');
     const before = read(target);
-    tool('winpath', 'relocate-file', target, 'C:\\OLD', 'D:\\NEW');
+    tool('winpath', 'relocate-file', target, 'C:\\äld', 'D:\\NEW');
     const shown = tool('lnk', 'show', target).toString('utf8').split(/\r?\n/);
     for (const field of ['TARGET=C:\\OTHER\\APP.EXE', 'DIRECTORY=D:\\NEW\\DIR',
-        'ICON=C:\\OLDish\\ICON.ICO', 'DESCRIPTION=preserve', 'ARGUMENTS=argument']) assert(shown.includes(field), field);
+        'ICON=C:\\ÄLDish\\ICON.ICO', 'DESCRIPTION=preserve', 'ARGUMENTS=argument']) assert(shown.includes(field), field);
     assert.deepEqual(shellLinkPrefix(read(target)), shellLinkPrefix(before));
     const after = read(target);
     tool('winpath', 'relocate-file', target, 'Z:\\NOTFOUND', 'D:\\NEW');
     assert.deepEqual(read(target), after);
-
-    const accent = at('ACCENT.LNK');
-    tool('lnk', 'create', accent, '--target', 'C:\\OTHER\\APP.EXE', '--directory', 'C:\\ÄLD\\DIR');
-    tool('winpath', 'relocate-file', accent, 'C:\\äld', 'D:\\NEW');
-    assert(tool('lnk', 'show', accent).toString('utf8').split(/\r?\n/).includes('DIRECTORY=D:\\NEW\\DIR'));
     console.log('PASS LNK independent fields, Unicode case, prefix boundary, target structure and no-op identity');
 }
-
 
 function links9x() {
     const show = file => shellLinkFields(tool('lnk', 'show', file, '--codepage', '936'));
@@ -107,57 +100,33 @@ function links9x() {
     fs.writeFileSync(at('result.json'), JSON.stringify({ passed: true, distinct, originals }) + '\n');
 }
 
-function iniFiles() {
-    const root = scratchDirectory('reloc', shortScratch);
-    try {
-        relocateIniFiles(root);
-        fs.writeFileSync(at('result.json'), JSON.stringify({ version: options.Version ?? '31', passed: true }) + '\n', { flag: 'wx' });
-    } finally {
-        assert.equal(fs.realpathSync(root), root, 'Relocation scratch path changed');
-        fs.rmSync(root, { recursive: true });
-    }
+function programGroup(file) {
+    const system = '; keep C:\\OLD\\comment !%&\r\n[s]\n  file = "C:\\OLD\\program.exe"  ; keep C:\\OLD\\comment\n' +
+        'file=C:\\OLDish\\unchanged\n;file=C:\\OLD\\disabled.exe\nend=no-newline';
+    fs.writeFileSync(file('SYSTEM.INI'), system);
+    tool('pif', 'create', file('TEST.PIF'), '--title', 'Test', '--program', 'C:\\OLD\\TEST.EXE', '--directory', 'C:\\OLD',
+        '--arguments', '', '--config', 'C:\\OLD\\CONFIG.NT', '--autoexec', 'C:\\OLD\\AUTOEXEC.NT');
+    fs.copyFileSync(path.join(options.Source, 'MAIN.GRP'), file('MAIN.GRP'));
+    tool('grp', 'set', file('MAIN.GRP'), 1, 'program', '"C:\\OLD\\CONTROL.EXE" /x C:\\OLDish');
+    return system;
 }
 
-function relocateIniFiles(out) {
-    // The old PIF fields cannot store arbitrary paths under the evidence directory.
-    const at = name => path.join(out, name);
-    const version = options.Version ?? '31';
-    assert(['30', '31', '32'].includes(version), 'Expected a supported 3.x version');
-    const sources = new Map([
-        ['PROGMAN.INI', Buffer.from('[Groups]\r\nGroup1=C:\\OLD\\marker.bin\r\n')],
-        ['SYSTEM.INI', Buffer.from('; keep C:\\OLD\\comment !%&\r\n[s]\n  file = "C:\\OLD\\program.exe"  ; keep C:\\OLD\\comment\n' +
-            'file=C:\\OLDish\\unchanged\n;file=C:\\OLD\\disabled.exe\nend=no-newline')],
-        ['marker.bin', Buffer.from('not a group or executable')]
-    ]);
-    for (const [name, data] of sources) fs.writeFileSync(at(name), data);
-    tool('pif', 'create', at('TEST.PIF'), '--title', 'Test', '--program', 'C:\\OLD\\TEST.EXE', '--directory', 'C:\\OLD',
-        '--arguments', '', '--config', 'C:\\OLD\\CONFIG.NT', '--autoexec', 'C:\\OLD\\AUTOEXEC.NT');
-    fs.copyFileSync(options.Grp, at('MAIN.GRP'));
-    tool('grp', 'set', at('MAIN.GRP'), 1, 'program', '"C:\\OLD\\CONTROL.EXE" /x C:\\OLDish');
-    sources.set('TEST.PIF', read(at('TEST.PIF')));
-    sources.set('MAIN.GRP', read(at('MAIN.GRP')));
+function verifyProgramGroup(root, file, system) {
+    assert.equal(read(file('PROGMAN.INI')).toString(), '[Groups]\r\nGroup1=' + root + '\\marker.bin\r\n');
+    const expected = system.replace('"C:\\OLD\\program.exe"', () => '"' + root + '\\program.exe"')
+        .replace(';file=C:\\OLD\\disabled.exe', () => ';file=' + root + '\\disabled.exe');
+    assert.equal(read(file('SYSTEM.INI')).toString(), expected);
+    assert.equal(tool('grp', 'get', file('MAIN.GRP'), 1, 'program').toString().trim(), '"' + root + '\\CONTROL.EXE" /x C:\\OLDish');
+    const pif = tool('pif', 'show', file('TEST.PIF')).toString().split(/\r?\n/);
+    assert(pif.includes('PROGRAM=' + root + '\\TEST.EXE') && pif.includes('CONFIG=' + root + '\\CONFIG.NT'));
 
-    tool('winpath', 'apply', version, out, '--codepage', 1252);
-    assert.equal(read(at('PROGMAN.INI')).toString(), sources.get('PROGMAN.INI').toString().replace('C:\\OLD', () => out));
-    const system = sources.get('SYSTEM.INI').toString().replace('"C:\\OLD\\program.exe"', () => '"' + out + '\\program.exe"')
-        .replace(';file=C:\\OLD\\disabled.exe', () => ';file=' + out + '\\disabled.exe');
-    assert.equal(read(at('SYSTEM.INI')).toString(), system);
-    assert.equal(tool('grp', 'get', at('MAIN.GRP'), 1, 'program').toString().trim(), '"' + out + '\\CONTROL.EXE" /x C:\\OLDish');
-    const pif = tool('pif', 'show', at('TEST.PIF')).toString().split(/\r?\n/);
-    assert(pif.includes('PROGRAM=' + out + '\\TEST.EXE') && pif.includes('CONFIG=' + out + '\\CONFIG.NT'));
-
-    const journal = at('.WINPATH/JOURNAL');
-    const live = Object.fromEntries([...sources.keys()].map(name => [name, hashFile(at(name))]));
+    const journal = file('.WINPATH/JOURNAL');
+    const live = snapshot(root);
     const saved = read(journal);
     fs.writeFileSync(journal, saved.subarray(0, -1));
-    execute(path.join(binaries, 'winpath.exe'), ['undo', version, out], { exit: 1 });
-    for (const [name, hash] of Object.entries(live)) assert.equal(hashFile(at(name)), hash);
+    execute(path.join(binaries, 'winpath.exe'), ['undo', '31', root], { exit: 1 });
     fs.writeFileSync(journal, saved);
-    tool('winpath', 'undo', version, out, '--codepage', 1252);
-    for (const [name, data] of sources) assert.deepEqual(read(at(name)), data);
-    assert(!fs.existsSync(at('.WINPATH')));
-    console.log('PASS WINPATH ' + version + ' INI occurrences, comments, mixed endings, link fields and exact undo');
-    console.log('PASS truncated journal rejection and input preservation');
+    assert.deepEqual(snapshot(root), live);
 }
 
 function win30() {
@@ -166,6 +135,8 @@ function win30() {
     tool('winpath', 'apply', '30', out, '--codepage', 1252);
     assert(fs.statSync(at('.WINPATH/JOURNAL')).isFile());
     assert(read(at('PROGMAN.INI')).includes(Buffer.from(out, 'ascii')));
+    execute(path.join(binaries, 'winpath.exe'), ['undo', '31', out], { succeeds: false });
+    assert(fs.statSync(at('.WINPATH/JOURNAL')).isFile());
     tool('winpath', 'undo', '30', out);
     assert.deepEqual(snapshot(out), before);
     assert(!fs.existsSync(at('.WINPATH')));
@@ -224,61 +195,56 @@ function multisz() {
     console.log('PASS Win95 registered-root discovery is read-only and rejects a missing hive');
 }
 
-function shccRegistry() {
-    const reg = path.join(binaries, 'reg.exe');
-    const source = path.resolve(options.Regdat);
-    const samples = new Map();
-    for (const version of ['30', '31', '32', 'cp932', 'cp936']) {
-        const dbcs = version.startsWith('cp');
-        const codepage = dbcs ? Number(version.slice(2)) : 1252;
-        const args = ['--codepage', codepage];
-        const mode = dbcs ? (codepage === 932 ? '31' : '32') : version;
-        const root = at(dbcs ? version : 'w' + version);
-        const file = name => path.join(root, name);
-        const hive = file('REG.DAT'), changes = file('changes.txt');
-        const seed = Buffer.concat([Buffer.from('C:\\'), codepage === 932 ? Buffer.from('8141', 'hex') :
-            codepage === 936 ? Buffer.from('d6d0cec4', 'hex') : Buffer.from('OLD')]);
-        const marker = codepage === 932 ? Buffer.from('815c', 'hex') : Buffer.from('marker');
-        const markerName = (codepage === 932 ? new TextDecoder('shift_jis').decode(marker) : marker.toString()) + '.bin';
-        fs.mkdirSync(root);
-        fs.writeFileSync(file(markerName), 'marker');
-        fs.writeFileSync(file('PROGMAN.INI'), Buffer.concat([Buffer.from('[Groups]\r\nGroup1='), seed,
-            Buffer.from('\\'), marker, Buffer.from('.bin\r\n')]));
-        if (codepage === 1252) fs.writeFileSync(file('SYSTEM.INI'), '[boot]\r\nshell=C:\\OLD\\TEST.EXE\r\n');
-        if (codepage === 936) {
-            const old = tool('winpath', 'discover', '32', root, ...args);
-            assert.deepEqual(old.toString('latin1').trimEnd(), 'OLD_ROOT=' + seed.toString('latin1'));
-        }
+async function shccRegistry() {
+    const source = path.join(options.Source, 'REG.DAT');
+    const digest = hashFile(source);
+    // One migration per encoding. The installed 3.0 tree separately exercises version 30.
+    // Keep the destination short enough for the PIF fields in the 3.1 profile.
+    for (const [version, codepage] of [['31', 1252], ['31', 932], ['32', 936]])
+        await withScratchDirectory('reloc', root => migrate(root, version, codepage, source), shortScratch);
+    assert.equal(hashFile(source), digest);
+}
 
-        // Only the input sample is shared. Check every row of each migrated hive below.
-        if (!samples.has(codepage))
-            samples.set(codepage, readRegistryRows(reg, source, codepage === 932 ? 2 : 1, true, args));
-        const selected = samples.get(codepage);
-        assert.equal(selected.length, codepage === 932 ? 2 : 1, 'Missing source values');
-        const suffix = dbcs ? '\\RUN.EXE' : '\\PROGRAM.EXE /x';
-        const values = [Buffer.concat([seed, Buffer.from(suffix)])];
-        if (codepage === 932) values.push(Buffer.concat([Buffer.from('C:\\'), Buffer.from('8161', 'hex'), Buffer.from('\\KEEP.EXE')]));
-        const lines = selected.map((row, i) => ['SET', row[1], row[2], row[2], row[5], values[i].toString('hex')].join('\t'));
-        fs.writeFileSync(changes, ['HIVE\t' + hashFile(source).toLowerCase(), ...lines].join('\n') + '\n', 'ascii');
-        tool('reg', 'batch', source, hive, changes, ...args);
-        fs.unlinkSync(changes);
-        const before = snapshot(root);
-        tool('winpath', 'apply', mode, root, ...args);
-        const updated = readRegistryRows(reg, hive, 256, false, args);
-        selected.forEach((row, i) => {
-            const matches = updated.filter(item => item[3] === row[3] && item[4] === row[4]);
-            assert.equal(matches.length, 1);
-            assert.deepEqual(Buffer.from(matches[0][5], 'hex'), i ? values[i] : Buffer.from(root + suffix, 'ascii'));
-        });
-        if (version === '30') {
-            execute(path.join(binaries, 'winpath.exe'), ['undo', '31', root], { succeeds: false });
-            assert(fs.statSync(file('.WINPATH/JOURNAL')).isFile());
-        }
-        tool('winpath', 'undo', mode, root);
-        assert.deepEqual(snapshot(root), before);
-        assert(!fs.existsSync(file('.WINPATH')));
-        console.log('PASS WINPATH ' + version + ' SHCC relocation and exact undo');
+function migrate(root, mode, codepage, source) {
+    const reg = path.join(binaries, 'reg.exe');
+    const args = ['--codepage', codepage];
+    const file = name => path.join(root, name);
+    const hive = file('REG.DAT'), changes = file('changes.txt');
+    const seed = Buffer.concat([Buffer.from('C:\\'), codepage === 932 ? Buffer.from('8141', 'hex') :
+        codepage === 936 ? Buffer.from('d6d0cec4', 'hex') : Buffer.from('OLD')]);
+    const marker = codepage === 932 ? Buffer.from('815c', 'hex') : Buffer.from('marker');
+    const markerName = (codepage === 932 ? new TextDecoder('shift_jis').decode(marker) : marker.toString()) + '.bin';
+    fs.writeFileSync(file(markerName), 'marker');
+    fs.writeFileSync(file('PROGMAN.INI'), Buffer.concat([Buffer.from('[Groups]\r\nGroup1='), seed,
+        Buffer.from('\\'), marker, Buffer.from('.bin\r\n')]));
+    const system = codepage === 1252 && programGroup(file);
+    if (codepage === 936) {
+        const old = tool('winpath', 'discover', '32', root, ...args);
+        assert.deepEqual(old.toString('latin1').trimEnd(), 'OLD_ROOT=' + seed.toString('latin1'));
     }
+
+    const selected = readRegistryRows(reg, source, codepage === 932 ? 2 : 1, true, args);
+    assert.equal(selected.length, codepage === 932 ? 2 : 1, 'Missing source values');
+    const suffix = codepage !== 1252 ? '\\RUN.EXE' : '\\PROGRAM.EXE /x';
+    const values = [Buffer.concat([seed, Buffer.from(suffix)])];
+    if (codepage === 932) values.push(Buffer.concat([Buffer.from('C:\\'), Buffer.from('8161', 'hex'), Buffer.from('\\KEEP.EXE')]));
+    const lines = selected.map((row, i) => ['SET', row[1], row[2], row[2], row[5], values[i].toString('hex')].join('\t'));
+    fs.writeFileSync(changes, ['HIVE\t' + hashFile(source).toLowerCase(), ...lines].join('\n') + '\n', 'ascii');
+    tool('reg', 'batch', source, hive, changes, ...args);
+    fs.unlinkSync(changes);
+    const before = snapshot(root);
+    tool('winpath', 'apply', mode, root, ...args);
+    const updated = readRegistryRows(reg, hive, 256, false, args);
+    selected.forEach((row, i) => {
+        const matches = updated.filter(item => item[3] === row[3] && item[4] === row[4]);
+        assert.equal(matches.length, 1);
+        assert.deepEqual(Buffer.from(matches[0][5], 'hex'), i ? values[i] : Buffer.from(root + suffix, 'ascii'));
+    });
+    if (system) verifyProgramGroup(root, file, system);
+    tool('winpath', 'undo', mode, root, ...(system ? args : []));
+    assert.deepEqual(snapshot(root), before);
+    assert(!fs.existsSync(file('.WINPATH')));
+    console.log('PASS WINPATH ' + mode + ' CP' + codepage + ' relocation and exact undo');
 }
 
 function packages() {
@@ -347,4 +313,4 @@ function packages() {
     }
 }
 
-spec.run();
+await spec.run();

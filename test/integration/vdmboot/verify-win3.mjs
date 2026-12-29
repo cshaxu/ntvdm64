@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { prepareWin3Media } from './verify-media.mjs';
 import { verifyWin31Profiles } from '../multitask/verify-win31-profile-witness.mjs';
-import { observeWin3 } from './win3-desktop.mjs';
+import { observeWin3 } from './win3-observer.mjs';
 import { fixtureOptions, hashFile, repo, runOwned, withEvidence } from '../../support/fixture-process.mjs';
 import { withPhysicalRuntimeStage, requirePrivateDesktop } from '../observation/runtime-package.mjs';
 
@@ -49,7 +49,7 @@ await withEvidence('win3', RunRoot, async logs => {
             // ownership of the original installation to this run's consumers.
             if (!Installed) fs.renameSync(c,path.join(logs,'installed'));
             else if (Version === '31' && Mode === 's')
-                await verifyWin31Profiles({c, logs, boot, addon, installed: Installed});
+                await verifyWin31Profiles({c, logs, addon});
         } catch (error) {
             fs.cpSync(c,path.join(logs,'C'),{recursive:true});
             throw error;

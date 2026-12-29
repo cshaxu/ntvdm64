@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
 
-const { Profile, OutputRoot, MediaRoot, InstalledRoot } = fixtureOptions(['Profile', 'OutputRoot'], ['MediaRoot', 'InstalledRoot']);
+const { Profile, OutputRoot, MediaRoot } = fixtureOptions(['Profile', 'OutputRoot'], ['MediaRoot']);
 const out = freshEvidence('OutputRoot', ['--output-root', OutputRoot]);
 const bin = path.join(repo, 'assets/release');
 const tool = name => path.join(bin, name + '.EXE');
@@ -40,21 +40,16 @@ try {
         await run(Profile, 'integration/vdmboot/verify-media.mjs',
             ['--media-root', MediaRoot], '--run-root');
     } else {
-        assert(!MediaRoot && ['medium', 'win9x'].includes(Profile));
-        const medium = Profile === 'medium';
-        const system = medium ? path.join(InstalledRoot, 'WINDOWS') : path.join(process.env.NTVDM_TEMP, 'fixtures/vdmboot/95/WINDOWS');
-        const inputs = medium ? ['REG.DAT'] : ['SYSTEM.DAT', 'USER.DAT'];
+        assert(!MediaRoot && Profile === 'win9x');
+        const system = path.join(process.env.NTVDM_TEMP, 'fixtures/vdmboot/95/WINDOWS');
+        const inputs = ['SYSTEM.DAT', 'USER.DAT'];
         const original = inputs.map(file => hashFile(path.join(system, file)));
         for (const file of inputs) fs.copyFileSync(path.join(system, file), path.join(out, file));
         const hive = path.join(out, inputs[0]);
-        if (medium) {
-            await relocate('registry', '--regdat', hive);
-        } else {
-            await reg('space', '--system', hive);
-            const proof = await reg('batch', '--win95', out);
-            await relocate('multisz', '--system', hive, '--root-proof', JSON.stringify(proof));
-            await reg('malformed', '--system', hive);
-        }
+        await reg('space', '--system', hive);
+        const proof = await reg('batch', '--win95', out);
+        await relocate('multisz', '--system', hive, '--root-proof', JSON.stringify(proof));
+        await reg('malformed', '--system', hive);
         assert.deepEqual(inputs.map(file => hashFile(path.join(system, file))), original);
     }
 } finally {

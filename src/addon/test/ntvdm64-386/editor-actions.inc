@@ -2,6 +2,7 @@
 %define FIRST_DOS_BEFORE_SECOND 0
 %endif
 %macro exit_prompt 0
+%ifndef EDITOR_BATCH
 %if EDITOR_WIN95_FILES
 call exit_sample                ; 1/5 COMMAND resumed the batch
 %endif
@@ -9,6 +10,7 @@ mov si,events_exit-data
 call type_events
 %if EDITOR_WIN95_FILES
 call exit_sample                ; 3/7 frontend accepted Enter
+%endif
 %endif
 call wait_gone
 %if EDITOR_WIN95_FILES
@@ -143,6 +145,19 @@ call find_prompt
 phase prompts_ready
 %endif
 %endif
+%ifdef EDITOR_BATCH
+; Enter the two real /K sessions in turn. Each batch launches its own
+; editor; readiness comes from the RUN record and the first painted frame.
+%macro open_editor 1
+mov word [which-data],title_%1-data
+call target_prompt
+call size_editor
+mov ax,start_%1-data
+call editor_receipt
+%endmacro
+open_editor a
+open_editor b
+%else
 ; WIN.INI load starts these applications minimized. Open both before waiting
 ; for DOS input readiness, rather than depending on background scheduling.
 %if FIRST_DOS_BEFORE_SECOND
@@ -296,6 +311,9 @@ call wait_editors
 %elif !EDITOR_CHECK_SCREEN
 call production_wait
 %endif
+%endif
+%endif
+%if !DOSONLY
 %if SAVE_WITNESS
 mov word [which-data],title_a-data
 call target_prompt

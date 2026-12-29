@@ -9,7 +9,7 @@ import { writeJson } from '../../support/fixture-process.mjs';
 
 export function register(context) {
     const { setupGate: gate, prepareTask, join, node, integration, sourceArgs, report, wants, start, ms, desktop, release, bootDisk, sourceRuntime, observerArgs, WindowObserver } = context;
-    const { editors, relocate, addonProfile } = bootTools(context, 'win3');
+    const { editors, relocate } = bootTools(context, 'win3');
     // One producer per selected system. Readers always operate on private copies.
     const editorsSelected = ['30', '31', '32']
         .filter(v => wants('win' + v + '-vdmboot-windowed-editors'))
@@ -35,6 +35,7 @@ export function register(context) {
                     ...sourceArgs, '--boot-root', release, '--version', v,
                     '--dos-root', bootDisk('dos622'), '--run-root', installLog(v)
                 ], { timeout: 600000 });
+                if (v === '30') await relocate('win30', '--source', path.join(installLog(v),'installed','WINDOWS'));
                 assert.equal(image.inputs(), inputs, 'Setup inputs changed during installation');
             }
             const digest = image.seal(inputs, reused);
@@ -77,11 +78,9 @@ export function register(context) {
     if (wants('patch-relocation')) {
         relocation.push(
             prepareTask('L4', 'relocate-link', () => relocate('link')),
-            prepareTask('L4', 'relocate-win30', () => relocate('win30', '--source',
-                path.join(installed('30'), 'WINDOWS')), [install('30')]),
-            prepareTask('L4', 'relocate-win31', () => addonProfile('medium', installed('31')), [install('31')]),
-            prepareTask('L4', 'relocate-ini', () => relocate('ini', '--grp',
-                path.join(installed('31'), 'WINDOWS', 'MAIN.GRP')), [install('31')])
+            install('30'),
+            prepareTask('L4', 'relocate-registry', () => relocate('registry', '--source',
+                path.join(installed('31'), 'WINDOWS')), [install('31')])
         );
     }
     return join([

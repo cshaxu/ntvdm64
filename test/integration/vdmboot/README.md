@@ -11,9 +11,10 @@ original files from the [DBT58 sample](../../../docs/etc/evidence/t518-s1.md)
 by SHA-256. Supply IO.SYS, MSDOS.SYS and COMMAND.COM separately.
 It writes configuration, probes and results only in owned copies.
 The suite leases an isolated stage per journey from the common queue.
-The six kernel versions, owner, policy and recovery run independently.
+The six kernel versions, policy and recovery run independently. The
+6.22 peer provides the regular session while its sibling holds a disk.
 The NEC DOS 3.30 case must boot and reopen its own directory, write
-its version and pass the disk probe twice. Both systems check INT 13h
+its version and pass the disk probe twice. DOS 3.30 and 6.22 check INT 13h
 geometry, disk capacity, a nine-sector read across the resident transfer
 page, the BPB and FAT signature, and DOS-reported cluster and free space.
 The following session and redirected-drive checks run on 6.22.
@@ -35,12 +36,12 @@ ABORT.COM invokes INT 19h without a warm-start marker and must return 34.
 DEM must refuse checks and writes under the mounted host directory while
 still allowing access to its siblings.
 
-The 6.22 persistence case creates a subdirectory, copies 33,545 bytes
+The 6.22 owner creates a subdirectory, copies 33,545 bytes
 across a cluster boundary, renames the file, sets its local DOS timestamp
 and read-only attribute, and renames the populated directory. The probe
 resets DOS buffers and requests a warm reboot through INT 19h with
 0040:0072h set to 1234h. The caller requires status 35 and checks the
-host file after exit. A fresh launch, with no host edits between boots,
+host file after exit. A fresh launch, with no host edits to that volume,
 must read the metadata, clear the read-only attribute, copy the bytes back
 and delete the file and directory, then issue the setup keyboard reboot
 request (35). Both a power-off (0) and a warm-start
@@ -61,18 +62,20 @@ recovery checks.
 
 Supply both DOS media roots for the full six-version run.
 The family cases use the original v5.0, v7.00.950, v7.10.1998 and
-v8.00.3000 media. Each version
-uses the three SHA-256 pinned files under its own extras/baselines/targets
-in a fresh drive. All four require two zero exits, readback on cold boot
-and unchanged system files. The first three require the matching VER
-and a unique marker on an unconfigured first boot. The configured
-second boot reads that marker before the EXEC and redirector checks.
+v8.00.3000 media. Each uses the three SHA-256 pinned files under its own
+extras/baselines/targets in a fresh drive. Each regular session must
+identify the kernel, write and read a file, run native programs, verify
+redirection, exit with zero and leave system files unchanged. Real cold
+remounts cover all VDMFAT boot layouts. NEC 3.30 uses the compact disk,
+6.22 the ordinary disk, and 7.10 the packed kernel with no CONFIG.SYS
+on its initial boot. DOS 5.00 shares the 6.22 layout. DOS 7.00 and 8.00
+share the packed layout. Their readbacks run within the regular session.
 
-DOS 8 OAK uses the original CONFIG.SYS SHELL=
-facility starts KERNEL8.COM instead of COMMAND.COM. It checks DOS 8.00,
-VM 1 and execution mode 3, writes a binary receipt and reads it after
-cold boot. That shell executes NATIVE.COM on first boot and PROBE.COM
-on remount. The unmodified interpreter requests a restart in that mode.
+DOS 8 OAK uses CONFIG.SYS SHELL= to start KERNEL8.COM in place of
+COMMAND.COM. It records DOS 8.00, VM 1 and execution mode 3, seeks to
+the beginning and checks all five bytes. It runs NATIVE.COM, checks
+the exit code and runs PROBE.COM. The original COMMAND requests a
+restart in that mode.
 This case cannot certify the shell, AUTOEXEC.BAT, or Windows Me.
 
 Each original kernel runs PROBE.COM from src/addon/test/vdmboot/probe.asm.
@@ -125,7 +128,13 @@ SETUP runs in a fresh DOS 6.22
 FAT tree. The installed copy runs without KIT. Each incompatible mode
 gets its own cold copy. Standard and enhanced modes cover all three
 versions. Real mode covers 3.0 and Mini VGA covers 3.1. The enhanced
-desktop session also runs the dual editor controller below.
+desktop session also runs the dual editor controller below. The installed
+3.0 tree must pass whole-directory migration and exact undo before reuse.
+3.1 standard mode returns to the same DOS shell for three further Windows
+launches. Empty-profile writes and both DDE launches have separate
+directories, flags, group files and exit receipts. Version 3.0 starts
+both editors via /K. The later versions need an active command prompt
+before the keyboard starts each editor.
 
 ## Windows 9x runtime
 

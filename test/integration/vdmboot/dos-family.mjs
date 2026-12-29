@@ -28,5 +28,5 @@ export const familyMedia = [
 
 export const dosJourneys = [
     ...['330', '622', ...familyMedia.map(([, label]) => label.slice(1))].sort(),
-    'owner', 'recovery', 'policy'
+    'recovery', 'policy'
 ];

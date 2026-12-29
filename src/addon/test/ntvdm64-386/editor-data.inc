@@ -62,10 +62,12 @@ title_b: dw 0
 launch_a: db W31_EDITOR_DEST,'\PATCH\A.PIF',0
 %endif
 %if EDITOR_CHECK_SCREEN
+%ifndef EDITOR_BATCH
 prefix_a dw 0x1245,0x1e41,0x3920,0     ; EA and EB are real DOS editor batches
 prefix_b dw 0x1245,0x3042,0x3920,0
 ready_a db W31_EDITOR_DEST,'\PATCH\A.RDY',0
 ready_b db W31_EDITOR_DEST,'\PATCH\B.RDY',0
+%endif
 start_a db W31_EDITOR_DEST,'\PATCH\A.RUN',0
 start_b db W31_EDITOR_DEST,'\PATCH\B.RUN',0
 return_a db W31_EDITOR_DEST,'\PATCH\A.END',0
