@@ -42,7 +42,17 @@ ret
 size_editor:
 push word [active-data]
 push word 8
+%ifdef WIN_VERSION
+; The first document row must not match the other VM during a repaint.
+mov ax,8
+cmp word [which-data],title_a-data
+je .place
+mov ax,64
+.place:
+push ax
+%else
 push word 8
+%endif
 push word 624
 push word 368
 push word 1

@@ -77,7 +77,7 @@ export async function verifyEditorFullscreen({ probeRoot, frontend, desktop, pre
     }
     async function frame(kind,suffix,pattern,timeout=10000) {
         const base=prefix+'-'+suffix, until=performance.now()+timeout;
-        let caf=false, last='no frame';
+        let cai=false, last='no frame', pause=readFrame?16:50;
         do {
             const result=readFrame?await readFrame(base+'.txt'):
                 await invoke(probe,[frontend,desktop,'--frame',base+'.txt'],base+'.stdout',true);
@@ -86,12 +86,13 @@ export async function verifyEditorFullscreen({ probeRoot, frontend, desktop, pre
                 last=text.split(/\r?\n/).filter(row=>row.trim()).slice(-2).join(' ').slice(-200);
                 if(text.startsWith(kind)&&(!pattern||pattern.test(text))) return text;
             }
-            if(result===71 && kind==='text' && !caf) {
+            if(result===71 && kind==='text' && !cai) {
                 await key(23,73,1,3,true);
                 await key(23,73,0,0,true);
-                caf=true;
+                cai=true;
             }
-            await delay(50);
+            await delay(pause);
+            pause=Math.min(50,pause*2);
         } while(performance.now()<until);
         await captureFailure(base);
         assert.fail('Expected '+kind+' frame at '+suffix+' last '+last);
@@ -153,7 +154,8 @@ export async function verifyEditorFullscreen({ probeRoot, frontend, desktop, pre
             // modes until Escape has returned control to the document.
             const resumed=await frame('text','dismiss'+round,/Enter=Display Menu|Press ALT to activate menus/i);
             if(/Enter=Display Menu/i.test(resumed)) await tap(1,escape);
-            const document=await frame('text','resumed'+round,/Press ALT to activate menus/i);
+            const document=/Press ALT to activate menus/i.test(resumed) ? resumed :
+                await frame('text','resumed'+round,/Press ALT to activate menus/i);
             assert.match(document,seed);
         } else if(seed)await frame('text','resumed'+round,seed);
         await chord();

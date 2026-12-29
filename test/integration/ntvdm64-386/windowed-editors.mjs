@@ -106,7 +106,9 @@ async function bootEditors(profile,stage,binary) {
     }
 }
 
-async function checkFrame(frames,buttons,dx,dy,paintTimeout,capture,log) {
+async function checkFrame(frames,buttons,dx,dy,paintTimeout,capture,log,win3) {
+    if(win3 && buttons===0x3002)
+        assert(dy-frames[0].y>=32,'Editor documents must occupy distinct scan lines');
     assert.equal(buttons,0x3000+frames.length,'Out-of-order display checkpoint');
     const label=['native-before','native-after','dos-before','dos-after'][frames.length];
     const frame={x:dx,y:dy}, until=performance.now()+paintTimeout;
@@ -122,7 +124,7 @@ async function checkFrame(frames,buttons,dx,dy,paintTimeout,capture,log) {
         if(performance.now()>=until){
             assert.fail('Missing editor paint at '+label+' at '+dx+','+dy+' in '+frame.file+' '+reason);
         }
-        await delay(80);
+        await delay(win3 && sample<2 ? 24 : 80);
     }
     frames.push(frame);
     writeJson(log('frames.json'),frames);
@@ -268,7 +270,7 @@ async function play(disk,{observe,safePowerOff}) {
                 }else if(menu && (buttons===0x3005 || buttons===0x3006)){
                     await menu({buttons,dx,dy,next,capture,send});
                 }else if(buttons>=0x3000&&buttons<=0x3003){
-                    await checkFrame(frames,buttons,dx,dy,disk.paintTimeout,capture,log);
+                    await checkFrame(frames,buttons,dx,dy,disk.paintTimeout,capture,log,!!observe);
                 } else if(buttons&0x4000){
                     const keys=keyEdges(request,batch,dx,dy,buttons);
                     await send('--key',...keys);
