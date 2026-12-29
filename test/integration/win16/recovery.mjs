@@ -9,7 +9,7 @@ import { pinTestProcess, stopTestPackageProcess } from '../observation/pinned-te
 
 // Call while the first desktop is still live, before its normal game actions.
 // The disposable instance uses that observer's PID, never the user's instance.
-export async function recoverDesktop({cwd, bin, observer, tool, out, env, session}) {
+export async function recoverDesktop({cwd, bin, observer, tool, out, env, session, monitor, survivor}) {
     const started = performance.now();
     const instance = session.pid;
     assert(instance > 0 && instance !== process.pid);
@@ -82,11 +82,18 @@ export async function recoverDesktop({cwd, bin, observer, tool, out, env, sessio
         assert.fail('Missing owned live subtree for ' + client.report);
     }
 
+    async function manage(id, command) {
+        const capture = {};
+        const result = await runOwned(monitor, [command, '--id=' + id], {...options, capture, timeout: 10000});
+        assert.equal(result.exit, 0, command + ' ' + capture.stderr + capture.stdout);
+        return capture.stdout;
+    }
+
     async function drive(client, worker, restart) {
         const desktop = 'NTVDMConsoleTest-' + client.pid;
         const id = String(worker.pid);
         const result = restart
-            ? await runOwned(tool('wow-multi-dialog.exe'), [id, 'winmine', report('dialog'), '1', desktop],
+            ? await runOwned(tool('wow-multi-dialog.exe'), [id, 'winmine', report('dialog'), '1', desktop, '--keep-open'],
                 {...options, stdout: report('menu'), timeout: 60000})
             : await runOwned(tool('wow-mine-host.exe'), [id, desktop, out('loss-board'), '0', '--ready-only'],
                 {...options, stdout: report('ready'), timeout: 12000});
@@ -104,6 +111,15 @@ export async function recoverDesktop({cwd, bin, observer, tool, out, env, sessio
         const [live] = await Promise.all([tree(wow, true), drive(wow, initial.worker, false)]);
         assert.deepEqual(live.worker, initial.worker);
         assert.deepEqual(live.service, initial.service);
+        const mixed = JSON.parse(await manage(instance, '--tree-json'));
+        const primary = JSON.parse(await manage(survivor, '--tree-json'));
+        for (const {pid} of [live.worker, live.carrier]) {
+            assert(mixed.some(row => row.category === 2 && row.pid === pid), JSON.stringify(mixed));
+            assert(!primary.some(row => row.pid === pid));
+        }
+        assert(primary.some(row => row.category === 2 && row.pid === session.worker));
+        assert(!mixed.some(row => row.pid === session.worker));
+        assert(mixed.some(row => row.category === 3 && /winmine/i.test(row.image)), JSON.stringify(mixed));
         for (const [name, row] of Object.entries(live))
             held.push(await pinTestProcess(observer, row.pid, row.image, report('pin-' + name)));
         assert(!wow.ended && !native.ended && held.every(pin => pin.alive()));
@@ -123,6 +139,7 @@ export async function recoverDesktop({cwd, bin, observer, tool, out, env, sessio
         const fresh = await tree(next, false);
         assert.notEqual(fresh.worker.pid, session.worker);
         await drive(next, fresh.worker, true);
+        assert.match(await manage(instance, '--close-wow-task'), /accepted selected live node close/);
         await returned(next, 0);
         console.log('WOW recovery', JSON.stringify({service: live.service.pid, worker: live.worker.pid,
             restarted: fresh.worker.pid, survivor: session.worker, lossMs: elapsed, ms: Math.round(performance.now() - started)}));

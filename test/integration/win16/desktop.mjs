@@ -10,7 +10,7 @@ import { withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
 
 // The suite process owns the L1 launcher ID. Its live parent supplies
 // a distinct ID for this in-process coordinator; the stage checks it before use.
-export async function runDesktop(lease, PackageRoot, observer, WindowObserver, OutputRoot) {
+export async function runDesktop(lease, PackageRoot, observer, WindowObserver, monitor, OutputRoot) {
     const instance = process.ppid;
     const root = freshEvidence('OutputRoot', ['--output-root', OutputRoot]);
     const out = file => path.join(root, file);
@@ -40,34 +40,25 @@ export async function runDesktop(lease, PackageRoot, observer, WindowObserver, O
         assert.equal(read('lifetime.txt').match(match)?.length, 1, 'Expected one retirement in the live worker');
     }
 
-    const recovered = Promise.withResolvers();
-    let finished;
-    await lease(() => {
-        finished = play();
-        return Promise.race([finished, recovered.promise]);
-    }, 'win16-recovery', 3);
-    await finished;
-
-    function play() {
-        return withPhysicalRuntimeStage(PackageRoot, observer, async (cwd, bin) => {
+    // One survivor plus the two clients affected by service loss. Exercise
+    // the survivor during that loss, then prove the same board still works.
+    await lease(() => withPhysicalRuntimeStage(PackageRoot, observer, async (cwd, bin) => {
             const env = { ...process.env, ...privateDesktop, TEMP: cwd, TMP: cwd,
                 PATH: bin + ';' + path.join(process.env.SystemRoot, 'System32'), MVDM_WOW_WINDOW_TRACE_PATH: out('lifetime.txt') };
             const target = path.join(cwd, 'WINMINE.EXE');
             await withMineObserver(observer, cwd, bin, out('launcher.txt'), {env, target, instance, timeout: 90000}, async session => {
-                await recoverDesktop({cwd, bin, observer, tool, out, env, session});
-                recovered.resolve();
-                await lease(async () => {
-                    const pid = String(session.worker), desktop = session.desktop, id = String(instance);
-                    async function probe(name, exe, args) {
-                        const start = performance.now();
-                        const result = await runOwned(exe, args, {cwd, env, stdout: out(name), timeout: 60000});
-                        const body = read(name);
-                        assert.equal(result.exit, 0, name + ' failed: ' + body.trim().replace(/\s+/g, ' ').slice(-410));
-                        const owner = body.match(/^(?:Solitaire ready pid|WRITE worker)=(\d+)/m)?.[1] ?? pid;
-                        console.log(name, 'worker', owner, 'ms', Math.round(performance.now() - start));
-                        return body;
-                    }
+                const pid = String(session.worker), desktop = session.desktop, id = String(instance);
+                async function probe(name, exe, args) {
+                    const start = performance.now();
+                    const result = await runOwned(exe, args, {cwd, env, stdout: out(name), timeout: 60000});
+                    const body = read(name);
+                    assert.equal(result.exit, 0, name + ' failed: ' + body.trim().replace(/\s+/g, ' ').slice(-410));
+                    const owner = body.match(/^(?:Solitaire ready pid|WRITE worker)=(\d+)/m)?.[1] ?? pid;
+                    console.log(name, 'worker', owner, 'ms', Math.round(performance.now() - start));
+                    return body;
+                }
 
+                async function interact() {
                     await probe('menu.log', tool('wow-multi-dialog.exe'), [pid, 'winmine', out('custom.txt'), '1', desktop, '--keep-open']);
                     assert.equal(read('custom.txt').match(/^PASS menu dialog and parent recovery$/gm)?.length, 1);
                     const windows = await probe('windows.txt', fs.realpathSync(WindowObserver), [pid, desktop]);
@@ -82,13 +73,17 @@ export async function runDesktop(lease, PackageRoot, observer, WindowObserver, O
                     assert.equal(sol.match(/^Solitaire ready pid=(\d+)/m)[1], pid);
                     assert.match(sol, /PASS SOL Options command, modal dialog, close and parent recovery/);
                     assert.match(sol, /PASS SOL stock draw, Deal cleared nonempty waste/);
-                    const game = await probe('mine.log', tool('wow-mine-host.exe'), [pid, desktop, out('mine'), '0',
-                        path.join(bin, 'run16.exe'), path.join(cwd, 'tests', sibling), id]);
-                    assert.match(game, /PASS flag changed cell\+counter, F2 restored covered cell, left click changed cell/);
-                    await session.launcherExited();
-                    checkRetirement(path.join(cwd, 'tests', 'CDLPROBE.BIN'), pid);
-                }, 'win16-interaction');
+                }
+                const results = await Promise.allSettled([
+                    recoverDesktop({cwd, bin, observer, tool, out, env, session, monitor, survivor: instance}),
+                    interact()
+                ]);
+                for (const result of results) if (result.status === 'rejected') throw result.reason;
+                const game = await probe('mine.log', tool('wow-mine-host.exe'), [pid, desktop, out('mine'), '0',
+                    path.join(bin, 'run16.exe'), path.join(cwd, 'tests', sibling), id]);
+                assert.match(game, /PASS flag changed cell\+counter, F2 restored covered cell, left click changed cell/);
+                await session.launcherExited();
+                checkRetirement(path.join(cwd, 'tests', 'CDLPROBE.BIN'), pid);
             });
-        }, {instance, testFiles: [out(sibling)], retireOwnedUsers: true});
-    }
+        }, {instance, testFiles: [out(sibling)], retireOwnedUsers: true}), 'win16-recovery', 3);
 }

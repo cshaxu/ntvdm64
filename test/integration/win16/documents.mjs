@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import '../../support/integration-desktop.mjs';
+import { privateDesktop } from '../../support/integration-process.mjs';
 import { cmdLine, hashFile, repo, runOwned } from '../../support/fixture-process.mjs';
 import { withMineObserver } from '../observation/wow-mine-session.mjs';
 
@@ -73,27 +74,39 @@ export async function documents({stage, bin, observer, out, tool, windows}) {
     assert.equal((await runOwned(process.env.ComSpec, ['/d', '/v:off', '/s', '/c', groups],
         { windowsVerbatimArguments: true, stdout: out('groups.txt') })).exit, 0);
 
+    async function menu(worker, mode, desktop = "-", keep = false) {
+        const report = out(mode + '.txt');
+        const args = [String(worker), mode, report, '1', desktop, ...(keep ? ['--keep-open'] : [])];
+        const result = await runOwned(tool('wow-multi-dialog.exe'), args,
+            { cwd: stage, env, stdout: report + '.out', timeout: 65000 });
+        const text = fs.readFileSync(report, 'utf8');
+        if (result.exit) {
+            const thread = text.match(/thread=(\d+)/)?.[1];
+            const stack = text.split('stalled-thread=' + thread + ' ')[1]?.split('stalled-thread=')[0];
+            const frames = stack?.match(/fault-module=\S+ .*?rva=\w+/g)?.slice(0, 9);
+            console.error('Error ' + mode, frames?.join(' ').replace(/base=.*?rva=/g, '+'));
+        }
+        assert.equal(result.exit, 0, mode + ' ' + text.split(/\r?\n/).filter(v => !v.includes('visible=0')).join(' ').slice(0, 440));
+        const hits = [...text.matchAll(/^PASS menu dialog and parent recovery\r?$/gm)];
+        assert.equal(hits.length, 1);
+        if (mode === 'calc-arithmetic') {
+            const half = text.search(/^PASS calculator 1\/2 = 0\.5\r?$/m);
+            assert(half >= 0 && half < hits[0].index);
+        }
+    }
+
+    // The shell owns its desktop. Exit before opening the document VM.
+    await withMineObserver(observer, stage, bin, out('progman-launcher.txt'),
+        {env: {...env, ...privateDesktop}, ownedJob: true,
+            target: file('PROGMAN.EXE'), timeout: 90000},
+        ({worker, desktop}) => menu(worker, 'progman', desktop));
+
     await withMineObserver(observer, stage, bin, out('calc-launcher.txt'),
         { env, inheritedDesktop: true, target: file('CALC.EXE'), timeout: 180000 }, async ({ worker, launcherExited }) => {
-        async function menu(mode, keep = false) {
-            const report = out(mode + '.txt');
-            const args = [String(worker), mode, report, '1', '-', ...(keep ? ['--keep-open'] : [])];
-            const result = await runOwned(tool('wow-multi-dialog.exe'), args,
-                { cwd: stage, env, stdout: report + '.out', timeout: 65000 });
-            const text = fs.readFileSync(report, 'utf8');
-            if (result.exit) console.error(mode, text.slice(0, 1500));
-            assert.equal(result.exit, 0, mode + ' ' + text.split(/\r?\n/).filter(v => !v.includes('visible=0')).join(' ').slice(0, 440));
-            const hits = [...text.matchAll(/^PASS menu dialog and parent recovery\r?$/gm)];
-            assert.equal(hits.length, 1);
-            if (mode === 'calc-arithmetic') {
-                const half = text.search(/^PASS calculator 1\/2 = 0\.5\r?$/m);
-                assert(half >= 0 && half < hits[0].index);
-            }
-        }
-        await menu('calc', true);
-        for (const stem of [...assembly, 'NOTEPAD', 'PROGMAN']) {
+        await menu(worker, 'calc', '-', true);
+        for (const stem of [...assembly, 'NOTEPAD']) {
             const begin = performance.now();
-            const interactive = stem === 'NOTEPAD' || stem === 'PROGMAN';
+            const interactive = stem === 'NOTEPAD';
             const launcher = path.join(bin, 'run16.exe');
             const receipt = out(stem + '.launch');
             const args = ['--wait', file(stem + '.EXE')];
@@ -103,7 +116,7 @@ export async function documents({stage, bin, observer, out, tool, windows}) {
                 { cwd: work, env, signal: stop.signal, stdout: out(stem + '.out'), stderr: out(stem + '.err'), timeout: 95000 });
             let launch;
             try {
-                [launch] = await Promise.all([job, interactive && menu(stem.toLowerCase())]);
+                [launch] = await Promise.all([job, interactive && menu(worker, 'notepad')]);
             } finally {
                 stop.abort();
                 await Promise.allSettled([job]);
@@ -113,7 +126,7 @@ export async function documents({stage, bin, observer, out, tool, windows}) {
             console.log(stem, 'ms', Math.round(performance.now() - begin));
         }
         await sharedIdle({cwd: stage, bin, env, out, tool, session: {worker}});
-        await menu('calc-arithmetic');
+        await menu(worker, 'calc-arithmetic');
         await launcherExited();
         checkDocuments(file, stage, trace, worker);
     });

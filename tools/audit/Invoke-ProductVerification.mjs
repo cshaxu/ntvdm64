@@ -192,6 +192,10 @@ async function prepareDelivery() {
     } else runner = await buildRunnerOptions();
     prepared('toolchains');
     const extra = [];
+    if (schedule.wants('win16-desktop')) extra.push(prepare(async () => {
+        const result = await buildUnitTargets('x64', 'monitor', ['monitor-rpc-test.exe'], report('prepare-management'));
+        assert.equal(result.exit, 0, 'Monitor client build failed');
+    }));
     if (!schedule.integrationOnly(...manifest.tiers.L3, ...manifest.tiers.L4, ...manifest.tiers.L2, ...manifest.tiers.L1)) extra.push(prepare(async () => {
         const begin = performance.now();
         await batch('tools/build/bootstrap.cmd', [], { env: await buildEnvironment('x64') });
@@ -546,7 +550,7 @@ try {
             await lease(() => runRecovery(runtime, binary, observer, out), 'dos-recovery');
         }, stage, { group: true });
         setupGate('win16-desktop', async lease => {
-            await runDesktop(lease, sourceRuntime, observer, WindowObserver, report('win16-desktop'));
+            await runDesktop(lease, sourceRuntime, observer, WindowObserver, insideBuild(options.MonitorRpc), report('win16-desktop'));
             await lease(() => node(integration + 'win16/interop.mjs', [
                 ...sourceArgs, '--output-root', report('win16-interop')
             ]), 'win16-interop');

@@ -50,9 +50,9 @@
       "condition": "Includes GetCursorPos/SetCursorPos/SendInput and explicitly selected shared interactive modes."
     },
     {
-      "scope": "verify-wow-clipboard-transfer.mjs --shared-clipboard and real delayed-rendering clipboard tests",
+      "scope": "Interactive clipboard transfers and delayed rendering outside the isolated suite",
       "requirements": ["input-desktop", "clipboard"],
-      "condition": "Private-desktop rejection/contract tests intentionally do not require Clipboard access."
+      "condition": "Never use the user clipboard in the suite. Live transfers require a separate window station."
     },
     {
       "scope": "Win16 media and audio_output_observer",
