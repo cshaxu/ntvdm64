@@ -2,10 +2,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 export function bootTools({ node, integration, sourceArgs, report, release, build, log }, script) {
-    function editors(gate, v, source, options) {
+    function editors(gate, v, source, options, args = []) {
         const name = 'win' + v + '-vdmboot-windowed-editors';
         const run = () => node(integration + script + '.mjs', [
-            ...sourceArgs, '--install-source', source, '--output-root', report(name), '--editor-version', v,
+            ...sourceArgs, '--install-source', source, '--output-root', report(name), '--editor-version', v, ...args,
             '--vdmboot-root', release, '--driver-image', path.join(release, 'MLTITASK.386'),
             '--instance-driver', path.join(release, 'INSIGNIA.386'),
             '--frontend-mouse-probe-root', path.join(build, '.ninja/fixtures-x64/mouse-tools')

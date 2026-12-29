@@ -4,9 +4,9 @@ import { dosJourneys } from '../vdmboot/dos-family.mjs';
 import { prepareImage } from './image.mjs';
 
 const systems = [
-    {version:'30', modes:['r-s'], migration:'win30'},
-    {version:'31', modes:['s'], migration:'registry'},
-    {version:'32', modes:['s']}
+    {version:'30', mode:'r-s', migration:'win30'},
+    {version:'31', mode:'s', migration:'registry'},
+    {version:'32', mode:'s'}
 ];
 
 export function register(context) {
@@ -19,18 +19,23 @@ export function register(context) {
     const task=(id,run,dependencies=[])=>prepareTask('L4',id,run,dependencies);
     // Declare all producers before expanding their readers. No cross-version barrier.
     const images=[];
-    for(const {version:v,modes:variants,migration} of systems) {
+    for(const {version:v,mode,migration} of systems) {
         const edit=wants('win'+v+'-vdmboot-windowed-editors');
         if(!edit && !modes && !(paths && migration)) continue;
         const guest=(id,...args)=>node('test/integration/l4/guest.mjs',[...sourceArgs,'--boot-root',release,
             '--version',v,'--run-root',report(id),...args],{timeout:600000});
         const image=prepareImage(context,v,guest,relocate);
         const dependency=prepareTask('L4','install-'+v,image.ensure,[],image.check);
-        images.push({v,variants,edit,guest,image,dependency,migration});
+        images.push({v,mode,edit,guest,image,dependency,migration});
     }
-    for(const {v,variants,edit,guest,image,dependency,migration} of images) {
-        if(edit) work.push(editors(gate,v,image.disk,{dependsOn:[dependency]}));
-        if(modes) for(const mode of variants) {
+    for(const {v,mode,edit,guest,image,dependency,migration} of images) {
+        // The short modes can return to DOS and start the enhanced desktop
+        // on the same disk. Profile/DDE own a separate Windows configuration.
+        const shared=edit && modes && v!=='31';
+        if(edit) work.push(editors(gate,v,image.disk,{dependsOn:[dependency]},
+            shared?['--prior-mode',mode]:[]));
+        if(shared) modes.push('win'+v+'-vdmboot-windowed-editors');
+        else if(modes) {
             const id='win'+v+'-'+mode;
             modes.push(task(id,()=>desktop.run(report('private-desktop.environment.txt'),
                 ()=>guest(id,'--installed',image.disk,'--mode',mode)),[dependency]));

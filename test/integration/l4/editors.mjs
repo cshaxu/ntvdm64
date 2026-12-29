@@ -3,27 +3,27 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { bindInstall } from '../../../tools/build/stage-dos.mjs';
-import { hashFile, repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
+import { repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
 import { prepareEditorGrid } from '../ntvdm64-386/verify-win31-identity.mjs';
 import { guardProgramGroups, fileMenuState } from '../ntvdm64-386/windowed-editor-frame.mjs';
 import { editorFixture, runEditors } from '../ntvdm64-386/windowed-editors.mjs';
 import { requirePrivateDesktop } from '../observation/runtime-package.mjs';
-import { prepareCheck, readReady, runCheck } from './modes.mjs';
+import { checkDrivers } from './setup.mjs';
+import { modes, prepareCheck, readReady, runCheck } from './modes.mjs';
 import { observeWin3 } from './observer.mjs';
 import { verifyPixels } from './pixels.mjs';
 
-const suite = editorFixture(['30', '31', '32']);
+const suite = editorFixture(['30', '31', '32'], ['PriorMode']);
 const { version, log, out, observer } = suite;
 const auto = version === '30', multimedia = version === '31';
 const exclusive = fs.constants.COPYFILE_EXCL;
 const create = (file, lines) => fs.writeFileSync(file, [...lines, ''].join('\r\n'), { flag: 'wx' });
 
-function prepare({ c, win, drivers, patch, InstallSource }) {
+function prepare({ c, win, addon, patch, InstallSource }) {
     requirePrivateDesktop(observer, log('desktop-environment.txt'));
     guardProgramGroups(win);
     assert(!fs.existsSync(path.join(InstallSource, 'KIT')));
-    for (const [name, original] of drivers)
-        assert.equal(hashFile(path.join(win, 'SYSTEM', name)), hashFile(original), name);
+    checkDrivers(win, addon);
     for (const file of [patch('READY.BIN'), path.join(c, 'BOX.TXT'), path.join(c, 'RETURN.TXT')])
         assert(!fs.existsSync(file), file);
     fs.copyFileSync(path.join(repo, 'assets/test/VX.COM'), path.join(c, 'VX.COM'), exclusive);
@@ -70,7 +70,7 @@ async function menu({ buttons, dx, dy, next, capture, send }) {
     assert.fail('File menu did not reach ' + target);
 }
 
-async function launch({ c, win, dest, patch }, play) {
+async function launch({ c, win, dest, patch, InstallSource, PriorMode }, play) {
     const disk = name => path.join(c, name);
     const swap = disk('WINDOWS/WIN386.SWP');
     let checkGrid, swapBytes = 0;
@@ -78,6 +78,10 @@ async function launch({ c, win, dest, patch }, play) {
         checkGrid = await prepareEditorGrid(suite.pkg, observer, dest, win, suite.task);
         prepareCheck(c, version, { BOOT_PATH: 'C:\\BOOT.BIN', READY_PATH: 'C:\\READY.BIN',
             PIXEL_PATH: 'C:\\PIXELS.BIN', NEXT: 'C:\\WINDOWS\\VMGRID.EXE' });
+    } else if (PriorMode) {
+        fs.copyFileSync(path.join(win,'WIN.INI'),disk('EDITOR.INI'),exclusive);
+        fs.copyFileSync(path.join(InstallSource,'WINDOWS/WIN.INI'),path.join(win,'WIN.INI'));
+        fs.copyFileSync(path.join(win,'PROGMAN.INI'),disk('ORIGGRP.INI'),exclusive);
     } else fs.copyFileSync(path.join(win, 'VMTEST.EXE'), disk('CHECK.EXE'), exclusive);
 
     async function start(ui) {
@@ -99,7 +103,20 @@ async function launch({ c, win, dest, patch }, play) {
         swapBytes = fs.statSync(swap).size;
         assert(swapBytes > 0);
     }
-    await play({ observe: context => observeWin3({ ...context, phase: 'desktop', action: start }) });
+    const run=action=>play({ observe: context => observeWin3({ ...context, phase: 'desktop', action }) });
+    if (PriorMode) {
+        const logs=out('standard');
+        fs.mkdirSync(logs);
+        await modes({c,logs,version,mode:PriorMode,chain:true,
+            boot:(_,exercise)=>run(async ui=>{
+                await exercise({...ui,shot:name=>ui.shot('std-'+name)});
+                await ui.until('standard exit',()=>{
+                    const screen=ui.screen();
+                    return screen.includes('STANDARD-EXIT') && screen.endsWith('C:\\>');
+                });
+                await start(ui);
+            })});
+    } else await run(start);
 
     const trace = fs.readFileSync(log('observer.txt'), 'latin1');
     assert.match(trace, /^result=exited\r?$/m);

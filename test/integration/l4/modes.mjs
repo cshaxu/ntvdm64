@@ -106,7 +106,7 @@ function checkSessions(win, logs, addon) {
     assert.equal(hashFile(win('GROUPS.SAV')), hashFile(win('PROGMAN.INI')));
 }
 
-export async function modes({ c, logs, boot, version, mode, addon }) {
+export async function modes({ c, logs, boot, version, mode, addon, chain=false }) {
     const disk = file => path.join(c, file);
     const win = file => disk('WINDOWS/' + file);
     const profiles = version === '31' && mode === 's';
@@ -148,7 +148,15 @@ export async function modes({ c, logs, boot, version, mode, addon }) {
     }
     batch.push('cd \\windows', 'win /' + selector, 'echo RETURNED>C:\\RETURN.TXT');
     if (profiles) batch.push('cd \\windows', ...restarts(win, addon));
-    create(disk('RUN.BAT'), [...batch, 'C:\\END.COM', ''].join('\r\n'));
+    if (chain) {
+        assert(!profiles);
+        for (const name of ['STD.INI','STD.TXT']) assert(!fs.existsSync(disk(name)));
+        batch.push('cd \\windows', 'if exist WIN386.SWP goto failed',
+            'copy PROGMAN.INI C:\\STD.INI >nul', 'ren C:\\RETURN.TXT STD.TXT',
+            'copy C:\\ORIGGRP.INI PROGMAN.INI >nul', 'copy C:\\EDITOR.INI WIN.INI >nul',
+            'copy VMTEST.EXE C:\\CHECK.EXE >nul', 'cd \\', 'echo STANDARD-EXIT', ':failed');
+    } else batch.push('C:\\END.COM');
+    create(disk('RUN.BAT'), [...batch, ''].join('\r\n'));
     await boot('desktop', async ui => {
         ui.send('run.bat\r');
         if (paired || profiles) {
@@ -159,9 +167,9 @@ export async function modes({ c, logs, boot, version, mode, addon }) {
         }
         await runCheck(ui, version);
     });
-    assert.equal(text(disk('RETURN.TXT')).trim(), 'RETURNED');
+    assert.equal(text(disk(chain?'STD.TXT':'RETURN.TXT')).trim(), 'RETURNED');
     assert(!fs.existsSync(win('WIN386.SWP')));
-    for (const file of [win('PROGMAN.INI'), ...(paired ? [disk('REAL.INI')] : profiles ? [disk('MINI.INI')] : [])]) {
+    for (const file of [chain?disk('STD.INI'):win('PROGMAN.INI'), ...(paired ? [disk('REAL.INI')] : profiles ? [disk('MINI.INI')] : [])]) {
         const groups = text(file);
         assert(!groups.includes('\0'));
         assert.equal(groups.match(/^Group\d+=.*\.GRP\s*$/gim)?.length, paired ? 3 : 4);

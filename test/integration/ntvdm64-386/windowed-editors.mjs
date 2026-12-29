@@ -12,15 +12,15 @@ import { verifyWindowedText } from './windowed-editor-frame.mjs';
 import { prepareEditorAudio, observeEditorAudio, verifyEditorAudio } from './editor-audio.mjs';
 import { verifyEditorFullscreen } from './editor-fullscreen-probe.mjs';
 
-export function editorFixture(versions) {
+export function editorFixture(versions, optional=[]) {
     const {DriverImage,InstanceDriver,PackageRoot,InstallSource,Observer,OutputRoot,
-        FrontendMouseProbeRoot,VdmbootRoot,EditorVersion:version}=fixtureOptions([
+        FrontendMouseProbeRoot,VdmbootRoot,EditorVersion:version,...extra}=fixtureOptions([
         'DriverImage','InstanceDriver','PackageRoot','InstallSource','Observer','OutputRoot',
-        'FrontendMouseProbeRoot','VdmbootRoot','EditorVersion']);
+        'FrontendMouseProbeRoot','VdmbootRoot','EditorVersion'],optional);
     assert(versions.includes(version),'Unsupported editor version');
     const task=buildOwnedPath(OutputRoot), out=file=>path.join(task,file);
     const flat=fs.existsSync(path.join(VdmbootRoot,'VDMBOOT.COM'));
-    return {InstallSource, version, task, out, log:file=>out('runtime/'+file),
+    return {...extra, InstallSource, version, task, out, log:file=>out('runtime/'+file),
         addon:file=>path.join(VdmbootRoot,flat?'':path.parse(file).name.toLowerCase(),file),
         drivers:[['INSIGNIA.386',InstanceDriver],['MLTITASK.386',DriverImage]],
         observer:fs.realpathSync(Observer),pkg:fs.realpathSync(PackageRoot),
