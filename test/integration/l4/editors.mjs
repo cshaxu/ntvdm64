@@ -152,6 +152,7 @@ await runEditors({
             report(name+' '+count+' service',service);
             report(name+' '+count+' prior gap',gap);
         }
+        report('first request',events[0]?.requestGapMs??0);
         report('last reply',elapsed);
         report('end',Date.now()-start);
     }, shell: 'C:\\COMMAND.COM',

@@ -139,6 +139,7 @@ function keyboard() {
             keys.push(scan,inputKeys.get(vk)??vk,down,keyModifiers);
         }
         if(batch){
+            if(buttons===0x5002)edge(56,18,1);
             for(let i=8;i<request.length;i+=2){
                 const word=request.readUInt16LE(i);
                 if(word&0x4000)edge(29,17,1);
@@ -148,6 +149,7 @@ function keyboard() {
                 if(word&0x8000)edge(42,16,0);
                 if(word&0x4000)edge(29,17,0);
             }
+            if(buttons===0x5002)edge(56,18,0);
         }else edge(dx,dy,buttons&1);
         return keys;
     };
@@ -235,7 +237,7 @@ async function play(disk,{observe,safePowerOff}) {
             catch(error) {if(!['ENOENT','EBUSY','EPERM','EACCES'].includes(error.code)) throw error;}
             if(observerPid&&request?.length>=8&&request.readUInt16LE()===sequence+1){
                 const next=sequence+1, dx=request.readInt16LE(2), dy=request.readInt16LE(4), buttons=request.readUInt16LE(6);
-                const batch=buttons===0x5000;
+                const batch=buttons===0x5000 || (observe && buttons===0x5002);
                 if(batch)assert(dx>0 && dx<=16 && dx%2===0);
                 if(request.length!==(batch?8+dx:8)){await delay(20);continue;}
                 if(!send){

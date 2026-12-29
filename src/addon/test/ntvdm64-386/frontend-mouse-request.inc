@@ -21,11 +21,18 @@ popad
 ret
 %endif
 %if EDITOR_FRONTEND_KEYS && EDITOR_CHECK_SCREEN
+%if EDITOR_SELECT_MOUSE
+frontend_alt_keys:
+pushad
+mov word [frontend_request-data+6],0x5002
+jmp frontend_batch
+%endif
 frontend_request_send_keys:
 pushad
+mov word [frontend_request-data+6],0x5000
+frontend_batch:
 mov [frontend_request-data+2],bx
 inc word [frontend_request-data]
-mov word [frontend_request-data+6],0x5000
 add bx,8
 push bx
 jmp frontend_write

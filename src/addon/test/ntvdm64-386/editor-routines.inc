@@ -578,6 +578,13 @@ call check_selection
 %if MOUSE_MENU && !EDITOR_SELECT_MOUSE
 call mouse_file
 ret
+%elifdef WIN_VERSION
+; Keep Alt down through F and release it in the same frontend packet.
+mov word [frontend_keys-data],0x2146
+mov bx,2
+call frontend_alt_keys
+call settle
+ret
 %else
 mov ax,0x112
 mov bx,0x38
