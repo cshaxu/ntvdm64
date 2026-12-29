@@ -1,31 +1,48 @@
+import fs from 'node:fs';
 import path from 'node:path';
 import { bootTools } from './register-shared.mjs';
-import { writeJson } from '../../support/fixture-process.mjs';
+import assert from 'node:assert/strict';
+import { win3Archive } from './verify-media.mjs';
+import { checkedPath, identity } from '../../support/output-path.mjs';
+import { withScratchDirectory, writeJson } from '../../support/fixture-process.mjs';
 
 export function register(context) {
     const { setupGate: gate, prepareTask, join, node, integration, sourceArgs, report, wants, start, ms, desktop, release, bootDisk, sourceRuntime, observerArgs, WindowObserver } = context;
     const { editors, relocate, addonProfile } = bootTools(context, 'win3');
     // Only selected consumers request installation. Even a retry owns fresh images.
-    const win3Versions = ['31', '30', '32'];
+    const editorsSelected = ['30', '31', '32']
+        .filter(v => wants('win' + v + '-vdmboot-windowed-editors'))
+        .map(v => ({v, bytes: fs.statSync(win3Archive(v)).size}))
+        .sort((a,b) => b.bytes - a.bytes);
     const installs = new Map();
     const installLog = v => report('win' + v + '-install');
     const installed = v => path.join(installLog(v), 'installed');
     function install(v) {
-        if (!installs.has(v)) installs.set(v, prepareTask('L4', 'install-' + v, async () => {
+        if (installs.has(v)) return installs.get(v);
+        const tree = installed(v);
+        let owner;
+        installs.set(v, prepareTask('L4', 'install-' + v, async () => {
+            assert(!fs.existsSync(tree));
             const begin = performance.now();
             await node(integration + 'vdmboot/verify-win3.mjs', [
                 ...sourceArgs, '--boot-root', release, '--version', v,
                 '--dos-root', bootDisk('dos622'), '--run-root', installLog(v)
             ], { timeout: 600000 });
+            owner = identity(checkedPath(tree));
             writeJson(report('install-' + v + '.json'), { StartMs: Math.round(begin - start), ElapsedMs: ms(begin) });
-        }));
+        }, [], () => withScratchDirectory('release-win' + v, dir => {
+            // Return only this fresh installation to the scratch cleaner. All
+            // install receipts, screen captures and settings stay in the report.
+            assert.equal(identity(checkedPath(tree)), owner);
+            fs.renameSync(tree, path.join(dir, 'C'));
+        })));
         return installs.get(v);
     }
     // Register direct consumers of each installed tree before expanding
     // the mode matrix. All readers use private copies and depend only on
     // their installation. A ready mode can fill any spare slot.
     const consumers = [
-        ...win3Versions.filter(v => wants('win' + v + '-vdmboot-windowed-editors')).map(v =>
+        ...editorsSelected.map(({v}) =>
             editors(gate, v, installed(v), { dependsOn: [install(v)] })),
         gate('dos-vdmboot', () => node(integration + 'vdmboot/verify-directory-boot.mjs', [
             '--system32-root', sourceRuntime, ...observerArgs, '--window-reader', WindowObserver,

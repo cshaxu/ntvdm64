@@ -8,10 +8,10 @@
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T519 S14 P6, Ordinary |
+| Identifier Mode | Numeric T519 S14 P7, Ordinary |
 | Candidate Proposal | [Suites](../proposals/proposal-integration-suites-001.md) |
 | Admission And Approval | Owner approved consecutive tier qualification. |
-| Objective | Qualify L4 with the earlier layers. See [audit](../etc/evidence/t519-s14.md). |
+| Objective | Qualify the final combined delivery. See [audit](../etc/evidence/t519-s14.md). |
 | Non-goals | No changes to hosts, guest systems or public components. |
 | Reference Baseline | t519s13k Large, L4 active 128.533 s. |
 | Files And ABI Surface | VDMBOOT integration journeys and shared observers. No ABI changes. |

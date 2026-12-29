@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { buildEnvironment, fixtureOptions, freshEvidence, hashFile, prepareBuildEnvironments, repo, runOwned, writeJson }
+import { buildEnvironment, fixtureOptions, freshEvidence, hashFile, prepareBuildEnvironments, repo, runOwned, withScratchDirectory, writeJson }
     from '../support/fixture-process.mjs';
+import { checkedPath, identity } from '../support/output-path.mjs';
 import { buildMachine, machine, machineBuild, runMachine } from './machine/machine.mjs';
 
 import { winlogo } from './tools-exe/winlogo/verify.mjs';
@@ -46,7 +47,7 @@ const archive = fs.realpathSync(machineArchive);
 const build = await buildMachine(archive, output);
 const buildMs = Math.round(performance.now() - buildStart);
 
-async function verifyToolsAndVdds() {
+async function verifyToolsAndVdds(samples) {
     const cases = [];
     const vdmfat = path.join(repo, 'build/.ninja/addon-vdmfat-x86/vdmfat-contract.exe');
     const vdd = path.join(repo, 'build/.ninja/addon/vdmfat/VDMFAT.DLL');
@@ -105,7 +106,7 @@ async function verifyToolsAndVdds() {
         images: ['W9XTIMER.DLL'], elapsedMs: Math.round(performance.now() - timerStarted), inputs: [{ id: 'w9xtimer-contract', sha256: hashFile(timer) }] });
 
     async function verify(name, providers, check, args, outputOption) {
-        const reportRoot = path.join(output, name);
+        const reportRoot = path.join(samples, name);
         const started = performance.now();
         // The group deadline also bounds per-vector watchdogs in the test drivers.
         function remaining(limit = 90000) {
@@ -217,7 +218,15 @@ async function verifyInstructions() {
     return cases;
 }
 
-const cases = [...await verifyToolsAndVdds(), ...await verifyInstructions()];
+// Keep failed vectors with the evidence. Successful tool samples have no
+// readers after their results and executable hashes have been collected.
+const samples = freshEvidence('OutputRoot', ['--output-root', path.join(output, 'vectors')]);
+const owner = identity(samples);
+const cases = [...await verifyToolsAndVdds(samples), ...await verifyInstructions()];
+await withScratchDirectory('addon-vectors', dir => {
+    assert.equal(identity(checkedPath(samples)), owner);
+    fs.renameSync(samples, path.join(dir, 'data'));
+});
 
 // All rows execute native code against files or a fresh machine. An unchanged
 // image hash identifies the input but cannot replace the runtime witness.

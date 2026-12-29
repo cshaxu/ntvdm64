@@ -409,10 +409,11 @@ await withEvidence('vdmboot', RunRoot, async logs => {
 
         async function observe(name, args, expected, dedicated = true) {
             const report = path.join(logs, name + '.txt');
+            const capture = {};
             const pending = runOwned(observer, [path.join(bin, 'run16.exe'), cwd, report,
                 '--id=' + process.pid, ...args, ...(dedicated ? ['--dedicated-console'] : []),
                 '--observation-timeout-ms', '30000'], {
-                cwd, stdout: report + '.out', stderr: report + '.err', timeout: 45000,
+                cwd, capture, timeout: 45000,
                 env: { ...process.env, ...ownedDesktop,
                     MVDM_OBSERVER_SERIAL_NTVDM: path.join(bin, 'ntvdm.exe') }
             });
@@ -433,7 +434,10 @@ await withEvidence('vdmboot', RunRoot, async logs => {
                     break;
                 }
             }
-            const result = await pending;
+            const result = await pending.finally(() => {
+                if (capture.stdout) write(report + '.out', capture.stdout);
+                if (capture.stderr) write(report + '.err', capture.stderr);
+            });
             assert.equal(result.exit, 0, 'Observer failed ' + report);
             const text = read(report);
             assert.match(text, dedicated ? /^container=dedicated-console$/m : /^container=console-owning-nondebug$/m);

@@ -117,9 +117,15 @@ function verifyMedia(name, source, root, product, destination, mark) {
     }
 }
 
-export function prepareWin3Media(version, cwd, c) {
+export function win3Archive(version) {
     const name = version === '32' ? 'pwin32' : 'ewin' + version;
     assert(win3(name));
+    return path.join(repo, 'assets/setups', name + '.zip');
+}
+
+export function prepareWin3Media(version, cwd, c) {
+    const archive = win3Archive(version);
+    const name = path.basename(archive, '.zip');
     const source = path.join(cwd, name);
     const durations = {};
     let previous = performance.now();
@@ -137,8 +143,8 @@ export function prepareWin3Media(version, cwd, c) {
             "$dos=[IO.Compression.ZipFile]::OpenRead($env:DOS_ZIP);" +
             "try { [IO.Compression.ZipFileExtensions]::ExtractToFile($dos.GetEntry('pwin32/HIMEM.SYS'),$env:HIMEM) } finally { $dos.Dispose() }"
     ].join(';')], {cwd, env:{...process.env,
-        KIT_ZIP:path.join(repo,'assets/setups',name+'.zip'),
-        DOS_ZIP:path.join(repo,'assets/setups/pwin32.zip'), HIMEM:path.join(c,'HIMEM.SYS')}});
+        KIT_ZIP:archive,
+        DOS_ZIP:win3Archive('32'), HIMEM:path.join(c,'HIMEM.SYS')}});
     mark('extract');
     verifyMedia(name, source, cwd, repo, path.join(c, 'KIT'), mark);
     mark('cleanup');

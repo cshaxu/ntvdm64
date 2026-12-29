@@ -355,8 +355,8 @@ try {
         });
         if (phase === 'resize') job.ready = job.start = end;
     }
-    function prepareTask(tier, id, run, dependsOn = []) {
-        jobs.push({tier, id, run, dependsOn});
+    function prepareTask(tier, id, run, dependsOn = [], dispose) {
+        jobs.push({tier, id, run, dependsOn, dispose});
         return id;
     }
     function setupGate(name, perform, options = {}) {
@@ -436,6 +436,13 @@ try {
         await preflight(requirementsByGate['unit-tests'], 'unit-tests.environment.txt');
     if (jobs.some(({id}) => requirementsByGate[id]?.includes('private-desktop')))
         await preflight(['private-desktop'], 'private-desktop.environment.txt');
+    // A transient product belongs to its producer and direct readers only.
+    // Failed producers or readers leave the tree with the failure evidence.
+    for (const {tier, id, dispose} of jobs.filter(job => job.dispose)) {
+        const readers = jobs.filter(job => job.dependsOn?.includes(id)).map(job => job.id);
+        assert(readers.length, 'Unused temporary producer: ' + id);
+        prepareTask(tier, 'release-' + id, dispose, readers);
+    }
     const tiersByJob = new Map(jobs.map(job => [job.id, job.tier]));
     for (const job of jobs) for (const producer of job.dependsOn ?? [])
         assert.equal(tiersByJob.get(producer), job.tier, 'Missing or foreign producer for ' + job.id);
