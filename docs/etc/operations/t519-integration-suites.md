@@ -22,7 +22,7 @@ Only .ccache and .ninja persist in build. Never write test output to source inst
 | S13 | Closed P9. L3 Windows 1.01 and 2.03 installations on NTDOS under the shared budget rules. |
 | S14 | Closed P7. L4 native DOS and Windows 3.x on VDMBOOT within 120 s. |
 | S15 | Closed P4. L5 Windows 95, 98 and Me on VDMBOOT within 240 s. Reconcile S9 failures. |
-| S16 | Active P1. Reconcile coverage and actual dynamic Large within 480 s. Complete delivery. |
+| S16 | Closed P1. [Dynamic Large](../evidence/t519-s16.md) qualified in 427.932 s including build and publication. |
 
 Count each entire command including common preparation and cleanup. Preserve
 the prior tiers at each step. The final measurement uses a single graph with

@@ -2,28 +2,14 @@
 
 ## Current Work
 
-**Active: M0 T519 S16** Dynamic Large
+**No active M/T/S packet.** T519 S16 is closed.
+T519 remains open. All scheduled tiers have qualified.
 
-## Active Packet
+## S16 Closure Record
 
-| Field | Value |
-| --- | --- |
-| Identifier Mode | Numeric T519 S16 P1, Ordinary |
-| Candidate Proposal | [Suites](../proposals/proposal-integration-suites-001.md) |
-| Admission And Approval | Owner approved consecutive tier qualification. |
-| Objective | Verify all hot tiers jointly and the continuous 480 second ceiling. See [baseline](../etc/evidence/t519-s15.md). |
-| Non-goals | No changes to hosts, guest systems or public components. |
-| Reference Baseline | t519s15n, cold L0 missed by 202 ms. |
-| Files And ABI Surface | VDMBOOT integration journeys and shared observers. No ABI changes. |
-| Applicable Rules | Eight quality rules, four slots, dependency scheduling, isolated desktops. |
-| Verification | Continuous cached build, publication and Large. |
-| Expected Markers | Windows 95, 98 and Me audio, editors, input and shutdown. |
-| Asset Needs | Configured private fixtures and setup archives. |
-| Reporting Requirements | Group, launch, active, wall and slot costs. |
-| Stop Conditions | Return to the earliest missed tier. |
-| Exit Criteria | All tier and shared budgets met in one run. |
-| Original Owner Request | [Plan](../etc/operations/t519-integration-suites.md#s16-dynamic-large) |
-| Similar-Issue Sweep | Separate guest readiness from artificial waits. |
+[Dynamic Large](../etc/evidence/t519-s16.md) passed 21 groups and
+all six hot budgets in 427.932 s including build and publication.
+[Open issues](TODO.md) include original Windows 95 prompt retirement.
 
 ## S15 Closure Record
 
