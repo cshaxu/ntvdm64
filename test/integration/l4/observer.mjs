@@ -1,0 +1,90 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { setTimeout as sleep } from 'node:timers/promises';
+import { execFileSync } from '../../support/integration-process.mjs';
+import { runtimePackageUsers } from '../observation/runtime-package.mjs';
+import { withObserverController } from '../observation/test-input-event.mjs';
+import { windowRecords, withWindowInput } from '../observation/window-input.mjs';
+
+const stroke = (scan,key,flags=0) => [scan,key,1,flags,scan,key,0,flags];
+const scans = new Map();
+for (const [start,row] of [[16,'QWERTYUIOP'],[30,'ASDFGHJKL'],[44,'ZXCVBNM'],[43,'\\'],[52,'.']])
+    Array.from(row,(letter,index)=>scans.set(letter,start+index));
+
+function keyboard(input) {
+    const keys = (...edges) => input('--key',...edges.flat());
+    const tap = (scan,key,alt=false) => alt
+        ? keys([56,18,1,2],stroke(scan,key,2),[56,18,0,0]) : keys(stroke(scan,key));
+    function type(text,enter=true) {
+        const letters = Array.from(text, ch=>{
+            assert(scans.has(ch),ch);
+            return stroke(scans.get(ch),ch==='.'?190:ch==='\\'?220:ch.charCodeAt(0));
+        });
+        if(enter) letters.push(stroke(28,13));
+        return keys(...letters);
+    }
+    return {tap,type,taps:(...pairs)=>keys(...pairs.map(pair=>stroke(...pair)))};
+}
+
+export async function observeWin3({observer,stage,getDesktop,done,phase,logs,action,exercise}) {
+    const bin = path.dirname(observer);
+    const name = leaf => path.join(logs,leaf);
+    const consoleTool = path.join(bin,'console-live-snapshot.exe');
+    const text = name(phase+'.txt.screen');
+    const surface = name(phase+'.frame.bmp');
+    let pid;
+    async function until(label,condition,limit=30000) {
+        const stop = performance.now()+limit;
+        for(let wait=40;!done() && performance.now()<stop;wait=Math.min(wait*2,limit>60000?560:150)) {
+            if(await condition()) return;
+            await sleep(wait);
+        }
+        throw Error('Guest did not reach '+label);
+    }
+    function consoleOp(...args) {
+        execFileSync(consoleTool,[pid,text,...args],{timeout:5000});
+        return fs.readFileSync(text,'utf8').replace(/^\d+\|/gm,'').trim();
+    }
+    const send = value=>consoleOp('setup-keys',value);
+    const command = async (condition,command)=>{
+        await until(String(condition),()=>typeof condition==='string'
+            ? consoleOp().endsWith(condition) : condition.test(consoleOp()));
+        send(command+'\r');
+    };
+    await until('DOS 6.22 prompt',()=>{
+        pid ??= runtimePackageUsers(observer,stage).split(/\r?\n/).find(row=>/\\ntcon\.exe$/i.test(row))?.split('\t')[0];
+        if(!pid) return false;
+        const screen=consoleOp('viewport');
+        if(!screen.endsWith('C:\\>')) return false;
+        assert.match(screen,/MS-DOS Version 6\.22/i);
+        return true;
+    });
+    const desktop=getDesktop();
+    const camera=path.join(bin,'mouse-tools','surface.exe');
+    await withWindowInput(bin,pid,desktop,name(phase+'-events'),(submit,readFrame)=>
+        withObserverController(camera,[pid,desktop,surface,'--batch'],async capture=>{
+            const input=windowRecords(submit);
+            async function shot(label) {
+                const dest=name(label+'.bmp');
+                assert.equal(path.dirname(dest),logs);
+                await capture('S','done');
+                if(!fs.existsSync(surface)) return Buffer.alloc(0);
+                fs.renameSync(surface,dest);
+                return fs.readFileSync(dest);
+            }
+            try {
+                await action({until,send,command,screen:consoleOp,shot,input,...keyboard(input)});
+                if(exercise) await exercise(pid,input,async label=>{
+                    assert((await shot(label)).length,label);
+                    return name(label+'.bmp');
+                },readFrame);
+            } catch(error) {
+                if(!done()) {
+                    try { await shot('failure'); consoleOp('viewport'); } catch {}
+                }
+                throw error;
+            }
+        }));
+    return pid;
+}

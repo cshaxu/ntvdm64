@@ -277,7 +277,7 @@ not DBCS or guest-runtime codepage-switch acceptance.
 
 ## Shared enhanced-mode editor gate
 
-L4 selects [Windows 3.x](../vdmboot/win3-editors.mjs) and L5 selects
+L4 selects [Windows 3.x](../l4/editors.mjs) and L5 selects
 [Windows 9x](../vdmboot/win9x-editors.mjs). Each owns its configuration,
 startup and exit verdict. Both use [the shared editor protocol](windowed-editors.mjs)
 with `--editor-version`, `--vdmboot-root`

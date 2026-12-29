@@ -103,7 +103,7 @@ f157be230b 下逐目录列出 test/integration 中的 373 个受控脚本文件�
 | 文件 | 初步处置 | 直引 |
 | --- | --- | --- |
 | [scheduling-witness.cmd](../../../test/integration/multitask/scheduling-witness.cmd) | 配套 |  |
-| [verify-win31-profile-witness.mjs](../../../test/integration/multitask/verify-win31-profile-witness.mjs) | 专项 |  |
+| `verify-win31-profile-witness.mjs` | 专项 |  |
 | [verify-win31-setup-modes.mjs](../../../test/integration/multitask/verify-win31-setup-modes.mjs) | 专项 |  |
 | [verify-win95-guest-only.mjs](../../../test/integration/multitask/verify-win95-guest-only.mjs) | 大增量 |  |
 | [verify-win95-launch-matrix.mjs](../../../test/integration/multitask/verify-win95-launch-matrix.mjs) | 大增量 |  |
@@ -412,16 +412,16 @@ f157be230b 下逐目录列出 test/integration 中的 373 个受控脚本文件�
 | [dos-family.mjs](../../../test/integration/vdmboot/dos-family.mjs) | 配套 |  |
 | [lfn-pair.mjs](../../../test/integration/vdmboot/lfn-pair.mjs) | 配套 |  |
 | [observe-setup101.mjs](../../../test/integration/vdmboot/observe-setup101.mjs) | 专项 |  |
-| [policy.mjs](../../../test/integration/vdmboot/policy.mjs) | 配套 |  |
-| [verify-directory-boot.mjs](../../../test/integration/vdmboot/verify-directory-boot.mjs) | 中候选 |  |
+| `policy.mjs` | 配套 |  |
+| `verify-directory-boot.mjs` | 中候选 |  |
 | [verify-media.mjs](../../../test/integration/vdmboot/verify-media.mjs) | 拆分 |  |
 | `test/integration/vdmboot/verify-pe-return.mjs` at fe9c5acb87 | 中候选 |  |
-| [verify-win3.mjs](../../../test/integration/vdmboot/verify-win3.mjs) | 中候选 |  |
-| [w30.mjs](../../../test/integration/vdmboot/w30.mjs) | 配套 |  |
-| [w31.mjs](../../../test/integration/vdmboot/w31.mjs) | 配套 |  |
-| [w32.mjs](../../../test/integration/vdmboot/w32.mjs) | 配套 |  |
-| [win3-desktop.mjs](../../../test/integration/vdmboot/win3-desktop.mjs) | 配套 |  |
-| [win31-install.mjs](../../../test/integration/vdmboot/win31-install.mjs) | 专项 |  |
+| `verify-win3.mjs` | 中候选 |  |
+| `w30.mjs` | 配套 |  |
+| `w31.mjs` | 配套 |  |
+| `w32.mjs` | 配套 |  |
+| `win3-desktop.mjs` | 配套 |  |
+| `win31-install.mjs` | 专项 |  |
 | [win9x-install.mjs](../../../test/integration/vdmboot/win9x-install.mjs) | 专项 |  |
 
 ## test/integration
@@ -507,7 +507,7 @@ f157be230b 下逐目录列出 test/integration 中的 373 个受控脚本文件�
 | `ed8cc08592:test/integration/verify-win16-shell-hook-probe.mjs` | 中候选 | 是 |
 | [verify-win31-groups.mjs](../../../test/integration/verify-win31-groups.mjs) | 中候选 |  |
 | [verify-win31-mouse-mocks.mjs](../../../test/integration/verify-win31-mouse-mocks.mjs) | 中候选 |  |
-| [verify-win31-patinvert.mjs](../../../test/integration/verify-win31-patinvert.mjs) | 中候选 |  |
+| `verify-win31-patinvert.mjs` | 中候选 |  |
 | [verify-win95-bootlogo.mjs](../../../test/integration/verify-win95-bootlogo.mjs) | 大增量 |  |
 | [verify-win95-loader.mjs](../../../test/integration/verify-win95-loader.mjs) | 专项 |  |
 | [verify-win95-rmm.mjs](../../../test/integration/verify-win95-rmm.mjs) | 大增量 |  |

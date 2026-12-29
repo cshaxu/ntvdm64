@@ -1,0 +1,80 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { hashBytes, hashFile, repo, writeJson } from '../../support/fixture-process.mjs';
+import { current, checkedPath, identity } from '../../support/output-path.mjs';
+import { win3Archive } from '../vdmboot/verify-media.mjs';
+import { drivers } from './setup.mjs';
+
+const digest = data=>hashBytes(Buffer.from(JSON.stringify(data)));
+
+function diskHash(root) {
+    const files=[];
+    function walk(folder) {
+        for(const item of fs.readdirSync(folder,{withFileTypes:true})) {
+            const full=path.join(folder,item.name);
+            assert(!item.isSymbolicLink() && (item.isFile() || item.isDirectory()),full);
+            files.push([path.relative(root,full),item.isFile()?hashFile(full):null]);
+            if(item.isDirectory()) walk(full);
+        }
+    }
+    walk(root);
+    return digest(files.sort(([a],[b])=>a<b?-1:a>b?1:0));
+}
+
+function fingerprint({release,bootDisk,sourceRuntime,observer},v) {
+    const sources=new Set([win3Archive(v),win3Archive('32'),observer]);
+    const add=(base,...leaves)=>leaves.forEach(leaf=>sources.add(path.resolve(base,leaf)));
+    add(bootDisk('dos622'),'IO.SYS','MSDOS.SYS','COMMAND.COM');
+    add(repo,'assets/test/END.COM','tools/win3x-setup/APPLY.CMD','tools/win3x-setup/UNAPPLY.CMD');
+    add(path.dirname(observer),'console-live-snapshot.exe','mouse-tools/surface.exe','mouse-tools/probe.exe',
+        'mouse-tools/mouse-hook.dll');
+    add(release,...drivers,'HASH.EXE','INI.EXE','SZDD.EXE','VDMBOOT.COM','VDMFAT.DLL');
+    add(import.meta.dirname,'image.mjs','guest.mjs','observer.mjs','setup.mjs','../vdmboot/verify-media.mjs',
+        '../tools/setup/media-inventory.mjs','../observation/window-input.mjs','../observation/test-input-event.mjs',
+        '../observation/runtime-package.mjs','../../support/fixture-process.mjs','../../support/integration-process.mjs');
+    if(v==='30') {
+        add(release,'WINPATH.EXE','REG.EXE','LNK.EXE','GRP.EXE','PIF.EXE');
+        add(import.meta.dirname,'../tools/win-path/verify-relocation.mjs');
+    }
+    return digest([process.version,process.arch,diskHash(sourceRuntime),...Array.from(sources,f=>[f,hashFile(f)])]);
+}
+
+// The suite already owns the root. Publish only a complete and verified installation.
+// Every consumer boots a private copy. Failure in one mode cannot poison another.
+export function prepareImage(context,v,guest,relocate) {
+    const dir=checkedPath(path.join(current,'win3-proofs',v),{mkdir:true});
+    const disk=checkedPath(path.join(dir,'installed'));
+    const proof=checkedPath(path.join(dir,'proof.json'));
+    let contents,owner;
+    const check=()=>{
+        assert.equal(identity(checkedPath(disk)),owner);
+        assert.equal(diskHash(disk),contents,'Installation was modified by a reader');
+    };
+    async function ensure() {
+        const started=performance.now(), inputs=fingerprint(context,v);
+        const id='setup-'+v;
+        let fresh=true;
+        if(fs.existsSync(disk)) {
+            owner=identity(disk);
+            contents=diskHash(disk);
+            const match=JSON.stringify({inputs,owner,contents},null,2)+'\n';
+            fresh=!fs.existsSync(proof)||fs.readFileSync(proof,'utf8')!==match;
+            if(fresh) fs.renameSync(disk,checkedPath(context.report(id+'-stale')));
+        }
+        if(fresh) {
+            await guest(id,'--dos-root',context.bootDisk('dos622'));
+            const candidate=checkedPath(path.join(context.report(id),'disk'));
+            if(v==='30') await relocate('win30','--source',path.join(candidate,'WINDOWS'));
+            assert.equal(fingerprint(context,v),inputs,'Changed SETUP inputs');
+            contents=diskHash(candidate);
+            owner=identity(candidate);
+            fs.renameSync(candidate,disk);
+            writeJson(proof,{inputs,owner,contents});
+        }
+        const elapsed=Math.round(performance.now()-started);
+        writeJson(context.report(id+'.json'),{fresh,elapsed,inputs,contents});
+        console.log('L4 setup',v,fresh?'installed':'verified',elapsed);
+    }
+    return {disk,ensure,check};
+}

@@ -4,7 +4,7 @@ import path from 'node:path';
 export function bootTools({ node, integration, sourceArgs, report, release, build, log }, script) {
     function editors(gate, v, source, options) {
         const name = 'win' + v + '-vdmboot-windowed-editors';
-        const run = () => node(integration + 'vdmboot/' + script + '-editors.mjs', [
+        const run = () => node(integration + script + '.mjs', [
             ...sourceArgs, '--install-source', source, '--output-root', report(name), '--editor-version', v,
             '--vdmboot-root', release, '--driver-image', path.join(release, 'MLTITASK.386'),
             '--instance-driver', path.join(release, 'INSIGNIA.386'),

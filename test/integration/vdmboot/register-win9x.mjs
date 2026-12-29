@@ -1,7 +1,7 @@
 import { bootTools } from './register-shared.mjs';
 export function register(context) {
     const { setupGate: gate, join, node, bootDisk, systemFile } = context;
-    const { editors, relocate, addonProfile } = bootTools(context, 'win9x');
+    const { editors, relocate, addonProfile } = bootTools(context, 'vdmboot/win9x-editors');
     const capture = {resource: 'startup-capture'};
     return join([
         editors(gate, 'me', bootDisk('me'), capture),

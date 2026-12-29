@@ -52,7 +52,7 @@
     "L1": "dos/register",
     "L2": "win16/register",
     "L3": "early-windows/register",
-    "L4": "vdmboot/register-win3",
+    "L4": "l4/register",
     "L5": "vdmboot/register-win9x"
   },
   "tiers": {

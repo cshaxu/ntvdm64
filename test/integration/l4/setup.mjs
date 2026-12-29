@@ -1,0 +1,169 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { execFileSync } from '../../support/integration-process.mjs';
+import { hashFile, repo, writeJson } from '../../support/fixture-process.mjs';
+import { prepareWin3Media } from '../vdmboot/verify-media.mjs';
+
+const enter=[28,13], tab=[15,9], space=[57,32], down=[80,40];
+const omit=[space,tab,space,tab,space];
+
+// Describe each transition by the guest state that accepts its input.
+function panels({until,shot,taps,tap,type,input}) {
+    return async (name,match,keys,timeout)=>{
+        await until(name,async()=>{
+            const frame=await shot(name);
+            if(frame.length!==54+640*480*4) return false;
+            const pixel=(x,y)=>frame.readUInt32LE(54+(640*y+x)*4)&0xffffff;
+            return match(pixel);
+        },timeout);
+        if(typeof keys==='string') return type(keys);
+        if(typeof keys==='function') return keys(input);
+        if(keys.length===1) return tap(...keys[0]);
+        await taps(...keys);
+    };
+}
+
+async function classic(ui) {
+    const panel=panels(ui);
+    const signature=(x,y,w,h,count)=>pixel=>{
+        let sum=0;
+        for(let i=x;i<x+w;i++) for(let j=y;j<y+h;j++) if(!(pixel(i,j)&255)) sum++;
+        return sum===count;
+    };
+    const boxes=checked=>pixel=>signature(200,205,271,20,969)(pixel) &&
+        [190,214,238].every(y=>((pixel(187,y)&255)===0)===checked);
+    await panel('options',boxes(true),omit,90000);
+    await panel('custom',boxes(false),[enter]);
+    await panel('configuration',p=>signature(115,130,312,26,1791)(p)&&!(p(138,210)&255),[down,down]);
+    await panel('later',p=>!(p(138,250)&255)&&(p(138,210)&255),[enter]);
+    await panel('backup',signature(150,130,300,40,2228),[[32,68,true]]);
+    await panel('finish',signature(155,130,190,19,576),[tab]);
+    await ui.tap(...space);
+    await ui.command('C:\\WINDOWS>','type progman.ini');
+    await ui.until('groups',()=>/type progman\.ini[\s\S]*C:\\WINDOWS>$/i.test(ui.screen()));
+}
+
+async function enhanced(ui,zh) {
+    const panel=panels(ui);
+    const dialog=(label,x,y,keys=[enter],extra=()=>true,limit)=>panel(label,
+        p=>p(x,y)===0&&p(x+35,y+11)===0xa4c8f0&&p(x+35,y+34)===0xffffff&&extra(p), keys,limit);
+    await dialog('identity',133,zh?61:74,'TEST',undefined,90000);
+    await dialog('confirm',79,99);
+    const boxes=color=>p=>[246,292,322].every(y=>p(134,y)===color);
+    await dialog('options',35,59,omit,boxes(0));
+    await dialog('custom',35,59,[enter],boxes(0xffffff));
+    await dialog('memory',119,64,[tab,enter]);
+    const change=zh ? input=>input('--key',42,16,1,1,15,9,1,1,15,9,0,1,42,16,0,0) : [[20,84,true]];
+    await dialog('change',119,64,change,p=>!p(206,296)&&p(407,400)===0xa4c8f0);
+    await dialog('paging',119,64,[down],p=>p(211,300)===0xa4c8f0);
+    await dialog('choices',119,64,[down,enter],p=>p(216,322)===0xa4c8f0);
+    await dialog('temporary',zh?157:135,172);
+    const skip=[[31,83,true]];
+    if(zh) {
+        await dialog('configure',55,86,[enter],undefined,160000);
+        await dialog('configured',115,132);
+        await dialog('tutorial',73,90,skip,p=>!p(414,179)&&p(50,100)===0xcb);
+        await dialog('exit',103,57,[tab]);
+        await dialog('dos',103,57,[enter],p=>!p(365,280));
+    } else {
+        await dialog('configure',92,98,[down,down],undefined,160000);
+        await dialog('save',92,98,[enter],p=>!p(138,256));
+        await dialog('autoexec',140,106,[enter],p=>!p(298,192));
+        await dialog('config',140,106,[enter],p=>p(298,192)===0xffffff);
+        await dialog('tutorial',103,101,skip);
+        await dialog('dos',129,86);
+    }
+}
+
+async function setup(ui,version) {
+    const zh=version==='32';
+    ui.send('cd kit\r');
+    await ui.command('C:\\KIT>','setup');
+    await ui.command(/Welcome to Setup[\s\S]*ENTER=Continue/i,'');
+    if(version==='30'){
+        await ui.command(/Setup is ready to install Windows[\s\S]*C:\\WINDOWS[\s\S]*ENTER=Continue/i,'');
+        await ui.command(/Video Seven VGA with 512K[\s\S]*Microsoft, or IBM PS\/2[\s\S]*No Changes:[\s\S]*ENTER=Continue/,'');
+        await classic(ui);
+    } else {
+        await ui.until('custom setup',()=>/Express Setup/i.test(ui.screen()));
+        ui.send('c');
+        let target;
+        await ui.until('folder',()=>{
+            const text=ui.screen();
+            target=/^[ \t]*([A-Z]:\\[^\r\n]+)$/im.exec(text)?.[1]?.trim();
+            return target && text.includes('ENTER=Continue');
+        });
+        if(target.toUpperCase()!=='C:\\WINDOWS'){
+            ui.send('\b'.repeat(target.length)+'c:\\windows');
+            await ui.until('corrected destination',()=>/^[ \t]*C:\\WINDOWS\s*$/im.test(ui.screen()));
+        }
+        ui.send('\r');
+        await ui.until('devices',()=>{
+            const page=ui.screen();
+            return /Video 7 512K, 640x480 256 colors\s+Mouse:\s+Microsoft, or IBM PS\/2[\s\S]*No Changes:/.test(page)
+                && (!zh||/Language:\s+Simplified Chinese/.test(page));
+        });
+        ui.send('\r');
+        await enhanced(ui,zh);
+    }
+    await ui.command('C:\\WINDOWS>','c:\\end.com');
+}
+
+export const drivers=['MOUSE.DRV','INSIGNIA.386','MLTITASK.386'];
+export function checkDrivers(win,addon) {
+    for(const file of drivers)
+        assert.equal(hashFile(path.join(win,'SYSTEM',file)),hashFile(addon(file)),file);
+}
+
+export async function install({c,logs,boot,version,addon,dos}) {
+    const kernel=['IO.SYS','MSDOS.SYS','COMMAND.COM'];
+    for(const leaf of kernel) fs.copyFileSync(path.join(dos,leaf),path.join(c,leaf));
+    fs.mkdirSync(path.join(c,'TEMP'));
+    prepareWin3Media(version,path.dirname(c),c);
+    fs.writeFileSync(path.join(c,'CONFIG.SYS'),['SWITCHES=/W /F','DEVICE=C:\\HIMEM.SYS /MACHINE:1',
+        'FILES=40','BUFFERS=10','LASTDRIVE=C',''].join('\r\n'));
+    fs.writeFileSync(path.join(c,'AUTOEXEC.BAT'),['@echo off','set TEMP=C:\\TEMP','path C:\\;C:\\WINDOWS',
+        'ver','prompt $p$g',''].join('\r\n'));
+    fs.copyFileSync(path.join(repo,'assets/test/END.COM'),path.join(c,'END.COM'));
+    const win=path.join(c,'WINDOWS'), kit=path.join(c,'KIT');
+    assert(!fs.existsSync(win));
+    if(version!=='32') kernel.push('CONFIG.SYS','AUTOEXEC.BAT');
+    const baseline=kernel.map(file=>hashFile(path.join(c,file)));
+    await boot('setup',ui=>setup(ui,version));
+    assert.deepEqual(kernel.map(file=>hashFile(path.join(c,file))),baseline);
+    checkDrivers(win,addon);
+    const ini=fs.readFileSync(path.join(win,'SYSTEM.INI'),'latin1');
+    const section=/^\[386Enh\][^\n]*\n([^\[]*)/im.exec(ini)[1];
+    assert.match(ini,/^mouse\.drv=mouse\.drv\s*$/im);
+    assert.doesNotMatch(ini,/\0|sftcon|krnlexec|\\kit\\|^paging=off/im);
+    assert.doesNotMatch(section,/^paging\s*=\s*(?:off|no|0|false)\s*$/im);
+    for(const driver of drivers.slice(1))
+        assert.equal(section.split(/\r?\n/).filter(x=>x.trim().toUpperCase()==='DEVICE='+driver).length,1);
+    const groups=version==='32'?['CMAINGRP','CACCESOR','CGAMESGR','CSTARTUP']:['MAIN','ACCESSOR','GAMES'];
+    if(version==='31') groups.push('STARTUP');
+    for(const leaf of ['WIN.COM',...groups.map(g=>g+'.GRP')]) assert(fs.statSync(path.join(win,leaf)).size);
+    if(version==='30'){
+        const config=fs.readFileSync(path.join(win,'PROGMAN.INI'),'latin1');
+        for(const group of groups) assert(config.includes('C:\\WINDOWS\\'+group+'.GRP'));
+    } else {
+        assert.doesNotMatch(section,/^PermSwap/im);
+        assert.match(section,/^PagingFile=C:\\WINDOWS\\WIN386\.SWP\s*$/im);
+        assert.match(section,/^MaxPagingFileSize=[1-9]\d*\s*$/im);
+        assert(!fs.existsSync(path.join(c,'386SPART.PAR')));
+    }
+    const images=['KRNL286.EXE','KRNL386.EXE','WIN386.EXE'];
+    if(version==='30') images.push('KERNEL.EXE','DOSX.EXE');
+    if(version==='32') images.push('SIMHEI.TTF','SIMSUN.TTF');
+    const receipt={};
+    for(const image of images){
+        const source=path.join(kit,version==='31'?image.slice(0,-1)+'_':image);
+        const original=version==='32'?source:path.join(logs,image);
+        if(source!==original) execFileSync('expand.exe',[source,original]);
+        receipt[image]=hashFile(path.join(win,'SYSTEM',image));
+        assert.equal(receipt[image],hashFile(original),image);
+    }
+    assert(!fs.readdirSync(c,{recursive:true}).some(file=>/sftcon\.sys|krnlexec\.sys/i.test(file)));
+    writeJson(path.join(logs,'installation.json'),receipt);
+    fs.rmSync(kit,{recursive:true});
+}
