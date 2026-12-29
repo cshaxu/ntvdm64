@@ -115,15 +115,6 @@ mov ax,0x3004
 call mouse_input
 %endif
 %if EDITOR_WIN95_FILES || (EDITOR_CHECK_SCREEN && !EDITOR_BOOT9X)
-%ifdef EDITOR_PLAY_MCI
-; Run both MCI sequences in the same enhanced-mode session as the editors.
-push ds
-push word audio_task-data
-push word 0
-api 1,166
-cmp ax,32
-jb fatal
-%endif
 %assign i 0
 %rep 2
 push ds
@@ -267,6 +258,11 @@ mov si,events_exit-data
 call type_events
 call wait_gone
 %else
+%ifdef EDITOR_PLAY_MCI
+; Both sequencer dialogs must relinquish input before typing.
+mov ax,sequencer_ready-data
+call editor_receipt
+%endif
 ; Both prompts are bound and activated above. Input still requires focus.
 %if !EDITOR_GUEST_INPUT
 call wait_readers

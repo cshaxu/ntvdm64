@@ -123,7 +123,26 @@ async function launch({ c, win, dest, patch }, play) {
 }
 
 await runEditors({
-    ...suite, prepare, prompt, launch, shell: 'C:\\COMMAND.COM',
+    ...suite, prepare, prompt, launch,
+    timings({dest,patch},events,start) {
+        if (!process.env.NTVDM_TRACE_ENTRY) return;
+        const report = (name,value) => console.log('Win'+version+' '+name+' ms '+Math.round(value));
+        for (const file of ['IGBOOT.BIN','IGREADY.BIN','A.BIN','B.BIN','A.RDY','B.RDY','A.RUN','B.RUN',
+            'SNDACT.BIN','MSNDACT.BIN','MIDIACK.BIN','MIDIACK.END','SEQ.RDY','PLAY.END','A.END','B.END']) {
+            const stat=fs.statSync(file.includes('SND')||file.startsWith('MIDI')||file==='PLAY.END'||file==='SEQ.RDY'?path.join(dest,file):patch(file),
+                {throwIfNoEntry:false});
+            if (stat) report(file,stat.mtimeMs-start);
+        }
+        let elapsed=0;
+        for (const {buttons,requestGapMs,serviceMs} of events) {
+            elapsed+=requestGapMs;
+            if (buttons>=0x3000 && buttons<=0x3003 || buttons===0x8000)
+                report('request '+buttons.toString(16),elapsed);
+            elapsed+=serviceMs;
+        }
+        report('last reply',elapsed);
+        report('end',Date.now()-start);
+    }, shell: 'C:\\COMMAND.COM',
     controller: directory => bindInstall(directory, 'VM' + version + '.EXE'),
     startup: auto ? { run: 'C:\\CHECK.EXE' } : {}, menu: auto && menu,
     mciAudio: multimedia, audioSource: path.join(process.env.NTVDM_TEMP, 'fixtures/vdmboot/audio31'),

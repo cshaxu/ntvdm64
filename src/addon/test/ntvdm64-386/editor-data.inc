@@ -1,6 +1,6 @@
 %ifdef EDITOR_PLAY_MCI
-audio_task: db W31_EDITOR_DEST,'\PLAY31.EXE',0
-audio_done: db W31_EDITOR_DEST,'\MIDIACK.END',0
+sequencer_ready: db W31_EDITOR_DEST,'\SEQ.RDY',0
+audio_done: db W31_EDITOR_DEST,'\PLAY.END',0
 %endif
 %if EDITOR_BOOT9X
 mv_indicator db 'Indicator',0

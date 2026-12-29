@@ -120,6 +120,7 @@ api 1,166
 cmp ax,32
 jb fatal
 %endmacro
+launch audio,0
 launch resize_a,7
 launch resize_b,7
 %endif
@@ -484,6 +485,8 @@ hwnd: dw 0
 report_end:
 file: dw 0
 %ifdef CHAIN_EDITORS
+audio db '@VM_AUDIO@',0
+times 128-($-audio) db 0
 resize_a db '@VM_RESIZE_A@',0
 times 128-($-resize_a) db 0
 resize_b db '@VM_RESIZE_B@',0

@@ -15,7 +15,23 @@
  api 2,13
  sub ax,[warning_tick-data]
  cmp ax,30000
+%ifdef CHAIN_EDITORS
+ jae fatal
+ ; The controller may type only after the posted OK has destroyed the dialog.
+ cmp word [warning_last-data],0
+ je %%check
+ push word [warning_last-data]
+ api 2,47                       ; IsWindow
+ test ax,ax
+ jnz %%again
+ mov word [warning_last-data],0
+ inc byte [dismissed-data]
+ cmp byte [dismissed-data],2    ; one possible warning per playback
+ je %%done
+%%check:
+%else
  jae %%done
+%endif
  push ds
  push word warning_end-data
  push word 0
@@ -120,11 +136,26 @@
 %%done:
  push word [warning_file-data]
  api 1,81
+%ifdef CHAIN_EDITORS
+ ; Without warnings the end of MIDI playback is the same safe handoff.
+ push ds
+ push word sequencer_ready-data
+ push word 0
+ api 1,83
+ cmp ax,-1
+ je fatal
+ push ax
+ api 1,81
+%endif
  mov ax,4c00h
  int 21h
 %endmacro
 
 %macro warning_data 0
+%ifdef CHAIN_EDITORS
+dismissed: db 0
+sequencer_ready: db W31_INSTALL,'\SEQ.RDY',0
+%endif
 warning_class: db '#32770',0
 warning_title: db 'MIDI Sequencer',0
 warning_text: db 'ThisfilemaynotplaycorrectlywiththedefaultMIDIsetup.',0

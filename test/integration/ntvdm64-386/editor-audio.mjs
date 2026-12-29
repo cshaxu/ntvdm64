@@ -39,7 +39,7 @@ export async function prepareEditorAudio(dest,win,log,source) {
     fs.copyFileSync(path.join(repo,'test/integration/win95-sound/TADA.WAV'),at('AUDIO.WAV'));
     writeJson(log('mci-inputs.json'),Object.fromEntries(
         ['AUDIO.WAV','AUDIO.MID','MIDIOK.EXE'].map(name=>[name,hashFile(at(name))])));
-    return ['wav','midi'].map(kind=>{
+    return (source ? ['midi','wav'] : ['wav','midi']).map(kind=>{
         const prefix=kind==='wav'?'':'M', evidence=log(kind);
         fs.mkdirSync(evidence);
         return {kind,evidence,port:!source&&kind==='midi'?0:-1,marker:path.join(dest,prefix+'SNDACT.BIN'),

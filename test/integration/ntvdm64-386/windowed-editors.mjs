@@ -111,15 +111,16 @@ async function checkFrame(frames,buttons,dx,dy,paintTimeout,capture,log) {
     const label=['native-before','native-after','dos-before','dos-after'][frames.length];
     const frame={x:dx,y:dy}, until=performance.now()+paintTimeout;
     const kind=frames.length<2?'native':'dos';
+    let reason='no reference glyphs';
     for(let sample=0;;sample++){
         frame.file=await capture(label+'-'+sample);
         if(buttons&1){
             try {verifyWindowedText(frames.at(-1),frame,kind);break;}
-            catch(error){if(error.code!=='ERR_ASSERTION')throw error;}
+            catch(error){if(error.code!=='ERR_ASSERTION')throw error;reason=error.message;}
         } else if(verifyWindowedText(frame,null,kind))break;
         // No further input until the requested client has actually painted.
         if(performance.now()>=until){
-            assert.fail('Missing editor paint at '+label+' in '+frame.file);
+            assert.fail('Missing editor paint at '+label+' at '+dx+','+dy+' in '+frame.file+' '+reason);
         }
         await delay(80);
     }
@@ -192,6 +193,7 @@ async function play(disk,{observe,safePowerOff}) {
     const audio=captureStartup?.(disk,endpoint,controller.signal).then(()=>null,error=>error);
     const mci=mciAudio&&observeEditorAudio(soundCases,observer,timeout,stage,endpoint,controller.signal);
     const keyEdges=keyboard();
+    const started=Date.now();
     let sequence=0;
     const frames=[], roundtrips=[];
     async function snapshot(label, switching=false) {
@@ -333,7 +335,7 @@ async function play(disk,{observe,safePowerOff}) {
             console.log('editor-ms',disk.version,inputTimings.length,inputTimings[0]?.requestGapMs,gap,service,
                 inputTimings.find(event=>event.buttons===0x8000)?.serviceMs);
         }
-        disk.timings?.(disk);
+        disk.timings?.(disk,inputTimings,started);
     }
 }
 

@@ -7,7 +7,7 @@ const inputs = {
     'PATINV.EXE': ['ntvdm64-386/win31_patinvert_probe.asm', '-Isrc/addon/test/ntvdm64-386/'],
     'GRID31.EXE': ['ntvdm64-386/win31-identity.asm', '-DCHAIN_EDITORS=1'],
     'MIDIOK.EXE': ['ntvdm64-386/win31_startup_contract.asm',
-        install, '-DW31_MIDI_WARNING', '-Isrc/addon/test/ntvdm64-386/'],
+        install, '-DW31_MIDI_WARNING', '-DCHAIN_EDITORS=1', '-Isrc/addon/test/ntvdm64-386/'],
     'PLAY31.EXE': ['ntvdm64-386/win31_startup_contract.asm',
         install, '-DW31_AUDIO=2', '-DW31_AUDIO_TASK', '-DEDITOR_BOOT9X=0', '-Isrc/addon/test/ntvdm64-386/'],
     'AUDIO.MID': ['ntvdm64-386/midi_tones.asm'],

@@ -106,8 +106,10 @@ warning_actions
 %endif
 %ifdef W31_AUDIO_TASK
 ; Background MCI playback has no Program Manager or desktop exit duties.
-audio_actions 0,sound
+; Play MIDI while startup owns the wave device. Finish modal work before editor input.
 audio_actions 1,midi
+audio_actions 0,sound
+audio_marker playback_done
 mov ax,0x4c00
 int 0x21
 %endif

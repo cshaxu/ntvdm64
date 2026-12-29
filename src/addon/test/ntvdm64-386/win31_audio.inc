@@ -25,6 +25,17 @@
  or ax,[sound_result+2-data]
 %endmacro
 
+%macro audio_marker 1
+ push ds
+ push word %1-data
+ push word 0
+ api 1,83
+ cmp ax,-1
+ je fatal
+ push ax
+ api 1,81
+%endmacro
+
 %macro audio_actions 2
  ; On 3.1 wait only for the recorder.
 %if EDITOR_BOOT9X
@@ -38,14 +49,7 @@
  cmp ax,5000
  jb %%settle
 %endif
- push ds
- push word %2 %+ _start-data
- push word 0
- api 1,83
- cmp ax,-1
- je fatal
- push ax
- api 1,81
+ audio_marker %2 %+ _start
  api 2,13                          ; GetTickCount
  mov [sound_tick-data],ax
 %%wait:
@@ -170,14 +174,7 @@
  api 1,81
 %%done:
 %if %1
- push ds
- push word sound_helper_done-data
- push word 0
- api 1,83
- cmp ax,-1
- je fatal
- push ax
- api 1,81
+ audio_marker sound_helper_done
 %endif
 %endmacro
 
@@ -202,6 +199,9 @@ sound_result: dd 0
 sound_begin: dd 0
 sound_end: dd 0
 sound_helper: db W31_INSTALL,'\MIDIOK.EXE',0
+%ifdef W31_AUDIO_TASK
+playback_done: db W31_INSTALL,'\PLAY.END',0
+%endif
 sound_helper_done: db W31_INSTALL,'\MIDIACK.END',0
 %if W31_AUDIO
 sound_devices: db W31_INSTALL,'\MIDIDEV.BIN',0

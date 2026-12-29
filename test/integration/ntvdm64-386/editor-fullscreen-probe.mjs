@@ -45,7 +45,7 @@ export async function verifyEditorFullscreen({ probeRoot, frontend, desktop, pre
     async function tap(scan,value) {
         await key(scan,value,1,0);
         await key(scan,value,0,0);
-        await delay(100);
+        if(!win3 || !seed)await delay(100);
     }
     async function control(scan,value) {
         await key(29,ctrl,1,1);
@@ -77,12 +77,13 @@ export async function verifyEditorFullscreen({ probeRoot, frontend, desktop, pre
     }
     async function frame(kind,suffix,pattern,timeout=10000) {
         const base=prefix+'-'+suffix, until=performance.now()+timeout;
-        let caf=false;
+        let caf=false, last='no frame';
         do {
             const result=readFrame?await readFrame(base+'.txt'):
                 await invoke(probe,[frontend,desktop,'--frame',base+'.txt'],base+'.stdout',true);
             if(result===0) {
                 const text=fs.readFileSync(base+'.txt','utf8');
+                last=text.split(/\r?\n/).filter(row=>row.trim()).slice(-2).join(' ').slice(-200);
                 if(text.startsWith(kind)&&(!pattern||pattern.test(text))) return text;
             }
             if(result===71 && kind==='text' && !caf) {
@@ -93,7 +94,7 @@ export async function verifyEditorFullscreen({ probeRoot, frontend, desktop, pre
             await delay(50);
         } while(performance.now()<until);
         await captureFailure(base);
-        assert.fail('Expected '+kind+' frame at '+suffix);
+        assert.fail('Expected '+kind+' frame at '+suffix+' last '+last);
     }
     await frame('graphics','initial');
     const menu=/Save As|New File/i;
@@ -131,11 +132,16 @@ export async function verifyEditorFullscreen({ probeRoot, frontend, desktop, pre
             if(!/Press ALT to activate menus/i.test(initial))
                 await frame('text','document'+round,/Press ALT to activate menus/i);
         }
-        await click(40,4);
+        const deadline=performance.now()+5000;
+        if(win3 && send && seed) {
+            await send('--mouse',-4096,-4096,0,0,40,4,0,0,0,0,1,0);
+            try {await frame('text','press'+round,menu,deadline-performance.now());}
+            finally {await send('--mouse',0,0,0,0);}
+        } else await click(40,4);
         // EDIT paints the labels before it accepts the mouse release. The New
         // item's help replaces "Enter=Display Menu" when selection is ready.
         const ready=win3?/Removes currently loaded file from memory/i:menu;
-        const text=await frame('text','menu'+round,ready,5000);
+        const text=await frame('text','menu'+round,ready,win3 && send && seed?deadline-performance.now():5000);
         assert.match(text,menu,'Mouse click did not open fullscreen editor File menu: '+text);
         if(send)await send('--key',1,escape,1,0,1,escape,0,0);
         else{

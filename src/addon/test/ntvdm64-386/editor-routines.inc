@@ -47,7 +47,11 @@ push word 624
 push word 368
 push word 1
 api 2,56                        ; MoveWindow
-jmp activate_prompt             ; confirm focus after resizing
+%ifdef WIN_VERSION
+jmp ensure_editor_focus
+%else
+jmp activate_prompt
+%endif
 %endif
 %if EDITOR_CHECK_SCREEN
 ; Wait for the real COMMAND.COM to resume the batch before typing EXIT.
@@ -216,8 +220,7 @@ type_events:
 %if EDITOR_FRONTEND_KEYS && EDITOR_CHECK_SCREEN && !EDITOR_BOOT9X
 ; NTCON has acknowledged the edge. Yield once before sending the next.
 %define EDGE_YIELD wait_reply
-; Two four-key packets still fit the DOS keyboard queue if COMMAND
-; is resuming after /K. Yield after acceptance even on a fast reply.
+; Send the filename and Enter together on Win3, then yield.
 .next:
 xor bx,bx
 .collect:
@@ -226,7 +229,11 @@ test ax,ax
 jz .send
 mov [frontend_keys-data+bx],ax
 add bx,2
+%ifdef WIN_VERSION
+cmp bx,12
+%else
 cmp bx,8
+%endif
 jb .collect
 .send:
 test bx,bx
