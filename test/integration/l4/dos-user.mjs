@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { remounts } from '../vdmboot/dos-family.mjs';
 
 // Version as reported by COMMAND and by INT 21h AH=30h.
 const kernels = {
@@ -37,7 +38,7 @@ export async function applications({ disk, launch, home, observer, log }, id, pe
     fs.writeFileSync(path.join(external, 'DATA.TXT'), 'C' + id);
     const boot = ['VDMBOOT.COM', c.root];
     const compact = id === '330', shell = id === '800';
-    const remount = compact || id === '710';
+    const remount = remounts.includes(id);
     const version = kernels[id][0];
     const marker = 'echo OK' + id + '>STAMP.TXT';
     const verify = compact ? ['CHECK.COM', 'if errorlevel 1 goto end'] : [];

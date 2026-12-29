@@ -5,14 +5,14 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { fixtureOptions, hashFile, repo, runOwned, withEvidence } from '../../support/fixture-process.mjs';
 import { ownedDesktop, spawnSync } from '../../support/integration-process.mjs';
 import { requirePrivateDesktop, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
-import { dos622, dosJourneys, familyMedia } from '../vdmboot/dos-family.mjs';
+import { dos622, dosCases, familyMedia } from '../vdmboot/dos-family.mjs';
 import { applications } from './dos-user.mjs';
 import { ownership, policy, recovery } from './dos-lifecycle.mjs';
 
 const input = fixtureOptions(['System32Root', 'Observer', 'WindowReader', 'BootRoot',
     'DosRoot', 'Dos330Root', 'DosFamilyRoot', 'Journey', 'RunRoot']);
-const { Journey: id, Observer: observer } = input;
-assert(dosJourneys.includes(id));
+const { Journey: journey, Observer: observer } = input;
+assert(Object.hasOwn(dosCases, journey));
 assert.equal(path.basename(input.WindowReader).toLowerCase(), 'worker-window-snapshot.exe');
 const sources = new Map([
     ['330', [input.Dos330Root, {
@@ -37,8 +37,10 @@ function files(root) {
     };
 }
 
-async function run(stage, bin, _, empty, frontend) {
-    const cwd = path.join(stage, 'DOS');
+async function run(id, stage, bin, _, empty, frontend) {
+    const cwd = path.join(stage, id.length === 3 ? id : 'DOS');
+    const evidence = path.join(input.RunRoot, id);
+    fs.mkdirSync(evidence);
     fs.mkdirSync(cwd);
     const home = files(cwd);
     for (const name of ['VDMBOOT.COM', 'VDMFAT.DLL']) {
@@ -59,7 +61,7 @@ async function run(stage, bin, _, empty, frontend) {
         volumes.push({ d, check });
         return d;
     }
-    const log = name => path.join(input.RunRoot, name);
+    const log = name => path.join(evidence, name);
     async function launch(tag, args, code, { shared, live, interact } = {}) {
         const report = log(tag + '.txt');
         const start = performance.now();
@@ -113,7 +115,7 @@ async function run(stage, bin, _, empty, frontend) {
         console.log('QBASIC snapshots', snapshots);
     }
     const session = { stage, bin, observer, home, disk, launch, waitFor, enter, log,
-        reader: input.WindowReader, evidence: input.RunRoot };
+        reader: input.WindowReader, evidence };
     try {
         if (id === 'policy') await policy(session);
         else if (id === 'recovery') await recovery(session);
@@ -131,9 +133,11 @@ async function run(stage, bin, _, empty, frontend) {
     }
 }
 
-await withEvidence('dos-' + id, input.RunRoot, async out => {
+await withEvidence('dos-' + journey, input.RunRoot, async out => {
     requirePrivateDesktop(observer, path.join(out, 'desktop.txt'));
     const system = fs.realpathSync(input.System32Root);
     const root = /^system32$/i.test(path.basename(system)) ? path.dirname(system) : system;
-    await withPhysicalRuntimeStage(root, observer, run, { retireOwnedUsers: true });
+    await withPhysicalRuntimeStage(root, observer, async (...stage) => {
+        for (const id of dosCases[journey]) await run(id, ...stage);
+    }, { retireOwnedUsers: true });
 });
