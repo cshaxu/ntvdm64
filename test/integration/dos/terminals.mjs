@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fixtureOptions, repo, runOwned } from '../../support/fixture-process.mjs';
-import { ownedDesktop } from '../../support/integration-process.mjs';
+import { ownedDesktop, observerJob } from '../../support/integration-process.mjs';
 import { withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
 
 const build = (...parts) => path.join(repo, 'build/.ninja', ...parts);
@@ -10,7 +10,7 @@ const payload = (...parts) => path.join(repo, 'assets/test/host', ...parts);
 const read = name => fs.readFileSync(name, 'utf8');
 
 
-async function observe(observer, output, name, image, cwd, args, code = 0, options = { ...process.env, ...ownedDesktop }) {
+async function observe(observer, output, name, image, cwd, args, code = 0, options = { ...process.env, ...observerJob }) {
     const log = path.join(output, name + '.txt');
     const start = Date.now();
     const result = await runOwned(observer, [image, cwd, log, ...args, '--observation-timeout-ms', '60000'],

@@ -233,12 +233,35 @@ int 0x21
 wait_interval:
 call far [time_ptr-data]
 mov [tick-data],ax
+; Block on USER messages instead of spinning on Yield. Only the measured
+; multimedia clock can complete an interval, including the quiet controls.
+push word 0
+push word 0
+push word 50
+push word 0
+push word 0
+api 2,10
+test ax,ax
+jz fatal
+mov [wake-data],ax
 .loop:
-api 1,29
+push ds
+push word message-data
+push word 0
+push word 0
+push word 0
+api 2,108
+test ax,ax
+jz fatal
 call far [time_ptr-data]
 sub ax,[tick-data]
 cmp ax,[interval-data]
 jb .loop
+push word 0
+push word [wake-data]
+api 2,12
+test ax,ax
+jz fatal
 ret
 %endif
 code_end:
@@ -274,6 +297,10 @@ query_ptr: dd 0
 time_ptr: dd 0
 tick: dw 0
 interval: dw 750
+%ifndef LOAD_ONLY
+wake: dw 0
+message: times 18 db 0
+%endif
 file: dw 0
 %ifdef PLAYBACK
 filename: db 'MEDPROBE.BIN',0
