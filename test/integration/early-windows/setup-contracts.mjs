@@ -25,10 +25,10 @@ function checkHelpers(patch) {
     }).sort(), ['BEFORE.TXT', ...helpers]);
     assert.equal(read(path.join(patch, 'BEFORE.TXT')), 'preexisting owner');
 }
-async function run(label, file, args, { env, expected = 0, verbatim = false } = {}) {
+async function run(label, file, args, { env, expected = 0, stdin } = {}) {
     const capture = {};
     const start = performance.now();
-    const result = await runOwned(file, args, { capture, env, timeout: 60000, windowsVerbatimArguments: verbatim });
+    const result = await runOwned(file, args, { capture, env, stdin, timeout: 60000, windowsVerbatimArguments: !!stdin });
     if (process.env.NTVDM_TRACE_ENTRY) console.log(Version,label,'ms',Math.round(performance.now()-start));
     assert.equal(result.exit, expected, label + ' exit differs. ' + capture.stdout + capture.stderr);
     return capture.stdout;
@@ -37,11 +37,9 @@ function quote(file) {
     assert(!/["%\r\n]/.test(file), 'CMD fixture path contains unsupported characters');
     return '"' + file + '"';
 }
-async function batch(label, script, input, expected, env) {
-    const filename = path.join(out, label + '.input');
-    fs.writeFileSync(filename, input, 'ascii');
+function batch(label, script, input, expected, env) {
     return run(label, process.env.ComSpec || 'cmd.exe', ['/d', '/v:off', '/s', '/c',
-        '"call ' + quote(script) + ' < ' + quote(filename) + '"'], { expected, env, verbatim: true });
+        '"call ' + quote(script) + '"'], { expected, env, stdin: Buffer.from(input, 'ascii') });
 }
 async function viewPif(guestPatch, label, file, row) {
     const lines = (await run(label, path.join(release, 'PIF.EXE'), ['show', file])).split(/\r?\n/);
@@ -56,13 +54,13 @@ async function viewPif(guestPatch, label, file, row) {
         'AUTOEXEC=' + path.join(guestPatch, 'AUTOEXEC.NT')]) assert(lines.includes(expected), expected);
     return bytes;
 }
-function patchMedia(label, command, source, expected = 0) {
+function patchMedia(label, command, expected = 0) {
     return batch(label, path.join(tool, command + '.CMD'), source + '\r\n\r\n\r\n', expected);
 }
 const bin = path.join(out, 'fbin');
 fs.mkdirSync(bin);
 fs.writeFileSync(path.join(bin, 'COMMAND.COM'), 'Presence-only COMMAND fixture');
-async function setup(label, source, install, expected) {
+async function setup(label, install, expected = 0) {
     const fake = path.join(bin, 'run16.cmd');
     const profile = path.join(bin, label + '.nt');
     const setupPif = path.join(bin, label + '.pif');
@@ -114,23 +112,23 @@ function installDirectory(name) {
 const mouse = path.join(source, 'MOUSE.DRV');
 const adapter = hash(path.join(release, 'PEHOOK16.EXE'));
 const prior = hash(mouse);
-const applied = await patchMedia('apply', 'APPLY', source);
+const applied = await patchMedia('apply', 'APPLY');
 assert(applied.includes('Replace: MOUSE.DRV => ' + source));
 for (const helper of ['SETUP.CMD', 'SETVER.EXE', 'PIF.EXE', 'HASH.EXE']) assert(applied.includes('New: ' + helper + ' => ' + patch));
 checkHelpers(patch);
 assert.equal(hash(mouse + '.BAK'), prior);
 // Repeat on media with a pre-existing owner file. Include the original backup.
 const firstPatch = inventory(source);
-await patchMedia('repeat-apply', 'APPLY', source);
+await patchMedia('repeat-apply', 'APPLY');
 assert.deepEqual(inventory(source), firstPatch);
 // A failed installation must leave the same media usable for a new one.
-await setup('failure-setup', source, installDirectory('f'), 37);
+await setup('failure-setup', installDirectory('f'), 37);
 for (const name of ['TEMP', 'setup-result.txt', 'CONFIG.NT', 'AUTOEXEC.NT', 'SETUP.PIF'])
     assert(!exists(path.join(patch, name)), name);
 const rootProfiles = ['CONFIG.NT', 'AUTOEXEC.NT', 'WIN.PIF', 'SETUP.PIF'];
 {
     const install = installDirectory('i');
-    await setup('setup', source, install, 0);
+    await setup('setup', install);
     requireFiles(install, ['setver-command.txt', 'PEHOST.PIF', 'PEHOOK16.EXE']);
     function checkLayout() {
         assert.equal(hash(path.join(install, 'PEHOOK16.EXE')), adapter);
@@ -149,9 +147,10 @@ const rootProfiles = ['CONFIG.NT', 'AUTOEXEC.NT', 'WIN.PIF', 'SETUP.PIF'];
     await viewPif(guestPatch, 'installed-pehost', pehost, 'PROGRAM=' + path.join(bin, 'COMMAND.COM'));
     assert.equal(hash(path.join(guestPatch, 'ph16hlpr.cmd')), hash(path.join(patch, 'ph16hlpr.cmd')));
     const launcher = path.join(guestPatch, 'WIN.CMD');
-    assert.match(read(launcher), /^call "%RUN16%" /im);
-    assert.match(read(launcher), /^set "TEMP=%PATCH%TEMP"/im);
-    assert.doesNotMatch(read(launcher), /SystemRoot%\\Temp/i);
+    const command = read(launcher);
+    assert.match(command, /^call "%RUN16%" /im);
+    assert.match(command, /^set "TEMP=%PATCH%TEMP"/im);
+    assert.doesNotMatch(command, /SystemRoot%\\Temp/i);
 
     const launchBin = path.join(out, 'b');
     fs.mkdirSync(launchBin);
@@ -184,14 +183,14 @@ const rootProfiles = ['CONFIG.NT', 'AUTOEXEC.NT', 'WIN.PIF', 'SETUP.PIF'];
 {
     const custom = installDirectory('u');
     for (const name of rootProfiles) fs.writeFileSync(path.join(custom, name), 'owner ' + name);
-    await setup('custom-profiles', source, custom, 0);
+    await setup('custom-profiles', custom);
     for (const name of rootProfiles) assert.equal(read(path.join(custom, name)), 'owner ' + name);
 }
 
 fs.writeFileSync(path.join(patch, 'KEEP.TXT'), 'owner content');
 fs.mkdirSync(path.join(patch, 'TEMP'));
 fs.writeFileSync(path.join(patch, 'TEMP/KEEP.TXT'), 'nested owner');
-assert((await patchMedia('unapply', 'UNAPPLY', source)).includes('Windows ' + display + ' media restored.'));
+assert((await patchMedia('unapply', 'UNAPPLY')).includes('Windows ' + display + ' media restored.'));
 assert.equal(hash(mouse), prior);
 assert(!exists(mouse + '.BAK'));
 
@@ -199,12 +198,12 @@ const unapplyResidue = helpers.filter(name => exists(path.join(patch, name)));
 assert.deepEqual(unapplyResidue, []);
 assert.equal(read(path.join(patch, 'KEEP.TXT')), 'owner content');
 assert.equal(read(path.join(patch, 'TEMP/KEEP.TXT')), 'nested owner');
-await patchMedia('repeat-unapply', 'UNAPPLY', source, 2);
+await patchMedia('repeat-unapply', 'UNAPPLY', 2);
 assert.equal(hash(mouse), prior);
 assert.equal(read(path.join(patch, 'TEMP/KEEP.TXT')), 'nested owner');
 assert.equal(read(path.join(patch, 'BEFORE.TXT')), 'preexisting owner');
 fs.writeFileSync(mouse + '.BAK', 'unrecognised backup', {flag: 'wx'});
-await patchMedia('conflict', 'APPLY', source, 5);
+await patchMedia('conflict', 'APPLY', 5);
 assert.equal(hash(mouse), prior);
 assert.equal(read(mouse + '.BAK'), 'unrecognised backup');
 assert.equal(read(path.join(patch, 'BEFORE.TXT')), 'preexisting owner');
