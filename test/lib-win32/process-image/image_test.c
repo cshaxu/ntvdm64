@@ -12,7 +12,7 @@ static BOOL lib_win32_process_image_test_suspended(PCWSTR application, DWORD exp
     PROCESS_INFORMATION child={0};
     WCHAR path[MAX_PATH+32];
     DWORD before,after,machine,subsystem;
-    if (!CreateProcessW(application,NULL,NULL,NULL,FALSE,CREATE_SUSPENDED|CREATE_NO_WINDOW,
+    if (!CreateProcessW(application,NULL,NULL,NULL,FALSE,CREATE_SUSPENDED|DETACHED_PROCESS,
             NULL,NULL,&startup,&child)) return FALSE;
     BOOL valid=GetProcessHandleCount(GetCurrentProcess(),&before) &&
         !lib_win32_process_image_native_process_path(child.hProcess,path,ARRAYSIZE(path)) &&

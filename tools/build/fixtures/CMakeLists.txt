@@ -94,7 +94,8 @@ function(fixture name link_mode)
   # Only audited fixtures request modules. Use their ordered objects,
   # libraries and map, without linking the EXE as well.
   set(entry void)
-  if(name MATCHES "^wow-(dde|provider-contracts|dib-contracts|file-contracts|boundary-clipboard)$")
+  if(name MATCHES "^wow-(dde|provider-contracts|dib-contracts|file-contracts|boundary-clipboard)$"
+      OR name MATCHES "^(softpc-event-thread-shutdown-fixture|package-layout-fixture|suballoc_lifecycle_fixture)$")
     set(entry main)
   endif()
   set(output "ctest-${name}.dll")

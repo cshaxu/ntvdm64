@@ -3,6 +3,7 @@
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <wchar.h>
 #include "desktop.h"
 
@@ -22,6 +23,10 @@ static DWORD WINAPI count_images(void *port)
         L"reg-cases.exe", L"pif-cases.exe", L"grp-cases.exe", L"lnk-cases.exe", L"ini-cases.exe"
     };
     DWORD counts[ARRAYSIZE(names)] = {0}, other = 0, seen = 0, message;
+    // Emit only after the supervised writers have closed their streams. A
+    // line printed while a child writes a large JSON receipt can split it.
+    struct image_count { struct image_count *next; DWORD count; WCHAR file[MAX_PATH]; };
+    struct image_count *others = NULL;
     struct { DWORD tick, id; WCHAR image[64]; } recent[32];
     ULONG_PTR key;
     OVERLAPPED *pid;
@@ -37,7 +42,21 @@ static DWORD WINAPI count_images(void *port)
             const WCHAR *name = wcsrchr(path, L'\\');
             DWORD i = 0;
             while (i < ARRAYSIZE(names) && _wcsicmp(names[i], name ? name + 1 : path)) ++i;
-            if (i == ARRAYSIZE(names)) ++other;
+            if (i == ARRAYSIZE(names)) {
+                ++other;
+                const WCHAR *file = name ? name + 1 : path;
+                struct image_count *entry = others;
+                while (entry && _wcsicmp(entry->file, file)) entry = entry->next;
+                if (!entry) {
+                    entry = calloc(1, sizeof(*entry));
+                    if (entry) {
+                        wcscpy_s(entry->file, MAX_PATH, file);
+                        entry->next = others;
+                        others = entry;
+                    }
+                }
+                if (entry) ++entry->count;
+            }
             else ++counts[i];
             // Match worker starts to an isolated runtime and its observer interval.
             if (name && (!_wcsicmp(name, L"\\run16.exe") || !_wcsicmp(name, L"\\ntvdm.exe") ||
@@ -71,6 +90,12 @@ static DWORD WINAPI count_images(void *port)
     printf("{\"jobImages\":{\"identified\":%lu,\"other\":%lu", seen, other);
     for (DWORD i = 0; i < ARRAYSIZE(names); ++i) printf(",\"%ls\":%lu", names[i], counts[i]);
     puts("}}");
+    while (others) {
+        struct image_count *entry = others;
+        others = entry->next;
+        printf("job-other %lu %ls\n", entry->count, entry->file);
+        free(entry);
+    }
     return 0;
 }
 

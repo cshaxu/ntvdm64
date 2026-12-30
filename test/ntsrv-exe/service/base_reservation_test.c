@@ -62,7 +62,7 @@ int main(int argc,char **argv)
         PROCESS_INFORMATION child={0};
         NTSRV_EXE_TEST_CHECK(GetSystemDirectoryW(image,MAX_PATH));
         NTSRV_EXE_TEST_CHECK(lstrlenW(image)+9<MAX_PATH);lstrcatW(image,L"\\cmd.exe");
-        NTSRV_EXE_TEST_CHECK(CreateProcessW(image,NULL,NULL,NULL,FALSE,CREATE_SUSPENDED|CREATE_NO_WINDOW,
+        NTSRV_EXE_TEST_CHECK(CreateProcessW(image,NULL,NULL,NULL,FALSE,CREATE_SUSPENDED|DETACHED_PROCESS,
             NULL,NULL,&startup,&child));
         NTSRV_EXE_TEST_CHECK(ntsrv_exe_base_reservation_prepare_worker(state,second,102,8,child.hProcess)==ERROR_SUCCESS);
         NTSRV_EXE_TEST_CHECK(!ntsrv_exe_base_reservation_abandon(state,second));

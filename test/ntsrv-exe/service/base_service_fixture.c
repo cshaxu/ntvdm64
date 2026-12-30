@@ -44,7 +44,7 @@ BOOL ntsrv_exe_test_identities(PROCESS_INFORMATION *peers,unsigned count)
         DWORD size=GetModuleFileNameW(NULL,image,ARRAYSIZE(image));
         if(!size || size>=ARRAYSIZE(image) ||
             swprintf_s(command,ARRAYSIZE(command),L"\"%ls\" --reservation-child",image)<=0 ||
-            !CreateProcessW(NULL,command,NULL,NULL,FALSE,CREATE_SUSPENDED|CREATE_NO_WINDOW,
+            !CreateProcessW(NULL,command,NULL,NULL,FALSE,CREATE_SUSPENDED|DETACHED_PROCESS,
                 NULL,NULL,&startup,p))return FALSE;
         CloseHandle(p->hThread);p->hThread=NULL;
         peers[used++]=*p;
@@ -869,7 +869,7 @@ int ntsrv_exe_test_borrowed_console_identity_loss(void)
         NTSRV_EXE_TEST_IDENTITY_CHECK(service);
         NTSRV_EXE_TEST_IDENTITY_CHECK(GetModuleFileNameA(NULL,image,MAX_PATH));
         sprintf_s(command,sizeof(command),"\"%s\" --reservation-child",image);
-        NTSRV_EXE_TEST_IDENTITY_CHECK(CreateProcessA(NULL,command,NULL,NULL,FALSE,CREATE_SUSPENDED|CREATE_NO_WINDOW,
+        NTSRV_EXE_TEST_IDENTITY_CHECK(CreateProcessA(NULL,command,NULL,NULL,FALSE,CREATE_SUSPENDED|DETACHED_PROCESS,
             NULL,NULL,&startup,&external));
         NTSRV_EXE_TEST_IDENTITY_CHECK(!ntsrv_exe_base_service_connect(service,GetCurrentProcess(),&root,&generation));
         root->frontend.capability=CreateEventW(NULL,TRUE,FALSE,NULL);

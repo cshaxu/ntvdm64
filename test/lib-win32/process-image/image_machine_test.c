@@ -7,7 +7,7 @@ static int lib_win32_process_image_test_child_machine(const WCHAR *path, WORD ex
     STARTUPINFOW startup={0}; PROCESS_INFORMATION child={0}; WORD machine=0;
     DWORD error; BOOL ok; HANDLE limited=NULL, denied=NULL;
     startup.cb=sizeof(startup);
-    if(!CreateProcessW(path,NULL,NULL,NULL,FALSE,CREATE_SUSPENDED|CREATE_NO_WINDOW,NULL,NULL,&startup,&child))return 0;
+    if(!CreateProcessW(path,NULL,NULL,NULL,FALSE,CREATE_SUSPENDED|DETACHED_PROCESS,NULL,NULL,&startup,&child))return 0;
     error=lib_win32_process_image_machine(child.hProcess,&machine);
     ok=error==ERROR_SUCCESS && machine==expected;
     if(ok && DuplicateHandle(GetCurrentProcess(),child.hProcess,GetCurrentProcess(),&limited,

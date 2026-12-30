@@ -1296,7 +1296,11 @@ const moduleSuites = new Set([
     'dos-find-layout-unit', 'standalone-cleanup', 'wow-callback-frame-abi',
     'softpc-firmware-resource-fixture', 'guest-memory', 'blocked-video-tick',
     'vga-mode-contract', 'dpmi-buffer-state', 'redirector-guest-copy',
-    'xms-startup', 'xms-mapped', 'clipboard-epoch'
+    'xms-startup', 'xms-mapped', 'clipboard-epoch', 'wow-message-transaction',
+    'mouse-callback-reentry', 'input-milestone-test', 'thread-join-units',
+    'package-layout-fixture', 'serial-provider-units', 'suballoc-lifecycle',
+    'thread-lifecycle', 'redirector-lifecycle', 'wow-thunk-nls', 'software-video-publisher',
+    'rtl-counted-oem', 'ntioapi_native_fixture', 'wow-callback-frame'
 ]);
 
 const workerModules = new Set(fs.readFileSync(path.join(repo, 'test/support/unit/worker-modules.txt'), 'utf8').trim().split(/\r?\n/));
@@ -1411,7 +1415,7 @@ async function runSuite({name, profile, arch, separate, frozen, group}, root, Wo
             if (pending) Object.assign(pending, {name, arch, image, args, work, capture, frozen, after});
             if (profile.modules?.has(item)) {
                 result = timings.results.get(item);
-                Object.assign(capture, {stdout:result.stdout, stderr:''});
+                Object.assign(capture, {stdout:result.stdout, stderr:result.stderr.replace(/\r?\n$/, '')});
             } else result = await runOwned(image, args, { cwd: work, stdout, stderr, capture,
                 onSpawn: pending && (pid => { pending.pid = pid; }),
                 timeout: item.timeout ?? profile.timeout ?? 10000,
@@ -1558,6 +1562,10 @@ export function prepareHost({ Suite, OutputRoot, Architecture, BuildRoot, Worker
             const env = {...process.env};
             const jobs = selections.flatMap(run => {
                 const {profile} = run;
+                if (profile.modules && new Set(profile.cases.map(item => unitLayer(component(profile, item)))).size > 1) {
+                    assert(!profile.executions);
+                    return profile.cases.map(item => ({...run, profile: {...profile, cases: [item]}}));
+                }
                 if (!unit || !schedule || !profile.independentProcesses) return [run];
                 // Only process-local fixtures with no files in the working
                 // directory opt in. Each row keeps its own result and lease.

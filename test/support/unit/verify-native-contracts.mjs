@@ -928,31 +928,32 @@ async function runProfile(name, profile, destination, frozen, timings, ObjectPat
             const inputs = [...batch.generated].map(file => path.join(cache, file));
             for (const file of batch.locators) inputs.push(fs.realpathSync(fs.readFileSync(path.join(cache, file), 'utf8').trim()));
             const before = snapshot(inputs);
-            const items = batch.items.map(item => ({
+            const items = batch.items.filter(item => !timings.shared?.some(row =>
+                row.profile === item.profile && row.case === (item.name ?? item.image))).map(item => ({
                 name: moduleKey(item), module: 'ctest-' + path.basename(item.image) + '.dll',
                 command: [path.join(cache, item.image + '.exe'), ...(item.args ?? [])]
             }));
-            const results = await runModuleBatch(cache, items, {
+            const results = items.length ? await runModuleBatch(cache, items, {
                 cwd: profile.inOutput ? timings.cwd : repo, env: timings.env, timeout: batch.timeout
-            });
+            }) : [];
             for (const [file, hash] of Object.entries(before))
                 assert.equal(hashFile(file), hash, 'Fixture input changed: ' + file);
             batch.results = new Map(items.map((item, index) => [item.name, results[index]]));
             assert.equal(batch.results.size, items.length, 'Duplicate module in ' + name);
-            ++timings.processes;
+            if (items.length) ++timings.processes;
         }
         for (const verify of profile.executions?.(profile.cases) ?? profile.cases) {
             const label = dual ? arch : verify.name ?? verify.image;
             const stdout = path.join(out, label + '.txt');
             const stderr = profile.inOutput || verify.markerOnStderr ? path.join(out, label + '.err') : undefined;
             const moduleResult = batch && !verify.separateProcess && batch.results.get(moduleKey(verify));
-            if (batch && !verify.separateProcess) assert(moduleResult, 'Missing module result: ' + verify.image);
-            const builtImage = path.join(cache, moduleResult ? 'ctest-' + path.basename(verify.image) + '.dll' : verify.image + '.exe');
+            if (batch && !verify.separateProcess && !shared.has(label)) assert(moduleResult, 'Missing module result: ' + verify.image);
+            const builtImage = path.join(cache, batch && !verify.separateProcess ? 'ctest-' + path.basename(verify.image) + '.dll' : verify.image + '.exe');
             const image = !timings.unit && verify.copyAs ? path.join(out, verify.copyAs) : builtImage;
             if (image !== builtImage) fs.copyFileSync(builtImage, image, fs.constants.COPYFILE_EXCL);
             if (!profile.matrix || !Object.hasOwn(frozenGenerated, image)) {
                 const bytes = (arch === 'x86' || verify.requireX86 || profile.evidence) && fs.readFileSync(image);
-                if (arch === 'x86' && !moduleResult) verifyHostManifest(bytes, image);
+                if (arch === 'x86' && !(batch && !verify.separateProcess)) verifyHostManifest(bytes, image);
                 if (verify.requireX86) {
                     assert.equal(bytes.readUInt16LE(bytes.readUInt32LE(60) + 4), 0x14c, 'Expected a Win32 x86 fixture');
                 }
@@ -978,7 +979,11 @@ async function runProfile(name, profile, destination, frozen, timings, ObjectPat
             });
             const expectedExit = verify.expectedExit ?? 0;
             // Remove the batch runner's single record delimiter, not the module's trailing newline.
-            if (moduleResult) Object.assign(capture, {stdout: result.stdout.replace(/\r?\n$/, ''), stderr: ''});
+            if (moduleResult) {
+                capture.stdout = result.stdout.replace(/\r?\n$/, '');
+                capture.stderr = result.stderr.replace(/\r?\n$/, '');
+                if (!verify.markerOnStderr && !verify.stderrMarker) assert.equal(capture.stderr, '', verify.image);
+            }
             else ++timings.processes;
             const receipt = { profile: name, case: verify.name ?? verify.image, architecture: arch,
                 ...contract(verify, args),
@@ -1049,6 +1054,10 @@ function userDeclarations(cache, out, evidence) {
 // Isolated, synchronous fixture entry points only. Each DLL gets a fresh load.
 const moduleKey = item => item.image + '/' + (item.name ?? '');
 const moduleProfiles = new Set([
+    'ccpu-abi', 'softpc-provider-boundaries', 'vjoy-gameport', 'netlib-packstr',
+    'cpu40-descriptor-domain', 'slave-bios-eoi', 'keyboard-controller-pic', 'pic-reset-eoi',
+    'ccpu-event-consumers', 'ccpu-bit-fault', 'ccpu-far-exception', 'ccpu-port-privilege',
+    'ccpu-x87-page-test', 'ccpu-x87-span-test', 'ccpu-fist64', 'ccpu-dma-transfer',
     'native-input-contracts', 'wow-native-query', 'wow-native-queue-order', 'wow-module-alias',
     'wow-registry-shutdown', 'wow-registry-lease', 'wow-registration-trace', 'wow-lifecycle-task-order',
     'wow-common-dialog', 'wow-registry-provider',
@@ -1126,7 +1135,12 @@ export function prepareNative({ Suite, OutputRoot, Architecture, Only, plan, mem
             ? Math.min(...profile.cases.map(item => unitLayer(item.component ?? profile.component)))
             : unitLayer(profile.component);
         let batch;
-        if (Suite === 'audited-units' && memory && moduleProfiles.has(name)) {
+        if ((Suite === 'audited-units' || Suite === 'cpu-units') && memory && moduleProfiles.has(name)) {
+            if (profile.worker && profile.map) {
+                const moduleFile = file => file.replace(/^([\w-]+)\.exe(?=\.map$|$)/, 'ctest-$1.dll');
+                profile.map = {...profile.map, file: moduleFile(profile.map.file)};
+                profile.generatedInputs = profile.generatedInputs?.map(moduleFile);
+            }
             if (name === 'wow-module-alias') {
                 profile.map = {file: 'ctest-module-alias.dll.map'};
                 profile.generatedInputs = [profile.map.file];
@@ -1135,7 +1149,7 @@ export function prepareNative({ Suite, OutputRoot, Architecture, Only, plan, mem
             const key = [buildGraph(profile), layer, !!profile.inOutput].join(':');
             if (!batches.has(key)) batches.set(key, new Map());
             batch = batches.get(key);
-            // A private desktop or expected stderr needs its own process.
+            // A private desktop or process-lifetime assertion needs a separate process.
             const items = (profile.executions?.(profile.cases) ?? profile.cases).filter(item => !item.separateProcess);
             for (const arch of profile.architectures ?? ['x86']) {
                 if (!batch.has(arch)) batch.set(arch, {items: [], generated: new Set(), locators: new Set(), timeout: 30000});
@@ -1145,7 +1159,7 @@ export function prepareNative({ Suite, OutputRoot, Architecture, Only, plan, mem
                     group.generated.add(file);
                     group.locators.add(file);
                 }
-                group.items.push(...items);
+                group.items.push(...items.map(item => ({...item, profile:name})));
                 group.timeout = Math.min(group.timeout, profile.timeout ?? 30000);
             }
         }
@@ -1154,6 +1168,7 @@ export function prepareNative({ Suite, OutputRoot, Architecture, Only, plan, mem
             : managed && !integration && profile.cases.length < profiles[name].cases.length
             ? profile.cases.map(item => item.unitTarget ?? item.image)
             : profile.targets ?? [profile.target ?? name];
+        if (batch && name === 'ccpu-abi') buildTargets.push('ccpu-leaf', 'ccpu-neg64');
         for (const architecture of profile.architectures ?? ['x86']) {
             for (const prerequisite of profile.prerequisites ?? [])
                 targets.unshift({architecture, ...prerequisite});
@@ -1161,7 +1176,7 @@ export function prepareNative({ Suite, OutputRoot, Architecture, Only, plan, mem
                 targets.push({architecture, graph: buildGraph(profile), target});
             if (managed) {
                 selectedCases.push(...profile.cases.map(item => ({profile: name, case: item.name ?? item.image,
-                    architecture, workerImage: buildGraph(profile) === 'worker' ? item.image : undefined,
+                    architecture, workerModule: Boolean(batch && profile.worker), workerImage: buildGraph(profile) === 'worker' ? item.image : undefined,
                     component: item.component ?? profile.component})));
             }
         }

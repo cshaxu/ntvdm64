@@ -66,7 +66,7 @@ int main(void)
          * fresh signal and thread-pool wait, not another process image. */
         if(iteration<3) {
             swprintf_s(line,ARRAYSIZE(line),L"\"%s\"",image);
-            assert(CreateProcessW(image,line,NULL,NULL,FALSE,CREATE_SUSPENDED|CREATE_NO_WINDOW,NULL,NULL,&startup,&child));
+            assert(CreateProcessW(image,line,NULL,NULL,FALSE,CREATE_SUSPENDED|DETACHED_PROCESS,NULL,NULL,&startup,&child));
         } else {
             ntsrv_exe_test_exit_signal=CreateEventW(NULL,TRUE,FALSE,NULL);
             assert(ntsrv_exe_test_exit_signal);

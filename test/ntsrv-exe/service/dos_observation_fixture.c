@@ -108,7 +108,7 @@ int main(int argc,char **argv)
         PROCESS_INFORMATION child={0};DWORD dead_generation=generation+100;
         NTSRV_EXE_TEST_CHECK(dead && GetModuleFileNameW(NULL,image,MAX_PATH));
         swprintf_s(line,ARRAYSIZE(line),L"\"%s\"",image);
-        NTSRV_EXE_TEST_CHECK(CreateProcessW(image,line,NULL,NULL,FALSE,CREATE_SUSPENDED|CREATE_NO_WINDOW,NULL,NULL,&startup,&child));
+        NTSRV_EXE_TEST_CHECK(CreateProcessW(image,line,NULL,NULL,FALSE,CREATE_SUSPENDED|DETACHED_PROCESS,NULL,NULL,&startup,&child));
         dead->service=service;dead->kind=NTSRV_EXE_BASE_WORKER_DOS;
         dead->process.SequenceNumber=dead_generation;
         dead->process.ClientId.UniqueProcess=(HANDLE)(ULONG_PTR)child.dwProcessId;

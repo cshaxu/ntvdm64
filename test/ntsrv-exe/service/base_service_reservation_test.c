@@ -544,7 +544,7 @@ static int ntsrv_exe_test_reservation_descendant(const char *release_name)
     if(!GetModuleFileNameA(NULL,executable,MAX_PATH))return 2;
     sprintf_s(command,sizeof(command),"\"%s\" --reservation-wait-child %s",
         executable,release_name);
-    if(!CreateProcessA(NULL,command,NULL,NULL,FALSE,CREATE_NO_WINDOW,NULL,NULL,
+    if(!CreateProcessA(NULL,command,NULL,NULL,FALSE,DETACHED_PROCESS,NULL,NULL,
         &startup,&child))return 2;
     CloseHandle(child.hThread);
     release=OpenEventA(SYNCHRONIZE,FALSE,release_name);
@@ -1376,7 +1376,7 @@ static int ntsrv_exe_test_scenario(int argc,char **argv)
                 sprintf_s(participant_command,sizeof(participant_command),
                     "\"%s\" --reservation-descendant %s",executable,participant_name);
             }
-            NTSRV_EXE_TEST_CHECK(CreateProcessA(NULL,participant_command,NULL,NULL,FALSE,CREATE_SUSPENDED|CREATE_NO_WINDOW,
+            NTSRV_EXE_TEST_CHECK(CreateProcessA(NULL,participant_command,NULL,NULL,FALSE,CREATE_SUSPENDED|DETACHED_PROCESS,
                 NULL,NULL,&startup,&laterChild));
             /* Reservation, launcher and route belong to one authenticated
              * root. The native target is a distinct process, not a replacement
@@ -1445,7 +1445,7 @@ static int ntsrv_exe_test_scenario(int argc,char **argv)
                         NTSRV_EXE_TEST_CHECK(!wcscat_s(wrong_image,MAX_PATH,L"\\cmd.exe"));
                         NTSRV_EXE_TEST_CHECK(swprintf_s(wrong_line,ARRAYSIZE(wrong_line),L"\"%ls\" /d /c exit",wrong_image)>0);
                         NTSRV_EXE_TEST_CHECK(CreateProcessW(wrong_image,wrong_line,NULL,NULL,FALSE,
-                            CREATE_SUSPENDED|CREATE_NO_WINDOW,NULL,NULL,&wrong_start,&wrong_target));
+                            CREATE_SUSPENDED|DETACHED_PROCESS,NULL,NULL,&wrong_start,&wrong_target));
                         rejected=ntsrv_exe_base_service_bind_native_target(worker,child.dwProcessId,workerGeneration,
                             ntsrv_exe_test_native_request,wrong_target.hProcess,completion);
                         NTSRV_EXE_TEST_CHECK(TerminateProcess(wrong_target.hProcess,ERROR_CANCELLED));
@@ -2272,6 +2272,10 @@ static int ntsrv_exe_test_scenario(int argc,char **argv)
                 NTSRV_EXE_TEST_CHECK(ntsrv_exe_base_service_disconnect(worker)==ERROR_SUCCESS);worker=NULL;
                 NTSRV_EXE_TEST_CHECK(ntsrv_exe_base_service_disconnect(launcher)==ERROR_SUCCESS);launcher=NULL;
                 CloseHandle(child.hThread);CloseHandle(child.hProcess);CloseHandle(self);
+                NTSRV_EXE_TEST_CHECK(ntsrv_exe_test_wait_retirement(service,0));
+                NTSRV_EXE_TEST_CHECK(ntsrv_exe_base_service_is_empty(service) && ntsrv_exe_base_service_stop(service));
+                CloseHandle(stdinRead);CloseHandle(stdinWrite);CloseHandle(stdoutRead);CloseHandle(stdoutWrite);
+                CloseHandle(capability);
                 puts("PASS: waiting frontend delivery cancels on worker death without publishing handles");
                 return 0;
             }
@@ -2876,7 +2880,7 @@ static int ntsrv_exe_test_scenario(int argc,char **argv)
     { char image[MAX_PATH];
       NTSRV_EXE_TEST_CHECK(GetModuleFileNameA(NULL,image,sizeof(image)));
       NTSRV_EXE_TEST_CHECK(sprintf_s(command,sizeof(command),"\"%s\" --wow-window-child %lu",image,GetCurrentProcessId())>0); }
-    NTSRV_EXE_TEST_CHECK(CreateProcessA(NULL,command,NULL,NULL,FALSE,CREATE_SUSPENDED|CREATE_NO_WINDOW,NULL,NULL,&startup,&wowChild));
+    NTSRV_EXE_TEST_CHECK(CreateProcessA(NULL,command,NULL,NULL,FALSE,CREATE_SUSPENDED|DETACHED_PROCESS,NULL,NULL,&startup,&wowChild));
     NTSRV_EXE_TEST_CHECK(ntsrv_exe_base_service_prepare_worker(launcher,GetCurrentProcessId(),launcherGeneration,
         wowReservation,wowChild.hProcess)==ERROR_SUCCESS);
     NTSRV_EXE_TEST_CHECK(!ntsrv_exe_base_service_update(launcher,GetCurrentProcessId(),launcherGeneration,
@@ -3162,7 +3166,7 @@ static int ntsrv_exe_test_scenario(int argc,char **argv)
     NTSRV_EXE_TEST_CHECK(answer.status==STATUS_SUCCESS && reply.u.CheckVDM.VDMState==VDM_NOT_PRESENT);
     NTSRV_EXE_TEST_CHECK(ntsrv_exe_base_service_create_reservation(launcher,GetCurrentProcessId(),launcherGeneration,
         reply.u.CheckVDM.iTask,&wowReservation)==ERROR_SUCCESS);
-    NTSRV_EXE_TEST_CHECK(CreateProcessA(NULL,command,NULL,NULL,FALSE,CREATE_SUSPENDED|CREATE_NO_WINDOW,NULL,NULL,&startup,&wowChild));
+    NTSRV_EXE_TEST_CHECK(CreateProcessA(NULL,command,NULL,NULL,FALSE,CREATE_SUSPENDED|DETACHED_PROCESS,NULL,NULL,&startup,&wowChild));
     NTSRV_EXE_TEST_CHECK(ntsrv_exe_base_service_prepare_worker(launcher,GetCurrentProcessId(),launcherGeneration,
         wowReservation,wowChild.hProcess)==ERROR_SUCCESS);
     NTSRV_EXE_TEST_CHECK(ntsrv_exe_base_service_disconnect(launcher)==ERROR_SUCCESS);launcher=NULL;

@@ -17,7 +17,7 @@ static BOOL lib_win32_process_observation_test_child_parent_test(void)
     STARTUPINFOW startup={0};PROCESS_INFORMATION child={0};
     WCHAR command[]=L"cmd.exe /c exit 0";ULONG_PTR parent=0;BOOL ok=FALSE;
     startup.cb=sizeof(startup);
-    if(!CreateProcessW(NULL,command,NULL,NULL,FALSE,CREATE_SUSPENDED|CREATE_NO_WINDOW,
+    if(!CreateProcessW(NULL,command,NULL,NULL,FALSE,CREATE_SUSPENDED|DETACHED_PROCESS,
         NULL,NULL,&startup,&child))return FALSE;
     if(lib_win32_process_observation_parent(child.hProcess,&parent)==ERROR_SUCCESS &&
         parent==(ULONG_PTR)GetCurrentProcessId() && ResumeThread(child.hThread)!=(DWORD)-1 &&

@@ -16,7 +16,7 @@ int main(int argc, char **argv)
     LIB_WIN32_PROCESS_LAUNCH_TEST_CHECK(GetModuleFileNameW(NULL,self,MAX_PATH));
     LIB_WIN32_PROCESS_LAUNCH_TEST_CHECK(swprintf_s(command,ARRAYSIZE(command),L"\"%ls\" child",self)>0);
     LIB_WIN32_PROCESS_LAUNCH_TEST_CHECK(CreateProcessW(self,command,NULL,NULL,FALSE,
-        CREATE_SUSPENDED|EXTENDED_STARTUPINFO_PRESENT|CREATE_NO_WINDOW,NULL,NULL,&startup.StartupInfo,&child));
+        CREATE_SUSPENDED|EXTENDED_STARTUPINFO_PRESENT|DETACHED_PROCESS,NULL,NULL,&startup.StartupInfo,&child));
     LIB_WIN32_PROCESS_LAUNCH_TEST_CHECK(WaitForSingleObject(child.hProcess,0)==WAIT_TIMEOUT);
     LIB_WIN32_PROCESS_LAUNCH_TEST_CHECK(ResumeThread(child.hThread)==1);
     LIB_WIN32_PROCESS_LAUNCH_TEST_CHECK(WaitForSingleObject(child.hProcess,10000)==WAIT_OBJECT_0);
@@ -24,7 +24,7 @@ int main(int argc, char **argv)
     CloseHandle(child.hThread);CloseHandle(child.hProcess);
     ZeroMemory(&child,sizeof(child));
     LIB_WIN32_PROCESS_LAUNCH_TEST_CHECK(!CreateProcessW(L"?:\\missing\\program.exe",NULL,NULL,NULL,FALSE,
-        EXTENDED_STARTUPINFO_PRESENT|CREATE_NO_WINDOW,NULL,NULL,&startup.StartupInfo,&child));
+        EXTENDED_STARTUPINFO_PRESENT|DETACHED_PROCESS,NULL,NULL,&startup.StartupInfo,&child));
     LIB_WIN32_PROCESS_LAUNCH_TEST_CHECK(GetLastError()!=ERROR_SUCCESS && !child.hProcess && !child.hThread);
 cleanup:
     lib_win32_process_launch_attributes_destroy(&attributes);

@@ -8,7 +8,7 @@ export function moduleBatchArgs(cases) {
     assert(cases.length, 'Empty module batch');
     return cases.flatMap(({module, command, name}) => {
         assert(/^ctest-[a-z0-9_-]+\.dll$/i.test(module), 'Invalid module: ' + name);
-        assert(command.length > 0 && command.length <= 64, 'Invalid argument count: ' + name);
+        assert(command.length > 0 && command.length <= 512, 'Invalid argument count: ' + name);
         return [module, String(command.length - 1), ...command];
     });
 }
@@ -43,8 +43,11 @@ export function moduleOutputs(stdout, cases) {
 export async function runModuleBatch(directory, cases, options) {
     const capture = {};
     const {exit,pid} = await runOwned(path.join(directory,'ctest-batch.exe'),
-        moduleBatchArgs(cases), {...options, capture});
+        ['--streams', ...moduleBatchArgs(cases)], {...options, capture});
     assert.equal(exit, 0, cases.map(c => c.name).join(' ') + '\n' + capture.stdout + capture.stderr);
-    assert.equal(capture.stderr, '', capture.stderr);
-    return moduleOutputs(capture.stdout, cases).map(row => ({...row,pid,exit}));
+    const errors = moduleOutputs(capture.stderr, cases);
+    return moduleOutputs(capture.stdout, cases).map((row, i) => {
+        assert.equal(errors[i].elapsedMs, row.elapsedMs, cases[i].name);
+        return {...row, stderr:errors[i].stdout, pid, exit};
+    });
 }

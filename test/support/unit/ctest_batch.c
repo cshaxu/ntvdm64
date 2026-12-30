@@ -26,7 +26,7 @@ static int invoke(HMODULE module, int count, wchar_t **args)
         return entry.wide(count, args);
     }
     if ((entry.address = GetProcAddress(module, "ctest_main")) != NULL) {
-        char storage[32768], *argv[65];
+        char storage[32768], *argv[513];
         size_t used = 0;
         for (int i = 0; i < count; ++i) {
             argv[i] = storage + used;
@@ -48,14 +48,15 @@ int wmain(int argc, wchar_t **argv)
     DWORD n = GetModuleFileNameW(NULL, path, MAX_PATH);
     if (!n || n >= MAX_PATH || argc < 4) return 126;
     size_t prefix = (size_t)(wcsrchr(path, L'\\') + 1 - path);
-    for (int i = 1, index = 0; i < argc; ++index) {
+    BOOL streams = !wcscmp(argv[1], L"--streams");
+    for (int i = streams ? 2 : 1, index = 0; i < argc; ++index) {
         wchar_t *name = argv[i++], *end;
         if (i >= argc || wcsncmp(name, L"ctest-", 6) ||
             wcscspn(name,L".\\/:") + 4 != wcslen(name) ||
             wcscmp(wcsrchr(name,L'.'), L".dll") ||
             wcscpy_s(path + prefix, MAX_PATH - prefix, name)) return 126;
         long extra = wcstol(argv[i++], &end, 10);
-        if (*end || extra < 0 || extra >= 64 || extra >= argc - i) return 126;
+        if (*end || extra < 0 || extra >= 512 || extra >= argc - i) return 126;
         int next = i + 1 + (int)extra;
         wchar_t *saved = argv[next];
         argv[next] = NULL;
@@ -67,7 +68,12 @@ int wmain(int argc, wchar_t **argv)
         }
         int result = invoke(module, next - i, argv + i);
         if (!FreeLibrary(module) || GetModuleHandleW(name) != NULL) return 125;
-        printf("\nCTEST_RESULT %d %d %llu\n", index, result, GetTickCount64() - start);
+        ULONGLONG elapsed = GetTickCount64() - start;
+        if (streams) {
+            fprintf(stderr, "\nCTEST_RESULT %d %d %llu\n", index, result, elapsed);
+            fflush(stderr);
+        }
+        printf("\nCTEST_RESULT %d %d %llu\n", index, result, elapsed);
         fflush(stdout);
         if (result) return result;
         argv[next] = saved;

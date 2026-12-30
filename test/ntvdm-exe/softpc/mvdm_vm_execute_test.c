@@ -32,7 +32,7 @@ DWORD ntvdm_exe_command_launch_start(compat_command_launch *launch, HANDLE front
     NTVDM_EXE_TEST_CHECK(swprintf_s(command, _countof(command), L"\"%s\" --child %llu", path,
         (unsigned long long)(ULONG_PTR)ntvdm_exe_test_gate) > 0);
     startup.cb = sizeof(startup);
-    NTVDM_EXE_TEST_CHECK(CreateProcessW(path, command, NULL, NULL, TRUE, CREATE_NO_WINDOW,
+    NTVDM_EXE_TEST_CHECK(CreateProcessW(path, command, NULL, NULL, TRUE, DETACHED_PROCESS,
         NULL, NULL, &startup, child));
     NTVDM_EXE_TEST_CHECK(DuplicateHandle(GetCurrentProcess(), child->hProcess, GetCurrentProcess(),
         &ntvdm_exe_test_observed, SYNCHRONIZE, FALSE, 0));
