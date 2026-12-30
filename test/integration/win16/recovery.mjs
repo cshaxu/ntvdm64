@@ -56,14 +56,14 @@ export async function recoverDesktop({cwd, bin, observer, tool, out, env, instan
     const options = {cwd, env: {...inherited, ...privateDesktop}, signal: controller.signal};
     assertNoConflictingPackageBroker(observer, image('ntsrv'), instance);
 
-    function launch(name, args) {
+    function launch(name, args, desktop = false) {
         const {promise, resolve} = Promise.withResolvers();
         const client = {report: report(name), started: promise};
         // Do not put the guest in a kill-on-close observer job. The service
         // loss itself must retire both workers and the native process tree.
         client.done = runOwned(observer, [image('run16'), cwd, client.report, ...args,
             '--observation-timeout-ms', '30000', '--observe-run16-id', String(instance)], {
-            ...options, timeout: 36000,
+            ...options, env: desktop ? options.env : inherited, timeout: 36000,
             onSpawn(pid) { client.pid = pid; resolve(pid); }
         }).then(receipt => ({receipt}), error => ({error})).finally(() => { client.ended = true; });
         launches.push(client);
@@ -140,7 +140,7 @@ export async function recoverDesktop({cwd, bin, observer, tool, out, env, instan
         });
         assert.deepEqual(codes, [0, 255]);
         await returned(dos, 0);
-        assert(!(await snapshot()).some(r => r.key === root.key));
+        return root.key;
     }
 
     async function drive(client, worker, restart) {
@@ -157,11 +157,14 @@ export async function recoverDesktop({cwd, bin, observer, tool, out, env, instan
     }
 
     try {
-        const wow = launch('wow', mine);
-        const [initial, survivorPid] = await Promise.all([tree(wow, false), primaryWorker]);
-        assert.notEqual(initial.worker.pid, survivorPid);
-        const ready = await Promise.allSettled([closeDosPeer(), drive(wow, initial.worker, false)]);
+        const wow = launch('wow', mine, true);
+        const initial = await tree(wow, false);
+        const ready = await Promise.allSettled([
+            closeDosPeer(), drive(wow, initial.worker, false), primaryWorker
+        ]);
         for (const step of ready) if (step.status === 'rejected') throw step.reason;
+        const [{value: closedRoot}, , {value: survivorPid}] = ready;
+        assert.notEqual(initial.worker.pid, survivorPid);
         // The finite child is only a live descendant. Never wait for its natural timeout.
         const native = launch('native', [system('cmd'), '/d', '/c', 'ping -n 30 127.0.0.1 >nul']);
         const live = await tree(wow, true);
@@ -169,6 +172,7 @@ export async function recoverDesktop({cwd, bin, observer, tool, out, env, instan
         assert.deepEqual(live.service, initial.service);
         // The two disjoint services must each see only their own live rows.
         const [mixed, primary] = await Promise.all([snapshot(), snapshot(survivor)]);
+        assert(!mixed.some(r => r.key === closedRoot), 'Closed DOS root still present');
         for (const {pid} of [live.worker, live.carrier]) {
             assert(mixed.some(row => row.category === 2 && row.pid === pid), JSON.stringify(mixed));
             assert(!primary.some(row => row.pid === pid));
@@ -199,7 +203,7 @@ export async function recoverDesktop({cwd, bin, observer, tool, out, env, instan
 
                 releaseSlot(); // Both clients exited. Only one restarts.
                 await send('L', 'lost', 12000);
-                const next = launch('restart', mine);
+                const next = launch('restart', mine, true);
                 const fresh = await tree(next, false);
                 assert.notEqual(fresh.worker.pid, survivorPid);
                 await drive(next, fresh.worker, true);

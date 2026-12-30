@@ -22,7 +22,8 @@ export async function controls({run, bin}) {
             let records;
             while (!(records = trace()).match(retirement(id)) && performance.now() < until)
                 await delay(50);
-            const b = packet(report, 'CTL1', 9 * 38);
+            const b = fs.readFileSync(report);
+            assert.equal(b.length, 9 * 38, 'CTLPROBE last phase/error ' + words(b, b.length - 34, 2));
             const task = b.readUInt16LE(26);
             assert(task && task === id);
             for (let i = 0; i < 9; i++) {
