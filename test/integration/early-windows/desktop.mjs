@@ -11,7 +11,8 @@ import { withWindowInput } from '../observation/window-input.mjs';
 import { exerciseExecutive } from './executive.mjs';
 import { withPhysicalRuntimeStage, requirePrivateDesktop } from '../observation/runtime-package.mjs';
 
-const { PackageRoot, Observer, Version, OutputRoot } = fixtureOptions(['PackageRoot','Observer','Version','OutputRoot']);
+const { PackageRoot, Observer, Version, OutputRoot, Mode, WorkRoot } = fixtureOptions(['PackageRoot','Observer','Version','OutputRoot','Mode','WorkRoot']);
+assert(['install','deny'].includes(Mode));
 assert(['101','203'].includes(Version));
 const source = fs.realpathSync(PackageRoot);
 const logs = freshEvidence('OutputRoot', ['--output-root', OutputRoot]);
@@ -32,7 +33,7 @@ function prepareProfile(win) {
         fs.copyFileSync(path.join(repo,'assets/test/host',arch,'PROOF.EXE'),at(name+'.EXE'));
     fs.copyFileSync(path.join(repo,'assets/test/win16/WTIME.EXE'),at('QTIME.EXE'));
     const config = path.join(patch,'CONFIG.NT'), auto = path.join(patch,'AUTOEXEC.NT');
-    assert(fs.readFileSync(config,'latin1').includes(path.join(patch,'SETVER.EXE')));
+    if (Mode==='install') assert(fs.readFileSync(config,'latin1').includes(path.join(patch,'SETVER.EXE')));
     assert(!/^dosonly\b/im.test(fs.readFileSync(config,'latin1')));
     for (const program of ['XPROOF.EXE','YPROOF.EXE']) {
         const name = at(path.parse(program).name+'.PIF');
@@ -43,6 +44,7 @@ function prepareProfile(win) {
 }
 
 function verifyExit({receipt,receipt64,marker,config},report,deny,start,readyMs,records) {
+    assert(fs.readFileSync(config,'latin1').includes(path.join(path.dirname(config),'SETVER.EXE')));
     assert.equal(/^dosonly\b/im.test(fs.readFileSync(config,'latin1')),deny);
     const status=fs.readFileSync(report,'utf8');
     assert.match(status,/^result=exited\r?$/m);
@@ -110,19 +112,19 @@ await withPhysicalRuntimeStage(source, observer, async (stage,bin,retire,_,front
     // ph16hlpr.cmd resolves the PEHOST.PIF shell beside the selected launcher.
     fs.copyFileSync(path.join(bin,'COMMAND.COM'),path.join(stage,'COMMAND.COM'),fs.constants.COPYFILE_EXCL);
     const win=path.join(stage,'W'+Version);
-    const start=Date.now();
-    probes.console=await installEarlyWindows(Version,stage,bin,observer,logs,win);
-    const profile=prepareProfile(win);
-    if (process.env.NTVDM_TRACE_ENTRY) console.log(Version,'install ms',Date.now()-start);
-    probes.prepareAndInstallMs=Date.now()-start;
-    for (const deny of [false,true]) {
-        const before = performance.now();
+    const deny=Mode==='deny';
+    const copy=path.join(WorkRoot,'W'+Version);
+    if (deny) fs.renameSync(copy,win);
+    else {
+        const start=Date.now();
+        probes.console=await installEarlyWindows(Version,stage,bin,observer,logs,win);
         await retire(true);
-        if (process.env.NTVDM_TRACE_ENTRY) console.log(Version,'retire ms',Math.round(performance.now()-before));
-        if (deny) {
-            for (const file of [profile.receipt,profile.receipt64,profile.marker]) fs.unlinkSync(file);
-        }
-        await exercise(frontendPid,bin,deny,profile);
+        // Split only this installation. WIN.CMD regenerates its own absolute paths.
+        fs.cpSync(win,copy,{recursive:true,force:false,errorOnExist:true});
+        console.log('deny-ready');
+        probes.prepareAndInstallMs=Date.now()-start;
+        if (process.env.NTVDM_TRACE_ENTRY) console.log(Version,'install ms',probes.prepareAndInstallMs);
     }
+    await exercise(frontendPid,bin,deny,prepareProfile(win));
     console.log(JSON.stringify({Version,...probes}));
 },{retireOwnedUsers:true,serialRetirement:true});
