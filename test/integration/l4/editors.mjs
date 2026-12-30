@@ -79,7 +79,8 @@ async function menu({ buttons, dx, dy, next, capture, send }) {
     assert.fail('File menu did not reach ' + target);
 }
 
-async function launch({ c, win, dest, patch, InstallSource, PriorMode }, play) {
+async function launch(session, play) {
+    const { c, win, dest, patch, InstallSource, PriorMode } = session;
     const disk = name => path.join(c, name);
     const swap = disk('WINDOWS/WIN386.SWP');
     let checkGrid;
@@ -116,7 +117,7 @@ async function launch({ c, win, dest, patch, InstallSource, PriorMode }, play) {
             })});
     } else await run(start);
 
-    const trace = fs.readFileSync(log('observer.txt'), 'latin1');
+    const trace = session.output.stdout;
     assert.match(trace, /^result=exited\r?$/m);
     const observerExit = /^exit=(\S+)/m.exec(trace)?.[1];
     assert.equal(observerExit, '0x00000000');

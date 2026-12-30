@@ -8,7 +8,7 @@
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T519 S20 P16, Ordinary |
+| Identifier Mode | Numeric T519 S20 P17, Ordinary |
 | Candidate Proposal | [Suites](../proposals/proposal-integration-suites-001.md) |
 | Original Owner Request | Audit L2 in parallel, eliminate redundant starts and waits, target 10 s active. |
 | Admission And Approval | Owner approved P2–P10 for L0–L2 and P11 for memory capture and P12–P18 for L0–L5 test I/O. S17 remains paused. |

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { repo, writeJson } from '../../support/fixture-process.mjs';
+import { repo } from '../../support/fixture-process.mjs';
 
 export function prepareLfnPair(c, base, prompt, mouse=false) {
     for(const role of ['A','B']) {
@@ -30,17 +30,12 @@ export function prepareLfnPair(c, base, prompt, mouse=false) {
 
 export function pairDone(c,logs) {
     const done=['A.END','B.END'].map(file=>path.join(c,file));
-    if(!done.every(file=>fs.existsSync(file)&&fs.statSync(file).size===32))return false;
+    if(!done.every(file=>fs.statSync(file,{throwIfNoEntry:false})?.size===32))return false;
     const ids=done.map(file=>{
         const data=fs.readFileSync(file);
-        fs.writeFileSync(path.join(logs,path.basename(file)),data);
+        if(logs)fs.writeFileSync(path.join(logs,path.basename(file)),data);
         console.log(path.basename(file),data.toString('hex'));
         assert.equal(data.readUInt16LE(2),936);
-        return data.readUInt16LE();
-    });
-    assert(ids[0] && ids[1] && ids[0]!==ids[1]);
-    for(const file of done) {
-        const data=fs.readFileSync(file);
         const role=path.basename(file)[0], dir=path.join(path.dirname(c),'V'+role);
         assert.equal(data.readUInt16LE(28),2,file+' missing file');
         assert.equal(data.readUInt16LE(30),0,file+' update');
@@ -50,7 +45,9 @@ export function pairDone(c,logs) {
             assert.equal(data.readUInt16LE(5+3*i),0,file+' open '+i+' CP '+data.readUInt16LE(2));
             assert.equal(data[4+3*i],path.basename(file).charCodeAt(0)+offset,file+' data '+i);
         });
-    }
+        return data.readUInt16LE();
+    });
+    assert(ids[0] && ids[1] && ids[0]!==ids[1]);
     return true;
 }
 
@@ -59,7 +56,7 @@ export function prepareWin95Files(folder) {
     fs.copyFileSync(path.join(repo,'assets/test/host/LFNCMP95.EXE'),path.join(folder,'LFNTEST.EXE'));
 }
 
-export function verifyWin95Files(patch, folder, out) {
+export function verifyWin95Files(patch, folder) {
     for(const role of ['A','B']){
         const instance=fs.readFileSync(path.join(patch,role+'.VMD'));
         assert.equal(instance.length,8,'Incomplete DOS mouse instance receipt');
@@ -73,7 +70,6 @@ export function verifyWin95Files(patch, folder, out) {
     assert.equal(stat(24) & 0xffff, 4, 'The Win32 fixture did not execute inside Win95');
     assert.equal(stat(20), 1, 'Win32 file operations failed: '+stat(21)+' at '+stat(28)+' error '+stat(29));
     assert.equal(stat(25), 1, `Win95 volume query failed: ${stat(26)}`);
-    const volume = { passed: true, serial: stat(27) };
     assert.deepEqual([stat(28), stat(29), stat(30), stat(31)], [0, 0, 65566, 1],
         `Guest LFN regression failed at stage ${stat(28)}, error ${stat(29)}`);
     const expected = Buffer.from(Array.from({ length: 65573 }, (_, i) => (i * 31 + 7) & 255));
@@ -84,9 +80,8 @@ export function verifyWin95Files(patch, folder, out) {
     assert.deepEqual(fs.readFileSync(path.join(folder, 'Sample directory', 'witness.bin')), Buffer.from('LFN-data'));
     assert(!fs.existsSync(path.join(folder, '!$LFR$.TMP')));
     assert(!fs.existsSync(path.join(folder, 'LFN delete witness.tmp')));
-    const regressions = { mappedSourceBytes: stat(30), renamedShortPath: true, singleFileDelete: true };
     const name = 'Long filename test.tmp';
     assert(fs.readdirSync(folder).includes(name), 'Host did not receive the exact long file name');
     assert.deepEqual(fs.readFileSync(path.join(folder, name)), Buffer.from('LFN-data'), 'Wrong long file contents');
-    writeJson(path.join(out, 'win95-lfn.json'), { name, volume, regressions });
+    console.log('Win95 LFN verified',name,'volume',stat(27),'mapped bytes',stat(30));
 }

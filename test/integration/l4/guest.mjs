@@ -1,7 +1,8 @@
+import { runConsole } from '../observation/console-receipt.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fixtureOptions, runOwned, withEvidence } from '../../support/fixture-process.mjs';
+import { fixtureOptions, withEvidence } from '../../support/fixture-process.mjs';
 import { ownedDesktop } from '../../support/integration-process.mjs';
 import { requirePrivateDesktop, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
 import { observeWin3 } from './observer.mjs';
@@ -18,11 +19,10 @@ async function session(logs,stage,bin,frontendPid) {
     fs.mkdirSync(c,{recursive:true});
     for(const file of ['VDMBOOT.COM','VDMFAT.DLL']) fs.copyFileSync(addon(file),path.join(cwd,file));
     async function boot(phase,action) {
-        const report=path.join(logs,phase+'.txt');
         let desktop,finished=false;
         const stop=new AbortController();
         const capture={};
-        const task=runOwned(observer,[path.join(bin,'run16.exe'),cwd,report,'--id='+process.pid,
+        const task=runConsole(observer, [path.join(bin,'run16.exe'),cwd,'-','--id='+process.pid,
             'VDMBOOT.COM',c,'--dedicated-console','--observation-timeout-ms','420000'],{
             cwd,timeout:435000,signal:stop.signal,capture,
             env:{...process.env,...ownedDesktop,MVDM_OBSERVER_SERIAL_NTVDM:path.join(bin,'ntvdm.exe')},
@@ -31,7 +31,7 @@ async function session(logs,stage,bin,frontendPid) {
         try {
             await observeWin3({observer,frontendPid,phase,logs,action,getDesktop:()=>desktop,done:()=>finished});
             assert.equal((await task).exit,0,capture.stdout+capture.stderr);
-            assert.match(fs.readFileSync(report,'ascii'),/^exit=0x00000000$/m);
+            assert.match(capture.stdout,/^exit=0x00000000$/m);
         } finally {
             if(!finished) stop.abort();
             await Promise.allSettled([task]);

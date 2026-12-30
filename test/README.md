@@ -285,12 +285,12 @@ and requires independent saves of `aaaseedA` and `bbbseedB` plus editor exit.
 Windows 3.0 WINOLDAP owns text selection. On the 3.0 boot disk the
 controller verifies the Select title on real clicks and its removal by
 Escape, then uses keyboard menu commands. Windows 3.1 and 3.2 require
-in-editor mouse actions. Under each gate, `runtime/frames.json` records the client origins and BMPs
-before and after insertion. The checks compare the repeated inserted glyphs,
-the shifted seed and the DOS horizontal rule. File contents are checked
-separately. A successful case writes `editor-result.json`. Inspect
-`failure.txt`, `runtime/observer.txt`, stall captures and the original-file
-hash receipt on failure. The matrix does not certify a full OS shutdown.
+in-editor mouse actions. Compare the repeated inserted glyphs, shifted seed
+and DOS horizontal rule in memory. Verify both saved documents in place.
+The Win9x gates also validate both VM receipts and the long filename results
+on the owned disk. Retain the controller's inputs, timings and guest witnesses
+only on failure, under `failure/` for Win9x. Captured pixels never go to disk.
+The matrix does not certify a full OS shutdown.
 
 A product batch uses the winnt directory below the configured temporary
 root. Keep the resulting DOS path within 14 bytes. WINNT.zip supplies

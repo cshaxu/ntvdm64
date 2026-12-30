@@ -1,8 +1,9 @@
+import { runConsole } from '../observation/console-receipt.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
-import { fixtureOptions, hashFile, repo, runOwned, withEvidence } from '../../support/fixture-process.mjs';
+import { fixtureOptions, hashFile, repo, withEvidence } from '../../support/fixture-process.mjs';
 import { withConsole } from '../observation/console.mjs';
 import { ownedDesktop } from '../../support/integration-process.mjs';
 import { requirePrivateDesktop, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
@@ -56,14 +57,13 @@ async function run(id, stage, bin, _, empty, frontend) {
     }
     const log = name => path.join(evidence, name);
     async function launch(tag, args, code, { shared, live, interact } = {}) {
-        const report = log(tag + '.txt');
         const start = performance.now();
         const capture = {};
-        const cmd = [path.join(bin, 'run16.exe'), cwd, report, '--id=' + process.pid, ...args];
+        const cmd = [path.join(bin, 'run16.exe'), cwd, '-', '--id=' + process.pid, ...args];
         if (!shared) cmd.push('--dedicated-console');
         cmd.push('--observation-timeout-ms', '30000');
         let done = false;
-        const result = runOwned(observer, cmd, { cwd, capture, timeout: 45000, env: {
+        const result = runConsole(observer, cmd, { cwd, capture, timeout: 45000, env: {
             ...process.env, ...ownedDesktop, MVDM_OBSERVER_SERIAL_NTVDM: path.join(bin, 'ntvdm.exe')
         }}).then(value => assert.equal(value.exit, 0, tag))
             .finally(() => { done = true; }).catch(error => error);
@@ -76,7 +76,7 @@ async function run(id, stage, bin, _, empty, frontend) {
             if (capture.stderr || capture.stdout) console.error(capture.stdout + capture.stderr);
             throw problem ?? failure;
         }
-        const record = fs.readFileSync(report, 'utf8');
+        const record = capture.stdout;
         assert.match(record, shared ? /^container=console-owning-nondebug$/m : /^container=dedicated-console$/m);
         assert.match(record, /^result=exited$/m);
         assert.equal(Number(record.match(/^exit=(0x[0-9a-f]+)$/im)?.[1]), code, tag);

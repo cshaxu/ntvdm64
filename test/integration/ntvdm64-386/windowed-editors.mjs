@@ -1,3 +1,4 @@
+import { runConsole } from '../observation/console-receipt.mjs';
 import { captureSurface, withSurface } from '../observation/surface.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -6,9 +7,8 @@ import { copyTestMedia, testMedia } from '../../support/test-media.mjs';
 import { performance } from 'node:perf_hooks';
 import { setTimeout as delay } from 'node:timers/promises';
 import { execFileSync, ownedDesktop } from "../../support/integration-process.mjs";
-import { buildOwnedPath, cmdLine, fixtureOptions, hashFile, repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
-import { reuseDesktopPreflight, runtimePackageUsers, saveRuntimeManifest, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
-import { buildMouseTools } from '../multitask/windows-scheduling.mjs';
+import { buildFixture, buildOwnedPath, cmdLine, fixtureOptions, hashFile, repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
+import { reuseDesktopPreflight, runtimePackageUsers, verifiedPackageManifest, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
 import { withWindowInput, windowRecords } from '../observation/window-input.mjs';
 import { verifyWindowedText } from './windowed-editor-frame.mjs';
 import { prepareEditorAudio, observeEditorAudio, verifyEditorAudio } from './editor-audio.mjs';
@@ -35,18 +35,18 @@ const preserve=(file,target)=>fs.copyFileSync(file,target,fs.constants.COPYFILE_
 const inputKeys=new Map([[13,131073],[8,131074],[27,196609],[9,196610],[16,196611],[17,196612],[18,196613],[186,59],[190,46],[220,92]]);
 const modifiers=new Map([[16,4],[17,1],[18,2]]);
 
-async function buildController({out,dest,features,welcome='',task,mciAudio}){
-    await buildMouseTools(task);
+async function buildController({out,dest,features,welcome='',mciAudio}){
+    const capture={};
+    const mouse=await buildFixture(['x64','private-mouse-tools'],{capture});
+    assert.equal(mouse.exit,0,'Mouse fixture build failed '+capture.stdout+capture.stderr);
     features=['CHECK_SCREEN','SAVE_WITNESS','GUEST_INPUT','FULLSCREEN','FRONTEND','FRONTEND_KEYS',...features];
     if(mciAudio)features.push('MCI');
     const controller=out('controller.exe'), builder=path.join(repo,'test/integration/setup/build-win95-editor.cmd');
     const args=[controller,dest,features.join(';'),welcome];
     const receipt=await runOwned(process.env.ComSpec||'cmd.exe',['/d','/v:off','/s','/c',cmdLine(builder,args)],{
-        stdout:out('controller-build.stdout.txt'),stderr:out('controller-build.stderr.txt'),windowsVerbatimArguments:true,timeout:300000,
-        onSpawn:pid=>writeJson(out('controller-build.process.json'),{pid,start:new Date().toISOString(),arguments:args})
+        capture,windowsVerbatimArguments:true,timeout:300000
     });
-    fs.writeFileSync(out('controller-build.exit.txt'),receipt.exit+'\n');
-    assert.equal(receipt.exit,0,'Editor controller build failed');
+    assert.equal(receipt.exit,0,'Editor controller build failed '+capture.stdout+capture.stderr);
 }
 
 async function stageController(disk) {
@@ -70,7 +70,7 @@ export function stageEditors(patch) {
 }
 
 async function bootEditors(profile,stage,binary) {
-    const {InstallSource,version,out,log,addon,shell,drivers,mciAudio,audioSource}=profile;
+    const {InstallSource,version,out,addon,shell,drivers,mciAudio,audioSource}=profile;
     const cwd=path.join(stage,'BOOT'), c=path.join(cwd,'C'), win=path.join(c,'WINDOWS');
     const dest=path.join(stage,'E'), patch=file=>path.join(dest,'PATCH',file);
     const disk={...profile,stage,binary,runtime:path.dirname(binary),cwd,c,win,dest,patch};
@@ -105,27 +105,30 @@ async function bootEditors(profile,stage,binary) {
     fs.writeFileSync(ini,read(ini).replace(/^load=.*/im,'load='+load).replace(/^run=.*/im,'run='+run),'latin1');
     const inputs={version,InstallSource,boot:hashFile(addon('VDMBOOT.COM')),fat:hashFile(addon('VDMFAT.DLL')),
         ...identity,command:hashFile(path.join(c,shell.slice(3))),instance:hashFile(drivers[0][1]),multitask:hashFile(drivers[1][1])};
-    let passed=false;
     try {
         const {result,audioError}=await profile.launch(disk,callbacks=>play(disk,callbacks));
         verify(disk,result);
         if(mciAudio)verifyEditorAudio(disk.soundCases);
         if(audioError)throw audioError;
-        passed=true;
-    } finally {
-        if(!passed || !disk.controller) collect();
+        if(!disk.controller)console.log('editor-result',version,result.mouseReceipts,'mouse receipts',
+            disk.frames.length,'frames',disk.roundtrips.length,'fullscreen round trips');
+    } catch(error) {
+        try { collect(); }
+        catch(detail) { console.error('Editor failure evidence unavailable',detail); }
+        throw error;
     }
     function collect() {
-        writeJson(out('boot.json'),inputs);
-        if(disk.controller && disk.frames) {
-            writeJson(out('input-timings.json'),disk.inputTimings);
-        }
+        const evidence=disk.controller?out:name=>out(path.join('failure',name));
+        if(!disk.controller)fs.mkdirSync(evidence(''));
+        writeJson(evidence('boot.json'),inputs);
+        if(disk.inputTimings)writeJson(evidence('input-timings.json'),disk.inputTimings);
+        if(disk.output)console.error(disk.output.stderr,disk.output.stdout);
         if(mciAudio)for(const file of ['MCI.BIN','MMCI.BIN','MIDIDEV.BIN','MIDIACK.BIN']){
             const receipt=path.join(dest,file);
-            if(fs.existsSync(receipt))preserve(receipt,out(file));
+            if(fs.existsSync(receipt))preserve(receipt,evidence(file));
         }
-        profile.collect?.(disk);
-        fs.cpSync(patch(''),out('witness'),{recursive:true,
+        profile.collect?.(disk,evidence);
+        fs.cpSync(patch(''),evidence('witness'),{recursive:true,
             filter:file=>!dosEditor.includes(path.basename(file)) && path.basename(file)!=='EDIT.EXE'});
     }
 }
@@ -202,9 +205,9 @@ async function acknowledge(patch,next,deadline) {
 }
 
 async function play(disk,{observe,safePowerOff}) {
-    const {stage,binary,runtime,cwd,log,out,patch,observer,frontendRoot,timeout,mciAudio,soundCases,
+    const {binary,runtime,cwd,log,out,patch,observer,frontendRoot,timeout,mciAudio,soundCases,
         captureStartup,menu}=disk;
-    if(!observe)saveRuntimeManifest(runtime,log('manifest.json'));
+    if(!observe)verifiedPackageManifest(runtime);
     const keep=new Set(['SYSTEMROOT','WINDIR','COMSPEC','PATHEXT','SYSTEMDRIVE','NUMBER_OF_PROCESSORS',
         'PROCESSOR_ARCHITECTURE','PROCESSOR_IDENTIFIER','OS','PSEXECUTIONPOLICYPREFERENCE']);
     const env=Object.fromEntries(Object.entries(process.env).filter(([key])=>keep.has(key.toUpperCase())));
@@ -212,16 +215,13 @@ async function play(disk,{observe,safePowerOff}) {
     Object.assign(env,{PATH:binary+';'+path.join(system,'System32')+';'+system,TEMP:process.env.NTVDM_TEMP,TMP:process.env.NTVDM_TEMP,
         MVDM_COMPLETION_COUNT:patch('DONE.BIN'),MVDM_PROMPT_READERS:patch('READERS.BIN'),
         MVDM_EDITORS_READY:patch('EDITORS.BIN'),MVDM_REAL_COMMAND:'1',
-        ...(!observe && {MVDM_SCREEN_TRACE:out('screens.txt'),MVDM_CONTINUATION_TRACE:out('trace.txt')}),
         MVDM_OBSERVER_SERIAL_NTVDM:path.join(binary,'ntvdm.exe'),...ownedDesktop});
-    env.MVDM_OBSERVER_CAPTURE_WINDOW='1';
-    const report=log('observer.txt');
     const controller=new AbortController();
     let done=false, observerPid, started;
     const launch=['--id='+process.pid,'VDMBOOT.COM',path.join(cwd,'C'),'--dedicated-console'];
     const output={};
-    const pending=runOwned(observer,[path.join(binary,'run16.exe'),cwd,report,...launch,'--observation-timeout-ms',String(timeout)],{
-        cwd,env,...(observe?{capture:output}:{stdout:report+'.stdout',stderr:report+'.stderr'}),timeout:timeout+15000,signal:controller.signal,
+    const pending=runConsole(observer, [path.join(binary,'run16.exe'),cwd,'-',...launch,'--observation-timeout-ms',String(timeout)],{
+        cwd,env,capture:output,timeout:timeout+15000,signal:controller.signal,
         onSpawn:pid=>{observerPid=pid;started=Date.now();}
     }).then(result=>({result}),error=>({error})).finally(()=>{done=true;});
     const audio=captureStartup?.(disk,endpoint,controller.signal).then(()=>null,error=>error);
@@ -237,8 +237,7 @@ async function play(disk,{observe,safePowerOff}) {
     }
     let frontend, last=performance.now(), stalled=false;
     const inputTimings=[];
-    disk.frames=frames;
-    if(observe)Object.assign(disk,{roundtrips,inputTimings});
+    Object.assign(disk,{frames,roundtrips,inputTimings,output});
     const desktop=()=>'NTVDMConsoleTest-'+observerPid;
     function findFrontend() {
         const target=path.join(binary,'ntcon.exe').toLowerCase();
@@ -343,7 +342,6 @@ async function play(disk,{observe,safePowerOff}) {
                         assert(hwnd&&frames.length===2,'Expected an active DOS prompt before text entry');
                         if(roundtrips.length)assert.equal(hwnd,roundtrips[0]);
                         roundtrips.push(hwnd);
-                        if(!observe)writeJson(log('fullscreen.json'),roundtrips);
                     }
                 } else {
                     await send('--mouse',dx,dy,buttons,0);
@@ -368,17 +366,17 @@ async function play(disk,{observe,safePowerOff}) {
             } else if(!stalled&&performance.now()-last>30000){
                 stalled=true;
                 if(!observe)frontend=findFrontend();
-                if(frontend)await capture('stall-'+sequence).catch(error=>fs.writeFileSync(log('stall-'+sequence+'.txt'),error.message));
+                if(frontend)await capture('stall-'+sequence).catch(error=>console.error('Stalled editor',sequence,error.message));
             }
             if(!done) await (observe?waitRequest():delay(20));
         }
         assert(done,'Owned editor observer deadline');
         const completion=await pending;
         if(completion.error) throw completion.error;
-        if(!observe)fs.writeFileSync(log('observer.exit'),completion.result.exit+'\n');
+        if(!observe)console.error('Editor observer exited before safe power-off',completion.result.exit);
         if(observe){
             assert.equal(completion.result.exit,0,output.stdout+output.stderr);
-            assert.match(read(report),/^exit=0x00000000$/m);
+            assert.match(output.stdout,/^exit=0x00000000$/m);
         }
     }
     try {
@@ -391,7 +389,6 @@ async function play(disk,{observe,safePowerOff}) {
     } finally {
         controller.abort();
         await Promise.all([pending,audio,mci]);
-        if(!observe)writeJson(log('input-timings.json'),inputTimings);
         if(observe && process.env.NTVDM_TRACE_ENTRY) {
             const service = inputTimings.reduce((sum,event)=>sum+event.serviceMs,0);
             const gap = inputTimings.reduce((sum,event)=>sum+event.requestGapMs,0);
@@ -402,7 +399,7 @@ async function play(disk,{observe,safePowerOff}) {
     }
 }
 
-function verify({patch,executable=patch,log,out,version,mouseCount,controller,frames,roundtrips},result) {
+function verify({patch,executable=patch,version,mouseCount,frames,roundtrips},result) {
     Object.assign(result,{family:'Win'+version,dosonly:0,instanceDriver:true,multitask:1,
         editors:['EDIT.EXE','EDIT.COM'],guestUserInput:true,frontendMouse:true,
         fullscreenTransitions:true,frontendKeyboard:true,mouseMenu:true,saveVerified:true,readWriteVerified:true,
@@ -416,7 +413,6 @@ function verify({patch,executable=patch,log,out,version,mouseCount,controller,fr
     for(const [name,value] of [['A.TXT','aaaseedA'],['B.TXT','bbbseedB']]){
         const actual=read(patch(name));
         assert(actual===value||actual===value+'\r\n','Wrong saved contents: '+name);
-        if(!controller)preserve(patch(name),out(name));
     }
     const receipts=fs.readdirSync(patch(''),{withFileTypes:true}).filter(entry=>entry.isFile()&&/^MOUSE.*\.BIN$/i.test(entry.name))
         .map(entry=>entry.name);
@@ -428,7 +424,6 @@ function verify({patch,executable=patch,log,out,version,mouseCount,controller,fr
         assert(Math.abs(bytes.readInt16LE(8)-bytes.readInt16LE(12))<=3 &&
             Math.abs(bytes.readInt16LE(10)-bytes.readInt16LE(14))<=4,'Mouse missed editor target: '+name);
     }
-    roundtrips??=JSON.parse(read(log('fullscreen.json')));
     assert.equal(frames.length,4,'Missing windowed editor snapshots');
     assert.equal(roundtrips.length,version==='30'?2:1,'Missing DOS editor fullscreen round trips');
     result.display=['native','dos'].map((kind,i)=>{
@@ -436,7 +431,6 @@ function verify({patch,executable=patch,log,out,version,mouseCount,controller,fr
         assert.equal(match.kind,kind);
         return match;
     });
-    if(!controller)writeJson(out('editor-result.json'),result);
 }
 
 export async function runEditors(profile) {
@@ -446,11 +440,10 @@ export async function runEditors(profile) {
     const before=originals.map(file=>hashFile(file));
     if((captureStartup||mciAudio)&&!reuseDesktopPreflight(mciAudio?25:9)){
         const preflight=await runOwned(observer,['--environment-check',mciAudio?'25':'9',log('environment.txt')],{
-            stdout:log('environment.stdout'),timeout:15000
+            timeout:15000
         });
         assert.equal(preflight.exit,0,'Windows audio environment unavailable');
     }
-    if(!profile.controller&&(captureStartup||mciAudio))writeJson(log('audio-inputs.json'),{originals,before});
     try {await withPhysicalRuntimeStage(pkg,observer,(stage,binary,_retire,_empty,frontendPid)=>bootEditors({...profile,frontendPid},stage,binary),{retireOwnedUsers:true});}
     finally {assert.deepEqual(originals.map(file=>hashFile(file)),before,'Source installation changed');}
     console.log('PASS VDMBOOT Win'+version+' windowed mixed editors');

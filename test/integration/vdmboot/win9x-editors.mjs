@@ -10,7 +10,7 @@ import { prepareLfnPair, pairDone, prepareWin95Files, verifyWin95Files } from '.
 import { editorFixture, runEditors } from '../ntvdm64-386/windowed-editors.mjs';
 
 const fixture=editorFixture(['95','98','me']);
-const {version,InstallSource,observer,task,out}=fixture;
+const {version,InstallSource,observer}=fixture;
 const read=file=>fs.readFileSync(file,'latin1');
 const controller='C:\\WINDOWS\\VMTEST.EXE';
 
@@ -101,7 +101,7 @@ async function launch({c,patch},play) {
     const logos=fs.readFileSync(path.join(InstallSource,'WINDOWS','LOGOS.SYS'));
     const shutdown=await play({safePowerOff:image=>matchesSafePowerOff(logos,image)});
     assert(shutdown,'Guest did not reach safe power-off');
-    assert(pairDone(c,task),'Missing dual DOS VM receipts');
+    assert(pairDone(c),'Missing dual DOS VM receipts');
     const ready=fs.readFileSync(patch('READY.BIN'));
     assert(ready.readUInt32LE(4)&8,'Expected enhanced mode');
     assert(ready.readUInt16LE(8),'Missing desktop window');
@@ -117,7 +117,7 @@ async function launch({c,patch},play) {
             assert.equal(phases.readUInt16LE(start+46),0,'Prompt HWND still present after retirement');
         }
     }
-    if(version==='95')verifyWin95Files(patch(''),path.join(c,'LFN'),task);
+    if(version==='95')verifyWin95Files(patch(''),path.join(c,'LFN'));
     const result={observerExit:null,safePowerOff:true,retirement:'owned observer after LOGOS.SYS match'};
     // The guest writes this only after both prompt windows disappear.
     // A return from ExitWindows may overwrite the pre-call sentinel.
@@ -129,7 +129,7 @@ async function launch({c,patch},play) {
     return {result,audioError:shutdown.audioError};
 }
 
-function collect({c}) {
+function collect({c},out) {
     if(version==='95')fs.cpSync(path.join(c,'LFN'),out('lfn'),{recursive:true});
     for(const f of ['A.RDY','B.RDY','A.END','B.END','BOOTLOG.TXT'])
         if(fs.existsSync(path.join(c,f)))fs.copyFileSync(path.join(c,f),out(f));

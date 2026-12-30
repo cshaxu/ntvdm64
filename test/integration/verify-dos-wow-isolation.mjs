@@ -4,7 +4,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
-import { fixtureOptions, freshEvidence, hashFile, runOwned } from '../support/fixture-process.mjs';
+import { runConsole } from './observation/console-receipt.mjs';
+import { fixtureOptions, freshEvidence, hashFile } from '../support/fixture-process.mjs';
 import { copyTestMedia } from '../support/test-media.mjs';
 import { pinTestProcess, stopTestPackageProcess } from './observation/pinned-test-process.mjs';
 import { packageBinaryRoot, requirePrivateDesktop, runtimePackageUsers,
@@ -32,7 +33,7 @@ export async function verifyDosWowIsolation({ stage, binary, observer, reader, e
         let observerPid;
         let finished = false;
         let lastWindows = '';
-        const observed = runOwned(observer, [launcher, stage, report, '--observation-timeout-ms', '45000',
+        const observed = runConsole(observer, [launcher, stage, '-', '--observation-timeout-ms', '45000',
             '--observe-console-input-text', 'winmine\rmem\rexit\r', '--observe-console-line-delay-ms', '1000', 'COMMAND.COM'], {
             cwd: stage, timeout: 55000, signal: ctl.signal,
             env: { ...env, MVDM_OBSERVER_AFTER_FIRST_LINE_EVENT: gate.name }, onSpawn: pid => { observerPid = pid; }
@@ -99,11 +100,11 @@ export async function verifyDosWowIsolation({ stage, binary, observer, reader, e
             const { receipt, error } = await observed;
             if (error) throw error;
             assert.equal(receipt.exit, 0, 'DOS recovery observer failed ' + receipt.stderr);
-            const record = fs.readFileSync(report, 'utf8');
+            const record = receipt.stdout;
             assert.match(record, /^result=exited\r?$/m);
             assert.match(record, /^exit=0x00000001\r?$/mi);
             assert.match(record, /^scripted-console-input=delivered\r?$/m);
-            const screen = fs.readFileSync(report + '.console.txt', 'utf8');
+            const screen = receipt.snapshots.final.text;
             assert.match(screen, /bytes total conventional memory/i);
             assert.doesNotMatch(screen, /Bad command or filename/i);
             console.log('PASS isolated WOW worker loss returns to DOS MEM/COMMAND');

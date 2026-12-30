@@ -108,7 +108,7 @@ await withEvidence('win9x',RunRoot,async logs=>{
             while (!done) {
                 await delay(1000);
                 if (done) break;
-                if(LfnPair && pairDone(c,logs)) {
+                if(LfnPair && pairDone(c)) {
                     console.log('PASS dual DOS VM LFN reads. Ending isolated observation, no shutdown assertion.');
                     return;
                 }

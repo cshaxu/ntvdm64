@@ -9,7 +9,7 @@ export async function runConsole(observer, args, options = {}) {
     // filenames. Do not interpret '-' as a path in the guest directory.
     for (const key of Object.keys(options.env ?? process.env)) {
         if (/^MVDM_OBSERVER_/i.test(key))
-            assert(/^MVDM_OBSERVER_(PRIVATE_DESKTOP|SHORT_HISTORY|OWN_JOB|STARTUP_SHOW|CLOSE_CONSOLE|MILESTONE_INPUT|WINDOW_INPUT|PERFORMANCE)$/i.test(key),
+            assert(/^MVDM_OBSERVER_(PRIVATE_DESKTOP|SERIAL_NTVDM|AFTER_FIRST_LINE_EVENT|SHORT_HISTORY|OWN_JOB|STARTUP_SHOW|CLOSE_CONSOLE|MILESTONE_INPUT|WINDOW_INPUT|PERFORMANCE)$/i.test(key),
                 'Unsupported observer option for pipe receipts: ' + key);
     }
     const { capture = {}, onSnapshot, onOutput } = options;
