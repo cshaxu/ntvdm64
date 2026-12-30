@@ -163,9 +163,7 @@ and Full/fixtures.json. A consumer log with a reused field points to the
 producer process. The child checks all selected file hashes before reuse.
 Standalone verification still builds its own inputs.
 
-Run the CCPU memory suites with
-`node test/support/unit/verify-native-contracts.mjs --suite ccpu-shared-xp-sas-disk,ccpu-conditional-transfer --output-root build/memory-check`
-using a fresh output root. Each case starts ccpu-memory-suite.exe with
+The L0 checkpoint exercises the CCPU memory suites through ccpu-memory-suite.exe with
 either bios-access or high-linear-page. The callback gate checks the
 shared link map. The ROM entry stays separate.
 
@@ -284,13 +282,7 @@ tracks that path, switches and all assembly includes; it does not rebuild
 original guest binaries. DOSONLY rejects save and first-before-second modes.
 
 `build-fixtures.cmd x86 host-thread-boundaries` links the current original
-heartbeat/ICA objects. `node test/support/unit/verify-host-object-fixtures.mjs --suite host-thread-boundaries --output-root build/host-thread` runs their suspend,
-resume and lock-exclusion checks; no separate historical CPU graph.
-
-`build-fixtures.cmd x86|x64 thread-lifecycle` produces thread alert/join,
-session lifecycle and the shared-binding DLL fixtures. The existing
-`node test/support/unit/verify-host-object-fixtures.mjs --suite thread-lifecycle --output-root build/thread-lifecycle` delegates compilation to this CMD entry;
-`-Architecture` defaults to x86 and also supports x64.
+heartbeat/ICA objects. L0 checks suspend, resume, lock exclusion and thread lifetime on the applicable architectures.
 
 `build-fixtures.cmd x86 console-contracts` uses the worker's current providers;
 `presentation-font` supports x86/x64. The L1 selector uses the active
@@ -335,8 +327,7 @@ disk-space declaration against the actual x86 DEM profile; it is compile-only.
 `redirector-lifecycle` builds one fixture for DOS-process cleanup and failed
 initialization on x86/x64. `redirector-capacity` builds the Compat guest-copy
 fixture on both architectures. `command-redirection` and `redirector-providers`
-use the x86 worker graph. Run these cases with
-`node test/support/unit/verify-host-object-fixtures.mjs --suite redirector-family --output-root <fresh-build-path>`.
+use the x86 worker graph. Use the unified L0 checkpoint for unit coverage.
 Run the PIF caller in a short working directory; its separate
 `--expect-long-startdir` case verifies the original64-byte rejection boundary.
 

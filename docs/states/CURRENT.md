@@ -8,16 +8,16 @@
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T519 S18 P17, Ordinary |
+| Identifier Mode | Numeric T519 S18 P18, Ordinary |
 | Candidate Proposal | [Suites](../proposals/proposal-integration-suites-001.md) |
 | Original Owner Request | [L0 I/O](../etc/evidence/t519-s18.md) |
 | Admission And Approval | Owner added S18. Suspend [S17](../etc/evidence/t519-s17.md) after P37. |
-| Objective | Rebuild L0 for memory-only units. Verify physical build contracts separately, prohibit temporary writes and pursue 10 s active. |
+| Objective | Rebuild L0 for memory-only units. Verify physical build contracts separately, prohibit temporary writes and pursue 8 s active and 28 slot seconds with fewer launches. |
 | Non-goals | No production or shared component changes, no L2–L5 execution. |
 | Reference Baseline | b7961394cb, all A–F units. |
 | Files And ABI Surface | Test framework, fixture builds, filesystem cases, isolated desktop supervisor. No product ABI change. |
 | Applicable Rules | Execution, architecture, coding, documentation and source policy. |
-| Verification | P17 L0 only, four topological slots, isolated desktop and unchanged coverage. |
+| Verification | P18 L0 only, four topological slots, isolated desktop and unchanged coverage. |
 | Expected Markers | Matching unit selection, transient write guard and actual file, byte and time measurements. |
 | Asset Needs | Current release and prebuilt test inputs. |
 | Reporting Requirements | Compare distinct paths, observed sizes and elapsed times with the same measurement scope. |
@@ -37,6 +37,7 @@
 | P14 Verification | [Proof scheduling](../etc/evidence/t519-s18.md) 1635 selected, 10.680 s active, 12.232 s complete. |
 | P15 Verification | [ABI inputs](../etc/evidence/t519-s18.md) 1635 selected, 9.733 s active, 11.370 s complete. |
 | P16 Verification | [Local fixtures](../etc/evidence/t519-s18.md) 1635 selected, 9.971 s active, 11.506 s complete. |
+| P18 Verification | [Retire legacy host entry points](../etc/evidence/t519-s18.md) 9.278 s active, 32.209 slot seconds, 466 starts, 10.816 s complete. |
 | P17 Verification | [Addon CLI](../etc/evidence/t519-s18.md) 1635 selected, 9.964 s active, 11.465 s complete. |
 | P2 Verification | [Memory units](../etc/evidence/t519-s18.md) 1635 selected, 19.927 s active, 21.439 s complete. L1 tool execution pending. |
 | P1 Verification | [L0 I/O](../etc/evidence/t519-s18.md) 1648 selected, 22.233 s active, 23.850 s complete. |

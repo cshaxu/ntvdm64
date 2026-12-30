@@ -11,18 +11,16 @@ import { prepareNative } from './verify-native-contracts.mjs';
 import { prepareHost } from './verify-host-object-fixtures.mjs';
 
 const start = performance.now();
-const { Suite, OutputRoot, CpuPlan } = fixtureOptions(['Suite', 'OutputRoot'], ['CpuPlan']);
-assert(['audited-units', 'cpu-units', 'L1', 'L2'].includes(Suite));
-const unit = ['audited-units', 'cpu-units'].includes(Suite);
-const memory = process.env.NTVDM_UNIT_REPORT === 'stdout' && unit;
-const plan = CpuPlan ? JSON.parse(fs.readFileSync(CpuPlan, 'utf8'))
-    : Suite === 'cpu-units' && JSON.parse(process.env.NTVDM_CPU_PLAN);
-const output = memory && !buildTestInputs ? checkedPath(OutputRoot, {buildOnly:true})
+const { Suite, OutputRoot } = fixtureOptions(['Suite', 'OutputRoot'], []);
+assert(['audited-units', 'cpu-units'].includes(Suite));
+assert.equal(process.env.NTVDM_UNIT_REPORT, 'stdout', 'Use the isolated L0 runner');
+const plan = Suite === 'cpu-units' && JSON.parse(process.env.NTVDM_CPU_PLAN);
+const output = !buildTestInputs ? checkedPath(OutputRoot, {buildOnly:true})
     : freshEvidence('OutputRoot', ['--output-root', OutputRoot]);
-const cwd = memory && !buildTestInputs ? current : undefined;
+const cwd = !buildTestInputs ? current : undefined;
 if (cwd) assert(!fs.existsSync(output), 'Expected a fresh L0 workspace');
-const native = prepareNative({Suite, OutputRoot: path.join(output, 'native'), plan, memory, cwd});
-const host = prepareHost({Suite, OutputRoot: path.join(output, 'host'), plan, memory, cwd});
+const native = prepareNative({Suite, OutputRoot: path.join(output, 'native'), plan, memory:true, cwd});
+const host = prepareHost({Suite, OutputRoot: path.join(output, 'host'), plan, memory:true, cwd});
 if (plan) checkReplay(plan, [...native.timings.selectedCases, ...host.timings.selectedCases]);
 const builds = [];
 const executionMs = {};
@@ -44,7 +42,7 @@ async function build() {
         process.send([...native.timings.selectedCases, ...host.timings.selectedCases]);
         return () => 4 - grants.size;
     }
-    if (unit && !buildTestInputs) {
+    if (!buildTestInputs) {
         if (scheduled) workerReady();
         return;
     }
@@ -55,7 +53,7 @@ async function execute() {
     if (Suite === 'cpu-units') shareCpuUnits([native, host]);
     async function run(name, job, schedule) {
         const begin = performance.now();
-        await job.execute(undefined, schedule);
+        await job.execute(schedule);
         executionMs[name] = Math.round(performance.now() - begin);
     }
     async function runCatalogs(submit) {
@@ -72,18 +70,13 @@ async function execute() {
             for (const grant of grants.values()) grant.resolve();
         }
     }
-    if (unit) {
-        await runGatePlan([{id: 'native-host', tier: 'L0', group: true, run: runCatalogs}], scheduled ? 4 : 1, account);
-    } else {
-        await run('native', native);
-        await run('host', host);
-    }
+    await runGatePlan([{id: 'native-host', tier: 'L0', group: true, run: runCatalogs}], scheduled ? 4 : 1, account);
 }
 
 let passed = false;
 try {
     await build();
-    if (unit && buildTestInputs) await native.verifyBuild();
+    if (buildTestInputs) await native.verifyBuild();
     else await execute();
     passed = true;
 } finally {
@@ -99,10 +92,10 @@ try {
         shared: combined('shared'), cases: combined('cases'), selectedCases: combined('selectedCases'),
         outsideSelection: combined('outsideSelection'), compileOnly: native.timings.compileOnly
     };
-    if (passed && memory) process.stdout.write(JSON.stringify(report) + '\n');
+    if (passed) process.stdout.write(JSON.stringify(report) + '\n');
     else {
         if (cwd) checkedPath(output, {buildOnly:true, mkdir:true});
         writeJson(path.join(output, 'timings.json'), report);
-        if (memory) writeJson(path.join(output, 'failure.json'), {native: native.timings, host: host.timings});
+        writeJson(path.join(output, 'failure.json'), {native: native.timings, host: host.timings});
     }
 }

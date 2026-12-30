@@ -360,8 +360,7 @@ the copied guest. Both require fresh short-path stages.
 
 ## Native contract runner
 
-Run one suite with `node test/support/unit/verify-native-contracts.mjs --suite wow-dib-contracts --output-root build/dib-check`.
-Use a fresh output directory under `build/`. The suite builds the existing CMD targets and saves their logs and fixture output.
+Use the unified L0 checkpoint after explicit input preparation.
 
 The suite names are `redir-contracts`, `wow-dib-contracts`, `wow-provider-contracts`,
 `wow-font-contracts`, `wow-metafile-host`, `wow-session-contracts`, `wow-file-contracts`,

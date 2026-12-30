@@ -8,10 +8,10 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { fixtureOptions, freshEvidence, hashBytes, hashFile, repo, runOwned, writeJson } from '../fixture-process.mjs';
+import { hashBytes, hashFile, repo, runOwned, writeJson } from '../fixture-process.mjs';
 import { x87Cases } from './ccpu-x87-cases.mjs';
 import { cpuExecution, cpuMatrix } from './ccpu-execution.mjs';
-import { buildTestInputs, buildUnitGroups, graphTool, rejectionProof } from './unit-targets.mjs';
+import { buildTestInputs, graphTool, rejectionProof } from './unit-targets.mjs';
 import { buildUnitTargets, unitCpuProfile, unitProductRoot } from '../build-targets.mjs';
 
 import { verifyCrtCompat } from '../../lib-win32/crt-compat/verify_crt_compat.mjs';
@@ -834,7 +834,7 @@ const buildGraph = profile => profile.cache === 'msvc-x86-release/call-boundarie
     : profile.cache === 'msvc-x86-release/wow32' ? 'wow32' : profile.worker ? 'worker' : 'fixtures';
 const duration = tick => Math.round(performance.now() - tick);
 
-async function runProfile(name, profile, destination, frozen, timings, ObjectPath) {
+async function runProfile(name, profile, destination, frozen, timings) {
     // L0 inspects its own receipts. Named probes and integrations retain their file contract.
     function record(file, data) {
         if (timings.evidence) timings.evidence[path.relative(destination, file)] = data;
@@ -900,8 +900,6 @@ async function runProfile(name, profile, destination, frozen, timings, ObjectPat
         }
         const locators = (profile.generatedPaths ?? []).map(file => path.join(cache, file));
         const selected = locators.map(file => fs.realpathSync(fs.readFileSync(file, 'utf8').trim()));
-        if (ObjectPath) assert.equal(selected[0], fs.realpathSync(path.resolve(repo, ObjectPath)),
-            'Object must be the selected current production wkfileio object');
         const frozenGenerated = snapshot([...(profile.generatedInputs ?? []).map(file => path.join(cache, file)), ...locators, ...selected]);
         if (profile.evidence) {
             record(path.join(out, timings.evidence && dual ? arch + '-inputs.json' : 'inputs.json'), {
@@ -1075,19 +1073,9 @@ const moduleProfiles = new Set([
 ]);
 
 const names = Object.keys(profiles);
-export function prepareNative({ Suite, OutputRoot, Architecture, Only, plan, memory = false, cwd, Object: ObjectPath }) {
-    assert(!ObjectPath || Suite === 'wow-file-cache', '--object applies only to wow-file-cache');
+export function prepareNative({ Suite, OutputRoot: output, plan, memory, cwd }) {
     const caseKind = (profile, item) => item.testKind ?? profile.testKind;
-    const integration = Suite === 'L1' || Suite === 'L2';
-    const cpuUnits = Suite === 'cpu-units' || (integration && Boolean(plan));
-    assert.equal(cpuUnits, Boolean(plan), 'CPU replay requires the primary selection');
-    const managed = Suite === 'audited-units' || cpuUnits || integration;
-    assert(!managed || !Architecture && !Only, 'Audited units require the complete selected architecture matrix');
-    const selected = Suite === 'L1' ? [] : Suite === 'all' ? names : managed
-        ? plan ? Object.keys(plan).filter(name => Object.hasOwn(profiles, name)) : Object.keys(profiles)
-        : Suite.split(',');
-    assert(selected.every(name => names.includes(name)) && new Set(selected).size === selected.length, 'Choose suites from: ' + names.join(', '));
-    assert(!Architecture || (selected.every(name => profiles[name]?.architectures?.includes(Architecture))), 'Architecture unsupported by suite');
+    const selected = plan ? Object.keys(plan).filter(name => Object.hasOwn(profiles, name)) : Object.keys(profiles);
     const frozenInputs = new Map();
     function prebuildInputs(profile) {
         if (!profile.evidence) return {};
@@ -1096,13 +1084,6 @@ export function prepareNative({ Suite, OutputRoot, Architecture, Only, plan, mem
             if (!frozenInputs.has(file)) frozenInputs.set(file, hashFile(file));
         return Object.fromEntries(files.map(file => [file, frozenInputs.get(file)]));
     }
-    const only = Only?.split(',');
-    if (only) {
-        const cases = selected.length === 1 && profiles[selected[0]]?.cases;
-        assert(cases && only.every(label => cases.some(item => (item.name ?? item.image) === label))
-            && new Set(only).size === only.length, 'Select unique case names from a single suite');
-    }
-    const output = cwd ? OutputRoot : freshEvidence('OutputRoot', ['--output-root', path.resolve(repo, OutputRoot)]);
     const start = performance.now();
     const timings = { cpuProfile: unitCpuProfile(), builds: [], rejections: [], cases: [], processes: 0 };
     if (Suite === 'audited-units') {
@@ -1120,22 +1101,17 @@ export function prepareNative({ Suite, OutputRoot, Architecture, Only, plan, mem
     const selectedCases = [];
     for (const name of selected) {
         const profile = { ...profiles[name] };
-        if (managed) {
-            profile.cases = profile.cases.filter(item =>
-                (!integration || !item.separateGate) &&
-                fixtureSelected(integration, caseKind(profile, item), item.component ?? profile.component, includesOwner) &&
-                (!plan || plan[name].includes(item.name ?? item.image)));
-            if (!profile.cases.length && !timings.compileOnly?.includes(name)) continue;
-            if (plan) profile.architectures = ['x86'];
-            assert(profile.cases.every(item => item.component ?? profile.component), 'Unit has no component: ' + name);
-        }
-        if (Architecture) profile.architectures = [Architecture];
-        if (only) profile.cases = profile.cases.filter(item => only.includes(item.name ?? item.image));
+        profile.cases = profile.cases.filter(item =>
+            fixtureSelected(false, caseKind(profile, item), item.component ?? profile.component, includesOwner) &&
+            (!plan || plan[name].includes(item.name ?? item.image)));
+        if (!profile.cases.length && !timings.compileOnly?.includes(name)) continue;
+        if (plan) profile.architectures = ['x86'];
+        assert(profile.cases.every(item => item.component ?? profile.component), 'Unit has no component: ' + name);
         const layer = profile.cases.length
             ? Math.min(...profile.cases.map(item => unitLayer(item.component ?? profile.component)))
             : unitLayer(profile.component);
         let batch;
-        if ((Suite === 'audited-units' || Suite === 'cpu-units') && memory && moduleProfiles.has(name)) {
+        if (moduleProfiles.has(name)) {
             if (profile.worker && profile.map) {
                 const moduleFile = file => file.replace(/^([\w-]+)\.exe(?=\.map$|$)/, 'ctest-$1.dll');
                 profile.map = {...profile.map, file: moduleFile(profile.map.file)};
@@ -1165,7 +1141,7 @@ export function prepareNative({ Suite, OutputRoot, Architecture, Only, plan, mem
         }
         runs.set(name, {profile, frozen: prebuildInputs(profile), layer, batch});
         const buildTargets = batch ? [...new Set(profile.cases.map(item => item.separateProcess ? item.unitTarget : 'unit-' + path.basename(item.image)))]
-            : managed && !integration && profile.cases.length < profiles[name].cases.length
+            : profile.cases.length < profiles[name].cases.length
             ? profile.cases.map(item => item.unitTarget ?? item.image)
             : profile.targets ?? [profile.target ?? name];
         if (batch && name === 'ccpu-abi') buildTargets.push('ccpu-leaf', 'ccpu-neg64');
@@ -1174,43 +1150,39 @@ export function prepareNative({ Suite, OutputRoot, Architecture, Only, plan, mem
                 targets.unshift({architecture, ...prerequisite});
             for (const target of buildTargets)
                 targets.push({architecture, graph: buildGraph(profile), target});
-            if (managed) {
-                selectedCases.push(...profile.cases.map(item => ({profile: name, case: item.name ?? item.image,
-                    architecture, workerModule: Boolean(batch && profile.worker), workerImage: buildGraph(profile) === 'worker' ? item.image : undefined,
-                    component: item.component ?? profile.component})));
-            }
+            selectedCases.push(...profile.cases.map(item => ({profile: name, case: item.name ?? item.image,
+                architecture, workerModule: Boolean(batch && profile.worker), workerImage: buildGraph(profile) === 'worker' ? item.image : undefined,
+                component: item.component ?? profile.component})));
         }
     }
-    if (managed) {
-        assert(integration || cpuUnits || selectedCases.length, 'No audited native units were selected');
-        timings.selectedCases = selectedCases;
-        // One x86 worker graph, one keep-going build. Each negative target
-        // must still match its own compiler failure exactly once.
-        if (runs.has('modesw-guards') && runs.has('ccpu-abi')) {
-            const abi = runs.get('ccpu-abi').profile;
-            const guards = runs.get('modesw-guards').profile;
-            const checks = [guards.audit, abi.audit];
-            abi.audit = () => Object.assign({}, ...checks.map(check => check()));
-            delete guards.audit;
-        }
-        // CRT link failures and WOW capacity rejection share the x86 WOW graph.
-        // Keep the compile-only profile's input receipt in its own directory.
-        const wow = 'wow-user-declarations';
-        if (runs.has('crt-runtime-unit') && runs.has(wow)) {
-            const crt = runs.get('crt-runtime-unit').profile;
-            const declarations = runs.get(wow).profile;
-            const checkCrt = crt.audit;
-            crt.audit = (cache, out, evidence) => {
-                const inputs = path.join(output, wow);
-                if (!evidence) fs.mkdirSync(inputs);
-                return { ...checkCrt(cache, out), ...declarations.audit(cache, inputs, evidence) };
-            };
-            runs.delete(wow);
-        }
+    assert(plan || selectedCases.length, 'No audited native units were selected');
+    timings.selectedCases = selectedCases;
+    // One x86 worker graph, one keep-going build. Each negative target
+    // must still match its own compiler failure exactly once.
+    if (runs.has('modesw-guards') && runs.has('ccpu-abi')) {
+        const abi = runs.get('ccpu-abi').profile;
+        const guards = runs.get('modesw-guards').profile;
+        const checks = [guards.audit, abi.audit];
+        abi.audit = () => Object.assign({}, ...checks.map(check => check()));
+        delete guards.audit;
+    }
+    // CRT link failures and WOW capacity rejection share the x86 WOW graph.
+    // Keep the compile-only profile's input receipt in its own directory.
+    const wow = 'wow-user-declarations';
+    if (runs.has('crt-runtime-unit') && runs.has(wow)) {
+        const crt = runs.get('crt-runtime-unit').profile;
+        const declarations = runs.get(wow).profile;
+        const checkCrt = crt.audit;
+        crt.audit = (cache, out, evidence) => {
+            const inputs = path.join(output, wow);
+            if (!evidence) fs.mkdirSync(inputs);
+            return { ...checkCrt(cache, out), ...declarations.audit(cache, inputs, evidence) };
+        };
+        runs.delete(wow);
     }
 
     timings.preparationMs = duration(start);
-    const unit = managed && !integration;
+    const unit = true;
     return {targets, timings, execute, verifyBuild};
 
     async function verifyBuild() {
@@ -1218,52 +1190,33 @@ export function prepareNative({ Suite, OutputRoot, Architecture, Only, plan, mem
         for (const [name, {profile, frozen}] of runs) {
             if (!profile.audit) continue;
             const destination = path.join(output, name);
-            fs.mkdirSync(destination);
+            fs.mkdirSync(destination, {recursive:true});
             timings.evidence ??= {};
             const evidence = timings.evidence[name] = {};
             await runProfile(name, profile, destination, frozen, {
                 memory, unit, buildOnly: true, rejections: timings.rejections, evidence
-            }, ObjectPath);
-        }
-    }
-
-    async function execute(build, schedule) {
-        try {
-            if (build && (!unit || buildTestInputs)) await build(targets, output, timings.builds);
-            if (unit && buildTestInputs) return await verifyBuild();
-            const names = managed ? [...runs.keys()] : selected;
-            const separate = name => schedule ? runs.get(name).batch ?? name : null;
-            const env = managed && !integration ? {...process.env} : undefined;
-            await runCaseLanes(names, separate, timings.cases, async (name, cases) => {
-                const destination = names.length > 1 ? path.join(output, name) : output;
-                if ((!managed || integration) && destination !== output) fs.mkdirSync(destination);
-                const {profile, frozen, batch} = runs.get(name);
-                const local = {batch, cases, memory, unit, cwd: cwd ?? output, processes: 0, shared: timings.shared, rejections: timings.rejections, env};
-                if (managed && !integration) {
-                    timings.evidence ??= {};
-                    local.evidence = timings.evidence[name] = {};
-                }
-                await runProfile(name, profile, destination, frozen, local, ObjectPath);
-                timings.processes += local.processes;
-            }, schedule, name => {
-                const {profile, layer} = runs.get(name);
-                return unitPriority(layer, profile.cases.length);
             });
-            if (managed && !integration) for (const [file, hash] of frozenInputs)
-                assert.equal(hashFile(file), hash, 'Fixture input changed: ' + file);
-            if (managed) planCases(timings.selectedCases.filter(row => !timings.shared?.includes(row)))(timings.cases);
-        } finally {
-            if (!memory) writeJson(path.join(output, 'timings.json'), { ...timings, elapsedMs: duration(start) });
         }
-        if (managed && !memory) console.log('PASS ' + timings.cases.length + ' audited native runs; ' +
-            (timings.outsideSelection?.length ?? 0) + ' other cases listed in timings.json');
     }
-}
 
-if (import.meta.main) {
-    const options = fixtureOptions(['Suite', 'OutputRoot'], ['Architecture', 'Only', 'CpuPlan', 'Object']);
-    const plan = options.CpuPlan && JSON.parse(fs.readFileSync(options.CpuPlan, 'utf8'));
-    if (plan) assert(Object.keys(plan).every(name => Object.hasOwn(profiles, name)), 'Unknown CPU replay suite');
-    const job = prepareNative({...options, plan});
-    await job.execute(buildUnitGroups);
+    async function execute(schedule) {
+        const names = [...runs.keys()];
+        const separate = name => schedule ? runs.get(name).batch ?? name : null;
+        const env = {...process.env};
+        await runCaseLanes(names, separate, timings.cases, async (name, cases) => {
+            const destination = names.length > 1 ? path.join(output, name) : output;
+            const {profile, frozen, batch} = runs.get(name);
+            const local = {batch, cases, memory, unit, cwd: cwd ?? output, processes: 0, shared: timings.shared, rejections: timings.rejections, env};
+            timings.evidence ??= {};
+            local.evidence = timings.evidence[name] = {};
+            await runProfile(name, profile, destination, frozen, local);
+            timings.processes += local.processes;
+        }, schedule, name => {
+            const {profile, layer} = runs.get(name);
+            return unitPriority(layer, profile.cases.length);
+        });
+        for (const [file, hash] of frozenInputs)
+            assert.equal(hashFile(file), hash, 'Fixture input changed: ' + file);
+        planCases(timings.selectedCases.filter(row => !timings.shared?.includes(row)))(timings.cases);
+    }
 }
