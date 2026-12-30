@@ -14,6 +14,7 @@ const { OutputRoot, Mode, ImageRoot } = fixtureOptions([], ['OutputRoot','Mode',
 assert(Mode === 'qualify' ? ImageRoot : OutputRoot);
 const output = buildOnly ? OutputRoot : checkedPath(ImageRoot ?? OutputRoot, {buildOnly: true});
 const pipe = process.env.NTVDM_UNIT_REPORT === 'stdout';
+const timerContract = path.join(repo, 'build/.ninja/addon-w9xtimer-x86/w9xtimer-contract.exe');
 
 function unitInput(file) {
     assert(fs.statSync(file, {throwIfNoEntry: false})?.isFile(), 'Missing addon unit input: ' + file);
@@ -105,6 +106,8 @@ async function verifyDriverImages() {
     const lfnRoot = path.join(output, 'w9xlfn-\u6d4b\u8bd5');
     fs.mkdirSync(lfnRoot);
     await checkExit(lfn, ['--unit', lfnRoot], 30000, 'LFNCMP95 request unit failed: ' + lfnRoot);
+    const timerDll = unitInput(path.join(repo, 'build/.ninja/addon/w9xtimer-vdd/W9XTIMER.DLL'));
+    await checkExit(unitInput(timerContract), ['--abi', timerDll], 30000, 'TMRCMP98 live counter ABI failed');
 }
 
 async function verifyVdds() {
@@ -124,9 +127,9 @@ async function verifyVdds() {
         images: ['W9XLFN.DLL'], elapsedMs: Math.round(performance.now() - lfnStart),
         inputs: [{ id: 'w9xlfn-contract', sha256: hashFile(lfn) }] });
 
-    const timer = unitInput(path.join(repo, 'build/.ninja/addon-w9xtimer-x86/w9xtimer-contract.exe'));
+    const timer = unitInput(timerContract);
     const timerStarted = performance.now();
-    await checkExit(timer, [unitInput(path.join(repo, 'build/.ninja/addon/w9xtimer-vdd/W9XTIMER.DLL'))], 30000, 'TMRCMP98 unit failed');
+    await checkExit(timer, ['--memory'], 30000, 'TMRCMP98 unit failed');
     cases.push({ name: 'w9xtimer-vdd-clock', component: 'addon', architecture: 'x86', passed: true,
         images: ['W9XTIMER.DLL'], elapsedMs: Math.round(performance.now() - timerStarted), inputs: [{ id: 'w9xtimer-contract', sha256: hashFile(timer) }] });
 
@@ -218,7 +221,7 @@ async function executeInputs(build) {
 const scenarios = {
     'vdmfat-mount-and-bpb': ['DOS 3.30/6.22 BPBs and staged FAT pages', 'incorrect layout, stale bytes or uncommitted writes'],
     'w9xlfn-vdd-request': ['Unicode directory and VDD requests', 'LFN request ABI or JFT handling mismatch'],
-    'w9xtimer-vdd-clock': ['live counter DLL', 'incorrect clock conversion'],
+    'w9xtimer-vdd-clock': ['mock worker exports and counter samples', 'incorrect worker binding or clock conversion'],
     winlogo: ['DS/CM records and raw bitmaps', 'bad reconstruction or acceptance of corrupt images'],
     locale: ['LCIDs and malformed codes', 'wrong country or output on rejection'],
     cab: ['spanning, local and 69-volume cabinets', 'wrong member bytes or invalid replacement accepted'],

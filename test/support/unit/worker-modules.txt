@@ -100,3 +100,4 @@ oemuni-pif-caller-fixture
 ccpu-notification
 softpc-text-video-test
 ntvdm-vm-frontend-test
+worker-shutdown-test
