@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import { hashBytes, prepareBuildEnvironments, repo, writeJson } from '../fixture-process.mjs';
 import { checkedPath } from '../output-path.mjs';
-import { fingerprint } from './proof.mjs';
+import { backgroundFingerprint, fingerprint } from './proof.mjs';
 
 import { buildUnitTargets, mergeFixtureProducers, unitProductRoot } from '../build-targets.mjs';
 
@@ -80,16 +80,17 @@ function compilerHash(cache) {
             'tools/build', 'test/support/build-targets.mjs', 'test/support/unit/proof.mjs', import.meta.filename,
             'test/support/unit/verify-native-contracts.mjs', 'test/lib-win32/crt-compat/verify_crt_compat.mjs',
             'test/mvdm-host/dpmi32/verify_modesw_guards.mjs'];
-        compilerHashes.set(key, fingerprint(roots));
+        compilerHashes.set(key, buildTestInputs ? fingerprint(roots) : backgroundFingerprint(roots));
     }
     return compilerHashes.get(key);
 }
 
-export function rejectionProof(cache, checks, build) {
+export async function rejectionProof(cache, checks, build) {
     const file = checkedPath(path.join(cache, 'negative-targets.json'), {cache: true});
     const env = ['CL', '_CL_', 'LINK', '_LINK_', 'INCLUDE', 'LIB', 'LIBPATH', 'NTVDM_VSDEVCMD', 'VSLANG']
         .map(key => [key, process.env[key]]);
-    const signature = data => hashBytes(JSON.stringify([data.checks, env, compilerHash(cache), fingerprint(data.files)]));
+    const compiler = await compilerHash(cache);
+    const signature = data => hashBytes(JSON.stringify([data.checks, env, compiler, fingerprint(data.files)]));
     if (!build) {
         const data = JSON.parse(fs.readFileSync(file, 'utf8'));
         assert(data, 'Incomplete negative build proof: ' + file);

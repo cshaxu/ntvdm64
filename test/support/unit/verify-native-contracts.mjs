@@ -868,9 +868,9 @@ async function runProfile(name, profile, destination, frozen, timings, ObjectPat
             const checks = targets.map(target => ({input: target, fault: 'missing ' + rejected[target]}));
             const reused = timings.unit && !timings.buildOnly;
             let pid;
-            if (reused) rejectionProof(cache, checks, false);
+            if (reused) await rejectionProof(cache, checks, false);
             else {
-                const save = timings.buildOnly && rejectionProof(cache, checks, true);
+                const save = timings.buildOnly && await rejectionProof(cache, checks, true);
                 const result = await buildUnitTargets(arch, graph, targets, prefix, true);
                 pid = result.pid;
                 if (timings.memory) timings.evidence.rejected = {arch, targets, ...result};

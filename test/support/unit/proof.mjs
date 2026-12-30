@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { parentPort, workerData, Worker } from 'node:worker_threads';
 import fs from 'node:fs';
 import path from 'node:path';
 import { cmake, ctest } from '../cmake.mjs';
@@ -10,19 +11,20 @@ const repo = path.resolve(import.meta.dirname, '../../..');
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 const files = new Map();
 const store = path.join(current, 'unit-proofs');
-export const ninja = [process.cwd(), ...process.env.PATH.split(path.delimiter)]
+export const ninja = [process.cwd(), ...(process.env.PATH ?? process.env.Path).split(path.delimiter)]
     .map(dir => path.resolve(dir, 'ninja.exe')).find(file => fs.existsSync(file));
 let tools;
 
 export function fingerprint(roots) {
     const hash = createHash('sha256');
-    function visit(file) {
-        const stat = fs.lstatSync(file);
+    function visit(file, stat = fs.lstatSync(file)) {
         if (stat.isSymbolicLink()) throw Error('Linked input');
         hash.update(JSON.stringify(file));
         if (stat.isDirectory()) {
             hash.update('D');
-            for (const name of fs.readdirSync(file).sort()) visit(path.join(file, name));
+            const entries = fs.readdirSync(file, {withFileTypes:true});
+            entries.sort((a,b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
+            for (const entry of entries) visit(path.join(file, entry.name), entry);
         } else {
             if (!stat.isFile()) throw Error('Unsupported input');
             hash.update('F' + digest(fs.readFileSync(file)));
@@ -34,6 +36,23 @@ export function fingerprint(roots) {
         visit(absolute);
     }
     return hash.digest('hex');
+}
+
+// The calling test retains its existing slot through worker exit. Hashing
+// thousands of SDK inputs must not block process receipts or slot grants.
+if (workerData?.unitFingerprint) parentPort.postMessage(fingerprint(workerData.unitFingerprint));
+
+export function backgroundFingerprint(roots) {
+    return new Promise((resolve, reject) => {
+        const worker = new Worker(new URL(import.meta.url), {workerData:{unitFingerprint:roots}, execArgv:[]});
+        let result;
+        worker.once('message', value => { result = value; });
+        worker.once('error', reject);
+        worker.once('exit', code => {
+            if (code || !result) reject(new Error('Incomplete unit input fingerprint'));
+            else resolve(result);
+        });
+    });
 }
 
 export function proofKey(domain, details, roots) {
