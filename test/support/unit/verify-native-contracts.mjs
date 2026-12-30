@@ -37,9 +37,8 @@ function vectorRun(image, entries, args, names = entries.map(item => item.name))
         return rows.map((row, i) => {
             const item = entries[i], text = witness.slice(cursor, row.index);
             assert.equal(row[1], names[i]);
-            for (const marker of item.markers ?? (item.marker ? [item.marker] : [])) assert.match(text, marker);
-            if (item.reject) assert.doesNotMatch(text, item.reject);
-            if (item.lineCount) assert.equal([...text.matchAll(/^case=/gm)].length, item.lineCount);
+            verifyWitness(item, text, text);
+            item.checkVector?.(text);
             cursor = row.index + row[0].length;
             return {case: item.name, elapsedMs: Number(row[2]) / 1000};
         });
@@ -699,11 +698,14 @@ const profiles = {
         } }]
     },
     'wow-reply-payload': {
+        executions(cases) {
+            return [...vectors(cases.filter(item => !item.expectedExit)), ...cases.filter(item => item.expectedExit)];
+        },
         component: 'mvdm-host', inOutput: true, timeout: 30000,
         cases: ['reply', 'timeout', 'bad-reply'].map(name => ({
             image: 'wow-reply-payload', name, expectedExit: name === 'bad-reply' ? 1 : 0,
             args: ['--' + name],
-            check(cache, out, witness) {
+            checkVector(witness) {
                 const bytes = Buffer.from(/^PAYLOAD ([0-9a-f]+)$/m.exec(witness)?.[1] ?? '', 'hex');
                 if (name !== 'bad-reply')
                     return assertWowReplyPayload(bytes, { native: true, timeout: name === 'timeout' });
@@ -876,6 +878,11 @@ function verifyOutput(verify, exit, expectedExit, capture, separateError) {
     }
     const witness = verify.markerOnStderr ? capture.stderr : text;
     if (verify.stderrMarker) assert.match(capture.stderr, verify.stderrMarker);
+    verifyWitness(verify, witness, text);
+    return witness;
+}
+
+function verifyWitness(verify, witness, text) {
     for (const marker of verify.markers ?? (verify.marker ? [verify.marker] : [])) {
         assert.match(witness, marker, 'Expected witness missing: ' + verify.image);
     }
@@ -884,7 +891,6 @@ function verifyOutput(verify, exit, expectedExit, capture, separateError) {
         assert.equal([...witness.matchAll(pattern)].length, count, 'Incomplete results: ' + verify.image);
     }
     if (verify.lineCount) assert.equal([...text.matchAll(/^case=/gm)].length, verify.lineCount, 'Incomplete converter results');
-    return witness;
 }
 
 function contract(name, item, args) {
@@ -895,7 +901,7 @@ function contract(name, item, args) {
     for (const [pattern, count] of item.counts ?? (item.count ? [item.count] : []))
         faults.push(pattern + ' count != ' + count);
     if (item.lineCount) faults.push('case lines != ' + item.lineCount);
-    if (item.check) faults.push(item.check.name);
+    if (item.check || item.checkVector) faults.push((item.check ?? item.checkVector).name);
     return {input: [item.image, ...args].join(' '), fault: faults.join(' | ')};
 }
 
@@ -932,9 +938,7 @@ function verifyImage(profile, verify, arch, image, module, frozen) {
 }
 
 async function runProfile(name, profile, destination, frozen, timings) {
-    function record(file, data) {
-        timings.evidence[path.relative(destination, file)] = data;
-    }
+    const {evidence} = timings;
     const architectures = profile.architectures;
     const shared = new Set(timings.shared?.filter(row => row.profile === name).map(row => row.case));
     for (const arch of architectures) {
@@ -950,13 +954,14 @@ async function runProfile(name, profile, destination, frozen, timings) {
         const rejected = profile.audit?.(cache, out, timings.evidence);
         if (rejected) await verifyRejections(name, arch, graph, cache, out, rejected, timings);
         if (timings.buildOnly) continue;
+        const report = evidence[arch] = {};
         if (profile.map) {
             const file = path.join(cache, profile.map.file);
             const bytes = fs.readFileSync(file);
             const map = bytes.toString('utf8');
             for (const marker of profile.map.required ?? []) assert.match(map, marker);
             if (profile.map.reject) assert.doesNotMatch(map, profile.map.reject);
-            record(path.join(out, 'fixture.map'), {file, sha256: hashBytes(bytes)});
+            report.map = {file, sha256: hashBytes(bytes)};
         }
         // A module batch runs once for all its profiles. Freeze its complete
         // generated input set before the first load, including locator targets.
@@ -965,10 +970,10 @@ async function runProfile(name, profile, destination, frozen, timings) {
         const loaded = batch && !batch.results;
         if (loaded) batch.frozen = frozenGenerated;
         if (profile.evidence) {
-            record(path.join(out, dual ? arch + '-inputs.json' : 'inputs.json'), {
+            report.inputs = {
                 ...frozen, ...frozenGenerated,
                 ...snapshot((profile.identityInputs ?? []).map(file => path.resolve(repo, file)))
-            });
+            };
         }
         const cwd = profile.inOutput ? timings.cwd : repo;
         const logical = profile.executions && new Map(profile.cases.map(item => [item.name ?? item.image, item]));
@@ -981,12 +986,11 @@ async function runProfile(name, profile, destination, frozen, timings) {
             if (module && !shared.has(label)) assert(moduleResult, 'Missing module result: ' + verify.image);
             const image = path.join(cache, module ? 'ctest-' + path.basename(verify.image) + '.dll' : verify.image + '.exe');
             const digest = verifyImage(profile, verify, arch, image, module, frozenGenerated);
-            if (profile.evidence && digest) record(path.join(out, label + '.identity.json'), { [image]: digest });
+            if (digest) (report.images ??= {})[image] = digest;
             if (shared.has(label)) continue;
             const args = caseArgs(cache, verify);
             const start = performance.now();
             const capture = {};
-            if (profile.evidence) record(path.join(out, label + '.streams'), capture);
             const pending = timings.evidence.pending = {image, args, arch, capture};
             const result = await executeUnit(image, args, {
                 cwd,
@@ -1001,8 +1005,9 @@ async function runProfile(name, profile, destination, frozen, timings) {
                 component: verify.component ?? profile.component,
                 pid: result.pid, elapsedMs: moduleResult ? result.elapsedMs : duration(start), exit: result.exit, expectedExit, passed: false };
             timings.cases.push(receipt);
-            if (profile.evidence) record(path.join(out, label + '.process.json'), { image, args, timeout: verify.timeout ?? profile.timeout, ...result });
+            if (profile.evidence) (report.runs ??= []).push({image,args,capture,...result});
             const witness = verifyOutput(verify, result.exit, expectedExit, capture, separateError);
+            verify.checkVector?.(witness);
             if (verify.check) {
                 const checkStart = performance.now();
                 await verify.check(cache, out, witness, arch, timings.evidence);
@@ -1025,8 +1030,8 @@ async function runProfile(name, profile, destination, frozen, timings) {
             assert.equal(hashFile(file), hash, 'Fixture input changed: ' + file);
         }
     }
-    if (profile.report) record(path.join(destination, 'registration.json'), profile.report());
-    if (profile.evidence) record(path.join(destination, 'result.json'), { passed: true, scope: profile.note ?? name });
+    if (profile.report) evidence.registration = profile.report();
+    if (profile.note) evidence.scope = profile.note;
 }
 
 function userDeclarations(cache, out, evidence) {

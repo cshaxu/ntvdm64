@@ -174,19 +174,8 @@ const profiles = {
     },
     'worker-lifecycle': {
         executions(cases) {
-            // Only an observable process exit ends a run of returning scenarios.
-            const jobs = [];
-            let group = [];
-            for (const item of cases) {
-                if (!item.exit) group.push(item);
-                else {
-                    if (group.length) jobs.push(scenarios(group));
-                    group = [];
-                    jobs.push(item);
-                }
-            }
-            if (group.length) jobs.push(scenarios(group));
-            return jobs;
+            const returning = cases.filter(item => !item.exit);
+            return [scenarios(returning), ...cases.filter(item => item.exit)];
         },
         independentProcesses: true,
         worker: true, target: 'worker-lifecycle-test.exe', component: 'ntvdm-exe',
@@ -1325,7 +1314,7 @@ export function prepareHost({plan, cwd}) {
                 // directory opt in. Each row keeps its own result and lease.
                 assert(!profile.artifacts && !profile.cases.some(item =>
                     item.copy || item.artifacts || item.localTemp || item.shortCwd));
-                run.group = {identities: new Map()};
+                run.group = {identities: new Map(), receipts: new Map()};
                 return (profile.executions?.(profile.cases) ?? profile.cases).map(item =>
                     ({...run, profile: {...profile, batch: [item]}}));
             });
@@ -1358,7 +1347,20 @@ export function prepareHost({plan, cwd}) {
                     });
                 }
             }, schedule, batch => unitPriority(batch.rank, batch.count));
-            timings.cases.push(...collected.flat());
+            // Independent children can cover non-contiguous registrations.
+            // Each vector has already checked its internal order.
+            for (const [i, job] of jobs.entries()) {
+                if (!job.group) timings.cases.push(...collected[i]);
+                else {
+                    const {receipts} = job.group;
+                    for (const row of collected[i]) {
+                        assert(!receipts.has(row.case), row.case);
+                        receipts.set(row.case, row);
+                    }
+                    if (receipts.size === job.profile.cases.length)
+                        for (const item of job.profile.cases) timings.cases.push(receipts.get(item.name ?? item.image));
+                }
+            }
             for (const { group } of selections) {
                 if (group) checkFrozen(Array.from(group.identities, ([path, sha256]) => ({path, sha256})));
             }

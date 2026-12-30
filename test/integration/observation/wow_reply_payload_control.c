@@ -37,7 +37,7 @@ static DWORD WINAPI send_main(PVOID argument)
     return reply_payload_send(&probe,receiver,receiver) ? 0 : 1;
 }
 
-int main(int argc, char **argv)
+static int run_reply(const char *mode)
 {
     WNDCLASSA cls={0};
     HWND receiver;
@@ -45,11 +45,10 @@ int main(int argc, char **argv)
     MSG message;
     DWORD code=MAXDWORD;
     BOOL result;
-    if (argc != 2) return 2;
-    bad_reply=strcmp(argv[1],"--bad-reply") == 0;
-    if (!bad_reply && strcmp(argv[1],"--reply") && strcmp(argv[1],"--timeout")) return 2;
+    bad_reply=strcmp(mode,"--bad-reply") == 0;
+    if (!bad_reply && strcmp(mode,"--reply") && strcmp(mode,"--timeout")) return 2;
     if (!reply_payload_create(&probe)) return 3;
-    if (!strcmp(argv[1],"--timeout")) {
+    if (!strcmp(mode,"--timeout")) {
         probe.timeout=TRUE; ((COPYDATASTRUCT *)probe.page)->dwData=TIMEOUT_PAYLOAD_DATA;
     }
     cls.lpfnWndProc=receiver_proc; cls.hInstance=GetModuleHandleA(NULL);
@@ -72,4 +71,16 @@ int main(int argc, char **argv)
         probe.continued,probe.receiver_alias,(unsigned)bad_reply,(unsigned)probe.timeout,
         probe.send_status,probe.send_error);
     return result ? 0 : 1;
+}
+
+int main(int argc, char **argv)
+{
+    if(argc<2)return 2;
+    for(int i=1;i<argc;i++) {
+        ULONGLONG start=GetTickCount64();
+        int result=run_reply(argv[i]);
+        if(result)return result;
+        if(argc>2)printf("VECTOR %s us=%llu\n",argv[i],(GetTickCount64()-start)*1000);
+    }
+    return 0;
 }
