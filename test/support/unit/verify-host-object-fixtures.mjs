@@ -1331,7 +1331,7 @@ export function prepareHost({plan, cwd}) {
             const collected = jobs.map(() => []);
             const position = new Map(jobs.map((job,index) => [job,index]));
             let saved = 0;
-            await runCaseLanes(hostBatches(jobs), batch => schedule && batch.resource, [], async ({members}) => {
+            await runCaseLanes(hostBatches(jobs), batch => batch.resource, [], async ({members}) => {
                 let results;
                 if (members[0].profile.modules) {
                     const {profile, arch} = members[0];

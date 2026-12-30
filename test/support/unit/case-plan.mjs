@@ -40,28 +40,17 @@ export function registerUnits(profiles, plan, include) {
 // failure, drain the workers already started and retain registration order.
 export async function runCaseLanes(items, lane, receipts, run, schedule, priority) {
     const rows = items.map(() => []);
-    const queues = Map.groupBy(items.keys(), i => lane(items[i], i));
+    const resources = new Map();
     let failure;
-    const pending = [];
-    async function execute(i) {
-        if (failure) return;
-        try { await run(items[i], rows[i], i); }
-        catch (error) { failure ??= error; }
-    }
-    for (const queue of queues.values()) {
-        if (schedule && priority) {
-            // One shared resource per queue. Release it after each profile so
-            // later owners cannot bypass earlier work on a different graph.
-            for (const i of queue)
-                pending.push(schedule({ resource: queue, priority: priority(items[i]), run: () => execute(i) }));
-            continue;
-        }
-        const drain = async () => { for (const i of queue) await execute(i); };
-        pending.push(schedule ? schedule(drain) : drain());
-        // Let peer catalogs enqueue their next resource before we claim another.
-        if (schedule) await Promise.resolve();
-    }
-    await Promise.all(pending);
+    await Promise.all(items.map((item, i) => {
+        const key = lane(item, i);
+        if (!resources.has(key)) resources.set(key, {});
+        return schedule({resource: resources.get(key), priority: priority(item), async run() {
+            if (failure) return;
+            try { await run(item, rows[i], i); }
+            catch (error) { failure ??= error; }
+        }});
+    }));
     for (const group of rows) receipts.push(...group);
     if (failure) throw failure;
 }

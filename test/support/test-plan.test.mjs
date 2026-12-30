@@ -437,44 +437,43 @@ test('fixture lanes keep receipt order and drain in-flight cases after failure',
     const rows = [], started = [];
     const tick = () => new Promise(resolve => setImmediate(resolve));
     let active = 0, peak = 0;
-    await runCaseLanes(items, i => i % 4, rows, async (i, group) => {
+    const catalog = (id, lanes, output, check) => ({id, tier:'L0', group:true,
+        run: submit => runCaseLanes(items, i => i % lanes, output, check, submit, i => i)});
+    await runGatePlan([catalog('four', 4, rows, async (i, group) => {
         peak = Math.max(peak, ++active);
         if (!i) await tick();
         else await Promise.resolve();
         group.push(i);
         --active;
-    });
+    })]);
     assert.equal(peak, 4);
     assert.deepEqual(rows, items);
-    await assert.rejects(runCaseLanes(items, i => i % 2, started, async (i, group) => {
+    await assert.rejects(runGatePlan([catalog('drain', 2, started, async (i, group) => {
         if (i === 1) throw new Error('fixture failure');
         await tick();
         group.push(i);
-    }), /fixture failure/);
+    })]), /fixture failure/);
     assert.deepEqual(started, [0]);
 
     // Different catalogs share permits. Never overlap a suite.
-    const slot = limitGates(task => task(), 3);
-    const permit = Promise.withResolvers();
-    const blocked = slot(() => permit.promise);
     const owners = new Set();
     peak = 0;
     const catalogs = [[], []];
-    const jobs = catalogs.map((output, catalog) =>
-        runCaseLanes(items, i => i % 3, output, async (i, group) => {
-            const key = catalog * 3 + i % 3;
+    const jobs = catalogs.map((output, index) =>
+        catalog('catalog' + index, 3, output, async (i, group) => {
+            const key = index * 3 + i % 3;
             assert(!owners.has(key));
             owners.add(key);
             peak = Math.max(peak, owners.size);
             await tick();
             owners.delete(key);
             group.push(i);
-        }, slot));
-    await tick();
-    assert.equal(peak, 2);
-    assert.deepEqual([...owners], [0, 3]);
-    permit.resolve();
-    await Promise.all([...jobs, blocked]);
+        }));
+    await runGatePlan([{id:'occupied', tier:'L0', async run() {
+        await tick();
+        assert.equal(peak, 2);
+        assert.deepEqual([...owners], [0, 3]);
+    }}, ...jobs], 3);
     assert.equal(peak, 3);
     assert.deepEqual(catalogs, [items, items]);
 });

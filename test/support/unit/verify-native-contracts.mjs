@@ -841,6 +841,55 @@ function generatedInputs(cache, profile) {
     return snapshot(files);
 }
 
+async function verifyRejections(name, arch, graph, cache, out, rejected, timings) {
+    // One Ninja pass. Every rejected target must own a distinct expected diagnostic.
+    const targets = Object.keys(rejected);
+    const prefix = path.join(out, 'rejected');
+    const started = performance.now();
+    const checks = targets.map(target => ({input: target, fault: 'missing ' + rejected[target]}));
+    const reused = !timings.buildOnly;
+    let pid;
+    if (reused) await rejectionProof(cache, checks, false);
+    else {
+        const save = await rejectionProof(cache, checks, true);
+        const result = await buildUnitTargets(arch, graph, targets, prefix, true);
+        pid = result.pid;
+        timings.evidence.rejected = {arch, targets, ...result};
+        assert(result.capture && result.exit !== 0, name + ' expected a negative target build');
+        const output = result.capture.stdout + result.capture.stderr;
+        const failures = output.split(/^FAILED: /m).slice(1);
+        assert.equal(failures.length, targets.length, 'Unexpected failure count: ' + name);
+        for (const target of targets) {
+            const index = failures.findIndex(failure => rejected[target].test(failure));
+            assert(index >= 0, target + ' missing rejection: ' + rejected[target]);
+            failures.splice(index, 1);
+        }
+        if (save) save();
+        delete timings.evidence.rejected;
+    }
+    timings.rejections.push({name, arch, targets, checks, pid, reused, elapsedMs: duration(started)});
+}
+
+function verifyOutput(verify, exit, expectedExit, capture, separateError) {
+    const text = capture.stdout + (separateError ? '' : capture.stderr);
+    if (exit !== expectedExit) {
+        const error = capture.stderr;
+        assert.fail(verify.image + ' exit ' + exit + ', expected ' + expectedExit +
+            '\n' + (text + error).slice(-2048));
+    }
+    const witness = verify.markerOnStderr ? capture.stderr : text;
+    if (verify.stderrMarker) assert.match(capture.stderr, verify.stderrMarker);
+    for (const marker of verify.markers ?? (verify.marker ? [verify.marker] : [])) {
+        assert.match(witness, marker, 'Expected witness missing: ' + verify.image);
+    }
+    if (verify.reject) assert.doesNotMatch(witness, verify.reject, 'Unexpected failure: ' + verify.image);
+    for (const [pattern, count] of verify.counts ?? (verify.count ? [verify.count] : [])) {
+        assert.equal([...witness.matchAll(pattern)].length, count, 'Incomplete results: ' + verify.image);
+    }
+    if (verify.lineCount) assert.equal([...text.matchAll(/^case=/gm)].length, verify.lineCount, 'Incomplete converter results');
+    return witness;
+}
+
 async function runProfile(name, profile, destination, frozen, timings) {
     function record(file, data) {
         timings.evidence[path.relative(destination, file)] = data;
@@ -858,34 +907,7 @@ async function runProfile(name, profile, destination, frozen, timings) {
             : 'build/.ninja/' + (profile.cache ?? 'fixtures-' + arch));
 
         const rejected = profile.audit?.(cache, out, timings.evidence);
-        if (rejected) {
-            // One Ninja pass. Every rejected target must own a distinct expected diagnostic.
-            const targets = Object.keys(rejected);
-            const prefix = path.join(out, 'rejected');
-            const started = performance.now();
-            const checks = targets.map(target => ({input: target, fault: 'missing ' + rejected[target]}));
-            const reused = !timings.buildOnly;
-            let pid;
-            if (reused) await rejectionProof(cache, checks, false);
-            else {
-                const save = timings.buildOnly && await rejectionProof(cache, checks, true);
-                const result = await buildUnitTargets(arch, graph, targets, prefix, true);
-                pid = result.pid;
-                timings.evidence.rejected = {arch, targets, ...result};
-                assert(result.capture && result.exit !== 0, name + ' expected a negative target build');
-                const output = result.capture.stdout + result.capture.stderr;
-                const failures = output.split(/^FAILED: /m).slice(1);
-                assert.equal(failures.length, targets.length, 'Unexpected failure count: ' + name);
-                for (const target of targets) {
-                    const index = failures.findIndex(failure => rejected[target].test(failure));
-                    assert(index >= 0, target + ' missing rejection: ' + rejected[target]);
-                    failures.splice(index, 1);
-                }
-                if (save) save();
-                delete timings.evidence.rejected;
-            }
-            timings.rejections.push({name, arch, targets, checks, pid, reused, elapsedMs: duration(started)});
-        }
+        if (rejected) await verifyRejections(name, arch, graph, cache, out, rejected, timings);
         if (timings.buildOnly) continue;
         if (profile.map) {
             const file = path.join(cache, profile.map.file);
@@ -973,22 +995,7 @@ async function runProfile(name, profile, destination, frozen, timings) {
                 pid: result.pid, elapsedMs: moduleResult ? result.elapsedMs : duration(start), exit: result.exit, expectedExit, passed: false };
             timings.cases.push(receipt);
             if (profile.evidence) record(path.join(out, label + '.process.json'), { image, args, timeout: verify.timeout ?? profile.timeout, ...result });
-            const text = capture.stdout + (separateError ? '' : capture.stderr);
-            if (result.exit !== expectedExit) {
-                const error = capture.stderr;
-                assert.fail(verify.image + ' exit ' + result.exit + ', expected ' + expectedExit +
-                    '\n' + (text + error).slice(-2048));
-            }
-            const witness = verify.markerOnStderr ? capture.stderr : text;
-            if (verify.stderrMarker) assert.match(capture.stderr, verify.stderrMarker);
-            for (const marker of verify.markers ?? (verify.marker ? [verify.marker] : [])) {
-                assert.match(witness, marker, 'Expected witness missing: ' + verify.image);
-            }
-            if (verify.reject) assert.doesNotMatch(witness, verify.reject, 'Unexpected failure: ' + verify.image);
-            for (const [pattern, count] of verify.counts ?? (verify.count ? [verify.count] : [])) {
-                assert.equal([...witness.matchAll(pattern)].length, count, 'Incomplete results: ' + verify.image);
-            }
-            if (verify.lineCount) assert.equal([...text.matchAll(/^case=/gm)].length, verify.lineCount, 'Incomplete converter results');
+            const witness = verifyOutput(verify, result.exit, expectedExit, capture, separateError);
             if (verify.check) {
                 const checkStart = performance.now();
                 await verify.check(cache, out, witness, arch, timings.evidence);
@@ -1092,7 +1099,7 @@ export function prepareNative({ OutputRoot: output, plan, cwd }) {
                 if (!batch.has(arch)) batch.set(arch, {items: [], generatedInputs: new Set(), generatedPaths: new Set(), timeout: 30000});
                 const group = batch.get(arch);
                 for (const field of ['generatedInputs','generatedPaths'])
-                    for (const file of profile[field] ?? []) group[field].add(file);
+                    profile[field]?.forEach(file => group[field].add(file));
                 group.items.push(...items.map(item => ({...item, profile:name})));
                 group.timeout = Math.min(group.timeout, profile.timeout ?? 30000);
             }
@@ -1157,7 +1164,7 @@ export function prepareNative({ OutputRoot: output, plan, cwd }) {
 
     async function execute(schedule) {
         const names = [...runs.keys()];
-        const separate = name => schedule ? runs.get(name).batch ?? name : null;
+        const separate = name => runs.get(name).batch ?? name;
         const env = {...process.env};
         await runCaseLanes(names, separate, timings.cases, async (name, cases) => {
             const destination = names.length > 1 ? path.join(output, name) : output;
