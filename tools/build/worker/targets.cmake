@@ -191,7 +191,7 @@ function(worker_link output before after)
     string(REPLACE "${output}" "ctest-${stem}.dll" module_flags "${before}")
     separate_arguments(module_flags NATIVE_COMMAND "${module_flags}")
     set(entry ctest_void)
-    if(stem MATCHES "^(keycode-object-contract|remote-provider-test|dpmi-swint-selected|ccpu-(bit-fault-test|far-exception-test|port-privilege|x87-page-test|x87-span-test))$")
+    if(stem MATCHES "^(oemuni-pif-caller-fixture|keycode-object-contract|remote-provider-test|dpmi-swint-selected|ccpu-(bit-fault-test|far-exception-test|port-privilege|x87-page-test|x87-span-test))$")
       set(entry ctest_main)
     endif()
     add_custom_command(OUTPUT "ctest-${stem}.dll"

@@ -8,7 +8,7 @@
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T519 S18 P15, Ordinary |
+| Identifier Mode | Numeric T519 S18 P16, Ordinary |
 | Candidate Proposal | [Suites](../proposals/proposal-integration-suites-001.md) |
 | Original Owner Request | [L0 I/O](../etc/evidence/t519-s18.md) |
 | Admission And Approval | Owner added S18. Suspend [S17](../etc/evidence/t519-s17.md) after P37. |
@@ -17,7 +17,7 @@
 | Reference Baseline | b7961394cb, all A–F units. |
 | Files And ABI Surface | Test framework, fixture builds, filesystem cases, isolated desktop supervisor. No product ABI change. |
 | Applicable Rules | Execution, architecture, coding, documentation and source policy. |
-| Verification | P15 L0 only, four topological slots, isolated desktop and unchanged coverage. |
+| Verification | P16 L0 only, four topological slots, isolated desktop and unchanged coverage. |
 | Expected Markers | Matching unit selection, transient write guard and actual file, byte and time measurements. |
 | Asset Needs | Current release and prebuilt test inputs. |
 | Reporting Requirements | Compare distinct paths, observed sizes and elapsed times with the same measurement scope. |
@@ -36,6 +36,7 @@
 | P13 Verification | [Synchronization](../etc/evidence/t519-s18.md) 1635 selected, 12.451 s active, 14.045 s complete. |
 | P14 Verification | [Proof scheduling](../etc/evidence/t519-s18.md) 1635 selected, 10.680 s active, 12.232 s complete. |
 | P15 Verification | [ABI inputs](../etc/evidence/t519-s18.md) 1635 selected, 9.733 s active, 11.370 s complete. |
+| P16 Verification | [Local fixtures](../etc/evidence/t519-s18.md) 1635 selected, 9.971 s active, 11.506 s complete. |
 | P2 Verification | [Memory units](../etc/evidence/t519-s18.md) 1635 selected, 19.927 s active, 21.439 s complete. L1 tool execution pending. |
 | P1 Verification | [L0 I/O](../etc/evidence/t519-s18.md) 1648 selected, 22.233 s active, 23.850 s complete. |
 | Similar-Issue Sweep | Addon, CTest, native, alternate CPU, support and tools. |

@@ -88,3 +88,9 @@ ccpu-x87-page-test
 ccpu-x87-span-test
 ccpu-fist64-test
 ccpu-dma-transfer
+oemuni-dbcs-fixture
+oemuni-expand-failure-fixture
+oemuni-pif-caller-fixture
+ccpu-notification
+softpc-text-video-test
+ntvdm-vm-frontend-test

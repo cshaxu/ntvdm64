@@ -1,4 +1,4 @@
-import { fingerprint, proofKey, loadProof, saveProof } from './unit/proof.mjs';
+import { fingerprint, inputProofKey, loadProof, saveProof } from './unit/proof.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
@@ -12,7 +12,7 @@ import { readCTest, verifyCTestCommand } from './unit/ctest-registration.mjs';
 // same in-memory tree. The toolchain remains a read-only build input.
 function fixtureTree(t) {
     const root = path.join(current, 'virtual-registration');
-    const proofs = path.join(current, 'unit-proofs');
+    const proofs = path.resolve('build/.ninja/unit-proofs');
     const nodes = new Map([[root, null], [proofs, null]]);
     const virtual = file => [root, proofs].some(base => file === base || file.startsWith(base + path.sep));
     function intercept(object, name, handler, mutates = false) {
@@ -79,7 +79,7 @@ test('CTest registration materializes only selected build contracts', t => {
     fs.writeFileSync(path.join(dir, listing), registration);
     // A restored timestamp cannot conceal a content change. Adding a
     // new member also invalidates the previous success.
-    const key = (flag = 'A') => proofKey('registration-selftest', [flag], [cache]);
+    const key = (flag = 'A') => inputProofKey('registration-selftest', [flag], [cache]);
     const original = key();
     assert.match(original, /^[a-f0-9]{64}$/);
     saveProof(original, {passed: true});
@@ -108,7 +108,7 @@ test('CTest registration materializes only selected build contracts', t => {
     assert.equal(search(), expanded);
     assert.notEqual(fingerprint([extra], [cache]), consumed);
     fs.unlinkSync(extra);
-    assert.equal(proofKey('registration-selftest', ['A'], [extra]), undefined);
+    assert.throws(() => inputProofKey('registration-selftest', ['A'], [extra]), {code:'ENOENT'});
     const {tests} = readCTest(cache, work);
     prepareCTestDirectories(work, tests[2]);
     assert(!fs.existsSync(work));

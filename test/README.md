@@ -177,8 +177,8 @@ memory or pipes. Use test doubles for paths, file identity, locks, storage,
 registry and rollback. The isolated supervisor rejects transient writes under
 the configured test root during standalone execution. Keep failure evidence
 and delivery receipts separate from unit execution.
-Only audited deterministic checks can consume `current/unit-proofs`.
-Missing or changed inputs trigger real execution. The coverage report
+Only audited deterministic checks can consume `build/.ninja/unit-proofs`.
+Rebuild changed inputs explicitly before testing. The coverage report
 itself cannot authorize reuse.
 
 The explicit build prepares both CTest architectures. L0 reads their registrations. Each binary runs on its own

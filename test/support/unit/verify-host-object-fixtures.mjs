@@ -1,3 +1,4 @@
+import { inputProofKey, loadProof, saveProof } from './proof.mjs';
 import { runModuleBatch } from './module-batch.mjs';
 import { checkedPath } from '../output-path.mjs';
 import { serviceScenarioGroups, serviceFixtureCases } from './ntsrv-cases.mjs';
@@ -47,7 +48,26 @@ const mappedCodeMarkers = Object.fromEntries([
     [[106], 'handled=0 eip=00000fff']
 ].flatMap(([cases, marker]) => cases.map(number => [number, ['DPMI_REMAPPED_CODE ' + marker]])));
 // Both architectures read the same immutable image and suffix set.
-let classifierInputs;
+// These archive bytes never enter the classifier. Establish their format
+// once at input preparation and bind the result to the exact compressed inputs.
+const archives = ['assets/WINNT.zip', 'assets/DOS.zip', 'assets/WIN31.zip', 'tools/build/guest-media.json'];
+function verifyClassifierMedia() {
+    const members = ['WINNT/SYSTEM32/MEM.EXE', 'WINNT/SYSTEM32/COMMAND.COM', 'DOS/EDIT.COM', 'WIN31/WRITE.EXE'];
+    const key = inputProofKey('classifier-media', members, [...archives, import.meta.filename,
+        'test/support/guest-archive.mjs', 'test/support/test-media.mjs', 'test/support/fixture-process.mjs']);
+    if (!buildTestInputs) {
+        assert.deepEqual(loadProof(key), members, 'Rebuild classifier media inputs');
+        return;
+    }
+    for (const member of members) {
+        const {bytes} = verifiedGuestArchiveMember(member);
+        assert(bytes.length > 64);
+        const ne = bytes.readUInt16LE(0) === 0x5a4d && bytes.readUInt32LE(60) <= bytes.length - 2 &&
+            bytes.readUInt16LE(bytes.readUInt32LE(60)) === 0x454e;
+        assert.equal(ne, member.endsWith('/WRITE.EXE'));
+    }
+    saveProof(key, members);
+}
 function scenarios(items) {
     const modes = [...new Set(items.flatMap(item => item.args()))];
     return {
@@ -484,7 +504,7 @@ const profiles = {
         }))),
         after: ['src/mvdm-host/oemuni/file.c', 'src/mvdm-host/oemuni/process.c',
             'src/mvdm-host/dos/dem/demfile.c', 'src/mvdm-host/dos/dem/demgset.c',
-            'src/mvdm-host/dos/command/cmdpif.c', host + 'nt_pif.c', worker + '/oemuni-pif-caller-fixture.exe']
+            'src/mvdm-host/dos/command/cmdpif.c', host + 'nt_pif.c']
     },
     'serial-provider-units': {
         unitComponent: 'mvdm-host',
@@ -1202,24 +1222,11 @@ const profiles = {
         unitComponent: 'nthook-dll', target: 'system-classifier-test.exe',
         cases: [one('system-classifier-test', ['PASS: system classifier guest formats'], {
             source: 'test/nthook-dll/system_classifier_test.c',
-            args: () => {
-                if (!classifierInputs) {
-                    for (const member of ['WINNT/SYSTEM32/MEM.EXE', 'WINNT/SYSTEM32/COMMAND.COM',
-                        'DOS/EDIT.COM', 'WIN31/WRITE.EXE']) {
-                        const {bytes} = verifiedGuestArchiveMember(member);
-                        assert(bytes.length > 64);
-                        const ne = bytes.readUInt16LE(0) === 0x5a4d && bytes.readUInt32LE(60) <= bytes.length - 2 &&
-                            bytes.readUInt16LE(bytes.readUInt32LE(60)) === 0x454e;
-                        assert.equal(ne, member.endsWith('/WRITE.EXE'));
-                    }
-                    classifierInputs = ['dos/A.COM', 'dos/B.COM', 'dos/CHECK.COM', 'win16/CARETPRB.EXE']
-                        .map(name => path.join(repo, 'assets/test', name));
-                }
-                return classifierInputs;
-            }
+            args: () => ['dos/A.COM', 'dos/B.COM', 'dos/CHECK.COM', 'win16/CARETPRB.EXE']
+                .map(name => path.join(repo, 'assets/test', name))
         })],
         after: ['src/nthook-dll/hook_classification.c', 'assets/test/dos/A.COM', 'assets/test/dos/B.COM',
-            'assets/test/dos/CHECK.COM', 'assets/test/win16/CARETPRB.EXE', 'assets/WINNT.zip', 'assets/DOS.zip', 'assets/WIN31.zip', 'tools/build/guest-media.json']
+            'assets/test/dos/CHECK.COM', 'assets/test/win16/CARETPRB.EXE', ...archives]
     },
     'keyboard-contracts': {
         unitComponent: 'mvdm-host', cases: [
@@ -1300,7 +1307,8 @@ const moduleSuites = new Set([
     'mouse-callback-reentry', 'input-milestone-test', 'thread-join-units',
     'package-layout-fixture', 'serial-provider-units', 'suballoc-lifecycle',
     'thread-lifecycle', 'redirector-lifecycle', 'wow-thunk-nls', 'software-video-publisher',
-    'rtl-counted-oem', 'ntioapi_native_fixture', 'wow-callback-frame'
+    'rtl-counted-oem', 'ntioapi_native_fixture', 'wow-callback-frame',
+    'wow-environment-clone', 'vdmredir-dll-entry'
 ]);
 
 const workerModules = new Set(fs.readFileSync(path.join(repo, 'test/support/unit/worker-modules.txt'), 'utf8').trim().split(/\r?\n/));
@@ -1360,6 +1368,8 @@ async function runSuite({name, profile, arch, separate, frozen, group}, root, Wo
         fs.copyFileSync(path.resolve(repo, cache, artifact), path.join(out, artifact));
     const inputs = [...(profile.after ?? []), ...Array.from(artifacts, file => path.resolve(repo, cache, file))];
     if (profile.binding && arch === 'x86') inputs.push(cache + '/obj/compat/' + profile.binding + '.obj');
+    if (name === 'oem-bounded-units') inputs.push(worker + (profile.modules
+        ? '/ctest-oemuni-pif-caller-fixture.dll' : '/oemuni-pif-caller-fixture.exe'));
     if (name === 'command-redirection') inputs.push(path.resolve(repo, cache, 'obj/command/cmdredir.obj'));
     if (name === 'guest-memory') inputs.push(cache + '/guest-memory-coordination.c', cache + '/dem-handle-io.inc', 'src/mvdm-host/dos/dem/demhndl.c');
     if (profile.redirector) {
@@ -1536,6 +1546,7 @@ export function prepareHost({ Suite, OutputRoot, Architecture, BuildRoot, Worker
 
     const targets = selections.flatMap(({targets, profile, arch}) =>
         targets.map(target => ({architecture: arch, graph: productGraph(profile, arch) ?? 'fixtures', target})));
+    if (selections.some(row => row.name === 'system-classifier')) verifyClassifierMedia();
     return {targets, timings, execute};
 
     async function execute(build, schedule) {
@@ -1562,9 +1573,10 @@ export function prepareHost({ Suite, OutputRoot, Architecture, BuildRoot, Worker
             const env = {...process.env};
             const jobs = selections.flatMap(run => {
                 const {profile} = run;
-                if (profile.modules && new Set(profile.cases.map(item => unitLayer(component(profile, item)))).size > 1) {
+                if (profile.modules && (profile.cases.some(item => item.timeout) ||
+                    new Set(profile.cases.map(item => unitLayer(component(profile, item)))).size > 1)) {
                     assert(!profile.executions);
-                    return profile.cases.map(item => ({...run, profile: {...profile, cases: [item]}}));
+                    return profile.cases.map(item => ({...run, profile: {...profile, cases: [item], timeout:item.timeout ?? profile.timeout}}));
                 }
                 if (!unit || !schedule || !profile.independentProcesses) return [run];
                 // Only process-local fixtures with no files in the working
