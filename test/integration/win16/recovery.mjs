@@ -36,7 +36,7 @@ export async function observeTree(observer, cwd, bin, pid, signal, native = fals
         const descendant = shell && child(system('ping'), shell);
         if (descendant) return {service, worker, carrier, shell, descendant};
     }
-    assert.fail('Missing owned live subtree for ' + pid);
+    assert.fail('Missing owned live subtree for ' + pid + ': ' + JSON.stringify(rows));
 }
 
 // Call while the first desktop is still live, before its normal game actions.

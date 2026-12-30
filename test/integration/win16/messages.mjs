@@ -5,7 +5,7 @@ import { win16Image } from './images.mjs';
 import { guestMedia, testMedia } from '../../support/test-media.mjs';
 import { assertWowReplyPayload } from '../../support/wow-reply-payload.mjs';
 import { hashFile } from '../../support/fixture-process.mjs';
-import { text, packet, words, checkRetirement } from './receipts.mjs';
+import { text, packet, words, awaitRetirement, checkRetirement } from './receipts.mjs';
 
 function dwords(file, sig, count) {
     const b = packet(file, sig, 4 + count * 4);
@@ -102,7 +102,10 @@ async function exchange(run, bin, label, peer) {
         : await run(label, files, 'MSGSEND.EXE');
     if (label === 'nonblock') return;
     const { file, trace } = result;
-    const s = task(file, false, mask), r = task(file, true, mask);
+    const s = task(file, false, mask);
+    // In loss the receiver can finish only after the sender goes away.
+    if (label === 'loss') await awaitRetirement(trace, s.peer);
+    const r = task(file, true, mask);
     function report(width) {
         const tail = width ? 2 : ({ 70: 1, LOCAL: 6, 1542: 5 })[mask];
         const [errors, pid, tx, rx, thread, ...effects] =

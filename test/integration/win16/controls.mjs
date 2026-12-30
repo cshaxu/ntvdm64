@@ -3,10 +3,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { win16Image } from './images.mjs';
 import { services } from './services.mjs';
-import { setTimeout as delay } from 'node:timers/promises';
 import { verifyUserProfile } from '../observation/verify-wow32-client-view-gap.mjs';
 import { repo } from '../../support/fixture-process.mjs';
-import { packet, words, retirement, checkRetirement } from './receipts.mjs';
+import { packet, words, retirement, awaitRetirement, checkRetirement } from './receipts.mjs';
 
 export async function controls({run, bin}) {
     let worker;
@@ -19,10 +18,7 @@ export async function controls({run, bin}) {
             // The shared WOW launcher can return before the last checkpoint is visible.
             const first = fs.readFileSync(report);
             const id = first.readUInt16LE(26);
-            const until = performance.now() + 10000;
-            let records;
-            while (!(records = trace()).match(retirement(id)) && performance.now() < until)
-                await delay(50);
+            const records = await awaitRetirement(trace, id);
             const b = fs.readFileSync(report);
             assert.equal(b.length, 9 * 38, 'CTLPROBE last phase/error ' + words(b, b.length - 34, 2));
             const task = b.readUInt16LE(26);
@@ -106,7 +102,7 @@ export async function controls({run, bin}) {
     for (const o of [28, 36]) assert.deepEqual(bytes(o, 8), [65, 98, 57, 0, 165, 165, 165, 165]);
     for (const o of [44, 52]) assert.deepEqual(bytes(o, 8), [65, 0, 90, 57, 165, 165, 165, 165]);
     assert(bytes(60, 8).every(v => v === 165));
-    assert(result[6] === 32 && result.slice(7, 10).every(Boolean) && result[11] === 1 && result[5] === result[8]);
+    assert(result[6] === 32 && result.slice(7, 10).every(Boolean) && result[11] === 1 && result[5] === result[8], 'KEYPROBE words ' + result);
     assert(result[10] >= 1 && result[10] <= 31 && k[68 + result[10]] === 0 && k[102] === 32);
     assert([100, 101, 106, 107].every(i => k[i] === 165));
     assert(words(k, 108, 5).every(v => v === 0));

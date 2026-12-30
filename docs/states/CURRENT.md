@@ -8,14 +8,14 @@
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T519 S21 P6, Ordinary |
+| Identifier Mode | Numeric T519 S21 P7, Ordinary |
 | Candidate Proposal | [Suites](../proposals/proposal-integration-suites-001.md) |
-| Original Owner Request | Close S20. Audit L3 from user workflows, estimate a 10 s active target and propose changes first. |
+| Original Owner Request | Qualify fresh installations under the shared scheduler. Challenge 10 s active without reducing coverage. |
 | Admission And Approval | Owner approved S20 closure and S21 P1–P7. S17 remains paused. |
 | Objective | Separate required work from repeated starts and idle waits. Review all eight quality findings. |
 | Non-goals | No installation cache, product changes or RDP. |
 | Reference Baseline | 6db0ad7554, S20 P22. |
-| Files And ABI Surface | L3 test scripts and observers. No ABI change. |
+| Files And ABI Surface | L3 scripts, both APPLY commands, setup observer and joint RPC/WOW test synchronization. No ABI change. |
 | Applicable Rules | Execution, architecture, coding, documentation and source policy. |
 | Verification | Validate changed L3 paths then L0–L3 together. Four topological slots, isolated desktops. |
 | Expected Markers | Both NTDOS installations, script contracts, WIN.CMD sessions and input receipts. |

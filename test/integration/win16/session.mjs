@@ -8,12 +8,6 @@ import { checkedPath } from '../../support/output-path.mjs';
 import { guestPayload } from '../../support/guest-payload.mjs';
 import { withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
 import { win16Image } from './images.mjs';
-import { separateIdle } from './idle.mjs';
-import { documents } from './documents.mjs';
-import { controls } from './controls.mjs';
-import { messages } from './messages.mjs';
-import { filenames } from './files.mjs';
-import { media, timedControls } from './media.mjs';
 import { text } from './receipts.mjs';
 
 const { PackageRoot, Observer, OutputRoot, Case } =
@@ -88,9 +82,15 @@ function session(stage, bin) {
 }
 
 const cases = {
-    messages, controls: context => timedControls(context, controls), lfn: filenames, media,
-    documents: ({stage, bin}) => documents({stage, bin, observer, out, tool: peer, profile}),
-    idle: ({run, bin}) => separateIdle(run, bin, peer('wow-idle-workers.exe'), out('tasks.trace'))
+    messages: async context => (await import('./messages.mjs')).messages(context),
+    controls: async context => {
+        const { timedControls } = await import('./media.mjs');
+        return timedControls(context, (await import('./controls.mjs')).controls);
+    },
+    lfn: async context => (await import('./files.mjs')).filenames(context),
+    media: async context => (await import('./media.mjs')).media(context),
+    documents: async ({stage, bin}) => (await import('./documents.mjs')).documents({stage, bin, observer, out, tool: peer, profile}),
+    idle: async ({run, bin}) => (await import('./idle.mjs')).separateIdle(run, bin, peer('wow-idle-workers.exe'), out('tasks.trace'))
 };
 assert(Object.hasOwn(cases, Case));
 const provider = path.join(cache, 'msvc-x86-release/wow32');

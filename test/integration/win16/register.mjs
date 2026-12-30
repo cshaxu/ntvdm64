@@ -13,16 +13,17 @@ export function prepare(wants, graph) {
 const progress = releaseSlot => gateProgress('slot-released', releaseSlot);
 
 export function register({ setupGate, node, join, report, integration, sourceArgs, WindowObserver, insideBuild, options, wants }) {
+    // Brief pairs release capacity early. Rank other groups by slot
+    // demand, leaving short independent probes to fill remaining gaps.
+    const pair = -2, recovery = -1, shortProbe = 1;
     setupGate('win16-desktop', lease => join([
         lease(releaseSlot => node(integration + 'win16/desktop.mjs', [
             ...sourceArgs, '--window-observer', WindowObserver, '--monitor', insideBuild(options.MonitorRpc),
             '--output-root', report('win16-desktop')
-        ], progress(releaseSlot)), 'win16-recovery', 3),
-        lease(() => node(integration + 'win16/interop.mjs', sourceArgs), 'win16-interop')
+        ], progress(releaseSlot)), 'win16-recovery', 3, undefined, recovery),
+        lease(() => node(integration + 'win16/interop.mjs', sourceArgs), 'win16-interop', 1, undefined, shortProbe)
     ]), {group: true});
-    // A pair owns two slots briefly. Let longer single-slot workflows
-    // take free capacity before reserving it for a short rendezvous.
-    const widths = { media: 1, controls: 1, messages: 1, documents: 1, idle: 2, lfn: 2 };
+    const widths = { controls: 1, media: 1, messages: 1, documents: 1, idle: 2, lfn: 2 };
     for (const [kind, width] of Object.entries(widths)) {
         const name = 'win16-' + kind;
         if (!wants(name)) continue;
@@ -30,7 +31,7 @@ export function register({ setupGate, node, join, report, integration, sourceArg
             ...sourceArgs, '--output-root', report(name), '--case', kind
         ], { ...hooks, ownDesktop: kind === 'documents' || kind === 'controls' });
         if (width > 1) {
-            setupGate(name, lease => lease(releaseSlot => verify(progress(releaseSlot)), name, width, undefined, width - 1), { group: true });
+            setupGate(name, lease => lease(releaseSlot => verify(progress(releaseSlot)), name, width, undefined, pair), { group: true });
         } else setupGate(name, () => verify());
     }
 }

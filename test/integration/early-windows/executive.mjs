@@ -98,13 +98,13 @@ export async function exerciseExecutive({early,report,capture,input,until,start,
             // The title can reappear before the directory finishes repainting.
             const list=b.subarray(640*96*4,640*280*4);
             // A host receipt may precede the return to the foreground DOS task.
-            // Require a complete repaint across multiple input polls on 2.03.
+            // Both versions can expose the caption before the host updates the listing.
             const stable=current && previous?.equals(list);
             if (!stable) unchangedSince=performance.now();
             mouseReady=unchangedSince+mouseGuard;
             previous=current ? list : undefined;
             selectedTarget=selected(early,pixel,letter);
-            return stable && (early || deny || performance.now()-unchangedSince>=180);
+            return stable && (deny || performance.now()-unchangedSince>=180);
         });
         if (deny) {
             assert(!fs.existsSync(file));

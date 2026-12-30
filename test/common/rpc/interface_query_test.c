@@ -68,6 +68,7 @@ static int RPC_ENTRY common_rpc_test_authorize(RPC_BINDING_HANDLE binding,unsign
     if(action==2 || action==3){
         SetEvent(common_rpc_test_entered);
         WaitForSingleObject(common_rpc_test_release,action==2?12000:4000);
+        if(action==2)SetEvent(common_rpc_test_entered);
     }
     return TRUE;
 }
@@ -134,6 +135,8 @@ int main(void)
     InterlockedExchange(&common_rpc_test_mode,0);
     COMMON_RPC_TEST_CHECK(SetEvent(common_rpc_test_release));
     COMMON_RPC_TEST_CHECK(RpcServerUnregisterIf(&iface,NULL,TRUE)==RPC_S_OK);
+    /* Unregistering the test interface does not drain the management callback. */
+    COMMON_RPC_TEST_CHECK(WaitForSingleObject(common_rpc_test_entered,10000)==WAIT_OBJECT_0);
     COMMON_RPC_TEST_CHECK(ResetEvent(common_rpc_test_release));
     COMMON_RPC_TEST_CHECK(common_rpc_classify_interface(binding,&expected,GetTickCount64()+10000)==RPC_S_NO_INTERFACES);
     COMMON_RPC_TEST_CHECK(RpcServerRegisterIf(&iface,NULL,NULL)==RPC_S_OK);
