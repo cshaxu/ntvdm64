@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import test from 'node:test';
 import { gatePlan, dispatch, tierTimes } from '../../tools/audit/gate-plan.mjs';
 import { passedGates } from '../../tools/audit/retry-gates.mjs';
-import { checkReplay, fixtureSelected, hostFixture, planCases, runCaseLanes, unitIdentities } from './unit/case-plan.mjs';
+import { checkReplay, registerUnits, planCases, runCaseLanes, unitIdentities } from './unit/case-plan.mjs';
 import { unitPriority } from './unit/layers.mjs';
 import path from 'node:path';
 import { repo } from './fixture-process.mjs';
@@ -399,18 +399,22 @@ test('retry schedules failures and unreached gates once, verifies retained and n
 
 test('native and host identities include architecture and component, replay can be empty', () => {
     const outer = owner => owner === 'ntcon-exe';
+    const select = (kind, plan, source) => registerUnits({probe:{
+        component:'ntcon-exe', architectures:['x86','x64'], cases:[
+            {image:'allowed', kind, source}, {image:'inner', component:'compat'}
+        ]
+    }}, plan, outer);
     for (const kind of ['unit', undefined]) {
-        assert(!hostFixture(kind));
-        assert(fixtureSelected(false, kind, 'ntcon-exe', outer));
-        assert(!fixtureSelected(false, kind, 'compat', outer));
-        assert(!fixtureSelected(true, kind, 'ntcon-exe', outer));
+        const [[name, profile]] = select(kind);
+        assert.equal(name, 'probe');
+        assert.deepEqual(profile.cases.map(item => item.image), ['allowed']);
+        assert.deepEqual(profile.architectures, ['x86','x64']);
+        assert.deepEqual(select(kind, {probe:['allowed']})[0][1].architectures, ['x86']);
+        assert.deepEqual(select(kind, {probe:['inner']}), []);
     }
-    for (const kind of ['host-integration', 'host-reference']) {
-        assert(fixtureSelected(true, kind, 'compat', outer));
-        assert(!fixtureSelected(false, kind, 'ntcon-exe', outer));
-    }
-    for (const kind of ['host-integration', 'host-reference']) assert(hostFixture(kind));
-    for (const typo of ['unt', 'host-integraton', '']) assert.throws(() => hostFixture(typo), /Unknown fixture class/);
+    for (const kind of ['host-integration', 'host-reference', 'unt', 'host-integraton', ''])
+        assert.throws(() => select(kind), /Unknown fixture class/);
+    assert.throws(() => select('unit', null, 'test/integration/example.c'), /Integration fixture/);
     const row = { profile: 'example', case: 'a', architecture: 'x86', component: 'compat', passed: true };
     const verify = planCases([row]);
     verify([row]);

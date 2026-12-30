@@ -19,8 +19,8 @@ const output = !buildTestInputs ? checkedPath(OutputRoot, {buildOnly:true})
     : freshEvidence('OutputRoot', ['--output-root', OutputRoot]);
 const cwd = !buildTestInputs ? current : undefined;
 if (cwd) assert(!fs.existsSync(output), 'Expected a fresh L0 workspace');
-const native = prepareNative({Suite, OutputRoot: path.join(output, 'native'), plan, memory:true, cwd});
-const host = prepareHost({Suite, OutputRoot: path.join(output, 'host'), plan, memory:true, cwd});
+const native = prepareNative({OutputRoot: path.join(output, 'native'), plan, memory:true, cwd});
+const host = prepareHost({OutputRoot: path.join(output, 'host'), plan, memory:true, cwd});
 if (plan) checkReplay(plan, [...native.timings.selectedCases, ...host.timings.selectedCases]);
 const builds = [];
 const executionMs = {};
@@ -90,7 +90,7 @@ try {
             ...Object.fromEntries(Object.entries(ownedTimes).map(([k,v]) => [k, Math.round(v)]))}] : undefined,
         processes: native.timings.processes + host.timings.processes,
         shared: combined('shared'), cases: combined('cases'), selectedCases: combined('selectedCases'),
-        outsideSelection: combined('outsideSelection'), compileOnly: native.timings.compileOnly
+        compileOnly: native.timings.compileOnly
     };
     if (passed) process.stdout.write(JSON.stringify(report) + '\n');
     else {

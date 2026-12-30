@@ -2,7 +2,7 @@ import { runModuleBatch } from './module-batch.mjs';
 import { checkedPath } from '../output-path.mjs';
 import { verifyHostManifest } from '../pe-image.mjs';
 import { assertWowReplyPayload } from '../wow-reply-payload.mjs';
-import { fixtureSelected, hostFixture, planCases, runCaseLanes } from './case-plan.mjs';
+import { registerUnits, planCases, runCaseLanes } from './case-plan.mjs';
 import { includesOwner, unitLayer, unitPriority } from './layers.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -845,7 +845,7 @@ async function runProfile(name, profile, destination, frozen, timings) {
             name: item.name ?? item.image, kind: item.testKind ?? profile.testKind
         }))
     });
-    const architectures = profile.architectures ?? ['x86'];
+    const architectures = profile.architectures;
     const shared = new Set(timings.shared?.filter(row => row.profile === name).map(row => row.case));
     for (const arch of architectures) {
         const separate = architectures.length > 1 && profile.cases.length > 1;
@@ -1072,10 +1072,8 @@ const moduleProfiles = new Set([
     'wow-hard-error-decoder', 'wow-return-unwind', 'wow-parameter-map'
 ]);
 
-const names = Object.keys(profiles);
-export function prepareNative({ Suite, OutputRoot: output, plan, memory, cwd }) {
-    const caseKind = (profile, item) => item.testKind ?? profile.testKind;
-    const selected = plan ? Object.keys(plan).filter(name => Object.hasOwn(profiles, name)) : Object.keys(profiles);
+export function prepareNative({ OutputRoot: output, plan, memory, cwd }) {
+    const selected = registerUnits(profiles, plan, includesOwner);
     const frozenInputs = new Map();
     function prebuildInputs(profile) {
         if (!profile.evidence) return {};
@@ -1086,27 +1084,12 @@ export function prepareNative({ Suite, OutputRoot: output, plan, memory, cwd }) 
     }
     const start = performance.now();
     const timings = { cpuProfile: unitCpuProfile(), builds: [], rejections: [], cases: [], processes: 0 };
-    if (Suite === 'audited-units') {
-        timings.outsideSelection = Object.entries(profiles).flatMap(([profile, definition]) => definition.cases
-            .filter(item => caseKind(definition, item) !== 'unit')
-            .map(item => ({profile, case: item.name ?? item.image, kind: caseKind(definition, item)})));
-        assert(timings.outsideSelection.every(item => hostFixture(item.kind)),
-            'Classify every non-unit case: ' + timings.outsideSelection
-                .filter(item => !item.kind).map(item => item.profile + '/' + item.case).join(', '));
-        timings.compileOnly = names.filter(name => !profiles[name].cases.length && includesOwner(profiles[name].component));
-    }
+    timings.compileOnly = selected.filter(([, profile]) => !profile.cases.length).map(([name]) => name);
     const batches = new Map();
     const runs = new Map();
     const targets = [];
     const selectedCases = [];
-    for (const name of selected) {
-        const profile = { ...profiles[name] };
-        profile.cases = profile.cases.filter(item =>
-            fixtureSelected(false, caseKind(profile, item), item.component ?? profile.component, includesOwner) &&
-            (!plan || plan[name].includes(item.name ?? item.image)));
-        if (!profile.cases.length && !timings.compileOnly?.includes(name)) continue;
-        if (plan) profile.architectures = ['x86'];
-        assert(profile.cases.every(item => item.component ?? profile.component), 'Unit has no component: ' + name);
+    for (const [name, profile] of selected) {
         const layer = profile.cases.length
             ? Math.min(...profile.cases.map(item => unitLayer(item.component ?? profile.component)))
             : unitLayer(profile.component);
@@ -1127,7 +1110,7 @@ export function prepareNative({ Suite, OutputRoot: output, plan, memory, cwd }) 
             batch = batches.get(key);
             // A private desktop or process-lifetime assertion needs a separate process.
             const items = (profile.executions?.(profile.cases) ?? profile.cases).filter(item => !item.separateProcess);
-            for (const arch of profile.architectures ?? ['x86']) {
+            for (const arch of profile.architectures) {
                 if (!batch.has(arch)) batch.set(arch, {items: [], generated: new Set(), locators: new Set(), timeout: 30000});
                 const group = batch.get(arch);
                 for (const file of profile.generatedInputs ?? []) group.generated.add(file);
@@ -1145,7 +1128,7 @@ export function prepareNative({ Suite, OutputRoot: output, plan, memory, cwd }) 
             ? profile.cases.map(item => item.unitTarget ?? item.image)
             : profile.targets ?? [profile.target ?? name];
         if (batch && name === 'ccpu-abi') buildTargets.push('ccpu-leaf', 'ccpu-neg64');
-        for (const architecture of profile.architectures ?? ['x86']) {
+        for (const architecture of profile.architectures) {
             for (const prerequisite of profile.prerequisites ?? [])
                 targets.unshift({architecture, ...prerequisite});
             for (const target of buildTargets)
