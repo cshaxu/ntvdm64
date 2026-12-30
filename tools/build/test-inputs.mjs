@@ -33,6 +33,7 @@ await withScratchDirectory('test-inputs', async out => {
         const r = await buildUnitTargets(arch, kind, targets, path.join(out, arch + '-' + kind));
         assert.equal(r.exit, 0, 'Failed ' + arch + ' ' + kind);
     }
+    let expectedReferences;
     if (wants('unit-tests')) {
         await run('ctest', 'support/unit/verify-unit-ctest', ['--jobs', String(Math.min(limit, 2))]);
         if ((process.env.NTVDM_LAYER_SCOPE || 'all') === 'all')
@@ -41,6 +42,7 @@ await withScratchDirectory('test-inputs', async out => {
         const native = 'support/unit/verify-native-host';
         const cpu = unitCpuProfile();
         const {selectedCases} = JSON.parse(await run('native', native, ['--suite','audited-units']));
+        expectedReferences = selectedCases.filter(row => row.platform);
         const images = selectedCases.some(row => row.workerImage && row.architecture === 'x86')
             ? fs.readFileSync(path.join(repo, unitProductRoot('x86'), 'worker/unit-cpu-images.txt'), 'utf8') : '';
         const {plan} = workerCpuPlan(selectedCases, images, cpu, includesOwner('mvdm-host'));
@@ -56,7 +58,10 @@ await withScratchDirectory('test-inputs', async out => {
         const result = await runOwned(path.join(repo,'build/.ninja/fixtures-x64/suite-desktop.exe'),
             [process.execPath, 'test/support/unit/verify-native-contracts.mjs', out], {capture, timeout:120000});
         assert.equal(result.exit, 0, 'Native reference failed: ' + capture.stdout + capture.stderr);
-        const references = JSON.parse(capture.stdout.split('\n').find(line => line.startsWith('[')));
+        const {references} = JSON.parse(capture.stdout.split('\n').find(line => line.startsWith('{"references":')));
+        const identities = rows => rows.map(({profile, case: name, architecture}) =>
+            JSON.stringify([profile, name, architecture])).sort();
+        assert.deepEqual(identities(references), identities(expectedReferences), 'Incomplete native platform coverage');
         console.log(JSON.stringify({nativeReferenceMs: Math.round(performance.now() - start), references}));
     }
     if (wants('unit-tests') && includesOwner('addon')) {

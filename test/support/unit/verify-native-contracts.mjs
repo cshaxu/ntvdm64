@@ -937,7 +937,7 @@ async function loadModules(batch, cache, arch, cwd, timings) {
 
 function verifyImage(profile, verify, arch, image, module, frozen) {
     if (profile.matrix && Object.hasOwn(frozen, image)) return;
-    if (arch !== 'x86' && !verify.requireX86 && !profile.evidence && !profile.matrix) return;
+    if ((module || arch !== 'x86') && !verify.requireX86 && !profile.evidence && !profile.matrix) return;
     const bytes = fs.readFileSync(image);
     if (arch === 'x86' && !module) verifyHostManifest(bytes, image);
     if (verify.requireX86)
@@ -1146,6 +1146,7 @@ export function prepareNative({ OutputRoot: output, plan, cwd, platform = false 
             for (const target of buildTargets)
                 targets.push({architecture, graph: buildGraph(profile), target});
             selectedCases.push(...profile.cases.map(item => ({profile: name, case: item.name ?? item.image,
+                ...(buildTestInputs && (item.platform ?? profile.platform) && {platform:true}),
                 architecture, workerModule: Boolean(batch && profile.worker), workerImage: buildGraph(profile) === 'worker' ? item.image : undefined,
                 component: item.component ?? profile.component})));
         }
@@ -1219,5 +1220,5 @@ if (import.meta.main) {
     assert(process.env.NTVDM_SUITE_DESKTOP && !buildTestInputs);
     const job = prepareNative({OutputRoot: process.argv[2], cwd: repo, platform: true});
     await runGatePlan([{id: 'native-reference', tier: 'L0', group: true, run: job.execute}], 1);
-    console.log(JSON.stringify(job.timings.selectedCases));
+    console.log(JSON.stringify({references: job.timings.selectedCases}));
 }

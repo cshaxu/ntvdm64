@@ -54,7 +54,7 @@ test/compat/wow/registry_provider_fixture.c,WIN32_NO_STATUS,Windows SDK,platform
 test/compat/wow/keyboard_registry.c,compat_guest_fs_product_path_w,registry_store.h,isolated keyboard path double
 test/compat/wow/registry_store.h,CreateFileW GetFileSizeEx ReadFile WriteFile GetTempFileNameW FlushFileBuffers ReplaceFileW MoveFileExW DeleteFileW CloseHandle,wow_registry.c,SDK file doubles
 test/compat/wow/registry_shutdown_fixture.c,ntvdm_shadow_reg_close_key ntvdm_shadow_reg_enum_key,src/compat/wow/wow_registry.c,fixed declaration or double
-test/compat/wow/shared_clock_test.c,WIN32_LEAN_AND_MEAN,Windows SDK,platform macro and double
+test/compat/wow/shared_clock_test.c,WIN32_LEAN_AND_MEAN GetTickCount VirtualAlloc VirtualFree CreateThreadpoolTimer SetThreadpoolTimer WaitForThreadpoolTimerCallbacks IsThreadpoolTimerSet CloseThreadpoolTimer,wow_shared_clock_interface.h,controlled clock and page lifecycle
 test/compat/wow/shell_scope_fixture.c,ShellProbeCurrentCallback,WOW32 shell callback,fixed declaration or double
 test/compat/wow/start_glass_fixture.c,GetModuleHandleW GetProcAddress RaiseFailFastException ShowStartGlass,Windows SDK,platform macro and double
 test/compat/wow/t461_registry_overlay_fixture.c,WIN32_NO_STATUS _strdup calloc free malloc CreateMutexW WaitForSingleObject ReleaseMutex,wow_registry.c,SDK and CRT allocation doubles
