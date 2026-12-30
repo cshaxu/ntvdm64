@@ -26,7 +26,12 @@ static DWORD ntvdm_exe_test_join(HANDLE thread, DWORD timeout)
 {
     if (timeout != 5000u || timeout != COMMON_PROTOCOL_LIFECYCLE_GRACE_MS)
         ExitProcess(ERROR_INVALID_PARAMETER);
-    DWORD result = WaitForSingleObject(thread, NTVDM_EXE_TEST_GRACE_MS);
+    /* Simulate expiry only after the real owner entered its blocking
+     * handler. The production grace period and the thread state must agree. */
+    if (ntvdm_exe_test_scenario == 2 &&
+        WaitForSingleObject(ntvdm_exe_test_observed, NTVDM_EXE_TEST_GRACE_MS) != WAIT_OBJECT_0)
+        ExitProcess(ERROR_INVALID_STATE);
+    DWORD result = WaitForSingleObject(thread, ntvdm_exe_test_scenario == 2 ? 0 : NTVDM_EXE_TEST_GRACE_MS);
     if (result != (ntvdm_exe_test_scenario == 2 ? WAIT_TIMEOUT : WAIT_OBJECT_0))
         ExitProcess(ERROR_INVALID_STATE);
     ++ntvdm_exe_test_joins;
@@ -79,7 +84,7 @@ static void ntvdm_exe_test_run_case(unsigned mode,DWORD expected,BOOL acknowledg
     SECURITY_ATTRIBUTES attributes={sizeof(attributes),NULL,TRUE};
     HANDLE closed=CreateEventW(&attributes,TRUE,FALSE,NULL);
     STARTUPINFOW startup={sizeof(startup)};
-    PROCESS_INFORMATION process={0};DWORD result=0;ULONGLONG start=GetTickCount64();
+    PROCESS_INFORMATION process={0};DWORD result=0;
     DWORD length=GetModuleFileNameW(NULL,image,MAX_PATH);
     BOOL ready=closed && length && length<MAX_PATH;
     NTVDM_EXE_TEST_CHECK(ready);
@@ -89,7 +94,6 @@ static void ntvdm_exe_test_run_case(unsigned mode,DWORD expected,BOOL acknowledg
     if(process.hProcess) {
         ntvdm_exe_test_handles[mode].opened=ntvdm_exe_test_handle_count();
         NTVDM_EXE_TEST_CHECK(WaitForSingleObject(process.hProcess,COMMON_PROTOCOL_LIFECYCLE_GRACE_MS+5000)==WAIT_OBJECT_0);
-        if(mode==2)NTVDM_EXE_TEST_CHECK(GetTickCount64()-start>=NTVDM_EXE_TEST_GRACE_MS-50);
         NTVDM_EXE_TEST_CHECK(GetExitCodeProcess(process.hProcess,&result) && result==expected);
         NTVDM_EXE_TEST_CHECK(WaitForSingleObject(closed,0)==(acknowledge ? WAIT_OBJECT_0 : WAIT_TIMEOUT));
         if(result==STILL_ACTIVE) {

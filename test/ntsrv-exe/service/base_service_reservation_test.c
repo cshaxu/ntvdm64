@@ -322,10 +322,22 @@ static int ntsrv_exe_test_frontend_completion_barrier(void)
     return 0;
 }
 
+static BOOL ntsrv_exe_test_authority_process(PROCESS_INFORMATION *process);
+
+/* Only the identity survives a service stop. Never resume this process or
+ * register a wait on it that needs real process death to finish the case. */
+static BOOL ntsrv_exe_test_borrow_identity(PROCESS_INFORMATION *identity,PROCESS_INFORMATION *peer)
+{
+    if(!identity->hProcess && !ntsrv_exe_test_authority_process(identity))return FALSE;
+    *peer=*identity;
+    return WaitForSingleObject(peer->hProcess,0)==WAIT_TIMEOUT;
+}
+
 /* The service owns one close transaction.  A lifecycle sweep during the
  * acknowledgement barrier must not translate it into ordinary worker-close;
  * elapsed time cannot advance it; acknowledgement and real worker exit do. */
-static int ntsrv_exe_test_management_frontend_close_ordering(unsigned phase,unsigned competing)
+static int ntsrv_exe_test_management_frontend_close_ordering(unsigned phase,unsigned competing,
+    PROCESS_INFORMATION *identity)
 {
     BOOL preparing=competing==6;
     BOOL worker_console=competing==5;
@@ -333,20 +345,23 @@ static int ntsrv_exe_test_management_frontend_close_ordering(unsigned phase,unsi
     ntsrv_exe_base_service *service=ntsrv_exe_base_service_start();
     ntsrv_exe_base_connection *root=NULL,*worker=NULL;
     PROCESS_INFORMATION root_child={0},worker_child={0};
-    STARTUPINFOA startup={sizeof(startup)};
+    BOOL real_exit=phase==1 || (!phase && !competing);
+    HANDLE exited=NULL;
     ntsrv_exe_base_worker_watch watch={0};
     HANDLE capability=CreateEventW(NULL,TRUE,FALSE,NULL);
-    char image[MAX_PATH],command[MAX_PATH+32];
     DWORD root_generation=0,worker_generation=0,action=0;
     ntsrv_exe_base_worker_info *tree=NULL;ntsrv_exe_base_management_key key={0},worker_key={0};
     uint64_t epoch=0;uint32_t count=0,index;
     ULONGLONG before;
-    NTSRV_EXE_TEST_CHECK(service && capability && GetModuleFileNameA(NULL,image,MAX_PATH));
-    sprintf_s(command,sizeof(command),"\"%s\" --reservation-child",image);
-    NTSRV_EXE_TEST_CHECK(CreateProcessA(NULL,command,NULL,NULL,FALSE,CREATE_SUSPENDED|DETACHED_PROCESS,
-        NULL,NULL,&startup,&root_child));
-    NTSRV_EXE_TEST_CHECK(CreateProcessA(NULL,command,NULL,NULL,FALSE,CREATE_SUSPENDED|DETACHED_PROCESS,
-        NULL,NULL,&startup,&worker_child));
+    NTSRV_EXE_TEST_CHECK(service && capability);
+    if(real_exit) {
+        NTSRV_EXE_TEST_CHECK(ntsrv_exe_test_authority_process(&root_child));
+        NTSRV_EXE_TEST_CHECK(ntsrv_exe_test_authority_process(&worker_child));
+    } else {
+        root_child.hProcess=GetCurrentProcess();
+        root_child.dwProcessId=GetCurrentProcessId();
+        NTSRV_EXE_TEST_CHECK(ntsrv_exe_test_borrow_identity(identity,&worker_child));
+    }
     NTSRV_EXE_TEST_CHECK(!ntsrv_exe_base_service_connect(service,root_child.hProcess,&root,&root_generation));
     NTSRV_EXE_TEST_CHECK(!ntsrv_exe_base_service_connect(service,worker_child.hProcess,&worker,&worker_generation));
     worker->native_worker=TRUE;worker->registered_worker=!preparing;
@@ -465,16 +480,28 @@ static int ntsrv_exe_test_management_frontend_close_ordering(unsigned phase,unsi
         NTSRV_EXE_TEST_CHECK(!ntsrv_exe_base_service_reconcile_frontends(service));
         NTSRV_EXE_TEST_CHECK(WaitForSingleObject(watch.shutdown,0)==WAIT_TIMEOUT);
     }
-    NTSRV_EXE_TEST_CHECK(TerminateProcess(worker_child.hProcess,ERROR_CANCELLED));
-    NTSRV_EXE_TEST_CHECK(WaitForSingleObject(worker_child.hProcess,5000)==WAIT_OBJECT_0);
+    if(real_exit) {
+        NTSRV_EXE_TEST_CHECK(TerminateProcess(worker_child.hProcess,ERROR_CANCELLED));
+        NTSRV_EXE_TEST_CHECK(WaitForSingleObject(worker_child.hProcess,5000)==WAIT_OBJECT_0);
+    } else {
+        /* Identity and access checks are complete. Only the manually linked
+         * watch's wait state participates in the final drain. */
+        exited=CreateEventW(NULL,TRUE,TRUE,NULL);
+        NTSRV_EXE_TEST_CHECK(exited);
+        EnterCriticalSection(&service->lock);
+        watch.process.ProcessHandle=exited;
+        LeaveCriticalSection(&service->lock);
+    }
     NTSRV_EXE_TEST_CHECK(!ntsrv_exe_base_service_reconcile_frontends(service));
     if(root)NTSRV_EXE_TEST_CHECK(!root->frontend.close_draining && root->frontend.closing);
     if(phase!=1) {
         NTSRV_EXE_TEST_CHECK(!ntsrv_exe_base_service_retire_workerless_frontend(root,root_child.dwProcessId,root_generation,&action));
         NTSRV_EXE_TEST_CHECK(action==COMMON_PROTOCOL_FRONTEND_RETIRE_FINAL_CLOSE);
         NTSRV_EXE_TEST_CHECK(!ntsrv_exe_base_service_frontend_close_quiesced(root,root_child.dwProcessId,root_generation));
-        NTSRV_EXE_TEST_CHECK(TerminateProcess(root_child.hProcess,ERROR_CANCELLED));
-        NTSRV_EXE_TEST_CHECK(WaitForSingleObject(root_child.hProcess,5000)==WAIT_OBJECT_0);
+        if(real_exit) {
+            NTSRV_EXE_TEST_CHECK(TerminateProcess(root_child.hProcess,ERROR_CANCELLED));
+            NTSRV_EXE_TEST_CHECK(WaitForSingleObject(root_child.hProcess,5000)==WAIT_OBJECT_0);
+        }
     }
     if(root)NTSRV_EXE_TEST_CHECK(root->frontend.close_requested);
     NTSRV_EXE_TEST_CHECK(WaitForSingleObject(watch.shutdown,0)==(competing==1 ? WAIT_OBJECT_0 : WAIT_TIMEOUT));
@@ -484,8 +511,8 @@ static int ntsrv_exe_test_management_frontend_close_ordering(unsigned phase,unsi
     if(root)NTSRV_EXE_TEST_CHECK(!ntsrv_exe_base_service_disconnect(root));
     NTSRV_EXE_TEST_CHECK(ntsrv_exe_base_service_stop(service));
     free(tree);CloseHandle(capability);
-    CloseHandle(worker_child.hThread);CloseHandle(worker_child.hProcess);
-    CloseHandle(root_child.hThread);CloseHandle(root_child.hProcess);
+    if(real_exit){CloseHandle(worker_child.hProcess);CloseHandle(root_child.hProcess);}
+    else CloseHandle(exited);
     puts("PASS accepted close outlives caller; event-driven phases, participant loss and Console-close only");
     return 0;
 }
@@ -763,6 +790,7 @@ static BOOL ntsrv_exe_test_authority_process(PROCESS_INFORMATION *process)
     if(!CreateProcessA(NULL,command,NULL,NULL,FALSE,CREATE_SUSPENDED|DETACHED_PROCESS,
         NULL,NULL,&startup,process))return FALSE;
     CloseHandle(process->hThread);
+    process->hThread=NULL;
     return TRUE;
 }
 
@@ -1173,7 +1201,7 @@ static DWORD ntsrv_exe_test_snapshot_worker(ntsrv_exe_base_service *service,uint
     if(tree)free(tree);
     return error;
 }
-static int ntsrv_exe_test_scenario(int argc,char **argv)
+static int ntsrv_exe_test_scenario(int argc,char **argv,PROCESS_INFORMATION *identity)
 {
     BOOL waiting_frontend=argc==2 && !strcmp(argv[1],"--frontend-wait");
     ULONGLONG phase=GetTickCount64();
@@ -1239,7 +1267,7 @@ static int ntsrv_exe_test_scenario(int argc,char **argv)
         };
         for(unsigned j=0;j<ARRAYSIZE(modes);j++)
             if(!strcmp(argv[1]+2,modes[j].name))
-                return ntsrv_exe_test_management_frontend_close_ordering(modes[j].phase,modes[j].competing);
+                return ntsrv_exe_test_management_frontend_close_ordering(modes[j].phase,modes[j].competing,identity);
     }
     if(argc==2 && !strcmp(argv[1],"--shared-worker-residency"))return ntsrv_exe_test_shared_worker_residency();
     if(argc==3 && !strcmp(argv[1],"--reservation-wait-child"))
@@ -2460,7 +2488,12 @@ static int ntsrv_exe_test_scenario(int argc,char **argv)
 
     /* A same-Console launch may now use the original ready record: CheckDOS
      * signals the actual worker wait and the second-time Get consumes it. */
-    NTSRV_EXE_TEST_CHECK(CreateProcessA(NULL,command,NULL,NULL,FALSE,CREATE_SUSPENDED|DETACHED_PROCESS,NULL,NULL,&startup,&laterChild));
+    BOOL reenter=argc==2 && !strncmp(argv[1],"--reenter-",10);
+    if(reenter) {
+        NTSRV_EXE_TEST_CHECK(ntsrv_exe_test_borrow_identity(identity,&laterChild));
+    } else {
+        NTSRV_EXE_TEST_CHECK(CreateProcessA(NULL,command,NULL,NULL,FALSE,CREATE_SUSPENDED|DETACHED_PROCESS,NULL,NULL,&startup,&laterChild));
+    }
     NTSRV_EXE_TEST_CHECK(ntsrv_exe_base_service_connect(service,laterChild.hProcess,&later,&laterGeneration)==ERROR_SUCCESS);
     {
         DWORD members[2]={laterChild.dwProcessId,child.dwProcessId};
@@ -2534,11 +2567,7 @@ static int ntsrv_exe_test_scenario(int argc,char **argv)
     NTSRV_EXE_TEST_CHECK(get.ReturnValue==STATUS_SUCCESS &&
         get.u.GetNextVDMCommand.CmdLen==sizeof(cmd) && !memcmp(getCmd,cmd,sizeof(cmd)));
     common_base_srv_release_get_command(&getAnswer);
-    if (argc==2 && (!strcmp(argv[1],"--reenter-before-return") ||
-        !strcmp(argv[1],"--reenter-after-return") ||
-        !strcmp(argv[1],"--reenter-nested-return") ||
-        !strcmp(argv[1],"--reenter-pending-command") ||
-        !strcmp(argv[1],"--reenter-before-increment"))) {
+    if(reenter) {
         BOOL startupOrder=!strcmp(argv[1],"--reenter-before-increment");
         BOOL queued=!strcmp(argv[1],"--reenter-pending-command");
         BOOL nested=!strcmp(argv[1],"--reenter-nested-return");
@@ -2607,16 +2636,13 @@ static int ntsrv_exe_test_scenario(int argc,char **argv)
             NTSRV_EXE_TEST_CHECK(WaitForSingleObject(getWait,0)==WAIT_TIMEOUT);
             common_base_srv_release_get_command(&getAnswer);
         }
-        /* Clean the fixture-owned suspended children even on the expected
-         * red result; a missing wake must not strand test processes. */
+        /* Worker death drives real rundown. The later launcher only supplies
+         * a different authenticated PID and disconnects while still alive. */
         NTSRV_EXE_TEST_CHECK(TerminateProcess(child.hProcess,0));
         NTSRV_EXE_TEST_CHECK(WaitForSingleObject(child.hProcess,5000)==WAIT_OBJECT_0);
         NTSRV_EXE_TEST_CHECK(ntsrv_exe_base_service_disconnect(worker)==ERROR_SUCCESS);worker=NULL;
         NTSRV_EXE_TEST_CHECK(ntsrv_exe_base_service_disconnect(later)==ERROR_SUCCESS);later=NULL;
-        NTSRV_EXE_TEST_CHECK(TerminateProcess(laterChild.hProcess,0));
-        NTSRV_EXE_TEST_CHECK(WaitForSingleObject(laterChild.hProcess,5000)==WAIT_OBJECT_0);
         NTSRV_EXE_TEST_CHECK(ntsrv_exe_base_service_disconnect(launcher)==ERROR_SUCCESS);launcher=NULL;
-        CloseHandle(laterChild.hThread);CloseHandle(laterChild.hProcess);
         CloseHandle(child.hThread);CloseHandle(child.hProcess);CloseHandle(self);
         /* Process signalling precedes completion of its registered rundown. */
         NTSRV_EXE_TEST_CHECK(ntsrv_exe_test_wait_retirement(service,0));
@@ -3204,17 +3230,23 @@ static int ntsrv_exe_test_scenario(int argc,char **argv)
 
 int main(int argc,char **argv)
 {
-    if(argc<3 || strcmp(argv[1],"--batch"))return ntsrv_exe_test_scenario(argc,argv);
-    for(int i=2;i<argc;i++) {
+    PROCESS_INFORMATION identity={0};
+    int result=0;
+    if(argc<3 || strcmp(argv[1],"--batch"))result=ntsrv_exe_test_scenario(argc,argv,&identity);
+    else for(int i=2;i<argc;i++) {
         char *args[]={argv[0],argv[i],NULL};
         ULONGLONG tick=GetTickCount64();
         ntsrv_exe_test_native_request=0;
-        int result=ntsrv_exe_test_scenario(2,args);
+        result=ntsrv_exe_test_scenario(2,args,&identity);
         if(result) {
             fprintf(stderr,"FAILED %s\n",argv[i]);
-            return result;
+            break;
         }
         printf("scenario=%s ms=%llu\n",argv[i],GetTickCount64()-tick);
     }
-    return 0;
+    if(identity.hProcess) {
+        if(!TerminateProcess(identity.hProcess,0) || WaitForSingleObject(identity.hProcess,5000)!=WAIT_OBJECT_0)result=1;
+        CloseHandle(identity.hProcess);
+    }
+    return result;
 }

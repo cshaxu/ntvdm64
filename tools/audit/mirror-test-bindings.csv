@@ -364,7 +364,7 @@ test/mvdm-host/wow32/wow_known_dll_fixture.c,GetFileAttributesOem LOGDEBUG MAX_K
 test/mvdm-host/wow32/wow_known_dll_fixture.c,WIN32_LEAN_AND_MEAN,Windows SDK,Windows SDK feature selection
 test/mvdm-host/wow32/wow_known_dll_fixture.c,malloc_w_or_die,wow-known_dll.inc,generated source or external map contract
 test/mvdm-host/wow32/wow_known_dll_fixture.c,pszControlExeSysDirPath pszControlExeWinDirPath pszProgmanExeSysDirPath pszProgmanExeWinDirPath pszSystemDirectory pszWindowsDirectory szBackslashControlExe,wow-known_dll.inc,projected body dependency
-test/mvdm-host/wow32/wow_module_alias_fixture.c,free_w malloc_w,WOW32 guest ABI,linked declaration or double
+test/mvdm-host/wow32/wow_module_alias_fixture.c,free_w malloc_w NtOpenThread NtQuerySystemInformation,WOW32 guest ABI,allocator and controlled thread and process inputs
 test/mvdm-host/wow32/wow_module_filename_boundary_fixture.c,ALLOCVDMPTR FASTCALL FLUSHVDMPTR FREEARGPTR FREEVDMPTR GETARGPTR GETINT16 GetHtaskAliasProcessName HMODULE32 INT32 ISTASKALIAS PGETMODULEFILENAME16 PSZ PVDMFRAME RETURN,wow-module_filename_boundary.inc,ABI type or API substitution
 test/mvdm-host/wow32/wow_module_filename_boundary_fixture.c,WIN32_LEAN_AND_MEAN,Windows SDK,Windows SDK feature selection
 test/mvdm-host/wow32/wow_original_callback_frame_fixture.c,GetPModeVDMPointerAssert Sim32FlushVDMPointer Ssync_WOW_CommDlg_Structs StackFree16,WOW32 guest ABI,ABI type or API substitution

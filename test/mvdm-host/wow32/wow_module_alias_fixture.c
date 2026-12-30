@@ -1,4 +1,38 @@
-#include "precomp.h"
+#include <ntpsapi_wow32.h>
+
+/* Only the two boundary identities need OS threads. Back filler IDs with
+ * the current thread, keeping the real PID, times, queries and close path.
+ * Equal creation times also exercise first-slot tie breaking. */
+static NTSTATUS NTAPI mvdm_host_wow32_test_open_thread(PHANDLE thread,
+    ACCESS_MASK access, POBJECT_ATTRIBUTES attributes, CLIENT_ID *id)
+{
+    CLIENT_ID lookup = *id;
+    if ((DWORD)lookup.UniqueThread >= 0xffffffe0u)
+        lookup.UniqueThread = (HANDLE)GetCurrentThreadId();
+    return NtOpenThread(thread, access, attributes, &lookup);
+}
+
+/* The resolver grows by 8 KiB per retry. Exercise the retry and the PID
+ * walk without repeatedly enumerating every process on the workstation. */
+static NTSTATUS NTAPI mvdm_host_wow32_test_processes(SYSTEM_INFORMATION_CLASS kind,
+    PVOID buffer, ULONG bytes, PULONG required)
+{
+    PSYSTEM_PROCESS_INFORMATION entries = buffer;
+    if (kind != SystemProcessInformation) return STATUS_INVALID_PARAMETER;
+    *required = 40 * 1024;
+    if (bytes < *required) return STATUS_INFO_LENGTH_MISMATCH;
+    ZeroMemory(entries, 2 * sizeof(*entries));
+    entries[0].NextEntryOffset = sizeof(*entries);
+    entries[1].UniqueProcessId = (HANDLE)GetCurrentProcessId();
+    RtlInitUnicodeString(&entries[1].ImageName, L"module-alias.exe");
+    return STATUS_SUCCESS;
+}
+
+#define NtOpenThread mvdm_host_wow32_test_open_thread
+#define NtQuerySystemInformation mvdm_host_wow32_test_processes
+#include "wole2.c"
+#undef NtQuerySystemInformation
+#undef NtOpenThread
 #undef CreateThread
 
 PVOID FASTCALL malloc_w(ULONG size)
@@ -19,56 +53,31 @@ static DWORD WINAPI mvdm_host_wow32_test_wait_for_gate(LPVOID value)
 
 static int mvdm_host_wow32_test_exercise_alias_reuse_and_retirement(void)
 {
-    HANDLE gate = NULL;
-    HANDLE threads[32] = {0};
-    HTASK16 first_alias;
-    HTASK16 overflow_alias;
-    DWORD overflow_tid = 0;
-    DWORD count = 0;
-    UINT index;
+    HANDLE gate, thread;
+    DWORD tid, index;
+    HTASK16 first = AddHtaskAlias(GetCurrentThreadId());
     int result = 1;
+    if (!first) return 1;
+    for (index = 0; index < 31; ++index) {
+        HTASK16 slot = AddHtaskAlias(0xffffffe0u + index);
+        if (!slot || slot == first || FindHtaskAlias(0xffffffe0u + index) != slot) return 1;
+    }
 
     gate = CreateEventA(NULL, TRUE, FALSE, NULL);
-    if (!gate) goto done;
-
-    /* The current thread occupies the oldest slot. Thirty-one live worker
-     * threads fill the remainder; the thirty-second must reuse slot zero,
-     * exactly as the original 32-entry oldest-creation-time policy requires. */
-    first_alias = AddHtaskAlias(GetCurrentThreadId());
-    if (!first_alias) goto done;
-    for (index = 0; index != 32; ++index) {
-        DWORD tid = 0;
-        threads[index] = CreateThread(NULL, 0, mvdm_host_wow32_test_wait_for_gate, gate, 0, &tid);
-        if (!threads[index]) goto done;
-        ++count;
-        if (!AddHtaskAlias(tid)) goto done;
-        if (index == 31) overflow_tid = tid;
+    if (!gate) return 1;
+    thread = CreateThread(NULL, 0, mvdm_host_wow32_test_wait_for_gate, gate, 0, &tid);
+    if (thread) {
+        BOOL replaced = AddHtaskAlias(tid) == first && FindHtaskAlias(tid) == first &&
+            !FindHtaskAlias(GetCurrentThreadId()) && GetHtaskAlias(first, NULL) == tid;
+        /* Exit alone does not invalidate a pinned identity. */
+        if (SetEvent(gate) && WaitForSingleObject(thread, 5000) == WAIT_OBJECT_0 &&
+            replaced && GetHtaskAlias(first, NULL) == tid) {
+            RemoveHtaskAlias(first);
+            if (!GetHtaskAlias(first, NULL)) result = 0;
+        }
+        CloseHandle(thread);
     }
-    overflow_alias = FindHtaskAlias(overflow_tid);
-    if (overflow_alias != first_alias ||
-        FindHtaskAlias(GetCurrentThreadId()) != 0 ||
-        GetHtaskAlias(first_alias, NULL) != overflow_tid) goto done;
-
-    /* Thread termination alone is not a stale-identity test: the original
-     * resolver compares PID and creation time, not thread signaled state.
-     * Explicit removal withdraws the slot; later TID reuse is detected by
-     * that same PID/creation-time comparison when the OS exposes it. */
-    /* Retire the overflow owner. Its open handle pins the same identity
-     * across exit. Keep the other slots occupied until removal is checked. */
-    if (!SetEvent(gate) ||
-        WaitForMultipleObjects(count, threads, TRUE, 5000) != WAIT_OBJECT_0 ||
-        GetHtaskAlias(overflow_alias, NULL) != overflow_tid) goto done;
-    RemoveHtaskAlias(overflow_alias);
-    if (GetHtaskAlias(overflow_alias, NULL) != 0) goto done;
-    result = 0;
-
-done:
-    if (result && count) {
-        SetEvent(gate);
-        WaitForMultipleObjects(count, threads, TRUE, 5000);
-    }
-    while (count) CloseHandle(threads[--count]);
-    if (gate) CloseHandle(gate);
+    CloseHandle(gate);
     return result;
 }
 
