@@ -88,7 +88,7 @@ file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/notification_body.inc" CONTENT "${pro
 worker_unit("obj/tests/ccpu-notification.obj"
   "${NTVDM_REPO}/test/mvdm-host/softpc-new/base/ccpu386/ccpu_notification_fixture.c"
   "/nologo /W4 /MT /TC /I\"${CMAKE_BINARY_DIR}\"" "notification_body.inc")
-worker_link("ccpu-notification.exe" "/nologo /out:$out" "kernel32.lib"
+worker_link("ccpu-notification.exe" "/nologo /out:$out" "kernel32.lib synchronization.lib"
   INPUTS "obj/tests/ccpu-notification.obj")
 worker_group(ccpu-notification "ccpu-notification.exe")
 include("${CMAKE_CURRENT_LIST_DIR}/../SourceProjection.cmake")

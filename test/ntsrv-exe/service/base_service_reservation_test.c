@@ -206,17 +206,13 @@ static int ntsrv_exe_test_management_frontend_close(void)
 {
     ntsrv_exe_base_service *service=ntsrv_exe_base_service_start();
     ntsrv_exe_base_connection *root=NULL;
-    PROCESS_INFORMATION child={0};STARTUPINFOA startup={sizeof(startup)};
+    PROCESS_INFORMATION child={0};
     HANDLE capability=CreateEventW(NULL,TRUE,FALSE,NULL),changed=NULL,thread;
-    char image[MAX_PATH],command[MAX_PATH+32];
     DWORD generation=0,exit=ERROR_GEN_FAILURE;
     ntsrv_exe_base_worker_info *tree=NULL;
     uint64_t epoch=0;uint32_t count=0;
     ntsrv_exe_test_frontend_close actor={0};
-    NTSRV_EXE_TEST_CHECK(service && capability && GetModuleFileNameA(NULL,image,MAX_PATH));
-    sprintf_s(command,sizeof(command),"\"%s\" --reservation-child",image);
-    NTSRV_EXE_TEST_CHECK(CreateProcessA(NULL,command,NULL,NULL,FALSE,CREATE_SUSPENDED|DETACHED_PROCESS,
-        NULL,NULL,&startup,&child));
+    NTSRV_EXE_TEST_CHECK(service && capability && ntsrv_exe_test_identities(&child,1));
     NTSRV_EXE_TEST_CHECK(!ntsrv_exe_base_service_connect(service,child.hProcess,&root,&generation));
     NTSRV_EXE_TEST_CHECK(!ntsrv_exe_base_service_register_frontend_root(root,child.dwProcessId,generation,capability));
     /* Borrow the same clock source for a second row to force a timestamp
@@ -261,7 +257,6 @@ static int ntsrv_exe_test_management_frontend_close(void)
     NTSRV_EXE_TEST_CHECK(!ntsrv_exe_base_service_disconnect(root));
     NTSRV_EXE_TEST_CHECK(ntsrv_exe_base_service_is_empty(service) && ntsrv_exe_base_service_stop(service));
     CloseHandle(thread);CloseHandle(changed);CloseHandle(capability);
-    CloseHandle(child.hThread);CloseHandle(child.hProcess);
     puts("PASS management frontend: stale selector has no wake, authoritative closing instruction, wait outside lock, actual exit");
     return 0;
 }
@@ -1952,10 +1947,14 @@ static int ntsrv_exe_test_scenario(int argc,char **argv)
     BOOL state_only=reenter || delegated || (argc==2 && (!strcmp(argv[1],"--frontend-rundown") ||
         !strcmp(argv[1],"--launcher-exit-survival") || !strcmp(argv[1],"--launcher-disconnect-survival") ||
         !strcmp(argv[1],"--completion-rundown-race")));
+    BOOL unclaimed=argc==2 && (!strcmp(argv[1],"--frontend-unclaimed-stop") ||
+        !strcmp(argv[1],"--frontend-unclaimed-reconnect"));
     if(state_only) {
         PROCESS_INFORMATION pair[2];
         NTSRV_EXE_TEST_CHECK(ntsrv_exe_test_identities(pair,ARRAYSIZE(pair)));
         child=pair[0];laterChild=pair[1];
+    } else if(unclaimed) {
+        NTSRV_EXE_TEST_CHECK(ntsrv_exe_test_identities(&child,1));
     } else {
         NTSRV_EXE_TEST_CHECK(GetModuleFileNameA(NULL,command,MAX_PATH));
         strcat_s(command,sizeof(command)," --reservation-child");
@@ -2028,8 +2027,7 @@ static int ntsrv_exe_test_scenario(int argc,char **argv)
         puts("PASS late reservation claim joins Console-close quiescence barrier");
         return 0;
     }
-    if (argc==2 && (!strcmp(argv[1],"--frontend-unclaimed-stop") ||
-        !strcmp(argv[1],"--frontend-unclaimed-reconnect"))) {
+    if(unclaimed) {
         HANDLE capability=CreateEventW(NULL,TRUE,FALSE,NULL);
         DWORD beforeStop=0,afterStop=0;
         NTSRV_EXE_TEST_CHECK(capability);
@@ -2058,7 +2056,7 @@ static int ntsrv_exe_test_scenario(int argc,char **argv)
         NTSRV_EXE_TEST_CHECK(ntsrv_exe_base_service_stop(service));service=NULL;
         NTSRV_EXE_TEST_CHECK(GetProcessHandleCount(GetCurrentProcess(),&afterStop));
         fprintf(stdout,"unclaimed frontend stop: handles before=%lu after=%lu\n",beforeStop,afterStop);
-        CloseHandle(capability);CloseHandle(child.hThread);CloseHandle(child.hProcess);
+        CloseHandle(capability);
         CloseHandle(stdinRead);CloseHandle(stdinWrite);CloseHandle(stdoutRead);CloseHandle(stdoutWrite);
         CloseHandle(self);
         /* Stop always closes the service's frontend_lifetime_changed event.
@@ -2841,8 +2839,7 @@ static int ntsrv_exe_test_scenario(int argc,char **argv)
       NTSRV_EXE_TEST_CHECK(release==ERROR_SUCCESS || release==ERROR_NOT_FOUND); }
     NTSRV_EXE_TEST_CHECK(ntsrv_exe_base_service_disconnect(later)==ERROR_SUCCESS);later=NULL;
     CloseHandle(laterFrontend);laterFrontend=NULL;
-    NTSRV_EXE_TEST_CHECK(TerminateProcess(laterChild.hProcess,0));
-    NTSRV_EXE_TEST_CHECK(WaitForSingleObject(laterChild.hProcess,5000)==WAIT_OBJECT_0);
+    NTSRV_EXE_TEST_CHECK(WaitForSingleObject(laterChild.hProcess,0)==WAIT_TIMEOUT);
 
     /* The waiting frontend already reaches WOW without a prior startup
      * query. Keep the two witnesses separate in this one live service. */
@@ -3166,13 +3163,12 @@ static int ntsrv_exe_test_scenario(int argc,char **argv)
     NTSRV_EXE_TEST_CHECK(answer.status==STATUS_SUCCESS && reply.u.CheckVDM.VDMState==VDM_NOT_PRESENT);
     NTSRV_EXE_TEST_CHECK(ntsrv_exe_base_service_create_reservation(launcher,GetCurrentProcessId(),launcherGeneration,
         reply.u.CheckVDM.iTask,&wowReservation)==ERROR_SUCCESS);
-    NTSRV_EXE_TEST_CHECK(CreateProcessA(NULL,command,NULL,NULL,FALSE,CREATE_SUSPENDED|DETACHED_PROCESS,NULL,NULL,&startup,&wowChild));
+    /* The prior launcher disconnected. Its suspended peer can now serve
+     * as the new, unclaimed worker. Disconnect must actually terminate it. */
     NTSRV_EXE_TEST_CHECK(ntsrv_exe_base_service_prepare_worker(launcher,GetCurrentProcessId(),launcherGeneration,
-        wowReservation,wowChild.hProcess)==ERROR_SUCCESS);
+        wowReservation,laterChild.hProcess)==ERROR_SUCCESS);
     NTSRV_EXE_TEST_CHECK(ntsrv_exe_base_service_disconnect(launcher)==ERROR_SUCCESS);launcher=NULL;
-    NTSRV_EXE_TEST_CHECK(WaitForSingleObject(wowChild.hProcess,5000)==WAIT_OBJECT_0);
-    CloseHandle(wowChild.hThread);CloseHandle(wowChild.hProcess);
-    wowChild.hThread=wowChild.hProcess=NULL;
+    NTSRV_EXE_TEST_CHECK(WaitForSingleObject(laterChild.hProcess,5000)==WAIT_OBJECT_0);
     NTSRV_EXE_TEST_CHECK(ntsrv_exe_base_service_is_empty(service));
     NTSRV_EXE_TEST_CHECK(ntsrv_exe_base_service_stop(service));service=NULL;
     WaitForSingleObject(child.hProcess,INFINITE);

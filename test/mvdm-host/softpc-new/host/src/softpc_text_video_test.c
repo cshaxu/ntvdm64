@@ -62,6 +62,7 @@ int DisplayErrorTerm(int code,DWORD error,char *file,int line)
 int main(void)
 {
     static const unsigned offsets[8]={0,0x4000,0x8000,0xc000,0x2000,0x6000,0xa000,0xe000};
+    static byte expected[8][256][32];
     mvdm_softpc_text_video copy,previous;
     unsigned bank,second,glyph,line,height;
     const mvdm_text_video_provider *provider=&mvdm_original_text_video_provider;
@@ -71,21 +72,25 @@ int main(void)
         for (glyph=0;glyph<256;++glyph)
             for (line=0;line<32;++line)
                 mvdm_host_host_test_planes[FONT_BASE_ADDR+4*(offsets[bank]+32*glyph+line)]=(byte)(bank*31+glyph+line);
-    for (bank=0;bank<8;++bank) for (second=0;second<8;++second) for (height=1;height<=32;++height) {
-        EGA_GRAPH.prim_font_index=bank;EGA_GRAPH.sec_font_index=second;
-        EGA_GRAPH.attrib_font_select=bank!=second;PCDisplay.char_height=height;
-        PCDisplay.cur_x=79;PCDisplay.cur_y=49;PCDisplay.PC_cursor_visible=1;
-        PCDisplay.cursor_start=1;PCDisplay.cursor_height=2;
-        PCDisplay.cursor_start1=5;PCDisplay.cursor_height1=3;
-        memset(copy.style.fonts[1],0xcd,sizeof(copy.style.fonts[1]));
-        MVDM_HOST_HOST_TEST_CHECK(provider->copy(&copy));
-        MVDM_HOST_HOST_TEST_CHECK(copy.columns==80 && copy.rows==50 && copy.style.font_height==height);
-        MVDM_HOST_HOST_TEST_CHECK(copy.style.attribute_font_select==(bank!=second) && copy.style.cursor_column==79 && copy.style.cursor_row==49);
-        MVDM_HOST_HOST_TEST_CHECK(copy.style.cursor_visible && copy.style.cursor_start==1 && copy.style.cursor_height==2 &&
-            copy.style.cursor_start1==5 && copy.style.cursor_height1==3);
-        for (glyph=0;glyph<256;++glyph) for (line=0;line<32;++line) {
-            MVDM_HOST_HOST_TEST_CHECK(copy.style.fonts[0][glyph][line]==(line<height ? (byte)(bank*31+glyph+line) : 0));
-            MVDM_HOST_HOST_TEST_CHECK(copy.style.fonts[1][glyph][line]==(line<height ? (byte)(second*31+glyph+line) : 0));
+    /* Each height adds exactly one visible row. Unused rows stay zero. */
+    for (height=1;height<=32;++height) {
+        for (bank=0;bank<8;++bank)
+            for (glyph=0;glyph<256;++glyph)
+                expected[bank][glyph][height-1]=(byte)(bank*31+glyph+height-1);
+        for (bank=0;bank<8;++bank) for (second=0;second<8;++second) {
+            EGA_GRAPH.prim_font_index=bank;EGA_GRAPH.sec_font_index=second;
+            EGA_GRAPH.attrib_font_select=bank!=second;PCDisplay.char_height=height;
+            PCDisplay.cur_x=79;PCDisplay.cur_y=49;PCDisplay.PC_cursor_visible=1;
+            PCDisplay.cursor_start=1;PCDisplay.cursor_height=2;
+            PCDisplay.cursor_start1=5;PCDisplay.cursor_height1=3;
+            memset(copy.style.fonts[1],0xcd,sizeof(copy.style.fonts[1]));
+            MVDM_HOST_HOST_TEST_CHECK(provider->copy(&copy));
+            MVDM_HOST_HOST_TEST_CHECK(copy.columns==80 && copy.rows==50 && copy.style.font_height==height);
+            MVDM_HOST_HOST_TEST_CHECK(copy.style.attribute_font_select==(bank!=second) && copy.style.cursor_column==79 && copy.style.cursor_row==49);
+            MVDM_HOST_HOST_TEST_CHECK(copy.style.cursor_visible && copy.style.cursor_start==1 && copy.style.cursor_height==2 &&
+                copy.style.cursor_start1==5 && copy.style.cursor_height1==3);
+            MVDM_HOST_HOST_TEST_CHECK(!memcmp(copy.style.fonts[0],expected[bank],sizeof(expected[bank])));
+            MVDM_HOST_HOST_TEST_CHECK(!memcmp(copy.style.fonts[1],expected[second],sizeof(expected[second])));
         }
     }
     previous=copy;

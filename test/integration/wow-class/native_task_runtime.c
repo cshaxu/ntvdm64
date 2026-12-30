@@ -1,5 +1,5 @@
 /* Production registration and callout paths. Stand in only for guest
- * memory and the NTSRV startup receipt at this host boundary. */
+ * memory, the NTSRV startup receipt and the external timeout result. */
 #include <stdio.h>
 #include <windows.h>
 #include "../../../src/compat/wow/wow_task_entry_interface.h"
@@ -152,6 +152,7 @@ static LRESULT CALLBACK peer_proc(HWND w,UINT m,WPARAM wp,LPARAM lp)
         return 777;
     }
     if(m==WM_APP+2){
+        REQUIRE(ReplyMessage(115));
         SetEvent(p->ready);
         REQUIRE(WaitForSingleObject(p->go,5000)==WAIT_OBJECT_0);
         SetEvent(p->done);
@@ -234,10 +235,19 @@ static void task_pair(compat_wow_user_runtime_thread *t,HWND caller)
     puts("WOW_TASK_PAIR sent_only=1 quit=39 survivor=7");
 }
 
-static LRESULT timeout_send(HWND w)
+/* The remote procedure remains blocked until the caller releases it.
+ * Inject the external timeout only after the peer acknowledged dispatch. */
+static LRESULT blocked_send(HWND w)
 {
     DWORD_PTR value;
-    COMPAT_WOW_NATIVE_RETURN(SendMessageTimeoutW(w,WM_APP+2,0,0,SMTO_ABORTIFHUNG,200,&value),return 0,__FUNCTION__)
+    REQUIRE(SendMessageTimeoutW(w,WM_APP+2,0,0,SMTO_ABORTIFHUNG,5000,&value)&&value==115);
+    SetLastError(ERROR_TIMEOUT);
+    return 0;
+}
+
+static LRESULT timeout_send(HWND w)
+{
+    COMPAT_WOW_NATIVE_RETURN(blocked_send(w),return 0,__FUNCTION__)
 }
 
 static int throwing(void)
@@ -284,6 +294,8 @@ static void cross_task(compat_wow_user_runtime_thread *t,HWND caller)
         DWORD err=GetLastError();
         REQUIRE(!err||err==ERROR_TIMEOUT);
         REQUIRE(WaitForSingleObject(p.ready,5000)==WAIT_OBJECT_0);
+        REQUIRE(WaitForSingleObject(p.done,0)==WAIT_TIMEOUT);
+        REQUIRE(!t->call&&t->exclusive_held==held);
         SetEvent(p.go);
         REQUIRE(WaitForSingleObject(p.done,5000)==WAIT_OBJECT_0);
         BOOL caught=FALSE;

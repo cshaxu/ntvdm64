@@ -576,9 +576,11 @@ static int check_chain2_rules(IU8 *planes)
     }
     /* Exercise both destination directions and all unchained read maps. */
     {
+        IU8 seed[0x800];
         unsigned mask, k, map, dest, chain, count, failures=0,cases=0;
         IU32 saved_plane=getVideoread_mapped_plane();
         IU32 orig_comp=getVideocolour_comp(), orig_care=getVideodont_care();
+        for (i=0;i<sizeof(seed);++i) seed[i]=(IU8)(i*23+(i>>1));
         for (chain=0; chain<3; ++chain)
         for (mode=0; mode<2; ++mode)
         for (mask=0; mask<(!chain && mode ? 256u:1u); ++mask)
@@ -601,7 +603,7 @@ static int check_chain2_rules(IU8 *planes)
                 setVideocolour_comp(cc);
                 setVideodont_care(dc);
             }
-            for(i=0;i<0x800;++i) planes[i]=(IU8)(i*23+(i>>1));
+            memcpy(planes,seed,sizeof(seed));
             offset=0x100+parity+(flag?5:0);
             for(i=0;i<count;++i) {
                 IU32 a=flag?offset-i:offset+i;
@@ -836,18 +838,18 @@ static int check_chain2_rules(IU8 *planes)
             /* Mode 3 needs set/reset bits enabled to expose a truncated input. */
             setVideosr_masked_val(mode == 3 ? 0xffffffffu : 0);
             setVideolatches(mode == 1 ? 0xd4c3b2a1u : 0);
-            memset(planes, 0x5a, sizeof(image));
+            memset(mode == 1 || mode == 4 ? image : planes, 0x5a, sizeof(image));
             for (i = 0; i < bytes; ++i) {
                 IU32 a = offset+i;
                 IU8 data = (IU8)(pattern >> (8 * (i % width)));
                 if (mode == 1 || mode == 4)
-                    planes[4u * (a & ~1u) + (a & 1u)] = mode == 1 ? 0xa1 : data;
+                    image[4u * (a & ~1u) + (a & 1u)] = mode == 1 ? 0xa1 : data;
                 else {
                     r1=(IUH)Gdp; r2=a; r3=data;
                     c_ev_write_ptr.b_write(a, data);
                 }
             }
-            memcpy(image, planes, sizeof(image));
+            if (mode != 1 && mode != 4) memcpy(image, planes, sizeof(image));
             memset(planes, 0x5a, sizeof(image));
             bank = group & 1 ? 0x4000 : 0;
             setMarkPointers(2);
@@ -880,6 +882,7 @@ static int check_chain2_rules(IU8 *planes)
         {
             /* Check physical dirty cells for SAS transfers in both orders. */
             unsigned failed = 0, total = 0, backward;
+            memset(image,0x5a,sizeof(image));
             Sas.Sas_stores(0x80000,input,sizeof(input));
             for (backward = 0; backward < 2; ++backward)
             for (mode = 0; mode < 4; ++mode)
@@ -896,8 +899,13 @@ static int check_chain2_rules(IU8 *planes)
                 setVideodirty_total(0); setVideodirty_low(0x80001); setVideodirty_high(-1);
                 move_span(0x80020,0xa0000+offset,slot,count,backward);
                 ++total;
-                for (j = 0; j < sizeof(image); ++j) {
-                    if (planes[j] != 0x5a && !marks[j / 16]) break;
+                /* A single dirty mark owns 16 bytes. Compare complete unchanged
+                 * blocks and inspect the individual marks only on differences. */
+                for (j = 0; j < sizeof(image); j += 256) {
+                    if (!memcmp(planes+j,image+j,256)) continue;
+                    for (i = j; i < j+256; i += 16)
+                        if (!marks[i/16] && memcmp(planes+i,image+i,16)) break;
+                    if (i != j+256) break;
                 }
                 if (getVideodirty_total()!=bytes || j != sizeof(image)) {
                     if (++failed < 5) fprintf(stderr,"MOVE mode=%u offset=%x slot=%u bytes=%u got=%u\n",mode,offset,slot,bytes,getVideodirty_total());

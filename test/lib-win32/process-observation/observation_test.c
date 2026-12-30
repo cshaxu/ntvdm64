@@ -10,8 +10,6 @@ static VOID CALLBACK lib_win32_process_observation_test_on_exit(void *context,BO
     SetEvent(lib_win32_process_observation_test_entered);
     WaitForSingleObject(lib_win32_process_observation_test_release_callback,5000);
 }
-static DWORD WINAPI lib_win32_process_observation_test_drain_thread(void *value)
-{return UnregisterWaitEx((HANDLE)value,INVALID_HANDLE_VALUE) ? 0 : GetLastError();}
 static BOOL lib_win32_process_observation_test_child_parent_test(void)
 {
     STARTUPINFOW startup={0};PROCESS_INFORMATION child={0};
@@ -48,10 +46,13 @@ int main(void)
     LIB_WIN32_PROCESS_OBSERVATION_TEST_CHECK(lib_win32_process_observation_test_entered && lib_win32_process_observation_test_release_callback && signal);
     LIB_WIN32_PROCESS_OBSERVATION_TEST_CHECK(RegisterWaitForSingleObject(&wait,signal,lib_win32_process_observation_test_on_exit,NULL,INFINITE,WT_EXECUTEONLYONCE));
     LIB_WIN32_PROCESS_OBSERVATION_TEST_CHECK(SetEvent(signal) && WaitForSingleObject(lib_win32_process_observation_test_entered,5000)==WAIT_OBJECT_0 && lib_win32_process_observation_test_calls==1);
-    drainer=CreateThread(NULL,0,lib_win32_process_observation_test_drain_thread,wait,0,NULL);LIB_WIN32_PROCESS_OBSERVATION_TEST_CHECK(drainer!=NULL);
-    LIB_WIN32_PROCESS_OBSERVATION_TEST_CHECK(WaitForSingleObject(drainer,100)==WAIT_TIMEOUT);
+    /* A pending unregister proves the callback is still active. The completion
+     * event must stay unsignalled until we release that callback. */
+    drainer=CreateEventW(NULL,TRUE,FALSE,NULL);
+    LIB_WIN32_PROCESS_OBSERVATION_TEST_CHECK(drainer!=NULL);
+    LIB_WIN32_PROCESS_OBSERVATION_TEST_CHECK(!UnregisterWaitEx(wait,drainer) && GetLastError()==ERROR_IO_PENDING);
+    LIB_WIN32_PROCESS_OBSERVATION_TEST_CHECK(WaitForSingleObject(drainer,0)==WAIT_TIMEOUT);
     LIB_WIN32_PROCESS_OBSERVATION_TEST_CHECK(SetEvent(lib_win32_process_observation_test_release_callback) && WaitForSingleObject(drainer,5000)==WAIT_OBJECT_0);
-    {DWORD exit_code=1;LIB_WIN32_PROCESS_OBSERVATION_TEST_CHECK(GetExitCodeThread(drainer,&exit_code) && exit_code==0);}
     LIB_WIN32_PROCESS_OBSERVATION_TEST_CHECK(lib_win32_process_observation_test_calls==1);
     CloseHandle(drainer);CloseHandle(signal);CloseHandle(lib_win32_process_observation_test_release_callback);CloseHandle(lib_win32_process_observation_test_entered);
     printf("PASS process observation lifecycle checks=%d\n",checks);return 0;
