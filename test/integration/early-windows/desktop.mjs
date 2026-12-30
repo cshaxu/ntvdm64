@@ -87,7 +87,7 @@ async function exercise(frontendPid,bin,deny,profile) {
         await until('NTCON missing',async ()=>{
             pid=await frontendPid();
             return pid!=='0';
-        },100);
+        });
         // WIN.CMD starts the observer indirectly. Use its recorded private desktop.
         const initial=fs.readFileSync(report+'.initial-console.txt','utf8');
         desktop=initial.match(/^launch-desktop=.*?(NTVDMConsoleTest-\d+) dedicated=1 /m)?.[1];
@@ -99,6 +99,8 @@ async function exercise(frontendPid,bin,deny,profile) {
                 readyMs=await exerciseExecutive({...profile,early:Version==='101',report,capture,input,until,start,deny});
             }));
         probes.inputCommands+=commands;
+        // INIT is written by the NE application before exit. A failed exit
+        // must still abort promptly if the application was never started.
         await until('NE exit probe missing',()=>fs.existsSync(profile.marker));
         assert.equal((await task).exit,0);
         verifyExit(profile,report,deny,start,readyMs,records);

@@ -36,9 +36,6 @@ function screenReader(early,report,capture,until) {
 
 export async function exerciseExecutive({early,report,capture,input,until,start,deny,receipt,receipt64}) {
     const screen=screenReader(early,report,capture,until);
-    function tap(scan,vk) {
-        return input('--key',[scan,vk,1,0],[scan,vk,0,0]);
-    }
     // Keep each refused launch under observation until the next commit
     // (Enter or File/Run OK). Selecting an entry cannot launch it.
     let refusal;
@@ -51,12 +48,10 @@ export async function exerciseExecutive({early,report,capture,input,until,start,
     }
     async function enter() {
         await finishRefusal();
-        if (early) return tap(28,13);
+        if (early) return input('--key',[28,13,1,0],[28,13,0,0]);
         // Executive 2.03 needs a real key stroke. Sink acceptance alone
         // does not acknowledge guest processing of the make event.
-        await input('--key',[28,13,1,0]);
-        await delay(80);
-        await input('--key',[28,13,0,0]);
+        await input('--key',[28,13,1,80],[28,13,0,0]);
     }
     async function select(scan,letter,name) {
         const vk=letter.charCodeAt(0);
@@ -75,11 +70,13 @@ export async function exerciseExecutive({early,report,capture,input,until,start,
         // The stable-list check already covers part of this interval.
         const remaining=mouseReady-performance.now();
         if (!deny && remaining>0) await delay(Math.ceil(remaining));
-        await input('--mouse',[early?-298:6,early?-151:-409,0,150],[0,0,1,150],[10,16,1,150],[0,0,0,0]);
+        // Keep move, press and drag on distinct input polls. The selected
+        // filename in Run acknowledges the complete gesture.
+        await input('--mouse',[early?-298:6,early?-151:-409,0,80],[0,0,1,80],[10,16,1,80],[0,0,0,0]);
         await screen('.run',pixel=>glyph(early,pixel,early?103:115,early?81:112,'X'));
         // Confirm File/Run with the mouse, as opposed to the first keyboard launch.
         await finishRefusal();
-        await input('--mouse',[early?138:145,early?74:129,0,0],[0,0,1,120],[0,0,0,0]);
+        await input('--mouse',[early?138:145,early?74:129,0,0],[0,0,1,80],[0,0,0,0]);
     }
     async function expect(count,name,letter='X') {
         const [file,proof]=letter==='X' ? [receipt,'PE32\r\n'] : [receipt64,'PE32+\r\n'];
@@ -121,8 +118,6 @@ export async function exerciseExecutive({early,report,capture,input,until,start,
     async function openExecutive() {
         let restored=false, initial;
         await screen('',async (pixel,b)=>{
-            let white=0;
-            for(let i=0;i<b.length;i+=64) if ((b.readUInt32LE(i)&0xf0f0f0)===0xf0f0f0) white++;
             // 2.03 starts with Executive minimized. Wait for its disk icon, not the cyan backdrop.
             if (!early && !restored && pixel(10,426)===0xf0f0f0 &&
                 pixel(10,428)===0 && pixel(20,440)===0x50f0f0) {
@@ -130,7 +125,11 @@ export async function exerciseExecutive({early,report,capture,input,until,start,
                 // The disk icon can appear before the initial pointer has settled.
                 await input('--mouse',[-640,480,0,180],[22,-33,0,180],[0,0,1,0],[0,0,0,0],[0,0,1,0],[0,0,0,0]);
             }
-            if (white<=4000 || !selected(early,pixel,'P')) return false;
+            if (!selected(early,pixel,'P')) return false;
+            let white=0;
+            for(let i=0;i<b.length && white<=4000;i+=64)
+                if ((b.readUInt32LE(i)&0xf0f0f0)===0xf0f0f0) white++;
+            if (white<=4000) return false;
             // The minimized icon can expand across several repaints.
             // Establish the reference only after the title and list agree.
             if (!early) {

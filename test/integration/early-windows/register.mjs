@@ -17,7 +17,8 @@ export function register({ setupGate: gate, join, node, integration, sourceArgs,
                     '--output-root', report(name + '-' + mode)
                 ], { timeout: 300000, ...options });
                 const primary = lease(() => launch('install', gateProgress('deny-ready', ready.resolve)), 'desktop');
-                await join([primary, Promise.race([ready.promise, primary]).then(() =>
+                primary.then(() => ready.reject(Error('Missing installation handoff')), ready.reject);
+                await join([primary, ready.promise.then(() =>
                     lease(() => launch('deny'), 'deny'))]);
             }),
             lease(() => withScratchDirectory('setup' + v, async scratch => {
