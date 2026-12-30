@@ -144,13 +144,45 @@ typedef struct ntsrv_exe_test_frontend_wait_state {
     ntsrv_exe_base_connection *connection;
     DWORD pid,generation,error,frontend_generation;
     HANDLE pipe,frontend,ready;
+    CONDITION_VARIABLE arrival;
+    BOOL blocked;
 } ntsrv_exe_test_frontend_wait_state;
+
+/* The x64 fixture links the original service object. Observe its first
+ * frontend wait under the service lock and delegate the actual sleep. */
+typedef BOOL (WINAPI *ntsrv_exe_test_sleep_fn)(PCONDITION_VARIABLE,PCRITICAL_SECTION,DWORD);
+static ntsrv_exe_test_sleep_fn ntsrv_exe_test_real_sleep;
+static __declspec(thread) ntsrv_exe_test_frontend_wait_state *ntsrv_exe_test_waiter;
+static BOOL WINAPI ntsrv_exe_test_sleep(PCONDITION_VARIABLE cv,PCRITICAL_SECTION lock,DWORD ms)
+{
+    ntsrv_exe_test_frontend_wait_state *test=ntsrv_exe_test_waiter;
+    if(test && cv==&test->connection->service->frontend_changed &&
+        lock==&test->connection->service->lock && ms==INFINITE) {
+        ntsrv_exe_test_waiter=NULL;
+        test->blocked=TRUE;
+        WakeConditionVariable(&test->arrival);
+    }
+    return ntsrv_exe_test_real_sleep(cv,lock,ms);
+}
+ntsrv_exe_test_sleep_fn const __imp_SleepConditionVariableCS=ntsrv_exe_test_sleep;
+
 static DWORD WINAPI ntsrv_exe_test_frontend_wait(void *context)
 {
     ntsrv_exe_test_frontend_wait_state *test=context;
+    ntsrv_exe_test_waiter=test;
     test->error=ntsrv_exe_base_service_wait_frontend(test->connection,test->pid,test->generation,
         &test->pipe,&test->frontend,&test->frontend_generation,&test->ready);
     return 0;
+}
+
+static BOOL ntsrv_exe_test_frontend_blocked(ntsrv_exe_test_frontend_wait_state *test,HANDLE thread)
+{
+    PCRITICAL_SECTION lock=&test->connection->service->lock;
+    EnterCriticalSection(lock);
+    while(!test->blocked && ntsrv_exe_test_real_sleep(&test->arrival,lock,5000)){}
+    BOOL blocked=test->blocked;
+    LeaveCriticalSection(lock);
+    return blocked && WaitForSingleObject(thread,0)==WAIT_TIMEOUT;
 }
 
 typedef struct ntsrv_exe_test_rundown_race {
@@ -2135,7 +2167,7 @@ static int ntsrv_exe_test_scenario(int argc,char **argv)
             DWORD outcome;
             waiting.connection=worker;waiting.pid=child.dwProcessId;waiting.generation=workerGeneration;
             waitingThread=CreateThread(NULL,0,ntsrv_exe_test_frontend_wait,&waiting,0,NULL);NTSRV_EXE_TEST_CHECK(waitingThread);
-            NTSRV_EXE_TEST_CHECK(WaitForSingleObject(waitingThread,100)==WAIT_TIMEOUT);
+            NTSRV_EXE_TEST_CHECK(ntsrv_exe_test_frontend_blocked(&waiting,waitingThread));
             if (!strcmp(argv[1],"--frontend-wait-root-loss")) {
                 NTSRV_EXE_TEST_CHECK(ntsrv_exe_base_service_disconnect(rootConnection)==ERROR_SUCCESS);rootConnection=NULL;
             } else {
@@ -2259,7 +2291,7 @@ static int ntsrv_exe_test_scenario(int argc,char **argv)
             !strcmp(argv[1],"--frontend-wait-worker-loss"))) {
             waiting.connection=worker;waiting.pid=child.dwProcessId;waiting.generation=workerGeneration;
             waitingThread=CreateThread(NULL,0,ntsrv_exe_test_frontend_wait,&waiting,0,NULL);NTSRV_EXE_TEST_CHECK(waitingThread);
-            NTSRV_EXE_TEST_CHECK(WaitForSingleObject(waitingThread,100)==WAIT_TIMEOUT);
+            NTSRV_EXE_TEST_CHECK(ntsrv_exe_test_frontend_blocked(&waiting,waitingThread));
             if(!strcmp(argv[1],"--frontend-wait-worker-loss")) {
                 NTSRV_EXE_TEST_CHECK(TerminateProcess(child.hProcess,23));
                 NTSRV_EXE_TEST_CHECK(WaitForSingleObject(child.hProcess,5000)==WAIT_OBJECT_0);
@@ -3181,6 +3213,9 @@ static int ntsrv_exe_test_scenario(int argc,char **argv)
 int main(int argc,char **argv)
 {
     int result=0;
+    ntsrv_exe_test_real_sleep=(ntsrv_exe_test_sleep_fn)
+        GetProcAddress(GetModuleHandleW(L"kernel32.dll"),"SleepConditionVariableCS");
+    NTSRV_EXE_TEST_CHECK(ntsrv_exe_test_real_sleep);
     if(argc<3 || strcmp(argv[1],"--batch"))result=ntsrv_exe_test_scenario(argc,argv);
     else for(int i=2;i<argc;i++) {
         char *args[]={argv[0],argv[i],NULL};

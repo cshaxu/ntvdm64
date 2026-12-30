@@ -32,4 +32,5 @@ add_library(redir-loader-provider SHARED
   "${NTVDM_REPO}/test/mvdm-host/softpc-new/host/src/redirector_loader_dll.c")
 set_target_properties(redir-loader-provider PROPERTIES EXCLUDE_FROM_ALL TRUE PREFIX "")
 target_compile_options(redir-loader-provider PRIVATE /nologo /MT)
+add_dependencies(unit-redir-loader redir-loader-provider)
 add_custom_target(redir-contracts DEPENDS dlc-event redir-queue redir-loader redir-loader-provider)

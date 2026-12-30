@@ -1128,6 +1128,7 @@ if (spc486) {
 // Private, zero-argument fixtures with no process-wide state or exit contract.
 // Keep a single owner level and architecture per lease, in declaration order.
 const moduleSuites = new Set([
+    ...Object.keys(bindingProfiles), 'console-graphics-publication', 'wow-control-draw-resources',
     'original-mouse-units', 'physical-mapping-units', 'keyboard-contracts',
     'console-snapshot-test', 'ntvwm-carrier-order', 'console-input-batch',
     'vdm-control-unit', 'host-cpu-endian-default', 'timer-service-order',

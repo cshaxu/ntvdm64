@@ -1,5 +1,8 @@
 ntvwm-close-events-test
 console-text-producer-test
+guest-environment-test
+ccpu-thread-lifecycle-test
+wow-callback-abort-ccpu
 v7-pointer-binding-test
 ems-rollback
 raw-disk-boundary-fixture

@@ -902,13 +902,17 @@ function contract(name, item, args) {
     return {input: [item.image, ...args].join(' '), fault: faults.join(' | ')};
 }
 
+function caseArgs(cache, item) {
+    return [...(item.args ?? []), ...(item.inputs ?? []).map(file => path.join(cache, file))];
+}
+
 async function loadModules(batch, cache, arch, cwd, timings) {
     const runner = path.join(cache, 'ctest-batch.exe');
     if (arch === 'x86') verifyHostManifest(fs.readFileSync(runner), runner);
     const items = batch.items.filter(item => !timings.shared?.some(row =>
         row.profile === item.profile && row.case === (item.name ?? item.image))).map(item => ({
         name: moduleKey(item), module: 'ctest-' + path.basename(item.image) + '.dll',
-        command: [path.join(cache, item.image + '.exe'), ...(item.args ?? [])]
+        command: [path.join(cache, item.image + '.exe'), ...caseArgs(cache, item)]
     }));
     const results = items.length ? await runModuleBatch(cache, items, {
         cwd, env: timings.env, timeout: batch.timeout
@@ -982,10 +986,7 @@ async function runProfile(name, profile, destination, frozen, timings) {
             const digest = verifyImage(profile, verify, arch, image, module, frozenGenerated);
             if (profile.evidence && digest) record(path.join(out, label + '.identity.json'), { [image]: digest });
             if (shared.has(label)) continue;
-            const args = [
-                ...(verify.args ?? []),
-                ...(verify.inputs ?? []).map(file => path.join(cache, file))
-            ];
+            const args = caseArgs(cache, verify);
             const start = performance.now();
             const capture = {};
             if (profile.evidence) record(path.join(out, label + '.streams'), capture);
@@ -1046,6 +1047,8 @@ function userDeclarations(cache, out, evidence) {
 // Isolated, synchronous fixture entry points only. Each DLL gets a fresh load.
 const moduleKey = item => item.image + '/' + (item.name ?? '');
 const moduleProfiles = new Set([
+    'wow-winsock-provider', 'dialog-keyboard-boundary', 'redir-contracts',
+    'ccpu-thread-lifecycle', 'wow-callback-abort-ccpu',
     'ccpu-abi', 'softpc-provider-boundaries', 'vjoy-gameport', 'netlib-packstr',
     'cpu40-descriptor-domain', 'slave-bios-eoi', 'keyboard-controller-pic', 'pic-reset-eoi',
     'ccpu-event-consumers', 'ccpu-bit-fault', 'ccpu-far-exception', 'ccpu-port-privilege',
