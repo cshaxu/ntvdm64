@@ -51,7 +51,7 @@ if (import.meta.main) {
 export async function checkTools(lease, priority, join) {
     const { infrastructure } = await import('./tool-proof.mjs');
     let certify;
-    await lease(async () => { certify = await infrastructure(); }, 'tool-inputs', 1, null, priority.pair);
+    await lease(async () => { certify = infrastructure(); }, 'tool-inputs', 1, null, priority.pair);
     const tasks = ['support','tools'].flatMap(group =>
         toolCatalog(process.cwd(), group).physical.map(file => {
             const name = path.basename(file);

@@ -5,6 +5,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { cleanupInputs } from './tool-proof.mjs';
 import { cmake } from './cmake.mjs';
 import { capturedTool, repo, hashFile, withEvidence, withScratchDirectory } from './fixture-process.mjs';
 import { testMedia } from './test-media.mjs';
@@ -19,11 +20,7 @@ test('standalone and nested test lifetimes, retry and final delivery cleanup', (
             fs.writeFileSync(name, value);
         }
         for (const dir of ['tools/build', 'tools/audit']) fs.mkdirSync(path.join(cwd, dir), { recursive: true });
-        for (const file of ['test.ini', 'tools/build/DeliveryRoot.cmake', 'tools/build/OutputPath.cmake',
-            'tools/build/TempPolicy.cmake', 'tools/build/TempPolicy.mjs', 'tools/build/Test.cmake',
-            'tools/build/DeliveryRetry.cmake', 'tools/build/DeliveryPackage.cmake', 'tools/build/TestSelection.cmake',
-            'tools/build/Clear-BuildOutput.mjs', 'tools/audit/DeliveryEvidence.mjs',
-            'tools/audit/DeliveryTiming.mjs'])
+        for (const file of cleanupInputs)
             fs.copyFileSync(path.join(repo, file), path.join(cwd, file));
         const run = (level, nested = false, fail = false, only = '', id = 'sample') => spawnSync(cmake,
             ['-DRUN=' + id, '-DLEVEL=' + level, '-DGATES=' + only,
