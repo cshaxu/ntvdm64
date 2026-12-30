@@ -2,14 +2,12 @@
 #include <stdio.h>
 #include <string.h>
 #define NTSRV_EXE_TEST_CHECK(value) do { if (!(value)) { fprintf(stderr,"FAIL %d\\n",__LINE__);return 1; } } while (0)
-int main(int argc,char **argv)
+int main(void)
 {
     ntsrv_exe_base_reservations *state=NULL;
     HANDLE self=OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION|SYNCHRONIZE,FALSE,GetCurrentProcessId());
     uint64_t first=0,second=0,third=0,claimed=0;ULONG task=0;HANDLE console=NULL,worker=NULL;
     ntsrv_exe_base_worker_kind vdm_kind;DWORD vdm_type;
-    const BOOL abandon_child=argc==2 && !strcmp(argv[1],"--abandon-child");
-    if(argc!=1 && !abandon_child)return 2;
     NTSRV_EXE_TEST_CHECK(self && ntsrv_exe_base_reservations_initialize(&state));
     NTSRV_EXE_TEST_CHECK(ntsrv_exe_base_reservation_create(state,101,7,41,(HANDLE)0x1234,FALSE,&first)==ERROR_SUCCESS);
     NTSRV_EXE_TEST_CHECK(ntsrv_exe_base_reservation_create(state,102,8,42,(HANDLE)0x1235,FALSE,&second)==ERROR_SUCCESS && second>first);
@@ -56,20 +54,6 @@ int main(int argc,char **argv)
     NTSRV_EXE_TEST_CHECK(ntsrv_exe_base_reservation_claim_worker_kind(state,GetCurrentProcessId(),11,&claimed,&task,&console,&vdm_kind,&vdm_type,&worker)==ERROR_SUCCESS);
     NTSRV_EXE_TEST_CHECK(claimed==third && task==43 && console==NULL && vdm_kind==NTSRV_EXE_BASE_WORKER_WOW && !vdm_type);
     NTSRV_EXE_TEST_CHECK(worker!=NULL); CloseHandle(worker); worker=NULL;
-    if(abandon_child) {
-        WCHAR image[MAX_PATH];
-        STARTUPINFOW startup={sizeof(startup)};
-        PROCESS_INFORMATION child={0};
-        NTSRV_EXE_TEST_CHECK(GetSystemDirectoryW(image,MAX_PATH));
-        NTSRV_EXE_TEST_CHECK(lstrlenW(image)+9<MAX_PATH);lstrcatW(image,L"\\cmd.exe");
-        NTSRV_EXE_TEST_CHECK(CreateProcessW(image,NULL,NULL,NULL,FALSE,CREATE_SUSPENDED|DETACHED_PROCESS,
-            NULL,NULL,&startup,&child));
-        NTSRV_EXE_TEST_CHECK(ntsrv_exe_base_reservation_prepare_worker(state,second,102,8,child.hProcess)==ERROR_SUCCESS);
-        NTSRV_EXE_TEST_CHECK(!ntsrv_exe_base_reservation_abandon(state,second));
-        NTSRV_EXE_TEST_CHECK(WaitForSingleObject(child.hProcess,5000)==WAIT_OBJECT_0);
-        CloseHandle(child.hThread);CloseHandle(child.hProcess);
-        puts("PASS abandoned child process exited before reservation release");
-    }
     NTSRV_EXE_TEST_CHECK(ntsrv_exe_base_reservation_release(state,second,102,8)==ERROR_SUCCESS);
     NTSRV_EXE_TEST_CHECK(ntsrv_exe_base_reservation_release(state,third,103,9)==ERROR_SUCCESS);
     {

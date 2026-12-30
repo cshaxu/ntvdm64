@@ -52,6 +52,13 @@ function vectors(cases) {
 }
 
 const profiles = {
+    'ntioapi-completion': {
+        platform: true, component: 'compat', worker: true, target: 'ntioapi-completion-test.exe',
+        inOutput: true, timeout: 30000, cases: [
+            { image: 'ntioapi-completion-test', source: 'test/compat/xp-abi/ntioapi_completion_test.c',
+                inputs: ['.'], marker: /ntioapi completion: 4 checks, 0 failures/ }
+        ]
+    },
     'original-dde-data-boundary':
         controlUnit('non-mvdm', 'wow_original_dde_free_fixture', /WOW_ORIGINAL_DDE_FREE_OK/),
     'original-user-capture-boundary':

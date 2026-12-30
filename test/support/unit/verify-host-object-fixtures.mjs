@@ -970,9 +970,6 @@ const profiles = {
             one('keyboard-origin-test', ['PASS serial overflow refusal and empty reset'], {
                 source: 'test/compat/console/keyboard_origin_test.c'
             }),
-            one('ntioapi-completion-test', [/ntioapi completion: \d+ checks, 0 failures/], {
-                source: 'test/compat/xp-abi/ntioapi_completion_test.c', args: (_, image) => [path.dirname(image)]
-            }),
             one('common-system-root-test', ['COMMON-SYSTEM-ROOT-PASS'], {
                 source: 'test/compat/guest-fs/system_root_test.c', args: (_, image) => [path.dirname(path.dirname(image))]
             }),
