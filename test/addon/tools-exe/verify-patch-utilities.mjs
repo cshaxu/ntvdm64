@@ -51,6 +51,15 @@ export async function utilities(argv, remaining, files = toolFiles(false)) {
     }
 
     if (Suite === 'pif-hash' || Suite === 'all') {
+        const memoryArgs = ['--min-memory', '128', '--max-memory', '640'];
+        const titles = ['VM identity A', 'VM reuse', 'Prompt probe B', 'Guest DOS', 'Scheduling prompt'];
+        const samples = titles.map((title, index) => {
+            const plain = path.join(root, 'plain-' + index + '.pif');
+            const memory = path.join(root, 'memory-' + index + '.pif');
+            const fields = ['--title', title, '--program', 'O:\\tmp\\FIXTURE\\PATCH\\A.COM', '--directory', 'O:\\tmp\\FIXTURE\\PATCH',
+                '--arguments', '', '--config', '', '--autoexec', '', '--close-on-exit', '--w386-flags', '0x21002'];
+            return { plain, memory, fields, index, direct: index === 0 };
+        });
         const sample = path.join(root, 'sample.pif');
         const closer = path.join(root, 'close.pif');
         const legacy = path.join(root, 'legacy.pif');
@@ -64,7 +73,11 @@ export async function utilities(argv, remaining, files = toolFiles(false)) {
             { name: 'pif-update', args: ['update', sample, '--title', 'Edited', '--arguments', '/C VER',
                 '--close-on-exit', '--w386-max-xms', '2048', '--w386-flags', '0x20', '--nt31-flags', '0x4'] },
             { name: 'pif-updated-show', args: ['show', sample], expected: ['TITLE=Edited', 'ARGUMENTS=/C VER', 'STANDARD.CLOSE_ON_EXIT=YES',
-                'W386.MAX_XMS_KB=2048', 'W386.FLAGS=0x00000020', 'NT31.FLAGS=0x00000004'] }
+                'W386.MAX_XMS_KB=2048', 'W386.FLAGS=0x00000020', 'NT31.FLAGS=0x00000004'] },
+            ...samples.flatMap(({plain, memory, fields, index, direct}) => [
+                { name: 'pif-memory-plain-' + index, args: ['create', plain, ...fields], direct },
+                { name: 'pif-memory-create-' + index, args: ['create', memory, ...fields, ...memoryArgs], direct }
+            ])
         ]);
         const invalid = path.join(root, 'invalid.pif');
         const tampered = path.join(root, 'tampered.pif');
@@ -113,19 +126,6 @@ export async function utilities(argv, remaining, files = toolFiles(false)) {
                 assert.equal(hashFile(path.join(release, utility.file)), utility.sha256.toUpperCase());
             }
         }
-        const memoryArgs = ['--min-memory', '128', '--max-memory', '640'];
-        const titles = ['VM identity A', 'VM reuse', 'Prompt probe B', 'Guest DOS', 'Scheduling prompt'];
-        const samples = titles.map((title, index) => {
-            const plain = path.join(root, 'plain-' + index + '.pif');
-            const memory = path.join(root, 'memory-' + index + '.pif');
-            const fields = ['--title', title, '--program', 'O:\\tmp\\FIXTURE\\PATCH\\A.COM', '--directory', 'O:\\tmp\\FIXTURE\\PATCH',
-                '--arguments', '', '--config', '', '--autoexec', '', '--close-on-exit', '--w386-flags', '0x21002'];
-            return { plain, memory, fields, index, direct: index === 0 };
-        });
-        await matrix(pif, samples.flatMap(({plain, memory, fields, index, direct}) => [
-            { name: 'pif-memory-plain-' + index, args: ['create', plain, ...fields], direct },
-            { name: 'pif-memory-create-' + index, args: ['create', memory, ...fields, ...memoryArgs], direct }
-        ]));
         for (const sample of samples) {
             const { plain, memory } = sample;
             const expected = fs.readFileSync(plain);
@@ -145,15 +145,16 @@ export async function utilities(argv, remaining, files = toolFiles(false)) {
             { name: 'pif-memory-update-' + index, args: ['update', plain, ...memoryArgs], direct },
             { name: 'pif-memory-show-' + index, args: ['show', memory], direct }
         ]);
-        await matrix(pif, checks);
+        await matrix(pif, [...checks,
+            { name: 'pif-legacy-memory', args: ['update', legacy, ...memoryArgs] }
+        ]);
+        assert.equal(fs.readFileSync(legacy)[1], 0);
         for (const {plain, index, expected} of samples) {
             assert.deepEqual(fs.readFileSync(plain), expected);
             checkFields(checks[index * 2 + 1].result.stdout, ['STANDARD.MAXMEM_KB=640', 'STANDARD.MINMEM_KB=128',
                 'W386.MAXMEM_KB=640', 'W386.MINMEM_KB=128']);
         }
         await rejectUpdates(samples.at(-1).memory, 'pif-memory-invalid-', [['--min-memory', '65536'], ['--max-memory', '-1'], ['--min-memory','bad'], ['--max-memory']]);
-        await run('pif-legacy-memory', pif, ['update', legacy, ...memoryArgs]);
-        assert.equal(fs.readFileSync(legacy)[1], 0);
     }
     if (Suite === 'pif-root' || Suite === 'all') {
         const file = path.join(root, 'root.pif');

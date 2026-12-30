@@ -57,13 +57,13 @@ export async function registry(argv, remaining, files = toolFiles(false)) {
         return parse(listing);
     }
 
-    async function hashBuckets(source, first) {
+    async function hashBuckets(source, first, ...other) {
         const names = [
             ['long', Buffer.from('prefix-' + 'a'.repeat(39) + '-tail'), 932],
             ['dbcs932', Buffer.from('433a5c815c5c66696c652e657865', 'hex'), 932],
             ['dbcs936', Buffer.from('433a5cd6d0cec45c66696c652e657865', 'hex'), 936]
         ];
-        await commands(...names.flatMap(([label, value, codepage]) => {
+        const results = await commands(...other, ...names.flatMap(([label, value, codepage]) => {
             const result = at(label + '.dat');
             return [update(source, result, [[first, value]], '--codepage', codepage),
                 ['list', result, 0, 1, '--codepage', codepage]];
@@ -98,6 +98,7 @@ export async function registry(argv, remaining, files = toolFiles(false)) {
             assert.equal(actual, (total & 0xffff) % hashes + 1, label);
             console.log('PASS SHCC ' + label + ' 39-byte and signed-byte bucket round trip');
         }
+        return results;
     }
 
     function freeSpace() {
@@ -200,15 +201,27 @@ export async function registry(argv, remaining, files = toolFiles(false)) {
         fs.writeFileSync(owner, bad);
         const paged = at('paged.dat');
         fs.writeFileSync(paged, pagedHive());
-        const [base, rootList, big, firstPage] = await commands(
+        const [base, rootList, big, firstPage, fullPage, shortPage] = await commands(
             ...[source, root, large].map(file => ['list', file, 0, 10]),
             ['list', paged, 0, 1, '--codepage', 932],
+            ['list', paged, 0, 256], ['list', paged, 0, 17],
             {args:['flags', source], status:1}, {args:['list', owner, 0, 1], status:1});
         const initial = rows(parse(base));
         assert.deepEqual(namedValues(initial), [['a', 'common'], ['b', 'common']]);
-        const separated = rows(await updated(source, split, [[initial[0], Buffer.from('changed')]]));
+        const first = rows(parse(rootList))[0];
+        assert.equal(first[1], '0');
+        assert.equal(first[3], '');
+        const [,splitText,,rootText,,compactText] = await hashBuckets(paged, parse(firstPage)[1],
+            update(source, split, [[initial[0], Buffer.from('changed')]]), ['list', split, 0, 10],
+            update(root, rootEdited, [[first, Buffer.from('root only')]]), ['list', rootEdited, 0, 10],
+            update(large, compact, rows(parse(big)).map((row, i) => [row, Buffer.alloc(4000, i === 0 ? 'x' : 'y')])),
+            ['list', compact, 0, 10]);
+        const separated = rows(parse(splitText));
         assert.deepEqual(values(separated), ['changed', 'common']);
         assert.equal(read(split).readUInt32LE(16), 8);
+        assert.deepEqual(values(rows(parse(rootText))), ['root only', 'common', 'common']);
+        assert.deepEqual(values(rows(parse(compactText))), ['x'.repeat(4000), 'y'.repeat(4000)]);
+        assert(fs.statSync(compact).size < 9000);
         const joined = rows(await updated(split, merged, [[separated[1], Buffer.from('changed')]]));
         assert.deepEqual(values(joined), ['changed', 'changed']);
         assert.equal(read(merged).readUInt16LE(30), 6);
@@ -216,69 +229,29 @@ export async function registry(argv, remaining, files = toolFiles(false)) {
         assert.deepEqual(namedValues(rows(empty)), [['b', 'changed']]);
         assert.deepEqual(read(source), before);
 
-        const first = rows(parse(rootList))[0];
-        assert.equal(first[1], '0');
-        assert.equal(first[3], '');
-        const edited = await updated(root, rootEdited, [[first, Buffer.from('root only')]]);
-        assert.deepEqual(values(rows(edited)), ['root only', 'common', 'common']);
-        const compacted = await updated(large, compact,
-            rows(parse(big)).map((row, i) => [row, Buffer.alloc(4000, i === 0 ? 'x' : 'y')]));
-        assert.deepEqual(values(rows(compacted)), ['x'.repeat(4000), 'y'.repeat(4000)]);
-        assert(fs.statSync(compact).size < 9000);
         console.log('PASS SHCC shared values, node-table growth, string reuse, free chain and owner validation');
-        await hashBuckets(paged, parse(firstPage)[1]);
-        await verifyTransactions(paged);
+        await verifyTransactions(paged, fullPage, shortPage);
         return verifyMalformed(paged);
-    }
-
-    async function verifyFlags(data) {
-        const source = at('flags.dat'), output = at('flags-new.dat'), restored = at('restored.dat');
-        const original = Buffer.from(data);
-        original.writeUInt16LE(0x0060, 18);
-        fs.writeFileSync(source, original);
-        const [flags] = await commands(['flags', source], ['flags', source, output, '--clear', '0x40']);
-        assert.equal(flags.trim(), 'CREG flags: 0x0060');
-        const expected = Buffer.from(original);
-        expected[18] = 0x20;
-        assert.deepEqual(read(output), expected);
-        await commands(['flags', output, restored, '--set', '0X40'],
-            {args:['flags', source, output, '--set', '0x80'], status:1});
-        assert.deepEqual(read(restored), original);
-        assert.deepEqual(read(output), expected);
-        assert.deepEqual(read(source), original);
-
-        const refused = at('invalid-flags.dat');
-        const invalid = ['0x04', '0x44', '0x10000', '-1', '0x', '0x1z', '40'].map(mask => ['--clear', mask]);
-        invalid.push(['--reset', '0x40'], ['--set', '0x4']);
-        const vectors = invalid.map((args, index) => ({ args: ['flags', source, refused, ...args], direct: index === 0 }));
-        const driverSha256 = await cliCases(reg, vectors, remaining, 90000, files);
-        const cases = vectors.map(({args, direct, result: {exit, elapsedMs}}) => {
-            assert.equal(exit, 64, args.join(' '));
-            return { flags: args.slice(3), direct, exit, elapsedMs };
-        });
-        original.writeUInt16LE(0x0064, 18);
-        updateChecksum(original, 0, 32, 12);
-        fs.writeFileSync(source, original);
-        const checked = at('checked.dat');
-        const [, after] = await commands(['flags', source, checked, '--set', '0x8000'], ['flags', checked]);
-        expected.writeUInt16LE(0x8064, 18);
-        updateChecksum(expected, 0, 32, 12);
-        assert.deepEqual(read(checked), expected);
-        assert.equal(after.trim(), 'CREG flags: 0x8064');
-        original[12] ^= 1;
-        fs.writeFileSync(source, original);
-        assert.equal(spawnSync(reg, ['flags', source, refused, '--set', '0x10'], {timeout: remaining(), ...capturedTool}).status, 1);
-        assert(!fs.existsSync(refused));
-        console.log('PASS CREG header flags, checksum, protected bits and output preservation');
-        return { driverSha256, cases };
     }
 
     async function smallCreg() {
         const data = cregFixture();
-        const flags = await verifyFlags(data);
-        const source = at('demo.dat'), candidate = at('changed.dat'), refused = at('refused.dat');
-        fs.writeFileSync(source, data);
-        const [all, page, next] = await commands(['list', source, 0, 10], ['list', source, 0, 1], ['list', source, 1, 1]);
+        const demo = at('demo.dat'), candidate = at('changed.dat'), stale = at('stale.tsv');
+        fs.writeFileSync(demo, data);
+        fs.writeFileSync(stale, 'HIVE\t' + '0'.repeat(64) + '\n', 'ascii');
+        const source = at('flags.dat'), output = at('flags-new.dat'), restored = at('restored.dat');
+        const original = Buffer.from(data);
+        original.writeUInt16LE(0x0060, 18);
+        fs.writeFileSync(source, original);
+        const [flagsText,,all,page,next] = await commands(['flags', source], ['flags', source, output, '--clear', '0x40'],
+            ['list', demo, 0, 10], ['list', demo, 0, 1], ['list', demo, 1, 1],
+            {args:['batch', demo, at('refused.dat'), stale], status:1});
+        assert(!fs.existsSync(at('refused.dat')));
+        assert.deepEqual(read(demo), data);
+        assert.equal(flagsText.trim(), 'CREG flags: 0x0060');
+        const expected = Buffer.from(original);
+        expected[18] = 0x20;
+        assert.deepEqual(read(output), expected);
         const rows = parse(all);
         assert.deepEqual(rows.at(-1), ['NEXT', 'END']);
         const fields = row => [row[2], Buffer.from(row[3], 'hex').toString(), Buffer.from(row[4], 'hex').toString(), row[5]];
@@ -287,29 +260,65 @@ export async function registry(argv, remaining, files = toolFiles(false)) {
         assert.deepEqual(parse(page).at(-1), ['NEXT', '1']);
         assert.deepEqual(parse(next)[1], rows[2]);
         const replacement = Buffer.from('longer value\0');
-        const changed = await updated(source, candidate, [[rows[1], replacement]]);
+
+        const refused = at('invalid-flags.dat');
+        const invalid = ['0x04', '0x44', '0x10000', '-1', '0x', '0x1z', '40'].map(mask => ['--clear', mask]);
+        invalid.push(['--reset', '0x40'], ['--set', '0x4']);
+        const vectors = invalid.map((args, index) => ({ args: ['flags', source, refused, ...args], direct: index === 0 }));
+        const valid = at('valid.dat'), corrupt = at('corrupt.dat'), checked = at('checked.dat');
+        const checksum = Buffer.from(original);
+        checksum.writeUInt16LE(0x0064, 18);
+        updateChecksum(checksum, 0, 32, 12);
+        fs.writeFileSync(valid, checksum);
+        checksum[12] ^= 1;
+        fs.writeFileSync(corrupt, checksum);
+        const checkedFlags = {args:['flags', checked]};
+        const editedValues = {args:['list', candidate, '0', '10']};
+        const checks = [
+            {args:['flags', output, restored, '--set', '0X40']},
+            {args:['flags', source, output, '--set', '0x80'], status:1},
+            {args:['flags', valid, checked, '--set', '0x8000']},
+            checkedFlags,
+            {args:['flags', corrupt, refused, '--set', '0x10'], status:1},
+            {args:update(demo, candidate, [[rows[1], replacement]])},
+            editedValues
+        ];
+        const driverSha256 = await cliCases(reg, [...vectors, ...checks], remaining, 30000, files);
+        for (const {args, status = 0, result} of checks) assert.equal(result.exit, status, args.join(' '));
+        assert.deepEqual(read(restored), original);
+        assert.deepEqual(read(output), expected);
+        assert.deepEqual(read(source), original);
+        const cases = vectors.map(({args, direct, result: {exit, elapsedMs}}) => {
+            assert.equal(exit, 64, args.join(' '));
+            return { flags: args.slice(3), direct, exit, elapsedMs };
+        });
+        const after = checkedFlags.result.stdout;
+        expected.writeUInt16LE(0x8064, 18);
+        updateChecksum(expected, 0, 32, 12);
+        assert.deepEqual(read(checked), expected);
+        assert.equal(after.trim(), 'CREG flags: 0x8064');
+        assert(!fs.existsSync(refused));
+        console.log('PASS CREG header flags, checksum, protected bits and output preservation');
+        const changed = parse(editedValues.result.stdout);
         assert.deepEqual(changed.slice(1, -1).map(fields),
             [['1', 'Demo', 'Text', replacement.toString('hex')], ['3', 'Demo', 'Raw', '00ff']]);
         assert.equal(read(candidate).length, data.length);
-        assert.deepEqual(read(source), data);
-        const changes = at('stale.tsv');
-        fs.writeFileSync(changes, 'HIVE\t' + '0'.repeat(64) + '\n');
-        assert.throws(() => run('batch', source, refused, changes), error => error.status === 1);
-        assert(!fs.existsSync(refused));
-        assert.deepEqual(read(source), data);
+        assert.deepEqual(read(demo), data);
         console.log('PASS synthetic CREG navigation, typed values, pagination, batch update and stale identity refusal');
-        return { flags };
+        return { flags: { driverSha256, cases } };
     }
 
-    async function verifyTransactions(shcc) {
-        function pages(file, limit) {
+    async function verifyTransactions(shcc, fullPage, shortPage) {
+        // Page zero has no cursor dependency. Only request the next page after validating NEXT.
+        function pages(file, limit, firstPage) {
             const hash = hashFile(file).toLowerCase();
             const results = [];
             const seen = new Set();
             let cursor = 0;
             let identity;
             while (true) {
-                const [header, ...records] = parse(run('list', file, cursor, limit));
+                const listing = !cursor && firstPage !== undefined ? firstPage : run('list', file, cursor, limit);
+                const [header, ...records] = parse(listing);
                 assert(header.length === 3 && header[0] === 'HIVE' && header[1] === hash, 'Invalid hive identity');
                 if (identity) assert.deepEqual(header, identity);
                 identity = header;
@@ -339,8 +348,8 @@ export async function registry(argv, remaining, files = toolFiles(false)) {
             sources.push([hive, path.join(options.Win95, hive.toUpperCase() + '.DAT')]);
         let rootProof;
         for (const [label, source] of sources) {
-            const rows = pages(source, 256);
-            assert.deepEqual(pages(source, 17), rows);
+            const rows = pages(source, 256, fullPage);
+            assert.deepEqual(pages(source, 17, shortPage), rows);
             assert(rows.length && rows.every(row => row[3]), 'Missing registry key');
             const before = hashFile(source);
             if (label === 'system') rootProof = { sha256: before, root: systemRoot(rows) };
@@ -359,7 +368,10 @@ export async function registry(argv, remaining, files = toolFiles(false)) {
                 updates.push([rows.find(row => row[2] !== '1'), Buffer.from('\x00\x01\xfe\xffbinary', 'latin1')]);
             }
             const candidate = at(label + '.dat');
-            run(...update(source, candidate, updates));
+            const edit = update(source, candidate, updates);
+            let editedPage;
+            if (files.memory) [, editedPage] = await commands(edit, ['list', candidate, 0, 29]);
+            else run(...edit);
             const expected = frequency(rows);
             for (const [row, data] of updates) {
                 const existing = key(row);
@@ -369,7 +381,7 @@ export async function registry(argv, remaining, files = toolFiles(false)) {
                 else expected.delete(existing);
                 expected.set(updated, (expected.get(updated) ?? 0) + 1);
             }
-            assert.deepEqual(frequency(pages(candidate, 29)), expected);
+            assert.deepEqual(frequency(pages(candidate, 29, editedPage)), expected);
             const candidateBefore = hashFile(candidate);
             const failures = [{args:['batch', source, candidate, candidate.replace(/\.dat$/, '.tsv')], status:1}];
             const [first, replacement] = updates[0];
@@ -384,6 +396,14 @@ export async function registry(argv, remaining, files = toolFiles(false)) {
                 fs.writeFileSync(changes, ['HIVE\t' + hash.toLowerCase(), ...lines].join('\n') + '\n');
                 failures.push({args:['batch', source, at(label + '-' + name + '.dat'), changes], status:1});
             }
+            const changes = at(label + '-typed.tsv');
+            const selected = rows[0];
+            const type = selected[2] === '3' ? '4' : '3';
+            const data = Buffer.from('typed').toString('hex');
+            fs.writeFileSync(changes, 'HIVE\t' + before.toLowerCase() + '\n' +
+                ['SET', selected[1], selected[2], type, selected[5], data].join('\t') + '\n');
+            const typed = at(label + '-typed.dat');
+            if (label === 'shcc') failures.push({args:['batch', source, typed, changes], status:1});
             const noop = at(label + '-noop.dat');
             await commands(...failures, {args:['list', source, rows.length + 1, 10], status:1},
                 {args:['list', source, 0, 0], status:64}, update(source, noop, []));
@@ -392,17 +412,7 @@ export async function registry(argv, remaining, files = toolFiles(false)) {
                 assert(!fs.existsSync(args[2]), 'Failed batch produced a candidate');
             assert.equal(hashFile(noop), before);
 
-            const changes = at(label + '-typed.tsv');
-            const selected = rows[0];
-            const type = selected[2] === '3' ? '4' : '3';
-            const data = Buffer.from('typed').toString('hex');
-            fs.writeFileSync(changes, 'HIVE\t' + before.toLowerCase() + '\n' +
-                ['SET', selected[1], selected[2], type, selected[5], data].join('\t') + '\n');
-            const typed = at(label + '-typed.dat');
-            if (label === 'shcc') {
-                assert.throws(() => run('batch', source, typed, changes), error => error.status === 1);
-                assert(!fs.existsSync(typed));
-            } else {
+            if (label !== 'shcc') {
                 run('batch', source, typed, changes);
                 assert(pages(typed, 256).some(row => row[2] === type && row[3] === selected[3] &&
                     row[4] === selected[4] && row[5] === data), 'Typed change missing');
@@ -434,7 +444,7 @@ export async function registry(argv, remaining, files = toolFiles(false)) {
             const file = shcc || at(label + '.dat');
             const listing = () => spawn(reg, ['list', file, '0', '1']);
             if (!shcc) fs.writeFileSync(file, original);
-            assert.equal(listing().status, 0, 'Valid small input failed: ' + label);
+            if (!shcc) assert.equal(listing().status, 0, 'Valid small input failed: ' + label);
             const vectors = [];
             for (let index = 0; index < 80; ++index) {
                 const bytes = Buffer.from(original);

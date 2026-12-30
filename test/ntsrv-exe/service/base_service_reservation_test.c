@@ -754,7 +754,19 @@ static DWORD WINAPI ntsrv_exe_test_native_command_wait(void *context)
     return test->error;
 }
 static void WINAPI ntsrv_exe_test_frontend_notification_cleanup(void *context);
-static int ntsrv_exe_test_frontend_authority(void)
+static BOOL ntsrv_exe_test_authority_process(PROCESS_INFORMATION *process)
+{
+    STARTUPINFOA startup={sizeof(startup)};
+    char image[MAX_PATH],command[MAX_PATH+32];
+    DWORD length=GetModuleFileNameA(NULL,image,MAX_PATH);
+    if(!length || length>=MAX_PATH || sprintf_s(command,sizeof(command),"\"%s\" --reservation-child",image)<=0)return FALSE;
+    if(!CreateProcessA(NULL,command,NULL,NULL,FALSE,CREATE_SUSPENDED|DETACHED_PROCESS,
+        NULL,NULL,&startup,process))return FALSE;
+    CloseHandle(process->hThread);
+    return TRUE;
+}
+
+static int ntsrv_exe_test_authority_phases(PROCESS_INFORMATION child,HANDLE *pending)
 {
     DWORD phase;
     for(phase=0;phase<6;++phase) {
@@ -767,9 +779,6 @@ static int ntsrv_exe_test_frontend_authority(void)
         HANDLE startup_result=CreateEventW(NULL,TRUE,FALSE,NULL);
         HANDLE worker_cleanup=CreateEventW(NULL,TRUE,FALSE,NULL);
         HANDLE selected=NULL,selected_cap=NULL,selected_restored=NULL,shutdown=NULL;
-        PROCESS_INFORMATION child={0};
-        STARTUPINFOA startup={sizeof(startup)};
-        char image[MAX_PATH],command[MAX_PATH+32];
         DWORD launcher_generation=0,root_generation=0,create=0,closing=0;
         DWORD members[2];
         NTSRV_EXE_TEST_CHECK(service && self && capability && restored && startup_result);
@@ -778,10 +787,7 @@ static int ntsrv_exe_test_frontend_authority(void)
         NTSRV_EXE_TEST_CHECK(!ntsrv_exe_base_service_connect(service,self,&launcher,&launcher_generation));
         NTSRV_EXE_TEST_CHECK(!ntsrv_exe_base_service_acquire_frontend_root(launcher,GetCurrentProcessId(),launcher_generation,
             phase>=4 ? 0 : 1234,&create,&selected,&selected_cap,&selected_restored) && create);
-        NTSRV_EXE_TEST_CHECK(GetModuleFileNameA(NULL,image,MAX_PATH));
-        sprintf_s(command,sizeof(command),"\"%s\" --reservation-child",image);
-        NTSRV_EXE_TEST_CHECK(CreateProcessA(NULL,command,NULL,NULL,FALSE,CREATE_SUSPENDED|DETACHED_PROCESS,
-            NULL,NULL,&startup,&child));
+        NTSRV_EXE_TEST_CHECK(WaitForSingleObject(child.hProcess,0)==WAIT_TIMEOUT);
         NTSRV_EXE_TEST_CHECK(!ntsrv_exe_base_service_connect(service,child.hProcess,&root,&root_generation));
         NTSRV_EXE_TEST_CHECK(!ntsrv_exe_broker_frontend_admit(launcher,GetCurrentProcessId(),launcher_generation,
             child.hProcess,capability,restored,startup_result));
@@ -845,8 +851,8 @@ static int ntsrv_exe_test_frontend_authority(void)
                 capability,NULL,&retained,&retained_generation));CloseHandle(retained);
             NTSRV_EXE_TEST_CHECK(!ntsrv_exe_base_service_create_native_reservation(launcher,GetCurrentProcessId(),launcher_generation,
                 NTSRV_EXE_TEST_NATIVE_CUI_TYPE,&reservation));
-            NTSRV_EXE_TEST_CHECK(CreateProcessA(NULL,command,NULL,NULL,FALSE,CREATE_SUSPENDED|DETACHED_PROCESS,
-                NULL,NULL,&startup,&backend));
+            NTSRV_EXE_TEST_CHECK(ntsrv_exe_test_authority_process(&backend));
+            *pending=backend.hProcess;
             NTSRV_EXE_TEST_CHECK(!ntsrv_exe_base_service_prepare_worker(launcher,GetCurrentProcessId(),launcher_generation,reservation,backend.hProcess));
             NTSRV_EXE_TEST_CHECK(!ntsrv_exe_base_service_connect(service,backend.hProcess,&worker,&worker_generation));
             {
@@ -867,7 +873,7 @@ static int ntsrv_exe_test_frontend_authority(void)
                 NTSRV_EXE_TEST_CHECK(!ntsrv_exe_base_service_retire_workerless_frontend(root,child.dwProcessId,root_generation,&closing) && !closing);
                 NTSRV_EXE_TEST_CHECK(!ntsrv_exe_base_service_disconnect(root));root=NULL;
                 NTSRV_EXE_TEST_CHECK(!ntsrv_exe_base_service_disconnect(launcher));launcher=NULL;
-                CloseHandle(shutdown);CloseHandle(backend.hThread);CloseHandle(backend.hProcess);
+                CloseHandle(shutdown);
                 NTSRV_EXE_TEST_CHECK(WaitForSingleObject(worker_cleanup,5000)==WAIT_OBJECT_0);
                 goto authority_finish;
             }
@@ -892,7 +898,7 @@ static int ntsrv_exe_test_frontend_authority(void)
             NTSRV_EXE_TEST_CHECK(WaitForSingleObject(backend.hProcess,0)==WAIT_TIMEOUT); /* Instruction, not tree kill. */
             NTSRV_EXE_TEST_CHECK(TerminateProcess(backend.hProcess,0));
             NTSRV_EXE_TEST_CHECK(!ntsrv_exe_base_service_disconnect(worker));
-            CloseHandle(shutdown);CloseHandle(backend.hThread);CloseHandle(backend.hProcess);
+            CloseHandle(shutdown);
             NTSRV_EXE_TEST_CHECK(!ntsrv_exe_base_service_disconnect(launcher));launcher=NULL;
             NTSRV_EXE_TEST_CHECK(WaitForSingleObject(worker_cleanup,5000)==WAIT_OBJECT_0);
         } else {
@@ -920,10 +926,29 @@ static int ntsrv_exe_test_frontend_authority(void)
 authority_finish:
         NTSRV_EXE_TEST_CHECK(ntsrv_exe_base_service_is_empty(service) && ntsrv_exe_base_service_stop(service));
         CloseHandle(worker_cleanup);
-        NTSRV_EXE_TEST_CHECK(TerminateProcess(child.hProcess,0));
-        CloseHandle(child.hThread);CloseHandle(child.hProcess);
+        if(*pending){CloseHandle(*pending);*pending=NULL;}
         CloseHandle(capability);CloseHandle(restored);CloseHandle(self);
     }
+    return 0;
+}
+
+static int ntsrv_exe_test_frontend_authority(void)
+{
+    /* Only the suspended root's identity survives a complete service stop.
+     * Backend deaths remain real and an assertion failure releases both. */
+    PROCESS_INFORMATION child={0};
+    HANDLE pending=NULL;
+    int result;
+    NTSRV_EXE_TEST_CHECK(ntsrv_exe_test_authority_process(&child));
+    result=ntsrv_exe_test_authority_phases(child,&pending);
+    if(pending) {
+        TerminateProcess(pending,0);
+        WaitForSingleObject(pending,5000);
+        CloseHandle(pending);
+    }
+    if(!TerminateProcess(child.hProcess,0) || WaitForSingleObject(child.hProcess,5000)!=WAIT_OBJECT_0)result=1;
+    CloseHandle(child.hProcess);
+    if(result)return result;
     puts("PASS: authenticated startup, worker loss and explicit root retirement; live workerless roots park without expiry");
     return 0;
 }

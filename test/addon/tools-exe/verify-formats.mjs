@@ -8,7 +8,7 @@ import { cliCases, cliOptions } from './cli.mjs';
 import { shellLinkFields, shellLinkPrefix } from '../../support/addon-format-evidence.mjs';
 
 export async function formats(argv, remaining, files = toolFiles(false)) {
-    const { fs, freshEvidence, spawnSync } = files;
+    const { fs, freshEvidence } = files;
     const capturedTool = cliOptions();
     const [mode, ...args] = argv;
     const cases = new Map([['grp', groups], ['lnk', links], ['pif', pifs]]);
@@ -19,16 +19,6 @@ export async function formats(argv, remaining, files = toolFiles(false)) {
     const out = freshEvidence('Out', ['--out', options.Out]);
     const at = name => path.join(out, name);
     const read = file => fs.readFileSync(file);
-
-    function run(argv, expected = true) {
-        const result = spawnSync(exe, argv.map(String), { ...capturedTool, timeout: remaining(20000) });
-        if (result.error) throw result.error;
-        assert(Number.isInteger(result.status) && result.status >= 0 && result.status <= 255,
-            'Tool did not exit normally: ' + argv.join(' '));
-        const diagnostic = [result.status, ...argv, result.stderr].join(' ');
-        assert.equal(result.status === 0, expected, diagnostic);
-        return result.stdout;
-    }
 
     function tag(...words) {
         const bytes = Buffer.alloc(words.length * 2);
@@ -64,7 +54,7 @@ export async function formats(argv, remaining, files = toolFiles(false)) {
         assert.equal(updated.trim(), 'Updated Name');
         const program = originalProgram.trim();
         const before = read(file);
-        run(['set', file, 1, 'program', program]);
+        await batch([command('set', file, 1, 'program', program)]);
         assert.deepEqual(read(file), before);
         const [, changedProgram] = await batch([
             command('set', file, 1, 'program', 'C:\\NEW\\EXAMPLE.EXE'), command('get', file, 1, 'program')
@@ -74,15 +64,11 @@ export async function formats(argv, remaining, files = toolFiles(false)) {
         assert.equal(checksum(after), 0);
         assert(after.readUInt16LE(6) > before.readUInt16LE(6));
         assert.equal(after.readUInt16LE(6), after.length, 'Tagless group acquired extra data');
-        for (const [index, key] of [[count + 1, 'program'], [1, 'bogus']]) {
-            run(['set', file, index, key, 'x'], false);
-            assert.deepEqual(read(file), after);
-        }
+        const invalidSlot = at('invalid-slot.grp'), invalidField = at('invalid-field.grp');
+        fs.writeFileSync(invalidSlot, after);
+        fs.writeFileSync(invalidField, after);
         const occupied = file + '.grp-tmp';
         fs.writeFileSync(occupied, 'owner');
-        run(['set', file, 1, 'program', 'x'], false);
-        assert.deepEqual(read(file), after);
-        assert.equal(read(occupied).toString(), 'owner');
 
         assert.equal(source.readUInt16LE(6), source.length, 'Expected a tagless fixture');
         const directory = Buffer.from('C:\\OLD\\WORK\0');
@@ -95,8 +81,12 @@ export async function formats(argv, remaining, files = toolFiles(false)) {
         fs.writeFileSync(tags, tagged);
         const [oldDir, , newDir, , newProgram] = await batch([
             command('get', tags, 1, 'directory'), command('set', tags, 1, 'directory', 'D:\\NEW'), command('get', tags, 1, 'directory'),
-            command('set', tags, 1, 'program', 'D:\\LONGER\\WINFILE.EXE'), command('get', tags, 1, 'program')
+            command('set', tags, 1, 'program', 'D:\\LONGER\\WINFILE.EXE'), command('get', tags, 1, 'program'),
+            rejected('set', invalidSlot, count + 1, 'program', 'x'),
+            rejected('set', invalidField, 1, 'bogus', 'x'), rejected('set', file, 1, 'program', 'x')
         ]);
+        for (const input of [invalidSlot, invalidField, file]) assert.deepEqual(read(input), after);
+        assert.equal(read(occupied).toString(), 'owner');
         assert.equal(oldDir.trim(), 'C:\\OLD\\WORK');
         assert.equal(newDir.trim(), 'D:\\NEW');
         assert.equal(newProgram.trim(), 'D:\\LONGER\\WINFILE.EXE');
@@ -147,26 +137,34 @@ export async function formats(argv, remaining, files = toolFiles(false)) {
         console.log('PASS GRP fields, tags, malformed pointers, empty/sparse slots, checksum and no-op identity');
     }
 
-    async function linkRecords() {
+    async function links() {
+        const identity = at('test.lnk');
         const assertBytes = (file, before) => assert(read(file).equals(before), 'Unexpected write: ' + file);
         const link = at('sample.lnk');
         const app = 'C:\\WINDOWS\\NOTEPAD.EXE';
         const [, created] = await batch([
             command('create', link, '--target', app, '--directory', 'C:\\WINDOWS', '--description', '记事本',
                 '--arguments', 'hello world.txt', '--icon', app, '--icon-index', '-2', '--show', '3', '--hotkey', '0x241', '--codepage', '936'),
-            command('show', link, '--codepage', '936')
+            command('show', link, '--codepage', '936'),
+            command('create', identity, '--target', 'C:\\OLD\\APP.EXE', '--directory', 'C:\\OLD', '--description', 'before'),
         ]);
+        const prefix = shellLinkPrefix(read(identity));
         const before = read(link);
         assert.equal(shellLinkFields(created).DESCRIPTION, '记事本');
-        run(['create', link, '--target', 'O:\\OTHER.EXE'], false);
+        await batch([rejected('create', link, '--target', 'O:\\OTHER.EXE'), command('update', identity, '--description', 'after')]);
+        const edited = read(identity);
+        assert.deepEqual(shellLinkPrefix(edited), prefix);
+        assert(edited.includes('after') && !edited.includes('before'));
         assertBytes(link, before);
         console.log('PASS CP936 create, metadata and no-overwrite');
 
         const target = 'O:\\LONGROOT\\TOOLS\\WORDPAD.EXE';
         const [, moved] = await batch([
             command('update', link, '--target', target, '--directory', 'O:\\LONGROOT\\TOOLS', '--codepage', '936'),
-            command('show', link, '--codepage', '936')
+            command('show', link, '--codepage', '936'),
+            command('update', identity, '--target', 'D:\\NEW\\APP.EXE'),
         ]);
+        assert(!shellLinkPrefix(read(identity)).equals(shellLinkPrefix(edited)));
         const info = shellLinkFields(moved);
         for (const [key, value] of Object.entries({ TARGET: target, PIDL: '1', RELATIVE: '', ARGUMENTS: 'hello world.txt',
             DESCRIPTION: '记事本', ICON_INDEX: '-2', SHOW: '3', HOTKEY: '577' })) assert.equal(info[key], value, key);
@@ -215,20 +213,6 @@ export async function formats(argv, remaining, files = toolFiles(false)) {
         console.log('PASS Unknown extra block is read-only');
         assert(!fs.existsSync(lossy));
         console.log('PASS Lossy encoding rejected');
-    }
-
-    async function links() {
-        await linkRecords();
-        const link = at('test.lnk');
-        run(['create', link, '--target', 'C:\\OLD\\APP.EXE', '--directory', 'C:\\OLD', '--description', 'before']);
-        const before = read(link);
-        run(['update', link, '--description', 'after']);
-        const after = read(link);
-        assert.deepEqual(shellLinkPrefix(after), shellLinkPrefix(before));
-        assert(after.includes('after') && !after.includes('before'));
-        run(['update', link, '--target', 'D:\\NEW\\APP.EXE']);
-        const payload = read(link);
-        assert(!shellLinkPrefix(payload).equals(shellLinkPrefix(after)));
         console.log('PASS unchanged target structure on unrelated edit; target edit rebuilds identity');
     }
 
@@ -252,22 +236,21 @@ export async function formats(argv, remaining, files = toolFiles(false)) {
         ]);
         assert.deepEqual(read(file), read(explicit), 'Default encoding must match the configured OEM code page');
         assert(initialTitle.split(/\r?\n/).includes('TITLE=' + title));
-        if (oem !== '65001') {
-            const before = read(file);
-            run(['update', file, '--title', '🙂'], false);
-            assert.deepEqual(read(file), before);
-        }
+        const beforeOem = read(file);
         const cp936 = ['--codepage', 936];
-        const [, args, , initial, , updated] = await batch([
-            command('update', file, '--arguments', '--codepage'), command('show', file),
+        const [, initial, , updated] = await batch([
             command('create', chinese, ...defaults('中文'), ...cp936), command('show', chinese, ...cp936),
-            command('update', chinese, '--title', '修改', ...cp936), command('show', chinese, ...cp936)
+            command('update', chinese, '--title', '修改', ...cp936), command('show', chinese, ...cp936),
+            ...(oem !== '65001' ? [rejected('update', file, '--title', '🙂')] : [])
         ]);
+        assert.deepEqual(read(file), beforeOem);
+        const before = read(chinese);
+        const [, args] = await batch([command('update', file, '--arguments', '--codepage'), command('show', file),
+            rejected('update', chinese, '--title', '🙂', ...cp936)]);
         assert(args.split(/\r?\n/).includes('ARGUMENTS=--codepage'));
         assert(initial.split(/\r?\n/).includes('TITLE=中文'));
         assert(updated.split(/\r?\n/).includes('TITLE=修改'));
-        const before = read(chinese);
-        run(['update', chinese, '--title', '🙂', ...cp936], false);
+
         assert.deepEqual(read(chinese), before);
         console.log('PASS PIF OEM code page ' + oem + ' and CP936 roundtrip, literal option value and unrepresentable write rejection');
     }
