@@ -783,6 +783,11 @@ push word [peer-data]
 api 2,47
 test ax,ax
 jz .peer_gone
+%ifdef CONSTRUCTION
+; Let USER dispatch incoming synchronous sends during peer destruction.
+; PM_NOREMOVE keeps posted messages for the explicit drain below.
+peek 0,0,0
+%endif
 call deadline
 api 1,29
 jmp .wait_peer_exit
@@ -858,7 +863,16 @@ deadline:
 api 2,13
 sub ax,[started-data]
 cmp ax,10000
+%ifdef CONSTRUCTION
+jbe .ok
+mov ax,[destroyed-data]
+add ax,0x300
+mov [errors-data],ax
+jmp failed
+.ok:
+%else
 ja failed
+%endif
 ret
 equal_text:
 lodsb

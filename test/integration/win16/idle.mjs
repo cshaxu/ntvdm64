@@ -43,7 +43,7 @@ export async function sharedIdle({cwd, bin, env, session}, foreground) {
     const trace = env.MVDM_WOW_WINDOW_TRACE_PATH;
     const offset = fs.statSync(trace, {throwIfNoEntry:false})?.size ?? 0;
     const abort = new AbortController();
-    let peerRows;
+    let peerRows, retired;
     const clients = [];
     function launch(name) {
         const client = { done: false };
@@ -65,8 +65,11 @@ export async function sharedIdle({cwd, bin, env, session}, foreground) {
         assert(!a.done, 'Registrar exited before its peer');
         // Snapshot the retired peer before its 16-bit handle can be reused.
         peerRows = events(trace, offset).filter(r => r.pid === session.worker);
-        await foreground();
-        assert.equal(await a.end, 0);
+        // The next print task may reuse a handle after the registrar exits.
+        await Promise.all([foreground(), a.end.then(code => {
+            assert.equal(code, 0);
+            retired = events(trace, offset);
+        })]);
     } finally {
         abort.abort();
         await Promise.all(clients.map(c => c.end));
@@ -74,7 +77,7 @@ export async function sharedIdle({cwd, bin, env, session}, foreground) {
     const a = checkpoint(file('IDLPROBE.BIN'), 16, 22);
     const b = checkpoint(file('IDLPEER.BIN'), 4, 22, true);
     assert(a.task !== b.task && a.crossed.has(b.task));
-    const rows = events(trace, offset).filter(r => r.pid === session.worker);
+    const rows = retired.filter(r => r.pid === session.worker);
     for (const {task} of [a, b]) {
         const own = (task === b.task ? peerRows : rows).filter(r => r.task === task);
         assert(own.some(r => r.idle) && !own.at(-1).idle);

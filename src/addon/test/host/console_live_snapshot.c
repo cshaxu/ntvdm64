@@ -14,8 +14,11 @@ static BOOL type_setup_keys(const char *text)
     HANDLE input=CreateFileW(L"CONIN$",GENERIC_WRITE,FILE_SHARE_READ|FILE_SHARE_WRITE,
         NULL,OPEN_EXISTING,0,NULL);
     BOOL ok=input!=INVALID_HANDLE_VALUE;
+    INPUT_RECORD keys[64];
+    DWORD used=0;
     while(ok && *text) {
-        INPUT_RECORD pair[2]={0};
+        INPUT_RECORD *pair=keys+used;
+        ZeroMemory(pair,2*sizeof(*pair));
         KEY_EVENT_RECORD *event=&pair[0].Event.KeyEvent;
         DWORD count;
         char c=*text++;
@@ -32,7 +35,11 @@ static BOOL type_setup_keys(const char *text)
         if(HIBYTE(vk)&1)event->dwControlKeyState=SHIFT_PRESSED;
         pair[1]=pair[0];
         pair[1].Event.KeyEvent.bKeyDown=FALSE;
-        ok=WriteConsoleInputA(input,pair,2,&count) && count==2;
+        used+=2;
+        if(!*text || used==ARRAYSIZE(keys)) {
+            ok=WriteConsoleInputA(input,keys,used,&count) && count==used;
+            used=0;
+        }
     }
     if(input!=INVALID_HANDLE_VALUE)CloseHandle(input);
     return ok;
@@ -61,7 +68,8 @@ static int setup_dialog(FILE *log, int count, char **steps)
             if(memcmp(frame+23*80,previous+23*80,80) && strstr(frame+23*80,"Copying file"))
                 fprintf(log,"%llu %.80s\n",GetTickCount64()-start,frame+23*80);
             memcpy(previous,frame,n);
-            Sleep(prompt ? 1 : 10);
+            // Confirm a visible prompt with a second independent buffer read.
+            if(!prompt)Sleep(5);
         }
         fprintf(log,"step=%d ms=%llu marker=%s\n",i/2,GetTickCount64()-start,steps[i]);
         for(int row=0;row<25;row++) fprintf(log,"%.80s\n",frame+80*row);

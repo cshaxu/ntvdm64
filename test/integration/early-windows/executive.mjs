@@ -26,39 +26,27 @@ function selected(early,pixel,letter) {
 }
 
 function screenReader(early,report,capture,until) {
-    return function screen(name,match) {
+    return function screen(name,match,interval) {
         return until('Executive screen not ready: '+report+name,async ()=>{
             return matchesSurface(await capture(),640,early?350:480,
                 (rgb,pixels)=>match((x,y)=>rgb(x,y)&0xf0f0f0,pixels));
-        });
+        },interval);
     };
 }
 
-export async function exerciseExecutive({early,report,capture,input,until,start,deny,receipt,receipt64}) {
+export async function exerciseExecutive({early,report,capture,input,until,start,deny,receipt,receipt64,dos}) {
     const screen=screenReader(early,report,capture,until);
-    // Keep each refused launch under observation until the next commit
-    // (Enter or File/Run OK). Selecting an entry cannot launch it.
-    let refusal;
-    async function finishRefusal() {
-        if (!refusal) return;
-        const remaining=refusal.deadline-performance.now();
-        if (remaining>0) await delay(Math.ceil(remaining));
-        assert(!fs.existsSync(refusal.file));
-        refusal=undefined;
-    }
-    async function enter() {
-        await finishRefusal();
-        if (early) return input('--key',[28,13,1,0],[28,13,0,0]);
-        // Executive 2.03 needs a real key stroke. Sink acceptance alone
-        // does not acknowledge guest processing of the make event.
-        await input('--key',[28,13,1,80],[28,13,0,0]);
+    const enter=()=>input('--key',[28,13,1,0],[28,13,0,0]);
+    function phase(label) {
+        if (process.env.NTVDM_TRACE_ENTRY)
+            console.log(early?'101':'203',deny?'deny':'allow',label,'at ms',Date.now()-start);
     }
     async function select(scan,letter,name) {
         const vk=letter.charCodeAt(0);
         // The sink can acknowledge make and break within one guest poll.
         // Release the key only after Executive shows the requested entry.
         await input('--key',[scan,vk,1,0]);
-        try { await screen(name,pixel=>selected(early,pixel,letter)); }
+        try { await screen(name,pixel=>selected(early,pixel,letter),16); }
         finally { await input('--key',[scan,vk,0,0]); }
     }
     const mouseGuard=350;
@@ -66,33 +54,33 @@ export async function exerciseExecutive({early,report,capture,input,until,start,
     async function runSelected() {
         // NTVDM discards mouse records for 110 * (2 + 1) ms on a
         // graphics transition. The first repainted frame can precede that
-        // deadline. DOSONLY already observes the transition before reading.
+        // deadline, including a return through the DOS stub.
         // The stable-list check already covers part of this interval.
         const remaining=mouseReady-performance.now();
-        if (!deny && remaining>0) await delay(Math.ceil(remaining));
+        if (remaining>0) await delay(Math.ceil(remaining));
         // Keep move, press and drag on distinct input polls. The selected
         // filename in Run acknowledges the complete gesture.
         await input('--mouse',[early?-298:6,early?-151:-409,0,80],[0,0,1,80],[10,16,1,80],[0,0,0,0]);
         await screen('.run',pixel=>glyph(early,pixel,early?103:115,early?81:112,'X'));
         // Confirm File/Run with the mouse, as opposed to the first keyboard launch.
-        await finishRefusal();
         await input('--mouse',[early?138:145,early?74:129,0,0],[0,0,1,80],[0,0,0,0]);
     }
     async function expect(count,name,letter='X') {
         const [file,proof]=letter==='X' ? [receipt,'PE32\r\n'] : [receipt64,'PE32+\r\n'];
-        // Observe the return during the refusal interval, without shortening it.
-        const refusalMs=1100;
-        const deadline=performance.now()+refusalMs;
-        if (!deny) {
-            await until('missing PE receipt '+file,()=>fs.existsSync(file)&&fs.statSync(file).size>=proof.length*count,40);
+        if (deny) {
+            // A DOS stub records which request actually ran. Input acceptance alone is insufficient.
+            const expected = letter==='Y' ? 'XXY' : 'X'.repeat(count);
+            await until('missing DOS receipt '+expected,()=>fs.statSync(dos).size>=expected.length,16);
+            assert.equal(fs.readFileSync(dos,'ascii'),expected);
+            assert(!fs.existsSync(file));
+        } else {
+            await until('missing PE receipt '+file,()=>fs.existsSync(file)&&fs.statSync(file).size>=proof.length*count,16);
             assert.equal(fs.readFileSync(file,'ascii'),proof.repeat(count));
         }
-        // The PE writes before COMMAND returns. Wait for Executive to finish refreshing its list.
+        phase(name+' receipt');
+        // Neither receipt implies that the Executive has repainted its directory.
         // File/Run may clear the selection on 1.01. Only the right caption strip is invariant.
         let previous, unchangedSince, selectedTarget=false;
-        // Start preparing the File/Run gesture once mouse input is live.
-        // Keep the full refusal deadline before committing the next launch.
-        if (deny) await delay(count===1 && letter==='X' ? mouseGuard : refusalMs/2);
         await screen(name,(pixel,b)=>{
             const current=header(b).equals(executive);
             // The title can reappear before the directory finishes repainting.
@@ -101,15 +89,16 @@ export async function exerciseExecutive({early,report,capture,input,until,start,
             // Both versions can expose the caption before the host updates the listing.
             const stable=current && previous?.equals(list);
             if (!stable) unchangedSince=performance.now();
-            mouseReady=unchangedSince+mouseGuard;
+            // Start the guard with the first uninterrupted Executive title.
+            // Directory updates do not cause a graphics mode switch.
+            if (!current) mouseReady=undefined;
+            else mouseReady ??= performance.now()+mouseGuard;
             previous=current ? list : undefined;
             selectedTarget=selected(early,pixel,letter);
-            return stable && (deny || performance.now()-unchangedSince>=180);
-        });
-        if (deny) {
-            assert(!fs.existsSync(file));
-            refusal={deadline,file};
-        }
+            return stable && performance.now()-unchangedSince>=180;
+        },16);
+        if (deny) assert(!fs.existsSync(file));
+        phase(name+' stable');
         return selectedTarget;
     }
     // Row 12 distinguishes active Executive from Run in both modes. The left side can change on 2.03.
@@ -155,5 +144,6 @@ export async function exerciseExecutive({early,report,capture,input,until,start,
     await expect(1,'.after-native64','Y');
     await select(16,'Q','.selected');
     await enter();
+    phase('NE requested');
     return readyMs;
 }

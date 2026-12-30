@@ -8,14 +8,14 @@
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T519 S21 P7, Ordinary |
+| Identifier Mode | Numeric T519 S21 P8, Ordinary |
 | Candidate Proposal | [Suites](../proposals/proposal-integration-suites-001.md) |
 | Original Owner Request | Qualify fresh installations under the shared scheduler. Challenge 10 s active without reducing coverage. |
-| Admission And Approval | Owner approved S20 closure and S21 P1–P7. S17 remains paused. |
+| Admission And Approval | Owner approved S20 closure and S21 P1–P8 including deterministic DOSONLY completion, script deduplication and scheduling review. S17 remains paused. |
 | Objective | Separate required work from repeated starts and idle waits. Review all eight quality findings. |
 | Non-goals | No installation cache, product changes or RDP. |
 | Reference Baseline | 6db0ad7554, S20 P22. |
-| Files And ABI Surface | L3 scripts, both APPLY commands, setup observer and joint RPC/WOW test synchronization. No ABI change. |
+| Files And ABI Surface | L3 scripts, the fixed proof fixture DOS entries and WOW test scheduling. No ABI change. |
 | Applicable Rules | Execution, architecture, coding, documentation and source policy. |
 | Verification | Validate changed L3 paths then L0–L3 together. Four topological slots, isolated desktops. |
 | Expected Markers | Both NTDOS installations, script contracts, WIN.CMD sessions and input receipts. |

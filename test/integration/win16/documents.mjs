@@ -64,7 +64,7 @@ export async function documents({stage, bin, observer, out, tool, profile}) {
     const env = { ...process.env, MVDM_WOW_WINDOW_TRACE_PATH: trace,
         PATH: bin + ';' + path.join(process.env.SystemRoot, 'System32') };
     delete env.MVDM_OBSERVER_PRIVATE_DESKTOP;
-    const assembly = ['DIRP', 'GDIPROBE', 'DCPROBE', 'PDCANCEL', 'PDGPROBE', 'DLGPROBE'];
+    const assembly = ['DIRP', 'GDIPROBE', 'DCPROBE', 'PDCANCEL', 'PDGPROBE'];
     const app = name => path.join(testMedia('WIN31'), name + '.EXE');
     assert.equal(hashFile(app('CALC')), guestMedia.test_files.find(row => row.path === 'WIN31/CALC.EXE').sha256.toUpperCase());
     // The profile is resolved under GetWindowsDirectory. Its groups and
@@ -105,7 +105,7 @@ export async function documents({stage, bin, observer, out, tool, profile}) {
         { env, inheritedDesktop: true, target: app('CALC'), timeout: 180000 }, async ({ worker, desktop, launcherExited }) => {
         await menu(worker, 'calc', desktop, true);
         let dialogTrace;
-        for (const stem of ['PROGMAN', ...assembly, 'NOTEPAD']) {
+        async function exercise(stem) {
             const begin = performance.now();
             const offset = stem === 'DLGPROBE' ? fs.statSync(trace).size : undefined;
             const interactive = stem === 'NOTEPAD' || stem === 'PROGMAN';
@@ -129,16 +129,20 @@ export async function documents({stage, bin, observer, out, tool, profile}) {
                     await Promise.allSettled([job]);
                 }
             } else {
-                const execute = async () => {
-                    const launch = await runOwned(launcher, args, options);
-                    assert.equal(launch.exit, 0, stem + ' ' + launch.stderr);
-                };
-                if (stem === 'PDCANCEL') await sharedIdle({cwd: stage, bin, env, session: {worker}}, execute);
-                else await execute();
+                const launch = await runOwned(launcher, args, options);
+                assert.equal(launch.exit, 0, stem + ' ' + launch.stderr);
             }
             if (offset !== undefined) dialogTrace = fs.readFileSync(trace).subarray(offset).toString();
             console.log(stem, 'ms', Math.round(performance.now() - begin));
         }
+        await exercise('PROGMAN');
+        // The directory, DC and printer probes share the registrar's
+        // observation interval. Run one at a time on the same worker.
+        await sharedIdle({cwd: stage, bin, env, session: {worker}}, async () => {
+            for (const stem of assembly) await exercise(stem);
+        });
+        await exercise('DLGPROBE');
+        await exercise('NOTEPAD');
         await menu(worker, 'calc-arithmetic', desktop);
         await launcherExited();
         checkDocuments(file, path.dirname(bin), dialogTrace, worker);

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
+import { inventory } from '../tools/setup/media-inventory.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
-import { createGuestInstall, freshGuestProbePath, removeGuestProbeCopy } from '../prepare-guest-probe-copy.mjs';
 import { fixtureOptions, freshEvidence, hashFile as hash, repo, runOwned } from '../../support/fixture-process.mjs';
 
 const { Version = '101', ToolRoot, BuildRoot } = fixtureOptions(['BuildRoot'], ['ToolRoot', 'Version']);
@@ -19,8 +19,10 @@ function requireFiles(root, files) {
     for (const name of files) assert(fs.statSync(path.join(root, name)).isFile(), 'Missing file: ' + name);
 }
 function checkHelpers(patch) {
-    assert.deepEqual(fs.readdirSync(patch, { withFileTypes: true }).filter(entry => entry.isFile())
-        .map(entry => entry.name.toUpperCase()).sort(), ['BEFORE.TXT', ...helpers]);
+    assert.deepEqual(fs.readdirSync(patch, { withFileTypes: true }).map(entry => {
+        assert(entry.isFile(), entry.name);
+        return entry.name.toUpperCase();
+    }).sort(), ['BEFORE.TXT', ...helpers]);
     assert.equal(read(path.join(patch, 'BEFORE.TXT')), 'preexisting owner');
 }
 async function run(label, file, args, { env, expected = 0, verbatim = false } = {}) {
@@ -54,15 +56,6 @@ async function viewPif(guestPatch, label, file, row) {
         'AUTOEXEC=' + path.join(guestPatch, 'AUTOEXEC.NT')]) assert(lines.includes(expected), expected);
     return bytes;
 }
-function media(name) {
-    const directory = path.join(out, name);
-    fs.mkdirSync(directory);
-    const inputs = Version === '101' ? ['SETUP.LBL', 'DISK1', 'DISK2', 'DISK3', 'DISK4', 'DISK5'] : ['SETUP.INF'];
-    for (const file of [...inputs, 'SETUP.EXE', 'KERNEL.EXE', 'USER.EXE', 'GDI.EXE', 'MOUSE.DRV']) {
-        fs.writeFileSync(path.join(directory, file), file, 'ascii');
-    }
-    return directory;
-}
 function patchMedia(label, command, source, expected = 0) {
     return batch(label, path.join(tool, command + '.CMD'), source + '\r\n\r\n\r\n', expected);
 }
@@ -82,7 +75,7 @@ async function setup(label, source, install, expected) {
         ' echo SETVER-CONFIGURED>' + quote(path.join(install, 'setver-command.txt')),
         ' exit /b 0',
         ')',
-        'copy /b "%~1" ' + quote(setupPif) + ' >nul || exit /b 91',
+        ...(label === 'setup' ? ['copy /b "%~1" ' + quote(setupPif) + ' >nul || exit /b 91'] : []),
         'copy /b "%~dp1CONFIG.NT" ' + quote(profile) + ' >nul || exit /b 93',
         'if not "' + expected + '"=="0" exit /b ' + expected,
         'mkdir ' + quote(install) + ' >nul 2>nul',
@@ -107,18 +100,16 @@ function assertConfig(file, dosonly, realMode = false) {
 }
 
 for (const name of ['PIF.EXE', 'HASH.EXE', 'MOUSE.DRV', 'SETVER.EXE']) assert(!exists(path.join(tool, name)), 'Duplicated ' + name);
-const source = media('m');
+const source = path.join(path.dirname(out), 'm');
 const patch = path.join(source, 'PATCH');
 fs.mkdirSync(patch);
 fs.writeFileSync(path.join(patch, 'BEFORE.TXT'), 'preexisting owner');
-async function withInstall(use) {
-    const install = freshGuestProbePath(Version);
-    try {
-        createGuestInstall(install, out, source);
-        await use(install);
-    } finally {
-        removeGuestProbeCopy(install, out, source);
-    }
+// Synthetic installs never launch a guest. The version lease owns these
+// private directories and preserves all three together on failure.
+function installDirectory(name) {
+    const dir = path.join(out, name);
+    fs.mkdirSync(dir);
+    return dir;
 }
 const mouse = path.join(source, 'MOUSE.DRV');
 const adapter = hash(path.join(release, 'PEHOOK16.EXE'));
@@ -128,14 +119,17 @@ assert(applied.includes('Replace: MOUSE.DRV => ' + source));
 for (const helper of ['SETUP.CMD', 'SETVER.EXE', 'PIF.EXE', 'HASH.EXE']) assert(applied.includes('New: ' + helper + ' => ' + patch));
 checkHelpers(patch);
 assert.equal(hash(mouse + '.BAK'), prior);
-for (const name of ['configure-launch.ps1', 'run-setup.ps1', 'win.cmd.template', 'WIN31-TEMPLATE.PIF', 'addon-files.json',
-    'TEMP', 'MOUSE.DRV', 'README.TXT']) assert(!exists(path.join(patch, name)), 'Unexpected media file: ' + name);
+// Repeat on media with a pre-existing owner file. Include the original backup.
+const firstPatch = inventory(source);
+await patchMedia('repeat-apply', 'APPLY', source);
+assert.deepEqual(inventory(source), firstPatch);
 // A failed installation must leave the same media usable for a new one.
-await withInstall(install => setup('failure-setup', source, install, 37));
+await setup('failure-setup', source, installDirectory('f'), 37);
 for (const name of ['TEMP', 'setup-result.txt', 'CONFIG.NT', 'AUTOEXEC.NT', 'SETUP.PIF'])
     assert(!exists(path.join(patch, name)), name);
 const rootProfiles = ['CONFIG.NT', 'AUTOEXEC.NT', 'WIN.PIF', 'SETUP.PIF'];
-await withInstall(async install => {
+{
+    const install = installDirectory('i');
     await setup('setup', source, install, 0);
     requireFiles(install, ['setver-command.txt', 'PEHOST.PIF', 'PEHOOK16.EXE']);
     function checkLayout() {
@@ -144,7 +138,6 @@ await withInstall(async install => {
         assert.deepEqual(fs.readdirSync(guestPatch).filter(name => /\.pif$/i.test(name)), ['WIN.PIF']);
     }
     assert.match(read(path.join(install, 'WIN.INI')), /^run\s*=\s*PEHOOK16\.EXE\s*$/im);
-    assert(!exists(path.join(patch, 'TEMP')));
     checkHelpers(patch);
     const guestPatch = path.join(install, 'PATCH');
     requireFiles(guestPatch, ['WIN.PIF', 'CONFIG.NT', 'AUTOEXEC.NT', 'WIN.CMD', 'PIF.EXE', 'SETVER.EXE']);
@@ -184,16 +177,16 @@ await withInstall(async install => {
         checkLayout();
         assert(!exists(path.join(guestPatch, 'WINCFG')));
     }
-    const beforeInvalid = hash(chosenPif);
     await batch('launch-invalid', launcher, '9\r\n', 4, launchEnv);
-    assert.equal(hash(chosenPif), beforeInvalid);
-});
+    assert.deepEqual(fs.readFileSync(chosenPif), winProfile);
+}
 
-await withInstall(async custom => {
+{
+    const custom = installDirectory('u');
     for (const name of rootProfiles) fs.writeFileSync(path.join(custom, name), 'owner ' + name);
     await setup('custom-profiles', source, custom, 0);
     for (const name of rootProfiles) assert.equal(read(path.join(custom, name)), 'owner ' + name);
-});
+}
 
 fs.writeFileSync(path.join(patch, 'KEEP.TXT'), 'owner content');
 fs.mkdirSync(path.join(patch, 'TEMP'));
@@ -210,10 +203,9 @@ await patchMedia('repeat-unapply', 'UNAPPLY', source, 2);
 assert.equal(hash(mouse), prior);
 assert.equal(read(path.join(patch, 'TEMP/KEEP.TXT')), 'nested owner');
 assert.equal(read(path.join(patch, 'BEFORE.TXT')), 'preexisting owner');
-const conflict = media('c');
-const conflictMouse = path.join(conflict, 'MOUSE.DRV');
-fs.writeFileSync(conflictMouse + '.BAK', 'unrecognised backup');
-const beforeConflict = hash(conflictMouse);
-await patchMedia('conflict', 'APPLY', conflict, 5);
-assert.equal(hash(conflictMouse), beforeConflict);
+fs.writeFileSync(mouse + '.BAK', 'unrecognised backup', {flag: 'wx'});
+await patchMedia('conflict', 'APPLY', source, 5);
+assert.equal(hash(mouse), prior);
+assert.equal(read(mouse + '.BAK'), 'unrecognised backup');
+assert.equal(read(path.join(patch, 'BEFORE.TXT')), 'preexisting owner');
 console.log('PASS Win' + display + ' APPLY, SETUP, launch selection, and original mouse restoration');

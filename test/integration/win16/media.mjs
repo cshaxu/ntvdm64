@@ -108,7 +108,7 @@ function checkTimer(result, mode, bin) {
 }
 
 export async function media(context) {
-    const {stage, bin} = context;
+    const {stage, bin, run} = context;
     const work = path.join(stage, 'tests');
     fs.mkdirSync(work, { recursive: true });
     copy(path.join(path.dirname(bin), 'system/MMSYSTEM.DLL'), path.join(work, 'MMSYSTEM.DLL'));
@@ -118,6 +118,14 @@ export async function media(context) {
     // Verify ordinary and modal USER timers after the audio capture closes.
     await context.application(bin, work, guestPayload(work, win16Image('TMRPROBE.EXE')), 'user');
     checkTimer(fs.readFileSync(path.join(work, 'TMRPROBE.BIN')), 'user', bin);
+    // Exercise load-only drivers after playback and USER timers in the same media session.
+    for (const mode of ['mciole', 'olesvr']) {
+        const {file} = await run(mode, {
+            'MMTPROB.EXE': win16Image('MMTPROB-' + mode + '.EXE'),
+            'MMTPROBE.DLL': win16Image('MMTPROBE.DLL')
+        }, 'MMTPROB.EXE');
+        checkTimer(fs.readFileSync(file('MMTPROB.BIN')), mode, bin);
+    }
 }
 
 // One cooperative WOW VM. The timer task pumps USER messages while the
@@ -148,13 +156,5 @@ export async function timedControls(context, controls) {
         checkRetirement(records, receipt.readUInt16LE(288), worker);
     } finally {
         await Promise.allSettled([timer]);
-    }
-    // LOAD_ONLY variants share the clock's NE module name. Wait for its retirement.
-    for (const mode of ['mciole', 'olesvr']) {
-        const {file} = await run(mode, {
-            'MMTPROB.EXE': win16Image('MMTPROB-' + mode + '.EXE'),
-            'MMTPROBE.DLL': win16Image('MMTPROBE.DLL')
-        }, 'MMTPROB.EXE');
-        checkTimer(fs.readFileSync(file('MMTPROB.BIN')), mode, bin);
     }
 }

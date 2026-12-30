@@ -27,7 +27,8 @@ Only .ccache and .ninja persist in build. Never write test output to source inst
 | S18 | Closed P36. L0 active ≤10 s. [Evidence](../evidence/t519-s18.md). |
 | S19 | Closed P5. [L1 workflow cost](../evidence/t519-s19.md). Run all user journeys and validate seven infrastructure contracts by input. Cold and hot ≤10 s active, retaining L0. |
 | S20 | Closed [P22](../evidence/t519-s20.md). L0–L2 jointly qualified at 10 s active each. |
-| S21 | [P1 L3 audit](../evidence/t519-s21.md). Investigate 10 s active with both original installations and all existing coverage. |
+| S21 | [P8 L3 audit](../evidence/t519-s21.md). Both installations verified. Carry timing misses into S22. |
+| S22 | Reconcile L0–L3 responsibility, session sharing and assertion ownership. Report cold and hot timings, advisory for this packet only. |
 
 Count each entire command including common preparation and cleanup. Preserve
 the prior tiers at each step. The final measurement uses a single graph with

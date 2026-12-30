@@ -38,7 +38,7 @@ export const inputs = {
 for (const arch of ['x86', 'x64']) {
     const dir = 'host/' + arch + '/';
     inputs[dir + 'PROOF.EXE'] = ['pe-return.c', arch, '/MT', '/W4', '/WX', '/O2',
-        '/link', '/subsystem:windows', '/entry:mainCRTStartup'];
+        '/link', '/subsystem:windows', '/entry:mainCRTStartup', '/stub:receipt.exe'];
     inputs[dir + 'application-search-identity.exe'] = ['application_search_identity_probe.c',arch,
         '/MT','/link','/subsystem:windows','/entry:wWinMainCRTStartup'];
     inputs[dir + 'native-vt-producer.exe'] = ['native_vt_producer.c', arch, '/MT', '/O2', '/W4',
@@ -63,6 +63,9 @@ export function refreshNative(name) {
         (name === 'host/LFNCMP95.EXE' ? ' && editbin /nologo /subsystem:windows,4.0 ' + image :
             (flags.includes('/link') ? '' : ' /link') + ' /manifest:embed');
     try {
+        if (flags.includes('/stub:receipt.exe'))
+            execFileSync('nasm', ['-f','bin', '-DMARK=' + (arch === 'x86' ? 88 : 89),
+                '-o','receipt.exe',path.join(import.meta.dirname,'pe-return.asm')], {cwd, windowsHide:true});
         execFileSync(process.env.ComSpec, ['/d', '/v:off', '/s', '/c', '"' + command + '"'], {
             cwd, windowsHide: true, windowsVerbatimArguments: true, stdio: 'inherit',
             env: {...process.env, TMP: temp, TEMP: temp, TMPDIR: temp, VSCMD_SKIP_SENDTELEMETRY:'1'}

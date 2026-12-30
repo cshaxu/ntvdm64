@@ -40,10 +40,12 @@ function prepareProfile(win) {
         execFileSync(path.join(release,'PIF.EXE'),['create',name,'--title',program,'--program',at(program),
             '--directory',win,'--arguments','','--config',config,'--autoexec',auto,'--close-on-exit']);
     }
-    return {win,receipt,receipt64,marker,config};
+    const dos=at('DOS.OK');
+    fs.writeFileSync(dos,'',{flag:'wx'});
+    return {win,receipt,receipt64,marker,config,dos};
 }
 
-function verifyExit({receipt,receipt64,marker,config},report,deny,start,readyMs,records) {
+function verifyExit({receipt,receipt64,marker,config,dos},report,deny,start,readyMs,records) {
     assert(fs.readFileSync(config,'latin1').includes(path.join(path.dirname(config),'SETVER.EXE')));
     assert.equal(/^dosonly\b/im.test(fs.readFileSync(config,'latin1')),deny);
     const status=fs.readFileSync(report,'utf8');
@@ -54,6 +56,7 @@ function verifyExit({receipt,receipt64,marker,config},report,deny,start,readyMs,
         if (deny) assert(!fs.existsSync(file));
         else assert.equal(fs.readFileSync(file,'ascii'),proof);
     }
+    assert.equal(fs.readFileSync(dos,'ascii'),deny?'XXY':'');
     const init = fs.statSync(marker).mtimeMs;
     assert(start<=init && init<=Date.now());
     if (process.env.NTVDM_TRACE_ENTRY) {
@@ -84,14 +87,18 @@ async function exercise(frontendPid,bin,deny,profile) {
         throw Error(label);
     }
     try {
+        // WIN.CMD creates its private desktop before the frontend. Do not
+        // inspect the process tree while the script is still configuring it.
+        const initial=report+'.initial-console.txt';
+        await until('Missing dedicated Windows desktop',()=>{
+            if (!fs.existsSync(initial)) return false;
+            desktop=fs.readFileSync(initial,'utf8').match(/^launch-desktop=.*?(NTVDMConsoleTest-\d+) dedicated=1 /m)?.[1];
+            return desktop;
+        });
         await until('NTCON missing',async ()=>{
             pid=await frontendPid();
             return pid!=='0';
         });
-        // WIN.CMD starts the observer indirectly. Use its recorded private desktop.
-        const initial=fs.readFileSync(report+'.initial-console.txt','utf8');
-        desktop=initial.match(/^launch-desktop=.*?(NTVDMConsoleTest-\d+) dedicated=1 /m)?.[1];
-        assert(desktop,'Expected a dedicated private Windows desktop');
         probes.surface++;
         probes.probe++;
         const {commands,records}=await withWindowInput(tools,pid,desktop,input=>
@@ -102,7 +109,10 @@ async function exercise(frontendPid,bin,deny,profile) {
         // INIT is written by the NE application before exit. A failed exit
         // must still abort promptly if the application was never started.
         await until('NE exit probe missing',()=>fs.existsSync(profile.marker));
-        assert.equal((await task).exit,0);
+        const result=await task;
+        assert.equal(result.exit,0);
+        if (process.env.NTVDM_TRACE_ENTRY)
+            console.log(Version,Mode,'serial ignored',result.stderr.match(/test-serial-ignore/g)?.length ?? 0,'session ms',Date.now()-start);
         verifyExit(profile,report,deny,start,readyMs,records);
     } finally {
         if(!done) stop.abort();
@@ -119,11 +129,11 @@ await withPhysicalRuntimeStage(source, observer, async (stage,bin,retire,_,front
     if (deny) fs.renameSync(copy,win);
     else {
         const start=Date.now();
-        probes.console=await installEarlyWindows(Version,stage,bin,observer,logs,win);
+        probes.console=await installEarlyWindows(Version,stage,bin,observer,logs,win,WorkRoot);
         await retire(true);
         // Split only this installation. WIN.CMD regenerates its own absolute paths.
         fs.cpSync(win,copy,{recursive:true,force:false,errorOnExist:true});
-        console.log('deny-ready');
+        console.log('installed');
         probes.prepareAndInstallMs=Date.now()-start;
         if (process.env.NTVDM_TRACE_ENTRY) console.log(Version,'install ms',probes.prepareAndInstallMs);
     }

@@ -128,13 +128,13 @@ export async function recoverDesktop({cwd, bin, observer, tool, out, env, instan
         assert(!fs.existsSync(ready));
         fs.writeFileSync(path.join(cwd, 'PEER.BAT'), '@echo READY>PEER.OK\r\n@pause\r\n', {flag: 'wx'});
         const dos = launch('dos', [path.join(bin, 'COMMAND.COM'), '/c', 'PEER.BAT']);
-        const deadline = performance.now() + 12000;
-        while (!dos.ended && !fs.existsSync(ready) && performance.now() < deadline) await delay(35);
-        assert(fs.existsSync(ready), 'DOS peer did not reach the batch');
         const {rows, row} = await projected(dos, r => r.category === 2 && r.kind === 0 && r.depth === 1);
         const root = rows.find(r => r.category === 1 && r.key === row.parent);
         assert(root && root.actions);
         const codes = await withPins([{pid: root.pid, image: image('ntcon')}, {pid: row.pid, image: image('ntvdm')}], async () => {
+            // Pin the registered processes while the guest runs its batch.
+            const deadline = performance.now() + 12000;
+            while (!dos.ended && !fs.existsSync(ready) && performance.now() < deadline) await delay(15);
             assert.equal(fs.readFileSync(ready, 'ascii').trim(), 'READY');
             assert.match(await manage(instance, '--close-node', [1, root.pid]), /accepted selected live node close/);
         });
@@ -159,15 +159,19 @@ export async function recoverDesktop({cwd, bin, observer, tool, out, env, instan
     try {
         const wow = launch('wow', mine, true);
         const initial = await tree(wow, false);
+        // Reuse the peer slot as soon as the DOS root has actually exited.
+        // Discovering the native subtree requires neither the board nor the survivor.
+        async function replacePeer() {
+            const closedRoot = await closeDosPeer();
+            const native = launch('native', [system('cmd'), '/d', '/c', 'ping -n 30 127.0.0.1 >nul']);
+            return {closedRoot, native, live: await tree(wow, true)};
+        }
         const ready = await Promise.allSettled([
-            closeDosPeer(), drive(wow, initial.worker, false), primaryWorker
+            replacePeer(), drive(wow, initial.worker, false), primaryWorker
         ]);
         for (const step of ready) if (step.status === 'rejected') throw step.reason;
-        const [{value: closedRoot}, , {value: survivorPid}] = ready;
+        const [{value: {closedRoot, native, live}}, , {value: survivorPid}] = ready;
         assert.notEqual(initial.worker.pid, survivorPid);
-        // The finite child is only a live descendant. Never wait for its natural timeout.
-        const native = launch('native', [system('cmd'), '/d', '/c', 'ping -n 30 127.0.0.1 >nul']);
-        const live = await tree(wow, true);
         assert.deepEqual(live.worker, initial.worker);
         assert.deepEqual(live.service, initial.service);
         // The two disjoint services must each see only their own live rows.

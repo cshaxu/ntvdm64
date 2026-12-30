@@ -62,7 +62,7 @@ export async function runScript(bin,observer,report,cwd,signal,{setup,answer}) {
     }
 }
 
-export async function installEarlyWindows(version,stage,bin,observer,logs,win) {
+export async function installEarlyWindows(version,stage,bin,observer,logs,win,workRoot) {
     const media=path.join(stage,'EWIN'+version);
     let last=performance.now();
     function mark(stage) {
@@ -70,7 +70,7 @@ export async function installEarlyWindows(version,stage,bin,observer,logs,win) {
         if (process.env.NTVDM_TRACE_ENTRY) console.log(version,stage,'ms',Math.round(now-last));
         last=now;
     }
-    const restore=prepareEarlyMedia(version,media);
+    const restore=prepareEarlyMedia(version,media,workRoot);
     mark('media');
     const report=path.join(logs,'setup');
     const stop=new AbortController();
@@ -80,13 +80,13 @@ export async function installEarlyWindows(version,stage,bin,observer,logs,win) {
     try {
         let pid;
         while(!done && !pid) {
-            await delay(50);
             // The observer creates the receipt exclusively before publishing its PID.
             try {
                 pid=fs.readFileSync(report+'.install','utf8').match(/^pid=(\d+)/m)?.[1];
             } catch (error) {
                 if (error.code!=='ENOENT' && error.code!=='EBUSY') throw error;
             }
+            if (!pid) await delay(25);
         }
         assert(pid,'Setup launcher did not start');
         mark('setup launch');
@@ -103,6 +103,13 @@ export async function installEarlyWindows(version,stage,bin,observer,logs,win) {
             }
         }
         verifyInstall(report,version,win,await task);
+        if (process.env.NTVDM_TRACE_ENTRY) {
+            const installed=fs.statSync(report+'.install');
+            const versioned=fs.statSync(report+'.setver');
+            console.log(version,'observer ms',Math.round(installed.mtimeMs-installed.birthtimeMs),
+                'SETVER ms',Math.round(versioned.mtimeMs-versioned.birthtimeMs),
+                'post ms',Math.round(Date.now()-versioned.mtimeMs));
+        }
         mark('finish and setver');
         restore();
         fs.rmSync(media,{recursive:true});
