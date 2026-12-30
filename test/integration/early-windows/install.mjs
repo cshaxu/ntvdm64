@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import {setTimeout as delay} from 'node:timers/promises';
-import { repo, runOwned } from '../../support/fixture-process.mjs';
+import { setupDialog } from '../observation/console.mjs';
+import { runOwned } from '../../support/fixture-process.mjs';
 import {prepareEarlyMedia} from './media.mjs';
 
 function dialogue(version,win) {
@@ -64,7 +65,6 @@ export async function runScript(bin,observer,report,cwd,signal,{setup,answer}) {
 export async function installEarlyWindows(version,stage,bin,observer,logs,win) {
     const media=path.join(stage,'EWIN'+version);
     const restore=prepareEarlyMedia(version,media);
-    const snapshot=path.join(repo, 'assets/test/host/console-live-snapshot.exe');
     const report=path.join(logs,'setup');
     const stop=new AbortController();
     let done=false;
@@ -82,14 +82,9 @@ export async function installEarlyWindows(version,stage,bin,observer,logs,win) {
             }
         }
         assert(pid,'Setup launcher did not start');
-        const actions=report+'.actions';
         let launches=0;
-        const capture={};
-        const driver=await runOwned(snapshot,[pid,actions,'setup-dialog',...dialogue(version,win).flat()],{
-            capture,timeout:90000,onSpawn:()=>launches++
-        });
-        assert.equal(driver.exit,0,capture.stdout+capture.stderr);
-        if(version==='203') assert.match(fs.readFileSync(actions,'latin1'),
+        const actions=await setupDialog(pid,dialogue(version,win),()=>launches++);
+        if(version==='203') assert.match(actions,
             /No Change\s+IBM \(or 100% compatible\) VGA \(Video Graphics Array\)\s+US keyboard\s+Microsoft Mouse \(Bus or Serial\)/);
         verifyInstall(report,version,win,await task);
         restore();

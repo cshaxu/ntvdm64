@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
+import { withConsole } from '../observation/console.mjs';
 import { execFileSync, ownedDesktop } from '../../support/integration-process.mjs';
 import { setTimeout as delay } from 'node:timers/promises';
 import { fixtureOptions, hashFile, repo, runOwned, withEvidence, writeJson } from '../../support/fixture-process.mjs';
@@ -102,10 +103,8 @@ await withEvidence('win9x',RunRoot,async logs=>{
             env:{...process.env,...ownedDesktop,
                 MVDM_OBSERVER_SERIAL_NTVDM:path.join(bin,'ntvdm.exe')}
         }).finally(()=>done=true);
-        const call=(exe,args)=>execFileSync(exe==='console-live-snapshot' ?
-            path.join(repo,'assets/test/host/console-live-snapshot.exe') : path.join(tools,exe+'.exe'),args,
-            {stdio:'pipe',timeout:5000});
-        try {
+        const call=(exe,args)=>execFileSync(path.join(tools,exe+'.exe'),args,{stdio:'pipe',timeout:5000});
+        async function drive(io) {
             while (!done) {
                 await delay(1000);
                 if (done) break;
@@ -132,22 +131,18 @@ await withEvidence('win9x',RunRoot,async logs=>{
                     return;
                 }
                 // The original installer alternates between text and graphics.
-                const screen=path.join(logs,'setup.screen');
-                let text='';
-                try {
-                    call('console-live-snapshot',[pid,screen]);
-                    text=fs.readFileSync(screen,'utf8').replace(/^\d+\|/gm,'').trim();
-                } catch {}
+                if(Installed || step===3)continue;
+                const text=await io.screen(pid,{optional:true});
                 if (step===0 && /MS-DOS Version (5\.00|6\.22)/i.test(text) && text.endsWith('C:\\>')) {
-                    call('console-live-snapshot',[pid,screen,'setup-keys','cd \\kit\r']);
+                    await io.send(pid,'cd \\kit\r');
                     step++;
                 } else if (step===1 && text.toUpperCase().endsWith('C:\\KIT>')) {
                     const command=['setup',SetupArgs,AnswerFile?'C:\\ANSWER.INF':''].filter(Boolean).join(' ');
-                    call('console-live-snapshot',[pid,screen,'setup-keys',command+'\r']);
+                    await io.send(pid,command+'\r');
                     step++;
                 }
                 if (step===2 && !Installed && text.endsWith('To continue, press ENTER. To quit Setup, press ESC.')) {
-                    call('console-live-snapshot',[pid,screen,'setup-keys','\r']);
+                    await io.send(pid,'\r');
                     step++;
                 }
             }
@@ -169,6 +164,10 @@ await withEvidence('win9x',RunRoot,async logs=>{
             assert(step>=2);
             fs.cpSync(c,path.join(logs,'installed'),{recursive:true,preserveTimestamps:true});
             console.log('PASS Setup restart');
+        }
+        try {
+            if (Installed) await drive();
+            else await withConsole(drive);
         } finally {
             if(!done)stop.abort();
             await task.catch(()=>{});

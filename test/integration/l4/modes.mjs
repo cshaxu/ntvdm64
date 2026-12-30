@@ -182,20 +182,20 @@ export async function modes({ c, logs, boot, version, mode, addon, chain=false }
     }
     await boot('desktop', async ui => {
         checkpoint('DOS prompt');
-        ui.send('run.bat\r');
+        await ui.send('run.bat\r');
         if (paired || profiles) {
             await runCheck(ui, version, profiles);
             checkpoint('mini File Run');
             const modeName = paired ? 'REAL' : 'MINI';
             const marker = modeName + '-EXIT';
             const groups = disk(modeName + '.INI');
-            await ui.until(marker, () => fs.existsSync(groups) && ui.screen().includes(marker));
+            await ui.until(marker, async () => fs.existsSync(groups) && (await ui.screen()).includes(marker));
             checkpoint('mini return');
             if (profiles) {
                 // Keep the same Window across the four subsequent boots.
                 await ui.selectWindow(frame => frame.includes(marker));
                 await ui.tap(28, 131073);
-            } else ui.send('\r');
+            } else await ui.send('\r');
         }
         await runCheck(ui, version);
         checkpoint('installed File Run');

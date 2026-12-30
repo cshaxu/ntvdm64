@@ -1107,8 +1107,7 @@ if(argc!=4 && (argc!=5 || (strcmp(argv[4],"--s38-window-reentry") && strcmp(argv
                 STARTUPINFOA start={sizeof(start)};PROCESS_INFORMATION helper={0};
                 char line[3*MAX_PATH];
                 if(WaitForSingleObject(host_resize_seen,7000)!=WAIT_OBJECT_0)return 76;
-                snprintf(line,sizeof(line),"\"%s\" %lu \"%s.margin.txt\" vt-scroll-region-28",
-                    probe,pi.dwProcessId,argv[3]);
+                snprintf(line,sizeof(line),"\"%s\" %lu vt-scroll-region-28",probe,pi.dwProcessId);
                 if(!CreateProcessA(NULL,line,NULL,NULL,FALSE,CREATE_NO_WINDOW,NULL,NULL,&start,&helper))
                     return 77;
                 if(WaitForSingleObject(helper.hProcess,5000)!=WAIT_OBJECT_0 ||
@@ -1135,8 +1134,7 @@ if(argc!=4 && (argc!=5 || (strcmp(argv[4],"--s38-window-reentry") && strcmp(argv
             if(GetEnvironmentVariableA("MVDM_TEST_S34_BUFFER_TOGGLE",probe,sizeof(probe))) {
                 STARTUPINFOA start={sizeof(start)};PROCESS_INFORMATION helper={0};
                 char line[3*MAX_PATH];
-                snprintf(line,sizeof(line),"\"%s\" %lu \"%s.toggle.txt\" buffer-toggle",
-                    probe,pi.dwProcessId,argv[3]);
+                snprintf(line,sizeof(line),"\"%s\" %lu buffer-toggle",probe,pi.dwProcessId);
                 if(!CreateProcessA(NULL,line,NULL,NULL,FALSE,CREATE_NO_WINDOW,NULL,NULL,&start,&helper))
                     return 74;
                 if(WaitForSingleObject(helper.hProcess,5000)!=WAIT_OBJECT_0 ||

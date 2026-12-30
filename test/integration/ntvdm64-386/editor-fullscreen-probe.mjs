@@ -4,7 +4,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { performance } from 'node:perf_hooks';
 import { setTimeout as delay } from 'node:timers/promises';
-import { repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
+import { withConsole } from '../observation/console.mjs';
+import { runOwned, writeJson } from '../../support/fixture-process.mjs';
 import { processCommandRowsForImage, stageProcessRows } from '../observation/pinned-test-process.mjs';
 
 const enter=131073, escape=196609, ctrl=196612, alt=196613;
@@ -54,8 +55,10 @@ export async function verifyEditorFullscreen({ probeRoot, frontend, desktop, pre
             const frame=await captureSurface(camera,frontend,desktop);
             if(frame.length)console.error('Fullscreen surface',surfaceHash(frame));
         }
-        const snapshot=path.join(repo,'assets/test/host/console-live-snapshot.exe');
-        if(fs.existsSync(snapshot))await invoke(snapshot,[frontend,base+'-console.txt'],base+'-console-live-snapshot.exe.stdout');
+        await withConsole(async io=>{
+            const text=await io.screen(frontend,{optional:true});
+            if(text) console.error('Fullscreen Console tail',text.slice(-200));
+        });
         const names=stageProcessRows(binary).filter(row=>path.dirname(row.image).toLowerCase()===binary.toLowerCase())
             .map(row=>row.image);
         const rows=[...new Set(names)].flatMap(processCommandRowsForImage);

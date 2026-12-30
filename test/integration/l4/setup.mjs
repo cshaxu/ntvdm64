@@ -40,7 +40,7 @@ async function classic(ui) {
     await panel('finish',signature(155,130,190,19,576),[tab]);
     await ui.tap(...space);
     await ui.command('C:\\WINDOWS>','type progman.ini');
-    await ui.until('groups',()=>/type progman\.ini[\s\S]*C:\\WINDOWS>$/i.test(ui.screen()));
+    await ui.until('groups',async ()=>/type progman\.ini[\s\S]*C:\\WINDOWS>$/i.test(await ui.screen()));
 }
 
 async function enhanced(ui,zh) {
@@ -77,7 +77,7 @@ async function enhanced(ui,zh) {
 
 async function setup(ui,version) {
     const zh=version==='32';
-    ui.send('cd kit\r');
+    await ui.send('cd kit\r');
     await ui.command('C:\\KIT>','setup');
     await ui.command(/Welcome to Setup[\s\S]*ENTER=Continue/i,'');
     if(version==='30'){
@@ -85,25 +85,25 @@ async function setup(ui,version) {
         await ui.command(/Video Seven VGA with 512K[\s\S]*Microsoft, or IBM PS\/2[\s\S]*No Changes:[\s\S]*ENTER=Continue/,'');
         await classic(ui);
     } else {
-        await ui.until('custom setup',()=>/Express Setup/i.test(ui.screen()));
-        ui.send('c');
+        await ui.until('custom setup',async ()=>/Express Setup/i.test(await ui.screen()));
+        await ui.send('c');
         let target;
-        await ui.until('folder',()=>{
-            const text=ui.screen();
+        await ui.until('folder',async ()=>{
+            const text=await ui.screen();
             target=/^[ \t]*([A-Z]:\\[^\r\n]+)$/im.exec(text)?.[1]?.trim();
             return target && text.includes('ENTER=Continue');
         });
         if(target.toUpperCase()!=='C:\\WINDOWS'){
-            ui.send('\b'.repeat(target.length)+'c:\\windows');
-            await ui.until('corrected destination',()=>/^[ \t]*C:\\WINDOWS\s*$/im.test(ui.screen()));
+            await ui.send('\b'.repeat(target.length)+'c:\\windows');
+            await ui.until('corrected destination',async ()=>/^[ \t]*C:\\WINDOWS\s*$/im.test(await ui.screen()));
         }
-        ui.send('\r');
-        await ui.until('devices',()=>{
-            const page=ui.screen();
+        await ui.send('\r');
+        await ui.until('devices',async ()=>{
+            const page=await ui.screen();
             return /Video 7 512K, 640x480 256 colors\s+Mouse:\s+Microsoft, or IBM PS\/2[\s\S]*No Changes:/.test(page)
                 && (!zh||/Language:\s+Simplified Chinese/.test(page));
         });
-        ui.send('\r');
+        await ui.send('\r');
         await enhanced(ui,zh);
     }
     await ui.command('C:\\WINDOWS>','c:\\end.com');

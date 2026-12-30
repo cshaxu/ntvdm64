@@ -34,7 +34,7 @@ function fingerprint({release,sourceRuntime,observer},v) {
         'mouse-tools/mouse-hook.dll');
     add(release,...drivers,'HASH.EXE','INI.EXE','SZDD.EXE','VDMBOOT.COM','VDMFAT.DLL');
     add(import.meta.dirname,'image.mjs','guest.mjs','observer.mjs','setup.mjs','../ntvdm64-386/editor-audio.mjs','../boot-media/verify-media.mjs',
-        '../tools/setup/media-inventory.mjs','../observation/surface.mjs','../observation/window-input.mjs','../observation/test-input-event.mjs',
+        '../tools/setup/media-inventory.mjs','../observation/console.mjs','../observation/surface.mjs','../observation/window-input.mjs','../observation/test-input-event.mjs',
         '../observation/runtime-package.mjs','../../support/fixture-process.mjs','../../support/integration-process.mjs');
     return digest([process.version,process.arch,diskHash(sourceRuntime),kernel,...Array.from(sources,f=>[f,hashFile(f)])]);
 }

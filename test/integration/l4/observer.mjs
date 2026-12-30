@@ -1,10 +1,8 @@
 import { withSurface } from '../observation/surface.mjs';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
+import { withConsole } from '../observation/console.mjs';
 import path from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { repo } from '../../support/fixture-process.mjs';
-import { execFileSync } from '../../support/integration-process.mjs';
 import { windowRecords, withWindowInput } from '../observation/window-input.mjs';
 
 const stroke = (scan,key,flags=0) => [scan,key,1,flags,scan,key,0,flags];
@@ -27,11 +25,12 @@ function keyboard(input) {
     return {tap,type,taps:(...pairs)=>keys(...pairs.map(pair=>stroke(...pair)))};
 }
 
-export async function observeWin3({observer,frontendPid,getDesktop,done,phase,logs,action,exercise}) {
+export function observeWin3(context) {
+    return withConsole(io => observeConsole(io, context));
+}
+
+async function observeConsole(io, {observer,frontendPid,getDesktop,done,action,exercise}) {
     const bin = path.dirname(observer);
-    const name = leaf => path.join(logs,leaf);
-    const consoleTool = path.join(repo, 'assets/test/host/console-live-snapshot.exe');
-    const text = name(phase+'.txt.screen');
     let pid;
     async function until(label,condition,limit=30000) {
         const stop = performance.now()+limit;
@@ -41,20 +40,19 @@ export async function observeWin3({observer,frontendPid,getDesktop,done,phase,lo
         }
         throw Error('Guest did not reach '+label);
     }
-    function consoleOp(...args) {
-        execFileSync(consoleTool,[pid,text,...args],{timeout:5000});
-        return fs.readFileSync(text,'utf8').replace(/^\d+\|/gm,'').trim();
-    }
-    const send = value=>consoleOp('setup-keys',value);
-    const command = async (condition,command)=>{
-        await until(String(condition),()=>typeof condition==='string'
-            ? consoleOp().endsWith(condition) : condition.test(consoleOp()));
-        send(command+'\r');
+    const consoleOp = ()=>io.screen(pid);
+    const send = value=>io.send(pid,value);
+    const command = async (condition, command)=>{
+        await until(String(condition),async ()=>{
+            const text=await consoleOp();
+            return typeof condition==='string' ? text.endsWith(condition) : condition.test(text);
+        });
+        await send(command+'\r');
     };
     await until('DOS 6.22 prompt',async ()=>{
         if(!pid || pid==='0') pid=await frontendPid();
         if(pid==='0') return false;
-        const screen=consoleOp('viewport');
+        const screen=await io.screen(pid,{viewport:true});
         if(!screen.endsWith('C:\\>')) return false;
         assert.match(screen,/MS-DOS Version 6\.22/i);
         return true;
@@ -71,19 +69,12 @@ export async function observeWin3({observer,frontendPid,getDesktop,done,phase,lo
                     return status===0 && matches(text);
                 });
             }
-            try {
-                await action({until,send,command,screen:consoleOp,shot,input,selectWindow,...keyboard(input)});
-                if(exercise) await exercise(pid,input,async label=>{
-                    const pixels=await shot();
-                    assert(pixels.length,label);
-                    return pixels;
-                },readFrame);
-            } catch(error) {
-                if(!done()) {
-                    try { consoleOp('viewport'); } catch {}
-                }
-                throw error;
-            }
+            await action({until,send,command,screen:consoleOp,shot,input,selectWindow,...keyboard(input)});
+            if(exercise) await exercise(pid,input,async label=>{
+                const pixels=await shot();
+                assert(pixels.length,label);
+                return pixels;
+            },readFrame);
         }));
     return pid;
 }

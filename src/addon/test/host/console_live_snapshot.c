@@ -4,7 +4,8 @@
 #include <windows.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <stdint.h>
+#include <io.h>
+#include <fcntl.h>
 #include <string.h>
 
 /* Only after the isolated launcher has acquired its dedicated Console. */
@@ -68,72 +69,22 @@ static int setup_dialog(FILE *log, int count, char **steps)
     return 0;
 }
 
-int main(int argc,char **argv)
+// Buffer toggling and margin changes are used by the terminal observer. They only
+// report success through the exit code and never transport a snapshot.
+static int manipulate(const char *action)
 {
-    HANDLE output;
-    CONSOLE_SCREEN_BUFFER_INFO info;
-    DWORD *members=NULL,count=0,read=0;
-    WCHAR *cells=NULL;
-    CHAR_INFO *last_row=NULL;
-    FILE *report=NULL;
-    unsigned long pid;
-    char *end;
-    int result=1;
-    size_t total,row,column;
-    BOOL viewport=argc==4 && !strcmp(argv[3],"viewport");
-    SMALL_RECT area;
-    BOOL dialog=argc>=6 && !(argc%2) && !strcmp(argv[3],"setup-dialog");
-    if(!dialog && !viewport && argc!=3 && !(argc==5 && !strcmp(argv[3],"setup-keys")) && (argc!=4 || (strcmp(argv[3],"refresh-last-row") &&
-        strcmp(argv[3],"invalidate-last-row") && strcmp(argv[3],"marker-last-row") &&
-        strcmp(argv[3],"vt-clear-replay") && strcmp(argv[3],"vt-refresh") &&
-        strcmp(argv[3],"vt-erase-prompt-tail") &&
-        strcmp(argv[3],"vt-scroll-region-28") &&
-        strcmp(argv[3],"vt-resize-28") && strcmp(argv[3],"vt-resize-30") &&
-        strcmp(argv[3],"buffer-toggle"))))return 64;
-    pid=strtoul(argv[1],&end,10);
-    if(!pid || *end)return 64;
-    FreeConsole();
-    if(!AttachConsole((DWORD)pid))return 65;
-    if(dialog) {
-        if(fopen_s(&report,argv[2],"wb"))return 1;
-        result=setup_dialog(report,argc-4,argv+4);
-        fclose(report);
-        return result;
-    }
-    output=CreateFileW(L"CONOUT$",GENERIC_READ|GENERIC_WRITE,FILE_SHARE_READ|FILE_SHARE_WRITE,
+    HANDLE output=CreateFileW(L"CONOUT$",GENERIC_READ|GENERIC_WRITE,FILE_SHARE_READ|FILE_SHARE_WRITE,
         NULL,OPEN_EXISTING,0,NULL);
+    CONSOLE_SCREEN_BUFFER_INFO info;
+    CHAR_INFO *last_row=NULL;
+    int result=1;
+    size_t total,column;
     if(output==INVALID_HANDLE_VALUE)return 66;
     if(!GetConsoleScreenBufferInfo(output,&info) ||
         info.dwSize.X<=0 || info.dwSize.Y<=0)goto done;
-    // Before KVM selects its screen the inherited buffer can include thousands
-    // of scrollback rows. The initial prompt is a visible-screen assertion.
-    area=viewport ? info.srWindow : (SMALL_RECT){0,0,info.dwSize.X-1,info.dwSize.Y-1};
-    total=(size_t)info.dwSize.X*(size_t)(area.Bottom-area.Top+1);
-    if(total>1000000 || total>SIZE_MAX/sizeof(WCHAR))goto done;
-    cells=(WCHAR *)calloc(total,sizeof(*cells));
-    members=(DWORD *)calloc(1024,sizeof(*members));
-    if(!cells || !members)goto done;
-    count=GetConsoleProcessList(members,1024);
-    if(!ReadConsoleOutputCharacterW(output,cells,(DWORD)total,(COORD){0,area.Top},&read) ||
-        read!=total)goto done;
-    if(fopen_s(&report,argv[2],"wb") || !report)goto done;
-    fprintf(report,"buffer=%d,%d window=%d,%d,%d,%d cursor=%d,%d members=%lu console-window-visible=%d\n",
-        info.dwSize.X,info.dwSize.Y,info.srWindow.Left,info.srWindow.Top,
-        info.srWindow.Right,info.srWindow.Bottom,info.dwCursorPosition.X,
-        info.dwCursorPosition.Y,(unsigned long)count,
-        IsWindowVisible(GetConsoleWindow())!=FALSE);
-    for(row=0;row<count && row<1024;++row)
-        fprintf(report,"member=%lu\n",(unsigned long)members[row]);
-    for(row=area.Top;row<=(size_t)area.Bottom;++row) {
-        fprintf(report,"%04zu|",row);
-        for(column=area.Left;column<=(size_t)area.Right;++column) {
-            WCHAR c=cells[(row-area.Top)*(size_t)info.dwSize.X+column];
-            fputc(c>=32 && c<127 ? (int)c : ' ',report);
-        }
-        fputc('\n',report);
-    }
-    if(argc==5 && !type_setup_keys(argv[4]))goto done;
-    if(argc==4 && !strcmp(argv[3],"buffer-toggle")) {
+    total=(size_t)info.dwSize.X*info.dwSize.Y;
+    if(total>1000000)goto done;
+    if(!strcmp(action,"buffer-toggle")) {
         HANDLE temporary=CreateConsoleScreenBuffer(GENERIC_READ|GENERIC_WRITE,
             FILE_SHARE_READ|FILE_SHARE_WRITE,NULL,CONSOLE_TEXTMODE_BUFFER,NULL);
         if(temporary==INVALID_HANDLE_VALUE)goto done;
@@ -144,8 +95,7 @@ int main(int argc,char **argv)
             CloseHandle(temporary);goto done;
         }
         CloseHandle(temporary);
-        fprintf(report,"buffer-toggle=1\n");
-    } else if(argc==4 && !strcmp(argv[3],"vt-scroll-region-28")) {
+    } else if(!strcmp(action,"vt-scroll-region-28")) {
         DWORD mode,written;
         COORD position=info.dwCursorPosition;
         if(!GetConsoleMode(output,&mode) ||
@@ -157,8 +107,7 @@ int main(int argc,char **argv)
         }
         SetConsoleMode(output,mode);
         if(!SetConsoleCursorPosition(output,position))goto done;
-        fprintf(report,"vt-scroll-region-28=1\n");
-    } else if(argc==4 && !strcmp(argv[3],"vt-erase-prompt-tail")) {
+    } else if(!strcmp(action,"vt-erase-prompt-tail")) {
         DWORD mode,written;
         COORD position=info.dwCursorPosition;
         if(!GetConsoleMode(output,&mode) ||
@@ -168,12 +117,11 @@ int main(int argc,char **argv)
         }
         SetConsoleMode(output,mode);
         if(!SetConsoleCursorPosition(output,position))goto done;
-        fprintf(report,"vt-erase-prompt-tail=1\n");
-    } else if(argc==4 && (!strcmp(argv[3],"vt-refresh") ||
-        !strcmp(argv[3],"vt-resize-28") || !strcmp(argv[3],"vt-resize-30"))) {
+    } else if((!strcmp(action,"vt-refresh") ||
+        !strcmp(action,"vt-resize-28") || !strcmp(action,"vt-resize-30"))) {
         DWORD mode,done;
-        const char *sequence=!strcmp(argv[3],"vt-refresh") ?
-            "\x1b[7t" : !strcmp(argv[3],"vt-resize-30") ?
+        const char *sequence=!strcmp(action,"vt-refresh") ?
+            "\x1b[7t" : !strcmp(action,"vt-resize-30") ?
             "\x1b[8;30;80t" : "\x1b[8;28;80t";
         DWORD length=(DWORD)strlen(sequence);
         if(!GetConsoleMode(output,&mode))goto done;
@@ -182,8 +130,7 @@ int main(int argc,char **argv)
             SetConsoleMode(output,mode);goto done;
         }
         SetConsoleMode(output,mode);
-        fprintf(report,"vt-request=%s\n",argv[3]);
-    } else if(argc==4 && !strcmp(argv[3],"vt-clear-replay")) {
+    } else if(!strcmp(action,"vt-clear-replay")) {
         COORD span=info.dwSize,origin={0,0};
         SMALL_RECT rect={0,0,span.X-1,span.Y-1};
         CHAR_INFO *all=(CHAR_INFO *)calloc(total,sizeof(*all));
@@ -201,18 +148,18 @@ int main(int argc,char **argv)
         SetConsoleCursorPosition(output,info.dwCursorPosition);
         SetConsoleMode(output,mode);
         free(all);
-        fprintf(report,"vt-clear-replay=1\n");
-    } else if(argc==4 && !viewport) {
+    } else {
+        if(strcmp(action,"refresh-last-row") && strcmp(action,"invalidate-last-row") && strcmp(action,"marker-last-row"))goto done;
         COORD span={info.dwSize.X,1},origin={0,0};
         SMALL_RECT rect={0,info.dwSize.Y-1,info.dwSize.X-1,info.dwSize.Y-1};
         CHAR_INFO *temporary=NULL;
         last_row=(CHAR_INFO *)calloc((size_t)span.X,sizeof(*last_row));
         if(!last_row || !ReadConsoleOutputW(output,last_row,span,origin,&rect))goto done;
-        if(!strcmp(argv[3],"invalidate-last-row") || !strcmp(argv[3],"marker-last-row")) {
+        if(!strcmp(action,"invalidate-last-row") || !strcmp(action,"marker-last-row")) {
             temporary=(CHAR_INFO *)malloc((size_t)span.X*sizeof(*temporary));
             if(!temporary)goto done;
             memcpy(temporary,last_row,(size_t)span.X*sizeof(*temporary));
-            if(!strcmp(argv[3],"marker-last-row")) {
+            if(!strcmp(action,"marker-last-row")) {
                 static const WCHAR marker[]=L"<S34-CONSOLE-CELL-PROBE>";
                 for(column=0;column<sizeof(marker)/sizeof(marker[0])-1 &&
                     column+10<(size_t)span.X;++column)
@@ -224,17 +171,87 @@ int main(int argc,char **argv)
             if(!WriteConsoleOutputW(output,temporary,span,origin,&rect)) {
                 free(temporary);goto done;
             }
-            if(!strcmp(argv[3],"marker-last-row"))Sleep(5000);
+            if(!strcmp(action,"marker-last-row"))Sleep(5000);
             free(temporary);
         }
         rect.Left=0;rect.Right=info.dwSize.X-1;
         rect.Top=rect.Bottom=info.dwSize.Y-1;
         if(!WriteConsoleOutputW(output,last_row,span,origin,&rect))goto done;
-        fprintf(report,"rewrote-last-row=1\n");
     }
-    result=ferror(report) ? 1 : 0;
+    result=0;
 done:
-    if(report)fclose(report);
-    free(last_row);free(members);free(cells);CloseHandle(output);FreeConsole();
+    free(last_row);CloseHandle(output);
     return result;
+}
+
+// Read the current active buffer on each request. KVM may replace it
+// between frames. The protocol uses tabs for rows and only printable cells.
+static BOOL screen(BOOL viewport)
+{
+    HANDLE output=CreateFileW(L"CONOUT$",GENERIC_READ,FILE_SHARE_READ|FILE_SHARE_WRITE,
+        NULL,OPEN_EXISTING,0,NULL);
+    CONSOLE_SCREEN_BUFFER_INFO info;
+    BOOL ok=FALSE;
+    WCHAR *cells=NULL;
+    DWORD read;
+    if(output==INVALID_HANDLE_VALUE)return FALSE;
+    if(!GetConsoleScreenBufferInfo(output,&info) || info.dwSize.X<=0 || info.dwSize.Y<=0)goto done;
+    SMALL_RECT area=viewport ? info.srWindow : (SMALL_RECT){0,0,info.dwSize.X-1,info.dwSize.Y-1};
+    DWORD total=(DWORD)info.dwSize.X*(area.Bottom-area.Top+1);
+    if(total>1000000 || !(cells=malloc(total*sizeof(*cells))))goto done;
+    if(!ReadConsoleOutputCharacterW(output,cells,total,(COORD){0,area.Top},&read) || read!=total)goto done;
+    fputs("screen",stdout);
+    for(int y=area.Top;y<=area.Bottom;++y) {
+        fputc('\t',stdout);
+        for(int x=area.Left;x<=area.Right;++x) {
+            WCHAR c=cells[(y-area.Top)*info.dwSize.X+x];
+            fputc(c>=32 && c<127 ? (int)c : ' ',stdout);
+        }
+    }
+    ok=TRUE;
+done:
+    free(cells);CloseHandle(output);
+    return ok;
+}
+
+// The typed Enter key is a literal CR. Only LF terminates a command.
+// Do not keep the console attached between requests or extend its lifetime.
+static int batch(void)
+{
+    char line[4096];
+    if(_setmode(_fileno(stdin),_O_BINARY)<0)return 1;
+    puts("ready");fflush(stdout);
+    while(fgets(line,sizeof(line),stdin)) {
+        char *end=strchr(line,'\n'), *op;
+        if(!end)return 64;
+        *end=0;
+        DWORD pid=strtoul(line,&op,10);
+        if(!pid || *op++!=' ')return 64;
+        BOOL viewport=!strcmp(op,"viewport"),keys=!strncmp(op,"keys ",5);
+        if(!keys && !viewport && strcmp(op,"screen"))return 64;
+        BOOL ok=AttachConsole(pid);
+        if(ok) {
+            ok=keys ? type_setup_keys(op+5) : screen(viewport);
+            FreeConsole();
+        }
+        if(!ok)puts("unavailable");
+        else puts(keys?"sent":"");
+        if(fflush(stdout))return 1;
+    }
+    return ferror(stdin)?1:0;
+}
+
+int main(int argc,char **argv)
+{
+    char *end;
+    FreeConsole();
+    if(argc==2 && !strcmp(argv[1],"--batch"))return batch();
+    if(argc<3)return 64;
+    DWORD pid=strtoul(argv[1],&end,10);
+    if(!pid || *end)return 64;
+    if(!AttachConsole(pid))return 65;
+    if(argc>=5 && argc%2 && !strcmp(argv[2],"setup-dialog"))
+        return setup_dialog(stdout,argc-3,argv+3);
+    if(argc!=3)return 64;
+    return manipulate(argv[2]);
 }

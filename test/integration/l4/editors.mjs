@@ -107,9 +107,9 @@ async function launch({ c, win, dest, patch, InstallSource, PriorMode }, play) {
         await modes({c,logs,version,mode:PriorMode,chain:true,
             boot:(_,exercise)=>run(async ui=>{
                 await exercise({...ui,shot:name=>ui.shot('std-'+name)});
-                await ui.until('standard exit',()=>{
+                await ui.until('standard exit',async ()=>{
                     if (!fs.existsSync(disk('STD.TXT'))) return false;
-                    const screen=ui.screen();
+                    const screen=await ui.screen();
                     return screen.includes('STANDARD-EXIT') && screen.endsWith('C:\\>');
                 });
                 await start(ui);

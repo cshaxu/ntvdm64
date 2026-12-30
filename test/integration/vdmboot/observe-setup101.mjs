@@ -2,7 +2,8 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { execFileSync, ownedDesktop } from '../../support/integration-process.mjs';
+import { withConsole } from '../observation/console.mjs';
+import { ownedDesktop } from '../../support/integration-process.mjs';
 import { setTimeout as delay } from 'node:timers/promises';
 import { fixtureOptions, hashFile, repo, runOwned, withEvidence } from '../../support/fixture-process.mjs';
 import { withPhysicalRuntimeStage, runtimePackageUsers, requirePrivateDesktop } from '../observation/runtime-package.mjs';
@@ -10,7 +11,6 @@ import { withPhysicalRuntimeStage, runtimePackageUsers, requirePrivateDesktop } 
 const { PackageRoot, Observer, DosRoot, Kit, RunRoot } =
     fixtureOptions(['PackageRoot', 'Observer', 'DosRoot', 'Kit', 'RunRoot']);
 const observer = fs.realpathSync(Observer);
-const snapshot = path.join(repo, 'assets/test/host/console-live-snapshot.exe');
 const actions = [
     [/C:\\>$/, 'cd kit\r'],
     [/C:\\KIT>$/, 'setup /Q C:\\WINDOWS1 SYSTEM.DRV KEYBUS.DRV MOUSE.DRV EGAHIRES.DRV SOUND.DRV COMM.DRV HIFONTS.FON\r'],
@@ -41,19 +41,19 @@ await withEvidence('setup101', RunRoot, async logs => {
                 MVDM_OBSERVER_SERIAL_NTVDM: path.join(bin, 'ntvdm.exe') }
         }).finally(() => done = true);
         try {
-            while (!done && step < actions.length) {
-                await delay(250);
-                const row = runtimePackageUsers(observer, stage).split(/\r?\n/).find(l => /\\ntcon.exe$/i.test(l));
-                if (!row) continue;
-                const pid = row.split('\t')[0];
-                const screen = path.join(logs, 'step' + step + '.txt');
-                execFileSync(snapshot, [pid, screen]);
-                const text = fs.readFileSync(screen, 'utf8').replace(/^\d+\|/gm, '').trim();
-                const [ready, keys] = actions[step];
-                if (!ready.test(text)) continue;
-                execFileSync(snapshot, [pid, screen, 'setup-keys', keys]);
-                step++;
-            }
+            await withConsole(async io => {
+                while (!done && step < actions.length) {
+                    await delay(250);
+                    const row = runtimePackageUsers(observer, stage).split(/\r?\n/).find(l => /\\ntcon.exe$/i.test(l));
+                    if (!row) continue;
+                    const pid = row.split('\t')[0];
+                    const text = await io.screen(pid);
+                    const [ready, keys] = actions[step];
+                    if (!ready.test(text)) continue;
+                    await io.send(pid, keys);
+                    step++;
+                }
+            });
         } finally {
             assert.equal((await task).exit, 0);
         }

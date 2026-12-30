@@ -3,7 +3,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { fixtureOptions, hashFile, repo, runOwned, withEvidence } from '../../support/fixture-process.mjs';
-import { ownedDesktop, spawnSync } from '../../support/integration-process.mjs';
+import { withConsole } from '../observation/console.mjs';
+import { ownedDesktop } from '../../support/integration-process.mjs';
 import { requirePrivateDesktop, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
 import { testMedia } from '../../support/test-media.mjs';
 import { dosCases, kernels } from './journeys.mjs';
@@ -91,21 +92,17 @@ async function run(id, stage, bin, _, empty, frontend) {
         assert.fail('No guest response: ' + condition.name);
     }
     async function enter(alive, disk) {
-        const tool = path.join(repo, 'assets/test/host/console-live-snapshot.exe');
-        const screen = log('basic.screen');
         let pid, snapshots = 0;
-        await waitFor(alive, async function basic() {
+        await withConsole(io => waitFor(alive, async function basic() {
             // QBASIC closes USER.OUT before it prints the on-screen witness.
             if (!disk.has('USER.OUT')) return false;
             if (!Number(pid)) pid = await frontend();
             if (!Number(pid)) return false;
             snapshots++;
-            const args = [String(pid), screen];
-            if (spawnSync(tool, args, { timeout: 5000 }).status !== 0 ||
-                !fs.readFileSync(screen, 'utf8').includes('XP-QBASIC-EXEC-OK')) return false;
-            assert.equal(spawnSync(tool, [...args, 'setup-keys', '\r'], { timeout: 5000 }).status, 0);
+            if (!(await io.screen(pid, {optional: true})).includes('XP-QBASIC-EXEC-OK')) return false;
+            await io.send(pid, '\r');
             return true;
-        }, 30000);
+        }, 30000));
         console.log('QBASIC snapshots', snapshots);
     }
     const session = { stage, bin, observer, home, disk, launch, waitFor, enter, log,
