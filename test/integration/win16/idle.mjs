@@ -84,7 +84,7 @@ export async function sharedIdle({cwd, bin, env, session}) {
 // A startup receipt is not worker exit. The native witness holds both
 // process handles, checks each image and samples the trace at first exit.
 export async function separateIdle(run, bin, host, trace) {
-    const {file, stdout: log} = await run('separate', {}, host,
+    const {file, log} = await run('separate', {}, host,
         [...names.map(name => win16Image(name + '.EXE')), trace, path.join(bin, 'ntvdm.exe')]);
     const tasks = names.map((name, i) => checkpoint(file(name + '.BIN'), i ? 12 : 2, 16).task);
     assert.match(log, /^PASS both startup-only launchers returned with workers alive\r?$/m);

@@ -521,9 +521,11 @@ assertions. Neither certifies a fresh installation.
 
 ### Win9x startup audio
 
-Each Windows 95, 98 and Me editor gate requests `--startup-audio` on a
-private copy with the original startup WAV enabled. The x64 audio
-observer must record a successful comparison in `continuity.json`.
+Each Windows 95, 98 and Me editor gate records startup audio on a private
+copy with the original WAV enabled. The x64 observer streams levels through
+stdout. Compare the samples in memory. A completed capture releases the
+shared recording resource, while the editor gate keeps its slot and must
+still pass all audio, input and shutdown assertions.
 The worker loopback records first-channel RMS every 10 ms. Compare the
 audible span within 120 ms of the source WAV and require a 20-segment cosine
 similarity of at least 0.95. Reject any interior bin below 5 percent of

@@ -2,6 +2,16 @@ import assert from 'node:assert/strict';
 
 const tiers = ['L0', 'L1', 'L2', 'L3', 'L4', 'L5'];
 
+// Supervised children can split a marker across writes or batch several releases.
+export function gateProgress(marker, notify) {
+    let partial = '';
+    return { onOutput(chunk) {
+        const rows = (partial + chunk).split(/\r?\n/);
+        partial = rows.pop();
+        for (const row of rows) if (row === marker) notify();
+    } };
+}
+
 function pool(limit, planned, observe) {
     const maximum = planned ? 4 : 8;
     assert(Number.isInteger(limit) && limit >= 1 && limit <= maximum, `Gate limit must be 1..${maximum}`);

@@ -71,7 +71,7 @@ function session(stage, bin) {
         console.log(label, 'ms', Math.round(performance.now() - started));
         const records = () => fs.existsSync(trace) ? fs.readFileSync(trace).subarray(begin).toString() : '';
         assert.equal(result.exit, 0, label + ' exit ' + result.exit + ' ' + result.stderr + result.stdout);
-        if (!isolated) return {file, trace: records, stdout: result.stdout};
+        if (!isolated) return {file, trace: records, log: result.stdout};
         assert.match(result.stdout, /^result=exited\r?$/m);
         assert.match(text(file('MSGPEER-FAIL.txt')), /FAIL reverse callback before blocked send returned/);
     };

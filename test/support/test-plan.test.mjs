@@ -1,6 +1,6 @@
 import { isRuntimeSlot } from '../integration/observation/runtime-package.mjs';
 import { workRoot } from './output-path.mjs';
-import { limitGates, runGatePlan } from './gate-budget.mjs';
+import { gateProgress, limitGates, runGatePlan } from './gate-budget.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
@@ -164,9 +164,16 @@ test('early resource handoff keeps the slot and cannot unlock a later owner', as
     const shared = { tier: 'L5', resource: 'capture' };
     await runGatePlan([
         { ...shared, id: 'first', async run(release) {
-            release();
+            let notices = 0;
+            const { onOutput } = gateProgress('startup-capture-released', () => { ++notices; release(); });
+            onOutput('not startup-capture-released\nstartup-cap');
+            onOutput('ture-released\r');
+            assert.equal(notices, 0);
+            onOutput('\n');
+            assert.equal(notices, 1);
             await second.promise;
-            release();
+            onOutput('startup-capture-released\nother\nstartup-capture-released\n');
+            assert.equal(notices, 3);
             order.push('first done');
         } },
         { ...shared, id: 'second', async run() {

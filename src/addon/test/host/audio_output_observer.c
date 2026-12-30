@@ -188,13 +188,13 @@ int wmain(int argc, wchar_t **argv)
     int result=1;
     DWORD pid;
     BOOL control;
-    BOOL startup=argc==4 && !wcscmp(argv[3],L"--startup");
-    if(argc!=3 && !startup) return 2;
-    control=!startup && !wcscmp(argv[2],L"--midi-control");
+    if(argc!=3) return 2;
+    BOOL startup=!wcscmp(argv[2],L"--startup");
+    control=!wcscmp(argv[2],L"--midi-control");
     if(control) pid=GetCurrentProcessId();
     else {
         wchar_t *end;
-        pid=wcstoul(argv[2],&end,10);
+        pid=wcstoul(argv[startup?1:2],&end,10);
         if(!pid || *end) return 2;
     }
     if(startup) setvbuf(stdout,NULL,_IOFBF,65536);
@@ -242,10 +242,6 @@ int wmain(int argc, wchar_t **argv)
     hr=IAudioClient_Start(client);
     if(FAILED(hr)) goto done;
     started=TRUE;
-    if(_wfopen_s(&ready,argv[1],L"wb") || !ready) { hr=E_FAIL; goto done; }
-    fprintf(ready,"ready rate=%lu channels=%u bits=%u\n",
-            format->nSamplesPerSec,format->nChannels,format->wBitsPerSample);
-    fclose(ready); ready=NULL;
     if(startup) {
         queue_open(pid);
         hr=startup_levels(capture,format,floating);
@@ -253,6 +249,13 @@ int wmain(int argc, wchar_t **argv)
         fflush(stdout);
         result=FAILED(hr);
         goto done;
+    }
+    /* Interactive playback waits for readiness. Startup records an already booting guest. */
+    if(wcscmp(argv[1],L"-")) {
+    if(_wfopen_s(&ready,argv[1],L"wb") || !ready) { hr=E_FAIL; goto done; }
+    fprintf(ready,"ready rate=%lu channels=%u bits=%u\n",
+            format->nSamplesPerSec,format->nChannels,format->wBitsPerSample);
+    fclose(ready); ready=NULL;
     }
     /* Optional native control uses the same messages as midi_tones.asm. It
      * calibrates the observer/synth contract, never substitutes for guest MCI. */

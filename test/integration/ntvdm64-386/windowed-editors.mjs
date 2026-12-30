@@ -217,17 +217,16 @@ async function play(disk,{observe,safePowerOff}) {
     env.MVDM_OBSERVER_CAPTURE_WINDOW='1';
     const report=log('observer.txt');
     const controller=new AbortController();
-    let done=false, observerPid;
+    let done=false, observerPid, started;
     const launch=['--id='+process.pid,'VDMBOOT.COM',path.join(cwd,'C'),'--dedicated-console'];
     const output={};
     const pending=runOwned(observer,[path.join(binary,'run16.exe'),cwd,report,...launch,'--observation-timeout-ms',String(timeout)],{
         cwd,env,...(observe?{capture:output}:{stdout:report+'.stdout',stderr:report+'.stderr'}),timeout:timeout+15000,signal:controller.signal,
-        onSpawn:pid=>{observerPid=pid;if(!observe)writeJson(log('process.json'),{pid,start:new Date().toISOString(),stage});}
+        onSpawn:pid=>{observerPid=pid;started=Date.now();}
     }).then(result=>({result}),error=>({error})).finally(()=>{done=true;});
     const audio=captureStartup?.(disk,endpoint,controller.signal).then(()=>null,error=>error);
     const mci=mciAudio&&observeEditorAudio(soundCases,observer,timeout,runtime,endpoint,controller.signal);
     const keyEdges=keyboard();
-    const started=Date.now();
     let sequence=0;
     const frames=[], roundtrips=[];
     async function snapshot(label, switching=false) {

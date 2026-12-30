@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
-import { hashFile, repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
+import { hashFile, repo, runOwned } from '../../support/fixture-process.mjs';
 import { runtimeWorkerPid } from '../observation/runtime-package.mjs';
 import { matchesSafePowerOff } from '../ntvdm64-386/safe-power-off.mjs';
 import { compareStartup, referenceLevels, verifyStartup } from '../audio-output/startup-levels.mjs';
@@ -10,7 +10,7 @@ import { prepareLfnPair, pairDone, prepareWin95Files, verifyWin95Files } from '.
 import { editorFixture, runEditors } from '../ntvdm64-386/windowed-editors.mjs';
 
 const fixture=editorFixture(['95','98','me']);
-const {version,InstallSource,observer,task,log,out}=fixture;
+const {version,InstallSource,observer,task,out}=fixture;
 const read=file=>fs.readFileSync(file,'latin1');
 const controller='C:\\WINDOWS\\VMTEST.EXE';
 
@@ -53,35 +53,48 @@ function queueEvidence(binary) {
     return {...process.env,NTVDM_TEST_PCM_RVAS:rvas};
 }
 
-async function captureStartup({runtime,binary},endpoint,signal) {
+async function captureStartup(disk,endpoint,signal) {
+    const {runtime,binary}=disk;
     let pid;
     for(let i=0;i<120&&!pid;i++){
         await delay(150,undefined,{signal});
         pid=runtimeWorkerPid(observer,runtime);
     }
     assert(pid,'No private audio worker');
-    const result=await runOwned(endpoint,[log('audio-ready.txt'),pid,'--startup'],{
-        env:queueEvidence(binary),stdout:log('levels.log'),stderr:log('levels.err'),timeout:180000,signal
-    });
-    assert.equal(result.exit,0,'Startup waveform capture failed');
-    const media=path.join(InstallSource,'WINDOWS/MEDIA/The Microsoft Sound.wav');
-    const captured=read(log('levels.log'));
-    const levels=[...captured.matchAll(/^rms ([\d.]+)/gm)].map(m=>Number(m[1]));
-    const receipt=compareStartup(referenceLevels(fs.readFileSync(media)),levels);
-    writeJson(log('continuity.json'),receipt);
-    verifyStartup(receipt);
-    if(version==='95'&&process.env.NTVDM_TEST_PCM_TRACE==='1')
-        assert(/^queue \d+ \d+ /m.test(captured),'No worker PCM samples captured');
+    const capture={};
+    try {
+        const result=await runOwned(endpoint,[pid,'--startup'],{
+            env:queueEvidence(binary),capture,timeout:180000,signal
+        });
+        assert.equal(result.exit,0,'Startup waveform capture failed');
+        const media=path.join(InstallSource,'WINDOWS/MEDIA/The Microsoft Sound.wav');
+        const levels=[...capture.stdout.matchAll(/^rms ([\d.]+)/gm)].map(m=>Number(m[1]));
+        const receipt=compareStartup(referenceLevels(fs.readFileSync(media)),levels);
+        disk.continuityAt=Date.now();
+        verifyStartup(receipt);
+        if(version==='95'&&process.env.NTVDM_TEST_PCM_TRACE==='1')
+            assert(/^queue \d+ \d+ /m.test(capture.stdout),'No worker PCM samples captured');
+    } catch(error) {
+        console.error(capture.stderr,capture.stdout);
+        throw error;
+    } finally {
+        // Only the capture lease ends here. Keep the editor slot through guest shutdown.
+        console.log('startup-capture-released');
+    }
 }
 
-function timings({cwd,patch,powerOffAt,firstInputAt}) {
-    const start=fs.statSync(log('process.json')).mtimeMs;
-    const checkpoints=[log('continuity.json'),...['BOOT','READY','IND','BOUND','PAIR'].map(n=>patch(n+'.BIN')),
-        ...['A.RDY','B.RDY','A.END','B.END'].map(n=>path.join(cwd,'C',n))];
-    writeJson(log('boot-timings.json'),{firstInputMs:firstInputAt?Math.round(firstInputAt-start):null,powerOffMs: powerOffAt ? Math.round(powerOffAt-start) : null, ...Object.fromEntries(checkpoints.map(file=>{
-        const stamp=fs.statSync(file,{throwIfNoEntry:false})?.mtimeMs;
-        return [path.basename(file),stamp===undefined?null:Math.round(stamp-start)];
-    }))});
+function timings({cwd,patch,powerOffAt,continuityAt,firstInputAt},inputTimings,start) {
+    if(!process.env.NTVDM_TRACE_ENTRY || start===undefined)return;
+    const report=(name,stamp)=>{
+        if(stamp!==undefined)console.log('Win'+version,name,'ms',Math.round(stamp-start));
+    };
+    report('continuity',continuityAt);
+    report('first input',firstInputAt);
+    report('power off',powerOffAt);
+    for(const file of [...['BOOT','READY','IND','BOUND','PAIR'].map(n=>patch(n+'.BIN')),
+        ...['A.RDY','B.RDY','A.END','B.END'].map(n=>path.join(cwd,'C',n))])
+        report(path.basename(file),fs.statSync(file,{throwIfNoEntry:false})?.mtimeMs);
+    console.log('Win'+version,'input service ms',inputTimings.reduce((total,e)=>total+e.serviceMs,0));
 }
 
 async function launch({c,patch},play) {

@@ -147,7 +147,7 @@ async function runShellSession(root, bin, observer, out, surface) {
             assert(await Promise.race([first.promise, guest.then(() => false)]), 'Missing first command receipt');
             const { pid } = exactWorker(observer, bin);
             const audio = await runOwned(path.join(repo, 'assets/test/host/audio-output-observer.exe'),
-                [path.join(out, 'window.txt.sound.ready'), String(pid)], { timeout: 70000, signal });
+                ['-', String(pid)], { timeout: 70000, signal });
             assert.equal(audio.exit, 0, audio.stderr + audio.stdout.slice(-600));
             assert.match(audio.stdout, /result=PASS .*tones=2/);
         }
@@ -166,7 +166,8 @@ async function runShellSession(root, bin, observer, out, surface) {
             controller.abort();
             await Promise.allSettled([guest, audio]);
         }
-        const {stdout: receipt, snapshots} = result;
+        const {stdout, snapshots} = result;
+        const receipt = stdout;
         assert.equal(read(file), 'notesoriginal\r\n', capture.stderr.slice(-2200));
         assert.equal(read(path.join(root, surface + '.out')),
             surface === 'console' ? 'console DOSWORK\r\nmatched\r\n' : 'empty\r\n');

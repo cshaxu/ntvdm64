@@ -1,3 +1,5 @@
+import { gateProgress } from '../../support/gate-budget.mjs';
+
 export function media(wants) {
     return ['win16-desktop', 'win16-documents', 'win16-messages'].some(name => wants(name)) ? ['WIN31'] : [];
 }
@@ -8,14 +10,7 @@ export function prepare(wants, graph) {
 
 // A child can return spare capacity only after a peer actually exits.
 // The final slot remains owned through cleanup, including failure paths.
-function progress(releaseSlot) {
-    let partial = '';
-    return { onOutput(chunk) {
-        const rows = (partial + chunk).split(/\r?\n/);
-        partial = rows.pop();
-        for (const row of rows) if (row === 'slot-released') releaseSlot();
-    } };
-}
+const progress = releaseSlot => gateProgress('slot-released', releaseSlot);
 
 export function register({ setupGate, node, join, report, integration, sourceArgs, WindowObserver, insideBuild, options, wants }) {
     setupGate('win16-desktop', lease => join([

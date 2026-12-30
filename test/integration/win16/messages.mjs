@@ -99,7 +99,7 @@ async function exchange(run, bin, label, peer) {
     assert(!errors && pid && tx && rx && thread && new Set([tx, rx, thread]).size === 3);
     assert.deepEqual(effects.slice(0, 7), [4, 1, 1, 1, 0, 0, 6]);
     const extra = effects.slice(7);
-    if (cross) return workerPair(result.stdout, bin, s, r, pid, extra[0], tx, rx);
+    if (cross) return workerPair(result.log, bin, s, r, pid, extra[0], tx, rx);
     assert(s.id !== r.id && s.peer === r.id);
     const records = trace();
     for (const client of [s, r]) checkRetirement(records, client.id, pid);

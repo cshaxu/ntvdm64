@@ -58,9 +58,8 @@ async function hear({bin, observer, out, application}, work) {
             await delay(20, undefined, { signal });
         }
         assert.equal(workers.length, 1, 'Ambiguous guest worker in private stage');
-        const log = out('tones.txt');
         const result = await runOwned(path.join(repo, 'assets/test/host/audio-output-observer.exe'),
-            [log + '.ready', workers[0]], { signal, timeout: 65000 });
+            ['-', workers[0]], { signal, timeout: 65000 });
         assert.equal(result.exit, 0, 'Audio observer failed ' + result.stderr + result.stdout);
         assert.match(result.stdout, /result=PASS .*tones=2/);
     })();
