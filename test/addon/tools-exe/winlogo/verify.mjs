@@ -11,12 +11,13 @@ export async function winlogo(argv, remaining) {
     function check(name, input, expected, existing) {
         const source = path.join(out, name + '.io');
         const output = path.join(out, name + '.bmp');
-        fs.writeFileSync(source, input);
+        const direct = name === 'distance-0' || !!existing;
+        if (direct) fs.writeFileSync(source, input);
         if (existing) fs.writeFileSync(output, existing);
-        vectors.push({ name, args: [source, output], direct: name === 'distance-0' || !!existing,
+        vectors.push({ name, args: [direct ? source : ':vector', output], direct, input,
             verify({ exit, stderr }) {
                 assert.equal(exit === 0, Boolean(expected), name + ': ' + stderr);
-                assert.deepEqual(fs.readFileSync(source), input, 'Input changed: ' + name);
+                if (direct) assert.deepEqual(fs.readFileSync(source), input, 'Input changed: ' + name);
                 if (expected || existing) assert.deepEqual(fs.readFileSync(output), expected ?? existing, name);
                 else assert(!fs.existsSync(output), 'Failed extraction left output: ' + name);
             } });
@@ -57,11 +58,12 @@ export async function winlogo(argv, remaining) {
     for (const [name, bytes, exit] of [['me', image, 0], ['padded', padded, 0],
         ['partial', image.subarray(0, 129077), 2], ['missing', null, 1]]) {
         const input = path.join(out, name + '.sys');
-        if (bytes) fs.writeFileSync(input, bytes);
-        vectors.push({ name, args: ['--bitmap', input], direct: name === 'me' || name === 'missing',
+        const direct = name === 'me' || name === 'missing';
+        if (direct && bytes) fs.writeFileSync(input, bytes);
+        vectors.push({ name, args: ['--bitmap', direct ? input : ':vector'], direct, input: bytes,
             verify(result) {
                 assert.equal(result.exit, exit, name + ': ' + result.stderr);
-                if (bytes) assert.deepEqual(fs.readFileSync(input), bytes);
+                if (direct && bytes) assert.deepEqual(fs.readFileSync(input), bytes);
             } });
     }
     const driverSha256 = await cliCases(Tool, vectors, remaining);

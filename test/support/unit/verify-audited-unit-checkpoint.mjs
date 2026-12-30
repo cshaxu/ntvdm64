@@ -7,9 +7,10 @@ import { format } from 'node:util';
 import { cpus } from 'node:os';
 import fs from 'node:fs';
 import path from 'node:path';
-import { buildRunnerOptions, fixtureOptions, freshEvidence, prepareSuiteDesktop, repo, runOwned, writeJson } from '../fixture-process.mjs';
+import { buildRunnerOptions, fixtureOptions, prepareSuiteDesktop, repo, runOwned, writeJson } from '../fixture-process.mjs';
 import { productionPaths, unitComponentCoverage } from './unit-component-coverage.mjs';
 import { workerCpuPlan } from './unit-targets.mjs';
+import { checkedPath } from '../output-path.mjs';
 import { unitCpuProfile, unitProductRoot } from '../build-targets.mjs';
 
 export const unitMedia = () => ['WINNT', ...(includesOwner('nthook-dll') ? ['DOS', 'WIN31'] : [])];
@@ -44,7 +45,12 @@ async function runUnitCheckpoint(OutputRoot, reserve, write, limit, persist) {
     const compilerSlots = Math.min(2, limit);
     const start = performance.now();
     const log = (...args) => write(format(...args));
-    const out = freshEvidence('OutputRoot', ['--output-root', path.resolve(repo, OutputRoot)]);
+    const out = checkedPath(OutputRoot, {buildOnly:true});
+    assert(!fs.existsSync(out), 'Expected fresh unit output: ' + out);
+    function retain(file, report) {
+        checkedPath(out, {buildOnly:true, mkdir:true});
+        writeJson(file, report);
+    }
     const cpuProfile = unitCpuProfile();
     const otherCpu = cpuProfile === 'spc486' ? 'spc386' : 'spc486';
     const allLanes = [
@@ -86,7 +92,7 @@ async function runUnitCheckpoint(OutputRoot, reserve, write, limit, persist) {
             passed: false, elapsedMs: Math.round(performance.now() - start)
         };
         if (!final && (!sourcePaths || !stage.some(lane => lane.status === 'failed'))) {
-            if (stage.some(lane => lane.status === 'failed')) writeJson(receipt, progress);
+            if (stage.some(lane => lane.status === 'failed')) retain(receipt, progress);
             return;
         }
         for (const row of addonImages.values()) row.units.length = 0;
@@ -116,7 +122,7 @@ async function runUnitCheckpoint(OutputRoot, reserve, write, limit, persist) {
             buildMs: sum(stage, lane => lane.buildMs ?? 0),
             executionMs: sum(stage, lane => lane.executionMs ?? 0) + (matrix?.elapsedMs ?? 0)
         };
-        if (!checkpoint.passed || persist) writeJson(receipt, checkpoint);
+        if (!checkpoint.passed || persist) retain(receipt, checkpoint);
         return checkpoint;
     }
 
@@ -210,7 +216,7 @@ async function runUnitCheckpoint(OutputRoot, reserve, write, limit, persist) {
         } catch (error) {
             status.status = 'failed';
             status.error = error.message;
-            writeJson(root + '.failure.json', { pid, executable, args, cwd: repo, plan, ...capture });
+            retain(root + '.failure.json', { pid, executable, args, cwd: repo, plan, ...capture });
             throw error;
         } finally {
             status.elapsedMs = Math.round(performance.now() - start) - status.startMs;

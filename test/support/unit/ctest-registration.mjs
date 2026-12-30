@@ -57,6 +57,11 @@ function requireInput(file) {
     }
 }
 
+// Only these shared storage cases open a name relative to the process cwd.
+// Stream-only cases use the architecture temp root, without a case directory.
+const namedFiles = new Set(['lib.storage/storage_file','lib.storage/storage_medium','lib.storage/storage_utf8']);
+const streams = new Set(['lib.storage/storage_read','lib.storage/linux/file','lib.storage/win32/file']);
+
 function registration(cache, tree, dir, command, fields) {
     const [name, ...args] = command;
     const [id, marker, ...pairs] = fields;
@@ -70,14 +75,14 @@ function registration(cache, tree, dir, command, fields) {
     const relocate = value => path.join(tree, path.relative(cache, inside(cache, value))).replaceAll('\\', '/');
     const cwd = props.get('WORKING_DIRECTORY');
     if (cwd) {
-        // The shared registrar gives every target a scratch directory. Only
-        // storage tests use relative files. Keep explicit non-corpus contracts.
         const target = relocate(cwd);
-        if (props.has('SHARED_TEST_TARGET') && !name.startsWith('lib.storage/')) props.delete('WORKING_DIRECTORY');
-        else props.set('WORKING_DIRECTORY', target);
+        if (!props.has('SHARED_TEST_TARGET') || namedFiles.has(name)) props.set('WORKING_DIRECTORY', target);
+        else if (streams.has(name)) props.set('WORKING_DIRECTORY', path.join(tree,'streams'));
+        else props.delete('WORKING_DIRECTORY');
     }
+    if (name === 'lib-win32.file.identity') props.set('WORKING_DIRECTORY', path.join(tree, 'identity'));
+    if (name === 'ntvdm-exe.command.capture') props.set('WORKING_DIRECTORY', path.join(tree, 'command'));
     const folders = [];
-    let witness;
     const mapped = args.map(arg => {
         const workspace = /^(-D(?:TEST_WORK_DIR|KVM_NAMING_ROOT)=)(.+)$/.exec(arg);
         if (workspace) {
@@ -93,15 +98,15 @@ function registration(cache, tree, dir, command, fields) {
             return folder;
         }
         if (arg === '<TEST_HOST_FILE>') {
-            assert(folders.length === 1 && !witness);
-            witness = path.join(folders[0], 'host-file.txt');
-            return witness;
+            // Existing, verified host input outside the mapped root.
+            assert(folders.length === 1 && args.indexOf(arg) === args.lastIndexOf(arg), 'Unexpected host witness');
+            return path.join(dir, 'CTestTestfile.cmake');
         }
         return arg;
     });
     if (folders.length && !cwd) props.set('WORKING_DIRECTORY', relocate(dir));
     const properties = Array.from(props, ([name, value]) => ({name, value}));
-    return {name, source, command: mapped, properties, folders, witness};
+    return {name, source, command: mapped, properties, folders};
 }
 
 export function readCTest(cache, tree) {

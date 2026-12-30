@@ -2,28 +2,29 @@
 
 ## Current Work
 
-**Active: M0 T519 S17** L4 user journeys, Ordinary Mode.
+**Active: M0 T519 S18** L0 filesystem ownership, Ordinary Mode.
 
 ## Active Packet
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T519 S17 P31–P37, Ordinary |
+| Identifier Mode | Numeric T519 S18 P1, Ordinary |
 | Candidate Proposal | [Suites](../proposals/proposal-integration-suites-001.md) |
-| Original Owner Request | [L4](../etc/evidence/t519-s17.md) |
-| Admission And Approval | Owner required temporary backup and a new L4 from an empty directory. |
-| Objective | Warm pure L4 ≤30 s. Derive complete limits from shared overhead. Measure cold separately including original installations. P23–P30 cover input ownership, toolchains, media, build graph, standalone package, failures, permanent checks and empty-root L0–L4. P31 covers archive separation, shared extraction and cold/hot prefix verification. P32 removes fixed payload compilation from all normal test graphs. P33 separates build inputs from execution. P34 audits writes during execution and removes duplicate reports. P35 leases one short winnt package per verification batch, separates writable case data and requires process ownership for retirement. P36 uses local test.ini for storage and cold/hot timing limits. P37 is owner-approved VDMBOOT EXEC reentry repair with a permanent L4 regression, isolated L4 only. |
-| Non-goals | No host, NTDOS, INSIGNIA, MLTITASK or original setup changes. No increased concurrency. |
-| Reference Baseline | [S14](../etc/evidence/t519-s14.md) and [S16](../etc/evidence/t519-s16.md). |
-| Files And ABI Surface | L0–L4 registration, release staging, fixture graphs, media tools, tests, payloads, timing policy and evidence. No product ABI change. |
+| Original Owner Request | [L0 I/O](../etc/evidence/t519-s18.md) |
+| Admission And Approval | Owner added S18. Suspend [S17](../etc/evidence/t519-s17.md) after P37. |
+| Objective | Audit actual L0 writes, eliminate unnecessary files and directories and enforce filesystem ownership. |
+| Non-goals | No production or shared component changes, no L1–L5 execution. |
+| Reference Baseline | b7961394cb, all A–F units. |
+| Files And ABI Surface | Test framework, fixture builds, filesystem cases, isolated desktop supervisor. No product ABI change. |
 | Applicable Rules | Execution, architecture, coding, documentation and source policy. |
-| Verification | Isolated four-slot topological queue. Cold then hot L4, earlier tier regression review, combined prefix and Large at qualification. |
-| Expected Markers | Fresh installs or authenticated equivalent inputs, six DOS families, actual modes, enhanced editors and tool receipts. |
-| Asset Needs | Owner ZIPs, DOS media, released package, configured temp root. |
-| Reporting Requirements | Wall and slot time, starts, cold costs and cache proofs. |
-| Stop Conditions | Ownership uncertainty, coverage loss or production change outside VDMBOOT. |
-| Exit Criteria | Budget and coverage evidence, cleanup, clean pushed tree. |
-| Similar-Issue Sweep | Redundant installs, repeated preparation, L0 tool contracts, cross-tier imports and stale or partial cache entries. |
+| Verification | Only L0, four topological slots, isolated desktop and unchanged coverage. |
+| Expected Markers | Matching unit selection, transient write guard and actual file, byte and time measurements. |
+| Asset Needs | Current release and prebuilt test inputs. |
+| Reporting Requirements | Compare distinct paths, observed sizes and elapsed times with the same measurement scope. |
+| Stop Conditions | Lost events, ownership uncertainty or coverage loss. |
+| Exit Criteria | Passing L0, reviewed evidence, clean pushed tree. |
+| P1 Verification | [L0 I/O](../etc/evidence/t519-s18.md) 1648 selected, 22.233 s active, 23.850 s complete. |
+| Similar-Issue Sweep | Addon, CTest, native, alternate CPU, support and tools. |
 
 ## S16 Closure Record
 

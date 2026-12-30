@@ -116,29 +116,49 @@ async function verify(out) {
     const system = path.join(pkg, 'system32');
     const manifestName = 'product-system32-manifest.json';
     fs.mkdirSync(system, { recursive: true });
-    for (const row of rows) fs.copyFileSync(path.join(assets, row.Name), path.join(system, row.Name));
-    fs.copyFileSync(manifest, path.join(pkg, manifestName));
+    const repository = path.join(out, 'repository');
+    fs.mkdirSync(repository);
     // Physical runtime fixtures may use subsets. The publish gate must require all 13.
     const x64 = new Set(['run16.exe', 'ntsrv.exe', 'ntcon.exe', 'ntvwm.exe', 'ntmon.exe', 'nthook64.dll']);
-    for (const { Name, Machine } of rows) {
-        const pe = fs.readFileSync(path.join(system, Name));
+    // Check every real release image before testing replacement and rollback.
+    // Transactions need distinct bytes, hard links and real destination names.
+    function stage(dir, name, expected) {
+        assert.equal(hashFile(path.join(assets, name)), expected.toUpperCase(), name);
+        const file = path.join(dir, name);
+        fs.writeFileSync(file, Buffer.from(expected, 'hex'), {flag:'wx'});
+        fs.copyFileSync(file, path.join(repository, name));
+        return hashFile(file);
+    }
+    for (const row of rows) {
+        const {Name, Machine} = row;
+        const pe = fs.readFileSync(path.join(assets, Name));
+        row.Sha256 = stage(system, Name, row.Sha256);
         assert.equal(Machine, x64.has(Name) ? 0x8664 : 0x14c, Name);
         assert.equal(pe.readUInt16LE(pe.readUInt32LE(60) + 4), Machine, Name);
     }
     const installed = path.join(out, 'installed');
 
-    const repository = path.join(out, 'repository');
+    writeJson(path.join(pkg, manifestName), rows);
+    for (const name of [manifestName,'release-manifest.json']) {
+        assert.equal(hashFile(path.join(assets, name)), hashFile(manifest));
+        fs.copyFileSync(path.join(pkg, manifestName), path.join(repository, name));
+    }
+    const license = 'nthook32-LICENSE.txt';
+    fs.copyFileSync(path.join(assets,license), path.join(repository,license));
     const addons = path.join(out, 'addons');
-    fs.cpSync(assets, repository, { recursive: true });
     fs.mkdirSync(addons);
     const addonManifest = path.join(assets, 'addon-manifest.json');
-    const {drivers, utilities} = JSON.parse(fs.readFileSync(addonManifest, 'utf8'));
-    for (const {file} of [...drivers, ...utilities]) {
+    const inventory = JSON.parse(fs.readFileSync(addonManifest, 'utf8'));
+    const {drivers, utilities} = inventory;
+    for (const item of [...drivers, ...utilities]) {
+        const {file} = item;
         assert.match(file, /^[a-zA-Z0-9_-]+[.][a-zA-Z0-9]+$/);
-        fs.copyFileSync(path.join(assets, file), path.join(addons, file), fs.constants.COPYFILE_EXCL);
+        item.sha256 = stage(addons, file, item.sha256);
     }
-    fs.copyFileSync(addonManifest, path.join(addons, 'addon-manifest.json'));
-    fs.writeFileSync(path.join(out, 'addons.txt'), hashFile(addonManifest));
+    const stagedManifest = path.join(addons, 'addon-manifest.json');
+    writeJson(stagedManifest, inventory);
+    fs.copyFileSync(stagedManifest, path.join(repository, 'addon-manifest.json'));
+    fs.writeFileSync(path.join(out, 'addons.txt'), hashFile(stagedManifest));
     const transactions = [];
     function delivery(failure, action = 'verify') {
         const begin = performance.now();
@@ -161,10 +181,10 @@ async function verify(out) {
     delivery(/WOW32[.]DLL/);
     fs.copyFileSync(path.join(system, 'nthook32.dll'), wow);
     delivery(/Hash mismatch/);
-    fs.copyFileSync(path.join(assets, 'WOW32.DLL'), wow);
+    fs.copyFileSync(path.join(repository, 'WOW32.DLL'), wow);
     writeJson(path.join(pkg, manifestName), rows.filter(row => row.Name !== 'VJOY.DLL'));
     delivery(/Invalid product manifest/);
-    fs.copyFileSync(manifest, path.join(pkg, manifestName));
+    writeJson(path.join(pkg, manifestName), rows);
     fs.appendFileSync(path.join(installed, 'system32/ntsrv.exe'), 'changed');
     delivery(/Hash mismatch/);
     // Force the second runtime write to fail after the repository committed.

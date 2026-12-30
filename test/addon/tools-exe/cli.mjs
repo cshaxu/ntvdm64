@@ -1,3 +1,4 @@
+import { vectorInput } from '../vector-input.mjs';
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import { capturedTool, hashFile, runOwned } from '../../support/fixture-process.mjs';
@@ -28,8 +29,10 @@ export async function cliCases(tool, vectors, remaining, limit = 10000) {
     }
     const driver = path.resolve(path.dirname(tool), '..', path.parse(tool).name + '-cases.exe');
     const capture = {};
+    const inputs = batch.filter(row => row.input !== undefined).map(row => row.input);
+    const stdin = inputs.length ? vectorInput(inputs) : undefined;
     const { exit } = await runOwned(driver, [String(limit), ...batch.flatMap(({args}) => [String(args.length), ...args])],
-        { capture, timeout: remaining() });
+        { capture, stdin, timeout: remaining() });
     assert.equal(exit, 0, driver + '\n' + capture.stdout + capture.stderr);
     const parts = capture.stdout.split(/\t(\d+)\t(\d+)\t(\d+\.\d+)\r?\n/);
     assert.equal(parts.pop(), '');

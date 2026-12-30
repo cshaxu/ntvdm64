@@ -18,7 +18,7 @@ import { winpath } from './tools-exe/winpath/verify-win95-relocation.mjs';
 const start = performance.now();
 const buildOnly = process.env.NTVDM_BUILD_TEST_INPUTS === '1';
 const { OutputRoot } = fixtureOptions(['OutputRoot']);
-const output = buildOnly ? OutputRoot : freshEvidence('OutputRoot', ['--output-root', OutputRoot]);
+const output = buildOnly ? OutputRoot : checkedPath(OutputRoot, {buildOnly: true});
 const pipe = process.env.NTVDM_UNIT_REPORT === 'stdout';
 
 function unitInput(file) {
@@ -238,6 +238,8 @@ async function verifyInstructions(build) {
 async function executeInputs(build) {
     // Keep failed vectors with the evidence. Successful tool samples have no
     // readers after their results and executable hashes have been collected.
+    assert(!fs.existsSync(output), 'Addon workspace must be fresh: ' + output);
+    checkedPath(output, {buildOnly: true, mkdir: true});
     const samples = freshEvidence('OutputRoot', ['--output-root', path.join(output, 'vectors')]);
     const owner = identity(samples);
     const cases = [...await verifyToolsAndVdds(samples), ...await verifyInstructions(build)];

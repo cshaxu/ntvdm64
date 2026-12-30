@@ -1,3 +1,4 @@
+import { checkedPath } from '../output-path.mjs';
 import { serviceScenarioGroups, serviceFixtureCases } from './ntsrv-cases.mjs';
 import { fixtureSelected, hostFixture, planCases, runCaseLanes } from './case-plan.mjs';
 import { includesOwner, unitLayer, unitPriority } from './layers.mjs';
@@ -44,7 +45,8 @@ const mappedCodeMarkers = Object.fromEntries([
     [[104, 105], 'handled=0 eip=00001000'],
     [[106], 'handled=0 eip=00000fff']
 ].flatMap(([cases, marker]) => cases.map(number => [number, ['DPMI_REMAPPED_CODE ' + marker]])));
-const classifierMembers = new Map();
+// Both architectures read the same immutable image and suffix set.
+let classifierInputs;
 const profiles = {
     // Issue the real RPC deadline probes while the other slots have work.
     'common-rpc-interface-query': {
@@ -448,7 +450,7 @@ const profiles = {
             ['pif-fault', 'mvdm-host/softpc-new/host/src/oemuni_pif_fault_fixture.c', 'PIF_DUPLICATE_WNT_REPLACEMENT_CONSUMPTION_DIRECTORY_FAILURE_OK'],
             ['pif-parser', 'mvdm-host/softpc-new/host/src/oemuni_pif_parser_fixture.c', 'PIF_ORIGINAL_REPEAT_IGNORE_REPLACE_OPEN_FAILURE_OK']
         ].map(([name, source, marker]) => one('oemuni-' + name + '-fixture', [marker],
-            { source: 'test/' + source, localTemp: true })).concat([
+            { source: 'test/' + source, localTemp: ['dbcs', 'pif-parser'].includes(name) })).concat([
             ['pif-caller', 'S37_ORIGINAL_PIF_CALLER_OEM_PATH_ERRORS_CLEANUP_OK'],
             ['pif-caller-long', 'S37_ORIGINAL_PIF_LONG_STARTDIR_REJECT_OK', 'longpath/'.repeat(8)]
         ].map(([name, marker, subdirectory]) => one('oemuni-pif-caller-fixture', [marker], {
@@ -537,7 +539,7 @@ const profiles = {
         worker: true, unitComponent: 'mvdm-host', target: 'raw-disk-boundary-fixture.exe',
         cases: [one('raw-disk-boundary-fixture', [
             'PASS original fixed/floppy read-write-verify-format: mapped and cached denied; invalid context denied; native traps sensitive; no real volume opened'
-        ], { source: 'test/mvdm-host/softpc-new/host/src/raw_disk_boundary_test.c' })],
+        ], { workspace: true, source: 'test/mvdm-host/softpc-new/host/src/raw_disk_boundary_test.c' })],
         after: [host + 'nt_fdisk.c', host + 'nt_rflop.c', 'src/compat/guest-fs/guest_fs.c',
             ...['raw-fixed-handles', 'raw-fixed-io', 'raw-floppy-handles', 'raw-floppy-io']
                 .map(name => worker + '/oem-tests/' + name + '.inc')]
@@ -930,7 +932,7 @@ const profiles = {
         unitComponent: 'addon',
         cases: [one('w9xfat-provider-unit', [/PASS: provider drive enumeration, in-memory boot read\/write, session reset and release/,
             /failed scan rollback, oversize rejection/, /real file write\/readback/], {
-            args: () => ['--unit'], source: 'test/addon/win9x-drv/w9xfat/dll/fat-addon-contract.c'
+            workspace: true, args: () => ['--unit'], source: 'test/addon/win9x-drv/w9xfat/dll/fat-addon-contract.c'
         })],
         after: ['src/addon/win9x-drv/w9xfat/dll/w9xfat.c']
     },
@@ -1173,19 +1175,22 @@ const profiles = {
     },
     'system-classifier': {
         productGraph: { x86: 'worker', x64: 'launcher' }, arches: ['x86', 'x64'],
-        unitComponent: 'nthook-dll', target: 'system-classifier-test.exe',
+        unitComponent: 'nthook-dll', target: 'system-classifier-test.exe', sharedInputs: true,
         cases: [one('system-classifier-test', ['PASS: system classifier guest formats'], {
-            copy: true, source: 'test/nthook-dll/system_classifier_test.c',
+            workspace: true, source: 'test/nthook-dll/system_classifier_test.c',
             args: out => {
+                if (classifierInputs?.out === out) return classifierInputs.files;
                 for (const suffix of ['COM', 'pif', 'exe', 'bin', 'two words.com']) {
                     fs.writeFileSync(path.join(out, 'suffix.' + suffix), Buffer.alloc(64, 65));
                 }
-                return copyVerifiedGuestArchiveMembers(out, [
+                const files = copyVerifiedGuestArchiveMembers(out, [
                     ['WINNT/SYSTEM32/MEM.EXE', 'MEM.EXE'],
                     ['WINNT/SYSTEM32/COMMAND.COM', 'COMMAND.COM'],
                     ['DOS/EDIT.COM', 'EDIT.COM'],
                     ['WIN31/WRITE.EXE', 'WRITE.EXE']
-                ], classifierMembers).map(item => item.path);
+                ]).map(item => item.path);
+                classifierInputs = {out, files};
+                return files;
             }
         })],
         after: ['src/nthook-dll/hook_classification.c',
@@ -1322,11 +1327,12 @@ async function runSuite({name, profile, arch, separate, frozen, group}, root, Wo
         if (profile.freezeAfterBuild) for (const file of after) identities.set(file.path, file.sha256);
     }
     for (const item of profile.batch ?? profile.executions?.(profile.cases) ?? profile.cases) {
+        const label = item.name ?? item.image;
         const origin = path.resolve(repo, cache, item.image + '.exe');
         const imageDirectory = typeof item.copy === 'string' ? path.join(out, item.copy) : out;
         const image = item.copy ? path.join(imageDirectory, path.basename(origin)) : origin;
-        if (item.copy) {
-            fs.mkdirSync(imageDirectory, { recursive: true });
+        if (item.copy && !shared.has(label)) {
+            checkedPath(imageDirectory, { buildOnly: true, mkdir: true });
             fs.copyFileSync(origin, image);
         }
         if (item.map || item.copyMap) {
@@ -1334,14 +1340,13 @@ async function runSuite({name, profile, arch, separate, frozen, group}, root, Wo
             const map = fs.readFileSync(origin + '.map', 'utf8');
             for (const owner of item.map ?? []) assert.match(map, owner, 'Link owner missing: ' + item.image);
         }
-        const label = item.name ?? item.image;
         if (shared.has(label)) continue;
         const capture = timings.unit ? {} : undefined;
         const stdout = capture ? undefined : path.join(out, label + '.stdout.txt');
         const stderr = capture ? undefined : path.join(out, label + '.stderr.txt');
         // BaseCheckVDM accepts a DOS cwd of at most 64 bytes. Keep logs in out.
         const workspace = !timings.unit || item.workspace || item.copy || item.localTemp;
-        if (timings.unit && workspace && !item.copy && !fs.existsSync(out)) fs.mkdirSync(out, {recursive: true});
+        if (timings.unit && workspace && !item.copy) checkedPath(out, { buildOnly: true, mkdir: true });
         const cwd = item.shortCwd ? scratchDirectory('bc', shortScratch) : workspace ? out : timings.cwd;
         let result, args;
         const begin = performance.now();
@@ -1398,7 +1403,7 @@ async function runSuite({name, profile, arch, separate, frozen, group}, root, Wo
     return row;
 }
 
-export function prepareHost({ Suite, OutputRoot, Architecture, BuildRoot, WorkerBuild, plan, memory = false }) {
+export function prepareHost({ Suite, OutputRoot, Architecture, BuildRoot, WorkerBuild, plan, memory = false, cwd }) {
     const requested = [...new Set(Suite.split(',').map(name =>
         name === 'redirector-capacity' ? 'redirector-guest-copy' : name))];
     const integration = Suite === 'L1' || Suite === 'L2';
@@ -1416,7 +1421,7 @@ export function prepareHost({ Suite, OutputRoot, Architecture, BuildRoot, Worker
     assert.equal(cpuUnits, Boolean(plan), 'CPU replay requires the primary selection');
     const names = Suite === 'L2' ? [] : managed ? plan ? Object.keys(plan).filter(name => Object.hasOwn(profiles, name)) : Object.keys(profiles)
         : Suite === 'all' ? Object.keys(profiles) : Suite === 'redirector-family' ? family : requested;
-    const destination = freshEvidence('OutputRoot', ['--output-root', path.resolve(repo, OutputRoot ?? BuildRoot ?? defaultRoot)]);
+    const destination = cwd ? OutputRoot : freshEvidence('OutputRoot', ['--output-root', path.resolve(repo, OutputRoot ?? BuildRoot ?? defaultRoot)]);
     const rows = [];
     const timings = { cpuProfile: unitCpuProfile(), builds: [], cases: [] };
     const start = performance.now();
@@ -1435,7 +1440,7 @@ export function prepareHost({ Suite, OutputRoot, Architecture, BuildRoot, Worker
             : cases.map(item => item.image + (plan || profile.worker ? '.exe' : ''));
         const arches = plan ? ['x86'] : Architecture ? [Architecture] : profile.arches ?? ['x86'];
         return arches.map(arch => ({name, profile, targets: profile.binding && arch === 'x86' ? [name + '.exe'] : targets,
-            arch, separate: arches.length > 1,
+            arch, separate: arches.length > 1 && !(unit && profile.sharedInputs),
             frozen: hashes(profile.before?.(arch) ?? [], beforeBuild)}));
     });
     if (managed) {
@@ -1503,7 +1508,7 @@ export function prepareHost({ Suite, OutputRoot, Architecture, BuildRoot, Worker
                 if (!unit && root !== destination && !fs.existsSync(root)) fs.mkdirSync(root);
                 const pending = memory ? rows[i] = {} : undefined;
                 rows[i] = await runSuite(run, root, WorkerBuild, {
-                    builds: timings.builds, cases, shared: timings.shared, unit, built, env, pending, cwd: destination
+                    builds: timings.builds, cases, shared: timings.shared, unit, built, env, pending, cwd: cwd ?? destination
                 });
             }, schedule, ({profile}) => unitPriority(
                 Math.min(...profile.cases.map(item => unitLayer(component(profile, item)))),

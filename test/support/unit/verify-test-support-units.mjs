@@ -4,7 +4,8 @@ import path from 'node:path';
 import { run } from 'node:test';
 import { createHash } from 'node:crypto';
 import { loadProof, proofKey, saveProof } from './proof.mjs';
-import { buildOwnedPath, fixtureOptions, repo, writeJson } from '../fixture-process.mjs';
+import { checkedPath, current } from '../output-path.mjs';
+import { fixtureOptions, repo, writeJson } from '../fixture-process.mjs';
 
 const start = performance.now();
 const byCatalog = process.env.NTVDM_TRACE_ENTRY ? {} : undefined;
@@ -16,7 +17,7 @@ function phase(name) {
     previous = now;
 }
 const { OutputRoot, Group } = fixtureOptions(['OutputRoot', 'Group']);
-const out = buildOwnedPath(path.resolve(repo, OutputRoot));
+const out = checkedPath(OutputRoot, {buildOnly:true});
 const pipe = process.env.NTVDM_UNIT_REPORT === 'stdout';
 assert(!fs.existsSync(out), 'Expected fresh unit output: ' + out);
 if (!pipe) fs.mkdirSync(out);
@@ -77,7 +78,7 @@ if (Group === 'support') {
         'test/support/integration-process.mjs', 'test/support/integration-desktop.mjs', 'test/support/gate-budget.mjs'];
     certify('support-sas', ['test/support/sas-projection.test.mjs'],
         [...helpers, sas, 'tools/build/SourceProjection.cmake', 'tools/build/SasProjection.cmake'],
-        { device: fs.statSync(path.dirname(out)).dev });
+        { device: fs.statSync(current).dev });
     phase('sasProof');
     certify('support-cvid', ['test/support/cvid-local-storage.test.mjs', 'test/support/cvid-templates.test.mjs'],
         [...helpers, sas, 'test/support/cvid-render.mjs', 'tools/mvdm-templates/render.cmake',
@@ -137,7 +138,7 @@ cases.sort((a, b) => order.get(a.source) - order.get(b.source));
 const report = { cases, byCatalog, preparationMs: Math.round(prepare - start), buildMs: 0, executionMs };
 const passed = !pending.size && cases.every(item => item.passed && item.component);
 if (!pipe || !passed) {
-    if (pipe) fs.mkdirSync(out);
+    if (pipe) checkedPath(out, {buildOnly:true, mkdir:true});
     writeJson(path.join(out, 'result.json'), report);
 }
 assert(!pending.size, 'Unit files without receipts: ' + [...pending].join(', '));

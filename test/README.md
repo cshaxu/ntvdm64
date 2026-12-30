@@ -172,6 +172,12 @@ The desktop supervisor watches the managed result tree for forbidden
 writes using asynchronous Windows directory notifications. Each unit
 case that needs a real file owns its contents and lifetime. The supervisor
 checks loss of notifications and transient writes during execution.
+L0 uses no scratch directory for a pure case. A filesystem test creates
+only its own case root when dispatched. The supervisor admits ancestors
+and declared case paths under unit-tests, including architecture-specific
+CTest workspaces. Do not grant an entire lane write access. Pass parser
+vectors and machine inputs through pipes. Keep real files for file
+identity, search, stream, storage, rollback and release contracts.
 Only audited deterministic checks can consume `current/unit-proofs`.
 Missing or changed inputs trigger real execution. The coverage report
 itself cannot authorize reuse.

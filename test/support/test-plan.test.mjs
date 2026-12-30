@@ -240,7 +240,10 @@ test('CTest registration is read-only and materializes only selected file contra
         const entry = 'add_test("test" "' + dir + '/test.exe" "-DTEST_WORK_DIR=' + dir + '" [[C:\\WORK]])' +
             fields('test').replace('LABELS', 'WORKING_DIRECTORY "' + dir + '/ignored" LABELS');
         const owned = 'add_test("file" "app" "<TEST_WORK_DIR:sample>" "<TEST_HOST_FILE>")' + fields('file');
-        fs.writeFileSync(path.join(dir, listing), entry + '\n' + owned);
+        const pure = 'add_test("lib.storage/storage_position" "app")' + fields('lib.storage/storage_position')
+            .replace('LABELS', 'SHARED_TEST_TARGET "position" WORKING_DIRECTORY "' + dir + '/position" LABELS');
+        const registration = [entry, owned, pure].join('\n');
+        fs.writeFileSync(path.join(dir, listing), registration);
         // A restored timestamp cannot conceal a content change. Adding a
         // new member also invalidates the previous success.
         const key = (flag = 'A') => proofKey('registration-selftest', [flag], [cache]);
@@ -268,22 +271,24 @@ test('CTest registration is read-only and materializes only selected file contra
         fs.unlinkSync(extra);
         assert.equal(proofKey('registration-selftest', ['A'], [extra]), undefined);
         const {tests} = readCTest(cache, work);
+        prepareCTestDirectories(work, tests[2]);
         assert(!fs.existsSync(work));
         assert.deepEqual(tests[0].command, [dir + '/test.exe', '-DTEST_WORK_DIR=' + staged, 'C:\\WORK']);
-        const folder = path.join(staged, 'sample'), file = path.join(folder, 'host-file.txt');
+        const folder = path.join(staged, 'sample'), file = path.join(dir, listing);
         assert.deepEqual(tests[1].command, ['app', folder, file]);
-        const plan = {tree: work, registrations: new Set(['file']), tests};
-        prepareCTestDirectories(plan);
+        prepareCTestDirectories(work, tests[1]);
+        assert.deepEqual(fs.readdirSync(folder), []);
         assert(fs.statSync(file).isFile());
         assert(!fs.existsSync(path.join(work, 'empty')));
         assert(!fs.existsSync(path.join(staged, listing)));
         assert(!fs.existsSync(path.join(staged, 'ignored')));
-        assert.throws(() => prepareCTestDirectories({...plan, tree: cache}), /Unexpected CTest workspace/);
-        assert.equal(fs.readFileSync(path.join(dir, listing), 'utf8'), entry + '\n' + owned);
+        assert.throws(() => prepareCTestDirectories(cache, tests[1]), /Unexpected CTest workspace/);
+        assert.equal(fs.readFileSync(path.join(dir, listing), 'utf8'), registration);
         assert.throws(() => verifyCTestCommand([process.execPath], cache, 'cmake.exe'), /Unexpected CTest path/);
         for (const [input, reason] of [
             ['subdirs("../escape")', /Invalid CTest subdirectory/],
             ['include("other")', /Unsupported CTest statement/],
+            [owned.replace('<TEST_WORK_DIR:sample>', '<TEST_HOST_FILE>'), /Unexpected host witness/],
             [entry.replace('TIMEOUT "30"', 'TIMEOUT "0"'), /Invalid CTest TIMEOUT/],
             [entry.replace('DIR=' + dir, 'DIR=' + staged), /Unexpected CTest path/],
             [entry.split('\n')[0], /Incomplete CTest registration/]

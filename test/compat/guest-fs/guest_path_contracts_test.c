@@ -493,12 +493,20 @@ int wmain(int argc, WCHAR **argv)
     int length, status = 1;
     if (argc != 3) return 64;
     COMPAT_GUEST_FS_TEST_CHECK(swprintf_s(ini, ARRAYSIZE(ini), L"%ls\\ntvdm64.ini", argv[1]) > 0);
-    COMPAT_GUEST_FS_TEST_CHECK(swprintf_s(sub, ARRAYSIZE(sub), L"%ls\\sub", argv[1]) > 0);
-    COMPAT_GUEST_FS_TEST_CHECK(CreateDirectoryW(sub, NULL));
-    COMPAT_GUEST_FS_TEST_CHECK(swprintf_s(sub, ARRAYSIZE(sub), L"%ls\\\u6d4b\u8bd5", argv[1]) > 0);
-    COMPAT_GUEST_FS_TEST_CHECK(CreateDirectoryW(sub,NULL));
-    length = swprintf_s(config, ARRAYSIZE(config), L"\xfeff[Drives]\r\nC=%ls\r\nD=%ls\r\nO=%ls\r\n", argv[1], argv[1], sub);
-    COMPAT_GUEST_FS_TEST_CHECK(length > 0 && compat_guest_fs_test_write_file(ini, config, (DWORD)length * sizeof(WCHAR)));
+    if (wcscmp(argv[2], L"files")) {
+        COMPAT_GUEST_FS_TEST_CHECK(swprintf_s(sub, ARRAYSIZE(sub), L"%ls\\sub", argv[1]) > 0);
+        COMPAT_GUEST_FS_TEST_CHECK(CreateDirectoryW(sub, NULL));
+    }
+    length = swprintf_s(config, ARRAYSIZE(config), L"\xfeff[Drives]\r\nC=%ls\r\nD=%ls\r\n", argv[1], argv[1]);
+    COMPAT_GUEST_FS_TEST_CHECK(length > 0);
+    if (!wcscmp(argv[2], L"provider")) {
+        COMPAT_GUEST_FS_TEST_CHECK(swprintf_s(sub, ARRAYSIZE(sub), L"%ls\\\u6d4b\u8bd5", argv[1]) > 0);
+        COMPAT_GUEST_FS_TEST_CHECK(CreateDirectoryW(sub, NULL));
+        int added = swprintf_s(config + length, ARRAYSIZE(config) - length, L"O=%ls\r\n", sub);
+        COMPAT_GUEST_FS_TEST_CHECK(added > 0);
+        length += added;
+    }
+    COMPAT_GUEST_FS_TEST_CHECK(compat_guest_fs_test_write_file(ini, config, (DWORD)length * sizeof(WCHAR)));
     COMPAT_GUEST_FS_TEST_CHECK(!compat_guest_fs_drives_open(ini, &drives) && drives);
     if (!wcscmp(argv[2], L"paths")) {
         COMPAT_GUEST_FS_TEST_CHECK(compat_guest_fs_test_shared_map_contexts(drives));

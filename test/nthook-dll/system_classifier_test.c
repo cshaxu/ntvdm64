@@ -25,7 +25,7 @@ int wmain(int argc, WCHAR **argv)
         !nthook_dll_test_check(argv[3], SCS_DOS_BINARY, 0) || !nthook_dll_test_check(argv[4], SCS_WOW_BINARY, 0)) return 3;
     if (!GetModuleFileNameW(NULL, self, MAX_PATH) ||
         !GetModuleFileNameW(GetModuleHandleW(L"kernel32.dll"), dll, MAX_PATH)) return 4;
-    if (!nthook_dll_test_check(self, native, 0) || !nthook_dll_test_check(wcsrchr(self, L'\\') + 1, native, 0) ||
+    if (!nthook_dll_test_check(self, native, 0) ||
         !nthook_dll_test_check(dll, MAXDWORD, ERROR_BAD_EXE_FORMAT)) return 5;
     if (!nthook_dll_test_check(L"suffix.COM", SCS_DOS_BINARY, 0) || !nthook_dll_test_check(L"suffix.pif", SCS_PIF_BINARY, 0) ||
         !nthook_dll_test_check(L"suffix.exe", SCS_DOS_BINARY, 0) || !nthook_dll_test_check(L"suffix.bin", MAXDWORD, ERROR_BAD_EXE_FORMAT) ||
@@ -35,6 +35,11 @@ int wmain(int argc, WCHAR **argv)
     if(!tail || wcscmp(tail,L"/x \"a b\""))return 7;
     tail=nthook_dll_image_tail(L"suffix.COM",L"\"custom name\" /y",path);
     if(!tail || wcscmp(tail,L"/y"))return 8;
+    /* Run the relative-name check beside the built image without copying it. */
+    WCHAR *leaf = wcsrchr(self, L'\\');
+    if (!leaf) return 9;
+    *leaf++ = 0;
+    if (!SetCurrentDirectoryW(self) || !nthook_dll_test_check(leaf, native, 0)) return 9;
     puts("PASS: system classifier guest formats, absolute/relative PE, DLL rejection, suffix policy, missing-file failure");
     return 0;
 }

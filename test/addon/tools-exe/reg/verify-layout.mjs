@@ -460,9 +460,9 @@ export async function registry(argv, remaining) {
                 continue;
             }
             const original = fs.readFileSync(source);
-            const file = at(label + '.dat');
+            const file = shcc || at(label + '.dat');
             const listing = () => spawn(reg, ['list', file, '0', '1']);
-            fs.writeFileSync(file, original);
+            if (!shcc) fs.writeFileSync(file, original);
             assert.equal(listing().status, 0, 'Valid small input failed: ' + label);
             const vectors = [];
             for (let index = 0; index < 80; ++index) {
@@ -470,18 +470,20 @@ export async function registry(argv, remaining) {
                 if (index >= 20) {
                     for (let flip = 0; flip < 1 + index % 4; ++flip) bytes[next(bytes.length)] ^= 1 << next(8);
                 }
-                const input = shcc ? at('bad-' + index + '.dat') : file;
-                fs.writeFileSync(input, index < 20 ? bytes.subarray(0, next(bytes.length)) : bytes);
+                const input = index < 20 ? bytes.subarray(0, next(bytes.length)) : bytes;
                 if (shcc) {
-                    vectors.push({args: ['list', input, '0', '1']});
+                    vectors.push({args: ['list', ':vector', '0', '1'], input});
                     continue;
                 }
+                fs.writeFileSync(file, input);
                 const result = listing();
                 assert([0, 1].includes(result.status), label + ' input ' + index + ' returned ' + result.status);
             }
             if (shcc) {
-                const driverSha256 = await cliCases(reg, vectors, remaining);
-                for (const {args, result} of vectors) assert([0, 1].includes(result.exit), args[1]);
+                const valid = {args: ['list', ':vector', '0', '1'], input: original};
+                const driverSha256 = await cliCases(reg, [valid, ...vectors], remaining);
+                assert.equal(valid.result.exit, 0, 'SHCC vector reader must accept intact input');
+                for (const [i, {result}] of vectors.entries()) assert([0, 1].includes(result.exit), 'SHCC input ' + i);
                 return { driverSha256, malformed: vectors.length };
             }
             console.log('PASS ' + label + ' valid input and 80 malformed inputs');

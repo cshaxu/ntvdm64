@@ -156,7 +156,7 @@ static BOOL arm(void)
 {
     ResetEvent(guard.op.hEvent);
     return ReadDirectoryChangesExW(guard.root, guard.buffer[guard.side], sizeof guard.buffer[0],
-        TRUE, FILE_NOTIFY_CHANGE_FILE_NAME | FILE_NOTIFY_CHANGE_LAST_WRITE | FILE_NOTIFY_CHANGE_SIZE,
+        TRUE, FILE_NOTIFY_CHANGE_DIR_NAME | FILE_NOTIFY_CHANGE_FILE_NAME | FILE_NOTIFY_CHANGE_LAST_WRITE | FILE_NOTIFY_CHANGE_SIZE,
         NULL, &guard.op, NULL, ReadDirectoryNotifyExtendedInformation);
 }
 
@@ -170,23 +170,79 @@ static BOOL begin_guard(WCHAR *dir, WCHAR *prefix)
     return guard.root != INVALID_HANDLE_VALUE && guard.op.hEvent && arm();
 }
 
-static BOOL allowed(WCHAR *path)
+// A suite is not a write capability. Permit only filesystem case roots
+// and the ancestors needed to reach them. A pure case has no workspace.
+static BOOL case_path(const WCHAR *path, BOOL directory)
+{
+    static const WCHAR *const owners[] = {
+        L"host\\application-search-test-x86", L"host\\application-search-test-x64",
+        L"host\\compat-worker-units", L"host\\oem-bounded-units", L"host\\command-dos-units",
+        L"host\\command-keyboard-shadow", L"host\\raw-disk-boundary", L"host\\w9xfat-provider-unit",
+        L"host\\system-classifier", L"native\\softpc-observer-error", L"native\\wow-output-contracts",
+        L"native\\wow-registry-provider", L"native\\wow-registration-trace", L"native\\wow-dib-contracts",
+        L"native\\wow-metafile-host", L"native\\wow-file-cache"
+    };
+    static const WCHAR *const ctest[] = {
+        L"compat-tests\\search-core", L"compat-tests\\search-binding", L"compat-tests\\concurrency",
+        L"compat-tests\\contract-paths", L"compat-tests\\contract-temp", L"compat-tests\\contract-files",
+        L"compat-tests\\contract-provider", L"lib-tests\\test\\lib-test-storage-storage-file",
+        L"lib-tests\\test\\lib-test-storage-storage-medium", L"lib-tests\\test\\lib-test-storage-storage-utf8",
+        L"lib-tests\\test-boundary-probe", L"lib-tests\\types-boundary-probe",
+        L"lib-tests\\registration", L"lib-tests\\types-layout-fixture",
+        L"kvm-tests\\test-boundary-probe", L"kvm-tests\\test-boundary-probe-build",
+        L"kvm-tests\\kvm-corpus-fixture", L"kvm-tests\\fixtures\\naming", L"identity", L"command", L"streams"
+    };
+    static const WCHAR *const addon[] = {
+        L"vdmfat-330", L"vdmfat-622", L"vdmfat-330-\u6d4b\u8bd5 Folder", L"vdmfat-622-\u6d4b\u8bd5 Folder",
+        L"vdmfat-330-alias", L"vdmfat-622-alias", L"w9xlfn-\u6d4b\u8bd5",
+        L"vectors\\cab", L"vectors\\grp", L"vectors\\lnk", L"vectors\\ini",
+        L"vectors\\pif", L"vectors\\pif-hash", L"vectors\\pif-root", L"vectors\\winpath",
+        L"vectors\\szdd", L"vectors\\reg-creg", L"vectors\\reg-shared-values", L"vectors\\winlogo"
+    };
+    static const struct { const WCHAR *root; const WCHAR *const *cases; size_t count; } lanes[] = {
+        {L"native-host",owners,ARRAYSIZE(owners)}, {L"cpu-worker-spc386",owners,ARRAYSIZE(owners)},
+        {L"cpu-worker-spc486",owners,ARRAYSIZE(owners)}, {L"addon",addon,ARRAYSIZE(addon)},
+        {L"ctest\\x86-ctest",ctest,ARRAYSIZE(ctest)}, {L"ctest\\x64-ctest",ctest,ARRAYSIZE(ctest)}
+    };
+    size_t length = wcslen(path);
+    for (size_t i=0; i<ARRAYSIZE(lanes); ++i) {
+        const WCHAR *root = lanes[i].root;
+        size_t n = wcslen(root);
+        if (directory && length <= n && !_wcsnicmp(root,path,length) &&
+            (!root[length] || root[length] == L'\\')) return TRUE;
+        if (length <= n || path[n] != L'\\' || _wcsnicmp(root,path,n)) continue;
+        path += n+1;
+        length -= n+1;
+        if (lanes[i].cases == ctest && !directory) {
+            if (!_wcsicmp(path,L"lib-tests\\types-layout-selftest.lock") ||
+                !_wcsicmp(path,L"kvm-tests\\kvm-corpus.lock")) return TRUE;
+        }
+        for (size_t j=0; j<lanes[i].count; ++j) {
+            const WCHAR *owner = lanes[i].cases[j];
+            n = wcslen(owner);
+            if (directory && length <= n && !_wcsnicmp(owner,path,length) &&
+                (!owner[length] || owner[length] == L'\\')) return TRUE;
+            if (length > n && path[n] == L'\\' && !_wcsnicmp(owner,path,n)) return TRUE;
+        }
+        return FALSE;
+    }
+    return FALSE;
+}
+
+static BOOL allowed(WCHAR *path, BOOL directory)
 {
     size_t n = wcslen(guard.prefix);
     if (_wcsnicmp(path, guard.prefix, n)) return TRUE;
     path += n;
+    if (directory && _wcsnicmp(path,L"unit-tests\\",11))
+        return *guard.prefix || !_wcsicmp(path,L"unit-tests");
     if (!_wcsnicmp(path,L"unit-tests\\",11)) {
         path += 11;
         if (guard.delivery && !_wcsicmp(path,L"checkpoint.json")) return TRUE;
         if (!_wcsnicmp(path,L"ctest\\",6) && wcsstr(path,L"\\CMakeFiles\\InstallScripts.json")) return TRUE;
         if (wcsstr(path,L".json") || wcsstr(path,L".stdout") || wcsstr(path,L".stderr") ||
             wcsstr(path,L".log") || wcsstr(path,L".xml")) return FALSE;
-        // Actual filesystem cases. Other lanes communicate entirely by pipe.
-        return (!_wcsnicmp(path,L"native-host\\host\\",17) || !_wcsnicmp(path,L"native-host\\native\\",19) ||
-                !_wcsnicmp(path,L"cpu-worker-spc",14) || !_wcsnicmp(path,L"ctest\\x",7) ||
-                !_wcsnicmp(path,L"addon\\vectors\\",14) || !_wcsnicmp(path,L"addon\\vdmfat-",13) ||
-                !_wcsnicmp(path,L"addon\\w9xlfn-",13) || !_wcsnicmp(path,L"addon\\compat-instructions\\",26) ||
-                (path[0] == L'R' && !_wcsicmp(path + 1 + wcsspn(path + 1,L"0123456789abcdefABCDEF"), L".COM")));
+        return case_path(path,directory);
     }
     if (!wcschr(path,L'\\'))
         return wcsstr(path,L".environment.txt") || !_wcsicmp(path,L"timings.json") ||
@@ -205,13 +261,12 @@ static BOOL consume_changes(BOOL done)
     if (!bytes || (!done && !arm())) return FALSE;
     for (DWORD offset = 0; offset < bytes;) {
         FILE_NOTIFY_EXTENDED_INFORMATION *entry = (void *)(batch + offset);
-        if (!(entry->FileAttributes & FILE_ATTRIBUTE_DIRECTORY) &&
-            entry->Action != FILE_ACTION_REMOVED && entry->Action != FILE_ACTION_RENAMED_OLD_NAME) {
+        if (entry->Action != FILE_ACTION_REMOVED && entry->Action != FILE_ACTION_RENAMED_OLD_NAME) {
             WCHAR file[1024];
             if (entry->FileNameLength >= sizeof file) return FALSE;
             memcpy(file, entry->FileName, entry->FileNameLength);
             file[entry->FileNameLength / sizeof(WCHAR)] = 0;
-            if (!guard.bad && !allowed(file)) {
+            if (!guard.bad && !allowed(file, (entry->FileAttributes & FILE_ATTRIBUTE_DIRECTORY) != 0)) {
                 if (!guard.probe) fwprintf(stderr,L"Unexpected test write: %ls\n",file);
                 guard.bad = TRUE;
             }
@@ -281,6 +336,9 @@ static DWORD supervise(HANDLE child)
 // L0. Test the same kernel registration and decision as the parent.
 static BOOL verify_guard(void)
 {
+    if (case_path(L"native-host\\native\\wow-reply-payload\\result.bin",FALSE) ||
+        case_path(L"addon\\vectors\\other",TRUE) || case_path(L"ctest\\x86-ctest\\stray",FALSE) ||
+        !case_path(L"addon\\vectors\\cab\\member",FALSE)) return FALSE;
     WCHAR temp[MAX_PATH], dir[MAX_PATH], name[MAX_PATH], moved[MAX_PATH];
     DWORD length = GetTempPathW(MAX_PATH, temp);
     if (!length || length >= MAX_PATH ||
@@ -309,7 +367,11 @@ static BOOL verify_guard(void)
         CloseHandle(guard.root);
         if (test && !DeleteFileW(test == 2 ? moved : name)) goto cleanup;
     }
-    ok = TRUE;
+    guard.bad = FALSE;
+    if (!begin_guard(dir,L"")) goto cleanup;
+    ok = CreateDirectoryW(moved,NULL) && RemoveDirectoryW(moved) && consume_changes(TRUE) && guard.bad;
+    CloseHandle(guard.op.hEvent);
+    CloseHandle(guard.root);
 cleanup:
     return RemoveDirectoryW(dir) && ok;
 }

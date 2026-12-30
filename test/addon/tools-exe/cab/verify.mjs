@@ -14,7 +14,8 @@ export async function cab(argv, remaining) {
     fs.mkdirSync(input);
     let state = 2718;
     for (const file of ['alpha.bin', 'beta.dat', 'gamma.txt']) {
-        const contents = Buffer.alloc(180000);
+        // Every member must still cross two full cabinets.
+        const contents = Buffer.alloc(2 * 65536 + 1);
         for (let index = 0; index < contents.length; ++index) {
             state ^= state << 13;
             state ^= state >>> 17;

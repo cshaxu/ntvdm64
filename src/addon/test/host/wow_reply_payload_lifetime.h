@@ -96,9 +96,12 @@ static BOOL reply_payload_wait(reply_payload_lifetime *p)
  * the early SendMessage result. Only now restore/free the owned input page. */
 static BOOL reply_payload_finish(reply_payload_lifetime *p, const char *path)
 {
-    DWORD report[26], written=0, ignored;
+    DWORD report[26], ignored;
     DWORD report_bytes=p->timeout ? sizeof(report) : 21u*sizeof(DWORD);
+#ifdef M4_REPLY_PAYLOAD
+    DWORD written=0;
     HANDLE output;
+#endif
     if (!p->accepted || !p->continued || !p->sender_returned ||
         !p->protected_input || !p->unreadable ||
         (p->timeout ? (p->send_status || p->send_error != ERROR_TIMEOUT || !p->receiver_alive) :
@@ -127,11 +130,19 @@ static BOOL reply_payload_finish(reply_payload_lifetime *p, const char *path)
     if (p->acknowledgement && !CloseHandle(p->acknowledgement)) InterlockedIncrement(&p->errors);
     p->acknowledgement=NULL;
     report[1]=(DWORD)p->errors;
+    /* The cross-process peer hands off a file. The unit reader owns stdout. */
+#ifdef M4_REPLY_PAYLOAD
     output=CreateFileA(path,GENERIC_WRITE,0,NULL,CREATE_NEW,FILE_ATTRIBUTE_NORMAL,NULL);
     if (output == INVALID_HANDLE_VALUE) return FALSE;
     if (!WriteFile(output,report,report_bytes,&written,NULL) || written != report_bytes)
         InterlockedIncrement(&p->errors);
     if (!CloseHandle(output)) InterlockedIncrement(&p->errors);
+#else
+    (void)path;
+    printf("PAYLOAD ");
+    for (DWORD i=0;i<report_bytes;++i) printf("%02x",((BYTE *)report)[i]);
+    putchar('\n');
+#endif
     return p->errors == 0;
 }
 #endif

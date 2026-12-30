@@ -45,11 +45,11 @@ int main(int argc, char **argv)
     MSG message;
     DWORD code=MAXDWORD;
     BOOL result;
-    if (argc < 2 || argc > 3) return 2;
-    bad_reply=argc == 3 && strcmp(argv[2],"--bad-reply") == 0;
-    if (argc == 3 && !bad_reply && strcmp(argv[2],"--timeout")) return 2;
+    if (argc != 2) return 2;
+    bad_reply=strcmp(argv[1],"--bad-reply") == 0;
+    if (!bad_reply && strcmp(argv[1],"--reply") && strcmp(argv[1],"--timeout")) return 2;
     if (!reply_payload_create(&probe)) return 3;
-    if (argc == 3 && !strcmp(argv[2],"--timeout")) {
+    if (!strcmp(argv[1],"--timeout")) {
         probe.timeout=TRUE; ((COPYDATASTRUCT *)probe.page)->dwData=TIMEOUT_PAYLOAD_DATA;
     }
     cls.lpfnWndProc=receiver_proc; cls.hInstance=GetModuleHandleA(NULL);
@@ -66,7 +66,7 @@ int main(int argc, char **argv)
         InterlockedIncrement(&probe.errors);
     if (!DestroyWindow(receiver) || !UnregisterClassA(cls.lpszClassName,cls.hInstance))
         InterlockedIncrement(&probe.errors);
-    result=reply_payload_finish(&probe,argv[1]);
+    result=reply_payload_finish(&probe,NULL);
     printf("NATIVE_REPLY_PAYLOAD errors=%ld returned=%ld protected=%ld unreadable=%ld continued=%ld alias=%lu synthetic=%u timeout=%u status=%lu error=%lu\n",
         probe.errors,probe.sender_returned,probe.protected_input,probe.unreadable,
         probe.continued,probe.receiver_alias,(unsigned)bad_reply,(unsigned)probe.timeout,

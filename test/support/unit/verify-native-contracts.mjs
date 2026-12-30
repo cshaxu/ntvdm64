@@ -1,3 +1,4 @@
+import { checkedPath } from '../output-path.mjs';
 import { verifyHostManifest } from '../pe-image.mjs';
 import { assertWowReplyPayload } from '../wow-reply-payload.mjs';
 import { fixtureSelected, hostFixture, planCases, runCaseLanes } from './case-plan.mjs';
@@ -319,7 +320,7 @@ const profiles = {
         generatedInputs: ['shell-callback-profile.txt'],
         identityInputs: [path.join(process.env.SystemRoot || 'C:/Windows', 'SysWOW64/shell32.dll')],
         cases: ['adapter', 'adapter-outer', 'native', 'native-outer'].map(name => ({
-            image: 'shell-callback-' + name, name, outputs: [name + '-native-fallback.txt'],
+            image: 'shell-callback-' + name, name, args: [name + '-native-fallback.txt'],
             markers: [
                 /PASS modern WOWShellExecute/,
                 ...(name.startsWith('adapter') ? [/PASS actual adapter/] : []),
@@ -508,7 +509,7 @@ const profiles = {
     },
     'wow-dib-contracts': {
         component: 'mvdm-host', testKind: 'unit',
-        cases: ['failure_cleanup', 'retirement'].map(name => ({ image: 'wow-dib-' + name, name })),
+        cases: ['failure_cleanup', 'retirement'].map(name => ({ image: 'wow-dib-' + name, workspace: true, name })),
         inOutput: true, timeout: 10000
     },
     'wow-provider-contracts': {
@@ -675,10 +676,10 @@ const profiles = {
     'wow-reply-payload': {
         component: 'mvdm-host', testKind: 'unit', inOutput: true, timeout: 30000,
         cases: ['reply', 'timeout', 'bad-reply'].map(name => ({
-            image: 'wow-reply-payload', name, workspace: true, expectedExit: name === 'bad-reply' ? 1 : 0,
-            args: [name + '.bin', ...(name === 'reply' ? [] : ['--' + name])],
-            check(cache, out) {
-                const bytes = fs.readFileSync(path.join(out, name + '.bin'));
+            image: 'wow-reply-payload', name, expectedExit: name === 'bad-reply' ? 1 : 0,
+            args: ['--' + name],
+            check(cache, out, witness) {
+                const bytes = Buffer.from(/^PAYLOAD ([0-9a-f]+)$/m.exec(witness)?.[1] ?? '', 'hex');
                 if (name !== 'bad-reply')
                     return assertWowReplyPayload(bytes, { native: true, timeout: name === 'timeout' });
                 assert.equal(bytes.length, 84);
@@ -742,7 +743,7 @@ const profiles = {
     'wow-file-cache': {
         component: 'mvdm-host', testKind: 'unit',
         cache: 'msvc-x86-release/wow32',
-        cases: [{ image: 'wow-file-cache', name: 'fixture', requireX86: true,
+        cases: [{ image: 'wow-file-cache', workspace: true, name: 'fixture', requireX86: true,
             marker: /WOW_FILE_CACHE checks=[1-9][0-9]* failures=0/ }],
         generatedPaths: ['file-cache-production-object.txt'],
         frozenInputs: ['tools/build/wow32/file-cache-test.cmake'],
@@ -827,7 +828,7 @@ async function runProfile(name, profile, destination, frozen, timings, ObjectPat
         const out = separate ? path.join(destination, arch) : destination;
         const workspace = !timings.memory || timings.buildOnly || profile.cases.some(item =>
             !shared.has(item.name ?? item.image) && (item.workspace || item.outputs || item.artifacts));
-        if (timings.evidence && workspace) fs.mkdirSync(out, {recursive: true});
+        if (timings.evidence && workspace) checkedPath(out, { buildOnly: true, mkdir: true });
         else if (!timings.evidence && separate) fs.mkdirSync(out);
         const dual = architectures.length > 1 && !separate;
         const graph = buildGraph(profile);
@@ -1010,7 +1011,7 @@ function userDeclarations(cache, out, evidence) {
 }
 
 const names = Object.keys(profiles);
-export function prepareNative({ Suite, OutputRoot, Architecture, Only, plan, memory = false, Object: ObjectPath }) {
+export function prepareNative({ Suite, OutputRoot, Architecture, Only, plan, memory = false, cwd, Object: ObjectPath }) {
     assert(!ObjectPath || Suite === 'wow-file-cache', '--object applies only to wow-file-cache');
     const caseKind = (profile, item) => item.testKind ?? profile.testKind;
     const integration = Suite === 'L1' || Suite === 'L2';
@@ -1037,7 +1038,7 @@ export function prepareNative({ Suite, OutputRoot, Architecture, Only, plan, mem
         assert(cases && only.every(label => cases.some(item => (item.name ?? item.image) === label))
             && new Set(only).size === only.length, 'Select unique case names from a single suite');
     }
-    const output = freshEvidence('OutputRoot', ['--output-root', path.resolve(repo, OutputRoot)]);
+    const output = cwd ? OutputRoot : freshEvidence('OutputRoot', ['--output-root', path.resolve(repo, OutputRoot)]);
     const start = performance.now();
     const timings = { cpuProfile: unitCpuProfile(), builds: [], rejections: [], cases: [], processes: 0 };
     if (Suite === 'audited-units') {
@@ -1138,7 +1139,7 @@ export function prepareNative({ Suite, OutputRoot, Architecture, Only, plan, mem
                 const destination = names.length > 1 ? path.join(output, name) : output;
                 if ((!managed || integration) && destination !== output) fs.mkdirSync(destination);
                 const {profile, frozen} = runs.get(name);
-                const local = {cases, memory, unit, cwd: output, processes: 0, shared: timings.shared, rejections: timings.rejections, env};
+                const local = {cases, memory, unit, cwd: cwd ?? output, processes: 0, shared: timings.shared, rejections: timings.rejections, env};
                 if (managed && !integration) {
                     timings.evidence ??= {};
                     local.evidence = timings.evidence[name] = {};

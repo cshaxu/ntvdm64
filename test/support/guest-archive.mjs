@@ -80,17 +80,36 @@ function verifyBytes(member, row, bytes) {
     return { bytes, sha256 };
 }
 
-export function copyVerifiedGuestArchiveMembers(destination, members, verified) {
+function archiveReader(verified) {
     const declared = guestMedia;
     assert.equal(hashFile(guestArchive), declared.archive_sha256.toUpperCase(), 'Guest archive hash mismatch');
     const rows = [...declared.files, ...declared.archive_only, ...declared.test_files];
+    return member => {
+        const matches = rows.filter(row => row.path === member);
+        assert.equal(matches.length, 1, 'Missing or duplicate declared guest: ' + member);
+        // Reuse extraction only within a caller-owned batch. Each destination
+        // still has its own verified archive and manifest.
+        const [archive, ...relative] = member.split('/');
+        const archiveKey = (archive === 'WINNT' ? declared.archive_sha256 : declared.tests[archive]) + ':' + member;
+        const data = verified?.get(archiveKey) ?? (process.env.NTVDM_TEST_MEDIA ?
+            fs.readFileSync(path.join(testMedia(archive), ...relative)) : readGuestArchiveMember(member));
+        const { bytes, sha256 } = verifyBytes(member, matches[0], data);
+        verified?.set(archiveKey, bytes);
+        return { bytes, sha256, source: 'assets/' + archive + '.zip:' + member };
+    };
+}
+
+export function verifiedGuestArchiveMember(member) {
+    return archiveReader()(member);
+}
+
+export function copyVerifiedGuestArchiveMembers(destination, members, verified) {
+    const read = archiveReader(verified);
     fs.mkdirSync(destination, { recursive: true });
     const root = fs.realpathSync(destination);
     const destinations = new Set();
     assert(members.length > 0, 'Expected declared guest members');
     const files = members.map(([member, target]) => {
-        const matches = rows.filter(row => row.path === member);
-        assert.equal(matches.length, 1, 'Missing or duplicate declared guest: ' + member);
         const parts = target.split(/[\\/]/);
         assert(parts.every(part => part && !/[:*?"<>\x00-\x1f|]/.test(part) && !/[ .]$/.test(part)),
             'Guest target outside fixture root or ambiguous: ' + target);
@@ -105,15 +124,7 @@ export function copyVerifiedGuestArchiveMembers(destination, members, verified) 
             assert(!stat || (!stat.isSymbolicLink() && fs.realpathSync(current).toLowerCase() === current.toLowerCase()),
                 'Linked guest target: ' + target);
         }
-        // Reuse extraction only within a caller-owned batch. Each destination
-        // still has its own verified archive, manifest and private file.
-        const [archive, ...relative] = member.split('/');
-        const archiveKey = (archive === 'WINNT' ? declared.archive_sha256 : declared.tests[archive]) + ':' + member;
-        const data = verified?.get(archiveKey) ?? (process.env.NTVDM_TEST_MEDIA ?
-            fs.readFileSync(path.join(testMedia(archive), ...relative)) : readGuestArchiveMember(member));
-        const { bytes, sha256 } = verifyBytes(member, matches[0], data);
-        verified?.set(archiveKey, bytes);
-        return { source: 'assets/' + archive + '.zip:' + member, target, path: file, sha256, bytes };
+        return { ...read(member), target, path: file };
     });
     return files.map(({ bytes, ...row }) => {
         fs.mkdirSync(path.dirname(row.path), { recursive: true });

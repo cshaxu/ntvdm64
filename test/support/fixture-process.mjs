@@ -348,7 +348,7 @@ export async function runOwned(file, args, {
     try {
         if (capture) errorOutput = 'pipe';
         else if (stderr !== undefined) errorOutput = fs.openSync(stderr, flags);
-        if (stdin !== undefined) input = fs.openSync(stdin, 'r');
+        if (stdin !== undefined) input = Buffer.isBuffer(stdin) ? 'pipe' : fs.openSync(stdin, 'r');
         if (env.TMP !== scratch || env.TEMP !== scratch || env.TMPDIR !== scratch)
             env = { ...env, ...tempPaths(env) };
         const begin = performance.now();
@@ -363,7 +363,7 @@ export async function runOwned(file, args, {
         ownedTimes.spawnMs += spawned - begin;
         child.once('exit', () => { exited = performance.now(); });
     } finally {
-        if (input !== undefined) fs.closeSync(input);
+        if (typeof input === 'number') fs.closeSync(input);
         if (!capture) fs.closeSync(output);
         if (!capture && errorOutput !== undefined) fs.closeSync(errorOutput);
     }
@@ -382,6 +382,10 @@ export async function runOwned(file, args, {
             if (stop.status !== 0 && child.exitCode === null) child.kill();
         };
         const timer = setTimeout(() => stop(new Error('Owned process deadline: ' + file)), timeout);
+        if (Buffer.isBuffer(stdin)) {
+            child.stdin.once('error', error => { failure = error; stop(error); });
+            child.stdin.end(stdin);
+        }
         const cancel = () => stop(signal.reason);
         signal?.addEventListener('abort', cancel, { once: true });
         const clear = () => {

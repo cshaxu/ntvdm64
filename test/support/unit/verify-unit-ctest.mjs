@@ -5,18 +5,21 @@ import { includesOwner, scope } from './layers.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fixtureOptions, buildOwnedPath, prepareBuildEnvironments, repo, runOwned, writeJson } from '../fixture-process.mjs';
+import { current, fixtureOptions, prepareBuildEnvironments, repo, runOwned, writeJson } from '../fixture-process.mjs';
 import { buildUnitTargets, unitProductRoot } from '../build-targets.mjs';
 import { readCTest, verifyCTestCommand } from './ctest-registration.mjs';
+import { checkedPath } from '../output-path.mjs';
 import { limitGates } from '../gate-budget.mjs';
 import { cmake } from '../cmake.mjs';
 
 const started = performance.now();
 const { OutputRoot, Jobs = '1' } = fixtureOptions(['OutputRoot'], ['Jobs']);
 assert(/^[1-4]$/.test(Jobs), 'Expected 1–4 parallel unit tests');
-const output = buildOwnedPath(OutputRoot);
+const output = checkedPath(OutputRoot, {buildOnly: true});
 assert(!fs.existsSync(output), 'Expected a fresh CTest output root: ' + output);
 const buildOnly = process.env.NTVDM_BUILD_TEST_INPUTS === '1';
+// The checkpoint owns Full. A pure case must not create a lane directory.
+const boundary = process.env.NTVDM_UNIT_REPORT === 'stdout' ? path.resolve(output, '../..') : current;
 const architectures = ['x86', 'x64'];
 const phases = [];
 const cases = [];
@@ -74,7 +77,7 @@ async function eachArchitecture(task) {
     return results.map(row => row.value);
 }
 async function buildFixtures() {
-    fs.mkdirSync(output);
+    fs.mkdirSync(output, {recursive: true});
     await prepareBuildEnvironments(architectures, Math.min(architectures.length, Number(Jobs)));
     preparationMs = Math.round(performance.now() - started);
     const buildStart = performance.now();
@@ -112,11 +115,13 @@ async function execute({architecture, tree, tests}, registrations, jobs, suffix 
         return {...test, props, slots};
     });
     selected.sort((a, b) => (b.props.COST ?? 0) - (a.props.COST ?? 0));
-    const run = limitGates(async ({name, command, props, slots}) => {
+    const run = limitGates(async test => {
+        const {name, command, props, slots} = test;
+        prepareCTestDirectories(tree, test);
         const [file, ...args] = command;
-        const cwd = props.WORKING_DIRECTORY ?? path.dirname(output);
-        const env = {...process.env, CMAKE_GENERATOR: 'Ninja'};
-        if (props.WORKING_DIRECTORY) Object.assign(env, {TEMP: tree, TMP: tree, TMPDIR: tree});
+        const cwd = props.WORKING_DIRECTORY ?? boundary;
+        const temp = cwd;
+        const env = {...process.env, CMAKE_GENERATOR: 'Ninja', TEMP: temp, TMP: temp, TMPDIR: temp};
         for (const entry of props.ENVIRONMENT ?? []) {
             const split = entry.indexOf('=');
             assert(split > 0, 'Invalid CTest environment: ' + entry);
@@ -165,7 +170,6 @@ async function runTests() {
         [...sourceTrees, import.meta.filename, 'test/support/unit/ctest-plan.mjs', 'test/support/unit/ctest-registration.mjs']);
     const reused = reuseSourceProof(plans[0], shared, digest, loadProof(digest));
     cases.push(...reused);
-    for (const plan of plans) prepareCTestDirectories(plan);
     discoveryMs = Math.round(performance.now() - discoveryStart);
     executionStart = performance.now();
     if (Number(Jobs) < 4) {

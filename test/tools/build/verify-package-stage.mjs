@@ -155,6 +155,13 @@ async function verify(out) {
     const layout = rows.filter(row => packageComponents.slice(0, 10).includes(row.Name));
     assert.equal(layout.length, 10);
     for (const row of rows) if (!layout.includes(row)) fs.unlinkSync(path.join(system, row.Name));
+    // The real 13-image transfer above already compared every byte.
+    // Subsequent collision and layout checks need only distinct content.
+    for (const row of layout) {
+        const file = path.join(system, row.Name);
+        fs.writeFileSync(file, Buffer.from(row.Sha256, 'hex'));
+        row.Sha256 = hashFile(file);
+    }
     writeJson(path.join(pkg, manifestName), layout);
     const test = path.join(out, 'probe.bin');
     fs.writeFileSync(test, Buffer.from([0, 1, 127, 255]));

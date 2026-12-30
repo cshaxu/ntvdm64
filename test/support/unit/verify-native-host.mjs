@@ -1,3 +1,4 @@
+import { checkedPath } from '../output-path.mjs';
 import { runGatePlan } from '../gate-budget.mjs';
 import { checkReplay } from './case-plan.mjs';
 import assert from 'node:assert/strict';
@@ -12,13 +13,16 @@ import { prepareHost } from './verify-host-object-fixtures.mjs';
 const start = performance.now();
 const { Suite, OutputRoot, CpuPlan } = fixtureOptions(['Suite', 'OutputRoot'], ['CpuPlan']);
 assert(['audited-units', 'cpu-units', 'L1', 'L2'].includes(Suite));
-const output = freshEvidence('OutputRoot', ['--output-root', OutputRoot]);
 const unit = ['audited-units', 'cpu-units'].includes(Suite);
 const memory = process.env.NTVDM_UNIT_REPORT === 'stdout' && unit;
 const plan = CpuPlan ? JSON.parse(fs.readFileSync(CpuPlan, 'utf8'))
     : Suite === 'cpu-units' && JSON.parse(process.env.NTVDM_CPU_PLAN);
-const native = prepareNative({Suite, OutputRoot: path.join(output, 'native'), plan, memory});
-const host = prepareHost({Suite, OutputRoot: path.join(output, 'host'), plan, memory});
+const output = memory && !buildTestInputs ? checkedPath(OutputRoot, {buildOnly:true})
+    : freshEvidence('OutputRoot', ['--output-root', OutputRoot]);
+const cwd = memory && !buildTestInputs ? path.dirname(path.dirname(output)) : undefined;
+if (cwd) assert(!fs.existsSync(output), 'Expected a fresh L0 workspace');
+const native = prepareNative({Suite, OutputRoot: path.join(output, 'native'), plan, memory, cwd});
+const host = prepareHost({Suite, OutputRoot: path.join(output, 'host'), plan, memory, cwd});
 if (plan) checkReplay(plan, [...native.timings.selectedCases, ...host.timings.selectedCases]);
 const builds = [];
 const executionMs = {};
@@ -97,6 +101,7 @@ try {
     };
     if (passed && memory) process.stdout.write(JSON.stringify(report) + '\n');
     else {
+        if (cwd) checkedPath(output, {buildOnly:true, mkdir:true});
         writeJson(path.join(output, 'timings.json'), report);
         if (memory) writeJson(path.join(output, 'failure.json'), {native: native.timings, host: host.timings});
     }

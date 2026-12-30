@@ -258,8 +258,6 @@ int wmain(int argc, WCHAR **argv)
     CHECK(CreateDirectoryW(fixture, NULL));
     root = open_root(v);
     CHECK(root != INVALID_HANDLE_VALUE);
-    CHECK(swprintf_s(path, MAX_PATH, L"%s-trace", fixture) > 0);
-    CHECK(wcscpy_s(log_path, MAX_PATH, path) == 0);
     CHECK(swprintf_s(path, MAX_PATH, L"%s\\\x2591\x2593.DAT", fixture) > 0);
     memset(block, 0x5a, sizeof(block));
     file = CreateFileW(path, GENERIC_WRITE, 0, NULL, CREATE_NEW, 0, NULL);

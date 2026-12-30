@@ -4,24 +4,14 @@ import path from 'node:path';
 import { checkedPath } from '../output-path.mjs';
 import { repo } from '../fixture-process.mjs';
 
-export function prepareCTestDirectories({tree, tests, registrations}) {
-    const directories = new Set();
-    for (const {name, properties, folders = [], witness} of tests) {
-        if (!registrations.has(name)) continue;
-        const cwd = properties.find(p => p.name === 'WORKING_DIRECTORY')?.value;
-        if (!cwd) continue;
-        for (const dir of [cwd, ...folders]) {
-            const directory = path.resolve(dir);
-            assert(directory === tree || directory.startsWith(tree + path.sep), 'Unexpected CTest workspace: ' + dir);
-            directories.add(directory);
-        }
-        if (witness) {
-            assert(directories.has(path.dirname(witness)));
-            fs.mkdirSync(path.dirname(witness), {recursive: true});
-            fs.writeFileSync(witness, 'Native file outside the mapped drive root\n', {flag: 'wx'});
-        }
+export function prepareCTestDirectories(tree, {properties, folders = []}) {
+    const cwd = properties.find(p => p.name === 'WORKING_DIRECTORY')?.value;
+    if (!cwd) return;
+    const directories = new Set([cwd, ...folders].map(dir => path.resolve(dir)));
+    for (const directory of directories) {
+        assert(directory === tree || directory.startsWith(tree + path.sep), 'Unexpected CTest workspace: ' + directory);
+        fs.mkdirSync(directory, {recursive: true});
     }
-    for (const directory of directories) fs.mkdirSync(directory, {recursive: true});
 }
 
 export function ctestPlan({ tests }, includesOwner) {

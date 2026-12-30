@@ -3,7 +3,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { buildEnvironment, hashFile, repo, runOwned, writeJson }
     from '../../support/fixture-process.mjs';
-import { copyVerifiedGuestArchiveMembers } from '../../support/guest-archive.mjs';
+import { vectorInput } from '../vector-input.mjs';
+import { copyVerifiedGuestArchiveMembers, verifiedGuestArchiveMember } from '../../support/guest-archive.mjs';
 
 export const machineBuild = path.join(repo, 'build/.ninja/win95-machine-tests');
 export const machine = path.join(machineBuild, 'win95-machine-tests.exe');
@@ -28,11 +29,11 @@ export async function runMachine({ Case, Driver, Listing, kernels, samples, orig
         source: hashFile(source), samples: samples.map(file => ({ path: file, sha256: hashFile(file) }))
     } : undefined;
     let inputs = original ? [original] : [];
-    let ntio;
+    let ntio, stdin;
     if (Case === 'compat') {
-        [ntio] = copyVerifiedGuestArchiveMembers(out, [['WINNT/SYSTEM32/NTIO.SYS', 'ntio.sys']]);
+        ntio = verifiedGuestArchiveMember('WINNT/SYSTEM32/NTIO.SYS');
         assert.equal(ntio.sha256, '560532C538BBCEF4DDA5FFF0F9146E906F7ADC3AF5765D342A6DF080EDB58F02');
-        inputs = [writeCompatOffsets(listing, payload, out), ntio.path];
+        stdin = vectorInput([compatOffsets(listing, payload), ntio.bytes]);
     }
     if (Case === 'krnl') {
         const [guest] = copyVerifiedGuestArchiveMembers(out, [['WINNT/SYSTEM32/NTDOS.SYS', 'ntdos.sys']]);
@@ -42,7 +43,7 @@ export async function runMachine({ Case, Driver, Listing, kernels, samples, orig
     }
     const report = path.join(out, 'test.txt');
     const execution = await runOwned(machine, [Case, payload, ...inputs],
-        { capture, stdout: report, stderr: report + '.err', timeout: 30000 });
+        { capture, stdin, stdout: report, stderr: report + '.err', timeout: 30000 });
     assert.equal(execution.exit, 0, 'Instruction fixture failed: ' + (capture ? out : report + '.err'));
     if (original) assert.equal(hashFile(original), originalHash, 'Original input changed');
     const result = (capture?.stdout ?? fs.readFileSync(report, 'utf8')).trim();
@@ -66,7 +67,7 @@ export async function runMachine({ Case, Driver, Listing, kernels, samples, orig
     return receipt;
 }
 
-function writeCompatOffsets(listing, driver, output) {
+function compatOffsets(listing, driver) {
     const names = ['request', 'ios_prepare', 'k_counter', 'k_return_hook', 'multiplex', 'd_read_vector', 'd_swap',
         'd_int19', 'lpt_strategy', 'lpt_interrupt', 'com_interrupt', 'k_int16_entry', 'collect_rmd',
         'd_int13', 'a_bios_a20_callback', 'rmd_ready', 'r_count', 'r_himem_header', 'interrupt', 'a_versions', 'a_version', 'a_old_21', 'a_handler', 'a_old_2f', 'a_agent_version', 'logo_validate', 'logo_header', 'a_xms', 'a_xms_entry', 'root_dispatch',
@@ -81,7 +82,7 @@ function writeCompatOffsets(listing, driver, output) {
         for (const name of pending) offsets.set(name, parseInt(address[1], 16));
         pending = [];
     }
-    return writeOffsets(names, offsets, driver, path.join(output, 'compat-offsets.bin'));
+    return offsetBytes(names, offsets, driver);
 }
 
 function writeKrnlOffsets(source, listing, driver, output) {
@@ -95,10 +96,12 @@ function writeKrnlOffsets(source, listing, driver, output) {
         const next = addressed.find(row => Number(row[1]) >= index + 1);
         if (next) offsets.set(label[1], parseInt(next[2], 16));
     });
-    return writeOffsets(names, offsets, driver, path.join(output, 'krnl-offsets.bin'));
+    const file = path.join(output, 'krnl-offsets.bin');
+    fs.writeFileSync(file, offsetBytes(names, offsets, driver), { flag: 'wx' });
+    return file;
 }
 
-function writeOffsets(names, offsets, driver, file) {
+function offsetBytes(names, offsets, driver) {
     const length = fs.statSync(driver).size;
     const data = Buffer.alloc(names.length * 4);
     for (const [index, name] of names.entries()) {
@@ -106,6 +109,5 @@ function writeOffsets(names, offsets, driver, file) {
         assert(address !== undefined && address < length, 'Missing or invalid machine-test symbol: ' + name);
         data.writeUInt32LE(address, index * 4);
     }
-    fs.writeFileSync(file, data, { flag: 'wx' });
-    return file;
+    return data;
 }

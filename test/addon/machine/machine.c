@@ -1,4 +1,5 @@
 #include "machine.h"
+#include "../vector_input.h"
 #include "compat/runtime/storage_interface.h"
 
 machine_bytes machine_read(const wchar_t *path)
@@ -103,13 +104,14 @@ static void run_case(int argc, wchar_t **argv)
             !wcscmp(argv[1], L"tmrcmp") || !wcscmp(argv[1], L"lfncmp") || !wcscmp(argv[1], L"pehook") || !wcscmp(argv[1], L"nlsset") ||
             !wcscmp(argv[1], L"rmm-unit") || !wcscmp(argv[1], L"pdb-unit") || !wcscmp(argv[1], L"core-unit") ||
             !wcscmp(argv[1], L"krnl-unit") || !wcscmp(argv[1], L"jft") || !wcscmp(argv[1], L"lfnjft"))) ||
-        (argc == 5 && !wcscmp(argv[1], L"compat")) ||
+        (argc == 3 && !wcscmp(argv[1], L"compat")) ||
         (argc >= 15 && !wcscmp(argv[1], L"krnl")));
     payload = machine_read(argv[2]);
     if (!wcscmp(argv[1], L"krnl")) run_krnl(payload, argc - 3, argv + 3);
-    else if (argc == 5) {
-        machine_bytes ntio = machine_read(argv[4]);
-        original = machine_read(argv[3]);
+    else if (!wcscmp(argv[1], L"compat")) {
+        machine_bytes ntio;
+        original.data = addon_read_vector(4096, &original.size);
+        ntio.data = addon_read_vector(32 * 1024 * 1024, &ntio.size);
         run_compat(payload, original, ntio);
         lib_release(ntio.data);
     } else if (argc == 4) {
