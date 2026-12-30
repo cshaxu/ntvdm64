@@ -8,7 +8,25 @@
 #include <wchar.h>
 #include "memory_files.h"
 
-int wmain(int argc, wchar_t **argv);
+/* Resolve only sibling tool modules. INI owns process-wide parser state
+ * and needs a fresh instance for every vector, even in a single request. */
+static HMODULE module;
+static wchar_t loaded[48];
+static union { FARPROC address; int (*run)(int, wchar_t **); } entry;
+
+static int select_tool(const wchar_t *name)
+{
+    if (module && !wcscmp(name, loaded)) return 1;
+    if (module && !FreeLibrary(module)) return 0;
+    wchar_t dll[64];
+    if (!*name || wcsspn(name, L"abcdefghijklmnopqrstuvwxyz") != wcslen(name) ||
+        wcscpy_s(loaded, _countof(loaded), name) ||
+        swprintf_s(dll, _countof(dll), L"%ls-vector.dll", loaded) < 0) return 0;
+    module = LoadLibraryExW(dll, NULL, LOAD_LIBRARY_SEARCH_APPLICATION_DIR | LOAD_LIBRARY_SEARCH_SYSTEM32);
+    if (!module) return 0;
+    entry.address = GetProcAddress(module, "run_vector");
+    return entry.address != NULL;
+}
 
 static VOID CALLBACK timeout_case(void *unused, BOOLEAN fired)
 {
@@ -20,10 +38,10 @@ static VOID CALLBACK timeout_case(void *unused, BOOLEAN fired)
 static int execute(int argc, wchar_t **argv)
 {
     LARGE_INTEGER frequency, start, end;
-    if (argc < 3 || !QueryPerformanceFrequency(&frequency)) return 1;
-    DWORD limit = wcstoul(argv[1], NULL, 10);
+    if (argc < 4 || !QueryPerformanceFrequency(&frequency)) return 1;
+    DWORD limit = wcstoul(argv[2], NULL, 10);
     if (!limit) return 1;
-    for (int i = 2, index = 0; i < argc; ++index) {
+    for (int i = 3, index = 0; i < argc; ++index) {
         int width = _wtoi(argv[i]);
         wchar_t *args[32] = { argv[0] };
         if (width <= 0 || width >= argc - i || width > 30) return 1;
@@ -32,7 +50,12 @@ static int execute(int argc, wchar_t **argv)
         HANDLE timer;
         if (!CreateTimerQueueTimer(&timer, NULL, timeout_case, NULL, limit, 0, WT_EXECUTEONLYONCE)) return 1;
         QueryPerformanceCounter(&start);
-        int result = wmain(width + 1, args);
+        if (!select_tool(argv[1])) return 1;
+        int result = entry.run(width + 1, args);
+        if (!wcscmp(loaded, L"ini")) {
+            if (!FreeLibrary(module)) return 1;
+            module = NULL;
+        }
         QueryPerformanceCounter(&end);
         if (!DeleteTimerQueueTimer(NULL, timer, INVALID_HANDLE_VALUE)) return 1;
         double ms = (end.QuadPart - start.QuadPart) * 1000.0 / (double)frequency.QuadPart;
@@ -66,6 +89,7 @@ int main(void)
             files_end();
         }
     }
+    if (module && !FreeLibrary(module)) return 1;
     LocalFree(argv);
     return status;
 }

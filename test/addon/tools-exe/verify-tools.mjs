@@ -33,7 +33,8 @@ export async function verifyAddonTools(samples) {
         }
         cases.push({ name, component: 'addon', architecture: 'x64', passed: true, details,
             images: providers.map(id => id + '.exe'), elapsedMs: Math.round(performance.now() - started),
-            inputs: providers.map(id => ({ id, sha256: hashFile(exe(id)) })) });
+            inputs: providers.map(id => ({ id, sha256: hashFile(exe(id)),
+                moduleSha256: hashFile(path.resolve(path.dirname(exe(id)), '..', id + '-vector.dll')) })) });
     }
 
     try {

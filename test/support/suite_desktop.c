@@ -20,7 +20,7 @@ static DWORD WINAPI count_images(void *port)
         L"ntcon.exe", L"ntvdm.exe", L"ntvwm.exe",
         L"ctest-batch.exe", L"basesrv-service-reservation-test.exe",
         L"worker-wait-test.exe", L"worker-lifecycle-test.exe",
-        L"reg-cases.exe", L"pif-cases.exe", L"grp-cases.exe", L"lnk-cases.exe", L"ini-cases.exe"
+        L"addon-cli-driver.exe"
     };
     DWORD counts[ARRAYSIZE(names)] = {0}, other = 0, seen = 0, message;
     // Emit only after the supervised writers have closed their streams. A

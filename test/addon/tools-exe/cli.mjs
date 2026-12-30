@@ -1,3 +1,4 @@
+import path from 'node:path';
 import assert from 'node:assert/strict';
 import { capturedTool, hashFile, runOwned } from '../../support/fixture-process.mjs';
 import { driverFor } from './files.mjs';
@@ -25,16 +26,16 @@ export async function cliCases(tool, vectors, remaining, limit = 10000, files) {
     const batch = [];
     for (const item of vectors) {
         if (item.input && item.args[0] === 'list') files.fs.writeFileSync(item.args[1],item.input);
-        if (files?.memory || (!files && !item.direct)) { batch.push(item); continue; }
+        if (files?.memory || (!files?.fs && !item.direct)) { batch.push(item); continue; }
         const start = performance.now();
         item.result = await invoke(tool, item.args);
         item.result.elapsedMs = performance.now() - start;
     }
     if (!batch.length) return hashFile(tool);
     const driver = driverFor(tool);
-    const args = [String(limit), ...batch.flatMap(({args}) => [String(args.length), ...args])];
+    const args = [path.parse(tool).name.toLowerCase(), String(limit), ...batch.flatMap(({args}) => [String(args.length), ...args])];
     const capture = {};
-    if (files?.memory) {
+    if (files?.batch) {
         Object.assign(capture, await files.batch(tool, args, remaining()));
     } else {
         const {exit} = await runOwned(driver, args, {capture, timeout:remaining()});

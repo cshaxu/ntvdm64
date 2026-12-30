@@ -6,7 +6,7 @@ import path from 'node:path';
 import { freshEvidence, hashFile } from '../../support/fixture-process.mjs';
 
 const physical = { fs, freshEvidence, hashFile, spawnSync, execFileSync };
-export const driverFor = tool => path.resolve(path.dirname(tool), '..', path.parse(tool).name + '-cases.exe');
+export const driverFor = tool => path.resolve(path.dirname(tool), '..', 'addon-cli-driver.exe');
 
 function word(value) {
     const bytes = Buffer.alloc(4);
@@ -14,7 +14,7 @@ function word(value) {
     return bytes;
 }
 
-// One active driver for consecutive vectors of the same utility. The
+// One driver serves every utility in the batch. The
 // supervisor owns the isolated desktop and job. Do not allocate a console.
 export function toolSession() {
     let active;
