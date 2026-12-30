@@ -1,4 +1,4 @@
-import { runModuleBatch } from './module-batch.mjs';
+import { executeUnit, runModuleBatch } from './module-batch.mjs';
 import { checkedPath } from '../output-path.mjs';
 import { verifyHostManifest } from '../pe-image.mjs';
 import { assertWowReplyPayload } from '../wow-reply-payload.mjs';
@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { hashBytes, hashFile, repo, runOwned, writeJson } from '../fixture-process.mjs';
+import { hashBytes, hashFile, repo, runOwned } from '../fixture-process.mjs';
 import { x87Cases } from './ccpu-x87-cases.mjs';
 import { cpuExecution, cpuMatrix } from './ccpu-execution.mjs';
 import { buildTestInputs, graphTool, rejectionProof } from './unit-targets.mjs';
@@ -812,22 +812,20 @@ async function verifyWowQueryBindings(cache, out, witness, arch, evidence) {
     const objects = fs.readFileSync(path.join(cache, 'native-query-objects.txt'), 'utf8').split(/\r?\n/).filter(Boolean);
     assert(objects.length && objects.every(file => fs.statSync(file).isFile()), 'Selected WOW object references missing');
     const inputs = snapshot(objects);
-    if (evidence) evidence.query = {inputs, capture: {}};
-    else writeJson(path.join(out, 'query-objects.json'), inputs);
+    evidence.query = {inputs, capture: {}};
     const tool = path.join(path.dirname(graphTool(cache, 'CMAKE_LINKER')), 'dumpbin.exe');
-    const stdout = path.join(out, 'product-symbols.txt');
-    const capture = evidence?.query.capture;
-    const symbols = await runOwned(tool, ['/symbols', ...objects], { stdout, capture, timeout: 30000,
-        onSpawn: evidence && (pid => { evidence.query.pid = pid; }) });
+    const capture = evidence.query.capture;
+    const symbols = await runOwned(tool, ['/symbols', ...objects], { capture, timeout: 30000,
+        onSpawn: (pid => { evidence.query.pid = pid; }) });
     assert.equal(symbols.exit, 0, 'Current product symbol read failed');
-    const text = capture?.stdout ?? fs.readFileSync(stdout, 'utf8');
+    const text = capture.stdout;
     for (const name of ['GetClientRect', 'GetWindowRect', 'GetClassNameA', 'GetPropA', 'SetPropA', 'RemovePropA',
         'ExcludeUpdateRgn', 'InvalidateRgn', 'ValidateRgn']) {
         assert.doesNotMatch(text, new RegExp('wow_native_' + name, 'i'));
         assert.match(text, new RegExp('UNDEF[^\\r\\n]*_' + name + '@', 'i'), 'Original native binding missing: ' + name);
     }
     assert.deepEqual(snapshot(objects), inputs, 'WOW query objects changed during inspection');
-    if (evidence) delete evidence.query.capture;
+    delete evidence.query.capture;
 }
 
 const buildGraph = profile => profile.cache === 'msvc-x86-release/call-boundaries-native' ? 'controls'
@@ -835,10 +833,8 @@ const buildGraph = profile => profile.cache === 'msvc-x86-release/call-boundarie
 const duration = tick => Math.round(performance.now() - tick);
 
 async function runProfile(name, profile, destination, frozen, timings) {
-    // L0 inspects its own receipts. Named probes and integrations retain their file contract.
     function record(file, data) {
-        if (timings.evidence) timings.evidence[path.relative(destination, file)] = data;
-        else writeJson(file, data);
+        timings.evidence[path.relative(destination, file)] = data;
     }
     if (profile.testKind) record(path.join(destination, 'classification.json'), {
         suite: name, cases: profile.cases.map(item => ({
@@ -850,30 +846,28 @@ async function runProfile(name, profile, destination, frozen, timings) {
     for (const arch of architectures) {
         const separate = architectures.length > 1 && profile.cases.length > 1;
         const out = separate ? path.join(destination, arch) : destination;
-        const workspace = !timings.memory || timings.buildOnly;
-        if (timings.evidence && workspace) checkedPath(out, { buildOnly: true, mkdir: true });
-        else if (!timings.evidence && separate) fs.mkdirSync(out);
+        if (timings.buildOnly) checkedPath(out, {buildOnly:true, mkdir:true});
         const dual = architectures.length > 1 && !separate;
         const graph = buildGraph(profile);
         const cache = path.join(repo, graph === 'worker' || graph === 'wow32'
             ? unitProductRoot(arch) + '/' + graph
             : 'build/.ninja/' + (profile.cache ?? 'fixtures-' + arch));
 
-        const rejected = profile.audit?.(cache, out, timings.memory && timings.evidence);
+        const rejected = profile.audit?.(cache, out, timings.evidence);
         if (rejected) {
             // One Ninja pass. Every rejected target must own a distinct expected diagnostic.
             const targets = Object.keys(rejected);
             const prefix = path.join(out, 'rejected');
             const started = performance.now();
             const checks = targets.map(target => ({input: target, fault: 'missing ' + rejected[target]}));
-            const reused = timings.unit && !timings.buildOnly;
+            const reused = !timings.buildOnly;
             let pid;
             if (reused) await rejectionProof(cache, checks, false);
             else {
                 const save = timings.buildOnly && await rejectionProof(cache, checks, true);
                 const result = await buildUnitTargets(arch, graph, targets, prefix, true);
                 pid = result.pid;
-                if (timings.memory) timings.evidence.rejected = {arch, targets, ...result};
+                timings.evidence.rejected = {arch, targets, ...result};
                 assert(result.capture && result.exit !== 0, name + ' expected a negative target build');
                 const output = result.capture.stdout + result.capture.stderr;
                 const failures = output.split(/^FAILED: /m).slice(1);
@@ -884,7 +878,7 @@ async function runProfile(name, profile, destination, frozen, timings) {
                     failures.splice(index, 1);
                 }
                 if (save) save();
-                if (timings.memory) delete timings.evidence.rejected;
+                delete timings.evidence.rejected;
             }
             timings.rejections.push({name, arch, targets, checks, pid, reused, elapsedMs: duration(started)});
         }
@@ -895,14 +889,13 @@ async function runProfile(name, profile, destination, frozen, timings) {
             const map = bytes.toString('utf8');
             for (const marker of profile.map.required ?? []) assert.match(map, marker);
             if (profile.map.reject) assert.doesNotMatch(map, profile.map.reject);
-            if (timings.evidence) record(path.join(out, 'fixture.map'), {file, sha256: hashBytes(bytes)});
-            else fs.copyFileSync(file, path.join(out, 'fixture.map'), fs.constants.COPYFILE_EXCL);
+            record(path.join(out, 'fixture.map'), {file, sha256: hashBytes(bytes)});
         }
         const locators = (profile.generatedPaths ?? []).map(file => path.join(cache, file));
         const selected = locators.map(file => fs.realpathSync(fs.readFileSync(file, 'utf8').trim()));
         const frozenGenerated = snapshot([...(profile.generatedInputs ?? []).map(file => path.join(cache, file)), ...locators, ...selected]);
         if (profile.evidence) {
-            record(path.join(out, timings.evidence && dual ? arch + '-inputs.json' : 'inputs.json'), {
+            record(path.join(out, dual ? arch + '-inputs.json' : 'inputs.json'), {
                 ...frozen, ...frozenGenerated,
                 ...snapshot((profile.identityInputs ?? []).map(file => path.resolve(repo, file)))
             });
@@ -942,13 +935,10 @@ async function runProfile(name, profile, destination, frozen, timings) {
         }
         for (const verify of profile.executions?.(profile.cases) ?? profile.cases) {
             const label = dual ? arch : verify.name ?? verify.image;
-            const stdout = path.join(out, label + '.txt');
-            const stderr = profile.inOutput || verify.markerOnStderr ? path.join(out, label + '.err') : undefined;
+            const separateError = profile.inOutput || verify.markerOnStderr;
             const moduleResult = batch && !verify.separateProcess && batch.results.get(moduleKey(verify));
             if (batch && !verify.separateProcess && !shared.has(label)) assert(moduleResult, 'Missing module result: ' + verify.image);
-            const builtImage = path.join(cache, batch && !verify.separateProcess ? 'ctest-' + path.basename(verify.image) + '.dll' : verify.image + '.exe');
-            const image = !timings.unit && verify.copyAs ? path.join(out, verify.copyAs) : builtImage;
-            if (image !== builtImage) fs.copyFileSync(builtImage, image, fs.constants.COPYFILE_EXCL);
+            const image = path.join(cache, batch && !verify.separateProcess ? 'ctest-' + path.basename(verify.image) + '.dll' : verify.image + '.exe');
             if (!profile.matrix || !Object.hasOwn(frozenGenerated, image)) {
                 const bytes = (arch === 'x86' || verify.requireX86 || profile.evidence) && fs.readFileSync(image);
                 if (arch === 'x86' && !(batch && !verify.separateProcess)) verifyHostManifest(bytes, image);
@@ -965,40 +955,31 @@ async function runProfile(name, profile, destination, frozen, timings) {
                 ...(verify.inputs ?? []).map(file => path.join(cache, file))
             ];
             const start = performance.now();
-            const capture = timings.evidence ? {} : undefined;
-            if (profile.evidence && capture) record(path.join(out, label + '.streams'), capture);
-            if (timings.memory) timings.evidence.pending = {image, args, arch, capture};
-            const result = moduleResult || await runOwned(image, args, {
-                onSpawn: timings.memory && (pid => { timings.evidence.pending.pid = pid; }),
-                cwd: profile.inOutput ? (workspace ? out : timings.cwd) : repo,
+            const capture = {};
+            if (profile.evidence) record(path.join(out, label + '.streams'), capture);
+            const pending = timings.evidence.pending = {image, args, arch, capture};
+            const result = await executeUnit(image, args, {
+                cwd: profile.inOutput ? timings.cwd : repo,
                 env: verify.env ?? profile.environment?.(out, verify) ?? timings.env,
-                stdout, stderr, capture,
                 timeout: verify.timeout ?? profile.timeout
-            });
+            }, pending, moduleResult);
             const expectedExit = verify.expectedExit ?? 0;
-            // Remove the batch runner's single record delimiter, not the module's trailing newline.
-            if (moduleResult) {
-                capture.stdout = result.stdout.replace(/\r?\n$/, '');
-                capture.stderr = result.stderr.replace(/\r?\n$/, '');
-                if (!verify.markerOnStderr && !verify.stderrMarker) assert.equal(capture.stderr, '', verify.image);
-            }
-            else ++timings.processes;
+            if (!moduleResult) ++timings.processes;
+            else if (!verify.markerOnStderr && !verify.stderrMarker) assert.equal(capture.stderr, '', verify.image);
             const receipt = { profile: name, case: verify.name ?? verify.image, architecture: arch,
                 ...contract(verify, args),
                 component: verify.component ?? profile.component,
                 pid: result.pid, elapsedMs: moduleResult ? result.elapsedMs : duration(start), exit: result.exit, expectedExit, passed: false };
             timings.cases.push(receipt);
             if (profile.evidence) record(path.join(out, label + '.process.json'), { image, args, timeout: verify.timeout ?? profile.timeout, ...result });
-            if (!timings.memory && (verify.recordExit || (profile.evidence && !timings.evidence))) fs.writeFileSync(path.join(out, label + '.exit'), String(result.exit) + '\n');
-            const text = capture ? capture.stdout + (stderr ? '' : capture.stderr) : fs.readFileSync(stdout, 'utf8');
-            if (!timings.evidence) process.stdout.write(text);
+            const text = capture.stdout + (separateError ? '' : capture.stderr);
             if (result.exit !== expectedExit) {
-                const error = capture?.stderr ?? (stderr ? fs.readFileSync(stderr, 'utf8') : '');
+                const error = capture.stderr;
                 assert.fail(verify.image + ' exit ' + result.exit + ', expected ' + expectedExit +
                     '\n' + (text + error).slice(-2048));
             }
-            const witness = verify.markerOnStderr ? capture?.stderr ?? fs.readFileSync(stderr, 'utf8') : text;
-            if (verify.stderrMarker) assert.match(capture?.stderr ?? fs.readFileSync(stderr, 'utf8'), verify.stderrMarker);
+            const witness = verify.markerOnStderr ? capture.stderr : text;
+            if (verify.stderrMarker) assert.match(capture.stderr, verify.stderrMarker);
             for (const marker of verify.markers ?? (verify.marker ? [verify.marker] : [])) {
                 assert.match(witness, marker, 'Expected witness missing: ' + verify.image);
             }
@@ -1009,7 +990,7 @@ async function runProfile(name, profile, destination, frozen, timings) {
             if (verify.lineCount) assert.equal([...text.matchAll(/^case=/gm)].length, verify.lineCount, 'Incomplete converter results');
             if (verify.check) {
                 const checkStart = performance.now();
-                await verify.check(cache, out, witness, arch, timings.memory ? timings.evidence : undefined);
+                await verify.check(cache, out, witness, arch, timings.evidence);
                 receipt.checkMs = duration(checkStart);
             }
             if (verify.measurements) {
@@ -1021,19 +1002,15 @@ async function runProfile(name, profile, destination, frozen, timings) {
                     timings.cases.push({...receipt, ...row, ...contract(selected, inputs), passed: true});
                 }
             } else receipt.passed = true;
-            if (timings.memory) delete timings.evidence.pending;
+            delete timings.evidence.pending;
         }
         // Shared unit sources are rechecked once after every reader has exited.
-        for (const [file, hash] of Object.entries(timings.evidence ? frozenGenerated : { ...frozen, ...frozenGenerated })) {
+        for (const [file, hash] of Object.entries(frozenGenerated)) {
             assert.equal(hashFile(file), hash, 'Fixture input changed: ' + file);
         }
     }
     if (profile.report) record(path.join(destination, 'registration.json'), profile.report());
     if (profile.evidence) record(path.join(destination, 'result.json'), { passed: true, scope: profile.note ?? name });
-    if (!timings.evidence) {
-        if (profile.note) console.log(profile.note);
-        console.log('PASS ' + name);
-    }
 }
 
 function userDeclarations(cache, out, evidence) {
@@ -1044,8 +1021,7 @@ function userDeclarations(cache, out, evidence) {
         const file = path.join(repo, source);
         rows.push(['SHA256', hashFile(file), file].map(value => '"' + value.replaceAll('"', '""') + '"').join(','));
     }
-    if (evidence) evidence.declarations = rows;
-    else fs.writeFileSync(path.join(out, 'inputs.csv'), rows.join('\r\n') + '\r\n');
+    evidence.declarations = rows;
     return { 'wow-user-capacity-overflow': /error C2118:/i };
 }
 
@@ -1072,7 +1048,7 @@ const moduleProfiles = new Set([
     'wow-hard-error-decoder', 'wow-return-unwind', 'wow-parameter-map'
 ]);
 
-export function prepareNative({ OutputRoot: output, plan, memory, cwd }) {
+export function prepareNative({ OutputRoot: output, plan, cwd }) {
     const selected = registerUnits(profiles, plan, includesOwner);
     const frozenInputs = new Map();
     function prebuildInputs(profile) {
@@ -1158,18 +1134,16 @@ export function prepareNative({ OutputRoot: output, plan, memory, cwd }) {
         const checkCrt = crt.audit;
         crt.audit = (cache, out, evidence) => {
             const inputs = path.join(output, wow);
-            if (!evidence) fs.mkdirSync(inputs);
             return { ...checkCrt(cache, out), ...declarations.audit(cache, inputs, evidence) };
         };
         runs.delete(wow);
     }
 
     timings.preparationMs = duration(start);
-    const unit = true;
     return {targets, timings, execute, verifyBuild};
 
     async function verifyBuild() {
-        assert(unit && buildTestInputs);
+        assert(buildTestInputs);
         for (const [name, {profile, frozen}] of runs) {
             if (!profile.audit) continue;
             const destination = path.join(output, name);
@@ -1177,7 +1151,7 @@ export function prepareNative({ OutputRoot: output, plan, memory, cwd }) {
             timings.evidence ??= {};
             const evidence = timings.evidence[name] = {};
             await runProfile(name, profile, destination, frozen, {
-                memory, unit, buildOnly: true, rejections: timings.rejections, evidence
+                buildOnly: true, rejections: timings.rejections, evidence
             });
         }
     }
@@ -1189,7 +1163,7 @@ export function prepareNative({ OutputRoot: output, plan, memory, cwd }) {
         await runCaseLanes(names, separate, timings.cases, async (name, cases) => {
             const destination = names.length > 1 ? path.join(output, name) : output;
             const {profile, frozen, batch} = runs.get(name);
-            const local = {batch, cases, memory, unit, cwd: cwd ?? output, processes: 0, shared: timings.shared, rejections: timings.rejections, env};
+            const local = {batch, cases, cwd, processes: 0, shared: timings.shared, rejections: timings.rejections, env};
             timings.evidence ??= {};
             local.evidence = timings.evidence[name] = {};
             await runProfile(name, profile, destination, frozen, local);

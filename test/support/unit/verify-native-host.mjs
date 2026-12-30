@@ -19,8 +19,8 @@ const output = !buildTestInputs ? checkedPath(OutputRoot, {buildOnly:true})
     : freshEvidence('OutputRoot', ['--output-root', OutputRoot]);
 const cwd = !buildTestInputs ? current : undefined;
 if (cwd) assert(!fs.existsSync(output), 'Expected a fresh L0 workspace');
-const native = prepareNative({OutputRoot: path.join(output, 'native'), plan, memory:true, cwd});
-const host = prepareHost({OutputRoot: path.join(output, 'host'), plan, memory:true, cwd});
+const native = prepareNative({OutputRoot: path.join(output, 'native'), plan, cwd});
+const host = prepareHost({plan, cwd});
 if (plan) checkReplay(plan, [...native.timings.selectedCases, ...host.timings.selectedCases]);
 const builds = [];
 const executionMs = {};

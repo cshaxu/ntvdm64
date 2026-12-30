@@ -51,3 +51,13 @@ export async function runModuleBatch(directory, cases, options) {
         return {...row, stderr:errors[i].stdout, pid, exit};
     });
 }
+
+// A standalone child fills the same capture as a freshly loaded module.
+// The batch protocol contributes exactly one delimiter to each stream.
+export async function executeUnit(image, args, options, pending, result) {
+    const {capture} = pending;
+    if (!result) return runOwned(image, args, {...options, capture, onSpawn:pid => { pending.pid = pid; }});
+    capture.stdout = result.stdout.replace(/\r?\n$/, '');
+    capture.stderr = result.stderr.replace(/\r?\n$/, '');
+    return result;
+}
