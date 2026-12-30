@@ -181,7 +181,7 @@ async function exerciseShell(root, bin, observer, surface, env, banner) {
 }
 
 function verifyShell({root, surface, banner, file, capture, commands, begin, result}) {
-    const {stdout: receipt, snapshots} = result;
+    const receipt = result.stdout, snapshots = result.snapshots;
     assert.equal(read(file), 'notesoriginal\r\n', capture.stderr.slice(-2200));
     assert.equal(read(path.join(root, surface + '.out')),
         surface === 'console' ? 'console DOSWORK\r\nmatched\r\n' : 'empty\r\n');

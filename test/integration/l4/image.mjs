@@ -47,6 +47,8 @@ function fingerprint({release,sourceRuntime,observer},v,inputs=new Map()) {
 // The suite already owns the root. Publish only a complete and verified installation.
 // Every consumer boots a private copy. Failure in one mode cannot poison another.
 export function prepareImage(context,v,guest,relocate,initial) {
+    // Snapshot the product at registration, before any guest can create temporary profiles.
+    const inputs=fingerprint(context,v,initial);
     const dir=checkedPath(path.join(current,'win3-proofs',v),{mkdir:true});
     const disk=checkedPath(path.join(dir,'installed'));
     const proof=checkedPath(path.join(dir,'proof.json'));
@@ -76,7 +78,7 @@ export function prepareImage(context,v,guest,relocate,initial) {
         assert.equal(diskHash(disk),contents,'Installation was modified by a reader');
     };
     async function ensure() {
-        const started=performance.now(), inputs=fingerprint(context,v,initial);
+        const started=performance.now();
         const id='setup-'+v;
         fresh=true;
         if(fs.existsSync(disk)) {
