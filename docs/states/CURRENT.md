@@ -2,29 +2,33 @@
 
 ## Current Work
 
-**Active: M0 T519 S21** L3 early Windows workflow, Ordinary Mode.
+**Active: M0 T519 S22** L0–L3 assertion ownership, Ordinary Mode.
 
 ## Active Packet
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T519 S21 P8, Ordinary |
+| Identifier Mode | Numeric T519 S22 P1, Ordinary |
 | Candidate Proposal | [Suites](../proposals/proposal-integration-suites-001.md) |
-| Original Owner Request | Qualify fresh installations under the shared scheduler. Challenge 10 s active without reducing coverage. |
-| Admission And Approval | Owner approved S20 closure and S21 P1–P8 including deterministic DOSONLY completion, script deduplication and scheduling review. S17 remains paused. |
-| Objective | Separate required work from repeated starts and idle waits. Review all eight quality findings. |
-| Non-goals | No installation cache, product changes or RDP. |
-| Reference Baseline | 6db0ad7554, S20 P22. |
-| Files And ABI Surface | L3 scripts, the fixed proof fixture DOS entries and WOW test scheduling. No ABI change. |
+| Original Owner Request | Reconcile assertion ownership separately from process reuse and scheduling. |
+| Admission And Approval | Owner authorized S22 after S21 P8. Carry S21 timing misses. S17 remains paused. |
+| Objective | Separate component, product and infrastructure results without redundant sessions. |
+| Non-goals | No installation cache, production changes, lowered functional coverage or RDP. |
+| Reference Baseline | aa48a61c84, S21 P8. |
+| Files And ABI Surface | Tests and evidence only. No ABI change. |
 | Applicable Rules | Execution, architecture, coding, documentation and source policy. |
-| Verification | Validate changed L3 paths then L0–L3 together. Four topological slots, isolated desktops. |
-| Expected Markers | Both NTDOS installations, script contracts, WIN.CMD sessions and input receipts. |
+| Verification | Full L0–L3 cold and hot, four topological slots on isolated desktops. |
+| Expected Markers | A01–10, B01–11, C01–54 and D01–14 reconciliation and timing reports. |
 | Asset Needs | Original ewin101 and ewin203 ZIPs and current release. |
-| Reporting Requirements | Starts, stage timings, critical path, coverage and residual uncertainty. |
+| Reporting Requirements | Starts, slot costs, preparation, elapsed and overhead. |
 | Stop Conditions | Reduced coverage or unsafe sharing. |
-| Exit Criteria | Both real installations and prior coverage. Challenge 10 s L3 while preserving 10 s each for L0–L2. |
-| Similar-Issue Sweep | Both versions and both DOSONLY modes. |
-| Evidence | [L3 audit](../etc/evidence/t519-s21.md). |
+| Exit Criteria | Functional pass. Report time limits separately for this packet only. Aim for 10 s per tier. |
+| Similar-Issue Sweep | Registration, inputs, cross-tier reuse, implementation versus observable result. |
+| Evidence | [Ownership audit](../etc/evidence/t519-s22.md). |
+
+## S21 Closure Record
+
+[Verified flows and residual timing](../etc/evidence/t519-s21.md). L2 exceeded the joint limit by 307 ms.
 
 ## S20 Closure Record
 

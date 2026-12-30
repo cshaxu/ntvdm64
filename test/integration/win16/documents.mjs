@@ -1,4 +1,4 @@
-import { checkRetirement } from './receipts.mjs';
+import { checkRetirement, words } from './receipts.mjs';
 import { win16Image } from './images.mjs';
 import { sharedIdle } from './idle.mjs';
 // A real Calculator owns the desktop until the last document has closed.
@@ -6,15 +6,14 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import '../../support/integration-desktop.mjs';
-import { copyTestMedia, guestMedia, testMedia } from '../../support/test-media.mjs';
+import { copyTestMedia, testMedia } from '../../support/test-media.mjs';
 import { guestPayload } from '../../support/guest-payload.mjs';
-import { hashFile, runOwned } from '../../support/fixture-process.mjs';
+import { runOwned } from '../../support/fixture-process.mjs';
 import { runConsole } from '../observation/console-receipt.mjs';
 import { withMineObserver } from '../observation/wow-mine-session.mjs';
 
 function checkDocuments(file, stage, dialogTrace, pid) {
-    const read = name => fs.readFileSync(file(name));
-    const dirs = read('DIRP.BIN');
+    const dirs = fs.readFileSync(file('DIRP.BIN'));
     assert.equal(dirs.length, 768);
     assert(fs.existsSync(file('DIRP.DON')));
     for (const [i, leaf] of ['', 'system', 'system32/KRNL386.EXE'].entries()) {
@@ -24,7 +23,7 @@ function checkDocuments(file, stage, dialogTrace, pid) {
     }
     assert.equal(fs.statSync(file('GDIOK.DAT')).size, 0);
     function packet(name, tag, width) {
-        const b = read(name + '.BIN');
+        const b = fs.readFileSync(file(name + '.BIN'));
         assert.equal(b.length, width, name + ' bytes=' + b.length + '/' + width +
             ' last record=' + b.subarray(-42).toString('hex'));
         assert.equal(b.toString('ascii', 0, 4), tag);
@@ -48,12 +47,45 @@ function checkDocuments(file, stage, dialogTrace, pid) {
         assert.equal(dlg.readUInt32LE(p + 4), i); // phase, errors
         assert.equal(dlg.readUInt16LE(p + 26), task);
     }
-    const final = Array.from({length: 19}, (_, i) => dlg.readUInt16LE(7 * 42 + 4 + 2 * i));
+    const final = words(dlg, 7 * 42 + 4, 19);
     assert.equal(final[2], 6);
     assert.deepEqual(final.slice(4, 11), [6, 4, 2, 2, 1, 1, 1]);
     assert(final[12] && final[12] === final[13]);
     assert.deepEqual(final.slice(14), [2, 2, 2, 2, 2]);
     checkRetirement(dialogTrace, task, pid);
+}
+
+function programGroups(stage, profile) {
+    // The profile is resolved under GetWindowsDirectory. Its groups and
+    // document files stay in this instance's private working directory.
+    const settings = ['[Settings]', 'Window=64 48 576 384 1', 'Order= 1 2 3 4', '', '[Groups]'];
+    const groups = ['MAIN.GRP', 'ACCESSOR.GRP', 'GAMES.GRP', 'STARTUP.GRP'];
+    copyTestMedia('WIN31', stage, groups);
+    for (const [i, name] of groups.entries()) settings.push('Group' + (i + 1) + '=' + path.join(stage, name));
+    fs.writeFileSync(profile, settings.join('\r\n') + '\r\n', {flag: 'wx'});
+}
+
+function verifyMenu(mode, result) {
+    const text = result.stdout;
+    if (result.exit) {
+        const thread = text.match(/thread=(\d+)/)?.[1];
+        const stacks = text.split('stalled-thread=').slice(1).map(part => {
+            const frames = Array.from(part.matchAll(/fault-module=(\S+) .*?rva=([a-f0-9]+)/gi), m => m[1].split('.')[0]+':'+m[2]);
+            return part.split(' ')[0] + '=' + frames.filter(x => /ntvdm|wow32/i.test(x)).join(',');
+        });
+        console.error('FAIL ' + mode, thread, stacks.filter(x=>!x.endsWith('=')).join(' '),text.split(/\r?\n/).filter(x=>/^(initial|child|responsive|dialog|command-state)/.test(x)).join(' '));
+    }
+    assert.equal(result.exit, 0, mode + ' ' + result.stderr + text.split(/\r?\n/).filter(v => !v.includes('visible=0')).join(' ').slice(0, 440));
+    const hits = [...text.matchAll(/^PASS menu dialog and parent recovery\r?$/gm)];
+    assert.equal(hits.length, 1);
+    if (mode === 'progman') {
+        assert.match(text, /^main-title=Program Manager /m);
+        assert.match(text, /^dialog hwnd=\S+ title=(?:Program Group Properties|New Program Object)\r?$/m);
+    }
+    if (mode === 'calc-arithmetic') {
+        const half = text.search(/^PASS calculator 1\/2 = 0\.5\r?$/m);
+        assert(half >= 0 && half < hits[0].index);
+    }
 }
 
 export async function documents({stage, bin, observer, out, tool, profile}) {
@@ -66,84 +98,56 @@ export async function documents({stage, bin, observer, out, tool, profile}) {
     delete env.MVDM_OBSERVER_PRIVATE_DESKTOP;
     const assembly = ['DIRP', 'GDIPROBE', 'DCPROBE', 'PDCANCEL', 'PDGPROBE'];
     const app = name => path.join(testMedia('WIN31'), name + '.EXE');
-    assert.equal(hashFile(app('CALC')), guestMedia.test_files.find(row => row.path === 'WIN31/CALC.EXE').sha256.toUpperCase());
-    // The profile is resolved under GetWindowsDirectory. Its groups and
-    // document files stay in this instance's private working directory.
-    const settings = ['[Settings]', 'Window=64 48 576 384 1', 'Order= 1 2 3 4', '', '[Groups]'];
-    const groups = ['MAIN.GRP', 'ACCESSOR.GRP', 'GAMES.GRP', 'STARTUP.GRP'];
-    copyTestMedia('WIN31', stage, groups);
-    for (const [i, name] of groups.entries()) settings.push('Group' + (i + 1) + '=' + path.join(stage, name));
-    fs.writeFileSync(profile, settings.join('\r\n') + '\r\n', {flag: 'wx'});
-
-    async function menu(worker, mode, desktop, keep = false) {
-        const args = [String(worker), mode, '1', desktop, ...(keep ? ['--keep-open'] : [])];
-        const result = await runOwned(tool('wow-multi-dialog.exe'), args,
-            { cwd: stage, env, timeout: 65000 });
-        const text = result.stdout;
-        if (result.exit) {
-            const thread = text.match(/thread=(\d+)/)?.[1];
-            const stacks = text.split('stalled-thread=').slice(1).map(part => {
-                const frames = Array.from(part.matchAll(/fault-module=(\S+) .*?rva=([a-f0-9]+)/gi), m => m[1].split('.')[0]+':'+m[2]);
-                return part.split(' ')[0] + '=' + frames.filter(x => /ntvdm|wow32/i.test(x)).join(',');
-            });
-            console.error('FAIL ' + mode, thread, stacks.filter(x=>!x.endsWith('=')).join(' '),text.split(/\r?\n/).filter(x=>/^(initial|child|responsive|dialog|command-state)/.test(x)).join(' '));
-        }
-        assert.equal(result.exit, 0, mode + ' ' + result.stderr + text.split(/\r?\n/).filter(v => !v.includes('visible=0')).join(' ').slice(0, 440));
-        const hits = [...text.matchAll(/^PASS menu dialog and parent recovery\r?$/gm)];
-        assert.equal(hits.length, 1);
-        if (mode === 'progman') {
-            assert.match(text, /^main-title=Program Manager /m);
-            assert.match(text, /^dialog hwnd=\S+ title=(?:Program Group Properties|New Program Object)\r?$/m);
-        }
-        if (mode === 'calc-arithmetic') {
-            const half = text.search(/^PASS calculator 1\/2 = 0\.5\r?$/m);
-            assert(half >= 0 && half < hits[0].index);
-        }
+    programGroups(stage, profile);
+    const launcher = path.join(bin, 'run16.exe');
+    const options = { cwd: work, env, timeout: 95000 };
+    async function probe(stem) {
+        const begin = performance.now();
+        const args = ['--wait', guestPayload(work, win16Image(stem + '.EXE'))];
+        const launch = await runOwned(launcher, args, options);
+        assert.equal(launch.exit, 0, stem + ' ' + launch.stderr);
+        console.log(stem, 'ms', Math.round(performance.now() - begin));
     }
-
     await withMineObserver(observer, stage, bin,
         { env, inheritedDesktop: true, target: app('CALC'), timeout: 180000 }, async ({ worker, desktop, launcherExited }) => {
-        await menu(worker, 'calc', desktop, true);
-        let dialogTrace;
-        async function exercise(stem) {
+        async function menu(mode, keep = false) {
             const begin = performance.now();
-            const offset = stem === 'DLGPROBE' ? fs.statSync(trace).size : undefined;
-            const interactive = stem === 'NOTEPAD' || stem === 'PROGMAN';
-            const launcher = path.join(bin, 'run16.exe');
-            const args = ['--wait', interactive ? app(stem) : guestPayload(work, win16Image(stem + '.EXE'))];
-            const options = { cwd: work, env, timeout: 95000 };
-            if (interactive) {
-                // Target the same private CALC desktop throughout this session. The Node
-                // launcher hides child windows and File/New then has no target.
-                const stop = new AbortController();
-                const job = runConsole(observer, [launcher, work, '-', ...args,
-                    '--observation-timeout-ms', '90000'], {...options, signal: stop.signal});
-                try {
-                    const [launch] = await Promise.all([job, menu(worker, stem.toLowerCase(), desktop)]);
-                    assert.equal(launch.exit, 0, stem + ' ' + launch.stderr);
-                    const record = launch.stdout;
-                    assert.match(record, /^result=exited\r?$/m);
-                    assert.match(record, /^exit=0x00000000\r?$/m);
-                } finally {
-                    stop.abort();
-                    await Promise.allSettled([job]);
-                }
-            } else {
-                const launch = await runOwned(launcher, args, options);
+            const args = [String(worker), mode, '1', desktop, ...(keep ? ['--keep-open'] : [])];
+            verifyMenu(mode, await runOwned(tool('wow-multi-dialog.exe'), args, { cwd: stage, env, timeout: 65000 }));
+            if (mode.startsWith('calc')) console.log(mode, 'ms', Math.round(performance.now() - begin));
+        }
+        async function application(stem) {
+            const begin = performance.now();
+            const args = ['--wait', app(stem)];
+            // Target the same private CALC desktop throughout this session. The Node
+            // launcher hides child windows and File/New then has no target.
+            const stop = new AbortController();
+            const job = runConsole(observer, [launcher, work, '-', ...args,
+                '--observation-timeout-ms', '90000'], {...options, signal: stop.signal});
+            try {
+                const [launch] = await Promise.all([job, menu(stem.toLowerCase())]);
                 assert.equal(launch.exit, 0, stem + ' ' + launch.stderr);
+                const record = launch.stdout;
+                assert.match(record, /^result=exited\r?$/m);
+                assert.match(record, /^exit=0x00000000\r?$/m);
+            } finally {
+                stop.abort();
+                await Promise.allSettled([job]);
             }
-            if (offset !== undefined) dialogTrace = fs.readFileSync(trace).subarray(offset).toString();
             console.log(stem, 'ms', Math.round(performance.now() - begin));
         }
-        await exercise('PROGMAN');
+        await menu('calc', true);
+        await application('PROGMAN');
         // The directory, DC and printer probes share the registrar's
         // observation interval. Run one at a time on the same worker.
         await sharedIdle({cwd: stage, bin, env, session: {worker}}, async () => {
-            for (const stem of assembly) await exercise(stem);
+            for (const stem of assembly) await probe(stem);
         });
-        await exercise('DLGPROBE');
-        await exercise('NOTEPAD');
-        await menu(worker, 'calc-arithmetic', desktop);
+        const offset = fs.statSync(trace).size;
+        await probe('DLGPROBE');
+        const dialogTrace = fs.readFileSync(trace).subarray(offset).toString();
+        await application('NOTEPAD');
+        await menu('calc-arithmetic');
         await launcherExited();
         checkDocuments(file, path.dirname(bin), dialogTrace, worker);
     });

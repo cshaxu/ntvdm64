@@ -1,3 +1,4 @@
+import { guestMedia } from '../../support/test-media.mjs';
 import { win16Image } from './images.mjs';
 import { guestPayload } from '../../support/guest-payload.mjs';
 import assert from 'node:assert/strict';
@@ -21,6 +22,22 @@ function callbacks(file) {
     }
 }
 
+async function oldApp(bin, launcher, env, dir) {
+    const start = performance.now();
+    const file = name => path.join(dir, name);
+    assert.equal(hashFile(path.join(bin, 'WINOLDAP.MOD')), guestMedia.files.find(row => row.path === 'WINNT/SYSTEM32/WINOLDAP.MOD').sha256.toUpperCase());
+    const result = await runOwned(launcher, ['--wait', guestPayload(dir, win16Image('WOACALL.EXE'))],
+        {cwd: dir, env, timeout: 45000});
+    assert.equal(result.exit, 0, result.stderr);
+    const launch = fs.readFileSync(file('RESULT.BIN'));
+    assert.equal(launch.length, 8);
+    assert.equal(launch.toString('ascii', 0, 4), 'WOA1');
+    assert(launch.readUInt16LE(4) > 31);
+    assert.equal(launch.readUInt16LE(6), 0);
+    assert.equal(fs.readFileSync(file('CHILD.TXT'), 'ascii').trim(), 'WOA-NATIVE');
+    console.log('Win16 oldapp ms', Math.round(performance.now() - start));
+}
+
 // Each CMD width must actually launch a Win16 program. Keep the return
 // trip through WINOLDAP, the alternate DOS route and the batch tail in
 // that same invocation. Distinct folders prevent stale receipts.
@@ -30,24 +47,13 @@ await withPhysicalRuntimeStage(PackageRoot, observer, async (cwd, bin) => {
     const env = { ...process.env, PATH: bin + ';' + path.join(process.env.SystemRoot, 'System32') };
     const launcher = path.join(bin, 'run16.exe');
     for (const [bits, system, arch] of [[32, 'SysWOW64', 'x86'], [64, 'System32', 'AMD64']]) {
-        const start = performance.now();
         const dir = path.join(cwd, 'W' + bits);
         fs.mkdirSync(dir);
         const file = name => path.join(dir, name);
         const script = (name, lines) => fs.writeFileSync(file(name), lines.join('\r\n') + '\r\n', 'ascii');
         const host = (...parts) => path.join(repo, 'assets/test/host', ...parts);
-        if (bits === 32) {
-            assert.equal(hashFile(path.join(bin, 'WINOLDAP.MOD')), '506718E946B08B485E637DCCD62BD786B242618045DFD2F51E8FD6DE830A29DD');
-            const result = await runOwned(launcher, ['--wait', guestPayload(dir, win16Image('WOACALL.EXE'))],
-                {cwd: dir, env, timeout: 45000});
-            assert.equal(result.exit, 0, result.stderr);
-            const launch = fs.readFileSync(file('RESULT.BIN'));
-            assert.equal(launch.length, 8);
-            assert.equal(launch.toString('ascii', 0, 4), 'WOA1');
-            assert(launch.readUInt16LE(4) > 31);
-            assert.equal(launch.readUInt16LE(6), 0);
-            assert.equal(fs.readFileSync(file('CHILD.TXT'), 'ascii').trim(), 'WOA-NATIVE');
-        }
+        if (bits === 32) await oldApp(bin, launcher, env, dir);
+        const start = performance.now();
         const dual = guestPayload(dir, win16Image('DUAL.EXE'));
         // The WOW worker is already running by the time BRIDGE.BAT starts.
         // DUAL calls LoadLibraryEx32W("GENHOST.DLL") in its own DOS CWD.

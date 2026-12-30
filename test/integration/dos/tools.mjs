@@ -19,7 +19,9 @@ async function verify(root) {
         const file = id.includes('.') ? path.join(process.env.SystemRoot, 'System32', id)
             : path.join(repo, 'build/.ninja/addon', id, id + '.exe');
         const capture = {};
+        const start = performance.now();
         const {exit} = await runOwned(file, args, {capture, timeout:30000});
+        if (process.env.NTVDM_TRACE_ENTRY) console.log('CLI', id, 'ms', Math.round(performance.now() - start));
         assert.equal(exit === 0, success, [id,...args,exit,capture.stderr].join(' '));
         tools.add(id);
         return capture.stdout.trim();

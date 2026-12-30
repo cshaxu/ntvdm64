@@ -33,8 +33,9 @@ function prepareProfile(win) {
         fs.copyFileSync(path.join(repo,'assets/test/host',arch,'PROOF.EXE'),at(name+'.EXE'));
     fs.copyFileSync(path.join(repo,'assets/test/win16/WTIME.EXE'),at('QTIME.EXE'));
     const config = path.join(patch,'CONFIG.NT'), auto = path.join(patch,'AUTOEXEC.NT');
-    if (Mode==='install') assert(fs.readFileSync(config,'latin1').includes(path.join(patch,'SETVER.EXE')));
-    assert(!/^dosonly\b/im.test(fs.readFileSync(config,'latin1')));
+    const initial=fs.readFileSync(config,'latin1');
+    if (Mode==='install') assert(initial.includes(path.join(patch,'SETVER.EXE')));
+    assert(!/^dosonly\b/im.test(initial));
     for (const program of ['XPROOF.EXE','YPROOF.EXE']) {
         const name = at(path.parse(program).name+'.PIF');
         execFileSync(path.join(release,'PIF.EXE'),['create',name,'--title',program,'--program',at(program),
@@ -46,8 +47,9 @@ function prepareProfile(win) {
 }
 
 function verifyExit({receipt,receipt64,marker,config,dos},report,deny,start,readyMs,records) {
-    assert(fs.readFileSync(config,'latin1').includes(path.join(path.dirname(config),'SETVER.EXE')));
-    assert.equal(/^dosonly\b/im.test(fs.readFileSync(config,'latin1')),deny);
+    const final=fs.readFileSync(config,'latin1');
+    assert(final.includes(path.join(path.dirname(config),'SETVER.EXE')));
+    assert.equal(/^dosonly\b/im.test(final),deny);
     const status=fs.readFileSync(report,'utf8');
     assert.match(status,/^result=exited\r?$/m);
     assert.match(status,/^exit=0x00000000\r?$/m);

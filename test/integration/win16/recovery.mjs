@@ -39,6 +39,22 @@ export async function observeTree(observer, cwd, bin, pid, signal, native = fals
     assert.fail('Missing owned live subtree for ' + pid + ': ' + JSON.stringify(rows));
 }
 
+function verifyIsolation(mixed, primary, live, closedRoot, survivorPid) {
+    assert(!mixed.some(r => r.key === closedRoot), 'Closed DOS root still present');
+    for (const {pid} of [live.worker, live.carrier]) {
+        assert(mixed.some(row => row.category === 2 && row.pid === pid), JSON.stringify(mixed));
+        assert(!primary.some(row => row.pid === pid));
+    }
+    assert(primary.some(row => row.category === 2 && row.pid === survivorPid));
+    assert(!mixed.some(row => row.pid === survivorPid));
+    assert(mixed.some(row => row.category === 3 && /winmine/i.test(row.image)), JSON.stringify(mixed));
+    const wowNode = mixed.find(row => row.category === 2 && row.pid === live.worker.pid);
+    assert(wowNode.kind === 1 && !wowNode.depth);
+    for (const row of mixed.filter(r => r.category === 3)) {
+        assert(!row.pid && row.depth === 1 && row.parent === wowNode.key && row.actions <= 1 && row.image);
+    }
+}
+
 // Call while the first desktop is still live, before its normal game actions.
 // The disposable instance uses that observer's PID, never the user's instance.
 export async function recoverDesktop({cwd, bin, observer, tool, out, env, instance, primaryWorker, monitor, target, survivor, releaseSlot}) {
@@ -124,6 +140,7 @@ export async function recoverDesktop({cwd, bin, observer, tool, out, env, instan
     async function closeDosPeer() {
         // Registration precedes guest readiness. Close a live DOS peer
         // after it has run a command, never a worker still starting up.
+        const start = performance.now();
         const ready = path.join(cwd, 'PEER.OK');
         assert(!fs.existsSync(ready));
         fs.writeFileSync(path.join(cwd, 'PEER.BAT'), '@echo READY>PEER.OK\r\n@pause\r\n', {flag: 'wx'});
@@ -140,7 +157,24 @@ export async function recoverDesktop({cwd, bin, observer, tool, out, env, instan
         });
         assert.deepEqual(codes, [0, 255]);
         await returned(dos, 0);
+        console.log('DOS peer close', 'ms', Math.round(performance.now() - start));
         return root.key;
+    }
+
+    async function loseService(wow, native, live) {
+        const peers = Object.values(live);
+        const loss = performance.now();
+        const service = peers.indexOf(live.service);
+        const retired = withPins(peers, async pins => {
+            assert(!wow.ended && !native.ended);
+            const injected = await stopTestPackageProcess(observer, path.dirname(bin), 'broker', pins[service]);
+            assert.equal(injected.exit, 0, injected.stderr);
+        });
+        const finish = Promise.all([returned(wow, 6), returned(native, 6), retired]);
+        await Promise.race([finish, delay(Math.max(0, 10000 - (performance.now() - loss)),
+            null, {signal: controller.signal}).then(() => assert.fail('Service loss did not retire its clients within 10 s'))]);
+        assert.equal((await retired)[service], 1223);
+        return Math.round(performance.now() - loss);
     }
 
     async function drive(client, worker, restart) {
@@ -175,45 +209,31 @@ export async function recoverDesktop({cwd, bin, observer, tool, out, env, instan
         assert.deepEqual(live.worker, initial.worker);
         assert.deepEqual(live.service, initial.service);
         // The two disjoint services must each see only their own live rows.
+        const projection = performance.now();
         const [mixed, primary] = await Promise.all([snapshot(), snapshot(survivor)]);
-        assert(!mixed.some(r => r.key === closedRoot), 'Closed DOS root still present');
-        for (const {pid} of [live.worker, live.carrier]) {
-            assert(mixed.some(row => row.category === 2 && row.pid === pid), JSON.stringify(mixed));
-            assert(!primary.some(row => row.pid === pid));
-        }
-        assert(primary.some(row => row.category === 2 && row.pid === survivorPid));
-        assert(!mixed.some(row => row.pid === survivorPid));
-        assert(mixed.some(row => row.category === 3 && /winmine/i.test(row.image)), JSON.stringify(mixed));
-        const wowNode = mixed.find(row => row.category === 2 && row.pid === live.worker.pid);
-        assert(wowNode.kind === 1 && !wowNode.depth);
-        for (const row of mixed.filter(r => r.category === 3)) {
-            assert(!row.pid && row.depth === 1 && row.parent === wowNode.key && row.actions <= 1 && row.image);
-        }
-        const peers = Object.values(live);
+        verifyIsolation(mixed, primary, live, closedRoot, survivorPid);
+        console.log('node isolation', 'ms', Math.round(performance.now() - projection));
         await withObserverController(path.join(path.dirname(monitor), 'monitor-session-test.exe'),
             [image('ntmon'), String(instance), String(live.carrier.pid)], async send => {
-                const loss = performance.now();
-                const service = peers.indexOf(live.service);
-                const retired = withPins(peers, async pins => {
-                    assert(!wow.ended && !native.ended);
-                    const injected = await stopTestPackageProcess(observer, path.dirname(bin), 'broker', pins[service]);
-                    assert.equal(injected.exit, 0, injected.stderr);
-                });
-                const finish = Promise.all([returned(wow, 6), returned(native, 6), retired]);
-                await Promise.race([finish, delay(Math.max(0, 10000 - (performance.now() - loss)),
-                    null, {signal: controller.signal}).then(() => assert.fail('Service loss did not retire its clients within 10 s'))]);
-                assert.equal((await retired)[service], 1223);
-                const elapsed = Math.round(performance.now() - loss);
-
+                const elapsed = await loseService(wow, native, live);
+                console.log('service loss', 'ms', elapsed);
                 releaseSlot(); // Both clients exited. Only one restarts.
+                const lost = performance.now();
                 await send('L', 'lost', 12000);
+                console.log('monitor lost', 'ms', Math.round(performance.now() - lost));
+                const restart = performance.now();
                 const next = launch('restart', mine, true);
                 const fresh = await tree(next, false);
                 assert.notEqual(fresh.worker.pid, survivorPid);
                 await drive(next, fresh.worker, true);
+                console.log('restart menu', 'ms', Math.round(performance.now() - restart));
+                const restored = performance.now();
                 await send('R', 'restored', 12000);
+                console.log('monitor restored', 'ms', Math.round(performance.now() - restored));
+                const close = performance.now();
                 assert.match(await manage(instance, '--close-wow-task'), /accepted selected live node close/);
                 await returned(next, 0);
+                console.log('close WOW task', 'ms', Math.round(performance.now() - close));
                 console.log('WOW recovery', JSON.stringify({service: live.service.pid, worker: live.worker.pid,
                     restarted: fresh.worker.pid, survivor: survivorPid, lossMs: elapsed, ms: Math.round(performance.now() - started)}));
             }, () => true, 15000);

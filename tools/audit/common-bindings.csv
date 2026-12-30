@@ -11,3 +11,4 @@ test/common/rpc/management_test.c,MIDL_user_allocate MIDL_user_free RpcAsyncComp
 test/common/base-srv/native_command_test.c,RpcAsyncCompleteCall Client_GetNextNativeCommand Client_NativeStartupResult Client_CompleteWorkerChannel Client_SubmitNativeRequest Client_FinishNativeRequest,src/common/protocol/service.idl,RPC test doubles
 test/common/base-srv/worker_control_test.c,Client_WorkerFrontendCapability Client_OpenNativeBackend Client_WorkerIoCheckpoint Client_WorkerIoTransition Client_AcquireConsoleContext Client_JoinFrontend Client_RegisterNativeBackend Client_WaitFrontend,src/common/protocol/service.idl,RPC test doubles
 src/common/base-srv/base_rpc_client_interface.h,compat_console_activation,src/compat/console/console_activation_interface.h,opaque callback parameter type
+test/common/base-srv/native_submit_test.c,lib_win32_file_native_application_path,src/lib-win32/file/native_path_interface.h,Native application path test double

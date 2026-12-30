@@ -159,9 +159,13 @@ export async function messages({run, bin, retire, peer}) {
     // Start the task-loss witness with an independent conversation table.
     await retire();
     await exchange(run, bin, 'loss', peer);
+    await registration(run);
+}
+
+// The batch authenticates the source. Check what the guest actually loaded.
+async function registration(run) {
     const image = guestMedia.test_files.find(row => row.path === 'WIN31/SYSTEM/DDEML.DLL').sha256.toUpperCase();
     const ddeml = path.join(testMedia('WIN31'), 'SYSTEM/DDEML.DLL');
-    assert.equal(hashFile(ddeml).toUpperCase(), image);
     const { file } = await run('ddeml', { 'DDWORD.EXE': win16Image('DDWORD.EXE'), 'DDEML.DLL': ddeml }, 'DDWORD.EXE');
     const bytes = packet(file('DREG.BIN'), 'DDR2', 358);
     const end = bytes.indexOf(0, 26);

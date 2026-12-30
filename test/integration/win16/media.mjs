@@ -5,7 +5,7 @@ import { win16Image } from './images.mjs';
 import { guestPayload } from '../../support/guest-payload.mjs';
 import { setTimeout as delay } from 'node:timers/promises';
 import { hashFile, repo, runOwned } from '../../support/fixture-process.mjs';
-import { checkRetirement } from './receipts.mjs';
+import { checkRetirement, words } from './receipts.mjs';
 import { findWorkers } from '../observation/runtime-package.mjs';
 
 const copy = (file, target) => fs.copyFileSync(file, target, fs.constants.COPYFILE_EXCL);
@@ -47,7 +47,7 @@ function checkWave(bytes) {
     assert(bytes.readUInt32LE(114) === 0 && bytes.readUInt32LE(118) === 0 && word(122));
 }
 
-async function hear({bin, observer, out, application}, work) {
+async function hear({bin, observer, application}, work) {
     const controller = new AbortController();
     const { signal } = controller;
     const guest = application(bin, work, guestPayload(work, win16Image('MEDPROBE.EXE')), 'playback', signal);
@@ -70,36 +70,40 @@ async function hear({bin, observer, out, application}, work) {
         })]);
         const receipt = fs.readFileSync(path.join(work, 'MEDPROBE.BIN'));
         checkWave(receipt.subarray(0, 142));
-        checkTimer(receipt.subarray(142), 'local', bin);
+        checkTimer(receipt.subarray(142));
     } finally {
         controller.abort();
         await Promise.allSettled([guest, audio]);
     }
 }
 
-function checkTimer(result, mode, bin) {
-    if (mode === 'user') {
-        assert.equal(result.length, 66);
-        for (let i = 0; i < 3; ++i) {
-            const at = 22 * i;
-            assert.equal(result.toString('ascii', at, at + 4), 'TMR1');
-            assert.equal(result.readUInt32LE(at + 4), i);
-        }
-        assert.equal(result.readUInt32LE(30), 1);
-        assert.deepEqual(Array.from({ length: 7 }, (_, i) => result.readUInt16LE(52 + 2 * i)), [1, 1, 2, 1, 1, 2, 2]);
-        return;
+function checkUserTimer(result) {
+    assert.equal(result.length, 66);
+    for (let i = 0; i < 3; ++i) {
+        const at = 22 * i;
+        assert.equal(result.toString('ascii', at, at + 4), 'TMR1');
+        assert.equal(result.readUInt32LE(at + 4), i);
     }
-    if (mode === 'no-timer') {
-        assert.equal(result.length, 288);
-        assert.deepEqual(result.subarray(276), Buffer.alloc(12), 'Callback before timer start');
-        result = result.subarray(0, 276);
-    }
+    assert.equal(result.readUInt32LE(30), 1);
+    assert.deepEqual(words(result, 52, 7), [1, 1, 2, 1, 1, 2, 2]);
+}
+
+function sample(result) {
     assert.equal(result.length, 276);
     assert.equal(result.toString('ascii', 0, 4), 'MMT1');
-    const [timer, before, stop, settled, final, bad] = Array.from({ length: 6 }, (_, i) => result.readUInt16LE(4 + 2 * i));
+    const [timer, before, stop, settled, final, bad] = words(result, 4, 6);
     const end = result.indexOf(0, 16);
     assert(end >= 16);
-    if (mode === 'local' || mode === 'no-timer') return assert(timer && before >= 17 && !stop && final === settled && !bad, [mode,timer,before,stop,settled,final,bad].join(' '));
+    return {timer, before, stop, settled, final, bad, end};
+}
+
+function checkTimer(result) {
+    const {timer, before, stop, settled, final, bad} = sample(result);
+    assert(timer && before >= 17 && !stop && final === settled && !bad, [timer,before,stop,settled,final,bad].join(' '));
+}
+
+function checkProvider(result, mode, bin) {
+    const {timer, before, stop, settled, final, bad, end} = sample(result);
     assert(timer >= 32 && before >= 32);
     const ole = mode === 'olesvr';
     const original = ole ? path.join(path.dirname(bin), 'system/OLESVR.DLL') : path.join(bin, 'MCIOLE16.DLL');
@@ -117,23 +121,22 @@ export async function media(context) {
     await hear(context, work);
     // Verify ordinary and modal USER timers after the audio capture closes.
     await context.application(bin, work, guestPayload(work, win16Image('TMRPROBE.EXE')), 'user');
-    checkTimer(fs.readFileSync(path.join(work, 'TMRPROBE.BIN')), 'user', bin);
+    checkUserTimer(fs.readFileSync(path.join(work, 'TMRPROBE.BIN')));
     // Exercise load-only drivers after playback and USER timers in the same media session.
     for (const mode of ['mciole', 'olesvr']) {
         const {file} = await run(mode, {
             'MMTPROB.EXE': win16Image('MMTPROB-' + mode + '.EXE'),
             'MMTPROBE.DLL': win16Image('MMTPROBE.DLL')
         }, 'MMTPROB.EXE');
-        checkTimer(fs.readFileSync(file('MMTPROB.BIN')), mode, bin);
+        checkProvider(fs.readFileSync(file('MMTPROB.BIN')), mode, bin);
     }
 }
 
 // One cooperative WOW VM. The timer task pumps USER messages while the
 // foreground applications exercise the same worker, one at a time.
 export async function timedControls(context, controls) {
-    const {stage, bin, run} = context;
-    const work = path.join(stage, 'tests');
-    const report = path.join(work, 'clock', 'MMTPROB.BIN');
+    const {stage, run} = context;
+    const report = path.join(stage, 'tests', 'clock', 'MMTPROB.BIN');
     const timer = run('clock', {
         'MMTPROB.EXE': win16Image('MMTPROB-NO-TIMER.EXE'),
         'MMTPROBE.DLL': win16Image('MMTPROBE.DLL')
@@ -151,7 +154,8 @@ export async function timedControls(context, controls) {
         const records = await timer;
         const receipt = fs.readFileSync(report);
         assert.equal(receipt.length, 290);
-        checkTimer(receipt.subarray(0, 288), 'no-timer', bin);
+        assert.deepEqual(receipt.subarray(276, 288), Buffer.alloc(12), 'Callback before timer start');
+        checkTimer(receipt.subarray(0, 276));
         assert(worker);
         checkRetirement(records, receipt.readUInt16LE(288), worker);
     } finally {

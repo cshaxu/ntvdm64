@@ -38,7 +38,9 @@ export function checkPair(outputs) {
     assert.notEqual(a.instance,b.instance);
     assert.notEqual(a.pid,b.pid);
     assert.notEqual(a.root,b.root);
-    assert(Math.max(a.ready,b.ready)<Math.min(a.finished,b.finished), 'No simultaneous DOS prompts');
+    const overlap = Math.min(a.finished, b.finished) - Math.max(a.ready, b.ready);
+    assert(overlap > 0, 'No simultaneous DOS prompts');
+    if (process.env.NTVDM_TRACE_ENTRY) console.log('COMMAND overlap ms', Math.round(overlap));
 }
 
 async function closeConsole(root, launcher, observer, banner) {
@@ -189,9 +191,18 @@ async function runShellSession(root, bin, observer, out, surface) {
         if (process.env.NTVDM_TRACE_ENTRY) {
             for (const [,phase,at,wait] of receipt.matchAll(/^performance phase=([\w-]+) elapsed-ms=(\d+) wait-ms=(\d+)/gm))
                 console.log(surface + ' ' + phase + ' ' + at + ' ms ' + wait);
-            console.log(surface + ' ready ms ' + Math.round(start.ready - begin));
-            console.log(surface + ' batch ms ' + Math.round(start.finished - start.ready));
-            console.log(surface + ' editor ms ' + Math.round(Date.now() - start.finished));
+            // Snapshot boundaries share one guest. A line for the final WORK
+            // command acknowledges input only; shell proves its completion.
+            const prompt = snapshots[surface === 'console' ? 'line-04' : 'line-02'].at;
+            const end = snapshots.final.at;
+            console.log(surface, 'ready ms', Math.round(start.ready - begin));
+            console.log(surface, 'commands ms', Math.round(prompt - start.ready));
+            console.log(surface, 'work ms', Math.round(start.finished - prompt));
+            if (snapshots.game) {
+                console.log(surface, 'edit and game ms', Math.round(snapshots.game.at - start.finished));
+                console.log(surface, 'return and MEM ms', Math.round(end - snapshots.game.at));
+            } else console.log(surface, 'edit and MEM ms', Math.round(end - start.finished));
+            console.log(surface, 'completion ms', Math.round(begin + start.ms - end));
         }
         const streams = snapshots.shell.text.replace(/^\[\d+\] ?/gm, '');
         const screen = surface === 'console' ? snapshots['line-04'].text.replace(/^\[\d+\] ?/gm, '') : streams;
@@ -330,9 +341,11 @@ async function observeCmd(cwd, bin, observer, monitor, run, wide) {
             assert(next?.value, 'Missing CMD phase ' + name);
             [client] = next.value;
             const kind = wide || i === 1 ? 3 : 2;
+            const begin = performance.now();
             const pid = await inspectCarrier(monitor, kind, wide || name === 'outer');
             pin ??= await pinTestProcess(observer, pid, image('ntvwm'));
             assert(pin.alive() && pin.pid === pid);
+            if (process.env.NTVDM_TRACE_ENTRY) console.log('CMD carrier', name, 'ms', Math.round(performance.now() - begin));
             client.end(name + '\r\n');
         }
         return await job;

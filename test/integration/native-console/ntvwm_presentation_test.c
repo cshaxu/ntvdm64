@@ -825,36 +825,6 @@ int wmain(int argc,WCHAR **argv)
         run_case(16);
     } else {
     {
-        compat_console_io_input wire={0},saved;INPUT_RECORD record;
-        compat_console_frame_mouse_input frame;
-        wire.type=COMPAT_CONSOLE_INPUT_FRAME_MOUSE;wire.event.frame.action=COMPAT_CONSOLE_MOUSE_MOVE;
-        wire.event.frame.width=640;wire.event.frame.height=400;wire.event.frame.control=SHIFT_PRESSED|LEFT_ALT_PRESSED;
-        wire.event.frame.dx=INT_MIN;wire.event.frame.dy=INT_MAX;wire.event.frame.buttons=3;saved=wire;
-        CHECK(compat_console_ntcon_worker_decode_input(&wire,&record));
-        memcpy(&frame,&record.Event,sizeof(frame));
-        CHECK(record.EventType==COMPAT_CONSOLE_INPUT_FRAME_MOUSE && frame.dx==INT_MIN &&
-            frame.dy==INT_MAX && frame.width==640 && frame.height==400 &&
-            frame.buttons==3 && frame.control==wire.event.frame.control);
-        wire.event.frame.height=0;CHECK(!compat_console_ntcon_worker_decode_input(&wire,&record));
-        wire=saved;wire.event.frame.control=0x200;CHECK(!compat_console_ntcon_worker_decode_input(&wire,&record));
-        wire=saved;wire.event.frame.width=0;CHECK(!compat_console_ntcon_worker_decode_input(&wire,&record));
-        wire=saved;wire.reserved=1;CHECK(!compat_console_ntcon_worker_decode_input(&wire,&record));
-        wire=saved;wire.event.frame.action=CONSOLE_MOUSE_ENTER;CHECK(!compat_console_ntcon_worker_decode_input(&wire,&record));
-        wire.event.frame.dx=wire.event.frame.dy=wire.event.frame.buttons=0;CHECK(compat_console_ntcon_worker_decode_input(&wire,&record));
-        wire.event.frame.action=CONSOLE_MOUSE_LEAVE;CHECK(!compat_console_ntcon_worker_decode_input(&wire,&record));
-        wire.event.frame.width=wire.event.frame.height=0;CHECK(compat_console_ntcon_worker_decode_input(&wire,&record));
-        wire.type=0x8002;CHECK(!compat_console_ntcon_worker_decode_input(&wire,&record));
-        wire=(compat_console_io_input){.type=KEY_EVENT,.event.key={1,USHRT_MAX,USHRT_MAX,USHRT_MAX,USHRT_MAX,MAXDWORD}};
-        CHECK(compat_console_ntcon_worker_decode_input(&wire,&record) && record.Event.KeyEvent.wRepeatCount==USHRT_MAX &&
-            record.Event.KeyEvent.wVirtualKeyCode==USHRT_MAX && record.Event.KeyEvent.wVirtualScanCode==USHRT_MAX &&
-            record.Event.KeyEvent.uChar.UnicodeChar==USHRT_MAX && record.Event.KeyEvent.dwControlKeyState==MAXDWORD);
-        wire.event.key.key_down=2;CHECK(!compat_console_ntcon_worker_decode_input(&wire,&record));
-        wire=(compat_console_io_input){.type=MOUSE_EVENT,.event.mouse={SHRT_MIN,SHRT_MAX,3,RIGHT_CTRL_PRESSED,MOUSE_MOVED}};
-        CHECK(compat_console_ntcon_worker_decode_input(&wire,&record) && record.Event.MouseEvent.dwMousePosition.X==SHRT_MIN &&
-            record.Event.MouseEvent.dwMousePosition.Y==SHRT_MAX && record.Event.MouseEvent.dwButtonState==3 &&
-            record.Event.MouseEvent.dwControlKeyState==RIGHT_CTRL_PRESSED && record.Event.MouseEvent.dwEventFlags==MOUSE_MOVED);
-    }
-    {
         compat_console_ntcon_worker_client client={0};DWORD flags;
         HANDLE borrowed=CreateEventW(NULL,TRUE,FALSE,NULL),event;
         CHECK(borrowed!=NULL);

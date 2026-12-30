@@ -151,9 +151,19 @@ int main(void)
     COMMON_BASE_SRV_TEST_CHECK(common_base_srv_client_finish_native_request(71,&exit_code,&completed)==ERROR_INVALID_DATA);
     COMMON_BASE_SRV_TEST_CHECK(!exit_code && !completed);
     common_base_srv_test_completed_value=1;
-    common_base_srv_test_injected=ERROR_WRITE_FAULT;
-    COMMON_BASE_SRV_TEST_CHECK(common_base_srv_client_finish_native_request(71,&exit_code,&completed)==ERROR_WRITE_FAULT);
-    COMMON_BASE_SRV_TEST_CHECK(exit_code==37 && completed==1);
+    /* Final presentation errors preserve the completed target's result. */
+    const DWORD io_errors[]={ERROR_WRITE_FAULT,ERROR_BROKEN_PIPE};
+    for(i=0;i<ARRAYSIZE(io_errors);++i) {
+        common_base_srv_test_injected=io_errors[i];
+        COMMON_BASE_SRV_TEST_CHECK(common_base_srv_client_finish_native_request(71,&exit_code,&completed)==io_errors[i]);
+        COMMON_BASE_SRV_TEST_CHECK(exit_code==37 && completed==1);
+    }
+    /* A known dead channel must not issue an RPC or expose stale results. */
+    common_base_srv_test_latched=ERROR_PROCESS_ABORTED;
+    unsigned calls=common_base_srv_test_calls;
+    COMMON_BASE_SRV_TEST_CHECK(common_base_srv_client_finish_native_request(71,&exit_code,&completed)==ERROR_PROCESS_ABORTED);
+    COMMON_BASE_SRV_TEST_CHECK(!exit_code && !completed && common_base_srv_test_calls==calls);
+    common_base_srv_test_latched=0;
     common_base_srv_test_completion_error=RPC_S_CALL_FAILED;
     COMMON_BASE_SRV_TEST_CHECK(common_base_srv_client_finish_native_request(71,&exit_code,&completed)==RPC_S_CALL_FAILED);
     COMMON_BASE_SRV_TEST_CHECK(!exit_code && !completed);
