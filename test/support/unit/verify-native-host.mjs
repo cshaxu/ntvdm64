@@ -1,6 +1,6 @@
 import { checkedPath, current } from '../output-path.mjs';
 import { runGatePlan } from '../gate-budget.mjs';
-import { checkReplay } from './case-plan.mjs';
+import { nativeGrants, checkReplay } from './case-plan.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -21,7 +21,8 @@ const cwd = !buildTestInputs ? current : undefined;
 if (cwd) assert(!fs.existsSync(output), 'Expected a fresh L0 workspace');
 const native = prepareNative({OutputRoot: path.join(output, 'native'), plan, cwd});
 const host = prepareHost({plan, cwd});
-if (plan) checkReplay(plan, [...native.timings.selectedCases, ...host.timings.selectedCases]);
+const selectedCases = [...native.timings.selectedCases, ...host.timings.selectedCases];
+if (plan) checkReplay(plan, selectedCases);
 const builds = [];
 const executionMs = {};
 let busy = 0;
@@ -34,13 +35,13 @@ const scheduled = Suite === 'audited-units' && process.send;
 const grants = new Map();
 async function build() {
     function workerReady() {
-        for (const name of ['host', 'independent', 'replay']) grants.set(name, Promise.withResolvers());
+        for (const name of nativeGrants) grants.set(name, Promise.withResolvers());
         process.on('message', name => {
             grants.get(name).resolve();
             grants.delete(name);
         });
-        process.send([...native.timings.selectedCases, ...host.timings.selectedCases]);
-        return () => 4 - grants.size;
+        process.send(selectedCases);
+        return () => 1 + nativeGrants.length - grants.size;
     }
     if (!buildTestInputs) {
         if (scheduled) workerReady();
@@ -70,7 +71,7 @@ async function execute() {
             for (const grant of grants.values()) grant.resolve();
         }
     }
-    await runGatePlan([{id: 'native-host', tier: 'L0', group: true, run: runCatalogs}], scheduled ? 4 : 1, account);
+    await runGatePlan([{id: 'native-host', tier: 'L0', group: true, run: runCatalogs}], scheduled ? 1 + nativeGrants.length : 1, account);
 }
 
 let passed = false;
@@ -91,7 +92,7 @@ try {
         slotUsage: busy ? [{occupiedMs: Math.round(busy),
             ...ownedTimes}] : undefined,
         processes: native.timings.processes + host.timings.processes,
-        shared: combined('shared'), cases: combined('cases'), selectedCases: combined('selectedCases'),
+        shared: combined('shared'), cases: combined('cases'), selectedCases,
         compileOnly: native.timings.compileOnly
     };
     if (passed) process.stdout.write(JSON.stringify(report) + '\n');

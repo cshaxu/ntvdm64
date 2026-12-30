@@ -4,7 +4,7 @@ import { checkedPath } from '../output-path.mjs';
 import { CoffObject } from '../ccpu-link-image.mjs';
 import { verifyHostManifest } from '../pe-image.mjs';
 import { assertWowReplyPayload } from '../wow-reply-payload.mjs';
-import { registerUnits, selectedUnits, verifyReceipts, runCaseLanes } from './case-plan.mjs';
+import { contract, registerUnits, selectedUnits, verifyReceipts, runCaseLanes } from './case-plan.mjs';
 import { includesOwner, unitLayer, unitPriority } from './layers.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -908,18 +908,6 @@ function verifyWitness(verify, witness, text) {
         assert.equal([...witness.matchAll(pattern)].length, count, 'Incomplete results: ' + verify.image);
     }
     if (verify.lineCount) assert.equal([...text.matchAll(/^case=/gm)].length, verify.lineCount, 'Incomplete converter results');
-}
-
-function contract(name, item, args) {
-    const faults = [name + '/' + (item.name ?? item.image), 'exit != ' + (item.expectedExit ?? 0)];
-    for (const marker of [...(item.markers ?? []), item.marker, item.stderrMarker].filter(Boolean))
-        faults.push('missing ' + marker);
-    if (item.reject) faults.push('unexpected ' + item.reject);
-    for (const [pattern, count] of item.counts ?? (item.count ? [item.count] : []))
-        faults.push(pattern + ' count != ' + count);
-    if (item.lineCount) faults.push('case lines != ' + item.lineCount);
-    if (item.check || item.checkVector) faults.push((item.check ?? item.checkVector).name);
-    return {input: [item.image, ...args].join(' '), fault: faults.join(' | ')};
 }
 
 function caseArgs(cache, item) {

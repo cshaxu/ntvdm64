@@ -1,7 +1,7 @@
 import { inputProofKey, loadProof, saveProof } from './proof.mjs';
 import { executeUnit, runModuleBatch } from './module-batch.mjs';
 import { serviceScenarioGroups, serviceFixtureCases } from './ntsrv-cases.mjs';
-import { registerUnits, selectedUnits, verifyReceipts, runCaseLanes } from './case-plan.mjs';
+import { contract, registerUnits, selectedUnits, verifyReceipts, runCaseLanes } from './case-plan.mjs';
 import { includesOwner, unitLayer, unitPriority } from './layers.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -1179,15 +1179,6 @@ async function runSuite({name, profile, arch, frozen, group}, timings) {
     const runs = [];
     const env = profile.env ? {...timings.env, ...profile.env} : timings.env;
     const logical = profile.executions && new Map(profile.cases.map(item => [item.name ?? item.image, item]));
-    function contract(item, args) {
-        const expected = item.markers.map(String);
-        if (item.check) expected.push(item.check.name || 'custom check');
-        return {
-            input: [item.image, ...args, item.source].filter(value => value != null).join(' '),
-            fault: [name + '/' + (item.name ?? item.image), 'exit != ' + (item.exit ?? 0),
-                ...expected.map(marker => 'missing ' + marker)].join(' | ')
-        };
-    }
     // Only reuse a pre-run identity if the suite checks it again after execution.
     const identities = group?.identities ?? new Map();
     for (const file of frozen) identities.set(file.path, file.sha256);
@@ -1210,7 +1201,7 @@ async function runSuite({name, profile, arch, frozen, group}, timings) {
         const result = await executeUnit(image, args, {cwd:work, env, timeout:item.timeout ?? profile.timeout ?? 10000},
             pending, module && timings.results.get(item));
         const timing = { suite: name, case: label, architecture: arch, component: component(profile, item),
-            ...contract(item, args),
+            ...contract(name, item, args),
             pid: result.pid, elapsedMs: result.elapsedMs ?? duration(begin), exit: result.exit, expectedExit: item.exit ?? 0, passed: false };
         timings.cases.push(timing);
         const output = capture.stdout;
@@ -1232,7 +1223,7 @@ async function runSuite({name, profile, arch, frozen, group}, timings) {
             timings.cases.pop();
             for (const row of measurements) {
                 const selected = logical.get(row.case);
-                timings.cases.push({...timing, ...row, ...contract(selected, selected.args()), passed: true});
+                timings.cases.push({...timing, ...row, ...contract(name, selected, selected.args()), passed: true});
             }
         } else timing.passed = true;
     }

@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 
+export const nativeGrants = ['host', 'independent', 'replay'];
+
 // A scheduler lane is not a different test. Keep real CPU and ABI variants.
 const identity = row => JSON.stringify([row.component, row.architecture, row.cpuProfile,
     row.suite ?? row.profile, row.case ?? row.name, row.source]);
@@ -12,6 +14,18 @@ export function unitIdentities(cases) {
         seen.add(id);
     }
     return [...seen];
+}
+
+export function contract(name, item, args) {
+    const faults = [name + '/' + (item.name ?? item.image), 'exit != ' + (item.expectedExit ?? item.exit ?? 0)];
+    for (const marker of [...(item.markers ?? []), item.marker, item.stderrMarker].filter(Boolean))
+        faults.push('missing ' + marker);
+    if (item.reject) faults.push('unexpected ' + item.reject);
+    for (const [pattern, count] of item.counts ?? (item.count ? [item.count] : []))
+        faults.push(pattern + ' count != ' + count);
+    if (item.lineCount) faults.push('case lines != ' + item.lineCount);
+    if (item.check || item.checkVector) faults.push((item.check ?? item.checkVector).name || 'custom check');
+    return {input: [item.image, ...args, item.source].filter(value => value != null).join(' '), fault: faults.join(' | ')};
 }
 
 // One selection contract for both native catalogs. Preserve declaration order
