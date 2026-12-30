@@ -1,3 +1,4 @@
+import { captureSurface, surfaceHash } from '../observation/surface.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -62,11 +63,13 @@ export async function verifyEditorFullscreen({ probeRoot, frontend, desktop, pre
             output+'.stdout'),0,output);
     }
     async function captureFailure(base) {
-        for(const [image,args] of [[path.join(probeRoot,'surface.exe'),[frontend,desktop,base+'.bmp']],
-            [path.join(repo,'assets/test/host/console-live-snapshot.exe'),[frontend,base+'-console.txt']]]) {
-            const leaf=path.basename(image);
-            if(fs.existsSync(image)) await invoke(image,args,base+'-'+leaf+'.stdout');
+        const camera=path.join(probeRoot,'surface.exe');
+        if(fs.existsSync(camera)) {
+            const frame=await captureSurface(camera,frontend,desktop);
+            if(frame.length)console.error('Fullscreen surface',surfaceHash(frame));
         }
+        const snapshot=path.join(repo,'assets/test/host/console-live-snapshot.exe');
+        if(fs.existsSync(snapshot))await invoke(snapshot,[frontend,base+'-console.txt'],base+'-console-live-snapshot.exe.stdout');
         const names=stageProcessRows(binary).filter(row=>path.dirname(row.image).toLowerCase()===binary.toLowerCase())
             .map(row=>row.image);
         const rows=[...new Set(names)].flatMap(processCommandRowsForImage);
@@ -77,12 +80,10 @@ export async function verifyEditorFullscreen({ probeRoot, frontend, desktop, pre
     }
     async function frame(kind,suffix,pattern,timeout=10000) {
         const base=prefix+'-'+suffix, until=performance.now()+timeout;
-        let cai=false, last='no frame', pause=readFrame?16:50;
+        let cai=false, last='no frame', pause=16;
         do {
-            const result=readFrame?await readFrame(base+'.txt'):
-                await invoke(probe,[frontend,desktop,'--frame',base+'.txt'],base+'.stdout',true);
+            const {status:result,text}=await readFrame();
             if(result===0) {
-                const text=fs.readFileSync(base+'.txt','utf8');
                 last=text.split(/\r?\n/).filter(row=>row.trim()).slice(-2).join(' ').slice(-200);
                 if(text.startsWith(kind)&&(!pattern||pattern.test(text))) return text;
             }

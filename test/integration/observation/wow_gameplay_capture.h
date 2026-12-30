@@ -1,31 +1,47 @@
 #pragma once
-#include "compat/runtime/storage_interface.h"
 
-/* Keep the latency probe instrumented BitBlt and GdiFlush in this translation unit. */
+/* Keep instrumented BitBlt and GdiFlush in the latency probe translation unit. */
+static BOOL read_region(HWND w, int left, int top, int width, int height, BOOL *pattern, DWORD *result)
+{
+    HDC src = GetDC(w), dc;
+    HBITMAP bitmap; HGDIOBJ old; DWORD *pixels = NULL;
+    BITMAPINFO info = {0}; DWORD hash = 2166136261u; int i;
+    if (pattern) *pattern = FALSE;
+    if (!src) return 0;
+    info.bmiHeader.biSize = sizeof(BITMAPINFOHEADER);
+    info.bmiHeader.biWidth = width; info.bmiHeader.biHeight = -height;
+    info.bmiHeader.biPlanes = 1; info.bmiHeader.biBitCount = 32;
+    dc = CreateCompatibleDC(src);
+    bitmap = CreateDIBSection(src, &info, DIB_RGB_COLORS, (void **)&pixels, NULL, 0);
+    if (!dc || !bitmap) { if (bitmap) DeleteObject(bitmap); if (dc) DeleteDC(dc); ReleaseDC(w,src); return 0; }
+    old = SelectObject(dc, bitmap);
+    BOOL copied=BitBlt(dc, 0, 0, width, height, src, left, top, SRCCOPY);
+    if (!copied) hash = 0;
+    else { GdiFlush(); for (i=0; i<width*height; ++i) {
+        hash = (hash ^ (pixels[i]&0xffffffu))*16777619u;
+        if (pattern && (pixels[i]&0xffffffu)!=(pixels[0]&0xffffffu)) *pattern=TRUE;
+    } }
+    SelectObject(dc, old); DeleteObject(bitmap); DeleteDC(dc); ReleaseDC(w, src);
+    *result=hash;
+    return copied;
+}
+static DWORD region_hash_detail(HWND w, int left, int top, int width, int height, BOOL *pattern)
+{
+    DWORD hash=0;
+    read_region(w,left,top,width,height,pattern,&hash);
+    return hash;
+}
+static DWORD region_hash(HWND w, int left, int top, int width, int height)
+{
+    return region_hash_detail(w,left,top,width,height,NULL);
+}
 static BOOL capture(HWND w, const char *prefix, const char *phase)
 {
-    RECT r; HDC src, dc; HBITMAP bitmap; HGDIOBJ old;
-    BITMAPINFO info={0}; BITMAPFILEHEADER header={0}; void *pixels=NULL;
-    DWORD bytes; char path[MAX_PATH]; BOOL ok=FALSE;
-    char *name=NULL; lib_storage_file_writer *out=NULL;
+    RECT r;
+    (void)prefix;
     if (!GetClientRect(w,&r) || r.right<=0 || r.bottom<=0 || r.right>2048 || r.bottom>2048) return FALSE;
-    bytes=(DWORD)(r.right*r.bottom*4); info.bmiHeader.biSize=sizeof(BITMAPINFOHEADER);
-    info.bmiHeader.biWidth=r.right; info.bmiHeader.biHeight=-r.bottom;
-    info.bmiHeader.biPlanes=1; info.bmiHeader.biBitCount=32;
-    src=GetDC(w); if(!src)return FALSE; dc=CreateCompatibleDC(src);
-    bitmap=CreateDIBSection(src,&info,DIB_RGB_COLORS,&pixels,NULL,0);
-    if(!dc || !bitmap)goto done;
-    old=SelectObject(dc,bitmap); ok=BitBlt(dc,0,0,r.right,r.bottom,src,0,0,SRCCOPY);
-    GdiFlush(); SelectObject(dc,old); if(!ok)goto done;
-    if(sprintf_s(path,sizeof(path),"%s-%s.bmp",prefix,phase)<0 || !(name=compat_runtime_storage_name_a(path)) ||
-       lib_storage_file_writer_open(name,LIB_STORAGE_FILE_WRITER_TRUNCATE,&out)){ok=FALSE;goto done;}
-    header.bfType=0x4d42;header.bfOffBits=sizeof(header)+sizeof(info.bmiHeader);header.bfSize=header.bfOffBits+bytes;
-    ok=!lib_storage_file_writer_write(out,&header,sizeof(header)) &&
-       !lib_storage_file_writer_write(out,&info.bmiHeader,sizeof(info.bmiHeader)) &&
-       !lib_storage_file_writer_write(out,pixels,bytes);
-    if(lib_storage_file_writer_close(&out))ok=FALSE;
-done:
-    lib_release(name);
-    if(bitmap)DeleteObject(bitmap);if(dc)DeleteDC(dc);ReleaseDC(w,src);
-    printf("capture=%s ok=%d\n",phase,ok); return ok;
+    DWORD hash=0;
+    BOOL ok=read_region(w,0,0,r.right,r.bottom,NULL,&hash);
+    printf("capture=%s ok=%d hash=%08lx\n",phase,ok,hash);
+    return ok;
 }

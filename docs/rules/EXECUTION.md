@@ -726,8 +726,11 @@ Keep independent delivery locks and validated incremental proofs outside
 the disposable evidence tree. Preserve a single authoritative delivery
 receipt where required for retries. L1 through L4 use real installations,
 writable disks, interprocess handoffs and consumed observer records. Do not
-duplicate successful output into logs, manifests or copied screenshots.
-Save detailed diagnostics on failure.
+duplicate successful output into logs or manifests. Across L0–L5, capture and
+verify screenshots in memory through shared test support. Never stage captured
+pixels or text frames in files, even for failures. Keep diagnostic measurements
+and mismatch details on failure. Image fixtures and tool conversion outputs
+are distinct from screenshots.
 
 Check writer ownership statically. During execution also observe changes
 under the managed suite output using the existing event loop. Reject

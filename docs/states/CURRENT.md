@@ -8,18 +8,18 @@
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T519 S20 P10, Ordinary |
+| Identifier Mode | Numeric T519 S20 P11, Ordinary |
 | Candidate Proposal | [Suites](../proposals/proposal-integration-suites-001.md) |
 | Original Owner Request | Audit L2 in parallel, eliminate redundant starts and waits, target 10 s active. |
-| Admission And Approval | Owner approved P2–P10 for L0–L2. S17 remains paused. |
-| Objective | Preserve all observable WOW faults with fewer launches and less waiting. |
-| Non-goals | No product, public component or mirror edits. No L3–L5. |
+| Admission And Approval | Owner approved P2–P10 for L0–L2 and P11 for shared memory-only capture across L0–L5. S17 remains paused. |
+| Objective | Preserve visual assertions and eliminate file-backed frame transport. |
+| Non-goals | No product, public component or mirror edits. No screenshot artifacts, including on failure. |
 | Reference Baseline | 5f7477d420 and S19 qualification. |
-| Files And ABI Surface | L0–L2 tests, scheduling, proof inputs and fixed test payloads. No product ABI change. |
+| Files And ABI Surface | L0–L5 tests, shared observers, scheduling, proof inputs and fixed test payloads. No product ABI change. |
 | Applicable Rules | Execution, architecture, coding, documentation and source policy. |
-| Verification | Four topological slots, private desktops, L2 then combined L0–L2. |
-| Expected Markers | All selected WOW groups and full unit checkpoint. |
-| Asset Needs | Current release, Win31 and fixed test payloads. |
+| Verification | Four topological slots, private desktops, combined L0–L5 for P11. |
+| Expected Markers | Selected desktop and guest scenarios and full unit checkpoint. |
+| Asset Needs | Current release, guest media and fixed test payloads. |
 | Reporting Requirements | Starts, slot time, active and wall time, coverage and residual risk. |
 | Stop Conditions | Reduced coverage, loss of isolation or ownership. |
 | Exit Criteria | Each of L0, L1 and L2 within 10 s active. |

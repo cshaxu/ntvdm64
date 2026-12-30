@@ -73,22 +73,6 @@ api 2,50                         ; FindWindow("Progman", NULL)
 test ax,ax
 jz .wait
 mov [hwnd-data],ax
-push ds
-push word ready_name-data
-push word 0
-api 1,83                         ; _lcreat
-cmp ax,-1
-je fatal
-mov [file-data],ax
-push ax
-push ds
-push word report-data
-push word report_end-report
-api 1,86                         ; _lwrite
-cmp ax,report_end-report
-jne fatal
-push word [file-data]
-api 1,81                         ; _lclose
 ; Actual guest GDI PATINVERT: widths 1/2/3/8 at every byte alignment.
 push ds
 push word static_class-data
@@ -141,10 +125,29 @@ push word [test_dc-data]
 push word [pixel-data]
 push word 12
 api 3,83
+; Validate each COLORREF in memory. Derive the expected span independently
+; from the sample number, never from the drawing arguments.
 mov bx,[sample-data]
-mov [pixels-data+bx],ax
-mov [pixels-data+bx+2],dx
-add word [sample-data],4
+mov cx,bx
+and cx,31
+shr bx,5
+mov si,bx
+and si,7
+sub cx,si
+sub cx,8
+shr bx,3
+cmp cl,[expected_widths-data+bx]
+jb .black
+cmp ax,0xffff
+jne fatal
+cmp dx,0xff
+jne fatal
+jmp short .checked
+.black:
+or ax,dx
+jnz fatal
+.checked:
+inc word [sample-data]
 inc word [pixel-data]
 cmp word [pixel-data],32
 jb pixel_loop
@@ -156,17 +159,21 @@ add word [width_index-data],2
 cmp word [width_index-data],8
 jb width_loop
 push ds
-push word pixel_file-data
+push word ready_name-data
 push word 0
-api 1,83
+api 1,83                         ; _lcreat
+cmp ax,-1
+je fatal
 mov [file-data],ax
 push ax
 push ds
-push word pixels-data
-push word 4096
-api 1,86
+push word report-data
+push word report_end-report
+api 1,86                         ; _lwrite
+cmp ax,report_end-report
+jne fatal
 push word [file-data]
-api 1,81
+api 1,81                         ; _lclose
 push word [test_window-data]
 push word [test_dc-data]
 api 2,68
@@ -208,6 +215,7 @@ times 32 db 0
 report: db 'W31C'
 flags: dd 0
 hwnd: dw 0
+sample: dw 0
 report_end:
 file: dw 0
 class_name: db 'Progman',0
@@ -219,16 +227,13 @@ times 128-($-ready_name) db 0
 static_class: db 'STATIC',0
 continuation: db '@W31_NEXT@',0
 times 128-($-continuation) db 0
-pixel_file: db '@W31_PIXEL_PATH@',0
-times 128-($-pixel_file) db 0
 instance: dw 0
 test_window: dw 0
 test_dc: dw 0
 width_index: dw 0
 widths: dw 1,2,3,8
+expected_widths: db 1,2,3,8
 xpos: dw 0
 pixel: dw 0
-sample: dw 0
-pixels: times 4096 db 0
 data_end:
 image_end:

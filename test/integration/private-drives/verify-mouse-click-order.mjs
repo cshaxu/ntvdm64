@@ -1,3 +1,4 @@
+import { captureSurface } from '../observation/surface.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -65,7 +66,7 @@ try {
         });
         assert.equal(receipt.exit, 0, 'Private desktop action failed: ' + tag);
     }
-    const frame = label => action(surface, label + '-frame', out(label + '.bmp'));
+    const frame = async label => assert((await captureSurface(surface, frontend, desktop)).length, label);
     const state = () => {
         const stateFile = path.join(drive, 'CALCST.BIN');
         try {

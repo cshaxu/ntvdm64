@@ -1,3 +1,4 @@
+import { matchesSurface } from '../observation/surface.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { setTimeout as delay } from 'node:timers/promises';
@@ -24,24 +25,17 @@ function selected(early,pixel,letter) {
     return false;
 }
 
-function screenReader(early,report,frame,capture,until) {
+function screenReader(early,report,capture,until) {
     return function screen(name,match) {
-        const bmp=report+name+'.bmp';
-        return until('Executive screen not ready: '+bmp,async ()=>{
-            fs.rmSync(frame,{force:true});
-            await capture('S','done');
-            if (!fs.existsSync(frame)) return false;
-            const b=fs.readFileSync(frame);
-            if (b.length!==54+640*(early?350:480)*4) return false;
-            if (!await match((x,y)=>b.readUInt32LE(54+(640*y+x)*4)&0xf0f0f0,b)) return false;
-            fs.unlinkSync(frame);
-            return true;
+        return until('Executive screen not ready: '+report+name,async ()=>{
+            return matchesSurface(await capture(),640,early?350:480,
+                (rgb,pixels)=>match((x,y)=>rgb(x,y)&0xf0f0f0,pixels));
         });
     };
 }
 
-export async function exerciseExecutive({early,report,frame,capture,input,until,start,deny,receipt,receipt64}) {
-    const screen=screenReader(early,report,frame,capture,until);
+export async function exerciseExecutive({early,report,capture,input,until,start,deny,receipt,receipt64}) {
+    const screen=screenReader(early,report,capture,until);
     function tap(scan,vk) {
         return input('--key',[scan,vk,1,0],[scan,vk,0,0]);
     }
@@ -105,7 +99,7 @@ export async function exerciseExecutive({early,report,frame,capture,input,until,
         await screen(name,(pixel,b)=>{
             const current=header(b).equals(executive);
             // The title can reappear before the directory finishes repainting.
-            const list=b.subarray(54+640*96*4,54+640*280*4);
+            const list=b.subarray(640*96*4,640*280*4);
             // A host receipt may precede the return to the foreground DOS task.
             // Require a complete repaint across multiple input polls on 2.03.
             const stable=current && previous?.equals(list);
@@ -122,13 +116,13 @@ export async function exerciseExecutive({early,report,frame,capture,input,until,
         return selectedTarget;
     }
     // Row 12 distinguishes active Executive from Run in both modes. The left side can change on 2.03.
-    const header = b => b.subarray(54+(640*12+320)*4,54+(640*12+560)*4);
+    const header = b => b.subarray((640*12+320)*4,(640*12+560)*4);
     let executive;
     async function openExecutive() {
         let restored=false, initial;
         await screen('',async (pixel,b)=>{
             let white=0;
-            for(let i=54;i<b.length;i+=64) if ((b.readUInt32LE(i)&0xf0f0f0)===0xf0f0f0) white++;
+            for(let i=0;i<b.length;i+=64) if ((b.readUInt32LE(i)&0xf0f0f0)===0xf0f0f0) white++;
             // 2.03 starts with Executive minimized. Wait for its disk icon, not the cyan backdrop.
             if (!early && !restored && pixel(10,426)===0xf0f0f0 &&
                 pixel(10,428)===0 && pixel(20,440)===0x50f0f0) {
@@ -140,7 +134,7 @@ export async function exerciseExecutive({early,report,frame,capture,input,until,
             // The minimized icon can expand across several repaints.
             // Establish the reference only after the title and list agree.
             if (!early) {
-                const visible=b.subarray(54,54+640*280*4);
+                const visible=b.subarray(0,640*280*4);
                 const stable=initial?.equals(visible);
                 initial=visible;
                 if (!stable) return false;

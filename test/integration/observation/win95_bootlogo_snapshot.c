@@ -112,12 +112,10 @@ int wmain(int argc, wchar_t **argv)
     wchar_t *end;
     MODULEENTRY32W module = { sizeof(module) };
     request input;
-    FILE *parameters;
     BOOL valid;
-    if (argc != 4 || !test_worker_path(argv[2]) || sizeof(input) != 100 ||
-        _wfopen_s(&parameters, argv[3], L"rb")) return 64;
-    valid = fread(&input, sizeof(input), 1, parameters) == 1 && fgetc(parameters) == EOF;
-    fclose(parameters);
+    if (argc != 3 || !test_worker_path(argv[2]) || sizeof(input) != 100 ||
+        _setmode(_fileno(stdin), _O_BINARY) < 0) return 64;
+    valid = fread(&input, sizeof(input), 1, stdin) == 1 && fgetc(stdin) == EOF;
     pid = wcstoul(argv[1], &end, 10);
     if (!valid || !pid || *end || memcmp(input.signature + 6, "W95COMP$", 8) ||
         _setmode(_fileno(stdout), _O_BINARY) < 0) return 64;

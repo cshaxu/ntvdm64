@@ -1,3 +1,4 @@
+import { captureSurface, matchesSurface } from '../observation/surface.mjs';
 import { checkedPath } from '../../support/output-path.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -28,19 +29,14 @@ export function prepareSound(c,base,addon) {
 
 export async function installSound({pid,desktop,c,call,logs,tools,ended}) {
     checkedPath(logs);
-    const screen=path.join(logs,'sound.bmp'), hook=path.join(tools,'mouse-tools/mouse-hook.dll');
+    const hook=path.join(tools,'mouse-tools/mouse-hook.dll');
     const win=path.join(c,'WINDOWS'), logos=fs.readFileSync(path.join(win,'LOGOS.SYS'));
     const until=async(label,check)=>{
         const end=Date.now()+180000;
         while(!ended()&&Date.now()<end){
             await delay(500);
-            fs.rmSync(screen,{force:true});
-            try {call('mouse-tools/surface',[pid,desktop,screen]);} catch {continue;}
-            const frame=fs.readFileSync(screen);
-            const rgb=(x,y)=>frame.readUIntLE(54+4*(640*y+x),3);
-            if(label==='off'?matchesSafePowerOff(logos,frame):
-                frame.length===54+640*480*4&&check(rgb)) {
-                fs.copyFileSync(screen,path.join(logs,label+'.bmp'));
+            const frame=await captureSurface(path.join(tools,'mouse-tools/surface.exe'),pid,desktop);
+            if(label==='off'?matchesSafePowerOff(logos,frame):matchesSurface(frame,640,480,check)) {
                 console.log('Sound setup',label);
                 return;
             }

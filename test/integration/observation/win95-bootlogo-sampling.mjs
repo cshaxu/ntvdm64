@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import { spawnSync } from '../../support/integration-process.mjs';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
-import { writeJson } from '../../support/fixture-process.mjs';
 
 const symbols = ['_sc', '_PCDisplay', '_EGA_GRAPH', '_paint_screen', '_DAC', '_Start_of_M_area', '_Length_of_M_area'];
 const fields = ['info', 'pixels', 'width', 'height', 'pitch', 'chain4', 'seq4', 'actual_pitch', 'colour256'];
@@ -34,8 +33,6 @@ export function bootLogoSampler(executable, at) {
     }
     assert.equal(driver.toString('ascii', 10, 18), 'W95COMP$');
     driver.copy(request, 4 * values.length, 4, 18);
-    const requestPath = at('sampler.bin');
-    fs.writeFileSync(requestPath, request, { flag: 'wx' });
 
     const logo = fs.readFileSync(at('LOGO.SYS'));
     const wanted = Buffer.alloc(640 * 400);
@@ -51,12 +48,11 @@ export function bootLogoSampler(executable, at) {
     const phases = Array.from({ length: 20 }, (_, phase) =>
         Buffer.concat([ring.subarray(phase * 3), ring.subarray(0, phase * 3)]));
 
-    return (pid, worker, prefix) => {
-        const sample = spawnSync(executable, [String(pid), worker, requestPath],
-            { timeout: 10000, maxBuffer: 70 * 1024 * 1024 });
+    return (pid, worker) => {
+        const sample = spawnSync(executable, [String(pid), worker],
+            { input: request, timeout: 10000, maxBuffer: 70 * 1024 * 1024 });
         if (sample.error) throw sample.error;
         if (sample.status !== 0) {
-            fs.writeFileSync(prefix + '.capture.txt', 'Sampler exit ' + sample.status + '\n');
             assert(sample.status === 65 || sample.status === 66, 'Sampler rejected its arguments or stage');
             return undefined; // The worker may have changed modes or exited between snapshots.
         }
@@ -91,8 +87,6 @@ export function bootLogoSampler(executable, at) {
             driver: { ...Object.fromEntries(driverFields.map((name, index) => [name, words[13 + index]])),
                 timerVectorOwned: Boolean(words[18]), videoVectorOwned: Boolean(words[19]) }
         };
-        if (frame.logoExact) fs.writeFileSync(prefix + '.dib.bin', raw);
-        writeJson(prefix + '.json', frame);
         return frame;
     };
 }

@@ -150,12 +150,6 @@ await withEvidence('win9x',RunRoot,async logs=>{
                     call('console-live-snapshot',[pid,screen,'setup-keys','\r']);
                     step++;
                 }
-                const next=path.join(logs,'next.bmp');
-                try {
-                    fs.rmSync(next,{force:true});
-                    call('mouse-tools/surface',[pid,desktop,next]);
-                    fs.renameSync(next,path.join(logs,'setup.bmp'));
-                } catch {}
             }
             assert(!LfnPair,'Guest exited before both receipts');
             assert.equal((await task).exit,0);

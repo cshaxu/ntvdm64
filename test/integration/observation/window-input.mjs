@@ -9,11 +9,11 @@ export function withWindowInput(tools, pid, desktop, report, run) {
     const accepted = new RegExp('^frontend=' + pid + ' thread=\\d+ sink-accepted=1 ');
     return withObserverController(path.join(dir, 'probe.exe'), args, async send => {
         const totals = {commands: 0, records: 0};
-        async function frame(file) {
-            const status = await send('--frame\n', /^frame \d+$/);
-            const exit = Number(status.slice(6));
-            if (exit === 0) fs.renameSync(report + '.frame.txt', file);
-            return exit;
+        async function frame() {
+            const reply = await send('--frame\n', /(?:^|\t)frame \d+$/);
+            const fields = reply.split('\t');
+            const status = Number(fields.pop().slice(6));
+            return {status, text: fields.join('\n') + '\n'};
         }
         await run(async (kind, ...records) => {
             const proof = report + '.input-' + (totals.records + 1) + '.txt';

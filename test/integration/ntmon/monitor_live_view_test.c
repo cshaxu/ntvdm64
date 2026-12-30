@@ -5,14 +5,14 @@
 #undef wmain
 #include <assert.h>
 
-static void capture_bitmap(HANDLE output,const WCHAR *prefix,const WCHAR *suffix)
+static void capture_bitmap(HANDLE output,const char *view)
 {
     CHAR_INFO cells[80*25];
     SMALL_RECT area={0,0,80-1,25-1};
     CONSOLE_SCREEN_BUFFER_INFOEX console={sizeof(console)};
-    BITMAPINFO bitmap={0};BITMAPFILEHEADER file={0};void *pixels=NULL;
-    HDC dc=CreateCompatibleDC(NULL);HBITMAP image;HFONT font;HANDLE target;
-    WCHAR path[1024];DWORD bytes,written;const int width=800,height=500;
+    BITMAPINFO bitmap={0};void *pixels=NULL;
+    HDC dc=CreateCompatibleDC(NULL);HBITMAP image;HFONT font;
+    const int width=800,height=500;
     assert(dc && ReadConsoleOutputW(output,cells,(COORD){80,25},(COORD){0,0},&area));
     assert(GetConsoleScreenBufferInfoEx(output,&console));
     bitmap.bmiHeader.biSize=sizeof(BITMAPINFOHEADER);bitmap.bmiHeader.biWidth=width;
@@ -31,14 +31,17 @@ static void capture_bitmap(HANDLE output,const WCHAR *prefix,const WCHAR *suffix
         SetBkColor(dc,console.ColorTable[(cell->Attributes>>4)&15]);
         assert(ExtTextOutW(dc,rectangle.left,rectangle.top,ETO_OPAQUE|ETO_CLIPPED,&rectangle,&glyph,1,NULL));
     }
-    swprintf_s(path,ARRAYSIZE(path),L"%s-%s.bmp",prefix,suffix);
-    target=CreateFileW(path,GENERIC_WRITE,0,NULL,CREATE_ALWAYS,FILE_ATTRIBUTE_NORMAL,NULL);assert(target!=INVALID_HANDLE_VALUE);
-    bytes=(DWORD)width*height*4;file.bfType=0x4d42;file.bfOffBits=sizeof(file)+sizeof(bitmap.bmiHeader);
-    file.bfSize=file.bfOffBits+bytes;
-    assert(WriteFile(target,&file,sizeof(file),&written,NULL) && written==sizeof(file));
-    assert(WriteFile(target,&bitmap.bmiHeader,sizeof(bitmap.bmiHeader),&written,NULL) && written==sizeof(bitmap.bmiHeader));
-    assert(WriteFile(target,pixels,bytes,&written,NULL) && written==bytes);
-    CloseHandle(target);SelectObject(dc,old_font);SelectObject(dc,old_image);
+    assert(GdiFlush());
+    assert(bitmap.bmiHeader.biSize==40 && bitmap.bmiHeader.biWidth==width &&
+        bitmap.bmiHeader.biHeight==-height && bitmap.bmiHeader.biPlanes==1 &&
+        bitmap.bmiHeader.biBitCount==32 && bitmap.bmiHeader.biCompression==BI_RGB);
+    const DWORD *rgb=pixels;
+    BOOL contrast=FALSE;
+    for(int i=1;i<width*height;i++)
+        if((rgb[i]^rgb[0])&0xffffffu){contrast=TRUE;break;}
+    assert(contrast);
+    printf("view=%s pixels=%dx%d\n",view,width,height);
+    SelectObject(dc,old_font);SelectObject(dc,old_image);
     DeleteObject(font);DeleteObject(image);DeleteDC(dc);
 }
 int wmain(int argc,WCHAR **argv)
@@ -47,7 +50,7 @@ int wmain(int argc,WCHAR **argv)
     HANDLE output;common_protocol_task_trace_node *nodes;
     WORKER_TRACE_NODE *reply=NULL;ULONG coverage=0,total=0;
     ntmon_exe_monitor_trace_row order[COMMON_PROTOCOL_TASK_TRACE_MAX_NODES];uint32_t live=0;
-    if(argc!=3 || !common_base_srv_broker_parse_id(argv[1],wcslen(argv[1]),&common_base_srv_broker_run16_id) || !common_base_srv_broker_run16_id)return 2;
+    if(argc!=2 || !common_base_srv_broker_parse_id(argv[1],wcslen(argv[1]),&common_base_srv_broker_run16_id) || !common_base_srv_broker_run16_id)return 2;
     assert(!ntmon_exe_refresh(&state,&items,&count));
     for(index=0;index<count;++index)if(items[index].key.category==COMMON_PROTOCOL_MANAGEMENT_WORKER &&
         items[index].parent.category==COMMON_PROTOCOL_MANAGEMENT_FRONTEND)break;
@@ -68,7 +71,7 @@ int wmain(int argc,WCHAR **argv)
         NULL,CONSOLE_TEXTMODE_BUFFER,NULL);assert(output!=INVALID_HANDLE_VALUE);
     assert(SetConsoleWindowInfo(output,TRUE,&(SMALL_RECT){0,0,0,0}));
     assert(SetConsoleScreenBufferSize(output,(COORD){80,25}));
-    ntmon_exe_render(output,&state,items,count,NULL,0,0);capture_bitmap(output,argv[2],L"main");
+    ntmon_exe_render(output,&state,items,count,NULL,0,0);capture_bitmap(output,"main");
     assert(ntmon_exe_key_event(&state,items,count,VK_RETURN,0)==NTMON_EXE_SAMPLE_T && state.trace_key.category);
     ntmon_exe_render(output,&state,items,count,reply,total,0);assert(state.trace_count==live);
     {
@@ -85,7 +88,7 @@ int wmain(int argc,WCHAR **argv)
         assert(ReadConsoleOutputCharacterW(output,header,72,(COORD){4,(SHORT)(top+4+shown)},&copied) && copied==72);
         for(unsigned column=0;column<72;++column)assert(header[column]==L' ');
     }
-    capture_bitmap(output,argv[2],L"modal");
+    capture_bitmap(output,"modal");
     assert(ntmon_exe_key_event(&state,items,count,VK_DELETE,0)==NTMON_EXE_STATE_IDLE && !state.confirm_key.category);
     assert(ntmon_exe_key_event(&state,items,count,VK_ESCAPE,0)==NTMON_EXE_SAMPLE_T && !state.trace_key.category);
     CloseHandle(output);MIDL_user_free(reply);MIDL_user_free(items);

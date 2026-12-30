@@ -1,3 +1,4 @@
+import { captureSurface, surfaceHash } from './observation/surface.mjs';
 import { privateDesktop } from '../support/integration-process.mjs';
 import { shortPattern, current } from '../support/output-path.mjs';
 import assert from 'node:assert/strict';
@@ -166,9 +167,9 @@ export async function runPreparedWindowsDesktop({ PackageRoot, InstallRoot, Obse
                         const rows = runtimePackageUsers(observer, stage).split(/\r?\n/).map(line => line.split('\t'));
                         const current = rows.filter(([, image]) => image?.toLowerCase() === frontend);
                         if (current.length === 1) {
-                            const base = path.join(out, Case + '.surface-' + (++surfaceCount));
-                            await runOwned(surface, [current[0][0], 'NTVDMConsoleTest-' + observerPid, base + '.bmp'],
-                                { stdout: base + '.log', timeout: 10000 });
+                            ++surfaceCount;
+                            const frame = await captureSurface(surface, current[0][0], 'NTVDMConsoleTest-' + observerPid);
+                            if (frame.length) console.log(Case, 'surface', surfaceCount, surfaceHash(frame));
                         }
                     }
                     if (!done) await delay(500);

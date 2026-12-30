@@ -1,3 +1,4 @@
+import { matchesSurface } from '../observation/surface.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -13,10 +14,7 @@ const omit=[space,tab,space,tab,space];
 function panels({until,shot,taps,tap,type,input}) {
     return async (name,match,keys,timeout)=>{
         await until(name,async()=>{
-            const frame=await shot(name);
-            if(frame.length!==54+640*480*4) return false;
-            const pixel=(x,y)=>frame.readUInt32LE(54+(640*y+x)*4)&0xffffff;
-            return match(pixel);
+            return matchesSurface(await shot(name), 640, 480, match);
         },timeout);
         if(typeof keys==='string') return type(keys);
         if(typeof keys==='function') return keys(input);

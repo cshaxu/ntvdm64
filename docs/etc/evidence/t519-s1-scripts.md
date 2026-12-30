@@ -181,7 +181,7 @@ f157be230b 下逐目录列出 test/integration 中的 373 个受控脚本文件�
 | [private-desktop-windows.mjs](../../../test/integration/observation/private-desktop-windows.mjs) | 配套 |  |
 | [read-ccpu-paged.mjs](../../../test/integration/observation/read-ccpu-paged.mjs) | 配套 |  |
 | [read-keyboard-observation.mjs](../../../test/integration/observation/read-keyboard-observation.mjs) | 配套 |  |
-| [rgb-png.mjs](../../../test/integration/observation/rgb-png.mjs) | 配套 |  |
+| `rgb-png.mjs`（S20 P11 已移除，现用 [内存画面接口](../../../test/integration/observation/surface.mjs)） | 配套 |  |
 | [runtime-package.mjs](../../../test/integration/observation/runtime-package.mjs) | 配套 | 是 |
 | [stage-package.mjs](../../../test/integration/observation/stage-package.mjs) | 配套 |  |
 | [summarize-frame-codepage-comparison.mjs](../../../test/integration/observation/summarize-frame-codepage-comparison.mjs) | 专项 |  |

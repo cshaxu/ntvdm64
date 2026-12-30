@@ -1,10 +1,10 @@
+import { withSurface } from '../observation/surface.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { repo, runOwned } from '../../support/fixture-process.mjs';
 import { execFileSync } from '../../support/integration-process.mjs';
-import { withObserverController } from '../observation/test-input-event.mjs';
 import { windowRecords, withWindowInput } from '../observation/window-input.mjs';
 
 const stroke = (scan,key,flags=0) => [scan,key,1,flags,scan,key,0,flags];
@@ -32,7 +32,6 @@ export async function observeWin3({observer,frontendPid,getDesktop,done,phase,lo
     const name = leaf => path.join(logs,leaf);
     const consoleTool = path.join(repo, 'assets/test/host/console-live-snapshot.exe');
     const text = name(phase+'.txt.screen');
-    const surface = name(phase+'.frame.bmp');
     let pid;
     async function until(label,condition,limit=30000) {
         const stop = performance.now()+limit;
@@ -63,7 +62,7 @@ export async function observeWin3({observer,frontendPid,getDesktop,done,phase,lo
     const desktop=getDesktop();
     const camera=path.join(bin,'mouse-tools','surface.exe');
     await withWindowInput(bin,pid,desktop,name(phase+'-events'),(submit,readFrame)=>
-        withObserverController(camera,[pid,desktop,surface,'--batch'],async capture=>{
+        withSurface(camera,pid,desktop,async shot=>{
             const input=windowRecords(submit);
             async function selectWindow(matches) {
                 const tools = path.join(bin, 'mouse-tools');
@@ -75,16 +74,10 @@ export async function observeWin3({observer,frontendPid,getDesktop,done,phase,lo
                         { capture, timeout: 10000 });
                     assert.equal(key.exit, 0, capture.stdout + capture.stderr);
                 }
-                const frame = name('windowed-prompt.txt');
-                await until('windowed DOS screen', async () => await readFrame(frame) === 0 &&
-                    matches(fs.readFileSync(frame, 'latin1')));
-            }
-            async function shot() {
-                await capture('S','done');
-                if(!fs.existsSync(surface)) return Buffer.alloc(0);
-                const pixels=fs.readFileSync(surface);
-                fs.unlinkSync(surface);
-                return pixels;
+                await until('windowed DOS screen', async () => {
+                    const {status,text}=await readFrame();
+                    return status===0 && matches(text);
+                });
             }
             try {
                 await action({until,send,command,screen:consoleOp,shot,input,selectWindow,...keyboard(input)});
@@ -95,7 +88,7 @@ export async function observeWin3({observer,frontendPid,getDesktop,done,phase,lo
                 },readFrame);
             } catch(error) {
                 if(!done()) {
-                    try { fs.writeFileSync(name('failure.bmp'),await shot()); consoleOp('viewport'); } catch {}
+                    try { consoleOp('viewport'); } catch {}
                 }
                 throw error;
             }

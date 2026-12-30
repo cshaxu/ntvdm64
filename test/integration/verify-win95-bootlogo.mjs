@@ -132,8 +132,8 @@ async function observe(stage, binary) {
             const processes = runtimePackageUsers(observer, stage).split(/\r?\n/).map(line => line.split('\t'));
             const candidates = processes.filter(([, image]) => image?.toLowerCase() === worker.toLowerCase());
             if (candidates.length === 1) {
-                const prefix = at('frame-' + String(samples++).padStart(3, '0'));
-                const frame = sampler(candidates[0][0], worker, prefix);
+                samples++;
+                const frame = sampler(candidates[0][0], worker);
                 if (frame) assess(frame);
             }
             if (!done) await Promise.race([pending, delay(Math.max(0, 500 - (Date.now() - started)), null, { ref: false })]);

@@ -22,19 +22,21 @@ static int probe(HDESK desktop,int argc,char **argv){
     BOOL click=argc==8 && !strcmp(argv[4],"--click");
     BOOL frame=argc==5 && !strcmp(argv[3],"--frame");
     if(argc!=8 && !keyboard && !mouse && !console_key && !frame)return 64;
-    report=fopen(argv[argc-1],"w");if(!report)return 66;
+    report=frame?stdout:fopen(argv[argc-1],"w");if(!report)return 66;
     window=NULL;
     if(!EnumDesktopWindows(desktop,find,0) && !window && !console_key){
+        if(frame)return 68;
         fprintf(report,"enum-desktop-error=%lu\n",GetLastError());
         fclose(report);return 68;
     }
     if(!window && !console_key){
+        if(frame)return 71;
         fprintf(report,"frontend=%lu awaiting-window=1\n",wanted);
         fclose(report);return 71;
     }
     thread=window?GetWindowThreadProcessId(window,&pid):0;pid=wanted;
     target=OpenProcess(SYNCHRONIZE|PROCESS_QUERY_LIMITED_INFORMATION|(frame?PROCESS_VM_READ:0),FALSE,pid);
-    if(!target){fclose(report);return 69;}
+    if(!target){if(!frame)fclose(report);return 69;}
     if(console_key){
         INPUT_RECORD input={0};DWORD written;HANDLE con;
         FreeConsole();
@@ -54,19 +56,19 @@ static int probe(HDESK desktop,int argc,char **argv){
     if(frame){
         observed_window_frame sample;
         if(observer_window_frame_read(target,window,&sample)){
-            if(sample.frame.graphics){fprintf(report,"graphics %u %u\n",sample.graphics.width,sample.graphics.height);result=0;}
+            if(sample.frame.graphics){fprintf(report,"graphics %u %u\t",sample.graphics.width,sample.graphics.height);result=0;}
             else if(sample.text.text_columns<=1024 && sample.text.text_rows<=1024 && sample.text.stride<=1024 && sample.text.stride>=sample.text.text_columns){
                 SIZE_T count=(SIZE_T)sample.text.stride*sample.text.text_rows;
                 kvm_types_text_cell *cells=malloc(count*sizeof(*cells));
                 if(cells && count<=sample.text.capacity && observer_read_bytes(target,sample.text.cells,cells,count*sizeof(*cells))){
-                    fprintf(report,"text %u %u\n",sample.text.text_columns,sample.text.text_rows);
+                    fprintf(report,"text %u %u\t",sample.text.text_columns,sample.text.text_rows);
                     for(unsigned y=0;y<sample.text.text_rows;y++){for(unsigned x=0;x<sample.text.text_columns;x++){
                         unsigned c=observer_ascii(cells[y*sample.text.stride+x]);fputc(c>=32 && c<127?c:'.',report);
-                    }fputc('\n',report);}result=0;
+                    }fputc('\t',report);}result=0;
                 }free(cells);
             }
         }
-        CloseHandle(target);fclose(report);return result;
+        CloseHandle(target);return result;
     }
     dll=LoadLibraryA(argv[3]);if(!dll){CloseHandle(target);fclose(report);return 70;}
     proc=(HOOKPROC)GetProcAddress(dll,"MouseInputHook");
@@ -108,9 +110,9 @@ static int batch(HDESK desktop,char **argv){
         char *next=NULL;
         if(!strchr(line,'\n'))return 64;
         if(!strcmp(line,"--frame\n")){
-            if(_snprintf_s(proof,sizeof(proof),_TRUNCATE,"%s.frame.txt",argv[5])<0)return 66;
-            char *sample[]={argv[0],argv[1],argv[2],"--frame",proof};
-            printf("frame %d\n",probe(desktop,5,sample));
+            char *sample[]={argv[0],argv[1],argv[2],"--frame",NULL};
+            int status=probe(desktop,5,sample);
+            printf("frame %d\n",status);
             fflush(stdout);
             continue;
         }

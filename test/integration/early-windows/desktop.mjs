@@ -5,7 +5,7 @@ import path from 'node:path';
 import { execFileSync } from '../../support/integration-process.mjs';
 import { setTimeout as delay } from 'node:timers/promises';
 import { fixtureOptions, freshEvidence, hashFile, repo } from '../../support/fixture-process.mjs';
-import { withObserverController } from '../observation/test-input-event.mjs';
+import { withSurface } from '../observation/surface.mjs';
 import { installEarlyWindows, runScript } from './install.mjs';
 import { withWindowInput } from '../observation/window-input.mjs';
 import { exerciseExecutive } from './executive.mjs';
@@ -64,7 +64,6 @@ function verifyExit({receipt,receipt64,marker,config},report,deny,start,readyMs,
 
 async function exercise(frontendPid,bin,deny,profile) {
     const report=path.join(logs,deny?'deny':'allow');
-    const frame=report+'.frame.bmp';
     const stop=new AbortController();
     const start=Date.now();
     let pid,desktop,readyMs,done=false;
@@ -94,22 +93,16 @@ async function exercise(frontendPid,bin,deny,profile) {
         probes.surface++;
         probes.probe++;
         const {commands,records}=await withWindowInput(tools,pid,desktop,report,input=>
-            withObserverController(path.join(tools,'mouse-tools/surface.exe'),[pid,desktop,frame,'--batch'],async capture=>{
-                readyMs=await exerciseExecutive({...profile,early:Version==='101',report,frame,capture,input,until,start,deny});
+            withSurface(path.join(tools,'mouse-tools/surface.exe'),pid,desktop,async capture=>{
+                readyMs=await exerciseExecutive({...profile,early:Version==='101',report,capture,input,until,start,deny});
             }));
         probes.inputCommands+=commands;
         await until('NE exit probe missing',()=>fs.existsSync(profile.marker));
         assert.equal((await task).exit,0);
         verifyExit(profile,report,deny,start,readyMs,records);
-    } catch(error) {
-        if(pid && pid!=='0' && desktop && !done) {
-            try { execFileSync(path.join(tools,'mouse-tools/surface.exe'),[pid,desktop,report+'.failure.bmp'],{timeout:5000}); } catch {}
-        }
-        throw error;
     } finally {
         if(!done) stop.abort();
         await settled;
-        fs.rmSync(frame,{force:true});
     }
 }
 

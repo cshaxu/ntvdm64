@@ -34,42 +34,49 @@ async function withTestEvents(observer, suffixes, run) {
 }
 
 export async function withObserverController(observer, args, run, requireSuccess = () => true, readyTimeout = 5000) {
+    return withObserverProcess(observer, args, async (child, completion) => {
+        const output = createInterface({ input: child.stdout });
+        const waitLine = async (expected, timeout) => {
+            const result = await Promise.race([
+                once(output, 'line', { signal: AbortSignal.timeout(timeout) }).then(([line]) => ({ line })),
+                completion
+            ]);
+            if (result.error) throw result.error;
+            if (expected instanceof RegExp) {
+                assert.match(result.line, expected);
+                return result.line;
+            }
+            assert.equal(result.line, expected, args[0] + ' did not confirm ' + expected);
+        };
+        try {
+            await waitLine('ready', readyTimeout);
+            return await run((command, expected, timeout = 5000) => {
+                const result = waitLine(expected, timeout);
+                child.stdin.write(command);
+                return result;
+            });
+        } finally { output.close(); }
+    }, requireSuccess);
+}
+
+export async function withObserverProcess(observer, args, run, requireSuccess = () => true) {
     const child = spawn(observer, args, {
         // Inherit the suite's diagnostic stream instead of allocating
         // another hidden Console for a controller with three private handles.
         stdio: ['pipe', 'pipe', 2]
     });
-    const output = createInterface({ input: child.stdout });
     const completion = once(child, 'close').then(([exit]) => ({ exit }), error => ({ error }));
     child.stdin.on('error', () => {
         // An early controller exit is reported through the line or completion check.
     });
-    const waitLine = async (expected, timeout) => {
-        const result = await Promise.race([
-            once(output, 'line', { signal: AbortSignal.timeout(timeout) }).then(([line]) => ({ line })),
-            completion
-        ]);
-        if (result.error) throw result.error;
-        if (expected instanceof RegExp) {
-            assert.match(result.line, expected);
-            return result.line;
-        }
-        assert.equal(result.line, expected, args[0] + ' did not confirm ' + expected);
-    };
     let failed = false;
     try {
-        await waitLine('ready', readyTimeout);
-        return await run((command, expected, timeout = 5000) => {
-            const result = waitLine(expected, timeout);
-            child.stdin.write(command);
-            return result;
-        });
+        return await run(child, completion);
     } catch (error) {
         failed = true;
         throw error;
     } finally {
         child.stdin.end();
-        output.close();
         // EOF ends the controller even when the test aborts before release.
         const timer = new AbortController();
         const done = await Promise.race([completion, delay(5000, null, { signal: timer.signal })]);

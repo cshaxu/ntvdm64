@@ -13,6 +13,7 @@ import { repo } from './fixture-process.mjs';
 import { ctestPlan, reconcileCTest, reuseSourceProof, shareSourceChecks,
     sourceProofInputs } from './unit/ctest-plan.mjs';
 
+import { readSurface, surfaceHash, matchesSurface } from '../integration/observation/surface.mjs';
 import { verifyWindowedText } from '../integration/ntvdm64-386/windowed-editor-frame.mjs';
 import {compareStartup, verifyStartup} from '../integration/audio-output/startup-levels.mjs';
 
@@ -21,8 +22,12 @@ test('integration scripts launch helpers only through isolated test support', ()
     const scripts = fs.readdirSync(root, { recursive: true });
     const dispatcher = '../../tools/audit/Invoke-ProductVerification.mjs';
     for (const file of [...scripts, dispatcher, '../support/fixture-process.mjs']) {
-        if (!/\.[cm]?js$/i.test(file)) continue;
+        if (!/\.(?:[ch]|[cm]?js)$/i.test(file)) continue;
         const source = fs.readFileSync(path.join(root, file), 'utf8');
+        // LOGO.BMP is an explicit WINLOGO conversion output, never a screenshot.
+        const code = file.replaceAll('\\','/') === 'dos/tools.mjs' ? source.replace("'LOGO.BMP'", '') : source;
+        assert.doesNotMatch(code, /\.(?:bmp\b|png\b|ppm\b|dib\.bin|cells['"]|cells\x60)|frames\.json|pixels\.bin['"]\s*,\s*(?:actual|frame)/i, file);
+        if (!/\.[cm]?js$/i.test(file)) continue;
         const owner = file.split(path.sep)[0];
         for (const [, specifier] of source.matchAll(/(?:from\s+|import\s*\(?\s*)['"](\.[^'"]+)['"]/g)) {
             const target = path.relative(root, path.resolve(root, path.dirname(file), specifier)).split(path.sep)[0];
@@ -327,6 +332,9 @@ test('windowed editor requires moved text, three equal glyphs and an intact DOS 
     const frame=(text,rule='solid',width=8)=>{
         const b=Buffer.alloc(54+160*80*4);
         b.write('BM');
+        b.writeUInt32LE(b.length,2);
+        b.writeUInt32LE(40,14);
+        b.writeUInt16LE(1,26);
         b.writeUInt32LE(54,10);
         b.writeInt32LE(160,18);
         b.writeInt32LE(-80,22);
@@ -559,4 +567,31 @@ test('a waiting wide request cannot be starved by repeated backfill', async () =
     await runGatePlan([task('owner', 2), task('wide', 3), task('first', 1),
         task('second', 1), task('third', 1)]);
     assert.deepEqual(order, ['owner', 'first', 'wide', 'second', 'third']);
+});
+
+test('surface pipe preserves fragmented frames, crops and unavailable windows', async () => {
+    const frame = Buffer.alloc(62);
+    frame.write('BM');
+    frame.writeUInt32LE(frame.length, 2);
+    frame.writeUInt32LE(54, 10);
+    frame.writeUInt32LE(40, 14);
+    frame.writeInt32LE(2, 18);
+    frame.writeInt32LE(-1, 22);
+    frame.writeUInt16LE(1, 26);
+    frame.writeUInt16LE(32, 28);
+    frame.writeUInt32LE(0x001a0a0d, 58);
+    const record = Buffer.concat([Buffer.from([62,0,0,0]), frame]);
+    const stream = (...chunks) => chunks.values();
+    const input = stream(record.subarray(0,1), record.subarray(1,11), record.subarray(11), Buffer.alloc(4));
+    const image = await readSurface(input);
+    assert.deepEqual(image, frame);
+    assert(matchesSurface(image, 2, 1, rgb => rgb(1, 0) === 0x1a0a0d));
+    assert.equal(surfaceHash(image, '1,0,2,1'), surfaceHash(frame.subarray(58)));
+    assert.throws(() => surfaceHash(image, '0,0,3,1'));
+    assert.equal((await readSurface(input)).length, 0);
+    await assert.rejects(readSurface(stream(record.subarray(0, 8))), /Truncated/);
+    await assert.rejects(readSurface(stream(Buffer.concat([record, Buffer.alloc(1)]))), /Oversized/);
+    await assert.rejects(readSurface(stream(Buffer.alloc(4, 255))));
+    record.writeInt32LE(1, 26);
+    await assert.rejects(readSurface(stream(record)), /extent/);
 });

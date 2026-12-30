@@ -2169,31 +2169,27 @@ static BOOL observer_menu_matches(const observed_window_frame *frame,const lib_u
 }
 
 /* Capture the actual pinned Window graphics frame, never a parked Console. */
-static BOOL observer_capture_window_frame(const char *prefix,const char *suffix,const BOOL *menu_hidden,unsigned *stable)
+static BOOL observer_capture_window_frame(const BOOL *menu_hidden,unsigned *stable)
 {
     HWND window=find_scripted_window(); DWORD pid=0; HANDLE process=NULL;
     observed_window_frame first,second; lib_u32 *pixels=NULL,*verify;
-    SIZE_T bytes; FILE *out=NULL; char path[MAX_PATH]; BOOL ok=FALSE; BYTE *rgb;
+    SIZE_T bytes; BOOL ok=FALSE;
     if(!window || !IsWindowVisible(window))return FALSE;
     GetWindowThreadProcessId(window,&pid);
     if(pid!=scripted_window_frontend || !(process=OpenProcess(PROCESS_VM_READ|SYNCHRONIZE,FALSE,pid)))return FALSE;
     if(!observer_window_frame_read(process,window,&first))goto done;
     if(first.frame.text) {
-        kvm_types_text_cell *cells=NULL,*check; lib_size text_bytes; BOOL captured=FALSE;
+        kvm_types_text_cell *cells=NULL,*check; lib_size text_bytes;
         if(menu_hidden)goto done;
         if(kvm_base_frame_extent(first.text.text_columns,first.text.text_rows,first.text.stride,
             sizeof(*cells),&text_bytes)!=LIB_STATUS_OK || text_bytes>64u*1024u*1024u ||
             first.text.capacity<text_bytes/sizeof(*cells) || !(cells=malloc(text_bytes*2)))goto done;
         check=(kvm_types_text_cell *)((BYTE *)cells+text_bytes);
-        if(observer_read_bytes(process,first.text.cells,cells,text_bytes) &&
+        ok=!menu_hidden && observer_read_bytes(process,first.text.cells,cells,text_bytes) &&
             observer_read_bytes(process,first.text.cells,check,text_bytes) && !memcmp(cells,check,text_bytes) &&
-            observer_window_frame_read(process,window,&second) && !memcmp(&first,&second,sizeof(first)) &&
-            snprintf(path,sizeof(path),"%s.%s.cells",prefix,suffix)>0 && (out=fopen(path,"wb"))) {
-            captured=fwrite(cells,1,text_bytes,out)==text_bytes;
-            if(fclose(out)!=0)captured=FALSE;
-            out=NULL;
-        }
-        free(cells);ok=captured;goto done;
+            observer_window_frame_read(process,window,&second) && !memcmp(&first,&second,sizeof(first));
+        free(cells);
+        goto done;
     }
     if(!first.frame.graphics ||
         !first.graphics.width || !first.graphics.height ||
@@ -2209,28 +2205,14 @@ static BOOL observer_capture_window_frame(const char *prefix,const char *suffix,
         memcmp(&first,&second,sizeof(first)))goto done;
     if(stable)++*stable;
     if(menu_hidden && !observer_menu_matches(&first,pixels,*menu_hidden))goto done;
-    if(snprintf(path,sizeof(path),"%s.%s.ppm",prefix,suffix)<0 || !(out=fopen(path,"wb")))goto done;
-    fprintf(out,"P6\n%u %u\n255\n",first.graphics.width,first.graphics.height);
-    /* The comparison buffer is no longer needed. Pack the RGB payload there. */
-    rgb=(BYTE *)verify;
-    for(lib_u32 y=0;y<first.graphics.height;++y)for(lib_u32 x=0;x<first.graphics.width;++x) {
-        lib_u32 c=pixels[(SIZE_T)y*first.graphics.stride+x];
-        *rgb++=(BYTE)(c>>16);*rgb++=(BYTE)(c>>8);*rgb++=(BYTE)c;
-    }
-    ok=fwrite(verify,(SIZE_T)(rgb-(BYTE *)verify),1,out)==1 && !ferror(out);
+    ok=TRUE;
 done:
-    if(out && fclose(out)!=0)ok=FALSE;
     free(pixels);CloseHandle(process);return ok;
-}
-
-static BOOL observer_capture_window_graphics(const char *prefix,const char *suffix)
-{
-    return observer_capture_window_frame(prefix,suffix,NULL,NULL);
 }
 
 /* Opt-in graphics startup witness on the observer's private desktop. Reuse
  * frame capture and scoped key delivery; never activate the user's desktop. */
-static BOOL observer_graphics_escape_witness(const char *launcher,const char *report,FILE *record)
+static BOOL observer_graphics_escape_witness(const char *launcher,FILE *record)
 {
     char desktop[96],image[MAX_PATH],expected[MAX_PATH],*slash;
     DWORD needed,pid=0,length=sizeof(image); HANDLE process;
@@ -2267,7 +2249,7 @@ static BOOL observer_graphics_escape_witness(const char *launcher,const char *re
         deadline=GetTickCount64()+(phase ? 2500 : 2000);
         do {
             ++attempts;
-            ok=observer_capture_window_frame(report,suffixes[phase],&hidden,&stable);
+            ok=observer_capture_window_frame(&hidden,&stable);
             if(!ok)Sleep(25);
         }while(!ok && GetTickCount64()<deadline);
         fprintf(record,"%s attempts=%u stable=%u matched=%d\n",suffixes[phase],attempts,stable,ok);
@@ -4622,10 +4604,10 @@ managed_close_done: ;
                     while(GetFileAttributesA(stage)==INVALID_FILE_ATTRIBUTES && GetTickCount64()<deadline)
                         Sleep(25);
                     if(GetFileAttributesA(stage)!=INVALID_FILE_ATTRIBUTES) {
-                        (void)observer_capture_window_graphics(argv[3],"mouse-before");
+                        (void)observer_capture_window_frame(NULL,NULL);
                         scripted_console_input_delivered=window_mouse_probe(argv[1],argv[3],FALSE);
                         Sleep(500);
-                        (void)observer_capture_window_graphics(argv[3],"mouse-after");
+                        (void)observer_capture_window_frame(NULL,NULL);
                         if(scripted_console_input_delivered &&
                            GetEnvironmentVariableA("MVDM_OBSERVER_MOUSE_FRAME_UPDATE",NULL,0)) {
                             INPUT_RECORD keys[2]={0};
@@ -4653,7 +4635,7 @@ managed_close_done: ;
                             keys[1]=keys[0];keys[1].Event.KeyEvent.bKeyDown=FALSE;
                             scripted_console_input_delivered=write_window_key_records(keys,2);
                             Sleep(1000);
-                            (void)observer_capture_window_graphics(argv[3],"mouse-update");
+                            (void)observer_capture_window_frame(NULL,NULL);
                         }
                     } else scripted_console_input_delivered=FALSE;
                 }
@@ -4824,7 +4806,7 @@ managed_close_done: ;
             char witness[MAX_PATH];FILE *record;
             snprintf(witness,sizeof(witness),"%s.graphics-witness.txt",argv[3]);
             if((record=fopen(witness,"w"))!=NULL) {
-                BOOL ok=observer_graphics_escape_witness(argv[1],argv[3],record);
+                BOOL ok=observer_graphics_escape_witness(argv[1],record);
                 fprintf(record,"capture-and-input=%s\n",ok ? "pass" : "fail");fclose(record);
             }
         }

@@ -40,32 +40,6 @@ static BOOL CALLBACK find_mine(HWND w, LPARAM unused)
     if (GetClientRect(w, &r) && r.right > 100 && r.bottom > 100) mine = w;
     return TRUE;
 }
-static DWORD region_hash_detail(HWND w, int left, int top, int width, int height, BOOL *pattern)
-{
-    HDC src = GetDC(w), dc;
-    HBITMAP bitmap; HGDIOBJ old; DWORD *pixels = NULL;
-    BITMAPINFO info = {0}; DWORD hash = 2166136261u; int i;
-    if (pattern) *pattern = FALSE;
-    if (!src) return 0;
-    info.bmiHeader.biSize = sizeof(BITMAPINFOHEADER);
-    info.bmiHeader.biWidth = width; info.bmiHeader.biHeight = -height;
-    info.bmiHeader.biPlanes = 1; info.bmiHeader.biBitCount = 32;
-    dc = CreateCompatibleDC(src);
-    bitmap = CreateDIBSection(src, &info, DIB_RGB_COLORS, (void **)&pixels, NULL, 0);
-    if (!dc || !bitmap) { if (bitmap) DeleteObject(bitmap); if (dc) DeleteDC(dc); ReleaseDC(w,src); return 0; }
-    old = SelectObject(dc, bitmap);
-    if (!BitBlt(dc, 0, 0, width, height, src, left, top, SRCCOPY)) hash = 0;
-    else { GdiFlush(); for (i=0; i<width*height; ++i) {
-        hash = (hash ^ (pixels[i]&0xffffffu))*16777619u;
-        if (pattern && (pixels[i]&0xffffffu)!=(pixels[0]&0xffffffu)) *pattern=TRUE;
-    } }
-    SelectObject(dc, old); DeleteObject(bitmap); DeleteDC(dc); ReleaseDC(w, src);
-    return hash;
-}
-static DWORD region_hash(HWND w, int left, int top, int width, int height)
-{
-    return region_hash_detail(w,left,top,width,height,NULL);
-}
 static BOOL wait_board(HANDLE process, DWORD *cell, DWORD *counter)
 {
     ULONGLONG start=GetTickCount64(); DWORD previous_cell=0, previous_counter=0;

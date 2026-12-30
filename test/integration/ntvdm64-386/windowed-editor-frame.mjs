@@ -1,3 +1,4 @@
+import { raster as surface } from '../observation/surface.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -16,12 +17,9 @@ export function guardProgramGroups(dest) {
     }
 }
 
-function raster(file) {
-    const b=Buffer.isBuffer(file)?file:fs.readFileSync(file);
-    const start=b.readUInt32LE(10), width=b.readInt32LE(18), height=-b.readInt32LE(22);
-    assert(b.toString('ascii',0,2)==='BM'&&b.readUInt16LE(28)===32&&width>0&&height>0&&
-        start+4*width*height<=b.length,'Expected a top-down NTCON BGRA surface');
-    return {width,height,ink(x,y){return b[start+(x+y*width)*4+1]>100?'#':'.';}};
+function raster(frame) {
+    const { width, height, pixels } = surface(frame);
+    return { width, height, ink(x,y) { return pixels[(x+y*width)*4+1]>100?'#':'.'; } };
 }
 
 // Match the CP437 rule in both frames. A bright menu strip also spans

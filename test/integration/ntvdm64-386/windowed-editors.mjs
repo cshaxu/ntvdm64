@@ -1,3 +1,4 @@
+import { captureSurface, withSurface } from '../observation/surface.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -117,7 +118,6 @@ async function bootEditors(profile,stage,binary) {
     function collect() {
         writeJson(out('boot.json'),inputs);
         if(disk.controller && disk.frames) {
-            for(const [i,frame] of disk.frames.entries()) fs.writeFileSync(out('frame-'+i+'.bmp'),frame.file);
             writeJson(out('input-timings.json'),disk.inputTimings);
         }
         if(mciAudio)for(const file of ['MCI.BIN','MMCI.BIN','MIDIDEV.BIN','MIDIACK.BIN']){
@@ -130,14 +130,15 @@ async function bootEditors(profile,stage,binary) {
     }
 }
 
-async function checkFrame(frames,buttons,dx,dy,paintTimeout,capture,log,win3) {
+async function checkFrame(frames,buttons,dx,dy,paintTimeout,capture,win3) {
     if(win3 && buttons===0x3002)
         assert(dy-frames[0].y>=32,'Editor documents must occupy distinct scan lines');
     assert.equal(buttons,0x3000+frames.length,'Out-of-order display checkpoint');
     const label=['native-before','native-after','dos-before','dos-after'][frames.length];
     const kind=frames.length<2?'native':'dos';
     frames.push(await paintedFrame(kind,label,dx,dy,paintTimeout,capture,win3,buttons&1 ? frames.at(-1) : null));
-    if(!win3)writeJson(log('frames.json'),frames);
+    // Once verified, retain only the pair's coordinates and match.
+    if (buttons & 1) { delete frames.at(-1).file; delete frames.at(-2).file; }
 }
 
 async function paintedFrame(kind,label,dx,dy,paintTimeout,capture,win3,before) {
@@ -230,16 +231,15 @@ async function play(disk,{observe,safePowerOff}) {
     let sequence=0;
     const frames=[], roundtrips=[];
     async function snapshot(label, switching=false) {
-        const image=log(label+'.bmp');
-        const shot=await runOwned(path.join(frontendRoot,'surface.exe'),[frontend,desktop(),image],
-            {stdout:log(label+'.log'),timeout:10000});
-        if(switching&&shot.exit===1)return; // NTCON can have no window during the mode change.
-        assert.equal(shot.exit,0,'Cannot capture windowed editor: '+label);
-        return image;
+        const frame=await captureSurface(path.join(frontendRoot,'surface.exe'),frontend,desktop());
+        if(switching && !frame.length)return;
+        assert(frame.length,'Cannot capture windowed editor: '+label);
+        return frame;
     }
     let frontend, last=performance.now(), stalled=false;
     const inputTimings=[];
-    if(observe)Object.assign(disk,{frames,roundtrips,inputTimings});
+    disk.frames=frames;
+    if(observe)Object.assign(disk,{roundtrips,inputTimings});
     const desktop=()=>'NTVDMConsoleTest-'+observerPid;
     function findFrontend() {
         const target=path.join(binary,'ntcon.exe').toLowerCase();
@@ -290,9 +290,18 @@ async function play(disk,{observe,safePowerOff}) {
                     frontend=findFrontend();
                     assert(frontend,'Missing editor frontend');
                     let outcome;
-                    await withWindowInput(path.dirname(frontendRoot),frontend,desktop(),log('editor'),async submit=>{
-                        outcome=await dispatch(windowRecords(submit));
-                    });
+                    const bound = frontend;
+                    await withWindowInput(path.dirname(frontendRoot),bound,desktop(),log('editor'),(submit,readText) =>
+                        withSurface(path.join(frontendRoot,'surface.exe'),bound,desktop(),async shot => {
+                            outcome=await dispatch(windowRecords(submit),async (label,switching)=>{
+                                assert.equal(frontend,bound,'Editor frontend changed');
+                                const image=await shot();
+                                if(!image.length && switching)return;
+                                assert(image.length,'Cannot capture windowed editor: '+label);
+                                return image;
+                            },readText);
+                        }));
+
                     return outcome;
                 }
                 const received=performance.now();
@@ -316,7 +325,7 @@ async function play(disk,{observe,safePowerOff}) {
                     assert.equal(roundtrips.length,native?0:1);
                     await paintedFrame(native?'native':'dos',native?'first-a':'return-b',dx,dy,disk.paintTimeout,captureFrame,true);
                 }else if(buttons>=0x3000&&buttons<=0x3003){
-                    await checkFrame(frames,buttons,dx,dy,disk.paintTimeout,captureFrame,log,!!observe);
+                    await checkFrame(frames,buttons,dx,dy,disk.paintTimeout,captureFrame,!!observe);
                 } else if(buttons&0x4000){
                     const keys=keyEdges(request,batch,dx,dy,buttons);
                     await send('--key',...keys);
@@ -345,9 +354,9 @@ async function play(disk,{observe,safePowerOff}) {
                 stalled=false;
             } else if(safePowerOff&&frontend&&fs.existsSync(patch('EXITRET.BIN'))){
                 // ExitWindows switches modes before displaying the installed safe-to-switch-off image.
-                for(const ext of ['log','bmp'])fs.rmSync(log('power-off.'+ext),{force:true});
                 const image=await capture('power-off',true);
                 if(image&&safePowerOff(image)){
+                    disk.powerOffAt=Date.now();
                     findFrontend();
                     if(mciAudio)await mci;
                     return {audioError:await audio};
@@ -416,7 +425,6 @@ function verify({patch,executable=patch,log,out,version,mouseCount,controller,fr
         assert(Math.abs(bytes.readInt16LE(8)-bytes.readInt16LE(12))<=3 &&
             Math.abs(bytes.readInt16LE(10)-bytes.readInt16LE(14))<=4,'Mouse missed editor target: '+name);
     }
-    frames??=JSON.parse(read(log('frames.json')));
     roundtrips??=JSON.parse(read(log('fullscreen.json')));
     assert.equal(frames.length,4,'Missing windowed editor snapshots');
     assert.equal(roundtrips.length,version==='30'?2:1,'Missing DOS editor fullscreen round trips');

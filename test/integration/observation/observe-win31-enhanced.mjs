@@ -1,38 +1,16 @@
+import { captureSurface, surfaceHash } from './surface.mjs';
 import { privateDesktop } from '../../support/integration-process.mjs';
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { performance } from 'node:perf_hooks';
 import { setTimeout as delay } from 'node:timers/promises';
 import { pathToFileURL } from 'node:url';
-import { fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
+import { fixtureOptions, freshEvidence, repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
 import { pinTestProcess, stageProcessRows, testProcessDescendants } from './pinned-test-process.mjs';
 import { buildWindowInspector, readPrivateDesktopWindows } from './private-desktop-windows.mjs';
 import { saveRuntimeManifest, withPhysicalRuntimeStage } from './runtime-package.mjs';
 import { bindPagedMap, buildPagedSnapshot, capturePagedSnapshot } from './read-ccpu-paged.mjs';
-
-export function surfaceHash(file, region) {
-    if (!region) return hashFile(file);
-    const parts = region.split(',');
-    assert(parts.length === 4 && parts.every(part => /^\s*\d+\s*$/.test(part)),
-        'Desktop rectangle requires left,top,right,bottom');
-    const [left, top, right, bottom] = parts.map(Number);
-    const bmp = fs.readFileSync(file);
-    assert(bmp.length >= 54 && bmp.toString('ascii', 0, 2) === 'BM' &&
-        bmp.readUInt32LE(14) >= 40 && bmp.readUInt16LE(26) === 1 &&
-        bmp.readUInt16LE(28) === 32 && bmp.readUInt32LE(30) === 0, 'Readiness requires uncompressed 32-bit BMP');
-    const offset = bmp.readUInt32LE(10);
-    const width = bmp.readInt32LE(18), height = -bmp.readInt32LE(22);
-    assert(offset >= 54 && width > 0 && height > 0 && left < right && top < bottom && right <= width && bottom <= height &&
-        width * height <= (bmp.length - offset) / 4, 'Invalid top-down BMP/crop extent');
-    const hash = createHash('sha256');
-    for (let y = top; y < bottom; y++) {
-        const row = offset + y * width * 4;
-        hash.update(bmp.subarray(row + left * 4, row + right * 4));
-    }
-    return hash.digest('hex').toUpperCase();
-}
 
 function readOptions(argv) {
     const switches = ['IgnoreDeniedDiskWarning', 'IgnoreIllegalOpcodeWarning', 'QuiescedGuestSnapshot',
@@ -146,28 +124,25 @@ export async function observeWin31Enhanced(options) {
             if (required) assert.equal(result.exit, 0, 'Probe failed: ' + evidence);
             return result.exit === 0;
         }
-        function capture(pid, desktop, name, evidence) {
-            return probe(surface, [pid, desktop, name], evidence);
-        }
         async function sendMouse(pid, desktop, initial) {
             const input = [['corner', 1000, 1000, 0], ['file', -552, -400, 0], ['down', 0, 0, 1], ['up', 0, 0, 0]];
             if (MouseExitSequence) input.push(['exit-move', 25, 159, 0], ['exit-down', 0, 0, 1], ['exit-up', 0, 0, 0]);
-            let previous = hashFile(initial);
+            let previous = surfaceHash(initial);
             for (const [name, dx, dy, buttons] of input) {
                 await probe(path.join(mouseProbe, 'probe.exe'),
                     [pid, desktop, path.join(mouseProbe, 'mouse-hook.dll'), dx, dy, buttons, at('mouse-' + name + '.txt')],
                     at('mouse-' + name + '.log'), true);
                 const deadline = performance.now() + 3000;
-                let attempt = 0, image, changed = false;
+                let changed = false;
                 do {
-                    image = at('mouse-' + name + '-' + attempt++ + '.bmp');
-                    if (await capture(pid, desktop, image, image + '.txt') && fs.existsSync(image)) {
-                        const fresh = hashFile(image);
+                    const image = await captureSurface(surface, pid, desktop);
+                    if (image.length) {
+                        const fresh = surfaceHash(image);
                         if (fresh !== previous) { previous = fresh; changed = true; break; }
                     }
                     await delay(50);
                 } while (performance.now() < deadline);
-                log('mouse-observations.txt', name + ' fresh-pixels=' + changed + ' capture=' + image);
+                log('mouse-observations.txt', name + ' fresh-pixels=' + changed);
             }
             if (MouseExitSequence) console.log('Exit sequence posted; waiting for the exact guest dialog: ' + desktop);
         }
@@ -178,8 +153,8 @@ export async function observeWin31Enhanced(options) {
             const workers = active.filter(pin => pin.image.toLowerCase() === path.join(binary, 'ntvdm.exe').toLowerCase());
             if (surface && frontends.length === 1) {
                 const [{ pid }] = frontends;
-                const frame = at('surface-' + sample + '.bmp');
-                if (await capture(pid, desktop, frame, at('surface-' + sample + '.txt')) && fs.existsSync(frame)) {
+                const frame = await captureSurface(surface, pid, desktop);
+                if (frame.length) {
                     if (mousePosted && !exitConfirmed && exitProbe &&
                         surfaceHash(frame, ExitDialogRegion) === ExitDialogHash.toUpperCase()) {
                         await probe(exitProbe, [pid, desktop, '--enter'], at('exit-confirmation.txt'), true);
@@ -194,7 +169,7 @@ export async function observeWin31Enhanced(options) {
                     if (ready && notepad && !inputPosted) {
                         await probe(notepad, [pid, desktop], at('notepad-input.txt'), true);
                         inputPosted = true;
-                    } else if (inputPosted && !textPosted && notepadHashes.includes(hashFile(frame))) {
+                    } else if (inputPosted && !textPosted && notepadHashes.includes(surfaceHash(frame))) {
                         await probe(notepad, [pid, desktop, 'enhanced-ok'], at('notepad-text-input.txt'), true);
                         textPosted = true;
                     }

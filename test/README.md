@@ -9,6 +9,12 @@ The standalone build also accepts small, medium, large and from-LAYER.
 Integration runs, including direct cases and retries, use the suite-desktop
 fixture automatically. Desktop verification failure stops the run. All UI
 stays on the isolated desktop, including visible-mode observers.
+
+Use `integration/observation/surface.mjs` for KVM capture, raster checks,
+region hashes and pixel matching. Reuse one pipe per observed frontend when
+sampling repeatedly. Text rows use the existing input controller. Keep frame
+bytes in memory even on failure. Report dimensions, hashes and failed checks.
+Guest and native probes can check pixels in place and return verdicts.
 Use support/integration-process.mjs for ordinary tools. Do not import
 child_process directly in integration scripts. The test-plan unit checks
 this boundary. Real console probes must bind their station and desktop

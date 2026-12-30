@@ -1,9 +1,9 @@
+import { matchesSurface } from '../observation/surface.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { hashFile, repo } from '../../support/fixture-process.mjs';
 import { execFileSync } from '../../support/integration-process.mjs';
-import { verifyPixels } from './pixels.mjs';
 
 const image = name => path.join(repo, 'assets/test', name.endsWith('.COM') ? 'dos' : 'win16', name);
 const create = (file, bytes) => fs.writeFileSync(file, bytes, { flag: 'wx' });
@@ -24,9 +24,10 @@ export function prepareCheck(c, version, fields) {
     create(path.join(c, 'CHECK.EXE'), file);
 }
 
-export function readReady(file, mode) {
+export function readReady(file, mode, patinvert = false) {
     const bytes = fs.readFileSync(file);
-    assert.equal(bytes.length, 10, file);
+    assert.equal(bytes.length, patinvert ? 12 : 10, file);
+    if (patinvert) assert.equal(bytes.readUInt16LE(10), 1024, file + ' PATINVERT samples');
     assert.equal(bytes.toString('ascii', 0, 4), 'W31C', file);
     const flags = bytes.readUInt32LE(4);
     const hwnd = bytes.readUInt16LE(8);
@@ -36,9 +37,7 @@ export function readReady(file, mode) {
 
 export async function runCheck({ until, input, tap, type, shot }, version, mini = false) {
     const wait = (label, matches) => until(label, async () => {
-        const frame = await shot(label);
-        return frame.length === 640 * 480 * 4 + 54 &&
-            matches((x, y) => frame.readUInt32LE((640 * y + x) * 4 + 54) & 0xffffff);
+        return matchesSurface(await shot(label), 640, 480, matches);
     }, label === 'desktop' ? 60000 : 30000);
     const click = (x, y) => input('--mouse', -1000, -1000, 0, 0, x, y, 0, 0, 0, 0, 1, 40, 0, 0, 0, 0);
     await wait('desktop', rgb => rgb(mini ? 68 : 64, 48) === 0 && rgb(150, 57) === (mini ? 0xa8 : 0xa4c8f0));
@@ -138,7 +137,7 @@ export async function modes({ c, logs, boot, version, mode, addon, chain=false }
         fs.copyFileSync(config, win('SYSTEM.INI'));
     }
     const slots = { BOOT_PATH: 'C:\\BOOT.BIN', READY_PATH: 'C:\\READY.BIN' };
-    if (version === '31') Object.assign(slots, { PIXEL_PATH: 'C:\\PIXELS.BIN', NEXT: '' });
+    if (version === '31') Object.assign(slots, { NEXT: '' });
     prepareCheck(c, version, slots);
     const batch = ['@echo off'];
     if (profiles) {
@@ -155,9 +154,9 @@ export async function modes({ c, logs, boot, version, mode, addon, chain=false }
             'echo REAL-EXIT', 'pause >nul');
     }
     if (profiles) {
-        for (const name of ['MINI.BIN', 'MINIPIX.BIN', 'MINI.INI']) assert(!fs.existsSync(disk(name)));
+        for (const name of ['MINI.BIN', 'MINI.INI']) assert(!fs.existsSync(disk(name)));
         batch.push('cd \\windows', 'win /s', 'cd \\windows', 'ren C:\\READY.BIN MINI.BIN',
-            'ren C:\\PIXELS.BIN MINIPIX.BIN', 'del C:\\BOOT.BIN', 'copy PROGMAN.INI C:\\MINI.INI >nul',
+            'del C:\\BOOT.BIN', 'copy PROGMAN.INI C:\\MINI.INI >nul',
             ...['SYSTEM', 'PROGMAN', 'WIN'].map(name => 'copy ' + name + '.ORG ' + name + '.INI >nul'),
             'echo MINI-EXIT', 'pause >nul');
     }
@@ -209,11 +208,10 @@ export async function modes({ c, logs, boot, version, mode, addon, chain=false }
         assert.equal(groups.match(/^Group\d+=.*\.GRP\s*$/gim)?.length, paired ? 3 : 4);
     }
     if (paired) readReady(disk('REAL.BIN'), 'r');
-    readReady(disk('READY.BIN'), selector);
+    readReady(disk('READY.BIN'), selector, version === '31');
     if (profiles) {
         assert.deepEqual(text(disk('M31CTX.TXT')).trim().split(/\r?\n/), ['M31CTX:PRESERVED-ALL-32BIT-GPRS', 'PASS']);
-        readReady(disk('MINI.BIN'), 's');
-        verifyPixels(disk('MINIPIX.BIN'), logs, 'standard-mini-vga');
+        readReady(disk('MINI.BIN'), 's', true);
         for (const name of ['SYSTEM', 'WIN']) assert.equal(hashFile(win(name + '.INI')), hashFile(win(name + '.ORG')));
         const returned = Date.now();
         checkSessions(win, addon);
@@ -236,5 +234,4 @@ export async function modes({ c, logs, boot, version, mode, addon, chain=false }
             mark('validation', Date.now());
         }
     }
-    if (version === '31') verifyPixels(disk('PIXELS.BIN'), logs, 'standard-installed');
 }

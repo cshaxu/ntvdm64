@@ -74,15 +74,15 @@ async function captureStartup({runtime,binary},endpoint,signal) {
         assert(/^queue \d+ \d+ /m.test(captured),'No worker PCM samples captured');
 }
 
-function timings({cwd,patch}) {
+function timings({cwd,patch,powerOffAt}) {
     const start=fs.statSync(log('process.json')).mtimeMs;
     const checkpoints=[log('continuity.json'),...['BOOT','READY','IND','BOUND','PAIR'].map(n=>patch(n+'.BIN')),
         ...['A.RDY','B.RDY','A.END','B.END'].map(n=>path.join(cwd,'C',n)),
-        log('editor.input-1.txt'),log('power-off.bmp')];
-    writeJson(log('boot-timings.json'),Object.fromEntries(checkpoints.map(file=>{
+        log('editor.input-1.txt')];
+    writeJson(log('boot-timings.json'),{powerOffMs: powerOffAt ? Math.round(powerOffAt-start) : null, ...Object.fromEntries(checkpoints.map(file=>{
         const stamp=fs.statSync(file,{throwIfNoEntry:false})?.mtimeMs;
         return [path.basename(file),stamp===undefined?null:Math.round(stamp-start)];
-    })));
+    }))});
 }
 
 async function launch({c,patch},play) {

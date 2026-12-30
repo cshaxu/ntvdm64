@@ -11,7 +11,6 @@ import { requirePrivateDesktop } from '../observation/runtime-package.mjs';
 import { checkDrivers } from './setup.mjs';
 import { modes, prepareCheck, readReady, runCheck } from './modes.mjs';
 import { observeWin3 } from './observer.mjs';
-import { verifyPixels } from './pixels.mjs';
 
 const suite = editorFixture(['30', '31', '32'], ['PriorMode']);
 const { version, log, out, observer } = suite;
@@ -68,8 +67,8 @@ async function menu({ buttons, dx, dy, next, capture, send }) {
     const deadline = performance.now() + 3000;
     let dismissed = false;
     for (let sample = 0; performance.now() < deadline; sample++) {
-        const file = await capture('menu-' + next + '-' + sample);
-        const state = fileMenuState({ file, x: dx, y: dy });
+        const image = await capture('menu-' + next + '-' + sample);
+        const state = fileMenuState({ file: image, x: dx, y: dy });
         if (state === target) return;
         if (target === 'closed' && state === 'heading' && !dismissed) {
             await send('--key', 1, 196609, 1, 0, 1, 196609, 0, 0);
@@ -87,7 +86,7 @@ async function launch({ c, win, dest, patch, InstallSource, PriorMode }, play) {
     if (multimedia) {
         checkGrid = await prepareEditorGrid(suite.pkg, observer, dest, win, suite.task);
         prepareCheck(c, version, { BOOT_PATH: 'C:\\BOOT.BIN', READY_PATH: 'C:\\READY.BIN',
-            PIXEL_PATH: 'C:\\PIXELS.BIN', NEXT: 'C:\\WINDOWS\\VMGRID.EXE' });
+            NEXT: 'C:\\WINDOWS\\VMGRID.EXE' });
     } else if (PriorMode) {
         fs.copyFileSync(path.join(win,'WIN.INI'),disk('EDITOR.INI'),exclusive);
         fs.copyFileSync(path.join(InstallSource,'WINDOWS/WIN.INI'),path.join(win,'WIN.INI'));
@@ -131,8 +130,7 @@ async function launch({ c, win, dest, patch, InstallSource, PriorMode }, play) {
     const ready = readReady(patch('READY.BIN'), '3');
     if (multimedia) {
         checkGrid();
-        assert.deepEqual(readReady(disk('READY.BIN'), '3'), ready);
-        verifyPixels(disk('PIXELS.BIN'), out('runtime'), 'enhanced-installed');
+        assert.deepEqual(readReady(disk('READY.BIN'), '3', true), ready);
     }
     return { result: { observerExit } };
 }
