@@ -22,21 +22,15 @@ export function register({ setupGate, node, join, report, integration, sourceArg
     ]), {group: true});
     // A pair owns two slots briefly. Let longer single-slot workflows
     // take free capacity before reserving it for a short rendezvous.
-    const widths = { media: 1, messages: 1, documents: 1, controls: 1, lfn: 2, idle: 2 };
+    const widths = { media: 1, controls: 1, messages: 1, documents: 1, idle: 2, lfn: 2 };
     for (const [kind, width] of Object.entries(widths)) {
         const name = 'win16-' + kind;
         if (!wants(name)) continue;
-        const verify = (mode = kind, hooks) => node(integration + 'win16/session.mjs', [
-            ...sourceArgs, '--output-root', report('win16-' + mode), '--case', mode
-        ], hooks);
-        if (kind === 'media') {
-            // Provider identity needs a fresh process. No dependency on playback.
-            setupGate(name, lease => join([
-                lease(() => verify()),
-                lease(() => verify('providers'), 'win16-providers')
-            ]), { group: true });
-        } else if (width > 1) {
-            setupGate(name, lease => lease(releaseSlot => verify(kind, progress(releaseSlot)), name, width, undefined, width - 1), { group: true });
+        const verify = hooks => node(integration + 'win16/session.mjs', [
+            ...sourceArgs, '--output-root', report(name), '--case', kind
+        ], { ...hooks, ownDesktop: kind === 'documents' || kind === 'controls' });
+        if (width > 1) {
+            setupGate(name, lease => lease(releaseSlot => verify(progress(releaseSlot)), name, width, undefined, width - 1), { group: true });
         } else setupGate(name, () => verify());
     }
 }

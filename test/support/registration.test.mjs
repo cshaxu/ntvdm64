@@ -5,7 +5,7 @@ import test from 'node:test';
 import path from 'node:path';
 import { current } from './output-path.mjs';
 import { prepareCTestDirectories, shareSourceChecks } from './unit/ctest-plan.mjs';
-import { moduleBatchArgs, moduleBatchReceipts } from './unit/module-batch.mjs';
+import { moduleBatchArgs, moduleBatchReceipts, moduleWatchdog } from './unit/module-batch.mjs';
 import { readCTest, verifyCTestCommand } from './unit/ctest-registration.mjs';
 
 // Exercise the real plan, membership digest and proof paths against the
@@ -131,6 +131,13 @@ test('CTest registration materializes only selected build contracts', t => {
     assert.deepEqual(moduleBatchArgs(batch), ['ctest-probe.dll','1','probe.exe','first','ctest-probe.dll','1','probe.exe','second']);
     assert.throws(() => moduleBatchArgs([{...batch[0], module:'../ctest-probe.dll'}]), /first/);
     const first = 'CTEST_RESULT 0 0 2\r\n';
+    const watch = moduleWatchdog([batch[0], {...batch[1], timeout:60000}], 10000);
+    assert(!watch.progress('CTEST_RESULT 1 0 4\nCTEST_RESULT 0 1 3\nCTEST_RES'));
+    assert.equal(watch.progress('ULT 0 0 2\r\n'), 60000);
+    assert(!watch.progress(first));
+    assert.equal(watch.completed, 1);
+    assert(!watch.progress('ok\nCTEST_RESULT 1 0 4\n'));
+    assert.equal(watch.completed, 2);
     assert.deepEqual(moduleBatchReceipts(first + 'ok\nCTEST_RESULT 1 0 4\n', batch), [2,4]);
     for (const next of ['', first, 'CTEST_RESULT 1 -1 3', 'CTEST_RESULT 2 0 1'])
         assert.throws(() => moduleBatchReceipts(first + next, batch), /second/);

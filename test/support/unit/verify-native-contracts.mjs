@@ -924,11 +924,11 @@ async function loadModules(batch, cache, arch, cwd, timings) {
     if (arch === 'x86') verifyHostManifest(fs.readFileSync(runner), runner);
     const items = batch.items.filter(item => !timings.shared?.some(row =>
         row.profile === item.profile && row.case === (item.name ?? item.image))).map(item => ({
-        name: moduleKey(item), module: 'ctest-' + path.basename(item.image) + '.dll',
+        name: moduleKey(item), timeout: item.timeout, module: 'ctest-' + path.basename(item.image) + '.dll',
         command: [path.join(cache, item.image + '.exe'), ...caseArgs(cache, item)]
     }));
     const results = items.length ? await runModuleBatch(cache, items, {
-        cwd, env: timings.env, timeout: batch.timeout
+        cwd, env: timings.env, timeout: items[0].timeout
     }) : [];
     batch.results = new Map(items.map((item, index) => [item.name, results[index]]));
     assert.equal(batch.results.size, items.length, 'Duplicate module in ' + cache);
@@ -1126,12 +1126,11 @@ export function prepareNative({ OutputRoot: output, plan, cwd, platform = false 
             // A private desktop or process-lifetime assertion needs a separate process.
             const items = (profile.executions?.(profile.cases) ?? profile.cases).filter(item => !item.separateProcess);
             for (const arch of profile.architectures) {
-                if (!batch.has(arch)) batch.set(arch, {items: [], generatedInputs: new Set(), generatedPaths: new Set(), timeout: 30000});
+                if (!batch.has(arch)) batch.set(arch, {items: [], generatedInputs: new Set(), generatedPaths: new Set()});
                 const group = batch.get(arch);
                 for (const field of ['generatedInputs','generatedPaths'])
                     profile[field]?.forEach(file => group[field].add(file));
-                group.items.push(...items.map(item => ({...item, profile:name})));
-                group.timeout = Math.min(group.timeout, profile.timeout ?? 30000);
+                group.items.push(...items.map(item => ({...item, profile:name, timeout:item.timeout ?? profile.timeout ?? 30000})));
             }
         }
         runs.set(name, {profile, frozen: prebuildInputs(profile), layer, batch});

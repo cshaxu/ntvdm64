@@ -35,7 +35,7 @@ function events(file, start = 0) {
 
 // Use the existing RUN16 ID and prove that the original Calculator worker
 // delivered A's vector on B's task, then delivered it on A after B left.
-export async function sharedIdle({cwd, bin, env, session}) {
+export async function sharedIdle({cwd, bin, env, session}, foreground) {
     const start = performance.now();
     const dir = path.join(cwd, 'tests', 'shared');
     fs.mkdirSync(dir, {recursive: true});
@@ -43,6 +43,7 @@ export async function sharedIdle({cwd, bin, env, session}) {
     const trace = env.MVDM_WOW_WINDOW_TRACE_PATH;
     const offset = fs.statSync(trace, {throwIfNoEntry:false})?.size ?? 0;
     const abort = new AbortController();
+    let peerRows;
     const clients = [];
     function launch(name) {
         const client = { done: false };
@@ -62,6 +63,9 @@ export async function sharedIdle({cwd, bin, env, session}) {
         }
         assert.equal(await launch(names[1]).end, 0);
         assert(!a.done, 'Registrar exited before its peer');
+        // Snapshot the retired peer before its 16-bit handle can be reused.
+        peerRows = events(trace, offset).filter(r => r.pid === session.worker);
+        await foreground();
         assert.equal(await a.end, 0);
     } finally {
         abort.abort();
@@ -72,11 +76,11 @@ export async function sharedIdle({cwd, bin, env, session}) {
     assert(a.task !== b.task && a.crossed.has(b.task));
     const rows = events(trace, offset).filter(r => r.pid === session.worker);
     for (const {task} of [a, b]) {
-        const own = rows.filter(r => r.task === task);
+        const own = (task === b.task ? peerRows : rows).filter(r => r.task === task);
         assert(own.some(r => r.idle) && !own.at(-1).idle);
         assert.equal(own.filter(r => !r.idle).length, 1);
     }
-    const gone = rows.find(r => r.task === b.task && !r.idle);
+    const gone = peerRows.find(r => r.task === b.task && !r.idle);
     assert(rows.some(r => r.task === a.task && r.idle && r.at > gone.at));
     console.log('shared idle worker', session.worker, 'ms', Math.round(performance.now() - start));
 }

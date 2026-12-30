@@ -305,7 +305,7 @@ export async function buildFixture(args, options) {
 // nor environment values belong in the timing receipt.
 export const ownedTimes = {starts: 0, spawnMs: 0, lifetimeMs: 0, drainMs: 0};
 export async function runOwned(file, args, {
-    stdin, stdout, stderr, capture, overwrite = false, timeout = 60000, cwd = repo, windowsVerbatimArguments = false, env = process.env, signal, onSpawn, onMessage, onOutput, leafProcess = false
+    stdin, stdout, stderr, capture, overwrite = false, timeout = 60000, cwd = repo, windowsVerbatimArguments = false, env = process.env, signal, onSpawn, onMessage, onOutput, progress, leafProcess = false
 }) {
     signal?.throwIfAborted();
     if (stdout === undefined && stderr === undefined) capture ??= {};
@@ -369,10 +369,20 @@ export async function runOwned(file, args, {
         if (!capture) fs.closeSync(output);
         if (!capture && errorOutput !== undefined) fs.closeSync(errorOutput);
     }
+    let timer, expire;
     if (capture) {
         for (const stream of ['stdout', 'stderr']) {
             capture[stream] = '';
-            child[stream].setEncoding('utf8').on('data', chunk => { capture[stream] += chunk; if (stream === 'stdout') onOutput?.(chunk); });
+            child[stream].setEncoding('utf8').on('data', chunk => {
+                capture[stream] += chunk;
+                if (stream !== 'stdout') return;
+                onOutput?.(chunk);
+                const budget = progress?.(chunk);
+                if (budget) {
+                    clearTimeout(timer);
+                    timer = setTimeout(expire, budget);
+                }
+            });
         }
     }
     return new Promise((resolve, reject) => {
@@ -386,7 +396,8 @@ export async function runOwned(file, args, {
             const stop = spawnSync('taskkill.exe', ['/pid', String(child.pid), '/t', '/f'], { timeout: 10000 });
             if (stop.status !== 0 && child.exitCode === null) child.kill();
         };
-        const timer = setTimeout(() => stop(new Error('Owned process deadline: ' + file)), timeout);
+        expire = () => stop(new Error('Owned process deadline: ' + file));
+        timer = setTimeout(expire, timeout);
         if (Buffer.isBuffer(stdin)) {
             child.stdin.once('error', error => { failure = error; stop(error); });
             child.stdin.end(stdin);

@@ -307,7 +307,15 @@ pop bp
 retf 10
 
 ; MSG16 -> original IsDialogMessage/default-button, no physical input.
+; CX tags a failed check in the low byte of the existing error word.
+%macro key_fail 2
+mov cx,%2
+%1 .bad
+%endmacro
 validate_keyboard:
+push ds
+push word saved_keys-data
+api 2,222                      ; preserve this input queue's keyboard state
 push word [dialog-data]
 push word 8                    ; SW_SHOWNA on private observer desktop
 api 2,42
@@ -315,7 +323,7 @@ push word [dialog-data]
 push word 1
 api 2,91
 test ax,ax
-jz .bad
+key_fail jz,1
 mov [default_button-data],ax
 push word [dialog-data]
 push word 0x400                ; DM_GETDEFID
@@ -324,25 +332,41 @@ push word 0
 push word 0
 api 2,111
 cmp ax,1
-jne .bad
+key_fail jne,2
 cmp dx,0x534b
-jne .bad
+key_fail jne,3
+; MSG16 carries VK_TAB but no Shift state. Exercise both directions
+; from the same edit using the task queue only, without sending input.
+mov al,0x80
+.direction:
+mov [keys-data+0x10],al        ; VK_SHIFT
+mov [keys-data+0xa0],al        ; VK_LSHIFT
 push word [edit1-data]
 api 2,22
 api 2,23
 cmp ax,[edit1-data]
-jne .bad
+key_fail jne,4
 mov [message-data],ax
 mov word [message-data+4],9
+push ds
+push word keys-data
+api 2,223
 push word [dialog-data]
 push ds
 push word message-data
 api 2,90
 test ax,ax
-jz .bad
+key_fail jz,5
 api 2,23
+cmp byte [keys-data+0x10],0
+je .forward
+cmp ax,[default_button-data]
+key_fail jne,15
+xor ax,ax
+jmp .direction
+.forward:
 cmp ax,[edit2-data]
-jne .bad
+key_fail jne,6
 inc word [tab_focus-data]
 push word [edit2-data]
 push word 0x87                 ; original ML EDIT: DLGC_WANTALLKEYS
@@ -352,7 +376,7 @@ push word 0
 api 2,111
 and ax,4
 cmp ax,4
-jne .bad
+key_fail jne,7
 mov ax,[edit2-data]
 mov [message-data],ax
 mov word [message-data+4],13
@@ -363,41 +387,48 @@ api 2,90
 ; Original manager translates/dispatches this key itself and returns TRUE,
 ; without invoking the default button (dlgmgr2.c's final return path).
 test ax,ax
-jz .bad
+key_fail jz,8
 mov ax,[default_commands-data]
 inc ax
 cmp ax,[mode-data]
-jne .bad
+key_fail jne,9
 inc word [edit_keys-data]
 push word [edit1-data]
 api 2,22
 api 2,23
 cmp ax,[edit1-data]
-jne .bad
+key_fail jne,10
 mov [message-data],ax
 push word [dialog-data]
 push ds
 push word message-data
 api 2,90
 test ax,ax
-jz .bad
+key_fail jz,11
 mov ax,[default_commands-data]
 cmp ax,[mode-data]
-jne .bad
+key_fail jne,12
 mov word [message-data+4],27
 push word [dialog-data]
 push ds
 push word message-data
 api 2,90
 test ax,ax
-jz .bad
+key_fail jz,13
 mov ax,[cancel_commands-data]
 cmp ax,[mode-data]
-jne .bad
+key_fail jne,14
+.restore:
+push ds
+push word saved_keys-data
+api 2,223
 ret
 .bad:
-or word [errors-data],0x1000
+or cx,0x1000
+or [errors-data],cx
+call .restore
 jmp failed
+%unmacro key_fail 2
 
 validate_dialog:
 push word [dialog-data]
@@ -572,6 +603,8 @@ buffer: times 32 db 0
 message: dw 0,0x100,9
 dd 1,0
 dw 0,0
+saved_keys: times 256 db 0
+keys: times 256 db 0
 data_end:
 %macro template_body 2
 dd 0x80c80080+%1

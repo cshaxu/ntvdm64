@@ -12,7 +12,7 @@ import { hashFile, runOwned } from '../../support/fixture-process.mjs';
 import { runConsole } from '../observation/console-receipt.mjs';
 import { withMineObserver } from '../observation/wow-mine-session.mjs';
 
-function checkDocuments(file, stage, trace, pid) {
+function checkDocuments(file, stage, dialogTrace, pid) {
     const read = name => fs.readFileSync(file(name));
     const dirs = read('DIRP.BIN');
     assert.equal(dirs.length, 768);
@@ -53,7 +53,7 @@ function checkDocuments(file, stage, trace, pid) {
     assert.deepEqual(final.slice(4, 11), [6, 4, 2, 2, 1, 1, 1]);
     assert(final[12] && final[12] === final[13]);
     assert.deepEqual(final.slice(14), [2, 2, 2, 2, 2]);
-    checkRetirement(fs.readFileSync(trace, 'utf8'), task, pid);
+    checkRetirement(dialogTrace, task, pid);
 }
 
 export async function documents({stage, bin, observer, out, tool, profile}) {
@@ -63,7 +63,6 @@ export async function documents({stage, bin, observer, out, tool, profile}) {
     const trace = out('office.trace');
     const env = { ...process.env, MVDM_WOW_WINDOW_TRACE_PATH: trace,
         PATH: bin + ';' + path.join(process.env.SystemRoot, 'System32') };
-    // Inherit the suite's verified private desktop so sibling launchers share it.
     delete env.MVDM_OBSERVER_PRIVATE_DESKTOP;
     const assembly = ['DIRP', 'GDIPROBE', 'DCPROBE', 'PDCANCEL', 'PDGPROBE', 'DLGPROBE'];
     const app = name => path.join(testMedia('WIN31'), name + '.EXE');
@@ -76,7 +75,7 @@ export async function documents({stage, bin, observer, out, tool, profile}) {
     for (const [i, name] of groups.entries()) settings.push('Group' + (i + 1) + '=' + path.join(stage, name));
     fs.writeFileSync(profile, settings.join('\r\n') + '\r\n', {flag: 'wx'});
 
-    async function menu(worker, mode, desktop = "-", keep = false) {
+    async function menu(worker, mode, desktop, keep = false) {
         const args = [String(worker), mode, '1', desktop, ...(keep ? ['--keep-open'] : [])];
         const result = await runOwned(tool('wow-multi-dialog.exe'), args,
             { cwd: stage, env, timeout: 65000 });
@@ -103,22 +102,24 @@ export async function documents({stage, bin, observer, out, tool, profile}) {
     }
 
     await withMineObserver(observer, stage, bin,
-        { env, inheritedDesktop: true, target: app('CALC'), timeout: 180000 }, async ({ worker, launcherExited }) => {
-        await menu(worker, 'calc', '-', true);
+        { env, inheritedDesktop: true, target: app('CALC'), timeout: 180000 }, async ({ worker, desktop, launcherExited }) => {
+        await menu(worker, 'calc', desktop, true);
+        let dialogTrace;
         for (const stem of ['PROGMAN', ...assembly, 'NOTEPAD']) {
             const begin = performance.now();
+            const offset = stem === 'DLGPROBE' ? fs.statSync(trace).size : undefined;
             const interactive = stem === 'NOTEPAD' || stem === 'PROGMAN';
             const launcher = path.join(bin, 'run16.exe');
             const args = ['--wait', interactive ? app(stem) : guestPayload(work, win16Image(stem + '.EXE'))];
             const options = { cwd: work, env, timeout: 95000 };
             if (interactive) {
-                // Use a visible guest on the inherited private desktop. The Node
+                // Target the same private CALC desktop throughout this session. The Node
                 // launcher hides child windows and File/New then has no target.
                 const stop = new AbortController();
                 const job = runConsole(observer, [launcher, work, '-', ...args,
                     '--observation-timeout-ms', '90000'], {...options, signal: stop.signal});
                 try {
-                    const [launch] = await Promise.all([job, menu(worker, stem.toLowerCase())]);
+                    const [launch] = await Promise.all([job, menu(worker, stem.toLowerCase(), desktop)]);
                     assert.equal(launch.exit, 0, stem + ' ' + launch.stderr);
                     const record = launch.stdout;
                     assert.match(record, /^result=exited\r?$/m);
@@ -128,14 +129,18 @@ export async function documents({stage, bin, observer, out, tool, profile}) {
                     await Promise.allSettled([job]);
                 }
             } else {
-                const launch = await runOwned(launcher, args, options);
-                assert.equal(launch.exit, 0, stem + ' ' + launch.stderr);
+                const execute = async () => {
+                    const launch = await runOwned(launcher, args, options);
+                    assert.equal(launch.exit, 0, stem + ' ' + launch.stderr);
+                };
+                if (stem === 'PDCANCEL') await sharedIdle({cwd: stage, bin, env, session: {worker}}, execute);
+                else await execute();
             }
+            if (offset !== undefined) dialogTrace = fs.readFileSync(trace).subarray(offset).toString();
             console.log(stem, 'ms', Math.round(performance.now() - begin));
         }
-        await sharedIdle({cwd: stage, bin, env, out, session: {worker}});
-        await menu(worker, 'calc-arithmetic');
+        await menu(worker, 'calc-arithmetic', desktop);
         await launcherExited();
-        checkDocuments(file, path.dirname(bin), trace, worker);
+        checkDocuments(file, path.dirname(bin), dialogTrace, worker);
     });
 }

@@ -259,7 +259,8 @@ times 64 dw 0
 address: dw 2,0
 db 127,0,0,1
 times 8 db 0
-timeout: dd 0,500000
+; Nonzero select interval. The guest requires a real blocking callback before recv.
+timeout: dd 0,100000
 buffer: db 0
 wsadata: times 512 db 0
 filename: db 'WSKPROBE.BIN',0

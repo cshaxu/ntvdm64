@@ -1,6 +1,6 @@
 import { ctestPlan, prepareCTestDirectories, reconcileCTest, reuseSourceProof, shareSourceChecks,
     sourceProofInputs, sourceTrees } from './ctest-plan.mjs';
-import { moduleBatchArgs, moduleBatchReceipts } from './module-batch.mjs';
+import { moduleBatchArgs, moduleBatchReceipts, moduleWatchdog } from './module-batch.mjs';
 import { loadProof, buildProofKey, saveProof } from './proof.mjs';
 import { includesOwner, scope, unitLayer } from './layers.mjs';
 import assert from 'node:assert/strict';
@@ -113,10 +113,10 @@ function batches(selected, registrations) {
             continue;
         }
         // Labels identify owners, not process state. Preserve layer order,
-        // per-case ownership and the exact timeout/environment boundary.
+        // per-case ownership and the environment. Each unload starts the next timeout.
         const owner = registrations.get(test.name);
         const layer = process.env.NTVDM_LAYER_GROUPS ? unitLayer(owner) : owner;
-        const key = JSON.stringify([layer, props.TIMEOUT, props.ENVIRONMENT, props.COST]);
+        const key = JSON.stringify([layer, props.ENVIRONMENT, props.COST]);
         const width = module.length + 8 + test.command.reduce((n, arg) => n + 3 + 2 * arg.length, 0);
         let batch = pending.get(key);
         if (!batch || batch.width + width > 32000) {
@@ -140,7 +140,7 @@ async function execute({architecture, tree, tests, cache}, registrations, submit
         const slots = props.RUN_SERIAL ? jobs : Math.min(jobs, props.PROCESSORS ?? 1);
         if (props.RUN_SERIAL) ++serialRuns;
         else if (slots > 1) ++multiSlotRuns;
-        return {...test, props, slots};
+        return {...test, props, slots, timeout: (props.TIMEOUT ?? 600) * 1000};
     });
     selected.sort((a, b) => (b.props.COST ?? 0) - (a.props.COST ?? 0));
     const queue = batches(selected, registrations);
@@ -162,9 +162,10 @@ async function execute({architecture, tree, tests, cache}, registrations, submit
         const capture = {};
         const start = performance.now();
         const rows = batch.map(({name}) => ({architecture, component: registrations.get(name), name, passed:false, elapsedMs:0}));
+        const watchdog = batch.length > 1 ? moduleWatchdog(batch, batch[0].timeout) : null;
         let pid, index = 0, exit, failure;
         try {
-            const result = await runOwned(file, args, {cwd, env, capture, timeout: (props.TIMEOUT ?? 600) * 1000,
+            const result = await runOwned(file, args, {cwd, env, capture, timeout: batch[0].timeout, progress: watchdog?.progress,
                 onSpawn: id => { pid = id; }});
             exit = result.exit;
             if (batch.length > 1) {
@@ -177,7 +178,7 @@ async function execute({architecture, tree, tests, cache}, registrations, submit
             assert.equal(exit, 0, 'CTest program failed');
             if (rows.length === 1) rows[0].passed = true;
         } catch (error) {
-            const row = rows[Math.min(index, rows.length - 1)];
+            const row = rows[Math.min(exit === undefined && watchdog ? watchdog.completed : index, rows.length - 1)];
             failure = error.message;
             Object.assign(row, {passed:false, error:failure, pid, exit, cwd, ...capture});
             process.stderr.write([architecture, row.name, failure, exit, capture.stdout, capture.stderr].join('\n') + '\n');

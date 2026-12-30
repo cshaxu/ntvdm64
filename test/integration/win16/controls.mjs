@@ -9,6 +9,7 @@ import { repo } from '../../support/fixture-process.mjs';
 import { packet, words, retirement, checkRetirement } from './receipts.mjs';
 
 export async function controls({run, bin}) {
+    let worker;
     verifyUserProfile(repo, path.join(bin, 'USER.EXE'));
     for (const name of ['EMBTEST', 'CTLPROBE', 'KERNTEST', 'PALTEST']) {
         const exe = name + '.EXE';
@@ -39,6 +40,7 @@ export async function controls({run, bin}) {
                 }
             }
             checkRetirement(records, task);
+            worker = Number(records.match(retirement(task))[0].split(' ')[0]);
         } else if (name === 'EMBTEST') {
             const b = packet(report, 'EMB1', 24);
             assert.equal(b.toString('ascii', 12, 16), 'EMB1');
@@ -63,6 +65,10 @@ export async function controls({run, bin}) {
         const { file } = await run(source.slice(-8), { [exe]: win16Image(source + '.EXE'), ...peers }, exe);
         return file;
     };
+    const caret = await shell('CARETPRB');
+    const c = words(packet(caret('CARETPRB.BIN'), 'CAR1', 24), 4, 10);
+    assert.deepEqual(c.slice(0, 8), [1, 1, 1, 1, 1, 1, 7, 9]);
+    assert(c[8] && c[9]);
     for (const leave of [false, true]) {
         const file = await shell('CBTPROB', leave ? 'CBTPROB-stay' : 'CBTPROB');
         const b = packet(file('CBTPROB.BIN'), 'CBT1', 600);
@@ -78,10 +84,6 @@ export async function controls({run, bin}) {
     assert.deepEqual(w.slice(0, 4), [0x5a39, 0, 0x5a39, 0x5a39]);
     assert(w[4] && w[5]);
     assert.deepEqual(w.slice(6), [2, 0x5a39, 0x6b4a]);
-    const caret = await shell('CARETPRB');
-    const c = words(packet(caret('CARETPRB.BIN'), 'CAR1', 24), 4, 10);
-    assert.deepEqual(c.slice(0, 8), [1, 1, 1, 1, 1, 1, 7, 9]);
-    assert(c[8] && c[9]);
     const file = await shell('SHLPROBE', 'SHLPROBE', { 'SHLCHILD.EXE': win16Image('SHLCHILD.EXE') });
     const b = packet(file('SHLPROBE.BIN'), 'SHL1', 42);
     const parent = b.readUInt16LE(12);
@@ -110,4 +112,5 @@ export async function controls({run, bin}) {
     assert(words(k, 108, 5).every(v => v === 0));
     for (const o of [118, 122, 130, 134]) assert.deepEqual(bytes(o, 4), [0, 165, 165, 165]);
     assert([...bytes(126, 4), ...bytes(142, 2)].every(v => v === 165));
+    return worker;
 }

@@ -5,6 +5,7 @@ import { win16Image } from './images.mjs';
 import { guestPayload } from '../../support/guest-payload.mjs';
 import { setTimeout as delay } from 'node:timers/promises';
 import { hashFile, repo, runOwned } from '../../support/fixture-process.mjs';
+import { checkRetirement } from './receipts.mjs';
 import { findWorkers } from '../observation/runtime-package.mjs';
 
 const copy = (file, target) => fs.copyFileSync(file, target, fs.constants.COPYFILE_EXCL);
@@ -107,26 +108,53 @@ function checkTimer(result, mode, bin) {
 }
 
 export async function media(context) {
-    const {stage, bin, retire, application, mode: workflow} = context;
-    const original = path.join(path.dirname(bin), 'system/MMSYSTEM.DLL');
+    const {stage, bin} = context;
     const work = path.join(stage, 'tests');
     fs.mkdirSync(work, { recursive: true });
-    if (workflow === 'media') {
-        copy(original, path.join(work, 'MMSYSTEM.DLL'));
-        fs.writeFileSync(path.join(work, 'T478.WAV'), wave(), { flag: 'wx' });
-        copy(win16Image('MMTPROBE.DLL'), path.join(work, 'MMTPROBE.DLL'));
-        await hear(context, work);
-        await retire(); // Start USER and OLE with no local MMSYSTEM loaded.
+    copy(path.join(path.dirname(bin), 'system/MMSYSTEM.DLL'), path.join(work, 'MMSYSTEM.DLL'));
+    fs.writeFileSync(path.join(work, 'T478.WAV'), wave(), { flag: 'wx' });
+    copy(win16Image('MMTPROBE.DLL'), path.join(work, 'MMTPROBE.DLL'));
+    await hear(context, work);
+    // Verify ordinary and modal USER timers after the audio capture closes.
+    await context.application(bin, work, guestPayload(work, win16Image('TMRPROBE.EXE')), 'user');
+    checkTimer(fs.readFileSync(path.join(work, 'TMRPROBE.BIN')), 'user', bin);
+}
+
+// One cooperative WOW VM. The timer task pumps USER messages while the
+// foreground applications exercise the same worker, one at a time.
+export async function timedControls(context, controls) {
+    const {stage, bin, run} = context;
+    const work = path.join(stage, 'tests');
+    const report = path.join(work, 'clock', 'MMTPROB.BIN');
+    const timer = run('clock', {
+        'MMTPROB.EXE': win16Image('MMTPROB-NO-TIMER.EXE'),
+        'MMTPROBE.DLL': win16Image('MMTPROBE.DLL')
+    }, 'MMTPROB.EXE').then(({trace}) => trace());
+    let ended = false;
+    timer.then(() => { ended = true; }, () => { ended = true; });
+    try {
+        while (!ended && !fs.existsSync(report)) await delay(10);
+        if (ended) {
+            await timer;
+            assert.fail('Timer exited before control session');
+        }
+        const worker = await controls(context);
+        // A later application may reuse a retired 16-bit task handle.
+        const records = await timer;
+        const receipt = fs.readFileSync(report);
+        assert.equal(receipt.length, 290);
+        checkTimer(receipt.subarray(0, 288), 'no-timer', bin);
+        assert(worker);
+        checkRetirement(records, receipt.readUInt16LE(288), worker);
+    } finally {
+        await Promise.allSettled([timer]);
     }
-    const modes = workflow === 'media' ? ['user', 'mciole', 'olesvr'] : ['no-timer'];
-    for (const mode of modes) {
-        const name = mode === 'user' ? 'TMRPROBE' : 'MMTPROB';
-        const suffix = mode === 'user' ? '' : '-' + mode;
-        const dir = path.join(work, mode);
-        fs.mkdirSync(dir);
-        const image = guestPayload(dir, win16Image(name + suffix + '.EXE'), name + '.EXE');
-        if (mode !== 'user') guestPayload(dir, win16Image('MMTPROBE.DLL'));
-        await application(bin, dir, image, mode);
-        checkTimer(fs.readFileSync(path.join(dir, name + '.BIN')), mode, bin);
+    // LOAD_ONLY variants share the clock's NE module name. Wait for its retirement.
+    for (const mode of ['mciole', 'olesvr']) {
+        const {file} = await run(mode, {
+            'MMTPROB.EXE': win16Image('MMTPROB-' + mode + '.EXE'),
+            'MMTPROBE.DLL': win16Image('MMTPROBE.DLL')
+        }, 'MMTPROB.EXE');
+        checkTimer(fs.readFileSync(file('MMTPROB.BIN')), mode, bin);
     }
 }

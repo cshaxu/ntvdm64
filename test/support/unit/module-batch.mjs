@@ -40,10 +40,40 @@ export function moduleOutputs(stdout, cases) {
     return parts.map((text, i) => ({stdout:text, elapsedMs:times[i]}));
 }
 
+// Only an ordered, successful unload earns the next case its own deadline.
+export function moduleWatchdog(cases, timeout) {
+    let completed = 0, partial = '';
+    return {
+        get completed() { return completed; },
+        progress(chunk) {
+            const lines = (partial + chunk).split(/\r?\n/);
+            partial = lines.pop();
+            const before = completed;
+            for (const line of lines) {
+                const hit = /^CTEST_RESULT (\d+) 0 \d+$/.exec(line);
+                if (hit && +hit[1] === completed && completed < cases.length) ++completed;
+            }
+            if (completed > before && completed < cases.length) return cases[completed].timeout ?? timeout;
+        }
+    };
+}
+
 export async function runModuleBatch(directory, cases, options) {
     const capture = {};
-    const {exit,pid} = await runOwned(path.join(directory,'ctest-batch.exe'),
-        ['--streams', ...moduleBatchArgs(cases)], {...options, capture});
+    const watchdog = moduleWatchdog(cases, options.timeout);
+    let exit, pid;
+    try {
+        ({exit,pid} = await runOwned(path.join(directory,'ctest-batch.exe'),
+            ['--streams', ...moduleBatchArgs(cases)], {...options, capture, progress:watchdog.progress}));
+    } catch (error) {
+        // Each module flushes stderr first, then stdout after unload. Expose
+        // the unacknowledged boundary even when the outer owner kills the job.
+        const {completed} = watchdog;
+        const next = cases[completed];
+        const pending = next ? [next.module, ...next.command.slice(1)].join(' ') : 'process exit';
+        error.message += ` (${next?.timeout ?? options.timeout} ms, ${completed}/${cases.length} complete, pending ${pending})`;
+        throw error;
+    }
     assert.equal(exit, 0, cases.map(c => c.name).join(' ') + '\n' + capture.stdout + capture.stderr);
     const errors = moduleOutputs(capture.stderr, cases);
     return moduleOutputs(capture.stdout, cases).map((row, i) => {

@@ -125,7 +125,9 @@ async function node(relative, args, options = {}) {
     const row = { Script: relative, StartMs: ms(start), PrepareMs: ms(prepare) };
     launches.push(row);
     try {
-        return await run(nodeExe, prepared ? [...runner.args, ...command] : command, { ...options, env, supervise: true });
+        const argv = prepared ? [...runner.args, ...command] : command;
+        const file = options.ownDesktop ? path.join(repo, 'build/.ninja/fixtures-x64/suite-desktop.exe') : nodeExe;
+        return await run(file, options.ownDesktop ? [nodeExe, ...argv] : argv, { ...options, env, supervise: true });
     } finally {
         row.ElapsedMs = ms(start) - row.StartMs;
     }

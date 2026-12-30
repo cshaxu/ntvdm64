@@ -1133,6 +1133,7 @@ const moduleSuites = new Set([
 
 const workerModules = new Set(fs.readFileSync(path.join(repo, 'test/support/unit/worker-modules.txt'), 'utf8').trim().split(/\r?\n/));
 
+// The watchdog takes the next case budget after a confirmed unload.
 function hostBatches(jobs) {
     const batches = [], open = new Map();
     for (const job of jobs) {
@@ -1141,11 +1142,10 @@ function hostBatches(jobs) {
         const key = [arch, rank, productGraph(profile, arch)].join(':');
         let batch = profile.modules && open.get(key);
         if (!batch) {
-            batch = {rank, count:0, timeout:Infinity, members:[], resource:profile.batch ?? job.name};
+            batch = {rank, count:0, members:[], resource:profile.batch ?? job.name};
             batches.push(batch);
             if (profile.modules) open.set(key,batch);
         }
-        batch.timeout = Math.min(batch.timeout, profile.timeout ?? 10000);
         batch.members.push(job);
         batch.count += profile.batch ? 1 : profile.cases.length;
     }
@@ -1328,21 +1328,24 @@ export function prepareHost({plan, cwd}) {
             const collected = jobs.map(() => []);
             const position = new Map(jobs.map((job,index) => [job,index]));
             let saved = 0;
-            await runCaseLanes(hostBatches(jobs), batch => batch.resource, [], async ({members,timeout}) => {
+            await runCaseLanes(hostBatches(jobs), batch => batch.resource, [], async ({members}) => {
                 let results;
                 if (members[0].profile.modules) {
                     const {profile, arch} = members[0];
                     const dir = path.join(repo, productGraph(profile, arch) === 'worker'
                         ? unitProductRoot(arch) + '/worker' : 'build/.ninja/fixtures-' + arch);
+                    const budgets = new Map();
+                    for (const {profile} of members) for (const item of profile.cases)
+                        budgets.set(item, item.timeout ?? profile.timeout ?? 10000);
                     const items = members.flatMap(({name, profile}) => profile.cases.filter(item =>
                         profile.modules.has(item) && !timings.shared?.some(row => row.suite === name && row.case === (item.name ?? item.image))));
                     const commands = items.map(item => {
                         assert(!item.exit && !item.localTemp && !item.copy);
-                        return {name:item.image, module:'ctest-' + item.image + '.dll',
+                        return {name:item.image, timeout:budgets.get(item), module:'ctest-' + item.image + '.dll',
                             command:[path.join(dir,item.image + '.exe'), ...(item.args?.() ?? [])]};
                     });
                     const output = commands.length ? await runModuleBatch(dir, commands,
-                        {env,cwd,timeout}) : [];
+                        {env,cwd,timeout:commands[0].timeout}) : [];
                     results = new Map(items.map((item,index) => [item,output[index]]));
                     saved += Math.max(0, items.length - 1);
                 }

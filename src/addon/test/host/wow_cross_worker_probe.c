@@ -61,6 +61,9 @@ int main(int argc,char **argv)
         }
         printf("launch role=%s returned_pid=%lu flags=%08lX\n",roles[i],children[i].dwProcessId,flags);
         CloseHandle(children[i].hThread);children[i].hThread=NULL;
+    }
+    /* Both clients wait for the explicit sender-ready message. */
+    for(i=0;i<2;++i){
         if(!pin_worker(classes[i],argv[3],&workers[i],roles[i]))goto done;
     }
     if(workers[0].pid==workers[1].pid){

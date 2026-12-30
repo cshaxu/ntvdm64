@@ -169,6 +169,18 @@ mov [time_ptr+2-data],dx
 or ax,dx
 jz fatal
 %ifdef NO_TIMER
+; The report exists only once the default provider is loaded. Publish
+; this task ID before yielding to the foreground controls on this VM.
+api 1,36
+mov [timer_task-data],ax
+push ds
+push word filename-data
+push word 0
+api 1,83
+cmp ax,-1
+je fatal
+push ax
+api 1,81
 ; Capture three full negative windows on the fresh default provider
 ; before starting the periodic callback in this same module.
 %assign sample 0
@@ -289,6 +301,7 @@ bad: dw 0
 module_path: times 260 db 0
 %ifdef NO_TIMER
 quiet: times 3 dd 0xffffffff
+timer_task: dw 0
 %endif
 report_end:
 start_ptr: dd 0

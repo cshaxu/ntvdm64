@@ -304,6 +304,14 @@ static BOOL prepare_guard(int argc, wchar_t **argv)
         DWORD size = GetFullPathNameW(argv[i+1], ARRAYSIZE(dir), dir, NULL);
         if (!size || size >= ARRAYSIZE(dir)) return FALSE;
         WCHAR *name = wcsrchr(dir,L'\\');
+        if (!name) return FALSE;
+        // A nested interactive group writes under Full. Guard the same
+        // suite root as the parent without treating the group as L0.
+        if (units && _wcsicmp(name+1, L"unit-tests")) {
+            *name = 0;
+            name = wcsrchr(dir,L'\\');
+            units = FALSE;
+        }
         if (!name || _wcsicmp(name+1, units ? L"unit-tests" : L"Full")) return FALSE;
         *name = 0;
         // Standalone L0 has no result directory. Watch the configured

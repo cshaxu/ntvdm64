@@ -13,7 +13,7 @@ import { documents } from './documents.mjs';
 import { controls } from './controls.mjs';
 import { messages } from './messages.mjs';
 import { filenames } from './files.mjs';
-import { media } from './media.mjs';
+import { media, timedControls } from './media.mjs';
 import { text } from './receipts.mjs';
 
 const { PackageRoot, Observer, OutputRoot, Case } =
@@ -51,7 +51,7 @@ function session(stage, bin) {
         const trace = !isolated && ['messages', 'controls', 'idle'].includes(Case) ? out('tasks.trace') : undefined;
         const begin = trace ? fs.statSync(trace, {throwIfNoEntry: false})?.size ?? 0 : 0;
         const options = {
-            cwd: work, timeout: 70000,
+            cwd: work, timeout: ['clock', 'mciole', 'olesvr'].includes(label) ? 55000 : 70000,
             env: { ...process.env, MVDM_WOW_WINDOW_TRACE_PATH: trace,
                 PATH: [bin, stage, path.join(process.env.SystemRoot, 'System32')].join(';') }
         };
@@ -88,7 +88,7 @@ function session(stage, bin) {
 }
 
 const cases = {
-    messages, controls, lfn: filenames, media, providers: media,
+    messages, controls: context => timedControls(context, controls), lfn: filenames, media,
     documents: ({stage, bin}) => documents({stage, bin, observer, out, tool: peer, profile}),
     idle: ({run, bin}) => separateIdle(run, bin, peer('wow-idle-workers.exe'), out('tasks.trace'))
 };
@@ -107,10 +107,10 @@ await withPhysicalRuntimeStage(PackageRoot, observer, async (stage, bin, retire)
     if (Case === 'documents') profile = checkedPath(path.join(path.dirname(bin), 'PROGMAN.INI'));
     if (profile) assert(!fs.existsSync(profile), 'Occupied WOW profile ' + profile);
     if (Case === 'controls') assert.equal(hashFile(path.join(bin, 'WOW32.DLL')), hashFile(path.join(provider, 'wow32.dll')));
-    try { await cases[Case]({stage, bin, retire, peer, observer, out, application, mode: Case, run: session(stage, bin)}); }
+    try { await cases[Case]({stage, bin, retire, peer, observer, out, application, run: session(stage, bin)}); }
     catch (error) {
         console.error('FAIL', Case, error.stack.replace(/\r?\n/g, ' ').slice(0,480));
         throw error;
     }
-}, { retireOwnedUsers: true, serialRetirement: Case === 'messages' || Case === 'media', nativePeers });
+}, { retireOwnedUsers: true, serialRetirement: Case === 'messages', nativePeers });
 if (profile) fs.unlinkSync(profile);
