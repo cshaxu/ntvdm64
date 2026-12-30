@@ -24,8 +24,7 @@ export function ensureDesktop(suite = false, inherited, limit = 1) {
         if (suite) {
             const start = performance.now();
             const options = { windowsHide: true, timeout: 10000 };
-            const units = process.argv.includes('--output-root') || !process.argv.includes('--skip-unit-tests');
-            execFileSync(launcher, [units ? '--check-files' : '--check-console'], options);
+            execFileSync(launcher, ['--check-console'], options);
             return checkChildren(launcher, options, limit).then(() =>
                 console.log(JSON.stringify({desktopCheckMs: Math.round(performance.now() - start)})));
         }

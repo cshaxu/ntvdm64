@@ -3,6 +3,40 @@
 static BOOL fail_enumeration, fail_allocation;
 static BOOL WINAPI checked_query(HANDLE dir, FILE_INFO_BY_HANDLE_CLASS kind, void *data, DWORD bytes);
 #include <wchar.h>
+/* A root handle enumerates the projected OEM file, optional mutable leaf
+ * and optional subdirectory. Each successful query returns a single entry. */
+typedef struct {
+    PCWSTR name;
+    DWORD size;
+    BYTE sector[512];
+    unsigned cursor;
+} TEST_ITEM;
+static TEST_ITEM tree[] = {
+    {L""}, {L"\x2591\x2593.DAT",512}, {NULL}, {NULL}, {L"SUB\\\x2591.DAT",512}
+};
+static TEST_ITEM *pending;
+static DWORD position;
+
+static BOOL checked_sector(HANDLE handle, void *bytes, DWORD size, DWORD *count, BOOL write)
+{
+    if (!pending || handle != pending || position || size != 512 || pending->size != size)
+        return FALSE;
+    if (write) memcpy(pending->sector, bytes, size);
+    else memcpy(bytes, pending->sector, size);
+    *count = size;
+    position += size;
+    return TRUE;
+}
+static BOOL checked_close(HANDLE handle)
+{
+    if (handle == pending) pending = NULL;
+    return handle != INVALID_HANDLE_VALUE;
+}
+#define ReadFile(h,p,n,got,o) checked_sector(h,p,n,got,FALSE)
+#define WriteFile(h,p,n,got,o) checked_sector(h,(void *)(p),n,got,TRUE)
+#define FlushFileBuffers(h) ((h) == pending)
+#define CloseHandle checked_close
+#define SetFilePointer(h,n,high,origin) ((h)==pending ? (position=(DWORD)(n)) : INVALID_SET_FILE_POINTER)
 static unsigned comparisons;
 #define _wcsicmp(a, b) (++comparisons, _wcsicmp(a, b))
 #define HeapAlloc(h, f, n) (fail_allocation ? NULL : HeapAlloc(h, f, n))
@@ -11,25 +45,66 @@ static unsigned comparisons;
 #undef HeapAlloc
 #undef _wcsicmp
 #undef GetFileInformationByHandleEx
-static const WCHAR *fixture;
 static unsigned batches;
 static BOOL WINAPI checked_query(HANDLE dir, FILE_INFO_BY_HANDLE_CLASS kind, void *data, DWORD bytes)
 {
-    if (fail_enumeration && ++batches == 2)
-    {
+    if (fail_enumeration && ++batches == 2) {
         SetLastError(ERROR_ACCESS_DENIED);
         return FALSE;
     }
-    return GetFileInformationByHandleEx(dir, kind, data, bytes);
+    TEST_ITEM *parent = dir;
+    unsigned end = parent == tree ? 3 : 4;
+    while (parent->cursor < end) {
+        TEST_ITEM *child = &tree[++parent->cursor];
+        if (!child->name) continue;
+        PCWSTR name = parent == tree ? child->name : wcsrchr(child->name,L'\\')+1;
+        FILE_ID_BOTH_DIR_INFO *item = data;
+        DWORD length = (DWORD)(wcslen(name)*sizeof(WCHAR));
+        if (kind != FileIdBothDirectoryInfo || bytes < sizeof(*item)+length) abort();
+        memset(item, 0, sizeof(*item));
+        item->FileNameLength = length;
+        memcpy(item->FileName, name, length);
+        item->FileAttributes = child == &tree[3] ? FILE_ATTRIBUTE_DIRECTORY : FILE_ATTRIBUTE_NORMAL;
+        item->EndOfFile.QuadPart = child->size;
+        return TRUE;
+    }
+    SetLastError(ERROR_NO_MORE_FILES);
+    return FALSE;
 }
 
 static HANDLE WINAPI test_root(LPCSTR drive, DWORD access, DWORD share, LPSECURITY_ATTRIBUTES sa,
                                DWORD creation, DWORD flags, HANDLE template_file)
 {
-    batches = 0;
-    if (strcmp(drive, "C:\\") || access != FILE_LIST_DIRECTORY || creation != OPEN_EXISTING)
+    batches = tree[0].cursor = 0;
+    if (strcmp(drive, "C:\\") || access != FILE_LIST_DIRECTORY || creation != OPEN_EXISTING ||
+        share != SHARE_ALL || sa || flags != FILE_FLAG_BACKUP_SEMANTICS || template_file)
         return INVALID_HANDLE_VALUE;
-    return CreateFileW(fixture, access, share, sa, creation, flags, template_file);
+    return tree;
+}
+
+static NTSTATUS NTAPI test_relative(PHANDLE result, ACCESS_MASK access, POBJECT_ATTRIBUTES attrs,
+                                    PIO_STATUS_BLOCK io, ULONG share, ULONG flags)
+{
+    (void)io;
+    if (attrs->RootDirectory != tree || !(attrs->Attributes & OBJ_DONT_REPARSE) ||
+        !(flags & FILE_SYNCHRONOUS_IO_NONALERT) ||
+        share != (access & GENERIC_WRITE ? FILE_SHARE_READ : SHARE_ALL)) return -1;
+    for (unsigned i=1; i<ARRAYSIZE(tree); ++i) {
+        TEST_ITEM *item = tree+i;
+        if (!item->name || wcscmp(item->name, attrs->ObjectName->Buffer) ||
+            attrs->ObjectName->Length != wcslen(item->name)*sizeof(WCHAR)) continue;
+        if (flags & FILE_DIRECTORY_FILE) {
+            if (i != 3) return -1;
+            item->cursor = 3;
+        } else {
+            if (i == 3 || pending || !(flags & FILE_NON_DIRECTORY_FILE)) return -1;
+            pending = item;
+            position = INVALID_SET_FILE_POINTER;
+        }
+        *result = item;
+        return 0;
+    }
+    return -1;
 }
 
 static BOOL test_refresh(VOLUME *v)
@@ -102,56 +177,37 @@ static int check_index(void)
 
 static int check_refresh(VOLUME *v)
 {
-    WCHAR path[MAX_PATH];
-    HANDLE file;
     VOLUME *before;
     unsigned n, first, tail, pass;
-    CHECK(swprintf_s(path, MAX_PATH, L"%s\\GROW.DAT", fixture) > 0);
-    file = CreateFileW(path, GENERIC_WRITE, 0, NULL, CREATE_NEW, 0, NULL);
-    CHECK(file != INVALID_HANDLE_VALUE);
-    CHECK(SetFilePointer(file, 2 * CLUSTER_BYTES, NULL, FILE_BEGIN) != INVALID_SET_FILE_POINTER);
-    CHECK(SetEndOfFile(file));
-    CHECK(CloseHandle(file));
+    tree[2].name = L"GROW.DAT";
+    tree[2].size = 2 * CLUSTER_BYTES;
     CHECK(test_refresh(v));
     for (n = 1; n < v->node_count; n++)
-        if (!wcscmp(v->nodes[n].path, wcsrchr(path, L'\\') + 1))
+        if (!wcscmp(v->nodes[n].path, tree[2].name))
             break;
     CHECK(n < v->node_count && v->nodes[n].allocated == 2);
     first = v->nodes[n].first;
     tail = v->nodes[n].last;
-    file = CreateFileW(path, GENERIC_WRITE, 0, NULL, OPEN_EXISTING, 0, NULL);
-    CHECK(file != INVALID_HANDLE_VALUE);
-    CHECK(SetFilePointer(file, 512, NULL, FILE_BEGIN) != INVALID_SET_FILE_POINTER);
-    CHECK(SetEndOfFile(file));
-    CHECK(CloseHandle(file));
+    tree[2].size = 512;
     CHECK(test_refresh(v));
     CHECK(v->nodes[n].first == first && v->nodes[n].allocated == 1);
     CHECK(v->fat[first] == 0xffff && !v->fat[tail] && !v->owner[tail]);
-    file = CreateFileW(path, GENERIC_WRITE, 0, NULL, TRUNCATE_EXISTING, 0, NULL);
-    CHECK(file != INVALID_HANDLE_VALUE);
-    CHECK(CloseHandle(file));
+    tree[2].size = 0;
     CHECK(test_refresh(v));
     CHECK(!v->nodes[n].first && !v->nodes[n].last && !v->nodes[n].allocated);
     CHECK(!v->fat[first] && !v->owner[first]);
-    {
-        WCHAR renamed[MAX_PATH];
-        CHECK(swprintf_s(renamed, MAX_PATH, L"%s\\RENAMED.DAT", fixture) > 0);
-        CHECK(MoveFileW(path, renamed));
-        CHECK(test_refresh(v) && !v->nodes[n].path[0]);
-        CHECK(DeleteFileW(renamed));
-        CHECK(test_refresh(v));
-    }
+    tree[2].name = L"RENAMED.DAT";
+    CHECK(test_refresh(v) && !v->nodes[n].path[0]);
+    tree[2].name = NULL;
+    CHECK(test_refresh(v));
     /* Repeated create/delete reuses both node slots and clusters. */
     for (pass = 0; pass < 3; pass++)
     {
-        file = CreateFileW(path, GENERIC_WRITE, 0, NULL, CREATE_NEW, 0, NULL);
-        CHECK(file != INVALID_HANDLE_VALUE);
-        CHECK(SetFilePointer(file, 512, NULL, FILE_BEGIN) != INVALID_SET_FILE_POINTER);
-        CHECK(SetEndOfFile(file));
-        CHECK(CloseHandle(file));
+        tree[2].name = L"GROW.DAT";
+        tree[2].size = 512;
         CHECK(test_refresh(v));
         CHECK(v->nodes[n].first == first);
-        CHECK(DeleteFileW(path));
+        tree[2].name = NULL;
         CHECK(test_refresh(v));
         CHECK(!v->fat[first] && !v->nodes[n].path[0]);
     }
@@ -230,9 +286,7 @@ static int check_session(void)
 int wmain(int argc, WCHAR **argv)
 {
     VOLUME *v;
-    WCHAR path[MAX_PATH];
     BYTE block[512], actual[512], boot[1024];
-    HANDLE file;
     DWORD got, lba;
     unsigned n;
     WIN32_FIND_DATAW name = {0};
@@ -242,8 +296,7 @@ int wmain(int argc, WCHAR **argv)
     CHECK(check_index() == 0);
     HANDLE root;
     g_open_root = test_root;
-    g_open_relative = (OPENREL)GetProcAddress(GetModuleHandleW(L"ntdll.dll"), "NtOpenFile");
-    CHECK(g_open_relative);
+    g_open_relative = test_relative;
     v = HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, sizeof(*v));
     CHECK(v);
     v->node_count = 1;
@@ -253,20 +306,13 @@ int wmain(int argc, WCHAR **argv)
     volumes[2] = v;
     volume_count = 1;
     CHECK(GetOEMCP() == 437); /* Explicit fixture encoding for the selected names. */
-    /* The runner supplies a fresh, owned working directory. */
-    fixture = L"fat-check";
-    CHECK(CreateDirectoryW(fixture, NULL));
     root = open_root(v);
     CHECK(root != INVALID_HANDLE_VALUE);
-    CHECK(swprintf_s(path, MAX_PATH, L"%s\\\x2591\x2593.DAT", fixture) > 0);
     memset(block, 0x5a, sizeof(block));
-    file = CreateFileW(path, GENERIC_WRITE, 0, NULL, CREATE_NEW, 0, NULL);
-    CHECK(file != INVALID_HANDLE_VALUE);
-    CHECK(WriteFile(file, block, sizeof(block), &got, NULL) && got == sizeof(block));
-    CHECK(CloseHandle(file));
+    memcpy(tree[1].sector, block, sizeof(block));
     CHECK(test_refresh(v));
     for (n = 1; n < v->node_count; n++)
-        if (!wcscmp(v->nodes[n].path, wcsrchr(path, L'\\') + 1))
+        if (!wcscmp(v->nodes[n].path, tree[1].name))
             break;
     CHECK(n < v->node_count);
     CHECK((BYTE)v->nodes[n].name[0] == 0xb0 && (BYTE)v->nodes[n].name[1] == 0xb2);
@@ -344,10 +390,7 @@ int wmain(int argc, WCHAR **argv)
 
     memset(block, 0xa6, 512);
     CHECK(write_sector(v, root, lba, block));
-    file = CreateFileW(path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, 0, NULL);
-    CHECK(file != INVALID_HANDLE_VALUE);
-    CHECK(ReadFile(file, actual, 512, &got, NULL) && got == 512 && !memcmp(actual, block, 512));
-    CHECK(CloseHandle(file));
+    CHECK(!pending && !memcmp(tree[1].sector, block, 512));
     CHECK(read_sector(v, root, lba, actual) && !memcmp(actual, block, 512));
     /* Growth beyond the real file, FAT edits and unavailable sectors must fail. */
     CHECK(!write_sector(v, root, lba + 1, block));
@@ -444,13 +487,10 @@ int wmain(int argc, WCHAR **argv)
     CHECK(CloseHandle(root));
     /* A nested Unicode leaf must be read relative to the guest mapping.
      * F: has no mapping here, even if it had a copy of C:'s cluster table. */
-    CHECK(swprintf_s(path, MAX_PATH, L"%s\\SUB", fixture) > 0 && CreateDirectoryW(path, NULL));
-    CHECK(wcscat_s(path, MAX_PATH, L"\\\x2591.DAT") == 0);
-    file = CreateFileW(path, GENERIC_WRITE, 0, NULL, CREATE_NEW, 0, NULL);
-    CHECK(file != INVALID_HANDLE_VALUE);
+    tree[3].name = L"SUB";
     memset(block, 0x3a, sizeof(block));
-    CHECK(WriteFile(file, block, sizeof(block), &got, NULL) && got == sizeof(block));
-    CHECK(CloseHandle(file) && test_refresh(v));
+    memcpy(tree[4].sector, block, sizeof(block));
+    CHECK(test_refresh(v));
     for (n = 1; n < v->node_count; n++)
         if (!wcscmp(v->nodes[n].path, L"SUB\\\x2591.DAT"))
             break;
@@ -462,12 +502,11 @@ int wmain(int argc, WCHAR **argv)
         CHECK(!transfer_sectors(v, &t));
         v->letter = 2;
     }
-    CHECK(DeleteFileW(path));
-    *wcsrchr(path, L'\\') = 0;
-    CHECK(RemoveDirectoryW(path) && test_refresh(v));
+    tree[3].name = NULL;
+    CHECK(test_refresh(v));
     CHECK(check_refresh(v) == 0);
     puts("PASS: multi-volume DOS/BIOS identity, unknown-drive rejection, separate boot "
-         "session state; OEM names, Unicode paths, real file write/readback, private boot "
+         "session state; OEM names, Unicode paths, mapped sector write/readback, private boot "
          "session state, rejected unsupported writes");
     return 0;
 }

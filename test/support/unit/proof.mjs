@@ -59,10 +59,22 @@ export function proofKey(domain, details, roots) {
     }
 }
 
+// The build validates physical contracts. A unit run can only consume an
+// intact result for these inputs. Do not key on the process's delivery slot.
+export function buildProofKey(domain, details, roots) {
+    if (!domain || !details || !roots.length) throw Error('Missing build proof inputs');
+    const key = digest(JSON.stringify([domain, details, process.arch, process.versions.node,
+        fingerprint([process.execPath, cmake, ctest, ninja, import.meta.filename,
+            'test.ini', 'tools/build/test-inputs.mjs', 'test/support/fixture-process.mjs',
+            'test/support/unit/layers.mjs', ...roots])]));
+    files.set(key, path.join(repo, 'build/.ninja/unit-proofs', digest(domain) + '.json'));
+    return key;
+}
+
 export function loadProof(key) {
     if (!files.has(key)) return;
     try {
-        const proof = JSON.parse(fs.readFileSync(checkedPath(files.get(key)), 'utf8'));
+        const proof = JSON.parse(fs.readFileSync(checkedPath(files.get(key), {cache:true}), 'utf8'));
         if (proof.key === key && proof.hash === digest(JSON.stringify([key, proof.data]))) return proof.data;
     } catch {
         // Missing, partial or invalid evidence forces normal execution.
@@ -71,8 +83,8 @@ export function loadProof(key) {
 
 export function saveProof(key, data) {
     if (!files.has(key)) return;
-    checkedPath(store, {mkdir: true});
-    const file = checkedPath(files.get(key));
+    const file = checkedPath(files.get(key), {cache:true});
+    checkedPath(path.dirname(file), {cache:true, mkdir:true});
     const hash = digest(JSON.stringify([key, data]));
     // Suite lock and distinct domains give each file a single writer.
     fs.writeFileSync(file, JSON.stringify({key, hash, data}));

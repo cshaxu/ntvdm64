@@ -1,15 +1,13 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import fs from 'node:fs';
+import { randomUUID } from 'node:crypto';
 import path from 'node:path';
-import { repo, scratchDirectory } from './fixture-process.mjs';
+import { repo, current } from './fixture-process.mjs';
 import { productionPaths, unitComponentCoverage } from './unit/unit-component-coverage.mjs';
 
-test('a production owner without staged files still requires a unit witness', async t => {
-    // An empty private index makes the working tree untracked without modifying it.
-    const root = scratchDirectory('coverage-index');
-    t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-    const paths = await productionPaths(repo, {...process.env, GIT_INDEX_FILE: path.join(root, 'index')});
+test('a production owner without staged files still requires a unit witness', async () => {
+    // Git reads an absent index as empty. No index or parent is created.
+    const paths = await productionPaths(repo, {...process.env, GIT_INDEX_FILE: path.join(current, randomUUID())});
     assert(unitComponentCoverage(paths, []).uncovered.includes('common'));
 });
 

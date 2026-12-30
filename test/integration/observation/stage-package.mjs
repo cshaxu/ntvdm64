@@ -16,7 +16,7 @@ function input(file) {
 }
 
 // Resolve all source files and collisions before touching the previous package.
-function packagePlan(source, options, workOnly = false) {
+export function packagePlan(source, options, workOnly = false) {
     const { runtimeImages = images, topLevelNames, nativePeers = [], testFiles = [],
         testSubdirectory: sub, testInBinary, testBesideBinary, replaceTestFiles } = options;
     assert(runtimeImages.length && runtimeImages.every(name => images.includes(name.toLowerCase())));

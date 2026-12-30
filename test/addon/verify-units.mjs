@@ -1,24 +1,18 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { buildEnvironment, fixtureOptions, freshEvidence, hashFile, prepareBuildEnvironments, repo, runOwned, writeJson }
+import { buildEnvironment, fixtureOptions, hashFile, prepareBuildEnvironments, repo, runOwned, writeJson }
     from '../support/fixture-process.mjs';
-import { checkedPath, cleanTree, identity } from '../support/output-path.mjs';
+import { checkedPath } from '../support/output-path.mjs';
 import { buildMachine, machine, machineBuild, runMachine } from './machine/machine.mjs';
 
-import { winlogo } from './tools-exe/winlogo/verify.mjs';
-import { locale } from './tools-exe/locale/verify.mjs';
-import { cab } from './tools-exe/cab/verify.mjs';
-import { formats } from './tools-exe/verify-formats.mjs';
-import { iniChecks } from './tools-exe/ini/verify.mjs';
-import { registry } from './tools-exe/reg/verify-layout.mjs';
-import { utilities } from './tools-exe/verify-patch-utilities.mjs';
-import { winpath } from './tools-exe/winpath/verify-win95-relocation.mjs';
+import { verifyAddonTools } from './tools-exe/verify-tools.mjs';
 
 const start = performance.now();
 const buildOnly = process.env.NTVDM_BUILD_TEST_INPUTS === '1';
-const { OutputRoot } = fixtureOptions(['OutputRoot']);
-const output = buildOnly ? OutputRoot : checkedPath(OutputRoot, {buildOnly: true});
+const { OutputRoot, Mode, ImageRoot } = fixtureOptions([], ['OutputRoot','Mode','ImageRoot']);
+assert(Mode === 'qualify' ? ImageRoot : OutputRoot);
+const output = buildOnly ? OutputRoot : checkedPath(ImageRoot ?? OutputRoot, {buildOnly: true});
 const pipe = process.env.NTVDM_UNIT_REPORT === 'stdout';
 
 function unitInput(file) {
@@ -26,7 +20,6 @@ function unitInput(file) {
     return file;
 }
 
-const exe = name => unitInput(path.join(repo, 'build/.ninja/addon', name, name + '.exe'));
 
 async function observe(dir, run) {
     const capture = {};
@@ -45,6 +38,12 @@ async function checkExit(file, args, timeout, label, env) {
 }
 
 async function buildInputs() {
+    if (Mode === 'tools') {
+        const env = await buildEnvironment('x64');
+        return checkExit(path.join(env.NTVDM_CMAKE_BIN, 'cmake.exe'),
+            ['-DFIXTURE_BUILD=' + path.join(repo, 'build/.ninja/addon'), '-DFIXTURE_TARGET=basic-tools',
+             '-DADDON_GRAPH=ON', '-P', 'tools/build/BuildFixtureGraph.cmake'], 180000, 'Tool fixture build failed', env);
+    }
     const machineArchive = process.env.NTVDM_UNIT_UNICORN_ARCHIVE ??
         path.join(repo, 'assets/toolchains/unicorn/unicorn-2.1.4-cp37-abi3-win_amd64.whl');
     assert(fs.existsSync(machineArchive),
@@ -63,11 +62,11 @@ async function buildInputs() {
     return observe(output, capture => buildMachine(archive, output, capture));
 }
 
-async function verifyToolsAndVdds(samples) {
-    const cases = [];
+// Qualify the freshly built DLL against the actual filesystem, separately
+// from the memory-backed checks of the same implementation.
+async function verifyDriverImages() {
     const vdmfat = unitInput(path.join(repo, 'build/.ninja/addon-vdmfat-x86/vdmfat-contract.exe'));
     const vdd = unitInput(path.join(repo, 'build/.ninja/addon/vdmfat/VDMFAT.DLL'));
-    const vddStarted = performance.now();
     for (const version of ['622', '330']) {
         const volume = path.join(output, 'vdmfat-' + version);
         fs.mkdirSync(path.join(volume, 'DIR'), { recursive: true });
@@ -102,15 +101,25 @@ async function verifyToolsAndVdds(samples) {
         for (const [file, bytes] of files)
             assert.deepEqual(fs.readFileSync(path.join(volume, file)), bytes, 'Unexpected host contents: ' + file);
     }
+    const lfn = unitInput(path.join(repo, 'build/.ninja/addon-w9xlfn-x86/w9xlfn-contract.exe'));
+    const lfnRoot = path.join(output, 'w9xlfn-\u6d4b\u8bd5');
+    fs.mkdirSync(lfnRoot);
+    await checkExit(lfn, ['--unit', lfnRoot], 30000, 'LFNCMP95 request unit failed: ' + lfnRoot);
+}
+
+async function verifyVdds() {
+    const cases = [];
+    const vdmfat = unitInput(path.join(repo, 'build/.ninja/addon-vdmfat-x86/vdmfat-contract.exe'));
+    const vdd = unitInput(path.join(repo, 'build/.ninja/addon/vdmfat/VDMFAT.DLL'));
+    const vddStarted = performance.now();
+    await checkExit(vdmfat, ['--memory'], 30000, 'VDMFAT memory layout and page order');
     cases.push({ name: 'vdmfat-mount-and-bpb', component: 'addon', architecture: 'x86', passed: true,
         images: ['VDMFAT.DLL'], elapsedMs: Math.round(performance.now() - vddStarted),
         inputs: [{ id: 'vdmfat-contract', sha256: hashFile(vdmfat) }, { id: 'vdmfat', sha256: hashFile(vdd) }] });
 
     const lfn = unitInput(path.join(repo, 'build/.ninja/addon-w9xlfn-x86/w9xlfn-contract.exe'));
     const lfnStart = performance.now();
-    const lfnRoot = path.join(output, 'w9xlfn-\u6d4b\u8bd5');
-    fs.mkdirSync(lfnRoot);
-    await checkExit(lfn, ['--unit', lfnRoot], 30000, 'LFNCMP95 request unit failed: ' + lfnRoot);
+    await checkExit(lfn, ['--memory'], 30000, 'LFN request validation and time');
     cases.push({ name: 'w9xlfn-vdd-request', component: 'addon', architecture: 'x86', passed: true,
         images: ['W9XLFN.DLL'], elapsedMs: Math.round(performance.now() - lfnStart),
         inputs: [{ id: 'w9xlfn-contract', sha256: hashFile(lfn) }] });
@@ -121,43 +130,6 @@ async function verifyToolsAndVdds(samples) {
     cases.push({ name: 'w9xtimer-vdd-clock', component: 'addon', architecture: 'x86', passed: true,
         images: ['W9XTIMER.DLL'], elapsedMs: Math.round(performance.now() - timerStarted), inputs: [{ id: 'w9xtimer-contract', sha256: hashFile(timer) }] });
 
-    async function verify(name, providers, check, args, outputOption) {
-        const reportRoot = path.join(samples, name);
-        const started = performance.now();
-        // The group deadline also bounds per-vector watchdogs in the test drivers.
-        function remaining(limit = 90000) {
-            const left = Math.ceil(90000 - (performance.now() - started));
-            assert(left > 0, name + ' group timeout');
-            return Math.min(limit, left);
-        }
-        let details;
-        try {
-            details = await check(outputOption ? [...args, outputOption, reportRoot] : args, remaining);
-            remaining();
-        } catch (cause) {
-            throw new Error('Addon unit failed: ' + reportRoot, {cause});
-        }
-        cases.push({ name, component: 'addon', architecture: 'x64', passed: true, details,
-            images: providers.map(id => id + '.exe'), elapsedMs: Math.round(performance.now() - started),
-            inputs: providers.map(id => ({ id, sha256: hashFile(exe(id)) })) });
-    }
-
-    await verify('winlogo', ['winlogo'], winlogo, ['--tool', exe('winlogo')], '--output');
-    await verify('locale', ['locale'], locale, ['--tool', exe('locale')]);
-    await verify('cab', ['cab'], cab, ['--cab', exe('cab')], '--output');
-    for (const name of ['grp', 'lnk', 'pif'])
-        await verify(name, [name], formats, [name, '--tool', exe(name)], '--out');
-    await verify('ini', ['ini'], iniChecks, ['--tool', exe('ini')], '--out');
-    await verify('reg-shared-values', ['reg'], registry,
-        ['shared', '--reg', exe('reg')], '--out');
-    await verify('reg-creg', ['reg'], registry,
-        ['creg', '--reg', exe('reg')], '--out');
-    for (const [suite, providers] of Object.entries({ 'pif-hash': ['pif', 'hash'], 'pif-root': ['pif'], szdd: ['szdd'] })) {
-        await verify(suite, providers, utilities,
-            ['--suite', suite, '--pif', exe('pif'), '--hash', exe('hash'), '--szdd', exe('szdd')], '--build-root');
-    }
-    await verify('winpath', ['winpath'], winpath,
-        ['--tool', exe('winpath')], '--output-root');
     return cases;
 }
 
@@ -236,22 +208,15 @@ async function verifyInstructions(build) {
 }
 
 async function executeInputs(build) {
-    // Keep failed vectors with the evidence. Successful tool samples have no
-    // readers after their results and executable hashes have been collected.
     assert(!fs.existsSync(output), 'Addon workspace must be fresh: ' + output);
-    checkedPath(output, {buildOnly: true, mkdir: true});
-    const samples = freshEvidence('OutputRoot', ['--output-root', path.join(output, 'vectors')]);
-    const owner = identity(samples);
-    const cases = [...await verifyToolsAndVdds(samples), ...await verifyInstructions(build)];
-    assert.equal(identity(checkedPath(samples)), owner);
-    cleanTree(samples);
-    return cases;
+    return [...await verifyVdds(), ...await verifyAddonTools(path.join(output, 'vectors')),
+        ...await verifyInstructions(build)];
 }
 
 // All rows execute native code against files or a fresh machine. An unchanged
 // image hash identifies the input but cannot replace the runtime witness.
 const scenarios = {
-    'vdmfat-mount-and-bpb': ['DOS 3.30/6.22 BPBs, alias and tail write', 'incorrect layout, stale bytes or uncommitted writes'],
+    'vdmfat-mount-and-bpb': ['DOS 3.30/6.22 BPBs and staged FAT pages', 'incorrect layout, stale bytes or uncommitted writes'],
     'w9xlfn-vdd-request': ['Unicode directory and VDD requests', 'LFN request ABI or JFT handling mismatch'],
     'w9xtimer-vdd-clock': ['live counter DLL', 'incorrect clock conversion'],
     winlogo: ['DS/CM records and raw bitmaps', 'bad reconstruction or acceptance of corrupt images'],
@@ -290,7 +255,10 @@ const scenarios = {
     'vdmboot-admission': ['worker and COMMAND before UMB', 'incorrect boot admission'],
     'nlsset-instructions': ['argument pairs and provider failures', 'wrong argument handling or readback']
 };
-if (buildOnly) {
+if (Mode === 'qualify') {
+    assert(process.env.NTVDM_SUITE_DESKTOP);
+    await verifyDriverImages();
+} else if (buildOnly) {
     await buildInputs();
 } else {
     const fixtureSha256 = hashFile(unitInput(machine));

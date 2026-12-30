@@ -15,6 +15,15 @@ export function prepare(wants, graph) {
 }
 
 export function register({ setupGate, node, join, report, integration, sourceArgs, observer, insideBuild, options }) {
+    setupGate('basic-tools', async lease => {
+        const contracts = group => node('test/support/unit/verify-test-support-units.mjs',
+            ['--group', group, '--contracts', 'L1']);
+        await join([
+            lease(() => contracts('support'), 'tool-support'),
+            lease(() => contracts('tools'), 'tool-release'),
+            lease(() => node(integration + 'dos/tools.mjs', ['--output-root', report('tools')]), 'tool-cli')
+        ]);
+    }, {group: true});
     setupGate('dos-shell', async lease => {
         const out = report('dos-shell');
         fs.mkdirSync(out);

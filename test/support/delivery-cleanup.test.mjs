@@ -1,3 +1,4 @@
+// @tool-integration
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -29,9 +30,12 @@ test('standalone and nested test lifetimes, retry and final delivery cleanup', (
                 NTVDM_DELIVERY_TEST_ROOT: nested ? slot : '', TEST_LEVEL: level, FAIL_FIXTURE: fail ? '1' : '' } });
         const fixture = `import fs from 'node:fs';
             const root = process.argv[process.argv.indexOf('--output-root') + 1];
-            fs.mkdirSync(root, {recursive:true});
-            fs.writeFileSync(root + '/checkpoint.json', JSON.stringify({passed:true, cases:[],
-                ...(process.env.TEST_LEVEL === 'L0' && {queueReadyMs: Date.now() - 1, elapsedMs: 1})}));
+            const data = JSON.stringify({passed:true, cases:[],
+                ...(process.env.TEST_LEVEL === 'L0' && {queueReadyMs: Date.now() - 1, elapsedMs: 1})});
+            if (process.env.NTVDM_DELIVERY_TEST_ROOT || process.env.FAIL_FIXTURE) {
+                fs.mkdirSync(root, {recursive:true});
+                fs.writeFileSync(root + '/checkpoint.json', data);
+            } else console.log('unit-summary', data);
             if (process.env.FAIL_FIXTURE) process.exitCode = 7;`;
         // A nested L0 and a standalone L0 own different output locks but share the suite lock.
         write(path.join(cwd, 'test/support/unit/verify-audited-unit-checkpoint.mjs'), fixture + `

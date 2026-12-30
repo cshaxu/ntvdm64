@@ -67,42 +67,17 @@ BOOL WINAPI GetConsoleKeyboardLayoutNameA(LPSTR name)
     return strcpy_s(name,KL_NAMELENGTH,mvdm_host_command_test_layout_name)==0;
 }
 
-static BOOL mvdm_host_command_test_write_file(LPCSTR path, LPCSTR text)
-{
-    HANDLE file;
-    DWORD bytes,written;
-
-    file=CreateFileA(path,GENERIC_WRITE,0,NULL,CREATE_ALWAYS,
-        FILE_ATTRIBUTE_NORMAL,NULL);
-    if (file==INVALID_HANDLE_VALUE) return FALSE;
-    bytes=(DWORD)lstrlenA(text);
-    if (!WriteFile(file,text,bytes,&written,NULL) || written!=bytes) {
-        CloseHandle(file);
-        return FALSE;
-    }
-    CloseHandle(file);
-    return TRUE;
-}
+void compat_wow_test_seed_keyboard(PCSTR);
 
 static int mvdm_host_command_test_run_case(LPCSTR module, LPCSTR name, LPCSTR file_text, USHORT expected)
 {
-    CHAR path[MAX_PATH],*slash;
-
-    if (!GetModuleFileNameA(NULL,path,sizeof(path))) return 1;
-    slash=strrchr(path,'\\');
-    if (!slash) return 1;
-    lstrcpyA(slash+1,"NTVDM.REG");
-    if (!mvdm_host_command_test_write_file(path,file_text)) return 1;
+    compat_wow_test_seed_keyboard(file_text);
     lstrcpyA(mvdm_host_command_test_layout_name,name);
     mvdm_host_command_test_result_dx=0xffffu;
     bPifFastPaste=FALSE;
-    if (!compat_wow_shadow_registry_initialize()) {
-        DeleteFileA(path);
-        return 1;
-    }
+    if (!compat_wow_shadow_registry_initialize()) return 1;
     cmdGetKbdLayout();
     compat_wow_shadow_registry_shutdown();
-    DeleteFileA(path);
     if (mvdm_host_command_test_result_dx!=expected) return 1;
     printf("S45_CMDKEYB_%s_OK\n",module);
     return 0;
@@ -110,15 +85,13 @@ static int mvdm_host_command_test_run_case(LPCSTR module, LPCSTR name, LPCSTR fi
 
 static int mvdm_host_command_test_default_kdf_case(void)
 {
-    CHAR ini[MAX_PATH],expected[MAX_PATH+40],actual[MAX_PATH+40],native[MAX_PATH],*slash;
+    CHAR expected[MAX_PATH+40],actual[MAX_PATH+40],native[MAX_PATH];
     DWORD size;
     BOOL found;
     int result=1;
-    if (!GetModuleFileNameA(NULL,ini,sizeof(ini)) || !(slash=strrchr(ini,'\\'))) return 1;
-    lstrcpyA(slash+1,"NTVDM.REG");
-    if (!mvdm_host_command_test_write_file(ini,"Windows Registry Editor Version 5.00\r\n\r\n"
-            "[HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\WOW]\r\n")) return 1;
-    if (!compat_wow_shadow_registry_initialize()) { DeleteFileA(ini);return 1; }
+    compat_wow_test_seed_keyboard("Windows Registry Editor Version 5.00\r\n\r\n"
+            "[HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\WOW]\r\n");
+    if (!compat_wow_shadow_registry_initialize()) return 1;
     mvdm_host_command_test_package_directory=TRUE;
     if (!keyboard_fixture_system_directory(expected,MAX_PATH) ||
             !GetSystemDirectoryA(native,sizeof(native)) || !_stricmp(expected,native)) goto done;
@@ -135,7 +108,7 @@ static int mvdm_host_command_test_default_kdf_case(void)
     result=0;
 done:
     mvdm_host_command_test_package_directory=FALSE;
-    compat_wow_shadow_registry_shutdown();DeleteFileA(ini);
+    compat_wow_shadow_registry_shutdown();
     return result;
 }
 

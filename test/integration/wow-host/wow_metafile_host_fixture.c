@@ -21,7 +21,7 @@ static int CALLBACK count_record(HDC dc, HANDLETABLE *table,
     return 1;
 }
 
-int main(int argc, char **argv)
+int main(void)
 {
     HDC recording = NULL, playback = NULL;
     HBITMAP bitmap = NULL;
@@ -31,16 +31,9 @@ int main(int argc, char **argv)
     BYTE *bits = NULL;
     UINT bit_count;
     COLORREF pixel;
-    char copy_path[MAX_PATH];
     int result = 1;
 
-    if (argc != 2) {
-        return 2;
-    }
-    if (sprintf_s(copy_path, sizeof(copy_path), "%s.copy.wmf", argv[1]) < 0) {
-        return 2;
-    }
-    recording = CreateMetaFileA(argv[1]);
+    recording = CreateMetaFileA(NULL);
     if (recording == NULL) {
         goto done;
     }
@@ -59,8 +52,9 @@ int main(int argc, char **argv)
     bits = (BYTE *)HeapAlloc(GetProcessHeap(), 0, bit_count);
     if (bits == NULL || GetMetaFileBitsEx(original, bit_count, bits) != bit_count ||
         (restored = SetMetaFileBitsEx(bit_count, bits)) == NULL ||
-        (copied = CopyMetaFileA(original, copy_path)) == NULL ||
-        (reopened = GetMetaFileA(copy_path)) == NULL) {
+        (copied = CopyMetaFileA(original, NULL)) == NULL ||
+        GetMetaFileBitsEx(copied, bit_count, bits) != bit_count ||
+        (reopened = SetMetaFileBitsEx(bit_count, bits)) == NULL) {
         goto done;
     }
     playback = CreateCompatibleDC(NULL);
@@ -112,8 +106,6 @@ done:
     if (bits != NULL) {
         HeapFree(GetProcessHeap(), 0, bits);
     }
-    DeleteFileA(argv[1]);
-    DeleteFileA(copy_path);
     if (result == 0) {
         puts("WOW_METAFILE_PUBLIC_HOST_OK");
     }

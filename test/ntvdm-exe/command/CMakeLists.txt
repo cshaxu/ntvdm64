@@ -20,6 +20,9 @@ target_include_directories(mvdm-command-capture-test PRIVATE
   "${CMAKE_SOURCE_DIR}/src/ntvdm-exe/command"
   "${CMAKE_SOURCE_DIR}/src/ntvdm-exe/softpc")
 target_compile_options(mvdm-command-capture-test PRIVATE /W4 /WX /Gy)
+set_property(SOURCE "${CMAKE_SOURCE_DIR}/src/compat/command/command_capture.c"
+  "${CMAKE_SOURCE_DIR}/src/compat/guest-fs/guest_fs.c"
+  APPEND PROPERTY COMPILE_OPTIONS /DNTVDM_COMMAND_CAPTURE_UNIT "/FI${CMAKE_SOURCE_DIR}/test/support/unit/image_lookup_mock.h")
 target_compile_features(mvdm-command-capture-test PRIVATE c_std_11)
 target_link_options(mvdm-command-capture-test PRIVATE /OPT:REF)
 target_link_libraries(mvdm-command-capture-test PRIVATE compat-host-context-input compat-text-input compat-display-input ntdll shell32 pathcch)

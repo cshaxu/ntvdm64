@@ -1,6 +1,4 @@
-/* S2 parent-façade contract.  The runner supplies a new, build-owned leaf in
- * T461_REGISTRY_FIXTURE_ROOT.  This fixture refuses pre-existing input and
- * only removes the exact file it created. */
+/* Shared pagefile-backed image for two independent writer processes. */
 #define WIN32_NO_STATUS
 #include <windows.h>
 #undef WIN32_NO_STATUS
@@ -8,24 +6,7 @@
 #include <string.h>
 #include <stdlib.h>
 
-DWORD compat_guest_fs_product_path_a(LPCWSTR relative, LPSTR path, DWORD capacity)
-{
-    DWORD length;
-    (void)relative;
-    length=GetEnvironmentVariableA("T461_REGISTRY_FIXTURE_ROOT",path,capacity);
-    if (!length || length>=capacity || length+11u>capacity) return ERROR_PATH_NOT_FOUND;
-    if (path[length-1u]!='\\') { path[length++]='\\'; path[length]=0; }
-    lstrcatA(path,"NTVDM.REG");
-    return ERROR_SUCCESS;
-}
-
-DWORD compat_guest_fs_product_path_w(LPCWSTR relative, LPWSTR path, DWORD capacity)
-{
-    char file[MAX_PATH];
-    DWORD status=compat_guest_fs_product_path_a(relative,file,ARRAYSIZE(file));
-    if (status) return status;
-    return MultiByteToWideChar(CP_ACP,0,file,-1,path,capacity)?0:GetLastError();
-}
+#include "registry_store.h"
 
 static unsigned compat_wow_test_reload_failure,compat_wow_test_reload_calls,compat_wow_test_reload_live;
 static BOOL compat_wow_test_reload_tracking;
@@ -55,13 +36,12 @@ static char *compat_wow_test_reload_strdup(const char *text)
     copy=_strdup(text);if(compat_wow_test_reload_tracking && copy)++compat_wow_test_reload_live;
     return copy;
 }
-#define ReplaceFileW(a,b,c,d,e,f) (compat_wow_test_reload_tracking ? (SetLastError(ERROR_CANCELLED),FALSE) : ReplaceFileW(a,b,c,d,e,f))
 #define _strdup compat_wow_test_reload_strdup
 #define malloc compat_wow_test_reload_malloc
 #define calloc compat_wow_test_reload_calloc
 #define free compat_wow_test_reload_free
 #include "../../../src/compat/wow/wow_registry.c"
-#undef ReplaceFileW
+#undef CloseHandle
 #undef _strdup
 #undef malloc
 #undef calloc
@@ -76,17 +56,16 @@ static int compat_wow_test_require(LONG actual, LONG expected, LPCSTR label)
 
 /* Exercise every allocation in reload, update and commit, then cancel at
  * replacement. Neither the original file nor the published image may change. */
-static int compat_wow_test_reload_failures(HKEY key, const char *path)
+static int compat_wow_test_reload_failures(HKEY key)
 {
     compat_wow_shadow_image saved=compat_wow_image;
     DWORD saved_size=(DWORD)strlen(saved.contents);
     compat_wow_value *value=saved.keys ? saved.keys->values : NULL;
     unsigned fail;
     LONG status;
-    HANDLE file;
-    DWORD written;
     static const char bad[]=";K:x\r\n";
     if (!value || value->data_size!=4 || memcmp(value->data,"new",4)) return 90;
+    compat_wow_test_refusal=ERROR_CANCELLED;
     for(fail=1; ; ++fail) {
         compat_wow_test_reload_failure=fail;
         compat_wow_test_reload_calls=compat_wow_test_reload_live=0;
@@ -100,21 +79,15 @@ static int compat_wow_test_reload_failures(HKEY key, const char *path)
         if(status==ERROR_CANCELLED && compat_wow_test_reload_calls==fail-1 && fail>1) break;
         if(status!=ERROR_NOT_ENOUGH_MEMORY || compat_wow_test_reload_calls<fail) return 92;
     }
-    /* Corrupt only the file this fixture created. Reload must leave both
-     * layers unchanged even when parsing fails after the first valid key. */
-    file=CreateFileA(path,GENERIC_WRITE,0,NULL,OPEN_EXISTING,0,NULL);
-    if(file==INVALID_HANDLE_VALUE || SetFilePointer(file,0,NULL,FILE_END)!=saved_size ||
-            !WriteFile(file,bad,sizeof(bad)-1,&written,NULL) || written!=sizeof(bad)-1)
-        return 93;
-    CloseHandle(file);
+    compat_wow_test_refusal=0;
+    if(compat_wow_test_store->size!=saved_size || saved_size+sizeof(bad)>sizeof(compat_wow_test_store->bytes))return 93;
+    memcpy(compat_wow_test_store->bytes+saved_size,bad,sizeof(bad)-1);
+    compat_wow_test_store->size+=sizeof(bad)-1;
     status=ntvdm_shadow_reg_set_value_ex(key,"Old",0,REG_SZ,(const BYTE *)"bad",4);
     if(status!=ERROR_BAD_FORMAT || compat_wow_image.contents!=saved.contents ||
             compat_wow_image.base_size!=saved.base_size ||
             compat_wow_image.keys!=saved.keys) return 94;
-    file=CreateFileA(path,GENERIC_WRITE,0,NULL,OPEN_EXISTING,0,NULL);
-    if(file==INVALID_HANDLE_VALUE || SetFilePointer(file,saved_size,NULL,FILE_BEGIN)!=saved_size ||
-            !SetEndOfFile(file)) return 95;
-    CloseHandle(file);
+    compat_wow_test_store->size=saved_size;
     printf("PASS image rollback across %u allocation failures, cancellation and malformed footer\n",fail-1);
     return 0;
 }
@@ -209,15 +182,19 @@ static int compat_wow_test_persistence_boundary(void)
 
 int main(int argc, char **argv)
 {
-    HKEY root,child,leaf,stale; char value[32],name[32]; LONG size; DWORD count,written,type,data_size,values;
-    HANDLE file; char path[MAX_PATH], executable[MAX_PATH], command_line[MAX_PATH+32];
+    HKEY root,child,leaf,stale; char value[32],name[32]; LONG size; DWORD count,type,data_size,values;
+    HANDLE mapping; char executable[MAX_PATH], command_line[MAX_PATH+64];
+    SECURITY_ATTRIBUTES attributes={sizeof(attributes),NULL,TRUE};
     PROCESS_INFORMATION first,second; STARTUPINFOA startup;
     static const char baseline[]="Windows Registry Editor Version 5.00\r\n\r\n"
         "[HKEY_CLASSES_ROOT\\S2\\Base]\r\n\"Old\"=\"old\"\r\n\"Old\"=-\r\n"
         "[HKEY_CLASSES_ROOT\\S2\\Hidden]\r\n"
         "[HKEY_CLASSES_ROOT\\Baseline]\r\n@=\"baseline\"\r\n\"Old\"=\"old\"";
 
-    if (argc==3 && !strcmp(argv[1],"writer")) {
+    if (argc==4 && !strcmp(argv[1],"writer")) {
+        mapping=(HANDLE)(ULONG_PTR)_strtoui64(argv[3],NULL,16);
+        compat_wow_test_store=MapViewOfFile(mapping,FILE_MAP_ALL_ACCESS,0,0,sizeof(*compat_wow_test_store));
+        if (!compat_wow_test_store) return 39;
         if (!compat_wow_shadow_registry_initialize()) {
             fprintf(stderr,"WRITER_INIT_ERROR=%lu\n",GetLastError());
             return 40;
@@ -225,17 +202,17 @@ int main(int argc, char **argv)
         if (ntvdm_shadow_reg_open_key(HKEY_CLASSES_ROOT,"S2",&root)!=ERROR_SUCCESS) return 41;
         if (ntvdm_shadow_reg_set_value_ex(root,argv[2],0,REG_SZ,(const BYTE *)argv[2],
             (DWORD)strlen(argv[2])+1u)!=ERROR_SUCCESS) return 42;
-        ntvdm_shadow_reg_close_key(root); compat_wow_shadow_registry_shutdown(); return 0;
+        ntvdm_shadow_reg_close_key(root); compat_wow_shadow_registry_shutdown();
+        UnmapViewOfFile(compat_wow_test_store); CloseHandle(mapping); return 0;
     }
     { int error=compat_wow_test_native_boundaries();if(error)return error;
       error=compat_wow_test_persistence_boundary();if(error)return error;
     }
-    if (compat_guest_fs_product_path_a(L"",path,sizeof(path))) return 2;
-    /* CREATE_NEW is intentional: never replace an existing product overlay. */
-    file=CreateFileA(path,GENERIC_WRITE,0,NULL,CREATE_NEW,FILE_ATTRIBUTE_NORMAL,NULL);
-    if (file==INVALID_HANDLE_VALUE) return 3;
-    if (!WriteFile(file,baseline,sizeof(baseline)-1u,&written,NULL) || written!=sizeof(baseline)-1u) return 4;
-    CloseHandle(file);
+    mapping=CreateFileMappingW(INVALID_HANDLE_VALUE,&attributes,PAGE_READWRITE,0,sizeof(*compat_wow_test_store),NULL);
+    if(!mapping)return 2;
+    compat_wow_test_store=MapViewOfFile(mapping,FILE_MAP_ALL_ACCESS,0,0,sizeof(*compat_wow_test_store));
+    if(!compat_wow_test_store)return 3;
+    compat_wow_test_seed(compat_wow_test_store,baseline);
     if (!compat_wow_shadow_registry_initialize()) return 5;
     if (ntvdm_shadow_reg_open_key(HKEY_LOCAL_MACHINE,"HARDWARE\\DEVICEMAP\\SERIALCOMM",
         &root)!=ERROR_FILE_NOT_FOUND || root) return 112;
@@ -257,7 +234,7 @@ int main(int argc, char **argv)
                 sizeof(record),&required),STATUS_UNSUCCESSFUL,"native partial unsupported")) return 87;
     }
     if (compat_wow_test_require(ntvdm_shadow_reg_set_value_ex(root,"Old",0,REG_SZ,(const BYTE *)"new",4),ERROR_SUCCESS,"override baseline")) return 53;
-    { int error=compat_wow_test_reload_failures(root,path);if(error)return error; }
+    { int error=compat_wow_test_reload_failures(root);if(error)return error; }
     if (compat_wow_test_require(ntvdm_shadow_reg_set_value_ex(root,"Added",0,REG_SZ,(const BYTE *)"added",6),ERROR_SUCCESS,"add baseline value")) return 54;
     data_size=sizeof(value);
     if (compat_wow_test_require(ntvdm_shadow_reg_query_value_ex(root,"Old",NULL,&type,(BYTE *)value,&data_size),ERROR_SUCCESS,"query override") || strcmp(value,"new")) return 55;
@@ -305,15 +282,15 @@ int main(int argc, char **argv)
     if (compat_wow_test_require(ntvdm_shadow_reg_close_key(child),ERROR_SUCCESS,"restart close created") ||
         compat_wow_test_require(ntvdm_shadow_reg_close_key(root),ERROR_SUCCESS,"restart close baseline")) return 24;
 
-    /* Two separate parent processes start from the same file.  Both writes
+    /* Two separate parent processes share the same committed bytes.  Both writes
      * must survive; the named commit mutex serializes read-modify-replace. */
     if (!GetModuleFileNameA(NULL,executable,sizeof(executable))) return 29;
     memset(&startup,0,sizeof(startup)); startup.cb=sizeof(startup);
     memset(&first,0,sizeof(first)); memset(&second,0,sizeof(second));
-    wsprintfA(command_line,"\"%s\" writer CrossA",executable);
-    if (!CreateProcessA(NULL,command_line,NULL,NULL,FALSE,0,NULL,NULL,&startup,&first)) return 30;
-    wsprintfA(command_line,"\"%s\" writer CrossB",executable);
-    if (!CreateProcessA(NULL,command_line,NULL,NULL,FALSE,0,NULL,NULL,&startup,&second)) return 31;
+    sprintf_s(command_line,sizeof(command_line),"\"%s\" writer CrossA %p",executable,mapping);
+    if (!CreateProcessA(NULL,command_line,NULL,NULL,TRUE,0,NULL,NULL,&startup,&first)) return 30;
+    sprintf_s(command_line,sizeof(command_line),"\"%s\" writer CrossB %p",executable,mapping);
+    if (!CreateProcessA(NULL,command_line,NULL,NULL,TRUE,0,NULL,NULL,&startup,&second)) return 31;
     WaitForSingleObject(first.hProcess,INFINITE); WaitForSingleObject(second.hProcess,INFINITE);
     GetExitCodeProcess(first.hProcess,&count); CloseHandle(first.hThread); CloseHandle(first.hProcess);
     if (count) { fprintf(stderr,"FIRST_WRITER_EXIT=%lu\n",count); CloseHandle(second.hThread); CloseHandle(second.hProcess); return 32; }
@@ -332,19 +309,18 @@ int main(int argc, char **argv)
      * must leave both the accepted in-memory view and the durable value intact. */
     /* Permit the transaction's read phase but deny replacement/delete sharing,
      * so this exercises atomic commit failure rather than a preflight read. */
-    file=CreateFileA(path,GENERIC_READ,FILE_SHARE_READ,NULL,OPEN_EXISTING,0,NULL);
-    if (file==INVALID_HANDLE_VALUE) return 25;
+    compat_wow_test_refusal=ERROR_SHARING_VIOLATION;
     if (compat_wow_test_require(ntvdm_shadow_reg_open_key(HKEY_CLASSES_ROOT,"Baseline",&root),ERROR_SUCCESS,"rollback baseline")) return 26;
-    if (ntvdm_shadow_reg_set_value_ex(root,"Old",0,REG_SZ,(const BYTE *)"bad",4)==ERROR_SUCCESS) return 27;
+    if (ntvdm_shadow_reg_set_value_ex(root,"Old",0,REG_SZ,(const BYTE *)"bad",4)!=ERROR_SHARING_VIOLATION) return 27;
     data_size=sizeof(value);
     if (compat_wow_test_require(ntvdm_shadow_reg_query_value_ex(root,"Old",NULL,&type,(BYTE *)value,&data_size),ERROR_SUCCESS,"rollback query") || strcmp(value,"new")) return 28;
-    ntvdm_shadow_reg_close_key(root); CloseHandle(file);
+    ntvdm_shadow_reg_close_key(root); compat_wow_test_refusal=0;
     compat_wow_shadow_registry_shutdown();
     if(!compat_wow_shadow_registry_initialize() || ntvdm_shadow_reg_open_key(HKEY_CLASSES_ROOT,"Baseline",&root))return 125;
     data_size=sizeof(value);
     if(ntvdm_shadow_reg_query_value_ex(root,"Old",NULL,NULL,(BYTE *)value,&data_size) || strcmp(value,"new"))return 126;
     compat_wow_shadow_registry_shutdown();
-    if(!DeleteFileA(path))return 127;
+    if(!UnmapViewOfFile(compat_wow_test_store) || !CloseHandle(mapping))return 127;
     puts("T461_S3_REGISTRY_PERSISTENCE_OK");
     return 0;
 }

@@ -200,6 +200,8 @@ async function runUnitCheckpoint(OutputRoot, reserve, write, limit, persist) {
             status.runs = status.selected - status.reused;
             status.processes = report.processes;
             status.byCatalog = report.byCatalog;
+            if (lane.name === 'addon' && process.env.NTVDM_TRACE_ENTRY)
+                log(JSON.stringify({addonCases: report.cases.map(({name,elapsedMs})=>[name,elapsedMs])}));
             if (lane === host && process.env.NTVDM_TRACE_ENTRY) {
                 const groups = Map.groupBy(report.cases, row => row.profile ?? row.suite);
                 const nativeCases = Array.from(groups, ([name, rows]) => ({

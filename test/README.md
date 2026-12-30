@@ -172,12 +172,11 @@ The desktop supervisor watches the managed result tree for forbidden
 writes using asynchronous Windows directory notifications. Each unit
 case that needs a real file owns its contents and lifetime. The supervisor
 checks loss of notifications and transient writes during execution.
-L0 uses no scratch directory for a pure case. A filesystem test creates
-only its own case root when dispatched. The supervisor admits ancestors
-and declared case paths under unit-tests, including architecture-specific
-CTest workspaces. Do not grant an entire lane write access. Pass parser
-vectors and machine inputs through pipes. Keep real files for file
-identity, search, stream, storage, rollback and release contracts.
+L0 creates no test files or directories. Pass data and results through
+memory or pipes. Use test doubles for paths, file identity, locks, storage,
+registry and rollback. The isolated supervisor rejects transient writes under
+the configured test root during standalone execution. Keep failure evidence
+and delivery receipts separate from unit execution.
 Only audited deterministic checks can consume `current/unit-proofs`.
 Missing or changed inputs trigger real execution. The coverage report
 itself cannot authorize reuse.
@@ -218,18 +217,13 @@ For offline Win95 configuration give
 
 Integration preparation scripts live in `test/integration/setup`. Native observers,
 guest stimulus and runtime diagnostics live in `test/integration/observation`.
-Tool unit tests mirror the tool tree in `test/tools`. The L0 support runner
-discovers all `.mjs` files there and all `.test.mjs` files in `test/support`.
-Each selected file must register at least one passing Node test. Keep shared
-helpers under `test/support`. Tool integration tests and their fixtures,
-including package staging, live under `test/integration/tools`.
-
-L0 discovers two package tests in `tools/build`. The publication test
-checks manifests, images and rollback on copies. Reuse its successful
-receipt only for identical inputs. The staging test always exercises
-disposable files, a simulated list of package users and a released lease
-with an abandoned receipt. Integration runs still check actual users
-before retiring their own stages. They do not replay release failures.
+The support runner discovers test/support/*.test.mjs and test/tools
+recursively. L0 runs the pure assertions. L1 basic-tools runs the real
+CLI workflows, physical tool contracts under test/tools/build and support
+fixtures marked // @tool-integration. Use that marker only when the test
+itself observes a real OS or tool boundary. Keep decision logic in L0.
+Release validation uses isolated copies. Each selected file must register a
+passing test. Build tool inputs before running the selected tiers.
 
 `integration/` owns entrypoints that actually start the selected product,
 exercise real RPC/worker/frontend/guest behavior and inspect its output or
@@ -445,7 +439,7 @@ through cleanup. Do not run simultaneous suites. A gate can require
 multiple cooperating guest processes.
 
 Follow the [architecture rules](../docs/rules/ARCHITECTURE.md#integration-test-tiers)
-for capability ownership. L1 covers DOS programs on NTDOS, L2 NTVDM WOW,
+for capability ownership. L1 covers NTDOS, text Win32 and basic tools, L2 NTVDM WOW,
 L3 early Windows on NTDOS, L4 standalone DOS and Windows 3.x on VDMBOOT,
 and L5 Windows 9x on VDMBOOT with the W9X drivers.
 

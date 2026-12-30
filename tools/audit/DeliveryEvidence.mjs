@@ -17,6 +17,7 @@ if (releaseTest) assert(standalone && level !== 'small' && digest === 'standalon
 else if (key === 'current/standalone-units') assert(standalone && level === 'small');
 else assert.match(key, /^current\/delivery-[0-9]+$/);
 const automatic = standalone || action === 'finish';
+const memory = standalone && key === 'current/standalone-units' && !fs.existsSync(root);
 const target = [standalone && !releaseTest && level !== 'small' ? key + '/Full' : key];
 const directory = path.join(workspace, target[0]);
 const read = name => fs.readFileSync(root + '/' + name, 'utf8').trim();
@@ -29,7 +30,7 @@ if (automatic) {
             assert(!fs.existsSync(root + '/' + marker + '.txt'), 'Protected delivery: ' + root);
         if (status !== '0' && !fs.existsSync(directory)) process.exit(0);
     }
-    if (target[0] === key) {
+    if (!memory && target[0] === key) {
         const allowed = new Set(['run.txt', 'Full']);
         if (releaseTest) for (const name of ['cache','package']) allowed.add(name);
         if (!standalone) for (const name of [
@@ -91,6 +92,7 @@ function review(rows) {
             console.error('Failure evidence',dir);
         }
     }
+    if (memory) return;
     const reason = automatic ? 'Completed locked run ' + digest : 'Operator reviewed exact delivery inventory';
     return {
         targets: [{path: target[0], owner: root, inventorySha256: summary.InventorySha256, reason}],
@@ -108,7 +110,14 @@ async function permit() {
     cleanup = performance.now();
 }
 try {
-    if (action === 'inspect') {
+    if (memory) {
+        if (quota) await permit();
+        if (status === '0') {
+            assert(unitSummary, 'Missing unit result');
+            review([]);
+            checkBudget();
+        }
+    } else if (action === 'inspect') {
         const rows = clearBuildOutput({ target, inventory: true });
         console.log(JSON.stringify({summary: rows.pop(), review: rows}, null, 2));
     } else {
@@ -123,9 +132,11 @@ if (result) {
     console.log(result);
     if (standalone) console.log(JSON.stringify({inventoryMs, cleanupMs: Math.round(performance.now() - cleanup)}));
     assert(!fs.existsSync(directory), 'Residual output: ' + directory);
-    if (timing) {
-        const budget = timing();
-        console.log(JSON.stringify({tierBudgetMs: budget}));
-        if (budget.failed.length) assert.fail('Test budget exceeded: ' + budget.failed.join(', '));
-    }
+    checkBudget();
+}
+function checkBudget() {
+    if (!timing) return;
+    const budget = timing();
+    console.log(JSON.stringify({tierBudgetMs: budget}));
+    if (budget.failed.length) assert.fail('Test budget exceeded: ' + budget.failed.join(', '));
 }

@@ -126,12 +126,11 @@ const profiles = {
     'softpc-observer-error': {
         component: 'compat', testKind: 'unit',
         architectures: ['x86', 'x64'], evidence: true, inOutput: true, timeout: 20000,
-        frozenInputs: ['src/compat/worker/mvdm_softpc_observation.c', 'test/compat/worker/softpc_observer_error_test.c'],
+        frozenInputs: ['src/compat/worker/mvdm_softpc_observation.c', 'test/support/unit/trace_sink.h', 'test/compat/worker/softpc_observer_error_test.c'],
         executions(cases) {
             if (cases.length < 2) return cases;
             return [{
                 image: cases[0].image, args: cases.flatMap(item => item.args),
-                artifacts: Object.assign({}, ...cases.map(item => item.artifacts)),
                 measurements(witness) {
                     const lines = witness.trimEnd().split(/\r?\n/);
                     assert.equal(lines.length, cases.length);
@@ -148,10 +147,7 @@ const profiles = {
         cases: ['disabled', 'long', 'missing', 'enabled'].map(mode => {
             const trace = mode === 'missing' ? 'absent/trace.txt' : mode + '.trace';
             return { image: 'softpc-observer-error', name: mode, args: [trace, mode],
-                marker: /OBSERVER_LAST_ERROR result=0/,
-                artifacts: { [trace]: mode === 'enabled'
-                    ? [/fixture cr0=00000001 cr3=00000002 csip=0003:0004 dsbase=00000005 dslimit=00000006/]
-                    : null } };
+                marker: /OBSERVER_LAST_ERROR result=0/ };
         })
     },
     'redirector-async': {
@@ -438,17 +434,16 @@ const profiles = {
     },
     'wow-registry-provider': {
         component: 'compat', testKind: 'unit', architectures: ['x86', 'x64'], inOutput: true, timeout: 40000,
-        environment: out => ({ ...process.env, T461_REGISTRY_FIXTURE_ROOT: out }),
-        cases: [{ image: 'wow-registry-provider', outputs: ['fixture.reg'], marker: /PROVIDER concurrent_reads=2000 writes=32 native_and_wow=1 exception_unlock=1 absent_null=1/ },
+        cases: [{ image: 'wow-registry-provider', marker: /PROVIDER concurrent_reads=2000 writes=32 native_and_wow=1 exception_unlock=1 absent_null=1/ },
             { image: 'wow-registry-overlay', marker: /T461_S3_REGISTRY_PERSISTENCE_OK/ }],
         frozenInputs: ['src/compat/wow/wow_registry.c', 'test/compat/wow/registry_provider_fixture.c',
-            'test/compat/wow/t461_registry_overlay_fixture.c']
+            'test/compat/wow/t461_registry_overlay_fixture.c', 'test/compat/wow/registry_store.h']
     },
     'wow-registration-trace': {
         component: 'compat', testKind: 'unit', cache: 'msvc-x86-release/wow32', inOutput: true,
-        cases: [{ image: 'wow-registration-trace', outputs: ['registration.trace'], marker: /WOW_RETIREMENT_TRACE_LAST_ERROR cases=12 failures=0/ }],
+        cases: [{ image: 'wow-registration-trace', marker: /WOW_RETIREMENT_TRACE_LAST_ERROR cases=12 failures=0/ }],
         generatedInputs: ['wow-registration-trace.inc'],
-        frozenInputs: ['src/compat/wow/handlers.c', 'test/compat/wow/registration_trace_error_fixture.c']
+        frozenInputs: ['src/compat/wow/wow_user_failure.c', 'test/support/unit/trace_sink.h', 'test/compat/wow/registration_trace_error_fixture.c']
     },
     'wow-callback-cost-unit': {
         component: 'test-support', testKind: 'unit',
@@ -501,15 +496,14 @@ const profiles = {
     'wow-output-contracts': {
         component: 'mvdm-host', testKind: 'unit',
         cases: ['embedding_root', 'fax_failure', 'font_output'].map(name => ({
-            image: 'wow-output-' + name, name, artifacts: { 'NTVDM.REG': null },
+            image: 'wow-output-' + name, name,
             component: name === 'embedding_root' ? 'compat' : 'mvdm-host'
         })),
-        inOutput: true, evidence: true, timeout: 10000,
-        environment: out => ({ ...process.env, T478_EMBEDDING_ROOT: out })
+        inOutput: true, evidence: true, timeout: 10000
     },
     'wow-dib-contracts': {
         component: 'mvdm-host', testKind: 'unit',
-        cases: ['failure_cleanup', 'retirement'].map(name => ({ image: 'wow-dib-' + name, workspace: true, name })),
+        cases: ['failure_cleanup', 'retirement'].map(name => ({ image: 'wow-dib-' + name, name })),
         inOutput: true, timeout: 10000
     },
     'wow-provider-contracts': {
@@ -527,7 +521,7 @@ const profiles = {
     },
     'wow-metafile-host': {
         component: 'mvdm-host', testKind: 'unit', inOutput: true,
-        cases: [{ image: 'wow-metafile-host', name: 'result', outputs: ['roundtrip.wmf'], marker: /WOW_METAFILE_PUBLIC_HOST_OK/i }]
+        cases: [{ image: 'wow-metafile-host', name: 'result', marker: /WOW_METAFILE_PUBLIC_HOST_OK/i }]
     },
     'wow-start-glass-forwarding': {
         component: 'compat', testKind: 'unit', architectures: ['x86', 'x64'],
@@ -743,7 +737,7 @@ const profiles = {
     'wow-file-cache': {
         component: 'mvdm-host', testKind: 'unit',
         cache: 'msvc-x86-release/wow32',
-        cases: [{ image: 'wow-file-cache', workspace: true, name: 'fixture', requireX86: true,
+        cases: [{ image: 'wow-file-cache', name: 'fixture', requireX86: true,
             marker: /WOW_FILE_CACHE checks=[1-9][0-9]* failures=0/ }],
         generatedPaths: ['file-cache-production-object.txt'],
         frozenInputs: ['tools/build/wow32/file-cache-test.cmake'],
@@ -826,8 +820,7 @@ async function runProfile(name, profile, destination, frozen, timings, ObjectPat
     for (const arch of architectures) {
         const separate = architectures.length > 1 && profile.cases.length > 1;
         const out = separate ? path.join(destination, arch) : destination;
-        const workspace = !timings.memory || timings.buildOnly || profile.cases.some(item =>
-            !shared.has(item.name ?? item.image) && (item.workspace || item.outputs || item.artifacts));
+        const workspace = !timings.memory || timings.buildOnly;
         if (timings.evidence && workspace) checkedPath(out, { buildOnly: true, mkdir: true });
         else if (!timings.evidence && separate) fs.mkdirSync(out);
         const dual = architectures.length > 1 && !separate;
@@ -896,8 +889,6 @@ async function runProfile(name, profile, destination, frozen, timings, ObjectPat
                 faults.push(pattern + ' count != ' + count);
             if (item.lineCount) faults.push('case lines != ' + item.lineCount);
             if (item.check) faults.push(item.check.name);
-            for (const [file, markers] of Object.entries(item.artifacts ?? {}))
-                faults.push(markers ? file + ' missing ' + markers.join(', ') : 'unexpected ' + file);
             return {input: [item.image, ...args].join(' '), fault: faults.join(' | ')};
         }
         // Only batch fixtures with an explicit reset and per-case receipts.
@@ -921,8 +912,7 @@ async function runProfile(name, profile, destination, frozen, timings, ObjectPat
             if (shared.has(label)) continue;
             const args = [
                 ...(verify.args ?? []),
-                ...(verify.inputs ?? []).map(file => path.join(cache, file)),
-                ...(verify.outputs ?? []).map(file => path.join(out, file))
+                ...(verify.inputs ?? []).map(file => path.join(cache, file))
             ];
             const start = performance.now();
             const capture = timings.evidence ? {} : undefined;
@@ -959,13 +949,6 @@ async function runProfile(name, profile, destination, frozen, timings, ObjectPat
             if (verify.reject) assert.doesNotMatch(witness, verify.reject, 'Unexpected failure: ' + verify.image);
             for (const [pattern, count] of verify.counts ?? (verify.count ? [verify.count] : [])) {
                 assert.equal([...witness.matchAll(pattern)].length, count, 'Incomplete results: ' + verify.image);
-            }
-            for (const [leaf, markers] of Object.entries(verify.artifacts ?? {})) {
-                const artifact = path.join(out, leaf);
-                if (markers) {
-                    const contents = fs.readFileSync(artifact, 'utf8');
-                    for (const marker of markers) assert.match(contents, marker, 'Artifact witness missing: ' + leaf);
-                } else assert(!fs.existsSync(artifact), 'Unexpected fixture artifact: ' + leaf);
             }
             if (verify.lineCount) assert.equal([...text.matchAll(/^case=/gm)].length, verify.lineCount, 'Incomplete converter results');
             if (verify.check) {

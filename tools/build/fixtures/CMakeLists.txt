@@ -90,6 +90,8 @@ function(fixture name link_mode)
 endfunction()
 fixture(lib-win32-test-process-image-application-search CL test/lib-win32/process-image/application_search_test.c
   src/lib-win32/process-image/application_search.c src/lib-win32/process-image/application.c)
+target_compile_options(lib-win32-test-process-image-application-search_objects PRIVATE
+  "/FI${NTVDM_REPO}/test/support/unit/image_lookup_mock.h")
 set_property(TARGET lib-win32-test-process-image-application-search_objects PROPERTY FIXTURE_LIBRARIES shell32.lib)
 fixture(common-native-hook-packet CL test/common/native-hook/packet_test.c src/common/native-hook/packet.c)
 set_property(TARGET common-native-hook-packet_objects PROPERTY COMPILE_OPTIONS /nologo /std:c11)

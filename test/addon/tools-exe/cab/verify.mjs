@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
+import { toolFiles } from '../files.mjs';
 import path from 'node:path';
-import { fixtureOptions, freshEvidence, hashFile, repo } from '../../../support/fixture-process.mjs';
-import { cli } from '../cli.mjs';
+import { fixtureOptions, repo } from '../../../support/fixture-process.mjs';
+import { cliCases } from '../cli.mjs';
 
-export async function cab(argv, remaining) {
-    const invoke = cli(remaining, 30000);
+export async function cab(argv, remaining, files = toolFiles(false)) {
+    const { fs, freshEvidence, hashFile } = files;
     const { Cab, Output } = fixtureOptions(['Output'], ['Cab'], argv);
     const cab = fs.realpathSync(Cab ?? path.join(repo, 'build/.ninja/addon/cab/cab.exe'));
     const out = freshEvidence('Output', ['--output', Output]);
@@ -27,10 +27,15 @@ export async function cab(argv, remaining) {
     const replacement = loc('replacement.txt');
     fs.writeFileSync(replacement, 'generic replacement fixture');
     const steps = [];
-    async function run(name, args, success = true) {
-        const { exit, stderr } = await invoke(cab, args);
-        steps.push({ name, exit, expectedSuccess: success });
-        assert.equal(exit === 0, success, 'Unexpected CAB exit: ' + name + ' (' + exit + '): ' + stderr);
+    const commands = [];
+    const run = (name, args, success = true) => commands.push({ name, args, success });
+    async function flush() {
+        await cliCases(cab, commands, remaining, 30000, files);
+        for (const {name, success, result: {exit, stderr}} of commands) {
+            steps.push({ name, exit, expectedSuccess: success });
+            assert.equal(exit === 0, success, 'Unexpected CAB exit: ' + name + ' (' + exit + '): ' + stderr);
+        }
+        commands.length = 0;
     }
     function sameFiles(root, namesToSources) {
         for (const [name, source] of Object.entries(namesToSources)) {
@@ -39,27 +44,28 @@ export async function cab(argv, remaining) {
     }
     const originals = Object.fromEntries(fs.readdirSync(input).map(name => [name, path.join(input, name)]));
     const packed = loc('packed/sample01.cab');
-    await run('pack', ['pack', input, loc('packed'), '--prefix', 'sample', '--cab-size', '65536']);
-    const cabinets = fs.readdirSync(loc('packed')).filter(name => /\.cab$/i.test(name)).length;
-    assert(cabinets >= 3, 'Continuation was not exercised');
-    await run('list', ['list', packed]);
-    await run('extract', ['extract', packed, loc('extracted')]);
-    sameFiles(loc('extracted'), originals);
+    run('pack', ['pack', input, loc('packed'), '--prefix', 'sample', '--cab-size', '65536']);
+    run('list', ['list', packed]);
+    run('extract', ['extract', packed, loc('extracted')]);
     const combined = ['--replace', 'AlPhA.BIN', replacement, '--replace', 'gamma.txt', replacement];
-    await run('repack', ['repack', packed, loc('repacked'), ...combined]);
-    await run('extract-repacked', ['extract', loc('repacked/sample01.cab'), loc('re-extracted')]);
-    sameFiles(loc('re-extracted'), { 'alpha.bin': replacement, 'gamma.txt': replacement, 'beta.dat': originals['beta.dat'] });
-    await run('local-spanning-refusal', ['replace', packed, loc('local-span'), '--replace', 'alpha.bin', replacement], false);
+    run('repack', ['repack', packed, loc('repacked'), ...combined]);
+    run('extract-repacked', ['extract', loc('repacked/sample01.cab'), loc('re-extracted')]);
+    run('local-spanning-refusal', ['replace', packed, loc('local-span'), '--replace', 'alpha.bin', replacement], false);
 
     const small = loc('small-input');
     fs.mkdirSync(small);
     for (const name of ['one.dat', 'two.dat', 'three.dat']) fs.writeFileSync(path.join(small, name), ('payload-' + name).repeat(2000));
     const local = loc('local-source/data01.cab');
-    await run('local-source', ['pack', small, loc('local-source')]);
-    await run('local-change', ['replace', local, loc('local-change'), '--replace', 'one.dat', replacement, '--replace', 'three.dat', replacement]);
-    await run('local-extract', ['extract', loc('local-change/data01.cab'), loc('local-extract')]);
+    run('local-source', ['pack', small, loc('local-source')]);
+    run('local-change', ['replace', local, loc('local-change'), '--replace', 'one.dat', replacement, '--replace', 'three.dat', replacement]);
+    run('local-extract', ['extract', loc('local-change/data01.cab'), loc('local-extract')]);
+    run('local-identity', ['replace', local, loc('local-identity'), '--replace', 'one.dat', path.join(small, 'one.dat')]);
+    await flush();
+    const cabinets = fs.readdirSync(loc('packed')).filter(name => /\.cab$/i.test(name)).length;
+    assert(cabinets >= 3, 'Continuation was not exercised');
+    sameFiles(loc('extracted'), originals);
+    sameFiles(loc('re-extracted'), { 'alpha.bin': replacement, 'gamma.txt': replacement, 'beta.dat': originals['beta.dat'] });
     sameFiles(loc('local-extract'), { 'one.dat': replacement, 'three.dat': replacement, 'two.dat': path.join(small, 'two.dat') });
-    await run('local-identity', ['replace', local, loc('local-identity'), '--replace', 'one.dat', path.join(small, 'one.dat')]);
     assert.equal(hashFile(local), hashFile(loc('local-identity/data01.cab')), 'A no-op changed the cabinet');
 
     // A chain longer than pack can create, with one uncompressed file per volume.
@@ -104,9 +110,10 @@ export async function cab(argv, remaining) {
     const longFirst = path.join(longRoot, volumeName(0));
     const longPatched = loc('long-replaced');
     const lastMember = memberName(longCount - 1);
-    await run('long-list', ['list', longFirst]);
-    await run('long-replace', ['replace', longFirst, longPatched, '--replace', lastMember, replacement]);
-    await run('long-extract', ['extract', path.join(longPatched, volumeName(0)), loc('long-extracted')]);
+    run('long-list', ['list', longFirst]);
+    run('long-replace', ['replace', longFirst, longPatched, '--replace', lastMember, replacement]);
+    run('long-extract', ['extract', path.join(longPatched, volumeName(0)), loc('long-extracted')]);
+    await flush();
     for (let i = 0; i < longCount - 1; ++i) {
         assert.equal(hashFile(path.join(longPatched, volumeName(i))), hashFile(path.join(longRoot, volumeName(i))));
         assert.deepEqual(fs.readFileSync(loc('long-extracted/files/' + memberName(i))), payload(i));
@@ -125,7 +132,8 @@ export async function cab(argv, remaining) {
         ['duplicate-output', ['pack', input, loc('packed')]],
         ['invalid-cabinet', ['list', loc('invalid.cab')]],
         ['nested-directory', ['pack', loc('nested'), loc('nested-output')]]
-    ]) await run(name, arguments_, false);
+    ]) run(name, arguments_, false);
+    await flush();
     sameFiles(loc('extracted'), originals);
     console.log('PASS generic cabinet operations (' + steps.length + ' commands)');
     return { cabinets, longChainCabinets: longCount, steps };

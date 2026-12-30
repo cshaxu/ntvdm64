@@ -29,8 +29,16 @@ All sessions must preserve these boundaries for the
 
 Assign each integration scenario by the product capability it proves.
 The A–F component layers determine product build scope and L0 unit scope.
-L0 contains unit tests only. Verify basic behavior within the owning
-component using controlled inputs and collaborators. Do not launch a
+L0 contains unit tests only. Use memory inputs, in-process doubles for
+external dependencies and pipe results. Pure cases and their runner must
+not create scratch files or directories, including transient writes.
+Read-only code, immutable fixtures and validated build inputs are allowed.
+Physical checks of basic tools, including publication, staging and
+cleanup, belong to L1. Compiler input generation belongs to the build.
+Report build costs and results separately. A build receipt cannot substitute for a product unit assertion.
+Keep L1–L5 focused on observable user workflows. Do not move a test there
+solely because its old fixture used files.
+Verify basic behavior within the owning component using controlled inputs and collaborators. Do not launch a
 product chain to check a basic function. A fixture that starts several
 product components does not become a unit test by changing its label.
 Use existing guest workloads to observe interactions. Require an
@@ -43,7 +51,7 @@ consumers. The five integration tiers have the following boundaries.
 
 | Tier | Capability under test | Required execution path |
 | --- | --- | --- |
-| L1 | NTDOS programs and NTVWM integration | Report DOS behavior separately. L1 exclusively owns real NTVWM carrier, terminal, GUI and return checks. |
+| L1 | Basic DOS, text Win32 and basic tools | Report DOS, Win32 and real tool workflows separately. L1 exclusively owns real NTVWM carrier, terminal, GUI and return checks. |
 | L2 | NTVDM provides Windows on Windows (WOW) | Run Win16 applications through WOW, including mixed launches that exercise WOW. Observe only the peer effects needed for WOW isolation, handoff or recovery. |
 | L3 | NTDOS supports early Windows | Run Windows 1.01 and 2.03 on NTDOS. |
 | L4 | VDMBOOT supports standalone DOS and Windows 3.x | Boot original MS-DOS 3.30, 5.0, 6.22, 7.0, 7.1 and 8.0 as standalone systems. Run Windows 3.0, 3.1 and Chinese 3.2 on MS-DOS 6.22. Include VDMBOOT coexistence scenarios here. |

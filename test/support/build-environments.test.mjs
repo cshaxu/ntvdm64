@@ -1,12 +1,11 @@
+// @tool-integration
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { buildRunnerOptions, fixtureOptions, prepareBuildEnvironments, repo, runOwned, shortRoot, withScratchDirectory } from './fixture-process.mjs';
+import { buildRunnerOptions, repo, runOwned, shortRoot, withScratchDirectory } from './fixture-process.mjs';
 
 test('owned children retain local temporary paths and replace foreign ones', async () => {
-    for (const key of ['RunRoot', 'TempRoot'])
-        assert.throws(() => fixtureOptions([key], [], ['-' + key, repo]), /outside build/);
     await withScratchDirectory('temp-env', async dir => {
         for (const candidate of [repo, dir, shortRoot()]) {
             const capture = {};
@@ -18,16 +17,6 @@ test('owned children retain local temporary paths and replace foreign ones', asy
             const expected = candidate === repo ? path.join(process.env.NTVDM_TEMP, 'current') : candidate;
             assert.deepEqual(JSON.parse(capture.stdout), [expected, expected, expected]);
         }
-    });
-});
-
-test('environment preparation joins distinct failures once before starting builds', async () => {
-    await prepareBuildEnvironments([]);
-    await assert.rejects(prepareBuildEnvironments(['bad-a', 'bad-b', 'bad-a']), error => {
-        assert(error instanceof AggregateError);
-        assert.deepEqual(error.errors.map(item => item.message),
-            ['Invalid MSVC architecture', 'Invalid MSVC architecture']);
-        return true;
     });
 });
 

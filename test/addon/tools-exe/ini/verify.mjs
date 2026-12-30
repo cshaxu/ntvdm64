@@ -1,12 +1,11 @@
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
-import fs from 'node:fs';
+import { toolFiles } from '../files.mjs';
 import path from 'node:path';
-import { fixtureOptions, freshEvidence, hashFile } from '../../../support/fixture-process.mjs';
-import { cliCases, cliOptions } from '../cli.mjs';
+import { fixtureOptions, hashFile } from '../../../support/fixture-process.mjs';
+import { cliCases } from '../cli.mjs';
 
-export async function iniChecks(argv, remaining) {
-    const capturedTool = cliOptions();
+export async function iniChecks(argv, remaining, files = toolFiles(false)) {
+    const { fs, freshEvidence } = files;
     const options = fixtureOptions(['Tool', 'Out'], [], argv);
     const tool = fs.realpathSync(options.Tool);
     const out = freshEvidence('Out', ['--out', options.Out]);
@@ -15,18 +14,10 @@ export async function iniChecks(argv, remaining) {
     const cp936 = ['--codepage', '936'];
     let count = 0;
 
-    function ini(args, status = 0) {
-        const result = spawnSync(tool, args.map(String), { timeout: remaining(30000), ...capturedTool });
-        if (result.error) throw result.error;
-        assert.equal(result.status, status, [tool, ...args, result.stderr].join(' '));
-        ++count;
-        return result.stdout;
-    }
-
     let driverSha256;
     async function batch(commands) {
         const vectors = commands.map(({args, status = 0}) => ({args: args.map(String), status}));
-        driverSha256 = await cliCases(tool, vectors, remaining, 30000);
+        driverSha256 = await cliCases(tool, vectors, remaining, 30000, files);
         for (const {args, result, status} of vectors)
             assert.equal(result.exit, status, [tool, ...args, result.stderr].join(' '));
         count += vectors.length;
@@ -43,6 +34,7 @@ export async function iniChecks(argv, remaining) {
         return file;
     }
 
+    const collisions = [];
     for (const newline of ['\r\n', '\n', '\r']) {
         const original = ['; untouched \xe9 !%&<>', '[boot]', '  network.drv \t= old.drv  ; keep',
             'other=unchanged', '[386Enh]', 'device=one.386', '; device=two.386', '[tail]', 'z=last'].join(newline);
@@ -76,9 +68,10 @@ export async function iniChecks(argv, remaining) {
         check(deleted, original.replace('device=one.386' + newline, ''));
         check(appended, appendedResult);
         check(source, original);
-        ini([source, appended, 'set', 'boot', 'network.drv', 'new'], 1);
-        check(appended, appendedResult);
+        collisions.push({args:[source, appended, 'set', 'boot', 'network.drv', 'new'], status:1, appendedResult});
     }
+    await batch(collisions);
+    for (const {args, appendedResult} of collisions) check(args[1], appendedResult);
 
     for (const marker of [';', '#']) {
         const name = Buffer.from(marker).toString('hex');
@@ -128,54 +121,59 @@ export async function iniChecks(argv, remaining) {
 
     const flags = fixture('flags', '[s]\nx=old\n');
     const flagsResult = at('flags-result.ini');
-    ini([flags, flagsResult, 'set', 's', 'x', '--codepage']);
-    assert.equal(ini(['get', flagsResult, 's', 'x']).toString(), '--codepage');
-
     const gbk = hex => Buffer.from(hex, 'hex').toString('latin1');
     const oldValue = gbk('d4add6b5'), newValue = gbk('d0c2d6b5');
     const chineseText = '[' + gbk('b4b0bfda') + ']\r\n' + gbk('c3fbb3c6') + '=' + oldValue + '\r\n' + gbk('c2b7beb6') +
         '=C:\\' + gbk('bec9c4bfc2bc') + '\\' + gbk('cec4bcfe') + '.exe ; ' + gbk('d7a2cacd') + '\r\n';
     const chineseSource = fixture('中文', chineseText);
     const edited = at('中文-output.ini');
-    ini([chineseSource, edited, 'set', '窗口', '名称', '新值', ...cp936]);
-    check(edited, chineseText.replace(oldValue, newValue));
-    assert.equal(ini(['get', edited, '窗口', '路径', ...cp936]).toString(), 'C:\\旧目录\\文件.exe');
-    ini([chineseSource, at('unrepresentable.ini'), 'set', '窗口', '名称', '🙂', ...cp936], 2);
-    assert(!fs.existsSync(at('unrepresentable.ini')));
-
     const utf8 = fixture('utf8', '\ufeff[s]\nx=原值\n', 'utf8');
-    ini([utf8, at('utf8-result.ini'), 'set', 's', 'x', '新值']);
-    check(at('utf8-result.ini'), '\ufeff[s]\nx=新值\n', 'utf8');
     const preamble = fixture('preamble', '\ufeffx=one\n[s]\ny=2', 'utf8');
-    ini([preamble, at('preamble-result.ini'), 'append', '', 'z', 'two']);
-    check(at('preamble-result.ini'), '\ufeffz=two\r\nx=one\n[s]\ny=2', 'utf8');
-
     const left = Buffer.from([0x81, 0x41]), right = Buffer.from([0x81, 0x61]);
     const decode = new TextDecoder('shift_jis');
     const a = left.toString('latin1'), b = right.toString('latin1');
     const cp932 = fixture('cp932', '[' + a + ']\nx=one\n[' + b + ']\nx=two\n[s]\n' + a + '=first\n' + b + '=second\n');
-    assert.equal(ini(['get', cp932, decode.decode(left), 'x', '--codepage', 932]).toString(), 'one');
-    assert.equal(ini(['get', cp932, decode.decode(right), 'x', '--codepage', 932]).toString(), 'two');
-    const listed = ini(['list', cp932, '--codepage', 932]).toString();
-    assert(listed.includes('1\tactive\ts\t' + decode.decode(left) + '\tfirst\n'));
-    assert(listed.includes('1\tactive\ts\t' + decode.decode(right) + '\tsecond\n'));
-
-    for (const verb of ['replace-root', 'replace-text', 'drop-file', 'install-files', 'select-files', 'remove-files'])
-        ini([chineseSource, edited, verb, 's', 'x', 'v'], 2);
-    check(edited, chineseText.replace(oldValue, newValue));
-
     const badUtf8 = fixture('invalid-utf8', '[s]\nx=\xff\n');
-    ini(['get', badUtf8, 's', 'x', '--codepage', 65001], 2);
-    ini(['list', badUtf8, '--codepage', 65001], 2);
     const comma = ['--comma-section', 'Items'];
     const sourceText = '[other]\r\nx,9\r\n[Items]\n; x,7\n x ,  8  ; keep\n[tail]\ny=2';
     const table = fixture('comma', sourceText);
-    assert.equal(ini(['list', table, ...comma]).toString(),
-        '1\tcommented\tItems\tx\t7\n2\tactive\tItems\tx\t8\n');
-    ini([table, at('comma-result.ini'), 'set', 'items', 'x', '1000', ...comma]);
+    const [ , literal, , chinesePath, , , , first, second, listed ] = await batch([
+        {args:[flags, flagsResult, 'set', 's', 'x', '--codepage']},
+        {args:['get', flagsResult, 's', 'x']},
+        {args:[chineseSource, edited, 'set', '窗口', '名称', '新值', ...cp936]},
+        {args:['get', edited, '窗口', '路径', ...cp936]},
+        {args:[chineseSource, at('unrepresentable.ini'), 'set', '窗口', '名称', '🙂', ...cp936], status:2},
+        {args:[utf8, at('utf8-result.ini'), 'set', 's', 'x', '新值']},
+        {args:[preamble, at('preamble-result.ini'), 'append', '', 'z', 'two']},
+        {args:['get', cp932, decode.decode(left), 'x', '--codepage', 932]},
+        {args:['get', cp932, decode.decode(right), 'x', '--codepage', 932]},
+        {args:['list', cp932, '--codepage', 932]}
+    ]);
+    assert.equal(literal, '--codepage');
+    check(edited, chineseText.replace(oldValue, newValue));
+    assert.equal(chinesePath, 'C:\\旧目录\\文件.exe');
+    assert(!fs.existsSync(at('unrepresentable.ini')));
+    check(at('utf8-result.ini'), '\ufeff[s]\nx=新值\n', 'utf8');
+    check(at('preamble-result.ini'), '\ufeffz=two\r\nx=one\n[s]\ny=2', 'utf8');
+    assert.equal(first, 'one');
+    assert.equal(second, 'two');
+    assert(listed.includes('1\tactive\ts\t' + decode.decode(left) + '\tfirst\n'));
+    assert(listed.includes('1\tactive\ts\t' + decode.decode(right) + '\tsecond\n'));
+
+    const [rows, , empty] = await batch([
+        {args:['list', table, ...comma]},
+        {args:[table, at('comma-result.ini'), 'set', 'items', 'x', '1000', ...comma]},
+        {args:['list', table, '--comma-section', 'unused']},
+        {args:['list', fixture('bad-comma', '[Items]\nx=2'), ...comma], status:2},
+        {args:['get', badUtf8, 's', 'x', '--codepage', 65001], status:2},
+        {args:['list', badUtf8, '--codepage', 65001], status:2},
+        ...['replace-root', 'replace-text', 'drop-file', 'install-files', 'select-files', 'remove-files']
+            .map(verb => ({args:[chineseSource, edited, verb, 's', 'x', 'v'], status:2}))
+    ]);
+    check(edited, chineseText.replace(oldValue, newValue));
+    assert.equal(rows, '1\tcommented\tItems\tx\t7\n2\tactive\tItems\tx\t8\n');
     check(at('comma-result.ini'), sourceText.replace('  8', '  1000'));
-    assert.equal(ini(['list', table, '--comma-section', 'unused']).length, 0);
-    ini(['list', fixture('bad-comma', '[Items]\nx=2'), ...comma], 2);
+    assert.equal(empty, '');
     console.log('PASS ' + count + ' native INI checks');
     return {driverSha256, moduleSha256: hashFile(path.resolve(path.dirname(tool), '..', 'ini-vector.dll'))};
 }

@@ -20,6 +20,7 @@ int wmain(int argc,wchar_t **argv){
     compat_guest_fs_drives *d=NULL;DWORD n;int result=1;BOOL renamed=FALSE;
     if(argc!=3 || !argv[2][0] || argv[2][1]!=L':')return 64;
     drive[0]=argv[2][0];
+    unit_witness(argv[2]);
     swprintf_s(root,2048,L"%ls\\root",argv[1]);swprintf_s(ini,2048,L"%ls\\ntvdm64.ini",argv[1]);
     COMPAT_GUEST_FS_TEST_CHECK(GetFileAttributesW(argv[2])!=INVALID_FILE_ATTRIBUTES);
     COMPAT_GUEST_FS_TEST_CHECK(GetCurrentDirectoryW(2048,before));COMPAT_GUEST_FS_TEST_CHECK(CreateDirectoryW(root,NULL));

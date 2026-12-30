@@ -1,9 +1,8 @@
 # W9XFAT contracts and integration tests
 
 The [driver](../../../src/addon/win9x-drv/w9xfat/dll/w9xfat.c) owns the FAT view.
-L0 runs the in-memory and owned-directory checks in the same x86
-`w9xfat-provider-unit` process. The fixture uses the runner's fresh working
-directory under build. Its named-byte assertions require OEM437.
+L0 exercises the x86 provider against in-memory directory records and sectors.
+Its named-byte assertions require OEM437.
 Coverage includes short-name legality and
 existing aliases, Unicode paths, resize/reuse and failed-scan rollback, sector
 read/write bounds, unsupported metadata changes, distinct DOS/BIOS identities,

@@ -2,7 +2,7 @@
   "schema": 2,
   "suites": {
     "shared": ["unit-tests"],
-    "Product": ["win16-desktop", "win16-media", "win16-lfn", "win16-documents", "win16-idle", "win16-messages", "win16-controls", "dos-shell"],
+    "Product": ["win16-desktop", "win16-media", "win16-lfn", "win16-documents", "win16-idle", "win16-messages", "win16-controls", "dos-shell", "basic-tools"],
     "Control": ["win16-desktop", "win16-media", "win16-lfn", "win16-documents", "win16-idle", "win16-messages", "win16-controls"],
     "win9x": ["win95-vdmboot-windowed-editors", "win98-vdmboot-windowed-editors", "winme-vdmboot-windowed-editors", "patch-relocation-95"]
   },
@@ -25,12 +25,13 @@
   },
   "tiers": {
     "L0": ["unit-tests"],
-    "L1": ["dos-shell"],
+    "L1": ["dos-shell", "basic-tools"],
     "L2": ["win16-desktop", "win16-media", "win16-lfn", "win16-documents", "win16-idle", "win16-messages", "win16-controls"],
     "L3": ["win101-ntdos", "win203-ntdos"],
     "L4": ["dos-vdmboot", "win3-vdmboot-modes", "win30-vdmboot-windowed-editors", "win31-vdmboot-windowed-editors", "win32-vdmboot-windowed-editors", "patch-relocation"]
   },
   "gates": {
+    "basic-tools": ["private-desktop"],
     "dos-shell": ["private-desktop"],
     "dos-vdmboot": ["private-desktop"],
     "win101-ntdos": ["private-desktop"],

@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
+import { toolFiles } from './files.mjs';
 import path from 'node:path';
-import { fixtureOptions, freshEvidence, hashFile, repo } from '../../support/fixture-process.mjs';
+import { fixtureOptions, repo } from '../../support/fixture-process.mjs';
 import { cli, cliCases } from './cli.mjs';
 
-export async function utilities(argv, remaining) {
-    const invoke = cli(remaining, 30000);
+export async function utilities(argv, remaining, files = toolFiles(false)) {
+    const { fs, freshEvidence, hashFile } = files;
+    const invoke = cli(remaining, 30000, files);
     const { Suite, BuildRoot, Pif, Hash, ReleaseRoot, Szdd } = fixtureOptions(['Suite', 'BuildRoot'], ['Pif', 'Hash', 'ReleaseRoot', 'Szdd'], argv);
     assert(['pif-hash', 'pif-root', 'szdd', 'all'].includes(Suite), 'Unknown patch utility suite');
     const root = freshEvidence('BuildRoot', ['--build-root', BuildRoot]);
@@ -16,7 +17,7 @@ export async function utilities(argv, remaining) {
     const drivers = {};
 
     async function matrix(executable, vectors) {
-        drivers[path.basename(executable)] = await cliCases(executable, vectors, remaining, 30000);
+        drivers[path.basename(executable)] = await cliCases(executable, vectors, remaining, 30000, files);
         for (const { name, direct, reject, result: { exit, stderr, elapsedMs } } of vectors) {
             assert.equal(exit === 0, !reject, 'Unexpected exit for ' + name + ': ' + stderr);
             results.push({ name, direct, exit, elapsedMs });
@@ -173,8 +174,23 @@ export async function utilities(argv, remaining) {
         for (const sample of samples) {
             const {length, args: [file, packed]} = sample;
             const expanded = path.join(root, length + '.expanded');
-            await run('expand-' + length, expand, [packed, expanded]);
-            assert.equal(hashFile(expanded), hashFile(file));
+            if (files.memory) {
+                const bytes = fs.readFileSync(packed);
+                assert.equal(bytes.subarray(0,10).toString('hex'),'535a444488f02733416e');
+                assert.equal(bytes.readUInt32LE(10), length);
+                const source = fs.readFileSync(file);
+                let at = 14;
+                for (let i=0; i<length; i+=8) {
+                    const n = Math.min(8,length-i);
+                    assert.equal(bytes[at++], (1 << n)-1);
+                    assert.deepEqual(bytes.subarray(at,at+n), source.subarray(i,i+n));
+                    at += n;
+                }
+                assert.equal(at,bytes.length);
+            } else {
+                await run('expand-' + length, expand, [packed, expanded]);
+                assert.equal(hashFile(expanded), hashFile(file));
+            }
             sample.before = hashFile(packed);
         }
         await matrix(szdd, samples.map(sample => ({ ...sample, name: 'szdd-existing-' + sample.length, reject: true })));

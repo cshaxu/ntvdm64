@@ -22,7 +22,7 @@ static VOID NTAPI compat_xp_abi_test_directory_apc(PVOID context, PIO_STATUS_BLO
 
 static BOOL compat_xp_abi_test_query_directory(HANDLE directory, HANDLE event, BOOL use_apc)
 {
-    static WCHAR name[] = L"fixture.txt";
+    static WCHAR name[] = L"ntioapi-completion-test.exe";
     volatile union {
         FILE_BOTH_DIR_INFORMATION row;
         BYTE buffer[512];
@@ -72,25 +72,15 @@ static BOOL compat_xp_abi_test_query_directory(HANDLE directory, HANDLE event, B
 
 int wmain(int argc, wchar_t **argv)
 {
-    WCHAR directory_path[MAX_PATH], file_path[MAX_PATH];
     IO_STATUS_BLOCK invalid = { STATUS_UNSUCCESSFUL, 0 };
     BYTE unused[64];
-    HANDLE directory = INVALID_HANDLE_VALUE, synchronous = INVALID_HANDLE_VALUE, file, event = NULL;
+    HANDLE directory = INVALID_HANDLE_VALUE, synchronous = INVALID_HANDLE_VALUE, event = NULL;
     unsigned checks = 0, failures = 0;
-    if (argc != 2 || !GetTempFileNameW(argv[1], L"nio", 0, directory_path))
-        return 2;
-    if (!DeleteFileW(directory_path) || !CreateDirectoryW(directory_path, NULL))
-        return 2;
-    if (swprintf_s(file_path, ARRAYSIZE(file_path), L"%ls\\fixture.txt", directory_path) < 0) {
-        RemoveDirectoryW(directory_path);
-        return 2;
-    }
-    file = CreateFileW(file_path, GENERIC_WRITE, 0, NULL, CREATE_NEW, FILE_ATTRIBUTE_NORMAL, NULL);
-    if (file == INVALID_HANDLE_VALUE) goto cleanup;
-    CloseHandle(file);
-    directory = CreateFileW(directory_path, FILE_LIST_DIRECTORY, FILE_SHARE_READ,
+    /* Query our existing immutable build input to exercise the actual NT ABI. */
+    if (argc != 2) return 2;
+    directory = CreateFileW(argv[1], FILE_LIST_DIRECTORY, FILE_SHARE_READ,
         NULL, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OVERLAPPED, NULL);
-    synchronous = CreateFileW(directory_path, FILE_LIST_DIRECTORY, FILE_SHARE_READ,
+    synchronous = CreateFileW(argv[1], FILE_LIST_DIRECTORY, FILE_SHARE_READ,
         NULL, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS, NULL);
     event = CreateEventW(NULL, TRUE, FALSE, NULL);
     if (directory == INVALID_HANDLE_VALUE || synchronous == INVALID_HANDLE_VALUE || !event) goto cleanup;
@@ -107,8 +97,6 @@ cleanup:
     if (event) CloseHandle(event);
     if (synchronous != INVALID_HANDLE_VALUE) CloseHandle(synchronous);
     if (directory != INVALID_HANDLE_VALUE) CloseHandle(directory);
-    DeleteFileW(file_path);
-    RemoveDirectoryW(directory_path);
     if (!checks) return 2;
     printf("ntioapi completion: %u checks, %u failures\n", checks, failures);
     return failures != 0;

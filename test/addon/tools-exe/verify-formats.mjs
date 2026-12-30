@@ -1,12 +1,14 @@
+import { checksum, groupFixture } from './records.mjs';
+import { execFileSync } from 'node:child_process';
 import assert from 'node:assert/strict';
-import { execFileSync, spawnSync } from 'node:child_process';
-import fs from 'node:fs';
+import { toolFiles } from './files.mjs';
 import path from 'node:path';
-import { fixtureOptions, freshEvidence } from '../../support/fixture-process.mjs';
+import { fixtureOptions } from '../../support/fixture-process.mjs';
 import { cliCases, cliOptions } from './cli.mjs';
 import { shellLinkFields, shellLinkPrefix } from '../../support/addon-format-evidence.mjs';
 
-export async function formats(argv, remaining) {
+export async function formats(argv, remaining, files = toolFiles(false)) {
+    const { fs, freshEvidence, spawnSync } = files;
     const capturedTool = cliOptions();
     const [mode, ...args] = argv;
     const cases = new Map([['grp', groups], ['lnk', links], ['pif', pifs]]);
@@ -28,16 +30,6 @@ export async function formats(argv, remaining) {
         return result.stdout;
     }
 
-    function field(...argv) {
-        return run(argv).toString('utf8').trim();
-    }
-
-    function checksum(data) {
-        let sum = 0;
-        for (let offset = 0; offset + 1 < data.length; offset += 2) sum += data.readUInt16LE(offset);
-        return sum & 65535;
-    }
-
     function tag(...words) {
         const bytes = Buffer.alloc(words.length * 2);
         words.forEach((word, index) => bytes.writeUInt16LE(word, index * 2));
@@ -48,7 +40,7 @@ export async function formats(argv, remaining) {
     const command = (...args) => ({ args: args.map(String) });
     const rejected = (...args) => ({ ...command(...args), reject: true });
     async function batch(vectors) {
-        driverSha256 = await cliCases(exe, vectors, remaining, 20000);
+        driverSha256 = await cliCases(exe, vectors, remaining, 20000, files);
         return vectors.map(({ args, result, reject }) => {
             const { exit, stderr, stdout } = result;
             assert(exit >= 0 && exit <= 255 && (exit === 0) === !reject,
@@ -61,17 +53,23 @@ export async function formats(argv, remaining) {
         const source = groupFixture();
         const file = at('test.grp');
         fs.writeFileSync(file, source);
-        const count = Number(field('count', file));
+        const [slotsBefore, name, , updated, originalProgram] = await batch([
+            command('count', file), command('get', file, 1, 'name'),
+            command('set', file, 1, 'name', 'Updated Name'), command('get', file, 1, 'name'),
+            command('get', file, 1, 'program')
+        ]);
+        const count = Number(slotsBefore);
         assert(count > 0);
-        assert(field('get', file, 1, 'name'));
-        run(['set', file, 1, 'name', 'Updated Name']);
-        assert.equal(field('get', file, 1, 'name'), 'Updated Name');
-        const program = field('get', file, 1, 'program');
+        assert(name.trim());
+        assert.equal(updated.trim(), 'Updated Name');
+        const program = originalProgram.trim();
         const before = read(file);
         run(['set', file, 1, 'program', program]);
         assert.deepEqual(read(file), before);
-        run(['set', file, 1, 'program', 'C:\\NEW\\EXAMPLE.EXE']);
-        assert.equal(field('get', file, 1, 'program'), 'C:\\NEW\\EXAMPLE.EXE');
+        const [, changedProgram] = await batch([
+            command('set', file, 1, 'program', 'C:\\NEW\\EXAMPLE.EXE'), command('get', file, 1, 'program')
+        ]);
+        assert.equal(changedProgram.trim(), 'C:\\NEW\\EXAMPLE.EXE');
         const after = read(file);
         assert.equal(checksum(after), 0);
         assert(after.readUInt16LE(6) > before.readUInt16LE(6));
@@ -137,31 +135,16 @@ export async function formats(argv, remaining) {
             sparse.writeUInt16LE(0, 0x22);
             const sparseFile = at('sparse.grp');
             fs.writeFileSync(sparseFile, sparse);
-            assert.equal(Number(field('count', sparseFile)), count);
-            assert.equal(field('get', sparseFile, 1, 'program'), '');
-            assert.deepEqual(run(['get', sparseFile, 2, 'program']), run(['get', file, 2, 'program']));
+            const [size, first, second, expected] = await batch([
+                command('count', sparseFile), command('get', sparseFile, 1, 'program'),
+                command('get', sparseFile, 2, 'program'), command('get', file, 2, 'program')
+            ]);
+            assert.equal(Number(size), count);
+            assert.equal(first.trim(), '');
+            assert.equal(second, expected);
             assert.deepEqual(read(sparseFile), sparse);
         }
         console.log('PASS GRP fields, tags, malformed pointers, empty/sparse slots, checksum and no-op identity');
-    }
-
-    function groupFixture() {
-        const name = Buffer.from('Editor\0');
-        const program = Buffer.from('C:\\OLD\\EDIT.EXE\0');
-        const header = Buffer.alloc(0x22 + 4 + 2 * 24);
-        const item = 0x22 + 4;
-        header.write('PMCC');
-        header.writeUInt16LE(2, 0x20);
-        header.writeUInt16LE(item, 0x22);
-        header.writeUInt16LE(item + 24, 0x24);
-        header.writeUInt16LE(header.length, item + 18);
-        header.writeUInt16LE(header.length + name.length, item + 20);
-        header.writeUInt16LE(header.length, item + 24 + 18);
-        header.writeUInt16LE(header.length + name.length, item + 24 + 20);
-        const image = Buffer.concat([header, name, program]);
-        image.writeUInt16LE(image.length, 6);
-        image.writeUInt16LE((-checksum(image)) & 65535, 4);
-        return image;
     }
 
     async function linkRecords() {
@@ -169,17 +152,23 @@ export async function formats(argv, remaining) {
         const assertBytes = (file, before) => assert(read(file).equals(before), 'Unexpected write: ' + file);
         const link = at('sample.lnk');
         const app = 'C:\\WINDOWS\\NOTEPAD.EXE';
-        run(['create', link, '--target', app, '--directory', 'C:\\WINDOWS', '--description', '记事本',
-            '--arguments', 'hello world.txt', '--icon', app, '--icon-index', '-2', '--show', '3', '--hotkey', '0x241', '--codepage', '936']);
+        const [, created] = await batch([
+            command('create', link, '--target', app, '--directory', 'C:\\WINDOWS', '--description', '记事本',
+                '--arguments', 'hello world.txt', '--icon', app, '--icon-index', '-2', '--show', '3', '--hotkey', '0x241', '--codepage', '936'),
+            command('show', link, '--codepage', '936')
+        ]);
         const before = read(link);
-        assert.equal(show(link).DESCRIPTION, '记事本');
+        assert.equal(shellLinkFields(created).DESCRIPTION, '记事本');
         run(['create', link, '--target', 'O:\\OTHER.EXE'], false);
         assertBytes(link, before);
         console.log('PASS CP936 create, metadata and no-overwrite');
 
         const target = 'O:\\LONGROOT\\TOOLS\\WORDPAD.EXE';
-        run(['update', link, '--target', target, '--directory', 'O:\\LONGROOT\\TOOLS', '--codepage', '936']);
-        const info = show(link);
+        const [, moved] = await batch([
+            command('update', link, '--target', target, '--directory', 'O:\\LONGROOT\\TOOLS', '--codepage', '936'),
+            command('show', link, '--codepage', '936')
+        ]);
+        const info = shellLinkFields(moved);
         for (const [key, value] of Object.entries({ TARGET: target, PIDL: '1', RELATIVE: '', ARGUMENTS: 'hello world.txt',
             DESCRIPTION: '记事本', ICON_INDEX: '-2', SHOW: '3', HOTKEY: '577' })) assert.equal(info[key], value, key);
         console.log('PASS Variable-length relocation preserves metadata');
@@ -216,13 +205,15 @@ export async function formats(argv, remaining) {
         block.writeUInt32LE(0xa000beef, 4);
         const payload = Buffer.concat([good.subarray(0, -4), block]);
         fs.writeFileSync(opaque, payload);
-        assert.equal(show(opaque).WRITABLE, '0');
-        run(['update', opaque, '--target', target, '--codepage', '936'], false);
+        const lossy = at('unrepresentable.lnk');
+        const [opaqueInfo] = await batch([
+            command('show', opaque, '--codepage', '936'),
+            rejected('update', opaque, '--target', target, '--codepage', '936'),
+            rejected('create', lossy, '--target', app, '--description', '😀', '--codepage', '936')
+        ]);
+        assert.equal(shellLinkFields(opaqueInfo).WRITABLE, '0');
         assertBytes(opaque, payload);
         console.log('PASS Unknown extra block is read-only');
-
-        const lossy = at('unrepresentable.lnk');
-        run(['create', lossy, '--target', app, '--description', '😀', '--codepage', '936'], false);
         assert(!fs.existsSync(lossy));
         console.log('PASS Lossy encoding rejected');
     }
@@ -243,33 +234,37 @@ export async function formats(argv, remaining) {
     }
 
     async function pifs() {
-        const record = execFileSync(path.join(process.env.SystemRoot, 'System32/reg.exe'),
-            ['query', 'HKLM\\SYSTEM\\CurrentControlSet\\Control\\Nls\\CodePage', '/v', 'OEMCP'], { encoding: 'ascii', ...capturedTool, timeout: remaining() });
-        const match = /^\s+OEMCP\s+REG_SZ\s+(\d+)\s*$/m.exec(record);
-        assert(match, 'Missing Windows OEM code page');
-        const oem = match[1];
+        const oem = files.memory ? '866' : systemOem();
+        function systemOem() {
+            const record = execFileSync(path.join(process.env.SystemRoot, 'System32/reg.exe'),
+                ['query', 'HKLM\\SYSTEM\\CurrentControlSet\\Control\\Nls\\CodePage', '/v', 'OEMCP'], { encoding: 'ascii', ...capturedTool, timeout: remaining() });
+            const match = /^\s+OEMCP\s+REG_SZ\s+(\d+)\s*$/m.exec(record);
+            assert(match, 'Missing Windows OEM code page');
+            return match[1];
+        }
         const title = new Map([['932', '中'], ['936', '中'], ['949', '中'], ['950', '中'], ['866', 'Ж'], ['857', 'ü'],
             ['869', 'Ω'], ['874', 'ก'], ['720', 'م'], ['737', 'Ω'], ['775', 'ä'], ['862', 'א'], ['864', 'م']]).get(oem) ?? 'é';
         const defaults = name => ['--title', name, '--program', 'C:\\APP.EXE', '--directory', 'C:\\',
             '--arguments', '', '--config', '', '--autoexec', ''];
         const file = at('ENC.PIF'), explicit = at('OEM.PIF'), chinese = at('C936.PIF');
-        run(['create', file, ...defaults(title)]);
-        run(['create', explicit, ...defaults(title), '--codepage', oem]);
+        const [,, initialTitle] = await batch([
+            command('create', file, ...defaults(title)), command('create', explicit, ...defaults(title), '--codepage', oem),
+            command('show', file)
+        ]);
         assert.deepEqual(read(file), read(explicit), 'Default encoding must match the configured OEM code page');
-        const get = (file, ...args) => field('show', file, ...args).split(/\r?\n/);
-        assert(get(file).includes('TITLE=' + title));
+        assert(initialTitle.split(/\r?\n/).includes('TITLE=' + title));
         if (oem !== '65001') {
             const before = read(file);
             run(['update', file, '--title', '🙂'], false);
             assert.deepEqual(read(file), before);
         }
-        run(['update', file, '--arguments', '--codepage']);
-        assert(get(file).includes('ARGUMENTS=--codepage'));
         const cp936 = ['--codepage', 936];
-        const [, initial, , updated] = await batch([
+        const [, args, , initial, , updated] = await batch([
+            command('update', file, '--arguments', '--codepage'), command('show', file),
             command('create', chinese, ...defaults('中文'), ...cp936), command('show', chinese, ...cp936),
             command('update', chinese, '--title', '修改', ...cp936), command('show', chinese, ...cp936)
         ]);
+        assert(args.split(/\r?\n/).includes('ARGUMENTS=--codepage'));
         assert(initial.split(/\r?\n/).includes('TITLE=中文'));
         assert(updated.split(/\r?\n/).includes('TITLE=修改'));
         const before = read(chinese);

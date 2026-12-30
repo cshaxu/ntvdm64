@@ -1,10 +1,11 @@
 /* Original host disk function bodies with counted in-process I/O substitutes.
- * The fixture writes its configuration in the runner-owned directory. */
+ * The mapped drive configuration lives only in memory. */
 #include <windows.h>
 #include <winioctl.h>
 #include <stdio.h>
 #include <wchar.h>
 #include "compat/include/guest_fs.h"
+#include "../../../../support/unit/mock_fs.h"
 typedef BYTE UTINY;
 typedef struct mvdm_host_host_test_disk_state {
     HANDLE fdisk_fd;
@@ -101,7 +102,8 @@ int main(void)
     WCHAR root[MAX_PATH],ini[MAX_PATH],text[2048];
     compat_guest_fs_drives *context=NULL;
     HANDLE file=INVALID_HANDLE_VALUE;DWORD written;int count,result=1;
-    MVDM_HOST_HOST_TEST_CHECK(GetCurrentDirectoryW(MAX_PATH,root));
+    wcscpy_s(root,MAX_PATH,L"X:\\mapped");
+    MVDM_HOST_HOST_TEST_CHECK(unit_directory(root,NULL));
     MVDM_HOST_HOST_TEST_CHECK(swprintf_s(ini,MAX_PATH,L"%ls\\raw-test.ini",root)>0);
     count=swprintf_s(text,2048,L"\xfeff[Drives]\r\nA=%ls\r\nB=%ls\r\nC=%ls\r\n",root,root,root);
     MVDM_HOST_HOST_TEST_CHECK(count>0);

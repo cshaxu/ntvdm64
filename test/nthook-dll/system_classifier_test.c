@@ -1,8 +1,28 @@
-/* Check the launcher's system classification and the hook's actual decision
- * on the same resolved images. The runner supplies a private working directory. */
+/* The system owns binary detection. Supply only the missing suffix cases
+ * in memory. Existing read-only DOS, WOW and native inputs use the real API. */
 #include <stdio.h>
 #include <wchar.h>
 #include "nthook-dll/hook.h"
+
+static BOOL nthook_dll_test_type(PCWSTR path, PDWORD type)
+{
+    if (!_wcsicmp(path,L"suffix.pif")) *type=SCS_PIF_BINARY;
+    else if (!_wcsicmp(path,L"suffix.COM") || !_wcsicmp(path,L"suffix.exe")) *type=SCS_DOS_BINARY;
+    else if (!_wcsicmp(path,L"suffix.bin")) { SetLastError(ERROR_BAD_EXE_FORMAT); return FALSE; }
+    else return GetBinaryTypeW(path,type);
+    return TRUE;
+}
+static DWORD nthook_dll_test_attributes(PCWSTR path)
+{
+    PCWSTR leaf=wcsrchr(path,L'\\');
+    if (leaf && (!_wcsicmp(leaf+1,L"suffix.two words.com") || !_wcsicmp(leaf+1,L"suffix.COM")))
+        return FILE_ATTRIBUTE_NORMAL;
+    SetLastError(ERROR_FILE_NOT_FOUND);
+    return INVALID_FILE_ATTRIBUTES;
+}
+#define GetBinaryTypeW nthook_dll_test_type
+#define GetFileAttributesW nthook_dll_test_attributes
+#include "nthook-dll/hook_classification.c"
 
 static BOOL nthook_dll_test_check(PCWSTR path, DWORD expected, DWORD error)
 {

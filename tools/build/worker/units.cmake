@@ -118,7 +118,7 @@ worker_link("basesrv-reservation-test.exe" "/nologo /out:$out" "advapi32.lib lib
 worker_unit("obj/tests/base_service_reservation_test.obj" "${NTVDM_REPO}/test/ntsrv-exe/service/base_service_reservation_test.c" "${profile_44}")
 worker_unit("obj/tests/system_classifier.obj" "${NTVDM_REPO}/test/nthook-dll/system_classifier_test.c" "${profile_61}")
 worker_link("system-classifier-test.exe" "/nologo /out:$out" "ntdll.lib kernel32.lib user32.lib advapi32.lib legacy_stdio_definitions.lib libcmt.lib libvcruntime.lib libucrt.lib"
-  INPUTS "obj/tests/system_classifier.obj" "obj/nthook32/classification.obj" "obj/common/native_image.obj")
+  INPUTS "obj/tests/system_classifier.obj" "obj/common/native_image.obj")
 function(worker_base_contract name source binding test_path)
   worker_unit("obj/tests/${source}.obj" "${NTVDM_REPO}/test/compat/${test_path}" "${binding_flags} /WX")
   worker_link("${name}.exe" "/nologo /out:$out" "advapi32.lib kernel32.lib ntdll.lib legacy_stdio_definitions.lib"

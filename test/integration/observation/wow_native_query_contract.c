@@ -7,10 +7,22 @@ static unsigned callbacks, errors, checks;
 #define CHECK(x) do { ++checks; if (!(x)) { ++errors; printf("FAIL line=%d expression=%s error=%lu\n",__LINE__,#x,GetLastError()); } } while (0)
 static LRESULT CALLBACK window_proc(HWND w,UINT m,WPARAM p,LPARAM l)
 { ++callbacks;return DefWindowProcA(w,m,p,l); }
+/* A destroyed HWND retains its generation. Its low word does not, and
+ * USER can reuse that slot on another thread before the next call.
+ * Use an invalid odd index for the three short negative controls. */
+static void query_forms(HWND full, BOOL alive, HWND forms[4])
+{
+    WORD low = alive ? LOWORD(full) : 0x8005;
+    forms[0] = full;
+    forms[1] = (HWND)(ULONG_PTR)low;
+    forms[2] = (HWND)(INT_PTR)(SHORT)low;
+    forms[3] = (HWND)(ULONG_PTR)(0xffff0000u|low);
+    if (!alive) CHECK(!IsWindow(forms[1]) && !IsWindow(forms[2]) && !IsWindow(forms[3]));
+}
 static void queries(HWND full,BOOL alive,const char *class_name)
 {
-    HWND forms[4]={full,(HWND)(ULONG_PTR)LOWORD(full),
-        (HWND)(INT_PTR)(SHORT)LOWORD(full),(HWND)(ULONG_PTR)(0xffff0000u|LOWORD(full))};
+    HWND forms[4];
+    query_forms(full,alive,forms);
     RECT expected_client={0},expected_window={0},rect;
     unsigned i;
     if(alive){CHECK(GetClientRect(full,&expected_client));CHECK(GetWindowRect(full,&expected_window));}
@@ -41,8 +53,8 @@ static void queries(HWND full,BOOL alive,const char *class_name)
 }
 static void property_and_regions(HWND full, BOOL alive)
 {
-    HWND forms[4]={full,(HWND)(ULONG_PTR)LOWORD(full),
-        (HWND)(INT_PTR)(SHORT)LOWORD(full),(HWND)(ULONG_PTR)(0xffff0000u|LOWORD(full))};
+    HWND forms[4];
+    query_forms(full,alive,forms);
     unsigned i;
     for(i=0;i<4;++i){
         HANDLE value=(HANDLE)(ULONG_PTR)0xfedcba98u;

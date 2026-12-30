@@ -21,14 +21,14 @@ VOID W32FreeDibInfo(PDIBINFO,PDIBINFO);
 BOOL W32FreeDibInfoHandle(PDIBINFO,PDIBINFO);
 #include "dib_retirement_exact.h"
 static PDIBINFO mvdm_host_wow32_test_create_owner(void) {
-    BITMAPINFO bmi={0};void *bits;char name[80];static int serial;
+    BITMAPINFO bmi={0};void *bits;
     PDIBINFO p=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,sizeof(*p));
     MVDM_HOST_WOW32_TEST_CHECK(p!=NULL);if(!p)ExitProcess(90);
     p->di_hdc=CreateCompatibleDC(NULL);MVDM_HOST_WOW32_TEST_CHECK(p->di_hdc!=NULL);
-    sprintf(name,"dib-retire-%lu-%d.tmp",GetCurrentProcessId(),++serial);
-    p->di_hfile=CreateFileA(name,GENERIC_READ|GENERIC_WRITE,0,NULL,CREATE_NEW,FILE_FLAG_DELETE_ON_CLOSE,NULL);
-    MVDM_HOST_WOW32_TEST_CHECK(p->di_hfile!=INVALID_HANDLE_VALUE);
-    p->di_hsec=CreateFileMappingA(p->di_hfile,NULL,PAGE_READWRITE,0,65536,NULL);MVDM_HOST_WOW32_TEST_CHECK(p->di_hsec!=NULL);
+    p->di_hfile=CreateFileMappingA(INVALID_HANDLE_VALUE,NULL,PAGE_READWRITE,0,65536,NULL);
+    MVDM_HOST_WOW32_TEST_CHECK(p->di_hfile!=NULL);
+    MVDM_HOST_WOW32_TEST_CHECK(DuplicateHandle(GetCurrentProcess(),p->di_hfile,
+        GetCurrentProcess(),&p->di_hsec,0,FALSE,DUPLICATE_SAME_ACCESS));
     bmi.bmiHeader.biSize=sizeof(BITMAPINFOHEADER);bmi.bmiHeader.biWidth=4;bmi.bmiHeader.biHeight=-4;
     bmi.bmiHeader.biPlanes=1;bmi.bmiHeader.biBitCount=32;
     p->di_hbm=CreateDIBSection(p->di_hdc,&bmi,DIB_RGB_COLORS,&bits,p->di_hsec,0);MVDM_HOST_WOW32_TEST_CHECK(p->di_hbm&&bits);

@@ -6,6 +6,8 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdint.h>
+#define UNIT_FS_DECLARATIONS_ONLY
+#include "../../support/unit/mock_fs.h"
 #include "compat/include/guest_oem_bindings.h"
 #include "compat/include/guest_drive_bindings.h"
 
@@ -162,13 +164,13 @@ static int mvdm_host_oemuni_test_mapped_search_case(void)
     if(!GetCurrentDirectoryW(2048,cwd))goto done;
     swprintf_s(backing,2048,L"%ls\\search-backing",cwd);
     swprintf_s(ini,2048,L"%ls\\search.ini",cwd);
-    if(!CreateDirectoryW(backing,NULL) || !WritePrivateProfileStringW(L"Drives",L"C",backing,ini))goto done;
+    if(!unit_directory(backing,NULL) || !unit_profile(L"Drives",L"C",backing,ini))goto done;
     if(compat_guest_fs_drives_open(ini,&context))goto done;
     compat_guest_fs_bind(context);
     if(!compat_guest_fs_create_directory_w(L"C:\\\x8868",NULL))goto done;
     file=compat_guest_fs_open_w(mvdm_host_oemuni_test_full_path,GENERIC_WRITE,0,NULL,CREATE_NEW,0,NULL);
     if(file==INVALID_HANDLE_VALUE)goto done;
-    CloseHandle(file);file=INVALID_HANDLE_VALUE;
+    unit_close(file);file=INVALID_HANDLE_VALUE;
     if(!compat_guest_fs_set_current_directory_w(L"C:\\\x8868"))goto done;
     mvdm_host_oemuni_test_mapped_search=1;
     n=(DWORD)WideCharToMultiByte(932,0,mvdm_host_oemuni_test_full_path,-1,expected,64,NULL,NULL);
@@ -185,7 +187,7 @@ static int mvdm_host_oemuni_test_mapped_search_case(void)
     puts("MAPPED_SEARCH_CP932_OUTPUT_REAL_CORE_CAPACITY_FILEPART_HOST_MASK_PASS");result=0;
 done:
     mvdm_host_oemuni_test_mapped_search=0;compat_guest_fs_bind(NULL);
-    if(file!=INVALID_HANDLE_VALUE)CloseHandle(file);
+    if(file!=INVALID_HANDLE_VALUE)unit_close(file);
     compat_guest_fs_drives_close(context);return result;
 }
 

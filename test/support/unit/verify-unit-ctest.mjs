@@ -1,6 +1,6 @@
 import { ctestPlan, prepareCTestDirectories, reconcileCTest, reuseSourceProof, shareSourceChecks,
     sourceProofInputs, sourceTrees } from './ctest-plan.mjs';
-import { loadProof, proofKey, saveProof } from './proof.mjs';
+import { loadProof, buildProofKey, saveProof } from './proof.mjs';
 import { includesOwner, scope } from './layers.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -18,8 +18,6 @@ assert(/^[1-4]$/.test(Jobs), 'Expected 1–4 parallel unit tests');
 const output = checkedPath(OutputRoot, {buildOnly: true});
 assert(!fs.existsSync(output), 'Expected a fresh CTest output root: ' + output);
 const buildOnly = process.env.NTVDM_BUILD_TEST_INPUTS === '1';
-// The checkpoint owns Full. A pure case must not create a lane directory.
-const boundary = process.env.NTVDM_UNIT_REPORT === 'stdout' ? path.resolve(output, '../..') : current;
 const architectures = ['x86', 'x64'];
 const phases = [];
 const cases = [];
@@ -117,11 +115,11 @@ async function execute({architecture, tree, tests}, registrations, jobs, suffix 
     selected.sort((a, b) => (b.props.COST ?? 0) - (a.props.COST ?? 0));
     const run = limitGates(async test => {
         const {name, command, props, slots} = test;
-        prepareCTestDirectories(tree, test);
+        if (buildOnly) prepareCTestDirectories(tree, test);
+        else assert(!props.WORKING_DIRECTORY && !test.folders.length, 'L0 CTest requested scratch: ' + name);
         const [file, ...args] = command;
-        const cwd = props.WORKING_DIRECTORY ?? boundary;
-        const temp = cwd;
-        const env = {...process.env, CMAKE_GENERATOR: 'Ninja', TEMP: temp, TMP: temp, TMPDIR: temp};
+        const cwd = props.WORKING_DIRECTORY ?? current;
+        const env = {...process.env, CMAKE_GENERATOR: 'Ninja', TEMP: cwd, TMP: cwd, TMPDIR: cwd};
         for (const entry of props.ENVIRONMENT ?? []) {
             const split = entry.indexOf('=');
             assert(split > 0, 'Invalid CTest environment: ' + entry);
@@ -166,12 +164,24 @@ async function runTests() {
     plans.push(...architectures.map(discover));
     shared = shareSourceChecks(...plans);
     const inputs = sourceProofInputs(plans[0], shared, cmake);
-    digest = inputs && proofKey('ctest-shared-source', {generator: 'Ninja', inputs},
+    digest = inputs && buildProofKey('ctest-shared-source', {generator: 'Ninja', inputs},
         [...sourceTrees, import.meta.filename, 'test/support/unit/ctest-plan.mjs', 'test/support/unit/ctest-registration.mjs']);
+    assert(!shared.length || digest, 'Incomplete shared CTest source dependencies');
     const reused = reuseSourceProof(plans[0], shared, digest, loadProof(digest));
     cases.push(...reused);
     discoveryMs = Math.round(performance.now() - discoveryStart);
     executionStart = performance.now();
+    if (buildOnly) {
+        // Generated CMake fixtures belong to input verification. Never
+        // recreate them while consuming the registered unit binaries.
+        if (shared.length && !reused.length) {
+            const selected = new Map(shared.map(name => [name, plans[0].parallel.get(name)]));
+            await execute(plans[0], selected, Number(Jobs), '-source');
+            saveProof(digest, {proofKey: digest, names: shared});
+        }
+        return;
+    }
+    assert.equal(reused.length, shared.length, 'Missing or stale CTest source proof. Build test inputs before L0.');
     if (Number(Jobs) < 4) {
         for (const plan of plans) await execute(plan, plan.registrations, Number(Jobs));
     } else {
@@ -182,16 +192,12 @@ async function runTests() {
         });
         for (const plan of plans) await execute(plan, plan.serial, Number(Jobs), '-serial');
     }
-    if (digest && !reused.length && shared.every(name =>
-        cases.some(row => row.architecture === 'x86' && row.name === name && row.passed))) {
-        saveProof(digest, {proofKey: digest, names: shared});
-    }
 }
 
 let passed = false;
 try {
     if (buildOnly) await buildFixtures();
-    else await runTests();
+    await runTests();
     passed = true;
 } catch (error) {
     phases.push({phase: 'failure', error: error.stack});

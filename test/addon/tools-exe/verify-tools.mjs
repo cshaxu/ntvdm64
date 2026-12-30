@@ -1,0 +1,55 @@
+import assert from 'node:assert/strict';
+import path from 'node:path';
+import { hashFile, repo } from '../../support/fixture-process.mjs';
+import { toolFiles } from './files.mjs';
+import { winlogo } from './winlogo/verify.mjs';
+import { locale } from './locale/verify.mjs';
+import { cab } from './cab/verify.mjs';
+import { formats } from './verify-formats.mjs';
+import { iniChecks } from './ini/verify.mjs';
+import { registry } from './reg/verify-layout.mjs';
+import { utilities } from './verify-patch-utilities.mjs';
+import { winpath } from './winpath/verify-win95-relocation.mjs';
+
+export async function verifyAddonTools(samples) {
+    const cases = [];
+    const exe = name => path.join(repo, 'build/.ninja/addon', name, name + '.exe');
+    async function verify(name, providers, check, args, outputOption) {
+        const reportRoot = path.join(samples, name);
+        const started = performance.now();
+        // The group deadline also bounds per-vector watchdogs in the test drivers.
+        function remaining(limit = 90000) {
+            const left = Math.ceil(90000 - (performance.now() - started));
+            assert(left > 0, name + ' group timeout');
+            return Math.min(limit, left);
+        }
+        let details;
+        try {
+            details = await check(outputOption ? [...args, outputOption, reportRoot] : args, remaining, toolFiles(true));
+            remaining();
+        } catch (cause) {
+            throw new Error('Addon unit failed: ' + reportRoot, {cause});
+        }
+        cases.push({ name, component: 'addon', architecture: 'x64', passed: true, details,
+            images: providers.map(id => id + '.exe'), elapsedMs: Math.round(performance.now() - started),
+            inputs: providers.map(id => ({ id, sha256: hashFile(exe(id)) })) });
+    }
+
+    await verify('winlogo', ['winlogo'], winlogo, ['--tool', exe('winlogo')], '--output');
+    await verify('locale', ['locale'], locale, ['--tool', exe('locale')]);
+    await verify('cab', ['cab'], cab, ['--cab', exe('cab')], '--output');
+    for (const name of ['grp', 'lnk', 'pif'])
+        await verify(name, [name], formats, [name, '--tool', exe(name)], '--out');
+    await verify('ini', ['ini'], iniChecks, ['--tool', exe('ini')], '--out');
+    await verify('reg-shared-values', ['reg'], registry,
+        ['shared', '--reg', exe('reg')], '--out');
+    await verify('reg-creg', ['reg'], registry,
+        ['creg', '--reg', exe('reg')], '--out');
+    for (const [suite, providers] of Object.entries({ 'pif-hash': ['pif', 'hash'], 'pif-root': ['pif'], szdd: ['szdd'] })) {
+        await verify(suite, providers, utilities,
+            ['--suite', suite, '--pif', exe('pif'), '--hash', exe('hash'), '--szdd', exe('szdd')], '--build-root');
+    }
+    await verify('winpath', ['winpath'], winpath,
+        ['--tool', exe('winpath')], '--output-root');
+    return cases;
+}

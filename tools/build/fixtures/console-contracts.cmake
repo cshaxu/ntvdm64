@@ -32,8 +32,7 @@ if(NTVDM_ARCH STREQUAL "x64")
   set_property(TARGET ntvwm-modern-edit-mouse_objects PROPERTY FIXTURE_LIBRARIES user32.lib)
 endif()
 
-fixture(softpc-observer-error CL src/compat/worker/mvdm_softpc_observation.c
-  test/compat/worker/softpc_observer_error_test.c)
+fixture(softpc-observer-error CL test/compat/worker/softpc_observer_error_test.c)
 set_property(TARGET softpc-observer-error_objects PROPERTY COMPILE_OPTIONS
   /nologo /TC /O2 /Gy /W3 /FIwindows.h)
 fixture(software-video-publisher LINK test/compat/console/software_video_publisher_test.c)

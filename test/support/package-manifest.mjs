@@ -21,6 +21,11 @@ export function readPackageManifest(file) {
     } finally {
         fs.closeSync(descriptor);
     }
+    return parsePackageManifest(bytes);
+}
+
+export function parsePackageManifest(bytes) {
+    if (bytes.length < 2 || bytes.length > 16384) throw Error('Invalid manifest size');
     if (bytes.includes(0)) throw Error('Invalid manifest encoding');
     const text = bytes.toString('utf8').replace(/^\uFEFF/, '');
     // Read members before constructing the row so duplicate keys and non-integer

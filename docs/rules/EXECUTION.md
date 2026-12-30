@@ -702,8 +702,8 @@ from checkpoint and closure records when the inputs are unchanged.
 | P delivery | Select the highest applicable level once. Run the union of required checks against one frozen input set. | A coincident checkpoint and closure share a qualifying Full. A new receipt ID alone requires no rebuild. |
 | Retry or closure | Check identities and coverage, join all writers, review and clean owned outputs. | Carry forward successes only under the retry rules. Re-run invalidated, failed and unreached cases. |
 
-Run standalone L0 in the single locked `<temp-root>/current/standalone-units`
-directory. Preserve pending delivery receipts and rollback inputs. Do not
+Run standalone L0 under the suite lock. Reserve standalone-units for failure
+diagnostics only. Preserve pending delivery receipts and rollback inputs. Do not
 overlap two runs on the same mutable build tree. Nested L0 uses its delivery
 directory. Require distinct execution classes for each host fixture. Report
 transfers to host integration separately from execution speedups.
@@ -716,12 +716,12 @@ selected test dependencies explicitly with tools/build-test-inputs.cmd.
 Delivery owns this build step. Test execution consumes the ready images,
 reads CMake registrations in place and rejects missing dependencies.
 Run support, addon and host checks independently. Collect successful unit
-reports through pipes. Only file behavior may request transient storage.
+reports through pipes. Mock filesystem operations in unit cases.
 Keep incrementally validated proofs separate from failure diagnostics.
 
 The L0 execution framework must create no temporary result files. Use pipes
-for stdout, stderr, timing and coverage. File behavior fixtures may create
-only the objects needed for that behavior. Reclaim them after success.
+for stdout, stderr, timing and coverage. L1 basic tools may create real
+files for integration contracts and must reclaim them after success.
 Keep independent delivery locks and validated incremental proofs outside
 the disposable evidence tree. Preserve a single authoritative delivery
 receipt where required for retries. L1 through L4 use real installations,

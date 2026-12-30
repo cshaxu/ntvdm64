@@ -1,12 +1,13 @@
+import { cregFixture, updateChecksum } from '../records.mjs';
 import assert from 'node:assert/strict';
-import { execFileSync, spawnSync } from 'node:child_process';
-import fs from 'node:fs';
+import { toolFiles } from '../files.mjs';
 import path from 'node:path';
-import { fixtureOptions, freshEvidence, hashFile } from '../../../support/fixture-process.mjs';
+import { fixtureOptions } from '../../../support/fixture-process.mjs';
 import { systemRoot } from '../../../support/addon-format-evidence.mjs';
 import { cliCases, cliOptions } from '../cli.mjs';
 
-export async function registry(argv, remaining) {
+export async function registry(argv, remaining, files = toolFiles(false)) {
+    const { fs, freshEvidence, spawnSync, execFileSync, hashFile } = files;
     const capturedTool = cliOptions();
     const [mode, ...args] = argv;
     const checks = new Map([
@@ -35,13 +36,6 @@ export async function registry(argv, remaining) {
         const rows = changes.map(([row, value]) => ['SET', row[1], row[2], row[2], row[5], value.toString('hex')].join('\t'));
         fs.writeFileSync(script, ['HIVE\t' + hashFile(source).toLowerCase(), ...rows].join('\n') + '\n', 'ascii');
         run('batch', source, destination, script, ...extra);
-    }
-
-    function updateChecksum(data, start, size, sumOffset) {
-        data.writeUInt32LE(0, sumOffset);
-        let sum = 0;
-        for (let offset = start; offset < start + size; offset += 4) sum += data.readUInt32LE(offset);
-        data.writeUInt32LE(-sum >>> 0, sumOffset);
     }
 
     function hashBuckets(source) {
@@ -237,7 +231,7 @@ export async function registry(argv, remaining) {
         const invalid = ['0x04', '0x44', '0x10000', '-1', '0x', '0x1z', '40'].map(mask => ['--clear', mask]);
         invalid.push(['--reset', '0x40'], ['--set', '0x4']);
         const vectors = invalid.map((args, index) => ({ args: ['flags', source, refused, ...args], direct: index === 0 }));
-        const driverSha256 = await cliCases(reg, vectors, remaining, 90000);
+        const driverSha256 = await cliCases(reg, vectors, remaining, 90000, files);
         const cases = vectors.map(({args, direct, result: {exit, elapsedMs}}) => {
             assert.equal(exit, 64, args.join(' '));
             return { flags: args.slice(3), direct, exit, elapsedMs };
@@ -260,47 +254,7 @@ export async function registry(argv, remaining) {
     }
 
     async function smallCreg() {
-        const block = 120, blockSize = 256, entry = block + 32;
-        const data = Buffer.alloc(block + blockSize);
-        data.write('CREG');
-        data.writeUInt16LE(1, 6);
-        data.writeUInt32LE(block, 8);
-        data.writeUInt16LE(1, 16);
-        data.write('RGKN', 32);
-        data.writeUInt32LE(block - 32, 36);
-        data.writeUInt32LE(32, 40);
-        // Root navigation node and its one child, the Demo key in block zero.
-        data.writeUInt32LE(0xffffffff, 76);
-        data.writeUInt32LE(60, 80);
-        data.writeUInt32LE(0xffffffff, 84);
-        data.writeUInt32LE(0xffffffff, 88);
-        data.writeUInt32LE(32, 104);
-        data.writeUInt32LE(0xffffffff, 108);
-        data.writeUInt32LE(0xffffffff, 112);
-        data.write('RGDB', block);
-        data.writeUInt32LE(blockSize, block + 4);
-        data.writeUInt32LE(4, block + 12);
-        data.writeUInt16LE(4, entry + 12);
-        data.writeUInt16LE(2, entry + 14);
-        data.write('Demo', entry + 20);
-        let pos = entry + 24;
-        for (const [name, type, bytes] of [['Text', 1, Buffer.from('old\0')], ['Raw', 3, Buffer.from([0, 255])]]) {
-            data.writeUInt32LE(type, pos);
-            data.writeUInt16LE(name.length, pos + 8);
-            data.writeUInt16LE(bytes.length, pos + 10);
-            data.write(name, pos + 12);
-            bytes.copy(data, pos + 12 + name.length);
-            pos += 12 + name.length + bytes.length;
-        }
-        data.writeUInt32LE(pos - entry, entry);
-        data.writeUInt32LE(pos - entry, entry + 8);
-        const free = data.length - pos;
-        data.writeUInt32LE(free, pos);
-        data.writeUInt16LE(0xffff, pos + 4);
-        data.writeUInt32LE(free, block + 8);
-        data.writeUInt32LE(blockSize - free, block + 16);
-        updateChecksum(data, block, blockSize, block + 28);
-
+        const data = cregFixture();
         const flags = await verifyFlags(data);
         const source = at('demo.dat'), candidate = at('changed.dat'), refused = at('refused.dat');
         fs.writeFileSync(source, data);
@@ -472,7 +426,7 @@ export async function registry(argv, remaining) {
                 }
                 const input = index < 20 ? bytes.subarray(0, next(bytes.length)) : bytes;
                 if (shcc) {
-                    vectors.push({args: ['list', ':vector', '0', '1'], input});
+                    vectors.push({args: ['list', at('bad-' + index + '.dat'), '0', '1'], input});
                     continue;
                 }
                 fs.writeFileSync(file, input);
@@ -480,8 +434,8 @@ export async function registry(argv, remaining) {
                 assert([0, 1].includes(result.status), label + ' input ' + index + ' returned ' + result.status);
             }
             if (shcc) {
-                const valid = {args: ['list', ':vector', '0', '1'], input: original};
-                const driverSha256 = await cliCases(reg, [valid, ...vectors], remaining);
+                const valid = {args: ['list', file, '0', '1'], input: original};
+                const driverSha256 = await cliCases(reg, [valid, ...vectors], remaining, 10000, files);
                 assert.equal(valid.result.exit, 0, 'SHCC vector reader must accept intact input');
                 for (const [i, {result}] of vectors.entries()) assert([0, 1].includes(result.exit), 'SHCC input ' + i);
                 return { driverSha256, malformed: vectors.length };

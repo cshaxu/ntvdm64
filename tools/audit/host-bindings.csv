@@ -36,6 +36,7 @@ src/wow32-dll/wow_task_termination.c,W32TerminateTaskTicket,tools/build/wow32/ex
 src/wow32-dll/wow_task_termination.h,W32TerminateTaskTicket,tools/build/wow32/exports.cmake,task termination export
 test/ntcon-exe/console_pointer_dispatch_test.c,GetProcAddress,src/ntcon-exe/frontend_session.c,Win32 input resolution mock
 test/ntcon-exe/frontend_window_library_test.c,kvm_session_publish_frame kvm_session_request_ack,src/ntcon-exe/frontend_session.c,KVM session doubles
+test/nthook-dll/system_classifier_test.c,GetBinaryTypeW GetFileAttributesW,src/nthook-dll/hook_classification.c,classifier API mock
 test/nthook-dll/entry_test.c,DisableThreadLibraryCalls,src/nthook-dll/entry.c,loader API mock
 test/ntmon-exe/monitor_layout_test.c,GetSystemTimeAsFileTime GetStdHandle GetConsoleMode SetConsoleMode GetTickCount64 WaitForSingleObject ReadConsoleInputW WriteConsoleOutputW common_base_srv_broker_rpc_capture_scope wmain common_rpc_task_snapshot common_rpc_close_management_node common_rpc_worker_task_trace,src/ntmon-exe/main.c,monitor entry and Windows console and RPC doubles
 test/ntsrv-exe/get_cleanup_test.c,CloseHandle lib_win32_handle_duplicate ntsrv_exe_broker_rpc_peer_process ntsrv_exe_base_service_get main RpcAsyncCompleteCall BaseSrvGetNextVDMCommand compat_base_broker_vdm_receipt_resolve,src/ntsrv-exe/main.c,server and RPC completion fault seams

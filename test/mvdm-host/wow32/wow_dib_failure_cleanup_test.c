@@ -19,12 +19,11 @@ int main(void) {
     for(success=0;success<=1;success++)for(prefix=0;prefix<=4;prefix++){
         DWORD before=GetGuiResources(GetCurrentProcess(),GR_GDIOBJECTS);
         HDC dc=NULL,result=NULL;BOOL invalid_handle=FALSE;HANDLE file=NULL,section=NULL;HBITMAP bitmap=NULL;void *bits=NULL;
-        char name[80];
         if(prefix>=1){dc=CreateCompatibleDC(NULL);MVDM_HOST_WOW32_TEST_CHECK(dc!=NULL);}
-        if(prefix>=2){sprintf(name,"dib-owner-%lu-%d-%d.tmp",GetCurrentProcessId(),success,prefix);
-            file=CreateFileA(name,GENERIC_READ|GENERIC_WRITE,0,NULL,CREATE_NEW,FILE_FLAG_DELETE_ON_CLOSE,NULL);
-            MVDM_HOST_WOW32_TEST_CHECK(file!=INVALID_HANDLE_VALUE);if(file==INVALID_HANDLE_VALUE)return 90;}
-        if(prefix>=3){section=CreateFileMappingA(file,NULL,PAGE_READWRITE,0,65536,NULL);MVDM_HOST_WOW32_TEST_CHECK(section!=NULL);}
+        if(prefix>=2){file=CreateFileMappingA(INVALID_HANDLE_VALUE,NULL,PAGE_READWRITE,0,65536,NULL);
+            MVDM_HOST_WOW32_TEST_CHECK(file!=NULL);if(!file)return 90;}
+        if(prefix>=3)MVDM_HOST_WOW32_TEST_CHECK(DuplicateHandle(GetCurrentProcess(),file,
+            GetCurrentProcess(),&section,0,FALSE,DUPLICATE_SAME_ACCESS));
         if(prefix>=4){bitmap=CreateDIBSection(dc,&bmi,DIB_RGB_COLORS,&bits,section,0);MVDM_HOST_WOW32_TEST_CHECK(bitmap&&bits);
             MVDM_HOST_WOW32_TEST_CHECK(SelectObject(dc,bitmap)!=NULL);}
         __try { result=mvdm_host_wow32_test_cleanup(success,dc,file,section,bitmap); }

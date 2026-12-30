@@ -6,6 +6,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <wchar.h>
+#include "memory_files.h"
 
 int wmain(int argc, wchar_t **argv);
 
@@ -21,7 +22,20 @@ int main(void)
     int argc;
     wchar_t **argv = CommandLineToArgvW(GetCommandLineW(), &argc);
     LARGE_INTEGER frequency, start, end;
-    if (!argv || argc < 3 || !QueryPerformanceFrequency(&frequency)) return 1;
+    if (!argv || argc < 2 || !QueryPerformanceFrequency(&frequency)) return 1;
+    wchar_t **original = argv;
+    if (!wcscmp(argv[1], L"--files")) {
+        files_begin();
+        if (atexit(files_end)) return 1;
+        --argc;
+        ++argv;
+        if (argc > 1 && !wcscmp(argv[1], L"0")) {
+            int code = wmain(argc-1,argv+1);
+            LocalFree(original);
+            return fflush(stdout) ? 125 : code;
+        }
+    }
+    if (argc < 3) return 1;
     DWORD limit = wcstoul(argv[1], NULL, 10);
     if (!limit) return 1;
     for (int i = 2, index = 0; i < argc; ++index) {
@@ -39,6 +53,6 @@ int main(void)
         double ms = (end.QuadPart - start.QuadPart) * 1000.0 / (double)frequency.QuadPart;
         if (wprintf(L"\t%d\t%d\t%.3f\n", index, result, ms) < 0 || fflush(stdout)) return 1;
     }
-    LocalFree(argv);
+    LocalFree(original);
     return 0;
 }

@@ -1,20 +1,21 @@
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
+import { toolFiles } from '../files.mjs';
 import path from 'node:path';
-import { fixtureOptions, freshEvidence } from '../../../support/fixture-process.mjs';
+import { fixtureOptions } from '../../../support/fixture-process.mjs';
 import { cliCases } from '../cli.mjs';
 import { bitmap, stream } from './fixture.mjs';
 
-export async function winlogo(argv, remaining) {
+export async function winlogo(argv, remaining, files = toolFiles(false)) {
+    const { fs, freshEvidence } = files;
     const { Tool, Output } = fixtureOptions(['Tool', 'Output'], [], argv);
     const out = freshEvidence('Output', ['--output', Output]), vectors = [];
     function check(name, input, expected, existing) {
         const source = path.join(out, name + '.io');
         const output = path.join(out, name + '.bmp');
         const direct = name === 'distance-0' || !!existing;
-        if (direct) fs.writeFileSync(source, input);
+        fs.writeFileSync(source, input);
         if (existing) fs.writeFileSync(output, existing);
-        vectors.push({ name, args: [direct ? source : ':vector', output], direct, input,
+        vectors.push({ name, args: [source, output], direct, input,
             verify({ exit, stderr }) {
                 assert.equal(exit === 0, Boolean(expected), name + ': ' + stderr);
                 if (direct) assert.deepEqual(fs.readFileSync(source), input, 'Input changed: ' + name);
@@ -59,14 +60,14 @@ export async function winlogo(argv, remaining) {
         ['partial', image.subarray(0, 129077), 2], ['missing', null, 1]]) {
         const input = path.join(out, name + '.sys');
         const direct = name === 'me' || name === 'missing';
-        if (direct && bytes) fs.writeFileSync(input, bytes);
-        vectors.push({ name, args: ['--bitmap', direct ? input : ':vector'], direct, input: bytes,
+        if (bytes) fs.writeFileSync(input, bytes);
+        vectors.push({ name, args: ['--bitmap', input], direct, input: bytes,
             verify(result) {
                 assert.equal(result.exit, exit, name + ': ' + result.stderr);
                 if (direct && bytes) assert.deepEqual(fs.readFileSync(input), bytes);
             } });
     }
-    const driverSha256 = await cliCases(Tool, vectors, remaining);
+    const driverSha256 = await cliCases(Tool, vectors, remaining, 10000, files);
     const rows = vectors.map(({ name, direct, result, verify }) => {
         verify(result);
         return { name, direct, exit: result.exit, elapsedMs: result.elapsedMs };

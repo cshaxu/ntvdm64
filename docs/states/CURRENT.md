@@ -8,11 +8,11 @@
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T519 S18 P1, Ordinary |
+| Identifier Mode | Numeric T519 S18 P2, Ordinary |
 | Candidate Proposal | [Suites](../proposals/proposal-integration-suites-001.md) |
 | Original Owner Request | [L0 I/O](../etc/evidence/t519-s18.md) |
 | Admission And Approval | Owner added S18. Suspend [S17](../etc/evidence/t519-s17.md) after P37. |
-| Objective | Audit actual L0 writes, eliminate unnecessary files and directories and enforce filesystem ownership. |
+| Objective | Rebuild L0 for memory-only units. Verify physical build contracts separately, prohibit temporary writes and pursue 10 s active. |
 | Non-goals | No production or shared component changes, no L1–L5 execution. |
 | Reference Baseline | b7961394cb, all A–F units. |
 | Files And ABI Surface | Test framework, fixture builds, filesystem cases, isolated desktop supervisor. No product ABI change. |
@@ -23,6 +23,7 @@
 | Reporting Requirements | Compare distinct paths, observed sizes and elapsed times with the same measurement scope. |
 | Stop Conditions | Lost events, ownership uncertainty or coverage loss. |
 | Exit Criteria | Passing L0, reviewed evidence, clean pushed tree. |
+| P2 Verification | [Memory units](../etc/evidence/t519-s18.md) 1635 selected, 19.927 s active, 21.439 s complete. L1 tool execution pending. |
 | P1 Verification | [L0 I/O](../etc/evidence/t519-s18.md) 1648 selected, 22.233 s active, 23.850 s complete. |
 | Similar-Issue Sweep | Addon, CTest, native, alternate CPU, support and tools. |
 

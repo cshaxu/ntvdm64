@@ -5,13 +5,24 @@
 
 #define LIB_WIN32_PROCESS_IMAGE_TEST_CHECK(x) do {if(!(x)){fprintf(stderr,"FAIL line %d: %s error=%lu\n",__LINE__,#x,GetLastError());return 1;}}while(0)
 
+static WCHAR lib_win32_process_image_test_files[16][MAX_PATH];
+static size_t lib_win32_process_image_test_count;
+
 static BOOL lib_win32_process_image_test_touch(PCWSTR directory,PCWSTR leaf)
 {
-    WCHAR path[MAX_PATH];HANDLE file;
-    if(swprintf_s(path,ARRAYSIZE(path),L"%ls\\%ls",directory,leaf)<0)return FALSE;
-    file=CreateFileW(path,GENERIC_WRITE,0,NULL,CREATE_NEW,0,NULL);
-    if(file==INVALID_HANDLE_VALUE)return FALSE;
-    return CloseHandle(file);
+    return lib_win32_process_image_test_count<ARRAYSIZE(lib_win32_process_image_test_files) &&
+        swprintf_s(lib_win32_process_image_test_files[lib_win32_process_image_test_count++],MAX_PATH,
+            L"%ls\\%ls",directory,leaf)>0;
+}
+
+DWORD WINAPI lib_win32_process_image_test_attributes(PCWSTR path)
+{
+    WCHAR full[MAX_PATH];
+    DWORD n=GetFullPathNameW(path,ARRAYSIZE(full),full,NULL);
+    if(n && n<ARRAYSIZE(full))for(size_t i=0;i<lib_win32_process_image_test_count;++i)
+        if(!_wcsicmp(lib_win32_process_image_test_files[i],full))return FILE_ATTRIBUTE_NORMAL;
+    SetLastError(ERROR_FILE_NOT_FOUND);
+    return INVALID_FILE_ATTRIBUTES;
 }
 
 static DWORD lib_win32_process_image_test_find_program(PCWSTR image,PWSTR output,DWORD count)
@@ -28,24 +39,18 @@ static BOOL lib_win32_process_image_test_selected(PCWSTR input,PCWSTR directory,
         !_wcsicmp(actual,expected);
 }
 
-int wmain(int argc,WCHAR **argv)
+int wmain(void)
 {
     WCHAR root[MAX_PATH],cwd[MAX_PATH],first[MAX_PATH],second[MAX_PATH];
     WCHAR paths[MAX_PATH*3],explicit_path[MAX_PATH],drive_relative[40],output[MAX_PATH],tiny[2];
     static WCHAR boundary[32768];
     wmemset(boundary,L'x',32767);
     LIB_WIN32_PROCESS_IMAGE_TEST_CHECK(lib_win32_process_image_test_find_program(boundary,output,ARRAYSIZE(output))==ERROR_FILENAME_EXCED_RANGE && !*output);
-    LIB_WIN32_PROCESS_IMAGE_TEST_CHECK(argc==2);
     DWORD length=GetCurrentDirectoryW(ARRAYSIZE(cwd),cwd);
     LIB_WIN32_PROCESS_IMAGE_TEST_CHECK(length && length<ARRAYSIZE(cwd));
     LIB_WIN32_PROCESS_IMAGE_TEST_CHECK(swprintf_s(root,ARRAYSIZE(root),L"%ls\\search-fixture",cwd)>0);
-    LIB_WIN32_PROCESS_IMAGE_TEST_CHECK(!_wcsicmp(root,argv[1]));
-    LIB_WIN32_PROCESS_IMAGE_TEST_CHECK(CreateDirectoryW(root,NULL));
-    LIB_WIN32_PROCESS_IMAGE_TEST_CHECK(swprintf_s(cwd,ARRAYSIZE(cwd),L"%ls\\cwd",root)>0);
     LIB_WIN32_PROCESS_IMAGE_TEST_CHECK(swprintf_s(first,ARRAYSIZE(first),L"%ls\\path first",root)>0);
     LIB_WIN32_PROCESS_IMAGE_TEST_CHECK(swprintf_s(second,ARRAYSIZE(second),L"%ls\\path-\x4e8c",root)>0);
-    LIB_WIN32_PROCESS_IMAGE_TEST_CHECK(CreateDirectoryW(cwd,NULL));LIB_WIN32_PROCESS_IMAGE_TEST_CHECK(CreateDirectoryW(first,NULL));LIB_WIN32_PROCESS_IMAGE_TEST_CHECK(CreateDirectoryW(second,NULL));
-    LIB_WIN32_PROCESS_IMAGE_TEST_CHECK(SetCurrentDirectoryW(cwd));
     LIB_WIN32_PROCESS_IMAGE_TEST_CHECK(swprintf_s(paths,ARRAYSIZE(paths),L"%ls;%ls",first,second)>0);
     LIB_WIN32_PROCESS_IMAGE_TEST_CHECK(SetEnvironmentVariableW(L"PATH",paths));
     LIB_WIN32_PROCESS_IMAGE_TEST_CHECK(lib_win32_process_image_test_touch(cwd,L"cwd-first.exe"));LIB_WIN32_PROCESS_IMAGE_TEST_CHECK(lib_win32_process_image_test_touch(first,L"cwd-first.com"));

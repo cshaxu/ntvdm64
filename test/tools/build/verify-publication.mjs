@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { malformedManifests } from '../../support/manifest-vectors.mjs';
 import { cmake } from '../../support/cmake.mjs';
 import { packageComponents, readPackageManifest } from '../../support/package-manifest.mjs';
 import assert from 'node:assert/strict';
@@ -6,14 +7,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { capturedTool, spawnSync } from '../../support/integration-process.mjs';
 import { withScratchDirectory } from '../../support/output-path.mjs';
-import { buildEnvironment, hashFile, repo, writeJson } from '../../support/fixture-process.mjs';
+import { hashFile, repo, writeJson } from '../../support/fixture-process.mjs';
 
 test('package validation and independent publication rollback', async () => {
-    if (!process.env.NTVDM_TEST_INPUTS_READY) {
-        const build = spawnSync(cmake, ['-DFIXTURE_BUILD=' + path.dirname(tool), '-DFIXTURE_TARGET=ntvdm-stage',
-            '-P', 'tools/build/BuildFixtureGraph.cmake'], { ...capturedTool, cwd: repo, env: await buildEnvironment('x64'), encoding: 'utf8' });
-        assert.equal(build.status, 0, build.error?.message ?? build.stderr);
-    }
+    assert(fs.statSync(tool).isFile(), 'Missing ntvdm-stage build input');
     await withScratchDirectory('publication', verify);
 });
 
@@ -87,23 +84,9 @@ async function verify(out) {
         { ...capturedTool, encoding: 'utf8', timeout: 10000 });
     if (supported.error) throw supported.error;
     assert.equal(supported.status, 0, supported.stderr);
-    const invalidManifests = {
-        duplicate: baseline.replaceAll('"Name":', '"Name":"run16.exe","Name":'),
-        unknown: baseline.replaceAll('"Name":', '"Unknown":'),
-        path: baseline.replaceAll('system32', '..'),
-        hash: baseline.replaceAll(rows[0].Sha256, 'not-a-hash'),
-        emptyDigest: JSON.stringify([{ ...rows[0], Sha256: '' }, ...rows.slice(1)]),
-        wrongMachine: JSON.stringify([{ ...rows[0], Machine: 0 }, ...rows.slice(1)]),
-        trailing: baseline + 'x',
-        truncated: baseline.slice(0, baseline.lastIndexOf(']')),
-        duplicateImage: JSON.stringify([...rows, rows[0]]),
-        missing: JSON.stringify(rows.filter(row => row.Name !== 'run16.exe')),
-        embeddedNull: baseline + '\0',
-        oversized: ' '.repeat(16385)
-    };
+    const invalidManifests = malformedManifests(baseline, rows);
     for (const [name, value] of Object.entries(invalidManifests)) {
         fs.writeFileSync(trial, value);
-        assert.throws(() => readPackageManifest(trial), undefined, name);
         const result = native('--manifest', trial);
         assert.notEqual(result.status, 0, name);
         assert.equal(result.stdout, '', 'Malformed manifest emitted rows: ' + name);

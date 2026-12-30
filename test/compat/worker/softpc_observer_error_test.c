@@ -1,8 +1,9 @@
-/* Link the actual retained reporter; no guest execution or guest reads. */
+/* Project the reporter with its append-only sink in memory. */
 #include <windows.h>
 #include <stdio.h>
 #include <string.h>
-#include "compat/worker/mvdm_softpc_observation_interface.h"
+#include "../../support/unit/trace_sink.h"
+#include "compat/worker/mvdm_softpc_observation.c"
 
 static int compat_worker_test_check_mode(const char *trace, const char *mode)
 {
@@ -14,9 +15,15 @@ static int compat_worker_test_check_mode(const char *trace, const char *mode)
         (!strcmp(mode, "long") ? long_path : trace);
     if (!SetEnvironmentVariableA("MVDM_S41_DPMI_MODE_REPORT_PATH", path) &&
         (path || GetLastError() != ERROR_ENVVAR_NOT_FOUND)) return 2;
+    compat_test_used=compat_test_opens=compat_test_closes=0;
     SetLastError(10004);
     compat_worker_report_dpmi_mode_state("fixture", 1, 2, 3, 4, 5, 6);
     if (GetLastError() != 10004) return 1;
+    if (!strcmp(mode,"enabled")) {
+        const char expected[]="fixture cr0=00000001 cr3=00000002 csip=0003:0004 dsbase=00000005 dslimit=00000006\r\n";
+        if (compat_test_opens!=1 || compat_test_closes!=1 || compat_test_used!=sizeof(expected)-1 ||
+            memcmp(compat_test_trace,expected,sizeof(expected)-1)) return 3;
+    } else if (compat_test_used || compat_test_closes || compat_test_opens!=(DWORD)!strcmp(mode,"missing")) return 4;
     return 0;
 }
 

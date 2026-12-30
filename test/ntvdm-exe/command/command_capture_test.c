@@ -87,12 +87,29 @@ BOOL cmdXformEnvironment(char *source, struct _STRING *output)
     abort(); /* Capture must not convert the environment. */
 }
 
+/* Only the search witness is virtual. Other command fixtures explicitly
+ * mounted by the caller keep their own inputs. */
+static WCHAR ntvdm_exe_test_image[MAX_PATH];
+static BOOL ntvdm_exe_test_present;
+DWORD WINAPI ntvdm_exe_test_attributes(PCWSTR path)
+{
+    if(!*ntvdm_exe_test_image)return GetFileAttributesW(path);
+    if(ntvdm_exe_test_present && !_wcsicmp(path,ntvdm_exe_test_image))return FILE_ATTRIBUTE_NORMAL;
+    SetLastError(ERROR_FILE_NOT_FOUND);
+    return INVALID_FILE_ATTRIBUTES;
+}
+BOOL WINAPI ntvdm_exe_test_binary_type(PCWSTR path,DWORD *type)
+{
+    if(!*ntvdm_exe_test_image)return GetBinaryTypeW(path,type);
+    if(ntvdm_exe_test_attributes(path)==INVALID_FILE_ATTRIBUTES)return FALSE;
+    *type=SCS_DOS_BINARY;
+    return TRUE;
+}
+
 static int ntvdm_exe_test_check_read_only_dos_admission(void)
 {
-    static const BYTE dos_image[] = { 0xb8, 0, 0x4c, 0xcd, 0x21 };
     char directory[MAX_PATH], image[MAX_PATH], tail[124], host_system[MAX_PATH];
-    DWORD length, written;
-    HANDLE file;
+    DWORD length;
     int formatted;
     BOOL dos;
 
@@ -104,10 +121,8 @@ static int ntvdm_exe_test_check_read_only_dos_admission(void)
     formatted = sprintf_s(tail, ARRAYSIZE(tail), " \t\"%s\" /x\r", image);
     NTVDM_EXE_TEST_CHECK(formatted > 0);
 
-    file = CreateFileA(image, GENERIC_WRITE, 0, NULL, CREATE_NEW, FILE_ATTRIBUTE_NORMAL, NULL);
-    NTVDM_EXE_TEST_CHECK(file != INVALID_HANDLE_VALUE);
-    NTVDM_EXE_TEST_CHECK(WriteFile(file, dos_image, sizeof(dos_image), &written, NULL) &&
-        written == sizeof(dos_image) && CloseHandle(file));
+    NTVDM_EXE_TEST_CHECK(MultiByteToWideChar(CP_OEMCP, 0, image, -1, ntvdm_exe_test_image, MAX_PATH));
+    ntvdm_exe_test_present = TRUE;
     memcpy(ntvdm_exe_test_memory + 100, tail, (size_t)formatted);
     SetLastError(ERROR_ALREADY_EXISTS);
     dos = compat_command_native_child_is_dos(0, 100, 25);
@@ -141,7 +156,7 @@ static int ntvdm_exe_test_check_read_only_dos_admission(void)
     BOOL host_only = compat_command_native_child_is_dos(0, 100, 25);
     NTVDM_EXE_TEST_CHECK(SetEnvironmentVariableW(L"PATH", length ? host_path : NULL));
     NTVDM_EXE_TEST_CHECK(SetCurrentDirectoryA(directory));
-    NTVDM_EXE_TEST_CHECK(DeleteFileA(image));
+    ntvdm_exe_test_present = FALSE;
     NTVDM_EXE_TEST_CHECK(dos && implicit && saved == ERROR_ALREADY_EXISTS);
     NTVDM_EXE_TEST_CHECK(!host_only && !memcmp(ntvdm_exe_test_memory + 100, tail, strlen(tail) + 1));
     NTVDM_EXE_TEST_CHECK(sprintf_s(tail, ARRAYSIZE(tail), "R%lx.COM /x\r", (unsigned long)GetCurrentProcessId()) > 0);
@@ -151,6 +166,7 @@ static int ntvdm_exe_test_check_read_only_dos_admission(void)
     memcpy(ntvdm_exe_test_memory + 100, "relative.COM\r", sizeof("relative.COM\r"));
     NTVDM_EXE_TEST_CHECK(!compat_command_native_child_is_dos(0, 100, 25));
     NTVDM_EXE_TEST_CHECK(ntvdm_exe_test_memory[112] == '\r');
+    *ntvdm_exe_test_image = 0;
     return 0;
 }
 

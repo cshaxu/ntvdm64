@@ -170,80 +170,16 @@ static BOOL begin_guard(WCHAR *dir, WCHAR *prefix)
     return guard.root != INVALID_HANDLE_VALUE && guard.op.hEvent && arm();
 }
 
-// A suite is not a write capability. Permit only filesystem case roots
-// and the ancestors needed to reach them. A pure case has no workspace.
-static BOOL case_path(const WCHAR *path, BOOL directory)
-{
-    static const WCHAR *const owners[] = {
-        L"host\\application-search-test-x86", L"host\\application-search-test-x64",
-        L"host\\compat-worker-units", L"host\\oem-bounded-units", L"host\\command-dos-units",
-        L"host\\command-keyboard-shadow", L"host\\raw-disk-boundary", L"host\\w9xfat-provider-unit",
-        L"host\\system-classifier", L"native\\softpc-observer-error", L"native\\wow-output-contracts",
-        L"native\\wow-registry-provider", L"native\\wow-registration-trace", L"native\\wow-dib-contracts",
-        L"native\\wow-metafile-host", L"native\\wow-file-cache"
-    };
-    static const WCHAR *const ctest[] = {
-        L"compat-tests\\search-core", L"compat-tests\\search-binding", L"compat-tests\\concurrency",
-        L"compat-tests\\contract-paths", L"compat-tests\\contract-temp", L"compat-tests\\contract-files",
-        L"compat-tests\\contract-provider", L"lib-tests\\test\\lib-test-storage-storage-file",
-        L"lib-tests\\test\\lib-test-storage-storage-medium", L"lib-tests\\test\\lib-test-storage-storage-utf8",
-        L"lib-tests\\test-boundary-probe", L"lib-tests\\types-boundary-probe",
-        L"lib-tests\\registration", L"lib-tests\\types-layout-fixture",
-        L"kvm-tests\\test-boundary-probe", L"kvm-tests\\test-boundary-probe-build",
-        L"kvm-tests\\kvm-corpus-fixture", L"kvm-tests\\fixtures\\naming", L"identity", L"command", L"streams"
-    };
-    static const WCHAR *const addon[] = {
-        L"vdmfat-330", L"vdmfat-622", L"vdmfat-330-\u6d4b\u8bd5 Folder", L"vdmfat-622-\u6d4b\u8bd5 Folder",
-        L"vdmfat-330-alias", L"vdmfat-622-alias", L"w9xlfn-\u6d4b\u8bd5",
-        L"vectors\\cab", L"vectors\\grp", L"vectors\\lnk", L"vectors\\ini",
-        L"vectors\\pif", L"vectors\\pif-hash", L"vectors\\pif-root", L"vectors\\winpath",
-        L"vectors\\szdd", L"vectors\\reg-creg", L"vectors\\reg-shared-values", L"vectors\\winlogo"
-    };
-    static const struct { const WCHAR *root; const WCHAR *const *cases; size_t count; } lanes[] = {
-        {L"native-host",owners,ARRAYSIZE(owners)}, {L"cpu-worker-spc386",owners,ARRAYSIZE(owners)},
-        {L"cpu-worker-spc486",owners,ARRAYSIZE(owners)}, {L"addon",addon,ARRAYSIZE(addon)},
-        {L"ctest\\x86-ctest",ctest,ARRAYSIZE(ctest)}, {L"ctest\\x64-ctest",ctest,ARRAYSIZE(ctest)}
-    };
-    size_t length = wcslen(path);
-    for (size_t i=0; i<ARRAYSIZE(lanes); ++i) {
-        const WCHAR *root = lanes[i].root;
-        size_t n = wcslen(root);
-        if (directory && length <= n && !_wcsnicmp(root,path,length) &&
-            (!root[length] || root[length] == L'\\')) return TRUE;
-        if (length <= n || path[n] != L'\\' || _wcsnicmp(root,path,n)) continue;
-        path += n+1;
-        length -= n+1;
-        if (lanes[i].cases == ctest && !directory) {
-            if (!_wcsicmp(path,L"lib-tests\\types-layout-selftest.lock") ||
-                !_wcsicmp(path,L"kvm-tests\\kvm-corpus.lock")) return TRUE;
-        }
-        for (size_t j=0; j<lanes[i].count; ++j) {
-            const WCHAR *owner = lanes[i].cases[j];
-            n = wcslen(owner);
-            if (directory && length <= n && !_wcsnicmp(owner,path,length) &&
-                (!owner[length] || owner[length] == L'\\')) return TRUE;
-            if (length > n && path[n] == L'\\' && !_wcsnicmp(owner,path,n)) return TRUE;
-        }
-        return FALSE;
-    }
-    return FALSE;
-}
-
 static BOOL allowed(WCHAR *path, BOOL directory)
 {
+    if (!*guard.prefix) return FALSE;
     size_t n = wcslen(guard.prefix);
     if (_wcsnicmp(path, guard.prefix, n)) return TRUE;
     path += n;
-    if (directory && _wcsnicmp(path,L"unit-tests\\",11))
-        return *guard.prefix || !_wcsicmp(path,L"unit-tests");
-    if (!_wcsnicmp(path,L"unit-tests\\",11)) {
-        path += 11;
-        if (guard.delivery && !_wcsicmp(path,L"checkpoint.json")) return TRUE;
-        if (!_wcsnicmp(path,L"ctest\\",6) && wcsstr(path,L"\\CMakeFiles\\InstallScripts.json")) return TRUE;
-        if (wcsstr(path,L".json") || wcsstr(path,L".stdout") || wcsstr(path,L".stderr") ||
-            wcsstr(path,L".log") || wcsstr(path,L".xml")) return FALSE;
-        return case_path(path,directory);
-    }
+    if (!_wcsicmp(path,L"unit-tests")) return guard.delivery && directory;
+    if (!_wcsnicmp(path,L"unit-tests\\",11))
+        return guard.delivery && !directory && !_wcsicmp(path+11,L"checkpoint.json");
+    if (directory) return TRUE;
     if (!wcschr(path,L'\\'))
         return wcsstr(path,L".environment.txt") || !_wcsicmp(path,L"timings.json") ||
                (guard.delivery && !_wcsicmp(path,L"completed-gates.json"));
@@ -261,7 +197,7 @@ static BOOL consume_changes(BOOL done)
     if (!bytes || (!done && !arm())) return FALSE;
     for (DWORD offset = 0; offset < bytes;) {
         FILE_NOTIFY_EXTENDED_INFORMATION *entry = (void *)(batch + offset);
-        if (entry->Action != FILE_ACTION_REMOVED && entry->Action != FILE_ACTION_RENAMED_OLD_NAME) {
+        if (!*guard.prefix || (entry->Action != FILE_ACTION_REMOVED && entry->Action != FILE_ACTION_RENAMED_OLD_NAME)) {
             WCHAR file[1024];
             if (entry->FileNameLength >= sizeof file) return FALSE;
             memcpy(file, entry->FileName, entry->FileNameLength);
@@ -289,6 +225,17 @@ static BOOL prepare_guard(int argc, wchar_t **argv)
         WCHAR *name = wcsrchr(dir,L'\\');
         if (!name || _wcsicmp(name+1, units ? L"unit-tests" : L"Full")) return FALSE;
         *name = 0;
+        // Standalone L0 has no result directory. Watch the configured
+        // scratch root, including short-lived creations outside the old tree.
+        if (units && GetEnvironmentVariableW(L"NTVDM_DELIVERY_TEST_ROOT", NULL, 0)) {
+            name = wcsrchr(dir,L'\\');
+            if (!name || _wcsicmp(name+1,L"Full")) return FALSE;
+            *name = 0;
+            units = FALSE;
+        } else if (units) {
+            DWORD count = GetEnvironmentVariableW(L"NTVDM_TEMP",dir,ARRAYSIZE(dir));
+            if (!count || count >= ARRAYSIZE(dir)) return FALSE;
+        }
         LARGE_INTEGER start, end;
         QueryPerformanceCounter(&start);
         BOOL ok = begin_guard(dir,units ? L"" : L"Full\\");
@@ -336,9 +283,6 @@ static DWORD supervise(HANDLE child)
 // L0. Test the same kernel registration and decision as the parent.
 static BOOL verify_guard(void)
 {
-    if (case_path(L"native-host\\native\\wow-reply-payload\\result.bin",FALSE) ||
-        case_path(L"addon\\vectors\\other",TRUE) || case_path(L"ctest\\x86-ctest\\stray",FALSE) ||
-        !case_path(L"addon\\vectors\\cab\\member",FALSE)) return FALSE;
     WCHAR temp[MAX_PATH], dir[MAX_PATH], name[MAX_PATH], moved[MAX_PATH];
     DWORD length = GetTempPathW(MAX_PATH, temp);
     if (!length || length >= MAX_PATH ||

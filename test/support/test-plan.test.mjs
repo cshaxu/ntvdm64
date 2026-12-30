@@ -1,6 +1,5 @@
 import { isRuntimeSlot } from '../integration/observation/runtime-package.mjs';
 import { workRoot } from './output-path.mjs';
-import { proofKey, loadProof, saveProof } from './unit/proof.mjs';
 import { limitGates, runGatePlan } from './gate-budget.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -10,10 +9,9 @@ import { passedGates } from '../../tools/audit/retry-gates.mjs';
 import { checkReplay, fixtureSelected, hostFixture, planCases, runCaseLanes, unitIdentities } from './unit/case-plan.mjs';
 import { unitPriority } from './unit/layers.mjs';
 import path from 'node:path';
-import { repo, withScratchDirectory } from './fixture-process.mjs';
-import { ctestPlan, prepareCTestDirectories, reconcileCTest, reuseSourceProof, shareSourceChecks,
+import { repo } from './fixture-process.mjs';
+import { ctestPlan, reconcileCTest, reuseSourceProof, shareSourceChecks,
     sourceProofInputs } from './unit/ctest-plan.mjs';
-import { readCTest, verifyCTestCommand } from './unit/ctest-registration.mjs';
 
 import { verifyWindowedText } from '../integration/ntvdm64-386/windowed-editor-frame.mjs';
 import {compareStartup, verifyStartup} from '../integration/audio-output/startup-levels.mjs';
@@ -225,79 +223,6 @@ test('multi-lane gates reserve their entire width until cleanup', async () => {
     await assert.rejects(limitGates(null, 1, width)('wide'));
 });
 
-test('CTest registration is read-only and materializes only selected file contracts', () =>
-    withScratchDirectory('ctest-tree', root => {
-        const cache = path.join(root, 'cache'), work = path.join(root, 'run');
-        const dir = path.join(cache, 'test').replaceAll(path.sep, '/');
-        const staged = path.join(work, 'test').replaceAll(path.sep, '/');
-        const listing = 'CTestTestfile.cmake';
-        fs.mkdirSync(dir, {recursive: true});
-        fs.mkdirSync(path.join(cache, 'empty'));
-        fs.writeFileSync(path.join(cache, 'empty', listing), '# No tests registered\n');
-        fs.writeFileSync(path.join(cache, listing), 'subdirs("empty")\nsubdirs("test")');
-        const fields = name => '\nset_tests_properties("' + name +
-            '" PROPERTIES  TIMEOUT "30" LABELS "unit;compat" _BACKTRACE_TRIPLES "test/compat/CMakeLists.txt;1;add_test;")';
-        const entry = 'add_test("test" "' + dir + '/test.exe" "-DTEST_WORK_DIR=' + dir + '" [[C:\\WORK]])' +
-            fields('test').replace('LABELS', 'WORKING_DIRECTORY "' + dir + '/ignored" LABELS');
-        const owned = 'add_test("file" "app" "<TEST_WORK_DIR:sample>" "<TEST_HOST_FILE>")' + fields('file');
-        const pure = 'add_test("lib.storage/storage_position" "app")' + fields('lib.storage/storage_position')
-            .replace('LABELS', 'SHARED_TEST_TARGET "position" WORKING_DIRECTORY "' + dir + '/position" LABELS');
-        const registration = [entry, owned, pure].join('\n');
-        fs.writeFileSync(path.join(dir, listing), registration);
-        // A restored timestamp cannot conceal a content change. Adding a
-        // new member also invalidates the previous success.
-        const key = (flag = 'A') => proofKey('registration-selftest', [flag], [cache]);
-        const original = key();
-        assert.match(original, /^[a-f0-9]{64}$/);
-        saveProof(original, {passed: true});
-        assert.deepEqual(loadProof(key()), {passed: true});
-        const slot = process.env.NTVDM_DELIVERY_TEST_ROOT;
-        try {
-            process.env.NTVDM_DELIVERY_TEST_ROOT = work;
-            assert.deepEqual(loadProof(key()), {passed: true});
-        } finally {
-            if (slot === undefined) delete process.env.NTVDM_DELIVERY_TEST_ROOT;
-            else process.env.NTVDM_DELIVERY_TEST_ROOT = slot;
-        }
-        assert.equal(loadProof(key('B')), undefined);
-        const extra = path.join(cache, 'added.txt');
-        fs.writeFileSync(extra, 'A');
-        const added = key();
-        assert.notEqual(added, original);
-        const {mtime} = fs.statSync(extra);
-        fs.writeFileSync(extra, 'B');
-        fs.utimesSync(extra, mtime, mtime);
-        assert.notEqual(key(), added);
-        fs.unlinkSync(extra);
-        assert.equal(proofKey('registration-selftest', ['A'], [extra]), undefined);
-        const {tests} = readCTest(cache, work);
-        prepareCTestDirectories(work, tests[2]);
-        assert(!fs.existsSync(work));
-        assert.deepEqual(tests[0].command, [dir + '/test.exe', '-DTEST_WORK_DIR=' + staged, 'C:\\WORK']);
-        const folder = path.join(staged, 'sample'), file = path.join(dir, listing);
-        assert.deepEqual(tests[1].command, ['app', folder, file]);
-        prepareCTestDirectories(work, tests[1]);
-        assert.deepEqual(fs.readdirSync(folder), []);
-        assert(fs.statSync(file).isFile());
-        assert(!fs.existsSync(path.join(work, 'empty')));
-        assert(!fs.existsSync(path.join(staged, listing)));
-        assert(!fs.existsSync(path.join(staged, 'ignored')));
-        assert.throws(() => prepareCTestDirectories(cache, tests[1]), /Unexpected CTest workspace/);
-        assert.equal(fs.readFileSync(path.join(dir, listing), 'utf8'), registration);
-        assert.throws(() => verifyCTestCommand([process.execPath], cache, 'cmake.exe'), /Unexpected CTest path/);
-        for (const [input, reason] of [
-            ['subdirs("../escape")', /Invalid CTest subdirectory/],
-            ['include("other")', /Unsupported CTest statement/],
-            [owned.replace('<TEST_WORK_DIR:sample>', '<TEST_HOST_FILE>'), /Unexpected host witness/],
-            [entry.replace('TIMEOUT "30"', 'TIMEOUT "0"'), /Invalid CTest TIMEOUT/],
-            [entry.replace('DIR=' + dir, 'DIR=' + staged), /Unexpected CTest path/],
-            [entry.split('\n')[0], /Incomplete CTest registration/]
-        ]) {
-            fs.writeFileSync(path.join(cache, listing), input);
-            assert.throws(() => readCTest(cache, work), reason);
-        }
-    }));
-
 test('startup gate accepts gain, rejects gaps, early cutoff, silence and a different contour', () => {
     const track = Array.from({length: 400}, (_, i) => i < 200 ? 0.4 : 0.03);
     const check = bins => verifyStartup(compareStartup(track, bins));
@@ -333,7 +258,9 @@ test('small, medium and large are nested and only large needs installed 9x data'
     assert.throws(() => plan('L0,L1', 'Full', true));
     assert.throws(() => plan('L1,L1', 'Full', true));
     assert.throws(() => plan('L1,dos-shell'));
-    assert(tiers[0].has('dos-shell'));
+    assert(tiers[0].has('dos-shell') && tiers[0].has('basic-tools'));
+    assert.deepEqual(manifest.gates['basic-tools'], ['private-desktop']);
+    for (const outer of tiers.slice(1)) assert(!outer.has('basic-tools'));
     for (const mutate of [
         m => m.tiers.L1.push(m.tiers.L2[0]),
         m => m.tiers.L2.pop(),
@@ -592,27 +519,6 @@ test('CTest selection binds owner and command, parallel receipts must cover exac
     }
     assert.equal(reuseSourceProof(proofPlan, names, 'key', proof)[0].reused, true);
     assert(!proofPlan.registrations.size && !proofPlan.parallel.size);
-    await withScratchDirectory('dag-check', root => {
-        const name = 'lib.component-dag-unknown-include';
-        function fixture(arch) {
-            const plan = sourcePlan(arch, name);
-            plan.cache = path.join(root, arch);
-            const dir = path.join(plan.cache, 'lib-tests', 'fixtures', 'unknown');
-            const probe = path.join(dir, 'base', 'probe.c');
-            fs.mkdirSync(path.dirname(probe), {recursive: true});
-            fs.writeFileSync(probe, 'probe');
-            plan.tests[0].command.splice(1, 1, '-DLIBRARY_ROOT:PATH=' + dir.replaceAll('\\', '/'), 'verifier', 'expected');
-            return {plan, probe};
-        }
-        const a = fixture('x86'), b = fixture('x64');
-        fs.writeFileSync(b.probe, 'other');
-        assert.deepEqual(shareSourceChecks(a.plan, b.plan), []);
-        fs.writeFileSync(b.probe, 'probe');
-        fs.writeFileSync(b.probe + '.h', '');
-        assert.deepEqual(shareSourceChecks(a.plan, b.plan), []);
-        fs.unlinkSync(b.probe + '.h');
-        assert.deepEqual(shareSourceChecks(a.plan, b.plan), [name]);
-    });
     assert.throws(() => ctestPlan({...listing, tests: [{...tests[0], name: 'common.vm.a'}]}, include),
         /does not match owner/);
     assert.throws(() => ctestPlan({...listing, tests: [tests[0], tests[0]]}, include));

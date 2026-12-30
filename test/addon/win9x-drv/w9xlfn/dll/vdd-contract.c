@@ -8,6 +8,39 @@ static LPCWSTR test_label;
 static BOOL WINAPI test_volume(HANDLE,LPWSTR,DWORD,LPDWORD,LPDWORD,LPDWORD,LPWSTR,DWORD);
 static BOOL WINAPI test_short_name(HANDLE file, LPCWSTR name);
 static HANDLE WINAPI observe_open(LPCWSTR,DWORD,DWORD,LPSECURITY_ATTRIBUTES,DWORD,DWORD,HANDLE);
+// The request unit presents one logical file. The DLL qualification
+// below uses the same assertions with native handles.
+static BOOL memory_mode, present, in_use, inherited;
+static DWORD stored;
+static BYTE directory_token, file_token;
+static DWORD WINAPI mapped_name(HANDLE h,LPWSTR path,DWORD capacity,DWORD flags)
+{
+    if(h!=&directory_token) return GetFinalPathNameByHandleW(h,path,capacity,flags);
+    if(wcscpy_s(path,capacity,L"\\\\?\\C:\\mapped"))abort();
+    return (DWORD)wcslen(path);
+}
+static BOOL WINAPI close_token(HANDLE h)
+{
+    if(h==&directory_token)return TRUE;
+    if(h!=&file_token)return CloseHandle(h);
+    if(!in_use)abort();
+    in_use=FALSE;
+    return TRUE;
+}
+static DWORD WINAPI token_type(HANDLE h)
+{
+    return h==&file_token ? FILE_TYPE_DISK : GetFileType(h);
+}
+static BOOL WINAPI truncate_token(HANDLE h)
+{
+    if(h!=&file_token)return SetEndOfFile(h);
+    stored=0;
+    return TRUE;
+}
+#define GetFinalPathNameByHandleW mapped_name
+#define CloseHandle close_token
+#define GetFileType token_type
+#define SetEndOfFile truncate_token
 #define CreateFileW observe_open
 #define SetFileShortNameW test_short_name
 #define GetVolumeInformationByHandleW test_volume
@@ -15,6 +48,10 @@ static HANDLE WINAPI observe_open(LPCWSTR,DWORD,DWORD,LPSECURITY_ATTRIBUTES,DWOR
 #undef GetVolumeInformationByHandleW
 #undef SetFileShortNameW
 #undef CreateFileW
+#undef GetFinalPathNameByHandleW
+#undef CloseHandle
+#undef GetFileType
+#undef SetEndOfFile
 static BOOL WINAPI test_short_name(HANDLE file, LPCWSTR name)
 {
     if (fail_alias) {
@@ -47,6 +84,18 @@ static HANDLE WINAPI observe_open(LPCWSTR name,DWORD access,DWORD share,
         CHECK((flags&FILE_FLAG_OPEN_REPARSE_POINT) && !(flags&FILE_FLAG_BACKUP_SEMANTICS));
     ++open_calls;
     access_seen=access;share_seen=share;flags_seen=flags;
+    if(memory_mode) {
+        CHECK(!wcscmp(name,L"C:\\mapped\\\x4e2d\x6587 long.tmp"));
+        CHECK(sa);
+        inherited=sa->bInheritHandle;
+        DWORD error=in_use ? ERROR_SHARING_VIOLATION :
+            !present && disposition==OPEN_EXISTING ? ERROR_FILE_NOT_FOUND :
+            present && disposition==CREATE_NEW ? ERROR_FILE_EXISTS : ERROR_SUCCESS;
+        if(error){SetLastError(error);return INVALID_HANDLE_VALUE;}
+        SetLastError(present && disposition==OPEN_ALWAYS ? ERROR_ALREADY_EXISTS : ERROR_SUCCESS);
+        present=in_use=TRUE;
+        return &file_token;
+    }
     return CreateFileW(name,access,share,sa,disposition,flags,templ);
 }
 static HANDLE WINAPI test_open(LPCWSTR name,DWORD access,DWORD share,
@@ -98,6 +147,7 @@ HANDLE WINAPI CreateFileOem(LPCSTR name,DWORD access,DWORD share,
     CHECK(!strcmp(name,"C:\\") && !access && share==7 && !sa && !templ);
     CHECK(disposition==OPEN_EXISTING && flags==FILE_FLAG_BACKUP_SEMANTICS);
     if(deny_root) {SetLastError(ERROR_ACCESS_DENIED);return INVALID_HANDLE_VALUE;}
+    if(memory_mode)return &directory_token;
     return CreateFileW(root,access,share,sa,disposition,flags,templ);
 }
 SHORT __cdecl VDDAllocateDosHandle(ULONG pdb,PVOID *sft,PVOID *jft)
@@ -190,7 +240,7 @@ static void request_validation(void)
     CHECK(r.handle==0xffff && r.taken==0);
     CHECK(open_calls==calls);
 }
-static void close_associated(void){CHECK(CloseHandle(associated));associated=NULL;}
+static void close_associated(void){CHECK(close_token(associated));associated=NULL;}
 static LFN_REQUEST names(WORD operation,LPCWSTR first,LPCWSTR second)
 {
     LFN_REQUEST r=request();
@@ -423,10 +473,12 @@ static void open_contract(void)
     CHECK(access_seen==(GENERIC_READ|GENERIC_WRITE));
     CHECK(share_seen==(FILE_SHARE_READ|FILE_SHARE_WRITE));
     CHECK(flags_seen==FILE_ATTRIBUTE_NORMAL);
-    CHECK(WriteFile(associated,"LFN-data",8,&count,NULL) && count==8);
+    if(memory_mode){CHECK(associated==&file_token);stored=8;}
+    else CHECK(WriteFile(associated,"LFN-data",8,&count,NULL) && count==8);
     close_associated();
     r=request();r.action=1;CHECK(open_request(&r)==0 && r.taken==1);
-    CHECK(ReadFile(associated,data,8,&count,NULL) && count==8 && !memcmp(data,"LFN-data",8));
+    CHECK(memory_mode ? associated==&file_token && stored==8 :
+            ReadFile(associated,data,8,&count,NULL) && count==8 && !memcmp(data,"LFN-data",8));
     close_associated();
     /* Win9x loader/codepage opens: extended sizes plus optional cache hints. */
     {
@@ -439,17 +491,18 @@ static void open_contract(void)
             CHECK(access_seen==GENERIC_READ && share_seen==FILE_SHARE_READ);
             CHECK(flags_seen==(FILE_ATTRIBUTE_NORMAL|hints[i]));
             CHECK(mode_seen==0xa0);
-            CHECK(ReadFile(associated,data,8,&count,NULL) && count==8 && !memcmp(data,"LFN-data",8));
-            CHECK(GetHandleInformation(associated,&count) && !(count&HANDLE_FLAG_INHERIT));
+            CHECK(memory_mode ? associated==&file_token && stored==8 :
+            ReadFile(associated,data,8,&count,NULL) && count==8 && !memcmp(data,"LFN-data",8));
+            CHECK(memory_mode ? !inherited : GetHandleInformation(associated,&count) && !(count&HANDLE_FLAG_INHERIT));
             close_associated();
         }
     }
     r=request();r.action=0x10;CHECK(open_request(&r)==ERROR_FILE_EXISTS);
     r=request();CHECK(open_request(&r)==0 && r.taken==3);
-    CHECK(GetFileSize(associated,NULL)==0);close_associated();
+    CHECK(memory_mode ? !stored : GetFileSize(associated,NULL)==0);close_associated();
     r=request();r.action=1;r.mode=0x92;
     CHECK(open_request(&r)==0 && share_seen==0 && mode_seen==0x92);
-    CHECK(GetHandleInformation(associated,&count) && !(count&HANDLE_FLAG_INHERIT));
+    CHECK(memory_mode ? !inherited : GetHandleInformation(associated,&count) && !(count&HANDLE_FLAG_INHERIT));
     {
         LFN_REQUEST second=request();second.action=1;
         CHECK(open_request(&second)==ERROR_SHARING_VIOLATION);
@@ -892,12 +945,8 @@ static void space_contract(void (WINAPI *dispatch)(void))
     CHECK(observed_cf && observed_ax==ERROR_DIRECTORY);
 }
 
-static void dispatch_contract(void (WINAPI *init)(void), void (WINAPI *dispatch)(void))
+static void invalid_requests(void (WINAPI *dispatch)(void))
 {
-    observed_cf=99;init();CHECK(observed_cf==0);
-    wire=request();wire.action=1;
-    dispatch();CHECK(observed_cf==0 && observed_ax==0 && wire.handle==7 && wire.taken==1);
-    close_associated();
     C_ASSERT(sizeof(LFN_REQUEST)==1156);
     C_ASSERT(offsetof(LFN_REQUEST,path)==24);
     C_ASSERT(offsetof(LFN_REQUEST,second_path)==548);
@@ -908,6 +957,15 @@ static void dispatch_contract(void (WINAPI *init)(void), void (WINAPI *dispatch)
     wire=request();wire.operation=0xffff;wire.handle=3;wire.taken=4;
     dispatch();CHECK(observed_cf==1 && observed_ax==ERROR_INVALID_FUNCTION && wire.error==observed_ax);
     CHECK(!wire.handle && !wire.taken);
+}
+
+static void dispatch_contract(void (WINAPI *init)(void), void (WINAPI *dispatch)(void))
+{
+    observed_cf=99;init();CHECK(observed_cf==0);
+    wire=request();wire.action=1;
+    dispatch();CHECK(observed_cf==0 && observed_ax==0 && wire.handle==7 && wire.taken==1);
+    close_associated();
+    invalid_requests(dispatch);
     deny_root=TRUE;
     wire=request();wire.action=1;dispatch();
     CHECK(observed_cf && wire.error==ERROR_ACCESS_DENIED && !associated);
@@ -951,6 +1009,16 @@ static void dispatch_contract(void (WINAPI *init)(void), void (WINAPI *dispatch)
 
 int wmain(int argc,WCHAR **argv)
 {
+    if(argc==2 && !wcscmp(argv[1],L"--memory")) {
+        time_contract();
+        memory_mode=TRUE;
+        open_contract();
+        CHECK(!in_use);
+        LfnInit();
+        invalid_requests(LfnDispatch);
+        CHECK(!associated && !search_owned);
+        return 0;
+    }
     CHECK(argc==3);
     if(!wcscmp(argv[1],L"--unit")) {
         set_root(argv[2]);

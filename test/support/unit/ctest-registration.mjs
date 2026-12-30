@@ -57,11 +57,6 @@ function requireInput(file) {
     }
 }
 
-// Only these shared storage cases open a name relative to the process cwd.
-// Stream-only cases use the architecture temp root, without a case directory.
-const namedFiles = new Set(['lib.storage/storage_file','lib.storage/storage_medium','lib.storage/storage_utf8']);
-const streams = new Set(['lib.storage/storage_read','lib.storage/linux/file','lib.storage/win32/file']);
-
 function registration(cache, tree, dir, command, fields) {
     const [name, ...args] = command;
     const [id, marker, ...pairs] = fields;
@@ -75,13 +70,15 @@ function registration(cache, tree, dir, command, fields) {
     const relocate = value => path.join(tree, path.relative(cache, inside(cache, value))).replaceAll('\\', '/');
     const cwd = props.get('WORKING_DIRECTORY');
     if (cwd) {
-        const target = relocate(cwd);
-        if (!props.has('SHARED_TEST_TARGET') || namedFiles.has(name)) props.set('WORKING_DIRECTORY', target);
-        else if (streams.has(name)) props.set('WORKING_DIRECTORY', path.join(tree,'streams'));
-        else props.delete('WORKING_DIRECTORY');
+        if (props.has('SHARED_TEST_TARGET')) props.delete('WORKING_DIRECTORY');
+        else props.set('WORKING_DIRECTORY', relocate(cwd));
     }
-    if (name === 'lib-win32.file.identity') props.set('WORKING_DIRECTORY', path.join(tree, 'identity'));
-    if (name === 'ntvdm-exe.command.capture') props.set('WORKING_DIRECTORY', path.join(tree, 'command'));
+    const target = props.get('SHARED_TEST_TARGET');
+    if (/^lib-test-storage-(storage-(file|medium|read|utf8)|(linux|win32)-file)$/.test(target)) {
+        assert(args.length === 1 && path.resolve(args[0]) === path.join(dir, target + '.exe'),
+            'Unexpected storage test registration: ' + name);
+        args[0] = path.join(cache, 'unit-' + target + '.exe');
+    }
     const folders = [];
     const mapped = args.map(arg => {
         const workspace = /^(-D(?:TEST_WORK_DIR|KVM_NAMING_ROOT)=)(.+)$/.exec(arg);
@@ -91,6 +88,8 @@ function registration(cache, tree, dir, command, fields) {
             folders.push(folder);
             return workspace[1] + folder;
         }
+        const mock = /^<TEST_MOCK_ROOT:([\w-]+)>$/.exec(arg);
+        if (mock) return path.join(relocate(dir), mock[1]);
         const fixture = /^<TEST_WORK_DIR:([\w-]+)>$/.exec(arg);
         if (fixture) {
             const folder = path.join(relocate(dir), fixture[1]);
@@ -99,7 +98,7 @@ function registration(cache, tree, dir, command, fields) {
         }
         if (arg === '<TEST_HOST_FILE>') {
             // Existing, verified host input outside the mapped root.
-            assert(folders.length === 1 && args.indexOf(arg) === args.lastIndexOf(arg), 'Unexpected host witness');
+            assert((folders.length === 1 || args[1].startsWith('<TEST_MOCK_ROOT:')) && args.indexOf(arg) === args.lastIndexOf(arg), 'Unexpected host witness');
             return path.join(dir, 'CTestTestfile.cmake');
         }
         return arg;

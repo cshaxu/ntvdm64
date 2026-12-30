@@ -3,13 +3,7 @@
 #undef WIN32_NO_STATUS
 #include <stdio.h>
 #include <string.h>
-static const char *compat_wow_test_fixture_path;
-DWORD compat_guest_fs_product_path_w(LPCWSTR relative, LPWSTR path, DWORD capacity)
-{
-    (void)relative;
-    if (!compat_wow_test_fixture_path || strlen(compat_wow_test_fixture_path)>=capacity) return ERROR_INSUFFICIENT_BUFFER;
-    return MultiByteToWideChar(CP_ACP,0,compat_wow_test_fixture_path,-1,path,capacity)?0:GetLastError();
-}
+#include "registry_store.h"
 #include "compat/wow/wow_registry.c"
 #include "compat/wow/wow_registry_binding.c"
 static HANDLE compat_wow_test_start_event;
@@ -70,20 +64,17 @@ static LONG compat_wow_test_fax_reader(void)
     return 0;
 }
 
-int main(int argc,char **argv)
+int main(void)
 {
     static const char contents[]="Windows Registry Editor Version 5.00\r\n"
         "[HKEY_LOCAL_MACHINE\\" COMPAT_WOW_TEST_FAX_PATH "]\r\n\"DriverNames\"=hex(7):41,00,42,00,00\r\n"
         "[HKEY_LOCAL_MACHINE\\" COMPAT_WOW_TEST_WOW_PATH "WowFaxOther]\r\n"
         "[HKEY_CLASSES_ROOT\\Concurrent]\r\n\"V\"=\"A\"\r\n";
-    HANDLE file, threads[5]; DWORD written, code; unsigned i;
+    static compat_wow_test_image image;
+    HANDLE threads[5]; DWORD code; unsigned i;
     LARGE_INTEGER frequency, begin, end;
     BOOL caught=FALSE;
-    if(argc!=2)return 5; compat_wow_test_fixture_path=argv[1];
-    file=CreateFileA(compat_wow_test_fixture_path,GENERIC_WRITE,0,NULL,CREATE_NEW,FILE_ATTRIBUTE_NORMAL,NULL);
-    if(file==INVALID_HANDLE_VALUE)return 6;
-    if(!WriteFile(file,contents,sizeof(contents)-1,&written,NULL) || written!=sizeof(contents)-1)return 7;
-    CloseHandle(file);
+    compat_wow_test_seed(&image,contents);
     if(!compat_wow_shadow_registry_initialize() ||
         ntvdm_shadow_reg_open_key(HKEY_CLASSES_ROOT,"Concurrent",&compat_wow_test_native_key) ||
         wow_registry_open_key(HKEY_CLASSES_ROOT,"Concurrent",&compat_wow_test_token))return 8;
@@ -117,7 +108,6 @@ int main(int argc,char **argv)
     if(wow_registry_close_key(compat_wow_test_token) || ntvdm_shadow_reg_close_key(compat_wow_test_native_key))return 16;
     compat_wow_registry_binding_shutdown(); compat_wow_shadow_registry_shutdown();
     CloseHandle(compat_wow_test_start_event);
-    if(!DeleteFileA(compat_wow_test_fixture_path))return 17;
     printf("PROVIDER concurrent_reads=2000 writes=32 native_and_wow=1 exception_unlock=1 absent_null=1 ms=%.3f\n",
         1000.0*(double)(end.QuadPart-begin.QuadPart)/(double)frequency.QuadPart);
     return 0;

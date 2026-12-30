@@ -1,11 +1,12 @@
-/* Exercise the selected original nt_pif.obj with owned, valid PIF records.
+/* Exercise the original nt_pif.c with owned, valid PIF records.
  * No malformed-file tolerance or replacement parser is supplied. */
 #include <windows.h>
 #include <stdio.h>
 #include <string.h>
-#include <pif.h>
-#include "nt_pif.h"
+#include <stdlib.h>
 #include "../../../../../src/compat/worker/mvdm_softpc_firmware_interface.h"
+#include "oemuni_pif_input.h"
+#include "mvdm-host/softpc.new/host/src/nt_pif.c"
 /* Explicit PIF names avoid discovery; consumed configuration paths use defaults. */
 static unsigned mvdm_host_host_test_config_conversions;
 uint32_t NtvdmGetSystemDirectoryA(char *path,uint32_t bytes)
@@ -27,26 +28,23 @@ extern UCHAR WNTPifFgPr, WNTPifBgPr;
 int RcMessageBox(UINT id, CHAR *a, CHAR *b, DWORD flags)
 { (void)id;(void)a;(void)b;(void)flags;ExitProcess(99);return 0; }
 #define MVDM_HOST_HOST_TEST_CHECK(x) do { if(!(x)){printf("PIF_PARSER_FAIL line=%d error=%lu\n",__LINE__,GetLastError());return 1;} } while(0)
-static unsigned char mvdm_host_host_test_image[8192];
-static DWORD mvdm_host_host_test_used;
 static WORD mvdm_host_host_test_previous;
 static void mvdm_host_host_test_add(const char *signature, const void *body, WORD bytes)
 {
     PIFEXTHEADER header;
-    WORD offset=(WORD)mvdm_host_host_test_used;
+    WORD offset=(WORD)mvdm_host_host_test_length;
     ((PIFEXTHEADER *)(mvdm_host_host_test_image+mvdm_host_host_test_previous))->extnxthdrfloff=offset;
     memset(&header,0,sizeof(header));strcpy(header.extsig,signature);
     header.extnxthdrfloff=LASTHEADER;
     header.extfileoffset=offset+sizeof(header);header.extsizebytes=bytes;
-    memcpy(mvdm_host_host_test_image+mvdm_host_host_test_used,&header,sizeof(header));mvdm_host_host_test_used+=sizeof(header);
-    memcpy(mvdm_host_host_test_image+mvdm_host_host_test_used,body,bytes);mvdm_host_host_test_used+=bytes;mvdm_host_host_test_previous=offset;
+    memcpy(mvdm_host_host_test_image+mvdm_host_host_test_length,&header,sizeof(header));mvdm_host_host_test_length+=sizeof(header);
+    memcpy(mvdm_host_host_test_image+mvdm_host_host_test_length,body,bytes);mvdm_host_host_test_length+=bytes;mvdm_host_host_test_previous=offset;
 }
 int main(void)
 {
-    char temp[MAX_PATH],path[MAX_PATH],configPath[MAX_PATH+12],autoPath[MAX_PATH+12];DWORD written;HANDLE file;
+    char path[]="owned.pif",configPath[MAX_PATH+12],autoPath[MAX_PATH+12];
     PIF286EXT30 a;PIF386EXT b;WENHPIF40 w;PIFWNTEXT nt;
     PIFEXTHEADER header;PIF_DATA data;unsigned row;
-    MVDM_HOST_HOST_TEST_CHECK(GetTempPathA(MAX_PATH,temp));MVDM_HOST_HOST_TEST_CHECK(GetTempFileNameA(temp,"pif",0,path));
     memset(&a,0,sizeof(a));memset(&b,0,sizeof(b));memset(&w,0,sizeof(w));memset(&nt,0,sizeof(nt));
     a.PfMaxXmsK=286;a.PfMinXmsK=28;
     b.PfMaxXmsK=386;b.PfMinXmsK=38;b.PfMaxEMMK=512;b.PfMinEMMK=64;
@@ -56,7 +54,7 @@ int main(void)
     for(row=0;row<8;++row){
         memset(mvdm_host_host_test_image,0,sizeof(mvdm_host_host_test_image));memset(&header,0,sizeof(header));
         strcpy(header.extsig,STDHDRSIG);header.extnxthdrfloff=LASTHEADER;
-        mvdm_host_host_test_previous=sizeof(PIFOLD286STR);memcpy(mvdm_host_host_test_image+mvdm_host_host_test_previous,&header,sizeof(header));mvdm_host_host_test_used=mvdm_host_host_test_previous+sizeof(header);
+        mvdm_host_host_test_previous=sizeof(PIFOLD286STR);memcpy(mvdm_host_host_test_image+mvdm_host_host_test_previous,&header,sizeof(header));mvdm_host_host_test_length=mvdm_host_host_test_previous+sizeof(header);
         if(row==1)mvdm_host_host_test_add(W286HDRSIG,&a,sizeof(a));
         if(row==2){mvdm_host_host_test_add(W286HDRSIG,&a,sizeof(a));mvdm_host_host_test_add(W386HDRSIG,&b,sizeof(b));}
         if(row==3){mvdm_host_host_test_add(W386HDRSIG,&b,sizeof(b));mvdm_host_host_test_add(W286HDRSIG,&a,sizeof(a));}
@@ -66,8 +64,6 @@ int main(void)
         /* Row7 proves defaults do not reset the process priority globals. */
         WNTPifFgPr=73;WNTPifBgPr=27;
         memset(&data,0,sizeof(data));data.IgnoreConfigAutoexec=1;
-        file=CreateFileA(path,GENERIC_WRITE,0,NULL,CREATE_ALWAYS,FILE_ATTRIBUTE_TEMPORARY,NULL);
-        MVDM_HOST_HOST_TEST_CHECK(file!=INVALID_HANDLE_VALUE);MVDM_HOST_HOST_TEST_CHECK(WriteFile(file,mvdm_host_host_test_image,mvdm_host_host_test_used,&written,NULL)&&written==mvdm_host_host_test_used);MVDM_HOST_HOST_TEST_CHECK(CloseHandle(file));
         MVDM_HOST_HOST_TEST_CHECK(GetPIFData(&data,path));
         MVDM_HOST_HOST_TEST_CHECK(!data.WinTitle&&!data.CmdLine&&!data.StartFile&&!data.StartDir);
         if(row==0||row==6||row==7){MVDM_HOST_HOST_TEST_CHECK(data.xmsdes==DEFAULTXMSLMT&&data.emsdes==DEFAULTEMSLMT);MVDM_HOST_HOST_TEST_CHECK(WNTPifFgPr==73&&WNTPifBgPr==27);}
@@ -80,10 +76,8 @@ int main(void)
     puts("PIF_ORIGINAL_PARSER_8_ROWS_OK");
     /* The first call sets fast paste. Later WNT and failed-open calls keep it. */
     memset(mvdm_host_host_test_image,0,sizeof(mvdm_host_host_test_image));
-    mvdm_host_host_test_previous=sizeof(PIFOLD286STR);memcpy(mvdm_host_host_test_image+mvdm_host_host_test_previous,&header,sizeof(header));mvdm_host_host_test_used=mvdm_host_host_test_previous+sizeof(header);
+    mvdm_host_host_test_previous=sizeof(PIFOLD286STR);memcpy(mvdm_host_host_test_image+mvdm_host_host_test_previous,&header,sizeof(header));mvdm_host_host_test_length=mvdm_host_host_test_previous+sizeof(header);
     b.PfW386Flags |= fINT16Paste;mvdm_host_host_test_add(W386HDRSIG,&b,sizeof(b));
-    file=CreateFileA(path,GENERIC_WRITE,0,NULL,CREATE_ALWAYS,FILE_ATTRIBUTE_TEMPORARY,NULL);
-    MVDM_HOST_HOST_TEST_CHECK(file!=INVALID_HANDLE_VALUE);MVDM_HOST_HOST_TEST_CHECK(WriteFile(file,mvdm_host_host_test_image,mvdm_host_host_test_used,&written,NULL)&&written==mvdm_host_host_test_used);MVDM_HOST_HOST_TEST_CHECK(CloseHandle(file));
     MVDM_HOST_HOST_TEST_CHECK(GetPIFData(&data,path)&&bPifFastPaste);
     /* XP consumes each WNT path once. The second selection is ignored and
      * therefore uses defaults; the third supplies a new pair of paths. */
@@ -91,10 +85,8 @@ int main(void)
         strcpy(nt.achConfigFile,row ? "SECOND.NT" : "FIRST.NT");
         strcpy(nt.achAutoexecFile,row ? "SECOND.AUT" : "FIRST.AUT");
         memset(mvdm_host_host_test_image,0,sizeof(mvdm_host_host_test_image));mvdm_host_host_test_previous=sizeof(PIFOLD286STR);
-        memcpy(mvdm_host_host_test_image+mvdm_host_host_test_previous,&header,sizeof(header));mvdm_host_host_test_used=mvdm_host_host_test_previous+sizeof(header);
+        memcpy(mvdm_host_host_test_image+mvdm_host_host_test_previous,&header,sizeof(header));mvdm_host_host_test_length=mvdm_host_host_test_previous+sizeof(header);
         mvdm_host_host_test_add(WNTEXTSIG,&nt,sizeof(nt));
-        file=CreateFileA(path,GENERIC_WRITE,0,NULL,CREATE_ALWAYS,FILE_ATTRIBUTE_TEMPORARY,NULL);
-        MVDM_HOST_HOST_TEST_CHECK(file!=INVALID_HANDLE_VALUE);MVDM_HOST_HOST_TEST_CHECK(WriteFile(file,mvdm_host_host_test_image,mvdm_host_host_test_used,&written,NULL)&&written==mvdm_host_host_test_used);MVDM_HOST_HOST_TEST_CHECK(CloseHandle(file));
         memset(&data,0,sizeof(data));data.IgnoreConfigAutoexec=(row==1);
         MVDM_HOST_HOST_TEST_CHECK(GetPIFData(&data,path));
         MVDM_HOST_HOST_TEST_CHECK(bPifFastPaste&&WNTPifFgPr==70&&WNTPifBgPr==40);
@@ -106,12 +98,12 @@ int main(void)
     }
     MVDM_HOST_HOST_TEST_CHECK(mvdm_host_host_test_config_conversions==4);
     /* Denied and missing opens reset PIF_DATA defaults/flags but not history. */
-    file=CreateFileA(path,GENERIC_READ,0,NULL,OPEN_EXISTING,0,NULL);
-    MVDM_HOST_HOST_TEST_CHECK(file!=INVALID_HANDLE_VALUE);
+    MVDM_HOST_HOST_TEST_CHECK(!mvdm_host_host_test_active);
+    mvdm_host_host_test_open_error=ERROR_SHARING_VIOLATION;
     data.xmsdes=123;dwWNTPifFlags=0xffffffff;
-    MVDM_HOST_HOST_TEST_CHECK(!GetPIFData(&data,path));MVDM_HOST_HOST_TEST_CHECK(CloseHandle(file));
+    MVDM_HOST_HOST_TEST_CHECK(!GetPIFData(&data,path));
     MVDM_HOST_HOST_TEST_CHECK(data.xmsdes==DEFAULTXMSLMT&&dwWNTPifFlags==0&&bPifFastPaste);
-    MVDM_HOST_HOST_TEST_CHECK(DeleteFileA(path));data.xmsdes=123;dwWNTPifFlags=0xffffffff;
+    mvdm_host_host_test_open_error=ERROR_FILE_NOT_FOUND;data.xmsdes=123;dwWNTPifFlags=0xffffffff;
     MVDM_HOST_HOST_TEST_CHECK(!GetPIFData(&data,path));
     MVDM_HOST_HOST_TEST_CHECK(data.xmsdes==DEFAULTXMSLMT&&dwWNTPifFlags==0);
     MVDM_HOST_HOST_TEST_CHECK(bPifFastPaste&&WNTPifFgPr==70&&WNTPifBgPr==40);

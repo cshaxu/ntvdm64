@@ -12,6 +12,8 @@ set(cache_object "${CMAKE_BINARY_DIR}/wkfileio-test.obj")
 set(cache_test "${CMAKE_BINARY_DIR}/wow-file-cache.exe")
 add_custom_command(OUTPUT "${cache_object}"
   COMMAND "${NTVDM_TEST_OBJCOPY}"
+    "--redefine-sym=__imp__GetFileSize@8=_cache_imp_Size"
+    "--redefine-sym=__imp__SetFilePointer@16=_cache_imp_Seek"
     "--redefine-sym=__imp__CreateFileMappingA@24=_cache_imp_Create"
     "--redefine-sym=__imp__MapViewOfFile@20=_cache_imp_Map"
     "--redefine-sym=__imp__CloseHandle@4=_cache_imp_Close"

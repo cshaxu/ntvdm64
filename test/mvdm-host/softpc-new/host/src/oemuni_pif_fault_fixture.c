@@ -4,16 +4,9 @@
 #include <stdlib.h>
 #include <string.h>
 #include "../../../../../src/compat/worker/mvdm_softpc_firmware_interface.h"
-static HFILE WINAPI mvdm_host_host_test_fault_open(LPCSTR,int);
-static UINT WINAPI mvdm_host_host_test_fault_read(HFILE,LPVOID,UINT);
-static LONG WINAPI mvdm_host_host_test_fault_seek(HFILE,LONG,int);
-static HFILE WINAPI mvdm_host_host_test_fault_close(HFILE);
+#include "oemuni_pif_input.h"
 static void *mvdm_host_host_test_fault_malloc(size_t);
 static void mvdm_host_host_test_fault_free(void *);
-#define _lopen mvdm_host_host_test_fault_open
-#define _lread mvdm_host_host_test_fault_read
-#define _llseek mvdm_host_host_test_fault_seek
-#define _lclose mvdm_host_host_test_fault_close
 #define malloc mvdm_host_host_test_fault_malloc
 #define free mvdm_host_host_test_fault_free
 #include "mvdm-host/softpc.new/host/src/nt_pif.c"
@@ -26,21 +19,10 @@ static void mvdm_host_host_test_fault_free(void *);
 ULONG DosSessionId;
 BOOL bPifFastPaste;
 PIF_DATA pfdata;
-static unsigned char mvdm_host_host_test_image[4096];
-static UINT mvdm_host_host_test_length,mvdm_host_host_test_position,mvdm_host_host_test_reads,mvdm_host_host_test_seeks,mvdm_host_host_test_closes,mvdm_host_host_test_fail_read,mvdm_host_host_test_fail_seek,mvdm_host_host_test_alloc_fails,mvdm_host_host_test_alloc_calls,mvdm_host_host_test_dialogs;
-static int mvdm_host_host_test_reply,mvdm_host_host_test_active;
+static unsigned mvdm_host_host_test_alloc_fails,mvdm_host_host_test_alloc_calls,mvdm_host_host_test_dialogs;
+static int mvdm_host_host_test_reply;
 static unsigned mvdm_host_host_test_live_allocations;
 static int mvdm_host_host_test_directory_failure;
-static HFILE WINAPI mvdm_host_host_test_fault_open(LPCSTR path,int flags)
-{if(strcmp(path,"owned.pif")||flags!=OF_READ||mvdm_host_host_test_active)ExitProcess(98);mvdm_host_host_test_active=1;mvdm_host_host_test_position=0;return 7;}
-static UINT WINAPI mvdm_host_host_test_fault_read(HFILE file,LPVOID buffer,UINT bytes)
-{if(file!=7||!mvdm_host_host_test_active)ExitProcess(98);if(++mvdm_host_host_test_reads==mvdm_host_host_test_fail_read)return (UINT)-1;
- if(mvdm_host_host_test_position+bytes>mvdm_host_host_test_length)ExitProcess(98);memcpy(buffer,mvdm_host_host_test_image+mvdm_host_host_test_position,bytes);mvdm_host_host_test_position+=bytes;return bytes;}
-static LONG WINAPI mvdm_host_host_test_fault_seek(HFILE file,LONG offset,int origin)
-{if(file!=7||!mvdm_host_host_test_active||origin||offset<0||(UINT)offset>mvdm_host_host_test_length)ExitProcess(98);
- if(++mvdm_host_host_test_seeks==mvdm_host_host_test_fail_seek)return -1;mvdm_host_host_test_position=(UINT)offset;return offset;}
-static HFILE WINAPI mvdm_host_host_test_fault_close(HFILE file)
-{if(file!=7||!mvdm_host_host_test_active)ExitProcess(98);mvdm_host_host_test_active=0;++mvdm_host_host_test_closes;return 0;}
 static void *mvdm_host_host_test_fault_malloc(size_t bytes)
 {void *p;++mvdm_host_host_test_alloc_calls;if(mvdm_host_host_test_alloc_fails){--mvdm_host_host_test_alloc_fails;return NULL;}p=malloc(bytes);if(p)++mvdm_host_host_test_live_allocations;return p;}
 static void mvdm_host_host_test_fault_free(void *p)

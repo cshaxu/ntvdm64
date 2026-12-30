@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { scratchDirectory, shortScratch, buildFixture, fixtureOptions, freshEvidence, hashBytes, hashFile, repo, runOwned, writeJson } from '../fixture-process.mjs';
-import { copyVerifiedGuestArchiveMembers } from '../guest-archive.mjs';
+import { copyVerifiedGuestArchiveMembers, verifiedGuestArchiveMember } from '../guest-archive.mjs';
 import { CoffObject } from '../ccpu-link-image.mjs';
 import { buildTestInputs, buildUnitGroups, verifyCpuCompileProfile } from './unit-targets.mjs';
 import { unitCpuProfile, unitProductRoot } from '../build-targets.mjs';
@@ -403,7 +403,7 @@ const profiles = {
             one('cmd-tail-fixture', ['CMD_ORIGINAL_TAIL_5_CASES_EMPTY_SPACES_127_GUARDS_OK'],
                 { source: 'test/mvdm-host/dos/command/command_tail_fixture.c' }),
             one('cmd-temp-fixture', ['CMD_ORIGINAL_TEMP_CREATOR_INJECTED_DIRECTORY_INHERIT_SHARED_RW_CLEANUP_OK'],
-                { localTemp: true, source: 'test/mvdm-host/dos/command/temp_file_fixture.c' })
+                { source: 'test/mvdm-host/dos/command/temp_file_fixture.c' })
         ]
     },
     'command-initialization': {
@@ -450,13 +450,13 @@ const profiles = {
             ['pif-fault', 'mvdm-host/softpc-new/host/src/oemuni_pif_fault_fixture.c', 'PIF_DUPLICATE_WNT_REPLACEMENT_CONSUMPTION_DIRECTORY_FAILURE_OK'],
             ['pif-parser', 'mvdm-host/softpc-new/host/src/oemuni_pif_parser_fixture.c', 'PIF_ORIGINAL_REPEAT_IGNORE_REPLACE_OPEN_FAILURE_OK']
         ].map(([name, source, marker]) => one('oemuni-' + name + '-fixture', [marker],
-            { source: 'test/' + source, localTemp: ['dbcs', 'pif-parser'].includes(name) })).concat([
+            { source: 'test/' + source })).concat([
             ['pif-caller', 'S37_ORIGINAL_PIF_CALLER_OEM_PATH_ERRORS_CLEANUP_OK'],
-            ['pif-caller-long', 'S37_ORIGINAL_PIF_LONG_STARTDIR_REJECT_OK', 'longpath/'.repeat(8)]
-        ].map(([name, marker, subdirectory]) => one('oemuni-pif-caller-fixture', [marker], {
-            name, shortCwd: true, subdirectory, timeout: 30000,
+            ['pif-caller-long', 'S37_ORIGINAL_PIF_LONG_STARTDIR_REJECT_OK', true]
+        ].map(([name, marker, long]) => one('oemuni-pif-caller-fixture', [marker], {
+            name, timeout: 30000,
             source: 'test/mvdm-host/dos/command/oemuni_pif_caller_fixture.c',
-            args: () => subdirectory ? ['--expect-long-startdir'] : []
+            args: () => long ? ['--expect-long-startdir'] : []
         }))),
         after: ['src/mvdm-host/oemuni/file.c', 'src/mvdm-host/oemuni/process.c',
             'src/mvdm-host/dos/dem/demfile.c', 'src/mvdm-host/dos/dem/demgset.c',
@@ -507,8 +507,9 @@ const profiles = {
         cases: [one('s45-cmdkeyb-shadow-fixture', [
             ...['UNAVAILABLE_NO_INSTALL', 'CONFIGURED', 'MALFORMED', 'ABSENT', 'DEFAULT_KDF_PACKAGE_AND_CAPACITY']
                 .map(name => 'S45_CMDKEYB_' + name + '_OK')
-        ], { copy: 'system32', source: 'test/mvdm-host/dos/command/cmdkeyb_shadow_fixture.c' })],
-        after: ['src/mvdm-host/dos/command/cmdkeyb.c']
+        ], { source: 'test/mvdm-host/dos/command/cmdkeyb_shadow_fixture.c' })],
+        after: ['src/mvdm-host/dos/command/cmdkeyb.c', 'test/compat/wow/keyboard_registry.c',
+            'test/compat/wow/registry_store.h', 'src/compat/wow/wow_registry.c']
     },
     'oem-support-unit': {
         worker: true, target: 'oem-support-fixture.exe', unitComponent: 'mvdm-host',
@@ -539,7 +540,7 @@ const profiles = {
         worker: true, unitComponent: 'mvdm-host', target: 'raw-disk-boundary-fixture.exe',
         cases: [one('raw-disk-boundary-fixture', [
             'PASS original fixed/floppy read-write-verify-format: mapped and cached denied; invalid context denied; native traps sensitive; no real volume opened'
-        ], { workspace: true, source: 'test/mvdm-host/softpc-new/host/src/raw_disk_boundary_test.c' })],
+        ], { source: 'test/mvdm-host/softpc-new/host/src/raw_disk_boundary_test.c' })],
         after: [host + 'nt_fdisk.c', host + 'nt_rflop.c', 'src/compat/guest-fs/guest_fs.c',
             ...['raw-fixed-handles', 'raw-fixed-io', 'raw-floppy-handles', 'raw-floppy-io']
                 .map(name => worker + '/oem-tests/' + name + '.inc')]
@@ -931,8 +932,8 @@ const profiles = {
     'w9xfat-provider-unit': {
         unitComponent: 'addon',
         cases: [one('w9xfat-provider-unit', [/PASS: provider drive enumeration, in-memory boot read\/write, session reset and release/,
-            /failed scan rollback, oversize rejection/, /real file write\/readback/], {
-            workspace: true, args: () => ['--unit'], source: 'test/addon/win9x-drv/w9xfat/dll/fat-addon-contract.c'
+            /failed scan rollback, oversize rejection/, /mapped sector write\/readback/], {
+            args: () => ['--unit'], source: 'test/addon/win9x-drv/w9xfat/dll/fat-addon-contract.c'
         })],
         after: ['src/addon/win9x-drv/w9xfat/dll/w9xfat.c']
     },
@@ -1089,7 +1090,7 @@ const profiles = {
                 source: 'test/compat/console/keyboard_origin_test.c'
             }),
             one('ntioapi-completion-test', [/ntioapi completion: \d+ checks, 0 failures/], {
-                source: 'test/compat/xp-abi/ntioapi_completion_test.c', workspace: true, args: out => [out]
+                source: 'test/compat/xp-abi/ntioapi_completion_test.c', args: (_, image) => [path.dirname(image)]
             }),
             one('common-system-root-test', ['COMMON-SYSTEM-ROOT-PASS'], {
                 source: 'test/compat/guest-fs/system_root_test.c', args: (_, image) => [path.dirname(path.dirname(image))]
@@ -1112,8 +1113,7 @@ const profiles = {
         unitComponent: 'lib-win32', arches: ['x86', 'x64'],
         cases: [one('lib-win32-test-process-image-application-search', ['APPLICATION-SEARCH-PASS'], {
             name: 'application-search-test',
-            source: 'test/lib-win32/process-image/application_search_test.c',
-            workspace: true, args: out => [path.join(out, 'search-fixture')]
+            source: 'test/lib-win32/process-image/application_search_test.c'
         })],
         after: ['src/lib-win32/process-image/application_search.c', 'src/lib-win32/process-image/application.c']
     },
@@ -1175,26 +1175,27 @@ const profiles = {
     },
     'system-classifier': {
         productGraph: { x86: 'worker', x64: 'launcher' }, arches: ['x86', 'x64'],
-        unitComponent: 'nthook-dll', target: 'system-classifier-test.exe', sharedInputs: true,
+        unitComponent: 'nthook-dll', target: 'system-classifier-test.exe',
         cases: [one('system-classifier-test', ['PASS: system classifier guest formats'], {
-            workspace: true, source: 'test/nthook-dll/system_classifier_test.c',
-            args: out => {
-                if (classifierInputs?.out === out) return classifierInputs.files;
-                for (const suffix of ['COM', 'pif', 'exe', 'bin', 'two words.com']) {
-                    fs.writeFileSync(path.join(out, 'suffix.' + suffix), Buffer.alloc(64, 65));
+            source: 'test/nthook-dll/system_classifier_test.c',
+            args: () => {
+                if (!classifierInputs) {
+                    for (const member of ['WINNT/SYSTEM32/MEM.EXE', 'WINNT/SYSTEM32/COMMAND.COM',
+                        'DOS/EDIT.COM', 'WIN31/WRITE.EXE']) {
+                        const {bytes} = verifiedGuestArchiveMember(member);
+                        assert(bytes.length > 64);
+                        const ne = bytes.readUInt16LE(0) === 0x5a4d && bytes.readUInt32LE(60) <= bytes.length - 2 &&
+                            bytes.readUInt16LE(bytes.readUInt32LE(60)) === 0x454e;
+                        assert.equal(ne, member.endsWith('/WRITE.EXE'));
+                    }
+                    classifierInputs = ['dos/A.COM', 'dos/B.COM', 'dos/CHECK.COM', 'win16/CARETPRB.EXE']
+                        .map(name => path.join(repo, 'assets/test', name));
                 }
-                const files = copyVerifiedGuestArchiveMembers(out, [
-                    ['WINNT/SYSTEM32/MEM.EXE', 'MEM.EXE'],
-                    ['WINNT/SYSTEM32/COMMAND.COM', 'COMMAND.COM'],
-                    ['DOS/EDIT.COM', 'EDIT.COM'],
-                    ['WIN31/WRITE.EXE', 'WRITE.EXE']
-                ]).map(item => item.path);
-                classifierInputs = {out, files};
-                return files;
+                return classifierInputs;
             }
         })],
-        after: ['src/nthook-dll/hook_classification.c',
-            'assets/WINNT.zip', 'assets/DOS.zip', 'assets/WIN31.zip', 'tools/build/guest-media.json']
+        after: ['src/nthook-dll/hook_classification.c', 'assets/test/dos/A.COM', 'assets/test/dos/B.COM',
+            'assets/test/dos/CHECK.COM', 'assets/test/win16/CARETPRB.EXE', 'assets/WINNT.zip', 'assets/DOS.zip', 'assets/WIN31.zip', 'tools/build/guest-media.json']
     },
     'keyboard-contracts': {
         unitComponent: 'mvdm-host', cases: [
@@ -1329,10 +1330,10 @@ async function runSuite({name, profile, arch, separate, frozen, group}, root, Wo
     for (const item of profile.batch ?? profile.executions?.(profile.cases) ?? profile.cases) {
         const label = item.name ?? item.image;
         const origin = path.resolve(repo, cache, item.image + '.exe');
-        const imageDirectory = typeof item.copy === 'string' ? path.join(out, item.copy) : out;
-        const image = item.copy ? path.join(imageDirectory, path.basename(origin)) : origin;
+        if (timings.unit) assert(!item.copy && !item.localTemp && !item.shortCwd, 'Unit workspace: ' + name);
+        const image = item.copy ? path.join(out, path.basename(origin)) : origin;
         if (item.copy && !shared.has(label)) {
-            checkedPath(imageDirectory, { buildOnly: true, mkdir: true });
+            checkedPath(out, { buildOnly: true, mkdir: true });
             fs.copyFileSync(origin, image);
         }
         if (item.map || item.copyMap) {
@@ -1345,14 +1346,10 @@ async function runSuite({name, profile, arch, separate, frozen, group}, root, Wo
         const stdout = capture ? undefined : path.join(out, label + '.stdout.txt');
         const stderr = capture ? undefined : path.join(out, label + '.stderr.txt');
         // BaseCheckVDM accepts a DOS cwd of at most 64 bytes. Keep logs in out.
-        const workspace = !timings.unit || item.workspace || item.copy || item.localTemp;
-        if (timings.unit && workspace && !item.copy) checkedPath(out, { buildOnly: true, mkdir: true });
-        const cwd = item.shortCwd ? scratchDirectory('bc', shortScratch) : workspace ? out : timings.cwd;
+        const work = item.shortCwd ? scratchDirectory('bc', shortScratch) : timings.unit ? timings.cwd : out;
         let result, args;
         const begin = performance.now();
         try {
-            const work = item.subdirectory ? path.join(cwd, item.subdirectory) : cwd;
-            if (item.subdirectory) fs.mkdirSync(work, { recursive: true });
             args = item.args?.(work, image) ?? [];
             const pending = timings.pending;
             if (pending) Object.assign(pending, {name, arch, image, args, work, capture, frozen, after});
@@ -1361,7 +1358,7 @@ async function runSuite({name, profile, arch, separate, frozen, group}, root, Wo
                 timeout: item.timeout ?? profile.timeout ?? 10000,
                 env: item.localTemp ? {...env, TEMP: out, TMP: out} : env });
         } finally {
-            if (item.shortCwd) fs.rmSync(cwd, { recursive: true });
+            if (item.shortCwd) fs.rmSync(work, { recursive: true });
         }
         const timing = { suite: name, case: label, architecture: arch, component: component(profile, item),
             ...contract(item, args),
@@ -1440,7 +1437,7 @@ export function prepareHost({ Suite, OutputRoot, Architecture, BuildRoot, Worker
             : cases.map(item => item.image + (plan || profile.worker ? '.exe' : ''));
         const arches = plan ? ['x86'] : Architecture ? [Architecture] : profile.arches ?? ['x86'];
         return arches.map(arch => ({name, profile, targets: profile.binding && arch === 'x86' ? [name + '.exe'] : targets,
-            arch, separate: arches.length > 1 && !(unit && profile.sharedInputs),
+            arch, separate: arches.length > 1,
             frozen: hashes(profile.before?.(arch) ?? [], beforeBuild)}));
     });
     if (managed) {
@@ -1497,7 +1494,7 @@ export function prepareHost({ Suite, OutputRoot, Architecture, BuildRoot, Worker
                 // Only process-local fixtures with no files in the working
                 // directory opt in. Each row keeps its own result and lease.
                 assert(!profile.artifacts && !profile.cases.some(item =>
-                    item.copy || item.artifacts || item.localTemp || item.subdirectory));
+                    item.copy || item.artifacts || item.localTemp || item.shortCwd));
                 run.group = {identities: new Map()};
                 return (profile.executions?.(profile.cases) ?? profile.cases).map(item =>
                     ({...run, profile: {...profile, batch: [item]}}));

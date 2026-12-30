@@ -1,4 +1,4 @@
-import { checkedPath } from '../output-path.mjs';
+import { checkedPath, current } from '../output-path.mjs';
 import { runGatePlan } from '../gate-budget.mjs';
 import { checkReplay } from './case-plan.mjs';
 import assert from 'node:assert/strict';
@@ -19,7 +19,7 @@ const plan = CpuPlan ? JSON.parse(fs.readFileSync(CpuPlan, 'utf8'))
     : Suite === 'cpu-units' && JSON.parse(process.env.NTVDM_CPU_PLAN);
 const output = memory && !buildTestInputs ? checkedPath(OutputRoot, {buildOnly:true})
     : freshEvidence('OutputRoot', ['--output-root', OutputRoot]);
-const cwd = memory && !buildTestInputs ? path.dirname(path.dirname(output)) : undefined;
+const cwd = memory && !buildTestInputs ? current : undefined;
 if (cwd) assert(!fs.existsSync(output), 'Expected a fresh L0 workspace');
 const native = prepareNative({Suite, OutputRoot: path.join(output, 'native'), plan, memory, cwd});
 const host = prepareHost({Suite, OutputRoot: path.join(output, 'host'), plan, memory, cwd});

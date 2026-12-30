@@ -492,6 +492,7 @@ int wmain(int argc, WCHAR **argv)
     compat_guest_fs_drives *drives = NULL;
     int length, status = 1;
     if (argc != 3) return 64;
+    COMPAT_GUEST_FS_TEST_CHECK(CreateDirectoryW(argv[1],NULL));
     COMPAT_GUEST_FS_TEST_CHECK(swprintf_s(ini, ARRAYSIZE(ini), L"%ls\\ntvdm64.ini", argv[1]) > 0);
     if (wcscmp(argv[2], L"files")) {
         COMPAT_GUEST_FS_TEST_CHECK(swprintf_s(sub, ARRAYSIZE(sub), L"%ls\\sub", argv[1]) > 0);

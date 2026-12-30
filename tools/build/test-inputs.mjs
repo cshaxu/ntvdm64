@@ -44,11 +44,25 @@ await withScratchDirectory('test-inputs', async out => {
         if (Object.keys(plan).length) await run('replay', native, ['--suite','cpu-units'], {
             NTVDM_CPU_PLAN: JSON.stringify(plan), NTVDM_UNIT_CPU_PROFILE: cpu === 'spc486' ? 'spc386' : 'spc486'
         });
-        if (includesOwner('addon')) await run('addon', 'addon/verify-units');
     }
     const groups = schedule.only('unit-tests') ? {x64:[]} : fixturePlan(schedule, manifest);
     groups.x64.push('suite-desktop');
     for (const [arch,targets] of Object.entries(groups)) await graph(arch,'fixtures',targets);
+    if (wants('unit-tests') && includesOwner('addon')) {
+        await run('addon', 'addon/verify-units');
+        const capture = {};
+        const result = await runOwned(path.join(repo,'build/.ninja/fixtures-x64/suite-desktop.exe'),
+            [process.execPath,'test/addon/verify-units.mjs','--mode','qualify','--image-root',path.join(out,'driver-images')],
+            {capture,timeout:120000});
+        assert.equal(result.exit,0,'Driver qualification failed: ' + capture.stdout + capture.stderr);
+    } else if (wants('basic-tools')) await run('tools', 'addon/verify-units', ['--mode','tools']);
+    if (wants('basic-tools')) {
+        const env = await buildEnvironment('x64'), capture = {};
+        const r = await runOwned(path.join(env.NTVDM_CMAKE_BIN, 'cmake.exe'),
+            ['-DFIXTURE_BUILD=' + path.join(repo,'build/.ninja/build-tools'), '-DFIXTURE_TARGET=ntvdm-stage',
+             '-P','tools/build/BuildFixtureGraph.cmake'], {env,capture,timeout:180000});
+        assert.equal(r.exit,0,'Stage fixture build failed: ' + capture.stdout + capture.stderr);
+    }
     const jobs = new Map();
     for (const [tier,names] of Object.entries(testTiers(manifest))) {
         if (tier === 'L0' || !wants(...names)) continue;

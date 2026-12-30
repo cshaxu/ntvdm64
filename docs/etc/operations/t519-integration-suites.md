@@ -432,3 +432,11 @@ P4 qualified the hot tiers after the cold miss. See [evidence](../evidence/t519-
 
 P1 require continuous build, publication and the hot graph within 480 s.
 Check independent limits and actual overlap before closing.
+
+## S18 Pure units
+
+After S17 P37 the owner requested a dedicated L0 review. P1 measured
+observed filesystem activity. P2 supersedes the filesystem exception.
+Keep every separable assertion in L0 with memory inputs or mocks. L1
+owns basic DOS, text Win32 and actual basic tool integration. Verify
+L0 only for this packet. See [measurements](../evidence/t519-s18.md).

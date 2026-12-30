@@ -59,6 +59,8 @@ const edges = {
   'test/integration/ntcon/console_channel_lifetime_test.c': ['src/frontend-base/channel_internal.h'],
   'test/integration/native-console/frontend_scope_lifetime_test.c': ['src/frontend-base/channel_internal.h'],
   'test/worker-base/input_watch_join_test.c': ['test/support/thread_join_fixture.h'],
+  'test/compat/worker/softpc_observer_error_test.c': ['test/support/unit/trace_sink.h'],
+  'test/compat/wow/registration_trace_error_fixture.c': ['test/support/unit/trace_sink.h'],
   // These CPU tests exercise the worker-owned session and guest-memory bridge.
   'test/mvdm-host/softpc-new/base/ccpu386/ccpu_spc486_test.c': [
     'src/ntvdm-exe/session/session.h', 'src/ntvdm-exe/softpc/mvdm_softpc_guest_memory.h'],

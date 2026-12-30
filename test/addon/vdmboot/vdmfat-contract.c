@@ -270,6 +270,38 @@ static void capacity(vdd_entry serve, const WCHAR *root)
 
 int wmain(int argc, wchar_t **argv)
 {
+    if (argc == 2 && !wcscmp(argv[1], L"--memory")) {
+        for (int compact = 0; compact <= 1; ++compact) {
+            DISK *d = calloc(1, sizeof *d);
+            CHECK(d && (d->base = calloc(1, sizeof *d->base)) != NULL);
+            d->live = d->maps;
+            format_volume(d->base, compact);
+            unsigned total = (compact ? 20u : 1024u) * 32 * 63;
+            unsigned fat = compact ? 40 : 126;
+            CHECK(fetch(d, 0, sector) && u32(sector+454) == 63 && u32(sector+458) == total-63);
+            CHECK(fetch(d, 63, sector) && u16(sector+510) == 0xaa55);
+            CHECK(sector[13] == (compact ? 4 : 64) && u16(sector+22) == fat);
+            CHECK((compact ? u16(sector+19) : u32(sector+32)) == total-63);
+            sector[11] ^= 1;
+            CHECK(!stage(d, 63, sector) && !fetch(d, total, sector));
+            unsigned start = PART + datasector(d->base);
+            memset(sector, 0x51, 512);
+            CHECK(stage(d, start, sector));
+            sector[0]++;
+            CHECK(stage(d, start, sector) && d->count == 1);
+            CHECK(fetch(d, start, sector) && sector[0] == 0x52);
+            CHECK(fetch(d, 64, sector) && u32(sector) == 0xfffffff8u);
+            CHECK(stage(d, 64, sector) && !confirmed_free(d, 2, d->pages[start]));
+            CHECK(stage(d, 64+fat, sector) && confirmed_free(d, 2, d->pages[start]));
+            CHECK(stage(d, start, sector) && !confirmed_free(d, 2, d->pages[start]));
+            free(d->pages[start]);
+            free(d->pages[64]);
+            free(d->pages[64+fat]);
+            free(d->base);
+            free(d);
+        }
+        return 0;
+    }
     CHECK(argc == 5);
     vdd_entry serve = load(argv[1]);
     /* A malformed mount cannot leave a live drive. */

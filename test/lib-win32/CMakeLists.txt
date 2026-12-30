@@ -9,8 +9,6 @@ enable_testing()
 add_subdirectory(process-hook process-hook/portable)
 
 add_library(lib-win32-test-providers STATIC
-  "${ROOT}/src/lib-win32/file/identity.c"
-  "${ROOT}/src/lib-win32/file/native_path.c"
   "${ROOT}/src/lib-win32/handle/duplicate.c"
   "${ROOT}/src/lib-win32/pipe/pipe_pair.c"
   "${ROOT}/src/lib-win32/pipe/pipe_transfer.c"
@@ -42,6 +40,10 @@ foreach(fixture IN LISTS component_fixtures)
   set_tests_properties(${case} PROPERTIES TIMEOUT 30)
   list(APPEND shared_tests ${name})
 endforeach()
+target_sources(lib-win32-test-file-identity PRIVATE
+  "${ROOT}/src/lib-win32/file/identity.c" "${ROOT}/src/lib-win32/file/native_path.c")
+target_compile_options(lib-win32-test-file-identity PRIVATE
+  "/FI${ROOT}/test/support/unit/file_identity_mock.h")
 foreach(fixture link payload payload_test payload_direct)
   set(case "lib-win32.process-hook.${fixture}")
   string(REPLACE "_" "-" name "lib-win32-test-process-hook-${fixture}")
