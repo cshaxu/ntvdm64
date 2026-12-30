@@ -64,7 +64,14 @@ export async function runScript(bin,observer,report,cwd,signal,{setup,answer}) {
 
 export async function installEarlyWindows(version,stage,bin,observer,logs,win) {
     const media=path.join(stage,'EWIN'+version);
+    let last=performance.now();
+    function mark(stage) {
+        const now=performance.now();
+        if (process.env.NTVDM_TRACE_ENTRY) console.log(version,stage,'ms',Math.round(now-last));
+        last=now;
+    }
     const restore=prepareEarlyMedia(version,media);
+    mark('media');
     const report=path.join(logs,'setup');
     const stop=new AbortController();
     let done=false;
@@ -82,13 +89,17 @@ export async function installEarlyWindows(version,stage,bin,observer,logs,win) {
             }
         }
         assert(pid,'Setup launcher did not start');
+        mark('setup launch');
         let launches=0;
         const actions=await setupDialog(pid,dialogue(version,win),()=>launches++);
         if(version==='203') assert.match(actions,
             /No Change\s+IBM \(or 100% compatible\) VGA \(Video Graphics Array\)\s+US keyboard\s+Microsoft Mouse \(Bus or Serial\)/);
+        mark('dialogue');
         verifyInstall(report,version,win,await task);
+        mark('finish and setver');
         restore();
         fs.rmSync(media,{recursive:true});
+        mark('restore');
         return launches;
     } finally {
         if(!done) stop.abort();

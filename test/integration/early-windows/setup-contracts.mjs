@@ -24,7 +24,9 @@ function checkHelpers(patch) {
 }
 async function run(label, file, args, { env, expected = 0, verbatim = false } = {}) {
     const capture = {};
+    const start = performance.now();
     const result = await runOwned(file, args, { capture, env, timeout: 60000, windowsVerbatimArguments: verbatim });
+    if (process.env.NTVDM_TRACE_ENTRY) console.log(Version,label,'ms',Math.round(performance.now()-start));
     assert.equal(result.exit, expected, label + ' exit differs. ' + capture.stdout + capture.stderr);
     return capture.stdout;
 }

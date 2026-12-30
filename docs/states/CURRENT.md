@@ -8,21 +8,21 @@
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T519 S21 P1, Ordinary |
+| Identifier Mode | Numeric T519 S21 P2, Ordinary |
 | Candidate Proposal | [Suites](../proposals/proposal-integration-suites-001.md) |
 | Original Owner Request | Close S20. Audit L3 from user workflows, estimate a 10 s active target and propose changes first. |
-| Admission And Approval | Owner approved S20 closure and S21 P1 investigation. S17 remains paused. |
+| Admission And Approval | Owner approved S20 closure and S21 P1–P7. S17 remains paused. |
 | Objective | Separate required work from repeated starts and idle waits. Review all eight quality findings. |
-| Non-goals | No implementation, product or limit changes in P1. No other tiers or RDP. |
+| Non-goals | No installation cache, product changes or RDP. |
 | Reference Baseline | 6db0ad7554, S20 P22. |
-| Files And ABI Surface | L3, setup tools and shared observers read-only. Documentation only. |
+| Files And ABI Surface | L3 test scripts and observers. No ABI change. |
 | Applicable Rules | Execution, architecture, coding, documentation and source policy. |
-| Verification | One local L3 baseline, four topological slots, isolated desktops. Documentation governance. |
+| Verification | Validate changed L3 paths then L0–L3 together. Four topological slots, isolated desktops. |
 | Expected Markers | Both NTDOS installations, script contracts, WIN.CMD sessions and input receipts. |
 | Asset Needs | Original ewin101 and ewin203 ZIPs and current release. |
 | Reporting Requirements | Starts, stage timings, critical path, coverage and residual uncertainty. |
 | Stop Conditions | Reduced coverage or unsafe sharing. |
-| Exit Criteria | P1 plan before implementation. Future joint verification preserves L0–L2 at 10 s each. |
+| Exit Criteria | Both real installations and prior coverage. Challenge 10 s L3 while preserving 10 s each for L0–L2. |
 | Similar-Issue Sweep | Both versions and both DOSONLY modes. |
 | Evidence | [L3 audit](../etc/evidence/t519-s21.md). |
 

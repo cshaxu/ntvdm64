@@ -116,7 +116,9 @@ await withPhysicalRuntimeStage(source, observer, async (stage,bin,retire,_,front
     if (process.env.NTVDM_TRACE_ENTRY) console.log(Version,'install ms',Date.now()-start);
     probes.prepareAndInstallMs=Date.now()-start;
     for (const deny of [false,true]) {
+        const before = performance.now();
         await retire(true);
+        if (process.env.NTVDM_TRACE_ENTRY) console.log(Version,'retire ms',Math.round(performance.now()-before));
         if (deny) {
             for (const file of [profile.receipt,profile.receipt64,profile.marker]) fs.unlinkSync(file);
         }
