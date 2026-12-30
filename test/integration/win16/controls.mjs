@@ -5,31 +5,27 @@ import { win16Image } from './images.mjs';
 import { services } from './services.mjs';
 import { verifyUserProfile } from '../observation/verify-wow32-client-view-gap.mjs';
 import { repo } from '../../support/fixture-process.mjs';
-import { packet, words, retirement, awaitRetirement, checkRetirement } from './receipts.mjs';
+import { packet, words, checkRetirement, awaitRetirement } from './receipts.mjs';
 
 async function checkControl(report, trace) {
     // The shared WOW launcher can return before the last checkpoint is visible.
-    const first = fs.readFileSync(report);
-    const id = first.readUInt16LE(26);
+    const id = fs.readFileSync(report).readUInt16LE(26);
     const records = await awaitRetirement(trace, id);
     const b = fs.readFileSync(report);
     assert.equal(b.length, 9 * 38, 'CTLPROBE last phase/error ' + words(b, b.length - 34, 2));
-    const task = b.readUInt16LE(26);
-    assert(task && task === id);
+    assert(id);
+    let row;
     for (let i = 0; i < 9; i++) {
         const offset = 38 * i;
         assert.equal(b.toString('ascii', offset, offset + 4), 'CTL1');
-        const row = words(b, offset + 4, 17);
+        row = words(b, offset + 4, 17);
         assert.deepEqual(row.slice(0, 2), [i, 0]);
-        assert.equal(row[11], task);
-        if (i === 8) {
-            assert.deepEqual(row.slice(2, 11), [14, 1, 1, 1, 1, 3, 1, 12, 2]);
-            assert(row[12] && row[13] === row[12] && (row[14] & 3) === 3);
-            assert.deepEqual(row.slice(15), [1, 2]);
-        }
+        assert.equal(row[11], id);
     }
-    checkRetirement(records, task);
-    return Number(records.match(retirement(task))[0].split(' ')[0]);
+    assert.deepEqual(row.slice(2, 11), [14, 1, 1, 1, 1, 3, 1, 12, 2]);
+    assert(row[12] && row[13] === row[12] && (row[14] & 3) === 3);
+    assert.deepEqual(row.slice(15), [1, 2]);
+    return checkRetirement(records, id);
 }
 
 async function clipboard(run) {
@@ -43,13 +39,11 @@ async function clipboard(run) {
 }
 
 async function hooks(shell) {
-    const caret = await shell('CARETPRB');
-    const c = words(packet(caret('CARETPRB.BIN'), 'CAR1', 24), 4, 10);
+    const c = words(await shell('CARETPRB', 'CAR1', 24), 4, 10);
     assert.deepEqual(c.slice(0, 8), [1, 1, 1, 1, 1, 1, 7, 9]);
     assert(c[8] && c[9]);
     for (const leave of [false, true]) {
-        const file = await shell('CBTPROB', leave ? 'CBTPROB-stay' : 'CBTPROB');
-        const b = packet(file('CBTPROB.BIN'), 'CBT1', 600);
+        const b = await shell('CBTPROB', 'CBT1', 600, leave ? 'CBTPROB-stay' : 'CBTPROB');
         for (const [index, phase] of [0, 1, 2, 4].entries()) {
             const offset = index * 22;
             assert.equal(b.toString('ascii', offset, offset + 4), 'CBT1');
@@ -57,15 +51,16 @@ async function hooks(shell) {
         }
         assert.deepEqual(words(b, 74, 7), [4, 4, 1, 1, 3, Number(!leave), Number(!leave)]);
     }
-    const word = await shell('WORDPROB');
-    const w = words(packet(word('WORDPROB.BIN'), 'WWP1', 22), 4, 9);
+    const w = words(await shell('WORDPROB', 'WWP1', 22), 4, 9);
     assert.deepEqual(w.slice(0, 4), [0x5a39, 0, 0x5a39, 0x5a39]);
     assert(w[4] && w[5]);
     assert.deepEqual(w.slice(6), [2, 0x5a39, 0x6b4a]);
 }
 
-async function shellChild(shell) {
-    const file = await shell('SHLPROBE', 'SHLPROBE', { 'SHLCHILD.EXE': win16Image('SHLCHILD.EXE') });
+async function shellChild(run) {
+    const { file } = await run('SHLPROBE', {
+        'SHLPROBE.EXE': win16Image('SHLPROBE.EXE'), 'SHLCHILD.EXE': win16Image('SHLCHILD.EXE')
+    }, 'SHLPROBE.EXE');
     const b = packet(file('SHLPROBE.BIN'), 'SHL1', 42);
     const parent = b.readUInt16LE(12);
     for (let i = 0; i < 3; i++) {
@@ -82,8 +77,7 @@ async function shellChild(shell) {
 }
 
 async function keyboard(shell) {
-    const keys = await shell('KEYPROBE');
-    const k = packet(keys('KEYPROBE.BIN'), 'KBP1', 144);
+    const k = await shell('KEYPROBE', 'KBP1', 144);
     const result = words(k, 4, 12);
     const bytes = (offset, count) => Array.from(k.subarray(offset, offset + count));
     for (const o of [28, 36]) assert.deepEqual(bytes(o, 8), [65, 98, 57, 0, 165, 165, 165, 165]);
@@ -100,28 +94,25 @@ async function keyboard(shell) {
 // The caret/OLE providers and the clock share one WOW worker.
 export async function controls({run, bin}) {
     verifyUserProfile(repo, path.join(bin, 'USER.EXE'));
-    const shell = async (name, source = name, peers = {}) => {
+    const shell = async (name, tag, length, source = name) => {
         const exe = name + '.EXE';
-        const { file } = await run(source.slice(-8), { [exe]: win16Image(source + '.EXE'), ...peers }, exe);
-        return file;
+        const { file } = await run(source.slice(-8), { [exe]: win16Image(source + '.EXE') }, exe);
+        return packet(file(name + '.BIN'), tag, length);
     };
-    const embed = await shell('EMBTEST');
-    const b = packet(embed('EMBTEST.BIN'), 'EMB1', 24);
+    const b = await shell('EMBTEST', 'EMB1', 24);
     assert.equal(b.toString('ascii', 12, 16), 'EMB1');
     assert.deepEqual(words(b, 16, 2), [2, 0]);
     assert.equal(b.readUInt16LE(22), 6);
     const control = await run('CTLPROBE', { 'CTLPROBE.EXE': win16Image('CTLPROBE.EXE') }, 'CTLPROBE.EXE');
     const worker = await checkControl(control.file('CTLPROBE.BIN'), control.trace);
-    for (const name of ['KERNTEST', 'PALTEST']) {
-        const file = await shell(name);
-        const b = packet(file(name + '.BIN'), name === 'KERNTEST' ? 'KRN1' : 'PAL1', 12);
-        const [errors, count, requested, returned] = words(b, 4, 4);
+    for (const [name, tag] of [['KERNTEST', 'KRN1'], ['PALTEST', 'PAL1']]) {
+        const [errors, count, requested, returned] = words(await shell(name, tag, 12), 4, 4);
         assert(!errors && count && requested === count + 3 && returned === count);
     }
     await clipboard(run);
     await services(run, bin);
     await hooks(shell);
-    await shellChild(shell);
+    await shellChild(run);
     await keyboard(shell);
     return worker;
 }

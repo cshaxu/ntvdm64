@@ -35,13 +35,13 @@ function checkWave(bytes) {
     const word = offset => bytes.readUInt16LE(offset);
     const done = offset => assert.equal(word(offset) & 19, 3, 'Expected a returned wave header');
     assert(word(4) && word(12) === 0 && word(20));
-    assert.deepEqual([word(14), word(16), word(18)], [2, 2, 257]);
+    assert.deepEqual(words(bytes, 14, 3), [2, 2, 257]);
     assert(![0, 165].includes(bytes[26]) && word(90) === 0xa5a5);
     for (const offset of [22, 24, 92, 94, 96, 100, 102, 104, 124, 126, 134, 138, 140])
         assert.equal(word(offset), 0, 'Wave operation at byte ' + offset);
     done(98);
     assert.equal(word(128) & 19, 18);
-    assert.deepEqual([word(130), word(132)], [33, 33]);
+    assert.deepEqual(words(bytes, 130, 2), [33, 33]);
     done(136);
     if (word(8)) assert.equal(bytes.readUInt32LE(108), 0, 'MIDI open or close failed');
     assert(bytes.readUInt32LE(114) === 0 && bytes.readUInt32LE(118) === 0 && word(122));
@@ -88,27 +88,28 @@ function checkUserTimer(result) {
     assert.deepEqual(words(result, 52, 7), [1, 1, 2, 1, 1, 2, 2]);
 }
 
-function sample(result) {
+function checkTimer(result, mode, bin) {
     assert.equal(result.length, 276);
     assert.equal(result.toString('ascii', 0, 4), 'MMT1');
     const [timer, before, stop, settled, final, bad] = words(result, 4, 6);
     const end = result.indexOf(0, 16);
     assert(end >= 16);
-    return {timer, before, stop, settled, final, bad, end};
-}
-
-function checkTimer(result) {
-    const {timer, before, stop, settled, final, bad} = sample(result);
-    assert(timer && before >= 17 && !stop && final === settled && !bad, [timer,before,stop,settled,final,bad].join(' '));
-}
-
-function checkProvider(result, mode, bin) {
-    const {timer, before, stop, settled, final, bad, end} = sample(result);
+    if (!mode) {
+        assert(timer && before >= 17 && !stop && final === settled && !bad, [timer, before, stop, settled, final, bad].join(' '));
+        return;
+    }
     assert(timer >= 32 && before >= 32);
     const ole = mode === 'olesvr';
     const original = ole ? path.join(path.dirname(bin), 'system/OLESVR.DLL') : path.join(bin, 'MCIOLE16.DLL');
     assert.equal(hashFile(result.toString('ascii', 16, end)), hashFile(original));
     assert(!bad && (ole ? settled === 0x1001 && stop === 18 : stop === 7 && !final));
+}
+
+function clock(run, label, variant = label) {
+    return run(label, {
+        'MMTPROB.EXE': win16Image('MMTPROB-' + variant + '.EXE'),
+        'MMTPROBE.DLL': win16Image('MMTPROBE.DLL')
+    }, 'MMTPROB.EXE');
 }
 
 export async function media(context) {
@@ -124,11 +125,8 @@ export async function media(context) {
     checkUserTimer(fs.readFileSync(path.join(work, 'TMRPROBE.BIN')));
     // Exercise load-only drivers after playback and USER timers in the same media session.
     for (const mode of ['mciole', 'olesvr']) {
-        const {file} = await run(mode, {
-            'MMTPROB.EXE': win16Image('MMTPROB-' + mode + '.EXE'),
-            'MMTPROBE.DLL': win16Image('MMTPROBE.DLL')
-        }, 'MMTPROB.EXE');
-        checkProvider(fs.readFileSync(file('MMTPROB.BIN')), mode, bin);
+        const {file} = await clock(run, mode);
+        checkTimer(fs.readFileSync(file('MMTPROB.BIN')), mode, bin);
     }
 }
 
@@ -137,11 +135,8 @@ export async function media(context) {
 export async function timedControls(context, controls) {
     const {stage, run} = context;
     const report = path.join(stage, 'tests', 'clock', 'MMTPROB.BIN');
-    const timer = run('clock', {
-        'MMTPROB.EXE': win16Image('MMTPROB-NO-TIMER.EXE'),
-        'MMTPROBE.DLL': win16Image('MMTPROBE.DLL')
-    }, 'MMTPROB.EXE').then(({trace}) => trace());
     let ended = false;
+    const timer = clock(run, 'clock', 'NO-TIMER').then(({trace}) => trace());
     timer.then(() => { ended = true; }, () => { ended = true; });
     try {
         while (!ended && !fs.existsSync(report)) await delay(10);

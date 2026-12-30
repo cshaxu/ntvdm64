@@ -13,16 +13,16 @@ function dwords(file, sig, count) {
 }
 
 const variants = {
-    external: ['EXTERNAL', 'MSGHOST.DLL'],
-    cross: [70, 'MSGHOSTCROSS.DLL'],
-    nonblock: [134, 'MSGHOST_nonblock.DLL'], local: ['LOCAL'], loss: [1542]
+    external: { mask: 'EXTERNAL', provider: 'MSGHOST.DLL', signature: 'MSG6', words: 20, tail: 2 },
+    cross: { mask: 70, provider: 'MSGHOSTCROSS.DLL', signature: 'MSG7', words: 23, tail: 1 },
+    nonblock: { mask: 134, provider: 'MSGHOST_nonblock.DLL' }, // observer failure only
+    local: { mask: 'LOCAL', signature: 'MSG9', words: 36, tail: 6 },
+    loss: { mask: 1542, signature: 'MSG6', words: 30, tail: 5 }
 };
 
 // Every guest writes a typed phase stream, including the client version
 // actually seen by USER16 while its peer is alive in the same process.
-function task(file, receiver, mask) {
-    const signature = ({ 70: 'MSG7', 134: 'MSG8', LOCAL: 'MSG9' })[mask] ?? 'MSG6';
-    const count = 20 + (({ 70: 3, 134: 2, LOCAL: 16, 1542: 10 })[mask] ?? 0);
+function task(file, receiver, {mask, signature, words: count}) {
     const dual = mask === 'EXTERNAL';
     const phases = receiver ? [0, 5, 6] : dual ? [0, 1, 2, 7, 3, 4, 6] : mask === 1542 ? [0, 1, 2, 3] : [0, 1, 2, 3, 4, 6];
     const bytes = fs.readFileSync(file(receiver ? 'MSGRECV.BIN' : 'MSGSEND.BIN'));
@@ -32,6 +32,7 @@ function task(file, receiver, mask) {
             words(bytes, i * stride + 4, 3).map(value => value.toString(16)).join('/'));
         assert.fail(`mask=${mask} receiver=${receiver} bytes=${bytes.length}/${stride * phases.length} role/phase/error=${records}`);
     }
+    const version = receiver ? 0x300 : 0x30a;
     const rows = phases.map((phase, i) => {
         const offset = stride * i;
         assert.equal(bytes.toString('ascii', offset, offset + 4), signature);
@@ -42,7 +43,6 @@ function task(file, receiver, mask) {
             assert.fail(`mask=${mask} role=${row[0]} phase=${row[1]} error=0x${row[2].toString(16)} extra=${row.slice(20)} ${reason}`);
         }
         assert.deepEqual(row.slice(0, 3), [Number(receiver), phase, 0]);
-        const version = receiver ? 0x300 : 0x30a;
         assert.deepEqual(row.slice(15, 17), [version, version]);
         return row;
     });
@@ -86,7 +86,8 @@ function workerPair(witness, bin, sender, receiver, first, second, tx, rx) {
 }
 
 async function exchange(run, bin, label, peer) {
-    const [mask, provider] = variants[label];
+    const variant = variants[label];
+    const {mask, provider, tail} = variant;
     const files = {
         'MSGSEND.EXE': win16Image('MSGSEND-' + mask + '.EXE'),
         'MSGRECV.EXE': win16Image('MSGRECV-' + mask + '.EXE'),
@@ -102,12 +103,11 @@ async function exchange(run, bin, label, peer) {
         : await run(label, files, 'MSGSEND.EXE');
     if (label === 'nonblock') return;
     const { file, trace } = result;
-    const s = task(file, false, mask);
+    const s = task(file, false, variant);
     // In loss the receiver can finish only after the sender goes away.
     if (label === 'loss') await awaitRetirement(trace, s.peer);
-    const r = task(file, true, mask);
+    const r = task(file, true, variant);
     function report(width) {
-        const tail = width ? 2 : ({ 70: 1, LOCAL: 6, 1542: 5 })[mask];
         const [errors, pid, tx, rx, thread, ...effects] =
             dwords(file(width ? 'MSG' + width + '.BIN' : 'MSGHOST.BIN'), 'NMSG', 12 + tail);
         assert(!errors && pid && tx && rx && thread && new Set([tx, rx, thread]).size === 3);
@@ -117,38 +117,36 @@ async function exchange(run, bin, label, peer) {
         return { pid, tx, rx, thread, extra };
     }
     const { pid, tx, rx, thread, extra } = report(external ? 32 : 0);
-    if (external) {
-        const second = report(64);
-        assert.deepEqual([second.pid, second.tx, second.rx], [pid, tx, rx]);
-    }
     if (cross) return workerPair(result.log, bin, s, r, pid, extra[0], tx, rx);
     assert(s.id !== r.id && s.peer === r.id);
     const records = trace();
     for (const client of [s, r]) checkRetirement(records, client.id, pid);
-    if (label === 'local') {
-        assert.deepEqual(extra.slice(4), [1, 1]);
-        assert.deepEqual(s.extra.slice(9), [3, 3, 1, 1, 3, 1, 1]);
-        assert.equal(r.extra[9], 0);
-        assert.deepEqual(s.extra.slice(7, 9), [1, 0]);
-        assert.deepEqual(r.extra.slice(7, 9), [0, 1]);
-        const wait = dwords(file('MSGWAIT.BIN'), 'WAIT', 14);
-        assert.deepEqual(wait.slice(0, 6), [0, pid, tx, rx, thread, 0]);
-        assert(wait[7] === 1 && wait[8]);
-        assert.deepEqual(wait.slice(9), [0, 0, pid, 0x447a007e, 0x447a007c]);
-
-        assert.deepEqual(dwords(file('MSGEXT.BIN'), 'GEXT', 9), [0, pid, tx, r.id, 0x447a0079, 0x447a0079, 1, 1, 1]);
-        for (const timeout of [false, true]) {
-            const reply = assertWowReplyPayload(fs.readFileSync(file(timeout ? 'MSGTIME.BIN' : 'MSGREPLY.BIN')), { timeout });
-            assert.equal(reply.senderThread, thread);
-            assert.equal(reply.receiverThread, tx);
-        }
+    if (external) {
+        const second = report(64);
+        assert.deepEqual([second.pid, second.tx, second.rx], [pid, tx, rx]);
+        return;
     }
-    if (label === 'local' || label === 'loss') {
-        assert.deepEqual(s.extra.slice(0, 3), [1, 1, 1]);
-        assert.deepEqual(s.extra.slice(4, 7), [1, 3, 1]);
-        assert.deepEqual([r.extra[0], r.extra[4], r.extra[5]], [0, 0, 0]);
-        assert.deepEqual(extra.slice(0, 4), [1, 1, 1, 1]);
-        if (label === 'loss') assert(s.extra[7] === 1 && r.extra[9] === 1 && extra[4] === 0);
+    assert.deepEqual(s.extra.slice(0, 3), [1, 1, 1]);
+    assert.deepEqual(s.extra.slice(4, 7), [1, 3, 1]);
+    assert.deepEqual([r.extra[0], r.extra[4], r.extra[5]], [0, 0, 0]);
+    assert.deepEqual(extra.slice(0, 4), [1, 1, 1, 1]);
+    if (label === 'loss') {
+        assert(s.extra[7] === 1 && r.extra[9] === 1 && extra[4] === 0);
+        return;
+    }
+    assert.deepEqual(extra.slice(4), [1, 1]);
+    assert.deepEqual(s.extra.slice(7), [1, 0, 3, 3, 1, 1, 3, 1, 1]);
+    assert.deepEqual(r.extra.slice(7, 10), [0, 1, 0]);
+    const wait = dwords(file('MSGWAIT.BIN'), 'WAIT', 14);
+    assert.deepEqual(wait.slice(0, 6), [0, pid, tx, rx, thread, 0]);
+    assert(wait[7] === 1 && wait[8]);
+    assert.deepEqual(wait.slice(9), [0, 0, pid, 0x447a007e, 0x447a007c]);
+
+    assert.deepEqual(dwords(file('MSGEXT.BIN'), 'GEXT', 9), [0, pid, tx, r.id, 0x447a0079, 0x447a0079, 1, 1, 1]);
+    for (const timeout of [false, true]) {
+        const reply = assertWowReplyPayload(fs.readFileSync(file(timeout ? 'MSGTIME.BIN' : 'MSGREPLY.BIN')), { timeout });
+        assert.equal(reply.senderThread, thread);
+        assert.equal(reply.receiverThread, tx);
     }
 }
 

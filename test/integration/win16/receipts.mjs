@@ -12,7 +12,7 @@ export function packet(file, sig, length) {
     return bytes;
 }
 
-export function retirement(task, pid) {
+function retirement(task, pid) {
     const id = task.toString(16).padStart(8, '0');
     return new RegExp('^' + (pid || '\\d+') + ' TaskRetirement .*task=' + id +
         ' stage=complete status=0\\r?$', 'gim');
@@ -29,5 +29,7 @@ export async function awaitRetirement(trace, task) {
 }
 
 export function checkRetirement(trace, task, pid) {
-    assert.equal(trace.match(retirement(task, pid))?.length, 1, 'Expected one retirement for ' + task);
+    const rows = trace.match(retirement(task, pid));
+    assert.equal(rows?.length, 1, 'Expected one retirement for ' + task);
+    return Number.parseInt(rows[0], 10);
 }
