@@ -1,0 +1,109 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fixtureOptions, freshEvidence, hashFile, repo, runOwned } from '../../support/fixture-process.mjs';
+import { privateDesktop } from '../../support/integration-process.mjs';
+import { checkedPath } from '../../support/output-path.mjs';
+import { guestPayload } from '../../support/guest-payload.mjs';
+import { withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
+import { win16Image } from './images.mjs';
+import { separateIdle } from './idle.mjs';
+import { documents } from './documents.mjs';
+import { controls } from './controls.mjs';
+import { messages } from './messages.mjs';
+import { filenames } from './files.mjs';
+import { media } from './media.mjs';
+import { text } from './receipts.mjs';
+
+const { PackageRoot, Observer, OutputRoot, Case } =
+    fixtureOptions(['PackageRoot', 'Observer', 'OutputRoot', 'Case']);
+const root = freshEvidence('OutputRoot', ['--output-root', OutputRoot]);
+const out = file => path.join(root, file);
+const observer = fs.realpathSync(Observer);
+const cache = path.join(repo, 'build/.ninja');
+const peer = (...parts) => path.join(repo, 'assets/test/host', ...parts);
+const copy = (src, dst) => fs.copyFileSync(src, dst, fs.constants.COPYFILE_EXCL);
+
+async function application(bin, work, name, report, signal) {
+    const start = performance.now();
+    const env = { ...process.env, PATH: bin + ';' + path.join(process.env.SystemRoot, 'System32') };
+    const run = await runOwned(path.join(bin, 'run16.exe'), ['--wait', name],
+        {cwd: work, env, signal, timeout: 55000});
+    assert.equal(run.exit, 0, report + ' ' + run.stderr);
+    console.log(report, 'ms', Math.round(performance.now() - start));
+}
+
+// Only the expected reverse-callback failure needs a disposable job.
+// Run it before opening the shared service on the suite desktop.
+function session(stage, bin) {
+    const launcher = path.join(bin, 'run16.exe');
+    return async (label, files, program, args = []) => {
+        const work = path.join(stage, 'tests', label);
+        fs.mkdirSync(work, { recursive: true });
+        const file = name => path.join(work, name);
+        // Only peers that the guest opens by fixed name belong in the
+        // working directory. Launch the selected image from its input.
+        const image = files[program] ? guestPayload(work, files[program], program) : program;
+        for (const [name, src] of Object.entries(files)) if (name !== program) copy(src, file(name));
+        const report = out(label + '.txt');
+        const isolated = label === 'nonblock';
+        // The WOW worker inherits the trace path from its first launcher.
+        const trace = isolated ? undefined : out('tasks.trace');
+        const begin = trace ? fs.statSync(trace, {throwIfNoEntry: false})?.size ?? 0 : 0;
+        const options = {
+            cwd: work, timeout: 70000,
+            env: { ...process.env, MVDM_WOW_WINDOW_TRACE_PATH: trace,
+                PATH: [bin, stage, path.join(process.env.SystemRoot, 'System32')].join(';') }
+        };
+        if (label === 'separate') options.onOutput = chunk => process.stdout.write(chunk);
+        const started = performance.now();
+        let result;
+        const params = args.map(a => a.startsWith('@') ? file(a.slice(1)) :
+            a.startsWith(win16Image('') + path.sep) ? guestPayload(work, a) : a);
+        if (isolated) {
+            Object.assign(options.env, privateDesktop);
+            result = await runOwned(observer, [launcher, work, report, '--wait', image,
+                ...params,
+                '--observation-timeout-ms', '60000', '--observer-own-job'], options);
+        } else {
+            result = await runOwned(launcher, ['--wait', image, ...params], options);
+        }
+        console.log(label, 'ms', Math.round(performance.now() - started));
+        const records = () => fs.existsSync(trace) ? fs.readFileSync(trace).subarray(begin).toString() : '';
+        if (result.exit && label === 'separate' && fs.existsSync(file('native.txt')))
+            throw Error(result.stderr + text(file('native.txt')));
+        assert.equal(result.exit, 0, label + ' exit ' + result.exit + ' ' + result.stderr);
+        if (!isolated) return {file, trace: records};
+        const observed = text(report);
+        assert.match(observed, /^result=exited\r?$/m);
+        assert.match(text(file('MSGPEER-FAIL.txt')), /FAIL reverse callback before blocked send returned/);
+    };
+}
+
+const cases = {
+    messages, controls, lfn: filenames, media, providers: media,
+    documents: ({stage, bin}) => documents({stage, bin, observer, out, tool: peer, profile}),
+    idle: ({run, bin}) => separateIdle(run, bin, peer('wow-idle-workers.exe'), out('tasks.trace'))
+};
+assert(Object.hasOwn(cases, Case));
+const provider = path.join(cache, 'msvc-x86-release/wow32');
+const nativePeers = [];
+if (Case === 'controls') {
+    nativePeers.push(path.join(cache, 'fixtures-x86-ole/guest-probes/shell/OLEHOST.DLL'));
+    nativePeers.push(peer('CARHOST.DLL'));
+}
+// The XP registry and profile APIs each resolve one file relative to the
+// installation. A single case owns each new file until its workers retire.
+let profile;
+await withPhysicalRuntimeStage(PackageRoot, observer, async (stage, bin, retire) => {
+    if (Case === 'controls') profile = checkedPath(path.join(bin, 'NTVDM.REG'));
+    if (Case === 'documents') profile = checkedPath(path.join(path.dirname(bin), 'PROGMAN.INI'));
+    if (profile) assert(!fs.existsSync(profile), 'Occupied WOW profile ' + profile);
+    if (Case === 'controls') assert.equal(hashFile(path.join(bin, 'WOW32.DLL')), hashFile(path.join(provider, 'wow32.dll')));
+    try { await cases[Case]({stage, bin, retire, peer, observer, out, application, mode: Case, run: session(stage, bin)}); }
+    catch (error) {
+        console.error('FAIL', Case, error.stack.replace(/\r?\n/g, ' ').slice(0,480));
+        throw error;
+    }
+}, { retireOwnedUsers: true, serialRetirement: Case === 'messages' || Case === 'media', nativePeers });
+if (profile) fs.unlinkSync(profile);

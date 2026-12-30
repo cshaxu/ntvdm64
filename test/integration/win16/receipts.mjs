@@ -1,0 +1,22 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+
+export const text = file => fs.readFileSync(file, 'utf8');
+export const words = (b, start, length) => Array.from({ length }, (_, i) => b.readUInt16LE(start + i * 2));
+
+export function packet(file, sig, length) {
+    const bytes = fs.readFileSync(file);
+    assert.equal(bytes.length, length, file);
+    assert.equal(bytes.toString('ascii', 0, 4), sig, file);
+    return bytes;
+}
+
+export function retirement(task, pid) {
+    const id = task.toString(16).padStart(8, '0');
+    return new RegExp('^' + (pid || '\\d+') + ' TaskRetirement .*task=' + id +
+        ' stage=complete status=0\\r?$', 'gim');
+}
+
+export function checkRetirement(trace, task, pid) {
+    assert.equal(trace.match(retirement(task, pid))?.length, 1, 'Expected one retirement for ' + task);
+}

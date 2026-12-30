@@ -31,8 +31,7 @@ export function register({ setupGate, node, join, report, integration, sourceArg
     for (const [kind, width] of Object.entries(widths)) {
         const name = 'win16-' + kind;
         if (!wants(name)) continue;
-        const script = kind === 'media' || kind === 'lfn' ? 'files' : 'messages';
-        const verify = (mode = kind, hooks) => node(integration + 'win16/' + script + '.mjs', [
+        const verify = (mode = kind, hooks) => node(integration + 'win16/session.mjs', [
             ...sourceArgs, '--output-root', report('win16-' + mode), '--case', mode
         ], hooks);
         if (kind === 'media') {

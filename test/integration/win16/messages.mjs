@@ -1,97 +1,15 @@
-import { win16Image } from './images.mjs';
-import { services } from './services.mjs';
-import { documents } from './documents.mjs';
-import { separateIdle } from './idle.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { win16Image } from './images.mjs';
 import { guestMedia, testMedia } from '../../support/test-media.mjs';
-import { setTimeout as delay } from 'node:timers/promises';
-import { fixtureOptions, freshEvidence, hashFile, repo, runOwned } from '../../support/fixture-process.mjs';
-import { privateDesktop } from '../../support/integration-process.mjs';
-import { checkedPath } from '../../support/output-path.mjs';
-import { guestPayload } from '../../support/guest-payload.mjs';
 import { assertWowReplyPayload } from '../../support/wow-reply-payload.mjs';
-import { withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
-import { verifyUserProfile } from '../observation/verify-wow32-client-view-gap.mjs';
-
-const { PackageRoot, Observer, OutputRoot, Case } =
-    fixtureOptions(['PackageRoot', 'Observer', 'OutputRoot', 'Case']);
-const root = freshEvidence('OutputRoot', ['--output-root', OutputRoot]);
-const out = file => path.join(root, file);
-const observer = fs.realpathSync(Observer);
-const cache = path.join(repo, 'build/.ninja');
-const peer = (...parts) => path.join(repo, 'assets/test/host', ...parts);
-const copy = (src, dst) => fs.copyFileSync(src, dst, fs.constants.COPYFILE_EXCL);
-const text = file => fs.readFileSync(file, 'utf8');
-const words = (b, start, length) => Array.from({ length }, (_, i) => b.readUInt16LE(start + i * 2));
-
-function packet(file, sig, length) {
-    const bytes = fs.readFileSync(file);
-    assert.equal(bytes.length, length, file);
-    assert.equal(bytes.toString('ascii', 0, 4), sig, file);
-    return bytes;
-}
+import { hashFile } from '../../support/fixture-process.mjs';
+import { text, packet, words, checkRetirement } from './receipts.mjs';
 
 function dwords(file, sig, count) {
     const b = packet(file, sig, 4 + count * 4);
     return Array.from({ length: count }, (_, i) => b.readUInt32LE(4 * i + 4));
-}
-
-// Only the expected reverse-callback failure needs a disposable job.
-// Run it before opening the shared service on the suite desktop.
-function session(stage, bin) {
-    const launcher = path.join(bin, 'run16.exe');
-    return async (label, files, program, args = []) => {
-        const work = path.join(stage, 'tests', label);
-        fs.mkdirSync(work, { recursive: true });
-        const file = name => path.join(work, name);
-        // Only peers that the guest opens by fixed name belong in the
-        // working directory. Launch the selected image from its input.
-        const image = files[program] ? guestPayload(work, files[program], program) : program;
-        for (const [name, src] of Object.entries(files)) if (name !== program) copy(src, file(name));
-        const report = out(label + '.txt');
-        const isolated = label === 'nonblock';
-        const trace = isolated ? undefined : out('tasks.trace');
-        const begin = trace ? fs.statSync(trace, {throwIfNoEntry: false})?.size ?? 0 : 0;
-        const options = {
-            cwd: work, timeout: 70000,
-            env: { ...process.env, MVDM_WOW_WINDOW_TRACE_PATH: trace,
-                PATH: [bin, stage, path.join(process.env.SystemRoot, 'System32')].join(';') }
-        };
-        if (label === 'separate') options.onOutput = chunk => process.stdout.write(chunk);
-        const started = performance.now();
-        let result;
-        const params = args.map(a => a.startsWith('@') ? file(a.slice(1)) :
-            a.startsWith(win16Image('') + path.sep) ? guestPayload(work, a) : a);
-        if (isolated) {
-            Object.assign(options.env, privateDesktop);
-            result = await runOwned(observer, [launcher, work, report, '--wait', image,
-                ...params,
-                '--observation-timeout-ms', '60000', '--observer-own-job'], options);
-        } else {
-            result = await runOwned(launcher, ['--wait', image, ...params], options);
-        }
-        console.log(label, 'ms', Math.round(performance.now() - started));
-        const records = () => fs.existsSync(trace) ? fs.readFileSync(trace).subarray(begin).toString() : '';
-        if (result.exit && label === 'separate' && fs.existsSync(file('native.txt')))
-            throw Error(result.stderr + text(file('native.txt')));
-        assert.equal(result.exit, 0, label + ' exit ' + result.exit + ' ' + result.stderr);
-        if (!isolated) return {file, trace: records};
-        const observed = text(report);
-        assert.match(observed, /^result=exited\r?$/m);
-        assert.match(text(file('MSGPEER-FAIL.txt')), /FAIL reverse callback before blocked send returned/);
-    };
-}
-
-function retirement(task, pid) {
-    const id = task.toString(16).padStart(8, '0');
-    return new RegExp('^' + (pid || '\\d+') + ' TaskRetirement .*task=' + id +
-        ' stage=complete status=0\\r?$', 'gim');
-}
-
-function checkRetirement(trace, task, pid) {
-    assert.equal(trace.match(retirement(task, pid))?.length, 1, 'Expected one retirement for ' + task);
 }
 
 const variants = {
@@ -162,7 +80,7 @@ function workerPair(file, bin, sender, receiver, first, second, tx, rx) {
     }
 }
 
-async function exchange(run, bin, label) {
+async function exchange(run, bin, label, peer) {
     const [mask, provider] = variants[label];
     const files = {
         'MSGSEND.EXE': win16Image('MSGSEND-' + mask + '.EXE'),
@@ -218,14 +136,14 @@ async function exchange(run, bin, label) {
     }
 }
 
-async function messages(run, bin, stage, retire) {
+export async function messages({run, bin, retire, peer}) {
     for (const label of ['nonblock', 'cross', 'x86', 'x64', 'pending', 'lifetime', 'create'])
-        await exchange(run, bin, label);
-    await exchange(run, bin, 'dde');
+        await exchange(run, bin, label, peer);
+    await exchange(run, bin, 'dde', peer);
     // Queued INITIATE can leave a WOW initiator keyed by a recycled HWND16.
     // Start the task-loss witness with an independent conversation table.
     await retire();
-    await exchange(run, bin, 'loss');
+    await exchange(run, bin, 'loss', peer);
     const image = guestMedia.test_files.find(row => row.path === 'WIN31/SYSTEM/DDEML.DLL').sha256.toUpperCase();
     const ddeml = path.join(testMedia('WIN31'), 'SYSTEM/DDEML.DLL');
     assert.equal(hashFile(ddeml).toUpperCase(), image);
@@ -255,133 +173,3 @@ async function messages(run, bin, stage, retire) {
         assert.equal(pre.readUInt16LE(34), pre.readUInt16LE(10));
     }
 }
-
-async function controls(run, bin) {
-    verifyUserProfile(repo, path.join(bin, 'USER.EXE'));
-    for (const name of ['EMBTEST', 'CTLPROBE', 'KERNTEST', 'PALTEST']) {
-        const exe = name + '.EXE';
-        const { file, trace } = await run(name, { [exe]: win16Image(exe) }, exe);
-        const report = file(name + '.BIN');
-        if (name === 'CTLPROBE') {
-            // The shared WOW launcher can return before the last checkpoint is visible.
-            const first = fs.readFileSync(report);
-            const id = first.readUInt16LE(26);
-            const until = performance.now() + 10000;
-            let records;
-            while (!(records = trace()).match(retirement(id)) && performance.now() < until)
-                await delay(50);
-            const b = packet(report, 'CTL1', 9 * 38);
-            const task = b.readUInt16LE(26);
-            assert(task && task === id);
-            for (let i = 0; i < 9; i++) {
-                const offset = 38 * i;
-                assert.equal(b.toString('ascii', offset, offset + 4), 'CTL1');
-                const row = words(b, offset + 4, 17);
-                assert.deepEqual(row.slice(0, 2), [i, 0]);
-                assert.equal(row[11], task);
-                if (i === 8) {
-                    assert.deepEqual(row.slice(2, 11), [14, 1, 1, 1, 1, 3, 1, 12, 2]);
-                    assert(row[12] && row[13] === row[12] && (row[14] & 3) === 3);
-                    assert.deepEqual(row.slice(15), [1, 2]);
-                }
-            }
-            checkRetirement(records, task);
-        } else if (name === 'EMBTEST') {
-            const b = packet(report, 'EMB1', 24);
-            assert.equal(b.toString('ascii', 12, 16), 'EMB1');
-            assert.deepEqual(words(b, 16, 2), [2, 0]);
-            assert.equal(b.readUInt16LE(22), 6);
-        } else {
-            const b = packet(report, name === 'KERNTEST' ? 'KRN1' : 'PAL1', 12);
-            const [errors, count, requested, returned] = words(b, 4, 4);
-            assert(!errors && count && requested === count + 3 && returned === count);
-        }
-    }
-    for (const format of [49153, 49154]) for (const ole of [false, true]) {
-        const exe = win16Image('CLIPREJ-' + format + (ole ? '-ole' : '') + '.EXE');
-        const { file } = await run('o' + format + +ole, { 'CLIPREJ1.EXE': exe }, 'CLIPREJ1.EXE');
-        const values = words(packet(file('CLIPREJ1.BIN'), 'CRJ1', 18), 4, 7);
-        assert.deepEqual(values.slice(1, 4), [ole ? 15 : 0, 1, 0]);
-        assert(values.slice(4).every(Boolean));
-    }
-    await services(run, bin);
-    const shell = async (name, source = name, peers = {}) => {
-        const exe = name + '.EXE';
-        const { file } = await run(source.slice(-8), { [exe]: win16Image(source + '.EXE'), ...peers }, exe);
-        return file;
-    };
-    for (const leave of [false, true]) {
-        const file = await shell('CBTPROB', leave ? 'CBTPROB-stay' : 'CBTPROB');
-        const b = packet(file('CBTPROB.BIN'), 'CBT1', 600);
-        for (const [index, phase] of [0, 1, 2, 4].entries()) {
-            const offset = index * 22;
-            assert.equal(b.toString('ascii', offset, offset + 4), 'CBT1');
-            assert.deepEqual(words(b, offset + 4, 2), [phase, 0]);
-        }
-        assert.deepEqual(words(b, 74, 7), [4, 4, 1, 1, 3, Number(!leave), Number(!leave)]);
-    }
-    const word = await shell('WORDPROB');
-    const w = words(packet(word('WORDPROB.BIN'), 'WWP1', 22), 4, 9);
-    assert.deepEqual(w.slice(0, 4), [0x5a39, 0, 0x5a39, 0x5a39]);
-    assert(w[4] && w[5]);
-    assert.deepEqual(w.slice(6), [2, 0x5a39, 0x6b4a]);
-    const caret = await shell('CARETPRB');
-    const c = words(packet(caret('CARETPRB.BIN'), 'CAR1', 24), 4, 10);
-    assert.deepEqual(c.slice(0, 8), [1, 1, 1, 1, 1, 1, 7, 9]);
-    assert(c[8] && c[9]);
-    const file = await shell('SHLPROBE', 'SHLPROBE', { 'SHLCHILD.EXE': win16Image('SHLCHILD.EXE') });
-    const b = packet(file('SHLPROBE.BIN'), 'SHL1', 42);
-    const parent = b.readUInt16LE(12);
-    for (let i = 0; i < 3; i++) {
-        const offset = i * 14;
-        assert.equal(b.toString('ascii', offset, offset + 4), 'SHL1');
-        const [phase, errors, success, failure, task] = words(b, offset + 4, 5);
-        assert.deepEqual([phase, errors, task], [i, 0, parent]);
-        if (i === 2) assert(success > 32 && failure <= 32);
-    }
-    const child = packet(file('SHLCHILD.BIN'), 'SHL1', 14);
-    assert.equal(child.readUInt16LE(4), 3);
-    const task = child.readUInt16LE(12);
-    assert(parent && task && task !== parent);
-
-    const keys = await shell('KEYPROBE');
-    const k = packet(keys('KEYPROBE.BIN'), 'KBP1', 144);
-    const result = words(k, 4, 12);
-    const bytes = (offset, count) => Array.from(k.subarray(offset, offset + count));
-    for (const o of [28, 36]) assert.deepEqual(bytes(o, 8), [65, 98, 57, 0, 165, 165, 165, 165]);
-    for (const o of [44, 52]) assert.deepEqual(bytes(o, 8), [65, 0, 90, 57, 165, 165, 165, 165]);
-    assert(bytes(60, 8).every(v => v === 165));
-    assert(result[6] === 32 && result.slice(7, 10).every(Boolean) && result[11] === 1 && result[5] === result[8]);
-    assert(result[10] >= 1 && result[10] <= 31 && k[68 + result[10]] === 0 && k[102] === 32);
-    assert([100, 101, 106, 107].every(i => k[i] === 165));
-    assert(words(k, 108, 5).every(v => v === 0));
-    for (const o of [118, 122, 130, 134]) assert.deepEqual(bytes(o, 4), [0, 165, 165, 165]);
-    assert([...bytes(126, 4), ...bytes(142, 2)].every(v => v === 165));
-}
-
-const cases = { messages, controls,
-    documents: (_, bin, stage) => documents({stage, bin, observer, out, tool: peer, profile}),
-    idle: (run, bin) => separateIdle(run, bin, peer('wow-idle-workers.exe'), out('tasks.trace'))
-};
-assert(Object.hasOwn(cases, Case));
-const provider = path.join(cache, 'msvc-x86-release/wow32');
-const nativePeers = [];
-if (Case === 'controls') {
-    nativePeers.push(path.join(cache, 'fixtures-x86-ole/guest-probes/shell/OLEHOST.DLL'));
-    nativePeers.push(peer('CARHOST.DLL'));
-}
-// The XP registry and profile APIs each resolve one file relative to the
-// installation. A single case owns each new file until its workers retire.
-let profile;
-await withPhysicalRuntimeStage(PackageRoot, observer, async (stage, bin, retire) => {
-    if (Case === 'controls') profile = checkedPath(path.join(bin, 'NTVDM.REG'));
-    if (Case === 'documents') profile = checkedPath(path.join(path.dirname(bin), 'PROGMAN.INI'));
-    if (profile) assert(!fs.existsSync(profile), 'Occupied WOW profile ' + profile);
-    if (Case === 'controls') assert.equal(hashFile(path.join(bin, 'WOW32.DLL')), hashFile(path.join(provider, 'wow32.dll')));
-    try { await cases[Case](session(stage, bin), bin, stage, retire); }
-    catch (error) {
-        console.error('FAIL', Case, error.stack.replace(/\r?\n/g, ' ').slice(0,480));
-        throw error;
-    }
-}, { retireOwnedUsers: true, serialRetirement: Case === 'messages', nativePeers });
-if (profile) fs.unlinkSync(profile);
