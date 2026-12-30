@@ -2,7 +2,7 @@ import { ctestPlan, prepareCTestDirectories, reconcileCTest, reuseSourceProof, s
     sourceProofInputs, sourceTrees } from './ctest-plan.mjs';
 import { moduleBatchArgs, moduleBatchReceipts } from './module-batch.mjs';
 import { loadProof, buildProofKey, saveProof } from './proof.mjs';
-import { includesOwner, scope } from './layers.mjs';
+import { includesOwner, scope, unitLayer } from './layers.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -10,7 +10,7 @@ import { current, fixtureOptions, prepareBuildEnvironments, repo, runOwned, writ
 import { buildUnitTargets, unitProductRoot } from '../build-targets.mjs';
 import { readCTest, verifyCTestCommand } from './ctest-registration.mjs';
 import { checkedPath } from '../output-path.mjs';
-import { limitGates } from '../gate-budget.mjs';
+import { runGatePlan } from '../gate-budget.mjs';
 import { cmake } from '../cmake.mjs';
 
 const started = performance.now();
@@ -124,9 +124,10 @@ function batches(selected) {
     return jobs;
 }
 
-async function execute({architecture, tree, tests, cache}, registrations, jobs, suffix = '') {
+async function execute({architecture, tree, tests, cache}, registrations, submit, suffix = '') {
     if (!registrations.size) return;
     const begin = performance.now();
+    const jobs = Number(Jobs);
     let serialRuns = 0, multiSlotRuns = 0, occupiedMs = 0;
     const selected = tests.filter(test => registrations.has(test.name)).map(test => {
         const props = Object.fromEntries(test.properties.map(p => [p.name, p.value]));
@@ -137,7 +138,7 @@ async function execute({architecture, tree, tests, cache}, registrations, jobs, 
     });
     selected.sort((a, b) => (b.props.COST ?? 0) - (a.props.COST ?? 0));
     const queue = batches(selected);
-    const run = limitGates(async batch => {
+    async function run(batch) {
         const {command, props, slots} = batch[0];
         for (const test of batch) {
             if (buildOnly) prepareCTestDirectories(tree, test);
@@ -179,8 +180,12 @@ async function execute({architecture, tree, tests, cache}, registrations, jobs, 
         if (rows.length === 1) rows[0].elapsedMs = elapsedMs;
         occupiedMs += elapsedMs * slots;
         return rows;
-    }, jobs, batch => batch[0].slots);
-    const results = await Promise.allSettled(queue.map(batch => run(batch)));
+    }
+    const results = await Promise.allSettled(queue.map(batch => submit({
+        slots: batch[0].slots,
+        priority: unitLayer(registrations.get(batch[0].name)),
+        run: () => run(batch)
+    })));
     const receipts = results.filter(r => r.status === 'fulfilled').flatMap(r => r.value);
     cases.push(...receipts);
     const elapsedMs = Math.round(performance.now() - begin);
@@ -194,7 +199,7 @@ async function execute({architecture, tree, tests, cache}, registrations, jobs, 
 }
 
 let digest;
-async function runTests() {
+async function runTests(submit) {
     const discoveryStart = performance.now();
     plans.push(...architectures.map(discover));
     shared = shareSourceChecks(...plans);
@@ -211,28 +216,24 @@ async function runTests() {
         // recreate them while consuming the registered unit binaries.
         if (shared.length && !reused.length) {
             const selected = new Map(shared.map(name => [name, plans[0].parallel.get(name)]));
-            await execute(plans[0], selected, Number(Jobs), '-source');
+            await execute(plans[0], selected, submit, '-source');
             saveProof(digest, {proofKey: digest, names: shared});
         }
         return;
     }
     assert.equal(reused.length, shared.length, 'Missing or stale CTest source proof. Build test inputs before L0.');
-    if (Number(Jobs) < 4) {
-        for (const plan of plans) await execute(plan, plan.registrations, Number(Jobs));
-    } else {
-        // Reserve two slots per architecture for the upstream PROCESSORS=2 case.
-        await eachArchitecture(arch => {
-            const plan = plans.find(p => p.architecture === arch);
-            return execute(plan, plan.parallel, 2);
-        });
-        for (const plan of plans) await execute(plan, plan.serial, Number(Jobs), '-serial');
-    }
+    // Both registration trees are ready. RUN_SERIAL takes the full lease,
+    // PROCESSORS takes its declared width. Never partition slots by bitness.
+    await eachArchitecture(arch => {
+        const plan = plans.find(p => p.architecture === arch);
+        return execute(plan, plan.registrations, submit);
+    });
 }
 
 let passed = false;
 try {
     if (buildOnly) await buildFixtures();
-    await runTests();
+    await runGatePlan([{id:'ctest', tier:'L0', group:true, run:runTests}], Number(Jobs));
     passed = true;
 } catch (error) {
     phases.push({phase: 'failure', error: error.stack});
