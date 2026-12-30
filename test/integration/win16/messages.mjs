@@ -13,18 +13,18 @@ function dwords(file, sig, count) {
 }
 
 const variants = {
-    x86: [6, 'MSGHOST.DLL'], x64: [6, 'MSGHOST.DLL'],
-    cross: [70, 'MSGHOSTCROSS.DLL'], pending: [134, 'MSGHOST_pending.DLL'],
-    nonblock: [134, 'MSGHOST_nonblock.DLL'], lifetime: [31], create: [294],
-    dde: [518], loss: [1542]
+    external: ['EXTERNAL', 'MSGHOST.DLL'],
+    cross: [70, 'MSGHOSTCROSS.DLL'],
+    nonblock: [134, 'MSGHOST_nonblock.DLL'], local: ['LOCAL'], loss: [1542]
 };
 
 // Every guest writes a typed phase stream, including the client version
 // actually seen by USER16 while its peer is alive in the same process.
 function task(file, receiver, mask) {
-    const signature = ({ 70: 'MSG7', 134: 'MSG8', 294: 'MSG9' })[mask] ?? 'MSG6';
-    const count = 20 + (({ 70: 3, 134: 2, 294: 7, 518: 7, 1542: 10 })[mask] ?? 0);
-    const phases = receiver ? [0, 5, 6] : mask === 1542 ? [0, 1, 2, 3] : [0, 1, 2, 3, 4, 6];
+    const signature = ({ 70: 'MSG7', 134: 'MSG8', LOCAL: 'MSG9' })[mask] ?? 'MSG6';
+    const count = 20 + (({ 70: 3, 134: 2, LOCAL: 16, 1542: 10 })[mask] ?? 0);
+    const dual = mask === 'EXTERNAL';
+    const phases = receiver ? [0, 5, 6] : dual ? [0, 1, 2, 7, 3, 4, 6] : mask === 1542 ? [0, 1, 2, 3] : [0, 1, 2, 3, 4, 6];
     const bytes = fs.readFileSync(file(receiver ? 'MSGRECV.BIN' : 'MSGSEND.BIN'));
     const stride = 4 + count * 2;
     if (bytes.length !== stride * phases.length) {
@@ -49,12 +49,18 @@ function task(file, receiver, mask) {
     const last = rows.at(-1);
     assert(last[3] && rows.every(row => row[3] === last[3]));
     assert(last[17] >= 12);
-    assert.deepEqual(last.slice(18, 20), [4, mask === 31 && !receiver ? 3 : 1]);
+    assert.deepEqual(last.slice(18, 20), dual ? (receiver ? [5, 1] : [7, 2]) : [4, mask === 'LOCAL' && !receiver ? 3 : 1]);
     if (receiver) assert.deepEqual(last.slice(5, 9), [1, 1, 1, 1]);
     else {
-        assert.deepEqual(last.slice(6, 13), [2, 1, 1, 2, 1, 1, 1]);
+        const first = dual ? rows[3] : last;
+        assert.deepEqual(first.slice(6, 13), [2, 1, 1, 2, 1, 1, 1]);
+        if (dual) {
+            assert.equal(first[13], 7);
+            assert.deepEqual(first.slice(18, 20), [4, 1]);
+            assert.deepEqual(last.slice(6, 13), [3, 2, 1, 3, 1, 1, 1]);
+        }
         assert.equal(last[14], Number(mask !== 1542));
-        if (mask !== 1542) assert.equal(last[13], mask === 31 || mask === 518 ? 8 : 7);
+        if (mask !== 1542) assert.equal(last[13], dual ? 14 : mask === 'LOCAL' ? 9 : 7);
     }
     return { id: last[3], peer: last[4], extra: last.slice(20) };
 }
@@ -86,39 +92,47 @@ async function exchange(run, bin, label, peer) {
         'MSGRECV.EXE': win16Image('MSGRECV-' + mask + '.EXE'),
         'MSGHOST.DLL': peer(provider ?? 'MSGHOST-' + mask + '.DLL')
     };
-    const cross = label === 'cross', external = ['x86', 'x64'].includes(label);
-    if (external) files['MSGPEER.EXE'] = peer(label, 'MSGPEER.EXE');
+    const cross = label === 'cross', external = label === 'external';
+    if (external) {
+        files['MSG32.EXE'] = peer('x86', 'MSGPEER.EXE');
+        files['MSG64.EXE'] = peer('x64', 'MSGPEER.EXE');
+    }
     const result = cross ? await run(label, files, peer('MSGXHOST.EXE'),
         ['@MSGSEND.EXE', '@MSGRECV.EXE', path.join(bin, 'ntvdm.exe'), '0'])
         : await run(label, files, 'MSGSEND.EXE');
     if (label === 'nonblock') return;
     const { file, trace } = result;
     const s = task(file, false, mask), r = task(file, true, mask);
-    const tail = external ? 2 : ({ 70: 1, 294: 2, 518: 4, 1542: 5 })[mask] ?? 0;
-    const [errors, pid, tx, rx, thread, ...effects] = dwords(file('MSGHOST.BIN'), 'NMSG', 12 + tail);
-    assert(!errors && pid && tx && rx && thread && new Set([tx, rx, thread]).size === 3);
-    assert.deepEqual(effects.slice(0, 7), [4, 1, 1, 1, 0, 0, 6]);
-    const extra = effects.slice(7);
+    function report(width) {
+        const tail = width ? 2 : ({ 70: 1, LOCAL: 6, 1542: 5 })[mask];
+        const [errors, pid, tx, rx, thread, ...effects] =
+            dwords(file(width ? 'MSG' + width + '.BIN' : 'MSGHOST.BIN'), 'NMSG', 12 + tail);
+        assert(!errors && pid && tx && rx && thread && new Set([tx, rx, thread]).size === 3);
+        assert.deepEqual(effects.slice(0, 7), [4, 1, 1, 1, 0, 0, 6]);
+        const extra = effects.slice(7);
+        if (width) assert(extra[0] && extra[0] !== pid && extra[1] === width);
+        return { pid, tx, rx, thread, extra };
+    }
+    const { pid, tx, rx, thread, extra } = report(external ? 32 : 0);
+    if (external) {
+        const second = report(64);
+        assert.deepEqual([second.pid, second.tx, second.rx], [pid, tx, rx]);
+    }
     if (cross) return workerPair(result.log, bin, s, r, pid, extra[0], tx, rx);
     assert(s.id !== r.id && s.peer === r.id);
     const records = trace();
     for (const client of [s, r]) checkRetirement(records, client.id, pid);
-    if (external) assert(extra[0] && extra[0] !== pid && extra[1] === (label === 'x86' ? 32 : 64));
-    if (label === 'create') {
-        // This local pair checks both fresh and borrowed native procedures before construction.
-        assert.deepEqual(extra, [1, 1]);
-        assert.deepEqual(s.extra, [3, 3, 1, 1, 3, 1, 1]);
-        assert.equal(r.extra[0], 0);
-    }
-    if (label === 'pending') {
-        assert.deepEqual(s.extra, [1, 0]);
-        assert.deepEqual(r.extra, [0, 1]);
+    if (label === 'local') {
+        assert.deepEqual(extra.slice(4), [1, 1]);
+        assert.deepEqual(s.extra.slice(9), [3, 3, 1, 1, 3, 1, 1]);
+        assert.equal(r.extra[9], 0);
+        assert.deepEqual(s.extra.slice(7, 9), [1, 0]);
+        assert.deepEqual(r.extra.slice(7, 9), [0, 1]);
         const wait = dwords(file('MSGWAIT.BIN'), 'WAIT', 14);
         assert.deepEqual(wait.slice(0, 6), [0, pid, tx, rx, thread, 0]);
         assert(wait[7] === 1 && wait[8]);
         assert.deepEqual(wait.slice(9), [0, 0, pid, 0x447a007e, 0x447a007c]);
-    }
-    if (label === 'lifetime') {
+
         assert.deepEqual(dwords(file('MSGEXT.BIN'), 'GEXT', 9), [0, pid, tx, r.id, 0x447a0079, 0x447a0079, 1, 1, 1]);
         for (const timeout of [false, true]) {
             const reply = assertWowReplyPayload(fs.readFileSync(file(timeout ? 'MSGTIME.BIN' : 'MSGREPLY.BIN')), { timeout });
@@ -126,7 +140,7 @@ async function exchange(run, bin, label, peer) {
             assert.equal(reply.receiverThread, tx);
         }
     }
-    if (label === 'dde' || label === 'loss') {
+    if (label === 'local' || label === 'loss') {
         assert.deepEqual(s.extra.slice(0, 3), [1, 1, 1]);
         assert.deepEqual(s.extra.slice(4, 7), [1, 3, 1]);
         assert.deepEqual([r.extra[0], r.extra[4], r.extra[5]], [0, 0, 0]);
@@ -136,9 +150,8 @@ async function exchange(run, bin, label, peer) {
 }
 
 export async function messages({run, bin, retire, peer}) {
-    for (const label of ['nonblock', 'cross', 'x86', 'x64', 'pending', 'lifetime', 'create'])
+    for (const label of ['nonblock', 'cross', 'external', 'local'])
         await exchange(run, bin, label, peer);
-    await exchange(run, bin, 'dde', peer);
     // Queued INITIATE can leave a WOW initiator keyed by a recycled HWND16.
     // Start the task-loss witness with an independent conversation table.
     await retire();
@@ -146,29 +159,22 @@ export async function messages({run, bin, retire, peer}) {
     const image = guestMedia.test_files.find(row => row.path === 'WIN31/SYSTEM/DDEML.DLL').sha256.toUpperCase();
     const ddeml = path.join(testMedia('WIN31'), 'SYSTEM/DDEML.DLL');
     assert.equal(hashFile(ddeml).toUpperCase(), image);
-    const variants = ['DDINIT', 'DDWORD', 'DDWORD-self'];
-    for (const [i, variant] of variants.entries()) {
-        const register = i !== 0;
-        const name = register ? 'DDREG.EXE' : 'DDINIT.EXE';
-        const { file } = await run('dd' + i, { [name]: win16Image(variant + '.EXE'), 'DDEML.DLL': ddeml }, name);
-        const offset = register ? 40 : 26;
-        const bytes = packet(file(register ? 'DREG.BIN' : 'DINIT.BIN'), register ? 'DDR1' : 'DDI1', offset + 260);
-        const end = bytes.indexOf(0, offset);
-        assert(end >= offset);
-        assert.equal(hashFile(bytes.toString('ascii', offset, end)).toUpperCase(), image);
-        if (!register) {
-            const instance = bytes.readUInt32LE(12);
-            assert(instance && bytes.readUInt32LE(18) === instance);
-            assert.deepEqual(words(bytes, 8, 2), [0x4006, 0]);
-            assert(!bytes.readUInt16LE(16) && bytes.readUInt16LE(22) && !bytes.readUInt16LE(24));
-            continue;
-        }
-        const self = Number(variant.endsWith('-self'));
-        assert.deepEqual(words(bytes, 30, 5), [2 + self, 1 + self, 2 + self, 0x80a2, 0x80d2]);
-        assert(!bytes.readUInt16LE(8) && [10, 14, 18, 22].every(o => bytes.readUInt32LE(o)));
-        assert(words(bytes, 26, 2).every(Boolean));
-        const pre = packet(file('DPRE.BIN'), 'DDR1', 300);
-        assert(pre.readUInt16LE(32) && pre.readUInt16LE(34));
-        assert.equal(pre.readUInt16LE(34), pre.readUInt16LE(10));
+    const { file } = await run('ddeml', { 'DDWORD.EXE': win16Image('DDWORD.EXE'), 'DDEML.DLL': ddeml }, 'DDWORD.EXE');
+    const bytes = packet(file('DREG.BIN'), 'DDR2', 358);
+    const end = bytes.indexOf(0, 26);
+    assert(end >= 26 && end < 286);
+    assert.equal(hashFile(bytes.toString('ascii', 26, end)).toUpperCase(), image);
+    const instance = bytes.readUInt32LE(12);
+    assert(instance && bytes.readUInt32LE(18) === instance);
+    assert.deepEqual(words(bytes, 8, 2), [0x4006, 0]);
+    assert(!bytes.readUInt16LE(16) && bytes.readUInt16LE(22) && !bytes.readUInt16LE(24));
+    for (const self of [0, 1]) {
+        const offset = 286 + self * 36;
+        const row = words(bytes, offset, 18);
+        assert(!row[0] && [2, 6, 10, 14].every(i => bytes.readUInt32LE(offset + i)));
+        assert(row[9] && row[10]);
+        assert.deepEqual(row.slice(11, 16), [2 + self, 1 + self, 2 + self, 0x80a2, 0x80d2]);
+        assert(row[17] && row[16]);
+        assert.equal(row[16], row[1]);
     }
 }

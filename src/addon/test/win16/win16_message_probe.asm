@@ -406,6 +406,7 @@ mov [native-data],ax
 mov [native+2-data],dx
 or ax,dx
 require 17
+.start_native:
 xor ax,ax
 call native_operation
 result 1
@@ -438,10 +439,18 @@ send native_window,0x472,0,0,0
 result 0x12
 send native_window,0x473,0,0,0
 result 0x13
+%ifdef EXTERNAL_PAIR
+add word [native_count-data],4
+%else
 mov word [native_count-data],4
+%endif
 %ifdef M4_STRUCTURES
 ; All three structure families, first across real Win16 tasks, then to the
 ; native peer. Native operation3 exercises the reverse native->guest path.
+%ifdef EXTERNAL_PAIR
+cmp word [native_count-data],4
+jne .native_structures
+%endif
 mov ax,[peer-data]
 call structure_inputs
 send peer,0x24,0x4474,ds,minmax-data
@@ -452,6 +461,7 @@ result 0x46
 call check_position
 send peer,0x4a,[window-data],ds,copydata-data
 result 0x4a
+.native_structures:
 mov ax,[native_window-data]
 call structure_inputs
 send native_window,0x24,0x4474,ds,minmax-data
@@ -628,6 +638,15 @@ jne failed
 mov ax,3
 call native_operation
 result 0x20
+%ifdef EXTERNAL_PAIR
+; Only the first pass also receives the nested Win16-to-Win16 conversion.
+cmp word [native_count-data],14
+jne .first_peer
+cmp word [structures-data],7
+jne failed
+jmp .finish_peer
+.first_peer:
+%endif
 cmp word [structures-data],4
 jne failed
 %ifdef M4_REPLY_PAYLOAD
@@ -738,9 +757,18 @@ call checkpoint
 mov ax,0x4c00
 int 0x21
 %endif
+.finish_peer:
 mov ax,2
 call native_operation
 result 3
+%ifdef EXTERNAL_PAIR
+cmp word [native_count-data],7
+jne .both_peers
+mov word [phase-data],7
+call checkpoint
+jmp .start_native
+.both_peers:
+%endif
 push32 module
 api 1,514
 require 19
@@ -1263,6 +1291,9 @@ cmp dx,0x447a
 jne .bad
 mov word [copy_depth-data],0
 %ifdef M4_COPYDATA_PROC32
+les di,[bp+6]
+cmp dword [es:di],0x456789ab
+jne .no_native_procedure
 cmp dword [native_procedure-data],0
 je .no_native_procedure
 ; Here target/from/far-header match this still-active received pair.

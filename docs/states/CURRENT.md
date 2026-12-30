@@ -8,16 +8,16 @@
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T519 S20 P19, Ordinary |
+| Identifier Mode | Numeric T519 S20 P21, Ordinary |
 | Candidate Proposal | [Suites](../proposals/proposal-integration-suites-001.md) |
 | Original Owner Request | Audit L2 in parallel, eliminate redundant starts and waits, target 10 s active. |
-| Admission And Approval | Owner approved P2–P10 for L0–L2 and P11 for memory capture and P12–P18 for L0–L5 test I/O and P19 for local create diagnosis. S17 remains paused. |
-| Objective | Preserve user workflows and assertions. Record the local Win16 create queue experiment. Defer L5 performance to a later S. |
+| Admission And Approval | Owner approved P2–P10 for L0–L2 and P11 for memory capture and P12–P18 for L0–L5 test I/O, P19–P20 for create and P21 for message consolidation. S17 remains paused. |
+| Objective | Preserve user workflows and assertions. Combine message scenarios by process and lifetime. Defer L5 performance to a later S. |
 | Non-goals | No product, public component or mirror edits. No screenshot artifacts, including on failure. |
 | Reference Baseline | 5f7477d420 and S19 qualification. |
 | Files And ABI Surface | L0–L5 tests, shared observers, scheduling, proof inputs and fixed test payloads. No product ABI change. |
 | Applicable Rules | Execution, architecture, coding, documentation and source policy. |
-| Verification | Four topological slots, private desktops, focused checks at each P. L5 timing remains open. |
+| Verification | Four topological slots, private desktops, full L0 with L1 and L2. L5 timing remains open. |
 | Expected Markers | Selected desktop and guest scenarios and full unit checkpoint. |
 | Asset Needs | Current release, guest media and fixed test payloads. |
 | Reporting Requirements | Starts, slot time, active and wall time, coverage and residual risk. |

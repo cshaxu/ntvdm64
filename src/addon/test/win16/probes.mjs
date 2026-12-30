@@ -18,14 +18,13 @@ function probe(file, stem, ...flags) {
 for (const [file, stem] of Object.entries({
     CTLPROBE: 'controls', WOACALL: 'native_launch', THPROBE: 'toolhelp',
     PDCANCEL: 'printdlg_cancel', PDGPROBE: 'printdlg_default', DCPROBE: 'dc',
-    DIRP: 'directory', WSKPROBE: 'winsock', DDINIT: 'ddeml_init', DDWORD: 'ddeml_window_word',
+    DIRP: 'directory', WSKPROBE: 'winsock', DDWORD: 'ddeml_window_word',
     TMRPROBE: 'timer', SHLPROBE: 'shell', CBTPROB: 'hook',
     WORDPROB: 'window_word', CARETPRB: 'caret', KEYPROBE: 'keyboard', MEDPROBE: 'media'
 })) probe(file, stem);
 probe('DUAL', 'generic', 'FORCEDOS_STUB');
 probe('DIALOG-1', 'common_dialog', 'COMMON_DIALOG_ROUNDS=1');
 probe('DLGPROBE', 'dialog', 'COMMON_DIALOG_ROUNDS=2');
-probe('DDWORD-SELF', 'ddeml_window_word', 'SELF_CALLBACK_CONTROL');
 probe('MMTPROB-MCIOLE', 'multimedia_timer', 'LOAD_ONLY', 'MCIOLE');
 probe('MMTPROB-OLESVR', 'multimedia_timer', 'LOAD_ONLY', 'OLESERVER');
 probe('MMTPROB-NO-TIMER', 'multimedia_timer', 'NO_TIMER');
@@ -45,13 +44,18 @@ probe('IDLPEER', 'idle', 'PEER', 'TICK_LIMIT=12');
 probe('IDLPROBE-SHARED', 'idle', 'SHARED_WITNESS', 'TICK_LIMIT=16');
 probe('IDLPEER-SHARED', 'idle', 'PEER', 'SHARED_WITNESS', 'NO_REGISTER', 'TICK_LIMIT=4');
 
-const features = ['EXTENSION_WITNESS', 'THREAD_CLIENT_VIEW', 'M4_STRUCTURES', 'M4_REPLY_PAYLOAD',
-    'M4_TIMEOUT_PAYLOAD', 'M4_COPYDATA_PROC32', 'CROSS_WORKER', 'PENDING_SEND',
-    'CONSTRUCTION', 'CLASSIC_DDE', 'CLASSIC_DDE_TASK_LOSS'];
-for (const mask of [6, 70, 134, 31, 294, 518, 1542]) {
-    const flags = features.filter((_, bit) => mask & (1 << bit));
-    probe('MSGSEND-' + mask, 'message', ...flags);
-    probe('MSGRECV-' + mask, 'message', 'RECEIVER', ...flags);
+// One pair per independent window/worker lifetime.
+for (const [name, flags] of Object.entries({
+    EXTERNAL: ['EXTERNAL_PAIR'],
+    70: ['CROSS_WORKER'],
+    134: ['PENDING_SEND'],
+    LOCAL: ['EXTENSION_WITNESS', 'M4_REPLY_PAYLOAD', 'M4_TIMEOUT_PAYLOAD',
+        'M4_COPYDATA_PROC32', 'PENDING_SEND', 'CONSTRUCTION', 'CLASSIC_DDE'],
+    1542: ['CLASSIC_DDE', 'CLASSIC_DDE_TASK_LOSS']
+})) {
+    const features = ['THREAD_CLIENT_VIEW', 'M4_STRUCTURES', ...flags];
+    probe('MSGSEND-' + name, 'message', ...features);
+    probe('MSGRECV-' + name, 'message', 'RECEIVER', ...features);
 }
 probe('DISCOVER', 'discovery');
 probe('RAWPROBE', 'raw_spool');

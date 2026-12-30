@@ -23,10 +23,8 @@ export const messageInputs = {
     'host/MSGXHOST.EXE': ['wow_cross_worker_probe.c', 'x64', ...common],
     'host/MSGHOST.DLL': library('MESSAGE_EXTERNAL_HOST'),
     'host/MSGHOSTCROSS.DLL': library('MESSAGE_CROSS_WORKER'),
-    'host/MSGHOST_pending.DLL': library('MESSAGE_PENDING_SEND'),
     'host/MSGHOST_nonblock.DLL': library('MESSAGE_PENDING_SEND', 'MESSAGE_NONBLOCK_CONTROL'),
-    'host/MSGHOST-31.DLL': library('M4_REPLY_PAYLOAD', 'M4_TIMEOUT_PAYLOAD'),
-    'host/MSGHOST-294.DLL': library('M4_COPYDATA_PROC32', 'MESSAGE_CONSTRUCTION'),
-    'host/MSGHOST-518.DLL': library('CLASSIC_DDE'),
+    'host/MSGHOST-LOCAL.DLL': library('M4_REPLY_PAYLOAD', 'M4_TIMEOUT_PAYLOAD', 'M4_COPYDATA_PROC32',
+        'MESSAGE_CONSTRUCTION', 'MESSAGE_PENDING_SEND', 'CLASSIC_DDE'),
     'host/MSGHOST-1542.DLL': library('CLASSIC_DDE', 'CLASSIC_DDE_TASK_LOSS')
 };

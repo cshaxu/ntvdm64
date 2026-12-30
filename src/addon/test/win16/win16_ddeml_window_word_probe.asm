@@ -1,5 +1,5 @@
 ; Independently authored Win16 probe. Does not modify original guest code.
-; Static DDEML import; initializes, reinitializes, and uninitializes one instance.
+; One client lifetime and two independent service registrations in the same DDEML image.
 bits 16
 org 0
 db 'MZ'
@@ -41,58 +41,11 @@ dw 0xffff,0
  push ds
  push word instance-data
  push cs
- push word dde_callback-code
+ push word client_callback-code
  push word 0
  push word 0x0010 ; APPCMD_CLIENTONLY
  push word 0
  push word %1
-%endmacro
-%macro mark 1
- push ax
- push bx
- push cx
- push dx
- mov byte [stage_value-data],%1
- mov dx,stage_name-data
- xor cx,cx
- mov ah,0x3c
- int 0x21
- jc %%done
- mov bx,ax
- mov dx,stage_value-data
- mov cx,1
- mov ah,0x40
- int 0x21
- mov ah,0x3e
- int 0x21
-%%done:
- pop dx
- pop cx
- pop bx
- pop ax
-%endmacro
-%macro capture 0-1 pre_name
- push ax
- push bx
- push cx
- push dx
- mov dx,%1-data
- xor cx,cx
- mov ah,0x3c
- int 0x21
- jc %%done
- mov bx,ax
- mov dx,report_start-data
- mov cx,report_end-report_start
- mov ah,0x40
- int 0x21
- mov ah,0x3e
- int 0x21
-%%done:
- pop dx
- pop cx
- pop bx
- pop ax
 %endmacro
 align 16,db 0
 code:
@@ -102,7 +55,6 @@ api 1
  mov [task_instance-data],di
  push di
  api 2
- mark 1
  test ax,ax
  jz fatal
  push ds
@@ -115,22 +67,54 @@ api 1
  push word 260
  api 4
  mov [path_length-data],ax
+ dde_args 1
+ api 18
+ mov [invalid_result-data],ax
+ dde_args 0
+ api 19
+ mov [init_result-data],ax
+ mov ax,[instance-data]
+ mov [init_id_lo-data],ax
+ mov ax,[instance+2-data]
+ mov [init_id_hi-data],ax
+ mov ax,[init_result-data]
+ test ax,ax
+ jnz fatal
+ mov ax,[instance-data]
+ or ax,[instance+2-data]
+ jz fatal
+ dde_args 0
+ api 20
+ mov [reinit_result-data],ax
+ mov ax,[instance-data]
+ mov [reinit_id_lo-data],ax
+ mov ax,[instance+2-data]
+ mov [reinit_id_hi-data],ax
+ push word [instance+2-data]
+ push word [instance-data]
+ api 21
+ mov [uninit_result-data],ax
+ push word [instance+2-data]
+ push word [instance-data]
+ api 22
+ mov [second_uninit_result-data],ax
+register_service:
+ mov dword [instance-data],0
  push cs
  push word dde_callback-code
  push word [task_instance-data]
  api 5
- mark 2
  mov [callback_ptr-data],ax
  mov [callback_ptr+2-data],dx
  or ax,dx
- jz report
-%ifdef SELF_CALLBACK_CONTROL
+ jz fatal
+ cmp byte [self_call-data],0
+ je .initialize
 %rep 14
  push word 0
 %endrep
  call far [callback_ptr-data]
- mark 11
-%endif
+.initialize:
  push ds
  push word instance-data
  push word [callback_ptr+2-data]
@@ -140,41 +124,36 @@ api 1
  push word 0
  push word 0
  api 6
- mark 3
- mov [init_result-data],ax
+ mov [server_result-data],ax
  test ax,ax
- jnz report
- mov ax,[instance-data]
- mov [init_id_lo-data],ax
- mov ax,[instance+2-data]
- mov [init_id_hi-data],ax
+ jnz fatal
+ mov eax,[instance-data]
+ mov [server_id-data],eax
  push word [instance+2-data]
  push word [instance-data]
  push ds
  push word service_name-data
  push word 1004
  api 7
- mark 4
  mov [service_lo-data],ax
  mov [service_hi-data],dx
  or ax,dx
- jz uninit
+ jz fatal
  push ds
  push word dmg_class-data
  push word 0
  push word 0
  api 16
- mov [register_count-data],ax
+ mov [server_window-data],ax
  test ax,ax
  jz no_window
  push ax
  push word 0
  api 17
- mov [unregister_count-data],ax
+ mov [window_word-data],ax
 no_window:
-%ifdef NO_REGISTER_CONTROL
- jmp free_only
-%endif
+ mov word [first_type-data],0
+ mov word [last_type-data],0
  push word [instance+2-data]
  push word [instance-data]
  push word [service_hi-data]
@@ -182,18 +161,7 @@ no_window:
  push word 0
  push word 0
  push word 1
- mark 9
- push ax
- mov ax,[callback_ptr-data]
- mov [first_type-data],ax
- mov ax,[callback_ptr+2-data]
- mov [last_type-data],ax
- pop ax
- capture
- mov word [first_type-data],0
- mov word [last_type-data],0
  api 8
- mark 5
  mov [register_lo-data],ax
  mov [register_hi-data],dx
  mov ax,[callback_count-data]
@@ -206,35 +174,40 @@ no_window:
  push word 0
  push word 2
  api 9
- mark 6
  mov [unregister_lo-data],ax
  mov [unregister_hi-data],dx
  mov ax,[callback_count-data]
  mov [unregister_count-data],ax
- capture post_name
-free_only:
  push word [instance+2-data]
  push word [instance-data]
  push word [service_hi-data]
  push word [service_lo-data]
  api 10
  mov [free_result-data],ax
- mark 8
- capture post_name
-uninit:
  push word [instance+2-data]
  push word [instance-data]
  api 11
- mark 7
- mov [uninit_result-data],ax
-report:
- mov ax,[callback_ptr-data]
- or ax,[callback_ptr+2-data]
- jz no_free
+ mov [server_closed-data],ax
  push word [callback_ptr+2-data]
  push word [callback_ptr-data]
  api 12
-no_free:
+ cmp byte [self_call-data],0
+ jne report
+ ; Save this registration and clear every observation before the self call.
+ push ds
+ pop es
+ cld
+ mov si,registration-data
+ mov di,first_registration-data
+ mov cx,registration_size
+ rep movsb
+ mov di,registration-data
+ mov cx,registration_size
+ xor ax,ax
+ rep stosb
+ inc byte [self_call-data]
+ jmp register_service
+report:
  push ds
  push word result_name-data
  push word 0
@@ -256,6 +229,10 @@ no_free:
 fatal:
  mov ax,0x4c01
  int 0x21
+client_callback:
+ xor ax,ax
+ xor dx,dx
+ retf 28
 dde_callback:
  push bp
  mov bp,sp
@@ -274,7 +251,7 @@ dde_callback:
  pop bp
  retf 28
 code_end:
-dw 17
+dw 22
 %macro fixup 3
 db 3,1
 dw ..@call_%1-code+1,%2,%3
@@ -296,15 +273,31 @@ fixup 14,1,86
 fixup 15,1,81
 fixup 16,3,50
 fixup 17,3,133
+fixup 18,2,2
+fixup 19,2,2
+fixup 20,2,2
+fixup 21,2,3
+fixup 22,2,3
 align 16,db 0
 data:
 times 32 db 0
-report_start: db 'DDR1'
+report_start: db 'DDR2'
 module_handle: dw 0
 path_length: dw 0
+invalid_result: dw 0xffff
 init_result: dw 0xffff
 init_id_lo: dw 0
 init_id_hi: dw 0
+reinit_result: dw 0xffff
+reinit_id_lo: dw 0
+reinit_id_hi: dw 0
+uninit_result: dw 0xffff
+second_uninit_result: dw 0xffff
+module_path: times 260 db 0
+first_registration: times 36 db 0
+registration:
+server_result: dw 0
+server_id: dd 0
 service_lo: dw 0
 service_hi: dw 0
 register_lo: dw 0xffff
@@ -312,23 +305,22 @@ register_hi: dw 0xffff
 unregister_lo: dw 0xffff
 unregister_hi: dw 0xffff
 free_result: dw 0xffff
-uninit_result: dw 0xffff
+server_closed: dw 0xffff
 callback_count: dw 0
 register_count: dw 0xffff
 unregister_count: dw 0xffff
 first_type: dw 0
 last_type: dw 0
-module_path: times 260 db 0
+window_word: dw 0
+server_window: dw 0
+registration_size equ $-registration
 report_end:
+self_call: db 0
 instance: dd 0
 callback_ptr: dd 0
 task_instance: dw 0
 file: dw 0
 module_name: db 'DDEML',0
-pre_name: db 'DPRE.BIN',0
-post_name: db 'DPOST.BIN',0
-stage_name: db 'DSTAGE.BIN',0
-stage_value: db 0
 dmg_class: db 'DMGClass',0
 service_name: db 'S10DDEPROBE',0
 result_name: db 'DREG.BIN',0

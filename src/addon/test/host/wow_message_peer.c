@@ -224,6 +224,7 @@ static volatile LONG received, nested, replied, text;
 static HMODULE peer_module;
 #ifdef MESSAGE_EXTERNAL_HOST
 static DWORD peer_process_id;
+static BOOL second_peer;
 #endif
 #ifdef M4_STRUCTURES
 #ifndef MESSAGE_EXTERNAL_HOST
@@ -591,7 +592,7 @@ int main(int argc, char **argv)
     report[9]=(DWORD)text; report[10]=code; report[11]=IsWindow(peer_window);
     report[12]=(DWORD)structure_received; report[13]=GetCurrentProcessId();
     report[14]=sizeof(void *)*8;
-    output=CreateFileA("MSGHOST.BIN",GENERIC_WRITE,0,NULL,CREATE_NEW,FILE_ATTRIBUTE_NORMAL,NULL);
+    output=CreateFileA(sizeof(void *)==8 ? "MSG64.BIN" : "MSG32.BIN",GENERIC_WRITE,0,NULL,CREATE_NEW,FILE_ATTRIBUTE_NORMAL,NULL);
     if(output==INVALID_HANDLE_VALUE) return 6;
     check(WriteFile(output,report,sizeof(report),&written,NULL) && written==sizeof(report));
     check(CloseHandle(output));
@@ -602,32 +603,16 @@ int main(int argc, char **argv)
 DWORD WINAPI MessagePeer(DWORD operation)
 {
     DWORD owner = 0, code = 1;
-#ifdef CLASSIC_DDE
-#ifdef CLASSIC_DDE_TASK_LOSS
+#if defined(MESSAGE_CONSTRUCTION)
+    DWORD report[19] = {0};
+#elif defined(CLASSIC_DDE_TASK_LOSS)
     DWORD report[18] = {0};
+#elif defined(MESSAGE_EXTERNAL_HOST)
+    DWORD report[15] = {0};
+#elif defined(MESSAGE_CROSS_WORKER)
+    DWORD report[14] = {0};
 #else
-    DWORD report[17] = {0};
-#endif
-#else
-    DWORD report[
-#ifdef MESSAGE_CROSS_WORKER
-        14
-#else
-#ifdef MESSAGE_EXTERNAL_HOST
-        15
-#else
-#ifdef M4_COPYDATA_PROC32
-        15
-#else
-#ifdef M4_STRUCTURES
-        13
-#else
-        12
-#endif
-#endif
-#endif
-#endif
-    ] = {0};
+    DWORD report[13] = {0};
 #endif
     DWORD written;
     HANDLE output;
@@ -703,7 +688,7 @@ DWORD WINAPI MessagePeer(DWORD operation)
             PROCESS_INFORMATION process = {0};
             DWORD length = GetModuleFileNameA(peer_module, executable, MAX_PATH);
             if (!length || length >= MAX_PATH || !(slash=strrchr(executable,'\\'))) return 0;
-            if (strcpy_s(slash+1, sizeof(executable)-(size_t)(slash+1-executable), "MSGPEER.EXE")) return 0;
+            if (strcpy_s(slash+1, sizeof(executable)-(size_t)(slash+1-executable), second_peer ? "MSG64.EXE" : "MSG32.EXE")) return 0;
             if (strcpy_s(directory,sizeof(directory),executable)) return 0;
             *strrchr(directory,'\\')=0;
             if (_snprintf_s(name,sizeof(name),_TRUNCATE,"Local\\T447-MSG-%lu-%lu-%lu",
@@ -970,13 +955,14 @@ initiate_fail:
     if (WaitForSingleObject(peer_thread, 5000) != WAIT_OBJECT_0) return 0;
 #ifdef MESSAGE_EXTERNAL_HOST
     check(GetExitCodeProcess(peer_thread,&code) && code==0);
-    output=CreateFileA("MSGHOST.BIN",GENERIC_READ,FILE_SHARE_READ,NULL,OPEN_EXISTING,FILE_ATTRIBUTE_NORMAL,NULL);
+    output=CreateFileA(second_peer ? "MSG64.BIN" : "MSG32.BIN",GENERIC_READ,FILE_SHARE_READ,NULL,OPEN_EXISTING,FILE_ATTRIBUTE_NORMAL,NULL);
     if(output==INVALID_HANDLE_VALUE) return 0;
     check(ReadFile(output,report,sizeof(report),&written,NULL) && written==sizeof(report));
     check(CloseHandle(output));
     check(report[0]==0x47534d4e && report[1]==0 && report[2]==GetCurrentProcessId() &&
         report[3]==sender_thread && report[4]==receiver_thread && report[5]==peer_thread_id &&
-        report[13]==peer_process_id && (report[14]==32 || report[14]==64));
+        report[13]==peer_process_id && report[14]==(second_peer ? 64u : 32u));
+    second_peer=TRUE;
 #else
     check(GetExitCodeThread(peer_thread, &code) && code == 0);
     check(received == 4 && nested == 1 && replied == 1 && text == 1);
@@ -1009,7 +995,7 @@ initiate_fail:
 #endif
 #ifdef M4_COPYDATA_PROC32
     check(proc32_fresh==1 && proc32_borrowed==1);
-    report[13]=(DWORD)proc32_fresh;report[14]=(DWORD)proc32_borrowed;
+    report[17]=(DWORD)proc32_fresh;report[18]=(DWORD)proc32_borrowed;
     report[1]=(DWORD)errors;
 #endif
 #ifdef MESSAGE_CROSS_WORKER
