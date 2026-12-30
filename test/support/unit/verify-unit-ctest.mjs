@@ -104,7 +104,7 @@ function discover(architecture) {
 
 // Group only equal launch contracts in one architecture. Limit the number
 // of units per lease so both slots can take new work as batches finish.
-function batches(selected) {
+function batches(selected, registrations) {
     const jobs = [], pending = new Map();
     for (const test of selected) {
         const {module, props, slots} = test;
@@ -112,9 +112,13 @@ function batches(selected) {
             jobs.push([test]);
             continue;
         }
-        const key = JSON.stringify([props.LABELS, props.TIMEOUT, props.ENVIRONMENT, props.COST]);
+        // Labels identify owners, not process state. Preserve layer order,
+        // per-case ownership and the exact timeout/environment boundary.
+        const owner = registrations.get(test.name);
+        const layer = process.env.NTVDM_LAYER_GROUPS ? unitLayer(owner) : owner;
+        const key = JSON.stringify([layer, props.TIMEOUT, props.ENVIRONMENT, props.COST]);
         let batch = pending.get(key);
-        if (!batch || batch.length === 10) {
+        if (!batch || batch.length === 24) {
             batch = [];
             jobs.push(batch);
             pending.set(key, batch);
@@ -137,7 +141,7 @@ async function execute({architecture, tree, tests, cache}, registrations, submit
         return {...test, props, slots};
     });
     selected.sort((a, b) => (b.props.COST ?? 0) - (a.props.COST ?? 0));
-    const queue = batches(selected);
+    const queue = batches(selected, registrations);
     async function run(batch) {
         const {command, props, slots} = batch[0];
         for (const test of batch) {

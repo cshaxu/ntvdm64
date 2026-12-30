@@ -58,6 +58,11 @@ foreach(kind IN ITEMS extension mm-body rejection original-frame)
       "/out:${output}" "/map:${output}.map" ${extension_objects}
       kernel32.lib user32.lib ntdll.lib legacy_stdio_definitions.lib
     DEPENDS ${providers} ${extension_objects} COMMAND_EXPAND_LISTS VERBATIM)
+  set(entry void)
+  if(kind STREQUAL "original-frame")
+    set(entry main)
+  endif()
+  unit_module(extension-${kind} ${entry} "${providers}" "${extension_objects}" kernel32.lib user32.lib ntdll.lib legacy_stdio_definitions.lib)
   add_custom_target(wow-extension-${kind} DEPENDS "${output}")
 endforeach()
 add_custom_target(wow-extension-contracts DEPENDS wow-extension-extension

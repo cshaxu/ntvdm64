@@ -19,26 +19,66 @@ DWORD ntsrv_exe_test_connection_control(BOOL console,ntsrv_exe_base_connection *
     return error;
 }
 
+/* The service fixture invokes cases serially in one process. Supply distinct
+ * real kernel identities, never run the children and reuse only survivors.
+ * Each new lease starts after all prior service connections have drained. */
+static PROCESS_INFORMATION ntsrv_exe_test_pool[6];
+
+BOOL ntsrv_exe_test_identities(PROCESS_INFORMATION *peers,unsigned count)
+{
+    unsigned i,used=0;
+    if(count>ARRAYSIZE(ntsrv_exe_test_pool))return FALSE;
+    for(i=0;i<ARRAYSIZE(ntsrv_exe_test_pool);++i) {
+        PROCESS_INFORMATION *p=&ntsrv_exe_test_pool[i];
+        if(!p->hProcess)continue;
+        DWORD state=WaitForSingleObject(p->hProcess,0);
+        if(state==WAIT_OBJECT_0){CloseHandle(p->hProcess);p->hProcess=NULL;}
+        else if(state!=WAIT_TIMEOUT)return FALSE;
+        else if(used<count)peers[used++]=*p;
+    }
+    for(i=0;used<count && i<ARRAYSIZE(ntsrv_exe_test_pool);++i) {
+        PROCESS_INFORMATION *p=&ntsrv_exe_test_pool[i];
+        if(p->hProcess)continue;
+        WCHAR image[MAX_PATH],command[MAX_PATH+32];
+        STARTUPINFOW startup={sizeof(startup)};
+        DWORD size=GetModuleFileNameW(NULL,image,ARRAYSIZE(image));
+        if(!size || size>=ARRAYSIZE(image) ||
+            swprintf_s(command,ARRAYSIZE(command),L"\"%ls\" --reservation-child",image)<=0 ||
+            !CreateProcessW(NULL,command,NULL,NULL,FALSE,CREATE_SUSPENDED|CREATE_NO_WINDOW,
+                NULL,NULL,&startup,p))return FALSE;
+        CloseHandle(p->hThread);p->hThread=NULL;
+        peers[used++]=*p;
+    }
+    return used==count;
+}
+
+BOOL ntsrv_exe_test_release_identities(void)
+{
+    BOOL ok=TRUE;
+    for(unsigned i=0;i<ARRAYSIZE(ntsrv_exe_test_pool);++i) {
+        HANDLE h=ntsrv_exe_test_pool[i].hProcess;
+        if(!h)continue;
+        if(WaitForSingleObject(h,0)!=WAIT_OBJECT_0 &&
+            (!TerminateProcess(h,0) || WaitForSingleObject(h,5000)!=WAIT_OBJECT_0))ok=FALSE;
+        CloseHandle(h);ntsrv_exe_test_pool[i].hProcess=NULL;
+    }
+    return ok;
+}
+
 int ntsrv_exe_test_parent_resume_origin(void)
 {
     ntsrv_exe_base_service *service=ntsrv_exe_base_service_start();
     ntsrv_exe_base_connection *root=NULL,*parent=NULL,*caller=NULL;
     HANDLE self=NULL,native=NULL,dos=NULL,again=NULL;
     HANDLE target=NULL,receipt=NULL;DWORD request=0;
-    PROCESS_INFORMATION children[2]={{0}};STARTUPINFOW startup={sizeof(startup)};
-    WCHAR image[MAX_PATH],command[MAX_PATH+32];DWORD i;
+    PROCESS_INFORMATION children[2];
     DWORD rg=0,pg=0,cg=0;BOOL required=FALSE;
     ntsrv_exe_base_worker_watch parent_watch={0};
 #define NTSRV_EXE_TEST_ORIGIN_CHECK(x) do {if(!(x)){fprintf(stderr,"FAIL origin %d\n",__LINE__);return 1;}}while(0)
     self=OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION|SYNCHRONIZE,FALSE,GetCurrentProcessId());
     NTSRV_EXE_TEST_ORIGIN_CHECK(service && self);
     NTSRV_EXE_TEST_ORIGIN_CHECK(!ntsrv_exe_base_service_connect(service,self,&root,&rg));
-    NTSRV_EXE_TEST_ORIGIN_CHECK(GetModuleFileNameW(NULL,image,ARRAYSIZE(image)));
-    for(i=0;i<2;++i) {
-        NTSRV_EXE_TEST_ORIGIN_CHECK(swprintf_s(command,ARRAYSIZE(command),L"\"%ls\" --reservation-child",image)>0);
-        NTSRV_EXE_TEST_ORIGIN_CHECK(CreateProcessW(NULL,command,NULL,NULL,FALSE,CREATE_SUSPENDED|CREATE_NO_WINDOW,
-            NULL,NULL,&startup,&children[i]));
-    }
+    NTSRV_EXE_TEST_ORIGIN_CHECK(ntsrv_exe_test_identities(children,ARRAYSIZE(children)));
     NTSRV_EXE_TEST_ORIGIN_CHECK(!ntsrv_exe_base_service_connect(service,children[0].hProcess,&parent,&pg));
     NTSRV_EXE_TEST_ORIGIN_CHECK(!ntsrv_exe_base_service_connect(service,children[1].hProcess,&caller,&cg));
     EnterCriticalSection(&service->lock);
@@ -131,7 +171,6 @@ int ntsrv_exe_test_parent_resume_origin(void)
     NTSRV_EXE_TEST_ORIGIN_CHECK(!ntsrv_exe_base_service_disconnect(root));
     NTSRV_EXE_TEST_ORIGIN_CHECK(ntsrv_exe_base_service_is_empty(service) && ntsrv_exe_base_service_stop(service));
     CloseHandle(self);
-    for(i=0;i<2;++i){NTSRV_EXE_TEST_ORIGIN_CHECK(TerminateProcess(children[i].hProcess,0));CloseHandle(children[i].hProcess);CloseHandle(children[i].hThread);}
     puts("PASS parent origin: authenticated bind, no premature/foreign resume, native grant, DOS no-op, failed/stale origin");
     return 0;
 #undef NTSRV_EXE_TEST_ORIGIN_CHECK
@@ -153,9 +192,7 @@ int ntsrv_exe_test_management_gui(void)
     ntsrv_exe_base_management_key key={0};
 #define NTSRV_EXE_TEST_GUI_CHECK(x) do {if(!(x)){fprintf(stderr,"FAIL management-gui line %d\n",__LINE__);goto cleanup;}}while(0)
     NTSRV_EXE_TEST_GUI_CHECK(service && GetModuleFileNameW(NULL,image,ARRAYSIZE(image)));
-    swprintf_s(command,ARRAYSIZE(command),L"\"%ls\" --reservation-child",image);
-    NTSRV_EXE_TEST_GUI_CHECK(CreateProcessW(NULL,command,NULL,NULL,FALSE,CREATE_SUSPENDED|CREATE_NO_WINDOW,
-        NULL,NULL,&startup,&carrier));
+    NTSRV_EXE_TEST_GUI_CHECK(ntsrv_exe_test_identities(&carrier,1));
     lstrcpynW(gui_image,image,ARRAYSIZE(gui_image));
     {WCHAR *leaf=wcsrchr(gui_image,L'\\');NTSRV_EXE_TEST_GUI_CHECK(leaf);*leaf=0;
 #ifdef _WIN64
@@ -226,8 +263,6 @@ cleanup:
     if(service && !ntsrv_exe_base_service_stop(service))result=1;
     if(receipt)CloseHandle(receipt);
     if(target.hThread)CloseHandle(target.hThread);if(target.hProcess)CloseHandle(target.hProcess);
-    if(carrier.hProcess){TerminateProcess(carrier.hProcess,ERROR_CANCELLED);WaitForSingleObject(carrier.hProcess,5000);}
-    if(carrier.hThread)CloseHandle(carrier.hThread);if(carrier.hProcess)CloseHandle(carrier.hProcess);
     if(!result)puts("PASS management GUI: observed target has no close action; actual exit owns completion");
     return result;
 #undef NTSRV_EXE_TEST_GUI_CHECK
@@ -240,14 +275,10 @@ int ntsrv_exe_test_shared_worker_residency(void)
     ntsrv_exe_base_service *service=ntsrv_exe_base_service_start();
     ntsrv_exe_base_connection *worker=NULL,*root=NULL;
     ntsrv_exe_base_worker_watch watch={0};
-    PROCESS_INFORMATION child={0};STARTUPINFOW startup={sizeof(startup)};
-    WCHAR image[MAX_PATH],command[MAX_PATH+32];
+    PROCESS_INFORMATION child;
     DWORD generation=0,root_generation=0,index;
 #define NTSRV_EXE_TEST_RETIRE_CHECK(value) do {if(!(value)){fprintf(stderr,"FAIL unbound line %d\n",__LINE__);return 1;}}while(0)
-    NTSRV_EXE_TEST_RETIRE_CHECK(service && GetModuleFileNameW(NULL,image,ARRAYSIZE(image)));
-    swprintf_s(command,ARRAYSIZE(command),L"\"%ls\" --reservation-child",image);
-    NTSRV_EXE_TEST_RETIRE_CHECK(CreateProcessW(NULL,command,NULL,NULL,FALSE,CREATE_SUSPENDED|CREATE_NO_WINDOW,
-        NULL,NULL,&startup,&child));
+    NTSRV_EXE_TEST_RETIRE_CHECK(service && ntsrv_exe_test_identities(&child,1));
     NTSRV_EXE_TEST_RETIRE_CHECK(!ntsrv_exe_base_service_connect(service,child.hProcess,&worker,&generation));
     watch.service=service;watch.kind=NTSRV_EXE_BASE_WORKER_NATIVE;
     watch.process.ProcessHandle=child.hProcess;watch.process.SequenceNumber=generation;
@@ -387,8 +418,7 @@ int ntsrv_exe_test_shared_worker_residency(void)
     NTSRV_EXE_TEST_RETIRE_CHECK(!ntsrv_exe_base_service_disconnect(root));
     NTSRV_EXE_TEST_RETIRE_CHECK(!ntsrv_exe_base_service_disconnect(worker));
     NTSRV_EXE_TEST_RETIRE_CHECK(ntsrv_exe_base_service_is_empty(service) && ntsrv_exe_base_service_stop(service));
-    NTSRV_EXE_TEST_RETIRE_CHECK(TerminateProcess(child.hProcess,0));
-    CloseHandle(child.hThread);CloseHandle(child.hProcess);CloseHandle(watch.shutdown);
+    CloseHandle(watch.shutdown);
     CloseHandle(watch.console_close);
     puts("PASS shared GUI carrier: native/WOW residency, root authority, Console-close, and terminal idle-CUI carrier retirement");
     return 0;
@@ -458,8 +488,7 @@ int ntsrv_exe_test_prepared_native_root_loss(void)
 {
     ntsrv_exe_base_service *service=ntsrv_exe_base_service_start();
     ntsrv_exe_base_connection *root=NULL,*worker=NULL;
-    PROCESS_INFORMATION child={0};STARTUPINFOW startup={sizeof(startup)};
-    WCHAR image[MAX_PATH],command[MAX_PATH+32];
+    PROCESS_INFORMATION child;
     DWORD root_generation=0,worker_generation=0,member=GetCurrentProcessId();
     uint64_t reservation=0;HANDLE shutdown=NULL,cleanup_seen=NULL;
 #define NTSRV_EXE_TEST_PREPARED_CHECK(value) do {if(!(value)){fprintf(stderr,"FAIL prepared root loss line=%d\n",__LINE__);return 1;}}while(0)
@@ -473,10 +502,7 @@ int ntsrv_exe_test_prepared_native_root_loss(void)
     NTSRV_EXE_TEST_PREPARED_CHECK(!ntsrv_exe_base_service_report_console_members(root,member,root_generation,1,&member));
     NTSRV_EXE_TEST_PREPARED_CHECK(!ntsrv_exe_base_service_create_native_reservation(root,member,root_generation,
         COMMON_PROTOCOL_NATIVE_LAUNCH_WIN32_CUI,&reservation));
-    NTSRV_EXE_TEST_PREPARED_CHECK(GetModuleFileNameW(NULL,image,ARRAYSIZE(image)));
-    swprintf_s(command,ARRAYSIZE(command),L"\"%ls\" --reservation-child",image);
-    NTSRV_EXE_TEST_PREPARED_CHECK(CreateProcessW(NULL,command,NULL,NULL,FALSE,CREATE_SUSPENDED|CREATE_NO_WINDOW,
-        NULL,NULL,&startup,&child));
+    NTSRV_EXE_TEST_PREPARED_CHECK(ntsrv_exe_test_identities(&child,1));
     NTSRV_EXE_TEST_PREPARED_CHECK(!ntsrv_exe_base_service_prepare_worker(root,member,root_generation,reservation,child.hProcess));
     NTSRV_EXE_TEST_PREPARED_CHECK(!ntsrv_exe_base_service_request_frontend(root,member,root_generation,root->frontend.capability));
     EnterCriticalSection(&service->lock);
@@ -497,7 +523,6 @@ int ntsrv_exe_test_prepared_native_root_loss(void)
     NTSRV_EXE_TEST_PREPARED_CHECK(WaitForSingleObject(cleanup_seen,5000)==WAIT_OBJECT_0);
     NTSRV_EXE_TEST_PREPARED_CHECK(!ntsrv_exe_base_service_disconnect(worker));
     NTSRV_EXE_TEST_PREPARED_CHECK(!ntsrv_exe_base_service_disconnect(root));
-    CloseHandle(child.hThread);CloseHandle(child.hProcess);
     NTSRV_EXE_TEST_PREPARED_CHECK(ntsrv_exe_base_service_is_empty(service) && ntsrv_exe_base_service_stop(service));
     CloseHandle(cleanup_seen);
     puts("PASS prepared native root loss: claim consumes cancellation, Console-close signaled without worker-close, no adoption");
@@ -530,23 +555,18 @@ int ntsrv_exe_test_io_authority(void)
     ntsrv_exe_base_worker_watch watches[2]={{0},{0}};
     BOOL watched[2]={FALSE,FALSE};
     PROCESS_INFORMATION children[2]={{0},{0}};
-    STARTUPINFOW startup={sizeof(startup)};
     DWORD root_generation=0,generations[2]={0,0},index,request;
     HANDLE endpoint=NULL,release_capability=NULL;
-    WCHAR image[MAX_PATH],command[MAX_PATH+8];
     HANDLE release_thread=NULL,acquire_thread=NULL;
     ntsrv_exe_test_io_transition release={0},acquire={0};
     int result=1;
 #define NTSRV_EXE_TEST_IO_CHECK(value) do { if(!(value)) { fprintf(stderr,"FAIL I/O authority line %d\n",__LINE__);goto cleanup; } } while(0)
-    NTSRV_EXE_TEST_IO_CHECK(service && GetModuleFileNameW(NULL,image,MAX_PATH));
+    NTSRV_EXE_TEST_IO_CHECK(service && ntsrv_exe_test_identities(children,ARRAYSIZE(children)));
     NTSRV_EXE_TEST_IO_CHECK(!ntsrv_exe_base_service_connect(service,GetCurrentProcess(),&root,&root_generation));
     root->frontend.capability=CreateEventW(NULL,TRUE,FALSE,NULL);
     if(ntsrv_exe_service_publish_frontend(&root->frontend))return 1;
     NTSRV_EXE_TEST_IO_CHECK(root->frontend.capability);
     for(index=0;index<2;++index) {
-        swprintf_s(command,ARRAYSIZE(command),L"\"%s\"",image);
-        NTSRV_EXE_TEST_IO_CHECK(CreateProcessW(NULL,command,NULL,NULL,FALSE,CREATE_SUSPENDED|CREATE_NO_WINDOW,
-            NULL,NULL,&startup,&children[index]));
         NTSRV_EXE_TEST_IO_CHECK(!ntsrv_exe_base_service_connect(service,children[index].hProcess,&workers[index],&generations[index]));
         workers[index]->native_worker=TRUE;
         NTSRV_EXE_TEST_IO_CHECK(ntsrv_exe_base_service_worker_io_release_event(workers[index],children[index].dwProcessId,
@@ -702,10 +722,6 @@ cleanup:
     for(index=0;index<2;++index) {
         if(watched[index]){RemoveEntryList(&watches[index].link);ntsrv_exe_service_release_frontend_association(watches[index].frontend_association);watches[index].frontend_association=NULL;}
         if(workers[index])ntsrv_exe_base_service_disconnect(workers[index]);
-        if(children[index].hProcess) {
-            TerminateProcess(children[index].hProcess,0);WaitForSingleObject(children[index].hProcess,5000);
-            CloseHandle(children[index].hThread);CloseHandle(children[index].hProcess);
-        }
     }
     if(root)ntsrv_exe_base_service_disconnect(root);
     if(service && !ntsrv_exe_base_service_stop(service))result=1;
@@ -724,10 +740,8 @@ int ntsrv_exe_test_native_command_distinct_context(void)
     ntsrv_exe_base_service *service=NULL;
     ntsrv_exe_base_connection *root=NULL,*launcher=NULL,*worker=NULL;
     PROCESS_INFORMATION children[2]={{0}};
-    STARTUPINFOW startup={sizeof(startup)};
     ntsrv_exe_frontend_route route={0};
     HANDLE self=NULL,execution=NULL,sender=NULL,delivered_execution=NULL,frontend=NULL;
-    WCHAR image[MAX_PATH],command[MAX_PATH+32];
     common_codec_run16_native_start payload={L"fixture.exe",L"OK",L".",L""};
     VDM_NATIVE view={0},actual={0};
     DWORD root_generation=0,launcher_generation=0,worker_generation=0,request=0,index;
@@ -738,12 +752,7 @@ int ntsrv_exe_test_native_command_distinct_context(void)
     service=ntsrv_exe_base_service_start();
     self=OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION|PROCESS_DUP_HANDLE|SYNCHRONIZE,
         FALSE,GetCurrentProcessId());
-    NTSRV_EXE_TEST_CONTEXT_CHECK(service && self && compare && GetModuleFileNameW(NULL,image,ARRAYSIZE(image)));
-    for(index=0;index<2;++index) {
-        NTSRV_EXE_TEST_CONTEXT_CHECK(swprintf_s(command,ARRAYSIZE(command),L"\"%ls\" --reservation-child",image)>0);
-        NTSRV_EXE_TEST_CONTEXT_CHECK(CreateProcessW(NULL,command,NULL,NULL,FALSE,CREATE_SUSPENDED|CREATE_NO_WINDOW,
-            NULL,NULL,&startup,&children[index]));
-    }
+    NTSRV_EXE_TEST_CONTEXT_CHECK(service && self && compare && ntsrv_exe_test_identities(children,ARRAYSIZE(children)));
     NTSRV_EXE_TEST_CONTEXT_CHECK(!ntsrv_exe_base_service_connect(service,self,&root,&root_generation));
     NTSRV_EXE_TEST_CONTEXT_CHECK(!ntsrv_exe_base_service_connect(service,children[0].hProcess,&launcher,&launcher_generation));
     NTSRV_EXE_TEST_CONTEXT_CHECK(!ntsrv_exe_base_service_connect(service,children[1].hProcess,&worker,&worker_generation));
@@ -809,10 +818,6 @@ done:
     if(root)ntsrv_exe_base_service_disconnect(root);
     if(service)ntsrv_exe_base_service_stop(service);
     if(execution)CloseHandle(execution);if(self)CloseHandle(self);
-    for(index=0;index<2;++index)if(children[index].hProcess) {
-        TerminateProcess(children[index].hProcess,0);WaitForSingleObject(children[index].hProcess,5000);
-        CloseHandle(children[index].hThread);CloseHandle(children[index].hProcess);
-    }
     if(result)puts("PASS native command distinct context: broker-issued root context delivers; foreign locator is rejected");
     return result ? 0 : 1;
 #undef NTSRV_EXE_TEST_CONTEXT_CHECK
@@ -942,14 +947,9 @@ int ntsrv_exe_test_frontend_instances(void)
     HANDLE read=NULL,write=NULL,ready=NULL,pipe=NULL,frontend=NULL,received_ready=NULL;
     ntsrv_exe_frontend_route *routes[2]={0};
     ntsrv_exe_frontend_instance *roots[2]={0};
-    STARTUPINFOW startup={sizeof(startup)};
-    WCHAR image[MAX_PATH],command[MAX_PATH+40];
 #define NTSRV_EXE_TEST_INSTANCE_CHECK(x) do {if(!(x)){fprintf(stderr,"FAIL frontend-instances line %d error %lu\n",__LINE__,GetLastError());goto cleanup;}}while(0)
-    NTSRV_EXE_TEST_INSTANCE_CHECK(service && GetModuleFileNameW(NULL,image,ARRAYSIZE(image)));
+    NTSRV_EXE_TEST_INSTANCE_CHECK(service && ntsrv_exe_test_identities(children,ARRAYSIZE(children)));
     for(i=0;i<3;++i) {
-        swprintf_s(command,ARRAYSIZE(command),L"\"%ls\" --reservation-child",image);
-        NTSRV_EXE_TEST_INSTANCE_CHECK(CreateProcessW(NULL,command,NULL,NULL,FALSE,CREATE_SUSPENDED|CREATE_NO_WINDOW,
-            NULL,NULL,&startup,&children[i]));
         NTSRV_EXE_TEST_INSTANCE_CHECK(!ntsrv_exe_base_service_connect(service,children[i].hProcess,&connections[i],&generations[i]));
     }
     NTSRV_EXE_TEST_INSTANCE_CHECK(!ntsrv_exe_base_service_connect(service,GetCurrentProcess(),&connections[3],&generations[3]));
@@ -1072,8 +1072,6 @@ cleanup:
     }
     for(i=0;i<3;++i) {
         if(watches[i].shutdown)CloseHandle(watches[i].shutdown);if(watches[i].console_close)CloseHandle(watches[i].console_close);
-        if(children[i].hProcess){TerminateProcess(children[i].hProcess,0);WaitForSingleObject(children[i].hProcess,5000);CloseHandle(children[i].hProcess);}
-        if(children[i].hThread)CloseHandle(children[i].hThread);
     }
     if(service && !ntsrv_exe_base_service_stop(service))result=1;
     if(!result)puts("PASS frontend instances: two roots, identity rejection, route/release isolation, scoped close, host rundown and 128 retirements without handle growth");
@@ -1112,12 +1110,24 @@ done:
 
 /* Exact production registry/context/selector/close functions. Worker admission
  * is seeded here; the separate RPC carrier fixture proves real peer admission. */
+/* The order matrix needs a signalled watch, not a new kernel process for
+ * each permutation. Nested host loss still exercises actual process death.
+ * Each watch owns its own duplicate here, never the pool's process handle. */
+static BOOL ntsrv_exe_test_chain_exit(ntsrv_exe_base_worker_watch *watch,HANDLE process,BOOL real_exit)
+{
+    if(real_exit)return TerminateProcess(process,0) && WaitForSingleObject(process,5000)==WAIT_OBJECT_0;
+    HANDLE exited=CreateEventW(NULL,TRUE,TRUE,NULL);
+    if(!exited)return FALSE;
+    EnterCriticalSection(&watch->service->lock);
+    CloseHandle(watch->process.ProcessHandle);
+    watch->process.ProcessHandle=exited;
+    LeaveCriticalSection(&watch->service->lock);
+    return WaitForSingleObject(process,0)==WAIT_TIMEOUT;
+}
+
 int ntsrv_exe_test_frontend_chains(void)
 {
-    /* Children provide distinct process identities and never run guest code.
-     * Reconnect survivors to a fresh service. A terminated worker always
-     * receives a new identity before another scenario can observe it. */
-    PROCESS_INFORMATION children[6]={0};
+    PROCESS_INFORMATION children[6];
     unsigned scenario;
     for(scenario=0;scenario<4;++scenario) {
         ntsrv_exe_base_service *service=ntsrv_exe_base_service_start();
@@ -1128,18 +1138,12 @@ int ntsrv_exe_test_frontend_chains(void)
         common_protocol_frontend_location location={0,1};
         ntsrv_exe_frontend_instance *roots[3]={0};
         HANDLE events[6]={0},contexts[2]={0},selected=NULL;
-        STARTUPINFOW startup={sizeof(startup)};WCHAR image[MAX_PATH],command[MAX_PATH+40];
         unsigned i,first=scenario==1 ? 1 : 0,second=1-first;
         uint64_t upstream;HANDLE host_console=(HANDLE)(ULONG_PTR)0x7fff;
         int result=1;
 #define NTSRV_EXE_TEST_CHAIN_CHECK(x) do {if(!(x)){fprintf(stderr,"FAIL frontend-chains scenario %u line %d error %lu\n",scenario,__LINE__,GetLastError());goto cleanup_chain;}}while(0)
-        NTSRV_EXE_TEST_CHAIN_CHECK(service && GetModuleFileNameW(NULL,image,ARRAYSIZE(image)));
+        NTSRV_EXE_TEST_CHAIN_CHECK(service && ntsrv_exe_test_identities(children,ARRAYSIZE(children)));
         for(i=0;i<6;++i) {
-            if(!children[i].hProcess) {
-                swprintf_s(command,ARRAYSIZE(command),L"\"%ls\" --reservation-child",image);
-                NTSRV_EXE_TEST_CHAIN_CHECK(CreateProcessW(NULL,command,NULL,NULL,FALSE,CREATE_SUSPENDED|CREATE_NO_WINDOW,NULL,NULL,&startup,&children[i]));
-            }
-            NTSRV_EXE_TEST_CHAIN_CHECK(WaitForSingleObject(children[i].hProcess,0)==WAIT_TIMEOUT);
             NTSRV_EXE_TEST_CHAIN_CHECK(!ntsrv_exe_base_service_connect(service,children[i].hProcess,&connections[i],&generations[i]));
         }
         NTSRV_EXE_TEST_CHAIN_CHECK(!ntsrv_exe_base_service_connect(service,GetCurrentProcess(),&connections[6],&generations[6]));
@@ -1228,18 +1232,18 @@ int ntsrv_exe_test_frontend_chains(void)
             NTSRV_EXE_TEST_CHAIN_CHECK(WaitForSingleObject(watches[second+1].console_close,0)==WAIT_TIMEOUT);
             NTSRV_EXE_TEST_CHAIN_CHECK(!ntsrv_exe_service_frontend_open(roots[first]) && ntsrv_exe_service_frontend_open(roots[second]));
             NTSRV_EXE_TEST_CHAIN_CHECK(ntsrv_exe_base_service_unregister_frontend_instance(connections[0],children[0].dwProcessId,generations[0],&keys[first])==ERROR_BUSY);
-            NTSRV_EXE_TEST_CHAIN_CHECK(TerminateProcess(children[first+1].hProcess,0) && WaitForSingleObject(children[first+1].hProcess,5000)==WAIT_OBJECT_0);
+            NTSRV_EXE_TEST_CHAIN_CHECK(ntsrv_exe_test_chain_exit(&watches[first+1],children[first+1].hProcess,scenario==3));
             if(first==0) {
                 NTSRV_EXE_TEST_CHAIN_CHECK(WaitForSingleObject(watches[3].console_close,0)==WAIT_OBJECT_0);
-                NTSRV_EXE_TEST_CHAIN_CHECK(TerminateProcess(children[3].hProcess,0) && WaitForSingleObject(children[3].hProcess,5000)==WAIT_OBJECT_0);
+                NTSRV_EXE_TEST_CHAIN_CHECK(ntsrv_exe_test_chain_exit(&watches[3],children[3].hProcess,scenario==3));
             }
             NTSRV_EXE_TEST_CHAIN_CHECK(!ntsrv_exe_base_service_reconcile_frontends(service));
             NTSRV_EXE_TEST_CHAIN_CHECK(!ntsrv_exe_base_service_unregister_frontend_instance(connections[0],children[0].dwProcessId,generations[0],&keys[first]));roots[first]=NULL;
             NTSRV_EXE_TEST_CHAIN_CHECK(ntsrv_exe_service_frontend_open(roots[second]));
             NTSRV_EXE_TEST_CHAIN_CHECK(!ntsrv_exe_base_service_close_frontend_instance(connections[0],children[0].dwProcessId,generations[0],&keys[second]));
             NTSRV_EXE_TEST_CHAIN_CHECK(WaitForSingleObject(watches[second+1].console_close,0)==WAIT_OBJECT_0);
-            NTSRV_EXE_TEST_CHAIN_CHECK(TerminateProcess(children[second+1].hProcess,0) && WaitForSingleObject(children[second+1].hProcess,5000)==WAIT_OBJECT_0);
-            if(second==0)NTSRV_EXE_TEST_CHAIN_CHECK(TerminateProcess(children[3].hProcess,0) && WaitForSingleObject(children[3].hProcess,5000)==WAIT_OBJECT_0);
+            NTSRV_EXE_TEST_CHAIN_CHECK(ntsrv_exe_test_chain_exit(&watches[second+1],children[second+1].hProcess,scenario==3));
+            if(second==0)NTSRV_EXE_TEST_CHAIN_CHECK(ntsrv_exe_test_chain_exit(&watches[3],children[3].hProcess,scenario==3));
             NTSRV_EXE_TEST_CHAIN_CHECK(!ntsrv_exe_base_service_reconcile_frontends(service));
             NTSRV_EXE_TEST_CHAIN_CHECK(!ntsrv_exe_base_service_unregister_frontend_instance(connections[0],children[0].dwProcessId,generations[0],&keys[second]));roots[second]=NULL;
         }
@@ -1263,17 +1267,6 @@ cleanup_chain:
         }
         for(i=0;i<4;++i){if(watches[i].process.ProcessHandle)CloseHandle(watches[i].process.ProcessHandle);if(watches[i].shutdown)CloseHandle(watches[i].shutdown);if(watches[i].console_close)CloseHandle(watches[i].console_close);}
         if(service && !ntsrv_exe_base_service_stop(service))result=1;
-        for(i=0;i<ARRAYSIZE(children);++i) {
-            PROCESS_INFORMATION *child=&children[i];
-            if(!child->hProcess)continue;
-            if(WaitForSingleObject(child->hProcess,0)!=WAIT_OBJECT_0) {
-                if(!result && scenario<3)continue;
-                TerminateProcess(child->hProcess,0);
-                if(WaitForSingleObject(child->hProcess,5000)!=WAIT_OBJECT_0)result=1;
-            }
-            CloseHandle(child->hProcess);CloseHandle(child->hThread);
-            child->hProcess=NULL;
-        }
         if(result)return result;
 #undef NTSRV_EXE_TEST_CHAIN_CHECK
     }

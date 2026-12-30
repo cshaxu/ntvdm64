@@ -1276,12 +1276,14 @@ const moduleSuites = new Set([
     'xms-startup', 'xms-mapped', 'clipboard-epoch'
 ]);
 
+const workerModules = new Set(fs.readFileSync(path.join(repo, 'test/support/unit/worker-modules.txt'), 'utf8').trim().split(/\r?\n/));
+
 function hostBatches(jobs) {
     const batches = [], open = new Map();
     for (const job of jobs) {
         const {profile,arch} = job;
         const rank = Math.min(...profile.cases.map(item => unitLayer(component(profile,item))));
-        const key = arch + ':' + rank;
+        const key = [arch, rank, productGraph(profile, arch), profile.timeout].join(':');
         let batch = profile.modules && open.get(key);
         if (!batch || batch.count + profile.cases.length > 10) {
             batch = {rank, count:0, members:[], resource:profile.batch ?? job.name};
@@ -1465,16 +1467,20 @@ export function prepareHost({ Suite, OutputRoot, Architecture, BuildRoot, Worker
                 item.unitComponent ?? entireProfile.unitComponent, includesOwner) &&
             (!plan || plan[name].includes(item.name ?? item.image))) : entireProfile.cases;
         if (managed && !cases.length) return [];
-        const profile = {...entireProfile, cases};
-        profile.modules = unit && memory && moduleSuites.has(name);
-        const targets = profile.modules ? cases.map(item => 'unit-' + item.image)
-            : integration && profile.integrationTarget ? [profile.integrationTarget]
-            : cases.length === entireProfile.cases.length ? [profile.target ?? name]
-            : cases.map(item => item.image + (plan || profile.worker ? '.exe' : ''));
-        const arches = plan ? ['x86'] : Architecture ? [Architecture] : profile.arches ?? ['x86'];
-        return arches.map(arch => ({name, profile, targets: profile.binding && arch === 'x86' ? [name + '.exe'] : targets,
-            arch, separate: arches.length > 1,
-            frozen: hashes(profile.before?.(arch) ?? [], beforeBuild)}));
+        const arches = plan ? ['x86'] : Architecture ? [Architecture] : entireProfile.arches ?? ['x86'];
+        return arches.map(arch => {
+            const graph = productGraph(entireProfile, arch);
+            const modules = unit && memory && (graph === 'worker' && arch === 'x86'
+                ? cases.every(item => workerModules.has(item.image)) : moduleSuites.has(name));
+            const profile = {...entireProfile, cases, modules};
+            const targets = modules ? cases.map(item => 'unit-' + item.image)
+                : profile.binding && arch === 'x86' ? [name + '.exe']
+                : integration && profile.integrationTarget ? [profile.integrationTarget]
+                : cases.length === entireProfile.cases.length ? [profile.target ?? name]
+                : cases.map(item => item.image + (plan || profile.worker ? '.exe' : ''));
+            return {name, profile, targets, arch, separate: arches.length > 1,
+                frozen: hashes(profile.before?.(arch) ?? [], beforeBuild)};
+        });
     });
     if (managed) {
         timings.selectedCases = selections.flatMap(({name, profile, arch}) => profile.cases.map(item => ({
@@ -1541,14 +1547,16 @@ export function prepareHost({ Suite, OutputRoot, Architecture, BuildRoot, Worker
             await runCaseLanes(hostBatches(jobs), batch => schedule && batch.resource, [], async ({members}) => {
                 let results;
                 if (members[0].profile.modules) {
-                    const dir = path.join(repo, 'build/.ninja/fixtures-' + members[0].arch);
+                    const {profile, arch} = members[0];
+                    const dir = path.join(repo, productGraph(profile, arch) === 'worker'
+                        ? unitProductRoot(arch) + '/worker' : 'build/.ninja/fixtures-' + arch);
                     const items = members.flatMap(run => run.profile.cases);
                     const commands = items.map(item => {
                         assert(!item.args && !item.exit && !item.map && !item.localTemp && !item.copy);
                         return {name:item.image, module:'ctest-' + item.image + '.dll',
                             command:[path.join(dir,item.image + '.exe')]};
                     });
-                    const output = await runModuleBatch(dir, commands, {env,cwd,timeout:10000});
+                    const output = await runModuleBatch(dir, commands, {env,cwd,timeout:profile.timeout ?? 10000});
                     results = new Map(items.map((item,index) => [item,output[index]]));
                     saved += items.length - 1;
                 }

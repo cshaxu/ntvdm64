@@ -114,6 +114,14 @@ endfunction()
 set(protocol "${NTVDM_REPO}/src/common/protocol")
 worker_resource("obj/version.res" "${protocol}/version.rc" "/nologo" "${protocol}/version_interface.h")
 
+# Reuse only process-independent worker test objects in the module runner.
+set(module_list "${NTVDM_REPO}/test/support/unit/worker-modules.txt")
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${module_list}")
+file(STRINGS "${module_list}" worker_modules)
+add_executable(ctest-batch EXCLUDE_FROM_ALL "${NTVDM_REPO}/test/support/unit/ctest_batch.c")
+target_compile_options(ctest-batch PRIVATE /MT /O2 /W4 /WX)
+target_link_options(ctest-batch PRIVATE ${NTVDM_X86_HOST_MANIFEST})
+
 function(worker_link output before after)
   cmake_parse_arguments(PARSE_ARGV 3 link "TIB_CHECK;NO_LINK_INPUTS" "" "INPUTS;DEPENDS")
   if("common-root.lib" IN_LIST link_INPUTS AND NOT after MATCHES "pathcch[.]lib")
@@ -171,6 +179,18 @@ function(worker_link output before after)
   add_custom_target(${target} DEPENDS "${CMAKE_BINARY_DIR}/${output}")
   set_property(TARGET ${target} PROPERTY WORKER_LINK_INPUTS "${link_INPUTS}")
   set_property(TARGET ${target} PROPERTY WORKER_LINK_DEPENDS "${link_DEPENDS}")
+  get_filename_component(stem "${output}" NAME_WE)
+  if(stem IN_LIST worker_modules AND output STREQUAL "${stem}.exe")
+    if(varies OR check)
+      message(FATAL_ERROR "CPU replay and special link checks require a standalone program: ${output}")
+    endif()
+    string(REPLACE "${output}" "ctest-${stem}.dll" module_flags "${before}")
+    separate_arguments(module_flags NATIVE_COMMAND "${module_flags}")
+    add_custom_command(OUTPUT "ctest-${stem}.dll"
+      COMMAND "${CMAKE_LINKER}" ${module_flags} /DLL /EXPORT:ctest_void=main ${inputs} ${suffix}
+      DEPENDS ${dependencies} source-manifest VERBATIM)
+    add_custom_target(unit-${stem} DEPENDS ctest-batch "ctest-${stem}.dll")
+  endif()
 endfunction()
 
 function(worker_group name)

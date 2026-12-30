@@ -73,7 +73,7 @@ const profiles = {
                 image: 'bin/wow_' + name, name, marker: new RegExp('^PASS wow_' + name + '$', 'm')
             })),
             { image: 'bin/wow_edit_call_fixture', name: 'edit-call', marker: /^PASS legacy & reentrant destroy$/m },
-            { image: 'bin/wow_button_focus_service_probe', name: 'button-focus', env: { ...process.env, MVDM_OBSERVER_PRIVATE_DESKTOP: '1' },
+            { image: 'bin/wow_button_focus_service_probe', name: 'button-focus', separateProcess: true, unitTarget: 'button-focus-research', env: { ...process.env, MVDM_OBSERVER_PRIVATE_DESKTOP: '1' },
                 markers: [/^private_desktop=1$/m, /^button_focus_service failures=0$/m] }
         ]
     },
@@ -285,11 +285,11 @@ const profiles = {
             ...['wow_callback_abort_fixture', 'wow_original_callback_frame_fixture',
                 'wow_public_callback_rejection_fixture'].map(stem => 'test/mvdm-host/wow32/' + stem + '.c')],
         cases: [
-            { image: 'extension-extension', name: 'extension', args: ['--verify'], testKind: 'unit',
+            { image: 'extension-extension', name: 'extension', testKind: 'unit',
                 marker: /WOW_NATIVE_EXTENSION_BOUNDARY errors=0 .*unwind=1 reject=1 result_error=1 native_loader=1 tid32_native_sync=1 mm_private_exports=11/ },
-            { image: 'extension-mm-body', name: 'mm-body', args: ['--verify'], testKind: 'unit',
+            { image: 'extension-mm-body', name: 'mm-body', testKind: 'unit',
                 marker: /WOW_ORIGINAL_MM_EXTENSION errors=0 actual_body=1 five_args=1 directory_order=1 zero_target=1 exception=1 tid32_through_original=1/ },
-            { image: 'extension-rejection', name: 'rejection', args: ['--verify'],
+            { image: 'extension-rejection', name: 'rejection',
                 component: 'mvdm-host', testKind: 'unit', unitTarget: 'wow-extension-rejection',
                 marker: /WOW_PUBLIC_CALLBACK_REJECTION errors=0 .*invalid_size_untouched=1 no_guest_entry=1/ },
             { image: 'extension-original-frame', name: 'frame-and-abort', args: ['--verify-all'],
@@ -395,7 +395,7 @@ const profiles = {
                 name: native ? 'idle-native' : 'idle-logic', args: native ? [] : ['--logic-only'],
                 marker: new RegExp('^WOW_IDLE_REGISTRATION errors=0 task_cleanup=1 async_retire=1 native=' + Number(native) + '$', 'm')
             })),
-            { image: 'creation-common-dialog', component: 'compat', unitTarget: 'wow-creation-common-dialog',
+            { image: 'creation-common-dialog', separateProcess: true, component: 'compat', unitTarget: 'wow-creation-common-dialog',
                 marker: /^WOW_COMMDLG_EXIT_GUARD errors=0 nested=1 exception=1 denied=3 fatal_edges=3 destruction_paths=2$/m },
             { image: 'creation-menu', component: 'compat', unitTarget: 'wow-creation-menu',
                 marker: /^WOW_CREATION_MENU errors=0 loads=5 unlocks=3 frees=4$/m }
@@ -906,13 +906,13 @@ async function runProfile(name, profile, destination, frozen, timings, ObjectPat
             if (item.check) faults.push(item.check.name);
             return {input: [item.image, ...args].join(' '), fault: faults.join(' | ')};
         }
-        const {batch} = timings;
-        if (batch && !batch.results.has(arch)) {
+        const batch = timings.batch?.get(arch);
+        if (batch && !batch.results) {
             const runner = path.join(cache, 'ctest-batch.exe');
             if (arch === 'x86') verifyHostManifest(fs.readFileSync(runner), runner);
             const before = snapshot([...batch.generated].map(file => path.join(cache, file)));
             const items = batch.items.map(item => ({
-                name: item.image, module: 'ctest-' + item.image + '.dll',
+                name: moduleKey(item), module: 'ctest-' + path.basename(item.image) + '.dll',
                 command: [path.join(cache, item.image + '.exe'), ...(item.args ?? [])]
             }));
             const results = await runModuleBatch(cache, items, {
@@ -920,19 +920,22 @@ async function runProfile(name, profile, destination, frozen, timings, ObjectPat
             });
             for (const [file, hash] of Object.entries(before))
                 assert.equal(hashFile(file), hash, 'Fixture input changed: ' + file);
-            batch.results.set(arch, new Map(items.map((item, index) => [item.name, results[index]])));
+            batch.results = new Map(items.map((item, index) => [item.name, results[index]]));
+            assert.equal(batch.results.size, items.length, 'Duplicate module in ' + name);
             ++timings.processes;
         }
         for (const verify of profile.executions?.(profile.cases) ?? profile.cases) {
             const label = dual ? arch : verify.name ?? verify.image;
             const stdout = path.join(out, label + '.txt');
             const stderr = profile.inOutput || verify.markerOnStderr ? path.join(out, label + '.err') : undefined;
-            const builtImage = path.join(cache, batch ? 'ctest-' + verify.image + '.dll' : verify.image + '.exe');
+            const moduleResult = batch && !verify.separateProcess && batch.results.get(moduleKey(verify));
+            if (batch && !verify.separateProcess) assert(moduleResult, 'Missing module result: ' + verify.image);
+            const builtImage = path.join(cache, moduleResult ? 'ctest-' + path.basename(verify.image) + '.dll' : verify.image + '.exe');
             const image = !timings.unit && verify.copyAs ? path.join(out, verify.copyAs) : builtImage;
             if (image !== builtImage) fs.copyFileSync(builtImage, image, fs.constants.COPYFILE_EXCL);
             if (!profile.matrix || !Object.hasOwn(frozenGenerated, image)) {
                 const bytes = (arch === 'x86' || verify.requireX86 || profile.evidence) && fs.readFileSync(image);
-                if (arch === 'x86' && !batch) verifyHostManifest(bytes, image);
+                if (arch === 'x86' && !moduleResult) verifyHostManifest(bytes, image);
                 if (verify.requireX86) {
                     assert.equal(bytes.readUInt16LE(bytes.readUInt32LE(60) + 4), 0x14c, 'Expected a Win32 x86 fixture');
                 }
@@ -949,7 +952,7 @@ async function runProfile(name, profile, destination, frozen, timings, ObjectPat
             const capture = timings.evidence ? {} : undefined;
             if (profile.evidence && capture) record(path.join(out, label + '.streams'), capture);
             if (timings.memory) timings.evidence.pending = {image, args, arch, capture};
-            const result = batch ? batch.results.get(arch).get(verify.image) : await runOwned(image, args, {
+            const result = moduleResult || await runOwned(image, args, {
                 onSpawn: timings.memory && (pid => { timings.evidence.pending.pid = pid; }),
                 cwd: profile.inOutput ? (workspace ? out : timings.cwd) : repo,
                 env: verify.env ?? profile.environment?.(out, verify) ?? timings.env,
@@ -957,12 +960,12 @@ async function runProfile(name, profile, destination, frozen, timings, ObjectPat
                 timeout: verify.timeout ?? profile.timeout
             });
             const expectedExit = verify.expectedExit ?? 0;
-            if (batch) Object.assign(capture, {stdout: result.stdout, stderr: ''});
+            if (moduleResult) Object.assign(capture, {stdout: result.stdout, stderr: ''});
             else ++timings.processes;
             const receipt = { profile: name, case: verify.name ?? verify.image, architecture: arch,
                 ...contract(verify, args),
                 component: verify.component ?? profile.component,
-                pid: result.pid, elapsedMs: batch ? result.elapsedMs : duration(start), exit: result.exit, expectedExit, passed: false };
+                pid: result.pid, elapsedMs: moduleResult ? result.elapsedMs : duration(start), exit: result.exit, expectedExit, passed: false };
             timings.cases.push(receipt);
             if (profile.evidence) record(path.join(out, label + '.process.json'), { image, args, timeout: verify.timeout ?? profile.timeout, ...result });
             if (!timings.memory && (verify.recordExit || (profile.evidence && !timings.evidence))) fs.writeFileSync(path.join(out, label + '.exit'), String(result.exit) + '\n');
@@ -1026,7 +1029,13 @@ function userDeclarations(cache, out, evidence) {
 }
 
 // Isolated, synchronous fixture entry points only. Each DLL gets a fresh load.
+const moduleKey = item => item.image + '/' + (item.name ?? '');
 const moduleProfiles = new Set([
+    'wow-generic-helper-unit', 'wow-generic-thunk-unit', 'wow-creation', 'wow-extension-contracts',
+    'original-dde-data-boundary', 'original-user-capture-boundary', 'edit-storage-unit',
+    'dialog-creation-entry-unit', 'native-control-units', 'control-fnid-boundary',
+    'wow-def-window-bits-unit', 'original-default-messages-unit',
+    'redirector-async', 'wow-session-contracts', 'wow-reverse-construction',
     'wow-resource-calls', 'wow-cursor-resource-route', 'wow-gdi-alias', 'wow-accelerator',
     'wow-controlled-boundaries', 'native-input-geometry', 'wow-output-contracts',
     'wow-dib-contracts', 'wow-provider-contracts', 'wow-font-contracts', 'wow-metafile-host',
@@ -1097,15 +1106,22 @@ export function prepareNative({ Suite, OutputRoot, Architecture, Only, plan, mem
             : unitLayer(profile.component);
         let batch;
         if (Suite === 'audited-units' && memory && moduleProfiles.has(name)) {
-            const key = [layer, !!profile.inOutput, ...(profile.architectures ?? ['x86'])].join(':');
-            if (!batches.has(key)) batches.set(key, {items: [], results: new Map(), generated: new Set()});
+            if (name === 'wow-extension-contracts') profile.generatedInputs = ['build.ninja', 'ctest-extension-original-frame.dll.map'];
+            const key = [buildGraph(profile), layer, !!profile.inOutput].join(':');
+            if (!batches.has(key)) batches.set(key, new Map());
             batch = batches.get(key);
-            for (const file of profile.generatedInputs ?? []) batch.generated.add(file);
-            batch.items.push(...(profile.executions?.(profile.cases) ?? profile.cases));
-            batch.timeout = Math.min(batch.timeout ?? 30000, profile.timeout ?? 30000);
+            // A private desktop or expected stderr needs its own process.
+            const items = (profile.executions?.(profile.cases) ?? profile.cases).filter(item => !item.separateProcess);
+            for (const arch of profile.architectures ?? ['x86']) {
+                if (!batch.has(arch)) batch.set(arch, {items: [], generated: new Set(), timeout: 30000});
+                const group = batch.get(arch);
+                for (const file of profile.generatedInputs ?? []) group.generated.add(file);
+                group.items.push(...items);
+                group.timeout = Math.min(group.timeout, profile.timeout ?? 30000);
+            }
         }
         runs.set(name, {profile, frozen: prebuildInputs(profile), layer, batch});
-        const buildTargets = batch ? [...new Set(profile.cases.map(item => 'unit-' + item.image))]
+        const buildTargets = batch ? [...new Set(profile.cases.map(item => item.separateProcess ? item.unitTarget : 'unit-' + path.basename(item.image)))]
             : managed && !integration && profile.cases.length < profiles[name].cases.length
             ? profile.cases.map(item => item.unitTarget ?? item.image)
             : profile.targets ?? [profile.target ?? name];

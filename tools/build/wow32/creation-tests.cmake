@@ -42,6 +42,11 @@ foreach(kind IN ITEMS hook menu idle common-dialog)
     COMMAND "${CMAKE_LINKER}" /nologo ${NTVDM_X86_HOST_MANIFEST} /machine:x86 /OPT:REF "/out:${output}" "/map:${output}.map"
       ${inputs} kernel32.lib user32.lib comctl32.lib legacy_stdio_definitions.lib
     DEPENDS ${providers} ${inputs} COMMAND_EXPAND_LISTS VERBATIM)
+  set(entry void)
+  if(kind STREQUAL "idle")
+    set(entry main)
+  endif()
+  unit_module(creation-${kind} ${entry} "${providers}" "${inputs}" kernel32.lib user32.lib comctl32.lib legacy_stdio_definitions.lib)
   add_custom_target(wow-creation-${kind} DEPENDS "${output}")
   list(APPEND creation_outputs "${output}")
 endforeach()

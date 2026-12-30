@@ -7,6 +7,7 @@ function(wow_generic_unit name input flags)
   add_custom_command(OUTPUT "${output}"
     COMMAND "${CMAKE_C_COMPILER}" /nologo /MT "/Fe${output}" ${objects} /link ${NTVDM_X86_HOST_MANIFEST} /OPT:REF kernel32.lib legacy_stdio_definitions.lib
     DEPENDS ${providers} ${objects} COMMAND_EXPAND_LISTS VERBATIM)
+  unit_module(${name} void "${providers}" "${objects}" kernel32.lib legacy_stdio_definitions.lib)
   add_custom_target(${name} DEPENDS "${output}")
 endfunction()
 
