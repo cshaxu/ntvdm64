@@ -1,3 +1,4 @@
+import { runGatePlan } from '../gate-budget.mjs';
 import { executeUnit, runModuleBatch } from './module-batch.mjs';
 import { checkedPath } from '../output-path.mjs';
 import { CoffObject } from '../ccpu-link-image.mjs';
@@ -54,13 +55,15 @@ const profiles = {
     'original-dde-data-boundary':
         controlUnit('non-mvdm', 'wow_original_dde_free_fixture', /WOW_ORIGINAL_DDE_FREE_OK/),
     'original-user-capture-boundary':
-        controlUnit('non-mvdm', 'wow_user_capture_fixture', /WOW_USER_CAPTURE errors=0 native_conversion=1 concurrent=1/),
+        {...controlUnit('non-mvdm', 'wow_user_capture_fixture', /WOW_USER_CAPTURE errors=0 native_conversion=1 concurrent=1/), platform: true},
     'edit-storage-unit':
         controlUnit('compat', 'wow_edit_storage_fixture', /WOW_EDIT_STORAGE failures=0/),
     'dialog-creation-entry-unit':
         controlUnit('compat', 'wow_dialog_creation_entry_fixture', /dialog-creation-entry failures=0/),
     'dialog-keyboard-boundary':
-        controlUnit('compat', 'wow_dialog_keyboard_entry_fixture', /dialog-keyboard-entry failures=0/, /^private_desktop=1$/m),
+        {...controlUnit('compat', 'wow_dialog_keyboard_entry_fixture', /dialog-keyboard-entry failures=0/, /^private_desktop=1$/m), platform: true},
+    'dialog-dispatch-unit':
+        controlUnit('compat', 'wow_dialog_dispatch_fixture', /PASS wow_dialog_dispatch_fixture/),
     'native-control-units': {
         component: 'compat', cache: 'msvc-x86-release/call-boundaries-native',
         targets: ['original-getset-boundary', 'native-control-boundary', 'original-string-boundaries',
@@ -70,15 +73,16 @@ const profiles = {
             ...['dialog_getset_fixture', 'native_controls_fixture', 'control_string_fixture',
                 'text_measure_failure_fixture', 'mnemonic_drawing_fixture', 'control_draw_state_fixture',
                 'dialog_native_owner_probe'].map(name => ({
+                platform: ['dialog_getset_fixture', 'native_controls_fixture', 'control_string_fixture', 'text_measure_failure_fixture'].includes(name),
                 image: 'bin/wow_' + name, name, marker: new RegExp('^PASS wow_' + name + '$', 'm')
             })),
             { image: 'bin/wow_edit_call_fixture', name: 'edit-call', marker: /^PASS legacy & reentrant destroy$/m },
-            { image: 'bin/wow_button_focus_service_probe', name: 'button-focus',
+            { image: 'bin/wow_button_focus_service_probe', name: 'button-focus', platform: true,
                 markers: [/^private_desktop=1$/m, /^button_focus_service failures=0$/m] }
         ]
     },
     'control-fnid-boundary':
-        controlUnit('wow32-dll', 'wow_control_fnid_fixture', /WOW_CONTROL_CLASS errors=0 native_atoms=1/),
+        {...controlUnit('wow32-dll', 'wow_control_fnid_fixture', /WOW_CONTROL_CLASS errors=0 native_atoms=1/), platform: true},
     'crt-runtime-unit': {
         target: 'lib-win32-test-crt-compat-contracts', audit: verifyCrtCompat, inOutput: true,
         component: 'lib-win32', cache: 'msvc-x86-release/wow32',
@@ -265,7 +269,7 @@ const profiles = {
     },
     'wow-native-query': {
         component: 'mvdm-host',
-        target: 'wow-native-references', cache: 'msvc-x86-release/wow32', evidence: true, inOutput: true, timeout: 30000,
+        platform: true, target: 'wow-native-references', cache: 'msvc-x86-release/wow32', evidence: true, inOutput: true, timeout: 30000,
         frozenInputs: [observation + 'wow_native_query_contract.c'],
         generatedInputs: ['native-query-objects.txt'],
         cases: [{ image: 'native-query', requireX86: true,
@@ -273,7 +277,7 @@ const profiles = {
     },
     'wow-native-queue-order': {
         component: 'non-mvdm',
-        target: 'wow-native-references', cache: 'msvc-x86-release/wow32', evidence: true, inOutput: true, timeout: 30000,
+        platform: true, target: 'wow-native-references', cache: 'msvc-x86-release/wow32', evidence: true, inOutput: true, timeout: 30000,
         frozenInputs: [observation + 'wow_native_queue_order_reference.c'],
         cases: [{ image: 'native-queue', name: 'body', requireX86: true, markers: [
             ...[0, 1].flatMap(wide => [0, 1].map(producer => new RegExp('^NATIVE_QUEUE_REFERENCE wide=' + wide +
@@ -733,7 +737,7 @@ const profiles = {
         cases: [
             { image: 'wow-common-dialog-boundary', name: 'body',
                 marker: /COMMON_DIALOG_BOUNDARIES errors=0 leaves=7 scenarios=42 guest_proof=0/i },
-            { image: 'wow-common-dialog-reference', name: 'native-reference',
+            { image: 'wow-common-dialog-reference', name: 'native-reference', platform: true,
                 marker: /NATIVE_COMMDLG_REFERENCE_RESULT errors=0 modes=2/i }
         ],
         frozenInputs: ['src/compat/wow/native_return_interface.h', 'src/compat/wow/commdlg.c', 'test/compat/wow/common_dialog_calls_fixture.c',
@@ -1065,7 +1069,7 @@ const moduleProfiles = new Set([
     'wow-common-dialog', 'wow-registry-provider',
     'wow-generic-helper-unit', 'wow-generic-thunk-unit', 'wow-creation', 'wow-extension-contracts',
     'original-dde-data-boundary', 'original-user-capture-boundary', 'edit-storage-unit',
-    'dialog-creation-entry-unit', 'native-control-units', 'control-fnid-boundary',
+    'dialog-creation-entry-unit', 'dialog-dispatch-unit', 'native-control-units', 'control-fnid-boundary',
     'wow-def-window-bits-unit', 'original-default-messages-unit',
     'redirector-async', 'wow-session-contracts', 'wow-reverse-construction',
     'wow-resource-calls', 'wow-cursor-resource-route', 'wow-gdi-alias', 'wow-accelerator',
@@ -1076,8 +1080,9 @@ const moduleProfiles = new Set([
     'wow-hard-error-decoder', 'wow-return-unwind', 'wow-parameter-map'
 ]);
 
-export function prepareNative({ OutputRoot: output, plan, cwd }) {
-    const selected = registerUnits(profiles, plan, includesOwner);
+export function prepareNative({ OutputRoot: output, plan, cwd, platform = false }) {
+    const selected = registerUnits(profiles, plan, includesOwner, (item, profile) =>
+        buildTestInputs || Boolean(item.platform ?? profile.platform) === platform);
     const frozenInputs = new Map();
     function prebuildInputs(profile) {
         if (!profile.evidence) return {};
@@ -1139,7 +1144,7 @@ export function prepareNative({ OutputRoot: output, plan, cwd }) {
                 component: item.component ?? profile.component})));
         }
     }
-    assert(plan || selectedCases.length, 'No audited native units were selected');
+    assert(platform || plan || selectedCases.length, 'No audited native units were selected');
     timings.selectedCases = selectedCases;
     // One x86 worker graph, one keep-going build. Each negative target
     // must still match its own compiler failure exactly once.
@@ -1201,4 +1206,12 @@ export function prepareNative({ OutputRoot: output, plan, cwd }) {
             assert.equal(hashFile(file), hash, 'Fixture input changed: ' + file);
         planCases(timings.selectedCases.filter(row => !timings.shared?.includes(row)))(timings.cases);
     }
+}
+
+// Native operating-system reference checks run while qualifying built inputs.
+if (import.meta.main) {
+    assert(process.env.NTVDM_SUITE_DESKTOP && !buildTestInputs);
+    const job = prepareNative({OutputRoot: process.argv[2], cwd: repo, platform: true});
+    await runGatePlan([{id: 'native-reference', tier: 'L0', group: true, run: job.execute}], 1);
+    console.log(JSON.stringify(job.timings.selectedCases));
 }

@@ -16,7 +16,7 @@ export function unitIdentities(cases) {
 
 // One selection contract for both native catalogs. Preserve declaration order
 // on the primary CPU and the primary plan's order on replay.
-export function registerUnits(profiles, plan, include) {
+export function registerUnits(profiles, plan, include, matches = () => true) {
     const entries = [];
     for (const name of Object.keys(plan || profiles)) {
         if (!Object.hasOwn(profiles, name)) continue;
@@ -27,9 +27,9 @@ export function registerUnits(profiles, plan, include) {
             assert(!item.source?.startsWith('test/integration/'), 'Integration fixture in unit selection: ' + item.source);
             const owner = item.component ?? profile.component;
             assert(owner, 'Missing unit owner: ' + name);
-            return include(owner) && (!plan || plan[name].includes(item.name ?? item.image));
+            return include(owner) && matches(item, profile) && (!plan || plan[name].includes(item.name ?? item.image));
         });
-        if (!cases.length && (plan || profile.cases.length || !include(profile.component))) continue;
+        if (!cases.length && (plan || !matches({}, profile) || profile.cases.length || !include(profile.component))) continue;
         const architectures = plan ? ['x86'] : profile.architectures ?? ['x86'];
         entries.push([name, {...profile, cases, architectures}]);
     }

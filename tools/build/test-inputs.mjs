@@ -51,6 +51,14 @@ await withScratchDirectory('test-inputs', async out => {
     const groups = schedule.only('unit-tests') ? {x64:[]} : fixturePlan(schedule, manifest);
     groups.x64.push('suite-desktop');
     for (const [arch,targets] of Object.entries(groups)) await graph(arch,'fixtures',targets);
+    if (wants('unit-tests')) {
+        const capture = {}, start = performance.now();
+        const result = await runOwned(path.join(repo,'build/.ninja/fixtures-x64/suite-desktop.exe'),
+            [process.execPath, 'test/support/unit/verify-native-contracts.mjs', out], {capture, timeout:120000});
+        assert.equal(result.exit, 0, 'Native reference failed: ' + capture.stdout + capture.stderr);
+        const references = JSON.parse(capture.stdout.split('\n').find(line => line.startsWith('[')));
+        console.log(JSON.stringify({nativeReferenceMs: Math.round(performance.now() - start), references}));
+    }
     if (wants('unit-tests') && includesOwner('addon')) {
         await run('addon', 'addon/verify-units');
         const capture = {};

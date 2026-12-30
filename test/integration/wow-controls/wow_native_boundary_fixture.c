@@ -23,6 +23,11 @@ static UINT allocations,frees,bindings;
 static BOOL deny;
 static HWND wow_user_window_public_guest_handle(HWND w){return published=w;}
 static HMENU compat_wow_class_menu(HINSTANCE h,LPCSTR name){return CreateMenu();}
+#ifdef MOCK_DIALOG
+static HWND create_dialog(BOOL, HINSTANCE, LPCDLGTEMPLATEW, HWND, DLGPROC, LPARAM);
+#define CreateDialogIndirectParamA(...) create_dialog(TRUE,__VA_ARGS__)
+#define CreateDialogIndirectParamW(...) create_dialog(FALSE,__VA_ARGS__)
+#endif
 #include "dialog.inc"
 WORD WINAPI W32GlobalAlloc16(UINT flags,DWORD size)
 {
@@ -43,6 +48,31 @@ static INT_PTR CALLBACK dlg(HWND w,UINT m,WPARAM wp,LPARAM lp)
     if(lp==MODAL){CHECK(!task.exclusive_held);CHECK(EndDialog(w,123));}
     return FALSE;
 }
+#ifdef MOCK_DIALOG
+static HWND result;
+static BOOL expected_ansi;
+static HWND create_dialog(BOOL ansi, HINSTANCE module, LPCDLGTEMPLATEW d, HWND parent, DLGPROC proc, LPARAM arg)
+{
+    CHECK(ansi==expected_ansi && task.exclusive_held && compat_wow_creating);
+    CHECK(module==compat_wow_creating->module && compat_wow_creating->local && !compat_wow_creating->modal);
+    CHECK(d->cdit==2 && parent==(HWND)&task && proc==dlg && arg==123);
+    return result;
+}
+static void wow_dialog_dispatch_fixture(void)
+{
+    struct { DLGTEMPLATE d; WORD menu; } input={0};
+    input.d.style=DS_LOCALEDIT;
+    input.d.cdit=2;
+    for(int i=0;i<4;i++) {
+        expected_ansi=i&1;
+        result=(i&2)?(HWND)&input:NULL;
+        published=NULL;
+        CHECK(compat_wow_user_create_dialog((HINSTANCE)&task,&input.d,sizeof(input),(HWND)&task,
+            (WNDPROC)dlg,123,expected_ansi?SCDLG_ANSI:0)==result);
+        CHECK(published==result && !compat_wow_creating && task.exclusive_held);
+    }
+}
+#endif
 static HWND dialog(BOOL local,UINT flags,int mode)
 {
     DWORD data[80]={0};
