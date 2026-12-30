@@ -156,14 +156,16 @@ static DWORD WINAPI exercise(void *desktop)
     fprintf(stderr,"WOW_INPUT_LIFETIME errors=%u private_native=1 idempotent=1 external_reference=1 origin_exit=1 rejoin=1 middle_exit=1 last_exit=1 live=%ld\n",errors,attaches-detaches-(fail_native?1:0));
     return errors != 0;
 }
-int __cdecl main(int argc, char **argv)
+static int exercise_desktop(const char *mode)
 {
     WCHAR name[80];
     HDESK desktop;
     HANDLE thread;
     DWORD code;
-    fail_native = argc == 2 && !strcmp(argv[1],"--native-failure");
-    wsprintfW(name,L"WowInputLifetime-%lu",GetCurrentProcessId());
+    attaches = detaches = 0;
+    errors = 0;
+    fail_native = !strcmp(mode,"--native-failure");
+    wsprintfW(name,L"WowInputLifetime-%lu-%d",GetCurrentProcessId(),fail_native);
     /* Never activate the desktop or send input to another application. */
     desktop = CreateDesktopW(name,NULL,NULL,0,GENERIC_ALL,NULL);
     fprintf(stderr,"INPUT_SCOPE owned_threads=1 private_desktop=1 send_input=0 hidden_windows=1\n");
@@ -173,4 +175,20 @@ int __cdecl main(int argc, char **argv)
     if (!GetExitCodeThread(thread,&code)) return 98;
     CloseHandle(thread); CHECK(CloseDesktop(desktop));
     return code || errors;
+}
+
+int __cdecl main(int argc, char **argv)
+{
+    LARGE_INTEGER start,end,frequency;
+    int i;
+    if(argc<2 || !QueryPerformanceFrequency(&frequency))return 2;
+    for(i=1;i<argc;++i){
+        int result;
+        QueryPerformanceCounter(&start);
+        result=exercise_desktop(argv[i]);
+        if(result)return result;
+        QueryPerformanceCounter(&end);
+        fprintf(stderr,"VECTOR %s us=%lld\n",argv[i],(end.QuadPart-start.QuadPart)*1000000/frequency.QuadPart);
+    }
+    return 0;
 }

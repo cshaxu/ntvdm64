@@ -327,6 +327,6 @@ int main(void)
     sas_term();
     (void)session_thread_unbind(&owner);
     (void)ntvdm_exe_session_dispose_with_reason(&owner,NULL,NULL);
-    fprintf(stderr, "CCPU_STACK_PROFILE cases=%d failures=%d\n", mvdm_host_ccpu386_test_cases, mvdm_host_ccpu386_test_failures);
+    fprintf(stdout, "CCPU_STACK_PROFILE cases=%d failures=%d\n", mvdm_host_ccpu386_test_cases, mvdm_host_ccpu386_test_failures);
     return mvdm_host_ccpu386_test_failures ? 1 : 0;
 }

@@ -57,9 +57,9 @@ static DWORD WINAPI ntvdm_exe_test_natural_exit(void *context)
     ntvdm_worker_lifecycle_authorize_exit(); /* Original terminate -> host close. */
     return ntvdm_exe_worker_lifecycle_exit_result(131);
 }
-int main(int argc,char **argv)
+static int ntvdm_exe_test_lifecycle_case(const char *name)
 {
-    if(argc==2 && !strcmp(argv[1],"--input-terminal")) {
+    if(!strcmp(name,"--input-terminal")) {
         SetLastError(ERROR_PIPE_NOT_CONNECTED);
         CHECK(!ntvdm_worker_lifecycle_input_terminal());
         CHECK(GetLastError()==ERROR_PIPE_NOT_CONNECTED);
@@ -76,7 +76,7 @@ int main(int argc,char **argv)
         puts("PASS input failure remains ordinary until authenticated service death");
         return 0;
     }
-    if (argc==2 && !strcmp(argv[1],"--console-exit-request")) {
+    if (!strcmp(name,"--console-exit-request")) {
         HANDLE thread;
         DWORD result;
         CHECK(mvdm_softpc_request_console_exit()==ERROR_INVALID_STATE);
@@ -103,13 +103,11 @@ int main(int argc,char **argv)
         CloseHandle(thread);
         ntvdm_exe_worker_lifecycle_end();
         CHECK(mvdm_softpc_request_console_exit()==ERROR_INVALID_STATE);
-        CloseHandle(console_intent);
-        CloseHandle(console_reply);
         puts("PASS Console-group request is synchronous, preserves the broker result and never grants local cleanup");
         return 0;
     }
     fault_reported=CreateEventW(NULL,TRUE,FALSE,NULL);CHECK(fault_reported);
-    if (argc == 2 && !strcmp(argv[1], "--command-start-control")) {
+    if (!strcmp(name, "--command-start-control")) {
         compat_command_child_request first = {0}, second = {0};
         first.host = second.host = &owner.host_context;
         first.flags = CREATE_SUSPENDED;
@@ -134,13 +132,10 @@ int main(int argc,char **argv)
         ntvdm_exe_worker_lifecycle_end();
         CHECK(compat_command_start_child(&second) == ERROR_INVALID_STATE);
         CloseHandle(first_thread);
-        CloseHandle(command_release);
-        CloseHandle(command_entered);
-        CloseHandle(fault_reported);
         puts("PASS synchronous COMMAND callbacks stay on each caller thread; concurrent caller is not serialized; unbind rejects");
         return 0;
     }
-    if(argc==2 && !strcmp(argv[1],"--wow-start-control")) {
+    if(!strcmp(name,"--wow-start-control")) {
         CHECK(NtvdmReportWowStartup(0x4321,0,FALSE)==ERROR_INVALID_STATE);
         lifecycle_wow=TRUE;
         CHECK(!ntvdm_exe_worker_lifecycle_begin(&owner,FALSE));
@@ -154,8 +149,8 @@ int main(int argc,char **argv)
         puts("PASS same-thread WOW callbacks carry start/retry and explicit ticket bind");
         return 0;
     }
-    if(argc==2 && (!strcmp(argv[1],"--natural-wow") || !strcmp(argv[1],"--natural-wow-loss"))) {
-        BOOL lost=!strcmp(argv[1],"--natural-wow-loss");
+    if(!strcmp(name,"--natural-wow") || !strcmp(name,"--natural-wow-loss")) {
+        BOOL lost=!strcmp(name,"--natural-wow-loss");
         HANDLE thread;
         DWORD result;
         lifecycle_wow=TRUE;
@@ -172,7 +167,7 @@ int main(int argc,char **argv)
         puts("PASS whole-WOW authorization preserves exit status and uses no character frontend");
         return 0;
     }
-    if(argc==2 && !strcmp(argv[1],"--natural-console-ready")) {
+    if(!strcmp(name,"--natural-console-ready")) {
         HANDLE thread;
         CHECK(!ntvdm_exe_worker_lifecycle_begin(&owner,TRUE));
         compat_worker_exit_rundown=&rundown;
@@ -184,10 +179,10 @@ int main(int argc,char **argv)
         CHECK(WaitForSingleObject(thread,10000)==WAIT_TIMEOUT);
         CHECK(!"Console control did not run original cleanup");
     }
-    if(argc==2 && (!strcmp(argv[1],"--natural-exit") || !strcmp(argv[1],"--natural-loss") || !strcmp(argv[1],"--natural-console"))) {
+    if(!strcmp(name,"--natural-exit") || !strcmp(name,"--natural-loss") || !strcmp(name,"--natural-console")) {
         HANDLE thread;DWORD result;
-        BOOL loss=!strcmp(argv[1],"--natural-loss");
-        BOOL text=!strcmp(argv[1],"--natural-console");
+        BOOL loss=!strcmp(name,"--natural-loss");
+        BOOL text=!strcmp(name,"--natural-console");
         lifecycle_wow=!text;
         CHECK(!ntvdm_exe_worker_lifecycle_begin(&owner,text));
         if(text)compat_worker_exit_rundown=&rundown;
@@ -206,9 +201,10 @@ int main(int argc,char **argv)
         puts("PASS natural pre-cleanup permission waits for instruction/loss; same-thread recursion reports once");
         return 0;
     }
-    if(argc==2 && (!strcmp(argv[1],"--lifecycle-console") || !strcmp(argv[1],"--lifecycle-wow") || !strcmp(argv[1],"--lifecycle-loss") || !strcmp(argv[1],"--lifecycle-pending"))) {
-        BOOL pending=!strcmp(argv[1],"--lifecycle-pending");
-        BOOL text=pending || !strcmp(argv[1],"--lifecycle-console");
+    if(!strcmp(name,"--lifecycle-console") || !strcmp(name,"--lifecycle-wow") ||
+        !strcmp(name,"--lifecycle-loss") || !strcmp(name,"--lifecycle-pending")) {
+        BOOL pending=!strcmp(name,"--lifecycle-pending");
+        BOOL text=pending || !strcmp(name,"--lifecycle-console");
         lifecycle_wow=!text;
         CHECK(!ntvdm_exe_worker_lifecycle_begin(&owner,text));
         if(text)compat_worker_exit_rundown=&rundown;
@@ -218,7 +214,7 @@ int main(int argc,char **argv)
         if(pending)CHECK(SetEvent(broker_console_close));
         puts("PASS independent lifecycle reception without character resources");fflush(stdout);
         CHECK(!ntvdm_exe_worker_lifecycle_activate());
-        if(!strcmp(argv[1],"--lifecycle-loss")) {
+        if(!strcmp(name,"--lifecycle-loss")) {
             expect_loss=TRUE;CHECK(loss_callback);loss_callback(loss_context);
             CHECK(!"loss callback returned without cleanup");
         }
@@ -226,4 +222,35 @@ int main(int argc,char **argv)
         Sleep(10000);CHECK(!"lifecycle callback did not exit");
     }
     return 2;
+}
+
+/* Every returning case joined its threads and unbound the production hooks.
+ * Reset only the test's broker events and counters between independent lives. */
+static void ntvdm_exe_test_release_controls(void)
+{
+    HANDLE *events[]={&broker_lifetime,&broker_shutdown,&broker_console_close,&broker_wow_task_close,
+        &command_release,&command_entered,&console_intent,&console_reply,&fault_reported};
+    CHECK(!bound && !loss_callback && !loss_context && !compat_worker_exit_rundown);
+    for(unsigned i=0;i<ARRAYSIZE(events);++i) {
+        if(*events[i])CHECK(CloseHandle(*events[i]));
+        *events[i]=NULL;
+    }
+    lifecycle_wow=VDMForWOW=FALSE;
+    startup_caller=command_caller=cleanup_thread=CntrlHandlerState=VdmExitCode=0;
+    starts=binds=fault_reports=console_requests=ntvdm_exe_test_completions=0;
+    vm_frontend_closes=rundown_closed=0;
+}
+
+int main(int argc,char **argv)
+{
+    BOOL batch=argc>2 && !strcmp(argv[1],"--batch");
+    if(!batch && argc!=2)return 2;
+    for(int i=batch ? 2 : 1;i<argc;++i) {
+        ULONGLONG start=GetTickCount64();
+        int result=ntvdm_exe_test_lifecycle_case(argv[i]);
+        if(result)return result;
+        ntvdm_exe_test_release_controls();
+        if(batch)printf("scenario=%s ms=%llu\n",argv[i],GetTickCount64()-start);
+    }
+    return 0;
 }

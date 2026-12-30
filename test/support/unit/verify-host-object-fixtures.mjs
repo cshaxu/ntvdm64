@@ -48,6 +48,29 @@ const mappedCodeMarkers = Object.fromEntries([
 ].flatMap(([cases, marker]) => cases.map(number => [number, ['DPMI_REMAPPED_CODE ' + marker]])));
 // Both architectures read the same immutable image and suffix set.
 let classifierInputs;
+function scenarios(items) {
+    const modes = [...new Set(items.flatMap(item => item.args()))];
+    return {
+        ...items[0],
+        args: () => modes.length === 1 ? modes : ['--batch', ...modes],
+        measurements(output) {
+            const rows = [...output.matchAll(/^scenario=--(\S+) ms=(\d+)\r?$/gm)];
+            assert.equal(rows.length, items.length);
+            let start = 0;
+            return items.map(({name, markers}, i) => {
+                assert.equal(rows[i][1], name);
+                const section = output.slice(start, rows[i].index);
+                for (const marker of markers) {
+                    if (typeof marker === 'string') assert(section.includes(marker), name);
+                    else assert.match(section, marker, name);
+                }
+                start = rows[i].index + rows[i][0].length;
+                return {case: name, elapsedMs: Number(rows[i][2])};
+            });
+        }
+    };
+}
+
 const profiles = {
     // Issue the real RPC deadline probes while the other slots have work.
     'common-rpc-interface-query': {
@@ -138,6 +161,21 @@ const profiles = {
             { source: 'test/ntvwm-exe/ntvwm_close_events_test.c' })]
     },
     'worker-lifecycle': {
+        executions(cases) {
+            // Only an observable process exit ends a run of returning scenarios.
+            const jobs = [];
+            let group = [];
+            for (const item of cases) {
+                if (!item.exit) group.push(item);
+                else {
+                    if (group.length) jobs.push(scenarios(group));
+                    group = [];
+                    jobs.push(item);
+                }
+            }
+            if (group.length) jobs.push(scenarios(group));
+            return jobs;
+        },
         independentProcesses: true,
         worker: true, target: 'worker-lifecycle-test.exe', unitComponent: 'ntvdm-exe',
         after: ['src/ntvdm-exe/win32/worker_lifecycle.c', 'test/support/worker_lifecycle_fixture.h'],
@@ -238,22 +276,7 @@ const profiles = {
             const selected = new Map(cases.map(item => [item.name, item]));
             return [cases[0], ...serviceScenarioGroups.map(group => {
                 if (!Array.isArray(group)) return selected.get(group);
-                const modes = [...new Set(group.flatMap(name => selected.get(name).args()))];
-                return {
-                    ...selected.get(group[0]),
-                    args: () => modes.length === 1 ? modes : ['--batch', ...modes],
-                    measurements(output) {
-                        const rows = [...output.matchAll(/^scenario=--(\S+) ms=(\d+)\r?$/gm)];
-                        assert.equal(rows.length, group.length);
-                        let start = 0;
-                        return group.map((name, i) => {
-                            assert.equal(rows[i][1], name);
-                            assert.match(output.slice(start, rows[i].index), /\bPASS\b/, name);
-                            start = rows[i].index + rows[i][0].length;
-                            return {case: name, elapsedMs: Number(rows[i][2])};
-                        });
-                    }
-                };
+                return scenarios(group.map(name => selected.get(name)));
             })];
         },
         cases: [
@@ -1285,7 +1308,7 @@ function hostBatches(jobs) {
         const rank = Math.min(...profile.cases.map(item => unitLayer(component(profile,item))));
         const key = [arch, rank, productGraph(profile, arch), profile.timeout].join(':');
         let batch = profile.modules && open.get(key);
-        if (!batch || batch.count + profile.cases.length > 10) {
+        if (!batch) {
             batch = {rank, count:0, members:[], resource:profile.batch ?? job.name};
             batches.push(batch);
             if (profile.modules) open.set(key,batch);
@@ -1556,9 +1579,9 @@ export function prepareHost({ Suite, OutputRoot, Architecture, BuildRoot, Worker
                     const items = members.flatMap(({name, profile}) => profile.cases.filter(item =>
                         profile.modules.has(item) && !timings.shared?.some(row => row.suite === name && row.case === (item.name ?? item.image))));
                     const commands = items.map(item => {
-                        assert(!item.args && !item.exit && !item.map && !item.localTemp && !item.copy);
+                        assert(!item.exit && !item.localTemp && !item.copy);
                         return {name:item.image, module:'ctest-' + item.image + '.dll',
-                            command:[path.join(dir,item.image + '.exe')]};
+                            command:[path.join(dir,item.image + '.exe'), ...(item.args?.() ?? [])]};
                     });
                     const output = commands.length ? await runModuleBatch(dir, commands,
                         {env,cwd,timeout:profile.timeout ?? 10000}) : [];

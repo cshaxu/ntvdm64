@@ -92,20 +92,18 @@ static CALLBACK_RESULT PROBE_CALLBACK_ABI callback(LPSTR command,WORD show,LPSTR
 #endif
     return (CALLBACK_RESULT)callback_result;
 }
-int main(int argc,char **argv)
+#ifdef TEST_OUTER_BOUNDARY
+int shell_outer(const char *fallback)
+#else
+static int shell_base(const char *fallback)
+#endif
 {
     char system[MAX_PATH],library[MAX_PATH],self[MAX_PATH],parameters[MAX_PATH+32];
     HMODULE module;wow_shell_execute_fn execute;unsigned test;
-    setvbuf(stdout,NULL,_IONBF,0);
-    if(argc==3 && !strcmp(argv[1],"--child")) {
-        HANDLE f=CreateFileA(argv[2],GENERIC_WRITE,0,NULL,CREATE_NEW,FILE_ATTRIBUTE_NORMAL,NULL);
-        if(f!=INVALID_HANDLE_VALUE){DWORD bytes;WriteFile(f,"native-fallback",15,&bytes,NULL);CloseHandle(f);}
-        return 0;
-    }
-    if(argc!=2 || !GetSystemDirectoryA(system,sizeof(system)) ||
+    if(!GetSystemDirectoryA(system,sizeof(system)) ||
         !GetModuleFileNameA(NULL,self,sizeof(self)))return 2;
     if(sprintf_s(library,sizeof(library),"%s\\shell32.dll",system)<0 ||
-        sprintf_s(parameters,sizeof(parameters),"--child \"%s\"",argv[1])<0)return 3;
+        sprintf_s(parameters,sizeof(parameters),"--child \"%s\"",fallback)<0)return 3;
     module=LoadLibraryA(library);if(!module)return 4;
     execute=(wow_shell_execute_fn)GetProcAddress(module,"WOWShellExecute");
 #ifdef TEST_ADAPTER
@@ -114,7 +112,8 @@ int main(int argc,char **argv)
     if(!execute){puts("provider export absent");return 5;}
     if(!GetCurrentDirectoryA(sizeof(expected_directory),expected_directory))return 14;
     owner_thread=GetCurrentThreadId();
-    if(!AddVectoredExceptionHandler(1,observe_first_chance))return 11;
+    PVOID observer=AddVectoredExceptionHandler(1,observe_first_chance);
+    if(!observer)return 11;
     GetModuleFileNameA(module,library,sizeof(library));
     printf("provider=%s caller_thread=%lu\n",library,owner_thread);
     for(test=0;test!=
@@ -159,6 +158,7 @@ int main(int argc,char **argv)
         if(ShellProbeCurrentCallback()!=NULL)return 9;
 #endif
     }
+    if(!RemoveVectoredExceptionHandler(observer))return 11;
     FreeLibrary(module);
 #ifdef TEST_ADAPTER
     if(nested_calls!=1)return 8;
@@ -171,3 +171,28 @@ int main(int argc,char **argv)
     puts("PASS modern WOWShellExecute synchronous callback and success/failure result");
     return 0;
 }
+
+#ifndef TEST_OUTER_BOUNDARY
+int shell_outer(const char *fallback);
+int main(int argc,char **argv)
+{
+    LARGE_INTEGER start,end,frequency;
+    int i;
+    setvbuf(stdout,NULL,_IONBF,0);
+    if(argc==3 && !strcmp(argv[1],"--child")) {
+        HANDLE f=CreateFileA(argv[2],GENERIC_WRITE,0,NULL,CREATE_NEW,FILE_ATTRIBUTE_NORMAL,NULL);
+        if(f!=INVALID_HANDLE_VALUE){DWORD bytes;WriteFile(f,"native-fallback",15,&bytes,NULL);CloseHandle(f);}
+        return 0;
+    }
+    if(argc<2 || argc>3 || !QueryPerformanceFrequency(&frequency))return 2;
+    for(i=1;i<argc;++i){
+        int result;
+        QueryPerformanceCounter(&start);
+        result=strstr(argv[i],"-outer-") ? shell_outer(argv[i]) : shell_base(argv[i]);
+        if(result)return result;
+        QueryPerformanceCounter(&end);
+        printf("VECTOR %s us=%lld\n",argv[i],(end.QuadPart-start.QuadPart)*1000000/frequency.QuadPart);
+    }
+    return 0;
+}
+#endif

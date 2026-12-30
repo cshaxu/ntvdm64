@@ -50,6 +50,9 @@ foreach(owner IN ITEMS lib kvm)
     set_property(TEST "${name}" DIRECTORY "${dir}" PROPERTY NTVDM_UNIT_MODULE ON)
   endforeach()
 endforeach()
+# The thread fixture joins every user on success. Forced retirement
+# terminates the process on failure and invalidates the whole batch.
+unit_module(compat-guest-fs-search-tests compat-guest-fs-path-concurrency wmain)
 unit_module(compat-guest-fs-search-tests compat-guest-fs-search-core wmain)
 unit_module(compat-command-path-contracts compat-command-guest-launch-test void)
 unit_module(compat-command-path-contracts compat-guest-fs-path-contracts wmain)
@@ -58,7 +61,7 @@ unit_module(compat-command-path-contracts compat-command-launch-directory-test m
 set(dir "${CMAKE_SOURCE_DIR}/test/compat")
 get_property(cases DIRECTORY "${dir}" PROPERTY TESTS)
 foreach(name IN LISTS cases)
-  if(name MATCHES "^compat[.](guest-fs[.](contract_|application_|search_core$)|command[.](guest_launch$|launch_))")
+  if(name MATCHES "^compat[.](guest-fs[.](contract_|application_|search_core$|path_concurrency$)|command[.](guest_launch$|launch_))")
     set_property(TEST "${name}" DIRECTORY "${dir}" PROPERTY NTVDM_UNIT_MODULE ON)
   endif()
 endforeach()
@@ -71,7 +74,7 @@ foreach(profile IN ITEMS environment-pages environment-replay handle-pages)
 endforeach()
 
 foreach(role IN ITEMS file.identity process-image.access pipe.pipe_pair pipe.pipe_transfer process-launch.attributes
-    process-observation.console_members process-observation.observation_failure rpc.local_binding rpc.peer thread.thread)
+    process-observation.observation process-observation.console_members process-observation.observation_failure rpc.local_binding rpc.peer thread.thread)
   string(REGEX REPLACE "[._]" "-" stem "${role}")
   unit_module(lib-win32-unit-test-binaries lib-win32-test-${stem} void)
   set_property(TEST lib-win32.${role} DIRECTORY test/lib-win32 PROPERTY NTVDM_UNIT_MODULE ON)

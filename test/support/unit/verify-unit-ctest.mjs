@@ -102,8 +102,8 @@ function discover(architecture) {
     return {tree, cache, architecture, ...plan};
 }
 
-// Group only equal launch contracts in one architecture. Limit the number
-// of units per lease so both slots can take new work as batches finish.
+// Group equal launch contracts per architecture. Bound the command by the
+// Windows UTF-16 length limit, reserving space for the runner and quoting.
 function batches(selected, registrations) {
     const jobs = [], pending = new Map();
     for (const test of selected) {
@@ -117,13 +117,15 @@ function batches(selected, registrations) {
         const owner = registrations.get(test.name);
         const layer = process.env.NTVDM_LAYER_GROUPS ? unitLayer(owner) : owner;
         const key = JSON.stringify([layer, props.TIMEOUT, props.ENVIRONMENT, props.COST]);
+        const width = module.length + 8 + test.command.reduce((n, arg) => n + 3 + 2 * arg.length, 0);
         let batch = pending.get(key);
-        if (!batch || batch.length === 24) {
-            batch = [];
-            jobs.push(batch);
+        if (!batch || batch.width + width > 32000) {
+            batch = {width: 0, cases: []};
+            jobs.push(batch.cases);
             pending.set(key, batch);
         }
-        batch.push(test);
+        batch.width += width;
+        batch.cases.push(test);
     }
     return jobs;
 }

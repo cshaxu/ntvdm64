@@ -36,7 +36,7 @@ function vectorRun(image, entries, args, names = entries.map(item => item.name))
         return rows.map((row, i) => {
             const item = entries[i], text = witness.slice(cursor, row.index);
             assert.equal(row[1], names[i]);
-            if (item.marker) assert.match(text, item.marker);
+            for (const marker of item.markers ?? (item.marker ? [item.marker] : [])) assert.match(text, marker);
             if (item.reject) assert.doesNotMatch(text, item.reject);
             if (item.lineCount) assert.equal([...text.matchAll(/^case=/gm)].length, item.lineCount);
             cursor = row.index + row[0].length;
@@ -234,6 +234,12 @@ const profiles = {
         component: 'compat', testKind: 'unit',
         cache: 'msvc-x86-release/wow32', evidence: true, inOutput: true, timeout: 60000,
         generatedPaths: ['input-membership-object.txt'],
+        executions(cases) {
+            const lifetime = cases.filter(item => item.image === 'wow_input_lifetime_fixture');
+            if (lifetime.length < 2) return cases;
+            return [...cases.filter(item => !lifetime.includes(item)),
+                {...vectors(lifetime)[0], markerOnStderr: true, separateProcess: true}];
+        },
         frozenInputs: ['test/integration/wow-host/wow_input_lifetime_fixture.c',
             'test/integration/wow-host/wow_input_queue_witness.h', 'src/compat/wow/wow_page.c',
             'test/compat/wow/input_membership_fixture.c',
@@ -340,8 +346,14 @@ const profiles = {
             observation + 'wow_shell_callback_probe.c'],
         generatedInputs: ['shell-callback-profile.txt'],
         identityInputs: [path.join(process.env.SystemRoot || 'C:/Windows', 'SysWOW64/shell32.dll')],
+        executions(cases) {
+            return ['adapter', 'native'].flatMap(provider => {
+                const selected = cases.filter(item => item.name.startsWith(provider));
+                return selected.length ? vectors(selected) : [];
+            });
+        },
         cases: ['adapter', 'adapter-outer', 'native', 'native-outer'].map(name => ({
-            image: 'shell-callback-' + name, name, args: [name + '-native-fallback.txt'],
+            image: 'shell-callback-' + name.split('-')[0], name, args: [name + '-native-fallback.txt'],
             markers: [
                 /PASS modern WOWShellExecute/,
                 ...(name.startsWith('adapter') ? [/PASS actual adapter/] : []),
