@@ -1,20 +1,31 @@
 /* Project the reporter with its append-only sink in memory. */
 #include <windows.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include "../../support/unit/trace_sink.h"
+static const char *compat_worker_test_path;
+static DWORD compat_worker_test_read(const char *key,char *buffer,DWORD capacity)
+{
+    if(strcmp(key,"MVDM_S41_DPMI_MODE_REPORT_PATH")) abort();
+    SetLastError(ERROR_ENVVAR_NOT_FOUND);
+    if(!compat_worker_test_path)return 0;
+    DWORD bytes=(DWORD)strlen(compat_worker_test_path)+1;
+    if(bytes>capacity)return bytes;
+    memcpy(buffer,compat_worker_test_path,bytes);
+    return bytes-1;
+}
+#define GetEnvironmentVariableA compat_worker_test_read
 #include "compat/worker/mvdm_softpc_observation.c"
+#undef GetEnvironmentVariableA
 
 static int compat_worker_test_check_mode(const char *trace, const char *mode)
 {
     char long_path[MAX_PATH + 32];
-    const char *path;
     memset(long_path, 'x', sizeof(long_path) - 1);
     long_path[sizeof(long_path) - 1] = 0;
-    path = !strcmp(mode, "disabled") ? NULL :
+    compat_worker_test_path = !strcmp(mode, "disabled") ? NULL :
         (!strcmp(mode, "long") ? long_path : trace);
-    if (!SetEnvironmentVariableA("MVDM_S41_DPMI_MODE_REPORT_PATH", path) &&
-        (path || GetLastError() != ERROR_ENVVAR_NOT_FOUND)) return 2;
     compat_test_used=compat_test_opens=compat_test_closes=0;
     SetLastError(10004);
     compat_worker_report_dpmi_mode_state("fixture", 1, 2, 3, 4, 5, 6);

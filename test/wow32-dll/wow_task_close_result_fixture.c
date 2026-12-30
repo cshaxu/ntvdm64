@@ -17,6 +17,7 @@ static volatile LONG wow32_dll_test_handler_result, wow32_dll_test_calls;
 static uint64_t wow32_dll_test_reopened_ticket;
 static LONG wow32_dll_test_fault,wow32_dll_test_fast_handler;
 static HANDLE wow32_dll_test_cleanup_complete;
+static VOID (WINAPI *wow32_dll_test_close)(PTP_WAIT);
 static LONG wow32_dll_test_allocations,wow32_dll_test_releases,wow32_dll_test_wait_created,wow32_dll_test_wait_closed,wow32_dll_test_fast_armed;
 static LONG wow32_dll_test_threads_created,wow32_dll_test_threads_closed;
 PVOID WINAPI wow32_dll_test_task_alloc(HANDLE heap,DWORD flags,SIZE_T bytes)
@@ -39,7 +40,11 @@ PTP_WAIT WINAPI wow32_dll_test_task_wait(PTP_WAIT_CALLBACK callback,PVOID contex
     if(value)InterlockedIncrement(&wow32_dll_test_wait_created);return value;
 }
 VOID WINAPI wow32_dll_test_task_close_wait(PTP_WAIT value)
-{CloseThreadpoolWait(value);InterlockedIncrement(&wow32_dll_test_wait_closed);if(wow32_dll_test_cleanup_complete)SetEvent(wow32_dll_test_cleanup_complete);}
+{
+    wow32_dll_test_close(value);
+    InterlockedIncrement(&wow32_dll_test_wait_closed);
+    SetEvent(wow32_dll_test_cleanup_complete);
+}
 HANDLE WINAPI wow32_dll_test_task_thread(LPSECURITY_ATTRIBUTES a,SIZE_T size,LPTHREAD_START_ROUTINE proc,PVOID ctx,DWORD flags,LPDWORD id)
 {
     HANDLE thread;
@@ -98,10 +103,9 @@ int main(int argc,char **argv)
     wow32_dll_test_ticket_reopened = CreateEventW(NULL, FALSE, FALSE, NULL);
     if (!wow32_dll_test_handler_started || !wow32_dll_test_handler_release || !wow32_dll_test_ticket_reopened) return 1;
 
-    if(argc>1) {
-        wow32_dll_test_cleanup_complete=CreateEventW(NULL,FALSE,FALSE,NULL);
-        if(!wow32_dll_test_cleanup_complete)return 4;
-    }
+    wow32_dll_test_close=(VOID (WINAPI *)(PTP_WAIT))GetProcAddress(GetModuleHandleW(L"kernel32.dll"),"CloseThreadpoolWait");
+    wow32_dll_test_cleanup_complete=CreateEventW(NULL,FALSE,FALSE,NULL);
+    if(!wow32_dll_test_close || !wow32_dll_test_cleanup_complete)return 4;
     /* Both tickets resolve to the same guest identity. The starter must
      * reopen only its ticket, even if another close request is waiting. */
     InterlockedExchange(&wow32_dll_test_handler_result, ERROR_CANCELLED);
@@ -114,7 +118,7 @@ int main(int argc,char **argv)
         W32TerminateTaskTicket(wow32_dll_test_second_ticket) != ERROR_BUSY ||
         !SetEvent(wow32_dll_test_handler_release) ||
         WaitForSingleObject(wow32_dll_test_ticket_reopened, 5000) != WAIT_OBJECT_0 ||
-        (argc>1 && WaitForSingleObject(wow32_dll_test_cleanup_complete,5000)!=WAIT_OBJECT_0) ||
+        WaitForSingleObject(wow32_dll_test_cleanup_complete,5000)!=WAIT_OBJECT_0 ||
         wow32_dll_test_calls != 1 || wow32_dll_test_reopened_ticket != wow32_dll_test_first_ticket)
         return 2;
 
@@ -122,8 +126,8 @@ int main(int argc,char **argv)
     if (W32TerminateTaskTicket(wow32_dll_test_second_ticket) ||
         WaitForSingleObject(wow32_dll_test_handler_started, 5000) != WAIT_OBJECT_0 ||
         !SetEvent(wow32_dll_test_handler_release) ||
-        (argc>1 && WaitForSingleObject(wow32_dll_test_cleanup_complete,5000)!=WAIT_OBJECT_0) ||
-        WaitForSingleObject(wow32_dll_test_ticket_reopened, argc>1 ? 0 : 500) != WAIT_TIMEOUT || wow32_dll_test_calls != 1)
+        WaitForSingleObject(wow32_dll_test_cleanup_complete,5000)!=WAIT_OBJECT_0 ||
+        WaitForSingleObject(wow32_dll_test_ticket_reopened, 0) != WAIT_TIMEOUT || wow32_dll_test_calls != 1)
         return 3;
 
     if(argc>1) {
@@ -153,10 +157,10 @@ int main(int argc,char **argv)
                 wow32_dll_test_threads_created!=wow32_dll_test_threads_closed)return 9;
         }
         if(wow32_dll_test_fast_armed!=52)return 10;
-        CloseHandle(wow32_dll_test_cleanup_complete);wow32_dll_test_cleanup_complete=NULL;
         printf("WOW_TASK_CLOSE_FAILURES heap-independent wait thread query fast-arm=52 cycles=50 handles=%ld/%ld balanced=1\n",
             wow32_dll_test_threads_created,wow32_dll_test_threads_closed);
     }
+    CloseHandle(wow32_dll_test_cleanup_complete);
     CloseHandle(wow32_dll_test_ticket_reopened);
     CloseHandle(wow32_dll_test_handler_release);
     CloseHandle(wow32_dll_test_handler_started);

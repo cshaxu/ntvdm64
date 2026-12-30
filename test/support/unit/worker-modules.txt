@@ -1,6 +1,7 @@
 ntvwm-close-events-test
 console-text-producer-test
 guest-environment-test
+rtl-x86-fixture
 ccpu-thread-lifecycle-test
 wow-callback-abort-ccpu
 v7-pointer-binding-test

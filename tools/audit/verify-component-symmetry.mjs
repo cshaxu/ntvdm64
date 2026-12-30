@@ -663,6 +663,7 @@ export function verifyComponentSymmetry(files = componentSources(), parsed = new
           parts.length && (parts.length > 1 || !hostModules[owner]?.includes(parts[0]))) report('wrong host owner');
       if (tree === 'src' && /(?:^|_)test(?:_|\.)/.test(name)) report('misplaced test');
       if (!['README.md', 'CMakeLists.txt'].includes(name) && file !== 'src/vdmredir-dll/sources' &&
+          !(tree === 'test' && /^[a-z][a-z0-9]*(?:_[a-z0-9]+)*\.asm$/.test(name)) &&
           !/^[a-z][a-z0-9]*(?:_[a-z0-9]+)*\.(?:c(?:\.in)?|h|inc|rc|def|csv|cmake)$/.test(name))
         report('wrong host filename');
     } else if (owned.test(file.toLowerCase())) {

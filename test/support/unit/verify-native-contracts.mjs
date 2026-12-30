@@ -1,5 +1,6 @@
 import { executeUnit, runModuleBatch } from './module-batch.mjs';
 import { checkedPath } from '../output-path.mjs';
+import { CoffObject } from '../ccpu-link-image.mjs';
 import { verifyHostManifest } from '../pe-image.mjs';
 import { assertWowReplyPayload } from '../wow-reply-payload.mjs';
 import { registerUnits, planCases, runCaseLanes } from './case-plan.mjs';
@@ -8,10 +9,10 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { hashBytes, hashFile, repo, runOwned } from '../fixture-process.mjs';
+import { hashBytes, hashFile, repo } from '../fixture-process.mjs';
 import { x87Cases } from './ccpu-x87-cases.mjs';
 import { cpuExecution, cpuMatrix } from './ccpu-execution.mjs';
-import { buildTestInputs, graphTool, rejectionProof } from './unit-targets.mjs';
+import { buildTestInputs, rejectionProof } from './unit-targets.mjs';
 import { buildUnitTargets, unitCpuProfile, unitProductRoot } from '../build-targets.mjs';
 
 import { verifyCrtCompat } from '../../lib-win32/crt-compat/verify_crt_compat.mjs';
@@ -808,24 +809,20 @@ const profiles = {
 
 const snapshot = files => Object.fromEntries(files.map(file => [file, hashFile(file)]));
 
-async function verifyWowQueryBindings(cache, out, witness, arch, evidence) {
+function verifyWowQueryBindings(cache, out, witness, arch, evidence) {
     const objects = fs.readFileSync(path.join(cache, 'native-query-objects.txt'), 'utf8').split(/\r?\n/).filter(Boolean);
     assert(objects.length && objects.every(file => fs.statSync(file).isFile()), 'Selected WOW object references missing');
     const inputs = snapshot(objects);
-    evidence.query = {inputs, capture: {}};
-    const tool = path.join(path.dirname(graphTool(cache, 'CMAKE_LINKER')), 'dumpbin.exe');
-    const capture = evidence.query.capture;
-    const symbols = await runOwned(tool, ['/symbols', ...objects], { capture, timeout: 30000,
-        onSpawn: (pid => { evidence.query.pid = pid; }) });
-    assert.equal(symbols.exit, 0, 'Current product symbol read failed');
-    const text = capture.stdout;
+    evidence.query = {inputs};
+    const symbols = objects.flatMap(file => [...new CoffObject(file).symbols.values()]);
     for (const name of ['GetClientRect', 'GetWindowRect', 'GetClassNameA', 'GetPropA', 'SetPropA', 'RemovePropA',
         'ExcludeUpdateRgn', 'InvalidateRgn', 'ValidateRgn']) {
-        assert.doesNotMatch(text, new RegExp('wow_native_' + name, 'i'));
-        assert.match(text, new RegExp('UNDEF[^\\r\\n]*_' + name + '@', 'i'), 'Original native binding missing: ' + name);
+        const forbidden = new RegExp('wow_native_' + name, 'i');
+        const original = new RegExp('_' + name + '@', 'i');
+        assert(!symbols.some(s => forbidden.test(s.name)), 'Unexpected WOW shim: ' + name);
+        assert(symbols.some(s => !s.section && original.test(s.name)), 'Original native binding missing: ' + name);
     }
     assert.deepEqual(snapshot(objects), inputs, 'WOW query objects changed during inspection');
-    delete evidence.query.capture;
 }
 
 const buildGraph = profile => profile.cache === 'msvc-x86-release/call-boundaries-native' ? 'controls'
@@ -1047,6 +1044,7 @@ function userDeclarations(cache, out, evidence) {
 // Isolated, synchronous fixture entry points only. Each DLL gets a fresh load.
 const moduleKey = item => item.image + '/' + (item.name ?? '');
 const moduleProfiles = new Set([
+    'monitor-printer', 'softpc-observer-error',
     'wow-winsock-provider', 'dialog-keyboard-boundary', 'redir-contracts',
     'ccpu-thread-lifecycle', 'wow-callback-abort-ccpu',
     'ccpu-abi', 'softpc-provider-boundaries', 'vjoy-gameport', 'netlib-packstr',

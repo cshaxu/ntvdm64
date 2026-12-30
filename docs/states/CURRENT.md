@@ -8,7 +8,7 @@
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T519 S18 P25, Ordinary |
+| Identifier Mode | Numeric T519 S18 P26, Ordinary |
 | Candidate Proposal | [Suites](../proposals/proposal-integration-suites-001.md) |
 | Original Owner Request | [L0 I/O](../etc/evidence/t519-s18.md) |
 | Admission And Approval | Owner added S18. Suspend [S17](../etc/evidence/t519-s17.md) after P37. |
@@ -17,7 +17,7 @@
 | Reference Baseline | b7961394cb, all A–F units. |
 | Files And ABI Surface | Test framework, fixture builds, filesystem cases, isolated desktop supervisor. No product ABI change. |
 | Applicable Rules | Execution, architecture, coding, documentation and source policy. |
-| Verification | P25 L0 only, four topological slots, isolated desktop and unchanged coverage. |
+| Verification | P26 L0 only, four topological slots, isolated desktop and unchanged coverage. |
 | Expected Markers | Matching unit selection, transient write guard and actual file, byte and time measurements. |
 | Asset Needs | Current release and prebuilt test inputs. |
 | Reporting Requirements | Compare distinct paths, observed sizes and elapsed times with the same measurement scope. |
@@ -37,6 +37,7 @@
 | P14 Verification | [Proof scheduling](../etc/evidence/t519-s18.md) 1635 selected, 10.680 s active, 12.232 s complete. |
 | P15 Verification | [ABI inputs](../etc/evidence/t519-s18.md) 1635 selected, 9.733 s active, 11.370 s complete. |
 | P16 Verification | [Local fixtures](../etc/evidence/t519-s18.md) 1635 selected, 9.971 s active, 11.506 s complete. |
+| P26 Verification | [Check WOW completion and read binding symbols in memory](../etc/evidence/t519-s18.md) 9.772 s active, 34.010 slot seconds, 438 starts, 11.291 s complete. |
 | P25 Verification | [Batch native fixtures and observe frontend wait readiness](../etc/evidence/t519-s18.md) 9.871 s active, 34.481 slot seconds, 445 starts, 11.531 s complete. |
 | P24 Verification | [Separate native image checks and module loading](../etc/evidence/t519-s18.md) 8.502 s active, 29.660 slot seconds, 464 starts, 10.029 s complete. |
 | P23 Verification | [Exercise native resource lanes through the shared scheduler](../etc/evidence/t519-s18.md) 9.631 s active, 33.492 slot seconds, 464 starts, 11.308 s complete. |

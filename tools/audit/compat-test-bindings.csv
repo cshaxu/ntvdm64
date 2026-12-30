@@ -68,3 +68,4 @@ test/compat/wow/wow_shell_exception_provider.c,compat_wow_shell_execute,wow_shel
 test/compat/wow/wow_startup_failure_provider.c,wow_user_runtime_set_context,handlers.c,startup failure double
 test/compat/xp-abi/ntioapi_completion_test.c,WIN32_NO_STATUS,Windows SDK,platform macro and double
 test/compat/xp-abi/ntioapi_native_test.c,WIN32_NO_STATUS,Windows SDK,platform macro and double
+test/compat/worker/softpc_observer_error_test.c,GetEnvironmentVariableA,src/compat/worker/mvdm_softpc_observation.c,isolated environment lookup double
