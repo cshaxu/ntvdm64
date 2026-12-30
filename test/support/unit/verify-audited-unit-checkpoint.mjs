@@ -312,6 +312,12 @@ async function runUnitCheckpoint(OutputRoot, reserve, write, limit, persist) {
         add('grant-' + name, name === 'replay' ? ['selected', replay.name] : ['selected'],
             message => grant(name, message));
     await runGraph(jobs, (node, ...inputs) => node.run(...inputs));
+    // Attribute the wall interval of single-slot script lanes and measured
+    // occupied time of native/CTest workers, without charging borrowed slots twice.
+    const slotMs = stage.reduce((sum, row) => sum + (row.slotUsage
+        ? row.slotUsage.reduce((ms, use) => ms + use.occupiedMs, 0)
+        : (row.elapsedMs ?? 0) * (row.slots ?? 1)), 0);
+    log(JSON.stringify({unitLaneSlotMs:slotMs}));
     const hostMs = hostTime();
     for (const key of Object.keys(hostMs)) hostMs[key] -= before[key];
     log(JSON.stringify({hostMs}));

@@ -113,19 +113,19 @@ export async function formats(argv, remaining, files = toolFiles(false)) {
         fs.writeFileSync(invalid, malformed);
         const badMagic = at('bad-magic.grp');
         fs.writeFileSync(badMagic, Buffer.from(changed).fill(0, 0, 1));
-        await batch([rejected('show', badMagic), rejected('get', invalid, 1, 'program'), rejected('set', invalid, 1, 'program', 'x')]);
-        assert.deepEqual(read(invalid), malformed);
 
         const empty = Buffer.from(source);
         empty.fill(0, 0x22, 0x22 + 2 * count);
         const emptyFile = at('empty.grp');
         fs.writeFileSync(emptyFile, empty);
-        const [slots, show, ...fields] = await batch([
+        const [,,, slots, show, ...fields] = await batch([
+            rejected('show', badMagic), rejected('get', invalid, 1, 'program'), rejected('set', invalid, 1, 'program', 'x'),
             command('count', emptyFile), command('show', emptyFile),
             ...['name', 'program', 'icon', 'directory'].flatMap(key => [
                 command('get', emptyFile, 1, key), rejected('set', emptyFile, 1, key, 'x')
             ])
         ]);
+        assert.deepEqual(read(invalid), malformed);
         assert.equal(Number(slots), count);
         assert.equal(show.length, 0);
         for (let i = 0; i < fields.length; i += 2) assert.equal(fields[i].trim(), '');
@@ -148,7 +148,6 @@ export async function formats(argv, remaining, files = toolFiles(false)) {
     }
 
     async function linkRecords() {
-        const show = file => shellLinkFields(run(['show', file, '--codepage', '936']));
         const assertBytes = (file, before) => assert(read(file).equals(before), 'Unexpected write: ' + file);
         const link = at('sample.lnk');
         const app = 'C:\\WINDOWS\\NOTEPAD.EXE';
@@ -182,8 +181,6 @@ export async function formats(argv, remaining, files = toolFiles(false)) {
         const split = at('split-path.lnk');
         fs.writeFileSync(split, Buffer.concat([good.subarray(0, idEnd), linkInfo, base, suffix,
             good.subarray(idEnd + good.readUInt32LE(idEnd))]));
-        assert.equal(show(split).TARGET, app);
-        console.log('PASS Local-base and path-suffix combination');
 
         const broken = [good.subarray(0, 30), Buffer.from('junk'),
             Buffer.concat([good.subarray(0, 76), Buffer.from([255, 255]), good.subarray(78)])];
@@ -192,13 +189,6 @@ export async function formats(argv, remaining, files = toolFiles(false)) {
             fs.writeFileSync(file, bad);
             return file;
         });
-        await batch(files.flatMap(file => [
-            rejected('show', file, '--codepage', '936'),
-            rejected('update', file, '--target', target, '--codepage', '936')
-        ]));
-        files.forEach((file, index) => assertBytes(file, broken[index]));
-        console.log('PASS Malformed header and offset rejection without writes');
-
         const opaque = at('opaque.lnk');
         const block = Buffer.alloc(12);
         block.writeUInt32LE(8, 0);
@@ -206,11 +196,20 @@ export async function formats(argv, remaining, files = toolFiles(false)) {
         const payload = Buffer.concat([good.subarray(0, -4), block]);
         fs.writeFileSync(opaque, payload);
         const lossy = at('unrepresentable.lnk');
-        const [opaqueInfo] = await batch([
+        const [splitInfo, opaqueInfo] = await batch([
+            command('show', split, '--codepage', '936'),
             command('show', opaque, '--codepage', '936'),
             rejected('update', opaque, '--target', target, '--codepage', '936'),
-            rejected('create', lossy, '--target', app, '--description', '😀', '--codepage', '936')
+            rejected('create', lossy, '--target', app, '--description', '😀', '--codepage', '936'),
+            ...files.flatMap(file => [
+                rejected('show', file, '--codepage', '936'),
+                rejected('update', file, '--target', target, '--codepage', '936')
+            ])
         ]);
+        assert.equal(shellLinkFields(splitInfo).TARGET, app);
+        console.log('PASS Local-base and path-suffix combination');
+        files.forEach((file, index) => assertBytes(file, broken[index]));
+        console.log('PASS Malformed header and offset rejection without writes');
         assert.equal(shellLinkFields(opaqueInfo).WRITABLE, '0');
         assertBytes(opaque, payload);
         console.log('PASS Unknown extra block is read-only');

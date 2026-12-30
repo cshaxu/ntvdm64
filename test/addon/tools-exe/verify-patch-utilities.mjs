@@ -18,8 +18,9 @@ export async function utilities(argv, remaining, files = toolFiles(false)) {
 
     async function matrix(executable, vectors) {
         drivers[path.basename(executable)] = await cliCases(executable, vectors, remaining, 30000, files);
-        for (const { name, direct, reject, result: { exit, stderr, elapsedMs } } of vectors) {
+        for (const { name, direct, reject, expected, result: { exit, stdout, stderr, elapsedMs } } of vectors) {
             assert.equal(exit === 0, !reject, 'Unexpected exit for ' + name + ': ' + stderr);
+            if (expected) checkFields(stdout, expected);
             results.push({ name, direct, exit, elapsedMs });
         }
     }
@@ -29,9 +30,6 @@ export async function utilities(argv, remaining, files = toolFiles(false)) {
         assert.equal(exit === 0, !reject, 'Unexpected exit for ' + name + ': ' + stderr);
         results.push({ name, exit });
         return stdout.trim();
-    }
-    async function view(name, file, expected) {
-        checkFields(await run(name, pif, ['show', file]), expected);
     }
     function checkFields(text, expected) {
         const lines = text.split(/\r?\n/);
@@ -56,16 +54,18 @@ export async function utilities(argv, remaining, files = toolFiles(false)) {
         const sample = path.join(root, 'sample.pif');
         const closer = path.join(root, 'close.pif');
         const legacy = path.join(root, 'legacy.pif');
-        await run('pif-create', pif, ['create', sample, ...pifFields('Sample')]);
-        await view('pif-show', sample, ['TITLE=Sample', 'STANDARD.MAXMEM_KB=0', 'W386.MAX_XMS_KB=1024', 'NT31.FLAGS=0x00000000']);
-        await run('pif-close-create', pif, ['create', closer, ...pifFields('Setup', 'SETUP.EXE', 'C:\\DOS', ''),
-            '--close-on-exit', '--w386-max-xms', '65535', '--w386-flags', '0x1003', '--nt31-flags', '1']);
-        await view('pif-close-show', closer, ['STANDARD.MS_FLAGS=0x10', 'STANDARD.CLOSE_ON_EXIT=YES',
-            'W386.MAX_XMS_KB=65535', 'W386.FLAGS=0x00001003', 'NT31.FLAGS=0x00000001']);
-        await run('pif-update', pif, ['update', sample, '--title', 'Edited', '--arguments', '/C VER',
-            '--close-on-exit', '--w386-max-xms', '2048', '--w386-flags', '0x20', '--nt31-flags', '0x4']);
-        await view('pif-updated-show', sample, ['TITLE=Edited', 'ARGUMENTS=/C VER', 'STANDARD.CLOSE_ON_EXIT=YES',
-            'W386.MAX_XMS_KB=2048', 'W386.FLAGS=0x00000020', 'NT31.FLAGS=0x00000004']);
+        await matrix(pif, [
+            { name: 'pif-create', args: ['create', sample, ...pifFields('Sample')] },
+            { name: 'pif-show', args: ['show', sample], expected: ['TITLE=Sample', 'STANDARD.MAXMEM_KB=0', 'W386.MAX_XMS_KB=1024', 'NT31.FLAGS=0x00000000'] },
+            { name: 'pif-close-create', args: ['create', closer, ...pifFields('Setup', 'SETUP.EXE', 'C:\\DOS', ''),
+                '--close-on-exit', '--w386-max-xms', '65535', '--w386-flags', '0x1003', '--nt31-flags', '1'] },
+            { name: 'pif-close-show', args: ['show', closer], expected: ['STANDARD.MS_FLAGS=0x10', 'STANDARD.CLOSE_ON_EXIT=YES',
+                'W386.MAX_XMS_KB=65535', 'W386.FLAGS=0x00001003', 'NT31.FLAGS=0x00000001'] },
+            { name: 'pif-update', args: ['update', sample, '--title', 'Edited', '--arguments', '/C VER',
+                '--close-on-exit', '--w386-max-xms', '2048', '--w386-flags', '0x20', '--nt31-flags', '0x4'] },
+            { name: 'pif-updated-show', args: ['show', sample], expected: ['TITLE=Edited', 'ARGUMENTS=/C VER', 'STANDARD.CLOSE_ON_EXIT=YES',
+                'W386.MAX_XMS_KB=2048', 'W386.FLAGS=0x00000020', 'NT31.FLAGS=0x00000004'] }
+        ]);
         const invalid = path.join(root, 'invalid.pif');
         const tampered = path.join(root, 'tampered.pif');
         fs.writeFileSync(invalid, 'not a pif');
@@ -89,15 +89,21 @@ export async function utilities(argv, remaining, files = toolFiles(false)) {
             { name: 'pif-legacy-update', args: ['update', legacy, '--title', 'Legacy'] }
         ]);
         assert.equal(fs.readFileSync(legacy)[1], 0);
-        const digest = await run('hash', hash, [sample]);
+        const vector = path.join(root, 'crc.bin'), empty = path.join(root, 'empty.bin');
+        fs.writeFileSync(vector, '123456789');
+        fs.writeFileSync(empty, Buffer.alloc(0));
+        const hashes = [
+            { name: 'hash', args: [sample] },
+            { name: 'crc32', args: ['--crc32', vector] },
+            { name: 'crc32-empty', args: ['--crc32', empty] },
+            { name: 'hash-missing', args: [path.join(root, 'absent.bin')], reject: true }
+        ];
+        await matrix(hash, hashes);
+        const [digest, crc, zero] = hashes.map(v => v.result.stdout.trim());
         assert.match(digest, /^[0-9A-F]{64}$/);
         assert.equal(digest, hashFile(sample));
-        const vector = path.join(root, 'crc.bin');
-        fs.writeFileSync(vector, '123456789');
-        assert.equal(await run('crc32', hash, ['--crc32', vector]), 'CBF43926');
-        fs.writeFileSync(vector, Buffer.alloc(0));
-        assert.equal(await run('crc32-empty', hash, ['--crc32', vector]), '00000000');
-        await run('hash-missing', hash, [path.join(root, 'absent.bin')], true);
+        assert.equal(crc, 'CBF43926');
+        assert.equal(zero, '00000000');
         if (ReleaseRoot || Suite === 'all') {
             const { schema, utilities } = JSON.parse(fs.readFileSync(path.join(release, 'addon-manifest.json'), 'utf8'));
             assert.equal(schema, 1);
@@ -151,11 +157,13 @@ export async function utilities(argv, remaining, files = toolFiles(false)) {
     }
     if (Suite === 'pif-root' || Suite === 'all') {
         const file = path.join(root, 'root.pif');
-        await run('pif-create-root', pif, ['create', file, ...pifFields('Root', 'WIN.COM', 'C:\\OLD', '/S', 'C:\\OLD')]);
-        await run('pif-update-root', pif, ['update', file, '--program', 'C:\\NEW\\WIN.COM', '--directory', 'C:\\NEW',
-            '--config', 'C:\\NEW\\CONFIG.NT', '--autoexec', 'C:\\NEW\\AUTOEXEC.NT']);
-        await view('pif-show-root', file, ['PROGRAM=C:\\NEW\\WIN.COM', 'DIRECTORY=C:\\NEW', 'CONFIG=C:\\NEW\\CONFIG.NT',
-            'AUTOEXEC=C:\\NEW\\AUTOEXEC.NT']);
+        await matrix(pif, [
+            { name: 'pif-create-root', args: ['create', file, ...pifFields('Root', 'WIN.COM', 'C:\\OLD', '/S', 'C:\\OLD')] },
+            { name: 'pif-update-root', args: ['update', file, '--program', 'C:\\NEW\\WIN.COM', '--directory', 'C:\\NEW',
+                '--config', 'C:\\NEW\\CONFIG.NT', '--autoexec', 'C:\\NEW\\AUTOEXEC.NT'] },
+            { name: 'pif-show-root', args: ['show', file], expected: ['PROGRAM=C:\\NEW\\WIN.COM', 'DIRECTORY=C:\\NEW', 'CONFIG=C:\\NEW\\CONFIG.NT',
+                'AUTOEXEC=C:\\NEW\\AUTOEXEC.NT'] }
+        ]);
         const before = hashFile(file);
         await run('pif-show-bad-option', pif, ['show', file, '--unknown'], true);
         assert.equal(hashFile(file), before);

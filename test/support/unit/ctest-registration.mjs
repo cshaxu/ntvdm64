@@ -79,6 +79,16 @@ function registration(cache, tree, dir, command, fields) {
             'Unexpected storage test registration: ' + name);
         args[0] = path.join(cache, 'unit-' + target + '.exe');
     }
+    let module;
+    if (props.has('NTVDM_UNIT_MODULE')) {
+        assert.equal(props.get('NTVDM_UNIT_MODULE'), 'ON');
+        props.delete('NTVDM_UNIT_MODULE');
+        const image = path.basename(inside(cache, args[0]));
+        assert(/^[a-z0-9_-]+\.exe$/i.test(image), 'Unexpected case module: ' + image);
+        module = 'ctest-' + image.slice(0, -4) + '.dll';
+        requireInput(path.join(cache, module));
+        requireInput(path.join(cache, 'ctest-batch.exe'));
+    }
     const folders = [];
     const mapped = args.map(arg => {
         const workspace = /^(-D(?:TEST_WORK_DIR|KVM_NAMING_ROOT)=)(.+)$/.exec(arg);
@@ -105,7 +115,7 @@ function registration(cache, tree, dir, command, fields) {
     });
     if (folders.length && !cwd) props.set('WORKING_DIRECTORY', relocate(dir));
     const properties = Array.from(props, ([name, value]) => ({name, value}));
-    return {name, source, command: mapped, properties, folders};
+    return {name, source, command: mapped, properties, folders, module};
 }
 
 export function readCTest(cache, tree) {

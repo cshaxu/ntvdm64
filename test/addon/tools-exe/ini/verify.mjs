@@ -34,7 +34,9 @@ export async function iniChecks(argv, remaining, files = toolFiles(false)) {
         return file;
     }
 
-    const collisions = [];
+    // Each fixture uses different names. Combine their command lists,
+    // then validate each fixture's outputs before testing collisions.
+    const editsBySource = [], collisions = [];
     for (const newline of ['\r\n', '\n', '\r']) {
         const original = ['; untouched \xe9 !%&<>', '[boot]', '  network.drv \t= old.drv  ; keep',
             'other=unchanged', '[386Enh]', 'device=one.386', '; device=two.386', '[tail]', 'z=last'].join(newline);
@@ -45,7 +47,7 @@ export async function iniChecks(argv, remaining, files = toolFiles(false)) {
         const second = at(name + '-second'), uncomment = at(name + '-uncomment');
         const deleted = at(name + '-delete'), appended = at(name + '-append');
         const appendedResult = original.replace('[386Enh]' + newline, '[386Enh]' + newline + 'device=*vmd' + newline);
-        const replies = await batch([
+        const commands = [
             ...edits.flatMap(({value, target}) => [
                 {args: [source, target, 'set', 'BOOT', 'network.drv', value, '--codepage', 1252]},
                 {args: ['get', target, 'boot', 'network.drv', '--codepage', 1252]}
@@ -55,24 +57,26 @@ export async function iniChecks(argv, remaining, files = toolFiles(false)) {
             {args: [second, uncomment, 'uncomment', '386Enh', 'device', '--occurrence', 2]},
             {args: [source, deleted, 'delete', '386Enh', 'device', '--occurrence', 1]},
             {args: [source, appended, 'append', '386Enh', 'device', '*vmd']}
-        ]);
-        for (const [index, {value, target}] of edits.entries()) {
-            check(target, original.replace('old.drv', value));
-            assert.equal(replies[index * 2 + 1], value);
-        }
-        const listing = replies[edits.length * 2];
-        assert(listing.includes('1\tactive\t386Enh\tdevice\tone.386\n'));
-        assert(listing.includes('2\tcommented\t386Enh\tdevice\ttwo.386\n'));
-        check(second, original.replace('two.386', 'new.386'));
-        check(uncomment, original.replace('; device=two.386', ' device=new.386'));
-        check(deleted, original.replace('device=one.386' + newline, ''));
-        check(appended, appendedResult);
-        check(source, original);
+        ];
+        editsBySource.push({commands, verify(replies) {
+            for (const [index, {value, target}] of edits.entries()) {
+                check(target, original.replace('old.drv', value));
+                assert.equal(replies[index * 2 + 1], value);
+            }
+            const listing = replies[edits.length * 2];
+            assert(listing.includes('1\tactive\t386Enh\tdevice\tone.386\n'));
+            assert(listing.includes('2\tcommented\t386Enh\tdevice\ttwo.386\n'));
+            check(second, original.replace('two.386', 'new.386'));
+            check(uncomment, original.replace('; device=two.386', ' device=new.386'));
+            check(deleted, original.replace('device=one.386' + newline, ''));
+            check(appended, appendedResult);
+            check(source, original);
+        }});
         collisions.push({args:[source, appended, 'set', 'boot', 'network.drv', 'new'], status:1, appendedResult});
     }
-    await batch(collisions);
-    for (const {args, appendedResult} of collisions) check(args[1], appendedResult);
-
+    const replies = await batch(editsBySource.flatMap(group => group.commands));
+    for (const {commands, verify} of editsBySource) verify(replies.splice(0,commands.length));
+    const commented = [];
     for (const marker of [';', '#']) {
         const name = Buffer.from(marker).toString('hex');
         const comment = '[boot]\r\n' + marker + 'mouse.drv=backup.drv\r\n';
@@ -80,25 +84,21 @@ export async function iniChecks(argv, remaining, files = toolFiles(false)) {
         const source = fixture('active-' + name, original);
         const replaced = at(name + '-set'), deleted = at(name + '-delete');
         const set = at('comment-only-' + name + '-set'), remove = at('comment-only-' + name + '-delete');
-        const [active, backup] = await batch([
-            {args: ['get', source, 'boot', 'mouse.drv']},
-            {args: ['get', source, 'boot', 'mouse.drv', '--occurrence', 1]},
-            {args: [source, replaced, 'set', 'boot', 'mouse.drv', 'new.drv']},
-            {args: [source, deleted, 'delete', 'boot', 'mouse.drv']}
-        ]);
-        assert.equal(active, 'live.drv');
-        assert.equal(backup, 'backup.drv');
+        commented.push({source, replaced, deleted, set, remove, original, comment});
+    }
+    const fields = await batch([...collisions, ...commented.flatMap(({source, replaced, deleted}) => [
+        {args: ['get', source, 'boot', 'mouse.drv']},
+        {args: ['get', source, 'boot', 'mouse.drv', '--occurrence', 1]},
+        {args: [source, replaced, 'set', 'boot', 'mouse.drv', 'new.drv']},
+        {args: [source, deleted, 'delete', 'boot', 'mouse.drv']}
+    ])]);
+    for (const {args, appendedResult} of collisions) check(args[1], appendedResult);
+    for (const [i, {replaced, deleted, original, comment}] of commented.entries()) {
+        const index = collisions.length + i * 4;
+        assert.equal(fields[index], 'live.drv');
+        assert.equal(fields[index+1], 'backup.drv');
         check(replaced, original.replace('live.drv', 'new.drv'));
         check(deleted, comment);
-        await batch([
-            {args: ['get', deleted, 'boot', 'mouse.drv'], status: 2},
-            {args: [deleted, set, 'set', 'boot', 'mouse.drv', 'new.drv'], status: 2},
-            {args: [deleted, remove, 'delete', 'boot', 'mouse.drv'], status: 2}
-        ]);
-        assert(!fs.existsSync(set));
-        assert(!fs.existsSync(remove));
-        check(deleted, comment);
-        check(source, original);
     }
 
     const rejected = [
@@ -109,9 +109,22 @@ export async function iniChecks(argv, remaining, files = toolFiles(false)) {
         ['missing-section', '[t]\nx=1'],
         ['utf16', Buffer.from('\ufeff[s]\nx=1', 'utf16le')]
     ];
-    await batch(rejected.map(([name, bytes]) => ({
-        args: [fixture(name, bytes), at(name + '.candidate'), 'set', 's', 'x', 'new'], status: 2
-    })));
+    await batch([
+        ...commented.flatMap(({deleted, set, remove}) => [
+            {args: ['get', deleted, 'boot', 'mouse.drv'], status: 2},
+            {args: [deleted, set, 'set', 'boot', 'mouse.drv', 'new.drv'], status: 2},
+            {args: [deleted, remove, 'delete', 'boot', 'mouse.drv'], status: 2}
+        ]),
+        ...rejected.map(([name, bytes]) => ({
+            args: [fixture(name, bytes), at(name + '.candidate'), 'set', 's', 'x', 'new'], status: 2
+        }))
+    ]);
+    for (const {source, deleted, set, remove, original, comment} of commented) {
+        assert(!fs.existsSync(set));
+        assert(!fs.existsSync(remove));
+        check(deleted, comment);
+        check(source, original);
+    }
     for (const [name, bytes] of rejected) {
         const source = at(name + '.ini');
         const target = at(name + '.candidate');

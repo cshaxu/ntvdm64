@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { run } from 'node:test';
+import { createHash } from 'node:crypto';
+import { buildProofKey, loadProof, saveProof } from './proof.mjs';
 import { execFileSync } from 'node:child_process';
 import { checkedPath } from '../output-path.mjs';
 import { fixtureOptions, repo, writeJson } from '../fixture-process.mjs';
@@ -31,9 +33,39 @@ const physical = catalog.filter(file => Group === 'tools'
     : fs.readFileSync(file, 'utf8').startsWith('// @tool-integration'));
 const files = physicalRun ? physical : catalog.filter(file => !physical.includes(file));
 assert(files.length && physical.length, 'Empty test group: ' + Group);
-const pending = new Set(files);
-const cases = [];
+// Only these deterministic source transforms can be proven by the input
+// build. Native binaries, clock, process and lifetime checks always execute.
+async function sourceProof(group) {
+    const symmetry = group === 'tools';
+    const sources = symmetry ? ['test/tools/audit/verify-component-symmetry.mjs']
+        : ['test/support/cvid-local-storage.test.mjs','test/support/cvid-templates.test.mjs'];
+    const inputs = symmetry ? ['test/support/unit/component-snapshot.mjs', 'tools/audit/verify-component-symmetry.mjs']
+        : ['test/support/cvid-render.mjs','test/support/cmake.mjs','tools/mvdm-templates/render.cmake',
+           'src/mvdm-templates/original/cvidc','src/mvdm-templates/new/cvidc',
+           'docs/etc/evidence/t495-s14-p5-result.json','src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c'];
+    const settings = {sources, cwd: process.cwd(), node: process.env.NODE_OPTIONS, platform: process.platform};
+    if (symmetry) {
+        // Loading the checker also validates the binding ledgers and external consumers.
+        const {snapshot} = await import('./component-snapshot.mjs');
+        const hash = createHash('sha256');
+        for (const [file, body] of snapshot) hash.update(JSON.stringify([file,body]));
+        settings.snapshot = hash.digest('hex');
+    }
+    const key = buildProofKey('unit-source-' + group, settings, [import.meta.filename,...sources,...inputs]);
+    const proof = loadProof(key);
+    const valid = Array.isArray(proof) && proof.length && sources.every(source =>
+        proof.some(row => row.source === source)) && proof.every(row =>
+        sources.includes(row.source) && row.passed && row.input && row.fault && row.name);
+    return {key,sources,rows:valid ? proof : []};
+}
+
+const building = process.env.NTVDM_BUILD_TEST_INPUTS === '1';
+const proof = physicalRun ? undefined : await sourceProof(Group);
 const sourceOf = file => path.relative(repo, file).replaceAll('\\', '/');
+const pending = new Set(files.filter(file => !proof ||
+    (building ? proof.sources.includes(sourceOf(file)) && !proof.rows.length :
+        !proof.rows.length || !proof.sources.includes(sourceOf(file)))));
+const cases = (proof?.rows ?? []).map(row => ({...row,elapsedMs:0,reused:true,proofKey:proof.key}));
 const inputs = {
     'batch-journal': 'ordered batch journal rows and invalid row variants',
     'build-environments': 'owned child, failed setup and inherited x86/x64 environment deltas',
@@ -68,7 +100,7 @@ if (physicalRun && Group === 'support') {
 }
 const prepare = performance.now();
 const selected = new Set(pending);
-for await (const { type, data } of run({ files: [...selected], isolation: 'none' })) {
+if (selected.size) for await (const { type, data } of run({ files: [...selected], isolation: 'none' })) {
     if (type !== 'test:pass' && type !== 'test:fail') continue;
     const file = data.file && path.resolve(data.file);
     assert(selected.has(file), 'Unexpected unit file: ' + file);
@@ -96,6 +128,7 @@ if (!physicalRun && (!pipe || !passed)) {
 }
 assert(!pending.size, 'Unit files without receipts: ' + [...pending].join(', '));
 assert(passed, 'Test-support unit failed, skipped, or ran outside the selected files');
+if (building && selected.size) saveProof(proof.key, cases);
 if (physicalRun) {
     console.log(JSON.stringify({toolIntegration: Group, checks: cases.length, executionMs}));
 } else if (pipe) console.log(JSON.stringify(report));

@@ -32,7 +32,7 @@ test('standalone and nested test lifetimes, retry and final delivery cleanup', (
             const root = process.argv[process.argv.indexOf('--output-root') + 1];
             const data = JSON.stringify({passed:true, cases:[],
                 ...(process.env.TEST_LEVEL === 'L0' && {queueReadyMs: Date.now() - 1, elapsedMs: 1})});
-            if (process.env.NTVDM_DELIVERY_TEST_ROOT || process.env.FAIL_FIXTURE) {
+            if (process.argv.includes('--log-root') || process.env.NTVDM_DELIVERY_TEST_ROOT || process.env.FAIL_FIXTURE) {
                 fs.mkdirSync(root, {recursive:true});
                 fs.writeFileSync(root + '/checkpoint.json', data);
             } else console.log('unit-summary', data);

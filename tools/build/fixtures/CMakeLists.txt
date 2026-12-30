@@ -411,6 +411,23 @@ include(wow-common-dialog.cmake)
 
 include(wow-copydata.cmake)
 
+# Each vector owns a translation unit and runs once per process.
+# Only combine fixtures without shared state or a process lifetime contract.
+function(wow_vectors target prefix)
+  set(objects)
+  set(entries "")
+  foreach(id IN LISTS ARGN)
+    set(name "${prefix}-${id}")
+    target_compile_definitions(${name}_objects PRIVATE "main=vector_${id}")
+    list(APPEND objects "@${name}")
+    string(APPEND entries "VECTOR(${id})\n")
+  endforeach()
+  file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/${target}.inc" CONTENT "${entries}" @ONLY)
+  fixture(${target} CL test/support/unit/vector_main.c ${objects})
+  target_include_directories(${target}_objects PRIVATE "${CMAKE_BINARY_DIR}")
+  target_compile_definitions(${target}_objects PRIVATE "VECTOR_TABLE=\"${target}.inc\"")
+endfunction()
+
 include(wow-dde.cmake)
 include(wow-file-contracts.cmake)
 

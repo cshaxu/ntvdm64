@@ -35,6 +35,9 @@ await withScratchDirectory('test-inputs', async out => {
     }
     if (wants('unit-tests')) {
         await run('ctest', 'support/unit/verify-unit-ctest', ['--jobs', String(Math.min(limit, 2))]);
+        if ((process.env.NTVDM_LAYER_SCOPE || 'all') === 'all')
+            for (const group of ['support','tools'])
+                await run(group, 'support/unit/verify-test-support-units', ['--group',group]);
         const native = 'support/unit/verify-native-host';
         const cpu = unitCpuProfile();
         const {selectedCases} = JSON.parse(await run('native', native, ['--suite','audited-units']));

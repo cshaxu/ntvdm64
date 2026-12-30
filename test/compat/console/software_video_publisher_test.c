@@ -12,7 +12,7 @@ static BOOL WINAPI compat_console_test_count_dirty_wake(HANDLE event)
 }
 
 #define SetEvent compat_console_test_count_dirty_wake
-#include "../../../src/compat/console/publication.c"
+#include "publication_idle.h"
 #undef SetEvent
 
 static HANDLE compat_console_test_entered,compat_console_test_unblock,compat_console_test_ack;
@@ -97,7 +97,7 @@ int main(void)
     COMPAT_CONSOLE_TEST_CHECK(compat_console_test_calls==2 && compat_console_test_values[0]==1 && compat_console_test_values[1]==201);
     COMPAT_CONSOLE_TEST_CHECK((compat_console_test_times[1].QuadPart-compat_console_test_times[0].QuadPart)*1000000/compat_console_test_frequency.QuadPart>=20000);
     /* Dirty policy belongs to the source; an explicit repeat is a new send. */
-    COMPAT_CONSOLE_TEST_CHECK(WaitForSingleObject(compat_console_test_ack,80)==WAIT_TIMEOUT && compat_console_test_calls==2);
+    COMPAT_CONSOLE_TEST_CHECK(compat_console_test_quiet(p,compat_console_test_ack) && compat_console_test_calls==2);
     COMPAT_CONSOLE_TEST_CHECK(compat_console_test_offer(p,201)==0 && WaitForSingleObject(compat_console_test_ack,5000)==WAIT_OBJECT_0 && compat_console_test_calls==3);
     /* Palette/cursor/font differences are represented in the complete
      * descriptor/payload, not just character memory. Change a palette only. */
@@ -112,7 +112,7 @@ int main(void)
     COMPAT_CONSOLE_TEST_CHECK(compat_console_test_offer(p,202)==0 && !compat_console_worker_base_publication_active(p,FALSE));
     COMPAT_CONSOLE_TEST_CHECK(compat_console_test_calls==5 && compat_console_test_values[4]==202);
     COMPAT_CONSOLE_TEST_CHECK(WaitForSingleObject(compat_console_test_ack,0)==WAIT_OBJECT_0); /* Drain's real send ack. */
-    COMPAT_CONSOLE_TEST_CHECK(WaitForSingleObject(compat_console_test_ack,60)==WAIT_TIMEOUT && compat_console_test_calls==5);
+    COMPAT_CONSOLE_TEST_CHECK(compat_console_test_quiet(p,compat_console_test_ack) && compat_console_test_calls==5);
     COMPAT_CONSOLE_TEST_CHECK(!compat_console_worker_base_publication_active(p,TRUE) && compat_console_test_offer(p,202)==0);
     COMPAT_CONSOLE_TEST_CHECK(WaitForSingleObject(compat_console_test_ack,5000)==WAIT_OBJECT_0 && compat_console_test_calls==6);
     compat_console_test_fail_value=203;COMPAT_CONSOLE_TEST_CHECK(compat_console_test_offer(p,203)==0);
@@ -148,7 +148,7 @@ int main(void)
         COMPAT_CONSOLE_TEST_CHECK(!compat_console_worker_base_publication_set_capture(p,compat_console_test_capture_source,NULL));
         COMPAT_CONSOLE_TEST_CHECK(!compat_console_worker_base_publication_active(p,TRUE));
         uncaptured=compat_console_test_source_captures;
-        COMPAT_CONSOLE_TEST_CHECK(WaitForSingleObject(compat_console_test_ack,80)==WAIT_TIMEOUT && compat_console_test_source_captures==uncaptured);
+        COMPAT_CONSOLE_TEST_CHECK(compat_console_test_quiet(p,compat_console_test_ack) && compat_console_test_source_captures==uncaptured);
         compat_console_test_source_value=301;COMPAT_CONSOLE_TEST_CHECK(!compat_console_worker_base_publication_signal(p));
         COMPAT_CONSOLE_TEST_CHECK(WaitForSingleObject(compat_console_test_ack,5000)==WAIT_OBJECT_0);
         COMPAT_CONSOLE_TEST_CHECK(compat_console_test_calls==before+1 && compat_console_test_values[before]==301 && compat_console_test_source_captures==uncaptured+1);

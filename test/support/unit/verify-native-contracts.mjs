@@ -27,6 +27,28 @@ function controlUnit(component, binary, ...markers) {
     };
 }
 
+function vectorRun(image, entries, args, names = entries.map(item => item.name)) {
+    return { image, args, measurements(witness) {
+        const rows = [...witness.matchAll(/^VECTOR (\S+) us=(\d+)\r?$/gm)];
+        assert.equal(rows.length, entries.length);
+        let cursor = 0;
+        return rows.map((row, i) => {
+            const item = entries[i], text = witness.slice(cursor, row.index);
+            assert.equal(row[1], names[i]);
+            if (item.marker) assert.match(text, item.marker);
+            if (item.reject) assert.doesNotMatch(text, item.reject);
+            if (item.lineCount) assert.equal([...text.matchAll(/^case=/gm)].length, item.lineCount);
+            cursor = row.index + row[0].length;
+            return {case: item.name, elapsedMs: Number(row[2]) / 1000};
+        });
+    }};
+}
+
+function vectors(cases) {
+    const names = cases.map(item => item.args[0]);
+    return [vectorRun(cases[0].image, cases, names, names)];
+}
+
 const profiles = {
     'original-dde-data-boundary':
         controlUnit('non-mvdm', 'wow_original_dde_free_fixture', /WOW_ORIGINAL_DDE_FREE_OK/),
@@ -338,20 +360,8 @@ const profiles = {
         executions(cases) {
             const entries = cases.filter(item => item.image === 'wow-window-entry-scale');
             if (entries.length < 2) return cases;
-            return [{
-                image: entries[0].image, args: [entries[0].args[0], '--batch', ...entries.map(item => item.name)],
-                measurements(witness) {
-                    const rows = [...witness.matchAll(/^VECTOR (\S+) us=(\d+)\r?$/gm)];
-                    assert.equal(rows.length, entries.length);
-                    let cursor = 0;
-                    return rows.map((row, i) => {
-                        assert.equal(row[1], entries[i].name);
-                        assert.match(witness.slice(cursor, row.index), entries[i].marker);
-                        cursor = row.index + row[0].length;
-                        return {case: row[1], elapsedMs: Number(row[2]) / 1000};
-                    });
-                }
-            }, ...cases.filter(item => item.image !== entries[0].image)];
+            const args = [entries[0].args[0], '--batch', ...entries.map(item => item.name)];
+            return [vectorRun(entries[0].image, entries, args), ...cases.filter(item => item.image !== entries[0].image)];
         },
         cases: [
             ...['first', 'next'].flatMap(page => [1, 2, 3, 4].map(step => ({
@@ -502,14 +512,16 @@ const profiles = {
         inOutput: true, evidence: true, timeout: 10000
     },
     'wow-dib-contracts': {
+        executions: vectors,
         component: 'mvdm-host', testKind: 'unit',
-        cases: ['failure_cleanup', 'retirement'].map(name => ({ image: 'wow-dib-' + name, name })),
+        cases: ['failure_cleanup', 'retirement'].map(name => ({ image: 'wow-dib-contracts', args: [name], name })),
         inOutput: true, timeout: 10000
     },
     'wow-provider-contracts': {
+        executions: vectors,
         component: 'mvdm-host', testKind: 'unit',
         cases: ['spool_failure', 'spool_loader_failure', 'winsock_rundown'].map(name => ({
-            image: 'wow-provider-' + name, name
+            image: 'wow-provider-contracts', args: [name], name
         })),
         inOutput: true, timeout: 10000
     },
@@ -538,13 +550,14 @@ const profiles = {
         { image: 'wow-runtime-independent', marker: /WOW_USER_RUNTIME errors=0 peer=1 callout_reacquire=1/ }]
     },
     'wow-file-contracts': {
+        executions: vectors,
         component: 'mvdm-host', testKind: 'unit',
         cases: [
-            { image: 'wow-file-file_attributes_cleanup' },
-            { image: 'wow-file-current_directory', marker: /WOW_CURRENT_DIRECTORY error=0 exact=259 short=261 stale=0/ },
-            { image: 'wow-file-known_dll' },
-            { image: 'wow-file-profile_selection', marker: /WOW_PROFILE_SELECTION null=1 qualified=1 fallback=1 shadow=1/ },
-            { image: 'wow-file-module_filename_boundary', marker: /overlap allocated=2 flushed=2/ }
+            { name: 'wow-file-file_attributes_cleanup', image: 'wow-file-contracts', args: ['file_attributes_cleanup'] },
+            { name: 'wow-file-current_directory', image: 'wow-file-contracts', args: ['current_directory'], marker: /WOW_CURRENT_DIRECTORY error=0 exact=259 short=261 stale=0/ },
+            { name: 'wow-file-known_dll', image: 'wow-file-contracts', args: ['known_dll'] },
+            { name: 'wow-file-profile_selection', image: 'wow-file-contracts', args: ['profile_selection'], marker: /WOW_PROFILE_SELECTION null=1 qualified=1 fallback=1 shadow=1/ },
+            { name: 'wow-file-module_filename_boundary', image: 'wow-file-contracts', args: ['module_filename_boundary'], marker: /overlap allocated=2 flushed=2/ }
         ],
         inOutput: true, timeout: 30000
     },
@@ -646,6 +659,7 @@ const profiles = {
         worker: true, inOutput: true, timeout: 10000
     },
     'wow-dde': {
+        executions: vectors,
         component: 'mvdm-host', testKind: 'unit',
         cases: Object.entries({
             // The invalid empty-list deletion case was retired in 277ca306a.
@@ -653,7 +667,7 @@ const profiles = {
             execute: /DDE_EXECUTE cases=76 errors=0 modes=7 guest_proof=0/,
             conversion16: /conversion16_errors=0 guest_proof=0/,
             conversion32: /conversion32_errors=0 guest_proof=0/
-        }).map(([name, marker]) => ({ name, image: 'wow-dde-' + name, marker, reject: /^FAIL /m,
+        }).map(([name, marker]) => ({ name, image: 'wow-dde', args: [name], marker, reject: /^FAIL /m,
             ...(name.startsWith('conversion') ? { lineCount: name === 'conversion16' ? 56 : 48 } : {}) })),
         evidence: true, inOutput: true, timeout: 30000
     },

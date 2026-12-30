@@ -1,5 +1,5 @@
 #include "compat/include/console_graphics.h"
-#include "compat/console/publication_interface.h"
+#include "publication_idle.h"
 #include "compat/console/console_video_interface.h"
 #include "conapi.h"
 #include <stdio.h>
@@ -85,7 +85,7 @@ int main(void)
     COMPAT_CONSOLE_TEST_CHECK(WaitForSingleObject(mutex,5000)==WAIT_OBJECT_0);
     memset(info.lpBitMap,0x39,16);COMPAT_CONSOLE_TEST_CHECK(ReleaseMutex(mutex));
     COMPAT_CONSOLE_TEST_CHECK(compat_console_graphics_invalidate(surface,&dirty)==1);
-    COMPAT_CONSOLE_TEST_CHECK(WaitForSingleObject(compat_console_test_delivered,80)==WAIT_TIMEOUT && compat_console_test_sends==0);
+    COMPAT_CONSOLE_TEST_CHECK(compat_console_test_quiet(compat_console_test_publisher,compat_console_test_delivered) && compat_console_test_sends==0);
     ntvdm_console_graphics_end_update();
     COMPAT_CONSOLE_TEST_CHECK(WaitForSingleObject(compat_console_test_delivered,5000)==WAIT_OBJECT_0 && compat_console_test_sends==1 && compat_console_test_final_pixel==0x39);
     ResetEvent(compat_console_test_delivered);
@@ -98,7 +98,7 @@ int main(void)
     COMPAT_CONSOLE_TEST_CHECK(WaitForSingleObject(compat_console_test_delivered,5000)==WAIT_OBJECT_0);
     COMPAT_CONSOLE_TEST_CHECK(compat_console_test_sends==3 && compat_console_test_final_pixel==0x5a);
     ResetEvent(compat_console_test_delivered);
-    COMPAT_CONSOLE_TEST_CHECK(WaitForSingleObject(compat_console_test_delivered,80)==WAIT_TIMEOUT && compat_console_test_sends==3);
+    COMPAT_CONSOLE_TEST_CHECK(compat_console_test_quiet(compat_console_test_publisher,compat_console_test_delivered) && compat_console_test_sends==3);
     COMPAT_CONSOLE_TEST_CHECK(WaitForSingleObject(mutex,5000)==WAIT_OBJECT_0);
     memset(info.lpBitMap,0x6b,16);COMPAT_CONSOLE_TEST_CHECK(ReleaseMutex(mutex));
     COMPAT_CONSOLE_TEST_CHECK(compat_console_graphics_invalidate(surface,&dirty)==1);
@@ -141,20 +141,20 @@ int main(void)
         COMPAT_CONSOLE_TEST_CHECK(pal_surface!=INVALID_HANDLE_VALUE && info.hMutex && info.lpBitMap);
         pal_mutex=info.hMutex;
         COMPAT_CONSOLE_TEST_CHECK(MvdmSetConsoleActiveScreenBuffer(pal_surface));
-        COMPAT_CONSOLE_TEST_CHECK(WaitForSingleObject(compat_console_test_delivered,80)==WAIT_TIMEOUT);
+        COMPAT_CONSOLE_TEST_CHECK(compat_console_test_quiet(compat_console_test_publisher,compat_console_test_delivered));
         logical=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,sizeof(*logical)+255*sizeof(PALETTEENTRY));
         COMPAT_CONSOLE_TEST_CHECK(logical);
         logical->palVersion=0x300;logical->palNumEntries=256;
         memcpy(logical->palPalEntry,entries,sizeof(entries));
         palette=CreatePalette(logical);HeapFree(GetProcessHeap(),0,logical);COMPAT_CONSOLE_TEST_CHECK(palette);
         COMPAT_CONSOLE_TEST_CHECK(compat_console_graphics_palette(pal_surface,palette,SYSPAL_STATIC)==1);
-        COMPAT_CONSOLE_TEST_CHECK(WaitForSingleObject(compat_console_test_delivered,100)==WAIT_TIMEOUT && compat_console_test_sends==4);
+        COMPAT_CONSOLE_TEST_CHECK(compat_console_test_quiet(compat_console_test_publisher,compat_console_test_delivered) && compat_console_test_sends==4);
         ntvdm_console_graphics_begin_update();
         COMPAT_CONSOLE_TEST_CHECK(WaitForSingleObject(pal_mutex,5000)==WAIT_OBJECT_0);
         memset(info.lpBitMap,0,16);
         COMPAT_CONSOLE_TEST_CHECK(ReleaseMutex(pal_mutex));
         COMPAT_CONSOLE_TEST_CHECK(compat_console_graphics_invalidate(pal_surface,&top)==1);
-        COMPAT_CONSOLE_TEST_CHECK(WaitForSingleObject(compat_console_test_delivered,80)==WAIT_TIMEOUT && compat_console_test_sends==4);
+        COMPAT_CONSOLE_TEST_CHECK(compat_console_test_quiet(compat_console_test_publisher,compat_console_test_delivered) && compat_console_test_sends==4);
         COMPAT_CONSOLE_TEST_CHECK(compat_console_graphics_invalidate(pal_surface,&bottom)==1);
         ntvdm_console_graphics_end_update();
         COMPAT_CONSOLE_TEST_CHECK(WaitForSingleObject(compat_console_test_delivered,5000)==WAIT_OBJECT_0 && compat_console_test_sends==5 && compat_console_test_final_pixel==0);

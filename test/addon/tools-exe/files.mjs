@@ -53,7 +53,10 @@ export function toolFiles(memory) {
     function run(tool, args, options, batch = false) {
         const prefix = batch ? ['--files'] : ['--files', '0'];
         const result = spawnSync(driverFor(tool), [...prefix, ...args], {
-            ...options, input:input(), stdio:'pipe', encoding:'buffer', maxBuffer:16*1024*1024
+            // The supervisor owns the invisible console. CREATE_NO_WINDOW
+            // would allocate a separate console host for each synchronous batch.
+            ...options, windowsHide: !process.env.NTVDM_SUITE_DESKTOP || process.env.NTVDM_UNIT_REPORT !== 'stdout',
+            input:input(), stdio:'pipe', encoding:'buffer', maxBuffer:16*1024*1024
         });
         if (result.error) throw result.error;
         assert(result.status >= 0 && result.status <= 255 && result.stdout.length >= 4,

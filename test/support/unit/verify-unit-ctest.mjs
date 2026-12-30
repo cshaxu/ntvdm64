@@ -101,7 +101,29 @@ function discover(architecture) {
     return {tree, cache, architecture, ...plan};
 }
 
-async function execute({architecture, tree, tests}, registrations, jobs, suffix = '') {
+// Group only equal launch contracts in one architecture. Limit the number
+// of units per lease so both slots can take new work as batches finish.
+function batches(selected) {
+    const jobs = [], pending = new Map();
+    for (const test of selected) {
+        const {module, props, slots} = test;
+        if (!module || slots !== 1 || props.RUN_SERIAL) {
+            jobs.push([test]);
+            continue;
+        }
+        const key = JSON.stringify([props.LABELS, props.TIMEOUT, props.ENVIRONMENT, props.COST]);
+        let batch = pending.get(key);
+        if (!batch || batch.length === 10) {
+            batch = [];
+            jobs.push(batch);
+            pending.set(key, batch);
+        }
+        batch.push(test);
+    }
+    return jobs;
+}
+
+async function execute({architecture, tree, tests, cache}, registrations, jobs, suffix = '') {
     if (!registrations.size) return;
     const begin = performance.now();
     let serialRuns = 0, multiSlotRuns = 0, occupiedMs = 0;
@@ -113,11 +135,15 @@ async function execute({architecture, tree, tests}, registrations, jobs, suffix 
         return {...test, props, slots};
     });
     selected.sort((a, b) => (b.props.COST ?? 0) - (a.props.COST ?? 0));
-    const run = limitGates(async test => {
-        const {name, command, props, slots} = test;
-        if (buildOnly) prepareCTestDirectories(tree, test);
-        else assert(!props.WORKING_DIRECTORY && !test.folders.length, 'L0 CTest requested scratch: ' + name);
-        const [file, ...args] = command;
+    const queue = batches(selected);
+    const run = limitGates(async batch => {
+        const {command, props, slots} = batch[0];
+        for (const test of batch) {
+            if (buildOnly) prepareCTestDirectories(tree, test);
+            else assert(!test.props.WORKING_DIRECTORY && !test.folders.length, 'L0 CTest requested scratch: ' + test.name);
+        }
+        const [file, ...args] = batch.length === 1 ? command : [path.join(cache, 'ctest-batch.exe'),
+            ...batch.flatMap(test => [test.module, String(test.command.length - 1), ...test.command])];
         const cwd = props.WORKING_DIRECTORY ?? current;
         const env = {...process.env, CMAKE_GENERATOR: 'Ninja', TEMP: cwd, TMP: cwd, TMPDIR: cwd};
         for (const entry of props.ENVIRONMENT ?? []) {
@@ -127,32 +153,42 @@ async function execute({architecture, tree, tests}, registrations, jobs, suffix 
         }
         const capture = {};
         const start = performance.now();
-        const row = {architecture, component: registrations.get(name), name, passed: false};
-        let pid;
+        const rows = batch.map(({name}) => ({architecture, component: registrations.get(name), name, passed:false, elapsedMs:0}));
+        let pid, index = 0, exit, failure;
         try {
             const result = await runOwned(file, args, {cwd, env, capture, timeout: (props.TIMEOUT ?? 600) * 1000,
                 onSpawn: id => { pid = id; }});
-            row.passed = result.exit === 0;
-            if (!row.passed) row.exit = result.exit;
+            exit = result.exit;
+            if (batch.length > 1) {
+                for (const match of capture.stdout.matchAll(/^CTEST_RESULT (\d+) (-?\d+) (\d+)$/gm)) {
+                    assert(index < rows.length && +match[1] === index, 'Invalid batch receipt');
+                    rows[index].elapsedMs = +match[3];
+                    assert.equal(+match[2], 0, rows[index].name);
+                    rows[index++].passed = true;
+                }
+                assert.equal(index, rows.length, 'Missing batch receipts');
+            }
+            assert.equal(exit, 0, 'CTest program failed');
+            if (rows.length === 1) rows[0].passed = true;
         } catch (error) {
-            row.error = error.message;
+            const row = rows[Math.min(index, rows.length - 1)];
+            failure = error.message;
+            Object.assign(row, {passed:false, error:failure, pid, exit, cwd, ...capture});
+            process.stderr.write([architecture, row.name, failure, exit, capture.stdout, capture.stderr].join('\n') + '\n');
         }
-        row.elapsedMs = Math.round(performance.now() - start);
-        occupiedMs += row.elapsedMs * slots;
-        if (!row.passed) {
-            Object.assign(row, {pid, cwd, ...capture});
-            process.stderr.write([architecture, name, row.error ?? row.exit, capture.stdout, capture.stderr].join('\n') + '\n');
-        }
-        return row;
-    }, jobs, test => test.slots);
-    const results = await Promise.allSettled(selected.map(test => run(test)));
-    const receipts = results.filter(r => r.status === 'fulfilled').map(r => r.value);
+        const elapsedMs = Math.round(performance.now() - start);
+        if (rows.length === 1) rows[0].elapsedMs = elapsedMs;
+        occupiedMs += elapsedMs * slots;
+        return rows;
+    }, jobs, batch => batch[0].slots);
+    const results = await Promise.allSettled(queue.map(batch => run(batch)));
+    const receipts = results.filter(r => r.status === 'fulfilled').flatMap(r => r.value);
     cases.push(...receipts);
     const elapsedMs = Math.round(performance.now() - begin);
     const errors = results.filter(r => r.status === 'rejected').map(r => r.reason);
     const failed = errors.length || receipts.some(row => !row.passed);
     phases.push({architecture, phase: 'test' + suffix, elapsedMs, exit: failed ? 1 : 0});
-    slotUsage.push({architecture, jobs, serialRuns, multiSlotRuns, occupiedMs, elapsedMs});
+    slotUsage.push({architecture, jobs, launches: queue.length, serialRuns, multiSlotRuns, occupiedMs, elapsedMs});
     if (errors.length) throw new AggregateError(errors, 'CTest execution failed: ' + architecture);
     reconcileCTest(receipts, architecture, registrations);
     assert(!failed, 'CTest unit cases failed: ' + architecture);

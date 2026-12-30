@@ -5,8 +5,7 @@ set_property(TARGET console-resize-contract_objects PROPERTY FIXTURE_LIBRARIES u
 fixture(console-snapshot-test LINK test/support/console_snapshot_test.c)
 target_compile_options(console-snapshot-test_objects PRIVATE /std:c11)
 
-fixture(console-graphics-publication LINK src/compat/console/publication.c
-    src/compat/console/dib.c
+fixture(console-graphics-publication LINK src/compat/console/dib.c
   test/compat/console/graphics_publication_test.c)
 set_property(TARGET console-graphics-publication_objects PROPERTY COMPILE_OPTIONS /nologo /TC /W4 /WX /O2)
 target_include_directories(console-graphics-publication_objects PRIVATE "${NTVDM_REPO}/src/compat/include")
