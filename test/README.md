@@ -227,7 +227,7 @@ an intact success proof for its declared inputs. See tool-proof.mjs for
 the seven eligible infrastructure checks. Newly discovered contracts run
 by default. Every batch validates its own runtime and runs real tool CLI,
 DOS and native sessions. Build tool inputs before running the selected tiers.
-Within L1 each executed physical file takes one slot and uses its own Node worker
+Within L1 each executed physical file takes one slot and uses its own Node process
 inside the isolated suite job. Optional marker suffixes describe publication
 transactions, supervisor deadlines or resource lifetimes. They affect only
 ready-queue priority. The two DOS shells reserve two slots together to prove

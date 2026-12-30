@@ -8,7 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { capturedTool, spawnSync } from '../../support/integration-process.mjs';
 import { withScratchDirectory } from '../../support/output-path.mjs';
-import { hashBytes, hashFile, repo, writeJson } from '../../support/fixture-process.mjs';
+import { runOwned, ownedTimes, hashBytes, hashFile, repo, writeJson } from '../../support/fixture-process.mjs';
 
 test('package validation and independent publication rollback', async () => {
     assert(fs.statSync(tool).isFile(), 'Missing ntvdm-stage build input');
@@ -44,20 +44,26 @@ async function verify(out) {
         assert.equal(result.status, 0, 'Native command failed: ' + args.join(' ') + '\n' + result.stderr);
         return result.stdout.trim();
     }
+    // Keep both exit paths of the single-image command. All other input
+    // combinations exercise the same machine() in one native invocation.
     const inspections = [];
+    const originals = new Map();
     for (const [arch, wrong, name] of [['x86', 'x64', 'ntvdm.exe'], ['x64', 'x86', 'run16.exe']]) {
         const input = path.join(assets, name);
-        const hash = hashFile(input);
+        originals.set(input, hashFile(input));
         const copy = path.join(out, name);
-        success('--machine', arch, input);
-        inspections.push(wrong, input);
+        if (arch === 'x64') success('--machine', arch, input);
+        else inspections.push(arch, input);
         fs.copyFileSync(input, copy);
-        inspections.push(arch, copy);
-        assert.equal(hashFile(input), hash);
+        inspections.push(wrong, input, arch, copy);
     }
     const originalImage = fs.readFileSync(path.join(assets, 'ntvdm.exe'));
+    const pe = originalImage.readUInt32LE(60);
+    const header = originalImage.subarray(0, pe + 24 + originalImage.readUInt16LE(pe + 20));
     for (const kind of ['empty', 'signature', 'offset', 'magic']) {
-        const bytes = Buffer.from(originalImage);
+        // Retain the DOS, COFF and complete optional headers. No sections
+        // are read by check_machine, including on the bad-magic path.
+        const bytes = Buffer.from(header);
         if (kind === 'signature') bytes[0] = 0;
         if (kind === 'offset') bytes.writeInt32LE(0x7fffffff, 60);
         if (kind === 'magic') bytes.writeUInt16LE(0, bytes.readUInt32LE(60) + 24);
@@ -65,11 +71,12 @@ async function verify(out) {
         fs.writeFileSync(invalid, kind === 'empty' ? Buffer.alloc(0) : bytes);
         inspections.push('x86', invalid);
     }
-    // ERROR_BAD_EXE_FORMAT for each rejection, not an arbitrary nonzero exit.
+    // ERROR_BAD_EXE_FORMAT for each bad image and ERROR_FILE_NOT_FOUND for absence.
+    inspections.push('x86', path.join(out, 'missing.exe'));
     assert.deepEqual(success('--machines', ...inspections).split(/\s+/).map(Number),
-        [193, 0, 193, 0, 193, 193, 193, 193]);
+        [0, 193, 0, 193, 0, 193, 193, 193, 193, 2]);
     assert.equal(native('--machine', 'arm64', path.join(assets, 'ntvdm.exe')).status, 87);
-    assert.notEqual(native('--machine', 'x86', path.join(out, 'missing.exe')).status, 0);
+    for (const [input, hash] of originals) assert.equal(hashFile(input), hash);
     console.log('PASS machine and malformed images');
     finish('machine');
 
@@ -162,32 +169,32 @@ async function verify(out) {
     fs.writeFileSync(path.join(out, 'addons.txt'), hashFile(stagedManifest));
     const inventoryArg = '-Daddons=' + members.sort().join(';');
     const transactions = [];
-    function delivery(failure, action = 'verify') {
+    async function delivery(failure, action = 'verify') {
         const begin = performance.now();
-        const result = spawnSync(cmake, ['-Daction=' + action, fixtureRoot, inventoryArg,
-            '-P', deliveryTool], { ...capturedTool, encoding: 'utf8' });
-        if (result.error) throw result.error;
-        transactions.push({ action, expected: failure?.source ?? 'success', elapsedMs: Math.round(performance.now() - begin) });
-        if (!failure) return assert.equal(result.status, 0, result.stderr);
-        assert.notEqual(result.status, 0);
+        const before = {...ownedTimes};
+        const result = await runOwned(cmake, ['-Daction=' + action, fixtureRoot, inventoryArg, '-P', deliveryTool], {});
+        const costs = Object.fromEntries(['spawnMs','lifetimeMs','drainMs'].map(k => [k, Math.round(ownedTimes[k] - before[k])]));
+        transactions.push({ action, ...costs, expected: failure?.source ?? 'success', elapsedMs: Math.round(performance.now() - begin) });
+        if (!failure) return assert.equal(result.exit, 0, result.stderr);
+        assert.notEqual(result.exit, 0);
         assert.match(result.stderr, failure);
+        return result.stdout;
     }
-    // Recovery already verifies both destinations before the negative cases.
-    delivery(null, 'recover');
-    delivery(/Runtime recovery requires a missing directory/, 'recover-existing');
+    const recovery = await delivery(/Runtime recovery requires a missing directory/, 'recover');
+    assert.match(recovery, /Testing second recovery/);
     assert(fs.existsSync(path.join(installed, 'system32/COMMAND.COM')));
     assert(!fs.existsSync(path.join(installed, 'system32/VDMBOOT.COM')));
     const wow = path.join(system, 'WOW32.DLL');
     fs.unlinkSync(wow);
-    delivery(/WOW32[.]DLL/);
+    await delivery(/WOW32[.]DLL/);
     fs.copyFileSync(path.join(system, 'nthook32.dll'), wow);
-    delivery(/Hash mismatch/);
+    await delivery(/Hash mismatch/);
     fs.copyFileSync(path.join(repository, 'WOW32.DLL'), wow);
     writeManifest(rows.filter(row => row.Name !== 'VJOY.DLL'));
-    delivery(/Invalid product manifest/);
+    await delivery(/Invalid product manifest/);
     writeManifest(rows);
     fs.appendFileSync(path.join(installed, 'system32/ntsrv.exe'), 'changed');
-    delivery(/Hash mismatch/);
+    await delivery(/Hash mismatch/);
     // Force the second runtime write to fail after the repository committed.
     const [first, second] = rows.map(row => row.Name);
     const staged = path.join(repository, first);
@@ -203,7 +210,7 @@ async function verify(out) {
     const previous = hashFile(local), priorRepository = hashFile(staged);
     const occupied = path.join(installed, 'system32', second + '.ntvdm64-next');
     fs.writeFileSync(occupied, 'unrelated', { flag: 'wx' });
-    delivery(/Publication failed/, 'split');
+    await delivery(/Publication failed/, 'split');
     assert.equal(fs.readFileSync(occupied, 'utf8'), 'unrelated');
     assert(!fs.existsSync(local + '.ntvdm64-next'));
     assert(!fs.existsSync(staged + '.ntvdm64-next'));
@@ -215,7 +222,7 @@ async function verify(out) {
     const committed = path.join(out, 'committed-image');
     fs.linkSync(staged, committed);
     try {
-        delivery(null, 'restore');
+        await delivery(null, 'restore');
         assert.equal(hashFile(staged), priorRepository);
         assert.equal(hashFile(addon), priorAddon);
         assert.equal(hashFile(path.join(addons, drivers[0].file)), candidate);

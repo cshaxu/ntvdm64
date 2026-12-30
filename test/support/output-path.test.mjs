@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { cmake } from './cmake.mjs';
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { once } from 'node:events';
 import { checkedPath, claim, scratchDirectory, shortScratch } from './output-path.mjs';
@@ -26,7 +27,7 @@ test('test.ini rejects missing, redirected and over-budget outputs before creati
         const scratch = path.join(cwd, 'scratch/current');
         const ini = path.join(cwd, 'test.ini');
         const profiles = fs.readFileSync(path.join(repo, 'test.ini'), 'utf8').replaceAll('\r\n','\n').split('\n\n').slice(1).join('\n\n');
-        const check = (...options) => spawnSync('cmake', [...options, '-P', 'tools/build/OutputPath.cmake'], {
+        const check = (...options) => spawnSync(cmake, [...options, '-P', 'tools/build/OutputPath.cmake'], {
             cwd, ...capturedTool, encoding: 'utf8', env: { ...process.env, TMP: scratch }
         });
         assert.match(check().stderr, /Missing or linked test.ini/);
@@ -53,14 +54,11 @@ test('test.ini rejects missing, redirected and over-budget outputs before creati
         const protectedRoots = ['Fixtures', '.Tools', '.NINJA', '.ccache'];
         for (const name of protectedRoots)
             assert.throws(() => checkedPath(path.join(shortScratch, name, 'probe')), /Read-only build inputs|Protected inputs/);
-        const batch = spawnSync('cmake', ['-Dprotected=' + protectedRoots.join(';'),
+        const batch = spawnSync(cmake, ['-Dprotected=' + protectedRoots.join(';'),
             '-P', path.join(repo, 'test/support/output-rejections.cmake')], { cwd, ...capturedTool, encoding: 'utf8' });
-        assert.equal(batch.status, 0, batch.stderr);
-        fs.mkdirSync(path.join(cwd, 'build'));
-        const stray = path.join(cwd,'build/stray.log');
-        fs.writeFileSync(stray, 'keep');
-        assert.match(check().stderr, /Non-cache build entry/);
-        fs.unlinkSync(stray);
+        assert.equal(batch.status, 1, batch.stderr);
+        assert.match(batch.stderr, /Non-cache build entry/);
+        fs.unlinkSync(path.join(cwd, 'build/stray.log'));
         assert.match(check('-DRECEIPT=' + path.join(shortScratch, protectedRoots[0], 'probe')).stderr,
             /Protected input root/);
         fs.mkdirSync(path.join(cwd, 'scratch/nested'), { recursive: true });

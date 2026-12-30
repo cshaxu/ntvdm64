@@ -1,6 +1,7 @@
 // @tool-integration deadline
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
+import { once } from 'node:events';
 import fs from 'node:fs';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
@@ -17,13 +18,17 @@ async function until(check, timeout = 5000) {
     }
 }
 
-if (mode === 'descendant') {
-    const { checkedPath } = await import('../../support/output-path.mjs');
-    fs.writeFileSync(checkedPath(target), String(process.pid), { flag: 'wx' });
-    await delay(30000);
-} else if (mode === 'parent') {
-    const child = spawn(process.execPath, [script, 'descendant', target], { stdio: 'ignore', windowsHide: true });
-    await until(() => fs.existsSync(target));
+if (mode === 'parent') {
+    // A live grandchild must outlast its parent without relying on a pipe
+    // kept open by that parent. Publish its PID only after a real handshake.
+    const child = spawn(process.execPath, ['-e', 'process.send(process.pid);setTimeout(()=>{},30000)'],
+        {stdio:[0, 'ignore', 'ignore', 'ipc'], windowsHide:true});
+    const [pid] = await once(child, 'message');
+    assert.equal(pid, child.pid);
+    child.disconnect();
+    assert.equal(path.dirname(target), process.cwd());
+    assert.equal(path.basename(target), args[0] + '.pid');
+    fs.writeFileSync(target, String(pid), {flag:'wx'});
     if (args[0] === 'direct') {
         const chunks = [];
         for await (const chunk of process.stdin) chunks.push(chunk);

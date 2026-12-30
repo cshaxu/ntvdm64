@@ -21,7 +21,8 @@ test('standalone and nested test lifetimes, retry and final delivery cleanup', (
         for (const dir of ['tools/build', 'tools/audit']) fs.mkdirSync(path.join(cwd, dir), { recursive: true });
         for (const file of ['test.ini', 'tools/build/DeliveryRoot.cmake', 'tools/build/OutputPath.cmake',
             'tools/build/TempPolicy.cmake', 'tools/build/TempPolicy.mjs', 'tools/build/Test.cmake',
-            'tools/build/DeliveryPackage.cmake', 'tools/build/TestSelection.cmake', 'tools/build/Clear-BuildOutput.mjs', 'tools/audit/DeliveryEvidence.mjs',
+            'tools/build/DeliveryRetry.cmake', 'tools/build/DeliveryPackage.cmake', 'tools/build/TestSelection.cmake',
+            'tools/build/Clear-BuildOutput.mjs', 'tools/audit/DeliveryEvidence.mjs',
             'tools/audit/DeliveryTiming.mjs'])
             fs.copyFileSync(path.join(repo, file), path.join(cwd, file));
         const run = (level, nested = false, fail = false, only = '', id = 'sample') => spawnSync(cmake,
@@ -112,6 +113,38 @@ test('standalone and nested test lifetimes, retry and final delivery cleanup', (
         write(path.join(cwd, 'selection.cmake'), `
             cmake_minimum_required(VERSION 4.4.1)
             file(ARCHIVE_CREATE OUTPUT assets/WINNT.zip PATHS WINNT FORMAT zip)
+            function(check_retry)
+              include("tools/build/DeliveryRetry.cmake")
+              set(original "head\\nlayer=all\\nsrc/main.c abc\\ntest/a.c abc")
+              function(check state expected)
+                delivery_delta("\${original}" "\${state}" actual)
+                if(NOT actual STREQUAL expected)
+                  message(FATAL_ERROR "Expected \${expected}, got \${actual}")
+                endif()
+              endfunction()
+              check("head\\nlayer=all\\nsrc/main.c abc" tests)
+              check("\${original}\\ntest/b.c abc" tests)
+              check("\${original}\\ntools/build/worker/units.cmake abc" graph)
+              check("\${original}\\nsrc/new.c abc" product)
+              check("\${original}\\nunknown abc" product)
+              check("other\\nlayer=all\\nsrc/main.c abc" product)
+              check("head\\nlayer=F\\nsrc/main.c abc" product)
+              check("head\\nlayer=all\\nsrc/main.c def" product)
+              set(NTVDM_WORK .)
+              set(out slot)
+              set(LEVEL small)
+              set(report slot/Full/unit-tests/checkpoint.json)
+              file(MAKE_DIRECTORY current/locks slot/Full/unit-tests slot/backup)
+              file(WRITE slot/inputs.txt "\${original}")
+              file(WRITE slot/published.txt "live")
+              file(WRITE slot/backup/index.txt "original")
+              file(WRITE slot/level.txt "small")
+              file(WRITE "\${report}" "old")
+              file(SHA256 "\${report}" digest)
+              file(WRITE slot/passed.txt "small \${digest}")
+              refresh_tests("changed")
+            endfunction()
+            check_retry()
             include(tools/build/TestSelection.cmake)
             select_test_gates(medium "" "")
             if(selection_error OR NOT selection STREQUAL "--level;medium")
@@ -141,6 +174,13 @@ test('standalone and nested test lifetimes, retry and final delivery cleanup', (
         const refused = run('targeted', true, false, 'dos-shell');
         assert.equal(refused.status, 1, refused.stderr);
         assert.match(refused.stderr.replace(/\s+/g, ' '), /Targeted checks require an explicit standalone gate list/);
+        const read = p => fs.readFileSync(path.join(cwd, 'slot', p), 'utf8');
+        assert.equal(read('published.txt'), 'live');
+        assert.equal(read('backup/index.txt'), 'original');
+        assert.equal(read('inputs.txt'), 'changed');
+        assert.equal(read('attempt-1/Full/unit-tests/checkpoint.json'), 'old');
+        assert.match(read('attempt-1/passed.txt'), /^small [a-f0-9]{64}$/);
+        for (const p of ['passed.txt', 'Full', 'level.txt']) assert(!fs.existsSync(path.join(cwd, 'slot', p)));
         write(path.join(cwd, 'tools/build/guest-media.json'),
             JSON.stringify({archive_sha256: hashFile(path.join(cwd, 'assets/WINNT.zip'))}));
         // Exercise both the standalone release and L2 alias with one suite.
@@ -260,50 +300,4 @@ test('only explicit outputs survive a probe for a downstream reader', () =>
             });
             assert.equal(fs.existsSync(file), Boolean(dest));
         }
-    }));
-
-test('test changes invalidate results without replacing published files', () =>
-    withScratchDirectory('delivery-inputs', async cwd => {
-        const module = path.join(repo, 'tools/build/DeliveryRetry.cmake').replaceAll('\\', '/');
-        fs.writeFileSync(path.join(cwd, 'refresh.cmake'), `
-cmake_minimum_required(VERSION 4.4.1)
-include("${module}")
-set(original "head\\nlayer=all\\nsrc/main.c abc\\ntest/a.c abc")
-function(check state expected)
-  delivery_delta("\${original}" "\${state}" actual)
-  if(NOT actual STREQUAL expected)
-    message(FATAL_ERROR "Expected \${expected}, got \${actual}")
-  endif()
-endfunction()
-check("head\\nlayer=all\\nsrc/main.c abc" tests)
-check("\${original}\\ntest/b.c abc" tests)
-check("\${original}\\ntools/build/worker/units.cmake abc" graph)
-check("\${original}\\nsrc/new.c abc" product)
-check("\${original}\\nunknown abc" product)
-check("other\\nlayer=all\\nsrc/main.c abc" product)
-check("head\\nlayer=F\\nsrc/main.c abc" product)
-check("head\\nlayer=all\\nsrc/main.c def" product)
-set(NTVDM_WORK .)
-set(out slot)
-set(LEVEL small)
-set(report slot/Full/unit-tests/checkpoint.json)
-file(MAKE_DIRECTORY current/locks slot/Full/unit-tests slot/backup)
-file(WRITE slot/inputs.txt "\${original}")
-file(WRITE slot/published.txt "live")
-file(WRITE slot/backup/index.txt "original")
-file(WRITE slot/level.txt "small")
-file(WRITE "\${report}" "old")
-file(SHA256 "\${report}" digest)
-file(WRITE slot/passed.txt "small \${digest}")
-refresh_tests("changed")
-`);
-        const result = spawnSync(cmake, ['-P', 'refresh.cmake'], {cwd, windowsHide: true, encoding: 'utf8'});
-        assert.equal(result.status, 0, result.stderr);
-        const read = p => fs.readFileSync(path.join(cwd, 'slot', p), 'utf8');
-        assert.equal(read('published.txt'), 'live');
-        assert.equal(read('backup/index.txt'), 'original');
-        assert.equal(read('inputs.txt'), 'changed');
-        assert.equal(read('attempt-1/Full/unit-tests/checkpoint.json'), 'old');
-        assert.match(read('attempt-1/passed.txt'), /^small [a-f0-9]{64}$/);
-        for (const p of ['passed.txt', 'Full', 'level.txt']) assert(!fs.existsSync(path.join(cwd, 'slot', p)));
     }));

@@ -1,4 +1,4 @@
-import { fingerprint, inputProofKey, loadProof, saveProof } from './unit/proof.mjs';
+import { fingerprint, inputProofKey, invalidateProof, loadProof, saveProof } from './unit/proof.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
@@ -109,6 +109,10 @@ test('CTest registration materializes only selected build contracts', t => {
     assert.notEqual(fingerprint([extra], [cache]), consumed);
     fs.unlinkSync(extra);
     assert.throws(() => inputProofKey('registration-selftest', ['A'], [extra]), {code:'ENOENT'});
+    assert.deepEqual(loadProof(key()), {passed: true});
+    invalidateProof('registration-selftest');
+    invalidateProof('registration-selftest');
+    assert.equal(loadProof(key()), undefined);
     const {tests} = readCTest(cache, work);
     prepareCTestDirectories(work, tests[2]);
     assert(!fs.existsSync(work));

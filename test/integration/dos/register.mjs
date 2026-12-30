@@ -17,9 +17,8 @@ export function prepare(wants, graph) {
 }
 
 export function register({ setupGate, node, join, report, integration, sourceArgs, observer, insideBuild, options }) {
-    // Overlap the file transactions with the two live guest desktops.
     // These are ready-queue weights, never dependencies between cases.
-    const priority = {pair: -5, transaction: -4, session: -3, deadline: -2, lifecycle: -1};
+    const priority = {pair: -5, session: -4, transaction: -3, deadline: -2, lifecycle: -1};
     setupGate('basic-tools', async lease => {
         await join([checkTools(lease, priority, join), lease(verifyTools, 'tool-cli')]);
     }, {group: true});

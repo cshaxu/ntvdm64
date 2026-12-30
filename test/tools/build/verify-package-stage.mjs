@@ -112,7 +112,7 @@ async function verify(out) {
                 assert.equal(fs.readFileSync(image, 'utf8'), text);
                 assert(!fs.existsSync(path.join(root, 'obsolete')));
                 assert(!fs.existsSync(path.join(root, 'temporary')));
-                if (text === 'new') assert.equal(spawnSync('attrib.exe', ['+H', image], capturedTool).status, 0);
+                if (text === 'new') assert.equal(spawnSync(path.join(process.env.SystemRoot, 'System32', 'attrib.exe'), ['+H', image], capturedTool).status, 0);
                 fs.writeFileSync(path.join(root, 'temporary'), 'temporary');
             };
             await withStage(sample, { runtimeImages: ['run16.exe'] }, check, text !== 'new');
@@ -126,7 +126,7 @@ async function verify(out) {
     for (const name of ['builds', 'logs', 'logs2', 'empty']) fs.mkdirSync(path.join(pkg, name));
     const hidden = path.join(pkg, 'hidden.txt');
     fs.writeFileSync(hidden, 'hidden input');
-    const attr = spawnSync('attrib.exe', ['+H', hidden], capturedTool);
+    const attr = spawnSync(path.join(process.env.SystemRoot, 'System32', 'attrib.exe'), ['+H', hidden], capturedTool);
     assert.equal(attr.status, 0);
     await withStage(pkg, {}, async (root, stage) => {
         assert.deepEqual(read(path.join(root, manifestName)), rows);

@@ -35,3 +35,8 @@ foreach(name IN LISTS protected)
     _message(FATAL_ERROR "Accepted protected input ${name}")
   endif()
 endforeach()
+
+# Finish this batch with a genuine fatal diagnostic from the quota checker.
+file(MAKE_DIRECTORY build)
+file(WRITE build/stray.log "keep")
+check_temp_budgets()

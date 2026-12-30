@@ -284,7 +284,8 @@ int main(int argc,char **argv)
     DTASKMGR_WORKER *entries=NULL;
     BOOL empty=argc==2 && !_stricmp(argv[1],"--empty");
     BOOL tree=argc==2 && !_stricmp(argv[1],"--tree-json");
-    BOOL trace=argc==3 && !_stricmp(argv[1],"--trace-json");
+    BOOL carrier=argc==3 && !_stricmp(argv[1],"--carrier-json");
+    BOOL trace=carrier || argc==3 && !_stricmp(argv[1],"--trace-json");
     BOOL gui_check=argc==3 && !_stricmp(argv[1],"--check-gui");
     BOOL node_close=argc==4 && !_stricmp(argv[1],"--close-node");
     BOOL wow_task_close=argc==2 && !_stricmp(argv[1],"--close-wow-task");
@@ -321,13 +322,23 @@ int main(int argc,char **argv)
     if (existing) {
         if(trace) {
             WORKER_TRACE_NODE *nodes=NULL;ULONG actual=0,coverage=0;
-            DWORD pid=strtoul(argv[2],NULL,10);
-            CHECK(pid);
+            DWORD selector=strtoul(argv[2],NULL,10);
+            CHECK(selector);
             for(index=0;index<count;++index)
-                if(entries[index].key.category==COMMON_PROTOCOL_MANAGEMENT_WORKER && entries[index].process_id==pid)break;
+                if(entries[index].key.category==COMMON_PROTOCOL_MANAGEMENT_WORKER &&
+                   (carrier ? entries[index].kind : entries[index].process_id)==selector)break;
             CHECK(index<count);
             CHECK(!common_rpc_worker_task_trace(&management,&entries[index].key,&coverage,&actual,&nodes));
-            wprintf(L"{\"coverage\":%lu,\"nodes\":[",coverage);
+            if(carrier) {
+                wprintf(L"{\"pid\":%lu,\"before\":",entries[index].process_id);
+                json_snapshot(entries,count);
+                MIDL_user_free(entries);entries=NULL;count=0;
+                CHECK(!common_rpc_task_snapshot(&management,&count,&entries));
+                wprintf(L",\"after\":");
+                json_snapshot(entries,count);
+                putwchar(L',');
+            } else putwchar(L'{');
+            wprintf(L"\"coverage\":%lu,\"nodes\":[",coverage);
             for(index=0;index<actual;++index) {
                 if(index)putwchar(L',');
                 wprintf(L"{\"node\":%llu,\"parent\":%llu,\"relation\":%lu,\"source\":%lu,\"kind\":%lu,\"pid\":%lu,\"task\":%lu,\"state\":%lu,\"flags\":%lu,\"psp\":%lu,\"entered\":%llu,\"started\":%llu,\"image\":",

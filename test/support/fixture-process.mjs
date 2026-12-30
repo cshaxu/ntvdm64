@@ -305,7 +305,7 @@ export async function buildFixture(args, options) {
 // nor environment values belong in the timing receipt.
 export const ownedTimes = {starts: 0, spawnMs: 0, lifetimeMs: 0, drainMs: 0};
 export async function runOwned(file, args, {
-    stdin, stdout, stderr, capture, overwrite = false, timeout = 60000, cwd = repo, windowsVerbatimArguments = false, env = process.env, signal, onSpawn, onMessage, onOutput
+    stdin, stdout, stderr, capture, overwrite = false, timeout = 60000, cwd = repo, windowsVerbatimArguments = false, env = process.env, signal, onSpawn, onMessage, onOutput, leafProcess = false
 }) {
     signal?.throwIfAborted();
     if (stdout === undefined && stderr === undefined) capture ??= {};
@@ -380,6 +380,9 @@ export async function runOwned(file, args, {
         const stop = error => {
             if (child.exitCode !== null || child.signalCode !== null || !child.pid) return;
             failure = error;
+            // Leaf observers never start a child. Use their existing process
+            // handle directly, without a tree walk or a second PID lookup.
+            if (leafProcess) return child.kill();
             const stop = spawnSync('taskkill.exe', ['/pid', String(child.pid), '/t', '/f'], { timeout: 10000 });
             if (stop.status !== 0 && child.exitCode === null) child.kill();
         };

@@ -8,7 +8,7 @@
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T519 S19 P1, Ordinary |
+| Identifier Mode | Numeric T519 S19 P2, Ordinary |
 | Candidate Proposal | [Suites](../proposals/proposal-integration-suites-001.md) |
 | Original Owner Request | [L1 audit](../etc/evidence/t519-s19.md) |
 | Admission And Approval | Owner closed S18 and admitted S19. S17 remains paused. |

@@ -15,7 +15,7 @@ export async function pinTestProcess(observer, pid, image, log, { watchMs } = {}
         ['--watch-exact-process', String(pid), image, String(watchMs)];
     const capture = {};
     const pending = runOwned(observer, args, {
-        signal: control.signal, timeout: (watchMs ?? 30000) + 2000,
+        signal: control.signal, leafProcess: true, timeout: (watchMs ?? 30000) + 2000,
         ...(log ? { stdout: log, stderr: log + '.err' } : { capture })
     }).then(receipt => ({ receipt }), error => ({ error })).finally(() => { ended = true; });
     const report = () => !log ? capture.stdout ?? '' : fs.existsSync(log) ? fs.readFileSync(log, 'utf8') : '';

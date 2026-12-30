@@ -62,9 +62,16 @@ export function buildProofKey(domain, details, roots, tools = [cmake, ctest, nin
             'test/support/unit/layers.mjs', ...roots]);
 }
 
+const proofPath = domain => path.join(repo, 'build/.ninja/unit-proofs', digest(domain) + '.json');
+
+export function invalidateProof(domain) {
+    const file = checkedPath(proofPath(domain), {cache:true});
+    if (fs.existsSync(file)) fs.unlinkSync(file);
+}
+
 export function inputProofKey(domain, details, roots) {
     const key = digest(JSON.stringify([domain, details, process.arch, process.versions.node, fingerprint(roots)]));
-    files.set(key, path.join(repo, 'build/.ninja/unit-proofs', digest(domain) + '.json'));
+    files.set(key, proofPath(domain));
     return key;
 }
 
