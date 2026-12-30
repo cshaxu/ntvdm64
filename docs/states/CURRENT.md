@@ -8,7 +8,7 @@
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T519 S18 P21, Ordinary |
+| Identifier Mode | Numeric T519 S18 P22, Ordinary |
 | Candidate Proposal | [Suites](../proposals/proposal-integration-suites-001.md) |
 | Original Owner Request | [L0 I/O](../etc/evidence/t519-s18.md) |
 | Admission And Approval | Owner added S18. Suspend [S17](../etc/evidence/t519-s17.md) after P37. |
@@ -17,7 +17,7 @@
 | Reference Baseline | b7961394cb, all A–F units. |
 | Files And ABI Surface | Test framework, fixture builds, filesystem cases, isolated desktop supervisor. No product ABI change. |
 | Applicable Rules | Execution, architecture, coding, documentation and source policy. |
-| Verification | P21 L0 only, four topological slots, isolated desktop and unchanged coverage. |
+| Verification | P22 L0 only, four topological slots, isolated desktop and unchanged coverage. |
 | Expected Markers | Matching unit selection, transient write guard and actual file, byte and time measurements. |
 | Asset Needs | Current release and prebuilt test inputs. |
 | Reporting Requirements | Compare distinct paths, observed sizes and elapsed times with the same measurement scope. |
@@ -37,6 +37,7 @@
 | P14 Verification | [Proof scheduling](../etc/evidence/t519-s18.md) 1635 selected, 10.680 s active, 12.232 s complete. |
 | P15 Verification | [ABI inputs](../etc/evidence/t519-s18.md) 1635 selected, 9.733 s active, 11.370 s complete. |
 | P16 Verification | [Local fixtures](../etc/evidence/t519-s18.md) 1635 selected, 9.971 s active, 11.506 s complete. |
+| P22 Verification | [Freeze generated inputs once per native batch](../etc/evidence/t519-s18.md) 9.062 s active, 31.391 slot seconds, 464 starts, 10.619 s complete. |
 | P21 Verification | [Reuse deterministic layer selection checks](../etc/evidence/t519-s18.md) 9.556 s active, 33.278 slot seconds, 464 starts, 11.115 s complete. |
 | P20 Verification | [Unify native module and child execution](../etc/evidence/t519-s18.md) 11.718 s active, 40.545 slot seconds, 466 starts, 13.594 s complete. |
 | P19 Verification | [Unify native registration by owner and architecture](../etc/evidence/t519-s18.md) 9.813 s active, 34.098 slot seconds, 466 starts, 11.373 s complete. |

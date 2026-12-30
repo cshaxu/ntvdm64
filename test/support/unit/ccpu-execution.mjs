@@ -4,7 +4,7 @@ import path from 'node:path';
 
 function worker(image, required, cases, extra = {}) {
     return {
-        worker: true, component: 'mvdm-host', testKind: 'unit', target: image + '.exe',
+        worker: true, component: 'mvdm-host', target: image + '.exe',
         map: { file: image + '.exe.map', required }, inOutput: true, timeout: 60000,
         cases: cases.map(item => ({ image, markerOnStderr: true, ...item })),
         ...extra

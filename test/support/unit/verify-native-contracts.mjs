@@ -23,7 +23,7 @@ import { verifyMenuWitnesses } from '../../integration/observation/verify-wow-me
 const observation = 'test/integration/observation/';
 function controlUnit(component, binary, ...markers) {
     return {
-        component, testKind: 'unit', cache: 'msvc-x86-release/call-boundaries-native',
+        component, cache: 'msvc-x86-release/call-boundaries-native',
         cases: [{ image: 'bin/' + binary, name: 'body', markers }]
     };
 }
@@ -62,7 +62,7 @@ const profiles = {
     'dialog-keyboard-boundary':
         controlUnit('compat', 'wow_dialog_keyboard_entry_fixture', /dialog-keyboard-entry failures=0/, /^private_desktop=1$/m),
     'native-control-units': {
-        component: 'compat', testKind: 'unit', cache: 'msvc-x86-release/call-boundaries-native',
+        component: 'compat', cache: 'msvc-x86-release/call-boundaries-native',
         targets: ['original-getset-boundary', 'native-control-boundary', 'original-string-boundaries',
             'original-mnemonic-drawing-boundaries', 'original-state-drawing-boundaries',
             'dialog-native-owner-research', 'button-focus-research', 'call-boundaries'],
@@ -81,7 +81,7 @@ const profiles = {
         controlUnit('wow32-dll', 'wow_control_fnid_fixture', /WOW_CONTROL_CLASS errors=0 native_atoms=1/),
     'crt-runtime-unit': {
         target: 'lib-win32-test-crt-compat-contracts', audit: verifyCrtCompat, inOutput: true,
-        component: 'lib-win32', testKind: 'unit', cache: 'msvc-x86-release/wow32',
+        component: 'lib-win32', cache: 'msvc-x86-release/wow32',
         cases: ['production', 'standalone'].map(provider => ({
             image: 'tests/crt/' + provider, name: provider === 'production' ? 'format-scan' : 'format-scan-standalone',
             marker: /PASS CRT compatibility formatting, scanning and failure/
@@ -95,7 +95,7 @@ const profiles = {
         targets: ['modesw-guard-1', 'modesw-guard-2'], audit: verifyModeswGuards
     },
     'ccpu-abi': {
-        component: 'mvdm-host', worker: true, testKind: 'unit',
+        component: 'mvdm-host', worker: true,
         targets: ['ccpu-leaf', 'ccpu-neg64', 'native-int-prefix', 'softpc-provider-units'], inOutput: true,
         cases: [{ image: 'native-int-prefix', count: [/^case=\d+ exception=/gm, 5] }],
         audit: () => ({
@@ -106,48 +106,48 @@ const profiles = {
         })
     },
     'softpc-provider-boundaries': {
-        component: 'mvdm-host', worker: true, testKind: 'unit', target: 'softpc-provider-units',
+        component: 'mvdm-host', worker: true, target: 'softpc-provider-units',
         cases: [
             { name: 'keycode-boundary', image: 'keycode-object-contract', args: ['--boundary'],
                 marker: /KEYCODE_BOUNDARY expected_rejected=2 actual_rejected=2/ }
         ]
     },
     'wow-def-window-bits-unit': {
-        component: 'wow32-dll', testKind: 'unit',
+        component: 'wow32-dll',
         cache: 'msvc-x86-release/call-boundaries-native',
         cases: [{ image: 'bin/wow_def_window_bits_fixture', name: 'bounded-message-bitmap',
             marker: /WOW_DEF_WINDOW_BITS_BOUNDARY_OK/ }]
     },
     'original-default-messages-unit': {
-        component: 'non-mvdm', testKind: 'unit',
+        component: 'non-mvdm',
         cache: 'msvc-x86-release/call-boundaries-native',
         cases: [{ image: 'bin/wow_default_messages_fixture', name: 'message-table-initialization',
             marker: /default_messages_failures=0/ }]
     },
     'wow-generic-helper-unit': {
-        component: 'mvdm-host', testKind: 'unit', cache: 'msvc-x86-release/wow32',
+        component: 'mvdm-host', cache: 'msvc-x86-release/wow32',
         cases: [{ image: 'wow-generic-helper-unit', name: 'calling-convention',
             marker: /generic helper checks: errors=0 exception=1/ }]
     },
     'wow-task-close-result': {
-        component: 'wow32-dll', testKind: 'unit', cache: 'msvc-x86-release/wow32',
+        component: 'wow32-dll', cache: 'msvc-x86-release/wow32',
         cases: [
             { image: 'task-close-result', marker: /^WOW_TASK_CLOSE_RESULT .*success-reopen=0\r?$/m },
             { image: 'task-close-result-failures', args: ['--failures'], marker: /^WOW_TASK_CLOSE_FAILURES .*balanced=1\r?$/m }
         ]
     },
     'wow-generic-thunk-unit': {
-        component: 'mvdm-host', testKind: 'unit', cache: 'msvc-x86-release/wow32',
+        component: 'mvdm-host', cache: 'msvc-x86-release/wow32',
         cases: [{ image: 'wow-generic-thunk-unit', name: 'argument-order-and-stack',
             marker: /^errors=0\r?$/m }]
     },
     'vjoy-gameport': {
-        component: 'mvdm-host', worker: true, testKind: 'unit', cases: [
+        component: 'mvdm-host', worker: true, cases: [
             { image: 'vjoy-gameport-test', marker: /^VJOY_GAMEPORT_PASS/m }
         ]
     },
     'softpc-observer-error': {
-        component: 'compat', testKind: 'unit',
+        component: 'compat',
         architectures: ['x86', 'x64'], evidence: true, inOutput: true, timeout: 20000,
         frozenInputs: ['src/compat/worker/mvdm_softpc_observation.c', 'test/support/unit/trace_sink.h', 'test/compat/worker/softpc_observer_error_test.c'],
         executions(cases) {
@@ -174,7 +174,7 @@ const profiles = {
         })
     },
     'redirector-async': {
-        component: 'compat', testKind: 'unit', architectures: ['x86', 'x64'],
+        component: 'compat', architectures: ['x86', 'x64'],
         evidence: true, inOutput: true, timeout: 10000,
         cases: [{ image: 'redirector_async_publication_test', name: 'result',
             markers: [/assertions=28 failures=0/, /PASS ended guest memory cannot publish/,
@@ -182,7 +182,7 @@ const profiles = {
         frozenInputs: ['src/compat/redirector/redirector_async.c', 'test/compat/redirector/async_publication_test.c']
     },
     'wow-module-alias': {
-        component: 'mvdm-host', testKind: 'unit',
+        component: 'mvdm-host',
         cache: 'msvc-x86-release/wow32', evidence: true, inOutput: true, timeout: 30000,
         frozenInputs: ['src/mvdm-host/wow32/wole2.c', 'test/mvdm-host/wow32/wow_module_alias_fixture.c'],
         generatedInputs: ['module-alias.exe.map'], map: { file: 'module-alias.exe.map' },
@@ -190,7 +190,7 @@ const profiles = {
             marker: /^WOW_MODULE_ALIAS_BOUNDS_AND_LIFETIME_OK\r\n$/ }]
     },
     'wow-callback-abort-ccpu': {
-        component: 'mvdm-host', testKind: 'unit',
+        component: 'mvdm-host',
         worker: true, evidence: true, inOutput: true, timeout: 180000,
         frozenInputs: ['c_main.c', 'c_xtrn.c', 'ntthread.c'].map(file => 'src/mvdm-host/softpc.new/base/ccpu386/' + file),
         generatedInputs: ['wow-callback-abort-ccpu.exe.map'],
@@ -205,19 +205,19 @@ const profiles = {
             markers: [/CCPU_INTERFACE_OK/, /CCPU_CONTROL_OK/], count: [/CCPU_ABORT_OK thread=/g, 3] }]
     },
     'wow-dispatch-exception': {
-        component: 'mvdm-host', testKind: 'unit',
+        component: 'mvdm-host',
         cache: 'msvc-x86-release/wow32', evidence: true, inOutput: true, timeout: 30000,
         generatedInputs: ['dispatch/original-wndproc.inc', 'wow-dispatch-exception.exe.map'],
         map: { file: 'wow-dispatch-exception.exe.map',
             reject: /\s_(W32Init@0|W32DllInitialize@12|LockWowSharedMemory@0|fixture_unused_original_invoke@8|wow_user_borrow_enter@4|wow_user_borrow_leave_required@4|fixture_unreachable_dependency|fixture_unreachable_data)\s/ },
-        cases: [{ image: 'wow-dispatch-exception', name: 'fixture', copyAs: 'fixture.exe', args: ['--verify'],
+        cases: [{ image: 'wow-dispatch-exception', name: 'fixture', args: ['--verify'],
             markers: [/PASS selected W32Dispatch and W32Exception/,
                 /^WOW_WNDPROC_ORDINARY cases=4 success=1 false=1 suppressed=1 user16=1\r?$/m,
                 /DISPATCH_SEARCH debugger-first-chance=1 child-exit=0/],
             counts: [[/DISPATCH_EXCEPTION phase=/g, 8], [/HARD_ERROR_SCOPE mode=/g, 5]] }]
     },
     'wow-entry-abi': {
-        component: 'wow32-dll', testKind: 'unit',
+        component: 'wow32-dll',
         evidence: true, inOutput: true, timeout: 30000,
         frozenInputs: ['src/compat/wow/dispatch.c',
             ...['boolean_fixture', 'loader_provider', 'loader_fixture'].map(suffix => 'test/wow32-dll/wow_dll_' +
@@ -231,7 +231,7 @@ const profiles = {
         ]
     },
     'native-input-contracts': {
-        component: 'compat', testKind: 'unit',
+        component: 'compat',
         cache: 'msvc-x86-release/wow32', evidence: true, inOutput: true, timeout: 60000,
         generatedPaths: ['input-membership-object.txt'],
         executions(cases) {
@@ -264,18 +264,18 @@ const profiles = {
         note: 'Supplementary private-desktop caret and attachment fixture with a controlled failure seam.'
     },
     'wow-native-query': {
-        component: 'mvdm-host', testKind: 'unit',
+        component: 'mvdm-host',
         target: 'wow-native-references', cache: 'msvc-x86-release/wow32', evidence: true, inOutput: true, timeout: 30000,
         frozenInputs: [observation + 'wow_native_query_contract.c'],
         generatedInputs: ['native-query-objects.txt'],
-        cases: [{ image: 'native-query', copyAs: 'probe.exe', requireX86: true,
+        cases: [{ image: 'native-query', requireX86: true,
             marker: /WOW_NATIVE_QUERY_CONTRACT checks=\d+ errors=0 rows=8/, check: verifyWowQueryBindings }]
     },
     'wow-native-queue-order': {
-        component: 'non-mvdm', testKind: 'unit',
+        component: 'non-mvdm',
         target: 'wow-native-references', cache: 'msvc-x86-release/wow32', evidence: true, inOutput: true, timeout: 30000,
         frozenInputs: [observation + 'wow_native_queue_order_reference.c'],
-        cases: [{ image: 'native-queue', name: 'body', copyAs: 'reference.exe', requireX86: true, markers: [
+        cases: [{ image: 'native-queue', name: 'body', requireX86: true, markers: [
             ...[0, 1].flatMap(wide => [0, 1].map(producer => new RegExp('^NATIVE_QUEUE_REFERENCE wide=' + wide +
                 ' post_quit=' + producer + ' ordinary_before_quit=1 sentinel=1 bound=64\\r?$', 'm'))),
             /^NATIVE_QUEUE_REFERENCE errors=0 old_first_call_quit_assumption_rejected=4\r?$/m
@@ -293,21 +293,21 @@ const profiles = {
             ...['wow_callback_abort_fixture', 'wow_original_callback_frame_fixture',
                 'wow_public_callback_rejection_fixture'].map(stem => 'test/mvdm-host/wow32/' + stem + '.c')],
         cases: [
-            { image: 'extension-extension', name: 'extension', testKind: 'unit',
+            { image: 'extension-extension', name: 'extension',
                 marker: /WOW_NATIVE_EXTENSION_BOUNDARY errors=0 .*unwind=1 reject=1 result_error=1 native_loader=1 tid32_native_sync=1 mm_private_exports=11/ },
-            { image: 'extension-mm-body', name: 'mm-body', testKind: 'unit',
+            { image: 'extension-mm-body', name: 'mm-body',
                 marker: /WOW_ORIGINAL_MM_EXTENSION errors=0 actual_body=1 five_args=1 directory_order=1 zero_target=1 exception=1 tid32_through_original=1/ },
             { image: 'extension-rejection', name: 'rejection',
-                component: 'mvdm-host', testKind: 'unit', unitTarget: 'wow-extension-rejection',
+                component: 'mvdm-host', unitTarget: 'wow-extension-rejection',
                 marker: /WOW_PUBLIC_CALLBACK_REJECTION errors=0 .*invalid_size_untouched=1 no_guest_entry=1/ },
             { image: 'extension-original-frame', name: 'frame-and-abort', args: ['--verify-all'],
-                component: 'mvdm-host', testKind: 'unit', unitTarget: 'wow-extension-original-frame',
+                component: 'mvdm-host', unitTarget: 'wow-extension-original-frame',
                 marker: /PASS selected CallBack16/,
                 counts: [[/ORIGINAL_CALLBACK_FRAME phase=/g, 4], [/CALLBACK_ABORT_OK name=/g, 11]] }
         ]
     },
     'wow-reverse-construction': {
-        component: 'mvdm-host', testKind: 'unit',
+        component: 'mvdm-host',
         evidence: true, inOutput: true, timeout: 30000,
         frozenInputs: ['src/compat/xp-abi/wowuserp.h', 'src/mvdm-host/inc/wowcmpat.h',
             'tools/build/fixtures/wow-reverse-construction.cmake', 'src/mvdm-host/inc/wow.h',
@@ -322,25 +322,25 @@ const profiles = {
         component: 'mvdm-host',
         evidence: true, inOutput: true, timeout: 30000,
         cases: [
-            { image: 'wow-cursor-call', name: 'cursor-run', testKind: 'unit',
+            { image: 'wow-cursor-call', name: 'cursor-run',
                 marker: /WOW_CURSOR_CALL_ORDER errors=0 cases=3 output=3 aliases=3 output_errors=0 alias_errors=0 return_errors=0/ },
-            { image: 'wow-bitmap-call', name: 'bitmap-run', testKind: 'unit',
+            { image: 'wow-bitmap-call', name: 'bitmap-run',
                 marker: /WOW_BITMAP_CALL_ORDER errors=0 output=2/ },
             { image: 'wow-cursor-resource', name: 'cursor-resource-binding',
-                component: 'compat', testKind: 'unit',
+                component: 'compat',
                 markers: [/WOW_CURSOR_RESOURCE_BOUNDARY_OK/, /stock_shared=1/, /invalid_resource_refused=1/],
                 count: [/^icon=.*created=1/gm, 6] }
         ]
     },
     'wow-cursor-resource-route': {
-        component: 'compat', testKind: 'unit', architectures: ['x86', 'x64'],
+        component: 'compat', architectures: ['x86', 'x64'],
         evidence: true, frozenInputs: ['src/compat/wow/handlers.c',
             'src/compat/xp-abi/wowuserp.h', 'test/compat/wow/cursor_resource_route_fixture.c'],
         cases: [{ image: 'wow-cursor-resource-route',
             marker: /WOW_CURSOR_RESOURCE_ROUTE_PASS memory=2 named=2 rejected=2 provider_failure=2/ }]
     },
     'wow-shell-callback': {
-        component: 'compat', testKind: 'unit',
+        component: 'compat',
         cache: 'msvc-x86-release/wow32', evidence: true, inOutput: true, timeout: 30000,
         frozenInputs: ['src/compat/wow/wow_shell_callback.c', 'test/compat/wow/shell_scope_fixture.c',
             observation + 'wow_shell_callback_probe.c'],
@@ -363,14 +363,14 @@ const profiles = {
         }))
     },
     'wow-lifecycle-task-order': {
-        component: 'compat', testKind: 'unit', cache: 'msvc-x86-release/wow32',
+        component: 'compat', cache: 'msvc-x86-release/wow32',
         cases: [{image: 'lifecycle-host-task', markers: [
             /^WOW_TASK_PAIR sent_only=1 quit=39 survivor=7$/m,
             /^WOW_HOST_TASK checks=[1-9]\d* reports=2 task=7 version=778$/m
         ]}]
     },
     'wow-lifecycle-window-borrow': {
-        component: 'compat', testKind: 'unit', cache: 'msvc-x86-release/wow32', inOutput: true, timeout: 60000,
+        component: 'compat', cache: 'msvc-x86-release/wow32', inOutput: true, timeout: 60000,
         prerequisites: [{graph: 'worker', target: 'wow-lifecycle-real-inputs'}],
         executions(cases) {
             const entries = cases.filter(item => item.image === 'wow-window-entry-scale');
@@ -400,7 +400,7 @@ const profiles = {
         ]
     },
     'wow-creation': {
-        cache: 'msvc-x86-release/wow32', testKind: 'unit', timeout: 30000,
+        cache: 'msvc-x86-release/wow32', timeout: 30000,
         cases: [
             { image: 'creation-hook', component: 'mvdm-host', unitTarget: 'wow-creation-hook',
                 marker: /^WOW_HOOK_CONTEXT errors=0 nested=1 exception=1$/m },
@@ -416,7 +416,7 @@ const profiles = {
         ]
     },
     'wow-bitmap': {
-        component: 'mvdm-host', testKind: 'unit',
+        component: 'mvdm-host',
         cache: 'msvc-x86-release/wow32', evidence: true, inOutput: true, timeout: 60000,
         cases: [
             { image: 'bitmap-binding', name: 'binding-run', unitTarget: 'bitmap-binding.exe', markers: [/WOW_BITMAP_BINDING_OK/,
@@ -424,12 +424,12 @@ const profiles = {
                 /XP_RESOURCE_COLOR_OK rgb32=0 bitfields=3 explicit=7 minimum=1x1/,
                 /WOW_BITMAP_THUNK_NATIVE_CHAIN_OK bytes=98304 pixels=2 rejected=1 leaks=0/] },
             { image: 'bitmap-binding_failure', name: 'binding_failure-run', component: 'compat',
-                testKind: 'unit', unitTarget: 'bitmap-binding_failure.exe', marker: /WOW_BITMAP_BINDING_FAILURE_OK/ }
+                unitTarget: 'bitmap-binding_failure.exe', marker: /WOW_BITMAP_BINDING_FAILURE_OK/ }
         ],
         report: () => verifyWowRegistration(repo)
     },
     'wow-gdi-alias': {
-        component: 'compat', testKind: 'unit',
+        component: 'compat',
         architectures: ['x86', 'x64'], inOutput: true, evidence: true, timeout: 30000,
         cases: [{ image: 'wow-gdi-alias', marker: /WOW_GDI_ALIAS errors=0/ }]
     },
@@ -444,21 +444,21 @@ const profiles = {
         component: 'compat', cache: 'msvc-x86-release/wow32', cases: [], audit: userDeclarations
     },
     'wow-registry-shutdown': {
-        component: 'compat', testKind: 'unit',
+        component: 'compat',
         cache: 'msvc-x86-release/wow32', evidence: true, timeout: 30000,
         generatedPaths: ['registry-shutdown-provider.txt'],
         frozenInputs: ['test/compat/wow/registry_shutdown_fixture.c', 'test/compat/wow/registry_fixture_support.h'],
-        cases: [{ image: 'registry-shutdown', name: 'fixture', copyAs: 'fixture.exe',
+        cases: [{ image: 'registry-shutdown', name: 'fixture',
             marker: /WOW_REGISTRY_POPULATED_SHUTDOWN_OK/ }]
     },
     'wow-registry-lease': {
-        component: 'compat', testKind: 'unit', cache: 'msvc-x86-release/wow32', timeout: 30000,
+        component: 'compat', cache: 'msvc-x86-release/wow32', timeout: 30000,
         cases: [{ image: 'wow-registry-lease', args: ['--unit'], marker: /WOW_REGISTRY_LEASE_UNIT_PASS tokens=4096/ }],
         frozenInputs: ['src/compat/wow/wow_registry.c', 'test/compat/wow/registry_lease_fixture.c',
             'test/compat/wow/registry_fixture_support.h']
     },
     'wow-registry-provider': {
-        component: 'compat', testKind: 'unit', architectures: ['x86', 'x64'], inOutput: true, timeout: 40000,
+        component: 'compat', architectures: ['x86', 'x64'], inOutput: true, timeout: 40000,
         cases: [{ image: 'wow-registry-provider', marker: /PROVIDER concurrent_reads=2000 writes=32 native_and_wow=1 exception_unlock=1 absent_null=1/ },
             { image: 'wow-registry-overlay', separateProcess: true, unitTarget: 'wow-registry-overlay',
                 marker: /T461_S3_REGISTRY_PERSISTENCE_OK/ }],
@@ -466,13 +466,13 @@ const profiles = {
             'test/compat/wow/t461_registry_overlay_fixture.c', 'test/compat/wow/registry_store.h']
     },
     'wow-registration-trace': {
-        component: 'compat', testKind: 'unit', cache: 'msvc-x86-release/wow32', inOutput: true,
+        component: 'compat', cache: 'msvc-x86-release/wow32', inOutput: true,
         cases: [{ image: 'wow-registration-trace', marker: /WOW_RETIREMENT_TRACE_LAST_ERROR cases=12 failures=0/ }],
         generatedInputs: ['wow-registration-trace.inc'],
         frozenInputs: ['src/compat/wow/wow_user_failure.c', 'test/support/unit/trace_sink.h', 'test/compat/wow/registration_trace_error_fixture.c']
     },
     'wow-callback-cost-unit': {
-        component: 'test-support', testKind: 'unit',
+        component: 'test-support',
         evidence: true, inOutput: true, timeout: 30000,
         frozenInputs: ['fixture.c', 'data.h', 'instrument.h', 'dispatch.h', 'probe.h']
             .map(suffix => observation + 'wow_callback_cost_' + suffix),
@@ -480,7 +480,7 @@ const profiles = {
             marker: /CALLBACK_COST_UNIT errors=0 nested=1 exact_result_error=1 rejection=1 exception=1 untracked=1 readonly=1 overflow=1 negative_states=9 negative_identities=3 handles=([0-9]+)\/\1 phase_tls=1/ }]
     },
     'wow-accelerator': {
-        component: 'mvdm-host', testKind: 'unit',
+        component: 'mvdm-host',
         evidence: true, inOutput: true, timeout: 30000,
         frozenInputs: ['src/mvdm-host/wow32/waccel.c'],
         generatedInputs: ['accel-create32.inc', 'accel-alias.inc'],
@@ -490,7 +490,7 @@ const profiles = {
         ]
     },
     'wow-controlled-boundaries': {
-        component: 'mvdm-host', testKind: 'unit',
+        component: 'mvdm-host',
         cases: [
             { image: 'wow-boundary-descriptor', name: 'descriptor', marker: /PASS valid=26 negative=15 guest_free=3/ },
             { image: 'wow-boundary-clipboard', name: 'clipboard', args: ['--expect-fixed'],
@@ -502,16 +502,16 @@ const profiles = {
         evidence: true
     },
     'monitor-printer': {
-        component: 'compat', testKind: 'unit', architectures: ['x86', 'x64'],
+        component: 'compat', architectures: ['x86', 'x64'],
         cases: [{ image: 'monitor-printer', marker: /COMPAT_MONITOR_PRINTER_PASS/ }]
     },
     'native-input-geometry': {
-        component: 'ntvwm-exe', testKind: 'unit', architectures: ['x86', 'x64'],
+        component: 'ntvwm-exe', architectures: ['x86', 'x64'],
         cases: [{ image: 'native-input-geometry', marker: /native input geometry failures=0 captures=0 viewport-reads=3/ }],
         frozenInputs: ['src/ntvwm-exe/presentation.c', 'test/ntvwm-exe/native_input_geometry_test.c']
     },
     'redir-contracts': {
-        component: 'mvdm-host', testKind: 'unit',
+        component: 'mvdm-host',
         cases: [
             { image: 'dlc-event', marker: /DLC_WORKER_EVENT checks=[1-9]\d* failures=0/ },
             { image: 'redir-queue', marker: /REDIR_ASYNC_RESULT checks=[1-9]\d* failures=0/ },
@@ -520,7 +520,7 @@ const profiles = {
         ]
     },
     'wow-output-contracts': {
-        component: 'mvdm-host', testKind: 'unit',
+        component: 'mvdm-host',
         cases: ['embedding_root', 'fax_failure', 'font_output'].map(name => ({
             image: 'wow-output-' + name, name,
             component: name === 'embedding_root' ? 'compat' : 'mvdm-host'
@@ -529,35 +529,35 @@ const profiles = {
     },
     'wow-dib-contracts': {
         executions: vectors,
-        component: 'mvdm-host', testKind: 'unit',
+        component: 'mvdm-host',
         cases: ['failure_cleanup', 'retirement'].map(name => ({ image: 'wow-dib-contracts', args: [name], name })),
         inOutput: true, timeout: 10000
     },
     'wow-provider-contracts': {
         executions: vectors,
-        component: 'mvdm-host', testKind: 'unit',
+        component: 'mvdm-host',
         cases: ['spool_failure', 'spool_loader_failure', 'winsock_rundown'].map(name => ({
             image: 'wow-provider-contracts', args: [name], name
         })),
         inOutput: true, timeout: 10000
     },
     'wow-font-contracts': {
-        component: 'compat', testKind: 'unit',
+        component: 'compat',
         cases: ['glyph', 'etm', 'etm-native', 'tracking', 'tracking-search'].map(name => ({
             image: 'wow-font-' + name, name
         }))
     },
     'wow-metafile-host': {
-        component: 'mvdm-host', testKind: 'unit', inOutput: true,
+        component: 'mvdm-host', inOutput: true,
         cases: [{ image: 'wow-metafile-host', name: 'result', marker: /WOW_METAFILE_PUBLIC_HOST_OK/i }]
     },
     'wow-start-glass-forwarding': {
-        component: 'compat', testKind: 'unit', architectures: ['x86', 'x64'],
+        component: 'compat', architectures: ['x86', 'x64'],
         cases: [{ image: 'wow-start-glass-forwarding', marker: /WOW_START_GLASS errors=0 forwards=3 missing=2/ }],
         frozenInputs: ['src/compat/wow/wow_start_glass.c', 'test/compat/wow/start_glass_fixture.c']
     },
     'wow-session-contracts': {
-        component: 'compat', testKind: 'unit', architectures: ['x86', 'x64'],
+        component: 'compat', architectures: ['x86', 'x64'],
         evidence: true, frozenInputs: ['src/compat/wow/user_session.c',
             'src/compat/wow/wow_page.c', 'src/compat/worker/host_context.c',
             'test/compat/wow/user_session_binding_fixture.c', 'test/compat/wow/user_runtime_fixture.c'],
@@ -567,7 +567,7 @@ const profiles = {
     },
     'wow-file-contracts': {
         executions: vectors,
-        component: 'mvdm-host', testKind: 'unit',
+        component: 'mvdm-host',
         cases: [
             { name: 'wow-file-file_attributes_cleanup', image: 'wow-file-contracts', args: ['file_attributes_cleanup'] },
             { name: 'wow-file-current_directory', image: 'wow-file-contracts', args: ['current_directory'], marker: /WOW_CURRENT_DIRECTORY error=0 exact=259 short=261 stale=0/ },
@@ -578,33 +578,33 @@ const profiles = {
         inOutput: true, timeout: 30000
     },
     'common-native-hook-packet': {
-        component: 'common', testKind: 'unit',
+        component: 'common',
         cases: [{ image: 'common-native-hook-packet' }],
         architectures: ['x86', 'x64']
     },
     'worker-base-channel': {
-        component: 'worker-base', testKind: 'unit',
+        component: 'worker-base',
         cases: [{ image: 'worker-base-channel', marker: /^PASS worker I\/O acquisition/m }],
         architectures: ['x86', 'x64']
     },
     'common-codec-native-launch': {
-        component: 'common', testKind: 'unit',
+        component: 'common',
         cases: [{ image: 'common-codec-native-launch', marker: /^PASS native launch typed fields and ownership/m }],
         architectures: ['x86', 'x64']
     },
     'netlib-packstr': {
-        component: 'non-mvdm', testKind: 'unit',
+        component: 'non-mvdm',
         cases: [{ image: 'netlib-packstr', name: 'result', recordExit: true }],
         worker: true, inOutput: true, timeout: 10000
     },
     'ccpu-shared-xp-sas-disk': {
-        component: 'mvdm-host', testKind: 'unit', worker: true, target: 'ccpu-memory-suite.exe',
+        component: 'mvdm-host', worker: true, target: 'ccpu-memory-suite.exe',
         inOutput: true, evidence: true, timeout: 30000,
         frozenInputs: ['base/ccpu386/ccpusas4.c', 'base/disks/diskbios.c', 'host/src/sim32.c'].map(file => 'src/mvdm-host/softpc.new/' + file),
         cases: [{ name: 'ccpu-bios-access-test', image: 'ccpu-memory-suite', args: ['bios-access'], markerOnStderr: true, marker: /CCPU_BIOS_ACCESS cases=\d+ failures=0/ }]
     },
     'ccpu-shared-xp-video': {
-        component: 'mvdm-host', testKind: 'unit', worker: true, target: 'cvidc-vector-binding-fixture.exe',
+        component: 'mvdm-host', worker: true, target: 'cvidc-vector-binding-fixture.exe',
         inOutput: true, evidence: true, timeout: 60000,
         frozenInputs: ['src/mvdm-host/softpc.new/base/video/egwrtm12.c',
             'src/mvdm-host/softpc.new/base/video/egawrtm0.c', 'src/mvdm-host/softpc.new/base/video/ega_writ.c',
@@ -625,7 +625,7 @@ const profiles = {
     ...Object.fromEntries(['page', 'span'].map(kind => {
         const image = 'ccpu-x87-' + kind + '-test';
         return [image, {
-            component: 'mvdm-host', testKind: 'unit', worker: true, target: image + '.exe', matrix: true,
+            component: 'mvdm-host', worker: true, target: image + '.exe', matrix: true,
             inOutput: true, timeout: 30000,
             map: { file: image + '.exe.map', required: [/original-ccpu386:zfrsrvd\.obj/i,
                 new RegExp('ccpu_x87_' + kind + '_fixture\\.obj', 'i')] },
@@ -637,26 +637,26 @@ const profiles = {
         }];
     })),
     'ccpu-fist64': {
-        component: 'mvdm-host', testKind: 'unit', worker: true, target: 'ccpu-fist64-test.exe',
+        component: 'mvdm-host', worker: true, target: 'ccpu-fist64-test.exe',
         inOutput: true, timeout: 30000,
         cases: [{ image: 'ccpu-fist64-test', markerOnStderr: true, markers: [
             /FIST64 cases=16 failures=0/, /X87 flags=2048 stores=4 failures=0/
         ] }]
     },
     'ccpu-dma-transfer': {
-        component: 'mvdm-host', testKind: 'unit', worker: true,
+        component: 'mvdm-host', worker: true,
         inOutput: true, evidence: true, timeout: 30000,
         frozenInputs: ['src/mvdm-host/softpc.new/base/system/at_dma.c'],
         cases: [{ image: 'ccpu-dma-transfer', markerOnStderr: true, marker: /DMA_TRANSFER checks=\d+ failures=0 controllers=2 widths=2 directions=2 wrap=1/ }]
     },
     'ccpu-option-rom': {
-        component: 'mvdm-host', testKind: 'unit', worker: true, target: 'ccpu-option-rom',
+        component: 'mvdm-host', worker: true, target: 'ccpu-option-rom',
         inOutput: true, evidence: true, timeout: 60000,
         frozenInputs: ['src/mvdm-host/softpc.new/base/system/rom.c'],
         cases: [{ image: 'ccpu-option-rom', markerOnStderr: true, marker: /OPTION_ROM_ENTRY cs=c000 caller_restored=1 stack_restored=1/ }]
     },
     'ccpu-conditional-transfer': {
-        component: 'mvdm-host', testKind: 'unit', worker: true, target: 'ccpu-callback',
+        component: 'mvdm-host', worker: true, target: 'ccpu-callback',
         inOutput: true, timeout: 30000,
         environment: () => ({ ...process.env, CCPU_CALLF_CHECK: '1' }),
         map: { file: 'ccpu-memory-suite.exe.map', required: [/^.*_CALLF\s+[^\r\n]*original-ccpu386:call\.obj/m] },
@@ -670,13 +670,13 @@ const profiles = {
         ]
     },
     'ccpu-event-consumers': {
-        component: 'mvdm-host', testKind: 'unit',
+        component: 'mvdm-host',
         cases: [{ image: 'ccpu-event-consumers', name: 'result', recordExit: true }],
         worker: true, inOutput: true, timeout: 10000
     },
     'wow-dde': {
         executions: vectors,
-        component: 'mvdm-host', testKind: 'unit',
+        component: 'mvdm-host',
         cases: Object.entries({
             // The invalid empty-list deletion case was retired in 277ca306a.
             alias: /DDE_ALIAS cases=289 errors=0 nodes=0 guest_proof=0 transport_proof=0/,
@@ -688,7 +688,7 @@ const profiles = {
         evidence: true, inOutput: true, timeout: 30000
     },
     'wow-pending-native': {
-        component: 'mvdm-host', testKind: 'unit', architectures: ['x86', 'x64'],
+        component: 'mvdm-host', architectures: ['x86', 'x64'],
         target: 'wow_pending_native_control', timeout: 30000,
         cases: [{ image: 'message-probes/MSGDEATH', name: 'destroy', check(cache, out, text, arch) {
             const bits = arch === 'x86' ? 32 : 64;
@@ -698,7 +698,7 @@ const profiles = {
         } }]
     },
     'wow-reply-payload': {
-        component: 'mvdm-host', testKind: 'unit', inOutput: true, timeout: 30000,
+        component: 'mvdm-host', inOutput: true, timeout: 30000,
         cases: ['reply', 'timeout', 'bad-reply'].map(name => ({
             image: 'wow-reply-payload', name, expectedExit: name === 'bad-reply' ? 1 : 0,
             args: ['--' + name],
@@ -715,7 +715,7 @@ const profiles = {
         }))
     },
     'wow-copydata-lifetime': {
-        component: 'mvdm-host', testKind: 'unit',
+        component: 'mvdm-host',
         cases: [{ image: 'wow-copydata-lifetime', name: 'body', markers: [
             /COPYDATA_LIFETIME errors=0 scenarios=90 directions=2 stages=3 nested=1 immutable_release=1 exception=2 thread_status=1 hook_roles=2 filter_nested_different=1 embedded_headers=2 filter_output_rollback=1 guest_proof=0/i,
             /FILTER_SELECTOR cases=14 entry_values=2 modes=7 owner=projected errors=0 guest_proof=0/i,
@@ -728,9 +728,9 @@ const profiles = {
     'wow-common-dialog': {
         component: 'compat',
         cases: [
-            { image: 'wow-common-dialog-boundary', name: 'body', testKind: 'unit',
+            { image: 'wow-common-dialog-boundary', name: 'body',
                 marker: /COMMON_DIALOG_BOUNDARIES errors=0 leaves=7 scenarios=42 guest_proof=0/i },
-            { image: 'wow-common-dialog-reference', name: 'native-reference', copyAs: 'native.exe', testKind: 'unit',
+            { image: 'wow-common-dialog-reference', name: 'native-reference',
                 marker: /NATIVE_COMMDLG_REFERENCE_RESULT errors=0 modes=2/i }
         ],
         frozenInputs: ['src/compat/wow/native_return_interface.h', 'src/compat/wow/commdlg.c', 'test/compat/wow/common_dialog_calls_fixture.c',
@@ -739,7 +739,7 @@ const profiles = {
         evidence: true, inOutput: true, timeout: 30000
     },
     'wow-hook-native-binding': {
-        component: 'compat', testKind: 'unit',
+        component: 'compat',
         cases: [{ image: 'wow-hook-native-binding', name: 'fixture', args: ['--boundary'],
             marker: /WOW_HOOK_NATIVE_BOUNDARY errors=0 calls=24 local=17 global=1 invalid=1 null=1 mismatch=1 callback=1 dead=1 foreign=1 handles=([0-9]+)\/\1/i }],
         frozenInputs: ['test/compat/wow/hook_native_binding_fixture.c', 'src/mvdm-host/wow32/wuhook.c',
@@ -748,7 +748,7 @@ const profiles = {
         evidence: true, inOutput: true, timeout: 30000
     },
     'wow-hard-error-decoder': {
-        component: 'ntvdm-exe', testKind: 'unit',
+        component: 'ntvdm-exe',
         cases: [{ image: 'wow-hard-error-decoder', name: 'fixture',
             marker: /PASS source-slot\/default\/cancel decoder contract/i, count: [/^PASS /gm, 6] }],
         identityInputs: ['src/ntvdm-exe/win32/wow_hard_error_dialog.c', 'src/ntvdm-exe/win32/wow_hard_error_decoder.c',
@@ -757,15 +757,15 @@ const profiles = {
         evidence: true, inOutput: true, timeout: 30000
     },
     'wow-winsock-provider': {
-        component: 'mvdm-host', testKind: 'unit',
-        cases: [{ image: 'wow-winsock-provider', name: 'probe', copyAs: 'probe.exe', markerOnStderr: true,
+        component: 'mvdm-host',
+        cases: [{ image: 'wow-winsock-provider', name: 'probe', markerOnStderr: true,
             marker: /WINSOCK_PROVIDER result=0 stage=restore hook calls=[1-9]\d* foreign=0 outside_blocking=0 cancel=0 error=0/i }],
         identityInputs: ['test/integration/observation/wow_winsock_provider_probe.c',
             ...['wsock32.dll', 'ws2_32.dll'].map(file => path.join(process.env.SystemRoot || 'C:/Windows', 'SysWOW64', file))],
         evidence: true, timeout: 20000
     },
     'wow-file-cache': {
-        component: 'mvdm-host', testKind: 'unit',
+        component: 'mvdm-host',
         cache: 'msvc-x86-release/wow32',
         cases: [{ image: 'wow-file-cache', name: 'fixture', requireX86: true,
             marker: /WOW_FILE_CACHE checks=[1-9][0-9]* failures=0/ }],
@@ -774,10 +774,10 @@ const profiles = {
         evidence: true, inOutput: true, timeout: 30000
     },
     'wow-return-unwind': {
-        component: 'compat', testKind: 'unit',
+        component: 'compat',
         cases: [
             { image: 'wow-unwind-native_wait_publication', name: 'NativeWaitPublication',
-                copyAs: 'native-wait-publication.exe', requireX86: true,
+                requireX86: true,
                 marker: /NATIVE_WAIT_PUBLICATION_BODY errors=0 / }
         ],
         frozenInputs: ['src/compat/wow/wow_page.c', 'src/compat/wow/handlers.c',
@@ -788,7 +788,7 @@ const profiles = {
         evidence: true, inOutput: true, timeout: 30000
     },
     'wow-parameter-map': {
-        component: 'mvdm-host', testKind: 'unit',
+        component: 'mvdm-host',
         cases: [{ image: 'wow-parameter-map', name: 'body',
             marker: /PARAMETER_MAP failures=0 scenarios=67 reverse=148 buffer=84 forward=72/i }],
         frozenInputs: [
@@ -832,15 +832,19 @@ const buildGraph = profile => profile.cache === 'msvc-x86-release/call-boundarie
     : profile.cache === 'msvc-x86-release/wow32' ? 'wow32' : profile.worker ? 'worker' : 'fixtures';
 const duration = tick => Math.round(performance.now() - tick);
 
+function generatedInputs(cache, profile) {
+    const files = Array.from(profile.generatedInputs ?? [], file => path.join(cache, file));
+    for (const name of profile.generatedPaths ?? []) {
+        const file = path.join(cache, name);
+        files.push(file, fs.realpathSync(fs.readFileSync(file, 'utf8').trim()));
+    }
+    return snapshot(files);
+}
+
 async function runProfile(name, profile, destination, frozen, timings) {
     function record(file, data) {
         timings.evidence[path.relative(destination, file)] = data;
     }
-    if (profile.testKind) record(path.join(destination, 'classification.json'), {
-        suite: name, cases: profile.cases.map(item => ({
-            name: item.name ?? item.image, kind: item.testKind ?? profile.testKind
-        }))
-    });
     const architectures = profile.architectures;
     const shared = new Set(timings.shared?.filter(row => row.profile === name).map(row => row.case));
     for (const arch of architectures) {
@@ -891,9 +895,12 @@ async function runProfile(name, profile, destination, frozen, timings) {
             if (profile.map.reject) assert.doesNotMatch(map, profile.map.reject);
             record(path.join(out, 'fixture.map'), {file, sha256: hashBytes(bytes)});
         }
-        const locators = (profile.generatedPaths ?? []).map(file => path.join(cache, file));
-        const selected = locators.map(file => fs.realpathSync(fs.readFileSync(file, 'utf8').trim()));
-        const frozenGenerated = snapshot([...(profile.generatedInputs ?? []).map(file => path.join(cache, file)), ...locators, ...selected]);
+        // A module batch runs once for all its profiles. Freeze its complete
+        // generated input set before the first load, including locator targets.
+        const batch = timings.batch?.get(arch);
+        const frozenGenerated = batch?.frozen ?? generatedInputs(cache, batch ?? profile);
+        const loaded = batch && !batch.results;
+        if (loaded) batch.frozen = frozenGenerated;
         if (profile.evidence) {
             record(path.join(out, dual ? arch + '-inputs.json' : 'inputs.json'), {
                 ...frozen, ...frozenGenerated,
@@ -912,13 +919,9 @@ async function runProfile(name, profile, destination, frozen, timings) {
             if (item.check) faults.push(item.check.name);
             return {input: [item.image, ...args].join(' '), fault: faults.join(' | ')};
         }
-        const batch = timings.batch?.get(arch);
-        if (batch && !batch.results) {
+        if (loaded) {
             const runner = path.join(cache, 'ctest-batch.exe');
             if (arch === 'x86') verifyHostManifest(fs.readFileSync(runner), runner);
-            const inputs = [...batch.generated].map(file => path.join(cache, file));
-            for (const file of batch.locators) inputs.push(fs.realpathSync(fs.readFileSync(path.join(cache, file), 'utf8').trim()));
-            const before = snapshot(inputs);
             const items = batch.items.filter(item => !timings.shared?.some(row =>
                 row.profile === item.profile && row.case === (item.name ?? item.image))).map(item => ({
                 name: moduleKey(item), module: 'ctest-' + path.basename(item.image) + '.dll',
@@ -927,8 +930,6 @@ async function runProfile(name, profile, destination, frozen, timings) {
             const results = items.length ? await runModuleBatch(cache, items, {
                 cwd: profile.inOutput ? timings.cwd : repo, env: timings.env, timeout: batch.timeout
             }) : [];
-            for (const [file, hash] of Object.entries(before))
-                assert.equal(hashFile(file), hash, 'Fixture input changed: ' + file);
             batch.results = new Map(items.map((item, index) => [item.name, results[index]]));
             assert.equal(batch.results.size, items.length, 'Duplicate module in ' + name);
             if (items.length) ++timings.processes;
@@ -1004,7 +1005,8 @@ async function runProfile(name, profile, destination, frozen, timings) {
             } else receipt.passed = true;
             delete timings.evidence.pending;
         }
-        // Shared unit sources are rechecked once after every reader has exited.
+        // Subsequent module receipts only consume captured streams.
+        if (batch && !loaded && !profile.matrix && !profile.cases.some(item => item.separateProcess)) continue;
         for (const [file, hash] of Object.entries(frozenGenerated)) {
             assert.equal(hashFile(file), hash, 'Fixture input changed: ' + file);
         }
@@ -1087,13 +1089,10 @@ export function prepareNative({ OutputRoot: output, plan, cwd }) {
             // A private desktop or process-lifetime assertion needs a separate process.
             const items = (profile.executions?.(profile.cases) ?? profile.cases).filter(item => !item.separateProcess);
             for (const arch of profile.architectures) {
-                if (!batch.has(arch)) batch.set(arch, {items: [], generated: new Set(), locators: new Set(), timeout: 30000});
+                if (!batch.has(arch)) batch.set(arch, {items: [], generatedInputs: new Set(), generatedPaths: new Set(), timeout: 30000});
                 const group = batch.get(arch);
-                for (const file of profile.generatedInputs ?? []) group.generated.add(file);
-                for (const file of profile.generatedPaths ?? []) {
-                    group.generated.add(file);
-                    group.locators.add(file);
-                }
+                for (const field of ['generatedInputs','generatedPaths'])
+                    for (const file of profile[field] ?? []) group[field].add(file);
                 group.items.push(...items.map(item => ({...item, profile:name})));
                 group.timeout = Math.min(group.timeout, profile.timeout ?? 30000);
             }
