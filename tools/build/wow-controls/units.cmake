@@ -28,6 +28,8 @@ control_unit(dde "${NTVDM_REPO}/test/non-mvdm/windows/core/ntuser/client/wow_ori
 control_link(wow_original_dde_free_fixture.exe "" dde)
 control_unit(dispatch "${controls}/wow_native_boundary_fixture.c" "/DCASE=wow_dialog_dispatch_fixture /DMOCK_DIALOG")
 control_link(wow_dialog_dispatch_fixture.exe "comctl32.lib" dispatch)
+control_unit(paint "${controls}/wow_native_boundary_fixture.c" "/DCASE=wow_paint_fixture /DMOCK_DIALOG")
+control_link(wow_paint_fixture.exe "comctl32.lib" paint)
 set(native_cases
     wow_default_messages_fixture
     wow_user_capture_fixture

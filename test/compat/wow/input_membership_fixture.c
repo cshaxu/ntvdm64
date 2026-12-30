@@ -4,6 +4,11 @@ static int compat_wow_test_links[5][5],compat_wow_test_calls,compat_wow_test_fai
 static BOOL WINAPI compat_wow_test_attach(DWORD first,DWORD second,BOOL add)
 {
     if(++compat_wow_test_calls==compat_wow_test_fail){SetLastError(ERROR_ACCESS_DENIED);return FALSE;}
+    /* During a middle removal the bypass must exist before either detach. */
+    if(!add && (first==3 && second==2 || first==2 && second==1) && !compat_wow_test_links[3][1]){
+        SetLastError(ERROR_INVALID_STATE);
+        return FALSE;
+    }
     compat_wow_test_links[first][second]+=add?1:-1;
     return TRUE;
 }

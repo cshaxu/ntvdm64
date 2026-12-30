@@ -5,6 +5,23 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#ifdef MOCK_DIALOG
+static RECT client={3,7,131,47};
+static unsigned fills;
+static BOOL test_client(HWND w, RECT *r)
+{
+    *r=client;
+    return w==(HWND)&client;
+}
+static int test_fill(HDC dc,const RECT *r,HBRUSH brush)
+{
+    if(dc!=(HDC)&client || brush!=(HBRUSH)&fills || memcmp(r,&client,sizeof(client))) exit(1);
+    ++fills;
+    return 1;
+}
+#define GetClientRect test_client
+#define FillRect test_fill
+#endif
 #include "native.inc"
 #define CHECK(c) do { if (!(c)) { fprintf(stderr,"%d: %s (error %lu)\n",__LINE__,#c,GetLastError());exit(1); } } while (0)
 #define SCDLG_ANSI 2
@@ -57,6 +74,13 @@ static HWND create_dialog(BOOL ansi, HINSTANCE module, LPCDLGTEMPLATEW d, HWND p
     CHECK(module==compat_wow_creating->module && compat_wow_creating->local && !compat_wow_creating->modal);
     CHECK(d->cdit==2 && parent==(HWND)&task && proc==dlg && arg==123);
     return result;
+}
+static void wow_paint_fixture(void)
+{
+    compat_wow_paint(NULL,NULL,(HDC)&client,(HBRUSH)&fills);
+    CHECK(fills==0);
+    compat_wow_paint(NULL,(HWND)&client,(HDC)&client,(HBRUSH)&fills);
+    CHECK(fills==1);
 }
 static void wow_dialog_dispatch_fixture(void)
 {

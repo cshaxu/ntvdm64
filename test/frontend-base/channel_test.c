@@ -63,7 +63,7 @@ static DWORD frontend_base_test_connect_peer(frontend_base_test_channel_fixture 
 static DWORD frontend_base_test_start(frontend_base_test_channel_fixture *f,HANDLE *consumed)
 {
     f->input=CreateEventW(NULL,TRUE,FALSE,NULL);FRONTEND_BASE_TEST_CHECK(f->input);
-    FRONTEND_BASE_TEST_CHECK(DuplicateHandle(GetCurrentProcess(),GetCurrentProcess(),GetCurrentProcess(),consumed,SYNCHRONIZE,FALSE,0));
+    *consumed=CreateEventW(NULL,TRUE,FALSE,NULL);FRONTEND_BASE_TEST_CHECK(*consumed);
     return frontend_base_test_connect_peer(f,*consumed);
 }
 static void frontend_base_test_stop(frontend_base_test_channel_fixture *f)
@@ -107,14 +107,9 @@ static void frontend_base_test_check_exit(frontend_base_test_channel_fixture *f,
     FRONTEND_BASE_TEST_CHECK(WaitForSingleObject(thread,5000)==WAIT_OBJECT_0);
     FRONTEND_BASE_TEST_CHECK(GetExitCodeThread(thread,&code) && code==expected);
 }
-int main(int argc,char **argv)
+int main(void)
 {
     frontend_base_test_channel_fixture a={0},b={0},failed={0};HANDLE wa,wb,wf;DWORD before,after;
-    if(argc==3 && !strcmp(argv[1],"--peer")) {
-        HANDLE parent=OpenProcess(SYNCHRONIZE,FALSE,(DWORD)strtoul(argv[2],NULL,10));
-        if(parent){WaitForSingleObject(parent,15000);CloseHandle(parent);}
-        return 1;
-    }
     FRONTEND_BASE_TEST_CHECK(!frontend_base_test_start(&a,&wa));FRONTEND_BASE_TEST_CHECK(!frontend_base_test_start(&b,&wb));
     frontend_base_test_request(&a,0,1,TRUE);frontend_base_test_request(&b,0,1,FALSE);
     frontend_base_test_request(&a,1,2,FALSE);frontend_base_test_request(&a,0,3,FALSE); /* No stray intermediate reply. */
@@ -142,22 +137,14 @@ int main(int argc,char **argv)
         FRONTEND_BASE_TEST_CHECK(!a.calls);frontend_base_test_stop(&a);FRONTEND_BASE_TEST_CHECK(a.finished==1);
     }
     {
-        WCHAR image[MAX_PATH],command[MAX_PATH+32];
-        STARTUPINFOW startup={sizeof(startup)};PROCESS_INFORMATION process={0};
+        /* The channel consumes a waitable worker token. Signal it only after
+         * the read is blocked, independently of the explicit stop path. */
         ZeroMemory(&a,sizeof(a));
-        FRONTEND_BASE_TEST_CHECK(GetModuleFileNameW(NULL,image,MAX_PATH));
-        swprintf_s(command,MAX_PATH+32,L"\"%s\" --peer %lu",image,GetCurrentProcessId());
-        FRONTEND_BASE_TEST_CHECK(CreateProcessW(image,command,NULL,NULL,FALSE,DETACHED_PROCESS,NULL,NULL,&startup,&process));
-        CloseHandle(process.hThread);
-        a.input=CreateEventW(NULL,TRUE,FALSE,NULL);FRONTEND_BASE_TEST_CHECK(a.input);
-        FRONTEND_BASE_TEST_CHECK(DuplicateHandle(GetCurrentProcess(),process.hProcess,GetCurrentProcess(),&wa,SYNCHRONIZE,FALSE,0));
-        FRONTEND_BASE_TEST_CHECK(!frontend_base_test_connect_peer(&a,wa));
+        FRONTEND_BASE_TEST_CHECK(!frontend_base_test_start(&a,&wa));
         a.write_entered=CreateEventW(NULL,TRUE,FALSE,NULL);FRONTEND_BASE_TEST_CHECK(a.write_entered);
         frontend_base_test_request(&a,5,1,FALSE);
         FRONTEND_BASE_TEST_CHECK(WaitForSingleObject(a.write_entered,5000)==WAIT_OBJECT_0);
-        FRONTEND_BASE_TEST_CHECK(TerminateProcess(process.hProcess,19));
-        FRONTEND_BASE_TEST_CHECK(WaitForSingleObject(process.hProcess,5000)==WAIT_OBJECT_0);
-        CloseHandle(process.hProcess);
+        FRONTEND_BASE_TEST_CHECK(SetEvent(wa));
         frontend_base_test_check_exit(&a,ERROR_PROCESS_ABORTED);
         frontend_base_test_stop(&a);FRONTEND_BASE_TEST_CHECK(a.finished==1);
     }

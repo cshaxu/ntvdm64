@@ -62,6 +62,8 @@ const profiles = {
         controlUnit('compat', 'wow_dialog_creation_entry_fixture', /dialog-creation-entry failures=0/),
     'dialog-keyboard-boundary':
         {...controlUnit('compat', 'wow_dialog_keyboard_entry_fixture', /dialog-keyboard-entry failures=0/, /^private_desktop=1$/m), platform: true},
+    'paint-unit':
+        controlUnit('compat', 'wow_paint_fixture', /PASS wow_paint_fixture/),
     'dialog-dispatch-unit':
         controlUnit('compat', 'wow_dialog_dispatch_fixture', /PASS wow_dialog_dispatch_fixture/),
     'native-control-units': {
@@ -73,7 +75,7 @@ const profiles = {
             ...['dialog_getset_fixture', 'native_controls_fixture', 'control_string_fixture',
                 'text_measure_failure_fixture', 'mnemonic_drawing_fixture', 'control_draw_state_fixture',
                 'dialog_native_owner_probe'].map(name => ({
-                platform: ['dialog_getset_fixture', 'native_controls_fixture', 'control_string_fixture', 'text_measure_failure_fixture'].includes(name),
+                platform: name !== 'dialog_native_owner_probe',
                 image: 'bin/wow_' + name, name, marker: new RegExp('^PASS wow_' + name + '$', 'm')
             })),
             { image: 'bin/wow_edit_call_fixture', name: 'edit-call', marker: /^PASS legacy & reentrant destroy$/m },
@@ -251,17 +253,17 @@ const profiles = {
                 .map(stem => 'test/integration/wow-host/' + stem + '.c'),
             'src/compat/wow/handlers.c', 'src/compat/wow/wow_page_domain_interface.h'],
         cases: [
-            { image: 'wow_native_input_group_fixture', name: 'group', timeout: 30000,
+            { platform: true, image: 'wow_native_input_group_fixture', name: 'group', timeout: 30000,
                 marker: /WOW_NATIVE_INPUT_GROUP errors=0 .*naive_join_split=1 maintained_join=1 repeated=1/ },
-            { image: 'wow_native_input_focus_fixture', name: 'focus', timeout: 30000,
+            { platform: true, image: 'wow_native_input_focus_fixture', name: 'focus', timeout: 30000,
                 marker: /WOW_NATIVE_INPUT_FOCUS errors=0 private_desktop=1 capture=1 callbacks=0/ },
             { image: 'wow_input_membership_fixture', name: 'membership-original', timeout: 30000,
                 marker: /WOW_INPUT_MEMBERSHIP errors=0 idempotent=1 rollback=1 rejoin=1/ },
-            { image: 'wow_input_lifetime_fixture', separateProcess: true, unitTarget: 'wow-input-lifetime-exe',
+            { platform: true, image: 'wow_input_lifetime_fixture', separateProcess: true, unitTarget: 'wow-input-lifetime-exe',
                 name: 'membership', args: ['--verify'], markerOnStderr: true,
                 markers: [/INPUT_NATIVE_CONTROL private_caret=1 before_group=1/,
                     /WOW_INPUT_LIFETIME errors=0 private_native=1 idempotent=1 external_reference=1 origin_exit=1 rejoin=1 middle_exit=1 last_exit=1 live=0/] },
-            { image: 'wow_input_lifetime_fixture', separateProcess: true, unitTarget: 'wow-input-lifetime-exe',
+            { platform: true, image: 'wow_input_lifetime_fixture', separateProcess: true, unitTarget: 'wow-input-lifetime-exe',
                 name: 'rollback', args: ['--native-failure'], expectedExit: 0,
                 markerOnStderr: true, marker: /INPUT_ATTACH_ROLLBACK error=5 unchanged=1/ }
         ],
@@ -1069,7 +1071,7 @@ const moduleProfiles = new Set([
     'wow-common-dialog', 'wow-registry-provider',
     'wow-generic-helper-unit', 'wow-generic-thunk-unit', 'wow-creation', 'wow-extension-contracts',
     'original-dde-data-boundary', 'original-user-capture-boundary', 'edit-storage-unit',
-    'dialog-creation-entry-unit', 'dialog-dispatch-unit', 'native-control-units', 'control-fnid-boundary',
+    'dialog-creation-entry-unit', 'paint-unit', 'dialog-dispatch-unit', 'native-control-units', 'control-fnid-boundary',
     'wow-def-window-bits-unit', 'original-default-messages-unit',
     'redirector-async', 'wow-session-contracts', 'wow-reverse-construction',
     'wow-resource-calls', 'wow-cursor-resource-route', 'wow-gdi-alias', 'wow-accelerator',
