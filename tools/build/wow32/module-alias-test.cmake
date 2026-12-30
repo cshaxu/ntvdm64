@@ -15,3 +15,4 @@ add_custom_command(OUTPUT "${output}"
     $<TARGET_OBJECTS:module_alias_fixture>
   COMMAND_EXPAND_LISTS VERBATIM)
 add_custom_target(wow-module-alias DEPENDS "${output}")
+unit_module(module-alias void module_alias_fixture "$<TARGET_OBJECTS:module_alias_fixture>" kernel32.lib ntdll.lib oldnames.lib)

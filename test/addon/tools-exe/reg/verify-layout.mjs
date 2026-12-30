@@ -310,14 +310,15 @@ export async function registry(argv, remaining, files = toolFiles(false)) {
 
     async function verifyTransactions(shcc, fullPage, shortPage) {
         // Page zero has no cursor dependency. Only request the next page after validating NEXT.
-        function pages(file, limit, firstPage) {
+        async function pages(file, limit, firstPage) {
             const hash = hashFile(file).toLowerCase();
             const results = [];
             const seen = new Set();
             let cursor = 0;
             let identity;
             while (true) {
-                const listing = !cursor && firstPage !== undefined ? firstPage : run('list', file, cursor, limit);
+                const listing = !cursor && firstPage !== undefined ? firstPage :
+                    files.memory ? (await commands(['list', file, cursor, limit]))[0] : run('list', file, cursor, limit);
                 const [header, ...records] = parse(listing);
                 assert(header.length === 3 && header[0] === 'HIVE' && header[1] === hash, 'Invalid hive identity');
                 if (identity) assert.deepEqual(header, identity);
@@ -348,8 +349,8 @@ export async function registry(argv, remaining, files = toolFiles(false)) {
             sources.push([hive, path.join(options.Win95, hive.toUpperCase() + '.DAT')]);
         let rootProof;
         for (const [label, source] of sources) {
-            const rows = pages(source, 256, fullPage);
-            assert.deepEqual(pages(source, 17, shortPage), rows);
+            const rows = await pages(source, 256, fullPage);
+            assert.deepEqual(await pages(source, 17, shortPage), rows);
             assert(rows.length && rows.every(row => row[3]), 'Missing registry key');
             const before = hashFile(source);
             if (label === 'system') rootProof = { sha256: before, root: systemRoot(rows) };
@@ -381,7 +382,7 @@ export async function registry(argv, remaining, files = toolFiles(false)) {
                 else expected.delete(existing);
                 expected.set(updated, (expected.get(updated) ?? 0) + 1);
             }
-            assert.deepEqual(frequency(pages(candidate, 29, editedPage)), expected);
+            assert.deepEqual(frequency(await pages(candidate, 29, editedPage)), expected);
             const candidateBefore = hashFile(candidate);
             const failures = [{args:['batch', source, candidate, candidate.replace(/\.dat$/, '.tsv')], status:1}];
             const [first, replacement] = updates[0];
@@ -414,7 +415,7 @@ export async function registry(argv, remaining, files = toolFiles(false)) {
 
             if (label !== 'shcc') {
                 run('batch', source, typed, changes);
-                assert(pages(typed, 256).some(row => row[2] === type && row[3] === selected[3] &&
+                assert((await pages(typed, 256)).some(row => row[2] === type && row[3] === selected[3] &&
                     row[4] === selected[4] && row[5] === data), 'Typed change missing');
             }
             assert.equal(hashFile(source), before);

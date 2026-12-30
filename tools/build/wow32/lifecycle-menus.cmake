@@ -28,7 +28,7 @@ add_executable(lifecycle-retirement-lock EXCLUDE_FROM_ALL
   "${task_compat}/wow/user_session.c"
   "${task_compat}/wow/wow_user_failure.c")
 target_include_directories(lifecycle-retirement-lock PRIVATE
-  "$<TARGET_PROPERTY:lifecycle-host-task,INCLUDE_DIRECTORIES>")
+  "$<TARGET_PROPERTY:lifecycle-host-task_objects,INCLUDE_DIRECTORIES>")
 target_compile_options(lifecycle-retirement-lock PRIVATE /std:c11 /Gy /W3 /O2)
 target_link_options(lifecycle-retirement-lock PRIVATE /OPT:REF)
 target_link_libraries(lifecycle-retirement-lock PRIVATE user32.lib kernel32.lib)

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import { hashFile, repo } from '../../support/fixture-process.mjs';
-import { toolFiles } from './files.mjs';
+import { toolFiles, toolSession } from './files.mjs';
 import { winlogo } from './winlogo/verify.mjs';
 import { locale } from './locale/verify.mjs';
 import { cab } from './cab/verify.mjs';
@@ -13,6 +13,7 @@ import { winpath } from './winpath/verify-win95-relocation.mjs';
 
 export async function verifyAddonTools(samples) {
     const cases = [];
+    const session = toolSession();
     const exe = name => path.join(repo, 'build/.ninja/addon', name, name + '.exe');
     async function verify(name, providers, check, args, outputOption) {
         const reportRoot = path.join(samples, name);
@@ -25,7 +26,7 @@ export async function verifyAddonTools(samples) {
         }
         let details;
         try {
-            details = await check(outputOption ? [...args, outputOption, reportRoot] : args, remaining, toolFiles(true));
+            details = await check(outputOption ? [...args, outputOption, reportRoot] : args, remaining, toolFiles(true, session));
             remaining();
         } catch (cause) {
             throw new Error('Addon unit failed: ' + reportRoot, {cause});
@@ -35,21 +36,23 @@ export async function verifyAddonTools(samples) {
             inputs: providers.map(id => ({ id, sha256: hashFile(exe(id)) })) });
     }
 
-    await verify('winlogo', ['winlogo'], winlogo, ['--tool', exe('winlogo')], '--output');
-    await verify('locale', ['locale'], locale, ['--tool', exe('locale')]);
-    await verify('cab', ['cab'], cab, ['--cab', exe('cab')], '--output');
-    for (const name of ['grp', 'lnk', 'pif'])
-        await verify(name, [name], formats, [name, '--tool', exe(name)], '--out');
-    await verify('ini', ['ini'], iniChecks, ['--tool', exe('ini')], '--out');
-    await verify('reg-shared-values', ['reg'], registry,
-        ['shared', '--reg', exe('reg')], '--out');
-    await verify('reg-creg', ['reg'], registry,
-        ['creg', '--reg', exe('reg')], '--out');
-    for (const [suite, providers] of Object.entries({ 'pif-hash': ['pif', 'hash'], 'pif-root': ['pif'], szdd: ['szdd'] })) {
-        await verify(suite, providers, utilities,
-            ['--suite', suite, '--pif', exe('pif'), '--hash', exe('hash'), '--szdd', exe('szdd')], '--build-root');
-    }
-    await verify('winpath', ['winpath'], winpath,
-        ['--tool', exe('winpath')], '--output-root');
+    try {
+        await verify('winlogo', ['winlogo'], winlogo, ['--tool', exe('winlogo')], '--output');
+        await verify('locale', ['locale'], locale, ['--tool', exe('locale')]);
+        await verify('cab', ['cab'], cab, ['--cab', exe('cab')], '--output');
+        for (const name of ['grp', 'lnk', 'pif'])
+            await verify(name, [name], formats, [name, '--tool', exe(name)], '--out');
+        for (const [suite, providers] of Object.entries({ 'pif-root': ['pif'], 'pif-hash': ['pif', 'hash'], szdd: ['szdd'] })) {
+            await verify(suite, providers, utilities,
+                ['--suite', suite, '--pif', exe('pif'), '--hash', exe('hash'), '--szdd', exe('szdd')], '--build-root');
+        }
+        await verify('ini', ['ini'], iniChecks, ['--tool', exe('ini')], '--out');
+        await verify('reg-shared-values', ['reg'], registry,
+            ['shared', '--reg', exe('reg')], '--out');
+        await verify('reg-creg', ['reg'], registry,
+            ['creg', '--reg', exe('reg')], '--out');
+        await verify('winpath', ['winpath'], winpath,
+            ['--tool', exe('winpath')], '--output-root');
+    } finally { await session.close(); }
     return cases;
 }

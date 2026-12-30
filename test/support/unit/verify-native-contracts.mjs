@@ -241,16 +241,18 @@ const profiles = {
                 .map(stem => 'test/integration/wow-host/' + stem + '.c'),
             'src/compat/wow/handlers.c', 'src/compat/wow/wow_page_domain_interface.h'],
         cases: [
-            { image: 'wow_native_input_group_fixture', name: 'group', args: ['--verify'], timeout: 30000,
+            { image: 'wow_native_input_group_fixture', name: 'group', timeout: 30000,
                 marker: /WOW_NATIVE_INPUT_GROUP errors=0 .*naive_join_split=1 maintained_join=1 repeated=1/ },
-            { image: 'wow_native_input_focus_fixture', name: 'focus', args: ['--verify'], timeout: 30000,
+            { image: 'wow_native_input_focus_fixture', name: 'focus', timeout: 30000,
                 marker: /WOW_NATIVE_INPUT_FOCUS errors=0 private_desktop=1 capture=1 callbacks=0/ },
-            { image: 'wow_input_membership_fixture', name: 'membership-original', args: ['--verify'], timeout: 30000,
+            { image: 'wow_input_membership_fixture', name: 'membership-original', timeout: 30000,
                 marker: /WOW_INPUT_MEMBERSHIP errors=0 idempotent=1 rollback=1 rejoin=1/ },
-            { image: 'wow_input_lifetime_fixture', name: 'membership', args: ['--verify'], markerOnStderr: true,
+            { image: 'wow_input_lifetime_fixture', separateProcess: true, unitTarget: 'wow-input-lifetime-exe',
+                name: 'membership', args: ['--verify'], markerOnStderr: true,
                 markers: [/INPUT_NATIVE_CONTROL private_caret=1 before_group=1/,
                     /WOW_INPUT_LIFETIME errors=0 private_native=1 idempotent=1 external_reference=1 origin_exit=1 rejoin=1 middle_exit=1 last_exit=1 live=0/] },
-            { image: 'wow_input_lifetime_fixture', name: 'rollback', args: ['--native-failure'], expectedExit: 0,
+            { image: 'wow_input_lifetime_fixture', separateProcess: true, unitTarget: 'wow-input-lifetime-exe',
+                name: 'rollback', args: ['--native-failure'], expectedExit: 0,
                 markerOnStderr: true, marker: /INPUT_ATTACH_ROLLBACK error=5 unchanged=1/ }
         ],
         note: 'Supplementary private-desktop caret and attachment fixture with a controlled failure seam.'
@@ -446,7 +448,8 @@ const profiles = {
     'wow-registry-provider': {
         component: 'compat', testKind: 'unit', architectures: ['x86', 'x64'], inOutput: true, timeout: 40000,
         cases: [{ image: 'wow-registry-provider', marker: /PROVIDER concurrent_reads=2000 writes=32 native_and_wow=1 exception_unlock=1 absent_null=1/ },
-            { image: 'wow-registry-overlay', marker: /T461_S3_REGISTRY_PERSISTENCE_OK/ }],
+            { image: 'wow-registry-overlay', separateProcess: true, unitTarget: 'wow-registry-overlay',
+                marker: /T461_S3_REGISTRY_PERSISTENCE_OK/ }],
         frozenInputs: ['src/compat/wow/wow_registry.c', 'test/compat/wow/registry_provider_fixture.c',
             'test/compat/wow/t461_registry_overlay_fixture.c', 'test/compat/wow/registry_store.h']
     },
@@ -910,7 +913,9 @@ async function runProfile(name, profile, destination, frozen, timings, ObjectPat
         if (batch && !batch.results) {
             const runner = path.join(cache, 'ctest-batch.exe');
             if (arch === 'x86') verifyHostManifest(fs.readFileSync(runner), runner);
-            const before = snapshot([...batch.generated].map(file => path.join(cache, file)));
+            const inputs = [...batch.generated].map(file => path.join(cache, file));
+            for (const file of batch.locators) inputs.push(fs.realpathSync(fs.readFileSync(path.join(cache, file), 'utf8').trim()));
+            const before = snapshot(inputs);
             const items = batch.items.map(item => ({
                 name: moduleKey(item), module: 'ctest-' + path.basename(item.image) + '.dll',
                 command: [path.join(cache, item.image + '.exe'), ...(item.args ?? [])]
@@ -960,7 +965,8 @@ async function runProfile(name, profile, destination, frozen, timings, ObjectPat
                 timeout: verify.timeout ?? profile.timeout
             });
             const expectedExit = verify.expectedExit ?? 0;
-            if (moduleResult) Object.assign(capture, {stdout: result.stdout, stderr: ''});
+            // Remove the batch runner's single record delimiter, not the module's trailing newline.
+            if (moduleResult) Object.assign(capture, {stdout: result.stdout.replace(/\r?\n$/, ''), stderr: ''});
             else ++timings.processes;
             const receipt = { profile: name, case: verify.name ?? verify.image, architecture: arch,
                 ...contract(verify, args),
@@ -1031,6 +1037,9 @@ function userDeclarations(cache, out, evidence) {
 // Isolated, synchronous fixture entry points only. Each DLL gets a fresh load.
 const moduleKey = item => item.image + '/' + (item.name ?? '');
 const moduleProfiles = new Set([
+    'native-input-contracts', 'wow-native-query', 'wow-native-queue-order', 'wow-module-alias',
+    'wow-registry-shutdown', 'wow-registry-lease', 'wow-registration-trace', 'wow-lifecycle-task-order',
+    'wow-common-dialog', 'wow-registry-provider',
     'wow-generic-helper-unit', 'wow-generic-thunk-unit', 'wow-creation', 'wow-extension-contracts',
     'original-dde-data-boundary', 'original-user-capture-boundary', 'edit-storage-unit',
     'dialog-creation-entry-unit', 'native-control-units', 'control-fnid-boundary',
@@ -1106,6 +1115,10 @@ export function prepareNative({ Suite, OutputRoot, Architecture, Only, plan, mem
             : unitLayer(profile.component);
         let batch;
         if (Suite === 'audited-units' && memory && moduleProfiles.has(name)) {
+            if (name === 'wow-module-alias') {
+                profile.map = {file: 'ctest-module-alias.dll.map'};
+                profile.generatedInputs = [profile.map.file];
+            }
             if (name === 'wow-extension-contracts') profile.generatedInputs = ['build.ninja', 'ctest-extension-original-frame.dll.map'];
             const key = [buildGraph(profile), layer, !!profile.inOutput].join(':');
             if (!batches.has(key)) batches.set(key, new Map());
@@ -1113,9 +1126,13 @@ export function prepareNative({ Suite, OutputRoot, Architecture, Only, plan, mem
             // A private desktop or expected stderr needs its own process.
             const items = (profile.executions?.(profile.cases) ?? profile.cases).filter(item => !item.separateProcess);
             for (const arch of profile.architectures ?? ['x86']) {
-                if (!batch.has(arch)) batch.set(arch, {items: [], generated: new Set(), timeout: 30000});
+                if (!batch.has(arch)) batch.set(arch, {items: [], generated: new Set(), locators: new Set(), timeout: 30000});
                 const group = batch.get(arch);
                 for (const file of profile.generatedInputs ?? []) group.generated.add(file);
+                for (const file of profile.generatedPaths ?? []) {
+                    group.generated.add(file);
+                    group.locators.add(file);
+                }
                 group.items.push(...items);
                 group.timeout = Math.min(group.timeout, profile.timeout ?? 30000);
             }

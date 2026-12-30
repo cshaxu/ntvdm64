@@ -102,30 +102,6 @@ export async function utilities(argv, remaining, files = toolFiles(false)) {
             { name: 'pif-legacy-update', args: ['update', legacy, '--title', 'Legacy'] }
         ]);
         assert.equal(fs.readFileSync(legacy)[1], 0);
-        const vector = path.join(root, 'crc.bin'), empty = path.join(root, 'empty.bin');
-        fs.writeFileSync(vector, '123456789');
-        fs.writeFileSync(empty, Buffer.alloc(0));
-        const hashes = [
-            { name: 'hash', args: [sample] },
-            { name: 'crc32', args: ['--crc32', vector] },
-            { name: 'crc32-empty', args: ['--crc32', empty] },
-            { name: 'hash-missing', args: [path.join(root, 'absent.bin')], reject: true }
-        ];
-        await matrix(hash, hashes);
-        const [digest, crc, zero] = hashes.map(v => v.result.stdout.trim());
-        assert.match(digest, /^[0-9A-F]{64}$/);
-        assert.equal(digest, hashFile(sample));
-        assert.equal(crc, 'CBF43926');
-        assert.equal(zero, '00000000');
-        if (ReleaseRoot || Suite === 'all') {
-            const { schema, utilities } = JSON.parse(fs.readFileSync(path.join(release, 'addon-manifest.json'), 'utf8'));
-            assert.equal(schema, 1);
-            for (const id of ['pif', 'hash']) assert.equal(utilities.filter(item => item.id === id).length, 1);
-            for (const utility of utilities) {
-                assert.equal(utility.architecture, 'amd64');
-                assert.equal(hashFile(path.join(release, utility.file)), utility.sha256.toUpperCase());
-            }
-        }
         for (const sample of samples) {
             const { plain, memory } = sample;
             const expected = fs.readFileSync(plain);
@@ -155,6 +131,30 @@ export async function utilities(argv, remaining, files = toolFiles(false)) {
                 'W386.MAXMEM_KB=640', 'W386.MINMEM_KB=128']);
         }
         await rejectUpdates(samples.at(-1).memory, 'pif-memory-invalid-', [['--min-memory', '65536'], ['--max-memory', '-1'], ['--min-memory','bad'], ['--max-memory']]);
+        const vector = path.join(root, 'crc.bin'), empty = path.join(root, 'empty.bin');
+        fs.writeFileSync(vector, '123456789');
+        fs.writeFileSync(empty, Buffer.alloc(0));
+        const hashes = [
+            { name: 'hash', args: [sample] },
+            { name: 'crc32', args: ['--crc32', vector] },
+            { name: 'crc32-empty', args: ['--crc32', empty] },
+            { name: 'hash-missing', args: [path.join(root, 'absent.bin')], reject: true }
+        ];
+        await matrix(hash, hashes);
+        const [digest, crc, zero] = hashes.map(v => v.result.stdout.trim());
+        assert.match(digest, /^[0-9A-F]{64}$/);
+        assert.equal(digest, hashFile(sample));
+        assert.equal(crc, 'CBF43926');
+        assert.equal(zero, '00000000');
+        if (ReleaseRoot || Suite === 'all') {
+            const { schema, utilities } = JSON.parse(fs.readFileSync(path.join(release, 'addon-manifest.json'), 'utf8'));
+            assert.equal(schema, 1);
+            for (const id of ['pif', 'hash']) assert.equal(utilities.filter(item => item.id === id).length, 1);
+            for (const utility of utilities) {
+                assert.equal(utility.architecture, 'amd64');
+                assert.equal(hashFile(path.join(release, utility.file)), utility.sha256.toUpperCase());
+            }
+        }
     }
     if (Suite === 'pif-root' || Suite === 'all') {
         const file = path.join(root, 'root.pif');

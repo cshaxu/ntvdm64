@@ -5,7 +5,7 @@
 #include <windows.h>
 #include "lib/storage/file_interface.h"
 
-void files_begin(void);
+PWSTR files_begin(unsigned *count);
 void files_end(void);
 BOOL files_create(PCSTR, BOOL);
 BOOL files_remove(PCSTR);

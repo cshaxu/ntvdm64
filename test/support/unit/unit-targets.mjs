@@ -252,7 +252,7 @@ export function shareCpuUnits(catalogs) {
             return false;
         if (!same.has(workerImage)) {
             const read = cpu => comparableWorker(fs.readFileSync(path.join(repo,
-                unitProductRoot('x86', cpu), 'worker', workerImage + '.exe')));
+                unitProductRoot('x86', cpu), 'worker', row.workerModule ? 'ctest-' + workerImage + '.dll' : workerImage + '.exe')));
             same.set(workerImage, read('spc386').equals(read('spc486')));
         }
         return same.get(workerImage);

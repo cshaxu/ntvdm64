@@ -21,6 +21,11 @@ foreach(name IN ITEMS wow_native_input_group_fixture wow_native_input_focus_fixt
       $<TARGET_OBJECTS:${name}_object> kernel32.lib user32.lib
     DEPENDS ${name}_object $<TARGET_OBJECTS:${name}_object>
     BYPRODUCTS "${CMAKE_BINARY_DIR}/${name}.map" COMMAND_EXPAND_LISTS VERBATIM)
+  if(name STREQUAL "wow_input_lifetime_fixture")
+    add_custom_target(wow-input-lifetime-exe DEPENDS "${CMAKE_BINARY_DIR}/${name}.exe")
+  else()
+    unit_module(${name} void ${name}_object "$<TARGET_OBJECTS:${name}_object>" kernel32.lib user32.lib)
+  endif()
   list(APPEND input_tests "${CMAKE_BINARY_DIR}/${name}.exe")
 endforeach()
 file(GENERATE OUTPUT "${CMAKE_BINARY_DIR}/input-membership-object.txt"

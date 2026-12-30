@@ -30,12 +30,23 @@ static ENTRY *insert(PCSTR name)
     return file;
 }
 
-void files_begin(void)
+/* Each request has a fresh table and a response delimiter supplied by
+ * its caller. Bytes following the argument block are ordinary file inputs. */
+static BYTE delimiter[16];
+static PWSTR arguments;
+PWSTR files_begin(unsigned *count)
 {
+    size_t size;
+    PWSTR args = addon_read_vector(65536, &size);
+    if (!size) { free(args); return NULL; }
+    if (size % sizeof(WCHAR) || args[size / sizeof(WCHAR) - 1]) abort();
+    *count = 0;
+    for (size_t i = 0; i < size / sizeof(WCHAR); ++i)
+        if (!args[i]) ++*count;
+    addon_read_exact(delimiter, sizeof delimiter);
     DWORD n;
     addon_read_exact(&n, sizeof n);
     while (n--) {
-        size_t size;
         char *name = addon_read_vector(4096, &size);
         if (!size || name[size-1]) abort();
         ENTRY *file = insert(name);
@@ -48,6 +59,8 @@ void files_begin(void)
         file->size = length;
         addon_read_exact(file->data, length);
     }
+    arguments = args;
+    return args;
 }
 
 static DWORD send_bytes(const void *p, DWORD n)
@@ -74,7 +87,11 @@ void files_end(void)
         free(file->name);
         free(file->data);
     }
+    free(arguments);
+    ZeroMemory(entries, used * sizeof(*entries));
+    used = 0;
     send_bytes(&total, sizeof total);
+    send_bytes(delimiter, sizeof delimiter);
 }
 
 BOOL files_create(PCSTR name, BOOL directory)

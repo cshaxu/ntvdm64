@@ -1362,7 +1362,7 @@ async function runSuite({name, profile, arch, separate, frozen, group}, root, Wo
     }
     for (const item of profile.batch ?? profile.executions?.(profile.cases) ?? profile.cases) {
         const label = item.name ?? item.image;
-        const origin = path.resolve(repo, cache, profile.modules ? 'ctest-' + item.image + '.dll' : item.image + '.exe');
+        const origin = path.resolve(repo, cache, profile.modules?.has(item) ? 'ctest-' + item.image + '.dll' : item.image + '.exe');
         if (timings.unit) assert(!item.copy && !item.localTemp && !item.shortCwd, 'Unit workspace: ' + name);
         const image = item.copy ? path.join(out, path.basename(origin)) : origin;
         if (item.copy && !shared.has(label)) {
@@ -1386,7 +1386,7 @@ async function runSuite({name, profile, arch, separate, frozen, group}, root, Wo
             args = item.args?.(work, image) ?? [];
             const pending = timings.pending;
             if (pending) Object.assign(pending, {name, arch, image, args, work, capture, frozen, after});
-            if (profile.modules) {
+            if (profile.modules?.has(item)) {
                 result = timings.results.get(item);
                 Object.assign(capture, {stdout:result.stdout, stderr:''});
             } else result = await runOwned(image, args, { cwd: work, stdout, stderr, capture,
@@ -1470,10 +1470,12 @@ export function prepareHost({ Suite, OutputRoot, Architecture, BuildRoot, Worker
         const arches = plan ? ['x86'] : Architecture ? [Architecture] : entireProfile.arches ?? ['x86'];
         return arches.map(arch => {
             const graph = productGraph(entireProfile, arch);
-            const modules = unit && memory && (graph === 'worker' && arch === 'x86'
-                ? cases.every(item => workerModules.has(item.image)) : moduleSuites.has(name));
-            const profile = {...entireProfile, cases, modules};
-            const targets = modules ? cases.map(item => 'unit-' + item.image)
+            // A resource lookup through GetModuleHandle(NULL) needs its own EXE,
+            // even alongside otherwise batchable members of the same suite.
+            const modules = new Set(unit && memory ? cases.filter(item => graph === 'worker' && arch === 'x86'
+                ? workerModules.has(item.image) : moduleSuites.has(name)) : []);
+            const profile = {...entireProfile, cases, modules: modules.size ? modules : null};
+            const targets = modules.size ? cases.map(item => modules.has(item) ? 'unit-' + item.image : item.image + '.exe')
                 : profile.binding && arch === 'x86' ? [name + '.exe']
                 : integration && profile.integrationTarget ? [profile.integrationTarget]
                 : cases.length === entireProfile.cases.length ? [profile.target ?? name]
@@ -1485,7 +1487,8 @@ export function prepareHost({ Suite, OutputRoot, Architecture, BuildRoot, Worker
     if (managed) {
         timings.selectedCases = selections.flatMap(({name, profile, arch}) => profile.cases.map(item => ({
             suite: name, case: item.name ?? item.image, component: component(profile, item), architecture: arch,
-            workerImage: productGraph(profile, arch) === 'worker' ? item.image : undefined
+            workerImage: productGraph(profile, arch) === 'worker' ? item.image : undefined,
+            workerModule: profile.modules?.has(item) && productGraph(profile, arch) === 'worker'
         })));
         assert(integration || timings.selectedCases.length, 'No audited host units were selected');
     }
@@ -1550,15 +1553,17 @@ export function prepareHost({ Suite, OutputRoot, Architecture, BuildRoot, Worker
                     const {profile, arch} = members[0];
                     const dir = path.join(repo, productGraph(profile, arch) === 'worker'
                         ? unitProductRoot(arch) + '/worker' : 'build/.ninja/fixtures-' + arch);
-                    const items = members.flatMap(run => run.profile.cases);
+                    const items = members.flatMap(({name, profile}) => profile.cases.filter(item =>
+                        profile.modules.has(item) && !timings.shared?.some(row => row.suite === name && row.case === (item.name ?? item.image))));
                     const commands = items.map(item => {
                         assert(!item.args && !item.exit && !item.map && !item.localTemp && !item.copy);
                         return {name:item.image, module:'ctest-' + item.image + '.dll',
                             command:[path.join(dir,item.image + '.exe')]};
                     });
-                    const output = await runModuleBatch(dir, commands, {env,cwd,timeout:profile.timeout ?? 10000});
+                    const output = commands.length ? await runModuleBatch(dir, commands,
+                        {env,cwd,timeout:profile.timeout ?? 10000}) : [];
                     results = new Map(items.map((item,index) => [item,output[index]]));
-                    saved += items.length - 1;
+                    saved += Math.max(0, items.length - 1);
                 }
                 for (const run of members) {
                     const i = position.get(run);

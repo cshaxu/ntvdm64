@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
-import { spawnSync, execFileSync } from 'node:child_process';
+import { createHash, randomBytes } from 'node:crypto';
+import { spawn, spawnSync, execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { freshEvidence, hashFile } from '../../support/fixture-process.mjs';
@@ -14,8 +14,61 @@ function word(value) {
     return bytes;
 }
 
+// One active driver for consecutive vectors of the same utility. The
+// supervisor owns the isolated desktop and job. Do not allocate a console.
+export function toolSession() {
+    let active;
+    async function close() {
+        if (!active) return;
+        const {child, closed, file} = active;
+        active = null;
+        const timer = setTimeout(() => child.kill(), 5000);
+        try {
+            child.stdin.end(word(0));
+            assert.equal(await closed, 0, 'Addon unit driver failed: ' + file);
+        } finally { clearTimeout(timer); }
+    }
+    async function run(tool, args, input, timeout) {
+        const file = driverFor(tool);
+        if (active?.file !== file) {
+            await close();
+            const child = spawn(file, ['--files'], {stdio:'pipe',
+                windowsHide: !process.env.NTVDM_SUITE_DESKTOP || process.env.NTVDM_UNIT_REPORT !== 'stdout'});
+            const closed = new Promise(resolve => child.once('close', resolve));
+            const state = {file, child, closed, output:child.stdout[Symbol.asyncIterator](), stderr:''};
+            child.stderr.setEncoding('utf8').on('data', text => { state.stderr += text; });
+            child.on('error', error => { state.stderr += error.message; });
+            child.stdin.on('error', () => child.kill());
+            active = state;
+        }
+        const {child, output, closed} = active;
+        const timer = setTimeout(() => child.kill(), timeout);
+        try {
+            const delimiter = randomBytes(16);
+            const command = Buffer.from(args.join('\0') + '\0', 'utf16le');
+            child.stdin.write(Buffer.concat([word(command.length), command, delimiter, input]));
+            let bytes = Buffer.alloc(0);
+            do {
+                const {value, done} = await output.next();
+                assert(!done, file + ' stopped before receipt\n' + active.stderr);
+                bytes = Buffer.concat([bytes, value]);
+                assert(bytes.length <= 16 * 1024 * 1024, 'Oversized addon receipt');
+            } while (!bytes.subarray(-delimiter.length).equals(delimiter));
+            const stderr = active.stderr;
+            active.stderr = '';
+            return {stdout:bytes.subarray(0, -delimiter.length), stderr};
+        } catch (error) {
+            active = null;
+            child.kill();
+            await closed;
+            throw error;
+        } finally { clearTimeout(timer); }
+    }
+    return {run, close};
+}
+
 // One store per tool case. No implicit host file fallback for sample data.
-export function toolFiles(memory) {
+export function toolFiles(memory, session) {
     if (!memory) return physical;
     const files = new Map();
     const read = name => {
@@ -50,27 +103,11 @@ export function toolFiles(memory) {
         assert.equal(at, end);
         return bytes.subarray(0, start);
     }
-    function run(tool, args, options, batch = false) {
-        const prefix = batch ? ['--files'] : ['--files', '0'];
-        const result = spawnSync(driverFor(tool), [...prefix, ...args], {
-            // The supervisor owns the invisible console. CREATE_NO_WINDOW
-            // would allocate a separate console host for each synchronous batch.
-            ...options, windowsHide: !process.env.NTVDM_SUITE_DESKTOP || process.env.NTVDM_UNIT_REPORT !== 'stdout',
-            input:input(), stdio:'pipe', encoding:'buffer', maxBuffer:16*1024*1024
-        });
-        if (result.error) throw result.error;
-        assert(result.status >= 0 && result.status <= 255 && result.stdout.length >= 4,
-            'Invalid unit response from ' + tool + ' ' + args.join(' ') + '\n' + result.stderr);
-        result.stdout = apply(result.stdout);
-        if (options.encoding) result.stdout = result.stdout.toString(options.encoding);
-        return result;
-    }
     return {
-        memory:true, spawnSync:run,
-        execFileSync(tool, args, options) {
-            const result = run(tool,args,options);
-            if (result.status) throw Object.assign(new Error(String(result.stderr)), result);
-            return result.stdout;
+        memory:true,
+        async batch(tool, args, timeout) {
+            const result = await session.run(tool, args, input(), timeout);
+            return {stdout:apply(result.stdout).toString(), stderr:result.stderr};
         },
         freshEvidence: (_,args) => args[1],
         hashFile: name => createHash('sha256').update(read(name)).digest('hex').toUpperCase(),

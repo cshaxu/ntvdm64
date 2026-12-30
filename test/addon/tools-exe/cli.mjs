@@ -8,8 +8,9 @@ export function cli(remaining, limit, files) {
     const options = cliOptions();
     return async (file, args) => {
         if (files?.memory) {
-            const {status, stdout, stderr} = files.spawnSync(file, args, {...options, timeout:remaining(limit)});
-            return {exit:status, stdout:stdout.toString(), stderr:stderr.toString()};
+            const vector = {args};
+            await cliCases(file, [vector], remaining, limit, files);
+            return vector.result;
         }
         const capture = {};
         const { exit } = await runOwned(file, args, { capture, env:options.env, timeout: remaining(limit) });
@@ -34,10 +35,7 @@ export async function cliCases(tool, vectors, remaining, limit = 10000, files) {
     const args = [String(limit), ...batch.flatMap(({args}) => [String(args.length), ...args])];
     const capture = {};
     if (files?.memory) {
-        const result = files.spawnSync(tool, args, {...cliOptions(), timeout:remaining()}, true);
-        assert.equal(result.status, 0, String(result.stderr));
-        capture.stdout = result.stdout.toString();
-        capture.stderr = result.stderr.toString();
+        Object.assign(capture, await files.batch(tool, args, remaining()));
     } else {
         const {exit} = await runOwned(driver, args, {capture, timeout:remaining()});
         assert.equal(exit, 0, driver + '\n' + capture.stdout + capture.stderr);
