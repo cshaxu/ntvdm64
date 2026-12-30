@@ -276,15 +276,27 @@ function checkCarrier(rows, worker, {pid, nodes, after}) {
     assert(current && current.stack === 1 && current.state === worker.state);
 }
 
-async function observeCmd(cwd, bin, observer, monitor, run, wide) {
-    const pipe = '\\\\.\\pipe\\NtvTestCmd-' + randomUUID();
-    const image = name => path.join(bin, name + '.exe');
-    const system = name => path.join(process.env.SystemRoot, 'System32', name + '.exe');
+async function inspectCarrier(monitor, kind, capture) {
     async function query(...args) {
         const result = await runOwned(monitor, [...args, '--id=' + process.pid], {timeout: 18000});
         assert.equal(result.exit, 0, result.stderr);
         return result.stdout;
     }
+    const trace = capture ? JSON.parse(await query('--carrier-json', String(kind))) : null;
+    const rows = trace ? trace.before : JSON.parse(await query('--tree-json'));
+    const native = rows.filter(r => r.category === 2 && [2, 3].includes(r.kind));
+    assert.equal(native.length, 1);
+    const [carrier] = native;
+    assert.equal(carrier.kind, kind);
+    assert(carrier.depth === 1 && /^cmd\.exe$/i.test(path.basename(carrier.image)));
+    if (trace) checkCarrier(rows, carrier, trace);
+    return carrier.pid;
+}
+
+async function observeCmd(cwd, bin, observer, monitor, run, wide) {
+    const pipe = '\\\\.\\pipe\\NtvTestCmd-' + randomUUID();
+    const image = name => path.join(bin, name + '.exe');
+    const system = name => path.join(process.env.SystemRoot, 'System32', name + '.exe');
     const phases = wide ? ['wide'] : ['leaf', 'inner', 'outer'];
     const cmd32 = path.join(process.env.SystemRoot, 'SysWOW64', 'cmd.exe');
     const batch = name => path.join(cwd, name + '.cmd');
@@ -299,10 +311,12 @@ async function observeCmd(cwd, bin, observer, monitor, run, wide) {
     // CMD itself holds each phase at SET /P. Opening stdin signals readiness;
     // the matching reply releases only that phase after the carrier checks.
     const controller = new AbortController();
-    const server = createServer({allowHalfOpen: true});
+    const server = createServer({allowHalfOpen: true}, socket => {
+        socket.once('error', error => controller.abort(error));
+    });
     server.listen(pipe);
     await once(server, 'listening');
-    const clients = on(server, 'connection');
+    const clients = on(server, 'connection', {signal: controller.signal});
     const job = run(controller.signal);
     let client;
     let pin;
@@ -313,23 +327,16 @@ async function observeCmd(cwd, bin, observer, monitor, run, wide) {
             assert(next?.value, 'Missing CMD phase ' + name);
             [client] = next.value;
             const kind = wide || i === 1 ? 3 : 2;
-            const trace = wide || name === 'outer' ? JSON.parse(await query('--carrier-json', String(kind))) : null;
-            const rows = trace ? trace.before : JSON.parse(await query('--tree-json'));
-            const native = rows.filter(r => r.category === 2 && [2, 3].includes(r.kind));
-            assert.equal(native.length, 1);
-            const [carrier] = native;
-            assert.equal(carrier.kind, kind);
-            assert(carrier.depth === 1 && /^cmd\.exe$/i.test(path.basename(carrier.image)));
-            pin ??= await pinTestProcess(observer, carrier.pid, image('ntvwm'));
-            assert(pin.alive() && pin.pid === carrier.pid);
-            if (trace) checkCarrier(rows, carrier, trace);
+            const pid = await inspectCarrier(monitor, kind, wide || name === 'outer');
+            pin ??= await pinTestProcess(observer, pid, image('ntvwm'));
+            assert(pin.alive() && pin.pid === pid);
             client.end(name + '\r\n');
         }
         return await job;
     } finally {
+        clients.return();
         controller.abort();
         client?.destroy();
-        clients.return();
         server.close();
         await pin?.close();
         await Promise.allSettled([job]);
