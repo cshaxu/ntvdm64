@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
+import { runConsole } from '../observation/console-receipt.mjs';
 import { runOwned } from '../../support/fixture-process.mjs';
 import { withObserverController } from '../observation/test-input-event.mjs';
 import { privateDesktop } from '../../support/integration-process.mjs';
@@ -45,7 +46,6 @@ export async function recoverDesktop({cwd, bin, observer, tool, out, env, instan
     assert(instance > 0 && instance !== process.pid);
     const image = name => path.join(bin, name + '.exe');
     const system = name => path.join(process.env.SystemRoot, 'System32', name + '.exe');
-    const report = name => out('loss-' + name + '.txt');
     const mine = ['--wait', target];
     const controller = new AbortController();
     const launches = [];
@@ -58,10 +58,10 @@ export async function recoverDesktop({cwd, bin, observer, tool, out, env, instan
 
     function launch(name, args, desktop = false) {
         const {promise, resolve} = Promise.withResolvers();
-        const client = {report: report(name), started: promise};
+        const client = {name, started: promise};
         // Do not put the guest in a kill-on-close observer job. The service
         // loss itself must retire both workers and the native process tree.
-        client.done = runOwned(observer, [image('run16'), cwd, client.report, ...args,
+        client.done = runConsole(observer, [image('run16'), cwd, '-', ...args,
             '--observation-timeout-ms', '30000', '--observe-run16-id', String(instance)], {
             ...options, env: desktop ? options.env : inherited, timeout: 36000,
             onSpawn(pid) { client.pid = pid; resolve(pid); }
@@ -73,16 +73,16 @@ export async function recoverDesktop({cwd, bin, observer, tool, out, env, instan
     async function returned(client, code) {
         const {receipt, error} = await client.done;
         if (error) throw error;
-        assert.equal(receipt.exit, 0, client.report);
-        const text = fs.readFileSync(client.report, 'utf8');
+        assert.equal(receipt.exit, 0, client.name);
+        const text = receipt.stdout;
         assert.match(text, /^result=exited\r?$/m);
-        assert.equal(Number(/^exit=(0x[0-9a-f]+)\r?$/im.exec(text)?.[1]), code, client.report);
+        assert.equal(Number(/^exit=(0x[0-9a-f]+)\r?$/im.exec(text)?.[1]), code, client.name);
     }
 
     // Start at the observer we launched. Never select a service by filename,
     // machine-wide instance number, or first matching process in the stage.
     async function tree(client, native) {
-        assert(await Promise.race([client.started, client.done.then(() => false)]), client.report);
+        assert(await Promise.race([client.started, client.done.then(() => false)]), client.name);
         return observeTree(observer, cwd, bin, client.pid, controller.signal, native);
     }
 
@@ -101,7 +101,7 @@ export async function recoverDesktop({cwd, bin, observer, tool, out, env, instan
             if (row) return {rows, row};
             await delay(35);
         } while (!client.ended && performance.now() < deadline);
-        assert.fail('Expected live projection for ' + client.report);
+        assert.fail('Expected live projection for ' + client.name);
     }
 
     function withPins(rows, action) {
@@ -147,12 +147,12 @@ export async function recoverDesktop({cwd, bin, observer, tool, out, env, instan
         const desktop = 'NTVDMConsoleTest-' + client.pid;
         const id = String(worker.pid);
         const result = restart
-            ? await runOwned(tool('wow-multi-dialog.exe'), [id, 'winmine', report('dialog'), '1', desktop, '--keep-open'],
+            ? await runOwned(tool('wow-multi-dialog.exe'), [id, 'winmine', '1', desktop, '--keep-open'],
                 {...options, timeout: 60000})
             : await runOwned(tool('wow-mine-host.exe'), [id, desktop, out('loss-board'), '0', '--ready-only'],
                 {...options, timeout: 12000});
-        assert.equal(result.exit, 0, client.report + ' ' + result.stderr);
-        if (restart) assert.match(fs.readFileSync(report('dialog'), 'utf8'), /^PASS menu dialog and parent recovery\r?$/m);
+        assert.equal(result.exit, 0, client.name + ' ' + result.stderr);
+        if (restart) assert.match(result.stdout, /^PASS menu dialog and parent recovery\r?$/m);
         else assert.match(result.stdout, /^PASS owned private-desktop game ready;/m);
     }
 

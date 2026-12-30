@@ -1,3 +1,4 @@
+import { checkRetirement, text } from './receipts.mjs';
 import { win16Image } from './images.mjs';
 import { observeTree, recoverDesktop } from './recovery.mjs';
 import { writeDocument } from './write.mjs';
@@ -16,10 +17,9 @@ async function runDesktop({PackageRoot, Observer: observer, WindowObserver, Moni
     const releaseSlot = () => console.log('slot-released');
     const root = freshEvidence('OutputRoot', ['--output-root', OutputRoot]);
     const out = file => path.join(root, file);
-    const read = file => fs.readFileSync(out(file), 'utf8');
     const tool = name => path.join(repo, name === 'wow-multi-dialog.exe' ? 'assets/test/host' : 'build/.ninja/fixtures-x86', name);
 
-    function checkRetirement(file, worker) {
+    function checkDialog(file, worker) {
         const bytes = fs.readFileSync(file);
         assert.equal(bytes.length, 4 * 24);
         const records = Array.from({length: 4}, (_, i) => {
@@ -35,9 +35,7 @@ async function runDesktop({PackageRoot, Observer: observer, WindowObserver, Moni
         const last = records[3];
         assert.deepEqual(last.slice(2, 6), [2, 1, 2, 1]);
         assert(last[6] && last[7]);
-        const task = last[6].toString(16).padStart(8, '0');
-        const match = new RegExp('^' + worker + ' TaskRetirement .*task=' + task + ' stage=complete status=0$', 'gim');
-        assert.equal(read('lifetime.txt').match(match)?.length, 1, 'Expected one retirement in the live worker');
+        checkRetirement(text(out('lifetime.txt')), last[6], worker);
     }
 
     // One survivor plus the two clients affected by service loss. Exercise
@@ -55,7 +53,7 @@ async function runDesktop({PackageRoot, Observer: observer, WindowObserver, Moni
                 recovery.catch(() => {});
                 return primaryWorker;
             }
-            await withMineObserver(observer, cwd, bin, out('launcher.txt'), {env, target, instance, discover, timeout: 90000}, async session => {
+            await withMineObserver(observer, cwd, bin, {env, target, instance, discover, timeout: 90000}, async session => {
                 const pid = String(session.worker), desktop = session.desktop, id = String(instance);
                 async function probe(name, exe, args) {
                     const start = performance.now();
@@ -78,8 +76,8 @@ async function runDesktop({PackageRoot, Observer: observer, WindowObserver, Moni
                         assert(output.split(/\r?\n/).some(line => line.startsWith('window-utf16=') &&
                             line.endsWith(' ' + saved[0].signature)), 'Changed WOW window signature: ' + name);
                     }
-                    await probe('menu.log', tool('wow-multi-dialog.exe'), [pid, 'winmine', out('custom.txt'), '1', desktop, '--keep-open']);
-                    assert.equal(read('custom.txt').match(/^PASS menu dialog and parent recovery$/gm)?.length, 1);
+                    const menu = await probe('menu', tool('wow-multi-dialog.exe'), [pid, 'winmine', '1', desktop, '--keep-open']);
+                    assert.equal(menu.match(/^PASS menu dialog and parent recovery$/gm)?.length, 1);
                     const windows = await probe('windows.txt', fs.realpathSync(WindowObserver), [pid, desktop]);
                     assert(windows.toLowerCase().startsWith('pid=' + pid + ' image=' + path.join(bin, 'ntvdm.exe').toLowerCase() + ' alive=1'));
                     assert(!/open-desktop-error=|enumeration-error=/.test(windows));
@@ -102,7 +100,7 @@ async function runDesktop({PackageRoot, Observer: observer, WindowObserver, Moni
                     path.join(bin, 'run16.exe'), guestPayload(cwd, win16Image('DIALOG-1.EXE')), id]);
                 assert.match(game, /PASS flag changed cell\+counter, F2 restored covered cell, left click changed cell/);
                 await session.launcherExited();
-                checkRetirement(path.join(cwd, 'CDLPROBE.BIN'), pid);
+                checkDialog(path.join(cwd, 'CDLPROBE.BIN'), pid);
             }).finally(() => Promise.allSettled([recovery]));
         }, {instance, retireOwnedUsers: true});
 }

@@ -122,18 +122,17 @@ int main(int argc, char **argv)
     HANDLE process; HDESK desktop; DWORD_PTR reply; ULONGLONG until, start, visible;
     unsigned round, rounds = 1;
     BOOL private_desktop;
-    BOOL keep = argc == 7 && !strcmp(argv[6], "--keep-open");
+    BOOL keep = argc == 6 && !strcmp(argv[5], "--keep-open");
     if (keep) --argc;
-    if (argc < 4 || argc > 6 || (argc == 6 && strcmp(argv[5], "-") &&
-            strncmp(argv[5], "NTVDMConsoleTest-", 17))) return 2;
-    private_desktop = argc == 6 && strcmp(argv[5], "-");
-    if (argc >= 5) {
+    if (argc < 3 || argc > 5 || (argc == 5 && strcmp(argv[4], "-") &&
+            strncmp(argv[4], "NTVDMConsoleTest-", 17))) return 2;
+    private_desktop = argc == 5 && strcmp(argv[4], "-");
+    if (argc >= 4) {
         char *end;
-        rounds = strtoul(argv[4], &end, 10);
+        rounds = strtoul(argv[3], &end, 10);
         if (*end || rounds < 1 || rounds > 32) return 2;
     }
     owner_pid = strtoul(argv[1], NULL, 10);
-    if (!freopen(argv[3], "w", stdout)) return 2;
     setvbuf(stdout, NULL, _IONBF, 0);
     if (!strcmp(argv[2], "notepad")) needle = L"Find";
     else if (!strcmp(argv[2], "progman")) needle = L"New";
@@ -144,7 +143,7 @@ int main(int argc, char **argv)
     else if (!strcmp(argv[2], "write")) { needle = L"Find"; main_title_filter = L"Write"; }
     else return 2;
     process = OpenProcess(SYNCHRONIZE | PROCESS_QUERY_LIMITED_INFORMATION, FALSE, owner_pid);
-    desktop = private_desktop ? OpenDesktopA(argv[5], 0, FALSE,
+    desktop = private_desktop ? OpenDesktopA(argv[4], 0, FALSE,
         DESKTOP_READOBJECTS | DESKTOP_WRITEOBJECTS | DESKTOP_ENUMERATE) : GetThreadDesktop(GetCurrentThreadId());
     if (!process || !desktop || (private_desktop && !SetThreadDesktop(desktop))) return 3;
     until = GetTickCount64()+60000;

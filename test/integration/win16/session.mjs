@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fixtureOptions, freshEvidence, hashFile, repo, runOwned } from '../../support/fixture-process.mjs';
+import { runConsole } from '../observation/console-receipt.mjs';
 import { privateDesktop } from '../../support/integration-process.mjs';
 import { checkedPath } from '../../support/output-path.mjs';
 import { guestPayload } from '../../support/guest-payload.mjs';
@@ -45,10 +46,9 @@ function session(stage, bin) {
         // working directory. Launch the selected image from its input.
         const image = files[program] ? guestPayload(work, files[program], program) : program;
         for (const [name, src] of Object.entries(files)) if (name !== program) copy(src, file(name));
-        const report = out(label + '.txt');
         const isolated = label === 'nonblock';
         // The WOW worker inherits the trace path from its first launcher.
-        const trace = isolated ? undefined : out('tasks.trace');
+        const trace = !isolated && ['messages', 'controls', 'idle'].includes(Case) ? out('tasks.trace') : undefined;
         const begin = trace ? fs.statSync(trace, {throwIfNoEntry: false})?.size ?? 0 : 0;
         const options = {
             cwd: work, timeout: 70000,
@@ -62,7 +62,7 @@ function session(stage, bin) {
             a.startsWith(win16Image('') + path.sep) ? guestPayload(work, a) : a);
         if (isolated) {
             Object.assign(options.env, privateDesktop);
-            result = await runOwned(observer, [launcher, work, report, '--wait', image,
+            result = await runConsole(observer, [launcher, work, '-', '--wait', image,
                 ...params,
                 '--observation-timeout-ms', '60000', '--observer-own-job'], options);
         } else {
@@ -70,12 +70,9 @@ function session(stage, bin) {
         }
         console.log(label, 'ms', Math.round(performance.now() - started));
         const records = () => fs.existsSync(trace) ? fs.readFileSync(trace).subarray(begin).toString() : '';
-        if (result.exit && label === 'separate' && fs.existsSync(file('native.txt')))
-            throw Error(result.stderr + text(file('native.txt')));
-        assert.equal(result.exit, 0, label + ' exit ' + result.exit + ' ' + result.stderr);
-        if (!isolated) return {file, trace: records};
-        const observed = text(report);
-        assert.match(observed, /^result=exited\r?$/m);
+        assert.equal(result.exit, 0, label + ' exit ' + result.exit + ' ' + result.stderr + result.stdout);
+        if (!isolated) return {file, trace: records, stdout: result.stdout};
+        assert.match(result.stdout, /^result=exited\r?$/m);
         assert.match(text(file('MSGPEER-FAIL.txt')), /FAIL reverse callback before blocked send returned/);
     };
 }

@@ -1,3 +1,4 @@
+import { checkRetirement } from './receipts.mjs';
 import { win16Image } from './images.mjs';
 import { sharedIdle } from './idle.mjs';
 // A real Calculator owns the desktop until the last document has closed.
@@ -8,6 +9,7 @@ import '../../support/integration-desktop.mjs';
 import { copyTestMedia, guestMedia, testMedia } from '../../support/test-media.mjs';
 import { guestPayload } from '../../support/guest-payload.mjs';
 import { hashFile, runOwned } from '../../support/fixture-process.mjs';
+import { runConsole } from '../observation/console-receipt.mjs';
 import { withMineObserver } from '../observation/wow-mine-session.mjs';
 
 function checkDocuments(file, stage, trace, pid) {
@@ -51,9 +53,7 @@ function checkDocuments(file, stage, trace, pid) {
     assert.deepEqual(final.slice(4, 11), [6, 4, 2, 2, 1, 1, 1]);
     assert(final[12] && final[12] === final[13]);
     assert.deepEqual(final.slice(14), [2, 2, 2, 2, 2]);
-    const key = task.toString(16).padStart(8, '0');
-    const complete = new RegExp('^' + pid + ' TaskRetirement .*task=' + key + ' stage=complete status=0\\r?$', 'gim');
-    assert.equal(fs.readFileSync(trace, 'utf8').match(complete)?.length, 1);
+    checkRetirement(fs.readFileSync(trace, 'utf8'), task, pid);
 }
 
 export async function documents({stage, bin, observer, out, tool, profile}) {
@@ -77,11 +77,10 @@ export async function documents({stage, bin, observer, out, tool, profile}) {
     fs.writeFileSync(profile, settings.join('\r\n') + '\r\n', {flag: 'wx'});
 
     async function menu(worker, mode, desktop = "-", keep = false) {
-        const report = out(mode + '.txt');
-        const args = [String(worker), mode, report, '1', desktop, ...(keep ? ['--keep-open'] : [])];
+        const args = [String(worker), mode, '1', desktop, ...(keep ? ['--keep-open'] : [])];
         const result = await runOwned(tool('wow-multi-dialog.exe'), args,
             { cwd: stage, env, timeout: 65000 });
-        const text = fs.readFileSync(report, 'utf8');
+        const text = result.stdout;
         if (result.exit) {
             const thread = text.match(/thread=(\d+)/)?.[1];
             const stacks = text.split('stalled-thread=').slice(1).map(part => {
@@ -103,7 +102,7 @@ export async function documents({stage, bin, observer, out, tool, profile}) {
         }
     }
 
-    await withMineObserver(observer, stage, bin, out('calc-launcher.txt'),
+    await withMineObserver(observer, stage, bin,
         { env, inheritedDesktop: true, target: app('CALC'), timeout: 180000 }, async ({ worker, launcherExited }) => {
         await menu(worker, 'calc', '-', true);
         for (const stem of ['PROGMAN', ...assembly, 'NOTEPAD']) {
@@ -115,14 +114,13 @@ export async function documents({stage, bin, observer, out, tool, profile}) {
             if (interactive) {
                 // Use a visible guest on the inherited private desktop. The Node
                 // launcher hides child windows and File/New then has no target.
-                const receipt = out(stem + '.launch');
                 const stop = new AbortController();
-                const job = runOwned(observer, [launcher, work, receipt, ...args,
+                const job = runConsole(observer, [launcher, work, '-', ...args,
                     '--observation-timeout-ms', '90000'], {...options, signal: stop.signal});
                 try {
                     const [launch] = await Promise.all([job, menu(worker, stem.toLowerCase())]);
                     assert.equal(launch.exit, 0, stem + ' ' + launch.stderr);
-                    const record = fs.readFileSync(receipt, 'utf8');
+                    const record = launch.stdout;
                     assert.match(record, /^result=exited\r?$/m);
                     assert.match(record, /^exit=0x00000000\r?$/m);
                 } finally {

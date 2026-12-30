@@ -50,7 +50,7 @@ async function observe(stage, binary, logon) {
     saveRuntimeManifest(stage, normal('manifest.json'));
     recordInputs(normal('images.csv'), ['run16.exe', 'ntsrv.exe', 'ntcon.exe', 'ntvdm.exe', 'ntvwm.exe', 'ntmon.exe',
         'WOW32.DLL', 'VDMREDIR.DLL', 'nthook32.dll', 'nthook64.dll'].map(name => path.join(binary, name)));
-    await withMineObserver(observer, stage, binary, normal('observer.txt'), {
+    await withMineObserver(observer, stage, binary, {
         env: logon, target: mine, inheritedDesktop: true, timeout: 30000,
         ownedJob: installed, onSpawn: (pid, args) => writeJson(normal('owner.json'), {
             pid, start: new Date().toISOString(), command: args, desktop: 'inherited ordinary desktop', installed

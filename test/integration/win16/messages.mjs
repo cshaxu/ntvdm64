@@ -59,9 +59,8 @@ function task(file, receiver, mask) {
     return { id: last[3], peer: last[4], extra: last.slice(20) };
 }
 
-function workerPair(file, bin, sender, receiver, first, second, tx, rx) {
+function workerPair(witness, bin, sender, receiver, first, second, tx, rx) {
     assert(first && second && first !== second);
-    const witness = text(file('MSGXHOST.TXT'));
     assert.match(witness, /PASS cross-worker normal process retirement/);
     for (const [role, pid, tid, local, foreign, ready] of [
         ['sender', first, tx, sender, receiver, 1], ['receiver', second, rx, receiver, sender, 0]
@@ -90,7 +89,7 @@ async function exchange(run, bin, label, peer) {
     const cross = label === 'cross', external = ['x86', 'x64'].includes(label);
     if (external) files['MSGPEER.EXE'] = peer(label, 'MSGPEER.EXE');
     const result = cross ? await run(label, files, peer('MSGXHOST.EXE'),
-        ['@MSGSEND.EXE', '@MSGRECV.EXE', '@MSGXHOST.TXT', path.join(bin, 'ntvdm.exe'), '0'])
+        ['@MSGSEND.EXE', '@MSGRECV.EXE', path.join(bin, 'ntvdm.exe'), '0'])
         : await run(label, files, 'MSGSEND.EXE');
     if (label === 'nonblock') return;
     const { file, trace } = result;
@@ -100,7 +99,7 @@ async function exchange(run, bin, label, peer) {
     assert(!errors && pid && tx && rx && thread && new Set([tx, rx, thread]).size === 3);
     assert.deepEqual(effects.slice(0, 7), [4, 1, 1, 1, 0, 0, 6]);
     const extra = effects.slice(7);
-    if (cross) return workerPair(file, bin, s, r, pid, extra[0], tx, rx);
+    if (cross) return workerPair(result.stdout, bin, s, r, pid, extra[0], tx, rx);
     assert(s.id !== r.id && s.peer === r.id);
     const records = trace();
     for (const client of [s, r]) checkRetirement(records, client.id, pid);

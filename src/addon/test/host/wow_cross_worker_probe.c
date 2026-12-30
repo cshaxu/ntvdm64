@@ -13,7 +13,7 @@ typedef struct worker_record {
 } worker_record;
 
 static BOOL pin_worker(const char *cls, const char *image,
-    worker_record *worker, FILE *log, const char *role)
+    worker_record *worker, const char *role)
 {
     ULONGLONG deadline=GetTickCount64()+10000;
     while(GetTickCount64()<deadline){
@@ -32,12 +32,12 @@ static BOOL pin_worker(const char *cls, const char *image,
             CloseHandle(process);return FALSE;
         }
         worker->window=window;worker->process=process;worker->pid=pid;worker->thread=tid;
-        fprintf(log,"worker role=%s pid=%lu tid=%lu hwnd=%08lX created=%08lX%08lX image=%s\n",
+        printf("worker role=%s pid=%lu tid=%lu hwnd=%08lX created=%08lX%08lX image=%s\n",
             role,pid,tid,(unsigned long)(ULONG_PTR)window,
             created.dwHighDateTime,created.dwLowDateTime,actual);
-        fflush(log);return TRUE;
+        return TRUE;
     }
-    fprintf(log,"FAIL no-window role=%s\n",role);fflush(log);return FALSE;
+    printf("FAIL no-window role=%s\n",role);return FALSE;
 }
 
 int main(int argc,char **argv)
@@ -46,45 +46,45 @@ int main(int argc,char **argv)
     worker_record workers[2]={{0}};
     const char *roles[2]={"receiver","sender"};
     const char *classes[2]={"T447_MSG_RECV","T447_MSG_SEND"};
-    FILE *log=NULL;char command[1024];DWORD flags,code=STILL_ACTIVE;
+    char command[1024];DWORD flags,code=STILL_ACTIVE;
     DWORD_PTR result=0;unsigned i;int status=1;
-    if(argc!=6 || fopen_s(&log,argv[3],"wb"))return 2;
+    if(argc!=5)return 2;
+    setvbuf(stdout,NULL,_IONBF,0);
     startup.cb=sizeof(startup);
-    flags=!strcmp(argv[5],"1") ? 0 : CREATE_SEPARATE_WOW_VDM;
+    flags=!strcmp(argv[4],"1") ? 0 : CREATE_SEPARATE_WOW_VDM;
     for(i=0;i<2;++i){
         const char *application=argv[2-i];
         if(sprintf_s(command,sizeof(command),"\"%s\"",application)<0)goto done;
         if(!CreateProcessA(application,command,NULL,NULL,FALSE,flags,
                 NULL,NULL,&startup,&children[i])){
-            fprintf(log,"FAIL launch role=%s error=%lu\n",roles[i],GetLastError());goto done;
+            printf("FAIL launch role=%s error=%lu\n",roles[i],GetLastError());goto done;
         }
-        fprintf(log,"launch role=%s returned_pid=%lu flags=%08lX\n",roles[i],children[i].dwProcessId,flags);
-        fflush(log);CloseHandle(children[i].hThread);children[i].hThread=NULL;
-        if(!pin_worker(classes[i],argv[4],&workers[i],log,roles[i]))goto done;
+        printf("launch role=%s returned_pid=%lu flags=%08lX\n",roles[i],children[i].dwProcessId,flags);
+        CloseHandle(children[i].hThread);children[i].hThread=NULL;
+        if(!pin_worker(classes[i],argv[3],&workers[i],roles[i]))goto done;
     }
     if(workers[0].pid==workers[1].pid){
-        fputs("FAIL worker-not-distinct\n",log);goto done;
+        puts("FAIL worker-not-distinct");goto done;
     }
     if(!SendMessageTimeoutA(workers[1].window,0x479,0x5341,0x574f5732,
             SMTO_ABORTIFHUNG|SMTO_ERRORONEXIT,5000,&result) || result!=0x447a0079){
-        fprintf(log,"FAIL sender-ready error=%lu result=%llX\n",GetLastError(),(unsigned long long)result);goto done;
+        printf("FAIL sender-ready error=%lu result=%llX\n",GetLastError(),(unsigned long long)result);goto done;
     }
-    fputs("sender-ready distinct-workers=1\n",log);fflush(log);
+    puts("sender-ready distinct-workers=1");
     for(i=0;i<2;++i){
         if(WaitForSingleObject(children[i].hProcess,15000)!=WAIT_OBJECT_0 ||
            !GetExitCodeProcess(children[i].hProcess,&code) || code){
-            fprintf(log,"FAIL child-exit role=%s exit=%lu\n",roles[i],code);goto done;
+            printf("FAIL child-exit role=%s exit=%lu\n",roles[i],code);goto done;
         }
         if(WaitForSingleObject(workers[i].process,5000)!=WAIT_OBJECT_0 ||
            !GetExitCodeProcess(workers[i].process,&code) || code || IsWindow(workers[i].window)){
-            fprintf(log,"FAIL worker-exit role=%s exit=%lu\n",roles[i],code);goto done;
+            printf("FAIL worker-exit role=%s exit=%lu\n",roles[i],code);goto done;
         }
-        fprintf(log,"worker-exited role=%s pid=%lu exit=0 windowAlive=0\n",roles[i],workers[i].pid);
-        fflush(log);
+        printf("worker-exited role=%s pid=%lu exit=0 windowAlive=0\n",roles[i],workers[i].pid);
     }
-    fputs("PASS cross-worker normal process retirement\n",log);status=0;
+    puts("PASS cross-worker normal process retirement");status=0;
 done:
-    fprintf(log,"result=%d\n",status);fclose(log);
+    printf("result=%d\n",status);
     for(i=0;i<2;++i){
         if(children[i].hThread)CloseHandle(children[i].hThread);
         if(children[i].hProcess)CloseHandle(children[i].hProcess);
