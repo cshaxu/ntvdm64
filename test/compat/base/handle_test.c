@@ -6,41 +6,35 @@
 
 #define COMPAT_BASE_TEST_CHECK(value) do { if (!(value)) { fprintf(stderr,"FAIL %d\n",__LINE__);return 1; } } while (0)
 
+static unsigned compat_base_test_queries;
+static HANDLE compat_base_test_screen=(HANDLE)16;
+static BOOL compat_base_test_mode(HANDLE handle,DWORD *mode)
+{
+    ++compat_base_test_queries;
+    *mode=0;
+    SetLastError(ERROR_INVALID_HANDLE);
+    return handle==compat_base_test_screen;
+}
+#define GetConsoleMode compat_base_test_mode
+#include "../../../src/compat/base/launch_dispatch.c"
+#undef GetConsoleMode
+
 int main(void)
 {
-    HANDLE input=NULL,output=NULL,file,screen;
-    WCHAR path[MAX_PATH];
-    DWORD mode;
-    BOOL owned_console=FALSE;
     SetLastError(0x1234);
-    COMPAT_BASE_TEST_CHECK(compat_base_is_console_handle((HANDLE)(ULONG_PTR)7));
-    COMPAT_BASE_TEST_CHECK(GetLastError()==0x1234);
-    COMPAT_BASE_TEST_CHECK(!compat_base_is_console_handle((HANDLE)(ULONG_PTR)0x10000007));
-    COMPAT_BASE_TEST_CHECK(GetLastError()==0x1234);
-    COMPAT_BASE_TEST_CHECK(!compat_base_is_console_handle(NULL) && GetLastError()==0x1234);
-    COMPAT_BASE_TEST_CHECK(!compat_base_is_console_handle(INVALID_HANDLE_VALUE) && GetLastError()==0x1234);
-    COMPAT_BASE_TEST_CHECK(CreatePipe(&input,&output,NULL,0));
-    COMPAT_BASE_TEST_CHECK(GetModuleFileNameW(NULL,path,MAX_PATH));
-    file=CreateFileW(path,GENERIC_READ,FILE_SHARE_READ,NULL,OPEN_EXISTING,0,NULL);
-    COMPAT_BASE_TEST_CHECK(file!=INVALID_HANDLE_VALUE);
-    SetLastError(0x1234);
-    COMPAT_BASE_TEST_CHECK(!compat_base_is_console_handle(input) && GetLastError()==0x1234);
-    COMPAT_BASE_TEST_CHECK(!compat_base_is_console_handle(output) && GetLastError()==0x1234);
-    COMPAT_BASE_TEST_CHECK(!compat_base_is_console_handle(file) && GetLastError()==0x1234);
-    CloseHandle(file);CloseHandle(input);CloseHandle(output);
-    screen=CreateFileW(L"CONOUT$",GENERIC_READ|GENERIC_WRITE,
-        FILE_SHARE_READ|FILE_SHARE_WRITE,NULL,OPEN_EXISTING,0,NULL);
-    if(screen==INVALID_HANDLE_VALUE) {
-        COMPAT_BASE_TEST_CHECK(AllocConsole());owned_console=TRUE;
-        ShowWindow(GetConsoleWindow(),SW_HIDE);
-        screen=CreateFileW(L"CONOUT$",GENERIC_READ|GENERIC_WRITE,
-            FILE_SHARE_READ|FILE_SHARE_WRITE,NULL,OPEN_EXISTING,0,NULL);
+    COMPAT_BASE_TEST_CHECK(compat_base_is_console_handle((HANDLE)7));
+    COMPAT_BASE_TEST_CHECK(compat_base_is_console_handle((HANDLE)MAXWORD));
+    COMPAT_BASE_TEST_CHECK(!compat_base_is_console_handle(NULL));
+    COMPAT_BASE_TEST_CHECK(!compat_base_is_console_handle(INVALID_HANDLE_VALUE));
+    COMPAT_BASE_TEST_CHECK(!compat_base_test_queries && GetLastError()==0x1234);
+    /* Two pipe ends, a disk file and a wide handle with the legacy low bits. */
+    HANDLE rejected[]={(HANDLE)4,(HANDLE)8,(HANDLE)12,(HANDLE)0x10000007};
+    for(unsigned i=0;i<ARRAYSIZE(rejected);++i){
+        COMPAT_BASE_TEST_CHECK(!compat_base_is_console_handle(rejected[i]));
+        COMPAT_BASE_TEST_CHECK(compat_base_test_queries==i+1 && GetLastError()==0x1234);
     }
-    COMPAT_BASE_TEST_CHECK(screen!=INVALID_HANDLE_VALUE && GetConsoleMode(screen,&mode));
-    SetLastError(0x1234);
-    COMPAT_BASE_TEST_CHECK(compat_base_is_console_handle(screen) && GetLastError()==0x1234);
-    CloseHandle(screen);
-    if(owned_console)COMPAT_BASE_TEST_CHECK(FreeConsole());
-    puts("PASS: XP console mask, native console, pipe/file and LastError");
+    COMPAT_BASE_TEST_CHECK(compat_base_is_console_handle(compat_base_test_screen));
+    COMPAT_BASE_TEST_CHECK(compat_base_test_queries==ARRAYSIZE(rejected)+1 && GetLastError()==0x1234);
+    puts("PASS: XP console mask, mode query and LastError");
     return 0;
 }

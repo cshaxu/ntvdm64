@@ -69,3 +69,5 @@ test/compat/wow/wow_startup_failure_provider.c,wow_user_runtime_set_context,hand
 test/compat/xp-abi/ntioapi_completion_test.c,WIN32_NO_STATUS,Windows SDK,platform macro and double
 test/compat/xp-abi/ntioapi_native_test.c,WIN32_NO_STATUS,Windows SDK,platform macro and double
 test/compat/worker/softpc_observer_error_test.c,GetEnvironmentVariableA,src/compat/worker/mvdm_softpc_observation.c,isolated environment lookup double
+test/compat/base/handle_test.c,GetConsoleMode,Windows SDK,mode query and last error double
+test/compat/guest-fs/softpc_wow_boot_environment_fixture.c,GetModuleFileNameW GetShortPathNameA SetEnvironmentVariableA SetEnvironmentVariableW,Windows SDK,controlled module path and environment write traps

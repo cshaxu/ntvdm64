@@ -223,8 +223,7 @@ fixture_objects(memory_lease src/compat/guest-memory/lease.c)
 fixture_objects(memory_context src/compat/worker/host_context.c)
 fixture_objects(memory_coordination "${CMAKE_BINARY_DIR}/guest-memory-coordination.c")
 set(memory_provider @memory_lease @memory_context @memory_coordination)
-fixture(base-console-handle-contract CL test/compat/base/handle_test.c
-  src/compat/base/launch_dispatch.c)
+fixture(base-console-handle-contract CL test/compat/base/handle_test.c)
 set_property(TARGET base-console-handle-contract_objects PROPERTY FIXTURE_LIBRARIES user32.lib ntdll.lib)
 fixture(guest_memory_lease_boundary_test CL test/compat/guest-memory/guest_memory_lease_boundary_test.c
   @memory_lease)
@@ -367,8 +366,7 @@ fixture(softpc-firmware-resource-fixture LINK src/compat/worker/firmware.c
 fixture(softpc-media-resource-fixture LINK @resource_context
   src/compat/guest-fs/media.c @resource_root @resource_environment
   test/compat/guest-fs/softpc_media_resource_fixture.c)
-fixture(softpc-wow-boot-environment-fixture LINK @resource_root
-  @resource_environment test/compat/guest-fs/softpc_wow_boot_environment_fixture.c)
+fixture(softpc-wow-boot-environment-fixture LINK test/compat/guest-fs/softpc_wow_boot_environment_fixture.c)
 foreach(name IN ITEMS resource_root resource_context resource_environment resource_lease resource_session
     package-layout-fixture softpc-firmware-resource-fixture
     softpc-media-resource-fixture softpc-wow-boot-environment-fixture)

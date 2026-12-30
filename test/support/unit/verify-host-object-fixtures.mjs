@@ -924,8 +924,7 @@ const profiles = {
     'softpc-wow-boot-environment-fixture': {
         component: 'compat', architectures: ['x86', 'x64'],
         cases: [one('softpc-wow-boot-environment-fixture', ['WOW-BOOT-ENVIRONMENT-PASS'], {
-            source: 'test/compat/guest-fs/softpc_wow_boot_environment_fixture.c',
-            args: (_, image) => [path.dirname(path.dirname(image))]
+            source: 'test/compat/guest-fs/softpc_wow_boot_environment_fixture.c'
         })],
         after: ['src/compat/guest-fs/guest_environment.c', 'src/compat/guest-fs/roots.c']
     },
@@ -1129,7 +1128,7 @@ const moduleSuites = new Set([
     'package-layout-fixture', 'serial-provider-units', 'suballoc-lifecycle',
     'thread-lifecycle', 'redirector-lifecycle', 'wow-thunk-nls', 'software-video-publisher',
     'rtl-counted-oem', 'ntioapi_native_fixture', 'wow-callback-frame',
-    'wow-environment-clone', 'vdmredir-dll-entry'
+    'wow-environment-clone', 'vdmredir-dll-entry', 'base-console-handle-contract', 'softpc-wow-boot-environment-fixture'
 ]);
 
 const workerModules = new Set(fs.readFileSync(path.join(repo, 'test/support/unit/worker-modules.txt'), 'utf8').trim().split(/\r?\n/));
