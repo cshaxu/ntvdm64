@@ -35,6 +35,18 @@ static int ntsrv_exe_test_snapshot_order(ntsrv_exe_base_service *service)
     free(tree);
     return 0;
 }
+static int ntsrv_exe_test_attach_dead(ntsrv_exe_base_service *service,
+    ntsrv_exe_base_worker_watch *dead,DWORD dead_generation,HANDLE self)
+{
+    dead->service=service;dead->kind=NTSRV_EXE_BASE_WORKER_DOS;
+    dead->process.SequenceNumber=dead_generation;
+    InitializeListHead(&dead->management_labels);InitializeListHead(&dead->wow_task_closes);
+    InsertTailList(&service->worker_watches,&dead->link);
+    NTSRV_EXE_TEST_CHECK(!ntsrv_exe_service_observation_dos_bind(service,dead_generation,600,2,L"MISSING-EXIT.COM"));
+    ntsrv_exe_service_observation_bind(service,dead_generation,3,self);
+    return 0;
+}
+
 int main(int argc,char **argv)
 {
     ntsrv_exe_base_service *service=ntsrv_exe_base_service_start();ntsrv_exe_base_connection *worker=NULL;
@@ -109,16 +121,11 @@ int main(int argc,char **argv)
         NTSRV_EXE_TEST_CHECK(dead && GetModuleFileNameW(NULL,image,MAX_PATH));
         swprintf_s(line,ARRAYSIZE(line),L"\"%s\"",image);
         NTSRV_EXE_TEST_CHECK(CreateProcessW(image,line,NULL,NULL,FALSE,CREATE_SUSPENDED|DETACHED_PROCESS,NULL,NULL,&startup,&child));
-        dead->service=service;dead->kind=NTSRV_EXE_BASE_WORKER_DOS;
-        dead->process.SequenceNumber=dead_generation;
         dead->process.ClientId.UniqueProcess=(HANDLE)(ULONG_PTR)child.dwProcessId;
         NTSRV_EXE_TEST_CHECK(DuplicateHandle(GetCurrentProcess(),child.hProcess,GetCurrentProcess(),
             &dead->process.ProcessHandle,0,FALSE,DUPLICATE_SAME_ACCESS));
-        InitializeListHead(&dead->management_labels);InitializeListHead(&dead->wow_task_closes);
         EnterCriticalSection(&service->lock);
-        InsertTailList(&service->worker_watches,&dead->link);
-        NTSRV_EXE_TEST_CHECK(!ntsrv_exe_service_observation_dos_bind(service,dead_generation,600,2,L"MISSING-EXIT.COM"));
-        ntsrv_exe_service_observation_bind(service,dead_generation,3,self);
+        NTSRV_EXE_TEST_CHECK(!ntsrv_exe_test_attach_dead(service,dead,dead_generation,self));
         NTSRV_EXE_TEST_CHECK(service->observation_count==3);
         LeaveCriticalSection(&service->lock);
         NTSRV_EXE_TEST_CHECK(TerminateProcess(child.hProcess,23) && WaitForSingleObject(child.hProcess,5000)==WAIT_OBJECT_0);
@@ -142,6 +149,21 @@ int main(int argc,char **argv)
     ntsrv_exe_service_observation_dos_retire(service,generation);
     NTSRV_EXE_TEST_CHECK(service->observation_count==(worker_exit?1u:0u));
     if(worker_exit)NTSRV_EXE_TEST_CHECK(ntsrv_exe_service_observation_direct_id(service,generation+100,3));
+    if(!worker_exit) {
+        /* Exercise the same retirement callback with a synthetic generation
+         * after the default path has proved that the original list is empty. */
+        ntsrv_exe_base_worker_watch *dead=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,sizeof(*dead));
+        NTSRV_EXE_TEST_CHECK(dead);
+        NTSRV_EXE_TEST_CHECK(!ntsrv_exe_test_attach_dead(service,dead,generation+100,self));
+        NTSRV_EXE_TEST_CHECK(service->observation_count==2);
+        LeaveCriticalSection(&service->lock);
+        ntsrv_exe_service_worker_terminated(dead,FALSE);
+        EnterCriticalSection(&service->lock);
+        ntsrv_exe_service_observation_dos_retire(service,generation+100);
+        NTSRV_EXE_TEST_CHECK(!ntsrv_exe_service_find_worker_watch(service,generation+100));
+        NTSRV_EXE_TEST_CHECK(service->observation_count==1 && ntsrv_exe_service_observation_direct_id(service,generation+100,3));
+        puts("PASS simulated worker exit preserved direct task");
+    }
     RemoveEntryList(&watch.link);worker->process.fVDM=FALSE;LeaveCriticalSection(&service->lock);
     NTSRV_EXE_TEST_CHECK(ntsrv_exe_base_service_disconnect(worker)==ERROR_SUCCESS);NTSRV_EXE_TEST_CHECK(ntsrv_exe_base_service_is_empty(service));NTSRV_EXE_TEST_CHECK(ntsrv_exe_base_service_stop(service));
     CloseHandle(self);

@@ -261,7 +261,7 @@ const profiles = {
             one('basesrv-idle-policy-test', ['PASS idle: exact 5s, no renewal'], { source: 'test/ntsrv-exe/idle_policy_test.c' }),
             one('basesrv-reservation-test', ['PASS: DOS/WOW/native worker reservation'],
                 { source: 'test/ntsrv-exe/service/base_reservation_test.c' }),
-            one('dos-observation-fixture', ['PASS DOS occurrence/parent/replay/reuse'],
+            one('dos-observation-fixture', ['PASS DOS occurrence/parent/replay/reuse', 'PASS simulated worker exit preserved direct task'],
                 { source: 'test/ntsrv-exe/service/dos_observation_fixture.c' }),
             one('native-service-layout-test', [/PASS (32|64)-bit native CSR layouts; typed Check\/Get/],
                 { source: 'test/ntsrv-exe/service/native_service_layout_test.c' })
