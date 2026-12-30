@@ -11,7 +11,11 @@ dw entries-ne,entries_end-entries
 dd 0
 dw 0x0302,2,0x100,0x1000
 dw 0,1,0,2
+%ifdef PLAYBACK
+dw 2,3,0
+%else
 dw 2,2,0
+%endif
 dw segments-ne,resources-ne,resident-ne,modules-ne,imports-ne
 dd 0
 dw 0,4,0
@@ -20,11 +24,19 @@ dw 0,0,0,0x030a
 segments:
 dw (code-$$)/16,code_end-code,0x0150,code_end-code
 dw (data-$$)/16,data_end-data,0x0c51,0x4000
+%ifdef PLAYBACK
+resources: dw 4,0
+resident: db 8,'MEDPROBE'
+%else
 resources: dw 0,0
 resident: db 7,'MMTPROB'
+%endif
 dw 0
 db 0
 modules: dw kernel-imports,user-imports
+%ifdef PLAYBACK
+dw mmsystem-imports
+%endif
 
 imports: db 0
 kernel: db 6,'KERNEL'
@@ -168,6 +180,9 @@ mov [quiet-data+4*sample+2],dx
 %assign sample sample+1
 %endrep
 %endif
+%ifdef PLAYBACK
+queue_wave
+%endif
 call far [start_ptr-data]
 mov [timer-data],ax
 call wait_interval
@@ -183,10 +198,17 @@ call wait_interval
 mov word [interval-data],750
 call far [query_ptr-data]
 mov [settled-data],ax
+%ifdef PLAYBACK
+; Check completion after 850 ms, before the full quiet window.
+sample_wave
+%endif
 call wait_interval
 call far [query_ptr-data]
 mov [final_count-data],ax
 or [bad-data],dx
+%ifdef PLAYBACK
+finish_wave
+%endif
 %endif
 push ds
 push word filename-data
@@ -230,7 +252,11 @@ dw ..@call_%[i]-code+1,module_%[i],ordinal_%[i]
 align 16,db 0
 data:
 times 32 db 0
-report: db 'MMT1'
+report:
+%ifdef PLAYBACK
+media_result
+%endif
+db 'MMT1'
 timer: dw 0
 before: dw 0
 stop_result: dw 0xffff
@@ -249,7 +275,12 @@ time_ptr: dd 0
 tick: dw 0
 interval: dw 750
 file: dw 0
+%ifdef PLAYBACK
+filename: db 'MEDPROBE.BIN',0
+media_data
+%else
 filename: db 'MMTPROB.BIN',0
+%endif
 %ifdef MCIOLE
 mm_name: db 'MCIOLE16.DLL',0
 object_window: dw 0xa5a5

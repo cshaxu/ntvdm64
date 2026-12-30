@@ -138,10 +138,10 @@ int 0x21
 start_timer:
 push word 0
 push word 0
-push word 200
+push word 55
 push word [proc-data+2]
 push word [proc-data]
-api 10                        ; SetTimer(NULL,0,200,proc)
+api 10                        ; SetTimer(NULL,0,55,proc)
 test ax,ax
 jz fatal
 mov [timer-data],ax

@@ -2,57 +2,14 @@
 ; Original MMSYSTEM public ordinals; independent enumeration/query/error probe.
 ; Uses quiet 500 Hz then 1000 Hz unsigned 8-bit PCM, 360 ms each.
 ; No input capture, driver installation or settings mutation.
-bits 16
-org 0
-db 'MZ'
-dw (image_end-$$) % 512,((image_end-$$)+511)/512,0,4,0,0xffff,0,0x100,0,0,0,0x40,0
-times 0x3c-($-$$) db 0
-dd ne
-ne:
-db 'NE',5,1
-dw entries-ne,entries_end-entries
-dd 0
-dw 0x0302,2,0x100,0x1000
-dw 0,1,0,2
-dw 2,3,0
-dw segments-ne,resources-ne,resident-ne,modules-ne,imports-ne
-dd 0
-dw 0,4,0
-db 2,0
-dw 0,0,0,0x030a
-segments:
-dw (code-$$)/16,code_end-code,0x0150,code_end-code
-dw (data-$$)/16,data_end-data,0x0c51,0x4000
-resources: dw 4,0
-resident: db 8,'MEDPROBE'
-dw 0
-db 0
-modules: dw kernel-imports,user-imports,keyboard-imports
-imports:
-db 0
-kernel: db 6,'KERNEL'
-user: db 4,'USER'
-keyboard: db 8,'MMSYSTEM'
-entries: db 0
-entries_end:
-%assign calls 0
-%macro api 2
-%assign calls calls+1
-..@call_%[calls]: db 0x9a
-dw 0xffff,0
-%xdefine module_%[calls] %1
-%xdefine ordinal_%[calls] %2
-%endmacro
 
-align 16,db 0
-code:
-api 1,91
-test ax,ax
-jz fatal
-push di
-api 2,5
-test ax,ax
-jz fatal
+; The same task receives the local periodic callbacks while the first header
+; plays. Keep the wave deadline measured from submission, independent of the
+; three timer intervals. A failed submission cannot satisfy the combined test.
+
+%define PLAYBACK 1
+
+%macro queue_wave 0
 api 3,401
 mov [waveout-data],ax
 api 3,501
@@ -149,18 +106,24 @@ mov [written-data],ax
 test ax,ax
 jnz .wave_reset
 api 2,13
-mov [tick-data],ax
+mov [wave_tick-data],ax
+%endmacro
+
+%macro sample_wave 0
 .wave_poll:
 api 1,29
 test word [header+16-data],1
 jnz .wave_done
 api 2,13
-sub ax,[tick-data]
+sub ax,[wave_tick-data]
 cmp ax,2000
 jb .wave_poll
 .wave_done:
 mov ax,[header+16-data]
 mov [completion_flags-data],ax
+%endmacro
+
+%macro finish_wave 0
 ; Queue a second buffer while paused, so busy close/unprepare are deterministic.
 push word [livehandle-data]
 api 3,409
@@ -194,13 +157,13 @@ push word [livehandle-data]
 api 3,411
 mov [reset_result-data],ax
 api 2,13
-mov [tick-data],ax
+mov [wave_tick-data],ax
 .reset_poll:
 api 1,29
 test word [header+16-data],1
 jnz .reset_done
 api 2,13
-sub ax,[tick-data]
+sub ax,[wave_tick-data]
 cmp ax,2000
 jb .reset_poll
 .reset_done:
@@ -282,38 +245,10 @@ api 3,701
 mov [mci_closed-data],ax
 mov [mci_closed+2-data],dx
 .mci_end:
-; The host reads one complete MED1 record after the task exits.
-push ds
-push word filename-data
-push word 0
-api 1,83
-mov [file-data],ax
-cmp ax,-1
-je fatal
-push ax
-push ds
-push word report-data
-push word report_end-report
-api 1,86
-push word [file-data]
-api 1,81
-mov ax,0x4c00
-int 0x21
-fatal:
-mov ax,0x4c01
-int 0x21
-code_end:
-dw calls
-%assign i 1
-%rep calls
-db 3,1
-dw ..@call_%[i]-code+1,module_%[i],ordinal_%[i]
-%assign i i+1
-%endrep
-align 16,db 0
-data:
-times 32 db 0
-report: db 'MED1'
+%endmacro
+
+%macro media_result 0
+db 'MED1'
 waveout: dw 0xffff
 wavein: dw 0xffff
 midiout: dw 0xffff
@@ -349,7 +284,9 @@ restarted: dw 0xffff
 reset_flags: dw 0xffff
 reopened: dw 0xffff
 reclosed: dw 0xffff
-report_end:
+%endmacro
+
+%macro media_data 0
 mci_parms: dd 0
 dw 0,0
 dw mci_type-data,0
@@ -370,11 +307,10 @@ times 4 db 0x90
 times 4 db 0x70
 %endrep
 tone_end:
-tick: dw 0
+wave_tick: dw 0
 format: dw 1,1
 dd 8000,8000
 dw 1,8
-file: dw 0
-filename: db 'MEDPROBE.BIN',0
-data_end:
-image_end:
+%endmacro
+
+%include "src/addon/test/win16/win16_multimedia_timer_probe.asm"

@@ -129,7 +129,9 @@ async function hear(bin, work) {
         await Promise.all([audio, guest.then(async () => {
             await Promise.race([audio, delay(5000, null, { signal }).then(() => assert.fail('Audio capture outlived playback'))]);
         })]);
-        checkWave(fs.readFileSync(path.join(work, 'MEDPROBE.BIN')));
+        const receipt = fs.readFileSync(path.join(work, 'MEDPROBE.BIN'));
+        checkWave(receipt.subarray(0, 142));
+        checkTimer(receipt.subarray(142), 'local', bin);
     } finally {
         controller.abort();
         await Promise.allSettled([guest, audio]);
@@ -173,17 +175,16 @@ async function media(stage, bin, retire) {
     if (Case === 'media') {
         copy(original, path.join(work, 'MMSYSTEM.DLL'));
         fs.writeFileSync(path.join(work, 'T478.WAV'), wave(), { flag: 'wx' });
+        copy(win16Image('MMTPROBE.DLL'), path.join(work, 'MMTPROBE.DLL'));
         await hear(bin, work);
+        await retire(); // Start USER and OLE with no local MMSYSTEM loaded.
     }
-    const modes = Case === 'media' ? ['local', 'user', 'mciole', 'olesvr'] : ['no-timer'];
+    const modes = Case === 'media' ? ['user', 'mciole', 'olesvr'] : ['no-timer'];
     for (const mode of modes) {
         const name = mode === 'user' ? 'TMRPROBE' : 'MMTPROB';
-        const suffix = ['user', 'local'].includes(mode) ? '' : '-' + mode;
-        // A fresh worker needs clean module state, but playback already
-        // staged the same local provider and writes a distinct receipt.
-        const dir = mode === 'local' ? work : path.join(work, mode === 'no-timer' ? 'idle' : mode);
-        if (mode === 'local') await retire();
-        else fs.mkdirSync(dir);
+        const suffix = mode === 'user' ? '' : '-' + mode;
+        const dir = path.join(work, mode);
+        fs.mkdirSync(dir);
         const image = guestPayload(dir, win16Image(name + suffix + '.EXE'), name + '.EXE');
         if (mode !== 'user') guestPayload(dir, win16Image('MMTPROBE.DLL'));
         await application(bin, dir, image, mode);

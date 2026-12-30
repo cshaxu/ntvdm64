@@ -19,7 +19,7 @@ for (const [file, stem] of Object.entries({
     CTLPROBE: 'controls', WOACALL: 'native_launch', THPROBE: 'toolhelp',
     PDCANCEL: 'printdlg_cancel', PDGPROBE: 'printdlg_default', DCPROBE: 'dc',
     DIRP: 'directory', WSKPROBE: 'winsock', DDINIT: 'ddeml_init', DDWORD: 'ddeml_window_word',
-    TMRPROBE: 'timer', MMTPROB: 'multimedia_timer', SHLPROBE: 'shell', CBTPROB: 'hook',
+    TMRPROBE: 'timer', SHLPROBE: 'shell', CBTPROB: 'hook',
     WORDPROB: 'window_word', CARETPRB: 'caret', KEYPROBE: 'keyboard', MEDPROBE: 'media'
 })) probe(file, stem);
 probe('DUAL', 'generic', 'FORCEDOS_STUB');
