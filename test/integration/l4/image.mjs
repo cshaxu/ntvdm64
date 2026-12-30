@@ -23,11 +23,16 @@ function diskHash(root) {
     return digest(files.sort(([a],[b])=>a<b?-1:a>b?1:0));
 }
 
-function fingerprint({release,sourceRuntime,observer},v) {
+function fingerprint({release,sourceRuntime,observer},v,inputs=new Map()) {
+    // Only immutable inputs share the initial batch snapshot. Recheck each real install independently.
+    function readInput(file, hash=hashFile) {
+        if (!inputs.has(file)) inputs.set(file,hash(file));
+        return inputs.get(file);
+    }
     const sources=new Set([win3Archive(v),win3Archive('32'),observer]);
     const add=(base,...leaves)=>leaves.forEach(leaf=>sources.add(path.resolve(base,leaf)));
     if (v === '31') add(repo,'assets/setups/MIDIMAP.CFG');
-    const kernel = ['IO.SYS','MSDOS.SYS','COMMAND.COM'].map(file=>hashFile(path.join(testMedia('msdos622'),file)));
+    const kernel = ['IO.SYS','MSDOS.SYS','COMMAND.COM'].map(file=>readInput(path.join(testMedia('msdos622'),file)));
     add(repo,'assets/test/dos/END.COM','tools/win3x-setup/APPLY.CMD','tools/win3x-setup/UNAPPLY.CMD');
     add(repo,'assets/test/host/console-live-snapshot.exe');
     add(path.dirname(observer),'mouse-tools/surface.exe','mouse-tools/probe.exe',
@@ -36,12 +41,12 @@ function fingerprint({release,sourceRuntime,observer},v) {
     add(import.meta.dirname,'image.mjs','guest.mjs','observer.mjs','setup.mjs','../ntvdm64-386/editor-audio.mjs','../boot-media/verify-media.mjs',
         '../tools/setup/media-inventory.mjs','../observation/console.mjs','../observation/surface.mjs','../observation/window-input.mjs','../observation/test-input-event.mjs',
         '../observation/runtime-package.mjs','../../support/fixture-process.mjs','../../support/integration-process.mjs');
-    return digest([process.version,process.arch,diskHash(sourceRuntime),kernel,...Array.from(sources,f=>[f,hashFile(f)])]);
+    return digest([process.version,process.arch,readInput(sourceRuntime,diskHash),kernel,...Array.from(sources,f=>[f,readInput(f)])]);
 }
 
 // The suite already owns the root. Publish only a complete and verified installation.
 // Every consumer boots a private copy. Failure in one mode cannot poison another.
-export function prepareImage(context,v,guest,relocate) {
+export function prepareImage(context,v,guest,relocate,initial) {
     const dir=checkedPath(path.join(current,'win3-proofs',v),{mkdir:true});
     const disk=checkedPath(path.join(dir,'installed'));
     const proof=checkedPath(path.join(dir,'proof.json'));
@@ -71,7 +76,7 @@ export function prepareImage(context,v,guest,relocate) {
         assert.equal(diskHash(disk),contents,'Installation was modified by a reader');
     };
     async function ensure() {
-        const started=performance.now(), inputs=fingerprint(context,v);
+        const started=performance.now(), inputs=fingerprint(context,v,initial);
         const id='setup-'+v;
         fresh=true;
         if(fs.existsSync(disk)) {

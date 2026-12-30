@@ -34,13 +34,13 @@ export function register(context) {
     const modes=groups.get('win3-vdmboot-modes'), paths=groups.get('patch-relocation');
     const task=(id,run,dependencies=[])=>prepareTask('L4',id,run,dependencies);
     // Declare all producers before expanding their readers. No cross-version barrier.
-    const images=[];
+    const images=[], initial=new Map();
     for(const {version:v,mode,migration} of systems) {
         const edit=wants('win'+v+'-vdmboot-windowed-editors');
         if(!edit && !modes && !(paths && migration)) continue;
         const guest=(id,...args)=>node('test/integration/l4/guest.mjs',[...sourceArgs,'--boot-root',release,
             '--version',v,'--run-root',report(id),...args],{timeout:600000});
-        const image=prepareImage(context,v,guest,relocate);
+        const image=prepareImage(context,v,guest,relocate,initial);
         const dependency=prepareTask('L4','install-'+v,image.ensure,[],image.check);
         images.push({v,mode,edit,guest,image,dependency,migration});
     }

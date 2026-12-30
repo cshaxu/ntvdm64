@@ -120,12 +120,13 @@ function checkSessions(win, addon) {
     assert.equal(hashFile(win('GROUPS.SAV')), hashFile(win('PROGMAN.INI')));
 }
 
-export async function modes({ c, logs, boot, version, mode, addon, chain=false }) {
+function prepareModes({ c, logs, version, mode, addon, chain }) {
     const disk = file => path.join(c, file);
     const win = file => disk('WINDOWS/' + file);
     const profiles = version === '31' && mode === 's';
     const paired = version === '30';
     const selector = paired ? 's' : mode;
+    const prelude = paired ? 'REAL' : profiles ? 'MINI' : null;
     if (profiles) {
         for (const name of ['SYSTEM', 'PROGMAN', 'WIN'])
             fs.copyFileSync(win(name + '.INI'), win(name + '.ORG'), fs.constants.COPYFILE_EXCL);
@@ -146,19 +147,15 @@ export async function modes({ c, logs, boot, version, mode, addon, chain=false }
         batch.push('M31CTX.COM >M31CTX.TXT', 'if not errorlevel 1 echo PASS>>M31CTX.TXT');
     }
     assert(!fs.existsSync(disk('RETURN.TXT')) && !fs.existsSync(disk('BOX.TXT')));
-    if (paired) {
-        assert.equal(mode, 'r-s');
-        assert(!fs.existsSync(disk('REAL.BIN')));
-        batch.push('cd \\windows', 'win /r', 'cd \\windows', 'ren C:\\READY.BIN REAL.BIN',
-            'del C:\\BOOT.BIN', 'copy PROGMAN.INI C:\\REAL.INI >nul',
-            'echo REAL-EXIT', 'pause >nul');
-    }
-    if (profiles) {
-        for (const name of ['MINI.BIN', 'MINI.INI']) assert(!fs.existsSync(disk(name)));
-        batch.push('cd \\windows', 'win /s', 'cd \\windows', 'ren C:\\READY.BIN MINI.BIN',
-            'del C:\\BOOT.BIN', 'copy PROGMAN.INI C:\\MINI.INI >nul',
-            ...['SYSTEM', 'PROGMAN', 'WIN'].map(name => 'copy ' + name + '.ORG ' + name + '.INI >nul'),
-            'echo MINI-EXIT', 'pause >nul');
+    if (prelude) {
+        if (paired) assert.equal(mode, 'r-s');
+        const first = paired ? 'r' : 's';
+        const restore = profiles ? ['SYSTEM', 'PROGMAN', 'WIN'].map(name => 'copy ' + name + '.ORG ' + name + '.INI >nul') : [];
+        assert(!fs.existsSync(disk(prelude + '.BIN')));
+        if (profiles) assert(!fs.existsSync(disk('MINI.INI')));
+        batch.push('cd \\windows', 'win /' + first, 'cd \\windows', 'ren C:\\READY.BIN ' + prelude + '.BIN',
+            'del C:\\BOOT.BIN', 'copy PROGMAN.INI C:\\' + prelude + '.INI >nul',
+            ...restore, 'echo ' + prelude + '-EXIT', 'pause >nul');
     }
     batch.push('cd \\windows', 'win /' + selector, 'echo RETURNED>C:\\RETURN.TXT');
     if (profiles) batch.push('cd \\windows', ...restarts(win, addon));
@@ -171,6 +168,12 @@ export async function modes({ c, logs, boot, version, mode, addon, chain=false }
             'copy VMTEST.EXE C:\\CHECK.EXE >nul', 'cd \\', 'echo STANDARD-EXIT', ':failed');
     } else batch.push('C:\\END.COM');
     create(disk('RUN.BAT'), [...batch, ''].join('\r\n'));
+    return { disk, win, profiles, paired, selector, prelude };
+}
+
+export async function modes(options) {
+    const { version, addon, chain, boot } = options;
+    const { disk, win, profiles, paired, selector, prelude } = prepareModes(options);
     const start = Date.now();
     const trace = profiles && process.env.NTVDM_TRACE_ENTRY;
     let last = start;
@@ -183,12 +186,11 @@ export async function modes({ c, logs, boot, version, mode, addon, chain=false }
     await boot('desktop', async ui => {
         checkpoint('DOS prompt');
         await ui.send('run.bat\r');
-        if (paired || profiles) {
+        if (prelude) {
             await runCheck(ui, version, profiles);
             checkpoint('mini File Run');
-            const modeName = paired ? 'REAL' : 'MINI';
-            const marker = modeName + '-EXIT';
-            const groups = disk(modeName + '.INI');
+            const marker = prelude + '-EXIT';
+            const groups = disk(prelude + '.INI');
             await ui.until(marker, async () => fs.existsSync(groups) && (await ui.screen()).includes(marker));
             checkpoint('mini return');
             if (profiles) {
@@ -202,7 +204,7 @@ export async function modes({ c, logs, boot, version, mode, addon, chain=false }
     });
     assert.equal(text(disk(chain?'STD.TXT':'RETURN.TXT')).trim(), 'RETURNED');
     assert(!fs.existsSync(win('WIN386.SWP')));
-    for (const file of [chain?disk('STD.INI'):win('PROGMAN.INI'), ...(paired ? [disk('REAL.INI')] : profiles ? [disk('MINI.INI')] : [])]) {
+    for (const file of [chain?disk('STD.INI'):win('PROGMAN.INI'), ...(prelude ? [disk(prelude + '.INI')] : [])]) {
         const groups = text(file);
         assert(!groups.includes('\0'));
         assert.equal(groups.match(/^Group\d+=.*\.GRP\s*$/gim)?.length, paired ? 3 : 4);
