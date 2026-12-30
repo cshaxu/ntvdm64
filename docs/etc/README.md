@@ -25,6 +25,7 @@ S17 tracks [L4 user journeys](evidence/t519-s17.md).
 S18 records [unit isolation and timings](evidence/t519-s18.md).
 S19 records [L1 workflow costs](evidence/t519-s19.md).
 S20 records [L2 process and timing results](evidence/t519-s20.md).
+S21 records the [early Windows audit](evidence/t519-s21.md).
 [Integration audit](evidence/t519-s1.md), [registered gates](evidence/t519-s1-gates.md),
 [script inventory](evidence/t519-s1-scripts.md) and [native definitions](evidence/t519-s1-outside.md).
 

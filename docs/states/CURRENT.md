@@ -2,29 +2,34 @@
 
 ## Current Work
 
-**Active: M0 T519 S20** L2 WOW workflow, Ordinary Mode.
+**Active: M0 T519 S21** L3 early Windows workflow, Ordinary Mode.
 
 ## Active Packet
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T519 S20 P22, Ordinary |
+| Identifier Mode | Numeric T519 S21 P1, Ordinary |
 | Candidate Proposal | [Suites](../proposals/proposal-integration-suites-001.md) |
-| Original Owner Request | Audit L2 in parallel, eliminate redundant starts and waits, target 10 s active. |
-| Admission And Approval | Owner approved P2–P10 for L0–L2 and P11 for memory capture and P12–P18 for L0–L5 test I/O, P19–P20 for create and P21 for message consolidation and P22 for Native Host, dialog input and L2 performance. S17 remains paused. |
-| Objective | Preserve user workflows and assertions. Combine message scenarios by process and lifetime. Defer L5 performance to a later S. |
-| Non-goals | No product, public component or mirror edits. No screenshot artifacts, including on failure. |
-| Reference Baseline | 5f7477d420 and S19 qualification. |
-| Files And ABI Surface | L0–L5 tests, shared observers, scheduling, proof inputs and fixed test payloads. No product ABI change. |
+| Original Owner Request | Close S20. Audit L3 from user workflows, estimate a 10 s active target and propose changes first. |
+| Admission And Approval | Owner approved S20 closure and S21 P1 investigation. S17 remains paused. |
+| Objective | Separate required work from repeated starts and idle waits. Review all eight quality findings. |
+| Non-goals | No implementation, product or limit changes in P1. No other tiers or RDP. |
+| Reference Baseline | 6db0ad7554, S20 P22. |
+| Files And ABI Surface | L3, setup tools and shared observers read-only. Documentation only. |
 | Applicable Rules | Execution, architecture, coding, documentation and source policy. |
-| Verification | Four topological slots, private desktops, full L0 with L1 and L2. L5 timing remains open. |
-| Expected Markers | Selected desktop and guest scenarios and full unit checkpoint. |
-| Asset Needs | Current release, guest media and fixed test payloads. |
-| Reporting Requirements | Starts, slot time, active and wall time, coverage and residual risk. |
-| Stop Conditions | Reduced coverage, loss of isolation or ownership. |
-| Exit Criteria | Each of L0, L1 and L2 within 10 s active. |
-| Similar-Issue Sweep | Desktop, recovery, interop, files, messages and idle. |
-| Evidence | [L2 audit](../etc/evidence/t519-s20.md). P2–P10 cover proof inputs, unit scope, doubles, registration, multimedia, suite organization, recovery, scheduling and joint qualification. |
+| Verification | One local L3 baseline, four topological slots, isolated desktops. Documentation governance. |
+| Expected Markers | Both NTDOS installations, script contracts, WIN.CMD sessions and input receipts. |
+| Asset Needs | Original ewin101 and ewin203 ZIPs and current release. |
+| Reporting Requirements | Starts, stage timings, critical path, coverage and residual uncertainty. |
+| Stop Conditions | Reduced coverage or unsafe sharing. |
+| Exit Criteria | P1 plan before implementation. Future joint verification preserves L0–L2 at 10 s each. |
+| Similar-Issue Sweep | Both versions and both DOSONLY modes. |
+| Evidence | [L3 audit](../etc/evidence/t519-s21.md). |
+
+## S20 Closure Record
+
+[Owner closure after P22](../etc/evidence/t519-s20.md). Joint L0–L2
+8.407 / 9.362 / 9.785 s. L5 performance remains open.
 
 ## S19 Closure Record
 
