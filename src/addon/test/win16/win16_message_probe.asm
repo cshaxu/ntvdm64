@@ -763,6 +763,29 @@ send peer,0x460,0,0,0
 or ax,dx
 jnz failed
 inc word [destroyed-data]
+%ifdef CONSTRUCTION
+; Leave a marked WM_NULL ahead of quit even on a quiet desktop.
+post window,0,0x2751,0,0
+require 55
+; Pending posts can defer quit indefinitely under the 0467 filter.
+; Reuse the peer-exit deadline and dispatch through the real window proc.
+.drain:
+call deadline
+peek 0,0,1
+test ax,ax
+jz .drained
+cmp word [message+2-data],0x12
+je failed
+cmp word [message+2-data],0x467
+je failed
+push ds
+push word message-data
+api 2,114
+jmp .drain
+.drained:
+cmp word [quit_marker-data],1
+jne failed
+%endif
 ; WM_QUIT is not constrained by the selected message filter.
 push word 7
 api 2,6
@@ -1031,6 +1054,14 @@ cmp ax,[construction_child-data]
 jne .construction_regular
 inc word [mdi_destroyed-data]
 .construction_regular:
+%ifndef RECEIVER
+cmp word [bp+12],0
+jne .unmarked
+cmp word [bp+10],0x2751
+jne .unmarked
+inc word [quit_marker-data]
+.unmarked:
+%endif
 %endif
 %ifdef M4_STRUCTURES
 cmp word [bp+12],0x4a
@@ -1984,6 +2015,9 @@ construction_help_freed: dw 0
 %endif
 report_end:
 %ifdef CONSTRUCTION
+%ifndef RECEIVER
+quit_marker: dw 0
+%endif
 construction_client: dw 0
 construction_child: dw 0
 construction_active: dw 0
