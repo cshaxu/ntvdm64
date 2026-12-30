@@ -1,7 +1,7 @@
 import { inputProofKey, loadProof, saveProof } from './proof.mjs';
 import { executeUnit, runModuleBatch } from './module-batch.mjs';
 import { serviceScenarioGroups, serviceFixtureCases } from './ntsrv-cases.mjs';
-import { registerUnits, planCases, runCaseLanes } from './case-plan.mjs';
+import { registerUnits, selectedUnits, verifyReceipts, runCaseLanes } from './case-plan.mjs';
 import { includesOwner, unitLayer, unitPriority } from './layers.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -1269,11 +1269,9 @@ export function prepareHost({plan, cwd}) {
                 frozen: hashes(profile.before?.(arch) ?? [], beforeBuild)};
         });
     });
-    timings.selectedCases = selections.flatMap(({name, profile, arch}) => profile.cases.map(item => ({
-        suite: name, case: item.name ?? item.image, component: component(profile, item), architecture: arch,
-        workerImage: productGraph(profile, arch) === 'worker' ? item.image : undefined,
-        workerModule: profile.modules?.has(item) && productGraph(profile, arch) === 'worker'
-    })));
+    timings.selectedCases = selections.flatMap(({name, profile, arch}) =>
+        selectedUnits({suite: name}, profile, arch, productGraph(profile, arch),
+            (item, worker) => profile.modules?.has(item) && worker));
     assert(timings.selectedCases.length, 'No audited host units were selected');
     timings.preparationMs = duration(start);
 
@@ -1375,7 +1373,7 @@ export function prepareHost({plan, cwd}) {
             }
             checkFrozen(runnerInputs);
             timings.processes = rows.reduce((sum, row) => sum + row.runs.length, 0) - saved;
-            planCases(timings.selectedCases.filter(row => !timings.shared?.includes(row)))(timings.cases);
+            verifyReceipts(timings);
         } finally {
             timings.evidence = rows;
         }

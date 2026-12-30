@@ -4,7 +4,7 @@ import { checkedPath } from '../output-path.mjs';
 import { CoffObject } from '../ccpu-link-image.mjs';
 import { verifyHostManifest } from '../pe-image.mjs';
 import { assertWowReplyPayload } from '../wow-reply-payload.mjs';
-import { registerUnits, planCases, runCaseLanes } from './case-plan.mjs';
+import { registerUnits, selectedUnits, verifyReceipts, runCaseLanes } from './case-plan.mjs';
 import { includesOwner, unitLayer, unitPriority } from './layers.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -1145,10 +1145,8 @@ export function prepareNative({ OutputRoot: output, plan, cwd, platform = false 
                 targets.unshift({architecture, ...prerequisite});
             for (const target of buildTargets)
                 targets.push({architecture, graph: buildGraph(profile), target});
-            selectedCases.push(...profile.cases.map(item => ({profile: name, case: item.name ?? item.image,
-                ...(buildTestInputs && (item.platform ?? profile.platform) && {platform:true}),
-                architecture, workerModule: Boolean(batch && profile.worker), workerImage: buildGraph(profile) === 'worker' ? item.image : undefined,
-                component: item.component ?? profile.component})));
+            selectedCases.push(...selectedUnits({profile: name}, profile, architecture, buildGraph(profile),
+                () => Boolean(batch && profile.worker), buildTestInputs));
         }
     }
     assert(platform || plan || selectedCases.length, 'No audited native units were selected');
@@ -1211,7 +1209,7 @@ export function prepareNative({ OutputRoot: output, plan, cwd, platform = false 
         });
         for (const [file, hash] of frozenInputs)
             assert.equal(hashFile(file), hash, 'Fixture input changed: ' + file);
-        planCases(timings.selectedCases.filter(row => !timings.shared?.includes(row)))(timings.cases);
+        verifyReceipts(timings);
     }
 }
 

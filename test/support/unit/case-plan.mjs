@@ -55,6 +55,23 @@ export async function runCaseLanes(items, lane, receipts, run, schedule, priorit
     if (failure) throw failure;
 }
 
+// Both catalogs describe the same worker images. Their module and
+// platform policies stay with the respective build graph.
+export function selectedUnits(key, profile, architecture, graph, moduleFor, building = false) {
+    const worker = graph === 'worker';
+    return profile.cases.map(item => ({
+        ...key, case: item.name ?? item.image, architecture,
+        component: item.component ?? profile.component,
+        workerImage: worker ? item.image : undefined,
+        workerModule: moduleFor(item, worker),
+        ...(building && (item.platform ?? profile.platform) && {platform: true})
+    }));
+}
+
+export function verifyReceipts({selectedCases, shared, cases}) {
+    planCases(shared ? selectedCases.filter(row => !shared.includes(row)) : selectedCases)(cases);
+}
+
 // Native contracts and host objects report in registration order, including replay.
 export function planCases(cases) {
     const expected = unitIdentities(cases);
