@@ -10,7 +10,7 @@ import { requirePrivateDesktop, saveRuntimeManifest, withReadOnlyRuntime } from 
 const { Observer, PackageRoot, LogRoot } = fixtureOptions(['Observer', 'PackageRoot', 'LogRoot']);
 const out = freshEvidence('LogRoot', ['--log-root', LogRoot]);
 const observer = fs.realpathSync(Observer);
-requirePrivateDesktop(observer, path.join(out, 'environment.txt'));
+requirePrivateDesktop(observer);
 writeJson(path.join(out, 'inputs.json'), [observer, fileURLToPath(import.meta.url)]
     .map(file => ({ Path: file, Hash: hashFile(file), Algorithm: 'SHA256' })));
 

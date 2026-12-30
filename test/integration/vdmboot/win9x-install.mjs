@@ -68,7 +68,7 @@ function prepare(c) {
 }
 
 await withEvidence('win9x',RunRoot,async logs=>{
-    requirePrivateDesktop(observer,path.join(logs,'environment.txt'));
+    requirePrivateDesktop(observer);
     await withPhysicalRuntimeStage(fs.realpathSync(PackageRoot),observer,async (stage,bin)=>{
         const cwd=path.join(stage,'BOOT'), c=path.join(cwd,'C');
         fs.mkdirSync(c,{recursive:true});

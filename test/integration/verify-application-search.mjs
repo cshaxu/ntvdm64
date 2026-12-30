@@ -74,7 +74,7 @@ async function search(stage, binary) {
 async function handoff(stage, binary) {
     const out = path.join(root, 'handoff');
     fs.mkdirSync(out);
-    requirePrivateDesktop(observer, path.join(out, 'environment.txt'));
+    requirePrivateDesktop(observer);
     saveRuntimeManifest(stage, path.join(out, 'manifest.json'));
     const tests = path.join(stage, 'tests');
     fs.mkdirSync(tests, { recursive: true });

@@ -116,6 +116,15 @@ When a caller specifies an evidence path it owns the cleanup.
 
 ## Coverage and environment reuse
 
+Keep screenshots, thumbnails and visual comparisons in memory even on failure.
+Use the shared surface, input and Console controllers under integration/observation.
+Pass preflight results and observer reports through existing pipes. Guest files,
+CMD exit handoff, production traces, proof caches and delivery receipts have
+independent consumers. Collect editor diagnostics only on failure. The suite
+desktop checks directory notifications during execution and rejects retired
+report formats, transient writes and lost notifications within its scope.
+The guard cannot identify writers or measure writes outside the watched tree.
+
 T492 S8 audits every current test family and its live callers. Preserve a
 behavior-to-test mapping when merging, removing or reclassifying tests; a
 larger case count is not proof of better coverage. Repeated assertion of the

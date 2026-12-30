@@ -13,13 +13,13 @@ import { modes, prepareCheck, readReady, runCheck } from './modes.mjs';
 import { observeWin3 } from './observer.mjs';
 
 const suite = editorFixture(['30', '31', '32'], ['PriorMode']);
-const { version, log, out, observer } = suite;
+const { version, out, observer } = suite;
 const auto = version === '30', multimedia = version === '31';
 const exclusive = fs.constants.COPYFILE_EXCL;
 const create = (file, lines) => fs.writeFileSync(file, [...lines, ''].join('\r\n'), { flag: 'wx' });
 
 function prepare({ c, win, addon, patch, InstallSource }) {
-    requirePrivateDesktop(observer, log('desktop-environment.txt'));
+    requirePrivateDesktop(observer);
     guardProgramGroups(win);
     assert(!fs.existsSync(path.join(InstallSource, 'KIT')));
     checkDrivers(win, addon);

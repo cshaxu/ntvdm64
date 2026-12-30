@@ -27,7 +27,7 @@ const cases = {
 assert(Case === 'All' || Object.hasOwn(cases, Case), 'Unknown native Console case');
 const out = freshEvidence('OutputRoot', ['--output-root', path.resolve(repo, OutputRoot)]);
 const observer = fs.realpathSync(Observer);
-requirePrivateDesktop(observer, path.join(out, 'environment.txt'));
+requirePrivateDesktop(observer);
 const fixtures = path.join(repo, 'assets/test/host');
 const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^(MVDM_OBSERVER_|COMSPEC$)/i.test(key)));
 Object.assign(env, { ...ownedDesktop,

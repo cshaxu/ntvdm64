@@ -274,6 +274,9 @@ async function play(disk,{observe,safePowerOff}) {
         last??=performance.now();
         while(!done&&performance.now()<deadline) {
             checkStartup();
+            // The guest can abandon playback before issuing ExitWindows.
+            // Report a failed endpoint now, while its original reason is available.
+            if (mciAudio) for (const test of soundCases) if (test.failure) throw test.failure;
             let request;
             try {request=fs.readFileSync(patch('MREQ.BIN'));}
             catch(error) {if(!['ENOENT','EBUSY','EPERM','EACCES'].includes(error.code)) throw error;}
@@ -439,10 +442,10 @@ export async function runEditors(profile) {
     fs.mkdirSync(out('runtime'));
     const before=originals.map(file=>hashFile(file));
     if((captureStartup||mciAudio)&&!reuseDesktopPreflight(mciAudio?25:9)){
-        const preflight=await runOwned(observer,['--environment-check',mciAudio?'25':'9',log('environment.txt')],{
+        const preflight=await runOwned(observer,['--environment-check',mciAudio?'25':'9','-'],{
             timeout:15000
         });
-        assert.equal(preflight.exit,0,'Windows audio environment unavailable');
+        assert.equal(preflight.exit,0,'Windows audio environment unavailable '+preflight.stdout+preflight.stderr);
     }
     try {await withPhysicalRuntimeStage(pkg,observer,(stage,binary,_retire,_empty,frontendPid)=>bootEditors({...profile,frontendPid},stage,binary),{retireOwnedUsers:true});}
     finally {assert.deepEqual(originals.map(file=>hashFile(file)),before,'Source installation changed');}

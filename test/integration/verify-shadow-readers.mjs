@@ -29,7 +29,7 @@ const observer = fs.realpathSync(Observer);
 const runtime = fs.realpathSync(RuntimeRoot);
 const root = freshEvidence('BuildRoot', ['--build-root', BuildRoot]);
 const selected = Case === 'all' ? ['CpuEnv', ...Object.keys(named), 'Keyboard'] : [Case];
-requirePrivateDesktop(observer, path.join(root, 'environment.txt'));
+requirePrivateDesktop(observer);
 if (selected.includes('Keyboard')) {
     const build = await buildFixture(['x86', 'command-keyboard-shadow'], { stdout: path.join(root, 'keyboard-build.log') });
     assert.equal(build.exit, 0, 'Keyboard fixtures did not build');

@@ -21,7 +21,7 @@ assert(relative && !relative.startsWith('..' + path.sep) && relative !== '..' &&
     'Require a build fixture');
 const evidence = ['', '.console.txt', '.environment.txt', '.inputs.json', '.stdout.txt', '.stderr.txt'];
 assert(evidence.every(suffix => !fs.existsSync(report + suffix)), 'Require fresh restoration evidence');
-requirePrivateDesktop(observer, report + '.environment.txt');
+requirePrivateDesktop(observer);
 const inputs = [observer, image].map(file => ({ file, sha256: hashFile(file) }));
 writeJson(report + '.inputs.json', inputs);
 const result = await runOwned(observer,

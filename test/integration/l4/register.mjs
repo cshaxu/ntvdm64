@@ -19,7 +19,7 @@ export function media(wants) {
 }
 
 export function register(context) {
-    const {setupGate,prepareTask,join,report,wants,node,desktop,release,sourceArgs}=context;
+    const {setupGate,prepareTask,join,report,wants,node,withDesktop,release,sourceArgs}=context;
     const {editors,relocate}=bootTools(context,'l4/editors');
     // Guest C: is private. Expose the host editor once on the redirected
     // drive. Explicit extensions distinguish EDIT.EXE from EDIT.COM.
@@ -53,7 +53,7 @@ export function register(context) {
         if(shared) modes.push('win'+v+'-vdmboot-windowed-editors');
         else if(modes) {
             const id='win'+v+'-'+mode;
-            modes.push(task(id,()=>desktop.run(report('private-desktop.environment.txt'),
+            modes.push(task(id,()=>withDesktop(
                 ()=>guest(id,'--installed',image.disk,'--mode',mode)),[dependency]));
         }
         if(paths && migration) paths.push(task(migration,()=>image.migrate(migration),[dependency]));

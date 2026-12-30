@@ -45,7 +45,7 @@ try {
         assert.notEqual(result.status, 42, 'ENVIRONMENT_BLOCKED [input-desktop, clipboard]: ' + at('environment.txt'));
         assert.equal(result.status, 0, 'Shared Clipboard environment check failed');
     } else {
-        requirePrivateDesktop(observer, at('environment.txt'));
+        requirePrivateDesktop(observer);
     }
     const manifest = verifiedPackageManifest(packageRoot);
     await prepareInputs();

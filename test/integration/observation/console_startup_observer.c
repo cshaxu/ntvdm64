@@ -10,8 +10,6 @@
 #include <windows.h>
 #include "observer-desktop.h"
 #include "observer-temp.h"
-#include <bcrypt.h>
-#pragma comment(lib,"bcrypt.lib")
 #include <mmsystem.h>
 #include "common/base-srv/scope_interface.h"
 #include <tlhelp32.h>
@@ -307,40 +305,6 @@ static void report_process_modules(FILE *report, DWORD process_id)
     CloseHandle(snapshot);
 }
 
-#ifdef OBSERVER_COMPARE_CAPTURE
-static void compare_console_capture(HANDLE output,const char *report_path)
-{
-    CONSOLE_SCREEN_BUFFER_INFO before,after;
-    char *data=NULL,path[MAX_PATH];DWORD cells,counts[4]={0},i;
-    BOOL ok=FALSE,stable=FALSE,equal=FALSE;FILE *file=NULL;
-    if(!GetConsoleScreenBufferInfo(output,&before))return;
-    cells=(DWORD)before.dwSize.X*before.dwSize.Y;
-    if(!cells || cells>4u*1024u*1024u)return;
-    data=malloc((size_t)cells*4);if(!data)return;
-    ok=ReadConsoleOutputCharacterA(output,data,cells,(COORD){0,0},&counts[0]) &&
-        observer_read_cells(output,data+cells,before.dwSize,&counts[1]) &&
-        ReadConsoleOutputCharacterA(output,data+2*cells,cells,(COORD){0,0},&counts[2]) &&
-        observer_read_cells(output,data+3*cells,before.dwSize,&counts[3]) &&
-        GetConsoleScreenBufferInfo(output,&after);
-    for(i=0;i<4;++i)if(counts[i]!=cells)ok=FALSE;
-    if(ok)stable=before.dwSize.X==after.dwSize.X && before.dwSize.Y==after.dwSize.Y &&
-        !memcmp(&before.srWindow,&after.srWindow,sizeof(before.srWindow)) &&
-        !memcmp(data,data+2*cells,cells) && !memcmp(data+cells,data+3*cells,cells);
-    if(stable)equal=!memcmp(data,data+cells,cells);
-    snprintf(path,sizeof(path),"%s.capture-compare.txt",report_path);
-    if(!fopen_s(&file,path,"wb")) {
-        fprintf(file,"complete=%d stable=%d equal=%d buffer=%d,%d viewport=%d,%d,%d,%d\n",
-            ok,stable,equal,before.dwSize.X,before.dwSize.Y,before.srWindow.Left,
-            before.srWindow.Top,before.srWindow.Right,before.srWindow.Bottom);
-        if(stable && !equal)for(i=0;i<cells;++i)if(data[i]!=data[cells+i]) {
-            fprintf(file,"first-mismatch=%lu linear=%u rectangle=%u\n",i,
-                (unsigned char)data[i],(unsigned char)data[cells+i]);break;
-        }
-        fclose(file);
-    }
-    free(data);
-}
-#endif
 /* NTCON can select a new active screen buffer while this observer is waiting.
  * A CONOUT$ handle opened before that selection continues to name the old
  * buffer, even though CONIN$ remains the same shared input queue.  Read the
@@ -428,9 +392,6 @@ static void write_console_snapshot(HANDLE output, const char *report_path)
         /* Final completion can close the Window and restore Console output. */
         output = observer_open_active_output(output, &opened);
 
-#ifdef OBSERVER_COMPARE_CAPTURE
-        if(!observer_receipt_pipe)compare_console_capture(output,report_path);
-#endif
         error=observer_console_snapshot(output,&info,&screen,&count);
     }
     snprintf(path, sizeof(path), "%s.console.txt", report_path);
@@ -2124,216 +2085,6 @@ done:
     if(process)CloseHandle(process);fclose(report);return ok;
 }
 
-/* Test-only KVM output injection. The pinned hook runs on frontend's Window
- * thread; protocol, IRQ and guest callback delivery remain production code. */
-static BOOL window_mouse_probe(const char *launcher,const char *report_path,BOOL edit_ready)
-{
-    char desktop[96],dll[MAX_PATH],path[MAX_PATH],image[MAX_PATH],expected[MAX_PATH];
-    DWORD needed,pid=0,thread=0,length=MAX_PATH,mode,burst=0,index;
-    char burst_text[16];WCHAR acknowledgment_name[96];HANDLE acknowledgment=NULL;
-    HWND window=NULL;HANDLE process=NULL;HMODULE module=NULL;HHOOK hook=NULL;
-    HOOKPROC procedure;FILE *report=NULL;BOOL ok=FALSE;ULONGLONG deadline;
-    if(!GetEnvironmentVariableA("MVDM_OBSERVER_MOUSE_HOOK",dll,sizeof(dll)))return FALSE;
-    if(!GetUserObjectInformationA(GetThreadDesktop(GetCurrentThreadId()),UOI_NAME,
-        desktop,sizeof(desktop),&needed) || strncmp(desktop,"NTVDMConsoleTest-",17))return FALSE;
-    snprintf(path,sizeof(path),"%s.mouse-window.txt",report_path);
-    report=fopen(path,"w");if(!report)return FALSE;
-    /* The verifier passes a Windows root as argv[2], while a direct probe
-     * may pass system32. Pin the sibling frontend from the exact launcher,
-     * not a guess at the working/package-directory argument. */
-    if(strcpy_s(expected,sizeof(expected),launcher)!=0)goto done;
-    {
-        char *separator=strrchr(expected,'\\');
-        if(!separator)separator=strrchr(expected,'/');
-        if(!separator || strcpy_s(separator+1,sizeof(expected)-(size_t)(separator+1-expected),"ntcon.exe")!=0)goto done;
-    }
-    deadline=GetTickCount64()+15000;
-    do {
-        window=FindWindowW(L"LibKvmWindow",NULL);
-        if(window && IsWindowVisible(window))break;
-        Sleep(25);
-    } while(GetTickCount64()<deadline);
-    if(!window || !IsWindowVisible(window))goto done;
-    thread=GetWindowThreadProcessId(window,&pid);
-    process=OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION|SYNCHRONIZE,FALSE,pid);
-    if(!process || !QueryFullProcessImageNameA(process,0,image,&length))goto done;
-    /* Compare file identity too, since a SUBST launch can resolve physically. */
-    {
-        HANDLE a=CreateFileA(expected,0,FILE_SHARE_READ|FILE_SHARE_WRITE|FILE_SHARE_DELETE,NULL,OPEN_EXISTING,0,NULL);
-        HANDLE b=CreateFileA(image,0,FILE_SHARE_READ|FILE_SHARE_WRITE|FILE_SHARE_DELETE,NULL,OPEN_EXISTING,0,NULL);
-        BY_HANDLE_FILE_INFORMATION x,y;BOOL same=FALSE;
-        if(a!=INVALID_HANDLE_VALUE && b!=INVALID_HANDLE_VALUE && GetFileInformationByHandle(a,&x) &&
-            GetFileInformationByHandle(b,&y))same=x.dwVolumeSerialNumber==y.dwVolumeSerialNumber &&
-                x.nFileIndexHigh==y.nFileIndexHigh && x.nFileIndexLow==y.nFileIndexLow;
-        if(a!=INVALID_HANDLE_VALUE)CloseHandle(a);if(b!=INVALID_HANDLE_VALUE)CloseHandle(b);
-        if(!same)goto done;
-    }
-    module=LoadLibraryA(dll);if(!module)goto done;
-    procedure=(HOOKPROC)GetProcAddress(module,"MouseInputHook");if(!procedure)goto done;
-    hook=SetWindowsHookExW(WH_GETMESSAGE,procedure,module,thread);if(!hook)goto done;
-    swprintf_s(acknowledgment_name,96,L"Local\\NTVDM-Mouse-Probe-%lu-%lu",pid,thread);
-    acknowledgment=CreateEventW(NULL,TRUE,FALSE,acknowledgment_name);
-    if(!acknowledgment || GetLastError()==ERROR_ALREADY_EXISTS)goto done;
-    /* The graphics guest settles for 40 BIOS ticks before its callback.
-     * EDIT is injected only after its actual document-ready milestone. */
-    if(!edit_ready)Sleep(3500);
-    mode=GetEnvironmentVariableA("MVDM_OBSERVER_MOUSE_RETIRE",NULL,0) ? 0x80000000u : 0;
-    if(GetEnvironmentVariableA("MVDM_OBSERVER_MOUSE_BURST",burst_text,sizeof(burst_text))) {
-        burst=strtoul(burst_text,NULL,10);
-        if(!burst || burst>1000 || (burst&1))goto done;
-        mouse_burst_started=GetTickCount64();
-        /* Alternating motion has zero net displacement but cannot be treated
-         * as a single click. Larger runs deliberately stress the worker FIFO;
-         * overflow/fault is a failure, never a reason to lower the assertion. */
-        for(index=0;index<burst;++index)
-            if(!PostMessageW(window,WM_APP+0x5f0,0,MAKELPARAM((index&1) ? -1 : 1,0)))goto done;
-    }
-    if(!edit_ready) {
-        LPARAM movement=(GetEnvironmentVariableA("MVDM_OBSERVER_MOUSE_MOVE_ONLY",NULL,0) ||
-            GetEnvironmentVariableA("MVDM_OBSERVER_MOUSE_CLICK_CENTER",NULL,0)) ?
-            MAKELPARAM(160,80) : MAKELPARAM(16,8);
-        if(!PostMessageW(window,WM_APP+0x5f0,0,movement))goto done;
-        Sleep(250);
-        if(!GetEnvironmentVariableA("MVDM_OBSERVER_MOUSE_MOVE_ONLY",NULL,0)) {
-            if(!PostMessageW(window,WM_APP+0x5f0,1,0))goto done;
-            Sleep(250);
-            if(!PostMessageW(window,WM_APP+0x5f0,mode,0))goto done;
-        }
-    }
-    if(GetEnvironmentVariableA("MVDM_OBSERVER_SINK_KEY",NULL,0)) {
-        char trace_path[MAX_PATH]; FILE *trace_file=NULL;
-        if(GetEnvironmentVariableA("MVDM_CONTINUATION_TRACE",trace_path,sizeof(trace_path))) {
-            trace_file=fopen(trace_path,"ab");
-            if(trace_file){fputs("TEST-SINK-KEY-BEGIN\n",trace_file);fclose(trace_file);}
-        }
-        if(!PostMessageW(window,WM_APP+0x5f2,1,0) || !PostMessageW(window,WM_APP+0x5f2,0,0))goto done;
-    }
-    /* Posting is not consumption. Keep the hook installed until the Window
-     * thread accepts every sample and processes this FIFO tail marker. */
-    if(!PostMessageW(window,WM_APP+0x5f1,burst+(GetEnvironmentVariableA("MVDM_OBSERVER_SINK_KEY",NULL,0) ? 2 : 0)+(edit_ready ? 0 :
-        (GetEnvironmentVariableA("MVDM_OBSERVER_MOUSE_MOVE_ONLY",NULL,0) ? 1 : 3)),0))goto done;
-    ok=WaitForSingleObject(acknowledgment,20000)==WAIT_OBJECT_0;
-done:
-    fprintf(report,"burst-records=%lu\n",burst);
-    fprintf(report,"workload=%s\n",edit_ready ? "EDIT-document-movement" : "graphics-guest");
-    fprintf(report,"frontend=%lu thread=%lu posted=%s error=%lu\n",pid,thread,ok ? "pass" : "fail",GetLastError());
-    fprintf(report,"input-sink-acknowledged=%s\n",ok ? "yes" : "no");
-    if(acknowledgment)CloseHandle(acknowledgment);
-    if(hook)UnhookWindowsHookEx(hook);if(module)FreeLibrary(module);if(process)CloseHandle(process);
-    if(fclose(report)!=0)ok=FALSE;return ok;
-}
-
-/* Match check-nesticle-frames.mjs before sending the next Escape. Ignore
- * the animated cursor and sample the same unscaled menu glyphs. */
-static BOOL observer_menu_matches(const observed_window_frame *frame,const lib_u32 *pixels,BOOL hidden)
-{
-    static const BYTE menu[]={
-        0x23,0xcc,0x9e,0x02,0xd7,0xf6,0x82,0xbd,0x99,0x63,0xa2,0xe8,0x5a,0x48,0x63,0xc9,
-        0x2c,0x09,0x96,0x7f,0x8b,0x7a,0x6b,0x6f,0xcc,0x1e,0x0d,0x4d,0x75,0xa3,0xee,0xae
-    };
-    BYTE mask[8*160],digest[sizeof(menu)];
-    lib_size scale=frame->graphics.width/320;
-    if(!scale || frame->graphics.width!=scale*320 || frame->graphics.height!=scale*200)return FALSE;
-    for(lib_size y=0;y<8;++y)for(lib_size x=40;x<200;++x) {
-        lib_u32 c=pixels[(y*frame->graphics.stride+x)*scale];
-        BYTE lit=(BYTE)(((c>>16)&255)>120 && ((c>>8)&255)>120 && (c&255)>120);
-        if(hidden && lit)return FALSE;
-        mask[y*160+x-40]=lit;
-    }
-    return hidden || (BCryptHash(BCRYPT_SHA256_ALG_HANDLE,NULL,0,mask,sizeof(mask),digest,sizeof(digest))==0 &&
-        !memcmp(digest,menu,sizeof(menu)));
-}
-
-/* Capture the actual pinned Window graphics frame, never a parked Console. */
-static BOOL observer_capture_window_frame(const BOOL *menu_hidden,unsigned *stable)
-{
-    HWND window=find_scripted_window(); DWORD pid=0; HANDLE process=NULL;
-    observed_window_frame first,second; lib_u32 *pixels=NULL,*verify;
-    SIZE_T bytes; BOOL ok=FALSE;
-    if(!window || !IsWindowVisible(window))return FALSE;
-    GetWindowThreadProcessId(window,&pid);
-    if(pid!=scripted_window_frontend || !(process=OpenProcess(PROCESS_VM_READ|SYNCHRONIZE,FALSE,pid)))return FALSE;
-    if(!observer_window_frame_read(process,window,&first))goto done;
-    if(first.frame.text) {
-        kvm_types_text_cell *cells=NULL,*check; lib_size text_bytes;
-        if(menu_hidden)goto done;
-        if(kvm_base_frame_extent(first.text.text_columns,first.text.text_rows,first.text.stride,
-            sizeof(*cells),&text_bytes)!=LIB_STATUS_OK || text_bytes>64u*1024u*1024u ||
-            first.text.capacity<text_bytes/sizeof(*cells) || !(cells=malloc(text_bytes*2)))goto done;
-        check=(kvm_types_text_cell *)((BYTE *)cells+text_bytes);
-        ok=!menu_hidden && observer_read_bytes(process,first.text.cells,cells,text_bytes) &&
-            observer_read_bytes(process,first.text.cells,check,text_bytes) && !memcmp(cells,check,text_bytes) &&
-            observer_window_frame_read(process,window,&second) && !memcmp(&first,&second,sizeof(first));
-        free(cells);
-        goto done;
-    }
-    if(!first.frame.graphics ||
-        !first.graphics.width || !first.graphics.height ||
-        first.graphics.stride<first.graphics.width ||
-        first.graphics.height>SIZE_MAX/first.graphics.stride/sizeof(*pixels))goto done;
-    bytes=(SIZE_T)first.graphics.stride*first.graphics.height*sizeof(*pixels);
-    if(first.graphics.capacity<bytes/sizeof(*pixels) || bytes>64u*1024u*1024u ||
-        !(pixels=malloc(bytes*2)))goto done;
-    verify=(lib_u32 *)((BYTE *)pixels+bytes);
-    if(!observer_read_bytes(process,first.graphics.pixels,pixels,bytes) ||
-        !observer_read_bytes(process,first.graphics.pixels,verify,bytes) ||
-        memcmp(pixels,verify,bytes) || !observer_window_frame_read(process,window,&second) ||
-        memcmp(&first,&second,sizeof(first)))goto done;
-    if(stable)++*stable;
-    if(menu_hidden && !observer_menu_matches(&first,pixels,*menu_hidden))goto done;
-    ok=TRUE;
-done:
-    free(pixels);CloseHandle(process);return ok;
-}
-
-/* Opt-in graphics startup witness on the observer's private desktop. Reuse
- * frame capture and scoped key delivery; never activate the user's desktop. */
-static BOOL observer_graphics_escape_witness(const char *launcher,FILE *record)
-{
-    char desktop[96],image[MAX_PATH],expected[MAX_PATH],*slash;
-    DWORD needed,pid=0,length=sizeof(image); HANDLE process;
-    HWND window; INPUT_RECORD keys[2]={0}; BOOL ok=FALSE;
-    const char *suffixes[]={"graphics-before","graphics-hidden","graphics-restored"};
-    unsigned phase;
-    if(!GetUserObjectInformationA(GetThreadDesktop(GetCurrentThreadId()),UOI_NAME,
-        desktop,sizeof(desktop),&needed) || strncmp(desktop,"NTVDMConsoleTest-",17) ||
-        strlen(launcher)>=sizeof(expected))return FALSE;
-    strcpy(expected,launcher);slash=strrchr(expected,'\\');
-    if(!slash)slash=strrchr(expected,'/');
-    if(!slash)return FALSE;
-    strcpy(slash+1,"ntcon.exe");
-    window=FindWindowW(L"LibKvmWindow",NULL);
-    if(!window || !IsWindowVisible(window))return FALSE;
-    GetWindowThreadProcessId(window,&pid);
-    process=OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION,FALSE,pid);
-    if(!process)return FALSE;
-    ok=QueryFullProcessImageNameA(process,0,image,&length) && !_stricmp(image,expected);
-    CloseHandle(process);if(!ok)return FALSE;
-    scripted_window_frontend=pid;
-    keys[0].EventType=KEY_EVENT;keys[0].Event.KeyEvent.bKeyDown=TRUE;
-    keys[0].Event.KeyEvent.wRepeatCount=1;keys[0].Event.KeyEvent.wVirtualKeyCode=VK_ESCAPE;
-    keys[0].Event.KeyEvent.wVirtualScanCode=1;
-    keys[1]=keys[0];keys[1].Event.KeyEvent.bKeyDown=FALSE;
-    for(phase=0;phase<3;++phase) {
-        ULONGLONG deadline;
-        unsigned attempts=0,stable=0;
-        BOOL hidden=phase==1;
-        if(phase && !write_window_key_records(keys,2)) {
-            fprintf(record,"%s input=%s error=%lu\n",suffixes[phase],scripted_key_failure,scripted_key_error);
-            return FALSE;
-        }
-        deadline=GetTickCount64()+(phase ? 2500 : 2000);
-        do {
-            ++attempts;
-            ok=observer_capture_window_frame(&hidden,&stable);
-            if(!ok)Sleep(25);
-        }while(!ok && GetTickCount64()<deadline);
-        fprintf(record,"%s attempts=%u stable=%u matched=%d\n",suffixes[phase],attempts,stable,ok);
-        if(!ok)return FALSE;
-    }
-    return TRUE;
-}
-
 static BOOL CALLBACK find_dos_error_panel(HWND window, LPARAM found)
 {
     char klass[32];
@@ -2445,7 +2196,7 @@ static int observe_environment(const char *flags_text, const char *path)
     DWORD session = 0;
     FILE *report;
     if (!flags_text[0] || *end || flags > 31) return 64;
-    report = fopen(path, "w");
+    report = !strcmp(path, "-") ? stdout : fopen(path, "w");
     if (!report) return 70;
     ProcessIdToSessionId(GetCurrentProcessId(), &session);
     fprintf(report, "session=%lu remote-session=%d required=%lu\n",
@@ -2461,7 +2212,7 @@ static int observe_environment(const char *flags_text, const char *path)
         if (desktop) CloseDesktop(desktop); else missing |= 1;
         if (desktop && !verify_case_jobs()) {
             fputs("Case ownership or sibling isolation failed\n", stderr);
-            fclose(report);
+            if (report != stdout) fclose(report);
             return 1;
         }
     }
@@ -2507,7 +2258,7 @@ static int observe_environment(const char *flags_text, const char *path)
     }
     fprintf(report, "missing=%lu result=%s\n", missing,
             missing ? "environment-blocked" : "ready");
-    if (fclose(report)) return 70;
+    if (report == stdout ? fflush(report) : fclose(report)) return 70;
     return missing ? 42 : 0;
 }
 
@@ -4528,9 +4279,6 @@ managed_close_done: ;
            !SendMessageTimeoutW(window,WM_KEYDOWN,'T',1|(0x14<<16),SMTO_ABORTIFHUNG,3000,&result) ||
            !SendMessageTimeoutW(window,WM_KEYUP,'T',(LPARAM)0xc0140001,SMTO_ABORTIFHUNG,3000,&result))report_failed=1;
     }
-    if(GetEnvironmentVariableA("MVDM_OBSERVER_MOUSE_HOOK",NULL,0) &&
-        !GetEnvironmentVariableA("MVDM_OBSERVER_MOUSE_STAGE",NULL,0) &&
-        !window_mouse_probe(argv[1],argv[3],FALSE))report_failed=1;
     {
         char ready_path[MAX_PATH];
         DWORD length=GetEnvironmentVariableA("MVDM_OBSERVER_FULLSCREEN_READY",ready_path,sizeof(ready_path));
@@ -4677,52 +4425,6 @@ managed_close_done: ;
                     write_console_input_text(input,"b",0,output,NULL) &&
                     wait_for_report_marker_after(path,"A",0,20000) &&
                     write_console_input_text(input,"a",0,output,NULL);
-            }
-            if (scripted_console_input_delivered &&
-                GetEnvironmentVariableA("MVDM_OBSERVER_MOUSE_STAGE",NULL,0)) {
-                char stage[MAX_PATH];
-                DWORD length=GetEnvironmentVariableA("MVDM_OBSERVER_MOUSE_STAGE",stage,sizeof(stage));
-                ULONGLONG deadline=GetTickCount64()+60000;
-                if(!length || length>=sizeof(stage)) scripted_console_input_delivered=FALSE;
-                else {
-                    while(GetFileAttributesA(stage)==INVALID_FILE_ATTRIBUTES && GetTickCount64()<deadline)
-                        Sleep(25);
-                    if(GetFileAttributesA(stage)!=INVALID_FILE_ATTRIBUTES) {
-                        (void)observer_capture_window_frame(NULL,NULL);
-                        scripted_console_input_delivered=window_mouse_probe(argv[1],argv[3],FALSE);
-                        Sleep(500);
-                        (void)observer_capture_window_frame(NULL,NULL);
-                        if(scripted_console_input_delivered &&
-                           GetEnvironmentVariableA("MVDM_OBSERVER_MOUSE_FRAME_UPDATE",NULL,0)) {
-                            INPUT_RECORD keys[2]={0};
-                            char trace_path[MAX_PATH]; FILE *trace_file=NULL;
-                            if(GetEnvironmentVariableA("MVDM_CONTINUATION_TRACE",trace_path,sizeof(trace_path))) {
-                                trace_file=fopen(trace_path,"ab");
-                                if(trace_file) { fputs("TEST-KEY-BEGIN\n",trace_file);fclose(trace_file); }
-                            }
-                            if(GetEnvironmentVariableA("MVDM_OBSERVER_WINDOW_FROZEN",NULL,0)) {
-                                HWND w=find_scripted_window(); DWORD pid=0; BYTE frozen=0xff; SIZE_T n=0;
-                                HANDLE p; char path[MAX_PATH]; FILE *f=NULL; kvm_window_state state;
-                                if(w) GetWindowThreadProcessId(w,&pid);
-                                p=pid==scripted_window_frontend ? OpenProcess(PROCESS_VM_READ,FALSE,pid) : NULL;
-                                if(p && observer_window_state(p,w,&state)){frozen=state.mode.frozen;n=sizeof(frozen);}
-                                if(p)CloseHandle(p);
-                                snprintf(path,sizeof(path),"%s.window-frozen.txt",argv[3]);
-                                f=fopen(path,"w");if(f){fprintf(f,"frozen=%lu bytes=%zu\n",(unsigned long)frozen,n);fclose(f);}
-                            }
-                            keys[0].EventType=KEY_EVENT;
-                            keys[0].Event.KeyEvent.bKeyDown=TRUE;
-                            keys[0].Event.KeyEvent.wRepeatCount=1;
-                            keys[0].Event.KeyEvent.wVirtualKeyCode='A';
-                            keys[0].Event.KeyEvent.wVirtualScanCode=0x1e;
-                            keys[0].Event.KeyEvent.uChar.UnicodeChar='a';
-                            keys[1]=keys[0];keys[1].Event.KeyEvent.bKeyDown=FALSE;
-                            scripted_console_input_delivered=write_window_key_records(keys,2);
-                            Sleep(1000);
-                            (void)observer_capture_window_frame(NULL,NULL);
-                        }
-                    } else scripted_console_input_delivered=FALSE;
-                }
             }
             if (scripted_console_input_delivered &&
                 (scripted_console_input_next_marker || scripted_console_input_next_text)) {
@@ -4886,14 +4588,6 @@ managed_close_done: ;
         if (!TerminateProcess(child.hProcess, ERROR_CANCELLED) ||
             WaitForSingleObject(child.hProcess, 1000) != WAIT_OBJECT_0) report_failed = 1;
     } else if (wait_status == WAIT_TIMEOUT) {
-        if(GetEnvironmentVariableA("MVDM_OBSERVER_GRAPHICS_ESCAPE_WITNESS",NULL,0)) {
-            char witness[MAX_PATH];FILE *record;
-            snprintf(witness,sizeof(witness),"%s.graphics-witness.txt",argv[3]);
-            if((record=fopen(witness,"w"))!=NULL) {
-                BOOL ok=observer_graphics_escape_witness(argv[1],record);
-                fprintf(record,"capture-and-input=%s\n",ok ? "pass" : "fail");fclose(record);
-            }
-        }
         /* Preserve peer state before terminating the launcher: its death can
          * cancel bootstrap/request I/O and erase the original wait relation.
          * Child snapshots restore their own suspend increments. */

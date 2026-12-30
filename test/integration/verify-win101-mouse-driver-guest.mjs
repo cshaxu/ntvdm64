@@ -16,7 +16,7 @@ const [name, marker] = probes[Provider];
 const observer = fs.realpathSync(Observer);
 const driver = path.join(fs.realpathSync(DriverBuild), name);
 const out = freshEvidence('BuildRoot', ['--build-root', BuildRoot]);
-requirePrivateDesktop(observer, path.join(out, 'environment.txt'));
+requirePrivateDesktop(observer);
 const image = path.join(out, name);
 fs.copyFileSync(driver, image, fs.constants.COPYFILE_EXCL);
 

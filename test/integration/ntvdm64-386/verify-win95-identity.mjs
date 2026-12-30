@@ -251,7 +251,7 @@ function verify(){
     else if(native)console.log('PASS four native commands with guest return, registers, flags and stack');
 }
 try {
-    requirePrivateDesktop(observer,out('environment.txt'));
+    requirePrivateDesktop(observer);
     await prepare();
     fs.mkdirSync(out('runtime'));
     await withPhysicalRuntimeStage(pkg,observer,observe,{retireOwnedUsers:true});

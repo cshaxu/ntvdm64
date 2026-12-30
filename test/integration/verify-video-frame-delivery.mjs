@@ -55,7 +55,7 @@ const probeInput = buildInput(GuestProbe);
 const observer = fs.realpathSync(Observer);
 const receiver = Receiver && buildInput(Receiver);
 const evidence = freshEvidence('LogRoot', ['--log-root', path.resolve(LogRoot)]);
-requirePrivateDesktop(observer, path.join(evidence, 'environment.txt'));
+requirePrivateDesktop(observer);
 const [manifestEntry] = verifiedPackageManifest(source);
 saveRuntimeManifest(source, path.join(evidence, 'source-manifest.json'));
 const inputs = receiver ? [observer, probeInput, receiver] : [observer, probeInput];

@@ -17,7 +17,7 @@ for (let index = 0; index < args.length; ++index) {
 }
 const { PackageRoot, OutputRoot } = fixtureOptions(['PackageRoot'], ['OutputRoot'], options);
 await withEvidence('multivol', OutputRoot, async out => {
-requirePrivateDesktop(observer, path.join(out, 'environment.txt'));
+requirePrivateDesktop(observer);
 const missingDll = flags.has('missing');
 const duplicateDriver = flags.has('duplicate');
 const probeName = missingDll ? 'MULTINOD.COM' : 'MULTIDOS.COM';

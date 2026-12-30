@@ -173,7 +173,7 @@ typedef struct {
     HANDLE root;
     OVERLAPPED op;
     DWORD side;
-    BOOL delivery, bad, probe;
+    BOOL delivery, bad, probe, evidence;
     WCHAR *prefix;
     LARGE_INTEGER ticks;
     BYTE buffer[2][512 * 1024];
@@ -198,6 +198,54 @@ static BOOL begin_guard(WCHAR *dir, WCHAR *prefix)
     return guard.root != INVALID_HANDLE_VALUE && guard.op.hEvent && arm();
 }
 
+static BOOL begins(const WCHAR *path, const WCHAR *prefix)
+{
+    return !_wcsnicmp(path, prefix, wcslen(prefix));
+}
+
+static BOOL ends(const WCHAR *path, const WCHAR *suffix)
+{
+    size_t size = wcslen(path), tail = wcslen(suffix);
+    return size >= tail && !_wcsicmp(path + (size - tail), suffix);
+}
+
+// Match only framework reports, not the contents of guest disks or setup media.
+static BOOL retired_report(const WCHAR *path)
+{
+    const WCHAR *sep = wcschr(path, L'\\');
+    if (!sep) return FALSE;
+    const WCHAR *name = sep + 1;
+    if (ends(name,L".console.txt") && (begins(path,L"disk-") || begins(path,L"setup-") || begins(path,L"win3"))) return TRUE;
+    if (begins(path,L"dos-shell\\"))
+        return ends(name,L".console.txt");
+    if (begins(path,L"win16-"))
+        return !wcschr(name,L'\\') && (ends(name,L".launch") || !_wcsicmp(name,L"menu.log") ||
+            (ends(name,L".txt") && _wcsicmp(name,L"lifetime.txt") &&
+             _wcsicmp(name,L"tones.txt") && _wcsicmp(name,L"MSGPEER-FAIL.txt")));
+    BOOL editors = begins(path,L"win") && sep - path >= 5 && begins(path+5,L"-vdmboot-windowed-editors\\");
+    if (!editors && !begins(path,L"win101-ntdos") && !begins(path,L"win203-ntdos") &&
+        !begins(path,L"disk-") && !begins(path,L"setup-") && !begins(path,L"win3")) return FALSE;
+    BOOL archive = editors && !begins(path,L"win3");
+    if (archive && begins(name,L"failure\\")) {
+        guard.evidence = TRUE;
+        return FALSE;
+    }
+    if (archive && (begins(name,L"witness\\") || begins(name,L"lfn\\"))) return TRUE;
+    BOOL runtime = begins(name,L"runtime\\");
+    if (runtime) name += 8;
+    if (wcschr(name,L'\\')) return FALSE;
+    if (ends(name,L".txt.screen") || ends(name,L".frame.txt") || !_wcsicmp(name,L"basic.screen") ||
+        !_wcsicmp(name,L"windowed-prompt.txt") || (begins(name,L"select-") && ends(name,L".txt")) ||
+        (wcsstr(name,L".input-") && ends(name,L".txt"))) return TRUE;
+    if (runtime && !_wcsicmp(name,L"observer.txt")) return TRUE;
+    if (!archive) return FALSE;
+    if (runtime) return ends(name,L".json") || !_wcsicmp(name,L"levels.log") ||
+                        !_wcsicmp(name,L"levels.err") || !_wcsicmp(name,L"audio-ready.txt");
+    return begins(name,L"controller-build.") || ends(name,L".bin") || ends(name,L".rdy") ||
+           ends(name,L".end") || !_wcsicmp(name,L"bootlog.txt") || !_wcsicmp(name,L"boot.json") ||
+           !_wcsicmp(name,L"input-timings.json") || !_wcsicmp(name,L"editor-result.json");
+}
+
 static BOOL allowed(WCHAR *path, BOOL directory)
 {
     if (!*guard.prefix) return FALSE;
@@ -208,9 +256,14 @@ static BOOL allowed(WCHAR *path, BOOL directory)
     if (!_wcsnicmp(path,L"unit-tests\\",11))
         return guard.delivery && !directory && !_wcsicmp(path+11,L"checkpoint.json");
     if (directory) return TRUE;
+    if (!wcschr(path,L'\\') && begins(path,L"failure-") && ends(path,L".txt")) {
+        guard.evidence = TRUE;
+        return TRUE;
+    }
     if (!wcschr(path,L'\\'))
-        return wcsstr(path,L".environment.txt") || !_wcsicmp(path,L"timings.json") ||
+        return !_wcsicmp(path,L"timings.json") ||
                (guard.delivery && !_wcsicmp(path,L"completed-gates.json"));
+    if (retired_report(path)) return FALSE;
     return _wcsnicmp(path,L"commands\\",9) && !wcsstr(path,L"\\starts.json") && !wcsstr(path,L".bmp.gz");
 }
 
@@ -302,7 +355,7 @@ static DWORD supervise(HANDLE child)
                 QueryPerformanceFrequency(&frequency);
                 printf("write-guard-ms %.3f\n",1000.0 * (double)guard.ticks.QuadPart / (double)frequency.QuadPart);
             }
-            return guard.bad && !result ? 126 : result;
+            return (guard.bad || guard.evidence) && !result ? 126 : result;
         }
     }
 }
@@ -311,6 +364,19 @@ static DWORD supervise(HANDLE child)
 // L0. Test the same kernel registration and decision as the parent.
 static BOOL verify_guard(void)
 {
+    if (!retired_report(L"win101-ntdos\\allow.input-1.txt") ||
+        !retired_report(L"disk-622\\basic.screen") ||
+        !retired_report(L"dos-shell\\console\\shell.txt.console.txt") ||
+        !retired_report(L"win16-documents\\calc.launch") ||
+        !retired_report(L"winme-vdmboot-windowed-editors\\runtime\\continuity.json") ||
+        !retired_report(L"win95-vdmboot-windowed-editors\\witness\\A.BIN") ||
+        !retired_report(L"dos-shell\\bridge\\gui.txt.console.txt") ||
+        retired_report(L"win16-desktop\\lifetime.txt") ||
+        retired_report(L"win203-ntdos-setup\\media\\select-1.txt") ||
+        !retired_report(L"win98-vdmboot-windowed-editors\\runtime\\observer.txt")) return FALSE;
+    if (retired_report(L"win95-vdmboot-windowed-editors\\failure\\witness\\A.BIN") ||
+        !guard.evidence) return FALSE;
+    guard.evidence = FALSE;
     WCHAR temp[MAX_PATH], dir[MAX_PATH], name[MAX_PATH], moved[MAX_PATH];
     DWORD length = GetTempPathW(MAX_PATH, temp);
     if (!length || length >= MAX_PATH ||

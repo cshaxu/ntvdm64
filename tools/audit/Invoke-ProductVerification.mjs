@@ -131,16 +131,16 @@ async function node(relative, args, options = {}) {
     }
 }
 
-async function preflight(requirements, file) {
+let sharedDesktop;
+async function preflight(requirements) {
     const mask = requirements.reduce((mask, key) => {
         assert(capabilities.has(key), 'Unknown test environment requirement: ' + key);
         return mask | capabilities.get(key);
     }, 0);
-    const status = await runOwned(observer, ['--environment-check', String(mask), report(file)], {
-        timeout: 15000
-    });
-    if (status.exit === 42) throw Error('ENVIRONMENT_BLOCKED [' + requirements.join(',') + ']: ' + report(file));
-    assert.equal(status.exit, 0, 'Environment observer failed: ' + report(file));
+    const result = await runOwned(observer, ['--environment-check', String(mask), '-'], {timeout: 15000});
+    if (result.exit === 42) throw Error('ENVIRONMENT_BLOCKED [' + requirements.join(',') + ']: ' + result.stdout);
+    assert.equal(result.exit, 0, 'Environment observer failed: ' + result.stderr + result.stdout);
+    return result.stdout;
 }
 
 const tiers = testTiers(manifest);
@@ -354,20 +354,20 @@ try {
         try {
             const shared = requirements.includes('private-desktop');
             const desktopOnly = shared && requirements.length === 1;
-            const file = desktopOnly ? 'private-desktop.environment.txt' : name + '.environment.txt';
+            let receipt = sharedDesktop;
             if (!desktopOnly && name !== 'unit-tests') await lease(async () => {
                 const since = performance.now();
-                try { await preflight(requirements, file); }
+                try { receipt = await preflight(requirements); }
                 finally { preflightMs = ms(since); }
             }, 'preflight');
             entered = true;
-            await desktop.run(shared ? report(file) : undefined, perform);
+            await desktop.run(shared ? receipt : undefined, perform);
             status = 'passed';
         } catch (error) {
             failure = error.message;
             if (failure.startsWith('ENVIRONMENT_BLOCKED')) status = 'environment-blocked';
             if (entered) {
-                try { await lease(() => preflight(requirements, name + '.environment-after-failure.txt')); } catch (environmentError) {
+                try { await lease(() => preflight(requirements)); } catch (environmentError) {
                     environmentFailure = environmentError.message;
                     if (environmentFailure.startsWith('ENVIRONMENT_BLOCKED')) status = 'environment-changed';
                 }
@@ -391,14 +391,14 @@ try {
     }
     const context = { markCold: tier => coldTiers.add(tier), setupGate, prepareTask, join, node, integration, sourceArgs, report, wants,
         observer, insideBuild, options, sourceRuntime, WindowObserver,
-        build, systemFile, start, ms, desktop, release, bootDisk, observerArgs, log };
+        build, systemFile, start, ms, withDesktop: action => desktop.run(sharedDesktop, action), release, bootDisk, observerArgs, log };
     for (const layer of layers) await layer.register(context);
     assert.deepEqual(new Set(jobs.map(job => job.id).filter(id => planned.has(id))),
         new Set([...planned].filter(id => !retained.has(id))), 'Incomplete task registration');
     if (requirementsByGate['unit-tests'].length && jobs.some(({id}) => id === 'unit-tests'))
-        await preflight(requirementsByGate['unit-tests'], 'unit-tests.environment.txt');
+        await preflight(requirementsByGate['unit-tests']);
     if (jobs.some(({id}) => requirementsByGate[id]?.includes('private-desktop')))
-        await preflight(['private-desktop'], 'private-desktop.environment.txt');
+        sharedDesktop = await preflight(['private-desktop']);
     // A transient product belongs to its producer and direct readers only.
     // Failed producers or readers leave the tree with the failure evidence.
     for (const {tier, id, dispose} of jobs.filter(job => job.dispose)) {

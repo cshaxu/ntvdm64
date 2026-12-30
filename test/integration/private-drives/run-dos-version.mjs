@@ -10,7 +10,7 @@ const { PackageRoot, Driver, OutputRoot } = fixtureOptions(['PackageRoot', 'Driv
 const out = freshEvidence('OutputRoot', ['--output-root', OutputRoot]);
 const probe = path.join(repo, 'assets/test/dos/DOSVER.COM');
 const exec = path.join(repo, 'assets/test/dos/DOSEXEC.COM');
-requirePrivateDesktop(observer, path.join(out, 'environment.txt'));
+requirePrivateDesktop(observer);
 const rows = [];
 const baseline = new Map();
 const names = ['CONTROL.COM', 'WIN.COM', 'VMM32.VXD', 'WININIT.EXE', 'CONAGENT.EXE'];

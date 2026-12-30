@@ -9,7 +9,7 @@ const { Observer, Driver, EvidenceRoot } = fixtureOptions(['Observer', 'Driver',
 const out = freshEvidence('EvidenceRoot', ['--evidence-root', path.resolve(repo, EvidenceRoot)]);
 const observer = fs.realpathSync(Observer);
 const driver = fs.realpathSync(Driver);
-requirePrivateDesktop(observer, path.join(out, 'environment.txt'));
+requirePrivateDesktop(observer);
 
 const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^MVDM_OBSERVER_/i.test(key)));
 Object.assign(env, ownedDesktop);

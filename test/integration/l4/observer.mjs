@@ -44,7 +44,8 @@ async function observeConsole(io, {observer,frontendPid,getDesktop,done,action,e
     const send = value=>io.send(pid,value);
     const command = async (condition, command)=>{
         await until(String(condition),async ()=>{
-            const text=await consoleOp();
+            const text=await io.screen(pid,{optional:true});
+            if (!text) return false;
             return typeof condition==='string' ? text.endsWith(condition) : condition.test(text);
         });
         await send(command+'\r');
@@ -52,7 +53,7 @@ async function observeConsole(io, {observer,frontendPid,getDesktop,done,action,e
     await until('DOS 6.22 prompt',async ()=>{
         if(!pid || pid==='0') pid=await frontendPid();
         if(pid==='0') return false;
-        const screen=await io.screen(pid,{viewport:true});
+        const screen=await io.screen(pid,{viewport:true,optional:true});
         if(!screen.endsWith('C:\\>')) return false;
         assert.match(screen,/MS-DOS Version 6\.22/i);
         return true;

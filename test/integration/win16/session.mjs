@@ -66,7 +66,17 @@ function session(stage, bin) {
                 ...params,
                 '--observation-timeout-ms', '60000', '--observer-own-job'], options);
         } else {
-            result = await runOwned(launcher, ['--wait', image, ...params], options);
+            try {
+                result = await runOwned(launcher, ['--wait', image, ...params], options);
+            } catch (error) {
+                if (Case === 'messages') {
+                    for (const name of ['MSGSEND.BIN', 'MSGRECV.BIN', 'MSGHOST.BIN', 'MSGPEER-FAIL.txt']) {
+                        if (fs.existsSync(file(name))) console.error(label, name, fs.readFileSync(file(name)).toString('hex'));
+                    }
+                    if (fs.existsSync(trace)) console.error(label, fs.readFileSync(trace).subarray(begin).subarray(-2048).toString());
+                }
+                throw error;
+            }
         }
         console.log(label, 'ms', Math.round(performance.now() - started));
         const records = () => fs.existsSync(trace) ? fs.readFileSync(trace).subarray(begin).toString() : '';

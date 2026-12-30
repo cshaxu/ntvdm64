@@ -17,7 +17,7 @@ const source = fs.realpathSync(InstallSource);
 const observer = fs.realpathSync(Observer);
 const release = name => path.join(repo, 'assets/release', name);
 const image = log('controller.exe');
-requirePrivateDesktop(observer, log('environment.txt'));
+requirePrivateDesktop(observer);
 await buildMouseTools(out);
 const task = log('copy');
 const { Destination: install } = await prepareGuestProbeCopy({ Version: '95', InstallSource: source, OutputRoot: task,

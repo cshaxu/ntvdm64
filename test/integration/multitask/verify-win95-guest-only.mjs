@@ -38,7 +38,7 @@ let copy;
 try {
     copy = await prepareGuestProbeCopy({ Version: '95', InstallSource, InstallRoot: install, OutputRoot: out,
         DriverImage: path.join(gitRelease, 'mltitask.386'), InstanceDriver: path.join(gitRelease, 'insignia.386') });
-    requirePrivateDesktop(observer, log('environment.txt'));
+    requirePrivateDesktop(observer);
     await runGuestCommand('select-guest-launch', [install, out, '95', '1', Multitask, 'install'], out, 'select-launch.log');
     assert.match(fs.readFileSync(patch('CONFIG.NT'), 'latin1'), /^\s*dosonly[ \t\r]*$/im);
     const ini = fs.readFileSync(path.join(install, 'SYSTEM.INI'), 'latin1');

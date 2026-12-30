@@ -31,7 +31,7 @@ const evidence = freshEvidence('LogRoot', ['--log-root', input.LogRoot]);
 const out = name => path.join(evidence, name);
 const read = file => fs.readFileSync(file, 'utf8');
 const suffixes = ['ready', 'root', 'child', 'root-host', 'root-done', 'root-resume'];
-requirePrivateDesktop(observer, out('environment.txt'));
+requirePrivateDesktop(observer);
 
 function until(promise, milliseconds, message) {
     const timer = new AbortController();

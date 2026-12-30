@@ -18,7 +18,7 @@ const logs = freshEvidence('OutputRoot', ['--output-root', OutputRoot]);
 const observer = fs.realpathSync(Observer), tools = path.dirname(observer);
 const release = path.join(repo,'assets/release');
 const probes={surface:0,probe:0,inputCommands:0};
-requirePrivateDesktop(observer, path.join(logs,'environment.txt'));
+requirePrivateDesktop(observer);
 
 function prepareProfile(win) {
     const patch = path.join(win,'PATCH');

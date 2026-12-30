@@ -51,7 +51,7 @@ async function session(logs,stage,bin,frontendPid) {
 }
 
 await withEvidence('win3-session',args.RunRoot,async logs=>{
-    requirePrivateDesktop(observer,path.join(logs,'environment.txt'));
+    requirePrivateDesktop(observer);
     await withPhysicalRuntimeStage(args.PackageRoot,observer,(root,bin,_retire,_empty,frontendPid)=>session(logs,root,bin,frontendPid),
         {retireOwnedUsers:true});
 });

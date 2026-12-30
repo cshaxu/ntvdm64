@@ -20,6 +20,11 @@ import {compareStartup, verifyStartup} from '../integration/audio-output/startup
 test('integration scripts launch helpers only through isolated test support', () => {
     const root = path.resolve(import.meta.dirname, '../integration');
     const scripts = fs.readdirSync(root, { recursive: true });
+    const reportFile = /\.(?:input-|frame\.txt|txt\.screen)|basic\.screen|windowed-prompt\.txt|['"]select-['"]\s*\+.*\.txt/iu;
+    for (const name of ['allow.input-2.txt', 'install.txt.screen', 'basic.screen'])
+        assert.match(name, reportFile);
+    for (const name of ['input.dat', 'WINDOWS.INI', 'select.txt'])
+        assert.doesNotMatch(name, reportFile);
     const dispatcher = '../../tools/audit/Invoke-ProductVerification.mjs';
     for (const file of [...scripts, dispatcher, '../support/fixture-process.mjs']) {
         if (!/\.(?:[ch]|[cm]?js)$/i.test(file)) continue;
@@ -28,6 +33,15 @@ test('integration scripts launch helpers only through isolated test support', ()
         const code = file.replaceAll('\\','/') === 'dos/tools.mjs' ? source.replace("'LOGO.BMP'", '') : source;
         assert.doesNotMatch(code, /\.(?:bmp\b|png\b|ppm\b|dib\.bin|cells['"]|cells\x60)|frames\.json|pixels\.bin['"]\s*,\s*(?:actual|frame)/i, file);
         if (!/\.[cm]?js$/i.test(file)) continue;
+        const relative = file.replaceAll('\\','/');
+        if (/^(?:observation|early-windows|l4|ntvdm64-386|vdmboot)\//.test(relative))
+            assert.doesNotMatch(code, reportFile, file);
+        if (relative === 'dos/user-shell.mjs')
+            assert.doesNotMatch(code, /\.console\.txt/i, file);
+        if (relative.startsWith('win16/'))
+            assert.doesNotMatch(code, /(?:custom|(?:calc-)?launcher|native)\.txt|\.launch['"]|out\([^)]*\+\s*['"]\.txt/i, file);
+        if (['boot-media/register-shared.mjs','ntvdm64-386/windowed-editors.mjs','vdmboot/win9x-editors.mjs'].includes(relative))
+            assert.doesNotMatch(code, /levels\.(?:log|err)|audio-ready\.txt|(?:continuity|process|boot-timings|fullscreen|audio-inputs|editor-result)\.json/i, file);
         const owner = file.split(path.sep)[0];
         for (const [, specifier] of source.matchAll(/(?:from\s+|import\s*\(?\s*)['"](\.[^'"]+)['"]/g)) {
             const target = path.relative(root, path.resolve(root, path.dirname(file), specifier)).split(path.sep)[0];

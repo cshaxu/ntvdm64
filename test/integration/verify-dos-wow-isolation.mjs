@@ -131,7 +131,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
         assert.equal(hashFile(path.join(launch, name)), hashFile(path.join(processBin, name)), 'Process package differs: ' + name);
     }
     const evidence = freshEvidence('BuildRoot', ['--build-root', input.BuildRoot]);
-    requirePrivateDesktop(observer, path.join(evidence, 'environment.txt'));
+    requirePrivateDesktop(observer);
     await withPhysicalRuntimeStage(source, observer, (stage, binary) =>
         verifyDosWowIsolation({ stage, binary, observer, reader, evidence, prefix: input.LogPrefix }), { retireOwnedUsers: true });
 }

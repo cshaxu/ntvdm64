@@ -18,7 +18,7 @@ if (log !== evidence && !fs.existsSync(log)) fs.mkdirSync(log);
 const prefix = LogPrefix ?? path.basename(evidence).toLowerCase();
 assert(/^[a-z0-9-]+$/.test(prefix), 'Invalid log prefix');
 const observer = fs.realpathSync(Observer);
-requirePrivateDesktop(observer, path.join(evidence, 'environment.txt'));
+requirePrivateDesktop(observer);
 if (ProcessPackageRoot) {
     const source = packageBinaryRoot(fs.realpathSync(PackageRoot));
     const processPackage = packageBinaryRoot(fs.realpathSync(ProcessPackageRoot));

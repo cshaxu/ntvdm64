@@ -25,7 +25,7 @@ const relative = path.relative(fs.realpathSync(path.join(repo, 'build')), driver
 assert(relative && !path.isAbsolute(relative) && relative.split(path.sep)[0] !== '..', 'Build-owned driver fixture required');
 const out = freshEvidence('BuildRoot', ['--build-root', path.resolve(BuildRoot)]);
 const observer = fs.realpathSync(Observer);
-requirePrivateDesktop(observer, path.join(out, 'environment.txt'));
+requirePrivateDesktop(observer);
 const results = [];
 for (const name of Case === 'all' ? Object.keys(cases) : [Case]) {
     const { image, marker, checks, verdict, role, source = 'win31_mouse_driver_guest.asm' } = cases[name];

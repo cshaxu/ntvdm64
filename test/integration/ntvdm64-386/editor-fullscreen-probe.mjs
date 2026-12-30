@@ -5,7 +5,7 @@ import path from 'node:path';
 import { performance } from 'node:perf_hooks';
 import { setTimeout as delay } from 'node:timers/promises';
 import { withConsole } from '../observation/console.mjs';
-import { runOwned, writeJson } from '../../support/fixture-process.mjs';
+import { runOwned } from '../../support/fixture-process.mjs';
 import { processCommandRowsForImage, stageProcessRows } from '../observation/pinned-test-process.mjs';
 
 const enter=131073, escape=196609, ctrl=196612, alt=196613;
@@ -62,21 +62,32 @@ export async function verifyEditorFullscreen({ probeRoot, frontend, desktop, pre
         const names=stageProcessRows(binary).filter(row=>path.dirname(row.image).toLowerCase()===binary.toLowerCase())
             .map(row=>row.image);
         const rows=[...new Set(names)].flatMap(processCommandRowsForImage);
-        writeJson(base+'-processes.json',rows.map(row=>({Name:path.basename(row.image),ProcessId:row.pid,
+        console.error(base,'processes',rows.map(row=>({Name:path.basename(row.image),ProcessId:row.pid,
             ParentProcessId:row.parent,CommandLine:row.commandLine})));
         if(threadSnapshot) for(const row of rows.filter(row=>path.basename(row.image).toLowerCase()==='ntvdm.exe'))
             await invoke(threadSnapshot,[row.pid],base+'-worker-'+row.pid+'.txt');
     }
-    async function frame(kind,suffix,pattern,timeout=10000) {
+    async function frame(kind,suffix,pattern,timeout=10000,stable=false) {
         const base=prefix+'-'+suffix, until=performance.now()+timeout;
-        let cai=false, last='no frame', pause=16;
+        let previous, cai=false, last='no frame', pause=16;
         do {
             const {status:result,text}=await readFrame();
             if(result===0) {
                 last=text.split(/\r?\n/).filter(row=>row.trim()).slice(-2).join(' ').slice(-200);
-                if(text.startsWith(kind)&&(!pattern||pattern.test(text))) return text;
+                if(text.startsWith(kind)&&(!pattern||pattern.test(text)) && (!stable || text===previous)) return text;
+                previous=text;
             }
             if(result===71 && kind==='text' && !cai) {
+                // The Window can vanish before the new Console reader is ready.
+                // Wait for EDIT's actual text projection before requesting Window.
+                if (!win3 && seed && !blockingEditor) await withConsole(async io=>{
+                    while (performance.now()<until) {
+                        const screen=await io.screen(frontend,{optional:true});
+                        if(seed.test(screen) || /Enter=Display Menu|Save As|Press ALT to activate menus/i.test(screen))return;
+                        await delay(pause);
+                    }
+                    assert.fail('No EDIT Console projection before CAI at '+suffix);
+                });
                 await key(23,73,1,3,true);
                 await key(23,73,0,0,true);
                 cai=true;
@@ -130,7 +141,8 @@ export async function verifyEditorFullscreen({ probeRoot, frontend, desktop, pre
         if(win3 && seed) {
             await send('--mouse',-4096,-4096,0,0,40,4,0,0,0,0,1,0);
             const open=/^(?![\s\S]*Press ALT to activate menus)(?=[\s\S]*\bNew\b)[\s\S]*Save As/i;
-            try {await frame('text','press'+round,open,deadline-performance.now());}
+            // Keep the button down until the visible menu has stopped repainting.
+            try {await frame('text','press'+round,open,deadline-performance.now(),true);}
             finally {await send('--mouse',0,0,0,0);}
         } else await click(40,4);
         // EDIT paints the labels before it accepts the mouse release. The New

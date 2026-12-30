@@ -10,7 +10,7 @@ import { requirePrivateDesktop } from './observation/runtime-package.mjs';
 const { Observer, BuildRoot } = fixtureOptions(['Observer', 'BuildRoot']);
 const out = freshEvidence('BuildRoot', ['--build-root', path.resolve(repo, BuildRoot)]);
 const observer = fs.realpathSync(Observer);
-requirePrivateDesktop(observer, path.join(out, 'environment.txt'));
+requirePrivateDesktop(observer);
 const built = await buildFixture(['x86', 'native-modal-probes'], { stdout: path.join(out, 'build.txt') });
 assert.equal(built.exit, 0, 'Native modal fixture build failed');
 

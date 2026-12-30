@@ -275,7 +275,7 @@ export function saveRuntimeManifest(root, output) {
 
 export function reuseDesktopPreflight(mask) {
     if (!desktopReport) return false;
-    const result = fs.readFileSync(desktopReport, 'utf8');
+    const result = desktopReport;
     const required = Number(result.match(/\brequired=(\d+)/)?.[1]);
     if ((required & mask) !== mask) return false;
     assert.match(result, /^private-desktop=1 error=0\r?$/m);
@@ -283,9 +283,9 @@ export function reuseDesktopPreflight(mask) {
     return true;
 }
 
-export function requirePrivateDesktop(observer, report) {
+export function requirePrivateDesktop(observer) {
     if (reuseDesktopPreflight(1)) return;
-    const result = observeStage(observer, ['--environment-check', '1', report]);
-    if (result.status === 42) throw new Error('ENVIRONMENT_BLOCKED [private-desktop]: inspect ' + report);
-    assert.equal(result.status, 0, 'Private desktop environment check failed: ' + report);
+    const result = observeStage(observer, ['--environment-check', '1', '-']);
+    if (result.status === 42) throw new Error('ENVIRONMENT_BLOCKED [private-desktop]: ' + result.stdout);
+    assert.equal(result.status, 0, 'Private desktop environment check failed: ' + result.stderr + result.stdout);
 }

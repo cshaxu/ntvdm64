@@ -18,7 +18,7 @@ const actions = [
 ];
 
 await withEvidence('setup101', RunRoot, async logs => {
-    requirePrivateDesktop(observer, path.join(logs, 'environment.txt'));
+    requirePrivateDesktop(observer);
     assert.equal(hashFile(path.join(Kit, 'SETUP.EXE')), 'AFC04027F24815D5B89B09094C5A116D9D8E77D144889FB4BC64F8BDBD073257');
     await withPhysicalRuntimeStage(fs.realpathSync(PackageRoot), observer, async (stage, bin) => {
         const cwd = path.join(stage, 'BOOT');

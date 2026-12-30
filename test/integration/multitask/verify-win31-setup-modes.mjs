@@ -20,7 +20,7 @@ const source = fs.realpathSync(InstallSource);
 const observer = fs.realpathSync(Observer);
 const nativeCmd = path.join(process.env.SystemRoot, 'System32/cmd.exe');
 const versionLog = path.join(out, 'host-version.txt');
-requirePrivateDesktop(observer, path.join(out, 'environment.txt'));
+requirePrivateDesktop(observer);
 assert.equal((await runOwned(nativeCmd, ['/d', '/c', 'ver'], { stdout: versionLog, timeout: 10000 })).exit, 0);
 const hostVersion = fs.readFileSync(versionLog, 'utf8').trim();
 assert(hostVersion, 'Missing host CMD version');

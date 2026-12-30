@@ -20,7 +20,7 @@ const out = freshEvidence('OutputRoot', ['--output-root', OutputRoot]);
 const release = name => path.join(repo, 'assets/release', name);
 const source = fs.realpathSync(InstallSource);
 const observer = fs.realpathSync(Observer);
-requirePrivateDesktop(observer, path.join(out, 'environment.txt'));
+requirePrivateDesktop(observer);
 if (schedule) await buildMouseTools(out);
 const activeMouse = /^mouse\.drv=(.+)\r?$/im.exec(fs.readFileSync(path.join(source, 'SYSTEM.INI'), 'latin1'))?.[1]?.trim();
 assert(activeMouse, 'Missing installed Win95 mouse driver setting');

@@ -99,7 +99,9 @@ async function run(id, stage, bin, _, empty, frontend) {
             if (!Number(pid)) pid = await frontend();
             if (!Number(pid)) return false;
             snapshots++;
-            if (!(await io.screen(pid, {optional: true})).includes('XP-QBASIC-EXEC-OK')) return false;
+            // SYSTEM can still consume a key after PRINT. Wait for COMMAND's PAUSE.
+            const screen = await io.screen(pid, {optional: true});
+            if (!/XP-QBASIC-EXEC-OK[\s\S]*Press any key to continue/i.test(screen)) return false;
             await io.send(pid, '\r');
             return true;
         }, 30000));
@@ -125,7 +127,7 @@ async function run(id, stage, bin, _, empty, frontend) {
 }
 
 await withEvidence('dos-' + journey, input.RunRoot, async out => {
-    requirePrivateDesktop(observer, path.join(out, 'desktop.txt'));
+    requirePrivateDesktop(observer);
     const system = fs.realpathSync(input.System32Root);
     const root = /^system32$/i.test(path.basename(system)) ? path.dirname(system) : system;
     await withPhysicalRuntimeStage(root, observer, async (...stage) => {
