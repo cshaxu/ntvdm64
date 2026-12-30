@@ -28,6 +28,7 @@ target_compile_definitions(mvdm-host-dos-service-test PRIVATE _CRT_SECURE_NO_WAR
 target_compile_options(mvdm-host-dos-service-test PRIVATE /W4 /WX /Gy)
 target_link_options(mvdm-host-dos-service-test PRIVATE /OPT:REF)
 target_compile_features(mvdm-host-dos-service-test PRIVATE c_std_11)
+add_custom_target(mvdm-host-dos-tests DEPENDS mvdm-host-dos-service-test)
 foreach(scenario IN ITEMS environment-pages environment-replay handle-pages)
   add_test(NAME mvdm-host.dos.${scenario} COMMAND mvdm-host-dos-service-test ${scenario})
 endforeach()

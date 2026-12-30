@@ -46,6 +46,9 @@ function(fixture_objects name)
     "${NTVDM_REPO}/src" "${NTVDM_REPO}/src/compat/xp-abi" "${NTVDM_REPO}/src/ntvdm-exe/softpc")
 endfunction()
 
+add_executable(ctest-batch EXCLUDE_FROM_ALL "${NTVDM_REPO}/test/support/unit/ctest_batch.c")
+target_compile_options(ctest-batch PRIVATE /W4 /WX)
+
 function(fixture name link_mode)
   # Named OBJECT inputs keep their exact position in the custom link line.
   set(sources)
@@ -87,6 +90,22 @@ function(fixture name link_mode)
     BYPRODUCTS "${CMAKE_BINARY_DIR}/${name}.exe.map" ${${name}_link_byproducts}
     COMMAND_EXPAND_LISTS VERBATIM)
   add_custom_target(${name} DEPENDS "${CMAKE_BINARY_DIR}/${name}.exe")
+
+  # Only audited fixtures request modules. Use their ordered objects,
+  # libraries and map, without linking the EXE as well.
+  set(entry void)
+  if(name MATCHES "^wow-(dde|provider-contracts|dib-contracts|file-contracts|boundary-clipboard)$")
+    set(entry main)
+  endif()
+  set(output "ctest-${name}.dll")
+  string(REPLACE "${name}.exe" "${output}" link "${link}")
+  string(REPLACE "${name}.exe" "${output}" tail "${tail}")
+  add_custom_command(OUTPUT "${CMAKE_BINARY_DIR}/${output}"
+    COMMAND ${link} ${objects} ${tail} /DLL "/EXPORT:ctest_${entry}=main"
+    DEPENDS ${name}_objects ${objects}
+    BYPRODUCTS "${CMAKE_BINARY_DIR}/${output}.map"
+    COMMAND_EXPAND_LISTS VERBATIM)
+  add_custom_target(unit-${name} DEPENDS ctest-batch "${CMAKE_BINARY_DIR}/${output}")
 endfunction()
 fixture(lib-win32-test-process-image-application-search CL test/lib-win32/process-image/application_search_test.c
   src/lib-win32/process-image/application_search.c src/lib-win32/process-image/application.c)

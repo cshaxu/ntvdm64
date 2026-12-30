@@ -1,3 +1,4 @@
+import { runModuleBatch } from './module-batch.mjs';
 import { checkedPath } from '../output-path.mjs';
 import { serviceScenarioGroups, serviceFixtureCases } from './ntsrv-cases.mjs';
 import { fixtureSelected, hostFixture, planCases, runCaseLanes } from './case-plan.mjs';
@@ -1263,6 +1264,34 @@ if (spc486) {
         })]
     };
 }
+// Private, zero-argument fixtures with no process-wide state or exit contract.
+// Keep a single owner level and architecture per lease, in declaration order.
+const moduleSuites = new Set([
+    'original-mouse-units', 'physical-mapping-units', 'keyboard-contracts',
+    'console-snapshot-test', 'ntvwm-carrier-order', 'console-input-batch',
+    'vdm-control-unit', 'host-cpu-endian-default', 'timer-service-order',
+    'dos-find-layout-unit', 'standalone-cleanup', 'wow-callback-frame-abi',
+    'softpc-firmware-resource-fixture', 'guest-memory'
+]);
+
+function hostBatches(jobs) {
+    const batches = [], open = new Map();
+    for (const job of jobs) {
+        const {profile,arch} = job;
+        const rank = Math.min(...profile.cases.map(item => unitLayer(component(profile,item))));
+        const key = arch + ':' + rank;
+        let batch = profile.modules && open.get(key);
+        if (!batch || batch.count + profile.cases.length > 10) {
+            batch = {rank, count:0, members:[], resource:profile.batch ?? job.name};
+            batches.push(batch);
+            if (profile.modules) open.set(key,batch);
+        }
+        batch.members.push(job);
+        batch.count += profile.batch ? 1 : profile.cases.length;
+    }
+    return batches;
+}
+
 const family = ['redirector-lifecycle', 'command-redirection', 'redirector-guest-copy', 'redirector-providers'];
 const component = (profile, item) => item.unitComponent ?? profile.unitComponent ?? profile.integrationComponent;
 const productGraph = (profile, arch) => profile.productGraph?.[arch] ?? (profile.worker ? 'worker' : undefined);
@@ -1329,7 +1358,7 @@ async function runSuite({name, profile, arch, separate, frozen, group}, root, Wo
     }
     for (const item of profile.batch ?? profile.executions?.(profile.cases) ?? profile.cases) {
         const label = item.name ?? item.image;
-        const origin = path.resolve(repo, cache, item.image + '.exe');
+        const origin = path.resolve(repo, cache, profile.modules ? 'ctest-' + item.image + '.dll' : item.image + '.exe');
         if (timings.unit) assert(!item.copy && !item.localTemp && !item.shortCwd, 'Unit workspace: ' + name);
         const image = item.copy ? path.join(out, path.basename(origin)) : origin;
         if (item.copy && !shared.has(label)) {
@@ -1353,7 +1382,10 @@ async function runSuite({name, profile, arch, separate, frozen, group}, root, Wo
             args = item.args?.(work, image) ?? [];
             const pending = timings.pending;
             if (pending) Object.assign(pending, {name, arch, image, args, work, capture, frozen, after});
-            result = await runOwned(image, args, { cwd: work, stdout, stderr, capture,
+            if (profile.modules) {
+                result = timings.results.get(item);
+                Object.assign(capture, {stdout:result.stdout, stderr:''});
+            } else result = await runOwned(image, args, { cwd: work, stdout, stderr, capture,
                 onSpawn: pending && (pid => { pending.pid = pid; }),
                 timeout: item.timeout ?? profile.timeout ?? 10000,
                 env: item.localTemp ? {...env, TEMP: out, TMP: out} : env });
@@ -1362,7 +1394,7 @@ async function runSuite({name, profile, arch, separate, frozen, group}, root, Wo
         }
         const timing = { suite: name, case: label, architecture: arch, component: component(profile, item),
             ...contract(item, args),
-            pid: result.pid, elapsedMs: duration(begin), exit: result.exit, expectedExit: item.exit ?? 0, passed: false };
+            pid: result.pid, elapsedMs: result.elapsedMs ?? duration(begin), exit: result.exit, expectedExit: item.exit ?? 0, passed: false };
         timings.cases.push(timing);
         const output = capture?.stdout ?? fs.readFileSync(stdout, 'utf8');
         const error = capture?.stderr ?? fs.readFileSync(stderr, 'utf8');
@@ -1432,7 +1464,9 @@ export function prepareHost({ Suite, OutputRoot, Architecture, BuildRoot, Worker
             (!plan || plan[name].includes(item.name ?? item.image))) : entireProfile.cases;
         if (managed && !cases.length) return [];
         const profile = {...entireProfile, cases};
-        const targets = integration && profile.integrationTarget ? [profile.integrationTarget]
+        profile.modules = unit && memory && moduleSuites.has(name);
+        const targets = profile.modules ? cases.map(item => 'unit-' + item.image)
+            : integration && profile.integrationTarget ? [profile.integrationTarget]
             : cases.length === entireProfile.cases.length ? [profile.target ?? name]
             : cases.map(item => item.image + (plan || profile.worker ? '.exe' : ''));
         const arches = plan ? ['x86'] : Architecture ? [Architecture] : profile.arches ?? ['x86'];
@@ -1499,22 +1533,40 @@ export function prepareHost({ Suite, OutputRoot, Architecture, BuildRoot, Worker
                 return (profile.executions?.(profile.cases) ?? profile.cases).map(item =>
                     ({...run, profile: {...profile, batch: [item]}}));
             });
-            // Other suites retain the same resource for both architectures.
-            await runCaseLanes(jobs, run => schedule && (run.profile.batch ?? run.name), timings.cases, async (run, cases, i) => {
-                const root = jobs.length > 1 ? path.join(destination, run.name) : destination;
-                if (!unit && root !== destination && !fs.existsSync(root)) fs.mkdirSync(root);
-                const pending = memory ? rows[i] = {} : undefined;
-                rows[i] = await runSuite(run, root, WorkerBuild, {
-                    builds: timings.builds, cases, shared: timings.shared, unit, built, env, pending, cwd: cwd ?? destination
-                });
-            }, schedule, ({profile}) => unitPriority(
-                Math.min(...profile.cases.map(item => unitLayer(component(profile, item)))),
-                profile.batch ? 1 : profile.cases.length));
+            const collected = jobs.map(() => []);
+            const position = new Map(jobs.map((job,index) => [job,index]));
+            let saved = 0;
+            await runCaseLanes(hostBatches(jobs), batch => schedule && batch.resource, [], async ({members}) => {
+                let results;
+                if (members[0].profile.modules) {
+                    const dir = path.join(repo, 'build/.ninja/fixtures-' + members[0].arch);
+                    const items = members.flatMap(run => run.profile.cases);
+                    const commands = items.map(item => {
+                        assert(!item.args && !item.exit && !item.map && !item.localTemp && !item.copy);
+                        return {name:item.image, module:'ctest-' + item.image + '.dll',
+                            command:[path.join(dir,item.image + '.exe')]};
+                    });
+                    const output = await runModuleBatch(dir, commands, {env,cwd,timeout:10000});
+                    results = new Map(items.map((item,index) => [item,output[index]]));
+                    saved += items.length - 1;
+                }
+                for (const run of members) {
+                    const i = position.get(run);
+                    const root = jobs.length > 1 ? path.join(destination, run.name) : destination;
+                    if (!unit && root !== destination && !fs.existsSync(root)) fs.mkdirSync(root);
+                    const pending = memory ? rows[i] = {} : undefined;
+                    rows[i] = await runSuite(run, root, WorkerBuild, {
+                        builds: timings.builds, cases:collected[i], shared:timings.shared,
+                        unit, built, env, pending, results, cwd:cwd ?? destination
+                    });
+                }
+            }, schedule, batch => unitPriority(batch.rank, batch.count));
+            timings.cases.push(...collected.flat());
             for (const { group } of selections) {
                 if (group) checkFrozen(Array.from(group.identities, ([path, sha256]) => ({path, sha256})));
             }
             if (unit) checkFrozen(runnerInputs);
-            timings.processes = rows.reduce((sum, row) => sum + row.runs.length, 0);
+            timings.processes = rows.reduce((sum, row) => sum + row.runs.length, 0) - saved;
             if (managed) planCases(timings.selectedCases.filter(row => !timings.shared?.includes(row)))(timings.cases);
         } finally {
             if (managed && !integration) timings.evidence = rows;

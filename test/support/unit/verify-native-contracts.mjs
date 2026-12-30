@@ -1,3 +1,4 @@
+import { runModuleBatch } from './module-batch.mjs';
 import { checkedPath } from '../output-path.mjs';
 import { verifyHostManifest } from '../pe-image.mjs';
 import { assertWowReplyPayload } from '../wow-reply-payload.mjs';
@@ -479,7 +480,7 @@ const profiles = {
             { image: 'wow-boundary-descriptor', name: 'descriptor', marker: /PASS valid=26 negative=15 guest_free=3/ },
             { image: 'wow-boundary-clipboard', name: 'clipboard', args: ['--expect-fixed'],
                 marker: /cases=30 strict=1 failures=0/ },
-            { image: 'wow-boundary-keyboard', name: 'keyboard', args: ['--controlled'], marker: /cases=7 failures=0/ }
+            { image: 'wow-boundary-keyboard', name: 'keyboard', marker: /cases=7 failures=0/ }
         ],
         frozenInputs: ['src/compat/wow/wow_clipboard_window.c', 'src/mvdm-host/wow32/wuclip.c', 'src/mvdm-host/wow32/wkbman.c'],
         generatedInputs: ['selected-set-clipboard.inc', 'selected-keyboard.inc'],
@@ -905,17 +906,33 @@ async function runProfile(name, profile, destination, frozen, timings, ObjectPat
             if (item.check) faults.push(item.check.name);
             return {input: [item.image, ...args].join(' '), fault: faults.join(' | ')};
         }
-        // Only batch fixtures with an explicit reset and per-case receipts.
+        const {batch} = timings;
+        if (batch && !batch.results.has(arch)) {
+            const runner = path.join(cache, 'ctest-batch.exe');
+            if (arch === 'x86') verifyHostManifest(fs.readFileSync(runner), runner);
+            const before = snapshot([...batch.generated].map(file => path.join(cache, file)));
+            const items = batch.items.map(item => ({
+                name: item.image, module: 'ctest-' + item.image + '.dll',
+                command: [path.join(cache, item.image + '.exe'), ...(item.args ?? [])]
+            }));
+            const results = await runModuleBatch(cache, items, {
+                cwd: profile.inOutput ? timings.cwd : repo, env: timings.env, timeout: batch.timeout
+            });
+            for (const [file, hash] of Object.entries(before))
+                assert.equal(hashFile(file), hash, 'Fixture input changed: ' + file);
+            batch.results.set(arch, new Map(items.map((item, index) => [item.name, results[index]])));
+            ++timings.processes;
+        }
         for (const verify of profile.executions?.(profile.cases) ?? profile.cases) {
             const label = dual ? arch : verify.name ?? verify.image;
             const stdout = path.join(out, label + '.txt');
             const stderr = profile.inOutput || verify.markerOnStderr ? path.join(out, label + '.err') : undefined;
-            const builtImage = path.join(cache, verify.image + '.exe');
+            const builtImage = path.join(cache, batch ? 'ctest-' + verify.image + '.dll' : verify.image + '.exe');
             const image = !timings.unit && verify.copyAs ? path.join(out, verify.copyAs) : builtImage;
             if (image !== builtImage) fs.copyFileSync(builtImage, image, fs.constants.COPYFILE_EXCL);
             if (!profile.matrix || !Object.hasOwn(frozenGenerated, image)) {
                 const bytes = (arch === 'x86' || verify.requireX86 || profile.evidence) && fs.readFileSync(image);
-                if (arch === 'x86') verifyHostManifest(bytes, image);
+                if (arch === 'x86' && !batch) verifyHostManifest(bytes, image);
                 if (verify.requireX86) {
                     assert.equal(bytes.readUInt16LE(bytes.readUInt32LE(60) + 4), 0x14c, 'Expected a Win32 x86 fixture');
                 }
@@ -932,7 +949,7 @@ async function runProfile(name, profile, destination, frozen, timings, ObjectPat
             const capture = timings.evidence ? {} : undefined;
             if (profile.evidence && capture) record(path.join(out, label + '.streams'), capture);
             if (timings.memory) timings.evidence.pending = {image, args, arch, capture};
-            const result = await runOwned(image, args, {
+            const result = batch ? batch.results.get(arch).get(verify.image) : await runOwned(image, args, {
                 onSpawn: timings.memory && (pid => { timings.evidence.pending.pid = pid; }),
                 cwd: profile.inOutput ? (workspace ? out : timings.cwd) : repo,
                 env: verify.env ?? profile.environment?.(out, verify) ?? timings.env,
@@ -940,11 +957,12 @@ async function runProfile(name, profile, destination, frozen, timings, ObjectPat
                 timeout: verify.timeout ?? profile.timeout
             });
             const expectedExit = verify.expectedExit ?? 0;
-            ++timings.processes;
+            if (batch) Object.assign(capture, {stdout: result.stdout, stderr: ''});
+            else ++timings.processes;
             const receipt = { profile: name, case: verify.name ?? verify.image, architecture: arch,
                 ...contract(verify, args),
                 component: verify.component ?? profile.component,
-                pid: result.pid, elapsedMs: duration(start), exit: result.exit, expectedExit, passed: false };
+                pid: result.pid, elapsedMs: batch ? result.elapsedMs : duration(start), exit: result.exit, expectedExit, passed: false };
             timings.cases.push(receipt);
             if (profile.evidence) record(path.join(out, label + '.process.json'), { image, args, timeout: verify.timeout ?? profile.timeout, ...result });
             if (!timings.memory && (verify.recordExit || (profile.evidence && !timings.evidence))) fs.writeFileSync(path.join(out, label + '.exit'), String(result.exit) + '\n');
@@ -1007,6 +1025,16 @@ function userDeclarations(cache, out, evidence) {
     return { 'wow-user-capacity-overflow': /error C2118:/i };
 }
 
+// Isolated, synchronous fixture entry points only. Each DLL gets a fresh load.
+const moduleProfiles = new Set([
+    'wow-resource-calls', 'wow-cursor-resource-route', 'wow-gdi-alias', 'wow-accelerator',
+    'wow-controlled-boundaries', 'native-input-geometry', 'wow-output-contracts',
+    'wow-dib-contracts', 'wow-provider-contracts', 'wow-font-contracts', 'wow-metafile-host',
+    'wow-start-glass-forwarding', 'wow-file-contracts', 'common-native-hook-packet',
+    'worker-base-channel', 'common-codec-native-launch', 'wow-dde', 'wow-copydata-lifetime',
+    'wow-hard-error-decoder', 'wow-return-unwind', 'wow-parameter-map'
+]);
+
 const names = Object.keys(profiles);
 export function prepareNative({ Suite, OutputRoot, Architecture, Only, plan, memory = false, cwd, Object: ObjectPath }) {
     assert(!ObjectPath || Suite === 'wow-file-cache', '--object applies only to wow-file-cache');
@@ -1047,6 +1075,7 @@ export function prepareNative({ Suite, OutputRoot, Architecture, Only, plan, mem
                 .filter(item => !item.kind).map(item => item.profile + '/' + item.case).join(', '));
         timings.compileOnly = names.filter(name => !profiles[name].cases.length && includesOwner(profiles[name].component));
     }
+    const batches = new Map();
     const runs = new Map();
     const targets = [];
     const selectedCases = [];
@@ -1063,8 +1092,21 @@ export function prepareNative({ Suite, OutputRoot, Architecture, Only, plan, mem
         }
         if (Architecture) profile.architectures = [Architecture];
         if (only) profile.cases = profile.cases.filter(item => only.includes(item.name ?? item.image));
-        runs.set(name, {profile, frozen: prebuildInputs(profile)});
-        const buildTargets = managed && !integration && profile.cases.length < profiles[name].cases.length
+        const layer = profile.cases.length
+            ? Math.min(...profile.cases.map(item => unitLayer(item.component ?? profile.component)))
+            : unitLayer(profile.component);
+        let batch;
+        if (Suite === 'audited-units' && memory && moduleProfiles.has(name)) {
+            const key = [layer, !!profile.inOutput, ...(profile.architectures ?? ['x86'])].join(':');
+            if (!batches.has(key)) batches.set(key, {items: [], results: new Map(), generated: new Set()});
+            batch = batches.get(key);
+            for (const file of profile.generatedInputs ?? []) batch.generated.add(file);
+            batch.items.push(...(profile.executions?.(profile.cases) ?? profile.cases));
+            batch.timeout = Math.min(batch.timeout ?? 30000, profile.timeout ?? 30000);
+        }
+        runs.set(name, {profile, frozen: prebuildInputs(profile), layer, batch});
+        const buildTargets = batch ? [...new Set(profile.cases.map(item => 'unit-' + item.image))]
+            : managed && !integration && profile.cases.length < profiles[name].cases.length
             ? profile.cases.map(item => item.unitTarget ?? item.image)
             : profile.targets ?? [profile.target ?? name];
         for (const architecture of profile.architectures ?? ['x86']) {
@@ -1130,13 +1172,13 @@ export function prepareNative({ Suite, OutputRoot, Architecture, Only, plan, mem
             if (build && (!unit || buildTestInputs)) await build(targets, output, timings.builds);
             if (unit && buildTestInputs) return await verifyBuild();
             const names = managed ? [...runs.keys()] : selected;
-            const separate = name => schedule ? name : null;
+            const separate = name => schedule ? runs.get(name).batch ?? name : null;
             const env = managed && !integration ? {...process.env} : undefined;
             await runCaseLanes(names, separate, timings.cases, async (name, cases) => {
                 const destination = names.length > 1 ? path.join(output, name) : output;
                 if ((!managed || integration) && destination !== output) fs.mkdirSync(destination);
-                const {profile, frozen} = runs.get(name);
-                const local = {cases, memory, unit, cwd: cwd ?? output, processes: 0, shared: timings.shared, rejections: timings.rejections, env};
+                const {profile, frozen, batch} = runs.get(name);
+                const local = {batch, cases, memory, unit, cwd: cwd ?? output, processes: 0, shared: timings.shared, rejections: timings.rejections, env};
                 if (managed && !integration) {
                     timings.evidence ??= {};
                     local.evidence = timings.evidence[name] = {};
@@ -1144,10 +1186,7 @@ export function prepareNative({ Suite, OutputRoot, Architecture, Only, plan, mem
                 await runProfile(name, profile, destination, frozen, local, ObjectPath);
                 timings.processes += local.processes;
             }, schedule, name => {
-                const {profile} = runs.get(name);
-                const layer = profile.cases.length
-                    ? Math.min(...profile.cases.map(item => unitLayer(item.component ?? profile.component)))
-                    : unitLayer(profile.component);
+                const {profile, layer} = runs.get(name);
                 return unitPriority(layer, profile.cases.length);
             });
             if (managed && !integration) for (const [file, hash] of frozenInputs)

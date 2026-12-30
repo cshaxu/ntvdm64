@@ -138,3 +138,4 @@ foreach(profile IN ITEMS paths temp files provider)
 endforeach()
 
 include(command/path_tests.cmake)
+add_custom_target(compat-module-tests)

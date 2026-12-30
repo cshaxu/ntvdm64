@@ -1,0 +1,50 @@
+import path from 'node:path';
+import { runOwned } from '../fixture-process.mjs';
+import assert from 'node:assert/strict';
+
+// Each invocation receives the original command, including argv[0]. Only
+// private build outputs beside the runner may be selected as modules.
+export function moduleBatchArgs(cases) {
+    assert(cases.length, 'Empty module batch');
+    return cases.flatMap(({module, command, name}) => {
+        assert(/^ctest-[a-z0-9_-]+\.dll$/i.test(module), 'Invalid module: ' + name);
+        assert(command.length > 0 && command.length <= 64, 'Invalid argument count: ' + name);
+        return [module, String(command.length - 1), ...command];
+    });
+}
+
+// The caller also checks the process exit. A clean, premature process exit
+// cannot stand in for the final per-case receipt.
+export function moduleBatchReceipts(stdout, cases, onReceipt) {
+    const elapsed = [];
+    for (const line of stdout.split(/\r?\n/)) {
+        if (!line.startsWith('CTEST_RESULT ')) continue;
+        const index = elapsed.length, item = cases[index];
+        const match = /^CTEST_RESULT (\d+) (-?\d+) (\d+)$/.exec(line);
+        assert(item && match && Number(match[1]) === index, 'Invalid module receipt at ' + (item?.name ?? index));
+        assert.equal(Number(match[2]), 0, item.name + ' exited ' + match[2]);
+        const ms = Number(match[3]);
+        assert(Number.isSafeInteger(ms), 'Invalid duration: ' + item.name);
+        elapsed.push(ms);
+        onReceipt?.(index, ms);
+    }
+    assert.equal(elapsed.length, cases.length, 'Missing module receipt: ' + cases[elapsed.length]?.name);
+    return elapsed;
+}
+
+export function moduleOutputs(stdout, cases) {
+    const times = moduleBatchReceipts(stdout, cases);
+    const parts = stdout.split(/^CTEST_RESULT .+\r?\n/m);
+    assert.equal(parts.length, cases.length + 1);
+    assert.equal(parts.pop(), '');
+    return parts.map((text, i) => ({stdout:text, elapsedMs:times[i]}));
+}
+
+export async function runModuleBatch(directory, cases, options) {
+    const capture = {};
+    const {exit,pid} = await runOwned(path.join(directory,'ctest-batch.exe'),
+        moduleBatchArgs(cases), {...options, capture});
+    assert.equal(exit, 0, cases.map(c => c.name).join(' ') + '\n' + capture.stdout + capture.stderr);
+    assert.equal(capture.stderr, '', capture.stderr);
+    return moduleOutputs(capture.stdout, cases).map(row => ({...row,pid,exit}));
+}

@@ -64,8 +64,8 @@ add_subdirectory(test/ntmon-exe ntmon-tests EXCLUDE_FROM_ALL)
 add_subdirectory(test/run16-exe run16-tests EXCLUDE_FROM_ALL)
 include(test/support/unit/ctest-batch.cmake)
 set(unit_inputs lib-win32-unit-test-binaries shared-lib-tests shared-kvm-tests mvdm-host-ccpu386-bios-width-test
-  mvdm-host-dos-service-test
-  compat-worker-termination-test compat-vm-provider-test
+  mvdm-host-dos-tests
+  compat-module-tests compat-worker-termination-test compat-vm-provider-test
   compat-vm-notification-test ntvdm-vm-executor-test mvdm-vm-execute-test
   compat-vm-ingress-test compat-vm-wake-test guest-fs-instances-test
   mvdm-command-capture-test compat-command-path-contracts compat-vm-text-test ntvwm-native-text-test

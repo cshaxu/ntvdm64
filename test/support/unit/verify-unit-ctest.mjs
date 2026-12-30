@@ -1,5 +1,6 @@
 import { ctestPlan, prepareCTestDirectories, reconcileCTest, reuseSourceProof, shareSourceChecks,
     sourceProofInputs, sourceTrees } from './ctest-plan.mjs';
+import { moduleBatchArgs, moduleBatchReceipts } from './module-batch.mjs';
 import { loadProof, buildProofKey, saveProof } from './proof.mjs';
 import { includesOwner, scope } from './layers.mjs';
 import assert from 'node:assert/strict';
@@ -143,7 +144,7 @@ async function execute({architecture, tree, tests, cache}, registrations, jobs, 
             else assert(!test.props.WORKING_DIRECTORY && !test.folders.length, 'L0 CTest requested scratch: ' + test.name);
         }
         const [file, ...args] = batch.length === 1 ? command : [path.join(cache, 'ctest-batch.exe'),
-            ...batch.flatMap(test => [test.module, String(test.command.length - 1), ...test.command])];
+            ...moduleBatchArgs(batch)];
         const cwd = props.WORKING_DIRECTORY ?? current;
         const env = {...process.env, CMAKE_GENERATOR: 'Ninja', TEMP: cwd, TMP: cwd, TMPDIR: cwd};
         for (const entry of props.ENVIRONMENT ?? []) {
@@ -160,13 +161,11 @@ async function execute({architecture, tree, tests, cache}, registrations, jobs, 
                 onSpawn: id => { pid = id; }});
             exit = result.exit;
             if (batch.length > 1) {
-                for (const match of capture.stdout.matchAll(/^CTEST_RESULT (\d+) (-?\d+) (\d+)$/gm)) {
-                    assert(index < rows.length && +match[1] === index, 'Invalid batch receipt');
-                    rows[index].elapsedMs = +match[3];
-                    assert.equal(+match[2], 0, rows[index].name);
-                    rows[index++].passed = true;
-                }
-                assert.equal(index, rows.length, 'Missing batch receipts');
+                moduleBatchReceipts(capture.stdout, batch, (i, ms) => {
+                    rows[i].elapsedMs = ms;
+                    rows[i].passed = true;
+                    index = i + 1;
+                });
             }
             assert.equal(exit, 0, 'CTest program failed');
             if (rows.length === 1) rows[0].passed = true;

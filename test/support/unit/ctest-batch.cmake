@@ -51,3 +51,24 @@ foreach(name IN LISTS cases)
     set_property(TEST "${name}" DIRECTORY "${dir}" PROPERTY NTVDM_UNIT_MODULE ON)
   endif()
 endforeach()
+
+# Each profile reopens a fresh module. Its private file state, provider
+# pointers and failure flags cannot leak to the next scenario.
+unit_module(mvdm-host-dos-tests mvdm-host-dos-service-test main)
+foreach(profile IN ITEMS environment-pages environment-replay handle-pages)
+  set_property(TEST mvdm-host.dos.${profile} DIRECTORY test/mvdm-host/dos PROPERTY NTVDM_UNIT_MODULE ON)
+endforeach()
+
+foreach(role IN ITEMS file.identity pipe.pipe_pair pipe.pipe_transfer process-launch.attributes
+    process-observation.console_members process-observation.observation_failure rpc.local_binding rpc.peer thread.thread)
+  string(REGEX REPLACE "[._]" "-" stem "${role}")
+  unit_module(lib-win32-unit-test-binaries lib-win32-test-${stem} void)
+  set_property(TEST lib-win32.${role} DIRECTORY test/lib-win32 PROPERTY NTVDM_UNIT_MODULE ON)
+endforeach()
+
+foreach(role IN ITEMS worker.termination worker.debug_registers vm.provider vm.text vm.ingress vm.wake vm.notification
+    console.video_buffer console.text_video_binding console.relative_mouse_bridge)
+  string(REGEX REPLACE "[._]" "-" stem "${role}")
+  unit_module(compat-module-tests compat-${stem}-test void)
+  set_property(TEST compat.${role} DIRECTORY test/compat PROPERTY NTVDM_UNIT_MODULE ON)
+endforeach()
