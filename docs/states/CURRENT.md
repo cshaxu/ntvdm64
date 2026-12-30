@@ -2,32 +2,14 @@
 
 ## Current Work
 
-**Active: M0 T519 S19** L1 workflow cost, Ordinary Mode.
+**No active M/T/S packet.** T519 S19 is closed.
+T519 remains open. S17 remains paused.
 
-## Active Packet
+## S19 Closure Record
 
-| Field | Value |
-| --- | --- |
-| Identifier Mode | Numeric T519 S19 P4, Ordinary |
-| Candidate Proposal | [Suites](../proposals/proposal-integration-suites-001.md) |
-| Original Owner Request | [L1 audit](../etc/evidence/t519-s19.md) |
-| Admission And Approval | Owner closed S18 and admitted S19. S17 remains paused. |
-| Objective | Remove duplicate tool invocations, release idle capacity and preserve real DOS and native coverage. |
-| Non-goals | No host, mirror or public component changes. No L2–L5 runs. |
-| Reference Baseline | 51f529119a, full L0 and L1. |
-| Files And ABI Surface | Test registration, fixtures and timing. No product ABI change. |
-| Applicable Rules | Execution, architecture, coding, documentation and source policy. |
-| Verification | Four topological slots, isolated desktops, cold and hot L0 and L1. |
-| Expected Markers | Both L1 groups, full L0 checkpoint and tier budgets. |
-| Asset Needs | Current release and verified test inputs. |
-| Reporting Requirements | Charge setup and execution separately. Report physical checks and process counts. |
-| Stop Conditions | Loss of coverage, isolation or process ownership. |
-| Exit Criteria | L1 cold and hot within 10 s active, L0 within 10 s, reviewed evidence and clean pushed tree. |
-| Similar-Issue Sweep | Release, support, command utilities, interactive sessions and supervisor. |
-
-P1 verified with retained build caches. Cold/hot L1 7.255/7.235 s and
-L0 7.537/7.617 s. First creation of seven infrastructure proofs cost
-11.752 s active for L1 and exceeded the budget. See the linked evidence.
+[P5 joint qualification](../etc/evidence/t519-s19.md). Cold and hot L1
+9.997 and 7.470 s. All seven infrastructure checks ran then hit.
+L0 8.463 and 9.306 s. Cold margin 3 ms.
 
 ## S18 Closure Record
 

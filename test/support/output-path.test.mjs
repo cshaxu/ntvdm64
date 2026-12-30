@@ -123,6 +123,7 @@ test('setup and scratch reclaim a killed owner', async () => {
     const task = scratchDirectory('owner-check');
     const setup = new URL('../integration/prepare-guest-probe-copy.mjs', import.meta.url);
     const paths = new URL('./output-path.mjs', import.meta.url);
+    const marker = path.join(shortScratch, 'Owner' + process.pid);
     // One abrupt exit releases both reservations and the incomplete receipts.
     const child = spawn(process.execPath, ['--input-type=module', '-e', `
         import {freshGuestProbePath,createGuestInstall} from '${setup}';
@@ -140,11 +141,15 @@ test('setup and scratch reclaim a killed owner', async () => {
         assert.throws(()=>lease.save({id:'partial'}),/interrupt/);
         process.on('message',()=>{});
         process.send({setupDir,dir});
-    `, task], { windowsHide: true, stdio: ['ignore', 'ignore', 'inherit', 'ipc'] });
+    `, task, path.join(marker, 'in-use.exe')], { windowsHide: true, stdio: ['ignore', 'ignore', 'inherit', 'ipc'] });
     const exit = once(child, 'exit');
     let second, recovered;
     try {
         const [{setupDir,dir}] = await Promise.race([once(child, 'message'), exit.then(() => { throw Error('Early owner exit'); })]);
+        const users = execFileSync(path.join(process.env.SystemRoot, 'System32/cscript.exe'),
+            ['//NoLogo', path.join(repo, 'test/integration/observation/find-guest-copy-users.js'),
+                marker.toUpperCase(), String(process.pid), String(process.ppid)], capturedTool);
+        assert(String(users).includes('PID=' + child.pid + ' '));
         second = freshGuestProbePath('203');
         assert.notEqual(second, setupDir);
         assert.notEqual(scratchDirectory('work', task), dir);

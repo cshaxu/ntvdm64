@@ -68,6 +68,10 @@ tile:
 
 ; One 8-bit Sound Blaster DMA transfer at 10 kHz. Use a 16 KiB aligned
 ; buffer inside the COM allocation so no transfer crosses a DMA bank.
+; Two 360 ms notes, still crossing a 4 KiB page. The observer requires
+; two consecutive 100 ms windows per frequency and the game waits for IRQ5.
+samples_per_note equ 3600
+dma_limit equ 2*samples_per_note-1
 sound:
     mov ax, ds
     add ax, 7ffh
@@ -75,10 +79,10 @@ sound:
     mov es, ax
     xor di, di
     mov bx, 10
-    mov dx, 250
+    mov dx, samples_per_note/20
     call pulse
     mov bx, 5
-    mov dx, 500
+    mov dx, samples_per_note/10
     call pulse
     mov ax, 350dh
     int 21h
@@ -122,7 +126,7 @@ sound:
     out 2, al
     shr eax, 16
     out 83h, al
-    mov ax, 9999
+    mov ax, dma_limit
     out 3, al
     mov al, ah
     out 3, al
@@ -179,5 +183,5 @@ irq:
 old dd 0
 complete db 0
 playback db 0d1h,40h,156,14h
-         dw 9999
+         dw dma_limit
 end_cmd:

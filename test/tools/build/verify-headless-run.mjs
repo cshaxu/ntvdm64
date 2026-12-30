@@ -72,13 +72,17 @@ async function checkSupervisor(out, headlessRun) {
         if (scenario === 'direct') argv.push(...argumentList);
         // The deadline is the injected fault. The witness and teardown
         // deadlines remain independent and the descendant sleeps for 30 s.
-        const deadline = scenario === 'timeout' ? 1000 : 10000;
+        const deadline = scenario === 'timeout' ? 600 : 10000;
         const started = performance.now();
         const child = start(argv, deadline, scenario === 'direct' ? input : undefined);
         let pid;
         try {
-            await until(() => fs.existsSync(witness) && fs.statSync(witness).size > 0);
+            // Only the forced kill needs a live signal. Normal exit and
+            // timeout both leave the PID receipt available after close.
+            if (scenario === 'forced') await until(() => fs.existsSync(witness) && fs.statSync(witness).size > 0);
+            else await child.done;
             pid = Number(fs.readFileSync(witness, 'utf8'));
+            assert(Number.isSafeInteger(pid) && pid > 0);
             if (scenario === 'forced') {
                 assert(alive(pid), 'Descendant did not start before supervisor termination');
                 assert(child.processHandle.kill());

@@ -24,9 +24,10 @@ function(ntvdm_source_projection output source start end preamble line_directive
   endif()
   if(line_directive)
     string(SUBSTRING "${text}" 0 ${begin} prefix)
-    string(REGEX MATCHALL "\n" newlines "${prefix}")
-    list(LENGTH newlines line)
-    math(EXPR line "${line}+1")
+    # Both FIND and LENGTH count bytes. Avoid a list entry per source line.
+    string(REPLACE "\n" "" compact "${prefix}")
+    string(LENGTH "${compact}" bytes)
+    math(EXPR line "${begin}-${bytes}+1")
     string(APPEND preamble "#line ${line} \"${source}\"\n")
   endif()
   string(SUBSTRING "${text}" ${begin} ${length} body)

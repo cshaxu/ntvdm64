@@ -8,8 +8,14 @@ var descendants = !commandSearch && /^[1-9][0-9]*$/.test(args.Item(0)) && args.I
 var includeCommand = commandSearch || (args.length === 3 && args.Item(2) === "--command-line");
 var imageMode = !commandSearch && (args.length === 2 || includeCommand);
 var prefix = args.Item(0).toLowerCase() + "\\";
-var processes = new Enumerator(GetObject("winmgmts:root\\cimv2").ExecQuery(
-    "SELECT ProcessId, ParentProcessId, ExecutablePath, CommandLine FROM Win32_Process"));
+// Restrict cross-process marshaling for literal guest paths only. Keep the
+// exact checks below, and use full enumeration for WQL pattern characters.
+var query = "SELECT ProcessId, ParentProcessId, ExecutablePath, CommandLine FROM Win32_Process";
+if (!descendants && !imageMode && !commandSearch && /^[a-z]:[a-z0-9.\\-]+$/.test(prefix)) {
+    var literal = prefix.split("\\").join("\\\\");
+    query += " WHERE ExecutablePath LIKE '" + literal + "%' OR CommandLine LIKE '%" + literal + "%'";
+}
+var processes = new Enumerator(GetObject("winmgmts:root\\cimv2").ExecQuery(query));
 if (descendants) {
     var root = Number(args.Item(0));
     var commandImage = args.length === 3 ? args.Item(2).toLowerCase() : "";
