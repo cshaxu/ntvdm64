@@ -230,6 +230,7 @@ test/mvdm-host/softpc-new/host/src/relative_mouse_adapter_test.c,c_sas_hw_at,src
 test/mvdm-host/softpc-new/host/src/relative_mouse_adapter_test.c,host_ica_lock host_ica_unlock,src/mvdm-host/softpc.new/base/system/cmosnt.c,XP declaration or double
 test/mvdm-host/softpc-new/host/src/relative_mouse_adapter_test.c,mm_handle,src/mvdm-host/softpc.new/base/inc/mouse_io.h,XP declaration or double
 test/mvdm-host/softpc-new/host/src/serial_baud_test.c,EHS_UNSUPPORTED_BAUD ERR_CONT FastCommSetBaudRate HOST_COM_BAUD always_trace1 current host_error,serial_baud_arm.inc,included source binding
+test/mvdm-host/softpc-new/host/src/softpc_delay_heartbeat_fixture.c,NtWaitForSingleObject,Microsoft SDK,Heartbeat wait test double
 test/mvdm-host/softpc-new/host/src/softpc_delay_heartbeat_fixture.c,DelayHeartBeat DemHeartBeat hHBResumeEvent hHBSuspendEvent,src/mvdm-host/softpc.new/host/src/nt_timer.c,XP declaration or double
 test/mvdm-host/softpc-new/host/src/softpc_delay_heartbeat_fixture.c,DisplayErrorTerm,src/mvdm-host/softpc.new/host/inc/nt_fulsc.h,XP declaration or double
 test/mvdm-host/softpc-new/host/src/softpc_delay_heartbeat_fixture.c,GetScaleEvent,src/mvdm-host/softpc.new/host/inc/nt_event.h,XP declaration or double

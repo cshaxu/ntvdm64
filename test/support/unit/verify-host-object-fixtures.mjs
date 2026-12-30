@@ -1281,7 +1281,16 @@ export function prepareHost({plan, cwd}) {
     const targets = selections.flatMap(({targets, profile, arch}) =>
         targets.map(target => ({architecture: arch, graph: productGraph(profile, arch) ?? 'fixtures', target})));
     if (selections.some(row => row.name === 'system-classifier')) verifyClassifierMedia();
-    return {targets, timings, execute};
+    return {targets, timings, verifyBuild, execute};
+
+    function verifyBuild() {
+        // Reject host environment dependencies even when a write restores the old value.
+        if (timings.selectedCases.some(row => row.workerImage === 'guest-environment-test')) {
+            const roots = new CoffObject(path.join(repo, worker, 'obj/compat/roots.obj'));
+            for (const {name} of roots.symbols.values())
+                assert.doesNotMatch(name, /(?:Get|Set)Environment(?:Variable|Strings)[AW]|(?:get|put)env/i);
+        }
+    }
 
     async function execute(schedule) {
         try {

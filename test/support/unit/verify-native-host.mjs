@@ -76,8 +76,10 @@ async function execute() {
 let passed = false;
 try {
     await build();
-    if (buildTestInputs) await native.verifyBuild();
-    else await execute();
+    if (buildTestInputs) {
+        await native.verifyBuild();
+        host.verifyBuild();
+    } else await execute();
     passed = true;
 } finally {
     if (Suite === 'audited-units' && process.connected) process.disconnect();

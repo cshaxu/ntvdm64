@@ -1,18 +1,15 @@
 #include <windows.h>
+#define NtWaitForSingleObject mvdm_host_host_test_sdk_wait_for_single_object
 #include <winternl.h>
+#undef NtWaitForSingleObject
 
 #include "compat/include/thread_start_compat.h"
-
-/* The original source TU intentionally sees CreateThread through the cdecl
- * bridge.  This fixture itself needs the native WINAPI entry to drive its
- * own worker, so keep that test harness call outside the source-shaped macro. */
-#undef CreateThread
 
 extern NTSTATUS DelayHeartBeat(LONG delay);
 extern HANDLE hHBResumeEvent;
 extern HANDLE hHBSuspendEvent;
 
-static LONG mvdm_host_host_test_worker_delay = 50000000;
+
 
 /* These are outbound forms in other original heartbeat functions in the
  * explicitly linked translation unit.  The DelayHeartBeat test asserts none
@@ -73,35 +70,29 @@ UCHAR WNTPifBgPr;
  * a test failure because no backing guest-memory route is being claimed. */
 unsigned char *Start_of_M_area = NULL;
 
-static DWORD WINAPI mvdm_host_host_test_delay_worker(LPVOID parameter)
+/* Link the unchanged timer object to a deterministic two-step wait. */
+static unsigned mvdm_host_host_test_step;
+static NTSTATUS mvdm_host_host_test_suspend_result;
+NTSTATUS NTAPI NtWaitForSingleObject(HANDLE event, BOOLEAN alertable, PLARGE_INTEGER timeout)
 {
-    (void)parameter;
-    return (DWORD)DelayHeartBeat(mvdm_host_host_test_worker_delay);
+    if (!alertable) ExitProcess(119);
+    if (++mvdm_host_host_test_step == 1) {
+        if (event != hHBSuspendEvent || !timeout || timeout->QuadPart != -500000000LL)
+            ExitProcess(120);
+        return mvdm_host_host_test_suspend_result;
+    }
+    if (mvdm_host_host_test_step != 2 || event != hHBResumeEvent || timeout) ExitProcess(121);
+    return STATUS_SUCCESS;
 }
 
 int main(void)
 {
-    HANDLE worker;
-    DWORD exit_code = 0u;
-
-    hHBResumeEvent = CreateEvent(NULL, FALSE, FALSE, NULL);
-    hHBSuspendEvent = CreateEvent(NULL, FALSE, FALSE, NULL);
-    if (hHBResumeEvent == NULL || hHBSuspendEvent == NULL) return 1;
-    worker = CreateThread(NULL, 0u, mvdm_host_host_test_delay_worker, NULL, 0u, NULL);
-    if (worker == NULL) return 2;
-    Sleep(25u);
-    if (WaitForSingleObject(worker, 0u) != WAIT_TIMEOUT) return 3;
-    if (!SetEvent(hHBSuspendEvent)) return 4;
-    Sleep(25u);
-    if (WaitForSingleObject(worker, 0u) != WAIT_TIMEOUT) return 5;
-    if (!SetEvent(hHBResumeEvent) ||
-        WaitForSingleObject(worker, 5000u) != WAIT_OBJECT_0 ||
-        !GetExitCodeThread(worker, &exit_code) ||
-        (NTSTATUS)exit_code != STATUS_SUCCESS) return 6;
-    CloseHandle(worker);
-    CloseHandle(hHBResumeEvent);
-    CloseHandle(hHBSuspendEvent);
-    hHBResumeEvent = NULL;
-    hHBSuspendEvent = NULL;
+    hHBSuspendEvent = &hHBSuspendEvent;
+    hHBResumeEvent = &hHBResumeEvent;
+    mvdm_host_host_test_suspend_result = STATUS_TIMEOUT;
+    if (DelayHeartBeat(50000000) != STATUS_TIMEOUT || mvdm_host_host_test_step != 1) return 1;
+    mvdm_host_host_test_step = 0;
+    mvdm_host_host_test_suspend_result = STATUS_SUCCESS;
+    if (DelayHeartBeat(50000000) != STATUS_SUCCESS || mvdm_host_host_test_step != 2) return 2;
     return 0;
 }
