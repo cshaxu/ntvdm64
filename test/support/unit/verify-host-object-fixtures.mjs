@@ -1271,7 +1271,9 @@ const moduleSuites = new Set([
     'console-snapshot-test', 'ntvwm-carrier-order', 'console-input-batch',
     'vdm-control-unit', 'host-cpu-endian-default', 'timer-service-order',
     'dos-find-layout-unit', 'standalone-cleanup', 'wow-callback-frame-abi',
-    'softpc-firmware-resource-fixture', 'guest-memory'
+    'softpc-firmware-resource-fixture', 'guest-memory', 'blocked-video-tick',
+    'vga-mode-contract', 'dpmi-buffer-state', 'redirector-guest-copy',
+    'xms-startup', 'xms-mapped', 'clipboard-epoch'
 ]);
 
 function hostBatches(jobs) {

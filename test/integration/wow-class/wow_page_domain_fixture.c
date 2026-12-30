@@ -498,7 +498,13 @@ static int run_fixture(void)
         c_sas_dw_at(teb + 0x50u) != 0u) goto done;
     stage = "clock-instruction";
     first_tick = c_sas_dw_at(SHARED_CLOCK_LINEAR);
-    Sleep(100u);
+    /* The mapped clock ticks every 16 ms. Keep the full failure budget
+     * but continue as soon as the guest actually observes the update. */
+    {
+        DWORD started = GetTickCount();
+        while (c_sas_dw_at(SHARED_CLOCK_LINEAR) == first_tick &&
+               GetTickCount() - started < 100u) Sleep(1);
+    }
     stage = "clock-update";
     if (!xtrn2phy(SHARED_CLOCK_LINEAR, PG_U | PG_R, &second_physical) ||
         second_physical != first_physical ||

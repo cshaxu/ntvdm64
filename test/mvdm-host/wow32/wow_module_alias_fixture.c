@@ -21,13 +21,10 @@ static int mvdm_host_wow32_test_exercise_alias_reuse_and_retirement(void)
 {
     HANDLE gate = NULL;
     HANDLE threads[32] = {0};
-    HANDLE retired_gate = NULL;
-    HANDLE retired_thread = NULL;
     HTASK16 first_alias;
     HTASK16 overflow_alias;
-    HTASK16 retired_alias;
     DWORD overflow_tid = 0;
-    DWORD retired_tid = 0;
+    DWORD count = 0;
     UINT index;
     int result = 1;
 
@@ -42,7 +39,9 @@ static int mvdm_host_wow32_test_exercise_alias_reuse_and_retirement(void)
     for (index = 0; index != 32; ++index) {
         DWORD tid = 0;
         threads[index] = CreateThread(NULL, 0, mvdm_host_wow32_test_wait_for_gate, gate, 0, &tid);
-        if (!threads[index] || !AddHtaskAlias(tid)) goto done;
+        if (!threads[index]) goto done;
+        ++count;
+        if (!AddHtaskAlias(tid)) goto done;
         if (index == 31) overflow_tid = tid;
     }
     overflow_alias = FindHtaskAlias(overflow_tid);
@@ -54,35 +53,21 @@ static int mvdm_host_wow32_test_exercise_alias_reuse_and_retirement(void)
      * resolver compares PID and creation time, not thread signaled state.
      * Explicit removal withdraws the slot; later TID reuse is detected by
      * that same PID/creation-time comparison when the OS exposes it. */
-    retired_gate = CreateEventA(NULL, TRUE, FALSE, NULL);
-    if (!retired_gate) goto done;
-    retired_thread = CreateThread(NULL, 0, mvdm_host_wow32_test_wait_for_gate, retired_gate, 0,
-        &retired_tid);
-    if (!retired_thread) goto done;
-    retired_alias = AddHtaskAlias(retired_tid);
-    if (!retired_alias || GetHtaskAlias(retired_alias, NULL) != retired_tid)
-        goto done;
-    SetEvent(retired_gate);
-    if (WaitForSingleObject(retired_thread, 5000) != WAIT_OBJECT_0 ||
-        GetHtaskAlias(retired_alias, NULL) != retired_tid) goto done;
-    RemoveHtaskAlias(retired_alias);
-    if (GetHtaskAlias(retired_alias, NULL) != 0) goto done;
+    /* Retire the overflow owner. Its open handle pins the same identity
+     * across exit. Keep the other slots occupied until removal is checked. */
+    if (!SetEvent(gate) ||
+        WaitForMultipleObjects(count, threads, TRUE, 5000) != WAIT_OBJECT_0 ||
+        GetHtaskAlias(overflow_alias, NULL) != overflow_tid) goto done;
+    RemoveHtaskAlias(overflow_alias);
+    if (GetHtaskAlias(overflow_alias, NULL) != 0) goto done;
     result = 0;
 
 done:
-    if (retired_gate) SetEvent(retired_gate);
-    if (gate) SetEvent(gate);
-    if (retired_thread) {
-        WaitForSingleObject(retired_thread, 5000);
-        CloseHandle(retired_thread);
+    if (result && count) {
+        SetEvent(gate);
+        WaitForMultipleObjects(count, threads, TRUE, 5000);
     }
-    for (index = 0; index != ARRAYSIZE(threads); ++index) {
-        if (threads[index]) {
-            WaitForSingleObject(threads[index], 5000);
-            CloseHandle(threads[index]);
-        }
-    }
-    if (retired_gate) CloseHandle(retired_gate);
+    while (count) CloseHandle(threads[--count]);
     if (gate) CloseHandle(gate);
     return result;
 }

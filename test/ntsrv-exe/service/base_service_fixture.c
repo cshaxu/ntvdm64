@@ -1114,12 +1114,15 @@ done:
  * is seeded here; the separate RPC carrier fixture proves real peer admission. */
 int ntsrv_exe_test_frontend_chains(void)
 {
+    /* Children provide distinct process identities and never run guest code.
+     * Reconnect survivors to a fresh service. A terminated worker always
+     * receives a new identity before another scenario can observe it. */
+    PROCESS_INFORMATION children[6]={0};
     unsigned scenario;
     for(scenario=0;scenario<4;++scenario) {
         ntsrv_exe_base_service *service=ntsrv_exe_base_service_start();
         ntsrv_exe_base_connection *connections[7]={0};
         ntsrv_exe_base_worker_watch watches[4]={0};
-        PROCESS_INFORMATION children[6]={0};
         DWORD generations[7]={0};BOOL inserted[4]={0};
         common_frontend_key keys[3]={{0}};
         common_protocol_frontend_location location={0,1};
@@ -1132,8 +1135,11 @@ int ntsrv_exe_test_frontend_chains(void)
 #define NTSRV_EXE_TEST_CHAIN_CHECK(x) do {if(!(x)){fprintf(stderr,"FAIL frontend-chains scenario %u line %d error %lu\n",scenario,__LINE__,GetLastError());goto cleanup_chain;}}while(0)
         NTSRV_EXE_TEST_CHAIN_CHECK(service && GetModuleFileNameW(NULL,image,ARRAYSIZE(image)));
         for(i=0;i<6;++i) {
-            swprintf_s(command,ARRAYSIZE(command),L"\"%ls\" --reservation-child",image);
-            NTSRV_EXE_TEST_CHAIN_CHECK(CreateProcessW(NULL,command,NULL,NULL,FALSE,CREATE_SUSPENDED|CREATE_NO_WINDOW,NULL,NULL,&startup,&children[i]));
+            if(!children[i].hProcess) {
+                swprintf_s(command,ARRAYSIZE(command),L"\"%ls\" --reservation-child",image);
+                NTSRV_EXE_TEST_CHAIN_CHECK(CreateProcessW(NULL,command,NULL,NULL,FALSE,CREATE_SUSPENDED|CREATE_NO_WINDOW,NULL,NULL,&startup,&children[i]));
+            }
+            NTSRV_EXE_TEST_CHAIN_CHECK(WaitForSingleObject(children[i].hProcess,0)==WAIT_TIMEOUT);
             NTSRV_EXE_TEST_CHAIN_CHECK(!ntsrv_exe_base_service_connect(service,children[i].hProcess,&connections[i],&generations[i]));
         }
         NTSRV_EXE_TEST_CHAIN_CHECK(!ntsrv_exe_base_service_connect(service,GetCurrentProcess(),&connections[6],&generations[6]));
@@ -1256,11 +1262,18 @@ cleanup_chain:
             for(i=0;i<7;++i)if(connections[i])ntsrv_exe_base_service_disconnect(connections[i]);
         }
         for(i=0;i<4;++i){if(watches[i].process.ProcessHandle)CloseHandle(watches[i].process.ProcessHandle);if(watches[i].shutdown)CloseHandle(watches[i].shutdown);if(watches[i].console_close)CloseHandle(watches[i].console_close);}
-        for(i=0;i<6;++i) {
-            if(children[i].hProcess){TerminateProcess(children[i].hProcess,0);WaitForSingleObject(children[i].hProcess,5000);CloseHandle(children[i].hProcess);}
-            if(children[i].hThread)CloseHandle(children[i].hThread);
-        }
         if(service && !ntsrv_exe_base_service_stop(service))result=1;
+        for(i=0;i<ARRAYSIZE(children);++i) {
+            PROCESS_INFORMATION *child=&children[i];
+            if(!child->hProcess)continue;
+            if(WaitForSingleObject(child->hProcess,0)!=WAIT_OBJECT_0) {
+                if(!result && scenario<3)continue;
+                TerminateProcess(child->hProcess,0);
+                if(WaitForSingleObject(child->hProcess,5000)!=WAIT_OBJECT_0)result=1;
+            }
+            CloseHandle(child->hProcess);CloseHandle(child->hThread);
+            child->hProcess=NULL;
+        }
         if(result)return result;
 #undef NTSRV_EXE_TEST_CHAIN_CHECK
     }
