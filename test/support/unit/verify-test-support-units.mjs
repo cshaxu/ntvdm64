@@ -5,6 +5,7 @@ import { run } from 'node:test';
 import { createHash } from 'node:crypto';
 import { buildProofKey, loadProof, saveProof } from './proof.mjs';
 import { execFileSync } from 'node:child_process';
+import { cmake } from '../cmake.mjs';
 import { checkedPath } from '../output-path.mjs';
 import { fixtureOptions, repo, writeJson } from '../fixture-process.mjs';
 
@@ -21,7 +22,7 @@ const { OutputRoot, Group, Contracts } = fixtureOptions(['Group'], ['OutputRoot'
 const physicalRun = Contracts === 'L1';
 assert(!Contracts || physicalRun && process.env.NTVDM_SUITE_DESKTOP);
 const out = !physicalRun && checkedPath(OutputRoot, {buildOnly:true});
-const pipe = physicalRun || process.env.NTVDM_UNIT_REPORT === 'stdout';
+if (!physicalRun) assert.equal(process.env.NTVDM_UNIT_REPORT, 'stdout');
 if (out) assert(!fs.existsSync(out), 'Expected fresh unit output: ' + out);
 assert(Group === 'support' || Group === 'tools');
 const dir = path.join(repo, 'test', Group);
@@ -38,9 +39,11 @@ assert(files.length && physical.length, 'Empty test group: ' + Group);
 async function sourceProof(group) {
     const symmetry = group === 'tools';
     const sources = symmetry ? ['test/tools/audit/verify-component-symmetry.mjs']
-        : ['test/support/cvid-local-storage.test.mjs','test/support/cvid-templates.test.mjs'];
+        : ['test/support/cvid-local-storage.test.mjs','test/support/cvid-templates.test.mjs',
+           'test/support/layer-scope.test.mjs'];
     const inputs = symmetry ? ['test/support/unit/component-snapshot.mjs', 'tools/audit/verify-component-symmetry.mjs']
-        : ['test/support/cvid-render.mjs','test/support/cmake.mjs','tools/mvdm-templates/render.cmake',
+        : ['test/support/cvid-render.mjs','tools/mvdm-templates/render.cmake',
+           'test/tools/build/layer-scope.cmake','tools/build/LayerScope.cmake',
            'src/mvdm-templates/original/cvidc','src/mvdm-templates/new/cvidc',
            'docs/etc/evidence/t495-s14-p5-result.json','src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c'];
     const settings = {sources, cwd: process.cwd(), node: process.env.NODE_OPTIONS, platform: process.platform};
@@ -48,10 +51,11 @@ async function sourceProof(group) {
         // Loading the checker also validates the binding ledgers and external consumers.
         const {snapshot} = await import('./component-snapshot.mjs');
         const hash = createHash('sha256');
-        for (const [file, body] of snapshot) hash.update(JSON.stringify([file,body]));
+        for (const [file, body] of snapshot) hash.update(JSON.stringify([file,body.length])).update(body, 'utf16le');
         settings.snapshot = hash.digest('hex');
     }
-    const key = buildProofKey('unit-source-' + group, settings, [import.meta.filename,...sources,...inputs]);
+    const key = buildProofKey('unit-source-' + group, settings,
+        [import.meta.filename, 'test/support/cmake.mjs', ...sources, ...inputs], symmetry ? [] : [cmake]);
     const proof = loadProof(key);
     const valid = Array.isArray(proof) && proof.length && sources.every(source =>
         proof.some(row => row.source === source)) && proof.every(row =>
@@ -122,7 +126,7 @@ const order = new Map(files.map((file, index) => [sourceOf(file), index]));
 cases.sort((a, b) => order.get(a.source) - order.get(b.source));
 const report = { cases, byCatalog, preparationMs: Math.round(prepare - start), buildMs: 0, executionMs };
 const passed = !pending.size && cases.every(item => item.passed && item.component);
-if (!physicalRun && (!pipe || !passed)) {
+if (out && !passed) {
     checkedPath(out, {buildOnly:true, mkdir:true});
     writeJson(path.join(out, 'result.json'), report);
 }
@@ -131,4 +135,4 @@ assert(passed, 'Test-support unit failed, skipped, or ran outside the selected f
 if (building && selected.size) saveProof(proof.key, cases);
 if (physicalRun) {
     console.log(JSON.stringify({toolIntegration: Group, checks: cases.length, executionMs}));
-} else if (pipe) console.log(JSON.stringify(report));
+} else console.log(JSON.stringify(report));

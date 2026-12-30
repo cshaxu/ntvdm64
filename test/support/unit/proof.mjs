@@ -55,9 +55,9 @@ export function backgroundFingerprint(roots, directories) {
 
 // The build validates physical contracts. A unit run can only consume an
 // intact result for these inputs. Do not key on the process's delivery slot.
-export function buildProofKey(domain, details, roots) {
+export function buildProofKey(domain, details, roots, tools = [cmake, ctest, ninja]) {
     if (!domain || !details || !roots.length) throw Error('Missing build proof inputs');
-    return inputProofKey(domain, details, [process.execPath, cmake, ctest, ninja, import.meta.filename,
+    return inputProofKey(domain, details, [process.execPath, ...tools, import.meta.filename,
             'test.ini', 'tools/build/test-inputs.mjs', 'test/support/fixture-process.mjs',
             'test/support/unit/layers.mjs', ...roots]);
 }
