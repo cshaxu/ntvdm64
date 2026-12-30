@@ -890,6 +890,46 @@ function verifyOutput(verify, exit, expectedExit, capture, separateError) {
     return witness;
 }
 
+function contract(name, item, args) {
+    const faults = [name + '/' + (item.name ?? item.image), 'exit != ' + (item.expectedExit ?? 0)];
+    for (const marker of [...(item.markers ?? []), item.marker, item.stderrMarker].filter(Boolean))
+        faults.push('missing ' + marker);
+    if (item.reject) faults.push('unexpected ' + item.reject);
+    for (const [pattern, count] of item.counts ?? (item.count ? [item.count] : []))
+        faults.push(pattern + ' count != ' + count);
+    if (item.lineCount) faults.push('case lines != ' + item.lineCount);
+    if (item.check) faults.push(item.check.name);
+    return {input: [item.image, ...args].join(' '), fault: faults.join(' | ')};
+}
+
+async function loadModules(batch, cache, arch, cwd, timings) {
+    const runner = path.join(cache, 'ctest-batch.exe');
+    if (arch === 'x86') verifyHostManifest(fs.readFileSync(runner), runner);
+    const items = batch.items.filter(item => !timings.shared?.some(row =>
+        row.profile === item.profile && row.case === (item.name ?? item.image))).map(item => ({
+        name: moduleKey(item), module: 'ctest-' + path.basename(item.image) + '.dll',
+        command: [path.join(cache, item.image + '.exe'), ...(item.args ?? [])]
+    }));
+    const results = items.length ? await runModuleBatch(cache, items, {
+        cwd, env: timings.env, timeout: batch.timeout
+    }) : [];
+    batch.results = new Map(items.map((item, index) => [item.name, results[index]]));
+    assert.equal(batch.results.size, items.length, 'Duplicate module in ' + cache);
+    if (items.length) ++timings.processes;
+}
+
+function verifyImage(profile, verify, arch, image, module, frozen) {
+    if (profile.matrix && Object.hasOwn(frozen, image)) return;
+    if (arch !== 'x86' && !verify.requireX86 && !profile.evidence && !profile.matrix) return;
+    const bytes = fs.readFileSync(image);
+    if (arch === 'x86' && !module) verifyHostManifest(bytes, image);
+    if (verify.requireX86)
+        assert.equal(bytes.readUInt16LE(bytes.readUInt32LE(60) + 4), 0x14c, 'Expected a Win32 x86 fixture');
+    const digest = (profile.matrix || profile.evidence) && hashBytes(bytes);
+    if (profile.matrix) frozen[image] = digest;
+    return digest;
+}
+
 async function runProfile(name, profile, destination, frozen, timings) {
     function record(file, data) {
         timings.evidence[path.relative(destination, file)] = data;
@@ -929,49 +969,18 @@ async function runProfile(name, profile, destination, frozen, timings) {
                 ...snapshot((profile.identityInputs ?? []).map(file => path.resolve(repo, file)))
             });
         }
+        const cwd = profile.inOutput ? timings.cwd : repo;
         const logical = profile.executions && new Map(profile.cases.map(item => [item.name ?? item.image, item]));
-        function contract(item, args) {
-            const faults = [name + '/' + (item.name ?? item.image), 'exit != ' + (item.expectedExit ?? 0)];
-            for (const marker of [...(item.markers ?? []), item.marker, item.stderrMarker].filter(Boolean))
-                faults.push('missing ' + marker);
-            if (item.reject) faults.push('unexpected ' + item.reject);
-            for (const [pattern, count] of item.counts ?? (item.count ? [item.count] : []))
-                faults.push(pattern + ' count != ' + count);
-            if (item.lineCount) faults.push('case lines != ' + item.lineCount);
-            if (item.check) faults.push(item.check.name);
-            return {input: [item.image, ...args].join(' '), fault: faults.join(' | ')};
-        }
-        if (loaded) {
-            const runner = path.join(cache, 'ctest-batch.exe');
-            if (arch === 'x86') verifyHostManifest(fs.readFileSync(runner), runner);
-            const items = batch.items.filter(item => !timings.shared?.some(row =>
-                row.profile === item.profile && row.case === (item.name ?? item.image))).map(item => ({
-                name: moduleKey(item), module: 'ctest-' + path.basename(item.image) + '.dll',
-                command: [path.join(cache, item.image + '.exe'), ...(item.args ?? [])]
-            }));
-            const results = items.length ? await runModuleBatch(cache, items, {
-                cwd: profile.inOutput ? timings.cwd : repo, env: timings.env, timeout: batch.timeout
-            }) : [];
-            batch.results = new Map(items.map((item, index) => [item.name, results[index]]));
-            assert.equal(batch.results.size, items.length, 'Duplicate module in ' + name);
-            if (items.length) ++timings.processes;
-        }
+        if (loaded) await loadModules(batch, cache, arch, cwd, timings);
         for (const verify of profile.executions?.(profile.cases) ?? profile.cases) {
             const label = dual ? arch : verify.name ?? verify.image;
             const separateError = profile.inOutput || verify.markerOnStderr;
-            const moduleResult = batch && !verify.separateProcess && batch.results.get(moduleKey(verify));
-            if (batch && !verify.separateProcess && !shared.has(label)) assert(moduleResult, 'Missing module result: ' + verify.image);
-            const image = path.join(cache, batch && !verify.separateProcess ? 'ctest-' + path.basename(verify.image) + '.dll' : verify.image + '.exe');
-            if (!profile.matrix || !Object.hasOwn(frozenGenerated, image)) {
-                const bytes = (arch === 'x86' || verify.requireX86 || profile.evidence) && fs.readFileSync(image);
-                if (arch === 'x86' && !(batch && !verify.separateProcess)) verifyHostManifest(bytes, image);
-                if (verify.requireX86) {
-                    assert.equal(bytes.readUInt16LE(bytes.readUInt32LE(60) + 4), 0x14c, 'Expected a Win32 x86 fixture');
-                }
-                const digest = (profile.matrix || profile.evidence) && hashBytes(bytes);
-                if (profile.matrix) frozenGenerated[image] = digest;
-                if (profile.evidence) record(path.join(out, label + '.identity.json'), { [image]: digest });
-            }
+            const module = batch && !verify.separateProcess;
+            const moduleResult = module && batch.results.get(moduleKey(verify));
+            if (module && !shared.has(label)) assert(moduleResult, 'Missing module result: ' + verify.image);
+            const image = path.join(cache, module ? 'ctest-' + path.basename(verify.image) + '.dll' : verify.image + '.exe');
+            const digest = verifyImage(profile, verify, arch, image, module, frozenGenerated);
+            if (profile.evidence && digest) record(path.join(out, label + '.identity.json'), { [image]: digest });
             if (shared.has(label)) continue;
             const args = [
                 ...(verify.args ?? []),
@@ -982,7 +991,7 @@ async function runProfile(name, profile, destination, frozen, timings) {
             if (profile.evidence) record(path.join(out, label + '.streams'), capture);
             const pending = timings.evidence.pending = {image, args, arch, capture};
             const result = await executeUnit(image, args, {
-                cwd: profile.inOutput ? timings.cwd : repo,
+                cwd,
                 env: verify.env ?? profile.environment?.(out, verify) ?? timings.env,
                 timeout: verify.timeout ?? profile.timeout
             }, pending, moduleResult);
@@ -990,7 +999,7 @@ async function runProfile(name, profile, destination, frozen, timings) {
             if (!moduleResult) ++timings.processes;
             else if (!verify.markerOnStderr && !verify.stderrMarker) assert.equal(capture.stderr, '', verify.image);
             const receipt = { profile: name, case: verify.name ?? verify.image, architecture: arch,
-                ...contract(verify, args),
+                ...contract(name, verify, args),
                 component: verify.component ?? profile.component,
                 pid: result.pid, elapsedMs: moduleResult ? result.elapsedMs : duration(start), exit: result.exit, expectedExit, passed: false };
             timings.cases.push(receipt);
@@ -1007,7 +1016,7 @@ async function runProfile(name, profile, destination, frozen, timings) {
                 for (const row of rows) {
                     const selected = logical.get(row.case);
                     const inputs = selected.number == null ? selected.args : ['CCPU_BIT_CASE=' + selected.number];
-                    timings.cases.push({...receipt, ...row, ...contract(selected, inputs), passed: true});
+                    timings.cases.push({...receipt, ...row, ...contract(name, selected, inputs), passed: true});
                 }
             } else receipt.passed = true;
             delete timings.evidence.pending;

@@ -87,7 +87,7 @@ try {
         builds, preparationMs, elapsedMs: Math.round(performance.now() - start),
         byCatalog: executionMs, rejections: native.timings.rejections,
         slotUsage: busy ? [{occupiedMs: Math.round(busy),
-            ...Object.fromEntries(Object.entries(ownedTimes).map(([k,v]) => [k, Math.round(v)]))}] : undefined,
+            ...ownedTimes}] : undefined,
         processes: native.timings.processes + host.timings.processes,
         shared: combined('shared'), cases: combined('cases'), selectedCases: combined('selectedCases'),
         compileOnly: native.timings.compileOnly

@@ -360,6 +360,8 @@ export async function runOwned(file, args, {
         });
         spawned = performance.now();
         ++ownedTimes.starts;
+        if (process.env.NTVDM_TRACE_ENTRY === 'images')
+            (ownedTimes.images ??= []).push([child.pid, path.basename(file)]);
         ownedTimes.spawnMs += spawned - begin;
         child.once('exit', () => { exited = performance.now(); });
     } finally {
