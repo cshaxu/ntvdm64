@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fixtureOptions, repo, runOwned } from '../../support/fixture-process.mjs';
+import { runConsole } from '../observation/console-receipt.mjs';
+import { fixtureOptions, repo } from '../../support/fixture-process.mjs';
 import { ownedDesktop, observerJob } from '../../support/integration-process.mjs';
 import { withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
 
@@ -10,17 +11,16 @@ const payload = (...parts) => path.join(repo, 'assets/test/host', ...parts);
 const read = name => fs.readFileSync(name, 'utf8');
 
 
-async function observe(observer, output, name, image, cwd, args, code = 0, options = { ...process.env, ...observerJob }) {
-    const log = path.join(output, name + '.txt');
+async function observe(observer, name, image, cwd, args, code = 0, options = { ...process.env, ...observerJob }) {
     const start = Date.now();
-    const result = await runOwned(observer, [image, cwd, log, ...args, '--observation-timeout-ms', '60000'],
+    const result = await runConsole(observer, [image, cwd, '-', ...args, '--observation-timeout-ms', '60000'],
         { cwd, env: options, timeout: 90000 });
-    const record = read(log);
+    const record = result.stdout;
     assert.equal(result.exit, 0, result.stderr + record);
     assert.match(record, /^result=exited\r?$/m);
     assert.equal(Number(/^exit=(0x[\da-f]+)\r?$/im.exec(record)?.[1]), code, record);
     console.log('Terminal', name, 'ms', Date.now() - start);
-    return log;
+    return result.snapshots;
 }
 
 // Compare both producer widths to the Windows console, including split writes,
@@ -28,7 +28,7 @@ async function observe(observer, output, name, image, cwd, args, code = 0, optio
 export async function projectTerminal(observer, output, name) {
     const report = path.join(output, 'palette');
     if (name === 'vt') {
-        await observe(observer, output, name, build('msvc-x64-release/frontend/native-vt-fidelity.exe'), output,
+        await observe(observer, name, build('msvc-x64-release/frontend/native-vt-fidelity.exe'), output,
             [report, payload('x86', 'native-vt-producer.exe'), payload('x64', 'native-vt-producer.exe')]);
         for (const suffix of ['', '.x64']) assert.match(read(report + suffix), /^RESULT checks=[1-9]\d* failures=0\r?$/m);
         return;
@@ -37,7 +37,7 @@ export async function projectTerminal(observer, output, name) {
     assert(name === 'presentation' || name === 'return');
     const receipt = path.join(output, name + '.result');
     const args = name === 'return' ? ['--input-return'] : [];
-    await observe(observer, output, name, build('msvc-x64-release/worker/ntvwm-presentation-test.exe'), output,
+    await observe(observer, name, build('msvc-x64-release/worker/ntvwm-presentation-test.exe'), output,
         [receipt, ...args, '--dedicated-console']);
     assert.match(read(receipt), /^NTVWM-PRESENTATION checks=[1-9]\d* failures=0 /m);
 }
@@ -54,8 +54,8 @@ if (import.meta.main) {
         const env = { ...process.env, ...ownedDesktop };
         const settings = { ...env, PATH: bin + ';' + path.join(env.SystemRoot, 'System32') };
         async function launch(name, args, code, vars = {}, target = launcher) {
-            const log = await observe(Observer, OutputRoot, name, target, root, args, code, { ...settings, ...vars });
-            const screen = read(log + '.console.txt');
+            const snapshots = await observe(Observer, name, target, root, args, code, { ...settings, ...vars });
+            const screen = snapshots.final.text;
             assert.doesNotMatch(screen, /not recognized as an internal|Bad command or filename/i);
             return screen;
         }

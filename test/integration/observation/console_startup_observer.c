@@ -17,6 +17,8 @@
 #include <tlhelp32.h>
 #include <dbghelp.h>
 #include <stdio.h>
+#include <io.h>
+#include <fcntl.h>
 #include <stdlib.h>
 #include <string.h>
 #include "../../support/console_snapshot.h"
@@ -356,6 +358,43 @@ static HANDLE observer_open_active_output(HANDLE fallback, BOOL *opened)
     if (opened != NULL) *opened = TRUE;
     return current;
 }
+/* '-' sends observer records through the runner's stdout pipe. Keep a
+ * private descriptor across AllocConsole and never pass a pipe to the guest. */
+static FILE *observer_receipt_pipe;
+static BOOL bind_receipt(void)
+{
+    HANDLE copy, output=GetStdHandle(STD_OUTPUT_HANDLE);
+    const DWORD ids[]={STD_INPUT_HANDLE,STD_OUTPUT_HANDLE,STD_ERROR_HANDLE};
+    for(unsigned i=0;i<ARRAYSIZE(ids);++i) {
+        HANDLE h=GetStdHandle(ids[i]);
+        if(GetFileType(h)==FILE_TYPE_PIPE && !SetHandleInformation(h,HANDLE_FLAG_INHERIT,0))return FALSE;
+    }
+    if(GetFileType(output)!=FILE_TYPE_PIPE ||
+       !DuplicateHandle(GetCurrentProcess(),output,GetCurrentProcess(),&copy,0,FALSE,DUPLICATE_SAME_ACCESS))return FALSE;
+    int fd=_open_osfhandle((intptr_t)copy,_O_WRONLY|_O_BINARY);
+    if(fd<0){CloseHandle(copy);return FALSE;}
+    observer_receipt_pipe=_fdopen(fd,"wb");
+    if(!observer_receipt_pipe)_close(fd);
+    return observer_receipt_pipe!=NULL;
+}
+
+static FILE *open_record(const char *path,const char *mode,const char *name)
+{
+    if(!observer_receipt_pipe)return fopen(path,mode);
+    fprintf(observer_receipt_pipe,"\036begin %s\n",name);
+    return observer_receipt_pipe;
+}
+
+static int finish_record(FILE *file)
+{
+    if(file!=observer_receipt_pipe)return fclose(file);
+    FILETIME now;
+    GetSystemTimePreciseAsFileTime(&now);
+    ULONGLONG ticks=((ULONGLONG)now.dwHighDateTime<<32)|now.dwLowDateTime;
+    fprintf(file,"\n\036end %llu\n",ticks-116444736000000000ULL);
+    return fflush(file);
+}
+
 static void write_console_snapshot(HANDLE output, const char *report_path)
 {
     char *screen = NULL;
@@ -390,15 +429,16 @@ static void write_console_snapshot(HANDLE output, const char *report_path)
         output = observer_open_active_output(output, &opened);
 
 #ifdef OBSERVER_COMPARE_CAPTURE
-        compare_console_capture(output,report_path);
+        if(!observer_receipt_pipe)compare_console_capture(output,report_path);
 #endif
         error=observer_console_snapshot(output,&info,&screen,&count);
     }
     snprintf(path, sizeof(path), "%s.console.txt", report_path);
-    if (fopen_s(&file, path, "wb") == 0 && file != NULL) {
+    file=open_record(path,"wb",report_path[1]=='.' ? report_path+2 : "final");
+    if (file) {
         if(error) {
             fprintf(file,"# capture-error=%lu\r\n",error);
-            fclose(file);
+            finish_record(file);
             if (opened) CloseHandle(output);
             return;
         }
@@ -429,7 +469,7 @@ static void write_console_snapshot(HANDLE output, const char *report_path)
             }
             fputs("\r\n", file);
         }
-        fclose(file);
+        finish_record(file);
     }
     free(screen);
     if (opened) CloseHandle(output);
@@ -972,7 +1012,7 @@ static BOOL console_caf_return(HANDLE input,const char *report_path,DWORD *front
         (strncmp(desktop,"NTVDMConsoleTest-",17) &&
          !GetEnvironmentVariableA("MVDM_OBSERVER_CAF_OWNED_CONSOLE",NULL,0)))return FALSE;
     snprintf(path,sizeof(path),"%s.caf.txt",report_path);
-    report=fopen(path,"w");if(!report)return FALSE;
+    report=open_record(path,"w","caf");if(!report)return FALSE;
     keys[0].EventType=KEY_EVENT;keys[0].Event.KeyEvent.bKeyDown=TRUE;
     keys[0].Event.KeyEvent.wRepeatCount=1;keys[0].Event.KeyEvent.wVirtualKeyCode='I';
     keys[0].Event.KeyEvent.wVirtualScanCode=0x17;
@@ -1010,7 +1050,7 @@ static BOOL console_caf_return(HANDLE input,const char *report_path,DWORD *front
         WaitForSingleObject(process,0)==WAIT_TIMEOUT);
 done:
     fprintf(report,"result=%s stage=%s error=%lu\n",ok ? "pass" : "fail",stage,ok ? ERROR_SUCCESS : GetLastError());
-    if(process)CloseHandle(process);fclose(report);return ok;
+    if(process)CloseHandle(process);finish_record(report);return ok;
 }
 
 /* Test-only counterfactual: return from CAI through the normal Window close
@@ -1917,7 +1957,44 @@ static BOOL CALLBACK ignore_test_serial_warning(HWND window, LPARAM context)
     return TRUE;
 }
 
-static int private_desktop_observer(void)
+/* Only the second observer on its own desktop receives the two output
+ * pipes. Its normal launch still gives the tested program CONIN$/CONOUT$. */
+static BOOL start_private_child(char *command,DWORD flags,STARTUPINFOA *startup,
+                                PROCESS_INFORMATION *child,BOOL stream)
+{
+    if(!stream)return CreateProcessA(NULL,command,NULL,NULL,FALSE,flags,NULL,NULL,startup,child);
+    STARTUPINFOEXA isolated={0};
+    SIZE_T bytes=0;
+    HANDLE handles[]={GetStdHandle(STD_OUTPUT_HANDLE),GetStdHandle(STD_ERROR_HANDLE),NULL};
+    isolated.StartupInfo=*startup;
+    isolated.StartupInfo.cb=sizeof(isolated);
+    isolated.StartupInfo.dwFlags|=STARTF_USESTDHANDLES;
+    isolated.StartupInfo.hStdOutput=handles[0];
+    isolated.StartupInfo.hStdError=handles[1];
+    for(unsigned i=0;i<2;++i)
+        if(GetFileType(handles[i])!=FILE_TYPE_PIPE ||
+           !SetHandleInformation(handles[i],HANDLE_FLAG_INHERIT,HANDLE_FLAG_INHERIT))return FALSE;
+    InitializeProcThreadAttributeList(NULL,1,0,&bytes);
+    isolated.lpAttributeList=malloc(bytes);
+    if(!isolated.lpAttributeList)return FALSE;
+    BOOL ok=InitializeProcThreadAttributeList(isolated.lpAttributeList,1,0,&bytes);
+    if(ok) {
+        SECURITY_ATTRIBUTES inherit={sizeof(inherit),NULL,TRUE};
+        handles[2]=CreateFileA("NUL",GENERIC_READ,FILE_SHARE_READ|FILE_SHARE_WRITE,&inherit,OPEN_EXISTING,0,NULL);
+        isolated.StartupInfo.hStdInput=handles[2];
+        ok=handles[2]!=INVALID_HANDLE_VALUE &&
+            UpdateProcThreadAttribute(isolated.lpAttributeList,0,PROC_THREAD_ATTRIBUTE_HANDLE_LIST,
+                                      handles,sizeof(handles),NULL,NULL) &&
+            CreateProcessA(NULL,command,NULL,NULL,TRUE,flags|EXTENDED_STARTUPINFO_PRESENT,
+                           NULL,NULL,&isolated.StartupInfo,child);
+        if(handles[2]!=INVALID_HANDLE_VALUE)CloseHandle(handles[2]);
+        DeleteProcThreadAttributeList(isolated.lpAttributeList);
+    }
+    free(isolated.lpAttributeList);
+    return ok;
+}
+
+static int private_desktop_observer(BOOL stream)
 {
     char name[64];
     char target[MAX_PATH];
@@ -1949,8 +2026,7 @@ static int private_desktop_observer(void)
     DWORD flags = GetEnvironmentVariableA("MVDM_OBSERVER_CLIPBOARD_ACCESS_PROBE", NULL, 0) ||
                   GetEnvironmentVariableA("MVDM_OBSERVER_OWNED_PTY", NULL, 0)
                   ? CREATE_NEW_CONSOLE : DETACHED_PROCESS;
-    if (CreateProcessA(NULL, command, NULL, NULL, FALSE, flags,
-                       NULL, NULL, &startup, &child)) {
+    if (start_private_child(command,flags,&startup,&child,stream)) {
         CloseHandle(child.hThread);
         /* The nested private-desktop controller must outlive the bounded
          * observation it hosts.  Keep a small teardown allowance rather than
@@ -3334,7 +3410,7 @@ static BOOL play_game(HANDLE input, HANDLE output, const char *report)
 {
     char path[MAX_PATH];
     snprintf(path, sizeof(path), "%s.game", report);
-    FILE *trace = fopen(path, "w");
+    FILE *trace = open_record(path,"w","game");
     if (!trace) return FALSE;
     BOOL sent = write_console_input_text(input, "match.com\r", 1, output, NULL);
     BOOL graphics = sent && wait_roundtrip_surface(TRUE);
@@ -3347,7 +3423,7 @@ static BOOL play_game(HANDLE input, HANDLE output, const char *report)
         roundtrip_key('D') && game_tiles(process, window, 2, trace);
     if (process) CloseHandle(process);
     fprintf(trace, "won=%d\n", won);
-    fclose(trace);
+    finish_record(trace);
     return won && roundtrip_key(VK_ESCAPE) && wait_roundtrip_surface(FALSE) &&
         wait_input_milestone(output, "", NULL, NULL, FALSE);
 }
@@ -3598,27 +3674,35 @@ int main(int argc, char **argv)
             post_exit_observation_ms = (DWORD)value;
         }
     }
-    report_base_path_length = GetFullPathNameA(argv[3],
-        (DWORD)sizeof(report_base_path), report_base_path, NULL);
-    if (report_base_path_length == 0 ||
-        report_base_path_length >= sizeof(report_base_path)) return 68;
-    /* Missing evidence must not look like a successful observation. Check
-     * the destination before starting a target, then check the final write
-     * independently: the destination may fail during the run. */
-    {
-        errno_t report_error = fopen_s(&report, argv[3], "wb");
-        if (report_error || !report) {
-            fprintf(stderr, "observer: cannot create report %s (errno=%d)\n",
-                    argv[3], (int)report_error);
-            return 70;
+    BOOL stream=!strcmp(argv[3],"-");
+    if(stream) {
+        if(GetEnvironmentVariableA("MVDM_OBSERVER_PRIVATE_DESKTOP",NULL,0))
+            return private_desktop_observer(TRUE);
+        if(!bind_receipt())return 70;
+        strcpy_s(report_base_path,sizeof(report_base_path),"-");
+    } else {
+        report_base_path_length = GetFullPathNameA(argv[3],
+            (DWORD)sizeof(report_base_path), report_base_path, NULL);
+        if (report_base_path_length == 0 ||
+            report_base_path_length >= sizeof(report_base_path)) return 68;
+        /* Missing evidence must not look like a successful observation. Check
+         * the destination before starting a target, then check the final write
+         * independently: the destination may fail during the run. */
+        {
+            errno_t report_error = fopen_s(&report, argv[3], "wb");
+            if (report_error || !report) {
+                fprintf(stderr, "observer: cannot create report %s (errno=%d)\n",
+                        argv[3], (int)report_error);
+                return 70;
+            }
+            if (fputs("result=not-started\n", report) == EOF) report_failed = 1;
+            if (fclose(report) != 0) report_failed = 1;
+            report = NULL;
+            if (report_failed) return 70;
         }
-        if (fputs("result=not-started\n", report) == EOF) report_failed = 1;
-        if (fclose(report) != 0) report_failed = 1;
-        report = NULL;
-        if (report_failed) return 70;
+        if (GetEnvironmentVariableA("MVDM_OBSERVER_PRIVATE_DESKTOP", NULL, 0))
+            return private_desktop_observer(FALSE);
     }
-    if (GetEnvironmentVariableA("MVDM_OBSERVER_PRIVATE_DESKTOP", NULL, 0))
-        return private_desktop_observer();
     if (GetEnvironmentVariableA("MVDM_OBSERVER_CLIPBOARD_ACCESS_PROBE", NULL, 0))
         return clipboard_access_probe(argv[3]);
     if (own_job || GetEnvironmentVariableA("MVDM_OBSERVER_OWN_JOB", NULL, 0)) {
@@ -4035,7 +4119,7 @@ int main(int argc, char **argv)
     /* Diagnostic-only witness: when a bounded observation fails before the
      * guest starts, preserve the exact command line that this test container
      * gave CreateProcess.  This is not a product command transformation. */
-    {
+    if(!stream) {
         char command_path[MAX_PATH];
         FILE *command_file;
         if (snprintf(command_path, sizeof(command_path), "%s.command-line.txt",
@@ -4058,9 +4142,9 @@ int main(int argc, char **argv)
         (DWORD)sizeof(previous_main_return_report_path));
     had_previous_main_return_report = previous_main_return_report_length != 0 &&
         previous_main_return_report_length < sizeof(previous_main_return_report_path);
-    SetEnvironmentVariableA("MVDM_EXCEPTION_REPORT_PATH", exception_report_path);
-    SetEnvironmentVariableA("MVDM_MAIN_RETURN_REPORT_PATH", main_return_report_path);
-    SetEnvironmentVariableA("MVDM_BASE_VDM_REPORT_PATH", base_vdm_report_path);
+    SetEnvironmentVariableA("MVDM_EXCEPTION_REPORT_PATH", stream ? NULL : exception_report_path);
+    SetEnvironmentVariableA("MVDM_MAIN_RETURN_REPORT_PATH", stream ? NULL : main_return_report_path);
+    SetEnvironmentVariableA("MVDM_BASE_VDM_REPORT_PATH", stream ? NULL : base_vdm_report_path);
 
     {
         char requested[40],path[MAX_PATH];CONSOLE_SCREEN_BUFFER_INFO info;
@@ -4100,7 +4184,7 @@ int main(int argc, char **argv)
                info.srWindow.Bottom-info.srWindow.Top+1!=rows)return 93;
         }
         if(!GetConsoleScreenBufferInfo(output,&info) || !GetCurrentConsoleFontEx(output,FALSE,&font))return 93;
-        snprintf(path,sizeof(path),"%s.initial-console.txt",argv[3]);initial=fopen(path,"w");
+        snprintf(path,sizeof(path),"%s.initial-console.txt",argv[3]);initial=open_record(path,"w","initial");
         if(!initial)return 70;
         HWND window = GetConsoleWindow();
         fprintf(initial,"console-window=%p\n",(void *)window);
@@ -4114,12 +4198,12 @@ int main(int argc, char **argv)
                 char actual[MAX_PATH], type[128];
                 if (!thread || !observer_desktop_path(GetThreadDesktop(thread), actual) ||
                     !GetClassNameA(window, type, sizeof(type))) {
-                    fclose(initial);
+                    finish_record(initial);
                     return 69;
                 }
                 fprintf(initial,"console-desktop=%s thread=%lu class=%s visible=%d tick=%llu\n",
                         actual,thread,type,IsWindowVisible(window),GetTickCount64());
-                if (strcmp(launch_desktop, actual)) { fclose(initial); return 69; }
+                if (strcmp(launch_desktop, actual)) { finish_record(initial); return 69; }
             }
             host_process=OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION,FALSE,host_pid);
             if(host_process){QueryFullProcessImageNameA(host_process,0,host_path,&length);CloseHandle(host_process);}
@@ -4128,7 +4212,7 @@ int main(int argc, char **argv)
         fprintf(initial,"buffer=%d,%d viewport=%d,%d,%d,%d maximum=%d,%d font=%d,%d\n",
             info.dwSize.X,info.dwSize.Y,info.srWindow.Left,info.srWindow.Top,
             info.srWindow.Right,info.srWindow.Bottom,info.dwMaximumWindowSize.X,info.dwMaximumWindowSize.Y,
-            font.dwFontSize.X,font.dwFontSize.Y);fclose(initial);
+            font.dwFontSize.X,font.dwFontSize.Y);finish_record(initial);
     }
     /* Joining the launcher's Console changes its initial ownership decision.
        In this mode observe only process completion, with no inherited I/O. */
@@ -4173,10 +4257,10 @@ int main(int argc, char **argv)
     /* Publish identity before the optional input gate, so a lifecycle test
      * can select this exact child without assuming a relay process layout. */
     {
-        FILE *identity = fopen(argv[3], "w");
+        FILE *identity = open_record(argv[3],"w","identity");
         if (identity) {
             fprintf(identity, "pid=%lu\nresult=running\n", child.dwProcessId);
-            fclose(identity);
+            finish_record(identity);
         }
     }
     if (had_previous_exception_report)
@@ -4785,9 +4869,9 @@ managed_close_done: ;
     if(scripted_window_frontend) {
         char timing_path[MAX_PATH];FILE *timing;
         snprintf(timing_path,sizeof(timing_path),"%s.window-input.txt",argv[3]);
-        timing=fopen(timing_path,"w");
+        timing=open_record(timing_path,"w","timing");
         if(timing) { fprintf(timing,"frontend=%lu input-delivered=%d elapsed-before-exit-wait-ms=%lu timeout-ms=%lu\n",
-            scripted_window_frontend,scripted_console_input_delivered,observation_elapsed_ms,observation_timeout_ms);fclose(timing); }
+            scripted_window_frontend,scripted_console_input_delivered,observation_elapsed_ms,observation_timeout_ms);finish_record(timing); }
     }
     observation_wait_ms = observation_elapsed_ms >= observation_timeout_ms ? 0u :
         observation_timeout_ms - observation_elapsed_ms;
@@ -4817,12 +4901,12 @@ managed_close_done: ;
         FILE *live = NULL;
         if (snprintf(live_path, sizeof(live_path), "%s.timeout-live.txt", argv[3]) > 0 &&
             strlen(argv[3]) + sizeof(".timeout-live.txt") <= sizeof(live_path) &&
-            fopen_s(&live, live_path, "wb") == 0 && live) {
+            (live=open_record(live_path,"wb","timeout"))!=NULL) {
             fprintf(live, "phase=before-launcher-termination\nlauncher=%lu\nwait=%lu\n",
                 child.dwProcessId, WaitForSingleObject(child.hProcess, 0));
             report_private_timeout_windows(live);
-            report_direct_children(live, child.dwProcessId, TRUE,argv[3]);
-            fclose(live);
+            report_direct_children(live, child.dwProcessId, TRUE,stream ? NULL : argv[3]);
+            finish_record(live);
         }
         /* The fixed container observes the product without a debugger.  A
          * bounded suspension gives the evidence record one architectural
@@ -4880,7 +4964,8 @@ managed_close_done: ;
                                           &scripted_console_input_remaining);
     }
     if (!dedicated_console) write_console_snapshot(output, argv[3]);
-    if (fopen_s(&report, argv[3], "wb") == 0 && report != NULL) {
+    report=open_record(argv[3],"wb","report");
+    if (report) {
         fprintf(report, "container=%s\n", dedicated_console ? "dedicated-console" : "console-owning-nondebug");
         fprintf(report, "pid=%lu\n", (unsigned long)child.dwProcessId);
         fprintf(report, "result=%s\n", wait_status != WAIT_TIMEOUT ? "exited" :
@@ -5063,7 +5148,7 @@ managed_close_done: ;
             fprintf(report, "stop-context=unavailable\n");
         }
         if (ferror(report)) report_failed = 1;
-        if (fclose(report) != 0) report_failed = 1;
+        if (finish_record(report) != 0) report_failed = 1;
     } else {
         fprintf(stderr, "observer: cannot write final report %s\n", argv[3]);
         report_failed = 1;

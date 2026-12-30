@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { runConsole } from '../observation/console-receipt.mjs';
 import { testMedia } from '../../support/test-media.mjs';
 import { guestPayload } from '../../support/guest-payload.mjs';
 import { setTimeout as delay } from 'node:timers/promises';
@@ -40,15 +41,14 @@ export function checkPair(outputs) {
     assert(Math.max(a.ready,b.ready)<Math.min(a.finished,b.finished), 'No simultaneous DOS prompts');
 }
 
-async function closeConsole(root, launcher, observer, out, banner) {
+async function closeConsole(root, launcher, observer, banner) {
     const start = Date.now();
-    const closed = path.join(out, 'closed.txt');
-    const stopped = await runOwned(observer, [launcher, root, closed, 'COMMAND.COM',
+    const stopped = await runConsole(observer, [launcher, root, '-', 'COMMAND.COM',
         '--observe-console-input-text', 'exit\r', '--observation-timeout-ms', '20000'],
         { cwd: root, env: { ...shellEnvironment(path.dirname(launcher)), ...privateDesktop,
             MVDM_OBSERVER_CLOSE_CONSOLE: '1' }, timeout: 45000 });
     assert.equal(stopped.exit >>> 0, 0xc000013a, stopped.stderr);
-    assert(read(closed + '.pre-input-console.txt.console.txt').includes(banner));
+    assert(stopped.snapshots['pre-input-console.txt'].text.includes(banner));
     console.log('DOS close ms', Date.now() - start);
 }
 
@@ -57,10 +57,10 @@ if (import.meta.main) {
         fixtureOptions(['PackageRoot', 'Observer', 'OutputRoot', 'Surface'], ['Monitor']);
     assert(['window', 'console', 'native'].includes(Surface));
     assert.equal(Surface === 'native', Boolean(Monitor));
-    fs.mkdirSync(OutputRoot);
+    if (Surface === 'window') fs.mkdirSync(OutputRoot);
     await withPhysicalRuntimeStage(PackageRoot, Observer,
         async (root, bin, retire) => {
-            if (Monitor) return runNative(root, bin, Observer, OutputRoot, retire, Monitor);
+            if (Monitor) return runNative(root, bin, Observer, retire, Monitor);
             await runShellSession(root, bin, Observer, OutputRoot, Surface);
         },
         { retireOwnedUsers: true, serialRetirement: Boolean(Monitor) });
@@ -71,7 +71,7 @@ async function runShellSession(root, bin, observer, out, surface) {
     const launcher = path.join(bin, 'run16.exe');
     // Reopen COMMAND in the same instance. Its initial CD, interactive
     // commands and final EXIT witness recovery before and after real work.
-    if (surface === 'console') await closeConsole(root, launcher, observer, out, banner);
+    if (surface === 'console') await closeConsole(root, launcher, observer, banner);
     const env = shellEnvironment(bin);
     const payload = new Set([testMedia('DOS')]);
     for (const name of surface === 'window' ? ['MATCH.COM', 'PAGES.COM', 'DBCS.COM'] : ['WKSTA.COM'])
@@ -113,7 +113,6 @@ async function runShellSession(root, bin, observer, out, surface) {
         ':end'
     ]);
     async function session(commands) {
-        const report = path.join(out, surface + '.txt');
         const input = { ...env, MVDM_OBSERVER_MILESTONE_INPUT: '1' };
         if (surface === 'window') Object.assign(input, privateDesktop, { MVDM_OBSERVER_WINDOW_INPUT: '1' });
         else {
@@ -137,41 +136,44 @@ async function runShellSession(root, bin, observer, out, surface) {
         const controller = new AbortController();
         const { signal } = controller;
         const capture = {};
-        const guest = runOwned(observer, [launcher, root, report, surface === 'window' ? 'pages.pif' : 'COMMAND.COM',
+        const first = Promise.withResolvers();
+        const guest = runConsole(observer, [launcher, root, '-', surface === 'window' ? 'pages.pif' : 'COMMAND.COM',
             '--observe-console-input-text', [...commands, ''].join('\r'), '--edit-document', document,
             '--observation-timeout-ms', '20000'],
-            { cwd: root, env: input, timeout: 55000, signal, capture });
+            { cwd: root, env: input, timeout: 55000, signal, capture,
+                onSnapshot(name) { if (name === 'line-01') first.resolve(true); } });
         async function sound() {
             if (surface !== 'window') return;
-            while (!fs.existsSync(report + '.line-01.console.txt')) await delay(25, undefined, { signal });
+            assert(await Promise.race([first.promise, guest.then(() => false)]), 'Missing first command receipt');
             const { pid } = exactWorker(observer, bin);
-            const log = report + '.sound';
             const audio = await runOwned(path.join(repo, 'assets/test/host/audio-output-observer.exe'),
-                [log + '.ready', String(pid)], { timeout: 70000, signal });
+                [path.join(out, 'window.txt.sound.ready'), String(pid)], { timeout: 70000, signal });
             assert.equal(audio.exit, 0, audio.stderr + audio.stdout.slice(-600));
             assert.match(audio.stdout, /result=PASS .*tones=2/);
         }
         const audio = sound();
+        let result;
         try {
-            await Promise.all([guest.then(result => {
-                assert.equal(result.exit, 0, surface + ' ' + capture.stderr.slice(-2000));
-                const receipt = read(report);
-                assert.match(receipt, /^scripted-console-input=delivered\b/m,
-                    capture.stderr.slice(-2000) + ['.game', '.console.txt'].filter(suffix => fs.existsSync(report + suffix))
-                        .map(suffix => read(report + suffix).slice(-2300)).join('\n') + receipt.slice(-720));
+            [result] = await Promise.all([guest.then(observed => {
+                assert.equal(observed.exit, 0, surface + ' ' + capture.stderr.slice(-2000));
+                const {stdout, snapshots} = observed;
+                assert.match(stdout, /^scripted-console-input=delivered\b/m,
+                    capture.stderr.slice(-2000) + (snapshots.game?.text ?? '') +
+                    (snapshots.final?.text.slice(-2300) ?? '') + stdout.slice(-720));
+                return observed;
             }), audio]);
         } finally {
             controller.abort();
             await Promise.allSettled([guest, audio]);
         }
+        const {stdout: receipt, snapshots} = result;
         assert.equal(read(file), 'notesoriginal\r\n', capture.stderr.slice(-2200));
         assert.equal(read(path.join(root, surface + '.out')),
             surface === 'console' ? 'console DOSWORK\r\nmatched\r\n' : 'empty\r\n');
-        const final = read(report + '.console.txt');
+        const final = snapshots.final.text;
         assert.match(final, /bytes total/i);
         assert.match(final, />exit\b/i);
         assert.equal(read(path.join(root, surface + '.win')), 'DOSWORK\r\nreturned\r\n');
-        const receipt = read(report);
         assert.match(receipt, /^result=exited\r?$/m);
         assert.equal(Number(/^exit=(0x[0-9a-f]+)/im.exec(receipt)?.[1]), 1);
         const keys = /^window-key-message-count=(\d+) window-enter-count=(\d+)/m.exec(receipt);
@@ -180,8 +182,8 @@ async function runShellSession(root, bin, observer, out, surface) {
         assert.match(receipt, /^window-key-failure=none error=0 /m);
         assert.equal(read(path.join(root, 'cwd.txt')).trim().toLowerCase(), path.join(root,surface).toLowerCase());
         const start = { surface, root, instance: process.pid,
-            ready: fs.statSync(report + '.line-01.console.txt').mtimeMs,
-            finished: fs.statSync(report + '.shell.console.txt').mtimeMs, begin, ms: Date.now() - begin, pid: Number(/^pid=(\d+)/m.exec(receipt)[1]) };
+            ready: snapshots['line-01'].at,
+            finished: snapshots.shell.at, begin, ms: Date.now() - begin, pid: Number(/^pid=(\d+)/m.exec(receipt)[1]) };
         console.log('COMMAND session', JSON.stringify(start));
         if (process.env.NTVDM_TRACE_ENTRY) {
             for (const [,phase,at,wait] of receipt.matchAll(/^performance phase=([\w-]+) elapsed-ms=(\d+) wait-ms=(\d+)/gm))
@@ -190,9 +192,10 @@ async function runShellSession(root, bin, observer, out, surface) {
             console.log(surface + ' batch ms ' + Math.round(start.finished - start.ready));
             console.log(surface + ' editor ms ' + Math.round(Date.now() - start.finished));
         }
-        const screen = read(report + (surface === 'console' ? '.line-04.console.txt' : '.shell.console.txt')).replace(/^\[\d+\] ?/gm, '').replace(/\r/g, '');
+        const streams = snapshots.shell.text.replace(/^\[\d+\] ?/gm, '');
+        const screen = surface === 'console' ? snapshots['line-04'].text.replace(/^\[\d+\] ?/gm, '') : streams;
         assert(screen.includes(banner));
-        return screen;
+        return {screen: screen.replace(/\r/g, ''), streams};
     }
 
     if (surface === 'console') {
@@ -214,7 +217,7 @@ async function runShellSession(root, bin, observer, out, surface) {
             'echo com>picked.txt', 'del lookup\\pick.com',
             'pick >picked.mem', 'del lookup\\pick.exe', 'pick', ':end'
         ]);
-        const consoleText = await session(['cd', 'echo %project%', 'command', 'exit']);
+        const {screen: consoleText, streams} = await session(['cd', 'echo %project%', 'command', 'exit']);
         assert.match(consoleText, />cd\s+[^]*>exit\b/i);
         assert.equal(read(path.join(root, 'first.lst')).toLowerCase(), 'raw.dat\r\n');
         assert.equal(read(path.join(root, 'last.lst')).toLowerCase(), 'final.dat\r\n');
@@ -223,7 +226,6 @@ async function runShellSession(root, bin, observer, out, surface) {
         assert.equal(read(path.join(root, 'picked.txt')), 'com\r\nbatch\r\n');
         assert.match(read(path.join(root, 'picked.mem')), /bytes total/i);
         assert(consoleText.split('\n').some(line => line.trimEnd().toLowerCase() === root.toLowerCase()));
-        const streams = read(path.join(out, 'console.txt.shell.console.txt')).replace(/^\[\d+\] ?/gm, '');
         assert.equal(read(path.join(root, 'network.txt')), 'LAN Manager 2.1\r\n');
         assert.match(read(path.join(root, 'options.txt')), /disablelfn/i, streams);
         assert.match(streams, /report started\s+no rows\s+reading input\s+report ended/i);
@@ -252,7 +254,7 @@ async function runShellSession(root, bin, observer, out, surface) {
         '--program', path.join(bin, 'COMMAND.COM'), '--directory', root, '--arguments', '',
         '--config', path.join(bin, 'CONFIG.NT'), '--autoexec', startup,
         '--w386-max-ems', '4096', '--w386-max-xms', '8192', '--close-on-exit']);
-    const windowText = await session(['missing', 'ver']);
+    const {screen: windowText} = await session(['missing', 'ver']);
     assert.match(windowText, />missing\s+'missing' is not recognized as an internal or external command[^]*>ver\s+Microsoft Windows \[Version/i);
     assert.equal(windowText.match(/is not recognized/gi)?.length, 1);
     const locale = path.join(root, 'locale.ok');
@@ -343,13 +345,12 @@ async function observeCmd(cwd, bin, observer, monitor, run, wide) {
     }
 }
 
-async function runNative(root, bin, observer, out, retire, monitor) {
+async function runNative(root, bin, observer, retire, monitor) {
     const launcher = path.join(bin, 'run16.exe');
     const env = shellEnvironment(bin);
     const banner = verifiedGuestCommandBanner(path.join(bin, 'COMMAND.COM'));
     // A redirected invocation from the outer CMD must not acquire a
     // console or expand the pipeline inside the child. Keep one shell.
-    const redirect = path.join(out, 'redirect.txt');
     // VER and the first redirected line share stdout. Append and the pipe
     // still require their own launcher handles in the outer CMD.
     script(root, 'first.cmd', ['ver', 'echo REDIRECT-ONE']);
@@ -360,12 +361,12 @@ async function runNative(root, bin, observer, out, retire, monitor) {
         'exit /b 23'
     ]);
     const redirectedAt = Date.now();
-    const streams = await runOwned(observer, [path.join(env.SystemRoot, 'System32', 'cmd.exe'), root,
-        redirect, '/d', '/c', 'streams.cmd', '--observation-timeout-ms', '35000'],
+    const streams = await runConsole(observer, [path.join(env.SystemRoot, 'System32', 'cmd.exe'), root,
+        '-', '/d', '/c', 'streams.cmd', '--observation-timeout-ms', '35000'],
         { cwd: root, env, timeout: 55000 });
     console.log('CMD streams ms', Date.now() - redirectedAt);
     assert.equal(streams.exit, 0, streams.stderr);
-    assert.match(read(redirect), /^exit=0x00000017\r?$/m);
+    assert.match(streams.stdout, /^exit=0x00000017\r?$/m);
     assert.match(read(path.join(root, 'redirect.txt')), /REDIRECT-ONE\s+APPEND-TWO/);
     assert.equal(read(path.join(root, 'pipe.txt')).trim(), 'PIPE-THREE');
     assert.match(read(path.join(root, 'redirect.txt')), /Microsoft Windows \[Version/);
@@ -384,27 +385,26 @@ async function runNative(root, bin, observer, out, retire, monitor) {
     ]);
     for (const [folder, arch] of [['SysWOW64', 'x86'], ['System32', 'AMD64']]) {
         if (arch === 'AMD64') await retire();
-        const report = path.join(out, arch + '.txt');
         const begin = Date.now();
         const interactive = arch === 'AMD64';
         const args = interactive ? ['/k', '--observe-console-input-text',
             'm\recho status=%errorlevel%\rcommand.com\rcd\rexit\recho resumed\rrun16 cmd.exe /d\recho INNER-OK\rexit /b 37\recho OUTER=%errorlevel%\rexit /b 37\r',
             '--observe-console-line-delay-ms', '1'] : ['/c', 'm.cmd'];
-        const run = signal => runOwned(observer, [launcher, root, report, '--wait',
+        const run = signal => runConsole(observer, [launcher, root, '-', '--wait',
             path.join(env.SystemRoot, folder, 'cmd.exe'), '/d', ...args,
             '--observation-timeout-ms', '20000'],
             { cwd: root, env: interactive ? { ...env, ...privateDesktop, MVDM_OBSERVER_MILESTONE_INPUT: '1',
                 MVDM_OBSERVER_WINDOW_INPUT: '1' } : env,
                 timeout: 55000, signal });
         const result = await observeCmd(root, bin, observer, monitor, run, interactive);
-        const screen = read(report + (interactive ? '.line-01.console.txt' : '.console.txt'));
+        const screen = result.snapshots[interactive ? 'line-01' : 'final'].text;
         assert.equal(result.exit, 0, screen);
-        assert.match(read(report), /^exit=0x0*25\b/im, screen);
+        assert.match(result.stdout, /^exit=0x0*25\b/im, screen);
         assert.match(screen, new RegExp('before-' + arch + '[^]*bytes total[^]*after-' + arch, 'i'));
         if (!interactive) assert.match(screen, /TREE-leaf-OK[^]*TREE-inner-OK[^]*TREE-outer-OK/);
         if (interactive) {
-            assert.match(read(report), /^window-key-message-count=[1-9]\d* window-enter-count=11\b/m);
-            const snapshot = n => read(report + '.line-' + String(n).padStart(2, '0') + '.console.txt').replace(/^\[\d+\] ?/gm, '');
+            assert.match(result.stdout, /^window-key-message-count=[1-9]\d* window-enter-count=11\b/m);
+            const snapshot = n => result.snapshots['line-' + String(n).padStart(2, '0')].text.replace(/^\[\d+\] ?/gm, '');
             assert.match(screen, /INNER-NATIVE-RETURNED/);
             assert.match(snapshot(2), />echo status=%errorlevel%\s+status=37\b/i);
             assert.match(snapshot(8), />echo INNER-OK\s+INNER-OK\b/i);
@@ -412,7 +412,7 @@ async function runNative(root, bin, observer, out, retire, monitor) {
             assert(snapshot(3).includes(banner), snapshot(3));
             assert(snapshot(4).split(/\r?\n/).some(line => line.trimEnd().toLowerCase() === root.toLowerCase()), snapshot(4));
             assert.match(snapshot(6), />exit\s+.*>echo resumed\s+resumed\s+.*>\s*$/i);
-            assert.match(read(report), /^scripted-console-input=delivered\b/m);
+            assert.match(result.stdout, /^scripted-console-input=delivered\b/m);
         }
         console.log('CMD session', arch, 'ms', Date.now() - begin);
     }
