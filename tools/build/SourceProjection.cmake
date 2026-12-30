@@ -38,18 +38,29 @@ function(ntvdm_source_projection output source start end preamble line_directive
 endfunction()
 
 # Keep fixed test slices out of CMake's graph regeneration inputs.
-function(ntvdm_sas_projection output)
+function(ntvdm_sas_projection)
   set(generator "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/SasProjection.cmake")
-  set(outputs "${CMAKE_CURRENT_BINARY_DIR}/${output}")
-  if(NOT output STREQUAL "original_bios_width.h")
-    get_filename_component(stem "${output}" NAME_WE)
-    list(APPEND outputs "${CMAKE_CURRENT_BINARY_DIR}/${stem}.sha256")
-  endif()
+  set(outputs)
+  foreach(slice IN LISTS ARGN)
+    list(APPEND outputs "${CMAKE_CURRENT_BINARY_DIR}/${slice}")
+    get_filename_component(name "${slice}" NAME)
+    if(NOT name STREQUAL "original_bios_width.h")
+      cmake_path(REPLACE_EXTENSION slice LAST_ONLY .sha256)
+      list(APPEND outputs "${CMAKE_CURRENT_BINARY_DIR}/${slice}")
+    endif()
+  endforeach()
   add_custom_command(OUTPUT ${outputs}
-    COMMAND "${CMAKE_COMMAND}" "-DNTVDM_REPO=${NTVDM_REPO}" "-Doutput=${output}" -P "${generator}"
+    COMMAND "${CMAKE_COMMAND}" "-DNTVDM_REPO=${NTVDM_REPO}" "-Dslices=${ARGN}" -P "${generator}"
     DEPENDS "${NTVDM_REPO}/src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c"
       "${generator}" "${CMAKE_CURRENT_FUNCTION_LIST_FILE}"
     VERBATIM)
+endfunction()
+
+# These CTest consumers share a build graph and a single source dependency.
+function(ntvdm_sas_unit_inputs)
+  set(slices dos-tests/memory.inc ccpu-tests/original_bios_width.h command-tests/guest-memory-coordination.c)
+  ntvdm_sas_projection(${slices})
+  add_custom_target(sas-unit-inputs DEPENDS ${slices})
 endfunction()
 
 # Bounded projections of known current C bodies, never a general C parser.

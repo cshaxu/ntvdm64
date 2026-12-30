@@ -1,4 +1,4 @@
-// @tool-integration
+// @tool-integration transaction
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -7,6 +7,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { cmake } from './cmake.mjs';
 import { capturedTool, repo, hashFile, withEvidence, withScratchDirectory } from './fixture-process.mjs';
+import { testMedia } from './test-media.mjs';
 import { performanceRun } from '../integration/observation/performance-evidence.mjs';
 
 test('standalone and nested test lifetimes, retry and final delivery cleanup', () =>
@@ -20,12 +21,13 @@ test('standalone and nested test lifetimes, retry and final delivery cleanup', (
         for (const dir of ['tools/build', 'tools/audit']) fs.mkdirSync(path.join(cwd, dir), { recursive: true });
         for (const file of ['test.ini', 'tools/build/DeliveryRoot.cmake', 'tools/build/OutputPath.cmake',
             'tools/build/TempPolicy.cmake', 'tools/build/TempPolicy.mjs', 'tools/build/Test.cmake',
-            'tools/build/DeliveryPackage.cmake', 'tools/build/guest-media.json', 'tools/build/TestSelection.cmake', 'tools/build/Clear-BuildOutput.mjs', 'tools/audit/DeliveryEvidence.mjs',
+            'tools/build/DeliveryPackage.cmake', 'tools/build/TestSelection.cmake', 'tools/build/Clear-BuildOutput.mjs', 'tools/audit/DeliveryEvidence.mjs',
             'tools/audit/DeliveryTiming.mjs'])
             fs.copyFileSync(path.join(repo, file), path.join(cwd, file));
         const run = (level, nested = false, fail = false, only = '', id = 'sample') => spawnSync(cmake,
             ['-DRUN=' + id, '-DLEVEL=' + level, '-DGATES=' + only,
-                ...(level === 'L0' ? ['-DENTRY_CLOCK=' + new Date().toTimeString().slice(0,8) + '.00'] : []), '-P', 'tools/build/Test.cmake'],
+                ...(level === 'L0' ? ['-DENTRY_CLOCK=' + new Date().toTimeString().slice(0,8) + '.00'] : []),
+                '-P', only ? 'selection.cmake' : 'tools/build/Test.cmake'],
             { cwd, encoding: 'utf8', ...capturedTool, env: { ...process.env,
                 NTVDM_DELIVERY_TEST_ROOT: nested ? slot : '', TEST_LEVEL: level, FAIL_FIXTURE: fail ? '1' : '' } });
         const fixture = `import fs from 'node:fs';
@@ -78,9 +80,6 @@ test('standalone and nested test lifetimes, retry and final delivery cleanup', (
             if (value('--runtime-root').endsWith('/winnt')) {
                 const bin = value('--runtime-root') + '/system32/';
                 assert(fs.existsSync(bin + 'COMMAND.COM'));
-                const media = JSON.parse(fs.readFileSync('tools/build/guest-media.json'));
-                for (const {path} of media.test_files)
-                    assert(!fs.existsSync(value('--runtime-root') + '/' + path.slice(path.indexOf('/') + 1)), path);
                 assert.equal(value('--build-cache'), 'assets/release');
                 const images = JSON.parse(fs.readFileSync('assets/release/product-system32-manifest.json'));
                 assert.equal(images.length, 13);
@@ -91,30 +90,28 @@ test('standalone and nested test lifetimes, retry and final delivery cleanup', (
             }
             assert.equal(process.argv.includes('--skip-unit-tests'), targeted);
         ` + fixture.replace('--output-root', '--log-root').replace('checkpoint.json', 'timings.json'));
-        // The release alone must suffice before any delivery has been built.
-        for (const name of ['release', 'WINNT.zip'])
-            fs.cpSync(path.join(repo, 'assets', name), path.join(cwd, 'assets', name), {recursive: true});
-        const standalone = run('large', false, false, '', '');
-        assert.equal(standalone.status, 0, standalone.stderr);
-        assert(!fs.existsSync(path.join(path.dirname(slot), 'standalone-tests')));
-        assert.equal(fs.readFileSync(at('backup/0'), 'utf8'), 'original');
-        const failed = run('large', false, true);
-        assert.match(failed.stderr, /Test failed \(7\)/);
-        assert(!fs.existsSync(at('Full')));
-        // One full lifecycle per cleanup branch. Gate-list permutations below
-        // exercise the same selector without launching another fake suite.
-        for (const level of ['large', 'L2']) {
-            const result = run(level);
-            assert.equal(result.status, 0, result.stderr);
-            assert(!fs.existsSync(at('Full')));
+        // Check the actual batch once. The independent release below only
+        // needs distinct bytes per image to detect a swapped or missing copy.
+        const runtime = testMedia('WINNT');
+        const release = name => path.join(cwd, 'assets/release', name);
+        const images = JSON.parse(fs.readFileSync(path.join(runtime, 'product-system32-manifest.json')));
+        for (const row of images) {
+            assert.equal(path.basename(row.Name), row.Name);
+            write(release(row.Name), row.Name);
+            row.Sha256 = hashFile(release(row.Name));
         }
-        // Exercise the shared fatal exit with a real nested request. The
-        // remaining invalid selections have no output or lock lifetime.
-        const refused = run('targeted', true, false, 'dos-shell');
-        assert.equal(refused.status, 1, refused.stderr);
-        assert.match(refused.stderr.replace(/\s+/g, ' '), /Targeted checks require an explicit standalone gate list/);
+        for (const file of ['release-manifest.json', 'product-system32-manifest.json'])
+            write(release(file), JSON.stringify(images));
+        write(release('nthook32-LICENSE.txt'), 'license');
+        function addon(file) {
+            write(release(file), file);
+            return [{file, sha256: hashFile(release(file))}];
+        }
+        write(release('addon-manifest.json'), JSON.stringify({drivers: addon('test.sys'), utilities: addon('tool.exe')}));
+        write(path.join(cwd, 'WINNT/system32/COMMAND.COM'), 'command');
         write(path.join(cwd, 'selection.cmake'), `
             cmake_minimum_required(VERSION 4.4.1)
+            file(ARCHIVE_CREATE OUTPUT assets/WINNT.zip PATHS WINNT FORMAT zip)
             include(tools/build/TestSelection.cmake)
             select_test_gates(medium "" "")
             if(selection_error OR NOT selection STREQUAL "--level;medium")
@@ -131,7 +128,7 @@ test('standalone and nested test lifetimes, retry and final delivery cleanup', (
               endif()
             endforeach()
             foreach(level IN ITEMS small medium large)
-              select_test_gates("\${level}" dos-shell "\${slot}")
+              select_test_gates("\${level}" dos-shell "$ENV{NTVDM_DELIVERY_TEST_ROOT}")
               if(NOT selection_error STREQUAL "Only standalone targeted checks accept a gate list")
                 message(FATAL_ERROR "Unexpected gate list acceptance for \${level}")
               endif()
@@ -139,23 +136,41 @@ test('standalone and nested test lifetimes, retry and final delivery cleanup', (
             select_test_gates(targeted "" "")
             if(NOT selection_error STREQUAL "Targeted checks require an explicit standalone gate list")
               message(FATAL_ERROR "Unexpected empty gate list acceptance")
-            endif()`);
-        const refusals = spawnSync(cmake, ['-Dslot=' + slot, '-P', 'selection.cmake'],
-            { cwd, encoding: 'utf8', ...capturedTool });
-        assert.equal(refusals.status, 0, refusals.stderr);
+            endif()
+            include(tools/build/Test.cmake)`);
+        const refused = run('targeted', true, false, 'dos-shell');
+        assert.equal(refused.status, 1, refused.stderr);
+        assert.match(refused.stderr.replace(/\s+/g, ' '), /Targeted checks require an explicit standalone gate list/);
+        write(path.join(cwd, 'tools/build/guest-media.json'),
+            JSON.stringify({archive_sha256: hashFile(path.join(cwd, 'assets/WINNT.zip'))}));
+        // Exercise both the standalone release and L2 alias with one suite.
+        // The published delivery below still takes the full large selection.
+        const standalone = run('L2', false, false, '', '');
+        assert.equal(standalone.status, 0, standalone.stderr);
+        assert(!fs.existsSync(path.join(path.dirname(slot), 'standalone-tests')));
+        assert.equal(fs.readFileSync(at('backup/0'), 'utf8'), 'original');
+        const failed = run('large', false, true);
+        assert.match(failed.stderr, /Test failed \(7\)/);
+        assert(!fs.existsSync(at('Full')));
+        // Each invocation loads the real evidence entry with fresh arguments
+        // in this contract's private worker. No child or mock suite is needed
+        // to review an existing receipt.
+        const entry = path.join(cwd, 'tools/audit/DeliveryEvidence.mjs');
+        async function review(reason, action = 'finish', ...args) {
+            const saved = process.argv;
+            try {
+                process.argv = [process.execPath, entry, action, slot, 'sample', ...args];
+                await import(pathToFileURL(entry).href + '?' + reason);
+            } finally { process.argv = saved; }
+        }
+        const rejected = (reason, pattern) => assert.rejects(review(reason), pattern);
+        write(at('Full/timings.json'), '{"passed":true,"cases":[]}');
+        await review('targeted', 'standalone', 'targeted', '0');
+        assert(!fs.existsSync(at('Full')));
         assert.equal(fs.readFileSync(at('backup/0'), 'utf8'), 'original');
         const nested = run('small', true);
         assert.equal(nested.status, 0, nested.stderr);
         const report = at('Full/unit-tests/checkpoint.json');
-        // Exercise each refusal against the same tree, then run the real CLI for final cleanup.
-        const finish = [path.join(cwd, 'tools/audit/DeliveryEvidence.mjs'), 'finish', slot, 'sample'];
-        async function rejected(reason, pattern) {
-            const saved = process.argv;
-            try {
-                process.argv = [process.execPath, ...finish];
-                await assert.rejects(import(pathToFileURL(finish[0]).href + '?' + reason), pattern);
-            } finally { process.argv = saved; }
-        }
         write(at('attempt-1/backup/0'), 'retry');
         write(at('level.txt'), 'small');
         write(at('passed.txt'), 'small ' + hashFile(report).toLowerCase());
@@ -214,8 +229,7 @@ test('standalone and nested test lifetimes, retry and final delivery cleanup', (
         // This checkout-relative namesake is outside the configured workspace.
         const namesake = path.join(cwd, 'current/delivery-0/run.txt');
         write(namesake, 'unrelated');
-        const done = spawnSync(process.execPath, finish, { cwd, ...capturedTool, encoding: 'utf8' });
-        assert.equal(done.status, 0, done.stderr);
+        await review('done');
         assert(!fs.existsSync(at('')));
         assert.equal(fs.readFileSync(namesake, 'utf8'), 'unrelated');
     }));

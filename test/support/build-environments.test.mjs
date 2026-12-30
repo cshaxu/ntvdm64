@@ -10,12 +10,15 @@ test('owned children retain local temporary paths and replace foreign ones', asy
         for (const candidate of [repo, dir, shortRoot()]) {
             const capture = {};
             const env = { ...process.env, TEMP: candidate, TMP: candidate, TMPDIR: repo };
-            const child = await runOwned(process.execPath, ['-e',
-                'console.log(JSON.stringify([process.env.TMP,process.env.TEMP,process.env.TMPDIR]))'],
+            const child = await runOwned(process.env.ComSpec, ['/d', '/v:off', '/c', 'set TMP&set TEMP'],
                 { capture, env });
             assert.equal(child.exit, 0);
             const expected = candidate === repo ? path.join(process.env.NTVDM_TEMP, 'current') : candidate;
-            assert.deepEqual(JSON.parse(capture.stdout), [expected, expected, expected]);
+            const values = Object.fromEntries(capture.stdout.trim().split(/\r?\n/).map(line => {
+                const at = line.indexOf('=');
+                return [line.slice(0, at).toUpperCase(), line.slice(at + 1)];
+            }));
+            for (const key of ['TMP','TEMP','TMPDIR']) assert.equal(values[key], expected);
         }
     });
 });

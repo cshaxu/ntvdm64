@@ -222,7 +222,7 @@ for (const [key, name] of nativeOptions) {
 
 function verifyPackage(root, checkExports = false) {
     const binary = packageBinaryRoot(root);
-    const published = verifiedPackageManifest(root, (name, bytes) => {
+    const published = verifiedPackageManifest(root, (name, bytes, declaredMachine) => {
         if (name === 'ntvdm.exe') verifyHostManifest(bytes, name);
         if (checkExports && (name === 'ntvdm.exe' || name === 'wow32.dll')) {
             const begin = performance.now();
@@ -235,6 +235,7 @@ function verifyPackage(root, checkExports = false) {
             preparationBreakdown[key + '-export-ordinals'] = ms(begin);
         }
         const machine = name === 'nthook64.dll' || native.has(name) ? 0x8664 : 0x14c;
+        assert.equal(declaredMachine, machine, 'Wrong manifest machine: ' + name);
         assert.equal(bytes.readUInt16LE(bytes.readUInt32LE(60) + 4), machine, 'Wrong runtime machine: ' + name);
     });
     const rows = new Map(published.map(row => [row.name.toLowerCase(), row]));

@@ -1,7 +1,5 @@
 include_directories("${CMAKE_SOURCE_DIR}/src/compat/xp-abi")
 set(_capture_coordination "${CMAKE_CURRENT_BINARY_DIR}/guest-memory-coordination.c")
-include("${CMAKE_SOURCE_DIR}/tools/build/SourceProjection.cmake")
-ntvdm_sas_projection(guest-memory-coordination.c)
 ntvdm_source_projection(command-streams.c "${CMAKE_SOURCE_DIR}/src/compat/command/command_request.c"
   "#include \"compat/command/mvdm_command_launch_request_interface.h\"" "void compat_command_launch_destroy(" "" TRUE)
 add_executable(mvdm-command-capture-test
@@ -15,6 +13,7 @@ add_executable(mvdm-command-capture-test
   "${CMAKE_SOURCE_DIR}/src/compat/guest-fs/guest_fs.c"
   "${CMAKE_BINARY_DIR}/command-streams.c"
   "${CMAKE_SOURCE_DIR}/src/compat/guest-fs/guest_oem.c")
+add_dependencies(mvdm-command-capture-test sas-unit-inputs)
 target_include_directories(mvdm-command-capture-test PRIVATE
   "${CMAKE_SOURCE_DIR}/src"
   "${CMAKE_SOURCE_DIR}/src/ntvdm-exe/command"

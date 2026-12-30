@@ -1,15 +1,20 @@
-// @tool-integration
+// @tool-integration lifecycle
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { spawn, spawnSync } from 'node:child_process';
+import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { once } from 'node:events';
 import { checkedPath, claim, scratchDirectory, shortScratch } from './output-path.mjs';
 import { capturedTool, repo, runOwned, withScratchDirectory } from './fixture-process.mjs';
 import { freshGuestProbePath, guestWindowsPath, removeGuestProbeCopy } from '../integration/prepare-guest-probe-copy.mjs';
 import { stagePackage, resetPackage, parkPackage } from '../integration/observation/stage-package.mjs';
+
+test('suite desktop catches transient writes', () => {
+    execFileSync(path.join(repo, 'build/.ninja/fixtures-x64/suite-desktop.exe'),
+        ['--check-files'], {windowsHide:true});
+});
 
 test('test.ini rejects missing, redirected and over-budget outputs before creating scratch', () =>
     withScratchDirectory('quota-check', async root => {
@@ -25,12 +30,10 @@ test('test.ini rejects missing, redirected and over-budget outputs before creati
             cwd, ...capturedTool, encoding: 'utf8', env: { ...process.env, TMP: scratch }
         });
         assert.match(check().stderr, /Missing or linked test.ini/);
-        for (const key of ['../other\nMaxMB=1', shortScratch + '/../bad\nMaxMB=1']) {
-            fs.writeFileSync(ini, '[temp]\nPath=' + key + '\n\n' + profiles);
-            const invalid = check();
-            assert.equal(invalid.status, 1, invalid.stderr);
-            assert.match(invalid.stderr, /Bad test.ini/);
-        }
+        fs.writeFileSync(ini, '[temp]\nPath=' + shortScratch + '/../bad\nMaxMB=1\n\n' + profiles);
+        const invalid = check();
+        assert.equal(invalid.status, 1, invalid.stderr);
+        assert.match(invalid.stderr, /Bad test.ini Path/);
         const other = path.join(root, 'alternate (1)+', 'nested');
         const setRoot = root => fs.writeFileSync(ini, '[temp]\nPath=' + root + '\nMaxMB=1\n\n' + profiles);
         setRoot(other);
@@ -47,33 +50,19 @@ test('test.ini rejects missing, redirected and over-budget outputs before creati
         assert.equal(budgets.cold.L5, 123000);
         assert.equal(workRoot, other);
         setRoot(shortScratch);
-        // Exercise all malformed quotas with the same parser. The CLI cases
-        // above cover both fatal exits for invalid syntax and unsafe paths.
-        fs.writeFileSync(path.join(cwd, 'quotas.cmake'), `
-            cmake_minimum_required(VERSION 4.4.1)
-            include(tools/build/TempPolicy.cmake)
-            set(root "\${NTVDM_TEMP}")
-            file(READ test.ini config)
-            foreach(limit IN ITEMS "0" "1.5" "1\\nMaxMB=2")
-              string(REPLACE "MaxMB=1" "MaxMB=\${limit}" invalid "\${config}")
-              file(WRITE bad.ini "\${invalid}")
-              parse_temp_config(bad.ini)
-              if(NOT NTVDM_TEMP STREQUAL "")
-                message(FATAL_ERROR "Invalid quota accepted: \${limit}")
-              endif()
-            endforeach()`);
-        const quotas = spawnSync('cmake', ['-P', 'quotas.cmake'], { cwd, ...capturedTool, encoding: 'utf8' });
-        assert.equal(quotas.status, 0, quotas.stderr);
+        const protectedRoots = ['Fixtures', '.Tools', '.NINJA', '.ccache'];
+        for (const name of protectedRoots)
+            assert.throws(() => checkedPath(path.join(shortScratch, name, 'probe')), /Read-only build inputs|Protected inputs/);
+        const batch = spawnSync('cmake', ['-Dprotected=' + protectedRoots.join(';'),
+            '-P', path.join(repo, 'test/support/output-rejections.cmake')], { cwd, ...capturedTool, encoding: 'utf8' });
+        assert.equal(batch.status, 0, batch.stderr);
         fs.mkdirSync(path.join(cwd, 'build'));
         const stray = path.join(cwd,'build/stray.log');
         fs.writeFileSync(stray, 'keep');
         assert.match(check().stderr, /Non-cache build entry/);
         fs.unlinkSync(stray);
-        for (const name of ['Fixtures', '.Tools', '.NINJA', '.ccache']) {
-            const file = path.join(shortScratch, name, 'probe');
-            assert.throws(() => checkedPath(file), /Read-only build inputs|Protected inputs/);
-            assert.match(check('-DRECEIPT=' + file).stderr, /Protected input root/);
-        }
+        assert.match(check('-DRECEIPT=' + path.join(shortScratch, protectedRoots[0], 'probe')).stderr,
+            /Protected input root/);
         fs.mkdirSync(path.join(cwd, 'scratch/nested'), { recursive: true });
         fs.writeFileSync(path.join(cwd, 'scratch/a'), Buffer.alloc(500000));
         fs.writeFileSync(path.join(cwd, 'scratch/nested/b'), Buffer.alloc(500001));
@@ -132,48 +121,53 @@ test('early Windows installs use fixed names, decimal concurrency and immediate 
     } finally { fs.rmSync(task, {recursive: true}); }
 });
 
-for (const guest of [true, false]) test((guest ? 'setup' : 'scratch') + ' reclaims a killed owner', async () => {
+test('setup and scratch reclaim a killed owner', async () => {
     const task = scratchDirectory('owner-check');
     const setup = new URL('../integration/prepare-guest-probe-copy.mjs', import.meta.url);
     const paths = new URL('./output-path.mjs', import.meta.url);
-    const init = guest
-        ? "import {freshGuestProbePath,createGuestInstall} from '" + setup + "';" +
-          "const dir=freshGuestProbePath('203');createGuestInstall(dir,process.argv[1]);"
-        : "import {scratchDirectory,claim} from '" + paths + "'; import fs from 'node:fs';" +
-          "const dir=scratchDirectory('work',process.argv[1]);fs.writeFileSync(dir+'/stale','x');" +
-          "claim(dir+'.empty','scratch');const lease=claim(dir+'.partial','scratch');lease.save({id:'original'});" +
-          "import assert from 'node:assert/strict';fs.renameSync=()=>{throw Error('interrupt')};assert.throws(()=>lease.save({id:'partial'}),/interrupt/);";
-    const child = spawn(process.execPath, ['--input-type=module', '-e',
-        init + "process.on('message',()=>{});process.send(dir);", task],
-        { windowsHide: true, stdio: ['ignore', 'ignore', 'inherit', 'ipc'] });
+    // One abrupt exit releases both reservations and the incomplete receipts.
+    const child = spawn(process.execPath, ['--input-type=module', '-e', `
+        import {freshGuestProbePath,createGuestInstall} from '${setup}';
+        import {scratchDirectory,claim} from '${paths}';
+        import fs from 'node:fs';
+        import assert from 'node:assert/strict';
+        const setupDir=freshGuestProbePath('203');
+        createGuestInstall(setupDir,process.argv[1]);
+        const dir=scratchDirectory('work',process.argv[1]);
+        fs.writeFileSync(dir+'/stale','x');
+        claim(dir+'.empty','scratch');
+        const lease=claim(dir+'.partial','scratch');
+        lease.save({id:'original'});
+        fs.renameSync=()=>{throw Error('interrupt')};
+        assert.throws(()=>lease.save({id:'partial'}),/interrupt/);
+        process.on('message',()=>{});
+        process.send({setupDir,dir});
+    `, task], { windowsHide: true, stdio: ['ignore', 'ignore', 'inherit', 'ipc'] });
     const exit = once(child, 'exit');
-    const take = () => guest ? freshGuestProbePath('203') : scratchDirectory('work', task);
     let second, recovered;
     try {
-        const [first] = await Promise.race([once(child, 'message'), exit.then(() => { throw Error('Early owner exit'); })]);
-        second = take();
-        assert.notEqual(second, first);
-        if (!guest) {
-            assert(fs.existsSync(path.join(first, 'stale')));
-            assert.equal(claim(first + '.empty', 'scratch'), null);
-        }
+        const [{setupDir,dir}] = await Promise.race([once(child, 'message'), exit.then(() => { throw Error('Early owner exit'); })]);
+        second = freshGuestProbePath('203');
+        assert.notEqual(second, setupDir);
+        assert.notEqual(scratchDirectory('work', task), dir);
+        assert(fs.existsSync(path.join(dir, 'stale')));
+        assert.equal(claim(dir + '.empty', 'scratch'), null);
         child.kill();
         await exit;
-        if (!guest) {
-            claim(first + '.empty', 'scratch').release();
-            const partial = claim(first + '.partial', 'scratch');
-            assert.equal(partial.previous.id, 'original');
-            partial.release();
-            assert.throws(() => claim(first, 'guest'), /Unknown slot ownership/);
-        }
-        recovered = take();
-        assert.equal(recovered, first);
-        if (guest) assert(!fs.existsSync(first));
-        else assert.deepEqual(fs.readdirSync(first), []);
+        claim(dir + '.empty', 'scratch').release();
+        const partial = claim(dir + '.partial', 'scratch');
+        assert.equal(partial.previous.id, 'original');
+        partial.release();
+        assert.throws(() => claim(dir, 'guest'), /Unknown slot ownership/);
+        recovered = freshGuestProbePath('203');
+        assert.equal(recovered, setupDir);
+        assert(!fs.existsSync(setupDir));
+        assert.equal(scratchDirectory('work', task), dir);
+        assert.deepEqual(fs.readdirSync(dir), []);
     } finally {
         if (child.exitCode === null && child.signalCode === null) child.kill();
         await exit;
-        if (guest) for (const dir of [second, recovered]) if (dir) removeGuestProbeCopy(dir, task);
+        for (const dir of [second, recovered]) if (dir) removeGuestProbeCopy(dir, task);
         fs.rmSync(task, {recursive: true});
     }
 });

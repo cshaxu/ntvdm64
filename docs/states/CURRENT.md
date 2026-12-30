@@ -2,64 +2,41 @@
 
 ## Current Work
 
-**Active: M0 T519 S18** L0 filesystem ownership, Ordinary Mode.
+**Active: M0 T519 S19** L1 workflow cost, Ordinary Mode.
 
 ## Active Packet
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T519 S18 P36, Ordinary |
+| Identifier Mode | Numeric T519 S19 P1, Ordinary |
 | Candidate Proposal | [Suites](../proposals/proposal-integration-suites-001.md) |
-| Original Owner Request | [L0 I/O](../etc/evidence/t519-s18.md) |
-| Admission And Approval | Owner added S18. Suspend [S17](../etc/evidence/t519-s17.md) after P37. |
-| Objective | Rebuild L0 for memory-only units. Verify physical build contracts separately, prohibit temporary writes and pursue 8 s active and 28 slot seconds with fewer launches. |
-| Non-goals | No production or shared component changes, no L2–L5 execution. |
-| Reference Baseline | b7961394cb, all A–F units. |
-| Files And ABI Surface | Test framework, fixture builds, filesystem cases, isolated desktop supervisor. No product ABI change. |
+| Original Owner Request | [L1 audit](../etc/evidence/t519-s19.md) |
+| Admission And Approval | Owner closed S18 and admitted S19. S17 remains paused. |
+| Objective | Remove duplicate tool invocations, release idle capacity and preserve real DOS and native coverage. |
+| Non-goals | No host, mirror or public component changes. No L2–L5 runs. |
+| Reference Baseline | 51f529119a, full L0 and L1. |
+| Files And ABI Surface | Test registration, fixtures and timing. No product ABI change. |
 | Applicable Rules | Execution, architecture, coding, documentation and source policy. |
-| Verification | P36 L0 only, four topological slots, isolated desktop and unchanged coverage. |
-| Expected Markers | Matching unit selection, transient write guard and actual file, byte and time measurements. |
-| Asset Needs | Current release and prebuilt test inputs. |
-| Reporting Requirements | Compare distinct paths, observed sizes and elapsed times with the same measurement scope. |
-| Stop Conditions | Lost events, ownership uncertainty or coverage loss. |
-| Exit Criteria | Passing L0, reviewed evidence, clean pushed tree. |
-| P3 Verification | [Batches](../etc/evidence/t519-s18.md) L0 passed. L1 fixture corrected, functional checks passed, 13.441 s active exceeds 10 s. |
-| P4 Verification | [Host modules](../etc/evidence/t519-s18.md) 1635 selected, 18.934 s active, 20.790 s complete. |
-| P5 Verification | [Lifetime](../etc/evidence/t519-s18.md) 1635 selected, 15.394 s active, 16.805 s complete. |
-| P6 Verification | [Shared queue](../etc/evidence/t519-s18.md) 1635 selected, 16.664 s active, 18.221 s complete. |
-| P7 Verification | [Grouped vectors](../etc/evidence/t519-s18.md) 1635 selected, 14.331 s active, 15.630 s complete. |
-| P8 Verification | [Controlled lifetimes](../etc/evidence/t519-s18.md) 1635 selected, 17.340 s active, 18.767 s complete. |
-| P9 Verification | [Launch groups](../etc/evidence/t519-s18.md) 1635 selected, 15.163 s active, 16.725 s complete. |
-| P10 Verification | [Groups](../etc/evidence/t519-s18.md) 1635 selected, 12.351 s active, 13.704 s complete. |
-| P11 Verification | [Launch contracts](../etc/evidence/t519-s18.md) 1635 selected, 11.682 s active, 13.133 s complete. |
-| P12 Verification | [Process inventory](../etc/evidence/t519-s18.md) 1635 selected, 12.387 s active, 13.899 s complete. |
-| P13 Verification | [Synchronization](../etc/evidence/t519-s18.md) 1635 selected, 12.451 s active, 14.045 s complete. |
-| P14 Verification | [Proof scheduling](../etc/evidence/t519-s18.md) 1635 selected, 10.680 s active, 12.232 s complete. |
-| P15 Verification | [ABI inputs](../etc/evidence/t519-s18.md) 1635 selected, 9.733 s active, 11.370 s complete. |
-| P16 Verification | [Local fixtures](../etc/evidence/t519-s18.md) 1635 selected, 9.971 s active, 11.506 s complete. |
-| P36 Verification | [Drive the WOW page clock deterministically and reconcile platform checks](../etc/evidence/t519-s18.md) 8.612 s active, 29.365 slot seconds, 392 starts, 10.140 s complete. |
-| P35 Verification | [Exercise stale registry writers in memory](../etc/evidence/t519-s18.md) 8.110 s active, 28.161 slot seconds, 392 starts, 9.468 s complete. |
-| P34 Verification | [Isolate console classification and WOW boot environment inputs](../etc/evidence/t519-s18.md) 8.307 s active, 28.745 slot seconds, 398 starts, 9.757 s complete. |
-| P33 Verification | [Observe terminal cleanup and join returning lifecycle cases](../etc/evidence/t519-s18.md) 9.024 s active, 31.159 slot seconds, 402 starts, 10.532 s complete. |
-| P32 Verification | [Test worker signals and WOW queue topology without desktop peers](../etc/evidence/t519-s18.md) 8.254 s active, 28.676 slot seconds, 406 starts, 9.767 s complete. |
-| P31 Verification | [Separate native desktop references from WOW dispatch units](../etc/evidence/t519-s18.md) 8.469 s active, 29.309 slot seconds, 409 starts, 9.961 s complete. |
-| P30 Verification | [Drive heartbeat waits and isolate environment projection](../etc/evidence/t519-s18.md) 9.854 s active, 34.009 slot seconds, 410 starts, 11.377 s complete. |
-| P29 Verification | [Model worker shutdown and timer inputs in memory](../etc/evidence/t519-s18.md) 8.767 s active, 30.447 slot seconds, 410 starts, 10.157 s complete. |
-| P28 Verification | [Consolidate module leases and reuse the isolated suite desktop](../etc/evidence/t519-s18.md) 10.074 s active, 34.962 slot seconds, 419 starts, 11.617 s complete. |
-| P27 Verification | [Share returning lifecycle and WOW message sessions](../etc/evidence/t519-s18.md) 9.393 s active, 32.859 slot seconds, 436 starts, 10.742 s complete. |
-| P26 Verification | [Check WOW completion and read binding symbols in memory](../etc/evidence/t519-s18.md) 9.772 s active, 34.010 slot seconds, 438 starts, 11.291 s complete. |
-| P25 Verification | [Batch native fixtures and observe frontend wait readiness](../etc/evidence/t519-s18.md) 9.871 s active, 34.481 slot seconds, 445 starts, 11.531 s complete. |
-| P24 Verification | [Separate native image checks and module loading](../etc/evidence/t519-s18.md) 8.502 s active, 29.660 slot seconds, 464 starts, 10.029 s complete. |
-| P23 Verification | [Exercise native resource lanes through the shared scheduler](../etc/evidence/t519-s18.md) 9.631 s active, 33.492 slot seconds, 464 starts, 11.308 s complete. |
-| P22 Verification | [Freeze generated inputs once per native batch](../etc/evidence/t519-s18.md) 9.062 s active, 31.391 slot seconds, 464 starts, 10.619 s complete. |
-| P21 Verification | [Reuse deterministic layer selection checks](../etc/evidence/t519-s18.md) 9.556 s active, 33.278 slot seconds, 464 starts, 11.115 s complete. |
-| P20 Verification | [Unify native module and child execution](../etc/evidence/t519-s18.md) 11.718 s active, 40.545 slot seconds, 466 starts, 13.594 s complete. |
-| P19 Verification | [Unify native registration by owner and architecture](../etc/evidence/t519-s18.md) 9.813 s active, 34.098 slot seconds, 466 starts, 11.373 s complete. |
-| P18 Verification | [Retire legacy host entry points](../etc/evidence/t519-s18.md) 9.278 s active, 32.209 slot seconds, 466 starts, 10.816 s complete. |
-| P17 Verification | [Addon CLI](../etc/evidence/t519-s18.md) 1635 selected, 9.964 s active, 11.465 s complete. |
-| P2 Verification | [Memory units](../etc/evidence/t519-s18.md) 1635 selected, 19.927 s active, 21.439 s complete. L1 tool execution pending. |
-| P1 Verification | [L0 I/O](../etc/evidence/t519-s18.md) 1648 selected, 22.233 s active, 23.850 s complete. |
-| Similar-Issue Sweep | Addon, CTest, native, alternate CPU, support and tools. |
+| Verification | Four topological slots, isolated desktops, cold and hot L0 and L1. |
+| Expected Markers | Both L1 groups, full L0 checkpoint and tier budgets. |
+| Asset Needs | Current release and verified test inputs. |
+| Reporting Requirements | Charge setup and execution separately. Report physical checks and process counts. |
+| Stop Conditions | Loss of coverage, isolation or process ownership. |
+| Exit Criteria | L1 cold and hot within 10 s active, L0 within 10 s, reviewed evidence and clean pushed tree. |
+| Similar-Issue Sweep | Release, support, command utilities, interactive sessions and supervisor. |
+
+P1 verified with retained build caches. Cold/hot L1 7.255/7.235 s and
+L0 7.537/7.617 s. First creation of seven infrastructure proofs cost
+11.752 s active for L1 and exceeded the budget. See the linked evidence.
+
+## S18 Closure Record
+
+[Owner closure after P36](../etc/evidence/t519-s18.md). The revised L0 limit is
+10 s active. Real OS dependencies remain documented. S19 owns L1 overruns.
+
+## S17 Closure Record
+
+[Paused after P37](../etc/evidence/t519-s17.md) for S18 and S19. Final L4 acceptance remains open.
 
 ## S16 Closure Record
 
@@ -262,7 +239,11 @@ S7-S12 [reopening](../etc/evidence/t500-reopened.md) and [closure](../history/m0
 
 [Prior baseline](../etc/evidence/t500-s14.md) and [closure](../history/m0-t500-s15-closure.md).
 
-### S16 Closure Record
+### S17 Closure Record
+
+[Paused after P37](../etc/evidence/t519-s17.md) for S18 and S19. Final L4 acceptance remains open.
+
+## S16 Closure Record
 
 [Evidence](../etc/evidence/t500-s16.md).
 
@@ -270,7 +251,11 @@ S7-S12 [reopening](../etc/evidence/t500-reopened.md) and [closure](../history/m0
 
 [Evidence](../etc/evidence/t500-s17.md).
 
-### S18 Closure Record
+#P1 verified with retained build caches. Cold/hot L1 7.255/7.235 s and
+L0 7.537/7.617 s. First creation of seven infrastructure proofs cost
+11.752 s active for L1 and exceeded the budget. See the linked evidence.
+
+## S18 Closure Record
 
 [Prior baseline](../etc/evidence/t500-s17.md) and [closure](../history/m0-t500-s18-closure.md).
 

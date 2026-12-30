@@ -34,6 +34,13 @@ done:
     CloseHandle(file);
     return error;
 }
+static DWORD machine(const wchar_t *arch, const wchar_t *file)
+{
+    WORD expected = !wcscmp(arch, L"x86") ? IMAGE_FILE_MACHINE_I386 :
+        !wcscmp(arch, L"x64") ? IMAGE_FILE_MACHINE_AMD64 : 0;
+    return expected ? check_machine(file, expected) : ERROR_INVALID_PARAMETER;
+}
+
 int wmain(int argc, wchar_t **argv)
 {
     if (argc > 2 && !wcscmp(argv[1], L"--occupied")) {
@@ -49,10 +56,12 @@ int wmain(int argc, wchar_t **argv)
         }
         return occupied && wprintf(L"%ls\n",occupied)<0 ? ERROR_WRITE_FAULT : 0;
     }
-    if (argc == 4 && !wcscmp(argv[1], L"--machine")) {
-        WORD machine = !wcscmp(argv[2], L"x86") ? IMAGE_FILE_MACHINE_I386 :
-            !wcscmp(argv[2], L"x64") ? IMAGE_FILE_MACHINE_AMD64 : 0;
-        return machine ? (int)check_machine(argv[3], machine) : ERROR_INVALID_PARAMETER;
+    if (argc == 4 && !wcscmp(argv[1], L"--machine"))
+        return (int)machine(argv[2], argv[3]);
+    if (argc >= 4 && !(argc % 2) && !wcscmp(argv[1], L"--machines")) {
+        for (int i = 2; i < argc; i += 2)
+            if (wprintf(L"%lu\n", machine(argv[i], argv[i+1])) < 0) return ERROR_WRITE_FAULT;
+        return 0;
     }
     return ERROR_INVALID_PARAMETER;
 }

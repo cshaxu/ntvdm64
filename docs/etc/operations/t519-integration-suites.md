@@ -24,7 +24,8 @@ Only .ccache and .ninja persist in build. Never write test output to source inst
 | S15 | Closed P4. L5 Windows 95, 98 and Me on VDMBOOT within 240 s. Reconcile S9 failures. |
 | S16 | Closed P1. [Dynamic Large](../evidence/t519-s16.md) qualified in 427.932 s including build and publication. |
 | S17 | Paused after P37. Rebuild L4 with six DOS journeys, verified install reuse, actual Win3 modes and dual editors. Hot active ≤30 s. Measure cold independently. |
-| S18 | Audit L0 filesystem use, preserve real file cases and guard execution. [Evidence](../evidence/t519-s18.md). |
+| S18 | Closed P36. L0 active ≤10 s. [Evidence](../evidence/t519-s18.md). |
+| S19 | [L1 workflow cost](../evidence/t519-s19.md). Run all user journeys and validate seven infrastructure contracts by input. Cold and hot ≤10 s active, retaining L0. |
 
 Count each entire command including common preparation and cleanup. Preserve
 the prior tiers at each step. The final measurement uses a single graph with

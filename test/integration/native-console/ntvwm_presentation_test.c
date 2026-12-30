@@ -579,13 +579,14 @@ static void run_case(unsigned mode)
                         CHECK(state.changes>writes);
                         CHECK(state.first_glyph==0x2604);
                         CHECK(!ntvwm_exe_presentation_capture(endpoint));
-                        CHECK(WaitForSingleObject(state.publication_ack,80)==WAIT_TIMEOUT);
                         CHECK(WriteConsoleOutputCharacterW(buffer,L"H",1,(COORD){0,10},&count) && count==1);
                         CHECK(!ntvwm_exe_presentation_capture(endpoint));
-                        CHECK(WaitForSingleObject(state.publication_ack,80)==WAIT_TIMEOUT);
+                        /* The next visible title fences both no-op captures.
+                         * End also checks the exact frame count after draining. */
                         CHECK(SetConsoleTitleW(L"Changed capture title"));
                         CHECK(!ntvwm_exe_presentation_capture(endpoint));
                         CHECK(WaitForSingleObject(state.publication_ack,5000)==WAIT_OBJECT_0);
+                        CHECK(state.frames==4 && state.changes==writes+1);
                         CHECK(SetConsoleCursorPosition(buffer,(COORD){3,4}));
                         CHECK(!ntvwm_exe_presentation_capture(endpoint));
                         /* End must drain this pending cursor before barrier,

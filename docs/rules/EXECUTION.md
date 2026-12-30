@@ -757,6 +757,15 @@ tool and rule identities, relevant environment and arguments. Missing or
 unverifiable dependencies require real execution. Never infer a lifecycle,
 timing or native execution result from a matching build or file hash.
 
+L1 may reuse successful infrastructure self-checks registered in
+test/support/tool-proof.mjs under the same content and dependency rules.
+This covers synthetic cleanup, publication, path ownership, SAS generation,
+supervision, staging and build environment exercises only. Unknown inputs,
+a changed key or incomplete evidence require execution. Report hits and
+executions separately. Always run the actual package checks, ownership and
+supervision, DOS and native sessions and tool CLI workflows. Report first
+proof creation separately from a fresh runtime with retained build caches.
+
 Use the outstanding gate set for fixed fixture selection. Prepare each
 architecture once per delivery and bind reuse to the successful producer
 and its output hashes. Recheck before consumption. Keep standalone and

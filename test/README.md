@@ -222,8 +222,16 @@ recursively. L0 runs the pure assertions. L1 basic-tools runs the real
 CLI workflows, physical tool contracts under test/tools/build and support
 fixtures marked // @tool-integration. Use that marker only when the test
 itself observes a real OS or tool boundary. Keep decision logic in L0.
-Release validation uses isolated copies. Each selected file must register a
-passing test. Build tool inputs before running the selected tiers.
+Release validation uses isolated copies. Each selected self-check must pass or have
+an intact success proof for its declared inputs. See tool-proof.mjs for
+the seven eligible infrastructure checks. Newly discovered contracts run
+by default. Every batch validates its own runtime and runs real tool CLI,
+DOS and native sessions. Build tool inputs before running the selected tiers.
+Within L1 each executed physical file takes one slot and uses its own Node worker
+inside the isolated suite job. Optional marker suffixes describe publication
+transactions, supervisor deadlines or resource lifetimes. They affect only
+ready-queue priority. The two DOS shells reserve two slots together to prove
+overlap and release the first slot as soon as either shell finishes.
 
 `integration/` owns entrypoints that actually start the selected product,
 exercise real RPC/worker/frontend/guest behavior and inspect its output or

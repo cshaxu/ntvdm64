@@ -28,7 +28,7 @@ export function verifiedPackageManifest(root, inspect) {
         const bytes = fs.readFileSync(image);
         const sha256 = hashBytes(bytes);
         assert.equal(sha256, row.Sha256.toUpperCase(), 'Package component hash mismatch: ' + name);
-        inspect?.(name.toLowerCase(), bytes);
+        inspect?.(name.toLowerCase(), bytes, row.Machine);
         return { name: row.Name, machine: row.Machine, sha256 };
     });
 }

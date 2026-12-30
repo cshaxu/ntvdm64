@@ -1,6 +1,5 @@
-include("${CMAKE_SOURCE_DIR}/tools/build/SourceProjection.cmake")
-ntvdm_sas_projection(original_bios_width.h)
 add_executable(mvdm-host-ccpu386-bios-width-test ccpu_bios_width_test.c "${CMAKE_CURRENT_BINARY_DIR}/original_bios_width.h")
+add_dependencies(mvdm-host-ccpu386-bios-width-test sas-unit-inputs)
 target_include_directories(mvdm-host-ccpu386-bios-width-test PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
 target_compile_options(mvdm-host-ccpu386-bios-width-test PRIVATE /UNDEBUG)
 add_test(NAME mvdm-host.ccpu386.bios_width COMMAND mvdm-host-ccpu386-bios-width-test)

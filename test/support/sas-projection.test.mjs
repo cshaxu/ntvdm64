@@ -1,4 +1,4 @@
-// @tool-integration
+// @tool-integration lifecycle
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -18,14 +18,14 @@ test('SAS test slices follow source edits without reconfiguring Ninja', t => {
     const original = fs.readFileSync(path.join(repo, relative), 'latin1');
     const change = text => fs.writeFileSync(source, text, 'latin1');
     change(original);
-    const files = ['memory.inc', 'original_bios_width.h', 'guest-memory-coordination.c'];
+    const files = ['dos-tests/memory.inc', 'ccpu-tests/original_bios_width.h', 'command-tests/guest-memory-coordination.c'];
     fs.writeFileSync(path.join(root, 'CMakeLists.txt'), [
         'cmake_minimum_required(VERSION 3.25)',
         'project(slices NONE)',
         'set(NTVDM_REPO "${CMAKE_SOURCE_DIR}")',
         'include("' + repo.replaceAll('\\', '/') + '/tools/build/SourceProjection.cmake")',
-        ...files.map(file => 'ntvdm_sas_projection(' + file + ')'),
-        'add_custom_target(slices ALL DEPENDS ' + files.join(' ') + ')'
+        'ntvdm_sas_unit_inputs()',
+        'add_custom_target(slices ALL DEPENDS sas-unit-inputs)'
     ].join('\n'));
     const output = file => path.join(root, 'out', file);
     const options = { cwd: root, encoding: 'utf8', ...capturedTool };
@@ -43,23 +43,25 @@ test('SAS test slices follow source edits without reconfiguring Ninja', t => {
     change(unrelated);
     build();
     assert.deepEqual(files.map(stamp), initial);
-    assert.equal(fs.readFileSync(output('memory.sha256'), 'utf8').trim(),
+    assert.equal(fs.readFileSync(output('dos-tests/memory.sha256'), 'utf8').trim(),
         createHash('sha256').update(unrelated, 'latin1').digest('hex'));
     assert.match(build(), /no work to do/);
     const anchor = 'int ccpu_guest_memory_acquire(';
-    // Only this projection owns the anchor. The initial, unrelated edit
-    // and recovery builds above and below exercise the complete graph.
+    // A single requested slice must still regenerate the entire shared edge.
     const coordination = files[2];
-    change(original.replace(anchor, anchor + ' /* selected */'));
+    const selected = original.replace(anchor, anchor + ' /* selected */');
+    change(selected);
     build(coordination);
+    assert.equal(fs.readFileSync(output('dos-tests/memory.sha256'), 'utf8').trim(),
+        createHash('sha256').update(selected, 'latin1').digest('hex'));
     assert.match(fs.readFileSync(output(coordination), 'utf8'), /selected/);
     change(original.replace(anchor, ''));
     assert.throws(() => build(coordination), error => /Missing or ambiguous projection start/.test(error.stdout));
     change('\n' + original);
-    fs.unlinkSync(output('original_bios_width.h'));
+    fs.unlinkSync(output(files[1]));
     build();
     assert.equal(stamp('build.ninja'), graph);
-    assert.ok(fs.existsSync(output('original_bios_width.h')));
+    assert.ok(fs.existsSync(output(files[1])));
     const line = original.split(anchor)[0].split('\n').length + 1;
     assert.ok(fs.readFileSync(output(coordination), 'utf8').includes('#line ' + line + ' '));
 });

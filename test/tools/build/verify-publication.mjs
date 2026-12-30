@@ -1,13 +1,14 @@
+// @tool-integration transaction
 import test from 'node:test';
 import { malformedManifests } from '../../support/manifest-vectors.mjs';
 import { cmake } from '../../support/cmake.mjs';
-import { packageComponents, readPackageManifest } from '../../support/package-manifest.mjs';
+import { parsePackageManifest } from '../../support/package-manifest.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { capturedTool, spawnSync } from '../../support/integration-process.mjs';
 import { withScratchDirectory } from '../../support/output-path.mjs';
-import { hashFile, repo, writeJson } from '../../support/fixture-process.mjs';
+import { hashBytes, hashFile, repo, writeJson } from '../../support/fixture-process.mjs';
 
 test('package validation and independent publication rollback', async () => {
     assert(fs.statSync(tool).isFile(), 'Missing ntvdm-stage build input');
@@ -43,34 +44,39 @@ async function verify(out) {
         assert.equal(result.status, 0, 'Native command failed: ' + args.join(' ') + '\n' + result.stderr);
         return result.stdout.trim();
     }
+    const inspections = [];
     for (const [arch, wrong, name] of [['x86', 'x64', 'ntvdm.exe'], ['x64', 'x86', 'run16.exe']]) {
         const input = path.join(assets, name);
         const hash = hashFile(input);
         const copy = path.join(out, name);
         success('--machine', arch, input);
-        assert.notEqual(native('--machine', wrong, input).status, 0);
+        inspections.push(wrong, input);
         fs.copyFileSync(input, copy);
-        success('--machine', arch, copy);
+        inspections.push(arch, copy);
         assert.equal(hashFile(input), hash);
     }
-    const invalid = path.join(out, 'invalid.exe');
     const originalImage = fs.readFileSync(path.join(assets, 'ntvdm.exe'));
     for (const kind of ['empty', 'signature', 'offset', 'magic']) {
         const bytes = Buffer.from(originalImage);
         if (kind === 'signature') bytes[0] = 0;
         if (kind === 'offset') bytes.writeInt32LE(0x7fffffff, 60);
         if (kind === 'magic') bytes.writeUInt16LE(0, bytes.readUInt32LE(60) + 24);
+        const invalid = path.join(out, kind + '.exe');
         fs.writeFileSync(invalid, kind === 'empty' ? Buffer.alloc(0) : bytes);
-        assert.notEqual(native('--machine', 'x86', invalid).status, 0, kind);
+        inspections.push('x86', invalid);
     }
+    // ERROR_BAD_EXE_FORMAT for each rejection, not an arbitrary nonzero exit.
+    assert.deepEqual(success('--machines', ...inspections).split(/\s+/).map(Number),
+        [193, 0, 193, 0, 193, 193, 193, 193]);
     assert.equal(native('--machine', 'arm64', path.join(assets, 'ntvdm.exe')).status, 87);
     assert.notEqual(native('--machine', 'x86', path.join(out, 'missing.exe')).status, 0);
     console.log('PASS machine and malformed images');
     finish('machine');
 
     const manifest = path.join(assets, 'release-manifest.json');
-    const baseline = fs.readFileSync(manifest, 'utf8').replace(/^\uFEFF/, '');
-    const rows = readPackageManifest(manifest);
+    const raw = fs.readFileSync(manifest);
+    const baseline = raw.toString('utf8').replace(/^\uFEFF/, '');
+    const rows = parsePackageManifest(raw);
     const lines = success('--manifest', manifest).split(/\r?\n/);
     assert.equal(lines.length, rows.length);
     for (const row of rows) assert(lines.includes([row.Name, row.Machine, row.Sha256].join(' ')));
@@ -80,18 +86,23 @@ async function verify(out) {
         writeJson(path.join(out, 'manifest-' + subset.length + '.json'), subset);
     }
     fs.writeFileSync(path.join(out, 'manifest-13.json'), '\uFEFF' + baseline);
-    const supported = spawnSync(cmake, ['-Daction=supported', fixtureRoot, '-P', deliveryTool],
+    const vectors = malformedManifests(baseline, rows);
+    // The last byte fails after the parser has collected every valid row.
+    // Exercise the actual command's exit and output handling at that boundary.
+    fs.writeFileSync(trial, vectors.trailing);
+    const rejected = native('--manifest', trial);
+    assert.notEqual(rejected.status, 0);
+    assert.equal(rejected.stdout, '');
+    const output = path.join(out, 'manifest.rows');
+    assert(!fs.existsSync(output), 'Malformed manifest wrote rows: trailing');
+    const names = Object.keys(vectors).filter(name => name !== 'trailing');
+    for (const name of names) fs.writeFileSync(path.join(out, name + '.json'), vectors[name]);
+    const supported = spawnSync(cmake, ['-Daction=supported', fixtureRoot, '-Dreject=' + names.join(';'), '-P', deliveryTool],
         { ...capturedTool, encoding: 'utf8', timeout: 10000 });
     if (supported.error) throw supported.error;
     assert.equal(supported.status, 0, supported.stderr);
-    const invalidManifests = malformedManifests(baseline, rows);
-    for (const [name, value] of Object.entries(invalidManifests)) {
-        fs.writeFileSync(trial, value);
-        const result = native('--manifest', trial);
-        assert.notEqual(result.status, 0, name);
-        assert.equal(result.stdout, '', 'Malformed manifest emitted rows: ' + name);
-        assert(!fs.existsSync(path.join(out, 'manifest.rows')), 'Malformed manifest wrote rows: ' + name);
-    }
+    assert.equal(supported.stdout, '', 'Malformed manifest emitted rows');
+    assert.equal(supported.stderr.trim(), names.join(';'), 'Missing manifest rejection');
     console.log('PASS manifest fields, supported component sets, BOM and malformed manifests');
     finish('manifest');
 
@@ -106,24 +117,27 @@ async function verify(out) {
     // Check every real release image before testing replacement and rollback.
     // Transactions need distinct bytes, hard links and real destination names.
     function stage(dir, name, expected) {
-        assert.equal(hashFile(path.join(assets, name)), expected.toUpperCase(), name);
-        const file = path.join(dir, name);
-        fs.writeFileSync(file, Buffer.from(expected, 'hex'), {flag:'wx'});
-        fs.copyFileSync(file, path.join(repository, name));
-        return hashFile(file);
+        const bytes = Buffer.from(expected, 'hex');
+        for (const root of [dir, repository]) fs.writeFileSync(path.join(root, name), bytes, {flag:'wx'});
+        return hashBytes(bytes);
     }
     for (const row of rows) {
         const {Name, Machine} = row;
         const pe = fs.readFileSync(path.join(assets, Name));
+        assert.equal(hashBytes(pe), row.Sha256.toUpperCase(), Name);
         row.Sha256 = stage(system, Name, row.Sha256);
         assert.equal(Machine, x64.has(Name) ? 0x8664 : 0x14c, Name);
         assert.equal(pe.readUInt16LE(pe.readUInt32LE(60) + 4), Machine, Name);
     }
     const installed = path.join(out, 'installed');
 
-    writeJson(path.join(pkg, manifestName), rows);
+    function writeManifest(items) {
+        writeJson(path.join(pkg, manifestName), items);
+        fs.writeFileSync(path.join(out, 'built.txt'), hashFile(path.join(pkg, manifestName)));
+    }
+    writeManifest(rows);
+    assert.equal(hashFile(path.join(assets, manifestName)), hashBytes(raw));
     for (const name of [manifestName,'release-manifest.json']) {
-        assert.equal(hashFile(path.join(assets, name)), hashFile(manifest));
         fs.copyFileSync(path.join(pkg, manifestName), path.join(repository, name));
     }
     const license = 'nthook32-LICENSE.txt';
@@ -133,20 +147,24 @@ async function verify(out) {
     const addonManifest = path.join(assets, 'addon-manifest.json');
     const inventory = JSON.parse(fs.readFileSync(addonManifest, 'utf8'));
     const {drivers, utilities} = inventory;
+    // Recovery checks every real addon digest in addon_names. All subsequent
+    // transitions share its immutable membership, never its writable images.
+    const members = ['addon-manifest.json'];
     for (const item of [...drivers, ...utilities]) {
         const {file} = item;
         assert.match(file, /^[a-zA-Z0-9_-]+[.][a-zA-Z0-9]+$/);
+        members.push(file);
         item.sha256 = stage(addons, file, item.sha256);
     }
     const stagedManifest = path.join(addons, 'addon-manifest.json');
     writeJson(stagedManifest, inventory);
     fs.copyFileSync(stagedManifest, path.join(repository, 'addon-manifest.json'));
     fs.writeFileSync(path.join(out, 'addons.txt'), hashFile(stagedManifest));
+    const inventoryArg = '-Daddons=' + members.sort().join(';');
     const transactions = [];
     function delivery(failure, action = 'verify') {
         const begin = performance.now();
-        fs.writeFileSync(path.join(out, 'built.txt'), hashFile(path.join(pkg, manifestName)));
-        const result = spawnSync(cmake, ['-Daction=' + action, fixtureRoot, '-Dimages=' + packageComponents.join(';'),
+        const result = spawnSync(cmake, ['-Daction=' + action, fixtureRoot, inventoryArg,
             '-P', deliveryTool], { ...capturedTool, encoding: 'utf8' });
         if (result.error) throw result.error;
         transactions.push({ action, expected: failure?.source ?? 'success', elapsedMs: Math.round(performance.now() - begin) });
@@ -156,7 +174,7 @@ async function verify(out) {
     }
     // Recovery already verifies both destinations before the negative cases.
     delivery(null, 'recover');
-    delivery(/Runtime recovery requires a missing directory/, 'recover');
+    delivery(/Runtime recovery requires a missing directory/, 'recover-existing');
     assert(fs.existsSync(path.join(installed, 'system32/COMMAND.COM')));
     assert(!fs.existsSync(path.join(installed, 'system32/VDMBOOT.COM')));
     const wow = path.join(system, 'WOW32.DLL');
@@ -165,9 +183,9 @@ async function verify(out) {
     fs.copyFileSync(path.join(system, 'nthook32.dll'), wow);
     delivery(/Hash mismatch/);
     fs.copyFileSync(path.join(repository, 'WOW32.DLL'), wow);
-    writeJson(path.join(pkg, manifestName), rows.filter(row => row.Name !== 'VJOY.DLL'));
+    writeManifest(rows.filter(row => row.Name !== 'VJOY.DLL'));
     delivery(/Invalid product manifest/);
-    writeJson(path.join(pkg, manifestName), rows);
+    writeManifest(rows);
     fs.appendFileSync(path.join(installed, 'system32/ntsrv.exe'), 'changed');
     delivery(/Hash mismatch/);
     // Force the second runtime write to fail after the repository committed.

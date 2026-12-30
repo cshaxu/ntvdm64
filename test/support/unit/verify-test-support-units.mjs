@@ -4,36 +4,20 @@ import path from 'node:path';
 import { run } from 'node:test';
 import { createHash } from 'node:crypto';
 import { buildProofKey, loadProof, saveProof } from './proof.mjs';
-import { execFileSync } from 'node:child_process';
+import { toolCatalog } from '../tool-catalog.mjs';
 import { cmake } from '../cmake.mjs';
 import { checkedPath } from '../output-path.mjs';
 import { fixtureOptions, repo, writeJson } from '../fixture-process.mjs';
 
 const start = performance.now();
 const byCatalog = process.env.NTVDM_TRACE_ENTRY ? {} : undefined;
-let previous = start;
-function phase(name) {
-    if (!byCatalog) return;
-    const now = performance.now();
-    byCatalog[name] = Math.round(now - previous);
-    previous = now;
-}
-const { OutputRoot, Group, Contracts } = fixtureOptions(['Group'], ['OutputRoot', 'Contracts']);
-const physicalRun = Contracts === 'L1';
-assert(!Contracts || physicalRun && process.env.NTVDM_SUITE_DESKTOP);
-const out = !physicalRun && checkedPath(OutputRoot, {buildOnly:true});
-if (!physicalRun) assert.equal(process.env.NTVDM_UNIT_REPORT, 'stdout');
+const { OutputRoot, Group } = fixtureOptions(['Group'], ['OutputRoot']);
+const out = checkedPath(OutputRoot, {buildOnly:true});
+assert.equal(process.env.NTVDM_UNIT_REPORT, 'stdout');
 if (out) assert(!fs.existsSync(out), 'Expected fresh unit output: ' + out);
 assert(Group === 'support' || Group === 'tools');
-const dir = path.join(repo, 'test', Group);
-const suffix = Group === 'support' ? '.test.mjs' : '.mjs';
-const catalog = fs.readdirSync(dir, {recursive: true}).filter(name => name.endsWith(suffix))
-    .sort().map(name => path.join(dir, name));
-const physical = catalog.filter(file => Group === 'tools'
-    ? path.dirname(file) === path.join(dir, 'build')
-    : fs.readFileSync(file, 'utf8').startsWith('// @tool-integration'));
-const files = physicalRun ? physical : catalog.filter(file => !physical.includes(file));
-assert(files.length && physical.length, 'Empty test group: ' + Group);
+const {units:files} = toolCatalog(repo, Group);
+assert(files.length, 'Empty test group: ' + Group);
 // Only these deterministic source transforms can be proven by the input
 // build. Native binaries, clock, process and lifetime checks always execute.
 async function sourceProof(group) {
@@ -55,7 +39,7 @@ async function sourceProof(group) {
         settings.snapshot = hash.digest('hex');
     }
     const key = buildProofKey('unit-source-' + group, settings,
-        [import.meta.filename, 'test/support/cmake.mjs', ...sources, ...inputs], symmetry ? [] : [cmake]);
+        [import.meta.filename, 'test/support/tool-catalog.mjs', 'test/support/cmake.mjs', ...sources, ...inputs], symmetry ? [] : [cmake]);
     const proof = loadProof(key);
     const valid = Array.isArray(proof) && proof.length && sources.every(source =>
         proof.some(row => row.source === source)) && proof.every(row =>
@@ -64,9 +48,9 @@ async function sourceProof(group) {
 }
 
 const building = process.env.NTVDM_BUILD_TEST_INPUTS === '1';
-const proof = physicalRun ? undefined : await sourceProof(Group);
+const proof = await sourceProof(Group);
 const sourceOf = file => path.relative(repo, file).replaceAll('\\', '/');
-const pending = new Set(files.filter(file => !proof ||
+const pending = new Set(files.filter(file =>
     (building ? proof.sources.includes(sourceOf(file)) && !proof.rows.length :
         !proof.rows.length || !proof.sources.includes(sourceOf(file)))));
 const cases = (proof?.rows ?? []).map(row => ({...row,elapsedMs:0,reused:true,proofKey:proof.key}));
@@ -98,10 +82,6 @@ const inputs = {
     'verify-library-build-boundary': 'actual source membership and simulated Ninja input and link maps',
     'verify-headless-run': 'real supervisor, standard streams and descendant process lifetimes'
 };
-if (physicalRun && Group === 'support') {
-    execFileSync(path.join(repo, 'build/.ninja/fixtures-x64/suite-desktop.exe'),
-        ['--check-files'], {windowsHide:true});
-}
 const prepare = performance.now();
 const selected = new Set(pending);
 if (selected.size) for await (const { type, data } of run({ files: [...selected], isolation: 'none' })) {
@@ -133,6 +113,4 @@ if (out && !passed) {
 assert(!pending.size, 'Unit files without receipts: ' + [...pending].join(', '));
 assert(passed, 'Test-support unit failed, skipped, or ran outside the selected files');
 if (building && selected.size) saveProof(proof.key, cases);
-if (physicalRun) {
-    console.log(JSON.stringify({toolIntegration: Group, checks: cases.length, executionMs}));
-} else console.log(JSON.stringify(report));
+console.log(JSON.stringify(report));

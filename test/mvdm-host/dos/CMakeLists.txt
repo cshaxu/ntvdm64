@@ -1,5 +1,4 @@
 include_directories("${CMAKE_SOURCE_DIR}/src/compat/xp-abi" "${CMAKE_SOURCE_DIR}/src/compat/include")
-include("${CMAKE_SOURCE_DIR}/tools/build/SourceProjection.cmake")
 set(dos "${CMAKE_SOURCE_DIR}/src/mvdm-host/dos")
 file(RELATIVE_PATH out "${CMAKE_BINARY_DIR}" "${CMAKE_CURRENT_BINARY_DIR}")
 
@@ -18,11 +17,11 @@ ntvdm_source_projection("${out}/release.inc" "${dos}/dem/demfile.c"
   "BOOL VDDReleaseDosHandle (" "/** VDDRetrieveNtHandle -" "" TRUE)
 ntvdm_source_projection("${out}/lookup.inc" "${dos}/dem/demfile.c"
   "HANDLE VDDRetrieveNtHandle (" "" "" TRUE)
-ntvdm_sas_projection(memory.inc)
 
 add_executable(mvdm-host-dos-service-test dos_service_test.c "${CMAKE_CURRENT_BINARY_DIR}/memory.inc"
   "${CMAKE_SOURCE_DIR}/src/compat/guest-memory/lease.c"
   "${CMAKE_SOURCE_DIR}/src/compat/worker/host_context.c")
+add_dependencies(mvdm-host-dos-service-test sas-unit-inputs)
 target_include_directories(mvdm-host-dos-service-test PRIVATE "${CMAKE_CURRENT_BINARY_DIR}" "${CMAKE_SOURCE_DIR}/src")
 target_compile_definitions(mvdm-host-dos-service-test PRIVATE _CRT_SECURE_NO_WARNINGS)
 target_compile_options(mvdm-host-dos-service-test PRIVATE /W4 /WX /Gy)

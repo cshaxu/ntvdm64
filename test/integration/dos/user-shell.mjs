@@ -38,26 +38,21 @@ export function checkPair(outputs) {
     assert(Math.max(a.ready,b.ready)<Math.min(a.finished,b.finished), 'No simultaneous DOS prompts');
 }
 
-async function runRecovery(root, bin, observer, out) {
+async function closeConsole(root, launcher, observer, out, banner) {
     const start = Date.now();
-    const env = shellEnvironment(bin);
-    const launch = (report, input, options) => runOwned(observer, [path.join(bin, 'run16.exe'),
-        root, report, 'COMMAND.COM', '--observe-console-input-text', input, '--observation-timeout-ms', '20000'],
-        { cwd: root, env: { ...env, ...options }, timeout: 45000 });
     const closed = path.join(out, 'closed.txt');
-    const stopped = await launch(closed, 'exit\r', { ...privateDesktop, MVDM_OBSERVER_CLOSE_CONSOLE: '1' });
+    const stopped = await runOwned(observer, [launcher, root, closed, 'COMMAND.COM',
+        '--observe-console-input-text', 'exit\r', '--observation-timeout-ms', '20000'],
+        { cwd: root, env: { ...shellEnvironment(path.dirname(launcher)), ...privateDesktop,
+            MVDM_OBSERVER_CLOSE_CONSOLE: '1' }, timeout: 45000 });
     assert.equal(stopped.exit >>> 0, 0xc000013a, stopped.stderr);
-    const banner = verifiedGuestCommandBanner(path.join(bin, 'COMMAND.COM'));
     assert(read(closed + '.pre-input-console.txt.console.txt').includes(banner));
-    const next = path.join(out, 'reopened.txt');
-    const reopened = await launch(next, 'cd\rexit\r', { MVDM_OBSERVER_MILESTONE_INPUT: '1' });
-    assert.equal(reopened.exit, 0, reopened.stderr);
-    const screen = read(next + '.console.txt').replace(/^\[\d+\] ?/gm, '');
-    assert.match(read(next), /^result=exited\r?$/m, screen);
-    assert.match(screen, />cd\s+.*\s+.*>exit/i);
-    assert(screen.split(/\r?\n/).some(line => line.trimEnd().toLowerCase() === root.toLowerCase()), screen);
-    console.log('DOS recovery', Date.now() - start);
+    console.log('DOS close ms', Date.now() - start);
 }
+
+// Both CMD roots own separate workers. Their distinct release events share one controller.
+const nestedPhases = ['leaf', 'inner', 'outer'];
+const widePhases = ['wide'];
 
 if (import.meta.main) {
     const { PackageRoot, Observer, OutputRoot, Surface, Monitor } =
@@ -67,9 +62,9 @@ if (import.meta.main) {
     fs.mkdirSync(OutputRoot);
     await withPhysicalRuntimeStage(PackageRoot, Observer,
         async (root, bin, retire) => {
-            if (Monitor) return runNative(root, bin, Observer, OutputRoot, retire, Monitor);
+            if (Monitor) return withTestEventGroup(Observer, [...nestedPhases, ...widePhases], (group, signal) =>
+                runNative(root, bin, Observer, OutputRoot, retire, Monitor, group, signal));
             await runShellSession(root, bin, Observer, OutputRoot, Surface);
-            if (Surface === 'console') await runRecovery(root, bin, Observer, OutputRoot);
         },
         { retireOwnedUsers: true, serialRetirement: Boolean(Monitor) });
 }
@@ -77,6 +72,9 @@ if (import.meta.main) {
 async function runShellSession(root, bin, observer, out, surface) {
     const banner = verifiedGuestCommandBanner(path.join(bin, 'COMMAND.COM'));
     const launcher = path.join(bin, 'run16.exe');
+    // Reopen COMMAND in the same instance. Its initial CD, interactive
+    // commands and final EXIT witness recovery before and after real work.
+    if (surface === 'console') await closeConsole(root, launcher, observer, out, banner);
     const env = shellEnvironment(bin);
     const payload = new Set([testMedia('DOS')]);
     for (const name of surface === 'window' ? ['MATCH.COM', 'PAGES.COM', 'DBCS.COM'] : ['WKSTA.COM'])
@@ -128,16 +126,16 @@ async function runShellSession(root, bin, observer, out, surface) {
                     delete input[key];
             input.PATH = search + ';' + env.PATH;
         }
-        const document = surface + '.txt';
+        const document = 'x.txt';
         const file = path.join(root, document);
         fs.writeFileSync(file, 'original\r\n', { flag: 'wx' });
-        if (surface === 'window') {
-            // The four operations have file and screen witnesses. They need
-            // one interactive prompt, not three extra round trips for echo.
-            script(root, 'work.bat', ['call report window pane', 'call send window',
-                'command /c locale.bat', 'pages']);
-            commands.push('work');
-        } else commands.push('report console sole', 'send console');
+        // Both batches have file and screen witnesses. Keep FILES in its
+        // child COMMAND so the final PICK.BAT cannot replace WORK.BAT.
+        script(root, 'work.bat', surface === 'window'
+            ? ['call report window pane', 'call send window', 'command /c locale.bat', 'pages']
+            : ['command /c files.bat', 'call report console sole', 'call send console']);
+        commands.push('work');
+        if (process.env.NTVDM_TRACE_ENTRY) input.MVDM_OBSERVER_PERFORMANCE = '1';
         const begin = Date.now();
         const controller = new AbortController();
         const { signal } = controller;
@@ -188,6 +186,13 @@ async function runShellSession(root, bin, observer, out, surface) {
             ready: fs.statSync(report + '.line-01.console.txt').mtimeMs,
             finished: fs.statSync(report + '.shell.console.txt').mtimeMs, begin, ms: Date.now() - begin, pid: Number(/^pid=(\d+)/m.exec(receipt)[1]) };
         console.log('COMMAND session', JSON.stringify(start));
+        if (process.env.NTVDM_TRACE_ENTRY) {
+            for (const [,phase,at,wait] of receipt.matchAll(/^performance phase=([\w-]+) elapsed-ms=(\d+) wait-ms=(\d+)/gm))
+                console.log(surface + ' ' + phase + ' ' + at + ' ms ' + wait);
+            console.log(surface + ' ready ms ' + Math.round(start.ready - begin));
+            console.log(surface + ' batch ms ' + Math.round(start.finished - start.ready));
+            console.log(surface + ' editor ms ' + Math.round(Date.now() - start.finished));
+        }
         const screen = read(report + (surface === 'console' ? '.line-04.console.txt' : '.shell.console.txt')).replace(/^\[\d+\] ?/gm, '').replace(/\r/g, '');
         assert(screen.includes(banner));
         return screen;
@@ -212,7 +217,8 @@ async function runShellSession(root, bin, observer, out, surface) {
             'echo com>picked.txt', 'del lookup\\pick.com',
             'pick >picked.mem', 'del lookup\\pick.exe', 'pick', ':end'
         ]);
-        const consoleText = await session(['cd', 'echo %project%', 'command', 'exit', 'command /c files.bat']);
+        const consoleText = await session(['cd', 'echo %project%', 'command', 'exit']);
+        assert.match(consoleText, />cd\s+[^]*>exit\b/i);
         assert.equal(read(path.join(root, 'first.lst')).toLowerCase(), 'raw.dat\r\n');
         assert.equal(read(path.join(root, 'last.lst')).toLowerCase(), 'final.dat\r\n');
         assert(fs.readFileSync(path.join(root, 'copy.dat')).equals(source), 'Binary COPY changed the data');
@@ -273,7 +279,7 @@ async function checkCarrier(rows, worker, trace, snapshot) {
     assert(after && after.stack === 1 && after.state === worker.state);
 }
 
-async function observeCmd(cwd, bin, observer, out, monitor, run, wide) {
+async function observeCmd(cwd, bin, observer, out, monitor, run, wide, group, signal) {
     const report = name => path.join(out, 'cmd-' + name + '.txt');
     const image = name => path.join(bin, name + '.exe');
     const system = name => path.join(process.env.SystemRoot, 'System32', name + '.exe');
@@ -283,70 +289,72 @@ async function observeCmd(cwd, bin, observer, out, monitor, run, wide) {
         return result.stdout;
     }
     const snapshot = async () => JSON.parse(await query('--tree-json'));
-    const phases = wide ? ['wide'] : ['leaf', 'inner', 'outer'];
-    return withTestEventGroup(observer, phases, async (group, signal) => {
-        const cmd32 = path.join(process.env.SystemRoot, 'SysWOW64', 'cmd.exe');
-        const batch = name => path.join(cwd, name + '.cmd');
-        for (const [i, name] of phases.entries()) fs.writeFileSync(batch(name), [
-            '@echo off',
-            ...(i ? ['"' + image('run16') + '" "' + (i === 1 ? cmd32 : system('cmd')) + '" /d /c "' + batch(phases[i - 1]) + '"',
-                'if errorlevel 1 exit /b 81'] : []),
-            'echo ' + name + '>' + report(name),
-            '"' + observer + '" --test-event-operation ' + group + ' ' + name + ' 25000',
-            'if errorlevel 1 exit /b 82', 'echo TREE-' + name + '-OK', 'exit /b ' + (i === 2 ? 23 : 0), ''
-        ].join('\r\n'), {encoding: 'ascii', flag: 'wx'});
-        let ended = false;
-        const job = run().finally(() => { ended = true; });
-        // Observe early failures while waiting for the first phase. The same job is awaited below.
-        job.catch(() => {});
-        let pin;
-        try {
-            for (const [i, name] of phases.entries()) {
-                const deadline = performance.now() + 12000;
-                while (!ended && !fs.existsSync(report(name)) && performance.now() < deadline) await delay(25);
-                assert(fs.existsSync(report(name)), 'Missing CMD phase ' + name);
-                const rows = await snapshot();
-                const native = rows.filter(r => r.category === 2 && [2, 3].includes(r.kind));
-                assert.equal(native.length, 1);
-                const [carrier] = native;
-                assert.equal(carrier.kind, wide || i === 1 ? 3 : 2);
-                assert(carrier.depth === 1 && /^cmd\.exe$/i.test(path.basename(carrier.image)));
-                pin ??= await pinTestProcess(observer, carrier.pid, image('ntvwm'));
-                assert(pin.alive() && pin.pid === carrier.pid);
-                if (wide || name === 'outer') await checkCarrier(rows, carrier, pid => query('--trace-json', String(pid)), snapshot);
-                await signal(name);
-            }
-            return await job;
-        } finally {
-            await pin?.close();
-            await Promise.allSettled([job]);
+    const phases = wide ? widePhases : nestedPhases;
+    const cmd32 = path.join(process.env.SystemRoot, 'SysWOW64', 'cmd.exe');
+    const batch = name => path.join(cwd, name + '.cmd');
+    for (const [i, name] of phases.entries()) fs.writeFileSync(batch(name), [
+        '@echo off',
+        ...(i ? ['"' + image('run16') + '" "' + (i === 1 ? cmd32 : system('cmd')) + '" /d /c "' + batch(phases[i - 1]) + '"',
+            'if errorlevel 1 exit /b 81'] : []),
+        'echo ' + name + '>' + report(name),
+        '"' + observer + '" --test-event-operation ' + group + ' ' + name + ' 25000',
+        'if errorlevel 1 exit /b 82', 'echo TREE-' + name + '-OK', 'exit /b ' + (i === 2 ? 23 : 0), ''
+    ].join('\r\n'), {encoding: 'ascii', flag: 'wx'});
+    let ended = false;
+    const job = run().finally(() => { ended = true; });
+    // Observe early failures while waiting for the first phase. The same job is awaited below.
+    job.catch(() => {});
+    let pin;
+    try {
+        for (const [i, name] of phases.entries()) {
+            const deadline = performance.now() + 12000;
+            while (!ended && !fs.existsSync(report(name)) && performance.now() < deadline) await delay(25);
+            assert(fs.existsSync(report(name)), 'Missing CMD phase ' + name);
+            const rows = await snapshot();
+            const native = rows.filter(r => r.category === 2 && [2, 3].includes(r.kind));
+            assert.equal(native.length, 1);
+            const [carrier] = native;
+            assert.equal(carrier.kind, wide || i === 1 ? 3 : 2);
+            assert(carrier.depth === 1 && /^cmd\.exe$/i.test(path.basename(carrier.image)));
+            pin ??= await pinTestProcess(observer, carrier.pid, image('ntvwm'));
+            assert(pin.alive() && pin.pid === carrier.pid);
+            if (wide || name === 'outer') await checkCarrier(rows, carrier, pid => query('--trace-json', String(pid)), snapshot);
+            await signal(name);
         }
-    });
+        return await job;
+    } finally {
+        await pin?.close();
+        await Promise.allSettled([job]);
+    }
 }
 
-async function runNative(root, bin, observer, out, retire, monitor) {
+async function runNative(root, bin, observer, out, retire, monitor, group, signal) {
     const launcher = path.join(bin, 'run16.exe');
     const env = shellEnvironment(bin);
     const banner = verifiedGuestCommandBanner(path.join(bin, 'COMMAND.COM'));
     // A redirected invocation from the outer CMD must not acquire a
     // console or expand the pipeline inside the child. Keep one shell.
     const redirect = path.join(out, 'redirect.txt');
+    // VER and the first redirected line share stdout. Append and the pipe
+    // still require their own launcher handles in the outer CMD.
+    script(root, 'first.cmd', ['ver', 'echo REDIRECT-ONE']);
     script(root, 'streams.cmd', [
-        'run16 --id=' + process.pid + ' cmd /d /c echo REDIRECT-ONE > redirect.txt',
+        'run16 --id=' + process.pid + ' cmd /d /c first.cmd > redirect.txt',
         'run16 --id=' + process.pid + ' cmd /d /c echo APPEND-TWO >> redirect.txt',
         'run16 --id=' + process.pid + ' cmd /d /c echo PIPE-THREE | findstr PIPE-THREE > pipe.txt',
-        'run16 --id=' + process.pid + ' cmd /d /c ver > ver.txt',
         'exit /b 23'
     ]);
+    const redirectedAt = Date.now();
     const streams = await runOwned(observer, [path.join(env.SystemRoot, 'System32', 'cmd.exe'), root,
         redirect, '/d', '/c', 'streams.cmd', '--observation-timeout-ms', '35000'],
         { cwd: root, env, timeout: 55000 });
+    console.log('CMD streams ms', Date.now() - redirectedAt);
     assert.equal(streams.exit, 0, streams.stderr);
     assert.match(read(redirect), /^exit=0x00000017\r?$/m);
     assert.match(read(path.join(root, 'redirect.txt')), /REDIRECT-ONE\s+APPEND-TWO/);
     assert.equal(read(path.join(root, 'pipe.txt')).trim(), 'PIPE-THREE');
-    assert.match(read(path.join(root, 'ver.txt')), /Microsoft Windows \[Version/);
-    script(root, 'memory.cmd', [
+    assert.match(read(path.join(root, 'redirect.txt')), /Microsoft Windows \[Version/);
+    script(root, 'm.cmd', [
         'if "%PROCESSOR_ARCHITECTURE%"=="AMD64" goto wide',
         'call outer.cmd', 'if not "%errorlevel%"=="23" exit /b 92', 'goto memory',
         ':wide', 'call wide.cmd', 'if errorlevel 1 exit /b 93',
@@ -365,15 +373,15 @@ async function runNative(root, bin, observer, out, retire, monitor) {
         const begin = Date.now();
         const interactive = arch === 'AMD64';
         const args = interactive ? ['/k', '--observe-console-input-text',
-            'memory.cmd\recho status=%errorlevel%\rcommand.com\rcd\rexit\recho resumed\rrun16 cmd.exe /d\recho INNER-OK\rexit /b 37\recho OUTER=%errorlevel%\rexit /b 37\r',
-            '--observe-console-line-delay-ms', '1'] : ['/c', 'memory.cmd'];
+            'm\recho status=%errorlevel%\rcommand.com\rcd\rexit\recho resumed\rrun16 cmd.exe /d\recho INNER-OK\rexit /b 37\recho OUTER=%errorlevel%\rexit /b 37\r',
+            '--observe-console-line-delay-ms', '1'] : ['/c', 'm.cmd'];
         const run = () => runOwned(observer, [launcher, root, report, '--wait',
             path.join(env.SystemRoot, folder, 'cmd.exe'), '/d', ...args,
             '--observation-timeout-ms', '20000'],
             { cwd: root, env: interactive ? { ...env, ...privateDesktop, MVDM_OBSERVER_MILESTONE_INPUT: '1',
                 MVDM_OBSERVER_WINDOW_INPUT: '1' } : env,
                 timeout: 55000 });
-        const result = await observeCmd(root, bin, observer, out, monitor, run, interactive);
+        const result = await observeCmd(root, bin, observer, out, monitor, run, interactive, group, signal);
         const screen = read(report + (interactive ? '.line-01.console.txt' : '.console.txt'));
         assert.equal(result.exit, 0, screen);
         assert.match(read(report), /^exit=0x0*25\b/im, screen);
@@ -391,6 +399,6 @@ async function runNative(root, bin, observer, out, retire, monitor) {
             assert.match(snapshot(6), />exit\s+.*>echo resumed\s+resumed\s+.*>\s*$/i);
             assert.match(read(report), /^scripted-console-input=delivered\b/m);
         }
-        console.log('CMD session', arch, Date.now() - begin);
+        console.log('CMD session', arch, 'ms', Date.now() - begin);
     }
 }
