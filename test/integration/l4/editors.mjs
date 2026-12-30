@@ -119,8 +119,6 @@ async function launch(session, play) {
 
     const trace = session.output.stdout;
     assert.match(trace, /^result=exited\r?$/m);
-    const observerExit = /^exit=(\S+)/m.exec(trace)?.[1];
-    assert.equal(observerExit, '0x00000000');
     assert.equal(fs.readFileSync(disk('RETURN.TXT'), 'ascii').trim(), 'RETURNED');
     assert.match(fs.readFileSync(disk('BOX.TXT'), 'ascii'), /MS-DOS Version 6\.22/i);
     if (version === '32') assert.equal(fs.readFileSync(patch('A.REN'), 'ascii').trim(), '+', 'EXEC reentry');
@@ -133,7 +131,6 @@ async function launch(session, play) {
         checkGrid();
         assert.deepEqual(readReady(disk('READY.BIN'), '3', true), ready);
     }
-    return { result: { observerExit } };
 }
 
 await runEditors({

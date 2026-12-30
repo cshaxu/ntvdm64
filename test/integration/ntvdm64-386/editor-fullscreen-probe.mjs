@@ -5,16 +5,14 @@ import path from 'node:path';
 import { performance } from 'node:perf_hooks';
 import { setTimeout as delay } from 'node:timers/promises';
 import { withConsole } from '../observation/console.mjs';
-import { runOwned } from '../../support/fixture-process.mjs';
 import { processCommandRowsForImage, stageProcessRows } from '../observation/pinned-test-process.mjs';
 
 const enter=131073, escape=196609, ctrl=196612, alt=196613;
 const consoleKeys=new Map([[enter,13],[escape,27],[196611,16],[ctrl,17],[alt,18]]);
 
 export async function verifyEditorFullscreen({ probeRoot, frontend, desktop, prefix, blockingEditor,
-    threadSnapshot, windowedDos, binary, seed, win3, send, readFrame, singleRound }) {
-    const invoke=async(file,args,log,overwrite=false)=>
-        (await runOwned(file,args.map(String),{stdout:log,timeout:10000,overwrite})).exit;
+    binary, win3, send, readFrame, singleRound }) {
+    const seed=/seedB/;
     async function key(scan,value,down,mods,console=false) {
         // Alt+Enter can replace the window between any two records. Reuse
         // the controller but resolve the destination afresh for each one.
@@ -36,7 +34,7 @@ export async function verifyEditorFullscreen({ probeRoot, frontend, desktop, pre
     async function tap(scan,value) {
         await key(scan,value,1,0);
         await key(scan,value,0,0);
-        if(!win3 || !seed)await delay(100);
+        if(!win3)await delay(100);
     }
     async function control(scan,value) {
         await key(29,ctrl,1,1);
@@ -64,8 +62,6 @@ export async function verifyEditorFullscreen({ probeRoot, frontend, desktop, pre
         const rows=[...new Set(names)].flatMap(processCommandRowsForImage);
         console.error(base,'processes',rows.map(row=>({Name:path.basename(row.image),ProcessId:row.pid,
             ParentProcessId:row.parent,CommandLine:row.commandLine})));
-        if(threadSnapshot) for(const row of rows.filter(row=>path.basename(row.image).toLowerCase()==='ntvdm.exe'))
-            await invoke(threadSnapshot,[row.pid],base+'-worker-'+row.pid+'.txt');
     }
     async function frame(kind,suffix,pattern,timeout=10000,stable=false) {
         const base=prefix+'-'+suffix, until=performance.now()+timeout;
@@ -80,7 +76,7 @@ export async function verifyEditorFullscreen({ probeRoot, frontend, desktop, pre
             if(result===71 && kind==='text' && !cai) {
                 // The Window can vanish before the new Console reader is ready.
                 // Wait for EDIT's actual text projection before requesting Window.
-                if (!win3 && seed && !blockingEditor) await withConsole(async io=>{
+                if (!win3 && !blockingEditor) await withConsole(async io=>{
                     while (performance.now()<until) {
                         const screen=await io.screen(frontend,{optional:true});
                         if(seed.test(screen) || /Enter=Display Menu|Save As|Press ALT to activate menus/i.test(screen))return;
@@ -102,8 +98,8 @@ export async function verifyEditorFullscreen({ probeRoot, frontend, desktop, pre
     const menu=/Save As|New File/i;
     if(blockingEditor) {
         const dos=blockingEditor==='Dos';
-        if(!dos) await tap(28,enter);
-        if(dos && windowedDos) await chord();
+        if(dos) await chord();
+        else await tap(28,enter);
         await frame('text','blocking-editor',dos?/seedB/i:/seedA/i);
         await tap(1,escape);
         for(let index=0;index<3;index++) await tap(...(dos?[48,66]:[30,65]));
@@ -113,10 +109,8 @@ export async function verifyEditorFullscreen({ probeRoot, frontend, desktop, pre
             await tap(31,83);
             await click(40,4);
             await tap(45,88);
-            if(windowedDos) {
-                await frame('text','dos-prompt-return',/PATCH>/i);
-                await chord();
-            }
+            await frame('text','dos-prompt-return',/PATCH>/i);
+            await chord();
         } else {
             await tap(1,escape);
             await control(31,83);
@@ -130,15 +124,15 @@ export async function verifyEditorFullscreen({ probeRoot, frontend, desktop, pre
         // Alt+Enter can leave EDIT tracking its menu bar. Dismiss that state
         // before checking the document, even when the menu obscures the seed.
         const stop=performance.now()+10000;
-        const initial=await frame('text','full'+round,win3 ? seed : seed && new RegExp('Enter=Display Menu|'+seed.source,seed.flags));
+        const initial=await frame('text','full'+round,win3 ? seed : /Enter=Display Menu|seedB/);
         const tracking=/Enter=Display Menu/i.test(initial);
         if (tracking) await tap(1,escape);
-        if (seed && (tracking || (win3 && !/Press ALT to activate menus/i.test(initial)))) {
+        if (tracking || (win3 && !/Press ALT to activate menus/i.test(initial))) {
             const text=await frame('text','document'+round,win3?/Press ALT to activate menus/i:seed,stop-performance.now());
             assert.match(text,seed);
-        } else if(seed) assert.match(initial,seed);
+        } else assert.match(initial,seed);
         const deadline=performance.now()+5000;
-        if(win3 && seed) {
+        if(win3) {
             await send('--mouse',-4096,-4096,0,0,40,4,0,0,0,0,1,0);
             const open=/^(?![\s\S]*Press ALT to activate menus)(?=[\s\S]*\bNew\b)[\s\S]*Save As/i;
             // Keep the button down until the visible menu has stopped repainting.
@@ -149,10 +143,10 @@ export async function verifyEditorFullscreen({ probeRoot, frontend, desktop, pre
         // item's help replaces "Enter=Display Menu" when selection is ready.
         // The help line and menu body can repaint in separate frames.
         const ready=win3?/^(?=[\s\S]*Removes currently loaded file from memory)[\s\S]*(?:Save As|New File)/i:menu;
-        const text=await frame('text','menu'+round,ready,win3 && seed?deadline-performance.now():5000);
+        const text=await frame('text','menu'+round,ready,win3?deadline-performance.now():5000);
         assert.match(text,menu,'Mouse click did not open fullscreen editor File menu: '+text);
         await send('--key',1,escape,1,0,1,escape,0,0);
-        if(win3 && seed) {
+        if(win3) {
             // The seed remains visible behind the open menu. Do not switch
             // modes until Escape has returned control to the document.
             const resumed=await frame('text','dismiss'+round,/Enter=Display Menu|Press ALT to activate menus/i);
@@ -160,7 +154,7 @@ export async function verifyEditorFullscreen({ probeRoot, frontend, desktop, pre
             const document=/Press ALT to activate menus/i.test(resumed) ? resumed :
                 await frame('text','resumed'+round,/Press ALT to activate menus/i);
             assert.match(document,seed);
-        } else if(seed)await frame('text','resumed'+round,seed);
+        } else await frame('text','resumed'+round,seed);
         await chord();
         await frame('graphics','window'+round);
     }

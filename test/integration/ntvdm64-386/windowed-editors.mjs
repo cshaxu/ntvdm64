@@ -8,7 +8,7 @@ import { performance } from 'node:perf_hooks';
 import { setTimeout as delay } from 'node:timers/promises';
 import { execFileSync, ownedDesktop } from "../../support/integration-process.mjs";
 import { buildFixture, buildOwnedPath, cmdLine, fixtureOptions, hashFile, repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
-import { reuseDesktopPreflight, runtimePackageUsers, verifiedPackageManifest, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
+import { reuseDesktopPreflight, verifiedPackageManifest, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
 import { withWindowInput, windowRecords } from '../observation/window-input.mjs';
 import { verifyWindowedText } from './windowed-editor-frame.mjs';
 import { prepareEditorAudio, observeEditorAudio, verifyEditorAudio } from './editor-audio.mjs';
@@ -106,11 +106,11 @@ async function bootEditors(profile,stage,binary) {
     const inputs={version,InstallSource,boot:hashFile(addon('VDMBOOT.COM')),fat:hashFile(addon('VDMFAT.DLL')),
         ...identity,command:hashFile(path.join(c,shell.slice(3))),instance:hashFile(drivers[0][1]),multitask:hashFile(drivers[1][1])};
     try {
-        const {result,audioError}=await profile.launch(disk,callbacks=>play(disk,callbacks));
-        verify(disk,result);
+        const shutdown=await profile.launch(disk,callbacks=>play(disk,callbacks));
+        verify(disk);
         if(mciAudio)verifyEditorAudio(disk.soundCases);
-        if(audioError)throw audioError;
-        if(!disk.controller)console.log('editor-result',version,result.mouseReceipts,'mouse receipts',
+        if(shutdown?.audioError)throw shutdown.audioError;
+        if(!disk.controller)console.log('editor-result',version,disk.mouseCount,'mouse receipts',
             disk.frames.length,'frames',disk.roundtrips.length,'fullscreen round trips');
     } catch(error) {
         try { collect(); }
@@ -229,24 +229,21 @@ async function play(disk,{observe,safePowerOff}) {
     const keyEdges=keyboard();
     let sequence=0;
     const frames=[], roundtrips=[];
-    async function snapshot(label, switching=false) {
-        const frame=await captureSurface(path.join(frontendRoot,'surface.exe'),frontend,desktop());
-        if(switching && !frame.length)return;
-        assert(frame.length,'Cannot capture windowed editor: '+label);
-        return frame;
-    }
+    const camera=path.join(frontendRoot,'surface.exe');
+    const captureWith=shot=>async (label,switching=false)=>{
+        const image=await shot();
+        if(switching && !image.length)return;
+        assert(image.length,'Cannot capture windowed editor: '+label);
+        return image;
+    };
     let frontend, last=performance.now(), stalled=false;
     const inputTimings=[];
     Object.assign(disk,{frames,roundtrips,inputTimings,output});
     const desktop=()=>'NTVDMConsoleTest-'+observerPid;
-    function findFrontend() {
-        const target=path.join(binary,'ntcon.exe').toLowerCase();
-        const rows=runtimePackageUsers(observer,runtime).split(/\r?\n/).map(line=>line.split('\t'))
-            .filter(([,image])=>image?.toLowerCase()===target);
-        assert(rows.length<=1,'Ambiguous editor NTCON');
-        const pid=rows[0]?.[0];
-        if(!observe&&frontend)assert.equal(pid,frontend,'Editor frontend changed');
-        return pid;
+    async function findFrontend() {
+        const pid=await disk.frontendPid();
+        if(frontend)assert.equal(pid,frontend,'Editor frontend changed');
+        return pid==='0' ? undefined : pid;
     }
     const deadline=performance.now()+timeout+15000;
     // Read the guest's sequenced request on publication, with a timer for
@@ -269,9 +266,7 @@ async function play(disk,{observe,safePowerOff}) {
             }
         }
     }
-    async function dispatch(send,capture=snapshot,readFrame) {
-        const captureFrame=label=>{checkStartup();return capture(label);};
-        last??=performance.now();
+    async function nextRequest(capture) {
         while(!done&&performance.now()<deadline) {
             checkStartup();
             // The guest can abandon playback before issuing ExitWindows.
@@ -285,90 +280,20 @@ async function play(disk,{observe,safePowerOff}) {
                 const batch=buttons===0x5000 || (observe && buttons===0x5002);
                 if(batch)assert(dx>0 && dx<=16 && dx%2===0);
                 if(request.length!==(batch?8+dx:8)){await delay(20);continue;}
-                if(!send){
-                    // The first complete request pins the 9x frontend. The
-                    // guest cannot replace this request before MACK.
-                    frontend=findFrontend();
-                    assert(frontend,'Missing editor frontend');
-                    let outcome;
-                    const bound = frontend;
-                    await withWindowInput(path.dirname(frontendRoot),bound,desktop(),(submit,readText) =>
-                        withSurface(path.join(frontendRoot,'surface.exe'),bound,desktop(),async shot => {
-                            const deliver=windowRecords(submit);
-                            outcome=await dispatch(async (...args)=>{
-                                await deliver(...args);
-                                disk.firstInputAt??=Date.now();
-                            },async (label,switching)=>{
-                                assert.equal(frontend,bound,'Editor frontend changed');
-                                const image=await shot();
-                                if(!image.length && switching)return;
-                                assert(image.length,'Cannot capture windowed editor: '+label);
-                                return image;
-                            },readText);
-                        }));
-
-                    return outcome;
-                }
-                const received=performance.now();
-                const startup=disk.startupBarrier&&buttons===0x3004;
-                if(startup)await audio;
-                // Each input still resolves the window by PID on the private desktop.
-                // Check job ownership at binding, display and mode boundaries.
-                if(!observe&&(!frontend||(buttons>=0x3000&&buttons<0x4000)||buttons===0x8000))
-                    frontend=findFrontend();
-                assert(frontend,'Expected one owned NTCON for editor input');
-                if(startup){
-                    assert.equal(next,1,'Startup rendezvous must precede editor input');
-                }else if(observe && buttons===0x3007){
-                    assert.equal(dx,0);
-                    assert.equal(dy,0);
-                    await send('--mouse',0,0,1,55,0,0,0,0);
-                }else if(menu && (buttons===0x3005 || buttons===0x3006)){
-                    await menu({buttons,dx,dy,next,capture,send});
-                }else if(disk.controller && (buttons===0x3008 || (disk.version==='30' && buttons===0x3009))){
-                    const native=buttons===0x3008;
-                    assert.equal(roundtrips.length,native?0:1);
-                    await paintedFrame(native?'native':'dos',native?'first-a':'return-b',dx,dy,disk.paintTimeout,captureFrame,true);
-                }else if(buttons>=0x3000&&buttons<=0x3003){
-                    await checkFrame(frames,buttons,dx,dy,disk.paintTimeout,captureFrame,!!observe);
-                } else if(buttons&0x4000){
-                    const keys=keyEdges(request,batch,dx,dy,buttons);
-                    await send('--key',...keys);
-                } else if([0x2000,0x2001,0x8000].includes(buttons)){
-                    const editor=buttons===0x8000?undefined:buttons===0x2000?'Native':'Dos';
-                    await verifyEditorFullscreen({probeRoot:frontendRoot,frontend,desktop:desktop(),prefix:log((editor?'block-':'full-')+next),
-                        blockingEditor:editor,windowedDos:true,binary,win3:Boolean(observe),send,readFrame,
-                        seed:/seedB/,singleRound:disk.version==='30'?roundtrips.length+1:undefined});
-                    if(!observe)findFrontend();
-                    if(!editor){
-                        const hwnd=request.readUInt16LE(2);
-                        assert(hwnd&&frames.length===2,'Expected an active DOS prompt before text entry');
-                        if(roundtrips.length)assert.equal(hwnd,roundtrips[0]);
-                        roundtrips.push(hwnd);
-                    }
-                } else {
-                    await send('--mouse',dx,dy,buttons,0);
-                }
-                await acknowledge(patch,next,deadline);
-                sequence=next;
-                const acknowledged=performance.now();
-                inputTimings.push({sequence,buttons,batchKeys:batch?dx/2:0,
-                    requestGapMs:Math.round(received-last),serviceMs:Math.round(acknowledged-received)});
-                last=acknowledged;
-                stalled=false;
+                return {request,next,dx,dy,buttons,batch};
             } else if(safePowerOff&&frontend&&fs.existsSync(patch('EXITRET.BIN'))){
                 // ExitWindows switches modes before displaying the installed safe-to-switch-off image.
                 const image=await capture('power-off',true);
                 if(image&&safePowerOff(image)){
                     disk.powerOffAt=Date.now();
-                    findFrontend();
+                    await findFrontend();
                     if(mciAudio)await mci;
-                    return {audioError:await audio};
+                    return;
                 }
                 await delay(1000);
             } else if(!stalled&&performance.now()-last>30000){
                 stalled=true;
-                if(!observe)frontend=findFrontend();
+                if(!observe)frontend=await findFrontend();
                 if(frontend)await capture('stall-'+sequence).catch(error=>console.error('Stalled editor',sequence,error.message));
             }
             if(!done) await (observe?waitRequest():delay(20));
@@ -379,11 +304,78 @@ async function play(disk,{observe,safePowerOff}) {
         if(!observe)console.error('Editor observer exited before safe power-off',completion.result.exit);
         if(observe){
             assert.equal(completion.result.exit,0,output.stdout+output.stderr);
-            assert.match(output.stdout,/^exit=0x00000000$/m);
+            assert.deepEqual(output.stdout.match(/^exit=.*$/gm),['exit=0x00000000']);
         }
     }
+    async function dispatch(send, capture, readFrame, first) {
+        const captureFrame=label=>{checkStartup();return capture(label);};
+        for(let packet=first ?? await nextRequest(capture); packet; packet=await nextRequest(capture)) {
+            const {request,next,dx,dy,buttons,batch}=packet;
+            const received=performance.now();
+            const startup=disk.startupBarrier&&buttons===0x3004;
+            if(startup)await audio;
+            // Each input still resolves the window by PID on the private desktop.
+            // Check job ownership at binding, display and mode boundaries.
+            if(!observe&&((buttons>=0x3000&&buttons<0x4000)||buttons===0x8000))
+                frontend=await findFrontend();
+            assert(frontend,'Expected one owned NTCON for editor input');
+            if(startup){
+                assert.equal(next,1,'Startup rendezvous must precede editor input');
+            }else if(observe && buttons===0x3007){
+                assert.equal(dx,0);
+                assert.equal(dy,0);
+                await send('--mouse',0,0,1,55,0,0,0,0);
+            }else if(menu && (buttons===0x3005 || buttons===0x3006)){
+                await menu({buttons,dx,dy,next,capture,send});
+            }else if(disk.controller && (buttons===0x3008 || (disk.version==='30' && buttons===0x3009))){
+                const native=buttons===0x3008;
+                assert.equal(roundtrips.length,native?0:1);
+                await paintedFrame(native?'native':'dos',native?'first-a':'return-b',dx,dy,disk.paintTimeout,captureFrame,true);
+            }else if(buttons>=0x3000&&buttons<=0x3003){
+                await checkFrame(frames,buttons,dx,dy,disk.paintTimeout,captureFrame,!!observe);
+            } else if(buttons&0x4000){
+                const keys=keyEdges(request,batch,dx,dy,buttons);
+                await send('--key',...keys);
+            } else if([0x2000,0x2001,0x8000].includes(buttons)){
+                const editor=buttons===0x8000?undefined:buttons===0x2000?'Native':'Dos';
+                await verifyEditorFullscreen({probeRoot:frontendRoot,frontend,desktop:desktop(),prefix:log((editor?'block-':'full-')+next),
+                    blockingEditor:editor,binary,win3:Boolean(observe),send,readFrame,
+                    singleRound:disk.version==='30'?roundtrips.length+1:undefined});
+                if(!observe)await findFrontend();
+                if(!editor){
+                    const hwnd=request.readUInt16LE(2);
+                    assert(hwnd&&frames.length===2,'Expected an active DOS prompt before text entry');
+                    if(roundtrips.length)assert.equal(hwnd,roundtrips[0]);
+                    roundtrips.push(hwnd);
+                }
+            } else {
+                await send('--mouse',dx,dy,buttons,0);
+            }
+            await acknowledge(patch,next,deadline);
+            sequence=next;
+            const acknowledged=performance.now();
+            inputTimings.push({sequence,buttons,batchKeys:batch?dx/2:0,
+                requestGapMs:Math.round(received-last),serviceMs:Math.round(acknowledged-received)});
+            last=acknowledged;
+            stalled=false;
+        }
+    }
+    async function play9x() {
+        // The guest cannot replace the first complete request before MACK.
+        const first=await nextRequest(captureWith(()=>captureSurface(camera,frontend,desktop())));
+        if(!first)return;
+        frontend=await findFrontend();
+        assert(frontend,'Missing editor frontend');
+        await withWindowInput(path.dirname(frontendRoot),frontend,desktop(),(submit,readFrame)=>
+            withSurface(camera,frontend,desktop(),async shot=>{
+                const deliver=windowRecords(submit);
+                const send=async (...args)=>{await deliver(...args);disk.firstInputAt??=Date.now();};
+                await dispatch(send,captureWith(shot),readFrame,first);
+            }));
+        if(disk.powerOffAt)return {audioError:await audio};
+    }
     try {
-        if(!observe)return await dispatch();
+        if(!observe)return await play9x();
         fs.watch(patch(''),{signal:controller.signal},(_,name)=>{
             if(!name||/^(?:MREQ\.BIN|[AB]\.END)$/i.test(name))wake?.();
         });
@@ -402,11 +394,7 @@ async function play(disk,{observe,safePowerOff}) {
     }
 }
 
-function verify({patch,executable=patch,version,mouseCount,frames,roundtrips},result) {
-    Object.assign(result,{family:'Win'+version,dosonly:0,instanceDriver:true,multitask:1,
-        editors:['EDIT.EXE','EDIT.COM'],guestUserInput:true,frontendMouse:true,
-        fullscreenTransitions:true,frontendKeyboard:true,mouseMenu:true,saveVerified:true,readWriteVerified:true,
-        normalShutdownProved:true});
+function verify({patch,executable=patch,version,mouseCount,frames,roundtrips}) {
     for(const n of ['A','B']){
         const command = read(patch(n+'.RUN')).trim().toLowerCase();
         const editor=n==='A'?'EDIT.EXE':'EDIT.COM';
@@ -420,7 +408,6 @@ function verify({patch,executable=patch,version,mouseCount,frames,roundtrips},re
     const receipts=fs.readdirSync(patch(''),{withFileTypes:true}).filter(entry=>entry.isFile()&&/^MOUSE.*\.BIN$/i.test(entry.name))
         .map(entry=>entry.name);
     assert.equal(receipts.length,mouseCount,'Mouse receipt count mismatch');
-    result.mouseReceipts=receipts.length;
     for(const name of receipts){
         const bytes=fs.readFileSync(patch(name));
         assert.equal(bytes.length,78,'Invalid mouse receipt');
@@ -429,15 +416,11 @@ function verify({patch,executable=patch,version,mouseCount,frames,roundtrips},re
     }
     assert.equal(frames.length,4,'Missing windowed editor snapshots');
     assert.equal(roundtrips.length,version==='30'?2:1,'Missing DOS editor fullscreen round trips');
-    result.display=['native','dos'].map((kind,i)=>{
-        const {match}=frames[2*i+1];
-        assert.equal(match.kind,kind);
-        return match;
-    });
+    for(const [index,kind] of ['native','dos'].entries()) assert.equal(frames[2*index+1].match.kind,kind);
 }
 
 export async function runEditors(profile) {
-    const {pkg,observer,task,out,log,version,mciAudio,captureStartup,originals=[]}=profile;
+    const {pkg,observer,task,out,version,mciAudio,captureStartup,originals=[]}=profile;
     fs.mkdirSync(task,{recursive:true});
     fs.mkdirSync(out('runtime'));
     const before=originals.map(file=>hashFile(file));
