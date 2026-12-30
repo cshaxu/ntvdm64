@@ -20,12 +20,13 @@ async function execute(file) {
     assert(process.env.NTVDM_SUITE_DESKTOP);
     const { runOwned } = await import('./fixture-process.mjs');
     let result;
-    const {exit,stdout,stderr} = await runOwned(process.execPath, [import.meta.filename, file], {
+    const {exit,pid,stdout,stderr} = await runOwned(process.execPath, [import.meta.filename, file], {
         env: { ...process.env }, timeout: 300000, onMessage: value => { result = value; }
     });
     if (stdout) process.stdout.write(stdout);
     if (stderr) process.stderr.write(stderr);
     assert(exit === 0 && result?.checks > 0, 'Incomplete tool contract: ' + file);
+    assert(pid !== process.pid && result.pid === pid, 'Expected a dedicated tool process: ' + file);
     return result;
 }
 
@@ -44,7 +45,7 @@ if (import.meta.main) {
         ++checks;
     }
     if (process.env.NTVDM_TRACE_ENTRY) console.log('catalog', path.basename(contract), 'ms', Math.round(performance.now() - start));
-    process.send({checks});
+    process.send({checks, pid:process.pid});
 }
 
 export async function checkTools(lease, priority, join) {

@@ -8,7 +8,7 @@
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T519 S19 P2, Ordinary |
+| Identifier Mode | Numeric T519 S19 P3, Ordinary |
 | Candidate Proposal | [Suites](../proposals/proposal-integration-suites-001.md) |
 | Original Owner Request | [L1 audit](../etc/evidence/t519-s19.md) |
 | Admission And Approval | Owner closed S18 and admitted S19. S17 remains paused. |
@@ -251,11 +251,7 @@ S7-S12 [reopening](../etc/evidence/t500-reopened.md) and [closure](../history/m0
 
 [Evidence](../etc/evidence/t500-s17.md).
 
-#P1 verified with retained build caches. Cold/hot L1 7.255/7.235 s and
-L0 7.537/7.617 s. First creation of seven infrastructure proofs cost
-11.752 s active for L1 and exceeded the budget. See the linked evidence.
-
-## S18 Closure Record
+### S18 Closure Record
 
 [Prior baseline](../etc/evidence/t500-s17.md) and [closure](../history/m0-t500-s18-closure.md).
 
