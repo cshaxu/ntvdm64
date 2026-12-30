@@ -82,6 +82,7 @@ export function prepareImage(context,v,guest,relocate) {
             if(fresh) fs.renameSync(disk,checkedPath(context.report(id+'-stale')));
         }
         if(fresh) {
+            context.markCold('L4');
             await guest(id,'--dos-root',testMedia('msdos622'));
             const candidate=checkedPath(path.join(context.report(id),'disk'));
             assert.equal(fingerprint(context,v),inputs,'Changed SETUP inputs');

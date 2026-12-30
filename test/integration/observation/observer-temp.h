@@ -3,7 +3,7 @@
 #include <windows.h>
 #include <wchar.h>
 
-/* NTVDM_TEMP is the validated temp.ini path inherited from the test runner. */
+/* NTVDM_TEMP is the validated test.ini path inherited from the test runner. */
 static inline const WCHAR *observer_temp_child(const WCHAR *path)
 {
     WCHAR root[MAX_PATH];

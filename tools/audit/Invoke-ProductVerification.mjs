@@ -111,6 +111,7 @@ async function run(file, args, { env, onOutput, timeout = 300000, windowsVerbati
 const desktop = new AsyncLocalStorage();
 
 const launches = [];
+const coldTiers = new Set();
 let batch;
 async function node(relative, args, options = {}) {
     const prepare = performance.now();
@@ -387,7 +388,7 @@ try {
         units = unitGate(report('unit-tests'), gateLimit);
         jobs.push({ ...units, run: submit => executeGate(units.id, () => units.run(submit), 0) });
     }
-    const context = { setupGate, prepareTask, join, node, integration, sourceArgs, report, wants,
+    const context = { markCold: tier => coldTiers.add(tier), setupGate, prepareTask, join, node, integration, sourceArgs, report, wants,
         observer, insideBuild, options, sourceRuntime, WindowObserver,
         build, systemFile, start, ms, desktop, release, bootDisk, observerArgs, log };
     for (const layer of layers) await layer.register(context);
@@ -436,6 +437,7 @@ try {
         const summary = { ...contract, Units: units?.summary, Previous: previous, QueueReadyMs: queueReadyMs, ElapsedMs: ms(start),
             PreparationMs: preparationMs, PreparationBreakdownMs: preparationBreakdown,
             Tiers: tierTimes(manifest, timings, leases), Leases: leases, Launches: launches, Gates: timings };
+        for (const tier of coldTiers) if (summary.Tiers[tier]) summary.Tiers[tier].Cold = true;
         if (!standalone || timings.some(row => !row.Passed)) writeJson(report('timings.json'), summary);
         if (standalone) {
             const {Units, QueueReadyMs, ElapsedMs, Tiers} = summary;

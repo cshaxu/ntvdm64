@@ -167,11 +167,15 @@ Tier filters cannot qualify a delivery.
 During tier optimization start at L0. Advance only after the current tier
 passes alone and the full prefix from L0 through that tier passes together.
 Check every included tier against its budget and last accepted performance.
-Use one pure execution table in tools/audit/DeliveryTiming.mjs.
-L0 through L5 allow 25, 10, 20, 20, 115 and 235 seconds respectively.
+Read Base and L0 through L5 in seconds from the cold and hot sections
+of the local test.ini. See [configuration](../../test/README.md#local-temporary-storage).
+Record the selected profiles with the measured limits. Use the first
+output allocation after clearing the root for cold entry and subsequent
+allocations for hot entry. L0 uses cold with zero proof reuse and L4
+uses cold on an actual installation. Other tiers follow entry.
 Use the checkpoint for L0 and active lease time for each integration tier.
 Enforce each selected limit independently. The common allowance is 5 s,
-including at most 4 s to queue readiness. Standalone command limits equal
+including the configured Base limit to queue readiness. Standalone command limits equal
 the pure limit plus this allowance. Charge overhead independently through
 cleanup. For combined selections subtract the union of all active intervals
 once. The complete Large run has a separate 480 s ceiling. A budget miss
@@ -1090,7 +1094,7 @@ statistics explicitly select this repository's cache. Existing source-owner
 generators reuse that configuration, not another preset parser or validator.
 
 All build, test and gate scripts must admit outputs through the ignored
-[`temp.ini`](../../test/README.md#local-temporary-storage). Only compiler caches
+[`test.ini`](../../test/README.md#local-temporary-storage). Only compiler caches
 may reside under build/.ccache and build/.ninja. Reject all other build entries.
 Keep permanent offline dependencies under ignored assets/toolchains and owner media under assets/setups.
 No irreplaceable input may live only in scratch. All work files, evidence, TMP, TEMP and TMPDIR use

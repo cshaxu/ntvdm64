@@ -1,5 +1,5 @@
 # Only these targets embed the configured drive output directory.
-set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${NTVDM_REPO}/temp.ini")
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${NTVDM_REPO}/test.ini")
 # Preserve the public fixture names, including the DOS-visible short names.
 set(drives "${NTVDM_REPO}/test/integration/private-drives")
 set(compat "${NTVDM_REPO}/src/compat/xp-abi")

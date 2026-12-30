@@ -33,7 +33,7 @@ tests and tools that read the current build's symbol map remain live.
 
 ## Local temporary storage
 
-Create an untracked `temp.ini` at the checkout root before the first build.
+Create an untracked `test.ini` at the checkout root before the first build.
 Use these keys in order. The example is illustrative. Throughout the guides,
 `<temp-root>` denotes the local Path entry. Choose a dedicated absolute
 Windows directory outside the checkout. Nested paths are allowed. Use a short
@@ -42,9 +42,36 @@ existing read-only fixtures or tools. Provision them before running tests. The b
 
 ```ini
 [temp]
-Path=D:\work\scratch
+Path=D:\n64
 MaxMB=10240
+
+[cold]
+Base=4
+L0=35
+L1=10
+L2=20
+L3=20
+L4=100
+L5=180
+
+[hot]
+Base=4
+L0=25
+L1=10
+L2=20
+L3=20
+L4=35
+L5=100
 ```
+
+Times are positive whole seconds. Base covers startup through queue readiness.
+The first suite in a clean output root uses cold entry limits. Detect this
+before allocating the delivery root, independently of the build input lock.
+L0 uses cold when it reuses no unit proofs. L4 uses cold when any selected
+system requires installation. The other tiers follow the entry profile.
+A solo command has its pure limit plus 5 seconds including Base. Check
+combined tiers independently and charge shared overhead once. The Large
+command retains its 480 second ceiling.
 
 Run `tools\test.cmd "L0,L1,L2,L3,L4"` without a run ID to use assets/release
 and the pinned WINNT archive. This stages a private runtime, uses the ordinary
@@ -214,7 +241,7 @@ long filename and timer drivers.
 | Directory | System | First required by |
 | --- | --- | --- |
 |  `assets/setups/msdos{330,500,622,700,710,800}.zip` (IO.SYS, MSDOS.SYS, COMMAND.COM) | DOS reference and family inputs | Medium, `dos-vdmboot` |
-| `assets/setups/ewin101.zip`, `assets/setups/ewin203.zip` | L3 extracts each kit in its own temp.ini stage, runs APPLY.CMD and PATCH/SETUP.CMD on NTDOS, removes the kit and runs the installed PATCH/WIN.CMD twice for PE32, PE32+, File/Run, DOSONLY and NE shutdown. | Medium, `win101-ntdos` and `win203-ntdos` |
+| `assets/setups/ewin101.zip`, `assets/setups/ewin203.zip` | L3 extracts each kit in its own test.ini stage, runs APPLY.CMD and PATCH/SETUP.CMD on NTDOS, removes the kit and runs the installed PATCH/WIN.CMD twice for PE32, PE32+, File/Run, DOSONLY and NE shutdown. | Medium, `win101-ntdos` and `win203-ntdos` |
 | `assets/setups/{ewin30,ewin31,pwin32}.zip` | Windows 3.0, 3.1 and Chinese 3.2 on DOS 6.22 | Medium, `win3-vdmboot-modes` and the three editor gates |
 | `95`, `98`, `me` | Chinese Windows 95, 98 and Me | Large, the three 9x editor gates |
 

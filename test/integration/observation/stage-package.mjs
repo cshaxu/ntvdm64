@@ -261,7 +261,7 @@ export function lendPackage(source) {
         // alongside a 35-byte command suffix including NUL.
         const base = shortRoot();
         const root = path.join(base, 'winnt' + (index || ''));
-        assert(Buffer.byteLength(root) <= 14, 'Shorten temp.ini Path for the NTDOS SHELL record');
+        assert(Buffer.byteLength(root) <= 14, 'Shorten test.ini Path for the NTDOS SHELL record');
         const lease = claim(root, 'product');
         if (!lease) continue;
         try {

@@ -41,7 +41,7 @@ export function proofKey(domain, details, roots) {
         if (!roots.length || !domain || !details) return;
         if (!tools) {
             tools = fingerprint([process.execPath, cmake, ctest, ninja, import.meta.filename,
-                'temp.ini', 'test/support/fixture-process.mjs', 'test/support/unit/layers.mjs']);
+                'test.ini', 'test/support/fixture-process.mjs', 'test/support/unit/layers.mjs']);
         }
         // The delivery slot belongs to the CMake caller. Its cleanup contract
         // runs unconditionally. Launch IDs and optional timing output do not

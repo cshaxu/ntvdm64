@@ -49,8 +49,14 @@ select_test_gates("${LEVEL}" "${GATES}" "$ENV{NTVDM_DELIVERY_TEST_ROOT}")
 if(selection_error)
   message(FATAL_ERROR "${selection_error}")
 endif()
+# Snapshot before delivery_root opens its first output slot. The input
+# build takes the suite lock too, so its existence cannot indicate a run.
+include("tools/build/OutputPath.cmake")
+set(entry_profile hot)
+if(NOT EXISTS "${NTVDM_WORK}/current/locks/delivery-root.lock")
+  set(entry_profile cold)
+endif()
 include("tools/build/DeliveryRoot.cmake")
-# Test batches share one budget even when their output slots differ.
 lock_slot(integration-suite)
 function(run_suite)
   if((LEVEL STREQUAL "small" OR test_release) AND NOT "$ENV{NTVDM_DELIVERY_TEST_ROOT}" STREQUAL out)
@@ -80,7 +86,7 @@ function(run_suite)
     if(tier MATCHES "^L[0-5](,L[0-5])*$" OR NOT LEVEL STREQUAL "targeted")
       set(budget_start "${ENTRY_CLOCK}")
     endif()
-    execute_process(COMMAND node tools/audit/DeliveryEvidence.mjs standalone "${out}" "${RUN}" "${LEVEL}" "${status}" "${inventory_args}" "${budget_start}" "${unit_summary}"
+    execute_process(COMMAND node tools/audit/DeliveryEvidence.mjs standalone "${out}" "${RUN}" "${LEVEL}" "${status}" "${inventory_args}" "${budget_start}" "${unit_summary}" "${entry_profile}"
       COMMAND_ERROR_IS_FATAL ANY)
   endif()
   if(NOT status STREQUAL "0")

@@ -10,7 +10,7 @@ import { capturedTool, repo, runOwned, withScratchDirectory } from './fixture-pr
 import { freshGuestProbePath, guestWindowsPath, removeGuestProbeCopy } from '../integration/prepare-guest-probe-copy.mjs';
 import { stagePackage, resetPackage, parkPackage } from '../integration/observation/stage-package.mjs';
 
-test('temp.ini rejects missing, redirected and over-budget outputs before creating scratch', () =>
+test('test.ini rejects missing, redirected and over-budget outputs before creating scratch', () =>
     withScratchDirectory('quota-check', async root => {
         const cwd = path.join(root, 'checkout');
         const tools = path.join(cwd, 'tools/build');
@@ -18,24 +18,32 @@ test('temp.ini rejects missing, redirected and over-budget outputs before creati
         for (const file of ['OutputPath.cmake', 'TempPolicy.cmake', 'TempPolicy.mjs'])
             fs.copyFileSync(path.join(repo, 'tools/build', file), path.join(tools, file));
         const scratch = path.join(cwd, 'scratch/current');
-        const ini = path.join(cwd, 'temp.ini');
+        const ini = path.join(cwd, 'test.ini');
+        const profiles = fs.readFileSync(path.join(repo, 'test.ini'), 'utf8').replaceAll('\r\n','\n').split('\n\n').slice(1).join('\n\n');
         const check = (...options) => spawnSync('cmake', [...options, '-P', 'tools/build/OutputPath.cmake'], {
             cwd, ...capturedTool, encoding: 'utf8', env: { ...process.env, TMP: scratch }
         });
-        assert.match(check().stderr, /Missing or linked temp.ini/);
+        assert.match(check().stderr, /Missing or linked test.ini/);
         for (const key of ['../other\nMaxMB=1', shortScratch + '/../bad\nMaxMB=1']) {
-            fs.writeFileSync(ini, '[temp]\nPath=' + key + '\n');
+            fs.writeFileSync(ini, '[temp]\nPath=' + key + '\n\n' + profiles);
             const invalid = check();
             assert.equal(invalid.status, 1, invalid.stderr);
-            assert.match(invalid.stderr, /Bad temp.ini/);
+            assert.match(invalid.stderr, /Bad test.ini/);
         }
         const other = path.join(root, 'alternate (1)+', 'nested');
-        const setRoot = root => fs.writeFileSync(ini, '[temp]\nPath=' + root + '\nMaxMB=1\n');
+        const setRoot = root => fs.writeFileSync(ini, '[temp]\nPath=' + root + '\nMaxMB=1\n\n' + profiles);
         setRoot(other);
+        const valid = fs.readFileSync(ini, 'utf8');
+        fs.writeFileSync(ini, valid.replace(/L5=\d+/, 'L5=0'));
+        assert.match(check().stderr, /Bad test.ini/);
+        const module = pathToFileURL(path.join(tools, 'TempPolicy.mjs'));
+        await assert.rejects(import(module + '?invalid'), /Invalid test.ini/);
+        fs.writeFileSync(ini, valid.replace(/L5=\d+/, 'L5=123'));
         const result = check();
         assert.equal(result.status, 0, result.stderr);
         assert(result.stdout.replaceAll('/', '\\').trim().endsWith(other));
-        const { workRoot } = await import(pathToFileURL(path.join(tools, 'TempPolicy.mjs')));
+        const { workRoot, budgets } = await import(module);
+        assert.equal(budgets.cold.L5, 123000);
         assert.equal(workRoot, other);
         setRoot(shortScratch);
         // Exercise all malformed quotas with the same parser. The CLI cases
@@ -44,8 +52,10 @@ test('temp.ini rejects missing, redirected and over-budget outputs before creati
             cmake_minimum_required(VERSION 4.4.1)
             include(tools/build/TempPolicy.cmake)
             set(root "\${NTVDM_TEMP}")
+            file(READ test.ini config)
             foreach(limit IN ITEMS "0" "1.5" "1\\nMaxMB=2")
-              file(WRITE bad.ini "[temp]\\nPath=\${root}\\nMaxMB=\${limit}\\n")
+              string(REPLACE "MaxMB=1" "MaxMB=\${limit}" invalid "\${config}")
+              file(WRITE bad.ini "\${invalid}")
               parse_temp_config(bad.ini)
               if(NOT NTVDM_TEMP STREQUAL "")
                 message(FATAL_ERROR "Invalid quota accepted: \${limit}")

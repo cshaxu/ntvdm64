@@ -2,7 +2,7 @@
 # repository root. Reports belong in books, evidence in docs/etc, and
 # published binaries in assets/release.
 /build/
-/temp.ini
+/test.ini
 /assets/toolchains/
 /assets/setups/MIDIMAP.CFG
 

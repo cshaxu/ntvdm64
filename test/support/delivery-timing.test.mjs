@@ -1,19 +1,30 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { deliveryTiming, gateTiming, summarize, tierBudgets, unitTiming } from '../../tools/audit/DeliveryTiming.mjs';
+import { deliveryTiming, gateTiming, summarize, tierBudgets as qualify, unitTiming } from '../../tools/audit/DeliveryTiming.mjs';
 
-test('warm command budgets include cleanup once across midnight', () => {
+test('cold and hot budgets include cleanup once across midnight', () => {
     const ready = new Date(2026, 0, 2, 0, 0, 3).getTime();
     const clock = '23:59:59.00';
-    const measure = (tier, active, tail = 1000) => tierBudgets(clock, ready,
-        tier === 'L0' ? { elapsedMs: active } : null, tier === 'L0' ? {} : { [tier]: { ActiveMs: active } },
-        ready + active + tail);
-    for (const [i, ms] of [25000,10000,20000,20000,115000,235000].entries()) {
+    const policy = { cold: {base:4000}, hot: {base:4000} };
+    const tierBudgets = (clock, ready, units, tiers, finished, leases, entry) =>
+        qualify(clock, ready, units, tiers, finished, leases, entry, policy);
+    for (const mode of ['cold','hot']) for (let i=0; i<6; i++) {
         const tier = 'L' + i;
-        assert.deepEqual(measure(tier, ms).failed, []);
-        assert.deepEqual(measure(tier, ms+1).failed, [tier, 'complete']);
-        assert.deepEqual(measure(tier, ms-1, 1001).failed, ['overhead']);
+        const cold = mode === 'cold';
+        const ms = (cold ? 30000 : 10000) + i * 1000;
+        policy[mode][tier] = ms;
+        const measure = (active, tail = 1000) => tierBudgets(clock, ready,
+            i ? null : { elapsedMs: active, reused: cold ? 0 : 1 },
+            i ? { [tier]: { ActiveMs: active, Cold: cold } } : {}, ready + active + tail, undefined, mode);
+        assert.deepEqual(measure(ms).failed, []);
+        assert.deepEqual(measure(ms+1).failed, [tier, 'complete']);
+        assert.deepEqual(measure(ms-1, 1001).failed, ['overhead']);
     }
+    const mixed = tierBudgets(clock, ready, {elapsedMs:9000, reused:1},
+        {L0:{ActiveMs:9000}, L4:{ActiveMs:20000, Cold:true}}, ready+21000, [
+            {Tier:'L0',StartMs:0,ReleasedMs:9000}, {Tier:'L4',StartMs:0,ReleasedMs:20000}]);
+    assert.deepEqual(mixed.profiles,{base:'hot', L0:'hot', L4:'cold'});
+    assert.deepEqual(mixed.failed, []);
     const tiers = { L0: {ActiveMs: 9000}, L1: {ActiveMs: 10000} };
     const jobs = [{Tier:'L1',StartMs:5000,ReleasedMs:15000},{Tier:'L0',StartMs:0,ReleasedMs:9000}];
     const joint = tierBudgets(clock, ready, {elapsedMs:9000}, tiers, ready+16000, jobs);

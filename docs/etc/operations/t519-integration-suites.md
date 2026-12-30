@@ -2,7 +2,7 @@
 
 [Current](../../states/CURRENT.md) controls admission. Each stage reviews
 ownership, dependencies, duplication, performance, failure handling and
-the complete code quality rules. Use the local temp.ini root for temporary output.
+the complete code quality rules. Use the local test.ini root for temporary output.
 Only .ccache and .ninja persist in build. Never write test output to source installations or host profiles.
 
 | Stage | Exit condition |
@@ -55,7 +55,7 @@ silent omission, weaker assertions or successful receipt for missing media.
 | P10 | Apply the [capability boundaries](../../rules/ARCHITECTURE.md). Separate host-only checks from NTDOS program coverage and timings. Audit mixed RPC and frontend cases individually. Retain all original assertions. |
 | P11 | Apply [L0 correspondence](../../rules/CODING.md) using SoftPC ad302e60 as a read-only reference. Reconcile actual targets, owners, variant identities and resource use. Include the authorized file size changes. [Results](../evidence/t519-s4-medium.md). Keep P10 open. |
 | P12 | Audit L0 receipt integrity, VM fixture boundaries and shutdown handle ownership. Keep all selected variants and the same concurrency ceiling. |
-| P13 | Verify temp.ini migration and cache-only build. Audit cross-volume output paths and retain the sealed historical delivery. |
+| P13 | Verify test.ini migration and cache-only build. Audit cross-volume output paths and retain the sealed historical delivery. |
 | P14 | Audit L1 against actual NTDOS behavior. Separate host and guest assertions, observed runs and possible savings. No extra launches or concurrency. |
 | P15 | [Single change](../evidence/t519-s4-l1.md) for L1 ownership, path policy, fixture preparation, runtime reuse, waits, redirector coverage, timing comparison and quality review. No extra concurrency. |
 | P16 | Reopen S4, pause S5. Audit L0 against the SoftPC corpus, fix gaps, check identity, ownership and all eight findings. Verify L0 independently. |
@@ -373,7 +373,7 @@ installed checks with preinstalled Windows. See S6 for earlier evidence.
 
 | Packet | Proposed outcome and evidence |
 | --- | --- |
-| P2 | Start with the user ZIP in assets/setups and one private temp.ini tree per version. Preserve archive identity, APPLY, reapply, UNAPPLY, backup and exact restoration. Compare inventories before sharing the patched copy. |
+| P2 | Start with the user ZIP in assets/setups and one private test.ini tree per version. Preserve archive identity, APPLY, reapply, UNAPPLY, backup and exact restoration. Compare inventories before sharing the patched copy. |
 | P3 | Fold matching setup contract checks into the real installation. Retain collision, upgrade, custom path, options and failure rollback. Keep script behavior in L3. Only src implementation contracts belong in L0. Preserve wrapper-specific invocation checks. |
 | P4 | Run PATCH/SETUP.CMD and the shipped SETVER path. Choose EGA option 6 for 1.01 and standard VGA for 2.03. Preserve version-specific exits, file checks, SETVER table and media independence. Measure original setup screen waits separately. |
 | P5 | Run the installed WIN.CMD for both real isolated launches. Verify the selected instance before use. Prove boot after removing media. Distinguish launcher argument evidence from running the actual wrapper end to end. |

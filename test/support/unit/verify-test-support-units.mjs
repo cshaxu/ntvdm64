@@ -39,7 +39,7 @@ const inputs = {
     'delivery-retry': 'prior gate receipts and package, layer or selection changes',
     'delivery-timing': 'synthetic gate intervals, retry chains and incomplete receipts',
     'layer-scope': 'CMake changed-owner selection and invalid narrowing',
-    'output-path': 'temp.ini, private runtime directories, alias and killed-owner probes',
+    'output-path': 'test.ini, private runtime directories, alias and killed-owner probes',
     'safe-power-off': 'LOGOS.SYS and NTCON surface pixels',
     'sas-projection': 'isolated Ninja graph, source edits, invalid anchor and deleted output',
     'test-plan': 'gate plans, admission and cleanup traces, guest witnesses and CTest receipts',

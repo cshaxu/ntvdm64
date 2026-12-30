@@ -17,7 +17,7 @@ test('standalone and nested test lifetimes, retry and final delivery cleanup', (
             fs.writeFileSync(name, value);
         }
         for (const dir of ['tools/build', 'tools/audit']) fs.mkdirSync(path.join(cwd, dir), { recursive: true });
-        for (const file of ['temp.ini', 'tools/build/DeliveryRoot.cmake', 'tools/build/OutputPath.cmake',
+        for (const file of ['test.ini', 'tools/build/DeliveryRoot.cmake', 'tools/build/OutputPath.cmake',
             'tools/build/TempPolicy.cmake', 'tools/build/TempPolicy.mjs', 'tools/build/Test.cmake',
             'tools/build/DeliveryPackage.cmake', 'tools/build/guest-media.json', 'tools/build/TestSelection.cmake', 'tools/build/Clear-BuildOutput.mjs', 'tools/audit/DeliveryEvidence.mjs',
             'tools/audit/DeliveryTiming.mjs'])

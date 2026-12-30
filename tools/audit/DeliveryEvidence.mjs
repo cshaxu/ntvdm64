@@ -7,7 +7,7 @@ import path from 'node:path';
 import { clearBuildOutput, prepareBuildCleanup, workspace } from '../build/Clear-BuildOutput.mjs';
 import { tierBudgets } from './DeliveryTiming.mjs';
 
-const [, , action, root, digest, level, status, cmake, clock, unitSummary] = process.argv;
+const [, , action, root, digest, level, status, cmake, clock, unitSummary, profile] = process.argv;
 let timing;
 const key = path.relative(workspace, root).replaceAll(path.sep, '/');
 assert.equal(path.resolve(root).toLowerCase(), path.resolve(workspace, key).toLowerCase());
@@ -60,7 +60,7 @@ function review(rows) {
             const units = selection === 'small' ? result : result.Tiers?.L0
                 ? result.Units ?? JSON.parse(fs.readFileSync(root + '/Full/unit-tests/checkpoint.json', 'utf8')) : null;
             timing = () => tierBudgets(clock, result.QueueReadyMs ?? result.queueReadyMs, units, result.Tiers,
-                Date.now(), result.Leases);
+                Date.now(), result.Leases, profile);
         }
         const receipt = createHash('sha256').update(report).digest('hex');
         if (!standalone) {

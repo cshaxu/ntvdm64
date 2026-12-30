@@ -81,7 +81,7 @@ setup media, build fixtures and evidence separate from installations.
 Boot [installed Windows disks](../test/README.md#installed-windows-sources)
 through VDMBOOT and VDMFAT from owned copies. The guest keeps
 `C:\WINDOWS` and the original hive paths.
-Here `%TEMP_ROOT%` denotes the path configured in temp.ini.
+Here `%TEMP_ROOT%` denotes the path configured in test.ini.
 Remove owned copies after the last user exits. From the repository root, first review the
 release set and write a UTF-8 file under the configured temporary root, for example `"%TEMP_ROOT%\example.review"`:
 
