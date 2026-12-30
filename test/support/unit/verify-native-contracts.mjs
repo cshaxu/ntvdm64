@@ -463,10 +463,14 @@ const profiles = {
         frozenInputs: ['src/compat/wow/wow_registry.c', 'test/compat/wow/registry_lease_fixture.c',
             'test/compat/wow/registry_fixture_support.h']
     },
+    'wow-registry-writers': {
+        platform: true, component: 'compat', architectures: ['x86', 'x64'], target: 'wow-registry-overlay',
+        cases: [{ image: 'wow-registry-overlay', args: ['--writers'], marker: /WOW_REGISTRY_WRITERS_OK/ }]
+    },
     'wow-registry-provider': {
         component: 'compat', architectures: ['x86', 'x64'], inOutput: true, timeout: 40000,
         cases: [{ image: 'wow-registry-provider', marker: /PROVIDER concurrent_reads=2000 writes=32 native_and_wow=1 exception_unlock=1 absent_null=1/ },
-            { image: 'wow-registry-overlay', separateProcess: true, unitTarget: 'wow-registry-overlay',
+            { image: 'wow-registry-overlay',
                 marker: /T461_S3_REGISTRY_PERSISTENCE_OK/ }],
         frozenInputs: ['src/compat/wow/wow_registry.c', 'test/compat/wow/registry_provider_fixture.c',
             'test/compat/wow/t461_registry_overlay_fixture.c', 'test/compat/wow/registry_store.h']

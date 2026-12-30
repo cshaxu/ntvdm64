@@ -36,11 +36,20 @@ static char *compat_wow_test_reload_strdup(const char *text)
     copy=_strdup(text);if(compat_wow_test_reload_tracking && copy)++compat_wow_test_reload_live;
     return copy;
 }
+static BOOL compat_wow_test_memory,compat_wow_test_locked;
+#define CreateMutexW(a,b,c) (compat_wow_test_memory?(HANDLE)&compat_wow_test_pending:CreateMutexW(a,b,c))
+#define WaitForSingleObject(h,t) (compat_wow_test_memory ? \
+    (!compat_wow_test_locked && (h)==&compat_wow_test_pending && (t)==INFINITE ? \
+      (compat_wow_test_locked=TRUE,WAIT_OBJECT_0) : WAIT_FAILED) : WaitForSingleObject(h,t))
+#define ReleaseMutex(h) (compat_wow_test_memory ? (compat_wow_test_locked=FALSE,TRUE) : ReleaseMutex(h))
 #define _strdup compat_wow_test_reload_strdup
 #define malloc compat_wow_test_reload_malloc
 #define calloc compat_wow_test_reload_calloc
 #define free compat_wow_test_reload_free
 #include "../../../src/compat/wow/wow_registry.c"
+#undef CreateMutexW
+#undef WaitForSingleObject
+#undef ReleaseMutex
 #undef CloseHandle
 #undef _strdup
 #undef malloc
@@ -180,17 +189,30 @@ static int compat_wow_test_persistence_boundary(void)
     return 0;
 }
 
-int main(int argc, char **argv)
+static int compat_wow_test_reopen_writers(void)
 {
-    HKEY root,child,leaf,stale; char value[32],name[32]; LONG size; DWORD count,type,data_size,values;
+    HKEY root;
+    char value[32];
+    DWORD type,data_size;
+    compat_wow_shadow_registry_shutdown();
+    if (!compat_wow_shadow_registry_initialize()) return 34;
+    if (compat_wow_test_require(ntvdm_shadow_reg_open_key(HKEY_CLASSES_ROOT,"S2",&root),ERROR_SUCCESS,"concurrent reopen")) return 35;
+    data_size=sizeof(value);
+    if (compat_wow_test_require(ntvdm_shadow_reg_query_value_ex(root,"CrossA",NULL,&type,(BYTE *)value,&data_size),ERROR_SUCCESS,"concurrent CrossA") || strcmp(value,"CrossA")) return 36;
+    data_size=sizeof(value);
+    if (compat_wow_test_require(ntvdm_shadow_reg_query_value_ex(root,"CrossB",NULL,&type,(BYTE *)value,&data_size),ERROR_SUCCESS,"concurrent CrossB") || strcmp(value,"CrossB")) return 37;
+    ntvdm_shadow_reg_close_key(root);
+
+    return 0;
+}
+
+static int compat_wow_test_writers(int argc,char **argv,const char *baseline)
+{
+    HKEY root;
+    DWORD count;
     HANDLE mapping; char executable[MAX_PATH], command_line[MAX_PATH+64];
     SECURITY_ATTRIBUTES attributes={sizeof(attributes),NULL,TRUE};
     PROCESS_INFORMATION first,second; STARTUPINFOA startup;
-    static const char baseline[]="Windows Registry Editor Version 5.00\r\n\r\n"
-        "[HKEY_CLASSES_ROOT\\S2\\Base]\r\n\"Old\"=\"old\"\r\n\"Old\"=-\r\n"
-        "[HKEY_CLASSES_ROOT\\S2\\Hidden]\r\n"
-        "[HKEY_CLASSES_ROOT\\Baseline]\r\n@=\"baseline\"\r\n\"Old\"=\"old\"";
-
     if (argc==4 && !strcmp(argv[1],"writer")) {
         mapping=(HANDLE)(ULONG_PTR)_strtoui64(argv[3],NULL,16);
         compat_wow_test_store=MapViewOfFile(mapping,FILE_MAP_ALL_ACCESS,0,0,sizeof(*compat_wow_test_store));
@@ -205,14 +227,51 @@ int main(int argc, char **argv)
         ntvdm_shadow_reg_close_key(root); compat_wow_shadow_registry_shutdown();
         UnmapViewOfFile(compat_wow_test_store); CloseHandle(mapping); return 0;
     }
-    { int error=compat_wow_test_native_boundaries();if(error)return error;
-      error=compat_wow_test_persistence_boundary();if(error)return error;
-    }
     mapping=CreateFileMappingW(INVALID_HANDLE_VALUE,&attributes,PAGE_READWRITE,0,sizeof(*compat_wow_test_store),NULL);
     if(!mapping)return 2;
     compat_wow_test_store=MapViewOfFile(mapping,FILE_MAP_ALL_ACCESS,0,0,sizeof(*compat_wow_test_store));
     if(!compat_wow_test_store)return 3;
     compat_wow_test_seed(compat_wow_test_store,baseline);
+    if(!compat_wow_shadow_registry_initialize() ||
+       ntvdm_shadow_reg_create_key(HKEY_CLASSES_ROOT,"S2",&root) ||
+       ntvdm_shadow_reg_set_value(root,"",REG_SZ,"value",6) ||
+       ntvdm_shadow_reg_close_key(root))return 38;
+    /* Two separate parent processes share the same committed bytes.  Both writes
+     * must survive; the named commit mutex serializes read-modify-replace. */
+    if (!GetModuleFileNameA(NULL,executable,sizeof(executable))) return 29;
+    memset(&startup,0,sizeof(startup)); startup.cb=sizeof(startup);
+    memset(&first,0,sizeof(first)); memset(&second,0,sizeof(second));
+    sprintf_s(command_line,sizeof(command_line),"\"%s\" writer CrossA %p",executable,mapping);
+    if (!CreateProcessA(NULL,command_line,NULL,NULL,TRUE,0,NULL,NULL,&startup,&first)) return 30;
+    sprintf_s(command_line,sizeof(command_line),"\"%s\" writer CrossB %p",executable,mapping);
+    if (!CreateProcessA(NULL,command_line,NULL,NULL,TRUE,0,NULL,NULL,&startup,&second)) return 31;
+    WaitForSingleObject(first.hProcess,INFINITE); WaitForSingleObject(second.hProcess,INFINITE);
+    GetExitCodeProcess(first.hProcess,&count); CloseHandle(first.hThread); CloseHandle(first.hProcess);
+    if (count) { fprintf(stderr,"FIRST_WRITER_EXIT=%lu\n",count); CloseHandle(second.hThread); CloseHandle(second.hProcess); return 32; }
+    GetExitCodeProcess(second.hProcess,&count); CloseHandle(second.hThread); CloseHandle(second.hProcess);
+    if (count) { fprintf(stderr,"SECOND_WRITER_EXIT=%lu\n",count); return 33; }
+    int verification=compat_wow_test_reopen_writers();
+    if(verification)return verification;
+    compat_wow_shadow_registry_shutdown();
+    if(!UnmapViewOfFile(compat_wow_test_store) || !CloseHandle(mapping))return 127;
+    puts("WOW_REGISTRY_WRITERS_OK");
+    return 0;
+}
+
+int main(int argc,char **argv)
+{
+    HKEY root,child,leaf,stale; char value[32],name[32]; LONG size; DWORD count,type,data_size,values;
+    static const char baseline[]="Windows Registry Editor Version 5.00\r\n\r\n"
+        "[HKEY_CLASSES_ROOT\\S2\\Base]\r\n\"Old\"=\"old\"\r\n\"Old\"=-\r\n"
+        "[HKEY_CLASSES_ROOT\\S2\\Hidden]\r\n"
+        "[HKEY_CLASSES_ROOT\\Baseline]\r\n@=\"baseline\"\r\n\"Old\"=\"old\"";
+    if(argc>1)return compat_wow_test_writers(argc,argv,baseline);
+    static compat_wow_test_image memory;
+    compat_wow_test_memory=TRUE;
+    { int error=compat_wow_test_native_boundaries();if(error)return error;
+      error=compat_wow_test_persistence_boundary();if(error)return error;
+    }
+    compat_wow_test_seed(&memory,baseline);
     if (!compat_wow_shadow_registry_initialize()) return 5;
     if (ntvdm_shadow_reg_open_key(HKEY_LOCAL_MACHINE,"HARDWARE\\DEVICEMAP\\SERIALCOMM",
         &root)!=ERROR_FILE_NOT_FOUND || root) return 112;
@@ -282,28 +341,22 @@ int main(int argc, char **argv)
     if (compat_wow_test_require(ntvdm_shadow_reg_close_key(child),ERROR_SUCCESS,"restart close created") ||
         compat_wow_test_require(ntvdm_shadow_reg_close_key(root),ERROR_SUCCESS,"restart close baseline")) return 24;
 
-    /* Two separate parent processes share the same committed bytes.  Both writes
-     * must survive; the named commit mutex serializes read-modify-replace. */
-    if (!GetModuleFileNameA(NULL,executable,sizeof(executable))) return 29;
-    memset(&startup,0,sizeof(startup)); startup.cb=sizeof(startup);
-    memset(&first,0,sizeof(first)); memset(&second,0,sizeof(second));
-    sprintf_s(command_line,sizeof(command_line),"\"%s\" writer CrossA %p",executable,mapping);
-    if (!CreateProcessA(NULL,command_line,NULL,NULL,TRUE,0,NULL,NULL,&startup,&first)) return 30;
-    sprintf_s(command_line,sizeof(command_line),"\"%s\" writer CrossB %p",executable,mapping);
-    if (!CreateProcessA(NULL,command_line,NULL,NULL,TRUE,0,NULL,NULL,&startup,&second)) return 31;
-    WaitForSingleObject(first.hProcess,INFINITE); WaitForSingleObject(second.hProcess,INFINITE);
-    GetExitCodeProcess(first.hProcess,&count); CloseHandle(first.hThread); CloseHandle(first.hProcess);
-    if (count) { fprintf(stderr,"FIRST_WRITER_EXIT=%lu\n",count); CloseHandle(second.hThread); CloseHandle(second.hProcess); return 32; }
-    GetExitCodeProcess(second.hProcess,&count); CloseHandle(second.hThread); CloseHandle(second.hProcess);
-    if (count) { fprintf(stderr,"SECOND_WRITER_EXIT=%lu\n",count); return 33; }
+    /* Reader B starts from an older view. Commit A in a fresh view,
+     * then restore B without rewinding the shared durable bytes. */
+    compat_wow_shadow_image stale_view=compat_wow_image;
+    compat_wow_image=(compat_wow_shadow_image){0};
+    if(!compat_wow_shadow_registry_initialize() ||
+       ntvdm_shadow_reg_open_key(HKEY_CLASSES_ROOT,"S2",&root) ||
+       ntvdm_shadow_reg_set_value_ex(root,"CrossA",0,REG_SZ,(const BYTE *)"CrossA",7) ||
+       ntvdm_shadow_reg_close_key(root))return 128;
     compat_wow_shadow_registry_shutdown();
-    if (!compat_wow_shadow_registry_initialize()) return 34;
-    if (compat_wow_test_require(ntvdm_shadow_reg_open_key(HKEY_CLASSES_ROOT,"S2",&root),ERROR_SUCCESS,"concurrent reopen")) return 35;
-    data_size=sizeof(value);
-    if (compat_wow_test_require(ntvdm_shadow_reg_query_value_ex(root,"CrossA",NULL,&type,(BYTE *)value,&data_size),ERROR_SUCCESS,"concurrent CrossA") || strcmp(value,"CrossA")) return 36;
-    data_size=sizeof(value);
-    if (compat_wow_test_require(ntvdm_shadow_reg_query_value_ex(root,"CrossB",NULL,&type,(BYTE *)value,&data_size),ERROR_SUCCESS,"concurrent CrossB") || strcmp(value,"CrossB")) return 37;
-    ntvdm_shadow_reg_close_key(root);
+    compat_wow_image=stale_view;
+    if(ntvdm_shadow_reg_open_key(HKEY_CLASSES_ROOT,"S2",&root) ||
+       ntvdm_shadow_reg_query_value_ex(root,"CrossA",NULL,NULL,NULL,NULL)!=ERROR_FILE_NOT_FOUND ||
+       ntvdm_shadow_reg_set_value_ex(root,"CrossB",0,REG_SZ,(const BYTE *)"CrossB",7))return 129;
+    /* The existing view only observes its own write. Check durable bytes
+     * using the same fresh view as the cross-process reference. */
+    if(ntvdm_shadow_reg_close_key(root) || compat_wow_test_reopen_writers())return 130;
 
     /* An exclusive unrelated reader prevents replacement.  The failed write
      * must leave both the accepted in-memory view and the durable value intact. */
@@ -320,7 +373,7 @@ int main(int argc, char **argv)
     data_size=sizeof(value);
     if(ntvdm_shadow_reg_query_value_ex(root,"Old",NULL,NULL,(BYTE *)value,&data_size) || strcmp(value,"new"))return 126;
     compat_wow_shadow_registry_shutdown();
-    if(!UnmapViewOfFile(compat_wow_test_store) || !CloseHandle(mapping))return 127;
+    if(compat_wow_test_locked)return 131;
     puts("T461_S3_REGISTRY_PERSISTENCE_OK");
     return 0;
 }
