@@ -56,11 +56,12 @@ static int setup_dialog(FILE *log, int count, char **steps)
             if(!ok || n!=sizeof(frame)-1) return 1;
             for(DWORD k=0;k<n;k++)if(!frame[k])frame[k]=' ';
             frame[n]=0;
-            if(!memcmp(frame,previous,n) && strstr(frame,steps[i])) break;
+            BOOL prompt=strstr(frame,steps[i])!=NULL;
+            if(prompt && !memcmp(frame,previous,n)) break;
             if(memcmp(frame+23*80,previous+23*80,80) && strstr(frame+23*80,"Copying file"))
                 fprintf(log,"%llu %.80s\n",GetTickCount64()-start,frame+23*80);
             memcpy(previous,frame,n);
-            Sleep(20);
+            Sleep(prompt ? 1 : 10);
         }
         fprintf(log,"step=%d ms=%llu marker=%s\n",i/2,GetTickCount64()-start,steps[i]);
         for(int row=0;row<25;row++) fprintf(log,"%.80s\n",frame+80*row);

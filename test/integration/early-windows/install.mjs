@@ -95,6 +95,13 @@ export async function installEarlyWindows(version,stage,bin,observer,logs,win) {
         if(version==='203') assert.match(actions,
             /No Change\s+IBM \(or 100% compatible\) VGA \(Video Graphics Array\)\s+US keyboard\s+Microsoft Mouse \(Bus or Serial\)/);
         mark('dialogue');
+        if (process.env.NTVDM_TRACE_ENTRY) {
+            let previous=0;
+            for (const [,step,ms] of actions.matchAll(/^step=(\d+) ms=(\d+)/gm)) {
+                console.log(version,'prompt',step,'ms',ms-previous);
+                previous=Number(ms);
+            }
+        }
         verifyInstall(report,version,win,await task);
         mark('finish and setver');
         restore();

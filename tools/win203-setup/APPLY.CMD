@@ -1,5 +1,5 @@
 @echo off
-setlocal EnableExtensions EnableDelayedExpansion
+setlocal EnableExtensions DisableDelayedExpansion
 if not "%~1"=="" (echo This script does not accept arguments.& exit /b 64)
 set "TARGET="
 set "RESULT=1"
@@ -28,9 +28,6 @@ for %%F in (PIF.EXE HASH.EXE SETVER.EXE INI.EXE pehook16.exe MOUSE.DRV) do if no
   set "RESULT=3"
   goto done
 )
-set "NEW_HASH="
-for /f "delims=" %%H in ('call "%RELEASE%\HASH.EXE" "%RELEASE%\MOUSE.DRV"') do set "NEW_HASH=%%H"
-if not defined NEW_HASH goto hash_failure
 set "PATCH=%TARGET%\PATCH"
 if not exist "%PATCH%\" mkdir "%PATCH%" || (
   echo Could not create "%PATCH%".
@@ -38,10 +35,8 @@ if not exist "%PATCH%\" mkdir "%PATCH%" || (
   goto done
 )
 if exist "%PATCH%\MOUSE.DRV" (
-  set "OLD_PATCH_HASH="
-  for /f "delims=" %%H in ('call "%RELEASE%\HASH.EXE" "%PATCH%\MOUSE.DRV"') do set "OLD_PATCH_HASH=%%H"
-  if not defined OLD_PATCH_HASH goto hash_failure
-  if /I not "!OLD_PATCH_HASH!"=="!NEW_HASH!" (
+  "%SystemRoot%\System32\fc.exe" /b "%RELEASE%\MOUSE.DRV" "%PATCH%\MOUSE.DRV" >nul
+  if errorlevel 1 (
     echo Refusing to remove an unrecognised PATCH\MOUSE.DRV.
     set "RESULT=5"
     goto done
@@ -54,10 +49,8 @@ if exist "%PATCH%\MOUSE.DRV" (
   )
 )
 if exist "%TARGET%\MOUSE.DRV.BAK" (
-  set "CURRENT_HASH="
-  for /f "delims=" %%H in ('call "%RELEASE%\HASH.EXE" "%TARGET%\MOUSE.DRV"') do set "CURRENT_HASH=%%H"
-  if not defined CURRENT_HASH goto hash_failure
-  if /I not "!CURRENT_HASH!"=="!NEW_HASH!" (
+  "%SystemRoot%\System32\fc.exe" /b "%RELEASE%\MOUSE.DRV" "%TARGET%\MOUSE.DRV" >nul
+  if errorlevel 1 (
     echo Existing MOUSE.DRV.BAK does not match an already-applied replacement.
     set "RESULT=5"
     goto done
@@ -104,11 +97,6 @@ echo.
 echo Patch preparation exit code: %RESULT%
 pause
 exit /b %RESULT%
-
-:hash_failure
-echo Could not calculate the mouse-driver identity.
-set "RESULT=5"
-goto done
 
 :announce_profile
 if exist "%~1" (
