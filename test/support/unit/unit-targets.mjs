@@ -1,10 +1,121 @@
 import fs from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { readPe } from '../pe-image.mjs';
 import assert from 'node:assert/strict';
 import path from 'node:path';
-import { prepareBuildEnvironments, repo } from '../fixture-process.mjs';
+import { hashBytes, prepareBuildEnvironments, repo, writeJson } from '../fixture-process.mjs';
+import { checkedPath } from '../output-path.mjs';
+import { fingerprint } from './proof.mjs';
 
 import { buildUnitTargets, mergeFixtureProducers, unitProductRoot } from '../build-targets.mjs';
+
+export const buildTestInputs = process.env.NTVDM_BUILD_TEST_INPUTS === '1';
+
+export function graphTool(cache, name) {
+    const text = fs.readFileSync(path.join(cache, 'CMakeCache.txt'), 'utf8');
+    const tool = new RegExp('^' + name + ':[^=]+=(.+)$', 'm').exec(text)?.[1];
+    assert(tool && path.isAbsolute(tool), 'Missing ' + name + ' in ' + cache);
+    return tool;
+}
+
+// Rejected objects have no depfiles. Their successful twins compile the same
+// source and include tree, with only the failing ABI declaration switched off.
+function rejectionInputs(cache, targets) {
+    const files = new Set(['build.ninja', 'CMakeFiles/rules.ninja', 'CMakeCache.txt'].map(file => path.join(cache, file)));
+    const units = new Set();
+    for (const target of targets) {
+        if (target.startsWith('modesw-')) {
+            files.add(path.join(cache, 'generated', target.replace(/-negative$/, '.c')));
+            files.add('src/mvdm-host/dpmi32/modesw.c');
+        } else if (target === 'wow-user-capacity-overflow') {
+            units.add('user_declarations');
+            files.add('src/compat/xp-abi/wowuserp.h');
+            files.add('src/compat/wow/handlers.c');
+        } else if (target.startsWith('lib-win32-test-crt-compat-')) {
+            units.add('lib-win32-test-crt-compat-object');
+            units.add('lib-win32-test-crt-compat-provider');
+        } else {
+            assert(/^(ccpu|softpc)-[\w]+-negative$/.test(target), 'Unknown rejection input: ' + target);
+            const stem = target.replace(/^softpc-/, 'object_contract_').replace(/-negative$/, '').replaceAll('-', '_');
+            units.add('unit_obj_tests_' + stem + '_obj');
+        }
+    }
+    const objects = [];
+    const graph = fs.readFileSync(path.join(cache, 'build.ninja'), 'utf8');
+    for (const [, object, unit, source] of graph.matchAll(/^build (.+?\.obj): C_COMPILER__(.+?)_unscanned_\S+ (.+?\.c)(?: |$)/gm)) {
+        const pch = object.endsWith('cmake_pch.c.obj') && units.has(unit.replace('_negative_obj', '_obj'));
+        if (!pch && !units.has(unit)) continue;
+        objects.push(object);
+        files.add(source.replaceAll('$:', ':').replaceAll('$ ', ' '));
+        if (pch) files.add(path.join(cache, object.replace(/\.obj$/, '.pch')));
+        if (unit.startsWith('lib-win32-')) files.add(path.join(cache, object));
+    }
+    if (units.size) {
+        assert([...units].every(unit => objects.some(obj => obj.includes(unit + '.dir'))), 'Incomplete negative build dependencies');
+        const deps = execFileSync(graphTool(cache, 'CMAKE_MAKE_PROGRAM'), ['-C', cache, '-t', 'deps', ...objects],
+            {encoding: 'utf8', windowsHide: true, timeout: 30000});
+        assert.equal([...deps.matchAll(/\(VALID\)$/gm)].length, objects.length, 'Stale negative build dependencies');
+        for (const [, file] of deps.matchAll(/^    (.+)$/gm)) files.add(path.resolve(cache, file));
+    }
+    return [...files].sort();
+}
+
+// MSVC's Ninja depfiles omit the system headers. Resolve both toolsets from
+// the actual configuration and hash their inputs once per process.
+const compilerHashes = new Map();
+function compilerHash(cache) {
+    const tools = ['CMAKE_C_COMPILER', 'CMAKE_RC_COMPILER', 'CMAKE_LINKER', 'CMAKE_MAKE_PROGRAM',
+        'CMAKE_COMMAND', 'NTVDM_CCACHE_EXECUTABLE'].map(key => graphTool(cache, key));
+    const key = JSON.stringify(tools);
+    if (!compilerHashes.has(key)) {
+        const bin = path.dirname(tools[0]);
+        const vc = path.resolve(bin, '../../..');
+        const sdk = path.resolve(tools[1], '../../../..');
+        const kit = path.basename(path.resolve(tools[1], '../..'));
+        const roots = [...tools, path.join(vc, 'include'),
+            ...['c1.dll', 'c2.dll', '1033/clui.dll', '1033/linkui.dll'].map(name => path.join(bin, name)),
+            ...['libcmt', 'msvcrt', 'libvcruntime', 'vcruntime'].map(name => path.join(vc, 'lib/x86', name + '.lib')),
+            ...['ucrt', 'shared', 'um'].map(name => path.join(sdk, 'Include', kit, name)),
+            ...['ucrt/x86/libucrt.lib', 'ucrt/x86/ucrt.lib', 'um/x86/kernel32.lib'].map(name => path.join(sdk, 'Lib', kit, name)),
+            'tools/build', 'test/support/build-targets.mjs', 'test/support/unit/proof.mjs', import.meta.filename,
+            'test/support/unit/verify-native-contracts.mjs', 'test/lib-win32/crt-compat/verify_crt_compat.mjs',
+            'test/mvdm-host/dpmi32/verify_modesw_guards.mjs'];
+        compilerHashes.set(key, fingerprint(roots));
+    }
+    return compilerHashes.get(key);
+}
+
+export function rejectionProof(cache, checks, build) {
+    const file = checkedPath(path.join(cache, 'negative-targets.json'), {cache: true});
+    const env = ['CL', '_CL_', 'LINK', '_LINK_', 'INCLUDE', 'LIB', 'LIBPATH', 'NTVDM_VSDEVCMD', 'VSLANG']
+        .map(key => [key, process.env[key]]);
+    const signature = data => hashBytes(JSON.stringify([data.checks, env, compilerHash(cache), fingerprint(data.files)]));
+    if (!build) {
+        const data = JSON.parse(fs.readFileSync(file, 'utf8'));
+        assert(data, 'Incomplete negative build proof: ' + file);
+        assert.equal(data.hash, signature(data), 'Stale negative build proof: ' + file);
+        for (const check of checks) assert.deepEqual(data.checks.find(row => row.input === check.input), check);
+        return;
+    }
+    // Invalidate before compiling. Keep a wider selection only if its complete
+    // signature still matches after the narrower build succeeds.
+    let previous;
+    if (fs.existsSync(file)) {
+        try { previous = JSON.parse(fs.readFileSync(file, 'utf8')); }
+        catch (error) { if (!(error instanceof SyntaxError)) throw error; }
+    }
+    writeJson(file, null);
+    return () => {
+        if (previous?.checks?.length > checks.length &&
+            checks.every(row => previous.checks.some(old => old.input === row.input && old.fault === row.fault))) {
+            try {
+                if (previous.hash === signature(previous)) return writeJson(file, previous);
+            } catch (error) { if (error.code !== 'ENOENT') throw error; }
+        }
+        const data = {files: rejectionInputs(cache, checks.map(check => check.input)), checks};
+        writeJson(file, {...data, hash: signature(data)});
+    };
+}
 
 export async function buildUnitGroups(selections, output, receipts, workerReady) {
     const groups = new Map();

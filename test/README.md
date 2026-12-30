@@ -1,5 +1,11 @@
 # Test scope and dependencies
 
+Run `tools\build-test-inputs.cmd "L0,L1,L2,L3,L4"` to build the required
+test programs after changing inputs. Run `tools\test.cmd "L0,L1,L2,L3,L4"`
+to exercise those images. A missing executable or invalid negative-build
+proof fails verification. There is no automatic payload regeneration.
+The standalone build also accepts small, medium, large and from-LAYER.
+
 Integration runs, including direct cases and retries, use the suite-desktop
 fixture automatically. Desktop verification failure stops the run. All UI
 stays on the isolated desktop, including visible-mode observers.
@@ -14,15 +20,16 @@ processes they touch. Auxiliary files are not extra test cases.
 Each test file must fit within 512 MB (512,000,000 bytes of logical length),
 including sparse files. Use in-memory sizes for larger offsets.
 
-## DOS test payloads
+## Fixed test payloads
 
-Use the prepared COM images in `assets/test`. Keep the source and
-assembly options in `src/addon/test`. When changing a payload or an
-included source, refresh the affected images once and commit them with
-the change. For example, run `node src/addon/test/refresh.mjs MATCH.COM`.
-Tests only copy the selected images and supply their runtime data. Never
-assemble these images in a fixture, unit, delivery or integration run.
-Leave original DOS media, release drivers and host observers separate.
+Pair each source under src/addon/test/{host,dos,win16} with an image
+under assets/test in the same platform directory. Dual host builds use
+x86 and x64 subdirectories. Fixed images never enter the fixture build
+graph. Missing files fail the run. Changes to sources, includes or flags
+require an explicit maintainer refresh and a joint commit. For example,
+run `node src/addon/test/refresh.mjs MATCH.COM WTIME.EXE host/x86/PROOF.EXE`.
+Tests copy the selected files and supply only runtime data. Product-linked
+tests and tools that read the current build's symbol map remain live.
 
 ## Local temporary storage
 
@@ -130,14 +137,19 @@ See `dependencies.json` for producers and `timings.json` for actual leases.
 Shared Lib/KVM have no standalone integration suite. The MSVC archive
 link check is an A-layer build prerequisite. NTCON exercises the viewport.
 L0 orders owners from A through F and dispatches by dependency readiness.
-The full selection includes the shared Lib and KVM checks. Inspect
-`current/unit-coverage.json` under the configured temporary root for the
-latest full unit identities, inputs, fault checks and dispositions.
+The full selection includes the shared Lib and KVM checks. Standalone
+execution reports the selection digest and counts through stdout.
+The unit checkpoint keeps individual identities, inputs and fault checks
+in memory. A numbered delivery or failure may retain its detailed receipt.
+The desktop supervisor watches the managed result tree for forbidden
+writes using asynchronous Windows directory notifications. Each unit
+case that needs a real file owns its contents and lifetime. The supervisor
+checks loss of notifications and transient writes during execution.
 Only audited deterministic checks can consume `current/unit-proofs`.
 Missing or changed inputs trigger real execution. The coverage report
 itself cannot authorize reuse.
 
-L0 builds and discovers both CTest architectures. Each binary runs on its own
+The explicit build prepares both CTest architectures. L0 reads their registrations. Each binary runs on its own
 architecture. Audited Lib/KVM source checks share one successful execution
 only when the owner, command and properties agree after scratch relocation.
 Keep both registrations in coverage and record shared identities separately. Independent cases use separate architecture
@@ -147,7 +159,7 @@ linker and debug timestamps to vary. Each shared case must have the same
 inputs and assertions and a passing primary receipt. Report it separately
 from actual executions. WOW EDIT cases reset their state between variants.
 Fault paths that abandon a simulation frame still use separate processes.
-The log retains per-group build, preparation, execution and elapsed milliseconds
+Console output reports per-group build, preparation, execution and elapsed milliseconds
 and the sorted selection digest. Groups overlap, so use checkpoint elapsed time
 for wall time.
 For delivery follow the [operator procedure](../tools/README.md#host-delivery).
@@ -201,7 +213,7 @@ long filename and timer drivers.
 
 | Directory | System | First required by |
 | --- | --- | --- |
-|  `assets/setups/dos/{330,500,622,700,710,800}` (IO.SYS, MSDOS.SYS, COMMAND.COM) | DOS reference and family inputs | Medium, `dos-vdmboot` |
+|  `assets/setups/msdos{330,500,622,700,710,800}.zip` (IO.SYS, MSDOS.SYS, COMMAND.COM) | DOS reference and family inputs | Medium, `dos-vdmboot` |
 | `assets/setups/ewin101.zip`, `assets/setups/ewin203.zip` | L3 extracts each kit in its own temp.ini stage, runs APPLY.CMD and PATCH/SETUP.CMD on NTDOS, removes the kit and runs the installed PATCH/WIN.CMD twice for PE32, PE32+, File/Run, DOSONLY and NE shutdown. | Medium, `win101-ntdos` and `win203-ntdos` |
 | `assets/setups/{ewin30,ewin31,pwin32}.zip` | Windows 3.0, 3.1 and Chinese 3.2 on DOS 6.22 | Medium, `win3-vdmboot-modes` and the three editor gates |
 | `95`, `98`, `me` | Chinese Windows 95, 98 and Me | Large, the three 9x editor gates |
@@ -224,8 +236,7 @@ tools\test.cmd targeted RUN "win31-vdmboot-windowed-editors,win95-vdmboot-window
 ```
 
 The desktop lane runs the selected editor cases serially and records each
-outcome even if an earlier case failed. Keep both `O:/WINNT/EDIT.EXE` and
-`O:/WINNT/EDIT.COM` available. Each case uses DOSONLY=0, MULTITASK=1,
+outcome even if an earlier case failed. Use the native Windows editor and DOS.zip on each private disk. Each case uses DOSONLY=0, MULTITASK=1,
 a private desktop and an owned installation copy with release drivers.
 The two windowed prompts run native EDIT.EXE and DOS EDIT.COM concurrently.
 The controller uses NTCON keyboard and mouse input, checks six mouse targets,
@@ -260,8 +271,8 @@ Keep the source paths and product manifest digest with the results.
 A missing installation blocks the gate. Never reuse a previous test copy.
 
 Win1.01 and Win2.03 setup tool tests use the constructed fixtures described
-above. DOS and Win16 media from the audited `assets/winnt.zip` are supplied
-separately through the staged runtime package.
+above. The runtime comes from `assets/WINNT.zip`. Test applications come from
+`assets/DOS.zip` and `assets/WIN31.zip` outside the runtime package.
 
 A few examples of the distinction:
 
@@ -457,6 +468,11 @@ diagnose a failure. Do not maintain a second standalone acceptance list.
 | patch-relocation-95 | 9x hives and shell links, 9x media round trips |
 
 Medium uses the owner ZIPs above and assets/setups/MIDIMAP.CFG from the configured installation.
+Each selected tier declares its own inputs. The queue expands the union once
+under its owned output and supplies private copies to mutable guests. L0
+classifies real DOS and Win16 binaries. L1 uses DOS.zip, L2 uses WIN31.zip,
+and L4 uses the selected MS-DOS kits and test programs. L5 uses DOS.zip for
+editor sessions. No tier reads another tier's working directory.
 Large also reads pwin95, pwin98 and pwinme from `<temp-root>/fixtures/media/`.
 Media patch round trips and runtime checks on installed disks have distinct
 assertions. Neither certifies a fresh installation.

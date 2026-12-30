@@ -24,7 +24,7 @@ if(NTVDM_OLE_PROVIDER)
   return()
 endif()
 include("${CMAKE_CURRENT_LIST_DIR}/../SharedKvm.cmake")
-include("${CMAKE_CURRENT_LIST_DIR}/guest-probes.cmake")
+find_program(NTVDM_NASM NAMES nasm.exe REQUIRED)
 
 ntvdm_sas_projection(guest-memory-coordination.c)
 set_source_files_properties("${CMAKE_BINARY_DIR}/guest-memory-coordination.c"
@@ -107,8 +107,6 @@ set_property(TARGET rtl-counted-oem_objects PROPERTY FIXTURE_LIBRARIES ntdll.lib
 fixture(monitor-printer CL test/compat/worker/monitor_printer_test.c
   src/compat/worker/monitor.c @rtl_input)
 set_property(TARGET monitor-printer_objects PROPERTY FIXTURE_LIBRARIES ntdll.lib advapi32.lib)
-fixture(audio-output-observer CL test/integration/audio-output/audio_output_observer.c)
-set_property(TARGET audio-output-observer_objects PROPERTY FIXTURE_LIBRARIES ole32.lib uuid.lib winmm.lib mmdevapi.lib)
 fixture(logon-environment CL test/integration/observation/logon_environment.c)
 set_property(TARGET logon-environment_objects PROPERTY COMPILE_OPTIONS /nologo /O2 /W4 /WX)
 set_property(TARGET logon-environment_objects PROPERTY FIXTURE_LIBRARIES userenv.lib advapi32.lib)
@@ -116,10 +114,6 @@ include(wow-host-contracts.cmake)
 include(redir-contracts.cmake)
 include(wow-idle.cmake)
 include(wow-mine.cmake)
-if(NTVDM_ARCH STREQUAL "x86")
-  fixture(forcedos-parent CL test/integration/dos/forcedos_parent_probe.c)
-  add_dependencies(guest-forcedos forcedos-parent wow-generic-normal)
-endif()
 include(wow-latency.cmake)
 include(wow-ui-probes.cmake)
 include(media-owner.cmake)
@@ -132,7 +126,7 @@ endif()
 set(observer_targets)
 foreach(pair IN ITEMS "console-startup-observer|test/integration/observation/console_startup_observer"
     "wow-exception-observer|test/integration/observation/wow_exception_observer"
-    "input-milestone-test|test/support/input_milestone_test" "worker-window-snapshot|test/integration/observation/worker_window_snapshot"
+    "input-milestone-test|test/support/input_milestone_test"
     "run16-direct-command-observer|test/integration/native-launcher/run16_direct_command_observer"
     "terminal-observer|test/integration/observation/console_terminal_observer")
   string(REPLACE "|" ";" parts "${pair}")
@@ -375,9 +369,7 @@ fixture(wow-control-draw-resources CL test/compat/wow/control_draw_state_test.c)
 target_include_directories(wow-control-draw-resources_objects PRIVATE "${NTVDM_REPO}/src/compat/include")
 set_property(TARGET wow-control-draw-resources_objects PROPERTY FIXTURE_LIBRARIES "user32.lib;gdi32.lib")
 include(win16-probes.cmake)
-include(win16-message.cmake)
 include("${NTVDM_REPO}/test/integration/setup/wow-message-probes.cmake")
-include(win16-shell.cmake)
 include(wow-clipboard.cmake)
 set(host_cpu_endian_test test/mvdm-host/softpc-new/host/inc/host_cpu_endian_test.c)
 fixture(host-cpu-endian CL ${host_cpu_endian_test})
@@ -458,8 +450,6 @@ if(NTVDM_ARCH STREQUAL "x64")
   set_property(TARGET ntvwm-carrier-game_objects PROPERTY FIXTURE_LIBRARIES user32.lib)
 endif()
 
-fixture(native-vt-producer CL test/integration/native-console/native_vt_fidelity_test.c)
-set_property(TARGET native-vt-producer_objects PROPERTY COMPILE_OPTIONS /nologo /MT /O2 /W4 /we4013 /std:c11 /D_WIN32_WINNT=0x0A00 /DWIN32_LEAN_AND_MEAN /DVT_PRODUCER_ONLY)
 
 include(wow-entry-abi.cmake)
 include(interrupt-observer.cmake)

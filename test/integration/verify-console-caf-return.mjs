@@ -14,7 +14,7 @@ const targets = (Targets ?? (direct ? 'command' : 'cmd,command,ntmon')).split(',
 assert(targets.every(name => ['cmd', 'command', 'ntmon'].includes(name)) && new Set(targets).size === targets.length);
 assert(!(direct || Mode === 'NaturalExit') || !targets.includes('ntmon'), 'Mode requires explicit cmd/command targets');
 const observer = fs.realpathSync(Observer);
-const harness = direct ? observer : fs.realpathSync(Harness ?? path.join(repo, 'build/.ninja/fixtures-x64/console-handoff-pty.exe'));
+const harness = direct ? observer : fs.realpathSync(Harness ?? path.join(repo, 'assets/test/host/console-handoff-pty.exe'));
 const peer = direct || Mode === 'ExternalClose' ? fs.realpathSync(MonitorRpc) : undefined;
 const out = freshEvidence('LogRoot', ['--log-root', path.resolve(repo, LogRoot)]);
 const baseEnv = Object.fromEntries(Object.entries(process.env).filter(([key]) =>

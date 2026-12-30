@@ -8,19 +8,20 @@ import { copyVerifiedGuestArchiveMembers } from '../../support/guest-archive.mjs
 export const machineBuild = path.join(repo, 'build/.ninja/win95-machine-tests');
 export const machine = path.join(machineBuild, 'win95-machine-tests.exe');
 
-export async function buildMachine(archive, out) {
+export async function buildMachine(archive, out, capture) {
     const env = await buildEnvironment('x64');
     const build = await runOwned(path.join(env.NTVDM_CMAKE_BIN, 'cmake.exe'),
         ['-DFIXTURE_BUILD=' + machineBuild, '-DFIXTURE_TARGET=win95-machine-tests',
             '-DUNICORN_ARCHIVE=' + archive, '-P', path.join(repo, 'tools/build/BuildFixtureGraph.cmake')],
-        { env, stdout: path.join(out, 'build.txt'),
+        { capture, env, stdout: path.join(out, 'build.txt'),
             stderr: path.join(out, 'build.stderr'), timeout: 180000 });
-    assert.equal(build.exit, 0, 'Machine fixture build failed: ' + path.join(out, 'build.txt'));
+    assert.equal(build.exit, 0, 'Machine fixture build failed: ' + (capture ? out : path.join(out, 'build.txt')));
     return { ...build, sdkArchiveSha256: hashFile(archive), fixtureSha256: hashFile(machine) };
 }
 
-export async function runMachine({ Case, Driver, Listing, kernels, samples, original, originalHash, out, build }) {
+export async function runMachine({ Case, Driver, Listing, kernels, samples, original, originalHash, out, build, capture }) {
     const payload = Driver ? fs.realpathSync(Driver) : path.join(machineBuild, Case + '.bin');
+    assert(fs.statSync(payload, {throwIfNoEntry: false})?.isFile(), 'Missing machine input: ' + payload);
     const listing = Listing && fs.realpathSync(Listing);
     const source = Case === 'krnl' && path.join(repo, 'src/addon/win3x-win95-drv/krnlexec-sys/krnlexec.asm');
     const provenance = Case === 'krnl' ? {
@@ -41,10 +42,10 @@ export async function runMachine({ Case, Driver, Listing, kernels, samples, orig
     }
     const report = path.join(out, 'test.txt');
     const execution = await runOwned(machine, [Case, payload, ...inputs],
-        { stdout: report, stderr: report + '.err', timeout: 30000 });
-    assert.equal(execution.exit, 0, 'Instruction fixture failed: ' + report + '.err');
+        { capture, stdout: report, stderr: report + '.err', timeout: 30000 });
+    assert.equal(execution.exit, 0, 'Instruction fixture failed: ' + (capture ? out : report + '.err'));
     if (original) assert.equal(hashFile(original), originalHash, 'Original input changed');
-    const result = fs.readFileSync(report, 'utf8').trim();
+    const result = (capture?.stdout ?? fs.readFileSync(report, 'utf8')).trim();
     const details = Case === 'rmm' ? undefined : JSON.parse(result);
     if (details) assert.equal(details.result, 'pass');
     else assert.match(result, /^PASS real adapter instructions:/);
@@ -61,7 +62,7 @@ export async function runMachine({ Case, Driver, Listing, kernels, samples, orig
         payloadSha256: hashFile(payload), originalSha256: originalHash || ntio?.sha256,
         listingSha256: listing ? hashFile(listing) : undefined,
         provenance, build: invocation, execution, result: details ?? result };
-    writeJson(path.join(out, 'receipt.json'), receipt);
+    if (!capture) writeJson(path.join(out, 'receipt.json'), receipt);
     return receipt;
 }
 

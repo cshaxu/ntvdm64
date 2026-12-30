@@ -14,7 +14,7 @@ export const ninja = [process.cwd(), ...process.env.PATH.split(path.delimiter)]
     .map(dir => path.resolve(dir, 'ninja.exe')).find(file => fs.existsSync(file));
 let tools;
 
-function fingerprint(roots) {
+export function fingerprint(roots) {
     const hash = createHash('sha256');
     function visit(file) {
         const stat = fs.lstatSync(file);

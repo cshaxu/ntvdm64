@@ -38,7 +38,7 @@ Owner correction 2026-12-04: `O:\WINNT` is exclusively the host/guest runtime
 publication target. Do not publish or copy project `src/addon` products or
 `tools` packages into it, including SYSTEM32, a packages directory, or nested
 test/release copies. Do not recreate `O:\WINNT\packages`.
-`assets/winnt.zip` must likewise exclude authored addons and tool packages;
+`assets/WINNT.zip` must likewise exclude authored addons and tool packages;
 same-named original guest files remain original, verified against the guest
 manifest, and must never be replaced by addon builds.
 
@@ -301,7 +301,7 @@ FAT compatibility is owned by two addon components: `w9xfat-sys` produces
 W9XFAT.SYS and `w9xfat-dll` produces the x86 W9XFAT.DLL. Publish separate
 source/tool receipts for both in `assets/release/addon-manifest.json`; retire
 FATADD.SYS/FATADD.DLL from that output. Neither belongs to the thirteen host
-components, the shared host installation, or assets/winnt.zip. The win95-setup tools consume the
+components, the shared host installation, or assets/WINNT.zip. The win95-setup tools consume the
 paired images from assets/release.
 
 ## Production-file Full checkpoint
@@ -321,8 +321,8 @@ and diagnostic assertions into the appropriate gate. State any uncovered contrac
 Owner update 2026-12-10: SPC486 is the default product CPU configuration.
 All Small, Medium and Large five-step deliveries must run every
 in-scope SoftPC/CCPU CPU unit under both SPC386 and SPC486. The common
-verify-audited-unit-checkpoint entry freezes the primary selection and builds
-its worker graph before starting the other CPU. Only selected x86 worker
+verify-audited-unit-checkpoint entry consumes the primary selection. Prepare
+the corresponding worker graphs in the explicit build phase. Execution must not compile missing inputs. Only selected x86 worker
 cases with profile-dependent inputs run under both CPUs. Include the SPC486-only case on its own CPU.
 Build and discover both CTest architectures. Execute every binary per
 architecture. Share only reviewed Lib/KVM source checks with identical
@@ -371,10 +371,10 @@ satisfies both obligations for the same final package.
 
 Owner clarification 2026-11-28: migrating an XP-provided guest binary is not
 complete when only its source-mirror copy changes. Integrate the approved
-original into assets/winnt.zip, update its manifest, publish the actual runtime
+original into assets/WINNT.zip, update its manifest, publish the actual runtime
 copy, and run the affected binary. Preserve original bytes; do not rebuild or
 patch guest images. Test guest inputs must come from the audited XP originals
-in winnt.zip, not an older runtime or fixture directory that silently replaces
+in WINNT.zip, not an older runtime or fixture directory that silently replaces
 them. Verify extracted identities against the archive manifest. Test-specific
 probe binaries remain distinct from original guest media.
 
@@ -386,6 +386,21 @@ unrelated runtime tests merely because a source mirror file changed. The
 task's final audit must reconcile source baseline, archive and actual test
 inputs, exposing unresolved older-baseline files instead of claiming XP
 completion from source hashes alone.
+
+Runtime files belong to assets/WINNT.zip. The package contract in
+tools/build/guest-media.json also identifies the separate test applications
+in assets/DOS.zip and assets/WIN31.zip. Never publish these test applications.
+Collect media requirements from selected tiers before dispatch. Expand each
+requested input once in the owned batch. Consumers copy mutable files to
+their own stages. MS-DOS kernels come from assets/setups/msdosNNN.zip.
+Windows installation kits remain private to the corresponding setup action.
+
+Fixed test programs live in assets/test/{host,dos,win16} with matching
+sources in src/addon/test. Never declare a normal build, fixture or test
+target that compiles them, even conditionally. Missing inputs must fail
+without a build fallback. Only an explicit maintainer refresh may produce
+these files. Keep tests linked to the current product and generated
+product data in the live graph.
 
 ## Installed Windows sources for integration tests
 
@@ -399,7 +414,7 @@ verification evidence. If an expected installation is unavailable, report the
 affected gate as blocked unless an explicitly selected and recorded alternate
 source is available. A previous test copy is never an implicit substitute.
 The installed Windows sources are distinct from the guest payload supplied by
-`assets/winnt.zip` and from the two product publication destinations.
+`assets/WINNT.zip` and from the two product publication destinations.
 
 ## Full retry scope
 
@@ -693,9 +708,31 @@ Run the audited unit checkpoint once per delivery. When its complete receipt
 matches the same inputs and both CPU profiles, use --skip-unit-tests 1 with
 Full and reference both receipts together. Missing or partial evidence cannot
 satisfy this condition. Validate gate names before preparing fixtures. Build
-and copy only prerequisites of selected cases. Run isolated support and addon
-checks alongside the host graph. Release host builds when both CTest builds
-have succeeded. Discovery reads the independent staged registrations.
+selected test dependencies explicitly with tools/build-test-inputs.cmd.
+Delivery owns this build step. Test execution consumes the ready images,
+reads CMake registrations in place and rejects missing dependencies.
+Run support, addon and host checks independently. Collect successful unit
+reports through pipes. Only file behavior may request transient storage.
+Keep incrementally validated proofs separate from failure diagnostics.
+
+The L0 execution framework must create no temporary result files. Use pipes
+for stdout, stderr, timing and coverage. File behavior fixtures may create
+only the objects needed for that behavior. Reclaim them after success.
+Keep independent delivery locks and validated incremental proofs outside
+the disposable evidence tree. Preserve a single authoritative delivery
+receipt where required for retries. L1 through L4 use real installations,
+writable disks, interprocess handoffs and consumed observer records. Do not
+duplicate successful output into logs, manifests or copied screenshots.
+Save detailed diagnostics on failure.
+
+Check writer ownership statically. During execution also observe changes
+under the managed suite output using the existing event loop. Reject
+unapproved writes even if a writer deletes, renames or restores the file.
+An observation error or reported overflow invalidates the check.
+Do not introduce another monitor process, a timed wait, polling, a disk
+scan or a per-operation audit log. Report observer cost separately when
+profiling. Directory events can coalesce and do not identify the writer.
+They do not audit arbitrary paths outside the observed tree.
 Preserve CTest resource constraints and
 both registration plans. L0 has four slots including any supplementary
 fixture lanes. Grant slots before use and hold them through cleanup.

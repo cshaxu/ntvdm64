@@ -1,3 +1,4 @@
+import { stageEditors } from './windowed-editors.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -76,6 +77,7 @@ try {
     await runGuestCommand('prepare-win31-editors', [install, out, packageRoot, callout, SaveWitness,
         FirstDosBeforeSecond, ExplicitVmd, DosOnly], out, 'editor-profile.log');
     assert.equal(hashFile(path.join(packageRoot, 'system32/COMMAND.COM')), hashFile(patch('COMMAND.COM')), 'COMMAND copy mismatch');
+    stageEditors(patch);
     const controller = log('controller.exe');
     await runGuestCommand('build-win31-editor', [controller, install, MouseMenu, DosOnly, SaveWitness,
         FirstExit === 'Dos' ? '1' : '0', FirstDosBeforeSecond], out, 'controller-build.log', 300000);

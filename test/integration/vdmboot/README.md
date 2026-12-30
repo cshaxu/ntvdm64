@@ -78,7 +78,7 @@ the exit code and runs PROBE.COM. The original COMMAND requests a
 restart in that mode.
 This case cannot certify the shell, AUTOEXEC.BAT, or Windows Me.
 
-Each original kernel runs PROBE.COM from src/addon/test/vdmboot/probe.asm.
+Each original kernel runs PROBE.COM from src/addon/test/dos/vdmboot/probe.asm.
 The 112-byte
 receipts record table layout, interrupt vectors, memory services, code
 page, mouse status, the redirected current directory and file results.

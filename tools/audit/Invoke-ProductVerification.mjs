@@ -1,10 +1,10 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { finishStageBatch } from '../../test/integration/observation/stage-package.mjs';
 import { limitGates, runGatePlan } from '../../test/support/gate-budget.mjs';
+import { prepareTestMedia } from '../../test/support/test-media.mjs';
 import { verifyGuestMedia } from '../../test/integration/observation/verify-guest-media.mjs';
 import { verifyOrdinals } from '../../test/integration/observation/verify-ntvdm-export-ordinals.mjs';
 import { verifyHostManifest } from '../../test/support/pe-image.mjs';
-import { buildUnitTargets } from '../../test/support/build-targets.mjs';
 import { gatePlan, testTiers, tierTimes, dispatch, fixturePlan } from './gate-plan.mjs';
 import { passedGates } from './retry-gates.mjs';
 import assert from 'node:assert/strict';
@@ -12,7 +12,7 @@ import { execFile, execFileSync } from '../../test/support/integration-process.m
 import fs from 'node:fs';
 import path from 'node:path';
 import { performance } from 'node:perf_hooks';
-import { prepareSuiteDesktop, buildEnvironment, buildRunnerOptions, prepareBuildEnvironments, cmdLine, fixtureReceipt, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../../test/support/fixture-process.mjs';
+import { prepareSuiteDesktop, buildRunnerOptions, fixtureReceipt, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../../test/support/fixture-process.mjs';
 import { headlessRun } from '../build/headless-run.mjs';
 import { packageBinaryRoot, verifiedPackageManifest,
     withPhysicalRuntimeStage } from '../../test/integration/observation/runtime-package.mjs';
@@ -20,12 +20,13 @@ const scope = process.env.NTVDM_LAYER_SCOPE || 'all';
 const gateLimit = await prepareSuiteDesktop();
 const options = fixtureOptions(['RuntimeRoot', 'BuildCache', 'Observer', 'LogRoot'], [
     'Suite', 'PrepareDelivery', 'Level', 'OnlyGates',
-    'XpGuestMedia', 'WindowObserver', 'TerminalObserver',
+    'XpGuestMedia', 'TerminalObserver',
     'NativeHook64', 'NativeWorker', 'NativeFrontend', 'NativeMonitor', 'NativeLauncher', 'NativeService',
     'MonitorRpc', 'Node', 'WowBaselineRoots', 'InputPolicy', 'FullDeadlines', 'WindowOwnedConsole', 'SkipUnitTests', 'PreviousReport'
 ]);
 const { Suite = 'Full', Level = 'large', InputPolicy = 'Observed', Node = process.execPath,
-    WindowObserver, TerminalObserver, NativeHook64 } = options;
+    TerminalObserver, NativeHook64 } = options;
+const WindowObserver = path.join(repo, 'assets/test/host/worker-window-snapshot.exe');
 assert(['Full', 'Product', 'Control'].includes(Suite), 'Invalid verification suite');
 assert(['Observed', 'Paced'].includes(InputPolicy), 'Invalid input policy');
 for (const opt of ['PrepareDelivery', 'XpGuestMedia', 'FullDeadlines', 'WindowOwnedConsole', 'SkipUnitTests']) assert(options[opt] === undefined || /^[01]$/.test(options[opt]), opt + ' expects 0 or 1');
@@ -43,9 +44,6 @@ const sourceRuntime = fs.realpathSync(options.RuntimeRoot);
 const cache = fs.realpathSync(options.BuildCache);
 const log = freshEvidence('LogRoot', ['--log-root', options.LogRoot]);
 const report = name => path.join(log, name);
-const commands = report('commands');
-fs.mkdirSync(commands);
-const cmd = process.env.ComSpec || 'cmd.exe';
 const win = process.env.SystemRoot;
 const sys = path.join(win, 'System32');
 function whereApplication(file) {
@@ -59,6 +57,7 @@ function whereApplication(file) {
 const nodeExe = whereApplication(Node);
 const build = fs.realpathSync(path.join(repo, 'build'));
 const release = path.join(repo, 'assets/release');
+const standalone = path.dirname(log) === path.join(process.env.NTVDM_TEMP, 'current', 'standalone-tests');
 const capabilities = new Map([['private-desktop', 1], ['input-desktop', 2], ['clipboard', 4], ['wave-output', 8], ['midi-output', 16]]);
 const contract = { Suite, Level, InputPolicy, WindowOwnedConsole: windowOwned === '1',
     RequestedGates: requested,
@@ -68,11 +67,10 @@ const prior = options.PreviousReport;
 const previous = prior && { Attempt: path.basename(path.dirname(path.dirname(prior))), Sha256: hashFile(prior) };
 const retained = prior ? passedGates(JSON.parse(text(prior)), contract, previous.Attempt) : new Map();
 const timings = [...retained.values()];
+let units;
 let queueReadyMs;
 const schedule = dispatch(planned, retained);
 const { wants } = schedule;
-writeJson(report('plan.json'), { ...contract, Planned: [...planned], Retained: [...retained.keys()],
-    Scheduled: [...planned].filter(name => wants(name)) });
 
 function insideBuild(file) {
     const resolved = fs.realpathSync(file);
@@ -86,29 +84,26 @@ function text(file) {
 }
 
 let commandIndex = 0;
-async function run(file, args, { env, stdout, timeout = 300000, windowsVerbatimArguments = false, supervise = false } = {}) {
-    const output = stdout ?? path.join(commands, String(++commandIndex).padStart(3, '0') + '-' + path.basename(file) + '.txt');
+async function run(file, args, { env, timeout = 300000, windowsVerbatimArguments = false, supervise = false } = {}) {
     const command = supervise ? headlessRun(file, args, timeout) : { executable: file, args };
-    const result = await runOwned(command.executable, command.args, {
-        env, stdout: output, timeout: supervise ? timeout + 10000 : timeout, windowsVerbatimArguments
-    });
-    if (process.env.NTVDM_TRACE_ENTRY && supervise && fs.existsSync(output))
-        for (const row of text(output).split(/\r?\n/))
-            if (/^[\w. -]+ ms \d+$/.test(row) || row.startsWith('WOW recovery {')) console.log(row);
-    if (supervise && result.exit === 124) throw Error('Command deadline: ' + path.basename(file) + ' (see ' + output + ')');
-    if (result.exit !== 0) {
-        // Standalone runs reclaim command files. Preserve the assertion in
-        // the gate receipt without echoing arbitrary guest output.
-        const reason = fs.readFileSync(output, 'utf8').match(/^(?:\w*Error\b|FAIL\b)[^\r\n]*/m);
-        throw Error('Command failed: ' + path.basename(file) + ' exit ' + result.exit +
-            ' (see ' + output + ')' + (reason ? '\n' + reason[0].slice(0, 512) : ''));
+    const capture = {};
+    try {
+        const result = await runOwned(command.executable, command.args, {
+            env, capture, timeout: supervise ? timeout + 10000 : timeout, windowsVerbatimArguments
+        });
+        if (process.env.NTVDM_TRACE_ENTRY && supervise)
+            for (const row of capture.stdout.split(/\r?\n/))
+                if (/^[\w. -]+ ms \d+$/.test(row) || row.startsWith('WOW recovery {')) console.log(row);
+        if (supervise && result.exit === 124) throw Error('Command deadline: ' + path.basename(file));
+        if (result.exit !== 0) throw Error('Command failed: ' + path.basename(file) + ' exit ' + result.exit);
+        return capture.stdout;
+    } catch (error) {
+        const output = report('failure-' + (++commandIndex) + '-' + path.basename(file) + '.txt');
+        const detail = [capture.stderr, capture.stdout].join('\n');
+        fs.writeFileSync(output, detail, {flag: 'wx'});
+        const reason = detail.match(/^(?:\w*Error\b|FAIL\b)[^\r\n]*/m);
+        throw Error(error.message + ' (see ' + output + ')' + (reason ? '\n' + reason[0].slice(0, 512) : ''), {cause: error});
     }
-}
-
-async function batch(relative, args, options = {}) {
-    if (relative === 'tools/build-addon.cmd' || relative === 'test/integration/setup/prepare-test-inputs.cmd')
-        options = { ...options, env: { ...await buildEnvironment('x64'), ...options.env } };
-    return run(cmd, ['/d', '/v:off', '/s', '/c', cmdLine(path.join(repo, relative), args)], { ...options, windowsVerbatimArguments: true });
 }
 
 // Share prerequisites only inside one verification run. Keep the actual desktop, process
@@ -141,7 +136,7 @@ async function preflight(requirements, file) {
         return mask | capabilities.get(key);
     }, 0);
     const status = await runOwned(observer, ['--environment-check', String(mask), report(file)], {
-        stdout: report(file + '.stdout'), timeout: 15000
+        timeout: 15000
     });
     if (status.exit === 42) throw Error('ENVIRONMENT_BLOCKED [' + requirements.join(',') + ']: ' + report(file));
     assert.equal(status.exit, 0, 'Environment observer failed: ' + report(file));
@@ -151,30 +146,23 @@ const tiers = testTiers(manifest);
 const active = Object.keys(tiers).filter(tier => wants(...tiers[tier]));
 const layers = await Promise.all(active.filter(tier => tier !== 'L0').map(tier =>
     import('../../test/integration/' + manifest.entries[tier] + '.mjs')));
+const media = layers.flatMap(layer => layer.media?.(wants) ?? []);
+if (wants('unit-tests')) {
+    const { unitMedia } = await import('../../test/support/unit/verify-audited-unit-checkpoint.mjs');
+    media.push(...unitMedia());
+}
+prepareTestMedia(media, log, sourceRuntime);
 const groups = fixturePlan(schedule, manifest);
 const prepare = limitGates(task => task(), gateLimit);
-async function prepareFixtures(builds = [], extra = []) {
+async function prepareFixtures() {
     const inputs = {};
-    for (const [arch, targets] of Object.entries(groups))
-        if (targets.length) builds.push({arch, name: 'fixtures', targets});
-    // Start wider graphs while all slots are available. Only actual selections
-    // influence the order, and each graph still has a single Ninja writer.
-    builds.sort((a,b) => b.targets.length - a.targets.length);
-    const queued = performance.now();
-    await join([...builds.map(({arch, name, targets}) => prepare(async () => {
-        const key = name === 'fixtures' ? arch : arch + '-' + name;
-        const begin = performance.now();
-        const result = await buildUnitTargets(arch, name, targets, report('prepare-' + key));
-        preparationBreakdown[key] = { wait: Math.round(begin - queued), build: ms(begin) };
-        assert.equal(result.exit, 0, 'Fixture preparation failed: ' + key);
-        if (name === 'fixtures') for (const target of targets) {
-            const receipt = fixtureReceipt(arch, target, result);
-            if (receipt) inputs[arch + '/' + target] = receipt;
-        }
-    })),
+    for (const [arch, targets] of Object.entries(groups)) for (const target of targets) {
+        const receipt = fixtureReceipt(arch, target, {exit: 0});
+        if (receipt) inputs[arch + '/' + target] = receipt;
+    }
+    await join([
         prepare(() => run(path.join(repo, 'build/.ninja/fixtures-x64/suite-desktop.exe'),
             ['--verify'], {supervise: true, timeout: 10000})),
-        ...extra.map(task => prepare(task)),
         prepare(async () => {
             await new Promise(resolve => setImmediate(resolve));
             checkGuestMedia();
@@ -194,39 +182,19 @@ function prepared(stage) {
 }
 
 async function prepareDelivery() {
-    assert.equal(insideBuild(cache), path.join(path.dirname(log), 'cache'), 'Require the delivery cache beside its log');
+    if (standalone) {
+        assert.equal(cache, release);
+        assert.equal(sourceRuntime, path.join(path.dirname(log), 'package'));
+        assert.equal(fs.realpathSync(NativeHook64), path.join(release, 'nthook64.dll'));
+    } else assert.equal(insideBuild(cache), path.join(path.dirname(log), 'cache'), 'Require the delivery cache beside its log');
     prepared('plan');
-    const earlyOnly = !active.includes('L4') && !active.includes('L5');
-    let runner;
-    if (earlyOnly) {
-        // Early desktops and the shell need only the selected fixture graph.
-        await prepareBuildEnvironments(Object.keys(groups).filter(arch => groups[arch].length), Math.min(2, gateLimit));
-        runner = { args: [], env: {} };
-    } else runner = await buildRunnerOptions();
+    const runner = await buildRunnerOptions();
     prepared('toolchains');
-    const extra = [], graphs = [];
-    const builds = new Map();
-    for (const layer of layers) layer.prepare?.(wants, (arch, name, ...targets) => {
-        const key = arch + '/' + name;
-        if (!builds.has(key)) builds.set(key, new Set());
-        for (const target of targets) builds.get(key).add(target);
-    });
-    for (const [key, targets] of builds) {
-        const [arch, name] = key.split('/');
-        graphs.push({arch, name, targets: [...targets]});
-    }
-    if (active.includes('L5')) extra.push(async () => {
-        const begin = performance.now();
-        await batch('tools/build/bootstrap.cmd', [], { env: await buildEnvironment('x64') });
-        assert(fs.existsSync(path.join(build, '.ninja/build-tools/prepare-test-inputs.cmd')), 'Guest input copier missing');
-        runner.env.NTVDM_TEST_INPUTS_READY = '1';
-        preparationBreakdown.bootstrap = ms(begin);
-    });
-    const inputs = await prepareFixtures(graphs, extra);
-    writeJson(report('fixtures.json'), inputs);
-    runner.fixtures = JSON.stringify(inputs);
-    const observers = groups.x64.includes('observation-tools') ? [options.Observer, WindowObserver, TerminalObserver] :
-        groups.x64.includes('worker-window-snapshot') ? [options.Observer, WindowObserver] : [options.Observer];
+    const inputs = await prepareFixtures();
+    runner.fixtures = JSON.stringify({...inputs, readOnly: !active.includes('L5')});
+    const observers = [options.Observer];
+    if (groups.x64.includes('observation-tools')) observers.push(TerminalObserver);
+    if (wants('dos-vdmboot', 'win16-desktop')) observers.push(WindowObserver);
     for (const file of observers) assert(fs.existsSync(file), 'Missing observer ' + file);
     return runner;
 }
@@ -244,7 +212,9 @@ const native = new Map();
 for (const [key, name] of nativeOptions) {
     if (options[key]) {
         assert(precedingNative, key + ' requires the preceding native build input');
-        native.set(name, insideBuild(options[key]));
+        const input = standalone ? fs.realpathSync(options[key]) : insideBuild(options[key]);
+        if (standalone) assert.equal(input, path.join(release, name));
+        native.set(name, input);
     }
     precedingNative = options[key];
 }
@@ -260,8 +230,7 @@ function verifyPackage(root, checkExports = false) {
                 '15,17,18,155,156,157,158,159,160,161,162,165,167,169,171,172,173,175,177,178,179,181,182,183,184,186,189,190,191,192,194,195,196,199,200,275,311,312,313,314,315,316,317,318,319,320,321,322,323' :
                 '1,4,5,6,7,8,9,10,11,12,13,14,15,16,17,20,21,22,23,24';
             const contract = path.join(repo, 'src', name.replace('.', '-'), 'export_ordinals.csv');
-            const receipt = verifyOrdinals(path.join(binary, name), bytes, contract, retired);
-            fs.writeFileSync(report(key + '-export-ordinals.txt'), receipt, {flag: 'wx'});
+            verifyOrdinals(path.join(binary, name), bytes, contract, retired);
             preparationBreakdown[key + '-export-ordinals'] = ms(begin);
         }
         const machine = name === 'nthook64.dll' || native.has(name) ? 0x8664 : 0x14c;
@@ -310,11 +279,10 @@ async function join(tasks) {
     if (errors.length) throw new AggregateError(errors, errors.map(error => error.message).join('\n'));
 }
 
-function recordIsolatedInputs(runtime, evidence, published) {
+function recordIsolatedInputs(runtime, published) {
     const rows = verifiedPackageManifest(runtime);
     assert.deepEqual(rows, published, 'Parallel stage differs from the published package');
     assert.notEqual(fs.realpathSync(runtime), sourceRuntime, 'Private lane reused writable release directory');
-    writeJson(report(evidence), rows);
     return rows;
 }
 
@@ -323,8 +291,7 @@ function checkGuestMedia() {
     const begin = performance.now();
     const receipts = xp === '1' ? ['h001-h008-package22.csv', 'h032-guest.csv'].map(name =>
         path.join(repo, 'docs/etc/evidence/t485-s1', name)) : [];
-    const result = verifyGuestMedia(sourceRuntime, path.join(repo, 'assets/winnt-guest-manifest.json'), receipts);
-    fs.writeFileSync(report('guest-media.txt'), result + '\n', { flag: 'wx' });
+    verifyGuestMedia(sourceRuntime, receipts);
     preparationBreakdown['guest-media'] = ms(begin);
 }
 prepared('inputs');
@@ -332,10 +299,9 @@ let preparationMs = ms(start);
 try {
     const productManifest = verifyPackage(sourceRuntime, true);
     preparationMs = ms(start);
-    writeJson(report('runtime-manifest.json'), productManifest.manifest);
     function control(run) {
         return withPhysicalRuntimeStage(sourceRuntime, observer, async (runtime, binary, retire) => {
-            const inputs = recordIsolatedInputs(runtime, 'control-lane-manifest.json', productManifest.published);
+            const inputs = recordIsolatedInputs(runtime, productManifest.published);
             await run(runtime, binary, retire);
             assert.deepEqual(verifiedPackageManifest(runtime), inputs, 'Parallel control stage changed');
         }, { serialRetirement: true, retireOwnedUsers: true });
@@ -411,7 +377,7 @@ try {
             timings.push({ Gate: name, Slots: slots, StartMs: Math.round(begin - start), ElapsedMs: Math.round(cleanup - begin), CleanupMs: ms(cleanup),
                 Passed: status === 'passed', Status: status,
                 PreflightMs: preflightMs, EnvironmentRequirements: requirements, Failure: failure, EnvironmentFailure: environmentFailure });
-            writeJson(report('completed-gates.json'), timings);
+            if (!standalone) writeJson(report('completed-gates.json'), timings);
         }
         console.log('PASS ' + name);
     }
@@ -419,11 +385,7 @@ try {
 
     if (schedule.start('unit-tests')) {
         const { unitGate } = await import('../../test/support/unit/verify-audited-unit-checkpoint.mjs');
-        const units = unitGate(report('unit-tests'), gateLimit,
-            line => {
-                if (process.env.NTVDM_TRACE_ENTRY) console.log(line);
-                fs.appendFileSync(report('unit-tests.txt'), line + '\n');
-            });
+        units = unitGate(report('unit-tests'), gateLimit);
         jobs.push({ ...units, run: submit => executeGate(units.id, () => units.run(submit), 0) });
     }
     const context = { control, setupGate, prepareTask, join, node, integration, sourceArgs, report, wants,
@@ -446,8 +408,6 @@ try {
     const tiersByJob = new Map(jobs.map(job => [job.id, job.tier]));
     for (const job of jobs) for (const producer of job.dependsOn ?? [])
         assert.equal(tiersByJob.get(producer), job.tier, 'Missing or foreign producer for ' + job.id);
-    writeJson(report('dependencies.json'), jobs.map(({id, tier, dependsOn, resource, slots, group}) =>
-        ({id, tier, dependsOn, resource, slots, group})));
     queueReadyMs = Date.now();
     await runGatePlan(jobs, gateLimit, observe);
     assert.deepEqual(verifyPackage(sourceRuntime), productManifest, 'Published runtime changed');
@@ -469,8 +429,15 @@ try {
             for (const row of launches)
                 console.log('script-ms', row.Script, row.PrepareMs, row.ElapsedMs);
         }
-        writeJson(report('timings.json'), { ...contract, Previous: previous, QueueReadyMs: queueReadyMs, ElapsedMs: ms(start),
+        const summary = { ...contract, Units: units?.summary, Previous: previous, QueueReadyMs: queueReadyMs, ElapsedMs: ms(start),
             PreparationMs: preparationMs, PreparationBreakdownMs: preparationBreakdown,
-            Tiers: tierTimes(manifest, timings, leases), Leases: leases, Launches: launches, Gates: timings });
+            Tiers: tierTimes(manifest, timings, leases), Leases: leases, Launches: launches, Gates: timings };
+        if (!standalone || timings.some(row => !row.Passed)) writeJson(report('timings.json'), summary);
+        if (standalone) {
+            const {Units, QueueReadyMs, ElapsedMs, Tiers} = summary;
+            const Leases = leases.map(({Tier, StartMs, ReleasedMs}) => ({Tier, StartMs, ReleasedMs}));
+            const Gates = timings.map(({Gate, Passed, ElapsedMs}) => ({Gate, Passed, ElapsedMs}));
+            console.log('tier-summary', JSON.stringify({Units, QueueReadyMs, ElapsedMs, Tiers, Leases, Gates}));
+        }
     }
 }

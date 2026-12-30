@@ -1,24 +1,18 @@
 import { execFile, execFileSync, spawnSync } from 'node:child_process';
 import { promisify } from 'node:util';
 import path from 'node:path';
+import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const repo = fileURLToPath(new URL('../../', import.meta.url));
 // Cover the suite, targeted retries and direct Node integration entry points.
 // Verify inheritance in a real child before any guest or observer can start.
-export function ensureDesktop(suite = false, buildEnv, inherited, limit = 1) {
+export function ensureDesktop(suite = false, inherited, limit = 1) {
     const entry = process.argv[1] && path.relative(repo, process.argv[1]).replaceAll('\\', '/');
     if (suite || /^test\/integration\//i.test(entry)) {
         const launcher = path.join(repo, 'build/.ninja/fixtures-x64/suite-desktop.exe');
-        const start = performance.now();
         if (!process.env.NTVDM_SUITE_DESKTOP) {
-            if (buildEnv) execFileSync(path.join(buildEnv.NTVDM_CMAKE_BIN, 'cmake.exe'), [
-                '-DFIXTURE_BUILD=' + path.dirname(launcher), '-DFIXTURE_TARGET=suite-desktop',
-                '-DNTVDM_ARCH=x64', '-P', 'tools/build/BuildFixtureGraph.cmake'
-            ], { cwd: repo, windowsHide: true, env: buildEnv });
-            else execFileSync(process.env.ComSpec || 'cmd.exe', ['/d', '/c', 'tools\\build-fixtures.cmd x64 suite-desktop'],
-                { cwd: repo, windowsHide: true, windowsVerbatimArguments: true, env: buildEnv });
-            if (suite) console.log(JSON.stringify({desktopBuildMs: Math.round(performance.now() - start)}));
+            if (!fs.existsSync(launcher)) throw Error('Missing isolated desktop launcher: ' + launcher);
             const child = spawnSync(launcher, [process.execPath, ...process.execArgv, ...process.argv.slice(1)],
                 { stdio: 'inherit', windowsHide: true, env: { ...process.env, ...inherited } });
             if (child.error) throw child.error;
@@ -28,8 +22,10 @@ export function ensureDesktop(suite = false, buildEnv, inherited, limit = 1) {
         // check_console verifies isolation before allocating its console.
         if (!suite) execFileSync(launcher, ['--verify'], { windowsHide: true, stdio: [0, 'pipe', 'pipe'] });
         if (suite) {
+            const start = performance.now();
             const options = { windowsHide: true, timeout: 10000 };
-            execFileSync(launcher, ['--check-console'], options);
+            const units = process.argv.includes('--output-root') || !process.argv.includes('--skip-unit-tests');
+            execFileSync(launcher, [units ? '--check-files' : '--check-console'], options);
             return checkChildren(launcher, options, limit).then(() =>
                 console.log(JSON.stringify({desktopCheckMs: Math.round(performance.now() - start)})));
         }

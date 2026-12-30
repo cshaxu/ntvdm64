@@ -9,7 +9,7 @@ const root = freshEvidence('BuildRoot', ['--build-root', BuildRoot]);
 const fixture = fs.realpathSync(Fixture);
 const media = copyVerifiedGuestArchiveMembers(root, [
     ['WINNT/SYSTEM32/MEM.EXE', 'MEM.EXE'],
-    ['WINNT/WRITE.EXE', 'system32/WRITE.EXE'],
+    ['WIN31/WRITE.EXE', 'system32/WRITE.EXE'],
     ['WINNT/SYSTEM32/KRNL386.EXE', 'system32/KRNL386.exe']
 ]);
 const stdout = path.join(root, 'stdout.txt');

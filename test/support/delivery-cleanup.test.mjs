@@ -19,7 +19,7 @@ test('standalone and nested test lifetimes, retry and final delivery cleanup', (
         for (const dir of ['tools/build', 'tools/audit']) fs.mkdirSync(path.join(cwd, dir), { recursive: true });
         for (const file of ['temp.ini', 'tools/build/DeliveryRoot.cmake', 'tools/build/OutputPath.cmake',
             'tools/build/TempPolicy.cmake', 'tools/build/TempPolicy.mjs', 'tools/build/Test.cmake',
-            'tools/build/DeliveryPackage.cmake', 'tools/build/TestSelection.cmake', 'tools/build/Clear-BuildOutput.mjs', 'tools/audit/DeliveryEvidence.mjs',
+            'tools/build/DeliveryPackage.cmake', 'tools/build/guest-media.json', 'tools/build/TestSelection.cmake', 'tools/build/Clear-BuildOutput.mjs', 'tools/audit/DeliveryEvidence.mjs',
             'tools/audit/DeliveryTiming.mjs'])
             fs.copyFileSync(path.join(repo, file), path.join(cwd, file));
         const run = (level, nested = false, fail = false, only = '', id = 'sample') => spawnSync(cmake,
@@ -74,13 +74,21 @@ test('standalone and nested test lifetimes, retry and final delivery cleanup', (
             if (value('--runtime-root').endsWith('/standalone-tests/package')) {
                 const bin = value('--runtime-root') + '/system32/';
                 assert(fs.existsSync(bin + 'COMMAND.COM'));
-                assert.equal(fs.readdirSync(value('--build-cache')).length, 13);
+                const media = JSON.parse(fs.readFileSync('tools/build/guest-media.json'));
+                for (const {path} of media.test_files)
+                    assert(!fs.existsSync(value('--runtime-root') + '/' + path.slice(path.indexOf('/') + 1)), path);
+                assert.equal(value('--build-cache'), 'assets/release');
+                const images = JSON.parse(fs.readFileSync('assets/release/product-system32-manifest.json'));
+                assert.equal(images.length, 13);
+                for (const {Name} of images)
+                    assert.deepEqual(fs.readFileSync('assets/release/'+Name), fs.readFileSync(bin+Name));
+                assert(!fs.existsSync(value('--runtime-root')+'/../cache'));
                 assert.deepEqual(fs.readFileSync(value('--native-launcher')), fs.readFileSync(bin + 'run16.exe'));
             }
             assert.equal(process.argv.includes('--skip-unit-tests'), targeted);
         ` + fixture.replace('--output-root', '--log-root').replace('checkpoint.json', 'timings.json'));
         // The release alone must suffice before any delivery has been built.
-        for (const name of ['release', 'winnt.zip', 'winnt-guest-manifest.json'])
+        for (const name of ['release', 'WINNT.zip'])
             fs.cpSync(path.join(repo, 'assets', name), path.join(cwd, 'assets', name), {recursive: true});
         const standalone = run('large', false, false, '', '');
         assert.equal(standalone.status, 0, standalone.stderr);

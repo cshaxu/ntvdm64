@@ -1,3 +1,4 @@
+import { win16Image } from './images.mjs';
 import { sharedIdle } from './idle.mjs';
 // A real Calculator owns the desktop until the last document has closed.
 import assert from 'node:assert/strict';
@@ -5,6 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import '../../support/integration-desktop.mjs';
 import { checkGuestDirectory } from '../../support/output-path.mjs';
+import { copyTestMedia, guestMedia } from '../../support/test-media.mjs';
 import { hashFile, runOwned } from '../../support/fixture-process.mjs';
 import { withMineObserver } from '../observation/wow-mine-session.mjs';
 
@@ -21,7 +23,8 @@ function checkDocuments(file, stage, trace, pid) {
     assert.equal(fs.statSync(file('GDIOK.DAT')).size, 0);
     function packet(name, tag, width) {
         const b = read(name + '.BIN');
-        assert.equal(b.length, width);
+        assert.equal(b.length, width, name + ' bytes=' + b.length + '/' + width +
+            ' last record=' + b.subarray(-42).toString('hex'));
         assert.equal(b.toString('ascii', 0, 4), tag);
         return b;
     }
@@ -53,7 +56,7 @@ function checkDocuments(file, stage, trace, pid) {
     assert.equal(fs.readFileSync(trace, 'utf8').match(complete)?.length, 1);
 }
 
-export async function documents({stage, bin, observer, out, tool, windows}) {
+export async function documents({stage, bin, observer, out, tool}) {
     const work = path.join(stage, 'tests', 'office');
     fs.mkdirSync(work, {recursive: true});
     const file = name => path.join(work, name);
@@ -64,28 +67,23 @@ export async function documents({stage, bin, observer, out, tool, windows}) {
     delete env.MVDM_OBSERVER_PRIVATE_DESKTOP;
     const copy = (src, name) => fs.copyFileSync(src, file(name), fs.constants.COPYFILE_EXCL);
     const assembly = ['DIRP', 'GDIPROBE', 'DCPROBE', 'PDCANCEL', 'PDGPROBE', 'DLGPROBE'];
-    for (const stem of assembly) {
-        const group = ['DIRP', 'GDIPROBE'].includes(stem) ? 'win16-controls' : 'win16';
-        copy(tool('guest-probes/' + group + '/' + stem + '.EXE'), stem + '.EXE');
-    }
-    for (const name of ['CALC.EXE', 'NOTEPAD.EXE', 'PROGMAN.EXE']) copy(path.join(windows, name), name);
-    assert.equal(hashFile(file('CALC.EXE')), '09B5E717589598B9DF943A690A78B5F5F0A586468CF08BEB8CED58623C49BCC7');
+    for (const stem of assembly) copy(win16Image(stem + '.EXE'), stem + '.EXE');
+    copyTestMedia('WIN31', work, ['CALC.EXE', 'NOTEPAD.EXE', 'PROGMAN.EXE']);
+    assert.equal(hashFile(file('CALC.EXE')), guestMedia.test_files.find(row => row.path === 'WIN31/CALC.EXE').sha256.toUpperCase());
     checkGuestDirectory(stage);
     assert(/^[a-z0-9_-]+$/i.test(path.basename(stage)));
     assert(fs.existsSync(path.join(stage, '.ntvdm64-test-stage.json')));
     const settings = ['[Settings]', 'Window=64 48 576 384 1', 'Order= 1 2 3 4', '', '[Groups]'];
-    for (const [i, group] of ['MAIN', 'ACCESSOR', 'GAMES', 'STARTUP'].entries()) {
-        const target = path.join(stage, group + '.GRP');
-        fs.copyFileSync(path.join(windows, group + '.GRP'), target, fs.constants.COPYFILE_EXCL);
-        settings.push('Group' + (i + 1) + '=' + target);
-    }
+    const groups = ['MAIN.GRP', 'ACCESSOR.GRP', 'GAMES.GRP', 'STARTUP.GRP'];
+    copyTestMedia('WIN31', stage, groups);
+    for (const [i, name] of groups.entries()) settings.push('Group' + (i + 1) + '=' + path.join(stage, name));
     fs.writeFileSync(path.join(stage, 'PROGMAN.INI'), settings.join('\r\n') + '\r\n', {flag: 'wx'});
 
     async function menu(worker, mode, desktop = "-", keep = false) {
         const report = out(mode + '.txt');
         const args = [String(worker), mode, report, '1', desktop, ...(keep ? ['--keep-open'] : [])];
         const result = await runOwned(tool('wow-multi-dialog.exe'), args,
-            { cwd: stage, env, stdout: report + '.out', timeout: 65000 });
+            { cwd: stage, env, timeout: 65000 });
         const text = fs.readFileSync(report, 'utf8');
         if (result.exit) {
             const thread = text.match(/thread=(\d+)/)?.[1];
@@ -95,7 +93,7 @@ export async function documents({stage, bin, observer, out, tool, windows}) {
             });
             console.error('FAIL ' + mode, thread, stacks.filter(x=>!x.endsWith('=')).join(' '),text.split(/\r?\n/).filter(x=>/^(initial|child|responsive|dialog|command-state)/.test(x)).join(' '));
         }
-        assert.equal(result.exit, 0, mode + ' ' + text.split(/\r?\n/).filter(v => !v.includes('visible=0')).join(' ').slice(0, 440));
+        assert.equal(result.exit, 0, mode + ' ' + result.stderr + text.split(/\r?\n/).filter(v => !v.includes('visible=0')).join(' ').slice(0, 440));
         const hits = [...text.matchAll(/^PASS menu dialog and parent recovery\r?$/gm)];
         assert.equal(hits.length, 1);
         if (mode === 'progman') {
@@ -116,7 +114,7 @@ export async function documents({stage, bin, observer, out, tool, windows}) {
             const interactive = stem === 'NOTEPAD' || stem === 'PROGMAN';
             const launcher = path.join(bin, 'run16.exe');
             const args = ['--wait', file(stem + '.EXE')];
-            const options = { cwd: work, env, stdout: out(stem + '.out'), stderr: out(stem + '.err'), timeout: 95000 };
+            const options = { cwd: work, env, timeout: 95000 };
             if (interactive) {
                 // Use a visible guest on the inherited private desktop. The Node
                 // launcher hides child windows and File/New then has no target.
@@ -126,7 +124,7 @@ export async function documents({stage, bin, observer, out, tool, windows}) {
                     '--observation-timeout-ms', '90000'], {...options, signal: stop.signal});
                 try {
                     const [launch] = await Promise.all([job, menu(worker, stem.toLowerCase())]);
-                    assert.equal(launch.exit, 0, stem);
+                    assert.equal(launch.exit, 0, stem + ' ' + launch.stderr);
                     const record = fs.readFileSync(receipt, 'utf8');
                     assert.match(record, /^result=exited\r?$/m);
                     assert.match(record, /^exit=0x00000000\r?$/m);
@@ -135,11 +133,12 @@ export async function documents({stage, bin, observer, out, tool, windows}) {
                     await Promise.allSettled([job]);
                 }
             } else {
-                assert.equal((await runOwned(launcher, args, options)).exit, 0, stem);
+                const launch = await runOwned(launcher, args, options);
+                assert.equal(launch.exit, 0, stem + ' ' + launch.stderr);
             }
             console.log(stem, 'ms', Math.round(performance.now() - begin));
         }
-        await sharedIdle({cwd: stage, bin, env, out, tool, session: {worker}});
+        await sharedIdle({cwd: stage, bin, env, out, session: {worker}});
         await menu(worker, 'calc-arithmetic');
         await launcherExited();
         checkDocuments(file, stage, trace, worker);

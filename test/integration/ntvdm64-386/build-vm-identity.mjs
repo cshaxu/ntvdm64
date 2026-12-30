@@ -3,11 +3,11 @@ import path from 'node:path';
 import fs from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { buildOwnedPath, cmdLine, repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
-import inputs from '../../../src/addon/test/ntvdm64-386/inputs.mjs';
+import inputs from '../../../src/addon/test/win16/ntvdm64-386/inputs.mjs';
 
 // NASM flag order is immaterial for independent feature switches.
-function identityTemplate(kind, defines) {
-    const source = 'ntvdm64-386/dos-' + (kind === 'dos' ? 'identity' : kind) + '.asm';
+export function identityTemplate(kind, defines) {
+    const source = 'dos/ntvdm64-386/dos-' + (kind === 'dos' ? 'identity' : kind) + '.asm';
     let flags = [...defines].sort().join(' ');
     // These two aliases produce byte-identical images.
     if (flags === '-DCONTINUATION=1 -DORDERED_COMMAND=1 -DREAL_COMMAND=1')
@@ -15,7 +15,7 @@ function identityTemplate(kind, defines) {
     if (flags === '-DCONTINUATION=1 -DNESTED_COMMAND=1 -DNESTED_MAP_MISSING=1 -DREAL_COMMAND=1')
         flags = '-DCONTINUATION=1 -DNESTED_COMMAND=1 -DREAL_COMMAND=1';
     for (const [file, [asm, ...args]] of Object.entries(inputs))
-        if (asm === source && args.sort().join(' ') === flags) return path.join(repo, 'assets/test', file);
+        if (asm === source && args.sort().join(' ') === flags) return path.join(repo, 'assets/test/dos', file);
     throw Error('Missing precompiled ' + kind + ' identity image for ' + flags);
 }
 

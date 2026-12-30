@@ -85,16 +85,9 @@ export function dispatch(planned, retained) {
     };
 }
 
-// The registry maps build targets to their actual consumers. Subsumed
-// targets and tools shared by several layers need only one receipt.
-export function fixturePlan({wants, only}, {fixtures}) {
+// Runtime payloads may require an observer without any fixture build.
+export function fixturePlan({wants, only}, {fixtures, gates}) {
     const targets = arch => Object.keys(fixtures[arch]).filter(t => wants(...fixtures[arch][t]));
-    const full = wants(...fixtures.fullObserver) || !only(...Object.values(fixtures.x86).flat(),
-        ...Object.values(fixtures.x64).flat(), 'unit-tests');
-    const x86 = targets('x86'), x64 = targets('x64');
-    const covered = new Set();
-    if (full) covered.add('worker-window-snapshot');
-    if (x64.includes('private-mouse-tools')) covered.add('console-live-snapshot');
-    x64.unshift(full ? 'observation-tools' : 'console-startup-observer');
-    return {x86: x86.filter(t => !covered.has(t)), x64: x64.filter(t => !covered.has(t))};
+    const full = wants(...fixtures.fullObserver) || !only(...Object.keys(gates));
+    return {x86: targets('x86'), x64: [full ? 'observation-tools' : 'console-startup-observer', ...targets('x64')]};
 }

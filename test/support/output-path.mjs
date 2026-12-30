@@ -153,7 +153,7 @@ export async function withScratchDirectory(name, run, parent) {
     }
 }
 
-function cleanTree(dir) {
+export function cleanTree(dir) {
     checkedPath(dir);
     assert(dir !== build && dir !== current && dir !== short);
     identity(dir);

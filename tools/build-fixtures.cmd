@@ -1,7 +1,7 @@
 @echo off
 setlocal EnableExtensions DisableDelayedExpansion
 if not "%~4"=="" exit /b 2
-if not "%~2"=="win31-profile" if not "%~2"=="win31-audio" if not "%~2"=="wow-startup-failure" if not "%~2"=="wow-shell-exception" if not "%~2"=="wow-common-return" if not "%~2"=="win101-control-fixtures" if not "%~2"=="ccpu-header-selection" if not "%~2"=="wow-message-transaction" if not "%~2"=="wow-attach-failure" if not "%~2"=="wow-missing-init" if not "%~2"=="wow-callback-abort" if not "%~2"=="media-owner" if not "%~2"=="command-redirection" if not "%~2"=="crt-contracts" if not "%~2"=="crt-missing" if not "%~2"=="crt-duplicate" if not "%~2"=="win16-message" if not "%~2"=="win16-message-guest" if not "%~2"=="win16-print" if not "%~2"=="win16-ole-peer" if not "%~2"=="wow-callback-cost" if not "%~3"=="" exit /b 2
+if not "%~2"=="win31-profile" if not "%~2"=="win31-audio" if not "%~2"=="wow-startup-failure" if not "%~2"=="wow-shell-exception" if not "%~2"=="wow-common-return" if not "%~2"=="win101-control-fixtures" if not "%~2"=="ccpu-header-selection" if not "%~2"=="wow-message-transaction" if not "%~2"=="wow-attach-failure" if not "%~2"=="wow-missing-init" if not "%~2"=="wow-callback-abort" if not "%~2"=="media-owner" if not "%~2"=="command-redirection" if not "%~2"=="crt-contracts" if not "%~2"=="crt-missing" if not "%~2"=="crt-duplicate" if not "%~2"=="win16-print" if not "%~2"=="win16-ole-peer" if not "%~3"=="" exit /b 2
 set "FIXTURE_OPTION="
 if "%~2"=="win31-audio" goto profile_arguments
 if "%~2"=="win31-profile" goto profile_arguments
@@ -27,17 +27,6 @@ exit /b 0
 if "%~2"=="media-owner" goto media_arguments
 if "%~2"=="win16-ole-peer" goto ole_arguments
 if "%~2"=="win16-print" goto print_arguments
-if "%~2"=="win16-message" goto message_arguments
-if "%~2"=="win16-message-guest" goto message_arguments
-goto arguments
-:message_arguments
-if "%~3"=="" exit /b 2
-for /f "delims=0123456789" %%I in ("%~3") do exit /b 2
-set "MESSAGE_MASK=%~3"
-if not "%MESSAGE_MASK:~4%"=="" exit /b 2
-if not "%MESSAGE_MASK%"=="0" if "%MESSAGE_MASK:~0,1%"=="0" exit /b 2
-if %MESSAGE_MASK% GTR 8191 exit /b 2
-set "FIXTURE_OPTION=-DNTVDM_MESSAGE_MASK=%MESSAGE_MASK%"
 goto arguments
 :print_arguments
 if "%~3"=="" exit /b 2
@@ -59,9 +48,8 @@ if not "%~1"=="x86" if not "%~1"=="x64" exit /b 2
 set "TARGET=%~2"
 if not defined TARGET set "TARGET=guest-memory"
 set "SELECTED="
-if "%~1"=="x86" for %%T in (drive-device-map-query drive-guest-paths drive-native-launch drive-native-pair drive-niddb-drives drive-niddb-selector drive-ordered-command drive-path-boundary drive-retire drive-search-native wow-timeline-probe wow-timeline-detail) do if "%TARGET%"=="%%T" set "SELECTED=1"
+if "%~1"=="x86" for %%T in (drive-device-map-query drive-guest-paths drive-native-launch drive-niddb-drives drive-niddb-selector wow-timeline-probe wow-timeline-detail) do if "%TARGET%"=="%%T" set "SELECTED=1"
 if "%~1"=="x64" for %%T in (drive-guest drive-setup-stage2 drive-snapshot) do if "%TARGET%"=="%%T" set "SELECTED=1"
-if "%TARGET%"=="drive-pe-return" set "SELECTED=1"
 if "%TARGET%"=="mouse-callback-reentry" set "SELECTED=1"
 if "%TARGET%"=="mouse-callback-reentry" if not "%~1"=="x86" exit /b 2
 if "%TARGET%"=="common-native-hook-packet" set "SELECTED=1"
@@ -171,15 +159,12 @@ if "%TARGET%"=="wow-thunk-nls" set "SELECTED=1"
 if "%TARGET%"=="wow-thunk-nls" if not "%~1"=="x86" exit /b 2
 for %%I in (crt-contracts crt-missing crt-duplicate) do if "%TARGET%"=="%%I" set "SELECTED=1"
 for %%I in (crt-contracts crt-missing crt-duplicate) do if "%TARGET%"=="%%I" if not "%~1"=="x86" exit /b 2
-for %%I in (win31-startup win31-external win31-patinvert win95-rmm) do if "%TARGET%"=="%%I" set "SELECTED=1"
-for %%I in (win31-matrix interrupt-observer guest-api guest-dos-api guest-profiles guest-forcedos guest-memory-transition) do if "%TARGET%"=="%%I" set "SELECTED=1"
-rem W31CHECK and W31DOS are NASM flat binaries, independent of the host tool architecture.
-for %%I in (interrupt-observer guest-api guest-dos-api guest-profiles guest-forcedos guest-memory-transition) do if "%TARGET%"=="%%I" if not "%~1"=="x86" exit /b 2
+if "%TARGET%"=="interrupt-observer" set "SELECTED=1"
+if "%TARGET%"=="interrupt-observer" if not "%~1"=="x86" exit /b 2
 for %%I in (wow-sol-options wow-write-lifecycle) do if "%TARGET%"=="%%I" set "SELECTED=1"
 for %%I in (wow-sol-options wow-write-lifecycle) do if "%TARGET%"=="%%I" if not "%~1"=="x86" exit /b 2
-for %%I in (wow-multi-dialog wow-observer-probes) do if "%TARGET%"=="%%I" set "SELECTED=1"
-for %%I in (wow-multi-dialog wow-observer-probes) do if "%TARGET%"=="%%I" if not "%~1"=="x86" exit /b 2
-if "%TARGET%"=="native-vt-producer" set "SELECTED=1"
+for %%I in (wow-observer-probes) do if "%TARGET%"=="%%I" set "SELECTED=1"
+for %%I in (wow-observer-probes) do if "%TARGET%"=="%%I" if not "%~1"=="x86" exit /b 2
 if "%TARGET%"=="native-vt-verifier" if "%~1"=="x64" set "SELECTED=1"
 if "%TARGET%"=="guest-tree-copy" if "%~1"=="x64" set "SELECTED=1"
 if "%TARGET%"=="serial-port-mask" set "SELECTED=1"
@@ -188,7 +173,6 @@ if "%TARGET%"=="wow-entry-abi" if not "%~1"=="x86" exit /b 2
 if "%TARGET%"=="logon-environment" set "SELECTED=1"
 if "%TARGET%"=="rtl-counted-oem" set "SELECTED=1"
 if "%TARGET%"=="monitor-printer" set "SELECTED=1"
-if "%TARGET%"=="audio-output-observer" set "SELECTED=1"
 if "%TARGET%"=="ems-rollback" set "SELECTED=1"
 if "%TARGET%"=="pit2-gate" set "SELECTED=1"
 if "%TARGET%"=="sound-midi" set "SELECTED=1"
@@ -197,7 +181,6 @@ if "%TARGET%"=="pit2-gate" if not "%~1"=="x86" exit /b 2
 if "%TARGET%"=="sound-midi" if not "%~1"=="x86" exit /b 2
 if "%TARGET%"=="sound-dma-physical" set "SELECTED=1"
 if "%TARGET%"=="sound-dma-physical" if not "%~1"=="x86" exit /b 2
-for %%I in (guest-lfn guest-dos-audio) do if "%TARGET%"=="%%I" set "SELECTED=1"
 if "%TARGET%"=="native-modal-probes" set "SELECTED=1"
 if "%TARGET%"=="native-modal-probes" if not "%~1"=="x86" exit /b 2
 if "%TARGET%"=="ntvwm-carrier-game" set "SELECTED=1"
@@ -211,29 +194,25 @@ if "%TARGET%"=="tabstop-reader" set "SELECTED=1"
 if "%TARGET%"=="tabstop-reader" if not "%~1"=="x64" exit /b 2
 if "%TARGET%"=="wow-latency-probes" set "SELECTED=1"
 if "%TARGET%"=="wow-latency-probes" if not "%~1"=="x86" exit /b 2
-for %%I in (wow-mine-host wow-mine-probes wow-generic-normal wow-generic-mismatch) do if "%TARGET%"=="%%I" set "SELECTED=1"
-for %%I in (wow-mine-host wow-mine-probes wow-generic-normal wow-generic-mismatch) do if "%TARGET%"=="%%I" if not "%~1"=="x86" exit /b 2
+for %%I in (wow-mine-host wow-mine-probes) do if "%TARGET%"=="%%I" set "SELECTED=1"
+for %%I in (wow-mine-host wow-mine-probes) do if "%TARGET%"=="%%I" if not "%~1"=="x86" exit /b 2
 for %%I in (wow-idle-hosts wow-idle-probes) do if "%TARGET%"=="%%I" set "SELECTED=1"
 for %%I in (wow-idle-hosts wow-idle-probes) do if "%TARGET%"=="%%I" if not "%~1"=="x86" exit /b 2
 if "%TARGET%"=="wow-file-cache" set "SELECTED=1"
 if "%TARGET%"=="wow-file-cache" if not "%~1"=="x86" exit /b 2
-for %%I in (wow_capture_native_control wow_pending_native_control wow-message-external wow-message-cross wow-message-pending) do if "%TARGET%"=="%%I" set "SELECTED=1"
-if "%TARGET%"=="wow-message-pending" if not "%~1"=="x86" exit /b 2
+for %%I in (wow_capture_native_control wow_pending_native_control) do if "%TARGET%"=="%%I" set "SELECTED=1"
 if "%TARGET%"=="wow-edit-contracts" set "SELECTED=1"
 if "%TARGET%"=="wow-edit-contracts" if not "%~1"=="x86" exit /b 2
 if "%TARGET%"=="wow-clipboard-probes" set "SELECTED=1"
 if "%TARGET%"=="wow-clipboard-probes" if not "%~1"=="x86" exit /b 2
-for %%I in (wow-callback-cost wow-callback-cost-unit wow-pixel-cost) do if "%TARGET%"=="%%I" set "SELECTED=1"
-for %%I in (wow-callback-cost wow-callback-cost-unit wow-pixel-cost) do if "%TARGET%"=="%%I" if not "%~1"=="x86" exit /b 2
-for %%I in (win16-shell-probes win16-ole-peer) do if "%TARGET%"=="%%I" set "SELECTED=1"
-for %%I in (win16-shell-probes win16-ole-peer) do if "%TARGET%"=="%%I" if not "%~1"=="x86" exit /b 2
+for %%I in (wow-callback-cost-unit wow-pixel-cost) do if "%TARGET%"=="%%I" set "SELECTED=1"
+for %%I in (wow-callback-cost-unit wow-pixel-cost) do if "%TARGET%"=="%%I" if not "%~1"=="x86" exit /b 2
+for %%I in (win16-ole-peer) do if "%TARGET%"=="%%I" set "SELECTED=1"
+for %%I in (win16-ole-peer) do if "%TARGET%"=="%%I" if not "%~1"=="x86" exit /b 2
 if "%TARGET%"=="win16-print" set "SELECTED=1"
 if "%TARGET%"=="win16-print" if not "%~1"=="x86" exit /b 2
-for %%I in (win16-message win16-message-guest) do if "%TARGET%"=="%%I" set "SELECTED=1"
-for %%I in (win16-message win16-message-guest) do if "%TARGET%"=="%%I" if not "%~1"=="x86" exit /b 2
 if "%TARGET%"=="wow-callback-frame-abi" if "%~1"=="x86" set "SELECTED=1"
 for %%I in (guest-memory redirector-async guest-location wow-callback-frame xms-mapped redirector-contract xms-startup redirector-guest-copy) do if "%TARGET%"=="%%I" set "SELECTED=1"
-for %%I in (guest-probes guest-early guest-redir guest-video-int10 guest-video-direct guest-video-graphics guest-video-handshake guest-system guest-keymouse guest-bios guest-support guest-disks guest-comms guest-comms-medium guest-dem guest-command guest-vdd command-tools) do if "%TARGET%"=="%%I" set "SELECTED=1"
 if "%TARGET%"=="memory-profiles" set "SELECTED=1"
 if "%TARGET%"=="system-fixtures" set "SELECTED=1"
 if "%TARGET%"=="original-mouse-units" set "SELECTED=1"
@@ -256,16 +235,13 @@ if "%TARGET%"=="keyboard-contracts" set "SELECTED=1"
 if "%TARGET%"=="win95-probes" if "%~1"=="x86" set "SELECTED=1"
 if "%TARGET%"=="win95-bootlogo-snapshot" if "%~1"=="x64" set "SELECTED=1"
 if "%TARGET%"=="ccpu-paged-snapshot" if "%~1"=="x64" set "SELECTED=1"
-if "%TARGET%"=="win95-lfncmp95" if "%~1"=="x86" set "SELECTED=1"
 if "%TARGET%"=="win95-lfnapi" if "%~1"=="x86" set "SELECTED=1"
-if "%TARGET%"=="win95-lfnpath" if "%~1"=="x86" set "SELECTED=1"
 if "%TARGET%"=="win95-jft" if "%~1"=="x86" set "SELECTED=1"
 if "%TARGET%"=="lfn-vdd-unavailable" if "%~1"=="x86" set "SELECTED=1"
 for %%I in (wow-callback-abort wow-attach-failure wow-missing-init wow-message-transaction wow-window-sizing wow-startup-failure wow-shell-exception wow-common-return) do if "%TARGET%"=="%%I" if "%~1"=="x86" set "SELECTED=1"
 if "%TARGET%"=="window-contracts" set "SELECTED=1"
 if "%TARGET%"=="native-input-geometry" set "SELECTED=1"
 if "%TARGET%"=="frontend-library" if "%~1"=="x86" set "SELECTED=1"
-if "%TARGET%"=="native-payload-probes" set "SELECTED=1"
 if "%TARGET%"=="wow-session-contracts" set "SELECTED=1"
 for %%I in (wow-environment-clone wow-font-contracts wow-metafile-host wow-controlled-boundaries redir-contracts wow-dib-contracts wow-output-contracts wow-provider-contracts wow-file-contracts presentation-contract-all presentation-contract-font presentation-contract-startup presentation-contract-stream) do if "%TARGET%"=="%%I" set "SELECTED=1"
 for %%I in (wow-environment-clone wow-font-contracts wow-metafile-host wow-controlled-boundaries redir-contracts wow-dib-contracts wow-output-contracts wow-provider-contracts wow-file-contracts presentation-contract-all presentation-contract-font presentation-contract-startup presentation-contract-stream) do if "%TARGET%"=="%%I" if not "%~1"=="x86" exit /b 2
@@ -285,8 +261,8 @@ if "%TARGET%"=="cpu-guest-probes" if not "%~1"=="x86" exit /b 2
 if "%TARGET%"=="pic-bios-contracts" set "SELECTED=1"
 if "%TARGET%"=="command-keyboard-shadow" set "SELECTED=1"
 if "%TARGET%"=="command-keyboard-shadow" if not "%~1"=="x86" exit /b 2
-for %%I in (win16-probes win16-discovery win16-controls) do if "%TARGET%"=="%%I" set "SELECTED=1"
-for %%I in (win16-probes win16-discovery win16-controls) do if "%TARGET%"=="%%I" if not "%~1"=="x86" exit /b 2
+if "%TARGET%"=="win16-discovery" set "SELECTED=1"
+if "%TARGET%"=="win16-discovery" if not "%~1"=="x86" exit /b 2
 if "%TARGET%"=="pic-bios-contracts" if not "%~1"=="x86" exit /b 2
 for %%I in (host-cpu-endian host-cpu-endian-default host-cpu-endian-reject) do if "%TARGET%"=="%%I" set "SELECTED=1"
 if "%TARGET%"=="console-api-probes" if not "%~1"=="x64" exit /b 2
@@ -346,8 +322,6 @@ if "%TARGET%"=="monitor-rpc-test.exe" if "%~1"=="x64" set "SELECTED=1"
 if not defined SELECTED exit /b 2
 if "%TARGET%"=="xms-mapped" if not "%~1"=="x86" exit /b 2
 if "%TARGET%"=="xms-startup" if not "%~1"=="x86" exit /b 2
-if "%TARGET%"=="command-tools" if not "%~1"=="x86" exit /b 2
-if "%TARGET%"=="guest-keymouse" if not "%~1"=="x86" exit /b 2
 if "%TARGET%"=="memory-profiles" if not "%~1"=="x86" exit /b 2
 for %%I in ("%~dp0..") do set "NTVDM_ROOT=%%~fI"
 if not defined NTVDM_VSDEVCMD set "NTVDM_VSDEVCMD=C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\Common7\Tools\VsDevCmd.bat"
@@ -375,7 +349,6 @@ if "%TARGET%"=="wow-native-references" goto wowcallback
 if "%TARGET%"=="wow-module-alias" goto wowcallback
 if "%TARGET%"=="wow-dispatch-exception" goto wowcallback
 if "%TARGET%"=="wow-bitmap" goto wowcallback
-if "%TARGET%"=="wow-callback-cost" goto wowcallback
 if "%TARGET%"=="wow-pixel-cost" goto wowcallback
 for %%I in (wow-callback-abort wow-attach-failure wow-missing-init wow-message-transaction wow-window-sizing wow-startup-failure wow-shell-exception wow-common-return) do if "%TARGET%"=="%%I" goto wowcallback
 for %%I in (crt-contracts crt-missing crt-duplicate) do if "%TARGET%"=="%%I" goto wowcallback

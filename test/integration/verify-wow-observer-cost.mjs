@@ -32,7 +32,7 @@ try {
     assert(images.length && new Set(images.map(row => row.Name.toLowerCase())).size === images.length,
         'Coherent current release manifest required');
     const sources = [fileURLToPath(import.meta.url), observer, compiler, measurement, prepare,
-        path.join(repo, 'assets/winnt.zip'), manifest,
+        path.join(repo, 'assets/WINNT.zip'), path.join(repo, 'assets/WIN31.zip'), manifest,
         ...['wow_observer_cost.h', 'wow_observer_cost_fixture.c', 'wow_mine_native_cost_control.c',
             'wow_mine_latency_probe.c', 'wow_mine_gameplay_probe.c', 'wow_gameplay_capture.h'].map(fixture)];
     for (const [name, dir] of [['ntvdm.exe', WorkerBuildRoot], ['wow32.dll', ProviderBuildRoot]]) {

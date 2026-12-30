@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { gzipSync } from 'node:zlib';
 import { setTimeout as delay } from 'node:timers/promises';
 
 // Executive highlights the selection in reverse video. Match six bits per row
@@ -35,7 +34,6 @@ function screenReader(early,report,frame,capture,until) {
             const b=fs.readFileSync(frame);
             if (b.length!==54+640*(early?350:480)*4) return false;
             if (!await match((x,y)=>b.readUInt32LE(54+(640*y+x)*4)&0xf0f0f0,b)) return false;
-            fs.writeFileSync(bmp+'.gz',gzipSync(b,{level:1}),{flag:'wx'});
             fs.unlinkSync(frame);
             return true;
         });

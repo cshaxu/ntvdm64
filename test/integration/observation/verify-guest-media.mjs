@@ -2,8 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { hashFile } from '../../support/fixture-process.mjs';
-import { guestArchive, listGuestArchiveMembers, readGuestArchiveMember } from '../../support/guest-archive.mjs';
-import { createHash } from 'node:crypto';
+import { guestMedia, verifiedGuestMembers, verifiedGuestInventory } from '../../support/guest-archive.mjs';
 import { readObservationCsv } from './performance-evidence.mjs';
 
 const configurable = new Set(['system.ini', 'system32/autoexec.nt', 'system32/config.nt']);
@@ -15,28 +14,6 @@ function readJson(file) {
 
 function isFile(file) {
     return fs.statSync(file, { throwIfNoEntry: false })?.isFile() ?? false;
-}
-
-function verifyArchive(manifest) {
-    assert.equal(hashFile(guestArchive), manifest.archive_sha256.toUpperCase(), 'Guest archive hash mismatch');
-    const rows = [...manifest.files, ...(manifest.archive_only ?? [])];
-    const declared = new Map(rows.map(row => [row.path.toLowerCase(), row]));
-    assert.equal(declared.size, rows.length, 'Duplicate archive manifest path');
-    const members = listGuestArchiveMembers();
-    const keys = new Set(members.map(member => member.toLowerCase()));
-    assert(members.length === declared.size && keys.size === members.length &&
-        [...keys].every(key => declared.has(key)), 'Guest archive membership mismatch');
-    // tar streams regular files in archive order. Verify every declared boundary.
-    const contents = readGuestArchiveMember('*');
-    let offset = 0;
-    for (const member of members) {
-        const row = declared.get(member.toLowerCase());
-        const end = offset + row.bytes;
-        assert(end <= contents.length && createHash('sha256').update(contents.subarray(offset, end))
-            .digest('hex') === row.sha256.toLowerCase(), 'Guest identity mismatch: ' + member);
-        offset = end;
-    }
-    assert.equal(offset, contents.length);
 }
 
 function readGuestReceipts(receipts) {
@@ -54,12 +31,10 @@ function readGuestReceipts(receipts) {
     return hashes;
 }
 
-export function verifyGuestMedia(packageRoot, manifestFile, receipts) {
+export function verifyGuestMedia(packageRoot, receipts) {
     const root = fs.realpathSync(packageRoot);
-    const manifest = readJson(manifestFile);
-    assert(manifest.schema === 'ntvdm64.guest-archive.v1' && Array.isArray(manifest.files) && manifest.files.length,
-        'Invalid or empty guest manifest');
-    verifyArchive(manifest);
+    if (process.env.NTVDM_TEST_MEDIA) verifiedGuestMembers();
+    else verifiedGuestInventory();
 
     const productFile = ['product-system32-manifest.json', 'system32/release-manifest.json']
         .map(name => path.join(root, name)).find(isFile);
@@ -72,7 +47,7 @@ export function verifyGuestMedia(packageRoot, manifestFile, receipts) {
     const seen = new Set();
     const failures = [];
     let checked = 0;
-    for (const entry of manifest.files) {
+    for (const entry of guestMedia.files) {
         const [parent, ...parts] = entry.path.split('/');
         assert(parent.toLowerCase() === 'winnt' && parts.length &&
             parts.every(part => part && !/[\\:]/.test(part) && part !== '.' && part !== '..'),
@@ -89,6 +64,12 @@ export function verifyGuestMedia(packageRoot, manifestFile, receipts) {
             if (hashFile(target) !== expected.toUpperCase()) failures.push('hash mismatch: ' + relative);
             else ++checked;
         }
+    }
+    // Raw extractions include archive-only files. A staged package may omit them.
+    for (const entry of guestMedia.archive_only) {
+        const target = path.join(root, ...entry.path.split('/').slice(1));
+        if (fs.existsSync(target) && (!isFile(target) || hashFile(target) !== entry.sha256.toUpperCase()))
+            failures.push('archive-only identity mismatch: ' + entry.path);
     }
     for (const [key, digest] of guestHashes) {
         if (seen.has(key)) continue;

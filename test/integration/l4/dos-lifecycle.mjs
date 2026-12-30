@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { repo, runOwned } from '../../support/fixture-process.mjs';
+import { testMedia } from '../../support/test-media.mjs';
 import { pinTestProcess, stopTestPackageProcess } from '../observation/pinned-test-process.mjs';
 import { waitTestEvent, withTestEventGroup } from '../observation/test-input-event.mjs';
 import { runtimeWorkerPid } from '../observation/runtime-package.mjs';
@@ -14,13 +15,12 @@ function volume(ctx, name, last = 'Z') {
     return d;
 }
 
-function executable(ctx, d) {
-    d.copy(path.join(path.dirname(ctx.observer), 'mixed-batch-cui.exe'), 'APP.EXE');
+function executable(d) {
+    d.copy(path.join(repo, 'assets/test/host/x64/mixed-batch-cui.exe'), 'APP.EXE');
 }
 
 async function pinned(ctx, action, pid = runtimeWorkerPid(ctx.observer, ctx.stage)) {
-    const worker = await pinTestProcess(ctx.observer, pid,
-        path.join(ctx.bin, 'ntvdm.exe'), ctx.log('worker.txt'));
+    const worker = await pinTestProcess(ctx.observer, pid, path.join(ctx.bin, 'ntvdm.exe'));
     try { await action(worker); }
     finally { await worker.close(); }
 }
@@ -59,7 +59,7 @@ export async function ownership(ctx, peer) {
     for (let i = 0; i < data.length; ++i) data[i] = (i * 43 + (i >> 9)) & 255;
     d.write('SEED.BIN', data);
     d.com('MOVE');
-    for (const name of ['QBASIC.EXE', 'QBASIC.HLP']) d.copy(path.join(stage, name), name);
+    for (const name of ['QBASIC.EXE', 'QBASIC.HLP']) d.copy(path.join(testMedia('DOS'), name), name);
     d.lines('USER.IN', 'XP-QBASIC-READ-WRITE');
     d.lines('USER.BAS', 'OPEN "C:\\USER.IN" FOR INPUT AS #1', 'LINE INPUT #1, a$', 'CLOSE #1',
         'OPEN "C:\\USER.OUT" FOR OUTPUT AS #1', 'PRINT #1, a$ + "-OK"', 'CLOSE #1',
@@ -125,7 +125,7 @@ export async function policy(ctx) {
         ':end', 'ZERO.COM');
     await launch('nested', ['COMMAND.COM', '/c', home.file('DENY.BAT')], 0);
     assert.equal(home.read('DENIED'), 'PASS');
-    executable(ctx, d);
+    executable(d);
     d.lines('AUTOEXEC.BAT', '@echo off', 'APP.EXE ' + home.file('HOST') + ' DENY 37',
         'if errorlevel 38 goto dos', 'if errorlevel 37 goto end', ':dos', 'echo DENY>RESULT', ':end', 'END.COM');
     const config = path.join(bin, 'CONFIG.NT'), backup = home.file('CONFIG.BAK');
@@ -144,9 +144,9 @@ export async function policy(ctx) {
 }
 
 export async function recovery(ctx) {
-    const { stage, bin, home, launch, observer, log } = ctx;
+    const { stage, bin, home, launch, observer } = ctx;
     const d = volume(ctx, 'RECOVER', 'E');
-    executable(ctx, d);
+    executable(d);
     const receipt = home.file('RUN.TXT');
     await verifyDosWowIsolation({ stage, binary: bin, observer, reader: ctx.reader, evidence: ctx.evidence,
         prefix: 'mixed' }, async ({ dos, wow, frontend, workerPids }) => {
@@ -163,8 +163,8 @@ export async function recovery(ctx) {
                         assert(active.length === 3 && active.includes(dos.pid) && active.includes(wow.pid));
                         const victim = active.find(pid => pid !== dos.pid && pid !== wow.pid);
                         await pinned(ctx, async proc => {
-                            const stopped = await stopTestPackageProcess(observer, stage, 'worker', proc, log('stop.txt'));
-                            assert.equal(stopped.exit, 0);
+                            const stopped = await stopTestPackageProcess(observer, stage, 'worker', proc);
+                            assert.equal(stopped.exit, 0, stopped.stderr);
                             assert.equal(await proc.exit(), 1223);
                         }, victim);
                     } finally { await signal('G'); }
@@ -181,8 +181,8 @@ export async function recovery(ctx) {
         home.copy(path.join(repo, 'test/integration/observation/fixtures/standard-profile.pif'), 'NEXT.PIF');
         const result = await runOwned(path.join(repo, 'assets/release/PIF.EXE'), ['update', pif,
             '--directory', home.root, '--program', home.file('VDMBOOT.COM'), '--arguments', d.root, '--close-on-exit'],
-            { stdout: log('pif-update.txt'), timeout: 10000 });
-        assert.equal(result.exit, 0);
+            { timeout: 10000 });
+        assert.equal(result.exit, 0, result.stdout + result.stderr);
         await launch('pif', [pif], 0, { live: true });
         assert.equal(d.read('PASS'), 'OK');
         assert.equal(home.read('RUN.TXT').split(/\r?\n/).at(-1), 'NEXT|bits=64|arg=|hook=1');

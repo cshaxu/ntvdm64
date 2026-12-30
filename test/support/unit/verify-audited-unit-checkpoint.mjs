@@ -1,5 +1,4 @@
 import { runGatePlan, runGraph } from '../gate-budget.mjs';
-import { checkedPath, current } from '../output-path.mjs';
 import { checkReplay, unitIdentities } from './case-plan.mjs';
 import { includesOwner, scope, unitLayer } from './layers.mjs';
 import assert from 'node:assert/strict';
@@ -13,15 +12,24 @@ import { productionPaths, unitComponentCoverage } from './unit-component-coverag
 import { workerCpuPlan } from './unit-targets.mjs';
 import { unitCpuProfile, unitProductRoot } from '../build-targets.mjs';
 
+export const unitMedia = () => ['WINNT', ...(includesOwner('nthook-dll') ? ['DOS', 'WIN31'] : [])];
+
 if (import.meta.main) {
     const { OutputRoot } = fixtureOptions(['OutputRoot']);
     const limit = await prepareSuiteDesktop();
-    await runGatePlan([unitGate(OutputRoot, limit)], limit);
+    delete process.env.NTVDM_TEST_MEDIA;
+    const gate = unitGate(OutputRoot, limit, console.log, Boolean(process.env.NTVDM_DELIVERY_TEST_ROOT));
+    await runGatePlan([gate], limit);
+    console.log('unit-summary', JSON.stringify(gate.summary));
 }
 
-export function unitGate(root, limit, write = console.log) {
-    return { id: 'unit-tests', tier: 'L0', group: true, slots: 0,
-        run: submit => runUnitCheckpoint(root, (id, slots, run, priority) => submit({ id, slots, run, priority }), write, limit) };
+export function unitGate(root, limit, write = console.log, persist = false) {
+    const gate = { id: 'unit-tests', tier: 'L0', group: true, slots: 0,
+        async run(submit) {
+            gate.summary = await runUnitCheckpoint(root, (id, slots, run, priority) =>
+                submit({ id, slots, run, priority }), write, limit, persist);
+        } };
+    return gate;
 }
 
 function hostTime() {
@@ -30,7 +38,7 @@ function hostTime() {
     return totals;
 }
 
-async function runUnitCheckpoint(OutputRoot, reserve, write, limit) {
+async function runUnitCheckpoint(OutputRoot, reserve, write, limit, persist) {
     const queueReadyMs = Date.now();
     const before = hostTime();
     const compilerSlots = Math.min(2, limit);
@@ -42,13 +50,13 @@ async function runUnitCheckpoint(OutputRoot, reserve, write, limit) {
     const allLanes = [
         ...['support', 'tools'].map(group => ({
             name: 'test-' + group, group, script: 'test/support/unit/verify-test-support-units.mjs',
-            report: 'result.json', args: ['--group', group]
+            args: ['--group', group]
         })),
-        { name: 'ctest', slots: compilerSlots, script: 'test/support/unit/verify-unit-ctest.mjs', report: 'result.json', args: [] },
-        { name: 'addon', priority: unitLayer('addon'), script: 'test/addon/verify-units.mjs', report: 'result.json', args: [] },
-        { name: 'native-host', slots: 1, script: 'test/support/unit/verify-native-host.mjs', report: 'timings.json', args: ['--suite', 'audited-units'] },
+        { name: 'ctest', slots: compilerSlots, script: 'test/support/unit/verify-unit-ctest.mjs', args: [] },
+        { name: 'addon', priority: unitLayer('addon'), script: 'test/addon/verify-units.mjs', args: [] },
+        { name: 'native-host', slots: 1, script: 'test/support/unit/verify-native-host.mjs', args: ['--suite', 'audited-units'] },
         { primary: 'native-host', priority: unitLayer('mvdm-host'), name: 'cpu-worker-' + otherCpu, script: 'test/support/unit/verify-native-host.mjs',
-            report: 'timings.json', args: ['--suite', 'cpu-units'], cpuProfile: otherCpu }
+            args: ['--suite', 'cpu-units'], cpuProfile: otherCpu }
     ];
     const lanes = allLanes.filter(lane => {
         if (lane.group) return scope === 'all';
@@ -78,7 +86,7 @@ async function runUnitCheckpoint(OutputRoot, reserve, write, limit) {
             passed: false, elapsedMs: Math.round(performance.now() - start)
         };
         if (!final && (!sourcePaths || !stage.some(lane => lane.status === 'failed'))) {
-            writeJson(receipt, progress);
+            if (stage.some(lane => lane.status === 'failed')) writeJson(receipt, progress);
             return;
         }
         for (const row of addonImages.values()) row.units.length = 0;
@@ -108,7 +116,7 @@ async function runUnitCheckpoint(OutputRoot, reserve, write, limit) {
             buildMs: sum(stage, lane => lane.buildMs ?? 0),
             executionMs: sum(stage, lane => lane.executionMs ?? 0) + (matrix?.elapsedMs ?? 0)
         };
-        writeJson(receipt, checkpoint);
+        if (!checkpoint.passed || persist) writeJson(receipt, checkpoint);
         return checkpoint;
     }
 
@@ -125,26 +133,26 @@ async function runUnitCheckpoint(OutputRoot, reserve, write, limit) {
                 status.reason = 'No profile-dependent images in this layer';
                 return;
             }
-            writeJson(root + '.json', plan);
-            args.push('--cpu-plan', root + '.json');
         }
         status.slots = lane.slots ?? 1;
         status.startMs = Math.round(performance.now() - start);
         status.status = 'running';
-        save();
+        let pid;
+        const capture = {};
         try {
-            const capture = {};
             const processResult = await runOwned(executable, args, {
                 capture, timeout: 600000,
                 env: {...process.env, ...runner?.env, CMAKE_BUILD_PARALLEL_LEVEL: String(status.slots),
+                    NTVDM_TEST_MEDIA: ['native-host','addon'].includes(lane.name) ? process.env.NTVDM_TEST_MEDIA : undefined,
+                    NTVDM_UNIT_REPORT: 'stdout', NTVDM_CPU_PLAN: lane.primary ? JSON.stringify(plan) : undefined,
                     NTVDM_UNIT_CPU_PROFILE: lane.cpuProfile ?? cpuProfile},
-                onMessage, onSpawn: pid => writeJson(root + '.owner.json', {pid, executable, args, cwd: repo})
+                onMessage, onSpawn: id => { pid = id; }
             });
             if (processResult.exit !== 0) {
                 process.stderr.write(capture.stdout + capture.stderr);
                 assert.fail('Unit checkpoint lane failed: ' + lane.name + ' exit=' + processResult.exit);
             }
-            const report = JSON.parse(fs.readFileSync(path.join(root, lane.report), 'utf8'));
+            const report = JSON.parse(capture.stdout.trimEnd().split('\n').at(-1));
             const architectures = lane.group ? ['host'] : ['x86', 'x64'];
             assert((report.cases.length || lane.primary && report.shared.length) && report.cases.every(item => item.passed && item.component && includesOwner(item.component) &&
                 architectures.includes(item.architecture) && Number.isFinite(item.elapsedMs)),
@@ -202,6 +210,7 @@ async function runUnitCheckpoint(OutputRoot, reserve, write, limit) {
         } catch (error) {
             status.status = 'failed';
             status.error = error.message;
+            writeJson(root + '.failure.json', { pid, executable, args, cwd: repo, plan, ...capture });
             throw error;
         } finally {
             status.elapsedMs = Math.round(performance.now() - start) - status.startMs;
@@ -242,12 +251,9 @@ async function runUnitCheckpoint(OutputRoot, reserve, write, limit) {
         preparationMs += Math.round(performance.now() - begin);
     }, Number.MAX_SAFE_INTEGER));
 
-    // CTest owns root configuration. Once built, its tests read independent
-    // images. The alternate CPU uses only its own x86 worker build directory.
-    const built = Promise.withResolvers();
     const selected = Promise.withResolvers();
     const drained = Promise.withResolvers();
-    // The builder keeps one slot. Reuse additional slots only after an
+    // Native Host keeps one slot. Reuse additional slots only after an
     // earlier group has drained and hold them through child cleanup.
     async function grant(name, message) {
         await reserve('native-grant-' + name, 1, async () => {
@@ -259,14 +265,10 @@ async function runUnitCheckpoint(OutputRoot, reserve, write, limit) {
             await drained.promise;
         }, Number.MAX_SAFE_INTEGER);
     }
-    // Only real prerequisites block admission. CTest publishes its build
-    // milestone before running tests. The primary publishes its CPU selection
-    // as soon as it can dispatch the alternate image.
-    add(ctest.name, [compiler], runner => schedule(ctest, runner, built.resolve));
-    jobs.push({ id: 'built', tier: 'L0', milestone: {from: ctest.name, ready: built.promise} });
+    add(ctest.name, [compiler], runner => schedule(ctest, runner));
     if (matrix) add('library-matrix', [ctest.name], () =>
         reserve('library-matrix', 1, async () => {
-            const prefix = path.join(out, 'ctest', 'library-matrix');
+            const prefix = path.join(out, 'library-matrix');
             const capture = {};
             matrix.startMs = Math.round(performance.now() - start);
             const result = await runOwned(process.execPath, [
@@ -274,15 +276,14 @@ async function runUnitCheckpoint(OutputRoot, reserve, write, limit) {
                 '--x86', path.join(repo, unitProductRoot('x86'), 'shared-tests'),
                 '--x64', path.join(repo, unitProductRoot('x64'), 'shared-tests'),
                 '--log-root', prefix, '--skip-unit-direct', '1'
-            ], { capture, timeout: 900000 });
+            ], { capture, timeout: 900000, env: {...process.env, NTVDM_UNIT_REPORT: 'stdout'} });
             if (result.exit !== 0) process.stderr.write(capture.stdout + capture.stderr);
             matrix.elapsedMs = Math.round(performance.now() - start) - matrix.startMs;
             matrix.exit = result.exit;
             log(JSON.stringify({matrix}));
             assert.equal(result.exit, 0, 'library-matrix');
         }));
-    add(host.name, [compiler, 'built'], async (runner, signal) => {
-        assert.equal(signal, 'built', 'CTest build did not complete');
+    add(host.name, [compiler], async runner => {
         try {
             await schedule(host, runner, (rows, child) => selected.resolve({rows, child, runner}));
         } finally {
@@ -321,7 +322,7 @@ async function runUnitCheckpoint(OutputRoot, reserve, write, limit) {
     }
     log('Shared CTest source checks', shared.length - aliases.length);
     log('Shared CPU cases', aliases.length);
-    const {uncoveredAddons, componentCoverage} = save(true);
+    const {uncoveredAddons, componentCoverage, elapsedMs} = save(true);
     assert(!uncoveredAddons.length, 'Released addon images without a default unit witness: ' + uncoveredAddons.join(', '));
     assert(!componentCoverage.unknown.length, 'Unit executions named unknown component owners: ' + componentCoverage.unknown.join(', '));
     assert(!componentCoverage.uncovered.length, 'Production components without a default unit witness: ' + componentCoverage.uncovered.join(', '));
@@ -331,16 +332,11 @@ async function runUnitCheckpoint(OutputRoot, reserve, write, limit) {
         assert(item.fault && item.input, 'Missing assertion or input: ' + unitIdentities([item])[0]);
         if (item.reused) assert.match(item.proofKey, /^[a-f0-9]{64}$/);
     }
-    if (scope === 'all') {
-        // Keep the latest crosswalk after standalone cleanup. Never read it
-        // as authority to skip an execution.
-        const file = checkedPath(path.join(current, 'unit-coverage.json'));
-        writeJson(file, {selection, cases, shared});
-    }
     const byKind = Map.groupBy(outsideSelection, row => row.kind);
     log('Outside unit execution', Object.fromEntries([...byKind].map(([kind, rows]) => [kind, rows.length])));
     const reused = cases.filter(item => item.reused).length;
     log('PASS audited unit checkpoint: ' + cases.length + ' selected, ' +
         (cases.length - reused) + ' executed, ' + reused + ' reused; ' +
-        outsideSelection.length + ' cases outside this selection are recorded in checkpoint.json');
+        outsideSelection.length + ' cases outside this selection');
+    return { elapsedMs, queueReadyMs, selected: cases.length, reused, selection };
 }

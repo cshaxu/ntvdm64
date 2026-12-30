@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import {setTimeout as delay} from 'node:timers/promises';
-import {runOwned} from '../../support/fixture-process.mjs';
+import { repo, runOwned } from '../../support/fixture-process.mjs';
 import {prepareEarlyMedia} from './media.mjs';
 
 function dialogue(version,win) {
@@ -49,11 +49,13 @@ export async function runScript(bin,observer,report,cwd,signal,{setup,answer}) {
         'for /f "usebackq tokens=1,2 delims==" %%A in ("'+report+'%TAG%") do if "%%A"=="exit" set /a RESULT=%%B >nul',
         'exit /b %RESULT%',''
     ].join('\r\n'),{flag:'wx'});
+    const capture={};
     try {
-        return await runOwned(process.env.ComSpec,['/d','/c',setup?'PATCH\\SETUP.CMD':'PATCH\\WIN.CMD'],{
-            cwd,stdin,stdout:report+'.out',stderr:report+'.err',signal,timeout:setup?120000:135000,
+        const result=await runOwned(process.env.ComSpec,['/d','/c',setup?'PATCH\\SETUP.CMD':'PATCH\\WIN.CMD'],{
+            cwd,stdin,capture,signal,timeout:setup?120000:135000,
             env:{...process.env,RUN16:wrapper}
         });
+        return {...result,...capture};
     } finally {
         fs.unlinkSync(wrapper);
     }
@@ -62,7 +64,7 @@ export async function runScript(bin,observer,report,cwd,signal,{setup,answer}) {
 export async function installEarlyWindows(version,stage,bin,observer,logs,win) {
     const media=path.join(stage,'EWIN'+version);
     const restore=prepareEarlyMedia(version,media);
-    const snapshot=path.join(path.dirname(observer),'mouse-tools/console-snapshot.exe');
+    const snapshot=path.join(repo, 'assets/test/host/console-live-snapshot.exe');
     const report=path.join(logs,'setup');
     const stop=new AbortController();
     let done=false;
@@ -82,13 +84,14 @@ export async function installEarlyWindows(version,stage,bin,observer,logs,win) {
         assert(pid,'Setup launcher did not start');
         const actions=report+'.actions';
         let launches=0;
+        const capture={};
         const driver=await runOwned(snapshot,[pid,actions,'setup-dialog',...dialogue(version,win).flat()],{
-            stdout:report+'.driver',timeout:90000,onSpawn:()=>launches++
+            capture,timeout:90000,onSpawn:()=>launches++
         });
-        assert.equal(driver.exit,0);
+        assert.equal(driver.exit,0,capture.stdout+capture.stderr);
         if(version==='203') assert.match(fs.readFileSync(actions,'latin1'),
             /No Change\s+IBM \(or 100% compatible\) VGA \(Video Graphics Array\)\s+US keyboard\s+Microsoft Mouse \(Bus or Serial\)/);
-        verifyInstall(report,version,win,(await task).exit);
+        verifyInstall(report,version,win,await task);
         restore();
         fs.rmSync(media,{recursive:true});
         return launches;
@@ -98,15 +101,15 @@ export async function installEarlyWindows(version,stage,bin,observer,logs,win) {
     }
 }
 
-function verifyInstall(report,version,win,exit) {
+function verifyInstall(report,version,win,{exit,stdout,stderr}) {
     // Interactive 1.01 returns 1 on its final Type WIN screen. Require that exact screen.
     const early=version==='101', expected=early?1:0;
     const read=suffix=>fs.readFileSync(report+suffix,'latin1');
     assert.match(read('.install.console.txt'),early ? /Microsoft Windows is set up to operate on your computer[\s\S]*You are now in the Windows directory[\s\S]*Type WIN/i
         : /Windows is now installed and can be started by typing WIN/i);
     assert.match(read('.install'),new RegExp('^exit=0x0000000'+expected+'\\r?$','m'));
-    assert.equal(exit,expected);
-    assert(read('.out').includes('Installed PATCH profile is ready: '+path.join(win,'PATCH','WIN.CMD')));
+    assert.equal(exit,expected,stdout+stderr);
+    assert(stdout.includes('Installed PATCH profile is ready: '+path.join(win,'PATCH','WIN.CMD')));
     assert.match(read('.setver'),/^exit=0x00000000\r?$/m);
     assert.match(read('.setver.console.txt'),/Version table successfully updated/i);
     const kernel=early?'WIN100':'WIN200';

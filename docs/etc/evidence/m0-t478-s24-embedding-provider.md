@@ -63,7 +63,7 @@ and mock parent exports. The pre-fix object fails that assertion; the corrected
 object passes populated close, shutdown, stale rejection and non-reuse.
 Mock parent exports are explicit; this is not a guest execution claim.
 
-The [independent Win16 witness](../../../test/integration/wow_embedding_guest.asm)
+The [independent Win16 witness](../../../src/addon/test/win16/wow_embedding_guest.asm)
 and isolated runner (`ed8cc08592:test/integration/verify-wow-guest-api.mjs`)
 wait beyond the original two-second freshness window and call genuine KERNEL
 GetProfileString for all embedding keys. The previous S23 package reaches

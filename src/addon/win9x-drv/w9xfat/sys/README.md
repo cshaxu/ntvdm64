@@ -14,7 +14,7 @@ back to a real host disk. Duplicate installation is rejected.
 
 Both products publish only to `assets/release`, with separate component IDs
 and source/tool receipts in `addon-manifest.json`. They are excluded from
-`O:\WINNT` and `assets/winnt.zip`. The win95-setup tools copy the pair to the
+`O:\WINNT` and `assets/WINNT.zip`. The win95-setup tools copy the pair to the
 selected installation PATCH directory and load W9XFAT.SYS in both phases.
 Existing installed FATADD pairs are not edited by this source reorganization.
 

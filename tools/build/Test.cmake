@@ -1,5 +1,6 @@
 cmake_minimum_required(VERSION 4.4.1)
 unset(ENV{NTVDM_ENTRY_CLOCK})
+unset(ENV{NTVDM_BUILD_TEST_INPUTS})
 if(RUN STREQUAL "" AND "$ENV{NTVDM_DELIVERY_TEST_ROOT}" STREQUAL "" AND NOT LEVEL STREQUAL "targeted")
   set(RUN standalone)
   set(test_release TRUE)
@@ -52,7 +53,14 @@ include("tools/build/DeliveryRoot.cmake")
 # Test batches share one budget even when their output slots differ.
 lock_slot(integration-suite)
 function(run_suite)
-  execute_process(COMMAND node ${ARGV} RESULT_VARIABLE status)
+  if((LEVEL STREQUAL "small" OR test_release) AND NOT "$ENV{NTVDM_DELIVERY_TEST_ROOT}" STREQUAL out)
+    execute_process(COMMAND node ${ARGV} RESULT_VARIABLE status OUTPUT_VARIABLE console ECHO_OUTPUT_VARIABLE)
+    if(console MATCHES "(unit|tier)-summary ([^\r\n]+)")
+      set(unit_summary "${CMAKE_MATCH_2}")
+    endif()
+  else()
+    execute_process(COMMAND node ${ARGV} RESULT_VARIABLE status)
+  endif()
   set(inventory_args "")
   if((LEVEL STREQUAL "small" OR status STREQUAL "0")
      AND NOT _test_checkout AND NOT "$ENV{NTVDM_DELIVERY_TEST_ROOT}" STREQUAL out)
@@ -69,7 +77,7 @@ function(run_suite)
     if(tier MATCHES "^L[0-5](,L[0-5])*$" OR NOT LEVEL STREQUAL "targeted")
       set(budget_start "${ENTRY_CLOCK}")
     endif()
-    execute_process(COMMAND node tools/audit/DeliveryEvidence.mjs standalone "${out}" "${RUN}" "${LEVEL}" "${status}" "${inventory_args}" "${budget_start}"
+    execute_process(COMMAND node tools/audit/DeliveryEvidence.mjs standalone "${out}" "${RUN}" "${LEVEL}" "${status}" "${inventory_args}" "${budget_start}" "${unit_summary}"
       COMMAND_ERROR_IS_FATAL ANY)
   endif()
   if(NOT status STREQUAL "0")
@@ -98,19 +106,20 @@ set(obs "${cache}/fixtures-x64")
 if(test_release)
   include("${CMAKE_CURRENT_LIST_DIR}/DeliveryPackage.cmake")
   stage_release_test()
-  set(bin "${out}/cache")
+  set(bin assets/release)
   set(native_args --native-hook64 "${bin}/nthook64.dll" --native-worker "${bin}/ntvwm.exe"
     --native-frontend "${bin}/ntcon.exe" --native-monitor "${bin}/ntmon.exe"
     --native-launcher "${bin}/run16.exe" --native-service "${bin}/ntsrv.exe")
 elseif(NOT EXISTS "${out}/published.txt" OR EXISTS "${out}/failed.txt")
   message(FATAL_ERROR "Publish the matching delivery first")
 else()
+  set(bin "${out}/cache")
   set(native_args --native-hook64 "${x64}/hook/nthook64.dll" --native-worker "${x64}/worker/ntvwm.exe"
   --native-frontend "${x64}/frontend/ntcon.exe" --native-monitor "${x64}/monitor/ntmon.exe"
   --native-launcher "${x64}/launcher/run16.exe" --native-service "${x64}/service/ntsrv.exe")
 endif()
 run_suite(tools/audit/Invoke-ProductVerification.mjs --suite Full --prepare-delivery 1 ${selection}
-  --runtime-root "${out}/package" --build-cache "${out}/cache" --log-root "${out}/Full"
-  --observer "${obs}/console-startup-observer.exe" --window-observer "${obs}/worker-window-snapshot.exe"
+  --runtime-root "${out}/package" --build-cache "${bin}" --log-root "${out}/Full"
+  --observer "${obs}/console-startup-observer.exe"
   --terminal-observer "${obs}/terminal-observer.exe" --monitor-rpc "${x64}/monitor/monitor-rpc-test.exe"
   ${native_args})

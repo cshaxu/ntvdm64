@@ -24,7 +24,7 @@ pe/ds_decompress.c at b6e30d4b5a396dcd453b6c8e6733fd5b5cbce59e.
 [License](LICENSE.txt) is retained. No external download or runtime is required.
 
 Build with tools/build-addon.cmd winlogo. Publish through publish-addons;
-output is assets/release/winlogo.exe, not a host component or winnt.zip member.
+output is assets/release/winlogo.exe, not a host component or WINNT.zip member.
 Setup uses only artwork embedded in WINBOOT.SYS. The image is optional.
 
 The historical Win95 fixture now delegates decoding to this tool; it retains

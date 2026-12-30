@@ -12,13 +12,13 @@ export async function withMineObserver(observer, stage, binary, report, options,
     let pid;
     let finished = false;
     const completion = runOwned(observer, args, {
-        cwd: stage, env, stdout: report + '.stdout', stderr: report + '.stderr', timeout: timeout + 10000,
+        cwd: stage, env, timeout: timeout + 10000,
         signal: controller.signal, onSpawn: child => { pid = child; onSpawn?.(pid, args); }
     }).then(receipt => ({ receipt }), error => ({ error })).finally(() => { finished = true; });
     async function launcherExited() {
         const { receipt, error } = await completion;
         if (error) throw error;
-        assert.equal(receipt.exit, 0, 'Game launcher observer failed');
+        assert.equal(receipt.exit, 0, 'Game launcher observer failed ' + receipt.stderr);
         const record = fs.readFileSync(report, 'utf8');
         assert.match(record, /^result=exited\r?$/m, 'Game actions did not lead to a real launcher exit');
         assert.match(record, /^exit=0x00000000\r?$/mi, 'Game launcher returned a failure');
@@ -28,10 +28,9 @@ export async function withMineObserver(observer, stage, binary, report, options,
         const deadline = Date.now() + 12000;
         let worker;
         do {
-            const capture = {};
-            const query = await runOwned(observer, ['--package-users', stage], {capture, timeout: 10000});
-            assert.equal(query.exit, 0, 'Package user observation failed');
-            const rows = capture.stdout.split(/\r?\n/).map(line => line.split('\t'))
+            const query = await runOwned(observer, ['--package-users', stage], {timeout: 10000});
+            assert.equal(query.exit, 0, 'Package user observation failed ' + query.stderr);
+            const rows = query.stdout.split(/\r?\n/).map(line => line.split('\t'))
                 .filter(([, current]) => current?.toLowerCase() === image);
             assert(rows.length <= 1, 'Expected one staged WinMine worker');
             if (pid && rows.length) {

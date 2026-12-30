@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { runOwned } from '../../support/fixture-process.mjs';
+import { repo, runOwned } from '../../support/fixture-process.mjs';
 import { execFileSync } from '../../support/integration-process.mjs';
 import { withObserverController } from '../observation/test-input-event.mjs';
 import { windowRecords, withWindowInput } from '../observation/window-input.mjs';
@@ -30,7 +30,7 @@ function keyboard(input) {
 export async function observeWin3({observer,frontendPid,getDesktop,done,phase,logs,action,exercise}) {
     const bin = path.dirname(observer);
     const name = leaf => path.join(logs,leaf);
-    const consoleTool = path.join(bin,'console-live-snapshot.exe');
+    const consoleTool = path.join(repo, 'assets/test/host/console-live-snapshot.exe');
     const text = name(phase+'.txt.screen');
     const surface = name(phase+'.frame.bmp');
     let pid;
@@ -69,32 +69,33 @@ export async function observeWin3({observer,frontendPid,getDesktop,done,phase,lo
                 const tools = path.join(bin, 'mouse-tools');
                 for (const down of [1, 0]) {
                     const record = name('select-' + down + '.txt');
+                    const capture = {};
                     const key = await runOwned(path.join(tools, 'probe.exe'), [pid, desktop,
                         path.join(tools, 'mouse-hook.dll'), '--console-key', 23, 73, down, 3, record].map(String),
-                        { stdout: record + '.out', timeout: 10000 });
-                    assert.equal(key.exit, 0);
+                        { capture, timeout: 10000 });
+                    assert.equal(key.exit, 0, capture.stdout + capture.stderr);
                 }
                 const frame = name('windowed-prompt.txt');
                 await until('windowed DOS screen', async () => await readFrame(frame) === 0 &&
                     matches(fs.readFileSync(frame, 'latin1')));
             }
-            async function shot(label) {
-                const dest=name(label+'.bmp');
-                assert.equal(path.dirname(dest),logs);
+            async function shot() {
                 await capture('S','done');
                 if(!fs.existsSync(surface)) return Buffer.alloc(0);
-                fs.renameSync(surface,dest);
-                return fs.readFileSync(dest);
+                const pixels=fs.readFileSync(surface);
+                fs.unlinkSync(surface);
+                return pixels;
             }
             try {
                 await action({until,send,command,screen:consoleOp,shot,input,selectWindow,...keyboard(input)});
                 if(exercise) await exercise(pid,input,async label=>{
-                    assert((await shot(label)).length,label);
-                    return name(label+'.bmp');
+                    const pixels=await shot();
+                    assert(pixels.length,label);
+                    return pixels;
                 },readFrame);
             } catch(error) {
                 if(!done()) {
-                    try { await shot('failure'); consoleOp('viewport'); } catch {}
+                    try { fs.writeFileSync(name('failure.bmp'),await shot()); consoleOp('viewport'); } catch {}
                 }
                 throw error;
             }

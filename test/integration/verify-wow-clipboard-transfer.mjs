@@ -24,13 +24,13 @@ const dib = switches.has('clipboarddib');
 const { PackageRoot, Observer, BuildRoot, FrozenInputsRoot } =
     fixtureOptions(['PackageRoot', 'Observer', 'BuildRoot'], ['FrozenInputsRoot', 'CompilerDriver', 'Nasm'], args);
 assert(!(callbackReturn && ownerExit), 'Select one Clipboard lifetime witness');
-assert(!(FrozenInputsRoot && ownerExit), 'Task-exit witness requires its freshly assembled inputs');
+assert(!(FrozenInputsRoot && ownerExit), 'Task-exit witness requires its catalog inputs');
 
 const out = freshEvidence('BuildRoot', ['--build-root', path.resolve(repo, BuildRoot)]);
 const at = name => path.join(out, name);
 const observer = fs.realpathSync(Observer);
 const packageRoot = fs.realpathSync(PackageRoot);
-const assembly = path.join(repo, 'test/integration/observation/win16_clipboard_probe.asm');
+const assembly = path.join(repo, 'src/addon/test/win16/win16_clipboard_probe.asm');
 const bridge = path.join(repo, 'test/integration/observation/wow_clipboard_native_bridge.c');
 const probe = at('CLIPPRB.EXE');
 const peer = at('GENHOST.DLL');
@@ -83,9 +83,7 @@ async function prepareInputs() {
     writeJson(at('producer.json'), built);
     assert.equal(built.exit, 0, 'Clipboard fixture build failed');
     const cache = path.join(repo, 'build/.ninja/fixtures-x86/guest-probes/clipboard');
-    const variant = path.join(cache, kind + '-' + Number(dib));
-    copy(path.join(variant, 'CLIPPRB.EXE'), probe);
-    copy(path.join(variant, 'clipprobe.lst'), at('clipprobe.lst'));
+    copy(path.join(repo, 'assets/test/win16', 'CLIP-' + kind.toUpperCase() + (dib ? '-DIB' : '') + '.EXE'), probe);
     copy(path.join(cache, 'native-' + Number(dib), 'GENHOST.DLL'), peer);
     if (ownerExit) copy(path.join(cache, 'CLIPRET.EXE'), retirement);
 }

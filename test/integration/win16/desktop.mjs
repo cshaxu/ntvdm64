@@ -1,8 +1,10 @@
+import { win16Image } from './images.mjs';
 import { recoverDesktop } from './recovery.mjs';
 import { writeDocument } from './write.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { copyTestMedia } from '../../support/test-media.mjs';
 import { freshEvidence, repo, runOwned } from '../../support/fixture-process.mjs';
 import { privateDesktop } from '../../support/integration-process.mjs';
 import { withMineObserver } from '../observation/wow-mine-session.mjs';
@@ -15,9 +17,9 @@ export async function runDesktop(lease, PackageRoot, observer, WindowObserver, m
     const root = freshEvidence('OutputRoot', ['--output-root', OutputRoot]);
     const out = file => path.join(root, file);
     const read = file => fs.readFileSync(out(file), 'utf8');
-    const tool = name => path.join(repo, 'build/.ninja/fixtures-x86', name);
+    const tool = name => path.join(repo, name === 'wow-multi-dialog.exe' ? 'assets/test/host' : 'build/.ninja/fixtures-x86', name);
     const sibling = 'CDLPROBE.EXE';
-    fs.copyFileSync(tool('guest-probes/mine/dialog-1.exe'), out(sibling), fs.constants.COPYFILE_EXCL);
+    fs.copyFileSync(win16Image('DIALOG-1.EXE'), out(sibling), fs.constants.COPYFILE_EXCL);
 
     function checkRetirement(file, worker) {
         const bytes = fs.readFileSync(file);
@@ -43,6 +45,7 @@ export async function runDesktop(lease, PackageRoot, observer, WindowObserver, m
     // One survivor plus the two clients affected by service loss. Exercise
     // the survivor during that loss, then prove the same board still works.
     await lease(releaseSlot => withPhysicalRuntimeStage(PackageRoot, observer, async (cwd, bin) => {
+            copyTestMedia('WIN31', cwd, ['WINMINE.EXE', 'SOL.EXE', 'WRITE.EXE']);
             const env = { ...process.env, ...privateDesktop, TEMP: cwd, TMP: cwd,
                 PATH: bin + ';' + path.join(process.env.SystemRoot, 'System32'), MVDM_WOW_WINDOW_TRACE_PATH: out('lifetime.txt') };
             const target = path.join(cwd, 'WINMINE.EXE');
@@ -50,8 +53,8 @@ export async function runDesktop(lease, PackageRoot, observer, WindowObserver, m
                 const pid = String(session.worker), desktop = session.desktop, id = String(instance);
                 async function probe(name, exe, args) {
                     const start = performance.now();
-                    const result = await runOwned(exe, args, {cwd, env, stdout: out(name), timeout: 60000});
-                    const body = read(name);
+                    const result = await runOwned(exe, args, {cwd, env, timeout: 60000});
+                    const body = result.stdout + result.stderr;
                     assert.equal(result.exit, 0, name + ' failed: ' + body.trim().replace(/\s+/g, ' ').slice(-410));
                     const owner = body.match(/^(?:Solitaire ready pid|WRITE worker)=(\d+)/m)?.[1] ?? pid;
                     console.log(name, 'worker', owner, 'ms', Math.round(performance.now() - start));

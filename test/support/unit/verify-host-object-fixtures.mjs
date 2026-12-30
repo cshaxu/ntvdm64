@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { scratchDirectory, shortScratch, buildFixture, fixtureOptions, freshEvidence, hashBytes, hashFile, repo, runOwned, writeJson } from '../fixture-process.mjs';
 import { copyVerifiedGuestArchiveMembers } from '../guest-archive.mjs';
 import { CoffObject } from '../ccpu-link-image.mjs';
-import { buildUnitGroups, verifyCpuCompileProfile } from './unit-targets.mjs';
+import { buildTestInputs, buildUnitGroups, verifyCpuCompileProfile } from './unit-targets.mjs';
 import { unitCpuProfile, unitProductRoot } from '../build-targets.mjs';
 import { assertWowMessageWitness, wowMessageSources } from '../wow-message-witness.mjs';
 
@@ -1039,8 +1039,8 @@ const profiles = {
     'softpc-wow-boot-environment-fixture': {
         unitComponent: 'compat', arches: ['x86', 'x64'],
         cases: [one('softpc-wow-boot-environment-fixture', ['WOW-BOOT-ENVIRONMENT-PASS'], {
-            source: 'test/compat/guest-fs/softpc_wow_boot_environment_fixture.c', copy: true,
-            args: out => [path.dirname(out)]
+            source: 'test/compat/guest-fs/softpc_wow_boot_environment_fixture.c',
+            args: (_, image) => [path.dirname(path.dirname(image))]
         })],
         after: ['src/compat/guest-fs/guest_environment.c', 'src/compat/guest-fs/roots.c']
     },
@@ -1087,10 +1087,10 @@ const profiles = {
                 source: 'test/compat/console/keyboard_origin_test.c'
             }),
             one('ntioapi-completion-test', [/ntioapi completion: \d+ checks, 0 failures/], {
-                source: 'test/compat/xp-abi/ntioapi_completion_test.c', copy: true, args: out => [path.dirname(out)]
+                source: 'test/compat/xp-abi/ntioapi_completion_test.c', workspace: true, args: out => [out]
             }),
             one('common-system-root-test', ['COMMON-SYSTEM-ROOT-PASS'], {
-                source: 'test/compat/guest-fs/system_root_test.c', copy: true, args: out => [path.dirname(out)]
+                source: 'test/compat/guest-fs/system_root_test.c', args: (_, image) => [path.dirname(path.dirname(image))]
             }),
             one('v7-pointer-test', ['PASS V7 AND/XOR'], {
                 source: 'test/compat/console/v7_pointer_test.c'
@@ -1111,7 +1111,7 @@ const profiles = {
         cases: [one('lib-win32-test-process-image-application-search', ['APPLICATION-SEARCH-PASS'], {
             name: 'application-search-test',
             source: 'test/lib-win32/process-image/application_search_test.c',
-            args: out => [path.join(out, 'search-fixture')]
+            workspace: true, args: out => [path.join(out, 'search-fixture')]
         })],
         after: ['src/lib-win32/process-image/application_search.c', 'src/lib-win32/process-image/application.c']
     },
@@ -1162,7 +1162,7 @@ const profiles = {
             args: out => {
                 copyVerifiedGuestArchiveMembers(out, [
                     ['WINNT/SYSTEM32/MEM.EXE', 'MEM.EXE'],
-                    ['WINNT/WRITE.EXE', 'system32/WRITE.EXE'],
+                    ['WIN31/WRITE.EXE', 'system32/WRITE.EXE'],
                     ['WINNT/SYSTEM32/KRNL386.EXE', 'system32/KRNL386.exe']
                 ]);
                 return [];
@@ -1183,13 +1183,13 @@ const profiles = {
                 return copyVerifiedGuestArchiveMembers(out, [
                     ['WINNT/SYSTEM32/MEM.EXE', 'MEM.EXE'],
                     ['WINNT/SYSTEM32/COMMAND.COM', 'COMMAND.COM'],
-                    ['WINNT/EDIT.COM', 'EDIT.COM'],
-                    ['WINNT/WRITE.EXE', 'WRITE.EXE']
+                    ['DOS/EDIT.COM', 'EDIT.COM'],
+                    ['WIN31/WRITE.EXE', 'WRITE.EXE']
                 ], classifierMembers).map(item => item.path);
             }
         })],
         after: ['src/nthook-dll/hook_classification.c',
-            'assets/winnt.zip', 'assets/winnt-guest-manifest.json']
+            'assets/WINNT.zip', 'assets/DOS.zip', 'assets/WIN31.zip', 'tools/build/guest-media.json']
     },
     'keyboard-contracts': {
         unitComponent: 'mvdm-host', cases: [
@@ -1278,16 +1278,7 @@ async function runSuite({name, profile, arch, separate, frozen, group}, root, Wo
     const out = separate ? timings.unit ? root + '-' + arch : path.join(root, arch) : root;
     const shared = new Set(timings.shared?.filter(row => row.suite === name).map(row => row.case));
     const artifacts = new Set([...(profile.artifacts ?? []), ...profile.cases.flatMap(item => item.artifacts ?? [])]);
-    if (timings.unit) {
-        // Fully aliased CPU suites still check their inputs but never need a cwd.
-        if (group) {
-            if (!group.identities) {
-                fs.mkdirSync(out, {recursive: true});
-                group.identities = new Map();
-            }
-        } else if (artifacts.size || profile.cases.some(item => item.copy || !shared.has(item.name ?? item.image)))
-            fs.mkdirSync(out, {recursive: true});
-    } else if (out !== root) fs.mkdirSync(out);
+    if (!timings.unit && out !== root) fs.mkdirSync(out);
     const product = productGraph(profile, arch);
     const cache = (profile.prebuilt || profile.workerBuild) && WorkerBuild ? fs.realpathSync(WorkerBuild)
         : product ? unitProductRoot(arch) + '/' + product : 'build/.ninja/fixtures-' + arch;
@@ -1298,7 +1289,9 @@ async function runSuite({name, profile, arch, separate, frozen, group}, root, Wo
         timings.builds.push({ architecture: arch, targets: [name], elapsedMs: duration(begin), ...build });
         assert.equal(build.exit, 0, 'Build failed: ' + name + '/' + arch);
     }
-    for (const artifact of artifacts) fs.copyFileSync(path.resolve(repo, cache, artifact), path.join(out, artifact));
+    // Generated headers and source fragments are inputs to hash, not runtime dependencies.
+    if (!timings.unit) for (const artifact of artifacts)
+        fs.copyFileSync(path.resolve(repo, cache, artifact), path.join(out, artifact));
     const inputs = [...(profile.after ?? []), ...Array.from(artifacts, file => path.resolve(repo, cache, file))];
     if (profile.binding && arch === 'x86') inputs.push(cache + '/obj/compat/' + profile.binding + '.obj');
     if (name === 'command-redirection') inputs.push(path.resolve(repo, cache, 'obj/command/cmdredir.obj'));
@@ -1337,8 +1330,8 @@ async function runSuite({name, profile, arch, separate, frozen, group}, root, Wo
             fs.copyFileSync(origin, image);
         }
         if (item.map || item.copyMap) {
-            if (item.copy) fs.copyFileSync(origin + '.map', image + '.map');
-            const map = fs.readFileSync(image + '.map', 'utf8');
+            if (item.copy && !timings.unit) fs.copyFileSync(origin + '.map', image + '.map');
+            const map = fs.readFileSync(origin + '.map', 'utf8');
             for (const owner of item.map ?? []) assert.match(map, owner, 'Link owner missing: ' + item.image);
         }
         const label = item.name ?? item.image;
@@ -1347,14 +1340,19 @@ async function runSuite({name, profile, arch, separate, frozen, group}, root, Wo
         const stdout = capture ? undefined : path.join(out, label + '.stdout.txt');
         const stderr = capture ? undefined : path.join(out, label + '.stderr.txt');
         // BaseCheckVDM accepts a DOS cwd of at most 64 bytes. Keep logs in out.
-        const cwd = item.shortCwd ? scratchDirectory('bc', shortScratch) : out;
+        const workspace = !timings.unit || item.workspace || item.copy || item.localTemp;
+        if (timings.unit && workspace && !item.copy && !fs.existsSync(out)) fs.mkdirSync(out, {recursive: true});
+        const cwd = item.shortCwd ? scratchDirectory('bc', shortScratch) : workspace ? out : timings.cwd;
         let result, args;
         const begin = performance.now();
         try {
             const work = item.subdirectory ? path.join(cwd, item.subdirectory) : cwd;
             if (item.subdirectory) fs.mkdirSync(work, { recursive: true });
-            args = item.args?.(work) ?? [];
+            args = item.args?.(work, image) ?? [];
+            const pending = timings.pending;
+            if (pending) Object.assign(pending, {name, arch, image, args, work, capture, frozen, after});
             result = await runOwned(image, args, { cwd: work, stdout, stderr, capture,
+                onSpawn: pending && (pid => { pending.pid = pid; }),
                 timeout: item.timeout ?? profile.timeout ?? 10000,
                 env: item.localTemp ? {...env, TEMP: out, TMP: out} : env });
         } finally {
@@ -1362,7 +1360,7 @@ async function runSuite({name, profile, arch, separate, frozen, group}, root, Wo
         }
         const timing = { suite: name, case: label, architecture: arch, component: component(profile, item),
             ...contract(item, args),
-            elapsedMs: duration(begin), exit: result.exit, expectedExit: item.exit ?? 0, passed: false };
+            pid: result.pid, elapsedMs: duration(begin), exit: result.exit, expectedExit: item.exit ?? 0, passed: false };
         timings.cases.push(timing);
         const output = capture?.stdout ?? fs.readFileSync(stdout, 'utf8');
         const error = capture?.stderr ?? fs.readFileSync(stderr, 'utf8');
@@ -1400,7 +1398,7 @@ async function runSuite({name, profile, arch, separate, frozen, group}, root, Wo
     return row;
 }
 
-export function prepareHost({ Suite, OutputRoot, Architecture, BuildRoot, WorkerBuild, plan }) {
+export function prepareHost({ Suite, OutputRoot, Architecture, BuildRoot, WorkerBuild, plan, memory = false }) {
     const requested = [...new Set(Suite.split(',').map(name =>
         name === 'redirector-capacity' ? 'redirector-guest-copy' : name))];
     const integration = Suite === 'L1' || Suite === 'L2';
@@ -1468,7 +1466,8 @@ export function prepareHost({ Suite, OutputRoot, Architecture, BuildRoot, Worker
 
     async function execute(build, schedule) {
         try {
-            if (!WorkerBuild && build) await build(targets, destination, timings.builds);
+            if (!WorkerBuild && build && (!unit || buildTestInputs)) await build(targets, destination, timings.builds);
+            if (unit && buildTestInputs) return;
             if (managed && selections.length) {
                 const ninja = fs.readFileSync(path.join(repo, worker, 'build.ninja'));
                 // A linked worker can still use the process console instead of NTCON.
@@ -1494,7 +1493,7 @@ export function prepareHost({ Suite, OutputRoot, Architecture, BuildRoot, Worker
                 // directory opt in. Each row keeps its own result and lease.
                 assert(!profile.artifacts && !profile.cases.some(item =>
                     item.copy || item.artifacts || item.localTemp || item.subdirectory));
-                run.group = {};
+                run.group = {identities: new Map()};
                 return (profile.executions?.(profile.cases) ?? profile.cases).map(item =>
                     ({...run, profile: {...profile, batch: [item]}}));
             });
@@ -1502,7 +1501,10 @@ export function prepareHost({ Suite, OutputRoot, Architecture, BuildRoot, Worker
             await runCaseLanes(jobs, run => schedule && (run.profile.batch ?? run.name), timings.cases, async (run, cases, i) => {
                 const root = jobs.length > 1 ? path.join(destination, run.name) : destination;
                 if (!unit && root !== destination && !fs.existsSync(root)) fs.mkdirSync(root);
-                rows[i] = await runSuite(run, root, WorkerBuild, {builds: timings.builds, cases, shared: timings.shared, unit, built, env});
+                const pending = memory ? rows[i] = {} : undefined;
+                rows[i] = await runSuite(run, root, WorkerBuild, {
+                    builds: timings.builds, cases, shared: timings.shared, unit, built, env, pending, cwd: destination
+                });
             }, schedule, ({profile}) => unitPriority(
                 Math.min(...profile.cases.map(item => unitLayer(component(profile, item)))),
                 profile.batch ? 1 : profile.cases.length));
@@ -1514,9 +1516,9 @@ export function prepareHost({ Suite, OutputRoot, Architecture, BuildRoot, Worker
             if (managed) planCases(timings.selectedCases.filter(row => !timings.shared?.includes(row)))(timings.cases);
         } finally {
             if (managed && !integration) timings.evidence = rows;
-            writeJson(path.join(destination, 'timings.json'), {...timings, elapsedMs: duration(start)});
+            if (!memory) writeJson(path.join(destination, 'timings.json'), {...timings, elapsedMs: duration(start)});
         }
-        writeJson(path.join(destination, 'suite.json'), { passed: rows.map(({ suite, architecture, runs }) =>
+        if (!memory) writeJson(path.join(destination, 'suite.json'), { passed: rows.map(({ suite, architecture, runs }) =>
             ({ suite, architecture, nativeRuns: runs.length })) });
     }
 }

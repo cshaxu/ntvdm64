@@ -115,8 +115,9 @@ The last command checks completed phases and resumes. Use the same level
 for test and full. Keep release inputs frozen. Review results and finish documentation
 before finalizing a staged run. Unreviewed code changes block finalization.
 
-The default `tools\build.cmd` builds all release targets. Each test level
-builds its own dependencies. Use a fresh ID for Small and a matching
+The default `tools\build.cmd` builds all release targets. Run
+`tools\build-test-inputs.cmd medium` to build the selected test programs before
+standalone execution. Delivery performs this step before starting the suite. Use a fresh ID for Small and a matching
 published run for integration. Only `delivery.cmd test` creates a resumable
 delivery receipt.
 
@@ -313,16 +314,13 @@ units. T280 and T282 shared one fixture and now share guest-location.
 This does not imply that every test producer has already migrated.
 Existing test runners execute and validate those binaries.
 
-`build-fixtures.cmd x86 guest-probes` builds44 independently authored DOS COM
-programs and2 authored SYS probes under
-`build/.ninja/fixtures-x86/guest-probes/<group>`.
-Individual groups are guest-redir, guest-video-int10, guest-video-direct,
-guest-video-graphics, guest-video-handshake, guest-system, guest-bios,
-guest-support, guest-disks, guest-comms, guest-comms-medium, guest-dem,
-guest-command and guest-vdd. The variant directories prevent one profile
-from overwriting another. These opt-in probes are not release inputs.
-`guest-keymouse` builds KMTST.COM and its x86 console observer;
-`command-tools` builds S34N.exe, S34E.exe and command-stream-observer.exe.
+Fixed DOS and Win16 test images live in `assets/test/dos` and
+`assets/test/win16`. Use `node src/addon/test/refresh.mjs WTIME.EXE`
+after editing an input in `src/addon/test`. Normal suites copy the
+selected files. Missing images fail preparation. Windows 3.x profile
+preparation binds the requested installation path to reserved fields in
+the templates. Native observation and ABI peers remain fixture targets.
+
 `system-fixtures` builds NT I/O facade and VDM control tests on x86/x64,
 plus the original x86-only DOS find-layout fixture.
 The shared unit runner selects the original x86 FM fixture from the worker graph.

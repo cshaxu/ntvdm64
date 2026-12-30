@@ -10,7 +10,7 @@ foreach(flag IN LISTS IDENTITY_DEFINES)
     message(FATAL_ERROR "Invalid identity define: ${flag}")
   endif()
 endforeach()
-set(source "${repo}/src/addon/test/ntvdm64-386/win31-identity.asm")
+set(source "${repo}/src/addon/test/win16/ntvdm64-386/win31-identity.asm")
 add_custom_command(OUTPUT "${CMAKE_BINARY_DIR}/probe.bin"
   COMMAND "${NASM}" -f bin ${IDENTITY_DEFINES} "${source}" -o "${CMAKE_BINARY_DIR}/probe.bin"
   DEPENDS "${source}" "${NASM}" VERBATIM)

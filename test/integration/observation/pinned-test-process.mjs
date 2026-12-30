@@ -13,10 +13,12 @@ export async function pinTestProcess(observer, pid, image, log, { watchMs } = {}
     let ended = false;
     const args = watchMs === undefined ? ['--wait-exact-process-exit', String(pid), image] :
         ['--watch-exact-process', String(pid), image, String(watchMs)];
+    const capture = {};
     const pending = runOwned(observer, args, {
-        signal: control.signal, timeout: (watchMs ?? 30000) + 2000, stdout: log, stderr: log + '.err'
+        signal: control.signal, timeout: (watchMs ?? 30000) + 2000,
+        ...(log ? { stdout: log, stderr: log + '.err' } : { capture })
     }).then(receipt => ({ receipt }), error => ({ error })).finally(() => { ended = true; });
-    const report = () => fs.existsSync(log) ? fs.readFileSync(log, 'utf8') : '';
+    const report = () => !log ? capture.stdout ?? '' : fs.existsSync(log) ? fs.readFileSync(log, 'utf8') : '';
     async function close() {
         if (!ended) control.abort();
         await pending;
@@ -61,7 +63,7 @@ export function stopTestPackageProcess(observer, root, role, pinned, log, ownerP
     const args = ['--stop-exact-package-process', root, role, String(pinned.pid), pinned.created];
     if (ownerPid !== undefined) args.push(String(ownerPid));
     return runOwned(observer, args, {
-        cwd: root, stdout: log, stderr: log + '.err', timeout: 10000
+        cwd: root, timeout: 10000, ...(log && { stdout: log, stderr: log + '.err' })
     });
 }
 

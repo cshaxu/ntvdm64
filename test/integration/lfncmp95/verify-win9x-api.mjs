@@ -36,8 +36,10 @@ async function run(file,args,label,options={}){
  const r=await runOwned(file,args,{stdout:path.join(out,label+'.log'),stderr:path.join(out,label+'.err'),timeout:180000,...options});
  assert.equal(r.exit,0,label);return r;
 }
+if(!paths){
 const built=await buildFixture(['x86',fixture],{stdout:path.join(out,'fixture-build.log'),stderr:path.join(out,'fixture-build.err')});
 assert.equal(built.exit,0,'API witness build');
+}
 const copied=await buildFixture(['x64','guest-tree-copy'],{stdout:path.join(out,'copy-build.log'),stderr:path.join(out,'copy-build.err')});
 assert.equal(copied.exit,0,'Metadata copy fixture build');
 let stageUsed;
@@ -48,7 +50,7 @@ await withWin9xRuntime(fs.realpathSync(PackageRoot),observer,source,out,run,asyn
  const images=await stageWin9x(stage,win,addonRoot,CompatDriver,run);
  const compatSha256=hashFile(path.join(patch,'w9xcore.sys'));
  if(paths)fs.mkdirSync(path.join(drive,deep?'LONGNAME/'.repeat(8):'','\u76ee\u5f55'),{recursive:true});
- fs.copyFileSync(path.join('build/.ninja/fixtures-x86',fixture,deep?'LFNDEEP.EXE':fileStem+'.EXE'),path.join(drive,program));
+ fs.copyFileSync(paths ? path.join(repo,'assets/test/win16',deep?'LFNDEEP.EXE':'LFNPATH.EXE') : path.join('build/.ninja/fixtures-x86',fixture,fileStem+'.EXE'),path.join(drive,program));
  await run(path.resolve('assets/release/INI.EXE'),[path.join(win,'WIN.INI'),path.join(out,'win.ini'),'set','windows','run','C:\\'+program],'witness');
  fs.copyFileSync(path.join(out,'win.ini'),path.join(win,'WIN.INI'));
  // Keep the original startup path. D: exercises a Unicode host root and

@@ -14,7 +14,7 @@ desktop is a milestone, not a promise that every application or device works.
 ## See it running
 
 These are actual runtime captures, not mockups. The original gallery
-[capture details](assets/screenshots/runtime-gallery/manifest.json) record its
+[capture details](assets/screenshots/manifest.json) record its
 published package identity, launch profiles and verification boundaries.
 The additional 64-bit Edit example below was supplied by the project owner.
 
@@ -22,20 +22,20 @@ The additional 64-bit Edit example below was supplied by the project owner.
 
 | | Console mode | Window mode |
 | --- | --- | --- |
-| **Win32 `edit.exe`** — native Microsoft Edit | ![Win32 Edit in Console mode](assets/screenshots/runtime-gallery/win32-edit-console.png) | ![Win32 Edit in Window mode](assets/screenshots/runtime-gallery/win32-edit-window.png) |
-| **DOS `EDIT.COM`** — guest DOS Editor | ![DOS Editor in Console mode](assets/screenshots/runtime-gallery/dos-edit-console.png) | ![DOS Editor in Window mode](assets/screenshots/runtime-gallery/dos-edit-window.png) |
+| **Win32 `edit.exe`** — native Microsoft Edit | ![Win32 Edit in Console mode](assets/screenshots/win32-edit-console.png) | ![Win32 Edit in Window mode](assets/screenshots/win32-edit-window.png) |
+| **DOS `EDIT.COM`** — guest DOS Editor | ![DOS Editor in Console mode](assets/screenshots/dos-edit-console.png) | ![DOS Editor in Window mode](assets/screenshots/dos-edit-window.png) |
 
 ### Windows 1.01
 
 The original graphical environment, running inside the software-emulated guest.
 
-![Windows 1.01 MS-DOS Executive](assets/screenshots/runtime-gallery/windows-101.png)
+![Windows 1.01 MS-DOS Executive](assets/screenshots/windows-101.png)
 
 ### Windows 3.1
 
 386 Enhanced Mode, with Program Manager, Calculator and Clock.
 
-![Windows 3.1 desktop](assets/screenshots/runtime-gallery/windows-31.png)
+![Windows 3.1 desktop](assets/screenshots/windows-31.png)
 
 ### Multiple DOS windows inside Windows 3.1
 
@@ -43,7 +43,7 @@ The enhanced-mode integration connects guest DOS windows with managed program
 execution. This scene shows two DOS VM windows running native Win32 Edit and DOS
 Editor side by side inside one guest Windows desktop.
 
-![Programs in multiple Windows 3.1 DOS windows](assets/screenshots/runtime-gallery/windows-31-multitasking.png)
+![Programs in multiple Windows 3.1 DOS windows](assets/screenshots/windows-31-multitasking.png)
 
 ### 64-bit Microsoft Edit inside Windows 3.1
 
@@ -51,7 +51,7 @@ Microsoft Edit 1.2.1 (`edit.exe`, x64), displayed in a Windows 3.1 MS-DOS
 Prompt window. The native 64-bit program runs on the host; NTVDM64 presents
 its text interface inside the guest DOS window.
 
-![64-bit Microsoft Edit in a Windows 3.1 DOS window](assets/screenshots/runtime-gallery/windows-31-runs-x64.png)
+![64-bit Microsoft Edit in a Windows 3.1 DOS window](assets/screenshots/windows-31-runs-x64.png)
 
 ### Windows 95
 
@@ -59,18 +59,19 @@ An adapted, already installed Windows 95 guest reaching its graphical desktop.
 The current toolkit prepares an installation for launch; it is not a general
 Windows 95 installer.
 
-![Windows 95 desktop](assets/screenshots/runtime-gallery/windows-95.png)
+![Windows 95 desktop](assets/screenshots/windows-95.png)
 
 ## Run a program
 
 Use `run16.exe` from a coherently deployed runtime package. Examples below
-assume its launcher is on `PATH` and the target programs are available:
+assume its launcher is on `PATH` and the target programs are available. Extract
+`assets/DOS.zip` in a working directory for the DOS editor example.
 
 ```bat
 run16 command
 run16 cmd
-run16 O:\WINNT\EDIT.COM
-run16 O:\WINNT\edit.exe
+run16 .\DOS\EDIT.COM
+run16 %SystemRoot%\System32\edit.exe
 run16 --wait .\program.exe arguments
 run16 .\program.pif
 ntmon

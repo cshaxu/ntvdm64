@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fixtureOptions, freshEvidence, ownedTimes, writeJson } from '../fixture-process.mjs';
-import { buildUnitGroups, shareCpuUnits } from './unit-targets.mjs';
+import { buildTestInputs, buildUnitGroups, shareCpuUnits } from './unit-targets.mjs';
 import { unitCpuProfile } from '../build-targets.mjs';
 import { prepareNative } from './verify-native-contracts.mjs';
 import { prepareHost } from './verify-host-object-fixtures.mjs';
@@ -13,9 +13,12 @@ const start = performance.now();
 const { Suite, OutputRoot, CpuPlan } = fixtureOptions(['Suite', 'OutputRoot'], ['CpuPlan']);
 assert(['audited-units', 'cpu-units', 'L1', 'L2'].includes(Suite));
 const output = freshEvidence('OutputRoot', ['--output-root', OutputRoot]);
-const plan = CpuPlan && JSON.parse(fs.readFileSync(CpuPlan, 'utf8'));
-const native = prepareNative({Suite, OutputRoot: path.join(output, 'native'), plan});
-const host = prepareHost({Suite, OutputRoot: path.join(output, 'host'), plan});
+const unit = ['audited-units', 'cpu-units'].includes(Suite);
+const memory = process.env.NTVDM_UNIT_REPORT === 'stdout' && unit;
+const plan = CpuPlan ? JSON.parse(fs.readFileSync(CpuPlan, 'utf8'))
+    : Suite === 'cpu-units' && JSON.parse(process.env.NTVDM_CPU_PLAN);
+const native = prepareNative({Suite, OutputRoot: path.join(output, 'native'), plan, memory});
+const host = prepareHost({Suite, OutputRoot: path.join(output, 'host'), plan, memory});
 if (plan) checkReplay(plan, [...native.timings.selectedCases, ...host.timings.selectedCases]);
 const builds = [];
 const executionMs = {};
@@ -25,9 +28,9 @@ function account(job, phase) {
     busy += (phase === 'start' ? -1 : 1) * (performance.now() - start);
 }
 const preparationMs = Math.round(performance.now() - start);
-try {
-    const scheduled = Suite === 'audited-units' && process.send;
-    const grants = new Map();
+const scheduled = Suite === 'audited-units' && process.send;
+const grants = new Map();
+async function build() {
     function workerReady() {
         for (const name of ['host', 'independent', 'replay']) grants.set(name, Promise.withResolvers());
         process.on('message', name => {
@@ -37,7 +40,14 @@ try {
         process.send([...native.timings.selectedCases, ...host.timings.selectedCases]);
         return () => 4 - grants.size;
     }
+    if (unit && !buildTestInputs) {
+        if (scheduled) workerReady();
+        return;
+    }
     await buildUnitGroups([...native.targets, ...host.targets], output, builds, scheduled ? workerReady : undefined);
+}
+
+async function execute() {
     if (Suite === 'cpu-units') shareCpuUnits([native, host]);
     async function run(name, job, schedule) {
         const begin = performance.now();
@@ -58,16 +68,24 @@ try {
             for (const grant of grants.values()) grant.resolve();
         }
     }
-    if (Suite === 'audited-units' || Suite === 'cpu-units') {
+    if (unit) {
         await runGatePlan([{id: 'native-host', tier: 'L0', group: true, run: runCatalogs}], scheduled ? 4 : 1, account);
     } else {
         await run('native', native);
         await run('host', host);
     }
+}
+
+let passed = false;
+try {
+    await build();
+    if (unit && buildTestInputs) await native.verifyBuild();
+    else await execute();
+    passed = true;
 } finally {
     if (Suite === 'audited-units' && process.connected) process.disconnect();
     const combined = key => [...native.timings[key] ?? [], ...host.timings[key] ?? []];
-    writeJson(path.join(output, 'timings.json'), {
+    const report = {
         cpuProfile: unitCpuProfile(), cpuInputs: host.timings.cpuInputs,
         builds, preparationMs, elapsedMs: Math.round(performance.now() - start),
         byCatalog: executionMs, rejections: native.timings.rejections,
@@ -76,5 +94,10 @@ try {
         processes: native.timings.processes + host.timings.processes,
         shared: combined('shared'), cases: combined('cases'), selectedCases: combined('selectedCases'),
         outsideSelection: combined('outsideSelection'), compileOnly: native.timings.compileOnly
-    });
+    };
+    if (passed && memory) process.stdout.write(JSON.stringify(report) + '\n');
+    else {
+        writeJson(path.join(output, 'timings.json'), report);
+        if (memory) writeJson(path.join(output, 'failure.json'), {native: native.timings, host: host.timings});
+    }
 }

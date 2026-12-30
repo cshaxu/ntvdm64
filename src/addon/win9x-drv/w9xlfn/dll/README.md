@@ -92,7 +92,7 @@ No external code from those pages is imported.
 Build the whole cooperating trio through the canonical addon build:
 `tools/build-addon.cmd w9xcore-sys`, `w9xlfn`, and `w9xlfn-tests`.
 Publish through `tools/publish-addons.cmd`; addons remain in assets/release.
-No copy belongs in O:/WINNT or assets/winnt.zip.
+No copy belongs in O:/WINNT or assets/WINNT.zip.
 
 T490 S17 imports and verifies this snapshot in the main tree. Its
 [review](../../../../../docs/etc/evidence/t490-s17/review.md) owns current results.

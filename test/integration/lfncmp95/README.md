@@ -30,9 +30,8 @@ It runs the real DOS AH67/AH49 migration fixture with a private C drive, verifie
 25 duplicated handles close and the table returns to its embedded form, then
 checks the owned stage was removed. Neither runner alters the source installation.
 
-Build the authored Win32 witness with `tools/build-fixtures.cmd x86 win95-lfncmp95`.
-Its output is `build/.ninja/fixtures-x86/win95-lfncmp95/LFNTEST.EXE`.
-The existing Win95 fixture linker flow sets OS/subsystem4.0; no original
+Copy the Win32 witness from assets/test/host/LFNCMP95.EXE as LFNTEST.EXE.
+The explicit payload refresh sets OS/subsystem4.0; no original
 Windows binary is patched. Build the ordinary driver with
 `tools/build-addon.cmd lfncmp95` and COMPAT95 with target `compat95`.
 
@@ -133,8 +132,8 @@ a second date algorithm. Checks cover all three enumeration fields, original
 DOS precision, the DOS epoch, native-format preservation and failed first
 search cleanup. The DLL owns these routines locally. Missing required worker providers still fail loading.
 
-The existing Win16 probe build also produces `TIME95.EXE` from
-`test/integration/observation/win95_filetime_probe.asm`. Run it as the witness in an
+Use `assets/test/win16/TIME95.EXE` from
+`src/addon/test/win16/win95_filetime_probe.asm`. Run it as the witness in an
 isolated Win95 installation with the matching published LFN pair, then run
 `node test/integration/lfncmp95/read-result.mjs timestamps DRIVE_ROOT`. This compares enumeration FILETIME and
 guest-local conversion against original DOS file-time and AX71A7 results for

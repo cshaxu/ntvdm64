@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from '../../support/integration-process.mjs';
-import { hashFile, repo, writeJson } from '../../support/fixture-process.mjs';
+import { hashFile, repo } from '../../support/fixture-process.mjs';
 import { audioDrivers } from '../ntvdm64-386/editor-audio.mjs';
 import { prepareWin3Media } from '../boot-media/verify-media.mjs';
 
@@ -126,7 +126,7 @@ export async function install({c,logs,boot,version,addon,dos}) {
         'FILES=40','BUFFERS=10','LASTDRIVE=C',''].join('\r\n'));
     fs.writeFileSync(path.join(c,'AUTOEXEC.BAT'),['@echo off','set TEMP=C:\\TEMP','path C:\\;C:\\WINDOWS',
         'ver','prompt $p$g',''].join('\r\n'));
-    fs.copyFileSync(path.join(repo,'assets/test/END.COM'),path.join(c,'END.COM'));
+    fs.copyFileSync(path.join(repo,'assets/test/dos/END.COM'),path.join(c,'END.COM'));
     const win=path.join(c,'WINDOWS'), kit=path.join(c,'KIT');
     assert(!fs.existsSync(win));
     if(version!=='32') kernel.push('CONFIG.SYS','AUTOEXEC.BAT');
@@ -156,16 +156,13 @@ export async function install({c,logs,boot,version,addon,dos}) {
     const images=['KRNL286.EXE','KRNL386.EXE','WIN386.EXE'];
     if(version==='30') images.push('KERNEL.EXE','DOSX.EXE');
     if(version==='32') images.push('SIMHEI.TTF','SIMSUN.TTF');
-    const receipt={};
     for(const image of images){
         const source=path.join(kit,version==='31'?image.slice(0,-1)+'_':image);
         const original=version==='32'?source:path.join(logs,image);
         if(source!==original) execFileSync('expand.exe',[source,original]);
-        receipt[image]=hashFile(path.join(win,'SYSTEM',image));
-        assert.equal(receipt[image],hashFile(original),image);
+        assert.equal(hashFile(path.join(win,'SYSTEM',image)),hashFile(original),image);
     }
     assert(!fs.readdirSync(c,{recursive:true}).some(file=>/sftcon\.sys|krnlexec\.sys/i.test(file)));
-    writeJson(path.join(logs,'installation.json'),receipt);
     if (version === '31') {
         const audio = path.join(c,'AUDIO31');
         fs.mkdirSync(audio);

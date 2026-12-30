@@ -2,6 +2,7 @@ import { privateDesktop, observerJob } from '../support/integration-process.mjs'
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { prepareTestMedia, testMedia } from '../support/test-media.mjs';
 import { setTimeout as delay } from 'node:timers/promises';
 import { captureNtmonLiveView } from './observation/capture-ntmon-live-view.mjs';
 import { fixtureOptions, freshEvidence, runOwned, writeJson } from '../support/fixture-process.mjs';
@@ -147,8 +148,8 @@ await withPhysicalRuntimeStage(input.RuntimeRoot, observer, (stage, binary) => w
 
         const created = await trace('created');
         if (captureWow) {
-            const target = [path.join(stage, 'WINMINE.EXE'), path.join(binary, 'WINMINE.EXE')].find(file => fs.existsSync(file));
-            assert(target, 'Missing staged WinMine input');
+            prepareTestMedia(['WIN31'], evidence);
+            const target = path.join(testMedia('WIN31'), 'WINMINE.EXE');
             const wow = out('wow-startup.txt');
             const result = await runOwned(observer, [path.join(binary, 'run16.exe'), stage, wow, target,
                 '--observation-timeout-ms', '10000'], { cwd: stage, env, stdout: wow + '.stdout', stderr: wow + '.err', timeout: 15000 });

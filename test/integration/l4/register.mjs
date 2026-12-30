@@ -1,6 +1,5 @@
-import { writeJson } from '../../support/fixture-process.mjs';
 import { bootTools } from '../boot-media/register-shared.mjs';
-import { dosJourneys } from './journeys.mjs';
+import { dosJourneys, kernels } from './journeys.mjs';
 import { prepareImage } from './image.mjs';
 
 const systems = [
@@ -8,6 +7,13 @@ const systems = [
     {version:'31', mode:'s', migration:'registry'},
     {version:'32', mode:'s'}
 ];
+
+export function media(wants) {
+    if (wants('dos-vdmboot')) return ['DOS', 'WIN31', ...Array.from(kernels.keys(), v => 'msdos' + v)];
+    const editors = systems.some(({version}) => wants('win' + version + '-vdmboot-windowed-editors'));
+    if (editors) return ['msdos622', 'DOS'];
+    return wants('win3-vdmboot-modes') || wants('patch-relocation') ? ['msdos622'] : [];
+}
 
 export function register(context) {
     const {setupGate,prepareTask,join,report,wants,node,desktop,release,sourceArgs}=context;
@@ -51,6 +57,6 @@ export function register(context) {
     }
 
     if(paths) paths.push(task('links',()=>relocate('link')));
-    for(const [name,dependsOn] of groups) work.push(gate(name,()=>writeJson(report(name+'.json'),dependsOn),{dependsOn}));
+    for(const [name,dependsOn] of groups) work.push(gate(name,()=>{},{dependsOn}));
     return join(work);
 }

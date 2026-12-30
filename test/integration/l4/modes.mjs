@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { hashFile, repo, writeJson } from '../../support/fixture-process.mjs';
+import { hashFile, repo } from '../../support/fixture-process.mjs';
 import { execFileSync } from '../../support/integration-process.mjs';
 import { verifyPixels } from './pixels.mjs';
 
-const image = name => path.join(repo, 'assets/test', name);
+const image = name => path.join(repo, 'assets/test', name.endsWith('.COM') ? 'dos' : 'win16', name);
 const create = (file, bytes) => fs.writeFileSync(file, bytes, { flag: 'wx' });
 const text = file => fs.readFileSync(file, 'latin1');
 const iniSet = (addon, from, to, ...args) =>
@@ -81,13 +81,13 @@ function restarts(win, addon) {
     return [...commands, 'copy GROUPS.SAV PROGMAN.INI >nul', 'copy WINDOWS.SAV WIN.INI >nul'];
 }
 
-function checkSessions(win, logs, addon) {
+function checkSessions(win, addon) {
     const parsed = new Map();
     for (const [task, folder, mode] of sessions) {
         const at = name => win(folder + '/' + name);
         assert.equal(text(at('EXIT.TXT')).trim(), 'RETURNED');
         assert.equal(fs.statSync(at('BOOT.BIN')).size, 0);
-        const ready = readReady(at('READY.BIN'), mode);
+        readReady(at('READY.BIN'), mode);
         const groups = text(at('PROGMAN.INI'));
         if (task === 'PROFILE') {
             const result = fs.readFileSync(at('APITEST.BIN'));
@@ -117,7 +117,6 @@ function checkSessions(win, logs, addon) {
                 if (item) assert(listing.toString().toUpperCase().split(/\r?\n/).some(line => line.trimEnd().endsWith(item + '.EXE')), item);
             }
         }
-        writeJson(path.join(logs, folder + '.json'), { task, mode, ...ready });
     }
     assert.equal(hashFile(win('GROUPS.SAV')), hashFile(win('PROGMAN.INI')));
 }
@@ -209,18 +208,15 @@ export async function modes({ c, logs, boot, version, mode, addon, chain=false }
         assert(!groups.includes('\0'));
         assert.equal(groups.match(/^Group\d+=.*\.GRP\s*$/gim)?.length, paired ? 3 : 4);
     }
-    if (paired) writeJson(path.join(logs, 'real.json'), readReady(disk('REAL.BIN'), 'r'));
-    const ready = readReady(disk('READY.BIN'), selector);
+    if (paired) readReady(disk('REAL.BIN'), 'r');
+    readReady(disk('READY.BIN'), selector);
     if (profiles) {
         assert.deepEqual(text(disk('M31CTX.TXT')).trim().split(/\r?\n/), ['M31CTX:PRESERVED-ALL-32BIT-GPRS', 'PASS']);
-        const mini = readReady(disk('MINI.BIN'), 's');
-        const miniLogs = path.join(logs, 'mini');
-        fs.mkdirSync(miniLogs);
-        verifyPixels(disk('MINIPIX.BIN'), miniLogs, 'standard-mini-vga', mini.flags);
-        writeJson(path.join(miniLogs, 'result.json'), mini);
+        readReady(disk('MINI.BIN'), 's');
+        verifyPixels(disk('MINIPIX.BIN'), logs, 'standard-mini-vga');
         for (const name of ['SYSTEM', 'WIN']) assert.equal(hashFile(win(name + '.INI')), hashFile(win(name + '.ORG')));
         const returned = Date.now();
-        checkSessions(win, logs, addon);
+        checkSessions(win, addon);
         if (trace) {
             let previous = start;
             const mark = (label, end) => {
@@ -240,6 +236,5 @@ export async function modes({ c, logs, boot, version, mode, addon, chain=false }
             mark('validation', Date.now());
         }
     }
-    if (version === '31') verifyPixels(disk('PIXELS.BIN'), logs, 'standard-installed', ready.flags);
-    writeJson(path.join(logs, 'result.json'), { version, mode: paired ? selector : mode, ...ready });
+    if (version === '31') verifyPixels(disk('PIXELS.BIN'), logs, 'standard-installed');
 }

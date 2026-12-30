@@ -71,9 +71,9 @@ try {
             Object.entries(env).map(([name, value]) => [name, name.length + value.length + 2]));
 
         const program = path.join(out, 'EMSPROBE.COM');
-        fs.copyFileSync(path.join(repo, 'assets/test/MAPPING.COM'), program);
+        fs.copyFileSync(path.join(repo, 'assets/test/dos/MAPPING.COM'), program);
         const inputs = snapshot([runner, observer, environmentExe, path.join(sourceDir, 'logon-environment.mjs'),
-            path.join(repo, 'src/addon/test/observation/ems_mapping_probe.asm'), program]);
+            path.join(repo, 'src/addon/test/dos/observation/ems_mapping_probe.asm'), program]);
         saveHashes(out, 'inputs', [...inputs, profile.find(([, , file]) => file === pifPreparation)]);
         const target = path.join(tests, 'E30.COM');
         fs.copyFileSync(program, target, fs.constants.COPYFILE_EXCL);

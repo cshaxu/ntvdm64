@@ -10,7 +10,7 @@ import { withPhysicalRuntimeStage, runtimePackageUsers, requirePrivateDesktop } 
 const { PackageRoot, Observer, DosRoot, Kit, RunRoot } =
     fixtureOptions(['PackageRoot', 'Observer', 'DosRoot', 'Kit', 'RunRoot']);
 const observer = fs.realpathSync(Observer);
-const snapshot = path.join(path.dirname(observer), 'console-live-snapshot.exe');
+const snapshot = path.join(repo, 'assets/test/host/console-live-snapshot.exe');
 const actions = [
     [/C:\\>$/, 'cd kit\r'],
     [/C:\\KIT>$/, 'setup /Q C:\\WINDOWS1 SYSTEM.DRV KEYBUS.DRV MOUSE.DRV EGAHIRES.DRV SOUND.DRV COMM.DRV HIFONTS.FON\r'],
@@ -31,7 +31,7 @@ await withEvidence('setup101', RunRoot, async logs => {
             fs.copyFileSync(path.join(DosRoot, file), path.join(drive, file));
         fs.writeFileSync(path.join(drive, 'CONFIG.SYS'), 'FILES=16\r\nBUFFERS=8\r\n');
         fs.writeFileSync(path.join(drive, 'AUTOEXEC.BAT'), '@echo off\r\nprompt $p$g\r\necho on\r\n');
-        fs.copyFileSync(path.join(repo, 'assets/test/END.COM'), path.join(drive, 'END.COM'));
+        fs.copyFileSync(path.join(repo, 'assets/test/dos/END.COM'), path.join(drive, 'END.COM'));
         fs.cpSync(Kit, path.join(drive, 'KIT'), { recursive: true });
         let done = false, step = 0;
         const task = runOwned(observer, [path.join(bin, 'run16.exe'), cwd, report, '--id=' + process.pid,

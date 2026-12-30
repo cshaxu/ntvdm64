@@ -6,7 +6,7 @@ import { ownedDesktop } from '../../support/integration-process.mjs';
 import { withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
 
 const build = (...parts) => path.join(repo, 'build/.ninja', ...parts);
-const fixture = (arch, file) => build('fixtures-' + arch, file + '.exe');
+const payload = (...parts) => path.join(repo, 'assets/test/host', ...parts);
 const read = name => fs.readFileSync(name, 'utf8');
 
 
@@ -14,9 +14,9 @@ async function observe(observer, output, name, image, cwd, args, code = 0, optio
     const log = path.join(output, name + '.txt');
     const start = Date.now();
     const result = await runOwned(observer, [image, cwd, log, ...args, '--observation-timeout-ms', '60000'],
-        { cwd, env: options, timeout: 90000, stdout: log + '.out', stderr: log + '.err' });
+        { cwd, env: options, timeout: 90000 });
     const record = read(log);
-    assert.equal(result.exit, 0, record);
+    assert.equal(result.exit, 0, result.stderr + record);
     assert.match(record, /^result=exited\r?$/m);
     assert.equal(Number(/^exit=(0x[\da-f]+)\r?$/im.exec(record)?.[1]), code, record);
     console.log('Terminal', name, 'ms', Date.now() - start);
@@ -29,7 +29,7 @@ export async function projectTerminal(observer, output, name) {
     const report = path.join(output, 'palette');
     if (name === 'vt') {
         await observe(observer, output, name, build('msvc-x64-release/frontend/native-vt-fidelity.exe'), output,
-            [report, fixture('x86', 'native-vt-producer'), fixture('x64', 'native-vt-producer')]);
+            [report, payload('x86', 'native-vt-producer.exe'), payload('x64', 'native-vt-producer.exe')]);
         for (const suffix of ['', '.x64']) assert.match(read(report + suffix), /^RESULT checks=[1-9]\d* failures=0\r?$/m);
         return;
     }
@@ -48,7 +48,8 @@ if (import.meta.main) {
     fs.mkdirSync(OutputRoot);
     const out = leaf => path.join(OutputRoot, leaf);
     const peers = ['native-gui-startup-probe', 'frontend-gui-boundary-test', 'broker-frontend-bootstrap-test'];
-    const testFiles = peers.map(name => build('msvc-x86-release/worker', name + '.exe'));
+    const testFiles = peers.map(name => name === 'frontend-gui-boundary-test' ? payload(name + '.exe') :
+        build('msvc-x86-release/worker', name + '.exe'));
     testFiles.push(build('msvc-x64-release/monitor/monitor-rpc-test.exe'));
     await withPhysicalRuntimeStage(PackageRoot, Observer, async (root, bin) => {
         const image = name => path.join(bin, name + '.exe');
@@ -67,7 +68,7 @@ if (import.meta.main) {
         const batch = path.join(repo, 'test/integration/native-console/frontend-segments.cmd');
         const history = await launch('segments', ['cmd.exe', '/d', '/c', batch, launcher,
             image(peers[1]), image(peers[2]), out('segments.out'), String(process.pid), gui,
-            fixture('x64', 'native-host-root-probe')], 37,
+            payload('native-host-root-probe.exe')], 37,
             {HOST_ROOT_REPORT: host, NtvdmSystemRoot: 'C:\\wrong-root', MVDM_OBSERVER_SHORT_HISTORY: '1'});
         assert.match(history, /ROOT-SHELL-VISIBLE[^]*DOS-BEFORE-GUI[^]*GUI-SEGMENT-RETURN-37[^]*DOS-AFTER-GUI/);
         assert.match(history, /^# buffer=80,300/);

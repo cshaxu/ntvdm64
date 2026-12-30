@@ -21,7 +21,7 @@ requirePrivateDesktop(observer, path.join(out, 'environment.txt'));
 const missingDll = flags.has('missing');
 const duplicateDriver = flags.has('duplicate');
 const probeName = missingDll ? 'MULTINOD.COM' : 'MULTIDOS.COM';
-const probe = path.join(repo, 'assets/test', probeName);
+const probe = path.join(repo, 'assets/test/dos', probeName);
 const driver = path.join(repo, 'assets/release/W9XFAT.SYS');
 const provider = path.join(repo, 'assets/release/W9XFAT.DLL');
 writeJson(path.join(out, 'inputs.json'), [driver, provider, probe].map(file => ({ path: file, sha256: hashFile(file) })));

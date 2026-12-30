@@ -4,12 +4,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from '../../support/integration-process.mjs';
 import { setTimeout as delay } from 'node:timers/promises';
-import { fixtureOptions, freshEvidence, hashFile, repo, writeJson } from '../../support/fixture-process.mjs';
+import { fixtureOptions, freshEvidence, hashFile, repo } from '../../support/fixture-process.mjs';
 import { withObserverController } from '../observation/test-input-event.mjs';
 import { installEarlyWindows, runScript } from './install.mjs';
 import { withWindowInput } from '../observation/window-input.mjs';
 import { exerciseExecutive } from './executive.mjs';
-import { withPhysicalRuntimeStage, saveRuntimeManifest, requirePrivateDesktop } from '../observation/runtime-package.mjs';
+import { withPhysicalRuntimeStage, verifiedPackageManifest, requirePrivateDesktop } from '../observation/runtime-package.mjs';
 
 const { PackageRoot, Observer, Version, OutputRoot } = fixtureOptions(['PackageRoot','Observer','Version','OutputRoot']);
 assert(['101','203'].includes(Version));
@@ -28,9 +28,9 @@ function prepareProfile(win) {
     for (const file of [receipt,receipt64,marker]) assert(!fs.existsSync(file));
     assert.match(fs.readFileSync(at('WIN.INI'),'latin1'),/^run=PEHOOK16\.EXE\r?$/im);
     assert.equal(hashFile(at('PEHOOK16.EXE')),hashFile(path.join(release,'PEHOOK16.EXE')));
-    for (const name of ['XPROOF','YPROOF'])
-        fs.copyFileSync(path.join(process.env.NTVDM_TEMP,'private-drives',name+'.exe'),at(name+'.EXE'));
-    fs.copyFileSync(path.join(repo,'build/.ninja/fixtures-x86/guest-probes/early/WTIME.EXE'),at('QTIME.EXE'));
+    for (const [arch,name] of [['x86','XPROOF'],['x64','YPROOF']])
+        fs.copyFileSync(path.join(repo,'assets/test/host',arch,'PROOF.EXE'),at(name+'.EXE'));
+    fs.copyFileSync(path.join(repo,'assets/test/win16/WTIME.EXE'),at('QTIME.EXE'));
     const config = path.join(patch,'CONFIG.NT'), auto = path.join(patch,'AUTOEXEC.NT');
     assert(fs.readFileSync(config,'latin1').includes(path.join(patch,'SETVER.EXE')));
     assert(!/^dosonly\b/im.test(fs.readFileSync(config,'latin1')));
@@ -48,12 +48,9 @@ function verifyExit({receipt,receipt64,marker,config},report,deny,start,readyMs,
     assert.match(status,/^result=exited\r?$/m);
     assert.match(status,/^exit=0x00000000\r?$/m);
     assert.equal(fs.readFileSync(marker,'ascii'),'INIT');
-    for (const [file,proof,suffix] of [[receipt,'PE32\r\n'.repeat(2),'.proof'],[receipt64,'PE32+\r\n','.proof64']]) {
+    for (const [file,proof] of [[receipt,'PE32\r\n'.repeat(2)],[receipt64,'PE32+\r\n']]) {
         if (deny) assert(!fs.existsSync(file));
-        else {
-            assert.equal(fs.readFileSync(file,'ascii'),proof);
-            fs.copyFileSync(file,report+suffix);
-        }
+        else assert.equal(fs.readFileSync(file,'ascii'),proof);
     }
     const init = fs.statSync(marker).mtimeMs;
     assert(start<=init && init<=Date.now());
@@ -62,8 +59,7 @@ function verifyExit({receipt,receipt64,marker,config},report,deny,start,readyMs,
         console.log(Version,phase,'ready ms',readyMs);
         console.log(Version,phase,'session ms',Date.now()-start);
     }
-    writeJson(report+'.json',{Version,deny,readyMs,inputs:records,exited:true,
-        observerToInitAppMs:init-start,initAppToObserverExitMs:Date.now()-init});
+    probes[deny?'deny':'allow']={readyMs,inputs:records,observerToInitAppMs:init-start,initAppToObserverExitMs:Date.now()-init};
 }
 
 async function exercise(frontendPid,bin,deny,profile) {
@@ -118,13 +114,13 @@ async function exercise(frontendPid,bin,deny,profile) {
 }
 
 await withPhysicalRuntimeStage(source, observer, async (stage,bin,retire,_,frontendPid)=>{
-    saveRuntimeManifest(stage,path.join(logs,'runtime-manifest.json'));
+    verifiedPackageManifest(stage);
     const win=path.join(stage,'W'+Version);
     const start=Date.now();
     probes.console=await installEarlyWindows(Version,stage,bin,observer,logs,win);
     const profile=prepareProfile(win);
     if (process.env.NTVDM_TRACE_ENTRY) console.log(Version,'install ms',Date.now()-start);
-    writeJson(path.join(logs,'install.json'),{Version,prepareAndInstallMs:Date.now()-start});
+    probes.prepareAndInstallMs=Date.now()-start;
     for (const deny of [false,true]) {
         await retire(true);
         if (deny) {
@@ -132,5 +128,5 @@ await withPhysicalRuntimeStage(source, observer, async (stage,bin,retire,_,front
         }
         await exercise(frontendPid,bin,deny,profile);
     }
-    writeJson(path.join(logs,'probes.json'),probes);
+    console.log(JSON.stringify({Version,...probes}));
 },{retireOwnedUsers:true,serialRetirement:true});

@@ -3,14 +3,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { performance } from 'node:perf_hooks';
 import { setTimeout as delay } from 'node:timers/promises';
-import { runOwned, writeJson } from '../../support/fixture-process.mjs';
+import { repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
 import { processCommandRowsForImage, stageProcessRows } from '../observation/pinned-test-process.mjs';
 
 const enter=131073, escape=196609, ctrl=196612, alt=196613;
 const consoleKeys=new Map([[enter,13],[escape,27],[196611,16],[ctrl,17],[alt,18]]);
 
 export async function verifyEditorFullscreen({ probeRoot, frontend, desktop, prefix, blockingEditor,
-    threadSnapshot, windowedDos, binary, seed, win3, send, readFrame }) {
+    threadSnapshot, windowedDos, binary, seed, win3, send, readFrame, singleRound }) {
     const probe=path.join(probeRoot,'probe.exe'), hook=path.join(probeRoot,'mouse-hook.dll');
     let step=0;
     const invoke=async(file,args,log,overwrite=false)=>
@@ -62,9 +62,9 @@ export async function verifyEditorFullscreen({ probeRoot, frontend, desktop, pre
             output+'.stdout'),0,output);
     }
     async function captureFailure(base) {
-        for(const [leaf,args] of [['surface.exe',[frontend,desktop,base+'.bmp']],
-            ['console-snapshot.exe',[frontend,base+'-console.txt']]]) {
-            const image=path.join(probeRoot,leaf);
+        for(const [image,args] of [[path.join(probeRoot,'surface.exe'),[frontend,desktop,base+'.bmp']],
+            [path.join(repo,'assets/test/host/console-live-snapshot.exe'),[frontend,base+'-console.txt']]]) {
+            const leaf=path.basename(image);
             if(fs.existsSync(image)) await invoke(image,args,base+'-'+leaf+'.stdout');
         }
         const names=stageProcessRows(binary).filter(row=>path.dirname(row.image).toLowerCase()===binary.toLowerCase())
@@ -124,7 +124,7 @@ export async function verifyEditorFullscreen({ probeRoot, frontend, desktop, pre
         await frame('graphics','blocking-return');
         return;
     }
-    for(const round of [1,2]) {
+    for(const round of singleRound ? [singleRound] : [1,2]) {
         await chord();
         const initial=await frame('text','full'+round,seed);
         if(win3 && seed) {

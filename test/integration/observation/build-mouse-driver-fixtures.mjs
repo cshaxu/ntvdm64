@@ -27,7 +27,7 @@ for (const family of Family === 'all' ? Object.keys(families) : [Family]) {
     writeJson(log + '.json', { ...result, command });
     assert.equal(result.exit, 0, target + ' fixture build failed');
     for (const name of families[family]) {
-        const image = name.endsWith('.COM') ? path.join(repo, 'assets/test', name)
+        const image = name.endsWith('.COM') ? path.join(repo, 'assets/test/dos', name)
             : path.join(cache, target + '-' + name, name);
         fs.copyFileSync(image, path.join(build, name), fs.constants.COPYFILE_EXCL);
         inputs.push({ name, sha256: hashFile(image) });

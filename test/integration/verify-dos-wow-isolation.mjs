@@ -4,21 +4,22 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
-import { fixtureOptions, freshEvidence, hashFile, runOwned, writeJson } from '../support/fixture-process.mjs';
+import { fixtureOptions, freshEvidence, hashFile, runOwned } from '../support/fixture-process.mjs';
+import { copyTestMedia } from '../support/test-media.mjs';
 import { pinTestProcess, processRowsForImage, stopTestPackageProcess } from './observation/pinned-test-process.mjs';
-import { packageBinaryRoot, requirePrivateDesktop, runtimePackageUsers, saveRuntimeManifest,
+import { packageBinaryRoot, requirePrivateDesktop, runtimePackageUsers, verifiedPackageManifest,
     withPhysicalRuntimeStage } from './observation/runtime-package.mjs';
 import { withTestInputEvent } from './observation/test-input-event.mjs';
 
 const minesWindow = /^window=\S+ class=Minesweeper visible=1 text=Minesweeper\r?$|^window-utf16=\S+ visible=1 class=(626B96F7|00C900A800C000D7|004D0069006E00650073007700650065007000650072) text=\1\r?$/m;
 
 export async function verifyDosWowIsolation({ stage, binary, observer, reader, evidence, prefix }, whileRunning) {
-    const out = name => path.join(evidence, name);
     const networkProfile = /^network\.drv\s*=\s*wfwnet\.drv\s*$/im.test(fs.readFileSync(path.join(stage, 'system.ini'), 'latin1'));
-    saveRuntimeManifest(stage, out('stage-manifest.json'));
+    verifiedPackageManifest(stage);
+    copyTestMedia('WIN31', stage, ['WINMINE.EXE']);
     const workerImage = path.join(binary, 'ntvdm.exe');
     const frontendImage = path.join(binary, 'ntcon.exe');
-    const report = out(prefix + '.txt');
+    const report = path.join(evidence, prefix + '.txt');
     const launcher = path.join(binary, 'run16.exe');
     const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !/^(?:MVDM_OBSERVER_|PATH$|TMP$|TEMP$)/i.test(name)));
     Object.assign(env, { TEMP: stage, TMP: stage, PATH: binary + ';' + path.join(process.env.SystemRoot, 'System32'),
@@ -33,14 +34,14 @@ export async function verifyDosWowIsolation({ stage, binary, observer, reader, e
         let lastWindows = '';
         const observed = runOwned(observer, [launcher, stage, report, '--observation-timeout-ms', '45000',
             '--observe-console-input-text', 'winmine\rmem\rexit\r', '--observe-console-line-delay-ms', '1000', 'COMMAND.COM'], {
-            cwd: stage, stdout: report + '.stdout', stderr: report + '.stderr', timeout: 55000, signal: ctl.signal,
+            cwd: stage, timeout: 55000, signal: ctl.signal,
             env: { ...env, MVDM_OBSERVER_AFTER_FIRST_LINE_EVENT: gate.name }, onSpawn: pid => { observerPid = pid; }
         }).then(receipt => ({ receipt }), error => ({ error })).finally(() => { finished = true; });
 
         const workerPids = () => runtimePackageUsers(observer, stage).split(/\r?\n/).map(line => line.split('\t'))
             .filter(([, image]) => image?.toLowerCase() === workerImage.toLowerCase()).map(([pid]) => Number(pid));
-        async function pin(pid, image, name) {
-            const held = await pinTestProcess(observer, pid, image, out(name + '.txt'));
+        async function pin(pid, image) {
+            const held = await pinTestProcess(observer, pid, image);
             pins.push(held);
             return held;
         }
@@ -55,7 +56,7 @@ export async function verifyDosWowIsolation({ stage, binary, observer, reader, e
             if (sample.status !== 0 || !frontier) return;
             assert(sample.stdout.toLowerCase().startsWith('pid=' + pid + ' image=' + workerImage.toLowerCase() + ' alive='),
                 'Window snapshot did not describe the selected test worker');
-            return { frontier, text: sample.stdout };
+            return frontier;
         }
         try {
             const deadline = Date.now() + 30000;
@@ -68,41 +69,35 @@ export async function verifyDosWowIsolation({ stage, binary, observer, reader, e
                 if (candidates.length >= 2) for (const pid of candidates) {
                     const sample = snapshot(pid);
                     if (!sample) continue;
-                    fs.writeFileSync(report + '.wow-windows.txt', sample.text);
-                    wow = await pin(pid, workerImage, 'wow-pinned');
-                    signature = sample.frontier;
+                    wow = await pin(pid, workerImage);
+                    signature = sample;
                     break;
                 }
                 if (wow) break;
                 await delay(200);
             }
-            if (!wow) fs.writeFileSync(report + '.last-windows.txt', lastWindows);
             assert(wow, 'No actual WinMine window or expected NETWORK.DRV dialog');
             const others = workerPids().filter(pid => pid !== wow.pid);
             const fronts = processRowsForImage(frontendImage, '--session');
             assert(others.length === 1 && fronts.length === 1, 'Expected independent DOS worker and character frontend');
-            const dos = await pin(others[0], workerImage, 'dos-pinned');
-            const frontend = await pin(fronts[0].pid, frontendImage, 'frontend-pinned');
+            const dos = await pin(others[0], workerImage);
+            const frontend = await pin(fronts[0].pid, frontendImage);
 
             if (whileRunning) {
                 await whileRunning({ dos, wow, frontend, workerPids });
                 assert(!finished && pins.every(p => p.alive()), 'Original session changed during concurrent launch');
                 assert.deepEqual(new Set(workerPids()), new Set([dos.pid, wow.pid]));
-                const after = snapshot(wow.pid);
-                assert.equal(after?.frontier, signature, 'WOW window changed during concurrent launch');
-                fs.writeFileSync(report + '.wow-after.txt', after.text);
+                assert.equal(snapshot(wow.pid), signature, 'WOW window changed during concurrent launch');
             }
 
-            const stopped = await stopTestPackageProcess(observer, stage, 'worker', wow, out('stop-wow.txt'));
-            assert.equal(stopped.exit, 0, 'Identified test WOW worker did not stop');
+            const stopped = await stopTestPackageProcess(observer, stage, 'worker', wow);
+            assert.equal(stopped.exit, 0, 'Identified test WOW worker did not stop ' + stopped.stderr);
             assert.equal(await wow.exit(), 1223);
             assert(dos.alive() && frontend.alive() && workerPids().includes(dos.pid), 'WOW failure ended DOS or its frontend');
-            writeJson(out('isolation.json'), { stage, wowPid: wow.pid, dosPid: dos.pid, frontendPid: frontend.pid,
-                wowExited: true, dosAndFrontendAliveBeforeRelease: true, networkProfile, signature });
             await gate.release();
             const { receipt, error } = await observed;
             if (error) throw error;
-            assert.equal(receipt.exit, 0, 'DOS recovery observer failed');
+            assert.equal(receipt.exit, 0, 'DOS recovery observer failed ' + receipt.stderr);
             const record = fs.readFileSync(report, 'utf8');
             assert.match(record, /^result=exited\r?$/m);
             assert.match(record, /^exit=0x00000001\r?$/mi);
@@ -111,6 +106,9 @@ export async function verifyDosWowIsolation({ stage, binary, observer, reader, e
             assert.match(screen, /bytes total conventional memory/i);
             assert.doesNotMatch(screen, /Bad command or filename/i);
             console.log('PASS isolated WOW worker loss returns to DOS MEM/COMMAND');
+        } catch (error) {
+            if (lastWindows) fs.writeFileSync(report + '.last-windows.txt', lastWindows);
+            throw error;
         } finally {
             if (!finished) ctl.abort();
             await observed;

@@ -59,17 +59,28 @@ export async function buildUnitTargets(architecture, graph, targets, prefix, exp
     const executable = path.join(env.NTVDM_CMAKE_BIN, 'cmake.exe');
     const invoke = async (args, log = prefix, tool = executable) => {
         const capture = {};
-        const result = await runOwned(tool, args, {
-            env, capture, timeout: 600000,
-            onSpawn: pid => writeJson(log + '.owner.json', {pid, executable: tool, args, cwd: repo})
-        });
-        if (result.exit && !expectedFailures)
-            process.stderr.write(capture.stdout + capture.stderr);
-        if (result.exit || expectedFailures) {
-            for (const stream of ['stdout', 'stderr'])
-                fs.writeFileSync(log + '.' + stream, capture[stream], {flag: 'wx'});
+        const memory = process.env.NTVDM_UNIT_REPORT === 'stdout';
+        const owner = {executable: tool, args, cwd: repo};
+        const negative = expectedFailures && log === prefix;
+        let result;
+        try {
+            result = await runOwned(tool, args, {
+                env, capture, timeout: 600000,
+                onSpawn(pid) {
+                    owner.pid = pid;
+                    if (!memory) writeJson(log + '.owner.json', owner);
+                }
+            });
+            if (negative) return {...result, capture};
+            if (result.exit) process.stderr.write(capture.stdout + capture.stderr);
+            return result;
+        } finally {
+            if (!result || (negative ? !memory : result.exit)) {
+                if (memory) writeJson(log + '.owner.json', owner);
+                for (const stream of ['stdout', 'stderr'])
+                    fs.writeFileSync(log + '.' + stream, capture[stream] ?? '', {flag: 'wx'});
+            }
         }
-        return result;
     };
     if (graph === 'fixtures') return invoke([
         '-DFIXTURE_BUILD=' + path.join(repo, 'build/.ninja/fixtures-' + architecture),

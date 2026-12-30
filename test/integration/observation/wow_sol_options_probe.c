@@ -4,7 +4,7 @@
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include "observer-desktop.h"
-#include "window_signature.h"
+#include "../../../src/addon/test/host/window_signature.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

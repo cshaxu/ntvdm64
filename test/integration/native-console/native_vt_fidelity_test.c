@@ -5,35 +5,6 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
-static const char *sequences[]={
-    "\x1b[31;44mA\x1b[92;105mB\x1b[0mC",
-    "\x1b[38;5;196;48;5;21mA\x1b[38;5;123;48;5;234mB\x1b[0mC",
-    "\x1b[38;2;123;45;67;48;2;23;145;210mA\x1b[38;2;10;200;90;48;2;190;30;160mB\x1b[0mC",
-    "\x1b[31;44mA\x1b[39;49mB\x1b[0mC"
-};
-static int emit(int index,int split)
-{
-    const char *s=sequences[index];DWORD n,w;
-    HANDLE out=GetStdHandle(STD_OUTPUT_HANDLE);
-    if(GetFileType(out)!=FILE_TYPE_CHAR && GetStdHandle(STD_ERROR_HANDLE)!=out)return 11;
-    while(*s){n=split?1:(DWORD)strlen(s);if(!WriteFile(GetStdHandle(STD_OUTPUT_HANDLE),s,n,&w,NULL)||w!=n)return 10;s+=n;}
-    return 0;
-}
-/* One Console writer per architecture. The observer checks the complete
- * frame following every command, including each fragmented write. */
-static int emit_batch(const char *name)
-{
-    HANDLE ready=OpenEventA(EVENT_MODIFY_STATE,FALSE,name);
-    BYTE request;DWORD n;
-    if(!ready)return 12;
-    while(ReadFile(GetStdHandle(STD_INPUT_HANDLE),&request,1,&n,NULL)){
-        if(n!=1 || request>=8 || emit(request/2,request%2) || !SetEvent(ready))return 13;
-    }
-    DWORD error=GetLastError();
-    CloseHandle(ready);
-    return error==ERROR_BROKEN_PIPE?0:14;
-}
-#ifndef VT_PRODUCER_ONLY
 #include "ntvwm-exe/console_state.h"
 #include "ntvwm-exe/native_text.h"
 #include "../../ntcon-exe/session_fixture.h"
@@ -163,6 +134,7 @@ done:
 }
 static void raw_outputs(const char *exe,const char *prefix)
 {
+    static const char expected[]="\x1b[38;2;123;45;67;48;2;23;145;210mA\x1b[38;2;10;200;90;48;2;190;30;160mB\x1b[0mC";
     char path[2048],actual[256]={0};HANDLE file,read_pipe,write_pipe;DWORD count,mode;
     sprintf_s(path,sizeof(path),"%s.raw",prefix);
     file=CreateFileA(path,GENERIC_READ|GENERIC_WRITE,0,NULL,CREATE_ALWAYS,FILE_ATTRIBUTE_NORMAL,NULL);
@@ -170,11 +142,11 @@ static void raw_outputs(const char *exe,const char *prefix)
     CHECK(!GetConsoleMode(file,&mode));CHECK(finish_producer(start_producer(exe,file,GetStdHandle(STD_INPUT_HANDLE),NULL)));
     CHECK(SetFilePointer(file,0,NULL,FILE_BEGIN)!=INVALID_SET_FILE_POINTER);
     CHECK(ReadFile(file,actual,sizeof(actual),&count,NULL));
-    CHECK(count==strlen(sequences[2]) && !memcmp(actual,sequences[2],count));CloseHandle(file);
+    CHECK(count==strlen(expected) && !memcmp(actual,expected,count));CloseHandle(file);
     if(!CreatePipe(&read_pipe,&write_pipe,NULL,0)){CHECK(FALSE);return;}
     CHECK(!GetConsoleMode(write_pipe,&mode));CHECK(finish_producer(start_producer(exe,write_pipe,GetStdHandle(STD_INPUT_HANDLE),NULL)));CloseHandle(write_pipe);
     CHECK(ReadFile(read_pipe,actual,sizeof(actual),&count,NULL));
-    CHECK(count==strlen(sequences[2]) && !memcmp(actual,sequences[2],count));CloseHandle(read_pipe);
+    CHECK(count==strlen(expected) && !memcmp(actual,expected,count));CloseHandle(read_pipe);
 }
 static int verify(const char *report,const char *writer)
 {
@@ -241,12 +213,8 @@ done:
     if(original){CHECK(GetConsoleScreenBufferInfoEx(original,&restored));CHECK(!memcmp(initial.ColorTable,restored.ColorTable,sizeof(initial.ColorTable)));CloseHandle(original);}
     fprintf(logfile,"RESULT checks=%u failures=%u\n",checks,failures);fclose(logfile);return failures?1:0;
 }
-#endif
 int main(int argc,char **argv)
 {
-    if(argc==3 && !strcmp(argv[1],"--batch"))return emit_batch(argv[2]);
-    if(argc==4 && !strcmp(argv[1],"--emit")){int i=atoi(argv[2]);return i>=0&&i<4?emit(i,atoi(argv[3])):2;}
-#ifndef VT_PRODUCER_ONLY
     if(argc==4){
         char report[2048];
         if(sprintf_s(report,sizeof(report),"%s.x64",argv[1])<0)return 2;
@@ -254,6 +222,5 @@ int main(int argc,char **argv)
         int second=verify(report,argv[3]);
         return first?first:second;
     }
-#endif
     return 2;
 }

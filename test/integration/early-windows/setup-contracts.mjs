@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createGuestInstall, freshGuestProbePath, removeGuestProbeCopy } from '../prepare-guest-probe-copy.mjs';
-import { fixtureOptions, freshEvidence, hashFile as hash, repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
+import { fixtureOptions, freshEvidence, hashFile as hash, repo, runOwned } from '../../support/fixture-process.mjs';
 
 const { Version = '101', ToolRoot, BuildRoot } = fixtureOptions(['BuildRoot'], ['ToolRoot', 'Version']);
 assert(['101', '203'].includes(Version), 'Expected Win101 or Win203');
@@ -15,7 +15,6 @@ const kernel = Version === '101' ? 'WIN100' : 'WIN200';
 const helpers = ['HASH.EXE', 'INI.EXE', 'PEHOOK16.EXE', 'PH16HLPR.CMD', 'PIF.EXE', 'SETUP.CMD', 'SETVER.EXE', 'WIN.CMD'];
 const read = file => fs.readFileSync(file, 'utf8');
 const exists = file => fs.existsSync(file);
-const results = [];
 function requireFiles(root, files) {
     for (const name of files) assert(fs.statSync(path.join(root, name)).isFile(), 'Missing file: ' + name);
 }
@@ -24,12 +23,10 @@ function checkHelpers(patch) {
         .map(entry => entry.name.toUpperCase()).sort(), helpers);
 }
 async function run(label, file, args, { env, expected = 0, verbatim = false } = {}) {
-    const stdout = path.join(out, label + '.out');
-    const stderr = path.join(out, label + '.err');
-    const result = await runOwned(file, args, { stdout, stderr, env, timeout: 60000, windowsVerbatimArguments: verbatim });
-    assert.equal(result.exit, expected, label + ' exit differs. See ' + stdout + ' and ' + stderr);
-    results.push({ label, exit: result.exit });
-    return read(stdout);
+    const capture = {};
+    const result = await runOwned(file, args, { capture, env, timeout: 60000, windowsVerbatimArguments: verbatim });
+    assert.equal(result.exit, expected, label + ' exit differs. ' + capture.stdout + capture.stderr);
+    return capture.stdout;
 }
 function quote(file) {
     assert(!/["%\r\n]/.test(file), 'CMD fixture path contains unsupported characters');
@@ -43,10 +40,16 @@ async function batch(label, script, input, expected, env) {
 }
 async function viewPif(guestPatch, label, file, row) {
     const lines = (await run(label, path.join(release, 'PIF.EXE'), ['show', file])).split(/\r?\n/);
-    for (const expected of [row, 'DIRECTORY=' + path.dirname(guestPatch), 'ARGUMENTS=', 'CHECKSUM=VALID',
+    // A generated STDPIF sum can be zero for a particular installation path.
+    // Check the byte even when the inspector calls that legacy encoding NONE.
+    const bytes = fs.readFileSync(file);
+    assert(bytes.length >= 369);
+    const sum = bytes.subarray(2, 369).reduce((a, b) => a + b, 0) & 255;
+    assert.equal(bytes[1], sum, label);
+    for (const expected of [row, 'DIRECTORY=' + path.dirname(guestPatch), 'ARGUMENTS=', 'CHECKSUM=' + (sum ? 'VALID' : 'NONE'),
         'STANDARD.MS_FLAGS=0x10', 'STANDARD.CLOSE_ON_EXIT=YES', 'CONFIG=' + path.join(guestPatch, 'CONFIG.NT'),
         'AUTOEXEC=' + path.join(guestPatch, 'AUTOEXEC.NT')]) assert(lines.includes(expected), expected);
-    return fs.readFileSync(file);
+    return bytes;
 }
 function media(name) {
     const directory = path.join(out, name);
@@ -211,5 +214,4 @@ fs.writeFileSync(conflictMouse + '.BAK', 'unrecognised backup');
 const beforeConflict = hash(conflictMouse);
 await patchMedia('conflict', 'APPLY', conflict, 5);
 assert.equal(hash(conflictMouse), beforeConflict);
-writeJson(path.join(out, 'result.json'), { version: Version, pehook16Sha256: adapter, results, unapplyResidue });
 console.log('PASS Win' + display + ' APPLY, SETUP, launch selection, and original mouse restoration');

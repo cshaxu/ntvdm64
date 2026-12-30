@@ -2,6 +2,7 @@ import { privateDesktop, observerJob } from '../support/integration-process.mjs'
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { prepareTestMedia, testMedia } from '../support/test-media.mjs';
 import { fileURLToPath } from 'node:url';
 import { setTimeout as delay } from 'node:timers/promises';
 import { buildFixture, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
@@ -27,13 +28,15 @@ const callbackWorkload = switches.has('callbackworkload') || Boolean(CallbackCos
 const validRva = value => /^[0-9a-f]{1,8}$/i.test(value) && parseInt(value, 16) > 0;
 assert(!CallbackCostRva || (validRva(CallbackCostRva)), 'Callback diagnostic requires one nonzero RVA');
 const root = freshEvidence('BuildRoot', ['--build-root', path.resolve(repo, BuildRoot)]);
+prepareTestMedia(['WIN31'], root);
+const mine = path.join(testMedia('WIN31'), 'WINMINE.EXE');
 const at = name => path.join(root, name);
 const observer = fs.realpathSync(Observer);
 const pkg = fs.realpathSync(PackageRoot);
 const binary = path.join(pkg, 'system32');
 assert(!installed || pkg.toLowerCase() === 'o:\\winnt', 'Installed scope mismatch');
 const fixture = name => path.join(repo, 'test/integration/observation', name);
-const inputs = [fileURLToPath(import.meta.url), observer, fs.realpathSync(CompilerDriver),
+const inputs = [mine, fileURLToPath(import.meta.url), observer, fs.realpathSync(CompilerDriver),
     fixture('wow_mine_latency_probe.c'), fixture('wow_mine_gameplay_probe.c'), fixture('wow_gameplay_capture.h'), fixture('wow_native_pc_sample.c'),
     fixture('logon_environment.c'), path.join(repo, 'tools/build/fixtures/wow-latency.cmake')];
 
@@ -123,7 +126,7 @@ async function observe({ name, stage, bin, logon, latency, sampler, word }) {
     const owned = new AbortController();
     const processes = [];
     const observed = start('observer', observer, [path.join(bin, 'run16.exe'), stage, report,
-        '--wait', 'winmine', '--observation-timeout-ms', '60000'], 75000, env);
+        '--wait', mine, '--observation-timeout-ms', '60000'], 75000, env);
     try {
         const workerImage = path.join(bin, 'ntvdm.exe');
         const deadline = Date.now() + 12000;

@@ -5,26 +5,24 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { capturedTool, hashFile, repo } from './fixture-process.mjs';
+import { guestMedia, testMedia } from './test-media.mjs';
 
-const manifestPath = path.join(repo, 'assets/winnt-guest-manifest.json');
-export const guestArchive = path.join(repo, 'assets/winnt.zip');
+export { guestMedia };
+assert.equal(guestMedia.schema, 'ntvdm64.guest-archive.v2');
+export const guestArchive = path.join(repo, 'assets/WINNT.zip');
 const commandMember = 'WINNT/SYSTEM32/COMMAND.COM';
 const openNtCommandHash = '908A77AC617C2D741F0AA1B73F73973DCF29ADC91F092E5BCB02173C8C732C43';
 
-function manifest() {
-    return JSON.parse(fs.readFileSync(manifestPath, 'utf8').replace(/^\uFEFF/, ''));
-}
-
 export function verifiedGuestCommandBanner(command, requireXp = false) {
     const hash = hashFile(command);
-    const rows = manifest().files.filter(row => row.path === commandMember);
+    const rows = guestMedia.files.filter(row => row.path === commandMember);
     assert.equal(rows.length, 1, 'Guest manifest must declare exactly one COMMAND.COM');
     if (hash === rows[0].sha256.toUpperCase()) return 'Microsoft(R) Windows DOS';
     if (!requireXp && hash === openNtCommandHash) return 'Microsoft(R) Windows NT DOS';
     throw new Error('Unexpected package COMMAND.COM identity: ' + command + ' (SHA256 ' + hash + ')');
 }
 
-export function listGuestArchiveMembers() {
+function listGuestArchiveMembers() {
     const result = spawnSync('tar.exe', ['-tf', guestArchive],
         { encoding: 'utf8', ...capturedTool, timeout: 15000 });
     if (result.error) throw result.error;
@@ -33,23 +31,59 @@ export function listGuestArchiveMembers() {
 }
 
 export function readGuestArchiveMember(member) {
-    const extracted = spawnSync('tar.exe', ['-xOf', guestArchive, '--', member],
+    const name = member === '*' ? 'WINNT' : member.split('/')[0];
+    assert(name === 'WINNT' || Object.hasOwn(guestMedia.tests, name), 'Unknown guest archive: ' + name);
+    const file = path.join(repo, 'assets', name + '.zip');
+    if (name !== 'WINNT') assert.equal(hashFile(file), guestMedia.tests[name].toUpperCase());
+    const extracted = spawnSync('tar.exe', ['-xOf', file, '--', member],
         { ...capturedTool, maxBuffer: 32 * 1024 * 1024, timeout: 15000 });
     if (extracted.error) throw extracted.error;
     assert.equal(extracted.status, 0, 'Could not extract declared guest: ' + member);
     return extracted.stdout;
 }
 
-export function readVerifiedGuestArchiveMember(member, row, bytes = readGuestArchiveMember(member)) {
+// The digest authenticates the compressed bytes even for files replaced
+// during publication. Compare the declared names against the actual ZIP.
+export function verifiedGuestMembers() {
+    assert.equal(hashFile(guestArchive), guestMedia.archive_sha256.toUpperCase(), 'Guest archive hash mismatch');
+    const rows = [...guestMedia.files, ...guestMedia.archive_only];
+    const names = listGuestArchiveMembers();
+    assert.equal(names.length, rows.length);
+    const entries = new Map(rows.map(row => [row.path, row]));
+    assert.equal(new Set(rows.map(row => row.path.toLowerCase())).size, rows.length, 'Duplicate guest manifest path');
+    assert.equal(new Set(names).size, names.length, 'Duplicate ZIP member');
+    return names.map(name => {
+        assert(entries.has(name), 'Unexpected guest: ' + name);
+        return entries.get(name);
+    });
+}
+
+// Standalone archive auditors also inspect the original bytes of every entry.
+export function verifiedGuestInventory() {
+    const rows = verifiedGuestMembers();
+    const contents = readGuestArchiveMember('*');
+    let offset = 0;
+    const result = new Map();
+    for (const row of rows) {
+        const name = row.path;
+        const end = offset + row.bytes;
+        result.set(name, verifyBytes(name, row, contents.subarray(offset, end)));
+        offset = end;
+    }
+    assert.equal(offset, contents.length);
+    return result;
+}
+
+function verifyBytes(member, row, bytes) {
     const sha256 = createHash('sha256').update(bytes).digest('hex').toUpperCase();
     assert(sha256 === row.sha256.toUpperCase() && bytes.length === row.bytes, 'Guest identity mismatch: ' + member);
     return { bytes, sha256 };
 }
 
 export function copyVerifiedGuestArchiveMembers(destination, members, verified) {
-    const declared = manifest();
+    const declared = guestMedia;
     assert.equal(hashFile(guestArchive), declared.archive_sha256.toUpperCase(), 'Guest archive hash mismatch');
-    const rows = [...declared.files, ...declared.archive_only];
+    const rows = [...declared.files, ...declared.archive_only, ...declared.test_files];
     fs.mkdirSync(destination, { recursive: true });
     const root = fs.realpathSync(destination);
     const destinations = new Set();
@@ -73,10 +107,13 @@ export function copyVerifiedGuestArchiveMembers(destination, members, verified) 
         }
         // Reuse extraction only within a caller-owned batch. Each destination
         // still has its own verified archive, manifest and private file.
-        const archiveKey = declared.archive_sha256 + ':' + member;
-        const { bytes, sha256 } = readVerifiedGuestArchiveMember(member, matches[0], verified?.get(archiveKey));
+        const [archive, ...relative] = member.split('/');
+        const archiveKey = (archive === 'WINNT' ? declared.archive_sha256 : declared.tests[archive]) + ':' + member;
+        const data = verified?.get(archiveKey) ?? (process.env.NTVDM_TEST_MEDIA ?
+            fs.readFileSync(path.join(testMedia(archive), ...relative)) : readGuestArchiveMember(member));
+        const { bytes, sha256 } = verifyBytes(member, matches[0], data);
         verified?.set(archiveKey, bytes);
-        return { source: 'assets/winnt.zip:' + member, target, path: file, sha256, bytes };
+        return { source: 'assets/' + archive + '.zip:' + member, target, path: file, sha256, bytes };
     });
     return files.map(({ bytes, ...row }) => {
         fs.mkdirSync(path.dirname(row.path), { recursive: true });

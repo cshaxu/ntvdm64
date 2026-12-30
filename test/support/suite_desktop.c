@@ -38,7 +38,8 @@ static DWORD WINAPI count_images(void *port)
             else ++counts[i];
             // Match worker starts to an isolated runtime and its observer interval.
             if (name && (!_wcsicmp(name, L"\\run16.exe") || !_wcsicmp(name, L"\\ntvdm.exe") ||
-                         !_wcsicmp(name, L"\\ntsrv.exe") || !_wcsicmp(name, L"\\ntvwm.exe"))) {
+                         !_wcsicmp(name, L"\\ntsrv.exe") || !_wcsicmp(name, L"\\ntvwm.exe") ||
+                         !_wcsicmp(name, L"\\edit.exe"))) {
                 FILETIME start, end, kernel, user;
                 if (GetProcessTimes(process, &start, &end, &kernel, &user)) {
                     ULARGE_INTEGER stamp;
@@ -138,19 +139,179 @@ static void CALLBACK shown(HWINEVENTHOOK hook, DWORD event, HWND window, LONG ob
     TerminateJobObject(job, 125);
 }
 
+// The supervisor is already alive before the first writer. Watch its
+// managed output tree without another process, a directory scan or a timer.
+typedef struct {
+    HANDLE root;
+    OVERLAPPED op;
+    DWORD side;
+    BOOL delivery, bad, probe;
+    WCHAR *prefix;
+    LARGE_INTEGER ticks;
+    BYTE buffer[2][512 * 1024];
+} WRITE_GUARD;
+static WRITE_GUARD guard;
+
+static BOOL arm(void)
+{
+    ResetEvent(guard.op.hEvent);
+    return ReadDirectoryChangesExW(guard.root, guard.buffer[guard.side], sizeof guard.buffer[0],
+        TRUE, FILE_NOTIFY_CHANGE_FILE_NAME | FILE_NOTIFY_CHANGE_LAST_WRITE | FILE_NOTIFY_CHANGE_SIZE,
+        NULL, &guard.op, NULL, ReadDirectoryNotifyExtendedInformation);
+}
+
+static BOOL begin_guard(WCHAR *dir, WCHAR *prefix)
+{
+    guard.prefix = prefix;
+    guard.delivery = GetEnvironmentVariableW(L"NTVDM_DELIVERY_TEST_ROOT", NULL, 0) != 0;
+    guard.root = CreateFileW(dir, FILE_LIST_DIRECTORY, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+        NULL, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OVERLAPPED | FILE_FLAG_OPEN_REPARSE_POINT, NULL);
+    guard.op.hEvent = CreateEventW(NULL, TRUE, FALSE, NULL);
+    return guard.root != INVALID_HANDLE_VALUE && guard.op.hEvent && arm();
+}
+
+static BOOL allowed(WCHAR *path)
+{
+    size_t n = wcslen(guard.prefix);
+    if (_wcsnicmp(path, guard.prefix, n)) return TRUE;
+    path += n;
+    if (!_wcsnicmp(path,L"unit-tests\\",11)) {
+        path += 11;
+        if (guard.delivery && !_wcsicmp(path,L"checkpoint.json")) return TRUE;
+        if (!_wcsnicmp(path,L"ctest\\",6) && wcsstr(path,L"\\CMakeFiles\\InstallScripts.json")) return TRUE;
+        if (wcsstr(path,L".json") || wcsstr(path,L".stdout") || wcsstr(path,L".stderr") ||
+            wcsstr(path,L".log") || wcsstr(path,L".xml")) return FALSE;
+        // Actual filesystem cases. Other lanes communicate entirely by pipe.
+        return (!_wcsnicmp(path,L"native-host\\host\\",17) || !_wcsnicmp(path,L"native-host\\native\\",19) ||
+                !_wcsnicmp(path,L"cpu-worker-spc",14) || !_wcsnicmp(path,L"ctest\\x",7) ||
+                !_wcsnicmp(path,L"addon\\vectors\\",14) || !_wcsnicmp(path,L"addon\\vdmfat-",13) ||
+                !_wcsnicmp(path,L"addon\\w9xlfn-",13) || !_wcsnicmp(path,L"addon\\compat-instructions\\",26) ||
+                (path[0] == L'R' && !_wcsicmp(path + 1 + wcsspn(path + 1,L"0123456789abcdefABCDEF"), L".COM")));
+    }
+    if (!wcschr(path,L'\\'))
+        return wcsstr(path,L".environment.txt") || !_wcsicmp(path,L"timings.json") ||
+               (guard.delivery && !_wcsicmp(path,L"completed-gates.json"));
+    return _wcsnicmp(path,L"commands\\",9) && !wcsstr(path,L"\\starts.json") && !wcsstr(path,L".bmp.gz");
+}
+
+static BOOL consume_changes(BOOL done)
+{
+    DWORD bytes;
+    if (done) CancelIoEx(guard.root, &guard.op);
+    if (!GetOverlappedResult(guard.root, &guard.op, &bytes, TRUE))
+        return done && GetLastError() == ERROR_OPERATION_ABORTED;
+    BYTE *batch = guard.buffer[guard.side];
+    guard.side ^= 1;
+    if (!bytes || (!done && !arm())) return FALSE;
+    for (DWORD offset = 0; offset < bytes;) {
+        FILE_NOTIFY_EXTENDED_INFORMATION *entry = (void *)(batch + offset);
+        if (!(entry->FileAttributes & FILE_ATTRIBUTE_DIRECTORY) &&
+            entry->Action != FILE_ACTION_REMOVED && entry->Action != FILE_ACTION_RENAMED_OLD_NAME) {
+            WCHAR file[1024];
+            if (entry->FileNameLength >= sizeof file) return FALSE;
+            memcpy(file, entry->FileName, entry->FileNameLength);
+            file[entry->FileNameLength / sizeof(WCHAR)] = 0;
+            if (!guard.bad && !allowed(file)) {
+                if (!guard.probe) fwprintf(stderr,L"Unexpected test write: %ls\n",file);
+                guard.bad = TRUE;
+            }
+        }
+        if (!entry->NextEntryOffset) break;
+        offset += entry->NextEntryOffset;
+    }
+    return TRUE;
+}
+
+static BOOL prepare_guard(int argc, wchar_t **argv)
+{
+    if (!wcscmp(argv[1],argv[0])) return TRUE;
+    for (int i = 2; i+1 < argc; i++) {
+        BOOL units = !wcscmp(argv[i],L"--output-root");
+        if (!units && wcscmp(argv[i],L"--log-root")) continue;
+        WCHAR dir[MAX_PATH];
+        DWORD size = GetFullPathNameW(argv[i+1], ARRAYSIZE(dir), dir, NULL);
+        if (!size || size >= ARRAYSIZE(dir)) return FALSE;
+        WCHAR *name = wcsrchr(dir,L'\\');
+        if (!name || _wcsicmp(name+1, units ? L"unit-tests" : L"Full")) return FALSE;
+        *name = 0;
+        LARGE_INTEGER start, end;
+        QueryPerformanceCounter(&start);
+        BOOL ok = begin_guard(dir,units ? L"" : L"Full\\");
+        QueryPerformanceCounter(&end);
+        guard.ticks.QuadPart = end.QuadPart - start.QuadPart;
+        return ok;
+    }
+    return TRUE;
+}
+
 static DWORD supervise(HANDLE child)
 {
     DWORD result = 125;
+    HANDLE signals[] = {child,guard.op.hEvent};
     for (;;) {
         MSG msg;
-        DWORD state = MsgWaitForMultipleObjects(1, &child, FALSE, INFINITE, QS_ALLINPUT);
+        DWORD state = MsgWaitForMultipleObjects(guard.root ? 2 : 1, signals, FALSE, INFINITE, QS_ALLINPUT);
         while (PeekMessageW(&msg, NULL, 0, 0, PM_REMOVE)) DispatchMessageW(&msg);
         if (escaped || state == WAIT_FAILED) return 125;
-        if (state == WAIT_OBJECT_0) {
+        BOOL done = state == WAIT_OBJECT_0;
+        if (guard.root && (done || state == WAIT_OBJECT_0 + 1)) {
+            LARGE_INTEGER start, end;
+            QueryPerformanceCounter(&start);
+            BOOL ok = consume_changes(done);
+            QueryPerformanceCounter(&end);
+            guard.ticks.QuadPart += end.QuadPart - start.QuadPart;
+            if (!ok) {
+                fwprintf(stderr,L"Lost test write notifications (%lu)\n",GetLastError());
+                return 125;
+            }
+        }
+        if (done) {
             GetExitCodeProcess(child, &result);
-            return result;
+            if (guard.root && GetEnvironmentVariableW(L"NTVDM_TRACE_ENTRY", NULL, 0)) {
+                LARGE_INTEGER frequency;
+                QueryPerformanceFrequency(&frequency);
+                printf("write-guard-ms %.3f\n",1000.0 * (double)guard.ticks.QuadPart / (double)frequency.QuadPart);
+            }
+            return guard.bad && !result ? 126 : result;
         }
     }
+}
+
+// Exercise transient writes in the existing console self-check only for
+// L0. Test the same kernel registration and decision as the parent.
+static BOOL verify_guard(void)
+{
+    WCHAR temp[MAX_PATH], dir[MAX_PATH], name[MAX_PATH], moved[MAX_PATH];
+    DWORD length = GetTempPathW(MAX_PATH, temp);
+    if (!length || length >= MAX_PATH ||
+        swprintf_s(dir, MAX_PATH, L"%lsio-%lu", temp, GetCurrentProcessId()) < 0 ||
+        !CreateDirectoryW(dir, NULL)) return FALSE;
+    BOOL ok = FALSE;
+    if (swprintf_s(name, MAX_PATH,L"%ls\\trace.log",dir) < 0 ||
+        swprintf_s(moved, MAX_PATH,L"%ls\\moved",dir) < 0) goto cleanup;
+    for (int test = 0; test < 3; ++test) {
+        HANDLE h = CreateFileW(name, GENERIC_WRITE, 0, NULL, CREATE_NEW, 0, NULL);
+        if (h == INVALID_HANDLE_VALUE) goto cleanup;
+        CloseHandle(h);
+        if (!test && !DeleteFileW(name)) goto cleanup;
+        guard.bad = FALSE;
+        guard.probe = TRUE;
+        if (!begin_guard(dir,L"")) goto cleanup;
+        h = CreateFileW(name, GENERIC_WRITE, 0, NULL, OPEN_ALWAYS, 0, NULL);
+        if (h == INVALID_HANDLE_VALUE) goto cleanup;
+        DWORD bytes;
+        BOOL changed = WriteFile(h,"x",1,&bytes,NULL) && bytes == 1 &&
+            SetFilePointer(h,0,NULL,FILE_BEGIN) == 0 && SetEndOfFile(h);
+        CloseHandle(h);
+        if (!changed || (test == 2 && !MoveFileW(name,moved)) ||
+            (!test && !DeleteFileW(name)) || !consume_changes(TRUE) || !guard.bad) goto cleanup;
+        CloseHandle(guard.op.hEvent);
+        CloseHandle(guard.root);
+        if (test && !DeleteFileW(test == 2 ? moved : name)) goto cleanup;
+    }
+    ok = TRUE;
+cleanup:
+    return RemoveDirectoryW(dir) && ok;
 }
 
 static int check_console(BOOL allocate)
@@ -190,6 +351,7 @@ int wmain(int argc, wchar_t **argv)
     negative = argc == 3 && !wcscmp(argv[2], L"--test-window");
 
     if (argc == 2 && !wcscmp(argv[1], L"--verify")) return isolated() ? 0 : 125;
+    if (argc == 2 && !wcscmp(argv[1], L"--check-files")) return !check_console(TRUE) && verify_guard() ? 0 : 125;
     if (argc == 2 && !wcscmp(argv[1], L"--check-console")) return check_console(TRUE);
     if (argc == 2 && (!wcscmp(argv[1], L"--check-dedicated") ||
                       !wcscmp(argv[1], L"--check-implicit"))) return check_console(FALSE);
@@ -247,7 +409,7 @@ int wmain(int argc, wchar_t **argv)
             &limits, sizeof(limits)) && SetEnvironmentVariableW(L"NTVDM_SUITE_DESKTOP", name) &&
         CreateProcessW(argv[1], command, NULL, NULL, TRUE, CREATE_SUSPENDED | creation,
                        NULL, NULL, &start, &child)) {
-        if (AssignProcessToJobObject(job, child.hProcess) && ResumeThread(child.hThread) != (DWORD)-1) {
+        if (AssignProcessToJobObject(job, child.hProcess) && prepare_guard(argc,argv) && ResumeThread(child.hThread) != (DWORD)-1) {
             status = supervise(child.hProcess);
             if (GetEnvironmentVariableW(L"NTVDM_TRACE_ENTRY", NULL, 0) && argv[1] && wcscmp(argv[1], argv[0])) {
                 JOBOBJECT_BASIC_ACCOUNTING_INFORMATION totals;

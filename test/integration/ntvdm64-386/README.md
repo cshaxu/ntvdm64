@@ -178,7 +178,7 @@ and execute another native command returning37. The runtime matrix checks that t
 cleanup and records that observation. This does not force the new command to
 overlap an old frontend's pending retirement or prove all worker retirement.
 
-`-OrderedCommandImage <ordered-command.exe> -FirstCommand A|B` extends
+`-OrderedCommandImage assets/test/host/ORDER.EXE -FirstCommand A|B` extends
 `-RealCommand` with two real native processes per54:08 round. The first
 publishes its PID and waits for the second to open that process. The second
 waits on the actual process handle and validates its exit code before exiting
@@ -235,7 +235,7 @@ after commands and this wake; they must not be compared as lifetime intervals.
 Command execution overlap and opposite exit orders use the separate ordered
 native-command witness.
 
-`--production-native --ordered-command-image <ordered-command.exe> --service-loss`
+`--production-native --ordered-command-image assets/test/host/ORDER.EXE --service-loss`
 selects the service interruption witness. Use `--worker-close-monitor <monitor>`
 in place of `--service-loss` to request managed worker close, and add
 `--console-close` to select Console close. Both VM native tasks

@@ -1,3 +1,4 @@
+import { win16Image } from './images.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -27,7 +28,6 @@ const { PackageRoot, Observer, OutputRoot } = fixtureOptions(['PackageRoot', 'Ob
 const root = freshEvidence('OutputRoot', ['--output-root', OutputRoot]);
 const out = file => path.join(root, file);
 const observer = fs.realpathSync(Observer);
-const tool = file => path.join(repo, 'build/.ninja/fixtures-x86', file);
 await withPhysicalRuntimeStage(PackageRoot, observer, async (cwd, bin) => {
     const env = { ...process.env, ...privateDesktop, PATH: bin + ';' + path.join(process.env.SystemRoot, 'System32') };
     const launcher = path.join(bin, 'run16.exe');
@@ -40,11 +40,10 @@ await withPhysicalRuntimeStage(PackageRoot, observer, async (cwd, bin) => {
         const copy = (source, name) => fs.copyFileSync(source, file(name), fs.constants.COPYFILE_EXCL);
         if (bits === 32) {
             assert.equal(hashFile(path.join(bin, 'WINOLDAP.MOD')), '506718E946B08B485E637DCCD62BD786B242618045DFD2F51E8FD6DE830A29DD');
-            copy(tool('guest-probes/win16/WOACALL.EXE'), 'WOACALL.EXE');
-            const receipt = out('winexec.txt');
+            copy(win16Image('WOACALL.EXE'), 'WOACALL.EXE');
             const result = await runOwned(launcher, ['--wait', file('WOACALL.EXE')],
-                {cwd: dir, env, stdout: receipt + '.out', timeout: 45000});
-            assert.equal(result.exit, 0);
+                {cwd: dir, env, timeout: 45000});
+            assert.equal(result.exit, 0, result.stderr);
             const launch = fs.readFileSync(file('RESULT.BIN'));
             assert.equal(launch.length, 8);
             assert.equal(launch.toString('ascii', 0, 4), 'WOA1');
@@ -52,10 +51,10 @@ await withPhysicalRuntimeStage(PackageRoot, observer, async (cwd, bin) => {
             assert.equal(launch.readUInt16LE(6), 0);
             assert.equal(fs.readFileSync(file('CHILD.TXT'), 'ascii').trim(), 'WOA-NATIVE');
         }
-        copy(tool('guest-probes/forcedos/DUAL.EXE'), 'DUAL.EXE');
-        copy(tool('guest-probes/generic-normal/GENHOST.DLL'), 'GENHOST.DLL');
-        copy(tool('forcedos-parent.exe'), 'PARENT.EXE');
-        copy(tool(bits === 32 ? 'mixed-batch-cui.exe' : '../fixtures-x64/mixed-batch-cui.exe'), 'FINAL.EXE');
+        copy(win16Image('DUAL.EXE'), 'DUAL.EXE');
+        copy(path.join(repo, 'assets/test/host/GENHOST.DLL'), 'GENHOST.DLL');
+        copy(path.join(repo, 'assets/test/host/forcedos-parent.exe'), 'PARENT.EXE');
+        copy(path.join(repo, 'assets/test/host', bits === 32 ? 'x86' : 'x64', 'mixed-batch-cui.exe'), 'FINAL.EXE');
 
         // Exercise the explicit launcher from a real COMMAND batch as well
         // as the implicit native path. The stub and NE have separate receipts.
@@ -80,8 +79,8 @@ await withPhysicalRuntimeStage(PackageRoot, observer, async (cwd, bin) => {
         assert.equal(machine(cmd), wide ? 0x8664 : 0x14c);
         const report = out('bridge' + bits + '.txt');
         const run = await runOwned(observer, [launcher, dir, report, '--wait', cmd, '/d', '/c', 'BRIDGE.BAT',
-            '--observation-timeout-ms', '45000'], {cwd: dir, env, stdout: report + '.stdout', timeout: 55000});
-        assert.equal(run.exit, 0, report);
+            '--observation-timeout-ms', '45000'], {cwd: dir, env, timeout: 55000});
+        assert.equal(run.exit, 0, report + ' ' + run.stderr);
         const log = fs.readFileSync(report, 'utf8');
         assert.match(log, /^result=exited\r?$/m);
         assert.match(log, /^exit=0x00000013\r?$/im);

@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { bindInstall } from '../../../tools/build/stage-dos.mjs';
-import { repo, writeJson } from '../../support/fixture-process.mjs';
+import { repo } from '../../support/fixture-process.mjs';
 import { prepareEditorGrid } from '../ntvdm64-386/verify-win31-identity.mjs';
 import { guardProgramGroups, fileMenuState } from '../ntvdm64-386/windowed-editor-frame.mjs';
 import { editorFixture, runEditors } from '../ntvdm64-386/windowed-editors.mjs';
@@ -26,7 +26,7 @@ function prepare({ c, win, addon, patch, InstallSource }) {
     checkDrivers(win, addon);
     for (const file of [patch('READY.BIN'), path.join(c, 'BOX.TXT'), path.join(c, 'RETURN.TXT')])
         assert(!fs.existsSync(file), file);
-    fs.copyFileSync(path.join(repo, 'assets/test/VX.COM'), path.join(c, 'VX.COM'), exclusive);
+    fs.copyFileSync(path.join(repo, 'assets/test/dos/VX.COM'), path.join(c, 'VX.COM'), exclusive);
     create(path.join(c, 'EDITORS.BAT'), [
         '@echo off', 'cd \\windows', 'win /3', 'echo RETURNED>C:\\RETURN.TXT', 'C:\\END.COM'
     ]);
@@ -35,12 +35,19 @@ function prepare({ c, win, addon, patch, InstallSource }) {
 // On 3.0 COMMAND opens the document. On 3.1/3.2 the controller types
 // EA A or EB B at the foreground prompt after the VM is ready.
 function prompt(patch, id) {
-    for (const suffix of ['RDY', 'RUN', 'END']) assert(!fs.existsSync(patch(id + '.' + suffix)));
+    for (const suffix of ['RDY', 'RUN', 'END', 'ERR']) assert(!fs.existsSync(patch(id + '.' + suffix)));
     const native = id === 'A';
     const startup = native ? ['@C:\\VX.COM', '@if not errorlevel 1 ver >C:\\BOX.TXT'] : [];
-    const command = 'O:\\WINNT\\EDIT.' + (native ? 'EXE ' : 'COM ') + (auto ? id + '.TXT' : '%1.TXT');
+    const editor = native ? 'EDIT.EXE' : 'EDIT.COM';
+    const command = patch(editor) + (auto ? ' ' + id + '.TXT' : ' %1.TXT');
     const edit = ['@echo ' + command + '>' + id + '.RUN', '@' + command, '@echo CLOSED>' + id + '.END'];
     const file = 'E' + id + '.BAT';
+    // COMMAND 6.22 has no %ERRORLEVEL%. Capture the return before ECHO.
+    edit.splice(2, 0, '@if not errorlevel 1 goto closed',
+        ...Array.from({length:255}, (_,i) => {
+            const n = i+1;
+            return '@if errorlevel '+n+(n===255?'':' if not errorlevel '+(n+1))+' echo '+n+'>>'+id+'.ERR';
+        }), ':closed');
     if (auto) {
         create(patch(file), [...startup, ...edit, '@exit']);
         return '/K ' + file;
@@ -73,7 +80,7 @@ async function menu({ buttons, dx, dy, next, capture, send }) {
 async function launch({ c, win, dest, patch, InstallSource, PriorMode }, play) {
     const disk = name => path.join(c, name);
     const swap = disk('WINDOWS/WIN386.SWP');
-    let checkGrid, swapBytes = 0;
+    let checkGrid;
     if (multimedia) {
         checkGrid = await prepareEditorGrid(suite.pkg, observer, dest, win, suite.task);
         prepareCheck(c, version, { BOOT_PATH: 'C:\\BOOT.BIN', READY_PATH: 'C:\\READY.BIN',
@@ -89,8 +96,7 @@ async function launch({ c, win, dest, patch, InstallSource, PriorMode }, play) {
         await ui.type('EDITORS.BAT');
         if (auto) return ui.until('VGA desktop', async () => (await ui.shot('initial')).length >= 640 * 350 * 4);
         await runCheck(ui, version);
-        swapBytes = fs.statSync(swap).size;
-        assert(swapBytes > 0);
+        assert(fs.statSync(swap).size > 0);
     }
     const run=action=>play({ observe: context => observeWin3({ ...context, phase: 'desktop', action }) });
     if (PriorMode) {
@@ -113,7 +119,6 @@ async function launch({ c, win, dest, patch, InstallSource, PriorMode }, play) {
     const observerExit = /^exit=(\S+)/m.exec(trace)?.[1];
     assert.equal(observerExit, '0x00000000');
     assert.equal(fs.readFileSync(disk('RETURN.TXT'), 'ascii').trim(), 'RETURNED');
-    fs.copyFileSync(disk('RETURN.TXT'), out('RETURN.TXT'), exclusive);
     assert.match(fs.readFileSync(disk('BOX.TXT'), 'ascii'), /MS-DOS Version 6\.22/i);
     assert(!fs.existsSync(swap));
     const groups = fs.readFileSync(disk('WINDOWS/PROGMAN.INI'), 'latin1');
@@ -123,9 +128,8 @@ async function launch({ c, win, dest, patch, InstallSource, PriorMode }, play) {
     if (multimedia) {
         checkGrid();
         assert.deepEqual(readReady(disk('READY.BIN'), '3'), ready);
-        verifyPixels(disk('PIXELS.BIN'), out('runtime'), 'enhanced-installed', ready.flags);
+        verifyPixels(disk('PIXELS.BIN'), out('runtime'), 'enhanced-installed');
     }
-    writeJson(log('result.json'), { version, mode: '3', swapBytes, ...ready });
     return { result: { observerExit } };
 }
 

@@ -4,7 +4,7 @@ import path from 'node:path';
 import { run } from 'node:test';
 import { createHash } from 'node:crypto';
 import { loadProof, proofKey, saveProof } from './proof.mjs';
-import { fixtureOptions, freshEvidence, repo, writeJson } from '../fixture-process.mjs';
+import { buildOwnedPath, fixtureOptions, repo, writeJson } from '../fixture-process.mjs';
 
 const start = performance.now();
 const byCatalog = process.env.NTVDM_TRACE_ENTRY ? {} : undefined;
@@ -16,7 +16,10 @@ function phase(name) {
     previous = now;
 }
 const { OutputRoot, Group } = fixtureOptions(['OutputRoot', 'Group']);
-const out = freshEvidence('OutputRoot', ['--output-root', path.resolve(repo, OutputRoot)]);
+const out = buildOwnedPath(path.resolve(repo, OutputRoot));
+const pipe = process.env.NTVDM_UNIT_REPORT === 'stdout';
+assert(!fs.existsSync(out), 'Expected fresh unit output: ' + out);
+if (!pipe) fs.mkdirSync(out);
 assert(Group === 'support' || Group === 'tools');
 const dir = path.join(repo, 'test', Group);
 const suffix = Group === 'support' ? '.test.mjs' : '.mjs';
@@ -74,7 +77,7 @@ if (Group === 'support') {
         'test/support/integration-process.mjs', 'test/support/integration-desktop.mjs', 'test/support/gate-budget.mjs'];
     certify('support-sas', ['test/support/sas-projection.test.mjs'],
         [...helpers, sas, 'tools/build/SourceProjection.cmake', 'tools/build/SasProjection.cmake'],
-        { device: fs.statSync(out).dev });
+        { device: fs.statSync(path.dirname(out)).dev });
     phase('sasProof');
     certify('support-cvid', ['test/support/cvid-local-storage.test.mjs', 'test/support/cvid-templates.test.mjs'],
         [...helpers, sas, 'test/support/cvid-render.mjs', 'tools/mvdm-templates/render.cmake',
@@ -131,10 +134,13 @@ for await (const { type, data } of run({ files: [...selected], isolation: 'none'
 const executionMs = Math.round(performance.now() - prepare);
 const order = new Map(files.map((file, index) => [sourceOf(file), index]));
 cases.sort((a, b) => order.get(a.source) - order.get(b.source));
-writeJson(path.join(out, 'result.json'), {
-    cases, byCatalog, preparationMs: Math.round(prepare - start), buildMs: 0, executionMs
-});
+const report = { cases, byCatalog, preparationMs: Math.round(prepare - start), buildMs: 0, executionMs };
+const passed = !pending.size && cases.every(item => item.passed && item.component);
+if (!pipe || !passed) {
+    if (pipe) fs.mkdirSync(out);
+    writeJson(path.join(out, 'result.json'), report);
+}
 assert(!pending.size, 'Unit files without receipts: ' + [...pending].join(', '));
-assert(cases.every(item => item.passed && item.component),
-    'Test-support unit failed, skipped, or ran outside the selected files');
+assert(passed, 'Test-support unit failed, skipped, or ran outside the selected files');
 for (const { key, sources } of proofs) saveProof(key, cases.filter(row => sources.includes(row.source)));
+if (pipe) console.log(JSON.stringify(report));

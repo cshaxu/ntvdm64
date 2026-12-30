@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { buildOwnedPath, fixtureOptions, hashFile, repo } from '../../test/support/fixture-process.mjs';
-import { guestArchive, listGuestArchiveMembers, readGuestArchiveMember } from '../../test/support/guest-archive.mjs';
+import { guestArchive, verifiedGuestInventory } from '../../test/support/guest-archive.mjs';
 
 function image(bytes) {
     const result = { format: 'DOS/data', module: null, imports: [] };
@@ -37,7 +37,7 @@ function entry(name, bytes) {
 const { Output } = fixtureOptions(['Output']);
 const output = buildOwnedPath(Output);
 assert(!fs.existsSync(output), 'Expected a fresh build-owned evidence file');
-const packaged = listGuestArchiveMembers().map(name => entry(name, readGuestArchiveMember(name)));
+const packaged = Array.from(verifiedGuestInventory(), ([name, {bytes}]) => entry(name, bytes));
 const extensions = new Set(['.dll', '.exe', '.drv', '.fon']);
 const candidates = [];
 function collect(tree) {
@@ -51,11 +51,6 @@ function collect(tree) {
 for (const tree of ['wow16', 'bin86']) {
     const source = path.join(repo, 'src/mvdm-guest', tree);
     if (fs.existsSync(source)) collect(source);
-}
-for (const name of ['WINMINE.EXE', 'SOL.EXE', 'WRITE.EXE', 'TASKMAN.EXE', 'WINVER.EXE', 'EDIT.COM', 'QBASIC.EXE',
-    'WINMINE.HLP', 'SOL.HLP', 'WRITE.HLP', 'EDIT.HLP', 'QBASIC.HLP']) {
-    const file = path.join('O:/winnt', name);
-    if (fs.statSync(file, { throwIfNoEntry: false })?.isFile()) candidates.push(entry(file, fs.readFileSync(file)));
 }
 const modules = new Set(packaged.map(row => row.module).filter(Boolean));
 const missing = [...new Set(packaged.flatMap(row => row.imports).filter(name => !modules.has(name)))].sort();

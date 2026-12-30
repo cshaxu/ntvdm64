@@ -4,82 +4,34 @@ import path from 'node:path';
 import { checkedPath } from '../output-path.mjs';
 import { repo } from '../fixture-process.mjs';
 
-// Run CTest from the owned tree. Keep executables, input paths and
-// backtraces in place. Follow only directories registered by CMake.
-export function stageCTest(cache, destination) {
-    const slash = value => value.replaceAll(path.sep, '/');
-    const prefix = slash(cache) + '/';
-    function stage(folder) {
-        const name = path.join(folder, 'CTestTestfile.cmake');
-        const file = path.join(cache, name);
-        if (folder && !fs.existsSync(file)) return false;
-        // Compiler-only subgraphs have generated CTest files too. Walk
-        // children first so an empty parent cannot hide a live descendant.
-        const listing = fs.readFileSync(file, 'utf8').replace(/^subdirs\("([^"]+)"\)$/gm, (entry, child) => {
-            assert(child.split('/').every(part => /^[\w.-]+$/.test(part) && part !== '..'), 'Invalid CTest subdirectory');
-            return stage(path.join(folder, child)) ? entry : '';
-        });
-        if (folder && !listing.replace(/^#.*$/gm, '').trim()) return false;
-        fs.mkdirSync(path.join(destination, folder), {recursive: true});
-        const text = listing.replace(
-            /(WORKING_DIRECTORY\s+"|-D(?:TEST_WORK_DIR|KVM_NAMING_ROOT)=)([^"]+)/g,
-            (entry, key, value) => {
-                if (!value.startsWith(prefix)) {
-                    assert(key === '-DKVM_NAMING_ROOT=' && path.resolve(value) === repo, 'Unexpected CTest workspace: ' + value);
-                    return entry;
-                }
-                const relative = value.slice(prefix.length);
-                assert(!relative.split('/').includes('..'), 'Invalid CTest output');
-                const dir = path.join(destination, relative);
-                // The execution plan selects the actual private working
-                // directories after discovery. Script fixtures are arguments.
-                if (key.startsWith('-D') && dir !== path.join(destination, folder))
-                    fs.mkdirSync(dir, {recursive: true});
-                return key + slash(dir);
-            }).replace(/"<TEST_WORK_DIR:([\w-]+)>"( "<TEST_HOST_FILE>")?/g, (_, id, witness) => {
-                const dir = path.join(destination, folder, id);
-                fs.mkdirSync(dir);
-                const args = [dir];
-                if (witness) {
-                    const file = path.join(dir, 'host-file.txt');
-                    fs.writeFileSync(file, 'Native file outside the mapped drive root\n', {flag: 'wx'});
-                    args.push(file);
-                }
-                return args.map(value => JSON.stringify(value)).join(' ');
-            });
-        fs.writeFileSync(path.join(destination, name), text, {flag: 'wx'});
-        return true;
-    }
-    stage('');
-}
-
 export function prepareCTestDirectories({tree, tests, registrations}) {
     const directories = new Set();
-    for (const {name, properties} of tests) {
+    for (const {name, properties, folders = [], witness} of tests) {
         if (!registrations.has(name)) continue;
         const cwd = properties.find(p => p.name === 'WORKING_DIRECTORY')?.value;
         if (!cwd) continue;
-        const directory = path.resolve(cwd);
-        assert(directory === tree || directory.startsWith(tree + path.sep), 'Unexpected CTest workspace: ' + cwd);
-        directories.add(directory);
+        for (const dir of [cwd, ...folders]) {
+            const directory = path.resolve(dir);
+            assert(directory === tree || directory.startsWith(tree + path.sep), 'Unexpected CTest workspace: ' + dir);
+            directories.add(directory);
+        }
+        if (witness) {
+            assert(directories.has(path.dirname(witness)));
+            fs.mkdirSync(path.dirname(witness), {recursive: true});
+            fs.writeFileSync(witness, 'Native file outside the mapped drive root\n', {flag: 'wx'});
+        }
     }
     for (const directory of directories) fs.mkdirSync(directory, {recursive: true});
 }
 
-export function ctestPlan({ tests, backtraceGraph: { files, nodes } }, includesOwner) {
+export function ctestPlan({ tests }, includesOwner) {
     const seen = new Set(), commands = new Map(), owners = new Map(), registrations = new Map();
     const selected = [];
     for (const test of tests) {
-        const { name, backtrace } = test;
+        const { name, source } = test;
         assert(typeof name === 'string' && name && !/[\r\n]/.test(name) && !seen.has(name),
             'Invalid or duplicate CTest registration: ' + name);
         seen.add(name);
-        // Both upstream corpora register via test/lib/support/register.cmake.
-        // Recover the owning CMakeLists instead of charging KVM cases to Lib.
-        let node = nodes[backtrace];
-        while (node.parent !== undefined && /[\\/]test[\\/]lib[\\/]support[\\/]register\.cmake$/.test(files[node.file]))
-            node = nodes[node.parent];
-        const source = files[node.file];
         if (!owners.has(source)) {
             const [root, owner] = path.relative(repo, source).split(path.sep);
             assert(root === 'test' && owner && fs.existsSync(path.join(repo, 'src', owner)),
@@ -110,13 +62,12 @@ export function ctestPlan({ tests, backtraceGraph: { files, nodes } }, includesO
         selected.push(test);
     }
     assert(selected.length, 'No CTest registrations selected');
-    // Separate CTest processes cannot coordinate resource locks or share a
-    // fixture graph. Keep a registration set with such links intact.
-    const linked = selected.some(test => test.properties?.some(({name}) =>
-        /^(DEPENDS|FIXTURES_.*|RESOURCE_LOCK|RESOURCE_GROUPS)$/.test(name)));
     const parallel = new Map(), serial = new Map();
     for (const test of selected) {
-        const alone = linked || test.properties?.some(({name, value}) => name === 'RUN_SERIAL' && value);
+        for (const p of test.properties)
+            assert(['TIMEOUT', 'COST', 'PROCESSORS', 'RUN_SERIAL', 'WORKING_DIRECTORY', 'LABELS',
+                'SHARED_TEST_TARGET', 'ENVIRONMENT'].includes(p.name), 'Unsupported CTest property: ' + p.name);
+        const alone = test.properties?.some(({name, value}) => name === 'RUN_SERIAL' && value);
         (alone ? serial : parallel).set(test.name, registrations.get(test.name));
     }
     return { tests: selected, registrations, parallel, serial };
@@ -227,30 +178,15 @@ export function reuseSourceProof(plan, names, digest, proof) {
     });
 }
 
-// Match the JUnit dialect written by the pinned CTest. Case order varies with -j.
-export function reconcileCTest(xml, architecture, registrations) {
-    const suite = /^\s*(?:<\?xml[^>]*>\s*)?<testsuite\s[^>]*\btests="(\d+)"[^>]*>([\s\S]*)<\/testsuite>\s*$/.exec(xml);
-    assert(suite && Number(suite[1]) === registrations.size, 'Invalid CTest suite or count');
+// Receipt identities must match the selected architecture exactly, in any completion order.
+export function reconcileCTest(receipts, architecture, registrations) {
     const pending = new Map(registrations);
-    const cases = [];
-    const pattern = /\s*<testcase name="([^"]+)"[^>]* time="(\d+(?:\.\d+)?(?:e[+-]?\d+)?)" status="([^"]+)">([\s\S]*?)<\/testcase>/gy;
-    let offset = 0;
-    for (const match of suite[2].matchAll(pattern)) {
-        const [, name, seconds, status, body] = match;
-        const component = pending.get(name);
-        assert(component, 'Unexpected or duplicate CTest case: ' + name);
-        assert(!/<testcase\b/.test(body), 'Malformed CTest case: ' + name);
-        pending.delete(name);
-        offset = match.index + match[0].length;
-        const elapsedMs = Math.round(Number(seconds) * 1000);
-        assert(Number.isSafeInteger(elapsedMs), 'Invalid CTest time: ' + name);
-        cases.push({ architecture, component, name, elapsedMs,
-            passed: status === 'run' && !/<(?:failure|error|skipped)\b/.test(body) });
+    for (const row of receipts) {
+        assert(row.architecture === architecture && pending.has(row.name) &&
+            pending.get(row.name) === row.component && typeof row.passed === 'boolean' &&
+            Number.isSafeInteger(row.elapsedMs) && row.elapsedMs >= 0, 'Unexpected CTest receipt: ' + row.name);
+        pending.delete(row.name);
     }
-    assert(!pending.size && !suite[2].slice(offset).trim(), 'Incomplete or malformed CTest timing receipt');
-    if (cases.every(row => row.passed)) {
-        const header = xml.slice(xml.indexOf('<testsuite'), xml.indexOf('>', xml.indexOf('<testsuite')));
-        assert(!/\b(?:failures|errors|disabled|skipped)="(?!0")/.test(header), 'Contradictory CTest counts');
-    }
-    return cases;
+    assert(!pending.size, 'Incomplete CTest receipts');
+    return receipts;
 }

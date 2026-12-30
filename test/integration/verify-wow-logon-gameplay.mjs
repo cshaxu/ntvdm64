@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { prepareTestMedia, testMedia } from '../support/test-media.mjs';
 import { fileURLToPath } from 'node:url';
 import { buildFixture, fixtureOptions, freshEvidence, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
 import { logonEnvironmentVariables } from './observation/logon-environment.mjs';
@@ -17,6 +18,8 @@ const { PackageRoot, Observer, GameProbe, BuildRoot, PrerequisiteRoot } = fixtur
     ['PackageRoot', 'Observer', 'GameProbe', 'BuildRoot'], ['PrerequisiteRoot'],
     argv.filter(arg => !/^--?installed$/i.test(arg)));
 const root = freshEvidence('BuildRoot', ['--build-root', BuildRoot]);
+prepareTestMedia(['WIN31'], root);
+const mine = path.join(testMedia('WIN31'), 'WINMINE.EXE');
 const out = file => path.join(root, file);
 const packageRoot = fs.realpathSync(PackageRoot);
 assert(!installed || packageRoot.toLowerCase() === 'o:\\winnt', 'Installed observation is confined to O:\\WINNT');
@@ -48,7 +51,7 @@ async function observe(stage, binary, logon) {
     recordInputs(normal('images.csv'), ['run16.exe', 'ntsrv.exe', 'ntcon.exe', 'ntvdm.exe', 'ntvwm.exe', 'ntmon.exe',
         'WOW32.DLL', 'VDMREDIR.DLL', 'nthook32.dll', 'nthook64.dll'].map(name => path.join(binary, name)));
     await withMineObserver(observer, stage, binary, normal('observer.txt'), {
-        env: logon, target: 'winmine', inheritedDesktop: true, timeout: 30000,
+        env: logon, target: mine, inheritedDesktop: true, timeout: 30000,
         ownedJob: installed, onSpawn: (pid, args) => writeJson(normal('owner.json'), {
             pid, start: new Date().toISOString(), command: args, desktop: 'inherited ordinary desktop', installed
         })
@@ -77,7 +80,7 @@ try {
     writeObservationCsv(out('environment-shape.csv'), shape);
     writeJson(out('environment-contract.json'), { source: 'CreateEnvironmentBlock current token inherit=false',
         entries: shape.length, characters: 1 + shape.reduce((sum, row) => sum + row.characters, 0), filtering: false });
-    recordInputs(out('probe-inputs.csv'), [observer, game, fileURLToPath(import.meta.url)]);
+    recordInputs(out('probe-inputs.csv'), [mine, observer, game, fileURLToPath(import.meta.url)]);
     if (installed) {
         const binary = packageBinaryRoot(packageRoot);
         assertNoConflictingPackageBroker(observer, path.join(binary, 'ntsrv.exe'));

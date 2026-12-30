@@ -39,7 +39,7 @@ export function verifyWin31Identity({
     function guestFile(name) {
         const file = patch(name);
         const data = fs.readFileSync(file);
-        fs.copyFileSync(file, runtime(name));
+        if (!ChainEditors) fs.copyFileSync(file, runtime(name));
         return data;
     }
 
@@ -58,7 +58,7 @@ export function verifyWin31Identity({
     assert(api.length >= 12, 'Truncated guest API result');
     const result = { api: api.readUInt32LE(0), signature: api.readUInt32LE(4), vm: api.readUInt32LE(8),
         driver: hashFile(ChainEditors?DriverImage:patch('MLTITASK.386')) };
-    writeJson(runtime('vxd-result.json'), result);
+    if (!ChainEditors) writeJson(runtime('vxd-result.json'), result);
     if (InitializationFailure) {
         const rollback = fs.readFileSync(path.join(task, 'initialization-rollback.bin'));
         assert(rollback.length === 4 && rollback.readUInt32LE() === 1 && result.signature !== vmIdentitySignature,
@@ -152,7 +152,7 @@ export function verifyWin31Identity({
         }
         return row;
     });
-    writeIdentityJson(runtime('vm-pair.json'), rows);
+    if (!ChainEditors) writeIdentityJson(runtime('vm-pair.json'), rows);
     if (BlockedKeyboard) writeJson(runtime('blocked-keyboard.json'),
         verifyBlockedKeyboard(path.join(task, 'continuation-trace.txt'), ConsumeKeyboard));
 

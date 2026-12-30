@@ -28,7 +28,7 @@ those files for the selected DOSONLY option. The root keeps `PEHOOK16.EXE`
 and `PEHOST.PIF` for host program launches. If original Setup copied the
 temporary media CONFIG.NT, AUTOEXEC.NT or SETUP.PIF into the installed root,
 the helper removes only byte-identical copies. Other root profiles are left alone.
-The released SETVER is the byte-identical XP SP3 original from `assets/winnt.zip`.
+The released SETVER is the byte-identical XP SP3 original from `assets/WINNT.zip`.
 After copying it to the installed PATCH directory, SETUP runs
 `run16 PATCH\SETVER.EXE PATCH WIN100.BIN 3.30` (with absolute paths).
 SETVER updates its own private version table; the released original stays unchanged.

@@ -3,9 +3,13 @@ import fs from 'node:fs';
 import { projectTerminal } from './terminals.mjs';
 import { runNative, checkPair } from './user-shell.mjs';
 
+export function media(wants) {
+    return wants('dos-shell') ? ['DOS'] : [];
+}
+
 export function prepare(wants, graph) {
     graph('x64', 'monitor', 'monitor-rpc-test.exe');
-    graph('x86', 'worker', 'native-gui-startup-probe.exe', 'frontend-gui-boundary-test.exe', 'broker-frontend-bootstrap-test.exe');
+    graph('x86', 'worker', 'native-gui-startup-probe.exe', 'broker-frontend-bootstrap-test.exe');
     graph('x64', 'frontend', 'native-vt-fidelity.exe');
     graph('x64', 'worker', 'ntvwm-presentation-test.exe');
 }
@@ -15,10 +19,14 @@ export function register({ setupGate, control, node, join, report, integration, 
         const out = report('dos-shell');
         fs.mkdirSync(out);
         // Each surface owns its stage and ID. Only Window consumes playback.
-        const surface = name => lease(() => node(integration + 'dos/user-shell.mjs', [
-            ...sourceArgs, '--surface', name, '--output-root', path.join(out, name)
-        ]), 'dos-' + name, 1, null);
-        await join([surface('console'), surface('window'),
+        const starts = {};
+        const surface = async name => {
+            starts[name] = await node(integration + 'dos/user-shell.mjs', [
+                ...sourceArgs, '--surface', name, '--output-root', path.join(out, name)
+            ]);
+        };
+        // Overlap is the assertion. Independent leases can serialize under a cold L0.
+        await join([lease(() => join([surface('console'), surface('window')]), 'dos-pair', 2, null),
             lease(() => control((root, bin, retire) =>
                 runNative(root, bin, observer, out, retire, insideBuild(options.MonitorRpc))), 'dos-native'),
             lease(() => node(integration + 'dos/terminals.mjs', [
@@ -27,6 +35,6 @@ export function register({ setupGate, control, node, join, report, integration, 
             ]), 'dos-bridge', 1, null),
             ...['vt', 'presentation', 'return'].map(name =>
                 lease(() => projectTerminal(observer, out, name), 'dos-' + name, 1, null))]);
-        checkPair(out);
+        checkPair(starts);
     }, { group: true });
 }

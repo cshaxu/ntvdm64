@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
-import { buildFixture, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
+import { fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
 import { requirePrivateDesktop, saveRuntimeManifest, withPhysicalRuntimeStage } from './observation/runtime-package.mjs';
 
 const { PackageRoot, Probe, Observer, RunRoot, Case = 'all' } =
@@ -11,11 +11,7 @@ const { PackageRoot, Probe, Observer, RunRoot, Case = 'all' } =
 assert(['all', 'search', 'handoff'].includes(Case), 'Unknown application search suite');
 const root = freshEvidence('RunRoot', ['--run-root', path.resolve(repo, RunRoot)]);
 const observer = fs.realpathSync(Observer ?? path.join(repo, 'build/.ninja/fixtures-x64/console-startup-observer.exe'));
-if (!Probe) {
-    const built = await buildFixture(['x64', 'native-payload-probes'], { stdout: path.join(root, 'build.log') });
-    assert.equal(built.exit, 0, 'Application identity probe build failed');
-}
-const probe = fs.realpathSync(Probe ?? path.join(repo, 'build/.ninja/fixtures-x64/application-search-identity.exe'));
+const probe = fs.realpathSync(Probe ?? path.join(repo, 'assets/test/host/x64/application-search-identity.exe'));
 const probeHash = hashFile(probe);
 const baseEnv = Object.fromEntries(Object.entries(process.env).filter(([key]) =>
     !/^(PATH$|SEARCH_IDENTITY_REPORT$|NtvdmSystemRoot$|MVDM_OBSERVER_)/i.test(key)));

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { buildFixture, repo, writeJson } from '../../support/fixture-process.mjs';
+import { repo, writeJson } from '../../support/fixture-process.mjs';
 
 export function prepareLfnPair(c, base, prompt, mouse=false) {
     for(const role of ['A','B']) {
@@ -24,7 +24,7 @@ export function prepareLfnPair(c, base, prompt, mouse=false) {
             data.write(value, i * 128);
         });
         fs.writeFileSync(path.join(c, role + '.LFN'), data, { flag: 'wx' });
-        fs.copyFileSync(path.join(repo, 'assets/test/LFN' + role + '.COM'), path.join(c, role + '.COM'));
+        fs.copyFileSync(path.join(repo, 'assets/test/dos/LFN' + role + '.COM'), path.join(c, role + '.COM'));
     }
 }
 
@@ -54,11 +54,9 @@ export function pairDone(c,logs) {
     return true;
 }
 
-export async function prepareWin95Files(folder, out) {
+export function prepareWin95Files(folder) {
     fs.mkdirSync(folder);
-    const build=await buildFixture(['x86','win95-lfncmp95'],{stdout:path.join(out,'lfn-build.log')});
-    assert.equal(build.exit,0,'Failed to build the Win95 Win32 file witness');
-    fs.copyFileSync(path.join(repo,'build/.ninja/fixtures-x86/win95-lfncmp95/LFNTEST.EXE'),path.join(folder,'LFNTEST.EXE'));
+    fs.copyFileSync(path.join(repo,'assets/test/host/LFNCMP95.EXE'),path.join(folder,'LFNTEST.EXE'));
 }
 
 export function verifyWin95Files(patch, folder, out) {

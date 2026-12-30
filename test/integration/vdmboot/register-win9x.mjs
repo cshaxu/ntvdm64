@@ -1,4 +1,6 @@
 import { bootTools } from '../boot-media/register-shared.mjs';
+export const media = wants => ['95','98','me'].some(v => wants('win'+v+'-vdmboot-windowed-editors')) ? ['DOS'] : [];
+
 export function register(context) {
     const { setupGate: gate, join, node, bootDisk, systemFile } = context;
     const { editors, relocate, addonProfile } = bootTools(context, 'vdmboot/win9x-editors');

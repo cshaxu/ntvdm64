@@ -24,7 +24,7 @@ four COM images exercise the mouse driver under Unicorn and the guest CPU.
 The addon graph produces them once. The two runners verify their own results.
 
 The compat case uses W9XCORE.SYS and its corresponding NASM listing.
-It loads the pinned NTIO.SYS from assets/winnt.zip and runs its real
+It loads the pinned NTIO.SYS from assets/WINNT.zip and runs its real
 character entry points, including extended keyboard input and a nested
 printer request. It checks device-chain preservation, deferred RMD,
 callback register and flag preservation, and an occupied SETVER table.
@@ -38,7 +38,7 @@ from the synthetic RMM, PDB and KRNLEXEC unit receipts.
 The `krnl` case takes the SYS and NASM listing from `tools/build-addon.cmd krnlexec`.
 Add at least six distinct `--kernel PATH` and three `--non-kernel PATH` options
 to the same driver and listing arguments as `compat`. It reads the pinned NTDOS from
-`assets/winnt.zip`, checks launch classification and the original EXEC return
+`assets/WINNT.zip`, checks launch classification and the original EXEC return
 target, and exercises failure cleanup, Ctrl+C and vector ownership with mocked
 DOS services. It records every input identity and leaves the source files intact.
 

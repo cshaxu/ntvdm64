@@ -53,7 +53,7 @@ try {
     }
     assert.equal((await buildFixture(['x64', 'win31-probe-paths'], { stdout: log('witness-build.log') })).exit, 0);
     const cache = path.join(repo, 'build/.ninja/fixtures-x64');
-    const template = path.join(repo, 'assets/test', RejectNativeImage ? 'REJECT.COM' : 'ONLY.COM');
+    const template = path.join(repo, 'assets/test/dos', RejectNativeImage ? 'REJECT.COM' : 'ONLY.COM');
     await runGuestCommand('prepare-test-inputs', ['-GuestPatch', install, out, template, 'ONLY.COM'], out, 'witness-stage.log');
     const fields = ['--fields', patch('ONLY.COM'), '@OUTPUT@', patch('ONLY.BIN')];
     if (RejectNativeImage) fields.push('@NATIVE@', patch('NATIVE.EXE'));

@@ -12,7 +12,7 @@ import { observer } from './observe-private-dos.mjs';
 const assets = path.join(repo, 'assets/release');
 const tools = path.join(repo, 'tools');
 const inputs = path.join(process.env.NTVDM_TEMP, 'private-drives/setup-addon');
-const probes = path.join(repo, 'assets/test');
+const probes = path.join(repo, 'assets/test/dos');
 const command = path.join(process.env.SystemRoot, 'System32/cmd.exe');
 const modes = ['EarlyCompat', 'IgnoreSerialWarnings', 'ManualWitness', 'PackageProfile', 'SourcePackage', 'Relaunch', 'SetverControl'];
 const named = ['CompatDriver', 'WitnessExe', 'ExtraVxd', 'ExtraVdd', 'OutputRoot', 'DosMode', 'TimeoutMs'];

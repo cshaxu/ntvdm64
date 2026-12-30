@@ -1,3 +1,4 @@
+import { win16Image } from './images.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -33,7 +34,7 @@ function events(file, start = 0) {
 
 // Use the existing RUN16 ID and prove that the original Calculator worker
 // delivered A's vector on B's task, then delivered it on A after B left.
-export async function sharedIdle({cwd, bin, env, out, tool, session}) {
+export async function sharedIdle({cwd, bin, env, session}) {
     const start = performance.now();
     const dir = path.join(cwd, 'tests', 'shared');
     fs.mkdirSync(dir, {recursive: true});
@@ -44,10 +45,10 @@ export async function sharedIdle({cwd, bin, env, out, tool, session}) {
     const clients = [];
     function launch(name) {
         const exe = name + '.EXE';
-        fs.copyFileSync(tool('guest-probes/idle/shared/' + exe), file(exe), fs.constants.COPYFILE_EXCL);
+        fs.copyFileSync(win16Image(name + '-SHARED.EXE'), file(exe), fs.constants.COPYFILE_EXCL);
         const client = { done: false };
         client.end = runOwned(path.join(bin, 'run16.exe'), ['--wait', file(exe)], {
-            cwd: dir, env, stdout: out(name + '.log'), timeout: 30000, signal: abort.signal
+            cwd: dir, env, timeout: 30000, signal: abort.signal
         }).then(r => r.exit, e => e).finally(() => { client.done = true; });
         clients.push(client);
         return client;
@@ -82,9 +83,9 @@ export async function sharedIdle({cwd, bin, env, out, tool, session}) {
 
 // A startup receipt is not worker exit. The native witness holds both
 // process handles, checks each image and samples the trace at first exit.
-export async function separateIdle(run, bin, guest, host, trace) {
+export async function separateIdle(run, bin, host, trace) {
     const files = {'IDLEHOST.EXE': host};
-    for (const name of names) files[name + '.EXE'] = guest('idle/separate/' + name + '.EXE');
+    for (const name of names) files[name + '.EXE'] = win16Image(name + '.EXE');
     const {file} = await run('separate', files, 'IDLEHOST.EXE',
         ['@IDLPROBE.EXE', '@IDLPEER.EXE', '@native.txt', trace, path.join(bin, 'ntvdm.exe')]);
     const tasks = names.map((name, i) => checkpoint(file(name + '.BIN'), i ? 12 : 2, 16).task);

@@ -1,3 +1,4 @@
+import { win16Image } from './images.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -13,8 +14,8 @@ function finalRecord(file, signature, count) {
     return Array.from({length: count}, (_, i) => bytes.readUInt16LE(bytes.length - size + 4 + 2 * i));
 }
 
-export async function services(run, bin, guest) {
-    const probe = name => guest('win16/' + name + '.EXE');
+export async function services(run, bin) {
+    const probe = name => win16Image(name + '.EXE');
     const help = await run('toolhelp', {
         'THPROBE.EXE': probe('THPROBE'), 'TOOLHELP.DLL': path.join(bin, 'TOOLHELP.DLL')
     }, 'THPROBE.EXE');

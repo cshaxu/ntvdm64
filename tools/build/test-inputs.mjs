@@ -1,0 +1,77 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { buildUnitTargets, unitCpuProfile, unitProductRoot } from '../../test/support/build-targets.mjs';
+import { buildEnvironment, buildFixture, buildRunnerOptions, repo, runOwned } from '../../test/support/fixture-process.mjs';
+import { withScratchDirectory } from '../../test/support/output-path.mjs';
+import { includesOwner } from '../../test/support/unit/layers.mjs';
+import { workerCpuPlan } from '../../test/support/unit/unit-targets.mjs';
+import { dispatch, fixturePlan, gatePlan, testTiers } from '../audit/gate-plan.mjs';
+
+const started = performance.now();
+const selection = process.argv[2] || 'large';
+const tiers = /^L[0-5](,L[0-5])*$/.test(selection) ? selection : undefined;
+const manifest = JSON.parse(fs.readFileSync(path.join(repo, 'test/environment-requirements.json')));
+const {planned} = gatePlan(manifest, 'Full', tiers, !!tiers && !tiers.includes('L0'), tiers ? 'large' : selection);
+const schedule = dispatch(planned, new Map());
+const {wants} = schedule;
+const limit = Number(process.env.NTVDM_GATE_LIMIT || 4);
+assert(Number.isInteger(limit) && limit >= 1 && limit <= 4);
+process.env.CMAKE_BUILD_PARALLEL_LEVEL = String(limit);
+const runner = await buildRunnerOptions(Math.min(2, limit));
+await withScratchDirectory('test-inputs', async out => {
+    async function run(id, script, args = [], options = {}) {
+        const capture = {};
+        const env = {...process.env, ...runner.env, NTVDM_BUILD_TEST_INPUTS:'1', NTVDM_UNIT_REPORT:'stdout', ...options};
+        const r = await runOwned(process.execPath, [...runner.args, 'test/' + script + '.mjs', ...args,
+            '--output-root', path.join(out, id)], {capture, env, timeout:600000});
+        assert.equal(r.exit, 0, id + '\n' + capture.stdout + capture.stderr);
+        return capture.stdout.trimEnd().split('\n').at(-1);
+    }
+    async function graph(arch, kind, targets) {
+        if (!targets.length) return;
+        const r = await buildUnitTargets(arch, kind, targets, path.join(out, arch + '-' + kind));
+        assert.equal(r.exit, 0, 'Failed ' + arch + ' ' + kind);
+    }
+    if (wants('unit-tests')) {
+        await run('ctest', 'support/unit/verify-unit-ctest', ['--jobs', String(Math.min(limit, 2))]);
+        const native = 'support/unit/verify-native-host';
+        const cpu = unitCpuProfile();
+        const {selectedCases} = JSON.parse(await run('native', native, ['--suite','audited-units']));
+        const images = selectedCases.some(row => row.workerImage && row.architecture === 'x86')
+            ? fs.readFileSync(path.join(repo, unitProductRoot('x86'), 'worker/unit-cpu-images.txt'), 'utf8') : '';
+        const {plan} = workerCpuPlan(selectedCases, images, cpu, includesOwner('mvdm-host'));
+        if (Object.keys(plan).length) await run('replay', native, ['--suite','cpu-units'], {
+            NTVDM_CPU_PLAN: JSON.stringify(plan), NTVDM_UNIT_CPU_PROFILE: cpu === 'spc486' ? 'spc386' : 'spc486'
+        });
+        if (includesOwner('addon')) await run('addon', 'addon/verify-units');
+    }
+    const groups = schedule.only('unit-tests') ? {x64:[]} : fixturePlan(schedule, manifest);
+    groups.x64.push('suite-desktop');
+    for (const [arch,targets] of Object.entries(groups)) await graph(arch,'fixtures',targets);
+    const jobs = new Map();
+    for (const [tier,names] of Object.entries(testTiers(manifest))) {
+        if (tier === 'L0' || !wants(...names)) continue;
+        const layer = await import('../../test/integration/' + manifest.entries[tier] + '.mjs');
+        layer.prepare?.(wants, (arch,kind,...targets) => {
+            const key = arch + '/' + kind;
+            if (!jobs.has(key)) jobs.set(key, new Set());
+            for (const target of targets) jobs.get(key).add(target);
+        });
+    }
+    for (const [key,targets] of jobs) {
+        const [arch,kind] = key.split('/');
+        await graph(arch,kind,[...targets]);
+    }
+    if (wants(...manifest.suites.win9x)) {
+        const result = await runOwned(process.env.ComSpec, ['/d','/c','tools\\build\\bootstrap.cmd'],
+            {env: await buildEnvironment('x64'), stdout:path.join(out,'bootstrap.log'), timeout:300000});
+        assert.equal(result.exit, 0, 'Windows 9x tools failed');
+    }
+    if (wants('win16-controls')) {
+        const provider = path.join(repo,'build/.ninja/msvc-x86-release/wow32');
+        const result = await buildFixture(['x86','win16-ole-peer',provider], {stdout:path.join(out,'ole.log')});
+        assert.equal(result.exit,0,'WOW32 OLE peer build failed');
+    }
+});
+console.log(JSON.stringify({selection, testInputBuildMs: Math.round(performance.now()-started)}));

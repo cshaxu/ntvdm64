@@ -1,13 +1,12 @@
 import { checkedPath } from '../../../support/output-path.mjs';
 import assert from 'node:assert/strict';
 import { spawnSync } from '../../../support/integration-process.mjs';
-import { createHash } from 'node:crypto';
+import { guestMedia, verifiedGuestInventory } from '../../../support/guest-archive.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const repo = path.resolve(fileURLToPath(new URL('../../../../', import.meta.url)));
-const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 const json = file => JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, ''));
 
 function cmdArgument(value) {
@@ -27,37 +26,16 @@ function checkDestination(entry, destination, code, logfile) {
     if (code === 2) assert.match(output.toString(), /publication into O:\\WINNT is prohibited/i);
 }
 
-function tar(...args) {
-    const result = spawnSync('tar.exe', args, { cwd: repo, maxBuffer: 32 * 1024 * 1024 });
-    if (result.error) throw result.error;
-    assert.equal(result.status, 0, result.stderr.toString());
-    return result.stdout;
-}
-
 function checkArchive() {
-    const guest = json(path.join(repo, 'assets/winnt-guest-manifest.json'));
     const addon = json(path.join(repo, 'assets/release/addon-manifest.json'));
-    const hashes = new Set([...addon.drivers, ...addon.utilities].map(row => row.sha256.toLowerCase()));
-    const archive = path.join(repo, 'assets/winnt.zip');
-    assert.equal(sha256(fs.readFileSync(archive)), guest.archive_sha256.toLowerCase(), 'Guest archive changed');
-    const declared = new Map();
-    for (const row of [...guest.files, ...guest.archive_only]) {
-        assert(!declared.has(row.path), 'Duplicate manifest member: ' + row.path);
-        declared.set(row.path, row);
-    }
-    const seen = new Set();
-    for (const name of tar('-tf', archive).toString('utf8').split(/\r?\n/).filter(Boolean)) {
-        if (name.endsWith('/')) continue;
+    const excluded = new Set([...addon.drivers, ...addon.utilities, ...guestMedia.test_files].map(row => row.sha256.toUpperCase()));
+    const members = verifiedGuestInventory();
+    for (const [name, {sha256}] of members) {
         assert(!/(^|\/)(packages|PATCH)\/|\.cmd$|win\d+-(setup|launch)\.zip$/i.test(name), 'Tool package in guest archive: ' + name);
-        assert(!seen.has(name), 'Duplicate archive member: ' + name);
-        const row = declared.get(name);
-        assert(row, 'Unmanifested member: ' + name);
-        const hash = sha256(tar('-xOf', archive, '--', name));
-        assert(hash === row.sha256.toLowerCase() && !hashes.has(hash), 'Wrong member identity: ' + name);
-        seen.add(name);
+        assert(!excluded.has(sha256), 'Test or addon in guest archive: ' + name);
     }
-    assert(seen.size > 0, 'Guest archive is empty');
-    return { guestMembers: seen.size, archiveSha256: guest.archive_sha256 };
+    assert(members.size > 0, 'Guest archive is empty');
+    return { guestMembers: members.size, archiveSha256: guestMedia.archive_sha256 };
 }
 
 try {

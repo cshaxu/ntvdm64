@@ -65,7 +65,7 @@ static void report_wow32_module(DWORD pid)
 }
 
 #define WOW_PROBE_PREFIX "SOL options: "
-#include "wow_probe_thread_snapshot.h"
+#include "../../../src/addon/test/host/wow_probe_thread_snapshot.h"
 
 static void report_data_region(DWORD pid, const char *label, const void *address)
 {

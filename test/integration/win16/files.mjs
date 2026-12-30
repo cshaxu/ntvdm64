@@ -1,3 +1,4 @@
+import { win16Image } from './images.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -10,7 +11,6 @@ const { PackageRoot, Observer, OutputRoot, Case } = fixtureOptions(['PackageRoot
 const observer = fs.realpathSync(Observer);
 const root = freshEvidence('OutputRoot', ['--output-root', OutputRoot]);
 const evidence = name => path.join(root, name);
-const probe = file => path.join(repo, 'build/.ninja/fixtures-x86/guest-probes', file);
 const copy = (file, target) => fs.copyFileSync(file, target, fs.constants.COPYFILE_EXCL);
 
 async function application(bin, work, name, report, signal) {
@@ -19,16 +19,16 @@ async function application(bin, work, name, report, signal) {
     const env = { ...process.env, ...privateDesktop, PATH: bin + ';' + path.join(process.env.SystemRoot, 'System32') };
     if (report !== 'playback' && report !== 'lfn-COM') {
         const run = await runOwned(path.join(bin, 'run16.exe'), ['--wait', path.join(work, name)],
-            {cwd: work, env, signal, timeout: 55000, stdout: log + '.out', stderr: log + '.err'});
-        assert.equal(run.exit, 0, report);
+            {cwd: work, env, signal, timeout: 55000});
+        assert.equal(run.exit, 0, report + ' ' + run.stderr);
         console.log(report, 'ms', Math.round(performance.now() - start));
         return;
     }
     const result = await runOwned(observer, [path.join(bin, 'run16.exe'), work, log, '--wait',
         path.join(work, name), '--observation-timeout-ms', '45000'], {
-        cwd: work, env, signal, timeout: 55000, stdout: log + '.out', stderr: log + '.err'
+        cwd: work, env, signal, timeout: 55000
     });
-    assert.equal(result.exit, 0, report + ' observer failed');
+    assert.equal(result.exit, 0, report + ' observer failed ' + result.stderr);
     const text = fs.readFileSync(log, 'utf8');
     assert.match(text, /^result=exited\r?$/m);
     assert.match(text, /^exit=0x00000000\r?$/m);
@@ -46,7 +46,7 @@ async function filenames(stage, bin) {
             const work = path.join(stage, 'tests', 'LFN' + ext);
             fs.mkdirSync(work, { recursive: true });
             const name = 'LFNTEST.' + ext;
-            copy(ext === 'COM' ? path.join(repo, 'assets/test', name) : probe('lfn/' + name), path.join(work, name));
+            copy(ext === 'COM' ? path.join(repo, 'assets/test/dos', name) : win16Image(name), path.join(work, name));
             folders.push(work);
             const job = application(bin, work, name, 'lfn-' + ext, controller.signal);
             job.then(() => { completed = true; }, () => { completed = true; });
@@ -131,10 +131,10 @@ async function hear(bin, work) {
         }
         assert.equal(workers.length, 1, 'Ambiguous guest worker in private stage');
         const log = evidence('tones.txt');
-        const result = await runOwned(path.join(path.dirname(observer), 'audio-output-observer.exe'),
-            [log + '.ready', workers[0]], { signal, stdout: log, stderr: log + '.err', timeout: 65000 });
-        assert.equal(result.exit, 0, 'Audio observer failed');
-        assert.match(fs.readFileSync(log, 'utf8'), /result=PASS .*tones=2/);
+        const result = await runOwned(path.join(repo, 'assets/test/host/audio-output-observer.exe'),
+            [log + '.ready', workers[0]], { signal, timeout: 65000 });
+        assert.equal(result.exit, 0, 'Audio observer failed ' + result.stderr + result.stdout);
+        assert.match(result.stdout, /result=PASS .*tones=2/);
     })();
     try {
         await Promise.all([audio, guest.then(async () => {
@@ -182,7 +182,7 @@ async function media(stage, bin, retire) {
     const work = path.join(stage, 'tests');
     fs.mkdirSync(work, { recursive: true });
     if (Case === 'media') {
-        copy(probe('shell/MEDPROBE.EXE'), path.join(work, 'MEDPROBE.EXE'));
+        copy(win16Image('MEDPROBE.EXE'), path.join(work, 'MEDPROBE.EXE'));
         copy(original, path.join(work, 'MMSYSTEM.DLL'));
         fs.writeFileSync(path.join(work, 'T478.WAV'), wave(), { flag: 'wx' });
         await hear(bin, work);
@@ -193,8 +193,8 @@ async function media(stage, bin, retire) {
         const suffix = ['user', 'local'].includes(mode) ? '' : '-' + mode;
         const dir = path.join(work, mode === 'no-timer' ? 'idle' : mode);
         fs.mkdirSync(dir);
-        copy(probe('win16/' + name + suffix + '.EXE'), path.join(dir, name + '.EXE'));
-        if (mode !== 'user') copy(probe('win16/MMTPROBE.DLL'), path.join(dir, 'MMTPROBE.DLL'));
+        copy(win16Image(name + suffix + '.EXE'), path.join(dir, name + '.EXE'));
+        if (mode !== 'user') copy(win16Image('MMTPROBE.DLL'), path.join(dir, 'MMTPROBE.DLL'));
         if (mode === 'local') {
             await retire();
             copy(original, path.join(dir, 'MMSYSTEM.DLL'));

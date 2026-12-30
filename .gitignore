@@ -4,10 +4,10 @@
 /build/
 /temp.ini
 /assets/toolchains/
-/assets/setups/dos/
 /assets/setups/MIDIMAP.CFG
 
-# Owner-provided original Windows media for L3 and L4, never release output.
+# Owner-provided installation media for L3 and L4, never release output.
+/assets/setups/msdos*.zip
 /assets/setups/ewin101.zip
 /assets/setups/ewin203.zip
 /assets/setups/ewin30.zip

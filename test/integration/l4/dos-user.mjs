@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { repo } from '../../support/fixture-process.mjs';
 import { remounts } from './journeys.mjs';
 
 // Version as reported by COMMAND and by INT 21h AH=30h.
@@ -31,7 +32,7 @@ function verifyDrive(bytes, id, folder) {
     assert.equal(bytes.toString('ascii', 46, bytes.indexOf(0, 46)), folder.slice(3).toUpperCase());
 }
 
-export async function applications({ disk, launch, home, observer, log }, id, peer) {
+export async function applications({ disk, launch, home }, id, peer) {
     const c = disk('VOL' + id, id);
     const external = home.file('EXT');
     fs.mkdirSync(path.join(external, 'SUB'), { recursive: true });
@@ -61,7 +62,7 @@ export async function applications({ disk, launch, home, observer, log }, id, pe
     c.write('PROBE.TXT', external);
     for (const [dir, file, arch] of [['APP', 'Native App.exe', 'x86'], ['BIN', 'P64.EXE', 'x64']]) {
         fs.mkdirSync(c.file(dir));
-        c.copy(path.resolve(observer, '../../fixtures-' + arch + '/mixed-batch-cui.exe'), dir + '/' + file);
+        c.copy(path.join(repo, 'assets/test/host', arch, 'mixed-batch-cui.exe'), dir + '/' + file);
     }
     const expected = [];
     function invoke(label, bits, code) {
@@ -100,5 +101,4 @@ export async function applications({ disk, launch, home, observer, log }, id, pe
     assert.deepEqual(Array.from({ length: 10 }, (_, i) => result.readUInt16LE(2 * i)),
         [0, 37, 0, 0, 0, 11, 0, 0, 92, 0]);
     verifyDrive(fs.readFileSync(c.file('REPORT.BIN')), id, external);
-    for (const file of ['STATUS.BIN', 'REPORT.BIN']) fs.copyFileSync(c.file(file), log(file));
 }

@@ -138,7 +138,7 @@ try {
         await fixtureCommand('prepare-vm-pair', [install, output, NoMapping ? 'native' : 'mapped',
             ExecParent ? 'exec' : 'batch', LowDos ? 'low' : NoUmb ? 'noumb' : 'default', NativePair ? 'host' : 'dos'], 'pair-build.log');
         if (NativePair) {
-            fs.copyFileSync(path.join(fixtures, 'HOSTPAIR.EXE'), drive('HOST.EXE'), fs.constants.COPYFILE_EXCL);
+            fs.copyFileSync(path.join(repo, 'assets/test/host/HOSTPAIR.EXE'), drive('HOST.EXE'), fs.constants.COPYFILE_EXCL);
             record('native-helper.json', { path: drive('HOST.EXE'), sha256: hashFile(drive('HOST.EXE')) });
         }
     }

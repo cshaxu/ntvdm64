@@ -12,7 +12,8 @@ import { unitPriority } from './unit/layers.mjs';
 import path from 'node:path';
 import { repo, withScratchDirectory } from './fixture-process.mjs';
 import { ctestPlan, prepareCTestDirectories, reconcileCTest, reuseSourceProof, shareSourceChecks,
-    sourceProofInputs, stageCTest } from './unit/ctest-plan.mjs';
+    sourceProofInputs } from './unit/ctest-plan.mjs';
+import { readCTest, verifyCTestCommand } from './unit/ctest-registration.mjs';
 
 import { verifyWindowedText } from '../integration/ntvdm64-386/windowed-editor-frame.mjs';
 import {compareStartup, verifyStartup} from '../integration/audio-output/startup-levels.mjs';
@@ -29,6 +30,11 @@ test('integration scripts launch helpers only through isolated test support', ()
             const target = path.relative(root, path.resolve(root, path.dirname(file), specifier)).split(path.sep)[0];
             if (['dos', 'win16', 'early-windows', 'l4', 'vdmboot'].includes(target))
                 assert.equal(owner, target, file + ' imports private ' + target + ' scenario');
+        }
+        if (['dos', 'win16', 'early-windows', 'l4'].includes(owner)) {
+            assert.doesNotMatch(source, /\b(?:stdout|stderr)\s*:\s*(?!['"]pipe['"])|\.bmp\.gz|starts\.json/, file);
+            if (file.replaceAll('\\','/') !== 'l4/image.mjs')
+                assert.doesNotMatch(source, /\bwriteJson\s*\(|(?:copyFile|writeFile|mkdir)Sync\([^\n]*(?:\.json|\.stdout|\.stderr|\.log)['"]/, file);
         }
         if (owner === 'win16') assert.doesNotMatch(source, /--trace-json|\bcheckCarrier\b/, file + ' must leave NTVWM tracing to L1');
         assert.doesNotMatch(source, /['"`](?:node:)?child_process['"`]/, file + ' must use integration-process.mjs');
@@ -219,7 +225,7 @@ test('multi-lane gates reserve their entire width until cleanup', async () => {
     await assert.rejects(limitGates(null, 1, width)('wide'));
 });
 
-test('CTest writes in the owned tree and reads the original binary', () =>
+test('CTest registration is read-only and materializes only selected file contracts', () =>
     withScratchDirectory('ctest-tree', root => {
         const cache = path.join(root, 'cache'), work = path.join(root, 'run');
         const dir = path.join(cache, 'test').replaceAll(path.sep, '/');
@@ -229,8 +235,11 @@ test('CTest writes in the owned tree and reads the original binary', () =>
         fs.mkdirSync(path.join(cache, 'empty'));
         fs.writeFileSync(path.join(cache, 'empty', listing), '# No tests registered\n');
         fs.writeFileSync(path.join(cache, listing), 'subdirs("empty")\nsubdirs("test")');
-        const entry = 'add_test("test" "' + dir + '/test.exe" "-DTEST_WORK_DIR=' + dir + '")';
-        const owned = 'add_test("file" "app" "<TEST_WORK_DIR:sample>" "<TEST_HOST_FILE>")';
+        const fields = name => '\nset_tests_properties("' + name +
+            '" PROPERTIES  TIMEOUT "30" LABELS "unit;compat" _BACKTRACE_TRIPLES "test/compat/CMakeLists.txt;1;add_test;")';
+        const entry = 'add_test("test" "' + dir + '/test.exe" "-DTEST_WORK_DIR=' + dir + '" [[C:\\WORK]])' +
+            fields('test').replace('LABELS', 'WORKING_DIRECTORY "' + dir + '/ignored" LABELS');
+        const owned = 'add_test("file" "app" "<TEST_WORK_DIR:sample>" "<TEST_HOST_FILE>")' + fields('file');
         fs.writeFileSync(path.join(dir, listing), entry + '\n' + owned);
         // A restored timestamp cannot conceal a content change. Adding a
         // new member also invalidates the previous success.
@@ -258,23 +267,30 @@ test('CTest writes in the owned tree and reads the original binary', () =>
         assert.notEqual(key(), added);
         fs.unlinkSync(extra);
         assert.equal(proofKey('registration-selftest', ['A'], [extra]), undefined);
-        stageCTest(cache, work);
-        assert(!fs.existsSync(path.join(work, 'empty')));
-        assert.equal(fs.readFileSync(path.join(work, listing), 'utf8').trim(), 'subdirs("test")');
-        const workspace = name => ({name, properties: [{name: 'WORKING_DIRECTORY', value: path.join(staged, name)}]});
-        const plan = {tree: work, registrations: new Set(['selected']), tests: [workspace('selected'), workspace('ignored')]};
+        const {tests} = readCTest(cache, work);
+        assert(!fs.existsSync(work));
+        assert.deepEqual(tests[0].command, [dir + '/test.exe', '-DTEST_WORK_DIR=' + staged, 'C:\\WORK']);
+        const folder = path.join(staged, 'sample'), file = path.join(folder, 'host-file.txt');
+        assert.deepEqual(tests[1].command, ['app', folder, file]);
+        const plan = {tree: work, registrations: new Set(['file']), tests};
         prepareCTestDirectories(plan);
-        assert(fs.statSync(path.join(staged, 'selected')).isDirectory());
+        assert(fs.statSync(file).isFile());
+        assert(!fs.existsSync(path.join(work, 'empty')));
+        assert(!fs.existsSync(path.join(staged, listing)));
         assert(!fs.existsSync(path.join(staged, 'ignored')));
         assert.throws(() => prepareCTestDirectories({...plan, tree: cache}), /Unexpected CTest workspace/);
-        const folder = path.join(staged, 'sample'), file = path.join(folder, 'host-file.txt');
-        assert.equal(fs.readFileSync(path.join(staged, listing), 'utf8'),
-            entry.replace('DIR=' + dir, 'DIR=' + staged) + '\nadd_test("file" "app" ' +
-            JSON.stringify(folder) + ' ' + JSON.stringify(file) + ')');
-        assert(fs.statSync(file).isFile());
         assert.equal(fs.readFileSync(path.join(dir, listing), 'utf8'), entry + '\n' + owned);
-        fs.writeFileSync(path.join(cache, listing), 'subdirs("../escape")');
-        assert.throws(() => stageCTest(cache, path.join(root, 'bad')), /Invalid CTest subdirectory/);
+        assert.throws(() => verifyCTestCommand([process.execPath], cache, 'cmake.exe'), /Unexpected CTest path/);
+        for (const [input, reason] of [
+            ['subdirs("../escape")', /Invalid CTest subdirectory/],
+            ['include("other")', /Unsupported CTest statement/],
+            [entry.replace('TIMEOUT "30"', 'TIMEOUT "0"'), /Invalid CTest TIMEOUT/],
+            [entry.replace('DIR=' + dir, 'DIR=' + staged), /Unexpected CTest path/],
+            [entry.split('\n')[0], /Incomplete CTest registration/]
+        ]) {
+            fs.writeFileSync(path.join(cache, listing), input);
+            assert.throws(() => readCTest(cache, work), reason);
+        }
     }));
 
 test('startup gate accepts gain, rejects gaps, early cutoff, silence and a different contour', () => {
@@ -527,10 +543,10 @@ test('fixture lanes keep receipt order and drain in-flight cases after failure',
     assert.deepEqual(catalogs, [items, items]);
 });
 
-test('CTest selection binds owner and command, parallel JUnit must cover exact registrations', async () => {
+test('CTest selection binds owner and command, parallel receipts must cover exact registrations', async () => {
     const labels = {name: 'LABELS', value: ['unit', 'compat']};
-    const listing = { backtraceGraph: { files: ['test/compat/CMakeLists.txt'], nodes: [{file: 0}] },
-        tests: ['compat.vm.a', 'compat.vm.b'].map(name => ({name, command: ['fixture', name], backtrace: 0, properties: [labels]})) };
+    const listing = {
+        tests: ['compat.vm.a', 'compat.vm.b'].map(name => ({name, command: ['fixture', name], source: 'test/compat/CMakeLists.txt', properties: [labels]})) };
     const include = owner => owner === 'compat';
     const { registrations, tests } = ctestPlan(listing, include);
     assert.deepEqual(tests, listing.tests);
@@ -610,22 +626,17 @@ test('CTest selection binds owner and command, parallel JUnit must cover exact r
     const {parallel, serial} = split('RUN_SERIAL');
     assert.deepEqual([...parallel.keys()], ['compat.vm.a']);
     assert.deepEqual([...serial.keys()], ['compat.vm.b']);
-    for (const property of ['DEPENDS', 'RESOURCE_LOCK', 'RESOURCE_GROUPS', 'FIXTURES_SETUP', 'FIXTURES_REQUIRED']) {
-        const linked = split(property);
-        assert.equal(linked.parallel.size, 0);
-        assert.deepEqual(linked.serial, registrations);
-    }
-    const xml = '<testsuite tests="2">' + ['compat.vm.b', 'compat.vm.a'].map(name =>
-        '<testcase name="' + name + '" time="1.0e-2" status="run"><system-out/></testcase>').join('') + '</testsuite>';
+    for (const property of ['DEPENDS', 'RESOURCE_LOCK', 'RESOURCE_GROUPS', 'FIXTURES_SETUP', 'FIXTURES_REQUIRED', 'WILL_FAIL'])
+        assert.throws(() => split(property), /Unsupported CTest property/);
+    const rows = ['compat.vm.b', 'compat.vm.a'].map(name =>
+        ({architecture: 'x86', component: 'compat', name, elapsedMs: 10, passed: true}));
     const read = input => reconcileCTest(input, 'x86', registrations);
-    assert.deepEqual(read(xml).map(row => row.elapsedMs), [10, 10]);
-    for (const bad of [xml.slice(0, -1), xml.replace('compat.vm.b', 'compat.vm.a'),
-        xml.replace('compat.vm.b', 'compat.vm.c'),
-        xml.replace('<testsuite ', '<testsuite failures="1" '),
-        xml.replace('1.0e-2', 'NaN'), xml.replace('tests="2"', 'tests="1"'), xml.replace('</testcase>', '')])
-        assert.throws(() => read(bad));
-    for (const element of ['failure', 'error', 'skipped'])
-        assert(!read(xml.replace('<system-out/>', '<' + element + '/>'))[0].passed);
+    assert.deepEqual(read(rows).map(row => row.elapsedMs), [10, 10]);
+    for (const bad of [rows.slice(1), [rows[0], rows[0]], [...rows, rows[1]]]) assert.throws(() => read(bad));
+    for (const change of [{name: 'compat.vm.c'}, {component: 'other'}, {architecture: 'x64'},
+        {elapsedMs: NaN}, {elapsedMs: -1}, {passed: undefined}])
+        assert.throws(() => read([rows[0], {...rows[1], ...change}]));
+    assert(!read([{...rows[0], passed: false}, rows[1]])[0].passed);
 });
 
 test('a waiting wide request cannot be starved by repeated backfill', async () => {

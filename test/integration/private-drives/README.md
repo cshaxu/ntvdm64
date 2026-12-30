@@ -42,7 +42,7 @@ Native passes do not establish Windows guest or internal-resource-drive
 mapping support. The investigation linked from Current tracks those remaining
 acceptance items.
 
-`build-path-boundary.cmd` builds the alternative x86 `path-boundary-probe.exe`.
+Use the alternative x86 `assets/test/host/path-boundary-probe.exe`.
 Pass a new empty directory below build/private-drives as its sole argument.
 It creates a marker and exercises explicit guest-path translation without
 changing the process device map, including the runtime drive and MIDI open/close.
@@ -184,7 +184,7 @@ spelling, capacity, Unicode, overlap and backing-directory disappearance
 and restoration. The binding regression checks explicit mapping, hidden
 host files, NULL-list guest cwd and PATH, and the unbound native call.
 
-`search-native.c` / `build-search-native.cmd` characterize installed
+`assets/test/host/search-native.exe` characterizes installed
 SearchPathW explicit-list behavior in a fresh owned directory. The Compat
 core unit checks empty list items, relative filenames and directory results
 against the observed semantics.
@@ -309,7 +309,7 @@ native image execution. Keep these evidence scopes distinct.
 
 ### Concurrent native image experiment (not yet passing)
 
-Build build-native-pair.cmd, then use `node run-win31.mjs` with -VmPair -NativePair
+Use `node run-win31.mjs` with -VmPair -NativePair
 -ExecParent -InstanceDriver. It installs the existing hash-checked NTVDM64 VxD
 in the owned copy using prepare-guest-ini.cmd. Each guest uses mapped C:/A or
 C:/B, retains a private Z alias, and requests C:/HOST.EXE through production
@@ -349,7 +349,7 @@ strict restoration ordering. The runner checks the actual backing paths and
 copies CWD-A.OK/CWD-B.OK into the result directory. These are explicit test
 inputs, not automatic guest startup media or product directory compensation.
 
-The nested mapped-file witness uses `assets/test/NESTCHK.COM` directly.
+The nested mapped-file witness uses `assets/test/dos/NESTCHK.COM` directly.
 The diagnostic identity runner accepts -NestedCommand -NestedMapImage <COM>
 -NestedMapRoot <backing directory> with a vm-continuation diagnostic package.
 The caller supplies NESTED.TXT containing exactly NESTED-MAP and configures guest

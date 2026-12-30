@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { checkedPath, claim, identity, shortRoot } from '../../support/output-path.mjs';
 import { hashFile, repo } from '../../support/fixture-process.mjs';
+import { inputs as fixedHost } from '../../../src/addon/test/host/inputs.mjs';
 import { packageComponents } from '../../support/package-manifest.mjs';
 
 const marker = '.ntvdm64-test-stage.json';
@@ -41,7 +42,12 @@ function packagePlan(source, options) {
     const bin = files.has('system32\\run16.exe') ? 'system32' : '';
     if (bin) assert(!packageComponents.some(n => files.has(n.toLowerCase())), 'Mixed package layout');
     const attach = (dir, file, replace = false) => {
-        const src = input(file);
+        // Only declared, read-only attachments may come from assets. Package
+        // roots and every output remain subject to the scratch-root policy.
+        const key = path.relative(path.join(repo, 'assets/test'), file).split(path.sep).join('/');
+        const fixed = Object.hasOwn(fixedHost, key);
+        const src = fixed ? fs.realpathSync(file) : input(file);
+        if (fixed) assert.equal(src.toLowerCase(), path.resolve(file).toLowerCase(), 'Linked payload');
         assert(fs.statSync(src).isFile());
         include(path.join(dir, path.basename(src)), src, replace);
     };

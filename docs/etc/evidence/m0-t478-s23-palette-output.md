@@ -38,7 +38,7 @@ fixture compilation required a scoped warning suppression for the unchanged
 original assignment-in-condition and unsigned fixture constants; these were
 test build issues, not additional product defects.
 
-The [independent Win16 witness](../../../test/integration/wow_palette_guest.asm)
+The [independent Win16 witness](../../../src/addon/test/win16/wow_palette_guest.asm)
 and isolated runner (`ed8cc08592:test/integration/verify-wow-guest-api.mjs`)
 create the same palette via real GDI16 ordinal 360 and query ordinal 363.
 The prior S22 package returns one but fails the three-entry tail sentinel.

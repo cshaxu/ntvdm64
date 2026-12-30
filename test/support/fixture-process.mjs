@@ -7,7 +7,7 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { current, workRoot, buildOwnedPath, checkedPath, withScratchDirectory } from './output-path.mjs';
+import { current, buildOwnedPath, checkedPath, withScratchDirectory } from './output-path.mjs';
 export { current, workRoot, buildOwnedPath, withScratchDirectory, scratchDirectory, shortRoot, shortScratch } from './output-path.mjs';
 
 export const repo = path.resolve(fileURLToPath(new URL('../../', import.meta.url)));
@@ -181,9 +181,9 @@ export async function prepareSuiteDesktop() {
         await prepareNativeTools();
         const runner = await buildRunnerOptions(Math.min(2, limit));
         console.log(JSON.stringify({compilerSetupMs: Math.round(performance.now() - start)}));
-        ensureDesktop(true, await buildEnvironment('x64'), runner.env);
+        ensureDesktop(true, runner.env);
     }
-    await ensureDesktop(true, undefined, undefined, limit);
+    await ensureDesktop(true, undefined, limit);
     return limit;
 }
 
@@ -244,76 +244,23 @@ export async function prepareBuildEnvironments(architectures, slots = 1) {
 
 // A consumer may reuse only the matching files from this delivery's completed build.
 const probes = (directory, names) => names.map(name => 'guest-probes/' + directory + '/' + name);
-const win16Files = probes('win16', ['PDCANCEL', 'PDGPROBE', 'RAWPROBE', 'THPROBE', 'WOACALL',
-    'DISCOVER', 'DCPROBE', 'DLGPROBE', 'CDLPROBE'].flatMap(name => [name + '.EXE', name + '.lst']));
-const nativePayloads = ['application-search-identity.exe', 'native-host-root-probe.exe',
-    'mixed-batch-cui.exe', 'mixed-batch-gui.exe'];
-const mouseTools = ['mouse-tools/mouse-hook.dll', 'mouse-tools/probe.exe', 'mouse-tools/surface.exe',
-    'mouse-tools/console-snapshot.exe'];
+const mouseTools = ['mouse-tools/mouse-hook.dll', 'mouse-tools/probe.exe', 'mouse-tools/surface.exe'];
 const shared = new Map([
-    ['x86/guest-early', probes('early', ['WTIME.EXE'])],
     ['x64/win31-probe-paths', ['win31-probe-paths.exe']],
-    ['x86/drive-pe-return', [path.join(workRoot, 'private-drives/XPROOF.exe')]],
-    ['x64/drive-pe-return', [path.join(workRoot, 'private-drives/YPROOF.exe')]],
     ['x64/private-mouse-tools', mouseTools],
-    ['x86/native-payload-probes', [...nativePayloads,
-        'console-prepend-native.exe', 'frontend-capability-inheritance.exe', 'wow-console-native.exe',
-        'unpaired-cui.exe', 'unpaired-gui.exe']],
-    ['x64/native-payload-probes', [...nativePayloads, 'console-handoff-pty.exe', ...mouseTools]],
     ['x64/window-contracts', ['native-window-sizing.exe', 'ntvwm-carrier-guard.exe',
         'ntvwm-close-priority.exe', 'ntvwm-console-state.exe', 'ntvwm-palette-geometry.exe']],
     ['x64/guest-tree-copy', ['../build-tools/guest-tree-copy.exe']],
     ['x64/logon-environment', ['logon-environment.exe']],
-    ['x64/audio-output-observer', ['audio-output-observer.exe']],
-    ...['x86', 'x64'].map(arch => [arch + '/native-vt-producer', ['native-vt-producer.exe']]),
-    ['x86/guest-forcedos', ['guest-probes/forcedos/DUAL.EXE', 'guest-probes/forcedos/PARENT.EXE',
-        'forcedos-parent.exe', 'guest-probes/generic-normal/GENHOST.DLL']],
-    ['x86/guest-lfn', probes('lfn', ['LFNTEST.EXE'])],
-    ['x86/drive-ordered-command', [path.join(workRoot, 'private-drives/ORDER.exe')]],
-    ['x86/win95-lfncmp95', ['win95-lfncmp95/LFNTEST.EXE']],
     ['x64/tabstop-reader', ['tabstop-reader.exe']],
     ['x86/wow-reply-payload', ['wow-reply-payload.exe']],
-    ['x86/wow-message-external', ['message-probes/MSGPEER.exe', 'message-probes/MSGHOST.dll']],
-    ['x86/wow-message-cross', ['message-probes/MSGHOSTCROSS.dll']],
-    ['x86/wow-message-pending', ['message-probes/MSGHOST_pending.dll',
-        'message-probes/MSGHOST_nonblock.dll']],
-    ['x64/wow-message-external', ['message-probes/MSGPEER.exe']],
-    ['x64/wow-message-cross', ['message-probes/MSGXHOST.exe']],
     ...['x86', 'x64'].map(arch => [arch + '/wow_capture_native_control', ['message-probes/MSGCAPTURE.exe']]),
     ...['x86', 'x64'].map(arch => [arch + '/wow_pending_native_control', ['message-probes/MSGDEATH.exe']]),
-    ...[6, 70, 134, 31, 294, 518, 1542].map(mask => {
-        const files = ['MSGSEND.EXE', 'MSGRECV.EXE', 'SEND.lst', 'RECV.lst'];
-        const prebuiltPeer = [6, 70, 134].includes(mask);
-        if (!prebuiltPeer) files.push('MSGHOST.DLL', 'MSGHOST.lib');
-        return ['x86/win16-message' + (prebuiltPeer ? '-guest-' : '-') + mask, probes('message/' + mask, files)];
-    }),
-    ['x86/guest-api', probes('api', ['CTLPROBE.EXE', 'KERNTEST.EXE', 'PALTEST.EXE', 'EMBTEST.EXE', 'TABTEST.EXE'])],
-    ['x86/win16-controls', [...probes('win16-controls', ['DIRP.EXE', 'GDIPROBE.EXE']),
-        ...probes('win16', ['WSKPROBE', 'Completion', 'Cancel', 'TaskLoss', 'AsyncSelect', 'AsyncSelectTaskLoss']
-            .flatMap(name => [name + '.EXE', name + '.lst']))]],
-    ['x86/win16-discovery', ['wow-discovery-peer.exe', ...win16Files]],
-    ['x86/win16-probes', [...win16Files, ...probes('win16', ['DDINIT.EXE',
-        'DDWORD.EXE', 'DDWORD-self.EXE', 'MMTPROBE.DLL', 'MMTPROB.EXE', 'TMRPROBE.EXE',
-        'MMTPROB-mciole.EXE', 'MMTPROB-olesvr.EXE', 'MMTPROB-no-timer.EXE'])]],
-    ['x86/wow-desktop', ['wow-mine-host.exe', 'wow-multi-dialog.exe', 'wow-sol-options.exe', 'wow-write-lifecycle.exe',
-        'guest-probes/mine/dialog-1.exe', 'forcedos-parent.exe', 'mixed-batch-cui.exe', 'guest-probes/win16/WOACALL.EXE',
-        'guest-probes/forcedos/DUAL.EXE', 'guest-probes/generic-normal/GENHOST.DLL']],
-    ['x86/wow-multi-dialog', ['wow-multi-dialog.exe']],
+    ['x86/win16-discovery', ['wow-discovery-peer.exe']],
+    ['x86/wow-desktop', ['wow-mine-host.exe', 'wow-sol-options.exe', 'wow-write-lifecycle.exe']],
     ...['wow-sol-options', 'wow-write-lifecycle'].map(name => ['x86/' + name, [name + '.exe']]),
-    ['x86/wow-idle-clients', ['wow-idle-workers.exe', ...['separate', 'shared'].flatMap(mode =>
-        probes('idle/' + mode, ['IDLPROBE.EXE', 'IDLPEER.EXE']))]],
-    ['x86/wow-idle-probes', ['wow-idle-workers.exe', 'wow-idle-tasks.exe',
-        ...probes('idle', ['CDLPROBE.EXE', 'CDLHOST.DLL']),
-        ...['separate', 'shared'].flatMap(mode => probes('idle/' + mode, ['IDLPROBE.EXE', 'IDLPEER.EXE', 'first.lst', 'peer.lst']))]],
-    ...['normal', 'mismatch'].map(mode => ['x86/wow-generic-' + mode,
-        ['guest-probes/mine/generic.exe', 'guest-probes/generic-' + mode + '/GENHOST.DLL']]),
-    ['x86/wow-mine-probes', ['wow-mine-host.exe', 'wow-thread-snapshot.exe', 'guest-probes/mine/GENHOST.DLL',
-        ...probes('mine', ['generic', 'fault', 'shell', 'shell-ignore', 'shell-abort', 'shell-ignore-abort', 'child',
-            ...Array.from({ length: 32 }, (_, i) => 'dialog-' + (i + 1))].flatMap(name => [name + '.exe', name + '.lst']))]],
-    ['x86/win16-shell-probes', probes('shell', ['SHLPROBE.EXE', 'SHLCHILD.EXE', 'WORDPROB.EXE',
-        'CBTPROB.EXE', 'CBTPROB-stay.EXE', 'CARETPRB.EXE', 'CARHOST.DLL', 'KEYPROBE.EXE',
-        'MEDPROBE.EXE', 'CLIPREJ-49153.EXE', 'CLIPREJ-49154.EXE', 'CLIPREJ-49153-ole.EXE',
-        'CLIPREJ-49154-ole.EXE'])]
+    ['x86/wow-idle-probes', ['wow-idle-tasks.exe', 'guest-probes/idle/CDLHOST.DLL']],
+    ['x86/wow-mine-probes', ['wow-mine-host.exe', 'wow-thread-snapshot.exe']]
 ]);
 
 export function fixtureReceipt(arch, target, result) {
@@ -338,21 +285,15 @@ delete process.env.NTVDM_TEST_DESKTOP;
 const receipts = process.env.NTVDM_TEST_FIXTURES;
 const prepared = JSON.parse(receipts ?? '{}');
 delete process.env.NTVDM_TEST_FIXTURES;
-// A mixed suite may build the mouse tools transitively through the native
-// bundle. Use that graph's original hashes, never a new snapshot at use time.
-const bundle = prepared['x64/native-payload-probes'];
-if (bundle) prepared['x64/private-mouse-tools'] ??= {
-    ...bundle, hashes: mouseTools.map(file => bundle.hashes[shared.get('x64/native-payload-probes').indexOf(file)])
-};
 
 export async function buildFixture(args, options) {
-    const key = args.length === 3 && ['win16-message', 'win16-message-guest'].includes(args[1])
-        ? args[0] + '/' + args[1] + '-' + args[2] : args.join('/');
+    const key = args.join('/');
     const prior = shared.has(key) && prepared[key];
+    if (prepared.readOnly && !prior) throw Error('Missing prepared fixture ' + key);
     if (prior) {
         const current = fixtureReceipt(...key.split('/'), prior);
         const receipt = verifyFixtureReceipt(key, prior, current);
-        fs.writeFileSync(checkedPath(options.stdout), JSON.stringify(receipt) + '\n', { flag: 'wx' });
+        if (options.stdout) fs.writeFileSync(checkedPath(options.stdout), JSON.stringify(receipt) + '\n', { flag: 'wx' });
         return receipt;
     }
     return runOwned(process.env.ComSpec || 'cmd.exe',
@@ -367,6 +308,7 @@ export async function runOwned(file, args, {
     stdin, stdout, stderr, capture, overwrite = false, timeout = 60000, cwd = repo, windowsVerbatimArguments = false, env = process.env, signal, onSpawn, onMessage
 }) {
     signal?.throwIfAborted();
+    if (stdout === undefined && stderr === undefined) capture ??= {};
     // Select only the observed root launch, never rewrite nested command tails.
     const leaf = path.basename(file).toLowerCase();
     const instance = '--id=' + process.pid;
@@ -464,7 +406,7 @@ export async function runOwned(file, args, {
                 reject(failure ?? new Error('Owned process interrupted: ' + file));
                 return;
             }
-            resolve({ pid: child.pid, exit, started, finished: new Date().toISOString() });
+            resolve({ ...capture, pid: child.pid, exit, started, finished: new Date().toISOString() });
         });
     });
 }

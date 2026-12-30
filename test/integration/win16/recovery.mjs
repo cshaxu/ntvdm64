@@ -34,7 +34,7 @@ export async function recoverDesktop({cwd, bin, observer, tool, out, env, sessio
         // loss itself must retire both workers and the native process tree.
         client.done = runOwned(observer, [image('run16'), cwd, client.report, ...args,
             '--observation-timeout-ms', '30000', '--observe-run16-id', String(instance)], {
-            ...options, stdout: client.report + '.out', timeout: 36000,
+            ...options, timeout: 36000,
             onSpawn(pid) { client.pid = pid; resolve(pid); }
         }).then(receipt => ({receipt}), error => ({error})).finally(() => { client.ended = true; });
         launches.push(client);
@@ -54,12 +54,11 @@ export async function recoverDesktop({cwd, bin, observer, tool, out, env, sessio
     // machine-wide instance number, or first matching process in the stage.
     async function tree(client, native) {
         assert(await Promise.race([client.started, client.done.then(() => false)]), client.report);
-        const capture = {};
         const target = native ? system('ping') : image('ntvdm');
         const query = await runOwned(observer, ['--test-children', String(client.pid), target],
-            {cwd, capture, timeout: 12000, signal: controller.signal});
-        assert.equal(query.exit, 0);
-        const last = capture.stdout.split(/^snapshot\r?$/m).at(-1);
+            {cwd, timeout: 12000, signal: controller.signal});
+        assert.equal(query.exit, 0, query.stderr);
+        const last = query.stdout.split(/^snapshot\r?$/m).at(-1);
         const rows = [...last.matchAll(/^(\d+) (\d+) (.+)$/gm)]
             .map(([, pid, parent, image]) => ({pid: +pid, parent: +parent, image}));
         function child(file, parent) {
@@ -82,10 +81,9 @@ export async function recoverDesktop({cwd, bin, observer, tool, out, env, sessio
     }
 
     async function manage(id, command, args = []) {
-        const capture = {};
-        const result = await runOwned(monitor, [command, ...args.map(String), '--id=' + id], {...options, capture, timeout: 18000});
-        assert.equal(result.exit, 0, command + ' ' + capture.stderr + capture.stdout);
-        return capture.stdout;
+        const result = await runOwned(monitor, [command, ...args.map(String), '--id=' + id], {...options, timeout: 18000});
+        assert.equal(result.exit, 0, command + ' ' + result.stderr + result.stdout);
+        return result.stdout;
     }
     const snapshot = async () => JSON.parse(await manage(instance, '--tree-json'));
 
@@ -116,8 +114,8 @@ export async function recoverDesktop({cwd, bin, observer, tool, out, env, sessio
         assert(root && root.actions);
         const pins = [];
         try {
-            pins.push(await pinTestProcess(observer, root.pid, image('ntcon'), report('dos-console')));
-            pins.push(await pinTestProcess(observer, row.pid, image('ntvdm'), report('dos-worker')));
+            pins.push(await pinTestProcess(observer, root.pid, image('ntcon')));
+            pins.push(await pinTestProcess(observer, row.pid, image('ntvdm')));
             assert.equal(fs.readFileSync(ready, 'ascii').trim(), 'READY');
             assert.match(await manage(instance, '--close-node', [1, root.pid]), /accepted selected live node close/);
             assert.deepEqual(await Promise.all(pins.map(p => p.exit())), [0, 255]);
@@ -131,12 +129,12 @@ export async function recoverDesktop({cwd, bin, observer, tool, out, env, sessio
         const id = String(worker.pid);
         const result = restart
             ? await runOwned(tool('wow-multi-dialog.exe'), [id, 'winmine', report('dialog'), '1', desktop, '--keep-open'],
-                {...options, stdout: report('menu'), timeout: 60000})
+                {...options, timeout: 60000})
             : await runOwned(tool('wow-mine-host.exe'), [id, desktop, out('loss-board'), '0', '--ready-only'],
-                {...options, stdout: report('ready'), timeout: 12000});
-        assert.equal(result.exit, 0, client.report);
+                {...options, timeout: 12000});
+        assert.equal(result.exit, 0, client.report + ' ' + result.stderr);
         if (restart) assert.match(fs.readFileSync(report('dialog'), 'utf8'), /^PASS menu dialog and parent recovery\r?$/m);
-        else assert.match(fs.readFileSync(report('ready'), 'utf8'), /^PASS owned private-desktop game ready;/m);
+        else assert.match(result.stdout, /^PASS owned private-desktop game ready;/m);
     }
 
     try {
@@ -166,8 +164,8 @@ export async function recoverDesktop({cwd, bin, observer, tool, out, env, sessio
         }
         // All handles must refer to the same live tree before service loss.
         // Drain every waiter so a partial failure still closes every pin.
-        const pins = await Promise.allSettled(Object.entries(live).map(([name, row]) =>
-            pinTestProcess(observer, row.pid, row.image, report('pin-' + name))));
+        const pins = await Promise.allSettled(Object.values(live).map(row =>
+            pinTestProcess(observer, row.pid, row.image)));
         for (const pin of pins) if (pin.status === 'fulfilled') held.push(pin.value);
         for (const pin of pins) if (pin.status === 'rejected') throw pin.reason;
         assert(!wow.ended && !native.ended && held.every(pin => pin.alive()));
@@ -175,8 +173,8 @@ export async function recoverDesktop({cwd, bin, observer, tool, out, env, sessio
             [image('ntmon'), String(instance), String(live.carrier.pid)], async send => {
                 const loss = performance.now();
                 const service = held.find(pin => pin.pid === live.service.pid);
-                const injected = await stopTestPackageProcess(observer, cwd, 'broker', service, report('stop'));
-                assert.equal(injected.exit, 0);
+                const injected = await stopTestPackageProcess(observer, cwd, 'broker', service);
+                assert.equal(injected.exit, 0, injected.stderr);
                 const finish = Promise.all([returned(wow, 6), returned(native, 6), ...held.map(async pin => {
                     const code = await pin.exit();
                     if (pin === service) assert.equal(code, 1223);

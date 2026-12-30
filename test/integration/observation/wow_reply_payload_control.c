@@ -4,7 +4,7 @@
 #include <windows.h>
 #include <stdio.h>
 #include <string.h>
-#include "wow_reply_payload_lifetime.h"
+#include "../../../src/addon/test/host/wow_reply_payload_lifetime.h"
 
 static reply_payload_lifetime probe;
 static BOOL bad_reply;

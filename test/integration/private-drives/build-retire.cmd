@@ -3,7 +3,7 @@ setlocal EnableExtensions DisableDelayedExpansion
 call "%~dp0..\..\..\tools\build\select-cmake.cmd" || exit /b 2
 set "fixtures=%NTVDM_TEMP%\private-drives"
 node "%~dp0..\..\support\output-path.mjs" output "%fixtures%" || exit /b 2
-call tools\build-fixtures.cmd x86 drive-retire
+copy /b /y assets\test\host\HOLD.EXE "%fixtures%\HOLD.EXE" >nul
 if errorlevel 1 exit /b %errorlevel%
 nasm -f obj test\integration\ntvdm64-386\retire-vm.asm -o "%fixtures%\retire.obj"
 if errorlevel 1 exit /b %errorlevel%

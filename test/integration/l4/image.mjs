@@ -5,8 +5,8 @@ import { hashBytes, hashFile, repo, writeJson } from '../../support/fixture-proc
 import { current, checkedPath, identity } from '../../support/output-path.mjs';
 import { win3Archive } from '../boot-media/verify-media.mjs';
 import { drivers } from './setup.mjs';
+import { testMedia } from '../../support/test-media.mjs';
 
-const kernel = path.join(repo,'assets/setups/dos/622');
 const digest = data=>hashBytes(Buffer.from(JSON.stringify(data)));
 
 function diskHash(root) {
@@ -27,15 +27,16 @@ function fingerprint({release,sourceRuntime,observer},v) {
     const sources=new Set([win3Archive(v),win3Archive('32'),observer]);
     const add=(base,...leaves)=>leaves.forEach(leaf=>sources.add(path.resolve(base,leaf)));
     if (v === '31') add(repo,'assets/setups/MIDIMAP.CFG');
-    add(kernel,'IO.SYS','MSDOS.SYS','COMMAND.COM');
-    add(repo,'assets/test/END.COM','tools/win3x-setup/APPLY.CMD','tools/win3x-setup/UNAPPLY.CMD');
-    add(path.dirname(observer),'console-live-snapshot.exe','mouse-tools/surface.exe','mouse-tools/probe.exe',
+    const kernel = ['IO.SYS','MSDOS.SYS','COMMAND.COM'].map(file=>hashFile(path.join(testMedia('msdos622'),file)));
+    add(repo,'assets/test/dos/END.COM','tools/win3x-setup/APPLY.CMD','tools/win3x-setup/UNAPPLY.CMD');
+    add(repo,'assets/test/host/console-live-snapshot.exe');
+    add(path.dirname(observer),'mouse-tools/surface.exe','mouse-tools/probe.exe',
         'mouse-tools/mouse-hook.dll');
     add(release,...drivers,'HASH.EXE','INI.EXE','SZDD.EXE','VDMBOOT.COM','VDMFAT.DLL');
     add(import.meta.dirname,'image.mjs','guest.mjs','observer.mjs','setup.mjs','../ntvdm64-386/editor-audio.mjs','../boot-media/verify-media.mjs',
         '../tools/setup/media-inventory.mjs','../observation/window-input.mjs','../observation/test-input-event.mjs',
         '../observation/runtime-package.mjs','../../support/fixture-process.mjs','../../support/integration-process.mjs');
-    return digest([process.version,process.arch,diskHash(sourceRuntime),...Array.from(sources,f=>[f,hashFile(f)])]);
+    return digest([process.version,process.arch,diskHash(sourceRuntime),kernel,...Array.from(sources,f=>[f,hashFile(f)])]);
 }
 
 // The suite already owns the root. Publish only a complete and verified installation.
@@ -63,7 +64,6 @@ export function prepareImage(context,v,guest,relocate) {
             check();
             writeJson(stamp,{key});
         }
-        writeJson(context.report('migration-'+v+'.json'),{kind,key,reuse});
         console.log('L4 migration',v,reuse?'verified':'executed');
     }
     const check=()=>{
@@ -82,7 +82,7 @@ export function prepareImage(context,v,guest,relocate) {
             if(fresh) fs.renameSync(disk,checkedPath(context.report(id+'-stale')));
         }
         if(fresh) {
-            await guest(id,'--dos-root',kernel);
+            await guest(id,'--dos-root',testMedia('msdos622'));
             const candidate=checkedPath(path.join(context.report(id),'disk'));
             assert.equal(fingerprint(context,v),inputs,'Changed SETUP inputs');
             contents=diskHash(candidate);
@@ -91,7 +91,6 @@ export function prepareImage(context,v,guest,relocate) {
             writeJson(proof,{inputs,owner,contents});
         }
         const elapsed=Math.round(performance.now()-started);
-        writeJson(context.report(id+'.json'),{fresh,elapsed,inputs,contents});
         console.log('L4 setup',v,fresh?'installed':'verified',elapsed);
     }
     return {disk,ensure,check,migrate};

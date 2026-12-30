@@ -8,14 +8,14 @@
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T519 S17 P29, Ordinary |
+| Identifier Mode | Numeric T519 S17 P31–P34, Ordinary |
 | Candidate Proposal | [Suites](../proposals/proposal-integration-suites-001.md) |
 | Original Owner Request | [L4](../etc/evidence/t519-s17.md) |
 | Admission And Approval | Owner required temporary backup and a new L4 from an empty directory. |
-| Objective | Warm pure L4 ≤30 s. Derive complete limits from shared overhead. Measure cold separately including original installations. P23–P30 cover input ownership, toolchains, media, build graph, standalone package, failures, permanent checks and empty-root L0–L4. |
+| Objective | Warm pure L4 ≤30 s. Derive complete limits from shared overhead. Measure cold separately including original installations. P23–P30 cover input ownership, toolchains, media, build graph, standalone package, failures, permanent checks and empty-root L0–L4. P31 covers archive separation, shared extraction and cold/hot prefix verification. P32 removes fixed payload compilation from all normal test graphs. P33 separates build inputs from execution. P34 audits writes during execution and removes duplicate reports. |
 | Non-goals | No host, DOS, driver or original setup changes. No increased concurrency. |
 | Reference Baseline | [S14](../etc/evidence/t519-s14.md) and [S16](../etc/evidence/t519-s16.md). |
-| Files And ABI Surface | L4 registration, media tools, tests, payloads, timing policy and evidence. No product ABI change. |
+| Files And ABI Surface | L0–L4 registration, release staging, fixture graphs, media tools, tests, payloads, timing policy and evidence. No product ABI change. |
 | Applicable Rules | Execution, architecture, coding, documentation and source policy. |
 | Verification | Isolated four-slot topological queue. Cold then hot L4, earlier tier regression review, combined prefix and Large at qualification. |
 | Expected Markers | Fresh installs or authenticated equivalent inputs, six DOS families, actual modes, enhanced editors and tool receipts. |
@@ -377,7 +377,7 @@ Win95 CALC fast/held clicks pass with DOSONLY0 and1. This is normalized
 frontend input coverage, not raw RDP capture. In that S21 batch only ntvdm.exe's source-input
 hash changed; isolated identities are restamped for independent tests.
 The73-member guest archive is unchanged. By publication policy, addons and setup tools
-are excluded from O:/WINNT and winnt.zip; their release artifacts remain in
+are excluded from O:/WINNT and WINNT.zip; their release artifacts remain in
 assets/release and entrypoints under tools.
 Source baseline: XP SP1 a2f6d7c93aa4f11efc51147566d5961c59a8ef89.
 Historical S14 non-guest census:1418 files,857 byte-identical,1054 identical after

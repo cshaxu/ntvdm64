@@ -10,7 +10,7 @@ export function bindInstall(install, name) {
     assert(/^[a-z]:[\\/][a-z0-9_ .:\\/-]+$/i.test(install) && install.length <= prefix.length,
         'Invalid DOS installation prefix');
     assert(/^[a-z0-9_-]+\.(com|exe)$/i.test(name));
-    const image = fs.readFileSync(path.join(import.meta.dirname, '../../assets/test', name));
+    const image = fs.readFileSync(path.join(import.meta.dirname, '../../assets/test', name.endsWith('.COM') ? 'dos' : 'win16', name));
     let at = image.indexOf(prefix);
     assert(at >= 0, 'Missing installation prefix in ' + name);
     while (at >= 0) {

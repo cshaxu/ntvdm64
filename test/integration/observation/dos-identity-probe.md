@@ -16,7 +16,7 @@ claim that instrumentation has zero timing or translation-cache effect.
   require serial execution.
 - `test/integration/setup/build-dos-identity.cmd <fresh-repo-build-directory> <guest-install>`
   builds controller.exe and fills the guest paths in staged copies of
-  A.COM and B.COM from assets/test. The
+  A.COM and B.COM from assets/test/dos. The
   CMD producer accepts no existing output directory and changes no original
   guest. Execute builds and tests as owned background runs.
 - Run `node test/integration/observation/verify-dos-identity-pair.mjs` with `--baseline-root`

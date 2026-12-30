@@ -5,7 +5,7 @@ import { fixtureOptions, hashFile, repo } from '../../support/fixture-process.mj
 
 const { PackageRoot, RepositoryRoot = repo } = fixtureOptions(['PackageRoot'], ['RepositoryRoot']);
 const source = path.join(fs.realpathSync(PackageRoot), 'system32/WINSPOOL.EXE');
-const manifest = JSON.parse(fs.readFileSync(path.join(RepositoryRoot, 'assets/winnt-guest-manifest.json'), 'utf8'));
+const manifest = JSON.parse(fs.readFileSync(path.join(RepositoryRoot, 'tools/build/guest-media.json'), 'utf8'));
 const members = manifest.files.filter(row => row.path === 'WINNT/SYSTEM32/WINSPOOL.EXE');
 assert.equal(members.length, 1);
 const member = members[0], sha256 = hashFile(source);

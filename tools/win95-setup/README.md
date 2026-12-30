@@ -36,7 +36,7 @@ The preparation script scans every CAB file in the media directory read-only.
 It follows cabinet links and finds all instances of MOUSE.DRV and COMMAND.COM.
 MOUSE.DRV is consumed only for cabinet replacement; it is not copied into
 either the media PATCH or the installed Windows PATCH. The original XP
-COMMAND.COM comes from assets/winnt.zip. The script updates
+COMMAND.COM comes from assets/WINNT.zip. The script updates
 each matching SourceDisksFiles occurrence with the actual output cabinet
 number, replacement size and cleared obsolete checksum.
 
@@ -115,7 +115,7 @@ Run APPLY.CMD directly from tools/win95-setup; no ZIP or separate package-copy
 entrypoint is provided. It consumes the built payloads in assets/release.
 tools/build-addon.cmd cab builds the generic utility. The original
 assets/release/COMMAND.COM must match WINNT/SYSTEM32/COMMAND.COM in
-assets/winnt.zip; acceptance verifies this byte identity.
+assets/WINNT.zip; acceptance verifies this byte identity.
 The installation source must remain accessible to the selected runtime.
 The installed Windows path must be accessible under the guest path entered
 by the user; changing drive mappings does not relocate an installed system.
@@ -159,7 +159,7 @@ configuration file or Run16 option is introduced.
 There is no installed-Windows patch removal entrypoint. UNAPPLY restores
 installation media only, including the originally replaced cabinets.
 Original Windows core binaries are not replaced by these LFN adapters.
-No LFN files are inserted into the original cabinets, O:/WINNT or winnt.zip.
+No LFN files are inserted into the original cabinets, O:/WINNT or WINNT.zip.
 
 The installed PATCH includes W9XTIMER.386 and W9XTIMER.DLL for both Win95 and
 Win98. WIN.CMD enables the VTD high-resolution clock adapter; its DLL stays in

@@ -1,10 +1,9 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { hashFile, writeJson } from '../../support/fixture-process.mjs';
 
 // The probe paints 32 white pixels, then inverts one span per row.
-export function verifyPixels(file, logs, label, flags) {
+export function verifyPixels(file, logs, label) {
     const actual = fs.readFileSync(file);
     const expected = Buffer.alloc(32 * 32 * 4);
     for (let i = 0; i < expected.length; i += 4) expected.writeUInt32LE(0xffffff, i);
@@ -15,10 +14,6 @@ export function verifyPixels(file, logs, label, flags) {
             expected.fill(0, offset, offset + width * 4);
         }
     }
-    const witness = path.join(logs, label + '-pixels.bin');
-    fs.writeFileSync(witness, actual, { flag: 'wx' });
+    if (!actual.equals(expected)) fs.writeFileSync(path.join(logs, label + '-pixels.bin'), actual, { flag: 'wx' });
     assert.deepEqual(actual, expected, label + ' PATINVERT');
-    writeJson(path.join(logs, 'patinvert.json'), {
-        variant: label, flags, rectangles: row, pixels: actual.length / 4, sha256: hashFile(witness), passed: true
-    });
 }

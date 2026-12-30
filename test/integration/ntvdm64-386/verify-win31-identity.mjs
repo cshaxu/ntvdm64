@@ -2,11 +2,11 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { buildFixture, fixtureOptions, hashFile, repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
+import { buildFixture, fixtureOptions, hashFile, repo, runOwned } from '../../support/fixture-process.mjs';
 import { checkedPath } from '../../support/output-path.mjs';
 import { prepareGuestProbeCopy, removeGuestProbeCopy } from '../prepare-guest-probe-copy.mjs';
 import { runGuestCommand, runPreparedWindowsDesktop } from '../run-prepared-windows-desktop.mjs';
-import { buildVmIdentity } from './build-vm-identity.mjs';
+import { buildVmIdentity, identityTemplate } from './build-vm-identity.mjs';
 import { verifyWin31Identity } from './verify-win31-identity-receipts.mjs';
 import { watchWin31Lifecycle } from './win31-lifecycle-watch.mjs';
 
@@ -176,7 +176,7 @@ function observationEnvironment(o, task) {
     return env;
 }
 
-async function prepareWitness(o, dest, task, directoryRoot) {
+async function prepareWitness(o, dest, task, directoryRoot, grid) {
     const patch = name => path.join(dest, 'PATCH', name);
     const out = name => path.join(task, name);
     const binder = path.join(repo, 'build/.ninja/fixtures-x64/win31-probe-paths.exe');
@@ -188,8 +188,8 @@ async function prepareWitness(o, dest, task, directoryRoot) {
         await runGuestCommand('prepare-test-inputs', ['-GuestPatch', dest, task, fs.realpathSync(file), name], task, 'input-' + name + '.log');
     }
     async function own(file, args, label) {
-        const result = await runOwned(file, args, { stdout: out(label + '.log'), stderr: out(label + '.err'), timeout: 30000 });
-        assert.equal(result.exit, 0, 'Identity fixture command failed: ' + out(label + '.log'));
+        const result = await runOwned(file, args, { timeout: 30000 });
+        assert.equal(result.exit, 0, label + ' failed. ' + result.stdout + result.stderr);
     }
     function pif(name, title, program, directory, mode) {
         return own(path.join(repo, 'assets/release/PIF.EXE'), ['create', patch(name), '--title', title, '--program', patch(program),
@@ -205,11 +205,12 @@ async function prepareWitness(o, dest, task, directoryRoot) {
         '957662320654AD5251C3A8B228A5DADEC28AA65DDDBCBA38C3658A6E7F93BC84', 'Unexpected NTDOS identity');
     if (o.UnreadInputImage) await input(o.UnreadInputImage, 'UNREAD.EXE');
     if (o.OrderedCommandImage && !o.LifecycleAction) await input(o.OrderedCommandImage, 'ORDER.EXE');
+    const template = o.ChainEditors ? identityTemplate('dos', defines) : out('identity.com');
     if (o.DosWitnessImage) {
         await runGuestCommand('prepare-test-inputs', [task, fs.realpathSync(o.DosWitnessImage), 'identity.com'], task, 'copy-identity.log');
-    } else await buildVmIdentity(out('identity.com'), o.RetirementDriver ? 'retirement' : 'dos', defines);
+    } else if (!o.ChainEditors) await buildVmIdentity(template, o.RetirementDriver ? 'retirement' : 'dos', defines);
 
-    assert.equal((await buildFixture(['x64', 'win31-probe-paths'], { stdout: out('identity-paths-build.log') })).exit, 0,
+    assert.equal((await buildFixture(['x64', 'win31-probe-paths'], {})).exit, 0,
         'Identity binder build failed');
     if (o.NestedCommand) {
         for (const name of ['MEM.EXE', ...(o.ReentrantCommand || o.NestedMapImage ? ['COMMAND.COM'] : [])]) {
@@ -231,7 +232,7 @@ async function prepareWitness(o, dest, task, directoryRoot) {
                 fs.mkdirSync(directory);
                 if (o.DirectoryPair) fs.writeFileSync(path.join(directory, 'OWN.TXT'), role, { flag: 'wx' });
             }
-            const bind = ['--identity', out('identity.com'), patch(role + '.COM'), '@VM_IDENTITY_RESULT@', patch(role + '.BIN'),
+            const bind = ['--identity', template, patch(role + '.COM'), '@VM_IDENTITY_RESULT@', patch(role + '.BIN'),
                 '@VM_PAIR_READY@', patch('PAIR.KEY'), '@VM_ROLE@', role];
             if (o.NestedCommand) bind.push('@VM_NESTED_OUTPUT@', patch(role + '.TXT'));
             if (o.RetireCommand) {
@@ -279,9 +280,9 @@ async function prepareWitness(o, dest, task, directoryRoot) {
         await pif('REUSE.PIF', 'VM reuse', 'REUSE.COM', patch(''), '0x21002');
         fields.push('@VM_REUSE_PROGRAM@', patch('REUSE.PIF'), '@VM_REUSE_RESULT@', patch('REUSE.BIN'));
     }
-    const image=out(o.ChainEditors?'grid.exe':'controller.exe');
+    const image=grid ?? out('controller.exe');
     if(o.ChainEditors){
-        fs.copyFileSync(path.join(repo,'assets/test/GRID31.EXE'),image,fs.constants.COPYFILE_EXCL);
+        fs.copyFileSync(path.join(repo,'assets/test/win16/GRID31.EXE'),image,fs.constants.COPYFILE_EXCL);
         fields.push('@W31_BOOT_PATH@',patch('IGBOOT.BIN'),'@W31_READY_PATH@',patch('IGREADY.BIN'));
         fields.push('@VM_AUDIO@',path.join(dest,'PLAY31.EXE'),'@VM_RESIZE_A@',patch('A.PIF'),'@VM_RESIZE_B@',patch('B.PIF'));
     } else await buildVmIdentity(image, 'controller', controller);
@@ -292,13 +293,10 @@ async function prepareWitness(o, dest, task, directoryRoot) {
 // Start two real production continuations before the editor VMs on the
 // same private disk. The guest controller waits for their actual retirement.
 export async function prepareEditorGrid(PackageRoot,Observer,dest,win,task) {
-    const build=await buildFixture(['x86','drive-ordered-command'],{stdout:path.join(task,'order-build.log')});
-    assert.equal(build.exit,0,'Native resize witness did not build');
     const o=validate({PackageRoot,Observer,ProductionNative:true,VisibleResizeRoundTrip:true,
-        OrderedCommandImage:path.join(process.env.NTVDM_TEMP, 'private-drives/ORDER.exe'),ChainEditors:true});
+        OrderedCommandImage:path.join(repo, 'assets/test/host/ORDER.EXE'),ChainEditors:true});
     const patch=path.join(dest,'PATCH');
-    await prepareWitness(o,dest,task,patch);
-    fs.copyFileSync(path.join(task,'grid.exe'),path.join(win,'VMGRID.EXE'),fs.constants.COPYFILE_EXCL);
+    await prepareWitness(o,dest,task,patch,path.join(win,'VMGRID.EXE'));
     return ()=>verifyWin31Identity({...o,InstallRoot:dest,OutputRoot:task,
         DriverImage:path.join(win,'SYSTEM','MLTITASK.386'),UnreadInputMode:undefined});
 }

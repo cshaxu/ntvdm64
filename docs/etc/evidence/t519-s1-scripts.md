@@ -185,7 +185,7 @@ f157be230b 下逐目录列出 test/integration 中的 373 个受控脚本文件�
 | [runtime-package.mjs](../../../test/integration/observation/runtime-package.mjs) | 配套 | 是 |
 | [stage-package.mjs](../../../test/integration/observation/stage-package.mjs) | 配套 |  |
 | [summarize-frame-codepage-comparison.mjs](../../../test/integration/observation/summarize-frame-codepage-comparison.mjs) | 专项 |  |
-| [summarize-wow-callback-cost.mjs](../../../test/integration/observation/summarize-wow-callback-cost.mjs) | 专项 |  |
+| summarize-wow-callback-cost.mjs (retired in S17 P34) | 专项 |  |
 | [summarize-wow-callback-samples.mjs](../../../test/integration/observation/summarize-wow-callback-samples.mjs) | 专项 |  |
 | [summarize-wow-mine-latency.mjs](../../../test/integration/observation/summarize-wow-mine-latency.mjs) | 专项 |  |
 | [test-input-event.mjs](../../../test/integration/observation/test-input-event.mjs) | 工具 |  |
@@ -265,14 +265,14 @@ f157be230b 下逐目录列出 test/integration 中的 373 个受控脚本文件�
 | [build-guest-paths.cmd](../../../test/integration/private-drives/build-guest-paths.cmd) | 配套 |  |
 | [build-guest.cmd](../../../test/integration/private-drives/build-guest.cmd) | 配套 |  |
 | `03b1253c4c:test/integration/private-drives/build-native-launch.cmd` | 配套 |  |
-| [build-native-pair.cmd](../../../test/integration/private-drives/build-native-pair.cmd) | 配套 |  |
-| `build-nested-map.cmd`（已退役，见 [NESTCHK.COM 源码](../../../src/addon/test/private-drives/nested-map.asm)） | 配套 |  |
+| `build-native-pair.cmd` | 配套 |  |
+| `build-nested-map.cmd`（已退役，见 [NESTCHK.COM 源码](../../../src/addon/test/dos/private-drives/nested-map.asm)） | 配套 |  |
 | [build-niddb-drives.cmd](../../../test/integration/private-drives/build-niddb-drives.cmd) | 配套 |  |
 | [build-niddb-selector.cmd](../../../test/integration/private-drives/build-niddb-selector.cmd) | 配套 |  |
-| [build-ordered-command.cmd](../../../test/integration/private-drives/build-ordered-command.cmd) | 配套 |  |
-| [build-path-boundary.cmd](../../../test/integration/private-drives/build-path-boundary.cmd) | 配套 |  |
+| `build-ordered-command.cmd` | 配套 |  |
+| `build-path-boundary.cmd` | 配套 |  |
 | [build-retire.cmd](../../../test/integration/private-drives/build-retire.cmd) | 配套 |  |
-| [build-search-native.cmd](../../../test/integration/private-drives/build-search-native.cmd) | 配套 |  |
+| `build-search-native.cmd` | 配套 |  |
 | [build-setup-stage2.cmd](../../../test/integration/private-drives/build-setup-stage2.cmd) | 配套 |  |
 | [build-snapshot.cmd](../../../test/integration/private-drives/build-snapshot.cmd) | 配套 |  |
 | [copy-win31-package.cmd](../../../test/integration/private-drives/copy-win31-package.cmd) | 配套 |  |
@@ -514,7 +514,7 @@ f157be230b 下逐目录列出 test/integration 中的 373 个受控脚本文件�
 | `03b1253c4c:test/integration/verify-window-mouse.mjs` | 中候选 |  |
 | `ed8cc08592:test/integration/verify-wow-app-interaction.mjs` | 中候选 |  |
 | [verify-wow-clipboard-transfer.mjs](../../../test/integration/verify-wow-clipboard-transfer.mjs) | 专项 |  |
-| [verify-wow-diagnostic-cost.mjs](../../../test/integration/verify-wow-diagnostic-cost.mjs) | 专项 |  |
+| verify-wow-diagnostic-cost.mjs (retired in S17 P34) | 专项 |  |
 | `ed8cc08592:test/integration/verify-wow-edit-tabstop-guest.mjs` | 中候选 |  |
 | `ed8cc08592:test/integration/verify-wow-external-native.mjs` | 中候选 | 是 |
 | `ed8cc08592:test/integration/verify-wow-guest-api.mjs` | 中候选 | 是 |
@@ -525,8 +525,8 @@ f157be230b 下逐目录列出 test/integration 中的 373 个受控脚本文件�
 | [verify-wow-mine-latency.mjs](../../../test/integration/verify-wow-mine-latency.mjs) | 专项 |  |
 | [verify-wow-observer-cost.mjs](../../../test/integration/verify-wow-observer-cost.mjs) | 专项 |  |
 | `ed8cc08592:test/integration/verify-wow-output-contracts.mjs` | 中候选 |  |
-| [verify-wow-paired-callback-cost.mjs](../../../test/integration/verify-wow-paired-callback-cost.mjs) | 专项 |  |
-| [verify-wow-paired-latency.mjs](../../../test/integration/verify-wow-paired-latency.mjs) | 专项 |  |
+| verify-wow-paired-callback-cost.mjs (retired in S17 P34) | 专项 |  |
+| verify-wow-paired-latency.mjs (retired in S17 P34) | 专项 |  |
 | `ed8cc08592:test/integration/verify-wow-sol-options.mjs` | 中候选 | 是 |
 | `ed8cc08592:test/integration/verify-wow-write-lifecycle.mjs` | 中候选 |  |
 | `03b1253c4c:test/integration/verify-xms-block-guest.mjs` | 中候选 |  |

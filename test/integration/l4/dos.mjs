@@ -5,8 +5,8 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { fixtureOptions, hashFile, repo, runOwned, withEvidence } from '../../support/fixture-process.mjs';
 import { ownedDesktop, spawnSync } from '../../support/integration-process.mjs';
 import { requirePrivateDesktop, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
-import { dos622, familyMedia } from '../boot-media/kernels.mjs';
-import { dosCases } from './journeys.mjs';
+import { testMedia } from '../../support/test-media.mjs';
+import { dosCases, kernels } from './journeys.mjs';
 import { applications } from './dos-user.mjs';
 import { ownership, policy, recovery } from './dos-lifecycle.mjs';
 
@@ -15,16 +15,6 @@ const input = fixtureOptions(['System32Root', 'Observer', 'WindowReader', 'BootR
 const { Journey: journey, Observer: observer } = input;
 assert(Object.hasOwn(dosCases, journey));
 assert.equal(path.basename(input.WindowReader).toLowerCase(), 'worker-window-snapshot.exe');
-const sources = new Map([
-    ['330', [path.join(repo,'assets/setups/dos/330'), {
-        'IO.SYS': '72409F20FE41E7DE729E5961DB8D634D85D69E3682ACE37317D0C5078A9000BF',
-        'MSDOS.SYS': '09CD823F8817C87406FBFC3AAB49E39421E3EA90F815FF6D934A586AEEB56DCB',
-        'COMMAND.COM': '1619D4E38E14CA649818A7BE9C15D181964FF8D59693CB5A7D98FFDE9A1811A7'
-    }]],
-    ['622', [path.join(repo,'assets/setups/dos/622'), dos622]],
-    ...familyMedia.map(([, label, hashes]) =>
-        [label.substring(1), [path.join(repo,'assets/setups/dos',label.slice(1)), hashes]])
-]);
 
 function files(root) {
     const file = name => path.join(root, name);
@@ -34,7 +24,7 @@ function files(root) {
         lines: (name, ...lines) => write(name, lines.join('\r\n') + '\r\n'),
         read: name => fs.readFileSync(file(name), 'ascii').trim(),
         has: name => fs.existsSync(file(name)),
-        com: (...names) => names.forEach(name => copy(path.join(repo, 'assets/test', name + '.COM'), name + '.COM'))
+        com: (...names) => names.forEach(name => copy(path.join(repo, 'assets/test/dos', name + '.COM'), name + '.COM'))
     };
 }
 
@@ -52,7 +42,8 @@ async function run(id, stage, bin, _, empty, frontend) {
     function disk(name, version = '622') {
         const d = files(home.file(name));
         fs.mkdirSync(d.root);
-        const [source, hashes] = sources.get(version);
+        const hashes = kernels.get(version);
+        const source = testMedia('msdos' + version);
         function check() {
             for (const [file, expected] of Object.entries(hashes))
                 assert.equal(hashFile(d.file(file)), expected, d.file(file));
@@ -80,8 +71,10 @@ async function run(id, stage, bin, _, empty, frontend) {
             if (interact) await interact(() => !done);
         } catch (error) { problem = error; }
         const failure = await result;
-        if (capture.stderr || capture.stdout) fs.writeFileSync(report + '.out', capture.stdout + capture.stderr);
-        if (problem || failure) throw problem ?? failure;
+        if (problem || failure) {
+            if (capture.stderr || capture.stdout) console.error(capture.stdout + capture.stderr);
+            throw problem ?? failure;
+        }
         const record = fs.readFileSync(report, 'utf8');
         assert.match(record, shared ? /^container=console-owning-nondebug$/m : /^container=dedicated-console$/m);
         assert.match(record, /^result=exited$/m);
@@ -98,7 +91,7 @@ async function run(id, stage, bin, _, empty, frontend) {
         assert.fail('No guest response: ' + condition.name);
     }
     async function enter(alive, disk) {
-        const tool = path.join(path.dirname(observer), 'console-live-snapshot.exe');
+        const tool = path.join(repo, 'assets/test/host/console-live-snapshot.exe');
         const screen = log('basic.screen');
         let pid, snapshots = 0;
         await waitFor(alive, async function basic() {

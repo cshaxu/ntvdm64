@@ -8,8 +8,8 @@ import { requirePrivateDesktop, saveRuntimeManifest } from '../observation/runti
 const started = performance.now();
 const { PackageRoot, Driver, OutputRoot } = fixtureOptions(['PackageRoot', 'Driver', 'OutputRoot']);
 const out = freshEvidence('OutputRoot', ['--output-root', OutputRoot]);
-const probe = path.join(repo, 'assets/test/DOSVER.COM');
-const exec = path.join(repo, 'assets/test/DOSEXEC.COM');
+const probe = path.join(repo, 'assets/test/dos/DOSVER.COM');
+const exec = path.join(repo, 'assets/test/dos/DOSEXEC.COM');
 requirePrivateDesktop(observer, path.join(out, 'environment.txt'));
 const rows = [];
 const baseline = new Map();

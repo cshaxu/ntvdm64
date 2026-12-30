@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { spawnSync } from '../../support/integration-process.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
+import { copyTestMedia, prepareTestMedia } from '../../support/test-media.mjs';
 import { setTimeout as delay } from 'node:timers/promises';
 import { buildOwnedPath, fixtureOptions, hashFile, repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
 import { runtimePackageUsers, saveRuntimeManifest, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
@@ -45,6 +46,7 @@ const runs = [];
 for (const [index, item] of chosen.entries()) {
     const out = outputs[index];
     fs.mkdirSync(out);
+    if (!index) prepareTestMedia(['WIN31'], out);
     const at = name => path.join(out, name);
     let error;
     try {
@@ -80,6 +82,8 @@ async function replay(item, at, stage, bin) {
         assert.equal(sha256, hashFile(path.join(packageRoot, 'system32/WOW32.DLL')));
         writeJson(at('diagnostic.json'), { packageRoot, identity, sha256, Opening });
     } else saveRuntimeManifest(stage, at('manifest.json'));
+    const name = item === 'sol' ? 'SOL.EXE' : 'WINMINE.EXE';
+    copyTestMedia('WIN31', stage, [name]);
     const env = Object.fromEntries(Object.entries(process.env).filter(([name]) =>
         !/^(?:PATH|TEMP|TMP|RESEARCH_.*_RVA|RESEARCH_VISIBLE|RESEARCH_NO_CAPTURE|MVDM_OBSERVER_PRIVATE_DESKTOP|MVDM_WOW_WINDOW_TRACE_PATH|MVDM_WOW_DIALOG_PROCEDURE_TRACE_PATH|MVDM_WOW_DIALOG_CREATE_TRACE_PATH|MVDM_WOW_CALLPROC_TRACE_PATH|MVDM_SOL_SAMPLE_PC)$/i.test(name)));
     Object.assign(env, {
@@ -101,7 +105,7 @@ async function replay(item, at, stage, bin) {
         return;
     }
     env.RESEARCH_VISIBLE = '1';
-    const guest = path.join(stage, item === 'sol' ? 'SOL.EXE' : 'WINMINE.EXE');
+    const guest = path.join(stage, name);
     assert(fs.statSync(guest).isFile(), 'Missing staged Win16 program');
     const observable = path.join(bin, 'ntvdm.exe');
     const cancel = new AbortController();

@@ -139,7 +139,7 @@ for (const [name, args] of [
 }
 
 for (const name of ['ONLY', 'REJECT']) {
-    const template = path.join(repo, 'assets/test', name + '.COM');
+    const template = path.join(repo, 'assets/test/dos', name + '.COM');
     const file = at('win95-' + name + '.COM'), original = fs.readFileSync(template);
     const fields = [['@OUTPUT@', guestPath('ONLY.BIN')]];
     if (name === 'REJECT') fields.push(['@NATIVE@', guestPath('NATIVE.EXE')]);

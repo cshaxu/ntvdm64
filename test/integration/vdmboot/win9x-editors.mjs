@@ -32,7 +32,7 @@ async function prepare({cwd,c,win,drivers,addon,patch}) {
         fs.writeFileSync(auto,read(auto).replace(/^(VDMBOOT \/mouse|echo DOS44>.*)\r?\n/gim,''),'latin1');
     }
     prepareLfnPair(c,cwd,patch(''),version==='95');
-    if(version==='95')await prepareWin95Files(path.join(c,'LFN'),task);
+    if(version==='95')prepareWin95Files(path.join(c,'LFN'));
     for(const [file,src] of drivers)fs.copyFileSync(src,path.join(driverDir,file));
     return {io:hashFile(path.join(c,'IO.SYS')),windows:hashFile(path.join(win,'WIN.COM')),
         timer:hashFile(addon('W9XTIMER.386')),lfn:hashFile(addon('W9XLFN.386'))};

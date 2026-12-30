@@ -102,7 +102,8 @@ await withEvidence('win9x',RunRoot,async logs=>{
             env:{...process.env,...ownedDesktop,
                 MVDM_OBSERVER_SERIAL_NTVDM:path.join(bin,'ntvdm.exe')}
         }).finally(()=>done=true);
-        const call=(exe,args)=>execFileSync(path.join(tools,exe+'.exe'),args,
+        const call=(exe,args)=>execFileSync(exe==='console-live-snapshot' ?
+            path.join(repo,'assets/test/host/console-live-snapshot.exe') : path.join(tools,exe+'.exe'),args,
             {stdio:'pipe',timeout:5000});
         try {
             while (!done) {

@@ -209,7 +209,15 @@ test('a new runtime overwrites matching files in place and drops obsolete inputs
     let current, sibling;
     try {
         fs.writeFileSync(file('run16.exe'), 'long first payload');
+        options.nativePeers = [path.join(repo, 'assets/test/host/CARHOST.DLL')];
+        options.testFiles = [path.join(repo, 'assets/test/host/frontend-gui-boundary-test.exe')];
         sibling = stage();
+        assert(fs.existsSync(path.join(sibling.root, 'CARHOST.DLL')));
+        assert(fs.existsSync(path.join(sibling.root, 'tests/frontend-gui-boundary-test.exe')));
+        delete options.nativePeers;
+        options.testFiles = [path.join(repo, 'assets/DOS.zip')];
+        assert.throws(stage, /outside build/);
+        delete options.testFiles;
         fs.writeFileSync(file('obsolete'), 'old');
         current = stage();
         const first = current.root;

@@ -155,7 +155,7 @@ if (!cleanupOnly) {
     check(!fs.existsSync(tree), 'temporary policy prefix is removed');
 
     // DOS observations are assets. Varying a guest path must only affect the staged copy.
-    const name = 'FULLKEY.COM', original = path.join(repo, 'assets/test', name);
+    const name = 'FULLKEY.COM', original = path.join(repo, 'assets/test/dos', name);
     const image = fs.readFileSync(original);
     const output = path.join(scratch, name);
     const limit = 'D:\\' + 'W'.repeat(97);

@@ -7,7 +7,7 @@ import {saveRuntimeManifest} from '../observation/runtime-package.mjs';
 
 const {PackageRoot,Driver,OutputRoot}=fixtureOptions(['PackageRoot','Driver','OutputRoot']);
 const out=freshEvidence('OutputRoot',['--output-root',OutputRoot]);
-const probe=path.join(repo,'assets/test/JFTMIG.COM');
+const probe=path.join(repo,'assets/test/dos/JFTMIG.COM');
 let stageUsed;
 await stageDos(PackageRoot,[probe],async(stage,binary)=>{
  stageUsed=stage;

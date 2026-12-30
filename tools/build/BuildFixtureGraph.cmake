@@ -63,7 +63,7 @@ elseif(FIXTURE_TARGET MATCHES "^(all|guest-tree-copy|ntvdm-stage)$")
 else()
   set(source "${CMAKE_CURRENT_LIST_DIR}/fixtures")
   set(options "-DNTVDM_ARCH=${NTVDM_ARCH}" -DNTVDM_USE_CCACHE=ON)
-  foreach(key IN ITEMS NTVDM_MESSAGE_MASK NTVDM_PRINT_OUTPUT_DIR
+  foreach(key IN ITEMS NTVDM_PRINT_OUTPUT_DIR
       NTVDM_OLE_PROVIDER NTVDM_MEDIA_ORIGINAL_ROOT)
     if(NOT DEFINED ${key})
       if(key MATCHES "_MASK$")
@@ -79,7 +79,11 @@ endif()
 # and cache. Ninja tracks included CMake files and regenerates as necessary.
 set(cache "${FIXTURE_BUILD}/CMakeCache.txt")
 set(stamp "${FIXTURE_BUILD}/fixture-config.sha256")
-string(SHA256 signature "${NTVDM_WORK}|${source}|${options}|${compiler}|${CMAKE_COMMAND}|${CMAKE_VERSION}|$ENV{WindowsSDKVersion}|$ENV{VCToolsVersion}")
+set(drive_root "")
+if(source STREQUAL "${CMAKE_CURRENT_LIST_DIR}/fixtures")
+  set(drive_root "${NTVDM_WORK}")
+endif()
+string(SHA256 signature "${drive_root}|${source}|${options}|${compiler}|${CMAKE_COMMAND}|${CMAKE_VERSION}|$ENV{WindowsSDKVersion}|$ENV{VCToolsVersion}")
 if(unit_addon)
   # Check membership and bytes even when source timestamps have been restored.
   # Ninja still owns regeneration and all compile/link dependencies.

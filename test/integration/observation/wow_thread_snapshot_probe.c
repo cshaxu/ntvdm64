@@ -4,7 +4,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #define WOW_PROBE_PREFIX "snapshot-test: "
-#include "wow_probe_thread_snapshot.h"
+#include "../../../src/addon/test/host/wow_probe_thread_snapshot.h"
 
 int main(int argc, char **argv)
 {

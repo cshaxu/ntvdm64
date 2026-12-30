@@ -5,7 +5,7 @@
 #include <stdlib.h>
 #include <wchar.h>
 #include "observer-desktop.h"
-#include "window_signature.h"
+#include "../../../src/addon/test/host/window_signature.h"
 
 typedef struct {
     DWORD pid;
