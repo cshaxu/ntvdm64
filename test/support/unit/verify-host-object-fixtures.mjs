@@ -77,7 +77,7 @@ function scenarios(items) {
                     else assert.match(section, marker, name);
                 }
                 start = rows[i].index + rows[i][0].length;
-                return {case: name, elapsedMs: Number(rows[i][2])};
+                return {item: items[i], elapsedMs: Number(rows[i][2])};
             });
         }
     };
@@ -352,7 +352,7 @@ const profiles = {
                                 const [count, heap, result] = args();
                                 assert(lines[i].startsWith('count=' + count + ' heap=' + heap + ' result=' + result + ' '), name);
                             }
-                            return {case: name, elapsedMs: Number(rows[i][2]) / 1000};
+                            return {item: group[i], elapsedMs: Number(rows[i][2]) / 1000};
                         });
                     }
                 }));
@@ -1154,7 +1154,6 @@ const productGraph = (profile, arch) => profile.productGraph?.[arch] ?? (profile
 const duration = tick => Math.round(performance.now() - tick);
 
 function digest(file, cache) {
-    if (!cache) return hashFile(file);
     if (!cache.has(file)) cache.set(file, hashFile(file));
     return cache.get(file);
 }
@@ -1165,66 +1164,64 @@ function hashes(files, cache) {
 function checkFrozen(files) {
     for (const file of files) assert.equal(hashFile(file.path), file.sha256, 'Input drift: ' + file.path);
 }
-async function runSuite({name, profile, arch, frozen, group}, timings) {
-    const shared = new Set(timings.shared?.filter(row => row.suite === name).map(row => row.case));
-    const artifacts = new Set([...(profile.artifacts ?? []), ...profile.cases.flatMap(item => item.artifacts ?? [])]);
-    const product = productGraph(profile, arch);
-    const cache = product ? unitProductRoot(arch) + '/' + product : 'build/.ninja/fixtures-' + arch;
-    const inputs = [...(profile.after ?? []), ...Array.from(artifacts, file => path.resolve(repo, cache, file))];
+function suiteInputs({name, profile, arch, cache}, built) {
+    const inputs = [runner, ...(profile.after ?? [])];
+    for (const file of profile.artifacts ?? []) inputs.push(path.resolve(repo, cache, file));
     if (profile.binding && arch === 'x86') inputs.push(cache + '/obj/compat/' + profile.binding + '.obj');
     if (name === 'oem-bounded-units') inputs.push(worker + (profile.modules
         ? '/ctest-oemuni-pif-caller-fixture.dll' : '/oemuni-pif-caller-fixture.exe'));
     if (name === 'guest-memory') inputs.push(cache + '/guest-memory-coordination.c', cache + '/dem-handle-io.inc', 'src/mvdm-host/dos/dem/demhndl.c');
-    const after = hashes([runner, ...inputs], timings.built);
+    return hashes(inputs, built);
+}
+
+function verifyOutput(item, timing, {stdout, stderr}) {
+    const witness = stdout + stderr;
+    if (timing.exit !== timing.expectedExit)
+        assert.fail(`${timing.suite} unexpected exit: ${timing.case} (${timing.exit}, expected ${timing.expectedExit})\n${witness.slice(-4096)}`);
+    let folded;
+    for (const marker of item.markers) {
+        if (typeof marker === 'string') assert((folded ??= witness.toLowerCase()).includes(marker.toLowerCase()), 'Missing witness: ' + marker);
+        else assert.match(witness, marker);
+    }
+    item.check?.(witness);
+    return item.measurements?.(stdout, stderr);
+}
+
+async function runSuite(job, {shared, built, env, pending, results, cwd: work}) {
+    const {name, profile, arch, cache, frozen, group, receipts} = job;
+    const after = suiteInputs(job, built);
     const runs = [];
-    const env = profile.env ? {...timings.env, ...profile.env} : timings.env;
-    const logical = profile.executions && new Map(profile.cases.map(item => [item.name ?? item.image, item]));
     // Only reuse a pre-run identity if the suite checks it again after execution.
     const identities = group?.identities ?? new Map();
     for (const file of frozen) identities.set(file.path, file.sha256);
     if (profile.freezeAfterBuild) for (const file of after) identities.set(file.path, file.sha256);
     for (const item of profile.batch ?? profile.executions?.(profile.cases) ?? profile.cases) {
         const label = item.name ?? item.image;
-        const image = path.resolve(repo, cache, profile.modules?.has(item) ? 'ctest-' + item.image + '.dll' : item.image + '.exe');
-        assert(!item.copy && !item.localTemp && !item.shortCwd, 'Unit workspace: ' + name);
-        if (item.map || item.copyMap) {
+        const module = profile.modules?.has(item);
+        const image = path.resolve(repo, cache, module ? 'ctest-' + item.image + '.dll' : item.image + '.exe');
+        if (item.map) {
             const map = fs.readFileSync(image + '.map', 'utf8');
-            for (const owner of item.map ?? []) assert.match(map, owner, 'Link owner missing: ' + item.image);
+            for (const owner of item.map) assert.match(map, owner, 'Link owner missing: ' + item.image);
         }
-        if (shared.has(label)) continue;
-        const capture = {}, work = timings.cwd;
+        if (shared(name, item)) continue;
+        const capture = {};
         const begin = performance.now();
         const args = item.args?.(work, image) ?? [];
-        const pending = Object.assign(timings.pending, {name, arch, image, args, work, capture, frozen, after});
-        const module = profile.modules?.has(item);
-        if (module) assert(timings.results.has(item), 'Missing module result: ' + label);
+        Object.assign(pending, {name, arch, image, args, work, capture, frozen, after});
+        if (module) assert(results.has(item), 'Missing module result: ' + label);
         const result = await executeUnit(image, args, {cwd:work, env, timeout:item.timeout ?? profile.timeout ?? 10000},
-            pending, module && timings.results.get(item));
+            pending, module && results.get(item));
         const timing = { suite: name, case: label, architecture: arch, component: component(profile, item),
             ...contract(name, item, args),
             pid: result.pid, elapsedMs: result.elapsedMs ?? duration(begin), exit: result.exit, expectedExit: item.exit ?? 0, passed: false };
-        timings.cases.push(timing);
-        const output = capture.stdout;
-        const error = capture.stderr;
-        const witness = output + error;
-        if (result.exit !== timing.expectedExit)
-            assert.fail(`${name} unexpected exit: ${label} (${result.exit}, expected ${timing.expectedExit})\n${witness.slice(-4096)}`);
-        let folded;
-        for (const marker of item.markers) {
-            if (typeof marker === 'string') assert((folded ??= witness.toLowerCase()).includes(marker.toLowerCase()), 'Missing witness: ' + marker);
-            else assert.match(witness, marker);
-        }
-        item.check?.(witness);
-        const source = item.source && path.resolve(repo, item.source);
-        const sources = source ? [{path: source, sha256: digest(source, identities)}] : [];
+        receipts.push(timing);
+        const measurements = verifyOutput(item, timing, capture);
+        const sources = item.source ? hashes([item.source], identities) : [];
         runs.push({ ...result, name: label, image, sha256: digest(image, identities), sources });
-        if (item.measurements) {
-            const measurements = item.measurements(output, error);
-            timings.cases.pop();
-            for (const row of measurements) {
-                const selected = logical.get(row.case);
-                timings.cases.push({...timing, ...row, ...contract(name, selected, selected.args()), passed: true});
-            }
+        if (measurements) {
+            receipts.pop();
+            for (const {item: selected, elapsedMs} of measurements)
+                receipts.push({...timing, case:selected.name, elapsedMs, ...contract(name, selected, selected.args()), passed:true});
         } else timing.passed = true;
     }
     // Grouped readers share identities until their final lease completes.
@@ -1246,6 +1243,7 @@ export function prepareHost({plan, cwd}) {
             const graph = productGraph(entireProfile, arch);
             // A resource lookup through GetModuleHandle(NULL) needs its own EXE,
             // even alongside otherwise batchable members of the same suite.
+            for (const item of cases) assert(!item.copy && !item.localTemp && !item.shortCwd, 'Unit workspace: ' + name);
             const modules = new Set(cases.filter(item => graph === 'worker' && arch === 'x86'
                 ? workerModules.has(item.image) : moduleSuites.has(name)));
             const profile = {...entireProfile, cases, modules: modules.size ? modules : null};
@@ -1253,7 +1251,8 @@ export function prepareHost({plan, cwd}) {
                 : profile.binding && arch === 'x86' ? [name + '.exe']
                 : cases.length === profiles[name].cases.length ? [profile.target ?? name]
                 : cases.map(item => item.image + (plan || profile.worker ? '.exe' : ''));
-            return {name, profile, targets, arch,
+            const cache = graph ? unitProductRoot(arch) + '/' + graph : 'build/.ninja/fixtures-' + arch;
+            return {name, profile, targets, arch, cache,
                 frozen: hashes(profile.before?.(arch) ?? [], beforeBuild)};
         });
     });
@@ -1279,24 +1278,22 @@ export function prepareHost({plan, cwd}) {
 
     async function execute(schedule) {
         try {
-            if (selections.length) {
-                const ninja = fs.readFileSync(path.join(repo, worker, 'build.ninja'));
-                // A linked worker can still use the process console instead of NTCON.
-                const text = ninja.toString();
-                const rules = text.split(/^build /m);
-                for (const [name, define] of [['nt_hosts', 'MVDM_OPEN_CONSOLE'],
-                    ['nt_graph', 'MVDM_GRAPHICS_CONSOLE'], ['nt_mem', 'CCPU_HOST_ALLOCATOR']]) {
-                    const rule = rules.find(text => text.startsWith('CMakeFiles\\unit_obj_host_' + name + '_obj.dir\\'));
-                    const flags = /^  FLAGS = (.*)$/m.exec(rule ?? '')?.[1];
-                    assert(flags?.split(' ').includes('/D' + define), name + ' missing /D' + define);
-                }
-                timings.cpuInputs = {worker, flags: verifyCpuCompileProfile(text, unitCpuProfile()),
-                    ninjaSha256: hashBytes(ninja)};
+            const ninja = fs.readFileSync(path.join(repo, worker, 'build.ninja'));
+            // A linked worker can still use the process console instead of NTCON.
+            const text = ninja.toString();
+            const rules = text.split(/^build /m);
+            for (const [name, define] of [['nt_hosts', 'MVDM_OPEN_CONSOLE'],
+                ['nt_graph', 'MVDM_GRAPHICS_CONSOLE'], ['nt_mem', 'CCPU_HOST_ALLOCATOR']]) {
+                const rule = rules.find(text => text.startsWith('CMakeFiles\\unit_obj_host_' + name + '_obj.dir\\'));
+                const flags = /^  FLAGS = (.*)$/m.exec(rule ?? '')?.[1];
+                assert(flags?.split(' ').includes('/D' + define), name + ' missing /D' + define);
             }
+            timings.cpuInputs = {worker, flags: verifyCpuCompileProfile(text, unitCpuProfile()),
+                ninjaSha256: hashBytes(ninja)};
             // Share the completed build's inputs across both architectures for this job only.
-            const built = new Map();
+            const built = new Map(), env = {...process.env};
             const runnerInputs = hashes([runner], built);
-            const env = {...process.env};
+            const shared = (name, item) => timings.shared?.some(row => row.suite === name && row.case === (item.name ?? item.image));
             const jobs = selections.flatMap(run => {
                 const {profile} = run;
                 if (profile.modules && (profile.cases.some(item => item.timeout) ||
@@ -1305,53 +1302,42 @@ export function prepareHost({plan, cwd}) {
                     return profile.cases.map(item => ({...run, profile: {...profile, cases: [item], timeout:item.timeout ?? profile.timeout}}));
                 }
                 if (!profile.independentProcesses) return [run];
-                // Only process-local fixtures with no files in the working
-                // directory opt in. Each row keeps its own result and lease.
-                assert(!profile.artifacts && !profile.cases.some(item =>
-                    item.copy || item.artifacts || item.localTemp || item.shortCwd));
+                assert(!profile.artifacts && !profile.cases.some(item => item.artifacts));
                 run.group = {identities: new Map(), receipts: new Map()};
-                return (profile.executions?.(profile.cases) ?? profile.cases).map(item =>
+                return profile.executions(profile.cases).map(item =>
                     ({...run, profile: {...profile, batch: [item]}}));
             });
-            const collected = jobs.map(() => []);
-            const position = new Map(jobs.map((job,index) => [job,index]));
+            jobs.forEach((job, index) => { job.index = index; job.receipts = []; });
             let saved = 0;
             await runCaseLanes(hostBatches(jobs), batch => batch.resource, [], async ({members}) => {
                 let results;
                 if (members[0].profile.modules) {
-                    const {profile, arch} = members[0];
-                    const dir = path.join(repo, productGraph(profile, arch) === 'worker'
-                        ? unitProductRoot(arch) + '/worker' : 'build/.ninja/fixtures-' + arch);
-                    const budgets = new Map();
-                    for (const {profile} of members) for (const item of profile.cases)
-                        budgets.set(item, item.timeout ?? profile.timeout ?? 10000);
-                    const items = members.flatMap(({name, profile}) => profile.cases.filter(item =>
-                        profile.modules.has(item) && !timings.shared?.some(row => row.suite === name && row.case === (item.name ?? item.image))));
-                    const commands = items.map(item => {
-                        assert(!item.exit && !item.localTemp && !item.copy);
-                        return {name:item.image, timeout:budgets.get(item), module:'ctest-' + item.image + '.dll',
-                            command:[path.join(dir,item.image + '.exe'), ...(item.args?.() ?? [])]};
-                    });
+                    const dir = path.resolve(repo, members[0].cache);
+                    const items = [], commands = [];
+                    for (const {name, profile} of members) for (const item of profile.cases) {
+                        if (!profile.modules.has(item) || shared(name, item)) continue;
+                        assert(!item.exit);
+                        items.push(item);
+                        commands.push({name:item.image, timeout:item.timeout ?? profile.timeout ?? 10000,
+                            module:'ctest-' + item.image + '.dll', command:[path.join(dir,item.image + '.exe'), ...(item.args?.() ?? [])]});
+                    }
                     const output = commands.length ? await runModuleBatch(dir, commands,
                         {env,cwd,timeout:commands[0].timeout}) : [];
                     results = new Map(items.map((item,index) => [item,output[index]]));
                     saved += Math.max(0, items.length - 1);
                 }
                 for (const run of members) {
-                    const i = position.get(run);
-                    const pending = rows[i] = {};
-                    rows[i] = await runSuite(run, {
-                        cases:collected[i], shared:timings.shared, built, env, pending, results, cwd
-                    });
+                    const pending = rows[run.index] = {};
+                    rows[run.index] = await runSuite(run, {shared, built, env, pending, results, cwd});
                 }
             }, schedule, batch => unitPriority(batch.rank, batch.count));
             // Independent children can cover non-contiguous registrations.
             // Each vector has already checked its internal order.
-            for (const [i, job] of jobs.entries()) {
-                if (!job.group) timings.cases.push(...collected[i]);
+            for (const job of jobs) {
+                if (!job.group) timings.cases.push(...job.receipts);
                 else {
                     const {receipts} = job.group;
-                    for (const row of collected[i]) {
+                    for (const row of job.receipts) {
                         assert(!receipts.has(row.case), row.case);
                         receipts.set(row.case, row);
                     }

@@ -2,24 +2,24 @@
 
 ## Current Work
 
-**Active: M0 T519 S22** L0–L4 assertion ownership, Ordinary Mode.
+**Active: M0 T519 S22** L0–L5 test quality, Ordinary Mode.
 
 ## Active Packet
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T519 S22 P11, Ordinary |
+| Identifier Mode | Numeric T519 S22 P12, Ordinary |
 | Candidate Proposal | [Suites](../proposals/proposal-integration-suites-001.md) |
 | Original Owner Request | Reconcile assertion ownership separately from process reuse and scheduling. |
-| Admission And Approval | Owner approved P2–P11 after P1. Carry S21 timing misses. S17 remains paused. |
+| Admission And Approval | Owner approved P2–P11 and follow-up L0–L5 simplification. Carry S21 timing misses. S17 remains paused. |
 | Objective | Separate component, product and infrastructure results without redundant sessions. |
 | Non-goals | No L3 installation cache, production changes, lowered coverage or RDP. Retain L4 verified installation reuse. |
 | Reference Baseline | 06f22c5e8c, S22 P1. |
 | Files And ABI Surface | Tests and evidence only. No ABI change. |
 | Applicable Rules | Execution, architecture, coding, documentation and source policy. |
-| Verification | Validate each P, then full L0–L4 cold and hot, four topological slots on isolated desktops. |
+| Verification | Validate each P, then L0–L5 together, four topological slots on isolated desktops. |
 | Expected Markers | A01–10, B01–11, C01–54 and D01–14 reconciliation and timing reports. |
-| Asset Needs | Original DOS and Windows 1.x–3.x kits and current release. |
+| Asset Needs | Original DOS and Windows 1.x–3.x kits, private 9x disks and current release. |
 | Reporting Requirements | Starts, slot costs, preparation, elapsed and overhead. |
 | Stop Conditions | Reduced coverage or unsafe sharing. |
 | Exit Criteria | Functional pass. Report time limits separately for this packet only. Aim for 10 s per tier through L3 and reduce total code. |
