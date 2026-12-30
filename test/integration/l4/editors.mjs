@@ -4,7 +4,7 @@ import path from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { bindInstall } from '../../../tools/build/stage-dos.mjs';
 import { repo } from '../../support/fixture-process.mjs';
-import { prepareEditorGrid } from '../ntvdm64-386/verify-win31-identity.mjs';
+import { prepareEditorGrid } from '../ntvdm64-386/vm-pair.mjs';
 import { guardProgramGroups, fileMenuState } from '../ntvdm64-386/windowed-editor-frame.mjs';
 import { editorFixture, runEditors } from '../ntvdm64-386/windowed-editors.mjs';
 import { requirePrivateDesktop } from '../observation/runtime-package.mjs';
@@ -85,7 +85,7 @@ async function launch(session, play) {
     const swap = disk('WINDOWS/WIN386.SWP');
     let checkGrid;
     if (multimedia) {
-        checkGrid = await prepareEditorGrid(suite.pkg, observer, dest, win, suite.task);
+        checkGrid = await prepareEditorGrid(session);
         prepareCheck(c, version, { BOOT_PATH: 'C:\\BOOT.BIN', READY_PATH: 'C:\\READY.BIN',
             NEXT: 'C:\\WINDOWS\\VMGRID.EXE' });
     } else if (PriorMode) {

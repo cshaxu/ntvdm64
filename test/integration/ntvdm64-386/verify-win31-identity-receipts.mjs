@@ -36,12 +36,7 @@ export function verifyWin31Identity({
     const task = buildOwnedPath(OutputRoot);
     const patch = name => path.join(install, 'PATCH', name);
     const runtime = name => path.join(task, 'runtime', name);
-    function guestFile(name) {
-        const file = patch(name);
-        const data = fs.readFileSync(file);
-        if (!ChainEditors) fs.copyFileSync(file, runtime(name));
-        return data;
-    }
+    const guestFile = name => fs.readFileSync(patch(name));
 
     if (NativeHostDirectoryRoot) for (const role of roles) {
         const marker = path.join(NativeHostDirectoryRoot, 'V' + role, 'CWD.OK');

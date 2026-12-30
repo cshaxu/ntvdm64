@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fixtureOptions, hashFile, repo, writeJson } from '../../support/fixture-process.mjs';
-import { freshGuestProbePath, prepareGuestProbeCopy, removeGuestProbeCopy } from '../prepare-guest-probe-copy.mjs';
+import { freshGuestProbePath, prepareGuestProbeCopy, removeGuestProbeCopy, verifyOriginal } from '../prepare-guest-probe-copy.mjs';
 import { runGuestCommand, runPreparedWindowsDesktop } from '../run-prepared-windows-desktop.mjs';
 
 const { DriverImage = path.join(repo, 'assets/release/mltitask.386'), PackageRoot, InterruptObserver, Observer, InstallSource,
@@ -99,11 +99,7 @@ try {
     writeJson(log('editor-result.json'), guestOnly ? verifyGuestOnly(screens) : verifyDualEditors(screens));
 } finally {
     try {
-        if (copy) {
-            const files = fs.readdirSync(copy.Source, { recursive: true, withFileTypes: true }).filter(entry => entry.isFile());
-            assert.equal(files.length, copy.Original.length, 'Original installation inventory changed');
-            for (const row of copy.Original) assert.equal(hashFile(copy.Source + row.path), row.sha256, 'Original changed: ' + row.path);
-        }
+        if (copy) verifyOriginal(copy);
     } finally {
         removeGuestProbeCopy(install, out, InstallSource);
     }

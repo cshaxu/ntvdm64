@@ -3,25 +3,17 @@ import { shortPattern, current } from '../../support/output-path.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { buildFixture, fixtureOptions, hashFile, repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
+import { buildFixture, hashFile, repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
 import { requirePrivateDesktop, saveRuntimeManifest, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
-import { guestWindowsPath, mapGuestDrive, prepareGuestProbeCopy, removeGuestProbeCopy } from '../prepare-guest-probe-copy.mjs';
+import { guestWindowsPath, mapGuestDrive, prepareGuestProbeCopy, removeGuestProbeCopy, verifyOriginal } from '../prepare-guest-probe-copy.mjs';
 import { runGuestCommand } from '../run-prepared-windows-desktop.mjs';
-import { buildVmIdentity } from './build-vm-identity.mjs';
+import { buildVmIdentity, identityOptions } from './build-vm-identity.mjs';
 import { readIdentityReceipt, readReuseReceipt, vmIdentitySignature, writeIdentityJson } from './vm-identity-receipts.mjs';
 
 const switches=['Reuse','InitializationFailure','NativeCommand','GuestInput','ReverseInputOrder','InstallViaLaunch','ShutdownWitness','LfnPair'];
-const flags=new Set(), argv=process.argv.slice(2), options=[];
-for(let i=0;i<argv.length;i++){
-    const arg=argv[i].toLowerCase();
-    const flag=switches.find(name=>arg==='-'+name.toLowerCase()||arg==='--'+name.replace(/([a-z])([A-Z])/g,'$1-$2').toLowerCase());
-    if(flag){assert(!flags.has(flag),'Duplicate option: '+flag);flags.add(flag);}
-    else options.push(arg,argv[++i]);
-}
-const {DriverImage,InstanceDriver,PackageRoot,InstallSource,InstallRoot,Observer,OutputRoot,ProductionComspecImage,LfnDriver,CoreDriver}=
-    fixtureOptions(['DriverImage','PackageRoot','InstallSource','Observer','OutputRoot'],
-        ['InstallRoot','InstanceDriver','ProductionComspecImage','LfnDriver','CoreDriver'],options);
-const [reuse,initializationFailure,nativeFlag,guestInput,reverseInput,installViaLaunch,shutdown,lfnPair]=switches.map(flag=>flags.has(flag));
+const options=identityOptions(switches,['InstallRoot','InstanceDriver','ProductionComspecImage','LfnDriver','CoreDriver']);
+const {DriverImage,InstanceDriver,PackageRoot,InstallSource,InstallRoot,Observer,OutputRoot,ProductionComspecImage,LfnDriver,CoreDriver}=options;
+const [reuse,initializationFailure,nativeFlag,guestInput,reverseInput,installViaLaunch,shutdown,lfnPair]=switches.map(flag=>!!options[flag]);
 const comspec=ProductionComspecImage&&fs.realpathSync(ProductionComspecImage);
 const native=nativeFlag||Boolean(comspec);
 assert(lfnPair||!(LfnDriver||CoreDriver),'Driver overrides require --lfn-pair');
@@ -34,7 +26,7 @@ assert(!(reuse&&initializationFailure)&&!(native&&(reuse||initializationFailure)
 
 const pkg=fs.realpathSync(PackageRoot), observer=fs.realpathSync(Observer);
 const original=await prepareGuestProbeCopy({Version:'95',DriverImage,InstanceDriver,InstallSource,InstallRoot,OutputRoot});
-const {Destination:dest,Task:task,Source:source,Original:inventory}=original;
+const {Destination:dest,Task:task,Source:source}=original;
 const out=file=>path.join(task,file);
 const patch=file=>path.join(dest,'PATCH',file), runtime=file=>out('runtime/'+file);
 const bind=path.join(repo,'build/.ninja/fixtures-x64/win31-probe-paths.exe');
@@ -261,9 +253,7 @@ try {
     throw error;
 } finally {
     try {
-        const files=fs.readdirSync(source,{recursive:true,withFileTypes:true}).filter(entry=>entry.isFile());
-        assert.equal(files.length,inventory.length,'Original installation file inventory changed');
-        for(const row of inventory)assert.equal(hashFile(source+row.path),row.sha256,'Original changed: '+row.path);
+        verifyOriginal(original);
         fs.writeFileSync(out('original-unchanged.txt'),'Original installation file hashes verified\n');
     } finally {
         try {

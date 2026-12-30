@@ -2,11 +2,11 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { buildFixture, fixtureOptions, hashFile, repo, runOwned } from '../../support/fixture-process.mjs';
-import { checkedPath } from '../../support/output-path.mjs';
-import { prepareGuestProbeCopy, removeGuestProbeCopy } from '../prepare-guest-probe-copy.mjs';
+import { hashFile } from '../../support/fixture-process.mjs';
+import { prepareGuestProbeCopy, removeGuestProbeCopy, verifyOriginal } from '../prepare-guest-probe-copy.mjs';
 import { runGuestCommand, runPreparedWindowsDesktop } from '../run-prepared-windows-desktop.mjs';
-import { buildVmIdentity, identityTemplate } from './build-vm-identity.mjs';
+import { buildVmIdentity, identityOptions } from './build-vm-identity.mjs';
+import { bindPairController } from './vm-pair.mjs';
 import { verifyWin31Identity } from './verify-win31-identity-receipts.mjs';
 import { watchWin31Lifecycle } from './win31-lifecycle-watch.mjs';
 
@@ -18,29 +18,11 @@ const switches = ['ExplicitVmd', 'RetireCommand', 'ServiceLoss', 'ConsoleClose',
     'VideoDistinctFonts', 'VideoShortFont', 'VideoFontControl', 'VideoFontEarlyControl', 'VideoFontDirectControl',
     'VideoFontLinearControl', 'FullscreenVmControl', 'DeferredContinuation', 'DirectoryYield', 'DirectoryNetCds',
     'DirectorySnapshotControl', 'LocalDirectoryControl', 'DirectoryPair'];
-const required = ['DriverImage', 'PackageRoot', 'InstallSource', 'Observer', 'OutputRoot'];
 const values = ['InstallRoot', 'RetirementDriver', 'InstanceDriver', 'MouseDriver', 'RetireGuestImage', 'WorkerCloseMonitor',
     'RegistrySnapshotMonitor', 'RegistrySnapshotMarker', 'InterruptObserver', 'ReuseMapRoot', 'ProductionComspecImage',
     'NestedMapImage', 'NestedMapRoot', 'OrderedCommandImage', 'GuestOrderedImage', 'NativeGuestDirectoryRoot',
     'NativeHostDirectoryRoot', 'GuestCodepage', 'RuntimeCase', 'UnreadInputImage', 'UnreadInputMode', 'FirstCommand', 'DosWitnessImage'];
-const hostSystem32 = path.join(process.env.SystemRoot, 'System32');
-const hostCmd = path.join(hostSystem32, 'cmd.exe');
-const nativeCommand = /\s/.test(hostCmd) ? '"' + hostCmd + '"' : hostCmd;
-const hostPath = hostSystem32 + ';' + process.env.SystemRoot;
 const roles = ['A', 'B'];
-
-function readOptions(argv) {
-    const flags = {}, named = [];
-    for (let i = 0; i < argv.length; i++) {
-        const flag = switches.find(name => ['-' + name.toLowerCase(),
-            '--' + name.replace(/[A-Z]/g, (c, index) => (index ? '-' : '') + c.toLowerCase())].includes(argv[i].toLowerCase()));
-        if (flag) {
-            assert(!flags[flag], 'Duplicate switch: ' + argv[i]);
-            flags[flag] = true;
-        } else named.push(argv[i], argv[++i]);
-    }
-    return { ...fixtureOptions(required, values, named), ...flags };
-}
 
 function validate(input) {
     assert(!input.LocalDirectoryControl, 'LocalDirectoryControl is disabled because it requires a physical C: witness');
@@ -176,28 +158,15 @@ function observationEnvironment(o, task) {
     return env;
 }
 
-async function prepareWitness(o, dest, task, directoryRoot, grid) {
-    const patch = name => path.join(dest, 'PATCH', name);
-    const out = name => path.join(task, name);
-    const binder = path.join(repo, 'build/.ninja/fixtures-x64/win31-probe-paths.exe');
+async function prepareWitness(o, dest, task) {
+    const patch = name => path.join(dest, 'PATCH', name), out = name => path.join(task, name);
     const packageFile = name => path.join(o.PackageRoot, 'system32', name);
-    if(!o.ChainEditors)await runGuestCommand('prepare-win31-matrix', ['launch', dest, task, o.RuntimeCase.endsWith('1') ? '1' : '0', '0',
+    await runGuestCommand('prepare-win31-matrix', ['launch', dest, task, o.RuntimeCase.endsWith('1') ? '1' : '0', '0',
         o.InitializationFailure ? 'none' : 'pair', o.ExplicitVmd ? '1' : '0'], task, 'prepare-launch.log');
     async function input(file, name) {
-        if(o.ChainEditors)return fs.copyFileSync(file,patch(name),fs.constants.COPYFILE_EXCL);
         await runGuestCommand('prepare-test-inputs', ['-GuestPatch', dest, task, fs.realpathSync(file), name], task, 'input-' + name + '.log');
     }
-    async function own(file, args, label) {
-        const result = await runOwned(file, args, { timeout: 30000 });
-        assert.equal(result.exit, 0, label + ' failed. ' + result.stdout + result.stderr);
-    }
-    function pif(name, title, program, directory, mode) {
-        return own(path.join(repo, 'assets/release/PIF.EXE'), ['create', patch(name), '--title', title, '--program', patch(program),
-            '--directory', directory, '--arguments', '', '--config', '', '--autoexec', '', '--close-on-exit',
-            '--w386-flags', mode, '--min-memory', '128', '--max-memory', '640'], 'pif-' + name);
-    }
     const defines = definitions(o, dosFlags);
-    if (o.ChainEditors) defines.push('-DCHAIN_EDITORS=1');
     if (o.ProductionNative || o.ProductionComspecImage) defines.push('-DPRODUCTION_NATIVE_ONLY=1');
     if (o.GuestCodepage) defines.push('-DGUEST_CODEPAGE=' + o.GuestCodepage);
     if (o.UnreadInputImage) defines.push('-DUNREAD_MODE=' + o.UnreadInputMode);
@@ -205,13 +174,10 @@ async function prepareWitness(o, dest, task, directoryRoot, grid) {
         '957662320654AD5251C3A8B228A5DADEC28AA65DDDBCBA38C3658A6E7F93BC84', 'Unexpected NTDOS identity');
     if (o.UnreadInputImage) await input(o.UnreadInputImage, 'UNREAD.EXE');
     if (o.OrderedCommandImage && !o.LifecycleAction) await input(o.OrderedCommandImage, 'ORDER.EXE');
-    const template = o.ChainEditors ? identityTemplate('dos', defines) : out('identity.com');
+    const template = out('identity.com');
     if (o.DosWitnessImage) {
         await runGuestCommand('prepare-test-inputs', [task, fs.realpathSync(o.DosWitnessImage), 'identity.com'], task, 'copy-identity.log');
-    } else if (!o.ChainEditors) await buildVmIdentity(template, o.RetirementDriver ? 'retirement' : 'dos', defines);
-
-    assert.equal((await buildFixture(['x64', 'win31-probe-paths'], {})).exit, 0,
-        'Identity binder build failed');
+    } else await buildVmIdentity(template, o.RetirementDriver ? 'retirement' : 'dos', defines);
     if (o.NestedCommand) {
         for (const name of ['MEM.EXE', ...(o.ReentrantCommand || o.NestedMapImage ? ['COMMAND.COM'] : [])]) {
             await input(packageFile(name), name);
@@ -219,96 +185,23 @@ async function prepareWitness(o, dest, task, directoryRoot, grid) {
         }
         if (o.NestedMapImage) await input(o.NestedMapImage, 'NESTCHK.COM');
     }
-    const bindPair = async witness => {
-        for (const role of roles) {
-            let directory = patch('');
-            if (o.NativeGuestDirectoryRoot) {
-                directory = path.win32.join(o.NativeGuestDirectoryRoot, 'V' + role);
-                const hostDirectory = checkedPath(path.join(o.NativeHostDirectoryRoot, 'V' + role));
-                assert(fs.readFileSync(path.join(hostDirectory, 'OWN.TXT'), 'utf8') === role &&
-                    !fs.existsSync(path.join(hostDirectory, 'CWD.OK')), 'Fresh supplied native cwd witness required');
-            } else if (o.DirectoryPair || (o.Continuation && !o.DirectorySnapshotControl)) {
-                directory = path.join(directoryRoot, 'V' + role);
-                fs.mkdirSync(directory);
-                if (o.DirectoryPair) fs.writeFileSync(path.join(directory, 'OWN.TXT'), role, { flag: 'wx' });
-            }
-            const bind = ['--identity', template, patch(role + '.COM'), '@VM_IDENTITY_RESULT@', patch(role + '.BIN'),
-                '@VM_PAIR_READY@', patch('PAIR.KEY'), '@VM_ROLE@', role];
-            if (o.NestedCommand) bind.push('@VM_NESTED_OUTPUT@', patch(role + '.TXT'));
-            if (o.RetireCommand) {
-                const ready = patch('NATIVE.OK');
-                const line = o.RetireGuestImage ? o.RetireGuestImage + ' ' + ready :
-                    nativeCommand + ' /c "echo READY>' + ready + ' & pause"';
-                bind.push('@VM_NATIVE_READY@', ready, '@VM_NATIVE_COMMAND@', line + '\r');
-            }
-            if (o.RealCommand || o.RetireCommand) {
-                const commandPath = (o.NestedCommand ? patch('') + ';' : '') + packageFile('') + ';' + hostPath;
-                bind.push('--env', 'ROLE=' + role, '--env', 'ROUND=0', '--env', 'PATH=' + commandPath);
-                if (o.NativeGuestDirectoryRoot) bind.push('--env', 'CHECK_CWD=1',
-                    '--env', 'EXPECTED_CWD=' + path.join(o.NativeHostDirectoryRoot, 'V' + role));
-            }
-            if (o.OrderedCommandImage || o.UnreadInputImage) {
-                const ordered = patch('ORDER.EXE');
-                const parameters = ' T479-' + path.basename(dest) + ' ' + o.FirstCommand;
-                let command = (o.GuestOrderedImage ?? ordered) + parameters;
-                if (o.GuestResumeOrder) {
-                    command += ' guest-resume ' + patch('ACK');
-                    bind.push('@VM_RESUME_ACK@', patch('ACK-' + role + '.OK'));
-                }
-                const resizeMode = o.VisibleResizeRoundTrip ? 'visible-roundtrip' : o.VisibleResizeCommand ? 'visible-resize' : 'resize';
-                const prefix = ordered + ' T481-' + path.basename(dest) + ' ' + o.FirstCommand;
-                if (o.ResizeCommand) command = prefix + ' ' + resizeMode + ' ' + patch('RESIZE');
-                if (o.GuestCodepage) command = prefix + ' codepage ' + patch('CODEPAGE');
-                if (o.LifecycleAction) command = witness + ' T481 ' + o.FirstCommand + ' hold ' + patch('HOLD');
-                if (o.UnreadInputImage) command = patch('UNREAD.EXE') + ' ' + patch('INPUT') + ' ' + o.UnreadInputMode + ' --vm';
-                bind.push('@VM_ORDER_COMMAND@', command + '\r');
-            }
-            if (o.Continuation || o.DirectoryPair) bind.push('@VM_DIRECTORY@', directory);
-            await own(binder, bind, 'bind-' + role);
-            await pif(role + '.PIF', 'VM identity ' + role, role + '.COM', directory,
-                o.FullscreenVmControl ? '0x2100a' : '0x21002');
-        }
-    };
-    if (!o.LifecycleAction) await bindPair();
     const controller = definitions(o, { InitializationFailure: 'INIT_FAILURE', Reuse: 'REUSE', Keyboard: 'KEYBOARD', BlockedKeyboard: 'BLOCKED_KEYBOARD' });
-    const fields = ['@VM_API_PATH@', patch('VMLOAD.BIN'), '@VM_A_PATH@', patch('A.BIN'), '@VM_B_PATH@', patch('B.BIN')];
     if (o.Reuse) {
         await buildVmIdentity(out('reuse.com'), 'reuse', definitions(o, { ReuseMapRoot: 'REUSE_MAP_CHECK', RetireCommand: 'RETIRE_COMMAND' }));
-        if (o.RetireCommand) await own(binder, ['--identity', out('reuse.com'), patch('REUSE.COM'), '@VM_NATIVE_COMMAND@',
-            nativeCommand + ' /c exit 37\r', '--env', 'PATH=' + hostPath], 'bind-reuse');
-        else await input(out('reuse.com'), 'REUSE.COM');
-        await pif('REUSE.PIF', 'VM reuse', 'REUSE.COM', patch(''), '0x21002');
-        fields.push('@VM_REUSE_PROGRAM@', patch('REUSE.PIF'), '@VM_REUSE_RESULT@', patch('REUSE.BIN'));
+        if (!o.RetireCommand) await input(out('reuse.com'), 'REUSE.COM');
     }
-    const image=grid ?? out('controller.exe');
-    if(o.ChainEditors){
-        fs.copyFileSync(path.join(repo,'assets/test/win16/GRID31.EXE'),image,fs.constants.COPYFILE_EXCL);
-        fields.push('@W31_BOOT_PATH@',patch('IGBOOT.BIN'),'@W31_READY_PATH@',patch('IGREADY.BIN'));
-        fields.push('@VM_AUDIO@',path.join(dest,'PLAY31.EXE'),'@VM_RESIZE_A@',patch('A.PIF'),'@VM_RESIZE_B@',patch('B.PIF'));
-    } else await buildVmIdentity(image, 'controller', controller);
-    await own(binder, ['--fields', image, ...fields], 'bind-controller');
-    return bindPair;
-}
-
-// Start two real production continuations before the editor VMs on the
-// same private disk. The guest controller waits for their actual retirement.
-export async function prepareEditorGrid(PackageRoot,Observer,dest,win,task) {
-    const o=validate({PackageRoot,Observer,ProductionNative:true,VisibleResizeRoundTrip:true,
-        OrderedCommandImage:path.join(repo, 'assets/test/host/ORDER.EXE'),ChainEditors:true});
-    const patch=path.join(dest,'PATCH');
-    await prepareWitness(o,dest,task,patch,path.join(win,'VMGRID.EXE'));
-    return ()=>verifyWin31Identity({...o,InstallRoot:dest,OutputRoot:task,
-        DriverImage:path.join(win,'SYSTEM','MLTITASK.386'),UnreadInputMode:undefined});
+    const image = out('controller.exe');
+    await buildVmIdentity(image, 'controller', controller);
+    return bindPairController(o, dest, template, image, [], out('reuse.com'));
 }
 
 export async function runWin31Identity(options) {
     const o = validate(options);
     const copy = await prepareGuestProbeCopy({ ...o, Version: '31' });
-    const { Destination: dest, Task: task, Source: source, Original: original } = copy;
+    const { Destination: dest, Task: task, Source: source } = copy;
     const patch = name => path.join(dest, 'PATCH', name), out = name => path.join(task, name);
     try {
-        const directoryRoot = patch('');
-        const bindPair = await prepareWitness(o, dest, task, directoryRoot);
+        const bindPair = await prepareWitness(o, dest, task);
         const runtimeWatch = o.LifecycleAction ? watchWin31Lifecycle({
             observer: o.Observer, install: dest, application: fs.realpathSync(o.OrderedCommandImage),
             bindPair, action: o.LifecycleAction
@@ -319,18 +212,16 @@ export async function runWin31Identity(options) {
             MatrixMonitor: o.WorkerCloseMonitor ?? o.RegistrySnapshotMonitor, RuntimeWatch: runtimeWatch,
             RetiredNativeCommandMarker: o.RetireCommand ? patch('NATIVE.OK') : undefined,
             ObserverEnvironment: observationEnvironment(o, task) });
-        if (!runtimeWatch) verifyWin31Identity({ ...o, InstallRoot: dest, OutputRoot: task, DirectoryRoot: directoryRoot,
+        if (!runtimeWatch) verifyWin31Identity({ ...o, InstallRoot: dest, OutputRoot: task, DirectoryRoot: patch(''),
             Retirement: Boolean(o.RetirementDriver), ProductionComspec: Boolean(o.ProductionComspecImage),
             UnreadInputMode: o.UnreadInputImage ? o.UnreadInputMode : undefined });
     } finally {
         try {
-            if (fs.existsSync(out('runtime'))) for (const name of ['A.BIN', 'B.BIN', 'A.TXT', 'B.TXT',
-                'VMLOAD.BIN', 'NATIVE.OK', 'REUSE.BIN']) {
-                if (fs.existsSync(patch(name))) fs.copyFileSync(patch(name), out('runtime/' + name));
+            if (fs.existsSync(out('runtime')) && fs.existsSync(patch(''))) for (const name of fs.readdirSync(patch(''))) {
+                if (/^(?:[AB]\.(?:BIN|TXT)|VMLOAD\.BIN|NATIVE\.OK|REUSE\.BIN|ACK-[AB]\.OK|INPUT-[AB]-[01]\.txt)$/i.test(name))
+                    fs.copyFileSync(patch(name), out('runtime/' + name));
             }
-            const files = fs.readdirSync(source, { recursive: true, withFileTypes: true }).filter(entry => entry.isFile());
-            assert.equal(files.length, original.length, 'Original installation file inventory changed');
-            for (const row of original) assert.equal(hashFile(source + row.path), row.sha256, 'Original changed: ' + row.path);
+            verifyOriginal(copy);
             fs.writeFileSync(out('original-unchanged.txt'), 'Original Windows installation bytes verified unchanged\n');
         } finally {
             removeGuestProbeCopy(dest, task, source);
@@ -339,4 +230,4 @@ export async function runWin31Identity(options) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href)
-    await runWin31Identity(readOptions(process.argv.slice(2)));
+    await runWin31Identity(identityOptions(switches, values));
