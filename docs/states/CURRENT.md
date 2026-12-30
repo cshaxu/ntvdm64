@@ -8,11 +8,11 @@
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T519 S20 P18, Ordinary |
+| Identifier Mode | Numeric T519 S20 P19, Ordinary |
 | Candidate Proposal | [Suites](../proposals/proposal-integration-suites-001.md) |
 | Original Owner Request | Audit L2 in parallel, eliminate redundant starts and waits, target 10 s active. |
-| Admission And Approval | Owner approved P2–P10 for L0–L2 and P11 for memory capture and P12–P18 for L0–L5 test I/O. S17 remains paused. |
-| Objective | Preserve user workflows and assertions. Measure writes at their producers and eliminate transient observation files. |
+| Admission And Approval | Owner approved P2–P10 for L0–L2 and P11 for memory capture and P12–P18 for L0–L5 test I/O and P19 for local create diagnosis. S17 remains paused. |
+| Objective | Preserve user workflows and assertions. Record the local Win16 create queue experiment. Defer L5 performance to a later S. |
 | Non-goals | No product, public component or mirror edits. No screenshot artifacts, including on failure. |
 | Reference Baseline | 5f7477d420 and S19 qualification. |
 | Files And ABI Surface | L0–L5 tests, shared observers, scheduling, proof inputs and fixed test payloads. No product ABI change. |
