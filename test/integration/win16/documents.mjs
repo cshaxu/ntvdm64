@@ -5,8 +5,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import '../../support/integration-desktop.mjs';
-import { checkGuestDirectory } from '../../support/output-path.mjs';
-import { copyTestMedia, guestMedia } from '../../support/test-media.mjs';
+import { copyTestMedia, guestMedia, testMedia } from '../../support/test-media.mjs';
+import { guestPayload } from '../../support/guest-payload.mjs';
 import { hashFile, runOwned } from '../../support/fixture-process.mjs';
 import { withMineObserver } from '../observation/wow-mine-session.mjs';
 
@@ -56,7 +56,7 @@ function checkDocuments(file, stage, trace, pid) {
     assert.equal(fs.readFileSync(trace, 'utf8').match(complete)?.length, 1);
 }
 
-export async function documents({stage, bin, observer, out, tool}) {
+export async function documents({stage, bin, observer, out, tool, profile}) {
     const work = path.join(stage, 'tests', 'office');
     fs.mkdirSync(work, {recursive: true});
     const file = name => path.join(work, name);
@@ -65,19 +65,16 @@ export async function documents({stage, bin, observer, out, tool}) {
         PATH: bin + ';' + path.join(process.env.SystemRoot, 'System32') };
     // Inherit the suite's verified private desktop so sibling launchers share it.
     delete env.MVDM_OBSERVER_PRIVATE_DESKTOP;
-    const copy = (src, name) => fs.copyFileSync(src, file(name), fs.constants.COPYFILE_EXCL);
     const assembly = ['DIRP', 'GDIPROBE', 'DCPROBE', 'PDCANCEL', 'PDGPROBE', 'DLGPROBE'];
-    for (const stem of assembly) copy(win16Image(stem + '.EXE'), stem + '.EXE');
-    copyTestMedia('WIN31', work, ['CALC.EXE', 'NOTEPAD.EXE', 'PROGMAN.EXE']);
-    assert.equal(hashFile(file('CALC.EXE')), guestMedia.test_files.find(row => row.path === 'WIN31/CALC.EXE').sha256.toUpperCase());
-    checkGuestDirectory(stage);
-    assert(/^[a-z0-9_-]+$/i.test(path.basename(stage)));
-    assert(fs.existsSync(path.join(stage, '.ntvdm64-test-stage.json')));
+    const app = name => path.join(testMedia('WIN31'), name + '.EXE');
+    assert.equal(hashFile(app('CALC')), guestMedia.test_files.find(row => row.path === 'WIN31/CALC.EXE').sha256.toUpperCase());
+    // The profile is resolved under GetWindowsDirectory. Its groups and
+    // document files stay in this instance's private working directory.
     const settings = ['[Settings]', 'Window=64 48 576 384 1', 'Order= 1 2 3 4', '', '[Groups]'];
     const groups = ['MAIN.GRP', 'ACCESSOR.GRP', 'GAMES.GRP', 'STARTUP.GRP'];
     copyTestMedia('WIN31', stage, groups);
     for (const [i, name] of groups.entries()) settings.push('Group' + (i + 1) + '=' + path.join(stage, name));
-    fs.writeFileSync(path.join(stage, 'PROGMAN.INI'), settings.join('\r\n') + '\r\n', {flag: 'wx'});
+    fs.writeFileSync(profile, settings.join('\r\n') + '\r\n', {flag: 'wx'});
 
     async function menu(worker, mode, desktop = "-", keep = false) {
         const report = out(mode + '.txt');
@@ -107,13 +104,13 @@ export async function documents({stage, bin, observer, out, tool}) {
     }
 
     await withMineObserver(observer, stage, bin, out('calc-launcher.txt'),
-        { env, inheritedDesktop: true, target: file('CALC.EXE'), timeout: 180000 }, async ({ worker, launcherExited }) => {
+        { env, inheritedDesktop: true, target: app('CALC'), timeout: 180000 }, async ({ worker, launcherExited }) => {
         await menu(worker, 'calc', '-', true);
         for (const stem of ['PROGMAN', ...assembly, 'NOTEPAD']) {
             const begin = performance.now();
             const interactive = stem === 'NOTEPAD' || stem === 'PROGMAN';
             const launcher = path.join(bin, 'run16.exe');
-            const args = ['--wait', file(stem + '.EXE')];
+            const args = ['--wait', interactive ? app(stem) : guestPayload(work, win16Image(stem + '.EXE'))];
             const options = { cwd: work, env, timeout: 95000 };
             if (interactive) {
                 // Use a visible guest on the inherited private desktop. The Node
@@ -141,6 +138,6 @@ export async function documents({stage, bin, observer, out, tool}) {
         await sharedIdle({cwd: stage, bin, env, out, session: {worker}});
         await menu(worker, 'calc-arithmetic');
         await launcherExited();
-        checkDocuments(file, stage, trace, worker);
+        checkDocuments(file, path.dirname(bin), trace, worker);
     });
 }

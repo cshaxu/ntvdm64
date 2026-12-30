@@ -236,7 +236,7 @@ tools\test.cmd targeted RUN "win31-vdmboot-windowed-editors,win95-vdmboot-window
 ```
 
 The desktop lane runs the selected editor cases serially and records each
-outcome even if an earlier case failed. Use the native Windows editor and DOS.zip on each private disk. Each case uses DOSONLY=0, MULTITASK=1,
+outcome even if an earlier case failed. Share the native Windows editor and DOS.zip inputs across the private disks. Each case uses DOSONLY=0, MULTITASK=1,
 a private desktop and an owned installation copy with release drivers.
 The two windowed prompts run native EDIT.EXE and DOS EDIT.COM concurrently.
 The controller uses NTCON keyboard and mouse input, checks six mouse targets,
@@ -251,15 +251,17 @@ separately. A successful case writes `editor-result.json`. Inspect
 `failure.txt`, `runtime/observer.txt`, stall captures and the original-file
 hash receipt on failure. The matrix does not certify a full OS shutdown.
 
-All runtime slots are under `<temp-root>/`, named 0 through f.
-Use the private BOOT/C subdirectory as guest drive C. Keep the source
-and logs separate. Join owned processes and remove the copies on both
-success and failure after retaining concise evidence.
-The shared stage planner overwrites matching runtime files in place within
-a batch and removes obsolete inputs. Retire results and the active marker
-in place under the exclusive lease. Do not rename the directory while
-readers can still hold an input open. Clear parked packages on batch exit.
-Cases that attest immediate physical removal use removeOnExit.
+A product batch uses the winnt directory below the configured temporary
+root. Keep the resulting DOS path within 14 bytes. WINNT.zip supplies
+the system files. The selected host images live in winnt/system32.
+Extract DOS.zip and WIN31.zip on demand into dos and win31 alongside winnt. Use fixed
+assets/test programs directly unless the guest needs a short path,
+a specific filename, a writable copy or its own virtual disk.
+Use 0 through f for short writable directories. Keep BOOT/C private.
+Select a nonzero RUN16_ID per case and supervise its process tree in
+a nested Job. Verify membership on the same handle used to retire
+the process. A directory, PID or instance number alone cannot establish
+ownership. The batch checks for leaks before releasing its candidate.
 Only live owners justify extra slots. Recover abandoned slots by checking
 their ownership records and directory IDs. Refuse ambiguous contents.
 Windows test runners use an exclusive delete-on-close handle for liveness

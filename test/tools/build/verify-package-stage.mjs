@@ -7,7 +7,7 @@ import { capturedTool, spawnSync } from '../../support/integration-process.mjs';
 import { claim, identity, withScratchDirectory } from '../../support/output-path.mjs';
 import { hashFile, repo, writeJson } from '../../support/fixture-process.mjs';
 import { packageBinaryRoot, releaseRuntimeStage, inspectPhysicalRuntimeStage } from '../../integration/observation/runtime-package.mjs';
-import { stagePackage } from '../../integration/observation/stage-package.mjs';
+import { lendPackage, stagePackage } from '../../integration/observation/stage-package.mjs';
 
 const assets = path.join(repo, 'assets/release');
 test('staging layout, occupied slots and abandoned owner recovery', () =>
@@ -23,6 +23,30 @@ async function verify(out) {
     fs.mkdirSync(system, { recursive: true });
     for (const row of rows) fs.copyFileSync(path.join(assets, row.Name), path.join(system, row.Name));
     fs.copyFileSync(manifest, path.join(pkg, manifestName));
+    // Two batches have identically named components but distinct bytes.
+    // Lending must preserve the directory and file identities across restore.
+    const second = path.join(out, 'other');
+    fs.mkdirSync(path.join(second, 'system32'), {recursive:true});
+    const launcher = root => path.join(root, 'system32', 'run16.exe');
+    fs.writeFileSync(launcher(second), 'other build');
+    const originals = [pkg, second].map(root => [identity(root), hashFile(launcher(root))]);
+    const check = (root, index) => assert.deepEqual([identity(root), hashFile(launcher(root))], originals[index]);
+    const a = lendPackage(pkg);
+    let b;
+    try {
+        b = lendPackage(second);
+        assert.notEqual(a.root, b.root);
+        for (const root of [a.root, b.root]) assert.match(path.basename(root), /^winnt(?:[1-9]|1[0-5])?$/);
+        check(a.root, 0);
+        check(b.root, 1);
+    } finally {
+        try {
+            a.restore();
+            check(pkg, 0);
+            if (b) check(b.root, 1);
+        } finally { b?.restore(); }
+    }
+    check(second, 1);
     const invalid = path.join(out, 'invalid.exe');
     fs.writeFileSync(invalid, 'not an image');
     fs.copyFileSync(path.join(assets, 'run16.exe'), path.join(out, 'run16.exe'));

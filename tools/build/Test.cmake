@@ -61,6 +61,9 @@ function(run_suite)
   else()
     execute_process(COMMAND node ${ARGV} RESULT_VARIABLE status)
   endif()
+  if(test_release AND NOT LEVEL STREQUAL "small")
+    file(RENAME "${NTVDM_WORK}/winnt" "${out}/package" NO_REPLACE)
+  endif()
   set(inventory_args "")
   if((LEVEL STREQUAL "small" OR status STREQUAL "0")
      AND NOT _test_checkout AND NOT "$ENV{NTVDM_DELIVERY_TEST_ROOT}" STREQUAL out)
@@ -103,7 +106,9 @@ if(EXISTS "${out}/retry-source.txt")
 endif()
 set(x64 "${cache}/msvc-x64-release")
 set(obs "${cache}/fixtures-x64")
+set(runtime "${out}/package")
 if(test_release)
+  set(runtime "${NTVDM_WORK}/winnt")
   include("${CMAKE_CURRENT_LIST_DIR}/DeliveryPackage.cmake")
   stage_release_test()
   set(bin assets/release)
@@ -119,7 +124,7 @@ else()
   --native-launcher "${x64}/launcher/run16.exe" --native-service "${x64}/service/ntsrv.exe")
 endif()
 run_suite(tools/audit/Invoke-ProductVerification.mjs --suite Full --prepare-delivery 1 ${selection}
-  --runtime-root "${out}/package" --build-cache "${bin}" --log-root "${out}/Full"
+  --runtime-root "${runtime}" --build-cache "${bin}" --log-root "${out}/Full"
   --observer "${obs}/console-startup-observer.exe"
   --terminal-observer "${obs}/terminal-observer.exe" --monitor-rpc "${x64}/monitor/monitor-rpc-test.exe"
   ${native_args})

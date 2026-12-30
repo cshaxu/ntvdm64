@@ -9,7 +9,7 @@ import { withObserverController } from '../observation/test-input-event.mjs';
 import { installEarlyWindows, runScript } from './install.mjs';
 import { withWindowInput } from '../observation/window-input.mjs';
 import { exerciseExecutive } from './executive.mjs';
-import { withPhysicalRuntimeStage, verifiedPackageManifest, requirePrivateDesktop } from '../observation/runtime-package.mjs';
+import { withPhysicalRuntimeStage, requirePrivateDesktop } from '../observation/runtime-package.mjs';
 
 const { PackageRoot, Observer, Version, OutputRoot } = fixtureOptions(['PackageRoot','Observer','Version','OutputRoot']);
 assert(['101','203'].includes(Version));
@@ -114,7 +114,8 @@ async function exercise(frontendPid,bin,deny,profile) {
 }
 
 await withPhysicalRuntimeStage(source, observer, async (stage,bin,retire,_,frontendPid)=>{
-    verifiedPackageManifest(stage);
+    // ph16hlpr.cmd resolves the PEHOST.PIF shell beside the selected launcher.
+    fs.copyFileSync(path.join(bin,'COMMAND.COM'),path.join(stage,'COMMAND.COM'),fs.constants.COPYFILE_EXCL);
     const win=path.join(stage,'W'+Version);
     const start=Date.now();
     probes.console=await installEarlyWindows(Version,stage,bin,observer,logs,win);

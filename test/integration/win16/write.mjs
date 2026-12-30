@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { testMedia } from '../../support/test-media.mjs';
 
 // WRITE filedefs.h and fkpdefs.h. The first formatting page follows the
 // document text. Character properties omit trailing default fields.
@@ -19,8 +20,9 @@ function halfPoints(page, position) {
     assert.fail('No character formatting run for saved text');
 }
 
-export async function writeDocument({probe, tool, cwd, id, pid, desktop}) {
-    const log = await probe('write.log', tool('wow-write-lifecycle.exe'), [cwd, id, pid, desktop]);
+export async function writeDocument({probe, tool, cwd, id, pid, desktop, launcher}) {
+    const log = await probe('write.log', tool('wow-write-lifecycle.exe'),
+        [cwd, id, pid, desktop, launcher, path.join(testMedia('WIN31'), 'WRITE.EXE')]);
     const owners = [...log.matchAll(/^WRITE worker=(\d+) reopen=([01]) closed=1\r?$/gm)];
     assert.deepEqual(owners.map(m => m[2]), ['0', '1']);
     assert(owners.every(m => m[1] === pid && +m[1] > 0));

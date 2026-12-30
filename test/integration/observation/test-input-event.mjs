@@ -56,6 +56,7 @@ export async function withObserverController(observer, args, run, requireSuccess
         }
         assert.equal(result.line, expected, args[0] + ' did not confirm ' + expected);
     };
+    let failed = false;
     try {
         await waitLine('ready', readyTimeout);
         return await run((command, expected, timeout = 5000) => {
@@ -63,6 +64,9 @@ export async function withObserverController(observer, args, run, requireSuccess
             child.stdin.write(command);
             return result;
         });
+    } catch (error) {
+        failed = true;
+        throw error;
     } finally {
         child.stdin.end();
         output.close();
@@ -76,7 +80,7 @@ export async function withObserverController(observer, args, run, requireSuccess
             throw new Error(args[0] + ' did not retire');
         }
         if (done.error) throw done.error;
-        if (requireSuccess()) assert.equal(done.exit, 0, args[0] + ' failed');
+        if (!failed && requireSuccess()) assert.equal(done.exit, 0, args[0] + ' failed');
     }
 }
 

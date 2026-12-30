@@ -71,7 +71,7 @@ test('standalone and nested test lifetimes, retry and final delivery cleanup', (
             assert.equal(value('--level'), 'large');
             assert.equal(process.argv.includes('--only-gates'), targeted);
             if (targeted) assert.equal(value('--only-gates'), 'L2');
-            if (value('--runtime-root').endsWith('/standalone-tests/package')) {
+            if (value('--runtime-root').endsWith('/winnt')) {
                 const bin = value('--runtime-root') + '/system32/';
                 assert(fs.existsSync(bin + 'COMMAND.COM'));
                 const media = JSON.parse(fs.readFileSync('tools/build/guest-media.json'));

@@ -1,4 +1,5 @@
 import { win16Image } from './images.mjs';
+import { guestPayload } from '../../support/guest-payload.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -37,11 +38,10 @@ await withPhysicalRuntimeStage(PackageRoot, observer, async (cwd, bin) => {
         fs.mkdirSync(dir);
         const file = name => path.join(dir, name);
         const script = (name, lines) => fs.writeFileSync(file(name), lines.join('\r\n') + '\r\n', 'ascii');
-        const copy = (source, name) => fs.copyFileSync(source, file(name), fs.constants.COPYFILE_EXCL);
+        const host = (...parts) => path.join(repo, 'assets/test/host', ...parts);
         if (bits === 32) {
             assert.equal(hashFile(path.join(bin, 'WINOLDAP.MOD')), '506718E946B08B485E637DCCD62BD786B242618045DFD2F51E8FD6DE830A29DD');
-            copy(win16Image('WOACALL.EXE'), 'WOACALL.EXE');
-            const result = await runOwned(launcher, ['--wait', file('WOACALL.EXE')],
+            const result = await runOwned(launcher, ['--wait', guestPayload(dir, win16Image('WOACALL.EXE'))],
                 {cwd: dir, env, timeout: 45000});
             assert.equal(result.exit, 0, result.stderr);
             const launch = fs.readFileSync(file('RESULT.BIN'));
@@ -51,10 +51,10 @@ await withPhysicalRuntimeStage(PackageRoot, observer, async (cwd, bin) => {
             assert.equal(launch.readUInt16LE(6), 0);
             assert.equal(fs.readFileSync(file('CHILD.TXT'), 'ascii').trim(), 'WOA-NATIVE');
         }
-        copy(win16Image('DUAL.EXE'), 'DUAL.EXE');
-        copy(path.join(repo, 'assets/test/host/GENHOST.DLL'), 'GENHOST.DLL');
-        copy(path.join(repo, 'assets/test/host/forcedos-parent.exe'), 'PARENT.EXE');
-        copy(path.join(repo, 'assets/test/host', bits === 32 ? 'x86' : 'x64', 'mixed-batch-cui.exe'), 'FINAL.EXE');
+        const dual = guestPayload(dir, win16Image('DUAL.EXE'));
+        // The WOW worker is already running by the time BRIDGE.BAT starts.
+        // DUAL calls LoadLibraryEx32W("GENHOST.DLL") in its own DOS CWD.
+        fs.copyFileSync(host('GENHOST.DLL'), file('GENHOST.DLL'), fs.constants.COPYFILE_EXCL);
 
         // Exercise the explicit launcher from a real COMMAND batch as well
         // as the implicit native path. The stub and NE have separate receipts.
@@ -62,7 +62,7 @@ await withPhysicalRuntimeStage(PackageRoot, observer, async (cwd, bin) => {
         if (wide) script('LEGACY.BAT', [
             '@echo off',
             'echo BEGIN>>FLOW.TXT',
-            'RUN16.EXE --wait DUAL.EXE',
+            'RUN16.EXE --wait "' + dual + '"',
             'if errorlevel 1 goto end',
             'echo COMMAND>>FLOW.TXT',
             ':end'
@@ -71,9 +71,9 @@ await withPhysicalRuntimeStage(PackageRoot, observer, async (cwd, bin) => {
             '@echo off',
             '>FLOW.TXT echo %PROCESSOR_ARCHITECTURE%',
             ...(wide ? ['RUN16.EXE --wait COMMAND.COM /c LEGACY.BAT', 'if not exist GENPROBE.BIN exit /b 43', 'ren GENPROBE.BIN LEGACY.BIN'] : []),
-            'PARENT.EXE "' + file('DUAL.EXE') + '"' + (wide ? ' 0x2000 ROUTE.TXT sequence' : ' 0 ROUTE.TXT ansi'),
+            '"' + host('forcedos-parent.exe') + '" "' + dual + '"' + (wide ? ' 0x2000 ROUTE.TXT sequence' : ' 0 ROUTE.TXT ansi'),
             'if errorlevel 1 exit /b 44',
-            'FINAL.EXE FLOW.TXT FINAL 19'
+            '"' + host(wide ? 'x64' : 'x86', 'mixed-batch-cui.exe') + '" FLOW.TXT FINAL 19'
         ]);
         const cmd = path.join(env.SystemRoot, system, 'cmd.exe');
         assert.equal(machine(cmd), wide ? 0x8664 : 0x14c);

@@ -119,13 +119,15 @@ call mouse_input
 %rep 2
 %ifdef EDITOR_BATCH
 %if i = 1
-; Windows 3.0 runs EDIT directly from /K. Bind A before launching B.
+; Finish activating the 3.0 prompt before dispatching the native command.
 mov word [which-data],title_a-data
 call target_prompt
 call size_editor
-mov ax,start_a-data
+mov ax,ready_a-data
 call editor_receipt
-; RUN precedes EXEC. Require A to paint before B can take focus.
+call ensure_editor_focus
+mov si,events_a-data
+call type_events
 mov ax,0x3008
 call editor_frame
 %endif
@@ -150,8 +152,7 @@ phase prompts_ready
 %endif
 %endif
 %ifdef EDITOR_BATCH
-; Enter the two real /K sessions in turn. Each batch launches its own
-; editor; readiness comes from the RUN record and the first painted frame.
+; B starts directly from /K after the first native document is visible.
 mov word [which-data],title_b-data
 call target_prompt
 call size_editor
@@ -292,11 +293,12 @@ call type_events
 mov si,events_a-data
 call type_events
 %if EDITOR_CHECK_SCREEN
-mov ax,start_a-data
-call editor_receipt
 %ifdef WIN_VERSION
 mov ax,0x3008
 call editor_frame
+%else
+mov ax,start_a-data
+call editor_receipt
 %endif
 %endif
 %if !FIRST_DOS_BEFORE_SECOND

@@ -16,7 +16,7 @@ function input(file) {
 }
 
 // Resolve all source files and collisions before touching the previous package.
-function packagePlan(source, options) {
+function packagePlan(source, options, workOnly = false) {
     const { runtimeImages = images, topLevelNames, nativePeers = [], testFiles = [],
         testSubdirectory: sub, testInBinary, testBesideBinary, replaceTestFiles } = options;
     assert(runtimeImages.length && runtimeImages.every(name => images.includes(name.toLowerCase())));
@@ -34,7 +34,7 @@ function packagePlan(source, options) {
         if (stat.isDirectory()) for (const child of fs.readdirSync(file))
             include(path.join(name, child), path.join(file, child));
     }
-    const names = topLevelNames?.length ? topLevelNames : fs.readdirSync(source).filter(n => !excluded.test(n));
+    const names = workOnly ? [] : topLevelNames?.length ? topLevelNames : fs.readdirSync(source).filter(n => !excluded.test(n));
     for (const name of new Set(names)) {
         assert(name && path.basename(name) === name && !/[\\/:*?"<>|]|[. ]$/.test(name));
         include(name, path.join(source, name));
@@ -64,7 +64,7 @@ function packagePlan(source, options) {
         if (testBesideBinary) assert(/\.exe$/i.test(file) && ![...images, 'ntmon.exe'].includes(path.basename(file).toLowerCase()));
         attach(tests, file, replaceTestFiles);
     }
-    const binaries = runtimeImages.map(name => {
+    const binaries = workOnly ? [] : runtimeImages.map(name => {
         const row = files.get(path.join(bin, name).toLowerCase());
         row.sha256 ??= hashFile(row.file);
         return { name, sha256: row.sha256 };
@@ -74,8 +74,7 @@ function packagePlan(source, options) {
 
 // Hold the lease across cases. A read handle on any descendant can block a Windows directory rename.
 const slots = new Map();
-const batch = process.env.NTVDM_TEST_STAGE_BATCH;
-delete process.env.NTVDM_TEST_STAGE_BATCH;
+
 
 // Keep only the reusable input files within a batch. No guest result,
 // mutable installation or prior receipt may become an input to the next case.
@@ -144,6 +143,28 @@ function reserve(noUsers, root = shortRoot()) {
         return { dir, lease, old, verified };
     }
     throw Error('All physical runtime slots in use');
+}
+
+export async function withCaseDirectory(source, options, run) {
+    const {files} = packagePlan(source, options, true);
+    const {dir, lease, old} = reserve(() => false);
+    const id = identity(dir);
+    if (old) {
+        try { prune(dir, new Set(), old.names ?? new Set(old.files)); }
+        catch (error) { lease.release(true); throw error; }
+    }
+    try {
+        lease.save({id, source, files: [...inventory(files)]});
+        for (const {name, file} of files.values()) {
+            const dest = path.join(dir, name);
+            if (file) fs.copyFileSync(file, dest, fs.constants.COPYFILE_EXCL);
+            else fs.mkdirSync(dest, {recursive:true});
+        }
+        return await run(dir);
+    } finally {
+        assert.equal(identity(dir), id);
+        discard(dir, {lease});
+    }
 }
 
 export function stagePackage(packageRoot, options, noUsers) {
@@ -222,41 +243,41 @@ export function parkPackage(dir, remove = false) {
     state.parked = true;
 }
 
-// Only quiescent slots may pass between test scripts. The next owner
-// still checks for users and verifies every reused image against its input.
-export async function finishStageBatch(batch, schedule, checkEmpty) {
-    const root = shortRoot();
-    const results = await Promise.allSettled([...digits].map(digit => schedule(async () => {
-        const dir = path.join(root, digit);
-        if (slots.has(dir) || !fs.existsSync(dir)) return;
-        let lease;
-        try {
-            lease = claim(dir, 'runtime');
-            if (!lease) return;
-            const receipt = lease.previous;
-            if (receipt?.batch !== batch) {
-                lease.release(true);
-                return;
-            }
-            assert.equal(identity(dir), receipt.id);
-            await checkEmpty(dir);
-            discard(dir, { lease, parked: true, names: new Set(receipt.files) });
-        } catch (error) {
-            lease?.release(true);
-            throw error;
-        }
-    })));
-    const errors = results.filter(row => row.status === 'rejected').map(row => row.reason);
-    if (errors.length) throw new AggregateError(errors, 'Failed to release parked runtime stages');
-}
-
 process.on('exit', () => {
     for (const [dir, state] of slots) {
         if (!state.parked) continue;
         assert(identity(dir) === state.id);
-        if (batch && !state.slotRoot) {
-            state.lease.save({ batch, id: state.id, source: state.source, files: [...state.names] });
-            state.lease.release(true);
-        } else discard(dir, state);
+        discard(dir, state);
     }
 });
+
+// The delivery already contains the complete candidate. Lend its directory
+// to the batch by rename on the same volume. Never overwrite an unknown tree.
+export function lendPackage(source) {
+    const original = checkedPath(source, { buildOnly: true });
+    const id = identity(original);
+    for (let index = 0; index < 16; index++) {
+        // NTDOS stores the short root twice in its 64-byte SHELL record
+        // alongside a 35-byte command suffix including NUL.
+        const base = shortRoot();
+        const root = path.join(base, 'winnt' + (index || ''));
+        assert(Buffer.byteLength(root) <= 14, 'Shorten temp.ini Path for the NTDOS SHELL record');
+        const lease = claim(root, 'product');
+        if (!lease) continue;
+        try {
+            assert(!fs.existsSync(root), 'Occupied batch package: ' + root);
+            lease.save({id, original});
+            fs.renameSync(original, root);
+        } catch (error) {
+            lease.release(!!lease.previous);
+            throw error;
+        }
+        return { root, restore() {
+            assert.equal(identity(root), id, 'Batch package identity changed');
+            assert(!fs.existsSync(original), 'Candidate destination occupied');
+            fs.renameSync(root, original);
+            lease.release();
+        }};
+    }
+    throw Error('All batch packages in use');
+}

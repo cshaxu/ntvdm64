@@ -238,22 +238,18 @@ int probe_active_sol(DWORD pid, HDESK desktop)
 
 int play_sol(DWORD worker, HDESK desktop, const char *prefix);
 
-static int run_private_probe(const char *runtime, DWORD instance, DWORD worker, const char *prefix)
+static int run_private_probe(const char *sol, DWORD instance, DWORD worker, const char *prefix, const char *run16)
 {
     char target[MAX_PATH];
-    char run16[MAX_PATH], sol[MAX_PATH], command[2 * MAX_PATH + 64];
+    char command[2 * MAX_PATH + 64];
     STARTUPINFOA startup = { sizeof(startup) };
     PROCESS_INFORMATION launcher = {0};
     HDESK desktop = GetThreadDesktop(GetCurrentThreadId());
     ULONGLONG deadline;
     DWORD code = ERROR_PROCESS_ABORTED;
     int result;
-    if (!desktop || !GetFullPathNameA(runtime, MAX_PATH, run16, NULL) ||
-            strlen(run16) + sizeof("\\system32\\run16.exe") > sizeof(run16))
-        return 21;
-    strcat_s(run16, sizeof(run16), "\\system32\\run16.exe");
-    if (strlen(runtime) + sizeof("\\SOL.EXE") > sizeof(sol)) return 21;
-    strcpy_s(sol, sizeof(sol), runtime); strcat_s(sol, sizeof(sol), "\\SOL.EXE");
+    if (!desktop || strlen(run16) >= MAX_PATH) return 21;
+    if (strlen(sol) >= MAX_PATH) return 21;
     sprintf_s(command, sizeof(command), "\"%s\" --id=%lu --wait \"%s\"", run16, instance, sol);
     /* SW_SHOWNORMAL is for the WOW application window only. */
     startup.dwFlags = STARTF_USESHOWWINDOW;
@@ -261,7 +257,7 @@ static int run_private_probe(const char *runtime, DWORD instance, DWORD worker, 
     if (!observer_desktop_path(desktop, target)) return 21;
     startup.lpDesktop = target;
     if (!CreateProcessA(run16, command, NULL, NULL, FALSE, CREATE_NO_WINDOW,
-            NULL, runtime, &startup, &launcher)) {
+            NULL, NULL, &startup, &launcher)) {
         printf("SOL options: launch failed error=%lu\n", GetLastError());
         return 21;
     }
@@ -305,12 +301,12 @@ static int run_private_probe(const char *runtime, DWORD instance, DWORD worker, 
 
 int main(int argc, char **argv)
 {
-    if (argc == 7 && !strcmp(argv[1], "session")) {
+    if (argc == 8 && !strcmp(argv[1], "session")) {
         DWORD worker = strtoul(argv[3], NULL, 10);
         if (!worker || strncmp(argv[4], "NTVDMConsoleTest-", 17)) return 2;
         HDESK desk = OpenDesktopA(argv[4], 0, FALSE, DESKTOP_READOBJECTS | DESKTOP_WRITEOBJECTS | DESKTOP_ENUMERATE);
         if (!desk || !SetThreadDesktop(desk)) return 3;
-        return run_private_probe(argv[2], strtoul(argv[6],NULL,10), worker, argv[5]);
+        return run_private_probe(argv[2], strtoul(argv[6],NULL,10), worker, argv[5], argv[7]);
     }
     return 2;
 }

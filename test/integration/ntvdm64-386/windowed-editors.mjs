@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { copyTestMedia } from '../../support/test-media.mjs';
+import { copyTestMedia, testMedia } from '../../support/test-media.mjs';
 import { performance } from 'node:perf_hooks';
 import { setTimeout as delay } from 'node:timers/promises';
 import { execFileSync, ownedDesktop } from "../../support/integration-process.mjs";
 import { buildOwnedPath, cmdLine, fixtureOptions, hashFile, repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
-import { reuseDesktopPreflight, runtimePackageUsers, saveRuntimeManifest, verifiedPackageManifest, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
+import { reuseDesktopPreflight, runtimePackageUsers, saveRuntimeManifest, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
 import { buildMouseTools } from '../multitask/windows-scheduling.mjs';
 import { withWindowInput, windowRecords } from '../observation/window-input.mjs';
 import { verifyWindowedText } from './windowed-editor-frame.mjs';
@@ -49,9 +49,12 @@ async function buildController({out,dest,features,welcome='',task,mciAudio}){
 }
 
 async function stageController(disk) {
-    const {out,dest,patch}=disk, controller=out('controller.exe');
+    const {out,dest,patch,win}=disk, controller=path.join(win,'VMTEST.EXE');
     if(disk.controller)fs.writeFileSync(controller,disk.controller(dest),{flag:'wx'});
-    else await buildController(disk);
+    else {
+        await buildController(disk);
+        preserve(out('controller.exe'),controller);
+    }
     const capture={};
     const bound=await runOwned(path.join(repo,'build/.ninja/fixtures-x64/win31-probe-paths.exe'),
         ['--fields',controller,'@W31_BOOT_PATH@',patch('BOOT.BIN'),'@W31_READY_PATH@',patch('READY.BIN')],
@@ -69,18 +72,19 @@ async function bootEditors(profile,stage,binary) {
     const {InstallSource,version,out,log,addon,shell,drivers,mciAudio,audioSource}=profile;
     const cwd=path.join(stage,'BOOT'), c=path.join(cwd,'C'), win=path.join(c,'WINDOWS');
     const dest=path.join(stage,'E'), patch=file=>path.join(dest,'PATCH',file);
-    const disk={...profile,stage,binary,cwd,c,win,dest,patch};
+    const disk={...profile,stage,binary,runtime:path.dirname(binary),cwd,c,win,dest,patch};
     fs.mkdirSync(patch(''),{recursive:true});
-    stageEditors(patch);
+    if (!disk.controller) stageEditors(patch);
+    const executable = disk.controller ? name => path.join(testMedia('DOS'), name) : patch;
+    disk.executable = executable;
     fs.cpSync(InstallSource,c,{recursive:true});
     for(const f of ['VDMBOOT.COM','VDMFAT.DLL'])preserve(addon(f),path.join(cwd,f));
     const identity=await profile.prepare(disk);
     await stageController(disk);
     if(mciAudio)disk.soundCases=prepareEditorAudio(dest,win,audioSource);
-    preserve(out('controller.exe'),path.join(win,'VMTEST.EXE'));
     for(const n of ['A','B']){
         fs.writeFileSync(patch(n+'.TXT'),'seed'+n);
-        const args=profile.prompt(patch,n);
+        const args=profile.prompt(patch,n,executable);
         // These PATCH receipts belong to the editor command. The earlier LFN
         // probe writes its own binary A.END/B.END on the guest C drive.
         if(!profile.controller)
@@ -197,10 +201,9 @@ async function acknowledge(patch,next,deadline) {
 }
 
 async function play(disk,{observe,safePowerOff}) {
-    const {stage,binary,cwd,log,out,patch,observer,frontendRoot,timeout,mciAudio,soundCases,
+    const {stage,binary,runtime,cwd,log,out,patch,observer,frontendRoot,timeout,mciAudio,soundCases,
         captureStartup,menu}=disk;
-    if(observe)verifiedPackageManifest(stage);
-    else saveRuntimeManifest(stage,log('manifest.json'));
+    if(!observe)saveRuntimeManifest(runtime,log('manifest.json'));
     const keep=new Set(['SYSTEMROOT','WINDIR','COMSPEC','PATHEXT','SYSTEMDRIVE','NUMBER_OF_PROCESSORS',
         'PROCESSOR_ARCHITECTURE','PROCESSOR_IDENTIFIER','OS','PSEXECUTIONPOLICYPREFERENCE']);
     const env=Object.fromEntries(Object.entries(process.env).filter(([key])=>keep.has(key.toUpperCase())));
@@ -221,7 +224,7 @@ async function play(disk,{observe,safePowerOff}) {
         onSpawn:pid=>{observerPid=pid;if(!observe)writeJson(log('process.json'),{pid,start:new Date().toISOString(),stage});}
     }).then(result=>({result}),error=>({error})).finally(()=>{done=true;});
     const audio=captureStartup?.(disk,endpoint,controller.signal).then(()=>null,error=>error);
-    const mci=mciAudio&&observeEditorAudio(soundCases,observer,timeout,stage,endpoint,controller.signal);
+    const mci=mciAudio&&observeEditorAudio(soundCases,observer,timeout,runtime,endpoint,controller.signal);
     const keyEdges=keyboard();
     const started=Date.now();
     let sequence=0;
@@ -240,7 +243,7 @@ async function play(disk,{observe,safePowerOff}) {
     const desktop=()=>'NTVDMConsoleTest-'+observerPid;
     function findFrontend() {
         const target=path.join(binary,'ntcon.exe').toLowerCase();
-        const rows=runtimePackageUsers(observer,stage).split(/\r?\n/).map(line=>line.split('\t'))
+        const rows=runtimePackageUsers(observer,runtime).split(/\r?\n/).map(line=>line.split('\t'))
             .filter(([,image])=>image?.toLowerCase()===target);
         assert(rows.length<=1,'Ambiguous editor NTCON');
         const pid=rows[0]?.[0];
@@ -296,7 +299,7 @@ async function play(disk,{observe,safePowerOff}) {
                 const startup=disk.startupBarrier&&buttons===0x3004;
                 if(startup)await audio;
                 // Each input still resolves the window by PID on the private desktop.
-                // Check stage ownership at binding, display and mode boundaries.
+                // Check job ownership at binding, display and mode boundaries.
                 if(!observe&&(!frontend||(buttons>=0x3000&&buttons<0x4000)||buttons===0x8000))
                     frontend=findFrontend();
                 assert(frontend,'Expected one owned NTCON for editor input');
@@ -387,7 +390,7 @@ async function play(disk,{observe,safePowerOff}) {
     }
 }
 
-function verify({patch,log,out,version,mouseCount,controller,frames,roundtrips},result) {
+function verify({patch,executable=patch,log,out,version,mouseCount,controller,frames,roundtrips},result) {
     Object.assign(result,{family:'Win'+version,dosonly:0,instanceDriver:true,multitask:1,
         editors:['EDIT.EXE','EDIT.COM'],guestUserInput:true,frontendMouse:true,
         fullscreenTransitions:true,frontendKeyboard:true,mouseMenu:true,saveVerified:true,readWriteVerified:true,
@@ -395,7 +398,7 @@ function verify({patch,log,out,version,mouseCount,controller,frames,roundtrips},
     for(const n of ['A','B']){
         const command = read(patch(n+'.RUN')).trim().toLowerCase();
         const editor=n==='A'?'EDIT.EXE':'EDIT.COM';
-        assert.equal(command,(patch(editor)+' '+n+'.TXT').toLowerCase());
+        assert.equal(command,(executable(editor)+' '+n+'.TXT').toLowerCase());
         assert.equal(read(patch(n+'.END')).trim(),'CLOSED');
     }
     for(const [name,value] of [['A.TXT','aaaseedA'],['B.TXT','bbbseedB']]){

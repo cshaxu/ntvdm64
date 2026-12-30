@@ -11,15 +11,15 @@ import { verifyDosWowIsolation } from '../verify-dos-wow-isolation.mjs';
 function volume(ctx, name, last = 'Z') {
     const d = ctx.disk(name);
     d.lines('CONFIG.SYS', 'SWITCHES=/F', 'LASTDRIVE=' + last, 'FILES=40', 'BUFFERS=10');
-    d.com('END', 'ABORT', 'CHECK');
     return d;
 }
 
 function executable(d) {
+    d.com('END');
     d.copy(path.join(repo, 'assets/test/host/x64/mixed-batch-cui.exe'), 'APP.EXE');
 }
 
-async function pinned(ctx, action, pid = runtimeWorkerPid(ctx.observer, ctx.stage)) {
+async function pinned(ctx, action, pid = runtimeWorkerPid(ctx.observer, path.dirname(ctx.bin))) {
     const worker = await pinTestProcess(ctx.observer, pid, path.join(ctx.bin, 'ntvdm.exe'));
     try { await action(worker); }
     finally { await worker.close(); }
@@ -50,7 +50,7 @@ function barrier(home) {
 }
 
 export async function ownership(ctx, peer) {
-    const { stage, home, launch, observer } = ctx;
+    const { bin, home, launch, observer } = ctx;
     const d = volume(ctx, 'WORK');
     const other = home.file('OTHER');
     fs.mkdirSync(other);
@@ -58,7 +58,7 @@ export async function ownership(ctx, peer) {
     const data = Buffer.alloc(33545);
     for (let i = 0; i < data.length; ++i) data[i] = (i * 43 + (i >> 9)) & 255;
     d.write('SEED.BIN', data);
-    d.com('MOVE');
+    d.com('MOVE', 'ABORT', 'CHECK');
     for (const name of ['QBASIC.EXE', 'QBASIC.HLP']) d.copy(path.join(testMedia('DOS'), name), name);
     d.lines('USER.IN', 'XP-QBASIC-READ-WRITE');
     d.lines('USER.BAS', 'OPEN "C:\\USER.IN" FOR INPUT AS #1', 'LINE INPUT #1, a$', 'CLOSE #1',
@@ -87,9 +87,9 @@ export async function ownership(ctx, peer) {
     await hold(ctx, d, 'owner', () => pinned(ctx, async proc => {
         await launch('busy', ['VDMBOOT.COM', d.root], 18, { live: true });
         assert(proc.alive());
-        assert.equal(Number(runtimeWorkerPid(observer, stage)), proc.pid);
+        assert.equal(Number(runtimeWorkerPid(observer, path.dirname(bin))), proc.pid);
         await peer(other);
-        assert.equal(Number(runtimeWorkerPid(observer, stage)), proc.pid);
+        assert.equal(Number(runtimeWorkerPid(observer, path.dirname(bin))), proc.pid);
     }));
     check('one');
     const saved = d.file('KEPT/SAVE.BIN');
@@ -107,6 +107,7 @@ export async function ownership(ctx, peer) {
     assert(!d.has('KEPT'));
     d.lines('AUTOEXEC.BAT', 'ABORT.COM');
     await launch('abort', ['VDMBOOT.COM', d.root], 34);
+    // The checkout path need not be representable as an 8.3 DOS path.
     home.com('EXIT37');
     await launch('return', ['EXIT37.COM'], 37);
 }
@@ -128,19 +129,21 @@ export async function policy(ctx) {
     executable(d);
     d.lines('AUTOEXEC.BAT', '@echo off', 'APP.EXE ' + home.file('HOST') + ' DENY 37',
         'if errorlevel 38 goto dos', 'if errorlevel 37 goto end', ':dos', 'echo DENY>RESULT', ':end', 'END.COM');
-    const config = path.join(bin, 'CONFIG.NT'), backup = home.file('CONFIG.BAK');
-    const original = fs.readFileSync(config);
-    assert.equal(path.dirname(home.root), path.dirname(bin));
-    assert(fs.lstatSync(config).isFile() && !fs.existsSync(backup));
-    fs.renameSync(config, backup);
-    try {
-        fs.writeFileSync(config, Buffer.concat([original, Buffer.from('\r\nDOSONLY\r\n')]), { flag: 'wx' });
-        await launch('lower', ['POLICY.COM'], 41);
-        await launch('restricted', ['VDMBOOT.COM', d.root], 0);
-        assert.equal(d.read('RESULT'), 'DENY');
-        assert(!home.has('HOST'));
-    } finally { fs.renameSync(backup, config); }
-    assert.deepEqual(fs.readFileSync(config), original);
+    home.copy(path.join(bin, 'CONFIG.NT'), 'CONFIG.NT');
+    fs.appendFileSync(home.file('CONFIG.NT'), '\r\nDOSONLY\r\n');
+    async function restricted(tag, program, args, exit) {
+        const pif = home.file(program + '.PIF');
+        const result = await runOwned(path.join(repo, 'assets/release/PIF.EXE'), ['create', pif,
+            '--title', program, '--program', home.file(program + '.COM'), '--directory', home.root,
+            '--arguments', args, '--config', home.file('CONFIG.NT'), '--autoexec', path.join(bin, 'AUTOEXEC.NT'),
+            '--close-on-exit'], { timeout: 10000 });
+        assert.equal(result.exit, 0, result.stdout + result.stderr);
+        await launch(tag, [pif], exit);
+    }
+    await restricted('lower', 'POLICY', '', 41);
+    await restricted('restricted', 'VDMBOOT', d.root, 0);
+    assert.equal(d.read('RESULT'), 'DENY');
+    assert(!home.has('HOST'));
 }
 
 export async function recovery(ctx) {
@@ -163,7 +166,7 @@ export async function recovery(ctx) {
                         assert(active.length === 3 && active.includes(dos.pid) && active.includes(wow.pid));
                         const victim = active.find(pid => pid !== dos.pid && pid !== wow.pid);
                         await pinned(ctx, async proc => {
-                            const stopped = await stopTestPackageProcess(observer, stage, 'worker', proc);
+                            const stopped = await stopTestPackageProcess(observer, path.dirname(bin), 'worker', proc);
                             assert.equal(stopped.exit, 0, stopped.stderr);
                             assert.equal(await proc.exit(), 1223);
                         }, victim);

@@ -30,7 +30,7 @@ function dialogue(version,win) {
 // Both installed and setup scripts resolve COMMAND.COM beside the launcher.
 // Observe the actual arguments they choose on our private instance.
 export async function runScript(bin,observer,report,cwd,signal,{setup,answer}) {
-    const wrapper=path.join(bin,'L3RUN.CMD');
+    const wrapper=path.join(path.dirname(cwd),'L3RUN.CMD');
     const stdin=report+'.input';
     fs.writeFileSync(stdin,answer+'\r\n');
     const options=setup?'--observation-timeout-ms 90000':'--dedicated-console --observation-timeout-ms 120000';
@@ -43,7 +43,7 @@ export async function runScript(bin,observer,report,cwd,signal,{setup,answer}) {
         ...Object.entries({...ownedDesktop,...mode}).map(([key,value])=>'set "' + key + '=' + value + '"'),
         'set "TAG='+(setup?'.install':'')+'"',
         'if /i "%~nx1"=="SETVER.EXE" set TAG=.setver',
-        '"'+observer+'" "%~dp0run16.exe" "%CD%" "'+report+'%TAG%" --id='+process.pid+' %* '+options,
+        '"'+observer+'" "'+path.join(bin,'run16.exe')+'" "%CD%" "'+report+'%TAG%" --id='+process.pid+' %* '+options,
         'if errorlevel 1 exit /b 70',
         'set RESULT=70',
         'for /f "usebackq tokens=1,2 delims==" %%A in ("'+report+'%TAG%") do if "%%A"=="exit" set /a RESULT=%%B >nul',

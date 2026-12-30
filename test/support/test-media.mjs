@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { checkedPath } from './output-path.mjs';
+import { checkedPath, shortRoot, identity, cleanTree } from './output-path.mjs';
 import { hashFile, repo } from './fixture-process.mjs';
 import { execFileSync } from './integration-process.mjs';
 
@@ -9,26 +9,43 @@ export const guestMedia = JSON.parse(fs.readFileSync(path.join(repo, 'tools/buil
 const sources = () => JSON.parse(process.env.NTVDM_TEST_MEDIA || '{}');
 
 // One batch owns the read-only sources. Every writable guest gets its own files.
-export function prepareTestMedia(requested, output, runtime) {
+export function prepareTestMedia(requested, output, runtime, owned = new Map()) {
     const paths = runtime === undefined ? sources() : {};
     if (runtime) paths.WINNT = runtime;
     const names = new Set(requested.filter(name => !Object.hasOwn(paths, name)));
     for (const name of names) {
-        const root = checkedPath(path.join(output, 'media'), { mkdir: true });
+        const sibling = runtime && (name === 'DOS' || name === 'WIN31');
+        const root = sibling ? shortRoot() : checkedPath(path.join(output, 'media'), { mkdir: true });
         const setup = /^msdos(330|500|622|700|710|800)$/.test(name);
         assert(setup || name === 'WINNT' || Object.hasOwn(guestMedia.tests, name), 'Unknown test media: ' + name);
         const zip = path.join(repo, 'assets', setup ? 'setups' : '', name + '.zip');
         // Original DOS kits are identified by kernel bytes, independent of ZIP metadata.
         const members = setup ? ['IO.SYS', 'MSDOS.SYS', 'COMMAND.COM'].map(file => name + '/' + file) : [];
         if (!setup) assert.equal(hashFile(zip).toLowerCase(), name === 'WINNT' ? guestMedia.archive_sha256 : guestMedia.tests[name], zip);
-        execFileSync('tar.exe', ['-xf', zip, '-C', root, '--', ...members]);
+        if (sibling) {
+            // Extract members only. Applying a ZIP directory timestamp to
+            // our lease root changes its Windows creation time.
+            const dir = checkedPath(path.join(root, name.toLowerCase()));
+            fs.mkdirSync(dir);
+            owned.set(dir, identity(dir));
+            const files = guestMedia.test_files.filter(row => row.path.startsWith(name + '/'));
+            assert(files.length);
+            execFileSync('tar.exe', ['-xf', zip, '-C', dir, '--strip-components', '1', '--', ...files.map(row => row.path)]);
+        } else execFileSync('tar.exe', ['-xf', zip, '-C', root, '--', ...members]);
         for (const member of members) assert(fs.lstatSync(checkedPath(path.join(root, member))).isFile(), member);
         for (const row of guestMedia.test_files) if (row.path.startsWith(name + '/'))
             assert.equal(hashFile(path.join(root, row.path)).toLowerCase(), row.sha256, row.path);
-        paths[name] = path.join(root, name);
+        paths[name] = path.join(root, sibling ? name.toLowerCase() : name);
     }
     process.env.NTVDM_TEST_MEDIA = JSON.stringify(paths);
     if (names.size) console.log('Test media:', [...names].join(', '));
+}
+
+export function releaseTestMedia(owned) {
+    for (const [dir, id] of owned) {
+        assert.equal(identity(dir), id, 'Test media directory replaced');
+        cleanTree(dir);
+    }
 }
 
 export function testMedia(name) {

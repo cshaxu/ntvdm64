@@ -145,23 +145,23 @@ static BOOL write_note(HDESK desktop, HANDLE launcher, write_ui *view, LPCWSTR f
 
 int wmain(int argc, WCHAR **argv)
 {
-    WCHAR image[MAX_PATH], file[MAX_PATH], target[MAX_PATH];
-    if (argc != 5 || wcsncmp(argv[4], L"NTVDMConsoleTest-", 17)) return 2;
+    WCHAR file[MAX_PATH], target[MAX_PATH];
+    if (argc != 7 || wcsncmp(argv[4], L"NTVDMConsoleTest-", 17)) return 2;
+    PCWSTR image = argv[5];
     DWORD instance = wcstoul(argv[2], NULL, 10), worker = wcstoul(argv[3], NULL, 10);
     HDESK desktop = OpenDesktopW(argv[4], 0, FALSE,
         DESKTOP_READOBJECTS | DESKTOP_WRITEOBJECTS | DESKTOP_ENUMERATE);
     if (!instance || !worker || !desktop || !SetThreadDesktop(desktop) ||
         !observer_desktop_path_w(desktop, target)) return 3;
-    if (swprintf_s(image, ARRAYSIZE(image), L"%ls\\system32\\run16.exe", argv[1]) < 0 ||
-        swprintf_s(file, ARRAYSIZE(file), L"%ls\\JOURNEY.WRI", argv[1]) < 0 ||
+    if (swprintf_s(file, ARRAYSIZE(file), L"%ls\\JOURNEY.WRI", argv[1]) < 0 ||
         GetFileAttributesW(file) != INVALID_FILE_ATTRIBUTES) return 4;
     for (int round = 0; round < 2; round++) {
         WCHAR command[MAX_PATH * 3 + 48];
         STARTUPINFOW start = {sizeof(start)};
         PROCESS_INFORMATION launch;
         start.lpDesktop = target;
-        if (swprintf_s(command, ARRAYSIZE(command), L"\"%ls\" --id=%lu --wait \"%ls\\WRITE.EXE\"%ls%ls",
-                       image, instance, argv[1], round ? L" " : L"", round ? file : L"") < 0 ||
+        if (swprintf_s(command, ARRAYSIZE(command), L"\"%ls\" --id=%lu --wait \"%ls\"%ls%ls",
+                       image, instance, argv[6], round ? L" " : L"", round ? file : L"") < 0 ||
             !CreateProcessW(image, command, NULL, NULL, FALSE, CREATE_NO_WINDOW,
                             NULL, argv[1], &start, &launch)) return 5;
         CloseHandle(launch.hThread);

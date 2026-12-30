@@ -9,6 +9,8 @@ import { guestMedia, testMedia } from '../../support/test-media.mjs';
 import { setTimeout as delay } from 'node:timers/promises';
 import { fixtureOptions, freshEvidence, hashFile, repo, runOwned } from '../../support/fixture-process.mjs';
 import { privateDesktop } from '../../support/integration-process.mjs';
+import { checkedPath } from '../../support/output-path.mjs';
+import { guestPayload } from '../../support/guest-payload.mjs';
 import { assertWowReplyPayload } from '../../support/wow-reply-payload.mjs';
 import { withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
 import { verifyUserProfile } from '../observation/verify-wow32-client-view-gap.mjs';
@@ -44,7 +46,10 @@ function session(stage, bin) {
         const work = path.join(stage, 'tests', label);
         fs.mkdirSync(work, { recursive: true });
         const file = name => path.join(work, name);
-        for (const [name, src] of Object.entries(files)) copy(src, file(name));
+        // Only peers that the guest opens by fixed name belong in the
+        // working directory. Launch the selected image from its input.
+        const image = files[program] ? guestPayload(work, files[program], program) : program;
+        for (const [name, src] of Object.entries(files)) if (name !== program) copy(src, file(name));
         const report = out(label + '.txt');
         const isolated = label === 'nonblock';
         const trace = isolated ? undefined : out('tasks.trace');
@@ -52,18 +57,19 @@ function session(stage, bin) {
         const options = {
             cwd: work, timeout: 70000,
             env: { ...process.env, MVDM_WOW_WINDOW_TRACE_PATH: trace,
-                PATH: bin + ';' + path.join(process.env.SystemRoot, 'System32') }
+                PATH: [bin, stage, path.join(process.env.SystemRoot, 'System32')].join(';') }
         };
         const started = performance.now();
         let result;
-        const params = args.map(a => a.startsWith('@') ? file(a.slice(1)) : a);
+        const params = args.map(a => a.startsWith('@') ? file(a.slice(1)) :
+            a.startsWith(win16Image('') + path.sep) ? guestPayload(work, a) : a);
         if (isolated) {
             Object.assign(options.env, privateDesktop);
-            result = await runOwned(observer, [launcher, work, report, '--wait', file(program),
+            result = await runOwned(observer, [launcher, work, report, '--wait', image,
                 ...params,
                 '--observation-timeout-ms', '60000', '--observer-own-job'], options);
         } else {
-            result = await runOwned(launcher, ['--wait', file(program), ...params], options);
+            result = await runOwned(launcher, ['--wait', image, ...params], options);
         }
         console.log(label, 'ms', Math.round(performance.now() - started));
         const records = () => fs.existsSync(trace) ? fs.readFileSync(trace).subarray(begin).toString() : '';
@@ -162,8 +168,7 @@ async function exchange(run, bin, label) {
     };
     const cross = label === 'cross', external = ['x86', 'x64'].includes(label);
     if (external) files['MSGPEER.EXE'] = peer(label, 'MSGPEER.EXE');
-    if (cross) files['MSGXHOST.EXE'] = peer('MSGXHOST.EXE');
-    const result = cross ? await run(label, files, 'MSGXHOST.EXE',
+    const result = cross ? await run(label, files, peer('MSGXHOST.EXE'),
         ['@MSGSEND.EXE', '@MSGRECV.EXE', '@MSGXHOST.TXT', path.join(bin, 'ntvdm.exe'), '0'])
         : await run(label, files, 'MSGSEND.EXE');
     if (label === 'nonblock') return;
@@ -249,7 +254,6 @@ async function messages(run, bin, stage, retire) {
 
 async function controls(run, bin) {
     verifyUserProfile(repo, path.join(bin, 'USER.EXE'));
-    assert(!fs.existsSync(path.join(bin, 'NTVDM.REG')));
     for (const name of ['EMBTEST', 'CTLPROBE', 'KERNTEST', 'PALTEST']) {
         const exe = name + '.EXE';
         const { file, trace } = await run(name, { [exe]: win16Image(exe) }, exe);
@@ -351,7 +355,7 @@ async function controls(run, bin) {
 }
 
 const cases = { messages, controls,
-    documents: (_, bin, stage) => documents({stage, bin, observer, out, tool: peer}),
+    documents: (_, bin, stage) => documents({stage, bin, observer, out, tool: peer, profile}),
     idle: (run, bin) => separateIdle(run, bin, peer('wow-idle-workers.exe'), out('tasks.trace'))
 };
 assert(Object.hasOwn(cases, Case));
@@ -361,7 +365,13 @@ if (Case === 'controls') {
     nativePeers.push(path.join(cache, 'fixtures-x86-ole/guest-probes/shell/OLEHOST.DLL'));
     nativePeers.push(peer('CARHOST.DLL'));
 }
+// The XP registry and profile APIs each resolve one file relative to the
+// installation. A single case owns each new file until its workers retire.
+let profile;
 await withPhysicalRuntimeStage(PackageRoot, observer, async (stage, bin, retire) => {
+    if (Case === 'controls') profile = checkedPath(path.join(bin, 'NTVDM.REG'));
+    if (Case === 'documents') profile = checkedPath(path.join(path.dirname(bin), 'PROGMAN.INI'));
+    if (profile) assert(!fs.existsSync(profile), 'Occupied WOW profile ' + profile);
     if (Case === 'controls') assert.equal(hashFile(path.join(bin, 'WOW32.DLL')), hashFile(path.join(provider, 'wow32.dll')));
     try { await cases[Case](session(stage, bin), bin, stage, retire); }
     catch (error) {
@@ -369,3 +379,4 @@ await withPhysicalRuntimeStage(PackageRoot, observer, async (stage, bin, retire)
         throw error;
     }
 }, { retireOwnedUsers: true, serialRetirement: Case === 'messages', nativePeers });
+if (profile) fs.unlinkSync(profile);

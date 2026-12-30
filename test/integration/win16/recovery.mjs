@@ -10,14 +10,14 @@ import { pinTestProcess, stopTestPackageProcess } from '../observation/pinned-te
 
 // Call while the first desktop is still live, before its normal game actions.
 // The disposable instance uses that observer's PID, never the user's instance.
-export async function recoverDesktop({cwd, bin, observer, tool, out, env, session, monitor, survivor, releaseSlot}) {
+export async function recoverDesktop({cwd, bin, observer, tool, out, env, session, monitor, target, survivor, releaseSlot}) {
     const started = performance.now();
     const instance = session.pid;
     assert(instance > 0 && instance !== process.pid);
     const image = name => path.join(bin, name + '.exe');
     const system = name => path.join(process.env.SystemRoot, 'System32', name + '.exe');
     const report = name => out('loss-' + name + '.txt');
-    const mine = ['--wait', path.join(cwd, 'WINMINE.EXE')];
+    const mine = ['--wait', target];
     const controller = new AbortController();
     const launches = [], held = [];
     // Neither inherited kill-on-close containment nor a second instance's
@@ -173,7 +173,7 @@ export async function recoverDesktop({cwd, bin, observer, tool, out, env, sessio
             [image('ntmon'), String(instance), String(live.carrier.pid)], async send => {
                 const loss = performance.now();
                 const service = held.find(pin => pin.pid === live.service.pid);
-                const injected = await stopTestPackageProcess(observer, cwd, 'broker', service);
+                const injected = await stopTestPackageProcess(observer, path.dirname(bin), 'broker', service);
                 assert.equal(injected.exit, 0, injected.stderr);
                 const finish = Promise.all([returned(wow, 6), returned(native, 6), ...held.map(async pin => {
                     const code = await pin.exit();

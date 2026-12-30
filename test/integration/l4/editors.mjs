@@ -32,14 +32,15 @@ function prepare({ c, win, addon, patch, InstallSource }) {
     ]);
 }
 
-// On 3.0 COMMAND opens the document. On 3.1/3.2 the controller types
-// EA A or EB B at the foreground prompt after the VM is ready.
-function prompt(patch, id) {
+// Only the second 3.0 prompt starts directly from /K. Dispatch native
+// EDIT in the foreground after COMMAND and the window are both ready.
+function prompt(patch, id, executable) {
     for (const suffix of ['RDY', 'RUN', 'END', 'ERR']) assert(!fs.existsSync(patch(id + '.' + suffix)));
     const native = id === 'A';
     const startup = native ? ['@C:\\VX.COM', '@if not errorlevel 1 ver >C:\\BOX.TXT'] : [];
     const editor = native ? 'EDIT.EXE' : 'EDIT.COM';
-    const command = patch(editor) + (auto ? ' ' + id + '.TXT' : ' %1.TXT');
+    const direct = auto && !native;
+    const command = executable(editor) + (direct ? ' ' + id + '.TXT' : ' %1.TXT');
     const edit = ['@echo ' + command + '>' + id + '.RUN', '@' + command, '@echo CLOSED>' + id + '.END'];
     const file = 'E' + id + '.BAT';
     // COMMAND 6.22 has no %ERRORLEVEL%. Capture the return before ECHO.
@@ -48,8 +49,9 @@ function prompt(patch, id) {
             const n = i+1;
             return '@if errorlevel '+n+(n===255?'':' if not errorlevel '+(n+1))+' echo '+n+'>>'+id+'.ERR';
         }), ':closed');
-    if (auto) {
-        create(patch(file), [...startup, ...edit, '@exit']);
+    if (auto) edit.push('@exit');
+    if (direct) {
+        create(patch(file), edit);
         return '/K ' + file;
     }
     create(patch(file), edit);

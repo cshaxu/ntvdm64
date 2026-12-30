@@ -11,16 +11,7 @@
 
 static BOOL test_worker_path(const wchar_t *file)
 {
-    wchar_t marker[MAX_PATH];
-    const wchar_t suffix[] = L"\\system32\\ntvdm.exe";
-    DWORD attributes;
-    if (!observer_stage_path(file, suffix)) return FALSE;
-    const size_t stage_length = wcslen(file) - wcslen(suffix);
-    if (stage_length + _countof(L"\\.ntvdm64-test-stage.json") > _countof(marker)) return FALSE;
-    swprintf_s(marker, _countof(marker), L"%.*ls\\.ntvdm64-test-stage.json", (int)stage_length, file);
-    attributes = GetFileAttributesW(marker);
-    return attributes != INVALID_FILE_ATTRIBUTES &&
-        !(attributes & (FILE_ATTRIBUTE_DIRECTORY | FILE_ATTRIBUTE_REPARSE_POINT));
+    return observer_stage_receipt(file, L"\\system32\\ntvdm.exe");
 }
 
 static BOOL test_worker_module(HANDLE process, DWORD pid, const wchar_t *file,

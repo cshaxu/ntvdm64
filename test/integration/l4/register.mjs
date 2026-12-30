@@ -1,3 +1,6 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { testMedia } from '../../support/test-media.mjs';
 import { bootTools } from '../boot-media/register-shared.mjs';
 import { dosJourneys, kernels } from './journeys.mjs';
 import { prepareImage } from './image.mjs';
@@ -18,6 +21,13 @@ export function media(wants) {
 export function register(context) {
     const {setupGate,prepareTask,join,report,wants,node,desktop,release,sourceArgs}=context;
     const {editors,relocate}=bootTools(context,'l4/editors');
+    // Guest C: is private. Expose the host editor once on the redirected
+    // drive. Explicit extensions distinguish EDIT.EXE from EDIT.COM.
+    if (systems.some(({version}) => wants('win' + version + '-vdmboot-windowed-editors'))) {
+        const host = testMedia('DOS');
+        fs.copyFileSync(path.join(process.env.SystemRoot, 'System32', 'edit.exe'),
+            path.join(host, 'EDIT.EXE'), fs.constants.COPYFILE_EXCL);
+    }
     const gate=setupGate;
     const work=[];
     const groups=new Map(['win3-vdmboot-modes','patch-relocation'].filter(wants).map(name=>[name,[]]));

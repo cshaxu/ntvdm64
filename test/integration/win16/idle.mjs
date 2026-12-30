@@ -1,4 +1,5 @@
 import { win16Image } from './images.mjs';
+import { guestPayload } from '../../support/guest-payload.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -44,10 +45,9 @@ export async function sharedIdle({cwd, bin, env, session}) {
     const abort = new AbortController();
     const clients = [];
     function launch(name) {
-        const exe = name + '.EXE';
-        fs.copyFileSync(win16Image(name + '-SHARED.EXE'), file(exe), fs.constants.COPYFILE_EXCL);
         const client = { done: false };
-        client.end = runOwned(path.join(bin, 'run16.exe'), ['--wait', file(exe)], {
+        const exe = guestPayload(dir, win16Image(name + '-SHARED.EXE'), name + '.EXE');
+        client.end = runOwned(path.join(bin, 'run16.exe'), ['--wait', exe], {
             cwd: dir, env, timeout: 30000, signal: abort.signal
         }).then(r => r.exit, e => e).finally(() => { client.done = true; });
         clients.push(client);
@@ -84,10 +84,8 @@ export async function sharedIdle({cwd, bin, env, session}) {
 // A startup receipt is not worker exit. The native witness holds both
 // process handles, checks each image and samples the trace at first exit.
 export async function separateIdle(run, bin, host, trace) {
-    const files = {'IDLEHOST.EXE': host};
-    for (const name of names) files[name + '.EXE'] = win16Image(name + '.EXE');
-    const {file} = await run('separate', files, 'IDLEHOST.EXE',
-        ['@IDLPROBE.EXE', '@IDLPEER.EXE', '@native.txt', trace, path.join(bin, 'ntvdm.exe')]);
+    const {file} = await run('separate', {}, host,
+        [...names.map(name => win16Image(name + '.EXE')), '@native.txt', trace, path.join(bin, 'ntvdm.exe')]);
     const tasks = names.map((name, i) => checkpoint(file(name + '.BIN'), i ? 12 : 2, 16).task);
     const log = fs.readFileSync(file('native.txt'), 'utf8');
     assert.match(log, /^PASS both startup-only launchers returned with workers alive\r?$/m);

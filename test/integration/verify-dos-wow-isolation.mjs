@@ -6,16 +6,16 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { fixtureOptions, freshEvidence, hashFile, runOwned } from '../support/fixture-process.mjs';
 import { copyTestMedia } from '../support/test-media.mjs';
-import { pinTestProcess, processRowsForImage, stopTestPackageProcess } from './observation/pinned-test-process.mjs';
-import { packageBinaryRoot, requirePrivateDesktop, runtimePackageUsers, verifiedPackageManifest,
+import { pinTestProcess, stopTestPackageProcess } from './observation/pinned-test-process.mjs';
+import { packageBinaryRoot, requirePrivateDesktop, runtimePackageUsers,
     withPhysicalRuntimeStage } from './observation/runtime-package.mjs';
 import { withTestInputEvent } from './observation/test-input-event.mjs';
 
 const minesWindow = /^window=\S+ class=Minesweeper visible=1 text=Minesweeper\r?$|^window-utf16=\S+ visible=1 class=(626B96F7|00C900A800C000D7|004D0069006E00650073007700650065007000650072) text=\1\r?$/m;
 
 export async function verifyDosWowIsolation({ stage, binary, observer, reader, evidence, prefix }, whileRunning) {
-    const networkProfile = /^network\.drv\s*=\s*wfwnet\.drv\s*$/im.test(fs.readFileSync(path.join(stage, 'system.ini'), 'latin1'));
-    verifiedPackageManifest(stage);
+    const runtime = path.dirname(binary);
+    const networkProfile = /^network\.drv\s*=\s*wfwnet\.drv\s*$/im.test(fs.readFileSync(path.join(runtime, 'system.ini'), 'latin1'));
     copyTestMedia('WIN31', stage, ['WINMINE.EXE']);
     const workerImage = path.join(binary, 'ntvdm.exe');
     const frontendImage = path.join(binary, 'ntcon.exe');
@@ -38,8 +38,9 @@ export async function verifyDosWowIsolation({ stage, binary, observer, reader, e
             env: { ...env, MVDM_OBSERVER_AFTER_FIRST_LINE_EVENT: gate.name }, onSpawn: pid => { observerPid = pid; }
         }).then(receipt => ({ receipt }), error => ({ error })).finally(() => { finished = true; });
 
-        const workerPids = () => runtimePackageUsers(observer, stage).split(/\r?\n/).map(line => line.split('\t'))
-            .filter(([, image]) => image?.toLowerCase() === workerImage.toLowerCase()).map(([pid]) => Number(pid));
+        const pids = target => runtimePackageUsers(observer, runtime).split(/\r?\n/).map(line => line.split('\t'))
+            .filter(([, image]) => image?.toLowerCase() === target.toLowerCase()).map(([pid]) => Number(pid));
+        const workerPids = () => pids(workerImage);
         async function pin(pid, image) {
             const held = await pinTestProcess(observer, pid, image);
             pins.push(held);
@@ -78,10 +79,10 @@ export async function verifyDosWowIsolation({ stage, binary, observer, reader, e
             }
             assert(wow, 'No actual WinMine window or expected NETWORK.DRV dialog');
             const others = workerPids().filter(pid => pid !== wow.pid);
-            const fronts = processRowsForImage(frontendImage, '--session');
+            const fronts = pids(frontendImage);
             assert(others.length === 1 && fronts.length === 1, 'Expected independent DOS worker and character frontend');
             const dos = await pin(others[0], workerImage);
-            const frontend = await pin(fronts[0].pid, frontendImage);
+            const frontend = await pin(fronts[0], frontendImage);
 
             if (whileRunning) {
                 await whileRunning({ dos, wow, frontend, workerPids });
@@ -90,7 +91,7 @@ export async function verifyDosWowIsolation({ stage, binary, observer, reader, e
                 assert.equal(snapshot(wow.pid), signature, 'WOW window changed during concurrent launch');
             }
 
-            const stopped = await stopTestPackageProcess(observer, stage, 'worker', wow);
+            const stopped = await stopTestPackageProcess(observer, runtime, 'worker', wow);
             assert.equal(stopped.exit, 0, 'Identified test WOW worker did not stop ' + stopped.stderr);
             assert.equal(await wow.exit(), 1223);
             assert(dos.alive() && frontend.alive() && workerPids().includes(dos.pid), 'WOW failure ended DOS or its frontend');

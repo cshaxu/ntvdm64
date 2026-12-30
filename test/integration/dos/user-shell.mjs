@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { copyTestMedia } from '../../support/test-media.mjs';
+import { testMedia } from '../../support/test-media.mjs';
+import { guestPayload } from '../../support/guest-payload.mjs';
 import { setTimeout as delay } from 'node:timers/promises';
 import { pinTestProcess } from '../observation/pinned-test-process.mjs';
 import { withTestEventGroup } from '../observation/test-input-event.mjs';
@@ -59,24 +60,30 @@ async function runRecovery(root, bin, observer, out) {
 }
 
 if (import.meta.main) {
-    const { PackageRoot, Observer, OutputRoot, Surface } = fixtureOptions(['PackageRoot', 'Observer', 'OutputRoot', 'Surface']);
-    assert(['window', 'console'].includes(Surface));
+    const { PackageRoot, Observer, OutputRoot, Surface, Monitor } =
+        fixtureOptions(['PackageRoot', 'Observer', 'OutputRoot', 'Surface'], ['Monitor']);
+    assert(['window', 'console', 'native'].includes(Surface));
+    assert.equal(Surface === 'native', Boolean(Monitor));
     fs.mkdirSync(OutputRoot);
     await withPhysicalRuntimeStage(PackageRoot, Observer,
-        async (root, bin) => {
+        async (root, bin, retire) => {
+            if (Monitor) return runNative(root, bin, Observer, OutputRoot, retire, Monitor);
             await runShellSession(root, bin, Observer, OutputRoot, Surface);
             if (Surface === 'console') await runRecovery(root, bin, Observer, OutputRoot);
         },
-        { retireOwnedUsers: true });
+        { retireOwnedUsers: true, serialRetirement: Boolean(Monitor) });
 }
 
 async function runShellSession(root, bin, observer, out, surface) {
-    copyTestMedia('DOS', root, ['EDIT.COM', 'EDIT.HLP', 'QBASIC.EXE', 'QBASIC.HLP']);
     const banner = verifiedGuestCommandBanner(path.join(bin, 'COMMAND.COM'));
     const launcher = path.join(bin, 'run16.exe');
-    for (const file of surface === 'window' ? ['MATCH.COM', 'PAGES.COM'] : ['WKSTA.COM'])
-        fs.copyFileSync(path.join(repo, 'assets/test/dos', file), path.join(root, file));
     const env = shellEnvironment(bin);
+    const payload = new Set([testMedia('DOS')]);
+    for (const name of surface === 'window' ? ['MATCH.COM', 'PAGES.COM', 'DBCS.COM'] : ['WKSTA.COM'])
+        payload.add(path.dirname(guestPayload(root, path.join(repo, 'assets/test/dos', name))));
+    if (surface === 'window') payload.add(path.dirname(guestPayload(root, path.join(repo, 'assets/release/NLSSET.COM'))));
+    payload.delete(root);
+    env.PATH = [...payload, env.PATH].join(';');
     env.PROJECT = 'DOSWORK';
     // The same report task has a match on Console and an empty selection on Window.
     // Exercise a binary stream containing EOF and NUL across a 64 KiB boundary.
@@ -191,12 +198,12 @@ async function runShellSession(root, bin, observer, out, surface) {
         fs.copyFileSync(path.join(repo, 'assets/test/dos/EXIT37.COM'), path.join(search, 'pick.com'));
         fs.copyFileSync(path.join(bin, 'MEM.EXE'), path.join(search, 'pick.exe'));
         script(root, 'lookup/pick.bat', ['echo batch>>picked.txt']);
-        const extender = process.env.NTVDM_DOS4GW_ROOT || 'O:/assets/nesticle';
-        for (const image of ['DOS4GW.EXE', 'NESTICLE.EXE'])
-            fs.copyFileSync(path.join(extender, image), path.join(root, image));
+        const extender = path.resolve(process.env.NTVDM_DOS4GW_ROOT || 'O:/assets/nesticle');
+        const dos4gw = guestPayload(root, path.join(extender, 'DOS4GW.EXE'));
+        const app = guestPayload(root, path.join(extender, 'NESTICLE.EXE'));
         script(root, 'files.bat', [
             'wksta.com >network.txt', 'if errorlevel 1 goto end',
-            'dos4gw.exe NESTICLE.EXE -h >options.txt',
+            dos4gw + ' ' + app + ' -h >options.txt',
             'md work', 'cd work', 'copy /b ..\\input.dat raw.dat >nul',
             'dir /b *.dat >..\\first.lst', 'ren raw.dat final.dat',
             'dir /b *.dat >..\\last.lst', 'copy /b final.dat ..\\copy.dat >nul',
@@ -227,8 +234,6 @@ async function runShellSession(root, bin, observer, out, surface) {
     fs.copyFileSync(path.join(bin, 'AUTOEXEC.NT'), startup);
     fs.appendFileSync(startup, '\r\n%SystemRoot%\\system32\\kb16.com US,437,%SystemRoot%\\system32\\keyboard.sys\r\n' +
         '%SystemRoot%\\system32\\nlsfunc.exe %SystemRoot%\\system32\\country.sys\r\n');
-    fs.copyFileSync(path.join(repo, 'assets/release/NLSSET.COM'), path.join(root, 'NLSSET.COM'));
-    fs.copyFileSync(path.join(repo, 'assets/test/dos/DBCS.COM'), path.join(root, 'DBCS.COM'));
     const guestName = '\xd6\xd0\xce\xc4.dat'; // 中文.dat in CP936
     script(root, 'locale.bat', [
         'share.exe', 'if errorlevel 1 goto end', 'echo share>locale.ok',
@@ -319,7 +324,7 @@ async function observeCmd(cwd, bin, observer, out, monitor, run, wide) {
     });
 }
 
-export async function runNative(root, bin, observer, out, retire, monitor) {
+async function runNative(root, bin, observer, out, retire, monitor) {
     const launcher = path.join(bin, 'run16.exe');
     const env = shellEnvironment(bin);
     const banner = verifiedGuestCommandBanner(path.join(bin, 'COMMAND.COM'));

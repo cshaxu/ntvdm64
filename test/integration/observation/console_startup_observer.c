@@ -2375,6 +2375,8 @@ done:
     return ok;
 }
 
+static BOOL verify_case_jobs(void);
+
 /* Capability checks are test prerequisites, not product acceptance. Never
  * switch desktops, move the pointer, clear the Clipboard or play audio here. */
 static int observe_environment(const char *flags_text, const char *path)
@@ -2399,6 +2401,11 @@ static int observe_environment(const char *flags_text, const char *path)
         fprintf(report, "private-desktop=%d error=%lu\n", desktop != NULL,
                 desktop ? 0 : GetLastError());
         if (desktop) CloseDesktop(desktop); else missing |= 1;
+        if (desktop && !verify_case_jobs()) {
+            fputs("Case ownership or sibling isolation failed\n", stderr);
+            fclose(report);
+            return 1;
+        }
     }
     if (flags & 2) {
         POINT point;
@@ -2446,19 +2453,79 @@ static int observe_environment(const char *flags_text, const char *path)
     return missing ? 42 : 0;
 }
 
-static BOOL owned_test_stage(const WCHAR *directory)
+static BOOL is_session_child(DWORD pid, DWORD parent);
+
+static HANDLE new_case_job(void)
 {
-    WCHAR marker[MAX_PATH];
-    DWORD attributes;
-    if (!observer_stage_path(directory, L"") ||
-        wcslen(directory) + ARRAYSIZE(L"\\.ntvdm64-test-stage.json") > ARRAYSIZE(marker)) return FALSE;
-    attributes = GetFileAttributesW(directory);
-    if (attributes == INVALID_FILE_ATTRIBUTES || !(attributes & FILE_ATTRIBUTE_DIRECTORY) ||
-            (attributes & FILE_ATTRIBUTE_REPARSE_POINT) ||
-            swprintf_s(marker, ARRAYSIZE(marker), L"%ls\\.ntvdm64-test-stage.json", directory) < 0) return FALSE;
-    attributes = GetFileAttributesW(marker);
-    return attributes != INVALID_FILE_ATTRIBUTES &&
-        !(attributes & (FILE_ATTRIBUTE_DIRECTORY | FILE_ATTRIBUTE_REPARSE_POINT));
+    JOBOBJECT_EXTENDED_LIMIT_INFORMATION limits = {0};
+    HANDLE job = CreateJobObjectW(NULL, NULL);
+    limits.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
+    if (job && !SetInformationJobObject(job, JobObjectExtendedLimitInformation, &limits, sizeof(limits))) {
+        CloseHandle(job);
+        return NULL;
+    }
+    return job;
+}
+
+/* A case owns the descendants launched after admission. The only persistent
+ * handle belongs to the Node runner, including on an unhandled failure. */
+static int claim_test_job(const char *parent)
+{
+    char *end;
+    DWORD pid = strtoul(parent, &end, 10);
+    HANDLE owner, job, remote;
+    WCHAR path[MAX_PATH];
+    DWORD length = ARRAYSIZE(path);
+    int status = 1;
+    if (!pid || *end || !private_desktop(GetThreadDesktop(GetCurrentThreadId()))) return 64;
+    owner = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION | PROCESS_SET_QUOTA |
+        PROCESS_TERMINATE | PROCESS_DUP_HANDLE, FALSE, pid);
+    if (!owner) return 1;
+    job = new_case_job();
+    if (job && is_session_child(GetCurrentProcessId(), pid) &&
+        QueryFullProcessImageNameW(owner, 0, path, &length) && length >= 9 &&
+        !_wcsicmp(path + length - 9, L"\\node.exe") &&
+        DuplicateHandle(GetCurrentProcess(), job, owner, &remote, JOB_OBJECT_QUERY, FALSE, 0)) {
+        if (AssignProcessToJobObject(job, owner)) {
+            printf("%llu\n", (unsigned long long)(ULONG_PTR)remote);
+            status = 0;
+        } else {
+            DuplicateHandle(owner, remote, NULL, NULL, 0, FALSE, DUPLICATE_CLOSE_SOURCE);
+        }
+    }
+    if (job) CloseHandle(job);
+    CloseHandle(owner);
+    return status;
+}
+
+static BOOL job_member(HANDLE job, HANDLE process)
+{
+    BOOL member = FALSE;
+    return IsProcessInJob(process, job, &member) && member;
+}
+
+/* Borrow query access for this snapshot only. A stale PID or handle must
+ * fail closed, never silently broaden a query to sibling instances. */
+static BOOL test_job(HANDLE *job)
+{
+    char value[64], *end;
+    DWORD size = GetEnvironmentVariableA("NTVDM_TEST_JOB", value, sizeof(value));
+    *job = NULL;
+    if (!size) return GetLastError() == ERROR_ENVVAR_NOT_FOUND;
+    if (size >= sizeof(value)) return FALSE;
+    DWORD pid = strtoul(value, &end, 10);
+    if (!pid || *end != ':') return FALSE;
+    HANDLE key = (HANDLE)(ULONG_PTR)strtoull(end + 1, &end, 10);
+    if (!key || *end) return FALSE;
+    HANDLE owner = OpenProcess(PROCESS_DUP_HANDLE | PROCESS_QUERY_LIMITED_INFORMATION, FALSE, pid);
+    if (!owner) return FALSE;
+    BOOL ok = DuplicateHandle(owner, key, GetCurrentProcess(), job, JOB_OBJECT_QUERY, FALSE, 0);
+    if (ok && (!job_member(*job, owner) || !job_member(*job, GetCurrentProcess()))) {
+        CloseHandle(*job);
+        ok = FALSE;
+    }
+    CloseHandle(owner);
+    return ok;
 }
 
 /* Test-only broker discovery. Unknown paths remain conflicts for the caller. */
@@ -2496,90 +2563,204 @@ static int report_test_children(DWORD parent, HANDLE list, unsigned depth, const
     return 0;
 }
 
-static int observe_package_processes(const char *root, enum package_query query)
+static void report_package_user(DWORD pid, const WCHAR *image)
 {
-    BOOL retire = query == RETIRE_USERS || query == RETIRE_BATCH;
-    BOOL found = FALSE;
-    PROCESSENTRY32W entry;
-    HANDLE list = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
-    DWORD error;
-    WCHAR directory[MAX_PATH];
-    size_t root_length = 0;
-    BOOL failure = FALSE;
-    if (list == INVALID_HANDLE_VALUE) return 1;
-    if (root) {
-        if (!MultiByteToWideChar(CP_ACP, MB_ERR_INVALID_CHARS, root, -1, directory, ARRAYSIZE(directory))) {
-            CloseHandle(list);
-            return 1;
-        }
-        root_length = wcslen(directory);
-    }
-    if (retire && (!root || !owned_test_stage(directory))) {
-        CloseHandle(list);
-        return 1;
-    }
-    ZeroMemory(&entry, sizeof(entry));
-    entry.dwSize = sizeof(entry);
-    if (!Process32FirstW(list, &entry)) {
-        CloseHandle(list);
+    char utf8[32768 * 4];
+    if (!WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS, image, -1, utf8, sizeof(utf8), NULL, NULL))
+        utf8[0] = 0;
+    printf("%lu\t%s\n", pid, utf8);
+}
+
+/* Only a read-only inventory of a quiescent package needs a machine-wide
+ * snapshot. Instance queries use the kernel's actual nested membership. */
+static int inventory_users(const WCHAR *directory)
+{
+    PROCESSENTRY32W row = {sizeof(row)};
+    HANDLE snapshot = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
+    size_t n = directory ? wcslen(directory) : 0;
+    if (snapshot == INVALID_HANDLE_VALUE) return 1;
+    if (!Process32FirstW(snapshot, &row)) {
+        CloseHandle(snapshot);
         return 1;
     }
     do {
-        HANDLE process;
+        if (!directory && _wcsicmp(row.szExeFile, L"ntsrv.exe")) continue;
+        HANDLE process = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, row.th32ProcessID);
         WCHAR image[32768];
-        char utf8[sizeof(image) * 2];
         DWORD size = ARRAYSIZE(image);
-        if ((query == LIST_FRONTENDS || query == FIRST_FRONTEND) && _wcsicmp(entry.szExeFile, L"ntcon.exe")) continue;
-        if (query == FIND_WORKERS && _wcsicmp(entry.szExeFile, L"ntvdm.exe")) continue;
-        if (!root && _wcsicmp(entry.szExeFile, L"ntsrv.exe")) continue;
-        if (retire && _wcsicmp(entry.szExeFile, L"ntsrv.exe") &&
-                _wcsicmp(entry.szExeFile, L"ntvdm.exe") && _wcsicmp(entry.szExeFile, L"ntcon.exe") &&
-                _wcsicmp(entry.szExeFile, L"run16.exe") && _wcsicmp(entry.szExeFile, L"ntvwm.exe")) continue;
-        process = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION | SYNCHRONIZE |
-                (retire ? PROCESS_TERMINATE : 0), FALSE, entry.th32ProcessID);
+        if (process && QueryFullProcessImageNameW(process, 0, image, &size)) {
+            if (!directory || (!_wcsnicmp(image, directory, n) && image[n] == L'\\'))
+                report_package_user(row.th32ProcessID, image);
+        } else if (!directory && GetLastError() != ERROR_INVALID_PARAMETER) printf("%lu\t\n", row.th32ProcessID);
+        if (process) CloseHandle(process);
+    } while (Process32NextW(snapshot, &row));
+    DWORD error = GetLastError();
+    CloseHandle(snapshot);
+    return error != ERROR_NO_MORE_FILES || ferror(stdout);
+}
+
+static JOBOBJECT_BASIC_PROCESS_ID_LIST *job_members(HANDLE job)
+{
+    for (DWORD size = 512; size; size *= 2) {
+        JOBOBJECT_BASIC_PROCESS_ID_LIST *ids = malloc(size);
+        if (!ids) break;
+        if (QueryInformationJobObject(job, JobObjectBasicProcessIdList, ids, size, NULL)) return ids;
+        DWORD error = GetLastError();
+        free(ids);
+        if (error != ERROR_MORE_DATA) break;
+    }
+    return NULL;
+}
+
+/* Same image, different owners. Neither suspended witness runs user code.
+ * Dropping A's last handle models a failed runner without touching B. */
+static BOOL verify_case_jobs(void)
+{
+    WCHAR image[MAX_PATH];
+    STARTUPINFOW start = {sizeof(start)};
+    PROCESS_INFORMATION children[2] = {0};
+    HANDLE jobs[2] = {0};
+    BOOL ok = FALSE;
+    DWORD length = GetModuleFileNameW(NULL, image, ARRAYSIZE(image));
+    if (!length || length >= ARRAYSIZE(image) || !private_desktop(GetThreadDesktop(GetCurrentThreadId()))) return FALSE;
+    for (int i = 0; i < 2; i++) {
+        jobs[i] = new_case_job();
+        if (!jobs[i] || !CreateProcessW(image, NULL, NULL, NULL, FALSE,
+                CREATE_NO_WINDOW | CREATE_SUSPENDED, NULL, NULL, &start, &children[i])) goto done;
+        if (!AssignProcessToJobObject(jobs[i], children[i].hProcess)) {
+            TerminateProcess(children[i].hProcess, ERROR_CANCELLED);
+            goto done;
+        }
+    }
+    for (int i = 0; i < 2; i++) {
+        JOBOBJECT_BASIC_PROCESS_ID_LIST *ids = job_members(jobs[i]);
+        BOOL unique = ids && ids->NumberOfProcessIdsInList == 1 && ids->ProcessIdList[0] == children[i].dwProcessId;
+        free(ids);
+        if (!unique || !job_member(jobs[i], children[i].hProcess) || job_member(jobs[i], children[1-i].hProcess)) goto done;
+    }
+    CloseHandle(jobs[0]);
+    jobs[0] = NULL;
+    ok = WaitForSingleObject(children[0].hProcess, 5000) == WAIT_OBJECT_0 &&
+        WaitForSingleObject(children[1].hProcess, 0) == WAIT_TIMEOUT;
+done:
+    for (int i = 0; i < 2; i++) {
+        if (jobs[i]) CloseHandle(jobs[i]);
+        if (children[i].hProcess) {
+            if (WaitForSingleObject(children[i].hProcess, 5000) != WAIT_OBJECT_0) ok = FALSE;
+            CloseHandle(children[i].hProcess);
+            CloseHandle(children[i].hThread);
+        }
+    }
+    return ok;
+}
+
+/* An enumerated PID may have exited before OpenProcess. Only a fresh
+ * kernel membership list can distinguish that race from an access error. */
+static BOOL job_pid_gone(HANDLE job, DWORD pid)
+{
+    JOBOBJECT_BASIC_PROCESS_ID_LIST *ids = job_members(job);
+    if (!ids) return FALSE;
+    DWORD i;
+    for (i = 0; i < ids->NumberOfProcessIdsInList && ids->ProcessIdList[i] != pid; i++) {}
+    BOOL gone = i == ids->NumberOfProcessIdsInList;
+    free(ids);
+    return gone;
+}
+
+static int observe_package_processes(const char *root, enum package_query query)
+{
+    WCHAR directory[MAX_PATH];
+    HANDLE job;
+    BOOL retire = query == RETIRE_USERS || query == RETIRE_BATCH;
+    BOOL found = FALSE, failure = FALSE;
+    DWORD frontend = 0;
+    if (root && !MultiByteToWideChar(CP_ACP, MB_ERR_INVALID_CHARS, root, -1, directory, ARRAYSIZE(directory))) return 1;
+    if (!root) return query == LIST_USERS ? inventory_users(NULL) : 1;
+    if (retire && !observer_stage_receipt(directory, L"")) {
+        fprintf(stderr, "Invalid product receipt %s (error %lu)\n", root, GetLastError());
+        return 1;
+    }
+    if (!test_job(&job)) {
+        fprintf(stderr, "Invalid case job (query %d error %lu)\n", query, GetLastError());
+        return 1;
+    }
+    if (!job) return query == LIST_USERS ? inventory_users(directory) : 1;
+    JOBOBJECT_BASIC_PROCESS_ID_LIST *ids = job_members(job);
+    size_t n = wcslen(directory);
+    if (!ids) {
+        fprintf(stderr, "Cannot enumerate job members (error %lu)\n", GetLastError());
+        CloseHandle(job);
+        return 1;
+    }
+    DWORD pinned = 0;
+    for (DWORD i = 0; i < ids->NumberOfProcessIdsInList; i++) {
+        DWORD pid = (DWORD)ids->ProcessIdList[i];
+        HANDLE process = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION | SYNCHRONIZE |
+            (retire ? PROCESS_TERMINATE : 0), FALSE, pid);
         if (!process) {
-            if (!root && GetLastError() != ERROR_INVALID_PARAMETER) printf("%lu\t\n", entry.th32ProcessID);
+            DWORD error = GetLastError();
+            if (!job_pid_gone(job, pid)) {
+                fprintf(stderr, "Cannot open job member %lu (query %d error %lu)\n", pid, query, error);
+                failure = TRUE;
+            }
             continue;
         }
-        if (WaitForSingleObject(process, 0) != WAIT_OBJECT_0) {
-            utf8[0] = 0;
-            if (QueryFullProcessImageNameW(process, 0, image, &size) &&
-                (!root || (!_wcsnicmp(image, directory, root_length) && image[root_length] == L'\\'))) {
-                if (!WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS, image, -1, utf8, sizeof(utf8), NULL, NULL))
-                    utf8[0] = 0;
-                if (query == FIND_WORKERS && _wcsicmp(image + root_length, L"\\ntvdm.exe")) {
-                    CloseHandle(process);
-                    continue;
+        WCHAR image[32768];
+        DWORD size = ARRAYSIZE(image);
+        if (WaitForSingleObject(process, 0) == WAIT_TIMEOUT && job_member(job, process)) {
+            if (!QueryFullProcessImageNameW(process, 0, image, &size)) {
+                DWORD error = GetLastError();
+                // An exiting image can disappear before the process object
+                // signals. Only the pinned handle can prove that it exited.
+                if (WaitForSingleObject(process, 5000) != WAIT_OBJECT_0) {
+                    fprintf(stderr, "Cannot identify job member %lu (query %d error %lu)\n", pid, query, error);
+                    failure = TRUE;
                 }
-                if (query == FIRST_FRONTEND) {
-                    printf("%lu\n", entry.th32ProcessID);
-                    CloseHandle(process);
-                    CloseHandle(list);
-                    return ferror(stdout) ? 1 : 0;
-                }
-                found = TRUE;
-                if (query == REQUIRE_EMPTY) failure = TRUE;
-                if (retire) {
-                    const WCHAR *name = image + root_length + 1;
-                    if (!_wcsnicmp(name, L"system32\\", 9)) name += 9;
-                    if (_wcsicmp(name, entry.szExeFile)) failure = TRUE;
-                    else {
-                        /* A peer may already be exiting after broker shutdown. Confirm the actual exit. */
-                        (void)TerminateProcess(process, ERROR_CANCELLED);
-                        if (WaitForSingleObject(process, 5000) != WAIT_OBJECT_0) failure = TRUE;
+            } else if (!_wcsnicmp(image, directory, n) && image[n] == L'\\') {
+                const WCHAR *file = image + n + 1;
+                const WCHAR *name = !_wcsnicmp(file, L"system32\\", 9) ? file + 9 : file;
+                if (query == FIRST_FRONTEND || query == LIST_FRONTENDS) {
+                    if (_wcsicmp(name, L"ntcon.exe")) goto next;
+                    if (frontend && query == FIRST_FRONTEND) {
+                        fprintf(stderr, "Ambiguous case frontends %lu and %lu\n", frontend, pid);
+                        failure = TRUE;
                     }
+                    frontend = pid;
                 }
-                if (query != RETIRE_BATCH && query != CHECK_BUSY) printf("%lu\t%s\n", entry.th32ProcessID, utf8);
-            } else if (!root) printf("%lu\t\n", entry.th32ProcessID);
+                if (query == FIND_WORKERS && _wcsicmp(file, L"ntvdm.exe")) goto next;
+                found = TRUE;
+                if (query == REQUIRE_EMPTY) {
+                    fprintf(stderr, "Leaked job member %lu %ls\n", pid, image);
+                    failure = TRUE;
+                }
+                if (retire && (!_wcsicmp(name, L"ntsrv.exe") || !_wcsicmp(name, L"ntvdm.exe") ||
+                    !_wcsicmp(name, L"ntcon.exe") || !_wcsicmp(name, L"run16.exe") || !_wcsicmp(name, L"ntvwm.exe"))) {
+                    /* The broker may tear down the entire tree on exit.
+                     * Pin all matching handles before stopping any member. */
+                    ids->ProcessIdList[pinned++] = (ULONG_PTR)process;
+                    process = NULL;
+                }
+                if (query != RETIRE_BATCH && query != CHECK_BUSY && query != FIRST_FRONTEND)
+                    report_package_user(pid, image);
+            }
+        }
+next:
+        if (process) CloseHandle(process);
+    }
+    for (DWORD i = 0; i < pinned; i++) {
+        HANDLE process = (HANDLE)ids->ProcessIdList[i];
+        DWORD error = TerminateProcess(process, ERROR_CANCELLED) ? 0 : GetLastError();
+        if (WaitForSingleObject(process, 5000) != WAIT_OBJECT_0) {
+            fprintf(stderr, "Job member %lu did not exit (error %lu)\n", GetProcessId(process), error);
+            failure = TRUE;
         }
         CloseHandle(process);
-    } while (Process32NextW(list, &entry));
-    error = GetLastError();
-    CloseHandle(list);
-    if (error != ERROR_NO_MORE_FILES || failure || ferror(stdout)) return 1;
-    if (query == FIRST_FRONTEND) puts("0");
-    if (query == CHECK_BUSY && found) return 2;
-    return query == FIND_WORKERS && !found ? 2 : 0;
+    }
+    free(ids);
+    CloseHandle(job);
+    if (failure || ferror(stdout)) return 1;
+    if (query == FIRST_FRONTEND) printf("%lu\n", frontend);
+    return (query == CHECK_BUSY && found) || (query == FIND_WORKERS && !found) ? 2 : 0;
 }
 
 static int observe_worker_module(const char *pid_text, const char *worker, const char *module_path)
@@ -2617,19 +2798,21 @@ static int observe_worker_module(const char *pid_text, const char *worker, const
  * is admitted only as the direct child of the verified staged worker. */
 static HANDLE open_session_process(DWORD pid, const WCHAR *expected)
 {
+    HANDLE job;
+    if (!test_job(&job) || !job) return NULL;
     HANDLE process = OpenProcess(SYNCHRONIZE | PROCESS_QUERY_LIMITED_INFORMATION |
         PROCESS_TERMINATE, FALSE, pid);
     WCHAR image[MAX_PATH];
     DWORD length = ARRAYSIZE(image);
-    if (process && (!QueryFullProcessImageNameW(process, 0, image, &length) ||
+    if (process && (!job_member(job, process) || !QueryFullProcessImageNameW(process, 0, image, &length) ||
             _wcsicmp(image, expected) || WaitForSingleObject(process, 0) != WAIT_TIMEOUT)) {
         CloseHandle(process);
         process = NULL;
     }
+    CloseHandle(job);
     return process;
 }
 
-static BOOL is_session_child(DWORD pid, DWORD parent);
 
 static int stop_exact_package_process(const char *root, const char *role, const char *pid_text,
     const char *creation, const char *owner_text)
@@ -2659,7 +2842,7 @@ static int stop_exact_package_process(const char *root, const char *role, const 
             !(pid = strtoul(pid_text, NULL, 10)) || pid == ULONG_MAX ||
             strlen(creation) != 16 || strspn(creation, "0123456789abcdefABCDEF") != 16 ||
             !MultiByteToWideChar(CP_ACP, MB_ERR_INVALID_CHARS, root, -1, directory, ARRAYSIZE(directory)) ||
-            !owned_test_stage(directory)) return 64;
+            !observer_stage_receipt(directory, L"")) return 64;
     if (chain_cmd) {
         if (!owner_text[0] || strspn(owner_text, "0123456789") != strlen(owner_text) ||
                 !(owner_pid = strtoul(owner_text, NULL, 10)) || owner_pid == ULONG_MAX ||
@@ -2734,7 +2917,7 @@ static int hold_test_session(const char *root, DWORD worker_pid, DWORD target_pi
     int result = 1;
     if (!worker_pid || !target_pid ||
         !MultiByteToWideChar(CP_ACP, MB_ERR_INVALID_CHARS, root, -1, directory, ARRAYSIZE(directory)) ||
-        !owned_test_stage(directory)) return 64;
+        !observer_stage_receipt(directory, L"")) return 64;
     if (snprintf(ready, sizeof(ready), "%s.ready", report) >= sizeof(ready) ||
         snprintf(inject, sizeof(inject), "%s.inject", report) >= sizeof(inject) ||
         snprintf(injected, sizeof(injected), "%s.injected", report) >= sizeof(injected) ||
@@ -3269,7 +3452,8 @@ int main(int argc, char **argv)
     DWORD post_exit_observation_ms = 0;
     unsigned long parsed_timeout_ms;
     char *timeout_parse_end;
-    char command_line[MAX_PATH * 2];
+    /* The staged helper and its arguments may each carry an absolute path. */
+    char command_line[MAX_PATH * 8];
     char exception_report_path[MAX_PATH];
     char previous_exception_report_path[MAX_PATH];
     char main_return_report_path[MAX_PATH];
@@ -3292,6 +3476,8 @@ int main(int argc, char **argv)
     BOOL dedicated_console = FALSE;
     char launch_desktop[MAX_PATH];
 
+    if (argc == 3 && !strcmp(argv[1], "--claim-test-job"))
+        return claim_test_job(argv[2]);
     if (argc == 4 && !strcmp(argv[1], "--test-children")) {
         DWORD root = strtoul(argv[2], NULL, 10);
         ULONGLONG deadline = GetTickCount64() + 10000;

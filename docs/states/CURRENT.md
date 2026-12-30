@@ -8,11 +8,11 @@
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T519 S17 P31–P34, Ordinary |
+| Identifier Mode | Numeric T519 S17 P31–P35, Ordinary |
 | Candidate Proposal | [Suites](../proposals/proposal-integration-suites-001.md) |
 | Original Owner Request | [L4](../etc/evidence/t519-s17.md) |
 | Admission And Approval | Owner required temporary backup and a new L4 from an empty directory. |
-| Objective | Warm pure L4 ≤30 s. Derive complete limits from shared overhead. Measure cold separately including original installations. P23–P30 cover input ownership, toolchains, media, build graph, standalone package, failures, permanent checks and empty-root L0–L4. P31 covers archive separation, shared extraction and cold/hot prefix verification. P32 removes fixed payload compilation from all normal test graphs. P33 separates build inputs from execution. P34 audits writes during execution and removes duplicate reports. |
+| Objective | Warm pure L4 ≤30 s. Derive complete limits from shared overhead. Measure cold separately including original installations. P23–P30 cover input ownership, toolchains, media, build graph, standalone package, failures, permanent checks and empty-root L0–L4. P31 covers archive separation, shared extraction and cold/hot prefix verification. P32 removes fixed payload compilation from all normal test graphs. P33 separates build inputs from execution. P34 audits writes during execution and removes duplicate reports. P35 leases one short winnt package per verification batch, separates writable case data and requires process ownership for retirement. |
 | Non-goals | No host, DOS, driver or original setup changes. No increased concurrency. |
 | Reference Baseline | [S14](../etc/evidence/t519-s14.md) and [S16](../etc/evidence/t519-s16.md). |
 | Files And ABI Surface | L0–L4 registration, release staging, fixture graphs, media tools, tests, payloads, timing policy and evidence. No product ABI change. |

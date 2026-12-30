@@ -1,6 +1,6 @@
 import { checkedPath, workRoot } from '../../support/output-path.mjs';
 import assert from 'node:assert/strict';
-import { stagePackage, parkPackage } from './stage-package.mjs';
+import { stagePackage, parkPackage, withCaseDirectory } from './stage-package.mjs';
 import { withObserverController } from './test-input-event.mjs';
 import { capturedTool, spawnSync } from '../../support/integration-process.mjs';
 import fs from 'node:fs';
@@ -196,15 +196,38 @@ export async function withReadOnlyRuntime(packageRoot, observer, run) {
 }
 
 export function withRetirementBatch(stage, observer, run, instance = process.pid) {
-    verifyRuntimeStage(stage);
+    if (!stage.shared) verifyRuntimeStage(stage);
     return withObserverController(observer, ['--retirement-batch', String(instance), stage.root], send =>
         run((checkInstance = false) => {
-            verifyRuntimeStage(stage);
+            if (!stage.shared) verifyRuntimeStage(stage);
             return send(checkInstance ? 'I' : 'R', 'empty', 25000);
         }, () => send('E', 'empty', 25000), () => send('F', /^\d+$/)), undefined, 10000);
 }
 
-export async function withPhysicalRuntimeStage(packageRoot, observer, run, options) {
+function claimTestJob(observer) {
+    if (process.env.NTVDM_TEST_JOB?.startsWith(process.pid + ':')) return;
+    const result = observeStage(observer, ['--claim-test-job', String(process.pid)]);
+    assert.equal(result.status, 0, 'Test job claim failed: ' + result.stderr);
+    const handle = result.stdout.trim();
+    assert.match(handle, /^[1-9]\d*$/);
+    process.env.NTVDM_TEST_JOB = process.pid + ':' + handle;
+}
+
+export async function withPhysicalRuntimeStage(packageRoot, observer, run, options = {}) {
+    claimTestJob(observer);
+    const root = process.env.NTVDM_TEST_BATCH_ROOT;
+    if (root) {
+        assert.equal(fs.realpathSync(packageRoot), root, 'Wrong batch package');
+        const binary = path.join(root, 'system32');
+        return withCaseDirectory(root, options, dir =>
+            withRetirementBatch({root, shared:true}, observer, async (retire, empty, frontend) => {
+                try {
+                    return await run(dir, binary, options.serialRetirement ? retire : undefined, empty, frontend);
+                } finally {
+                    await (options.retireOwnedUsers ? retire() : empty());
+                }
+            }, options.instance));
+    }
     const stage = stagePhysicalRuntime(packageRoot, options);
     const binary = packageBinaryRoot(stage.root);
     const liveUsers = () => runtimePackageUsers(observer, stage.root);

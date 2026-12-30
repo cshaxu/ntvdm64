@@ -1,7 +1,8 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
-import { finishStageBatch } from '../../test/integration/observation/stage-package.mjs';
+import { claim, identity } from '../../test/support/output-path.mjs';
+import { lendPackage } from '../../test/integration/observation/stage-package.mjs';
 import { limitGates, runGatePlan } from '../../test/support/gate-budget.mjs';
-import { prepareTestMedia } from '../../test/support/test-media.mjs';
+import { prepareTestMedia, releaseTestMedia } from '../../test/support/test-media.mjs';
 import { verifyGuestMedia } from '../../test/integration/observation/verify-guest-media.mjs';
 import { verifyOrdinals } from '../../test/integration/observation/verify-ntvdm-export-ordinals.mjs';
 import { verifyHostManifest } from '../../test/support/pe-image.mjs';
@@ -14,8 +15,7 @@ import path from 'node:path';
 import { performance } from 'node:perf_hooks';
 import { prepareSuiteDesktop, buildRunnerOptions, fixtureReceipt, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../../test/support/fixture-process.mjs';
 import { headlessRun } from '../build/headless-run.mjs';
-import { packageBinaryRoot, verifiedPackageManifest,
-    withPhysicalRuntimeStage } from '../../test/integration/observation/runtime-package.mjs';
+import { packageBinaryRoot, verifiedPackageManifest } from '../../test/integration/observation/runtime-package.mjs';
 const scope = process.env.NTVDM_LAYER_SCOPE || 'all';
 const gateLimit = await prepareSuiteDesktop();
 const options = fixtureOptions(['RuntimeRoot', 'BuildCache', 'Observer', 'LogRoot'], [
@@ -40,7 +40,7 @@ const requirementsByGate = manifest.gates;
 const { requested, planned } = gatePlan(manifest, Suite, options.OnlyGates, skipUnits, Level);
 const start = performance.now();
 const ms = since => Math.round(performance.now() - since);
-const sourceRuntime = fs.realpathSync(options.RuntimeRoot);
+let sourceRuntime = fs.realpathSync(options.RuntimeRoot);
 const cache = fs.realpathSync(options.BuildCache);
 const log = freshEvidence('LogRoot', ['--log-root', options.LogRoot]);
 const report = name => path.join(log, name);
@@ -84,12 +84,12 @@ function text(file) {
 }
 
 let commandIndex = 0;
-async function run(file, args, { env, timeout = 300000, windowsVerbatimArguments = false, supervise = false } = {}) {
+async function run(file, args, { env, onOutput, timeout = 300000, windowsVerbatimArguments = false, supervise = false } = {}) {
     const command = supervise ? headlessRun(file, args, timeout) : { executable: file, args };
     const capture = {};
     try {
         const result = await runOwned(command.executable, command.args, {
-            env, capture, timeout: supervise ? timeout + 10000 : timeout, windowsVerbatimArguments
+            env, capture, onOutput, timeout: supervise ? timeout + 10000 : timeout, windowsVerbatimArguments
         });
         if (process.env.NTVDM_TRACE_ENTRY && supervise)
             for (const row of capture.stdout.split(/\r?\n/))
@@ -111,7 +111,7 @@ async function run(file, args, { env, timeout = 300000, windowsVerbatimArguments
 const desktop = new AsyncLocalStorage();
 
 const launches = [];
-const stageBatch = process.pid + '-' + Date.now();
+let batch;
 async function node(relative, args, options = {}) {
     const prepare = performance.now();
     const command = [path.join(repo, relative), ...args];
@@ -120,7 +120,7 @@ async function node(relative, args, options = {}) {
         NTVDM_TEST_FIXTURES: relative.startsWith('test/integration/') ? runner.fixtures : undefined } :
         { ...(options.env ?? process.env) };
     if (desktop.getStore()) env.NTVDM_TEST_DESKTOP = desktop.getStore();
-    if (relative.startsWith('test/integration/')) env.NTVDM_TEST_STAGE_BATCH = stageBatch;
+    if (relative.startsWith('test/integration/')) env.NTVDM_TEST_BATCH_ROOT = sourceRuntime;
     const row = { Script: relative, StartMs: ms(start), PrepareMs: ms(prepare) };
     launches.push(row);
     try {
@@ -151,7 +151,7 @@ if (wants('unit-tests')) {
     const { unitMedia } = await import('../../test/support/unit/verify-audited-unit-checkpoint.mjs');
     media.push(...unitMedia());
 }
-prepareTestMedia(media, log, sourceRuntime);
+const ownedMedia = new Map();
 const groups = fixturePlan(schedule, manifest);
 const prepare = limitGates(task => task(), gateLimit);
 async function prepareFixtures() {
@@ -184,7 +184,7 @@ function prepared(stage) {
 async function prepareDelivery() {
     if (standalone) {
         assert.equal(cache, release);
-        assert.equal(sourceRuntime, path.join(path.dirname(log), 'package'));
+        assert.equal(sourceRuntime.toLowerCase(), path.join(process.env.NTVDM_TEMP, 'winnt').toLowerCase());
         assert.equal(fs.realpathSync(NativeHook64), path.join(release, 'nthook64.dll'));
     } else assert.equal(insideBuild(cache), path.join(path.dirname(log), 'cache'), 'Require the delivery cache beside its log');
     prepared('plan');
@@ -271,19 +271,11 @@ const bootDisk = version => path.join(process.env.NTVDM_TEMP, 'fixtures', 'vdmbo
 const systemFile = (version, file) => path.join(bootDisk(version), 'WINDOWS', file);
 const integration = 'test/integration/';
 const observerArgs = ['--observer', observer];
-const sourceArgs = ['--package-root', sourceRuntime, ...observerArgs];
 
 async function join(tasks) {
     const jobs = await Promise.allSettled(tasks);
     const errors = jobs.filter(job => job.status === 'rejected').map(job => job.reason);
     if (errors.length) throw new AggregateError(errors, errors.map(error => error.message).join('\n'));
-}
-
-function recordIsolatedInputs(runtime, published) {
-    const rows = verifiedPackageManifest(runtime);
-    assert.deepEqual(rows, published, 'Parallel stage differs from the published package');
-    assert.notEqual(fs.realpathSync(runtime), sourceRuntime, 'Private lane reused writable release directory');
-    return rows;
 }
 
 // Artifact checks use the immutable delivery once, before guest launches.
@@ -297,15 +289,22 @@ function checkGuestMedia() {
 prepared('inputs');
 let preparationMs = ms(start);
 try {
+    prepareTestMedia(media, log, sourceRuntime, ownedMedia);
     const productManifest = verifyPackage(sourceRuntime, true);
     preparationMs = ms(start);
-    function control(run) {
-        return withPhysicalRuntimeStage(sourceRuntime, observer, async (runtime, binary, retire) => {
-            const inputs = recordIsolatedInputs(runtime, productManifest.published);
-            await run(runtime, binary, retire);
-            assert.deepEqual(verifiedPackageManifest(runtime), inputs, 'Parallel control stage changed');
-        }, { serialRetirement: true, retireOwnedUsers: true });
+    if (standalone) {
+        const lease = claim(sourceRuntime, 'product');
+        assert(lease && !lease.previous, 'Unexpected product lease');
+        batch = {root:sourceRuntime, lease, id:identity(sourceRuntime)};
+    } else batch = lendPackage(sourceRuntime);
+    sourceRuntime = batch.root;
+    if (!standalone) {
+        const paths = JSON.parse(process.env.NTVDM_TEST_MEDIA);
+        paths.WINNT = sourceRuntime;
+        process.env.NTVDM_TEST_MEDIA = JSON.stringify(paths);
     }
+    const sourceArgs = ['--package-root', sourceRuntime, ...observerArgs];
+    console.log('Batch package', sourceRuntime, 'one candidate, no runtime copies');
 
     const owners = new Map(Object.entries(testTiers(manifest)).flatMap(([tier, names]) =>
         names.map(name => [name, tier])));
@@ -388,7 +387,7 @@ try {
         units = unitGate(report('unit-tests'), gateLimit);
         jobs.push({ ...units, run: submit => executeGate(units.id, () => units.run(submit), 0) });
     }
-    const context = { control, setupGate, prepareTask, join, node, integration, sourceArgs, report, wants,
+    const context = { setupGate, prepareTask, join, node, integration, sourceArgs, report, wants,
         observer, insideBuild, options, sourceRuntime, WindowObserver,
         build, systemFile, start, ms, desktop, release, bootDisk, observerArgs, log };
     for (const layer of layers) await layer.register(context);
@@ -417,10 +416,15 @@ try {
         '; identical ' + productManifest.manifest.length + '-file package');
 } finally {
     try {
-        if (launches.length) await finishStageBatch(stageBatch, prepare, async root => {
-            const result = await execFile(observer, ['--package-users', root], {timeout: 10000});
-            assert.equal(result.stdout.trim(), '', 'Active runtime users in ' + root);
-        });
+        if (batch) {
+            const result = await execFile(observer, ['--package-users', batch.root], {timeout: 10000});
+            assert.equal(result.stdout.trim(), '', 'Active runtime users in ' + batch.root);
+            if (batch.lease) {
+                assert.equal(identity(batch.root), batch.id);
+                batch.lease.release();
+            } else batch.restore();
+        }
+        releaseTestMedia(ownedMedia);
     } finally {
         if (process.env.NTVDM_TRACE_ENTRY) {
             console.log('preparation-ms', JSON.stringify(preparationBreakdown));

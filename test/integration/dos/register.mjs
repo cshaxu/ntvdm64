@@ -1,7 +1,7 @@
 import path from 'node:path';
 import fs from 'node:fs';
 import { projectTerminal } from './terminals.mjs';
-import { runNative, checkPair } from './user-shell.mjs';
+import { checkPair } from './user-shell.mjs';
 
 export function media(wants) {
     return wants('dos-shell') ? ['DOS'] : [];
@@ -14,11 +14,11 @@ export function prepare(wants, graph) {
     graph('x64', 'worker', 'ntvwm-presentation-test.exe');
 }
 
-export function register({ setupGate, control, node, join, report, integration, sourceArgs, observer, insideBuild, options }) {
+export function register({ setupGate, node, join, report, integration, sourceArgs, observer, insideBuild, options }) {
     setupGate('dos-shell', async lease => {
         const out = report('dos-shell');
         fs.mkdirSync(out);
-        // Each surface owns its stage and ID. Only Window consumes playback.
+        // Each shell owns a private work directory, job and ID.
         const starts = {};
         const surface = async name => {
             starts[name] = await node(integration + 'dos/user-shell.mjs', [
@@ -27,8 +27,10 @@ export function register({ setupGate, control, node, join, report, integration, 
         };
         // Overlap is the assertion. Independent leases can serialize under a cold L0.
         await join([lease(() => join([surface('console'), surface('window')]), 'dos-pair', 2, null),
-            lease(() => control((root, bin, retire) =>
-                runNative(root, bin, observer, out, retire, insideBuild(options.MonitorRpc))), 'dos-native'),
+            lease(() => node(integration + 'dos/user-shell.mjs', [
+                ...sourceArgs, '--surface', 'native', '--output-root', path.join(out, 'native'),
+                '--monitor', insideBuild(options.MonitorRpc)
+            ]), 'dos-native'),
             lease(() => node(integration + 'dos/terminals.mjs', [
                 ...sourceArgs, '--output-root', path.join(out, 'bridge'),
                 '--full-deadlines', options.FullDeadlines ?? '0'

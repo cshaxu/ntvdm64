@@ -38,7 +38,7 @@ async function prepare({cwd,c,win,drivers,addon,patch}) {
         timer:hashFile(addon('W9XTIMER.386')),lfn:hashFile(addon('W9XLFN.386'))};
 }
 
-function queueEvidence(stage) {
+function queueEvidence(binary) {
     if(version!=='95'||process.env.NTVDM_TEST_PCM_TRACE!=='1')return process.env;
     const exe=path.join(repo,'build/.ninja/msvc-x86-release/worker/ntvdm.exe');
     const map=read(exe+'.map');
@@ -46,22 +46,22 @@ function queueEvidence(stage) {
     const offsets=new Map(Array.from(map.matchAll(/^ \w+:\w+\s+_(\w+)\s+([\da-f]+)\s/gmi),
         ([,name,address])=>[name,parseInt(address,16)-base]));
     const names=['DspTransferSize','StartingDmaAddr','VirtualIca','SbInterrupt','DspTransferBuffer','WaveFormat','bDspPaused'];
-    assert.equal(hashFile(exe),hashFile(path.join(stage,'system32/ntvdm.exe')));
+    assert.equal(hashFile(exe),hashFile(path.join(binary,'ntvdm.exe')));
     for(const [i,key] of ['DspTransferQueued','DspPcm','DspTransferStatus'].entries())
         assert.equal(offsets.get(key)-offsets.get('DspTransferSize'),[4,8,32][i]);
     const rvas=names.map(name=>offsets.get(name).toString(16)).join(' ');
     return {...process.env,NTVDM_TEST_PCM_RVAS:rvas};
 }
 
-async function captureStartup({stage},endpoint,signal) {
+async function captureStartup({runtime,binary},endpoint,signal) {
     let pid;
     for(let i=0;i<120&&!pid;i++){
         await delay(150,undefined,{signal});
-        pid=runtimeWorkerPid(observer,stage);
+        pid=runtimeWorkerPid(observer,runtime);
     }
     assert(pid,'No private audio worker');
     const result=await runOwned(endpoint,[log('audio-ready.txt'),pid,'--startup'],{
-        env:queueEvidence(stage),stdout:log('levels.log'),stderr:log('levels.err'),timeout:180000,signal
+        env:queueEvidence(binary),stdout:log('levels.log'),stderr:log('levels.err'),timeout:180000,signal
     });
     assert.equal(result.exit,0,'Startup waveform capture failed');
     const media=path.join(InstallSource,'WINDOWS/MEDIA/The Microsoft Sound.wav');

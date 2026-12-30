@@ -43,7 +43,7 @@ export async function applications({ disk, launch, home }, id, peer) {
     const version = kernels[id][0];
     const marker = 'echo OK' + id + '>STAMP.TXT';
     const verify = compact ? ['CHECK.COM', 'if errorlevel 1 goto end'] : [];
-    c.com('END');
+    if (!shell) c.com('END');
     if (compact) {
         c.com('CHECK');
         c.lines('CONFIG.SYS', 'FILES=16', 'BUFFERS=8', 'LASTDRIVE=Z');

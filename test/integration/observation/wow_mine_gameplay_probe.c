@@ -155,15 +155,13 @@ static BOOL stress_gameplay(HANDLE process)
 static BOOL retire_sibling(const char *desktop, const char *launcher, const char *guest, const char *instance)
 {
     STARTUPINFOA si = {0}; PROCESS_INFORMATION pi = {0};
-    char command[2048], directory[MAX_PATH]; char *slash;
+    char command[2048];
     DWORD status = STILL_ACTIVE, wait;
     HANDLE startup_thread = NULL;
     DWORD startup_tid = 0, startup_status = STILL_ACTIVE;
-    if (sprintf_s(command, sizeof(command), "\"%s\" --id=%s --wait \"%s\"", launcher, instance, guest)<0 ||
-        strcpy_s(directory, sizeof(directory), guest)) return FALSE;
-    slash=strrchr(directory, '\\'); if(!slash)return FALSE; *slash=0;
+    if (sprintf_s(command, sizeof(command), "\"%s\" --id=%s --wait \"%s\"", launcher, instance, guest)<0) return FALSE;
     si.cb=sizeof(si); si.lpDesktop=(LPSTR)desktop;
-    if(!CreateProcessA(launcher,command,NULL,NULL,FALSE,CREATE_NO_WINDOW,NULL,directory,&si,&pi)) {
+    if(!CreateProcessA(launcher,command,NULL,NULL,FALSE,CREATE_NO_WINDOW,NULL,NULL,&si,&pi)) {
         printf("sibling-launch-error=%lu\n",GetLastError());return FALSE;
     }
     printf("sibling-launcher=%lu command=%s\n",pi.dwProcessId,command);fflush(stdout);

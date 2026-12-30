@@ -28,7 +28,7 @@ export async function withMineObserver(observer, stage, binary, report, options,
         const deadline = Date.now() + 12000;
         let worker;
         do {
-            const query = await runOwned(observer, ['--package-users', stage], {timeout: 10000});
+            const query = await runOwned(observer, ['--package-users', path.dirname(binary)], {timeout: 10000});
             assert.equal(query.exit, 0, 'Package user observation failed ' + query.stderr);
             const rows = query.stdout.split(/\r?\n/).map(line => line.split('\t'))
                 .filter(([, current]) => current?.toLowerCase() === image);

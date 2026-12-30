@@ -47,14 +47,10 @@ if (import.meta.main) {
         fixtureOptions(['PackageRoot', 'Observer', 'OutputRoot', 'FullDeadlines']);
     fs.mkdirSync(OutputRoot);
     const out = leaf => path.join(OutputRoot, leaf);
-    const peers = ['native-gui-startup-probe', 'frontend-gui-boundary-test', 'broker-frontend-bootstrap-test'];
-    const testFiles = peers.map(name => name === 'frontend-gui-boundary-test' ? payload(name + '.exe') :
-        build('msvc-x86-release/worker', name + '.exe'));
-    testFiles.push(build('msvc-x64-release/monitor/monitor-rpc-test.exe'));
     await withPhysicalRuntimeStage(PackageRoot, Observer, async (root, bin) => {
-        const image = name => path.join(bin, name + '.exe');
-        const launcher = image('run16');
-        const gui = image(peers[0]);
+        const launcher = path.join(bin, 'run16.exe');
+        const gui = build('msvc-x86-release/worker/native-gui-startup-probe.exe');
+        const monitor = build('msvc-x64-release/monitor/monitor-rpc-test.exe');
         const env = { ...process.env, ...ownedDesktop };
         const settings = { ...env, PATH: bin + ';' + path.join(env.SystemRoot, 'System32') };
         async function launch(name, args, code, vars = {}, target = launcher) {
@@ -67,7 +63,8 @@ if (import.meta.main) {
         const host = out('windows.txt');
         const batch = path.join(repo, 'test/integration/native-console/frontend-segments.cmd');
         const history = await launch('segments', ['cmd.exe', '/d', '/c', batch, launcher,
-            image(peers[1]), image(peers[2]), out('segments.out'), String(process.pid), gui,
+            payload('frontend-gui-boundary-test.exe'), build('msvc-x86-release/worker/broker-frontend-bootstrap-test.exe'),
+            out('segments.out'), String(process.pid), gui,
             payload('native-host-root-probe.exe')], 37,
             {HOST_ROOT_REPORT: host, NtvdmSystemRoot: 'C:\\wrong-root', MVDM_OBSERVER_SHORT_HISTORY: '1'});
         assert.match(history, /ROOT-SHELL-VISIBLE[^]*DOS-BEFORE-GUI[^]*GUI-SEGMENT-RETURN-37[^]*DOS-AFTER-GUI/);
@@ -83,7 +80,7 @@ if (import.meta.main) {
         // A detached GUI target must survive the text carrier and report its
         // own result when released. The explicit wait path returns that code.
         const full = FullDeadlines === '1';
-        const resident = await launch('survival', [full ? '--survival-full' : '--survival'], 0, {}, gui);
+        const resident = await launch('survival', [full ? '--survival-full' : '--survival', launcher, monitor], 0, {}, gui);
         assert(resident.includes('PASS GUI-READONLY') && resident.includes('PASS GUI-SURVIVAL-EXIT-37') && resident.includes('PASS GUI-RESIDENCY-' + (full ? 'True' : 'False')));
         assert.match(history, /GUI-RETURN-37/);
         assert.equal(history.match(/GUI-NO-FRONTEND-CAPABILITY/g)?.length, 4);
@@ -94,5 +91,5 @@ if (import.meta.main) {
         });
         assert.equal(before, after);
         assert.notEqual(inner, before);
-    }, {testFiles, testBesideBinary: true, retireOwnedUsers: true});
+    }, {retireOwnedUsers: true});
 }

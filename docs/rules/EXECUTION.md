@@ -1105,8 +1105,8 @@ test files including sparse files must stay within 512,000,000 bytes.
 
 For every build and test round, reuse the same disposable paths wherever
 possible. Default to `<temp-root>/current/` for repository scratch output and
-`<temp-root>/` for short-path integration work. The shared runtime
-stager uses one hexadecimal character below this root (0 through f).
+`<temp-root>/` for short-path integration work. The case workspace
+uses one hexadecimal character below this root (0 through f).
 COMMAND did not reach a prompt with the longer n100 child on this host.
 Use `w101`, `w203`, `w30` and `w31` under `<temp-root>` for Windows 1.01,
 2.03, 3.0 and 3.1 test installations. Use the unsuffixed name first.
@@ -1130,9 +1130,15 @@ and linked destinations. Allocate another reusable slot only for a live
 owner. Recover abandoned disposable slots at the original path after
 checking ownership, directory identity and applicable process checks.
 Unknown ownership, unsafe contents and unreviewed receipts stop reuse.
-Within one runtime batch overwrite matching package files in place,
-truncate shorter replacements and discard obsolete files and results.
-Remove remaining parked inputs when the batch exits. The Win31 physical system-drive control
+Use one product tree per batch in the configured winnt directory.
+NTDOS needs a short root of at most 14 bytes for its SHELL record.
+Extract WINNT.zip there and place host images in system32. Expand requested
+DOS.zip and WIN31.zip into sibling dos and win31 directories under the configured temp root. Use assets/test directly
+where possible. Private writable media, required guest names and paths
+unrepresentable in DOS justify individual copies. Never clone the runtime
+to separate instances. Keep each case in its own Job and check membership
+before retirement. Retain the suite lock through final cleanup.
+The Win31 physical system-drive control
 is disabled under this storage policy. A mapped drive does not qualify it.
 Preserve required fresh run IDs, sealed receipts, rollback inputs and
 guest path constraints. If a runner requires an empty directory, clean

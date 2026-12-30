@@ -136,7 +136,8 @@ export async function verifyEditorFullscreen({ probeRoot, frontend, desktop, pre
         const deadline=performance.now()+5000;
         if(win3 && send && seed) {
             await send('--mouse',-4096,-4096,0,0,40,4,0,0,0,0,1,0);
-            try {await frame('text','press'+round,menu,deadline-performance.now());}
+            const open=/^(?![\s\S]*Press ALT to activate menus)(?=[\s\S]*\bNew\b)[\s\S]*Save As/i;
+            try {await frame('text','press'+round,open,deadline-performance.now());}
             finally {await send('--mouse',0,0,0,0);}
         } else await click(40,4);
         // EDIT paints the labels before it accepts the mouse release. The New
