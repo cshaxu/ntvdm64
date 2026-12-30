@@ -532,12 +532,12 @@
   "file" : "VDMBOOT.COM",
   "id" : "vdmboot",
   "source" : "src/addon/vdmboot/vdmboot.asm",
-  "sourceSha256" : "27188C9DB8EE88F90A57A2C246D65A16A225B071EA7D763E47CEC6EE5DFB6202",
+  "sourceSha256" : "E2C53B2049FA82E09A49D8589FF8C2D224EF699474C2E853C348ADABB3705508",
   "sources" :
   [
     {
       "path" : "src/addon/vdmboot/vdmboot.asm",
-      "sha256" : "27188c9db8ee88f90a57a2c246d65a16a225b071ea7d763e47cec6ee5dfb6202"
+      "sha256" : "e2c53b2049fa82e09a49d8589ff8c2d224ef699474c2e853c348adabb3705508"
     },
     {
       "path" : "src/addon/vdmboot/drives.inc",
@@ -549,11 +549,11 @@
     },
     {
       "path" : "src/addon/vdmboot/init.inc",
-      "sha256" : "807f11503584b685bbce925ac763139edbf003f9306a5059dd72586386b7202d"
+      "sha256" : "7ac68a9c95873e74c5ca39487a56660619383ad28e19820cb070dbd49f9210c2"
     },
     {
       "path" : "tools/build/addon/CMakeLists.txt",
-      "sha256" : "22ffe01161e75189d965131bb244d476118cab8f32d287e0aca0e2227c43ddad"
+      "sha256" : "936c1d3e4e9dec604ebbe799f884d10c01afed8bb7598e39f899d5447dc0aace"
     }
   ],
   "tools" :
@@ -564,7 +564,7 @@
     }
   ]
 ,
-"sha256":"97FDADCD1CF774068DA6177FBB7DD6766F9E50A17C513D9F315DF207638C2644"}
+"sha256":"8D67FC8CE0172EC6FB90B0DEE03E71E5A0E4C7EA2E602A75C64DF4479E9E77DD"}
 ,
 {
   "acceptance" : "candidate",

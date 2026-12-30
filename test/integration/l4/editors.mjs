@@ -37,7 +37,7 @@ function prepare({ c, win, addon, patch, InstallSource }) {
 function prompt(patch, id, executable) {
     for (const suffix of ['RDY', 'RUN', 'END', 'ERR']) assert(!fs.existsSync(patch(id + '.' + suffix)));
     const native = id === 'A';
-    const startup = native ? ['@C:\\VX.COM', '@if not errorlevel 1 ver >C:\\BOX.TXT'] : [];
+    const startup = native ? [version === '32' ? '@C:\\VX.COM /R' : '@C:\\VX.COM', '@if not errorlevel 1 ver >C:\\BOX.TXT'] : [];
     const editor = native ? 'EDIT.EXE' : 'EDIT.COM';
     const direct = auto && !native;
     const command = executable(editor) + (direct ? ' ' + id + '.TXT' : ' %1.TXT');
@@ -49,6 +49,7 @@ function prompt(patch, id, executable) {
             const n = i+1;
             return '@if errorlevel '+n+(n===255?'':' if not errorlevel '+(n+1))+' echo '+n+'>>'+id+'.ERR';
         }), ':closed');
+    if (native && version === '32') edit.unshift('@echo ->A.REN');
     if (auto) edit.push('@exit');
     if (direct) {
         create(patch(file), edit);
@@ -122,6 +123,7 @@ async function launch({ c, win, dest, patch, InstallSource, PriorMode }, play) {
     assert.equal(observerExit, '0x00000000');
     assert.equal(fs.readFileSync(disk('RETURN.TXT'), 'ascii').trim(), 'RETURNED');
     assert.match(fs.readFileSync(disk('BOX.TXT'), 'ascii'), /MS-DOS Version 6\.22/i);
+    if (version === '32') assert.equal(fs.readFileSync(patch('A.REN'), 'ascii').trim(), '+', 'EXEC reentry');
     assert(!fs.existsSync(swap));
     const groups = fs.readFileSync(disk('WINDOWS/PROGMAN.INI'), 'latin1');
     assert(!groups.includes('\0'));
@@ -139,6 +141,7 @@ await runEditors({
     ...suite, prepare, prompt, launch,
     timings({dest,patch},events,start) {
         if (!process.env.NTVDM_TRACE_ENTRY) return;
+        if (version === '32' && fs.existsSync(patch('A.REN'))) console.log('Win32 EXEC reentry', fs.readFileSync(patch('A.REN'),'ascii').trim());
         const report = (name,value) => console.log('Win'+version+' '+name+' ms '+Math.round(value));
         for (const file of ['IGBOOT.BIN','IGREADY.BIN','A.BIN','B.BIN','A.RDY','B.RDY','A.RUN','B.RUN',
             'SNDACT.BIN','MSNDACT.BIN','MIDIACK.BIN','MIDIACK.END','SEQ.RDY','PLAY.END','A.END','B.END']) {

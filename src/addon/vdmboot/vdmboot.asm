@@ -183,7 +183,8 @@ send:
     push cs
     pop ds
     mov si,req
-    mov ax,[handle]
+send_packet:
+    mov ax,[cs:handle]
     db 0c4h,0c4h,58h,2
     ret
 go:

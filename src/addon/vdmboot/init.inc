@@ -114,7 +114,6 @@ original:
     jmp far [cs:old50]
 
 dosonly db 1
-vmapi dd 0
 classify:
     pushf
     pushad
@@ -122,86 +121,57 @@ classify:
     push es
     cld
     mov bp,sp
-    mov si,dx
+    ; Probe in the reserved real-mode stack, separate from redirector I/O.
+    ; DOS programs must not pay for a V86 execution stack.
     push cs
     pop es
-    mov di,root
-    mov ax,6000h
-    int 21h
-    jc .pass
-    cli
-    movzx bx,byte [cs:root]
-    sub bx,'A'
-    cmp bx,2
-    je .localPath
-    cmp bx,25
-    ja .pass
-    bt word [cs:mask],bx
-    jnc .pass
-.localPath:
-    mov word [cs:req],4
-    call send
-    cmp word [req+14],1
+    mov di,3800h-132
+    call .program
+    cmp ax,1
     je .pass
-    cmp word [req+14],0
-    jne .error
-    ; CMDSVC reads exactly 124 bytes including a required CR. Keep
-    ; command, handles and caller opcode together in the caller VM.
-    push cs
-    pop es
-    mov di,root
+    test ax,ax
+    jnz .error
+    smsw ax
+    test al,1
+    jz .local
+    ; DOS allocation may reenter the redirector or another EXEC. Resolve
+    ; again from the caller's DS:DX directly into this VM's private frame.
+    mov bx,64
+    mov ah,48h
+    int 21h
+    jc .error
+    mov es,ax
+    mov di,1024-132
+    call .program
+    test ax,ax
+    jnz .discard
+.local:
+    ; CMDSVC sees 124 bytes including CR. The preceding request header
+    ; is dead now and becomes part of the downward-growing stack.
+    mov [es:di+128],bp
+    mov [es:di+130],ss
+    push di
     mov cx,124
     xor al,al
     repne scasb
-    jne .error
+    pop si
+    jne .discard
     dec di
     mov bx,[bp+20]
     mov ds,[bp]
-    push word [bx]
+    mov dx,[bx]
+    mov bp,si
     lds si,[bx+2]
     lodsb
     movzx ax,al
     cmp ax,cx
-    pop dx
-    ja .error
+    ja .discard
     mov cx,ax
     rep movsb
     mov byte [es:di],13
-    mov bx,ss
-    mov bp,sp
-    smsw ax
-    test al,1
-    jz .real
-    ; COMMAND's resident stack cannot hold the command and return frame.
-    ; Concurrent V86 calls each need a private stack across the host wait.
-    push dx
-    mov bx,64
-    mov ah,48h
-    int 21h
-    pop dx
-    jc .error
-    mov bx,ss
+    mov ax,es
     mov ss,ax
-    mov sp,1024
-    jmp .local
-.real:
-    ; Real COMMAND may have a very short stack. Use the reserved UMB
-    ; below the disk stack while the real-mode worker is suspended.
-    push cs
-    pop ss
-    mov sp,3800h
-.local:
-    push bx
-    push bp
-    sub sp,124
-    mov di,sp
-    push ss
-    pop es
-    push cs
-    pop ds
-    mov si,root
-    mov cx,62
-    rep movsw
+    mov sp,bp
     sti
     mov ah,51h
     int 21h
@@ -220,17 +190,19 @@ classify:
     xor di,di
     mov es,di
     int 2fh
-    mov [cs:vmapi],di
-    mov [cs:vmapi+2],es
     mov ax,es
     or ax,di
     jz .unavailable
+    push es
+    push di
+    mov bp,sp
     xor ax,ax
-    call far [cs:vmapi]
+    call far [bp]
     cmp eax,4e544d56h
-    jne .unavailable
+    jne .noApi
     mov ax,9
-    call far [cs:vmapi]
+    call far [bp]
+    lea sp,[bp+4]
     jc .unavailable
 .ready:
     pop es
@@ -265,6 +237,8 @@ classify:
     mov [si+14h],ax
     clc
     jmp .return
+.noApi:
+    add sp,4
 .unavailable:
     pop es
     pop bx
@@ -273,7 +247,7 @@ classify:
 .return:
     mov bp,sp
     mov di,ss
-    lss sp,[bp+124]
+    lss sp,[bp+128]
     pushf
     mov bx,cs
     cmp di,bx
@@ -293,6 +267,13 @@ classify:
 .success:
     and word [bp+42],-2
     jmp .unwind
+.discard:
+    mov ax,es
+    mov bx,cs
+    cmp ax,bx
+    je .error
+    mov ah,49h
+    int 21h
 .error:
     mov bp,sp
     or word [bp+42],1
@@ -312,3 +293,34 @@ classify:
     popad
     popf
     jmp original
+
+; ES:DI points at the 128-byte path with a VDMFAT request just below.
+.program:
+    mov ds,[bp+2]
+    mov si,[bp+24]
+    push di
+    mov ax,6000h
+    int 21h
+    pop di
+    jc .dos
+    cli
+    cld
+    movzx bx,byte [es:di]
+    sub bx,'A'
+    cmp bx,2
+    je .native
+    cmp bx,25
+    ja .dos
+    bt word [cs:mask],bx
+    jnc .dos
+.native:
+    push es
+    pop ds
+    lea si,[di-16]
+    mov word [si],4
+    call send_packet
+    mov ax,[si+14]
+    ret
+.dos:
+    mov ax,1
+    ret
