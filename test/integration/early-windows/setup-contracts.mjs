@@ -20,7 +20,8 @@ function requireFiles(root, files) {
 }
 function checkHelpers(patch) {
     assert.deepEqual(fs.readdirSync(patch, { withFileTypes: true }).filter(entry => entry.isFile())
-        .map(entry => entry.name.toUpperCase()).sort(), helpers);
+        .map(entry => entry.name.toUpperCase()).sort(), ['BEFORE.TXT', ...helpers]);
+    assert.equal(read(path.join(patch, 'BEFORE.TXT')), 'preexisting owner');
 }
 async function run(label, file, args, { env, expected = 0, verbatim = false } = {}) {
     const capture = {};
@@ -108,6 +109,8 @@ function assertConfig(file, dosonly, realMode = false) {
 for (const name of ['PIF.EXE', 'HASH.EXE', 'MOUSE.DRV', 'SETVER.EXE']) assert(!exists(path.join(tool, name)), 'Duplicated ' + name);
 const source = media('m');
 const patch = path.join(source, 'PATCH');
+fs.mkdirSync(patch);
+fs.writeFileSync(path.join(patch, 'BEFORE.TXT'), 'preexisting owner');
 async function withInstall(use) {
     const install = freshGuestProbePath(Version);
     try {
@@ -127,6 +130,10 @@ checkHelpers(patch);
 assert.equal(hash(mouse + '.BAK'), prior);
 for (const name of ['configure-launch.ps1', 'run-setup.ps1', 'win.cmd.template', 'WIN31-TEMPLATE.PIF', 'addon-files.json',
     'TEMP', 'MOUSE.DRV', 'README.TXT']) assert(!exists(path.join(patch, name)), 'Unexpected media file: ' + name);
+// A failed installation must leave the same media usable for a new one.
+await withInstall(install => setup('failure-setup', source, install, 37));
+for (const name of ['TEMP', 'setup-result.txt', 'CONFIG.NT', 'AUTOEXEC.NT', 'SETUP.PIF'])
+    assert(!exists(path.join(patch, name)), name);
 const rootProfiles = ['CONFIG.NT', 'AUTOEXEC.NT', 'WIN.PIF', 'SETUP.PIF'];
 await withInstall(async install => {
     await setup('setup', source, install, 0);
@@ -169,6 +176,8 @@ await withInstall(async install => {
     // DOSONLY changes CONFIG.NT only. Every regenerated PIF must match its verified profile byte for byte.
     for (const [index, option] of ['', '1', '0'].entries()) {
         await batch('launch-' + index, launcher, option + '\r\n', 0, launchEnv);
+        // Default exercises PATH lookup. Subsequent modes use the same explicit launcher.
+        launchEnv.RUN16 = path.join(launchBin, 'run16.exe');
         assertConfig(path.join(guestPatch, 'CONFIG.NT'), option === '1', true);
         assert.deepEqual(fs.readFileSync(chosenPif), winProfile, 'launch-pif-' + index);
         assert.deepEqual(fs.readFileSync(pehost), hostProfile, 'pehost-' + index);
@@ -200,16 +209,7 @@ assert.equal(read(path.join(patch, 'TEMP/KEEP.TXT')), 'nested owner');
 await patchMedia('repeat-unapply', 'UNAPPLY', source, 2);
 assert.equal(hash(mouse), prior);
 assert.equal(read(path.join(patch, 'TEMP/KEEP.TXT')), 'nested owner');
-const preexisting = media('p');
-fs.mkdirSync(path.join(preexisting, 'PATCH'));
-fs.writeFileSync(path.join(preexisting, 'PATCH/KEEP.TXT'), 'preexisting owner');
-await patchMedia('preexisting-apply', 'APPLY', preexisting);
-await patchMedia('preexisting-unapply', 'UNAPPLY', preexisting);
-assert.equal(read(path.join(preexisting, 'PATCH/KEEP.TXT')), 'preexisting owner');
-const failed = media('f');
-await patchMedia('failure-apply', 'APPLY', failed);
-await withInstall(install => setup('failure-setup', failed, install, 37));
-for (const name of ['TEMP', 'setup-result.txt']) assert(!exists(path.join(failed, 'PATCH', name)));
+assert.equal(read(path.join(patch, 'BEFORE.TXT')), 'preexisting owner');
 const conflict = media('c');
 const conflictMouse = path.join(conflict, 'MOUSE.DRV');
 fs.writeFileSync(conflictMouse + '.BAK', 'unrecognised backup');

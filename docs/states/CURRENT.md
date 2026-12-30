@@ -8,7 +8,7 @@
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T519 S21 P2, Ordinary |
+| Identifier Mode | Numeric T519 S21 P3, Ordinary |
 | Candidate Proposal | [Suites](../proposals/proposal-integration-suites-001.md) |
 | Original Owner Request | Close S20. Audit L3 from user workflows, estimate a 10 s active target and propose changes first. |
 | Admission And Approval | Owner approved S20 closure and S21 P1–P7. S17 remains paused. |
