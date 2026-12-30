@@ -8,11 +8,40 @@ import { privateDesktop } from '../../support/integration-process.mjs';
 import { assertNoConflictingPackageBroker } from '../observation/runtime-package.mjs';
 import { stopTestPackageProcess } from '../observation/pinned-test-process.mjs';
 
+// Both services run in one job. Select by ancestry from the launcher observer.
+export async function observeTree(observer, cwd, bin, pid, signal, native = false) {
+    const image = name => path.join(bin, name + '.exe');
+    const system = name => path.join(process.env.SystemRoot, 'System32', name + '.exe');
+    const target = native ? system('ping') : image('ntvdm');
+    const query = await runOwned(observer, ['--test-children', String(pid), target],
+        {cwd, timeout: 12000, signal});
+    assert.equal(query.exit, 0, query.stderr);
+    const last = query.stdout.split(/^snapshot\r?$/m).at(-1);
+    const rows = [...last.matchAll(/^(\d+) (\d+) (.+)$/gm)]
+        .map(([, pid, parent, image]) => ({pid: +pid, parent: +parent, image}));
+    function child(file, parent) {
+        const found = rows.filter(r => r.image.toLowerCase() === file.toLowerCase() &&
+            (!parent || r.parent === parent.pid));
+        assert(found.length <= 1, 'Ambiguous test child ' + file);
+        return found[0];
+    }
+    const launcher = child(image('run16'));
+    const service = launcher && child(image('ntsrv'), launcher);
+    const worker = service && child(image('ntvdm'), service);
+    if (worker && !native) return {service, worker};
+    if (worker) {
+        const carrier = child(image('ntvwm'), service);
+        const shell = carrier && child(system('cmd'), carrier);
+        const descendant = shell && child(system('ping'), shell);
+        if (descendant) return {service, worker, carrier, shell, descendant};
+    }
+    assert.fail('Missing owned live subtree for ' + pid);
+}
+
 // Call while the first desktop is still live, before its normal game actions.
 // The disposable instance uses that observer's PID, never the user's instance.
-export async function recoverDesktop({cwd, bin, observer, tool, out, env, session, monitor, target, survivor, releaseSlot}) {
+export async function recoverDesktop({cwd, bin, observer, tool, out, env, instance, primaryWorker, monitor, target, survivor, releaseSlot}) {
     const started = performance.now();
-    const instance = session.pid;
     assert(instance > 0 && instance !== process.pid);
     const image = name => path.join(bin, name + '.exe');
     const system = name => path.join(process.env.SystemRoot, 'System32', name + '.exe');
@@ -54,30 +83,7 @@ export async function recoverDesktop({cwd, bin, observer, tool, out, env, sessio
     // machine-wide instance number, or first matching process in the stage.
     async function tree(client, native) {
         assert(await Promise.race([client.started, client.done.then(() => false)]), client.report);
-        const target = native ? system('ping') : image('ntvdm');
-        const query = await runOwned(observer, ['--test-children', String(client.pid), target],
-            {cwd, timeout: 12000, signal: controller.signal});
-        assert.equal(query.exit, 0, query.stderr);
-        const last = query.stdout.split(/^snapshot\r?$/m).at(-1);
-        const rows = [...last.matchAll(/^(\d+) (\d+) (.+)$/gm)]
-            .map(([, pid, parent, image]) => ({pid: +pid, parent: +parent, image}));
-        function child(file, parent) {
-            const found = rows.filter(r => r.image.toLowerCase() === file.toLowerCase() &&
-                (!parent || r.parent === parent.pid));
-            assert(found.length <= 1, 'Ambiguous test child ' + file);
-            return found[0];
-        }
-        const launcher = child(image('run16'));
-        const service = launcher && child(image('ntsrv'), launcher);
-        const worker = service && child(image('ntvdm'), service);
-        if (worker && !native) return {service, worker};
-        if (worker) {
-            const carrier = child(image('ntvwm'), service);
-            const shell = carrier && child(system('cmd'), carrier);
-            const descendant = shell && child(system('ping'), shell);
-            if (descendant) return {service, worker, carrier, shell, descendant};
-        }
-        assert.fail('Missing owned live subtree for ' + client.report);
+        return observeTree(observer, cwd, bin, client.pid, controller.signal, native);
     }
 
     async function manage(id, command, args = []) {
@@ -152,8 +158,8 @@ export async function recoverDesktop({cwd, bin, observer, tool, out, env, sessio
 
     try {
         const wow = launch('wow', mine);
-        const initial = await tree(wow, false);
-        assert.notEqual(initial.worker.pid, session.worker);
+        const [initial, survivorPid] = await Promise.all([tree(wow, false), primaryWorker]);
+        assert.notEqual(initial.worker.pid, survivorPid);
         const ready = await Promise.allSettled([closeDosPeer(), drive(wow, initial.worker, false)]);
         for (const step of ready) if (step.status === 'rejected') throw step.reason;
         // The finite child is only a live descendant. Never wait for its natural timeout.
@@ -167,8 +173,8 @@ export async function recoverDesktop({cwd, bin, observer, tool, out, env, sessio
             assert(mixed.some(row => row.category === 2 && row.pid === pid), JSON.stringify(mixed));
             assert(!primary.some(row => row.pid === pid));
         }
-        assert(primary.some(row => row.category === 2 && row.pid === session.worker));
-        assert(!mixed.some(row => row.pid === session.worker));
+        assert(primary.some(row => row.category === 2 && row.pid === survivorPid));
+        assert(!mixed.some(row => row.pid === survivorPid));
         assert(mixed.some(row => row.category === 3 && /winmine/i.test(row.image)), JSON.stringify(mixed));
         const wowNode = mixed.find(row => row.category === 2 && row.pid === live.worker.pid);
         assert(wowNode.kind === 1 && !wowNode.depth);
@@ -195,13 +201,13 @@ export async function recoverDesktop({cwd, bin, observer, tool, out, env, sessio
                 await send('L', 'lost', 12000);
                 const next = launch('restart', mine);
                 const fresh = await tree(next, false);
-                assert.notEqual(fresh.worker.pid, session.worker);
+                assert.notEqual(fresh.worker.pid, survivorPid);
                 await drive(next, fresh.worker, true);
                 await send('R', 'restored', 12000);
                 assert.match(await manage(instance, '--close-wow-task'), /accepted selected live node close/);
                 await returned(next, 0);
                 console.log('WOW recovery', JSON.stringify({service: live.service.pid, worker: live.worker.pid,
-                    restarted: fresh.worker.pid, survivor: session.worker, lossMs: elapsed, ms: Math.round(performance.now() - started)}));
+                    restarted: fresh.worker.pid, survivor: survivorPid, lossMs: elapsed, ms: Math.round(performance.now() - started)}));
             }, () => true, 15000);
     } finally {
         controller.abort();

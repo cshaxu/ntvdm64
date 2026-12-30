@@ -1,5 +1,5 @@
 import { win16Image } from './images.mjs';
-import { recoverDesktop } from './recovery.mjs';
+import { observeTree, recoverDesktop } from './recovery.mjs';
 import { writeDocument } from './write.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -46,7 +46,16 @@ async function runDesktop({PackageRoot, Observer: observer, WindowObserver, Moni
             const env = { ...process.env, ...privateDesktop, TEMP: cwd, TMP: cwd,
                 PATH: bin + ';' + path.join(process.env.SystemRoot, 'System32'), MVDM_WOW_WINDOW_TRACE_PATH: out('lifetime.txt') };
             const target = path.join(testMedia('WIN31'), 'WINMINE.EXE');
-            await withMineObserver(observer, cwd, bin, out('launcher.txt'), {env, target, instance, timeout: 90000}, async session => {
+            let recovery;
+            function discover(pid, signal) {
+                const primaryWorker = observeTree(observer, cwd, bin, pid, signal).then(tree => tree.worker.pid);
+                recovery = recoverDesktop({cwd, bin, observer, tool, out, env, instance: pid,
+                    primaryWorker, monitor, target, survivor: instance, releaseSlot}).then(releaseSlot);
+                // Observe failure even when discovery itself fails before interact.
+                recovery.catch(() => {});
+                return primaryWorker;
+            }
+            await withMineObserver(observer, cwd, bin, out('launcher.txt'), {env, target, instance, discover, timeout: 90000}, async session => {
                 const pid = String(session.worker), desktop = session.desktop, id = String(instance);
                 async function probe(name, exe, args) {
                     const start = performance.now();
@@ -85,7 +94,7 @@ async function runDesktop({PackageRoot, Observer: observer, WindowObserver, Moni
                     assert.match(sol, /PASS SOL stock draw, Deal cleared nonempty waste/);
                 }
                 const results = await Promise.allSettled([
-                    recoverDesktop({cwd, bin, observer, tool, out, env, session, monitor, target, survivor: instance, releaseSlot}).then(releaseSlot),
+                    recovery,
                     interact()
                 ]);
                 for (const result of results) if (result.status === 'rejected') throw result.reason;
@@ -94,7 +103,7 @@ async function runDesktop({PackageRoot, Observer: observer, WindowObserver, Moni
                 assert.match(game, /PASS flag changed cell\+counter, F2 restored covered cell, left click changed cell/);
                 await session.launcherExited();
                 checkRetirement(path.join(cwd, 'CDLPROBE.BIN'), pid);
-            });
+            }).finally(() => Promise.allSettled([recovery]));
         }, {instance, retireOwnedUsers: true});
 }
 

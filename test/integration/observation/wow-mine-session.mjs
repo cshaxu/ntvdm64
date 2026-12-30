@@ -9,11 +9,12 @@ export async function withMineObserver(observer, stage, binary, report, options,
     const controller = new AbortController();
     const args = [path.join(binary, 'run16.exe'), stage, report, ...(startupOnly ? [] : ['--wait']),
         target, '--observation-timeout-ms', String(timeout), ...(instance ? ['--observe-run16-id', String(instance)] : []), ...(ownedJob ? ['--observer-own-job'] : [])];
+    const started = Promise.withResolvers();
     let pid;
     let finished = false;
     const completion = runOwned(observer, args, {
         cwd: stage, env, timeout: timeout + 10000,
-        signal: controller.signal, onSpawn: child => { pid = child; onSpawn?.(pid, args); }
+        signal: controller.signal, onSpawn: child => { pid = child; started.resolve(pid); onSpawn?.(pid, args); }
     }).then(receipt => ({ receipt }), error => ({ error })).finally(() => { finished = true; });
     async function verifyExit() {
         const { receipt, error } = await completion;
@@ -31,7 +32,11 @@ export async function withMineObserver(observer, stage, binary, report, options,
         const discovery = job ? ['--find-workers', binary] : ['--package-users', path.dirname(binary)];
         const deadline = Date.now() + 12000;
         let worker;
-        do {
+        if (options.discover) {
+            const root = await Promise.race([started.promise, completion.then(() => 0)]);
+            assert(root, 'Observer exited before launch');
+            worker = await options.discover(root, controller.signal);
+        } else do {
             // Let the job-scoped observer wait for NTVDM instead of launching
             // another process on each poll. Keep the outer startup deadline.
             const query = await runOwned(observer, discovery, {timeout: 10000});
