@@ -14,14 +14,22 @@ const packageProviders = new Map([
     ['vjoy-dll', {lane: 'native-contracts', profile: 'vjoy-gameport', case: 'vjoy-gameport-test'}]
 ]);
 
+export function infrastructureCase({component, architecture, lane}) {
+    if (component === 'tools') return architecture === 'host' && lane === 'test-tools';
+    if (component !== 'test-support') return false;
+    if (architecture === 'host') return lane === 'test-support';
+    return (architecture === 'x86' || architecture === 'x64') &&
+        (lane === 'native-contracts' || lane === 'host-objects');
+}
+
 export function unitComponentCoverage(paths, cases, include = () => true) {
     const owners = new Set(paths.map(file => file.split('/'))
         .filter(parts => parts[0] === 'src' && parts.length > 2).map(parts => parts[1]));
     const direct = new Map(), witnesses = new Map(), unknown = new Set();
     for (const item of cases) {
         const {component, architecture, lane} = item;
-        if (component === 'tools' && architecture === 'host' && lane === 'test-tools') continue;
-        if (component !== 'test-support' && !owners.has(component)) unknown.add(component);
+        if (infrastructureCase(item)) continue;
+        if (!owners.has(component)) unknown.add(component);
         if (item.passed !== true || (architecture !== 'x86' && architecture !== 'x64')) continue;
         direct.set(component, (direct.get(component) ?? 0) + 1);
         if (component !== 'mvdm-host' || architecture !== 'x86') continue;

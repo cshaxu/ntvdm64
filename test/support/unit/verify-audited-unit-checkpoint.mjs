@@ -8,7 +8,7 @@ import { cpus } from 'node:os';
 import fs from 'node:fs';
 import path from 'node:path';
 import { buildRunnerOptions, fixtureOptions, prepareSuiteDesktop, repo, runOwned, writeJson } from '../fixture-process.mjs';
-import { productionPaths, unitComponentCoverage } from './unit-component-coverage.mjs';
+import { productionPaths, unitComponentCoverage, infrastructureCase } from './unit-component-coverage.mjs';
 import { workerCpuPlan } from './unit-targets.mjs';
 import { checkedPath } from '../output-path.mjs';
 import { unitCpuProfile, unitProductRoot } from '../build-targets.mjs';
@@ -349,7 +349,13 @@ async function runUnitCheckpoint(OutputRoot, reserve, write, limit, persist) {
     }
     const byKind = Map.groupBy(outsideSelection, row => row.kind);
     log('Outside unit execution', Object.fromEntries([...byKind].map(([kind, rows]) => [kind, rows.length])));
+    const support = cases.filter(infrastructureCase);
+    const proved = support.filter(item => item.reused).length;
     const reused = cases.filter(item => item.reused).length;
+    log(JSON.stringify({unitScope: {
+        product: {selected: cases.length - support.length, reused: reused - proved},
+        infrastructure: {selected: support.length, reused: proved}
+    }}));
     log('PASS audited unit checkpoint: ' + cases.length + ' selected, ' +
         (cases.length - reused) + ' executed, ' + reused + ' reused; ' +
         outsideSelection.length + ' cases outside this selection');

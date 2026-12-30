@@ -74,7 +74,9 @@ checks and guest scenarios, separate their ownership and timing. Shared
 preparation need only run once. Count each scenario once and retain the
 same assertions in independent and aggregate runs.
 
-L0 unit cases target src components. Keep installation script contracts
+L0 product units target src components. Report test infrastructure self-checks
+separately within the same time and slot budget. They cannot witness a
+production component or replace its assertions. Keep installation script contracts
 with the consuming integration tier, including failure and recovery.
 For L3, run the installed PATCH\WIN.CMD on NTDOS for both normal and
 DOSONLY boots. Do not bypass the launcher by opening its PIF directly.
