@@ -41,6 +41,10 @@ function(worker_unit output source flags)
   endif()
   add_library(${unit} OBJECT "${source}")
   set_target_properties(${unit} PROPERTIES EXCLUDE_FROM_ALL TRUE COMPILE_FLAGS "${flags}")
+  # Record the actual headers consumed by each successful ABI twin.
+  if(output MATCHES "^obj/tests/(ccpu-(neg64|leaf)|object-contract/[a-z]+)[.]obj$")
+    target_compile_options(${unit} PRIVATE /sourceDependencies "${CMAKE_BINARY_DIR}/${unit}.includes.json")
+  endif()
   # Required compiler diagnostics never produce cacheable objects.
   if(output MATCHES "^obj/tests/.*-negative[.]obj$")
     set_property(TARGET ${unit} PROPERTY C_COMPILER_LAUNCHER "")

@@ -15,36 +15,36 @@ export const ninja = [process.cwd(), ...(process.env.PATH ?? process.env.Path).s
     .map(dir => path.resolve(dir, 'ninja.exe')).find(file => fs.existsSync(file));
 let tools;
 
-export function fingerprint(roots) {
+export function fingerprint(roots, directories = []) {
     const hash = createHash('sha256');
-    function visit(file, stat = fs.lstatSync(file)) {
+    function visit(file, contents, stat = fs.lstatSync(file)) {
         if (stat.isSymbolicLink()) throw Error('Linked input');
         hash.update(JSON.stringify(file));
         if (stat.isDirectory()) {
             hash.update('D');
             const entries = fs.readdirSync(file, {withFileTypes:true});
             entries.sort((a,b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
-            for (const entry of entries) visit(path.join(file, entry.name), entry);
+            for (const entry of entries) visit(path.join(file, entry.name), contents, entry);
         } else {
             if (!stat.isFile()) throw Error('Unsupported input');
-            hash.update('F' + digest(fs.readFileSync(file)));
+            hash.update(contents ? 'F' + digest(fs.readFileSync(file)) : 'F');
         }
     }
-    for (const root of roots) {
+    for (const group of [roots, directories]) for (const root of group) {
         const absolute = path.resolve(repo, root);
         if (fs.realpathSync.native(absolute).toLowerCase() !== absolute.toLowerCase()) throw Error('Redirected input');
-        visit(absolute);
+        visit(absolute, group === roots);
     }
     return hash.digest('hex');
 }
 
 // The calling test retains its existing slot through worker exit. Hashing
 // thousands of SDK inputs must not block process receipts or slot grants.
-if (workerData?.unitFingerprint) parentPort.postMessage(fingerprint(workerData.unitFingerprint));
+if (workerData?.unitFingerprint) parentPort.postMessage(fingerprint(...workerData.unitFingerprint));
 
-export function backgroundFingerprint(roots) {
+export function backgroundFingerprint(roots, directories) {
     return new Promise((resolve, reject) => {
-        const worker = new Worker(new URL(import.meta.url), {workerData:{unitFingerprint:roots}, execArgv:[]});
+        const worker = new Worker(new URL(import.meta.url), {workerData:{unitFingerprint:[roots, directories]}, execArgv:[]});
         let result;
         worker.once('message', value => { result = value; });
         worker.once('error', reject);

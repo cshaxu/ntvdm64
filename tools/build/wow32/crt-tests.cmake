@@ -5,6 +5,9 @@ target_compile_options(lib-win32-test-crt-compat-object PRIVATE /nologo /D_NO_CR
 add_library(lib-win32-test-crt-compat-provider OBJECT EXCLUDE_FROM_ALL
   "${NTVDM_REPO}/src/lib-win32/crt-compat/crt_compat.c")
 target_compile_options(lib-win32-test-crt-compat-provider PRIVATE /nologo)
+foreach(unit IN ITEMS lib-win32-test-crt-compat-object lib-win32-test-crt-compat-provider)
+  target_compile_options(${unit} PRIVATE /sourceDependencies "${CMAKE_BINARY_DIR}/${unit}.includes.json")
+endforeach()
 set(crt_root "${CMAKE_BINARY_DIR}/tests/crt")
 file(MAKE_DIRECTORY "${crt_root}")
 foreach(kind IN ITEMS standalone production)

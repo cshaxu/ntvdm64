@@ -46,7 +46,16 @@ function rejectionInputs(cache, targets) {
         const pch = object.endsWith('cmake_pch.c.obj') && units.has(unit.replace('_negative_obj', '_obj'));
         if (!pch && !units.has(unit)) continue;
         objects.push(object);
-        files.add(source.replaceAll('$:', ':').replaceAll('$ ', ' '));
+        const input = source.replaceAll('$:', ':').replaceAll('$ ', ' ');
+        files.add(input);
+        if (!pch) {
+            const manifest = path.join(cache, unit + '.includes.json');
+            const {Data} = JSON.parse(fs.readFileSync(manifest, 'utf8').replace(/^\uFEFF/, ''));
+            assert.equal(path.resolve(Data.Source).toLowerCase(), path.resolve(cache, input).toLowerCase(), manifest);
+            assert(Array.isArray(Data.Includes) && Data.Includes.length, manifest);
+            files.add(manifest);
+            for (const header of Data.Includes) files.add(path.resolve(cache, header));
+        }
         if (pch) files.add(path.join(cache, object.replace(/\.obj$/, '.pch')));
         if (unit.startsWith('lib-win32-')) files.add(path.join(cache, object));
     }
@@ -60,8 +69,8 @@ function rejectionInputs(cache, targets) {
     return [...files].sort();
 }
 
-// MSVC's Ninja depfiles omit the system headers. Resolve both toolsets from
-// the actual configuration and hash their inputs once per process.
+// Bind the full search tree membership to detect shadowing, and hash the
+// contents of all actual includes in the compiler receipts.
 const compilerHashes = new Map();
 function compilerHash(cache) {
     const tools = ['CMAKE_C_COMPILER', 'CMAKE_RC_COMPILER', 'CMAKE_LINKER', 'CMAKE_MAKE_PROGRAM',
@@ -72,15 +81,16 @@ function compilerHash(cache) {
         const vc = path.resolve(bin, '../../..');
         const sdk = path.resolve(tools[1], '../../../..');
         const kit = path.basename(path.resolve(tools[1], '../..'));
-        const roots = [...tools, path.join(vc, 'include'),
+        const includes = [path.join(vc, 'include'),
+            ...['ucrt', 'shared', 'um'].map(name => path.join(sdk, 'Include', kit, name))];
+        const roots = [...tools,
             ...['c1.dll', 'c2.dll', '1033/clui.dll', '1033/linkui.dll'].map(name => path.join(bin, name)),
             ...['libcmt', 'msvcrt', 'libvcruntime', 'vcruntime'].map(name => path.join(vc, 'lib/x86', name + '.lib')),
-            ...['ucrt', 'shared', 'um'].map(name => path.join(sdk, 'Include', kit, name)),
             ...['ucrt/x86/libucrt.lib', 'ucrt/x86/ucrt.lib', 'um/x86/kernel32.lib'].map(name => path.join(sdk, 'Lib', kit, name)),
             'tools/build', 'test/support/build-targets.mjs', 'test/support/unit/proof.mjs', import.meta.filename,
             'test/support/unit/verify-native-contracts.mjs', 'test/lib-win32/crt-compat/verify_crt_compat.mjs',
             'test/mvdm-host/dpmi32/verify_modesw_guards.mjs'];
-        compilerHashes.set(key, buildTestInputs ? fingerprint(roots) : backgroundFingerprint(roots));
+        compilerHashes.set(key, buildTestInputs ? fingerprint(roots, includes) : backgroundFingerprint(roots, includes));
     }
     return compilerHashes.get(key);
 }

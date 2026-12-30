@@ -1,4 +1,4 @@
-import { proofKey, loadProof, saveProof } from './unit/proof.mjs';
+import { fingerprint, proofKey, loadProof, saveProof } from './unit/proof.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
@@ -94,13 +94,19 @@ test('CTest registration materializes only selected build contracts', t => {
     }
     assert.equal(loadProof(key('B')), undefined);
     const extra = path.join(cache, 'added.txt');
+    const search = () => fingerprint([], [cache]);
+    const initial = search();
     fs.writeFileSync(extra, 'A');
+    const expanded = search(), consumed = fingerprint([extra], [cache]);
+    assert.notEqual(expanded, initial);
     const added = key();
     assert.notEqual(added, original);
     const {mtime} = fs.statSync(extra);
     fs.writeFileSync(extra, 'B');
     assert.deepEqual(fs.statSync(extra).mtime, mtime);
     assert.notEqual(key(), added);
+    assert.equal(search(), expanded);
+    assert.notEqual(fingerprint([extra], [cache]), consumed);
     fs.unlinkSync(extra);
     assert.equal(proofKey('registration-selftest', ['A'], [extra]), undefined);
     const {tests} = readCTest(cache, work);
