@@ -92,7 +92,7 @@ async function exercise(frontendPid,bin,deny,profile) {
         assert(desktop,'Expected a dedicated private Windows desktop');
         probes.surface++;
         probes.probe++;
-        const {commands,records}=await withWindowInput(tools,pid,desktop,report,input=>
+        const {commands,records}=await withWindowInput(tools,pid,desktop,input=>
             withSurface(path.join(tools,'mouse-tools/surface.exe'),pid,desktop,async capture=>{
                 readyMs=await exerciseExecutive({...profile,early:Version==='101',report,capture,input,until,start,deny});
             }));

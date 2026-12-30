@@ -74,12 +74,11 @@ async function captureStartup({runtime,binary},endpoint,signal) {
         assert(/^queue \d+ \d+ /m.test(captured),'No worker PCM samples captured');
 }
 
-function timings({cwd,patch,powerOffAt}) {
+function timings({cwd,patch,powerOffAt,firstInputAt}) {
     const start=fs.statSync(log('process.json')).mtimeMs;
     const checkpoints=[log('continuity.json'),...['BOOT','READY','IND','BOUND','PAIR'].map(n=>patch(n+'.BIN')),
-        ...['A.RDY','B.RDY','A.END','B.END'].map(n=>path.join(cwd,'C',n)),
-        log('editor.input-1.txt')];
-    writeJson(log('boot-timings.json'),{powerOffMs: powerOffAt ? Math.round(powerOffAt-start) : null, ...Object.fromEntries(checkpoints.map(file=>{
+        ...['A.RDY','B.RDY','A.END','B.END'].map(n=>path.join(cwd,'C',n))];
+    writeJson(log('boot-timings.json'),{firstInputMs:firstInputAt?Math.round(firstInputAt-start):null,powerOffMs: powerOffAt ? Math.round(powerOffAt-start) : null, ...Object.fromEntries(checkpoints.map(file=>{
         const stamp=fs.statSync(file,{throwIfNoEntry:false})?.mtimeMs;
         return [path.basename(file),stamp===undefined?null:Math.round(stamp-start)];
     }))});

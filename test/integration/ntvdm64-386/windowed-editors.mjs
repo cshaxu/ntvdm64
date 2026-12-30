@@ -291,9 +291,13 @@ async function play(disk,{observe,safePowerOff}) {
                     assert(frontend,'Missing editor frontend');
                     let outcome;
                     const bound = frontend;
-                    await withWindowInput(path.dirname(frontendRoot),bound,desktop(),log('editor'),(submit,readText) =>
+                    await withWindowInput(path.dirname(frontendRoot),bound,desktop(),(submit,readText) =>
                         withSurface(path.join(frontendRoot,'surface.exe'),bound,desktop(),async shot => {
-                            outcome=await dispatch(windowRecords(submit),async (label,switching)=>{
+                            const deliver=windowRecords(submit);
+                            outcome=await dispatch(async (...args)=>{
+                                await deliver(...args);
+                                disk.firstInputAt??=Date.now();
+                            },async (label,switching)=>{
                                 assert.equal(frontend,bound,'Editor frontend changed');
                                 const image=await shot();
                                 if(!image.length && switching)return;
@@ -332,7 +336,7 @@ async function play(disk,{observe,safePowerOff}) {
                 } else if([0x2000,0x2001,0x8000].includes(buttons)){
                     const editor=buttons===0x8000?undefined:buttons===0x2000?'Native':'Dos';
                     await verifyEditorFullscreen({probeRoot:frontendRoot,frontend,desktop:desktop(),prefix:log((editor?'block-':'full-')+next),
-                        blockingEditor:editor,windowedDos:true,binary,win3:Boolean(observe),send:observe&&send,readFrame,
+                        blockingEditor:editor,windowedDos:true,binary,win3:Boolean(observe),send,readFrame,
                         seed:/seedB/,singleRound:disk.version==='30'?roundtrips.length+1:undefined});
                     if(!observe)findFrontend();
                     if(!editor){

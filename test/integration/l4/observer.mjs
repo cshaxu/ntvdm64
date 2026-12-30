@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { repo, runOwned } from '../../support/fixture-process.mjs';
+import { repo } from '../../support/fixture-process.mjs';
 import { execFileSync } from '../../support/integration-process.mjs';
 import { windowRecords, withWindowInput } from '../observation/window-input.mjs';
 
@@ -61,19 +61,11 @@ export async function observeWin3({observer,frontendPid,getDesktop,done,phase,lo
     });
     const desktop=getDesktop();
     const camera=path.join(bin,'mouse-tools','surface.exe');
-    await withWindowInput(bin,pid,desktop,name(phase+'-events'),(submit,readFrame)=>
+    await withWindowInput(bin,pid,desktop,(submit,readFrame)=>
         withSurface(camera,pid,desktop,async shot=>{
             const input=windowRecords(submit);
             async function selectWindow(matches) {
-                const tools = path.join(bin, 'mouse-tools');
-                for (const down of [1, 0]) {
-                    const record = name('select-' + down + '.txt');
-                    const capture = {};
-                    const key = await runOwned(path.join(tools, 'probe.exe'), [pid, desktop,
-                        path.join(tools, 'mouse-hook.dll'), '--console-key', 23, 73, down, 3, record].map(String),
-                        { capture, timeout: 10000 });
-                    assert.equal(key.exit, 0, capture.stdout + capture.stderr);
-                }
+                for (const down of [1,0]) await submit('--console-key',[23,73,down,3]);
                 await until('windowed DOS screen', async () => {
                     const {status,text}=await readFrame();
                     return status===0 && matches(text);
