@@ -111,6 +111,9 @@ void common_base_srv_client_stop_broker_watch(void)
 { loss_callback=NULL;loss_context=NULL; }
 int ntvdm_exe_session_thread_bind(ntvdm_exe_session *instance) { bound=instance;return 1; }
 int session_thread_unbind(ntvdm_exe_session *instance) { CHECK(bound==instance);bound=NULL;return 1; }
+/* The lifecycle unit can observe a cleanup return. The Console client and
+ * naturally exiting CPU still require a terminal callback. */
+static volatile LONG cleanup_result;
 BOOL CntrlHandler(ULONG type)
 {
     CHECK(type==CTRL_CLOSE_EVENT && bound==&owner);
@@ -120,7 +123,9 @@ BOOL CntrlHandler(ULONG type)
     puts("PASS authenticated root death dispatches original-shape close callback");
     fflush(stdout);
     if (hang_close) Sleep(INFINITE);
-    ExitProcess(73); /* Test substitute for original VDM close, not guest proof. */
+    if(!cleanup_result)ExitProcess(73);
+    CHECK(InterlockedCompareExchange(&cleanup_result,73,-1)==-1);
+    return TRUE;
 }
 void TerminateVDM(void)
 {
@@ -128,7 +133,8 @@ void TerminateVDM(void)
     ntvdm_worker_lifecycle_authorize_exit();
     CHECK(vm_frontend_closes==!lifecycle_wow);
     if(expect_loss){CHECK(VdmExitCode==ERROR_INVALID_HANDLE);puts("PASS service loss reaches original worker cleanup entry with disconnected-port result");fflush(stdout);}
-    ExitProcess(74); /* Separate worker-close source entry. */
+    if(!cleanup_result)ExitProcess(74);
+    CHECK(InterlockedCompareExchange(&cleanup_result,74,-1)==-1);
 }
 ntvdm_exe_session *__cdecl session_thread_current(void) { return bound; }
 #ifndef FIXTURE_USE_HOST_CONTEXT

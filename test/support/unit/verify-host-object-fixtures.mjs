@@ -190,10 +190,10 @@ const profiles = {
             ['natural-console-ready', 73, 'PASS authenticated root death dispatches original-shape close callback'],
             ...['natural-exit', 'natural-loss', 'natural-console'].map(name =>
                 [name, 0, 'PASS natural pre-cleanup permission waits for instruction/loss']),
-            ['lifecycle-console', 73, 'PASS independent lifecycle reception without character resources'],
-            ['lifecycle-wow', 74, 'PASS independent lifecycle reception without character resources'],
-            ['lifecycle-loss', 74, 'PASS service loss reaches original worker cleanup entry'],
-            ['lifecycle-pending', 73, 'PASS independent lifecycle reception without character resources']
+            ['lifecycle-console', 0, 'PASS independent lifecycle reception without character resources'],
+            ['lifecycle-wow', 0, 'PASS independent lifecycle reception without character resources'],
+            ['lifecycle-loss', 0, 'PASS service loss reaches original worker cleanup entry'],
+            ['lifecycle-pending', 0, 'PASS independent lifecycle reception without character resources']
         ].map(([name, exit, marker]) => one('worker-lifecycle-test', [marker], {
             name, exit, args: () => ['--' + name], source: 'test/ntvdm-exe/win32/worker_lifecycle_test.c'
         }))

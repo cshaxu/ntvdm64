@@ -8,7 +8,7 @@
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T519 S18 P32, Ordinary |
+| Identifier Mode | Numeric T519 S18 P33, Ordinary |
 | Candidate Proposal | [Suites](../proposals/proposal-integration-suites-001.md) |
 | Original Owner Request | [L0 I/O](../etc/evidence/t519-s18.md) |
 | Admission And Approval | Owner added S18. Suspend [S17](../etc/evidence/t519-s17.md) after P37. |
@@ -17,7 +17,7 @@
 | Reference Baseline | b7961394cb, all A–F units. |
 | Files And ABI Surface | Test framework, fixture builds, filesystem cases, isolated desktop supervisor. No product ABI change. |
 | Applicable Rules | Execution, architecture, coding, documentation and source policy. |
-| Verification | P32 L0 only, four topological slots, isolated desktop and unchanged coverage. |
+| Verification | P33 L0 only, four topological slots, isolated desktop and unchanged coverage. |
 | Expected Markers | Matching unit selection, transient write guard and actual file, byte and time measurements. |
 | Asset Needs | Current release and prebuilt test inputs. |
 | Reporting Requirements | Compare distinct paths, observed sizes and elapsed times with the same measurement scope. |
@@ -37,6 +37,7 @@
 | P14 Verification | [Proof scheduling](../etc/evidence/t519-s18.md) 1635 selected, 10.680 s active, 12.232 s complete. |
 | P15 Verification | [ABI inputs](../etc/evidence/t519-s18.md) 1635 selected, 9.733 s active, 11.370 s complete. |
 | P16 Verification | [Local fixtures](../etc/evidence/t519-s18.md) 1635 selected, 9.971 s active, 11.506 s complete. |
+| P33 Verification | [Observe terminal cleanup and join returning lifecycle cases](../etc/evidence/t519-s18.md) 9.024 s active, 31.159 slot seconds, 402 starts, 10.532 s complete. |
 | P32 Verification | [Test worker signals and WOW queue topology without desktop peers](../etc/evidence/t519-s18.md) 8.254 s active, 28.676 slot seconds, 406 starts, 9.767 s complete. |
 | P31 Verification | [Separate native desktop references from WOW dispatch units](../etc/evidence/t519-s18.md) 8.469 s active, 29.309 slot seconds, 409 starts, 9.961 s complete. |
 | P30 Verification | [Drive heartbeat waits and isolate environment projection](../etc/evidence/t519-s18.md) 9.854 s active, 34.009 slot seconds, 410 starts, 11.377 s complete. |

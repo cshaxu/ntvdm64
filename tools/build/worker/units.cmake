@@ -472,11 +472,10 @@ worker_link("console-pointer-contract-test.exe" "/nologo /out:$out" "libcmt.lib 
 worker_group("ntcon-dispatch-unit-fixtures" "console-video-test.exe" "console-pointer-contract-test.exe")
 worker_unit("obj/tests/console_client_test.obj" "${NTVDM_REPO}/test/integration/native-console/console_client_test.c" "${profile_57}")
 worker_unit("obj/tests/console_client.obj" "${NTVDM_REPO}/src/ntvdm-exe/win32/console_client.c" "${profile_49}")
-worker_unit("obj/tests/worker_lifecycle.obj" "${NTVDM_REPO}/src/ntvdm-exe/win32/worker_lifecycle.c" "${profile_49}")
 worker_unit("obj/tests/worker_lifecycle_test.obj" "${NTVDM_REPO}/test/ntvdm-exe/win32/worker_lifecycle_test.c" "${profile_49}" "${CMAKE_BINARY_DIR}/obj/basesrv/console-group-exit.inc"
   "${CMAKE_BINARY_DIR}/obj/basesrv/console-push-control.inc")
 worker_link("worker-lifecycle-test.exe" "/nologo /opt:ref /out:$out" "onecore.lib pathcch.lib libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib ntdll.lib"
-  INPUTS "obj/tests/worker_lifecycle_test.obj" "obj/tests/worker_lifecycle.obj" "obj/compat/command.obj"
+  INPUTS "obj/tests/worker_lifecycle_test.obj" "obj/compat/command.obj"
     "obj/compat/event_thread.obj" "obj/compat/worker_control.obj" "worker-base.lib"
     "worker-command-bindings.lib" "softpc-win32-bindings.lib" "softpc-fixture-bindings.lib"
     "ntvdm-vm-frontend.lib" "common-console.lib" "lib-pipe.lib" "lib-handle.lib" "common-root.lib")

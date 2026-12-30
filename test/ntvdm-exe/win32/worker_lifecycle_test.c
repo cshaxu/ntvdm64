@@ -1,6 +1,21 @@
 #include "../../support/worker_lifecycle_fixture.h"
 #include <string.h>
 
+static HANDLE ntvdm_exe_test_terminated;
+static BOOL ntvdm_exe_test_terminate(HANDLE process,UINT code)
+{
+    CHECK(process==GetCurrentProcess() && !bound);
+    CHECK(cleanup_result==73 || cleanup_result==74);
+    CHECK(code==(cleanup_result==73 ? (UINT)CONTROL_C_EXIT :
+        expect_loss ? ERROR_INVALID_HANDLE : ERROR_CANCELLED));
+    CHECK(WaitForSingleObject(ntvdm_exe_test_terminated,0)==WAIT_TIMEOUT);
+    CHECK(SetEvent(ntvdm_exe_test_terminated));
+    return TRUE;
+}
+#define TerminateProcess ntvdm_exe_test_terminate
+#include "ntvdm-exe/win32/worker_lifecycle.c"
+#undef TerminateProcess
+
 static DWORD WINAPI ntvdm_exe_test_synchronous_command(void *request)
 {
     command_caller = GetCurrentThreadId();
@@ -211,15 +226,23 @@ static int ntvdm_exe_test_lifecycle_case(const char *name)
         CHECK(!owner.console_client && !owner.host_context.console_endpoint);
         CHECK(text || !broker_console_close);
         CHECK(!loss_callback); /* No original cleanup receiver before ready. */
+        cleanup_result=-1;
+        ntvdm_exe_test_terminated=CreateEventW(NULL,TRUE,FALSE,NULL);
+        CHECK(ntvdm_exe_test_terminated);
         if(pending)CHECK(SetEvent(broker_console_close));
         puts("PASS independent lifecycle reception without character resources");fflush(stdout);
         CHECK(!ntvdm_exe_worker_lifecycle_activate());
         if(!strcmp(name,"--lifecycle-loss")) {
             expect_loss=TRUE;CHECK(loss_callback);loss_callback(loss_context);
-            CHECK(!"loss callback returned without cleanup");
-        }
-        CHECK(SetEvent(text ? broker_console_close : broker_shutdown));
-        Sleep(10000);CHECK(!"lifecycle callback did not exit");
+        } else if(!pending)CHECK(SetEvent(text ? broker_console_close : broker_shutdown));
+        CHECK(WaitForSingleObject(ntvdm_exe_test_terminated,10000)==WAIT_OBJECT_0);
+        ntvdm_exe_worker_lifecycle_end();
+        CHECK(cleanup_result==(text ? 73 : 74));
+        CHECK(CloseHandle(ntvdm_exe_test_terminated));
+        ntvdm_exe_test_terminated=NULL;
+        cleanup_result=0;
+        expect_loss=FALSE;
+        return 0;
     }
     return 2;
 }
