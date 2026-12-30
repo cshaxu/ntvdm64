@@ -205,7 +205,8 @@ async function runUnitCheckpoint(OutputRoot, reserve, write, limit, persist) {
             if (lane === host && process.env.NTVDM_TRACE_ENTRY) {
                 const groups = Map.groupBy(report.cases, row => row.profile ?? row.suite);
                 const nativeCases = Array.from(groups, ([name, rows]) => ({
-                    name, count: rows.length, ms: Math.round(sum(rows, row => row.elapsedMs + (row.checkMs ?? 0)))
+                    name, count: rows.length, ms: Math.round(sum(rows, row => row.elapsedMs + (row.checkMs ?? 0))),
+                    slow: rows.filter(row => row.elapsedMs >= 500).map(row => [row.case, row.elapsedMs])
                 })).sort((a, b) => b.ms - a.ms);
                 log(JSON.stringify({nativeCases, graphs: report.builds.map(({architecture, graph, elapsedMs}) =>
                     [architecture, graph, elapsedMs])}));

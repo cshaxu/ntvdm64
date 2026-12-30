@@ -1139,13 +1139,14 @@ function hostBatches(jobs) {
     for (const job of jobs) {
         const {profile,arch} = job;
         const rank = Math.min(...profile.cases.map(item => unitLayer(component(profile,item))));
-        const key = [arch, rank, productGraph(profile, arch), profile.timeout].join(':');
+        const key = [arch, rank, productGraph(profile, arch)].join(':');
         let batch = profile.modules && open.get(key);
         if (!batch) {
-            batch = {rank, count:0, members:[], resource:profile.batch ?? job.name};
+            batch = {rank, count:0, timeout:Infinity, members:[], resource:profile.batch ?? job.name};
             batches.push(batch);
             if (profile.modules) open.set(key,batch);
         }
+        batch.timeout = Math.min(batch.timeout, profile.timeout ?? 10000);
         batch.members.push(job);
         batch.count += profile.batch ? 1 : profile.cases.length;
     }
@@ -1321,7 +1322,7 @@ export function prepareHost({plan, cwd}) {
             const collected = jobs.map(() => []);
             const position = new Map(jobs.map((job,index) => [job,index]));
             let saved = 0;
-            await runCaseLanes(hostBatches(jobs), batch => batch.resource, [], async ({members}) => {
+            await runCaseLanes(hostBatches(jobs), batch => batch.resource, [], async ({members,timeout}) => {
                 let results;
                 if (members[0].profile.modules) {
                     const {profile, arch} = members[0];
@@ -1335,7 +1336,7 @@ export function prepareHost({plan, cwd}) {
                             command:[path.join(dir,item.image + '.exe'), ...(item.args?.() ?? [])]};
                     });
                     const output = commands.length ? await runModuleBatch(dir, commands,
-                        {env,cwd,timeout:profile.timeout ?? 10000}) : [];
+                        {env,cwd,timeout}) : [];
                     results = new Map(items.map((item,index) => [item,output[index]]));
                     saved += Math.max(0, items.length - 1);
                 }

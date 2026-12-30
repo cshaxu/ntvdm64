@@ -1,6 +1,8 @@
 ntvwm-close-events-test
 console-text-producer-test
 guest-environment-test
+softpc-ica-lock
+softpc-delay-heartbeat
 rtl-x86-fixture
 ccpu-thread-lifecycle-test
 wow-callback-abort-ccpu

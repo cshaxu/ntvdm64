@@ -73,7 +73,7 @@ const profiles = {
                 image: 'bin/wow_' + name, name, marker: new RegExp('^PASS wow_' + name + '$', 'm')
             })),
             { image: 'bin/wow_edit_call_fixture', name: 'edit-call', marker: /^PASS legacy & reentrant destroy$/m },
-            { image: 'bin/wow_button_focus_service_probe', name: 'button-focus', separateProcess: true, unitTarget: 'button-focus-research', env: { ...process.env, MVDM_OBSERVER_PRIVATE_DESKTOP: '1' },
+            { image: 'bin/wow_button_focus_service_probe', name: 'button-focus',
                 markers: [/^private_desktop=1$/m, /^button_focus_service failures=0$/m] }
         ]
     },
@@ -937,6 +937,54 @@ function verifyImage(profile, verify, arch, image, module, frozen) {
     return digest;
 }
 
+async function runCase(verify, context) {
+    const {name, profile, timings, cache, out, arch, dual, shared, logical, batch, frozenGenerated, report, cwd} = context;
+    const label = dual ? arch : verify.name ?? verify.image;
+    const separateError = profile.inOutput || verify.markerOnStderr;
+    const module = batch && !verify.separateProcess;
+    const moduleResult = module && batch.results.get(moduleKey(verify));
+    if (module && !shared.has(label)) assert(moduleResult, 'Missing module result: ' + verify.image);
+    const image = path.join(cache, module ? 'ctest-' + path.basename(verify.image) + '.dll' : verify.image + '.exe');
+    const digest = verifyImage(profile, verify, arch, image, module, frozenGenerated);
+    if (digest) (report.images ??= {})[image] = digest;
+    if (shared.has(label)) return;
+    const args = caseArgs(cache, verify);
+    const start = performance.now();
+    const capture = {};
+    const pending = timings.evidence.pending = {image, args, arch, capture};
+    const result = await executeUnit(image, args, {
+        cwd,
+        env: verify.env ?? profile.environment?.(out, verify) ?? timings.env,
+        timeout: verify.timeout ?? profile.timeout
+    }, pending, moduleResult);
+    const expectedExit = verify.expectedExit ?? 0;
+    if (!moduleResult) ++timings.processes;
+    else if (!verify.markerOnStderr && !verify.stderrMarker) assert.equal(capture.stderr, '', verify.image);
+    const receipt = { profile: name, case: verify.name ?? verify.image, architecture: arch,
+        ...contract(name, verify, args),
+        component: verify.component ?? profile.component,
+        pid: result.pid, elapsedMs: moduleResult ? result.elapsedMs : duration(start), exit: result.exit, expectedExit, passed: false };
+    timings.cases.push(receipt);
+    if (profile.evidence) (report.runs ??= []).push({image,args,capture,...result});
+    const witness = verifyOutput(verify, result.exit, expectedExit, capture, separateError);
+    verify.checkVector?.(witness);
+    if (verify.check) {
+        const checkStart = performance.now();
+        await verify.check(cache, out, witness, arch, timings.evidence);
+        receipt.checkMs = duration(checkStart);
+    }
+    if (verify.measurements) {
+        const rows = verify.measurements(witness);
+        timings.cases.pop();
+        for (const row of rows) {
+            const selected = logical.get(row.case);
+            const inputs = selected.number == null ? selected.args : ['CCPU_BIT_CASE=' + selected.number];
+            timings.cases.push({...receipt, ...row, ...contract(name, selected, inputs), passed: true});
+        }
+    } else receipt.passed = true;
+    delete timings.evidence.pending;
+}
+
 async function runProfile(name, profile, destination, frozen, timings) {
     const {evidence} = timings;
     const architectures = profile.architectures;
@@ -975,55 +1023,11 @@ async function runProfile(name, profile, destination, frozen, timings) {
                 ...snapshot((profile.identityInputs ?? []).map(file => path.resolve(repo, file)))
             };
         }
-        const cwd = profile.inOutput ? timings.cwd : repo;
+        const cwd = batch || profile.inOutput ? timings.cwd : repo;
         const logical = profile.executions && new Map(profile.cases.map(item => [item.name ?? item.image, item]));
         if (loaded) await loadModules(batch, cache, arch, cwd, timings);
-        for (const verify of profile.executions?.(profile.cases) ?? profile.cases) {
-            const label = dual ? arch : verify.name ?? verify.image;
-            const separateError = profile.inOutput || verify.markerOnStderr;
-            const module = batch && !verify.separateProcess;
-            const moduleResult = module && batch.results.get(moduleKey(verify));
-            if (module && !shared.has(label)) assert(moduleResult, 'Missing module result: ' + verify.image);
-            const image = path.join(cache, module ? 'ctest-' + path.basename(verify.image) + '.dll' : verify.image + '.exe');
-            const digest = verifyImage(profile, verify, arch, image, module, frozenGenerated);
-            if (digest) (report.images ??= {})[image] = digest;
-            if (shared.has(label)) continue;
-            const args = caseArgs(cache, verify);
-            const start = performance.now();
-            const capture = {};
-            const pending = timings.evidence.pending = {image, args, arch, capture};
-            const result = await executeUnit(image, args, {
-                cwd,
-                env: verify.env ?? profile.environment?.(out, verify) ?? timings.env,
-                timeout: verify.timeout ?? profile.timeout
-            }, pending, moduleResult);
-            const expectedExit = verify.expectedExit ?? 0;
-            if (!moduleResult) ++timings.processes;
-            else if (!verify.markerOnStderr && !verify.stderrMarker) assert.equal(capture.stderr, '', verify.image);
-            const receipt = { profile: name, case: verify.name ?? verify.image, architecture: arch,
-                ...contract(name, verify, args),
-                component: verify.component ?? profile.component,
-                pid: result.pid, elapsedMs: moduleResult ? result.elapsedMs : duration(start), exit: result.exit, expectedExit, passed: false };
-            timings.cases.push(receipt);
-            if (profile.evidence) (report.runs ??= []).push({image,args,capture,...result});
-            const witness = verifyOutput(verify, result.exit, expectedExit, capture, separateError);
-            verify.checkVector?.(witness);
-            if (verify.check) {
-                const checkStart = performance.now();
-                await verify.check(cache, out, witness, arch, timings.evidence);
-                receipt.checkMs = duration(checkStart);
-            }
-            if (verify.measurements) {
-                const rows = verify.measurements(witness);
-                timings.cases.pop();
-                for (const row of rows) {
-                    const selected = logical.get(row.case);
-                    const inputs = selected.number == null ? selected.args : ['CCPU_BIT_CASE=' + selected.number];
-                    timings.cases.push({...receipt, ...row, ...contract(name, selected, inputs), passed: true});
-                }
-            } else receipt.passed = true;
-            delete timings.evidence.pending;
-        }
+        const context = {name, profile, timings, cache, out, arch, dual, shared, logical, batch, frozenGenerated, report, cwd};
+        for (const item of profile.executions?.(profile.cases) ?? profile.cases) await runCase(item, context);
         // Subsequent module receipts only consume captured streams.
         if (batch && !loaded && !profile.matrix && !profile.cases.some(item => item.separateProcess)) continue;
         for (const [file, hash] of Object.entries(frozenGenerated)) {
@@ -1105,7 +1109,7 @@ export function prepareNative({ OutputRoot: output, plan, cwd }) {
                 profile.generatedInputs = [profile.map.file];
             }
             if (name === 'wow-extension-contracts') profile.generatedInputs = ['build.ninja', 'ctest-extension-original-frame.dll.map'];
-            const key = [buildGraph(profile), layer, !!profile.inOutput].join(':');
+            const key = [buildGraph(profile), layer].join(':');
             if (!batches.has(key)) batches.set(key, new Map());
             batch = batches.get(key);
             // A private desktop or process-lifetime assertion needs a separate process.

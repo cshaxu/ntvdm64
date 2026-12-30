@@ -1,24 +1,23 @@
 #pragma once
-/* Bind before the first HWND. Exit the UI thread before closing its desktop. */
+/* Each case owns a fresh GUI thread and input queue on the suite desktop. */
 static int focus_test(void);
-static DWORD WINAPI run_focus_case(void *desktop)
+static DWORD WINAPI run_focus_case(void *unused)
 {
-    if(!SetThreadDesktop(desktop))return 2;
+    WCHAR expected[64], actual[64];
+    DWORD bytes, n=GetEnvironmentVariableW(L"NTVDM_SUITE_DESKTOP",expected,ARRAYSIZE(expected));
+    (void)unused;
+    if(!n || n>=ARRAYSIZE(expected) || wcsncmp(expected,L"NTVDMSuite-",11) ||
+       !GetUserObjectInformationW(GetThreadDesktop(GetCurrentThreadId()),UOI_NAME,
+           actual,sizeof(actual),&bytes) || wcscmp(actual,expected))return 2;
     puts("private_desktop=1");
     return focus_test();
 }
 static int on_focus_desktop(void)
 {
-    char name[64];
-    sprintf_s(name,sizeof(name),"WowFocus-%lu",GetCurrentProcessId());
-    HDESK desk=CreateDesktopA(name,NULL,NULL,0,GENERIC_ALL,NULL);
-    if(!desk)return 2;
-    HANDLE ui=CreateThread(NULL,0,run_focus_case,desk,0,NULL);
+    HANDLE ui=CreateThread(NULL,0,run_focus_case,NULL,0,NULL);
     DWORD code=2;
-    if(ui) {
-        if(WaitForSingleObject(ui,INFINITE)!=WAIT_OBJECT_0)ExitProcess(2);
-        if(!GetExitCodeThread(ui,&code))code=2;
-        if(!CloseHandle(ui))code=2;
-    }
-    return CloseDesktop(desk) ? (int)code : 2;
+    if(!ui)return 2;
+    if(WaitForSingleObject(ui,INFINITE)!=WAIT_OBJECT_0)ExitProcess(2);
+    if(!GetExitCodeThread(ui,&code))code=2;
+    return CloseHandle(ui) ? (int)code : 2;
 }

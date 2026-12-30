@@ -3,6 +3,7 @@
 #undef CreateThread
 
 extern void InitializeIcaLock(void);
+extern RTL_CRITICAL_SECTION IcaLock;
 extern void host_ica_lock(void);
 extern void host_ica_unlock(void);
 extern void ica_RestartInterrupts(ULONG mask);
@@ -168,6 +169,7 @@ int main(void)
             fprintf(stderr, "scheduled IRQ %u failed\n", irq);
             return 5;
         }
+    DeleteCriticalSection(&IcaLock);
     puts("PASS: ICA lock, 8 release masks and 16 scheduled IRQs");
     return 0;
 }

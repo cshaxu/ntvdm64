@@ -113,13 +113,11 @@ static int focus_test(void)
     CHECK(parent != NULL);
     if (parent) {
         public_service_check(parent);
-        probe(parent,FALSE,BS_RADIOBUTTON);
-        probe(parent,TRUE,BS_RADIOBUTTON);
-        probe(parent,FALSE,BS_AUTORADIOBUTTON);
-        probe(parent,TRUE,BS_AUTORADIOBUTTON);
-        if (!actual_focus) {
-            actual_focus = TRUE;
+        for (int pass=0;pass<2;pass++) {
+            actual_focus = pass;
             probe(parent,FALSE,BS_RADIOBUTTON);
+            probe(parent,TRUE,BS_RADIOBUTTON);
+            probe(parent,FALSE,BS_AUTORADIOBUTTON);
             probe(parent,TRUE,BS_AUTORADIOBUTTON);
         }
         CHECK(DestroyWindow(parent));
@@ -127,12 +125,8 @@ static int focus_test(void)
     CHECK(UnregisterClassW(MAKEINTATOM(atom),cls.hInstance));
     return failures != 0;
 }
-int __cdecl main(int argc, char **argv)
+int __cdecl main(void)
 {
-    actual_focus = argc == 2 && !strcmp(argv[1], "--actual-focus");
-    if (argc > 1 && !actual_focus) return 2;
-    if (!GetEnvironmentVariableA("MVDM_OBSERVER_PRIVATE_DESKTOP", NULL, 0))
-        return focus_test();
     CHECK(on_focus_desktop()==0);
     printf("button_focus_service failures=%u\n",failures);
     return failures != 0;
