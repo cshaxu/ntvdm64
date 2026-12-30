@@ -50,8 +50,6 @@ push di
 api 2,5
 test ax,ax
 jz fatal
-mov word [stop_result-data],1
-call snapshot
 push ds
 push word mm_name-data
 api 1,95
@@ -63,16 +61,12 @@ push ds
 push word module_path-data
 push word 260
 api 1,49
-mov word [stop_result-data],2
-call snapshot
 push ds
 push word dll_name-data
 api 1,95
 cmp ax,32
 jb fatal
 mov [before-data],ax
-mov word [stop_result-data],3
-call snapshot
 %ifdef OLESERVER
 push word [timer-data]
 push word 0
@@ -176,19 +170,12 @@ mov [quiet-data+4*sample+2],dx
 %endif
 call far [start_ptr-data]
 mov [timer-data],ax
-mov word [stop_result-data],10
-call snapshot
 call wait_interval
-mov word [stop_result-data],11
-call snapshot
 call far [query_ptr-data]
 mov [before-data],ax
 mov [bad-data],dx
-mov word [stop_result-data],12
-call snapshot
 call far [stop_ptr-data]
 mov [stop_result-data],ax
-call snapshot
 ; Drain callbacks in flight for five 20 ms periods. Keep the full
 ; 750 ms quiet window after this sample and the timer-free control.
 mov word [interval-data],100
@@ -196,7 +183,6 @@ call wait_interval
 mov word [interval-data],750
 call far [query_ptr-data]
 mov [settled-data],ax
-call snapshot
 call wait_interval
 call far [query_ptr-data]
 mov [final_count-data],ax
@@ -221,29 +207,6 @@ int 0x21
 fatal:
 mov ax,0x4c01
 int 0x21
-snapshot:
-push ax
-push bx
-push cx
-push dx
-mov dx,filename-data
-xor cx,cx
-mov ah,0x3c
-int 0x21
-jc .done
-mov bx,ax
-mov dx,report-data
-mov cx,report_end-report
-mov ah,0x40
-int 0x21
-mov ah,0x3e
-int 0x21
-.done:
-pop dx
-pop cx
-pop bx
-pop ax
-ret
 %ifndef LOAD_ONLY
 wait_interval:
 call far [time_ptr-data]

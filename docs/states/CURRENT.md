@@ -2,8 +2,29 @@
 
 ## Current Work
 
-**No active M/T/S packet.** T519 S19 is closed.
-T519 remains open. S17 remains paused.
+**Active: M0 T519 S20** L2 WOW workflow, Ordinary Mode.
+
+## Active Packet
+
+| Field | Value |
+| --- | --- |
+| Identifier Mode | Numeric T519 S20 P1, Ordinary |
+| Candidate Proposal | [Suites](../proposals/proposal-integration-suites-001.md) |
+| Original Owner Request | Audit L2 in parallel, eliminate redundant starts and waits, target 10 s active. |
+| Admission And Approval | Owner admitted S20 after S19. S17 remains paused. |
+| Objective | Preserve all observable WOW faults with fewer launches and less waiting. |
+| Non-goals | No product, public component or mirror edits. No L3–L5. |
+| Reference Baseline | 5f7477d420 and S19 qualification. |
+| Files And ABI Surface | Win16 integration, observation support and fixed test payloads. No product ABI change. |
+| Applicable Rules | Execution, architecture, coding, documentation and source policy. |
+| Verification | Four topological slots, private desktops, L2 then combined L0–L2. |
+| Expected Markers | All selected WOW groups and full unit checkpoint. |
+| Asset Needs | Current release, Win31 and fixed test payloads. |
+| Reporting Requirements | Starts, slot time, active and wall time, coverage and residual risk. |
+| Stop Conditions | Reduced coverage, loss of isolation or ownership. |
+| Exit Criteria | L0 and L1 each within 10 s, report L2 against 10 s target. |
+| Similar-Issue Sweep | Desktop, recovery, interop, files, messages and idle. |
+| P1 Evidence | [L2 audit](../etc/evidence/t519-s20.md). Joint pass, L2 13.721 s. Target and L1 proof misses remain open. |
 
 ## S19 Closure Record
 

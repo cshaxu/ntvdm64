@@ -5,7 +5,6 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { fixtureOptions, freshEvidence, hashFile, repo, runOwned } from '../../support/fixture-process.mjs';
-import { privateDesktop } from '../../support/integration-process.mjs';
 import { findWorkers, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
 
 const { PackageRoot, Observer, OutputRoot, Case } = fixtureOptions(['PackageRoot', 'Observer', 'OutputRoot', 'Case']);
@@ -16,23 +15,10 @@ const copy = (file, target) => fs.copyFileSync(file, target, fs.constants.COPYFI
 
 async function application(bin, work, name, report, signal) {
     const start = performance.now();
-    const log = evidence(report + '.txt');
-    const env = { ...process.env, ...privateDesktop, PATH: bin + ';' + path.join(process.env.SystemRoot, 'System32') };
-    if (report !== 'playback' && report !== 'lfn-COM') {
-        const run = await runOwned(path.join(bin, 'run16.exe'), ['--wait', name],
-            {cwd: work, env, signal, timeout: 55000});
-        assert.equal(run.exit, 0, report + ' ' + run.stderr);
-        console.log(report, 'ms', Math.round(performance.now() - start));
-        return;
-    }
-    const result = await runOwned(observer, [path.join(bin, 'run16.exe'), work, log, '--wait',
-        name, '--observation-timeout-ms', '45000'], {
-        cwd: work, env, signal, timeout: 55000
-    });
-    assert.equal(result.exit, 0, report + ' observer failed ' + result.stderr);
-    const text = fs.readFileSync(log, 'utf8');
-    assert.match(text, /^result=exited\r?$/m);
-    assert.match(text, /^exit=0x00000000\r?$/m);
+    const env = { ...process.env, PATH: bin + ';' + path.join(process.env.SystemRoot, 'System32') };
+    const run = await runOwned(path.join(bin, 'run16.exe'), ['--wait', name],
+        {cwd: work, env, signal, timeout: 55000});
+    assert.equal(run.exit, 0, report + ' ' + run.stderr);
     console.log(report, 'ms', Math.round(performance.now() - start));
 }
 
@@ -65,6 +51,8 @@ async function filenames(stage, bin) {
         }
         assert(!completed, 'Concurrent search barrier lost a client');
         for (const work of folders) fs.writeFileSync(path.join(work, 'GO'), '', { flag: 'wx' });
+        await Promise.race(pending);
+        console.log('slot-released');
         await Promise.all(pending);
         for (const dir of folders) {
             const result = fs.readFileSync(path.join(dir, 'RESULT.BIN'));
@@ -191,12 +179,11 @@ async function media(stage, bin, retire) {
     for (const mode of modes) {
         const name = mode === 'user' ? 'TMRPROBE' : 'MMTPROB';
         const suffix = ['user', 'local'].includes(mode) ? '' : '-' + mode;
-        const dir = path.join(work, mode === 'no-timer' ? 'idle' : mode);
-        fs.mkdirSync(dir);
-        if (mode === 'local') {
-            await retire();
-            copy(original, path.join(dir, 'MMSYSTEM.DLL'));
-        }
+        // A fresh worker needs clean module state, but playback already
+        // staged the same local provider and writes a distinct receipt.
+        const dir = mode === 'local' ? work : path.join(work, mode === 'no-timer' ? 'idle' : mode);
+        if (mode === 'local') await retire();
+        else fs.mkdirSync(dir);
         const image = guestPayload(dir, win16Image(name + suffix + '.EXE'), name + '.EXE');
         if (mode !== 'user') guestPayload(dir, win16Image('MMTPROBE.DLL'));
         await application(bin, dir, image, mode);

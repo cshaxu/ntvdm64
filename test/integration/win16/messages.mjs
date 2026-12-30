@@ -59,6 +59,7 @@ function session(stage, bin) {
             env: { ...process.env, MVDM_WOW_WINDOW_TRACE_PATH: trace,
                 PATH: [bin, stage, path.join(process.env.SystemRoot, 'System32')].join(';') }
         };
+        if (label === 'separate') options.onOutput = chunk => process.stdout.write(chunk);
         const started = performance.now();
         let result;
         const params = args.map(a => a.startsWith('@') ? file(a.slice(1)) :
@@ -73,6 +74,8 @@ function session(stage, bin) {
         }
         console.log(label, 'ms', Math.round(performance.now() - started));
         const records = () => fs.existsSync(trace) ? fs.readFileSync(trace).subarray(begin).toString() : '';
+        if (result.exit && label === 'separate' && fs.existsSync(file('native.txt')))
+            throw Error(result.stderr + text(file('native.txt')));
         assert.equal(result.exit, 0, label + ' exit ' + result.exit + ' ' + result.stderr);
         if (!isolated) return {file, trace: records};
         const observed = text(report);
@@ -88,7 +91,7 @@ function retirement(task, pid) {
 }
 
 function checkRetirement(trace, task, pid) {
-    assert.equal(trace().match(retirement(task, pid))?.length, 1, 'Expected one retirement for ' + task);
+    assert.equal(trace.match(retirement(task, pid))?.length, 1, 'Expected one retirement for ' + task);
 }
 
 const variants = {
@@ -181,7 +184,8 @@ async function exchange(run, bin, label) {
     const extra = effects.slice(7);
     if (cross) return workerPair(file, bin, s, r, pid, extra[0], tx, rx);
     assert(s.id !== r.id && s.peer === r.id);
-    for (const client of [s, r]) checkRetirement(trace, client.id, pid);
+    const records = trace();
+    for (const client of [s, r]) checkRetirement(records, client.id, pid);
     if (external) assert(extra[0] && extra[0] !== pid && extra[1] === (label === 'x86' ? 32 : 64));
     if (label === 'create') {
         // This local pair checks both fresh and borrowed native procedures before construction.
@@ -263,7 +267,8 @@ async function controls(run, bin) {
             const first = fs.readFileSync(report);
             const id = first.readUInt16LE(26);
             const until = performance.now() + 10000;
-            while (performance.now() < until && (!trace().match(retirement(id))))
+            let records;
+            while (!(records = trace()).match(retirement(id)) && performance.now() < until)
                 await delay(50);
             const b = packet(report, 'CTL1', 9 * 38);
             const task = b.readUInt16LE(26);
@@ -280,7 +285,7 @@ async function controls(run, bin) {
                     assert.deepEqual(row.slice(15), [1, 2]);
                 }
             }
-            checkRetirement(trace, task);
+            checkRetirement(records, task);
         } else if (name === 'EMBTEST') {
             const b = packet(report, 'EMB1', 24);
             assert.equal(b.toString('ascii', 12, 16), 'EMB1');

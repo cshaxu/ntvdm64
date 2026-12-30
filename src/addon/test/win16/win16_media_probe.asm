@@ -1,6 +1,6 @@
 ; Independently authored NE acceptance witness; not replacement guest media.
 ; Original MMSYSTEM public ordinals; independent enumeration/query/error probe.
-; Uses quiet 500Hz then1000Hz unsigned8-bit PCM, half a second each.
+; Uses quiet 500 Hz then 1000 Hz unsigned 8-bit PCM, 360 ms each.
 ; No input capture, driver installation or settings mutation.
 bits 16
 org 0
@@ -61,7 +61,6 @@ api 3,201
 mov [midiout-data],ax
 api 3,301
 mov [midiin-data],ax
-call snapshot
 push ds
 push word wavehandle-data
 push word 0xffff
@@ -88,7 +87,6 @@ push word 0
 push word 1
 api 3,404
 mov [wavebad-data],ax
-call snapshot
 push ds
 push word midihandle-data
 push word 0x7fff
@@ -100,7 +98,6 @@ push word 0
 push word 0
 api 3,204
 mov [midibad-data],ax
-call snapshot
 push word 0xfffe
 push word 0x0804
 push word 0
@@ -240,7 +237,6 @@ push word [livehandle-data]
 api 3,405
 mov [reclosed-data],ax
 .wave_end:
-call snapshot
 cmp word [midiout-data],0
 je .midi_end
 push ds
@@ -260,7 +256,6 @@ push word [midi_live-data]
 api 3,205
 mov [midi_closed-data],ax
 .midi_end:
-call snapshot
 mov ax,ds
 mov [mci_parms+10-data],ax
 mov [mci_parms+14-data],ax
@@ -287,13 +282,7 @@ api 3,701
 mov [mci_closed-data],ax
 mov [mci_closed+2-data],dx
 .mci_end:
-call snapshot
-mov ax,0x4c00
-int 0x21
-fatal:
-mov ax,0x4c01
-int 0x21
-snapshot:
+; The host reads one complete MED1 record after the task exits.
 push ds
 push word filename-data
 push word 0
@@ -308,7 +297,11 @@ push word report_end-report
 api 1,86
 push word [file-data]
 api 1,81
-ret
+mov ax,0x4c00
+int 0x21
+fatal:
+mov ax,0x4c01
+int 0x21
 code_end:
 dw calls
 %assign i 1
@@ -365,16 +358,18 @@ dd 0
 mci_type: db 'waveaudio',0
 mci_file: db 'T478.WAV',0
 header: dw tone-data,0
-dd 8000,0,0,0,0,0,0
+dd tone_end-tone,0,0,0,0,0,0
+; Leave two complete 100 ms analysis windows even at an unaligned start.
 tone:
-%rep 250
+%rep 180
 times 8 db 0x90
 times 8 db 0x70
 %endrep
-%rep 500
+%rep 360
 times 4 db 0x90
 times 4 db 0x70
 %endrep
+tone_end:
 tick: dw 0
 format: dw 1,1
 dd 8000,8000

@@ -26,6 +26,7 @@ Only .ccache and .ninja persist in build. Never write test output to source inst
 | S17 | Paused after P37. Rebuild L4 with six DOS journeys, verified install reuse, actual Win3 modes and dual editors. Hot active ≤30 s. Measure cold independently. |
 | S18 | Closed P36. L0 active ≤10 s. [Evidence](../evidence/t519-s18.md). |
 | S19 | Closed P5. [L1 workflow cost](../evidence/t519-s19.md). Run all user journeys and validate seven infrastructure contracts by input. Cold and hot ≤10 s active, retaining L0. |
+| S20 | [P1 evidence](../evidence/t519-s20.md). Audit WOW journeys, keep real application boundaries and aim for 10 s active in L2. |
 
 Count each entire command including common preparation and cleanup. Preserve
 the prior tiers at each step. The final measurement uses a single graph with

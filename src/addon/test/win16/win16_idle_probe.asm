@@ -104,6 +104,18 @@ call checkpoint               ; retain progress even on a failed deadline
 %endif
 cmp word [message-data+2],0x113
 jne .pump
+%ifndef SHARED_WITNESS
+; Keep pumping until the host has sampled both live workers (registrar)
+; or recorded the registrar's exit offset (peer). Leave a real idle
+; dispatch and timer tick after that sample before returning.
+cmp word [ticks-data],TICK_LIMIT-2
+jne .count
+mov dx,release_file-data
+mov ax,0x4300
+int 0x21
+jc .pump
+.count:
+%endif
 inc word [ticks-data]
 cmp word [ticks-data],TICK_LIMIT
 jb .pump
@@ -253,6 +265,13 @@ message: times 18 db 0
 filename: db 'IDLPEER.BIN',0
 %else
 filename: db 'IDLPROBE.BIN',0
+%endif
+%ifndef SHARED_WITNESS
+%ifdef PEER
+release_file: db 'PEER.GO',0
+%else
+release_file: db 'FIRST.GO',0
+%endif
 %endif
 data_end:
 image_end:

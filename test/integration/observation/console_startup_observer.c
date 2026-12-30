@@ -3078,15 +3078,60 @@ static DWORD watch_exact_process(HANDLE process, DWORD pid, DWORD timeout)
     return wait;
 }
 
+static BOOL process_identity(HANDLE process, const char *expected, FILETIME *created)
+{
+    char image[MAX_PATH];
+    DWORD size = MAX_PATH;
+    FILETIME exited, kernel, user;
+    return (!expected || (QueryFullProcessImageNameA(process, 0, image, &size) &&
+                          !_stricmp(image, expected))) &&
+           GetProcessTimes(process, created, &exited, &kernel, &user);
+}
+
+/* Hold one set of process objects across an externally triggered retirement.
+ * A handle stays valid even if the PID is reused before the final check. */
+static int watch_process_group(int argc, char **args)
+{
+    HANDLE handles[MAXIMUM_WAIT_OBJECTS];
+    FILETIME creation[MAXIMUM_WAIT_OBJECTS];
+    DWORD count = (DWORD)argc / 2, opened = 0, i, code;
+    int result = 1;
+    if (!count || count > MAXIMUM_WAIT_OBJECTS || argc % 2) return 2;
+    for (i = 0; i < count; ++i) {
+        char *end;
+        DWORD pid = strtoul(args[2*i], &end, 10);
+        if (!pid || *end) goto done;
+        handles[i] = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION | SYNCHRONIZE, FALSE, pid);
+        if (!handles[i]) goto done;
+        ++opened;
+        if (!process_identity(handles[i], args[2*i+1], &creation[i])) goto done;
+    }
+    puts("ready"); fflush(stdout);
+    if (getchar() != 'P' || WaitForMultipleObjects(count, handles, FALSE, 0) != WAIT_TIMEOUT) goto done;
+    for (i = 0; i < count; ++i)
+        printf("%s%lu:%08lx%08lx", i ? " " : "", GetProcessId(handles[i]),
+               creation[i].dwHighDateTime, creation[i].dwLowDateTime);
+    puts(""); fflush(stdout);
+    if (getchar() != 'E' || WaitForMultipleObjects(count, handles, TRUE, 30000) != WAIT_OBJECT_0) goto done;
+    for (i = 0; i < count; ++i) {
+        if (!GetExitCodeProcess(handles[i], &code)) goto done;
+        printf("%s%lu", i ? " " : "", code);
+    }
+    puts(""); fflush(stdout);
+    result = 0;
+done:
+    while (opened) CloseHandle(handles[--opened]);
+    return result;
+}
+
 static int wait_exact_process_exit(const char *pid_text, const char *expected,
                                    const char *creation_text, const char *watch_text)
 {
     char *end;
-    DWORD pid = strtoul(pid_text, &end, 10), size = MAX_PATH, code;
+    DWORD pid = strtoul(pid_text, &end, 10), code;
     ULONGLONG expected_creation = 0;
     DWORD timeout = 30000;
-    char image[MAX_PATH];
-    FILETIME created, exited, kernel, user;
+    FILETIME created;
     HANDLE process;
     int result = 1;
 
@@ -3104,9 +3149,7 @@ static int wait_exact_process_exit(const char *pid_text, const char *expected,
     }
     process = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION | SYNCHRONIZE, FALSE, pid);
     if (!process) return 1;
-    if (((creation_text && !strcmp(expected, "-")) ||
-         (QueryFullProcessImageNameA(process, 0, image, &size) && !_stricmp(image, expected))) &&
-        GetProcessTimes(process, &created, &exited, &kernel, &user) &&
+    if (process_identity(process, creation_text && !strcmp(expected, "-") ? NULL : expected, &created) &&
         WaitForSingleObject(process, 0) == WAIT_TIMEOUT) {
         ULONGLONG actual_creation = ((ULONGLONG)created.dwHighDateTime << 32) | created.dwLowDateTime;
         ULONGLONG difference = actual_creation > expected_creation
@@ -3505,6 +3548,8 @@ int main(int argc, char **argv)
         return observe_package_processes(NULL, LIST_USERS);
     if ((argc == 6 || argc == 7) && strcmp(argv[1], "--stop-exact-package-process") == 0)
         return stop_exact_package_process(argv[2], argv[3], argv[4], argv[5], argc == 7 ? argv[6] : NULL);
+    if (argc >= 4 && !strcmp(argv[1], "--watch-process-group"))
+        return watch_process_group(argc - 2, argv + 2);
     if ((argc == 4 || argc == 5) && strcmp(argv[1], "--wait-exact-process-exit") == 0)
         return wait_exact_process_exit(argv[2], argv[3], argc == 5 ? argv[4] : NULL, NULL);
     if (argc == 5 && strcmp(argv[1], "--watch-exact-process") == 0)

@@ -44,6 +44,12 @@ static BOOL observe_workers(const char *trace, const char *image,
     return count==2;
 }
 
+static BOOL release_worker(const char *file)
+{
+    HANDLE marker=CreateFileA(file,GENERIC_WRITE,0,NULL,CREATE_NEW,FILE_ATTRIBUTE_NORMAL,NULL);
+    return marker!=INVALID_HANDLE_VALUE && CloseHandle(marker);
+}
+
 int main(int argc,char **argv)
 {
     PROCESS_INFORMATION child[2]={{0}};
@@ -74,6 +80,7 @@ int main(int argc,char **argv)
         }
     }
     fputs("PASS both startup-only launchers returned with workers alive\n",log);fflush(log);
+    if(!release_worker("FIRST.GO"))goto done;
     first=WaitForMultipleObjects(2,workers,FALSE,5000);
     if(first>WAIT_OBJECT_0+1)goto done;
     first-=WAIT_OBJECT_0;
@@ -90,12 +97,15 @@ int main(int argc,char **argv)
         fprintf(log,"worker-exited pid=%lu exit=0 peer=%lu trace_bytes=%lld\n",
             ids[first],ids[1-first],size.QuadPart);fflush(log);
     }
+    if(!release_worker("PEER.GO"))goto done;
+    puts("slot-released");fflush(stdout);
     if(WaitForSingleObject(workers[1-first],5000)!=WAIT_OBJECT_0 ||
         !GetExitCodeProcess(workers[1-first],&worker_status) || worker_status)goto done;
     fprintf(log,"worker-exited pid=%lu exit=0 final=1\n",ids[1-first]);
     fputs("PASS both independent requests completed\n",log);result=0;
 done:
     fprintf(log,"result=%d exit0=%lu exit1=%lu\n",result,status[0],status[1]);
+    if(result)fprintf(stderr,"idle workers failed: observed=%lu,%lu launch=%lu,%lu error=%lu\n",ids[0],ids[1],status[0],status[1],GetLastError());
     fclose(log);
     for(i=0;i<2;++i){if(child[i].hThread)CloseHandle(child[i].hThread);if(child[i].hProcess)CloseHandle(child[i].hProcess);}
     for(i=0;i<2;++i)if(workers[i])CloseHandle(workers[i]);

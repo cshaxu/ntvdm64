@@ -6,7 +6,7 @@ import { runOwned } from '../../support/fixture-process.mjs';
 import { withObserverController } from '../observation/test-input-event.mjs';
 import { privateDesktop } from '../../support/integration-process.mjs';
 import { assertNoConflictingPackageBroker } from '../observation/runtime-package.mjs';
-import { pinTestProcess, stopTestPackageProcess } from '../observation/pinned-test-process.mjs';
+import { stopTestPackageProcess } from '../observation/pinned-test-process.mjs';
 
 // Call while the first desktop is still live, before its normal game actions.
 // The disposable instance uses that observer's PID, never the user's instance.
@@ -19,7 +19,7 @@ export async function recoverDesktop({cwd, bin, observer, tool, out, env, sessio
     const report = name => out('loss-' + name + '.txt');
     const mine = ['--wait', target];
     const controller = new AbortController();
-    const launches = [], held = [];
+    const launches = [];
     // Neither inherited kill-on-close containment nor a second instance's
     // retirement records may provide evidence for the main desktop.
     const inherited = Object.fromEntries(Object.entries(env).filter(([key]) =>
@@ -85,7 +85,7 @@ export async function recoverDesktop({cwd, bin, observer, tool, out, env, sessio
         assert.equal(result.exit, 0, command + ' ' + result.stderr + result.stdout);
         return result.stdout;
     }
-    const snapshot = async () => JSON.parse(await manage(instance, '--tree-json'));
+    const snapshot = async (id = instance) => JSON.parse(await manage(id, '--tree-json'));
 
     async function projected(client, match) {
         const deadline = performance.now() + 12000;
@@ -96,6 +96,22 @@ export async function recoverDesktop({cwd, bin, observer, tool, out, env, sessio
             await delay(35);
         } while (!client.ended && performance.now() < deadline);
         assert.fail('Expected live projection for ' + client.report);
+    }
+
+    function withPins(rows, action) {
+        const args = rows.flatMap(row => [String(row.pid), row.image]);
+        return withObserverController(observer, ['--watch-process-group', ...args], async send => {
+            const pinned = await send('P', /^\d+:[\da-f]{16}( \d+:[\da-f]{16})*$/i);
+            const pins = pinned.split(' ').map(pair => {
+                const [pid, created] = pair.split(':');
+                return {pid: Number(pid), created};
+            });
+            assert.deepEqual(pins.map(p => p.pid), rows.map(r => r.pid));
+            await action(pins);
+            const codes = (await send('E', /^\d+( \d+)*$/, 30000)).split(' ').map(Number);
+            assert.equal(codes.length, rows.length);
+            return codes;
+        });
     }
 
     // Closing the DOS root must not retire the same service's live WOW worker.
@@ -112,15 +128,12 @@ export async function recoverDesktop({cwd, bin, observer, tool, out, env, sessio
         const {rows, row} = await projected(dos, r => r.category === 2 && r.kind === 0 && r.depth === 1);
         const root = rows.find(r => r.category === 1 && r.key === row.parent);
         assert(root && root.actions);
-        const pins = [];
-        try {
-            pins.push(await pinTestProcess(observer, root.pid, image('ntcon')));
-            pins.push(await pinTestProcess(observer, row.pid, image('ntvdm')));
+        const codes = await withPins([{pid: root.pid, image: image('ntcon')}, {pid: row.pid, image: image('ntvdm')}], async () => {
             assert.equal(fs.readFileSync(ready, 'ascii').trim(), 'READY');
             assert.match(await manage(instance, '--close-node', [1, root.pid]), /accepted selected live node close/);
-            assert.deepEqual(await Promise.all(pins.map(p => p.exit())), [0, 255]);
-            await returned(dos, 0);
-        } finally { await Promise.all(pins.map(p => p.close())); }
+        });
+        assert.deepEqual(codes, [0, 255]);
+        await returned(dos, 0);
         assert(!(await snapshot()).some(r => r.key === root.key));
     }
 
@@ -148,8 +161,8 @@ export async function recoverDesktop({cwd, bin, observer, tool, out, env, sessio
         const live = await tree(wow, true);
         assert.deepEqual(live.worker, initial.worker);
         assert.deepEqual(live.service, initial.service);
-        const mixed = await snapshot();
-        const primary = JSON.parse(await manage(survivor, '--tree-json'));
+        // The two disjoint services must each see only their own live rows.
+        const [mixed, primary] = await Promise.all([snapshot(), snapshot(survivor)]);
         for (const {pid} of [live.worker, live.carrier]) {
             assert(mixed.some(row => row.category === 2 && row.pid === pid), JSON.stringify(mixed));
             assert(!primary.some(row => row.pid === pid));
@@ -162,25 +175,20 @@ export async function recoverDesktop({cwd, bin, observer, tool, out, env, sessio
         for (const row of mixed.filter(r => r.category === 3)) {
             assert(!row.pid && row.depth === 1 && row.parent === wowNode.key && row.actions <= 1 && row.image);
         }
-        // All handles must refer to the same live tree before service loss.
-        // Drain every waiter so a partial failure still closes every pin.
-        const pins = await Promise.allSettled(Object.values(live).map(row =>
-            pinTestProcess(observer, row.pid, row.image)));
-        for (const pin of pins) if (pin.status === 'fulfilled') held.push(pin.value);
-        for (const pin of pins) if (pin.status === 'rejected') throw pin.reason;
-        assert(!wow.ended && !native.ended && held.every(pin => pin.alive()));
+        const peers = Object.values(live);
         await withObserverController(path.join(path.dirname(monitor), 'monitor-session-test.exe'),
             [image('ntmon'), String(instance), String(live.carrier.pid)], async send => {
                 const loss = performance.now();
-                const service = held.find(pin => pin.pid === live.service.pid);
-                const injected = await stopTestPackageProcess(observer, path.dirname(bin), 'broker', service);
-                assert.equal(injected.exit, 0, injected.stderr);
-                const finish = Promise.all([returned(wow, 6), returned(native, 6), ...held.map(async pin => {
-                    const code = await pin.exit();
-                    if (pin === service) assert.equal(code, 1223);
-                })]);
+                const service = peers.indexOf(live.service);
+                const retired = withPins(peers, async pins => {
+                    assert(!wow.ended && !native.ended);
+                    const injected = await stopTestPackageProcess(observer, path.dirname(bin), 'broker', pins[service]);
+                    assert.equal(injected.exit, 0, injected.stderr);
+                });
+                const finish = Promise.all([returned(wow, 6), returned(native, 6), retired]);
                 await Promise.race([finish, delay(Math.max(0, 10000 - (performance.now() - loss)),
                     null, {signal: controller.signal}).then(() => assert.fail('Service loss did not retire its clients within 10 s'))]);
+                assert.equal((await retired)[service], 1223);
                 const elapsed = Math.round(performance.now() - loss);
 
                 releaseSlot(); // Both clients exited. Only one restarts.
@@ -197,6 +205,6 @@ export async function recoverDesktop({cwd, bin, observer, tool, out, env, sessio
             }, () => true, 15000);
     } finally {
         controller.abort();
-        await Promise.allSettled([...launches.map(client => client.done), ...held.map(pin => pin.close())]);
+        await Promise.allSettled(launches.map(client => client.done));
     }
 }

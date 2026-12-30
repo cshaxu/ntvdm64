@@ -3,8 +3,7 @@ import { guestPayload } from '../../support/guest-payload.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fixtureOptions, freshEvidence, hashFile, repo, runOwned } from '../../support/fixture-process.mjs';
-import { privateDesktop } from '../../support/integration-process.mjs';
+import { fixtureOptions, hashFile, repo, runOwned } from '../../support/fixture-process.mjs';
 import { withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
 import { machine } from '../../support/pe-image.mjs';
 import { assertBatchJournal } from '../../support/batch-journal.mjs';
@@ -25,12 +24,10 @@ function callbacks(file) {
 // Each CMD width must actually launch a Win16 program. Keep the return
 // trip through WINOLDAP, the alternate DOS route and the batch tail in
 // that same invocation. Distinct folders prevent stale receipts.
-const { PackageRoot, Observer, OutputRoot } = fixtureOptions(['PackageRoot', 'Observer', 'OutputRoot']);
-const root = freshEvidence('OutputRoot', ['--output-root', OutputRoot]);
-const out = file => path.join(root, file);
+const { PackageRoot, Observer } = fixtureOptions(['PackageRoot', 'Observer']);
 const observer = fs.realpathSync(Observer);
 await withPhysicalRuntimeStage(PackageRoot, observer, async (cwd, bin) => {
-    const env = { ...process.env, ...privateDesktop, PATH: bin + ';' + path.join(process.env.SystemRoot, 'System32') };
+    const env = { ...process.env, PATH: bin + ';' + path.join(process.env.SystemRoot, 'System32') };
     const launcher = path.join(bin, 'run16.exe');
     for (const [bits, system, arch] of [[32, 'SysWOW64', 'x86'], [64, 'System32', 'AMD64']]) {
         const start = performance.now();
@@ -77,13 +74,9 @@ await withPhysicalRuntimeStage(PackageRoot, observer, async (cwd, bin) => {
         ]);
         const cmd = path.join(env.SystemRoot, system, 'cmd.exe');
         assert.equal(machine(cmd), wide ? 0x8664 : 0x14c);
-        const report = out('bridge' + bits + '.txt');
-        const run = await runOwned(observer, [launcher, dir, report, '--wait', cmd, '/d', '/c', 'BRIDGE.BAT',
-            '--observation-timeout-ms', '45000'], {cwd: dir, env, timeout: 55000});
-        assert.equal(run.exit, 0, report + ' ' + run.stderr);
-        const log = fs.readFileSync(report, 'utf8');
-        assert.match(log, /^result=exited\r?$/m);
-        assert.match(log, /^exit=0x00000013\r?$/im);
+        const run = await runOwned(launcher, ['--wait', cmd, '/d', '/c', 'BRIDGE.BAT'],
+            {cwd: dir, env, timeout: 45000});
+        assert.equal(run.exit, 19, arch + ' ' + run.stderr);
         assertBatchJournal(fs.readFileSync(file('FLOW.TXT'), 'utf8').trimEnd().split(/\r?\n/),
             [arch, ...(wide ? ['BEGIN', 'COMMAND'] : []), 'FINAL|bits=' + bits + '|arg=|hook=1']);
         const route = fs.readFileSync(file('ROUTE.TXT'), 'ascii');
