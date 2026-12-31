@@ -48,7 +48,7 @@ async function runUnitCheckpoint(OutputRoot, reserve, write, limit, persist) {
         writeJson(file, report);
     }
     const cpuProfile = unitCpuProfile();
-    const {cpu, images} = unitPublication();
+    const {cpu, images, keys} = unitPublication();
     assert.equal(cpu, cpuProfile, 'Build test inputs for the selected CPU');
     const otherCpu = cpuProfile === 'spc486' ? 'spc386' : 'spc486';
     const host = {name:'native-host', script:'test/support/unit/verify-native-host.mjs', args:['--suite','audited-units']};
@@ -91,7 +91,7 @@ async function runUnitCheckpoint(OutputRoot, reserve, write, limit, persist) {
     const receipt = path.join(out, 'checkpoint.json');
     let checkpoint;
     try {
-        await dispatch({images, reserve, lanes, host, replay, ctest, matrix, out, start, log, cpuProfile,
+        await dispatch({images, keys:JSON.stringify(keys), reserve, lanes, host, replay, ctest, matrix, out, start, log, cpuProfile,
             inventory, retain, otherCpu, cases, shared, outsideSelection});
         checkpoint = report();
         const result = summarize(checkpoint, before, log);
@@ -285,7 +285,8 @@ async function runLane(context, lane, onMessage, plan) {
             capture, timeout: 600000,
             env: {...process.env, CMAKE_BUILD_PARALLEL_LEVEL: String(status.slots),
                 NTVDM_TEST_MEDIA: lane.name === 'native-host' ? process.env.NTVDM_TEST_MEDIA : undefined,
-                NTVDM_UNIT_REPORT: 'stdout', NTVDM_CPU_PLAN: lane.primary ? JSON.stringify(plan) : undefined,
+                NTVDM_UNIT_REPORT: 'stdout', NTVDM_UNIT_KEYS:context.keys,
+                NTVDM_CPU_PLAN: lane.primary ? JSON.stringify(plan) : undefined,
                 NTVDM_UNIT_CPU_PROFILE: lane.cpuProfile ?? cpuProfile},
             onMessage, onSpawn: id => { pid = id; }
         });

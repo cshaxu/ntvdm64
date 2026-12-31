@@ -140,7 +140,10 @@ export function saveProof(key, data) {
 // together after all producers, including platform qualification, succeed.
 const index = 'unit-publication';
 const indexKey = digest(JSON.stringify([index, repo, process.execPath, process.version, process.arch]));
-let publication;
+// The coordinator owns the validated index. Workers receive its selected
+// keys with the existing lane plan and open only their own records.
+let publication = process.env.NTVDM_UNIT_REPORT === 'stdout' && process.env.NTVDM_UNIT_KEYS && {keys:JSON.parse(process.env.NTVDM_UNIT_KEYS)};
+delete process.env.NTVDM_UNIT_KEYS;
 
 export function beginPublication() {
     invalidateProof(index);

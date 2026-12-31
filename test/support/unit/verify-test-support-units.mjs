@@ -22,7 +22,8 @@ assert(files.length, 'Empty test group: ' + Group);
 // build. Native binaries, clock, process and lifetime checks always execute.
 async function sourceProof(group) {
     const symmetry = group === 'tools';
-    const sources = symmetry ? ['test/tools/audit/verify-component-symmetry.mjs']
+    const sources = symmetry ? ['test/tools/audit/verify-component-symmetry.mjs',
+        'test/tools/audit/verify-integration-isolation.mjs']
         : ['test/support/cvid-local-storage.test.mjs','test/support/cvid-templates.test.mjs',
            'test/support/layer-scope.test.mjs'];
     const domain = 'unit-source-' + group;
