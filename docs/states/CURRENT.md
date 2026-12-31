@@ -2,29 +2,15 @@
 
 ## Current Work
 
-**Active: M0 T519 S22** L0–L5 test quality, Ordinary Mode.
+**No active M/T/S packet.** T519 S22 is closed.
+T519 remains open.
+S17 is paused after P37. See the [work plan](../etc/operations/t519-integration-suites.md).
 
-## Active Packet
+## S22 Closure Record
 
-| Field | Value |
-| --- | --- |
-| Identifier Mode | Numeric T519 S22 P16, Ordinary |
-| Candidate Proposal | [Suites](../proposals/proposal-integration-suites-001.md) |
-| Original Owner Request | Reconcile assertion ownership separately from process reuse and scheduling. |
-| Admission And Approval | Owner approved P2–P11 and follow-up L0–L5 simplification. Carry S21 timing misses. S17 remains paused. |
-| Objective | Separate component, product and infrastructure results without redundant sessions. |
-| Non-goals | No L3 installation cache, production changes, lowered coverage or RDP. Retain L4 verified installation reuse. |
-| Reference Baseline | 06f22c5e8c, S22 P1. |
-| Files And ABI Surface | Tests and evidence only. No ABI change. |
-| Applicable Rules | Execution, architecture, coding, documentation and source policy. |
-| Verification | Validate each P, then L0–L5 together, four topological slots on isolated desktops. |
-| Expected Markers | A01–10, B01–11, C01–54 and D01–14 reconciliation and timing reports. |
-| Asset Needs | Original DOS and Windows 1.x–3.x kits, private 9x disks and current release. |
-| Reporting Requirements | Starts, slot costs, preparation, elapsed and overhead. |
-| Stop Conditions | Reduced coverage or unsafe sharing. |
-| Exit Criteria | Functional pass. Report time limits separately for this packet only. Aim for 10 s per tier through L3 and reduce total code. |
-| Similar-Issue Sweep | Registration, inputs, cross-tier reuse, implementation versus observable result. |
-| Evidence | [Ownership audit](../etc/evidence/t519-s22.md). |
+Owner-directed closure after P16 with [open Windows 98 and timing debt](../etc/evidence/t519-s22.md#owner-directed-closure).
+Large on 6cd67d3822 passed 21 of 22 groups. No successful Full qualification is claimed.
+No next stage admitted.
 
 ## S21 Closure Record
 
