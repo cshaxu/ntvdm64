@@ -59,7 +59,7 @@ function pool(limit, planned, observe) {
         // Unit priorities express component layers. Among integration groups
         // admit wide children first, then interleave equal-width submissions.
         const rank = level === 0 ? job.priority ?? 0 : index == null ? -1 : -slots;
-        const round = level === 0 ? 0 : index ?? 0;
+        const round = level === 0 ? 0 : index ?? job.readerRound ?? 0;
         assert(Number.isInteger(slots) && slots >= 1 && slots <= limit);
         assert(!lifetimeResource || lifetimeResource !== resource);
         observe?.(job, 'ready');
@@ -125,7 +125,17 @@ function topology(jobs) {
         ordered.push(node);
         return node;
     }
-    for (const id of nodes.keys()) visit(id);
+    // Interleave direct readers of independent leased inputs just like
+    // group children. This breaks ties only, never adds a graph edge.
+    for (const node of nodes.values()) {
+        visit(node.id);
+        if (node.dependencies.length !== 1) continue;
+        const [source] = node.dependencies;
+        if (source.dispose) {
+            node.readerRound = source.readers ?? 0;
+            source.readers = node.readerRound + 1;
+        }
+    }
     return ordered;
 }
 

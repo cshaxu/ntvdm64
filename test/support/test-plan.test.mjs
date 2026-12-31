@@ -106,6 +106,15 @@ test('topological readiness preserves registration order within a tier', async (
     await assert.rejects(runGatePlan([built, {...producer, dependsOn: ['built']}]), /cycle/);
 });
 
+test('ready readers of independent leases interleave without a barrier', async () => {
+    const order = [];
+    const task = (id, input) => ({id, tier:'L4', dependsOn:input ? [input] : [],
+        run:() => order.push(id), dispose:input ? undefined : () => {}});
+    await runGatePlan([task('a'),task('b'),task('a1','a'),task('a2','a'),
+        task('b1','b'),task('b2','b')],1);
+    assert.deepEqual(order,['a','b','a1','b1','a2','b2']);
+});
+
 test('ready children share the same slot pool and inherit tier order', async () => {
     for (const invalid of [0, 1.5, 5, 6, 7, 8, 9, NaN]) await assert.rejects(runGatePlan([], invalid));
     let active=0, peak=0;

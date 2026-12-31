@@ -7,7 +7,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { cleanupInputs } from './tool-proof.mjs';
 import { cmake } from './cmake.mjs';
-import { capturedTool, repo, hashFile, withEvidence, withScratchDirectory } from './fixture-process.mjs';
+import { capturedTool, repo, hashBytes, hashFile, withEvidence, withScratchDirectory } from './fixture-process.mjs';
 import { testMedia } from './test-media.mjs';
 import { performanceRun } from '../integration/observation/performance-evidence.mjs';
 
@@ -76,21 +76,24 @@ function prepareCheckout(cwd, slot) {
 function prepareSelection(cwd) {
     // Distinct bytes per image detect swapped or missing copies.
     const runtime = testMedia('WINNT');
-    const release = name => path.join(cwd, 'assets/release', name);
+    const release = path.join(cwd, 'assets/release');
+    fs.mkdirSync(release, {recursive:true});
+    const stage = (name, data = name) => fs.writeFileSync(path.join(release, name), data, {flag:'wx'});
     const images = JSON.parse(fs.readFileSync(path.join(runtime, 'product-system32-manifest.json')));
     for (const row of images) {
         assert.equal(path.basename(row.Name), row.Name);
-        write(release(row.Name), row.Name);
-        row.Sha256 = hashFile(release(row.Name));
+        stage(row.Name);
+        row.Sha256 = hashBytes(row.Name);
     }
-    for (const file of ['release-manifest.json', 'product-system32-manifest.json'])
-        write(release(file), JSON.stringify(images));
-    write(release('nthook32-LICENSE.txt'), 'license');
+    const manifest = JSON.stringify(images);
+    stage('release-manifest.json', manifest);
+    stage('product-system32-manifest.json', manifest);
+    stage('nthook32-LICENSE.txt', 'license');
     function addon(file) {
-        write(release(file), file);
-        return [{file, sha256: hashFile(release(file))}];
+        stage(file);
+        return [{file, sha256: hashBytes(file)}];
     }
-    write(release('addon-manifest.json'), JSON.stringify({drivers: addon('test.sys'), utilities: addon('tool.exe')}));
+    stage('addon-manifest.json', JSON.stringify({drivers: addon('test.sys'), utilities: addon('tool.exe')}));
     write(path.join(cwd, 'WINNT/system32/COMMAND.COM'), 'command');
     write(path.join(cwd, 'selection.cmake'), `
         cmake_minimum_required(VERSION 4.4.1)

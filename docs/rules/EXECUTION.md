@@ -192,8 +192,9 @@ Declare producer dependencies within the owning tier. A failed producer
 blocks its consumers. An exclusive resource is a lease, not a dependency.
 Dispatch ready work by tier. L0 preserves its component layer priorities.
 For integration, prefer wide group requests and interleave equal-width
-children by submission round, then registration order. Direct requests
-retain registration order within their rank. Allow one backfill while a
+children by submission round, then registration order. Direct readers of
+one leased input use their submission round on that producer. Other direct
+requests keep registration order within their rank and round. Allow one backfill while a
 wide request waits for capacity. Skip resource-blocked work and
 fill idle slots without a completion barrier between tiers. Coordinators
 waiting for children hold no slots. Record ready, start and release times.

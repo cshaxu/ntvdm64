@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { capturedTool, spawnSync } from '../../support/integration-process.mjs';
-import { withScratchDirectory } from '../../support/output-path.mjs';
+import { checkedPath, withScratchDirectory } from '../../support/output-path.mjs';
 import { runOwned, ownedTimes, hashBytes, hashFile, repo, writeJson } from '../../support/fixture-process.mjs';
 
 test('package validation and independent publication rollback', async () => {
@@ -50,14 +50,14 @@ async function verify(out) {
     const originals = new Map();
     for (const [arch, wrong, name] of [['x86', 'x64', 'ntvdm.exe'], ['x64', 'x86', 'run16.exe']]) {
         const input = path.join(assets, name);
-        originals.set(input, hashFile(input));
+        originals.set(name, fs.readFileSync(input));
         const copy = path.join(out, name);
         if (arch === 'x64') success('--machine', arch, input);
         else inspections.push(arch, input);
-        fs.copyFileSync(input, copy);
+        fs.writeFileSync(copy, originals.get(name), {flag:'wx'});
         inspections.push(wrong, input, arch, copy);
     }
-    const originalImage = fs.readFileSync(path.join(assets, 'ntvdm.exe'));
+    const originalImage = originals.get('ntvdm.exe');
     const pe = originalImage.readUInt32LE(60);
     const header = originalImage.subarray(0, pe + 24 + originalImage.readUInt16LE(pe + 20));
     for (const kind of ['empty', 'signature', 'offset', 'magic']) {
@@ -76,7 +76,6 @@ async function verify(out) {
     assert.deepEqual(success('--machines', ...inspections).split(/\s+/).map(Number),
         [0, 193, 0, 193, 0, 193, 193, 193, 193, 2]);
     assert.equal(native('--machine', 'arm64', path.join(assets, 'ntvdm.exe')).status, 87);
-    for (const [input, hash] of originals) assert.equal(hashFile(input), hash);
     console.log('PASS machine and malformed images');
     finish('machine');
 
@@ -131,6 +130,9 @@ async function verify(out) {
     for (const row of rows) {
         const {Name, Machine} = row;
         const pe = fs.readFileSync(path.join(assets, Name));
+        // One post-inspection read checks both immutability and the release digest.
+        const original = originals.get(Name.toLowerCase());
+        if (original) assert(pe.equals(original), 'Machine probe changed ' + Name);
         assert.equal(hashBytes(pe), row.Sha256.toUpperCase(), Name);
         row.Sha256 = stage(system, Name, row.Sha256);
         assert.equal(Machine, x64.has(Name) ? 0x8664 : 0x14c, Name);
@@ -139,8 +141,9 @@ async function verify(out) {
     const installed = path.join(out, 'installed');
 
     function writeManifest(items) {
-        writeJson(path.join(pkg, manifestName), items);
-        fs.writeFileSync(path.join(out, 'built.txt'), hashFile(path.join(pkg, manifestName)));
+        const data = JSON.stringify(items);
+        fs.writeFileSync(checkedPath(path.join(pkg, manifestName)), data);
+        fs.writeFileSync(path.join(out, 'built.txt'), hashBytes(data));
     }
     writeManifest(rows);
     assert.equal(hashFile(path.join(assets, manifestName)), hashBytes(raw));
@@ -199,7 +202,7 @@ async function verify(out) {
     const [first, second] = rows.map(row => row.Name);
     const staged = path.join(repository, first);
     const addon = path.join(repository, drivers[0].file);
-    const candidate = hashFile(path.join(addons, drivers[0].file));
+    const candidate = drivers[0].sha256;
     fs.appendFileSync(addon, 'previous addon');
     const priorAddon = hashFile(addon);
     assert.notEqual(priorAddon, candidate);
