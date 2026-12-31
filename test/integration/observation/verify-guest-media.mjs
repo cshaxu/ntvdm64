@@ -31,10 +31,15 @@ function readGuestReceipts(receipts) {
     return hashes;
 }
 
-export function verifyGuestMedia(packageRoot, receipts) {
+export function verifyGuestMedia(packageRoot, receipts, admitted) {
+    function sample(file) {
+        const value = hashFile(file);
+        admitted?.set(fs.realpathSync.native(file), {digest:value.toLowerCase()});
+        return value;
+    }
     const root = fs.realpathSync(packageRoot);
-    if (process.env.NTVDM_TEST_MEDIA) verifiedGuestMembers();
-    else verifiedGuestInventory();
+    if (process.env.NTVDM_TEST_MEDIA) verifiedGuestMembers(admitted);
+    else verifiedGuestInventory(admitted);
 
     const productFile = ['product-system32-manifest.json', 'system32/release-manifest.json']
         .map(name => path.join(root, name)).find(isFile);
@@ -61,20 +66,20 @@ export function verifyGuestMedia(packageRoot, receipts) {
         else if (!configurable.has(key)) {
             // VCDEX is built by the host package. The archive takes precedence over historical receipts.
             const expected = key === opticalPath && optical.length ? optical[0].Sha256 : entry.sha256;
-            if (hashFile(target) !== expected.toUpperCase()) failures.push('hash mismatch: ' + relative);
+            if (sample(target) !== expected.toUpperCase()) failures.push('hash mismatch: ' + relative);
             else ++checked;
         }
     }
     // Raw extractions include archive-only files. A staged package may omit them.
     for (const entry of guestMedia.archive_only) {
         const target = path.join(root, ...entry.path.split('/').slice(1));
-        if (fs.existsSync(target) && (!isFile(target) || hashFile(target) !== entry.sha256.toUpperCase()))
+        if (fs.existsSync(target) && (!isFile(target) || sample(target) !== entry.sha256.toUpperCase()))
             failures.push('archive-only identity mismatch: ' + entry.path);
     }
     for (const [key, digest] of guestHashes) {
         if (seen.has(key)) continue;
         const target = path.join(root, key);
-        if (!isFile(target) || hashFile(target) !== digest) failures.push('missing or mismatched receipt file: ' + key);
+        if (!isFile(target) || sample(target) !== digest) failures.push('missing or mismatched receipt file: ' + key);
         else ++checked;
     }
     assert(!failures.length, failures.join('\n'));

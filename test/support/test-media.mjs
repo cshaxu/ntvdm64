@@ -8,8 +8,15 @@ import { execFileSync } from './integration-process.mjs';
 export const guestMedia = JSON.parse(fs.readFileSync(path.join(repo, 'tools/build/guest-media.json'), 'utf8'));
 const sources = () => JSON.parse(process.env.NTVDM_TEST_MEDIA || '{}');
 
+// Bind the compressed input once. Extracted files still have their own checks.
+export function verifyArchive(file, name, view) {
+    const digest = view?.get(file)?.digest ?? hashFile(file).toLowerCase();
+    assert.equal(digest, name === 'WINNT' ? guestMedia.archive_sha256 : guestMedia.tests[name], file);
+    view?.set(file, {digest});
+}
+
 // One batch owns the read-only sources. Every writable guest gets its own files.
-export function prepareTestMedia(requested, output, runtime, owned = new Map()) {
+export function prepareTestMedia(requested, output, runtime, owned = new Map(), view) {
     const paths = runtime === undefined ? sources() : {};
     if (runtime) paths.WINNT = runtime;
     const names = new Set(requested.filter(name => !Object.hasOwn(paths, name)));
@@ -21,7 +28,7 @@ export function prepareTestMedia(requested, output, runtime, owned = new Map()) 
         const zip = path.join(repo, 'assets', setup ? 'setups' : '', name + '.zip');
         // Original DOS kits are identified by kernel bytes, independent of ZIP metadata.
         const members = setup ? ['IO.SYS', 'MSDOS.SYS', 'COMMAND.COM'].map(file => name + '/' + file) : [];
-        if (!setup) assert.equal(hashFile(zip).toLowerCase(), name === 'WINNT' ? guestMedia.archive_sha256 : guestMedia.tests[name], zip);
+        if (!setup) verifyArchive(zip, name, view);
         if (sibling) {
             // Extract members only. Applying a ZIP directory timestamp to
             // our lease root changes its Windows creation time.

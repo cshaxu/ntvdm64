@@ -1,4 +1,4 @@
-import { inputProofKey, publishedProof, saveProof } from '../proof.mjs';
+import { inputProofKey, publishedProof, saveProof, toolIdentity } from '../proof.mjs';
 import { executeUnit, runModuleBatch } from './module-batch.mjs';
 import { serviceScenarioGroups, serviceFixtureCases } from './ntsrv-cases.mjs';
 import { contract, registerUnits, selectedUnits, verifyReceipts, runCaseLanes } from './case-plan.mjs';
@@ -46,12 +46,14 @@ const archives = ['assets/WINNT.zip', 'assets/DOS.zip', 'assets/WIN31.zip', 'too
 function verifyClassifierMedia() {
     const members = ['WINNT/SYSTEM32/MEM.EXE', 'WINNT/SYSTEM32/COMMAND.COM', 'DOS/EDIT.COM', 'WIN31/WRITE.EXE'];
     if (!buildTestInputs) {
-        assert.deepEqual(publishedProof('classifier-media'), members, 'Rebuild classifier media inputs');
+        assert.deepEqual(publishedProof('classifier-media').members, members, 'Rebuild classifier media inputs');
         return;
     }
+    const stamps = archives.filter(file => file.endsWith('.zip')).map(toolIdentity);
+    const view = new Map();
     const key = inputProofKey('classifier-media', members, [...archives, import.meta.filename,
-        'test/support/guest-archive.mjs', 'test/support/test-media.mjs', 'test/support/fixture-process.mjs']);
-    const read = archiveReader();
+        'test/support/guest-archive.mjs', 'test/support/test-media.mjs', 'test/support/fixture-process.mjs'], view);
+    const read = archiveReader(undefined, view);
     for (const member of members) {
         const {bytes} = read(member);
         assert(bytes.length > 64);
@@ -59,7 +61,12 @@ function verifyClassifierMedia() {
             bytes.readUInt16LE(bytes.readUInt32LE(60)) === 0x454e;
         assert.equal(ne, member.endsWith('/WRITE.EXE'));
     }
-    saveProof(key, members);
+    const inputs = stamps.map(stamp => {
+        const [file] = stamp;
+        assert.deepEqual(toolIdentity(file), stamp, 'Changed classifier archive: ' + file);
+        return {stamp, digest:view.get(file).digest};
+    });
+    saveProof(key, {members, inputs});
 }
 function scenarios(items) {
     const modes = [...new Set(items.flatMap(item => item.args()))];

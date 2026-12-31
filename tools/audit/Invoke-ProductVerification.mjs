@@ -149,10 +149,11 @@ const tiers = testTiers(manifest);
 const active = Object.keys(tiers).filter(tier => wants(...tiers[tier]));
 const layers = await Promise.all(active.filter(tier => tier !== 'L0').map(tier =>
     import('../../test/integration/' + manifest.entries[tier] + '.mjs')));
+const products = standalone ? new Map() : undefined;
 const media = layers.flatMap(layer => layer.media?.(wants) ?? []);
 if (wants('unit-tests')) {
     const { unitMedia } = await import('../../test/support/unit/verify-audited-unit-checkpoint.mjs');
-    media.push(...unitMedia());
+    media.push(...unitMedia(products));
 }
 const ownedMedia = new Map();
 const groups = fixturePlan(schedule, manifest);
@@ -285,14 +286,13 @@ function checkGuestMedia() {
     const begin = performance.now();
     const receipts = xp === '1' ? ['h001-h008-package22.csv', 'h032-guest.csv'].map(name =>
         path.join(repo, 'docs/etc/evidence/t485-s1', name)) : [];
-    verifyGuestMedia(sourceRuntime, receipts);
+    verifyGuestMedia(sourceRuntime, receipts, products);
     preparationBreakdown['guest-media'] = ms(begin);
 }
 prepared('inputs');
 let preparationMs = ms(start);
 try {
-    prepareTestMedia(media, log, sourceRuntime, ownedMedia);
-    const products = standalone ? new Map() : undefined;
+    prepareTestMedia(media, log, sourceRuntime, ownedMedia, products);
     const productManifest = verifyPackage(sourceRuntime, products);
     preparationMs = ms(start);
     if (standalone) {

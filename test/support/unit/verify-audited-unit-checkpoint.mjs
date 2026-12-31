@@ -1,4 +1,4 @@
-import { unitPublication } from '../proof.mjs';
+import { publishedProof, toolIdentity, unitPublication } from '../proof.mjs';
 import { runGatePlan, runGraph } from '../gate-budget.mjs';
 import { nativeGrants, checkReplay, unitIdentities } from './case-plan.mjs';
 import { includesOwner, scope, unitLayer } from './layers.mjs';
@@ -16,7 +16,16 @@ import { verifyCTest } from './verify-unit-ctest.mjs';
 import { checkedPath } from '../output-path.mjs';
 import { unitCpuProfile, unitProductRoot } from '../build-targets.mjs';
 
-export const unitMedia = () => ['WINNT', ...(includesOwner('nthook-dll') ? ['DOS', 'WIN31'] : [])];
+export function unitMedia(view) {
+    if (view && unitPublication().keys['classifier-media']) {
+        for (const {stamp, digest} of publishedProof('classifier-media').inputs) {
+            const [file] = stamp;
+            assert.deepEqual(toolIdentity(file), stamp, 'Changed media. Rebuild test inputs: ' + file);
+            view.set(file, {digest});
+        }
+    }
+    return ['WINNT', ...(includesOwner('nthook-dll') ? ['DOS', 'WIN31'] : [])];
+}
 
 export function unitGate(root, limit, write = console.log, persist = false) {
     const gate = { id: 'unit-tests', tier: 'L0', group: true, slots: 0,

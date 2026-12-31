@@ -39,8 +39,7 @@ function volume(root) {
     return {root,dev,type,bsize};
 }
 
-function dependencies() {
-    const view = new Map();
+function dependencies(view) {
     const {env} = process;
     const tools = [cmake, env.ComSpec, sys('robocopy.exe')].map(toolIdentity);
     const paths = [
@@ -61,9 +60,10 @@ export function infrastructure(products) {
     for (const {path:file} of guestMedia.test_files)
         assert(!fs.existsSync(path.join(runtime, file.slice(file.indexOf('/') + 1))), file);
     let shared, release;
-    try { shared = dependencies(); }
+    const view = new Map(products);
+    try { shared = dependencies(view); }
     catch (error) { console.warn('Unresolved common tool inputs', error.message); }
-    function pending(file, view) {
+    function pending(file) {
         const name = path.relative('test',file).replaceAll('\\','/');
         if (!extra.has(name)) return {file};
         let key;
@@ -82,7 +82,7 @@ export function infrastructure(products) {
             const details = {...shared, installed:tools};
             if (name === 'tools/build/verify-headless-run.mjs') details.supervisor = verifiedSupervisor();
             if (name === 'tools/build/verify-package-stage.mjs' || name === 'tools/build/verify-publication.mjs')
-                details.release = release ??= fingerprint(['assets/release'], [], new Map(products));
+                details.release = release ??= fingerprint(['assets/release'], [], view);
             key = inputProofKey('infrastructure/' + name, details, inputs, view);
         } catch (error) {
             invalidateProof('infrastructure/' + name);
@@ -98,8 +98,7 @@ export function infrastructure(products) {
         return {file, name, key};
     }
     return async (files, execute) => {
-        const view = new Map();
-        const work = files.map(file => pending(file, view)).filter(Boolean);
+        const work = files.map(pending).filter(Boolean);
         if (!work.length) return;
         const counts = await execute(work.map(row => row.file));
         for (const {file, name, key} of work) {

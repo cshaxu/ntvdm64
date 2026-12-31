@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { capturedTool, hashFile, repo } from './fixture-process.mjs';
-import { guestMedia, testMedia } from './test-media.mjs';
+import { guestMedia, testMedia, verifyArchive } from './test-media.mjs';
 
 export { guestMedia };
 assert.equal(guestMedia.schema, 'ntvdm64.guest-archive.v2');
@@ -30,11 +30,11 @@ function listGuestArchiveMembers() {
     return result.stdout.split(/\r?\n/).filter(member => member && !member.endsWith('/'));
 }
 
-export function readGuestArchiveMember(member) {
+export function readGuestArchiveMember(member, view) {
     const name = member === '*' ? 'WINNT' : member.split('/')[0];
     assert(name === 'WINNT' || Object.hasOwn(guestMedia.tests, name), 'Unknown guest archive: ' + name);
     const file = path.join(repo, 'assets', name + '.zip');
-    if (name !== 'WINNT') assert.equal(hashFile(file), guestMedia.tests[name].toUpperCase());
+    if (name !== 'WINNT') verifyArchive(file, name, view);
     const extracted = spawnSync('tar.exe', ['-xOf', file, '--', member],
         { ...capturedTool, maxBuffer: 32 * 1024 * 1024, timeout: 15000 });
     if (extracted.error) throw extracted.error;
@@ -44,8 +44,8 @@ export function readGuestArchiveMember(member) {
 
 // The digest authenticates the compressed bytes even for files replaced
 // during publication. Compare the declared names against the actual ZIP.
-export function verifiedGuestMembers() {
-    assert.equal(hashFile(guestArchive), guestMedia.archive_sha256.toUpperCase(), 'Guest archive hash mismatch');
+export function verifiedGuestMembers(view) {
+    verifyArchive(guestArchive, 'WINNT', view);
     const rows = [...guestMedia.files, ...guestMedia.archive_only];
     const names = listGuestArchiveMembers();
     assert.equal(names.length, rows.length);
@@ -59,8 +59,8 @@ export function verifiedGuestMembers() {
 }
 
 // Standalone archive auditors also inspect the original bytes of every entry.
-export function verifiedGuestInventory() {
-    const rows = verifiedGuestMembers();
+export function verifiedGuestInventory(view) {
+    const rows = verifiedGuestMembers(view);
     const contents = readGuestArchiveMember('*');
     let offset = 0;
     const result = new Map();
@@ -80,9 +80,9 @@ function verifyBytes(member, row, bytes) {
     return { bytes, sha256 };
 }
 
-export function archiveReader(verified) {
+export function archiveReader(verified, view) {
     const declared = guestMedia;
-    assert.equal(hashFile(guestArchive), declared.archive_sha256.toUpperCase(), 'Guest archive hash mismatch');
+    verifyArchive(guestArchive, 'WINNT', view);
     const rows = [...declared.files, ...declared.archive_only, ...declared.test_files];
     return member => {
         const matches = rows.filter(row => row.path === member);
@@ -92,7 +92,7 @@ export function archiveReader(verified) {
         const [archive, ...relative] = member.split('/');
         const archiveKey = (archive === 'WINNT' ? declared.archive_sha256 : declared.tests[archive]) + ':' + member;
         const data = verified?.get(archiveKey) ?? (process.env.NTVDM_TEST_MEDIA ?
-            fs.readFileSync(path.join(testMedia(archive), ...relative)) : readGuestArchiveMember(member));
+            fs.readFileSync(path.join(testMedia(archive), ...relative)) : readGuestArchiveMember(member, view));
         const { bytes, sha256 } = verifyBytes(member, matches[0], data);
         verified?.set(archiveKey, bytes);
         return { bytes, sha256, source: 'assets/' + archive + '.zip:' + member };

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import path from 'node:path';
 import { hashFile, repo } from '../../support/fixture-process.mjs';
 import { toolFiles, toolSession } from './files.mjs';
@@ -11,11 +12,21 @@ import { registry } from './reg/verify-layout.mjs';
 import { utilities } from './verify-patch-utilities.mjs';
 import { winpath } from './winpath/verify-win95-relocation.mjs';
 
-export async function verifyAddonTools(samples, signal) {
+export async function verifyAddonTools(samples, signal, pipe) {
+    const images = new Map();
+    function provider(id) {
+        if (!images.has(id)) {
+            const file = exe(id), module = path.resolve(path.dirname(file), '..', id + '-vector.dll');
+            assert(fs.statSync(file).isFile() && fs.statSync(module).isFile(), 'Missing tool input: ' + id);
+            images.set(id, pipe ? null : {id, sha256:hashFile(file), moduleSha256:hashFile(module)});
+        }
+        return images.get(id);
+    }
     const cases = [];
     const session = toolSession(signal);
     const exe = name => path.join(repo, 'build/.ninja/addon', name, name + '.exe');
     async function verify(name, providers, check, args, outputOption) {
+        const inputs = providers.map(provider);
         const reportRoot = path.join(samples, name);
         const started = performance.now();
         // The group deadline also bounds per-vector watchdogs in the test drivers.
@@ -33,8 +44,7 @@ export async function verifyAddonTools(samples, signal) {
         }
         cases.push({ name, component: 'addon', architecture: 'x64', passed: true, details,
             images: providers.map(id => id + '.exe'), elapsedMs: Math.round(performance.now() - started),
-            inputs: providers.map(id => ({ id, sha256: hashFile(exe(id)),
-                moduleSha256: hashFile(path.resolve(path.dirname(exe(id)), '..', id + '-vector.dll')) })) });
+            inputs: pipe ? undefined : inputs });
     }
 
     try {

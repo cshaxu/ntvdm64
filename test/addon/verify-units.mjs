@@ -255,7 +255,7 @@ export async function verifyAddon(root, {pipe = true} = {}) {
     const fixture = unitInput(machine);
     const fixtureSha256 = pipe ? undefined : hashFile(fixture);
     const preparationMs = Math.round(performance.now() - start);
-    const cases = [...await verifyVdds(signal, pipe), ...await verifyAddonTools(path.join(output, 'vectors'), signal),
+    const cases = [...await verifyVdds(signal, pipe), ...await verifyAddonTools(path.join(output, 'vectors'), signal, pipe),
         ...await verifyInstructions(output, {fixtureSha256}, pipe, signal)];
     signal.throwIfAborted();
     for (const row of cases) [row.input, row.fault] = scenarios[row.name];
