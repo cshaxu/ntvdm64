@@ -45,8 +45,25 @@ export function fileMenuState({file,x,y}) {
     return 'heading';
 }
 
-// Match the editor's own font. Inserting three identical letters must move
-// the five visible seed glyphs exactly three cells, including the doubled e.
+// The seed contains four distinct visible glyphs, with a doubled e.
+// After insertion the same five cells must reappear three columns later.
+function matchesCells(a,b,left,top,w) {
+    function glyph(frame,column) {
+        let bits='';
+        for(let y=top;y<top+6;y++)
+            for(let x=0;x<w;x++)bits+=frame.ink(left+column*w+x,y);
+        return bits;
+    }
+    const visible=bits=>bits.includes('#')&&bits.includes('.');
+    const first=glyph(b,0);
+    if(!visible(first))return false;
+    if(a!==b && (first!==glyph(b,1)||first!==glyph(b,2)))return false;
+    const seed=Array.from({length:5},(_,i)=>glyph(a,i));
+    if(seed[1]!==seed[2]||new Set(seed).size!==4||!seed.every(visible))return false;
+    if(a===b)return [5,6,7].every(i=>!glyph(a,i).includes('#'));
+    return !seed.includes(first)&&seed.every((g,i)=>g===glyph(b,i+3));
+}
+
 export function verifyWindowedText(before,after,kind) {
     const a=raster(before.file), b=after?raster(after.file):a;
     const {x,y}=before;
@@ -56,32 +73,15 @@ export function verifyWindowedText(before,after,kind) {
     // A compact 80-column DOS client can be 320 pixels wide.
     for(let w=dos?4:5;w<=12;w++){
         // EDIT.EXE has a line number gutter. EDIT.COM has a one-cell border.
-        for(let left=x+(dos?0:2)*w;left<=x+(dos?2:7)*w;left++){
-            if(left+8*w>b.width)continue;
+        const right=Math.min(x+(dos?2:7)*w,b.width-8*w);
+        for(let left=x+(dos?0:2)*w;left<=right;left++){
             for(let top=y+(dos?12:6);top<Math.min(y+(dos?48:26),b.height-6);top++){
-                const glyph=(frame,c)=>{
-                    let bits='';
-                    for(let j=top;j<top+6;j++)
-                        for(let i=0;i<w;i++)bits+=frame.ink(left+c*w+i,j);
-                    return bits;
-                };
-                if(!after){
-                    const first=glyph(a,0);
-                    if(!first.includes('#')||!first.includes('.'))continue;
-                    const e=glyph(a,1);
-                    if(e!==glyph(a,2))continue;
-                    const seed=[first,e,glyph(a,3),glyph(a,4)];
-                    if(new Set(seed).size===4&&seed.every(g=>g.includes('#')&&g.includes('.'))&&
-                        [5,6,7].every(i=>!glyph(a,i).includes('#'))&&
-                        (!dos||dosRule(a,a,left,y,top,w)))return true;
+                if(!matchesCells(a,b,left,top,w))continue;
+                if(dos&&!dosRule(a,b,left,y,top,w)){
+                    if(after)assert.fail('Broken DOS editor top border');
                     continue;
                 }
-                const first=glyph(b,0);
-                if(!first.includes('#')||!first.includes('.')||first!==glyph(b,1)||first!==glyph(b,2))continue;
-                const seed=Array.from({length:5},(_,i)=>glyph(a,i));
-                if(seed[1]!==seed[2]||new Set([first,...seed]).size!==5||
-                    !seed.every((g,i)=>g.includes('#')&&g.includes('.')&&g===glyph(b,i+3)))continue;
-                if(dos)assert(dosRule(a,b,left,y,top,w),'Broken DOS editor top border');
+                if(!after)return true;
                 return {kind,left,top,cellWidth:w};
             }
         }

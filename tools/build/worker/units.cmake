@@ -252,6 +252,9 @@ worker_link("common-rpc-management-test.exe" "/nologo /subsystem:console /out:$o
 worker_unit("obj/tests/rpc_interface_query.obj" "${NTVDM_REPO}/test/common/rpc/interface_query_test.c" "${profile_49}" "obj/basesrv/rpc_management.h")
 worker_link("common-rpc-interface-query-test.exe" "/nologo /subsystem:console /out:$out" "rpcrt4.lib ntdll.lib kernel32.lib user32.lib advapi32.lib legacy_stdio_definitions.lib libcmt.lib libvcruntime.lib libucrt.lib"
   INPUTS "obj/tests/rpc_interface_query.obj" "common-rpc.lib" "lib-rpc.lib")
+worker_unit("obj/tests/rpc_classification.obj" "${NTVDM_REPO}/test/common/rpc/interface_classification_test.c" "${profile_49}" "obj/basesrv/rpc_management.h")
+worker_link("common-rpc-interface-classification-test.exe" "/nologo /subsystem:console /out:$out" "kernel32.lib libcmt.lib libvcruntime.lib libucrt.lib"
+  INPUTS "obj/tests/rpc_classification.obj")
 worker_unit("obj/common/native_command.obj" "${NTVDM_REPO}/src/common/base-srv/native_command.c" "${profile_49}" "obj/basesrv/service.h")
 worker_unit("obj/common/worker_control.obj" "${NTVDM_REPO}/src/common/base-srv/worker_control.c" "${profile_49}" "obj/basesrv/service.h")
 worker_unit("obj/tests/common_worker_control.obj" "${NTVDM_REPO}/test/common/base-srv/worker_control_test.c" "${profile_49}" "obj/basesrv/service.h")
@@ -266,7 +269,7 @@ worker_link("common-base-srv-native-command-test.exe" "/nologo /subsystem:consol
 worker_unit("obj/tests/common_native_submit.obj" "${NTVDM_REPO}/test/common/base-srv/native_submit_test.c" "${profile_49}" "obj/basesrv/service.h")
 worker_link("common-base-srv-native-submit-test.exe" "/nologo /subsystem:console /opt:ref /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib user32.lib gdi32.lib"
   INPUTS "obj/tests/common_native_submit.obj" "obj/common/native_submit.obj" "lib-file.lib" "common-codec.lib")
-worker_group("common-rpc-unit-fixtures" "common-base-srv-native-submit-test.exe" "common-base-srv-frontend-client-test.exe" "common-rpc-management-test.exe" "common-rpc-interface-query-test.exe"
+worker_group("common-rpc-unit-fixtures" "common-base-srv-native-submit-test.exe" "common-base-srv-frontend-client-test.exe" "common-rpc-management-test.exe" "common-rpc-interface-query-test.exe" "common-rpc-interface-classification-test.exe"
   "common-base-srv-native-command-test.exe" "common-base-srv-worker-control-test.exe")
 worker_unit("obj/run16/admission.obj" "${NTVDM_REPO}/src/run16-exe/admission.c" "${profile_49} /Gy")
 worker_unit("obj/tests/run16_launch_options.obj" "${NTVDM_REPO}/test/run16-exe/run16_launch_options_test.c" "${profile_49}")

@@ -358,7 +358,7 @@ test('Full requires VDMBOOT mixed editors on enhanced Windows 3.x and Windows 9x
 });
 
 test('windowed editor requires moved text, three equal glyphs and an intact DOS border', () => {
-    const frame=(text,rule='solid',width=8)=>{
+    const frame=(text,rule='solid',width=8,gutter=1)=>{
         const b=Buffer.alloc(54+160*80*4);
         b.write('BM');
         b.writeUInt32LE(b.length,2);
@@ -374,7 +374,7 @@ test('windowed editor requires moved text, three equal glyphs and an intact DOS 
             if(rule==='solid'||x%16<8)mark(x,16); // broken two-cell glyphs in DBCS mode
         }
         for(let i=0;i<text.length;i++)
-            for(let y=0;y<6;y++)if(text.charCodeAt(i)&(1<<y))mark(5+(i+1)*width,24+y);
+            for(let y=0;y<6;y++)if(text.charCodeAt(i)&(1<<y))mark(5+(i+gutter)*width,24+y);
         return {x:4,y:4,file:b};
     };
     const before=frame('seedB'), after=frame('bbbseedB');
@@ -391,6 +391,12 @@ test('windowed editor requires moved text, three equal glyphs and an intact DOS 
         assert.throws(()=>verifyWindowedText(before,wrong,'dos'));
     assert.throws(()=>verifyWindowedText(before,frame('bbbseedB','broken'),'dos'),/Broken DOS editor top border/);
     assert.throws(()=>verifyWindowedText(frame('seedB','broken'),after,'dos'),/Broken DOS editor top border/);
+    const native=text=>frame(text,'absent',8,3);
+    const original=native('seedA'), edited=native('aaaseedA');
+    assert.equal(verifyWindowedText(original,null,'native'),true);
+    assert.equal(verifyWindowedText(original,edited,'native').cellWidth,8);
+    assert.throws(()=>verifyWindowedText(original,{...edited,y:5},'native'),/stable windowed client geometry/);
+    assert.throws(()=>verifyWindowedText(original,native('sssseedA'),'native'),/Missing three visible insertions/);
 });
 
 test('delivery default, subsets and explicit alternatives share one gate vocabulary', () => {

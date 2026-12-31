@@ -1,3 +1,4 @@
+import { join } from '../../support/gate-budget.mjs';
 import { checkRetirement, text, words } from './receipts.mjs';
 import { win16Image } from './images.mjs';
 import { observeTree, recoverDesktop } from './recovery.mjs';
@@ -91,11 +92,10 @@ async function runDesktop({PackageRoot, Observer: observer, WindowObserver, Moni
                 return body;
             }
 
-            const results = await Promise.allSettled([
+            await join([
                 recovery,
                 interact({probe, tool, cwd, id, pid, desktop, bin, out, WindowObserver})
             ]);
-            for (const result of results) if (result.status === 'rejected') throw result.reason;
             const game = await probe('mine.log', tool('wow-mine-host.exe'), [pid, desktop, out('mine'), '0',
                 path.join(bin, 'run16.exe'), guestPayload(cwd, win16Image('DIALOG-1.EXE')), id]);
             assert.match(game, /PASS flag changed cell\+counter, F2 restored covered cell, left click changed cell/);

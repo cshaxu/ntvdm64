@@ -52,6 +52,13 @@ function vectors(cases) {
 }
 
 const profiles = {
+    'common-rpc-interface-query': {
+        platform: true, component: 'common', worker: true, target: 'common-rpc-interface-query-test.exe',
+        inOutput: true, timeout: 30000, cases: [
+            { image: 'common-rpc-interface-query-test', source: 'test/common/rpc/interface_query_test.c',
+                marker: /RPC-INTERFACE-QUERY checks=\d+ failures=0 allocations=0/ }
+        ]
+    },
     'ntioapi-completion': {
         platform: true, component: 'compat', worker: true, target: 'ntioapi-completion-test.exe',
         inOutput: true, timeout: 30000, cases: [

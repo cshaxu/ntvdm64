@@ -129,7 +129,7 @@ export async function install({c,logs,boot,version,addon,dos}) {
     assert(!fs.existsSync(win));
     if(version!=='32') kernel.push('CONFIG.SYS','AUTOEXEC.BAT');
     const baseline=kernel.map(file=>hashFile(path.join(c,file)));
-    await boot('setup',ui=>setup(ui,version));
+    await boot(ui=>setup(ui,version));
     assert.deepEqual(kernel.map(file=>hashFile(path.join(c,file))),baseline);
     checkDrivers(win,addon);
     const ini=fs.readFileSync(path.join(win,'SYSTEM.INI'),'latin1');

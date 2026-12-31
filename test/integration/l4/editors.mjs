@@ -102,7 +102,7 @@ async function launch(session, play) {
         const logs=out('standard');
         fs.mkdirSync(logs);
         await modes({c,logs,version,mode:PriorMode,chain:true,
-            boot:(_,exercise)=>run(async ui=>{
+            boot:exercise=>run(async ui=>{
                 await exercise({...ui,shot:name=>ui.shot('std-'+name)});
                 await ui.until('standard exit',async ()=>{
                     if (!fs.existsSync(disk('STD.TXT'))) return false;

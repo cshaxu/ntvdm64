@@ -1,7 +1,7 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { claim, identity } from '../../test/support/output-path.mjs';
 import { lendPackage } from '../../test/integration/observation/stage-package.mjs';
-import { limitGates, runGatePlan } from '../../test/support/gate-budget.mjs';
+import { join, limitGates, runGatePlan } from '../../test/support/gate-budget.mjs';
 import { prepareTestMedia, releaseTestMedia } from '../../test/support/test-media.mjs';
 import { verifyGuestMedia } from '../../test/integration/observation/verify-guest-media.mjs';
 import { verifyOrdinals } from '../../test/integration/observation/verify-ntvdm-export-ordinals.mjs';
@@ -275,12 +275,6 @@ const bootDisk = version => path.join(process.env.NTVDM_TEMP, 'fixtures', 'vdmbo
 const systemFile = (version, file) => path.join(bootDisk(version), 'WINDOWS', file);
 const integration = 'test/integration/';
 const observerArgs = ['--observer', observer];
-
-async function join(tasks) {
-    const jobs = await Promise.allSettled(tasks);
-    const errors = jobs.filter(job => job.status === 'rejected').map(job => job.reason);
-    if (errors.length) throw new AggregateError(errors, errors.map(error => error.message).join('\n'));
-}
 
 // Artifact checks use the immutable delivery once, before guest launches.
 function checkGuestMedia() {

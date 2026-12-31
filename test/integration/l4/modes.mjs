@@ -183,7 +183,7 @@ export async function modes(options) {
         console.log('Win31 desktop ' + label + ' ms ' + (now - last));
         last = now;
     }
-    await boot('desktop', async ui => {
+    await boot(async ui => {
         checkpoint('DOS prompt');
         await ui.send('run.bat\r');
         if (prelude) {

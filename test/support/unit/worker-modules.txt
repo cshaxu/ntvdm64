@@ -46,7 +46,7 @@ ccpu-debug-match-test
 debug-register-binding-test
 environment-projection-fixture
 remote-provider-test
-common-rpc-interface-query-test
+common-rpc-interface-classification-test
 oemuni-font-fixture
 oemuni-font-retry-fixture
 oemuni-media-fixture

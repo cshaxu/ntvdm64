@@ -165,7 +165,14 @@ export async function runGraph(jobs, execute) {
                 .then(inputs => execute(node, ...inputs));
         }
     }
-    const results = await Promise.allSettled(ordered.map(node => node.done));
+    await join(ordered.map(node => node.done));
+}
+
+// Drain every owner before cleanup. A dependency failure can reach several
+// children, so report each cause once and keep successful values in input order.
+export async function join(tasks) {
+    const results = await Promise.allSettled(tasks);
     const errors = new Set(results.filter(r => r.status === 'rejected').map(r => r.reason));
     if (errors.size) throw new AggregateError(errors, [...errors].map(error => error.message).join('\n'));
+    return results.map(r => r.value);
 }

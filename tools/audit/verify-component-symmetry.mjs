@@ -293,6 +293,7 @@ function imports(file, entries, paths, report, generated, included) {
         if (file === 'src/ntsrv-exe/main.c' && ref === 'service.h') continue;
         if (file === 'src/wow32-dll/wow_task_termination.c' && ref === 'precomp.h') continue;
       }
+      if (file === 'test/common/rpc/interface_classification_test.c' && ref === 'rpc_management.h') continue;
       if (file.startsWith('src/common/rpc/') && (ref === 'service.h' || ref === 'rpc_management.h')) continue;
       if (file.startsWith('test/compat/') && generated.has(ref)) continue;
       // Startup diagnostic uses the fixed WOW32 precompiled declaration header.
@@ -451,7 +452,7 @@ function commonRegistrations(files, failures) {
   const standalone = build('fixtures/CMakeLists.txt');
   const tests = new Set(['native-hook/packet', 'codec/native_launch', 'base-srv/base_command',
     'base-srv/frontend_client', 'base-srv/native_command', 'base-srv/native_submit', 'base-srv/worker_control',
-    'rpc/management', 'rpc/interface_query']);
+    'rpc/management', 'rpc/interface_query', 'rpc/interface_classification']);
   for (const module of common) {
     if (![...files.keys()].some(file => file.startsWith('src/common/' + module + '/') && file.endsWith('_interface.h')))
       failures.push('missing common interface ' + module);

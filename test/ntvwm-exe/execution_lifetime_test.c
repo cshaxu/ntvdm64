@@ -4,7 +4,6 @@
 #include "common/native-hook/installer_interface.h"
 #include <stdio.h>
 
-static FILE *ntvwm_exe_test_log_file;
 static volatile LONG ntvwm_exe_test_checks,ntvwm_exe_test_failures,ntvwm_exe_test_completed_resume_count,ntvwm_exe_test_completed_direct_count,ntvwm_exe_test_completed_cleanup_count;
 static unsigned ntvwm_exe_test_serial;
 static DWORD ntvwm_exe_test_completion_error,ntvwm_exe_test_observed_broker_fault;
@@ -18,7 +17,7 @@ typedef struct ntvwm_exe_test_startup_observation {
     LONG ntvwm_exe_test_drains;
 } ntvwm_exe_test_startup_observation;
 static ntvwm_exe_test_startup_observation ntvwm_exe_test_observations[1024];
-#define NTVWM_EXE_TEST_CHECK(x) do {InterlockedIncrement(&ntvwm_exe_test_checks);if(!(x)){InterlockedIncrement(&ntvwm_exe_test_failures);fprintf(ntvwm_exe_test_log_file,"FAIL %d %s\n",__LINE__,#x);}} while(0)
+#define NTVWM_EXE_TEST_CHECK(x) do {InterlockedIncrement(&ntvwm_exe_test_checks);if(!(x)){InterlockedIncrement(&ntvwm_exe_test_failures);printf("FAIL %d %s\n",__LINE__,#x);}} while(0)
 
 BOOL ntvwm_exe_console_quiescent(DWORD completed_target,BOOL *occupied)
 { *occupied=FALSE; (void)completed_target;return FALSE; } /* No carrier in this fixture. */
@@ -80,7 +79,7 @@ DWORD common_base_srv_client_native_startup_result(DWORD generation,DWORD reques
             !DuplicateHandle(GetCurrentProcess(),receipt,GetCurrentProcess(),&result->receipt,
                 SYNCHRONIZE,FALSE,0))return GetLastError();
     }
-    if(status)fprintf(ntvwm_exe_test_log_file,"startup generation=%lu status=%lu\n",generation,status);
+    if(status)printf("startup generation=%lu status=%lu\n",generation,status);
     result->ntvwm_exe_test_drains=InterlockedCompareExchange(&ntvwm_exe_test_drains,0,0);
     result->status=status;
     return SetEvent(result->ready) ? ERROR_SUCCESS : GetLastError();
@@ -424,7 +423,7 @@ static void ntvwm_exe_test_raw_failed_create_control(void)
     error=GetLastError();NTVWM_EXE_TEST_CHECK(error==ERROR_FILE_NOT_FOUND);
     NTVWM_EXE_TEST_CHECK(!process.hProcess && !process.hThread);
     NTVWM_EXE_TEST_CHECK(GetProcessHandleCount(GetCurrentProcess(),&after));
-    fprintf(ntvwm_exe_test_log_file,"RAW-CreateProcess-failure handles-before=%lu handles-after=%lu error=%lu\n",before,after,error);
+    printf("RAW-CreateProcess-failure handles-before=%lu handles-after=%lu error=%lu\n",before,after,error);
 }
 static void ntvwm_exe_test_gui_startup_failure_cleans_request(void)
 {
@@ -446,7 +445,7 @@ static void ntvwm_exe_test_gui_startup_failure_cleans_request(void)
 
     if(id)ntvwm_exe_test_dispose_observation(id);common_codec_native_launch_free(&payload);
     NTVWM_EXE_TEST_CHECK(GetProcessHandleCount(GetCurrentProcess(),&handles_after));
-    fprintf(ntvwm_exe_test_log_file,"GUI-failed-start handles-before=%lu handles-after=%lu\n",handles_before,handles_after);
+    printf("GUI-failed-start handles-before=%lu handles-after=%lu\n",handles_before,handles_after);
 }
 static void ntvwm_exe_test_rejected_startup_retires_child(void)
 {
@@ -504,14 +503,7 @@ int wmain(int argc,WCHAR **argv)
     }
     if(argc==2 && !lstrcmpW(argv[1],L"--held-target")){Sleep(10000);return 73;}
     if(argc==2 && !lstrcmpW(argv[1],L"--completed-target"))return 73;
-    if(argc==3 && !lstrcmpW(argv[1],L"--invalid-arguments")) {
-        if(_wfopen_s(&ntvwm_exe_test_log_file,argv[2],L"wx"))return 2;
-        ntvwm_exe_test_invalid_arguments_do_not_allocate();
-        fprintf(ntvwm_exe_test_log_file,"INVALID-ARGUMENT-HEAP checks=%ld failures=%ld\n",ntvwm_exe_test_checks,ntvwm_exe_test_failures);
-        fclose(ntvwm_exe_test_log_file);return ntvwm_exe_test_failures ? 1 : 0;
-    }
     if(argc!=1)return 2;
-    ntvwm_exe_test_log_file=stdout;
     ntvwm_exe_test_invalid_arguments_do_not_allocate();ntvwm_exe_test_launch_packet_boundaries();ntvwm_exe_test_target_case(TRUE,0,0);
     {HANDLE input=NULL,output=NULL;NTVWM_EXE_TEST_CHECK(CreatePipe(&input,&output,NULL,0));
         if(input)CloseHandle(input);if(output)CloseHandle(output);}
@@ -535,7 +527,7 @@ int wmain(int argc,WCHAR **argv)
     ntvwm_exe_test_resume_barrier(0,0,0);ntvwm_exe_test_resume_barrier(0,ERROR_ACCESS_DENIED,0);
     ntvwm_exe_test_resume_barrier(0,0,ERROR_PIPE_NOT_CONNECTED);ntvwm_exe_test_resume_barrier(ERROR_BUSY,0,0);
     NTVWM_EXE_TEST_CHECK(GetProcessHandleCount(GetCurrentProcess(),&current) && current==baseline);
-    fprintf(ntvwm_exe_test_log_file,"NTVWM-REQUEST-LIFETIME checks=%ld failures=%ld completed=%ld cancelled=16 target-survival=yes remaining-handles=%ld\n",
+    printf("NTVWM-REQUEST-LIFETIME checks=%ld failures=%ld completed=%ld cancelled=16 target-survival=yes remaining-handles=%ld\n",
         ntvwm_exe_test_checks,ntvwm_exe_test_failures,ntvwm_exe_test_completed_direct_count+ntvwm_exe_test_completed_cleanup_count+ntvwm_exe_test_completed_resume_count,(long)(current-baseline));
     return ntvwm_exe_test_failures ? 1 : 0;
 }

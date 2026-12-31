@@ -18,7 +18,7 @@ async function session(logs,stage,bin,frontendPid) {
     const cwd=path.join(stage,'BOOT'), c=path.join(cwd,'C');
     fs.mkdirSync(c,{recursive:true});
     for(const file of ['VDMBOOT.COM','VDMFAT.DLL']) fs.copyFileSync(addon(file),path.join(cwd,file));
-    async function boot(phase,action) {
+    async function boot(action) {
         let desktop,finished=false;
         const stop=new AbortController();
         const capture={};
@@ -27,14 +27,16 @@ async function session(logs,stage,bin,frontendPid) {
             cwd,timeout:435000,signal:stop.signal,capture,
             env:{...process.env,...ownedDesktop,MVDM_OBSERVER_SERIAL_NTVDM:path.join(bin,'ntvdm.exe')},
             onSpawn:pid=>desktop='NTVDMConsoleTest-'+pid
-        }).finally(()=>finished=true);
+        });
+        // Observe early launcher rejection while the desktop is still starting.
+        const settled=task.then(()=>finished=true,()=>finished=true);
         try {
-            await observeWin3({observer,frontendPid,phase,logs,action,getDesktop:()=>desktop,done:()=>finished});
+            await observeWin3({observer,frontendPid,action,getDesktop:()=>desktop,done:()=>finished});
             assert.equal((await task).exit,0,capture.stdout+capture.stderr);
             assert.match(capture.stdout,/^exit=0x00000000$/m);
         } finally {
             if(!finished) stop.abort();
-            await Promise.allSettled([task]);
+            await settled;
         }
     }
     const disk={c,logs,boot,addon,version,mode};

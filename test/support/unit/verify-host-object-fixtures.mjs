@@ -84,15 +84,13 @@ function scenarios(items) {
 }
 
 const profiles = {
-    // Issue the real RPC deadline probes while the other slots have work.
-    'common-rpc-interface-query': {
+    'common-rpc-interface-classification': {
         component: 'common',
-        worker: true, target: 'common-rpc-interface-query-test.exe', timeout: 30000,
-        cases: [one('common-rpc-interface-query-test', [/RPC-INTERFACE-QUERY checks=\d+ failures=0 allocations=0/], {
-            source: 'test/common/rpc/interface_query_test.c'
+        worker: true, target: 'common-rpc-interface-classification-test.exe', timeout: 30000,
+        cases: [one('common-rpc-interface-classification-test', [/PASS interface classification: 8 replies, no outstanding allocations/], {
+            source: 'test/common/rpc/interface_classification_test.c'
         })]
     },
-    // Start the real shutdown grace period before the short suites.
     'worker-shutdown': {
         worker: true, component: 'ntvdm-exe', target: 'worker-shutdown-test.exe',
         cases: [one('worker-shutdown-test', [/PASS worker shutdown: \d+ assertions, 0 failures/],

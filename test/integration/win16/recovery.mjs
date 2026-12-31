@@ -1,3 +1,4 @@
+import { join } from '../../support/gate-budget.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -57,13 +58,49 @@ function verifyIsolation(mixed, primary, live, closedRoot, survivorPid) {
     }
 }
 
+async function returned(client, code) {
+    const {receipt, error} = await client.done;
+    if (error) throw error;
+    assert.equal(receipt.exit, 0, client.name);
+    assert.match(receipt.stdout, /^result=exited\r?$/m);
+    assert.equal(Number(/^exit=(0x[0-9a-f]+)\r?$/im.exec(receipt.stdout)?.[1]), code, client.name);
+}
+
+function withPins(observer, rows, action) {
+    const args = rows.flatMap(row => [String(row.pid), row.image]);
+    return withObserverController(observer, ['--watch-process-group', ...args], async send => {
+        const pinned = await send('P', /^\d+:[\da-f]{16}( \d+:[\da-f]{16})*$/i);
+        const pins = pinned.split(' ').map(pair => pair.split(':'))
+            .map(([pid, created]) => ({pid: Number(pid), created}));
+        assert.deepEqual(pins.map(p => p.pid), rows.map(r => r.pid));
+        await action(pins);
+        const codes = (await send('E', /^\d+( \d+)*$/, 30000)).split(' ').map(Number);
+        assert.equal(codes.length, rows.length);
+        return codes;
+    });
+}
+
+async function loseService(observer, bin, signal, wow, native, live) {
+    const peers = [live.service, live.worker, live.carrier, live.shell, live.descendant];
+    const loss = performance.now();
+    const retired = withPins(observer, peers, async ([broker]) => {
+        assert(!wow.ended && !native.ended);
+        const injected = await stopTestPackageProcess(observer, path.dirname(bin), 'broker', broker);
+        assert.equal(injected.exit, 0, injected.stderr);
+    });
+    const finish = Promise.all([returned(wow, 6), returned(native, 6), retired]);
+    const [, , codes] = await Promise.race([finish, delay(Math.max(0, 10000 - (performance.now() - loss)),
+        null, {signal}).then(() => assert.fail('Service loss did not retire its clients within 10 s'))]);
+    assert.equal(codes[0], 1223);
+    return Math.round(performance.now() - loss);
+}
+
 // Call while the first desktop is still live, before its normal game actions.
 // The disposable instance uses that observer's PID, never the user's instance.
 export async function recoverDesktop({cwd, bin, observer, tool, out, env, instance, primaryWorker, monitor, target, survivor, releaseSlot}) {
     const started = performance.now();
     assert(instance > 0 && instance !== process.pid);
     const image = name => path.join(bin, name + '.exe');
-    const mine = ['--wait', target];
     const controller = new AbortController();
     const launches = [];
     // Neither inherited kill-on-close containment nor a second instance's
@@ -73,26 +110,18 @@ export async function recoverDesktop({cwd, bin, observer, tool, out, env, instan
     const options = {cwd, env: {...inherited, ...privateDesktop}, signal: controller.signal};
     assertNoConflictingPackageBroker(observer, image('ntsrv'), instance);
 
-    function launch(name, args, desktop = false) {
-        const {promise, resolve} = Promise.withResolvers();
-        const client = {name, started: promise};
+    function launch(name, args = ['--wait', target], env = options.env) {
+        const {promise: started, resolve} = Promise.withResolvers();
+        const client = {name, started};
         // Do not put the guest in a kill-on-close observer job. The service
         // loss itself must retire both workers and the native process tree.
         client.done = runConsole(observer, [image('run16'), cwd, '-', ...args,
             '--observation-timeout-ms', '30000', '--observe-run16-id', String(instance)], {
-            ...options, env: desktop ? options.env : inherited, timeout: 36000,
+            ...options, env, timeout: 36000,
             onSpawn: resolve
         }).then(receipt => ({receipt}), error => ({error})).finally(() => { client.ended = true; resolve(0); });
         launches.push(client.done);
         return client;
-    }
-
-    async function returned(client, code) {
-        const {receipt, error} = await client.done;
-        if (error) throw error;
-        assert.equal(receipt.exit, 0, client.name);
-        assert.match(receipt.stdout, /^result=exited\r?$/m);
-        assert.equal(Number(/^exit=(0x[0-9a-f]+)\r?$/im.exec(receipt.stdout)?.[1]), code, client.name);
     }
 
     async function tree(client, native) {
@@ -108,39 +137,24 @@ export async function recoverDesktop({cwd, bin, observer, tool, out, env, instan
     }
     const snapshot = async (id = instance) => JSON.parse(await manage(id, '--tree-json'));
 
-    function withPins(rows, action) {
-        const args = rows.flatMap(row => [String(row.pid), row.image]);
-        return withObserverController(observer, ['--watch-process-group', ...args], async send => {
-            const pinned = await send('P', /^\d+:[\da-f]{16}( \d+:[\da-f]{16})*$/i);
-            const pins = pinned.split(' ').map(pair => pair.split(':'))
-                .map(([pid, created]) => ({pid: Number(pid), created}));
-            assert.deepEqual(pins.map(p => p.pid), rows.map(r => r.pid));
-            await action(pins);
-            const codes = (await send('E', /^\d+( \d+)*$/, 30000)).split(' ').map(Number);
-            assert.equal(codes.length, rows.length);
-            return codes;
-        });
-    }
-
     // Closing the DOS root must not retire the same service's live WOW worker.
     async function replacePeer(wow) {
         const start = performance.now();
         const ready = path.join(cwd, 'PEER.OK');
         assert(!fs.existsSync(ready));
         fs.writeFileSync(path.join(cwd, 'PEER.BAT'), '@echo READY>PEER.OK\r\n@pause\r\n', {flag: 'wx'});
-        const dos = launch('dos', [path.join(bin, 'COMMAND.COM'), '/c', 'PEER.BAT']);
+        const dos = launch('dos', [path.join(bin, 'COMMAND.COM'), '/c', 'PEER.BAT'], inherited);
         const end = performance.now() + 12000;
         let rows, row;
         do {
             rows = await snapshot();
             row = rows.find(r => r.category === 2 && r.kind === 0 && r.depth === 1);
-            if (row) break;
-            await delay(35);
-        } while (!dos.ended && performance.now() < end);
+            if (!row) await delay(35);
+        } while (!row && !dos.ended && performance.now() < end);
         assert(row, 'Missing live DOS peer');
         const root = rows.find(r => r.category === 1 && r.key === row.parent);
         assert(root && root.actions);
-        const codes = await withPins([{pid: root.pid, image: image('ntcon')}, {pid: row.pid, image: image('ntvdm')}], async () => {
+        const codes = await withPins(observer, [{pid: root.pid, image: image('ntcon')}, {pid: row.pid, image: image('ntvdm')}], async () => {
             // Pin the registered processes while the guest runs its batch.
             const deadline = performance.now() + 12000;
             while (!dos.ended && !fs.existsSync(ready) && performance.now() < deadline) await delay(15);
@@ -151,23 +165,8 @@ export async function recoverDesktop({cwd, bin, observer, tool, out, env, instan
         await returned(dos, 0);
         timed(start, 'DOS peer close');
         // Reuse the peer slot only after both pinned processes and the launcher exited.
-        const native = launch('native', [system('cmd'), '/d', '/c', 'ping -n 30 127.0.0.1 >nul']);
+        const native = launch('native', [system('cmd'), '/d', '/c', 'ping -n 30 127.0.0.1 >nul'], inherited);
         return {closedRoot: root.key, native, live: await tree(wow, true)};
-    }
-
-    async function loseService(wow, native, live) {
-        const peers = [live.service, live.worker, live.carrier, live.shell, live.descendant];
-        const loss = performance.now();
-        const retired = withPins(peers, async ([broker]) => {
-            assert(!wow.ended && !native.ended);
-            const injected = await stopTestPackageProcess(observer, path.dirname(bin), 'broker', broker);
-            assert.equal(injected.exit, 0, injected.stderr);
-        });
-        const finish = Promise.all([returned(wow, 6), returned(native, 6), retired]);
-        const [, , codes] = await Promise.race([finish, delay(Math.max(0, 10000 - (performance.now() - loss)),
-            null, {signal: controller.signal}).then(() => assert.fail('Service loss did not retire its clients within 10 s'))]);
-        assert.equal(codes[0], 1223);
-        return Math.round(performance.now() - loss);
     }
 
     async function drive(client, worker, restart) {
@@ -184,31 +183,29 @@ export async function recoverDesktop({cwd, bin, observer, tool, out, env, instan
     }
 
     try {
-        const wow = launch('wow', mine, true);
-        const initial = await tree(wow, false);
-        const ready = await Promise.allSettled([
+        const wow = launch('wow');
+        const initial = await tree(wow);
+        const [{closedRoot, native, live}, , survivorPid] = await join([
             replacePeer(wow), drive(wow, initial.worker, false), primaryWorker
         ]);
-        for (const step of ready) if (step.status === 'rejected') throw step.reason;
-        const [{value: {closedRoot, native, live}}, , {value: survivorPid}] = ready;
         assert.notEqual(initial.worker.pid, survivorPid);
         assert.deepEqual(live.worker, initial.worker);
         assert.deepEqual(live.service, initial.service);
         // The two disjoint services must each see only their own live rows.
         const projection = performance.now();
-        const [mixed, primary] = await Promise.all([snapshot(), snapshot(survivor)]);
+        const [mixed, primary] = await join([snapshot(), snapshot(survivor)]);
         verifyIsolation(mixed, primary, live, closedRoot, survivorPid);
         timed(projection, 'node isolation');
         await withObserverController(path.join(path.dirname(monitor), 'monitor-session-test.exe'),
             [image('ntmon'), String(instance), String(live.carrier.pid)], async send => {
-                const elapsed = await loseService(wow, native, live);
+                const elapsed = await loseService(observer, bin, controller.signal, wow, native, live);
                 console.log('service loss', 'ms', elapsed);
                 releaseSlot(); // Both clients exited. Only one restarts.
                 let mark = performance.now();
                 await send('L', 'lost', 12000);
                 mark = timed(mark, 'monitor lost');
-                const next = launch('restart', mine, true);
-                const fresh = await tree(next, false);
+                const next = launch('restart');
+                const fresh = await tree(next);
                 assert.notEqual(fresh.worker.pid, survivorPid);
                 await drive(next, fresh.worker, true);
                 mark = timed(mark, 'restart menu');
