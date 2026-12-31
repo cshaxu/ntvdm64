@@ -43,7 +43,7 @@ export async function sharedIdle({cwd, bin, env, session}, foreground) {
     const trace = env.MVDM_WOW_WINDOW_TRACE_PATH;
     const offset = fs.statSync(trace, {throwIfNoEntry:false})?.size ?? 0;
     const abort = new AbortController();
-    let peerRows, retired;
+    let peerEnd, retired;
     const clients = [];
     function launch(name) {
         const client = { done: false };
@@ -59,8 +59,8 @@ export async function sharedIdle({cwd, bin, env, session}, foreground) {
         await awaitReceipt(file('IDLPROBE.BIN'), 22, 10000, a.end);
         assert.equal(await launch(names[1]).end, 0);
         assert(!a.done, 'Registrar exited before its peer');
-        // Snapshot the retired peer before its 16-bit handle can be reused.
-        peerRows = events(trace, offset).filter(r => r.pid === session.worker);
+        // Bound the append-only trace before printing can reuse the peer's handle.
+        peerEnd = fs.statSync(trace).size - offset;
         // The next print task may reuse a handle after the registrar exits.
         await Promise.all([foreground(), a.end.then(code => {
             assert.equal(code, 0);
@@ -74,6 +74,7 @@ export async function sharedIdle({cwd, bin, env, session}, foreground) {
     const b = checkpoint(file('IDLPEER.BIN'), 4, 22, true);
     assert(a.task !== b.task && a.crossed.has(b.task));
     const rows = retired.filter(r => r.pid === session.worker);
+    const peerRows = rows.filter(r => r.at < peerEnd);
     for (const {task} of [a, b]) {
         const own = (task === b.task ? peerRows : rows).filter(r => r.task === task);
         assert(own.some(r => r.idle) && !own.at(-1).idle);
@@ -88,7 +89,9 @@ export async function sharedIdle({cwd, bin, env, session}, foreground) {
 // process handles, checks each image and samples the trace at first exit.
 export async function separateIdle(run, bin, host, trace) {
     const {file, log} = await run('separate', {}, host,
-        [...names.map(name => win16Image(name + '.EXE')), trace, path.join(bin, 'ntvdm.exe')]);
+        // Start the 12-tick survivor first. The two release files still
+        // order exits after both live worker handles have been acquired.
+        [win16Image('IDLPEER.EXE'), win16Image('IDLPROBE.EXE'), trace, path.join(bin, 'ntvdm.exe')]);
     const tasks = names.map((name, i) => checkpoint(file(name + '.BIN'), i ? 12 : 2, 16).task);
     assert.match(log, /^PASS both startup-only launchers returned with workers alive\r?$/m);
     assert.match(log, /^first-exited peer-still-running\r?$/m);
