@@ -1170,7 +1170,9 @@ function suiteInputs({name, profile, arch, cache}, built) {
     if (name === 'oem-bounded-units') inputs.push(worker + (profile.modules
         ? '/ctest-oemuni-pif-caller-fixture.dll' : '/oemuni-pif-caller-fixture.exe'));
     if (name === 'guest-memory') inputs.push(cache + '/guest-memory-coordination.c', cache + '/dem-handle-io.inc', 'src/mvdm-host/dos/dem/demhndl.c');
-    return hashes(inputs, built);
+    if (profile.freezeAfterBuild) return hashes(inputs, built);
+    for (const file of inputs) assert(fs.statSync(path.resolve(repo, file)).isFile(), file);
+    return [];
 }
 
 function verifyOutput(item, timing, {stdout, stderr}) {
@@ -1190,10 +1192,7 @@ async function runSuite(job, {shared, built, env, pending, results, cwd: work}) 
     const {name, profile, arch, cache, frozen, group, receipts} = job;
     const after = suiteInputs(job, built);
     const runs = [];
-    // Only reuse a pre-run identity if the suite checks it again after execution.
-    const identities = group?.identities ?? new Map();
-    for (const file of frozen) identities.set(file.path, file.sha256);
-    if (profile.freezeAfterBuild) for (const file of after) identities.set(file.path, file.sha256);
+    if (group) for (const file of [...frozen, ...after]) group.identities.set(file.path, file.sha256);
     for (const item of profile.batch ?? profile.executions?.(profile.cases) ?? profile.cases) {
         const label = item.name ?? item.image;
         const module = profile.modules?.has(item);
@@ -1215,8 +1214,11 @@ async function runSuite(job, {shared, built, env, pending, results, cwd: work}) 
             pid: result.pid, elapsedMs: result.elapsedMs ?? duration(begin), exit: result.exit, expectedExit: item.exit ?? 0, passed: false };
         receipts.push(timing);
         const measurements = verifyOutput(item, timing, capture);
-        const sources = item.source ? hashes([item.source], identities) : [];
-        runs.push({ ...result, name: label, image, sha256: digest(image, identities), sources });
+        if (group) {
+            digest(image, group.identities);
+            if (item.source) digest(path.resolve(repo, item.source), group.identities);
+        } else if (item.source) assert(fs.statSync(path.resolve(repo, item.source)).isFile());
+        runs.push({ ...result, name: label, image });
         if (measurements) {
             receipts.pop();
             for (const {item: selected, elapsedMs} of measurements)
@@ -1252,7 +1254,7 @@ export function prepareHost({plan, cwd}) {
                 : cases.map(item => item.image + (plan || profile.worker ? '.exe' : ''));
             const cache = graph ? unitProductRoot(arch) + '/' + graph : 'build/.ninja/fixtures-' + arch;
             return {name, profile, targets, arch, cache,
-                frozen: hashes(profile.before?.(arch) ?? [], beforeBuild)};
+                frozen: buildTestInputs ? [] : hashes(profile.before?.(arch) ?? [], beforeBuild)};
         });
     });
     timings.selectedCases = selections.flatMap(({name, profile, arch}) =>

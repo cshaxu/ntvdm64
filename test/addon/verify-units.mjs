@@ -147,7 +147,7 @@ async function verifyInstructions(build) {
             Listing: name === 'compat' && unitInput(path.join(compatBuild, 'w9xcore-sys.lst')) }));
         cases.push({ name: name + '-instructions', component: 'addon', architecture: 'x64', passed: true,
             images: [image], elapsedMs: Math.round(performance.now() - started),
-            inputs: [{ id: 'machine-fixture', sha256: receipt.fixtureSha256 },
+            inputs: pipe ? undefined : [{ id: 'machine-fixture', sha256: receipt.fixtureSha256 },
                 { id: 'payload', sha256: receipt.payloadSha256 }] });
     }
 
@@ -204,7 +204,7 @@ async function verifyInstructions(build) {
         assert.equal(rows[2 * i].trim(), marker, name);
         cases.push({ name, component: 'addon', architecture: 'x64', passed: true,
             images: [image], elapsedMs: Number(rows[2 * i + 1]),
-            inputs: [{ id: 'machine-fixture', sha256: fixtureSha256 },
+            inputs: pipe ? undefined : [{ id: 'machine-fixture', sha256: fixtureSha256 },
                 { id: 'payload', sha256: hashFile(payload) }] });
     }
     return cases;
@@ -264,7 +264,8 @@ if (Mode === 'qualify') {
 } else if (buildOnly) {
     await buildInputs();
 } else {
-    const fixtureSha256 = hashFile(unitInput(machine));
+    const fixture = unitInput(machine);
+    const fixtureSha256 = pipe ? undefined : hashFile(fixture);
     const preparationMs = Math.round(performance.now() - start);
     const cases = await executeInputs({fixtureSha256});
     for (const row of cases) [row.input, row.fault] = scenarios[row.name];

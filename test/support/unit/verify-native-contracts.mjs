@@ -633,9 +633,7 @@ const profiles = {
             'src/mvdm-host/softpc.new/base/video/egawrtm0.c', 'src/mvdm-host/softpc.new/base/video/ega_writ.c',
             'src/mvdm-host/softpc.new/base/video/ega_prts.c', 'src/mvdm-host/softpc.new/base/video/v7_ports.c',
             'src/mvdm-host/softpc.new/base/video/vga_prts.c', 'src/mvdm-host/softpc.new/base/video/vga_mode.c',
-            'src/mvdm-host/softpc.new/base/video/ega_mode.c', 'src/mvdm-host/softpc.new/base/video/video.c', 'src/mvdm-host/softpc.new/base/video/ega_read.c', 'tools/mvdm-templates/render.cmake',
-            ...fs.readdirSync(path.join(repo, 'src/mvdm-templates/new/cvidc'))
-                .map(file => 'src/mvdm-templates/new/cvidc/' + file)],
+            'src/mvdm-host/softpc.new/base/video/ega_mode.c', 'src/mvdm-host/softpc.new/base/video/video.c', 'src/mvdm-host/softpc.new/base/video/ega_read.c', 'tools/mvdm-templates/render.cmake'],
         cases: [{ image: 'cvidc-vector-binding-fixture', markerOnStderr: true, markers: [
             /MOVES cases=768 failed=0/, /CHAIN4_MODE2 cases=5120 sites=fff failures=0 failed_sites=000/,
             /DWORD_RULE_ORACLE cases=24 failures=0/, /LEGACY_PLANE_ENABLE cases=8 failures=0 marks=8/,
@@ -860,7 +858,10 @@ function generatedInputs(cache, profile) {
         files.push(file, fs.realpathSync(fs.readFileSync(file, 'utf8').trim()));
     }
     if (profile.graphAudit) profile.graphAudit(graphs.view(path.join(cache, 'build.ninja')).source);
-    return snapshot(files);
+    return Object.fromEntries(files.map(file => {
+        const spec = profile.maps?.get(path.basename(file)) ?? (profile.map?.file === path.basename(file) && profile.map);
+        return [file, spec ? inspectMap(cache, spec).sha256 : generatedDigest(file)];
+    }));
 }
 
 async function verifyRejections(name, arch, graph, cache, out, rejected, timings) {
@@ -1021,11 +1022,14 @@ async function runProfile(name, {profile, frozen, executions}, destination, timi
         if (rejected) await verifyRejections(name, arch, graph, cache, out, rejected, timings);
         if (timings.buildOnly) continue;
         const report = evidence[arch] = {};
-        if (profile.map) report.map = inspectMap(cache, profile.map);
         // A module batch runs once for all its profiles. Freeze its complete
         // generated input set before the first load, including locator targets.
         const batch = timings.batch?.get(arch);
         const frozenGenerated = batch?.frozen ?? generatedInputs(cache, batch ?? profile);
+        if (profile.map) {
+            const file = path.join(cache, profile.map.file);
+            report.map = Object.hasOwn(frozenGenerated,file) ? {file,sha256:frozenGenerated[file]} : inspectMap(cache, profile.map);
+        }
         const loaded = batch && !batch.results;
         if (loaded) batch.frozen = frozenGenerated;
         if (profile.evidence) report.inputs = {...frozen, ...frozenGenerated};
@@ -1088,7 +1092,7 @@ export function prepareNative({ OutputRoot: output, plan, cwd, platform = false 
         buildTestInputs || Boolean(item.platform ?? profile.platform) === platform);
     const frozenInputs = new Map();
     function prebuildInputs(profile) {
-        if (!profile.evidence) return {};
+        if (!profile.evidence || buildTestInputs) return {};
         const files = [fileURLToPath(import.meta.url), ...(profile.frozenInputs ?? []).map(file => path.join(repo, file))];
         for (const file of files)
             if (!frozenInputs.has(file)) frozenInputs.set(file, hashFile(file));
@@ -1126,6 +1130,11 @@ export function prepareNative({ OutputRoot: output, plan, cwd, platform = false 
             for (const arch of profile.architectures) {
                 if (!batch.has(arch)) batch.set(arch, {items: [], matrices: 0, generatedInputs: new Set(), generatedPaths: new Set()});
                 const group = batch.get(arch);
+                if (profile.map) {
+                    const maps = group.maps ??= new Map();
+                    assert(!maps.has(profile.map.file), 'Duplicate link map contract: ' + profile.map.file);
+                    maps.set(profile.map.file, profile.map);
+                }
                 if (profile.matrix) ++group.matrices;
                 if (profile.graphAudit) {
                     assert(!group.graphAudit || group.graphAudit === profile.graphAudit);

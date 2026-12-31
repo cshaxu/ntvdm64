@@ -7,7 +7,7 @@ import { format } from 'node:util';
 import { cpus } from 'node:os';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fixtureOptions, prepareSuiteDesktop, repo, runOwned, writeJson } from '../fixture-process.mjs';
+import { fixtureOptions, hashFile, prepareSuiteDesktop, repo, runOwned, writeJson } from '../fixture-process.mjs';
 import { productionPaths, unitComponentCoverage, infrastructureCase } from './unit-component-coverage.mjs';
 import { workerCpuPlan } from './unit-targets.mjs';
 import { checkedPath } from '../output-path.mjs';
@@ -83,8 +83,15 @@ async function runUnitCheckpoint(OutputRoot, reserve, write, limit, persist) {
     const receipt = path.join(out, 'checkpoint.json');
     let checkpoint;
     try {
+        // Both CPU workers consume one source tree. Bracket both lifetimes
+        // with one content check, including membership changes.
+        const video = path.join(repo, 'src/mvdm-templates/new/cvidc');
+        const templates = () => includesOwner('mvdm-host') &&
+            fs.readdirSync(video).sort().map(file => [file, hashFile(path.join(video, file))]);
+        const original = templates();
         await dispatch({reserve, lanes, host, replay, ctest, matrix, out, start, log, cpuProfile,
             inventory, retain, otherCpu, cases, shared, outsideSelection});
+        assert.deepEqual(templates(), original, 'Video templates changed during CPU checks');
         checkpoint = report();
         const result = summarize(checkpoint, before, log);
         checkpoint.passed = true;
