@@ -77,37 +77,47 @@ function compilerHash(cache) {
         'CMAKE_COMMAND', 'NTVDM_CCACHE_EXECUTABLE'].map(key => graphTool(cache, key, text));
     const bin = path.dirname(tools[0]);
     const dlls = ['c1.dll', 'c2.dll', '1033/clui.dll', '1033/linkui.dll'].map(name => path.join(bin, name));
+    const vc = path.resolve(bin, '../../..');
+    const sdk = path.resolve(tools[1], '../../../..');
+    const kit = path.basename(path.resolve(tools[1], '../..'));
+    // Only the missing and duplicate CRT contracts reach the linker.
+    const libraries = [
+        ...['libcmt', 'msvcrt', 'libvcruntime', 'vcruntime'].map(name => path.join(vc, 'lib/x86', name + '.lib')),
+        ...['ucrt/x86/libucrt.lib', 'ucrt/x86/ucrt.lib', 'um/x86/kernel32.lib'].map(name => path.join(sdk, 'Lib', kit, name))
+    ];
     const key = JSON.stringify([...tools, ...dlls].map(toolIdentity));
     if (!compilerHashes.has(key)) {
-        const vc = path.resolve(bin, '../../..');
-        const sdk = path.resolve(tools[1], '../../../..');
-        const kit = path.basename(path.resolve(tools[1], '../..'));
         const includes = [path.join(vc, 'include'),
             ...['ucrt', 'shared', 'um'].map(name => path.join(sdk, 'Include', kit, name))];
         const roots = [
-            ...['libcmt', 'msvcrt', 'libvcruntime', 'vcruntime'].map(name => path.join(vc, 'lib/x86', name + '.lib')),
-            ...['ucrt/x86/libucrt.lib', 'ucrt/x86/ucrt.lib', 'um/x86/kernel32.lib'].map(name => path.join(sdk, 'Lib', kit, name)),
             'tools/build', 'test/support/build-targets.mjs', 'test/support/proof.mjs', import.meta.filename,
             'test/support/unit/verify-native-contracts.mjs', 'test/lib-win32/crt-compat/verify_crt_compat.mjs',
             'test/mvdm-host/dpmi32/verify_modesw_guards.mjs'];
         compilerHashes.set(key, buildTestInputs ? fingerprint(roots, includes) : backgroundFingerprint(roots, includes));
     }
-    return [key, compilerHashes.get(key)];
+    return [key, compilerHashes.get(key), libraries];
 }
 
 export async function rejectionProof(cache, checks, build) {
     const file = checkedPath(path.join(cache, 'negative-targets.json'), {cache: true});
     const env = ['CL', '_CL_', 'LINK', '_LINK_', 'INCLUDE', 'LIB', 'LIBPATH', 'NTVDM_VSDEVCMD', 'VSLANG']
         .map(key => [key, process.env[key]]);
-    const [tools, inputs] = compilerHash(cache);
+    const [tools, inputs, libraries] = compilerHash(cache);
     const compiler = [tools, await inputs];
-    const signature = (data, digest = fingerprint(data.files)) => hashBytes(JSON.stringify([data.checks, env, compiler, digest]));
+    function signature(data, view) {
+        // Ninja's validated dependency records include the full source and
+        // header closure. A PCH is a generated cache of those inputs.
+        const files = [], generated = [];
+        for (const file of data.files) (/\.pch$/i.test(file) ? generated : files).push(file);
+        if (data.checks.some(row => row.input.startsWith('lib-win32-test-crt-compat-')))
+            generated.push(...libraries);
+        const digest = fingerprint(files, [], view);
+        return hashBytes(JSON.stringify([data.checks, env, compiler, generated.map(toolIdentity), digest]));
+    }
     if (!build) {
         const data = JSON.parse(fs.readFileSync(file, 'utf8'));
         assert(data, 'Incomplete negative build proof: ' + file);
-        // Hash the large PCH closure off the callback thread in the same lease.
-        const digest = data.files.some(f => /\.pch$/i.test(f)) ? await backgroundFingerprint(data.files) : undefined;
-        assert.equal(data.hash, signature(data, digest), 'Stale negative build proof: ' + file);
+        assert.equal(data.hash, signature(data), 'Stale negative build proof: ' + file);
         for (const check of checks) assert.deepEqual(data.checks.find(row => row.input === check.input), check);
         return;
     }
@@ -128,7 +138,7 @@ export async function rejectionProof(cache, checks, build) {
         }
         const view = new Map();
         const data = {files: rejectionInputs(cache, checks.map(check => check.input), view), checks};
-        writeJson(file, {...data, hash: signature(data, fingerprint(data.files, [], view))});
+        writeJson(file, {...data, hash: signature(data, view)});
     };
 }
 

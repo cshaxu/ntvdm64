@@ -17,6 +17,8 @@ export async function buildMachine(archive, out, capture) {
         { capture, env, stdout: path.join(out, 'build.txt'),
             stderr: path.join(out, 'build.stderr'), timeout: 180000 });
     assert.equal(build.exit, 0, 'Machine fixture build failed: ' + (capture ? out : path.join(out, 'build.txt')));
+    // Input preparation consumes only the exit status. Standalone machine runs publish provenance.
+    if (capture) return build;
     return { ...build, sdkArchiveSha256: hashFile(archive), fixtureSha256: hashFile(machine) };
 }
 
