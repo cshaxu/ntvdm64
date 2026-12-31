@@ -133,12 +133,13 @@ const profiles = {
         ]
     },
     'wow-def-window-bits-unit': {
-        component: 'wow32-dll',
+        component: 'compat',
         cache: 'msvc-x86-release/call-boundaries-native',
         cases: [{ image: 'bin/wow_def_window_bits_fixture', name: 'bounded-message-bitmap',
             marker: /WOW_DEF_WINDOW_BITS_BOUNDARY_OK/ }]
     },
     'original-default-messages-unit': {
+        platform: true,
         component: 'non-mvdm',
         cache: 'msvc-x86-release/call-boundaries-native',
         cases: [{ image: 'bin/wow_default_messages_fixture', name: 'message-table-initialization',
@@ -237,10 +238,11 @@ const profiles = {
             counts: [[/DISPATCH_EXCEPTION phase=/g, 8], [/HARD_ERROR_SCOPE mode=/g, 5]] }]
     },
     'wow-entry-abi': {
-        component: 'wow32-dll',
+        component: 'compat',
         evidence: true, inOutput: true, timeout: 30000,
-        frozenInputs: ['src/compat/wow/dispatch.c',
-            ...['boolean_fixture', 'loader_provider', 'loader_fixture'].map(suffix => 'test/wow32-dll/wow_dll_' +
+        frozenInputs: ['src/compat/wow/dispatch.c', 'test/compat/wow/entry_binding_fixture.h',
+            'src/compat/wow/wow_common_dialog_callback_interface.h', 'src/compat/wow/wow_thunk_provider_interface.h',
+            ...['boolean_fixture', 'loader_provider', 'loader_fixture'].map(suffix => 'test/compat/wow/wow_dll_' +
                 (suffix === 'boolean_fixture' ? 'entry_' : '') + suffix + '.c')],
         generatedInputs: ['wow-entry-abi.c', 'wow-entry-provider.dll'],
         cases: [
@@ -582,7 +584,7 @@ const profiles = {
     'wow-session-contracts': {
         component: 'compat', architectures: ['x86', 'x64'],
         evidence: true, frozenInputs: ['src/compat/wow/user_session.c',
-            'src/compat/wow/wow_page.c', 'src/compat/worker/host_context.c',
+            'src/compat/wow/wow_user_session_binding_interface.h', 'src/compat/worker/host_context.c',
             'test/compat/wow/user_session_binding_fixture.c', 'test/compat/wow/user_runtime_fixture.c'],
         cases: [{ image: 'wow-session-binding',
             marker: /WOW_USER_SESSION_BINDING errors=0 child=1 lifecycle=1 attach_rollback=1 terminal_retry=1/ },
@@ -799,7 +801,7 @@ const profiles = {
                 requireX86: true,
                 marker: /NATIVE_WAIT_PUBLICATION_BODY errors=0 / }
         ],
-        frozenInputs: ['src/compat/wow/wow_page.c', 'src/compat/wow/handlers.c',
+        frozenInputs: ['src/compat/wow/callout.c', 'src/compat/wow/wow_user_native_call_interface.h',
             'test/compat/wow/native_wait_publication_fixture.c',
             'tools/build/fixtures/wow-return-unwind.cmake'],
         generatedInputs: ['native_wait_publication_body.h'],

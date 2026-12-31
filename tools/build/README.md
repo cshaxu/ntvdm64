@@ -35,10 +35,11 @@ Staging preserves the linked image bytes. Instance selection never rewrites PE r
 Product verification supervises ordinary Node guest-runner commands with
 the [MIT-licensed headless-run v2.0.0 x64](https://github.com/mnaoumov/headless-run/releases/tag/v2.0.0).
 Provision it explicitly using `cmake -P tools/build/InstallHeadlessRun.cmake`
-or pass `-DOFFLINE_FILE=<verified-exe>`. The runtime also accepts an
-already installed copy via `NTVDM_HEADLESS_RUN` and checks its SHA-256
-before use. Builds and tests never download it implicitly. The cache
-under `<temp-root>/.tools/headless-run/` remains outside the release payload.
+or pass `-DOFFLINE_FILE=<verified-exe>`. The installer verifies the source
+and cache digest. Launch uses the installed executable under
+`assets/toolchains/headless-run/v2.0.0/` or the operator-provided
+`NTVDM_HEADLESS_RUN` path directly. Builds and tests never download it
+implicitly. The tool stays outside the release payload.
 Raw CMD forwarding and native desktop probes retain their existing entrypoints.
 
 Addon publishing verifies the generated metadata and calls

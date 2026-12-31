@@ -71,3 +71,9 @@ test/compat/xp-abi/ntioapi_native_test.c,WIN32_NO_STATUS,Windows SDK,platform ma
 test/compat/worker/softpc_observer_error_test.c,GetEnvironmentVariableA,src/compat/worker/mvdm_softpc_observation.c,isolated environment lookup double
 test/compat/base/handle_test.c,GetConsoleMode,Windows SDK,mode query and last error double
 test/compat/guest-fs/softpc_wow_boot_environment_fixture.c,GetModuleFileNameW GetShortPathNameA SetEnvironmentVariableA SetEnvironmentVariableW,Windows SDK,controlled module path and environment write traps
+test/compat/wow/wow_dll_entry_boolean_fixture.c,DllMain W32DllInitialize,src/mvdm-host/wow32,WOW loader ABI
+test/compat/wow/wow_dll_loader_provider.c,W32DllInitialize,src/mvdm-host/wow32,WOW DLL initialization mock
+test/compat/wow/wow_dll_loader_provider.c,test_set_event,test/compat/wow/wow_dll_loader_fixture.c,decorated test export
+test/compat/guest-fs/package_load_test.c,LoadLibraryA LoadLibraryW compat_base_image_path lib_win32_process_image_match_version,src/compat/guest-fs/package_load.c,package path and version routing doubles
+test/compat/wow/entry_binding_fixture.h,W32DllInitialize wow_original_thunk_capture wow_original_thunk_restore wow_original_thunk_frame,src/compat/wow/dispatch.c,WOW attach callback doubles
+test/compat/runtime/rtl_status_test.c,NTSYSAPI RtlNtStatusToDosErrorNoTeb RtlNtStatusToDosError,src/compat/runtime/rtl_status.c,redirect SDK imports to the guest TEB fixture

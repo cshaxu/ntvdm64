@@ -45,6 +45,14 @@ int main(int argc,char **argv)
     COMPAT_GUEST_FS_TEST_CHECK(strstr(ansi,"ntvdm.exe")!=NULL);
     COMPAT_GUEST_FS_TEST_CHECK(compat_guest_fs_product_path_a(L"ntvdm.exe",tiny,sizeof(tiny))==ERROR_INSUFFICIENT_BUFFER);
     COMPAT_GUEST_FS_TEST_CHECK(tiny[0]==0);
+    count=NtvdmGetSystemDirectoryW(NULL,0);
+    COMPAT_GUEST_FS_TEST_CHECK(count>0 && count<=ARRAYSIZE(path) && GetLastError()==ERROR_INSUFFICIENT_BUFFER);
+    COMPAT_GUEST_FS_TEST_CHECK(NtvdmGetSystemDirectoryW(path,count)==count-1);
+    COMPAT_GUEST_FS_TEST_CHECK(!wcsncmp(path,root,length) && !wcscmp(path+length+(root[length-1]!=L'\\'),L"system32"));
+    count=NtvdmGetSystemDirectoryA(NULL,0);
+    COMPAT_GUEST_FS_TEST_CHECK(count>0 && count<=sizeof(ansi) && GetLastError()==ERROR_INSUFFICIENT_BUFFER);
+    COMPAT_GUEST_FS_TEST_CHECK(NtvdmGetSystemDirectoryA(ansi,count-1)==count && !ansi[0]);
+    COMPAT_GUEST_FS_TEST_CHECK(NtvdmGetSystemDirectoryA(ansi,count)==count-1 && strlen(ansi)==count-1);
     for(index=0;index<ARRAYSIZE(invalid);++index) {
         path[0]=L'x';ansi[0]='x';
         COMPAT_GUEST_FS_TEST_CHECK(compat_guest_fs_product_path_w(invalid[index],path,ARRAYSIZE(path))==ERROR_INVALID_PARAMETER);

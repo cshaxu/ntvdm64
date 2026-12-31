@@ -7,9 +7,9 @@
 
 int main(void)
 {
-    static const char input[]="PATH=C:\\Windows\0SYSTEMROOT=C:\\Windows\0"
+    static const char input[]="=C:=C:\\work\0SYSTEMROOTX=keep\0PATH=C:\\Windows\0SYSTEMROOT=C:\\Windows\0"
         "WIN16DIR=O:\\package\0systemroot=incorrect\0";
-    static const char expected[]="PATH=C:\\Windows\0WIN16DIR=O:\\package\0"
+    static const char expected[]="=C:=C:\\work\0SYSTEMROOTX=keep\0PATH=C:\\Windows\0WIN16DIR=O:\\package\0"
         "SYSTEMROOT=O:\\package\0";
     static const char empty_root[]="SYSTEMROOT=Z:\0";
     static const char missing[]="PATH=C:\\Windows\0";

@@ -9,7 +9,7 @@ static DWORD WINAPI compat_server_test_independent_thread(void *unused)
 }
 int main(void)
 {
-    compat_server_base_resource_scope scope;
+    compat_server_base_resource_scope scope,nested={0};
     compat_base_broker_vdm_receipts streams;
     HANDLE event=CreateEventW(NULL,TRUE,FALSE,NULL),copy=NULL,thread,rejected;
     DWORD code=99,next=0;
@@ -18,6 +18,8 @@ int main(void)
     COMPAT_SERVER_TEST_CHECK(compat_base_broker_vdm_receipts_initialize(&streams,1)==0);
     compat_server_base_initialize_resource_scope(&scope,&streams,1,COMPAT_BASE_BROKER_VDM_PARENT_WAIT,&next);
     COMPAT_SERVER_TEST_CHECK(!compat_server_base_bind_resources(&scope));
+    COMPAT_SERVER_TEST_CHECK(compat_server_base_bind_resources(&nested)==&scope);
+    COMPAT_SERVER_TEST_CHECK(compat_server_base_bind_resources(&scope)==&nested);
     COMPAT_SERVER_TEST_CHECK(compat_server_base_deliver_scoped_wait(&scope,event,&id)==STATUS_SUCCESS && id);
     COMPAT_SERVER_TEST_CHECK(!compat_base_broker_vdm_receipt_resolve(&streams,1,id,COMPAT_BASE_BROKER_VDM_PARENT_WAIT,&copy));
     COMPAT_SERVER_TEST_CHECK(next==2 && !(id&1));

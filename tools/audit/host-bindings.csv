@@ -59,9 +59,6 @@ test/ntvwm-exe/ntvwm_carrier_order_test.c,_WIN32_WINNT,Windows SDK,target versio
 test/ntvwm-exe/ntvwm_close_events_test.c,GetConsoleWindow SetWinEventHook FreeConsole IsWindow PostMessageW MsgWaitForMultipleObjectsEx PeekMessageW UnhookWinEvent,src/ntvwm-exe/console_state.c,Win32 console and event doubles
 test/run16-exe/broker_bootstrap_test.c,common_base_srv_connect_execution common_base_srv_broker_package_check_image GetTickCount64 CreateProcessW CloseHandle WaitForSingleObject GetExitCodeProcess compat_guest_fs_product_path_w wWinMain,src/run16-exe/main.c,launcher entry and startup doubles
 test/vdmredir-dll/dll_entry_test.c,mvdm_vdmredir_dll_entry VrDllInitialize,src/vdmredir-dll/mvdm_redirector_dll_entry.c,redirector entry and init bridge
-test/wow32-dll/wow_dll_entry_boolean_fixture.c,DllMain W32DllInitialize,src/mvdm-host/wow32,WOW loader ABI
-test/wow32-dll/wow_dll_loader_provider.c,W32DllInitialize,src/mvdm-host/wow32,WOW DLL initialization mock
-test/wow32-dll/wow_dll_loader_provider.c,test_set_event,test/wow32-dll/wow_dll_loader_fixture.c,decorated test export
 test/wow32-dll/wow_task_close_result_fixture.c,W32HungAppNotifyThread,src/wow32-dll/wow_task_termination.c,WOW close and thread doubles
 test/ntsrv-exe/service/worker_wait_test.c,EnterCriticalSection RegisterWaitForSingleObject UnregisterWaitEx,src/ntsrv-exe/service/worker_registry.c,worker wait observation seams
 test/ntsrv-exe/service/base_service_reservation_test.c,__imp_SleepConditionVariableCS,src/ntsrv-exe/service/frontend_registry.c,x64 SDK condition wait observation

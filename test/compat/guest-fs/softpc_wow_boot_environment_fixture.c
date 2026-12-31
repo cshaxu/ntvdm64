@@ -13,9 +13,11 @@ static DWORD compat_guest_fs_test_module(HMODULE module, WCHAR *buf,DWORD cap)
     memcpy(buf,image,sizeof(image));
     return ARRAYSIZE(image)-1;
 }
+static DWORD compat_guest_fs_test_short_error;
 static DWORD compat_guest_fs_test_short(PCSTR input,char *buf,DWORD cap)
 {
     static const char root[]="D:\\LONGNA~1";
+    if(compat_guest_fs_test_short_error){SetLastError(compat_guest_fs_test_short_error);return 0;}
     if(strcmp(input,"D:\\Long Name") || cap<sizeof(root))return 0;
     memcpy(buf,root,sizeof(root));
     return sizeof(root)-1;
@@ -45,6 +47,16 @@ int main(void)
     free(block);
     bytes=sizeof(input);block=malloc(bytes);COMPAT_GUEST_FS_TEST_CHECK(block);original=block;
     memcpy(block,input,bytes);
+    compat_guest_fs_test_short_error=ERROR_PATH_NOT_FOUND;
+    COMPAT_GUEST_FS_TEST_CHECK(!mvdm_softpc_project_wow_initial_environment(&block,&bytes,0));
+    COMPAT_GUEST_FS_TEST_CHECK(GetLastError()==ERROR_PATH_NOT_FOUND && block==original && bytes==sizeof(input));
+    COMPAT_GUEST_FS_TEST_CHECK(!memcmp(block,input,sizeof(input)));
+    compat_guest_fs_test_short_error=0;
+    --bytes;
+    COMPAT_GUEST_FS_TEST_CHECK(!mvdm_softpc_project_wow_initial_environment(&block,&bytes,0));
+    COMPAT_GUEST_FS_TEST_CHECK(GetLastError()==ERROR_INVALID_PARAMETER && block==original && bytes==sizeof(input)-1);
+    COMPAT_GUEST_FS_TEST_CHECK(!memcmp(block,input,sizeof(input)));
+    ++bytes;
     COMPAT_GUEST_FS_TEST_CHECK(!mvdm_softpc_project_wow_initial_environment(&block,NULL,0));
     COMPAT_GUEST_FS_TEST_CHECK(GetLastError()==ERROR_INVALID_PARAMETER && block==original);
     COMPAT_GUEST_FS_TEST_CHECK(!mvdm_softpc_project_wow_initial_environment(&block,&bytes,(WORD)(0x8000u-projected)));
@@ -52,13 +64,6 @@ int main(void)
     COMPAT_GUEST_FS_TEST_CHECK(!memcmp(block,input,sizeof(input)));
     COMPAT_GUEST_FS_TEST_CHECK(mvdm_softpc_project_wow_initial_environment(&block,&bytes,(WORD)(0x7fffu-projected)));
     COMPAT_GUEST_FS_TEST_CHECK(bytes==projected && !strcmp(block+strlen(block)+1,expected));
-    free(block);
-    bytes=sizeof(input);block=malloc(bytes);COMPAT_GUEST_FS_TEST_CHECK(block);original=block;
-    memcpy(block,input,bytes);
-    --bytes;
-    COMPAT_GUEST_FS_TEST_CHECK(!mvdm_softpc_project_wow_initial_environment(&block,&bytes,0));
-    COMPAT_GUEST_FS_TEST_CHECK(GetLastError()==ERROR_INVALID_PARAMETER && block==original);
-    COMPAT_GUEST_FS_TEST_CHECK(!memcmp(block,input,sizeof(input)));
     free(block);
     puts("WOW-BOOT-ENVIRONMENT-PASS");
     return 0;

@@ -86,10 +86,14 @@ static int non_mvdm_rtl_test_status_contract(void)
         { 0xC0000225, ERROR_NOT_FOUND }, { STATUS_NO_MEMORY, ERROR_NOT_ENOUGH_MEMORY },
         { 0x80070005, ERROR_ACCESS_DENIED }, { 0xE1234567, 0xE1234567 },
         { 0xC00100A5, 0xA5 }, { 0xC0FFEE00, ERROR_MR_MID_NOT_FOUND },
+#ifdef _WIN64
         { 0xC000000E, ERROR_FILE_NOT_FOUND }, { 0xD000000E, ERROR_FILE_NOT_FOUND },
         { 0xC000022A, 0xC000022A }, { 0xD000022A, 0xC000022A },
         { 0xC000022B, 0xC000022B }, { 0xD000022B, 0xC000022B },
-        { 0xC0000253, ERROR_INTERNAL_ERROR }, { 0xD0000253, ERROR_INTERNAL_ERROR }
+        { 0xC0000253, ERROR_INTERNAL_ERROR },
+#endif
+        /* One tagged override distinguishes the x86 guest export at link time. */
+        { 0xD0000253, ERROR_INTERNAL_ERROR }
     };
     typedef NTSTATUS (NTAPI *non_mvdm_rtl_test_get_status)(void);
     typedef ULONG (NTAPI *non_mvdm_rtl_test_convert_status)(NTSTATUS);

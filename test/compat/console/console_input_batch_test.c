@@ -3,6 +3,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "conapi.h"
+#include "compat/console/input_readiness_interface.h"
 #include "compat/include/host_context.h"
 #include "compat/console/console_mouse_interface.h"
 #include "compat/include/mvdm_keyboard_history.h"
@@ -16,7 +17,8 @@ static DWORD compat_console_test_mouse_capacity=256;
 static BOOL compat_console_test_batch_read(HANDLE h,PINPUT_RECORD out,DWORD capacity,LPDWORD count)
 {
     DWORD take=min(capacity,compat_console_test_queued-compat_console_test_position);
-    (void)h; ++compat_console_test_reads;
+    ++compat_console_test_reads;
+    if (h == INVALID_HANDLE_VALUE) { SetLastError(ERROR_BROKEN_PIPE); return FALSE; }
     memcpy(out,compat_console_test_queue+compat_console_test_position,take*sizeof(*out));compat_console_test_position+=take;*count=take;
     return TRUE;
 }
@@ -46,6 +48,14 @@ static int compat_console_test_verify_registration(void)
     context.state = COMPAT_WORKER_HOST_CONTEXT_ACTIVE;
     error_event = CreateEventW(NULL, TRUE, FALSE, NULL);
     COMPAT_CONSOLE_TEST_CHECK(error_event != NULL);
+    compat_console_input_readiness readiness = {.wake = error_event, .error = ERROR_OPERATION_ABORTED};
+    InitializeCriticalSection(&readiness.lock);
+    COMPAT_CONSOLE_TEST_CHECK(compat_console_input_readiness_ack(NULL) == ERROR_INVALID_PARAMETER);
+    COMPAT_CONSOLE_TEST_CHECK(SetEvent(error_event));
+    COMPAT_CONSOLE_TEST_CHECK(compat_console_input_readiness_ack(&readiness) == ERROR_OPERATION_ABORTED);
+    COMPAT_CONSOLE_TEST_CHECK(WaitForSingleObject(error_event, 0) == WAIT_OBJECT_0);
+    DeleteCriticalSection(&readiness.lock);
+    COMPAT_CONSOLE_TEST_CHECK(ResetEvent(error_event));
     registered = RegisterConsoleVDM(CONSOLE_REGISTER_VDM, NULL, NULL, error_event, 0,
         &bytes, &state, NULL, 0, extent, &buffer);
     COMPAT_CONSOLE_TEST_CHECK(CloseHandle(error_event));
@@ -73,11 +83,41 @@ static void compat_console_test_reset(DWORD count)
 {
     ZeroMemory(compat_console_test_queue,sizeof(compat_console_test_queue));compat_console_test_queued=count;compat_console_test_position=compat_console_test_reads=0;
 }
+static int compat_console_test_rejections(HANDLE input, INPUT_RECORD *out)
+{
+    DWORD got = 99;
+    const DWORD limit = NTVDM_PC_INPUT_RECORDS;
+    compat_console_test_reset(1);
+    COMPAT_CONSOLE_TEST_CHECK(!ntvdm_console_read_pc_input(input,NULL,limit,&got,CONSOLE_READ_NOWAIT));
+    COMPAT_CONSOLE_TEST_CHECK(GetLastError()==ERROR_INVALID_PARAMETER);
+    COMPAT_CONSOLE_TEST_CHECK(!ntvdm_console_read_pc_input(input,out,limit,NULL,CONSOLE_READ_NOWAIT));
+    COMPAT_CONSOLE_TEST_CHECK(GetLastError()==ERROR_INVALID_PARAMETER);
+    COMPAT_CONSOLE_TEST_CHECK(!ntvdm_console_read_pc_input(input,out,limit,&got,0));
+    COMPAT_CONSOLE_TEST_CHECK(GetLastError()==ERROR_INVALID_PARAMETER && !compat_console_test_reads);
+    COMPAT_CONSOLE_TEST_CHECK(!ntvdm_console_read_pc_input(INVALID_HANDLE_VALUE,out,limit,&got,CONSOLE_READ_NOWAIT));
+    COMPAT_CONSOLE_TEST_CHECK(GetLastError()==ERROR_BROKEN_PIPE && !got && compat_console_test_reads==1 &&
+        !compat_console_test_position && !nt_keyboard_history.issued);
+    return 0;
+}
+static int compat_console_test_mouse_batches(HANDLE input)
+{
+    INPUT_RECORD out[NTVDM_PC_INPUT_RECORDS+1];
+    DWORD got;
+    for (DWORD start=0;start<1000;start+=5) {
+        memset(out,0x55,sizeof(out));
+        COMPAT_CONSOLE_TEST_CHECK(ntvdm_console_read_pc_input(input,out,NTVDM_PC_INPUT_RECORDS,&got,CONSOLE_READ_NOWAIT));
+        COMPAT_CONSOLE_TEST_CHECK(got==5 && !memcmp(out,compat_console_test_queue+start,5*sizeof(*out)));
+        COMPAT_CONSOLE_TEST_CHECK(out[NTVDM_PC_INPUT_RECORDS].EventType==0x5555);
+    }
+    COMPAT_CONSOLE_TEST_CHECK(compat_console_test_reads==200 && compat_console_test_position==1000);
+    return 0;
+}
 int main(void)
 {
     INPUT_RECORD out[NTVDM_PC_INPUT_RECORDS+1];
-    DWORD got,i,total,batches;
+    DWORD got,i;
     HANDLE input=(HANDLE)1;
+    if (compat_console_test_rejections(input, out)) return 1;
     compat_console_test_reset(5);
     for(i=0;i<5;++i)compat_console_test_queue[i].EventType=MOUSE_EVENT;
     compat_console_test_mouse_capacity=0;
@@ -97,15 +137,7 @@ int main(void)
         compat_console_test_queue[i].Event.MouseEvent.dwButtonState=(i%3==1) ? 1 : 0;
         compat_console_test_queue[i].Event.MouseEvent.dwEventFlags=MOUSE_MOVED;
     }
-    for(total=batches=0;total<1000;++batches) {
-        memset(out,0x55,sizeof(out));
-        COMPAT_CONSOLE_TEST_CHECK(ntvdm_console_read_pc_input(input,out,NTVDM_PC_INPUT_RECORDS,&got,CONSOLE_READ_NOWAIT));
-        COMPAT_CONSOLE_TEST_CHECK(got==5);
-        for(i=0;i<got;++i) COMPAT_CONSOLE_TEST_CHECK(!memcmp(&out[i],&compat_console_test_queue[total+i],sizeof(out[i])));
-        COMPAT_CONSOLE_TEST_CHECK(out[NTVDM_PC_INPUT_RECORDS].EventType==0x5555);
-        total+=got;
-    }
-    COMPAT_CONSOLE_TEST_CHECK(batches==200 && compat_console_test_reads==200);
+    if (compat_console_test_mouse_batches(input)) return 1;
     printf("BATCH-MOUSE 1000 records / 200 reads; order, buttons, bounds PASS\n");
     COMPAT_CONSOLE_TEST_CHECK(ntvdm_console_read_pc_input(input,out,NTVDM_PC_INPUT_RECORDS,&got,CONSOLE_READ_NOWAIT) && got==0);
     COMPAT_CONSOLE_TEST_CHECK(compat_console_test_reads==201);
@@ -121,13 +153,7 @@ int main(void)
         compat_console_test_queue[i].EventType=CONSOLE_INPUT_RELATIVE_MOUSE;
         memcpy(&compat_console_test_queue[i].Event,&mouse,sizeof(mouse));
     }
-    for(total=batches=0;total<compat_console_test_queued;++batches) {
-        COMPAT_CONSOLE_TEST_CHECK(ntvdm_console_read_pc_input(input,out,NTVDM_PC_INPUT_RECORDS,&got,CONSOLE_READ_NOWAIT));
-        COMPAT_CONSOLE_TEST_CHECK(got==5);
-        for(i=0;i<got;++i)COMPAT_CONSOLE_TEST_CHECK(!memcmp(&out[i],&compat_console_test_queue[total+i],sizeof(out[i])));
-        total+=got;
-    }
-    COMPAT_CONSOLE_TEST_CHECK(batches==200 && compat_console_test_reads==200);
+    if (compat_console_test_mouse_batches(input)) return 1;
     printf("BATCH-RELATIVE 1000 records / 200 reads; signed motion, buttons, enter/leave PASS\n");
     compat_console_test_reset(5);
     for(i=0;i<5;++i) {

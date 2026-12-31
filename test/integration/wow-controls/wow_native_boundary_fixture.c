@@ -168,7 +168,7 @@ static int focus_test(void)
     MSG msg={a,WM_KEYDOWN,VK_TAB};
     CHECK(IsDialogMessageA(w,&msg)&&GetFocus()==b);
     msg.hwnd=b;CHECK(IsDialogMessageW(w,&msg)&&GetFocus()==a);
-    CHECK(DestroyWindow(w));
+    CHECK(DestroyWindow(w)&&!IsWindow(w));
     puts("dialog-keyboard-entry failures=0");
     return 0;
 }
@@ -179,11 +179,16 @@ static void wow_dialog_keyboard_entry_fixture(void)
 
 static void wow_def_window_bits_fixture(void)
 {
-    BYTE bits[513]={0};
+    BYTE bits[514];
     CHECK(!compat_wow_defaults(NULL,5)&&!compat_wow_defaults(bits,0));
-    for(UINT n=1;n<sizeof(bits);++n){
-        CHECK(compat_wow_defaults(bits,n)==n*8-1&&bits[n]==0);
-        for(UINT i=0;i<n;++i)CHECK(bits[i]==255);
+    for(UINT n=1;n<=512;++n){
+        memset(bits,0,sizeof(bits));
+        bits[0]=0xa5;
+        bits[n+1]=0x5a;
+        UINT last=compat_wow_defaults(bits+1,n);
+        CHECK(last==n*8-1&&bits[0]==0xa5&&bits[n+1]==0x5a);
+        for(UINT i=1;i<=n;++i)CHECK(bits[i]==255);
+        if(n==128)CHECK(last==WM_USER-1&&(bits[1+WM_GETTEXT/8]&(1<<(WM_GETTEXT%8))));
     }
     puts("WOW_DEF_WINDOW_BITS_BOUNDARY_OK");
 }
@@ -191,9 +196,6 @@ static void wow_default_messages_fixture(void)
 {
     HWND w=CreateWindowA("STATIC","hello",WS_POPUP,0,0,20,20,NULL,NULL,NULL,NULL);
     CHECK(w);
-    BYTE bits[128];
-    CHECK(compat_wow_defaults(bits,sizeof(bits))==WM_USER-1);
-    CHECK(bits[WM_GETTEXT/8]&(1<<(WM_GETTEXT%8)));
     WCHAR text[6];
     CHECK(DefWindowProcW(w,WM_GETTEXT,6,(LPARAM)text)==5&&!wcscmp(text,L"hello"));
     CHECK(DefWindowProcA(w,WM_GETTEXTLENGTH,0,0)==5);
