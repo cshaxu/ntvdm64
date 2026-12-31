@@ -9,7 +9,7 @@ import { pinTestProcess } from '../observation/pinned-test-process.mjs';
 import { randomUUID } from 'node:crypto';
 import { once, on } from 'node:events';
 import { createServer } from 'node:net';
-import { exactWorker, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
+import { withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
 import { fixtureOptions, repo, runOwned } from '../../support/fixture-process.mjs';
 import { verifiedGuestCommandBanner } from '../../support/guest-archive.mjs';
 import { execFileSync, privateDesktop } from '../../support/integration-process.mjs';
@@ -60,20 +60,20 @@ if (import.meta.main) {
     assert(['window', 'console', 'native'].includes(Surface));
     assert.equal(Surface === 'native', Boolean(Monitor));
     await withPhysicalRuntimeStage(PackageRoot, Observer,
-        async (root, bin, retire) => {
+        async (root, bin, retire, _, queryPid) => {
             if (Monitor) return runNative(root, bin, Observer, retire, Monitor);
-            await runShellSession(root, bin, Observer, Surface);
+            await runShellSession(root, bin, Observer, Surface, queryPid);
         },
         { retireOwnedUsers: true, serialRetirement: Boolean(Monitor) });
 }
 
-async function runShellSession(root, bin, observer, surface) {
+async function runShellSession(root, bin, observer, surface, queryPid) {
     const banner = verifiedGuestCommandBanner(path.join(bin, 'COMMAND.COM'));
     // Reopen COMMAND in the same instance. Its initial CD, interactive
     // commands and final EXIT witness recovery before and after real work.
     if (surface === 'console') await closeConsole(root, path.join(bin, 'run16.exe'), observer, banner);
     const {env, source} = prepareShell(root, bin, surface);
-    const run = () => exerciseShell(root, bin, observer, surface, env, banner);
+    const run = () => exerciseShell(root, bin, observer, surface, env, banner, queryPid);
     if (surface === 'console') await consoleFiles(root, bin, source, run, banner);
     else await windowLocale(root, bin, source, run);
 }
@@ -121,7 +121,7 @@ function prepareShell(root, bin, surface) {
     return {env, source};
 }
 
-async function exerciseShell(root, bin, observer, surface, env, banner) {
+async function exerciseShell(root, bin, observer, surface, env, banner, queryPid) {
     const launcher = path.join(bin, 'run16.exe');
     const input = { ...env, MVDM_OBSERVER_MILESTONE_INPUT: '1' };
     if (surface === 'window') Object.assign(input, privateDesktop, { MVDM_OBSERVER_WINDOW_INPUT: '1' });
@@ -155,7 +155,8 @@ async function exerciseShell(root, bin, observer, surface, env, banner) {
     async function sound() {
         if (surface !== 'window') return;
         assert(await Promise.race([first.promise, guest.then(() => false)]), 'Missing first command receipt');
-        const { pid } = exactWorker(observer, bin);
+        const pid = await queryPid('worker');
+        assert.notEqual(pid, '0', 'Missing DOS audio worker');
         const audio = await runOwned(path.join(repo, 'assets/test/host/audio-output-observer.exe'),
             ['-', String(pid)], { timeout: 70000, signal });
         assert.equal(audio.exit, 0, audio.stderr + audio.stdout.slice(-600));

@@ -120,13 +120,13 @@ if (Case === 'controls') {
     nativePeers.push(peer('CARHOST.DLL'));
 }
 // Keep ownership until the runtime stage has retired its workers.
-await withWowProfile(create => withPhysicalRuntimeStage(PackageRoot, observer, async (stage, bin, retire) => {
+await withWowProfile(create => withPhysicalRuntimeStage(PackageRoot, observer, async (stage, bin, retire, _, queryPid) => {
     if (Case === 'controls') {
         assert.equal(hashFile(path.join(bin, 'WOW32.DLL')), hashFile(path.join(cache, 'msvc-x86-release/wow32/wow32.dll')));
         create(bin, 'NTVDM.REG');
     }
     const profile = data => create(path.dirname(bin), 'PROGMAN.INI', data);
-    try { await cases[Case]({stage, bin, retire, peer, observer, out, application, profile, run: session(stage, bin)}); }
+    try { await cases[Case]({stage, bin, retire, peer, observer, out, application, profile, queryPid, run: session(stage, bin)}); }
     catch (error) {
         console.error('FAIL', Case, error.stack.replace(/\r?\n/g, ' ').slice(0,480));
         throw error;

@@ -138,17 +138,6 @@ export function runtimePackageUsers(observer, root) {
     return queryUsers(observer, '--package-users', root);
 }
 
-export function findWorkers(observer, binary) {
-    const users = queryUsers(observer, '--find-workers', binary);
-    return users ? users.split(/\r?\n/).map(line => line.split('\t')[0]) : [];
-}
-
-export function exactWorker(observer, binary) {
-    const workers = findWorkers(observer, binary);
-    assert.equal(workers.length, 1, 'Expected exactly one staged ntvdm.exe');
-    return { pid: Number(workers[0]), image: path.join(binary, 'ntvdm.exe') };
-}
-
 export function runtimeWorkerPid(observer, stage) {
     const workers = runtimePackageUsers(observer, stage).split(/\r?\n/).filter(line => /\\ntvdm\.exe$/i.test(line));
     assert(workers.length <= 1, 'Ambiguous guest worker in private stage');
@@ -197,11 +186,21 @@ export async function withReadOnlyRuntime(packageRoot, observer, run) {
 
 export function withRetirementBatch(stage, observer, run, instance = process.pid) {
     if (!stage.shared) verifyRuntimeStage(stage);
+    const query = stage.shared || packageBinaryRoot(stage.root) !== stage.root ? 'D' : 'd';
     return withObserverController(observer, ['--retirement-batch', String(instance), stage.root], send =>
         run((checkInstance = false) => {
             if (!stage.shared) verifyRuntimeStage(stage);
             return send(checkInstance ? 'I' : 'R', 'empty', 25000);
-        }, () => send('E', 'empty', 25000), () => send('F', /^\d+$/)), undefined, 10000);
+        }, () => send('E', 'empty', 25000), async (role = 'frontend') => {
+            if (role === 'frontend') return send('F', /^\d+$/);
+            assert.equal(role, 'worker');
+            const end = performance.now() + 500;
+            for (;;) {
+                const pid = await send(query, /^\d+$/, 10000);
+                if (pid !== '0' || performance.now() >= end) return pid;
+                await delay(50);
+            }
+        }), undefined, 10000);
 }
 
 function claimTestJob(observer) {

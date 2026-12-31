@@ -3,10 +3,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { win16Image } from './images.mjs';
 import { guestPayload } from '../../support/guest-payload.mjs';
-import { setImmediate as yieldTurn, setTimeout as delay } from 'node:timers/promises';
+import { setTimeout as delay } from 'node:timers/promises';
 import { hashFile, repo, runOwned } from '../../support/fixture-process.mjs';
 import { awaitReceipt, checkRetirement, words } from './receipts.mjs';
-import { findWorkers } from '../observation/runtime-package.mjs';
 
 const copy = (file, target) => fs.copyFileSync(file, target, fs.constants.COPYFILE_EXCL);
 
@@ -47,22 +46,19 @@ function checkWave(bytes) {
     assert(bytes.readUInt32LE(114) === 0 && bytes.readUInt32LE(118) === 0 && word(122));
 }
 
-async function hear({bin, observer, application}, work) {
+async function hear({bin, queryPid, application}, work) {
     const controller = new AbortController();
     const { signal } = controller;
     const guest = application(bin, work, guestPayload(work, win16Image('MEDPROBE.EXE')), 'playback', signal);
     const audio = (async () => {
-        let workers;
+        let pid;
         const end = performance.now() + 30000;
-        while (!(workers = findWorkers(observer, bin)).length) {
+        while ((pid = await queryPid('worker')) === '0') {
+            signal.throwIfAborted();
             assert(performance.now() < end, 'No owned audio worker');
-            // --find-workers already waits up to 500 ms. Let the launcher
-            // report failure before asking for another discovery burst.
-            await yieldTurn(undefined, { signal });
         }
-        assert.equal(workers.length, 1, 'Ambiguous guest worker in private stage');
         const result = await runOwned(path.join(repo, 'assets/test/host/audio-output-observer.exe'),
-            ['-', workers[0]], { signal, timeout: 65000 });
+            ['-', pid], { signal, timeout: 65000 });
         assert.equal(result.exit, 0, 'Audio observer failed ' + result.stderr + result.stdout);
         assert.match(result.stdout, /result=PASS .*tones=2/);
     })();

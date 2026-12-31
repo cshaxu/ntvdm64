@@ -2338,7 +2338,7 @@ static BOOL test_job(HANDLE *job)
 }
 
 /* Test-only broker discovery. Unknown paths remain conflicts for the caller. */
-enum package_query { LIST_USERS, REQUIRE_EMPTY, CHECK_BUSY, RETIRE_USERS, RETIRE_BATCH, FIND_WORKERS, LIST_FRONTENDS, FIRST_FRONTEND };
+enum package_query { LIST_USERS, REQUIRE_EMPTY, CHECK_BUSY, RETIRE_USERS, RETIRE_BATCH, FIND_WORKERS, LIST_FRONTENDS, FIRST_FRONTEND, UNIQUE_WORKER };
 
 /* Read one test launcher's tree without serial WMI queries.  Only open
  * descendants. The caller still pins each exact image before fault injection. */
@@ -2482,7 +2482,8 @@ static int observe_package_processes(const char *root, enum package_query query)
     HANDLE job;
     BOOL retire = query == RETIRE_USERS || query == RETIRE_BATCH;
     BOOL found = FALSE, failure = FALSE;
-    DWORD frontend = 0;
+    DWORD match = 0;
+    BOOL unique = query == FIRST_FRONTEND || query == UNIQUE_WORKER;
     if (root && !MultiByteToWideChar(CP_ACP, MB_ERR_INVALID_CHARS, root, -1, directory, ARRAYSIZE(directory))) return 1;
     if (!root) return query == LIST_USERS ? inventory_users(NULL) : 1;
     if (retire && !observer_stage_receipt(directory, L"")) {
@@ -2528,13 +2529,13 @@ static int observe_package_processes(const char *root, enum package_query query)
             } else if (!_wcsnicmp(image, directory, n) && image[n] == L'\\') {
                 const WCHAR *file = image + n + 1;
                 const WCHAR *name = !_wcsnicmp(file, L"system32\\", 9) ? file + 9 : file;
-                if (query == FIRST_FRONTEND || query == LIST_FRONTENDS) {
-                    if (_wcsicmp(name, L"ntcon.exe")) goto next;
-                    if (frontend && query == FIRST_FRONTEND) {
-                        fprintf(stderr, "Ambiguous case frontends %lu and %lu\n", frontend, pid);
+                if (unique || query == LIST_FRONTENDS) {
+                    if (query == UNIQUE_WORKER ? _wcsicmp(file, L"ntvdm.exe") : _wcsicmp(name, L"ntcon.exe")) goto next;
+                    if (match && unique) {
+                        fprintf(stderr, "Ambiguous case processes %lu and %lu\n", match, pid);
                         failure = TRUE;
                     }
-                    frontend = pid;
+                    match = pid;
                 }
                 if (query == FIND_WORKERS && _wcsicmp(file, L"ntvdm.exe")) goto next;
                 found = TRUE;
@@ -2549,7 +2550,7 @@ static int observe_package_processes(const char *root, enum package_query query)
                     ids->ProcessIdList[pinned++] = (ULONG_PTR)process;
                     process = NULL;
                 }
-                if (query != RETIRE_BATCH && query != CHECK_BUSY && query != FIRST_FRONTEND)
+                if (query != RETIRE_BATCH && query != CHECK_BUSY && !unique)
                     report_package_user(pid, image);
             }
         }
@@ -2568,7 +2569,7 @@ next:
     free(ids);
     CloseHandle(job);
     if (failure || ferror(stdout)) return 1;
-    if (query == FIRST_FRONTEND) printf("%lu\n", frontend);
+    if (unique) printf("%lu\n", match);
     return (query == CHECK_BUSY && found) || (query == FIND_WORKERS && !found) ? 2 : 0;
 }
 
@@ -3097,6 +3098,12 @@ static int retirement_batch(const char *id, const char *root)
     while (!fflush(stdout) && (action = getchar()) != EOF) {
         if (action == 'F') {
             if (observe_package_processes(root, FIRST_FRONTEND)) return 1;
+            continue;
+        }
+        if (action == 'D' || action == 'd') {
+            char binary[MAX_PATH];
+            if (_snprintf_s(binary, sizeof(binary), _TRUNCATE, "%s%s", root, action == 'D' ? "\\system32" : "") < 0 ||
+                observe_package_processes(binary, UNIQUE_WORKER)) return 1;
             continue;
         }
         if (action == 'W') {
