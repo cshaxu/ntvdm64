@@ -385,7 +385,7 @@ try {
         units = unitGate(report('unit-tests'), gateLimit);
         jobs.push({ ...units, run: submit => executeGate(units.id, () => units.run(submit), 0) });
     }
-    const context = { markCold: tier => coldTiers.add(tier), setupGate, prepareTask, join, node, integration, sourceArgs, report, wants,
+    const context = { markCold: tier => coldTiers.add(tier), setupGate, prepareTask, join, node, nodeExe, integration, sourceArgs, report, wants,
         observer, insideBuild, options, sourceRuntime, WindowObserver,
         build, systemFile, start, ms, withDesktop: action => desktop.run(sharedDesktop, action), release, bootDisk, observerArgs, log };
     for (const layer of layers) await layer.register(context);
