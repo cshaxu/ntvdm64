@@ -20,10 +20,9 @@ export function withConsole(run) {
     }));
 }
 
-export async function setupDialog(pid, steps, onSpawn) {
-    const capture = {};
+export async function setupDialog(pid, steps) {
     const result = await runOwned(observer, [pid, 'setup-dialog', ...steps.flat()],
-        {capture, timeout: 90000, onSpawn});
-    assert.equal(result.exit, 0, capture.stdout + capture.stderr);
-    return capture.stdout;
+        {timeout: 90000});
+    assert.equal(result.exit, 0, result.stdout + result.stderr);
+    return result.stdout;
 }

@@ -32,8 +32,7 @@ function dialogue(version,win) {
 // Observe the actual arguments they choose on our private instance.
 export async function runScript(bin,observer,report,cwd,signal,{setup,answer}) {
     const wrapper=path.join(path.dirname(cwd),'L3RUN.CMD');
-    const stdin=report+'.input';
-    fs.writeFileSync(stdin,answer+'\r\n');
+    const stdin=Buffer.from(answer+'\r\n');
     const options=setup?'--observation-timeout-ms 90000':'--dedicated-console --observation-timeout-ms 120000';
     // 2.03 clears the inherited environment before calling RUN16.
     // Apply the shared observer settings at that final boundary.
@@ -50,13 +49,11 @@ export async function runScript(bin,observer,report,cwd,signal,{setup,answer}) {
         'for /f "usebackq tokens=1,2 delims==" %%A in ("'+report+'%TAG%") do if "%%A"=="exit" set /a RESULT=%%B >nul',
         'exit /b %RESULT%',''
     ].join('\r\n'),{flag:'wx'});
-    const capture={};
     try {
-        const result=await runOwned(process.env.ComSpec,['/d','/c',setup?'PATCH\\SETUP.CMD':'PATCH\\WIN.CMD'],{
-            cwd,stdin,capture,signal,timeout:setup?120000:135000,
+        return await runOwned(process.env.ComSpec,['/d','/c',setup?'PATCH\\SETUP.CMD':'PATCH\\WIN.CMD'],{
+            cwd,stdin,signal,timeout:setup?120000:135000,
             env:{...process.env,RUN16:wrapper}
         });
-        return {...result,...capture};
     } finally {
         fs.unlinkSync(wrapper);
     }
@@ -90,8 +87,7 @@ export async function installEarlyWindows(version,stage,bin,observer,logs,win,wo
         }
         assert(pid,'Setup launcher did not start');
         mark('setup launch');
-        let launches=0;
-        const actions=await setupDialog(pid,dialogue(version,win),()=>launches++);
+        const actions=await setupDialog(pid,dialogue(version,win));
         if(version==='203') assert.match(actions,
             /No Change\s+IBM \(or 100% compatible\) VGA \(Video Graphics Array\)\s+US keyboard\s+Microsoft Mouse \(Bus or Serial\)/);
         mark('dialogue');
@@ -114,7 +110,6 @@ export async function installEarlyWindows(version,stage,bin,observer,logs,win,wo
         restore();
         fs.rmSync(media,{recursive:true});
         mark('restore');
-        return launches;
     } finally {
         if(!done) stop.abort();
         await settled;

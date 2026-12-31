@@ -39,8 +39,8 @@ function reportFailure(label, file, trace, begin) {
 // Run it before opening the shared service on the suite desktop.
 function session(stage, bin) {
     const launcher = path.join(bin, 'run16.exe');
-    const pathValue = [bin, stage, system].join(';');
     const taskLog = ['messages', 'controls', 'idle'].includes(Case) ? out('tasks.trace') : undefined;
+    const env = { ...process.env, PATH: [bin, stage, system].join(';'), MVDM_WOW_WINDOW_TRACE_PATH: taskLog };
     return async (label, files, program, args = []) => {
         const work = path.join(stage, 'tests', label);
         fs.mkdirSync(work, { recursive: true });
@@ -55,7 +55,7 @@ function session(stage, bin) {
         const begin = trace ? fs.statSync(trace, {throwIfNoEntry: false})?.size ?? 0 : 0;
         const options = {
             cwd: work, timeout: ['clock', 'mciole', 'olesvr'].includes(label) ? 55000 : 70000,
-            env: { ...process.env, MVDM_WOW_WINDOW_TRACE_PATH: trace, PATH: pathValue }
+            env: isolated ? { ...env, ...privateDesktop, MVDM_WOW_WINDOW_TRACE_PATH: undefined } : env
         };
         if (label === 'separate') options.onOutput = chunk => process.stdout.write(chunk);
         const started = performance.now();
@@ -63,7 +63,6 @@ function session(stage, bin) {
         const params = args.map(a => a.startsWith('@') ? file(a.slice(1)) :
             a.startsWith(win16Image('') + path.sep) ? guestPayload(work, a) : a);
         if (isolated) {
-            Object.assign(options.env, privateDesktop);
             result = await runConsole(observer, [launcher, work, '-', '--wait', image,
                 ...params,
                 '--observation-timeout-ms', '60000', '--observer-own-job'], options);

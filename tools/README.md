@@ -261,18 +261,10 @@ Retained passes do not add elapsed work. Missing Full wall time stays null.
 The lane model follows the P5/P6 barrier order. This report never approves
 a delivery or selects cases. See [P8](../docs/etc/evidence/t510-s3.md#s3-p8-delivery-timing).
 
-`test/tools/build-win95-editor.cmd output destination features [welcome-title-hex]`
-uses the same native editor-controller graph as Win31. Features are a quoted
-semicolon-separated list selected by the integration runner; the optional
-welcome title is1-63 nonzero guest ANSI bytes in hex. Generated code retains
-the existing input, geometry and blocking behaviors. Outputs stay below build/.
-
-`test/tools/build-vm-identity.cmd output dos|retirement|reuse|controller [defines]`
-assembles the shared Win31/Win95 identity witnesses. Defines are a quoted,
-semicolon-separated list of the existing NASM `-DNAME=value` options. Output
-must be new and below repository build/. Each source kind uses a stable native
-cache and preserves its actual input options; test installation/configuration
-and runtime assertions remain with the integration runner.
+The [enhanced-mode editor tests](../test/integration/ntvdm64-386/README.md)
+consume fixed controllers. Only the historical binder checks use
+`test/integration/setup/build-win95-editor.cmd` and
+`test/integration/setup/build-vm-identity.cmd` to generate template variants.
 
 `build-fixtures.cmd x86 host-thread-boundaries` links the current original
 heartbeat/ICA objects. L0 checks suspend, resume, lock exclusion and thread lifetime on the applicable architectures.

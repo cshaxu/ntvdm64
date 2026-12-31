@@ -12,9 +12,15 @@ including both menu actions and the initial and edited text in both
 windows. Windows 3.0 requires two full-screen round trips and the other versions require one. The Win9x
 case uses the ttyGrab client and verifies safe shutdown from LOGOS.SYS.
 
+The six fixed controllers live in `assets/test/win16`. Refresh them with
+`node src/addon/test/refresh.mjs VM30.EXE VM31.EXE VM32.EXE VM95.EXE VM98.EXE VMME.EXE`.
+The normal runner binds the installation prefix and boot and ready paths
+in a private copy. Missing templates fail preparation.
+
 On Windows 3.1, VMGRID.EXE runs the production continuation pair first.
 The two VMs must each report 80x25, 80x50 and 80x25, page 0, heights
-16/8/16, both cursor positions, two callbacks and zero errors. The
+16/8/16, both cursor positions, two successful native continuations,
+160 callbacks per VM and zero callback errors. The
 controller waits for both VMs to retire before starting the two new
 editor prompts. Only the last controller requests ExitWindows.
 

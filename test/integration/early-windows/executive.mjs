@@ -60,7 +60,9 @@ export async function exerciseExecutive({early,report,capture,input,until,start,
         if (remaining>0) await delay(Math.ceil(remaining));
         // Keep move, press and drag on distinct input polls. The selected
         // filename in Run acknowledges the complete gesture.
-        await input('--mouse',[early?-298:6,early?-151:-409,0,80],[0,0,1,80],[10,16,1,80],[0,0,0,0]);
+        // A task return may reposition the pointer. Anchor at the top left first.
+        await input('--mouse',[-640,-480,0,80],[early?22:28,early?24:38,0,80],
+            [0,0,1,80],[10,16,1,80],[0,0,0,0]);
         await screen('.run',pixel=>glyph(early,pixel,early?103:115,early?81:112,'X'));
         // Confirm File/Run with the mouse, as opposed to the first keyboard launch.
         await input('--mouse',[early?138:145,early?74:129,0,0],[0,0,1,80],[0,0,0,0]);

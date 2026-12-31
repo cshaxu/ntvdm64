@@ -198,7 +198,7 @@ function verifyShell({root, surface, banner, file, capture, commands, begin, res
     assert.equal(read(path.join(root, 'cwd.txt')).trim().toLowerCase(), path.join(root,surface).toLowerCase());
     const start = { surface, root, instance: process.pid,
         ready: snapshots['line-01'].at,
-        finished: snapshots.shell.at, begin, ms: Date.now() - begin, pid: Number(/^pid=(\d+)/m.exec(receipt)[1]) };
+        finished: snapshots.shell.at, pid: Number(/^pid=(\d+)/m.exec(receipt)[1]) };
     console.log('COMMAND session', JSON.stringify(start));
     if (process.env.NTVDM_TRACE_ENTRY) {
         for (const [,phase,at,wait] of receipt.matchAll(/^performance phase=([\w-]+) elapsed-ms=(\d+) wait-ms=(\d+)/gm))
@@ -214,7 +214,7 @@ function verifyShell({root, surface, banner, file, capture, commands, begin, res
             console.log(surface, 'edit and game ms', Math.round(snapshots.game.at - start.finished));
             console.log(surface, 'return and MEM ms', Math.round(end - snapshots.game.at));
         } else console.log(surface, 'edit and MEM ms', Math.round(end - start.finished));
-        console.log(surface, 'completion ms', Math.round(begin + start.ms - end));
+        console.log(surface, 'completion ms', Date.now() - end);
     }
     const streams = snapshots.shell.text.replace(/^\[\d+\] ?/gm, '');
     const screen = surface === 'console' ? snapshots['line-04'].text.replace(/^\[\d+\] ?/gm, '') : streams;

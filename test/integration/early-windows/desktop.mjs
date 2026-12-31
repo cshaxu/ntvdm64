@@ -18,7 +18,6 @@ const source = fs.realpathSync(PackageRoot);
 const logs = freshEvidence('OutputRoot', ['--output-root', OutputRoot]);
 const observer = fs.realpathSync(Observer), tools = path.dirname(observer);
 const release = path.join(repo,'assets/release');
-const probes={surface:0,probe:0,inputCommands:0};
 requirePrivateDesktop(observer);
 
 function prepareProfile(win) {
@@ -64,9 +63,8 @@ function verifyExit({receipt,receipt64,marker,config,dos},report,deny,start,read
     if (process.env.NTVDM_TRACE_ENTRY) {
         const phase=deny?'deny':'allow';
         console.log(Version,phase,'ready ms',readyMs);
-        console.log(Version,phase,'session ms',Date.now()-start);
+        console.log(Version,phase,'inputs',records,'init ms',init-start,'session ms',Date.now()-start);
     }
-    probes[deny?'deny':'allow']={readyMs,inputs:records,observerToInitAppMs:init-start,initAppToObserverExitMs:Date.now()-init};
 }
 
 async function exercise(frontendPid,bin,deny,profile) {
@@ -101,13 +99,10 @@ async function exercise(frontendPid,bin,deny,profile) {
             pid=await frontendPid();
             return pid!=='0';
         });
-        probes.surface++;
-        probes.probe++;
-        const {commands,records}=await withWindowInput(tools,pid,desktop,input=>
+        const {records}=await withWindowInput(tools,pid,desktop,input=>
             withSurface(path.join(tools,'mouse-tools/surface.exe'),pid,desktop,async capture=>{
                 readyMs=await exerciseExecutive({...profile,early:Version==='101',report,capture,input,until,start,deny});
             }));
-        probes.inputCommands+=commands;
         // INIT is written by the NE application before exit. A failed exit
         // must still abort promptly if the application was never started.
         await until('NE exit probe missing',()=>fs.existsSync(profile.marker));
@@ -131,14 +126,12 @@ await withPhysicalRuntimeStage(source, observer, async (stage,bin,retire,_,front
     if (deny) fs.renameSync(copy,win);
     else {
         const start=Date.now();
-        probes.console=await installEarlyWindows(Version,stage,bin,observer,logs,win,WorkRoot);
+        await installEarlyWindows(Version,stage,bin,observer,logs,win,WorkRoot);
         await retire(true);
         // Split only this installation. WIN.CMD regenerates its own absolute paths.
         fs.cpSync(win,copy,{recursive:true,force:false,errorOnExist:true});
         console.log('installed');
-        probes.prepareAndInstallMs=Date.now()-start;
-        if (process.env.NTVDM_TRACE_ENTRY) console.log(Version,'install ms',probes.prepareAndInstallMs);
+        if (process.env.NTVDM_TRACE_ENTRY) console.log(Version,'install ms',Date.now()-start);
     }
     await exercise(frontendPid,bin,deny,prepareProfile(win));
-    console.log(JSON.stringify({Version,...probes}));
 },{retireOwnedUsers:true,serialRetirement:true});
