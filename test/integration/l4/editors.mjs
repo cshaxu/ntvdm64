@@ -12,7 +12,7 @@ import { modes, prepareCheck, readReady, runCheck } from './modes.mjs';
 import { observeWin3 } from './observer.mjs';
 
 const suite = editorFixture(['30', '31', '32'], ['PriorMode']);
-const { version, out, observer } = suite;
+const { version, observer } = suite;
 const auto = version === '30', multimedia = version === '31';
 const exclusive = fs.constants.COPYFILE_EXCL;
 const create = (file, lines) => fs.writeFileSync(file, [...lines, ''].join('\r\n'), { flag: 'wx' });
@@ -80,7 +80,7 @@ async function menu({ buttons, dx, dy, next, capture, send, document }) {
 }
 
 async function launch(session, play) {
-    const { c, win, dest, patch, InstallSource, PriorMode } = session;
+    const { c, win, patch, PriorMode } = session;
     const disk = name => path.join(c, name);
     const swap = disk('WINDOWS/WIN386.SWP');
     let checkGrid;
@@ -89,8 +89,6 @@ async function launch(session, play) {
         prepareCheck(c, version, { BOOT_PATH: 'C:\\BOOT.BIN', READY_PATH: 'C:\\READY.BIN',
             NEXT: 'C:\\WINDOWS\\VMGRID.EXE' });
     } else if (PriorMode) {
-        fs.copyFileSync(path.join(win,'WIN.INI'),disk('EDITOR.INI'),exclusive);
-        fs.copyFileSync(path.join(InstallSource,'WINDOWS/WIN.INI'),path.join(win,'WIN.INI'));
         fs.copyFileSync(path.join(win,'PROGMAN.INI'),disk('ORIGGRP.INI'),exclusive);
     } else fs.copyFileSync(path.join(win, 'VMTEST.EXE'), disk('CHECK.EXE'), exclusive);
 
@@ -103,11 +101,9 @@ async function launch(session, play) {
     }
     const run=action=>play({ observe: context => observeWin3({ ...context, action }) });
     if (PriorMode) {
-        const logs=out('standard');
-        fs.mkdirSync(logs);
-        await modes({c,logs,version,mode:PriorMode,chain:true,
+        await modes({c,version,mode:PriorMode,chain:true,
             boot:exercise=>run(async ui=>{
-                await exercise({...ui,shot:name=>ui.shot('std-'+name)});
+                await exercise(ui);
                 await ui.until('standard exit',async ()=>{
                     if (!fs.existsSync(disk('STD.TXT'))) return false;
                     const screen=await ui.screen();
@@ -169,7 +165,9 @@ await runEditors({
         report('end',Date.now()-start);
     }, shell: 'C:\\COMMAND.COM',
     win3: true,
-    startup: auto ? { run: 'C:\\CHECK.EXE' } : {}, menu: auto && menu,
+    // The chained standard boot reads the untouched installation profile.
+    startup: {run:auto?'C:\\CHECK.EXE':'', saveAs:suite.PriorMode && 'EDITOR.INI'},
+    menu: auto && menu,
     mciAudio: multimedia, audioSource: path.join(suite.InstallSource,'AUDIO31'),
     mouseCount: 6, paintTimeout: 3000, timeout: 720000
 });

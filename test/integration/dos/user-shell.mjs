@@ -55,11 +55,10 @@ async function closeConsole(root, launcher, observer, banner) {
 }
 
 if (import.meta.main) {
-    const { PackageRoot, Observer, OutputRoot, Surface, Monitor } =
-        fixtureOptions(['PackageRoot', 'Observer', 'OutputRoot', 'Surface'], ['Monitor']);
+    const { PackageRoot, Observer, Surface, Monitor } =
+        fixtureOptions(['PackageRoot', 'Observer', 'Surface'], ['Monitor']);
     assert(['window', 'console', 'native'].includes(Surface));
     assert.equal(Surface === 'native', Boolean(Monitor));
-    if (Surface === 'window') fs.mkdirSync(OutputRoot);
     await withPhysicalRuntimeStage(PackageRoot, Observer,
         async (root, bin, retire) => {
             if (Monitor) return runNative(root, bin, Observer, retire, Monitor);
@@ -395,9 +394,10 @@ async function runNative(root, bin, observer, retire, monitor) {
     console.log('CMD streams ms', Date.now() - redirectedAt);
     assert.equal(streams.exit, 0, streams.stderr);
     assert.match(streams.stdout, /^exit=0x00000017\r?$/m);
-    assert.match(read(path.join(root, 'redirect.txt')), /REDIRECT-ONE\s+APPEND-TWO/);
+    const redirected = read(path.join(root, 'redirect.txt'));
+    assert.match(redirected, /REDIRECT-ONE\s+APPEND-TWO/);
     assert.equal(read(path.join(root, 'pipe.txt')).trim(), 'PIPE-THREE');
-    assert.match(read(path.join(root, 'redirect.txt')), /Microsoft Windows \[Version/);
+    assert.match(redirected, /Microsoft Windows \[Version/);
     script(root, 'm.cmd', [
         'if "%PROCESSOR_ARCHITECTURE%"=="AMD64" goto wide',
         'call outer.cmd', 'if not "%errorlevel%"=="23" exit /b 92', 'goto memory',

@@ -127,9 +127,12 @@ await withPhysicalRuntimeStage(source, observer, async (stage,bin,retire,_,front
     else {
         const start=Date.now();
         await installEarlyWindows(Version,stage,bin,observer,logs,win,WorkRoot);
+        const finish=Date.now();
         await retire(true);
+        if (process.env.NTVDM_TRACE_ENTRY) console.log(Version,'retire ms',Date.now()-finish);
         // Split only this installation. WIN.CMD regenerates its own absolute paths.
         fs.cpSync(win,copy,{recursive:true,force:false,errorOnExist:true});
+        if (process.env.NTVDM_TRACE_ENTRY) console.log('handoff',Version,'installed sent ms',Date.now());
         console.log('installed');
         if (process.env.NTVDM_TRACE_ENTRY) console.log(Version,'install ms',Date.now()-start);
     }

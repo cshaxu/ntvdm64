@@ -96,8 +96,9 @@ export async function ownership(ctx, peer) {
     assert(!d.has('TEMP'));
     assert.deepEqual(fs.readdirSync(d.file('KEPT')), ['SAVE.BIN']);
     assert.deepEqual(fs.readFileSync(saved), data);
-    assert.equal(fs.statSync(saved).mode & 0o222, 0);
-    assert.equal(fs.statSync(saved).mtimeMs, new Date(2020, 0, 2, 12, 34, 56).getTime());
+    const savedStat = fs.statSync(saved);
+    assert.equal(savedStat.mode & 0o222, 0);
+    assert.equal(savedStat.mtimeMs, new Date(2020, 0, 2, 12, 34, 56).getTime());
     home.lines('TOKEN', 'two');
     home.lines('GO.TXT', 'restart');
     await launch('restart', ['VDMBOOT.COM', d.root], 35);

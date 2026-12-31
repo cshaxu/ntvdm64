@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { win16Image } from './images.mjs';
 import { guestPayload } from '../../support/guest-payload.mjs';
-import { setTimeout as delay } from 'node:timers/promises';
+import { setImmediate as yieldTurn, setTimeout as delay } from 'node:timers/promises';
 import { hashFile, repo, runOwned } from '../../support/fixture-process.mjs';
 import { awaitReceipt, checkRetirement, words } from './receipts.mjs';
 import { findWorkers } from '../observation/runtime-package.mjs';
@@ -56,7 +56,9 @@ async function hear({bin, observer, application}, work) {
         const end = performance.now() + 30000;
         while (!(workers = findWorkers(observer, bin)).length) {
             assert(performance.now() < end, 'No owned audio worker');
-            await delay(20, undefined, { signal });
+            // --find-workers already waits up to 500 ms. Let the launcher
+            // report failure before asking for another discovery burst.
+            await yieldTurn(undefined, { signal });
         }
         assert.equal(workers.length, 1, 'Ambiguous guest worker in private stage');
         const result = await runOwned(path.join(repo, 'assets/test/host/audio-output-observer.exe'),

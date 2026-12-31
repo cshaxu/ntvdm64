@@ -84,8 +84,9 @@ async function bootEditors(profile,stage,binary) {
     const updated=settings.replace(/^LASTDRIVE=([A-Z])/gim,(line,letter)=>letter.toUpperCase()<required?'LASTDRIVE='+required:line);
     if(updated!==settings)fs.writeFileSync(config,updated,'latin1');
     if(!/^LASTDRIVE=/im.test(settings))fs.appendFileSync(config,'\r\nLASTDRIVE='+required+'\r\n');
-    const {load='',run=''}=profile.startup;
-    fs.writeFileSync(ini,read(ini).replace(/^load=.*/im,'load='+load).replace(/^run=.*/im,'run='+run),'latin1');
+    const {load='',run='',saveAs}=profile.startup;
+    const startup=read(ini).replace(/^load=.*/im,'load='+load).replace(/^run=.*/im,'run='+run);
+    fs.writeFileSync(saveAs?path.join(c,saveAs):ini,startup,{encoding:'latin1',flag:saveAs?'wx':'w'});
     const inputs={version,InstallSource,boot:hashFile(addon('VDMBOOT.COM')),fat:hashFile(addon('VDMFAT.DLL')),
         ...identity,command:hashFile(path.join(c,shell.slice(3))),instance:hashFile(drivers[0][1]),multitask:hashFile(drivers[1][1])};
     try {

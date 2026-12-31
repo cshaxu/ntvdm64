@@ -32,8 +32,6 @@ function files(root) {
 
 async function run(id, stage, bin, _, empty, frontend) {
     const cwd = path.join(stage, id.length === 3 ? id : 'DOS');
-    const evidence = path.join(input.RunRoot, id);
-    fs.mkdirSync(evidence);
     fs.mkdirSync(cwd);
     const home = files(cwd);
     for (const name of ['VDMBOOT.COM', 'VDMFAT.DLL']) {
@@ -55,7 +53,6 @@ async function run(id, stage, bin, _, empty, frontend) {
         volumes.push({ d, check });
         return d;
     }
-    const log = name => path.join(evidence, name);
     async function launch(tag, args, code, { shared, live, interact } = {}) {
         const start = performance.now();
         const capture = {};
@@ -107,8 +104,8 @@ async function run(id, stage, bin, _, empty, frontend) {
         }, 30000));
         console.log('QBASIC snapshots', snapshots);
     }
-    const session = { stage, bin, observer, home, disk, launch, waitFor, enter, log,
-        reader: input.WindowReader, evidence };
+    const session = { stage, bin, observer, home, disk, launch, waitFor, enter,
+        reader: input.WindowReader, evidence: input.RunRoot };
     try {
         if (id === 'policy') await policy(session);
         else if (id === 'recovery') await recovery(session);
@@ -116,17 +113,19 @@ async function run(id, stage, bin, _, empty, frontend) {
         else await applications(session, id);
         for (const { check } of volumes) check();
     } catch (error) {
+        const log = name => path.join(input.RunRoot, id + '-' + name);
         for (const { d } of volumes) {
             const base = path.basename(d.root);
-            fs.writeFileSync(log(base + '.files'), fs.readdirSync(d.root).join('\n'));
-            for (const name of fs.readdirSync(d.root).filter(n => /\.(txt|log|bin)$/i.test(n)))
+            const entries = fs.readdirSync(d.root);
+            fs.writeFileSync(log(base + '.files'), entries.join('\n'));
+            for (const name of entries.filter(n => /\.(txt|log|bin)$/i.test(n)))
                 fs.copyFileSync(d.file(name), log(base + '-' + name));
         }
         throw error;
     }
 }
 
-await withEvidence('dos-' + journey, input.RunRoot, async out => {
+await withEvidence('dos-' + journey, input.RunRoot, async () => {
     requirePrivateDesktop(observer);
     const system = fs.realpathSync(input.System32Root);
     const root = /^system32$/i.test(path.basename(system)) ? path.dirname(system) : system;

@@ -108,7 +108,7 @@ async function exchange(run, bin, label, peer) {
     const { file, trace } = result;
     const s = task(file, false, variant);
     // In loss the receiver can finish only after the sender goes away.
-    if (label === 'loss') await awaitRetirement(trace, s.peer);
+    const retired = label === 'loss' && await awaitRetirement(trace, s.peer, s.id);
     const r = task(file, true, variant);
     function report(width) {
         const [errors, pid, tx, rx, thread, ...effects] =
@@ -122,7 +122,7 @@ async function exchange(run, bin, label, peer) {
     const { pid, tx, rx, thread, extra } = report(external ? 32 : 0);
     if (cross) return workerPair(result.log, bin, s, r, pid, extra[0], tx, rx);
     assert(s.id !== r.id && s.peer === r.id);
-    const records = trace.read();
+    const records = retired || trace.read();
     for (const client of [s, r]) checkRetirement(records, client.id, pid);
     if (external) {
         const second = report(64);

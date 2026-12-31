@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { capturedTool, spawnSync } from '../../support/integration-process.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
-import { setTimeout as delay } from 'node:timers/promises';
+import { checkedPath } from '../../support/output-path.mjs';
 import { repo, runOwned } from '../../support/fixture-process.mjs';
 
 export async function pinTestProcess(observer, pid, image, log, { watchMs } = {}) {
@@ -14,24 +14,31 @@ export async function pinTestProcess(observer, pid, image, log, { watchMs } = {}
     const args = watchMs === undefined ? ['--wait-exact-process-exit', String(pid), image] :
         ['--watch-exact-process', String(pid), image, String(watchMs)];
     const capture = {};
+    const ready = Promise.withResolvers();
     const pending = runOwned(observer, args, {
-        signal: control.signal, leafProcess: true, timeout: (watchMs ?? 30000) + 2000,
-        ...(log ? { stdout: log, stderr: log + '.err' } : { capture })
+        signal: control.signal, leafProcess: true, timeout: (watchMs ?? 30000) + 2000, capture,
+        onOutput() {
+            // The exact-process observer flushes one complete line after it
+            // owns the handle. A pipe chunk can end inside the creation time.
+            const row = /^pinned pid=(\d+) created=([0-9a-f]{16})\r?\n/im.exec(capture.stdout);
+            if (row) ready.resolve(row);
+        }
     }).then(receipt => ({ receipt }), error => ({ error })).finally(() => { ended = true; });
-    const report = () => !log ? capture.stdout ?? '' : fs.existsSync(log) ? fs.readFileSync(log, 'utf8') : '';
+    const report = () => capture.stdout ?? '';
     async function close() {
         if (!ended) control.abort();
         await pending;
+        if (log) {
+            fs.writeFileSync(checkedPath(log), report(), {flag:'wx'});
+            fs.writeFileSync(checkedPath(log + '.err'), capture.stderr ?? '', {flag:'wx'});
+            log = undefined;
+        }
     }
+    const timer = setTimeout(() => ready.resolve(null), 5000);
     try {
-        const deadline = Date.now() + 5000;
-        let row;
-        do {
-            row = /^pinned pid=(\d+) created=([0-9a-f]{16})\r?$/im.exec(report());
-            if (row || ended) break;
-            await delay(25);
-        } while (Date.now() < deadline);
-        assert(row && Number(row[1]) === Number(pid) && !ended, 'Failed to pin exact test process: ' + image);
+        const row = await Promise.race([ready.promise, pending.then(() => null)]);
+        assert(row && Number(row[1]) === Number(pid) && !ended && !/^exit=/m.test(report()),
+            'Failed to pin exact test process: ' + image);
         return {
             pid: Number(pid), image, created: row[2],
             alive: () => !ended && !/^exit=/m.test(report()),
@@ -56,7 +63,7 @@ export async function pinTestProcess(observer, pid, image, log, { watchMs } = {}
     } catch (error) {
         await close();
         throw error;
-    }
+    } finally { clearTimeout(timer); }
 }
 
 export function stopTestPackageProcess(observer, root, role, pinned, log, ownerPid) {

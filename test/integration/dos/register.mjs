@@ -27,7 +27,7 @@ export function register({ setupGate, node, join, report, integration, sourceArg
         const starts = {};
         const surface = async name => {
             starts[name] = await node(integration + 'dos/user-shell.mjs', [
-                ...sourceArgs, '--surface', name, '--output-root', path.join(out, name)
+                ...sourceArgs, '--surface', name
             ]);
         };
         // Overlap is the assertion. Independent leases can serialize under a cold L0.
@@ -39,7 +39,7 @@ export function register({ setupGate, node, join, report, integration, sourceArg
             })));
         }, 'dos-pair', 2, null),
             lease(() => node(integration + 'dos/user-shell.mjs', [
-                ...sourceArgs, '--surface', 'native', '--output-root', path.join(out, 'native'),
+                ...sourceArgs, '--surface', 'native',
                 '--monitor', insideBuild(options.MonitorRpc)
             ]), 'dos-native'),
             lease(() => node(integration + 'dos/terminals.mjs', [

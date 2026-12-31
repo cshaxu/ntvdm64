@@ -29,6 +29,7 @@ export function prepareEarlyMedia(version, dir, workRoot) {
     const labels = version==='101' ? ['SETUP.LBL','DISK1','DISK2','DISK3','DISK4','DISK5'] : ['SETUP.INF'];
     for (const file of [...labels,'SETUP.EXE','KERNEL.EXE','USER.EXE','GDI.EXE','MOUSE.DRV'])
         fs.copyFileSync(path.join(media,file),path.join(sample,file),fs.constants.COPYFILE_EXCL);
+    if (process.env.NTVDM_TRACE_ENTRY) console.log('handoff',version,'media-ready sent ms',Date.now());
     console.log('media-ready');
     const release = path.join(repo, 'assets/release');
     const expected = {...before, 'mouse.drv':hashFile(path.join(release,'MOUSE.DRV')),

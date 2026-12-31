@@ -44,12 +44,13 @@ function retirement(task, pid) {
 }
 
 // The launcher can return before the shared WOW worker finishes a peer.
-export function awaitRetirement(trace, task) {
-    const complete = retirement(task);
-    return changed(trace.file, () => {
+export function awaitRetirement(trace, ...tasks) {
+    const complete = tasks.map(task => retirement(task));
+    const read = () => {
         const records = trace.read();
-        return records.match(complete) && records;
-    }, 10000);
+        return complete.every(pattern => records.match(pattern)) && records;
+    };
+    return read() || changed(trace.file, read, 10000);
 }
 
 export function checkRetirement(trace, task, pid) {
