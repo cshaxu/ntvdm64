@@ -31,7 +31,7 @@ async function session(logs,stage,bin,frontendPid) {
         // Observe early launcher rejection while the desktop is still starting.
         const settled=task.then(()=>finished=true,()=>finished=true);
         try {
-            await observeWin3({observer,frontendPid,action,getDesktop:()=>desktop,done:()=>finished});
+            await observeWin3({observer,frontendPid,action,setup:source?undefined:version,getDesktop:()=>desktop,done:()=>finished});
             assert.equal((await task).exit,0,capture.stdout+capture.stderr);
             assert.match(capture.stdout,/^exit=0x00000000$/m);
         } finally {

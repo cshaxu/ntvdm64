@@ -29,13 +29,17 @@ export function observeWin3(context) {
     return withConsole(io => observeConsole(io, context));
 }
 
-async function observeConsole(io, {observer,frontendPid,getDesktop,done,action,exercise}) {
+async function observeConsole(io, {observer,frontendPid,getDesktop,done,action,exercise,setup}) {
     const bin = path.dirname(observer);
     let pid;
     async function until(label,condition,limit=30000) {
-        const stop = performance.now()+limit;
+        const begin = performance.now(), stop = begin+limit;
         for(let wait=40;!done() && performance.now()<stop;wait=Math.min(wait*2,limit>60000?560:150)) {
-            if(await condition()) return;
+            if(await condition()) {
+                if(setup && process.env.NTVDM_TRACE_ENTRY)
+                    console.log('Win'+setup,'wait',String(label).replace(/[^a-z0-9]+/ig,' ').slice(0,36),'ms',Math.round(performance.now()-begin));
+                return;
+            }
             await sleep(wait);
         }
         throw Error('Guest did not reach '+label);

@@ -129,7 +129,10 @@ export async function install({c,logs,boot,version,addon,dos}) {
     assert(!fs.existsSync(win));
     if(version!=='32') kernel.push('CONFIG.SYS','AUTOEXEC.BAT');
     const baseline=kernel.map(file=>hashFile(path.join(c,file)));
+    const begin=performance.now();
     await boot(ui=>setup(ui,version));
+    const returned=performance.now();
+    if(process.env.NTVDM_TRACE_ENTRY) console.log('Win'+version,'setup session ms',Math.round(returned-begin));
     assert.deepEqual(kernel.map(file=>hashFile(path.join(c,file))),baseline);
     checkDrivers(win,addon);
     const ini=fs.readFileSync(path.join(win,'SYSTEM.INI'),'latin1');
@@ -154,19 +157,23 @@ export async function install({c,logs,boot,version,addon,dos}) {
     const images=['KRNL286.EXE','KRNL386.EXE','WIN386.EXE'];
     if(version==='30') images.push('KERNEL.EXE','DOSX.EXE');
     if(version==='32') images.push('SIMHEI.TTF','SIMSUN.TTF');
-    for(const image of images){
-        const source=path.join(kit,version==='31'?image.slice(0,-1)+'_':image);
-        const original=version==='32'?source:path.join(logs,image);
-        if(source!==original) execFileSync('expand.exe',[source,original]);
+    // The 3.1 SZDD headers carry the missing extension byte. Restore the
+    // independent reference images and optional drivers in one invocation.
+    if(version==='31') {
+        const drivers=audioDrivers.filter(name=>name!=='MIDIMAP.CFG');
+        const packed=[...images,...drivers].map(name=>path.join(kit,name.slice(0,-1)+'_'));
+        execFileSync('expand.exe',['-r',...packed,logs]);
+        const audio=path.join(c,'AUDIO31');
+        fs.mkdirSync(audio);
+        for(const name of drivers) fs.renameSync(path.join(logs,name),path.join(audio,name));
+        fs.copyFileSync(path.join(repo,'assets/setups/MIDIMAP.CFG'),path.join(audio,'MIDIMAP.CFG'));
+    }
+    for(const image of images) {
+        const original=path.join(version==='32'?kit:logs,image);
+        if(version==='30') execFileSync('expand.exe',[path.join(kit,image),original]);
         assert.equal(hashFile(path.join(win,'SYSTEM',image)),hashFile(original),image);
     }
     assert(!fs.readdirSync(c,{recursive:true}).some(file=>/sftcon\.sys|krnlexec\.sys/i.test(file)));
-    if (version === '31') {
-        const audio = path.join(c,'AUDIO31');
-        fs.mkdirSync(audio);
-        for (const name of audioDrivers)
-            if (name === 'MIDIMAP.CFG') fs.copyFileSync(path.join(repo,'assets/setups',name),path.join(audio,name));
-            else execFileSync('expand.exe',[path.join(kit,name.slice(0,-1)+'_'),path.join(audio,name)]);
-    }
     fs.rmSync(kit,{recursive:true});
+    if(process.env.NTVDM_TRACE_ENTRY) console.log('Win'+version,'post setup ms',Math.round(performance.now()-returned));
 }
