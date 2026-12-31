@@ -1,14 +1,15 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { randomUUID } from 'node:crypto';
-import path from 'node:path';
-import { repo, current } from './fixture-process.mjs';
 import { productionPaths, unitComponentCoverage } from './unit/unit-component-coverage.mjs';
 
 test('a production owner without staged files still requires a unit witness', async () => {
-    // Git reads an absent index as empty. No index or parent is created.
-    const paths = await productionPaths(repo, {...process.env, GIT_INDEX_FILE: path.join(current, randomUUID())});
-    assert(unitComponentCoverage(paths, []).uncovered.includes('common'));
+    const paths = await productionPaths('checkout', async (command, args, options) => {
+        assert.equal(command, 'git');
+        assert.deepEqual(args, ['ls-files', '-z', '--cached', '--others', '--exclude-standard', '--', 'src/']);
+        assert.deepEqual(options, {cwd:'checkout', encoding:'utf8'});
+        return {stdout:'src/common/untracked.c\0src/new owner/new file.c\0'};
+    });
+    assert.deepEqual(unitComponentCoverage(paths, []).uncovered, ['common', 'new owner']);
 });
 
 test('component coverage discovers tracked production owners and requires a passing native unit', () => {

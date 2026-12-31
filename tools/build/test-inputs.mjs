@@ -1,9 +1,11 @@
-import { beginPublication, publishUnits } from '../../test/support/proof.mjs';
+import { qualifyDesktop } from '../../test/support/integration-desktop.mjs';
+import { productionPaths, productionOwners } from '../../test/support/unit/unit-component-coverage.mjs';
+import { beginPublication, fingerprint, publishUnits } from '../../test/support/proof.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { buildUnitTargets, unitCpuProfile, unitProductRoot } from '../../test/support/build-targets.mjs';
-import { buildEnvironment, buildFixture, buildRunnerOptions, hashFile, repo, runOwned } from '../../test/support/fixture-process.mjs';
+import { buildEnvironment, buildFixture, buildRunnerOptions, repo, runOwned } from '../../test/support/fixture-process.mjs';
 import { withScratchDirectory } from '../../test/support/output-path.mjs';
 import { includesOwner } from '../../test/support/unit/layers.mjs';
 import { workerCpuPlan } from '../../test/support/unit/unit-targets.mjs';
@@ -22,7 +24,7 @@ process.env.CMAKE_BUILD_PARALLEL_LEVEL = String(limit);
 const units = wants('unit-tests') && beginPublication();
 const video = path.join(repo, 'src/mvdm-templates/new/cvidc');
 const templates = () => units && includesOwner('mvdm-host') &&
-    fs.readdirSync(video).sort().map(file => [file, hashFile(path.join(video, file))]);
+    fingerprint([video]);
 const original = templates();
 const runner = await buildRunnerOptions(Math.min(2, limit));
 await withScratchDirectory('test-inputs', async out => {
@@ -48,7 +50,8 @@ await withScratchDirectory('test-inputs', async out => {
         await run('ctest', 'support/unit/verify-unit-ctest', ['--jobs', String(Math.min(limit, 2))]);
         if ((process.env.NTVDM_LAYER_SCOPE || 'all') === 'all')
             for (const group of ['support','tools'])
-                await run(group, 'support/unit/verify-test-support-units', ['--group',group]);
+                await run(group, 'support/unit/verify-test-support-units', ['--group',group],
+                    {NTVDM_VIDEO_INPUT: original});
         const native = 'support/unit/verify-native-host';
         const cpu = unitCpuProfile();
         const {selectedCases} = JSON.parse(await run('native', native, ['--suite','audited-units']));
@@ -65,11 +68,23 @@ await withScratchDirectory('test-inputs', async out => {
     const groups = schedule.only('unit-tests') ? {x64:[]} : fixturePlan(schedule, manifest);
     groups.x64.push('suite-desktop');
     for (const [arch,targets] of Object.entries(groups)) await graph(arch,'fixtures',targets);
-    if (wants('unit-tests')) {
+    await qualifyDesktop(limit);
+    if (units) {
+        units.owners = [...productionOwners(await productionPaths(repo))];
+        assert(units.owners.length, 'No production sources discovered');
+        if (includesOwner('addon')) {
+            const manifest = JSON.parse(fs.readFileSync(path.join(repo, 'assets/release/addon-manifest.json')));
+            units.addons = [...manifest.drivers, ...manifest.utilities].map(row => row.file);
+            assert(units.addons.length, 'Empty addon manifest');
+        }
         const capture = {}, start = performance.now();
         const result = await runOwned(path.join(repo,'build/.ninja/fixtures-x64/suite-desktop.exe'),
             [process.execPath, 'test/support/unit/verify-native-contracts.mjs', out], {capture, timeout:120000});
         assert.equal(result.exit, 0, 'Native reference failed: ' + capture.stdout + capture.stderr);
+        if (includesOwner('lib-win32')) {
+            assert.match(capture.stdout, /^PASS library-matrix\r?$/m);
+            units.matrix = true;
+        }
         const {references} = JSON.parse(capture.stdout.split('\n').find(line => line.startsWith('{"references":')));
         const identities = rows => rows.map(({profile, case: name, architecture}) =>
             JSON.stringify([profile, name, architecture])).sort();
@@ -117,7 +132,7 @@ await withScratchDirectory('test-inputs', async out => {
     }
 });
 if (units) {
-    assert.deepEqual(templates(), original, 'Video templates changed during CPU builds');
+    assert.equal(templates(), original, 'Video templates changed during CPU builds');
     publishUnits(units);
 }
 console.log(JSON.stringify({selection, testInputBuildMs: Math.round(performance.now()-started)}));

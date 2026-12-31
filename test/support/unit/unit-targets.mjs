@@ -200,7 +200,7 @@ export function rejectionProof(cache, checks, build) {
     };
 }
 
-export async function buildUnitGroups(selections, output, receipts, workerReady) {
+export async function buildUnitGroups(selections, output, receipts) {
     const groups = new Map();
     for (const {architecture, graph, target} of selections) {
         const key = architecture + '-' + graph;
@@ -212,9 +212,9 @@ export async function buildUnitGroups(selections, output, receipts, workerReady)
     await prepareBuildEnvironments([...groups.values()].map(group => group.architecture));
     // The other CPU reads only the primary worker manifest and its x86 images.
     // Publish them as one dependency before unrelated frontend and WOW graphs.
-    async function build(key, slots) {
+    async function build(key) {
         const {architecture, graph, targets, producers} = groups.get(key);
-        const result = await buildUnitTargets(architecture, graph, [...targets], path.join(output, key + '-build'), false, slots, producers);
+        const result = await buildUnitTargets(architecture, graph, [...targets], path.join(output, key + '-build'), false, undefined, producers);
         receipts.push({architecture, graph, targets: [...targets], producers,
             elapsedMs: Math.round(performance.now() - started), ...result});
         assert.equal(result.exit, 0, 'Fixture build failed: ' + key);
@@ -224,8 +224,7 @@ export async function buildUnitGroups(selections, output, receipts, workerReady)
         await build('x86-worker');
         groups.delete('x86-worker');
     }
-    const granted = workerReady?.();
-    for (const key of groups.keys()) await build(key, granted?.());
+    for (const key of groups.keys()) await build(key);
 }
 
 export function verifyCpuCompileProfile(ninja, profile) {

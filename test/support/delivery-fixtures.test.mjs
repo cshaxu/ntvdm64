@@ -121,9 +121,10 @@ test('normal fixture consumers reject missing inputs without invoking a build en
         else process.env.NTVDM_TEST_FIXTURES = previous;
     }
     await assert.rejects(runner.buildFixture(['x86','wow-desktop'], {}), /Missing prepared fixture x86\/wow-desktop/);
+    assert.doesNotMatch(runner.prepareSuiteDesktop.toString(), /prepareNativeTools|buildRunnerOptions|buildEnvironment|prepareBuildEnvironments/);
     for (const file of ['tools/audit/Invoke-ProductVerification.mjs', 'test/support/integration-desktop.mjs',
         'test/integration/win16/register.mjs']) {
         const source = fs.readFileSync(path.join(repo, file), 'utf8');
-        assert.doesNotMatch(source, /buildUnitTargets\(|buildFixture\(|build-fixtures\.cmd|BuildFixtureGraph\.cmake/, file);
+        assert.doesNotMatch(source, /buildRunnerOptions\(|buildEnvironment\(|buildUnitTargets\(|buildFixture\(|build-fixtures\.cmd|BuildFixtureGraph\.cmake/, file);
     }
 });

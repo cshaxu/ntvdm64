@@ -1,107 +1,84 @@
 import { checkedPath, current } from '../output-path.mjs';
 import { runGatePlan } from '../gate-budget.mjs';
-import { nativeGrants, checkReplay } from './case-plan.mjs';
+import { checkReplay } from './case-plan.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fixtureOptions, freshEvidence, ownedTimes, runnerTrace, writeJson } from '../fixture-process.mjs';
+import { fixtureOptions, freshEvidence, writeJson } from '../fixture-process.mjs';
 import { buildTestInputs, buildUnitGroups, layoutDomain, verifyLayouts } from './unit-targets.mjs';
 import { invalidateProof } from '../proof.mjs';
 import { unitCpuProfile } from '../build-targets.mjs';
 import { prepareNative } from './verify-native-contracts.mjs';
 import { prepareHost } from './verify-host-object-fixtures.mjs';
 
-const start = performance.now();
-const { Suite, OutputRoot } = fixtureOptions(['Suite', 'OutputRoot'], []);
-assert(['audited-units', 'cpu-units'].includes(Suite));
-assert.equal(process.env.NTVDM_UNIT_REPORT, 'stdout', 'Use the isolated L0 runner');
-const plan = Suite === 'cpu-units' && JSON.parse(process.env.NTVDM_CPU_PLAN);
-const output = !buildTestInputs ? checkedPath(OutputRoot, {buildOnly:true})
-    : freshEvidence('OutputRoot', ['--output-root', OutputRoot]);
-const cwd = !buildTestInputs ? current : undefined;
-if (cwd) assert(!fs.existsSync(output), 'Expected a fresh L0 workspace');
-if (buildTestInputs) invalidateProof(layoutDomain(unitCpuProfile()));
-const native = prepareNative({OutputRoot: path.join(output, 'native'), plan, cwd});
-const host = prepareHost({plan, cwd});
-const selectedCases = [...native.timings.selectedCases, ...host.timings.selectedCases];
-if (plan) checkReplay(plan, selectedCases);
-const builds = [];
-const executionMs = {};
-let busy = 0;
-function account(job, phase) {
-    if (job.priority === -1 || phase === 'ready') return;
-    busy += (phase === 'start' ? -1 : 1) * (performance.now() - start);
-}
-const preparationMs = Math.round(performance.now() - start);
-const scheduled = Suite === 'audited-units' && process.send;
-const grants = new Map();
-async function build() {
-    function workerReady() {
-        for (const name of nativeGrants) grants.set(name, Promise.withResolvers());
-        process.on('message', name => {
-            grants.get(name).resolve();
-            grants.delete(name);
-        });
-        process.send(selectedCases);
-        return () => 1 + nativeGrants.length - grants.size;
-    }
-    if (!buildTestInputs) {
-        if (scheduled) workerReady();
-        return;
-    }
-    await buildUnitGroups([...native.targets, ...host.targets], output, builds, scheduled ? workerReady : undefined);
-}
+// Both catalogs submit their real batches directly to the checkpoint.
+// The alternate CPU is a separate module environment with one leased slot.
+export async function prepareNativeUnits({output, plan}) {
+    const start = performance.now();
+    const cpuProfile = unitCpuProfile();
+    const cwd = buildTestInputs ? undefined : current;
+    if (cwd) {
+        checkedPath(output, {buildOnly:true});
+        assert(!fs.existsSync(output), 'Expected a fresh L0 workspace');
+    } else invalidateProof(layoutDomain(cpuProfile));
 
-async function execute() {
-    async function run(name, job, schedule) {
-        const begin = performance.now();
-        await job.execute(schedule);
-        executionMs[name] = Math.round(performance.now() - begin);
-    }
-    async function runCatalogs(submit) {
-        try {
-            // Grants can arrive during preparation. Never borrow a slot before its grant.
-            for (const grant of grants.values()) submit({priority: -1, run: () => grant.promise});
-            const results = await Promise.allSettled([
-                run('host', host, submit), run('native', native, submit)
-            ]);
-            const errors = results.filter(row => row.status === 'rejected').map(row => row.reason);
-            if (errors.length) throw new AggregateError(errors, 'Native or host fixture failure');
-        } finally {
-            // Scoped runs can finish before the outer queue lends any slots.
-            for (const grant of grants.values()) grant.resolve();
-        }
-    }
-    await runGatePlan([{id: 'native-host', tier: 'L0', group: true, run: runCatalogs}], scheduled ? 1 + nativeGrants.length : 1, account);
-}
-
-let passed = false;
-try {
-    await build();
-    if (buildTestInputs) {
-        await native.verifyBuild();
-        host.verifyBuild();
-    }
-    verifyLayouts(unitCpuProfile(), Boolean(plan), host, native);
-    if (!buildTestInputs) await execute();
-    passed = true;
-} finally {
-    if (Suite === 'audited-units' && process.connected) process.disconnect();
+    const native = prepareNative({OutputRoot: path.join(output, 'native'), plan, cwd});
+    const host = prepareHost({plan, cwd});
     const combined = key => [...native.timings[key] ?? [], ...host.timings[key] ?? []];
-    const report = {
-        trace: runnerTrace(), cpuProfile: unitCpuProfile(), cpuInputs: host.timings.cpuInputs,
-        builds, preparationMs, elapsedMs: Math.round(performance.now() - start),
-        byCatalog: executionMs, rejections: native.timings.rejections,
-        slotUsage: busy ? [{occupiedMs: Math.round(busy),
-            ...ownedTimes}] : undefined,
-        processes: native.timings.processes + host.timings.processes,
-        shared: combined('shared'), cases: combined('cases'), selectedCases,
-        compileOnly: native.timings.compileOnly
-    };
-    if (passed) process.stdout.write(JSON.stringify(report) + '\n');
-    else {
+    const selectedCases = combined('selectedCases');
+    if (plan) checkReplay(plan, selectedCases);
+    const builds = [];
+    function failure(error) {
         if (cwd) checkedPath(output, {buildOnly:true, mkdir:true});
-        writeJson(path.join(output, 'timings.json'), report);
-        writeJson(path.join(output, 'failure.json'), {native: native.timings, host: host.timings});
+        writeJson(path.join(output, 'failure.json'), {native:native.timings, host:host.timings});
+        throw error;
     }
+    try {
+        if (buildTestInputs) {
+            await buildUnitGroups([...native.targets, ...host.targets], output, builds);
+            await native.verifyBuild();
+            host.verifyBuild();
+        }
+        verifyLayouts(cpuProfile, Boolean(plan), host, native);
+    } catch (error) { failure(error); }
+    const preparationMs = Math.round(performance.now() - start);
+    async function execute(submit) {
+        let count = 0, occupied = 0;
+        const byCatalog = {};
+        async function run(name, job) {
+            const begin = performance.now();
+            await job.execute(({run, ...lease}) => submit({...lease, id:'native-' + name + '-' + count++, async run() {
+                const at = performance.now();
+                try { return await run(); }
+                finally { occupied += performance.now() - at; }
+            }}));
+            byCatalog[name] = Math.round(performance.now() - begin);
+        }
+        const results = await Promise.allSettled([run('host', host), run('contracts', native)]);
+        const errors = results.filter(row => row.status === 'rejected').map(row => row.reason);
+        if (errors.length) failure(new AggregateError(errors, 'Native or host fixture failure'));
+        return {
+            cpuProfile, cpuInputs:host.timings.cpuInputs, builds, preparationMs,
+            elapsedMs:Math.round(performance.now() - start), byCatalog,
+            rejections:native.timings.rejections, slotUsage:[{occupiedMs:Math.round(occupied)}],
+            processes:native.timings.processes + host.timings.processes,
+            shared:combined('shared'), cases:combined('cases'), selectedCases,
+            compileOnly:native.timings.compileOnly
+        };
+    }
+    return {selectedCases, execute};
+}
+
+if (import.meta.main) {
+    const {Suite, OutputRoot} = fixtureOptions(['Suite', 'OutputRoot'], []);
+    assert.equal(process.env.NTVDM_UNIT_REPORT, 'stdout', 'Use the isolated L0 runner');
+    assert(Suite === 'cpu-units' || buildTestInputs && Suite === 'audited-units');
+    const plan = Suite === 'cpu-units' && JSON.parse(process.env.NTVDM_CPU_PLAN);
+    const output = buildTestInputs ? freshEvidence('OutputRoot', ['--output-root', OutputRoot]) : OutputRoot;
+    const units = await prepareNativeUnits({output, plan});
+    let report;
+    if (!buildTestInputs) await runGatePlan([{id:'cpu-replay', tier:'L0', group:true,
+        async run(submit) { report = await units.execute(submit); }
+    }], 1);
+    console.log(JSON.stringify(report ?? {selectedCases:units.selectedCases}));
 }

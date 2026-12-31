@@ -100,62 +100,6 @@ function setupKey(setup = setupScript()) {
         PATH, INCLUDE, LIB, LIBPATH, VCToolsInstallDir, WindowsSdkDir, NTVDM_CMAKE_BIN])).digest('hex');
 }
 
-// A configured native graph records the selected compiler and resource
-// compiler, not the user's environment. Reconstruct only the native tool
-// search paths when those tools still match the installed defaults.
-function nativeTools(arch, {setup, vc, version, sdk, kit}) {
-    const tools = path.join(vc, 'Tools/MSVC', version);
-    const bin = path.join(tools, 'bin/Hostx64'), sdkBin = path.join(sdk, 'bin', kit, 'x64');
-    const cache = fs.readFileSync(path.join(repo, 'build/.ninja/fixtures-' + arch, 'CMakeCache.txt'), 'utf8');
-    const matches = (key, file) => {
-        const value = cache.match(new RegExp('^' + key + ':[A-Z]+=(.+)$', 'm'))?.[1];
-        return value && !path.relative(value, file) && fs.existsSync(file);
-    };
-    if (!matches('CMAKE_C_COMPILER', path.join(bin, arch, 'cl.exe')) ||
-        !matches('CMAKE_RC_COMPILER', path.join(sdkBin, 'rc.exe')) ||
-        !process.env.PATH.split(path.delimiter).some(dir => matches('CMAKE_MAKE_PROGRAM', path.join(dir, 'ninja.exe')))) return;
-    const env = {...process.env};
-    const paths = [path.join(bin, arch), ...(arch === 'x86' ? [path.join(bin, 'x64')] : []), sdkBin];
-    const includes = [path.join(tools, 'include'), ...['ucrt', 'um', 'shared', 'winrt', 'cppwinrt']
-        .map(dir => path.join(sdk, 'Include', kit, dir))];
-    const libs = [path.join(tools, 'lib', arch), ...['ucrt', 'um'].map(dir => path.join(sdk, 'Lib', kit, dir, arch))];
-    if (![...paths, ...includes, ...libs].every(dir => fs.existsSync(dir))) return;
-    const prepend = (key, values) => {
-        const name = Object.keys(env).find(candidate => candidate.toUpperCase() === key) ?? key;
-        env[name] = [...values, env[name]].filter(Boolean).join(';');
-    };
-    prepend('PATH', paths);
-    prepend('INCLUDE', includes);
-    prepend('LIB', libs);
-    return {...env, VCToolsVersion: version,
-        VCToolsInstallDir: tools + path.sep, WindowsSdkDir: sdk + path.sep, WindowsSDKVersion: kit + path.sep,
-        VSCMD_ARG_TGT_ARCH: arch, VSCMD_ARG_HOST_ARCH: 'x64', NTVDM_ACTIVE_VS: setup};
-}
-
-async function prepareNativeTools() {
-    if (process.env.NTVDM_VSDEVCMD || inherited || process.env.LIB || process.env.LIBPATH ||
-        Object.keys(process.env).some(key => /^(VC_|VCTools|VCINSTALLDIR|WindowsSDK|VSCMD_ARG_|VSCMD_VER|VSINSTALLDIR)/i.test(key))) return;
-    try {
-        const setup = setupScript();
-        const {stdout} = await execFile(path.join(process.env.SystemRoot, 'System32/reg.exe'),
-            ['query', 'HKLM\\SOFTWARE\\Microsoft\\Microsoft SDKs\\Windows\\v10.0', '/reg:32', '/v', 'InstallationFolder']);
-        const folder = stdout.match(/InstallationFolder\s+REG_SZ\s+(.+)/)?.[1];
-        if (!folder || !path.isAbsolute(folder)) return;
-        const sdk = path.resolve(folder);
-        const vc = path.resolve(path.dirname(setup), '../../VC');
-        const version = fs.readFileSync(path.join(vc, 'Auxiliary/Build/Microsoft.VCToolsVersion.default.txt'), 'utf8').trim();
-        const kits = fs.readdirSync(path.join(sdk, 'Include')).filter(name =>
-            /^10\.\d+\.\d+\.\d+$/.test(name) && fs.existsSync(path.join(sdk, 'Include', name, 'um/winsdkver.h')));
-        if (kits.length !== 1 || !/^\d+\.\d+\.\d+$/.test(version)) return;
-        const environments = ['x86', 'x64'].map(arch => nativeTools(arch, {setup, vc, version, sdk, kit: kits[0]}));
-        if (environments.every(Boolean)) for (const env of environments)
-            toolchains.set(env.VSCMD_ARG_TGT_ARCH + ':' + setupKey(), Promise.resolve(env));
-    } catch (error) {
-        if (!error.code) throw error;
-        // Unconfigured graph or unavailable SDK lookup. Use the normal VS setup.
-    }
-}
-
 if (inherited) {
     const { key, changes } = JSON.parse(inflateRawSync(Buffer.from(inherited, 'base64')).toString());
     if (key === setupKey()) {
@@ -175,14 +119,7 @@ if (inherited) {
 export async function prepareSuiteDesktop() {
     const limit = gateSlots();
     process.env.CMAKE_BUILD_PARALLEL_LEVEL = '1';
-    if (!process.env.NTVDM_SUITE_DESKTOP) {
-        const start = performance.now();
-        await prepareNativeTools();
-        const runner = await buildRunnerOptions(Math.min(2, limit));
-        console.log(JSON.stringify({compilerSetupMs: Math.round(performance.now() - start)}));
-        ensureDesktop(true, runner.env);
-    }
-    await ensureDesktop(true, undefined, limit);
+    ensureDesktop(true);
     return limit;
 }
 
@@ -381,7 +318,7 @@ export async function runOwned(file, args, {
     args = instanceArguments(file, args);
     // Pass the inactive handoff through nested test runners only. Keep
     // explicit environments, native observers and guest processes untouched.
-    if (inherited && file === process.execPath && env === process.env && args[0]?.endsWith('.mjs') &&
+    if ((inherited || receipts || desktopReport || testLogon) && file === process.execPath && env === process.env && args[0]?.endsWith('.mjs') &&
         path.resolve(args[0]).startsWith(path.join(repo, 'test') + path.sep)) {
         args = ['--import', import.meta.url, ...args];
         env = { ...env, NTVDM_TEST_TOOLCHAINS: inherited, NTVDM_TEST_FIXTURES: receipts,

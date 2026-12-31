@@ -3,7 +3,9 @@
 Run `tools\build-test-inputs.cmd "L0,L1,L2,L3,L4"` to build the required
 test programs after changing inputs. Run `tools\test.cmd "L0,L1,L2,L3,L4"`
 to exercise those images. A missing executable or invalid negative-build
-proof fails verification. There is no automatic payload regeneration.
+proof fails verification. The build qualifies the launcher and platform
+matrix. Each run checks its own desktop and shares four slots across
+native, CTest and other ready work. There is no automatic payload regeneration.
 The standalone build also accepts small, medium, large and from-LAYER.
 
 Integration runs, including direct cases and retries, use the suite-desktop

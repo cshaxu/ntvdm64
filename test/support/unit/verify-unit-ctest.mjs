@@ -93,7 +93,7 @@ function batches(selected, registrations) {
         // Labels identify owners, not process state. Preserve layer order,
         // per-case ownership and the environment. Each unload starts the next timeout.
         const owner = registrations.get(test.name);
-        const layer = process.env.NTVDM_LAYER_GROUPS ? unitLayer(owner) : owner;
+        const layer = unitLayer(owner);
         const key = JSON.stringify([layer, props.ENVIRONMENT, props.COST]);
         const width = module.length + 8 + test.command.reduce((n, arg) => n + 3 + 2 * arg.length, 0);
         let batch = pending.get(key);
@@ -268,7 +268,7 @@ function report({cases, plans, shared, digest, started, preparationMs, buildMs, 
     };
 }
 
-export async function verifyCTest(root, slots, buildOnly = false) {
+export async function verifyCTest(root, slots, buildOnly = false, submit) {
     const output = checkedPath(root, {buildOnly:true});
     assert(!fs.existsSync(output), 'Expected a fresh CTest output root: ' + output);
     const state = {
@@ -277,7 +277,8 @@ export async function verifyCTest(root, slots, buildOnly = false) {
     };
     try {
         if (buildOnly) await buildFixtures(state);
-        await runGatePlan([{id:'ctest', tier:'L0', group:true, run: submit => runTests(state, submit)}], state.jobs);
+        if (submit) await runTests(state, submit);
+        else await runGatePlan([{id:'ctest', tier:'L0', group:true, run: submit => runTests(state, submit)}], state.jobs);
         state.signal.throwIfAborted();
         return report(state);
     } catch (error) {

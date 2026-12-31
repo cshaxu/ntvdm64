@@ -1,6 +1,6 @@
 import { publishedProof, toolIdentity, unitPublication } from '../proof.mjs';
 import { runGatePlan, runGraph } from '../gate-budget.mjs';
-import { nativeGrants, checkReplay, unitIdentities } from './case-plan.mjs';
+import { checkReplay, unitIdentities } from './case-plan.mjs';
 import { includesOwner, scope, unitLayer } from './layers.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -9,12 +9,12 @@ import { cpus } from 'node:os';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fixtureOptions, prepareSuiteDesktop, repo, runOwned, writeJson } from '../fixture-process.mjs';
-import { productionPaths, unitComponentCoverage, infrastructureCase } from './unit-component-coverage.mjs';
+import { unitComponentCoverage, infrastructureCase } from './unit-component-coverage.mjs';
 import { workerCpuPlan } from './unit-targets.mjs';
-import { verifyMatrix } from '../../lib-win32/verify_matrix.mjs';
+import { prepareNativeUnits } from './verify-native-host.mjs';
 import { verifyCTest } from './verify-unit-ctest.mjs';
 import { checkedPath } from '../output-path.mjs';
-import { unitCpuProfile, unitProductRoot } from '../build-targets.mjs';
+import { unitCpuProfile } from '../build-targets.mjs';
 
 export function unitMedia(view, inputs) {
     if (includesOwner('addon')) inputs.set('WINNT/SYSTEM32/NTIO.SYS', null);
@@ -31,8 +31,7 @@ export function unitMedia(view, inputs) {
 export function unitGate(root, limit, inputs, write = console.log, persist = false) {
     const gate = { id: 'unit-tests', tier: 'L0', group: true, slots: 0,
         async run(submit) {
-            gate.summary = await runUnitCheckpoint(root, (id, slots, run, priority) =>
-                submit({ id, slots, run, priority }), write, limit, persist, inputs);
+            gate.summary = await runUnitCheckpoint(root, submit, write, limit, persist, inputs);
         } };
     return gate;
 }
@@ -45,10 +44,9 @@ function hostTime() {
 
 function sum(items, value) { return items.reduce((total, item) => total + value(item), 0); }
 
-async function runUnitCheckpoint(OutputRoot, reserve, write, limit, persist, inputs) {
+async function runUnitCheckpoint(OutputRoot, submit, write, limit, persist, inputs) {
     const queueReadyMs = Date.now();
     const before = hostTime();
-    const ctestSlots = Math.min(2, limit);
     const start = performance.now();
     const log = (...args) => write(format(...args));
     const out = checkedPath(OutputRoot, {buildOnly:true});
@@ -58,13 +56,17 @@ async function runUnitCheckpoint(OutputRoot, reserve, write, limit, persist, inp
         writeJson(file, report);
     }
     const cpuProfile = unitCpuProfile();
-    const {cpu, images, keys} = unitPublication();
+    const {cpu, images, keys, owners, addons, matrix} = unitPublication();
+    assert(owners?.length && (!includesOwner('lib-win32') || matrix) &&
+        (!includesOwner('addon') || addons?.length), 'Rebuild unit inventory and platform qualifications');
     assert.equal(cpu, cpuProfile, 'Build test inputs for the selected CPU');
     const otherCpu = cpuProfile === 'spc486' ? 'spc386' : 'spc486';
-    const host = {name:'native-host', script:'test/support/unit/verify-native-host.mjs', args:['--suite','audited-units']};
-    const replay = {...host, primary:host.name, name:'cpu-worker-' + otherCpu, priority:unitLayer('mvdm-host'),
-        args:['--suite','cpu-units'], cpuProfile:otherCpu};
-    const ctest = {name:'ctest', slots:ctestSlots, run:verifyCTest};
+    const native = await prepareNativeUnits({output:path.join(out, 'native-host')});
+    const {plan, profiles} = workerCpuPlan(native.selectedCases, images, cpuProfile, includesOwner('mvdm-host'));
+    const host = {name:'native-host', profiles, coordinator:true, run:() => native.execute(submit)};
+    const replay = {name:'cpu-worker-' + otherCpu, primary:host.name, priority:unitLayer('mvdm-host'),
+        script:'test/support/unit/verify-native-host.mjs', args:['--suite','cpu-units'], cpuProfile:otherCpu};
+    const ctest = {name:'ctest', coordinator:true, run:root => verifyCTest(root, limit, false, submit)};
     const lanes = [
         ...scope === 'all' ? ['support','tools'].map(group => ({
             name:'test-' + group, group, script:'test/support/unit/verify-test-support-units.mjs', args:['--group',group]
@@ -78,31 +80,23 @@ async function runUnitCheckpoint(OutputRoot, reserve, write, limit, persist, inp
     ];
     for (const lane of lanes) lane.receipt = {name:lane.name, status:'not-run'};
     const stage = lanes.map(lane => lane.receipt);
-    const matrix = includesOwner('lib-win32') ? {} : undefined;
     const cases = [];
     const outsideSelection = [];
     const shared = [];
     const addonImages = new Map();
-    if (includesOwner('addon')) {
-        const manifest = JSON.parse(fs.readFileSync(path.join(repo, 'assets/release/addon-manifest.json'), 'utf8'));
-        for (const { file } of [...manifest.drivers, ...manifest.utilities])
-            addonImages.set(file.toLowerCase(), { image: file, units: [] });
-    }
-    let sourcePaths;
-    let preparationMs = Math.round(performance.now() - start);
-
-    async function inventory() {
-        const begin = performance.now();
-        sourcePaths = await productionPaths(repo);
-        assert(sourcePaths.some(file => file.startsWith('src/')), 'No production sources discovered');
-        preparationMs += Math.round(performance.now() - begin);
-    }
+    if (includesOwner('addon')) for (const file of addons)
+        addonImages.set(file.toLowerCase(), { image: file, units: [] });
+    const preparationMs = Math.round(performance.now() - start);
 
     const receipt = path.join(out, 'checkpoint.json');
     let checkpoint;
     try {
-        await dispatch({images, keys:JSON.stringify(keys), reserve, lanes, host, replay, ctest, matrix, out, start, log, cpuProfile,
-            inventory, retain, otherCpu, cases, shared, outsideSelection});
+        const context = {keys:JSON.stringify(keys), host, ctest, out, start, log, cpuProfile,
+            retain, otherCpu, cases, shared, outsideSelection};
+        await runGraph(lanes.map(lane => ({id:lane.name, tier:'L0', lane})), ({id, lane}) => {
+            const run = () => runLane(context, lane, lane === replay ? plan : undefined);
+            return lane.coordinator ? run() : submit({id, run, priority:lane.priority});
+        });
         checkpoint = report();
         const result = summarize(checkpoint, before, log);
         checkpoint.passed = true;
@@ -117,7 +111,6 @@ async function runUnitCheckpoint(OutputRoot, reserve, write, limit, persist, inp
             cpuProfile, cpuProfiles: [cpuProfile, otherCpu], suites: stage,
             passed: false, elapsedMs: Math.round(performance.now() - start)
         };
-        if (!sourcePaths) return progress;
 
         for (const item of cases) {
             if (!item.images) continue;
@@ -126,7 +119,7 @@ async function runUnitCheckpoint(OutputRoot, reserve, write, limit, persist, inp
         }
         const addonCoverage = [...addonImages.values()];
         const uncoveredAddons = addonCoverage.filter(row => !row.units.length).map(row => row.image);
-        const componentCoverage = unitComponentCoverage(sourcePaths, cases, includesOwner);
+        const componentCoverage = unitComponentCoverage(new Set(owners), cases, includesOwner);
         return {
             ...progress,
             addonCoverage, uncoveredAddons,
@@ -134,7 +127,7 @@ async function runUnitCheckpoint(OutputRoot, reserve, write, limit, persist, inp
             cases, shared, outsideSelection,
             preparationMs: preparationMs + sum(stage, lane => lane.preparationMs ?? 0),
             buildMs: sum(stage, lane => lane.buildMs ?? 0),
-            executionMs: sum(stage, lane => lane.executionMs ?? 0) + (matrix?.elapsedMs ?? 0)
+            executionMs: sum(stage, lane => lane.executionMs ?? 0)
         };
     }
 }
@@ -157,8 +150,7 @@ function details(checkpoint) {
 }
 
 function summarize({suites: stage, cpuProfile, cases, shared, outsideSelection,
-    uncoveredAddons, componentCoverage, elapsedMs, queueReadyMs, matrix}, before, log) {
-    assert(!matrix || matrix.exit === 0);
+    uncoveredAddons, componentCoverage, elapsedMs, queueReadyMs}, before, log) {
     assert(stage.every(lane => lane.status === 'passed'));
     // Attribute the wall interval of single-slot script lanes and measured
     // occupied time of native/CTest workers, without charging borrowed slots twice.
@@ -274,7 +266,7 @@ function accept(lane, plan, report, {ctest, host, cpuProfile, otherCpu, cases, s
     status.status = 'passed';
 }
 
-async function runLane(context, lane, onMessage, plan) {
+async function runLane(context, lane, plan) {
     const {out, start, log, cpuProfile, retain} = context;
     const status = lane.receipt;
     const root = path.join(out, lane.name);
@@ -284,7 +276,7 @@ async function runLane(context, lane, onMessage, plan) {
         Object.assign(status, {status:'passed', runs:0, reason:'No profile-dependent images in this layer'});
         return;
     }
-    status.slots = lane.slots ?? 1;
+    status.slots = lane.coordinator ? 0 : 1;
     status.startMs = Math.round(performance.now() - start);
     status.status = 'running';
     let pid;
@@ -294,11 +286,11 @@ async function runLane(context, lane, onMessage, plan) {
         const processResult = await runOwned(executable, args, {
             capture, timeout: 600000,
             env: {...process.env, CMAKE_BUILD_PARALLEL_LEVEL: String(status.slots),
-                NTVDM_TEST_MEDIA: lane.name === 'native-host' ? process.env.NTVDM_TEST_MEDIA : undefined,
+                NTVDM_TEST_MEDIA: undefined,
                 NTVDM_UNIT_REPORT: 'stdout', NTVDM_UNIT_KEYS:context.keys,
                 NTVDM_CPU_PLAN: lane.primary ? JSON.stringify(plan) : undefined,
                 NTVDM_UNIT_CPU_PROFILE: lane.cpuProfile ?? cpuProfile},
-            onMessage, onSpawn: id => { pid = id; }
+            onSpawn: id => { pid = id; }
         });
         if (processResult.exit !== 0) {
             process.stderr.write(capture.stdout + capture.stderr);
@@ -316,69 +308,6 @@ async function runLane(context, lane, onMessage, plan) {
         log(JSON.stringify({lane:name, ...detail}));
     }
 }
-async function dispatch(context) {
-    const {reserve, lanes, host, replay, ctest, matrix, out, start, log, cpuProfile, inventory} = context;
-    const jobs = [];
-    function add(id, dependsOn, run) {
-        jobs.push({ id, tier: 'L0', dependsOn, run });
-    }
-    const schedule = (lane, ...args) => reserve(lane.name, lane.slots ?? 1,
-        () => runLane(context, lane, ...args), lane.priority ?? 0);
-    // Only the final coverage verdict consumes the checkout inventory.
-    // Prefer jobs that unlock more graph nodes when both fit.
-    add('unit-owners', [], () => reserve('unit-owners', 1, inventory, Number.MAX_SAFE_INTEGER));
-
-    const selected = Promise.withResolvers();
-    const drained = Promise.withResolvers();
-    // Native Host keeps one slot. Reuse additional slots only after an
-    // earlier group has drained and hold them through child cleanup.
-    async function grant(name, message) {
-        await reserve('native-grant-' + name, 1, async () => {
-            if (!message.child.connected) return;
-            const at = Math.round(performance.now() - start);
-            const status = host.receipt;
-            (status.grants ??= {})[name] = at;
-            message.child.send(name);
-            await drained.promise;
-        }, Number.MAX_SAFE_INTEGER);
-    }
-    add(ctest.name, [], () => schedule(ctest));
-    if (matrix) add('library-matrix', [ctest.name], () =>
-        reserve('library-matrix', 1, async () => {
-            matrix.startMs = Math.round(performance.now() - start);
-            matrix.exit = 1;
-            try {
-                await verifyMatrix({
-                    X86: path.join(repo, unitProductRoot('x86'), 'shared-tests'),
-                    X64: path.join(repo, unitProductRoot('x64'), 'shared-tests'),
-                    LogRoot: path.join(out, 'library-matrix')
-                });
-                matrix.exit = 0;
-            } finally {
-                matrix.elapsedMs = Math.round(performance.now() - start) - matrix.startMs;
-                log(JSON.stringify({matrix}));
-            }
-        }));
-    add(host.name, [], async () => {
-        try {
-            await schedule(host, (rows, child) => selected.resolve({rows, child}));
-        } finally {
-            drained.resolve();
-        }
-    });
-    jobs.push({ id: 'selected', tier: 'L0', milestone: {from: host.name, ready: selected.promise} });
-    add(replay.name, ['selected'], async ({rows}) => {
-        const {plan, profiles} = workerCpuPlan(rows, context.images, cpuProfile, includesOwner('mvdm-host'));
-        host.profiles = profiles;
-        await schedule(replay, undefined, plan);
-    });
-    for (const lane of lanes.filter(lane => lane.group || lane.name === 'addon')) add(lane.name, [], () => schedule(lane));
-    for (const name of nativeGrants)
-        add('grant-' + name, name === 'replay' ? ['selected', replay.name] : ['selected'],
-            message => grant(name, message));
-    await runGraph(jobs, (node, ...inputs) => node.run(...inputs));
-}
-
 if (import.meta.main) {
     const { OutputRoot } = fixtureOptions(['OutputRoot']);
     const limit = await prepareSuiteDesktop();

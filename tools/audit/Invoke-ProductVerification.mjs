@@ -13,7 +13,7 @@ import { execFile, execFileSync } from '../../test/support/integration-process.m
 import fs from 'node:fs';
 import path from 'node:path';
 import { performance } from 'node:perf_hooks';
-import { prepareSuiteDesktop, buildRunnerOptions, fixtureReceipt, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../../test/support/fixture-process.mjs';
+import { prepareSuiteDesktop, fixtureReceipt, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../../test/support/fixture-process.mjs';
 import { headlessRun } from '../build/headless-run.mjs';
 import { packageBinaryRoot, verifiedPackageManifest } from '../../test/integration/observation/runtime-package.mjs';
 const scope = process.env.NTVDM_LAYER_SCOPE || 'all';
@@ -116,18 +116,18 @@ let batch;
 async function node(relative, args, options = {}) {
     const prepare = performance.now();
     const command = [path.join(repo, relative), ...args];
-    const prepared = runner && !options.env;
-    const env = prepared ? { ...process.env, ...runner.env,
-        NTVDM_TEST_FIXTURES: relative.startsWith('test/integration/') ? runner.fixtures : undefined } :
-        { ...(options.env ?? process.env) };
+    const env = { ...(options.env ?? process.env) };
+    if (fixtures && !options.env && relative.startsWith('test/integration/')) {
+        env.NTVDM_TEST_FIXTURES = fixtures;
+        command.unshift('--import', import.meta.resolve('../../test/support/fixture-process.mjs'));
+    }
     if (desktop.getStore()) env.NTVDM_TEST_DESKTOP = desktop.getStore();
     if (relative.startsWith('test/integration/')) env.NTVDM_TEST_BATCH_ROOT = sourceRuntime;
     const row = { Script: relative, StartMs: ms(start), PrepareMs: ms(prepare) };
     launches.push(row);
     try {
-        const argv = prepared ? [...runner.args, ...command] : command;
         const file = options.ownDesktop ? path.join(repo, 'build/.ninja/fixtures-x64/suite-desktop.exe') : nodeExe;
-        return await run(file, options.ownDesktop ? [nodeExe, ...argv] : argv, { ...options, env, supervise: true });
+        return await run(file, options.ownDesktop ? [nodeExe, ...command] : command, { ...options, env, supervise: true });
     } finally {
         row.ElapsedMs = ms(start) - row.StartMs;
     }
@@ -173,7 +173,7 @@ async function prepareFixtures() {
             checkGuestMedia();
         })
     ]);
-    console.error('Verified private desktop, console, dedicated, implicit, negative and supervised child',
+    console.error('Verified private desktop, console and supervised child',
         process.env.NTVDM_SUITE_DESKTOP);
     return inputs;
 }
@@ -193,19 +193,16 @@ async function prepareDelivery() {
         assert.equal(fs.realpathSync(NativeHook64), path.join(release, 'nthook64.dll'));
     } else assert.equal(insideBuild(cache), path.join(path.dirname(log), 'cache'), 'Require the delivery cache beside its log');
     prepared('plan');
-    const runner = await buildRunnerOptions();
-    prepared('toolchains');
     const inputs = await prepareFixtures();
-    runner.fixtures = JSON.stringify({...inputs, readOnly: true});
     const observers = [options.Observer];
     if (groups.x64.includes('observation-tools')) observers.push(TerminalObserver);
     if (wants('dos-vdmboot', 'win16-desktop')) observers.push(WindowObserver);
     for (const file of observers) assert(fs.existsSync(file), 'Missing observer ' + file);
-    return runner;
+    return JSON.stringify({...inputs, readOnly:true});
 }
 
-const runner = options.PrepareDelivery === '1' ? await prepareDelivery() : null;
-if (!runner) await prepareFixtures();
+const fixtures = options.PrepareDelivery === '1' ? await prepareDelivery() : null;
+if (!fixtures) await prepareFixtures();
 prepared('fixtures');
 const observer = fs.realpathSync(options.Observer);
 const nativeOptions = [

@@ -720,6 +720,9 @@ satisfy this condition. Validate gate names before preparing fixtures. Build
 selected test dependencies explicitly with tools/build-test-inputs.cmd.
 Delivery owns this build step. Test execution consumes the ready images,
 reads CMake registrations in place and rejects missing dependencies.
+Publish owner and addon inventories and architecture qualification at build
+time. Do not initialize a compiler environment or rediscover those inputs
+when consuming the publication. Check the actual desktop on each run.
 Run support, addon and host checks independently. Collect successful unit
 reports through pipes. Mock filesystem operations in unit cases.
 Keep incrementally validated proofs separate from failure diagnostics.

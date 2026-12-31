@@ -1234,5 +1234,11 @@ if (import.meta.main) {
     assert(process.env.NTVDM_SUITE_DESKTOP && !buildTestInputs);
     const job = prepareNative({OutputRoot: process.argv[2], cwd: repo, platform: true});
     await runGatePlan([{id: 'native-reference', tier: 'L0', group: true, run: job.execute}], 1);
+    if (includesOwner('lib-win32')) {
+        const {verifyMatrix} = await import('../../lib-win32/verify_matrix.mjs');
+        const shared = arch => path.join(repo, unitProductRoot(arch), 'shared-tests');
+        await verifyMatrix({X86:shared('x86'), X64:shared('x64'), LogRoot:path.join(process.argv[2],'library-matrix')});
+        console.log('PASS library-matrix');
+    }
     console.log(JSON.stringify({references: job.timings.selectedCases}));
 }

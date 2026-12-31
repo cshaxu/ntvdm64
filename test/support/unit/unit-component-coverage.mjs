@@ -1,8 +1,8 @@
 import { execFile } from '../integration-process.mjs';
 
-export async function productionPaths(cwd, env = process.env) {
-    const {stdout} = await execFile('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard', '--', 'src/'],
-        {cwd, env, encoding: 'utf8'});
+export async function productionPaths(cwd, run = execFile) {
+    const {stdout} = await run('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard', '--', 'src/'],
+        {cwd, encoding: 'utf8'});
     return stdout.split('\0');
 }
 
@@ -22,9 +22,13 @@ export function infrastructureCase({component, architecture, lane}) {
         (lane === 'native-contracts' || lane === 'host-objects');
 }
 
-export function unitComponentCoverage(paths, cases, include = () => true) {
-    const owners = new Set(paths.map(file => file.split('/'))
+export function productionOwners(paths) {
+    return new Set(paths.map(file => file.split('/'))
         .filter(parts => parts[0] === 'src' && parts.length > 2).map(parts => parts[1]));
+}
+
+export function unitComponentCoverage(paths, cases, include = () => true) {
+    const owners = paths instanceof Set ? paths : productionOwners(paths);
     const direct = new Map(), witnesses = new Map(), unknown = new Set();
     for (const item of cases) {
         const {component, architecture, lane} = item;

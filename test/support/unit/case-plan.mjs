@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
 
-export const nativeGrants = ['host', 'independent', 'replay'];
 
 // A scheduler lane is not a different test. Keep real CPU and ABI variants.
 const identity = row => JSON.stringify([row.component, row.architecture, row.cpuProfile,

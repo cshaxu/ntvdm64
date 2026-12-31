@@ -239,9 +239,22 @@ static int batch(void)
         BOOL viewport=!strcmp(op,"viewport"),keys=!strncmp(op,"keys ",5);
         if(!keys && !viewport && strcmp(op,"screen"))return 64;
         BOOL ok=AttachConsole(pid);
+        /* A prompt and the following input use separate attachments. Only
+         * reconnect before input, never repeat a possibly partial write. */
+        if(!ok && keys) {
+            DWORD error=GetLastError();
+            HANDLE owner=OpenProcess(SYNCHRONIZE,FALSE,pid);
+            for(DWORD pause=1;owner && !ok && pause<=64;pause*=2) {
+                if(WaitForSingleObject(owner,pause)!=WAIT_TIMEOUT)break;
+                ok=AttachConsole(pid);
+            }
+            if(owner)CloseHandle(owner);
+            fprintf(stderr,"AttachConsole %lu error %lu recovered %d\n",pid,error,ok);
+        }
         if(ok) {
             ok=keys ? type_setup_keys(op+5) : screen(viewport);
-            FreeConsole();
+            if(!FreeConsole())return 1;
+            if(!ok && keys)return 2;
         }
         if(!ok)puts("unavailable");
         else puts(keys?"sent":"");
