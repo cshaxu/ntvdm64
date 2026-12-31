@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 
-const tiers = ['L0', 'L1', 'L2', 'L3', 'L4', 'L5'];
+const tiers = ['foundation', 'L0', 'L1', 'L2', 'L3', 'L4', 'L5'];
 
 // Supervised children can split a marker across writes or batch several releases.
 export function gateProgress(marker, notify) {
@@ -47,8 +47,8 @@ function pool(limit, planned, observe) {
     }
     return async job => {
         const { resource, lifetimeResource, level, order, index } = job;
-        const rank = level === 0 ? job.priority ?? 0 : 0;
-        const round = level === 0 ? 0 : index ?? job.round ?? 0;
+        const rank = job.tier === 'L0' ? job.priority ?? 0 : 0;
+        const round = job.tier === 'L0' ? 0 : index ?? job.round ?? 0;
         assert.equal(job.slots, 1, 'One slot per test');
         assert(!lifetimeResource || lifetimeResource !== resource);
         observe?.(job, 'ready');

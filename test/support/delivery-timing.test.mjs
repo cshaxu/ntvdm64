@@ -77,16 +77,14 @@ test('delivery gaps and failed steps remain distinct from repeated work', () => 
     assert.throws(() => deliveryTiming('test 10 3s exit=1\ntest 12 1s exit=0'), /Overlapping/);
 });
 
-test('unit model separates concurrent branches and rejects missing cases', () => {
-    const suites = ['test-support', 'addon', 'ctest', 'native-host'].map((name, i) =>
-        ({ name, runs: 1, elapsedMs: i + 4, buildMs: 1, preparationMs: 1, executionMs: i + 1 }));
+test('unit totals include reused receipts once and reject missing cases', () => {
+    const suites = ['cpu-worker-spc386', 'addon', 'ctest', 'native-host'].map((name, i) =>
+        ({ name, runs: i ? 1 : 0, reused: i ? 0 : 1, elapsedMs: i + 4, buildMs: 1, preparationMs: 1, executionMs: i + 1 }));
     const checkpoint = { passed: true, elapsedMs: 18, suites, cases: suites.map(() => ({ elapsedMs: 2 })) };
     const result = unitTiming(checkpoint);
-    assert.deepEqual(result.model, { support: 4, addon: 5, host: 13, chainMs: 17, residualMs: 1 });
+    assert.equal(result.wallMs, 18);
     assert.equal(result.laneResidualMs, 4);
     assert.equal(result.caseWorkMs, 8);
-    suites[0].name = 'unknown';
-    assert.equal(unitTiming(checkpoint).model, undefined);
     checkpoint.cases.pop();
     assert.throws(() => unitTiming(checkpoint), /count mismatch/);
     assert.equal(unitTiming({ ...checkpoint, passed: false }).passed, false);

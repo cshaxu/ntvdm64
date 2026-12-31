@@ -1057,8 +1057,8 @@ const moduleProfiles = new Set([
     'wow-hard-error-decoder', 'wow-return-unwind', 'wow-parameter-map'
 ]);
 
-export function prepareNative({ OutputRoot: output, plan, cwd, platform = false }) {
-    const selected = registerUnits(profiles, plan, includesOwner, (item, profile) =>
+export function prepareNative({ include = includesOwner, OutputRoot: output, plan, cwd, platform = false }) {
+    const selected = registerUnits(profiles, plan, include, (item, profile) =>
         buildTestInputs || Boolean(item.platform ?? profile.platform) === platform);
     const frozenInputs = new Map();
     function prebuildInputs(profile) {
@@ -1127,31 +1127,8 @@ export function prepareNative({ OutputRoot: output, plan, cwd, platform = false 
                 () => Boolean(batch && profile.worker), buildTestInputs));
         }
     }
-    assert(platform || plan || selectedCases.length, 'No audited native units were selected');
+    assert(include !== includesOwner || platform || plan || selectedCases.length, 'No audited native units were selected');
     timings.selectedCases = selectedCases;
-    // One x86 worker graph, one keep-going build. Each negative target
-    // must still match its own compiler failure exactly once.
-    if (runs.has('modesw-guards') && runs.has('ccpu-abi')) {
-        const abi = runs.get('ccpu-abi').profile;
-        const guards = runs.get('modesw-guards').profile;
-        const checks = [guards.audit, abi.audit];
-        abi.audit = () => Object.assign({}, ...checks.map(check => check()));
-        delete guards.audit;
-    }
-    // CRT link failures and WOW capacity rejection share the x86 WOW graph.
-    // Keep the compile-only profile's input receipt in its own directory.
-    const wow = 'wow-user-declarations';
-    if (runs.has('crt-runtime-unit') && runs.has(wow)) {
-        const crt = runs.get('crt-runtime-unit').profile;
-        const declarations = runs.get(wow).profile;
-        const checkCrt = crt.audit;
-        crt.audit = (cache, out, evidence) => {
-            const inputs = path.join(output, wow);
-            return { ...checkCrt(cache, out), ...declarations.audit(cache, inputs, evidence) };
-        };
-        runs.delete(wow);
-    }
-
     timings.preparationMs = duration(start);
     return {targets, timings, execute, verifyBuild, layout};
 
@@ -1174,7 +1151,7 @@ export function prepareNative({ OutputRoot: output, plan, cwd, platform = false 
 
     async function verifyBuild() {
         assert(buildTestInputs);
-        const runners = new Set();
+        const runners = new Set(), batchesByCache = new Map();
         for (const [name, {profile, executions, batch, rejections}] of runs) {
             for (const arch of profile.architectures) {
                 const cache = profileCache(profile, arch);
@@ -1184,8 +1161,14 @@ export function prepareNative({ OutputRoot: output, plan, cwd, platform = false 
                     const evidence = timings.evidence[name] = {};
                     const rejected = profile.audit(cache, out, evidence);
                     if (rejected) {
-                        await verifyRejections(name, arch, buildGraph(profile), cache, out, rejected,
-                            {buildOnly:true, rejections:timings.rejections, evidence});
+                        // Batch build work by graph, but publish each owner's diagnostics separately.
+                        if (!batchesByCache.has(cache)) batchesByCache.set(cache,
+                            {name, arch, graph:buildGraph(profile), out, evidence, checks:{}});
+                        const {checks} = batchesByCache.get(cache);
+                        for (const [target, pattern] of Object.entries(rejected)) {
+                            assert(!Object.hasOwn(checks, target), 'Duplicate negative target: ' + target);
+                            checks[target] = pattern;
+                        }
                         rejections[arch] = Object.fromEntries(Object.entries(rejected).map(([key, pattern]) => [key, String(pattern)]));
                     }
                 }
@@ -1205,6 +1188,9 @@ export function prepareNative({ OutputRoot: output, plan, cwd, platform = false 
             }
             profile.report?.();
         }
+        for (const [cache, {name, arch, graph, out, evidence, checks}] of batchesByCache)
+            await verifyRejections(name, arch, graph, cache, out, checks,
+                {buildOnly:true, rejections:timings.rejections, evidence});
         for (const [file, hash] of frozenInputs)
             assert.equal(hashFile(file), hash, 'Fixture input changed: ' + file);
     }

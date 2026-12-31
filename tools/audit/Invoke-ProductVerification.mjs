@@ -9,7 +9,7 @@ import { verifyHostManifest } from '../../test/support/pe-image.mjs';
 import { gatePlan, tierTimes, dispatch, fixturePlan } from './gate-plan.mjs';
 import { passedGates } from './retry-gates.mjs';
 import assert from 'node:assert/strict';
-import { execFile, execFileSync } from '../../test/support/integration-process.mjs';
+import { execFile } from '../../test/support/integration-process.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { performance } from 'node:perf_hooks';
@@ -43,15 +43,7 @@ const log = freshEvidence('LogRoot', ['--log-root', options.LogRoot]);
 const report = name => path.join(log, name);
 const win = process.env.SystemRoot;
 const sys = path.join(win, 'System32');
-function whereApplication(file) {
-    if (file.includes('/') || file.includes('\\')) return fs.realpathSync(file);
-    const resolver = path.join(sys, 'where.exe');
-    const results = execFileSync(resolver, [file], { encoding: 'utf8', timeout: 5000 });
-    const binary = results.split(/\r?\n/).find(name => /\.exe$/i.test(name));
-    assert(binary, 'Cannot locate executable: ' + file);
-    return fs.realpathSync(binary);
-}
-const nodeExe = whereApplication(Node);
+const nodeExe = Node;
 const build = fs.realpathSync(path.join(repo, 'build'));
 const release = path.join(repo, 'assets/release');
 const standalone = path.dirname(log) === path.join(process.env.NTVDM_TEMP, 'current', 'standalone-tests');
@@ -378,7 +370,7 @@ try {
 
     if (schedule.start('unit-tests')) {
         const { unitGate } = await import('../../test/support/unit/verify-audited-unit-checkpoint.mjs');
-        units = unitGate(report('unit-tests'), gateLimit, unitInputs);
+        units = await unitGate(report('unit-tests'), gateLimit, unitInputs);
         jobs.push({ ...units, run: submit => executeGate(units.id, () => units.run(submit), 0) });
     }
     const context = { markCold: tier => coldTiers.add(tier), setupGate, prepareTask, join, node, nodeExe, integration, sourceArgs, report, wants,

@@ -1,4 +1,4 @@
-import { moduleClosure, toolIdentity, treeDigest as diskHash } from '../../support/proof.mjs';
+import { moduleClosure, treeDigest as diskHash } from '../../support/proof.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -20,12 +20,11 @@ function readInput(view,file,hash=hashFile) {
 
 // Only complete closures may publish proofs. An unresolved dependency
 // forces real execution, without bypassing installed-disk checks.
-function moduleKey(entries, sources, details, {excluded=[], view=new Map(), tools=[]}={}) {
+function moduleKey(entries, sources, details, {excluded=[], view=new Map()}={}) {
     try {
         for (const file of moduleClosure(entries.map(local),excluded,view)) sources.add(file);
         sources.add(local('register.mjs'));
-        const identities=[process.execPath,...tools].map(toolIdentity);
-        return digest([process.version,process.arch,identities,...details,
+        return digest([process.version,process.arch,process.execPath,...details,
             ...Array.from(sources,f=>[f,readInput(view,f)])]);
     } catch(error) {
         console.warn('Unresolved L4 proof inputs',error.message);
@@ -45,12 +44,9 @@ function fingerprint({release,sourceRuntime,observer},v,runtime,view=new Map()) 
     add(release,...drivers,'VDMBOOT.COM','VDMFAT.DLL');
     // APPLY resolves its tools beside the repository, irrespective of the boot candidate.
     add(path.join(repo,'assets/release'),...drivers,'HASH.EXE','INI.EXE','SZDD.EXE');
-    const tools=['xcopy.exe','fc.exe','expand.exe','WindowsPowerShell/v1.0/powershell.exe']
-        .map(file=>path.join(process.env.SystemRoot,'System32',file));
-    tools.push(process.env.ComSpec);
     const product=readInput(view,sourceRuntime,root=>diskHash(root,runtime,view));
     // The guest imports modes only with --installed, never during SETUP.
-    return moduleKey(['image.mjs','guest.mjs'],sources,[product,kernel],{excluded:[local('modes.mjs')],view,tools});
+    return moduleKey(['image.mjs','guest.mjs'],sources,[product,kernel],{excluded:[local('modes.mjs')],view});
 }
 
 // The suite already owns the root. Publish only a complete and verified installation.

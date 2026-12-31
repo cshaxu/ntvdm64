@@ -97,32 +97,14 @@ const sourceChecks = new Set([
     'kvm.naming', 'kvm.naming-forbidden', 'kvm.test-boundaries-selftest'
 ]);
 
-// Each generated DAG rejection has one .c input and no architecture-specific binaries.
 const dagInputs = new Map([
-    ['lib.component-dag-forbidden-include', 'dag/console-broker/forbidden_include.c'],
-    ['lib.component-dag-relative-include', 'relative/console-broker/forbidden_relative_include.c'],
-    ['lib.component-dag-unknown-include', 'unknown/base/probe.c']
+    ['lib.component-dag-forbidden-include', 'forbidden_include'],
+    ['lib.component-dag-relative-include', 'forbidden_relative_include'],
+    ['lib.component-dag-unknown-include', 'unknown']
 ]);
 
-function sourceKey({tree, cache, registrations}, {name, command, properties}) {
-    if (dagInputs.has(name)) {
-        const [folder, owner, leaf] = dagInputs.get(name).split('/');
-        let dir = path.join(cache, 'lib-tests', 'fixtures', folder);
-        if (command.length !== 6 || command[1] !== '-DLIBRARY_ROOT:PATH=' + dir.replaceAll('\\', '/')) return;
-        try {
-            if (fs.realpathSync.native(dir).toLowerCase() !== dir.toLowerCase()) return;
-            for (const entry of [owner, leaf]) {
-                const members = fs.readdirSync(dir, {withFileTypes: true});
-                if (members.length !== 1 || members[0].name !== entry ||
-                    !(entry === owner ? members[0].isDirectory() : members[0].isFile())) return;
-                dir = path.join(dir, entry);
-            }
-            command = [...command];
-            command[1] = fs.readFileSync(dir, 'base64');
-        } catch {
-            return; // Unreadable fixtures must go through both original CTest commands.
-        }
-    }
+function sourceKey({tree, registrations}, {name, command, properties}) {
+    if (dagInputs.has(name) && command[1] !== '-Dfixture=' + dagInputs.get(name)) return;
     const prefix = tree.replaceAll('\\', '/') + '/';
     const scratch = value => value.startsWith(prefix) ? '@scratch/' + value.slice(prefix.length) : value;
     return JSON.stringify([registrations.get(name), command.map(arg =>
@@ -162,7 +144,7 @@ export function sourceProofInputs(plan, shared, cmake) {
             command.at(-2) !== '-P' || !insideSource(command.at(-1)) ||
             properties.some(p => p.name.startsWith('ENVIRONMENT'))) return;
         for (const arg of command.slice(1, -2)) {
-            if (dagInputs.has(name) && arg === command[1]) continue; // sourceKey checks and reads this fixture
+            if (dagInputs.has(name) && arg === command[1]) continue;
             if (/^-D(TEST_LAYER=(lib|kvm)|LIBRARY_EXPECTED_ERROR:STRING=.*)$/.test(arg)) continue;
             if (name === 'lib.types-layout-selftest') {
                 if (/^-Dtypes_groups_(linux|win32)=[a-z0-9_]+(;[a-z0-9_]+)*$/.test(arg)) continue;

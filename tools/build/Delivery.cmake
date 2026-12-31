@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 4.4.1)
-if(NOT CMAKE_VERSION STREQUAL "4.4.1" OR NOT RUN MATCHES "^[a-z0-9][a-z0-9_-]*$"
+if(NOT RUN MATCHES "^[a-z0-9][a-z0-9_-]*$"
     OR NOT ACTION MATCHES "^(build|publish|test|retry|rollback|restore-runtime|full|inspect|clean)$")
-  message(FATAL_ERROR "Expected CMake 4.4.1, a delivery action and a new lowercase run ID")
+  message(FATAL_ERROR "Expected a delivery action and a new lowercase run ID")
 endif()
 include("${CMAKE_CURRENT_LIST_DIR}/OutputPath.cmake")
 require_build_output("." "${NTVDM_WORK}/current/locks/host-delivery.lock")

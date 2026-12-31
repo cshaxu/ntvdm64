@@ -19,11 +19,7 @@ export function unitProductRoot(architecture, cpu = unitCpuProfile()) {
 // Re-read mutable graph state for every request. Ninja still owns dependency
 // checking and regeneration, including when the preset is already configured.
 export function currentUnitGraph(cache, product, cpu) {
-    const settings = new Map();
-    for (const match of cache.matchAll(/^(CMAKE_CACHE_(?:MAJOR|MINOR|PATCH)_VERSION|NTVDM_USE_CCACHE):[^=\r\n]+=([^\r\n]*)/gm))
-        settings.set(match[1], match[2]);
-    return ['MAJOR', 'MINOR', 'PATCH'].map(part => settings.get('CMAKE_CACHE_' + part + '_VERSION')).join('.') === '4.4.1'
-        && settings.get('NTVDM_USE_CCACHE') === 'ON'
+    return /^NTVDM_USE_CCACHE:[^=\r\n]+=ON$/m.test(cache)
         && (!cpu || /^SPC486:BOOL=(ON|OFF)$/m.exec(product)?.[1] === (cpu === 'spc486' ? 'ON' : 'OFF'));
 }
 

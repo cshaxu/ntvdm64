@@ -6,7 +6,6 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
 import { cmake } from './cmake.mjs';
-import { ninja as selectedNinja } from './proof.mjs';
 import { capturedTool, scratchDirectory, repo } from './fixture-process.mjs';
 
 test('SAS test slices follow source edits without reconfiguring Ninja', t => {
@@ -42,8 +41,7 @@ test('SAS test slices follow source edits without reconfiguring Ninja', t => {
     ].join('\n'));
     const output = file => path.join(root, 'out', file);
     const options = { cwd: root, encoding: 'utf8', ...capturedTool };
-    const tool = selectedNinja ? ['-DCMAKE_MAKE_PROGRAM:FILEPATH=' + selectedNinja] : [];
-    execFileSync(cmake, ['-S', '.', '-B', 'out', '-G', 'Ninja', ...tool], options);
+    execFileSync(cmake, ['-S', '.', '-B', 'out', '-G', 'Ninja'], options);
     assert.equal(fs.readFileSync(output('probe/runs'), 'utf8'), 'abb');
     const cache = fs.readFileSync(output('CMakeCache.txt'), 'utf8');
     const [, ninja] = /^CMAKE_MAKE_PROGRAM:FILEPATH=(.+)$/m.exec(cache);

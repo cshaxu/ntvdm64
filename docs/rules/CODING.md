@@ -55,7 +55,7 @@ evidence inventory/cleanup through `delivery.cmd` may invoke the existing
 Node.js verification tools transitively. Keep release compilation, staging,
 publication and guest package commands free of that dependency.
 
-Select the matching CMake/CTest 4.4.1 pair. Derive fixture paths from the
+Use CMake and CTest from the configured tool path. Derive fixture paths from the
 configured layout and build dependencies before running gates. WOW requires
 `worker-window-snapshot.exe`. Never substitute `window-inspector.exe`.
 Resolve [layer scope](EXECUTION.md#layer-selection) before selecting

@@ -1232,11 +1232,11 @@ async function runSuite(job, {shared, env, pending, results, cwd: work}) {
     return {suite:name, architecture:arch, exit:0, runs};
 }
 
-export function prepareHost({plan, cwd}) {
+export function prepareHost({ include = includesOwner, plan, cwd}) {
     const rows = [];
     const timings = { cpuProfile: unitCpuProfile(), builds: [], cases: [] };
     const start = performance.now();
-    const selections = registerUnits(profiles, plan, includesOwner).flatMap(([name, entireProfile]) => {
+    const selections = registerUnits(profiles, plan, include).flatMap(([name, entireProfile]) => {
         const {cases, architectures: arches} = entireProfile;
         return arches.map(arch => {
             const graph = productGraph(entireProfile, arch);
@@ -1257,7 +1257,7 @@ export function prepareHost({plan, cwd}) {
     timings.selectedCases = selections.flatMap(({name, profile, arch}) =>
         selectedUnits({suite: name}, profile, arch, productGraph(profile, arch),
             (item, worker) => profile.modules?.has(item) && worker));
-    assert(timings.selectedCases.length, 'No audited host units were selected');
+    assert(include !== includesOwner || timings.selectedCases.length, 'No audited host units were selected');
     timings.preparationMs = duration(start);
 
     const targets = selections.flatMap(({targets, profile, arch}) =>

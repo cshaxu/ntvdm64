@@ -175,32 +175,20 @@ test('CTest registration materializes only selected build contracts', t => {
     }
 });
 
-test('source checks share only identical DAG fixtures', t => {
+test('source checks share only identical DAG fixture selectors', () => {
     const sourcePlan = (tree, name = 'lib.types-layout') => ({
         tree, registrations: new Map([[name, 'lib']]), parallel: new Map([[name, 'lib']]),
         tests: [{name, command: ['cmake.exe', '-DTEST_WORK_DIR=' + tree + '/work', '-P', 'layout.cmake'],
             properties: [{name: 'WORKING_DIRECTORY', value: tree + '/tests'}]}]
     });
-    const root = fixtureTree(t);
     const name = 'lib.component-dag-unknown-include';
-    function fixture(arch) {
-        const plan = sourcePlan(arch, name);
-        plan.cache = path.join(root, arch);
-        const dir = path.join(plan.cache, 'lib-tests', 'fixtures', 'unknown');
-        const probe = path.join(dir, 'base', 'probe.c');
-        fs.mkdirSync(path.dirname(probe), {recursive: true});
-        fs.writeFileSync(probe, 'probe');
-        plan.tests[0].command.splice(1, 1, '-DLIBRARY_ROOT:PATH=' + dir.replaceAll('\\', '/'), 'verifier', 'expected');
-        return {plan, probe};
-    }
-    const a = fixture('x86'), b = fixture('x64');
-    fs.writeFileSync(b.probe, 'other');
-    assert.deepEqual(shareSourceChecks(a.plan, b.plan), []);
-    fs.writeFileSync(b.probe, 'probe');
-    fs.writeFileSync(b.probe + '.h', '');
-    assert.deepEqual(shareSourceChecks(a.plan, b.plan), []);
-    fs.unlinkSync(b.probe + '.h');
-    assert.deepEqual(shareSourceChecks(a.plan, b.plan), [name]);
+    const a = sourcePlan('x86', name), b = sourcePlan('x64', name);
+    for (const plan of [a,b]) plan.tests[0].command[1] = '-Dfixture=wrong';
+    assert.deepEqual(shareSourceChecks(a, b), []);
+    a.tests[0].command[1] = '-Dfixture=unknown';
+    assert.deepEqual(shareSourceChecks(a, b), []);
+    b.tests[0].command[1] = '-Dfixture=unknown';
+    assert.deepEqual(shareSourceChecks(a, b), [name]);
 });
 
 test('setup closes over guest imports and rechecks only the admitted runtime', t => {

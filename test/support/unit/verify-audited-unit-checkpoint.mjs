@@ -1,7 +1,7 @@
 import { publishedProof, toolIdentity, unitPublication } from '../proof.mjs';
 import { runGatePlan, runGraph } from '../gate-budget.mjs';
 import { unitIdentity, unitIdentities } from './case-plan.mjs';
-import { includesOwner, scope, unitLayer } from './layers.mjs';
+import { exact, includesOwner, scope, unitLayer } from './layers.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { format } from 'node:util';
@@ -28,12 +28,39 @@ export function unitMedia(view, inputs) {
     return ['WINNT', ...(includesOwner('nthook-dll') ? ['DOS', 'WIN31'] : [])];
 }
 
-export function unitGate(root, limit, inputs, write = console.log, persist = false) {
+export async function unitGate(root, limit, inputs, write = console.log, persist = false) {
+    const foundation = scope === 'all' ? await checkFoundation(root, limit, write) : undefined;
     const gate = { id: 'unit-tests', tier: 'L0', group: true, slots: 0,
         async run(submit) {
-            gate.summary = await runUnitCheckpoint(root, submit, write, limit, persist, inputs);
+            gate.summary = {...await runUnitCheckpoint(root, submit, write, limit, persist, inputs), foundation};
         } };
     return gate;
+}
+
+async function checkFoundation(out, limit, log) {
+    const start = performance.now(), cases = [];
+    const {keys} = unitPublication();
+    const native = await prepareNativeUnits({output:path.join(out,'base'), include:name => name === 'test-support'});
+    const host = {name:'native-host', profiles:native.selectedCases.map(() => 'shared'), coordinator:true};
+    const context = {keys:JSON.stringify(keys), host, out, start, log, cpuProfile:unitCpuProfile(),
+        cases, outsideSelection:[], retain(file, data) {
+            checkedPath(out, {buildOnly:true, mkdir:true});
+            writeJson(file, data);
+        }};
+    const lanes = ['support','tools'].map(group => ({
+        name:'test-' + group, group, script:'test/support/unit/verify-test-support-units.mjs', args:['--group',group]
+    }));
+    lanes.push(host);
+    await runGatePlan(lanes.map(lane => ({id:lane.name, tier:'foundation', group:lane.coordinator, run(submit) {
+        lane.receipt = {name:lane.name};
+        if (lane === host) lane.run = () => native.execute(submit);
+        return runLane(context,lane);
+    }})), limit);
+    assert(cases.every(row => infrastructureCase(row) && row.input && row.fault));
+    const summary = {selected:unitIdentities(cases).length, reused:cases.filter(row=>row.reused).length,
+        elapsedMs:Math.round(performance.now()-start)};
+    log(JSON.stringify({foundation:summary}));
+    return summary;
 }
 
 function hostTime() {
@@ -61,22 +88,20 @@ async function runUnitCheckpoint(OutputRoot, submit, write, limit, persist, inpu
         (!includesOwner('addon') || addons?.length), 'Rebuild unit inventory and platform qualifications');
     assert.equal(cpu, cpuProfile, 'Build test inputs for the selected CPU');
     const otherCpu = cpuProfile === 'spc486' ? 'spc386' : 'spc486';
-    const native = await prepareNativeUnits({output:path.join(out, 'native-host')});
+    const native = await prepareNativeUnits({output:path.join(out, 'native-host'), include:name => includesOwner(name) && name !== 'test-support'});
     const {plan, profiles} = workerCpuPlan(native.selectedCases, images, cpuProfile, includesOwner('mvdm-host'));
     const host = {name:'native-host', profiles, coordinator:true, run:() => native.execute(submit)};
     const replay = {name:'cpu-worker-' + otherCpu, primary:host.name, priority:unitLayer('mvdm-host'),
         script:'test/support/unit/verify-native-host.mjs', args:['--suite','cpu-units'], cpuProfile:otherCpu};
     const ctest = {name:'ctest', coordinator:true, run:root => verifyCTest(root, limit, false, submit)};
     const lanes = [
-        ...scope === 'all' ? ['support','tools'].map(group => ({
-            name:'test-' + group, group, script:'test/support/unit/verify-test-support-units.mjs', args:['--group',group]
-        })) : [],
-        ctest,
+        ...exact && !publishedProof('ctest-shared-source').plans[0].tests.some(test => includesOwner(test.name.split('.')[0])) ? [] : [ctest],
         ...includesOwner('addon') ? [{name:'addon', priority:unitLayer('addon'), async run(root) {
             const { verifyAddon } = await import('../../addon/verify-units.mjs');
             return verifyAddon(root, {inputs});
         }}] : [],
-        host, replay
+        ...native.selectedCases.length ? [host] : [],
+        ...Object.keys(plan).length ? [replay] : []
     ];
     for (const lane of lanes) lane.receipt = {name:lane.name, status:'not-run'};
     const stage = lanes.map(lane => lane.receipt);
@@ -187,13 +212,8 @@ function summarize({suites: stage, cpuProfile, cases, shared, outsideSelection,
     log('Unit selection SHA256', selection);
     const byKind = Map.groupBy(outsideSelection, row => row.kind);
     log('Outside unit execution', Object.fromEntries([...byKind].map(([kind, rows]) => [kind, rows.length])));
-    const support = cases.filter(infrastructureCase);
-    const proved = support.filter(item => item.reused).length;
+    assert(cases.length && !cases.some(infrastructureCase), 'Expected product units only');
     const reused = sum(stage, row => row.reused ?? 0);
-    log(JSON.stringify({unitScope: {
-        product: {selected: cases.length - support.length, reused: reused - proved},
-        infrastructure: {selected: support.length, reused: proved}
-    }}));
     if (process.env.NTVDM_TRACE_ENTRY) {
         log(JSON.stringify({unitRunner: runnerTrace()}));
         for (const row of slowest(cases))
@@ -273,10 +293,6 @@ async function runLane(context, lane, plan) {
     const root = path.join(out, lane.name);
     const executable = process.execPath;
     const args = lane.script && [path.join(repo, lane.script), ...lane.args, '--output-root', root];
-    if (lane.primary && !Object.keys(plan).length) {
-        Object.assign(status, {status:'passed', runs:0, reason:'No profile-dependent images in this layer'});
-        return;
-    }
     status.slots = lane.coordinator ? 0 : 1;
     status.startMs = Math.round(performance.now() - start);
     status.status = 'running';
@@ -313,7 +329,7 @@ if (import.meta.main) {
     const { OutputRoot } = fixtureOptions(['OutputRoot']);
     const limit = await prepareSuiteDesktop();
     delete process.env.NTVDM_TEST_MEDIA;
-    const gate = unitGate(OutputRoot, limit, undefined, console.log, Boolean(process.env.NTVDM_DELIVERY_TEST_ROOT));
+    const gate = await unitGate(OutputRoot, limit, undefined, console.log, Boolean(process.env.NTVDM_DELIVERY_TEST_ROOT));
     await runGatePlan([gate], limit);
     console.log('unit-summary', JSON.stringify(gate.summary));
 }

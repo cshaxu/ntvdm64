@@ -49,7 +49,21 @@ reproduce and retain its integration witness. Cover each separable
 decision at its owner. Before removing a duplicate, record the same
 fault, inputs, variants and verdict at the surviving assertion.
 
-## Integration test tiers
+## Test foundation and tiers
+
+The test foundation prepares the required environment and checks the
+project's own test infrastructure. Keep its receipts and time separate
+from component coverage. Use external tools as supplied. Do not add
+version probes, executable scans or behavior tests for third-party tools.
+Exercise our own command construction and observe failures of real work.
+Package acquisition and isolation remain separate responsibilities.
+
+L0 combines the tests supplied by src/lib, test/lib, src/kvm and test/kvm
+with local A–F and addon units. Each group must be executable by itself
+from the full build's inputs. A selects lib-win32, public selects lib and
+kvm, and addon has its own selection. C1 and C2 retain separate ownership.
+Exact selections cannot certify a full delivery. Keep downstream impact
+selection for changes distinct from exact owner selection.
 
 Assign each integration scenario by the product capability it proves.
 The A–F component layers determine product build scope and L0 unit scope.
@@ -94,7 +108,7 @@ preparation need only run once. Count each scenario once and retain the
 same assertions in independent and aggregate runs.
 
 L0 product units target src components. Report test infrastructure self-checks
-separately within the same time and slot budget. They cannot witness a
+as foundation work within the common slot budget. They cannot witness a
 production component or replace its assertions. Keep installation script contracts
 with the consuming integration tier, including failure and recovery.
 For L3, run the installed PATCH\WIN.CMD on NTDOS for both normal and

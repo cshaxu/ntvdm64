@@ -8,7 +8,10 @@ if defined NTVDM_TRACE_ENTRY echo entry-cmake %time%
 set "NTVDM_LAYER_ARG="
 set "NTVDM_SKIP_ADDONS="
 set "first=%~1"
-if "%first:~0,5%"=="from-" (
+if "%first:~0,5%"=="only-" (
+  set "NTVDM_LAYER_ARG=%~1"
+  shift /1
+) else if "%first:~0,5%"=="from-" (
   set "NTVDM_LAYER_ARG=%~1"
   shift /1
 )
@@ -22,6 +25,7 @@ set "result=%errorlevel%"
 popd
 exit /b %result%
 :usage
+echo Usage: tools\test.cmd only-LAYER L0 1>&2
 echo Usage: tools\test.cmd [from-LAYER] small^|medium^|large^|L0..L5 [RUN] 1>&2
 echo        tools\test.cmd [from-LAYER] "L0,L1" [RUN] 1>&2
 echo        tools\test.cmd [from-LAYER] targeted RUN "gate,gate" 1>&2

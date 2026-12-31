@@ -4,7 +4,6 @@ import path from 'node:path';
 import { run } from 'node:test';
 import { buildProofKey, loadProof, publishedProof, saveProof } from '../proof.mjs';
 import { toolCatalog } from '../tool-catalog.mjs';
-import { cmake } from '../cmake.mjs';
 import { checkedPath } from '../output-path.mjs';
 import { fixtureOptions, repo, runnerTrace, writeJson } from '../fixture-process.mjs';
 
@@ -51,7 +50,7 @@ async function sourceProof() {
         assert.match(settings.video, /^[a-f0-9]{64}$/);
     }
     const key = buildProofKey(domain, settings,
-        [import.meta.filename, 'test/support/tool-catalog.mjs', 'test/support/cmake.mjs', ...sources, ...inputs], symmetry ? [] : [cmake]);
+        [import.meta.filename, 'test/support/tool-catalog.mjs', 'test/support/cmake.mjs', ...sources, ...inputs]);
     const proof = loadProof(key);
     return {key,files,sources,rows:proof?.key === key && complete(proof.rows) ? proof.rows : []};
 }

@@ -22,9 +22,13 @@ export function verifiedSupervisor() {
     return { executable, digest };
 }
 
+export function supervisorArguments(file, args, timeout) {
+    return ['--tray=false', '--timeout', timeout + 'ms', '--', file, ...args];
+}
+
 export function headlessRun(file, args, timeout) {
     return {
         executable: verifiedSupervisor().executable,
-        args: ['--tray=false', '--timeout', timeout + 'ms', '--', file, ...args]
+        args: supervisorArguments(file, args, timeout)
     };
 }

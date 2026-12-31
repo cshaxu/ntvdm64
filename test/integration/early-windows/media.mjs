@@ -6,7 +6,7 @@ import { hashFile, repo } from '../../support/fixture-process.mjs';
 import { inventory } from '../tools/setup/media-inventory.mjs';
 import { checkedPath } from '../../support/output-path.mjs';
 import os from 'node:os';
-import { moduleClosure, toolIdentity, inputProofKey, loadProof, saveProof } from '../../support/proof.mjs';
+import { moduleClosure, inputProofKey, loadProof, saveProof } from '../../support/proof.mjs';
 
 function sampleFiles(v) {
     const labels = v==='101' ? ['SETUP.LBL','DISK1','DISK2','DISK3','DISK4','DISK5'] : ['SETUP.INF'];
@@ -17,12 +17,10 @@ function sampleFiles(v) {
 // fresh media and supplies the exact sample before it patches the real kit.
 function scriptKey(domain, v, work, nodeExe, before, view) {
     const {env} = process;
-    const system = path.join(env.SystemRoot, 'System32');
     const environment = Object.fromEntries(Object.keys(env).sort().filter(k =>
         /^(ComSpec|SystemRoot|WinDir|Path|PathExt|TEMP|TMP|TMPDIR|RUN16|COPYCMD|NoDefaultCurrentDirectoryInExePath|NODE_.*)$/i.test(k)
     ).map(k => [k, env[k]]));
     const {type,bsize} = fs.statfsSync(work);
-    const tools = [nodeExe, env.ComSpec, path.join(system,'fc.exe'), path.join(system,'where.exe')];
     const archive = path.join(repo, 'assets/setups/ewin'+v+'.zip');
     const sample = sampleFiles(v).map(name => {
         if (before) return [name, before[name.toLowerCase()]];
@@ -32,7 +30,7 @@ function scriptKey(domain, v, work, nodeExe, before, view) {
     });
     assert(sample.every(([,hash]) => /^[A-F0-9]{64}$/.test(hash)));
     return inputProofKey(domain, [v,work,process.cwd(),os.version(),os.release(),os.userInfo().username,
-        fs.statSync(work).dev,type,bsize,environment,sample,tools.map(toolIdentity)], [
+        fs.statSync(work).dev,type,bsize,environment,sample,nodeExe], [
         ...moduleClosure([import.meta.filename, path.join(import.meta.dirname,'setup-contracts.mjs'),
             path.join(import.meta.dirname,'register.mjs')], [], view),
         'test.ini', 'tools/audit/Invoke-ProductVerification.mjs',

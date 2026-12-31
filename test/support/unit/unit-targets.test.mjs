@@ -111,15 +111,13 @@ test('CPU replay follows x86 worker input changes and preserves fixed NPX varian
     assert.throws(() => workerCpuPlan(selected, '', 'spc486', true), /Unclassified/);
 });
 
-test('warm unit graphs require the pinned CMake, ccache and matching parent CPU', () => {
-    const cache = ['CMAKE_CACHE_MAJOR_VERSION:INTERNAL=4', 'CMAKE_CACHE_MINOR_VERSION:INTERNAL=4',
-        'CMAKE_CACHE_PATCH_VERSION:INTERNAL=1', 'NTVDM_USE_CCACHE:UNINITIALIZED=ON'].join('\r\n');
+test('warm unit graphs require ccache and matching parent CPU', () => {
+    const cache = 'NTVDM_USE_CCACHE:UNINITIALIZED=ON';
     const parent = 'SPC486:BOOL=ON\r\n';
     assert(currentUnitGraph(cache, parent, 'spc486'));
     assert(currentUnitGraph(cache, 'SPC486:BOOL=OFF', 'spc386'));
     assert(currentUnitGraph(cache));
     assert(!currentUnitGraph(cache, parent, 'spc386'));
     assert(!currentUnitGraph(cache, '', 'spc486'));
-    for (const stale of ['', cache.replace('=1', '=10'), cache.replace('=ON', '=OFF'),
-        cache.replace('MINOR', 'OTHER')]) assert(!currentUnitGraph(stale));
+    for (const stale of ['', cache.replace('=ON', '=OFF')]) assert(!currentUnitGraph(stale));
 });

@@ -3,7 +3,6 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { toolIdentity } from '../../tools/build/tool-identity.mjs';
 export { toolIdentity };
-import { cmake, ctest } from './cmake.mjs';
 import { checkedPath } from './output-path.mjs';
 
 // Only deterministic checks with a declared input closure may opt in.
@@ -11,8 +10,6 @@ import { checkedPath } from './output-path.mjs';
 const repo = path.resolve(import.meta.dirname, '../..');
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 const files = new Map();
-export const ninja = [process.cwd(), ...(process.env.PATH ?? process.env.Path).split(path.delimiter)]
-    .map(dir => path.resolve(dir, 'ninja.exe')).find(file => fs.existsSync(file));
 
 // A view lives only for synchronous discovery and its corresponding key.
 // Callers take fresh views after executing any task.
@@ -95,9 +92,9 @@ export function fingerprint(roots, directories = [], view) {
 
 // The build validates physical contracts. A unit run can only consume an
 // intact result for these inputs. Do not key on the process's delivery slot.
-export function buildProofKey(domain, details, roots, tools = [cmake, ctest, ninja]) {
+export function buildProofKey(domain, details, roots) {
     if (!domain || !details || !roots.length) throw Error('Missing build proof inputs');
-    return inputProofKey(domain, [details, tools.map(toolIdentity)], [import.meta.filename, 'tools/build/tool-identity.mjs',
+    return inputProofKey(domain, details, [import.meta.filename,
             'test.ini', 'tools/build/test-inputs.mjs', 'test/support/fixture-process.mjs',
             'test/support/unit/layers.mjs', ...roots]);
 }

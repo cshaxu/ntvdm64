@@ -68,16 +68,35 @@ function(status_inputs paths result)
   set(${result} "${inputs}" PARENT_SCOPE)
 endfunction()
 
+function(exact_owners layer result)
+  if(layer STREQUAL "public")
+    set(names lib kvm)
+  elseif(layer STREQUAL "addon")
+    set(names addon)
+  elseif(layer IN_LIST layers)
+    set(names ${owners_${layer}})
+    list(REMOVE_ITEM names lib kvm addon)
+  else()
+    message(FATAL_ERROR "Unknown unit layer ${layer}")
+  endif()
+  set(${result} "${names}" PARENT_SCOPE)
+endfunction()
+
 function(resolve_layers request)
-  # One index/worktree scan. Keep both sides of a rename and enumerate
-  # untracked directories to their actual component paths.
-  execute_process(COMMAND git --no-optional-locks -c core.quotePath=false status
-    --porcelain=v1 --no-renames --untracked-files=all
-    WORKING_DIRECTORY "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../.." OUTPUT_VARIABLE paths
-    OUTPUT_STRIP_TRAILING_WHITESPACE COMMAND_ERROR_IS_FATAL ANY)
-  status_inputs("${paths}" inputs)
-  select_scope("${request}" from ${inputs})
-  layer_owners("${from}" owners)
+  if(request MATCHES "^only-(.+)$")
+    exact_owners("${CMAKE_MATCH_1}" owners)
+    set(from "${request}")
+  else()
+    # One index/worktree scan. Keep both sides of a rename and enumerate
+    # untracked directories to their actual component paths.
+    execute_process(COMMAND git --no-optional-locks -c core.quotePath=false status
+      --porcelain=v1 --no-renames --untracked-files=all
+      WORKING_DIRECTORY "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../.." OUTPUT_VARIABLE paths
+      OUTPUT_STRIP_TRAILING_WHITESPACE COMMAND_ERROR_IS_FATAL ANY)
+    status_inputs("${paths}" inputs)
+    select_scope("${request}" from ${inputs})
+    layer_owners("${from}" owners)
+  endif()
   list(JOIN owners "," selected)
   set(groups "")
   foreach(layer IN LISTS layers)

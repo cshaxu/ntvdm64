@@ -13,7 +13,7 @@ import { prepareHost } from './verify-host-object-fixtures.mjs';
 
 // Both catalogs submit their real batches directly to the checkpoint.
 // The alternate CPU is a separate module environment with one leased slot.
-export async function prepareNativeUnits({output, plan}) {
+export async function prepareNativeUnits({output, plan, include}) {
     const start = performance.now();
     const cpuProfile = unitCpuProfile();
     const cwd = buildTestInputs ? undefined : current;
@@ -22,8 +22,8 @@ export async function prepareNativeUnits({output, plan}) {
         assert(!fs.existsSync(output), 'Expected a fresh L0 workspace');
     } else invalidateProof(layoutDomain(cpuProfile));
 
-    const native = prepareNative({OutputRoot: path.join(output, 'native'), plan, cwd});
-    const host = prepareHost({plan, cwd});
+    const native = prepareNative({OutputRoot: path.join(output, 'native'), plan, cwd, include});
+    const host = prepareHost({plan, cwd, include});
     const combined = key => [...native.timings[key] ?? [], ...host.timings[key] ?? []];
     const selectedCases = combined('selectedCases');
     if (plan) checkReplay(plan, selectedCases);

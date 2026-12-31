@@ -125,23 +125,13 @@ export function unitTiming(checkpoint) {
     const { suites, cases, passed, fromLayer, elapsedMs } = checkpoint;
     const result = { fromLayer, passed, wallMs: duration(elapsedMs), cases: cases?.length ?? null, suites };
     if (!passed) return result;
-    assert.equal(sum(suites, 'runs'), cases.length, 'Unit case count mismatch');
+    assert.equal(sum(suites, 'runs') + sum(suites, 'reused'), cases.length, 'Unit case count mismatch');
     result.caseWorkMs = sum(cases, 'elapsedMs');
     result.laneWorkMs = sum(suites, 'elapsedMs');
     result.buildMs = sum(suites, 'buildMs');
     result.preparationMs = sum(suites, 'preparationMs');
     result.executionMs = sum(suites, 'executionMs');
     result.laneResidualMs = result.laneWorkMs - result.buildMs - result.preparationMs - result.executionMs;
-    // P5/P6 checkpoint dependency model. Do not extrapolate to other runners.
-    const names = suites.map(row => row.name);
-    if (new Set(names).size === names.length &&
-        names.every(name => /^(test-support|addon|ctest|native-host|cpu-worker-spc(386|486))$/.test(name))) {
-        const lane = name => suites.find(row => row.name === name)?.elapsedMs ?? 0;
-        const support = lane('test-support'), addon = lane('addon');
-        const host = result.laneWorkMs - support - addon;
-        const chainMs = support + Math.max(addon, host);
-        result.model = { support, addon, host, chainMs, residualMs: elapsedMs - chainMs };
-    }
     return result;
 }
 

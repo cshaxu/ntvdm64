@@ -155,7 +155,7 @@ steps for observations or decisions that genuinely require a person.
 | Medium | Small plus every integration gate except the registry's `win9x` group. |
 | Large (default) | Medium plus the `win9x` group. |
 
-Apply the [integration test tiers](ARCHITECTURE.md#integration-test-tiers)
+Apply the [integration test tiers](ARCHITECTURE.md#test-foundation-and-tiers)
 by capability under test. Account separately for NTDOS and real NTVWM
 checks within L1. Only L1 validates live native carriers. L2 can involve a
 native peer for a WOW outcome. Keep both tiers independent of each other’s

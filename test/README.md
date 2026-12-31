@@ -180,6 +180,14 @@ host checks. A blocked task holds no slot. Independent work may overlap.
 See `dependencies.json` for producers and `timings.json` for actual leases.
 Shared Lib/KVM have no standalone integration suite. The MSVC archive
 link check is an A-layer build prerequisite. NTCON exercises the viewport.
+Full L0 first runs project infrastructure self-checks as foundation work.
+Use `tools\build-test-inputs.cmd L0` once for a full inventory. Then run
+`tools\test.cmd only-public L0`, `tools\test.cmd only-A L0` or substitute
+B, C1, C2, D, E, F or addon. These standalone selections run only their
+own component units. The public group uses the imported registrations.
+The A group contains lib-win32. The addon group is separate from C2.
+Use from-LAYER for downstream impact, never to claim exact selection.
+
 L0 orders owners from A through F and dispatches by dependency readiness.
 The full selection includes the shared Lib and KVM checks. Standalone
 execution reports the selection digest and counts through stdout.
@@ -235,7 +243,7 @@ For offline Win95 configuration give
 Integration preparation scripts live in `test/integration/setup`. Native observers,
 guest stimulus and runtime diagnostics live in `test/integration/observation`.
 The support runner discovers test/support/*.test.mjs and test/tools
-recursively. L0 runs the pure assertions. L1 basic-tools runs the real
+recursively. The foundation runs the pure self-checks. L1 basic-tools runs the real
 CLI workflows, physical tool contracts under test/tools/build and support
 fixtures marked // @tool-integration. Use that marker only when the test
 itself observes a real OS or tool boundary. Keep decision logic in L0.

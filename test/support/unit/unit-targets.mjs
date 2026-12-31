@@ -151,7 +151,6 @@ function compilerHash(cache) {
     const tools = ['CMAKE_C_COMPILER', 'CMAKE_RC_COMPILER', 'CMAKE_LINKER', 'CMAKE_MAKE_PROGRAM',
         'CMAKE_COMMAND', 'NTVDM_CCACHE_EXECUTABLE'].map(key => graphTool(cache, key, text));
     const bin = path.dirname(tools[0]);
-    const dlls = ['c1.dll', 'c2.dll', '1033/clui.dll', '1033/linkui.dll'].map(name => path.join(bin, name));
     const vc = path.resolve(bin, '../../..');
     const sdk = path.resolve(tools[1], '../../../..');
     const kit = path.basename(path.resolve(tools[1], '../..'));
@@ -160,7 +159,7 @@ function compilerHash(cache) {
         ...['libcmt', 'msvcrt', 'libvcruntime', 'vcruntime'].map(name => path.join(vc, 'lib/x86', name + '.lib')),
         ...['ucrt/x86/libucrt.lib', 'ucrt/x86/ucrt.lib', 'um/x86/kernel32.lib'].map(name => path.join(sdk, 'Lib', kit, name))
     ];
-    const key = JSON.stringify([...tools, ...dlls].map(toolIdentity));
+    const key = JSON.stringify(tools);
     if (!compilerHashes.has(key)) {
         const includes = [path.join(vc, 'include'),
             ...['ucrt', 'shared', 'um'].map(name => path.join(sdk, 'Include', kit, name))];
