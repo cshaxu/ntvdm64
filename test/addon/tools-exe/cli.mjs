@@ -51,5 +51,5 @@ export async function cliCases(tool, vectors, remaining, limit = 10000, files) {
         assert(elapsedMs < limit, 'Addon CLI deadline: ' + item.args.join(' '));
         item.result = { stdout: parts[offset], stderr: capture.stderr, exit: Number(parts[offset + 2]), elapsedMs };
     }
-    return hashFile(driver);
+    return capture.driverSha256 ?? hashFile(driver);
 }

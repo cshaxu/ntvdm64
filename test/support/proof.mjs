@@ -2,6 +2,8 @@ import { createHash } from 'node:crypto';
 import { parentPort, workerData, Worker } from 'node:worker_threads';
 import fs from 'node:fs';
 import path from 'node:path';
+import { toolIdentity } from '../../tools/build/tool-identity.mjs';
+export { toolIdentity };
 import { cmake, ctest } from './cmake.mjs';
 import { checkedPath } from './output-path.mjs';
 
@@ -13,16 +15,26 @@ const files = new Map();
 export const ninja = [process.cwd(), ...(process.env.PATH ?? process.env.Path).split(path.delimiter)]
     .map(dir => path.resolve(dir, 'ninja.exe')).find(file => fs.existsSync(file));
 
+// A view lives only for synchronous discovery and its corresponding key.
+// Callers take fresh views after executing any task.
+export function sourceInput(file, view) {
+    if (view.get(file)?.source === undefined) {
+        const bytes = fs.readFileSync(file);
+        view.set(file, {source:bytes.toString('utf8'), digest:digest(bytes)});
+    }
+    return view.get(file).source;
+}
+
 // Follow static ESM references without executing the test. Callers list
 // conditional imports, non-JS assets and launched programs separately.
 export function moduleInputs(...entries) {
     return moduleClosure(entries);
 }
 
-export function moduleClosure(entries, excluded) {
+export function moduleClosure(entries, excluded, view) {
     const files = new Set(entries.map(file => path.resolve(repo, file)));
     for (const file of files) {
-        const source = fs.readFileSync(file, 'utf8');
+        const source = view ? sourceInput(file, view) : fs.readFileSync(file, 'utf8');
         if (excluded) {
             // Follow literal conditional imports too. A computed dependency
             // cannot certify a hit. The caller knows branches it never runs.
@@ -54,7 +66,7 @@ export function treeDigest(root, names = fs.readdirSync(root, {recursive:true}).
     return hash.digest('hex');
 }
 
-export function fingerprint(roots, directories = []) {
+export function fingerprint(roots, directories = [], view) {
     const hash = createHash('sha256');
     function visit(file, contents, stat = fs.lstatSync(file)) {
         if (stat.isSymbolicLink()) throw Error('Linked input');
@@ -66,7 +78,11 @@ export function fingerprint(roots, directories = []) {
             for (const entry of entries) visit(path.join(file, entry.name), contents, entry);
         } else {
             if (!stat.isFile()) throw Error('Unsupported input');
-            hash.update(contents ? 'F' + digest(fs.readFileSync(file)) : 'F');
+            if (!contents) return hash.update('F');
+            const cached = view?.get(file);
+            const value = cached?.digest ?? digest(fs.readFileSync(file));
+            if (view && !cached) view.set(file, {digest:value});
+            hash.update('F' + value);
         }
     }
     for (const group of [roots, directories]) for (const root of group) {
@@ -98,7 +114,7 @@ export function backgroundFingerprint(roots, directories) {
 // intact result for these inputs. Do not key on the process's delivery slot.
 export function buildProofKey(domain, details, roots, tools = [cmake, ctest, ninja]) {
     if (!domain || !details || !roots.length) throw Error('Missing build proof inputs');
-    return inputProofKey(domain, details, [process.execPath, ...tools, import.meta.filename,
+    return inputProofKey(domain, [details, tools.map(toolIdentity)], [import.meta.filename, 'tools/build/tool-identity.mjs',
             'test.ini', 'tools/build/test-inputs.mjs', 'test/support/fixture-process.mjs',
             'test/support/unit/layers.mjs', ...roots]);
 }
@@ -110,8 +126,8 @@ export function invalidateProof(domain) {
     if (fs.existsSync(file)) fs.unlinkSync(file);
 }
 
-export function inputProofKey(domain, details, roots) {
-    const key = digest(JSON.stringify([domain, details, process.arch, process.versions.node, fingerprint(roots)]));
+export function inputProofKey(domain, details, roots, view) {
+    const key = digest(JSON.stringify([domain, details, process.execPath, process.arch, process.versions.node, fingerprint(roots, [], view)]));
     files.set(key, proofPath(domain));
     return key;
 }

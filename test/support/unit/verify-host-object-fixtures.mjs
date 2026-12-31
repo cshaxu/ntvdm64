@@ -8,7 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { hashBytes, hashFile, repo } from '../fixture-process.mjs';
-import { verifiedGuestArchiveMember } from '../guest-archive.mjs';
+import { archiveReader } from '../guest-archive.mjs';
 import { CoffObject } from '../ccpu-link-image.mjs';
 import { buildTestInputs, verifyCpuCompileProfile } from './unit-targets.mjs';
 import { unitCpuProfile, unitProductRoot } from '../build-targets.mjs';
@@ -51,8 +51,9 @@ function verifyClassifierMedia() {
         assert.deepEqual(loadProof(key), members, 'Rebuild classifier media inputs');
         return;
     }
+    const read = archiveReader();
     for (const member of members) {
-        const {bytes} = verifiedGuestArchiveMember(member);
+        const {bytes} = read(member);
         assert(bytes.length > 64);
         const ne = bytes.readUInt16LE(0) === 0x5a4d && bytes.readUInt32LE(60) <= bytes.length - 2 &&
             bytes.readUInt16LE(bytes.readUInt32LE(60)) === 0x454e;
@@ -1276,7 +1277,8 @@ export function prepareHost({plan, cwd}) {
 
     async function execute(schedule) {
         try {
-            const ninja = fs.readFileSync(path.join(repo, worker, 'build.ninja'));
+            const graph = path.resolve(repo, worker, 'build.ninja');
+            const ninja = fs.readFileSync(graph);
             // A linked worker can still use the process console instead of NTCON.
             const text = ninja.toString();
             const rules = text.split(/^build /m);
@@ -1289,7 +1291,7 @@ export function prepareHost({plan, cwd}) {
             timings.cpuInputs = {worker, flags: verifyCpuCompileProfile(text, unitCpuProfile()),
                 ninjaSha256: hashBytes(ninja)};
             // Share the completed build's inputs across both architectures for this job only.
-            const built = new Map(), env = {...process.env};
+            const built = new Map([[graph, timings.cpuInputs.ninjaSha256]]), env = {...process.env};
             const runnerInputs = hashes([runner], built);
             const shared = (name, item) => timings.shared?.some(row => row.suite === name && row.case === (item.name ?? item.image));
             const jobs = selections.flatMap(run => {

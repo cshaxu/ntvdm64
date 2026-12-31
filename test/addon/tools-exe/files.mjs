@@ -20,22 +20,24 @@ export function toolSession() {
     let active;
     async function close() {
         if (!active) return;
-        const {child, closed, file} = active;
+        const {child, closed, file, driverSha256} = active;
         active = null;
         const timer = setTimeout(() => child.kill(), 5000);
         try {
             child.stdin.end(word(0));
             assert.equal(await closed, 0, 'Addon unit driver failed: ' + file);
+            assert.equal(hashFile(file), driverSha256, 'Addon driver changed during session');
         } finally { clearTimeout(timer); }
     }
     async function run(tool, args, input, timeout) {
         const file = driverFor(tool);
         if (active?.file !== file) {
             await close();
+            const driverSha256 = hashFile(file);
             const child = spawn(file, ['--files'], {stdio:'pipe',
                 windowsHide: !process.env.NTVDM_SUITE_DESKTOP || process.env.NTVDM_UNIT_REPORT !== 'stdout'});
             const closed = new Promise(resolve => child.once('close', resolve));
-            const state = {file, child, closed, output:child.stdout[Symbol.asyncIterator](), stderr:''};
+            const state = {file, driverSha256, child, closed, output:child.stdout[Symbol.asyncIterator](), stderr:''};
             child.stderr.setEncoding('utf8').on('data', text => { state.stderr += text; });
             child.on('error', error => { state.stderr += error.message; });
             child.stdin.on('error', () => child.kill());
@@ -56,7 +58,7 @@ export function toolSession() {
             } while (!bytes.subarray(-delimiter.length).equals(delimiter));
             const stderr = active.stderr;
             active.stderr = '';
-            return {stdout:bytes.subarray(0, -delimiter.length), stderr};
+            return {stdout:bytes.subarray(0, -delimiter.length), stderr, driverSha256:active.driverSha256};
         } catch (error) {
             active = null;
             child.kill();
@@ -107,7 +109,7 @@ export function toolFiles(memory, session) {
         memory:true,
         async batch(tool, args, timeout) {
             const result = await session.run(tool, args, input(), timeout);
-            return {stdout:apply(result.stdout).toString(), stderr:result.stderr};
+            return {...result, stdout:apply(result.stdout).toString()};
         },
         freshEvidence: (_,args) => args[1],
         hashFile: name => createHash('sha256').update(read(name)).digest('hex').toUpperCase(),

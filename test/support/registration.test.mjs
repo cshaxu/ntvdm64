@@ -1,4 +1,4 @@
-import { moduleClosure, moduleInputs, treeDigest, fingerprint, inputProofKey, invalidateProof, loadProof, saveProof } from './proof.mjs';
+import { toolIdentity, moduleClosure, moduleInputs, treeDigest, fingerprint, inputProofKey, invalidateProof, loadProof, saveProof } from './proof.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
@@ -190,8 +190,19 @@ test('setup closes over guest imports and rechecks only the admitted runtime', t
     fs.writeFileSync(guest, "import {runConsole} from './console-receipt.mjs';");
     fs.writeFileSync(receipt, "export {runConsole} from './runner.mjs';");
     fs.writeFileSync(file('runner.mjs'), 'export const runConsole = 1;');
-    const key = () => fingerprint(moduleInputs(guest));
+    const key = () => {
+        const view = new Map();
+        return fingerprint(moduleClosure([guest], undefined, view), [], view);
+    };
     const before = key();
+    assert.equal(before, fingerprint(moduleInputs(guest)));
+    const reads = fs.readFileSync.mock;
+    const priorReads = reads.callCount();
+    assert.equal(key(), before);
+    assert.equal(reads.callCount() - priorReads, 3);
+    assert.equal(toolIdentity(guest)[0], guest);
+    assert.throws(() => toolIdentity(root), /Invalid tool path/);
+    assert.equal(reads.callCount() - priorReads, 3);
     fs.writeFileSync(file('modes.mjs'), 'unused at install');
     assert.equal(key(), before);
     fs.writeFileSync(file('runner.mjs'), 'export const runConsole = 2;');

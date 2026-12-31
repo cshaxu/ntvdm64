@@ -80,7 +80,7 @@ function verifyBytes(member, row, bytes) {
     return { bytes, sha256 };
 }
 
-function archiveReader(verified) {
+export function archiveReader(verified) {
     const declared = guestMedia;
     assert.equal(hashFile(guestArchive), declared.archive_sha256.toUpperCase(), 'Guest archive hash mismatch');
     const rows = [...declared.files, ...declared.archive_only, ...declared.test_files];

@@ -1,6 +1,4 @@
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import path from 'node:path';
 
 function worker(image, required, cases, extra = {}) {
     return {
@@ -59,8 +57,7 @@ const pic = [/_ica_intack\s+.*original-softpc-system:ica\.obj\s*$/m, /_ica_outb\
 const picEvidence = {
     timeout: 10000, evidence: true, frozenInputs: ['src/mvdm-host/softpc.new/base/system/ica.c'],
     generatedInputs: ['build.ninja'],
-    audit(cache) {
-        const graph = fs.readFileSync(path.join(cache, 'build.ninja'), 'utf8');
+    graphAudit(graph) {
         assert.match(graph, /\/DNTVDM\b/);
         assert.match(graph, /\/DCPU_40_STYLE\b/);
         assert.doesNotMatch(graph, /\/DCPU_30_STYLE\b/);

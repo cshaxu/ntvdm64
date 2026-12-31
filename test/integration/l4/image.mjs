@@ -1,4 +1,4 @@
-import { moduleClosure, treeDigest as diskHash } from '../../support/proof.mjs';
+import { moduleClosure, toolIdentity, treeDigest as diskHash } from '../../support/proof.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -11,32 +11,32 @@ import { testMedia } from '../../support/test-media.mjs';
 const digest = data=>hashBytes(Buffer.from(JSON.stringify(data)));
 
 const local = file=>path.resolve(import.meta.dirname,file);
-// The process image is pinned for the lifetime of this verifier.
-let nodeImage;
+
+// Only the initial registration shares a view across versions.
+function readInput(view,file,hash=hashFile) {
+    if (!view.has(file)) view.set(file,{digest:hash(file)});
+    return view.get(file).digest.toUpperCase();
+}
 
 // Only complete closures may publish proofs. An unresolved dependency
 // forces real execution, without bypassing installed-disk checks.
-function moduleKey(entries, sources, details, read=hashFile, excluded=[]) {
+function moduleKey(entries, sources, details, {excluded=[], view=new Map(), tools=[]}={}) {
     try {
-        for (const file of moduleClosure(entries.map(local),excluded)) sources.add(file);
+        for (const file of moduleClosure(entries.map(local),excluded,view)) sources.add(file);
         sources.add(local('register.mjs'));
-        nodeImage ??= hashFile(process.execPath);
-        return digest([process.version,process.arch,nodeImage,...details,...Array.from(sources,f=>[f,read(f)])]);
+        const identities=[process.execPath,...tools].map(toolIdentity);
+        return digest([process.version,process.arch,identities,...details,
+            ...Array.from(sources,f=>[f,readInput(view,f)])]);
     } catch(error) {
         console.warn('Unresolved L4 proof inputs',error.message);
     }
 }
 
-function fingerprint({release,sourceRuntime,observer},v,runtime,inputs=new Map()) {
-    // Only immutable inputs share the initial batch snapshot. Recheck each real install independently.
-    function readInput(file, hash=hashFile) {
-        if (!inputs.has(file)) inputs.set(file,hash(file));
-        return inputs.get(file);
-    }
+function fingerprint({release,sourceRuntime,observer},v,runtime,view=new Map()) {
     const sources=new Set([win3Archive(v),win3Archive('32'),observer]);
     const add=(base,...leaves)=>leaves.forEach(leaf=>sources.add(path.resolve(base,leaf)));
     if (v === '31') add(repo,'assets/setups/MIDIMAP.CFG');
-    const kernel = ['IO.SYS','MSDOS.SYS','COMMAND.COM'].map(file=>readInput(path.join(testMedia('msdos622'),file)));
+    const kernel = ['IO.SYS','MSDOS.SYS','COMMAND.COM'].map(file=>readInput(view,path.join(testMedia('msdos622'),file)));
     add(repo,'tools/build/guest-media.json');
     add(repo,'assets/test/dos/END.COM','tools/win3x-setup/APPLY.CMD','tools/win3x-setup/UNAPPLY.CMD');
     add(repo,'assets/test/host/console-live-snapshot.exe');
@@ -45,11 +45,12 @@ function fingerprint({release,sourceRuntime,observer},v,runtime,inputs=new Map()
     add(release,...drivers,'VDMBOOT.COM','VDMFAT.DLL');
     // APPLY resolves its tools beside the repository, irrespective of the boot candidate.
     add(path.join(repo,'assets/release'),...drivers,'HASH.EXE','INI.EXE','SZDD.EXE');
-    add(path.join(process.env.SystemRoot,'System32'),'xcopy.exe','fc.exe','expand.exe','WindowsPowerShell/v1.0/powershell.exe');
-    sources.add(process.env.ComSpec);
-    const product=readInput(sourceRuntime,root=>diskHash(root,runtime));
+    const tools=['xcopy.exe','fc.exe','expand.exe','WindowsPowerShell/v1.0/powershell.exe']
+        .map(file=>path.join(process.env.SystemRoot,'System32',file));
+    tools.push(process.env.ComSpec);
+    const product=readInput(view,sourceRuntime,root=>diskHash(root,runtime));
     // The guest imports modes only with --installed, never during SETUP.
-    return moduleKey(['image.mjs','guest.mjs'],sources,[product,kernel],readInput,[local('modes.mjs')]);
+    return moduleKey(['image.mjs','guest.mjs'],sources,[product,kernel],{excluded:[local('modes.mjs')],view,tools});
 }
 
 // The suite already owns the root. Publish only a complete and verified installation.

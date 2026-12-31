@@ -3,7 +3,7 @@ import { gateProgress } from '../../support/gate-budget.mjs';
 import path from 'node:path';
 import fs from 'node:fs';
 import os from 'node:os';
-import { moduleClosure, inputProofKey, loadProof, invalidateProof, saveProof } from '../../support/proof.mjs';
+import { moduleClosure, toolIdentity, inputProofKey, loadProof, invalidateProof, saveProof } from '../../support/proof.mjs';
 
 // Only the synthetic RUN16 fixture is reusable. The primary lease extracts
 // fresh media and supplies the exact sample before it patches the real kit.
@@ -14,15 +14,17 @@ function scriptKey(domain, v, work, sample, nodeExe) {
         /^(ComSpec|SystemRoot|WinDir|Path|PathExt|TEMP|TMP|TMPDIR|RUN16|COPYCMD|NoDefaultCurrentDirectoryInExePath|NODE_.*)$/i.test(k)
     ).map(k => [k, env[k]]));
     const {type,bsize} = fs.statfsSync(work);
+    const view = new Map();
+    const tools = [nodeExe, env.ComSpec, path.join(system,'fc.exe'), path.join(system,'where.exe')];
     return inputProofKey(domain, [v,work,process.cwd(),os.version(),os.release(),os.userInfo().username,
-        fs.statSync(work).dev,type,bsize,environment], [
+        fs.statSync(work).dev,type,bsize,environment,tools.map(toolIdentity)], [
         ...moduleClosure([import.meta.filename, path.join(import.meta.dirname,'setup-contracts.mjs'),
-            path.join(import.meta.dirname,'media.mjs')], []),
-        'test.ini', 'tools/audit/Invoke-ProductVerification.mjs', nodeExe, env.ComSpec, path.join(system,'fc.exe'), path.join(system,'where.exe'),
+            path.join(import.meta.dirname,'media.mjs')], [], view),
+        'test.ini', 'tools/audit/Invoke-ProductVerification.mjs',
         'tools/win'+v+'-setup', 'tools/common/ph16hlpr.cmd','assets/setups/ewin'+v+'.zip',
         ...['MOUSE.DRV','PEHOOK16.EXE','PIF.EXE','HASH.EXE','INI.EXE','SETVER.EXE'].map(f=>'assets/release/'+f),
         ...sample
-    ]);
+    ], view);
 }
 
 export function register({ setupGate: gate, join, node, nodeExe, markCold, integration, sourceArgs, report }) {

@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import { hashBytes, prepareBuildEnvironments, repo, writeJson } from '../fixture-process.mjs';
 import { checkedPath } from '../output-path.mjs';
-import { backgroundFingerprint, fingerprint } from '../proof.mjs';
+import { backgroundFingerprint, fingerprint, toolIdentity, sourceInput } from '../proof.mjs';
 
 import { buildUnitTargets, mergeFixtureProducers, unitProductRoot } from '../build-targets.mjs';
 
@@ -19,7 +19,7 @@ export function graphTool(cache, name, text = fs.readFileSync(path.join(cache, '
 
 // Rejected objects have no depfiles. Their successful twins compile the same
 // source and include tree, with only the failing ABI declaration switched off.
-function rejectionInputs(cache, targets) {
+function rejectionInputs(cache, targets, view) {
     const files = new Set(['build.ninja', 'CMakeFiles/rules.ninja', 'CMakeCache.txt'].map(file => path.join(cache, file)));
     const units = new Set();
     for (const target of targets) {
@@ -40,7 +40,7 @@ function rejectionInputs(cache, targets) {
         }
     }
     const objects = [];
-    const graph = fs.readFileSync(path.join(cache, 'build.ninja'), 'utf8');
+    const graph = sourceInput(path.join(cache, 'build.ninja'), view);
     for (const [, object, unit, source] of graph.matchAll(/^build (.+?\.obj): C_COMPILER__(.+?)_unscanned_\S+ (.+?\.c)(?: |$)/gm)) {
         const pch = object.endsWith('cmake_pch.c.obj') && units.has(unit.replace('_negative_obj', '_obj'));
         if (!pch && !units.has(unit)) continue;
@@ -49,7 +49,7 @@ function rejectionInputs(cache, targets) {
         files.add(input);
         if (!pch) {
             const manifest = path.join(cache, unit + '.includes.json');
-            const {Data} = JSON.parse(fs.readFileSync(manifest, 'utf8').replace(/^\uFEFF/, ''));
+            const {Data} = JSON.parse(sourceInput(manifest, view).replace(/^\uFEFF/, ''));
             assert.equal(path.resolve(Data.Source).toLowerCase(), path.resolve(cache, input).toLowerCase(), manifest);
             assert(Array.isArray(Data.Includes) && Data.Includes.length, manifest);
             files.add(manifest);
@@ -75,16 +75,16 @@ function compilerHash(cache) {
     const text = fs.readFileSync(path.join(cache, 'CMakeCache.txt'), 'utf8');
     const tools = ['CMAKE_C_COMPILER', 'CMAKE_RC_COMPILER', 'CMAKE_LINKER', 'CMAKE_MAKE_PROGRAM',
         'CMAKE_COMMAND', 'NTVDM_CCACHE_EXECUTABLE'].map(key => graphTool(cache, key, text));
-    const key = JSON.stringify(tools);
+    const bin = path.dirname(tools[0]);
+    const dlls = ['c1.dll', 'c2.dll', '1033/clui.dll', '1033/linkui.dll'].map(name => path.join(bin, name));
+    const key = JSON.stringify([...tools, ...dlls].map(toolIdentity));
     if (!compilerHashes.has(key)) {
-        const bin = path.dirname(tools[0]);
         const vc = path.resolve(bin, '../../..');
         const sdk = path.resolve(tools[1], '../../../..');
         const kit = path.basename(path.resolve(tools[1], '../..'));
         const includes = [path.join(vc, 'include'),
             ...['ucrt', 'shared', 'um'].map(name => path.join(sdk, 'Include', kit, name))];
-        const roots = [...tools,
-            ...['c1.dll', 'c2.dll', '1033/clui.dll', '1033/linkui.dll'].map(name => path.join(bin, name)),
+        const roots = [
             ...['libcmt', 'msvcrt', 'libvcruntime', 'vcruntime'].map(name => path.join(vc, 'lib/x86', name + '.lib')),
             ...['ucrt/x86/libucrt.lib', 'ucrt/x86/ucrt.lib', 'um/x86/kernel32.lib'].map(name => path.join(sdk, 'Lib', kit, name)),
             'tools/build', 'test/support/build-targets.mjs', 'test/support/proof.mjs', import.meta.filename,
@@ -92,14 +92,15 @@ function compilerHash(cache) {
             'test/mvdm-host/dpmi32/verify_modesw_guards.mjs'];
         compilerHashes.set(key, buildTestInputs ? fingerprint(roots, includes) : backgroundFingerprint(roots, includes));
     }
-    return compilerHashes.get(key);
+    return [key, compilerHashes.get(key)];
 }
 
 export async function rejectionProof(cache, checks, build) {
     const file = checkedPath(path.join(cache, 'negative-targets.json'), {cache: true});
     const env = ['CL', '_CL_', 'LINK', '_LINK_', 'INCLUDE', 'LIB', 'LIBPATH', 'NTVDM_VSDEVCMD', 'VSLANG']
         .map(key => [key, process.env[key]]);
-    const compiler = await compilerHash(cache);
+    const [tools, inputs] = compilerHash(cache);
+    const compiler = [tools, await inputs];
     const signature = (data, digest = fingerprint(data.files)) => hashBytes(JSON.stringify([data.checks, env, compiler, digest]));
     if (!build) {
         const data = JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -125,8 +126,9 @@ export async function rejectionProof(cache, checks, build) {
                 if (previous.hash === signature(previous)) return writeJson(file, previous);
             } catch (error) { if (error.code !== 'ENOENT') throw error; }
         }
-        const data = {files: rejectionInputs(cache, checks.map(check => check.input)), checks};
-        writeJson(file, {...data, hash: signature(data)});
+        const view = new Map();
+        const data = {files: rejectionInputs(cache, checks.map(check => check.input), view), checks};
+        writeJson(file, {...data, hash: signature(data, fingerprint(data.files, [], view))});
     };
 }
 

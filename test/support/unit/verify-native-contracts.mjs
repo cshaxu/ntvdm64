@@ -838,9 +838,13 @@ const snapshot = files => Object.fromEntries(files.map(file => [file, hashFile(f
 function verifyWowQueryBindings(cache, out, witness, arch, evidence) {
     const objects = fs.readFileSync(path.join(cache, 'native-query-objects.txt'), 'utf8').split(/\r?\n/).filter(Boolean);
     assert(objects.length && objects.every(file => fs.statSync(file).isFile()), 'Selected WOW object references missing');
-    const inputs = snapshot(objects);
+    const inputs = {};
+    const symbols = objects.flatMap(file => {
+        const object = new CoffObject(file);
+        inputs[file] = hashBytes(object.bytes);
+        return [...object.symbols.values()];
+    });
     evidence.query = {inputs};
-    const symbols = objects.flatMap(file => [...new CoffObject(file).symbols.values()]);
     for (const name of ['GetClientRect', 'GetWindowRect', 'GetClassNameA', 'GetPropA', 'SetPropA', 'RemovePropA',
         'ExcludeUpdateRgn', 'InvalidateRgn', 'ValidateRgn']) {
         const forbidden = new RegExp('wow_native_' + name, 'i');
@@ -861,7 +865,11 @@ function generatedInputs(cache, profile) {
         const file = path.join(cache, name);
         files.push(file, fs.realpathSync(fs.readFileSync(file, 'utf8').trim()));
     }
-    return snapshot(files);
+    if (!profile.graphAudit) return snapshot(files);
+    const graph = path.join(cache, 'build.ninja');
+    const bytes = fs.readFileSync(graph);
+    profile.graphAudit(bytes.toString());
+    return {...snapshot(files.filter(file => file !== graph)), [graph]: hashBytes(bytes)};
 }
 
 async function verifyRejections(name, arch, graph, cache, out, rejected, timings) {
@@ -1042,8 +1050,10 @@ async function runProfile(name, {profile, frozen, executions}, destination, timi
         if (loaded) await loadModules(batch, cache, arch, cwd, timings);
         const context = {name, profile, timings, cache, out, arch, dual, shared, logical, batch, frozenGenerated, report, cwd};
         for (const item of executions) await runCase(item, context);
-        // Subsequent module receipts only consume captured streams.
-        if (batch && !loaded && !profile.matrix && !profile.cases.some(item => item.separateProcess)) continue;
+        // After the one DLL run, matrix profiles only consume captured streams.
+        // Recheck their accumulated images together at the last matrix receipt.
+        const lastMatrix = batch && profile.matrix && --batch.matrices === 0;
+        if (batch && !loaded && !lastMatrix && !profile.cases.some(item => item.separateProcess)) continue;
         for (const [file, hash] of Object.entries(frozenGenerated)) {
             assert.equal(hashFile(file), hash, 'Fixture input changed: ' + file);
         }
@@ -1131,8 +1141,13 @@ export function prepareNative({ OutputRoot: output, plan, cwd, platform = false 
             // A private desktop or process-lifetime assertion needs a separate process.
             const items = executions.filter(item => !item.separateProcess);
             for (const arch of profile.architectures) {
-                if (!batch.has(arch)) batch.set(arch, {items: [], generatedInputs: new Set(), generatedPaths: new Set()});
+                if (!batch.has(arch)) batch.set(arch, {items: [], matrices: 0, generatedInputs: new Set(), generatedPaths: new Set()});
                 const group = batch.get(arch);
+                if (profile.matrix) ++group.matrices;
+                if (profile.graphAudit) {
+                    assert(!group.graphAudit || group.graphAudit === profile.graphAudit);
+                    group.graphAudit = profile.graphAudit;
+                }
                 for (const field of ['generatedInputs','generatedPaths'])
                     profile[field]?.forEach(file => group[field].add(file));
                 group.items.push(...items.map(item => ({...item, profile:name, timeout:item.timeout ?? profile.timeout ?? 30000})));
@@ -1183,6 +1198,10 @@ export function prepareNative({ OutputRoot: output, plan, cwd, platform = false 
 
     async function verifyBuild() {
         assert(buildTestInputs);
+        for (const batch of batches.values()) for (const [arch, group] of batch) {
+            if (group.graphAudit)
+                group.graphAudit(fs.readFileSync(path.join(repo, unitProductRoot(arch), 'worker/build.ninja'), 'utf8'));
+        }
         for (const [name, spec] of runs) {
             if (!spec.profile.audit) continue;
             const destination = path.join(output, name);
