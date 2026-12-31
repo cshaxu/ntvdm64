@@ -96,7 +96,6 @@ export async function documents({stage, bin, observer, out, tool, profile, share
     const env = { ...process.env, MVDM_WOW_WINDOW_TRACE_PATH: trace,
         PATH: bin + ';' + path.join(process.env.SystemRoot, 'System32') };
     delete env.MVDM_OBSERVER_PRIVATE_DESKTOP;
-    const assembly = ['DIRP', 'GDIPROBE', 'DCPROBE', 'PDCANCEL', 'PDGPROBE'];
     const app = name => path.join(testMedia('WIN31'), name + '.EXE');
     programGroups(stage, profile);
     const launcher = path.join(bin, 'run16.exe');
@@ -107,6 +106,24 @@ export async function documents({stage, bin, observer, out, tool, profile, share
         const launch = await runOwned(launcher, args, options);
         assert.equal(launch.exit, 0, stem + ' ' + launch.stderr);
         console.log(stem, 'ms', Math.round(performance.now() - begin));
+    }
+    async function devices(worker) {
+        // One foreground task at a time on the registrar's worker.
+        await sharedIdle({cwd: stage, bin, env, session: {worker}}, async () => {
+            await probe('DIRP');
+            checkDirectories(file, path.dirname(bin));
+            await probe('GDIPROBE');
+            await probe('DCPROBE');
+            checkGraphics(file);
+            await probe('PDCANCEL');
+            await probe('PDGPROBE');
+            checkPrinting(file);
+        });
+    }
+    async function dialog(worker) {
+        const offset = fs.statSync(trace).size;
+        await probe('DLGPROBE');
+        checkDialog(file, fs.readFileSync(trace).subarray(offset).toString(), worker);
     }
     await withMineObserver(observer, stage, bin,
         { env, inheritedDesktop: true, target: app('CALC'), timeout: 180000 }, async ({ worker, desktop, launcherExited }) => {
@@ -138,20 +155,10 @@ export async function documents({stage, bin, observer, out, tool, profile, share
         }
         await menu('calc', true);
         await application('PROGMAN');
-        // The directory, DC and printer probes share the registrar's
-        // observation interval. Run one at a time on the same worker.
-        await sharedIdle({cwd: stage, bin, env, session: {worker}}, async () => {
-            for (const stem of assembly) await probe(stem);
-        });
-        const offset = fs.statSync(trace).size;
-        await probe('DLGPROBE');
-        const dialogTrace = fs.readFileSync(trace).subarray(offset).toString();
+        await devices(worker);
+        await dialog(worker);
         await application('NOTEPAD');
         await menu('calc-arithmetic');
         await launcherExited();
-        checkDirectories(file, path.dirname(bin));
-        checkGraphics(file);
-        checkPrinting(file);
-        checkDialog(file, dialogTrace, worker);
     });
 }

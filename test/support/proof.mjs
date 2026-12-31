@@ -16,9 +16,23 @@ export const ninja = [process.cwd(), ...(process.env.PATH ?? process.env.Path).s
 // Follow static ESM references without executing the test. Callers list
 // conditional imports, non-JS assets and launched programs separately.
 export function moduleInputs(...entries) {
+    return moduleClosure(entries);
+}
+
+export function moduleClosure(entries, excluded) {
     const files = new Set(entries.map(file => path.resolve(repo, file)));
     for (const file of files) {
         const source = fs.readFileSync(file, 'utf8');
+        if (excluded) {
+            // Follow literal conditional imports too. A computed dependency
+            // cannot certify a hit. The caller knows branches it never runs.
+            for (const [token, name] of source.matchAll(/\b(?:import|require)\s*\(\s*(?:['"]([^'"]+)['"]\s*\))?/g)) {
+                if (name?.startsWith('node:')) continue;
+                if (!name?.startsWith('.')) throw Error('Unresolved dependency in ' + file + ': ' + token);
+                const target = path.resolve(path.dirname(file), name);
+                if (!excluded.includes(target)) files.add(target);
+            }
+        }
         for (const [, name] of source.matchAll(/(?:\bfrom\s*|\bimport\s*)['"](\.[^'"]+)['"]/g))
             files.add(path.resolve(path.dirname(file), name));
     }

@@ -1,4 +1,4 @@
-// @tool-integration
+// @tool-integration isolated: independent publication and rollback transactions
 import test from 'node:test';
 import { malformedManifests } from '../../support/manifest-vectors.mjs';
 import { cmake } from '../../support/cmake.mjs';

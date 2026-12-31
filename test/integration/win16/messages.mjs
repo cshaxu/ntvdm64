@@ -122,7 +122,7 @@ async function exchange(run, bin, label, peer) {
     const { pid, tx, rx, thread, extra } = report(external ? 32 : 0);
     if (cross) return workerPair(result.log, bin, s, r, pid, extra[0], tx, rx);
     assert(s.id !== r.id && s.peer === r.id);
-    const records = trace();
+    const records = trace.read();
     for (const client of [s, r]) checkRetirement(records, client.id, pid);
     if (external) {
         const second = report(64);

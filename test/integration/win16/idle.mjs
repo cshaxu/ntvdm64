@@ -3,7 +3,7 @@ import { guestPayload } from '../../support/guest-payload.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { setTimeout as delay } from 'node:timers/promises';
+import { awaitReceipt } from './receipts.mjs';
 import { runOwned } from '../../support/fixture-process.mjs';
 
 const names = ['IDLPROBE', 'IDLPEER'];
@@ -56,11 +56,7 @@ export async function sharedIdle({cwd, bin, env, session}, foreground) {
     }
     try {
         const a = launch(names[0]);
-        const deadline = performance.now() + 10000;
-        while (!(fs.statSync(file('IDLPROBE.BIN'), {throwIfNoEntry:false})?.size >= 22)) {
-            assert(!a.done && performance.now() < deadline, 'Missing live idle registrar');
-            await delay(10);
-        }
+        await awaitReceipt(file('IDLPROBE.BIN'), 22, 10000, a.end);
         assert.equal(await launch(names[1]).end, 0);
         assert(!a.done, 'Registrar exited before its peer');
         // Snapshot the retired peer before its 16-bit handle can be reused.

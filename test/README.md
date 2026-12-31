@@ -243,7 +243,8 @@ the seven eligible infrastructure checks. Newly discovered contracts run
 by default. Every batch validates its own runtime and runs real tool CLI,
 DOS and native sessions. Build tool inputs before running the selected tiers.
 Within L1 each active tool process takes one slot in the isolated suite job.
-Contracts without global state changes may share a sequential child.
+Only short process-neutral contracts marked `// @tool-integration shared` may share a sequential child.
+Give deadline and transaction tests their own lease so they can overlap other ready work.
 Count each file separately and isolate process-sensitive checks. The marker classifies the input only. The two DOS shells reserve two slots together to prove
 overlap and release the first slot as soon as either shell finishes.
 

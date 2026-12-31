@@ -5,7 +5,7 @@ import { win16Image } from './images.mjs';
 import { guestPayload } from '../../support/guest-payload.mjs';
 import { setTimeout as delay } from 'node:timers/promises';
 import { hashFile, repo, runOwned } from '../../support/fixture-process.mjs';
-import { checkRetirement, words } from './receipts.mjs';
+import { awaitReceipt, checkRetirement, words } from './receipts.mjs';
 import { findWorkers } from '../observation/runtime-package.mjs';
 
 const copy = (file, target) => fs.copyFileSync(file, target, fs.constants.COPYFILE_EXCL);
@@ -132,28 +132,19 @@ export async function media(context) {
 
 // One cooperative WOW VM. The timer task pumps USER messages while the
 // foreground applications exercise the same worker, one at a time.
-export async function withTimer(context, foreground) {
-    const {stage, run} = context;
+export function startTimer({stage, run}) {
     const report = path.join(stage, 'tests', 'clock', 'MMTPROB.BIN');
-    let ended = false;
-    const timer = clock(run, 'clock', 'NO-TIMER').then(({trace}) => trace());
-    timer.then(() => { ended = true; }, () => { ended = true; });
-    try {
-        while (!ended && !fs.existsSync(report)) await delay(10);
-        if (ended) {
-            await timer;
-            assert.fail('Timer exited before control session');
-        }
-        const worker = await foreground();
-        // A later application may reuse a retired 16-bit task handle.
-        const records = await timer;
+    // run creates the work directory synchronously before launching MMTPROB.
+    // Snapshot at exit, before any later application reuses its task handle.
+    const done = clock(run, 'clock', 'NO-TIMER').then(({trace}) => trace.read());
+    const ready = awaitReceipt(report, 0, 55000, done);
+    function verify(records, worker) {
         const receipt = fs.readFileSync(report);
         assert.equal(receipt.length, 290);
         assert.deepEqual(receipt.subarray(276, 288), Buffer.alloc(12), 'Callback before timer start');
         checkTimer(receipt.subarray(0, 276));
         assert(worker);
         checkRetirement(records, receipt.readUInt16LE(288), worker);
-    } finally {
-        await Promise.allSettled([timer]);
     }
+    return { ready, done, verify };
 }

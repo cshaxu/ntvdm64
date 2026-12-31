@@ -1,4 +1,4 @@
-import { moduleInputs, treeDigest, fingerprint, inputProofKey, invalidateProof, loadProof, saveProof } from './proof.mjs';
+import { moduleClosure, moduleInputs, treeDigest, fingerprint, inputProofKey, invalidateProof, loadProof, saveProof } from './proof.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
@@ -196,6 +196,20 @@ test('setup closes over guest imports and rechecks only the admitted runtime', t
     assert.equal(key(), before);
     fs.writeFileSync(file('runner.mjs'), 'export const runConsole = 2;');
     assert.notEqual(key(), before);
+    const transfer=file('relocate.mjs'), policy=file('TempPolicy.mjs');
+    fs.writeFileSync(transfer, "import './output-path.mjs';");
+    fs.writeFileSync(file('output-path.mjs'), "export * from './TempPolicy.mjs';");
+    fs.writeFileSync(policy, 'export const limit = 1;');
+    const migration=()=>fingerprint(moduleClosure([transfer],[]));
+    const prior=migration(), setup=key();
+    fs.writeFileSync(policy, 'export const limit = 2;');
+    assert.notEqual(migration(),prior);
+    assert.equal(key(),setup);
+    fs.writeFileSync(transfer, "await import('./modes.mjs');");
+    assert.deepEqual(moduleClosure([transfer],[file('modes.mjs')]),[transfer]);
+    assert.deepEqual(moduleClosure([transfer],[]),[transfer,file('modes.mjs')]);
+    fs.writeFileSync(transfer, "await import(variable);");
+    assert.throws(migration,/Unresolved dependency/);
     fs.unlinkSync(receipt);
     assert.throws(key, {code:'ENOENT'});
 

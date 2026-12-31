@@ -89,51 +89,11 @@ async function runUnitCheckpoint(OutputRoot, reserve, write, limit, persist) {
         preparationMs += Math.round(performance.now() - begin);
     }
 
-    async function runLane(lane, onMessage, plan) {
-        const status = lane.receipt;
-        const root = path.join(out, lane.name);
-        const executable = process.execPath;
-        const args = [path.join(repo, lane.script), ...lane.args, '--output-root', root];
-        if (lane === ctest) args.push('--jobs', String(lane.slots));
-        if (lane.primary && !Object.keys(plan).length) {
-            Object.assign(status, {status:'passed', runs:0, reason:'No profile-dependent images in this layer'});
-            return;
-        }
-        status.slots = lane.slots ?? 1;
-        status.startMs = Math.round(performance.now() - start);
-        status.status = 'running';
-        let pid;
-        const capture = {};
-        try {
-            const processResult = await runOwned(executable, args, {
-                capture, timeout: 600000,
-                env: {...process.env, CMAKE_BUILD_PARALLEL_LEVEL: String(status.slots),
-                    NTVDM_TEST_MEDIA: ['native-host','addon'].includes(lane.name) ? process.env.NTVDM_TEST_MEDIA : undefined,
-                    NTVDM_UNIT_REPORT: 'stdout', NTVDM_CPU_PLAN: lane.primary ? JSON.stringify(plan) : undefined,
-                    NTVDM_UNIT_CPU_PROFILE: lane.cpuProfile ?? cpuProfile},
-                onMessage, onSpawn: id => { pid = id; }
-            });
-            if (processResult.exit !== 0) {
-                process.stderr.write(capture.stdout + capture.stderr);
-                assert.fail('Unit checkpoint lane failed: ' + lane.name + ' exit=' + processResult.exit);
-            }
-            accept(lane, plan, JSON.parse(capture.stdout.trimEnd().split('\n').at(-1)),
-                {ctest, host, cpuProfile, otherCpu, cases, shared, outsideSelection, log});
-        } catch (error) {
-            status.status = 'failed';
-            status.error = error.message;
-            retain(root + '.failure.json', { pid, executable, args, cwd: repo, plan, ...capture });
-            throw error;
-        } finally {
-            status.elapsedMs = Math.round(performance.now() - start) - status.startMs;
-            const {name, ...detail} = status;
-            log(JSON.stringify({lane:name, ...detail}));
-        }
-    }
     const receipt = path.join(out, 'checkpoint.json');
     let checkpoint;
     try {
-        await dispatch({reserve, runLane, lanes, host, replay, ctest, matrix, out, start, log, cpuProfile, inventory});
+        await dispatch({reserve, lanes, host, replay, ctest, matrix, out, start, log, cpuProfile,
+            inventory, retain, otherCpu, cases, shared, outsideSelection});
         checkpoint = report();
         const result = summarize(checkpoint, before, log);
         checkpoint.passed = true;
@@ -298,13 +258,55 @@ function accept(lane, plan, report, {ctest, host, cpuProfile, otherCpu, cases, s
     status.status = 'passed';
 }
 
-async function dispatch({reserve, runLane, lanes, host, replay, ctest, matrix, out, start, log, cpuProfile, inventory}) {
+async function runLane(context, lane, onMessage, plan) {
+    const {out, start, log, ctest, cpuProfile, retain} = context;
+    const status = lane.receipt;
+    const root = path.join(out, lane.name);
+    const executable = process.execPath;
+    const args = [path.join(repo, lane.script), ...lane.args, '--output-root', root];
+    if (lane === ctest) args.push('--jobs', String(lane.slots));
+    if (lane.primary && !Object.keys(plan).length) {
+        Object.assign(status, {status:'passed', runs:0, reason:'No profile-dependent images in this layer'});
+        return;
+    }
+    status.slots = lane.slots ?? 1;
+    status.startMs = Math.round(performance.now() - start);
+    status.status = 'running';
+    let pid;
+    const capture = {};
+    try {
+        const processResult = await runOwned(executable, args, {
+            capture, timeout: 600000,
+            env: {...process.env, CMAKE_BUILD_PARALLEL_LEVEL: String(status.slots),
+                NTVDM_TEST_MEDIA: ['native-host','addon'].includes(lane.name) ? process.env.NTVDM_TEST_MEDIA : undefined,
+                NTVDM_UNIT_REPORT: 'stdout', NTVDM_CPU_PLAN: lane.primary ? JSON.stringify(plan) : undefined,
+                NTVDM_UNIT_CPU_PROFILE: lane.cpuProfile ?? cpuProfile},
+            onMessage, onSpawn: id => { pid = id; }
+        });
+        if (processResult.exit !== 0) {
+            process.stderr.write(capture.stdout + capture.stderr);
+            assert.fail('Unit checkpoint lane failed: ' + lane.name + ' exit=' + processResult.exit);
+        }
+        accept(lane, plan, JSON.parse(capture.stdout.trimEnd().split('\n').at(-1)), context);
+    } catch (error) {
+        status.status = 'failed';
+        status.error = error.message;
+        retain(root + '.failure.json', { pid, executable, args, cwd: repo, plan, ...capture });
+        throw error;
+    } finally {
+        status.elapsedMs = Math.round(performance.now() - start) - status.startMs;
+        const {name, ...detail} = status;
+        log(JSON.stringify({lane:name, ...detail}));
+    }
+}
+async function dispatch(context) {
+    const {reserve, lanes, host, replay, ctest, matrix, out, start, log, cpuProfile, inventory} = context;
     const jobs = [];
     function add(id, dependsOn, run) {
         jobs.push({ id, tier: 'L0', dependsOn, run });
     }
     const schedule = (lane, ...args) => reserve(lane.name, lane.slots ?? 1,
-        () => runLane(lane, ...args), lane.priority ?? 0);
+        () => runLane(context, lane, ...args), lane.priority ?? 0);
     // Only the final coverage verdict consumes the checkout inventory.
     // Prefer jobs that unlock more graph nodes when both fit.
     add('unit-owners', [], () => reserve('unit-owners', 1, inventory, Number.MAX_SAFE_INTEGER));

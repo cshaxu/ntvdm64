@@ -70,21 +70,21 @@ async function setup(label, install, expected = 0) {
         ' if /i not "%~nx1"=="SETVER.EXE" exit /b 94',
         ' if /i not "%~3"=="' + kernel + '.BIN" exit /b 95',
         ' if not "%~4"=="' + (Version === '101' ? '3.30' : '3.20') + '" exit /b 96',
-        ' echo SETVER-CONFIGURED>' + quote(path.join(install, 'setver-command.txt')),
+        ' echo SETVER-CONFIGURED',
         ' exit /b 0',
         ')',
         ...(label === 'setup' ? ['copy /b "%~1" ' + quote(setupPif) + ' >nul || exit /b 91'] : []),
         'copy /b "%~dp1CONFIG.NT" ' + quote(profile) + ' >nul || exit /b 93',
         'if not "' + expected + '"=="0" exit /b ' + expected,
-        'mkdir ' + quote(install) + ' >nul 2>nul',
         'echo [windows]>' + quote(path.join(install, 'WIN.INI')),
         'for %%F in (CONFIG.NT AUTOEXEC.NT SETUP.PIF) do if not exist "' + install + '\\%%F" copy /b "%~dp1%%F" "' + install + '\\%%F" >nul',
         'for %%F in (WIN.COM ' + kernel + '.BIN ' + kernel + '.OVL SETUP.EXE) do type nul > ' + quote(install).slice(0, -1) + '\\%%F"',
         'exit /b 0', ''
     ].join('\r\n'), 'ascii');
-    await batch(label, path.join(source, 'PATCH/SETUP.CMD'), (expected === 0 ? install : '') + '\r\n\r\n', expected, {
+    const output = await batch(label, path.join(source, 'PATCH/SETUP.CMD'), (expected === 0 ? install : '') + '\r\n\r\n', expected, {
         ...process.env, PATH: bin + ';' + process.env.PATH, RUN16: fake
     });
+    assert.equal(output.includes('SETVER-CONFIGURED'), expected === 0);
     assertConfig(profile, false, true);
     if (label === 'setup')
         await viewPif(path.join(source, 'PATCH'), 'setup-pif', setupPif, 'PROGRAM=' + path.join(source, 'SETUP.EXE'));
@@ -125,11 +125,13 @@ assert.deepEqual(inventory(source), firstPatch);
 await setup('failure-setup', installDirectory('f'), 37);
 for (const name of ['TEMP', 'setup-result.txt', 'CONFIG.NT', 'AUTOEXEC.NT', 'SETUP.PIF'])
     assert(!exists(path.join(patch, name)), name);
+// The original installer cannot deterministically create both matching and
+// user-owned root profiles. Run both branches against the same patched media.
 const rootProfiles = ['CONFIG.NT', 'AUTOEXEC.NT', 'WIN.PIF', 'SETUP.PIF'];
 {
     const install = installDirectory('i');
     await setup('setup', install);
-    requireFiles(install, ['setver-command.txt', 'PEHOST.PIF', 'PEHOOK16.EXE']);
+    requireFiles(install, ['PEHOST.PIF', 'PEHOOK16.EXE']);
     function checkLayout() {
         assert.equal(hash(path.join(install, 'PEHOOK16.EXE')), adapter);
         for (const name of rootProfiles) assert(!exists(path.join(install, name)), 'Unexpected root profile: ' + name);

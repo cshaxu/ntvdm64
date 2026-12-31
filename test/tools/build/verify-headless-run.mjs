@@ -1,4 +1,4 @@
-// @tool-integration
+// @tool-integration isolated: process-tree deadlines and forced retirement
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';

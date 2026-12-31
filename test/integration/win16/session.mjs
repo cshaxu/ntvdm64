@@ -77,7 +77,7 @@ function session(stage, bin) {
         console.log(label, 'ms', Math.round(performance.now() - started));
         const records = () => trace && fs.existsSync(trace) ? fs.readFileSync(trace).subarray(begin).toString() : '';
         assert.equal(result.exit, 0, label + ' exit ' + result.exit + ' ' + result.stderr + result.stdout);
-        if (!isolated) return {file, trace: records, log: result.stdout};
+        if (!isolated) return {file, trace: {file: trace, read: records}, log: result.stdout};
         assert.match(result.stdout, /^result=exited\r?$/m);
         assert.match(text(file('MSGPEER-FAIL.txt')), /FAIL reverse callback before blocked send returned/);
     };
@@ -86,11 +86,13 @@ function session(stage, bin) {
 const cases = {
     messages: async context => (await import('./messages.mjs')).messages(context),
     controls: async context => {
-        const [c, s, { withTimer }] = await Promise.all([
+        const [c, s, { startTimer }] = await Promise.all([
             import('./controls.mjs'), import('./services.mjs'), import('./media.mjs')
         ]);
         const { run, bin } = context;
-        return withTimer(context, async () => {
+        const timer = startTimer(context);
+        try {
+            await timer.ready;
             const worker = await c.user(run, bin);
             await c.kernelPalette(run);
             await c.clipboard(run);
@@ -99,8 +101,10 @@ const cases = {
             await c.hooks(run);
             await c.shellChild(run);
             await c.keyboard(run);
-            return worker;
-        });
+            timer.verify(await timer.done, worker);
+        } finally {
+            await Promise.allSettled([timer.done]);
+        }
     },
     lfn: async context => (await import('./files.mjs')).filenames(context),
     media: async context => (await import('./media.mjs')).media(context),

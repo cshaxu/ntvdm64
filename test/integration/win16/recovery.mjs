@@ -145,20 +145,16 @@ export async function recoverDesktop({cwd, bin, observer, tool, out, env, instan
         assert(!fs.existsSync(ready));
         fs.writeFileSync(path.join(cwd, 'PEER.BAT'), '@echo READY>PEER.OK\r\n@pause\r\n', {flag: 'wx'});
         const dos = launch('dos', [path.join(bin, 'COMMAND.COM'), '/c', 'PEER.BAT'], inherited);
-        const end = performance.now() + 12000;
-        // A process creation event does not establish NTSRV registration.
-        let rows, row;
-        do {
-            rows = await snapshot();
-            row = rows.find(r => r.category === 2 && r.kind === 0 && r.depth === 1);
-            if (!row) await delay(35);
-        } while (!row && !dos.ended && performance.now() < end);
+        // PEER.BAT is already executing under the registered DOS worker.
+        // Its PAUSE keeps that worker alive through selection and pinning.
+        await awaitReceipt(ready, 5, 12000, dos.done);
+        const rows = await snapshot();
+        const row = rows.find(r => r.category === 2 && r.kind === 0 && r.depth === 1);
         assert(row, 'Missing live DOS peer');
         const root = rows.find(r => r.category === 1 && r.key === row.parent);
         assert(root && root.actions);
         const codes = await withPins(observer, [{pid: root.pid, image: image('ntcon')}, {pid: row.pid, image: image('ntvdm')}], async () => {
-            // Pin the registered processes while the guest runs its batch.
-            await awaitReceipt(ready, 5, 12000, dos.done);
+            assert(!dos.ended, 'DOS peer exited before close');
             assert.equal(fs.readFileSync(ready, 'ascii').trim(), 'READY');
             assert.match(await manage(instance, '--close-node', [1, root.pid]), /accepted selected live node close/);
         });
@@ -183,6 +179,23 @@ export async function recoverDesktop({cwd, bin, observer, tool, out, env, instan
         else assert.match(result.stdout, /^PASS owned private-desktop game ready;/m);
     }
 
+    async function restart(send, survivorPid) {
+        let mark = performance.now();
+        await send('L', 'lost', 12000);
+        mark = timed(mark, 'monitor lost');
+        const next = launch('restart');
+        const fresh = await tree(next);
+        assert.notEqual(fresh.worker.pid, survivorPid);
+        await drive(next, fresh.worker, true);
+        mark = timed(mark, 'restart menu');
+        await send('R', 'restored', 12000);
+        mark = timed(mark, 'monitor restored');
+        assert.match(await manage(instance, '--close-wow-task'), /accepted selected live node close/);
+        await returned(next, 0);
+        timed(mark, 'close WOW task');
+        return fresh.worker.pid;
+    }
+
     try {
         const wow = launch('wow');
         const initial = await tree(wow);
@@ -202,21 +215,9 @@ export async function recoverDesktop({cwd, bin, observer, tool, out, env, instan
                 const elapsed = await loseService(observer, bin, controller.signal, wow, native, live);
                 console.log('service loss', 'ms', elapsed);
                 releaseSlot(); // Both clients exited. Only one restarts.
-                let mark = performance.now();
-                await send('L', 'lost', 12000);
-                mark = timed(mark, 'monitor lost');
-                const next = launch('restart');
-                const fresh = await tree(next);
-                assert.notEqual(fresh.worker.pid, survivorPid);
-                await drive(next, fresh.worker, true);
-                mark = timed(mark, 'restart menu');
-                await send('R', 'restored', 12000);
-                mark = timed(mark, 'monitor restored');
-                assert.match(await manage(instance, '--close-wow-task'), /accepted selected live node close/);
-                await returned(next, 0);
-                timed(mark, 'close WOW task');
+                const restarted = await restart(send, survivorPid);
                 console.log('WOW recovery', JSON.stringify({service: live.service.pid, worker: live.worker.pid,
-                    restarted: fresh.worker.pid, survivor: survivorPid, lossMs: elapsed, ms: Math.round(performance.now() - started)}));
+                    restarted, survivor: survivorPid, lossMs: elapsed, ms: Math.round(performance.now() - started)}));
             }, () => true, 15000);
     } finally {
         controller.abort();

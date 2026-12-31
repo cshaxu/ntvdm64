@@ -1,4 +1,4 @@
-import { moduleInputs, treeDigest as diskHash } from '../../support/proof.mjs';
+import { moduleClosure, treeDigest as diskHash } from '../../support/proof.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -10,6 +10,23 @@ import { testMedia } from '../../support/test-media.mjs';
 
 const digest = data=>hashBytes(Buffer.from(JSON.stringify(data)));
 
+const local = file=>path.resolve(import.meta.dirname,file);
+// The process image is pinned for the lifetime of this verifier.
+let nodeImage;
+
+// Only complete closures may publish proofs. An unresolved dependency
+// forces real execution, without bypassing installed-disk checks.
+function moduleKey(entries, sources, details, read=hashFile, excluded=[]) {
+    try {
+        for (const file of moduleClosure(entries.map(local),excluded)) sources.add(file);
+        sources.add(local('register.mjs'));
+        nodeImage ??= hashFile(process.execPath);
+        return digest([process.version,process.arch,nodeImage,...details,...Array.from(sources,f=>[f,read(f)])]);
+    } catch(error) {
+        console.warn('Unresolved L4 proof inputs',error.message);
+    }
+}
+
 function fingerprint({release,sourceRuntime,observer},v,runtime,inputs=new Map()) {
     // Only immutable inputs share the initial batch snapshot. Recheck each real install independently.
     function readInput(file, hash=hashFile) {
@@ -20,7 +37,7 @@ function fingerprint({release,sourceRuntime,observer},v,runtime,inputs=new Map()
     const add=(base,...leaves)=>leaves.forEach(leaf=>sources.add(path.resolve(base,leaf)));
     if (v === '31') add(repo,'assets/setups/MIDIMAP.CFG');
     const kernel = ['IO.SYS','MSDOS.SYS','COMMAND.COM'].map(file=>readInput(path.join(testMedia('msdos622'),file)));
-    add(import.meta.dirname,'register.mjs');
+    add(repo,'tools/build/guest-media.json');
     add(repo,'assets/test/dos/END.COM','tools/win3x-setup/APPLY.CMD','tools/win3x-setup/UNAPPLY.CMD');
     add(repo,'assets/test/host/console-live-snapshot.exe');
     add(path.dirname(observer),'mouse-tools/surface.exe','mouse-tools/probe.exe',
@@ -28,11 +45,11 @@ function fingerprint({release,sourceRuntime,observer},v,runtime,inputs=new Map()
     add(release,...drivers,'VDMBOOT.COM','VDMFAT.DLL');
     // APPLY resolves its tools beside the repository, irrespective of the boot candidate.
     add(path.join(repo,'assets/release'),...drivers,'HASH.EXE','INI.EXE','SZDD.EXE');
-    add(path.join(process.env.SystemRoot,'System32'),'xcopy.exe','expand.exe','WindowsPowerShell/v1.0/powershell.exe');
+    add(path.join(process.env.SystemRoot,'System32'),'xcopy.exe','fc.exe','expand.exe','WindowsPowerShell/v1.0/powershell.exe');
     sources.add(process.env.ComSpec);
-    for(const file of moduleInputs(import.meta.filename,path.join(import.meta.dirname,'guest.mjs'))) sources.add(file);
     const product=readInput(sourceRuntime,root=>diskHash(root,runtime));
-    return digest([process.version,process.arch,product,kernel,...Array.from(sources,f=>[f,readInput(f)])]);
+    // The guest imports modes only with --installed, never during SETUP.
+    return moduleKey(['image.mjs','guest.mjs'],sources,[product,kernel],readInput,[local('modes.mjs')]);
 }
 
 // The suite already owns the root. Publish only a complete and verified installation.
@@ -43,30 +60,35 @@ export function prepareImage(context,v,guest,relocate,{runtime,initial}) {
     const dir=checkedPath(path.join(current,'win3-proofs',v),{mkdir:true});
     const disk=checkedPath(path.join(dir,'installed'));
     const proof=checkedPath(path.join(dir,'proof.json'));
-    let contents,owner,fresh;
+    let contents,owner,fresh,pending;
+    function installedDigest(root) {
+        const started=performance.now();
+        const hash=diskHash(root);
+        if(process.env.NTVDM_TRACE_ENTRY) console.log('L4 installed digest', v, Math.round(performance.now()-started));
+        return hash;
+    }
     // Installation migration reads a verified, immutable tree. A tool-only
     // change must rerun migration without invalidating the retail installation.
     async function migrate(kind) {
         const stamp=checkedPath(path.join(dir,'relocation.json'));
-        const inputs=()=>digest([kind,contents,owner,process.version,process.arch,dir,
-            ...['WINPATH','REG','LNK','GRP','PIF','INI'].map(tool=>hashFile(path.join(context.release,tool+'.EXE'))),
-            ...['register.mjs','../boot-media/register-shared.mjs','../tools/win-path/verify-relocation.mjs',
-                '../../support/fixture-process.mjs','../../support/output-path.mjs','../../support/addon-format-evidence.mjs',
-                '../../support/integration-process.mjs'].map(file=>hashFile(path.resolve(import.meta.dirname,file)))]);
+        const inputs=()=>moduleKey(['../boot-media/register-shared.mjs','../tools/win-path/verify-relocation.mjs'],
+            new Set(['WINPATH','REG','LNK','GRP','PIF','INI'].map(tool=>path.join(context.release,tool+'.EXE'))),
+            [kind,contents,owner,dir]);
         const key=inputs();
-        const reuse=!fresh && fs.existsSync(stamp) && fs.readFileSync(stamp,'utf8')===JSON.stringify({key},null,2)+'\n';
+        const reuse=key && !fresh && fs.existsSync(stamp) && fs.readFileSync(stamp,'utf8')===JSON.stringify({key},null,2)+'\n';
         if(!reuse) {
             if(fs.existsSync(stamp)) fs.unlinkSync(stamp);
             await relocate(kind,'--source',path.join(disk,'WINDOWS'));
             assert.equal(inputs(),key,'Changed relocation inputs');
-            check();
-            writeJson(stamp,{key});
+            // Publish only after the last reader's mandatory integrity check.
+            if(key) pending=()=>writeJson(stamp,{key});
         }
         console.log('L4 migration',v,reuse?'verified':'executed');
     }
     const check=()=>{
         assert.equal(identity(checkedPath(disk)),owner);
-        assert.equal(diskHash(disk),contents,'Installation was modified by a reader');
+        assert.equal(installedDigest(disk),contents,'Installation was modified by a reader');
+        pending?.();
     };
     async function ensure() {
         const started=performance.now();
@@ -74,9 +96,9 @@ export function prepareImage(context,v,guest,relocate,{runtime,initial}) {
         fresh=true;
         if(fs.existsSync(disk)) {
             owner=identity(disk);
-            contents=diskHash(disk);
+            contents=installedDigest(disk);
             const match=JSON.stringify({inputs,owner,contents},null,2)+'\n';
-            fresh=!fs.existsSync(proof)||fs.readFileSync(proof,'utf8')!==match;
+            fresh=!inputs||!fs.existsSync(proof)||fs.readFileSync(proof,'utf8')!==match;
             if(fresh) fs.renameSync(disk,checkedPath(context.report(id+'-stale')));
         }
         if(fresh) {
@@ -84,10 +106,11 @@ export function prepareImage(context,v,guest,relocate,{runtime,initial}) {
             await guest(id,'--dos-root',testMedia('msdos622'));
             const candidate=checkedPath(path.join(context.report(id),'disk'));
             assert.equal(fingerprint(context,v,runtime),inputs,'Changed SETUP inputs');
-            contents=diskHash(candidate);
+            contents=installedDigest(candidate);
             owner=identity(candidate);
             fs.renameSync(candidate,disk);
-            writeJson(proof,{inputs,owner,contents});
+            if(inputs) writeJson(proof,{inputs,owner,contents});
+            else fs.rmSync(proof,{force:true});
         }
         const elapsed=Math.round(performance.now()-started);
         console.log('L4 setup',v,fresh?'installed':'verified',elapsed);

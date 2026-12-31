@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { setTimeout as delay } from 'node:timers/promises';
 
 export const text = file => fs.readFileSync(file, 'utf8');
 export const words = (b, start, length) => Array.from({ length }, (_, i) => b.readUInt16LE(start + i * 2));
@@ -15,22 +14,27 @@ export function packet(file, sig, length) {
 
 // Watch before checking. Creation can precede the write and other files
 // can change in the same directory. The caller checks the actual payload.
-export async function awaitReceipt(file, size, timeout, exit) {
+async function changed(file, read, timeout, exit) {
     const {promise, resolve, reject} = Promise.withResolvers();
     function inspect() {
         try {
-            if (fs.statSync(file, {throwIfNoEntry:false})?.size >= size) resolve();
+            const value = read();
+            if (value) resolve(value);
         } catch (error) { reject(error); }
     }
     const watch = fs.watch(path.dirname(file), inspect).on('error', reject);
     const timer = setTimeout(() => reject(Error('Missing receipt ' + file)), timeout);
     try {
         inspect();
-        await Promise.race([promise, exit.then(() => assert.fail('Guest exited before ' + file))]);
+        return await (exit ? Promise.race([promise, exit.then(() => assert.fail('Guest exited before ' + file))]) : promise);
     } finally {
         clearTimeout(timer);
         watch.close();
     }
+}
+
+export function awaitReceipt(file, size, timeout, exit) {
+    return changed(file, () => fs.statSync(file, {throwIfNoEntry:false})?.size >= size, timeout, exit);
 }
 
 function retirement(task, pid) {
@@ -40,13 +44,12 @@ function retirement(task, pid) {
 }
 
 // The launcher can return before the shared WOW worker finishes a peer.
-export async function awaitRetirement(trace, task) {
-    const until = performance.now() + 10000;
+export function awaitRetirement(trace, task) {
     const complete = retirement(task);
-    let records;
-    while (!(records = trace()).match(complete) && performance.now() < until)
-        await delay(50);
-    return records;
+    return changed(trace.file, () => {
+        const records = trace.read();
+        return records.match(complete) && records;
+    }, 10000);
 }
 
 export function checkRetirement(trace, task, pid) {

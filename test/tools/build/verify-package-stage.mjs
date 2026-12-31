@@ -1,3 +1,4 @@
+// @tool-integration shared
 import test from 'node:test';
 import { packageComponents, readPackageManifest } from '../../support/package-manifest.mjs';
 import assert from 'node:assert/strict';

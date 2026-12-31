@@ -1,4 +1,4 @@
-// @tool-integration
+// @tool-integration isolated: changes process.argv
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';

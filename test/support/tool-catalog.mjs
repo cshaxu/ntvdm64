@@ -7,15 +7,21 @@ export function toolCatalog(root, group) {
     const suffix = group === 'support' ? '.test.mjs' : '.mjs';
     const catalog = fs.readdirSync(dir, {recursive: true}).filter(name => name.endsWith(suffix))
         .sort().map(name => path.join(dir, name));
-    const physical = catalog.filter(file => group === 'tools'
-        ? path.dirname(file) === path.join(dir, 'build')
-        : fs.readFileSync(file, 'utf8').startsWith('// @tool-integration'));
+    const physical = [], units = [];
+    for (const file of catalog) {
+        const build = group === 'tools' && path.dirname(file) === path.join(dir, 'build');
+        if (!build && group === 'tools') { units.push(file); continue; }
+        const marker = fs.readFileSync(file, 'utf8').split(/\r?\n/, 1)[0];
+        if (build || marker.startsWith('// @tool-integration'))
+            physical.push({ file, shared: marker === '// @tool-integration shared' });
+        else units.push(file);
+    }
     assert(physical.length, 'Empty tool catalog: ' + group);
-    return {physical, units: catalog.filter(file => !physical.includes(file))};
+    return {physical, units};
 }
 
 // CMake and the DOS launcher cannot share inheritable pipes. Run independent
-// file-only fixtures serially in one child, never on a coordinator thread.
+// process-neutral fixtures serially in one child, never on a coordinator thread.
 async function execute(files) {
     assert(process.env.NTVDM_SUITE_DESKTOP);
     const { runOwned } = await import('./fixture-process.mjs');
@@ -52,9 +58,8 @@ export async function checkTools(lease, join) {
     let certify;
     await lease(async () => {
         certify = infrastructure();
-        for (const group of ['support','tools']) for (const file of toolCatalog(process.cwd(), group).physical) {
-            const name = path.basename(file);
-            const key = ['sas-projection.test.mjs', 'verify-package-stage.mjs'].includes(name) ? 'file-fixtures' : file;
+        for (const group of ['support','tools']) for (const {file, shared} of toolCatalog(process.cwd(), group).physical) {
+            const key = shared ? 'shared' : file;
             if (!batches.has(key)) batches.set(key, []);
             batches.get(key).push(file);
         }
