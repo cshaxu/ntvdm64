@@ -30,6 +30,7 @@ Only .ccache and .ninja persist in build. Never write test output to source inst
 | S21 | [P8 L3 audit](../evidence/t519-s21.md). Both installations verified. Carry timing misses into S22. |
 | S22 | Reopened after P16 for scheduling (four slots restored in P21), shared proofs, OS contract and guest review. Previously closed after P16 by owner direction with [open debt](../evidence/t519-s22.md#owner-directed-closure). [Ownership and validation](../evidence/t519-s22.md). Reconcile L0–L4 responsibility, session sharing and assertion ownership. P2 unit boundaries, P3 checkpoint, P4 DOS, P5 WOW recovery, P6 controls/media/messages, P7 setup, P8 grid, P9 editor protocol, P10 image and modes, P11 joint review. P12 native execution. P13 fixed editor controllers and shared infrastructure. P14 reconcile historical diagnostics and live contracts. P15 review L0–L5. P16 simplify editor dispatch. Report cold and hot timings, advisory for this packet only. |
 | S23 | Proposed L5 review. [Readiness and inherited risks](#s23-readiness). Await admission. |
+| S24 | Owner requested [assertion review](#s24-assertion-review) across L0–L5 after S23. Await admission. |
 
 Count each entire command including common preparation and cleanup. Preserve
 the prior tiers at each step. The final measurement uses a single graph with
@@ -532,3 +533,29 @@ eight-slot results. The four-slot review above remains historical.
 8. Performance. Hot L1 and L2 missed their limits. Retain the measured
    costs and the P16 Win98 failure. Do not mark performance complete or
    infer a controlled speedup from runs with different inputs.
+
+## S24 assertion review
+
+At admission rebuild the inventory from the selected graph and actual
+case registrations. The S22 P35 [baseline](../evidence/t519-s22.md#p35-schedule-the-assertion-review)
+is a starting point. Include dynamic dispatch, manual consumers and shared
+identities. Partition the review among agents and run one verification graph.
+
+| Part | Required evidence |
+| --- | --- |
+| P1 | Freeze per-tier identities, launch counts, input versions, proofs and costs. Assign each assertion a consumer, detectable fault, inputs, environment and required isolation. |
+| P2 | Trace every L0 variant across native contracts, host objects, CPU replay, CTest, support, tools and addon. Start with the 24 candidates. Preserve distinct architecture, privilege, exception and state checks. |
+| P3 | Audit L1 DOS, DOS/4GW, NTVWM, tool CLI and the seven infrastructure proofs. Check the manual survival option separately. Keep actual user journeys on every run. |
+| P4 | Compare WOW controls with documents and media, recovery with idle. Share preparation and tree queries where state is unchanged. Preserve USER and WinMM timing, message reentry, concurrent LFN searches, normal exit and service death. |
+| P5 | Compare L3 synthetic and real setup assertions. Keep conflicts, user settings, recovery, idempotence and restore. Install both versions from ZIP each run and exercise WIN.CMD, both PE widths and DOSONLY. |
+| P6 | Compare L4 commands, tools and migration with L1. Keep six DOS versions, remounts, ownership, disk state, modes, encoding and three real dual-editor sessions. |
+| P7 | Separate L5 registry corruption, MULTI_SZ, shortcuts, driver identity and media patching from real Windows 95, 98 and Me sessions. Check unit and delivery owners before merging. Preserve boot, audio, dual VM input, display and shutdown. Media preparation alone cannot prove installation. |
+| P8 | Reconcile all identities, eight quality checks per tier, net lines, launches, slot seconds and cold and warm timings. Compare like inputs, including proof hits and misses. |
+
+Record each decision and its evidence. Distinguish removal, equivalent
+assertion, shared execution, complete dependency proof and independent run.
+For each replacement identify the exact surviving check and the failure it
+detects. Explain each separate launch and per-run requirement. Remove retired
+helpers, registrations, obsolete guard checks and current instructions together.
+Keep selectors independent, four shared slots, dependency-ready dispatch and
+isolated integration desktops. Verify, push and check the clean tree per part.

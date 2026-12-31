@@ -8,7 +8,7 @@
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T519 S22 P34, Ordinary |
+| Identifier Mode | Numeric T519 S22 P35, Ordinary |
 | Candidate Proposal | [Suites](../proposals/proposal-integration-suites-001.md) |
 | Original Owner Request | Reopen S22 for the eight quality checks on L0–L4. Restore four slots as the default and maximum after the eight-slot comparison. |
 | Admission And Approval | Owner authorized more P deliveries, validation and push per P. |
@@ -29,7 +29,7 @@
 ## Earlier S22 Closure Record
 
 Owner closed P16 with [Windows 98 and timing debt](../etc/evidence/t519-s22.md#owner-directed-closure).
-S23 remains pending.
+S23 remains pending. [S24](../etc/operations/t519-integration-suites.md#s24-assertion-review) follows it.
 
 ## S21 Closure Record
 
