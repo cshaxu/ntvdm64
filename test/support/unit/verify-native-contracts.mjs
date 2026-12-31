@@ -13,10 +13,10 @@ import { fileURLToPath } from 'node:url';
 import { hashBytes, hashFile, repo } from '../fixture-process.mjs';
 import { x87Cases } from './ccpu-x87-cases.mjs';
 import { cpuExecution, cpuMatrix } from './ccpu-execution.mjs';
-import { buildTestInputs, generatedDigest, graphs, rejectionProof } from './unit-targets.mjs';
+import { buildTestInputs, generatedDigest, rejectionProof } from './unit-targets.mjs';
 import { buildUnitTargets, unitCpuProfile, unitProductRoot } from '../build-targets.mjs';
 
-import { verifyCrtCompat } from '../../lib-win32/crt-compat/verify_crt_compat.mjs';
+import { verifyCrtCompat, crtRejections } from '../../lib-win32/crt-compat/verify_crt_compat.mjs';
 import { verifyDemSourceContracts } from '../../mvdm-host/dos/verify_dem_source_contracts.mjs';
 import { verifyModeswGuards } from '../../mvdm-host/dpmi32/verify_modesw_guards.mjs';
 import { verifyWowRegistration } from '../verify-wow32-registration-surface.mjs';
@@ -100,7 +100,7 @@ const profiles = {
     'control-fnid-boundary':
         {...controlUnit('wow32-dll', 'wow_control_fnid_fixture', /WOW_CONTROL_CLASS errors=0 native_atoms=1/), platform: true},
     'crt-runtime-unit': {
-        target: 'lib-win32-test-crt-compat-contracts', audit: cache => verifyCrtCompat(cache, graphs.view), inOutput: true,
+        target: 'lib-win32-test-crt-compat-contracts', audit: () => crtRejections, layout: verifyCrtCompat, inOutput: true,
         component: 'lib-win32', cache: 'msvc-x86-release/wow32',
         cases: ['production', 'standalone'].map(provider => ({
             image: 'tests/crt/' + provider, name: provider === 'production' ? 'format-scan' : 'format-scan-standalone',
@@ -851,17 +851,14 @@ const buildGraph = profile => profile.cache === 'msvc-x86-release/call-boundarie
     : profile.cache === 'msvc-x86-release/wow32' ? 'wow32' : profile.worker ? 'worker' : 'fixtures';
 const duration = tick => Math.round(performance.now() - tick);
 
+const mapInputs = new Map();
 function generatedInputs(cache, profile) {
     const files = Array.from(profile.generatedInputs ?? [], file => path.join(cache, file));
     for (const name of profile.generatedPaths ?? []) {
         const file = path.join(cache, name);
         files.push(file, fs.realpathSync(fs.readFileSync(file, 'utf8').trim()));
     }
-    if (profile.graphAudit) profile.graphAudit(graphs.view(path.join(cache, 'build.ninja')).source);
-    return Object.fromEntries(files.map(file => {
-        const spec = profile.maps?.get(path.basename(file)) ?? (profile.map?.file === path.basename(file) && profile.map);
-        return [file, spec ? inspectMap(cache, spec).sha256 : generatedDigest(file)];
-    }));
+    return Object.fromEntries(files.map(file => [file, mapInputs.get(file) ?? generatedDigest(file)]));
 }
 
 async function verifyRejections(name, arch, graph, cache, out, rejected, timings) {
@@ -994,13 +991,11 @@ async function runCase(verify, context) {
     delete timings.evidence.pending;
 }
 
-function inspectMap(cache, {file:leaf, required = [], reject}) {
-    const file = path.join(cache, leaf);
-    const bytes = fs.readFileSync(file);
-    const map = bytes.toString('utf8');
-    for (const marker of required) assert.match(map, marker);
-    if (reject) assert.doesNotMatch(map, reject);
-    return {file, sha256:hashBytes(bytes)};
+function profileCache(profile, arch) {
+    const graph = buildGraph(profile);
+    return path.join(repo, graph === 'worker' || graph === 'wow32'
+        ? unitProductRoot(arch) + '/' + graph
+        : 'build/.ninja/' + (profile.cache ?? 'fixtures-' + arch));
 }
 
 async function runProfile(name, {profile, frozen, executions}, destination, timings) {
@@ -1014,9 +1009,7 @@ async function runProfile(name, {profile, frozen, executions}, destination, timi
     for (const arch of architectures) {
         const out = separate ? path.join(destination, arch) : destination;
         if (timings.buildOnly) checkedPath(out, {buildOnly:true, mkdir:true});
-        const cache = path.join(repo, graph === 'worker' || graph === 'wow32'
-            ? unitProductRoot(arch) + '/' + graph
-            : 'build/.ninja/' + (profile.cache ?? 'fixtures-' + arch));
+        const cache = profileCache(profile, arch);
 
         const rejected = profile.audit?.(cache, out, timings.evidence);
         if (rejected) await verifyRejections(name, arch, graph, cache, out, rejected, timings);
@@ -1028,7 +1021,7 @@ async function runProfile(name, {profile, frozen, executions}, destination, timi
         const frozenGenerated = batch?.frozen ?? generatedInputs(cache, batch ?? profile);
         if (profile.map) {
             const file = path.join(cache, profile.map.file);
-            report.map = Object.hasOwn(frozenGenerated,file) ? {file,sha256:frozenGenerated[file]} : inspectMap(cache, profile.map);
+            report.map = {file,sha256:frozenGenerated[file] ?? mapInputs.get(file)};
         }
         const loaded = batch && !batch.results;
         if (loaded) batch.frozen = frozenGenerated;
@@ -1131,15 +1124,15 @@ export function prepareNative({ OutputRoot: output, plan, cwd, platform = false 
                 if (!batch.has(arch)) batch.set(arch, {items: [], matrices: 0, generatedInputs: new Set(), generatedPaths: new Set()});
                 const group = batch.get(arch);
                 if (profile.map) {
-                    const maps = group.maps ??= new Map();
-                    assert(!maps.has(profile.map.file), 'Duplicate link map contract: ' + profile.map.file);
-                    maps.set(profile.map.file, profile.map);
+                    const names = group.mapNames ??= new Set();
+                    assert(!names.has(profile.map.file), 'Duplicate link map contract: ' + profile.map.file);
+                    names.add(profile.map.file);
                 }
-                if (profile.matrix) ++group.matrices;
                 if (profile.graphAudit) {
                     assert(!group.graphAudit || group.graphAudit === profile.graphAudit);
                     group.graphAudit = profile.graphAudit;
                 }
+                if (profile.matrix) ++group.matrices;
                 for (const field of ['generatedInputs','generatedPaths'])
                     profile[field]?.forEach(file => group[field].add(file));
                 group.items.push(...items.map(item => ({...item, profile:name, timeout:item.timeout ?? profile.timeout ?? 30000})));
@@ -1186,14 +1179,26 @@ export function prepareNative({ OutputRoot: output, plan, cwd, platform = false 
     }
 
     timings.preparationMs = duration(start);
-    return {targets, timings, execute, verifyBuild};
+    return {targets, timings, execute, verifyBuild, layout};
+
+    function layout(inspect) {
+        for (const [name, {profile}] of runs) for (const arch of profile.architectures) {
+            const cache = profileCache(profile, arch);
+            profile.layout?.(cache, inspect);
+            if (profile.graphAudit) inspect('pic', [path.join(cache, 'build.ninja')], profile.graphAudit);
+            if (!profile.map) continue;
+            const {file, required = [], reject} = profile.map;
+            const input = path.join(cache, file);
+            const {digests} = inspect(name, [input], map => {
+                for (const marker of required) assert.match(map, marker);
+                if (reject) assert.doesNotMatch(map, reject);
+            });
+            mapInputs.set(input, digests[0]);
+        }
+    }
 
     async function verifyBuild() {
         assert(buildTestInputs);
-        for (const batch of batches.values()) for (const [arch, group] of batch) {
-            if (group.graphAudit)
-                group.graphAudit(graphs.view(path.join(repo, unitProductRoot(arch), 'worker/build.ninja')).source);
-        }
         for (const [name, spec] of runs) {
             if (!spec.profile.audit) continue;
             const destination = path.join(output, name);

@@ -16,7 +16,7 @@ function word(value) {
 
 // One driver serves every utility in the batch. The
 // supervisor owns the isolated desktop and job. Do not allocate a console.
-export function toolSession() {
+export function toolSession(signal) {
     let active;
     async function close() {
         if (!active) return;
@@ -30,11 +30,12 @@ export function toolSession() {
         } finally { clearTimeout(timer); }
     }
     async function run(tool, args, input, timeout) {
+        signal?.throwIfAborted();
         const file = driverFor(tool);
         if (active?.file !== file) {
             await close();
             const driverSha256 = hashFile(file);
-            const child = spawn(file, ['--files'], {stdio:'pipe',
+            const child = spawn(file, ['--files'], {stdio:'pipe', signal,
                 windowsHide: !process.env.NTVDM_SUITE_DESKTOP || process.env.NTVDM_UNIT_REPORT !== 'stdout'});
             const closed = new Promise(resolve => child.once('close', resolve));
             const state = {file, driverSha256, child, closed, output:child.stdout[Symbol.asyncIterator](), stderr:''};

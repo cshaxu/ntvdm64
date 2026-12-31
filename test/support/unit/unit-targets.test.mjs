@@ -1,7 +1,23 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { comparableWorker, graphSession, workerCpuPlan, verifyCpuCompileProfile } from './unit-targets.mjs';
+import { comparableWorker, graphSession, layoutChecks, workerCpuPlan, verifyCpuCompileProfile } from './unit-targets.mjs';
 import { currentUnitGraph, unitCpuProfile, unitProductRoot } from '../build-targets.mjs';
+
+test('link ownership and graph flags belong to exact build inputs and selected rules', () => {
+    let reads = 0;
+    const input = digest => () => { ++reads; return {digest, source:'flags'}; };
+    const proof = {};
+    const build = layoutChecks(true, proof, input('v1'));
+    build('pic', ['graph'], text => assert.equal(text, 'flags'));
+    build('host', ['graph'], text => text);
+    assert.equal(reads, 1);
+    const run = layoutChecks(false, JSON.parse(JSON.stringify(proof)), input('v1'));
+    assert.equal(run('host', ['graph']).result, 'flags');
+    run('pic', ['graph']);
+    assert.equal(reads, 2);
+    assert.throws(() => run('other', ['graph']), /stale build layout/);
+    assert.throws(() => layoutChecks(false, proof, input('v2'))('host', ['graph']), /stale build layout/);
+});
 
 test('CPU default is SPC486; explicit SPC386 keeps a separate worker tree', () => {
     const previous = process.env.NTVDM_UNIT_CPU_PROFILE;

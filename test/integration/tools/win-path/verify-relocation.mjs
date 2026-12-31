@@ -3,11 +3,10 @@ import { spawnSync } from '../../../support/integration-process.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { withScratchDirectory, shortScratch, cmdLine, fixtureOptions, freshEvidence, hashFile, repo } from '../../../support/fixture-process.mjs';
-import { systemRoot, shellLinkFields, shellLinkPrefix } from '../../../support/addon-format-evidence.mjs';
+import { systemRoot, shellLinkFields } from '../../../support/addon-format-evidence.mjs';
 
 const [mode, ...arguments_] = process.argv.slice(2);
 const cases = new Map([
-    ['link', { run: links, required: [] }],
     ['links9x', { run: links9x, required: ['Win95', 'Win98', 'WinMe'] }],
     ['win30', { run: win30, required: ['Source'] }],
     ['multisz', { run: multisz, required: ['System'], optional: ['RootProof'] }],
@@ -45,22 +44,6 @@ function snapshot(root) {
     }));
 }
 
-
-function links() {
-    const target = at('TEST.LNK');
-    tool('lnk', 'create', target, '--target', 'C:\\OTHER\\APP.EXE', '--directory', 'C:\\ÄLD\\DIR',
-        '--icon', 'C:\\ÄLDish\\ICON.ICO', '--description', 'preserve', '--arguments', 'argument');
-    const before = read(target);
-    tool('winpath', 'relocate-file', target, 'C:\\äld', 'D:\\NEW');
-    const shown = tool('lnk', 'show', target).toString('utf8').split(/\r?\n/);
-    for (const field of ['TARGET=C:\\OTHER\\APP.EXE', 'DIRECTORY=D:\\NEW\\DIR',
-        'ICON=C:\\ÄLDish\\ICON.ICO', 'DESCRIPTION=preserve', 'ARGUMENTS=argument']) assert(shown.includes(field), field);
-    assert.deepEqual(shellLinkPrefix(read(target)), shellLinkPrefix(before));
-    const after = read(target);
-    tool('winpath', 'relocate-file', target, 'Z:\\NOTFOUND', 'D:\\NEW');
-    assert.deepEqual(read(target), after);
-    console.log('PASS LNK independent fields, Unicode case, prefix boundary, target structure and no-op identity');
-}
 
 function links9x() {
     const show = file => shellLinkFields(tool('lnk', 'show', file, '--codepage', '936'));

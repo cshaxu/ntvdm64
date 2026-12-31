@@ -3,6 +3,7 @@ import path from 'node:path';
 import { testMedia } from '../../support/test-media.mjs';
 import { bootTools } from '../boot-media/register-shared.mjs';
 import { dosJourneys, kernels } from './journeys.mjs';
+import { verifyLinks } from './links.mjs';
 import { prepareImage } from './image.mjs';
 
 const systems = [
@@ -68,7 +69,7 @@ export function register(context) {
                 {timeout:900000}),'dos-'+id))),{group:true}));
     }
 
-    if(paths) paths.push(task('links',()=>relocate('link')));
+    if(paths) paths.push(task('links',()=>verifyLinks(release,report('relocate-link'))));
     for(const [name,dependsOn] of groups) work.push(gate(name,()=>{},{dependsOn}));
     return join(work);
 }

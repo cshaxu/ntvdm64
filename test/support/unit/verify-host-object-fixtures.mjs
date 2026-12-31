@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { hashFile, repo } from '../fixture-process.mjs';
 import { archiveReader } from '../guest-archive.mjs';
 import { CoffObject } from '../ccpu-link-image.mjs';
-import { buildTestInputs, generatedDigest, graphs, verifyCpuCompileProfile } from './unit-targets.mjs';
+import { buildTestInputs, generatedDigest, verifyCpuCompileProfile } from './unit-targets.mjs';
 import { unitCpuProfile, unitProductRoot } from '../build-targets.mjs';
 import { assertWowMessageWitness, wowMessageSources } from '../wow-message-witness.mjs';
 
@@ -1188,6 +1188,10 @@ function verifyOutput(item, timing, {stdout, stderr}) {
     return item.measurements?.(stdout, stderr);
 }
 
+function hostImage(profile, cache, item) {
+    return path.resolve(repo, cache, profile.modules?.has(item) ? 'ctest-' + item.image + '.dll' : item.image + '.exe');
+}
+
 async function runSuite(job, {shared, built, env, pending, results, cwd: work}) {
     const {name, profile, arch, cache, frozen, group, receipts} = job;
     const after = suiteInputs(job, built);
@@ -1196,11 +1200,7 @@ async function runSuite(job, {shared, built, env, pending, results, cwd: work}) 
     for (const item of profile.batch ?? profile.executions?.(profile.cases) ?? profile.cases) {
         const label = item.name ?? item.image;
         const module = profile.modules?.has(item);
-        const image = path.resolve(repo, cache, module ? 'ctest-' + item.image + '.dll' : item.image + '.exe');
-        if (item.map) {
-            const map = fs.readFileSync(image + '.map', 'utf8');
-            for (const owner of item.map) assert.match(map, owner, 'Link owner missing: ' + item.image);
-        }
+        const image = hostImage(profile, cache, item);
         if (shared(name, item)) continue;
         const capture = {};
         const begin = performance.now();
@@ -1266,7 +1266,7 @@ export function prepareHost({plan, cwd}) {
     const targets = selections.flatMap(({targets, profile, arch}) =>
         targets.map(target => ({architecture: arch, graph: productGraph(profile, arch) ?? 'fixtures', target})));
     if (selections.some(row => row.name === 'system-classifier')) verifyClassifierMedia();
-    return {targets, timings, verifyBuild, execute};
+    return {targets, timings, verifyBuild, layout, execute};
 
     function verifyBuild() {
         // Reject host environment dependencies even when a write restores the old value.
@@ -1277,10 +1277,17 @@ export function prepareHost({plan, cwd}) {
         }
     }
 
-    async function execute(schedule) {
-        try {
-            const graph = path.resolve(repo, worker, 'build.ninja');
-            const {source:text, digest} = graphs.view(graph);
+    function layout(inspect) {
+        for (const {profile, cache} of selections) {
+            for (const item of profile.batch ?? profile.executions?.(profile.cases) ?? profile.cases) {
+                if (!item.map) continue;
+                inspect(['owner', ...item.map.map(String)], [hostImage(profile, cache, item) + '.map'], map => {
+                    for (const owner of item.map) assert.match(map, owner, 'Link owner missing: ' + item.image);
+                });
+            }
+        }
+        const graph = path.resolve(repo, worker, 'build.ninja');
+        const {result:flags} = inspect('worker', [graph], text => {
             // A linked worker can still use the process console instead of NTCON.
             const rules = text.split(/^build /m);
             for (const [name, define] of [['nt_hosts', 'MVDM_OPEN_CONSOLE'],
@@ -1289,8 +1296,14 @@ export function prepareHost({plan, cwd}) {
                 const flags = /^  FLAGS = (.*)$/m.exec(rule ?? '')?.[1];
                 assert(flags?.split(' ').includes('/D' + define), name + ' missing /D' + define);
             }
-            timings.cpuInputs = {worker, flags: verifyCpuCompileProfile(text, unitCpuProfile()),
-                ninjaSha256: digest.toUpperCase()};
+            return verifyCpuCompileProfile(text, unitCpuProfile());
+        });
+        timings.cpuInputs = {worker, flags, ninjaSha256:generatedDigest(graph)};
+    }
+
+    async function execute(schedule) {
+        try {
+            const graph = path.resolve(repo, worker, 'build.ninja');
             // Share the completed build's inputs across both architectures for this job only.
             const built = new Map([[graph, timings.cpuInputs.ninjaSha256]]), env = {...process.env};
             const runnerInputs = hashes([runner], built);

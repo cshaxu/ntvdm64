@@ -22,7 +22,7 @@ export async function buildMachine(archive, out, capture) {
     return { ...build, sdkArchiveSha256: hashFile(archive), fixtureSha256: hashFile(machine) };
 }
 
-export async function runMachine({ Case, Driver, Listing, kernels, samples, original, originalHash, out, build, capture }) {
+export async function runMachine({ Case, Driver, Listing, kernels, samples, original, originalHash, out, build, capture, signal }) {
     const payload = Driver ? fs.realpathSync(Driver) : path.join(machineBuild, Case + '.bin');
     assert(fs.statSync(payload, {throwIfNoEntry: false})?.isFile(), 'Missing machine input: ' + payload);
     const listing = Listing && fs.realpathSync(Listing);
@@ -45,7 +45,7 @@ export async function runMachine({ Case, Driver, Listing, kernels, samples, orig
     }
     const report = path.join(out, 'test.txt');
     const execution = await runOwned(machine, [Case, payload, ...inputs],
-        { capture, stdin, stdout: report, stderr: report + '.err', timeout: 30000 });
+        { capture, signal, stdin, stdout: report, stderr: report + '.err', timeout: 30000 });
     assert.equal(execution.exit, 0, 'Instruction fixture failed: ' + (capture ? out : report + '.err'));
     if (original) assert.equal(hashFile(original), originalHash, 'Original input changed');
     const result = (capture?.stdout ?? fs.readFileSync(report, 'utf8')).trim();

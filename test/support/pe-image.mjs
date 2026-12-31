@@ -2,7 +2,20 @@ import fs from 'node:fs';
 import assert from 'node:assert/strict';
 
 export function machine(file) {
-    return readPe(fs.readFileSync(file)).machine;
+    // Only the image headers are needed for CPU selection.
+    const fd = fs.openSync(file, 'r');
+    try {
+        const page = Buffer.alloc(4096);
+        const header = page.subarray(0, fs.readSync(fd, page));
+        try {
+            return readPe(header).machine;
+        } catch (error) {
+            if (!(error instanceof RangeError)) throw error;
+            return readPe(Buffer.concat([header, fs.readFileSync(fd)])).machine;
+        }
+    } finally {
+        fs.closeSync(fd);
+    }
 }
 
 export function readPe(bytes) {

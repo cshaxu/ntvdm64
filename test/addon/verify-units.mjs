@@ -8,12 +8,6 @@ import { buildMachine, machine, machineBuild, runMachine } from './machine/machi
 
 import { verifyAddonTools } from './tools-exe/verify-tools.mjs';
 
-const start = performance.now();
-const buildOnly = process.env.NTVDM_BUILD_TEST_INPUTS === '1';
-const { OutputRoot, Mode, ImageRoot } = fixtureOptions([], ['OutputRoot','Mode','ImageRoot']);
-assert(Mode === 'qualify' ? ImageRoot : OutputRoot);
-const output = buildOnly ? OutputRoot : checkedPath(ImageRoot ?? OutputRoot, {buildOnly: true});
-const pipe = process.env.NTVDM_UNIT_REPORT === 'stdout';
 const timerContract = path.join(repo, 'build/.ninja/addon-w9xtimer-x86/w9xtimer-contract.exe');
 
 function unitInput(file) {
@@ -32,14 +26,14 @@ async function observe(dir, run) {
     }
 }
 
-async function checkExit(file, args, timeout, label, env) {
+async function checkExit(file, args, timeout, label, env, signal) {
     const capture = {};
-    const result = await runOwned(file, args, { capture, timeout, env });
+    const result = await runOwned(file, args, { capture, timeout, env, signal });
     assert.equal(result.exit, 0, label + '\n' + capture.stdout + capture.stderr);
 }
 
-async function buildInputs() {
-    if (Mode === 'tools') {
+async function buildInputs(output, mode) {
+    if (mode === 'tools') {
         const env = await buildEnvironment('x64');
         return checkExit(path.join(env.NTVDM_CMAKE_BIN, 'cmake.exe'),
             ['-DFIXTURE_BUILD=' + path.join(repo, 'build/.ninja/addon'), '-DFIXTURE_TARGET=basic-tools',
@@ -65,7 +59,7 @@ async function buildInputs() {
 
 // Qualify the freshly built DLL against the actual filesystem, separately
 // from the memory-backed checks of the same implementation.
-async function verifyDriverImages() {
+async function verifyDriverImages(output) {
     const vdmfat = unitInput(path.join(repo, 'build/.ninja/addon-vdmfat-x86/vdmfat-contract.exe'));
     const vdd = unitInput(path.join(repo, 'build/.ninja/addon/vdmfat/VDMFAT.DLL'));
     for (const version of ['622', '330']) {
@@ -110,39 +104,39 @@ async function verifyDriverImages() {
     await checkExit(unitInput(timerContract), ['--abi', timerDll], 30000, 'TMRCMP98 live counter ABI failed');
 }
 
-async function verifyVdds() {
+async function verifyVdds(signal) {
     const cases = [];
     const vdmfat = unitInput(path.join(repo, 'build/.ninja/addon-vdmfat-x86/vdmfat-contract.exe'));
     const vdd = unitInput(path.join(repo, 'build/.ninja/addon/vdmfat/VDMFAT.DLL'));
     const vddStarted = performance.now();
-    await checkExit(vdmfat, ['--memory'], 30000, 'VDMFAT memory layout and page order');
+    await checkExit(vdmfat, ['--memory'], 30000, 'VDMFAT memory layout and page order', undefined, signal);
     cases.push({ name: 'vdmfat-mount-and-bpb', component: 'addon', architecture: 'x86', passed: true,
         images: ['VDMFAT.DLL'], elapsedMs: Math.round(performance.now() - vddStarted),
         inputs: [{ id: 'vdmfat-contract', sha256: hashFile(vdmfat) }, { id: 'vdmfat', sha256: hashFile(vdd) }] });
 
     const lfn = unitInput(path.join(repo, 'build/.ninja/addon-w9xlfn-x86/w9xlfn-contract.exe'));
     const lfnStart = performance.now();
-    await checkExit(lfn, ['--memory'], 30000, 'LFN request validation and time');
+    await checkExit(lfn, ['--memory'], 30000, 'LFN request validation and time', undefined, signal);
     cases.push({ name: 'w9xlfn-vdd-request', component: 'addon', architecture: 'x86', passed: true,
         images: ['W9XLFN.DLL'], elapsedMs: Math.round(performance.now() - lfnStart),
         inputs: [{ id: 'w9xlfn-contract', sha256: hashFile(lfn) }] });
 
     const timer = unitInput(timerContract);
     const timerStarted = performance.now();
-    await checkExit(timer, ['--memory'], 30000, 'TMRCMP98 unit failed');
+    await checkExit(timer, ['--memory'], 30000, 'TMRCMP98 unit failed', undefined, signal);
     cases.push({ name: 'w9xtimer-vdd-clock', component: 'addon', architecture: 'x86', passed: true,
         images: ['W9XTIMER.DLL'], elapsedMs: Math.round(performance.now() - timerStarted), inputs: [{ id: 'w9xtimer-contract', sha256: hashFile(timer) }] });
 
     return cases;
 }
 
-async function verifyInstructions(build) {
+async function verifyInstructions(output, build, pipe, signal) {
     const compatBuild = path.join(repo, 'build/.ninja/addon/w9xcore-sys');
     const cases = [];
     for (const [name, image] of [['compat', 'w9xcore.sys'], ['ios', 'w9xcore.386']]) {
         const started = performance.now();
         const out = path.join(output, name + '-instructions');
-        const receipt = await observe(out, capture => runMachine({ Case: name, out, build, capture,
+        const receipt = await observe(out, capture => runMachine({ Case: name, out, build, capture, signal,
             Driver: name === 'compat' && unitInput(path.join(compatBuild, image)),
             Listing: name === 'compat' && unitInput(path.join(compatBuild, 'w9xcore-sys.lst')) }));
         cases.push({ name: name + '-instructions', component: 'addon', architecture: 'x64', passed: true,
@@ -195,7 +189,7 @@ async function verifyInstructions(build) {
         'PASS NLSSET two arguments, provider failures and readback');
     const capture = {};
     const args = payloads.flatMap(({mode, payload}) => [mode, payload]);
-    const execution = await runOwned(machine, ['--batch', ...args], { capture, timeout: 20000 });
+    const execution = await runOwned(machine, ['--batch', ...args], { capture, timeout: 20000, signal });
     assert.equal(execution.exit, 0, capture.stdout + capture.stderr);
     const rows = capture.stdout.split(/\t(\d+)\r?\n/);
     assert.equal(rows.pop(), '');
@@ -208,12 +202,6 @@ async function verifyInstructions(build) {
                 { id: 'payload', sha256: hashFile(payload) }] });
     }
     return cases;
-}
-
-async function executeInputs(build) {
-    assert(!fs.existsSync(output), 'Addon workspace must be fresh: ' + output);
-    return [...await verifyVdds(), ...await verifyAddonTools(path.join(output, 'vectors')),
-        ...await verifyInstructions(build)];
 }
 
 // All rows execute native code against files or a fresh machine. An unchanged
@@ -258,22 +246,39 @@ const scenarios = {
     'vdmboot-admission': ['worker and COMMAND before UMB', 'incorrect boot admission'],
     'nlsset-instructions': ['argument pairs and provider failures', 'wrong argument handling or readback']
 };
-if (Mode === 'qualify') {
-    assert(process.env.NTVDM_SUITE_DESKTOP);
-    await verifyDriverImages();
-} else if (buildOnly) {
-    await buildInputs();
-} else {
+
+export async function verifyAddon(root, {pipe = true} = {}) {
+    const start = performance.now();
+    const signal = AbortSignal.timeout(600000);
+    const output = checkedPath(root, {buildOnly:true});
+    assert(!fs.existsSync(output), 'Addon workspace must be fresh: ' + output);
     const fixture = unitInput(machine);
     const fixtureSha256 = pipe ? undefined : hashFile(fixture);
     const preparationMs = Math.round(performance.now() - start);
-    const cases = await executeInputs({fixtureSha256});
+    const cases = [...await verifyVdds(signal), ...await verifyAddonTools(path.join(output, 'vectors'), signal),
+        ...await verifyInstructions(output, {fixtureSha256}, pipe, signal)];
+    signal.throwIfAborted();
     for (const row of cases) [row.input, row.fault] = scenarios[row.name];
     const elapsedMs = Math.round(performance.now() - start);
-    const report = { cases, preparationMs, buildMs: 0, executionMs: elapsedMs - preparationMs, elapsedMs };
-    if (pipe) console.log(JSON.stringify(report));
-    else {
-        writeJson(path.join(output, 'result.json'), report);
-        console.log('PASS addon units: ' + cases.length + ' groups');
+    return { cases, preparationMs, buildMs: 0, executionMs: elapsedMs - preparationMs, elapsedMs };
+}
+
+if (import.meta.main) {
+    const { OutputRoot, Mode, ImageRoot } = fixtureOptions([], ['OutputRoot','Mode','ImageRoot']);
+    if (Mode === 'qualify') {
+        assert(process.env.NTVDM_SUITE_DESKTOP && ImageRoot);
+        await verifyDriverImages(checkedPath(ImageRoot, {buildOnly:true}));
+    } else if (process.env.NTVDM_BUILD_TEST_INPUTS === '1') {
+        assert(OutputRoot);
+        await buildInputs(OutputRoot, Mode);
+    } else {
+        assert(OutputRoot);
+        const pipe = process.env.NTVDM_UNIT_REPORT === 'stdout';
+        const result = await verifyAddon(ImageRoot ?? OutputRoot, {pipe});
+        if (pipe) console.log(JSON.stringify(result));
+        else {
+            writeJson(path.join(checkedPath(ImageRoot ?? OutputRoot, {buildOnly:true}), 'result.json'), result);
+            console.log('PASS addon units: ' + result.cases.length + ' groups');
+        }
     }
 }

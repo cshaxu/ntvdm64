@@ -11,9 +11,9 @@ import { registry } from './reg/verify-layout.mjs';
 import { utilities } from './verify-patch-utilities.mjs';
 import { winpath } from './winpath/verify-win95-relocation.mjs';
 
-export async function verifyAddonTools(samples) {
+export async function verifyAddonTools(samples, signal) {
     const cases = [];
-    const session = toolSession();
+    const session = toolSession(signal);
     const exe = name => path.join(repo, 'build/.ninja/addon', name, name + '.exe');
     async function verify(name, providers, check, args, outputOption) {
         const reportRoot = path.join(samples, name);

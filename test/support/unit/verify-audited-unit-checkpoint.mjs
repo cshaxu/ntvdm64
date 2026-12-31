@@ -57,7 +57,10 @@ async function runUnitCheckpoint(OutputRoot, reserve, write, limit, persist) {
             name:'test-' + group, group, script:'test/support/unit/verify-test-support-units.mjs', args:['--group',group]
         })) : [],
         ctest,
-        ...includesOwner('addon') ? [{name:'addon', priority:unitLayer('addon'), script:'test/addon/verify-units.mjs', args:[]}] : [],
+        ...includesOwner('addon') ? [{name:'addon', priority:unitLayer('addon'), async run(root) {
+            const { verifyAddon } = await import('../../addon/verify-units.mjs');
+            return verifyAddon(root);
+        }}] : [],
         host, replay
     ];
     for (const lane of lanes) lane.receipt = {name:lane.name, status:'not-run'};
@@ -285,7 +288,7 @@ async function runLane(context, lane, onMessage, plan) {
         const processResult = await runOwned(executable, args, {
             capture, timeout: 600000,
             env: {...process.env, CMAKE_BUILD_PARALLEL_LEVEL: String(status.slots),
-                NTVDM_TEST_MEDIA: ['native-host','addon'].includes(lane.name) ? process.env.NTVDM_TEST_MEDIA : undefined,
+                NTVDM_TEST_MEDIA: lane.name === 'native-host' ? process.env.NTVDM_TEST_MEDIA : undefined,
                 NTVDM_UNIT_REPORT: 'stdout', NTVDM_CPU_PLAN: lane.primary ? JSON.stringify(plan) : undefined,
                 NTVDM_UNIT_CPU_PROFILE: lane.cpuProfile ?? cpuProfile},
             onMessage, onSpawn: id => { pid = id; }
