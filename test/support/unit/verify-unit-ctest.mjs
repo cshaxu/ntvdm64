@@ -115,7 +115,7 @@ async function execute(state, {architecture, tree, tests, cache}, registrations,
     let occupiedMs = 0;
     const selected = tests.filter(test => registrations.has(test.name)).map(test => {
         const props = Object.fromEntries(test.properties.map(p => [p.name, p.value]));
-        // PROCESSORS is a CTest scheduling hint. Never weaken an exclusive test.
+        assert.equal(props.PROCESSORS ?? 1, 1, 'One slot per CTest: ' + test.name);
         assert(!props.RUN_SERIAL, 'Exclusive CTest needs an isolated fixture: ' + test.name);
         return {...test, props, timeout: (props.TIMEOUT ?? 600) * 1000};
     });
