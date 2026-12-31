@@ -1,4 +1,4 @@
-import { checkRetirement, packet, words } from './receipts.mjs';
+import { checkRetirement, packet, traceSince, words } from './receipts.mjs';
 import { win16Image } from './images.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -122,7 +122,7 @@ export async function documents({stage, bin, observer, out, tool, profile, query
     async function dialog(worker) {
         const offset = fs.statSync(trace).size;
         await probe('DLGPROBE');
-        checkDialog(file, fs.readFileSync(trace).subarray(offset).toString(), worker);
+        checkDialog(file, traceSince(trace, offset), worker);
     }
     await withMineObserver(observer, stage, bin,
         { env, queryPid, inheritedDesktop: true, target: app('CALC'), timeout: 180000 }, async ({ worker, desktop, launcherExited }) => {

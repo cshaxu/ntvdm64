@@ -79,7 +79,9 @@ async function observeConsole(io, {observer,frontendPid,getDesktop,done,action,e
             const input=windowRecords(submit);
             let windowed = false;
             async function screen() {
-                if (!windowed) return io.screen(pid);
+                // Polls require a matching frame. A missed snapshot is not a
+                // match, and no input is replayed while the window changes.
+                if (!windowed) return io.screen(pid,{optional:true});
                 const {status,text}=await readFrame();
                 return status===0 ? text.trimEnd() : '';
             }

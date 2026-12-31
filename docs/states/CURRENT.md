@@ -8,7 +8,7 @@
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T519 S24 P6–P7, Ordinary |
+| Identifier Mode | Numeric T519 S24 P8, Ordinary |
 | Candidate Proposal | [Suites](../proposals/proposal-integration-suites-001.md) |
 | Original Owner Request | Execute the approved build, gate and test audit plan. |
 | Admission And Approval | Owner approved S23 disposition and S24–S29 sequence. Only S24 active. |

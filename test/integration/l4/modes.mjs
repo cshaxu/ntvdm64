@@ -1,3 +1,4 @@
+import { bindFields } from '../../../tools/build/stage-dos.mjs';
 import { matchesSurface } from '../observation/surface.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -15,13 +16,12 @@ export function prepareCheck(c, version, fields) {
     const file = fs.readFileSync(image(version === '31' ? 'PATINV.EXE' : 'W31CHECK.EXE'));
     // Windows 3.0 requires the NE target version to match its loader.
     if (version === '30') file.writeUInt16LE(0x300, file.readUInt32LE(60) + 62);
+    const paths = {};
     for (const [key, value] of Object.entries(fields)) {
-        const slot = file.indexOf('@W31_' + key + '@');
-        assert(slot >= 0 && value.length < 128, key);
         if (value.endsWith('.BIN')) assert(!fs.existsSync(path.join(c, value.slice(3))), value);
-        file.fill(0, slot, slot + 128).write(value, slot, 'ascii');
+        paths['W31_' + key] = value;
     }
-    create(path.join(c, 'CHECK.EXE'), file);
+    create(path.join(c, 'CHECK.EXE'), bindFields(file, paths));
 }
 
 export function readReady(file, mode, patinvert = false) {

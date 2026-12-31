@@ -1,4 +1,4 @@
-import { bindInstall } from '../../../tools/build/stage-dos.mjs';
+import { bindFields, bindInstall } from '../../../tools/build/stage-dos.mjs';
 import { runConsole } from '../observation/console-receipt.mjs';
 import { withSurface, surfaceHash } from '../observation/surface.mjs';
 import assert from 'node:assert/strict';
@@ -35,14 +35,10 @@ const preserve=(file,target)=>fs.copyFileSync(file,target,fs.constants.COPYFILE_
 const inputKeys=new Map([[13,131073],[8,131074],[27,196609],[9,196610],[16,196611],[17,196612],[18,196613],[186,59],[190,46],[220,92]]);
 const modifiers=new Map([[16,4],[17,1],[18,2]]);
 
-async function stageController({dest,patch,win,version}) {
-    const controller=path.join(win,'VMTEST.EXE');
-    fs.writeFileSync(controller,bindInstall(dest,'VM'+version.toUpperCase()+'.EXE'),{flag:'wx'});
-    const capture={};
-    const bound=await runOwned(path.join(repo,'build/.ninja/fixtures-x64/win31-probe-paths.exe'),
-        ['--fields',controller,'@W31_BOOT_PATH@',patch('BOOT.BIN'),'@W31_READY_PATH@',patch('READY.BIN')],
-        {capture,timeout:10000});
-    assert.equal(bound.exit,0,'Controller path binding failed '+capture.stdout+capture.stderr);
+function stageController({dest,patch,win,version}) {
+    const image=bindInstall(dest,'VM'+version.toUpperCase()+'.EXE');
+    bindFields(image,{W31_BOOT_PATH:patch('BOOT.BIN'),W31_READY_PATH:patch('READY.BIN')});
+    fs.writeFileSync(path.join(win,'VMTEST.EXE'),image,{flag:'wx'});
 }
 
 const dosEditor=['EDIT.COM','EDIT.HLP','QBASIC.EXE','QBASIC.HLP'];
@@ -63,7 +59,7 @@ async function bootEditors(profile,stage,binary) {
     fs.cpSync(InstallSource,c,{recursive:true});
     for(const f of ['VDMBOOT.COM','VDMFAT.DLL'])preserve(addon(f),path.join(cwd,f));
     const identity=await profile.prepare(disk);
-    await stageController(disk);
+    stageController(disk);
     if(mciAudio)disk.soundCases=prepareEditorAudio(dest,win,audioSource);
     for(const n of ['A','B']){
         fs.writeFileSync(patch(n+'.TXT'),'seed'+n);

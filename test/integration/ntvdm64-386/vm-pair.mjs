@@ -1,3 +1,4 @@
+import { bindFields } from '../../../tools/build/stage-dos.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -53,7 +54,6 @@ export async function prepareEditorGrid(session) {
     const search = [path.join(pkg, 'system32'), path.join(process.env.SystemRoot, 'System32'), process.env.SystemRoot].join(';');
     const command = patch('ORDER.EXE') + ' T481-' + path.basename(dest) + ' A visible-roundtrip ' + patch('RESIZE') + '\r';
     fs.copyFileSync(path.join(repo, 'assets/test/host/ORDER.EXE'), patch('ORDER.EXE'), fs.constants.COPYFILE_EXCL);
-    fs.copyFileSync(path.join(repo, 'assets/test/win16/GRID31.EXE'), image, fs.constants.COPYFILE_EXCL);
     assert.equal((await buildFixture(['x64', 'win31-probe-paths'], {})).exit, 0, 'Identity binder unavailable');
     for (const role of roles) {
         const directory = patch('V' + role);
@@ -67,9 +67,12 @@ export async function prepareEditorGrid(session) {
             '--program', program, '--directory', directory, '--arguments', '', '--config', '', '--autoexec', '',
             '--close-on-exit', '--w386-flags', '0x21002', '--min-memory', '128', '--max-memory', '640'], 'pif-' + role);
     }
-    await run(binder, ['--fields', image, '@VM_API_PATH@', patch('VMLOAD.BIN'), '@VM_A_PATH@', patch('A.BIN'),
-        '@VM_B_PATH@', patch('B.BIN'), '@W31_BOOT_PATH@', patch('IGBOOT.BIN'), '@W31_READY_PATH@', patch('IGREADY.BIN'),
-        '@VM_AUDIO@', path.join(dest, 'PLAY31.EXE'), '@VM_RESIZE_A@', patch('A.PIF'), '@VM_RESIZE_B@', patch('B.PIF')],
-        'bind-controller');
+    const grid = fs.readFileSync(path.join(repo, 'assets/test/win16/GRID31.EXE'));
+    bindFields(grid, {
+        VM_API_PATH: patch('VMLOAD.BIN'), VM_A_PATH: patch('A.BIN'), VM_B_PATH: patch('B.BIN'),
+        W31_BOOT_PATH: patch('IGBOOT.BIN'), W31_READY_PATH: patch('IGREADY.BIN'),
+        VM_AUDIO: path.join(dest, 'PLAY31.EXE'), VM_RESIZE_A: patch('A.PIF'), VM_RESIZE_B: patch('B.PIF')
+    });
+    fs.writeFileSync(image, grid, {flag:'wx'});
     return () => verifyGrid(session);
 }

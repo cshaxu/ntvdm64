@@ -24,6 +24,18 @@ export function bindInstall(install, name) {
     return image;
 }
 
+// NUL-terminated fields in the Win16 test images occupy 128 bytes.
+export function bindFields(image, fields) {
+    for (const [name, value] of Object.entries(fields)) {
+        const marker = '@' + name + '@';
+        const pos = image.indexOf(marker);
+        assert(pos >= 0 && pos + 128 <= image.length && pos === image.lastIndexOf(marker), name);
+        assert(typeof value === 'string' && value.length < 128 && !/[^ -~]/.test(value), name);
+        image.fill(0, pos, pos + 128).write(value, pos, 'ascii');
+    }
+    return image;
+}
+
 export function stageDos(install, directory, name) {
     fs.writeFileSync(checkedPath(path.join(directory, name), { cache: true }), bindInstall(install, name));
 }

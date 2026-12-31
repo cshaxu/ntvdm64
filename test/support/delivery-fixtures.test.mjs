@@ -1,3 +1,4 @@
+import { bindFields } from '../../tools/build/stage-dos.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import fs from 'node:fs';
@@ -28,12 +29,12 @@ test('delivery fixture graphs contain only outstanding consumers and share overl
     assert.deepEqual(plan(), {x86: [], x64: ['observation-tools']});
     for (const v of ['30', '32'])
         assert.deepEqual(plan('win' + v + '-vdmboot-windowed-editors').x64,
-            ['console-startup-observer', 'win31-probe-paths', 'private-mouse-tools']);
+            ['console-startup-observer', 'private-mouse-tools']);
     assert.deepEqual(plan('win31-vdmboot-windowed-editors').x64,
         ['console-startup-observer', 'win31-probe-paths', 'private-mouse-tools']);
     for (const v of ['95', '98', 'me'])
         assert.deepEqual(plan('win' + v + '-vdmboot-windowed-editors').x64,
-            ['observation-tools', 'win31-probe-paths', 'private-mouse-tools']);
+            ['observation-tools', 'private-mouse-tools']);
     assert.deepEqual(plan('patch-relocation').x64, ['console-startup-observer', 'private-mouse-tools']);
     assert.deepEqual(plan('win3-vdmboot-modes'),
         {x86: [], x64: ['console-startup-observer', 'private-mouse-tools']});
@@ -125,4 +126,17 @@ test('normal fixture consumers reject missing inputs without invoking a build en
         const source = fs.readFileSync(path.join(repo, file), 'utf8');
         assert.doesNotMatch(source, /buildRunnerOptions\(|buildEnvironment\(|buildUnitTargets\(|buildFixture\(|build-fixtures\.cmd|BuildFixtureGraph\.cmake/, file);
     }
+});
+
+test('Win16 paths fit one unambiguous fixed field', () => {
+    const slot = Buffer.alloc(128);
+    slot.write('@W31_READY_PATH@');
+    const bind = (image, value) => bindFields(image, {W31_READY_PATH: value});
+    for (const image of [Buffer.alloc(128), slot.subarray(0,127), Buffer.concat([slot,slot])])
+        assert.throws(() => bind(image, 'A'));
+    for (const value of ['A'.repeat(128), 'A\0B', '文件']) assert.throws(() => bind(slot, value));
+    const next = Buffer.alloc(128, 42);
+    next.write('@W31_NEXT@');
+    assert.deepEqual(bindFields(next, {W31_NEXT:''}), Buffer.alloc(128));
+    assert.deepEqual(bind(slot, 'A'), Buffer.concat([Buffer.from('A'), Buffer.alloc(127)]));
 });

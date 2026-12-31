@@ -5,7 +5,7 @@
       "wow-desktop": ["win16-desktop"]
     },
     "x64": {
-      "win31-probe-paths": ["win30-vdmboot-windowed-editors", "win31-vdmboot-windowed-editors", "win32-vdmboot-windowed-editors", "win95-vdmboot-windowed-editors", "win98-vdmboot-windowed-editors", "winme-vdmboot-windowed-editors"],
+      "win31-probe-paths": ["win31-vdmboot-windowed-editors"],
       "private-mouse-tools": ["win101-ntdos", "win203-ntdos", "win3-vdmboot-modes", "win30-vdmboot-windowed-editors", "win31-vdmboot-windowed-editors", "win32-vdmboot-windowed-editors", "win95-vdmboot-windowed-editors", "win98-vdmboot-windowed-editors", "winme-vdmboot-windowed-editors", "patch-relocation"]
     },
     "fullObserver": ["win95-vdmboot-windowed-editors", "win98-vdmboot-windowed-editors", "winme-vdmboot-windowed-editors", "patch-relocation-95", "win16-desktop"]

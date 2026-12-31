@@ -3,7 +3,7 @@ import { guestPayload } from '../../support/guest-payload.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { awaitReceipt } from './receipts.mjs';
+import { awaitReceipt, traceSince } from './receipts.mjs';
 import { runOwned } from '../../support/fixture-process.mjs';
 
 const names = ['IDLPROBE', 'IDLPEER'];
@@ -28,7 +28,7 @@ function checkpoint(file, ticks, size, peer = false) {
 }
 
 function events(file, start = 0) {
-    const text = fs.readFileSync(file, 'latin1').slice(start);
+    const text = traceSince(file, start, 'latin1');
     return [...text.matchAll(/^(\d+) TaskRetirement tid=\d+ task=([0-9a-f]{8}) stage=(idle-dispatch|complete) status=0\r?$/gim)]
         .map(m => ({ pid: +m[1], task: parseInt(m[2], 16), idle: m[3] === 'idle-dispatch', at: m.index }));
 }

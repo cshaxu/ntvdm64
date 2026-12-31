@@ -8,7 +8,7 @@ import { withWowProfile } from '../observation/stage-package.mjs';
 import { guestPayload } from '../../support/guest-payload.mjs';
 import { withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
 import { win16Image } from './images.mjs';
-import { text } from './receipts.mjs';
+import { text, traceSince } from './receipts.mjs';
 
 const { PackageRoot, Observer, OutputRoot, Case } =
     fixtureOptions(['PackageRoot', 'Observer', 'OutputRoot', 'Case']);
@@ -74,7 +74,7 @@ function session(stage, bin) {
             }
         }
         console.log(label, 'ms', Math.round(performance.now() - started));
-        const records = () => trace && fs.existsSync(trace) ? fs.readFileSync(trace).subarray(begin).toString() : '';
+        const records = () => trace && fs.existsSync(trace) ? traceSince(trace, begin) : '';
         assert.equal(result.exit, 0, label + ' exit ' + result.exit + ' ' + result.stderr + result.stdout);
         if (!isolated) return {file, trace: {file: trace, read: records}, log: result.stdout};
         assert.match(result.stdout, /^result=exited\r?$/m);
