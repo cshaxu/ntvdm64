@@ -17,9 +17,5 @@ export function bootTools({ node, integration, sourceArgs, report, release, buil
     const relocate = (kind, ...args) => node(integration + 'tools/win-path/verify-relocation.mjs', [
         kind, '--bin', release, '--out', report('relocate-' + kind), ...args
     ]);
-    const addonProfile = profile => node('test/addon/verify-integration.mjs', [
-        '--profile', profile, '--output-root', report('addon-' + profile),
-        ...(profile.startsWith('media-') ? ['--media-root', path.join(process.env.NTVDM_TEMP, 'fixtures/media')] : [])
-    ], { timeout: 600000 });
-    return { editors, relocate, addonProfile };
+    return { editors, relocate };
 }

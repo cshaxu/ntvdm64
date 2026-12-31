@@ -8,14 +8,14 @@
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T519 S23 P1, Ordinary |
+| Identifier Mode | Numeric T519 S23 P2–P6, Ordinary |
 | Candidate Proposal | [Suites](../proposals/proposal-integration-suites-001.md) |
-| Original Owner Request | Close S22 and audit L5 twice from first principles against the eight quality rules. |
-| Admission And Approval | Owner admitted review and design. P2 onward proposed. |
+| Original Owner Request | Implement the L5 audit findings and improve the real 9x tests against all eight rules. |
+| Admission And Approval | Owner approved parallel implementation of all findings after P1. P2–P5 share one controller, image and build contract. |
 | Objective | Map each guard to its failure and owner. Minimize real work while preserving all distinct observations. |
 | Non-goals | No new suite, product changes, threshold changes or cached live sessions. |
 | Reference Baseline | abb3cc6506 and the P68 hot L5 receipt. |
-| Files And ABI Surface | P1 documentation only. No ABI change. |
+| Files And ABI Surface | Test entry, fixture build, Win16 test controller and assets, 386 observer and offline tools. No product ABI change. |
 | Applicable Rules | Execution, coding, architecture and documentation. |
 | Verification | Cross-review callers, controller and receipts. For implementation use four isolated slots, one per task and dependency order. |
 | Expected Markers | Separate 95, 98, Me and relocation results, captured audio, dual editors and safe shutdown. |

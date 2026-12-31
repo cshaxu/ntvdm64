@@ -29,7 +29,7 @@ Only .ccache and .ninja persist in build. Never write test output to source inst
 | S20 | Closed [P22](../evidence/t519-s20.md). L0–L2 jointly qualified at 10 s active each. |
 | S21 | [P8 L3 audit](../evidence/t519-s21.md). Both installations verified. Carry timing misses into S22. |
 | S22 | Closed by owner after [P68](../evidence/t519-s22.md#final-owner-closure), timing debt retained. |
-| S23 | Active [P1 L5 audit and design](../evidence/t519-s23.md). P2 through P6 proposed. [Historical handoff](#s23-readiness). |
+| S23 | Active [L5 implementation](../evidence/t519-s23.md). Owner approved P2 through P6. [Historical handoff](#s23-readiness). |
 | S24 | Owner requested [assertion review](#s24-assertion-review) across L0–L5 after S23. Await admission. |
 
 Count each entire command including common preparation and cleanup. Preserve

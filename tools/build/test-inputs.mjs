@@ -98,7 +98,8 @@ await withScratchDirectory('test-inputs', async out => {
             [process.execPath,'test/addon/verify-units.mjs','--mode','qualify','--image-root',path.join(out,'driver-images')],
             {capture,timeout:120000});
         assert.equal(result.exit,0,'Driver qualification failed: ' + capture.stdout + capture.stderr);
-    } else if (wants('basic-tools')) await run('tools', 'addon/verify-units', ['--mode','tools']);
+    } else if (wants('patch-relocation-95')) await run('win9x', 'addon/verify-units', ['--mode','win9x']);
+    else if (wants('basic-tools')) await run('tools', 'addon/verify-units', ['--mode','tools']);
     if (wants('basic-tools')) {
         const env = await buildEnvironment('x64'), capture = {};
         const r = await runOwned(path.join(env.NTVDM_CMAKE_BIN, 'cmake.exe'),
@@ -120,6 +121,7 @@ await withScratchDirectory('test-inputs', async out => {
         const [arch,kind] = key.split('/');
         await graph(arch,kind,[...targets]);
     }
+    if (wants('patch-relocation-95')) (await import('../../test/addon/win9x-drv/verify-baseline.mjs')).requireBaseline(true);
     if (wants(...manifest.suites.win9x)) {
         const result = await runOwned(process.env.ComSpec, ['/d','/c','tools\\build\\bootstrap.cmd'],
             {env: await buildEnvironment('x64'), stdout:path.join(out,'bootstrap.log'), timeout:300000});

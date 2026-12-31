@@ -16,10 +16,15 @@ jz .mv_report
 %endif
 .mv_sync:
 push ax
+%ifmacro indicator_tick 1
+indicator_tick 1
+%endif
 push word 0
 push word 0
 push word 0
 push word 0
 api 2,111                        ; SendMessage(WM_NULL)
+%ifnmacro indicator_tick 1
 mov byte [mv_synced-data],'1'
+%endif
 .mv_report:

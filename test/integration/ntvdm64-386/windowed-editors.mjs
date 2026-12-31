@@ -8,8 +8,8 @@ import { copyTestMedia, testMedia } from '../../support/test-media.mjs';
 import { performance } from 'node:perf_hooks';
 import { setTimeout as delay } from 'node:timers/promises';
 import { execFileSync, ownedDesktop } from "../../support/integration-process.mjs";
-import { buildOwnedPath, fixtureOptions, hashFile, repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
-import { reuseDesktopPreflight, verifiedPackageManifest, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
+import { buildOwnedPath, fixtureOptions, hashBytes, hashFile, repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
+import { runtimeWorkerPid, reuseDesktopPreflight, verifiedPackageManifest, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
 import { withWindowInput, windowRecords } from '../observation/window-input.mjs';
 import { verifyWindowedText } from './windowed-editor-frame.mjs';
 import { prepareEditorAudio, observeEditorAudio, verifyEditorAudio } from './editor-audio.mjs';
@@ -70,8 +70,10 @@ async function bootEditors(profile,stage,binary) {
         const args=profile.prompt(patch,n,executable);
         // These PATCH receipts belong to the editor command. The earlier LFN
         // probe writes its own binary A.END/B.END on the guest C drive.
-        if(!profile.win3)
-            fs.writeFileSync(patch('E'+n+'.BAT'),'@echo '+patch('%1')+' %2>'+n+'.RUN\r\n@'+patch('%1')+' %2\r\n@echo CLOSED>'+n+'.END\r\n',{flag:'wx'});
+        if(!profile.win3) {
+            const command=executable(n==='A'?'EDIT.EXE':'EDIT.COM')+' %1.TXT';
+            fs.writeFileSync(patch('E'+n+'.BAT'),'@echo '+command+'>'+n+'.RUN\r\n@'+command+'\r\n@echo CLOSED>'+n+'.END\r\n',{flag:'wx'});
+        }
         execFileSync(addon('PIF.EXE'),['create',path.join(win,n+'.PIF'),'--title','Prompt probe '+n,
             '--program',shell,'--directory',patch(''),'--arguments',args,'--config','','--autoexec','',
             '--close-on-exit','--w386-flags','0x21002','--min-memory','128','--max-memory','640']);
@@ -273,7 +275,8 @@ async function play(disk,{observe,safePowerOff}) {
         onSpawn:pid=>{observerPid=pid;started=Date.now();}
     }).then(result=>({result}),error=>({error})).finally(()=>{done=true;});
     const audio=captureStartup?.(disk,endpoint,controller.signal).then(()=>null,error=>error);
-    const mci=mciAudio&&observeEditorAudio(soundCases,observer,timeout,runtime,endpoint,controller.signal);
+    const mci=mciAudio&&observeEditorAudio(soundCases,
+        () => disk.startupWorkerPid ?? runtimeWorkerPid(observer,runtime),timeout,endpoint,controller.signal);
     const deadline=performance.now()+timeout+15000;
     const inputTimings=[];
     Object.assign(disk,{frames:[],roundtrips:[],inputTimings,output});
@@ -281,7 +284,6 @@ async function play(disk,{observe,safePowerOff}) {
     let last=performance.now(),wake,sequence=0,active;
     // Notifications can coalesce while the guest is still writing the packet.
     function waitRequest() {
-        if(!win3)return delay(20);
         return new Promise(resolve=>{
             const timer=setTimeout(ready,100);
             function ready(){clearTimeout(timer);wake=undefined;resolve();}
@@ -298,6 +300,7 @@ async function play(disk,{observe,safePowerOff}) {
             const packet=observerPid && readRequest(patch,sequence+1,win3);
             if(packet)return packet;
             if(safePowerOff && io && fs.existsSync(patch('EXITRET.BIN'))) {
+                disk.exitAt??=Date.now();
                 const image=await io.capture('power-off',true);
                 if(image?.length && safePowerOff(image)){
                     disk.powerOffAt=Date.now();
@@ -306,6 +309,7 @@ async function play(disk,{observe,safePowerOff}) {
                     return;
                 }
                 await delay(1000);
+                continue;
             }
             if(!done)await waitRequest();
         }
@@ -330,6 +334,7 @@ async function play(disk,{observe,safePowerOff}) {
             await dispatch(disk,io,packet);
             if(!win3 && buttons===0x8000)await checkOwner(frontend);
             await acknowledge(patch,next,deadline);
+            disk.lastAckAt=Date.now();
             sequence=next;
             active=undefined;
             const now=performance.now();
@@ -339,14 +344,16 @@ async function play(disk,{observe,safePowerOff}) {
         }
     }
     try {
+        fs.watch(patch(''),{signal:controller.signal},(_,name)=>{
+            if(!name||/^(?:MREQ\.BIN|EXITRET\.BIN|[AB]\.END)$/i.test(name))wake?.();
+        });
         if(win3){
-            fs.watch(patch(''),{signal:controller.signal},(_,name)=>{
-                if(!name||/^(?:MREQ\.BIN|[AB]\.END)$/i.test(name))wake?.();
-            });
             return await observe({observer,frontendPid:disk.frontendPid,getDesktop:desktop,done:()=>done,exercise});
         }
         // 9x binds once the first guest request proves the desktop is up.
         const first=await nextRequest();
+        disk.firstRequestAt=Date.now();
+        await disk.startupWorkerPid;
         const pid=await disk.frontendPid();
         assert(pid && pid!=='0','Missing editor frontend');
         await withWindowInput(path.dirname(frontendRoot),pid,desktop(),(submit,readFrame)=>
@@ -399,7 +406,11 @@ function verify({patch,executable,version,mouseCount,frames,roundtrips}) {
 export async function runEditors(profile) {
     const {pkg,observer,task,out,version,mciAudio,captureStartup,originals=[]}=profile;
     fs.mkdirSync(task,{recursive:true});
-    const before=originals.map(file=>hashFile(file));
+    const before=originals.map(file=>{
+        const bytes=fs.readFileSync(file);
+        profile.onOriginal?.(file,bytes);
+        return hashBytes(bytes);
+    });
     if((captureStartup||mciAudio)&&!reuseDesktopPreflight(mciAudio?25:9)){
         const preflight=await runOwned(observer,['--environment-check',mciAudio?'25':'9','-'],{
             timeout:15000

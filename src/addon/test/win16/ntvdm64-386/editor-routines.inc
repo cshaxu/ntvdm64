@@ -73,7 +73,7 @@ mov ax,return_b-data
 ; NTCON accepts key edges before COMMAND consumes them. Yield to the
 ; current VM until its batch starts or returns, before switching focus.
 editor_receipt:
-%ifdef WIN_VERSION
+%ifdef EDITOR_VERSION
 jmp .check
 %endif
 .pending:
@@ -294,14 +294,14 @@ je .send
 call activate_prompt
 .send:
 %if EDITOR_FRONTEND_KEYS && EDITOR_CHECK_SCREEN
-; Pair the edges of one command character only. COMMAND needs time to
-; consume each one, and the foreground window may change in between.
-; EXIT can destroy the prompt on Enter down. Deliver both edges before
-; waiting for its HWND to disappear, with no second frontend request.
+; Keep command Enter as separate
+; edges, except EXIT which can destroy the prompt on key down.
 cmp si,events_exit_end-data
 je .pair
+%ifndef EDITOR_VERSION
 cmp si,events_exit-data
 jae .edge
+%endif
 cmp bp,0x1c0d
 je .edge
 .pair:
@@ -474,7 +474,7 @@ popad
 ret
 %endif
 wait_gone:
-%ifdef WIN_VERSION
+%ifdef EDITOR_VERSION
 jmp .check
 %endif
 .pending:
@@ -732,7 +732,7 @@ mov [mouse_extent-data],ax
 push word 1
 api 2,179
 mov [mouse_extent-data+2],ax
-%if EDITOR_CHECK_SCREEN && !EDITOR_BOOT9X
+%ifdef EDITOR_VERSION
 ; The first click establishes INT33 coordinates after the fullscreen round trip.
 ; Subsequent clicks start at the measured USER cursor.
 cmp byte [mouse_receipt_digit-data],'0'
@@ -760,7 +760,7 @@ sub ax,[mouse_actual-data+2]
 mov [mouse_delta-data+2],ax
 mov ax,0x400
 call mouse_input
-%ifdef WIN_VERSION
+%ifdef EDITOR_VERSION
 ; Acknowledgement can arrive after USER has already applied the movement.
 push ds
 push word mouse_actual-data

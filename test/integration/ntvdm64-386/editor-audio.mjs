@@ -33,9 +33,9 @@ export function prepareEditorAudio(dest,win,source) {
     });
 }
 
-export async function observeEditorAudio(cases,observer,timeout,stage,image,signal) {
+export async function observeEditorAudio(cases,worker,timeout,image,signal) {
     for(const test of cases) {
-        try {await observeEndpoint(observer,timeout,stage,image,test,signal);}
+        try {await observeEndpoint(worker,timeout,image,test,signal);}
         catch(error){test.failure=error;}
     }
 }

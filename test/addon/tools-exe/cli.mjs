@@ -1,7 +1,7 @@
 import path from 'node:path';
 import assert from 'node:assert/strict';
-import { capturedTool, hashFile, runOwned } from '../../support/fixture-process.mjs';
-import { driverFor } from './files.mjs';
+import { capturedTool, hashFile, repo, runOwned } from '../../support/fixture-process.mjs';
+import { driverFor, toolFiles, toolSession } from './files.mjs';
 
 export const cliOptions = () => ({ ...capturedTool, env: { ...process.env } });
 
@@ -19,8 +19,25 @@ export function cli(remaining, limit, files) {
     };
 }
 
-// Integration uses the actual CLI on real files. Unit batches reset the
-// parser as needed and exchange only byte vectors and changed outputs.
+// Reuse one built parser for the byte-only parts of a real-media test.
+// Each new sample owns a fresh file table, independent of all earlier cases.
+export async function withFileVectors(name, action) {
+    const tool = path.join(repo, 'build/.ninja/addon', name, name + '.exe');
+    const session = toolSession();
+    function bind(file, bytes, limit) {
+        const files = toolFiles(true, session);
+        files.fs.writeFileSync(file, bytes);
+        const invoke = cli(() => limit, limit, files);
+        return {
+            read: () => files.fs.readFileSync(file),
+            run: args => invoke(tool, args.map(String))
+        };
+    }
+    try { return await action(bind); }
+    finally { await session.close(); }
+}
+
+// Physical transactions still invoke the release tool.
 export async function cliCases(tool, vectors, remaining, limit = 10000, files) {
     const invoke = cli(remaining, limit, files);
     const batch = [];

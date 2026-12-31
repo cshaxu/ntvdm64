@@ -2,12 +2,12 @@ import { cregFixture, updateChecksum } from '../records.mjs';
 import assert from 'node:assert/strict';
 import { toolFiles } from '../files.mjs';
 import path from 'node:path';
-import { fixtureOptions } from '../../../support/fixture-process.mjs';
+import { fixtureOptions, hashBytes } from '../../../support/fixture-process.mjs';
 import { systemRoot } from '../../../support/addon-format-evidence.mjs';
-import { cliCases, cliOptions } from '../cli.mjs';
+import { cliCases, cliOptions, withFileVectors } from '../cli.mjs';
 
 export async function registry(argv, remaining, files = toolFiles(false)) {
-    const { fs, freshEvidence, spawnSync, execFileSync, hashFile } = files;
+    const { fs, freshEvidence, execFileSync, hashFile } = files;
     const capturedTool = cliOptions();
     const [mode, ...args] = argv;
     const checks = new Map([
@@ -230,8 +230,8 @@ export async function registry(argv, remaining, files = toolFiles(false)) {
         assert.deepEqual(read(source), before);
 
         console.log('PASS SHCC shared values, node-table growth, string reuse, free chain and owner validation');
-        await verifyTransactions(paged, fullPage, shortPage);
-        return verifyMalformed(paged);
+        await verifyTransactions({ shcc:paged, fullPage, shortPage });
+        return verifyMalformed({ shcc:paged });
     }
 
     async function smallCreg() {
@@ -308,17 +308,28 @@ export async function registry(argv, remaining, files = toolFiles(false)) {
         return { flags: { driverSha256, cases } };
     }
 
-    async function verifyTransactions(shcc, fullPage, shortPage) {
+    async function verifyTransactions({ shcc, fullPage, shortPage, bind }) {
         // Page zero has no cursor dependency. Only request the next page after validating NEXT.
         async function pages(file, limit, firstPage) {
-            const hash = hashFile(file).toLowerCase();
+            // Keep real cross-page CLI and file access at 256. Exercise alternate
+            // page boundaries on the same bytes with one reusable parser.
+            const input = bind && limit !== 256 && read(file);
+            const vector = input && bind(file, input, 30000);
+            const hash = (input ? hashBytes(input) : hashFile(file)).toLowerCase();
             const results = [];
             const seen = new Set();
             let cursor = 0;
             let identity;
             while (true) {
-                const listing = !cursor && firstPage !== undefined ? firstPage :
-                    files.memory ? (await commands(['list', file, cursor, limit]))[0] : run('list', file, cursor, limit);
+                const request = ['list', file, cursor, limit];
+                let listing = !cursor ? firstPage : undefined;
+                if (listing === undefined) {
+                    if (vector && cursor) {
+                        const receipt = await vector.run(request);
+                        assert.equal(receipt.exit, 0, receipt.stderr);
+                        listing = receipt.stdout;
+                    } else listing = files.memory ? (await commands(request))[0] : run(...request);
+                }
                 const [header, ...records] = parse(listing);
                 assert(header.length === 3 && header[0] === 'HIVE' && header[1] === hash, 'Invalid hive identity');
                 if (identity) assert.deepEqual(header, identity);
@@ -424,54 +435,39 @@ export async function registry(argv, remaining, files = toolFiles(false)) {
         return rootProof;
     }
 
-    async function verifyMalformed(shcc) {
-        const spawn = (tool, args) => {
-            const result = spawnSync(tool, args, { timeout: remaining(10000), ...capturedTool });
-            if (result.error) throw result.error;
-            return result;
-        };
+    async function verifyMalformed({ shcc, bind }) {
         let entropy = 20261203;
         const next = limit => {
             entropy = (entropy * 48271) % 2147483647;
             return entropy % limit;
         };
-        for (const [label, source] of [['shcc', shcc], ['creg', options.System]]) {
-            if (!source) {
-                // Keep CREG's original deterministic corpus when SHCC ran in the medium suite.
-                if (label === 'shcc') for (let i = 0; i < 20 + 15 * (1 + 2 + 3 + 4) * 2; ++i) next(1);
-                continue;
+        // Preserve the original PRNG sequence across the two independent suites.
+        if (!shcc) for (let i = 0; i < 20 + 15 * (1 + 2 + 3 + 4) * 2; ++i) next(1);
+        const original = read(shcc || options.System);
+        const file = shcc || at('creg.dat');
+        const valid = {args: ['list', file, '0', '1'], input: original};
+        const vectors = [];
+        if (!shcc) assert.equal((await bind(file, original, 10000).run(valid.args)).exit, 0);
+        for (let index = 0; index < 80; ++index) {
+            const bytes = Buffer.from(original);
+            if (index >= 20) {
+                for (let flip = 0; flip < 1 + index % 4; ++flip) bytes[next(bytes.length)] ^= 1 << next(8);
             }
-            const original = fs.readFileSync(source);
-            const file = shcc || at(label + '.dat');
-            const listing = () => spawn(reg, ['list', file, '0', '1']);
-            if (!shcc) fs.writeFileSync(file, original);
-            if (!shcc) assert.equal(listing().status, 0, 'Valid small input failed: ' + label);
-            const vectors = [];
-            for (let index = 0; index < 80; ++index) {
-                const bytes = Buffer.from(original);
-                if (index >= 20) {
-                    for (let flip = 0; flip < 1 + index % 4; ++flip) bytes[next(bytes.length)] ^= 1 << next(8);
-                }
-                const input = index < 20 ? bytes.subarray(0, next(bytes.length)) : bytes;
-                if (shcc) {
-                    vectors.push({args: ['list', at('bad-' + index + '.dat'), '0', '1'], input});
-                    continue;
-                }
-                fs.writeFileSync(file, input);
-                const result = listing();
-                assert([0, 1].includes(result.status), label + ' input ' + index + ' returned ' + result.status);
+            const input = index < 20 ? bytes.subarray(0, next(bytes.length)) : bytes;
+            if (shcc) vectors.push({args: ['list', at('bad-' + index + '.dat'), '0', '1'], input});
+            else {
+                const {exit} = await bind(file, input, 10000).run(valid.args);
+                assert([0, 1].includes(exit), 'CREG input ' + index + ' returned ' + exit);
             }
-            if (shcc) {
-                const valid = {args: ['list', file, '0', '1'], input: original};
-                const driverSha256 = await cliCases(reg, [valid, ...vectors], remaining, 10000, files);
-                assert.equal(valid.result.exit, 0, 'SHCC vector reader must accept intact input');
-                for (const [i, {result}] of vectors.entries()) assert([0, 1].includes(result.exit), 'SHCC input ' + i);
-                return { driverSha256, malformed: vectors.length };
-            }
-            console.log('PASS ' + label + ' valid input and 80 malformed inputs');
         }
+        if (!shcc) return console.log('PASS CREG valid input and 80 malformed inputs');
+        const driverSha256 = await cliCases(reg, [valid, ...vectors], remaining, 10000, files);
+        assert.equal(valid.result.exit, 0, 'SHCC vector reader must accept intact input');
+        for (const [i, {result}] of vectors.entries()) assert([0, 1].includes(result.exit), 'SHCC input ' + i);
+        return { driverSha256, malformed: vectors.length };
     }
 
+    if (mode === 'batch' || mode === 'malformed') return withFileVectors('reg', bind => check({ bind }));
     return check();
 }
 

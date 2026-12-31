@@ -1,12 +1,13 @@
 // Compare the VDMBOOT long-name and timer drivers with their published images.
 // JS is used to resolve PE directory RVAs and reject changes outside timestamps.
 import assert from 'node:assert/strict';
+import { inputProofKey, invalidateProof, loadProof, saveProof, toolIdentity } from '../../support/proof.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { hashBytes, hashFile, repo } from '../../support/fixture-process.mjs';
 
 const release = path.join(repo, 'assets/release');
-const manifest = JSON.parse(fs.readFileSync(path.join(release, 'addon-manifest.json'), 'utf8'));
+const manifestFile = path.join(release,'addon-manifest.json');
 const targets = new Map([
     ['w9xlfn.386', 'w9xlfn'], ['w9xlfn.dll', 'w9xlfn-vdd'],
     ['w9xtimer.386', 'w9xtimer'], ['w9xtimer.dll', 'w9xtimer-vdd']
@@ -44,21 +45,41 @@ function equivalent(original, candidate, dll) {
     return copy.equals(original);
 }
 
-for (const row of manifest.drivers) {
-    const name = row.file.toLowerCase();
-    const target = targets.get(name);
-    if (!target) continue;
-    targets.delete(name);
-    const file = path.join(release, row.file);
-    const built = path.join(repo, 'build/.ninja/addon', target, row.file);
-    const original = fs.readFileSync(file);
-    assert.equal(hashBytes(original), row.sha256.toUpperCase(), name);
-    assert.equal(hashFile(path.join(repo, row.source)), row.sourceSha256.toUpperCase(), row.source);
-    for (const input of row.sources ?? []) {
-        const source = input.path ?? input.name;
-        const base = source.includes('/') ? repo : path.dirname(path.join(repo, row.source));
-        assert.equal(hashFile(path.join(base, source)), input.sha256.toUpperCase(), source);
+// A standalone L5 consumes only the qualification of the same physical
+// build and release. File replacement invalidates it even at equal size.
+const domain = 'w9x-driver-baseline';
+export function requireBaseline(build = false) {
+    if (build) invalidateProof(domain);
+    const manifest = JSON.parse(fs.readFileSync(manifestFile, 'utf8'));
+    const inputs = [manifestFile,import.meta.filename];
+    const pending = new Set(targets.keys());
+    for (const row of manifest.drivers) {
+        const name = row.file.toLowerCase();
+        const target = targets.get(name);
+        if (!target) continue;
+        assert(pending.delete(name),name);
+        const file = path.join(release, row.file);
+        const built = path.join(repo, 'build/.ninja/addon', target, row.file);
+        inputs.push(file,built,path.join(repo,row.source));
+        if(build) assert.equal(hashFile(path.join(repo, row.source)), row.sourceSha256.toUpperCase(), row.source);
+        for (const input of row.sources ?? []) {
+            const source = input.path ?? input.name;
+            const base = source.includes('/') ? repo : path.dirname(path.join(repo, row.source));
+            inputs.push(path.join(base,source));
+            if(build) assert.equal(hashFile(path.join(base, source)), input.sha256.toUpperCase(), source);
+        }
+        if(build) verifyImage(row,file,built);
     }
+    assert.equal(pending.size,0,'Missing '+[...pending].join(', '));
+    const key=inputProofKey(domain,inputs.map(toolIdentity),[]);
+    if(build) saveProof(key,true);
+    else assert.equal(loadProof(key),true,'Rebuild Windows 9x test inputs');
+}
+
+function verifyImage(row,file,built) {
+    const name=row.file.toLowerCase();
+    const original=fs.readFileSync(file);
+    assert.equal(hashBytes(original), row.sha256.toUpperCase(), name);
     const candidate = fs.readFileSync(built);
     const dll = name.endsWith('.dll');
     assert(equivalent(original, candidate, dll), name);
@@ -67,4 +88,3 @@ for (const row of manifest.drivers) {
     assert(!equivalent(original, changed, dll), 'Undetected byte change in ' + name);
     console.log(name, original.length, original.equals(candidate) ? 'identical' : 'timestamps only', hashBytes(candidate));
 }
-assert.equal(targets.size, 0, 'Missing ' + [...targets.keys()].join(', '));

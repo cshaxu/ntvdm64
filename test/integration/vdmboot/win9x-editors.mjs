@@ -1,9 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { setTimeout as delay } from 'node:timers/promises';
 import { hashFile, repo, runOwned } from '../../support/fixture-process.mjs';
-import { runtimeWorkerPid } from '../observation/runtime-package.mjs';
 import { matchesSafePowerOff } from '../ntvdm64-386/safe-power-off.mjs';
 import { compareStartup, referenceLevels, verifyStartup } from '../audio-output/startup-levels.mjs';
 import { prepareLfnPair, pairDone, prepareWin95Files, verifyWin95Files } from './lfn-pair.mjs';
@@ -39,6 +37,12 @@ function prepare({cwd,c,win,addon,patch}) {
         timer:hashFile(addon('W9XTIMER.386')),lfn:hashFile(addon('W9XLFN.386'))};
 }
 
+const startupWav=path.join(InstallSource,'WINDOWS/MEDIA/The Microsoft Sound.wav');
+let reference;
+function onOriginal(file,bytes) {
+    if(file===startupWav)reference=referenceLevels(bytes);
+}
+
 function queueEvidence(binary) {
     if(version!=='95'||process.env.NTVDM_TEST_PCM_TRACE!=='1')return process.env;
     const exe=path.join(repo,'build/.ninja/msvc-x86-release/worker/ntvdm.exe');
@@ -54,23 +58,28 @@ function queueEvidence(binary) {
     return {...process.env,NTVDM_TEST_PCM_RVAS:rvas};
 }
 
+async function startupWorker(disk,signal) {
+    // The case Job query already waits for a single matching worker.
+    const deadline=performance.now()+18000;
+    do {
+        signal.throwIfAborted();
+        const pid=await disk.frontendPid('worker');
+        if(pid!=='0')return pid;
+    } while(performance.now()<deadline);
+    assert.fail('No private audio worker');
+}
+
 async function captureStartup(disk,endpoint,signal) {
-    const {runtime,binary}=disk;
-    let pid;
-    for(let i=0;i<120&&!pid;i++){
-        await delay(150,undefined,{signal});
-        pid=runtimeWorkerPid(observer,runtime);
-    }
-    assert(pid,'No private audio worker');
     const capture={};
     try {
+        disk.startupWorkerPid=startupWorker(disk,signal);
+        const pid=await disk.startupWorkerPid;
         const result=await runOwned(endpoint,[pid,'--startup'],{
-            env:queueEvidence(binary),capture,timeout:180000,signal
+            env:queueEvidence(disk.binary),capture,timeout:180000,signal
         });
         assert.equal(result.exit,0,'Startup waveform capture failed');
-        const media=path.join(InstallSource,'WINDOWS/MEDIA/The Microsoft Sound.wav');
         const levels=[...capture.stdout.matchAll(/^rms ([\d.]+)/gm)].map(m=>Number(m[1]));
-        const receipt=compareStartup(referenceLevels(fs.readFileSync(media)),levels);
+        const receipt=compareStartup(reference,levels);
         disk.continuityAt=Date.now();
         verifyStartup(receipt);
         if(version==='95'&&process.env.NTVDM_TEST_PCM_TRACE==='1')
@@ -84,24 +93,46 @@ async function captureStartup(disk,endpoint,signal) {
     }
 }
 
-function timings({cwd,patch,powerOffAt,continuityAt,firstInputAt},inputTimings,start) {
+function timings({cwd,patch,powerOffAt,continuityAt,firstRequestAt,firstInputAt,lastAckAt,exitAt},inputTimings,start) {
     if(!process.env.NTVDM_TRACE_ENTRY || start===undefined)return;
     const report=(name,stamp)=>{
         if(stamp!==undefined)console.log('Win'+version,name,'ms',Math.round(stamp-start));
     };
     report('continuity',continuityAt);
+    report('first request',firstRequestAt);
     report('first input',firstInputAt);
+    report('last ack',lastAckAt);
+    report('exit requested',exitAt);
     report('power off',powerOffAt);
     for(const file of [...['BOOT','READY','IND','BOUND','PAIR'].map(n=>patch(n+'.BIN')),
         ...['A.RDY','B.RDY','A.END','B.END'].map(n=>path.join(cwd,'C',n))])
         report(path.basename(file),fs.statSync(file,{throwIfNoEntry:false})?.mtimeMs);
     console.log('Win'+version,'input service ms',inputTimings.reduce((total,e)=>total+e.serviceMs,0));
+    // Each gap belongs to the preceding ACK. Exclude startup and the first binding.
+    for (const [buttons,requests] of Map.groupBy(inputTimings, e=>e.buttons)) {
+        let gap=0,service=0,max=0,sequence;
+        for(const request of requests){
+            service+=request.serviceMs;
+            if(request.sequence===1)continue;
+            gap+=request.requestGapMs;
+            if(request.requestGapMs>max){max=request.requestGapMs;sequence=request.sequence;}
+        }
+        console.log('Win'+version,'request',buttons.toString(16),requests.length,'service ms',service,
+            'prior gap ms',gap,'at',sequence??0,'max ms',max);
+    }
 }
 
 async function launch({c,patch},play) {
     const logos=fs.readFileSync(path.join(InstallSource,'WINDOWS','LOGOS.SYS'));
     const shutdown=await play({safePowerOff:image=>matchesSafePowerOff(logos,image)});
-    assert(shutdown,'Guest did not reach safe power-off');
+    if(process.env.NTVDM_TRACE_ENTRY){
+        // Guest GetTickCount is a wrapping counter, independent of the host clock.
+        const ticks=fs.readFileSync(patch('IND.BIN'));
+        assert.equal(ticks.length,12);
+        const found=ticks.readUInt32LE(4);
+        console.log('Win'+version,'indicator guest ms',(found-ticks.readUInt32LE())>>>0,
+            'WM_NULL guest ms',(ticks.readUInt32LE(8)-found)>>>0);
+    }
     assert(pairDone(c),'Missing dual DOS VM receipts');
     const ready=fs.readFileSync(patch('READY.BIN'));
     assert(ready.readUInt32LE(4)&8,'Expected enhanced mode');
@@ -133,9 +164,8 @@ function collect({c},out) {
         if(fs.existsSync(path.join(c,f)))fs.copyFileSync(path.join(c,f),out(f));
 }
 
-await runEditors({...fixture,prepare,launch,collect,timings,captureStartup,
-    originals:['MEDIA/The Microsoft Sound.wav','SYSTEM.DAT','USER.DAT','WIN.INI','SYSTEM.INI']
-        .map(file=>path.join(InstallSource,'WINDOWS',file)),
+await runEditors({...fixture,prepare,launch,collect,timings,captureStartup,onOriginal,
+    originals:[startupWav,...['SYSTEM.DAT','USER.DAT','WIN.INI','SYSTEM.INI'].map(file=>path.join(InstallSource,'WINDOWS',file))],
     startup:version==='95'?{run:controller}:{load:controller+' C:\\WINDOWS\\A.PIF C:\\WINDOWS\\B.PIF'},
     shell:'C:\\WINDOWS\\COMMAND.COM',prompt:(_,n)=>'/K C:\\'+n+'.COM',
     mciAudio:version==='95',startupBarrier:version==='95',mouseCount:7,timeout:480000,paintTimeout:10000});

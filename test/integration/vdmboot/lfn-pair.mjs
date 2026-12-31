@@ -6,7 +6,7 @@ import { repo } from '../../support/fixture-process.mjs';
 export function prepareLfnPair(c, base, prompt, mouse=false) {
     for(const role of ['A','B']) {
         const value=role.charCodeAt(0);
-        for(const ext of ['END','RDY','COM'])assert(!fs.existsSync(path.join(c,role+'.'+ext)));
+        for(const ext of ['END','RDY'])assert(!fs.existsSync(path.join(c,role+'.'+ext)));
         const local=path.join(c,'V'+role), remote=path.join(base,'V'+role);
         fs.mkdirSync(local);
         fs.mkdirSync(remote);
@@ -24,28 +24,30 @@ export function prepareLfnPair(c, base, prompt, mouse=false) {
             data.write(value, i * 128);
         });
         fs.writeFileSync(path.join(c, role + '.LFN'), data, { flag: 'wx' });
-        fs.copyFileSync(path.join(repo, 'assets/test/dos/LFN' + role + '.COM'), path.join(c, role + '.COM'));
+        fs.copyFileSync(path.join(repo, 'assets/test/dos/LFN' + role + '.COM'), path.join(c, role + '.COM'), fs.constants.COPYFILE_EXCL);
     }
 }
 
 export function pairDone(c) {
-    const done=['A.END','B.END'].map(file=>path.join(c,file));
-    if(!done.every(file=>fs.statSync(file,{throwIfNoEntry:false})?.size===32))return false;
-    const ids=done.map(file=>{
-        const data=fs.readFileSync(file);
-        console.log(path.basename(file),data.toString('hex'));
+    // The installation observer can arrive before either VM has closed its receipt.
+    const ids=[];
+    for(const role of ['A','B']){
+        const file=path.join(c,role+'.END'), dir=path.join(path.dirname(c),'V'+role);
+        let data;
+        try { data=fs.readFileSync(file); }
+        catch(error){ if(error.code==='ENOENT')return false; throw error; }
+        if(data.length!==32)return false;
         assert.equal(data.readUInt16LE(2),936);
-        const role=path.basename(file)[0], dir=path.join(path.dirname(c),'V'+role);
         assert.equal(data.readUInt16LE(28),2,file+' missing file');
         assert.equal(data.readUInt16LE(30),0,file+' update');
         assert.deepEqual(fs.readFileSync(path.join(dir,'\u4e2d\u6587 filename.txt')),Buffer.of(role.charCodeAt(0)));
         assert.deepEqual(fs.readFileSync(path.join(dir,'\u2553\u2568\u256c\u2500 filename.txt')),Buffer.of(role.charCodeAt(0)+23));
         [4,0,2,4,4,6,8,10].forEach((offset,i)=>{
             assert.equal(data.readUInt16LE(5+3*i),0,file+' open '+i+' CP '+data.readUInt16LE(2));
-            assert.equal(data[4+3*i],path.basename(file).charCodeAt(0)+offset,file+' data '+i);
+            assert.equal(data[4+3*i],role.charCodeAt(0)+offset,file+' data '+i);
         });
-        return data.readUInt16LE();
-    });
+        ids.push(data.readUInt16LE());
+    }
     assert(ids[0] && ids[1] && ids[0]!==ids[1]);
     return true;
 }
@@ -74,13 +76,14 @@ export function verifyWin95Files(patch, folder) {
     const expected = Buffer.from(Array.from({ length: 65573 }, (_, i) => (i * 31 + 7) & 255));
     assert.deepEqual(fs.readFileSync(path.join(folder, 'LFRSRC.BIN')), expected);
     assert.deepEqual(fs.readFileSync(path.join(folder, 'LFRCOPY.BIN')), expected.subarray(3, -4));
-    assert(fs.readdirSync(folder).includes('Sample directory'));
+    const names=fs.readdirSync(folder);
+    assert(names.includes('Sample directory'));
     // Win95's VFAT checks both names. Host short names belong to a different volume.
     assert.deepEqual(fs.readFileSync(path.join(folder, 'Sample directory', 'witness.bin')), Buffer.from('LFN-data'));
     assert(!fs.existsSync(path.join(folder, '!$LFR$.TMP')));
     assert(!fs.existsSync(path.join(folder, 'LFN delete witness.tmp')));
     const name = 'Long filename test.tmp';
-    assert(fs.readdirSync(folder).includes(name), 'Host did not receive the exact long file name');
+    assert(names.includes(name), 'Host did not receive the exact long file name');
     assert.deepEqual(fs.readFileSync(path.join(folder, name)), Buffer.from('LFN-data'), 'Wrong long file contents');
     console.log('Win95 LFN verified',name,'volume',stat(27),'mapped bytes',stat(30));
 }

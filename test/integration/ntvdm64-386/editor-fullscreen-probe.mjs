@@ -33,7 +33,6 @@ export async function verifyEditorFullscreen({ capture, frontend, prefix,
     async function tap(scan,value) {
         await key(scan,value,1,0);
         await key(scan,value,0,0);
-        if(!win3)await delay(100);
     }
     async function captureFailure(base) {
         const image=await capture('fullscreen',true);
@@ -74,36 +73,39 @@ export async function verifyEditorFullscreen({ capture, frontend, prefix,
                 await key(23,73,0,0,true);
                 cai=true;
             }
-            await delay(win3 ? Math.max(1,next-performance.now()) : pause);
+            await delay(Math.max(1,next-performance.now()));
             pause=Math.min(50,pause*2);
         } while(performance.now()<until);
         // Summarize only the final in-memory response. The Console and
         // surface can already have disappeared while changing readers.
         if(previous) console.error(base, {menu:menu.test(previous),
             help:/Removes currently loaded file from memory/i.test(previous),
-            tracking:/Enter=Display Menu/i.test(previous), document:seed.test(previous)});
+            tracking:tracking.test(previous), ready:documentReady.test(previous),
+            document:seed.test(previous), title:previous.split(/\r?\n/).slice(0,4)});
         try { await captureFailure(base); }
         catch(error) { console.error('Fullscreen diagnostics unavailable',error); }
         const last=previous?.split(/\r?\n/).filter(row=>row.trim()).slice(-2).join(' ').slice(-200);
         assert.fail('Expected '+kind+' frame at '+suffix+' status '+status+' cai='+cai+' last '+(last??'no frame'));
     }
     const menu=/Save As|New File/i;
+    const tracking=/Enter=Display Menu/i, documentReady=/Press ALT to activate menus/i;
+    const reader=/Enter=Display Menu|Press ALT to activate menus/i;
+    // The seed can remain visible behind the menu. Require the document and
+    // its input prompt in the same frame before clicking or switching modes.
+    const loaded=/^(?=[\s\S]*seedB)[\s\S]*Press ALT to activate menus/i;
+    async function document(round,entering) {
+        const stop=performance.now()+10000, stable=entering&&win3;
+        let text=await frame('text',(entering?'full':'dismiss')+round,stable?seed:reader,10000,stable);
+        if(tracking.test(text))await tap(1,escape);
+        if(tracking.test(text)||!documentReady.test(text)||!seed.test(text))
+            text=await frame('text',(entering?'document':'resumed')+round,win3?documentReady:loaded,
+                win3&&!entering?10000:stop-performance.now(),stable);
+        assert.match(text,seed);
+    }
     await frame('graphics','initial');
     for(const round of singleRound ? [singleRound] : [1,2]) {
         await chord();
-        // Alt+Enter can leave EDIT tracking its menu bar. Dismiss that state
-        // before checking the document, even when the menu obscures the seed.
-        const stop=performance.now()+10000;
-        // Alt-up can reach EDIT after its first text paint. The seed is also
-        // visible behind a menu. Check the reader state before the click.
-        const documentReady=/Press ALT to activate menus/i;
-        const initial=await frame('text','full'+round,win3 ? seed : /Enter=Display Menu|seedB/,10000,win3);
-        const tracking=/Enter=Display Menu/i.test(initial);
-        if (tracking) await tap(1,escape);
-        if (tracking || (win3 && !documentReady.test(initial))) {
-            const text=await frame('text','document'+round,win3?documentReady:seed,stop-performance.now(),win3);
-            assert.match(text,seed);
-        } else assert.match(initial,seed);
+        await document(round,true);
         const deadline=performance.now()+5000;
         if(win3) {
             await send('--mouse',-4096,-4096,0,0,40,4,0,0,0,0,1,0);
@@ -111,7 +113,7 @@ export async function verifyEditorFullscreen({ capture, frontend, prefix,
             // Keep the button down until the visible menu has stopped repainting.
             try {await frame('text','press'+round,open,deadline-performance.now(),true);}
             finally {await send('--mouse',0,0,0,0);}
-        } else await send('--mouse',-4096,-4096,0,100,40,4,0,100,0,0,1,100,0,0,0,100);
+        } else await send('--mouse',-4096,-4096,0,100,40,4,0,100,0,0,1,100,0,0,0,0);
         // EDIT paints the labels before it accepts the mouse release. The New
         // item's help replaces "Enter=Display Menu" when selection is ready.
         // The help line and menu body can repaint in separate frames.
@@ -119,15 +121,7 @@ export async function verifyEditorFullscreen({ capture, frontend, prefix,
         const text=await frame('text','menu'+round,ready,win3?deadline-performance.now():5000);
         assert.match(text,menu,'Mouse click did not open fullscreen editor File menu: '+text);
         await send('--key',1,escape,1,0,1,escape,0,0);
-        if(win3) {
-            // The seed remains visible behind the open menu. Do not switch
-            // modes until Escape has returned control to the document.
-            const resumed=await frame('text','dismiss'+round,/Enter=Display Menu|Press ALT to activate menus/i);
-            if(/Enter=Display Menu/i.test(resumed)) await tap(1,escape);
-            const document=/Press ALT to activate menus/i.test(resumed) ? resumed :
-                await frame('text','resumed'+round,/Press ALT to activate menus/i);
-            assert.match(document,seed);
-        } else await frame('text','resumed'+round,seed);
+        await document(round,false);
         await chord();
         await frame('graphics','window'+round);
     }

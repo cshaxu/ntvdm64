@@ -2,15 +2,15 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { setTimeout as delay } from 'node:timers/promises';
 import { runOwned } from '../../support/fixture-process.mjs';
-import { runtimeWorkerPid } from '../observation/runtime-package.mjs';
 
-export async function observeEndpoint(observer, timeout, stage, endpoint, { marker, ready }, signal) {
+
+export async function observeEndpoint(worker, timeout, endpoint, { marker, ready }, signal) {
     const deadline = Date.now() + timeout + 30000;
     while (!fs.existsSync(marker)) {
         assert(Date.now() < deadline, 'Guest MCI start marker timed out');
         await delay(50, undefined, { signal });
     }
-    const pid = runtimeWorkerPid(observer, stage);
+    const pid = await worker();
     assert(pid, 'No guest worker at MCI start');
     const result = await runOwned(endpoint, [ready, pid], { signal, timeout: 70000 });
     assert.equal(result.exit, 0, 'Expected rendered 500Hz/1000Hz sequence was not observed. ' + result.stdout + result.stderr);

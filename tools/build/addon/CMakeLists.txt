@@ -151,6 +151,7 @@ foreach(id IN LISTS tool_ids)
   add_dependencies(addon-cli-driver ${target})
 endforeach()
 add_custom_target(addon-cli-units DEPENDS addon-cli-driver)
+add_custom_target(win9x-test-inputs DEPENDS addon-cli-units basic-tools w9xlfn w9xlfn-vdd w9xtimer w9xtimer-vdd)
 
 function(guest_assembly source)
   if(source MATCHES "/src/addon/")

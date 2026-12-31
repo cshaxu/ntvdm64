@@ -1,8 +1,9 @@
+import { withFileVectors } from '../../../addon/tools-exe/cli.mjs';
 import assert from 'node:assert/strict';
 import { spawnSync } from '../../../support/integration-process.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
-import { withScratchDirectory, shortScratch, cmdLine, fixtureOptions, freshEvidence, hashFile, repo } from '../../../support/fixture-process.mjs';
+import { withScratchDirectory, shortScratch, cmdLine, fixtureOptions, freshEvidence, hashBytes, hashFile, repo } from '../../../support/fixture-process.mjs';
 import { systemRoot, shellLinkFields } from '../../../support/addon-format-evidence.mjs';
 
 const [mode, ...arguments_] = process.argv.slice(2);
@@ -46,41 +47,55 @@ function snapshot(root) {
 
 
 function links9x() {
-    const show = file => shellLinkFields(tool('lnk', 'show', file, '--codepage', '936'));
-    const originals = [];
+    return withFileVectors('lnk', verifyLinks);
+}
+
+async function verifyLinks(bind) {
+    const writable = new Set(), distinct = new Set();
     for (const system of ['Win95', 'Win98', 'WinMe']) {
         const inputs = fs.readdirSync(options[system], { recursive: true, withFileTypes: true })
             .filter(entry => entry.isFile() && /\.lnk$/i.test(entry.name))
             .map(entry => path.join(entry.parentPath, entry.name)).sort();
         assert(inputs.length, 'Missing original shortcuts for ' + system);
+        const physical = new Set();
         for (const source of inputs) {
-            const copy = at('original-' + originals.length + '.lnk');
-            const sha256 = hashFile(source);
-            fs.copyFileSync(source, copy, fs.constants.COPYFILE_EXCL);
-            const { TARGET, WRITABLE } = show(copy);
-            const update = target => ['update', copy, '--target', target, '--codepage', '936'];
-            // Preserve the 95 drive relocation. Later releases include long
-            // names, so supply an explicit DOS destination for the classic PIDL.
+            const bytes = read(source), sha = hashBytes(bytes);
+            distinct.add(sha);
+            const copy = at(system + '-' + physical.size + '.lnk');
+            const vector = bind(copy, bytes, 60000);
+            const show = ['show', copy, '--codepage', '936'];
+            const before = await vector.run(show);
+            assert.equal(before.exit, 0, source);
+            const fields = shellLinkFields(before.stdout);
+            const { TARGET, WRITABLE } = fields;
+            // Preserve the 95 drive relocation and use a short target for later PIDLs.
             const destination = system === 'Win95' ? TARGET.replace('C:\\', 'O:\\') : 'O:\\WINDOWS\\APP.EXE';
-            if (WRITABLE === '0') {
-                execute(path.join(binaries, 'lnk.exe'), update(destination), { exit: 1 });
-                assert.equal(hashFile(copy), sha256);
-            } else {
+            const update = ['update', copy, '--target', destination, '--codepage', '936'];
+            const exit = WRITABLE === '0' ? 1 : 0;
+            assert.equal((await vector.run(update)).exit, exit, source);
+            if (exit) assert.deepEqual(vector.read(), bytes, source);
+            else {
                 assert.equal(WRITABLE, '1');
-                tool('lnk', ...update(destination));
-                const fields = show(copy);
-                assert.equal(fields.TARGET, destination);
-                assert.equal(fields.PIDL, '1');
+                writable.add(sha);
+                const after = await vector.run(show);
+                assert.equal(after.exit, 0, source);
+                const actual = shellLinkFields(after.stdout);
+                assert.equal(actual.TARGET, destination);
+                assert.equal(actual.PIDL, '1');
             }
-            assert.equal(hashFile(source), sha256, 'Original link changed: ' + source);
-            originals.push({ system, source, sha256, writable: WRITABLE === '1' });
+            // Prove both real file transactions on each OS where that class exists.
+            if (!physical.has(WRITABLE)) {
+                physical.add(WRITABLE);
+                fs.copyFileSync(source, copy, fs.constants.COPYFILE_EXCL);
+                assert.deepEqual(shellLinkFields(tool('lnk', ...show)), fields);
+                execute(path.join(binaries, 'lnk.exe'), update, { exit });
+                assert.deepEqual(read(copy), vector.read(), source);
+            }
+            assert.deepEqual(read(source), bytes, source);
         }
-        console.log('PASS ' + system + ' shortcuts: ' + inputs.length);
+        console.log('PASS', system, 'shortcuts', inputs.length, 'physical transactions', physical.size);
     }
-    const distinct = new Set(originals.map(item => item.sha256)).size;
-    assert(distinct >= 20, 'Expected at least 20 distinct original Win9x shortcuts');
-    assert(new Set(originals.filter(link => link.writable).map(link => link.sha256)).size >= 20);
-    fs.writeFileSync(at('result.json'), JSON.stringify({ passed: true, distinct, originals }) + '\n');
+    assert(distinct.size >= 20 && writable.size >= 20, 'Expected 20 distinct writable Win9x shortcuts');
 }
 
 function programGroup(file) {

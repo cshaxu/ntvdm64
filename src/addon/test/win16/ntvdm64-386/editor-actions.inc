@@ -94,7 +94,7 @@ exit_prompt
 %if EDITOR_BOOT9X
 ; These three installed desktops register Internat after Progman appears.
 ; Synchronize with the input service before activating either DOS window.
-%macro phase 1
+%macro phase 1-2
 push ds
 push word %1-data
 push word 0
@@ -102,11 +102,33 @@ api 1,83
 cmp ax,-1
 je fatal
 push ax
+%if %0 = 2
+push ax
+push ds
+push word %2-data
+push word 12
+api 1,86
+cmp ax,12
+jne fatal
+%endif
 api 1,81
 %endmacro
+%ifdef EDITOR_VERSION
+%macro indicator_tick 1
+api 2,13                         ; USER GetTickCount returns DX:AX
+mov [indicator_ticks-data+4*%1],ax
+mov [indicator_ticks-data+4*%1+2],dx
+%endmacro
+indicator_tick 0
+%endif
 %define MV_WAIT_INDICATOR
 %include W9X_INDICATOR
+%ifdef EDITOR_VERSION
+indicator_tick 2
+phase indicator_ready,indicator_ticks
+%else
 phase indicator_ready
+%endif
 %endif
 %if EDITOR_WIN95_FILES
 ; Reuse the observer handshake to finish the startup envelope before
@@ -285,7 +307,7 @@ call target_prompt
 %if !EDITOR_BOOT9X
 call size_editor
 %endif
-%ifndef WIN_VERSION
+%ifndef EDITOR_VERSION
 mov si,prefix_a-data
 call type_events
 %endif
@@ -308,7 +330,7 @@ call target_prompt
 %if !EDITOR_BOOT9X
 call size_editor
 %endif
-%ifndef WIN_VERSION
+%ifndef EDITOR_VERSION
 mov si,prefix_b-data
 call type_events
 %endif

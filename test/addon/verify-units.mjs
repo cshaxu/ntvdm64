@@ -33,10 +33,11 @@ async function checkExit(file, args, timeout, label, env, signal) {
 }
 
 async function buildInputs(output, mode) {
-    if (mode === 'tools') {
+    if (mode === 'tools' || mode === 'win9x') {
+        const target = mode === 'tools' ? 'basic-tools' : 'win9x-test-inputs';
         const env = await buildEnvironment('x64');
         return checkExit(path.join(env.NTVDM_CMAKE_BIN, 'cmake.exe'),
-            ['-DFIXTURE_BUILD=' + path.join(repo, 'build/.ninja/addon'), '-DFIXTURE_TARGET=basic-tools',
+            ['-DFIXTURE_BUILD=' + path.join(repo, 'build/.ninja/addon'), '-DFIXTURE_TARGET=' + target,
              '-DADDON_GRAPH=ON', '-P', 'tools/build/BuildFixtureGraph.cmake'], 180000, 'Tool fixture build failed', env);
     }
     const machineArchive = process.env.NTVDM_UNIT_UNICORN_ARCHIVE ??

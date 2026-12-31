@@ -5,7 +5,7 @@
 %define SAVE_ARG_A
 %define SAVE_ARG_B
 %endif
-%ifdef WIN_VERSION
+%ifdef EDITOR_VERSION
 ; Pass the document stem in one five-key command, including Enter.
 events_a: dw 0x1245,0x1e41,0x3920,0x1e41,0x1c0d,0
 %ifndef EDITOR_BATCH

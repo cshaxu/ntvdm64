@@ -180,7 +180,7 @@ from the installed WAVE.INF and waits for the original safe power-off image.
 Use the resulting `installed` directory only after the combined editor
 and startup audio gate passes on a cold boot. No system hive is imported.
 
-Media checks accept `--profile early`, `win3`, `win9x` or `all`.
+L5 checks patch, relocation and restore on all three original media trees.
 Installation and continuation after warm restart need separate receipts.
 
 ## Windows 9x installation experiments
