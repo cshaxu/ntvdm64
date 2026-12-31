@@ -1,4 +1,5 @@
 import { win16Image } from './images.mjs';
+import { packet, words } from './receipts.mjs';
 import { guestPayload } from '../../support/guest-payload.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -11,12 +12,9 @@ import { assertBatchJournal } from '../../support/batch-journal.mjs';
 // The same NE file has a DOS stub and a Win16 program. A real WOW callback
 // validates the route and the guest's nested Pascal/CDECL calls on return.
 function callbacks(file) {
-    const data = fs.readFileSync(file);
-    assert.equal(data.length, 3 * 18);
+    const data = packet(file, 'GEN1', 18, 3);
     for (const [step, calls, freed] of [[0, 0, 0], [1, 3, 0], [2, 3, 3]]) {
-        const row = data.subarray(step * 18);
-        assert.equal(row.toString('ascii', 0, 4), 'GEN1');
-        assert.deepEqual(Array.from({length: 6}, (_, i) => row.readUInt16LE(4 + i * 2)),
+        assert.deepEqual(words(data, step * 18 + 4, 6),
             [step, 0, calls, Number(step !== 0), Number(step !== 0), freed]);
     }
 }
@@ -27,9 +25,7 @@ async function oldApp(launcher, env, dir) {
     const result = await runOwned(launcher, ['--wait', guestPayload(dir, win16Image('WOACALL.EXE'))],
         {cwd: dir, env, timeout: 45000});
     assert.equal(result.exit, 0, result.stderr);
-    const launch = fs.readFileSync(file('RESULT.BIN'));
-    assert.equal(launch.length, 8);
-    assert.equal(launch.toString('ascii', 0, 4), 'WOA1');
+    const launch = packet(file('RESULT.BIN'), 'WOA1', 8);
     assert(launch.readUInt16LE(4) > 31);
     assert.equal(launch.readUInt16LE(6), 0);
     assert.equal(fs.readFileSync(file('CHILD.TXT'), 'ascii').trim(), 'WOA-NATIVE');

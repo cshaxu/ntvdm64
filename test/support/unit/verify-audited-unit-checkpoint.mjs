@@ -1,6 +1,6 @@
 import { publishedProof, toolIdentity, unitPublication } from '../proof.mjs';
 import { runGatePlan, runGraph } from '../gate-budget.mjs';
-import { checkReplay, unitIdentities } from './case-plan.mjs';
+import { unitIdentity, unitIdentities } from './case-plan.mjs';
 import { includesOwner, scope, unitLayer } from './layers.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -135,7 +135,6 @@ async function runUnitCheckpoint(OutputRoot, submit, write, limit, persist, inpu
 const slowest = cases => [...cases].sort((a, b) => b.elapsedMs - a.elapsedMs).slice(0, 10);
 
 function details(checkpoint) {
-    if (!checkpoint.cases) return checkpoint;
     const {cases} = checkpoint;
     const components = new Map();
     for (const item of cases) {
@@ -167,11 +166,12 @@ function summarize({suites: stage, cpuProfile, cases, shared, outsideSelection,
     const compareLanes = (left, right) => laneOrder.get(left.lane) - laneOrder.get(right.lane);
     cases.sort(compareLanes);
     outsideSelection.sort(compareLanes);
-    const ids = unitIdentities([...cases, ...shared]).sort();
-    const primaryIds = new Set(unitIdentities(cases.filter(row => row.cpuProfile === cpuProfile)));
+    // CPU is part of the identity. Only actual case receipts can witness an alias.
+    const ids = unitIdentities([...cases, ...shared]);
+    const primaryIds = new Set(ids.slice(0, cases.length));
     const aliases = shared.filter(row => row.coveredBy === cpuProfile);
     for (const row of aliases) {
-        const [id] = unitIdentities([{...row, cpuProfile}]);
+        const id = unitIdentity({...row, cpuProfile});
         assert(primaryIds.has(id), 'No successful primary CPU receipt: ' + id);
     }
     log('Shared CTest source checks', shared.length - aliases.length);
@@ -179,24 +179,24 @@ function summarize({suites: stage, cpuProfile, cases, shared, outsideSelection,
     assert(!uncoveredAddons.length, 'Released addon images without a default unit witness: ' + uncoveredAddons.join(', '));
     assert(!componentCoverage.unknown.length, 'Unit executions named unknown component owners: ' + componentCoverage.unknown.join(', '));
     assert(!componentCoverage.uncovered.length, 'Production components without a default unit witness: ' + componentCoverage.uncovered.join(', '));
-    const selection = createHash('sha256').update(JSON.stringify(ids)).digest('hex');
-    log('Unit selection SHA256', selection);
-    for (const item of cases) {
-        assert(item.fault && item.input, 'Missing assertion or input: ' + unitIdentities([item])[0]);
+    for (const [index, item] of cases.entries()) {
+        assert(item.fault && item.input, 'Missing assertion or input: ' + ids[index]);
         if (item.reused) assert.match(item.proofKey, /^[a-f0-9]{64}$/);
     }
+    const selection = createHash('sha256').update(JSON.stringify(ids.sort())).digest('hex');
+    log('Unit selection SHA256', selection);
     const byKind = Map.groupBy(outsideSelection, row => row.kind);
     log('Outside unit execution', Object.fromEntries([...byKind].map(([kind, rows]) => [kind, rows.length])));
     const support = cases.filter(infrastructureCase);
     const proved = support.filter(item => item.reused).length;
-    const reused = cases.filter(item => item.reused).length;
+    const reused = sum(stage, row => row.reused ?? 0);
     log(JSON.stringify({unitScope: {
         product: {selected: cases.length - support.length, reused: reused - proved},
         infrastructure: {selected: support.length, reused: proved}
     }}));
     if (process.env.NTVDM_TRACE_ENTRY) {
         for (const row of slowest(cases))
-            log('unit latency', unitIdentities([row])[0], row.elapsedMs);
+            log('unit latency', unitIdentity(row), row.elapsedMs);
     }
     log('PASS audited unit checkpoint: ' + cases.length + ' selected, ' +
         (cases.length - reused) + ' executed, ' + reused + ' reused; ' +
@@ -204,7 +204,7 @@ function summarize({suites: stage, cpuProfile, cases, shared, outsideSelection,
     return { elapsedMs, queueReadyMs, selected: cases.length, reused, selection };
 }
 
-function accept(lane, plan, report, {ctest, host, cpuProfile, otherCpu, cases, shared, outsideSelection, log}) {
+function accept(lane, report, {ctest, host, cpuProfile, otherCpu, cases, shared, outsideSelection, log}) {
     const status = lane.receipt;
     const architectures = lane.group ? ['host'] : ['x86', 'x64'];
     assert((report.cases.length || lane.primary && report.shared.length) && report.cases.every(item => item.passed && item.component && includesOwner(item.component) &&
@@ -223,7 +223,6 @@ function accept(lane, plan, report, {ctest, host, cpuProfile, otherCpu, cases, s
         }
     }
     if (lane.primary) {
-        checkReplay(plan, report.selectedCases);
         for (const row of report.shared)
             shared.push({...row, coveredBy: cpuProfile, cpuProfile: otherCpu});
     }
@@ -282,7 +281,7 @@ async function runLane(context, lane, plan) {
     let pid;
     const capture = {};
     try {
-        if (lane.run) return accept(lane, plan, await lane.run(root, status.slots), context);
+        if (lane.run) return accept(lane, await lane.run(root, status.slots), context);
         const processResult = await runOwned(executable, args, {
             capture, timeout: 600000,
             env: {...process.env, CMAKE_BUILD_PARALLEL_LEVEL: String(status.slots),
@@ -296,7 +295,7 @@ async function runLane(context, lane, plan) {
             process.stderr.write(capture.stdout + capture.stderr);
             assert.fail('Unit checkpoint lane failed: ' + lane.name + ' exit=' + processResult.exit);
         }
-        accept(lane, plan, JSON.parse(capture.stdout.trimEnd().split('\n').at(-1)), context);
+        accept(lane, JSON.parse(capture.stdout.trimEnd().split('\n').at(-1)), context);
     } catch (error) {
         status.status = 'failed';
         status.error = error.message;

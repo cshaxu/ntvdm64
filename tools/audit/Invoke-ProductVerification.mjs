@@ -22,19 +22,17 @@ const options = fixtureOptions(['RuntimeRoot', 'BuildCache', 'Observer', 'LogRoo
     'Suite', 'PrepareDelivery', 'Level', 'OnlyGates',
     'XpGuestMedia', 'TerminalObserver',
     'NativeHook64', 'NativeWorker', 'NativeFrontend', 'NativeMonitor', 'NativeLauncher', 'NativeService',
-    'MonitorRpc', 'Node', 'WowBaselineRoots', 'InputPolicy', 'FullDeadlines', 'WindowOwnedConsole', 'SkipUnitTests', 'PreviousReport'
+    'MonitorRpc', 'Node', 'FullDeadlines', 'SkipUnitTests', 'PreviousReport'
 ]);
-const { Suite = 'Full', Level = 'large', InputPolicy = 'Observed', Node = process.execPath,
+const { Suite = 'Full', Level = 'large', Node = process.execPath,
     TerminalObserver, NativeHook64 } = options;
 const WindowObserver = path.join(repo, 'assets/test/host/worker-window-snapshot.exe');
 assert(['Full', 'Product', 'Control'].includes(Suite), 'Invalid verification suite');
-assert(['Observed', 'Paced'].includes(InputPolicy), 'Invalid input policy');
-for (const opt of ['PrepareDelivery', 'XpGuestMedia', 'FullDeadlines', 'WindowOwnedConsole', 'SkipUnitTests']) assert(options[opt] === undefined || /^[01]$/.test(options[opt]), opt + ' expects 0 or 1');
+for (const opt of ['PrepareDelivery', 'XpGuestMedia', 'FullDeadlines', 'SkipUnitTests']) assert(options[opt] === undefined || /^[01]$/.test(options[opt]), opt + ' expects 0 or 1');
 const skipUnits = options.SkipUnitTests === '1';
 assert(!skipUnits || Suite === 'Full', 'Skipping units requires the Full integration suite');
 const xp = options.XpGuestMedia ?? '0';
 const leases = [];
-const windowOwned = options.WindowOwnedConsole ?? '0';
 const manifest = JSON.parse(fs.readFileSync(path.join(repo, 'test/environment-requirements.json'), 'utf8'));
 const requirementsByGate = manifest.gates;
 const { requested, planned } = gatePlan(manifest, Suite, options.OnlyGates, skipUnits, Level);
@@ -59,7 +57,7 @@ const build = fs.realpathSync(path.join(repo, 'build'));
 const release = path.join(repo, 'assets/release');
 const standalone = path.dirname(log) === path.join(process.env.NTVDM_TEMP, 'current', 'standalone-tests');
 const capabilities = new Map([['private-desktop', 1], ['input-desktop', 2], ['clipboard', 4], ['wave-output', 8], ['midi-output', 16]]);
-const contract = { Suite, Level, InputPolicy, WindowOwnedConsole: windowOwned === '1',
+const contract = { Suite, Level,
     RequestedGates: requested,
     FromLayer: scope, UnitsOmitted: skipUnits,
     PackageSha256: hashFile(path.join(sourceRuntime, 'product-system32-manifest.json')) };
@@ -194,7 +192,7 @@ async function prepareDelivery() {
     } else assert.equal(insideBuild(cache), path.join(path.dirname(log), 'cache'), 'Require the delivery cache beside its log');
     prepared('plan');
     const inputs = await prepareFixtures();
-    const observers = [options.Observer];
+    const observers = [];
     if (groups.x64.includes('observation-tools')) observers.push(TerminalObserver);
     if (wants('dos-vdmboot', 'win16-desktop')) observers.push(WindowObserver);
     for (const file of observers) assert(fs.existsSync(file), 'Missing observer ' + file);

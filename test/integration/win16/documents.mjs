@@ -37,12 +37,11 @@ function checkPrinting(file) {
 }
 
 function checkDialog(file, dialogTrace, pid) {
-    const dlg = packet(file('DLGPROBE.BIN'), 'DLG1', 8 * 42);
+    const dlg = packet(file('DLGPROBE.BIN'), 'DLG1', 42, 8);
     const task = dlg.readUInt16LE(26);
     assert(task);
     for (let i = 0; i < 8; i++) {
         const p = i * 42;
-        assert.equal(dlg.toString('ascii', p, p + 4), 'DLG1');
         assert.equal(dlg.readUInt32LE(p + 4), i); // phase, errors
         assert.equal(dlg.readUInt16LE(p + 26), task);
     }

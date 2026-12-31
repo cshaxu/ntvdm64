@@ -66,11 +66,10 @@ export async function shellChild(run) {
     const { file } = await run('SHLPROBE', {
         'SHLPROBE.EXE': win16Image('SHLPROBE.EXE'), 'SHLCHILD.EXE': win16Image('SHLCHILD.EXE')
     }, 'SHLPROBE.EXE');
-    const b = packet(file('SHLPROBE.BIN'), 'SHL1', 42);
+    const b = packet(file('SHLPROBE.BIN'), 'SHL1', 14, 3);
     const parent = b.readUInt16LE(12);
     for (let i = 0; i < 3; i++) {
         const offset = i * 14;
-        assert.equal(b.toString('ascii', offset, offset + 4), 'SHL1');
         const [phase, errors, success, failure, task] = words(b, offset + 4, 5);
         assert.deepEqual([phase, errors, task], [i, 0, parent]);
         if (i === 2) assert(success > 32 && failure <= 32);

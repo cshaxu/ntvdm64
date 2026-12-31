@@ -284,8 +284,7 @@ async function windowLocale(root, bin, source, run) {
     const {screen: windowText} = await run();
     assert.match(windowText, />missing\s+'missing' is not recognized as an internal or external command[^]*>ver\s+Microsoft Windows \[Version/i);
     assert.equal(windowText.match(/is not recognized/gi)?.length, 1);
-    const locale = path.join(root, 'locale.ok');
-    assert.equal(fs.existsSync(locale) && read(locale), 'share\r\n936\r\ndbcs\r\n437\r\n', windowText);
+    assert.equal(read(path.join(root, 'locale.ok')), 'share\r\n936\r\ndbcs\r\n437\r\n', windowText);
     assert.match(windowText, /1040 KiB verified/);
     // DBCS.COM independently requires active 936 and system OEM 437.
     assert(fs.readFileSync(path.join(root, '╓╨╬─.DAT')).equals(source));

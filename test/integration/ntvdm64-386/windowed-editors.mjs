@@ -16,16 +16,15 @@ import { prepareEditorAudio, observeEditorAudio, verifyEditorAudio } from './edi
 import { verifyEditorFullscreen } from './editor-fullscreen-probe.mjs';
 
 export function editorFixture(versions, optional=[]) {
-    const {DriverImage,InstanceDriver,PackageRoot,InstallSource,Observer,OutputRoot,
+    const {PackageRoot,InstallSource,Observer,OutputRoot,
         FrontendMouseProbeRoot,VdmbootRoot,EditorVersion:version,...extra}=fixtureOptions([
-        'DriverImage','InstanceDriver','PackageRoot','InstallSource','Observer','OutputRoot',
+        'PackageRoot','InstallSource','Observer','OutputRoot',
         'FrontendMouseProbeRoot','VdmbootRoot','EditorVersion'],optional);
     assert(versions.includes(version),'Unsupported editor version');
     const task=buildOwnedPath(OutputRoot), out=file=>path.join(task,file);
     const flat=fs.existsSync(path.join(VdmbootRoot,'VDMBOOT.COM'));
     return {...extra, InstallSource, version, task, out,
         addon:file=>path.join(VdmbootRoot,flat?'':path.parse(file).name.toLowerCase(),file),
-        drivers:[['INSIGNIA.386',InstanceDriver],['MLTITASK.386',DriverImage]],
         observer:fs.realpathSync(Observer),pkg:fs.realpathSync(PackageRoot),
         frontendRoot:path.resolve(FrontendMouseProbeRoot)};
 }
@@ -53,7 +52,7 @@ function stageEditors(patch) {
 }
 
 async function bootEditors(profile,stage,binary) {
-    const {InstallSource,version,out,addon,shell,drivers,mciAudio,audioSource}=profile;
+    const {InstallSource,version,out,addon,shell,mciAudio,audioSource}=profile;
     const cwd=path.join(stage,'BOOT'), c=path.join(cwd,'C'), win=path.join(c,'WINDOWS');
     const dest=path.join(stage,'E'), patch=file=>path.join(dest,'PATCH',file);
     const disk={...profile,stage,binary,runtime:path.dirname(binary),cwd,c,win,dest,patch};
@@ -88,7 +87,7 @@ async function bootEditors(profile,stage,binary) {
     const startup=read(ini).replace(/^load=.*/im,'load='+load).replace(/^run=.*/im,'run='+run);
     fs.writeFileSync(saveAs?path.join(c,saveAs):ini,startup,{encoding:'latin1',flag:saveAs?'wx':'w'});
     const inputs={version,InstallSource,boot:hashFile(addon('VDMBOOT.COM')),fat:hashFile(addon('VDMFAT.DLL')),
-        ...identity,command:hashFile(path.join(c,shell.slice(3))),instance:hashFile(drivers[0][1]),multitask:hashFile(drivers[1][1])};
+        ...identity,command:hashFile(path.join(c,shell.slice(3)))};
     try {
         const shutdown=await profile.launch(disk,callbacks=>play(disk,callbacks));
         verify(disk);
@@ -257,7 +256,8 @@ async function dispatch(disk,io,packet) {
 async function play(disk,{observe,safePowerOff}) {
     const {binary,runtime,cwd,patch,observer,frontendRoot,timeout,mciAudio,soundCases,
         captureStartup,win3}=disk;
-    if(!observe)verifiedPackageManifest(runtime);
+    // The batch checks the shared product at admission and after its final reader.
+    if(!observe && runtime!==process.env.NTVDM_TEST_BATCH_ROOT)verifiedPackageManifest(runtime);
     const keep=new Set(['SYSTEMROOT','WINDIR','COMSPEC','PATHEXT','SYSTEMDRIVE','NUMBER_OF_PROCESSORS',
         'PROCESSOR_ARCHITECTURE','PROCESSOR_IDENTIFIER','OS','PSEXECUTIONPOLICYPREFERENCE']);
     const env=Object.fromEntries(Object.entries(process.env).filter(([key])=>keep.has(key.toUpperCase())));

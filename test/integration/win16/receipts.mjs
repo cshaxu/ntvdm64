@@ -5,10 +5,11 @@ import path from 'node:path';
 export const text = file => fs.readFileSync(file, 'utf8');
 export const words = (b, start, length) => Array.from({ length }, (_, i) => b.readUInt16LE(start + i * 2));
 
-export function packet(file, sig, length) {
+export function packet(file, sig, stride, count = 1) {
     const bytes = fs.readFileSync(file);
-    assert.equal(bytes.length, length, file);
-    assert.equal(bytes.toString('ascii', 0, 4), sig, file);
+    assert.equal(bytes.length, stride * count, file);
+    for (let pos = 0; pos < bytes.length; pos += stride)
+        assert.equal(bytes.toString('ascii', pos, pos + 4), sig, file);
     return bytes;
 }
 

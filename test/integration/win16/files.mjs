@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { win16Image } from './images.mjs';
 import { guestPayload } from '../../support/guest-payload.mjs';
-import { awaitReceipt } from './receipts.mjs';
+import { awaitReceipt, packet } from './receipts.mjs';
 import { repo } from '../../support/fixture-process.mjs';
 
 // Keep both directories alive on the same broker until both independent
@@ -39,9 +39,7 @@ export async function filenames({stage, bin, application}) {
         for (const work of folders) fs.writeFileSync(path.join(work, 'GO'), '', { flag: 'wx' });
         await Promise.all(pending);
         for (const dir of folders) {
-            const result = fs.readFileSync(path.join(dir, 'RESULT.BIN'));
-            assert.equal(result.length, 652);
-            assert.equal(result.toString('ascii', 0, 4), 'LFN1');
+            const result = packet(path.join(dir, 'RESULT.BIN'), 'LFN1', 652);
             assert.equal(result.readUInt16LE(4), 7);
             assert([437, 850].includes(result.readUInt16LE(650)));
             const expected = 'Long file caf\x82 renamed by guest.txt\0';

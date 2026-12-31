@@ -57,7 +57,6 @@ function session(stage, bin) {
             cwd: work, timeout: ['clock', 'mciole', 'olesvr'].includes(label) ? 55000 : 70000,
             env: isolated ? { ...env, ...privateDesktop, MVDM_WOW_WINDOW_TRACE_PATH: undefined } : env
         };
-        if (label === 'separate') options.onOutput = chunk => process.stdout.write(chunk);
         const started = performance.now();
         let result;
         const params = args.map(a => a.startsWith('@') ? file(a.slice(1)) :

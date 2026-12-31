@@ -2,13 +2,13 @@ import assert from 'node:assert/strict';
 
 
 // A scheduler lane is not a different test. Keep real CPU and ABI variants.
-const identity = row => JSON.stringify([row.component, row.architecture, row.cpuProfile,
+export const unitIdentity = row => JSON.stringify([row.component, row.architecture, row.cpuProfile,
     row.suite ?? row.profile, row.case ?? row.name, row.source]);
 
 export function unitIdentities(cases) {
     const seen = new Set();
     for (const row of cases) {
-        const id = identity(row);
+        const id = unitIdentity(row);
         assert(!seen.has(id), 'Duplicate unit registration: ' + id);
         seen.add(id);
     }
@@ -90,7 +90,7 @@ export function planCases(cases) {
     const expected = unitIdentities(cases);
     return actual => {
         assert(actual.every(row => row.passed), 'Failed unit receipt');
-        assert.deepEqual(actual.map(identity), expected, 'Unit receipts differ from selection');
+        assert.deepEqual(actual.map(unitIdentity), expected, 'Unit receipts differ from selection');
     };
 }
 

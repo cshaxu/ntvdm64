@@ -111,8 +111,12 @@ async function setup(ui,version) {
 
 export const drivers=['MOUSE.DRV','INSIGNIA.386','MLTITASK.386'];
 export function checkDrivers(win,addon) {
-    for(const file of drivers)
-        assert.equal(hashFile(path.join(win,'SYSTEM',file)),hashFile(addon(file)),file);
+    const [,instance,multitask]=drivers.map(file=>{
+        const digest=hashFile(addon(file));
+        assert.equal(hashFile(path.join(win,'SYSTEM',file)),digest,file);
+        return digest;
+    });
+    return {instance,multitask};
 }
 
 export async function install({c,logs,boot,version,addon,dos}) {

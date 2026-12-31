@@ -5,8 +5,9 @@ import { execFileSync } from '../../support/integration-process.mjs';
 import { freshEvidence, fixtureOptions, hashFile, repo } from '../../support/fixture-process.mjs';
 import { inventory } from '../tools/setup/media-inventory.mjs';
 
-const media = { win3:['ewin30','ewin31','pwin32'], win9x:['pwin95','pwin98','pwinme'] };
-const win3 = name => media.win3.includes(name);
+const win9x = {pwin95:['precopy2.cab','win95_10.cab'],
+    pwin98:['precopy3.cab','base6.cab'],pwinme:['precopy1.cab','base2.cab']};
+const win3 = name => ['ewin30','ewin31','pwin32'].includes(name);
 function prepare(product, name, action, source, output) {
     const cmd = action === 'apply' ? 'APPLY.CMD' : 'UNAPPLY.CMD';
     const answers = path.join(path.dirname(output),'answers.txt');
@@ -37,20 +38,14 @@ function verifyWin3(name, source, kit, work) {
     assert.equal(inf.replace(drivers,''),read(source,'SETUP.INF'));
     assert.equal(template(kit).replace('device=INSIGNIA.386\r\ndevice=MLTITASK.386\r\n',''),template(source));
 }
-function verify9x(name, kit, work, files, before) {
-    const [inf,sys] = {pwin95:['precopy2.cab','win95_10.cab'],
-        pwin98:['precopy3.cab','base6.cab'],pwinme:['precopy1.cab','base2.cab']}[name];
-    const edits = ['mini1.cab',inf,sys];
-    const expected = [...edits,...edits.map(k=>k+'.bak'),'insignia.386','mltitask.386','w9xlfn.386','patch',path.join('patch','undo.txt')];
-    assert.deepEqual(Object.keys(files).filter(k=>files[k]!==before[k]).sort(),expected.sort());
-    for (const k of edits) assert.equal(files[k+'.bak'],before[k]);
+function verify9x(name, kit, work) {
     const cab = (...args)=>execFileSync(path.join(repo,'assets/release/CAB.EXE'),args,{stdio:'pipe'});
-    const scan=cab('scan',kit).toString();
+    const scan=cab('scan',kit).toString().toLowerCase();
     const size=fs.statSync(path.join(repo,'assets/release/MOUSE.DRV')).size;
-    for(const file of ['mini1.cab',sys]) assert(scan.toLowerCase().includes('\t'+file+'\tmouse.drv\t'+size));
+    for(const file of ['mini1.cab',win9x[name][1]]) assert(scan.includes('\t'+file+'\tmouse.drv\t'+size));
     cab('extract',path.join(kit,'PRECOPY1.CAB'),path.join(work,'pre'));
     const read=file=>fs.readFileSync(path.join(work,'pre/files',file),'latin1');
-    const setup=read('setupc.inf');
+    const setup=read('setupc.inf'), layout=read('layout.inf');
     if (name==='pwin95') {
         assert.match(setup,/^CmdDelete=win\r?\nCmdAdd=win\.com,\/D:F\r?$/m);
         assert.doesNotMatch(setup,/^esdi_506\.pdr\r?$/im);
@@ -60,7 +55,7 @@ function verify9x(name, kit, work, files, before) {
     assert.match(setup,/^\[VDMBoot.Files\]\r?\nINSIGNIA\.386\r?\nMLTITASK\.386\r?\nW9XLFN\.386/m);
     for(const driver of ['INSIGNIA.386','MLTITASK.386','W9XLFN.386']) {
         assert(setup.includes('system.ini,386Enh,,"device='+driver+'"'));
-        assert(read('layout.inf').includes(driver+'=0,,'+fs.statSync(path.join(kit,driver)).size));
+        assert(layout.includes(driver+'=0,,'+fs.statSync(path.join(kit,driver)).size));
     }
 }
 
@@ -78,21 +73,22 @@ function verifyMedia(name, source, root, product, destination, mark) {
         assert(!fs.existsSync(kit) && !fs.existsSync(kit + '.staging'));
         mark?.('apply');
         const files = inventory(moved);
-        for (const file of ['setup.exe','command.com']) assert.equal(files[file], before[file]);
-        for (const file of ['setup.cmd','win.cmd','setup.pif','autoexec.bat','config.sys'])
-            assert.equal(files[file], before[file]);
-        for (const file of ['insignia.386','mltitask.386',...(win3(name)?[]:['w9xlfn.386'])])
+        const drivers = ['insignia.386','mltitask.386',...(win3(name)?[]:['w9xlfn.386'])];
+        const edits = win3(name) ? ['setup.inf',name==='ewin31'?'mouse.dr_':'mouse.drv',name==='ewin31'?'system.sr_':'system.src']
+            : ['mini1.cab',...win9x[name]];
+        const expected = [...edits,...edits.map(k=>k+'.bak'),...drivers,'patch',path.join('patch','undo.txt')];
+        // Every original entry must survive. Check all remaining changes in one pass.
+        for (const key of Object.keys(before)) assert(Object.hasOwn(files,key),key);
+        assert.deepEqual(Object.keys(files).filter(k=>files[k]!==before[k]).sort(),expected.sort());
+        for (const k of edits) assert.equal(files[k+'.bak'],before[k]);
+        for (const file of drivers)
             assert.equal(files[file], hashFile(path.join(product, 'assets/release', file)));
         if (win3(name)) {
             verifyWin3(name,source,moved,work);
-            const edits = ['setup.inf',name==='ewin31'?'mouse.dr_':'mouse.drv',name==='ewin31'?'system.sr_':'system.src'];
-            const expected = [...edits,...edits.map(k=>k+'.bak'),'insignia.386','mltitask.386','patch',path.join('patch','undo.txt')];
-            assert.deepEqual(Object.keys(files).filter(k=>files[k]!==before[k]).sort(),expected.sort());
-            for (const k of edits) assert.equal(files[k+'.bak'],before[k]);
             assert.throws(()=>prepare(product,name,'apply',moved,restored));
             assert(!fs.existsSync(restored));
         }
-        else verify9x(name,moved,work,files,before);
+        else verify9x(name,moved,work);
         if (name === 'ewin30') {
             const backup = path.join(moved, 'MOUSE.DRV.BAK');
             const saved = fs.readFileSync(backup);
@@ -107,10 +103,6 @@ function verifyMedia(name, source, root, product, destination, mark) {
         assert.deepEqual(inventory(restored), before);
         assert.deepEqual(inventory(source), before);
         mark?.('compare');
-        if (!win3(name)) {
-            const changes = fs.readFileSync(path.join(moved, 'PATCH/UNDO.TXT'), 'utf8');
-            fs.writeFileSync(path.join(root, name + '.txt'), changes);
-        }
         console.log(name, Object.keys(before).length, 'entries, restored');
     } finally {
         fs.rmSync(work, {recursive: true, force: true});
@@ -165,6 +157,6 @@ if (import.meta.main) {
             fs.copyFileSync(path.join(from,file),path.join(bin,file));
         }
     }
-    for (const name of media.win9x)
+    for (const name of Object.keys(win9x))
         verifyMedia(name, path.resolve(MediaRoot, name), root, product);
 }

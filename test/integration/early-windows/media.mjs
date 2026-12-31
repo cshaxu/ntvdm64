@@ -103,8 +103,11 @@ export function prepareEarlyMedia(version, dir, workRoot) {
     patch('APPLY', media);
     assert.deepEqual(inventory(media), expected);
     // Exercise reversal on the actual install media after SETUP has exited.
-    return () => {
-        patch('UNAPPLY', media);
-        assert.deepEqual(inventory(media), before);
+    return {
+        hook: expected[path.join('patch','pehook16.exe')],
+        restore() {
+            patch('UNAPPLY', media);
+            assert.deepEqual(inventory(media), before);
+        }
     };
 }

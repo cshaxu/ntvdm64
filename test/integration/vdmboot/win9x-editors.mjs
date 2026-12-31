@@ -14,7 +14,7 @@ const {version,InstallSource,observer}=fixture;
 const read=file=>fs.readFileSync(file,'latin1');
 const controller='C:\\WINDOWS\\VMTEST.EXE';
 
-async function prepare({cwd,c,win,drivers,addon,patch}) {
+function prepare({cwd,c,win,addon,patch}) {
     const driverDir=version==='95'?path.join(win,'SYSTEM'):c;
     for(const id of ['W9XLFN','W9XTIMER']){
         fs.copyFileSync(addon(id+'.DLL'),path.join(cwd,id+'.DLL'));
@@ -33,8 +33,9 @@ async function prepare({cwd,c,win,drivers,addon,patch}) {
     }
     prepareLfnPair(c,cwd,patch(''),version==='95');
     if(version==='95')prepareWin95Files(path.join(c,'LFN'));
-    for(const [file,src] of drivers)fs.copyFileSync(src,path.join(driverDir,file));
+    for(const file of ['INSIGNIA.386','MLTITASK.386'])fs.copyFileSync(addon(file),path.join(driverDir,file));
     return {io:hashFile(path.join(c,'IO.SYS')),windows:hashFile(path.join(win,'WIN.COM')),
+        instance:hashFile(addon('INSIGNIA.386')),multitask:hashFile(addon('MLTITASK.386')),
         timer:hashFile(addon('W9XTIMER.386')),lfn:hashFile(addon('W9XLFN.386'))};
 }
 

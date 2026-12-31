@@ -75,10 +75,16 @@ export function publishedCTestPlan(proof, architecture, cache, tree, includesOwn
     const plan = ctestPlan({tests:tests.map(test => ({...test,
         command:test.command.map(arg => arg.startsWith(original + path.sep)
             ? tree + arg.slice(original.length) : arg.replaceAll(prefix, () => target))}))}, includesOwner);
-    const shared = proof.names.filter(name => includesOwner(name.split('.')[0]));
-    for (const name of shared) assert((sourceChecks.has(name) || dagInputs.has(name)) &&
-        plan.parallel.has(name), 'Invalid proof for CTest case: ' + name);
-    return {architecture, cache, tree, shared, ...plan};
+    const reused = [];
+    for (const name of proof.names) {
+        if (!includesOwner(name.split('.')[0])) continue;
+        assert(proof.proofKey && (sourceChecks.has(name) || dagInputs.has(name)) &&
+            plan.parallel.has(name), 'Invalid proof for CTest case: ' + name);
+        plan.parallel.delete(name);
+        if (architecture === 'x86') reused.push(sourceReceipt(name, architecture, plan.registrations.get(name), proof.proofKey));
+        plan.registrations.delete(name);
+    }
+    return {architecture, cache, tree, reused, ...plan};
 }
 
 // Audited source checks only. Do not normalize any product or compiler path.
@@ -179,6 +185,10 @@ export function sourceProofInputs(plan, shared, cmake) {
     if (inputs.length === shared.length) return inputs;
 }
 
+function sourceReceipt(name, architecture, component, proofKey) {
+    return {architecture, component, name, elapsedMs: 0, passed: true, proofKey, reused: true};
+}
+
 export function reuseSourceProof(plan, names, digest, proof) {
     if (!digest || !names.length || proof?.proofKey !== digest || !Array.isArray(proof.names) ||
         proof.names.length !== names.length || !names.every((name, i) => proof.names[i] === name &&
@@ -187,8 +197,7 @@ export function reuseSourceProof(plan, names, digest, proof) {
         const component = plan.registrations.get(name);
         plan.parallel.delete(name);
         plan.registrations.delete(name);
-        return {architecture: plan.architecture, component, name, elapsedMs: 0, passed: true,
-            proofKey: digest, reused: true};
+        return sourceReceipt(name, plan.architecture, component, digest);
     });
 }
 

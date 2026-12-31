@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from '../../support/integration-process.mjs';
 import { setTimeout as delay } from 'node:timers/promises';
-import { fixtureOptions, freshEvidence, hashFile, repo } from '../../support/fixture-process.mjs';
+import { fixtureOptions, freshEvidence, repo } from '../../support/fixture-process.mjs';
 import { withSurface } from '../observation/surface.mjs';
 import { installEarlyWindows, runScript } from './install.mjs';
 import { withWindowInput } from '../observation/window-input.mjs';
@@ -26,15 +26,10 @@ function prepareProfile(win) {
     const receipt = at('HOST.OK'), marker = at('QTIME.BIN');
     const receipt64 = at('YHOST.OK');
     for (const file of [receipt,receipt64,marker]) assert(!fs.existsSync(file));
-    assert.match(fs.readFileSync(at('WIN.INI'),'latin1'),/^run=PEHOOK16\.EXE\r?$/im);
-    assert.equal(hashFile(at('PEHOOK16.EXE')),hashFile(path.join(release,'PEHOOK16.EXE')));
     for (const [arch,name] of [['x86','XPROOF'],['x64','YPROOF']])
         fs.copyFileSync(path.join(repo,'assets/test/host',arch,'PROOF.EXE'),at(name+'.EXE'));
     fs.copyFileSync(path.join(repo,'assets/test/win16/WTIME.EXE'),at('QTIME.EXE'));
     const config = path.join(patch,'CONFIG.NT'), auto = path.join(patch,'AUTOEXEC.NT');
-    const initial=fs.readFileSync(config,'latin1');
-    if (Mode==='install') assert(initial.includes(path.join(patch,'SETVER.EXE')));
-    assert(!/^dosonly\b/im.test(initial));
     for (const program of ['XPROOF.EXE','YPROOF.EXE']) {
         const name = at(path.parse(program).name+'.PIF');
         execFileSync(path.join(release,'PIF.EXE'),['create',name,'--title',program,'--program',at(program),

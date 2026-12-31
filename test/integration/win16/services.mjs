@@ -2,6 +2,7 @@ import { win16Image } from './images.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { packet, words } from './receipts.mjs';
 
 // Winsock reports each checkpoint before yielding. Never accept a partial
 // record or an earlier checkpoint as evidence of successful teardown.
@@ -11,7 +12,7 @@ function finalRecord(file, signature, count) {
     assert(bytes.length >= size && bytes.length % size === 0, file);
     for (let pos = 0; pos < bytes.length; pos += size)
         assert.equal(bytes.toString('ascii', pos, pos + 4), signature, file);
-    return Array.from({length: count}, (_, i) => bytes.readUInt16LE(bytes.length - size + 4 + 2 * i));
+    return words(bytes, bytes.length - size + 4, count);
 }
 
 const probe = name => win16Image(name + '.EXE');
@@ -20,9 +21,7 @@ export async function toolHelp(run, bin) {
     const help = await run('toolhelp', {
         'THPROBE.EXE': probe('THPROBE'), 'TOOLHELP.DLL': path.join(bin, 'TOOLHELP.DLL')
     }, 'THPROBE.EXE');
-    const result = help.file('RESULT.BIN');
-    assert.equal(fs.statSync(result).size, 18);
-    assert.deepEqual(finalRecord(result, 'THP1', 7).slice(2), [1, 0, 1, 0, 0]);
+    assert.deepEqual(words(packet(help.file('RESULT.BIN'), 'THP1', 18), 8, 5), [1, 0, 1, 0, 0]);
 }
 
 export async function winsock(run) {

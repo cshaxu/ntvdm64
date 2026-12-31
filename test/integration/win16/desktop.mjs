@@ -1,5 +1,5 @@
 import { join } from '../../support/gate-budget.mjs';
-import { checkRetirement, text, words } from './receipts.mjs';
+import { checkRetirement, packet, text, words } from './receipts.mjs';
 import { win16Image } from './images.mjs';
 import { observeTree, recoverDesktop } from './recovery.mjs';
 import { writeDocument } from './write.mjs';
@@ -14,11 +14,9 @@ import { withMineObserver } from '../observation/wow-mine-session.mjs';
 import { withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
 
 function checkDialog(file, worker, trace) {
-    const bytes = fs.readFileSync(file);
-    assert.equal(bytes.length, 4 * 24);
+    const bytes = packet(file, 'CDL2', 24, 4);
     const records = Array.from({length: 4}, (_, i) => {
         const start = i * 24;
-        assert.equal(bytes.toString('ascii', start, start + 4), 'CDL2');
         const row = words(bytes, start + 4, 10);
         assert.equal(row[1], 0, 'Common dialog reported an error');
         return row;

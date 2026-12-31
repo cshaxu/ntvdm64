@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {setTimeout as delay} from 'node:timers/promises';
 import { setupDialog } from '../observation/console.mjs';
-import { runOwned } from '../../support/fixture-process.mjs';
+import { hashFile, runOwned } from '../../support/fixture-process.mjs';
 import {prepareEarlyMedia} from './media.mjs';
 
 function dialogue(version,win) {
@@ -67,7 +67,7 @@ export async function installEarlyWindows(version,stage,bin,observer,logs,win,wo
         if (process.env.NTVDM_TRACE_ENTRY) console.log(version,stage,'ms',Math.round(now-last));
         last=now;
     }
-    const restore=prepareEarlyMedia(version,media,workRoot);
+    const {restore,hook}=prepareEarlyMedia(version,media,workRoot);
     mark('media');
     await trace(version+'-media');
     const report=path.join(logs,'setup');
@@ -100,7 +100,7 @@ export async function installEarlyWindows(version,stage,bin,observer,logs,win,wo
                 previous=Number(ms);
             }
         }
-        verifyInstall(report,version,win,await task);
+        verifyInstall(report,version,win,hook,await task);
         if (process.env.NTVDM_TRACE_ENTRY) {
             const installed=fs.statSync(report+'.install');
             const versioned=fs.statSync(report+'.setver');
@@ -119,7 +119,7 @@ export async function installEarlyWindows(version,stage,bin,observer,logs,win,wo
     }
 }
 
-function verifyInstall(report,version,win,{exit,stdout,stderr}) {
+function verifyInstall(report,version,win,hook,{exit,stdout,stderr}) {
     // Interactive 1.01 returns 1 on its final Type WIN screen. Require that exact screen.
     const early=version==='101', expected=early?1:0;
     const read=suffix=>fs.readFileSync(report+suffix,'latin1');
@@ -131,8 +131,14 @@ function verifyInstall(report,version,win,{exit,stdout,stderr}) {
     assert.match(read('.setver'),/^exit=0x00000000\r?$/m);
     assert.match(read('.setver.console.txt'),/Version table successfully updated/i);
     const kernel=early?'WIN100':'WIN200';
-    for(const name of ['WIN.COM',kernel+'.BIN',kernel+'.OVL','WIN.INI','PEHOST.PIF','PATCH/WIN.CMD','PATCH/WIN.PIF','PATCH/CONFIG.NT','PATCH/AUTOEXEC.NT'])
+    for(const name of ['WIN.COM',kernel+'.BIN',kernel+'.OVL','PEHOST.PIF','PATCH/WIN.CMD','PATCH/WIN.PIF','PATCH/AUTOEXEC.NT'])
         assert(fs.statSync(path.join(win,name)).size>0);
+    // Verify the installation once, before WIN.CMD regenerates either profile.
+    assert.match(fs.readFileSync(path.join(win,'WIN.INI'),'latin1'),/^run=PEHOOK16\.EXE\r?$/im);
+    assert.equal(hashFile(path.join(win,'PEHOOK16.EXE')),hook);
+    const initial=fs.readFileSync(path.join(win,'PATCH/CONFIG.NT'),'latin1');
+    assert(initial.includes(path.join(win,'PATCH/SETVER.EXE')));
+    assert(!/^dosonly\b/im.test(initial));
     const table=fs.readFileSync(path.join(win,'PATCH/SETVER.EXE'));
     assert(table.includes(Buffer.from(kernel+'.BIN\x03'+(early?'\x1e':'\x14'),'latin1')));
 }

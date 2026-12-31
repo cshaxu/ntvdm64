@@ -6,8 +6,7 @@ export function bootTools({ node, integration, sourceArgs, report, release, buil
         const name = 'win' + v + '-vdmboot-windowed-editors';
         return gate(name, releaseCapture => node(integration + script + '.mjs', [
             ...sourceArgs, '--install-source', source, '--output-root', report(name), '--editor-version', v, ...args,
-            '--vdmboot-root', release, '--driver-image', path.join(release, 'MLTITASK.386'),
-            '--instance-driver', path.join(release, 'INSIGNIA.386'),
+            '--vdmboot-root', release,
             '--frontend-mouse-probe-root', path.join(build, '.ninja/fixtures-x64/mouse-tools')
         ], {
             timeout: 900000,

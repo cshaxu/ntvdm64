@@ -62,7 +62,7 @@ export async function prepareNativeUnits({output, plan}) {
             elapsedMs:Math.round(performance.now() - start), byCatalog,
             rejections:native.timings.rejections, slotUsage:[{occupiedMs:Math.round(occupied)}],
             processes:native.timings.processes + host.timings.processes,
-            shared:combined('shared'), cases:combined('cases'), selectedCases,
+            shared:combined('shared'), cases:combined('cases'),
             compileOnly:native.timings.compileOnly
         };
     }

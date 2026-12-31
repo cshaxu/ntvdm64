@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { win16Image } from './images.mjs';
 import { guestPayload } from '../../support/guest-payload.mjs';
+import { guestMedia } from '../../support/test-media.mjs';
 import { setTimeout as delay } from 'node:timers/promises';
 import { hashFile, repo, runOwned } from '../../support/fixture-process.mjs';
 import { awaitReceipt, checkRetirement, words } from './receipts.mjs';
@@ -92,7 +93,7 @@ function checkUserTimer(result) {
     assert.deepEqual(words(result, 52, 7), [1, 1, 2, 1, 1, 2, 2]);
 }
 
-function checkTimer(result, mode, bin) {
+function checkTimer(result, mode) {
     assert.equal(result.length, 276);
     assert.equal(result.toString('ascii', 0, 4), 'MMT1');
     const [timer, before, stop, settled, final, bad] = words(result, 4, 6);
@@ -104,8 +105,8 @@ function checkTimer(result, mode, bin) {
     }
     assert(timer >= 32 && before >= 32);
     const ole = mode === 'olesvr';
-    const original = ole ? path.join(path.dirname(bin), 'system/OLESVR.DLL') : path.join(bin, 'MCIOLE16.DLL');
-    assert.equal(hashFile(result.toString('ascii', 16, end)), hashFile(original));
+    const original = ole ? 'WINNT/SYSTEM/OLESVR.DLL' : 'WINNT/SYSTEM32/MCIOLE16.DLL';
+    assert.equal(hashFile(result.toString('ascii', 16, end)), guestMedia.files.find(f => f.path === original).sha256.toUpperCase());
     assert(!bad && (ole ? settled === 0x1001 && stop === 18 : stop === 7 && !final));
 }
 
@@ -128,7 +129,7 @@ export async function media(context) {
     // Exercise load-only drivers after playback and USER timers in the same media session.
     for (const mode of ['mciole', 'olesvr']) {
         const {file} = await clock(run, mode);
-        checkTimer(fs.readFileSync(file('MMTPROB.BIN')), mode, bin);
+        checkTimer(fs.readFileSync(file('MMTPROB.BIN')), mode);
     }
 }
 

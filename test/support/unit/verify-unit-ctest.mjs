@@ -10,7 +10,7 @@ import { current, fixtureOptions, prepareBuildEnvironments, repo, runOwned, runn
 import { buildUnitTargets, unitProductRoot } from '../build-targets.mjs';
 import { readCTest, verifyCTestCommand } from './ctest-registration.mjs';
 import { checkedPath } from '../output-path.mjs';
-import { gateSlots, runGatePlan } from '../gate-budget.mjs';
+import { gateSlots, join, runGatePlan } from '../gate-budget.mjs';
 import { cmake } from '../cmake.mjs';
 
 const architectures = ['x86', 'x64'];
@@ -42,15 +42,8 @@ function testFault(name, command) {
 // Both graphs are independent. Keep one Ninja job per reserved slot and
 // drain both children before reporting a failure. Source sharing needs x86 first.
 async function eachArchitecture(jobs, task) {
-    if (jobs === 1) {
-        const rows = [];
-        for (const arch of architectures) rows.push(await task(arch));
-        return rows;
-    }
-    const results = await Promise.allSettled(architectures.map(task));
-    const errors = results.filter(row => row.status === 'rejected').map(row => row.reason);
-    if (errors.length) throw new AggregateError(errors, 'CTest ' + task.name + ' failed');
-    return results.map(row => row.value);
+    if (jobs === 1) for (const arch of architectures) await task(arch);
+    else await join(architectures.map(task));
 }
 async function buildFixtures(state) {
     const {jobs, output, phases, started} = state;
@@ -220,7 +213,7 @@ async function runTests(state, submit) {
             const plan = publishedCTestPlan(proof, arch, cache, tree, includesOwner);
             const binaries = new Set();
             for (const test of plan.tests) {
-                if (plan.shared.includes(test.name)) continue;
+                if (!plan.registrations.has(test.name)) continue;
                 verifyCTestCommand(test.command, cache, cmake);
                 if (test.module) {
                     assert(/^ctest-[a-z0-9_-]+\.dll$/i.test(test.module));
@@ -231,13 +224,8 @@ async function runTests(state, submit) {
             for (const file of binaries) assert.equal(fs.realpathSync.native(file).toLowerCase(),file.toLowerCase());
             plans.push(plan);
         }
-        shared.push(...plans[0].shared);
-        assert.deepEqual(plans[1].shared, shared, 'Mismatched CTest source coverage');
-        for (const plan of plans) {
-            const rows = reuseSourceProof(plan, shared, state.digest, {...proof,names:shared});
-            assert.equal(rows.length, shared.length, 'Invalid shared CTest source proof');
-            if (plan === plans[0]) cases.push(...rows);
-        }
+        cases.push(...plans[0].reused);
+        shared.push(...plans[0].reused.map(row => row.name));
         state.executionStart = performance.now();
     }
     state.discoveryMs = Math.round(state.executionStart - discoveryStart);
@@ -250,12 +238,13 @@ async function runTests(state, submit) {
 }
 
 function report({cases, plans, shared, digest, started, preparationMs, buildMs, discoveryMs, executionStart, jobs, phases, slotUsage}) {
-    for (const row of cases) {
-        const plan = plans.find(p => p.architecture === row.architecture);
-        const {command} = plan.tests.find(t => t.name === row.name);
-        row.input = command;
-        row.fault = testFault(row.name, command);
-        if (digest && shared.includes(row.name)) row.proofKey = digest;
+    for (const {architecture, tests} of plans) {
+        const commands = new Map(tests.map(test => [test.name, test.command]));
+        for (const row of cases) if (row.architecture === architecture) {
+            row.input = commands.get(row.name);
+            row.fault = testFault(row.name, row.input);
+            if (digest && shared.includes(row.name)) row.proofKey = digest;
+        }
     }
     cases.sort((a, b) => architectures.indexOf(a.architecture) - architectures.indexOf(b.architecture));
     return {

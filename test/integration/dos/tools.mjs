@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { withScratchDirectory, hashFile, repo, runOwned } from '../../support/fixture-process.mjs';
+import { withScratchDirectory, hashBytes, repo, runOwned } from '../../support/fixture-process.mjs';
 import { groupFixture, cregFixture } from '../../addon/tools-exe/records.mjs';
 import { bitmap, stream } from '../../addon/tools-exe/winlogo/fixture.mjs';
 
@@ -41,8 +41,7 @@ async function verify(root) {
 
     await invoke('grp',['set',grp,'1','name','Updated']);
     const owner = grp+'.grp-tmp';
-    assert(!fs.existsSync(owner));
-    fs.writeFileSync(owner,'owner');
+    fs.writeFileSync(owner,'owner',{flag:'wx'});
     await invoke('grp',['set',grp,'1','name','Refused'],false);
     assert.equal(fs.readFileSync(owner,'utf8'),'owner');
     assert.equal(await invoke('grp',['get',grp,'1','name']),'Updated');
@@ -51,19 +50,20 @@ async function verify(root) {
     const link = path.join(source,'EDITOR.LNK');
     const create = ['create',link,'--target','C:\\WINDOWS\\NOTEPAD.EXE'];
     await invoke('lnk',create);
-    const original = hashFile(link);
+    const original = fs.readFileSync(link);
     await invoke('lnk',create,false);
-    assert.equal(hashFile(link),original);
+    assert.deepEqual(fs.readFileSync(link),original);
     const reg = path.join(source,'SYSTEM.DAT');
-    fs.writeFileSync(reg,cregFixture());
+    const hive = cregFixture();
+    fs.writeFileSync(reg,hive);
     const row = (await invoke('reg',['list',reg,'0','1'])).split(/\r?\n/)[1].split('\t');
     const script = at('change.tsv');
-    fs.writeFileSync(script,'HIVE\t'+hashFile(reg).toLowerCase()+'\n'+
+    fs.writeFileSync(script,'HIVE\t'+hashBytes(hive).toLowerCase()+'\n'+
         ['SET',row[1],row[2],row[2],row[5],'6e657700'].join('\t')+'\n');
     const candidate = at('candidate.dat');
     await invoke('reg',['batch',reg,candidate,script]);
     assert.match(await invoke('reg',['list',candidate,'0','1']),/\t6e657700/i);
-    assert.deepEqual(fs.readFileSync(reg),cregFixture());
+    assert.deepEqual(fs.readFileSync(reg),hive);
 
     const image = bitmap(), compressed = at('IO.SYS'), logo = path.join(source,'LOGO.BMP');
     fs.writeFileSync(compressed,stream(image));
@@ -79,17 +79,19 @@ async function verify(root) {
     const fields = ['--title',title,'--program','C:\\APP.EXE','--directory','C:\\','--arguments','','--config','','--autoexec',''];
     await invoke('pif',['create',pif,...fields]);
     await invoke('pif',['create',explicit,...fields,'--codepage',oem]);
-    assert.equal(hashFile(pif),hashFile(explicit));
-    assert.equal(await invoke('hash',[pif]),hashFile(pif));
+    const expected = fs.readFileSync(pif);
+    assert.deepEqual(fs.readFileSync(explicit),expected);
+    assert.equal(await invoke('hash',[pif]),hashBytes(expected));
 
     const packed = at('packed'), extracted = at('extracted');
     await invoke('cab',['pack',source,packed,'--cab-size','65536']);
     await invoke('cab',['extract',path.join(packed,'data01.cab'),extracted]);
     for (const name of fs.readdirSync(source))
-        assert.equal(hashFile(path.join(extracted,'files',name)),hashFile(path.join(source,name)),name);
+        assert.deepEqual(fs.readFileSync(path.join(extracted,'files',name)),fs.readFileSync(path.join(source,name)),name);
     const szdd = at('RUN.PI_'), restored = at('RESTORED.PIF');
     await invoke('szdd',[pif,szdd]);
     await invoke('expand.exe',[szdd,restored]);
-    assert.equal(hashFile(restored),hashFile(pif));
+    assert.deepEqual(fs.readFileSync(restored),expected);
+    assert.deepEqual(fs.readFileSync(pif),expected);
     console.log(JSON.stringify({tools:[...tools]}));
 }
