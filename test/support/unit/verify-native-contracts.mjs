@@ -365,7 +365,6 @@ const profiles = {
         frozenInputs: ['src/compat/wow/wow_shell_callback.c', 'test/compat/wow/shell_scope_fixture.c',
             observation + 'wow_shell_callback_probe.c'],
         generatedInputs: ['shell-callback-profile.txt'],
-        identityInputs: [path.join(process.env.SystemRoot || 'C:/Windows', 'SysWOW64/shell32.dll')],
         executions(cases) {
             return ['adapter', 'native'].flatMap(provider => {
                 const selected = cases.filter(item => item.name.startsWith(provider));
@@ -778,17 +777,12 @@ const profiles = {
         component: 'ntvdm-exe',
         cases: [{ image: 'wow-hard-error-decoder', name: 'fixture',
             marker: /PASS source-slot\/default\/cancel decoder contract/i, count: [/^PASS /gm, 6] }],
-        identityInputs: ['src/ntvdm-exe/win32/wow_hard_error_dialog.c', 'src/ntvdm-exe/win32/wow_hard_error_decoder.c',
-            'src/ntvdm-exe/win32/wow_hard_error_dialog.h', 'test/ntvdm-exe/win32/wow_hard_error_request_fixture.c',
-            'test/ntvdm-exe/win32/wow_hard_error_decoder_fixture.c'],
         evidence: true, inOutput: true, timeout: 30000
     },
     'wow-winsock-provider': {
         component: 'mvdm-host',
         cases: [{ image: 'wow-winsock-provider', name: 'probe', markerOnStderr: true,
             marker: /WINSOCK_PROVIDER result=0 stage=restore hook calls=[1-9]\d* foreign=0 outside_blocking=0 cancel=0 error=0/i }],
-        identityInputs: ['test/integration/observation/wow_winsock_provider_probe.c',
-            ...['wsock32.dll', 'ws2_32.dll'].map(file => path.join(process.env.SystemRoot || 'C:/Windows', 'SysWOW64', file))],
         evidence: true, timeout: 20000
     },
     'wow-file-cache': {
@@ -947,14 +941,12 @@ async function loadModules(batch, cache, arch, cwd, timings) {
 
 function verifyImage(profile, verify, arch, image, module, frozen) {
     if (profile.matrix && Object.hasOwn(frozen, image)) return;
-    if ((module || arch !== 'x86') && !verify.requireX86 && !profile.evidence && !profile.matrix) return;
+    if ((module || arch !== 'x86') && !verify.requireX86 && !profile.matrix) return;
     const bytes = fs.readFileSync(image);
     if (arch === 'x86' && !module) verifyHostManifest(bytes, image);
     if (verify.requireX86)
         assert.equal(bytes.readUInt16LE(bytes.readUInt32LE(60) + 4), 0x14c, 'Expected a Win32 x86 fixture');
-    const digest = (profile.matrix || profile.evidence) && hashBytes(bytes);
-    if (profile.matrix) frozen[image] = digest;
-    return digest;
+    if (profile.matrix) frozen[image] = hashBytes(bytes);
 }
 
 async function runCase(verify, context) {
@@ -965,8 +957,7 @@ async function runCase(verify, context) {
     const moduleResult = module && batch.results.get(moduleKey(verify));
     if (module && !shared.has(label)) assert(moduleResult, 'Missing module result: ' + verify.image);
     const image = path.join(cache, module ? 'ctest-' + path.basename(verify.image) + '.dll' : verify.image + '.exe');
-    const digest = verifyImage(profile, verify, arch, image, module, frozenGenerated);
-    if (digest) (report.images ??= {})[image] = digest;
+    verifyImage(profile, verify, arch, image, module, frozenGenerated);
     if (shared.has(label)) return;
     const args = caseArgs(cache, verify);
     const start = performance.now();
@@ -1040,12 +1031,7 @@ async function runProfile(name, {profile, frozen, executions}, destination, timi
         const frozenGenerated = batch?.frozen ?? generatedInputs(cache, batch ?? profile);
         const loaded = batch && !batch.results;
         if (loaded) batch.frozen = frozenGenerated;
-        if (profile.evidence) {
-            report.inputs = {
-                ...frozen, ...frozenGenerated,
-                ...snapshot((profile.identityInputs ?? []).map(file => path.resolve(repo, file)))
-            };
-        }
+        if (profile.evidence) report.inputs = {...frozen, ...frozenGenerated};
         const cwd = batch || profile.inOutput ? timings.cwd : repo;
         if (loaded) await loadModules(batch, cache, arch, cwd, timings);
         const context = {name, profile, timings, cache, out, arch, dual, shared, logical, batch, frozenGenerated, report, cwd};
