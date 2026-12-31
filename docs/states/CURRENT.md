@@ -2,15 +2,159 @@
 
 ## Current Work
 
-**No active M/T/S packet.** T519 S24 is closed by owner direction.
-[Final Large results](../history/m0-t519-closure.md) · [Remaining issues](TODO.md) · [Queue](QUEUE.md).
-The queue does not admit a new task.
+**Active: M0 T519 S24** Restore Large qualification.
 
-## T519 Closure Record
+## Active Packet
 
-[Stages S1–S24](../history/m0-t519-closure.md) ended after the A and B reviews.
-The owner stopped the component census and retired the unstarted sequence.
-Keep timing and functional status separate. No new host delivery is claimed.
+| Field | Value |
+| --- | --- |
+| Identifier Mode | Numeric T519 S24 P9, Ordinary |
+| Candidate Proposal | [Suites](../proposals/proposal-integration-suites-001.md) |
+| Original Owner Request | Stop the component census. Run cold and hot Large before closure. |
+| Admission And Approval | Owner rejected premature closure at 87873a1624. |
+| Objective | Resolve failed acceptance and enforce hard stops. |
+| Non-goals | No survey restart or budget changes. |
+| Reference Baseline | [Failed attempts and S1–S23](../history/m0-t519-closure.md) |
+| Files And ABI Surface | Test framework, governance and evidence. No ABI. |
+| Applicable Rules | Execution, architecture, coding and documentation. |
+| Verification | Cold and hot Large. Isolated desktop, four slots, one per task. |
+| Expected Markers | All 23 groups pass, timing and cleanup pass. |
+| Asset Needs | Existing media and private disks. |
+| Reporting Requirements | Record actual timing and failures. |
+| Stop Conditions | Hard timeout or unsafe cleanup. |
+| Exit Criteria | Successful cold and hot Large on final inputs and verified publication. |
+| Similar-Issue Sweep | Timeout and recovery paths. |
+| Evidence | [S24](../etc/evidence/t519-s24.md#acceptance-reopened) |
+
+## S23 Closure Record
+
+Owner accepted the [bounded result](../etc/evidence/t519-s23.md).
+All 23 groups passed functionally. No timing qualification. Carry L0, L1, L2 and L5 debt.
+
+## S22 Closure Record
+
+Owner closed after [P68](../etc/evidence/t519-s22.md).
+Functional passes carry timing debt. No Full qualification. [S24](../etc/operations/t519-integration-suites.md#s24-assertion-review) follows S23.
+
+## S21 Closure Record
+
+[Verified flows and residual timing](../etc/evidence/t519-s21.md). L2 exceeded the joint limit by 307 ms.
+
+## S20 Closure Record
+
+[Owner closure after P22](../etc/evidence/t519-s20.md). Joint L0–L2
+8.407 / 9.362 / 9.785 s. L5 performance remains open.
+
+## S19 Closure Record
+
+[P5 joint qualification](../etc/evidence/t519-s19.md). Cold and hot L1
+9.997 and 7.470 s. All seven infrastructure checks ran then hit.
+L0 8.463 and 9.306 s. Cold margin 3 ms.
+
+## S18 Closure Record
+
+[Owner closure after P36](../etc/evidence/t519-s18.md). The revised L0 limit is
+10 s active. Real OS dependencies remain documented. S19 owns L1 overruns.
+
+## S17 Closure Record
+
+[Owner closure after P37](../etc/evidence/t519-s17.md). Keep the later joint L4 timing miss open.
+
+## S16 Closure Record
+
+[Dynamic Large](../etc/evidence/t519-s16.md) passed 21 groups and
+all six hot budgets in 427.932 s including build and publication.
+[Open issues](TODO.md) include original Windows 95 prompt retirement.
+
+## S15 Closure Record
+
+[Windows 9x](../etc/evidence/t519-s15.md) passed independently and in
+t519s15n. Original Win95 A-first retirement remains in [TODO](TODO.md).
+
+## S14 Closure Record
+
+[VDMBOOT](../etc/evidence/t519-s14.md) qualified independent L4 at
+107.529 s active and 111.198 s complete. Prefix passed. t519s14k
+Large passed 21 groups including all Windows 9x versions.
+
+## S13 Closure Record
+
+[Early Windows](../etc/evidence/t519-s13.md) covers the shipped launchers,
+isolated tiers, P9 warm prefix and Large t519s13k including Win98 retry.
+L3 independent 19.591 s active and 23.951 s complete. Joint overhead
+4.847 s. No production change since that Large.
+
+## S12 Closure Record
+
+[WOW evidence](../etc/evidence/t519-s12.md) reconciles 19 groups and the
+eight quality rules. P24 isolates task-loss DDE. Standalone L2 took
+19.713 s including 15.096 s active. The hot prefix took 53.673 s.
+Reviewed Win95 retry passed. Large covers 21 groups including 20 prior
+passes. Both intermittent observations are tracked in [TODO](TODO.md).
+
+## S11 Closure Record
+
+[Eight journeys](../etc/evidence/t519-s11.md) passed in 26.700 s. Full L0 took 22.601 s and the joint prefix 47.696 s. Host names retain system OEM semantics. No equivalence claim for the archived GU edge cases.
+
+## S10 Closure Record
+
+S10 closed under the owner's full command limit. [Full L0](../etc/evidence/t519-s10.md)
+passed three times in 26.349–28.076 s. S11 owns the L1 share of the
+[17 groups](../etc/operations/t519-integration-suites.md#s10-shared-host-coverage).
+Apply the current [tier budgets](../rules/EXECUTION.md) and preserve
+the earlier prefix and return to the first regression before advancing.
+The current status exceeds the normal size target while retaining earlier closure records.
+
+## S9 Closure Record
+
+[Owner closed S9](../etc/evidence/t519-s9.md) with defects at 4e9e910946.
+Large passed
+67/68 in 646.770 s. L4 took 141.625 s. L5 took 260.880 s and failed
+Win95 Prompt B on EXIT, also reproduced alone. The publication was
+rolled back. Neither the failure nor the timing overruns are waived
+for future acceptance.
+
+## S8 Closure Record
+
+[Owner closed S8](../etc/evidence/t519-s8.md) at e4f8206dd4.
+Medium passed 64/64 in 473.237 s, 1,518 L0 cases and four slots.
+Verified origin/main and clean worktree after delivery.
+
+## S7 Closure Record
+
+[Owner closed S7](../etc/evidence/t519-s7.md) after P25. L1 passed
+19/19 in 102.309 s and L4 passed 6/6 in 123.425 s including fresh
+installations. The 120 s goal was reached once at P21 and remains
+unproven as a sustained result. The P25 fix concerns test focus and
+does not certify arbitrary user input across rapid focus changes.
+
+## S6 Closure Record
+
+[P14](../etc/evidence/t519-s6.md) closed. NTDOS installs and desktop
+checks passed 2/2. Standalone 52.698 s, above the 30 s goal.
+
+## S5 Closure Record
+
+[L2 and L1](../etc/evidence/t519-s5.md) closed. Both passed 19/19.
+P6 L2 141.710 s. P18 L1 106.676 s with 129 roots, above the 90 s goal.
+
+## S4 Closure Record
+
+[L0](../etc/evidence/t519-s4-medium.md) closed at P59, four slots,
+median 35.165 s. [L1](../etc/evidence/t519-s4-l1.md) passed 19/19.
+
+## S3 Closure Record
+
+[Small](../etc/evidence/t519-s3-units.md).
+
+## S2 Closure Record
+
+[Plan](../etc/evidence/t519-s2.md).
+
+## S1 Closure Record
+
+[Inventory](../etc/evidence/t519-s1.md) and [storage](../etc/evidence/t519-s1-storage.md)
+closed at fe9c5acb87.
 
 ## T518 Closure Record
 

@@ -1,13 +1,13 @@
-# M0 T519 closure
+# M0 T519 failed closure attempt
 
-The owner ended S24 and T519 on 2026-12-31. No successor is admitted.
+Closure at 87873a1624 was premature. S24 and T519 remain open. No successor is admitted.
 The [five queued proposals](../states/QUEUE.md) retain their order.
 The owner cancelled S25–S29 and stopped the per-component census after
 A and B. Resume testing from concrete user-visible failures at the
 innermost reproducible boundary. The [debt ledger](../states/TODO.md)
-retains open findings. Closure does not certify a successful Full.
+retains open findings. Both attempts failed.
 
-## S24 Closure Record
+## S24 failed acceptance
 
 [Review through P8](../etc/evidence/t519-s24.md) and
 [historical scope](../etc/operations/t519-integration-suites.md).
