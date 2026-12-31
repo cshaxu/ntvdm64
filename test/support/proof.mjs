@@ -13,6 +13,33 @@ const files = new Map();
 export const ninja = [process.cwd(), ...(process.env.PATH ?? process.env.Path).split(path.delimiter)]
     .map(dir => path.resolve(dir, 'ninja.exe')).find(file => fs.existsSync(file));
 
+// Follow static ESM references without executing the test. Callers list
+// conditional imports, non-JS assets and launched programs separately.
+export function moduleInputs(...entries) {
+    const files = new Set(entries.map(file => path.resolve(repo, file)));
+    for (const file of files) {
+        const source = fs.readFileSync(file, 'utf8');
+        for (const [, name] of source.matchAll(/(?:\bfrom\s*|\bimport\s*)['"](\.[^'"]+)['"]/g))
+            files.add(path.resolve(path.dirname(file), name));
+    }
+    return [...files];
+}
+
+// A batch admits its input names before any lease can add writable peers.
+// Recheck every admitted object, without opening files owned by other leases.
+export function treeDigest(root, names = fs.readdirSync(root, {recursive:true}).sort()) {
+    const hash = createHash('sha256');
+    if (!fs.lstatSync(root).isDirectory()) throw Error('Invalid tree root ' + root);
+    for (const name of names) {
+        const file = path.join(root, name);
+        const stat = fs.lstatSync(file);
+        if (!stat.isFile() && !stat.isDirectory()) throw Error('Unexpected tree entry ' + file);
+        hash.update(JSON.stringify(name));
+        hash.update(stat.isFile() ? 'F' + digest(fs.readFileSync(file)) : 'D');
+    }
+    return hash.digest('hex');
+}
+
 export function fingerprint(roots, directories = []) {
     const hash = createHash('sha256');
     function visit(file, contents, stat = fs.lstatSync(file)) {

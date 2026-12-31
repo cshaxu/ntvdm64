@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 
 export const text = file => fs.readFileSync(file, 'utf8');
@@ -10,6 +11,26 @@ export function packet(file, sig, length) {
     assert.equal(bytes.length, length, file);
     assert.equal(bytes.toString('ascii', 0, 4), sig, file);
     return bytes;
+}
+
+// Watch before checking. Creation can precede the write and other files
+// can change in the same directory. The caller checks the actual payload.
+export async function awaitReceipt(file, size, timeout, exit) {
+    const {promise, resolve, reject} = Promise.withResolvers();
+    function inspect() {
+        try {
+            if (fs.statSync(file, {throwIfNoEntry:false})?.size >= size) resolve();
+        } catch (error) { reject(error); }
+    }
+    const watch = fs.watch(path.dirname(file), inspect).on('error', reject);
+    const timer = setTimeout(() => reject(Error('Missing receipt ' + file)), timeout);
+    try {
+        inspect();
+        await Promise.race([promise, exit.then(() => assert.fail('Guest exited before ' + file))]);
+    } finally {
+        clearTimeout(timer);
+        watch.close();
+    }
 }
 
 function retirement(task, pid) {

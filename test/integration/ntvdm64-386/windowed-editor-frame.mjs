@@ -37,10 +37,25 @@ function dosRule(a,b,left,y,top,w) {
     return false;
 }
 
-// Win3.0 File draws a horizontal rule below the first document row.
-export function fileMenuState({file,x,y}) {
+// A partially repainted dropdown can lose its rule before EDIT has
+// returned to the document. Require the previously verified seed row.
+function seedRow(frame,left,top,width) {
+    let row='';
+    for(let y=top;y<top+6;y++)
+        for(let x=left;x<left+4*width;x++)row+=frame.ink(x,y);
+    return row;
+}
+
+export function fileMenuState({file,x,y},document) {
     const frame=raster(file);
-    if(!dosRule(frame,frame,x,y+12,Math.min(y+100,frame.height-1),8))return 'closed';
+    if(!dosRule(frame,frame,x,y+12,Math.min(y+108,frame.height-1),8)){
+        const {left,top,cellWidth,row}=document.match;
+        // WINOLDAP can scroll horizontally when focus returns from B.
+        const origin=left+x-document.x;
+        for(let i=x;i<=Math.min(origin+8*cellWidth,frame.width-4*cellWidth);i++)
+            if(seedRow(frame,i,top+y-document.y,cellWidth)===row)return 'closed';
+        return 'repainting';
+    }
     for(let i=0;i<16;i++)if(frame.ink(x+i,y)==='.')return 'item';
     return 'heading';
 }
@@ -82,7 +97,9 @@ export function verifyWindowedText(before,after,kind) {
                     continue;
                 }
                 if(!after)return true;
-                return {kind,left,top,cellWidth:w};
+                const match={kind,left,top,cellWidth:w};
+                if(!dos)match.row=seedRow(b,left+4*w,top,w);
+                return match;
             }
         }
     }

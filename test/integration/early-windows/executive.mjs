@@ -96,8 +96,10 @@ export async function exerciseExecutive({early,report,capture,input,until,start,
             if (!current) mouseReady=undefined;
             else mouseReady ??= performance.now()+mouseGuard;
             previous=current ? list : undefined;
-            selectedTarget=selected(early,pixel,letter);
-            return stable && performance.now()-unchangedSince>=180;
+            if (!stable || performance.now()-unchangedSince<180) return false;
+            // Only the first return can require reselection before File/Run.
+            selectedTarget=letter==='X' && count===1 && selected(early,pixel,letter);
+            return true;
         },16);
         if (deny) assert(!fs.existsSync(file));
         phase(name+' stable');

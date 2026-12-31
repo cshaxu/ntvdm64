@@ -116,9 +116,9 @@ const applied = await patchMedia('apply', 'APPLY');
 assert(applied.includes('Replace: MOUSE.DRV => ' + source));
 for (const helper of ['SETUP.CMD', 'SETVER.EXE', 'PIF.EXE', 'HASH.EXE']) assert(applied.includes('New: ' + helper + ' => ' + patch));
 checkHelpers(patch);
-assert.equal(hash(mouse + '.BAK'), prior);
 // Repeat on media with a pre-existing owner file. Include the original backup.
 const firstPatch = inventory(source);
+assert.equal(firstPatch['mouse.drv.bak'], prior);
 await patchMedia('repeat-apply', 'APPLY');
 assert.deepEqual(inventory(source), firstPatch);
 // A failed installation must leave the same media usable for a new one.

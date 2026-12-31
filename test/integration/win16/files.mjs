@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { win16Image } from './images.mjs';
 import { guestPayload } from '../../support/guest-payload.mjs';
-import { setTimeout as delay } from 'node:timers/promises';
+import { awaitReceipt } from './receipts.mjs';
 import { repo } from '../../support/fixture-process.mjs';
 
 // Keep both directories alive on the same broker until both independent
@@ -23,14 +23,9 @@ export async function filenames({stage, bin, application}) {
             job.then(() => { completed = true; }, () => { completed = true; });
             pending.push(job);
             const ready = path.join(work, 'READY.BIN');
-            const end = performance.now() + 20000;
-            while (fs.statSync(ready, { throwIfNoEntry: false })?.size !== 4) {
-                assert(performance.now() < end, 'LFN search was not opened by ' + name);
-                if (completed) await Promise.race(pending);
-                assert(!completed, 'LFN search ended before both clients were ready');
-                await delay(25);
-            }
+            await awaitReceipt(ready, 4, 20000, Promise.race(pending));
             const handles = fs.readFileSync(ready);
+            assert.equal(handles.length, 4, name);
             assert.notEqual(handles.readUInt16LE(0), handles.readUInt16LE(2));
         }
         assert(!completed, 'Concurrent search barrier lost a client');

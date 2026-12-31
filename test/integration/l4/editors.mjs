@@ -58,21 +58,22 @@ function prompt(patch, id, executable) {
 
 // 3.0 WINOLDAP uses the mouse for selection. Check File and dismiss
 // the menu bar separately if Escape returns to its heading.
-async function menu({ buttons, dx, dy, next, capture, send }) {
+async function menu({ buttons, dx, dy, next, capture, send, document }) {
     const target = buttons === 0x3005 ? 'item' : 'closed';
     const deadline = performance.now() + 3000;
-    let dismissed = false;
+    let dismissed = false, last;
     for (let sample = 0; performance.now() < deadline; sample++) {
         const image = await capture('menu-' + next + '-' + sample);
-        const state = fileMenuState({ file: image, x: dx, y: dy });
+        const state = fileMenuState({ file: image, x: dx, y: dy }, document);
         if (state === target) return;
+        last = state;
         if (target === 'closed' && state === 'heading' && !dismissed) {
             await send('--key', 1, 196609, 1, 0, 1, 196609, 0, 0);
             dismissed = true;
         }
         await sleep(80);
     }
-    assert.fail('File menu did not reach ' + target);
+    assert.fail('File menu did not reach ' + target + ' from ' + last + ' at ' + dx + ',' + dy + ' dismissed=' + dismissed);
 }
 
 async function launch(session, play) {

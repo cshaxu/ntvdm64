@@ -4,7 +4,7 @@ import path from 'node:path';
 import assert from 'node:assert/strict';
 import { guestMedia, testMedia } from './test-media.mjs';
 import { cmake, ctest } from './cmake.mjs';
-import { fingerprint, invalidateProof, ninja, inputProofKey, loadProof, saveProof } from './proof.mjs';
+import { moduleInputs, fingerprint, invalidateProof, ninja, inputProofKey, loadProof, saveProof } from './proof.mjs';
 
 // Opt in only audited infrastructure self-checks. The tests own their
 // fixtures; no live guest, application, real batch or lock is certified.
@@ -15,23 +15,19 @@ export const cleanupInputs = ['test.ini', 'tools/build/DeliveryRoot.cmake', 'too
     'tools/audit/DeliveryTiming.mjs'];
 
 const sys = name => path.join(process.env.SystemRoot, 'System32', name);
-const peers = ['test/integration/observation/runtime-package.mjs',
-    'test/integration/observation/stage-package.mjs', 'test/integration/observation/test-input-event.mjs',
-    'test/support/package-manifest.mjs', 'src/addon/test/host/inputs.mjs', 'src/addon/test/host/message-inputs.mjs'];
 const extra = new Map([
     ['support/build-environments.test.mjs', [ctest, 'test/support/build-environment-fixture.cmd',
         'tools/build/msvc.cmd']],
-    ['support/delivery-cleanup.test.mjs', [...cleanupInputs, 'test/integration/observation/performance-evidence.mjs']],
-    ['support/output-path.test.mjs', [...peers, 'test/support/output-rejections.cmake',
-        'test/integration/prepare-guest-probe-copy.mjs', 'test/integration/setup/stage-win9x.mjs',
+    ['support/delivery-cleanup.test.mjs', cleanupInputs],
+    ['support/output-path.test.mjs', ['test/support/output-rejections.cmake',
         'test/integration/observation/find-guest-copy-users.js', 'assets/DOS.zip','assets/test/host/CARHOST.DLL',
         'assets/test/host/frontend-gui-boundary-test.exe', sys('cscript.exe'), sys('wbem/wbemprox.dll')]],
     ['support/sas-projection.test.mjs', [ninja, 'tools/build/SourceProjection.cmake',
         'tools/build/SasProjection.cmake', 'src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c']],
     ['tools/build/verify-headless-run.mjs', ['tools/build/headless-run.mjs', process.env.NTVDM_HEADLESS_RUN ||
         'assets/toolchains/headless-run/v2.0.0/headless-run.exe']],
-    ['tools/build/verify-package-stage.mjs', [...peers, sys('attrib.exe')]],
-    ['tools/build/verify-publication.mjs', ['test/support/manifest-vectors.mjs', 'test/support/package-manifest.mjs',
+    ['tools/build/verify-package-stage.mjs', [sys('attrib.exe')]],
+    ['tools/build/verify-publication.mjs', [
         'test/tools/build/verify-delivery-package.cmake', 'tools/build/native/package-manifest.cmake',
         'tools/build/DeliveryPackage.cmake', 'assets/WINNT.zip','build/.ninja/build-tools/ntvdm-stage.exe']]
 ]);
@@ -47,10 +43,8 @@ function dependencies() {
     const paths = [process.execPath, cmake, env.ComSpec, sys('robocopy.exe'),
         'build/.ninja/fixtures-x64/suite-desktop.exe', 'test.ini',
         'tools/build/select-cmake.cmd', 'tools/build/guest-media.json', 'tools/build/TempPolicy.mjs', 'tools/build/TempPolicy.cmake',
-        'tools/build/OutputPath.cmake', 'test/support/tool-catalog.mjs', import.meta.filename,
-        'test/support/fixture-process.mjs', 'test/support/test-media.mjs', 'test/support/cmake.mjs',
-        'test/support/proof.mjs', 'test/support/integration-process.mjs', 'test/support/integration-desktop.mjs',
-        'test/support/gate-budget.mjs', 'test/support/output-path.mjs'];
+        'tools/build/OutputPath.cmake', ...moduleInputs('test/support/tool-catalog.mjs', import.meta.filename,
+            'test/support/fixture-process.mjs')];
     const environment = Object.fromEntries(Object.keys(env).sort().filter(key =>
         /^(PATH|PATHEXT|SystemRoot|TEMP|TMP|TMPDIR|ComSpec|LIB|LIBPATH|INCLUDE|USERNAME|USERDOMAIN|PROCESSOR_ARCHITECTURE|VCToolsInstallDir|WindowsSdkDir|NODE_.*|VSCMD_.*|NTVDM_(ACTIVE_VS|TEST_COMPILER|TEST_TOOLCHAINS|UNIT_CPU_PROFILE|CMAKE_BIN|VSDEVCMD|HEADLESS_RUN|GATE_LIMIT)|CMAKE_.*|NINJA_.*)$/i.test(key)
     ).map(key => [key,env[key]]));
@@ -66,13 +60,15 @@ export function infrastructure() {
     let shared, release;
     try { shared = dependencies(); }
     catch (error) { console.warn('Unresolved common tool inputs', error.message); }
-    return async (file, execute) => {
+    function pending(file) {
         const name = path.relative('test',file).replaceAll('\\','/');
-        if (!extra.has(name)) return execute();
+        if (!extra.has(name)) return {file};
         let key;
         try {
             if (!shared) throw Error('Missing common inputs');
-            const inputs = [...extra.get(name),file];
+            const roots = extra.get(name);
+            const inputs = [...roots.filter(p => !p?.endsWith('.mjs')),
+                ...moduleInputs(file, ...roots.filter(p => p?.endsWith('.mjs')))];
             if (name === 'support/delivery-cleanup.test.mjs')
                 inputs.push(path.join(runtime,'product-system32-manifest.json'));
             const details = {...shared};
@@ -82,7 +78,7 @@ export function infrastructure() {
         } catch (error) {
             invalidateProof('infrastructure/' + name);
             console.warn('Unresolved infrastructure inputs',name,error.message);
-            return execute();
+            return {file};
         }
         const result = loadProof(key);
         if (result?.name === name && Number.isSafeInteger(result.checks) && result.checks > 0) {
@@ -90,8 +86,17 @@ export function infrastructure() {
             return;
         }
         invalidateProof('infrastructure/' + name);
-        const {checks} = await execute();
-        saveProof(key,{name,checks});
-        console.log('EXECUTE', name, checks);
+        return {file, name, key};
+    }
+    return async (files, execute) => {
+        const work = files.map(pending).filter(Boolean);
+        if (!work.length) return;
+        const counts = await execute(work.map(row => row.file));
+        for (const {file, name, key} of work) {
+            const checks = counts[file];
+            assert(Number.isSafeInteger(checks) && checks > 0, 'Incomplete tool contract: ' + file);
+            if (key) saveProof(key, {name, checks});
+            console.log('EXECUTE', name ?? file, checks);
+        }
     };
 }

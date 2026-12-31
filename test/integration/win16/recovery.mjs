@@ -1,3 +1,4 @@
+import { awaitReceipt } from './receipts.mjs';
 import { join } from '../../support/gate-budget.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -145,6 +146,7 @@ export async function recoverDesktop({cwd, bin, observer, tool, out, env, instan
         fs.writeFileSync(path.join(cwd, 'PEER.BAT'), '@echo READY>PEER.OK\r\n@pause\r\n', {flag: 'wx'});
         const dos = launch('dos', [path.join(bin, 'COMMAND.COM'), '/c', 'PEER.BAT'], inherited);
         const end = performance.now() + 12000;
+        // A process creation event does not establish NTSRV registration.
         let rows, row;
         do {
             rows = await snapshot();
@@ -156,8 +158,7 @@ export async function recoverDesktop({cwd, bin, observer, tool, out, env, instan
         assert(root && root.actions);
         const codes = await withPins(observer, [{pid: root.pid, image: image('ntcon')}, {pid: row.pid, image: image('ntvdm')}], async () => {
             // Pin the registered processes while the guest runs its batch.
-            const deadline = performance.now() + 12000;
-            while (!dos.ended && !fs.existsSync(ready) && performance.now() < deadline) await delay(15);
+            await awaitReceipt(ready, 5, 12000, dos.done);
             assert.equal(fs.readFileSync(ready, 'ascii').trim(), 'READY');
             assert.match(await manage(instance, '--close-node', [1, root.pid]), /accepted selected live node close/);
         });

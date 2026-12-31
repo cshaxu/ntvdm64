@@ -14,7 +14,7 @@ import { ctestPlan, reconcileCTest, reuseSourceProof, shareSourceChecks,
     sourceProofInputs } from './unit/ctest-plan.mjs';
 
 import { readSurface, surfaceHash, matchesSurface } from '../integration/observation/surface.mjs';
-import { verifyWindowedText } from '../integration/ntvdm64-386/windowed-editor-frame.mjs';
+import { fileMenuState, verifyWindowedText } from '../integration/ntvdm64-386/windowed-editor-frame.mjs';
 import {compareStartup, verifyStartup} from '../integration/audio-output/startup-levels.mjs';
 
 test('integration scripts launch helpers only through isolated test support', () => {
@@ -399,7 +399,13 @@ test('windowed editor requires moved text, three equal glyphs and an intact DOS 
     const native=text=>frame(text,'absent',8,3);
     const original=native('seedA'), edited=native('aaaseedA');
     assert.equal(verifyWindowedText(original,null,'native'),true);
-    assert.equal(verifyWindowedText(original,edited,'native').cellWidth,8);
+    const match=verifyWindowedText(original,edited,'native');
+    assert.equal(match.cellWidth,8);
+    const document={...edited,match};
+    assert.equal(fileMenuState(native(''),document),'repainting');
+    assert.equal(fileMenuState(native('aaaseedB'),document),'repainting');
+    assert.equal(fileMenuState(edited,document),'closed');
+    assert.equal(fileMenuState(frame('aaaseedA','absent',8,1),document),'closed');
     assert.throws(()=>verifyWindowedText(original,{...edited,y:5},'native'),/stable windowed client geometry/);
     assert.throws(()=>verifyWindowedText(original,native('sssseedA'),'native'),/Missing three visible insertions/);
 });

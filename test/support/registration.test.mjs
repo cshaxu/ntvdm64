@@ -1,4 +1,4 @@
-import { fingerprint, inputProofKey, invalidateProof, loadProof, saveProof } from './proof.mjs';
+import { moduleInputs, treeDigest, fingerprint, inputProofKey, invalidateProof, loadProof, saveProof } from './proof.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
@@ -181,4 +181,40 @@ test('source checks share only identical DAG fixtures', t => {
     assert.deepEqual(shareSourceChecks(a.plan, b.plan), []);
     fs.unlinkSync(b.probe + '.h');
     assert.deepEqual(shareSourceChecks(a.plan, b.plan), [name]);
+});
+
+test('setup closes over guest imports and rechecks only the admitted runtime', t => {
+    const root = fixtureTree(t);
+    const file = name => path.join(root, name);
+    const guest = file('guest.mjs'), receipt = file('console-receipt.mjs');
+    fs.writeFileSync(guest, "import {runConsole} from './console-receipt.mjs';");
+    fs.writeFileSync(receipt, "export {runConsole} from './runner.mjs';");
+    fs.writeFileSync(file('runner.mjs'), 'export const runConsole = 1;');
+    const key = () => fingerprint(moduleInputs(guest));
+    const before = key();
+    fs.writeFileSync(file('modes.mjs'), 'unused at install');
+    assert.equal(key(), before);
+    fs.writeFileSync(file('runner.mjs'), 'export const runConsole = 2;');
+    assert.notEqual(key(), before);
+    fs.unlinkSync(receipt);
+    assert.throws(key, {code:'ENOENT'});
+
+    const product = file('system32');
+    fs.mkdirSync(product);
+    const exe = path.join(product,'run16.exe');
+    fs.writeFileSync(exe,'product');
+    const names = fs.readdirSync(product);
+    const admitted = treeDigest(product, names);
+    for (const leaf of ['NTVDM.REG','PROGMAN.INI','OLEHOST.DLL']) {
+        const peer = path.join(product,leaf);
+        fs.writeFileSync(peer,'private');
+        assert.equal(treeDigest(product,names), admitted);
+        assert.notEqual(treeDigest(product), admitted);
+        fs.unlinkSync(peer);
+        assert.equal(treeDigest(product,names), admitted);
+    }
+    fs.writeFileSync(exe,'changed');
+    assert.notEqual(treeDigest(product,names), admitted);
+    fs.unlinkSync(exe);
+    assert.throws(() => treeDigest(product,names), {code:'ENOENT'});
 });

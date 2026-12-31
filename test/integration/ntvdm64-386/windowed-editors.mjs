@@ -223,7 +223,7 @@ async function dispatch(disk,io,packet) {
         assert(disk.startupBarrier && next===1,'Startup rendezvous must precede editor input');
         return io.audio;
     case 0x3005: case 0x3006:
-        return menu({buttons,dx,dy,next,capture,send});
+        return menu({buttons,dx,dy,next,capture,send,document:frames[1]});
     case 0x3007:
         assert(win3 && dx===0 && dy===0);
         return send('--mouse',0,0,1,55,0,0,0,0);
