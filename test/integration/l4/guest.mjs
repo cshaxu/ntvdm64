@@ -14,7 +14,7 @@ assert(['30','31','32'].includes(version));
 assert(source ? mode && !args.DosRoot : args.DosRoot && !mode);
 const addon=leaf=>path.join(args.BootRoot,leaf);
 
-async function session(logs,stage,bin,frontendPid) {
+async function session(logs,stage,bin,frontendPid,trace) {
     const cwd=path.join(stage,'BOOT'), c=path.join(cwd,'C');
     fs.mkdirSync(c,{recursive:true});
     for(const file of ['VDMBOOT.COM','VDMFAT.DLL']) fs.copyFileSync(addon(file),path.join(cwd,file));
@@ -31,9 +31,11 @@ async function session(logs,stage,bin,frontendPid) {
         // Observe early launcher rejection while the desktop is still starting.
         const settled=task.then(()=>finished=true,()=>finished=true);
         try {
-            await observeWin3({observer,frontendPid,action,setup:source?undefined:version,getDesktop:()=>desktop,done:()=>finished});
+            await trace();
+            await observeWin3({observer,frontendPid,action,trace,setup:source?undefined:version,getDesktop:()=>desktop,done:()=>finished});
             assert.equal((await task).exit,0,capture.stdout+capture.stderr);
             assert.match(capture.stdout,/^exit=0x00000000$/m);
+            await trace('Win'+version+'-'+(mode??'setup')+'-finish');
         } finally {
             if(!finished) stop.abort();
             await settled;
@@ -54,6 +56,6 @@ async function session(logs,stage,bin,frontendPid) {
 
 await withEvidence('win3-session',args.RunRoot,async logs=>{
     requirePrivateDesktop(observer);
-    await withPhysicalRuntimeStage(args.PackageRoot,observer,(root,bin,_retire,_empty,frontendPid)=>session(logs,root,bin,frontendPid),
+    await withPhysicalRuntimeStage(args.PackageRoot,observer,(root,bin,_retire,_empty,frontendPid,trace)=>session(logs,root,bin,frontendPid,trace),
         {retireOwnedUsers:true});
 });

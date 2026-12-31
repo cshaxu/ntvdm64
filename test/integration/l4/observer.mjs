@@ -29,18 +29,29 @@ export function observeWin3(context) {
     return withConsole(io => observeConsole(io, context));
 }
 
-async function observeConsole(io, {observer,frontendPid,getDesktop,done,action,exercise,setup}) {
+async function observeConsole(io, {observer,frontendPid,getDesktop,done,action,exercise,trace,setup}) {
     const bin = path.dirname(observer);
     let pid;
     async function until(label,condition,limit=30000) {
+        const measure = setup && process.env.NTVDM_TRACE_ENTRY;
+        const name = measure && 'Win'+setup+' '+String(label).replace(/[^a-z0-9]+/ig,' ').slice(0,36);
+        const sample = measure && limit>60000;
+        if (sample) await trace(name+' preceding');
         const begin = performance.now(), stop = begin+limit;
+        let checks=0, checking=0;
         for(let wait=40;!done() && performance.now()<stop;wait=Math.min(wait*2,limit>60000?560:150)) {
-            if(await condition()) {
-                if(setup && process.env.NTVDM_TRACE_ENTRY)
-                    console.log('Win'+setup,'wait',String(label).replace(/[^a-z0-9]+/ig,' ').slice(0,36),'ms',Math.round(performance.now()-begin));
+            const start = performance.now();
+            const matched = await condition();
+            const now = performance.now();
+            checking += now-start;
+            checks++;
+            if(matched) {
+                if(measure) console.log(name,'checks',checks,'checking ms',Math.round(checking),'wait ms',Math.round(now-begin));
+                if(sample) await trace(name);
                 return;
             }
-            await sleep(wait);
+            // Count the screen read inside the poll period. Always yield on a slow read.
+            if (now<stop && !done()) await sleep(Math.max(1,Math.min(stop,start+wait)-now));
         }
         throw Error('Guest did not reach '+label);
     }
