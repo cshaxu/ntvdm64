@@ -63,6 +63,23 @@ static int compat_console_test_handoff(HANDLE output, BYTE *video)
         cells[1].Char.AsciiChar=='H' && cells[1].Attributes==12 && cells[2].Char.AsciiChar=='I');
     return 0;
 }
+static int compat_console_test_channel(compat_console_ntcon_worker_client *channel,HANDLE event)
+{
+    INPUT_RECORD record={.EventType=MOUSE_EVENT};
+    compat_console_io_reply reply={0};
+    COMPAT_CONSOLE_TEST_CHECK(compat_console_ntcon_worker_client_init(channel,event,event,NULL,0)==ERROR_INVALID_PARAMETER);
+    COMPAT_CONSOLE_TEST_CHECK(!compat_console_ntcon_worker_client_init(channel,event,event,NULL,1));
+    COMPAT_CONSOLE_TEST_CHECK(compat_console_ntcon_worker_prepend_keys(channel,&record,1,&reply)==ERROR_INVALID_DATA);
+    record.EventType=KEY_EVENT;
+    COMPAT_CONSOLE_TEST_CHECK(compat_console_ntcon_worker_prepend_keys(channel,&record,
+        COMPAT_CONSOLE_IO_INPUT_CAPACITY+1,&reply)==ERROR_INVALID_PARAMETER && channel->sequence==0);
+    /* Fail before pipe transfer. A later failure must preserve this cause. */
+    channel->sequence=MAXDWORD;
+    COMPAT_CONSOLE_TEST_CHECK(compat_console_ntcon_worker_prepend_keys(channel,&record,1,&reply)==ERROR_ARITHMETIC_OVERFLOW);
+    COMPAT_CONSOLE_TEST_CHECK(compat_console_ntcon_worker_client_fail(channel,ERROR_BROKEN_PIPE)==ERROR_ARITHMETIC_OVERFLOW);
+    return 0;
+}
+
 static int compat_console_test_devices(compat_host_context *context, HANDLE event, BYTE *video)
 {
     compat_console_endpoint ep = {.input_identity=event, .inherited_rows=3,
@@ -89,7 +106,11 @@ static int compat_console_test_devices(compat_host_context *context, HANDLE even
     COMPAT_CONSOLE_TEST_CHECK(GetConsoleMode(input,&mode) && mode==5 && ep.dos.input==5);
     COMPAT_CONSOLE_TEST_CHECK(GetConsoleMode(output,&mode) && mode==3 && ep.dos.character==3);
     if (compat_console_test_handoff(output,video)) return 1;
-    ep.channel.failure=ERROR_BROKEN_PIPE;
+    if (compat_console_test_channel(&ep.channel,event)) return 1;
+    COMPAT_CONSOLE_TEST_CHECK(!SetConsoleMode(input,9) && GetLastError()==ERROR_ARITHMETIC_OVERFLOW && ep.dos.input==5);
+    compat_console_ntcon_worker_client_dispose(&ep.channel);
+    COMPAT_CONSOLE_TEST_CHECK(!ep.channel.event && !ep.channel.failure && !ep.channel.sequence);
+    COMPAT_CONSOLE_TEST_CHECK(compat_console_ntcon_worker_client_fail(&ep.channel,ERROR_BROKEN_PIPE)==ERROR_BROKEN_PIPE);
     COMPAT_CONSOLE_TEST_CHECK(!SetConsoleMode(input,9) && GetLastError()==ERROR_BROKEN_PIPE && ep.dos.input==5);
     context->console_endpoint=NULL;
     COMPAT_CONSOLE_TEST_CHECK(CloseHandle(input) && CloseHandle(output) && CloseHandle(ep.output_identity));

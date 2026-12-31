@@ -1,3 +1,5 @@
+#include "compat/runtime/thread_context_interface.h"
+#undef NtCurrentTeb
 #include "compat/runtime/thread_lifecycle_interface.h"
 #include "compat/include/thread_start_compat.h"
 #include <stdio.h>
@@ -23,6 +25,15 @@ static int compat_runtime_test_invalid_entries_rejected(void)
 
 int main(void)
 {
+#ifdef _M_IX86
+    compat_runtime_support_peb_ptr peb=NtCurrentPeb();
+    PPEB native=NtCurrentTeb()->ProcessEnvironmentBlock;
+    if(!peb || peb->ProcessParameters!=native->ProcessParameters || peb->ProcessHeap!=GetProcessHeap() ||
+       peb->FastPebLock!=native->Reserved4[2] || peb->ImageBaseAddress!=GetModuleHandleW(NULL) ||
+       peb->SessionId!=native->SessionId)return 5;
+    peb->ImageBaseAddress=NULL;
+    if(NtCurrentPeb()!=peb || peb->ImageBaseAddress!=GetModuleHandleW(NULL))return 6;
+#endif
     if (!compat_runtime_test_invalid_entries_rejected()) return 1;
     if (compat_runtime_create_cdecl_thread_named(NULL, 0, compat_runtime_test_unexpected_entry, NULL,
             0, NULL, "uninitialized") != NULL ||

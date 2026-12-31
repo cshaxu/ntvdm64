@@ -89,6 +89,9 @@ int main(void)
     compat_host_context first={0},second={0};
     mvdm_mouse_input_sample out;
     unsigned i;
+    assert(mvdm_mouse_coordinate_delta(10,-3)==-3);
+    assert(mvdm_mouse_coordinate_delta(SHRT_MAX-1,INT_MAX)==1);
+    assert(mvdm_mouse_coordinate_delta(SHRT_MIN+1,INT_MIN)==-1);
     compat_console_test_check_queue_carrier();
     s.services=other.services=&services;
     compat_console_softpc_mouse_reset(&s);

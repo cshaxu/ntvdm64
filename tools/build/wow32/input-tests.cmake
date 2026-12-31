@@ -1,4 +1,7 @@
 # Exercise the same inline task-list edges with controlled and native USER.
+include("${CMAKE_CURRENT_LIST_DIR}/../SourceProjection.cmake")
+ntvdm_source_projection(wow_idle.inc "${wow_bindings}/handlers.c"
+  "void WINAPI compat_wow_idle_before_wait(" "static BOOL WINAPI compat_wow_leave(" "" TRUE)
 set(input_tests)
 foreach(name IN ITEMS wow_native_input_group_fixture wow_native_input_focus_fixture
     wow_input_membership_fixture wow_input_lifetime_fixture)
@@ -9,6 +12,9 @@ foreach(name IN ITEMS wow_native_input_group_fixture wow_native_input_focus_fixt
   endif()
   add_library(${name}_object OBJECT "${NTVDM_REPO}/${source}")
   set_target_properties(${name}_object PROPERTIES EXCLUDE_FROM_ALL TRUE)
+  if(name STREQUAL "wow_input_membership_fixture")
+    target_include_directories(${name}_object PRIVATE "${CMAKE_BINARY_DIR}")
+  endif()
   target_compile_options(${name}_object PRIVATE /nologo /MT /O2 /Gz /W4)
   target_include_directories(${name}_object PRIVATE "${wow_bindings}" "${NTVDM_REPO}/src"
     "${NTVDM_REPO}/src/wow32-dll" "${NTVDM_REPO}/src/compat/include")

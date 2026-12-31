@@ -256,6 +256,7 @@ const profiles = {
         component: 'compat',
         cache: 'msvc-x86-release/wow32', evidence: true, inOutput: true, timeout: 60000,
         generatedPaths: ['input-membership-object.txt'],
+        generatedInputs: ['wow_idle.inc', 'wow_retirement_state.inc'],
         executions(cases) {
             const lifetime = cases.filter(item => item.image === 'wow_input_lifetime_fixture');
             if (lifetime.length < 2) return cases;
@@ -264,7 +265,7 @@ const profiles = {
         },
         frozenInputs: ['test/integration/wow-host/wow_input_lifetime_fixture.c',
             'test/integration/wow-host/wow_input_queue_witness.h', 'src/compat/wow/wow_page.c',
-            'test/compat/wow/input_membership_fixture.c',
+            'test/compat/wow/input_membership_fixture.c', 'src/compat/wow/wow_user_session_binding_interface.h',
             ...['wow_native_input_group_fixture', 'wow_native_input_focus_fixture']
                 .map(stem => 'test/integration/wow-host/' + stem + '.c'),
             'src/compat/wow/handlers.c', 'src/compat/wow/wow_page_domain_interface.h'],

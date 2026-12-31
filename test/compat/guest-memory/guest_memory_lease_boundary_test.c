@@ -23,11 +23,17 @@ int main(void)
 
     COMPAT_GUEST_MEMORY_TEST_CHECK(!guest_memory_lease_prepare(NULL, 0, 1, GUEST_MEMORY_ACCESS_READ));
     COMPAT_GUEST_MEMORY_TEST_CHECK(!guest_memory_lease_prepare(&a, 0, 1, GUEST_MEMORY_ACCESS_READ));
+    COMPAT_GUEST_MEMORY_TEST_CHECK(!compat_guest_memory_lease_context_valid(NULL));
+    COMPAT_GUEST_MEMORY_TEST_CHECK(compat_guest_memory_lease_context_valid(&a));
+    a.active = 1;
+    COMPAT_GUEST_MEMORY_TEST_CHECK(!compat_guest_memory_lease_context_valid(&a));
+    a.active = 0;
     COMPAT_GUEST_MEMORY_TEST_CHECK(!compat_guest_memory_lease_begin(NULL));
     COMPAT_GUEST_MEMORY_TEST_CHECK(compat_guest_memory_lease_begin(&a));
     COMPAT_GUEST_MEMORY_TEST_CHECK(!compat_guest_memory_lease_begin(&a));
     COMPAT_GUEST_MEMORY_TEST_CHECK(compat_guest_memory_lease_begin(&b));
-    COMPAT_GUEST_MEMORY_TEST_CHECK(a.epoch == b.epoch);
+    COMPAT_GUEST_MEMORY_TEST_CHECK(a.epoch == b.epoch && compat_guest_memory_lease_context_valid(&a));
+    COMPAT_GUEST_MEMORY_TEST_CHECK(!guest_memory_lease_prepare(&a, 0, 1, GUEST_MEMORY_ACCESS_READ | 4));
     COMPAT_GUEST_MEMORY_TEST_CHECK(!guest_memory_lease_prepare(&a, UINT32_MAX, 1, GUEST_MEMORY_ACCESS_READ));
     COMPAT_GUEST_MEMORY_TEST_CHECK(!guest_memory_lease_prepare(&a, 0, 1, 0));
     lease = guest_memory_lease_prepare(&a, 8, 2, GUEST_MEMORY_ACCESS_WRITE);

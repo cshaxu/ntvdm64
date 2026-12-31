@@ -187,9 +187,9 @@ worker_unit("obj/tests/server-enum/remote-provider-test.obj"
   "${NTVDM_REPO}/test/compat/redirector/remote_unavailable_test.c"
   "/nologo /MT /O2 /Gy /I\"${NTVDM_REPO}/src\"")
 worker_link("remote-provider-test.exe" "/nologo /OPT:REF /out:$out /map:$out.map"
-  "netapi32.lib kernel32.lib legacy_stdio_definitions.lib"
+  "ntdll.lib netapi32.lib kernel32.lib legacy_stdio_definitions.lib"
   INPUTS "obj/tests/server-enum/remote-provider-test.obj"
-    "obj/compat/redirector_remote.obj")
+    "obj/compat/redirector_remote.obj" "obj/compat/redirector_local.obj")
 worker_group(redirector-server-enum "server-enum-test.exe" "remote-provider-test.exe")
 worker_group(server-enum-unit "server-enum-test.exe")
 worker_group(remote-provider-unit "remote-provider-test.exe")

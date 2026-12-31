@@ -5,6 +5,7 @@
 #include <wchar.h>
 #include <stdlib.h>
 #include "compat/include/guest_fs.h"
+#include "compat/guest-fs/guest_device_map_interface.h"
 
 #define COMPAT_GUEST_FS_TEST_CHECK(expression) do { if(!(expression)) { \
     printf("FAIL line=%u error=%lu\n",__LINE__,GetLastError()); goto done; } } while(0)
@@ -348,12 +349,20 @@ static BOOL compat_guest_fs_test_selection_contract(compat_guest_fs_drives *owne
     compat_guest_fs_bind(owner);
     compat_guest_fs_select_provider(compat_guest_fs_test_select_case,&test);
     compat_guest_fs_open_provider(compat_guest_fs_test_selection_open);compat_guest_fs_test_selection_native_opens=0;
+    PROCESS_DEVICEMAP_INFORMATION info={0};
+    ULONG needed=0;
+    COMPAT_GUEST_FS_TEST_CHECK(compat_guest_fs_query_process_information(GetCurrentProcess(),ProcessDeviceMap,
+        &info,0,&needed)==STATUS_INFO_LENGTH_MISMATCH && needed==sizeof(info.Query));
+    COMPAT_GUEST_FS_TEST_CHECK(compat_guest_fs_query_process_information(GetCurrentProcess(),ProcessDeviceMap,
+        NULL,needed,NULL)==STATUS_INVALID_PARAMETER && !test.calls);
     for(i=0;i<sizeof(failures)/sizeof(failures[0]);++i){
         test.error=failures[i];
 #define COMPAT_GUEST_FS_TEST_REJECT(call,sentinel) do { test.calls=0; \
     COMPAT_GUEST_FS_TEST_CHECK((call)==(sentinel) && GetLastError()==test.error); \
     COMPAT_GUEST_FS_TEST_CHECK(test.calls==1); } while(0)
         COMPAT_GUEST_FS_TEST_CHECK(compat_guest_fs_active());
+        COMPAT_GUEST_FS_TEST_REJECT(compat_guest_fs_query_process_information(GetCurrentProcess(),ProcessDeviceMap,
+            &info,needed,NULL),STATUS_ACCESS_DENIED);
         COMPAT_GUEST_FS_TEST_REJECT(compat_guest_fs_open_w(L"C:\\Windows\\win.ini",GENERIC_READ,FILE_SHARE_READ,NULL,OPEN_EXISTING,0,NULL),INVALID_HANDLE_VALUE);
         COMPAT_GUEST_FS_TEST_REJECT(compat_guest_file_create_oem("C:\\Windows\\win.ini",GENERIC_READ,FILE_SHARE_READ,NULL,OPEN_EXISTING,0,NULL),INVALID_HANDLE_VALUE);
         COMPAT_GUEST_FS_TEST_REJECT(compat_guest_fs_get_file_attributes_w(NULL),INVALID_FILE_ATTRIBUTES);
@@ -362,7 +371,6 @@ static BOOL compat_guest_fs_test_selection_contract(compat_guest_fs_drives *owne
         COMPAT_GUEST_FS_TEST_REJECT(compat_guest_fs_create_directory_w(NULL,NULL),FALSE);
         COMPAT_GUEST_FS_TEST_REJECT(compat_guest_fs_remove_directory_w(NULL),FALSE);
         COMPAT_GUEST_FS_TEST_REJECT(compat_guest_fs_find_first_file_w(NULL,&data),INVALID_HANDLE_VALUE);
-        COMPAT_GUEST_FS_TEST_REJECT(compat_guest_fs_move_file_ex_w(NULL,NULL,0),FALSE);
         COMPAT_GUEST_FS_TEST_REJECT(compat_guest_fs_move_file_ex_w(NULL,NULL,0),FALSE);
         COMPAT_GUEST_FS_TEST_REJECT(compat_guest_fs_get_short_path_name_w(L"C:\\",wide,256),0);
         COMPAT_GUEST_FS_TEST_REJECT(compat_guest_fs_set_current_directory_w(NULL),FALSE);
@@ -428,6 +436,7 @@ static BOOL compat_guest_fs_test_alias_disk_policy(compat_guest_fs_drives *owner
     --drive;
     path[0]=(WCHAR)(L'A'+drive);
     compat_guest_fs_bind(context);
+    COMPAT_GUEST_FS_TEST_CHECK(compat_guest_fs_drives_mask(context)==(compat_guest_fs_drives_mask(owner)|(1u<<drive)));
     COMPAT_GUEST_FS_TEST_CHECK(compat_guest_fs_path_pair(path,guest,host));
     COMPAT_GUEST_FS_TEST_CHECK(compat_guest_fs_path_pair(L"C:\\probe.txt",root,direct));
     COMPAT_GUEST_FS_TEST_CHECK(guest!=host && guest[0]==path[0] && !wcscmp(guest+1,L":\\probe.txt"));
@@ -437,6 +446,7 @@ static BOOL compat_guest_fs_test_alias_disk_policy(compat_guest_fs_drives *owner
     compat_guest_fs_bind(context);
     COMPAT_GUEST_FS_TEST_CHECK(!compat_guest_fs_raw_disk_allowed(drive) && GetLastError()==ERROR_NOT_SUPPORTED);
     COMPAT_GUEST_FS_TEST_CHECK(!compat_guest_fs_drives_subst(context,drive,NULL,DDD_REMOVE_DEFINITION));
+    COMPAT_GUEST_FS_TEST_CHECK(compat_guest_fs_drives_mask(context)==compat_guest_fs_drives_mask(owner));
     COMPAT_GUEST_FS_TEST_CHECK(compat_guest_fs_raw_disk_allowed(drive));
     result=TRUE;
 done:

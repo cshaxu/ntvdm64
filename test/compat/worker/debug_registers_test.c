@@ -112,6 +112,7 @@ int main(void)
         COMPAT_WORKER_TEST_CHECK(mvdm_softpc_effective_address(8, 0x20, &address) && address == compat_worker_test_supplied.base + 0x20);
         compat_worker_test_outside = 1;
         COMPAT_WORKER_TEST_CHECK(!mvdm_softpc_effective_address(8, 0x20, &address));
+        COMPAT_WORKER_TEST_CHECK(!effective_addr(8, 0x20));
         compat_worker_test_outside = 0;
         compat_worker_test_supplied_msw = 0;
     }

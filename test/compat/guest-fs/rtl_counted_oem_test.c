@@ -141,9 +141,11 @@ int main(void)
     COMPAT_GUEST_FS_TEST_REQUIRE(compat_guest_fs_test_thread_isolation() == 0);
     COMPAT_GUEST_FS_TEST_REQUIRE(compat_guest_fs_test_heap_and_conversion() == 0);
     int length = WideCharToMultiByte(CP_OEMCP, 0, text, 1, expected, sizeof(expected), NULL, NULL);
-    COMPAT_GUEST_FS_TEST_REQUIRE(length > 0);
+    COMPAT_GUEST_FS_TEST_REQUIRE(length > 0 && RtlUnicodeStringToOemSize(&source) == (ULONG)length + 1);
     memset(buffer, 0x55, sizeof(buffer));
     output.MaximumLength = (USHORT)length;
+    COMPAT_GUEST_FS_TEST_REQUIRE(RtlUnicodeStringToOemString(&output, &source, FALSE) == STATUS_BUFFER_OVERFLOW);
+    COMPAT_GUEST_FS_TEST_REQUIRE(buffer[0] == 0x55);
     COMPAT_GUEST_FS_TEST_REQUIRE(RtlUnicodeStringToCountedOemString(&output, &source, FALSE) == 0);
     COMPAT_GUEST_FS_TEST_REQUIRE(output.Length == length && output.MaximumLength == length);
     COMPAT_GUEST_FS_TEST_REQUIRE(!memcmp(buffer, expected, length) && buffer[length] == 0x55);

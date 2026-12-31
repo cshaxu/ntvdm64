@@ -29,6 +29,7 @@ BOOL WINAPI compat_wow_user_native_call_end(compat_wow_user_native_call *call)
 }
 __declspec(noreturn) void WINAPI compat_wow_user_native_call_failed(const char *where, DWORD error)
 {
+    if(!lstrcmpA(where,"comdlg-sync") && error==ERROR_PROC_NOT_FOUND)RaiseException(0xE0449703,0,0,NULL);
     compat_wow_test_check(lstrcmpA(where, "common-dialog-return") == 0 && error == 9003,
         "terminal end failure");
     RaiseException(0xE0449702, 0, 0, NULL);
@@ -68,6 +69,32 @@ static HWND WINAPI compat_wow_test_leaf_replace(LPFINDREPLACEA p) { return compa
 #define FindTextA compat_wow_test_leaf_find
 #define ReplaceTextA compat_wow_test_leaf_replace
 #include "../../../src/compat/wow/native_return_interface.h"
+static unsigned compat_wow_test_sync_calls;
+static BOOL compat_wow_test_export_missing;
+static HMODULE compat_wow_test_module(LPCWSTR name)
+{
+    compat_wow_test_check(!lstrcmpW(name,L"comdlg32.dll"),"dialog module");
+    return (HMODULE)&compat_wow_test_sync_calls;
+}
+static void WINAPI compat_wow_test_sync(HWND window,BOOL direction,DWORD type)
+{
+    compat_wow_test_check(window==compat_wow_test_expected_owner && direction && type==7,"sync arguments");
+    ++compat_wow_test_sync_calls;
+}
+static FARPROC compat_wow_test_lookup(HMODULE module,LPCSTR name)
+{
+    compat_wow_test_check(module==(HMODULE)&compat_wow_test_sync_calls &&
+        !lstrcmpA(name,"Ssync_ANSI_UNICODE_Struct_For_WOW"),"sync export");
+    if(compat_wow_test_export_missing){
+        SetLastError(ERROR_PROC_NOT_FOUND);
+        return NULL;
+    }
+    union {void (WINAPI *sync)(HWND,BOOL,DWORD); FARPROC address;} entry;
+    entry.sync=compat_wow_test_sync;
+    return entry.address;
+}
+#define GetModuleHandleW compat_wow_test_module
+#define GetProcAddress compat_wow_test_lookup
 #include "common_dialog_exact_body.h"
 
 #define COMPAT_WOW_TEST_VERIFY(name, request_type, modeless) do { \
@@ -97,6 +124,14 @@ static HWND WINAPI compat_wow_test_leaf_replace(LPFINDREPLACEA p) { return compa
 } while (0)
 int main(void)
 {
+    Ssync_ANSI_UNICODE_Struct_For_WOW(compat_wow_test_expected_owner,TRUE,7);
+    compat_wow_test_export_missing=TRUE;
+    __try {
+        Ssync_ANSI_UNICODE_Struct_For_WOW(compat_wow_test_expected_owner,TRUE,7);
+        return 2;
+    } __except(GetExceptionCode()==0xE0449703 ? EXCEPTION_EXECUTE_HANDLER : EXCEPTION_CONTINUE_SEARCH) {
+        compat_wow_test_check(compat_wow_test_sync_calls==1,"no call through missing export");
+    }
     COMPAT_WOW_TEST_VERIFY(compat_wow_native_choose_color, CHOOSECOLORA, 0);
     COMPAT_WOW_TEST_VERIFY(compat_wow_native_choose_font, CHOOSEFONTA, 0);
     COMPAT_WOW_TEST_VERIFY(compat_wow_native_open_file, OPENFILENAMEA, 0);

@@ -169,6 +169,13 @@ static int compat_wow_test_native_boundaries(void)
     memset(section,0xcc,sizeof(section));
     if(NT_SUCCESS(compat_wow_section_from_nt_name(&name,section,1)))return 113;
     for(i=1;i<sizeof(section);++i)if((BYTE)section[i]!=0xcc)return 114;
+    OBJECT_ATTRIBUTES object={0};
+    HANDLE denied=(HANDLE)&object;
+    object.ObjectName=&name;
+    object.RootDirectory=denied;
+    if(compat_wow_shadow_nt_open_key(&denied,KEY_READ,&object)!=STATUS_INVALID_PARAMETER)return 132;
+    object.RootDirectory=NULL;
+    if(compat_wow_shadow_nt_open_key(&denied,KEY_WRITE,&object)!=STATUS_ACCESS_DENIED || denied)return 133;
     puts("PASS native registry ANSI/Unicode, counted-name and path boundaries");
     return 0;
 }
@@ -298,7 +305,7 @@ int main(int argc,char **argv)
     data_size=sizeof(value);
     if (compat_wow_test_require(ntvdm_shadow_reg_query_value_ex(root,"Old",NULL,&type,(BYTE *)value,&data_size),ERROR_SUCCESS,"query override") || strcmp(value,"new")) return 55;
     if (compat_wow_test_require(ntvdm_shadow_reg_query_info_key(root,NULL,NULL,NULL,NULL,NULL,NULL,&values,NULL,NULL,NULL,NULL),ERROR_SUCCESS,"merged query info") || values!=3) return 56;
-    if (compat_wow_test_require(ntvdm_shadow_reg_close_key(root),ERROR_SUCCESS,"close baseline")) return 57;
+    if (compat_wow_shadow_nt_close(root)!=STATUS_SUCCESS || compat_wow_shadow_nt_close(root)!=STATUS_INVALID_HANDLE) return 57;
     if (compat_wow_test_require(ntvdm_shadow_reg_create_key(HKEY_LOCAL_MACHINE,"Software\\Unadmitted",&root),ERROR_FILE_NOT_FOUND,"unadmitted machine reject")) return 51;
     if (compat_wow_test_require(ntvdm_shadow_reg_create_key(HKEY_CLASSES_ROOT,"S2",&root),ERROR_SUCCESS,"create root")) return 6;
     if (compat_wow_test_require(ntvdm_shadow_reg_set_value(root,"",REG_SZ,"value",6),ERROR_SUCCESS,"set default")) return 7;

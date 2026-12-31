@@ -469,7 +469,7 @@ const profiles = {
         worker: true, component: 'compat',
         cases: [one('remote-provider-test', ['PASS actual RAP provider objects: expected status and unchanged outputs'],
             { source: 'test/compat/redirector/remote_unavailable_test.c' })],
-        after: ['src/compat/redirector/redirector_remote.c']
+        after: ['src/compat/redirector/redirector_remote.c', 'src/compat/redirector/redirector_local.c']
     },
     'ems-rollback': {
         worker: true, component: 'mvdm-host', artifacts: ['ems.inc'],

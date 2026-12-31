@@ -65,6 +65,18 @@ static void compat_server_test_bindings(void)
     COMPAT_SERVER_TEST_CHECK(compat_base_destroy_process_registry(&registry));
 }
 
+static void compat_server_test_transfer(compat_base_broker_vdm_receipts *streams,HANDLE source)
+{
+    uint32_t key;
+    HANDLE taken=NULL,missing=NULL;
+    COMPAT_SERVER_TEST_CHECK(!compat_base_broker_vdm_receipt_accept(streams,COMPAT_BASE_BROKER_VDM_STDOUT,source,&key));
+    COMPAT_SERVER_TEST_CHECK(compat_base_broker_vdm_receipt_take(streams,2,key,COMPAT_BASE_BROKER_VDM_STDIN,&taken)==ERROR_ACCESS_DENIED && !taken);
+    COMPAT_SERVER_TEST_CHECK(!compat_base_broker_vdm_receipt_take(streams,1,key,COMPAT_BASE_BROKER_VDM_STDIN,&taken));
+    COMPAT_SERVER_TEST_CHECK(compat_base_broker_vdm_receipt_take(streams,1,key,COMPAT_BASE_BROKER_VDM_STDIN,&missing)==ERROR_NOT_FOUND && !missing);
+    COMPAT_SERVER_TEST_CHECK(taken && taken!=source && ResetEvent(taken) && WaitForSingleObject(source,0)==WAIT_TIMEOUT);
+    COMPAT_SERVER_TEST_CHECK(CloseHandle(taken));
+}
+
 int main(void)
 {
     compat_server_base_resource_scope scope,nested={0};
@@ -94,6 +106,7 @@ int main(void)
     scope.generation=2;
     COMPAT_SERVER_TEST_CHECK(compat_server_base_deliver_scoped_wait(&scope,event,&id)==STATUS_INVALID_HANDLE);
     COMPAT_SERVER_TEST_CHECK(WaitForSingleObject(event,0)==WAIT_OBJECT_0);
+    compat_server_test_transfer(&streams,event);
     compat_server_test_bindings();
     COMPAT_SERVER_TEST_CHECK(compat_server_base_bind_resources(NULL)==&scope);
     COMPAT_SERVER_TEST_CHECK(CloseHandle(event));

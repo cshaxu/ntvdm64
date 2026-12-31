@@ -1,7 +1,7 @@
 if(NTVDM_ARCH STREQUAL "x86")
   ntvdm_source_projection(common_dialog_exact_body.h
     "${NTVDM_REPO}/src/compat/wow/commdlg.c"
-    "#define COMPAT_WOW_DIALOG(" "/* x86 COMDLG32" "" TRUE)
+    "#define COMPAT_WOW_DIALOG(" "static const compat_wow_common_dialog_callbacks *compat_wow_callbacks;" "" TRUE)
   fixture(wow-common-dialog-boundary CL test/compat/wow/common_dialog_calls_fixture.c)
   fixture(wow-common-dialog-reference CL test/integration/observation/wow_native_common_dialog_reference.c)
   foreach(kind IN ITEMS boundary reference)

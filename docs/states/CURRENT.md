@@ -12,7 +12,7 @@
 | Candidate Proposal | [Suites](../proposals/proposal-integration-suites-001.md) |
 | Original Owner Request | Execute the approved build, gate and test audit plan. |
 | Admission And Approval | Owner approved S23 disposition and S24–S29 sequence. Only S24 active. |
-| Objective | [B compat](../etc/evidence/t519-s24.md#b-layer-compat) L0 ownership and remaining interface review. P8 timing open. |
+| Objective | [B provider review](../etc/evidence/t519-s24.md#reverse-review-of-b-providers) and remaining indirect interfaces. P8 timing open. |
 | Non-goals | Only the approved SoftPC import changes product sources. No budget changes. |
 | Reference Baseline | ffbaeb3d30, 1603 units and 23 groups. |
 | Files And ABI Surface | Build and test scripts, fixtures, governance and evidence. No product ABI. |

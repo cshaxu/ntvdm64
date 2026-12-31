@@ -56,7 +56,7 @@ export async function prepareNativeUnits({output, plan, include}) {
         }
         const results = await Promise.allSettled([run('host', host), run('contracts', native)]);
         const errors = results.filter(row => row.status === 'rejected').map(row => row.reason);
-        if (errors.length) failure(new AggregateError(errors, 'Native or host fixture failure'));
+        if (errors.length) failure(errors.length === 1 ? errors[0] : new AggregateError(errors));
         return {
             cpuProfile, cpuInputs:host.timings.cpuInputs, builds, preparationMs,
             elapsedMs:Math.round(performance.now() - start), byCatalog,

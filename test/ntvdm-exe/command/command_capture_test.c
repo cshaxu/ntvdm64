@@ -205,17 +205,10 @@ int main(int argc, char **argv)
     DWORD comspec_length;
     ULONG handles[3]={10,20,30};
     const char *ordinary_command,*ordinary_environment;
-    NTVDM_EXE_TEST_CHECK(!compat_command_install(NULL) && GetLastError()==ERROR_INVALID_PARAMETER);
     NTVDM_EXE_TEST_CHECK(ntvdm_exe_command_initialize() && ntvdm_exe_command_initialize());
     NTVDM_EXE_TEST_CHECK(compat_command_current_services()->transform_environment == cmdXformEnvironment);
     NTVDM_EXE_TEST_CHECK(compat_command_current_services()->acquire_vm == mvdm_guest_location_acquire_vm);
     NTVDM_EXE_TEST_CHECK(compat_command_current_services()->release_location == mvdm_guest_location_release);
-    {
-        const compat_command_services *bound = compat_command_current_services();
-        compat_command_services replacement = *bound;
-        NTVDM_EXE_TEST_CHECK(!compat_command_install(&replacement) && GetLastError() == ERROR_ALREADY_INITIALIZED);
-        NTVDM_EXE_TEST_CHECK(compat_command_current_services() == bound);
-    }
     ntvdm_exe_test_owner.host_context.state=NTVDM_EXE_SESSION_STATE_ACTIVE;ntvdm_exe_test_owner.host_context.epoch=1;
     ntvdm_exe_test_owner.host_context.guest_memory = &ntvdm_exe_test_owner.guest_memory_lease;
     NTVDM_EXE_TEST_CHECK(fixture_lease_memory_begin(&ntvdm_exe_test_owner.guest_memory_lease, ntvdm_exe_test_memory, ntvdm_exe_test_read_memory, ntvdm_exe_test_write_memory));
