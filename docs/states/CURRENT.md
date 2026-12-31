@@ -2,34 +2,34 @@
 
 ## Current Work
 
-**Active: M0 T519 S22** Reopened by owner after P16. S17 remains closed.
+**Active: M0 T519 S23** L5 user paths and verification cost. S17 and S22 are closed.
 
 ## Active Packet
 
 | Field | Value |
 | --- | --- |
-| Identifier Mode | Numeric T519 S22 P68, Ordinary |
+| Identifier Mode | Numeric T519 S23 P1, Ordinary |
 | Candidate Proposal | [Suites](../proposals/proposal-integration-suites-001.md) |
-| Original Owner Request | Reopen S22 for the eight quality checks on L0–L4. Restore four slots as the default and maximum after the eight-slot comparison. |
-| Admission And Approval | Owner authorized more P deliveries, validation and push per P. |
-| Objective | Import the four pinned SoftPC trees and cut redundant source reads, copies and digests before S23. |
-| Non-goals | No S23 admission, product change, relaxed assertion or new test tier. |
-| Reference Baseline | a8d660872a and the S22 P16 Large result. |
-| Files And ABI Surface | Test infrastructure, tests and rules. No ABI changes. |
+| Original Owner Request | Close S22 and audit L5 twice from first principles against the eight quality rules. |
+| Admission And Approval | Owner admitted review and design. P2 onward proposed. |
+| Objective | Map each guard to its failure and owner. Minimize real work while preserving all distinct observations. |
+| Non-goals | No new suite, product changes, threshold changes or cached live sessions. |
+| Reference Baseline | abb3cc6506 and the P68 hot L5 receipt. |
+| Files And ABI Surface | P1 documentation only. No ABI change. |
 | Applicable Rules | Execution, coding, architecture and documentation. |
-| Verification | Build inputs, then affected tiers in dependency order on private desktops. |
-| Expected Markers | Selected identities, functional verdicts, measured timing and eight findings. |
-| Asset Needs | Existing fixtures, current release and guest assets. |
-| Reporting Requirements | Report each P, debt, timing and release status. |
-| Stop Conditions | Coverage loss, desktop leakage or unsafe sharing. |
-| Exit Criteria | Verify L0–L4 and audit remaining risks before handoff. |
-| Similar-Issue Sweep | Child budgets, proof invalidation, repeated assertions and cleanup. |
-| Evidence | [S22 review](../etc/evidence/t519-s22.md) |
+| Verification | Cross-review callers, controller and receipts. For implementation use four isolated slots, one per task and dependency order. |
+| Expected Markers | Separate 95, 98, Me and relocation results, captured audio, dual editors and safe shutdown. |
+| Asset Needs | Existing private installations, tool fixtures and retained sErp4u failure. |
+| Reporting Requirements | Distinguish queue, work and wall time. Preserve separate functional and performance verdicts. |
+| Stop Conditions | Unowned process, desktop leak, source mutation or loss of effective coverage. |
+| Exit Criteria | Reconcile eight findings, historical 98 failure, independent cold and hot L5 and Large. |
+| Similar-Issue Sweep | Cross-check 386 consumers, proof inputs, redundant reads, wrappers, timers and ownership. |
+| Evidence | [S23 review](../etc/evidence/t519-s23.md) |
 
-## Earlier S22 Closure Record
+## S22 Closure Record
 
-Owner closed P16 with [Windows 98 and timing debt](../etc/evidence/t519-s22.md#owner-directed-closure).
-S23 remains pending. [S24](../etc/operations/t519-integration-suites.md#s24-assertion-review) follows it.
+Owner closed after [P68](../etc/evidence/t519-s22.md).
+Functional passes carry timing debt. No Full qualification. [S24](../etc/operations/t519-integration-suites.md#s24-assertion-review) follows S23.
 
 ## S21 Closure Record
 

@@ -28,8 +28,8 @@ Only .ccache and .ninja persist in build. Never write test output to source inst
 | S19 | Closed P5. [L1 workflow cost](../evidence/t519-s19.md). Run all user journeys and validate seven infrastructure contracts by input. Cold and hot ≤10 s active, retaining L0. |
 | S20 | Closed [P22](../evidence/t519-s20.md). L0–L2 jointly qualified at 10 s active each. |
 | S21 | [P8 L3 audit](../evidence/t519-s21.md). Both installations verified. Carry timing misses into S22. |
-| S22 | Reopened after P16 for scheduling (four slots restored in P21), shared proofs, OS contract and guest review. Previously closed after P16 by owner direction with [open debt](../evidence/t519-s22.md#owner-directed-closure). [Ownership and validation](../evidence/t519-s22.md). Reconcile L0–L4 responsibility, session sharing and assertion ownership. P2 unit boundaries, P3 checkpoint, P4 DOS, P5 WOW recovery, P6 controls/media/messages, P7 setup, P8 grid, P9 editor protocol, P10 image and modes, P11 joint review. P12 native execution. P13 fixed editor controllers and shared infrastructure. P14 reconcile historical diagnostics and live contracts. P15 review L0–L5. P16 simplify editor dispatch. Report cold and hot timings, advisory for this packet only. |
-| S23 | Proposed L5 review. [Readiness and inherited risks](#s23-readiness). Await admission. |
+| S22 | Closed by owner after [P68](../evidence/t519-s22.md#final-owner-closure), timing debt retained. |
+| S23 | Active [P1 L5 audit and design](../evidence/t519-s23.md). P2 through P6 proposed. [Historical handoff](#s23-readiness). |
 | S24 | Owner requested [assertion review](#s24-assertion-review) across L0–L5 after S23. Await admission. |
 
 Count each entire command including common preparation and cleanup. Preserve
